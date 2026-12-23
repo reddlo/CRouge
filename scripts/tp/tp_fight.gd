@@ -25,10 +25,10 @@ static func ditch(g) -> void:
 	st["wound"] = {"vani": 0, "you": 0, "monk": 0, "kid": 1}
 
 
-static func _glance(g, exclude: Array, salt: int) -> String:
+static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> String:
 	var pool: Array = []
 	for p in COMPANIONS:
-		if p in exclude or not g.present(p):
+		if p in exclude or not g.present(p) or int(wound.get(p, 0)) >= R.DOWN:
 			continue
 		pool.append(p)
 	if pool.is_empty():
@@ -40,7 +40,7 @@ static func _glance(g, exclude: Array, salt: int) -> String:
 
 # ---------- 一关的字 ----------
 
-static func gate_lines(g, ev: Array, head: Array, salt: int) -> Array:
+static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary = {}) -> Array:
 	var st: Dictionary = g.st
 	var lines: Array = head.duplicate()
 	var target := ""
@@ -66,7 +66,7 @@ static func gate_lines(g, ev: Array, head: Array, salt: int) -> Array:
 			"land":
 				var w := int(e["wound"])
 				lines.append(T.one("battle.land.%d" % w, {"who": e["who"]}))
-	var gl := _glance(g, busy + [target], salt)
+	var gl := _glance(g, busy + [target], salt, wound)
 	var stopped := ev.any(func(e): return e["type"] == "stopped")
 	if gl != "" and not stopped:
 		lines.insert(mini(head.size(), lines.size()), gl)
@@ -133,7 +133,7 @@ static func slope(g) -> void:
 			if e["type"] == "target":
 				target = e["who"]
 		var head := T.lines("battle.target.slope.%d" % (i + 1), {"who": target})
-		g.block(gate_lines(g, ev, head, i))
+		g.block(gate_lines(g, ev, head, i, b["wound"]))
 		_slope_memory(g, ev)
 		if R.retreated(b):
 			break
@@ -173,17 +173,10 @@ static func _slope_memory(g, ev: Array) -> void:
 static func slope_after(g) -> void:
 	var st: Dictionary = g.st
 	var down: Array = st["slope_battle"]["down"]
-	if bool(st["slope_won"]):
-		g.say("slope.won")
-		g.say("slope.woman")
-		st["known"]["scar_b"] = true
-		var who: String = g.holder_of("留")
-		if g.present(who) and int(st["slope_battle"]["wound"][who]) < R.DOWN:
-			if not bool(st["resolved"][who]):
-				g.add("slope.woman." + who)
-				g.resolve(who, "slope")
-	else:
-		g.say("slope.retreat")
+	g.say("slope.won" if bool(st["slope_won"]) else "slope.retreat")
+	if g.split() == 2 and g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
+		if str(st["profile"]["plan"]) == "slope" or not st["shown"].has("vani_count"):
+			g.tell("vani_count", "tell.vani_count", [2], true)
 	if "kid" in down:
 		if g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
 			g.say("slope.kid_down_carry")
@@ -191,9 +184,17 @@ static func slope_after(g) -> void:
 		if not bool(st.get("k3_closed", false)):
 			g.add("slope.weight_out")
 			g.learn("K3")
-	if g.split() == 2 and g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
-		if str(st["profile"]["plan"]) == "slope" or not st["shown"].has("vani_count"):
-			g.tell("vani_count", "tell.vani_count", [2])
+	if bool(st["slope_won"]):
+		# 倒下不等于不在：背回来的人也听得见（world.md 4.3）。
+		g.say("slope.woman")
+		st["known"]["scar_b"] = true
+		var who: String = g.holder_of("留")
+		if g.present(who) and not bool(st["resolved"][who]):
+			var k := "slope.woman." + who
+			if who == "kid" and "kid" in down:
+				k = "slope.woman.kid_down"
+			g.add(k)
+			g.resolve(who, "slope")
 	_spontaneous(g)
 
 
@@ -284,7 +285,7 @@ static func ferry_start(g) -> void:
 	gate["hand"] = "scar"
 	gate["speaker"] = "you"
 	var ev := R.resolve_gate(b, gate)
-	var lines := gate_lines(g, ev, head, 10)
+	var lines := gate_lines(g, ev, head, 10, b["wound"])
 	_after_speech(g, "you", ev, lines)
 	g.block(lines)
 	# 你开口之后、第一名同伴开口之前，等船的人喊一句（只触动背「别」、还没想通的人）。
@@ -368,8 +369,7 @@ static func ferry_gate_run(g) -> void:
 		gate["speaker"] = speaker
 		gate["stop"] = int(f["segs"]) == 3 and "you" in f["spoken"] and not bool(b["scar_dead"])
 		if not bool(gate["stop"]) and not bool(b["scar_dead"]):
-			if int(f["segs"]) >= 2:
-				head.append_array(T.lines("ferry.after_mid"))
+			head.append_array(T.lines("ferry.after." + g.seg_of(speaker)))
 			head.append_array(T.lines("ferry.strike.scar", {"who": speaker}))
 	else:
 		f["follow"] = []
@@ -387,7 +387,7 @@ static func ferry_gate_run(g) -> void:
 			if e["type"] == "target":
 				t = e["who"]
 		head.append_array(T.lines("ferry.strike.crew", {"who": t}))
-	var lines := gate_lines(g, ev, head, 10 + n)
+	var lines := gate_lines(g, ev, head, 10 + n, b["wound"])
 	for e in ev:
 		if e["type"] == "no_strike":
 			lines.append(T.one("battle.no_strike"))

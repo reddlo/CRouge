@@ -19,15 +19,16 @@ for m in none memory; do
     set -- $r
     run -s res://tools/tp_explore.gd -- "$OUT/s_${m}_$1.json" $1 $2 $m $N > /dev/null 2>&1 & pids+=($!)
     run -s res://tools/tp_explore.gd -- "$OUT/f_${m}_$1.json" $1 $2 $m 200000 find > /dev/null 2>&1 & pids+=($!)
+    [ $m = none ] && { run -s res://tools/tp_explore.gd -- "$OUT/p_${m}_$1.json" $1 $2 $m 60000 findp > /dev/null 2>&1 & pids+=($!); }
   done
 done
 wait $p1; t1=$?; wait $p2; t2=$?
 for p in "${pids[@]}"; do wait $p; done
-run -s res://tools/tp_infer.gd -- "$OUT"/s_*.json "$OUT/infer.json" > /dev/null 2>&1
+run -s res://tools/tp_infer.gd -- "$OUT"/p_*.json "$OUT/infer.json" > /dev/null 2>&1
 echo "== 规则与流程测试 =="; tail -1 "$OUT/tp_tests.txt"; grep FAIL "$OUT/tp_tests.txt"
 echo "== 旧原型测试 =="; tail -1 "$OUT/old_tests.txt"
 echo "== 取样遍历（每个设定 $N 局） =="
-run -s res://tools/tp_merge.gd -- "$OUT"/s_*.json "$OUT"/f_*.json; t3=$?
+run -s res://tools/tp_merge.gd -- "$OUT"/s_*.json "$OUT"/f_*.json "$OUT"/p_*.json; t3=$?
 echo "== 推断检查 =="; cat "$OUT/infer.json"; echo
 echo "用时 $(( $(date +%s) - start )) 秒"
 [ $t1 -eq 0 ] && [ $t2 -eq 0 ] && [ $t3 -eq 0 ]

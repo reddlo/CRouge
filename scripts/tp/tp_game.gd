@@ -32,7 +32,8 @@ static func create(seed: int, memory: Dictionary = {}, profile: Dictionary = {})
 
 
 func _init_state(seed: int, memory: Dictionary, profile: Dictionary) -> void:
-	var prof := profile if not profile.is_empty() else P.from_seed(seed)
+	var prof := (profile if not profile.is_empty() else P.from_seed(seed)).duplicate()
+	prof["split"] = int(prof["split"])
 	var split: Dictionary = scen()["splits"][str(prof["split"])]
 	st = {
 		"seed": seed, "profile": prof, "seg": split.duplicate(),

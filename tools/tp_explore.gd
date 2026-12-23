@@ -25,6 +25,10 @@ var node_budget := 600000
 var full_routes: Array = []
 ## 找路模式：只要找到「说齐」和「说齐、没人离队、疤脸活着」各一条就停。
 var find_mode := false
+## 找「靠劝瓦妮或小柯才说齐」的走法（每个设定最多 8 条），给照抄检查用。
+var find_persuade := false
+var path: Array = []
+var found_p := 0
 
 
 func _initialize() -> void:
@@ -34,7 +38,8 @@ func _initialize() -> void:
 	var hi := int(a[2])
 	var mem: Dictionary = FULL_MEMORY if a.size() > 3 and a[3] == "memory" else {}
 	var sample := int(a[4]) if a.size() > 4 else 0
-	find_mode = a.size() > 5 and a[5] == "find"
+	find_mode = a.size() > 5 and a[5] in ["find", "findp"]
+	find_persuade = a.size() > 5 and a[5] == "findp"
 	if find_mode:
 		node_budget = int(a[4])
 		sample = 0
@@ -42,6 +47,7 @@ func _initialize() -> void:
 	var per: Array = []
 	for i in range(lo, mini(hi, profs.size())):
 		visited = {}
+		found_p = 0
 		res = {"profile": profs[i], "memory": not mem.is_empty(), "nodes": 0, "ends": 0,
 			"outcomes": {}, "full": false, "nobody_lost": false, "best": false, "both": false,
 			"pre_n1_bad": 0, "pre_n2_bad": 0, "routes_full": 0, "truncated": false}
@@ -85,7 +91,9 @@ func _dfs(g) -> void:
 	if int(res["nodes"]) >= node_budget:
 		res["truncated"] = true
 		return
-	if find_mode and bool(res["full"]) and bool(res["both"]):
+	if find_mode and not find_persuade and bool(res["full"]) and bool(res["both"]):
+		return
+	if find_persuade and found_p >= 8:
 		return
 	var k := _key(g)
 	if visited.has(k):
@@ -109,7 +117,9 @@ func _dfs(g) -> void:
 		if err != "":
 			_fail(g, err)
 			continue
+		path.append(str(opts[i]["label"]))
 		_dfs(c)
+		path.pop_back()
 
 
 func _check_screen(g) -> void:
@@ -152,6 +162,12 @@ func _cond(g, c: String) -> bool:
 
 func _on_end(g) -> void:
 	var st: Dictionary = g.st
+	if find_persuade and int(st["ferry"].get("segs", 0)) >= 4:
+		for p in ["vani", "kid"]:
+			if str(st["how"].get(p, "")) in ["persuade", "pair"] and found_p < 8:
+				found_p += 1
+				full_routes.append({"profile": st["profile"], "labels": path.duplicate()})
+				break
 	res["ends"] = int(res["ends"]) + 1
 	var o := str(st["outcome"])
 	res["outcomes"][o] = int(res["outcomes"].get(o, 0)) + 1

@@ -51,8 +51,16 @@ func _copy(routes: Array) -> Dictionary:
 	var full := 0
 	var tried_talk := 0
 	var full_talk := 0
+	var need_infer := 0
 	for r in routes:
 		var src: Dictionary = r["profile"]
+		var how := _how(src, r["labels"])
+		var persuaded_pair := false
+		for p in ["vani", "kid"]:
+			if str(how.get(p, "")) in ["persuade", "pair"]:
+				persuaded_pair = true
+		if persuaded_pair:
+			need_infer += 1
 		var dst := {"split": 3 - int(src["split"]), "yi": src["yi"], "plan": "late", "glance": 0}
 		var g = G.create(1, {}, dst)
 		g.st["nolog"] = true
@@ -72,10 +80,9 @@ func _copy(routes: Array) -> Dictionary:
 			guard += 1
 		var ok: bool = int(g.st["ferry"].get("segs", 0)) >= 4
 		var used_talk := false
-		for l in r["labels"]:
-			for w in PERSUADE_WORDS:
-				if str(l).contains(w):
-					used_talk = true
+		for p in how:
+			if str(how[p]) in ["persuade", "pair", "listen"]:
+				used_talk = true
 		tried += 1
 		if ok:
 			full += 1
@@ -83,6 +90,21 @@ func _copy(routes: Array) -> Dictionary:
 			tried_talk += 1
 			if ok:
 				full_talk += 1
-	return {"routes": tried, "still_full": full, "rate": (float(full) / tried) if tried > 0 else 0.0,
+	return {"routes": tried, "needed_right_split": need_infer, "still_full": full, "rate": (float(full) / tried) if tried > 0 else 0.0,
 		"with_persuasion": tried_talk, "with_persuasion_still_full": full_talk,
 		"rate_with_persuasion": (float(full_talk) / tried_talk) if tried_talk > 0 else 0.0}
+
+
+## 在原来的分法上重放，看这条路是怎么让每个人开口的（契机、劝、劝一对……）。
+func _how(profile: Dictionary, labels: Array) -> Dictionary:
+	var g = G.create(1, {}, profile)
+	g.st["nolog"] = true
+	for l in labels:
+		if bool(g.st["over"]):
+			break
+		var opts: Array = g.current()["options"]
+		for i in opts.size():
+			if str(opts[i]["label"]) == str(l):
+				g.choose(i + 1)
+				break
+	return g.st["how"]
