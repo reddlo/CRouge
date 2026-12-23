@@ -84,6 +84,72 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/play_text.ps1 new my_r
 - 存档里只有种子和选项编号，不含剧情或数值；**试玩时请不要打开或修改存档**，用 `look` 看当前画面。
 - Godot 路径默认 `F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe`，可用环境变量 `GODOT` 覆盖。
 
+## 文字版原型：靠观察推断谁背哪一段（feat/text-prototype）
+
+只验证一件事：**靠观察推断谁背着哪一段，好不好玩。**
+
+- 三名同伴：瓦妮、修士、小柯。
+- 一种处境：combat.md 第 8 节 B，小柯带伤、3 个铜子、渡口疤脸点名。
+- 两种分法，由种子决定。
+- 从驿站走到结尾，一整局。
+
+设计依据是 `docs/design/` 下的 world、combat、characters、campfire-web。
+
+### 给主人玩
+
+双击仓库根目录的 `start_text_prototype.bat`，就在那个终端窗口里玩，不开游戏窗口。一次只出一段，回车往下；要选的时候输入编号。
+
+随时可以输入：
+
+| 键 | 作用 |
+|---|---|
+| `j` | 翻看已经见过的事和说过的原话 |
+| `s` | 存档退出 |
+| `r` | 同一个种子从头重开 |
+| `n` | 换种子重开 |
+| `h` | 看说明 |
+
+存档和跨局记忆在 `saves/`（不进 git）。开局菜单里可以清空记忆。
+
+### 给 agent 试玩
+
+一次一条命令，进度存在存档文件里，可以同时开多局。全程 headless。
+
+```sh
+tools/tp.sh new     run.json [种子] [--memory 记忆.json]   # 记忆默认是存档同目录的 tp_memory.json
+tools/tp.sh look    run.json
+tools/tp.sh choose  run.json 2
+tools/tp.sh journal run.json                # 翻看记录
+tools/tp.sh export  run.json run.md
+tools/tp.sh forget  [--memory 记忆.json]      # 清空跨局记忆
+```
+
+- PowerShell 用 `tools/tp.ps1`，参数相同。
+- 存档里只有打乱过的种子、开局时的记忆快照和选项编号，没有分法和剧情。
+- 输出里不出现种子和分法，到结尾清单才揭晓。
+
+### 改字
+
+- 对白全在 `data/tp/lines.json`。
+- 处境、分法、约定零件在 `data/tp/scenario.json`。
+- 改完重开一局即可看到。
+
+规则在 `scripts/tp/tp_rules.gd`，流程在 `scripts/tp/tp_game.gd`、`tp_talk.gd`、`tp_fight.gd`。以后接画面只换显示层。
+
+### 检查（headless）
+
+```sh
+tools/tp_check.sh     # 约半分钟
+```
+
+同时跑这几项：
+
+- 规则与流程测试；
+- 旧原型测试；
+- 取样：每个设定随机走 1500 局；
+- 找路：深度优先找说齐与不死人的走法；
+- 推断检查。
+
 ## 旧原型：网格战斗
 
 用命令行指定场景打开：`godot --path . res://scenes/battle.tscn`（或在编辑器里打开 `scenes/battle.tscn` 后按 F6 运行当前场景）。
