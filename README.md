@@ -6,4 +6,102 @@ CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 - 回合制网格战斗，角色永久死亡
 - 战斗可全队手控，或只控主角、同伴交给 AI
 
-项目尚在原型阶段，详细说明见后续分支中的 README。
+当前阶段：**最小战斗原型**。画面全部是纯色方块和文字占位，名字和数值都是临时的；
+剧情、存档、地图生成、美术、世界观都还没做。
+
+## 环境
+
+- Godot **4.8 标准版**（非 .NET），项目使用 GDScript 和 Compatibility 渲染器。
+- 本机便携版路径：`F:\Tools\Godot\Godot_v4.8-stable_win64\`
+  - `Godot_v4.8-stable_win64.exe`：编辑器 / 游戏
+  - `Godot_v4.8-stable_win64_console.exe`：带控制台输出，命令行跑测试用这个
+
+下文命令里的 `godot` 指上面的 exe，可以写完整路径，或自己设个别名。
+
+## 怎么打开 / 运行
+
+- **编辑器**：启动 Godot → 项目管理器里「导入」→ 选仓库根目录的 `project.godot`。首次打开会生成 `.godot/` 缓存（已在 `.gitignore` 里）。编辑器里按 F5 运行主场景。
+- **命令行直接玩**（仓库根目录）：
+
+  ```sh
+  godot --path .
+  ```
+
+## 怎么玩
+
+| 操作 | 说明 |
+| --- | --- |
+| 鼠标左键点蓝色格子 | 当前单位移动到该格（每回合一次） |
+| 鼠标左键点红框敌人 | 攻击（每回合一次，移动前后都可以） |
+| `Space` / `Enter` 或「结束回合」 | 结束当前单位的回合（移动和攻击都用完会自动结束） |
+| `Tab` 或「切换控制模式」 | 在「全队手控」和「只控主角（同伴由 AI 控制）」之间切换，战斗中随时可切 |
+| `R` 或「重新开始」 | 重开本场战斗（保留当前控制模式） |
+
+规则要点：
+
+- 行动顺序按「先攻」从高到低，每轮所有存活单位各行动一次。
+- 移动用 BFS 寻路，只走上下左右，不能穿过障碍和其他单位；攻击距离按曼哈顿距离算。
+- 生命值归零即阵亡，阵亡单位不再占格、不再行动（永久死亡）。
+- 敌人全灭为胜利；我方全灭为失败。
+- **主角阵亡规则（未定稿，可配置）**：默认 `END_RUN` ——主角一死立即判负。
+  改成 `CONTINUE_WITH_COMPANIONS` 则同伴可继续作战；此时若处于「只控主角」模式，同伴会交还给玩家手控。
+  修改位置：`scripts/combat/combat_config.gd` 里的 `LEADER_DEATH_RULE` 一行。
+- 敌人和 AI 同伴共用一套简单 AI：能打就打血最少的；打不到就找一个走得到、能出手的格子；还不行就沿真实路径向最近的敌人靠近。完全确定性，无随机。
+
+## 运行测试
+
+战斗规则与画面分离，规则部分无界面即可测试。在仓库根目录：
+
+```sh
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+全部通过时退出码为 0，否则为 1。测试过程中出现的脚本运行时错误也会让对应测试判为失败。
+测试只用 `preload` 引用脚本，不依赖 `.godot/` 导入缓存，新克隆的仓库可以直接运行。
+如需检查整个项目能否正常导入：`godot --headless --path . --import`。
+
+开发辅助：`godot --path . -s res://tools/screenshot.gd -- <输出.png 绝对路径> [等待帧数]` 会启动主场景并截图（需要窗口，不能 headless）。
+
+## 目录结构
+
+```
+project.godot              项目设置（主场景、窗口尺寸、渲染器）
+scenes/
+  battle.tscn              主场景：一个挂了 battle_view.gd 的 Node2D
+scripts/
+  combat/                  战斗规则层：只继承 RefCounted，不依赖任何节点，可无界面测试
+    combat_config.gd       可调配置：主角阵亡规则、控制模式、同伴上限
+    unit.gd                单位数据（生命、攻击、移动力、射程、先攻、位置）
+    battle_grid.gd         网格、障碍、可达范围、距离场
+    combat_state.gd        一场战斗的状态与规则：回合顺序、移动、攻击、死亡、胜负、控制模式
+    combat_ai.gd           敌人 / AI 同伴的决策
+    battle_factory.gd      原型用的默认关卡（4 名我方对 4 名敌人）
+  view/                    画面层：只读 CombatState、把输入转成方法调用
+    battle_view.gd         棋盘绘制、鼠标键盘输入、驱动 AI 回合
+    battle_hud.gd          右侧信息面板与按钮
+tests/
+  run_tests.gd             headless 测试运行器（继承 SceneTree）
+  test_case.gd             极简断言基类
+  fixtures.gd              构造小型测试战斗的工具
+  test_*.gd                各模块测试
+tools/
+  screenshot.gd            开发辅助截图脚本
+```
+
+## 对照 Unity 概念
+
+| Godot | 大致对应 Unity | 说明 |
+| --- | --- | --- |
+| Node | GameObject + 一个 Component | Godot 每个节点只有一种类型，靠父子组合而不是挂多个组件 |
+| Scene（`.tscn`） | Prefab / Scene | Godot 里场景就是可复用的节点树，场景可以嵌套实例化 |
+| `extends Node2D` 的脚本 | MonoBehaviour | 挂在节点上，有生命周期回调 |
+| `extends RefCounted` 的脚本 | 普通 C# 类（非 MonoBehaviour） | 本项目的规则层全是这种，引用计数自动释放 |
+| `_ready()` / `_process(delta)` | `Start()` / `Update()` | |
+| `_unhandled_input(event)` | Input System 的事件回调 | 先由 UI 处理，没被吃掉的输入才到这里 |
+| `_draw()` + `queue_redraw()` | `OnGUI` / GL 立即模式绘制 | 本原型用它画方块，不用任何美术资源 |
+| signal | C# event / UnityEvent | `changed.emit()` 通知，`changed.connect(func)` 订阅 |
+| `preload("res://...")` | 直接引用脚本类 / `Resources.Load` | `res://` 相当于 `Assets/` 根目录 |
+| `project.godot` | ProjectSettings | 文本格式，可以直接 diff |
+| `.godot/` | `Library/` | 导入缓存，不进版本库 |
+| `*.gd.uid` | `.meta` 文件里的 GUID | Godot 4.4+ 为脚本生成的稳定 ID，需要提交 |
+| `--headless -s script.gd` | `-batchmode -executeMethod` | 无界面跑脚本，本项目用它跑测试 |
