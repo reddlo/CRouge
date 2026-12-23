@@ -158,6 +158,11 @@ static func _check_story_facts(flow, s: Dictionary, where: String, problems: Arr
 				money_ok = true
 		if not money_ok:
 			problems.append("%s：结尾清单里的钱与实际 %d 不符" % [where, flow.money])
+		# 渡口挂了彩的人，结尾不能写「无恙」。
+		var ferry: Dictionary = flow.results.get("ferry", {}).get("facts", {})
+		for cid in COMPANIONS:
+			if ferry.get("hurt_" + cid, false) and rep.has("%s：无恙" % flow.data.names[cid]):
+				problems.append("%s：%s渡口挂了彩，结尾却写无恙" % [where, cid])
 		for cid in flow.left_party:
 			var found := false
 			for r in rep:

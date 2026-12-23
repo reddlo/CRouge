@@ -350,3 +350,28 @@ func test_vani_guards_monk_still_has_a_second_night_that_keeps_everyone() -> voi
 		best = mini(best, out["leaves"][k]["left"].size())
 	assert_eq(best, 0, "第二夜至少有一条走法谁也不离队")
 	assert_eq(out["problems"], [])
+
+
+# ---------------------------------------------------------------- 回归：「挂彩」与「带伤」的说法对得上
+
+## 挂彩 = 战斗中曾跌破一半；带伤 = 战后仍有伤。渡口余波写谁挂了彩，结尾清单就不能写他「无恙」。
+func test_hurt_in_last_battle_is_not_called_unhurt_in_summary() -> void:
+	for f in [_path_pay(), _path_vani(), _path_grudge(), _path_none()]:
+		var ferry: Dictionary = f.results["ferry"]["facts"]
+		var rep: Array = f.screen()["report"]
+		for cid in ["vani", "monk", "xiaoke"]:
+			if f.left_party.has(cid) or not ferry.get("hurt_" + cid, false):
+				continue
+			var name: String = _data.names[cid]
+			assert_false(rep.has("%s：无恙" % name), "%s渡口挂了彩，结尾不能写无恙" % name)
+			var line := ""
+			for r in rep:
+				if str(r).begins_with(name + "："):
+					line = r
+			assert_true(line.contains("挂过彩") or line.contains("带伤"), "结尾写明%s是挂过彩已包好，还是带伤：%s" % [name, line])
+
+
+func test_second_night_notice_mentions_swap() -> void:
+	var f = _new()
+	_walk(f, ["只和小柯谈", "早点睡", "睡下", "给小柯敷", "上路", "观看战斗", "继续", "继续"])
+	assert_true(str(f.screen()["lines"]).contains("换一句"), "第二夜告示写明可以换一句")

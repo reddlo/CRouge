@@ -178,6 +178,8 @@ func all_facts(current_battle := "") -> Dictionary:
 		var cur: Dictionary = results[current_battle]["facts"]
 		f.merge(cur, true)
 		f["injured_list"] = _names_where(func(cid): return cur.get("hurt_" + cid, false) and not cur.get("down_" + cid, false))
+		# 「挂彩」是这一仗里跌破过一半；「带伤」是战后仍有伤。挂了彩、战后又包好的，列在这里。
+		f["treated_list"] = _names_where(func(cid): return cur.get("hurt_" + cid, false) and not cur.get("down_" + cid, false) and not wounds.get(cid, false))
 		f["down_list"] = _names_where(func(cid): return cur.get("down_" + cid, false))
 		f["monk_unanswered"] = int(cur.get("hits_monk", 0)) - int(cur.get("fired_kid_stab", 0))
 	return f
@@ -658,13 +660,22 @@ func summary_lines() -> Array[String]:
 			var bf: Dictionary = results[bid]["facts"]
 			out.append("%s：%s，用时 %.1f 秒" % [data.battles[bid]["name"], bf["outcome"], bf["duration"]])
 	for cid in COMPANIONS:
+		# 「带伤」= 战后仍有伤；「挂过彩，已包好」= 最后一仗跌破过一半、战后包好了。
+		var last := ""
+		for bid in BATTLE_ORDER:
+			if results.has(bid):
+				last = bid
+		var hurt_last: bool = last != "" and results[last]["facts"].get("hurt_" + cid, false)
 		var st := "无恙"
 		if left_party.has(cid):
 			st = "永久离队（本局倒下 %d 次）" % falls.get(cid, 0)
-		elif wounds.get(cid, false):
-			st = "带伤" + ("（本局倒下过 %d 次）" % falls[cid] if falls.get(cid, 0) > 0 else "")
-		elif falls.get(cid, 0) > 0:
-			st = "本局倒下过 %d 次" % falls[cid]
+		else:
+			if wounds.get(cid, false):
+				st = "带伤（战后仍有伤）"
+			elif hurt_last:
+				st = "挂过彩，已包好"
+			if falls.get(cid, 0) > 0:
+				st = ("本局倒下过 %d 次" % falls[cid]) if st == "无恙" else "%s，本局倒下过 %d 次" % [st, falls[cid]]
 		out.append("%s：%s" % [data.names[cid], st])
 	for pid in held_pacts:
 		var tag := "（自发）" if spontaneous.values().has(pid) else ""
