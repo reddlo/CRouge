@@ -14,9 +14,9 @@ for path in (root/'visual').glob('*.gd'):
     used.update(re.findall(r'"((?:(?:portrait|scene|ui|icon|sfx|amb|mus)_\w+|title_bg))"',source))
     used.update(re.findall(r'(?:\.cue(?:\.bind)?\(|\.delayed_cue\(layer,|\.image\("\w+",|ornament\(\w+,)"(\w+)"',source))
 assert rows and required
-for key, fallback in [('scene_end_held','scene_end_deck'), ('scene_end_sail','scene_end_night'),
-                      ('scene_campfire_rock_empty','scene_campfire_rock')]:
-    assert key in used and f'| P1 | `{fallback}`' in rows[key]
+for key in ['scene_end_held','scene_end_sail','scene_campfire_rock_empty']:
+    assert key in used and '| P1 | — |' in rows[key]
+    assert (root/'visual/assets/art/scenes'/f'{key}.png').is_file(), key
 assert 'scene_ditch' in used and '| P1 | `scene_road` |' in rows['scene_ditch']
 assert not used-rows.keys(), f'清单之外 {used-rows.keys()}'
 assert not required-used, f'未引用的 P0 {required-used}'

@@ -438,9 +438,7 @@ func gallery():
 				var picture = {"dead":"scene_end_deck","retreat":"scene_end_night","stop_leave":"scene_end_sail"}.get(ending,"scene_end_shore")
 				if ending.begins_with("held_"):
 					picture = "scene_end_held"
-				if not ui.media.image("scenes",picture):
-					picture = {"scene_end_sail":"scene_end_night","scene_end_held":"scene_end_deck"}[picture]
-				assert(ui.art.picture==ui.media.image("scenes",picture))
+				assert(ui.art.picture!=null and ui.art.picture==ui.media.image("scenes",picture))
 				assert(ui.art.self_modulate==Color.WHITE)
 				if step=="summary":
 					assert(not ui.more.visible,"清单出现尾页")
@@ -474,6 +472,8 @@ func gallery():
 						print("GALLERY ",label," seed=",n," step=",step)
 						await capture(label)
 						if label=="ferry_weight":
+							var icon = ui.weight.get_child(0)
+							assert(icon is TextureRect and icon.texture==ui.media.image("ui","icon_weight"))
 							await check_hint(ui.weight,"小柯","weight_now")
 				if not ui.more.visible:
 					break
@@ -528,8 +528,8 @@ func missing_companion(base):
 		await ui.get_tree().process_frame
 		if g.st.step=="n2_open":
 			var empty = ui.media.image("scenes","scene_campfire_rock_empty")
-			assert(ui.art.picture==(empty if empty else ui.media.image("scenes","scene_campfire_rock")))
-			assert(ui.art.self_modulate==(Color.WHITE if empty else Color("999999")))
+			assert(empty!=null and ui.art.picture==empty)
+			assert(ui.art.self_modulate==Color.WHITE and ui.art.modulate==Color.WHITE)
 			assert(ui.party_status.kid.text=="离队")
 			await capture("fixture_night2_kid_absent")
 			print("ABSENT_PASS original=",empty!=null)

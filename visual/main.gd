@@ -657,8 +657,7 @@ func backdrop(scene_id):
 	elif scene_id in ["scene_campfire","scene_campfire_rock"] and ["vani","monk","kid"].any(func(id): return not game.present(id)):
 		key = "scene_campfire_rock_empty"
 	var fallback = {"scene_ditch":"scene_road","scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
-		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore",
-		"scene_end_held":"scene_end_deck","scene_end_sail":"scene_end_night","scene_campfire_rock_empty":"scene_campfire_rock"}
+		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
 	# 固定裁切框，只有内部镜头随打击移动。
 	var frame = put(layer,Control.new(),0,0,1280,720)
 	frame.clip_contents = true
@@ -670,7 +669,7 @@ func backdrop(scene_id):
 	if not art.picture and key in fallback:
 		used_key = fallback[key]
 		art.picture = media.image("scenes",used_key)
-		if key in ["scene_end_deck","scene_end_night","scene_campfire_rock_empty"]:
+		if key in ["scene_end_deck","scene_end_night"]:
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
