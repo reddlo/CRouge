@@ -125,13 +125,15 @@ func test_monk_pulls_only_when_next_is_himself() -> void:
 	assert_eq(_landed(ev3), "you", "冲最壮的来，不归他拉")
 
 
-func test_heal_once_per_battle_and_not_self() -> void:
+func test_heal_twice_per_battle_and_not_self() -> void:
 	var a := R.make_pact("a", "monk", "vani", "hit", "heal", "always", 1)
 	var b := _b(_w(), [a])
 	R.resolve_gate(b, {"rule": "strong", "hand": "archer"})
 	assert_eq(int(b["wound"]["vani"]), R.OK, "挨了以后补回一格")
 	R.resolve_gate(b, {"rule": "named:vani", "hand": "archer"})
-	assert_eq(int(b["wound"]["vani"]), R.HURT, "一场只包得了一回")
+	assert_eq(int(b["wound"]["vani"]), R.OK, "一场包得了两回")
+	R.resolve_gate(b, {"rule": "named:vani", "hand": "archer"})
+	assert_eq(int(b["wound"]["vani"]), R.HURT, "第三回包不了")
 	var s := R.make_pact("s", "monk", "monk", "hit", "heal", "always", 1)
 	var b2 := _b(_w(), [s])
 	R.resolve_gate(b2, {"rule": "healer", "hand": "archer"})

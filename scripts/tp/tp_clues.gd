@@ -9,70 +9,66 @@ extends RefCounted
 
 const T := preload("res://scripts/tp/tp_text.gd")
 
-## id → [台词键, 和哪两种分法对得上, 露在哪一步]
+## 六种分法里，「某人背某段」恰好在两种分法里成立，所以每处表现照字面就只和两种分法说得通，
+## 两个不同的人各露一处，就分得开。id → [台词键, 谁, 背哪段, 露在哪一步]
+## 露在哪一步：bread 面包那场、road 路上、ditch_after 泥沟打完（这三处在第一夜之前），n1_open、n1_bed、slope。
 const CATALOG := {
-	"monk_again": ["tell.monk_again", [1, 2], "bread"],
-	"monk_watch": ["tell.monk_watch", [2, 4], "bread"],
-	"monk_knot": ["tell.monk_knot", [1, 2], "n1_bed"],
-	"vani_sleep": ["tell.vani_sleep", [1, 2], "n1_bed"],
-	"vani_road": ["tell.vani_road", [1, 2], "n1_open"],
-	"vani_watch": ["tell.vani_watch", [2, 4], "n1_open"],
-	"vani_count": ["tell.vani_count", [2, 4], "slope"],
-	"vani_cold": ["tell.vani_cold", [1, 4], "n1_open"],
-	"vani_far": ["tell.vani_far", [1, 4], "n1_bed"],
-	"kid_wait": ["tell.kid_wait", [2, 4], "n1_open"],
-	"kid_far": ["tell.kid_far", [2, 4], "n1_open"],
-	"kid_cross": ["tell.kid_cross", [1, 4], "n1_open"],
+	"monk_again": ["tell.monk_again", "monk", "债", "bread"],
+	"monk_knot": ["tell.monk_knot", "monk", "债", "n1_bed"],
+	"monk_watch": ["tell.monk_watch", "monk", "别", "bread"],
+	"monk_near": ["tell.monk_near", "monk", "别", "n1_bed"],
+	"monk_teach": ["tell.monk_teach", "monk", "留", "road"],
+	"monk_sigh": ["tell.monk_sigh", "monk", "留", "n1_open"],
+	"vani_cold": ["tell.vani_cold", "vani", "债", "n1_open"],
+	"vani_far": ["tell.vani_far", "vani", "债", "n1_bed"],
+	"vani_road": ["tell.vani_road", "vani", "留", "road"],
+	"vani_sleep": ["tell.vani_sleep", "vani", "留", "n1_bed"],
+	"vani_watch": ["tell.vani_watch", "vani", "别", "n1_open"],
+	"vani_count": ["tell.vani_count", "vani", "别", "ditch_after"],
+	"kid_bread": ["tell.kid_bread", "kid", "债", "bread"],
+	"kid_sitmonk": ["tell.kid_sitmonk", "kid", "债", "n1_open"],
+	"kid_wait": ["tell.kid_wait", "kid", "留", "road"],
+	"kid_far": ["tell.kid_far", "kid", "留", "n1_open"],
+	"kid_cross": ["tell.kid_cross", "kid", "别", "road"],
+	"kid_near": ["tell.kid_near", "kid", "别", "n1_open"],
 }
+const PRE := ["bread", "road", "ditch_after"]
+const N1 := ["n1_open", "n1_bed"]
+const SPLITS := {1: {"monk": "债", "vani": "留", "kid": "别"}, 2: {"monk": "债", "vani": "别", "kid": "留"},
+	3: {"monk": "留", "vani": "债", "kid": "别"}, 4: {"monk": "别", "vani": "债", "kid": "留"},
+	5: {"monk": "留", "vani": "别", "kid": "债"}, 6: {"monk": "别", "vani": "留", "kid": "债"}}
 
-## 每种分法里会露的表现（真的，或者另有理由的那一种）。
-const AVAILABLE := {
-	1: ["monk_again", "monk_knot", "vani_sleep", "vani_road", "vani_cold", "vani_far", "kid_cross"],
-	2: ["monk_again", "monk_watch", "monk_knot", "vani_sleep", "vani_road", "vani_watch", "vani_count", "kid_wait", "kid_far"],
-	4: ["monk_watch", "vani_watch", "vani_count", "vani_cold", "vani_far", "kid_wait", "kid_far", "kid_cross"],
-}
 
-## 照字面看：这处表现说的是谁背哪段（只按单条表现猜的玩家用）。
-const LITERAL := {
-	"monk_again": ["monk", "债"], "monk_knot": ["monk", "债"], "monk_watch": ["monk", "别"],
-	"vani_sleep": ["vani", "留"], "vani_road": ["vani", "留"], "vani_watch": ["vani", "别"],
-	"vani_count": ["vani", "别"], "vani_cold": ["vani", "债"], "vani_far": ["vani", "债"],
-	"kid_wait": ["kid", "留"], "kid_far": ["kid", "留"], "kid_cross": ["kid", "别"],
-}
+## 这处表现照字面对得上的两种分法。
+static func cons(id: String) -> Array:
+	var c: Array = CATALOG[id]
+	return [1, 2, 3, 4, 5, 6].filter(func(s): return SPLITS[s][c[1]] == c[2])
 
-## 契机时谁有一点反应：[台词键, 对得上的分法, 在哪几种分法里露]
-## 欠条墙在第一夜之前，它的反应不能让人在第一夜前就分出分法，所以瓦妮在 ② 里那一眼（她想着季三的安家钱）
-## 只在面包那一处是「你看着」时才露，这时两处对得上的都是 ②④。
-const REACT := {
-	"wall": [["react.wall.monk", [1, 2, 4], [1, 2, 4]], ["react.wall.vani", [2, 4], [4, "2:monk_watch"]]],
-	"slope": [["react.slope.vani", [1, 2], [1, 2]], ["react.slope.kid", [2, 4], [2, 4]]],
-	"soup": [["react.soup.kid", [1, 4], [1, 4]], ["react.soup.vani", [1, 2], [1, 2]], ["react.soup.monk", [2, 4], [2, 4]]],
-}
 
+static func available(split: int) -> Array:
+	return CATALOG.keys().filter(func(id): return SPLITS[split][CATALOG[id][1]] == CATALOG[id][2])
+
+
+## 契机时，背那段的人有一点反应（照字面也对得上两种分法）。欠条墙在第一夜之前，那里的反应不带信息。
+const REACT := {"slope": "react.slope.", "soup": "react.soup."}
 const ITEM_SEG := {"wall": "债", "slope": "留", "soup": "别"}
 
 
-## 种子定下：面包那一处露哪个、第一夜露哪个。两处的 cons 不同，合起来正好剩下这一局的分法。
+## 种子定下：第一夜之前露一处，第一夜露另一个人的一处，合起来正好剩下这一局的分法；再加一处。
 static func schedule(split: int, rng: RandomNumberGenerator) -> Dictionary:
-	var avail: Array = AVAILABLE[split]
-	var breads: Array = avail.filter(func(id): return CATALOG[id][2] == "bread")
-	var first: String = breads[rng.randi_range(0, breads.size() - 1)]
-	var fc: Array = CATALOG[first][1]
-	var seconds: Array = avail.filter(func(id): return CATALOG[id][2] in ["n1_open", "n1_bed"] and CATALOG[id][1] != fc)
-	var second: String = seconds[rng.randi_range(0, seconds.size() - 1)]
-	var rest: Array = avail.filter(func(id): return id != first and id != second and CATALOG[id][2] != "bread")
-	var third: String = rest[rng.randi_range(0, rest.size() - 1)] if not rest.is_empty() else ""
-	return {"first": first, "second": second, "third": third}
+	var all := all_schedules(split)
+	return all[rng.randi_range(0, all.size() - 1)]
 
 
-## 遍历用：列出某种分法所有的安排。
 static func all_schedules(split: int) -> Array:
 	var out: Array = []
-	var avail: Array = AVAILABLE[split]
-	for first in avail.filter(func(id): return CATALOG[id][2] == "bread"):
-		var fc: Array = CATALOG[first][1]
-		for second in avail.filter(func(id): return CATALOG[id][2] in ["n1_open", "n1_bed"] and CATALOG[id][1] != fc):
-			for third in avail.filter(func(id): return id != first and id != second and CATALOG[id][2] != "bread"):
+	var avail := available(split)
+	for first in avail.filter(func(id): return CATALOG[id][3] in PRE):
+		for second in avail.filter(func(id): return CATALOG[id][3] in N1 and CATALOG[id][1] != CATALOG[first][1]):
+			# 第三处不能在第一夜之前替你分开（除非和第一处是同一个人）。
+			for third in avail.filter(func(id): return id != first and id != second and CATALOG[id][3] != "bread"):
+				if CATALOG[third][3] in PRE and CATALOG[third][1] != CATALOG[first][1]:
+					continue
 				out.append({"first": first, "second": second, "third": third})
 	return out
 
@@ -82,29 +78,23 @@ static func show_at(g, when: String) -> void:
 	var sch: Dictionary = g.st["profile"]["clues"]
 	for key in ["first", "second", "third"]:
 		var id: String = sch[key]
-		if id == "" or g.st["shown"].has(id) or CATALOG[id][2] != when:
+		if id == "" or g.st["shown"].has(id) or CATALOG[id][3] != when:
 			continue
-		var who: String = LITERAL[id][0]
-		if not g.present(who):
+		if not g.present(CATALOG[id][1]):
 			continue
-		g.tell(id, CATALOG[id][0], CATALOG[id][1])
+		g.tell(id, CATALOG[id][0], cons(id))
 
 
-## 契机：反应（线索），再把那件事记成你手里的一句话。
+## 契机：背那段的人有反应（照字面对上两种分法）；欠条墙前人人都看，不带信息。再把那件事记成你手里的一句话。
 static func meet(g, item: String, heard := false) -> void:
-	for r in REACT[item]:
-		var on := false
-		for s in r[2]:
-			if str(s) == str(g.split()) or str(s) == "%d:%s" % [g.split(), g.st["profile"]["clues"]["first"]]:
-				on = true
-		if not on:
-			continue
-		var who := str(r[0]).split(".")[2]
-		if not g.present(who):
-			continue
-		# 从货郎嘴里听到的，大家不在墙前：反应换成听着时的样子。
-		var key: String = str(r[0]) + (".heard" if heard else "")
-		g.tell("react_%s_%s" % [item, who], key, r[1], true)
+	if item == "wall":
+		g.say("react.wall.all" + (".heard" if heard else ""))
+	else:
+		var seg: String = ITEM_SEG[item]
+		for who in ["monk", "vani", "kid"]:
+			if SPLITS[g.split()][who] == seg and g.present(who):
+				var c2: Array = [1, 2, 3, 4, 5, 6].filter(func(s): return SPLITS[s][who] == seg)
+				g.tell("react_%s_%s" % [item, who], REACT[item] + who + (".heard" if heard else ""), c2, true)
 	if not item in g.st["items"] and not item in g.st["items_used"]:
 		g.st["items"].append(item)
 

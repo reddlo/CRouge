@@ -4,6 +4,8 @@ extends RefCounted
 
 const G := preload("res://scripts/tp/tp_game.gd")
 const KEY := "lao-cheng-weight"
+## 第四轮起种子决定处境和六种分法，旧存档（v1）重放出来不是原来那一局，不读。
+const VERSION := 2
 
 
 static func _mask(text: String) -> String:
@@ -27,7 +29,7 @@ static func _unmask(text: String) -> String:
 
 
 static func new_save(seed: int, memory: Dictionary, memory_file: String) -> Dictionary:
-	return {"v": 1, "k": _mask(str(seed)), "m": _mask(JSON.stringify(memory)), "memory_file": memory_file, "choices": []}
+	return {"v": VERSION, "k": _mask(str(seed)), "m": _mask(JSON.stringify(memory)), "memory_file": memory_file, "choices": []}
 
 
 static func write(path: String, save: Dictionary) -> bool:
@@ -45,6 +47,15 @@ static func read(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
 	var parsed = JSON.parse_string(f.get_as_text()) if f != null else null
 	return parsed if parsed is Dictionary else {}
+
+
+## 读不了时返回原因（给玩家看的话），读得了返回空串。
+static func problem(save: Dictionary) -> String:
+	if save.is_empty() or not save.has("k") or not save.has("choices"):
+		return "存档坏了，读不出来。可以新开一局；跨局记忆不受影响。"
+	if int(save.get("v", 0)) != VERSION:
+		return "这份存档是旧版本留下的，这一版读不了（处境和分法的定法变了）。可以新开一局；跨局记忆不受影响。"
+	return ""
 
 
 ## 按存档重放出当前这一局。

@@ -7,6 +7,8 @@ const ORDER: Array = ["vani", "you", "monk", "kid"]
 const OK := 0
 const HURT := 1
 const DOWN := 2
+## 修士一场仗里能包几回（combat.md 写的是一回；第四轮改成两回，见 report-tp4）。
+const HEAL_PER_BATTLE := 2
 
 
 ## 新开一场。wound 是开场伤势；gone 是已经永久离队的人。
@@ -16,7 +18,7 @@ static func new_battle(kind: String, wound: Dictionary, gone: Array, pacts: Arra
 		"wound": wound.duplicate(),
 		"gone": gone.duplicate(),
 		"pacts": pacts.duplicate(true),
-		"heal_left": 1,
+		"heal_left": HEAL_PER_BATTLE,
 		"last_actors": [],
 		"gate_no": 0,
 		"scar_dead": false,
@@ -134,7 +136,7 @@ static func resolve_gate(b: Dictionary, gate: Dictionary) -> Array:
 		ev.append({"type": "no_strike", "speaker": speaker})
 		b["last_actors"] = []
 		return ev
-	var target := speaker if speaker != "" else pick_target(b, gate["rule"])
+	var target := speaker if speaker != "" and bool(gate.get("aim_speaker", true)) else pick_target(b, gate["rule"])
 	if target == "":
 		return ev
 	ev.append({"type": "target", "who": target, "hand": hand})
@@ -231,6 +233,19 @@ static func resolve_gate(b: Dictionary, gate: Dictionary) -> Array:
 			_stab(b, live4, hand, busy, actors, ev)
 	b["last_actors"] = actors
 	return ev
+
+
+## 渡口的一关：照口信打（第四轮改的，combat.md 7.1 原来是「谁开口就冲谁」）。
+## 口信里的「出头的」就是这一关开口的人；最后一段出口，这一关的狠招不落下来。
+static func ferry_resolve(b: Dictionary, gate: Dictionary) -> Array:
+	var sp: String = gate.get("speaker", "")
+	if sp == "":
+		return resolve_gate(b, gate)
+	var g2 := gate.duplicate()
+	g2["aim_speaker"] = bool(gate.get("stop", false))
+	if str(g2["rule"]) == "bold":
+		g2["rule"] = "named:" + sp
+	return resolve_gate(b, g2)
 
 
 static func _stab(b: Dictionary, p: Dictionary, hand: String, busy: Array, actors: Array, ev: Array) -> void:

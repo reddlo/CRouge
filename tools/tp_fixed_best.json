@@ -1,0 +1,14 @@
+{
+  "debt": "me",
+  "inn": "wall",
+  "med1": false,
+  "med2": true,
+  "n1": "monk_heal_vani",
+  "n2": "monk_heal_kid",
+  "order": "unhurt",
+  "past": "true",
+  "pay": true,
+  "peddler": true,
+  "road": "1",
+  "soup": true
+}

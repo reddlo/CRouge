@@ -14,16 +14,21 @@ const COMPANIONS := ["vani", "monk", "kid"]
 
 static func ditch(g) -> void:
 	var st: Dictionary = g.st
-	var victims := ["vani", "you", "kid"]
+	# 处境定下谁挨了最重的那一记（当晚包不好）；另两记落在别人身上，当晚包好。
+	var hurt: String = g.sit()["hurt"]
+	var first: String = "vani" if hurt != "vani" else "kid"
+	var victims := [first, "you", hurt]
 	for i in 3:
-		var lines: Array = T.lines("ditch.g%d" % (i + 1))
-		var gl := _glance(g, [victims[i]], i)
+		var key := "ditch.g%d" % (i + 1)
+		var who: String = victims[i]
+		var lines: Array = T.lines(T.var_key(key, who))
+		var gl := _glance(g, [who], i)
 		if gl != "":
 			lines.append(gl)
-		lines.append_array(T.lines("ditch.g%d.after" % (i + 1)))
+		lines.append_array(T.lines(T.var_key(key + ".after", who)))
 		g.block(lines)
-	# 泥沟最后一记最重，当晚包不好；另两个人当晚包好。
-	st["wound"] = {"vani": 0, "you": 0, "monk": 0, "kid": 1}
+	st["wound"] = {"vani": 0, "you": 0, "monk": 0, "kid": 0}
+	st["wound"][hurt] = 1
 
 
 static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> String:
@@ -36,7 +41,23 @@ static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> Str
 		return ""
 	var idx := int(g.st["profile"]["glance"]) + salt
 	var who: String = pool[posmod(idx, pool.size())]
-	return T.pick("glance." + who, idx)
+	var l := T.pick("glance." + who, idx)
+	g.glimpse([l])
+	return l
+
+
+## 口信里的几个词 → 一句话（占位；第二步换成各处境的口信）。
+const WORD := {"最弱": "最弱的", "最壮": "最壮的", "治伤的": "给人治伤的", "缩着的": "缩在后头的",
+	"出头的": "出头的", "点名": "点小柯的名"}
+const ORD := ["头一下", "第二下", "第三下", "最后一下"]
+
+
+static func word_text(words: String) -> String:
+	var ws := words.split(" ")
+	var parts: Array = []
+	for i in ws.size():
+		parts.append("%s冲%s" % [ORD[i] if i < ws.size() - 1 or ws.size() < 4 else ORD[3], WORD[ws[i]]])
+	return "，".join(parts) + "。"
 
 
 # ---------- 一关的字 ----------
@@ -130,7 +151,7 @@ static func _active_pacts(g) -> Array:
 static func slope(g) -> void:
 	var st: Dictionary = g.st
 	var b := R.new_battle("slope", st["wound"], st["gone"], _active_pacts(g))
-	var gates: Array = g.scen()["slope"]
+	var gates: Array = g.sit()["slope"]
 	st["slope_fought"] = true
 	for i in gates.size():
 		var gate: Dictionary = gates[i].duplicate()
@@ -234,7 +255,6 @@ static func aftercare_slope(g) -> void:
 	st["wound"] = r["wound"]
 	st["falls"] = r["falls"]
 	st["gone"] = r["gone"]
-	# 处境 B 的石坡上修士不会被盯上，所以他总站着包扎，小柯也救不到他。
 	g.say("slope.heal")
 	for p in st["fell"]:
 		if g.present(p):
@@ -318,11 +338,10 @@ static func ferry_start(g) -> void:
 	else:
 		head.append_array(T.lines("ferry.novouch"))
 	head.append_array(T.lines("ferry.scar.after_you"))
-	head.append_array(T.lines("ferry.strike.scar", {"who": "you"}))
-	var gate: Dictionary = g.scen()["ferry"][0].duplicate()
-	gate["hand"] = "scar"
+	var gate: Dictionary = g.ferry_rules()[0].duplicate()
 	gate["speaker"] = "you"
-	var ev := R.resolve_gate(b, gate)
+	var ev := R.ferry_resolve(b, gate)
+	head.append_array(_strike_lines(g, gate, ev))
 	var lines := gate_lines(g, ev, head, 10, b["wound"])
 	_after_speech(g, "you", ev, lines)
 	g.block(lines)
@@ -393,7 +412,7 @@ static func ferry_gate_run(g) -> void:
 	var f: Dictionary = st["ferry"]
 	var b: Dictionary = f["battle"]
 	var n := int(f["gate"])
-	var gate: Dictionary = g.scen()["ferry"][n - 1].duplicate()
+	var gate: Dictionary = g.ferry_rules()[n - 1].duplicate()
 	var pick: String = f["pick"]
 	var head: Array = []
 	var speaker := ""
@@ -404,31 +423,17 @@ static func ferry_gate_run(g) -> void:
 			for s in st["slope_saves"]:
 				if s[1] == speaker and s[0] in f["spoken"]:
 					saver = s[0]
-			# 处境 B 里石坡上能被救的只有瓦妮和小柯。
 			head.append_array(T.lines("ferry.follow." + speaker, {"by": saver}))
 		head.append_array(T.lines("ferry.seg." + g.seg_of(speaker), {"who": speaker}))
-		gate["hand"] = "scar"
 		gate["speaker"] = speaker
 		gate["stop"] = int(f["segs"]) == 3 and "you" in f["spoken"] and not bool(b["scar_dead"])
 		if not bool(gate["stop"]) and not bool(b["scar_dead"]):
 			head.append_array(T.lines("ferry.after." + g.seg_of(speaker)))
-			head.append_array(T.lines("ferry.strike.scar", {"who": speaker}))
 	else:
 		f["follow"] = []
-		if str(gate["hand"]) == "scar" and not bool(b["scar_dead"]):
-			head.append_array(T.lines("ferry.strike.named"))
-			if not bool(f["named_seen"]):
-				f["named_seen"] = true
-				if g.present("vani") and st["vani_k1"] == "none":
-					head.append_array(T.lines("ferry.named.vani"))
-					st["vani_k1_after"] = true
-	var ev := R.resolve_gate(b, gate)
-	if speaker == "" and str(gate["hand"]) == "crew":
-		var t := ""
-		for e in ev:
-			if e["type"] == "target":
-				t = e["who"]
-		head.append_array(T.lines("ferry.strike.crew", {"who": t}))
+	var ev := R.ferry_resolve(b, gate)
+	if not bool(gate.get("stop", false)):
+		head.append_array(_strike_lines(g, gate, ev))
 	var lines := gate_lines(g, ev, head, 10 + n, b["wound"])
 	for e in ev:
 		if e["type"] == "no_strike":
@@ -445,6 +450,30 @@ static func ferry_gate_run(g) -> void:
 	g.block(lines)
 	f["gate"] = n + 1
 	_sync_used_ferry(g, b)
+
+
+## 这一记冲谁来的那一句（照口信：疤脸亲手点名，手下照口信扑人）。
+static func _strike_lines(g, gate: Dictionary, ev: Array) -> Array:
+	var st: Dictionary = g.st
+	var t := ""
+	for e in ev:
+		if e["type"] == "target":
+			t = e["who"]
+	if t == "":
+		return []
+	var out: Array = []
+	if str(gate["rule"]).begins_with("named:"):
+		out.append_array(T.lines("ferry.strike.named"))
+		if not bool(st["ferry"]["named_seen"]):
+			st["ferry"]["named_seen"] = true
+			if g.present("vani") and st["vani_k1"] == "none":
+				out.append_array(T.lines("ferry.named.vani"))
+				st["vani_k1_after"] = true
+	elif str(gate["hand"]) == "scar":
+		out.append_array(T.lines("ferry.strike.scar", {"who": t}))
+	else:
+		out.append_array(T.lines("ferry.strike.crew", {"who": t}))
+	return out
 
 
 static func _sync_used_ferry(g, b: Dictionary) -> void:
@@ -493,10 +522,14 @@ static func ending(g) -> void:
 			if not st["ferry_down"].is_empty() or not st["gone"].is_empty():
 				var fell: Array = st["ferry_down"] + st["gone"]
 				g.say("end.scar.leave", {"who": fell[0]})
+				st["ending_id"] = "stop_leave"
 			elif bool(st["vouch"]):
 				g.say("end.scar.return")
+				st["ending_id"] = "stop_return"
 			else:
 				g.say("end.scar.stay")
+				st["ending_id"] = "stop_stay"
+			_scar_extra(g)
 			_requests(g, true)
 		"held":
 			g.say("ferry.held")
@@ -504,8 +537,10 @@ static func ending(g) -> void:
 			var missing := _missing(g)
 			if missing.size() == 1:
 				g.add("end.miss." + str(missing[0]))
+				st["ending_id"] = "held_" + str(missing[0])
 			else:
 				g.add("end.miss.many")
+				st["ending_id"] = "held_many"
 			_requests(g, false)
 		"dead":
 			var who := "kid" if g.present("kid") else ("vani" if g.present("vani") else "monk")
@@ -513,12 +548,59 @@ static func ending(g) -> void:
 			l[1] = "%s：说完了。" % T.name_of(who)
 			g.block(l)
 			g.say("end.dead2")
+			st["ending_id"] = "dead"
 		"retreat":
 			g.say("ferry.retreat")
 			g.say("end.nocross")
+			st["ending_id"] = "retreat"
 	for p in st.get("newly_gone", []):
 		if p != "you":
 			g.say("end.gone." + p)
+
+
+## 疤脸听完以后，看这一局渡口上的事多一句（秤砣掉出来过、开口的人替谁挨过、你改过口）。
+static func _scar_extra(g) -> void:
+	var st: Dictionary = g.st
+	var f: Dictionary = st["ferry"]
+	if bool(f.get("weight", false)) and g.present("kid"):
+		g.add("end.scar.weight")
+	elif bool(st.get("recanted", false)):
+		g.add("end.scar.recant")
+	elif "you" in st["ferry"]["battle"]["wound"] and int(st["ferry"]["battle"]["wound"]["you"]) == 0 and st["falls"].values().max() == 0:
+		g.add("end.scar.clean")
+
+
+## 各人请阿满证明的事：看这一局发生过什么换一句。
+static func _request_key(g, p: String) -> String:
+	var st: Dictionary = g.st
+	var cands: Array = []
+	match p:
+		"vani":
+			if g.knows("V3"):
+				cands.append("end.req.vani_long")
+			for s in st["slope_saves"]:
+				if s[0] == "vani" and s[1] == "kid":
+					cands.append("end.req.vani.saved_kid")
+			if "vani" in st.get("fell", []) or int(st["falls"]["vani"]) > 0:
+				cands.append("end.req.vani.fell")
+		"monk":
+			if not bool(st["debt"]) and int(st["bread"]) != 2:
+				cands.append("end.req.monk.paid")
+			if str(st["how"].get("monk", "")) == "listen":
+				cands.append("end.req.monk.listen")
+			if bool(st.get("recanted", false)):
+				cands.append("end.req.monk.knot")
+		"kid":
+			if str(st["vani_k1"]) == "self":
+				cands.append("end.req.kid.confessed")
+			if bool(st["ferry"].get("weight", false)):
+				cands.append("end.req.kid")
+			if int(st["bread"]) == 2:
+				cands.append("end.req.kid.bread")
+	for k in cands:
+		if T.has(k):
+			return k
+	return "end.req.%s.plain" % p if T.has("end.req.%s.plain" % p) else "end.req." + p
 
 
 static func _requests(g, near: bool) -> void:
@@ -526,10 +608,7 @@ static func _requests(g, near: bool) -> void:
 	for p in COMPANIONS:
 		if not g.present(p) or not _spoken(g, p):
 			continue
-		if p == "vani":
-			g.say("end.req.vani_long" if g.knows("V3") else "end.req.vani")
-		else:
-			g.say("end.req." + p)
+		g.say(_request_key(g, p))
 	if _spoken(g, "you"):
 		g.say("end.req.you")
 		if bool(st["vouch"]):

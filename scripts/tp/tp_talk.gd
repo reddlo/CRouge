@@ -9,12 +9,34 @@ const PAIR_KEYS := {"vani:monk": "vani_monk", "monk:vani": "vani_monk", "monk:ki
 	"kid:monk": "monk_kid", "vani:kid": "vani_kid", "kid:vani": "vani_kid"}
 const SEG_KEY := {"债": "debt", "留": "stay", "别": "go"}
 const RAISE := {"vani": ["V2", "V3"], "monk": ["E3", "E2"], "kid": ["K1", "K3"]}
-## 每个人能请他答应的话（处境 B 里用得上的那几句）。
-const PACTS := {
-	"vani": ["vani_block_kid", "vani_pull_kid", "vani_block_you", "vani_jisan", "vani_n4"],
-	"monk": ["monk_heal_vani", "monk_heal_you", "monk_heal_kid", "monk_block_kid", "monk_listen"],
-	"kid": ["kid_block_vani", "kid_block_you", "kid_stab_for_you", "kid_stab_named"],
-}
+## 请他答应一句：先选为了谁，再选做什么。编号固定，没有的项不显示，其余不移位。
+const TARGET_NUM := {"kid": 1, "monk": 2, "vani": 3, "you": 4}
+const ACT_NUM := {"block": 1, "pull": 2, "heal": 3, "stab": 4}
+const ACTS := {"vani": ["block", "pull"], "monk": ["heal", "block"], "kid": ["block", "stab"]}
+## 要先知道点什么才说得出口的那几句。
+const SPECIAL := {"vani": ["vani_jisan", "vani_n4"], "monk": ["monk_listen"], "kid": ["kid_stab_named"]}
+
+
+## who 为了 t 做 act 的那一句的 id（专门写过的优先）。
+static func pact_id(g, who: String, act: String, t: String) -> String:
+	var id := "kid_stab_for_" + t if act == "stab" else "%s_%s_%s" % [who, act, t]
+	return id if g.scen()["pacts"].has(id) else ""
+
+
+static func _target_acts(g, who: String, t: String) -> Array:
+	var out: Array = []
+	for a in ACTS[who]:
+		var id := pact_id(g, who, a, t)
+		if id != "" and _pact_offerable(g, id):
+			out.append([a, id])
+	return out
+
+
+static func _specials(g, who: String) -> Array:
+	var out: Array = SPECIAL[who].filter(func(pid): return _pact_offerable(g, pid))
+	if who == "kid" and not "kid_rear" in g.st["talk"].get("refused", []):
+		out.append("kid_rear")
+	return out
 
 
 static func build(g, step: String) -> void:
@@ -62,12 +84,25 @@ static func build(g, step: String) -> void:
 				g.opt("say:%s.%s" % [key, kind], T.one("persuade.%s.%s.%s" % [who, key, kind]))
 			g.opt("back", T.one("opt.back"))
 		"pact":
-			for pid in PACTS[who]:
-				if _pact_offerable(g, pid):
-					g.opt("pact:" + pid, T.one("opt.pact." + pid))
-			if who == "kid" and not "kid_rear" in talk.get("refused", []):
-				g.opt("pact:kid_rear", T.one("opt.pact.kid_rear"))
-			g.opt("back", T.one("opt.back"))
+			g.prompt("talk.pact.whom")
+			for t in TARGET_NUM:
+				if t != who and not _target_acts(g, who, t).is_empty():
+					g.opt("pt:" + t, T.one("opt.pact.for." + t), TARGET_NUM[t])
+			if not _specials(g, who).is_empty():
+				g.opt("m:pact_special", T.one("opt.pact.special"), 5)
+			g.opt("back", T.one("opt.back"), 6)
+		"pact_act":
+			var t: String = talk["pact_t"]
+			g.prompt("talk.pact.what", {"t": T.name_of(t) if t != "you" else "你"})
+			for a in _target_acts(g, who, t):
+				g.opt("pact:" + a[1], _pact_label(a[1]), ACT_NUM[a[0]])
+			g.opt("m:pact", T.one("opt.back"), 6)
+		"pact_special":
+			var n := 0
+			for pid in _specials(g, who):
+				n += 1
+				g.opt("pact:" + pid, T.one("opt.pact." + pid), n)
+			g.opt("m:pact", T.one("opt.back"), 6)
 		"other":
 			for o in _others(g, who):
 				g.opt(o[0], o[1])
@@ -313,13 +348,16 @@ static func _make_pact(g, pid: String) -> void:
 		_refused(g, pid)
 		return
 	var say_key := "say." + pid
+	if not T.has(say_key):
+		say_key = "say.%s.%s" % [d["who"], d["act"]]
 	if pid == "monk_listen" and (str(st["past"]) == "true" or bool(st["remedied"])):
 		say_key = "say.monk_listen_liar"
-	g.say(say_key)
+	var tv := {"t": T.name_of(d["target"]) if d["target"] != "you" else "你"}
+	g.say(say_key, tv)
 	if str(d.get("card", "")) == "scar":
 		g.add("card.scar")
 	g.say("pact.ok", {"card": card_text(d)})
-	add_pact(g, pid, d, T.lines(say_key)[-1])
+	add_pact(g, pid, d, T.lines(say_key, tv)[-1])
 	if pid == "monk_listen" and g.seg_of("monk") == "债" and not bool(st["deepened"].get("monk", false)) \
 			and not bool(st["resolved"]["monk"]):
 		g.add("listen.commit")
@@ -331,7 +369,10 @@ static func _make_pact(g, pid: String) -> void:
 static func add_pact(g, pid: String, d: Dictionary, text: String) -> void:
 	var st: Dictionary = g.st
 	st["pact_order"] = int(st["pact_order"]) + 1
-	st["pacts"].append(R.make_pact(pid, d["who"], d["target"], d["when"], d["act"], d["times"], int(st["pact_order"])))
+	var times: String = d["times"]
+	if d["act"] == "heal" and OS.get_environment("TP_HEALONCE") != "":
+		times = "once"
+	st["pacts"].append(R.make_pact(pid, d["who"], d["target"], d["when"], d["act"], times, int(st["pact_order"])))
 	st["pact_text"][pid] = text
 
 
@@ -341,6 +382,13 @@ static func _refused(g, pid: String) -> void:
 		talk["refused"] = []
 	talk["refused"].append(pid)
 	_back(g, "top")
+
+
+static func _pact_label(pid: String) -> String:
+	if T.has("opt.pact." + pid):
+		return T.one("opt.pact." + pid)
+	var d: Dictionary = load("res://scripts/tp/tp_game.gd").scen()["pacts"][pid]
+	return T.one("opt.pact.act." + str(d["act"]), {"t": T.name_of(d["target"]) if d["target"] != "you" else "你"})
 
 
 ## 约定卡：给玩家看的界面，照零件写清谁、什么时候、做什么、几回。
@@ -503,6 +551,11 @@ static func on(g, step: String, id: String) -> void:
 	if id.begins_with("m:"):
 		g._screen()
 		_back(g, id.substr(2))
+		return
+	if id.begins_with("pt:"):
+		g._screen()
+		talk["pact_t"] = id.substr(3)
+		_back(g, "pact_act")
 		return
 	if id.begins_with("topic:"):
 		var topic := id.substr(6)

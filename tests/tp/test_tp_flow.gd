@@ -6,9 +6,9 @@ const S := preload("res://scripts/tp/tp_save.gd")
 const M := preload("res://scripts/tp/tp_memory.gd")
 const P := preload("res://scripts/tp/tp_profile.gd")
 
-const P1 := {"split": 1, "clues": {"first": "monk_again", "second": "kid_cross", "third": "vani_sleep"}, "glance": 0}
-const P2 := {"split": 2, "clues": {"first": "monk_watch", "second": "vani_road", "third": "kid_far"}, "glance": 0}
-const P4 := {"split": 4, "clues": {"first": "monk_watch", "second": "vani_cold", "third": "kid_wait"}, "glance": 0}
+const P1 := {"sit": "B", "split": 1, "clues": {"first": "monk_again", "second": "kid_near", "third": "vani_sleep"}, "glance": 0}
+const P2 := {"sit": "B", "split": 2, "clues": {"first": "monk_again", "second": "vani_watch", "third": "kid_far"}, "glance": 0}
+const P4 := {"sit": "B", "split": 4, "clues": {"first": "monk_watch", "second": "vani_cold", "third": "kid_wait"}, "glance": 0}
 const TALK_STEPS := ["talk", "fire_menu", "n1_fire", "tell", "pair_menu"]
 
 
@@ -33,7 +33,7 @@ func _pick(g, want: String) -> bool:
 	for _i in 20:
 		var n := _find(g, want)
 		if n > 0:
-			g.choose(n)
+			g.choose_at(n)
 			return true
 		if want in ["继续", "跳过"]:
 			return true
@@ -41,7 +41,7 @@ func _pick(g, want: String) -> bool:
 		for p in PASS:
 			var m := _find(g, p)
 			if m > 0 and not bool(g.st["over"]):
-				g.choose(m)
+				g.choose_at(m)
 				moved = true
 				break
 		if not moved:
@@ -77,7 +77,7 @@ func test_random_walks_reach_the_end() -> void:
 				break
 			if str(g.st["step"]) in TALK_STEPS:
 				assert_true(opts.size() <= 6, "谈话菜单不超过 6 项（%s：%d 项）" % [g.st["step"], opts.size()])
-			g.choose(rng.randi_range(1, opts.size()))
+			g.choose_at(rng.randi_range(1, opts.size()))
 			steps += 1
 		assert_true(bool(g.st["over"]), "种子 %d 走到结尾" % s)
 		var t := _text(g)
@@ -149,17 +149,17 @@ func test_inference_pace_all_profiles() -> void:
 func test_no_single_clue_decides() -> void:
 	const Clues := preload("res://scripts/tp/tp_clues.gd")
 	for id in Clues.CATALOG:
-		assert_true(Clues.CATALOG[id][1].size() >= 2, "单看「%s」一处分不出" % id)
+		assert_true(Clues.cons(id).size() >= 2, "单看「%s」一处分不出" % id)
 
 
 func test_debt_call_explains_and_offers_choices() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续"])
+	_path(g, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯的事", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续"])
 	assert_true(_text(g).contains("她一开口，他就得替她挨那一锤"), "讨债时说清明天会怎样")
 	_pick(g, "我替他担")
 	assert_true(g.st["pacts"].any(func(p): return p["id"] == "debt_you"), "你替小柯担下这一下")
 	var g2 = _g(P1)
-	_path(g2, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续", "跟瓦妮商量", "继续"])
+	_path(g2, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯的事", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续", "跟瓦妮商量", "继续"])
 	assert_false(g2.st["pacts"].any(func(p): return str(p["id"]).begins_with("debt_")), "商量过了，谁也不用许")
 	var labels: Array = g2.current()["options"].map(func(o): return o["label"])
 	assert_false("找瓦妮" in labels, "商量占掉了今晚，不能再找人谈")
@@ -176,19 +176,19 @@ func test_lie_exposed_and_remedy() -> void:
 
 func test_lie_without_remedy_monk_refuses_you() -> void:
 	var g = _g(P2)
-	_path(g, TO_N1 + ["麻七认错人了", "谁也不找", "继续", "继续", "继续", "继续", "继续", "（不说）", "跳过", "找修士", "答应一句", "我挨了"])
+	_path(g, TO_N1 + ["麻七认错人了", "谁也不找", "继续", "继续", "继续", "继续", "继续", "（不说）", "跳过", "找修士", "答应一句", "我自己的事", "我挨了"])
 	assert_true(_text(g).contains("结没解，我不给你出手"), "撒谎没补救：修士不为你出手")
 
 
 func test_debt_blocks_monk_pacts_for_kid() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找修士", "答应一句", "小柯被盯上时，替他挡一下"])
+	_path(g, TO_N1 + ["他没说全", "找修士", "答应一句", "小柯的事", "小柯被盯上时，替他挡一下"])
 	assert_true(_text(g).contains("账没清。我不给欠账的人出手"), "欠账的人修士不护")
 
 
 func test_kid_refuses_rear() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "你断后"])
+	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "另外一句", "你断后"])
 	assert_true(_text(g).contains("断后就是留下"))
 
 
@@ -212,7 +212,10 @@ func test_route_question_then_confess() -> void:
 
 func test_stab_at_ferry_kills_scar() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "谁打我，你就捅谁", "继续", "继续", "继续", "继续", "继续", "继续"])
+	# 渡口头一记照口信是疤脸亲手冲你来（换一份敌情，好让这一记落在你身上）。
+	g.st["ferry_guess"] = [{"rule": "named:you", "hand": "scar"}, {"rule": "weak", "hand": "crew"},
+		{"rule": "weak", "hand": "crew"}, {"rule": "weak", "hand": "crew"}]
+	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "我自己的事", "谁打我，你就捅谁", "继续", "继续", "继续", "继续", "继续", "继续"])
 	if str(g.st["step"]) == "n2_open2" and str(g.st["debt_pending"]) != "":
 		_pick(g, "由他许下")
 	_path(g, ["跳过", "谁也不找", "跳过", "不喝", "继续", "继续"])
@@ -243,7 +246,7 @@ func test_save_replay_and_memory_file() -> void:
 	var save := S.new_save(16, {}, "")
 	var g = S.replay(save)
 	for c in [1, 1, 1, 1]:
-		g.choose(c)
+		g.choose_at(c)
 		save["choices"].append(c)
 	var g2 = S.replay(save)
 	assert_eq(g2.journal(), g.journal(), "存档重放出同样的画面")
@@ -274,9 +277,13 @@ func test_pull_then_catch_at_ferry() -> void:
 	b["pacts"].append(R.make_pact("kid_block_you", "kid", "you", "targeted", "block", "once", 91))
 	g.st["pact_text"]["vani_pull_kid"] = "瓦妮：拽一把可以。"
 	g.st["pact_text"]["kid_block_you"] = "小柯：你被盯上，下回我挡。"
+	# 后三关都冲最弱的；你和小柯都带伤，最弱的是小柯，拉开以后落到你身上，小柯接着挡。
+	g.st["ferry_guess"] = [{"rule": "weak", "hand": "crew"}, {"rule": "weak", "hand": "crew"},
+		{"rule": "weak", "hand": "crew"}, {"rule": "weak", "hand": "crew"}]
+	b["wound"] = {"vani": 0, "you": 1, "monk": 0, "kid": 1}
 	for _i in 6:
 		if not bool(g.st["over"]):
-			g.choose(g.current()["options"].size())
+			g.choose_at(g.current()["options"].size())
 	assert_true(_text(g).contains("这一下落空了"), "拉开以后有人接着挡，这一记卸掉")
 
 
@@ -290,6 +297,8 @@ func test_missing_only_the_ship_segment() -> void:
 	b["wound"]["you"] = 2
 	g.st["ferry"]["spoken"].erase("you")
 	g.st["ferry"]["segs"] = 0
+	g.st["ferry_guess"] = [{"rule": "strong", "hand": "crew"}, {"rule": "strong", "hand": "crew"},
+		{"rule": "strong", "hand": "crew"}, {"rule": "strong", "hand": "crew"}]
 	_path(g, ["继续", "瓦妮", "继续", "修士", "继续", "小柯", "继续", "继续"])
 	assert_true(_text(g).contains("没提船"), "只缺船那一段：阿满问他是谁")
 

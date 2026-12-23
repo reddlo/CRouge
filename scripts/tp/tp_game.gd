@@ -20,9 +20,37 @@ var st: Dictionary = {}
 
 static func scen() -> Dictionary:
 	if _scen.is_empty():
-		var f := FileAccess.open(SCEN_PATH, FileAccess.READ)
-		_scen = JSON.parse_string(f.get_as_text()) if f != null else {}
+		_scen = T.load_json(SCEN_PATH)
+		_add_generic_pacts(_scen)
 	return _scen
+
+
+## 约定零件按「谁、对谁、做什么」生成；scenario.json 里写的是专门的那几句。
+static func _add_generic_pacts(s: Dictionary) -> void:
+	var acts := {"vani": [["block", "targeted", "once"], ["pull", "targeted", "once"]],
+		"monk": [["heal", "hit", "always"], ["block", "targeted", "once"]],
+		"kid": [["block", "targeted", "once"], ["stab", "hit", "always"]]}
+	for who in acts:
+		for t in ["vani", "monk", "kid", "you"]:
+			if t == who:
+				continue
+			for a in acts[who]:
+				var id: String = "%s_%s_%s" % [who, a[0], t] if a[0] != "stab" else "kid_stab_for_" + t
+				if s["pacts"].has(id):
+					continue
+				var d := {"who": who, "target": t, "when": a[1], "act": a[0], "times": a[2], "generic": true}
+				if a[0] == "stab":
+					d["card"] = "scar"
+				s["pacts"][id] = d
+
+
+func sit() -> Dictionary:
+	return scen()["situations"][str(st["profile"]["sit"])]
+
+
+## 渡口的敌情（自动玩家推演时可以换成别的处境的，看「还不知道渡口怎样」时哪种做法稳）。
+func ferry_rules() -> Array:
+	return st["ferry_guess"] if st.has("ferry_guess") else sit()["ferry"]
 
 
 ## memory：上一局记下的事（tp_memory.gd 读出来的），开局时拍一份快照存进状态里。
@@ -35,14 +63,17 @@ static func create(seed: int, memory: Dictionary = {}, profile: Dictionary = {})
 func _init_state(seed: int, memory: Dictionary, profile: Dictionary) -> void:
 	var prof := (profile if not profile.is_empty() else P.from_seed(seed)).duplicate()
 	prof["split"] = int(prof["split"])
+	if not prof.has("sit"):
+		prof["sit"] = "B"
 	var split: Dictionary = scen()["splits"][str(prof["split"])]
 	st = {
 		"seed": seed, "profile": prof, "seg": split.duplicate(),
-		"memory": {"facts": memory.get("facts", []).duplicate(), "misreadings": memory.get("misreadings", []).duplicate()},
+		"memory": {"facts": memory.get("facts", []).duplicate(), "misreadings": memory.get("misreadings", []).duplicate(),
+			"endings": memory.get("endings", []).duplicate()},
 		"step": "", "screen": {}, "journal": [], "place": "", "over": false,
 		"wound": {"vani": 0, "you": 0, "monk": 0, "kid": 0},
 		"falls": {"vani": 0, "you": 0, "monk": 0, "kid": 0}, "gone": [],
-		"money": int(scen()["money"]), "debt": true, "bread": 0, "inn": "", "past": "",
+		"money": int(scen()["situations"][str(prof["sit"])]["money"]), "debt": true, "bread": 0, "inn": "", "past": "",
 		"lie_exposed": false, "remedied": false, "vouch": false,
 		"known": {}, "vani_k1": "none", "k1_private": false, "kid_lie_pending": false,
 		"resolved": {"monk": false, "vani": false, "kid": false}, "how": {},
@@ -72,9 +103,11 @@ func choose(i: int) -> String:
 	if bool(st["over"]):
 		return "这一局已经结束了。"
 	var opts: Array = st["screen"]["options"]
-	if i < 1 or i > opts.size():
-		return "没有第 %d 项，请输入 1 到 %d。" % [i, opts.size()]
-	var opt: Dictionary = opts[i - 1]
+	var nums := option_nums()
+	var at := nums.find(i)
+	if at < 0:
+		return "没有第 %d 项。" % i
+	var opt: Dictionary = opts[at]
 	_log(["", "▶ " + str(opt["label"])])
 	_on(str(st["step"]), str(opt["id"]))
 	return ""
@@ -90,7 +123,10 @@ func memory_out() -> Dictionary:
 	for m in st["misread_seen"]:
 		if not m in mis:
 			mis.append(m)
-	return {"facts": facts, "misreadings": mis}
+	var ends: Array = st["memory"].get("endings", []).duplicate()
+	if st.has("ending_id") and not st["ending_id"] in ends:
+		ends.append(st["ending_id"])
+	return {"facts": facts, "misreadings": mis, "endings": ends}
 
 
 # ---------- 画面 ----------
@@ -124,8 +160,41 @@ func add(key: String, vars: Dictionary = {}) -> void:
 	_log(l)
 
 
-func opt(id: String, label: String) -> void:
-	st["screen"]["options"].append({"id": id, "label": label})
+## num：固定编号（这一屏没有的项不显示，但其余项不移位）；不给就按先后编号。
+func opt(id: String, label: String, num: int = 0) -> void:
+	var o := {"id": id, "label": label}
+	if num > 0:
+		o["num"] = num
+	st["screen"]["options"].append(o)
+
+
+## 这一屏的选项编号（给显示和输入用）。
+func option_nums() -> Array:
+	var out: Array = []
+	var opts: Array = st["screen"]["options"]
+	var fixed := opts.any(func(o): return o.has("num"))
+	var auto := 0
+	for o in opts:
+		auto += 1
+		out.append(int(o["num"]) if fixed and o.has("num") else auto)
+	return out
+
+
+## 按这一屏的第 i 项选（不看编号，自动玩家和测试用）。
+func choose_at(i: int) -> String:
+	var nums := option_nums()
+	if i < 1 or i > nums.size():
+		return "没有第 %d 项。" % i
+	return choose(int(nums[i - 1]))
+
+
+## 按选项 id 选（自动玩家和测试用）。
+func choose_id(id: String) -> String:
+	var opts: Array = st["screen"]["options"]
+	for i in opts.size():
+		if str(opts[i]["id"]) == id:
+			return choose(option_nums()[i])
+	return "没有这一项：%s" % id
 
 
 func prompt(key: String, vars: Dictionary = {}) -> void:
@@ -155,12 +224,26 @@ func tell(id: String, key: String, cons: Array, as_add := false) -> void:
 		add(key)
 	else:
 		say(key)
+	glimpse(T.lines(key))
 	st["seen"].append({"id": id, "step": st["step"], "cons": cons})
 	st["shown"][id] = true
 
 
+## 人物的动作和神情（线索、反应、仗里的一瞥）：用 k 略过时照样印出来。
+func glimpse(lines: Array) -> void:
+	if not st.has("glimpses"):
+		st["glimpses"] = []
+	for l in lines:
+		if not l in st["glimpses"]:
+			st["glimpses"].append(l)
+
+
+func is_glimpse(line: String) -> bool:
+	return line in st.get("glimpses", [])
+
+
 func candidates() -> Array:
-	var c := [1, 2, 4]
+	var c := [1, 2, 3, 4, 5, 6]
 	for s in st["seen"]:
 		c = c.filter(func(x): return x in s["cons"])
 	return c
@@ -247,6 +330,7 @@ func _build(step: String) -> void:
 			_screen()
 			say("road.bread.%d" % int(st["bread"]))
 			Clues.show_at(self, "bread")
+			Clues.show_at(self, "road")
 		"ditch":
 			_screen("泥沟")
 			say("ditch.open")
@@ -256,8 +340,10 @@ func _build(step: String) -> void:
 			say("ditch.end")
 		"ditch_after":
 			_screen()
-			say("ditch.after")
-			say("ditch.word")
+			say(T.var_key("ditch.after", str(sit()["hurt"])))
+			Clues.show_at(self, "ditch_after")
+			say("ditch.word." + str(st["profile"]["sit"]) if T.has("ditch.word." + str(st["profile"]["sit"])) else "ditch.word", {"w": Fight.word_text(sit()["slope_words"])})
+			say("slope.word." + str(st["profile"]["sit"]) if T.has("slope.word." + str(st["profile"]["sit"])) else "slope.word", {"w": Fight.word_text(sit()["ferry_words"])})
 			if not ("wall" in st["items"] or "wall" in st["items_used"]) and int(st["money"]) >= 1:
 				opt("peddler", T.one("opt.peddler"))
 				opt("next", T.one("opt.peddler.no"))
@@ -272,7 +358,7 @@ func _build(step: String) -> void:
 		"n1_fire":
 			_screen()
 			say("n1.past." + str(st["past"]))
-			say("n1.hook")
+			say(T.var_key("n1.hook", str(sit()["hurt"])))
 			st["known"]["hook"] = true
 			if int(st["bread"]) == 3:
 				say("n1.vani_bread3")
@@ -286,7 +372,7 @@ func _build(step: String) -> void:
 			_bed_tells(1)
 		"m1":
 			_screen("清晨")
-			say("m1.morning")
+			say("m1.morning" if int(st["money"]) < med_cost() else "m1.morning.rich")
 			_morning_options()
 		"m_menu":
 			_screen()
@@ -306,7 +392,6 @@ func _build(step: String) -> void:
 		"slope_after":
 			_screen()
 			Fight.slope_after(self)
-			say("slope.word")
 		"n2_open":
 			_screen("第二夜")
 			st["night"] = 2
@@ -333,7 +418,6 @@ func _build(step: String) -> void:
 			say("n2.end")
 		"m2":
 			_screen("渡口，清晨")
-			# 处境 B 只有 3 个铜子，还账最多花 2 个，清晨总还剩一碗汤钱。
 			say("m2.soup")
 			opt("soup", T.one("opt.soup.yes"))
 			opt("nosoup", T.one("opt.soup.no"))
@@ -468,13 +552,39 @@ func _bed_tells(night: int) -> void:
 
 # ---------- 听来的事：说给谁听（不占当晚的名额） ----------
 
+## 清晨的菜单：编号固定，没有的项不显示。
+const MED_NUM := {"kid": 3, "monk": 4, "vani": 5, "you": 6}
+
+
 func _morning_options() -> void:
 	if Clues.can_tell(self):
-		opt("tell", T.one("opt.tell"))
+		opt("tell", T.one("opt.tell"), 1)
 	var w: String = Clues.recant_target(self)
 	if w != "":
-		opt("recant", T.one("opt.recant", {"who": w}))
-	opt("next", "继续")
+		opt("recant", T.one("opt.recant", {"who": w}), 2)
+	for p in med_targets():
+		opt("med:" + p, T.one("opt.med", {"who": p}), MED_NUM[p])
+	opt("next", "继续", 7)
+
+
+## 金疮药：三个铜子一贴（combat.md 第 6 节是四个，第四轮改），带伤的、倒下过的都补得回来（combat.md 第 6 节）。
+static func med_cost() -> int:
+	return 3
+
+
+func med_targets() -> Array:
+	if int(st["money"]) < med_cost():
+		return []
+	return ["kid", "monk", "vani", "you"].filter(func(p): return present(p) and int(st["wound"][p]) > 0)
+
+
+func _buy_med(who: String) -> void:
+	st["money"] = int(st["money"]) - med_cost()
+	st["wound"][who] = 0
+	if st.has("fell"):
+		st["fell"].erase(who)
+	st["med"] = st.get("med", []) + [who]
+	say("med.buy", {"who": who})
 
 
 func _on_morning(id: String) -> void:
@@ -484,6 +594,13 @@ func _on_morning(id: String) -> void:
 	if id == "tell":
 		st["tell_ctx"] = {"from": where, "item": ""}
 		_go("tell")
+		return
+	if id.begins_with("med:"):
+		_screen()
+		_buy_med(id.substr(4))
+		st["step"] = "m_menu"
+		st["tell_ctx"] = {"from": where, "item": ""}
+		_morning_options()
 		return
 	if id == "recant":
 		_screen()

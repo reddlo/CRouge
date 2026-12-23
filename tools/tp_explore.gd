@@ -1,7 +1,7 @@
 extends SceneTree
 ## 文字版原型的遍历检查（headless）：
 ##   godot --headless --no-header --path . -s res://tools/tp_explore.gd -- <输出.json> <起> <止> [memory]
-## 对 tp_profile.all_profiles() 里第 起..止-1 个设定，走遍所有可达选择（相同状态合并；猜分法只走「跳过」）。
+## 对 tp_profile.check_profiles() 里第 起..止-1 个设定（TP_PROFILES=all 时是全部 672 个），走遍所有可达选择（相同状态合并；猜分法只走「跳过」）。
 ## 输出：每个设定的结果计数、检查失败、用到的台词键。tools/tp_check.sh 并行跑几段再合并。
 
 const G := preload("res://scripts/tp/tp_game.gd")
@@ -43,7 +43,7 @@ func _initialize() -> void:
 	if find_mode:
 		node_budget = int(a[4])
 		sample = 0
-	var profs := P.all_profiles()
+	var profs := P.check_profiles()
 	var per: Array = []
 	for i in range(lo, mini(hi, profs.size())):
 		visited = {}
@@ -113,7 +113,7 @@ func _dfs(g) -> void:
 		if id.begins_with("g") and id != "gskip" and str(opts[-1]["id"]) == "gskip":
 			continue
 		var c = _clone(g)
-		var err: String = c.choose(i + 1)
+		var err: String = c.choose_at(i + 1)
 		if err != "":
 			_fail(g, err)
 			continue
@@ -212,7 +212,7 @@ func _sample(g0, n: int, salt: int) -> void:
 			if str(opts[0]["id"]).begins_with("g") and str(opts[-1]["id"]) == "gskip":
 				pick = opts.size()
 			labels.append(str(opts[pick - 1]["label"]))
-			var err: String = g.choose(pick)
+			var err: String = g.choose_at(pick)
 			if err != "":
 				_fail(g, err)
 				break

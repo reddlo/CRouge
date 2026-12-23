@@ -1,6 +1,5 @@
 {
-  "_说明": "文字版原型只做一种处境（combat.md 第 8 节 B）和三种分法（①②④）。约定的零件在 pacts 里，原话在 lines.json 的 say.<id>。",
-  "money": 3,
+  "_说明": "文字版原型：八种处境（combat.md 第 8 节 A 到 H）和六种分法。约定的零件由代码按谁、对谁、做什么生成，原话在 lines.json 的 say.<谁>.<做什么>。",
   "splits": {
     "1": {
       "monk": "债",
@@ -12,44 +11,27 @@
       "vani": "别",
       "kid": "留"
     },
+    "3": {
+      "monk": "留",
+      "vani": "债",
+      "kid": "别"
+    },
     "4": {
       "monk": "别",
       "vani": "债",
       "kid": "留"
+    },
+    "5": {
+      "monk": "留",
+      "vani": "别",
+      "kid": "债"
+    },
+    "6": {
+      "monk": "别",
+      "vani": "留",
+      "kid": "债"
     }
   },
-  "slope": [
-    {
-      "rule": "weak",
-      "hand": "archer"
-    },
-    {
-      "rule": "strong",
-      "hand": "archer"
-    },
-    {
-      "rule": "bold",
-      "hand": "archer"
-    }
-  ],
-  "ferry": [
-    {
-      "rule": "named:kid",
-      "hand": "scar"
-    },
-    {
-      "rule": "weak",
-      "hand": "crew"
-    },
-    {
-      "rule": "named:kid",
-      "hand": "scar"
-    },
-    {
-      "rule": "strong",
-      "hand": "crew"
-    }
-  ],
   "pacts": {
     "vani_block_kid": {
       "who": "vani",
@@ -160,6 +142,320 @@
       "night": 2,
       "needs": "K1",
       "card": "scar"
+    }
+  },
+  "situations": {
+    "A": {
+      "hurt": "kid",
+      "money": 3,
+      "maqi": false,
+      "slope": [
+        {
+          "rule": "healer",
+          "hand": "archer"
+        },
+        {
+          "rule": "shy",
+          "hand": "archer"
+        },
+        {
+          "rule": "strong",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "healer",
+          "hand": "crew"
+        },
+        {
+          "rule": "bold",
+          "hand": "crew"
+        },
+        {
+          "rule": "shy",
+          "hand": "crew"
+        },
+        {
+          "rule": "healer",
+          "hand": "crew"
+        }
+      ],
+      "slope_words": "治伤的 缩着的 最壮",
+      "ferry_words": "治伤的 出头的 缩着的 治伤的"
+    },
+    "B": {
+      "hurt": "kid",
+      "money": 3,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "weak",
+          "hand": "archer"
+        },
+        {
+          "rule": "strong",
+          "hand": "archer"
+        },
+        {
+          "rule": "bold",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "weak",
+          "hand": "scar"
+        },
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "strong",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最弱 最壮 出头的",
+      "ferry_words": "点名 最弱 点名 最壮"
+    },
+    "C": {
+      "hurt": "vani",
+      "money": 7,
+      "maqi": false,
+      "slope": [
+        {
+          "rule": "weak",
+          "hand": "archer"
+        },
+        {
+          "rule": "shy",
+          "hand": "archer"
+        },
+        {
+          "rule": "bold",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "weak",
+          "hand": "crew"
+        },
+        {
+          "rule": "weak",
+          "hand": "crew"
+        },
+        {
+          "rule": "shy",
+          "hand": "crew"
+        },
+        {
+          "rule": "healer",
+          "hand": "crew"
+        }
+      ],
+      "slope_words": "最弱 缩着的 出头的",
+      "ferry_words": "最弱 最弱 缩着的 治伤的"
+    },
+    "D": {
+      "hurt": "vani",
+      "money": 7,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "weak",
+          "hand": "archer"
+        },
+        {
+          "rule": "healer",
+          "hand": "archer"
+        },
+        {
+          "rule": "healer",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "weak",
+          "hand": "scar"
+        },
+        {
+          "rule": "weak",
+          "hand": "scar"
+        },
+        {
+          "rule": "bold",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最弱 治伤的 治伤的",
+      "ferry_words": "点名 最弱 最弱 出头的"
+    },
+    "E": {
+      "hurt": "monk",
+      "money": 3,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "strong",
+          "hand": "archer"
+        },
+        {
+          "rule": "shy",
+          "hand": "archer"
+        },
+        {
+          "rule": "bold",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "healer",
+          "hand": "scar"
+        },
+        {
+          "rule": "bold",
+          "hand": "scar"
+        },
+        {
+          "rule": "bold",
+          "hand": "scar"
+        },
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最壮 缩着的 出头的",
+      "ferry_words": "治伤的 出头的 出头的 点名"
+    },
+    "F": {
+      "hurt": "monk",
+      "money": 7,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "strong",
+          "hand": "archer"
+        },
+        {
+          "rule": "shy",
+          "hand": "archer"
+        },
+        {
+          "rule": "strong",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "weak",
+          "hand": "scar"
+        },
+        {
+          "rule": "healer",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最壮 缩着的 最壮",
+      "ferry_words": "点名 点名 最弱 治伤的"
+    },
+    "G": {
+      "hurt": "kid",
+      "money": 3,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "strong",
+          "hand": "archer"
+        },
+        {
+          "rule": "weak",
+          "hand": "archer"
+        },
+        {
+          "rule": "strong",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "strong",
+          "hand": "scar"
+        },
+        {
+          "rule": "strong",
+          "hand": "scar"
+        },
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "bold",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最壮 最弱 最壮",
+      "ferry_words": "最壮 最壮 点名 出头的"
+    },
+    "H": {
+      "hurt": "vani",
+      "money": 3,
+      "maqi": true,
+      "slope": [
+        {
+          "rule": "weak",
+          "hand": "archer"
+        },
+        {
+          "rule": "healer",
+          "hand": "archer"
+        },
+        {
+          "rule": "strong",
+          "hand": "archer"
+        }
+      ],
+      "ferry": [
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "shy",
+          "hand": "scar"
+        },
+        {
+          "rule": "named:kid",
+          "hand": "scar"
+        },
+        {
+          "rule": "bold",
+          "hand": "scar"
+        }
+      ],
+      "slope_words": "最弱 治伤的 最壮",
+      "ferry_words": "点名 缩着的 点名 出头的"
     }
   }
 }

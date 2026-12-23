@@ -11,13 +11,30 @@ static var used: Dictionary = {}
 
 static func data() -> Dictionary:
 	if _data.is_empty():
-		var f := FileAccess.open(PATH, FileAccess.READ)
-		if f == null:
-			push_error("读不到对白文件 %s" % PATH)
-			return {}
-		var parsed = JSON.parse_string(f.get_as_text())
-		_data = parsed if parsed is Dictionary else {}
+		_data = load_json(PATH)
 	return _data
+
+
+const PACK_KEY := "lao-cheng-weight"
+
+
+## 读数据文件。试玩副本里没有 .json，只有打乱过的 .pack（tools/tp_export.sh 生成），一样能读。
+static func load_json(path: String) -> Dictionary:
+	var text := ""
+	if FileAccess.file_exists(path):
+		text = FileAccess.get_file_as_string(path)
+	else:
+		var pack := path.get_basename() + ".pack"
+		if not FileAccess.file_exists(pack):
+			push_error("读不到数据文件 %s" % path)
+			return {}
+		var raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string(pack))
+		var key := PACK_KEY.to_utf8_buffer()
+		for i in raw.size():
+			raw[i] = raw[i] ^ key[i % key.size()]
+		text = raw.get_string_from_utf8()
+	var parsed = JSON.parse_string(text)
+	return parsed if parsed is Dictionary else {}
 
 
 static func has(key: String) -> bool:
@@ -57,3 +74,9 @@ static func fill(s: String, vars: Dictionary) -> String:
 		var v := str(vars[k])
 		out = out.replace("{%s}" % k, NAMES.get(v, v))
 	return out
+
+
+## 有变体就用变体（key.suffix），没有就用原键。
+static func var_key(key: String, suffix: String) -> String:
+	var k := key + "." + suffix
+	return k if has(k) else key

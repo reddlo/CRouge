@@ -93,7 +93,7 @@ func _run(args: PackedStringArray) -> int:
 				return 1
 			var g2 = S.replay(save2)
 			while not bool(g2.st["over"]) and g2.current()["options"].size() == 1:
-				g2.choose(1)
+				g2.choose_at(1)
 				save2["choices"].append(1)
 			S.write(path, save2)
 			var mp: String = save2.get("memory_file", "")

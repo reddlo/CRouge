@@ -25,8 +25,10 @@ static func options(screen: Dictionary) -> String:
 	if str(screen.get("prompt", "")) != "":
 		out.append(str(screen["prompt"]))
 	var opts: Array = screen["options"]
+	var fixed := opts.any(func(o): return o.has("num"))
 	for i in opts.size():
-		out.append("  %d. %s" % [i + 1, opts[i]["label"]])
+		var n: int = int(opts[i]["num"]) if fixed and opts[i].has("num") else i + 1
+		out.append("  %d. %s" % [n, opts[i]["label"]])
 	return "\n".join(out)
 
 

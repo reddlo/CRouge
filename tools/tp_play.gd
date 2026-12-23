@@ -69,18 +69,40 @@ func _main() -> void:
 			print("  2. 接着上次的存档")
 		print("  3. 清空跨局记忆（现在记着 %d 件事）" % mem["facts"].size())
 		print("  4. 退出")
+		if not mem["endings"].is_empty():
+			print("  5. 见过的结尾（%d 种）" % mem["endings"].size())
 		var c := _ask("\n> ")
 		match c:
 			"1":
 				_play(S.new_save(_new_seed(), mem, mem_path))
 			"2":
 				if has_save:
-					_play(S.read(save_path))
+					var sv := S.read(save_path)
+					var why := S.problem(sv)
+					if why != "":
+						print(why)
+					else:
+						_play(sv)
 			"3":
 				M.clear(mem_path)
 				print("记忆清空了。下一局谁也不会起疑。")
 			"4", "q", "\u0004":
 				return
+			"5":
+				_endings(mem)
+
+
+## 见过的结尾：只列见过的，按见到的先后。
+func _endings(mem: Dictionary) -> void:
+	const T := preload("res://scripts/tp/tp_text.gd")
+	print("")
+	print("见过的结尾")
+	print("──────────")
+	var i := 0
+	for e in mem["endings"]:
+		i += 1
+		var key := "ending.title." + str(e)
+		print("  %d. %s" % [i, T.one(key) if T.has(key) else str(e)])
 
 
 func _new_seed() -> int:
@@ -106,8 +128,16 @@ func _play(save: Dictionary) -> void:
 			fast = true
 			shown_blocks = 0
 		if skipping:
-			g.choose(1)
-			save["choices"].append(1)
+			# 略过的段落里，人物的动作和神情照样印出来（不标明）。
+			for bi in range(shown_blocks, blocks.size()):
+				for l in blocks[bi]:
+					if g.is_glimpse(str(l)):
+						print("")
+						print(Rd.block([l]))
+			var n0: int = g.option_nums()[0]
+			g.choose(n0)
+			save["choices"].append(n0)
+			shown_blocks = 0
 			M.save_to(mem_path, M.merge(M.load_from(mem_path), g.memory_out()))
 			continue
 		if shown_blocks == 0 and str(scr.get("place", "")) != "":
