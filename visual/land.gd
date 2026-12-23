@@ -76,3 +76,29 @@ func _draw():
 			draw_circle(Vector2(rng.randf_range(310,440),rng.randf_range(285,553)),rng.randf_range(.5,2),Color("f6ba66"))
 	for i in 15000:
 		draw_rect(Rect2(rng.randf_range(0,800),rng.randf_range(0,720),2,1),Color("ffedbf0b"))
+
+
+static var tone_shader: Shader
+
+func set_condition(gray: float, brightness: float, wound := false):
+	if not tone_shader:
+		tone_shader = Shader.new()
+		tone_shader.code = """
+shader_type canvas_item;
+uniform float gray;
+uniform float light;
+uniform bool wound;
+void fragment(){
+	float value = dot(COLOR.rgb,vec3(.299,.587,.114));
+	COLOR.rgb=mix(COLOR.rgb,vec3(value),gray)*light;
+	if(wound){
+		float corner=1.-smoothstep(0.,.35,length(UV-vec2(0.,1.)));
+		COLOR.rgb=mix(COLOR.rgb,vec3(.784,.271,.176),corner*.35);
+	}
+}"""
+	if not material:
+		material = ShaderMaterial.new()
+		material.shader = tone_shader
+	material.set_shader_parameter("gray",gray)
+	material.set_shader_parameter("light",brightness)
+	material.set_shader_parameter("wound",wound and picture!=null)

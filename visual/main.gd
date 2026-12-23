@@ -30,10 +30,18 @@ var art
 var battle
 var drift: Tween
 var party_faces := {}
+var party_status := {}
+var checking_input := false
 var previous_art
 var selecting := false
 var cues: Tween
-var story: ScrollContainer
+var story: Control
+var pages := []
+var page := 0
+var earlier
+var more
+var page_number
+var transition: Tween
 var menu: ScrollContainer
 var formed := false
 var tour_driver
@@ -41,7 +49,28 @@ var testing := false
 var last_scene := ""
 var font := FontFile.new()
 
+var closing := false
+
+func close_game():
+	if closing:
+		return
+	closing = true
+	skip()
+	hide()
+	media.closing = true
+	for player in media.get_children():
+		player.stop()
+		player.queue_free()
+	await get_tree().process_frame
+	if testing:
+		OS.delay_msec(250)
+	else:
+		await get_tree().create_timer(.15).timeout
+	get_tree().quit()
+
 func _ready():
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(close_game)
 	get_window().content_scale_size = Vector2i(1280,720)
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
@@ -113,10 +142,16 @@ func button(parent,value,x,y,w,h,action):
 	if parent != layer and not modal:
 		var mark = ornament(b,"ui_option_mark",0,0,4,h,Color("e8a33d"))
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.hide()
-		b.mouse_entered.connect(mark.show)
-		b.mouse_exited.connect(mark.hide)
+		mark.modulate.a = 0
+		b.mouse_entered.connect(hover.bind(mark,1.0))
+		b.mouse_exited.connect(hover.bind(mark,0.0))
 	return put(parent,b,x,y,w,h)
+
+func hover(mark,alpha):
+	if settings.motion:
+		mark.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(mark,"modulate:a",alpha,.09)
+	else:
+		mark.modulate.a = alpha
 
 func scroll_box(y,h):
 	var box := ScrollContainer.new()
@@ -178,11 +213,34 @@ func skip():
 		animation.kill()
 
 func activate(action):
+	if selecting:
+		return
 	skip()
 	media.cue("sfx_option_select")
+	if settings.motion and (not testing or checking_input):
+		selecting = true
+		transition = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		transition.tween_property(menu,"modulate",Color(.7,.7,.7,1),.06)
+		transition.tween_property(menu,"modulate:a",0.0,.20)
+		transition.tween_callback(commit_choice.bind(action))
+	else:
+		action.call()
+
+func commit_choice(action):
+	selecting = false
 	action.call()
 
 func _input(event):
+	if selecting:
+		if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
+			transition.custom_step(1)
+			get_viewport().set_input_as_handled()
+		return
+	if game and not modal and event is InputEventMouseButton and event.pressed and story.get_global_rect().has_point(event.position):
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			turn_page(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		skip()
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -199,7 +257,7 @@ func _input(event):
 		elif event.keycode in [KEY_ENTER,KEY_SPACE] and shortcuts.size() == 1:
 			activate(shortcuts.values()[0])
 		elif game and event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP]:
-			story.scroll_vertical += int(story.size.y-40)*(1 if event.keycode == KEY_PAGEDOWN else -1)
+			turn_page(1 if event.keycode == KEY_PAGEDOWN else -1)
 
 func toggle_settings():
 	skip()
@@ -235,7 +293,9 @@ func reveal(node,delay):
 		elif node is Button:
 			duration = .18
 			animation.tween_property(node,"position:x",node.position.x,duration).from(node.position.x-6).set_delay(delay)
-		animation.tween_property(node,"modulate:a",1.0,duration).from(0.0).set_delay(delay)
+		var fade = animation.tween_property(node,"modulate:a",1.0,duration).from(0.0).set_delay(delay)
+		if node == art:
+			fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		node.modulate.a = 0
 
 func render():
@@ -262,7 +322,7 @@ func render():
 	label(layer,place,809,20,230,22,GOLD)
 	button(layer,"设置",1161,16,82,40,toggle_settings)
 	if game and not game.st.over:
-		button(layer,"存档退出",1047,16,104,40,get_tree().quit)
+		button(layer,"存档退出",1047,16,104,40,close_game)
 	ornament(layer,"ui_brush_divider",809,70,434,1,Color("62513b"))
 	if not game:
 		title_menu()
@@ -290,7 +350,6 @@ func render():
 		battle = put(layer,preload("battle.gd").new(),0,0,780,720)
 		battle.setup(self)
 	if formed:
-		media.cue("sfx_knot")
 		var seal = ornament(layer,"ui_card_bg",240,616,300,60,Color("221f1e"))
 		ornament(seal,"icon_pact",18,8,44,44,Color.TRANSPARENT)
 		label(seal,"约 定 成 立",94,14,188,21,GOLD)
@@ -300,7 +359,7 @@ func render():
 func title_menu():
 	label(layer,"篝火约定",809,175,430,64,Color("f2e3b3"))
 	label(layer,"世上的字都褪了。\n一句话要有人听见，才算数。",813,293,422,21)
-	var opts := {1:["新的旅程",func(): new_game(randi())],3:["退出",get_tree().quit]}
+	var opts := {1:["新的旅程",func(): new_game(randi())],3:["退出",close_game]}
 	if FileAccess.file_exists(directory+"run.json"):
 		var issue := Save.problem(Save.read(directory+"run.json"))
 		if issue == "":
@@ -335,8 +394,11 @@ func choices(opts,prompt):
 	rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
 
 func write_story(blocks):
-	story = scroll_box(87,menu.position.y-112)
-	var body = story.get_child(0)
+	pages.clear()
+	story = put(layer,Control.new(),809,85,434,menu.position.y-144)
+	story.clip_contents = true
+	var body = put(story,Control.new(),0,0,434,story.size.y)
+	var rows := []
 	var y := 0.0
 	var delay := 0.0
 	var last_who := ""
@@ -347,18 +409,22 @@ func write_story(blocks):
 		current_lines += group.size()
 	if history.size() > current_lines+2:
 		history.resize(history.size()-current_lines)
-		var old = label(body,"\n".join(history.slice(-18)),0,0,431,16,Color("7d7466"))
-		if settings.motion:
-			animation.tween_property(old,"theme_override_colors/font_color",Color("7d7466"),.6).from(MUTED).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		y = old.size.y+15
-		rect(body,0,y-7,430,1,Color("62513b"))
-		story.set_deferred("scroll_vertical",int(y))
+		for text in history.slice(-18):
+			if text=="":
+				continue
+			var old = label(body,text,0,y,431,16,Color("7d7466"))
+			if settings.motion:
+				animation.tween_property(old,"theme_override_colors/font_color",Color("7d7466"),.6).from(MUTED).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			rows.append([y,body.get_child_count()-1])
+			y += old.size.y+10
+	var current_row := rows.size()
 	for block in blocks:
 		for raw in block:
 			var line := str(raw).strip_edges()
 			if line == "":
 				continue
 			var who := line.get_slice("：",0)
+			rows.append([y,body.get_child_count()])
 			var row_top := y
 			var inset := 0
 			var color := MUTED
@@ -383,7 +449,16 @@ func write_story(blocks):
 			if line.begins_with("——「"):
 				color = GOLD
 			var heading: bool = summary and delay==0
-			var words = label(body,line,inset,y,431-inset,34 if heading else 18,Color("f2e3b3") if heading else color)
+			var card = null
+			if summary and not heading:
+				card = ornament(body,"ui_card_bg",0,y,430,50,Color("221f1e"))
+				inset += 10
+				y += 6
+				reveal(card,delay)
+			var words = label(body,line,inset,y,431-inset*2 if card else 431-inset,34 if heading else 18,Color("f2e3b3") if heading else color)
+			if card:
+				card.size.y = words.size.y+12
+				y += 6
 			if heading and settings.motion:
 				words.modulate.a = 0
 				animation.tween_property(words,"modulate:a",1.0,1.5)
@@ -393,8 +468,11 @@ func write_story(blocks):
 				cues.tween_callback(media.cue.bind("sfx_line")).set_delay(delay)
 			if "结" in line and ("绳" in line or "解开" in line or "打了" in line):
 				cues.tween_callback(media.cue.bind("sfx_knot")).set_delay(delay if settings.motion else 0)
-			if "敷" in line or "包扎" in line:
+			if "敷" in line or "包扎" in line or "抹药" in line:
 				cues.tween_callback(media.cue.bind("sfx_heal")).set_delay(delay if settings.motion else 0)
+			if "数出" in line and "铜子" in line:
+				for i in game.st.money:
+					cues.tween_callback(media.cue.bind("sfx_coin")).set_delay((delay if settings.motion else 0)+.12*i)
 			if "秤砣" in line:
 				ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
 			y += words.size.y
@@ -402,9 +480,44 @@ func write_story(blocks):
 				y = maxf(y,row_top+90)
 			y += 10
 			delay += (1.95 if heading else .30) if summary else .14
-	body.custom_minimum_size.y = y
+	rows.append([y,body.get_child_count()])
+	var top := 0.0
+	page = 0
+	var children = body.get_children()
+	for i in rows.size()-1:
+		if i==0 or i==current_row or rows[i+1][0]-top-10 > story.size.y:
+			top = rows[i][0]
+			var sheet = put(story,Control.new(),0,-top,434,story.size.y+top)
+			pages.append(sheet)
+			if i == current_row:
+				page = pages.size()-1
+		for j in range(rows[i][1],rows[i+1][1]):
+			children[j].reparent(pages.back(),false)
+	body.queue_free()
+	var bottom = story.position.y+story.size.y+3
+	earlier = button(layer,"上一页",809,bottom,94,35,turn_page.bind(-1))
+	more = button(layer,"下面还有  ↓",1080,bottom,160,35,turn_page.bind(1))
+	more.get_child(0).add_theme_color_override("font_color",GOLD)
+	page_number = label(layer,"",940,bottom+5,130,16,MUTED)
+	display_page()
 
+func turn_page(delta):
+	skip()
+	page = clampi(page+delta,0,maxi(0,pages.size()-1))
+	display_page()
+	if settings.motion and pages:
+		var sheet = pages[page]
+		var y = sheet.position.y
+		animation = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		animation.tween_property(sheet,"position:y",y,.30).from(y+8*delta)
+		animation.tween_property(sheet,"modulate:a",1.0,.30).from(0.0)
 
+func display_page():
+	for i in pages.size():
+		pages[i].visible = i==page
+	earlier.visible = page>0
+	more.visible = page+1<pages.size()
+	page_number.text = "%d  /  %d" % [page+1,pages.size()] if pages.size()>1 else ""
 
 func ornament(parent,id,x,y,w,h,fallback):
 	var texture = media.image("ui",id)
@@ -450,6 +563,12 @@ func backdrop(scene_id):
 		else:
 			previous_art.queue_free()
 		previous_art = null
+	if key in ["scene_campfire","scene_campfire_rock","scene_end_night","scene_morning","scene_soup"]:
+		var night = key in ["scene_campfire","scene_campfire_rock","scene_end_night"]
+		var shade = rect(canvas,0,0,1280,720,Color("1b1a1f"))
+		shade.modulate.a = .55 if night else 0
+		if settings.motion and last_scene != key:
+			animation.tween_property(shade,"modulate:a",.55 if night else 0.0,1.2).from(0.0 if night else .55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if settings.motion:
 		drift = art.create_tween().set_loops()
 		drift.tween_property(art,"scale",Vector2(1.03,1.03),24)
@@ -458,11 +577,6 @@ func backdrop(scene_id):
 		drift.parallel().tween_property(art,"position",Vector2.ZERO,24)
 	if last_scene != key:
 		reveal(art,0)
-		if settings.motion and (key in ["scene_campfire","scene_campfire_rock","scene_morning","scene_soup","scene_end_night"] or last_scene in ["scene_campfire","scene_campfire_rock"]):
-			var shade = rect(canvas,0,0,1280,720,Color("1b1a1f"))
-			var night = key in ["scene_campfire","scene_campfire_rock","scene_end_night"]
-			shade.modulate.a = 0 if night else .55
-			animation.tween_property(shade,"modulate:a",.55 if night else 0.0,1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		last_scene = key
 		media.cue("sfx_scene_change")
 		var sound = {"title_bg":"","scene_inn":"amb_inn","scene_backroom":"amb_inn","scene_campfire":"amb_fire",
@@ -482,10 +596,15 @@ func party():
 		face.portrait = id
 		face.accent = Color(COLORS[who])
 		face.picture = media.image("portraits",PORTRAIT[id])
-		label(strip,who,58,15 if status=="" else 4,66,17,PAPER)
+		label(strip,who,58,4,66,17,Color("7d7466") if absent else PAPER)
+		party_status[id] = label(strip,status,58,31,66,15,MUTED if absent else Color("ed9774"))
 		if status != "":
-			label(strip,status,58,31,66,15,MUTED if absent else Color("ed9774"))
-			face.modulate = Color("828282") if absent else Color("be9b91")
+			if absent:
+				face.set_condition(1,.45)
+			elif wound >= Game.R.DOWN:
+				face.set_condition(.8,.6)
+			else:
+				face.set_condition(0,.85,true)
 			rect(strip,0,0,3,62,MUTED if absent else Color("a24d39"))
 		x += 131
 	var wallet = rect(layer,570,24,186,62,Color("141316da"))
@@ -494,4 +613,3 @@ func party():
 	if game.st.debt:
 		ornament(wallet,"icon_knot",103,16,30,30,Color.TRANSPARENT)
 		label(wallet,"欠账",135,18,48,16)
-

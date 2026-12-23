@@ -4,9 +4,10 @@ const BASE := "res://visual/assets/"
 var images := {}
 var sounds := {}
 var tracks := {}
+var closing := false
 
 func image(folder: String, id: String):
-	if id.is_empty():
+	if closing or id.is_empty():
 		return null
 	var key := BASE + "art/" + folder + "/" + id
 	if not images.has(key):
@@ -19,11 +20,11 @@ func image(folder: String, id: String):
 	return images.get(key)
 
 func play(folder: String, id: String, repeat := false):
-	if id.is_empty():
+	if closing or id.is_empty():
 		return null
 	var base := BASE + "audio/" + folder + "/" + id
 	var stream: AudioStream
-	var gain := -6.0
+	var gain := -16.0 if folder=="ambience" else -6.0
 	if id == "amb_inn" and not FileAccess.file_exists(base+".wav"):
 		base = BASE+"audio/ambience/amb_wind"
 		gain -= 12.0
@@ -47,7 +48,10 @@ func play(folder: String, id: String, repeat := false):
 		if id != "mus_ending":
 			player.finished.connect(player.play)
 		player.volume_db = -60
-		player.create_tween().tween_property(player,"volume_db",gain,1.2)
+		player.set_meta("gain",gain)
+		var fade = player.create_tween()
+		player.set_meta("fade",fade)
+		fade.tween_property(player,"volume_db",gain,1.2)
 	else:
 		player.finished.connect(player.queue_free)
 	player.play()
@@ -58,8 +62,14 @@ func cue(event: String):
 		var river = tracks.get("ambience",{}).get("player")
 		if river:
 			river.stream_paused = true
-			river.create_tween().tween_property(river,"stream_paused",false,0).set_delay(.4)
-	play("sfx",event)
+			river.get_meta("fade").kill()
+			river.volume_db = -60
+			var fade = river.create_tween()
+			river.set_meta("fade",fade)
+			fade.tween_interval(.4)
+			fade.tween_callback(river.set_stream_paused.bind(false))
+			fade.tween_property(river,"volume_db",river.get_meta("gain"),.75)
+	return play("sfx",event)
 
 func soundscape(ambience: String, music: String):
 	for folder in ["ambience","music"]:
@@ -69,6 +79,7 @@ func soundscape(ambience: String, music: String):
 				continue
 			var old = tracks[folder].player
 			if old:
+				old.get_meta("fade").kill()
 				var fade = old.create_tween()
 				fade.tween_property(old,"volume_db",-60,1.0)
 				fade.tween_callback(old.queue_free)

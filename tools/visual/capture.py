@@ -41,14 +41,14 @@ if __name__ == '__main__':
     if len(sys.argv)>1:
         from PIL import Image
         width, height = map(int,sys.argv[1].split("x"))
-        folder = out / sys.argv[1]
-        folder.mkdir(exist_ok=True)
+        folder = out / 'motion' / sys.argv[1]
+        folder.mkdir(exist_ok=True, parents=True)
         log = folder/'game.log'
         isolated(root, [engine, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],
-            '--log-file',log,'--quit-after','2000','res://visual/main.tscn','--','--tour',folder])
+            '--log-file',log,'--quit-after','2000','res://visual/main.tscn','--','--tour',folder,'--input-check'])
         trace = log.read_text(encoding='utf8')
         print(trace)
-        if 'TOUR_DONE 1' not in trace or 'ERROR' in trace:
+        if any(key not in trace for key in ('TOUR_DONE 1','MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','PAGE_PASS','KEY_PASS','CLICK_PASS')) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):
             with Image.open(path) as im:

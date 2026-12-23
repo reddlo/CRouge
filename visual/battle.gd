@@ -18,6 +18,7 @@ var arrow := Line2D.new()
 var moments := {}
 var original_positions := {}
 var hit_faces := {}
+var initial_status := {}
 
 func setup(root):
 	ui = root
@@ -97,8 +98,7 @@ void fragment(){
 		face.accent = Color(ui.COLORS[NAMES[id]])
 		ui.label(slot,NAMES[id],0,123,130,20,face.accent).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hit_faces[id] = face
-		if beats.any(func(b): return b.get("fall",false) and b.who==id):
-			ui.party_faces[id].modulate = Color.WHITE
+		initial_status[id] = ui.party_status[id].text
 	var plaque = ui.rect(self,132,136,516,58,Color("141316ed"))
 	caption = ui.label(plaque,"",0,11,516,23,GOLD)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -108,6 +108,12 @@ void fragment(){
 	if ui.settings.motion:
 		seek(0,true)
 	else:
+		var played := {}
+		for event in beats:
+			for sound in ["sfx_pact_trigger" if event.get("quote","")!="" else "",event.sound,"sfx_fall" if event.get("fall",false) else ""]:
+				if sound != "" and not played.has(sound):
+					ui.media.delayed_cue(self,sound,.14*played.size())
+					played[sound] = true
 		finish()
 
 func _process(delta):
@@ -148,14 +154,24 @@ func seek(time: float,audible := false):
 	filter.material.set_shader_parameter("red",1-smoothstep(.03,.12,t) if hit else 0.0)
 	ui.art.get_parent().position.x = 4*cos(t*96)*maxf(0,1-t/.16) if hit else 0.0
 	for id in cards:
+		cards[id].get_child(1).add_theme_color_override("font_color",Color(ui.COLORS[NAMES[id]]))
 		cards[id].position = original_positions[id]
 		cards[id].color = Color("141316ee")
 		var down := 0.0
+		var status = initial_status[id]
 		for event in beats:
+			if event.start>elapsed:
+				break
+			if event.type=="land" and event.who==id:
+				status = "倒下" if event.fall else "带伤"
+			if event.get("act","")=="heal" and event["for"]==id:
+				status = ""
 			if event.get("fall",false) and event.who==id:
 				down = pow(clampf((elapsed-event.start)/.4,0,1),2)
-				ui.party_faces[id].modulate = Color.WHITE.lerp(Color("999999"),down)
-		hit_faces[id].modulate = Color.WHITE.lerp(Color("999999"),down)
+		ui.party_status[id].text = status
+		hit_faces[id].modulate = Color.WHITE
+		for face in [ui.party_faces[id],hit_faces[id]]:
+			face.set_condition(.8*down,lerpf(.85 if status=="带伤" else 1.0,.6,down),status=="带伤")
 		cards[id].position.y += down*34
 		cards[id].rotation = down*.09
 	arrow.clear_points()
@@ -165,7 +181,8 @@ func seek(time: float,audible := false):
 		var color := GOLD if acting else RED
 		var phase := clampf(t*(.25 if slow else 1.0)/.6,0,1)
 		slot.position.y -= sin(phase*PI)*48
-		slot.color = Color("141316ee").lerp(color,.43)
+		slot.color = Color("141316ee").lerp(color,.24)
+		slot.get_child(1).add_theme_color_override("font_color",ui.PAPER)
 		if hit:
 			hit_faces[b.who].modulate += Color(1,.2,.1,0)*(1-smoothstep(0,.22,t))
 		var start := Vector2(390,195)
@@ -174,7 +191,7 @@ func seek(time: float,audible := false):
 			start = end
 			end = Vector2(390,195) if b.act=="stab" else cards.get(b["for"],slot).position+Vector2(65,0)
 		arrow.default_color = color
-		var tip := start.lerp(end,.6+.4*smoothstep(0,.4,phase))
+		var tip := start.lerp(end,.6+.4*smoothstep(0,.4,phase) if acting else 1.0)
 		var dir := (start-tip).normalized()*16
 		arrow.points = PackedVector2Array([start,tip,tip+dir.rotated(.5),tip,tip+dir.rotated(-.5)])
 	if elapsed>=duration:

@@ -3,6 +3,7 @@ import os, shutil, tempfile, uuid, subprocess
 from pathlib import Path
 from capture import isolated, root, engine, out
 
+subprocess.run(["py","-3","-X","utf8",str(root/'tools/visual/check_assets.py')],check=True)
 target = Path("F:/Git/LiWork/play/CRouge-visual")
 target.parent.mkdir(exist_ok=True, parents=True)
 stage = Path(tempfile.mkdtemp(prefix="CRouge-stage-",dir=target.parent))
