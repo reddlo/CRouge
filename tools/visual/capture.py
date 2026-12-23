@@ -1,0 +1,39 @@
+"""Windows only. Requires pywin32. Never switch to the capture desktop."""
+import sys, time, uuid, subprocess
+from pathlib import Path
+import win32gui, win32process, win32service, win32event
+
+root = Path(__file__).resolve().parents[2]
+engine = Path('F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe')
+out = root / '.visual-check'
+
+def isolated(cwd, args):
+    before = win32gui.GetForegroundWindow()
+    name = 'CR' + uuid.uuid4().hex
+    desktop = win32service.CreateDesktop(name, 0, 0x1ff, None)
+    startup = win32process.STARTUPINFO()
+    startup.lpDesktop = name
+    proc, thread, *_ = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
+        False, 0x08000000, None, str(cwd), startup)
+    observed = {before}
+    deadline = time.monotonic() + 180
+    count = 0
+    while True:
+        observed.add(win32gui.GetForegroundWindow())
+        count += 1
+        if win32event.WaitForSingleObject(proc, 2) == 0:
+            break
+        if time.monotonic() > deadline:
+            win32process.TerminateProcess(proc, 1)
+            raise TimeoutError()
+    time.sleep(.15)
+    after = win32gui.GetForegroundWindow()
+    desktop.CloseDesktop()
+    print('focus', before, observed, after, 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
+    if not before or observed != {before} or after != before or win32process.GetExitCodeProcess(proc):
+        raise RuntimeError('foreground changed or process failed')
+
+if __name__ == '__main__':
+    out.mkdir(exist_ok=True)
+    isolated(root, [engine, '--audio-driver', 'Dummy', '--resolution', '320x180', '--quit-after', '12',
+                    '--log-file', out/'probe.log', '-s', 'tools/visual/probe.gd'])
