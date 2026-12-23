@@ -55,6 +55,9 @@ const ACTIONS := {
 	"ignore": {"card": "不管（省下的一手加强下一个动作）", "phase": 3},
 }
 
+## 持续状态类时机：冷却里错过的，冷却结束时若状态还在就补上兑现。「挨打」这类瞬间的事不补。
+const PERSISTENT_WHEN := ["hurt", "near_death"]
+
 const TIMES_NAMES := {"once": "一次", "per_battle": "每场一次", "each": "每次"}
 
 ## 卡片的人话写法。{X} 是时机里的那个人，{T} 是动作的对象。
@@ -78,6 +81,10 @@ const TIMES_TEXT := {
 	"once": "只兑现一次，之后作废。",
 	"per_battle": "每场最多兑现一次。",
 	"each": "每次都算，但同一句话 3 秒内最多兑现一次。",
+}
+## 持续状态（挂彩、濒死）的「每次」多一句：冷却里错过的，到时状态还在就补上。
+const TIMES_TEXT_PERSISTENT := {
+	"each": "每次都算，但同一句话 3 秒内最多兑现一次；这 3 秒里又出事的，3 秒一过若人还没缓过来，就补上一次。",
 }
 const RIDER_NAMES := {"debt_life": "欠命"}
 

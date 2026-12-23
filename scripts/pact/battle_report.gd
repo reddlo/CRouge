@@ -71,10 +71,31 @@ static func report_lines(b, data) -> Array[String]:
 	var lines: Array[String] = []
 	lines.append("结果：%s，用时 %.1f 秒" % [f["outcome"], f["duration"]])
 	for p in b.pacts:
-		if p.fired > 0:
-			lines.append("约定 %s「%s」：兑现 %d 次" % [n[p.speaker], p.line, p.fired])
-		else:
-			lines.append("约定 %s「%s」：这一场没有兑现" % [n[p.speaker], p.line])
+		var skips := 0
+		var lapsed := 0
+		var missed := 0
+		for ev in b.events:
+			if ev.get("pact", "") != p.id:
+				continue
+			match ev["type"]:
+				"cooldown_skip":
+					skips += 1
+				"lapsed":
+					lapsed += 1
+				"missed":
+					missed += 1
+		var head := "约定 %s「%s」：" % [n[p.speaker], p.line]
+		head += "兑现 %d 次" % p.fired if p.fired > 0 else "这一场没有兑现"
+		var notes := []
+		if skips > 0:
+			notes.append("另有 %d 次落在 3 秒限制里" % skips)
+		if lapsed > 0:
+			notes.append("%d 次等到能兑现时已经用不上" % lapsed)
+		if missed > 0:
+			notes.append("%d 次人忙着没赶上" % missed)
+		if not notes.is_empty():
+			head += "（" + "，".join(notes) + "）"
+		lines.append(head)
 	var bypass_pairs := {}
 	for ev in b.events:
 		match ev["type"]:
@@ -83,8 +104,6 @@ static func report_lines(b, data) -> Array[String]:
 				bypass_pairs[k] = int(bypass_pairs.get(k, 0)) + 1
 			"rider":
 				lines.append("附言成立：%s欠%s一条命" % [n[ev["debtor"]], n[ev["creditor"]]])
-			"missed":
-				lines.append("没赶上：%s没能兑现「%s」" % [n[ev["subject"]], _pact_line(b, ev["pact"])])
 	for k in bypass_pairs:
 		var parts: PackedStringArray = k.split("|")
 		lines.append("%s的治疗绕过了%s %d 次（底线：%s）" % [n[parts[0]], n[parts[1]], bypass_pairs[k],
@@ -167,7 +186,9 @@ static func format_event(ev: Dictionary, b, n: Dictionary) -> String:
 		"rider":
 			return t + "【附言成立】%s 欠 %s 一条命" % [n[ev["debtor"]], n[ev["creditor"]]]
 		"missed":
-			return t + "%s 没赶上" % n[ev["subject"]]
+			return t + "%s 忙着，没赶上兑现「%s」" % [n[ev["subject"]], _pact_line(b, ev["pact"])]
+		"lapsed":
+			return t + "%s 要兑现「%s」时，已经用不上了" % [n[ev["subject"]], _pact_line(b, ev["pact"])]
 		"end":
 			return t + "战斗结束：%s" % OUTCOME_NAMES[ev["outcome"]]
 	return ""

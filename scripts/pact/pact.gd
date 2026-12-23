@@ -20,6 +20,8 @@ var cooldown_until := 0.0
 var used := false
 var voided := false
 var pending := false
+## 冷却里错过的「持续状态」触发（挂彩、濒死），冷却结束时若仍成立就补上。
+var deferred = null
 var fired := 0
 
 
@@ -91,7 +93,8 @@ func card_text(names: Dictionary) -> String:
 	if subject == speaker:
 		subj = "自己"
 	var text := "%s答应：%s，%s。%s" % [who, Rules.WHEN_TEXT[when].replace("{X}", subj),
-		Rules.ACTION_TEXT[action].replace("{T}", tgt), Rules.TIMES_TEXT[times]]
+		Rules.ACTION_TEXT[action].replace("{T}", tgt),
+		Rules.TIMES_TEXT_PERSISTENT.get(times, Rules.TIMES_TEXT[times]) if Rules.PERSISTENT_WHEN.has(when) else Rules.TIMES_TEXT[times]]
 	if rider == "debt_life":
 		text += "附言：兑现第一次起，%s就欠%s一条命。" % [names.get(subject, subject), who]
 	return text

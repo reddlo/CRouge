@@ -103,11 +103,12 @@ func test_ditch_monk_bypasses_kid_and_kid_is_hurt() -> void:
 	assert_eq(d["downs"], 0, "泥沟里没人倒下")
 
 
+## v0.2.1：约定严格兑现后，瓦妮那条路第二夜「修士先包瓦妮」在渡口撤退，能过河的改为让小柯守着修士（原先用的是前者）。
 func _path_vani_then_monk():
 	var f = _new()
 	_walk(f, ["和瓦妮、小柯一起谈", "看着他点", "就这么说定"])
 	_to_night2(f, true)
-	_walk(f, ["只和修士谈", "先给她包", "就这么说定"])
+	_walk(f, ["只和小柯谈", "修士再挨打", "就这么说定"])
 	_to_end(f)
 	return f
 
@@ -150,7 +151,7 @@ func test_no_pact_is_clearly_worse() -> void:
 
 
 func test_second_night_choice_matters() -> void:
-	# 同样是第一夜让瓦妮护小柯：第二夜什么都不改，渡口撤退；去找修士先包瓦妮，就能过河。
+	# 同样是第一夜让瓦妮护小柯：第二夜什么都不改，渡口撤退；让小柯守着修士，就能过河。
 	var stay = _path_vani()
 	var fix = _path_vani_then_monk()
 	assert_false(_ferry(stay)["won"], "昨天好用的约定，今天不一定好用")

@@ -433,3 +433,45 @@ func test_fulfilling_a_pact_uses_up_that_persons_next_turn() -> void:
 	assert_eq(_count(b, "heal"), 1, "原本 1 秒的那一手被用掉了")
 	_run_until(b, 2.05)
 	assert_eq(_count(b, "heal"), 2, "往后推一整拍，2 秒才出手")
+
+
+# ---------------------------------------------------------------- v0.2.1 回归：约定要严格兑现
+
+## 复现 s2.md 第 14 步：冷却里再次挂彩被丢掉，之后一直半血以下，约定再也没响。
+func test_hurt_retriggered_during_cooldown_fires_when_cooldown_ends() -> void:
+	var monk = _ally("monk", 60, {"kind": "healer", "heal": 10})
+	var kid = _ally("kid", 50)
+	var e1 = _enemy("e1", 26, 999.0, 1.0)
+	var e2 = _enemy("e2", 10, 999.0, 1.6)
+	var b = _battle([monk, kid, e1, e2], [_pact("p", {"speaker": "monk", "when": "hurt", "subject": "kid", "action": "bandage"})])
+	_run_until(b, 1.05)
+	assert_eq(_count(b, "pact", "pact", "p"), 1, "1 秒挂彩，兑现")
+	_run_until(b, 1.65)
+	assert_eq(kid.hp, 24, "1.6 秒又跌破一半（冷却中）")
+	_run_until(b, 3.85)
+	assert_eq(_count(b, "pact", "pact", "p"), 1, "冷却中不兑现")
+	_run_until(b, 4.05)
+	assert_eq(_count(b, "pact", "pact", "p"), 2, "冷却结束时人还挂着彩，补上兑现")
+	assert_eq(kid.hp, 34)
+
+
+func test_deferred_trigger_dropped_if_condition_gone_and_reported() -> void:
+	var monk = _ally("monk", 60, {"kind": "healer", "heal": 12, "interval": 1.0, "first": 2.0})
+	var kid = _ally("kid", 50)
+	var e1 = _enemy("e1", 26, 999.0, 1.0)
+	var e2 = _enemy("e2", 12, 999.0, 1.6)
+	var b = _battle([monk, kid, e1, e2], [_pact("p", {"speaker": "monk", "when": "hurt", "subject": "kid", "action": "bandage"})])
+	_run_until(b, 4.05)
+	# 2 秒修士照本性包扎，小柯回到半血以上：冷却结束时条件不成立，不补，但要记下来。
+	assert_eq(_count(b, "pact", "pact", "p"), 1)
+	assert_eq(_count(b, "lapsed", "pact", "p"), 1, "冷却里错过、后来条件消失的一次要记下")
+
+
+func test_instant_event_during_cooldown_not_replayed_but_counted() -> void:
+	var g = _ally("g", 1000)
+	var kid = _ally("kid", 999)
+	var b = _battle([g, kid, _enemy("e", 1, 1.0, 1.0)],
+		[_pact("c", {"speaker": "g", "when": "hit", "subject": "kid", "action": "ignore"})])
+	_run_until(b, 3.05)
+	assert_eq(_count(b, "pact", "pact", "c"), 1, "「挨打」是瞬间的事，冷却里的不补")
+	assert_eq(_count(b, "cooldown_skip", "pact", "c"), 2, "但被 3 秒限制挡掉的次数要记下")

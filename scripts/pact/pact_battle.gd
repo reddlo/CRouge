@@ -92,6 +92,7 @@ func step() -> void:
 	tick += 1
 	time = tick * Rules.DT
 	_process_pending()
+	_process_deferred()
 	for u in units:
 		if not u.present and time >= u.arrive - 0.0001:
 			u.present = true
@@ -290,9 +291,14 @@ func _trigger_pacts(ev: Dictionary) -> void:
 	for p in pacts:
 		if p.voided or p.pending or p.when != ev["type"] or p.subject != ev["subject"]:
 			continue
-		if p.used or p.cooldown_until > time + 0.0001:
+		if p.used or origin.has(p.id):
 			continue
-		if origin.has(p.id):
+		if p.cooldown_until > time + 0.0001:
+			# 冷却中：持续状态先记下，冷却结束再看；瞬间的事不补，但记一笔。
+			if Rules.PERSISTENT_WHEN.has(p.when):
+				p.deferred = ev
+			else:
+				_log({"type": "cooldown_skip", "pact": p.id, "subject": p.speaker, "for": ev["subject"]})
 			continue
 		var s = unit(p.speaker)
 		if s == null or s.down:
@@ -304,6 +310,35 @@ func _trigger_pacts(ev: Dictionary) -> void:
 		return pa < pb or (pa == pb and a.order < b.order))
 	for p in matched:
 		var s = unit(p.speaker)
+		if s.busy_until > time + 0.0001:
+			p.pending = true
+			_pending.append({"pact": p, "ev": ev, "deadline": time + Rules.REACT_WAIT})
+		else:
+			_fire(p, ev)
+
+
+func _condition_holds(p) -> bool:
+	var subj = unit(p.subject)
+	if subj == null or subj.down:
+		return false
+	match p.when:
+		"hurt":
+			return subj.ratio() < Rules.HURT_RATIO
+		"near_death":
+			return subj.ratio() < Rules.NEAR_DEATH_RATIO
+	return false
+
+
+func _process_deferred() -> void:
+	for p in pacts:
+		if p.deferred == null or p.cooldown_until > time + 0.0001:
+			continue
+		var ev: Dictionary = p.deferred
+		p.deferred = null
+		var s = unit(p.speaker)
+		if p.voided or p.used or s == null or s.down or not _condition_holds(p):
+			_log({"type": "lapsed", "pact": p.id, "subject": p.speaker, "for": ev["subject"]})
+			continue
 		if s.busy_until > time + 0.0001:
 			p.pending = true
 			_pending.append({"pact": p, "ev": ev, "deadline": time + Rules.REACT_WAIT})
@@ -345,6 +380,7 @@ func _fire(p, ev: Dictionary) -> void:
 	var target = _resolve_target(p, ev)
 	# 「不管」不作用在对象身上，对象倒下也照样兑现；其余动作需要对象还在场。
 	if target == null or (target.down and p.action != "ignore"):
+		_log({"type": "lapsed", "pact": p.id, "subject": p.speaker, "for": ev["subject"]})
 		return
 	p.fired += 1
 	if p.times == "each":
