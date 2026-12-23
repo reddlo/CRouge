@@ -1,0 +1,85 @@
+{
+  "_说明": "两场战斗的敌人。target_rule：weakest 打场上生命最少的人（藏起来的不算），front 先打前排。climb_time：我方近战要爬坡多少秒才够得着敌人。数值均为暂定。",
+  "ditch": {
+    "name": "泥沟",
+    "climb_time": 0,
+    "enemies": [
+      {
+        "id": "blade1",
+        "name": "刀手甲",
+        "kind": "blade",
+        "hp": 60,
+        "atk": 8,
+        "interval": 2,
+        "first": 1,
+        "target_rule": "front"
+      },
+      {
+        "id": "blade2",
+        "name": "刀手乙",
+        "kind": "blade",
+        "hp": 60,
+        "atk": 8,
+        "interval": 2,
+        "first": 1.6,
+        "target_rule": "front"
+      },
+      {
+        "id": "blade3",
+        "name": "刀手丙",
+        "kind": "blade",
+        "hp": 80,
+        "atk": 6,
+        "interval": 1.8,
+        "first": 1,
+        "target_rule": "weakest"
+      }
+    ]
+  },
+  "slope": {
+    "name": "石坡",
+    "climb_time": 8,
+    "enemies": [
+      {
+        "id": "archer1",
+        "name": "弓手一",
+        "kind": "archer",
+        "hp": 45,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 1,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "archer2",
+        "name": "弓手二",
+        "kind": "archer",
+        "hp": 45,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 1.6,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "archer3",
+        "name": "弓手三",
+        "kind": "archer",
+        "hp": 45,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 2.2,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "archer4",
+        "name": "弓手四",
+        "kind": "archer",
+        "hp": 45,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 2.8,
+        "target_rule": "weakest"
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "_说明": "同伴与我方单位。数值均为暂定。bottom_lines 的 id 对应 scripts/pact/bottom_lines.gd 里的规则，text 是画面上显示的文字，可以直接改。",
+  "order": [
+    "vani",
+    "hero",
+    "monk",
+    "xiaoke"
+  ],
+  "units": {
+    "hero": {
+      "name": "主角",
+      "kind": "melee",
+      "row": "front",
+      "hp": 90,
+      "atk": 9,
+      "interval": 1.5,
+      "first": 1
+    },
+    "vani": {
+      "name": "瓦妮",
+      "kind": "melee",
+      "row": "front",
+      "hp": 120,
+      "atk": 8,
+      "interval": 1.5,
+      "first": 1.2
+    },
+    "monk": {
+      "name": "修士",
+      "kind": "healer",
+      "row": "back",
+      "hp": 60,
+      "heal": 11,
+      "interval": 2,
+      "first": 1.5
+    },
+    "xiaoke": {
+      "name": "小柯",
+      "kind": "rogue",
+      "row": "back",
+      "hp": 50,
+      "atk": 10,
+      "stab": 30,
+      "interval": 1.2,
+      "first": 0.8
+    }
+  },
+  "companions": [
+    {
+      "id": "vani",
+      "name": "瓦妮",
+      "role": "佣兵，前排，血厚",
+      "bottom_lines": [
+        {
+          "id": "no_free_guard",
+          "text": "不白替人挨刀：挡、拉类约定必带附言「欠命」"
+        },
+        {
+          "id": "no_traitor",
+          "text": "不和出卖雇主的人并肩"
+        }
+      ]
+    },
+    {
+      "id": "monk",
+      "name": "修士",
+      "role": "治疗，身板薄",
+      "bottom_lines": [
+        {
+          "id": "no_mercy_debtor",
+          "text": "欠他账的人，他不施恩"
+        },
+        {
+          "id": "no_lie",
+          "text": "不说谎，不替人圆谎"
+        }
+      ]
+    },
+    {
+      "id": "xiaoke",
+      "name": "小柯",
+      "role": "十四岁的扒手，背刺",
+      "bottom_lines": [
+        {
+          "id": "no_abandon",
+          "text": "不被丢下：不断后，不独自留下"
+        },
+        {
+          "id": "no_return_stolen",
+          "text": "偷来的东西不还"
+        }
+      ]
+    }
+  ]
+}

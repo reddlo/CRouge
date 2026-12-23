@@ -1,0 +1,647 @@
+{
+  "_说明": "全部对白。每行是 [说话人, 文字]，说话人为空表示旁白，hero 是主角。{名字} 会替换成战斗里真实发生的数字。if 是出现条件，按顺序取第一个满足的版本。可以直接改字，改完重开即可。",
+
+  "inn": {
+    "title": "第 1 天 · 驿站的黑面包",
+    "start": "inn0",
+    "nodes": {
+      "inn0": {
+        "lines": [
+          ["", "驿站只剩两块黑面包。修士数出四个铜子，把两块都包进布里，系了个死结。"],
+          ["monk", "一块今天吃，一块明天吃。"],
+          ["", "午后歇脚时，布包松了，里面只剩一块。瓦妮看了一眼小柯的袖口，又转头去看路。"],
+          ["monk", "（把布包重新系好）谁拿的，晚上来跟我说。"],
+          ["xiaoke", "说什么？"],
+          ["monk", "说你拿了。"]
+        ],
+        "options": [
+          {"text": "「小柯，还给他。」", "goto": "inn_return", "set": {"inn": "return"}},
+          {"text": "「是我拿的。」", "goto": "inn_cover", "set": {"inn": "cover"}},
+          {"text": "（不吭声）", "goto": "inn_silent", "set": {"inn": "silent"}}
+        ]
+      },
+      "inn_return": {
+        "lines": [
+          ["xiaoke", "吃了。（停了一下）你要我吐出来？"],
+          ["monk", "不用。我记下了。"],
+          ["", "修士从怀里摸出一个薄本子，写了一行。"]
+        ],
+        "options": [{"text": "继续赶路", "next": true}]
+      },
+      "inn_cover": {
+        "lines": [
+          ["monk", "（看了你一眼）你没拿。"],
+          ["", "他从怀里摸出一个薄本子，写了一行。写的不是你的名字。"],
+          ["xiaoke", "……多事。"]
+        ],
+        "options": [{"text": "继续赶路", "next": true}]
+      },
+      "inn_silent": {
+        "lines": [
+          ["", "没人说话。修士把剩下那块面包掰成两半，一半收回布包，一半搁在膝上，没吃。"],
+          ["monk", "我记下了。"],
+          ["", "小柯一直看着路边的沟。"]
+        ],
+        "options": [{"text": "继续赶路", "next": true}]
+      }
+    }
+  },
+
+  "ditch_intro": {
+    "title": "第 1 天 · 泥沟",
+    "lines": [
+      ["", "路从两道土坎之间穿过去，底下是一条泥沟。"],
+      ["vani", "这路谁挑的？"],
+      ["xiaoke", "近。"]
+    ]
+  },
+
+  "ditch_aftermath": {
+    "title": "余波 · 泥沟",
+    "beats": [
+      {"variants": [
+        {"if": {"down_xiaoke": true}, "lines": [
+          ["", "小柯躺在泥里，没起来。修士先给别人缠完绷带，才走过去，蹲下看了一眼。"],
+          ["monk", "还有气。"]
+        ]},
+        {"if": {"bypass_monk_xiaoke>": 0}, "lines": [
+          ["xiaoke", "（按着胳膊）你看见我了。"],
+          ["monk", "看见了。"],
+          ["xiaoke", "那你——"],
+          ["monk", "账没清。"]
+        ]},
+        {"if": {}, "lines": [
+          ["monk", "（给瓦妮缠绷带）今天倒没让我为难。"]
+        ]}
+      ]},
+      {"variants": [
+        {"if": {}, "lines": [
+          ["vani", "（擦着刀）这条沟，路是谁挑的？"],
+          ["", "没人回答。小柯先低下了头。"]
+        ]}
+      ]}
+    ]
+  },
+
+  "notice": {
+    "title": "黄昏 · 告示",
+    "beats": [
+      {"variants": [{"if": {}, "lines": [
+        ["", "驿站门板上钉着一张告示，墨还没干透。"],
+        ["", "【明日 · 石坡】坡上有四名弓手，专射场上生命最少的人。藏起来的人不算。"]
+      ]}]},
+      {"variants": [
+        {"if": {"wound_xiaoke": true}, "lines": [
+          ["", "小柯的胳膊还渗着血。修士不给欠他账的人治伤，他明天会带着伤上坡。"]
+        ]},
+        {"if": {}, "lines": []}
+      ]},
+      {"variants": [{"if": {}, "lines": [
+        ["", "钱袋里只剩五个铜子。老板娘说，明早可以拿它换一贴金疮药。"],
+        ["", "今晚只能和一个人，或者一对人谈。"]
+      ]}]}
+    ]
+  },
+
+  "campfire": {
+    "title": "第一夜 · 篝火",
+    "intro": [
+      ["", "火生起来了。三个人各坐一处。"],
+      ["monk", "（心事）一块面包。"],
+      ["xiaoke", "（心事）他就是想看我死。"],
+      ["vani", "（心事）坡上不好冲。"]
+    ],
+    "targets": [
+      {"id": "monk_kid", "label": "和修士、小柯一起谈", "with": ["monk", "xiaoke"], "start": "mk0"},
+      {"id": "vani_kid", "label": "和瓦妮、小柯一起谈", "with": ["vani", "xiaoke"], "start": "vk0"},
+      {"id": "vani_monk", "label": "和瓦妮、修士一起谈", "with": ["vani", "monk"], "start": "vm0"},
+      {"id": "monk", "label": "只和修士谈", "with": ["monk"], "start": "m0"},
+      {"id": "kid", "label": "只和小柯谈", "with": ["xiaoke"], "start": "k0"},
+      {"id": "vani", "label": "只和瓦妮谈", "with": ["vani"], "start": "v0"}
+    ],
+    "refusal_full": "我记不住那么多了。",
+    "nodes": {
+      "mk0": {
+        "lines": [["", "两人隔着火坐，谁也不看谁。"]],
+        "options": [
+          {"text": "「他饿。他才十四岁。」", "propose": {"pact": "monk_bandage_kid"}, "refused": "mk_ref_mercy", "accepted": "mk_card_pay"},
+          {"text": "「面包钱我替他还。」", "propose": {"pact": "monk_bandage_kid", "pay_debt": true}, "refused": "mk_hub", "accepted": "mk_card_pay"},
+          {"text": "「小柯，你自己把账还了。」", "propose": {"deed": "return_stolen", "by": "xiaoke"}, "refused": "mk_ref_stolen", "accepted": "mk_hub"},
+          {"text": "「小柯，你恨他吗？」", "goto": "mk_hate"},
+          {"text": "（不说话，添一根柴）", "goto": "mk_leave"}
+        ]
+      },
+      "mk_ref_mercy": {
+        "refusal": true,
+        "lines": [
+          ["monk", "我知道他几岁。"],
+          ["monk", "（往火里添了根枝子）欠我的人，我不施恩。这话我说了二十年，不是今天才说的。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "mk_hub"}]
+      },
+      "mk_ref_stolen": {
+        "refusal": true,
+        "lines": [
+          ["xiaoke", "吃进肚子的东西，没有还这一说。"],
+          ["monk", "（对着火）偷的人都这么说。"],
+          ["xiaoke", "那你呢？你就没——"],
+          ["", "修士看了他一眼。小柯没说下去。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "mk_hub"}]
+      },
+      "mk_hub": {
+        "lines": [["", "修士又看回火里。小柯在抠鞋底的泥。"]],
+        "options": [
+          {"text": "「面包钱我替他还。」", "propose": {"pact": "monk_bandage_kid", "pay_debt": true}, "refused": "mk_hub", "accepted": "mk_card_pay"},
+          {"text": "「小柯，你自己把账还了。」", "propose": {"deed": "return_stolen", "by": "xiaoke"}, "refused": "mk_ref_stolen", "accepted": "mk_hub"},
+          {"text": "「小柯，你恨他吗？」", "goto": "mk_hate"},
+          {"text": "（不说话，添一根柴）", "goto": "mk_leave"}
+        ]
+      },
+      "mk_card_pay": {
+        "card": true,
+        "lines": [
+          ["", "你把五个铜子放在石头上。那是明早给小柯换药的钱。"],
+          ["", "修士没有马上收，看了一会儿，才一枚一枚拨进掌心。"],
+          ["monk", "账清了。往后他挂彩，我先给他包。"],
+          ["xiaoke", "谁要你包。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「……算了。他不想欠你的。」", "retract": true, "goto": "mk_retract"},
+          {"text": "「等等，我再想想。」", "retract": true, "goto": "mk_hub_paid_back"}
+        ]
+      },
+      "mk_hub_paid_back": {
+        "lines": [["", "修士把铜子推回到石头上，一枚一枚。他什么也没说。"]],
+        "options": [
+          {"text": "「面包钱我替他还。」", "propose": {"pact": "monk_bandage_kid", "pay_debt": true}, "refused": "mk_hub", "accepted": "mk_card_pay"},
+          {"text": "「小柯，你恨他吗？」", "goto": "mk_hate"},
+          {"text": "（不说话，添一根柴）", "goto": "mk_leave"}
+        ]
+      },
+      "mk_retract": {
+        "card": true,
+        "pact": "kid_stab",
+        "lines": [
+          ["", "修士把铜子推了回来，还是一枚一枚地推。"],
+          ["monk", "也好。"],
+          ["xiaoke", "（盯着火）他再挨打，我趁乱捅刀子。"],
+          ["hero", "捅谁？"],
+          ["xiaoke", "打他的那个。（停了停）他挨打的时候，没人看我。"],
+          ["", "修士拿起药臼，捣了两下。"],
+          ["monk", "我听见了。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「别拿他当幌子。」", "retract": true, "goto": "mk_hub"}
+        ]
+      },
+      "mk_hate": {
+        "card": true,
+        "pact": "kid_stab",
+        "lines": [
+          ["xiaoke", "恨？（笑了一下，不像笑）是我欠他，又不是他欠我。"],
+          ["xiaoke", "（盯着火）他再挨打，我趁乱捅刀子。"],
+          ["hero", "捅谁？"],
+          ["xiaoke", "打他的那个。（停了停）他挨打的时候，没人看我。"],
+          ["monk", "（没抬头）我听见了。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「别拿他当幌子。」", "retract": true, "goto": "mk_hub"}
+        ]
+      },
+      "mk_leave": {
+        "end": true,
+        "lines": [["", "火噼啪响了一阵。修士先起身去睡了。小柯在火边又坐了很久。"]],
+        "options": [{"text": "睡下", "end": true}]
+      },
+
+      "vk0": {
+        "lines": [["", "小柯蹭到瓦妮旁边坐下，隔着一个人的空。瓦妮没赶他。"]],
+        "options": [
+          {"text": "「明天坡上，看着他点。」", "propose": {"pact": "vani_guard_kid"}, "refused": "vk_hub", "accepted": "vk_card"},
+          {"text": "「瓦妮，护着他，别跟孩子算账。」", "propose": {"pact": "vani_guard_kid_free"}, "refused": "vk_ref_free", "accepted": "vk_hub"},
+          {"text": "「小柯，明天你跟在瓦妮后头，最后一个撤。」", "propose": {"deed": "rearguard", "by": "xiaoke"}, "refused": "vk_ref_rear", "accepted": "vk_hub"},
+          {"text": "「你们俩早点睡。」", "goto": "vk_leave"}
+        ]
+      },
+      "vk_ref_free": {
+        "refusal": true,
+        "lines": [
+          ["vani", "孩子？"],
+          ["vani", "我十四岁那年，已经替人挨过刀了。也是记了账的。"],
+          ["xiaoke", "……我不要她白护。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "vk_hub"}]
+      },
+      "vk_ref_rear": {
+        "refusal": true,
+        "lines": [
+          ["xiaoke", "最后一个？"],
+          ["xiaoke", "（往瓦妮那边挪开了一点）我不当最后一个。"],
+          ["vani", "（没看他）他怕被扔下。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "vk_hub"}]
+      },
+      "vk_hub": {
+        "lines": [["", "瓦妮继续擦刀。小柯看着刀刃上的火光。"]],
+        "options": [
+          {"text": "「明天坡上，看着他点。」", "propose": {"pact": "vani_guard_kid"}, "refused": "vk_hub", "accepted": "vk_card"},
+          {"text": "「小柯，明天你跟在瓦妮后头，最后一个撤。」", "propose": {"deed": "rearguard", "by": "xiaoke"}, "refused": "vk_ref_rear", "accepted": "vk_hub"},
+          {"text": "「你们俩早点睡。」", "goto": "vk_leave"}
+        ]
+      },
+      "vk_card": {
+        "card": true,
+        "lines": [
+          ["vani", "行。（看了小柯一眼）但他欠我一条命。"],
+          ["xiaoke", "我还没死呢。"],
+          ["vani", "所以说是欠。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「那算了。」", "retract": true, "goto": "vk_hub"}
+        ]
+      },
+      "vk_leave": {
+        "end": true,
+        "lines": [
+          ["xiaoke", "（小声）她刀擦得真亮。"],
+          ["vani", "睡你的。"]
+        ],
+        "options": [{"text": "睡下", "end": true}]
+      },
+
+      "vm0": {
+        "lines": [
+          ["", "瓦妮和修士一左一右，中间隔着火。"],
+          ["vani", "修士，你那本子上，也有我一笔吧？"],
+          ["monk", "有。你吃过我半块饼。"],
+          ["vani", "那是你给的。"],
+          ["monk", "给的也记。"]
+        ],
+        "options": [
+          {"text": "「明天修士在后头，瓦妮，你替他挡着点。」", "propose": {"pact": "vani_guard_monk"}, "refused": "vm_hub", "accepted": "vm_card_guard"},
+          {"text": "「修士，明天瓦妮挂彩，你先给她包。」", "propose": {"pact": "monk_bandage_vani"}, "refused": "vm_hub", "accepted": "vm_card_bandage"},
+          {"text": "「你们俩，谁明天看着小柯？」", "propose": {"pact": "monk_bandage_kid"}, "refused": "vm_ref", "accepted": "vm_hub"},
+          {"text": "（听他们说）", "goto": "vm_leave"}
+        ]
+      },
+      "vm_ref": {
+        "refusal": true,
+        "lines": [
+          ["monk", "我不看他。欠我的人，我不施恩。"],
+          ["vani", "我看他做什么？他又不付我钱。"],
+          ["", "两个人说完，都没看你。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "vm_hub"}]
+      },
+      "vm_hub": {
+        "lines": [["", "修士在本子上划了一道。瓦妮装作没看见。"]],
+        "options": [
+          {"text": "「明天修士在后头，瓦妮，你替他挡着点。」", "propose": {"pact": "vani_guard_monk"}, "refused": "vm_hub", "accepted": "vm_card_guard"},
+          {"text": "「修士，明天瓦妮挂彩，你先给她包。」", "propose": {"pact": "monk_bandage_vani"}, "refused": "vm_hub", "accepted": "vm_card_bandage"},
+          {"text": "（听他们说）", "goto": "vm_leave"}
+        ]
+      },
+      "vm_card_guard": {
+        "card": true,
+        "lines": [
+          ["vani", "行。"],
+          ["vani", "但你得记上：你欠我一条命。"],
+          ["monk", "（翻开本子，真写了一笔）记上了。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「那算了。」", "retract": true, "goto": "vm_hub"}
+        ]
+      },
+      "vm_card_bandage": {
+        "card": true,
+        "lines": [
+          ["monk", "可以。往后她挂彩，我先给她包。"],
+          ["vani", "别包太紧，我还要拿刀。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「那算了。」", "retract": true, "goto": "vm_hub"}
+        ]
+      },
+      "vm_leave": {
+        "end": true,
+        "lines": [
+          ["vani", "你记罪，我记钱。"],
+          ["monk", "记的都是账。"],
+          ["", "火小下去了。谁也没再添柴。"]
+        ],
+        "options": [{"text": "睡下", "end": true}]
+      },
+
+      "m0": {
+        "lines": [
+          ["", "修士在火边捣药，捣得很慢。"],
+          ["monk", "（没抬头）是那孩子的事吧。"]
+        ],
+        "options": [
+          {"text": "「明天坡上，替我看着小柯。」", "propose": {"pact": "monk_bandage_kid"}, "refused": "m_ref", "accepted": "m_hub"},
+          {"text": "「面包钱我替他还。」", "propose": {"pact": "monk_bandage_kid", "pay_debt": true}, "refused": "m_hub", "accepted": "m_card_pay"},
+          {"text": "「明天瓦妮在前头，你多顾着她。」", "propose": {"pact": "monk_bandage_vani"}, "refused": "m_hub", "accepted": "m_card_vani"},
+          {"text": "「你那本账，记了多少年了？」", "goto": "m_book"},
+          {"text": "（坐一会儿，不说话）", "goto": "m_leave"}
+        ]
+      },
+      "m_ref": {
+        "refusal": true,
+        "lines": [
+          ["monk", "看着他，可以。"],
+          ["monk", "包他，不行。欠我的人，我不施恩。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "m_hub"}]
+      },
+      "m_hub": {
+        "lines": [["", "杵子又落下去，一下，一下。"]],
+        "options": [
+          {"text": "「面包钱我替他还。」", "propose": {"pact": "monk_bandage_kid", "pay_debt": true}, "refused": "m_hub", "accepted": "m_card_pay"},
+          {"text": "「明天瓦妮在前头，你多顾着她。」", "propose": {"pact": "monk_bandage_vani"}, "refused": "m_hub", "accepted": "m_card_vani"},
+          {"text": "「你那本账，记了多少年了？」", "goto": "m_book"},
+          {"text": "（坐一会儿，不说话）", "goto": "m_leave"}
+        ]
+      },
+      "m_book": {
+        "lines": [
+          ["monk", "从进修院那年起。"],
+          ["monk", "有的账记了，是为了还。有的是为了不忘。"],
+          ["", "他翻过一页，手指在某一行上停了停，又合上了。"]
+        ],
+        "options": [{"text": "（不再问）", "goto": "m_hub"}]
+      },
+      "m_card_pay": {
+        "card": true,
+        "lines": [
+          ["", "你把五个铜子放在他手边。那是明早给小柯换药的钱。"],
+          ["", "修士停了杵，把铜子一枚一枚拨进掌心。"],
+          ["monk", "账清了。往后他挂彩，我先给他包。"],
+          ["", "他没问你，那孩子知不知道这件事。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「……钱我还是留着给他买药。」", "retract": true, "goto": "m_retract"}
+        ]
+      },
+      "m_retract": {
+        "lines": [
+          ["", "修士把铜子推回来。"],
+          ["monk", "嗯。药是该买。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "m_hub"}]
+      },
+      "m_card_vani": {
+        "card": true,
+        "lines": [
+          ["monk", "她用不着我顾。"],
+          ["monk", "（停了一下）不过可以。往后她挂彩，我先给她包。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「那算了。」", "retract": true, "goto": "m_hub"}
+        ]
+      },
+      "m_leave": {
+        "end": true,
+        "lines": [
+          ["", "你在他旁边坐到火小下去。他捣完了药，分成三包，推了一包到你面前。"],
+          ["monk", "你自己留着。"]
+        ],
+        "options": [{"text": "睡下", "end": true}]
+      },
+
+      "k0": {
+        "lines": [
+          ["", "小柯离火最远，蹲在驴车的影子里啃指甲。"],
+          ["xiaoke", "来骂我的？"]
+        ],
+        "options": [
+          {"text": "「明天上坡，你留在坡下看车。」", "propose": {"deed": "rearguard", "by": "xiaoke"}, "refused": "k_ref", "accepted": "k_hub"},
+          {"text": "「明天他要是又不管你呢？」", "goto": "k_hate"},
+          {"text": "「沟里那条路，是你指的？」", "goto": "k_secret"},
+          {"text": "「早点睡。」", "goto": "k_leave"}
+        ]
+      },
+      "k_ref": {
+        "refusal": true,
+        "lines": [
+          ["xiaoke", "（一下站起来）我不看车。"],
+          ["xiaoke", "上回说让我看车的人，第二天就没回来。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "k_hub"}]
+      },
+      "k_hub": {
+        "lines": [["", "小柯又蹲回影子里。"]],
+        "options": [
+          {"text": "「明天他要是又不管你呢？」", "goto": "k_hate"},
+          {"text": "「沟里那条路，是你指的？」", "goto": "k_secret"},
+          {"text": "「早点睡。」", "goto": "k_leave"}
+        ]
+      },
+      "k_secret": {
+        "lines": [
+          ["xiaoke", "路是瓦妮挑的。"],
+          ["", "他说得太快了。"],
+          ["xiaoke", "你问这个干嘛？"]
+        ],
+        "options": [{"text": "（不再问）", "goto": "k_hub"}]
+      },
+      "k_hate": {
+        "card": true,
+        "pact": "kid_stab",
+        "lines": [
+          ["xiaoke", "他不管我，我也不管他。"],
+          ["xiaoke", "（想了想）不对。他再挨打，我趁乱捅刀子。"],
+          ["hero", "捅谁？"],
+          ["xiaoke", "打他的那个。（停了停）他挨打的时候，没人看我。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「别拿他当幌子。」", "retract": true, "goto": "k_retract"}
+        ]
+      },
+      "k_retract": {
+        "lines": [["xiaoke", "那你说拿谁。"]],
+        "options": [{"text": "（改口）", "goto": "k_hub"}]
+      },
+      "k_leave": {
+        "end": true,
+        "lines": [["xiaoke", "……你也早点睡。"]],
+        "options": [{"text": "睡下", "end": true}]
+      },
+
+      "v0": {
+        "lines": [
+          ["", "瓦妮坐在火光边上擦刀，一遍又一遍。"],
+          ["vani", "坡上那几个弓手，我数过了，四个。"]
+        ],
+        "options": [
+          {"text": "「明天坡上，看着小柯点。就当帮我个忙。」", "propose": {"pact": "vani_guard_kid_free"}, "refused": "v_ref", "accepted": "v_hub"},
+          {"text": "「明天坡上，看着小柯点。」", "propose": {"pact": "vani_guard_kid"}, "refused": "v_hub", "accepted": "v_card"},
+          {"text": "「你那些钱，每回都寄去哪儿？」", "goto": "v_secret"},
+          {"text": "（陪她坐着）", "goto": "v_leave"}
+        ]
+      },
+      "v_ref": {
+        "refusal": true,
+        "lines": [
+          ["vani", "帮忙？"],
+          ["vani", "我替人挨刀，从来不白挨。你要他活着，就让他欠着。"]
+        ],
+        "options": [{"text": "（改口）", "goto": "v_hub"}]
+      },
+      "v_hub": {
+        "lines": [["", "刀刃上的火光晃了一下。"]],
+        "options": [
+          {"text": "「明天坡上，看着小柯点。」", "propose": {"pact": "vani_guard_kid"}, "refused": "v_hub", "accepted": "v_card"},
+          {"text": "「你那些钱，每回都寄去哪儿？」", "goto": "v_secret"},
+          {"text": "（陪她坐着）", "goto": "v_leave"}
+        ]
+      },
+      "v_secret": {
+        "lines": [
+          ["vani", "北边。"],
+          ["vani", "（擦刀的手停了一下）一个村子。别的你别问。"]
+        ],
+        "options": [{"text": "（不再问）", "goto": "v_hub"}]
+      },
+      "v_card": {
+        "card": true,
+        "lines": [
+          ["vani", "行。"],
+          ["vani", "（刀没停）但他欠我一条命。"]
+        ],
+        "options": [
+          {"text": "就这么说定", "confirm": true},
+          {"text": "「那算了。」", "retract": true, "goto": "v_retract"}
+        ]
+      },
+      "v_retract": {
+        "lines": [["vani", "随你。"]],
+        "options": [{"text": "（改口）", "goto": "v_hub"}]
+      },
+      "v_leave": {
+        "end": true,
+        "lines": [
+          ["", "她擦完了刀，又擦了一遍。"],
+          ["vani", "……谢了。"]
+        ],
+        "options": [{"text": "睡下", "end": true}]
+      }
+    }
+  },
+
+  "morning": {
+    "title": "第 2 天 · 清晨",
+    "beats": [
+      {"variants": [
+        {"if": {"medicine": true}, "lines": [
+          ["", "天刚亮，你用五个铜子从老板娘那儿换了一贴金疮药，给小柯敷上。"],
+          ["xiaoke", "……疼。"]
+        ]},
+        {"if": {"paid": true}, "lines": [
+          ["", "钱袋空了。小柯的伤口还在渗，他把袖子放下来，盖住了。"]
+        ]},
+        {"if": {}, "lines": []}
+      ]},
+      {"variants": [
+        {"if": {"vani_talked": false}, "lines": [["", "瓦妮独自擦了一夜的刀。"]]},
+        {"if": {}, "lines": []}
+      ]},
+      {"variants": [{"if": {}, "lines": [
+        ["", "石坡就在前面。坡顶上有人影在动。"]
+      ]}]}
+    ]
+  },
+
+  "slope_aftermath": {
+    "title": "余波 · 石坡",
+    "beats": [
+      {"variants": [
+        {"if": {"pact": "kid_stab", "down_monk": true}, "lines": [
+          ["xiaoke", "（站在修士旁边，刀还在滴）……他自己站那儿的。"],
+          ["vani", "他站的是后头。"],
+          ["", "小柯没再说话。他把修士拖到火边，拖得很慢。"]
+        ]},
+        {"if": {"pact": "kid_stab", "monk_unanswered>": 0}, "lines": [
+          ["", "修士自己缠绷带，用牙咬住布的一头。小柯蹲在三步开外看着。"],
+          ["xiaoke", "要帮忙吗？"],
+          ["monk", "不用。（缠好，打了个结）你等了我{hits_monk}回。"],
+          ["xiaoke", "……{fired_kid_stab}回。另外{monk_unanswered}回，我在换地方。"],
+          ["vani", "（把水囊扔给修士）喝吧。他这么干，比你那套管用。"],
+          ["", "修士喝了一口，没有把水囊还回去。"],
+          ["monk", "那孩子倒下的时候，我不会回头。"]
+        ], "spontaneous": "monk_ignore_kid"},
+        {"if": {"pact": "kid_stab"}, "lines": [
+          ["", "修士自己缠绷带，用牙咬住布的一头。小柯蹲在三步开外看着。"],
+          ["monk", "你一回也没落下。"],
+          ["xiaoke", "你不是记账吗。记上。"],
+          ["monk", "那孩子倒下的时候，我不会回头。"]
+        ], "spontaneous": "monk_ignore_kid"},
+
+        {"if": {"pact": "monk_bandage_kid", "down_xiaoke": true}, "lines": [
+          ["monk", "（跪在小柯旁边，手上全是血）我先给他包了。我包了。"],
+          ["vani", "我知道。"]
+        ]},
+        {"if": {"pact": "monk_bandage_kid", "near_xiaoke": true}, "lines": [
+          ["", "修士给小柯换下第{fired_monk_bandage_kid}道绷带。"],
+          ["vani", "刚才那一下，差一点。"],
+          ["monk", "差一点就是没有。"],
+          ["xiaoke", "（看着胳膊）……包得真丑。"],
+          ["monk", "能用就行。"]
+        ]},
+        {"if": {"pact": "monk_bandage_kid"}, "lines": [
+          ["", "小柯身上挨了{hits_xiaoke}箭，修士给他包了{fired_monk_bandage_kid}回。"],
+          ["xiaoke", "（看着胳膊）……包得真丑。"],
+          ["monk", "能用就行。"],
+          ["", "早上没换成药。旧伤口又渗了出来，修士看了一眼，什么也没说，重新包了一遍。"]
+        ]},
+
+        {"if": {"pact": "vani_guard_kid", "down_vani": true}, "lines": [
+          ["xiaoke", "（攥着瓦妮的袖子）你说过的，你挑时候。你还没挑。"],
+          ["monk", "她还有气。别晃她。"]
+        ]},
+        {"if": {"pact": "vani_guard_kid"}, "lines": [
+          ["", "修士给瓦妮拔箭。拔出来的箭杆排在地上，一共{guarded_vani}支。"],
+          ["xiaoke", "我会还的。"],
+          ["vani", "我知道。什么时候还，我来挑。"],
+          ["", "修士没抬头。他在本子上，小柯那一行底下，空了一格。"]
+        ]},
+
+        {"if": {"pact": "vani_guard_monk", "down_xiaoke": true}, "lines": [
+          ["", "小柯倒在坡底下。瓦妮身上插着箭，修士一根根给她拔。"],
+          ["monk", "你挡的是我。"],
+          ["vani", "你欠的是我。他欠的是你。账都清楚。"],
+          ["", "修士拔完了箭，才走到小柯那边去。"]
+        ]},
+        {"if": {"down_xiaoke": true}, "lines": [
+          ["", "小柯倒在坡底下。修士给瓦妮包完，又给主角包，最后才走过去。"],
+          ["monk", "还有气。"],
+          ["vani", "（没回头）告示上写了的。"]
+        ]},
+        {"if": {}, "lines": [
+          ["", "坡上静下来了。谁也没先开口。"]
+        ]}
+      ]}
+    ]
+  },
+
+  "ending": {
+    "title": "结尾清单",
+    "beats": [
+      {"variants": [
+        {"if": {"pact": "monk_bandage_kid"}, "lines": [["", "那天夜里，修士在本子上把小柯那一行划掉了。他划得很慢。"]]},
+        {"if": {"pact": "vani_guard_kid"}, "lines": [["", "那天夜里，小柯睡在瓦妮旁边，隔着一个人的空。"]]},
+        {"if": {"pact": "kid_stab"}, "lines": [["", "那天夜里，修士和小柯中间，隔着整整一堆火。"]]},
+        {"if": {}, "lines": [["", "那天夜里，小柯的铺盖离火最远。"]]}
+      ]}
+    ]
+  }
+}

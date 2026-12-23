@@ -2,11 +2,63 @@
 
 CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
+当前默认启动的是 **「篝火约定」原型**：每晚在篝火边说服一名同伴，他亲口答应的那句话，就是明天战斗的规则。
+设计文档见 `docs/design/campfire-pact.md`，原型范围是文档第 8 节：三名固定同伴、一次篝火、两场战斗，占位美术。
+
+早先的**回合制网格战斗原型**仍完整保留（代码、场景、测试都没动），打开方法见下文「旧原型：网格战斗」。
+
+## 篝火约定原型
+
+### 怎么启动
+
+- **双击** 仓库根目录的 `start_campfire.bat`。它调用 `F:\Tools\Godot\Godot_v4.8-stable_win64\Godot_v4.8-stable_win64.exe`；找不到时会提示怎么改路径。
+- 命令行（仓库根目录）：`godot --path .`
+
+整局只用鼠标：点对白下方的选项按钮。战斗中只有「暂停」和「1/2/4 倍速」。
+
+### 一局的流程
+
+驿站事件 → 泥沟战斗 → 战后清单 → 余波 → 黄昏告示 → 篝火（六种可谈的人或一对人，含拒绝、改口、说定）→ 清晨 → 石坡战斗 → 战后清单 → 余波 → 结尾清单（可一键重开）。
+右侧栏一直显示公开信息：同伴的职能与底线、已立下的约定卡、钱、账与欠命。
+
+### 约定怎么执行
+
+- 约定是数据（`data/campfire/pacts.json`）：谁、什么时候、对谁、做什么、几次、附言、原话。
+- 战斗由一套通用规则执行（`scripts/pact/pact_battle.gd`），固定步长 0.1 秒、无随机：同样的选择必得同样的结果。不为任何一条路写死战斗结果。
+- 约定触发时画面放慢，并在字幕里显示当晚的原话；战后清单与余波对白都从战斗里真实发生的事件生成。
+- 所有对白在 `data/campfire/story.json`，同伴底线文字在 `party.json`，数值在 `party.json` 与 `battles.json`。可以直接改字，重开即可看到。
+- 不开画面看三条路的结果：`godot --headless --path . -s res://tools/sim_paths.gd`
+
+## 测试（一律 headless，不开窗口、不抢焦点）
+
+规则测试（旧网格原型 37 个 + 篝火约定 34 个）：
+
+```sh
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+画面层的流程测试：在进程内把界面挂进一个 1280×720 的子视口，按节点名注入鼠标点击，走完整局并打印当前界面：
+
+```sh
+godot --headless --path . -s res://tools/ui_test.gd -- out path:grudge click:Option1 path:pay click:Option1 path:vani click:Option1 path:none
+```
+
+可用步骤：`path:<pay|vani|grudge|none>`、`click:<节点名>`（选项按钮叫 Option1、Option2……，倍速叫 Speed1/2/4，暂停叫 Pause）、`battle`、`state`、`wait:<帧数>`。
+它拒绝在非 headless 下运行。headless 没有真实渲染，所以不能截图。
+
+**不要用会弹窗口的方式测试。** 曾试过让测试窗口「不可聚焦并放到屏幕外」，用前台窗口记录实测，游戏窗口仍两次成为前台，已放弃。
+试玩用的 agent 请只用上面的 headless 命令（以及下文的文字入口）。
+
+## 旧原型：网格战斗
+
+用命令行指定场景打开：`godot --path . res://scenes/battle.tscn`（或在编辑器里打开 `scenes/battle.tscn` 后按 F6 运行当前场景）。
+它的玩法说明如下。
+
 - 每局 60~90 分钟，最多 3 名同伴
 - 回合制网格战斗，角色永久死亡
 - 战斗可全队手控，或只控主角、同伴交给 AI
 
-当前阶段：**最小战斗原型**。画面全部是纯色方块和文字占位，名字和数值都是临时的；
+旧原型当时的阶段：**最小战斗原型**。画面全部是纯色方块和文字占位，名字和数值都是临时的；
 剧情、存档、地图生成、美术、世界观都还没做。
 
 ## 环境
@@ -20,11 +72,11 @@ CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
 ## 怎么打开 / 运行
 
-- **编辑器**：启动 Godot → 项目管理器里「导入」→ 选仓库根目录的 `project.godot`。首次打开会生成 `.godot/` 缓存（已在 `.gitignore` 里）。编辑器里按 F5 运行主场景。
-- **命令行直接玩**（仓库根目录）：
+- **编辑器**：启动 Godot → 项目管理器里「导入」→ 选仓库根目录的 `project.godot`。首次打开会生成 `.godot/` 缓存（已在 `.gitignore` 里）。按 F5 运行的是默认场景（篝火约定）；旧原型请打开 `scenes/battle.tscn` 按 F6。
+- **命令行直接玩旧原型**（仓库根目录）：
 
   ```sh
-  godot --path .
+  godot --path . res://scenes/battle.tscn
   ```
 
 ## 怎么玩
@@ -65,15 +117,27 @@ godot --headless --path . -s res://tests/run_tests.gd
 测试只用 `preload` 引用脚本，不依赖 `.godot/` 导入缓存，新克隆的仓库可以直接运行。
 如需检查整个项目能否正常导入：`godot --headless --path . --import`。
 
-开发辅助：`godot --path . -s res://tools/screenshot.gd -- <输出.png 绝对路径> [等待帧数]` 会启动主场景并截图（需要窗口，不能 headless）。
+开发辅助：`godot --path . -s res://tools/screenshot.gd -- <输出.png 绝对路径> [等待帧数]` 会启动主场景并截图（需要窗口，不能 headless）。**它会弹出窗口、抢焦点，不要在主人的电脑上用。**
 
 ## 目录结构
 
 ```
 project.godot              项目设置（主场景、窗口尺寸、渲染器）
+start_campfire.bat         双击启动篝火约定原型
 scenes/
-  battle.tscn              主场景：一个挂了 battle_view.gd 的 Node2D
+  campfire_main.tscn       默认场景：篝火约定原型（挂 scripts/pact_view/game_root.gd）
+  battle.tscn              旧原型场景：一个挂了 battle_view.gd 的 Node2D
+data/campfire/             篝火约定的数据：同伴与底线、战斗、约定、全部对白（JSON，可直接改字）
 scripts/
+  pact/                    篝火约定规则层（只继承 RefCounted，可无界面测试）
+    pact_rules.gd          通用规则常量：步长、冷却、链深、阈值、零件名
+    pact.gd / pact_unit.gd 约定与单位数据
+    pact_battle.gd         一场自动战斗：触发、执行顺序、链深、冷却、没赶上
+    bottom_lines.gd        同伴底线的判定
+    battle_report.gd       从真实事件生成战后清单与战斗记录
+    game_data.gd           读取并检查 data/campfire/
+    game_flow.gd           一局流程与状态，画面版与文字版共用
+  pact_view/               篝火约定画面层（只读 GameFlow）
   combat/                  战斗规则层：只继承 RefCounted，不依赖任何节点，可无界面测试
     combat_config.gd       可调配置：主角阵亡规则、控制模式、同伴上限
     unit.gd                单位数据（生命、攻击、移动力、射程、先攻、位置）
@@ -90,7 +154,9 @@ tests/
   fixtures.gd              构造小型测试战斗的工具
   test_*.gd                各模块测试
 tools/
-  screenshot.gd            开发辅助截图脚本
+  screenshot.gd            旧原型的开发辅助截图脚本（会弹窗口）
+  sim_paths.gd             headless 打印各条路的战果
+  ui_test.gd               headless 画面流程测试入口
 ```
 
 ## 对照 Unity 概念

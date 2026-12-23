@@ -1,0 +1,17 @@
+{
+  "_说明": "约定。speaker 谁｜when + subject 什么时候｜target 对谁（subject 即时机里那个人，attacker 即打他的人）｜action 做什么｜times 几次（由原话措辞决定）｜rider 附言｜line 原话。",
+  "monk_bandage_kid": {"speaker": "monk", "when": "hurt", "subject": "xiaoke", "target": "subject", "action": "bandage", "times": "each",
+    "line": "账清了。往后他挂彩，我先给他包。"},
+  "kid_stab": {"speaker": "xiaoke", "when": "hit", "subject": "monk", "target": "attacker", "action": "stab", "times": "each",
+    "line": "他再挨打，我趁乱捅刀子。"},
+  "vani_guard_kid": {"speaker": "vani", "when": "targeted", "subject": "xiaoke", "target": "subject", "action": "guard", "times": "each", "rider": "debt_life",
+    "line": "行。但他欠我一条命。"},
+  "vani_guard_kid_free": {"speaker": "vani", "when": "targeted", "subject": "xiaoke", "target": "subject", "action": "guard", "times": "each",
+    "line": "（白护他）"},
+  "monk_bandage_vani": {"speaker": "monk", "when": "hurt", "subject": "vani", "target": "subject", "action": "bandage", "times": "each",
+    "line": "往后她挂彩，我先给她包。"},
+  "vani_guard_monk": {"speaker": "vani", "when": "targeted", "subject": "monk", "target": "subject", "action": "guard", "times": "each", "rider": "debt_life",
+    "line": "行。但你得记上：你欠我一条命。"},
+  "monk_ignore_kid": {"speaker": "monk", "when": "down", "subject": "xiaoke", "target": "subject", "action": "ignore", "times": "each",
+    "line": "那孩子倒下的时候，我不会回头。"}
+}
