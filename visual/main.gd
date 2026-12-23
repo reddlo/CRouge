@@ -24,6 +24,10 @@ var settings := {"volume":75,"mute":false,"motion":true,"full":false}
 var directory := "user://visual/"
 var layer: Control
 var shortcuts := {}
+var option_keys := []
+var hint_box
+var hint_text
+var weight_hint := ""
 var animation: Tween
 var modal: Control
 var art
@@ -239,6 +243,8 @@ func commit_choice(action):
 	action.call()
 
 func _input(event):
+	if game and not modal and (event is InputEventMouseMotion or event is InputEventMouseButton):
+		update_hint(event.position)
 	if selecting:
 		if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
 			transition.custom_step(1)
@@ -356,6 +362,8 @@ func render():
 	animation.tween_interval(.01)
 	var place = game.st.place if game else "篝火约定"
 	var scene_id = PLACES.get(place,"title_bg")
+	if game and game.st.step=="ending" and game.st.outcome=="retreat":
+		place = "渡口，夜里"
 	backdrop(scene_id)
 	ornament(layer,"ui_panel_bg",780,0,500,720,Color("141316eb"))
 	rect(layer,780,0,500,720,Color("100f1359"))
@@ -385,12 +393,19 @@ func render():
 				recent.append(line)
 		blocks = [recent.slice(-4)]
 	write_story(blocks)
+	hint_box = rect(layer,496,149,260,46,Color("1d1916fa"))
+	hint_box.z_index = 8
+	hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_text = label(hint_box,"",12,9,236,17,PAPER)
+	hint_box.hide()
 	if game.st.step == "summary":
 		media.cue("sfx_ending_sting")
 	if formed:
-		var seal = ornament(layer,"ui_card_bg",240,616,300,60,Color("221f1e"))
-		ornament(seal,"icon_pact",18,8,44,44,Color.TRANSPARENT)
-		label(seal,"约 定 成 立",94,14,188,21,GOLD)
+		var seal = rect(layer,103,574,574,120,Color("ac8953"))
+		ornament(seal,"ui_card_bg",2,2,570,116,Color("221f1e"))
+		ornament(seal,"icon_pact",22,31,62,58,Color.TRANSPARENT)
+		label(seal,"约定成立",104,18,440,21,GOLD)
+		label(seal,Game.Talk.card_text(game.st.pacts.back()),104,61,460,19,PAPER)
 		reveal(seal,.1)
 		formed = false
 
@@ -413,18 +428,19 @@ func choices(opts,prompt):
 	var y := 0.0
 	if prompt != "":
 		y += label(body,prompt,0,0,431,17,GOLD).size.y+10
-	var keys = opts.keys()
-	keys.sort()
-	for n in keys:
-		shortcuts[n] = opts[n][1]
+	option_keys = opts.keys()
+	option_keys.sort()
+	for i in option_keys.size():
+		var n = option_keys[i]
+		shortcuts[i+1] = opts[n][1]
 		var b = button(body,opts[n][0],0,y,432,44,activate.bind(opts[n][1]))
 		var caption = b.get_child(0)
 		caption.size.x = 382
 		caption.position.x = 39
 		b.size.y = maxf(44,caption.get_minimum_size().y+12)
 		caption.position.y = (b.size.y-caption.get_minimum_size().y)/2
-		label(b,"%d." % n,12,caption.position.y,27,17,GOLD)
-		reveal(b,keys.find(n)*.06)
+		label(b,"%d." % (i+1),12,caption.position.y,27,17,GOLD)
+		reveal(b,i*.06)
 		y += b.size.y+6
 	body.custom_minimum_size.y = y
 	menu.size.y = minf(311,y)
@@ -486,8 +502,10 @@ func write_story(blocks):
 			rows.append([y,body.get_child_count(),number])
 			var row_top := y
 			var inset := 0
+			var has_face := false
 			var color := MUTED
 			if who == last_who and who in Render.SPEAKERS and "：" in line:
+				inset = 84
 				line = line.trim_prefix(who+"：")
 				color = PAPER
 			elif who in Render.SPEAKERS and "：" in line:
@@ -497,8 +515,9 @@ func write_story(blocks):
 				face.picture = media.image("portraits",PORTRAIT.get(face.portrait,""))
 				if not face.picture and not COLORS.has(who):
 					face.hide()
-				inset = 84 if face.visible else 0
-				var name_tag = label(body,who,inset,y,360,16,face.accent)
+				has_face = face.visible
+				inset = 84
+				var name_tag = label(body,who,inset,y,347,16,face.accent)
 				y += name_tag.size.y+1
 				line = line.trim_prefix(who+"：")
 				color = PAPER
@@ -517,7 +536,7 @@ func write_story(blocks):
 				y += 6
 			reading.register(number,line,heading)
 			y += words.size.y
-			if inset:
+			if has_face:
 				y = maxf(y,row_top+90)
 			y += 10
 	rows.append([y,body.get_child_count()])
@@ -599,7 +618,16 @@ func ornament(parent,id,x,y,w,h,fallback):
 	if id=="icon_knot":
 		var pad = put(parent,Panel.new(),x,y,w,h)
 		var edge := StyleBoxFlat.new()
-		edge.bg_color = Color("b39974")
+		edge.bg_color = Color("3a2f25")
+		var ink = Shader.new()
+		ink.code = """
+shader_type canvas_item;
+void fragment(){
+	float light=dot(COLOR.rgb,vec3(.3,.6,.1));
+	COLOR.rgb=mix(vec3(.24,.33,.32),vec3(.81,.91,.88),smoothstep(.015,.34,light));
+}"""
+		node.material = ShaderMaterial.new()
+		node.material.shader = ink
 		edge.set_corner_radius_all(15)
 		pad.add_theme_stylebox_override("panel",edge)
 		pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -623,9 +651,14 @@ func backdrop(scene_id):
 	if game and game.st.step == "peddler":
 		key = "scene_morning"
 	elif scene_id == "scene_end_shore":
-		key = {"retreat":"scene_end_night","dead":"scene_end_deck"}.get(game.st.outcome,key)
+		key = {"retreat":"scene_end_night","dead":"scene_end_deck","held":"scene_end_held"}.get(game.st.outcome,key)
+		if game.st.get("ending_id","")=="stop_leave":
+			key = "scene_end_sail"
+	elif scene_id in ["scene_campfire","scene_campfire_rock"] and ["vani","monk","kid"].any(func(id): return not game.present(id)):
+		key = "scene_campfire_rock_empty"
 	var fallback = {"scene_ditch":"scene_road","scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
-		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
+		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore",
+		"scene_end_held":"scene_end_deck","scene_end_sail":"scene_end_night","scene_campfire_rock_empty":"scene_campfire_rock"}
 	# 固定裁切框，只有内部镜头随打击移动。
 	var frame = put(layer,Control.new(),0,0,1280,720)
 	frame.clip_contents = true
@@ -637,7 +670,7 @@ func backdrop(scene_id):
 	if not art.picture and key in fallback:
 		used_key = fallback[key]
 		art.picture = media.image("scenes",used_key)
-		if key in ["scene_end_deck","scene_end_night"]:
+		if key in ["scene_end_deck","scene_end_night","scene_campfire_rock_empty"]:
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
@@ -693,7 +726,7 @@ func party():
 		face.accent = Color(COLORS[who])
 		face.picture = media.image("portraits",PORTRAIT[id])
 		label(strip,who,58,4,66,17,PAPER)
-		party_status[id] = label(strip,"",58,31,66,15,Color("ed9774"))
+		party_status[id] = label(strip,"",58,31,66,17,Color("ed9774"))
 		party_marks[id] = rect(strip,0,0,3,62,Color("a24d39"))
 		x += 131
 	var wallet = rect(layer,570,24,186,62,Color("141316ed"))
@@ -702,6 +735,20 @@ func party():
 	debt_box = put(wallet,Control.new(),103,0,80,62)
 	ornament(debt_box,"icon_knot",0,16,30,30,Color.TRANSPARENT)
 	label(debt_box,"欠账",32,18,48,16)
+
+func update_hint(pos):
+	if not is_instance_valid(hint_box):
+		return
+	var text := ""
+	if debt_box.visible and debt_box.get_global_rect().has_point(pos):
+		text = "小柯欠修士面包钱，两铜子。"
+	elif weight.visible and weight.get_global_rect().has_point(pos):
+		text = weight_hint
+	hint_box.visible = text!=""
+	if hint_box.visible:
+		hint_text.text = text
+		hint_box.position.y = 149 if weight.visible else 91
+		hint_box.size.y = hint_text.get_minimum_size().y+18
 
 func apply_view(view):
 	wallet_text.text = "%d 铜子" % view.money if view.money>=0 else "—"

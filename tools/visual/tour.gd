@@ -132,7 +132,9 @@ func run(root):
 				seen[sit] = true
 				break
 			ui.settings.motion = output!="" or seen.size()%2==0
-			var number = ui.game.option_nums()[pick(seen.size(),turn)]
+			var fixed = ui.game.option_nums()[pick(seen.size(),turn)]
+			var number = ui.option_keys.find(fixed)+1
+			assert(ui.shortcuts.keys()==range(1,ui.option_keys.size()+1))
 			if turn%2 == 0:
 				var keys = ui.shortcuts.keys()
 				ui.menu.get_child(0).get_child(keys.find(number)+int(ui.game.current().prompt!="")).pressed.emit()
@@ -275,7 +277,8 @@ func read_scene(step):
 						assert(ui.party_status.vani.text=="倒下")
 				if tag=="strike":
 					var strength = stage.hit_faces[beat.who].material.get_shader_parameter("impact")
-					assert(is_equal_approx(strength,.30))
+					# 翻页第一句就是落招时，首个可读帧可能已过一帧。
+					assert(is_equal_approx(strength,.30*(1-smoothstep(0,.22,stage.elapsed))))
 				var image = ui.get_viewport().get_texture().get_image()
 				var file = "%02d_%s_%s.png" % [serial if first else serial-1,step,tag]
 				var err = image.save_png(output.path_join(file))
@@ -317,7 +320,7 @@ func repeat_check():
 	old.v = 2
 	assert(ui.Save.write(save_path,old))
 	ui.title()
-	assert(not ui.shortcuts.has(2))
+	assert(not ui.option_keys.has(2))
 	assert(ui.layer.get_children().any(func(node): return node is Label and "旧版本" in node.text))
 	print("SAVE_V2_REJECTED")
 	for run_no in 3:
@@ -373,7 +376,7 @@ func repeat_check():
 				assert(ui.wallet_text.text=="%d 铜子" % g.st.money)
 			if g.st.over:
 				break
-			ui.activate(ui.shortcuts[g.option_nums()[pick(0,turn)]])
+			ui.activate(ui.shortcuts[ui.option_keys.find(g.option_nums()[pick(0,turn)])+1])
 			await ui.get_tree().process_frame
 		var after = ui.Memory.load_from(memory_path)
 		print("REPEAT ",run_no+1," read=",after.read.size()," last=",after.last," short=",short_count," short2=",shorter," echoes=",echoes," strikes=",strikes," replays=",replays," pages+=",flips)
@@ -416,7 +419,7 @@ func gallery():
 	old.v = 2
 	assert(ui.Save.write(base+"run.json",old))
 	ui.title()
-	assert(not ui.shortcuts.has(2))
+	assert(not ui.option_keys.has(2))
 	await capture("old_save_v2")
 	var endings := {}
 	for n in ROUTES.keys()+[0]:
@@ -432,8 +435,15 @@ func gallery():
 			if step in PLACES:
 				assert(ui.art.picture==ui.media.image("scenes",PLACES[step]))
 			if ending:
-				var picture = {"dead":"scene_end_deck","retreat":"scene_end_night"}.get(ending,"scene_end_shore")
+				var picture = {"dead":"scene_end_deck","retreat":"scene_end_night","stop_leave":"scene_end_sail"}.get(ending,"scene_end_shore")
+				if ending.begins_with("held_"):
+					picture = "scene_end_held"
+				if not ui.media.image("scenes",picture):
+					picture = {"scene_end_sail":"scene_end_night","scene_end_held":"scene_end_deck"}[picture]
 				assert(ui.art.picture==ui.media.image("scenes",picture))
+				assert(ui.art.self_modulate==Color.WHITE)
+				if step=="summary":
+					assert(not ui.more.visible,"清单出现尾页")
 			var part := 1
 			while true:
 				var labels := []
@@ -463,6 +473,8 @@ func gallery():
 						shots[label] = n
 						print("GALLERY ",label," seed=",n," step=",step)
 						await capture(label)
+						if label=="ferry_weight":
+							await check_hint(ui.weight,"小柯","weight_now")
 				if not ui.more.visible:
 					break
 				ui.turn_page(1)
@@ -471,11 +483,55 @@ func gallery():
 				endings[ending] = n
 				break
 			assert(turn<route.length())
-			ui.activate(ui.shortcuts[int(route[turn])])
+			var fixed = int(route[turn])
+			var shown = ui.option_keys.find(fixed)+1
+			assert(shown>0)
+			keypress(KEY_0+shown)
+			assert(ui.record.choices.back()==fixed)
 			await ui.get_tree().process_frame
 		assert(ui.game.st.over)
 	print("ENDINGS ",endings)
 	assert(endings.size()==10)
+	await missing_companion(base)
 	for label in ["party_departure","night2_persuade","medicine_bought","repeat_short","ferry_four_spoken_scar_stopped"]:
 		assert(shots.has(label),label)
 	print("GALLERY_PASS ",endings.size())
+
+func check_hint(node,expected,tag):
+	var motion := InputEventMouseMotion.new()
+	motion.position = node.get_global_rect().get_center()
+	ui.get_viewport().push_input(motion,true)
+	assert(ui.hint_box.visible and expected in ui.hint_text.text)
+	await capture("hint_"+tag)
+	motion.position = Vector2(5,5)
+	ui.get_viewport().push_input(motion,true)
+	assert(not ui.hint_box.visible)
+
+func missing_companion(base):
+	# 正常流程在渡口前最多记一次倒下。单独构造离队存档快照，不改生产规则。
+	ui.directory = base+"fixture/"
+	var memory = ui.Memory.load_from(base+"0/memory.json")
+	memory.facts = ["K3"]
+	assert(ui.Memory.save_to(ui.directory+"memory.json",memory))
+	ui.new_game(0)
+	for key in ROUTES[0]:
+		var g = ui.game
+		if g.st.step=="inn" and ui.weight.visible:
+			await check_hint(ui.weight,"上一局","weight_memory")
+		if g.st.step=="road_res":
+			await check_hint(ui.debt_box,"修士","debt")
+		if g.st.step=="slope_after":
+			g.st.gone.append("kid")
+		while ui.more.visible:
+			ui.turn_page(1)
+		ui.activate(ui.shortcuts[ui.option_keys.find(int(key))+1])
+		await ui.get_tree().process_frame
+		if g.st.step=="n2_open":
+			var empty = ui.media.image("scenes","scene_campfire_rock_empty")
+			assert(ui.art.picture==(empty if empty else ui.media.image("scenes","scene_campfire_rock")))
+			assert(ui.art.self_modulate==(Color.WHITE if empty else Color("999999")))
+			assert(ui.party_status.kid.text=="离队")
+			await capture("fixture_night2_kid_absent")
+			print("ABSENT_PASS original=",empty!=null)
+			return
+	assert(false,"未到第二夜")

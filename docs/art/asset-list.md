@@ -31,6 +31,9 @@
 | `scene_soup` | 1920×1080 | 否 | 第三天清晨汤摊（`m2.*`） | P1 | `scene_ferry` |
 | `scene_end_night` | 1920×1080 | 否 | 结尾：天黑了没过河（`end.nocross`、`ending.title.retreat`） | P1 | `scene_ferry` 压暗 |
 | `scene_end_deck` | 1920×1080 | 否 | 结尾：疤脸死在船板上（`end.dead*`） | P1 | `scene_end_shore` 压暗 |
+| `scene_end_held` | 1920×1080 | 否 | 疤脸被按在南岸船板上，阿满隔河问 | P1 | `scene_end_deck` 正常亮度 |
+| `scene_end_sail` | 1920×1080 | 否 | 疤脸独自撑船离去（`stop_leave`） | P1 | `scene_end_night` |
+| `scene_campfire_rock_empty` | 1920×1080 | 否 | 同伴离队后的篝火空景 | P1 | `scene_campfire_rock` 压暗 |
 
 ### 1.2 头像 `visual/assets/art/portraits`
 

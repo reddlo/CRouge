@@ -72,6 +72,8 @@ func start(sheet):
 		ui.battle = null
 	ui.apply_view(opening if done else rows[0].before)
 	ui.weight.hide()
+	if is_instance_valid(ui.hint_box):
+		ui.hint_box.hide()
 	if done:
 		return
 	for row in rows:
@@ -85,6 +87,12 @@ func start(sheet):
 func enter(row, audible: bool):
 	ui.apply_view(row.after)
 	if "秤砣" in row.text:
+		var st = ui.game.st
+		ui.weight_hint = "还不知道秤砣在谁手里。"
+		if ui.game.knows("K3") or st.ferry.get("weight",false):
+			ui.weight_hint = "现在在小柯手里。"
+		elif "K3" in st.memory.facts:
+			ui.weight_hint = "上一局记得，在小柯手里。"
 		ui.weight.show()
 	if audible:
 		ui.media.cue("sfx_line")
