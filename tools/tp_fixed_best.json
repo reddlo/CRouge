@@ -111,19 +111,19 @@
       "soup": true
     },
     "G": {
-      "debt": "let",
+      "debt": "me",
       "inn": "wall",
-      "med1": true,
-      "med2": false,
-      "n1": "monk_heal_vani",
-      "n2": "vani_block_kid",
+      "med1": false,
+      "med2": true,
+      "n1": "",
+      "n2": "vani_pull_kid",
       "order": [
-        "vani",
+        "kid",
         "monk",
-        "kid"
+        "vani"
       ],
       "past": "true",
-      "pay": true,
+      "pay": false,
       "peddler": true,
       "road": "1",
       "soup": true
