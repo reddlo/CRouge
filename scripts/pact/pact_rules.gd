@@ -20,6 +20,9 @@ const REACT_WAIT := 1.0
 ## 链深上限：约定引发的事件最多再引发一层约定。
 const MAX_CHAIN_DEPTH := 2
 
+## 一场里倒下这么多人，队伍就撤下来（这一场算没打下来）。
+const RETREAT_WHEN_DOWN := 2
+
 ## 挂彩：生命跌破这个比例。濒死：跌破这个比例。
 const HURT_RATIO := 0.5
 const NEAR_DEATH_RATIO := 0.2
@@ -53,6 +56,29 @@ const ACTIONS := {
 }
 
 const TIMES_NAMES := {"once": "一次", "per_battle": "每场一次", "each": "每次"}
+
+## 卡片的人话写法。{X} 是时机里的那个人，{T} 是动作的对象。
+const WHEN_TEXT := {
+	"start": "一开打",
+	"targeted": "{X}一被人瞄上",
+	"hit": "{X}一挨打",
+	"hurt": "{X}一挂彩（血掉到一半以下）",
+	"near_death": "{X}一快不行（血不到两成）",
+	"down": "{X}一倒下",
+	"kill": "{X}一放倒人",
+}
+const ACTION_TEXT := {
+	"guard": "就挡到{T}身前，接下来 3 秒里打向{T}的都由自己挨",
+	"bandage": "就先给{T}包扎，排在别人前面",
+	"stab": "就从背后捅{T}一刀（开打先藏好，趁乱出手不露形）",
+	"draw": "就大喊一声，让{T}接下来 3 秒只盯着自己",
+	"ignore": "也不回头，把这一手省下来，下一次出手加重一半",
+}
+const TIMES_TEXT := {
+	"once": "只兑现一次，之后作废。",
+	"per_battle": "每场最多兑现一次。",
+	"each": "每次都算，但同一句话 3 秒内最多兑现一次。",
+}
 const RIDER_NAMES := {"debt_life": "欠命"}
 
 

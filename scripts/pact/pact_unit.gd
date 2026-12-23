@@ -13,7 +13,9 @@ var heal := 0
 var stab := 0
 var interval := 1.0
 var first := 1.0
-var target_rule := "weakest"  # weakest / front
+var target_rule := "weakest"  # weakest / front / strongest / back
+var arrive := 0.0  # 援兵：开打后几秒到场
+var present := true
 
 # 运行时状态
 var next_act := 0.0
@@ -46,7 +48,9 @@ static func from_dict(unit_id: String, side_name: String, d: Dictionary):
 	u.interval = float(d.get("interval", 1.0))
 	u.first = float(d.get("first", 1.0))
 	u.target_rule = str(d.get("target_rule", "weakest"))
-	u.next_act = u.first
+	u.arrive = float(d.get("arrive", 0.0))
+	u.present = u.arrive <= 0.0
+	u.next_act = u.arrive + u.first
 	return u
 
 

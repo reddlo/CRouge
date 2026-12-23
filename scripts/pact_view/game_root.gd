@@ -150,6 +150,7 @@ func _render() -> void:
 	for i in s["options"].size():
 		var idx: int = i
 		var ob := _make_button("%d. %s" % [i + 1, s["options"][i]], func(): _choose(idx))
+		ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ob.name = "Option%d" % (i + 1)
 		_options.add_child(ob)
 	_render_status()

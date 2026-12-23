@@ -1,5 +1,5 @@
 {
-  "_说明": "两场战斗的敌人。target_rule：weakest 打场上生命最少的人（藏起来的不算），front 先打前排。climb_time：我方近战要爬坡多少秒才够得着敌人。数值均为暂定。",
+  "_说明": "三场战斗的敌人。target_rule：weakest 打场上生命最少的人（藏起来的不算），front 先打前排，strongest 打生命最多的人，back 先扑后排里生命最少的。arrive：开打后几秒才赶到（援兵）。climb_time：我方近战要爬坡多少秒才够得着敌人。数值均为暂定。",
   "ditch": {
     "name": "泥沟",
     "climb_time": 0,
@@ -8,7 +8,7 @@
         "id": "blade1",
         "name": "刀手甲",
         "kind": "blade",
-        "hp": 60,
+        "hp": 110,
         "atk": 8,
         "interval": 2,
         "first": 1,
@@ -18,7 +18,7 @@
         "id": "blade2",
         "name": "刀手乙",
         "kind": "blade",
-        "hp": 60,
+        "hp": 110,
         "atk": 8,
         "interval": 2,
         "first": 1.6,
@@ -28,10 +28,21 @@
         "id": "blade3",
         "name": "刀手丙",
         "kind": "blade",
-        "hp": 80,
+        "hp": 100,
         "atk": 6,
         "interval": 1.8,
+        "first": 2,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "blade4",
+        "name": "刀手丁",
+        "kind": "blade",
+        "hp": 70,
+        "atk": 5,
+        "interval": 2,
         "first": 1,
+        "arrive": 14,
         "target_rule": "weakest"
       }
     ]
@@ -44,7 +55,7 @@
         "id": "archer1",
         "name": "弓手一",
         "kind": "archer",
-        "hp": 45,
+        "hp": 60,
         "atk": 6,
         "interval": 2.5,
         "first": 1,
@@ -54,7 +65,7 @@
         "id": "archer2",
         "name": "弓手二",
         "kind": "archer",
-        "hp": 45,
+        "hp": 60,
         "atk": 6,
         "interval": 2.5,
         "first": 1.6,
@@ -64,7 +75,7 @@
         "id": "archer3",
         "name": "弓手三",
         "kind": "archer",
-        "hp": 45,
+        "hp": 60,
         "atk": 6,
         "interval": 2.5,
         "first": 2.2,
@@ -74,10 +85,90 @@
         "id": "archer4",
         "name": "弓手四",
         "kind": "archer",
-        "hp": 45,
+        "hp": 60,
         "atk": 6,
         "interval": 2.5,
         "first": 2.8,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "archer5",
+        "name": "弓手五",
+        "kind": "archer",
+        "hp": 60,
+        "atk": 8,
+        "interval": 2.5,
+        "first": 1,
+        "arrive": 14,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "archer6",
+        "name": "弓手六",
+        "kind": "archer",
+        "hp": 60,
+        "atk": 8,
+        "interval": 2.5,
+        "first": 1.6,
+        "arrive": 14,
+        "target_rule": "weakest"
+      }
+    ]
+  },
+  "ferry": {
+    "name": "渡口",
+    "climb_time": 0,
+    "enemies": [
+      {
+        "id": "hammer",
+        "name": "锤手",
+        "kind": "brute",
+        "hp": 260,
+        "atk": 24,
+        "interval": 3,
+        "first": 2,
+        "target_rule": "strongest"
+      },
+      {
+        "id": "pouncer1",
+        "name": "扑手甲",
+        "kind": "blade",
+        "hp": 80,
+        "atk": 8,
+        "interval": 1.6,
+        "first": 1,
+        "target_rule": "back"
+      },
+      {
+        "id": "pouncer2",
+        "name": "扑手乙",
+        "kind": "blade",
+        "hp": 80,
+        "atk": 8,
+        "interval": 1.6,
+        "first": 1.4,
+        "target_rule": "back"
+      },
+      {
+        "id": "farcher1",
+        "name": "对岸弓手甲",
+        "kind": "archer",
+        "hp": 60,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 1,
+        "arrive": 15,
+        "target_rule": "weakest"
+      },
+      {
+        "id": "farcher2",
+        "name": "对岸弓手乙",
+        "kind": "archer",
+        "hp": 60,
+        "atk": 6,
+        "interval": 2.5,
+        "first": 1.6,
+        "arrive": 15,
         "target_rule": "weakest"
       }
     ]

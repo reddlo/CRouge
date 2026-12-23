@@ -108,8 +108,12 @@ func _pos(uid: String) -> Vector2:
 	for i in enemies.size():
 		if enemies[i].id == uid:
 			if battle.battle_id == "slope":
-				return Vector2(590 + i * 72, 110 + i * 30)
-			return Vector2(620 + (i % 2) * 90, 150 + i * 110)
+				if i < 4:
+					return Vector2(590 + i * 72, 110 + i * 30)
+				return Vector2(620 + (i - 4) * 110, 330)
+			if battle.battle_id == "ferry":
+				return Vector2(560 + (i % 3) * 105, 110 + (i / 3) * 200)
+			return Vector2(620 + (i % 2) * 90, 110 + i * 85)
 	return Vector2.ZERO
 
 
@@ -138,7 +142,8 @@ func _draw() -> void:
 			pact_units[e["a"]] = true
 			pact_units[e["b"]] = true
 	for u in battle.units:
-		_draw_unit(u, pact_units.has(u.id))
+		if u.present:  # 援兵到场前不画
+			_draw_unit(u, pact_units.has(u.id))
 	draw_string(font, Vector2(12, 24), "%s　%.1f 秒%s" % [battle.battle_name, battle.time, "　（放慢）" if _slow > 0 else ""],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.85, 0.85))
 	if _caption != "" and _caption_until > _clock:

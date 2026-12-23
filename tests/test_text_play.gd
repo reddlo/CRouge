@@ -5,16 +5,36 @@ const TextPlay := preload("res://scripts/pact/text_play.gd")
 const GameFlow := preload("res://scripts/pact/game_flow.gd")
 
 const DIR := "user://test_text_play"
-## 驿站 → 泥沟 → 余波 → 告示 → 篝火（编号从 1 开始，与玩家输入一致）
-const TO_PICK := ["1", "1", "1", "1", "1", "1"]
-const AFTER := ["1", "1", "1", "1"]
+## 路线用关键词描述，先用 GameFlow 换算成玩家要输入的编号（从 1 开始），再交给文字入口。
+const START := ["还给他", "继续赶路", "观看战斗", "继续", "继续", "去篝火边"]
+const NIGHT2 := ["给小柯敷金疮药", "上路", "观看战斗", "继续", "继续", "去篝火边"]
+const END := ["上路", "观看战斗", "继续", "看结尾清单"]
 const PATHS := {
-	"pay": ["1", "2", "1"],
-	"grudge": ["1", "1", "1", "1", "2", "1"],
-	"vani": ["2", "1", "1"],
+	"pay": ["和修士、小柯一起谈", "替他还", "就这么说定", "上路", "观看战斗", "继续", "继续", "去篝火边", "只和瓦妮谈", "陪她坐着", "睡下"],
+	"grudge": ["和修士、小柯一起谈", "他饿", "改口", "替他还", "算了", "就这么说定"] + NIGHT2 + ["只和小柯谈", "抡锤的", "就这么说定"],
+	"vani": ["和瓦妮、小柯一起谈", "看着他点", "就这么说定"] + NIGHT2 + ["只和修士谈", "先给她包", "就这么说定"],
 }
 ## 画面上不该出现的东西：同伴的秘密、具体生命数值。
-const HIDDEN := ["济贫箱", "挪用", "眼线", "寡妇", "hp", "/50", "/60", "/120"]
+const HIDDEN := ["济贫箱", "挪用", "眼线", "寡妇", "hp", "/50", "/60", "/120", "主角"]
+
+
+## 把关键词路线换算成编号路线（字符串，从 1 开始）。
+func _numbers(keywords: Array) -> Array:
+	var f = GameFlow.new_game(1)
+	var out := []
+	for kw in keywords:
+		var opts: Array = f.screen()["options"]
+		var idx := -1
+		for i in opts.size():
+			if str(opts[i]).contains(kw):
+				idx = i
+				break
+		if idx < 0:
+			_fail("找不到含「%s」的选项：%s" % [kw, str(opts)])
+			return out
+		f.choose(idx)
+		out.append(str(idx + 1))
+	return out
 
 
 func _path(name: String) -> String:
@@ -67,20 +87,23 @@ func test_three_paths_finish_and_differ() -> void:
 	for name in PATHS:
 		var save := _path("%s.json" % name)
 		TextPlay.run(["new", save, "1"])
-		outs[name] = _play(save, TO_PICK + PATHS[name] + AFTER)
+		outs[name] = _play(save, _numbers(START + PATHS[name] + END))
 		assert_true(outs[name].contains("结尾清单"), "%s 走到结尾" % name)
-	assert_true(outs["pay"].contains("面包账已清"))
-	assert_true(outs["vani"].contains("小柯欠瓦妮一条命"))
-	assert_true(outs["grudge"].contains("约定（自发）"))
+	assert_true(outs["pay"].contains("面包账在第一夜由你还清"))
+	assert_true(outs["vani"].contains("还作数的约定（自发）：小柯"), "瓦妮讨债，小柯的话还作数")
+	assert_true(outs["grudge"].contains("还作数的约定（自发）：修士"), "修士说过不回头")
+	assert_true(outs["pay"] != outs["vani"] and outs["vani"] != outs["grudge"])
 
 
 func test_battle_report_shows_pact_lines_from_events() -> void:
 	var save := _path("c.json")
 	TextPlay.run(["new", save])
-	var out := _play(save, TO_PICK + PATHS["grudge"] + ["1", "1"])
+	var out := _play(save, _numbers(START + ["和修士、小柯一起谈", "他饿", "改口", "替他还", "算了", "就这么说定", "给小柯敷金疮药", "上路", "观看战斗"]))
 	assert_true(out.contains("—— 战斗记录 ——"))
 	assert_true(out.contains("【约定】小柯：「他再挨打，我趁乱捅刀子。」"))
 	assert_true(out.contains("—— 战后清单 ——"))
+	assert_true(out.contains("被 "), "战斗记录写明是谁打倒的")
+	assert_true(out.contains("兑现 "), "清单写明约定兑现了几次")
 
 
 func test_same_choices_same_output_and_matches_graphical_flow() -> void:
@@ -88,7 +111,7 @@ func test_same_choices_same_output_and_matches_graphical_flow() -> void:
 	var b := _path("d2.json")
 	TextPlay.run(["new", a, "3"])
 	TextPlay.run(["new", b, "3"])
-	var seq: Array = TO_PICK + PATHS["vani"] + ["1", "1"]
+	var seq: Array = _numbers(START + ["和瓦妮、小柯一起谈", "看着他点", "就这么说定", "给小柯敷金疮药", "上路", "观看战斗"])
 	var oa := _play(a, seq)
 	var ob := _play(b, seq)
 	assert_eq(oa, ob, "固定种子 + 同样选择 → 同样结果")
@@ -111,7 +134,7 @@ func test_parallel_games_do_not_interfere() -> void:
 func test_restart_is_saved_and_replayed() -> void:
 	var save := _path("f.json")
 	TextPlay.run(["new", save])
-	_play(save, TO_PICK + PATHS["pay"] + AFTER)
+	_play(save, _numbers(START + PATHS["pay"] + END))
 	var r: Dictionary = TextPlay.run(["choose", save, "1"])
 	assert_true(r["text"].contains("驿站的黑面包"), "重开一局")
 	assert_true(TextPlay.run(["look", save])["text"].contains("驿站的黑面包"), "重开后读档仍在新一局开头")
@@ -121,7 +144,7 @@ func test_export_lists_screens_options_and_choices_in_order() -> void:
 	var save := _path("g.json")
 	var out := _path("g.md")
 	TextPlay.run(["new", save])
-	_play(save, TO_PICK + ["1", "1"])
+	_play(save, _numbers(START + ["和修士、小柯一起谈", "他饿"]))
 	var r: Dictionary = TextPlay.run(["export", save, out])
 	assert_eq(r["code"], 0)
 	var text := FileAccess.get_file_as_string(out)

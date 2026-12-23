@@ -5,7 +5,7 @@ extends RefCounted
 
 const Rules := preload("res://scripts/pact/pact_rules.gd")
 
-enum Outcome { ONGOING, WIN, LOSE, TIMEOUT }
+enum Outcome { ONGOING, WIN, LOSE, TIMEOUT, RETREAT }
 
 var battle_id := ""
 var battle_name := ""
@@ -16,6 +16,8 @@ var units: Array = []
 var pacts: Array = []
 ## 欠账：[{debtor, creditor}]。治疗者不给欠他账的人治伤（修士底线）。
 var debts: Array = []
+## 开打前就欠着的命债：[{debtor, creditor}]。还欠着的，附言不再重复成立。
+var owed_lives: Array = []
 var outcome := Outcome.ONGOING
 var events: Array = []
 
@@ -45,6 +47,11 @@ func allies() -> Array:
 
 func enemies() -> Array:
 	return units.filter(func(u): return u.side == "enemy")
+
+
+## 已经到场的敌人（援兵到场前不算）。
+func present_enemies() -> Array:
+	return units.filter(func(u): return u.side == "enemy" and u.present)
 
 
 func is_debtor(debtor_id: String, creditor_id: String) -> bool:
@@ -86,7 +93,11 @@ func step() -> void:
 	time = tick * Rules.DT
 	_process_pending()
 	for u in units:
-		if u.alive() and time >= u.next_act - 0.0001:
+		if not u.present and time >= u.arrive - 0.0001:
+			u.present = true
+			_log({"type": "arrive", "subject": u.id})
+	for u in units:
+		if u.alive() and u.present and time >= u.next_act - 0.0001:
 			_act(u)
 			u.next_act += u.interval
 	_expire_guards()
@@ -113,7 +124,7 @@ func _act(u) -> void:
 		return
 	if time < climb_time:
 		return
-	var foe = _weakest(enemies().filter(func(e): return e.alive()))
+	var foe = _weakest(present_enemies().filter(func(e): return e.alive()))
 	if foe != null and u.atk > 0:
 		var dmg: int = u.atk
 		if u.boost:
@@ -130,11 +141,27 @@ func _enemy_target(e):
 		var f = unit(e.forced_target_id)
 		if f != null and visible.has(f):
 			return f
-	if e.target_rule == "front":
-		for a in visible:
-			if a.row == "front":
-				return a
+	match e.target_rule:
+		"front":
+			for a in visible:
+				if a.row == "front":
+					return a
+		"strongest":
+			return _strongest(visible)
+		"back":
+			var back := visible.filter(func(a): return a.row == "back")
+			if not back.is_empty():
+				return _weakest(back)
 	return _weakest(visible)
+
+
+## 生命最多者；同样多时取队伍里靠前的。
+func _strongest(list: Array):
+	var best = null
+	for u in list:
+		if best == null or u.hp > best.hp:
+			best = u
+	return best
 
 
 ## 生命最少者；同样少时取队伍里靠前的。
@@ -330,7 +357,7 @@ func _fire(p, ev: Dictionary) -> void:
 	origin.append(p.id)
 	_log({"type": "pact", "pact": p.id, "subject": s.id, "for": ev["subject"], "target": target.id,
 		"line": p.line, "depth": depth})
-	if p.rider == "debt_life" and p.fired == 1:
+	if p.rider == "debt_life" and p.fired == 1 and not _owes_life(ev["subject"], s.id):
 		_log({"type": "rider", "pact": p.id, "rider": p.rider, "creditor": s.id, "debtor": ev["subject"]})
 	match p.action:
 		"guard":
@@ -345,6 +372,13 @@ func _fire(p, ev: Dictionary) -> void:
 			target.forced_until = time + Rules.DRAW_WINDOW
 		"ignore":
 			s.boost = true
+
+
+func _owes_life(debtor: String, creditor: String) -> bool:
+	for r in owed_lives:
+		if r["debtor"] == debtor and r["creditor"] == creditor:
+			return true
+	return false
 
 
 ## 背刺。对象正盯着别人时出手，出手后不暴露（趁乱）。
@@ -366,10 +400,13 @@ func _expire_guards() -> void:
 
 
 func _check_outcome() -> void:
+	var downed := allies().filter(func(a): return a.down).size()
 	if enemies().all(func(e): return e.down):
 		outcome = Outcome.WIN
 	elif allies().all(func(a): return a.down):
 		outcome = Outcome.LOSE
+	elif downed >= Rules.RETREAT_WHEN_DOWN:
+		outcome = Outcome.RETREAT
 	elif time >= Rules.MAX_BATTLE_TIME - 0.0001:
 		outcome = Outcome.TIMEOUT
 	if outcome != Outcome.ONGOING:

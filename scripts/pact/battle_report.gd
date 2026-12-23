@@ -1,35 +1,55 @@
 extends RefCounted
 ## 从一场战斗真实发生的事件里统计数字、生成战后清单和看得见的战斗记录。
-## 战后清单与余波对白只从这里取数，不另编。
+## 战后清单与余波对白只从这里取数，不另编。计数一律用「次」。
 
 const PactBattle := preload("res://scripts/pact/pact_battle.gd")
 
 const OUTCOME_NAMES := {
 	PactBattle.Outcome.WIN: "胜",
-	PactBattle.Outcome.LOSE: "败",
-	PactBattle.Outcome.TIMEOUT: "撤退（超时）",
+	PactBattle.Outcome.LOSE: "全员倒下",
+	PactBattle.Outcome.TIMEOUT: "撤退（拖得太久）",
+	PactBattle.Outcome.RETREAT: "撤退（倒下两人）",
 	PactBattle.Outcome.ONGOING: "未结束",
 }
 
 
 ## 统计成扁平的 facts 字典，供余波条件与对白模板使用。
+## 每个我方单位 id 的键：hits_ 挨打次数，taken_ 掉血，swings_ 出手次数，dealt_ 打出，
+## heals_ 包扎别人或自己的次数，healed_ 治好的血，pheals_ 按约定包扎的次数，guards_ 替人挡下次数，
+## kills_ 放倒人数，hurt_/near_/down_ 是否挂彩、濒死、倒下，got_heal_ 被包扎次数。
 static func facts(b) -> Dictionary:
-	var f := {"duration": snappedf(b.time, 0.1), "outcome": OUTCOME_NAMES[b.outcome], "won": b.outcome == PactBattle.Outcome.WIN,
-		"bypass": 0, "guarded": 0, "missed": 0}
+	var f := {"duration": snappedf(b.time, 0.1), "outcome": OUTCOME_NAMES[b.outcome],
+		"won": b.outcome == PactBattle.Outcome.WIN, "retreat": b.outcome != PactBattle.Outcome.WIN,
+		"bypass": 0, "guarded": 0, "missed": 0, "downs": 0, "enemies": b.enemies().size()}
 	for u in b.allies():
-		f["hits_" + u.id] = 0
+		for k in ["hits_", "taken_", "swings_", "dealt_", "heals_", "healed_", "pheals_", "guards_", "kills_", "got_heal_"]:
+			f[k + u.id] = 0
 		f["hurt_" + u.id] = u.hurt_seen
 		f["near_" + u.id] = u.near_death_seen
 		f["down_" + u.id] = u.down
-		f["kills_" + u.id] = 0
+		f["present_" + u.id] = true
+		if u.down:
+			f["downs"] += 1
 	for p in b.pacts:
 		f["fired_" + p.id] = p.fired
 	for ev in b.events:
 		match ev["type"]:
 			"hit":
-				var key: String = "hits_" + ev["subject"]
-				if f.has(key):
-					f[key] += 1
+				var vic: String = ev["subject"]
+				var att: String = ev["attacker"]
+				if f.has("hits_" + vic):
+					f["hits_" + vic] += 1
+					f["taken_" + vic] += int(ev["amount"])
+				if f.has("swings_" + att):
+					f["swings_" + att] += 1
+					f["dealt_" + att] += int(ev["amount"])
+			"heal":
+				var hl: String = ev["healer"]
+				f["heals_" + hl] = int(f.get("heals_" + hl, 0)) + 1
+				f["healed_" + hl] = int(f.get("healed_" + hl, 0)) + int(ev["amount"])
+				f["got_heal_" + ev["subject"]] = int(f.get("got_heal_" + ev["subject"], 0)) + 1
+				if not (ev.get("origin", []) as Array).is_empty():
+					f["pheals_" + hl] = int(f.get("pheals_" + hl, 0)) + 1
 			"kill":
 				f["kills_" + ev["subject"]] = int(f.get("kills_" + ev["subject"], 0)) + 1
 			"bypass":
@@ -38,8 +58,7 @@ static func facts(b) -> Dictionary:
 				f[bk] = int(f.get(bk, 0)) + 1
 			"guarded":
 				f["guarded"] += 1
-				var gk: String = "guarded_%s" % ev["subject"]
-				f[gk] = int(f.get(gk, 0)) + 1
+				f["guards_" + ev["subject"]] = int(f.get("guards_" + ev["subject"], 0)) + 1
 			"missed":
 				f["missed"] += 1
 	return f
@@ -53,32 +72,25 @@ static func report_lines(b, data) -> Array[String]:
 	lines.append("结果：%s，用时 %.1f 秒" % [f["outcome"], f["duration"]])
 	for p in b.pacts:
 		if p.fired > 0:
-			lines.append("约定兑现：%s「%s」 ×%d" % [n[p.speaker], p.line, p.fired])
-		elif not p.voided:
-			lines.append("约定没有触发：%s「%s」" % [n[p.speaker], p.line])
+			lines.append("约定 %s「%s」：兑现 %d 次" % [n[p.speaker], p.line, p.fired])
+		else:
+			lines.append("约定 %s「%s」：这一场没有兑现" % [n[p.speaker], p.line])
 	var bypass_pairs := {}
-	var guard_pairs := {}
 	for ev in b.events:
 		match ev["type"]:
 			"bypass":
 				var k: String = "%s|%s" % [ev["subject"], ev["skipped"]]
 				bypass_pairs[k] = int(bypass_pairs.get(k, 0)) + 1
-			"guarded":
-				var g: String = "%s|%s" % [ev["subject"], ev["protected"]]
-				guard_pairs[g] = int(guard_pairs.get(g, 0)) + 1
 			"rider":
 				lines.append("附言成立：%s欠%s一条命" % [n[ev["debtor"]], n[ev["creditor"]]])
 			"missed":
 				lines.append("没赶上：%s没能兑现「%s」" % [n[ev["subject"]], _pact_line(b, ev["pact"])])
-	for k in guard_pairs:
-		var parts: PackedStringArray = k.split("|")
-		lines.append("%s替%s挡下 ×%d" % [n[parts[0]], n[parts[1]], guard_pairs[k]])
 	for k in bypass_pairs:
 		var parts: PackedStringArray = k.split("|")
-		lines.append("%s的治疗绕过了%s ×%d（底线：%s）" % [n[parts[0]], n[parts[1]], bypass_pairs[k],
+		lines.append("%s的治疗绕过了%s %d 次（底线：%s）" % [n[parts[0]], n[parts[1]], bypass_pairs[k],
 			data.bottom_line_text(parts[0], "no_mercy_debtor")])
 	for u in b.allies():
-		lines.append("%s：%s" % [u.name, _unit_summary(u, f)])
+		lines.append("%s：%s" % [u.name, unit_summary(u, f)])
 	return lines
 
 
@@ -89,33 +101,42 @@ static func _pact_line(b, pact_id: String) -> String:
 	return pact_id
 
 
-static func _unit_summary(u, f: Dictionary) -> String:
-	var hits: int = f["hits_" + u.id]
+static func unit_summary(u, f: Dictionary) -> String:
+	var id: String = u.id
 	var parts: Array[String] = []
-	parts.append("挨打 %d 次" % hits if hits > 0 else "一下没挨")
+	if f["hits_" + id] > 0:
+		parts.append("挨打 %d 次，掉血 %d" % [f["hits_" + id], f["taken_" + id]])
+	else:
+		parts.append("一下没挨")
+	if f["swings_" + id] > 0:
+		parts.append("出手 %d 次，打出 %d" % [f["swings_" + id], f["dealt_" + id]])
+	if f["heals_" + id] > 0:
+		var pact_part := "（其中按约定 %d 次）" % f["pheals_" + id] if f["pheals_" + id] > 0 else ""
+		parts.append("包扎 %d 次%s，治好 %d" % [f["heals_" + id], pact_part, f["healed_" + id]])
+	if f["guards_" + id] > 0:
+		parts.append("替人挡下 %d 次" % f["guards_" + id])
+	if f["kills_" + id] > 0:
+		parts.append("放倒 %d 人" % f["kills_" + id])
 	if u.down:
 		parts.append("倒下")
 	elif u.near_death_seen:
 		parts.append("濒死过")
 	elif u.hurt_seen:
 		parts.append("挂过彩")
-	if f.get("kills_" + u.id, 0) > 0:
-		parts.append("放倒 %d 人" % f["kills_" + u.id])
 	return "，".join(parts)
 
 
-## 玩家在画面上看得见的一条战斗记录；不值得单列的返回空串。不含具体伤害数字。
 static func _is_ally(b, uid: String) -> bool:
 	var u = b.unit(uid)
 	return u != null and u.side == "ally"
 
 
+## 玩家在画面上看得见的一条战斗记录；不值得单列的返回空串。不含具体伤害数字。
 static func format_event(ev: Dictionary, b, n: Dictionary) -> String:
 	var t := "[%5.1f秒] " % ev["t"]
 	match ev["type"]:
 		"hit":
-			var victim = b.unit(ev["subject"])
-			if victim != null and victim.side == "ally":
+			if _is_ally(b, ev["subject"]):
 				return t + "%s 打中 %s" % [n[ev["attacker"]], n[ev["subject"]]]
 			if int(ev.get("depth", 0)) > 0:
 				return t + "%s 出手，打中 %s" % [n[ev["attacker"]], n[ev["subject"]]]
@@ -124,9 +145,9 @@ static func format_event(ev: Dictionary, b, n: Dictionary) -> String:
 				return t + "%s 挂彩了" % n[ev["subject"]]
 		"near_death":
 			if _is_ally(b, ev["subject"]):
-				return t + "%s 濒死！" % n[ev["subject"]]
+				return t + "%s 快不行了" % n[ev["subject"]]
 		"down":
-			return t + "%s 倒下" % n[ev["subject"]]
+			return t + "%s 被 %s 打倒" % [n[ev["subject"]], n[ev["attacker"]]]
 		"heal":
 			if ev["healer"] == ev["subject"]:
 				return t + "%s 给自己包扎" % n[ev["healer"]]
@@ -139,6 +160,8 @@ static func format_event(ev: Dictionary, b, n: Dictionary) -> String:
 			return t + "%s 一矮身，藏了起来" % n[ev["subject"]]
 		"reveal":
 			return t + "%s 现身了" % n[ev["subject"]]
+		"arrive":
+			return t + "%s 赶到了" % n[ev["subject"]]
 		"pact":
 			return t + "【约定】%s：「%s」" % [n[ev["subject"]], ev["line"]]
 		"rider":

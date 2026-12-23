@@ -65,7 +65,7 @@ func card_text(pact_id: String) -> String:
 
 
 ## 按数据建一场战斗。wounds：id → true 表示带伤（开场只有一半生命）。
-func build_battle(battle_id: String, pact_ids: Array, debts: Array, wounds: Dictionary, absent: Array = []):
+func build_battle(battle_id: String, pact_ids: Array, debts: Array, wounds: Dictionary, absent: Array = [], owed_lives: Array = []):
 	var b = PactBattle.new()
 	var bd: Dictionary = battles[battle_id]
 	b.battle_id = battle_id
@@ -83,6 +83,7 @@ func build_battle(battle_id: String, pact_ids: Array, debts: Array, wounds: Dict
 	for pid in pact_ids:
 		b.add_pact(make_pact(pid))
 	b.debts = debts.duplicate(true)
+	b.owed_lives = owed_lives.duplicate(true)
 	return b
 
 

@@ -6,7 +6,7 @@ extends SceneTree
 ## 曾尝试「不可聚焦 + 屏幕外」的真实窗口来截图，但实测游戏窗口仍会成为前台，已放弃，见 README。
 ##
 ## 支持的步骤（按顺序执行，写在 -- 之后）：
-##   path:<pay|vani|grudge|none>   按一条路走完整局，沿途在关键界面截图
+##   path:<none|pay|vani|grudge|vani_monk>  按一条路走完整局（两夜三战），每个画面检查版面是否溢出
 ##   click:<节点名>                 在该按钮中心注入一次鼠标按下与抬起（走真实输入通道）
 ##   battle                         在战斗界面开始观战，切到 4 倍速，等战斗结束（约定触发时截图）
 ##   shot:<名字>                    截取当前 viewport
@@ -14,14 +14,17 @@ extends SceneTree
 ##   wait:<帧数>
 ## 第一个参数是输出目录（headless 下仅占位）。退出码：0 正常；1 出错或卡住；3 不是 headless，已立即退出。
 
+const START := ["还给他", "继续赶路", "观看战斗", "继续", "继续", "去篝火边"]
+const MID := ["上路", "观看战斗", "继续", "继续", "去篝火边"]
+const END := ["上路", "观看战斗", "继续", "看结尾清单"]
+## 路线用选项文字里的关键词描述（与测试相同），不依赖选项序号。
 const PATHS := {
-	"pay": [0, 1, 0],
-	"grudge": [0, 0, 0, 0, 1, 0],
-	"vani": [1, 0, 0],
-	"none": [4, 3, 0],
+	"none": [["只和小柯谈", "早点睡", "睡下", "给小柯敷"], ["只和小柯谈", "睡吧", "睡下"]],
+	"pay": [["和修士、小柯一起谈", "替他还", "就这么说定"], ["只和瓦妮谈", "陪她坐着", "睡下"]],
+	"vani": [["和瓦妮、小柯一起谈", "看着他点", "就这么说定", "给小柯敷"], ["只和修士谈", "先给她包", "就这么说定"]],
+	"grudge": [["和修士、小柯一起谈", "他饿", "改口", "替他还", "算了", "就这么说定", "给小柯敷"], ["只和小柯谈", "抡锤的", "就这么说定"]],
+	"vani_monk": [["和瓦妮、修士一起谈", "替他挡着点", "就这么说定", "给小柯敷"], ["和瓦妮、修士一起谈", "别再挡修士", "就这么说定"]],
 }
-const TO_PICK := [0, 0, 0, 0, 0, 0]
-const AFTER_CAMP := [0, 0, 0, 0]
 const BATTLE_TIMEOUT_FRAMES := 60 * 90
 
 
@@ -41,6 +44,7 @@ var view: SubViewport
 var out_dir := ""
 var prefix := "ui"
 var _pact_seen := false
+var _layout_problems := 0
 var _errors: ErrorCounter
 
 
@@ -72,7 +76,9 @@ func _initialize() -> void:
 		ok = await _run_step(step)
 		if not ok:
 			break
-	print("结束：阶段 %s，引擎错误 %d 个" % [ui.flow.stage, _errors.count])
+	print("结束：阶段 %s，引擎错误 %d 个，版面溢出 %d 处" % [ui.flow.stage, _errors.count, _layout_problems])
+	if _layout_problems > 0:
+		ok = false
 	OS.remove_logger(_errors)
 	quit(0 if ok and _errors.count == 0 else 1)
 
@@ -106,16 +112,27 @@ func _play_path(name: String) -> bool:
 	if not PATHS.has(name):
 		printerr("未知的路线：%s" % name)
 		return false
-	var seq: Array = TO_PICK + PATHS[name] + AFTER_CAMP
+	var seq: Array = START + PATHS[name][0] + MID + PATHS[name][1] + END
 	for i in seq.size():
+		_check_layout()
 		var s: Dictionary = ui.flow.screen()
-		print("步骤 %d：%s / %s，点第 %d 项" % [i, ui.flow.stage, s["title"], int(seq[i]) + 1])
+		print("步骤 %d：%s / %s，选「%s」" % [i, ui.flow.stage, s["title"], seq[i]])
 		await _maybe_shot(s, i)
 		if s["kind"] == "battle":
 			if not await _watch_battle():
 				return false
-		elif not await _click("Option%d" % (int(seq[i]) + 1)):
+			continue
+		var idx := -1
+		for k in s["options"].size():
+			if str(s["options"][k]).contains(seq[i]):
+				idx = k
+				break
+		if idx < 0:
+			printerr("找不到含「%s」的选项：%s" % [seq[i], str(s["options"])])
 			return false
+		if not await _click("Option%d" % (idx + 1)):
+			return false
+	_check_layout()
 	await _shot("99_summary")
 	_print_state()
 	return ui.flow.stage == "summary"
@@ -190,6 +207,23 @@ func _watch_battle() -> bool:
 
 func _on_pact(_t: String) -> void:
 	_pact_seen = true
+
+
+## headless 下检查文字溢出：主栏、选项按钮、侧栏的最小宽度都不能超过可用宽度。
+func _check_layout() -> void:
+	var avail: float = ui._main.size.x
+	var need: float = ui._main.get_combined_minimum_size().x
+	if need > avail + 1.0:
+		printerr("版面溢出：%s 主栏需要 %d 像素宽，只有 %d" % [ui.flow.screen()["title"], need, avail])
+		_layout_problems += 1
+	for b in ui._options.get_children():
+		if b.get_combined_minimum_size().x > avail + 1.0:
+			printerr("版面溢出：选项「%s」太宽" % b.text)
+			_layout_problems += 1
+	var root_need: float = ui.get_child(1).get_combined_minimum_size().x
+	if root_need > 1280.0 - 32.0 + 1.0:
+		printerr("版面溢出：整屏需要 %d 像素宽" % root_need)
+		_layout_problems += 1
 
 
 func _print_state() -> void:

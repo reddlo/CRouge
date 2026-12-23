@@ -334,7 +334,88 @@ func test_spontaneous_pact_once_per_companion() -> void:
 	assert_eq(flow.held_pacts, ["monk_ignore_kid"], "每名同伴每局最多自发立约一次")
 
 
-func test_card_text_restates_components() -> void:
+func test_card_text_restates_components_in_plain_words() -> void:
+	# v0.2：卡片改成人话，写清谁、什么时候、做什么、多久一次（原测试校验的是旧的竖线格式，按新要求改写）。
 	var p = _pact("x", {"speaker": "xiaoke", "when": "hit", "subject": "monk", "target": "attacker", "action": "stab"})
 	var t: String = p.card_text({"xiaoke": "小柯", "monk": "修士"})
-	assert_eq(t, "小柯 ｜ 修士挨打时 ｜ 对打修士的人 ｜ 捅（开场先藏起来，趁乱出手不暴露） ｜ 每次")
+	assert_eq(t, "小柯答应：修士一挨打，就从背后捅打修士的那个人一刀（开打先藏好，趁乱出手不露形）。每次都算，但同一句话 3 秒内最多兑现一次。")
+	var g = _pact("g", {"speaker": "vani", "when": "targeted", "subject": "xiaoke", "action": "guard", "rider": "debt_life", "times": "once"})
+	assert_eq(g.card_text({"vani": "瓦妮", "xiaoke": "小柯"}),
+		"瓦妮答应：小柯一被人瞄上，就挡到小柯身前，接下来 3 秒里打向小柯的都由自己挨。只兑现一次，之后作废。附言：兑现第一次起，小柯就欠瓦妮一条命。")
+
+
+# ---------------------------------------------------------------- v0.2 新规则
+
+func test_reinforcements_arrive_later_and_are_not_targets_before() -> void:
+	var a = _ally("a", 100, {"atk": 10, "interval": 1.0, "first": 1.0, "row": "front"})
+	var e1 = _enemy("e1", 0, 999.0, 999.0, "weakest", 10)
+	var e2 = PactUnit.from_dict("e2", "enemy", {"name": "e2", "hp": 30, "atk": 5, "interval": 1.0, "first": 0.5, "arrive": 3.0})
+	var b = _battle([a, e1, e2])
+	_run_until(b, 1.05)
+	assert_true(e1.down, "先到的被打倒")
+	assert_false(b.is_over(), "援兵还没到，仗没打完")
+	_run_until(b, 2.85)
+	assert_eq(e2.hp, 30, "援兵到场前不会被打")
+	assert_eq(a.hp, 100, "援兵到场前不出手")
+	_run_until(b, 3.05)
+	assert_eq(_count(b, "arrive", "subject", "e2"), 1)
+	_run_until(b, 3.55)
+	assert_eq(a.hp, 95, "到场后按自己的节奏出手")
+
+
+func test_retreat_when_two_allies_down() -> void:
+	var a = _ally("a", 5)
+	var c = _ally("c", 5)
+	var d = _ally("d", 100)
+	var b = _battle([a, c, d, _enemy("e", 10, 1.0, 1.0)])
+	_run_until(b, 1.05)
+	assert_false(b.is_over(), "倒下一人，继续打")
+	_run_until(b, 2.05)
+	assert_eq(b.outcome, PactBattle.Outcome.RETREAT, "倒下两人，撤下来")
+
+
+func test_target_rules_strongest_and_back_row() -> void:
+	var front = _ally("front", 120, {"row": "front"})
+	var back1 = _ally("back1", 60, {"row": "back"})
+	var back2 = _ally("back2", 40, {"row": "back"})
+	var hammer = _enemy("h", 10, 1.0, 1.0, "strongest")
+	var pouncer = _enemy("p", 5, 1.0, 1.0, "back")
+	var b = _battle([front, back1, back2, hammer, pouncer])
+	_run_until(b, 1.05)
+	assert_eq(front.hp, 110, "抡锤的砸生命最多的人")
+	assert_eq(back2.hp, 35, "扑手扑后排里生命最少的人")
+
+
+func test_down_event_names_who_did_it() -> void:
+	var a = _ally("a", 100, {"atk": 50, "interval": 1.0, "first": 1.0, "row": "front"})
+	var e = _enemy("e", 0, 999.0, 999.0, "weakest", 50)
+	var b = _battle([a, e])
+	_run_until(b, 1.05)
+	var d: Dictionary = _first(b, "down", "subject", "e")
+	assert_eq(d.get("attacker"), "a", "战斗记录能写出是谁打倒的")
+
+
+func test_revoke_spoken_pact_refused_by_no_lie() -> void:
+	var said = _pact("monk_ignore_kid", {"speaker": "monk", "when": "down", "subject": "xiaoke", "action": "ignore"})
+	var ctx := {"spontaneous": ["monk_ignore_kid"]}
+	assert_eq(BottomLines.check({"revoke": said}, _companions(), [], {}, ctx), {"who": "monk", "line": "no_lie"}, "说出口的话不收回")
+	var other = _pact("kid_stab", {"speaker": "xiaoke", "when": "hit", "subject": "monk", "action": "stab", "target": "attacker"})
+	assert_eq(BottomLines.check({"revoke": other}, _companions(), [], {}, ctx), {}, "普通约定可以撤")
+
+
+func test_said_ignore_blocks_helping_that_person() -> void:
+	var said = _pact("monk_ignore_kid", {"speaker": "monk", "when": "down", "subject": "xiaoke", "action": "ignore"})
+	var help = _pact("h", {"speaker": "monk", "when": "hurt", "subject": "xiaoke", "action": "bandage"})
+	var r: Dictionary = BottomLines.check({"pact": help}, _companions(), [], {}, {"held": [said]})
+	assert_eq(r.get("line"), "said", "说过不回头，就不答应帮他")
+	var other = _pact("o", {"speaker": "monk", "when": "hurt", "subject": "vani", "action": "bandage"})
+	assert_eq(BottomLines.check({"pact": other}, _companions(), [], {}, {"held": [said]}), {}, "帮别人照常")
+
+
+func test_paying_debt_refused_for_liar_or_lack_of_money() -> void:
+	var p = _pact("m", {"speaker": "monk", "when": "hurt", "subject": "xiaoke", "action": "bandage"})
+	assert_eq(BottomLines.check({"pact": p, "pay_debt": true}, _companions(), [], {}, {"lied": true, "money": 5, "debt_price": 2}),
+		{"who": "monk", "line": "no_lie"}, "替人圆过谎的人还的钱，修士不收")
+	assert_eq(BottomLines.check({"pact": p, "pay_debt": true}, _companions(), [], {}, {"lied": false, "money": 1, "debt_price": 2}),
+		{"who": "hero", "line": "poor"}, "钱不够")
+	assert_eq(BottomLines.check({"pact": p, "pay_debt": true}, _companions(), [], {}, {"lied": false, "money": 5, "debt_price": 2}), {})

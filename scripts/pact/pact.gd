@@ -76,7 +76,7 @@ func copy():
 	return p
 
 
-## 卡片：用固定格式复述这句话。names 为 id → 显示名。
+## 卡片：用人话复述这句话——谁、什么时候、做什么、多久一次。names 为 id → 显示名。
 func card_text(names: Dictionary) -> String:
 	var subj: String = names.get(subject, subject)
 	var tgt := ""
@@ -84,16 +84,14 @@ func card_text(names: Dictionary) -> String:
 		"subject":
 			tgt = subj
 		"attacker":
-			tgt = "打%s的人" % subj
+			tgt = "打%s的那个人" % subj
 		_:
 			tgt = names.get(target, target)
-	var parts := [
-		names.get(speaker, speaker),
-		"%s%s时" % [subj, Rules.WHEN_NAMES[when]],
-		"对%s" % tgt,
-		Rules.ACTIONS[action]["card"],
-		Rules.TIMES_NAMES[times],
-	]
-	if rider != "":
-		parts.append("附言：%s" % Rules.RIDER_NAMES[rider])
-	return " ｜ ".join(parts)
+	var who: String = names.get(speaker, speaker)
+	if subject == speaker:
+		subj = "自己"
+	var text := "%s答应：%s，%s。%s" % [who, Rules.WHEN_TEXT[when].replace("{X}", subj),
+		Rules.ACTION_TEXT[action].replace("{T}", tgt), Rules.TIMES_TEXT[times]]
+	if rider == "debt_life":
+		text += "附言：兑现第一次起，%s就欠%s一条命。" % [names.get(subject, subject), who]
+	return text
