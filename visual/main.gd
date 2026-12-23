@@ -46,6 +46,7 @@ var page := 0
 var earlier
 var more
 var page_number
+var menu_divider
 var transition: Tween
 var menu: ScrollContainer
 var formed := false
@@ -393,7 +394,7 @@ func choices(opts,prompt):
 	body.custom_minimum_size.y = y
 	menu.size.y = minf(311,y)
 	menu.position.y = 702-menu.size.y
-	rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
+	menu_divider = rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
 
 func _process(delta):
 	if reading and not modal:
@@ -472,11 +473,15 @@ func write_story(blocks):
 				y = maxf(y,row_top+90)
 			y += 10
 	rows.append([y,body.get_child_count()])
+	# 只在末页给全部选项留位置。先算出每页的行范围，翻页只切显示。
+	var full_height = read_next.position.y-144
+	var last_height = menu.position.y-144
 	var top := 0.0
 	page = 0
 	var children = body.get_children()
 	for i in rows.size()-1:
-		if i==0 or i==current_row or rows[i+1][0]-top-10 > story.size.y:
+		var limit = last_height if i==rows.size()-2 else full_height
+		if i==0 or i==current_row or rows[i+1][0]-top-10 > limit:
 			top = rows[i][0]
 			var sheet = put(story,Control.new(),0,-top,434,story.size.y+top)
 			sheet.set_meta("lines",[])
@@ -517,6 +522,12 @@ func display_page():
 	more.visible = page+1<pages.size()
 	menu.visible = not more.visible
 	read_next.visible = more.visible
+	var footer = read_next if more.visible else menu
+	story.size.y = footer.position.y-144
+	menu_divider.position.y = footer.position.y-12
+	earlier.position.y = story.position.y+story.size.y+3
+	more.position.y = earlier.position.y
+	page_number.position.y = earlier.position.y+5
 	reading.start(pages[page])
 	page_number.text = "%d  /  %d" % [page+1,pages.size()] if pages.size()>1 else ""
 
@@ -545,8 +556,10 @@ func backdrop(scene_id):
 		key = {"retreat":"scene_end_night","dead":"scene_end_deck"}.get(game.st.outcome,key)
 	var fallback = {"scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
 		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
-	var canvas = put(layer,Control.new(),0,0,1280,720)
-	canvas.clip_contents = true
+	# 固定裁切框，只有内部镜头随打击移动。
+	var frame = put(layer,Control.new(),0,0,1280,720)
+	frame.clip_contents = true
+	var canvas = put(frame,Control.new(),0,0,1280,720)
 	art = put(canvas,Land.new(),0,0,780,720)
 	art.scene_id = scene_id
 	art.picture = media.image("scenes",key)
@@ -556,6 +569,12 @@ func backdrop(scene_id):
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
+	else:
+		frame.size.x = 780
+	# 最窄的 780 宽占位图两侧各多 9.75，足够覆盖震屏 ±4。
+	var overscan = Vector2(1.025,1.025)
+	art.pivot_offset = art.size*.5
+	art.scale = overscan
 	if is_instance_valid(previous_art):
 		if last_scene != key:
 			previous_art.reparent(canvas,false)
@@ -564,17 +583,23 @@ func backdrop(scene_id):
 		else:
 			previous_art.queue_free()
 		previous_art = null
-	if key in ["scene_campfire","scene_campfire_rock","scene_end_night","scene_morning","scene_soup"]:
-		var night = key in ["scene_campfire","scene_campfire_rock","scene_end_night"]
-		var shade = rect(canvas,0,0,1280,720,Color("1b1a1f"))
-		shade.modulate.a = .55 if night else 0
+	var night = key in ["scene_campfire","scene_campfire_rock","scene_end_night"]
+	var dawn = key in ["scene_morning","scene_soup"]
+	if not art.picture and night:
+		var shade = rect(frame,0,0,780,720,Color("1b1a1f"))
+		shade.modulate.a = .55
 		if settings.motion and last_scene != key:
-			animation.tween_property(shade,"modulate:a",.55 if night else 0.0,1.2).from(0.0 if night else .55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			animation.tween_property(shade,"modulate:a",.55,1.2).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	elif (night or dawn) and settings.motion and last_scene != key:
+		# 原画不叠永久夜色。仅清单指定的结尾回退保留上面的 self_modulate。
+		var veil = rect(frame,0,0,1280,720,Color("1b1a1f"))
+		veil.modulate.a = .24 if night else .55
+		animation.tween_property(veil,"modulate:a",0.0,1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if settings.motion:
 		drift = art.create_tween().set_loops()
-		drift.tween_property(art,"scale",Vector2(1.03,1.03),24)
+		drift.tween_property(art,"scale",overscan*1.03,24)
 		drift.parallel().tween_property(art,"position",Vector2(-12,-7),24)
-		drift.tween_property(art,"scale",Vector2.ONE,24)
+		drift.tween_property(art,"scale",overscan,24)
 		drift.parallel().tween_property(art,"position",Vector2.ZERO,24)
 	if last_scene != key:
 		reveal(art,0)

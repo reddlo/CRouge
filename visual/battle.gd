@@ -126,8 +126,9 @@ func draw_beat(t: float):
 		if b.get("fall",false) and b.who==id:
 			down = pow(clampf(t/.4,0,1),2)
 			ui.party_faces[id].set_condition(.8*down,1-.4*down)
-		hit_faces[id].modulate = Color.WHITE
 		hit_faces[id].set_condition(.8*down,lerpf(.85 if status=="带伤" else 1.0,.6,down),status=="带伤")
+		var impact := .30*(1-smoothstep(0,.22,t)) if hit and b.who==id else 0.0
+		hit_faces[id].material.set_shader_parameter("impact",impact)
 		cards[id].position.y += down*24
 		cards[id].rotation = down*.09
 	arrow.clear_points()
@@ -139,8 +140,6 @@ func draw_beat(t: float):
 		slot.position.y -= sin(phase*PI)*32
 		slot.color = Color("14131691").lerp(color,.24)
 		slot.get_child(1).add_theme_color_override("font_color",ui.PAPER)
-		if hit:
-			hit_faces[b.who].modulate += Color(1,.2,.1,0)*(1-smoothstep(0,.22,t))
 		var start := Vector2(390,195)
 		var end: Vector2 = slot.position+Vector2(46,0)
 		if acting:

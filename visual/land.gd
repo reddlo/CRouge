@@ -88,9 +88,11 @@ shader_type canvas_item;
 uniform float gray;
 uniform float light;
 uniform bool wound;
+uniform float impact;
 void fragment(){
 	float value = dot(COLOR.rgb,vec3(.299,.587,.114));
 	COLOR.rgb=mix(COLOR.rgb,vec3(value),gray)*light;
+	COLOR.rgb=mix(COLOR.rgb,vec3(.784,.271,.176),impact);
 	if(wound){
 		float corner=1.-smoothstep(0.,.35,length(UV-vec2(0.,1.)));
 		COLOR.rgb=mix(COLOR.rgb,vec3(.784,.271,.176),corner*.35);

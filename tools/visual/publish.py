@@ -3,7 +3,6 @@ import os, shutil, tempfile, uuid, subprocess
 from pathlib import Path
 from capture import isolated, root, engine, out
 
-subprocess.run(["py","-3","-X","utf8",str(root/'tools/visual/check_assets.py')],check=True)
 target = Path("F:/Git/LiWork/play/CRouge-visual")
 target.parent.mkdir(exist_ok=True, parents=True)
 stage = Path(tempfile.mkdtemp(prefix="CRouge-stage-",dir=target.parent))
@@ -14,6 +13,8 @@ for folder in ['scripts/tp','data/tp','visual']:
 for name in ['Play.cmd','project.godot','tools/visual/tour.gd','tools/tp_strat.gd']:
     (stage/name).parent.mkdir(exist_ok=True,parents=True)
     shutil.copy2(root/name,stage/name)
+report = out/'publish-fallbacks.json'
+subprocess.run(["py","-3","-X","utf8",str(root/'tools/visual/check_assets.py'),str(stage),str(report)],check=True)
 shutil.copy2(engine,stage/'Game.exe')
 cmd = (stage/'Play.cmd').read_bytes()
 assert cmd.isascii() and b'\n' not in cmd.replace(b'\r\n',b'')

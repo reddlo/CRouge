@@ -25,10 +25,16 @@ func capture(id):
 		assert(child.size.x <= 434)
 	if ui.game:
 		assert(ui.story.size.y > 200)
+		var numbers := []
 		for sheet in ui.pages:
+			var footer = ui.menu if sheet==ui.pages.back() else ui.read_next
+			var height = footer.position.y-144
+			for row in sheet.get_meta("lines"):
+				numbers.append(row.number)
 			for node in sheet.get_children():
-				if node is Label and node.position.y+sheet.position.y+node.size.y>ui.story.size.y+9:
+				if node is Label and node.position.y+sheet.position.y+node.size.y>height+9:
 					push_error("clipped "+node.text)
+		assert(numbers==ui.reading.lines.keys())
 		assert(not ui.shortcuts.is_empty())
 
 func pick(variant,turn):
@@ -176,9 +182,16 @@ func read_scene(step):
 	var start = ui.page
 	while true:
 		var page_at_start = ui.page
+		var footer = ui.read_next if ui.more.visible else ui.menu
+		assert(ui.story.size.y==footer.position.y-144)
+		assert(ui.menu_divider.position.y==footer.position.y-12)
+		assert(ui.earlier.position.y+ui.earlier.size.y<=ui.menu_divider.position.y)
 		if output != "":
 			while not ui.reading.done:
 				await RenderingServer.frame_post_draw
+				var bounds = ui.art.get_global_rect()
+				var frame = ui.art.get_parent().get_parent().get_global_rect()
+				assert(bounds.encloses(frame))
 				var stage = ui.battle
 				if not is_instance_valid(stage) or stage.active.is_empty():
 					continue
@@ -201,6 +214,9 @@ func read_scene(step):
 						assert(stage.quote.modulate.a>.95)
 					else:
 						assert(ui.party_status.vani.text=="倒下")
+				if tag=="strike":
+					var strength = stage.hit_faces[beat.who].material.get_shader_parameter("impact")
+					assert(is_equal_approx(strength,.30))
 				var image = ui.get_viewport().get_texture().get_image()
 				var file = "%02d_%s_%s.png" % [serial if first else serial-1,step,tag]
 				var err = image.save_png(output.path_join(file))
@@ -209,6 +225,13 @@ func read_scene(step):
 				print("MOMENT ",step," ",tag," page=",ui.page+1," line=",beat.line," t=",stage.elapsed," V=",ui.party_status.vani.text," text=",row.text)
 		if first:
 			await capture(step)
+			if output!="" and step=="n1_fire":
+				print("FIRE_PAGE height=",ui.story.size.y," lines=",ui.reading.rows.size()," art=",ui.art.picture!=null)
+				if ui.art.picture:
+					assert(ui.art.self_modulate==Color.WHITE)
+					for child in ui.art.get_parent().get_parent().get_children():
+						if child is ColorRect:
+							assert(is_zero_approx(child.modulate.a))
 			first = false
 		if not ui.more.visible:
 			break
