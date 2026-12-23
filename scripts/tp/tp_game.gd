@@ -18,6 +18,33 @@ static var _scen: Dictionary = {}
 var st: Dictionary = {}
 ## 当前屏的表现事件，不进规则状态或存档。读档重放也会重新生成。
 var battle_events: Array = []
+var line_keys := {}
+var opening_view := {}
+
+func line_count() -> int:
+	var count := 0
+	for lines in st.screen.blocks:
+		count += lines.size()
+	return count
+
+## 记录产生事件的原文位置。禁止表现层从伤势反推谁出手。
+func mark_event(event: Dictionary, offset: int) -> void:
+	var copy := event.duplicate()
+	copy.line = line_count()+offset
+	battle_events.append(copy)
+
+func view_state() -> Dictionary:
+	var wound: Dictionary = st.wound.duplicate()
+	if st.ferry.has("battle"):
+		wound = st.ferry.battle.wound.duplicate()
+	elif st.has("slope_battle") and not st.has("fell"):
+		wound = st.slope_battle.wound.duplicate()
+	elif st.step == "ditch":
+		for event in battle_events:
+			if event.type == "land":
+				wound[event.who] = event.wound
+	return {"money":st.money, "debt":st.debt, "gone":st.gone.duplicate(), "wound":wound}
+
 
 
 static func scen() -> Dictionary:
@@ -111,6 +138,7 @@ func choose(i: int) -> String:
 		return "没有第 %d 项。" % i
 	var opt: Dictionary = opts[at]
 	_log(["", "▶ " + str(opt["label"])])
+	opening_view = view_state()
 	_on(str(st["step"]), str(opt["id"]))
 	return ""
 
@@ -135,6 +163,7 @@ func memory_out() -> Dictionary:
 
 func _screen(place: String = "") -> void:
 	battle_events.clear()
+	line_keys.clear()
 	if place != "" and place != st["place"]:
 		st["place"] = place
 		_log(["", "【%s】" % place])
@@ -142,6 +171,7 @@ func _screen(place: String = "") -> void:
 
 
 func say(key: String, vars: Dictionary = {}) -> void:
+	line_keys[line_count()] = key
 	block(T.lines(key, vars))
 
 
@@ -154,6 +184,7 @@ func block(lines: Array) -> void:
 
 ## 并进上一段，不另起一段（同一个场面里的几句）。
 func add(key: String, vars: Dictionary = {}) -> void:
+	line_keys[line_count()] = key
 	var l := T.lines(key, vars)
 	var blocks: Array = st["screen"]["blocks"]
 	if blocks.is_empty():

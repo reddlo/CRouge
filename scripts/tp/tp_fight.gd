@@ -21,12 +21,12 @@ static func ditch(g) -> void:
 	for i in 3:
 		var key := "ditch.g%d" % (i + 1)
 		var who: String = victims[i]
-		g.battle_events.append({"type":"target","who":who,"hand":"maqi" if i == 1 else "crew"})
-		g.battle_events.append({"type":"land","who":who,"wound":1})
+		g.mark_event({"type":"target","who":who,"hand":"maqi" if i == 1 else "crew"},0)
 		var lines: Array = T.lines(T.var_key(key, who))
 		var gl := _glance(g, [who], i)
 		if gl != "":
 			lines.append(gl)
+		g.mark_event({"type":"land","who":who,"wound":1},lines.size())
 		lines.append_array(T.lines(T.var_key(key + ".after", who)))
 		g.block(lines)
 	st["wound"] = {"vani": 0, "you": 0, "monk": 0, "kid": 0}
@@ -50,8 +50,7 @@ static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> Str
 
 # ---------- 一关的字 ----------
 
-static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary = {}) -> Array:
-	g.battle_events.append_array(ev)
+static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary = {}, target_line := 0) -> Array:
 	var st: Dictionary = g.st
 	var lines: Array = head.duplicate()
 	var target := ""
@@ -61,26 +60,35 @@ static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary =
 			target = e["who"]
 		if e["type"] == "act":
 			busy.append(e["who"])
+	var gl := _glance(g, busy + [target], salt, wound)
+	var stopped := ev.any(func(e): return e["type"] == "stopped")
+	if gl != "" and not stopped:
+		lines.append(gl)
 	for e in ev:
 		match str(e["type"]):
+			"target":
+				if not stopped:
+					g.mark_event(e,target_line)
 			"act":
+				g.mark_event(e,lines.size())
 				var key := "battle.act." + str(e["act"])
 				if e["act"] == "block" and e["for"] != target:
 					key = "battle.act.catch"
 				lines.append(T.one(key, {"who": e["who"], "for": e["for"]}))
 				if st["pact_text"].has(e["pact"]):
+					var replay: Dictionary = e.duplicate()
+					replay.type = "replay"
+					g.mark_event(replay,lines.size())
 					lines.append(T.one("battle.replay", {"text": _bare(st["pact_text"][e["pact"]])}))
 				if e["act"] == "stab":
 					lines.append(T.one("battle.stab_scar" if bool(e.get("kills_scar", false)) else "battle.stab_crew"))
 			"cancel":
+				g.mark_event(e,lines.size())
 				lines.append(T.one("battle.cancel"))
 			"land":
+				g.mark_event(e,lines.size())
 				var w := int(e["wound"])
 				lines.append(T.one("battle.land.%d" % w, {"who": e["who"]}))
-	var gl := _glance(g, busy + [target], salt, wound)
-	var stopped := ev.any(func(e): return e["type"] == "stopped")
-	if gl != "" and not stopped:
-		lines.insert(mini(head.size(), lines.size()), gl)
 	var speaker_now := ""
 	for e in ev:
 		if e["type"] == "land":
@@ -344,8 +352,9 @@ static func ferry_start(g) -> void:
 	var gate: Dictionary = g.ferry_rules()[0].duplicate()
 	gate["speaker"] = "you"
 	var ev := R.ferry_resolve(b, gate)
+	var target_line := head.size()
 	head.append_array(_strike_lines(g, gate, ev))
-	var lines := gate_lines(g, ev, head, 10, b["wound"])
+	var lines := gate_lines(g, ev, head, 10, b["wound"],target_line)
 	_after_speech(g, "you", ev, lines)
 	g.block(lines)
 	# 你开口之后、第一名同伴开口之前，等船的人喊一句（只触动背「别」、还没想通的人）。
@@ -435,13 +444,15 @@ static func ferry_gate_run(g) -> void:
 	else:
 		f["follow"] = []
 	var ev := R.ferry_resolve(b, gate)
+	var target_line := head.size()
 	if not bool(gate.get("stop", false)):
 		head.append_array(_strike_lines(g, gate, ev))
-	var lines := gate_lines(g, ev, head, 10 + n, b["wound"])
+	var lines := gate_lines(g, ev, head, 10 + n, b["wound"],target_line)
 	for e in ev:
 		if e["type"] == "no_strike":
 			lines.append(T.one("battle.no_strike"))
 		if e["type"] == "stopped":
+			g.mark_event(e,lines.size())
 			lines.append_array(T.lines("ferry.stop", {"who": speaker}))
 			f["spoken"].append(speaker)
 			f["segs"] = 4
