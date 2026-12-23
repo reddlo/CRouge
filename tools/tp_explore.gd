@@ -37,6 +37,15 @@ func _initialize() -> void:
 	var lo := int(a[1])
 	var hi := int(a[2])
 	var mem: Dictionary = FULL_MEMORY if a.size() > 3 and a[3] == "memory" else {}
+	# short：带满记忆，而且什么场面都读过（第三回起的更短写法也读过），全用短写法走，查推断还推得出来。
+	if a.size() > 3 and a[3] == "short":
+		mem = FULL_MEMORY.duplicate(true)
+		var read: Array = []
+		for k in T.data():
+			read.append(str(k))
+		mem["read"] = read
+		mem["runs"] = 20
+		mem["endings"] = ["stop_return", "stop_stay", "stop_leave", "held_many", "dead", "retreat"]
 	var sample := int(a[4]) if a.size() > 4 else 0
 	find_mode = a.size() > 5 and a[5] in ["find", "findp"]
 	find_persuade = a.size() > 5 and a[5] == "findp"
@@ -48,7 +57,7 @@ func _initialize() -> void:
 	for i in range(lo, mini(hi, profs.size())):
 		visited = {}
 		found_p = 0
-		res = {"profile": profs[i], "memory": not mem.is_empty(), "nodes": 0, "ends": 0,
+		res = {"profile": profs[i], "memory": not mem.is_empty(), "short": mem.has("read"), "nodes": 0, "ends": 0,
 			"outcomes": {}, "full": false, "nobody_lost": false, "best": false, "both": false,
 			"pre_n1_bad": 0, "pre_n2_bad": 0, "routes_full": 0, "truncated": false}
 		var g = G.create(1, mem, profs[i])
@@ -132,6 +141,12 @@ func _check_screen(g) -> void:
 	text += str(st["screen"].get("prompt", ""))
 	if text.contains("【缺台词") or text.contains("{"):
 		_fail(g, "台词残留：" + text.substr(0, 120))
+	if g.st["memory"].get("facts", []).is_empty() and int(g.st["memory"].get("runs", 0)) == 0 and g.st["memory"].get("read", []).is_empty():
+		if not g.st.get("echoed", []).is_empty():
+			_fail(g, "没有记忆的一局里出现了跨局对白")
+		for k in g.st.get("read_now", []):
+			if str(k).ends_with(".short") or str(k).ends_with(".short2"):
+				_fail(g, "没有记忆的一局里用了短写法：" + str(k))
 	for term in GATED:
 		if text.contains(term) and not _cond(g, GATED[term]):
 			_fail(g, "提前出现「%s」" % term)

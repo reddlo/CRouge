@@ -364,3 +364,24 @@ func test_old_save_is_refused_clearly() -> void:
 	assert_true(S.problem({"v": 1, "k": "x", "m": "y", "choices": []}).contains("旧版本"), "旧存档给出清楚的提示")
 	assert_true(S.problem({}).contains("坏了"), "坏存档给出清楚的提示")
 	assert_eq(S.problem(S.new_save(5, {}, "")), "", "新存档读得了")
+
+
+func test_leaving_a_talk_without_acting_keeps_the_night() -> void:
+	var g = _g(P1)
+	_path(g, TO_N1 + ["他没说全", "找修士", "就这样吧"])
+	assert_eq(str(g.st["step"]), "fire_menu", "只是聊完了，回到选人")
+	assert_eq(int(g.st["night"]), 1)
+	_path(g, ["找瓦妮", "答应一句", "小柯的事", "小柯被盯上时"])
+	assert_true(g.st["pacts"].any(func(p): return p["id"] == "vani_block_kid"), "这一晚还能立约")
+
+
+func test_memory_brings_short_scenes_and_new_lines() -> void:
+	var g = _g(P1)
+	_path(g, TO_N1)
+	assert_true(g.st["echoed"].is_empty(), "没有记忆的第一局没有跨局对白")
+	var mem := M.merge({}, g.memory_out())
+	mem["runs"] = 3
+	var g2 = _g(P1, mem)
+	_path(g2, TO_N1)
+	assert_true(g2.st["read_now"].has("pro.1.short") or g2.st["read_now"].has("inn.open.short"), "读过的场面用短写法")
+	assert_false(g2.st["echoed"].is_empty(), "走过几局以后有以前听不到的话")

@@ -41,7 +41,7 @@ func _initialize() -> void:
 	var pre2 := 0
 	var reach := {}
 	for r in per:
-		var key := "%s%d%s" % [r["profile"]["sit"], int(r["profile"]["split"]), "（带记忆）" if bool(r["memory"]) else ""]
+		var key := "%s%d%s" % [r["profile"]["sit"], int(r["profile"]["split"]), ("（全短写法）" if bool(r.get("short", false)) else "（带记忆）") if bool(r["memory"]) else ""]
 		if not reach.has(key):
 			reach[key] = {"full": false, "both": false, "witness": false}
 		reach[key]["witness"] = reach[key]["witness"] or bool(r.get("witness", false))

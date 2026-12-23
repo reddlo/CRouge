@@ -4,8 +4,8 @@ extends RefCounted
 
 const G := preload("res://scripts/tp/tp_game.gd")
 const KEY := "lao-cheng-weight"
-## 第四轮起种子决定处境和六种分法，旧存档（v1）重放出来不是原来那一局，不读。
-const VERSION := 2
+## 第四轮起种子决定处境和六种分法（v2）；第五轮「聊完不立约回到选人」改了流程（v3）。旧存档重放出来不是原来那一局，不读。
+const VERSION := 3
 
 
 static func _mask(text: String) -> String:
@@ -54,7 +54,7 @@ static func problem(save: Dictionary) -> String:
 	if save.is_empty() or not save.has("k") or not save.has("choices"):
 		return "存档坏了，读不出来。可以新开一局；跨局记忆不受影响。"
 	if int(save.get("v", 0)) != VERSION:
-		return "这份存档是旧版本留下的，这一版读不了（处境和分法的定法变了）。可以新开一局；跨局记忆不受影响。"
+		return "这份存档是旧版本留下的，这一版读不了（流程改过）。可以新开一局；跨局记忆不受影响。"
 	return ""
 
 

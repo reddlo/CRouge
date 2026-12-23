@@ -8,6 +8,7 @@ const P := preload("res://scripts/tp/tp_profile.gd")
 const Talk := preload("res://scripts/tp/tp_talk.gd")
 const Fight := preload("res://scripts/tp/tp_fight.gd")
 const Clues := preload("res://scripts/tp/tp_clues.gd")
+const Echo := preload("res://scripts/tp/tp_echo.gd")
 
 const SCEN_PATH := "res://data/tp/scenario.json"
 const SEG_KEY := {"债": "debt", "留": "stay", "别": "go"}
@@ -98,7 +99,9 @@ func _init_state(seed: int, memory: Dictionary, profile: Dictionary) -> void:
 	st = {
 		"seed": seed, "profile": prof, "seg": split.duplicate(),
 		"memory": {"facts": memory.get("facts", []).duplicate(), "misreadings": memory.get("misreadings", []).duplicate(),
-			"endings": memory.get("endings", []).duplicate()},
+			"endings": memory.get("endings", []).duplicate(), "read": memory.get("read", []).duplicate(),
+			"runs": int(memory.get("runs", 0)), "last": str(memory.get("last", ""))},
+		"read_now": [], "echoed": [],
 		"step": "", "screen": {}, "journal": [], "place": "", "over": false,
 		"wound": {"vani": 0, "you": 0, "monk": 0, "kid": 0},
 		"falls": {"vani": 0, "you": 0, "monk": 0, "kid": 0}, "gone": [],
@@ -156,7 +159,14 @@ func memory_out() -> Dictionary:
 	var ends: Array = st["memory"].get("endings", []).duplicate()
 	if st.has("ending_id") and not st["ending_id"] in ends:
 		ends.append(st["ending_id"])
-	return {"facts": facts, "misreadings": mis, "endings": ends}
+	var read: Array = st["memory"].get("read", []).duplicate()
+	for k in st.get("read_now", []):
+		if not k in read:
+			read.append(k)
+	var out := {"facts": facts, "misreadings": mis, "endings": ends, "read": read}
+	if st.has("ending_id"):
+		out["last"] = st["ending_id"]
+	return out
 
 
 # ---------- 画面 ----------
@@ -172,7 +182,33 @@ func _screen(place: String = "") -> void:
 
 func say(key: String, vars: Dictionary = {}) -> void:
 	line_keys[line_count()] = key
-	block(T.lines(key, vars))
+	block(T.lines(_pick(key), vars))
+
+
+## 驿站、泥沟有几种走法（随种子换）：key.v1、key.v2。
+const VARIANTS := {"inn.open": 0, "inn.weight": 0, "inn.bread": 0, "inn.bread.m7": 0,
+	"ditch.open": 1, "ditch.maqi": 1, "ditch.end": 1}
+
+
+## 这一句实际用哪个键：先挑走法，再看读过没有——读过的场面换短写法（有 .short 才换）。
+func _pick(key: String) -> String:
+	var k := key
+	if VARIANTS.has(key):
+		var gl := int(st["profile"]["glance"])
+		var v: int = (gl % 3) if int(VARIANTS[key]) == 0 else ((gl / 3) % 3)
+		if v > 0 and T.has("%s.v%d" % [key, v]):
+			k = "%s.v%d" % [key, v]
+	var read: Array = st["memory"].get("read", [])
+	if T.has(k + ".short") and k in read:
+		# 第三回起，有更短的就用更短的。
+		if T.has(k + ".short2") and (k + ".short") in read:
+			return k + ".short2"
+		if not (k + ".short") in st["read_now"]:
+			st["read_now"].append(k + ".short")
+		return k + ".short"
+	if not k in st["read_now"]:
+		st["read_now"].append(k)
+	return k
 
 
 func block(lines: Array) -> void:
@@ -183,9 +219,30 @@ func block(lines: Array) -> void:
 
 
 ## 并进上一段，不另起一段（同一个场面里的几句）。
+## 以前的局里读过（记在跨局记忆里）；这一局读到的也记下。
+func seen_before(tag: String) -> bool:
+	if not tag in st["read_now"]:
+		st["read_now"].append(tag)
+	return tag in st["memory"].get("read", [])
+
+
+## 界面上的提问和状态（不算正文，重复度统计时分开算）。
+func ui(lines: Array) -> void:
+	if not st.has("ui_lines"):
+		st["ui_lines"] = []
+	for l in lines:
+		if not l in st["ui_lines"]:
+			st["ui_lines"].append(l)
+
+
+## 给只拿行、不直接印的地方用（同样换走法、换短写法）。
+func lines_of(key: String, vars: Dictionary = {}) -> Array:
+	return T.lines(_pick(key), vars)
+
+
 func add(key: String, vars: Dictionary = {}) -> void:
 	line_keys[line_count()] = key
-	var l := T.lines(key, vars)
+	var l := T.lines(_pick(key), vars)
 	var blocks: Array = st["screen"]["blocks"]
 	if blocks.is_empty():
 		block(l)
@@ -244,6 +301,7 @@ func choose_id(id: String) -> String:
 
 func prompt(key: String, vars: Dictionary = {}) -> void:
 	var l := T.lines(key, vars)
+	ui(l)
 	st["screen"]["prompt"] = "\n".join(l)
 	_log(l)
 
@@ -341,10 +399,12 @@ func _build(step: String) -> void:
 			_screen("老秤死的那一晚")
 			say("pro.1")
 			say("pro.2")
+			Echo.at(self, "pro")
 		"inn":
 			_screen("驿站")
 			say("inn.open")
 			add("inn.first." + str(st["profile"]["sit"]))
+			Echo.at(self, "inn")
 			say("inn.weight")
 			say(T.var_key("inn.bread", "m%d" % int(st["money"])))
 			prompt("inn.ask")
@@ -377,10 +437,12 @@ func _build(step: String) -> void:
 			say("road.bread.%d" % int(st["bread"]))
 			Clues.show_at(self, "bread")
 			Clues.show_at(self, "road")
+			Echo.at(self, "road")
 		"ditch":
 			_screen("泥沟")
 			say("ditch.open")
 			say("ditch.maqi")
+			Echo.at(self, "ditch")
 			learn_past_half()
 			Fight.ditch(self)
 			say("ditch.end")
@@ -411,6 +473,7 @@ func _build(step: String) -> void:
 				say("n1.vani_bread3")
 				st["known"]["route_hint"] = true
 			Clues.show_at(self, "n1_open")
+			Echo.at(self, "n1")
 			_talk_targets()
 		"talk", "talk_owe":
 			Talk.build(self, step)
@@ -439,10 +502,12 @@ func _build(step: String) -> void:
 		"slope_after":
 			_screen()
 			Fight.slope_after(self)
+			Echo.at(self, "slope")
 		"n2_open":
 			_screen("第二夜")
 			st["night"] = 2
 			say("n2.open")
+			Echo.at(self, "n2")
 			_n2_ready()
 			_n2_past()
 		"n2_open2":
@@ -466,6 +531,7 @@ func _build(step: String) -> void:
 		"m2":
 			_screen("渡口，清晨")
 			say("m2.soup")
+			Echo.at(self, "m2")
 			if int(st["money"]) >= 1:
 				opt("soup", T.one("opt.soup.yes"))
 			else:
@@ -740,6 +806,7 @@ func _pick_talk(id: String) -> void:
 ## 这一晚的事说完了，转到睡前。
 func end_night() -> void:
 	st["talk"] = {}
+	st["talked"] = []
 	var nxt := "n1_bed" if int(st["night"]) == 1 else "n2_bed"
 	if st["screen"]["options"].is_empty():
 		# 并在同一屏里接着往下。
