@@ -52,6 +52,8 @@ func run(root):
 	var args := OS.get_cmdline_user_args()
 	if args.size()>1:
 		output = args[1]
+		var dims := output.get_file().split("x")
+		ui.get_window().size = Vector2i(int(dims[0]),int(dims[1]))
 	await capture("title")
 	ui.toggle_settings()
 	await capture("settings")
@@ -61,6 +63,7 @@ func run(root):
 		var sit = Profile.from_seed(n).sit
 		if seen.has(sit):
 			continue
+		ui.settings.motion = output == "" and seen.size()%2 == 0
 		ui.new_game(n)
 		for turn in 120:
 			var step = ui.game.st.step
@@ -76,10 +79,13 @@ func run(root):
 				seen[sit] = true
 				break
 			var number = ui.game.option_nums()[pick(seen.size(),turn)]
-			ui.activate(ui.shortcuts[number])
+			if turn%2 == 0:
+				var keys = ui.shortcuts.keys()
+				ui.menu.get_child(0).get_child(keys.find(number)+int(ui.game.current().prompt!="")).pressed.emit()
+			else:
+				ui.activate(ui.shortcuts[number])
 		assert(seen.has(sit))
 		if output != "" or seen.size()==8:
 			break
 	print("TOUR_DONE ",seen.size()," scenes=",serial)
 	ui.get_tree().quit()
-

@@ -18,6 +18,10 @@ func image(folder: String, id: String):
 func play(folder: String, id: String, repeat := false):
 	var base := BASE + "audio/" + folder + "/" + id
 	var stream: AudioStream
+	var gain := -6.0
+	if id == "amb_inn" and not FileAccess.file_exists(base+".wav"):
+		base = BASE+"audio/ambience/amb_wind"
+		gain -= 12.0
 	for ext in [".ogg",".wav",".mp3"]:
 		if FileAccess.file_exists(base+ext):
 			match ext:
@@ -34,7 +38,7 @@ func play(folder: String, id: String, repeat := false):
 		if id != "mus_ending":
 			player.finished.connect(player.play)
 		player.volume_db = -60
-		player.create_tween().tween_property(player,"volume_db",-6,1.2)
+		player.create_tween().tween_property(player,"volume_db",gain,1.2)
 	else:
 		player.finished.connect(player.queue_free)
 	player.play()
@@ -56,3 +60,6 @@ func soundscape(ambience: String, music: String):
 				fade.tween_callback(old.queue_free)
 		tracks[folder] = {"id":id,"player":play(folder,id,true)}
 
+
+func delayed_cue(owner_node: Node, event: String, delay: float):
+	owner_node.create_tween().tween_callback(cue.bind(event)).set_delay(delay)

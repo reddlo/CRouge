@@ -44,7 +44,7 @@ if __name__ == '__main__':
         folder = out / sys.argv[1]
         folder.mkdir(exist_ok=True)
         log = folder/'game.log'
-        isolated(root, [engine, '--audio-driver','Dummy','--resolution',sys.argv[1],
+        isolated(root, [engine, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],
             '--log-file',log,'--quit-after','2000','res://visual/main.tscn','--','--tour',folder])
         trace = log.read_text(encoding='utf8')
         print(trace)
