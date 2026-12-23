@@ -9,11 +9,13 @@ extends SceneTree
 ##   wrong   推断错：心里认定另一种分法，照它说、照它劝，其余同 fixed。
 ##   random  乱选：每一步在可选项里均匀挑。
 ##   copy    照抄上一局：把 adapt 在一个组合里的走法（按选项 id）照抄到另一个组合（处境、分法都换）。
+## 带满记忆时只走「会应变」那一局（证明带着记忆也有走法）。
 ## 结果：每局 full 说齐、both 说齐且没人离队、nofall 说齐、没人离队、也没人倒下过。
 
 const G := preload("res://scripts/tp/tp_game.gd")
 const P := preload("res://scripts/tp/tp_profile.gd")
 const S := preload("res://tools/tp_strat.gd")
+const T := preload("res://scripts/tp/tp_text.gd")
 
 const FULL_MEMORY := {"facts": ["V2", "V3", "E2", "E3", "K1", "K3"],
 	"misreadings": ["monk:债", "monk:别", "monk:留", "vani:债", "vani:留", "vani:别", "kid:债", "kid:留", "kid:别"]}
@@ -29,8 +31,8 @@ static func fixed_pol() -> Dictionary:
 	if f == null:
 		return pol
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
-	for k in d:
-		pol[k] = d[k]
+	for k in d["best"]:
+		pol[k] = d["best"][k]
 	return pol
 
 
@@ -41,6 +43,7 @@ func _initialize() -> void:
 	var reps := int(a[3]) if a.size() > 3 else 1
 	var mem: Dictionary = FULL_MEMORY if a.size() > 4 and a[4] == "memory" else {}
 	var fixed := fixed_pol()
+	var only_adapt := not mem.is_empty()
 	var rng := RandomNumberGenerator.new()
 	var rows: Array = []
 	for i in range(lo, mini(hi, 48)):
@@ -51,6 +54,12 @@ func _initialize() -> void:
 			var base := {"sit": c[0], "split": c[1], "rep": r, "memory": not mem.is_empty()}
 			var ad := _play(prof, mem, int(c[1]), true, fixed)
 			rows.append(_row(base, "adapt", ad["g"]))
+			if only_adapt:
+				continue
+			# 换着走驿站、面包、旧事这几处（会应变照样挑约定），只为多走到几种台词，不算进对照表。
+			var vary := {"inn": ["wall", "room", "porter"][(i + r) % 3], "road": ["1", "2", "3"][(i / 3 + r) % 3],
+				"past": ["true", "half", "lie"][(i / 9 + r) % 3]}
+			rows.append(_row(base, "vary", _play(prof, mem, int(c[1]), true, fixed, vary)["g"]))
 			rows.append(_row(base, "fixed", _play(prof, mem, int(c[1]), false, fixed)["g"]))
 			var others: Array = P.SPLITS.filter(func(x): return x != c[1])
 			rows.append(_row(base, "wrong", _play(prof, mem, others[rng.randi_range(0, others.size() - 1)], false, fixed)["g"]))
@@ -63,7 +72,7 @@ func _initialize() -> void:
 			var cp = _copy(P.make(c2[0], c2[1], rng.randi()), mem, ad["ids"])
 			rows.append(_row({"sit": c2[0], "split": c2[1], "rep": r, "memory": not mem.is_empty(),
 				"from": "%s%d" % [c[0], c[1]]}, "copy", cp))
-	FileAccess.open(a[0], FileAccess.WRITE).store_string(JSON.stringify({"rows": rows}))
+	FileAccess.open(a[0], FileAccess.WRITE).store_string(JSON.stringify({"rows": rows, "used": T.used.keys()}))
 	quit(0)
 
 
@@ -76,13 +85,15 @@ func _row(base: Dictionary, kind: String, g) -> Dictionary:
 	return r
 
 
-func _play(prof: Dictionary, mem: Dictionary, belief: int, adapt: bool, fixed: Dictionary) -> Dictionary:
+func _play(prof: Dictionary, mem: Dictionary, belief: int, adapt: bool, fixed: Dictionary, vary: Dictionary = {}) -> Dictionary:
 	var g = G.create(1, mem, prof)
 	g.st["nolog"] = true
 	var b = S.new()
 	b.belief = belief
 	b.adapt = adapt
 	b.pol = (S.BASE if adapt else fixed).duplicate()
+	for k in vary:
+		b.pol[k] = vary[k]
 	var ids: Array = []
 	var guard := 0
 	while not bool(g.st["over"]) and guard < 400:

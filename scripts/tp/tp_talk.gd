@@ -369,10 +369,7 @@ static func _make_pact(g, pid: String) -> void:
 static func add_pact(g, pid: String, d: Dictionary, text: String) -> void:
 	var st: Dictionary = g.st
 	st["pact_order"] = int(st["pact_order"]) + 1
-	var times: String = d["times"]
-	if d["act"] == "heal" and OS.get_environment("TP_HEALONCE") != "":
-		times = "once"
-	st["pacts"].append(R.make_pact(pid, d["who"], d["target"], d["when"], d["act"], times, int(st["pact_order"])))
+	st["pacts"].append(R.make_pact(pid, d["who"], d["target"], d["when"], d["act"], d["times"], int(st["pact_order"])))
 	st["pact_text"][pid] = text
 
 

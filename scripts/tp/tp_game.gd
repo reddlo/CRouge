@@ -299,8 +299,9 @@ func _build(step: String) -> void:
 		"inn":
 			_screen("驿站")
 			say("inn.open")
+			add("inn.first." + str(st["profile"]["sit"]))
 			say("inn.weight")
-			say("inn.bread")
+			say(T.var_key("inn.bread", "m%d" % int(st["money"])))
 			prompt("inn.ask")
 			opt("wall", T.one("inn.opt.wall"))
 			opt("room", T.one("inn.opt.room"))
@@ -342,8 +343,9 @@ func _build(step: String) -> void:
 			_screen()
 			say(T.var_key("ditch.after", str(sit()["hurt"])))
 			Clues.show_at(self, "ditch_after")
-			say("ditch.word." + str(st["profile"]["sit"]) if T.has("ditch.word." + str(st["profile"]["sit"])) else "ditch.word", {"w": Fight.word_text(sit()["slope_words"])})
-			say("slope.word." + str(st["profile"]["sit"]) if T.has("slope.word." + str(st["profile"]["sit"])) else "slope.word", {"w": Fight.word_text(sit()["ferry_words"])})
+			# 两句口信（石坡、渡口）第一夜之前都到，谁带来、怎么带来随处境变。
+			say("ditch.word." + str(st["profile"]["sit"]))
+			say("slope.word." + str(st["profile"]["sit"]))
 			if not ("wall" in st["items"] or "wall" in st["items_used"]) and int(st["money"]) >= 1:
 				opt("peddler", T.one("opt.peddler"))
 				opt("next", T.one("opt.peddler.no"))

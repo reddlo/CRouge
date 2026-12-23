@@ -88,6 +88,32 @@ func _night_plan(g) -> String:
 	return str(pol["n1"]) if int(g.st["night"]) == 1 else str(pol["n2"])
 
 
+## 走台词用：第二夜劝小柯去跟瓦妮认（占那一件事）。
+func _want_confess(g) -> bool:
+	var st: Dictionary = g.st
+	return bool(pol.get("confess", false)) and g.present("kid") and g.present("vani") \
+		and bool(st["k1_private"]) and str(st["vani_k1"]) == "none" and not bool(st["talk"].get("acted", false))
+
+
+## 走台词用：第一夜先问小柯泥沟那条路（问话不占那一件事）。
+func _want_ask(g) -> bool:
+	var st: Dictionary = g.st
+	return bool(pol.get("askk1", false)) and int(st["night"]) == 1 and g.present("kid") \
+		and not bool(st.get("route_asked", false)) and not g.knows("K1")
+
+
+## 走台词用：第一个清晨故意把一件事说错人，再当场改口。
+func _misleading(g) -> bool:
+	var st: Dictionary = g.st
+	if not bool(pol.get("mislead", false)) or bool(st.get("recanted", false)):
+		return false
+	var step := str(st["step"])
+	var from := str(st["tell_ctx"].get("from", "")) if step in ["m_menu", "tell"] else step
+	if from != "m1" or not st.get("morning_wrong", {}).is_empty():
+		return false
+	return step == "tell" or (not st["items"].is_empty() and Clues.can_tell(g))
+
+
 ## 第二夜替小柯还账（不占那一件事）。
 func _want_pay(g) -> bool:
 	var st: Dictionary = g.st
@@ -127,23 +153,37 @@ func decide(g) -> Array:
 		"n1_past":
 			return [pol["past"]]
 		"n1_fire", "fire_menu", "n2_fire":
-			if _pending_item(g) != "":
+			# 走「说错再改口」时，第一夜先把手里的事留到清晨。
+			var hold: bool = bool(pol.get("mislead", false)) and int(st["night"]) == 1 and not bool(st.get("recanted", false))
+			if _pending_item(g) != "" and not hold:
 				return ["tell"]
 			var need := needs_persuade(g)
 			if need != "":
 				return ["p:" + need]
 			if _want_pay(g):
 				return ["p:monk"]
+			if _want_confess(g) or _want_ask(g):
+				return ["p:kid"]
 			var plan := _night_plan(g)
 			if not _plan_ok(g, plan):
 				return ["none"]
 			return ["p:" + _plan_who(g, plan), "none"]
 		"tell":
 			var ctx: Dictionary = st["tell_ctx"]
+			if _misleading(g):
+				if str(ctx["item"]) == "":
+					return ["i:" + str(st["items"][0]), "back"]
+				var right := _holder(ITEM_SEG[ctx["item"]])
+				var wrong: Array = Clues.targets(g).filter(func(p): return p != right)
+				return ["p:" + str(wrong[0]) if not wrong.is_empty() else "back", "back"]
 			if str(ctx["item"]) == "":
 				return ["i:" + _pending_item(g), "back"]
 			return ["p:" + _holder(ITEM_SEG[ctx["item"]]), "back"]
 		"m1", "m_menu", "m2_res":
+			if bool(pol.get("mislead", false)) and Clues.recant_target(g) != "":
+				return ["recant", "next"]
+			if _misleading(g):
+				return ["tell", "next"]
 			if _pending_item(g) != "":
 				return ["tell", "next"]
 			var morning2 := step == "m2_res" or (step == "m_menu" and str(st["tell_ctx"].get("from", "")) != "m1")
@@ -160,7 +200,7 @@ func decide(g) -> Array:
 		"talk_owe":
 			return ["owe_you"]
 		"n2_open":
-			return ["yes", "next"]
+			return ["yes", "next"] if bool(pol.get("remedy", true)) else ["no", "next"]
 		"n2_open2":
 			if str(st["debt_pending"]) != "":
 				return ["debt:" + str(pol["debt"]), "debt:me"]
@@ -194,6 +234,20 @@ func _talk(g) -> Array:
 				return ["topic:" + key, "back"]
 			"persuade_how":
 				return ["say:%s.good" % key, "back"]
+		return ["back", "end"]
+	if who == "kid" and _want_ask(g):
+		match mode:
+			"top":
+				return ["m:ask", "end"]
+			"ask":
+				return ["q:kid.route", "back"]
+		return ["back", "end"]
+	if who == "kid" and _want_confess(g):
+		match mode:
+			"top":
+				return ["m:other", "end"]
+			"other":
+				return ["confess", "back"]
 		return ["back", "end"]
 	if who == "monk" and _want_pay(g):
 		match mode:

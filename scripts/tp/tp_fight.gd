@@ -46,20 +46,6 @@ static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> Str
 	return l
 
 
-## 口信里的几个词 → 一句话（占位；第二步换成各处境的口信）。
-const WORD := {"最弱": "最弱的", "最壮": "最壮的", "治伤的": "给人治伤的", "缩着的": "缩在后头的",
-	"出头的": "出头的", "点名": "点小柯的名"}
-const ORD := ["头一下", "第二下", "第三下", "最后一下"]
-
-
-static func word_text(words: String) -> String:
-	var ws := words.split(" ")
-	var parts: Array = []
-	for i in ws.size():
-		parts.append("%s冲%s" % [ORD[i] if i < ws.size() - 1 or ws.size() < 4 else ORD[3], WORD[ws[i]]])
-	return "，".join(parts) + "。"
-
-
 # ---------- 一关的字 ----------
 
 static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary = {}) -> Array:
@@ -202,6 +188,7 @@ static func slope_after(g) -> void:
 	var st: Dictionary = g.st
 	var down: Array = st["slope_battle"]["down"]
 	g.say("slope.won" if bool(st["slope_won"]) else "slope.retreat")
+	_slope_aftermath(g)
 	if g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
 		Clues.show_at(g, "slope")
 	if "kid" in down:
@@ -217,6 +204,18 @@ static func slope_after(g) -> void:
 		st["known"]["scar_b"] = true
 		Clues.meet(g, "slope")
 	_spontaneous(g)
+
+
+## 余波：认得出刚才那一仗（谁倒下了、谁替谁挡了、还是都站着上来）。
+static func _slope_aftermath(g) -> void:
+	var st: Dictionary = g.st
+	var down: Array = st["slope_battle"]["down"]
+	var fallen: Array = down.filter(func(p): return p != "you")
+	if not fallen.is_empty():
+		g.add("slope.after.down." + str(fallen[0]))
+	elif not st["slope_saves"].is_empty():
+		var s: Array = st["slope_saves"][0]
+		g.add("slope.after.saved." + str(s[0]), {"who": s[1]})
 
 
 ## 自发约定（每人每局一次）：小柯记仇、修士寒心。瓦妮讨真话、讨债在第二夜开场。
@@ -541,6 +540,7 @@ static func ending(g) -> void:
 			else:
 				g.add("end.miss.many")
 				st["ending_id"] = "held_many"
+			_scar_extra(g, true)
 			_requests(g, false)
 		"dead":
 			var who := "kid" if g.present("kid") else ("vani" if g.present("vani") else "monk")
@@ -559,13 +559,15 @@ static func ending(g) -> void:
 
 
 ## 疤脸听完以后，看这一局渡口上的事多一句（秤砣掉出来过、开口的人替谁挨过、你改过口）。
-static func _scar_extra(g) -> void:
+static func _scar_extra(g, held := false) -> void:
 	var st: Dictionary = g.st
 	var f: Dictionary = st["ferry"]
-	if bool(f.get("weight", false)) and g.present("kid"):
-		g.add("end.scar.weight")
-	elif bool(st.get("recanted", false)):
+	if bool(st.get("recanted", false)):
 		g.add("end.scar.recant")
+	elif held:
+		return
+	elif bool(f.get("weight", false)) and g.present("kid"):
+		g.add("end.scar.weight")
 	elif "you" in st["ferry"]["battle"]["wound"] and int(st["ferry"]["battle"]["wound"]["you"]) == 0 and st["falls"].values().max() == 0:
 		g.add("end.scar.clean")
 
