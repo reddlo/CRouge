@@ -117,6 +117,8 @@ static func format_event(ev: Dictionary, b, n: Dictionary) -> String:
 			var victim = b.unit(ev["subject"])
 			if victim != null and victim.side == "ally":
 				return t + "%s 打中 %s" % [n[ev["attacker"]], n[ev["subject"]]]
+			if int(ev.get("depth", 0)) > 0:
+				return t + "%s 出手，打中 %s" % [n[ev["attacker"]], n[ev["subject"]]]
 		"hurt":
 			if _is_ally(b, ev["subject"]):
 				return t + "%s 挂彩了" % n[ev["subject"]]

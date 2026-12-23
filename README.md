@@ -31,7 +31,7 @@ CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
 ## 测试（一律 headless，不开窗口、不抢焦点）
 
-规则测试（旧网格原型 37 个 + 篝火约定 34 个）：
+规则测试（旧网格原型 37 个 + 篝火约定 34 个 + 文字入口 8 个）：
 
 ```sh
 godot --headless --path . -s res://tests/run_tests.gd
@@ -47,7 +47,34 @@ godot --headless --path . -s res://tools/ui_test.gd -- out path:grudge click:Opt
 它拒绝在非 headless 下运行。headless 没有真实渲染，所以不能截图。
 
 **不要用会弹窗口的方式测试。** 曾试过让测试窗口「不可聚焦并放到屏幕外」，用前台窗口记录实测，游戏窗口仍两次成为前台，已放弃。
-试玩用的 agent 请只用上面的 headless 命令（以及下文的文字入口）。
+试玩用的 agent 请只用上面的 headless 命令，以及下文的文字入口。
+
+## 文字版入口（给试玩 agent 用）
+
+和画面版共用同一套规则、流程与对白数据（`scripts/pact/game_flow.gd`），只是把画面渲染成文字。
+每条命令执行完就退出，进度存在存档文件里；可以同时开多局，各用各的存档，互不影响。全程 headless，不开窗口。
+
+Git Bash：
+
+```sh
+tools/play_text.sh new    my_run.json 42    # 新开一局（种子可省；存档已存在时拒绝）
+tools/play_text.sh look   my_run.json       # 重看当前画面
+tools/play_text.sh choose my_run.json 2     # 提交选项编号（从 1 开始），输出下一段
+tools/play_text.sh export my_run.json run.md  # 导出整局记录：看到的内容、可选项、所做选择
+```
+
+PowerShell（参数相同）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/play_text.ps1 new my_run.json 42
+```
+
+- 输出是 UTF-8 中文，不含引擎启动信息（引擎以 `--quiet` 运行，结果先写临时文件再原样打印）。
+- 只输出玩家在画面上此刻能看到的内容：对白、告示、同伴公开的底线、约定卡、战斗中看得见的事件与约定原话、战后清单。战斗记录不含具体伤害与生命数值。
+- 无效输入会给出提示，退出码为 1，进度不变。
+- 原型里没有随机：种子只记在存档里，不影响结果；固定选择必得同样结果，并与画面版一致。
+- 存档里只有种子和选项编号，不含剧情或数值；**试玩时请不要打开或修改存档**，用 `look` 看当前画面。
+- Godot 路径默认 `F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe`，可用环境变量 `GODOT` 覆盖。
 
 ## 旧原型：网格战斗
 
@@ -137,6 +164,7 @@ scripts/
     battle_report.gd       从真实事件生成战后清单与战斗记录
     game_data.gd           读取并检查 data/campfire/
     game_flow.gd           一局流程与状态，画面版与文字版共用
+    text_play.gd           文字版：分步命令、存档、渲染、导出
   pact_view/               篝火约定画面层（只读 GameFlow）
   combat/                  战斗规则层：只继承 RefCounted，不依赖任何节点，可无界面测试
     combat_config.gd       可调配置：主角阵亡规则、控制模式、同伴上限
@@ -157,6 +185,7 @@ tools/
   screenshot.gd            旧原型的开发辅助截图脚本（会弹窗口）
   sim_paths.gd             headless 打印各条路的战果
   ui_test.gd               headless 画面流程测试入口
+  play_text.gd / .sh / .ps1  文字版入口（给试玩 agent 用）
 ```
 
 ## 对照 Unity 概念

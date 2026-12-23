@@ -14,7 +14,8 @@ const DEBT_PAY := 5
 
 var data
 var seed := 0
-var choices: Array = []
+var choices: Array = []  # 本局（重开后清零）的选项
+var choices_all: Array = []  # 从新开起的全部选项（含重开），存档用
 
 var stage := ""
 var node_id := ""
@@ -92,12 +93,14 @@ func choose(index: int) -> String:
 	if index < 0 or index >= opts.size():
 		return "没有这个选项：请输入 1 到 %d 之间的编号。" % opts.size()
 	choices.append(index)
+	choices_all.append(index)
 	_apply(opts[index])
 	return ""
 
 
 ## 按选项序列从头重放（存档读取用）。返回第一个无效选项的提示，没有则空串。
 func replay(seq: Array) -> String:
+	choices_all = []
 	_reset()
 	for i in seq:
 		var err := choose(int(i))
