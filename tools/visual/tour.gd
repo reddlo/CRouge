@@ -96,7 +96,7 @@ func run(root):
 	ui = root
 	rng.seed = 101
 	var args := OS.get_cmdline_user_args()
-	if args.size()>1:
+	if args.size()>1 and not args[1].begins_with("--"):
 		output = args[1]
 		var dims := output.get_file().split("x")
 		ui.get_window().size = Vector2i(int(dims[0]),int(dims[1]))
@@ -145,6 +145,8 @@ func run(root):
 		report_frames()
 	if output=="":
 		await repeat_check()
+	if "--gallery" in args:
+		await gallery()
 	if "--input-check" in args:
 		await input_check()
 	print("TOUR_DONE ",seen.size()," scenes=",serial)
@@ -383,3 +385,97 @@ func repeat_check():
 		if run_no==2:
 			assert(shorter>0)
 		print("MEMORY_PASS ",run_no+1)
+
+
+# 各局使用独立存档，记录真实种子和逐次按下的选项编号。最后一局沿用种子 0 的记忆。
+const ROUTES = {
+	0: "111111114113331171111142324131311132713111211", # stop_return
+	1: "121211112412323117111114213344127111211", # retreat
+	2: "11111111411223115711111423241313127111211", # medicine
+	4: "1113111341122311471111142324131312712111511", # held_留
+	5: "13131111243141213111711112142324131312711121311", # stop_stay
+	6: "1111111141151711111422131211133713121111", # stop_leave
+	7: "1211111134121321171111132221113147111211", # persuade
+	10: "111311114131311137111121422334412712151511", # held_many
+	19: "11121112411233314711111423332412713111511", # dead
+	74: "111211134131321157111114223344111313711121511", # held_债
+	88: "12111111241313111711112142124134312711131511", # held_别
+	504: "13111111343141313111711121422241313125711121311", # held_船
+}
+
+const END_NAMES = {"held_留":"held_stay","held_船":"held_ship","held_别":"held_goodbye","held_债":"held_debt"}
+const PLACES = {"pro":"scene_backroom","ditch":"scene_ditch","ditch_after":"scene_ditch","m1":"scene_morning",
+	"n2_open":"scene_campfire_rock","m2":"scene_soup"}
+var shots := {}
+
+func gallery():
+	ui.settings.motion = false
+	var base = ui.directory+"gallery/"
+	ui.directory = base
+	var old = ui.Save.new_save(0,{},"memory.json")
+	old.v = 2
+	assert(ui.Save.write(base+"run.json",old))
+	ui.title()
+	assert(not ui.shortcuts.has(2))
+	await capture("old_save_v2")
+	var endings := {}
+	for n in ROUTES.keys()+[0]:
+		var repeat_run = n==0 and not endings.is_empty()
+		ui.directory = base+str(n)+"/"
+		ui.new_game(n)
+		var route = ROUTES[n]
+		for turn in route.length()+1:
+			var g = ui.game
+			var step = g.st.step
+			var ending = g.st.get("ending_id","")
+			var tag = END_NAMES.get(ending,ending)
+			if step in PLACES:
+				assert(ui.art.picture==ui.media.image("scenes",PLACES[step]))
+			if ending:
+				var picture = {"dead":"scene_end_deck","retreat":"scene_end_night"}.get(ending,"scene_end_shore")
+				assert(ui.art.picture==ui.media.image("scenes",picture))
+			var part := 1
+			while true:
+				var labels := []
+				if ending and not endings.has(ending):
+					labels.append("%s_%s_p%d" % [tag,step,part])
+				for row in ui.reading.rows:
+					var key = g.display_keys.get(row.number,"")
+					if row.event.get("type")=="stopped":
+						assert(g.st.ferry.segs==4)
+						assert(ui.battle.arrow.points.is_empty())
+						labels.append("ferry_four_spoken_scar_stopped")
+					if key.begins_with("persuade.") and g.st.night==2:
+						labels.append("night2_persuade")
+					if key.begins_with("med.buy"):
+						labels.append("medicine_bought")
+					if repeat_run and key.ends_with(".short"):
+						labels.append("repeat_short_"+step if step=="pro" else "repeat_short")
+					if repeat_run and key.begins_with("echo."):
+						labels.append("repeat_echo")
+				if ui.weight.visible:
+					labels.append("ferry_weight")
+				for id in ui.party_status:
+					if ui.party_status[id].text=="离队":
+						labels.append("party_departure")
+				for label in labels:
+					if not shots.has(label):
+						shots[label] = n
+						print("GALLERY ",label," seed=",n," step=",step)
+						await capture(label)
+				if not ui.more.visible:
+					break
+				ui.turn_page(1)
+				part += 1
+			if g.st.over:
+				endings[ending] = n
+				break
+			assert(turn<route.length())
+			ui.activate(ui.shortcuts[int(route[turn])])
+			await ui.get_tree().process_frame
+		assert(ui.game.st.over)
+	print("ENDINGS ",endings)
+	assert(endings.size()==10)
+	for label in ["party_departure","night2_persuade","medicine_bought","repeat_short","ferry_four_spoken_scar_stopped"]:
+		assert(shots.has(label),label)
+	print("GALLERY_PASS ",endings.size())

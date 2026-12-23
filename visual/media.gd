@@ -33,7 +33,7 @@ func image(folder: String, id: String):
 			if FileAccess.file_exists(key + ext):
 				var raw := Image.load_from_file(key + ext)
 				if raw:
-					if folder=="portraits":
+					if folder=="portraits" or id.begins_with("icon_"):
 						raw.generate_mipmaps()
 					images[key] = ImageTexture.create_from_image(raw)
 					break

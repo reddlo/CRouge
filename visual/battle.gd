@@ -140,7 +140,7 @@ func draw_beat(t: float):
 		cards[id].position.y += down*24
 		cards[id].rotation = down*.09
 	arrow.clear_points()
-	if b.has("who") and cards.has(b.who):
+	if b.type not in ["stopped","cancel"] and b.has("who") and cards.has(b.who):
 		var slot = cards[b.who]
 		var acting: bool = b.type in ["act","replay"]
 		var color := GOLD if acting else RED

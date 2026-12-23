@@ -36,6 +36,11 @@ if target.exists():
 try:
     stage.rename(target)
     check(target)
+    with tempfile.TemporaryDirectory(prefix="CRouge-portable-", dir=target.parent) as tmp:
+        portable = Path(tmp)/"独立副本"
+        shutil.copytree(target,portable)
+        check(portable)
+    print("PORTABLE_PASS", tmp, "removed", not Path(tmp).exists())
 except BaseException:
     if target.exists():
         target.rename(stage)

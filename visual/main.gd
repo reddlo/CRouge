@@ -448,7 +448,9 @@ func page_starts(rows,first,full_height,last_height,tighten):
 
 func write_story(blocks):
 	reading = preload("reading.gd").new(self)
-	weight = ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
+	weight = rect(layer,659,97,96,46,Color("221f1eed"))
+	ornament(weight,"icon_weight",4,3,40,40,Color.TRANSPARENT)
+	label(weight,"秤砣",49,10,46,16,GOLD)
 	read_next = button(layer,"1.    继续阅读",809,650,432,46,turn_page.bind(1))
 	pages.clear()
 	story = put(layer,Control.new(),809,85,434,menu.position.y-144)
@@ -591,6 +593,20 @@ func ornament(parent,id,x,y,w,h,fallback):
 		return rect(parent,x,y,w,h,fallback)
 	var node := TextureRect.new()
 	node.texture = texture
+	if id.begins_with("icon_"):
+		node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if id=="icon_knot":
+		var pad = put(parent,Panel.new(),x,y,w,h)
+		var edge := StyleBoxFlat.new()
+		edge.bg_color = Color("b39974")
+		edge.set_corner_radius_all(15)
+		pad.add_theme_stylebox_override("panel",edge)
+		pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		x += 2
+		y += 2
+		w -= 4
+		h -= 4
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if id == "ui_brush_divider":

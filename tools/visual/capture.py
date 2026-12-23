@@ -36,6 +36,19 @@ def isolated(cwd, args):
     if not before or observed != {before} or after != before or win32process.GetExitCodeProcess(proc):
         raise RuntimeError('foreground changed or process failed')
 
+def overview(folder):
+    from PIL import Image, ImageDraw
+    files = sorted(folder.glob('*.png'))
+    for start in range(0,len(files),12):
+        sheet = Image.new("RGB",(1440,1200),"#191717")
+        draw = ImageDraw.Draw(sheet)
+        for i,path in enumerate(files[start:start+12]):
+            x,y = i%3*480,i//3*300
+            with Image.open(path) as im:
+                sheet.paste(im.resize((480,270),Image.Resampling.LANCZOS),(x,y))
+            draw.text((x+8,y+276),path.stem,fill="#f1d59a")
+        sheet.save(folder/f"overview_{start//12+1:02}.jpg", quality=92)
+
 if __name__ == '__main__':
     out.mkdir(exist_ok=True)
     isolated(root, [engine, '--audio-driver', 'Dummy', '--resolution', '320x180', '--quit-after', '12',
@@ -45,18 +58,24 @@ if __name__ == '__main__':
         from PIL import Image
         width, height = map(int,sys.argv[1].split("x"))
         profile = '--profile-run' in sys.argv
-        folder = out / ('performance' if profile else 'paint') / sys.argv[1]
+        final = '--final' in sys.argv
+        folder = out / ('performance' if profile else 'final' if final else 'paint') / sys.argv[1]
         folder.mkdir(exist_ok=True, parents=True)
         log = folder/'game.log'
         timing = [] if profile else ['--fixed-fps','60']
         isolated(root, [engine, *timing, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],
-            '--log-file',log,'res://visual/main.tscn','--','--tour',folder,'--profile-run' if profile else '--input-check'])
+            '--log-file',log,'res://visual/main.tscn','--','--tour',folder,'--profile-run' if profile else '--input-check',
+            *(['--gallery'] if final else [])])
         trace = log.read_text(encoding='utf8')
         print(trace)
         expect = ['TOUR_DONE 1','PAGE_PASS']
+        if final:
+            expect.append("GALLERY_PASS 10")
         expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS']
         if any(key not in trace for key in expect) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):
             with Image.open(path) as im:
                 assert im.size == (width,height), im.size
+        if final:
+            overview(folder)
