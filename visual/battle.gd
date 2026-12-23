@@ -1,69 +1,23 @@
 extends Control
-## 一条只读的表现时间轴。每项均来自本屏已结算的事件，可定位到任意一帧。
+## 只渲染当前台词的事件。推进与状态更新由对白页统一驱动。
 const NAMES = {"you":"你","vani":"瓦妮","monk":"修士","kid":"小柯"}
 const ACTIONS = {"block":"挡下","pull":"拉开","stab":"刺向","heal":"包扎"}
 const RED = Color("e05d42")
 const GOLD = Color("e8a33d")
 var ui
-var beats := []
 var cards := {}
-var duration := 0.0
-var elapsed := 0.0
-var index := -1
 var filter
 var caption
 var quote
 var glow
 var arrow := Line2D.new()
-var moments := {}
 var original_positions := {}
 var hit_faces := {}
-var initial_status := {}
+var active := {}
+var elapsed := 0.0
 
 func setup(root):
 	ui = root
-	var enemy := ""
-	for e in ui.game.battle_events:
-		var beat = e.duplicate()
-		var length := .75
-		var sound := ""
-		match e.type:
-			"target":
-				enemy = "弓手" if ui.game.st.step=="slope" else {"scar":"疤脸","maqi":"麻七"}.get(e.hand,"刀手")
-				beat.text = enemy+"  →  "+NAMES[e.who]
-			"act":
-				sound = {"block":"sfx_block","pull":"sfx_pull","heal":"sfx_heal","stab":"sfx_stab"}[e.act]
-				var target = enemy if e.act=="stab" else NAMES.get(e["for"],"")
-				beat.text = NAMES[e.who]+"  ·  "+ACTIONS[e.act]+"  ·  "+target
-				var raw = ui.game.st.pact_text.get(e.pact,"")
-				beat.quote = raw.substr(raw.find("：")+1)
-				if beat.quote != "":
-					length = 2.4
-					if not moments.has("pact_trigger"):
-						moments.pact_trigger = duration+1.25
-			"land":
-				sound = "sfx_strike"
-				beat.fall = int(e.wound)>=ui.Game.R.DOWN
-				beat.text = enemy+"  →  "+NAMES[e.who]+("  ·  倒下" if beat.fall else "  ·  负伤")
-				if not moments.has("strike"):
-					moments.strike = duration+.04
-				if beat.fall:
-					moments.fall = duration+.52
-			"stopped":
-				beat.text = "疤脸停手"
-				sound = "sfx_scar_stop"
-			"cancel":
-				beat.text = "落空"
-			_:
-				continue
-		beat.start = duration
-		beat.length = length
-		beat.sound = sound
-		beats.append(beat)
-		duration += length
-	if beats.is_empty():
-		queue_free()
-		return
 	filter = ui.rect(self,0,0,780,720,Color.WHITE)
 	var shader := Shader.new()
 	shader.code = """
@@ -87,66 +41,76 @@ void fragment(){
 	for id in NAMES:
 		if id in ui.game.st.gone:
 			continue
-		var x := 64+i*174
+		var x := 74+i*180
 		i += 1
-		var slot = ui.rect(self,x,500,130,162,Color("141316ee"))
+		var slot = ui.rect(self,x,562,92,114,Color("14131691"))
 		cards[id] = slot
 		original_positions[id] = slot.position
-		var face = ui.put(slot,ui.Land.new(),21,9,88,110)
+		var face = ui.put(slot,ui.Land.new(),14,4,64,80)
 		face.portrait = id
 		face.picture = ui.media.image("portraits",ui.PORTRAIT[id])
 		face.accent = Color(ui.COLORS[NAMES[id]])
-		ui.label(slot,NAMES[id],0,123,130,20,face.accent).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ui.label(slot,NAMES[id],0,84,92,17,ui.PAPER).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hit_faces[id] = face
-		initial_status[id] = ui.party_status[id].text
+
 	var plaque = ui.rect(self,132,136,516,58,Color("141316ed"))
 	caption = ui.label(plaque,"",0,11,516,23,GOLD)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quote = ui.rect(self,44,266,692,124,Color("141316dd"))
 	glow = ui.label(quote,"",20,18,652,26,GOLD)
 	glow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if ui.settings.motion:
-		seek(0,true)
-	else:
-		var played := {}
-		for event in beats:
-			for sound in ["sfx_pact_trigger" if event.get("quote","")!="" else "",event.sound,"sfx_fall" if event.get("fall",false) else ""]:
-				if sound != "" and not played.has(sound):
-					ui.media.delayed_cue(self,sound,.14*played.size())
-					played[sound] = true
-		finish()
 
-func _process(delta):
-	seek(elapsed+delta,true)
+func balanced(text: String) -> String:
+	var font = ui.theme.default_font
+	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x <= 642:
+		return text
+	var split := 0
+	var best := INF
+	for i in range(3,text.length()-2):
+		if text[i] in "。，、！？：；」…）" or text[i-1] in "（「":
+			continue
+		var left = font.get_string_size(text.left(i),HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
+		var right = font.get_string_size(text.substr(i),HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
+		var cost = absf(left-right)+(0 if text[i-1] in "。，！？" else 90)
+		if maxf(left,right) <= 642 and cost < best:
+			split = i
+			best = cost
+	return text.insert(split,"\n") if split else text
 
-func finish():
-	set_process(false)
-	if beats.is_empty():
-		return
-	seek(duration,false)
-
-func seek(time: float,audible := false):
-	elapsed = minf(time,duration)
-	var n := beats.size()-1
-	while n>0 and elapsed<beats[n].start:
-		n -= 1
-	var b = beats[n]
-	var t: float = elapsed-b.start
-	var slow: bool = b.get("quote","")!=""
-	if n!=index:
-		index = n
-		caption.text = b.text
-		if audible:
-			if slow:
-				ui.media.cue("sfx_pact_trigger")
-			if b.sound!="":
-				ui.media.cue(b.sound)
-			if b.get("fall",false):
+func begin(event: Dictionary, audible: bool):
+	active = event
+	var sound := ""
+	var enemy = event.enemy
+	match event.type:
+		"target":
+			caption.text = enemy+"  →  "+NAMES[event.who]
+		"act","replay":
+			var target = enemy if event.act=="stab" else NAMES[event["for"]]
+			caption.text = NAMES[event.who]+"  ·  "+ACTIONS[event.act]+"  ·  "+target
+			if event.type=="replay":
+				sound = "sfx_pact_trigger"
+				glow.text = balanced(event.text.trim_prefix("——"))
+				quote.size.y = glow.get_minimum_size().y+36
+				quote.position.y = 340-quote.size.y/2
+			else:
+				sound = {"block":"sfx_block","pull":"sfx_pull","heal":"sfx_heal","stab":"sfx_stab"}[event.act]
+		"land":
+			sound = "sfx_strike"
+			caption.text = enemy+"  →  "+NAMES[event.who]+("  ·  倒下" if event.fall else "  ·  负伤")
+			if audible and event.fall:
 				ui.media.cue("sfx_fall")
-		if slow:
-			glow.text = "「"+b.quote+"」"
-			quote.size.y = glow.get_minimum_size().y+36
-			quote.position.y = 340-quote.size.y/2
+		"cancel":
+			caption.text = "落空"
+		"stopped":
+			caption.text = "疤脸停手"
+			sound = "sfx_scar_stop"
+	if audible and sound!="":
+		ui.media.cue(sound)
+
+func draw_beat(t: float):
+	elapsed = t
+	var b = active
+	var slow: bool = b.type=="replay"
 	var amount := smoothstep(0,.3,t)*(1-smoothstep(1.9,2.4,t)) if slow else 0.0
 	quote.modulate.a = amount
 	filter.material.set_shader_parameter("slow",amount)
@@ -156,43 +120,33 @@ func seek(time: float,audible := false):
 	for id in cards:
 		cards[id].get_child(1).add_theme_color_override("font_color",Color(ui.COLORS[NAMES[id]]))
 		cards[id].position = original_positions[id]
-		cards[id].color = Color("141316ee")
-		var down := 0.0
-		var status = initial_status[id]
-		for event in beats:
-			if event.start>elapsed:
-				break
-			if event.type=="land" and event.who==id:
-				status = "倒下" if event.fall else "带伤"
-			if event.get("act","")=="heal" and event["for"]==id:
-				status = ""
-			if event.get("fall",false) and event.who==id:
-				down = pow(clampf((elapsed-event.start)/.4,0,1),2)
-		ui.party_status[id].text = status
+		cards[id].color = Color("14131691")
+		var status = ui.party_status[id].text
+		var down := 1.0 if status=="倒下" else 0.0
+		if b.get("fall",false) and b.who==id:
+			down = pow(clampf(t/.4,0,1),2)
+			ui.party_faces[id].set_condition(.8*down,1-.4*down)
 		hit_faces[id].modulate = Color.WHITE
-		for face in [ui.party_faces[id],hit_faces[id]]:
-			face.set_condition(.8*down,lerpf(.85 if status=="带伤" else 1.0,.6,down),status=="带伤")
-		cards[id].position.y += down*34
+		hit_faces[id].set_condition(.8*down,lerpf(.85 if status=="带伤" else 1.0,.6,down),status=="带伤")
+		cards[id].position.y += down*24
 		cards[id].rotation = down*.09
 	arrow.clear_points()
 	if b.has("who") and cards.has(b.who):
 		var slot = cards[b.who]
-		var acting: bool = b.type=="act"
+		var acting: bool = b.type in ["act","replay"]
 		var color := GOLD if acting else RED
 		var phase := clampf(t*(.25 if slow else 1.0)/.6,0,1)
-		slot.position.y -= sin(phase*PI)*48
-		slot.color = Color("141316ee").lerp(color,.24)
+		slot.position.y -= sin(phase*PI)*32
+		slot.color = Color("14131691").lerp(color,.24)
 		slot.get_child(1).add_theme_color_override("font_color",ui.PAPER)
 		if hit:
 			hit_faces[b.who].modulate += Color(1,.2,.1,0)*(1-smoothstep(0,.22,t))
 		var start := Vector2(390,195)
-		var end: Vector2 = slot.position+Vector2(65,0)
+		var end: Vector2 = slot.position+Vector2(46,0)
 		if acting:
 			start = end
-			end = Vector2(390,195) if b.act=="stab" else cards.get(b["for"],slot).position+Vector2(65,0)
+			end = Vector2(390,195) if b.act=="stab" else cards.get(b["for"],slot).position+Vector2(46,0)
 		arrow.default_color = color
 		var tip := start.lerp(end,.6+.4*smoothstep(0,.4,phase) if acting else 1.0)
 		var dir := (start-tip).normalized()*16
 		arrow.points = PackedVector2Array([start,tip,tip+dir.rotated(.5),tip,tip+dir.rotated(-.5)])
-	if elapsed>=duration:
-		set_process(false)

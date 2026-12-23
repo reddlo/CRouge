@@ -34,7 +34,12 @@ var party_status := {}
 var checking_input := false
 var previous_art
 var selecting := false
-var cues: Tween
+var reading
+var weight
+var wallet_text
+var debt_box
+var read_next
+var party_marks := {}
 var story: Control
 var pages := []
 var page := 0
@@ -185,28 +190,22 @@ func persist():
 
 func choose(num):
 	var count = game.st.pact_order
-	var money = game.st.money
 	if game.choose(num) != "":
 		return
 	formed = game.st.pact_order > count
-	var spent = money-game.st.money
 	record.choices.append(num)
 	persist()
 	render()
-	for i in spent:
-		media.delayed_cue(layer,"sfx_coin",i*.12)
 
 func title():
 	game = null
 	render()
 
 func skip():
-	if is_instance_valid(battle):
-		battle.finish()
+	if reading:
+		reading.finish()
 	if drift and drift.is_valid():
 		drift.kill()
-	if cues and cues.is_valid():
-		cues.kill()
 	if animation and animation.is_running():
 		animation.pause()
 		animation.custom_step(100)
@@ -252,7 +251,11 @@ func _input(event):
 		var n = event.keycode - KEY_0
 		if event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
 			n = event.keycode - KEY_KP_0
-		if shortcuts.has(n):
+		if game and more.visible and (n==1 or event.keycode in [KEY_ENTER,KEY_SPACE]):
+			turn_page(1)
+		elif game and more.visible and n>=0 and n<=9:
+			return
+		elif shortcuts.has(n):
 			activate(shortcuts[n])
 		elif event.keycode in [KEY_ENTER,KEY_SPACE] and shortcuts.size() == 1:
 			activate(shortcuts.values()[0])
@@ -309,8 +312,7 @@ func render():
 	battle = null
 	party_faces.clear()
 	shortcuts.clear()
-	cues = create_tween().set_parallel()
-	cues.tween_interval(.01)
+	reading = null
 	layer = rect(self,0,0,1280,720,Color("201e1c"))
 	animation = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	animation.tween_interval(.01)
@@ -346,9 +348,6 @@ func render():
 	write_story(blocks)
 	if game.st.step == "summary":
 		media.cue("sfx_ending_sting")
-	if not game.battle_events.is_empty():
-		battle = put(layer,preload("battle.gd").new(),0,0,780,720)
-		battle.setup(self)
 	if formed:
 		var seal = ornament(layer,"ui_card_bg",240,616,300,60,Color("221f1e"))
 		ornament(seal,"icon_pact",18,8,44,44,Color.TRANSPARENT)
@@ -393,14 +392,21 @@ func choices(opts,prompt):
 	menu.position.y = 702-menu.size.y
 	rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
 
+func _process(delta):
+	if reading and not modal:
+		reading.advance(delta)
+
 func write_story(blocks):
+	reading = preload("reading.gd").new(self)
+	weight = ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
+	read_next = button(layer,"1.    继续阅读",809,650,432,46,turn_page.bind(1))
 	pages.clear()
 	story = put(layer,Control.new(),809,85,434,menu.position.y-144)
 	story.clip_contents = true
 	var body = put(story,Control.new(),0,0,434,story.size.y)
 	var rows := []
 	var y := 0.0
-	var delay := 0.0
+	var number := -1
 	var last_who := ""
 	var summary: bool = game.st.step == "summary"
 	var history = game.journal().duplicate()
@@ -420,11 +426,12 @@ func write_story(blocks):
 	var current_row := rows.size()
 	for block in blocks:
 		for raw in block:
+			number += 1
 			var line := str(raw).strip_edges()
 			if line == "":
 				continue
 			var who := line.get_slice("：",0)
-			rows.append([y,body.get_child_count()])
+			rows.append([y,body.get_child_count(),number])
 			var row_top := y
 			var inset := 0
 			var color := MUTED
@@ -438,48 +445,29 @@ func write_story(blocks):
 				face.picture = media.image("portraits",PORTRAIT.get(face.portrait,""))
 				if not face.picture and not COLORS.has(who):
 					face.hide()
-				reveal(face,delay)
 				inset = 84 if face.visible else 0
 				var name_tag = label(body,who,inset,y,360,16,face.accent)
-				reveal(name_tag,delay)
 				y += name_tag.size.y+1
 				line = line.trim_prefix(who+"：")
 				color = PAPER
 			last_who = who
 			if line.begins_with("——「"):
 				color = GOLD
-			var heading: bool = summary and delay==0
+			var heading: bool = summary and number==0
 			var card = null
 			if summary and not heading:
 				card = ornament(body,"ui_card_bg",0,y,430,50,Color("221f1e"))
 				inset += 10
 				y += 6
-				reveal(card,delay)
 			var words = label(body,line,inset,y,431-inset*2 if card else 431-inset,34 if heading else 18,Color("f2e3b3") if heading else color)
 			if card:
 				card.size.y = words.size.y+12
 				y += 6
-			if heading and settings.motion:
-				words.modulate.a = 0
-				animation.tween_property(words,"modulate:a",1.0,1.5)
-			else:
-				reveal(words,delay)
-			if settings.motion or delay==0:
-				cues.tween_callback(media.cue.bind("sfx_line")).set_delay(delay)
-			if "结" in line and ("绳" in line or "解开" in line or "打了" in line):
-				cues.tween_callback(media.cue.bind("sfx_knot")).set_delay(delay if settings.motion else 0)
-			if "敷" in line or "包扎" in line or "抹药" in line:
-				cues.tween_callback(media.cue.bind("sfx_heal")).set_delay(delay if settings.motion else 0)
-			if "数出" in line and "铜子" in line:
-				for i in game.st.money:
-					cues.tween_callback(media.cue.bind("sfx_coin")).set_delay((delay if settings.motion else 0)+.12*i)
-			if "秤砣" in line:
-				ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
+			reading.register(number,line,heading)
 			y += words.size.y
 			if inset:
 				y = maxf(y,row_top+90)
 			y += 10
-			delay += (1.95 if heading else .30) if summary else .14
 	rows.append([y,body.get_child_count()])
 	var top := 0.0
 	page = 0
@@ -488,11 +476,18 @@ func write_story(blocks):
 		if i==0 or i==current_row or rows[i+1][0]-top-10 > story.size.y:
 			top = rows[i][0]
 			var sheet = put(story,Control.new(),0,-top,434,story.size.y+top)
+			sheet.set_meta("lines",[])
 			pages.append(sheet)
 			if i == current_row:
 				page = pages.size()-1
+		var info = reading.lines[rows[i][2]] if i>=current_row else null
+		if info:
+			pages.back().get_meta("lines").append(info)
 		for j in range(rows[i][1],rows[i+1][1]):
 			children[j].reparent(pages.back(),false)
+			if info:
+				children[j].set_meta("home",children[j].position.y)
+				info.nodes.append(children[j])
 	body.queue_free()
 	var bottom = story.position.y+story.size.y+3
 	earlier = button(layer,"上一页",809,bottom,94,35,turn_page.bind(-1))
@@ -505,7 +500,7 @@ func turn_page(delta):
 	skip()
 	page = clampi(page+delta,0,maxi(0,pages.size()-1))
 	display_page()
-	if settings.motion and pages:
+	if settings.motion and pages and not reading.rows.any(func(row): return not row.event.is_empty()):
 		var sheet = pages[page]
 		var y = sheet.position.y
 		animation = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
@@ -517,6 +512,9 @@ func display_page():
 		pages[i].visible = i==page
 	earlier.visible = page>0
 	more.visible = page+1<pages.size()
+	menu.visible = not more.visible
+	read_next.visible = more.visible
+	reading.start(pages[page])
 	page_number.text = "%d  /  %d" % [page+1,pages.size()] if pages.size()>1 else ""
 
 func ornament(parent,id,x,y,w,h,fallback):
@@ -587,29 +585,37 @@ func party():
 	var x := 24
 	for who in ["你","瓦妮","修士","小柯"]:
 		var id = PEOPLE[who]
-		var wound = game.st.wound[id]
-		var absent = id in game.st.gone
-		var status := "离队" if absent else ("倒下" if wound >= Game.R.DOWN else ("带伤" if wound else ""))
 		var strip = rect(layer,x,24,126,62,Color("141316da"))
 		var face = put(strip,Land.new(),5,4,44,54)
 		party_faces[id] = face
 		face.portrait = id
 		face.accent = Color(COLORS[who])
 		face.picture = media.image("portraits",PORTRAIT[id])
-		label(strip,who,58,4,66,17,Color("7d7466") if absent else PAPER)
-		party_status[id] = label(strip,status,58,31,66,15,MUTED if absent else Color("ed9774"))
-		if status != "":
-			if absent:
-				face.set_condition(1,.45)
-			elif wound >= Game.R.DOWN:
-				face.set_condition(.8,.6)
-			else:
-				face.set_condition(0,.85,true)
-			rect(strip,0,0,3,62,MUTED if absent else Color("a24d39"))
+		label(strip,who,58,4,66,17,PAPER)
+		party_status[id] = label(strip,"",58,31,66,15,Color("ed9774"))
+		party_marks[id] = rect(strip,0,0,3,62,Color("a24d39"))
 		x += 131
 	var wallet = rect(layer,570,24,186,62,Color("141316da"))
 	ornament(wallet,"icon_coin",4,15,32,32,Color.TRANSPARENT)
-	label(wallet,"%d 铜子" % game.st.money,36,18,96,16,GOLD)
-	if game.st.debt:
-		ornament(wallet,"icon_knot",103,16,30,30,Color.TRANSPARENT)
-		label(wallet,"欠账",135,18,48,16)
+	wallet_text = label(wallet,"",36,18,96,16,GOLD)
+	debt_box = put(wallet,Control.new(),103,0,80,62)
+	ornament(debt_box,"icon_knot",0,16,30,30,Color.TRANSPARENT)
+	label(debt_box,"欠账",32,18,48,16)
+
+func apply_view(view):
+	wallet_text.text = "%d 铜子" % view.money if view.money>=0 else "—"
+	debt_box.visible = view.debt
+	for id in party_faces:
+		var wound = view.wound[id]
+		var absent = id in view.gone
+		party_status[id].text = "离队" if absent else ("倒下" if wound >= Game.R.DOWN else ("带伤" if wound else ""))
+		party_marks[id].visible = absent or wound>0
+		var face = party_faces[id]
+		if absent:
+			face.set_condition(1,.45)
+		elif wound >= Game.R.DOWN:
+			face.set_condition(.8,.6)
+		elif wound:
+			face.set_condition(0,.85,true)
+		else:
+			face.set_condition(0,1)

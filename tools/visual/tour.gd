@@ -67,26 +67,11 @@ func run(root):
 		var sit = Profile.from_seed(n).sit
 		if seen.has(sit):
 			continue
-		ui.settings.motion = output == "" and seen.size()%2 == 0
+		ui.settings.motion = output!="" or seen.size()%2==0
 		ui.new_game(n)
 		for turn in 120:
 			var step = ui.game.st.step
-			await capture(step)
-			if output != "" and is_instance_valid(ui.battle):
-				for key in ui.battle.moments:
-					ui.battle.seek(ui.battle.moments[key])
-					await RenderingServer.frame_post_draw
-					var snap = ui.get_viewport().get_texture().get_image()
-					var err = snap.save_png(output.path_join("%02d_%s_%s.png" % [serial-1,step,key]))
-					assert(err == OK)
-					print("MOMENT ",step," ",key)
-			if output != "" and step == "n1_fire":
-				var start_page = ui.page
-				assert(ui.more.visible)
-				click(ui.more.get_global_rect().get_center())
-				await ui.get_tree().process_frame
-				assert(ui.page==start_page+1)
-				print("PAGE_PASS")
+			await read_scene(step)
 			if turn == 2:
 				var original = ui.game.current()
 				ui.title()
@@ -97,6 +82,7 @@ func run(root):
 				print("PASS ",sit," seed=",n," choices=",turn," pacts=",ui.game.st.pact_order," outcome=",ui.game.st.outcome)
 				seen[sit] = true
 				break
+			ui.settings.motion = output!="" or seen.size()%2==0
 			var number = ui.game.option_nums()[pick(seen.size(),turn)]
 			if turn%2 == 0:
 				var keys = ui.shortcuts.keys()
@@ -143,10 +129,18 @@ func input_check():
 	assert(not ui.animation.is_running())
 	print("SKIP_PASS")
 	await ui.get_tree().process_frame
+	while ui.more.visible:
+		click(Vector2(984,670))
+		await ui.get_tree().process_frame
+		assert(ui.game.st.step=="pro")
 	click(Vector2(984,670))
 	await ui.get_tree().create_timer(.4).timeout
 	assert(ui.game.st.step=="inn")
 	print("CLICK_PASS")
+	while ui.more.visible:
+		keypress(KEY_1)
+		await ui.get_tree().process_frame
+		assert(ui.game.st.step=="inn")
 	keypress(KEY_2)
 	await ui.get_tree().create_timer(.4).timeout
 	assert(ui.game.st.step=="inn_res" and ui.game.st.inn=="room")
@@ -166,3 +160,60 @@ func input_check():
 	keypress(KEY_ESCAPE)
 	assert(not ui.modal)
 	print("INPUT_PASS ",size," fullscreen on/off")
+
+func read_scene(step):
+	var first = true
+	var recorded := {}
+	var start = ui.page
+	while true:
+		var page_at_start = ui.page
+		if output != "":
+			while not ui.reading.done:
+				await RenderingServer.frame_post_draw
+				var stage = ui.battle
+				if not is_instance_valid(stage) or stage.active.is_empty():
+					continue
+				var beat = stage.active
+				var tag := ""
+				if beat.type=="replay" and stage.elapsed>=1.1:
+					tag = "pact_trigger"
+				if beat.type=="land" and stage.elapsed<.10:
+					tag = "strike"
+				if beat.fall and stage.elapsed>=.46:
+					tag = "fall"
+				if tag=="" or recorded.has(tag):
+					continue
+				var row = ui.reading.rows[ui.reading.cursor]
+				assert(row.number==beat.line)
+				assert(row.nodes.back().is_visible_in_tree() and row.nodes.back().modulate.a==1.0)
+				if step=="ferry":
+					if tag=="pact_trigger":
+						assert(ui.party_status.vani.text!="倒下")
+						assert(stage.quote.modulate.a>.95)
+					else:
+						assert(ui.party_status.vani.text=="倒下")
+				var image = ui.get_viewport().get_texture().get_image()
+				var file = "%02d_%s_%s.png" % [serial if first else serial-1,step,tag]
+				var err = image.save_png(output.path_join(file))
+				assert(err==OK)
+				recorded[tag] = true
+				print("MOMENT ",step," ",tag," page=",ui.page+1," line=",beat.line," t=",stage.elapsed," V=",ui.party_status.vani.text," text=",row.text)
+		if first:
+			await capture(step)
+			first = false
+		if not ui.more.visible:
+			break
+		assert(not ui.menu.visible)
+		if output != "" and step=="ferry":
+			assert(ui.party_status.vani.text!="倒下")
+			print("BEFORE_FERRY page=",ui.page+1," V=",ui.party_status.vani.text)
+		if (ui.page-start)%2==0:
+			keypress(KEY_1)
+		else:
+			click(ui.read_next.get_global_rect().get_center())
+		await ui.get_tree().process_frame
+		assert(ui.page==page_at_start+1 and ui.game.st.step==step)
+	assert(ui.menu.visible)
+	if output!="" and step=="n1_fire":
+		assert(ui.page>start)
+		print("PAGE_PASS")
