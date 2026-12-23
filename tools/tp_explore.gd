@@ -9,7 +9,7 @@ const P := preload("res://scripts/tp/tp_profile.gd")
 const T := preload("res://scripts/tp/tp_text.gd")
 
 const FULL_MEMORY := {"facts": ["V2", "V3", "E2", "E3", "K1", "K3"],
-	"misreadings": ["monk:债", "vani:留", "vani:别", "kid:留", "kid:别"]}
+	"misreadings": ["monk:债", "monk:别", "vani:债", "vani:留", "vani:别", "kid:留", "kid:别"]}
 
 ## 玩家还不知道时不该出现的词：词 → 需要的条件。
 const GATED := {
@@ -110,7 +110,7 @@ func _dfs(g) -> void:
 		return
 	for i in opts.size():
 		var id := str(opts[i]["id"])
-		if id.begins_with("g") and id != "gskip" and (g.st["step"] in ["n2_open2", "n2_bed"]):
+		if id.begins_with("g") and id != "gskip" and str(opts[-1]["id"]) == "gskip":
 			continue
 		var c = _clone(g)
 		var err: String = c.choose(i + 1)
@@ -138,10 +138,10 @@ func _check_screen(g) -> void:
 	for p in ["vani", "monk", "kid"]:
 		if p in st["gone"] and str(st["step"]) in ["n2_fire", "talk"] and text.contains(T.name_of(p) + "："):
 			_fail(g, "离队的%s还在说话" % T.name_of(p))
-	# 推断节奏：第一夜开谈之前 2 种；第二夜谈话之前只剩 1 种。
-	if st["step"] == "n1_past" and g.candidates().size() != 2:
+	# 推断节奏：第一夜开谈之前至少 2 种；第二夜一开场，已见的两处线索合起来只剩 1 种。
+	if st["step"] == "n1_past" and g.candidates().size() < 2:
 		res["pre_n1_bad"] = int(res["pre_n1_bad"]) + 1
-	if st["step"] == "n2_fire" and g.candidates().size() != 1:
+	if st["step"] == "n2_open" and g.candidates().size() != 1:
 		res["pre_n2_bad"] = int(res["pre_n2_bad"]) + 1
 
 
@@ -209,7 +209,7 @@ func _sample(g0, n: int, salt: int) -> void:
 				_fail(g, "没有选项")
 				break
 			var pick := rng.randi_range(1, opts.size())
-			if g.st["step"] in ["n2_open2", "n2_bed"]:
+			if str(opts[0]["id"]).begins_with("g") and str(opts[-1]["id"]) == "gskip":
 				pick = opts.size()
 			labels.append(str(opts[pick - 1]["label"]))
 			var err: String = g.choose(pick)

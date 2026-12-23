@@ -5,6 +5,7 @@ extends RefCounted
 const R := preload("res://scripts/tp/tp_rules.gd")
 const T := preload("res://scripts/tp/tp_text.gd")
 const Talk := preload("res://scripts/tp/tp_talk.gd")
+const Clues := preload("res://scripts/tp/tp_clues.gd")
 
 const COMPANIONS := ["vani", "monk", "kid"]
 
@@ -93,8 +94,6 @@ static func _memory_line(g, e: Dictionary) -> String:
 	match str(e["kind"]):
 		"saved":
 			var of: String = e["of"]
-			if of == "monk" and e["by"] == "kid" and bool(st["debt"]):
-				return T.one("mem.saved.monk_debt")
 			return T.one("mem.saved." + of)
 		"no_turn":
 			return T.one("mem.no_turn." + str(e["of"]))
@@ -174,9 +173,8 @@ static func slope_after(g) -> void:
 	var st: Dictionary = g.st
 	var down: Array = st["slope_battle"]["down"]
 	g.say("slope.won" if bool(st["slope_won"]) else "slope.retreat")
-	if g.split() == 2 and g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
-		if str(st["profile"]["plan"]) == "slope" or not st["shown"].has("vani_count"):
-			g.tell("vani_count", "tell.vani_count", [2], true)
+	if g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
+		Clues.show_at(g, "slope")
 	if "kid" in down:
 		if g.present("vani") and int(st["slope_battle"]["wound"]["vani"]) < R.DOWN:
 			g.say("slope.kid_down_carry")
@@ -185,16 +183,10 @@ static func slope_after(g) -> void:
 			g.add("slope.weight_out")
 			g.learn("K3")
 	if bool(st["slope_won"]):
-		# 倒下不等于不在：背回来的人也听得见（world.md 4.3）。
+		# 倒下不等于不在：背回来的人也听得见（world.md 4.3）。背「留」的人只有一点反应，并不想通。
 		g.say("slope.woman")
 		st["known"]["scar_b"] = true
-		var who: String = g.holder_of("留")
-		if g.present(who) and not bool(st["resolved"][who]):
-			var k := "slope.woman." + who
-			if who == "kid" and "kid" in down:
-				k = "slope.woman.kid_down"
-			g.add(k)
-			g.resolve(who, "slope")
+		Clues.meet(g, "slope")
 	_spontaneous(g)
 
 
@@ -240,6 +232,7 @@ static func aftercare_slope(g) -> void:
 
 
 ## 第二夜开场：瓦妮讨债（她在石坡救过谁、自发还没用掉）。
+## 讨的是小柯时，先让玩家看清他要许下什么、明天会怎样，再由玩家决定：由他许、你替他担、占掉今晚去跟她商量。
 static func debt_call(g) -> void:
 	var st: Dictionary = g.st
 	if st["spont"].has("vani") or not g.present("vani"):
@@ -248,14 +241,45 @@ static func debt_call(g) -> void:
 		if s[0] != "vani" or not g.present(s[1]):
 			continue
 		var x: String = s[1]
-		var d := {"who": x, "target": "vani", "when": "targeted", "act": "block", "times": "once"}
-		if x != "you" and R.refusal(x, "block", "vani", Talk.refusal_ctx(g)) != "":
-			continue
 		st["spont"]["vani"] = "debt"
-		g.say("n2.debt", {"who": x})
-		g.add("n2.debt." + x)
-		Talk.add_pact(g, "debt_" + x, d, T.one("n2.debt." + x))
+		if x == "you":
+			g.say("n2.debt.you")
+			Talk.add_pact(g, "debt_you", {"who": "you", "target": "vani", "when": "targeted", "act": "block", "times": "once"},
+				T.one("n2.debt.you"))
+			return
+		if R.refusal(x, "block", "vani", Talk.refusal_ctx(g)) != "":
+			return
+		st["debt_pending"] = x
 		return
+
+
+static func debt_options(g) -> void:
+	g.say("n2.debt.warn")
+	g.add("n2.debt.warn2")
+	g.opt("debt:let", T.one("opt.debt.let"))
+	g.opt("debt:me", T.one("opt.debt.me"))
+	g.opt("debt:talk", T.one("opt.debt.talk"))
+
+
+static func debt_choose(g, how: String) -> void:
+	var st: Dictionary = g.st
+	var x: String = st["debt_pending"]
+	st["debt_pending"] = ""
+	g._screen()
+	match how:
+		"let":
+			g.say("n2.debt.let")
+			var d := {"who": x, "target": "vani", "when": "targeted", "act": "block", "times": "once"}
+			g.add("pact.ok", {"card": Talk.card_text(d)})
+			Talk.add_pact(g, "debt_" + x, d, T.one("n2.debt.let"))
+		"me":
+			g.say("n2.debt.me")
+			var d2 := {"who": "you", "target": "vani", "when": "targeted", "act": "block", "times": "once"}
+			g.add("pact.ok", {"card": Talk.card_text(d2)})
+			Talk.add_pact(g, "debt_you", d2, T.one("n2.debt.you"))
+		"talk":
+			g.say("n2.debt.talk")
+			st["night_used"] = true
 
 
 # ---------- 渡口 ----------
@@ -539,18 +563,21 @@ static func _why(g, p: String) -> String:
 	if bool(st["resolved"][p]):
 		return T.one("why.turn")
 	var parts: Array = [T.one("why.unresolved")]
-	match g.seg_of(p):
-		"债":
-			if str(st["inn"]) != "wall":
-				parts.append(T.one("why.wall"))
-		"留":
-			if not bool(st["slope_won"]):
-				parts.append(T.one("why.slope"))
-		"别":
-			if not bool(st["soup"]):
-				parts.append(T.one("why.soup"))
+	var item: String = {"债": "wall", "留": "slope", "别": "soup"}[g.seg_of(p)]
+	var holder_of_item := ""
+	for q in st["wrong_told"]:
+		if st["wrong_told"][q] == item:
+			holder_of_item = q
+	if holder_of_item != "":
+		parts.append(T.one("why.item_other", {"who": holder_of_item}))
+	elif item in st["items"]:
+		parts.append(T.one("why.item_unsaid"))
+	elif not item in st["items_used"]:
+		parts.append(T.one({"wall": "why.wall", "slope": "why.slope", "soup": "why.soup"}[item]))
+	if st["wrong_told"].has(p):
+		parts.append(T.one("why.item_wrong", {"who": p}))
 	var tried := str(st["tried"].get(p, ""))
-	if bool(st["deepened"].get(p, false)):
+	if str(st["tried"].get(p, "")) == "bad":
 		parts.append(T.one("why.bad"))
 	elif tried == "miss":
 		parts.append(T.one("why.miss"))

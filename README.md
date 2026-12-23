@@ -90,7 +90,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/play_text.ps1 new my_r
 
 - 三名同伴：瓦妮、修士、小柯。
 - 一种处境：combat.md 第 8 节 B，小柯带伤、3 个铜子、渡口疤脸点名。
-- 两种分法，由种子决定。
+- 三种分法（①修士债、瓦妮留、小柯别；②修士债、小柯留、瓦妮别；④瓦妮债、小柯留、修士别），由种子决定。
+- 原型里的试验规则：碰到契机时背的人只有一点反应，并不想通；你听到的那件事要自己说给对的人听。说对了他想通，说错了他照自己的误会听进去。详见 `scripts/tp/tp_clues.gd` 开头。
 - 从驿站走到结尾，一整局。
 
 设计依据是 `docs/design/` 下的 world、combat、characters、campfire-web。
@@ -139,7 +140,7 @@ tools/tp.sh forget  [--memory 记忆.json]      # 清空跨局记忆
 ### 检查（headless）
 
 ```sh
-tools/tp_check.sh     # 约半分钟
+tools/tp_check.sh     # 约一分钟
 ```
 
 同时跑这几项：
@@ -148,7 +149,7 @@ tools/tp_check.sh     # 约半分钟
 - 旧原型测试；
 - 取样：每个设定随机走 1500 局；
 - 找路：深度优先找说齐与不死人的走法；
-- 推断检查。
+- 自动玩家对照：推断对、推断错、乱选、照抄，以及只按单条表现字面猜的命中率（`tools/tp_bots.gd`）。
 
 ## 旧原型：网格战斗
 

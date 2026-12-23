@@ -7,6 +7,7 @@ const T := preload("res://scripts/tp/tp_text.gd")
 const P := preload("res://scripts/tp/tp_profile.gd")
 const Talk := preload("res://scripts/tp/tp_talk.gd")
 const Fight := preload("res://scripts/tp/tp_fight.gd")
+const Clues := preload("res://scripts/tp/tp_clues.gd")
 
 const SCEN_PATH := "res://data/tp/scenario.json"
 const SEG_KEY := {"债": "debt", "留": "stay", "别": "go"}
@@ -51,6 +52,7 @@ func _init_state(seed: int, memory: Dictionary, profile: Dictionary) -> void:
 		"seen": [], "shown": {}, "talk": {}, "night": 0,
 		"guess": {"1": "", "2": ""}, "soup": false, "ferry": {}, "outcome": "",
 		"learned": [], "misread_seen": [], "shout": "",
+		"items": [], "items_used": [], "wrong_told": {}, "tell_ctx": {}, "night_used": false, "debt_pending": "",
 	}
 	_go("pro")
 
@@ -158,7 +160,7 @@ func tell(id: String, key: String, cons: Array, as_add := false) -> void:
 
 
 func candidates() -> Array:
-	var c := [1, 2]
+	var c := [1, 2, 4]
 	for s in st["seen"]:
 		c = c.filter(func(x): return x in s["cons"])
 	return c
@@ -198,8 +200,6 @@ func resolve(who: String, how: String) -> void:
 		return
 	st["resolved"][who] = true
 	st["how"][who] = how
-	if who != "monk":
-		st["seen"].append({"id": "resolve_" + who, "step": st["step"], "cons": [split()]})
 	var m := "%s:%s" % [who, seg_of(who)]
 	if not m in st["misread_seen"]:
 		st["misread_seen"].append(m)
@@ -227,7 +227,7 @@ func _build(step: String) -> void:
 			match str(st["inn"]):
 				"wall":
 					say("inn.wall")
-					resolve("monk", "wall")
+					Clues.meet(self, "wall")
 				"room":
 					say("inn.room")
 					learn("E3")
@@ -243,11 +243,8 @@ func _build(step: String) -> void:
 			opt("3", T.one("road.opt.3"))
 		"road_res":
 			_screen()
-			var b := int(st["bread"])
-			say("road.bread.%d" % b)
-			if b != 2:
-				st["seen"].append({"id": "monk_bread", "step": "road", "cons": [1, 2]})
-			_road_yi()
+			say("road.bread.%d" % int(st["bread"]))
+			Clues.show_at(self, "bread")
 		"ditch":
 			_screen("泥沟")
 			say("ditch.open")
@@ -275,7 +272,7 @@ func _build(step: String) -> void:
 			if int(st["bread"]) == 3:
 				say("n1.vani_bread3")
 				st["known"]["route_hint"] = true
-			_n1_open_tells()
+			Clues.show_at(self, "n1_open")
 			_talk_targets()
 		"talk", "talk_owe":
 			Talk.build(self, step)
@@ -285,6 +282,10 @@ func _build(step: String) -> void:
 		"m1":
 			_screen("清晨")
 			say("m1.morning")
+			_morning_options()
+		"m_menu":
+			_screen()
+			_morning_options()
 		"slope_foot":
 			_screen("石坡")
 			say("slope.tian")
@@ -313,15 +314,19 @@ func _build(step: String) -> void:
 				_remedy(str(st["remedy"]) == "yes")
 			_n2_after_past()
 			Fight.aftercare_slope(self)
-			_n2_open_tells()
-			if str(st["past"]) == "true" and present("kid"):
-				say("n2.k1")
-				learn("K1")
-				st["k1_private"] = true
-			_guess_options("1")
-		"n2_fire":
+			if str(st["debt_pending"]) != "":
+				Fight.debt_options(self)
+			else:
+				_guess_options("1")
+		"n2_fire", "fire_menu":
 			_screen()
 			_talk_targets()
+		"tell":
+			_screen()
+			_tell_menu()
+		"debt":
+			_screen()
+			_guess_options("1")
 		"n2_bed":
 			_screen()
 			_bed_tells(2)
@@ -336,6 +341,7 @@ func _build(step: String) -> void:
 		"m2_res":
 			_screen()
 			_soup()
+			_morning_options()
 		"ferry":
 			_screen("渡口")
 			Fight.ferry_start(self)
@@ -375,14 +381,27 @@ func _on(step: String, id: String) -> void:
 		"n1_past":
 			st["past"] = id
 			_go("n1_fire")
-		"n1_fire", "n2_fire":
+		"n1_fire", "n2_fire", "fire_menu":
 			_pick_talk(id)
+		"tell":
+			_on_tell(id)
+		"pair_menu":
+			if id == "back":
+				_go("fire_menu")
+			else:
+				st["talk"] = {"who": "", "pair": id, "asked": [], "acted": false}
+				_go("talk")
+		"m_menu":
+			_on_morning(id)
+		"debt":
+			_take_guess("1", id)
+			_go("fire_menu")
 		"talk", "talk_owe":
 			Talk.on(self, step, id)
 		"n1_bed":
 			_go("m1")
 		"m1":
-			_go("slope_foot")
+			_on_morning(id)
 		"slope_foot":
 			_go("slope")
 		"slope":
@@ -393,8 +412,13 @@ func _on(step: String, id: String) -> void:
 			st["remedy"] = id
 			_go("n2_open2")
 		"n2_open2":
-			_take_guess("1", id)
-			_go("n2_fire")
+			if id.begins_with("debt:"):
+				Fight.debt_choose(self, id.substr(5))
+				st["step"] = "debt"
+				_guess_options("1")
+			else:
+				_take_guess("1", id)
+				_go("fire_menu")
 		"n2_bed":
 			_take_guess("2", id)
 			_go("m2")
@@ -407,16 +431,11 @@ func _on(step: String, id: String) -> void:
 				_screen()
 				say("m2.nosoup")
 				st["step"] = "m2_res"
-				opt("next", "继续")
+				_morning_options()
 			else:
 				_go("ferry")
 		"m2_res":
-			if id == "answer":
-				say_after_soup(true)
-			elif id == "silent":
-				say_after_soup(false)
-			else:
-				_go("ferry")
+			_on_morning(id)
 		"ferry":
 			_go("ferry_gate")
 		"ferry_gate":
@@ -435,106 +454,108 @@ func learn_past_half() -> void:
 	st["known"]["past_public"] = true
 
 
-# ---------- 驿站、路上 ----------
-
-func _road_yi() -> void:
-	match str(st["profile"]["yi"]):
-		"vani_road":
-			tell("vani_road", "tell.vani_road.%d" % split(), [1, 2])
-		"kid_cross":
-			tell("kid_cross", "tell.kid_cross", [1, 2])
-		"kid_wait":
-			tell("kid_wait", "tell.kid_wait", [1, 2])
-
-
 # ---------- 夜里露的表现 ----------
-
-func _kid_near_cons() -> Array:
-	return [1, 2] if int(st["bread"]) == 2 else [1]
-
-
-func _n1_open_tells() -> void:
-	var plan := str(st["profile"]["plan"])
-	var yi := str(st["profile"]["yi"])
-	if split() == 1:
-		if plan == "n1_open":
-			tell("kid_near", "tell.kid_near", _kid_near_cons())
-		if plan == "n1_follow":
-			tell("kid_cross_again", "tell.kid_cross_again", [1])
-		if yi == "kid_wait":
-			tell("kid_wait_follow1", "tell.kid_wait_follow.1", [1, 2])
-	else:
-		if int(st["bread"]) == 2:
-			# 你替他顶过面包，他挨着你坐；这一处两种分法都说得通。
-			tell("kid_near", "tell.kid_near", [1, 2])
-		elif plan == "n1_open_kid":
-			tell("kid_far", "tell.kid_far", [2])
-		if plan == "n1_open_vani":
-			tell("vani_watch", "tell.vani_watch", [2])
-		if plan == "n1_follow":
-			tell("kid_wait_follow2", "tell.kid_wait_follow.2", [2])
-	if int(st["bread"]) == 2:
-		tell("monk_bread", "tell.monk_bread_late", [1, 2])
-
 
 func _bed_tells(night: int) -> void:
 	if night == 1:
-		if bool(st["resolved"]["monk"]):
-			say("tell.monk_knot_tight")
-		else:
-			tell("monk_knot", "tell.monk_knot", [1, 2])
-		if split() == 1 and str(st["profile"]["plan"]) == "n1_bed":
-			tell("vani_sleep", "tell.vani_sleep", [1], true)
-		if split() == 2 and st["shown"].has("vani_watch"):
-			tell("vani_watch_bed", "tell.vani_watch_bed", [2], true)
-	else:
-		if split() == 2 and st["shown"].has("vani_watch") and not st["shown"].has("vani_watch_bed2"):
-			st["shown"]["vani_watch_bed2"] = true
-			say("tell.vani_watch_bed")
+		Clues.show_at(self, "n1_bed")
+	elif str(st["past"]) == "true" and present("kid") and not bool(st["k1_private"]):
+		# 你说过真话：小柯趁别人睡下，单独对你说出 K1（不占名额）。
+		say("n2.k1")
+		learn("K1")
+		st["k1_private"] = true
 
 
-## 第二夜开场：补上这一局还没露过的那几处，保证第二夜谈话之前分得开。
-func _n2_open_tells() -> void:
-	var unsure := candidates().size() > 1
-	var vani_open := not bool(st["resolved"]["vani"])
-	var kid_open := not bool(st["resolved"]["kid"])
-	var bread2 := int(st["bread"]) == 2
-	if split() == 1:
-		if vani_open and not st["shown"].has("vani_sleep") and (unsure or kid_open):
-			tell("vani_sleep_n2", "tell.vani_sleep_n2", [1])
-		elif unsure and kid_open:
-			if not bread2:
-				tell("kid_near", "tell.kid_near", [1])
-			else:
-				tell("kid_cross", "tell.kid_cross", [1, 2])
-				tell("kid_cross_again", "tell.kid_cross_again", [1], true)
-		if kid_open and not st["shown"].has("kid_near") and not bread2:
-			tell("kid_near", "tell.kid_near", [1], true)
+# ---------- 听来的事：说给谁听（不占当晚的名额） ----------
+
+func _morning_options() -> void:
+	if Clues.can_tell(self):
+		opt("tell", T.one("opt.tell"))
+	opt("next", "继续")
+
+
+func _on_morning(id: String) -> void:
+	var where := str(st["step"])
+	if where == "m_menu":
+		where = str(st["tell_ctx"].get("from", "m1"))
+	if id == "tell":
+		st["tell_ctx"] = {"from": where, "item": ""}
+		_go("tell")
+		return
+	if where == "m1":
+		_go("slope_foot")
 	else:
-		if vani_open and not st["shown"].has("vani_watch"):
-			tell("vani_watch", "tell.vani_watch", [2])
-		elif unsure and kid_open and not bread2:
-			tell("kid_far", "tell.kid_far", [2])
-		elif unsure:
-			tell("vani_watch", "tell.vani_watch", [2])
-		if kid_open and not st["shown"].has("kid_far") and not bread2:
-			tell("kid_far", "tell.kid_far", [2], true)
+		_go("ferry")
+
+
+func _tell_menu() -> void:
+	var ctx: Dictionary = st["tell_ctx"]
+	if str(ctx["item"]) == "":
+		prompt("tell.which")
+		for it in st["items"]:
+			opt("i:" + it, T.one("opt.item." + it))
+	else:
+		prompt("tell.whom")
+		for p in Clues.targets(self):
+			opt("p:" + p, T.name_of(p))
+	opt("back", T.one("opt.back"))
+
+
+func _on_tell(id: String) -> void:
+	var ctx: Dictionary = st["tell_ctx"]
+	var back_to: String = ctx["from"]
+	if back_to in ["m1", "m2_res"]:
+		back_to = "m_menu"
+	if id == "back":
+		_go(back_to)
+		return
+	if id.begins_with("i:"):
+		ctx["item"] = id.substr(2)
+		_go("tell")
+		return
+	_screen()
+	Clues.tell_item(self, str(ctx["item"]), id.substr(2))
+	ctx["item"] = ""
+	st["step"] = back_to
+	if back_to == "m_menu":
+		_morning_options()
+	else:
+		_talk_targets()
 
 
 # ---------- 篝火谈话：先选人 ----------
 
 func _talk_targets() -> void:
+	if bool(st["night_used"]) and int(st["night"]) == 2:
+		# 今晚已经跟瓦妮商量过了，只剩不占名额的事。
+		if Clues.can_tell(self):
+			opt("tell", T.one("opt.tell"))
+		opt("none", T.one("opt.talk.sleep"))
+		return
 	prompt("n1.who" if int(st["night"]) == 1 else "n2.who")
 	for p in PEOPLE:
 		if present(p):
 			opt("p:" + p, T.one("opt.talk." + p))
-	if int(st["night"]) == 2:
-		for pair in Talk.pair_options(self):
-			opt("pair:" + pair[0] + ":" + pair[1], T.one("opt.talk.pair", {"a": pair[0], "b": pair[1]}))
+	if int(st["night"]) == 2 and not Talk.pair_options(self).is_empty():
+		opt("pairs", T.one("opt.pair"))
+	if Clues.can_tell(self):
+		opt("tell", T.one("opt.tell"))
 	opt("none", T.one("opt.talk.none"))
 
 
 func _pick_talk(id: String) -> void:
+	if id == "tell":
+		st["tell_ctx"] = {"from": "fire_menu", "item": ""}
+		_go("tell")
+		return
+	if id == "pairs":
+		_screen()
+		st["step"] = "pair_menu"
+		prompt("pair.which")
+		for pair in Talk.pair_options(self):
+			opt(pair[0] + ":" + pair[1], "%s和%s" % [T.name_of(pair[0]), T.name_of(pair[1])])
+		opt("back", T.one("opt.back"))
+		return
 	if id == "none":
 		_screen()
 		say("talk.none")
@@ -576,16 +597,9 @@ func _n2_ready() -> void:
 	for p in PEOPLE:
 		if not present(p) or not bool(st["resolved"][p]) or bool(st["silent"].get(p, false)):
 			continue
-		if p == "monk":
-			say("n2.ready.monk")
-		elif p == "vani" and seg_of(p) == "留":
-			say("n2.ready.vani_stay")
-			if present("kid"):
-				add("n2.ready.vani_stay_private")
-		elif p == "kid" and seg_of(p) == "留":
-			say("n2.ready.kid_stay")
-		else:
-			say("n2.ready.other", {"who": p})
+		say("n2.ready.other", {"who": p})
+		if p == "vani" and seg_of(p) == "留" and present("kid"):
+			add("n2.ready.vani_stay_private")
 
 
 func _n2_past() -> void:
@@ -655,21 +669,4 @@ func truth_label() -> String:
 
 func _soup() -> void:
 	say("m2.soup.talk")
-	var who := holder_of("别")
-	if who == "vani":
-		add("m2.soup.vani")
-		resolve("vani", "soup")
-	else:
-		add("m2.soup.kid")
-		if not bool(st["resolved"]["kid"]):
-			opt("answer", T.one("opt.soup.kid.answer"))
-			opt("silent", T.one("opt.soup.kid.silent"))
-		else:
-			add("m2.soup.kid.answered")
-
-
-func say_after_soup(answered: bool) -> void:
-	_screen()
-	say("m2.soup.kid.answered" if answered else "m2.soup.kid.silent")
-	resolve("kid", "soup")
-	opt("next", "继续")
+	Clues.meet(self, "soup")

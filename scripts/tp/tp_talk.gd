@@ -1,6 +1,6 @@
 extends RefCounted
-## 篝火边的一次谈话：问话、提起上一局的事、立约、劝、还账、撤约、劝一对。
-## 一晚只做一件事（立约、劝、撤、劝他去认）；问话和还账不算那一件。
+## 篝火边的一次谈话。先选想做什么（问、劝、请他答应一句、别的事），再选怎么说；每层不超过 6 项。
+## 一晚只做一件事（立约、劝、撤约、劝他去认）；问话和还账不算那一件。
 
 const R := preload("res://scripts/tp/tp_rules.gd")
 const T := preload("res://scripts/tp/tp_text.gd")
@@ -8,7 +8,13 @@ const T := preload("res://scripts/tp/tp_text.gd")
 const PAIR_KEYS := {"vani:monk": "vani_monk", "monk:vani": "vani_monk", "monk:kid": "monk_kid",
 	"kid:monk": "monk_kid", "vani:kid": "vani_kid", "kid:vani": "vani_kid"}
 const SEG_KEY := {"债": "debt", "留": "stay", "别": "go"}
-const KEY_SEG := {"debt": "债", "stay": "留", "go": "别"}
+const RAISE := {"vani": ["V2", "V3"], "monk": ["E3", "E2"], "kid": ["K1", "K3"]}
+## 每个人能请他答应的话（处境 B 里用得上的那几句）。
+const PACTS := {
+	"vani": ["vani_block_kid", "vani_pull_kid", "vani_block_you", "vani_jisan", "vani_n4"],
+	"monk": ["monk_heal_vani", "monk_heal_you", "monk_heal_kid", "monk_block_kid", "monk_listen"],
+	"kid": ["kid_block_vani", "kid_block_you", "kid_stab_for_you", "kid_stab_named"],
+}
 
 
 static func build(g, step: String) -> void:
@@ -32,35 +38,71 @@ static func build(g, step: String) -> void:
 		g.prompt("talk.menu.first")
 	else:
 		g.prompt("talk.menu")
-	_menu(g, who)
+	match str(talk.get("mode", "top")):
+		"ask":
+			for q in _questions(g, who):
+				g.opt("q:" + q, T.one("q." + q))
+			for f in _raisable(g, who):
+				g.opt("r:" + f, T.one("raise.%s.%s" % [who, f]))
+			g.opt("back", T.one("opt.back"))
+		"persuade":
+			g.prompt("talk.persuade.which")
+			for seg in ["债", "留", "别"]:
+				g.opt("topic:" + SEG_KEY[seg], T.one("topic." + seg))
+			if who == "vani" and g.knows("V2") and not bool(talk.get("learned_v2_here", false)):
+				g.opt("topic:v2", T.one("topic.v2"))
+			g.opt("back", T.one("opt.back"))
+		"persuade_how":
+			g.prompt("talk.persuade.how")
+			var key: String = talk["topic"]
+			var pair := ["good", "bad"]
+			if int(g.st["profile"]["glance"]) % 2 == 1:
+				pair = ["bad", "good"]
+			for kind in pair:
+				g.opt("say:%s.%s" % [key, kind], T.one("persuade.%s.%s.%s" % [who, key, kind]))
+			g.opt("back", T.one("opt.back"))
+		"pact":
+			for pid in PACTS[who]:
+				if _pact_offerable(g, pid):
+					g.opt("pact:" + pid, T.one("opt.pact." + pid))
+			if who == "kid" and not "kid_rear" in talk.get("refused", []):
+				g.opt("pact:kid_rear", T.one("opt.pact.kid_rear"))
+			g.opt("back", T.one("opt.back"))
+		"other":
+			for o in _others(g, who):
+				g.opt(o[0], o[1])
+			g.opt("back", T.one("opt.back"))
+		_:
+			if not _questions(g, who).is_empty() or not _raisable(g, who).is_empty():
+				g.opt("m:ask", T.one("talk.top.ask"))
+			if _can_persuade(g, who):
+				g.opt("m:persuade", T.one("talk.persuade.vani") if who == "vani" else T.one("talk.top.persuade"))
+			if not bool(g.st["silent"].get(who, false)):
+				g.opt("m:pact", T.one("talk.top.pact"))
+			if not _others(g, who).is_empty():
+				g.opt("m:other", T.one("talk.top.other"))
+			g.opt("end", T.one("opt.end"))
 
 
-static func _menu(g, who: String) -> void:
+static func _can_persuade(g, who: String) -> bool:
 	var st: Dictionary = g.st
-	var talk: Dictionary = st["talk"]
-	var asked: Array = talk["asked"]
-	for q in _questions(g, who):
-		if not q in asked or q == "vani.sleep":
-			g.opt("q:" + q, T.one("q." + q))
-	for f in _raisable(g, who):
-		g.opt("r:" + f, T.one("raise.%s.%s" % [who, f]))
+	return not bool(st["resolved"][who]) and not bool(st["deepened"].get(who, false)) and not bool(st["silent"].get(who, false))
+
+
+static func _others(g, who: String) -> Array:
+	var st: Dictionary = g.st
+	var out: Array = []
 	if who == "monk" and bool(st["debt"]) and int(st["bread"]) != 2 and int(st["money"]) >= 2:
-		g.opt("pay", T.one("opt.pay"))
-	if not bool(st["silent"].get(who, false)):
-		for pid in g.scen()["talk_pacts"][who]:
-			if _pact_offerable(g, pid):
-				g.opt("pact:" + pid, T.one("opt.pact." + pid))
-		if who == "kid" and not "kid_rear" in talk.get("refused", []):
-			g.opt("pact:kid_rear", T.one("opt.pact.kid_rear"))
-		for pl in _persuasions(g, who):
-			g.opt("persuade:" + pl, T.one("persuade.%s.%s" % [who, pl]))
-		if who == "kid" and bool(st["k1_private"]) and st["vani_k1"] == "none" and g.present("vani"):
-			g.opt("confess", T.one("opt.confess"))
-		if int(st["night"]) == 2:
-			for p in st["pacts"]:
-				if p["who"] == who and not bool(p["used"]) and st["pact_text"].has(p["id"]):
-					g.opt("withdraw:" + p["id"], T.one("opt.withdraw", {"who": who, "text": _bare(st["pact_text"][p["id"]])}))
-	g.opt("end", T.one("opt.end"))
+		out.append(["pay", T.one("opt.pay")])
+	if bool(st["silent"].get(who, false)):
+		return out
+	if who == "kid" and bool(st["k1_private"]) and st["vani_k1"] == "none" and g.present("vani"):
+		out.append(["confess", T.one("opt.confess")])
+	if int(st["night"]) == 2:
+		for p in st["pacts"]:
+			if p["who"] == who and not bool(p["used"]) and st["pact_text"].has(p["id"]) and out.size() < 5:
+				out.append(["withdraw:" + p["id"], T.one("opt.withdraw", {"who": who, "text": _bare(st["pact_text"][p["id"]])})])
+	return out
 
 
 static func _bare(line: String) -> String:
@@ -73,13 +115,13 @@ static func _bare(line: String) -> String:
 static func _questions(g, who: String) -> Array:
 	var st: Dictionary = g.st
 	var out: Array = []
+	var asked: Array = st["talk"]["asked"]
 	match who:
 		"vani":
 			if int(st["night"]) == 1 and g.knows("hook") and not g.knows("V2"):
 				out.append("vani.jisan")
 			var asks := int(st.get("sleep_asks", 0))
-			var saw_sleep: bool = st["shown"].has("vani_sleep") or st["shown"].has("vani_sleep_n2")
-			if saw_sleep and g.seg_of("vani") == "留" and not bool(st["resolved"]["vani"]) and not g.knows("V3") \
+			if st["shown"].has("vani_sleep") and g.seg_of("vani") == "留" and not bool(st["resolved"]["vani"]) and not g.knows("V3") \
 					and not bool(st.get("v3_closed", false)) and asks < 2:
 				out.append("vani.sleep")
 			if g.knows("carry") and not g.knows("V3") and not bool(st.get("v3_closed", false)):
@@ -92,7 +134,7 @@ static func _questions(g, who: String) -> Array:
 		"kid":
 			if not g.knows("K1") and not bool(st.get("route_asked", false)):
 				out.append("kid.route")
-	return out
+	return out.filter(func(q): return not q in asked or q == "vani.sleep")
 
 
 static func _ask(g, q: String) -> void:
@@ -104,7 +146,6 @@ static func _ask(g, q: String) -> void:
 		"vani.sleep":
 			var asks := int(st.get("sleep_asks", 0)) + 1
 			st["sleep_asks"] = asks
-			st["sleep_night"] = int(st["night"])
 			if asks == 1:
 				g.say("a.vani.sleep.1")
 			else:
@@ -130,26 +171,25 @@ static func _ask(g, q: String) -> void:
 				st["k1_private"] = true
 			else:
 				g.say("a.kid.route.deny")
-	_back(g)
+	_back(g, "top")
 
 
-static func _back(g) -> void:
+static func _back(g, mode: String = "top") -> void:
 	g.st["talk"]["keep"] = true
+	g.st["talk"]["mode"] = mode
 	g.st["screen"]["options"] = []
 	build(g, "talk")
 
 
 # ---------- 提起上一局的事：对方起疑 ----------
 
-const RAISE := {"vani": ["V2", "V3"], "monk": ["E3", "E2"], "kid": ["K1", "K3"]}
-
-
 static func _raisable(g, who: String) -> Array:
 	var out: Array = []
 	if bool(g.st["silent"].get(who, false)):
 		return out
+	var raised: Dictionary = g.st.get("raised", {})
 	for f in RAISE[who]:
-		if f in g.st["memory"]["facts"] and not g.knows(f) and not bool(g.st["raised"].get(f, false) if g.st.has("raised") else false):
+		if f in g.st["memory"]["facts"] and not g.knows(f) and not bool(raised.get(f, false)):
 			out.append(f)
 	return out
 
@@ -182,7 +222,7 @@ static func _raise(g, f: String) -> void:
 				st["kid_grudge"].append("vani")
 		"K3":
 			st["k3_closed"] = true
-	_back(g)
+	_back(g, "top")
 
 
 ## 起疑一次。第二次就当你在打听（暂定），这一局他不再开口。返回 true 表示已经闭嘴。
@@ -224,10 +264,9 @@ static func _pact_offerable(g, pid: String) -> bool:
 		"k1_self":
 			if st["vani_k1"] != "self":
 				return false
-	if pid == "vani_jisan" or pid == "vani_block_kid" or pid == "vani_pull_kid":
-		if bool(st.get("vani_no_kid", false)):
-			return false
-	if pid == "vani_jisan" and (st["vani_k1"] != "none"):
+	if pid in ["vani_jisan", "vani_block_kid", "vani_pull_kid"] and bool(st.get("vani_no_kid", false)):
+		return false
+	if pid == "vani_jisan" and st["vani_k1"] != "none":
 		return false
 	return true
 
@@ -254,7 +293,6 @@ static func you_owe_monk(g) -> bool:
 
 static func _make_pact(g, pid: String) -> void:
 	var st: Dictionary = g.st
-	var talk: Dictionary = st["talk"]
 	if pid == "kid_rear":
 		g.say("refuse.kid_rear")
 		_refused(g, pid)
@@ -276,9 +314,9 @@ static func _make_pact(g, pid: String) -> void:
 		g.add("card.scar")
 	g.say("pact.ok", {"card": card_text(d)})
 	add_pact(g, pid, d, T.lines(say_key)[-1])
-	if pid == "monk_listen" and g.seg_of("monk") == "债":
+	if pid == "monk_listen" and g.seg_of("monk") == "债" and not bool(st["deepened"].get("monk", false)):
 		g.resolve("monk", "listen")
-	talk["acted"] = true
+	st["talk"]["acted"] = true
 	g.end_night()
 
 
@@ -294,36 +332,33 @@ static func _refused(g, pid: String) -> void:
 	if not talk.has("refused"):
 		talk["refused"] = []
 	talk["refused"].append(pid)
-	_back(g)
+	_back(g, "top")
+
+
+## 约定卡：给玩家看的界面，照零件写清谁、什么时候、做什么、几回。
+static func card_text(d: Dictionary) -> String:
+	var when := {"targeted": "被盯上", "hit": "挨了", "acted": "动手了"}
+	var act := {"block": "挡", "pull": "拽开", "heal": "包", "stab": "捅打他的人", "ignore": "不管"}
+	var times := "下回" if d["times"] == "once" else "往后"
+	var tgt := T.name_of(d["target"]) if d["target"] != d["who"] else "自己"
+	return "%s｜%s%s时｜%s｜%s" % [T.name_of(d["who"]), tgt, when[d["when"]], act[d["act"]], times]
 
 
 # ---------- 劝 ----------
 
-static func _persuasions(g, who: String) -> Array:
-	var st: Dictionary = g.st
-	if bool(st["resolved"][who]) or bool(st["deepened"].get(who, false)):
-		return []
-	var out: Array = []
-	for pair in g.scen()["persuade"][who]:
-		out.append("%s.%s" % [pair[0], pair[1]])
-	# 修士在这两种分法里都背「债」，只有那两句；瓦妮、小柯四句都列，让玩家按自己的推断挑。
-	if who == "vani" and g.knows("V2") and not bool(st["talk"].get("learned_v2_here", false)):
-		out.append("v2")
-	return out
-
-
-static func _persuade(g, pl: String) -> void:
+## 劝：话头对上他的误会，劝得开的那句让他想通，推远的那句让误会加深；话头不对，白说。
+static func _persuade(g, topic: String, kind: String) -> void:
 	var st: Dictionary = g.st
 	var who: String = st["talk"]["who"]
-	if pl == "v2":
+	if topic == "v2":
+		g.say("persuade.vani.v2")
 		g.say("res.vani.v2")
 		g.resolve("vani", "persuade")
 	else:
-		var parts := pl.split(".")
 		var actual: String = SEG_KEY[g.seg_of(who)]
-		if parts[0] == actual:
-			g.say("res.%s.%s.%s" % [who, parts[0], parts[1]])
-			if parts[1] == "good":
+		if topic == actual:
+			g.say("res.%s.%s.%s" % [who, topic, kind])
+			if kind == "good":
 				g.resolve(who, "persuade")
 			else:
 				st["deepened"][who] = true
@@ -335,22 +370,15 @@ static func _persuade(g, pl: String) -> void:
 	g.end_night()
 
 
-# ---------- 劝一对 ----------
+# ---------- 劝一对（要上一局问出来的误会，两人都会起疑） ----------
 
 static func pair_options(g) -> Array:
 	var st: Dictionary = g.st
-	var mis: Array = st["memory"]["misreadings"]
 	var out: Array = []
 	for pair in [["vani", "monk"], ["monk", "kid"], ["vani", "kid"]]:
 		var ok := true
 		for p in pair:
-			if not g.present(p) or bool(st["resolved"][p]) or bool(st["silent"].get(p, false)):
-				ok = false
-			var has := false
-			for m in mis:
-				if str(m).begins_with(p + ":"):
-					has = true
-			if not has:
+			if not g.present(p) or bool(st["resolved"][p]) or bool(st["silent"].get(p, false)) or _mem_segs(g, p).is_empty():
 				ok = false
 		if ok:
 			out.append(pair)
@@ -359,16 +387,14 @@ static func pair_options(g) -> Array:
 
 static func _pair_menu(g) -> void:
 	var st: Dictionary = g.st
-	var ab: PackedStringArray = str(st["talk"]["pair"]).split(":")
-	var a := ab[0]
-	var b := ab[1]
-	g.prompt("talk.menu")
-	for sa in _mem_segs(g, a):
-		for sb in _mem_segs(g, b):
-			var label := "「%s，你当是%s；%s，你当是%s。」" % [T.name_of(a), T.one("pair.%s.%s" % [a, SEG_KEY[sa]]),
-				T.name_of(b), T.one("pair.%s.%s" % [b, SEG_KEY[sb]])]
-			g.opt("pairsay:%s:%s" % [sa, sb], label)
-	g.opt("end", T.one("opt.end"))
+	var talk: Dictionary = st["talk"]
+	var ab: PackedStringArray = str(talk["pair"]).split(":")
+	var stage := "first" if str(talk.get("pa", "")) == "" else "second"
+	var who := ab[0] if stage == "first" else ab[1]
+	g.prompt("pair." + stage, {"who": who})
+	for s in _mem_segs(g, who):
+		g.opt("pairseg:" + s, T.one("pair.%s.%s" % [who, SEG_KEY[s]]))
+	g.opt("end", T.one("opt.back"))
 
 
 static func _mem_segs(g, who: String) -> Array:
@@ -380,11 +406,14 @@ static func _mem_segs(g, who: String) -> Array:
 	return out
 
 
-static func _pair_say(g, sa: String, sb: String) -> void:
+static func _pair_say(g) -> void:
 	var st: Dictionary = g.st
-	var ab: PackedStringArray = str(st["talk"]["pair"]).split(":")
+	var talk: Dictionary = st["talk"]
+	var ab: PackedStringArray = str(talk["pair"]).split(":")
 	var a := ab[0]
 	var b := ab[1]
+	var sa: String = talk["pa"]
+	var sb: String = talk["pb"]
 	g.say("pair.say", {"a": T.one("pair.%s.%s" % [a, SEG_KEY[sa]]), "B": b, "b": T.one("pair.%s.%s" % [b, SEG_KEY[sb]])})
 	var right: bool = g.seg_of(a) == sa and g.seg_of(b) == sb
 	var silenced := false
@@ -401,11 +430,11 @@ static func _pair_say(g, sa: String, sb: String) -> void:
 		g.say("pair.fail")
 		st["tried"][a] = "miss"
 		st["tried"][b] = "miss"
-	st["talk"]["acted"] = true
+	talk["acted"] = true
 	g.end_night()
 
 
-# ---------- 撤、劝他去认、还账 ----------
+# ---------- 撤约前的请求 ----------
 
 static func unstab_requests(g) -> void:
 	var st: Dictionary = g.st
@@ -425,29 +454,69 @@ static func unstab_requests(g) -> void:
 		g.add("n2.unstab.vani")
 
 
+# ---------- 选择 ----------
+
 static func on(g, step: String, id: String) -> void:
 	var st: Dictionary = g.st
+	var talk: Dictionary = st["talk"]
 	if step == "talk_owe":
 		g._screen()
 		g.say("a.monk.owe")
 		g.learn("E2")
 		if id == "owe_all" and g.present("vani"):
 			g.add("a.monk.owe.all")
-		st["talk"]["asked"].append("monk.owe")
+		talk["asked"].append("monk.owe")
 		st["step"] = "talk"
-		_back(g)
+		_back(g, "top")
+		return
+	if talk["pair"] != "":
+		if id == "end":
+			g._screen()
+			g.say("talk.end")
+			g.end_night()
+		elif str(talk.get("pa", "")) == "":
+			talk["pa"] = id.substr(8)
+			g._screen()
+			build(g, "talk")
+		else:
+			talk["pb"] = id.substr(8)
+			g._screen()
+			_pair_say(g)
 		return
 	if id == "end":
 		g._screen()
 		g.say("talk.end")
 		g.end_night()
 		return
+	if id == "back":
+		g._screen()
+		_back(g, "top")
+		return
+	if id.begins_with("m:"):
+		g._screen()
+		_back(g, id.substr(2))
+		return
+	if id.begins_with("topic:"):
+		var topic := id.substr(6)
+		g._screen()
+		if topic == "v2":
+			_persuade(g, "v2", "good")
+			return
+		talk["topic"] = topic
+		_back(g, "persuade_how")
+		return
+	if id.begins_with("say:"):
+		var parts := id.substr(4).split(".")
+		g._screen()
+		g.say("persuade.%s.%s.%s" % [talk["who"], parts[0], parts[1]])
+		_persuade(g, parts[0], parts[1])
+		return
 	if id.begins_with("q:"):
 		var q := id.substr(2)
-		st["talk"]["asked"].append(q)
+		talk["asked"].append(q)
 		g._screen()
 		if q == "vani.jisan":
-			st["talk"]["learned_v2_here"] = true
+			talk["learned_v2_here"] = true
 		_ask(g, q)
 		return
 	g._screen()
@@ -460,32 +529,18 @@ static func on(g, step: String, id: String) -> void:
 		# 账清了，当晚就包（characters.md 3.2）。泥沟那一记当晚包不好，所以第一夜还清也照样带伤进石坡。
 		if int(st["night"]) == 2 and int(st["wound"]["kid"]) == R.HURT:
 			st["wound"]["kid"] = R.OK
-		_back(g)
+		_back(g, "top")
 	elif id.begins_with("pact:"):
 		_make_pact(g, id.substr(5))
-	elif id.begins_with("persuade:"):
-		_persuade(g, id.substr(9))
 	elif id.begins_with("withdraw:"):
 		var pid := id.substr(9)
 		st["pacts"] = st["pacts"].filter(func(p): return p["id"] != pid)
-		g.say("say.withdraw", {"who": st["talk"]["who"]})
-		st["talk"]["acted"] = true
+		g.say("say.withdraw", {"who": talk["who"]})
+		talk["acted"] = true
 		g.end_night()
 	elif id == "confess":
 		g.say("say.confess")
 		st["vani_k1"] = "self"
 		st["pacts"] = st["pacts"].filter(func(p): return not (p["who"] == "vani" and p["target"] == "kid"))
-		st["talk"]["acted"] = true
+		talk["acted"] = true
 		g.end_night()
-	elif id.begins_with("pairsay:"):
-		var parts := id.split(":")
-		_pair_say(g, parts[1], parts[2])
-
-
-## 约定卡：给玩家看的界面，照零件写清谁、什么时候、做什么、几回。
-static func card_text(d: Dictionary) -> String:
-	var when := {"targeted": "被盯上", "hit": "挨了", "acted": "动手了"}
-	var act := {"block": "挡", "pull": "拽开", "heal": "包", "stab": "捅打他的人", "ignore": "不管"}
-	var times := "下回" if d["times"] == "once" else "往后"
-	var tgt := T.name_of(d["target"]) if d["target"] != d["who"] else "自己"
-	return "%s｜%s%s时｜%s｜%s" % [T.name_of(d["who"]), tgt, when[d["when"]], act[d["act"]], times]

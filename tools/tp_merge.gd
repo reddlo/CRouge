@@ -52,7 +52,7 @@ func _initialize() -> void:
 	print("结局分布：%s" % JSON.stringify(outcomes))
 	print("说不齐也走不到说齐的组：%d %s" % [no_full.size(), str(no_full.slice(0, 5))])
 	print("走不到「说齐且没人离队」的组：%d %s" % [no_both.size(), str(no_both.slice(0, 5))])
-	print("第一夜前候选不是 2 种的画面：%d；第二夜谈话前还没分开的画面：%d" % [pre1, pre2])
+	print("第一夜前就能确定的画面：%d；第二夜开场还没分开的画面：%d" % [pre1, pre2])
 	print("检查失败：%d" % fails.size())
 	for x in fails.slice(0, 15):
 		print("  ", JSON.stringify(x))
