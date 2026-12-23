@@ -82,6 +82,7 @@ func _ready():
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	size = Vector2(1280,720)
 	add_child(media)
+	media.warm_art()
 	font.load_dynamic_font("res://visual/fonts/book.ttf")
 	theme = Theme.new()
 	var face := FontVariation.new()
@@ -104,6 +105,8 @@ func _ready():
 func apply_settings():
 	AudioServer.set_bus_mute(0,settings.mute)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(settings.volume/100.0,.0001)))
+	if is_instance_valid(art) and art.material:
+		art.material.set_shader_parameter("moving",settings.motion)
 	if not testing or "--input-check" in OS.get_cmdline_user_args():
 		get_window().mode = Window.MODE_FULLSCREEN if settings.full else Window.MODE_WINDOWED
 	if not testing:
@@ -122,12 +125,14 @@ func rect(parent,x,y,w,h,color):
 
 func label(parent,value,x,y,w,pt=18,color=PAPER):
 	var node := Label.new()
-	node.text = value
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 按钮尚未挂入场景时也按实际字体量字。先定栏宽，避免在零宽下重复排版。
+	node.add_theme_font_override("font",theme.default_font)
 	node.add_theme_font_size_override("font_size",pt)
 	node.add_theme_color_override("font_color",color)
 	node.add_theme_constant_override("line_spacing",4)
 	put(parent,node,x,y,w,0)
+	node.text = value
 	node.size.y = node.get_minimum_size().y
 	return node
 
@@ -272,8 +277,9 @@ func toggle_settings():
 		modal.queue_free()
 		modal = null
 		return
-	modal = rect(self,0,0,1280,720,Color("08090bbd"))
-	var panel = rect(modal,407,140,466,440,Color("25221f"))
+	modal = rect(self,0,0,1280,720,Color("08090b40"))
+	rect(modal,780,0,500,720,Color("171619"))
+	var panel = rect(modal,797,140,466,440,Color("25221f"))
 	label(panel,"设置",36,24,350,28,GOLD)
 	label(panel,"主音量",36,92,100)
 	var volume = put(panel,HSlider.new(),140,93,286,26)
@@ -324,6 +330,7 @@ func render():
 	var scene_id = PLACES.get(place,"title_bg")
 	backdrop(scene_id)
 	ornament(layer,"ui_panel_bg",780,0,500,720,Color("141316eb"))
+	rect(layer,780,0,500,720,Color("100f1359"))
 	rect(layer,780,0,2,720,Color("846742"))
 	label(layer,place,809,20,230,22,GOLD)
 	button(layer,"设置",1161,16,82,40,toggle_settings)
@@ -562,13 +569,16 @@ func backdrop(scene_id):
 	var canvas = put(frame,Control.new(),0,0,1280,720)
 	art = put(canvas,Land.new(),0,0,780,720)
 	art.scene_id = scene_id
+	var used_key = key
 	art.picture = media.image("scenes",key)
 	if not art.picture and key in fallback:
-		art.picture = media.image("scenes",fallback[key])
+		used_key = fallback[key]
+		art.picture = media.image("scenes",used_key)
 		if key in ["scene_end_deck","scene_end_night"]:
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
+		art.atmosphere(used_key,settings.motion)
 	else:
 		frame.size.x = 780
 	# 最窄的 780 宽占位图两侧各多 9.75，足够覆盖震屏 ±4。
@@ -613,7 +623,7 @@ func party():
 	var x := 24
 	for who in ["你","瓦妮","修士","小柯"]:
 		var id = PEOPLE[who]
-		var strip = rect(layer,x,24,126,62,Color("141316da"))
+		var strip = rect(layer,x,24,126,62,Color("141316ed"))
 		var face = put(strip,Land.new(),5,4,44,54)
 		party_faces[id] = face
 		face.portrait = id
@@ -623,7 +633,7 @@ func party():
 		party_status[id] = label(strip,"",58,31,66,15,Color("ed9774"))
 		party_marks[id] = rect(strip,0,0,3,62,Color("a24d39"))
 		x += 131
-	var wallet = rect(layer,570,24,186,62,Color("141316da"))
+	var wallet = rect(layer,570,24,186,62,Color("141316ed"))
 	ornament(wallet,"icon_coin",4,15,32,32,Color.TRANSPARENT)
 	wallet_text = label(wallet,"",36,18,96,16,GOLD)
 	debt_box = put(wallet,Control.new(),103,0,80,62)

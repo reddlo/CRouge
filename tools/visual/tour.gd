@@ -3,6 +3,34 @@ extends RefCounted
 const Profile = preload("res://scripts/tp/tp_profile.gd")
 var output := ""
 var serial := 0
+var profiling := false
+var frames := []
+var scene_changes := []
+var last_scene := ""
+var last_frame := 0
+var peak_bytes := 0
+var video_bytes := 0
+
+func sample_frame():
+	var now := Time.get_ticks_usec()
+	if last_frame:
+		var ms := (now-last_frame)/1000.0
+		frames.append(ms)
+		if ui.last_scene!=last_scene:
+			scene_changes.append([ui.last_scene,ms])
+	last_frame = now
+	last_scene = ui.last_scene
+	peak_bytes = maxi(peak_bytes,OS.get_static_memory_usage())
+	video_bytes = maxi(video_bytes,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
+
+func report_frames():
+	RenderingServer.frame_post_draw.disconnect(sample_frame)
+	frames.sort()
+	print("FRAME_STATS size=",ui.get_window().size," n=",frames.size()," fps=",1000.0*frames.size()/frames.reduce(func(a,b):return a+b,0.0),
+		" p95_ms=",frames[int(frames.size()*.95)]," p99_ms=",frames[int(frames.size()*.99)]," max_ms=",frames.back(),
+		" engine_MiB=",peak_bytes/1048576.0," gpu_MiB=",video_bytes/1048576.0)
+	print("SCENE_MS ",scene_changes)
+
 var ui
 var rng := RandomNumberGenerator.new()
 var pact := false
@@ -10,9 +38,12 @@ const Strategy = preload("res://tools/tp_strat.gd")
 var strategy = Strategy.new()
 
 func capture(id):
+	# 普通截图等到过渡结束，打击与约定仍由 read_scene 在对应帧截取。
+	while output!="" and ui.animation and ui.animation.is_running():
+		await ui.get_tree().process_frame
 	await ui.get_tree().process_frame
 	await ui.get_tree().process_frame
-	if output != "":
+	if output != "" and not profiling:
 		await RenderingServer.frame_post_draw
 		var image = ui.get_viewport().get_texture().get_image()
 		var err = image.save_png(output.path_join("%02d_%s.png" % [serial,id]))
@@ -69,10 +100,14 @@ func run(root):
 		output = args[1]
 		var dims := output.get_file().split("x")
 		ui.get_window().size = Vector2i(int(dims[0]),int(dims[1]))
+	profiling = "--profile-run" in args
 	await capture("title")
 	ui.toggle_settings()
 	await capture("settings")
 	ui.toggle_settings()
+	if profiling:
+		await ui.get_tree().process_frame
+		RenderingServer.frame_post_draw.connect(sample_frame)
 	var seen := {}
 	for n in 1000:
 		var sit = Profile.from_seed(n).sit
@@ -105,6 +140,8 @@ func run(root):
 		assert(seen.has(sit))
 		if output != "" or seen.size()==8:
 			break
+	if profiling:
+		report_frames()
 	if output=="":
 		await repeat_check()
 	if "--input-check" in args:
@@ -163,14 +200,14 @@ func input_check():
 	click(Vector2(1200,39))
 	await ui.get_tree().process_frame
 	assert(ui.modal)
-	click(Vector2(803,417))
+	click(Vector2(1193,417))
 	await ui.get_tree().create_timer(.35).timeout
 	assert(window.mode==Window.MODE_FULLSCREEN)
-	click(Vector2(803,417))
+	click(Vector2(1193,417))
 	await ui.get_tree().create_timer(.35).timeout
 	assert(window.mode==Window.MODE_WINDOWED)
 	window.size = size
-	click(Vector2(803,360))
+	click(Vector2(1193,360))
 	assert(not ui.settings.motion)
 	keypress(KEY_ESCAPE)
 	assert(not ui.modal)
@@ -192,6 +229,8 @@ func read_scene(step):
 				var bounds = ui.art.get_global_rect()
 				var frame = ui.art.get_parent().get_parent().get_global_rect()
 				assert(bounds.encloses(frame))
+				if profiling:
+					continue
 				var stage = ui.battle
 				if not is_instance_valid(stage) or stage.active.is_empty():
 					continue

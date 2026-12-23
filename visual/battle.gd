@@ -15,9 +15,11 @@ var original_positions := {}
 var hit_faces := {}
 var active := {}
 var elapsed := 0.0
+var slope := false
 
 func setup(root):
 	ui = root
+	slope = ui.game.st.step=="slope"
 	filter = ui.rect(self,0,0,780,720,Color.WHITE)
 	var shader := Shader.new()
 	shader.code = """
@@ -41,7 +43,7 @@ void fragment(){
 	for id in NAMES:
 		if id in ui.game.st.gone:
 			continue
-		var x := 74+i*180
+		var x: int = [42,204,366,663][i] if slope else 74+i*180
 		i += 1
 		var slot = ui.rect(self,x,562,92,114,Color("14131691"))
 		cards[id] = slot
@@ -53,26 +55,31 @@ void fragment(){
 		ui.label(slot,NAMES[id],0,84,92,17,ui.PAPER).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hit_faces[id] = face
 
-	var plaque = ui.rect(self,132,136,516,58,Color("141316ed"))
-	caption = ui.label(plaque,"",0,11,516,23,GOLD)
+	var plaque = ui.rect(self,316 if slope else 132,103,438 if slope else 516,54,Color("141316ed"))
+	if ui.art.scene_id=="scene_ferry":
+		plaque.position.x = 24
+		plaque.size.x = 360
+	caption = ui.label(plaque,"",0,9,plaque.size.x,22,GOLD)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quote = ui.rect(self,44,266,692,124,Color("141316dd"))
-	glow = ui.label(quote,"",20,18,652,26,GOLD)
+	quote = ui.rect(self,304 if slope else 44,412,454 if slope else 692,124,Color("141316dd"))
+	glow = ui.label(quote,"",16,12,quote.size.x-32,21 if slope else 24,GOLD)
 	glow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func balanced(text: String) -> String:
 	var font = ui.theme.default_font
-	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x <= 642:
+	var pt = glow.get_theme_font_size("font_size")
+	var width = glow.size.x-8
+	if font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x <= width:
 		return text
 	var split := 0
 	var best := INF
 	for i in range(3,text.length()-2):
 		if text[i] in "。，、！？：；」…）" or text[i-1] in "（「":
 			continue
-		var left = font.get_string_size(text.left(i),HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
-		var right = font.get_string_size(text.substr(i),HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
+		var left = font.get_string_size(text.left(i),HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x
+		var right = font.get_string_size(text.substr(i),HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x
 		var cost = absf(left-right)+(0 if text[i-1] in "。，！？" else 90)
-		if maxf(left,right) <= 642 and cost < best:
+		if maxf(left,right) <= width and cost < best:
 			split = i
 			best = cost
 	return text.insert(split,"\n") if split else text
@@ -90,8 +97,8 @@ func begin(event: Dictionary, audible: bool):
 			if event.type=="replay":
 				sound = "sfx_pact_trigger"
 				glow.text = balanced(event.text.trim_prefix("——"))
-				quote.size.y = glow.get_minimum_size().y+36
-				quote.position.y = 340-quote.size.y/2
+				quote.size.y = glow.get_minimum_size().y+24
+				quote.position.y = 166 if slope else 468-quote.size.y/2
 			else:
 				sound = {"block":"sfx_block","pull":"sfx_pull","heal":"sfx_heal","stab":"sfx_stab"}[event.act]
 		"land":
@@ -140,11 +147,14 @@ func draw_beat(t: float):
 		slot.position.y -= sin(phase*PI)*32
 		slot.color = Color("14131691").lerp(color,.24)
 		slot.get_child(1).add_theme_color_override("font_color",ui.PAPER)
-		var start := Vector2(390,195)
+		var enemy := Vector2(431,157) if slope else Vector2(390,157)
+		if ui.art.scene_id=="scene_ferry":
+			enemy.x = 305 # 指向最右侧的小柯时也避开疤脸的脸。
+		var start := enemy
 		var end: Vector2 = slot.position+Vector2(46,0)
 		if acting:
 			start = end
-			end = Vector2(390,195) if b.act=="stab" else cards.get(b["for"],slot).position+Vector2(46,0)
+			end = enemy if b.act=="stab" else cards.get(b["for"],slot).position+Vector2(46,0)
 		arrow.default_color = color
 		var tip := start.lerp(end,.6+.4*smoothstep(0,.4,phase) if acting else 1.0)
 		var dir := (start-tip).normalized()*16

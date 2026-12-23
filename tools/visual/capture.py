@@ -17,10 +17,12 @@ def isolated(cwd, args):
         False, 0x08000000, None, str(cwd), startup)
     observed = {before}
     deadline = time.monotonic() + 180
-    count = 0
+    count = peak = 0
     while True:
         observed.add(win32gui.GetForegroundWindow())
         count += 1
+        if count % 8 == 0:
+            peak = max(peak,win32process.GetProcessMemoryInfo(proc)['PeakWorkingSetSize'])
         if win32event.WaitForSingleObject(proc, 2) == 0:
             break
         if time.monotonic() > deadline:
@@ -29,6 +31,7 @@ def isolated(cwd, args):
     time.sleep(.15)
     after = win32gui.GetForegroundWindow()
     desktop.CloseDesktop()
+    print('peak working set MiB', round(peak/1048576,1))
     print('focus', before, observed, after, 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
     if not before or observed != {before} or after != before or win32process.GetExitCodeProcess(proc):
         raise RuntimeError('foreground changed or process failed')
@@ -41,14 +44,18 @@ if __name__ == '__main__':
     if len(sys.argv)>1:
         from PIL import Image
         width, height = map(int,sys.argv[1].split("x"))
-        folder = out / 'layout' / sys.argv[1]
+        profile = '--profile-run' in sys.argv
+        folder = out / ('performance' if profile else 'paint') / sys.argv[1]
         folder.mkdir(exist_ok=True, parents=True)
         log = folder/'game.log'
-        isolated(root, [engine, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],
-            '--log-file',log,'--quit-after','18000','res://visual/main.tscn','--','--tour',folder,'--input-check'])
+        timing = [] if profile else ['--fixed-fps','60']
+        isolated(root, [engine, *timing, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],
+            '--log-file',log,'res://visual/main.tscn','--','--tour',folder,'--profile-run' if profile else '--input-check'])
         trace = log.read_text(encoding='utf8')
         print(trace)
-        if any(key not in trace for key in ('TOUR_DONE 1','MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','PAGE_PASS','KEY_PASS','CLICK_PASS')) or 'ERROR' in trace:
+        expect = ['TOUR_DONE 1','PAGE_PASS']
+        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','KEY_PASS','CLICK_PASS']
+        if any(key not in trace for key in expect) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):
             with Image.open(path) as im:

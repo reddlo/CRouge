@@ -6,15 +6,35 @@ var sounds := {}
 var tracks := {}
 var closing := false
 
+# 运行时直接加载源图，提前解码并上传，避免切换时同步读 PNG。
+func warm_art():
+	for folder in ["portraits","ui","scenes"]:
+		var path = BASE+"art/"+folder
+		if not DirAccess.dir_exists_absolute(path):
+			continue
+		for file in DirAccess.get_files_at(path):
+			if file.get_extension() in ["png","webp","jpg"]:
+				image(folder,file.get_basename())
+	for folder in ["ambience","music","sfx"]:
+		var path = BASE+"audio/"+folder
+		if DirAccess.dir_exists_absolute(path):
+			for file in DirAccess.get_files_at(path):
+				if file.get_extension()=="wav":
+					sounds[path+"/"+file.get_basename()] = AudioStreamWAV.load_from_file(path+"/"+file)
+
 func image(folder: String, id: String):
 	if closing or id.is_empty():
 		return null
 	var key := BASE + "art/" + folder + "/" + id
 	if not images.has(key):
+		# 同一进程的素材集合固定，缺图也缓存，避免每行对白反复查盘。
+		images[key] = null
 		for ext in [".webp",".png",".jpg"]:
 			if FileAccess.file_exists(key + ext):
 				var raw := Image.load_from_file(key + ext)
 				if raw:
+					if folder=="portraits":
+						raw.generate_mipmaps()
 					images[key] = ImageTexture.create_from_image(raw)
 					break
 	return images.get(key)

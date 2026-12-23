@@ -8,11 +8,21 @@ var accent := Color("de9654")
 func polygon(coords: Array, ink: Color):
 	draw_colored_polygon(PackedVector2Array(coords), ink)
 
+# 眼睛在原图中的归一化位置。小卡保留约七成画幅，眼线位于裁切后 36%。
+const EYES = {"kid":Vector2(.395,.36),"monk":Vector2(.375,.285),
+	"vani":Vector2(.39,.334),"you":Vector2(.38,.324)}
+
 func _draw():
 	if picture:
 		var ratio := maxf(size.x / picture.get_width(), size.y / picture.get_height())
 		var crop := size / ratio
-		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, size), Rect2((picture.get_size()-crop)/2, crop))
+		var origin := (picture.get_size()-crop)/2
+		if portrait!="":
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			if portrait in EYES:
+				crop *= .68 if size.x<=64 else .80
+				origin = (picture.get_size()*EYES[portrait]-crop*Vector2(.46,.36)).clamp(Vector2.ZERO,picture.get_size()-crop)
+		draw_texture_rect_region(picture,Rect2(Vector2.ZERO,size),Rect2(origin,crop))
 		return
 	if portrait != "":
 		draw_set_transform(Vector2.ZERO, 0, size / 64)
@@ -104,3 +114,43 @@ void fragment(){
 	material.set_shader_parameter("gray",gray)
 	material.set_shader_parameter("light",brightness)
 	material.set_shader_parameter("wound",wound and picture!=null)
+
+static var air_shader: Shader
+
+func atmosphere(key: String, enabled: bool):
+	var modes = {"scene_campfire":1,"scene_inn":2,"scene_ferry":3,"scene_end_shore":4,"scene_road":5,"scene_slope":5,"title_bg":5}
+	if not modes.has(key):
+		return
+	if not air_shader:
+		air_shader = Shader.new()
+		air_shader.code = """
+shader_type canvas_item;
+uniform bool moving;
+uniform int mode;
+void fragment(){
+	if(moving){
+		vec2 p=UV;
+		float t=TIME;
+		vec3 c=COLOR.rgb;
+		if(mode<=2){
+			vec2 light=mode==1?vec2(.303,.70):vec2(.26,.625);
+			vec2 q=(p-light)*vec2(1.78,1.);
+			float pulse=.054*sin(4.5*t)+.036*sin(7.7*t)+.018*sin(12.3*t);
+			c*=1.+pulse*exp(-22.*dot(q,q))*vec3(1.,.83,.56);
+		}else if(mode<=4){
+			float glint=sin(p.y*440.+sin(44.*p.x+t)+1.8*t)*sin(p.x*89.-t);
+			float mask=smoothstep(.55,.85,p.y)*smoothstep(.20,.52,c.g);
+			if(mode==3){mask*=1.-smoothstep(.18,.245,p.x);}
+			else{mask*=smoothstep(.26,.4,p.x);}
+			c+=vec3(.045,.037,.023)*mask*glint;
+		}else{
+			float haze=sin(p.x*10.+p.y*8.-.16*t)*sin(p.y*27.+.22*t);
+			c+=vec3(.009,.009,.008)*haze*(1.-smoothstep(.0,.27,abs(p.y-.43)));
+		}
+		COLOR.rgb=c;
+	}
+}"""
+	material = ShaderMaterial.new()
+	material.shader = air_shader
+	material.set_shader_parameter("mode",modes[key])
+	material.set_shader_parameter("moving",enabled)
