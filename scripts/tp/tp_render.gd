@@ -25,11 +25,32 @@ static func options(screen: Dictionary) -> String:
 	if str(screen.get("prompt", "")) != "":
 		out.append(str(screen["prompt"]))
 	var opts: Array = screen["options"]
-	var fixed := opts.any(func(o): return o.has("num"))
-	for i in opts.size():
-		var n: int = int(opts[i]["num"]) if fixed and opts[i].has("num") else i + 1
-		out.append("  %d. %s" % [n, opts[i]["label"]])
+	var nums := option_nums(opts)
+	var order: Array = range(opts.size())
+	order.sort_custom(func(a, b): return int(nums[a]) < int(nums[b]))
+	for i in order:
+		out.append("  %d. %s" % [int(nums[i]), opts[i]["label"]])
 	return "\n".join(out)
+
+
+## 这一屏的选项编号：有固定编号的用固定编号，其余补最小的空号。
+static func option_nums(opts: Array) -> Array:
+	var out: Array = []
+	var taken := {}
+	for o in opts:
+		if o.has("num"):
+			taken[int(o["num"])] = true
+	var auto := 0
+	for o in opts:
+		if o.has("num"):
+			out.append(int(o["num"]))
+			continue
+		auto += 1
+		while taken.has(auto):
+			auto += 1
+		taken[auto] = true
+		out.append(auto)
+	return out
 
 
 ## agent 入口一次输出一整屏。

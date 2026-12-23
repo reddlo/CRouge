@@ -172,7 +172,7 @@ func _play(save: Dictionary) -> void:
 				return
 			if k2 == "\u0004":
 				return
-			pick = 1
+			pick = g.option_nums()[0]
 		else:
 			print(Rd.options(scr))
 			var k3 := _ask("\n> ")

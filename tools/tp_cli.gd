@@ -63,8 +63,8 @@ func _run(args: PackedStringArray) -> int:
 			return 0
 		"choose":
 			var save := S.read(path)
-			if save.is_empty():
-				printerr("读不到存档：%s" % path)
+			if S.problem(save) != "":
+				printerr(S.problem(save))
 				return 1
 			if args.size() < 3 or not args[2].is_valid_int():
 				printerr("请给出选项编号")
@@ -88,13 +88,14 @@ func _run(args: PackedStringArray) -> int:
 			return 0
 		"skip":
 			var save2 := S.read(path)
-			if save2.is_empty():
-				printerr("读不到存档：%s" % path)
+			if S.problem(save2) != "":
+				printerr(S.problem(save2))
 				return 1
 			var g2 = S.replay(save2)
 			while not bool(g2.st["over"]) and g2.current()["options"].size() == 1:
-				g2.choose_at(1)
-				save2["choices"].append(1)
+				var n0: int = g2.option_nums()[0]
+				g2.choose(n0)
+				save2["choices"].append(n0)
 			S.write(path, save2)
 			var mp: String = save2.get("memory_file", "")
 			if mp != "":
@@ -124,7 +125,7 @@ func _run(args: PackedStringArray) -> int:
 
 func _load(path: String):
 	var save := S.read(path)
-	if save.is_empty():
-		printerr("读不到存档：%s" % path)
+	if S.problem(save) != "":
+		printerr(S.problem(save))
 		return null
 	return S.replay(save)

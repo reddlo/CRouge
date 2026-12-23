@@ -160,9 +160,27 @@ func add(key: String, vars: Dictionary = {}) -> void:
 	_log(l)
 
 
-## num：固定编号（这一屏没有的项不显示，但其余项不移位）；不给就按先后编号。
+## 各菜单的固定编号：这一屏没有的项不显示，其余项不移位。
+const FIXED := {
+	"p:vani": 1, "p:monk": 2, "p:kid": 3, "tell": 4, "none": 5,
+	"s:vani": 1, "s:monk": 2, "s:kid": 3,
+	"i:wall": 1, "i:slope": 2, "i:soup": 3, "back": 6,
+	"m:ask": 1, "m:persuade": 2, "m:pact": 3, "m:other": 4, "end": 5,
+	"topic:debt": 1, "topic:stay": 2, "topic:go": 3, "topic:v2": 4,
+	"q:vani.jisan": 1, "q:vani.sleep": 2, "q:vani.carry": 3, "q:monk.number": 1, "q:monk.owe": 2, "q:kid.route": 1,
+	"r:V2": 4, "r:V3": 5, "r:E3": 4, "r:E2": 5, "r:K1": 4, "r:K3": 5,
+	"pay": 1, "confess": 2,
+	"debt:let": 1, "debt:me": 2, "debt:talk": 3,
+	"wall": 1, "room": 2, "porter": 3, "1": 1, "2": 2, "3": 3, "true": 1, "half": 2, "lie": 3,
+	"peddler": 1, "soup": 1, "nosoup": 2, "yes": 1, "no": 2, "owe_you": 1, "owe_all": 2,
+}
+
+
+## num：固定编号；不给就查 FIXED；都没有就补最小的空号。
 func opt(id: String, label: String, num: int = 0) -> void:
 	var o := {"id": id, "label": label}
+	if num <= 0 and FIXED.has(id):
+		num = FIXED[id]
 	if num > 0:
 		o["num"] = num
 	st["screen"]["options"].append(o)
@@ -170,14 +188,7 @@ func opt(id: String, label: String, num: int = 0) -> void:
 
 ## 这一屏的选项编号（给显示和输入用）。
 func option_nums() -> Array:
-	var out: Array = []
-	var opts: Array = st["screen"]["options"]
-	var fixed := opts.any(func(o): return o.has("num"))
-	var auto := 0
-	for o in opts:
-		auto += 1
-		out.append(int(o["num"]) if fixed and o.has("num") else auto)
-	return out
+	return load("res://scripts/tp/tp_render.gd").option_nums(st["screen"]["options"])
 
 
 ## 按这一屏的第 i 项选（不看编号，自动玩家和测试用）。
@@ -348,7 +359,7 @@ func _build(step: String) -> void:
 			say("slope.word." + str(st["profile"]["sit"]))
 			if not ("wall" in st["items"] or "wall" in st["items_used"]) and int(st["money"]) >= 1:
 				opt("peddler", T.one("opt.peddler"))
-				opt("next", T.one("opt.peddler.no"))
+				opt("next", T.one("opt.peddler.no"), 2)
 		"n1_past":
 			_screen("第一夜")
 			st["night"] = 1
@@ -421,7 +432,10 @@ func _build(step: String) -> void:
 		"m2":
 			_screen("渡口，清晨")
 			say("m2.soup")
-			opt("soup", T.one("opt.soup.yes"))
+			if int(st["money"]) >= 1:
+				opt("soup", T.one("opt.soup.yes"))
+			else:
+				add("m2.broke")
 			opt("nosoup", T.one("opt.soup.no"))
 		"m2_res":
 			_screen()

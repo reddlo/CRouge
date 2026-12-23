@@ -352,7 +352,7 @@ static func _make_pact(g, pid: String) -> void:
 		say_key = "say.%s.%s" % [d["who"], d["act"]]
 	if pid == "monk_listen" and (str(st["past"]) == "true" or bool(st["remedied"])):
 		say_key = "say.monk_listen_liar"
-	var tv := {"t": T.name_of(d["target"]) if d["target"] != "you" else "你"}
+	var tv := {"t": T.name_of(d["target"]) if d["target"] != "you" else "你", "ta": {"vani": "她", "you": "你"}.get(str(d["target"]), "他")}
 	g.say(say_key, tv)
 	if str(d.get("card", "")) == "scar":
 		g.add("card.scar")
@@ -385,7 +385,8 @@ static func _pact_label(pid: String) -> String:
 	if T.has("opt.pact." + pid):
 		return T.one("opt.pact." + pid)
 	var d: Dictionary = load("res://scripts/tp/tp_game.gd").scen()["pacts"][pid]
-	return T.one("opt.pact.act." + str(d["act"]), {"t": T.name_of(d["target"]) if d["target"] != "you" else "你"})
+	var tg: String = d["target"]
+	return T.one("opt.pact.act." + str(d["act"]), {"t": T.name_of(tg) if tg != "you" else "我", "ta": {"vani": "她", "you": "我"}.get(tg, "他")})
 
 
 ## 约定卡：给玩家看的界面，照零件写清谁、什么时候、做什么、几回。
