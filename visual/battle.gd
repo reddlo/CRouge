@@ -31,7 +31,8 @@ void fragment(){
 	vec3 c=texture(screen,SCREEN_UV).rgb;
 	float l=dot(c,vec3(.299,.587,.114));
 	c=mix(c,vec3(l),slow*.7)*(1.-slow*.2);
-	float edge=smoothstep(.20,.65,length(UV-.5));
+	vec2 border=min(UV,1.-UV)*vec2(780.,720.);
+	float edge=1.-smoothstep(0.,90.,min(border.x,border.y));
 	COLOR=vec4(mix(c,vec3(.784,.271,.176),edge*red*.3),1.);
 }"""
 	filter.material = ShaderMaterial.new()

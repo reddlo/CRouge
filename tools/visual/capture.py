@@ -54,7 +54,7 @@ if __name__ == '__main__':
         trace = log.read_text(encoding='utf8')
         print(trace)
         expect = ['TOUR_DONE 1','PAGE_PASS']
-        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','KEY_PASS','CLICK_PASS']
+        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS']
         if any(key not in trace for key in expect) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):

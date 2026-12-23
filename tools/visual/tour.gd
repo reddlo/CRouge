@@ -101,6 +101,7 @@ func run(root):
 		var dims := output.get_file().split("x")
 		ui.get_window().size = Vector2i(int(dims[0]),int(dims[1]))
 	profiling = "--profile-run" in args
+	ui.settings.motion = true
 	await capture("title")
 	ui.toggle_settings()
 	await capture("settings")
@@ -200,6 +201,16 @@ func input_check():
 	click(Vector2(1200,39))
 	await ui.get_tree().process_frame
 	assert(ui.modal)
+	var panel = ui.modal.get_child(1)
+	assert(panel.get_node("motion").button_pressed and not panel.get_node("mute").button_pressed)
+	click(Vector2(1150,308))
+	assert(ui.settings.mute and panel.get_node("mute").button_pressed)
+	click(Vector2(1150,308))
+	assert(not ui.settings.mute)
+	click(Vector2(1043,246))
+	assert(absf(ui.settings.volume-50)<=2)
+	assert(panel.get_children().any(func(node):return node is Label and node.text=="%d%%" % ui.settings.volume))
+	print("SETTINGS_PASS")
 	click(Vector2(1193,417))
 	await ui.get_tree().create_timer(.35).timeout
 	assert(window.mode==Window.MODE_FULLSCREEN)
@@ -214,6 +225,13 @@ func input_check():
 	print("INPUT_PASS ",size," fullscreen on/off")
 
 func read_scene(step):
+	if step in ["ditch","ditch_after"]:
+		assert(ui.art.scene_id=="scene_ditch")
+		var ditch = ui.media.image("scenes","scene_ditch")
+		assert(ui.art.picture==(ditch if ditch else ui.media.image("scenes","scene_road")))
+	if step=="slope" and output!="":
+		assert(not ui.more.visible)
+		print("SLOPE_PAGE lines=",ui.reading.rows.size())
 	var first = true
 	var recorded := {}
 	var start = ui.page

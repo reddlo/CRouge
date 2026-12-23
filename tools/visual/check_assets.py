@@ -14,6 +14,7 @@ for path in (root/'visual').glob('*.gd'):
     used.update(re.findall(r'"((?:(?:portrait|scene|ui|icon|sfx|amb|mus)_\w+|title_bg))"',source))
     used.update(re.findall(r'(?:\.cue(?:\.bind)?\(|\.delayed_cue\(layer,|\.image\("\w+",|ornament\(\w+,)"(\w+)"',source))
 assert rows and required
+assert 'scene_ditch' in used and '| P1 | `scene_road` |' in rows['scene_ditch']
 assert not used-rows.keys(), f'清单之外 {used-rows.keys()}'
 assert not required-used, f'未引用的 P0 {required-used}'
 print(f'素材引用 {len(used)}/{len(rows)}，P0 {len(required)} 全覆盖')

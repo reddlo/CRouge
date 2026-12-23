@@ -13,7 +13,7 @@ const PEOPLE = {"老秤":"laocheng","疤脸":"scar","麻七":"maqi","老板娘":
 const COLORS = {"瓦妮":"c77e5b","小柯":"dbb562","修士":"91b8ae","你":"acadc1"}
 const PORTRAIT = {"you":"portrait_you","kid":"portrait_kid","monk":"portrait_monk","vani":"portrait_vani",
 	"scar":"portrait_scar","innkeeper":"portrait_innkeeper","laocheng":"portrait_laocheng","aman":"portrait_aman","maqi":"portrait_maqi"}
-const PLACES = {"老秤死的那一晚":"scene_backroom","驿站":"scene_inn","路上":"scene_road","泥沟":"scene_road",
+const PLACES = {"老秤死的那一晚":"scene_backroom","驿站":"scene_inn","路上":"scene_road","泥沟":"scene_ditch",
 	"第一夜":"scene_campfire","第二夜":"scene_campfire_rock","清晨":"scene_morning","石坡":"scene_slope","渡口":"scene_ferry",
 	"渡口，清晨":"scene_soup","对岸":"scene_end_shore","这一局":"scene_end_shore"}
 
@@ -282,19 +282,47 @@ func toggle_settings():
 	var panel = rect(modal,797,140,466,440,Color("25221f"))
 	label(panel,"设置",36,24,350,28,GOLD)
 	label(panel,"主音量",36,92,100)
-	var volume = put(panel,HSlider.new(),140,93,286,26)
+	var volume = put(panel,HSlider.new(),140,93,212,26)
+	var percent = label(panel,"%d%%" % settings.volume,357,91,73,19,GOLD)
+	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	volume.value = settings.volume
-	volume.value_changed.connect(func(v): settings.volume = v; apply_settings())
+	volume.value_changed.connect(func(v):
+		settings.volume = v
+		percent.text = "%d%%" % v
+		apply_settings())
 	var titles := {"mute":"静音","motion":"动效","full":"全屏"}
 	var y := 147
 	for key in titles:
-		var check := CheckButton.new()
-		check.text = titles[key]
-		check.button_pressed = settings[key]
-		check.toggled.connect(func(v): settings[key] = v; apply_settings())
-		put(panel,check,32,y,398,42)
+		var check = button(panel,titles[key],36,y,394,44,toggle_option.bind(key))
+		check.name = key
+		var state = label(check,"",266,7,34,19)
+		var rail = switch_part(check,319,9,58,26)
+		var knob = switch_part(check,323,12,20,20)
+		check.toggled.connect(paint_switch.bind(state,rail,knob))
+		check.toggle_mode = true
+		check.set_pressed_no_signal(settings[key])
+		paint_switch(settings[key],state,rail,knob)
 		y += 56
 	button(panel,"返回",36,355,394,48,toggle_settings)
+
+func toggle_option(key):
+	settings[key] = not settings[key]
+	apply_settings()
+
+func switch_part(parent,x,y,w,h):
+	var part = put(parent,Panel.new(),x,y,w,h)
+	part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style = StyleBoxFlat.new()
+	style.set_corner_radius_all(h/2)
+	part.add_theme_stylebox_override("panel",style)
+	return part
+
+func paint_switch(on,state,rail,knob):
+	state.text = "开" if on else "关"
+	state.add_theme_color_override("font_color",GOLD if on else PAPER)
+	rail.get_theme_stylebox("panel").bg_color = GOLD if on else Color("70675e")
+	knob.get_theme_stylebox("panel").bg_color = Color("30251c") if on else PAPER
+	knob.position.x = 354 if on else 322
 
 func reveal(node,delay):
 	if settings.motion:
@@ -407,6 +435,17 @@ func _process(delta):
 	if reading and not modal:
 		reading.advance(delta)
 
+func page_starts(rows,first,full_height,last_height,tighten):
+	var starts := {}
+	var top := 0.0
+	for i in rows.size()-1:
+		var limit = last_height if i==rows.size()-2 else full_height
+		var shift = maxi(0,i-first)*tighten
+		if i==0 or i==first or rows[i+1][0]-10-shift-top>limit:
+			top = rows[i][0]-shift
+			starts[i] = top
+	return starts
+
 func write_story(blocks):
 	reading = preload("reading.gd").new(self)
 	weight = ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
@@ -483,13 +522,20 @@ func write_story(blocks):
 	# 只在末页给全部选项留位置。先算出每页的行范围，翻页只切显示。
 	var full_height = read_next.position.y-144
 	var last_height = menu.position.y-144
-	var top := 0.0
 	page = 0
 	var children = body.get_children()
+	# 战斗只压缩行间留白，不改头像、字号和逐行触发顺序。历史页保持原排版。
+	var starts = page_starts(rows,current_row,full_height,last_height,0)
+	var tighten := 0
+	if game.battle_events and starts.size()>1:
+		for gap in [1,2,3,4]:
+			var candidate = page_starts(rows,current_row,full_height,last_height,gap)
+			if candidate.size()<starts.size():
+				starts = candidate
+				tighten = gap
 	for i in rows.size()-1:
-		var limit = last_height if i==rows.size()-2 else full_height
-		if i==0 or i==current_row or rows[i+1][0]-top-10 > limit:
-			top = rows[i][0]
+		if starts.has(i):
+			var top = starts[i]
 			var sheet = put(story,Control.new(),0,-top,434,story.size.y+top)
 			sheet.set_meta("lines",[])
 			pages.append(sheet)
@@ -501,6 +547,7 @@ func write_story(blocks):
 		for j in range(rows[i][1],rows[i+1][1]):
 			children[j].reparent(pages.back(),false)
 			if info:
+				children[j].position.y -= (i-current_row)*tighten
 				children[j].set_meta("home",children[j].position.y)
 				info.nodes.append(children[j])
 	body.queue_free()
@@ -561,7 +608,7 @@ func backdrop(scene_id):
 		key = "scene_morning"
 	elif scene_id == "scene_end_shore":
 		key = {"retreat":"scene_end_night","dead":"scene_end_deck"}.get(game.st.outcome,key)
-	var fallback = {"scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
+	var fallback = {"scene_ditch":"scene_road","scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
 		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
 	# 固定裁切框，只有内部镜头随打击移动。
 	var frame = put(layer,Control.new(),0,0,1280,720)
