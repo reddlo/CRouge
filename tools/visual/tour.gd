@@ -6,6 +6,8 @@ var serial := 0
 var ui
 var rng := RandomNumberGenerator.new()
 var pact := false
+const Strategy = preload("res://tools/tp_strat.gd")
+var strategy = Strategy.new()
 
 func capture(id):
 	await ui.get_tree().process_frame
@@ -33,6 +35,9 @@ func pick(variant,turn):
 	var ids := []
 	for opt in ui.game.current().options:
 		ids.append(opt.id)
+	if variant == 1:
+		strategy.belief = ui.game.st.profile.split
+		return Strategy._index(ui.game.current().options,strategy.decide(ui.game))-1
 	var priorities = ["pact:","pt:","m:pact","p:vani","p:monk","p:kid","end","none","back"]
 	if variant == 0:
 		if pact or turn>27:
@@ -78,6 +83,8 @@ func run(root):
 				await capture("continue")
 				ui.resume_game()
 				assert(original == ui.game.current())
+				while ui.more.visible:
+					ui.turn_page(1)
 			if ui.game.st.over:
 				print("PASS ",sit," seed=",n," choices=",turn," pacts=",ui.game.st.pact_order," outcome=",ui.game.st.outcome)
 				seen[sit] = true
@@ -92,6 +99,8 @@ func run(root):
 		assert(seen.has(sit))
 		if output != "" or seen.size()==8:
 			break
+	if output=="":
+		await repeat_check()
 	if "--input-check" in args:
 		await input_check()
 	print("TOUR_DONE ",seen.size()," scenes=",serial)
@@ -217,3 +226,80 @@ func read_scene(step):
 	if output!="" and step=="n1_fire":
 		assert(ui.page>start)
 		print("PAGE_PASS")
+
+func repeat_check():
+	ui.directory += "repeat/"
+	var memory_path = ui.directory+"memory.json"
+	var save_path = ui.directory+"run.json"
+	var old = ui.Save.new_save(0,{},"memory.json")
+	old.v = 2
+	assert(ui.Save.write(save_path,old))
+	ui.title()
+	assert(not ui.shortcuts.has(2))
+	assert(ui.layer.get_children().any(func(node): return node is Label and "旧版本" in node.text))
+	print("SAVE_V2_REJECTED")
+	for run_no in 3:
+		var before = ui.Memory.load_from(memory_path)
+		ui.settings.motion = true
+		ui.new_game(0)
+		assert(ui.Save.read(save_path).v==3)
+		assert(ui.game.st.memory.read==before.read and ui.game.st.memory.last==before.last)
+		pact = false
+		var short_count := 0
+		var shorter := 0
+		var echoes := 0
+		var strikes := 0
+		var replays := 0
+		var flips := 0
+		for turn in 120:
+			var g = ui.game
+			var shown = {}
+			while true:
+				var reader = ui.reading
+				while not reader.done:
+					var row = reader.rows[reader.cursor]
+					var line = row.number
+					var key = g.display_keys.get(line,"")
+					assert(not shown.has(line))
+					shown[line] = true
+					if row.event:
+						assert(is_instance_valid(ui.battle) and ui.battle.active.line==line)
+						assert(row.nodes.back().is_visible_in_tree() and row.nodes.back().modulate.a==1.0)
+						if row.event.type=="land":
+							strikes += 1
+							assert(ui.party_status[row.event.who].text==("倒下" if row.event.fall else "带伤"))
+						if row.event.type=="replay":
+							replays += 1
+							assert(row.text.begins_with("——「"))
+					reader.advance(row.duration-.01)
+					assert(row.nodes.back().is_visible_in_tree() and row.nodes.back().modulate.a>.9)
+					if key.ends_with(".short"):
+						short_count += 1
+					if key.ends_with(".short2"):
+						shorter += 1
+					if key.begins_with("echo."):
+						assert(key in g.st.echoed)
+						echoes += 1
+					reader.advance(.02)
+				if not ui.more.visible:
+					break
+				flips += 1
+				keypress(KEY_1)
+				assert(ui.game==g)
+			assert(shown.size()==ui.reading.lines.size())
+			if g.st.step=="inn":
+				assert(ui.wallet_text.text=="%d 铜子" % g.st.money)
+			if g.st.over:
+				break
+			ui.activate(ui.shortcuts[g.option_nums()[pick(0,turn)]])
+			await ui.get_tree().process_frame
+		var after = ui.Memory.load_from(memory_path)
+		print("REPEAT ",run_no+1," read=",after.read.size()," last=",after.last," short=",short_count," short2=",shorter," echoes=",echoes," strikes=",strikes," replays=",replays," pages+=",flips)
+		assert(ui.game.st.over and after.runs==run_no+1 and after.last==ui.game.st.ending_id)
+		assert(after.read==ui.game.memory_out().read)
+		assert(flips>0 and strikes>0 and replays==(1 if run_no==0 else 0))
+		if run_no>0:
+			assert(short_count>0 and echoes>0)
+		if run_no==2:
+			assert(shorter>0)
+		print("MEMORY_PASS ",run_no+1)

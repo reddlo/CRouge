@@ -41,7 +41,7 @@ if __name__ == '__main__':
     if len(sys.argv)>1:
         from PIL import Image
         width, height = map(int,sys.argv[1].split("x"))
-        folder = out / 'synced' / sys.argv[1]
+        folder = out / 'tp5' / sys.argv[1]
         folder.mkdir(exist_ok=True, parents=True)
         log = folder/'game.log'
         isolated(root, [engine, '--audio-driver','Dummy','--borderless','--resolution',sys.argv[1],

@@ -20,6 +20,8 @@ var st: Dictionary = {}
 ## 当前屏的表现事件，不进规则状态或存档。读档重放也会重新生成。
 var battle_events: Array = []
 var line_keys := {}
+var display_keys := {}
+var balance_line := -1
 var opening_view := {}
 
 func line_count() -> int:
@@ -174,15 +176,27 @@ func memory_out() -> Dictionary:
 func _screen(place: String = "") -> void:
 	battle_events.clear()
 	line_keys.clear()
+	display_keys.clear()
+	balance_line = -1
 	if place != "" and place != st["place"]:
 		st["place"] = place
 		_log(["", "【%s】" % place])
 	st["screen"] = {"place": st["place"], "blocks": [], "options": [], "prompt": ""}
 
 
+func _screen_lines(key: String, vars: Dictionary) -> Array:
+	var i := line_count()
+	line_keys[i] = key
+	var selected := _pick(key)
+	display_keys[i] = selected
+	var lines := T.lines(selected,vars)
+	if key.begins_with("inn.bread"):
+		balance_line = i+lines.size()-1
+	return lines
+
+
 func say(key: String, vars: Dictionary = {}) -> void:
-	line_keys[line_count()] = key
-	block(T.lines(_pick(key), vars))
+	block(_screen_lines(key,vars))
 
 
 ## 驿站、泥沟有几种走法（随种子换）：key.v1、key.v2。
@@ -241,8 +255,7 @@ func lines_of(key: String, vars: Dictionary = {}) -> Array:
 
 
 func add(key: String, vars: Dictionary = {}) -> void:
-	line_keys[line_count()] = key
-	var l := T.lines(_pick(key), vars)
+	var l := _screen_lines(key,vars)
 	var blocks: Array = st["screen"]["blocks"]
 	if blocks.is_empty():
 		block(l)

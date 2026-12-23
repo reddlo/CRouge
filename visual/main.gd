@@ -90,7 +90,7 @@ func _ready():
 	theme.default_font_size = 18
 	testing = "--tour" in OS.get_cmdline_user_args()
 	if testing:
-		directory = "user://visual_test/%d/" % OS.get_process_id()
+		directory = "user://visual_test/%d-%d/" % [OS.get_process_id(),Time.get_ticks_usec()]
 		settings.motion = false
 	else:
 		settings.merge(Save.read(directory+"settings.json"),true)
@@ -176,6 +176,9 @@ func new_game(number):
 
 func resume_game():
 	record = Save.read(directory+"run.json")
+	if Save.problem(record)!="":
+		title()
+		return
 	game = Save.replay(record)
 	render()
 

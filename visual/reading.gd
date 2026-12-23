@@ -20,9 +20,7 @@ func _init(root):
 	opening = game.opening_view.duplicate(true) if game.opening_view else final_view.duplicate(true)
 	if game.st.step in ["pro","inn"]:
 		opening.money = -1
-	for i in game.line_keys:
-		if game.line_keys[i].begins_with("inn.bread"):
-			balance_line = i+2
+	balance_line = game.balance_line
 	var enemy := ""
 	for source in game.battle_events:
 		var e = source.duplicate()
