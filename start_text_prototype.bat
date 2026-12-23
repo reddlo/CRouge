@@ -1,14 +1,19 @@
 @echo off
-rem 篝火约定 · 文字版原型。双击运行，在这个窗口里玩（不开游戏窗口）。
-rem Godot 装在别处时，改下面 GODOT 这一行。
+rem Double-click to play the text prototype in this window (no game window opens).
+rem Keep this file ASCII-only with CRLF line endings, or cmd misreads it on Chinese Windows.
+rem If Godot lives elsewhere, edit the GODOT line below.
 chcp 65001 >nul
-title 篝火约定 · 文字版
+title Campfire Pact - text prototype
 set "GODOT=F:\Tools\Godot\Godot_v4.8-stable_win64\Godot_v4.8-stable_win64_console.exe"
-if not exist "%GODOT%" (
-  type "%~dp0tools\godot_not_found.txt"
-  echo %GODOT%
-  echo.
-  pause
-  exit /b 1
-)
+if not exist "%GODOT%" goto missing
 "%GODOT%" --headless --no-header --path "%~dp0." -s res://tools/tp_play.gd
+echo.
+pause
+exit /b 0
+
+:missing
+type "%~dp0tools\godot_not_found.txt"
+echo %GODOT%
+echo.
+pause
+exit /b 1

@@ -9,7 +9,6 @@ const Rd := preload("res://scripts/tp/tp_render.gd")
 
 const HELP := "输入编号选择；直接回车接着往下。\n  j 翻看已经见过的事和说过的原话\n  s 存档退出\n  r 从头重开这一局（同一个种子）\n  n 换一个种子重开\n  q 不存档退出\n  h 看这段说明"
 
-var _buf := ""
 var _eof := false
 var save_path := ""
 var mem_path := ""
@@ -23,25 +22,27 @@ func _initialize() -> void:
 	quit()
 
 
-# ---------- 读一行（终端里一次一行；重定向输入时一次读进一大块，自己切） ----------
+# ---------- 读一行 ----------
+# 一次只读一个字节：Godot 4.8 在真终端里按大块读，会吞掉换行，还会带回没初始化的内容。
+
+const MAX_LINE := 200
 
 func _read_line() -> String:
+	if _eof:
+		return "\u0004"
+	var bytes := PackedByteArray()
 	while true:
-		var nl := _buf.find("\n")
-		if nl >= 0:
-			var l := _buf.substr(0, nl)
-			_buf = _buf.substr(nl + 1)
-			return l.strip_edges()
-		if _eof:
-			var rest := _buf
-			_buf = ""
-			return rest.strip_edges() if rest != "" else "\u0004"
-		var chunk := OS.read_string_from_stdin(4096)
-		if chunk == "":
+		var b := OS.read_buffer_from_stdin(1)
+		# 正常输入不会这么长；从文件重定向读到尽头时，会一直读到乱字节，这里当作输入结束。
+		if b.is_empty() or bytes.size() >= MAX_LINE:
 			_eof = true
-		else:
-			_buf += chunk.replace("\r", "")
-	return ""
+			if b.is_empty() and not bytes.is_empty():
+				return bytes.get_string_from_utf8().strip_edges()
+			return "\u0004"
+		if b[0] == 10:
+			return bytes.get_string_from_utf8().strip_edges()
+		bytes.append(b[0])
+	return "\u0004"
 
 
 func _ask(prompt: String) -> String:
