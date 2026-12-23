@@ -235,6 +235,8 @@ func _build(step: String) -> void:
 				"porter":
 					say("inn.porter")
 					st["known"]["ship_lent"] = true
+					if not "soup" in st["items"]:
+						st["items"].append("soup")
 		"road":
 			_screen("路上")
 			say("road.lost")
@@ -256,6 +258,9 @@ func _build(step: String) -> void:
 			_screen()
 			say("ditch.after")
 			say("ditch.word")
+			if not ("wall" in st["items"] or "wall" in st["items_used"]) and int(st["money"]) >= 1:
+				opt("peddler", T.one("opt.peddler"))
+				opt("next", T.one("opt.peddler.no"))
 		"n1_past":
 			_screen("第一夜")
 			st["night"] = 1
@@ -316,22 +321,16 @@ func _build(step: String) -> void:
 			Fight.aftercare_slope(self)
 			if str(st["debt_pending"]) != "":
 				Fight.debt_options(self)
-			else:
-				_guess_options("1")
 		"n2_fire", "fire_menu":
 			_screen()
 			_talk_targets()
 		"tell":
 			_screen()
 			_tell_menu()
-		"debt":
-			_screen()
-			_guess_options("1")
 		"n2_bed":
 			_screen()
 			_bed_tells(2)
 			say("n2.end")
-			_guess_options("2")
 		"m2":
 			_screen("渡口，清晨")
 			# 处境 B 只有 3 个铜子，还账最多花 2 个，清晨总还剩一碗汤钱。
@@ -377,6 +376,16 @@ func _on(step: String, id: String) -> void:
 		"ditch":
 			_go("ditch_after")
 		"ditch_after":
+			if id == "peddler":
+				st["money"] = int(st["money"]) - 1
+				_screen()
+				say("peddler.say")
+				Clues.meet(self, "wall", true)
+				st["step"] = "peddler"
+				opt("next", "继续")
+			else:
+				_go("n1_past")
+		"peddler":
 			_go("n1_past")
 		"n1_past":
 			st["past"] = id
@@ -385,16 +394,9 @@ func _on(step: String, id: String) -> void:
 			_pick_talk(id)
 		"tell":
 			_on_tell(id)
-		"pair_menu":
-			if id == "back":
-				_go("fire_menu")
-			else:
-				st["talk"] = {"who": "", "pair": id, "asked": [], "acted": false}
-				_go("talk")
 		"m_menu":
 			_on_morning(id)
 		"debt":
-			_take_guess("1", id)
 			_go("fire_menu")
 		"talk", "talk_owe":
 			Talk.on(self, step, id)
@@ -415,12 +417,10 @@ func _on(step: String, id: String) -> void:
 			if id.begins_with("debt:"):
 				Fight.debt_choose(self, id.substr(5))
 				st["step"] = "debt"
-				_guess_options("1")
+				opt("next", "继续")
 			else:
-				_take_guess("1", id)
 				_go("fire_menu")
 		"n2_bed":
-			_take_guess("2", id)
 			_go("m2")
 		"m2":
 			if id == "soup":
@@ -471,6 +471,9 @@ func _bed_tells(night: int) -> void:
 func _morning_options() -> void:
 	if Clues.can_tell(self):
 		opt("tell", T.one("opt.tell"))
+	var w: String = Clues.recant_target(self)
+	if w != "":
+		opt("recant", T.one("opt.recant", {"who": w}))
 	opt("next", "继续")
 
 
@@ -482,6 +485,14 @@ func _on_morning(id: String) -> void:
 		st["tell_ctx"] = {"from": where, "item": ""}
 		_go("tell")
 		return
+	if id == "recant":
+		_screen()
+		Clues.recant(self)
+		st["tell_ctx"] = {"from": where, "item": ""}
+		st["step"] = "m_menu"
+		_morning_options()
+		return
+	st["morning_wrong"] = {}
 	if where == "m1":
 		_go("slope_foot")
 	else:
@@ -536,8 +547,6 @@ func _talk_targets() -> void:
 	for p in PEOPLE:
 		if present(p):
 			opt("p:" + p, T.one("opt.talk." + p))
-	if int(st["night"]) == 2 and not Talk.pair_options(self).is_empty():
-		opt("pairs", T.one("opt.pair"))
 	if Clues.can_tell(self):
 		opt("tell", T.one("opt.tell"))
 	opt("none", T.one("opt.talk.none"))
@@ -547,14 +556,6 @@ func _pick_talk(id: String) -> void:
 	if id == "tell":
 		st["tell_ctx"] = {"from": "fire_menu", "item": ""}
 		_go("tell")
-		return
-	if id == "pairs":
-		_screen()
-		st["step"] = "pair_menu"
-		prompt("pair.which")
-		for pair in Talk.pair_options(self):
-			opt(pair[0] + ":" + pair[1], "%s和%s" % [T.name_of(pair[0]), T.name_of(pair[1])])
-		opt("back", T.one("opt.back"))
 		return
 	if id == "none":
 		_screen()
@@ -588,7 +589,7 @@ func _bed_screen_append(nxt: String) -> void:
 	else:
 		_bed_tells(2)
 		say("n2.end")
-		_guess_options("2")
+		opt("next", "继续")
 
 
 # ---------- 第二夜开场 ----------
@@ -645,20 +646,6 @@ const GUESSES := [
 
 static func guess_label(g: Array) -> String:
 	return "%s背「债」，%s背「留」，%s背「别」" % [T.name_of(g[0]), T.name_of(g[1]), T.name_of(g[2])]
-
-
-func _guess_options(which: String) -> void:
-	prompt("guess.ask." + which)
-	for i in GUESSES.size():
-		opt("g%d" % i, guess_label(GUESSES[i]))
-	opt("gskip", T.one("opt.guess.skip"))
-
-
-func _take_guess(which: String, id: String) -> void:
-	if id.begins_with("g") and id != "gskip":
-		st["guess"][which] = guess_label(GUESSES[int(id.substr(1))])
-	else:
-		st["guess"][which] = "跳过"
 
 
 func truth_label() -> String:

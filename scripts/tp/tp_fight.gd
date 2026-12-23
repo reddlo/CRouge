@@ -73,14 +73,20 @@ static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary =
 		lines.insert(mini(head.size(), lines.size()), gl)
 	var speaker_now := ""
 	for e in ev:
+		if e["type"] == "land":
+			st["_last_land_wound"] = int(e["wound"])
 		if e["type"] == "land" and bool(e.get("speaker_hit", false)):
 			speaker_now = e["who"]
+	# 同一关有几笔记忆时，先说「救了」，其次「拿别人顶了」，最后才是「没回头」。
+	var best: Dictionary = {}
+	var rank := {"saved": 3, "used_other": 2, "missed": 1, "no_turn": 0}
 	for e in ev:
-		if e["type"] == "memory" and speaker_now == "":
-			var l := _memory_line(g, e)
-			if l != "":
-				lines.append(l)
-			break
+		if e["type"] == "memory" and (best.is_empty() or int(rank[e["kind"]]) > int(rank[best["kind"]])):
+			best = e
+	if not best.is_empty() and speaker_now == "":
+		var l := _memory_line(g, best)
+		if l != "":
+			lines.append(l)
 	return lines
 
 
@@ -96,6 +102,8 @@ static func _memory_line(g, e: Dictionary) -> String:
 			var of: String = e["of"]
 			return T.one("mem.saved." + of)
 		"no_turn":
+			if str(e["of"]) == "kid" and int(g.st.get("_last_land_wound", 0)) >= R.DOWN:
+				return T.one("mem.no_turn.kid_down")
 			return T.one("mem.no_turn." + str(e["of"]))
 		"used_other":
 			return T.one("mem.used_other." + str(e["victim"]), {"by": e["by"], "of": e["of"]})
@@ -193,7 +201,8 @@ static func slope_after(g) -> void:
 ## 自发约定（每人每局一次）：小柯记仇、修士寒心。瓦妮讨真话、讨债在第二夜开场。
 static func _spontaneous(g) -> void:
 	var st: Dictionary = g.st
-	if bool(st.get("kid_no_turn", false)) and not st["spont"].has("kid") and g.present("kid"):
+	# 刚被瓦妮背回来的小柯，不会转头就记她的仇。
+	if bool(st.get("kid_no_turn", false)) and not st["spont"].has("kid") and g.present("kid") and not g.knows("carry"):
 		# 石坡之前没人会永久离队，小柯记的总是瓦妮。
 		var who := "vani"
 		st["spont"]["kid"] = "grudge"
@@ -220,11 +229,16 @@ static func aftercare_slope(g) -> void:
 		no_heal.append("you")
 	var before: Dictionary = st["slope_battle"]["wound"]
 	var r := R.aftercare(before, st["falls"], st["gone"], no_heal)
+	# 倒下过的人次日带伤，只有金疮药补得回来（combat.md 第 6 节），还账也包不好。
+	st["fell"] = st["slope_battle"]["down"].duplicate()
 	st["wound"] = r["wound"]
 	st["falls"] = r["falls"]
 	st["gone"] = r["gone"]
 	# 处境 B 的石坡上修士不会被盯上，所以他总站着包扎，小柯也救不到他。
 	g.say("slope.heal")
+	for p in st["fell"]:
+		if g.present(p):
+			g.add("slope.heal_fell", {"who": p})
 	if "kid" in no_heal and int(before["kid"]) == R.HURT:
 		g.add("slope.heal_not_kid")
 	if "you" in no_heal and int(before["you"]) == R.HURT:
@@ -367,7 +381,11 @@ static func ferry_gate_menu(g) -> void:
 			continue
 		if willing(g, p) or p in f["follow"]:
 			g.opt("s:" + p, T.name_of(p))
-	g.opt("none", T.one("opt.ferry.none"))
+	if st["screen"]["options"].is_empty():
+		st["screen"]["prompt"] = ""
+		g.opt("none", T.one("ferry.none.only"))
+	else:
+		g.opt("none", T.one("opt.ferry.none"))
 
 
 static func ferry_gate_run(g) -> void:
@@ -473,7 +491,8 @@ static func ending(g) -> void:
 			var last: String = st["ferry"]["spoken"][-1]
 			g.say("end.amang.ask", {"who": last})
 			if not st["ferry_down"].is_empty() or not st["gone"].is_empty():
-				g.say("end.scar.leave")
+				var fell: Array = st["ferry_down"] + st["gone"]
+				g.say("end.scar.leave", {"who": fell[0]})
 			elif bool(st["vouch"]):
 				g.say("end.scar.return")
 			else:
@@ -534,7 +553,7 @@ static func summary(g) -> void:
 	g.say("sum.title")
 	var lines: Array = []
 	for p in COMPANIONS:
-		var seg: String = g.seg_of(p)
+		var seg: String = {"债": "他欠的，不用还了。", "留": "把那孩子留下。", "别": "别让他一个人过河。"}[g.seg_of(p)]
 		if _spoken(g, p):
 			lines.append(T.one("sum.seg.ok", {"who": p, "seg": seg}))
 		else:
@@ -542,9 +561,6 @@ static func summary(g) -> void:
 	g.block(lines)
 	var scar := {"stop": "sum.scar.stop", "held": "sum.scar.held", "dead": "sum.scar.dead", "retreat": "sum.scar.retreat"}
 	g.say(scar[str(st["outcome"])])
-	g.say("sum.guess", {"g1": st["guess"]["1"] if st["guess"]["1"] != "" else "跳过",
-		"g2": st["guess"]["2"] if st["guess"]["2"] != "" else "跳过"})
-	g.add("sum.truth", {"t": g.truth_label()})
 	g.say("sum.memory")
 	g.say("sum.end")
 

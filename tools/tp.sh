@@ -3,6 +3,7 @@
 #   tools/tp.sh new     <存档> [种子] [--memory <记忆文件>]
 #   tools/tp.sh look    <存档>
 #   tools/tp.sh choose  <存档> <编号>
+#   tools/tp.sh skip    <存档>      一路按继续到下一个要选的地方
 #   tools/tp.sh journal <存档>
 #   tools/tp.sh export  <存档> <输出.md>
 #   tools/tp.sh forget  [--memory <记忆文件>]

@@ -108,9 +108,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/play_text.ps1 new my_r
 | `s` | 存档退出 |
 | `r` | 同一个种子从头重开 |
 | `n` | 换种子重开 |
+| `k` | 略过这一段，直接到下一个要选的地方（略过的字记录里都有） |
 | `h` | 看说明 |
 
-存档和跨局记忆在 `saves/`（不进 git）。开局菜单里可以清空记忆。
+存档和跨局记忆在 `saves/`（不进 git）。开局菜单里可以清空记忆。测试时可设环境变量 `TP_SAVES` 指到别的文件夹，免得碰到 `saves/` 里的存档。
 
 ### 给 agent 试玩
 
@@ -120,6 +121,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/play_text.ps1 new my_r
 tools/tp.sh new     run.json [种子] [--memory 记忆.json]   # 记忆默认是存档同目录的 tp_memory.json
 tools/tp.sh look    run.json
 tools/tp.sh choose  run.json 2
+tools/tp.sh skip    run.json            # 一路按继续，到下一个要选的地方
 tools/tp.sh journal run.json                # 翻看记录
 tools/tp.sh export  run.json run.md
 tools/tp.sh forget  [--memory 记忆.json]      # 清空跨局记忆

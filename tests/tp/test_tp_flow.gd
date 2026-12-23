@@ -16,13 +16,37 @@ func _g(profile: Dictionary, memory: Dictionary = {}):
 	return G.create(1, memory, profile)
 
 
-## 按选项文字里的一段字选；找不到就记一笔失败。
-func _pick(g, want: String) -> bool:
+## 按选项文字里的一段字选。要找的不在这一屏，就先按「继续」「不问了」往下走（最多 20 屏）；
+## 「继续」「跳过」本身找不到时当作已经走过。找不到就记一笔失败。
+const PASS := ["继续", "不问了"]
+
+
+func _find(g, want: String) -> int:
 	var opts: Array = g.current()["options"]
 	for i in opts.size():
 		if str(opts[i]["label"]).contains(want):
-			g.choose(i + 1)
+			return i + 1
+	return 0
+
+
+func _pick(g, want: String) -> bool:
+	for _i in 20:
+		var n := _find(g, want)
+		if n > 0:
+			g.choose(n)
 			return true
+		if want in ["继续", "跳过"]:
+			return true
+		var moved := false
+		for p in PASS:
+			var m := _find(g, p)
+			if m > 0 and not bool(g.st["over"]):
+				g.choose(m)
+				moved = true
+				break
+		if not moved:
+			break
+	var opts: Array = g.current()["options"]
 	_fail("找不到选项「%s」，当前步：%s，可选：%s" % [want, g.st["step"], str(opts.map(func(o): return o["label"]))])
 	return false
 
@@ -130,12 +154,12 @@ func test_no_single_clue_decides() -> void:
 
 func test_debt_call_explains_and_offers_choices() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找瓦妮", "请他答应", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续"])
+	_path(g, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续"])
 	assert_true(_text(g).contains("她一开口，他就得替她挨那一锤"), "讨债时说清明天会怎样")
 	_pick(g, "我替他担")
 	assert_true(g.st["pacts"].any(func(p): return p["id"] == "debt_you"), "你替小柯担下这一下")
 	var g2 = _g(P1)
-	_path(g2, TO_N1 + ["他没说全", "找瓦妮", "请他答应", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续", "跟瓦妮商量", "跳过"])
+	_path(g2, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续", "跟瓦妮商量", "继续"])
 	assert_false(g2.st["pacts"].any(func(p): return str(p["id"]).begins_with("debt_")), "商量过了，谁也不用许")
 	var labels: Array = g2.current()["options"].map(func(o): return o["label"])
 	assert_false("找瓦妮" in labels, "商量占掉了今晚，不能再找人谈")
@@ -152,19 +176,19 @@ func test_lie_exposed_and_remedy() -> void:
 
 func test_lie_without_remedy_monk_refuses_you() -> void:
 	var g = _g(P2)
-	_path(g, TO_N1 + ["麻七认错人了", "谁也不找", "继续", "继续", "继续", "继续", "继续", "（不说）", "跳过", "找修士", "请他答应", "我挨了"])
+	_path(g, TO_N1 + ["麻七认错人了", "谁也不找", "继续", "继续", "继续", "继续", "继续", "（不说）", "跳过", "找修士", "答应一句", "我挨了"])
 	assert_true(_text(g).contains("结没解，我不给你出手"), "撒谎没补救：修士不为你出手")
 
 
 func test_debt_blocks_monk_pacts_for_kid() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找修士", "请他答应", "小柯被盯上时，替他挡一下"])
+	_path(g, TO_N1 + ["他没说全", "找修士", "答应一句", "小柯被盯上时，替他挡一下"])
 	assert_true(_text(g).contains("账没清。我不给欠账的人出手"), "欠账的人修士不护")
 
 
 func test_kid_refuses_rear() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找小柯", "请他答应", "你断后"])
+	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "你断后"])
 	assert_true(_text(g).contains("断后就是留下"))
 
 
@@ -188,7 +212,7 @@ func test_route_question_then_confess() -> void:
 
 func test_stab_at_ferry_kills_scar() -> void:
 	var g = _g(P1)
-	_path(g, TO_N1 + ["他没说全", "找小柯", "请他答应", "谁打我，你就捅谁", "继续", "继续", "继续", "继续", "继续", "继续"])
+	_path(g, TO_N1 + ["他没说全", "找小柯", "答应一句", "谁打我，你就捅谁", "继续", "继续", "继续", "继续", "继续", "继续"])
 	if str(g.st["step"]) == "n2_open2" and str(g.st["debt_pending"]) != "":
 		_pick(g, "由他许下")
 	_path(g, ["跳过", "谁也不找", "跳过", "不喝", "继续", "继续"])
@@ -204,16 +228,15 @@ func test_memory_raise_makes_them_suspicious() -> void:
 	assert_true("vani" in g.st["kid_grudge"], "他记瓦妮的仇")
 
 
-func test_pair_persuasion_from_memory() -> void:
+func test_no_pair_talk_and_no_guess_questions() -> void:
 	var mem := {"facts": [], "misreadings": ["vani:留", "kid:别"]}
 	var g = _g(P1, mem)
-	_path(g, ["继续", "后屋", "继续", "小柯，还给他", "继续", "继续", "继续", "他没说全", "谁也不找",
-		"继续", "继续", "继续", "继续", "继续", "继续"])
+	_path(g, TO_N1 + ["他没说全", "谁也不找", "继续", "继续", "继续", "继续", "继续", "继续"])
 	if str(g.st["debt_pending"]) != "":
 		_pick(g, "由他许下")
-	_path(g, ["跳过", "叫两个人一起", "瓦妮和小柯", "要你丢下他", "总算有人带你过河"])
-	assert_true(bool(g.st["resolved"]["vani"]) and bool(g.st["resolved"]["kid"]), "点破两人的误会，一晚劝动两个")
-	assert_eq(int(g.st["suspect"]["vani"]), 1, "上一局问出来的，两人都会起疑")
+	_pick(g, "找瓦妮")
+	assert_false(_text(g).contains("叫两个人一起"), "「叫两个人一起」这一轮拿掉了")
+	assert_false(_text(g).contains("你心里觉得谁背着哪一段"), "猜测题拿掉了")
 
 
 func test_save_replay_and_memory_file() -> void:
@@ -251,7 +274,9 @@ func test_pull_then_catch_at_ferry() -> void:
 	b["pacts"].append(R.make_pact("kid_block_you", "kid", "you", "targeted", "block", "once", 91))
 	g.st["pact_text"]["vani_pull_kid"] = "瓦妮：拽一把可以。"
 	g.st["pact_text"]["kid_block_you"] = "小柯：你被盯上，下回我挡。"
-	_path(g, ["继续", "没人开口", "继续", "没人开口"])
+	for _i in 6:
+		if not bool(g.st["over"]):
+			g.choose(g.current()["options"].size())
 	assert_true(_text(g).contains("这一下落空了"), "拉开以后有人接着挡，这一记卸掉")
 
 
@@ -267,3 +292,46 @@ func test_missing_only_the_ship_segment() -> void:
 	g.st["ferry"]["segs"] = 0
 	_path(g, ["继续", "瓦妮", "继续", "修士", "继续", "小柯", "继续", "继续"])
 	assert_true(_text(g).contains("没提船"), "只缺船那一段：阿满问他是谁")
+
+
+func test_resolved_and_misheard_lines_differ() -> void:
+	const T := preload("res://scripts/tp/tp_text.gd")
+	var d: Dictionary = T.data()
+	for k in d:
+		var s := str(k)
+		if s.begins_with("item.ok."):
+			assert_true("".join(d[k]).contains("到了渡口，我"), "想通的人答应到渡口开口：%s" % s)
+		if s.begins_with("item.wrong."):
+			var txt := "".join(d[k])
+			assert_false(txt.contains("到了渡口"), "听岔的人不答应开口：%s" % s)
+			assert_false(txt.contains("解开"), "听岔的人不解结：%s" % s)
+			assert_false(txt.contains("我以为"), "听岔的人不承认误会：%s" % s)
+
+
+func test_morning_recant_once_with_cost() -> void:
+	var g = _g(P1)
+	# 清晨把墙的事说错给瓦妮（①里背「债」的是修士）。
+	_path(g, TO_N1 + ["他没说全", "谁也不找", "继续", "说给谁听", "空欠条", "瓦妮"])
+	assert_true(bool(g.st["deepened"]["vani"]), "清晨说错，她听岔了")
+	_pick(g, "我说错了人")
+	assert_true("wall" in g.st["items"], "改口以后，那件事回到你手里")
+	assert_true(bool(g.st["recanted"]), "整局只能改口一次")
+	assert_true(_text(g).contains("到了渡口，我不给你出手"), "代价：修士记你一个结")
+	assert_eq(int(g.st["suspect"]["vani"]), 1, "听岔的人起疑一次")
+	_path(g, ["说给谁听", "空欠条", "修士"])
+	assert_true(bool(g.st["resolved"]["monk"]), "再说给对的人，他想通")
+	var labels: Array = g.current()["options"].map(func(o): return o["label"])
+	assert_false(labels.any(func(l): return str(l).contains("说错了人")), "不能再改第二回")
+
+
+func test_peddler_sells_the_wall_for_a_coin() -> void:
+	var g = _g(P1)
+	_path(g, ["继续", "后屋", "继续", "小柯，还给他", "继续", "继续", "给货郎一个铜子"])
+	assert_true("wall" in g.st["items"], "没看墙，花一个铜子从货郎那儿听到空欠条的事")
+	assert_eq(int(g.st["money"]), 2)
+
+
+func test_porter_gives_the_river_story_early() -> void:
+	var g = _g(P1)
+	_path(g, ["继续", "脚夫", "继续"])
+	assert_true("soup" in g.st["items"], "问脚夫的事，老板娘顺口说了疤脸从没过过河")

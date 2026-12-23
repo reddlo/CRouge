@@ -7,7 +7,7 @@ const S := preload("res://scripts/tp/tp_save.gd")
 const M := preload("res://scripts/tp/tp_memory.gd")
 const Rd := preload("res://scripts/tp/tp_render.gd")
 
-const HELP := "输入编号选择；直接回车接着往下。\n  j 翻看已经见过的事和说过的原话\n  s 存档退出\n  r 从头重开这一局（同一个种子）\n  n 换一个种子重开\n  q 不存档退出\n  h 看这段说明"
+const HELP := "输入编号选择；直接回车接着往下。\n  k 略过这一段，直接到下一个要选的地方（略过的字记录里都有）\n  j 翻看已经见过的事和说过的原话\n  s 存档退出\n  r 从头重开这一局（同一个种子）\n  n 换一个种子重开\n  q 不存档退出\n  h 看这段说明"
 
 var _eof := false
 var save_path := ""
@@ -16,8 +16,12 @@ var mem_path := ""
 
 func _initialize() -> void:
 	var root := ProjectSettings.globalize_path("res://")
-	save_path = root.path_join("saves/tp_save.json")
-	mem_path = root.path_join("saves/tp_memory.json")
+	# 存档目录默认是仓库里的 saves/；设了环境变量 TP_SAVES 就用那里（测试用，免得碰到主人自己的存档）。
+	var dir := OS.get_environment("TP_SAVES")
+	if dir == "":
+		dir = root.path_join("saves")
+	save_path = dir.path_join("tp_save.json")
+	mem_path = dir.path_join("tp_memory.json")
 	_main()
 	quit()
 
@@ -89,9 +93,23 @@ func _play(save: Dictionary) -> void:
 	var g = S.replay(save)
 	print("\n（%s）" % HELP.split("\n")[0])
 	var shown_blocks := 0
+	var skipping := false
+	var fast := false
 	while true:
 		var scr: Dictionary = g.current()
 		var blocks: Array = scr["blocks"]
+		var opts0: Array = scr["options"]
+		# 略过停在要选的地方，也停在对岸那一场（结局不该一键带过）。
+		var real_choice: bool = opts0.size() > 1 or bool(g.st["over"]) or str(g.st["step"]) == "ending"
+		if skipping and real_choice:
+			skipping = false
+			fast = true
+			shown_blocks = 0
+		if skipping:
+			g.choose(1)
+			save["choices"].append(1)
+			M.save_to(mem_path, M.merge(M.load_from(mem_path), g.memory_out()))
+			continue
 		if shown_blocks == 0 and str(scr.get("place", "")) != "":
 			print("\n【%s】" % scr["place"])
 		# 一次一段。
@@ -99,19 +117,27 @@ func _play(save: Dictionary) -> void:
 			print("")
 			print(Rd.block(blocks[shown_blocks]))
 			shown_blocks += 1
-			if shown_blocks < blocks.size():
-				var k := _ask("\n（回车继续）")
+			if shown_blocks < blocks.size() and not fast:
+				var k := _ask("\n（回车继续，k 略过）")
+				if k == "k":
+					skipping = true
+					break
 				if _command(k, g, save):
 					return
+		if skipping:
+			continue
+		fast = false
 		var opts: Array = scr["options"]
 		if bool(g.st["over"]):
 			_finish(g, save)
 			return
 		print("")
-		var only_next: bool = opts.size() == 1 and str(opts[0]["id"]) == "next"
+		var only_next: bool = opts.size() == 1
 		var pick := 0
 		if only_next:
-			var k2 := _ask("\n（回车继续）")
+			var k2 := _ask("\n（回车继续，k 略过）")
+			if k2 == "k":
+				skipping = true
 			if _command(k2, g, save):
 				return
 			if k2 == "\u0004":

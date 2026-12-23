@@ -91,7 +91,7 @@ static func show_at(g, when: String) -> void:
 
 
 ## 契机：反应（线索），再把那件事记成你手里的一句话。
-static func meet(g, item: String) -> void:
+static func meet(g, item: String, heard := false) -> void:
 	for r in REACT[item]:
 		var on := false
 		for s in r[2]:
@@ -102,8 +102,10 @@ static func meet(g, item: String) -> void:
 		var who := str(r[0]).split(".")[2]
 		if not g.present(who):
 			continue
-		g.tell("react_%s_%s" % [item, who], r[0], r[1], true)
-	if not item in g.st["items"]:
+		# 从货郎嘴里听到的，大家不在墙前：反应换成听着时的样子。
+		var key: String = str(r[0]) + (".heard" if heard else "")
+		g.tell("react_%s_%s" % [item, who], key, r[1], true)
+	if not item in g.st["items"] and not item in g.st["items_used"]:
 		g.st["items"].append(item)
 
 
@@ -130,3 +132,37 @@ static func tell_item(g, item: String, who: String) -> void:
 		g.say("item.wrong.%s.%s" % [who, seg])
 		st["deepened"][who] = true
 		st["wrong_told"][who] = item
+		# 清晨说错的，记下来：当场还有一次改口的机会（要付代价）。
+		if str(st["step"]) in ["tell"] and str(st["tell_ctx"].get("from", "")) in ["m1", "m2_res", "m_menu"]:
+			st["morning_wrong"] = {"who": who, "item": item}
+
+
+## 清晨说错了人，可以当着他改口一次（整局一次）：那件事回到你手里，可以再说给别人；
+## 代价：说出口的话收回去，修士算你欠账，到了渡口不为你出手；听岔的那个人起疑一次，误会也不会回去。
+static func recant_target(g) -> String:
+	var st: Dictionary = g.st
+	if bool(st.get("recanted", false)):
+		return ""
+	var mw: Dictionary = st.get("morning_wrong", {})
+	if mw.is_empty() or not g.present(str(mw["who"])):
+		return ""
+	return str(mw["who"])
+
+
+static func recant(g) -> void:
+	const Talk := preload("res://scripts/tp/tp_talk.gd")
+	var st: Dictionary = g.st
+	var mw: Dictionary = st["morning_wrong"]
+	var who: String = mw["who"]
+	var item: String = mw["item"]
+	st["recanted"] = true
+	st["morning_wrong"] = {}
+	g.say("recant.say")
+	if not Talk.suspect(g, who):
+		g.add("recant.react." + who)
+	if g.present("monk"):
+		g.say("recant.knot")
+	st["items_used"].erase(item)
+	st["wrong_told"].erase(who)
+	if not item in st["items"]:
+		st["items"].append(item)

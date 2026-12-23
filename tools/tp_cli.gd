@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --no-header --path . -s res://tools/tp_cli.gd -- new <存档> [种子] [--memory <记忆文件>]
 ##   godot ... -- look <存档>
 ##   godot ... -- choose <存档> <编号>
+##   godot ... -- skip <存档>             一路按「继续」，直到下一个要选的地方
 ##   godot ... -- journal <存档>          翻看已经见过的事和说过的原话
 ##   godot ... -- export <存档> <输出.md>
 ##   godot ... -- forget [--memory <记忆文件>]  清空跨局记忆
@@ -29,7 +30,7 @@ func _opt(args: PackedStringArray, name: String) -> String:
 
 func _run(args: PackedStringArray) -> int:
 	if args.is_empty():
-		printerr("用法：new | look | choose | journal | export | forget")
+		printerr("用法：new | look | choose | skip | journal | export | forget")
 		return 2
 	var cmd := args[0]
 	if cmd == "forget":
@@ -84,6 +85,21 @@ func _run(args: PackedStringArray) -> int:
 					S.write(path, save)
 				M.save_to(mem_path, merged)
 			print(Rd.whole(g.current()))
+			return 0
+		"skip":
+			var save2 := S.read(path)
+			if save2.is_empty():
+				printerr("读不到存档：%s" % path)
+				return 1
+			var g2 = S.replay(save2)
+			while not bool(g2.st["over"]) and g2.current()["options"].size() == 1:
+				g2.choose(1)
+				save2["choices"].append(1)
+			S.write(path, save2)
+			var mp: String = save2.get("memory_file", "")
+			if mp != "":
+				M.save_to(mp, M.merge(M.load_from(mp), g2.memory_out()))
+			print(Rd.whole(g2.current()))
 			return 0
 		"journal":
 			var g = _load(path)

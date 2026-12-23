@@ -46,7 +46,7 @@ static func build(g, step: String) -> void:
 				g.opt("r:" + f, T.one("raise.%s.%s" % [who, f]))
 			g.opt("back", T.one("opt.back"))
 		"persuade":
-			g.prompt("talk.persuade.which")
+			g.prompt("talk.persuade.which", {"ta": _ta(who)})
 			for seg in ["债", "留", "别"]:
 				g.opt("topic:" + SEG_KEY[seg], T.one("topic." + seg))
 			if who == "vani" and g.knows("V2") and not bool(talk.get("learned_v2_here", false)):
@@ -76,12 +76,16 @@ static func build(g, step: String) -> void:
 			if not _questions(g, who).is_empty() or not _raisable(g, who).is_empty():
 				g.opt("m:ask", T.one("talk.top.ask"))
 			if _can_persuade(g, who):
-				g.opt("m:persuade", T.one("talk.persuade.vani") if who == "vani" else T.one("talk.top.persuade"))
+				g.opt("m:persuade", T.one("talk.top.persuade", {"ta": _ta(who)}))
 			if not bool(g.st["silent"].get(who, false)):
-				g.opt("m:pact", T.one("talk.top.pact"))
+				g.opt("m:pact", T.one("talk.top.pact", {"ta": _ta(who)}))
 			if not _others(g, who).is_empty():
 				g.opt("m:other", T.one("talk.top.other"))
 			g.opt("end", T.one("opt.end"))
+
+
+static func _ta(who: String) -> String:
+	return "她" if who == "vani" else "他"
 
 
 static func _can_persuade(g, who: String) -> bool:
@@ -288,6 +292,8 @@ static func refusal_ctx(g) -> Dictionary:
 ## 撒了谎、在石坡被拆穿、第二夜又没补救：修士算你欠账（从第二夜起）。
 static func you_owe_monk(g) -> bool:
 	var st: Dictionary = g.st
+	if bool(st.get("recanted", false)):
+		return true
 	return str(st["past"]) == "lie" and bool(st["lie_exposed"]) and not bool(st["remedied"]) and int(st["night"]) >= 2
 
 
@@ -314,7 +320,9 @@ static func _make_pact(g, pid: String) -> void:
 		g.add("card.scar")
 	g.say("pact.ok", {"card": card_text(d)})
 	add_pact(g, pid, d, T.lines(say_key)[-1])
-	if pid == "monk_listen" and g.seg_of("monk") == "债" and not bool(st["deepened"].get("monk", false)):
+	if pid == "monk_listen" and g.seg_of("monk") == "债" and not bool(st["deepened"].get("monk", false)) \
+			and not bool(st["resolved"]["monk"]):
+		g.add("listen.commit")
 		g.resolve("monk", "listen")
 	st["talk"]["acted"] = true
 	g.end_night()
@@ -527,7 +535,7 @@ static func on(g, step: String, id: String) -> void:
 		st["debt"] = false
 		g.say("say.pay")
 		# 账清了，当晚就包（characters.md 3.2）。泥沟那一记当晚包不好，所以第一夜还清也照样带伤进石坡。
-		if int(st["night"]) == 2 and int(st["wound"]["kid"]) == R.HURT:
+		if int(st["night"]) == 2 and int(st["wound"]["kid"]) == R.HURT and not "kid" in st.get("fell", []):
 			st["wound"]["kid"] = R.OK
 		_back(g, "top")
 	elif id.begins_with("pact:"):
