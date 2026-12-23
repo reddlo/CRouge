@@ -28,6 +28,6 @@ static func enemy(id: String, cell: Vector2i, overrides := {}) -> Unit:
 
 static func state(units: Array[Unit],
 		mode: Config.ControlMode = Config.ControlMode.FULL_PARTY,
-		rule: Config.LeaderDeathRule = Config.LeaderDeathRule.END_RUN,
+		rule: Config.LeaderDeathRule = Config.LEADER_DEATH_RULE,
 		size := Vector2i(8, 8), blocked: Array = []) -> CombatState:
 	return CombatState.new(BattleGrid.new(size.x, size.y, blocked), units, mode, rule)

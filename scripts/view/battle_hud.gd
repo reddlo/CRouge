@@ -52,12 +52,14 @@ func _init() -> void:
 
 
 func refresh(state: CombatState) -> void:
-	var mode_text := "全队手控" if state.control_mode == Config.ControlMode.FULL_PARTY else "只控主角（同伴由 AI 控制）"
+	var mode_text := "全队手控" if state.control_mode == Config.ControlMode.FULL_PARTY else "只控主控（其余同伴由 AI 控制）"
 	var current := state.current_unit()
 	var lines: Array[String] = [
 		"第 %d 轮　控制模式：%s" % [state.round_number, mode_text],
-		"主角阵亡规则：%s" % ("立即判负" if state.leader_death_rule == Config.LeaderDeathRule.END_RUN else "同伴可继续"),
+		"主角阵亡规则：%s" % ("立即判负" if state.leader_death_rule == Config.LeaderDeathRule.END_RUN else "同伴接着打，全队阵亡才判负"),
 	]
+	if state.is_commander_successor():
+		lines.append("主角已阵亡，由 %s 接任主控" % state.commander.display_name)
 	if current != null:
 		var who := "AI 行动中…" if state.is_ai_controlled(current) else "轮到你操作"
 		lines.append("当前：%s（%s）　已移动：%s　已攻击：%s" % [
@@ -84,7 +86,7 @@ func refresh(state: CombatState) -> void:
 		roster.append("%s %s  HP %d/%d  攻%d 移%d 射程%d 先攻%d" % [
 			"★" if u.is_leader else ("·" if u.team == Unit.Team.PLAYER else "×"),
 			u.display_name, u.hp, u.max_hp, u.attack, u.move_range, u.attack_range, u.initiative,
-		] + ("  [阵亡]" if not u.is_alive else ""))
+		] + ("  [阵亡]" if not u.is_alive else ("  [主控]" if u == state.commander else "")))
 	_order.text = "本轮剩余顺序：%s\n\n%s" % [" → ".join(order_names), "\n".join(roster)]
 
 	var tail := state.messages.slice(maxi(0, state.messages.size() - LOG_LINES))

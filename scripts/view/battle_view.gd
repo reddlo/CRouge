@@ -193,7 +193,8 @@ func _draw_unit(u: Unit) -> void:
 	var rect := _cell_rect(u.cell).grow(-8)
 	var color := COLOR_ENEMY
 	if u.team == Unit.Team.PLAYER:
-		color = COLOR_LEADER if u.is_leader else COLOR_COMPANION
+		# 主控（主角或接任者）用主角色，方便看出接任者是谁。
+		color = COLOR_LEADER if u == state.commander else COLOR_COMPANION
 	draw_rect(rect, color)
 	var font := ThemeDB.fallback_font
 	var glyph := u.display_name.substr(0, 1)

@@ -11,6 +11,8 @@ const BattleGrid := preload("res://scripts/combat/battle_grid.gd")
 signal changed
 ## 单位阵亡时发出。
 signal unit_died(unit: Unit)
+## 主控角色换人时发出（主角或上一任主控阵亡后由同伴接任）。
+signal commander_changed(previous: Unit, successor: Unit)
 
 enum Outcome { ONGOING, VICTORY, DEFEAT }
 
@@ -24,6 +26,9 @@ var control_mode: Config.ControlMode
 var leader_death_rule: Config.LeaderDeathRule
 var has_moved := false
 var has_attacked := false
+## 玩家的“主控”角色：开局是主角；主角阵亡且规则允许继续时，由下一名存活同伴接任。
+## LEADER_ONLY 模式下玩家只操作主控，其余同伴由 AI 控制。
+var commander: Unit
 ## 战斗日志（最新在末尾）。
 var messages: Array[String] = []
 
@@ -41,6 +46,7 @@ func _init(
 	control_mode = p_control_mode
 	leader_death_rule = p_leader_death_rule
 	_validate_setup()
+	commander = leader()
 	_start_round()
 	_check_outcome()
 
@@ -100,14 +106,18 @@ func remaining_turn_order() -> Array[Unit]:
 
 
 ## 该单位是否由 AI 控制。敌人永远由 AI 控制；
-## LEADER_ONLY 模式下同伴由 AI 控制，但若主角已阵亡（且规则允许继续），同伴交还玩家手控。
+## FULL_PARTY 模式下我方全部手控；LEADER_ONLY 模式下只有主控（主角或接任者）手控。
 func is_ai_controlled(unit: Unit) -> bool:
 	if unit.team == Unit.Team.ENEMY:
 		return true
-	if control_mode == Config.ControlMode.FULL_PARTY or unit.is_leader:
+	if control_mode == Config.ControlMode.FULL_PARTY:
 		return false
-	var lead := leader()
-	return lead != null and lead.is_alive
+	return unit != commander
+
+
+## 主控已不是原主角（即主角已阵亡、由同伴接任）。
+func is_commander_successor() -> bool:
+	return commander != null and not commander.is_leader
 
 
 ## 当前单位还能走到的格子 -> 步数。本回合已移动或战斗结束时为空。
@@ -168,6 +178,7 @@ func attack(target: Unit) -> bool:
 		_log("%s 阵亡" % target.display_name)
 		unit_died.emit(target)
 	_check_outcome()
+	_update_commander()
 	changed.emit()
 	return true
 
@@ -229,6 +240,18 @@ func _start_round() -> void:
 	_turn_order = order
 	_turn_index = 0
 	_log("—— 第 %d 轮 ——" % round_number)
+
+
+## 主控阵亡且战斗仍在继续时，按队伍编成顺序（units 中的顺序）交给下一名存活的我方单位。
+func _update_commander() -> void:
+	if is_over() or commander == null or commander.is_alive:
+		return
+	var previous := commander
+	var living := living_units(Unit.Team.PLAYER)
+	# 战斗未结束意味着我方仍有人存活（_check_outcome 已处理全灭）。
+	commander = living[0]
+	_log("%s 接任主控（接替 %s）" % [commander.display_name, previous.display_name])
+	commander_changed.emit(previous, commander)
 
 
 func _check_outcome() -> void:

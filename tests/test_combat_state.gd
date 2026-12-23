@@ -119,33 +119,6 @@ func test_defeat_when_whole_party_dead() -> void:
 	assert_eq(s.outcome, CombatState.Outcome.DEFEAT)
 
 
-func test_leader_death_ends_run_by_default_rule() -> void:
-	var e := F.enemy("e", Vector2i(1, 0), {"attack": 99, "initiative": 9})
-	var l := F.leader(Vector2i(0, 0))
-	var a := F.ally("a", Vector2i(5, 5))
-	var s := F.state([l, a, e], Config.ControlMode.FULL_PARTY, Config.LeaderDeathRule.END_RUN)
-	s.attack(l)
-	assert_true(a.is_alive)
-	assert_eq(s.outcome, CombatState.Outcome.DEFEAT, "END_RUN：主角阵亡即判负")
-
-
-func test_leader_death_continue_rule() -> void:
-	var e := F.enemy("e", Vector2i(1, 0), {"attack": 99, "initiative": 9})
-	var l := F.leader(Vector2i(0, 0))
-	var a := F.ally("a", Vector2i(5, 5))
-	var s := F.state([l, a, e], Config.ControlMode.LEADER_ONLY, Config.LeaderDeathRule.CONTINUE_WITH_COMPANIONS)
-	assert_true(s.is_ai_controlled(a), "主角在世时同伴由 AI 控制")
-	s.attack(l)
-	assert_eq(s.outcome, CombatState.Outcome.ONGOING, "CONTINUE：同伴可继续作战")
-	assert_false(s.is_ai_controlled(a), "主角阵亡后同伴交还玩家手控")
-	s.end_turn()
-	assert_eq(s.current_unit(), a)
-
-
-func test_default_config_values() -> void:
-	assert_eq(Config.LEADER_DEATH_RULE, Config.LeaderDeathRule.END_RUN, "默认：主角阵亡即判负")
-	assert_eq(Config.DEFAULT_CONTROL_MODE, Config.ControlMode.FULL_PARTY)
-
 
 func test_control_mode_switch() -> void:
 	var l := F.leader(Vector2i(0, 0))
