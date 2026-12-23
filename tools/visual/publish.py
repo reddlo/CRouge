@@ -1,9 +1,9 @@
 """Build from runtime files only, test before replacement. Saves live in user://visual."""
-import os, shutil, tempfile, uuid, subprocess
+import sys, re, hashlib, os, shutil, tempfile, uuid, subprocess
 from pathlib import Path
 from capture import isolated, root, engine, out
 
-target = Path("F:/Git/LiWork/play/CRouge-visual")
+target = Path(os.getenv("CROUGE_PLAY_DIR",root.parents[2]/"play")).resolve()/"CRouge-visual"
 target.parent.mkdir(exist_ok=True, parents=True)
 stage = Path(tempfile.mkdtemp(prefix="CRouge-stage-",dir=target.parent))
 backup = target.with_name("CRouge-backup-"+uuid.uuid4().hex)
@@ -19,16 +19,21 @@ shutil.copy2(engine,stage/'Game.exe')
 cmd = (stage/'Play.cmd').read_bytes()
 assert cmd.isascii() and b'\n' not in cmd.replace(b'\r\n',b'')
 project = stage/'project.godot'
-project.write_text(project.read_text(encoding="utf8").replace('scenes/campfire_main.tscn','visual/main.tscn'),encoding="utf8")
+project.write_text(project.read_text(encoding="utf8").replace('scenes/campfire_main.tscn','visual/main.tscn')+'\n[visual]\nrelease_copy=true\n',encoding="utf8")
 subprocess.run(["py","-3",str(root/'tools/visual/capture.py')],check=True)
-def check(path):
+def check(path, first=False):
+    # Launch from another working directory, including when the path contains &.
+    launcher = path/'Play.cmd'
+    if first:
+        assert not any((Path(os.environ["APPDATA"])/"Godot/app_userdata/CRouge/visual").glob("*"))
     log = out/'cmd.log'
     log.unlink(missing_ok=True)
-    isolated(path,[os.environ['COMSPEC'],'/d','/c','Play.cmd','--audio-driver','Dummy',
-                   '--log-file',log,'--quit-after','2000','--','--tour'])
+    isolated(out,[os.environ['COMSPEC'],'/d','/c','call',launcher,'--audio-driver','Dummy',
+                   '--log-file',log,'--quit-after','4000','--','--verify-first' if first else '--tour'],real_data=first)
     trace = log.read_text(encoding='utf8')
     print(trace)
-    if 'TOUR_DONE 8' not in trace or 'MEMORY_PASS 3' not in trace or 'ERROR' in trace:
+    expected = ['FIRST_PASS title fresh'] if first else ['TOUR_DONE 8','MEMORY_PASS 3','STORAGE_PASS']
+    if any(marker not in trace for marker in expected) or 'ERROR' in trace:
         raise RuntimeError('launcher verification failed')
 check(stage)
 if target.exists():
@@ -36,8 +41,10 @@ if target.exists():
 try:
     stage.rename(target)
     check(target)
+    if "--verify-first" in sys.argv:
+        check(target,first=True)
     with tempfile.TemporaryDirectory(prefix="CRouge-portable-", dir=target.parent) as tmp:
-        portable = Path(tmp)/"独立副本"
+        portable = Path(tmp)/"中文 & 独立 副本"
         shutil.copytree(target,portable)
         check(portable)
     print("PORTABLE_PASS", tmp, "removed", not Path(tmp).exists())
@@ -48,3 +55,35 @@ except BaseException:
         backup.rename(target)
     raise
 print(target, 'previous:',backup if backup.exists() else 'none')
+
+def prune_backups():
+    # Accept older unmarked releases only with the original launcher fingerprint.
+    legacy = "f538c182135003b25ad4c37a57240732eb283d4ccfcfb4249baa3da906320b99"
+    launchers = {legacy, hashlib.sha256(cmd).hexdigest()}
+    pattern = r"CRouge-backup-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}"
+    valid = []
+    for path in target.parent.glob("CRouge-backup-*"):
+        if (not re.fullmatch(pattern,path.name) or not path.is_dir() or
+                path.is_symlink() or os.path.isjunction(path) or path.resolve()!=path):
+            print("KEEP unknown path",path)
+            continue
+        entries = list(path.rglob("*"))
+        if any(f.is_symlink() or os.path.isjunction(f) for f in entries):
+            print("KEEP linked content",path)
+            continue
+        if any(f.name.lower().startswith(("memory.","run.","settings.","save","user_data")) for f in entries):
+            print("KEEP possible save",path)
+            continue
+        if (any(not (target/f.relative_to(path)).exists() for f in entries) or
+                not all((path/name).is_file() for name in ["Game.exe","Play.cmd","project.godot","visual/main.tscn"]) or
+                hashlib.sha256((path/"Play.cmd").read_bytes()).hexdigest() not in launchers):
+            print("KEEP unrecognized content",path)
+            continue
+        valid.append(path)
+    for path in sorted(valid,key=lambda p:p.stat().st_mtime_ns,reverse=True)[2:]:
+        if path.resolve()!=path or path.parent!=target.parent or path==target:
+            raise RuntimeError(path)
+        print("Removing verified release backup",path)
+        shutil.rmtree(path)
+
+prune_backups()

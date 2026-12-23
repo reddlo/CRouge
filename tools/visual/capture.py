@@ -1,20 +1,28 @@
 """Windows only. Requires pywin32. Never switch to the capture desktop."""
-import sys, time, uuid, subprocess
+import os, shutil, tempfile, sys, time, uuid, subprocess
 from pathlib import Path
 import win32gui, win32process, win32service, win32event
 
 root = Path(__file__).resolve().parents[2]
-engine = Path('F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe')
+engine = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
+              Path(root.anchor)/"Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe")
 out = root / '.visual-check'
 
-def isolated(cwd, args):
+def isolated(cwd, args, real_data=False):
+    env = dict(os.environ, NoDefaultCurrentDirectoryInExePath="1")
+    with tempfile.TemporaryDirectory(dir=out) as sandbox:
+        if not real_data:
+            env["APPDATA"] = sandbox
+        run_desktop(cwd, args, env)
+
+def run_desktop(cwd, args, env):
     before = win32gui.GetForegroundWindow()
     name = 'CR' + uuid.uuid4().hex
     desktop = win32service.CreateDesktop(name, 0, 0x1ff, None)
     startup = win32process.STARTUPINFO()
     startup.lpDesktop = name
     proc, thread, *_ = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
-        False, 0x08000000, None, str(cwd), startup)
+        False, 0x08000000, env, str(cwd), startup)
     observed = {before}
     deadline = time.monotonic() + 180
     count = peak = 0
@@ -71,7 +79,7 @@ if __name__ == '__main__':
         expect = ['TOUR_DONE 1','PAGE_PASS']
         if final:
             expect += ["GALLERY_PASS 10", "ABSENT_PASS original=true"]
-        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS']
+        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','GUARD_PASS motion=true','GUARD_PASS motion=false','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS']
         if any(key not in trace for key in expect) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):

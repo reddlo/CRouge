@@ -1,3 +1,3 @@
 @echo off
-cd /d "%~dp0"
-Game.exe --path . res://visual/main.tscn %*
+setlocal DisableDelayedExpansion
+"%~dp0Game.exe" --path "%~dp0." res://visual/main.tscn %*

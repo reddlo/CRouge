@@ -146,6 +146,7 @@ func run(root):
 	if profiling:
 		report_frames()
 	if output=="":
+		storage_check()
 		await repeat_check()
 	if "--gallery" in args:
 		await gallery()
@@ -174,8 +175,77 @@ func keypress(code):
 		event.pressed = down
 		ui.get_viewport().push_input(event,true)
 
+func storage_check():
+	var path = ui.directory+"storage/memory.json"
+	var data = ui.Memory.load_from("")
+	data.runs = 3
+	assert(ui.storage.store_memory(path,data))
+	data.runs = 4
+	assert(ui.storage.store_memory(path,data))
+	var bad = FileAccess.open(path,FileAccess.WRITE)
+	bad.store_string("{")
+	bad.close()
+	assert(ui.storage.load_memory(path).runs == 3)
+	assert(ui.Memory.load_from(path).runs == 3)
+	assert(Array(DirAccess.get_files_at(path.get_base_dir())).any(func(f): return ".bad-" in f))
+	ui.storage.notice = ""
+	var opts = ui.settings.duplicate()
+	assert(ui.Save.write(path,{"volume":"100","motion":1,"full":[],"mute":null,"bad":true}))
+	ui.storage.load_settings(path,opts)
+	assert(opts == ui.settings)
+	print("STORAGE_PASS")
+
+func guard_check():
+	for motion in [false,true]:
+		ui.settings.motion = motion
+		ui.directory += "guard/"
+		ui.new_game(777)
+		ui.choose(1)
+		assert(ui.game.st.step=="inn" and ui.more.visible)
+		while ui.page < ui.pages.size()-2:
+			ui.turn_page(1)
+		await ui.get_tree().process_frame
+		keypress(KEY_1)
+		await ui.get_tree().create_timer(.05).timeout
+		keypress(KEY_1)
+		assert(not ui.more.visible and not ui.selecting and ui.game.st.step=="inn")
+		ui.turn_page(-1)
+		await ui.get_tree().process_frame
+		var center = ui.read_next.get_global_rect().get_center()
+		click(center)
+		await ui.get_tree().create_timer(.05).timeout
+		click(center)
+		assert(not ui.more.visible and not ui.selecting and ui.game.st.step=="inn")
+		ui.turn_page(-1)
+		var key = InputEventKey.new()
+		key.keycode = KEY_1
+		key.pressed = true
+		ui.get_viewport().push_input(key,true)
+		await ui.get_tree().create_timer(.6).timeout
+		key.echo = true
+		ui.get_viewport().push_input(key,true)
+		key.echo = false
+		ui.get_viewport().push_input(key,true)
+		assert(not ui.more.visible and not ui.selecting and ui.game.st.step=="inn")
+		key.pressed = false
+		ui.get_viewport().push_input(key,true)
+		keypress(KEY_1)
+		await ui.get_tree().create_timer(.4).timeout
+		assert(ui.game.st.step=="inn_res")
+		var old = ui.Save.read(ui.directory+"run.json")
+		ui.title()
+		keypress(KEY_1)
+		await ui.get_tree().create_timer(.4).timeout
+		assert(ui.modal and not ui.game)
+		keypress(KEY_1)
+		assert(ui.Save.read(ui.directory+"run.json")==old)
+		keypress(KEY_ESCAPE)
+		assert(not ui.modal)
+		print("GUARD_PASS motion=",motion)
+
 func input_check():
 	ui.checking_input = true
+	await guard_check()
 	var window = ui.get_window()
 	var size = window.size
 	ui.settings.motion = true
@@ -190,6 +260,7 @@ func input_check():
 		click(Vector2(984,670))
 		await ui.get_tree().process_frame
 		assert(ui.game.st.step=="pro")
+	await ui.get_tree().create_timer(.6).timeout
 	click(Vector2(984,670))
 	await ui.get_tree().create_timer(.4).timeout
 	assert(ui.game.st.step=="inn")
@@ -198,6 +269,7 @@ func input_check():
 		keypress(KEY_1)
 		await ui.get_tree().process_frame
 		assert(ui.game.st.step=="inn")
+	await ui.get_tree().create_timer(.6).timeout
 	keypress(KEY_2)
 	await ui.get_tree().create_timer(.4).timeout
 	assert(ui.game.st.step=="inn_res" and ui.game.st.inn=="room")
@@ -486,6 +558,7 @@ func gallery():
 			var fixed = int(route[turn])
 			var shown = ui.option_keys.find(fixed)+1
 			assert(shown>0)
+			ui._process(.6)
 			keypress(KEY_0+shown)
 			assert(ui.record.choices.back()==fixed)
 			await ui.get_tree().process_frame

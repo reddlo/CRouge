@@ -21,7 +21,10 @@ var media = Media.new()
 var game
 var record := {}
 var settings := {"volume":75,"mute":false,"motion":true,"full":false}
-var directory := "user://visual/"
+var directory := "user://visual_dev/"
+var storage = preload("storage.gd").new()
+var choice_delay := 0.0
+var held_keys := {}
 var layer: Control
 var shortcuts := {}
 var option_keys := []
@@ -99,21 +102,31 @@ func _ready():
 		directory = "user://visual_test/%d-%d/" % [OS.get_process_id(),Time.get_ticks_usec()]
 		settings.motion = false
 	else:
-		settings.merge(Save.read(directory+"settings.json"),true)
-	apply_settings()
+		if ProjectSettings.get_setting("visual/release_copy",false):
+			directory = "user://visual/"
+		storage.load_settings(directory+"settings.json",settings)
+		storage.load_memory(directory+"memory.json")
+	apply_settings(false)
 	render()
-	if testing:
+	if "--verify-first" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		var mem = storage.load_memory(directory+"memory.json")
+		var opening = Game.create(777,mem)
+		if directory=="user://visual/" and not game and option_keys==[1,3] and mem==Memory.load_from("") and opening.st.echoed.is_empty():
+			print("FIRST_PASS title fresh ",ProjectSettings.globalize_path(directory))
+		close_game()
+	elif testing:
 		tour_driver = load("res://tools/visual/tour.gd").new()
 		tour_driver.run.call_deferred(self)
 
-func apply_settings():
+func apply_settings(save := true):
 	AudioServer.set_bus_mute(0,settings.mute)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(settings.volume/100.0,.0001)))
 	if is_instance_valid(art) and art.material:
 		art.material.set_shader_parameter("moving",settings.motion)
 	if not testing or "--input-check" in OS.get_cmdline_user_args():
 		get_window().mode = Window.MODE_FULLSCREEN if settings.full else Window.MODE_WINDOWED
-	if not testing:
+	if save and not testing:
 		Save.write(directory+"settings.json",settings)
 
 func put(parent, node, x, y, w, h):
@@ -178,7 +191,7 @@ func scroll_box(y,h):
 	return box
 
 func new_game(number):
-	var mem := Memory.load_from(directory+"memory.json")
+	var mem := storage.load_memory(directory+"memory.json")
 	record = Save.new_save(number,mem,"memory.json")
 	game = Game.create(number,mem)
 	persist()
@@ -193,13 +206,14 @@ func resume_game():
 	render()
 
 func persist():
-	var mem := Memory.merge(Memory.load_from(directory+"memory.json"),game.memory_out())
+	var mem := Memory.merge(storage.load_memory(directory+"memory.json"),game.memory_out())
 	if game.st.over:
 		mem.runs += 1
 		Memory.clear(directory+"run.json")
 	else:
 		Save.write(directory+"run.json",record)
-	Memory.save_to(directory+"memory.json",mem)
+	if not storage.store_memory(directory+"memory.json",mem):
+		storage.notice = "跨局记忆保存失败，请检查磁盘空间。"
 
 func choose(num):
 	var count = game.st.pact_order
@@ -243,6 +257,18 @@ func commit_choice(action):
 	action.call()
 
 func _input(event):
+	if event is InputEventKey:
+		if not event.pressed:
+			held_keys.erase(event.keycode)
+			return
+		if event.echo or held_keys.has(event.keycode):
+			get_viewport().set_input_as_handled()
+			return
+		held_keys[event.keycode] = true
+	if not modal and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if menu.visible and menu.get_global_rect().has_point(event.position) and (choice_delay > 0 or event.double_click):
+			get_viewport().set_input_as_handled()
+			return
 	if game and not modal and (event is InputEventMouseMotion or event is InputEventMouseButton):
 		update_hint(event.position)
 	if selecting:
@@ -270,12 +296,28 @@ func _input(event):
 			turn_page(1)
 		elif game and more.visible and n>=0 and n<=9:
 			return
+		elif choice_delay > 0 and (n in shortcuts or event.keycode in [KEY_ENTER,KEY_SPACE]):
+			return
 		elif shortcuts.has(n):
 			activate(shortcuts[n])
 		elif event.keycode in [KEY_ENTER,KEY_SPACE] and shortcuts.size() == 1:
 			activate(shortcuts.values()[0])
 		elif game and event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP]:
 			turn_page(1 if event.keycode == KEY_PAGEDOWN else -1)
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		held_keys.clear()
+
+func confirm_restart():
+	modal = rect(self,0,0,1280,720,Color("08090b80"))
+	var panel = rect(modal,797,245,466,230,Color("25221f"))
+	label(panel,"开始新的旅程？",28,25,410,25,GOLD)
+	label(panel,"当前旅程的进度会被覆盖，跨局记忆保留。",28,79,410,18)
+	button(panel,"取消",28,149,190,48,toggle_settings)
+	button(panel,"确认重新开始",238,149,200,48,func():
+		toggle_settings()
+		new_game(randi()))
 
 func toggle_settings():
 	skip()
@@ -346,6 +388,7 @@ func reveal(node,delay):
 		node.modulate.a = 0
 
 func render():
+	choice_delay = 0
 	skip()
 	if layer:
 		if settings.motion:
@@ -400,7 +443,7 @@ func render():
 	hint_box.hide()
 	if game.st.step == "summary":
 		media.cue("sfx_ending_sting")
-	if formed:
+	if formed or "pact.ok" in game.display_keys.values():
 		var seal = rect(layer,103,574,574,120,Color("ac8953"))
 		ornament(seal,"ui_card_bg",2,2,570,116,Color("221f1e"))
 		ornament(seal,"icon_pact",22,31,62,58,Color.TRANSPARENT)
@@ -416,10 +459,12 @@ func title_menu():
 	if FileAccess.file_exists(directory+"run.json"):
 		var issue := Save.problem(Save.read(directory+"run.json"))
 		if issue == "":
-			opts[1][0] = "重新开始（覆盖当前进度）"
+			opts[1][1] = confirm_restart
 			opts[2] = ["继续游戏",resume_game]
 		else:
 			label(layer,issue,810,384,430,16)
+	if storage.notice:
+		label(layer,storage.notice,810,434,430,16,GOLD)
 	choices(opts,"")
 
 func choices(opts,prompt):
@@ -448,6 +493,7 @@ func choices(opts,prompt):
 	menu_divider = rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
 
 func _process(delta):
+	choice_delay = maxf(0,choice_delay-delta)
 	if reading and not modal:
 		reading.advance(delta)
 
@@ -496,7 +542,7 @@ func write_story(blocks):
 		for raw in block:
 			number += 1
 			var line := str(raw).strip_edges()
-			if line == "":
+			if line == "" or game.display_keys.get(number,"") == "pact.ok":
 				continue
 			var who := line.get_slice("：",0)
 			rows.append([y,body.get_child_count(),number])
@@ -581,6 +627,8 @@ func write_story(blocks):
 
 func turn_page(delta):
 	skip()
+	if delta == 1 and page == pages.size()-2:
+		choice_delay = .5
 	page = clampi(page+delta,0,maxi(0,pages.size()-1))
 	display_page()
 	if settings.motion and pages and not reading.rows.any(func(row): return not row.event.is_empty()):
