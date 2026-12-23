@@ -21,6 +21,8 @@ static func ditch(g) -> void:
 	for i in 3:
 		var key := "ditch.g%d" % (i + 1)
 		var who: String = victims[i]
+		g.battle_events.append({"type":"target","who":who,"hand":"maqi" if i == 1 else "crew"})
+		g.battle_events.append({"type":"land","who":who,"wound":1})
 		var lines: Array = T.lines(T.var_key(key, who))
 		var gl := _glance(g, [who], i)
 		if gl != "":
@@ -49,6 +51,7 @@ static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> Str
 # ---------- 一关的字 ----------
 
 static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary = {}) -> Array:
+	g.battle_events.append_array(ev)
 	var st: Dictionary = g.st
 	var lines: Array = head.duplicate()
 	var target := ""

@@ -16,6 +16,8 @@ const PEOPLE := ["vani", "monk", "kid"]
 static var _scen: Dictionary = {}
 
 var st: Dictionary = {}
+## 当前屏的表现事件，不进规则状态或存档。读档重放也会重新生成。
+var battle_events: Array = []
 
 
 static func scen() -> Dictionary:
@@ -132,6 +134,7 @@ func memory_out() -> Dictionary:
 # ---------- 画面 ----------
 
 func _screen(place: String = "") -> void:
+	battle_events.clear()
 	if place != "" and place != st["place"]:
 		st["place"] = place
 		_log(["", "【%s】" % place])

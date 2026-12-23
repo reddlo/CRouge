@@ -34,7 +34,7 @@ func _draw():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = scene_id.hash()
 	draw_set_transform(Vector2.ZERO,0,size / Vector2(800,720))
-	var night := scene_id in ["title","camp","prologue"]
+	var night := scene_id in ["title_bg","scene_campfire","scene_campfire_rock","scene_backroom"]
 	var sky := Color("273744") if night else Color("b88566")
 	var glow := Color("a66143") if night else Color("efd49c")
 	for y in 360:
@@ -46,14 +46,14 @@ func _draw():
 			pts.append(Vector2(x,254+i*52+sin(x*.012+i)*46+rng.randf_range(-12,12)))
 		pts.append(Vector2(840,720))
 		polygon(pts,glow.lerp(Color("19232a"),.38+i*.19))
-	var water := scene_id in ["ferry","ending"]
+	var water := scene_id in ["scene_ferry","scene_soup","scene_end_shore"]
 	if water:
 		draw_rect(Rect2(0,433,800,287),Color("465657"))
 		for i in 450:
 			draw_rect(Rect2(rng.randf_range(0,800),rng.randf_range(435,720),rng.randf_range(2,65),2),Color("ebbf7033"))
 	else:
 		polygon([Vector2(412,445),Vector2(460,445),Vector2(650,720),Vector2(117,720)],Color("664d40"))
-	if scene_id in ["inn","prologue"]:
+	if scene_id in ["scene_inn","scene_backroom"]:
 		draw_rect(Rect2(56,304,300,193),Color("352928"))
 		polygon([Vector2(0,320),Vector2(185,180),Vector2(413,320)],Color("211f24"))
 		for x in [89,157,280]:

@@ -11,9 +11,11 @@ const PAPER = Color("e6d9c4")
 const MUTED = Color("b9ad98")
 const PEOPLE = {"老秤":"laocheng","疤脸":"scar","麻七":"maqi","老板娘":"innkeeper","阿满":"aman","瓦妮":"vani","小柯":"kid","修士":"monk","你":"you"}
 const COLORS = {"瓦妮":"c77e5b","小柯":"dbb562","修士":"91b8ae","你":"acadc1"}
-const PLACES = {"老秤死的那一晚":"prologue","驿站":"inn","路上":"road","泥沟":"ditch",
-	"第一夜":"camp","第二夜":"camp","清晨":"road","石坡":"slope","渡口":"ferry",
-	"渡口，清晨":"ferry","对岸":"ending","这一局":"ending"}
+const PORTRAIT = {"you":"portrait_you","kid":"portrait_kid","monk":"portrait_monk","vani":"portrait_vani",
+	"scar":"portrait_scar","innkeeper":"portrait_innkeeper","laocheng":"portrait_laocheng","aman":"portrait_aman","maqi":"portrait_maqi"}
+const PLACES = {"老秤死的那一晚":"scene_backroom","驿站":"scene_inn","路上":"scene_road","泥沟":"scene_road",
+	"第一夜":"scene_campfire","第二夜":"scene_campfire_rock","清晨":"scene_morning","石坡":"scene_slope","渡口":"scene_ferry",
+	"渡口，清晨":"scene_soup","对岸":"scene_end_shore","这一局":"scene_end_shore"}
 
 var media = Media.new()
 var game
@@ -25,6 +27,12 @@ var shortcuts := {}
 var animation: Tween
 var modal: Control
 var art
+var battle
+var drift: Tween
+var party_faces := {}
+var previous_art
+var selecting := false
+var cues: Tween
 var story: ScrollContainer
 var menu: ScrollContainer
 var formed := false
@@ -61,8 +69,9 @@ func _ready():
 func apply_settings():
 	AudioServer.set_bus_mute(0,settings.mute)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(settings.volume/100.0,.0001)))
-	if not testing:
+	if not testing or "--input-check" in OS.get_cmdline_user_args():
 		get_window().mode = Window.MODE_FULLSCREEN if settings.full else Window.MODE_WINDOWED
+	if not testing:
 		Save.write(directory+"settings.json",settings)
 
 func put(parent, node, x, y, w, h):
@@ -100,7 +109,7 @@ func button(parent,value,x,y,w,h,action):
 	h = maxf(h,caption.size.y+12)
 	caption.position.y = (h-caption.size.y)/2
 	b.pressed.connect(action)
-	b.mouse_entered.connect(media.cue.bind("option_hover"))
+	b.mouse_entered.connect(media.cue.bind("sfx_option_hover"))
 	if parent != layer and not modal:
 		var mark = ornament(b,"ui_option_mark",0,0,4,h,Color("e8a33d"))
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,17 +154,24 @@ func choose(num):
 	if game.choose(num) != "":
 		return
 	formed = game.st.pact_order > count
-	if money > game.st.money:
-		media.cue("coin")
+	var spent = money-game.st.money
 	record.choices.append(num)
 	persist()
 	render()
+	for i in spent:
+		media.delayed_cue(layer,"sfx_coin",i*.12)
 
 func title():
 	game = null
 	render()
 
 func skip():
+	if is_instance_valid(battle):
+		battle.finish()
+	if drift and drift.is_valid():
+		drift.kill()
+	if cues and cues.is_valid():
+		cues.kill()
 	if animation and animation.is_running():
 		animation.pause()
 		animation.custom_step(100)
@@ -163,7 +179,7 @@ func skip():
 
 func activate(action):
 	skip()
-	media.cue("option_select")
+	media.cue("sfx_option_select")
 	action.call()
 
 func _input(event):
@@ -182,7 +198,7 @@ func _input(event):
 			activate(shortcuts[n])
 		elif event.keycode in [KEY_ENTER,KEY_SPACE] and shortcuts.size() == 1:
 			activate(shortcuts.values()[0])
-		elif event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP]:
+		elif game and event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP]:
 			story.scroll_vertical += int(story.size.y-40)*(1 if event.keycode == KEY_PAGEDOWN else -1)
 
 func toggle_settings():
@@ -225,15 +241,22 @@ func reveal(node,delay):
 func render():
 	skip()
 	if layer:
+		if settings.motion:
+			previous_art = art
+			previous_art.reparent(self,false)
 		layer.hide()
 		layer.queue_free()
+	battle = null
+	party_faces.clear()
 	shortcuts.clear()
+	cues = create_tween().set_parallel()
+	cues.tween_interval(.01)
 	layer = rect(self,0,0,1280,720,Color("201e1c"))
 	animation = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	animation.tween_interval(.01)
 	var place = game.st.place if game else "篝火约定"
-	var scene_id = PLACES.get(place,"title")
-	backdrop(scene_id,place)
+	var scene_id = PLACES.get(place,"title_bg")
+	backdrop(scene_id)
 	ornament(layer,"ui_panel_bg",780,0,500,720,Color("141316eb"))
 	rect(layer,780,0,2,720,Color("846742"))
 	label(layer,place,809,20,230,22,GOLD)
@@ -262,22 +285,17 @@ func render():
 		blocks = [recent.slice(-4)]
 	write_story(blocks)
 	if game.st.step == "summary":
-		media.cue("ending_sting")
-	elif game.st.outcome == "stop" and game.st.step == "ending":
-		media.cue("scar_stop")
+		media.cue("sfx_ending_sting")
+	if not game.battle_events.is_empty():
+		battle = put(layer,preload("battle.gd").new(),0,0,780,720)
+		battle.setup(self)
 	if formed:
-		media.cue("pact_trigger")
+		media.cue("sfx_knot")
 		var seal = ornament(layer,"ui_card_bg",240,616,300,60,Color("221f1e"))
 		ornament(seal,"icon_pact",18,8,44,44,Color.TRANSPARENT)
 		label(seal,"约 定 成 立",94,14,188,21,GOLD)
 		reveal(seal,.1)
 		formed = false
-	elif game.st.step in ["ditch","slope","ferry","ferry_res"]:
-		media.cue("strike")
-		if settings.motion:
-			animation.tween_property(art,"position:x",0,.16).from(-4).set_trans(Tween.TRANS_ELASTIC)
-			var flash = rect(layer,0,0,780,720,Color("c8452d4c"))
-			animation.tween_property(flash,"modulate:a",0,.12)
 
 func title_menu():
 	label(layer,"篝火约定",809,175,430,64,Color("f2e3b3"))
@@ -322,7 +340,7 @@ func write_story(blocks):
 	var y := 0.0
 	var delay := 0.0
 	var last_who := ""
-	var quote_shown := false
+	var summary: bool = game.st.step == "summary"
 	var history = game.journal().duplicate()
 	var current_lines := 0
 	for group in blocks:
@@ -330,6 +348,8 @@ func write_story(blocks):
 	if history.size() > current_lines+2:
 		history.resize(history.size()-current_lines)
 		var old = label(body,"\n".join(history.slice(-18)),0,0,431,16,Color("7d7466"))
+		if settings.motion:
+			animation.tween_property(old,"theme_override_colors/font_color",Color("7d7466"),.6).from(MUTED).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		y = old.size.y+15
 		rect(body,0,y-7,430,1,Color("62513b"))
 		story.set_deferred("scroll_vertical",int(y))
@@ -349,7 +369,7 @@ func write_story(blocks):
 				var face = put(body,Land.new(),0,y,72,90)
 				face.portrait = PEOPLE.get(who,"other")
 				face.accent = Color(COLORS.get(who,"a89a84"))
-				face.picture = media.image("portraits","portrait_"+face.portrait)
+				face.picture = media.image("portraits",PORTRAIT.get(face.portrait,""))
 				if not face.picture and not COLORS.has(who):
 					face.hide()
 				reveal(face,delay)
@@ -360,26 +380,28 @@ func write_story(blocks):
 				line = line.trim_prefix(who+"：")
 				color = PAPER
 			last_who = who
-			if delay == 0.0:
-				media.cue("line")
-			if game.st.step in ["slope","ferry","ferry_res"]:
-				var effects = {"挡在":"block","接住了":"block","扎紧":"heal","倒下了":"fall","拽开":"pull","一刀捅":"stab","——「":"pact_trigger"}
-				for token in effects:
-					if token in line:
-						if token == "——「":
-							color = GOLD
-							if not quote_shown:
-								show_quote(line.trim_prefix("——"),delay)
-								quote_shown = true
-						media.delayed_cue(layer,effects[token],delay)
-						break
-			var words = label(body,line,inset,y,431-inset,18,color)
-			reveal(words,delay)
+			if line.begins_with("——「"):
+				color = GOLD
+			var heading: bool = summary and delay==0
+			var words = label(body,line,inset,y,431-inset,34 if heading else 18,Color("f2e3b3") if heading else color)
+			if heading and settings.motion:
+				words.modulate.a = 0
+				animation.tween_property(words,"modulate:a",1.0,1.5)
+			else:
+				reveal(words,delay)
+			if settings.motion or delay==0:
+				cues.tween_callback(media.cue.bind("sfx_line")).set_delay(delay)
+			if "结" in line and ("绳" in line or "解开" in line or "打了" in line):
+				cues.tween_callback(media.cue.bind("sfx_knot")).set_delay(delay if settings.motion else 0)
+			if "敷" in line or "包扎" in line:
+				cues.tween_callback(media.cue.bind("sfx_heal")).set_delay(delay if settings.motion else 0)
+			if "秤砣" in line:
+				ornament(layer,"icon_weight",696,95,50,50,Color.TRANSPARENT)
 			y += words.size.y
 			if inset:
 				y = maxf(y,row_top+90)
 			y += 10
-			delay += .14
+			delay += (1.95 if heading else .30) if summary else .14
 	body.custom_minimum_size.y = y
 
 
@@ -401,34 +423,51 @@ func ornament(parent,id,x,y,w,h,fallback):
 		h = 14
 	return put(parent,node,x,y,w,h)
 
-func backdrop(scene_id,place):
-	var key = {"prologue":"backroom","ditch":"road","camp":"campfire","ending":"end_shore"}.get(scene_id,scene_id)
-	if place == "第二夜":
-		key = "campfire_rock"
-	elif place == "清晨" or (game and game.st.step == "peddler"):
-		key = "morning"
-	elif place == "渡口，清晨":
-		key = "soup"
-	elif scene_id == "ending":
-		key = {"retreat":"end_night","dead":"end_deck"}.get(game.st.outcome,key)
-	var fallback = {"backroom":"inn","morning":"road","campfire_rock":"campfire","soup":"ferry","end_night":"ferry","end_deck":"end_shore"}
+func backdrop(scene_id):
+	var key = scene_id
+	if game and game.st.step == "peddler":
+		key = "scene_morning"
+	elif scene_id == "scene_end_shore":
+		key = {"retreat":"scene_end_night","dead":"scene_end_deck"}.get(game.st.outcome,key)
+	var fallback = {"scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
+		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
 	var canvas = put(layer,Control.new(),0,0,1280,720)
 	canvas.clip_contents = true
 	art = put(canvas,Land.new(),0,0,780,720)
 	art.scene_id = scene_id
-	art.picture = media.image("scenes","title_bg" if key=="title" else "scene_"+key)
+	art.picture = media.image("scenes",key)
 	if not art.picture and key in fallback:
-		art.picture = media.image("scenes","scene_"+fallback[key])
-		if key in ["end_deck","end_night"]:
+		art.picture = media.image("scenes",fallback[key])
+		if key in ["scene_end_deck","scene_end_night"]:
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
+	if is_instance_valid(previous_art):
+		if last_scene != key:
+			previous_art.reparent(canvas,false)
+			canvas.move_child(previous_art,0)
+			animation.tween_callback(previous_art.queue_free).set_delay(.72)
+		else:
+			previous_art.queue_free()
+		previous_art = null
+	if settings.motion:
+		drift = art.create_tween().set_loops()
+		drift.tween_property(art,"scale",Vector2(1.03,1.03),24)
+		drift.parallel().tween_property(art,"position",Vector2(-12,-7),24)
+		drift.tween_property(art,"scale",Vector2.ONE,24)
+		drift.parallel().tween_property(art,"position",Vector2.ZERO,24)
 	if last_scene != key:
 		reveal(art,0)
+		if settings.motion and (key in ["scene_campfire","scene_campfire_rock","scene_morning","scene_soup","scene_end_night"] or last_scene in ["scene_campfire","scene_campfire_rock"]):
+			var shade = rect(canvas,0,0,1280,720,Color("1b1a1f"))
+			var night = key in ["scene_campfire","scene_campfire_rock","scene_end_night"]
+			shade.modulate.a = 0 if night else .55
+			animation.tween_property(shade,"modulate:a",.55 if night else 0.0,1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		last_scene = key
-		media.cue("scene_change")
-		var sound = {"title":"","inn":"inn","prologue":"inn","camp":"fire","ferry":"river","ending":"river"}.get(scene_id,"wind")
-		media.soundscape("amb_"+sound,"mus_"+scene_id if scene_id in ["title","ending"] else "")
+		media.cue("sfx_scene_change")
+		var sound = {"title_bg":"","scene_inn":"amb_inn","scene_backroom":"amb_inn","scene_campfire":"amb_fire",
+			"scene_campfire_rock":"amb_fire","scene_ferry":"amb_river","scene_end_shore":"amb_river","scene_soup":"amb_river"}.get(scene_id,"amb_wind")
+		media.soundscape(sound,{"title_bg":"mus_title","scene_end_shore":"mus_ending"}.get(scene_id,""))
 
 func party():
 	var x := 24
@@ -439,9 +478,10 @@ func party():
 		var status := "离队" if absent else ("倒下" if wound >= Game.R.DOWN else ("带伤" if wound else ""))
 		var strip = rect(layer,x,24,126,62,Color("141316da"))
 		var face = put(strip,Land.new(),5,4,44,54)
+		party_faces[id] = face
 		face.portrait = id
 		face.accent = Color(COLORS[who])
-		face.picture = media.image("portraits","portrait_"+id)
+		face.picture = media.image("portraits",PORTRAIT[id])
 		label(strip,who,58,15 if status=="" else 4,66,17,PAPER)
 		if status != "":
 			label(strip,status,58,31,66,15,MUTED if absent else Color("ed9774"))
@@ -455,11 +495,3 @@ func party():
 		ornament(wallet,"icon_knot",103,16,30,30,Color.TRANSPARENT)
 		label(wallet,"欠账",135,18,48,16)
 
-func show_quote(text,delay):
-	var banner = rect(layer,48,290,684,120,Color("141316df"))
-	var words = label(banner,text,20,20,644,26,GOLD)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner.size.y = words.size.y+40
-	reveal(banner,delay)
-	if settings.motion:
-		animation.tween_property(banner,"modulate:a",0,.5).from(1).set_delay(delay+1.9)

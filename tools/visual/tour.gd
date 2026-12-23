@@ -88,4 +88,11 @@ func run(root):
 		if output != "" or seen.size()==8:
 			break
 	print("TOUR_DONE ",seen.size()," scenes=",serial)
+	for player in ui.media.get_children():
+		player.stop()
+		player.queue_free()
+	await ui.get_tree().process_frame
+	OS.delay_msec(250)
+	await ui.get_tree().process_frame
 	ui.get_tree().quit()
+

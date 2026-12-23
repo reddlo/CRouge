@@ -2,9 +2,12 @@ extends Node
 
 const BASE := "res://visual/assets/"
 var images := {}
+var sounds := {}
 var tracks := {}
 
 func image(folder: String, id: String):
+	if id.is_empty():
+		return null
 	var key := BASE + "art/" + folder + "/" + id
 	if not images.has(key):
 		for ext in [".webp",".png",".jpg"]:
@@ -16,13 +19,18 @@ func image(folder: String, id: String):
 	return images.get(key)
 
 func play(folder: String, id: String, repeat := false):
+	if id.is_empty():
+		return null
 	var base := BASE + "audio/" + folder + "/" + id
 	var stream: AudioStream
 	var gain := -6.0
 	if id == "amb_inn" and not FileAccess.file_exists(base+".wav"):
 		base = BASE+"audio/ambience/amb_wind"
 		gain -= 12.0
+	stream = sounds.get(base)
 	for ext in [".ogg",".wav",".mp3"]:
+		if stream:
+			break
 		if FileAccess.file_exists(base+ext):
 			match ext:
 				".ogg": stream = AudioStreamOggVorbis.load_from_file(base+ext)
@@ -31,6 +39,7 @@ func play(folder: String, id: String, repeat := false):
 			break
 	if not stream:
 		return null
+	sounds[base] = stream
 	var player := AudioStreamPlayer.new()
 	add_child(player)
 	player.stream = stream
@@ -45,7 +54,12 @@ func play(folder: String, id: String, repeat := false):
 	return player
 
 func cue(event: String):
-	play("sfx","sfx_"+event)
+	if event == "sfx_scar_stop":
+		var river = tracks.get("ambience",{}).get("player")
+		if river:
+			river.stream_paused = true
+			river.create_tween().tween_property(river,"stream_paused",false,0).set_delay(.4)
+	play("sfx",event)
 
 func soundscape(ambience: String, music: String):
 	for folder in ["ambience","music"]:
