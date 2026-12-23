@@ -1099,6 +1099,17 @@
           {
             "if": {
               "pact1": "kid_stab",
+              "down_monk": true,
+              "down_xiaoke": true
+            },
+            "lines": [
+              ["", "修士和小柯是一起被抬下来的。小柯的刀还攥在手里，修士身上的箭没人拔。"],
+              ["vani", "（没回头）他俩谁也没顾上谁。"]
+            ]
+          },
+          {
+            "if": {
+              "pact1": "kid_stab",
               "down_monk": true
             },
             "lines": [
@@ -1138,6 +1149,18 @@
           {
             "if": {
               "pact1": "monk_bandage_kid",
+              "down_monk": true,
+              "down_xiaoke": true
+            },
+            "lines": [
+              ["", "修士倒在小柯旁边，手里还攥着没缠完的布。"],
+              ["", "按说好的，他先给小柯包了{fired_monk_bandage_kid}次，顾不上自己。"],
+              ["vani", "（把两个人都拖到车边）两个铜子。"]
+            ]
+          },
+          {
+            "if": {
+              "pact1": "monk_bandage_kid",
               "down_xiaoke": true
             },
             "lines": [
@@ -1155,6 +1178,17 @@
               ["", "小柯身上挨了{hits_xiaoke}下。修士一共包扎{heals_monk}次，其中按约定先包他{fired_monk_bandage_kid}次。"],
               ["xiaoke", "（看着胳膊）……包得真丑。"],
               ["monk", "能用就行。"]
+            ]
+          },
+          {
+            "if": {
+              "pact1": "vani_guard_kid",
+              "down_vani": true,
+              "down_xiaoke": true
+            },
+            "lines": [
+              ["", "瓦妮和小柯是一起被抬下来的。她的手还横在他前面。"],
+              ["monk", "（给两个人拔箭）一个挡，一个躲不开。"]
             ]
           },
           {
@@ -1180,7 +1214,8 @@
           {
             "if": {
               "pact1": "vani_guard_monk",
-              "down_vani": true
+              "down_vani": true,
+              "down_monk": false
             },
             "lines": [
               ["monk", "（跪在瓦妮旁边）你挡的是我。"],
@@ -1208,12 +1243,21 @@
           },
           {
             "if": {
-              "down_xiaoke": true
+              "down_xiaoke": true,
+              "down_monk": false
             },
             "lines": [
               ["", "小柯倒在坡底下。修士最后才走过去。"],
               ["monk", "还有气。"],
               ["vani", "（没回头）告示上写了的。"]
+            ]
+          },
+          {
+            "if": {
+              "down_monk": true
+            },
+            "lines": [
+              ["", "修士倒在坡下，没人给他包扎。他自己是唯一会包扎的人。"]
             ]
           },
           {
@@ -1344,9 +1388,9 @@
             "lines": [
               ["vani", "（擦着刀，没抬头）小柯。"],
               ["xiaoke", "……嗯。"],
-              ["vani", "我要倒的时候，你挡在我前面。就这一条。"],
+              ["vani", "我挂了彩，你就挡在我前面。就这一条。"],
               ["", "小柯看了你一眼，又看回火里。过了很久。"],
-              ["xiaoke", "她要倒了，我先挡。"]
+              ["xiaoke", "她挂了彩，我就挡在她前面。"]
             ],
             "spontaneous": "kid_shield_vani"
           },
@@ -2503,7 +2547,8 @@
               },
               {
                 "if": {
-                  "present_vani": true
+                  "present_vani": true,
+                  "down_vani": false
                 },
                 "lines": [
                   ["vani", "（蹲下，把他的鞋带系好，站起来）走吧。"]
@@ -2537,8 +2582,24 @@
         "variants": [
           {
             "if": {
+              "won": true,
+              "injured_list!": ""
+            },
+            "lines": [
+              ["", "{injured_list}身上挂了彩，没人喊疼。"]
+            ]
+          },
+          {"if": {}, "lines": []}
+        ]
+      },
+      {
+        "variants": [
+          {
+            "if": {
               "fired_kid_shield_vani>": 0,
-              "present_xiaoke": true
+              "present_xiaoke": true,
+              "down_vani": false,
+              "down_xiaoke": false
             },
             "lines": [
               ["", "锤子落下来那一下，是小柯挡的。"],
@@ -2551,7 +2612,9 @@
             "if": {
               "fired_monk_pay_vani>": 0,
               "present_monk": true,
-              "present_vani": true
+              "present_vani": true,
+              "down_monk": false,
+              "down_vani": false
             },
             "lines": [
               ["monk", "（在本子上划了一道）你那一条，我还了{fired_monk_pay_vani}次。"],
@@ -2563,7 +2626,9 @@
             "if": {
               "fired_kid_stab_vani>": 0,
               "present_xiaoke": true,
-              "present_vani": true
+              "present_vani": true,
+              "down_vani": false,
+              "down_xiaoke": false
             },
             "lines": [
               ["vani", "抡锤那个，背上那几刀是你捅的？"],
@@ -2584,7 +2649,8 @@
             "if": {
               "fired_monk_bandage_kid>": 0,
               "present_monk": true,
-              "present_xiaoke": true
+              "present_xiaoke": true,
+              "down_vani": false
             },
             "lines": [
               ["", "修士这一仗先给小柯包了{fired_monk_bandage_kid}次。"],
@@ -2605,6 +2671,46 @@
             },
             "lines": [
               ["", "小柯倒下的时候，修士真的没有回头。他转身给别人包扎去了。"]
+            ]
+          },
+          {
+            "if": {
+              "fired_kid_stab>": 0,
+              "present_xiaoke": true,
+              "present_monk": true,
+              "down_xiaoke": false,
+              "down_monk": false
+            },
+            "lines": [
+              ["", "修士又挨了{hits_monk}下。小柯从背后出手{fired_kid_stab}次。"],
+              ["xiaoke", "……又是你在前头挨。"],
+              ["monk", "（没抬头）站后头也一样。"]
+            ]
+          },
+          {
+            "if": {
+              "fired_vani_guard_kid>": 0,
+              "present_vani": true,
+              "present_xiaoke": true,
+              "down_xiaoke": false,
+              "down_vani": false
+            },
+            "lines": [
+              ["", "瓦妮又替小柯挡了{guards_vani}下。"],
+              ["xiaoke", "我欠的，越来越多了。"],
+              ["vani", "记着就行。"]
+            ]
+          },
+          {
+            "if": {
+              "fired_vani_guard_monk>": 0,
+              "present_vani": true,
+              "present_monk": true,
+              "down_monk": false
+            },
+            "lines": [
+              ["", "瓦妮替修士挡了{guards_vani}下。"],
+              ["monk", "（翻开本子，又写了一笔）"]
             ]
           },
           {"if": {}, "lines": []}

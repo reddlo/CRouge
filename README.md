@@ -3,7 +3,7 @@
 CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
 当前默认启动的是 **「篝火约定」原型**：每晚在篝火边说服一名同伴，他亲口答应的那句话，就是明天战斗的规则。
-设计文档见 `docs/design/campfire-pact.md`，原型范围是文档第 8 节：三名固定同伴、一次篝火、两场战斗，占位美术。
+设计文档见 `docs/design/campfire-pact.md`。当前是 v0.2（文档第 11 节）：三名固定同伴、两夜篝火、三场战斗，占位美术。
 
 早先的**回合制网格战斗原型**仍完整保留（代码、场景、测试都没动），打开方法见下文「旧原型：网格战斗」。
 
@@ -18,7 +18,9 @@ CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
 ### 一局的流程
 
-驿站事件 → 泥沟战斗 → 战后清单 → 余波 → 黄昏告示 → 篝火（六种可谈的人或一对人，含拒绝、改口、说定）→ 清晨 → 石坡战斗 → 战后清单 → 余波 → 结尾清单（可一键重开）。
+驿站事件 → 泥沟 → 余波 → 告示 → 第一夜篝火（六种可谈的人或一对人，含拒绝、改口、说定）→ 清晨（买不买药）→ 石坡 → 余波 → 告示 → 第二夜篝火（只能立一句或撤一句）→ 清晨 → 渡口 → 余波 → 结尾清单。
+重开时可以从第一天开始，也可以跳过第一天（只重选面包那一句，泥沟照规则重打）。
+五个铜子只够一样：金疮药 4 个一贴，面包账 2 个。打输了不会卡住：一场里倒下两人就撤下来，流程继续；同一局第二次倒下的同伴永久离队。
 右侧栏一直显示公开信息：同伴的职能与底线、已立下的约定卡、钱、账与欠命。
 
 ### 约定怎么执行
@@ -31,19 +33,25 @@ CRPG × Roguelike 小品，基于 Godot 4（2D，PC）。
 
 ## 测试（一律 headless，不开窗口、不抢焦点）
 
-规则测试（旧网格原型 37 个 + 篝火约定 34 个 + 文字入口 8 个）：
+规则测试（旧网格原型 37 个 + 篝火约定与文字入口 55 个）：
 
 ```sh
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-画面层的流程测试：在进程内把界面挂进一个 1280×720 的子视口，按节点名注入鼠标点击，走完整局并打印当前界面：
+全路径遍历（约 1 分钟）：走遍所有可达的选择组合，逐个画面检查空选项、模板残留、离队的人还说话、刚倒下的人在余波里说话、钱数与告示是否如实，并输出各条路的结果对照表：
 
 ```sh
-godot --headless --path . -s res://tools/ui_test.gd -- out path:grudge click:Option1 path:pay click:Option1 path:vani click:Option1 path:none
+godot --headless --path . -s res://tools/explore_all.gd -- 输出.md
 ```
 
-可用步骤：`path:<pay|vani|grudge|none>`、`click:<节点名>`（选项按钮叫 Option1、Option2……，倍速叫 Speed1/2/4，暂停叫 Pause）、`battle`、`state`、`wait:<帧数>`。
+画面层的流程测试：在进程内把界面挂进一个 1280×720 的子视口，按节点名注入鼠标点击，走完整局，每个画面检查文字是否撑出版面：
+
+```sh
+godot --headless --path . -s res://tools/ui_test.gd -- out path:vani
+```
+
+可用步骤：`path:<none|pay|vani|grudge|vani_monk>`、`click:<节点名>`（选项按钮叫 Option1、Option2……，倍速叫 Speed1/2/4，暂停叫 Pause）、`battle`、`state`、`wait:<帧数>`。
 它拒绝在非 headless 下运行。headless 没有真实渲染，所以不能截图。
 
 **不要用会弹窗口的方式测试。** 曾试过让测试窗口「不可聚焦并放到屏幕外」，用前台窗口记录实测，游戏窗口仍两次成为前台，已放弃。
@@ -165,6 +173,7 @@ scripts/
     game_data.gd           读取并检查 data/campfire/
     game_flow.gd           一局流程与状态，画面版与文字版共用
     text_play.gd           文字版：分步命令、存档、渲染、导出
+    flow_checks.gd         全路径遍历与逐画面检查
   pact_view/               篝火约定画面层（只读 GameFlow）
   combat/                  战斗规则层：只继承 RefCounted，不依赖任何节点，可无界面测试
     combat_config.gd       可调配置：主角阵亡规则、控制模式、同伴上限
@@ -184,7 +193,8 @@ tests/
 tools/
   screenshot.gd            旧原型的开发辅助截图脚本（会弹窗口）
   sim_paths.gd             headless 打印各条路的战果
-  ui_test.gd               headless 画面流程测试入口
+  ui_test.gd               headless 画面流程与版面检查入口
+  explore_all.gd           headless 全路径遍历
   play_text.gd / .sh / .ps1  文字版入口（给试玩 agent 用）
 ```
 

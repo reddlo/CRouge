@@ -419,3 +419,17 @@ func test_paying_debt_refused_for_liar_or_lack_of_money() -> void:
 	assert_eq(BottomLines.check({"pact": p, "pay_debt": true}, _companions(), [], {}, {"lied": false, "money": 1, "debt_price": 2}),
 		{"who": "hero", "line": "poor"}, "钱不够")
 	assert_eq(BottomLines.check({"pact": p, "pay_debt": true}, _companions(), [], {}, {"lied": false, "money": 5, "debt_price": 2}), {})
+
+
+func test_fulfilling_a_pact_uses_up_that_persons_next_turn() -> void:
+	var monk = _ally("monk", 60, {"kind": "healer", "heal": 10, "interval": 2.0, "first": 1.0})
+	var kid = _ally("kid", 50)
+	kid.hp = 20
+	var b = _battle([monk, kid, _enemy("e", 0, 999.0, 999.0)],
+		[_pact("p", {"speaker": "monk", "when": "hurt", "subject": "kid", "action": "bandage"})])
+	b.start()
+	assert_eq(_count(b, "heal"), 1, "开场兑现：先包一次")
+	_run_until(b, 1.05)
+	assert_eq(_count(b, "heal"), 1, "原本 1 秒的那一手被用掉了")
+	_run_until(b, 2.05)
+	assert_eq(_count(b, "heal"), 2, "往后推一整拍，2 秒才出手")

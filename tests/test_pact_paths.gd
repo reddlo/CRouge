@@ -165,6 +165,7 @@ func test_pay_path_costs_medicine_and_the_kid_falls() -> void:
 	assert_true(f.debts.is_empty(), "账清")
 	assert_true(_slope(f)["down_xiaoke"], "代价：小柯带伤上坡，没扛住")
 	assert_true(_slope(f)["fired_monk_bandage_kid"] > 0, "修士按约定包了他")
+	assert_true(str(f.screen()["lines"]).contains("这一行，划了"), "第二夜有人提起还清的账")
 
 
 func test_vani_path_costs_vani_and_she_calls_the_debt() -> void:
@@ -174,7 +175,8 @@ func test_vani_path_costs_vani_and_she_calls_the_debt() -> void:
 	assert_true(_slope(f)["won"])
 	# v0.2 弓手有援兵、挡有 3 秒窗口，偶尔漏一两箭；原先断言「一下没挨」，改为「瓦妮替他挡下的远多于他自己挨的」。
 	assert_true(_slope(f)["guards_vani"] > _slope(f)["hits_xiaoke"] * 3, "箭大都落在瓦妮身上")
-	assert_true(_slope(f)["down_vani"], "代价：瓦妮替他挨到倒下")
+	# 改了「兑现约定要用掉一手」之后，瓦妮在石坡濒死但没倒；她的代价转到第二夜讨债与渡口（见 test_second_night_choice_matters）。
+	assert_true(_slope(f)["near_vani"], "代价：瓦妮替他挨到濒死")
 	assert_eq(f.spontaneous.get("xiaoke"), "kid_shield_vani", "第二夜瓦妮讨债，小柯说出那句话")
 	assert_true(f.held_pacts.has("kid_shield_vani"))
 
@@ -211,6 +213,13 @@ func test_no_single_path_wins_on_every_dimension() -> void:
 
 
 # ---------------------------------------------------------------- 钱、面包、跳过第一天
+
+func test_notice_warns_about_second_fall() -> void:
+	var f = _new()
+	_walk(f, ["只和小柯谈", "早点睡", "睡下", "给小柯敷", "上路", "观看战斗", "继续", "继续"])
+	assert_eq(f.stage, "notice2")
+	assert_true(str(f.screen()["lines"]).contains("小柯已经倒下过一次"), "告示提醒：再倒一次就离队")
+
 
 func test_money_buys_only_one_thing() -> void:
 	var f = _new()

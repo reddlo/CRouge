@@ -67,12 +67,12 @@
   },
   "kid_shield_vani": {
     "speaker": "xiaoke",
-    "when": "near_death",
+    "when": "hurt",
     "subject": "vani",
     "target": "subject",
     "action": "guard",
     "times": "each",
-    "line": "她要倒了，我先挡。",
+    "line": "她挂了彩，我就挡在她前面。",
     "revoke_with": [
       "vani_guard_kid"
     ],

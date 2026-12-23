@@ -352,6 +352,9 @@ func _fire(p, ev: Dictionary) -> void:
 	else:
 		p.used = true
 	s.busy_until = time + Rules.REACT_BUSY
+	# 兑现一句话要用掉这个人的一手：他自己的下一次出手往后推一整拍。
+	if p.action != "ignore":
+		s.next_act = maxf(s.next_act, time + s.interval)
 	var depth: int = ev.get("depth", 0) + 1
 	var origin: Array = (ev.get("origin", []) as Array).duplicate()
 	origin.append(p.id)

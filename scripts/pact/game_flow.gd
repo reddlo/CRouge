@@ -324,6 +324,9 @@ static func _cond_ok(cond: Dictionary, facts: Dictionary) -> bool:
 			if typeof(cond[k]) == TYPE_BOOL:
 				if bool(have if have != null else false) != cond[k]:
 					return false
+			elif typeof(cond[k]) == TYPE_INT or typeof(cond[k]) == TYPE_FLOAT:
+				if have == null or not (typeof(have) in [TYPE_INT, TYPE_FLOAT]) or float(have) != float(cond[k]):
+					return false
 			elif str(have) != str(cond[k]):
 				return false
 	return true
