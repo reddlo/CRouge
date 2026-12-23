@@ -1,0 +1,384 @@
+extends Control
+
+const Game = preload("res://scripts/tp/tp_game.gd")
+const Save = preload("res://scripts/tp/tp_save.gd")
+const Memory = preload("res://scripts/tp/tp_memory.gd")
+const Render = preload("res://scripts/tp/tp_render.gd")
+const Land = preload("land.gd")
+const Media = preload("media.gd")
+const GOLD = Color("e7b570")
+const PAPER = Color("e6d9c4")
+const MUTED = Color("b9ad98")
+const PEOPLE = {"老秤":"laocheng","疤脸":"scar","麻七":"maqi","老板娘":"innkeeper","阿满":"aman","瓦妮":"vani","小柯":"kid","修士":"monk","你":"you"}
+const COLORS = {"瓦妮":"c77e5b","小柯":"dbb562","修士":"91b8ae","你":"acadc1"}
+const PLACES = {"老秤死的那一晚":"prologue","驿站":"inn","路上":"road","泥沟":"ditch",
+	"第一夜":"camp","第二夜":"camp","清晨":"road","石坡":"slope","渡口":"ferry",
+	"渡口，清晨":"ferry","对岸":"ending","这一局":"ending"}
+
+var media = Media.new()
+var game
+var record := {}
+var settings := {"volume":75,"mute":false,"motion":true,"full":false}
+var directory := "user://visual/"
+var layer: Control
+var shortcuts := {}
+var animation: Tween
+var modal: Control
+var art
+var story: ScrollContainer
+var menu: ScrollContainer
+var formed := false
+var tour_driver
+var testing := false
+var last_scene := ""
+var font := FontFile.new()
+
+func _ready():
+	get_window().content_scale_size = Vector2i(1280,720)
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	size = Vector2(1280,720)
+	add_child(media)
+	font.load_dynamic_font("res://visual/fonts/book.ttf")
+	theme = Theme.new()
+	var face := FontVariation.new()
+	face.base_font = font
+	face.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("weight"): 450}
+	theme.default_font = face
+	theme.default_font_size = 18
+	testing = "--tour" in OS.get_cmdline_user_args()
+	if testing:
+		directory = "user://visual_test/%d/" % OS.get_process_id()
+		settings.motion = false
+	else:
+		settings.merge(Save.read(directory+"settings.json"),true)
+	apply_settings()
+	render()
+	if testing:
+		tour_driver = load("res://tools/visual/tour.gd").new()
+		tour_driver.run.call_deferred(self)
+
+func apply_settings():
+	AudioServer.set_bus_mute(0,settings.mute)
+	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(settings.volume/100.0,.0001)))
+	if not testing:
+		get_window().mode = Window.MODE_FULLSCREEN if settings.full else Window.MODE_WINDOWED
+		Save.write(directory+"settings.json",settings)
+
+func put(parent, node, x, y, w, h):
+	parent.add_child(node)
+	node.position = Vector2(x,y)
+	node.size = Vector2(w,h)
+	return node
+
+func rect(parent,x,y,w,h,color):
+	var node := ColorRect.new()
+	node.color = color
+	return put(parent,node,x,y,w,h)
+
+func label(parent,value,x,y,w,pt=18,color=PAPER):
+	var node := Label.new()
+	node.text = value
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.add_theme_font_size_override("font_size",pt)
+	node.add_theme_color_override("font_color",color)
+	node.add_theme_constant_override("line_spacing",4)
+	put(parent,node,x,y,w,0)
+	node.size.y = node.get_minimum_size().y
+	return node
+
+func button(parent,value,x,y,w,h,action):
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	for state in ["normal","hover","pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color({"normal":"35302b","hover":"534331","pressed":"715337"}[state])
+		style.border_color = GOLD if state != "normal" else Color("65523e")
+		style.set_border_width_all(1)
+		b.add_theme_stylebox_override(state,style)
+	var caption = label(b,value,12,0,w-24,17,PAPER)
+	h = maxf(h,caption.size.y+12)
+	caption.position.y = (h-caption.size.y)/2
+	b.pressed.connect(action)
+	b.mouse_entered.connect(media.cue.bind("option_hover"))
+	if parent != layer and not modal:
+		var mark = ornament(b,"ui_option_mark",0,0,4,h,Color("e8a33d"))
+		mark.hide()
+		b.mouse_entered.connect(mark.show)
+		b.mouse_exited.connect(mark.hide)
+	return put(parent,b,x,y,w,h)
+
+func scroll_box(y,h):
+	var box := ScrollContainer.new()
+	box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	put(layer,box,809,y,458,h)
+	var body := Control.new()
+	body.custom_minimum_size.x = 434
+	box.add_child(body)
+	return box
+
+func new_game(number):
+	var mem := Memory.load_from(directory+"memory.json")
+	record = Save.new_save(number,mem,"memory.json")
+	game = Game.create(number,mem)
+	persist()
+	render()
+
+func resume_game():
+	record = Save.read(directory+"run.json")
+	game = Save.replay(record)
+	render()
+
+func persist():
+	var mem := Memory.merge(Memory.load_from(directory+"memory.json"),game.memory_out())
+	if game.st.over:
+		mem.runs += 1
+		Memory.clear(directory+"run.json")
+	else:
+		Save.write(directory+"run.json",record)
+	Memory.save_to(directory+"memory.json",mem)
+
+func choose(num):
+	var count = game.st.pact_order
+	var money = game.st.money
+	if game.choose(num) != "":
+		return
+	formed = game.st.pact_order > count
+	if money > game.st.money:
+		media.cue("coin")
+	record.choices.append(num)
+	persist()
+	render()
+
+func title():
+	game = null
+	render()
+
+func skip():
+	if animation and animation.is_running():
+		animation.pause()
+		animation.custom_step(100)
+		animation.kill()
+
+func activate(action):
+	skip()
+	media.cue("option_select")
+	action.call()
+
+func _input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		skip()
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	skip()
+	if event.keycode == KEY_ESCAPE:
+		toggle_settings()
+	elif not modal:
+		var n = event.keycode - KEY_0
+		if event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
+			n = event.keycode - KEY_KP_0
+		if shortcuts.has(n):
+			activate(shortcuts[n])
+		elif event.keycode in [KEY_ENTER,KEY_SPACE] and shortcuts.size() == 1:
+			activate(shortcuts.values()[0])
+		elif event.keycode in [KEY_PAGEDOWN,KEY_PAGEUP]:
+			story.scroll_vertical += int(story.size.y-40)*(1 if event.keycode == KEY_PAGEDOWN else -1)
+
+func toggle_settings():
+	skip()
+	if modal:
+		modal.queue_free()
+		modal = null
+		return
+	modal = rect(self,0,0,1280,720,Color("08090bbd"))
+	var panel = rect(modal,407,140,466,440,Color("25221f"))
+	label(panel,"设置",36,24,350,28,GOLD)
+	label(panel,"主音量",36,92,100)
+	var volume = put(panel,HSlider.new(),140,93,286,26)
+	volume.value = settings.volume
+	volume.value_changed.connect(func(v): settings.volume = v; apply_settings())
+	var titles := {"mute":"静音","motion":"动效","full":"全屏"}
+	var y := 147
+	for key in titles:
+		var check := CheckButton.new()
+		check.text = titles[key]
+		check.button_pressed = settings[key]
+		check.toggled.connect(func(v): settings[key] = v; apply_settings())
+		put(panel,check,32,y,398,42)
+		y += 56
+	button(panel,"返回",36,355,394,48,toggle_settings)
+
+func reveal(node,delay):
+	if settings.motion:
+		animation.tween_property(node,"modulate:a",1.0,.18).from(0.0).set_delay(delay)
+		node.modulate.a = 0
+
+func render():
+	skip()
+	if layer:
+		layer.hide()
+		layer.queue_free()
+	shortcuts.clear()
+	layer = rect(self,0,0,1280,720,Color("201e1c"))
+	animation = create_tween().set_parallel()
+	animation.tween_interval(.01)
+	var place = game.st.place if game else "篝火约定"
+	var scene_id = PLACES.get(place,"title")
+	backdrop(scene_id,place)
+	ornament(layer,"ui_panel_bg",780,0,500,720,Color("141316"))
+	rect(layer,780,0,2,720,Color("5e5a4e"))
+	label(layer,place,809,20,258,24,GOLD)
+	button(layer,"设置",1161,16,82,40,toggle_settings)
+	if game and not game.st.over:
+		button(layer,"存档退出",1047,16,104,40,get_tree().quit)
+	ornament(layer,"ui_brush_divider",809,70,434,1,Color("5e5a4e"))
+	if not game:
+		title_menu()
+		return
+	var screen = game.current()
+	var opts := {}
+	var nums = game.option_nums()
+	for i in nums.size():
+		opts[nums[i]] = [screen.options[i].label,choose.bind(nums[i])]
+	if game.st.over:
+		opts[1] = ["回到标题",title]
+	choices(opts,screen.prompt)
+	var blocks = screen.blocks
+	if blocks.is_empty():
+		var recent := []
+		for line in game.journal():
+			if line != "" and not line.begins_with("▶") and not line.begins_with("【"):
+				recent.append(line)
+		blocks = [recent.slice(-4)]
+	write_story(blocks)
+	if game.st.step == "summary":
+		media.cue("ending_sting")
+	elif game.st.outcome == "stop" and game.st.step == "ending":
+		media.cue("scar_stop")
+	if formed:
+		media.cue("pact_trigger")
+		var seal = ornament(layer,"ui_card_bg",240,616,300,60,Color("221f1e"))
+		ornament(seal,"icon_pact",18,8,44,44,Color.TRANSPARENT)
+		label(seal,"约 定 成 立",94,14,188,21,GOLD)
+		reveal(seal,.1)
+		formed = false
+	elif game.st.step in ["ditch","slope","ferry","ferry_res"]:
+		media.cue("strike")
+		if settings.motion:
+			animation.tween_property(art,"position:x",0,.32).from(-18).set_trans(Tween.TRANS_ELASTIC)
+			var flash = rect(layer,0,0,780,720,Color("e67c454a"))
+			animation.tween_property(flash,"modulate:a",0,.3)
+
+func title_menu():
+	label(layer,"篝火约定",809,175,430,54,GOLD)
+	label(layer,"世上的字都褪了。\n一句话要有人听见，才算数。",813,293,422,21)
+	var opts := {1:["新的旅程",func(): new_game(randi())],3:["退出",get_tree().quit]}
+	if FileAccess.file_exists(directory+"run.json"):
+		var issue := Save.problem(Save.read(directory+"run.json"))
+		if issue == "":
+			opts[1][0] = "重新开始（覆盖当前进度）"
+			opts[2] = ["继续游戏",resume_game]
+		else:
+			label(layer,issue,810,384,430,16)
+	choices(opts,"")
+
+func choices(opts,prompt):
+	menu = scroll_box(0,300)
+	var body = menu.get_child(0)
+	var y := 0.0
+	if prompt != "":
+		y += label(body,prompt,0,0,431,17,GOLD).size.y+10
+	var keys = opts.keys()
+	keys.sort()
+	for n in keys:
+		shortcuts[n] = opts[n][1]
+		var b = button(body,"%d    %s" % [n,opts[n][0]],0,y,432,44,activate.bind(opts[n][1]))
+		y += b.size.y+6
+	body.custom_minimum_size.y = y
+	menu.size.y = minf(311,y)
+	menu.position.y = 702-menu.size.y
+	rect(layer,809,menu.position.y-12,434,1,Color("62513b"))
+
+func write_story(blocks):
+	story = scroll_box(87,menu.position.y-112)
+	var body = story.get_child(0)
+	var y := 0.0
+	var delay := 0.0
+	for block in blocks:
+		for raw in block:
+			var line := str(raw).strip_edges()
+			if line == "":
+				continue
+			var who := line.get_slice("：",0)
+			var inset := 0
+			var color := MUTED
+			if who in Render.SPEAKERS and "：" in line:
+				var face = put(body,Land.new(),0,y+3,50,50)
+				face.portrait = PEOPLE.get(who,"other")
+				face.accent = Color(COLORS.get(who,"ae9979"))
+				face.picture = media.image("portraits","portrait_"+face.portrait)
+				if not face.picture and not COLORS.has(who):
+					face.hide()
+				reveal(face,delay)
+				inset = 64 if face.visible else 0
+				var name_tag = label(body,who,inset,y,360,16,face.accent)
+				reveal(name_tag,delay)
+				y += name_tag.size.y+1
+				line = line.trim_prefix(who+"：")
+				color = PAPER
+			if delay == 0.0:
+				media.cue("line")
+			var words = label(body,line,inset,y,431-inset,18,color)
+			reveal(words,delay)
+			y += words.size.y+11
+			delay = minf(.9,delay+.09)
+		y += 8
+	body.custom_minimum_size.y = y
+
+
+
+func ornament(parent,id,x,y,w,h,fallback):
+	var texture = media.image("ui",id)
+	if not texture:
+		return rect(parent,x,y,w,h,fallback)
+	var node := TextureRect.new()
+	node.texture = texture
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if id == "ui_brush_divider":
+		y -= 7
+		h = 15
+	if id == "ui_option_mark":
+		w = 14
+		y = (h-14)/2
+		h = 14
+	return put(parent,node,x,y,w,h)
+
+func backdrop(scene_id,place):
+	var key = {"prologue":"backroom","ditch":"road","camp":"campfire","ending":"end_shore"}.get(scene_id,scene_id)
+	if place == "第二夜":
+		key = "campfire_rock"
+	elif place == "清晨" or (game and game.st.step == "peddler"):
+		key = "morning"
+	elif place == "渡口，清晨":
+		key = "soup"
+	elif scene_id == "ending":
+		key = {"retreat":"end_night","dead":"end_deck"}.get(game.st.outcome,key)
+	var fallback = {"backroom":"inn","morning":"road","campfire_rock":"campfire","soup":"ferry","end_night":"ferry","end_deck":"end_shore"}
+	var canvas = put(layer,Control.new(),0,0,1280,720)
+	canvas.clip_contents = true
+	art = put(canvas,Land.new(),0,0,780,720)
+	art.scene_id = scene_id
+	art.picture = media.image("scenes","title_bg" if key=="title" else "scene_"+key)
+	if not art.picture and key in fallback:
+		art.picture = media.image("scenes","scene_"+fallback[key])
+		if key in ["end_deck","end_night"]:
+			art.self_modulate = Color("999999")
+	if art.picture:
+		art.size.x = 1280
+	if last_scene != key:
+		reveal(art,0)
+		last_scene = key
+		media.cue("scene_change")
+		var sound = {"title":"","inn":"inn","prologue":"inn","camp":"fire","ferry":"river","ending":"river"}.get(scene_id,"wind")
+		media.soundscape("amb_"+sound,"mus_"+scene_id if scene_id in ["title","ending"] else "")

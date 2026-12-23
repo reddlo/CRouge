@@ -37,3 +37,19 @@ if __name__ == '__main__':
     out.mkdir(exist_ok=True)
     isolated(root, [engine, '--audio-driver', 'Dummy', '--resolution', '320x180', '--quit-after', '12',
                     '--log-file', out/'probe.log', '-s', 'tools/visual/probe.gd'])
+
+    if len(sys.argv)>1:
+        from PIL import Image
+        width, height = map(int,sys.argv[1].split("x"))
+        folder = out / sys.argv[1]
+        folder.mkdir(exist_ok=True)
+        log = folder/'game.log'
+        isolated(root, [engine, '--audio-driver','Dummy','--resolution',sys.argv[1],
+            '--log-file',log,'--quit-after','2000','res://visual/main.tscn','--','--tour',folder])
+        trace = log.read_text(encoding='utf8')
+        print(trace)
+        if 'TOUR_DONE 1' not in trace or 'ERROR' in trace:
+            raise RuntimeError('incomplete tour')
+        for path in folder.glob('*.png'):
+            with Image.open(path) as im:
+                assert im.size == (width,height), im.size
