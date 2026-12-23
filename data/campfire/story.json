@@ -180,7 +180,7 @@
             "lines": [
               ["", "钱袋里有五个铜子，只够做一件事："],
               ["", "老板娘的金疮药四个铜子一贴，明早敷上，带伤的人就满血上场。"],
-              ["", "面包账是两个铜子，还了，修士就不再当小柯是欠他账的人。"],
+              ["", "面包账是两个铜子，还了，修士就不再当小柯是欠他账的人，当晚就肯给他把伤包上。"],
               ["", "还了账，剩下的不够买药；买了药，剩下的不够还账。"],
               ["", "今晚只能和一个人，或者一对人谈。"]
             ]
@@ -1016,6 +1016,15 @@
           },
           {
             "if": {
+              "paid_night": 1
+            },
+            "lines": [
+              ["", "小柯胳膊上换了新绷带，是修士昨晚收了钱以后包的。"],
+              ["xiaoke", "……包得真丑。"]
+            ]
+          },
+          {
+            "if": {
               "wound_xiaoke": true,
               "money<": 4
             },
@@ -1164,9 +1173,26 @@
               "down_xiaoke": true
             },
             "lines": [
-              ["monk", "（跪在小柯旁边，手上全是血）我按说好的，给他包了{fired_monk_bandage_kid}次。"],
-              ["vani", "我知道。"],
-              ["monk", "他是带着伤上的坡。"],
+              ["monk", "（跪在小柯旁边，手上全是血）我按说好的，先给他包了{fired_monk_bandage_kid}次。"],
+              {
+                "if": {
+                  "hits_monk>": 0
+                },
+                "lines": [
+                  ["", "修士自己挨了{hits_monk}下，先顾的一直是小柯。"]
+                ]
+              },
+              {
+                "if": {
+                  "won": true
+                },
+                "lines": [
+                  ["vani", "坡拿下来了。倒下的只有他一个。"]
+                ],
+                "else": [
+                  ["vani", "……退吧。"]
+                ]
+              },
               ["", "谁也没提那两个铜子。"]
             ]
           },
@@ -1667,6 +1693,38 @@
             "refused": "@hub",
             "accepted": "r2_monk_bandage_kid"
           },
+          {
+            "if": {
+              "held_monk_bandage_kid": true,
+              "present_vani": true
+            },
+            "text": "「修士，明天别先顾小柯了，改成先包瓦妮。」（换一句）",
+            "propose": {"pact": "monk_bandage_vani", "replace": "monk_bandage_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_monk_bandage_vani"
+          },
+          {
+            "if": {
+              "held_monk_bandage_vani": true,
+              "present_xiaoke": true,
+              "debt_bread": false
+            },
+            "text": "「修士，明天别先顾瓦妮了，改成先包小柯。」（换一句）",
+            "propose": {"pact": "monk_bandage_kid", "replace": "monk_bandage_vani"},
+            "refused": "f2_monk_debt",
+            "refused_by": {"said": "f2_monk_said"},
+            "accepted": "c2_monk_bandage_kid"
+          },
+          {
+            "if": {
+              "held_kid_stab": true,
+              "present_vani": true
+            },
+            "text": "「小柯，别守着修士了，改成盯着那个抡锤的。」（换一句）",
+            "propose": {"pact": "kid_stab_vani", "replace": "kid_stab"},
+            "refused": "f2_full",
+            "accepted": "c2_kid_stab_vani"
+          },
           {"text": "（不说话，添一根柴）", "goto": "l2_mk"}
         ]
       },
@@ -1740,6 +1798,57 @@
             "refused": "f2_kid_rear",
             "accepted": "@hub"
           },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成看着小柯。」（换一句）",
+            "propose": {"pact": "vani_guard_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成谁扑小柯就喊谁过来。」（换一句）",
+            "propose": {"pact": "vani_draw_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_draw_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_kid": true,
+              "held_kid_shield_vani": false,
+              "present_monk": true
+            },
+            "text": "「瓦妮，别挡小柯了，改成替修士挡着。」（换一句）",
+            "propose": {"pact": "vani_guard_monk", "replace": "vani_guard_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_monk"
+          },
+          {
+            "if": {
+              "held_vani_guard_kid": true,
+              "held_kid_shield_vani": false
+            },
+            "text": "「瓦妮，别挡在小柯身前了，改成谁扑他就喊谁过来。」（换一句）",
+            "propose": {"pact": "vani_draw_kid", "replace": "vani_guard_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_draw_kid"
+          },
+          {
+            "if": {
+              "held_kid_stab": true,
+              "present_vani": true
+            },
+            "text": "「小柯，别守着修士了，改成盯着那个抡锤的。」（换一句）",
+            "propose": {"pact": "kid_stab_vani", "replace": "kid_stab"},
+            "refused": "f2_full",
+            "accepted": "c2_kid_stab_vani"
+          },
           {"text": "「你们俩早点睡。」", "goto": "l2_vk"}
         ]
       },
@@ -1800,6 +1909,59 @@
             "text": "「你们俩，明天谁顾着小柯？」",
             "propose": {"pact": "monk_bandage_kid"},
             "refused": "f2_vm_kid",
+            "refused_by": {"said": "f2_monk_said"},
+            "accepted": "c2_monk_bandage_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成看着小柯。」（换一句）",
+            "propose": {"pact": "vani_guard_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成谁扑小柯就喊谁过来。」（换一句）",
+            "propose": {"pact": "vani_draw_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_draw_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_kid": true,
+              "held_kid_shield_vani": false,
+              "present_monk": true
+            },
+            "text": "「瓦妮，别挡小柯了，改成替修士挡着。」（换一句）",
+            "propose": {"pact": "vani_guard_monk", "replace": "vani_guard_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_monk"
+          },
+          {
+            "if": {
+              "held_monk_bandage_kid": true,
+              "present_vani": true
+            },
+            "text": "「修士，明天别先顾小柯了，改成先包瓦妮。」（换一句）",
+            "propose": {"pact": "monk_bandage_vani", "replace": "monk_bandage_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_monk_bandage_vani"
+          },
+          {
+            "if": {
+              "held_monk_bandage_vani": true,
+              "present_xiaoke": true,
+              "debt_bread": false
+            },
+            "text": "「修士，明天别先顾瓦妮了，改成先包小柯。」（换一句）",
+            "propose": {"pact": "monk_bandage_kid", "replace": "monk_bandage_vani"},
+            "refused": "f2_monk_debt",
             "refused_by": {"said": "f2_monk_said"},
             "accepted": "c2_monk_bandage_kid"
           },
@@ -1867,6 +2029,28 @@
             "accepted": "r2_monk_bandage_vani"
           },
           {"text": "「那本账上，最早的一行是谁？」", "goto": "m2_book"},
+          {
+            "if": {
+              "held_monk_bandage_kid": true,
+              "present_vani": true
+            },
+            "text": "「修士，明天别先顾小柯了，改成先包瓦妮。」（换一句）",
+            "propose": {"pact": "monk_bandage_vani", "replace": "monk_bandage_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_monk_bandage_vani"
+          },
+          {
+            "if": {
+              "held_monk_bandage_vani": true,
+              "present_xiaoke": true,
+              "debt_bread": false
+            },
+            "text": "「修士，明天别先顾瓦妮了，改成先包小柯。」（换一句）",
+            "propose": {"pact": "monk_bandage_kid", "replace": "monk_bandage_vani"},
+            "refused": "f2_monk_debt",
+            "refused_by": {"said": "f2_monk_said"},
+            "accepted": "c2_monk_bandage_kid"
+          },
           {"text": "（坐一会儿）", "goto": "l2_m"}
         ]
       },
@@ -1953,6 +2137,16 @@
             "refused": "f2_kid_rear",
             "accepted": "@hub"
           },
+          {
+            "if": {
+              "held_kid_stab": true,
+              "present_vani": true
+            },
+            "text": "「小柯，别守着修士了，改成盯着那个抡锤的。」（换一句）",
+            "propose": {"pact": "kid_stab_vani", "replace": "kid_stab"},
+            "refused": "f2_full",
+            "accepted": "c2_kid_stab_vani"
+          },
           {"text": "「睡吧。」", "goto": "l2_k"}
         ]
       },
@@ -2034,6 +2228,47 @@
             "propose": {"revoke": "vani_guard_monk"},
             "refused": "@hub",
             "accepted": "r2_vani_guard_monk"
+          },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成看着小柯。」（换一句）",
+            "propose": {"pact": "vani_guard_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_monk": true,
+              "present_xiaoke": true
+            },
+            "text": "「瓦妮，别挡修士了，改成谁扑小柯就喊谁过来。」（换一句）",
+            "propose": {"pact": "vani_draw_kid", "replace": "vani_guard_monk"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_draw_kid"
+          },
+          {
+            "if": {
+              "held_vani_guard_kid": true,
+              "held_kid_shield_vani": false,
+              "present_monk": true
+            },
+            "text": "「瓦妮，别挡小柯了，改成替修士挡着。」（换一句）",
+            "propose": {"pact": "vani_guard_monk", "replace": "vani_guard_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_guard_monk"
+          },
+          {
+            "if": {
+              "held_vani_guard_kid": true,
+              "held_kid_shield_vani": false
+            },
+            "text": "「瓦妮，别挡在小柯身前了，改成谁扑他就喊谁过来。」（换一句）",
+            "propose": {"pact": "vani_draw_kid", "replace": "vani_guard_kid"},
+            "refused": "f2_full",
+            "accepted": "c2_vani_draw_kid"
           },
           {"text": "（陪她坐着）", "goto": "l2_v"}
         ]

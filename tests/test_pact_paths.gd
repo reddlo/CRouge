@@ -164,7 +164,10 @@ func test_pay_path_costs_medicine_and_the_kid_falls() -> void:
 	assert_false(str(f.screen()["options"]).contains("敷金疮药"), "剩三个铜子，买不起四个铜子的药")
 	_to_night2(f, true)
 	assert_true(f.debts.is_empty(), "账清")
-	assert_true(_slope(f)["down_xiaoke"], "代价：小柯带伤上坡，没扛住")
+	# v0.2.1：账清了修士当晚就给小柯包伤（原断言「带伤上坡」不再成立），石坡打下来了；代价改为小柯仍倒一次、修士顾不上自己。
+	assert_true(_slope(f)["won"], "好处：石坡打下来了（不立约会撤退）")
+	assert_true(_slope(f)["down_xiaoke"], "代价：小柯还是倒了一次")
+	assert_true(_slope(f)["hits_monk"] > 10, "代价：修士先顾小柯，自己挨了十几下")
 	assert_true(_slope(f)["fired_monk_bandage_kid"] > 0, "修士按约定包了他")
 	assert_true(str(f.screen()["lines"]).contains("这一行，划了"), "第二夜有人提起还清的账")
 
@@ -330,3 +333,20 @@ func test_story_data_is_complete() -> void:
 				assert_true(_data.pacts.has(n["pact"]))
 		for t in _data.story[sec]["targets"]:
 			assert_true(nodes.has(t["start"]))
+
+
+# ---------------------------------------------------------------- v0.2.1 回归：第一夜选错，第二夜要有救
+
+## 「瓦妮护修士」+ 清晨给小柯买药：上一版第二夜怎么选都有人永久离队。
+func test_vani_guards_monk_still_has_a_second_night_that_keeps_everyone() -> void:
+	var f = _new()
+	_walk(f, ["和瓦妮、修士一起谈", "替他挡着点", "就这么说定", "给小柯敷", "上路", "观看战斗", "继续", "继续", "去篝火边"])
+	assert_eq(f.stage, "pick")
+	var Checks = load("res://scripts/pact/flow_checks.gd")
+	var out := {"visited": 0, "screens": 0, "leaves": {}, "problems": []}
+	Checks._dfs(f, {}, out, 50000)
+	var best := 99
+	for k in out["leaves"]:
+		best = mini(best, out["leaves"][k]["left"].size())
+	assert_eq(best, 0, "第二夜至少有一条走法谁也不离队")
+	assert_eq(out["problems"], [])

@@ -33,6 +33,16 @@ static func explore(flow, max_states: int = 200000) -> Dictionary:
 			if seen.has(s2.state_key()):
 				hits += 1
 	out["skip_ok"] = hits == skip.screen()["options"].size()
+	# 第一夜的每一种结果（面包回应、第一夜的约定、清晨买药），第二夜都至少要有一条不让人永久离队的走法。
+	var best := {}
+	for k in out["leaves"]:
+		var l: Dictionary = out["leaves"][k]
+		var k1 := "%s|%s|%s" % [l["inn"], l["act1"], l["med1"]]
+		best[k1] = mini(int(best.get(k1, 99)), l["left"].size())
+	out["night1_min_left"] = best
+	for k1 in best:
+		if best[k1] > 0:
+			out["problems"].append("第一夜「%s」之后，第二夜怎么选都会有人永久离队" % k1)
 	if not out["skip_ok"]:
 		out["problems"].append("跳过第一天后到达的状态，与正常走法不一致（%d/%d 一致）" % [hits, skip.screen()["options"].size()])
 	return out

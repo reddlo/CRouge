@@ -34,6 +34,8 @@ var relations: Array = []  # [{type:"debt_life", debtor, creditor}]
 var held_pacts: Array = []  # 已立下、仍有效的约定 id（按立约先后）
 var spontaneous := {}  # 同伴 id → 自发约定 id（每人每局一次）
 var wounds := {}  # 同伴 id → true：下一场带伤
+## 只因欠治疗者的账才没被包扎的带伤者（挂彩，未濒死、未倒下）。账一清，治疗者当晚就给包好。
+var debt_wounds: Array = []
 var falls := {}  # 同伴 id → 本局倒下次数
 var left_party: Array = []
 var inn_choice := ""
@@ -65,6 +67,7 @@ func _reset(skip_day1: bool) -> void:
 	held_pacts = []
 	spontaneous = {}
 	wounds = {}
+	debt_wounds = []
 	falls = {}
 	left_party = []
 	inn_choice = ""
@@ -188,6 +191,13 @@ func _names_where(pred: Callable) -> String:
 	return "、".join(out)
 
 
+func _healer_present(b) -> bool:
+	for u in b.allies():
+		if u.kind == "healer" and not u.down:
+			return true
+	return false
+
+
 func _has_bread_debt() -> bool:
 	for d in debts:
 		if d["debtor"] == "xiaoke" and d["creditor"] == "monk":
@@ -277,8 +287,12 @@ func _card_for(t: Dictionary) -> Dictionary:
 		return {"text": text, "speaker": data.names[data.pacts[pid]["speaker"]], "line": data.pacts[pid]["line"], "revoke": true}
 	var p: String = t["pact"]
 	var text: String = data.card_text(p)
+	if t.get("replace", "") != "":
+		text = "换掉一句。原来：%s\n改成：%s" % [data.card_text(t["replace"]), text]
 	if t.get("pay_debt", false):
 		text += "\n代价：先花 %d 个铜子还清面包账（钱袋剩 %d，就不够买 %d 个铜子的金疮药了）。" % [DEBT_PRICE, money - DEBT_PRICE, MEDICINE_PRICE]
+		if debt_wounds.has("xiaoke"):
+			text += "\n账清之后，修士当晚就给小柯把伤包好，他明天不带伤上场。"
 	return {"text": text, "speaker": data.names[data.pacts[p]["speaker"]], "line": data.pacts[p]["line"]}
 
 
@@ -379,7 +393,7 @@ func _apply_camp(opt: Dictionary) -> void:
 		if res.is_empty():
 			last_refusal = {}
 			if prop.has("pact"):
-				tentative = {"pact": prop["pact"], "pay_debt": prop.get("pay_debt", false)}
+				tentative = {"pact": prop["pact"], "pay_debt": prop.get("pay_debt", false), "replace": prop.get("replace", "")}
 			elif prop.has("revoke"):
 				tentative = {"revoke": prop["revoke"]}
 			_enter_node("camp", _resolve_goto(opt["accepted"]))
@@ -410,14 +424,21 @@ func _check(prop: Dictionary) -> Dictionary:
 		proposal["revoke"] = data.make_pact(prop["revoke"])
 	else:
 		proposal = prop.duplicate()
+	# 换一句：先看旧的那句能不能撤（说出口的自发约定，守「不说谎」的人不撤），再按换掉之后的格数与说过的话检查新的。
+	var held_now := held_pacts.duplicate()
+	if prop.get("replace", "") != "":
+		var rev := _check({"revoke": prop["replace"]})
+		if not rev.is_empty():
+			return rev
+		held_now.erase(prop["replace"])
 	var counts := {}
 	var held_objs := []
-	for pid in held_pacts:
+	for pid in held_now:
 		var sp: String = data.pacts[pid]["speaker"]
 		counts[sp] = int(counts.get(sp, 0)) + 1
 		held_objs.append(data.make_pact(pid))
 	var ctx := {"lied": inn_choice == "cover", "money": money, "debt_price": DEBT_PRICE, "held": held_objs,
-		"spontaneous": spontaneous.values(), "held_ids": held_pacts}
+		"spontaneous": spontaneous.values(), "held_ids": held_now}
 	return BottomLines.check(proposal, data.party["companions"], test_debts, counts, ctx)
 
 
@@ -436,8 +457,17 @@ func _confirm_tentative() -> void:
 			money -= DEBT_PRICE
 			paid_night = night
 			debts = debts.filter(func(d): return not (d["debtor"] == "xiaoke" and d["creditor"] == "monk"))
+			# 账清了，修士当晚就给小柯把伤包好（只限因欠账才没包的挂彩）。
+			if debt_wounds.has("xiaoke"):
+				wounds.erase("xiaoke")
+				debt_wounds.erase("xiaoke")
+		var old: String = tentative.get("replace", "")
+		if old != "":
+			held_pacts.erase(old)
+			for a in data.pacts[old].get("revoke_with", []):
+				held_pacts.erase(a)
 		held_pacts.append(tentative["pact"])
-		c["act"] = "pact:" + tentative["pact"]
+		c["act"] = ("swap:%s>" % old if old != "" else "pact:") + tentative["pact"]
 		c["pact"] = tentative["pact"]
 	tentative = {}
 
@@ -584,6 +614,12 @@ func _apply_battle_aftermath(b) -> void:
 		if p.fired > 0 and clears.size() == 2:
 			relations = relations.filter(func(r): return not (r["debtor"] == clears[0] and r["creditor"] == clears[1]))
 	wounds = next_wounds(b, debts)
+	debt_wounds = []
+	for u in b.allies():
+		if wounds.get(u.id, false) and u.hurt_seen and not u.near_death_seen and not u.down:
+			for d in debts:
+				if d["debtor"] == u.id and d["creditor"] == "monk" and _healer_present(b):
+					debt_wounds.append(u.id)
 	for u in b.allies():
 		if u.down:
 			falls[u.id] = int(falls.get(u.id, 0)) + 1
@@ -674,7 +710,7 @@ func public_status() -> Array[String]:
 
 # ---------------------------------------------------------------- 遍历用：保存与恢复整局状态
 
-const _STATE_KEYS := ["choices", "choices_all", "stage", "node_id", "night", "money", "debts", "relations", "held_pacts",
+const _STATE_KEYS := ["choices", "choices_all", "stage", "node_id", "night", "money", "debts", "debt_wounds", "relations", "held_pacts",
 	"spontaneous", "wounds", "falls", "left_party", "inn_choice", "skipped_day1", "camps", "paid_night", "meds",
 	"tentative", "last_refusal", "results", "_screen"]
 
