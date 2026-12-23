@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --no-header --path . -s res://tools/tp_cli.gd -- new <存档> [种子] [--memory <记忆文件>]
 ##   godot ... -- look <存档>
 ##   godot ... -- choose <存档> <编号>
-##   godot ... -- skip <存档>             一路按「继续」，直到下一个要选的地方
+##   godot ... -- skip <存档>             一路按「继续」，直到下一个要选的地方（路过的正文照样印出来）
 ##   godot ... -- journal <存档>          翻看已经见过的事和说过的原话
 ##   godot ... -- export <存档> <输出.md>
 ##   godot ... -- forget [--memory <记忆文件>]  清空跨局记忆
@@ -92,7 +92,16 @@ func _run(args: PackedStringArray) -> int:
 				printerr(S.problem(save2))
 				return 1
 			var g2 = S.replay(save2)
+			# 跳过的正文照样印出来（口信、表现都在里面），只是不停下来等。
+			var place := ""
 			while not bool(g2.st["over"]) and g2.current()["options"].size() == 1:
+				var scr: Dictionary = g2.current()
+				if str(scr.get("place", "")) != "" and str(scr["place"]) != place:
+					place = str(scr["place"])
+					print("【%s】\n" % place)
+				for b in scr["blocks"]:
+					print(Rd.block(b))
+					print("")
 				var n0: int = g2.option_nums()[0]
 				g2.choose(n0)
 				save2["choices"].append(n0)

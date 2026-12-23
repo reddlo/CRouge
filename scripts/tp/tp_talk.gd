@@ -538,9 +538,16 @@ static func on(g, step: String, id: String) -> void:
 			_pair_say(g)
 		return
 	if id == "end":
+		# 只是聊完了（问话、还账都不算那一件事）：回到选人，这一晚还没过去。
 		g._screen()
 		g.say("talk.end")
-		g.end_night()
+		var talked: Array = st.get("talked", [])
+		if not talk.get("who", "") in talked:
+			talked.append(talk.get("who", ""))
+		st["talked"] = talked
+		st["talk"] = {}
+		st["step"] = "fire_menu"
+		g._talk_targets()
 		return
 	if id == "back":
 		g._screen()

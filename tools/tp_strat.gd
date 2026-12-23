@@ -158,14 +158,14 @@ func decide(g) -> Array:
 			if _pending_item(g) != "" and not hold:
 				return ["tell"]
 			var need := needs_persuade(g)
-			if need != "":
+			if need != "" and not need in st.get("talked", []):
 				return ["p:" + need]
-			if _want_pay(g):
+			if _want_pay(g) and not "monk" in st.get("talked", []):
 				return ["p:monk"]
-			if _want_confess(g) or _want_ask(g):
+			if (_want_confess(g) or _want_ask(g)) and not "kid" in st.get("talked", []):
 				return ["p:kid"]
 			var plan := _night_plan(g)
-			if not _plan_ok(g, plan):
+			if not _plan_ok(g, plan) or _plan_who(g, plan) in st.get("talked", []):
 				return ["none"]
 			return ["p:" + _plan_who(g, plan), "none"]
 		"tell":

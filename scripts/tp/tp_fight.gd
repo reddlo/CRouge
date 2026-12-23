@@ -21,11 +21,11 @@ static func ditch(g) -> void:
 	for i in 3:
 		var key := "ditch.g%d" % (i + 1)
 		var who: String = victims[i]
-		var lines: Array = T.lines(T.var_key(key, who))
+		var lines: Array = g.lines_of(T.var_key(key, who))
 		var gl := _glance(g, [who], i)
 		if gl != "":
 			lines.append(gl)
-		lines.append_array(T.lines(T.var_key(key + ".after", who)))
+		lines.append_array(g.lines_of(T.var_key(key + ".after", who)))
 		g.block(lines)
 	st["wound"] = {"vani": 0, "you": 0, "monk": 0, "kid": 0}
 	st["wound"][hurt] = 1
@@ -42,6 +42,9 @@ static func _glance(g, exclude: Array, salt: int, wound: Dictionary = {}) -> Str
 	var idx := int(g.st["profile"]["glance"]) + salt
 	var who: String = pool[posmod(idx, pool.size())]
 	var l := T.pick("glance." + who, idx)
+	# 这一瞥只是神色，不是线索：以前的局里读过同一句，就不再印。
+	if g.seen_before("glance:" + l):
+		return ""
 	g.glimpse([l])
 	return l
 
@@ -65,7 +68,8 @@ static func gate_lines(g, ev: Array, head: Array, salt: int, wound: Dictionary =
 				if e["act"] == "block" and e["for"] != target:
 					key = "battle.act.catch"
 				lines.append(T.one(key, {"who": e["who"], "for": e["for"]}))
-				if st["pact_text"].has(e["pact"]):
+				# 当时答应的原话再印一遍；以前的局里这句原话在仗里印过，就只印动作。
+				if st["pact_text"].has(e["pact"]) and not g.seen_before("replay:" + str(st["pact_text"][e["pact"]])):
 					lines.append(T.one("battle.replay", {"text": _bare(st["pact_text"][e["pact"]])}))
 				if e["act"] == "stab":
 					lines.append(T.one("battle.stab_scar" if bool(e.get("kills_scar", false)) else "battle.stab_crew"))
@@ -329,15 +333,16 @@ static func ferry_start(g) -> void:
 	st["ferry"] = {"battle": b, "gate": 1, "spoken": [], "broken": [], "segs": 0, "follow": [], "weight": false,
 		"named_seen": false, "pick": ""}
 	g.say("ferry.open")
-	var head: Array = T.lines("ferry.you.say")
-	head.append_array(T.lines("ferry.tian"))
+	load("res://scripts/tp/tp_echo.gd").at(g, "ferry")
+	var head: Array = g.lines_of("ferry.you.say")
+	head.append_array(g.lines_of("ferry.tian"))
 	if str(st["past"]) == "half":
 		head.append_array(T.lines("ferry.tian.half"))
 	if bool(st["vouch"]) and g.present("vani"):
-		head.append_array(T.lines("ferry.vouch"))
+		head.append_array(g.lines_of("ferry.vouch"))
 	else:
 		head.append_array(T.lines("ferry.novouch"))
-	head.append_array(T.lines("ferry.scar.after_you"))
+	head.append_array(g.lines_of("ferry.scar.after_you"))
 	var gate: Dictionary = g.ferry_rules()[0].duplicate()
 	gate["speaker"] = "you"
 	var ev := R.ferry_resolve(b, gate)
@@ -346,7 +351,7 @@ static func ferry_start(g) -> void:
 	_after_speech(g, "you", ev, lines)
 	g.block(lines)
 	# 你开口之后、第一名同伴开口之前，等船的人喊一句（只触动背「别」、还没想通的人）。
-	var shout: Array = T.lines("ferry.shout")
+	var shout: Array = g.lines_of("ferry.shout")
 	var bie: String = g.holder_of("别")
 	if g.present(bie) and not bool(st["resolved"][bie]) and int(b["wound"][bie]) < R.DOWN:
 		shout.append_array(T.lines("ferry.shout." + bie))
@@ -393,7 +398,9 @@ static func ferry_gate_menu(g) -> void:
 	var st: Dictionary = g.st
 	var f: Dictionary = st["ferry"]
 	var b: Dictionary = f["battle"]
-	g.block([_status_line(g)])
+	var sl := _status_line(g)
+	g.ui([sl])
+	g.block([sl])
 	g.prompt("ferry.ask")
 	for p in COMPANIONS:
 		if not g.present(p) or p in f["spoken"] or p in f["broken"] or int(b["wound"][p]) >= R.DOWN:
@@ -439,7 +446,7 @@ static func ferry_gate_run(g) -> void:
 		if e["type"] == "no_strike":
 			lines.append(T.one("battle.no_strike"))
 		if e["type"] == "stopped":
-			lines.append_array(T.lines("ferry.stop", {"who": speaker}))
+			lines.append_array(g.lines_of("ferry.stop", {"who": speaker}))
 			f["spoken"].append(speaker)
 			f["segs"] = 4
 		if e["type"] == "land" and e["who"] == "kid" and str(gate["hand"]) == "scar" and not bool(f["weight"]):
@@ -463,7 +470,7 @@ static func _strike_lines(g, gate: Dictionary, ev: Array) -> Array:
 		return []
 	var out: Array = []
 	if str(gate["rule"]).begins_with("named:"):
-		out.append_array(T.lines("ferry.strike.named"))
+		out.append_array(g.lines_of("ferry.strike.named"))
 		if not bool(st["ferry"]["named_seen"]):
 			st["ferry"]["named_seen"] = true
 			if g.present("vani") and st["vani_k1"] == "none":
@@ -557,6 +564,8 @@ static func ending(g) -> void:
 	for p in st.get("newly_gone", []):
 		if p != "you":
 			g.say("end.gone." + p)
+	if out in ["stop", "held"]:
+		load("res://scripts/tp/tp_echo.gd").at(g, "end")
 
 
 ## 疤脸听完以后，看这一局渡口上的事多一句（秤砣掉出来过、开口的人替谁挨过、你改过口）。
@@ -587,10 +596,10 @@ static func _request_key(g, p: String) -> String:
 			if "vani" in st.get("fell", []) or int(st["falls"]["vani"]) > 0:
 				cands.append("end.req.vani.fell")
 		"monk":
-			if not bool(st["debt"]) and int(st["bread"]) != 2:
-				cands.append("end.req.monk.paid")
 			if str(st["how"].get("monk", "")) == "listen":
 				cands.append("end.req.monk.listen")
+			if not bool(st["debt"]) and int(st["bread"]) != 2:
+				cands.append("end.req.monk.paid")
 			if bool(st.get("recanted", false)):
 				cands.append("end.req.monk.knot")
 		"kid":

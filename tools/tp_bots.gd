@@ -44,6 +44,8 @@ func _initialize() -> void:
 	var mem: Dictionary = FULL_MEMORY if a.size() > 4 and a[4] == "memory" else {}
 	var fixed := fixed_pol()
 	var only_adapt := not mem.is_empty()
+	# 日常检查不走「换着走」那一局（找少见台词那一路已经换着走了），省一半时间。
+	var no_vary := OS.get_environment("TP_NO_VARY") != ""
 	var rng := RandomNumberGenerator.new()
 	var rows: Array = []
 	for i in range(lo, mini(hi, 48)):
@@ -59,7 +61,8 @@ func _initialize() -> void:
 			# 换着走驿站、面包、旧事这几处（会应变照样挑约定），只为多走到几种台词，不算进对照表。
 			var vary := {"inn": ["wall", "room", "porter"][(i + r) % 3], "road": ["1", "2", "3"][(i / 3 + r) % 3],
 				"past": ["true", "half", "lie"][(i / 9 + r) % 3]}
-			rows.append(_row(base, "vary", _play(prof, mem, int(c[1]), true, fixed, vary)["g"]))
+			if not no_vary:
+				rows.append(_row(base, "vary", _play(prof, mem, int(c[1]), true, fixed, vary)["g"]))
 			rows.append(_row(base, "fixed", _play(prof, mem, int(c[1]), false, fixed)["g"]))
 			var others: Array = P.SPLITS.filter(func(x): return x != c[1])
 			rows.append(_row(base, "wrong", _play(prof, mem, others[rng.randi_range(0, others.size() - 1)], false, fixed)["g"]))

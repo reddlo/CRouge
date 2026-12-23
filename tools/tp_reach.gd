@@ -9,6 +9,7 @@ const P := preload("res://scripts/tp/tp_profile.gd")
 const S := preload("res://tools/tp_strat.gd")
 const T := preload("res://scripts/tp/tp_text.gd")
 const Grid := preload("res://tools/tp_grid.gd")
+const Echo := preload("res://scripts/tp/tp_echo.gd")
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -31,13 +32,26 @@ func _initialize() -> void:
 		pol["confess"] = rng.randf() < 0.3
 		pol["mislead"] = rng.randf() < 0.3
 		pol["askk1"] = rng.randf() < 0.4
+		if rng.randf() < 0.15:
+			pol["inn"] = "room"
+			pol["n1"] = "monk_listen"
 		pol["remedy"] = rng.randf() < 0.7
 		if rng.randf() < 0.5:
 			pol["inn"] = "wall"
 			pol["road"] = "1"
 			pol["past"] = "true"
 		T.used = {}
-		var g = G.create(1, {}, prof)
+		# 一半的局带一份随手编的跨局记忆（走过几局、见过哪种结尾），好走到跨局对白。
+		var mem := {}
+		if rng.randf() < 0.5:
+			var e: String = ["dead", "retreat", "held_many", "stop_return", "stop_stay", "stop_leave"][rng.randi_range(0, 5)]
+			mem = {"facts": ["V3", "E2", "K1", "K3"].slice(0, rng.randi_range(0, 4)), "misreadings": [], "endings": [e], "last": e,
+				"runs": rng.randi_range(1, 9), "read": []}
+			# 一个场面一局只出一句跨局对白：随手当作读过一部分，好让排在后面的也轮得到。
+			for ec in Echo.LIST:
+				if rng.randf() < 0.5:
+					mem["read"].append(ec[1])
+		var g = G.create(1, mem, prof)
 		g.st["nolog"] = true
 		var b = S.new()
 		b.belief = int(prof["split"])
