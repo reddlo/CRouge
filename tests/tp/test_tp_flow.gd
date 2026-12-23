@@ -155,7 +155,7 @@ func test_no_single_clue_decides() -> void:
 func test_debt_call_explains_and_offers_choices() -> void:
 	var g = _g(P1)
 	_path(g, TO_N1 + ["他没说全", "找瓦妮", "答应一句", "小柯的事", "小柯被盯上时，替他挡一下", "继续", "继续", "继续", "继续", "继续", "继续"])
-	assert_true(_text(g).contains("她一开口，他就得替她挨那一锤"), "讨债时说清明天会怎样")
+	assert_true(_text(g).contains("瓦妮一被盯上，小柯就得扑过去替她挨那一下"), "讨债时说清明天会怎样")
 	_pick(g, "我替他担")
 	assert_true(g.st["pacts"].any(func(p): return p["id"] == "debt_you"), "你替小柯担下这一下")
 	var g2 = _g(P1)
@@ -344,3 +344,23 @@ func test_porter_gives_the_river_story_early() -> void:
 	var g = _g(P1)
 	_path(g, ["继续", "脚夫", "继续"])
 	assert_true("soup" in g.st["items"], "问脚夫的事，老板娘顺口说了疤脸从没过过河")
+
+
+func test_menu_numbers_stay_fixed() -> void:
+	# 第一夜选人：说完听来的事以后「谁也不找」仍是 5，不往前挪。
+	var g = _g(P1)
+	_path(g, TO_N1 + ["他没说全"])
+	var nums: Array = g.option_nums()
+	var ids: Array = g.current()["options"].map(func(o): return o["id"])
+	assert_eq(int(nums[ids.find("none")]), 5, "谁也不找是第 5 项")
+	_path(g, ["说给谁听", "空欠条", "修士"])
+	ids = g.current()["options"].map(func(o): return o["id"])
+	assert_false("tell" in ids, "手里没有事了")
+	assert_eq(int(g.option_nums()[ids.find("none")]), 5, "少了一项，其余不移位")
+	assert_eq(g.choose(4), "没有第 4 项。", "空出来的号选不了")
+
+
+func test_old_save_is_refused_clearly() -> void:
+	assert_true(S.problem({"v": 1, "k": "x", "m": "y", "choices": []}).contains("旧版本"), "旧存档给出清楚的提示")
+	assert_true(S.problem({}).contains("坏了"), "坏存档给出清楚的提示")
+	assert_eq(S.problem(S.new_save(5, {}, "")), "", "新存档读得了")

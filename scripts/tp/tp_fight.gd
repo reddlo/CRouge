@@ -287,8 +287,9 @@ static func debt_call(g) -> void:
 
 
 static func debt_options(g) -> void:
-	g.say("n2.debt.warn")
-	g.add("n2.debt.warn2")
+	var x: String = g.st["debt_pending"]
+	g.say(T.var_key("n2.debt.warn", x))
+	g.add("n2.debt.warn2", {"who": x})
 	g.opt("debt:let", T.one("opt.debt.let"))
 	g.opt("debt:me", T.one("opt.debt.me"))
 	g.opt("debt:talk", T.one("opt.debt.talk"))
@@ -301,17 +302,17 @@ static func debt_choose(g, how: String) -> void:
 	g._screen()
 	match how:
 		"let":
-			g.say("n2.debt.let")
+			g.say(T.var_key("n2.debt.let", x))
 			var d := {"who": x, "target": "vani", "when": "targeted", "act": "block", "times": "once"}
 			g.add("pact.ok", {"card": Talk.card_text(d)})
-			Talk.add_pact(g, "debt_" + x, d, T.one("n2.debt.let"))
+			Talk.add_pact(g, "debt_" + x, d, T.one(T.var_key("n2.debt.let", x)))
 		"me":
 			g.say("n2.debt.me")
 			var d2 := {"who": "you", "target": "vani", "when": "targeted", "act": "block", "times": "once"}
 			g.add("pact.ok", {"card": Talk.card_text(d2)})
 			Talk.add_pact(g, "debt_you", d2, T.one("n2.debt.you"))
 		"talk":
-			g.say("n2.debt.talk")
+			g.say(T.var_key("n2.debt.talk", x))
 			st["night_used"] = true
 
 
