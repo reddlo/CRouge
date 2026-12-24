@@ -13,6 +13,10 @@ for path in (root/'visual').glob('*.gd'):
     source = path.read_text(encoding='utf8')
     used.update(re.findall(r'"((?:(?:portrait|scene|ui|icon|sfx|amb|mus)_\w+|title_bg))"',source))
     used.update(re.findall(r'(?:\.cue(?:\.bind)?\(|\.delayed_cue\(layer,|\.image\("\w+",|ornament\(\w+,)"(\w+)"',source))
+table = json.loads((root/'data/visual/portrait_moods.json').read_text(encoding='utf8'))
+for person in table['people'].values():
+    for state in person['states']:
+        used.add(table['file_pattern'].format(id=person['id'],state=state))
 assert rows and required
 scenes = {p.stem for p in (root/'visual/assets/art/scenes').glob('*.png')}
 assert scenes == {p.stem for p in (root/'visual/flow').glob('*.png')}

@@ -9,15 +9,13 @@ const Media = preload("media.gd")
 const GOLD = Color("e8a33d")
 const PAPER = Color("e6d9c4")
 const MUTED = Color("b9ad98")
-const PEOPLE = {"老秤":"laocheng","疤脸":"scar","麻七":"maqi","老板娘":"innkeeper","阿满":"aman","瓦妮":"vani","小柯":"kid","修士":"monk","你":"you"}
 const COLORS = {"瓦妮":"c77e5b","小柯":"dbb562","修士":"91b8ae","你":"acadc1"}
-const PORTRAIT = {"you":"portrait_you","kid":"portrait_kid","monk":"portrait_monk","vani":"portrait_vani",
-	"scar":"portrait_scar","innkeeper":"portrait_innkeeper","laocheng":"portrait_laocheng","aman":"portrait_aman","maqi":"portrait_maqi"}
 const PLACES = {"老秤死的那一晚":"scene_backroom","驿站":"scene_inn","路上":"scene_road","泥沟":"scene_ditch",
 	"第一夜":"scene_campfire","第二夜":"scene_campfire_rock","清晨":"scene_morning","石坡":"scene_slope","渡口":"scene_ferry",
 	"渡口，清晨":"scene_soup","对岸":"scene_end_shore","这一局":"scene_end_shore"}
 
 var media = Media.new()
+var portraits = preload("portraits.gd").new(media)
 var game
 var record := {}
 var settings := {"flow":2,"volume":75,"mute":false,"motion":true,"full":false}
@@ -522,15 +520,75 @@ func _process(delta):
 	if reading and not modal:
 		reading.advance(delta)
 
-func page_starts(rows,first,full_height,last_height,tighten):
-	var starts := {}
-	var top := 0.0
-	for i in rows.size()-1:
-		var limit = last_height if i==rows.size()-2 else full_height
-		var shift = maxi(0,i-first)*tighten
-		if i==0 or i==first or rows[i+1][0]-10-shift-top>limit:
-			top = rows[i][0]-shift
-			starts[i] = top
+func starts_paragraph(rows,i,start):
+	if i==start or rows[i].who=="":
+		return true
+	return rows[i].who!=rows[i-1].who or rows[i].image.is_empty()!=rows[i-1].image.is_empty()
+
+# 试排时只读已测量的两种行高。连续说话共用一张图，跨页重新起段。
+func layout_page(rows,start,end,gap,sheet=null):
+	var big := -1
+	for i in range(start,end):
+		if rows[i].image and starts_paragraph(rows,i,start):
+			big = i
+	var y := 0.0
+	var floor_y := 0.0
+	var face
+	var inset := 0
+	var large := false
+	for i in range(start,end):
+		var row = rows[i]
+		var first = starts_paragraph(rows,i,start)
+		var nodes := []
+		if first:
+			y = maxf(y,floor_y)
+			face = null
+			large = i==big
+			inset = 0
+			if row.image:
+				var h = 150 if large else 90
+				inset = 132 if large else 84
+				floor_y = y+h+gap
+				if sheet:
+					face = put(sheet,Land.new(),0,y,inset-12,h)
+					face.portrait = row.image.id
+					face.change_face(row.image,false)
+					nodes.append(face)
+			if row.who!="":
+				if sheet:
+					row.tag.reparent(sheet,false)
+					row.tag.position = Vector2(inset,y)
+					row.tag.size.x = 431-inset
+					nodes.append(row.tag)
+				y += row.tag.size.y+1
+		var height = row.large_height if large else row.words.size.y
+		if sheet:
+			if row.card:
+				row.card.reparent(sheet,false)
+				row.card.position.y = y
+				nodes.append(row.card)
+			var words = row.words
+			words.reparent(sheet,false)
+			words.position = Vector2(inset+10 if row.card else inset,y+6 if row.card else y)
+			words.size = Vector2(411 if row.card else 431-inset,height)
+			nodes.append(words)
+			if row.info:
+				sheet.get_meta("lines").append(row.info)
+				row.info.nodes = nodes
+				if face:
+					row.info.face = face
+					row.info.first = first
+				for node in nodes:
+					node.set_meta("home",node.position.y)
+		y += height+gap+(12 if row.card else 0)
+	return maxf(y,floor_y)-gap
+
+func page_starts(rows,first,full_height,last_height,gap):
+	var starts := []
+	for i in rows.size():
+		var limit = last_height if i==rows.size()-1 else full_height
+		if i==0 or i==first or layout_page(rows,starts.back(),i+1,gap)>limit:
+			starts.append(i)
 	return starts
 
 func write_story(blocks):
@@ -544,9 +602,7 @@ func write_story(blocks):
 	story.clip_contents = true
 	var body = put(story,Control.new(),0,0,434,story.size.y)
 	var rows := []
-	var y := 0.0
 	var number := -1
-	var last_who := ""
 	var summary: bool = game.st.step == "summary"
 	var history = game.journal().duplicate()
 	var current_lines := 0
@@ -557,12 +613,12 @@ func write_story(blocks):
 		for text in history.slice(-18):
 			if text=="":
 				continue
-			var old = label(body,text,0,y,431,16,Color("7d7466"))
+			var old = label(body,text,0,0,431,16,Color("7d7466"))
 			if settings.motion:
 				animation.tween_property(old,"theme_override_colors/font_color",Color("7d7466"),.6).from(MUTED).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			rows.append([y,body.get_child_count()-1])
-			y += old.size.y+10
+			rows.append({"words":old,"who":"","image":{},"info":null,"card":null})
 	var current_row := rows.size()
+	var display_keys = portraits.display_keys(game)
 	for block in blocks:
 		for raw in block:
 			number += 1
@@ -570,78 +626,50 @@ func write_story(blocks):
 			if line == "" or game.display_keys.get(number,"") == "pact.ok":
 				continue
 			var who := line.get_slice("：",0)
-			rows.append([y,body.get_child_count(),number])
-			var row_top := y
-			var inset := 0
-			var has_face := false
-			var color := MUTED
-			if who == last_who and who in Render.SPEAKERS and "：" in line:
-				inset = 84
-				line = line.trim_prefix(who+"：")
-				color = PAPER
-			elif who in Render.SPEAKERS and "：" in line:
-				var face = put(body,Land.new(),0,y,72,90)
-				face.portrait = PEOPLE.get(who,"other")
-				face.accent = Color(COLORS.get(who,"a89a84"))
-				face.picture = media.image("portraits",PORTRAIT.get(face.portrait,""))
-				if not face.picture and not COLORS.has(who):
-					face.hide()
-				has_face = face.visible
-				inset = 84
-				var name_tag = label(body,who,inset,y,347,16,face.accent)
-				y += name_tag.size.y+1
-				line = line.trim_prefix(who+"：")
-				color = PAPER
-			last_who = who
-			if line.begins_with("——「"):
-				color = GOLD
+			if summary or who not in Render.SPEAKERS or "：" not in line:
+				who = ""
+			var text = line.trim_prefix(who+"：") if who else line
 			var heading: bool = summary and number==0
+			reading.register(number,text,heading)
+			var info = reading.lines[number]
+			info.image = portraits.dialogue(who,line,number,display_keys,info.after)
+			var tag = label(body,who,0,0,431,16,Color(COLORS.get(who,"a89a84"))) if who else null
 			var card = null
 			if summary and not heading:
-				card = ornament(body,"ui_card_bg",0,y,430,50,Color("221f1e"))
-				inset += 10
-				y += 6
-			var words = label(body,line,inset,y,431-inset*2 if card else 431-inset,34 if heading else 18,Color("f2e3b3") if heading else color)
+				card = ornament(body,"ui_card_bg",0,0,430,50,Color("221f1e"))
+			var color = PAPER if who else MUTED
+			if text.begins_with("——「"):
+				color = GOLD
+			var width = 347 if info.image else (411 if card else 431)
+			var words = label(body,text,0,0,width,34 if heading else 18,Color("f2e3b3") if heading else color)
 			if card:
 				card.size.y = words.size.y+12
-				y += 6
-			reading.register(number,line,heading)
-			y += words.size.y
-			if has_face:
-				y = maxf(y,row_top+90)
-			y += 10
-	rows.append([y,body.get_child_count()])
-	# 只在末页给全部选项留位置。先算出每页的行范围，翻页只切显示。
+			var row = {"words":words,"tag":tag,"card":card,"who":who,"image":info.image,"info":info}
+			if info.image:
+				words.size.x = 299
+				row.large_height = words.get_minimum_size().y
+				words.size.x = width
+				words.size.y = words.get_minimum_size().y
+			rows.append(row)
 	var full_height = read_next.position.y-144
 	var last_height = menu.position.y-144
 	page = 0
-	var children = body.get_children()
-	# 战斗只压缩行间留白，不改头像、字号和逐行触发顺序。历史页保持原排版。
-	var starts = page_starts(rows,current_row,full_height,last_height,0)
-	var tighten := 0
+	var gap := 10
+	var starts = page_starts(rows,current_row,full_height,last_height,gap)
 	if game.battle_events and starts.size()>1:
-		for gap in [1,2,3,4]:
-			var candidate = page_starts(rows,current_row,full_height,last_height,gap)
+		for spacing in [9,8,7,6]:
+			var candidate = page_starts(rows,current_row,full_height,last_height,spacing)
 			if candidate.size()<starts.size():
 				starts = candidate
-				tighten = gap
-	for i in rows.size()-1:
-		if starts.has(i):
-			var top = starts[i]
-			var sheet = put(story,Control.new(),0,-top,434,story.size.y+top)
-			sheet.set_meta("lines",[])
-			pages.append(sheet)
-			if i == current_row:
-				page = pages.size()-1
-		var info = reading.lines[rows[i][2]] if i>=current_row else null
-		if info:
-			pages.back().get_meta("lines").append(info)
-		for j in range(rows[i][1],rows[i+1][1]):
-			children[j].reparent(pages.back(),false)
-			if info:
-				children[j].position.y -= (i-current_row)*tighten
-				children[j].set_meta("home",children[j].position.y)
-				info.nodes.append(children[j])
+				gap = spacing
+	for i in starts.size():
+		var sheet = put(story,Control.new(),0,0,434,full_height)
+		sheet.set_meta("lines",[])
+		if starts[i]==current_row:
+			page = i
+		pages.append(sheet)
+		var end = starts[i+1] if i+1<starts.size() else rows.size()
+		layout_page(rows,starts[i],end,gap,sheet)
 	body.queue_free()
 	var bottom = story.position.y+story.size.y+3
 	earlier = button(layer,"上一页",809,bottom,94,35,turn_page.bind(-1))
@@ -780,13 +808,11 @@ func backdrop(scene_id):
 func party():
 	var x := 24
 	for who in ["你","瓦妮","修士","小柯"]:
-		var id = PEOPLE[who]
+		var id = portraits.table.people[who].id
 		var strip = rect(layer,x,24,126,62,Color("141316ed"))
 		var face = put(strip,Land.new(),5,4,44,54)
 		party_faces[id] = face
 		face.portrait = id
-		face.accent = Color(COLORS[who])
-		face.picture = media.image("portraits",PORTRAIT[id])
 		label(strip,who,58,4,66,17,PAPER)
 		party_status[id] = label(strip,"",58,31,66,17,Color("ed9774"))
 		party_marks[id] = rect(strip,0,0,3,62,Color("a24d39"))
@@ -812,7 +838,7 @@ func update_hint(pos):
 		hint_box.position.y = 149 if weight.visible else 91
 		hint_box.size.y = hint_text.get_minimum_size().y+18
 
-func apply_view(view):
+func apply_view(view,motion):
 	wallet_text.text = "%d 铜子" % view.money if view.money>=0 else "—"
 	debt_box.visible = view.debt
 	for id in party_faces:
@@ -821,6 +847,10 @@ func apply_view(view):
 		party_status[id].text = "离队" if absent else ("倒下" if wound >= Game.R.DOWN else ("带伤" if wound else ""))
 		party_marks[id].visible = absent or wound>0
 		var face = party_faces[id]
+		var image = portraits.resolve(portraits.names[id],view)
+		face.change_face(image,motion)
+		if is_instance_valid(battle) and battle.hit_faces.has(id):
+			battle.hit_faces[id].change_face(image,motion)
 		if absent:
 			face.set_condition(1,.45)
 		elif wound >= Game.R.DOWN:

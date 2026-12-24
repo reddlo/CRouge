@@ -60,11 +60,22 @@ func capture(id):
 		for sheet in ui.pages:
 			var footer = ui.menu if sheet==ui.pages.back() else ui.read_next
 			var height = footer.position.y-144
+			var last_face
+			for row in sheet.get_meta("lines"):
+				if row.has("face"):
+					last_face = row.face
 			for row in sheet.get_meta("lines"):
 				numbers.append(row.number)
+				if row.has("face"):
+					var expected = Vector2(120,150) if row.face==last_face else Vector2(72,90)
+					assert(row.face.size.is_equal_approx(expected),str(row.face.size," ",expected))
+					assert(is_equal_approx(row.nodes.back().position.x,expected.x+12),str(row.nodes.back().position," ",expected))
+					assert(not row.heading and ui.game.st.step!="summary")
 			for node in sheet.get_children():
-				if node is Label and node.position.y+sheet.position.y+node.size.y>height+9:
-					push_error("clipped "+node.text)
+				if node is Label:
+					assert(node.size.y>=node.get_minimum_size().y and node.position.x+node.size.x<=432)
+				if node.get_meta("home",node.position.y)+node.size.y>height+1:
+					push_error("clipped "+(node.text if node is Label else str(node)))
 		assert(numbers==ui.reading.lines.keys())
 		assert(not ui.shortcuts.is_empty())
 
@@ -318,8 +329,7 @@ func read_scene(step):
 		var ditch = ui.media.image("scenes","scene_ditch")
 		assert(ui.art.picture==(ditch if ditch else ui.media.image("scenes","scene_road")))
 	if step=="slope" and output!="":
-		assert(not ui.more.visible)
-		print("SLOPE_PAGE lines=",ui.reading.rows.size())
+		print("SLOPE_PAGE count=",ui.pages.size()-ui.page," lines=",ui.reading.lines.size())
 	var first = true
 	var recorded := {}
 	var start = ui.page
@@ -353,6 +363,11 @@ func read_scene(step):
 				var row = ui.reading.rows[ui.reading.cursor]
 				assert(row.number==beat.line)
 				assert(row.nodes.back().is_visible_in_tree() and row.nodes.back().modulate.a==1.0)
+				for id in stage.hit_faces:
+					assert(stage.hit_faces[id].current==ui.party_faces[id].current)
+				if tag=="pact_trigger":
+					assert(stage.speaker.current==ui.portraits.resolve(stage.NAMES[beat.who],row.after,"hard"))
+					assert(stage.glow.get_minimum_size().y<=stage.quote.size.y-24)
 				if step=="ferry":
 					if tag=="pact_trigger":
 						assert(ui.party_status.vani.text!="倒下")
@@ -532,6 +547,12 @@ func gallery():
 				if ending and not endings.has(ending):
 					labels.append("%s_%s_p%d" % [tag,step,part])
 				for row in ui.reading.rows:
+					if step=="ending" and row.text=="说完了。" and row.has("face") and row.face.portrait=="kid":
+						var mood = "shaken" if ending=="dead" else "normal"
+						var keys = ui.portraits.display_keys(g)
+						assert(ui.portraits.mood("小柯","小柯："+row.text,row.number,keys)==mood)
+						assert(row.image==ui.portraits.resolve("小柯",row.after,mood))
+						print("ENDING_FACE ",ending," ",mood," ",row.image.key)
 					var key = g.display_keys.get(row.number,"")
 					if row.event.get("type")=="stopped":
 						assert(g.st.ferry.segs==4)

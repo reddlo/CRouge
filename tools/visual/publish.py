@@ -8,7 +8,7 @@ target.parent.mkdir(exist_ok=True, parents=True)
 stage = Path(tempfile.mkdtemp(prefix="CRouge-stage-",dir=target.parent))
 backup = target.with_name("CRouge-backup-"+uuid.uuid4().hex)
 out.mkdir(exist_ok=True)
-for folder in ['scripts/tp','data/tp','visual']:
+for folder in ['scripts/tp','data/tp','data/visual','visual']:
     shutil.copytree(root/folder,stage/folder,ignore=shutil.ignore_patterns("*.import","*.uid","*.psd","*.py","*.gdignore"))
 for name in ['Play.cmd','project.godot','tools/visual/tour.gd','tools/tp_strat.gd']:
     (stage/name).parent.mkdir(exist_ok=True,parents=True)

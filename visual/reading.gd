@@ -70,7 +70,7 @@ func start(sheet):
 		ui.battle.hide()
 		ui.battle.queue_free()
 		ui.battle = null
-	ui.apply_view(opening if done else rows[0].before)
+	ui.apply_view(opening if done else rows[0].before,false)
 	ui.weight.hide()
 	if is_instance_valid(ui.hint_box):
 		ui.hint_box.hide()
@@ -85,7 +85,10 @@ func start(sheet):
 		finish(true)
 
 func enter(row, audible: bool):
-	ui.apply_view(row.after)
+	var motion = audible and ui.settings.motion
+	ui.apply_view(row.after,motion)
+	if row.has("face"):
+		row.face.change_face(row.image,motion and not row.first)
 	if "秤砣" in row.text:
 		var st = ui.game.st
 		ui.weight_hint = "还不知道秤砣在谁手里。"
@@ -137,6 +140,15 @@ func advance(delta: float):
 	paint(rows[cursor],clock)
 
 func finish(audible := false):
+	# 快进也结束独立于逐行时钟的换图淡入。
+	for face in ui.party_faces.values():
+		face.change_face(face.current,false)
+	if is_instance_valid(ui.battle):
+		for face in ui.battle.hit_faces.values():
+			face.change_face(face.current,false)
+	for row in rows:
+		if row.has("face"):
+			row.face.change_face(row.face.current,false)
 	if done:
 		return
 	for i in range(maxi(0,cursor),rows.size()):

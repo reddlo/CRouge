@@ -3,7 +3,10 @@ extends Control
 var scene_id := ""
 var portrait := ""
 var picture: Texture2D
-var accent := Color("de9654")
+var current := {}
+var previous := {}
+var blend := 1.0
+var fade: Tween
 
 func polygon(coords: Array, ink: Color):
 	draw_colored_polygon(PackedVector2Array(coords), ink)
@@ -12,34 +15,53 @@ func polygon(coords: Array, ink: Color):
 const EYES = {"kid":Vector2(.395,.36),"monk":Vector2(.375,.285),
 	"vani":Vector2(.39,.334),"you":Vector2(.38,.324)}
 
+func change_face(next: Dictionary, motion: bool):
+	if current==next and (motion or not previous):
+		return
+	if fade and fade.is_valid():
+		fade.kill()
+	previous = current if motion and current!=next and next else {}
+	current = next
+	picture = current.get("image")
+	visible = picture!=null
+	blend = 1.0
+	if previous:
+		blend = 0.0
+		fade = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		fade.tween_method(blend_face,0.0,1.0,.25)
+	queue_redraw()
+
+func blend_face(value: float):
+	blend = value
+	if value>=1:
+		previous = {}
+	queue_redraw()
+
+func draw_face(data,alpha):
+	var image = data.image
+	var region = Rect2(Vector2.ZERO,image.get_size())
+	if size.x<120:
+		if data.crop.has_area():
+			region = data.crop
+		elif data.id in EYES:
+			var crop = size * minf(image.get_width()/size.x,image.get_height()/size.y)
+			crop *= .68 if size.x<=64 else .80
+			var origin = (image.get_size()*EYES[data.id]-crop*Vector2(.46,.36)).clamp(Vector2.ZERO,image.get_size()-crop)
+			region = Rect2(origin,crop)
+	draw_texture_rect_region(image,Rect2(Vector2.ZERO,size),region,Color(1,1,1,alpha))
+
 func _draw():
+	if portrait!="":
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if previous:
+			draw_face(previous,1)
+		if current:
+			draw_face(current,blend)
+		return
 	if picture:
 		var ratio := maxf(size.x / picture.get_width(), size.y / picture.get_height())
 		var crop := size / ratio
-		var origin := (picture.get_size()-crop)/2
-		if portrait!="":
-			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			if portrait in EYES:
-				crop *= .68 if size.x<=64 else .80
-				origin = (picture.get_size()*EYES[portrait]-crop*Vector2(.46,.36)).clamp(Vector2.ZERO,picture.get_size()-crop)
-		draw_texture_rect_region(picture,Rect2(Vector2.ZERO,size),Rect2(origin,crop))
-		return
-	if portrait != "":
-		draw_set_transform(Vector2.ZERO, 0, size / 64)
-		var hair := Color("2a201c")
-		draw_circle(Vector2(32,32),31,accent.darkened(.58))
-		var young := portrait == "kid"
-		draw_circle(Vector2(32,32), 16 if young else 19, hair)
-		draw_circle(Vector2(34,33), 13 if young else 15, Color("cd9569"))
-		if portrait == "monk":
-			draw_arc(Vector2(32,31),16,PI,TAU,18,Color("bfb09d"),5)
-			polygon([Vector2(20,37),Vector2(46,40),Vector2(33,54)],Color("dccfb8"))
-		else:
-			polygon([Vector2(14,34),Vector2(19,15),Vector2(38,11),Vector2(51,24),Vector2(36,21)],hair)
-		if portrait == "vani":
-			draw_circle(Vector2(19,14),9,hair)
-		draw_line(Vector2(35,31),Vector2(42,30),hair,2)
-		polygon([Vector2(8,53),Vector2(25,43),Vector2(55,52),Vector2(43,60),Vector2(22,60)],accent)
+		draw_texture_rect_region(picture,Rect2(Vector2.ZERO,size),Rect2((picture.get_size()-crop)/2,crop))
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = scene_id.hash()

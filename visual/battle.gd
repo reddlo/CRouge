@@ -9,6 +9,7 @@ var cards := {}
 var filter
 var caption
 var quote
+var speaker
 var glow
 var arrow := Line2D.new()
 var original_positions := {}
@@ -51,8 +52,7 @@ void fragment(){
 		original_positions[id] = slot.position
 		var face = ui.put(slot,ui.Land.new(),14,4,64,80)
 		face.portrait = id
-		face.picture = ui.media.image("portraits",ui.PORTRAIT[id])
-		face.accent = Color(ui.COLORS[NAMES[id]])
+		face.change_face(ui.party_faces[id].current,false)
 		ui.label(slot,NAMES[id],0,84,92,17,ui.PAPER).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hit_faces[id] = face
 
@@ -63,7 +63,8 @@ void fragment(){
 	caption = ui.label(plaque,"",0,9,plaque.size.x,22,GOLD)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quote = ui.rect(self,304 if slope else 44,412,454 if slope else 692,124,Color("141316dd"))
-	glow = ui.label(quote,"",16,12,quote.size.x-32,21 if slope else 24,GOLD)
+	speaker = ui.put(quote,ui.Land.new(),10,8,64,80)
+	glow = ui.label(quote,"",84,12,quote.size.x-100,21 if slope else 24,GOLD)
 	glow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func balanced(text: String) -> String:
@@ -98,7 +99,12 @@ func begin(event: Dictionary, audible: bool):
 			if event.type=="replay":
 				sound = "sfx_pact_trigger"
 				glow.text = balanced(event.text.trim_prefix("——"))
-				quote.size.y = glow.get_minimum_size().y+24
+				speaker.portrait = event.who
+				speaker.change_face(ui.portraits.resolve(NAMES[event.who],ui.reading.lines[event.line].after,"hard"),false)
+				glow.size.y = glow.get_minimum_size().y
+				quote.size.y = maxf(96,glow.size.y+24)
+				glow.position.y = (quote.size.y-glow.size.y)/2
+				speaker.position.y = (quote.size.y-speaker.size.y)/2
 				quote.position.y = 166 if slope else 468-quote.size.y/2
 			else:
 				sound = {"block":"sfx_block","pull":"sfx_pull","heal":"sfx_heal","stab":"sfx_stab"}[event.act]
