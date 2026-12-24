@@ -11,10 +11,6 @@ var fade: Tween
 func polygon(coords: Array, ink: Color):
 	draw_colored_polygon(PackedVector2Array(coords), ink)
 
-# 眼睛在原图中的归一化位置。小卡保留约七成画幅，眼线位于裁切后 36%。
-const EYES = {"kid":Vector2(.395,.36),"monk":Vector2(.375,.285),
-	"vani":Vector2(.39,.334),"you":Vector2(.38,.324)}
-
 func change_face(next: Dictionary, motion: bool):
 	if current==next and (motion or not previous):
 		return
@@ -41,13 +37,7 @@ func draw_face(data,alpha):
 	var image = data.image
 	var region = Rect2(Vector2.ZERO,image.get_size())
 	if size.x<120:
-		if data.crop.has_area():
-			region = data.crop
-		elif data.id in EYES:
-			var crop = size * minf(image.get_width()/size.x,image.get_height()/size.y)
-			crop *= .68 if size.x<=64 else .80
-			var origin = (image.get_size()*EYES[data.id]-crop*Vector2(.46,.36)).clamp(Vector2.ZERO,image.get_size()-crop)
-			region = Rect2(origin,crop)
+		region = data.crop
 	draw_texture_rect_region(image,Rect2(Vector2.ZERO,size),region,Color(1,1,1,alpha))
 
 func _draw():
@@ -161,6 +151,7 @@ func atmosphere(key: String, enabled: bool, level := 2):
 	material = ShaderMaterial.new()
 	material.shader = paint
 	material.set_shader_parameter("field",fields[key])
+	material.set_shader_parameter("storm",key=="scene_ditch")
 	set_flow(enabled,level)
 
 func set_flow(enabled: bool,level: int):

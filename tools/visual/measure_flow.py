@@ -6,9 +6,9 @@ import numpy as np
 
 # Fixed crops, in pixels. Avoid mixing protected silhouettes into moving regions.
 areas = {
-    'scene_ferry': {'sky':(64,44,435,138), 'river':(156,333,227,425)},
-    'title_bg': {'sky':(64,44,435,218), 'river':(48,361,139,392), 'grass':(23,458,69,510)},
-    'scene_end_sail': {'sky':(64,44,385,150), 'reeds':(27,247,263,291)},
+    'scene_ferry': {'sky':(64,44,435,138), 'river':(853,377,1180,523)},
+    'title_bg': {'sky':(64,44,435,218), 'river':(782,336,1160,391), 'grass':(568,518,643,563)},
+    'scene_end_sail': {'sky':(96,34,388,96), 'reeds':(42,265,114,306)},
 }
 def measure(folder):
     print(folder)

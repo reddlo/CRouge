@@ -59,11 +59,11 @@ func resolve(who,view,state = "") -> Dictionary:
 	if state not in person.states:
 		state = person.default
 	var base = "portrait_"+id
-	for key in [base+"_"+state,base+"_"+person.default,base]:
+	for key in [base+"_"+state,base+"_"+person.default]:
 		var image = media.image("portraits",key)
 		if image:
 			var box = table.crop.images.get(key,table.crop.default)
-			var region = Rect2(box[0],box[1],box[2],box[3]) if key!=base else Rect2()
+			var region = Rect2(box[0],box[1],box[2],box[3])
 			return {"id":id,"key":key,"image":image,"crop":region}
 	return {}
 

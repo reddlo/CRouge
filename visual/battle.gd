@@ -153,9 +153,10 @@ func draw_beat(t: float):
 		slot.position.y -= sin(phase*PI)*32
 		slot.color = Color("14131691").lerp(color,.24)
 		slot.get_child(1).add_theme_color_override("font_color",ui.PAPER)
-		var enemy := Vector2(431,157) if slope else Vector2(390,157)
+		# 从人物面部下方起笔，避免多目标箭线穿过五官。
+		var enemy := Vector2(128,218) if slope else Vector2(331,452)
 		if ui.art.scene_id=="scene_ferry":
-			enemy.x = 305 # 指向最右侧的小柯时也避开疤脸的脸。
+			enemy = Vector2(485,361)
 		var start := enemy
 		var end: Vector2 = slot.position+Vector2(46,0)
 		if acting:

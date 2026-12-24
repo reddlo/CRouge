@@ -8,6 +8,7 @@ uniform vec4 distance_px = vec4(32.0, 25.0, 52.0, 8.5); // river, flame, air, re
 uniform vec4 cycles = vec4(6., 12., 1., 3.);
 uniform sampler2D field : filter_linear, repeat_disable;
 uniform bool moving;
+uniform bool storm;
 uniform float proof_time = -1.0;
 varying vec4 tint;
 
@@ -55,7 +56,18 @@ void fragment() {
         } else if (kind == 4) {
             wobble = dir*distance_px.w*(.82*sin(cycles.w*a+p.x*.013)+.18*grain);
         } else if (kind == 5) {
-            illumination += .046*gain*flicker;
+            // Limit the common multiplier before any one channel saturates.
+            float peak = max(base.r,max(base.g,base.b));
+            illumination = min(1.+.046*gain*flicker,1./max(.001,peak));
+        }
+        // Rain passes over open air, never advect the house behind the rain.
+        if (kind == 6 || (storm && (kind == 3 || kind == 1))) {
+            float lane = p.x + p.y * (storm ? .53 : .37);
+            float seed = fract(sin(floor(lane/17.)*43.41)*491.3);
+            float thread = 1.-smoothstep(.0,1.65,abs(mod(lane,17.)-2.-seed*13.));
+            float drop = fract(p.y/177.-t*(10.+floor(seed*6.))+seed*8.);
+            float streak = smoothstep(.76+.11*seed,.955,drop)*(1.-smoothstep(.955,1.,drop));
+            shine += vec3(.135,.148,.16)*thread*streak*(.5+.6*seed);
         }
         vec2 step_uv = gain * TEXTURE_PIXEL_SIZE;
         // The zero-weight sample rewinds while its partner is halfway through a stroke.

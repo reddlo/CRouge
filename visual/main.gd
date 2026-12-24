@@ -593,7 +593,7 @@ func page_starts(rows,first,full_height,last_height,gap):
 
 func write_story(blocks):
 	reading = preload("reading.gd").new(self)
-	weight = rect(layer,659,97,96,46,Color("221f1eed"))
+	weight = rect(layer,659,264 if art.scene_id=="scene_backroom" else 97,96,46,Color("221f1eed"))
 	ornament(weight,"icon_weight",4,3,40,40,Color.TRANSPARENT)
 	label(weight,"秤砣",49,10,46,16,GOLD)
 	read_next = button(layer,"1.    继续阅读",809,650,432,46,turn_page.bind(1))
@@ -806,10 +806,12 @@ func backdrop(scene_id):
 		media.soundscape(sound,{"title_bg":"mus_title","scene_end_shore":"mus_ending"}.get(scene_id,""))
 
 func party():
+	# 清晨货郎的脸占据顶栏，队伍和钱袋一起移至画面底边。
+	var y = 634 if art.scene_id=="scene_morning" or game.st.step=="peddler" else 24
 	var x := 24
 	for who in ["你","瓦妮","修士","小柯"]:
 		var id = portraits.table.people[who].id
-		var strip = rect(layer,x,24,126,62,Color("141316ed"))
+		var strip = rect(layer,x,y,126,62,Color("141316ed"))
 		var face = put(strip,Land.new(),5,4,44,54)
 		party_faces[id] = face
 		face.portrait = id
@@ -817,7 +819,7 @@ func party():
 		party_status[id] = label(strip,"",58,31,66,17,Color("ed9774"))
 		party_marks[id] = rect(strip,0,0,3,62,Color("a24d39"))
 		x += 131
-	var wallet = rect(layer,570,24,186,62,Color("141316ed"))
+	var wallet = rect(layer,570,y,186,62,Color("141316ed"))
 	ornament(wallet,"icon_coin",4,15,32,32,Color.TRANSPARENT)
 	wallet_text = label(wallet,"",36,18,96,16,GOLD)
 	debt_box = put(wallet,Control.new(),103,0,80,62)
@@ -835,7 +837,14 @@ func update_hint(pos):
 	hint_box.visible = text!=""
 	if hint_box.visible:
 		hint_text.text = text
-		hint_box.position.y = 149 if weight.visible else 91
+		if art.scene_id=="scene_backroom":
+			hint_box.position.y = 394
+		elif art.scene_id=="scene_ferry":
+			hint_box.position = Vector2(392,97)
+		elif game.st.step=="peddler" or art.scene_id=="scene_morning":
+			hint_box.position.y = 555
+		else:
+			hint_box.position.y = 149 if weight.visible else 91
 		hint_box.size.y = hint_text.get_minimum_size().y+18
 
 func apply_view(view,motion):

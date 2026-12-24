@@ -38,7 +38,7 @@
 
 ### 1.2 立绘 `visual/assets/art/portraits`
 
-每个人每个状态一张，全部重画（旧的 9 张 `portrait_<谁>.png` 在新图到齐后删除，过渡期程序可以拿它兜底）。不透明，背景是画出来的暗色底。哪句用哪张见 `data/visual/portrait_moods.json`，接入办法见 [portrait-integration.md](portrait-integration.md)。
+每个人每个状态一张，缺图时用同一人的默认状态图，默认图也缺失时只显示名字。不透明，背景是画出来的暗色底。哪句用哪张见 `data/visual/portrait_moods.json`，接入办法见 [portrait-integration.md](portrait-integration.md)。
 
 | id | 尺寸 | 透明 | 谁 / 状态 | 优先级 | 缺了用什么顶 | 处理 |
 |---|---|---|---|---|---|---|

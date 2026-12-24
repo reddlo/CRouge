@@ -107,7 +107,224 @@
    480,
    600
   ],
-  "images": {}
+  "images": {
+   "portrait_you_normal": [
+    180,
+    20,
+    548,
+    685
+   ],
+   "portrait_you_wary": [
+    124,
+    22,
+    532,
+    665
+   ],
+   "portrait_you_guilty": [
+    12,
+    20,
+    620,
+    775
+   ],
+   "portrait_you_hard": [
+    130,
+    22,
+    512,
+    640
+   ],
+   "portrait_you_hurt": [
+    245,
+    37,
+    520,
+    650
+   ],
+   "portrait_you_down": [
+    216,
+    42,
+    548,
+    685
+   ],
+   "portrait_vani_normal": [
+    108,
+    24,
+    536,
+    670
+   ],
+   "portrait_vani_wary": [
+    106,
+    26,
+    588,
+    735
+   ],
+   "portrait_vani_shaken": [
+    50,
+    28,
+    644,
+    805
+   ],
+   "portrait_vani_hard": [
+    94,
+    16,
+    592,
+    740
+   ],
+   "portrait_vani_hurt": [
+    74,
+    22,
+    684,
+    855
+   ],
+   "portrait_vani_down": [
+    124,
+    68,
+    628,
+    785
+   ],
+   "portrait_monk_normal": [
+    88,
+    22,
+    552,
+    690
+   ],
+   "portrait_monk_wary": [
+    100,
+    26,
+    612,
+    765
+   ],
+   "portrait_monk_shaken": [
+    126,
+    23,
+    508,
+    635
+   ],
+   "portrait_monk_hard": [
+    134,
+    18,
+    500,
+    625
+   ],
+   "portrait_monk_hurt": [
+    24,
+    34,
+    636,
+    795
+   ],
+   "portrait_monk_down": [
+    242,
+    24,
+    516,
+    645
+   ],
+   "portrait_kid_normal": [
+    110,
+    22,
+    596,
+    745
+   ],
+   "portrait_kid_wary": [
+    93,
+    21,
+    608,
+    760
+   ],
+   "portrait_kid_shaken": [
+    52,
+    26,
+    620,
+    775
+   ],
+   "portrait_kid_hard": [
+    207,
+    14,
+    548,
+    685
+   ],
+   "portrait_kid_hurt": [
+    80,
+    34,
+    636,
+    795
+   ],
+   "portrait_kid_down": [
+    201,
+    80,
+    564,
+    705
+   ],
+   "portrait_scar_press": [
+    124,
+    22,
+    500,
+    625
+   ],
+   "portrait_scar_struck": [
+    34,
+    25,
+    528,
+    660
+   ],
+   "portrait_scar_stopped": [
+    165,
+    24,
+    516,
+    645
+   ],
+   "portrait_scar_held": [
+    198,
+    76,
+    568,
+    710
+   ],
+   "portrait_innkeeper_normal": [
+    80,
+    18,
+    528,
+    660
+   ],
+   "portrait_innkeeper_rueful": [
+    171,
+    28,
+    548,
+    685
+   ],
+   "portrait_laocheng_dying": [
+    8,
+    30,
+    596,
+    745
+   ],
+   "portrait_laocheng_teaching": [
+    36,
+    24,
+    580,
+    725
+   ],
+   "portrait_aman_normal": [
+    116,
+    24,
+    536,
+    670
+   ],
+   "portrait_aman_sorrow": [
+    92,
+    20,
+    520,
+    650
+   ],
+   "portrait_maqi_normal": [
+    110,
+    26,
+    524,
+    655
+   ],
+   "portrait_maqi_caught": [
+    101,
+    20,
+    548,
+    685
+   ]
+  }
  },
  "lines": {
   "pro.1#3": {
