@@ -2,7 +2,7 @@
 
 > 给程序和出图的人一起用。id 就是文件名（不含扩展名），小写英文加下划线。
 > 风格、尺寸细则、验收标准见 [style-guide.md](style-guide.md)；每张图的提示词见 [prompts-v2.md](prompts-v2.md)（2026-12-24 起的重画；旧的 prompts.md 只留作对照）。
-> 2026-12-24 重画：去掉中式、统一画风（style-guide 第 2、5 节），立绘按状态分张（第 4.3、6.4 节）。下表「处理」一栏写明每张保留、修改还是重画；带「定样」的 6 张先画，验收通过后再画其余。
+> 2026-12-24 重画：去掉中式、统一画风（style-guide 第 2、5 节），立绘按状态分张（第 4.3、6.4 节）。下表「处理」一栏写明每张保留、修改还是重画。主人已选定画风（style-guide 第 5 节）；scene_ferry、scene_inn 已通过，其余照 prompts-v2.md 出图，逐张验收用 review-checklist.md。
 > 依据：文字版 `data/tp/lines.json` 的实际流程（序 → 驿站 → 路上/泥沟 → 第一夜 → 清晨 → 石坡 → 第二夜 → 汤摊 → 渡口 → 结尾）。
 
 ## 约定
@@ -19,12 +19,12 @@
 | id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 | 处理 |
 |---|---|---|---|---|---|---|
 | `title_bg` | 1920×1080 | 否 | 标题画面、开局菜单、见过的结尾 | P0 | — | 重画 |
-| `scene_inn` | 1920×1080 | 否 | 序（`pro.*`）、驿站全部段落（`inn.*`） | P0 | — | 重画（定样） |
+| `scene_inn` | 1920×1080 | 否 | 序（`pro.*`）、驿站全部段落（`inn.*`） | P0 | — | 已通过（v4-scene/scene_inn） |
 | `scene_road` | 1920×1080 | 否 | 午后歇脚（`road.*`、`tell.*`）、泥沟战斗与余波（`ditch.*`） | P0 | — | 重画 |
 | `scene_ditch` | 1920×1080 | 否 | 无路牌的泥沟岔口，战斗与余波（`ditch.*`） | P1 | `scene_road` | 重画 |
 | `scene_campfire` | 1920×1080 | 否 | 第一夜、第二夜篝火（`n1.*`、`n2.*`、`talk.*`、约定、劝说） | P0 | — | 重画 |
 | `scene_slope` | 1920×1080 | 否 | 石坡：坡下田家儿子、战斗、妇人认坟、余波（`slope.*`） | P0 | — | 重画 |
-| `scene_ferry` | 1920×1080 | 否 | 渡口战斗、开口、余波（`ferry.*`） | P0 | — | 重画（定样） |
+| `scene_ferry` | 1920×1080 | 否 | 渡口战斗、开口、余波（`ferry.*`） | P0 | — | 已通过（v4-scene/scene_ferry_2） |
 | `scene_end_shore` | 1920×1080 | 否 | 结尾：船靠北岸、阿满、疤脸三种下场、话不齐、结尾清单（`end.*`、`sum.*`） | P0 | — | 重画 |
 | `scene_backroom` | 1920×1080 | 否 | 序：老秤床前教话（`pro.1`、`pro.2`） | P1 | `scene_inn` | 重画 |
 | `scene_morning` | 1920×1080 | 否 | 第一天清晨：买药、货郎（`m1.*`、`peddler.*`、`med.*`） | P1 | `scene_road` | 重画 |
@@ -48,11 +48,11 @@
 | `portrait_you_hard` | 768×960 | 否 | 你 / 强硬 | P0 | `portrait_you_normal` | 重画 |
 | `portrait_you_hurt` | 768×960 | 否 | 你 / 带伤 | P0 | `portrait_you_normal` | 重画 |
 | `portrait_you_down` | 768×960 | 否 | 你 / 倒下 | P0 | `portrait_you_normal` | 重画 |
-| `portrait_vani_normal` | 768×960 | 否 | 瓦妮 / 平常 | P0 | —（基准图） | 重画（定样） |
+| `portrait_vani_normal` | 768×960 | 否 | 瓦妮 / 平常 | P0 | —（基准图） | 重画 |
 | `portrait_vani_wary` | 768×960 | 否 | 瓦妮 / 起疑 | P0 | `portrait_vani_normal` | 重画 |
 | `portrait_vani_shaken` | 768×960 | 否 | 瓦妮 / 动摇 | P0 | `portrait_vani_normal` | 重画 |
 | `portrait_vani_hard` | 768×960 | 否 | 瓦妮 / 强硬 | P0 | `portrait_vani_normal` | 重画 |
-| `portrait_vani_hurt` | 768×960 | 否 | 瓦妮 / 带伤 | P0 | `portrait_vani_normal` | 重画（定样） |
+| `portrait_vani_hurt` | 768×960 | 否 | 瓦妮 / 带伤 | P0 | `portrait_vani_normal` | 重画 |
 | `portrait_vani_down` | 768×960 | 否 | 瓦妮 / 倒下 | P0 | `portrait_vani_normal` | 重画 |
 | `portrait_monk_normal` | 768×960 | 否 | 修士 / 平常 | P0 | —（基准图） | 重画 |
 | `portrait_monk_wary` | 768×960 | 否 | 修士 / 起疑 | P0 | `portrait_monk_normal` | 重画 |
@@ -66,7 +66,7 @@
 | `portrait_kid_hard` | 768×960 | 否 | 小柯 / 强硬 | P0 | `portrait_kid_normal` | 重画 |
 | `portrait_kid_hurt` | 768×960 | 否 | 小柯 / 带伤 | P0 | `portrait_kid_normal` | 重画 |
 | `portrait_kid_down` | 768×960 | 否 | 小柯 / 倒下 | P0 | `portrait_kid_normal` | 重画 |
-| `portrait_scar_press` | 768×960 | 否 | 疤脸 / 压人 | P0 | —（基准图） | 重画（定样） |
+| `portrait_scar_press` | 768×960 | 否 | 疤脸 / 压人 | P0 | —（基准图） | 重画 |
 | `portrait_scar_struck` | 768×960 | 否 | 疤脸 / 被说中 | P0 | `portrait_scar_press` | 重画 |
 | `portrait_scar_stopped` | 768×960 | 否 | 疤脸 / 停手 | P0 | `portrait_scar_press` | 重画 |
 | `portrait_scar_held` | 768×960 | 否 | 疤脸 / 受制 | P0 | `portrait_scar_press` | 重画 |
@@ -91,7 +91,7 @@
 | `ui_brush_divider` | 660×24 | 是 | 对白里换场、换天的分隔线；约定卡标题下的线 | P1 | 1 像素线 `#5E5A4E` | 保留（抽象底纹，合第 5 节） |
 | `ui_option_mark` | 48×48 | 是 | 选项悬停时左边的一笔短划 | P1 | 程序画的 4 像素竖条 `#E8A33D` | 保留（抽象底纹，合第 5 节） |
 | `ui_card_bg` | 660×200 | 否 | 约定卡、战后清单条目的底 | P1 | 纯色 `#221F1E` | 保留（抽象底纹，合第 5 节） |
-| `icon_coin` | 128×128 | 是 | 右侧栏钱数旁边：一枚无孔无字的锤打铜片 | P1 | 不显示图标 | 重画（定样） |
+| `icon_coin` | 128×128 | 是 | 右侧栏钱数旁边：一枚无孔无字的锤打铜片 | P1 | 不显示图标 | 重画 |
 | `icon_knot` | 128×128 | 是 | 右侧栏账：一段打结的黑绳 | P1 | 不显示图标 | 重画 |
 | `icon_weight` | 128×128 | 是 | 秤砣（磕掉一角）出现时 | P1 | 不显示图标 | 重画 |
 | `icon_pact` | 128×128 | 是 | 约定卡角上：火光里两只握着的手 | P1 | 不显示图标 | 重画 |

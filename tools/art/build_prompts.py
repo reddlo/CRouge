@@ -16,9 +16,9 @@ SRC = ROOT / 'docs/art/prompts'
 OUT = ROOT / 'docs/art/prompts-v2.md'
 WHO_ZH = {'you': '你', 'vani': '瓦妮', 'monk': '修士', 'kid': '小柯', 'scar': '疤脸',
           'innkeeper': '老板娘', 'laocheng': '老秤', 'aman': '阿满', 'maqi': '麻七'}
-TITLE = {'STYLE2': '画法段 STYLE2（所有图共用）', 'AVOID2': '反面段 AVOID2（所有图共用）',
-         'NOTEXT': '无字段 NOTEXT（所有图共用）', 'PORTRAIT2': '立绘构图段 PORTRAIT2',
-         'SCENE2': '场景构图段 SCENE2', 'ICON2': '图标构图段 ICON2'}
+TITLE = {'STYLE_PORTRAIT': '立绘画法段 STYLE_PORTRAIT', 'STYLE_SCENE': '场景和图标画法段 STYLE_SCENE',
+         'AVOID3': '反面段 AVOID3（所有图共用）', 'NOTEXT': '无字段 NOTEXT（所有图共用）',
+         'PORTRAIT3': '立绘构图段 PORTRAIT3', 'SCENE3': '场景构图段 SCENE3', 'ICON3': '图标构图段 ICON3'}
 
 
 def load(name):
@@ -43,7 +43,7 @@ def prompt(img, blocks, anchors):
 
 
 def section(img, n, blocks, anchors):
-    head = f"### {n} `{img['id']}`（{img['priority']}）"
+    head = f"### {n} `{img['id']}`（{img['priority']}，{img['status']}）"
     meta = (f"- 内容：{img['zh']}\n- 原图 {img['raw']}，{img['crop']}，交付 {img['deliver']}。\n"
             f"- {img['ref']}")
     return f"{head}\n\n{meta}\n\n```\n{prompt(img, blocks, anchors)}\n```\n"
@@ -62,7 +62,7 @@ def build():
     for i, (k, v) in enumerate(blocks.items(), 1):
         out.append(f'### 1.{i} {TITLE.get(k, k)}\n\n```\n{v}\n```\n')
 
-    out.append('## 2. 人物锚点\n\n> 9 张旧头像全部重画，旧脸不沿用。下列英文段是锚点，每条提示词原样带上；中文是给验收看的摘要。\n')
+    out.append('## 2. 人物锚点\n\n> 9 张旧头像全部重画，旧脸不沿用；瓦妮、疤脸按选定的 B 组长相。下列英文段是锚点，每条提示词原样带上；中文是给验收看的摘要。\n')
     for i, (k, a) in enumerate(anchors.items(), 1):
         out.append(f"### 2.{i} {a['title']}\n\n摘要：{a['zh']}\n\n```\n{a['en']}\n```\n")
     out.append('### 2.10 各状态的姿态（同一人各状态至少改两样：朝向、头、肩、手）\n\n| 谁 | 状态 | 姿态 | 优先级 |\n|---|---|---|---|')
@@ -71,23 +71,17 @@ def build():
             out.append(f"| {WHO_ZH[img['who']]} | `{img['state']}` | {img['zh']} | {img['priority']} |")
     out.append('')
 
-    out.append('## 3. 定样（6 张，先画这 6 张）\n')
-    n = 0
-    for img in images:
-        if img['sample']:
-            n += 1
-            out.append(section(img, f'3.{n}', blocks, anchors))
-    out.append((SRC / 'sample-check.md').read_text(encoding='utf-8').rstrip() + '\n')
+    out.append((SRC / 'standards.md').read_text(encoding='utf-8').rstrip() + '\n')
 
-    out.append('## 5. 批量（定样通过后再画）\n')
+    out.append('## 4. 每张图的提示词\n')
     groups = [('portrait', '立绘'), ('scene', '场景和标题'), ('icon', '图标')]
     for gi, (g, name) in enumerate(groups, 1):
-        out.append(f'### 5.{gi} {name}\n')
+        out.append(f'### 4.{gi} {name}\n')
         n = 0
         for img in images:
-            if img['group'] == g and not img['sample']:
+            if img['group'] == g:
                 n += 1
-                out.append(section(img, f'5.{gi}.{n}', blocks, anchors).replace('### ', '#### ', 1))
+                out.append(section(img, f'4.{gi}.{n}', blocks, anchors).replace('### ', '#### ', 1))
     return '\n'.join(out)
 
 
