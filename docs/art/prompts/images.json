@@ -1,0 +1,1139 @@
+{
+ "_说明": "每张重画图的内容。parts 是要拼进去的共用段（在 parts.json），anchor 是立绘的人物锚点，body 里的 {{YOU}} 这类记号会换成锚点原文。改完跑 py -3 tools/art/build_prompts.py。",
+ "images": [
+  {
+   "id": "portrait_you_normal",
+   "group": "portrait",
+   "who": "you",
+   "state": "normal",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，眼从眉下往上看，头略低略歪，一手攥包袱带",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "State: normal, listening. His body is turned three-quarters toward the right of the frame; his head is slightly lowered and tilted, and he looks up at the viewer from under his brows, wary but quiet. One hand grips the strap of the bedroll across his chest. Light from the right. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_you_wary",
+   "group": "portrait",
+   "who": "you",
+   "state": "wary",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，身子后撤半步，下巴收紧，眼睛眯着斜看左边",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_you_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: wary. He faces the viewer but his weight has drawn back half a step, chin tucked in, eyes narrowed and sliding sideways toward the left of the frame, as if checking who else is listening. Both hands are low and still. Light from the left. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_you_guilty",
+   "group": "portrait",
+   "who": "you",
+   "state": "guilty",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "朝左低头，视线落在地上，一手摸后颈",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_you_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: guilty, caught in an old lie. His body is turned toward the left of the frame, head bowed, gaze dropped to the ground; one hand rubs the back of his neck under the hood. Shoulders slightly hunched. Light from the left, falling on the top of his head and his hand, his eyes in shadow. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_you_hard",
+   "group": "portrait",
+   "who": "you",
+   "state": "hard",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面挺直，直视观者，双手松开垂在身侧",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_you_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: firm, owning his word. He stands square to the viewer, back straight, chin level, looking straight at the viewer; both hands hang open at his sides. The hood is pushed back from his face. Light from the front left. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_you_hurt",
+   "group": "portrait",
+   "who": "you",
+   "state": "hurt",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，弓着身，一手按着缠了布的肋下，布上一小块暗红",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_you_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hurt. Body three-quarters toward the right, bent forward a little around his side; one hand presses on a grey linen binding wrapped around his ribs, with one dull dark-red patch the size of a palm on it. Face drawn and pale, lips pressed together, a scrape on his temple. Restrained, not gory. Light from the right. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_you_down",
+   "group": "portrait",
+   "who": "you",
+   "state": "down",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "侧躺或靠坐在地上，头歪向一侧，眼半闭，包袱滑落在身边",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_you_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "YOU",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: down, barely conscious. He sits slumped against something low, sliding toward the ground, head fallen to one side, eyes half closed; the bedroll has slipped off his shoulder and lies beside him; one arm lies limp in his lap. Grey linen binding on his side with a dull dark stain. Colours drained and greyer than his other pictures. Restrained, not gory. Light from above left, weak. Light colour: cold grey-blue light. Background: dark slate blue-grey mottled with green and violet."
+  },
+  {
+   "id": "portrait_vani_normal",
+   "group": "portrait",
+   "who": "vani",
+   "state": "normal",
+   "priority": "P0",
+   "sample": true,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，双臂抱胸，一手搭刀柄，平视",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "State: normal. She faces the viewer squarely, shoulders level, chin level, looking straight ahead with a steady, appraising gaze, as if pricing what she sees. Her arms are folded across her chest; her right hand rests on the grip of the long knife at her left hip. The two-pouch purse is visible on her belt. Light from the left. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_vani_wary",
+   "group": "portrait",
+   "who": "vani",
+   "state": "wary",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，侧过肩把刀挪到靠观者的一边，回头盯着观者",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_vani_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: wary. Her body is turned three-quarters toward the right of the frame, one shoulder forward; she has shifted the long knife round to the side nearest the viewer and her hand is on its grip. She looks back over her shoulder at the viewer, eyes hard and narrowed, mouth shut. Light from the right. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_vani_shaken",
+   "group": "portrait",
+   "who": "vani",
+   "state": "shaken",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "朝左低头，坐着，手肘撑膝，手里攥着钱袋",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_vani_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: shaken, an old memory surfacing. She sits, turned toward the left of the frame, leaning forward with her elbows on her knees, head lowered; both hands hold the two-pouch purse loosely between her knees. Her face is half in shadow, the jaw no longer set. Light from the left, low. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_vani_hard",
+   "group": "portrait",
+   "who": "vani",
+   "state": "hard",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "前倾逼近，正面，一手指着观者，下巴压低",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_vani_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hard, calling in a debt. She leans toward the viewer, filling the frame, chin lowered, eyes level and cold; one hand is raised, pointing two fingers at the viewer; the other rests on the knife grip. Light from the left, hard. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_vani_hurt",
+   "group": "portrait",
+   "who": "vani",
+   "state": "hurt",
+   "priority": "P0",
+   "sample": true,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面但重心偏，一侧肩膀和上臂缠着渗暗红的布条，咬着牙，一手扶着刀",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_vani_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hurt, but still standing. Her weight has shifted onto one leg so her shoulders tilt; she faces the viewer but her head is turned a little to her right and slightly lowered, jaw clenched. Her left shoulder and upper arm are bound with a strip of grey linen soaked through with a dark dull red patch the size of a palm; a little dried blood on the binding, nothing more. Her right hand grips the knife grip at her hip for balance; her left arm hangs close to her body. A smear of dirt and a small cut on her cheekbone. Restrained, not gory. Light from the right. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_vani_down",
+   "group": "portrait",
+   "who": "vani",
+   "state": "down",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "单膝跪地，头垂下，一手撑地，刀落在一边",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_vani_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "VANI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: down. She has dropped to one knee, head hanging, short hair falling forward over her face; one hand is braced flat on the ground, the other arm bound with stained grey linen hangs limp; the long knife lies on the ground beside her, out of its scabbard. Colours drained and greyer than her other pictures. Restrained, not gory. Light from above right, weak. Light colour: warm firelight. Background: dark rust brown mottled with green-black."
+  },
+  {
+   "id": "portrait_monk_normal",
+   "group": "portrait",
+   "who": "monk",
+   "state": "normal",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正侧面朝左，低头看手里的绳结，两手在胸前",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "State: normal. Seen in clean profile facing the left of the frame, head bowed, he looks down at the knotted black cord held between both hands at his chest, thumb on one knot, counting. Light from the left on his profile. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_monk_wary",
+   "group": "portrait",
+   "who": "monk",
+   "state": "wary",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，抬头，眼从上方看观者，手停在绳结上",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_monk_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: wary. His body is turned three-quarters toward the right of the frame; he has raised his head and looks at the viewer from above, over the high nose, eyes narrowed; his fingers have stopped on one knot of the cord. Light from the right. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_monk_shaken",
+   "group": "portrait",
+   "who": "monk",
+   "state": "shaken",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，闭眼仰起一点，一手抓着胸口的袍子",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_monk_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: shaken. He faces the viewer, head tipped back a little, eyes closed; one hand clutches the wool of his habit over his chest, the knotted cord hanging loose from that wrist. Mouth slightly open as if breathing out. Light from above, cold. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_monk_hard",
+   "group": "portrait",
+   "who": "monk",
+   "state": "hard",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面直立，下巴平，双手垂下，绳结那只手握成拳",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_monk_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hard, refusing. He stands straight and faces the viewer, chin level, eyes steady and flat; both arms hang down, and the left hand, wound with the knotted cord, is clenched into a fist. Light from the left, hard. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_monk_hurt",
+   "group": "portrait",
+   "who": "monk",
+   "state": "hurt",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "朝左，坐着，自己往小臂上缠布，额角一道擦伤",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_monk_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hurt. He sits turned toward the left of the frame, binding his own right forearm with a strip of grey linen, holding one end in his teeth; a dull dark-red patch shows through the cloth; a scrape across his temple. His face is calm but grey with tiredness. Restrained, not gory. Light from the left. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_monk_down",
+   "group": "portrait",
+   "who": "monk",
+   "state": "down",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "向后靠倒，头偏向右，眼半闭，绳结散在膝上",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_monk_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MONK",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: down. He has slumped backwards against something, head fallen to the right, eyes half closed, mouth slack; the knotted cord has come loose and lies coiled in his lap; one hand lies open beside it. A stained linen binding on his forearm. Colours drained and greyer than his other pictures. Restrained, not gory. Light from the right, weak. Light colour: pale grey-green light, cold. Background: dark teal-grey mottled with brown and violet."
+  },
+  {
+   "id": "portrait_kid_normal",
+   "group": "portrait",
+   "who": "kid",
+   "state": "normal",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "身体朝右背过去，回头看观者，一手藏袖里按胸口",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "State: normal. His body is turned away toward the right of the frame and he looks back over his shoulder at the viewer, chin tucked, eyes quick and wary; one hand, hidden in the long mustard sleeve, is pressed against his chest. Light from the left. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_kid_wary",
+   "group": "portrait",
+   "who": "kid",
+   "state": "wary",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，往后缩，两手都缩进袖子交叉在胸前，眼往上翻看观者",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_kid_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: wary, denying. He faces the viewer but shrinks back, both hands pulled into the long sleeves and crossed over his chest, head lowered, looking up at the viewer from under his fringe. Light from the right. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_kid_shaken",
+   "group": "portrait",
+   "who": "kid",
+   "state": "shaken",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "朝左低头，坐着抱膝，下巴抵在膝上，眼往旁边瞟",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_kid_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: shaken, having just confessed. He sits turned toward the left of the frame, knees drawn up, arms wrapped round them, chin resting on his knees; his eyes slide sideways, not meeting anyone. Light from the left, low. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_kid_hard",
+   "group": "portrait",
+   "who": "kid",
+   "state": "hard",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，往前探，下巴抬起，一手握着小铁锥垂在身侧",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_kid_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hard, showing off his nerve. Three-quarters toward the right of the frame, he leans forward with his chin up and a stubborn set mouth; one hand holds the small iron awl low at his side, pointed down. Light from the right. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_kid_hurt",
+   "group": "portrait",
+   "who": "kid",
+   "state": "hurt",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，一只小臂缠着干净布条，脸颊擦伤，嘴抿着，装作没事",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_kid_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: hurt, pretending he is fine. He faces the viewer, shoulders squared too hard; one forearm is wrapped in a clean strip of linen, with only a small faint stain; a scrape on his cheek; his mouth is pressed tight. Fully clothed, a child. No blood beyond the small stain. Light from the left. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_kid_down",
+   "group": "portrait",
+   "who": "kid",
+   "state": "down",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "侧躺蜷着，头枕在自己手臂上，眼闭，身上盖着一件旧外衣（只露头和肩）；不画血",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_kid_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "KID",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: down, asleep from exhaustion. He lies curled on his side, his head resting on his own arm, eyes closed, a worn brown wool coat laid over him up to his shoulders, so only his head, one shoulder and the mustard collar show. No blood, no wound visible. Peaceful but drained, colours greyer than his other pictures. A child, fully covered. Light from above, soft and weak. Light colour: sickly mustard-yellow light. Background: dark olive brown mottled with green-black and violet."
+  },
+  {
+   "id": "portrait_scar_press",
+   "group": "portrait",
+   "who": "scar",
+   "state": "press",
+   "priority": "P0",
+   "sample": true,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，略仰视，下巴抬，锤柄扛在肩上，眼往下看人",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "SCAR",
+   "body": "State: pressing. Seen from slightly below, as if the viewer stands lower than him on the riverbank. He faces the viewer, chin raised, looking down along his nose. The sledgehammer handle rests on his right shoulder, his right hand around it near the head; his left hand hangs loose with the fingers slightly curled. His body fills the frame and feels heavy and close. The scar catches the light. Light from the left. Light colour: cold grey-cyan light off water. Background: dark tar-black green mottled with brown."
+  },
+  {
+   "id": "portrait_scar_struck",
+   "group": "portrait",
+   "who": "scar",
+   "state": "struck",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝左，锤子停在半空，头微侧像在听，眼睛失了焦",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_scar_press（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "SCAR",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: struck by the words. His body is turned three-quarters toward the left of the frame; the hammer is raised in both hands but stopped in mid-air; his head is tilted a little as if listening to something far away; his eyes have lost their focus. Light from the left. Light colour: cold grey-cyan light off water. Background: dark tar-black green mottled with brown."
+  },
+  {
+   "id": "portrait_scar_stopped",
+   "group": "portrait",
+   "who": "scar",
+   "state": "stopped",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "朝右低头，锤头杵在地上，两手压在锤柄上",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_scar_press（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "SCAR",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: stopped. He is turned toward the right of the frame, head bowed; the hammer head rests on the ground in front of him and both his hands are folded on top of the handle, his weight leaning on it. The heaviness has gone out of his shoulders. Light from the right, cool and soft. Light colour: cold grey-cyan light off water. Background: dark tar-black green mottled with brown."
+  },
+  {
+   "id": "portrait_scar_held",
+   "group": "portrait",
+   "who": "scar",
+   "state": "held",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "被压低的角度，侧脸贴近地面方向，一侧肩被一只别人的手按着（只画手），额上一道血痕",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_scar_press（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "SCAR",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: held down. Seen from close to the deck: he is pinned low, his cheek turned toward the planks, one eye looking up at the viewer; a large hand belonging to someone outside the frame presses down on his shoulder; his own hand lies open and empty, the hammer gone. A thin line of dried blood on his forehead. Restrained, not gory. Light from above, cold. Light colour: cold grey-cyan light off water. Background: dark tar-black green mottled with brown."
+  },
+  {
+   "id": "portrait_innkeeper_normal",
+   "group": "portrait",
+   "who": "innkeeper",
+   "state": "normal",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝左，前倾，斜眼看观者，在围裙上擦手",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "INNKEEPER",
+   "body": "State: normal, dry humour. Body three-quarters toward the left of the frame, leaning forward, she glances sideways at the viewer with a shrewd half-look while wiping her hands on her apron. Light from the left. Light colour: warm oil-lamp light. Background: dark earthen brown mottled with green."
+  },
+  {
+   "id": "portrait_innkeeper_rueful",
+   "group": "portrait",
+   "who": "innkeeper",
+   "state": "rueful",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，往下看，一手按在墙上（空白欠条的位置，画面外）",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_innkeeper_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "INNKEEPER",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: rueful. She faces the viewer, eyes lowered, one hand raised and pressed flat against a wall just outside the edge of the frame, as if pressing a nail home; her mouth is set and quiet. Light from the right. Light colour: warm oil-lamp light. Background: dark earthen brown mottled with green."
+  },
+  {
+   "id": "portrait_laocheng_dying",
+   "group": "portrait",
+   "who": "laocheng",
+   "state": "dying",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "躺着，头在枕上，眼闭，一只枯手搭在被沿",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "LAOCHENG",
+   "body": "State: dying, eyes closed. Seen from beside the bed, slightly from above: he lies with his head sunk in a grey pillow, eyes closed, mouth slightly open; one thin hand rests on the edge of the blanket. Light from the left. Light colour: weak, low oil-lamp light. Background: very dark brown-violet, mottled; a hint of a grey pillow and blanket edge is allowed."
+  },
+  {
+   "id": "portrait_laocheng_teaching",
+   "group": "portrait",
+   "who": "laocheng",
+   "state": "teaching",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "侧头朝右，眼睁开一线，嘴微张，一只手抬起一点像要抓人衣袖",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_laocheng_dying（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "LAOCHENG",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: teaching, speaking his last words. Still lying in bed, he has turned his head toward the right of the frame, eyes opened to a slit, lips parted mid-word; one thin hand is lifted a little off the blanket, fingers reaching as if to catch someone by the sleeve. Light from the right. Light colour: weak, low oil-lamp light. Background: very dark brown-violet, mottled; a hint of a grey pillow and blanket edge is allowed."
+  },
+  {
+   "id": "portrait_aman_normal",
+   "group": "portrait",
+   "who": "aman",
+   "state": "normal",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，笔直，直视，双手交叠",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "AMAN",
+   "body": "State: normal, listening as a witness. She faces the viewer squarely, back very straight, looking directly at the viewer; her hands are folded together in front of her. Light from the left. Light colour: hard cold pale morning light. Background: dark grey-green mottled with cold blue."
+  },
+  {
+   "id": "portrait_aman_sorrow",
+   "group": "portrait",
+   "who": "aman",
+   "state": "sorrow",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝左，往远处看，双手垂下",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_aman_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "AMAN",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: sorrow, an empty answer. Her body is turned three-quarters toward the left of the frame; she looks away into the distance past the viewer; her hands have come apart and hang at her sides. Her straight back has bent a little. Light from the left, fading. Light colour: hard cold pale morning light. Background: dark grey-green mottled with cold blue."
+  },
+  {
+   "id": "portrait_maqi_normal",
+   "group": "portrait",
+   "who": "maqi",
+   "state": "normal",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "三分之二朝右，歪头斜眼，短棍敲手心，似笑非笑",
+   "ref": "风格参考：通过的定样立绘。这是该人物的基准图，先画这张。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MAQI",
+   "body": "State: normal, taunting. Three-quarters toward the right of the frame, head cocked to one side, he eyes the viewer sideways with a sly half-grin showing the gap of his missing tooth; he taps the short cudgel against his open palm. Light from the right. Light colour: dirty sickly yellow-green light. Background: dark muddy brown-green, mottled."
+  },
+  {
+   "id": "portrait_maqi_caught",
+   "group": "portrait",
+   "who": "maqi",
+   "state": "caught",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1536",
+   "deliver": "768×960，不透明",
+   "crop": "保留上部 1024×1280",
+   "zh": "正面，笑停住，眉头一挑，短棍停在半空",
+   "ref": "风格参考：通过的定样立绘。人物参考：portrait_maqi_normal（同一张脸、发型、疤、衣物）。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "PORTRAIT2"
+   ],
+   "anchor": "MAQI",
+   "body": "Same person as the reference image: same face, same hair, same marks, same clothes. State: caught off guard. He faces the viewer, the grin stopped half-way, eyebrows lifted, eyes a little wider; the cudgel has stopped in mid-air above his palm. Light from the left. Light colour: dirty sickly yellow-green light. Background: dark muddy brown-green, mottled."
+  },
+  {
+   "id": "title_bg",
+   "group": "scene",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "裁切偏下：上去 40、下去 120。左上大片暗天留给游戏名，右侧留给菜单。裁成 1536×864",
+   "zh": "标题：四人背影走向河和渡船。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Title image. Dusk on a wide, slow northern river plain under a heavy low sky. A muddy cart track runs from the lower-left foreground toward the river in the middle distance, where one heavy flat-bottomed wooden ferry barge waits at a plank jetty. Four small travellers walk away from the viewer along the track, seen from behind, in the lower-left third:\n- {{YOU}}\n- {{VANI}}\n- {{MONK}}\n- {{KID}}\nThe upper-left 40% is a dark, heavy mass of cloud in violet, green-grey and brown, painted as one continuous moving sky, calm and empty for the title. A thin, muted ochre line of light lies low on the horizon at the left, dull, not a vivid sunset. Reeds and wet grass along the track as continuous masses. The right 40% is dark empty riverbank and dim sky, low detail."
+  },
+  {
+   "id": "scene_inn",
+   "group": "scene",
+   "priority": "P0",
+   "sample": true,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "驿站：木桁架墙上钉满空白欠条，老板娘按钉子。",
+   "ref": "定样，无参考图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Interior of a poor northern roadside inn on a grey wet morning. A low room with a timber-framed wall: dark oak posts and beams with panels of pale clay daub between them. On that wall, left of centre, dozens of small blank scraps of paper and parchment are nailed up in uneven rows, curling and yellowed, every one completely blank. In front of the wall stands the innkeeper, pressing a nail into one blank scrap with her thumb: {{INNKEEPER}}. On a heavy plank table at left-centre burns a small clay oil lamp, the one warm accent in the room, muted ochre-orange. Through an open plank door at the far left, a wooden signboard hangs from an iron bracket outside, painted only with a simple picture of a pillow; beyond it a muddy lane in the rain and a turf-roofed cottage. Cold grey daylight from the door, dirty green-brown shadows in the corners, a low beam across the top. The right 40% is a dim plank wall, a bench and an earthen floor in shadow, low detail."
+  },
+  {
+   "id": "scene_backroom",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "序：老秤床前，四人俯身听。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Night, the cramped back room of a poor northern inn: low timber-framed walls of dark posts and clay daub, a low beamed ceiling. On the left, a dying old man lies in a low wooden box bed under a grey wool blanket: {{LAOCHENG}}. On the wall above the bed hangs his steelyard balance from a nail: a plain iron beam with a hook, its sliding counterweight missing, no marks on the beam. A single small clay oil lamp on a stool beside the bed is the only light, muted ochre-orange. Four people lean in around the bed, small in the frame, faces only rough strokes:\n- {{YOU}}, bending down with his ear to the old man's mouth\n- {{VANI}}\n- {{MONK}}\n- {{KID}}, standing half behind the others near the door\nHeavy dirty shadows of brown, green and violet. The right 40% is a dark plank wall and a closed plank door in shadow, low detail."
+  },
+  {
+   "id": "scene_road",
+   "group": "scene",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。不画人。裁成 1536×864",
+   "zh": "路上：凹陷的泥路岔口，空白路牌。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "A sunken muddy lane between low earth banks and dry-stone field walls under a heavy overcast northern sky, no people. At left-centre the lane forks; at the fork stands a leaning wooden signpost with three arms, every board completely blank and bleached pale, the one light accent of the image. Deep cart ruts and long puddles reflecting the grey sky, dead brown grass and heather bent by the wind as continuous masses, a single bare wind-bent tree on the bank. The sky is one continuous mass of low moving cloud. The right 40% is the lane receding into grey-brown moor and mist, low detail."
+  },
+  {
+   "id": "scene_ditch",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "泥沟：积水的沟，麻七蹲在土坎上，两个刀手涉水走来。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "A flooded gully between steep grassy banks under a dark rain sky. Brown water lies along the whole gully floor as one long continuous sheet, rain-dimpled. On the left bank a man crouches, watching the viewer: {{MAQI}}. Further down the gully, two rough men in dark oilcloth wade toward the viewer with short knives and cudgels. Tall wet reeds and grass on the banks bend in the wind as continuous masses. The right 40% is the empty gully and its far bank fading into rain, low detail."
+  },
+  {
+   "id": "scene_campfire",
+   "group": "scene",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。两夜共用。裁成 1536×864",
+   "zh": "第一夜：荒野篝火，四人围坐。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Night on open northern heath. A small campfire burns on bare ground at left-centre, the only light source, a warm muted ochre-orange core, the flames painted as one continuous mass. Four travellers sit around it, small in the frame, lit from below, their far sides sinking into darkness:\n- {{YOU}}, sitting on the near side, seen partly from behind\n- {{VANI}}, sitting nearest the dark with the long knife across her knees\n- {{MONK}}, sitting upright, working the knots of his cord\n- {{KID}}, curled up between the big woman and the fire\nFaces are only a few rough strokes. Around them a deep dirty darkness of green, violet and brown, heather and one low boulder in silhouette; smoke rising as one continuous soft mass. The right 40% is almost dark: faint ground and night sky, low detail."
+  },
+  {
+   "id": "scene_campfire_rock",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "第二夜：巨石下的火，四人，一人站在火光边上。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Night. A campfire built in the shelter of a huge dark boulder at left, the firelight thrown up across the rough rock face in muted ochre-orange. Four travellers sit close to the fire, small in the frame, faces only rough strokes:\n- {{YOU}}\n- {{VANI}}\n- {{MONK}}, standing a little apart at the edge of the light\n- {{KID}}\nBeyond the boulder a deep dirty darkness of green, violet and brown; smoke and the fire as continuous masses. The right 40% is dark ground and night sky, low detail."
+  },
+  {
+   "id": "scene_campfire_rock_empty",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。构图、视角、石头和火的位置与 scene_campfire_rock 完全一致，只是没有人。以 scene_campfire_rock 作参考图。裁成 1536×864",
+   "zh": "第二夜空景：同一块巨石和火，没有人，只有铺盖卷和布袋。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Exactly the same place, viewpoint and composition as the reference image: the campfire in the shelter of a huge dark boulder at left, the firelight thrown across the rock face in muted ochre-orange. Nobody is there. By the fire lie a rolled bedroll tied with leather straps and a dark cloth sack. Smoke and fire as continuous masses. Deep dirty darkness of green, violet and brown beyond. The right 40% is dark ground and night sky, low detail."
+  },
+  {
+   "id": "scene_morning",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "第一天清晨：路边，货郎站着递出一个小木盒。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Dawn at the edge of a muddy country lane, cold grey-blue light, frost on dead grass and heather. At left-centre a travelling pedlar stands beside a tall wooden carrying frame he has set down, loaded with bundles of cloth, coils of rope and small wooden boxes; he is a lean bearded man in a hooded brown wool cloak and leather boots, holding out a small round wooden salve box. A thin line of smoke rises from last night's dead fire. The one light accent is the first pale light on the wet lane. The sky is one continuous mass of thin cloud and mist. The right 40% is the empty lane and grey fields fading into mist, low detail."
+  },
+  {
+   "id": "scene_slope",
+   "group": "scene",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "石坡：一排无字立石，坡顶弓手，妇人跪在石前。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "A bleak northern hillside on an overcast afternoon. A narrow stony path climbs from the lower left toward the upper left. Along the slope stands a row of rough upright standing stones of different heights, their faces worn completely smooth and blank, no carving of any kind; the nearest stone catches a pale highlight. At the top of the slope, small dark silhouettes of three archers with longbows against a strip of pale, sickly yellow-grey sky. Halfway up, a tiny woman in a dark shawl kneels before one of the stones. Wind-bent grass and heather as continuous masses, low cloud as one continuous mass. The right 40% is bare grey slope falling away into fog, low detail."
+  },
+  {
+   "id": "scene_soup",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "汤摊：河边木板棚，三脚架吊铁锅，长凳上坐着等船的人。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Early morning on a northern riverbank near a ferry landing. At left-centre, a poor soup stall: a lean-to of rough planks with a turf roof, an iron cauldron hanging from a tripod over an open fire, thick white steam rising as one continuous mass, a few wooden bowls on a plank. Two or three waiting travellers in hooded wool cloaks sit hunched on a bench with bowls. No banners, no flags, no signs. The one warm accent is the fire under the cauldron, muted ochre. Cold grey-blue light on the river behind, the water as one continuous mass. The right 40% is the misty river and the far bank, low detail."
+  },
+  {
+   "id": "scene_ferry",
+   "group": "scene",
+   "priority": "P0",
+   "sample": true,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "渡口：疤脸站在渡船上，低日逆光。",
+   "ref": "定样，无参考图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Dusk at a wide, slow northern river under a low grey sky. On the left, a rough jetty of grey weathered planks and thick posts, and one heavy flat-bottomed wooden ferry barge moored by thick tarred ropes. Standing on the barge, facing the viewer, the sledgehammer hanging from one hand: {{SCAR}}. Two heavy boatmen in dark oilcloth with long boat hooks stand behind him. The low sun sits behind thick cloud near the horizon at the left: a dull, muted ochre-orange glow, not a vivid sunset, reflected as one broad continuous band on the water; the rest of the water is grey-green and slate, painted in long, uneven, continuous strokes. On the far bank, faint small silhouettes of people waiting, and low turf-roofed huts. Mist lies over the water as one soft continuous mass. The right 40% is open dark water and the far bank in shadow, low detail."
+  },
+  {
+   "id": "scene_end_shore",
+   "group": "scene",
+   "priority": "P0",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。所有过了河、疤脸停手的结尾共用。裁成 1536×864",
+   "zh": "结尾北岸：阿满站在岸上，渡船刚靠岸，山上破修院。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Early morning on the north bank of a wide river, cold pale light. At left, a muddy landing where the heavy flat ferry barge has just pulled in, ropes slack in the water. On the bank stands an old woman, waiting, hands folded, small in the frame: {{AMAN}}. Behind her a low dry-stone wall and, on a hill, the broken grey stone walls of a ruined monastery with one plain round-arched doorway and a squat square bell tower without a roof; no gate tower, no upturned eaves, no inscriptions. Cold grey-blue light on the water and wet mud. Mist over the river as one continuous mass. The right 40% is river mist and pale water, low detail."
+  },
+  {
+   "id": "scene_end_held",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "结尾·制住：南岸码头，疤脸被按在船板上，锤子踢开，远处北岸山上小小的阿满。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Grey dusk at the south bank. At left, the heavy flat ferry barge moored at a plank jetty. On its deck, seen from a little distance, a heavyset man in a tar-blackened coat is pinned face-down by another kneeling man pressing on his shoulders; the iron sledgehammer lies kicked away at the edge of the deck. The pinned man: {{SCAR}}. Across the water, very small on the far hill, the upright figure of an old woman in a pale head-cloth stands watching. The river is one continuous mass of dark green-grey water with a cold band of light. The right 40% is open dark water and the far bank in mist, low detail."
+  },
+  {
+   "id": "scene_end_sail",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "结尾·独航：雾里疤脸独自撑船离开，近处空码头。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "A misty grey morning on a wide river. In the foreground at lower left, an empty plank jetty with a slack mooring rope trailing into the water. In the middle distance, left of centre, the heavy flat ferry barge moves away, poled by one man alone, his back to the viewer, leaning on a long pole: {{SCAR}}. Reeds along the near bank. Water and mist as continuous masses. The right 40% is open grey water and mist, low detail."
+  },
+  {
+   "id": "scene_end_night",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "结尾·没过河：夜，南岸空码头和渡船，对岸一点灯火。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Night at a wide river, seen from the south bank. At left, an empty plank jetty and the moored ferry barge, dark and still, nobody on it. Across the water on the far bank, a few small warm lamp lights, muted ochre points, reflected as broken streaks on the black water; the water is one continuous mass. Low cloud overhead, deep dirty darkness of green, violet and brown. The right 40% is black water and night sky, low detail."
+  },
+  {
+   "id": "scene_end_deck",
+   "group": "scene",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1536×1024",
+   "deliver": "1920×1080，不透明",
+   "crop": "居中裁切。裁成 1536×864",
+   "zh": "结尾·疤脸死了：渡船板上一个人仰躺不动，锤子在一旁。",
+   "ref": "风格参考：通过的定样 scene_ferry、scene_inn。人物参考：图中出现的人用其立绘基准图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "SCENE2"
+   ],
+   "body": "Grey dusk. The heavy flat ferry barge is moored at a plank jetty at left. On its deck, seen from a distance, a heavyset man in a tar-blackened coat lies still on his back, small in the frame, face not visible; the iron sledgehammer lies apart from him on the planks. A dark stain on the wet wood, not graphic. No other people. A cold grey band of light on the water beside the barge; the river is one continuous mass. The right 40% is dark open water and fog, low detail."
+  },
+  {
+   "id": "icon_coin",
+   "group": "icon",
+   "priority": "P1",
+   "sample": true,
+   "raw": "1024×1024",
+   "deliver": "128×128，透明",
+   "crop": "不裁",
+   "zh": "定样。一枚无孔无字的锤打铜片。",
+   "ref": "定样，无参考图。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "ICON2"
+   ],
+   "body": "One crude hand-hammered copper coin: a roughly round, slightly uneven flat disc with an irregular edge, NO hole of any kind in it, its face completely smooth and blank, dull brown copper with green patina in the low spots and one warm ochre highlight on the raised rim. Painted in a few broad strokes."
+  },
+  {
+   "id": "icon_knot",
+   "group": "icon",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1024",
+   "deliver": "128×128，透明",
+   "crop": "不裁",
+   "zh": "绳结账：一段打满结的黑粗绳。",
+   "ref": "风格参考：通过的定样 icon_coin。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "ICON2"
+   ],
+   "body": "A short length of thick black cord tied with a row of five knots of different sizes, loosely curled in an S shape, the frayed ends showing, a cold grey-green highlight along its top. Painted in a few broad strokes, not finely rendered fibres."
+  },
+  {
+   "id": "icon_weight",
+   "group": "icon",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1024",
+   "deliver": "128×128，透明",
+   "crop": "不裁",
+   "zh": "秤砣：铁铸钟形秤锤，顶上一个环，底沿磕掉一角，正面朝向观者。",
+   "ref": "风格参考：通过的定样 icon_coin。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "ICON2"
+   ],
+   "body": "One old cast-iron steelyard counterweight: a heavy pear-shaped or bell-shaped weight with a small iron ring on top, one corner of its base clearly chipped off and facing the viewer, its surface completely blank with no marks, dark rusty iron with one warm ochre highlight. Painted in a few broad strokes."
+  },
+  {
+   "id": "icon_pact",
+   "group": "icon",
+   "priority": "P1",
+   "sample": false,
+   "raw": "1024×1024",
+   "deliver": "128×128，透明",
+   "crop": "不裁",
+   "zh": "约定：火光里两只握着的手。",
+   "ref": "风格参考：通过的定样 icon_coin。",
+   "parts": [
+    "STYLE2",
+    "AVOID2",
+    "NOTEXT",
+    "ICON2"
+   ],
+   "body": "Two rough, weathered hands clasped firmly in a handshake, seen close, lit from below by muted ochre-orange firelight, the wrists disappearing into shadow and plain wool sleeves. No rings, no bracelets, no bindings. Painted in a few broad strokes."
+  }
+ ]
+}

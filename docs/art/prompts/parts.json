@@ -1,0 +1,58 @@
+{
+ "_说明": "重画提示词的共用段和人物锚点。改这里，再跑 py -3 tools/art/build_prompts.py，docs/art/prompts-v2.md 里所有提示词一起更新。",
+ "blocks": {
+  "STYLE2": "Painted in one consistent manner: loose, broad, confident impasto oil painting on coarse canvas. Large flat brush and palette-knife strokes, the smallest stroke no narrower than about one sixtieth of the image's short side; forms simplified into a few big planes, a face built from roughly six to twelve distinct patches of colour; strokes follow the form and vary in length and direction. Expressionist distortion of shape and colour, used to characterise people. Dirty, restrained colour: shadows mixed from deep green, violet and brown, never pure black; midtones of mud grey, moss grey, ochre and slate; saturation kept low everywhere except one small glaring accent. One single key light from one side, coloured shadows, no glow. Edges lost in the shadows, only one or two sharp edges at the focal point. Bold omission: unimportant areas left as a few big strokes.",
+  "AVOID2": "Avoid: fine detailed realism, individual hair strands, skin pores, fabric weave texture; smooth digital airbrush; anime or manga faces (big eyes, tiny nose, pointed chin, glossy highlights); cel shading; 3D render; photograph; photo with an oil-paint filter; watercolour; pixel art; flat vector; clean line art; regular rows of identical zigzag, sawtooth or fish-scale strokes; neon or oversaturated sunset orange and red; rim light, bloom, lens flare, glow. Avoid any East Asian or Chinese cultural markers: square-holed coins, topknots or long hair tied up on men, crossed-collar wrap robes with wide sleeves, wrist and shin bindings, straw sandals, broad curved sabres or wuxia sword poses, hanging cloth shop banners, pagoda or city-gate towers, upturned eaves and roof tiles, squatting street vendors with clay jars. Also avoid fairy-tale villages, knights in plate armour, heraldry, Viking-film costumes and horned helmets, Gothic cathedrals, pirates. No border, no frame, no signature, no watermark.",
+  "NOTEXT": "Absolutely no text anywhere in the image: no letters, no numbers, no runes, no symbols, no glyph-like strokes, no inscriptions, no carvings that look like writing, no seals, no heraldry, no logos. Every sign, paper, stone, board, scale beam and coin is completely blank.",
+  "PORTRAIT2": "Vertical half-length portrait from the waist up, showing the hands and the objects the person carries. Top of the head about 6% below the top edge; the face, from hairline to chin, takes about a quarter of the image height, so it stays readable when the picture is shown very small. One key light from the side the face is turned to; the other side sinks into an opaque, mottled, dark painted background with no environment. Restrained expression carried by posture, gaze, shoulders and hands: no laughing, no crying, no shouting, no posing for the viewer.",
+  "SCENE2": "Wide landscape composition, eye-level view, as if standing at the roadside. Keep every figure, every face, the brightest light and every key object inside the left 55% of the image. The right 40% of the image is a quiet, darker, low-detail area of sky, water, ground, wall or shadow, with no faces and no bright light, because an interface panel will cover it. Leave about 8% calm margin at the top and the bottom. Large areas of water, cloud, fire, mist and grass are painted as whole, continuous masses, not broken into small pieces. Figures are small, under 40% of the image height, readable by body shape, clothing colour and the objects they carry.",
+  "ICON2": "A single object, centred, filling about 70% of a square canvas, seen slightly from above, painted with the same broad loose impasto strokes as a full painting (strokes large relative to the object, not finely rendered). One key light from the upper left. Transparent background if possible, otherwise a flat plain #808080 grey background. Nothing else in the image."
+ },
+ "anchors": {
+  "YOU": {
+   "title": "你 `you`（主色灰蓝 `#ACADC1`）",
+   "zh": "四十出头的男人，中等个子，长而窄的风霜脸，颧骨下陷，眼皮重，浅灰蓝眼睛；灰褐短发乱而不长、两鬓发白，修短的花白胡子；褪色灰蓝羊毛兜帽围巾裹住脖子，褐色粗羊毛短外衣，斜挎一卷用皮带捆的铺盖包袱。",
+   "en": "YOU: a man in his early forties, medium height and lean, with a long narrow weathered face, hollow cheeks, heavy eyelids over pale grey-blue eyes, short untidy ash-brown hair greying at the temples, and a short grey-flecked beard; he wears a faded grey-blue wool hood-and-cowl wrapped around his neck and shoulders, a brown coarse wool tunic belted with plain leather, and a rolled bedroll bundle tied with leather straps slung across his back, its strap crossing his chest."
+  },
+  "VANI": {
+   "title": "瓦妮 `vani`（主色锈红 `#C77E5B`）",
+   "zh": "三十出头的女人，全队最高最壮，宽肩，方下巴，宽颧骨，风吹皴红的皮肤带雀斑，鼻梁断过，左眉一道细旧疤；暗麦色短发剪得参差；锈红垫衣（厚缝棉的军外衣，前襟系带）外套磨旧的皮背心；左腰一把直背单刃长刀（皮鞘），腰带上一只分两格的皮钱袋。",
+   "en": "VANI: a big broad-shouldered woman in her early thirties, the tallest and heaviest of the group, with a square jaw, wide cheekbones, wind-chapped ruddy skin with freckles, a nose once broken, a thin old scar cutting through her left eyebrow, and short, roughly cropped dark-blond hair; she wears a rust-red quilted padded soldier's coat laced at the front, under a scuffed dark leather jerkin, a heavy straight-backed single-edged long knife in a plain leather scabbard on her left hip, and a leather purse divided into two separate pouches on her belt."
+  },
+  "MONK": {
+   "title": "埃德蒙修士 `monk`（主色灰青 `#91B8AE`）",
+   "zh": "五十岁上下，高瘦微驼，长而削的脸，高鹰钩鼻，深陷的淡灰眼睛，剃过的头长出灰茬，下巴灰茬，面颊凹；没染的灰褐粗羊毛修士袍，兜帽搭在肩上，麻绳腰带；左手腕到小臂缠着一条打满大小绳结的黑粗绳；腰间布袋里露出小石臼和木杵；手指染着草药的青褐色。",
+   "en": "MONK: a thin, tall, slightly stooped man of about fifty, with a long gaunt face, a high hooked nose, deep-set pale grey eyes, a shaved head with grey stubble growing back, grey stubble on his jaw and hollow cheeks; he wears a coarse undyed grey-brown wool monk's habit with the hood down on his shoulders and a plain hemp rope belt, a long black cord tied with many knots of different sizes wound around his left wrist and forearm, and a cloth pouch at his belt from which a small stone mortar and wooden pestle show; his fingertips are stained green-brown by herbs."
+  },
+  "KID": {
+   "title": "小柯 `kid`（主色芥黄 `#DBB562`）",
+   "zh": "十四岁的男孩，比同龄人小而瘦，窄脸尖下巴带雀斑，大而警惕的榛色眼睛，脏的红褐头发剪得参差，门牙缺一角；过大的芥黄补丁羊毛外衣，袖子长过手；里面亚麻衬衣扣好，绳子当腰带，打补丁的羊毛裤袜，旧皮鞋；腰间插一根小铁锥；一只手常按在胸口（那里藏着东西）。是普通孩子的样子，衣着完整。",
+   "en": "KID: an ordinary fourteen-year-old boy, small and thin for his age, with a narrow freckled face, a pointed chin, large wary hazel eyes, messy unevenly cut dirty red-brown hair and a small chipped front tooth; he wears a patched mustard-yellow wool coat far too big for him with sleeves hanging past his hands, a buttoned linen shirt underneath, a rope for a belt, patched wool hose and worn leather shoes, with a small iron awl tucked in the rope belt; one hand is often pressed flat against his chest, where something is hidden. Fully and decently clothed."
+  },
+  "SCAR": {
+   "title": "疤脸 `scar`（无界面主色，画面里偏焦油黑和冷青）",
+   "zh": "三十五岁上下，粗壮，脖子粗，宽而平的脸，深色短平头，风吹得发红的皮肤，小而淡的眼睛总像在数人；一道长长的白疤从右太阳穴斜过右脸颊到下颌；胡茬；焦油染黑的帆布油衣，里面无袖皮背心，粗壮的光小臂，一把大铁锤。是撑渡船的，不是海盗。",
+   "en": "SCAR: a heavyset ferryman in his mid-thirties, with a thick neck, a broad flat face, close-cropped dark hair, wind-reddened skin, stubble, and small pale watchful eyes that seem to be counting the people in front of him; a long pale scar runs from his right temple diagonally across his right cheek to the jaw; he wears a tar-blackened canvas oilcloth coat over a sleeveless leather vest, his thick forearms bare, and carries a heavy iron sledgehammer."
+  },
+  "INNKEEPER": {
+   "title": "老板娘 `innkeeper`",
+   "zh": "四十大几，敦实，圆脸通红，小而精明的眼睛，花白褐发拢在亚麻头巾里，袖子卷起，褐色羊毛裙外系一条脏亚麻围裙。",
+   "en": "INNKEEPER: a stout woman in her late forties, with a round flushed face, small shrewd eyes and greying brown hair tucked under a linen kerchief, sleeves rolled up, a stained linen apron over a brown wool dress."
+  },
+  "LAOCHENG": {
+   "title": "老秤 `laocheng`",
+   "zh": "很老很瘦，长而凹的脸，稀疏白发白须，浑浊的眼睛；旧灰羊毛衣。他的秤是西式提杆秤，杆上无刻度。",
+   "en": "LAOCHENG: a very old, very thin man with a long sunken face, sparse white hair and a thin white beard, deep lines and cloudy pale eyes, in a worn grey wool shirt."
+  },
+  "AMAN": {
+   "title": "阿满 `aman`",
+   "zh": "七十来岁，长脸和她哥哥一样，皱纹深，白发裹在白亚麻头巾里，背挺直，深色素羊毛斗篷，目光沉稳而硬。",
+   "en": "AMAN: an old woman in her seventies with a long face and deep lines like her late brother, white hair wrapped in a white linen head-cloth, a very straight back, a plain dark wool cloak, and a calm, hard, attentive gaze."
+  },
+  "MAQI": {
+   "title": "麻七 `maqi`",
+   "zh": "四十来岁，精瘦，麻子窄脸，似笑非笑、缺一颗犬齿，油腻的深色头发到肩、用布条随手一扎，焦油油衣，腰挂短刀，手里一根短棍。",
+   "en": "MAQI: a wiry man in his forties with a narrow pockmarked face, a sly half-grin missing one canine tooth, greasy dark shoulder-length hair held back with a rag, a tar-stained oilcloth coat, a short knife at his belt and a short cudgel in his hand."
+  }
+ }
+}

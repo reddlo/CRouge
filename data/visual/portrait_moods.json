@@ -1,0 +1,2059 @@
+{
+ "_说明": "对白到立绘状态的对照表。键是 lines.json 的「键#下标」（下标从 0 数，对应该键数组里的第几行）；text 是当时的原文，用来发现对白改了。who 是行首说话人（{who} 表示运行时代入的四名主要人物之一）。mood 是该句用的状态；null 表示这个说话人没有立绘。查不到、或状态不在该人的 states 里，一律回退到 default。战斗伤势优先于这里（见 battle）。检查：py -3 tools/art/check_portrait_moods.py",
+ "version": 1,
+ "file_pattern": "portrait_{id}_{state}",
+ "people": {
+  "你": {
+   "id": "you",
+   "default": "normal",
+   "states": [
+    "normal",
+    "wary",
+    "guilty",
+    "hard",
+    "hurt",
+    "down"
+   ]
+  },
+  "瓦妮": {
+   "id": "vani",
+   "default": "normal",
+   "states": [
+    "normal",
+    "wary",
+    "shaken",
+    "hard",
+    "hurt",
+    "down"
+   ]
+  },
+  "修士": {
+   "id": "monk",
+   "default": "normal",
+   "states": [
+    "normal",
+    "wary",
+    "shaken",
+    "hard",
+    "hurt",
+    "down"
+   ]
+  },
+  "小柯": {
+   "id": "kid",
+   "default": "normal",
+   "states": [
+    "normal",
+    "wary",
+    "shaken",
+    "hard",
+    "hurt",
+    "down"
+   ]
+  },
+  "疤脸": {
+   "id": "scar",
+   "default": "press",
+   "states": [
+    "press",
+    "struck",
+    "stopped",
+    "held"
+   ]
+  },
+  "老板娘": {
+   "id": "innkeeper",
+   "default": "normal",
+   "states": [
+    "normal",
+    "rueful"
+   ]
+  },
+  "老秤": {
+   "id": "laocheng",
+   "default": "dying",
+   "states": [
+    "dying",
+    "teaching"
+   ]
+  },
+  "阿满": {
+   "id": "aman",
+   "default": "normal",
+   "states": [
+    "normal",
+    "sorrow"
+   ]
+  },
+  "麻七": {
+   "id": "maqi",
+   "default": "normal",
+   "states": [
+    "normal",
+    "caught"
+   ]
+  }
+ },
+ "battle": {
+  "_说明": "战斗伤势优先于对白情绪：本场 wound 为 HURT(1) 用 hurt，DOWN(2) 用 down；永久离队的人顶栏用 down 去色。只对有 hurt/down 状态的四名主要人物生效。",
+  "hurt": "hurt",
+  "down": "down"
+ },
+ "crop": {
+  "_说明": "小图（顶栏、对白里的缩略图、战斗卡）从 768×960 原图里裁的区域 [x, y, w, h]，宽高比 4:5，框住头和肩。没有写的图用 default。新图交付时由出图的人量好填进 images。",
+  "default": [
+   144,
+   0,
+   480,
+   600
+  ],
+  "images": {}
+ },
+ "lines": {
+  "pro.1#3": {
+   "who": "老秤",
+   "mood": "teaching",
+   "text": "老秤：一个人背，会改。四个人背，改了就对不上。"
+  },
+  "pro.1#4": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：那我们要是都改呢？"
+  },
+  "pro.1#5": {
+   "who": "老秤",
+   "mood": "teaching",
+   "text": "老秤：（想了想）那你们得先商量好。你们四个，商量得好吗？"
+  },
+  "inn.weight#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：那杆秤没砣不成秤。谁看见了？"
+  },
+  "inn.bread#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：一块今天吃，一块明天吃。"
+  },
+  "inn.wall#1": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：这张是疤脸的。"
+  },
+  "inn.wall#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：上面什么都没有。"
+  },
+  "inn.wall#3": {
+   "who": "老板娘",
+   "mood": "rueful",
+   "text": "老板娘：所以老秤年年来，站这儿说一遍。（把钉子按紧）今年没人说了。"
+  },
+  "inn.room#1": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：修士每年这时候来，跟老秤在这屋里说一会儿话，出来就去找北边的脚夫。"
+  },
+  "inn.room#3": {
+   "who": "老板娘",
+   "mood": "rueful",
+   "text": "老板娘：这床小。疤脸那会儿睡它，腿都伸不直……"
+  },
+  "inn.porter#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：北边那趟脚夫后天走。坐的也是疤脸的船，给钱就渡。"
+  },
+  "inn.porter#1": {
+   "who": "你",
+   "mood": "wary",
+   "text": "你：那船是疤脸的？"
+  },
+  "inn.porter#2": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：老秤说是他借出去的。借给谁，他没说，我也没问。"
+  },
+  "inn.porter#4": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：脚夫们背地里笑他。疤脸守了这么多年船，自己一回河都没过过。"
+  },
+  "road.lost#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（把布包重新系好）谁拿的，晚上来跟我说。"
+  },
+  "road.lost#2": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：说什么？"
+  },
+  "road.lost#3": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：说你拿了。"
+  },
+  "road.bread.2#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你没拿。"
+  },
+  "tell.kid_cross#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：你问过三遍了。"
+  },
+  "tell.kid_wait#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：到了渡口，我在这边等你们。"
+  },
+  "tell.kid_wait#1": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：（看了他一眼）你不是最怕被丢下？"
+  },
+  "tell.kid_wait#2": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：我说的是等。"
+  },
+  "ditch.maqi#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：哟，是你。"
+  },
+  "ditch.maqi#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：老头的话，我们听说了。船是疤脸哥花钱买的。老秤说借就是借？十年前咱俩说卖，不也成了卖。"
+  },
+  "ditch.maqi#3": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：（冲你笑）你没跟他们说过？河湾那块地。"
+  },
+  "ditch.g1.after#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（没退）就这点力气。"
+  },
+  "ditch.g2.after#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：十年前你就站不稳。"
+  },
+  "ditch.g3.after#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……我没事。"
+  },
+  "ditch.end#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：到了渡口，疤脸哥数着你们呢。"
+  },
+  "ditch.after#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：（按着胳膊）你看见我了。"
+  },
+  "ditch.after#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：看见了。"
+  },
+  "ditch.after#3": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：那你——"
+  },
+  "ditch.after#4": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：账没清。"
+  },
+  "ditch.after#5": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：（擦着刀）这条沟，路是谁挑的？"
+  },
+  "n1.past.ask#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：麻七说的那回，是怎么回事？"
+  },
+  "n1.past.true#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我听见了。"
+  },
+  "n1.past.true#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（往火里添了根柴）收了几个？"
+  },
+  "n1.past.half#0": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：我记下了。"
+  },
+  "n1.past.lie#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：认错人了。（往火里添了根柴）行。"
+  },
+  "n1.hook#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三在的时候，挨刀的人身边总有人。"
+  },
+  "n1.vani_bread3#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：面包的事，你装没看见。（看着你）那条沟的路是谁挑的，你也装没看见？"
+  },
+  "a.vani.jisan#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：我们队里的。"
+  },
+  "a.vani.jisan#2": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：他们说他跑了。"
+  },
+  "a.vani.sleep.1#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：风从那边来。"
+  },
+  "a.vani.sleep.2#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：（刀在膝上转了半圈）有人冲我喊过这句。"
+  },
+  "a.vani.sleep.2#2": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：那天我背着季三的儿子。队长喊，把那孩子留下。我就放下了。季三回头去护，那一刀本来是砍我的。"
+  },
+  "a.vani.carry#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：那天我背着季三的儿子。队长喊，把那孩子留下。我就放下了。"
+  },
+  "a.vani.carry#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三回头去护，那一刀本来是砍我的。"
+  },
+  "a.monk.number#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：他听过我的数。现在没人听过了。"
+  },
+  "a.monk.owe.ask#0": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：你要我当着谁说？"
+  },
+  "a.monk.owe#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：字褪那晚，我管着济贫箱。账册一白，我拿了箱里的钱走了。"
+  },
+  "a.monk.owe#1": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：修院说我去朝圣。修院是这么说的。"
+  },
+  "a.monk.owe.all#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：一箱穷人。"
+  },
+  "a.kid.route.deny#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：谁知道。路牌又没字。"
+  },
+  "a.kid.route.lie#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：麻七指的。他跟疤脸是一伙的，你又不是不知道。"
+  },
+  "a.kid.route.tell#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：（声音很低）是我。老头死那晚，疤脸的人在灶房喝酒，问我你们明天走哪条路。我说了。他答应给我一个船位。"
+  },
+  "a.kid.route.tell#2": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：他说只是拦下来问问。"
+  },
+  "a.kid.route.tell#3": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……别跟她说。对吧？"
+  },
+  "react.vani.V2#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：这个名字，我没跟你说过。"
+  },
+  "react.vani.V3#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：……谁跟你说的。"
+  },
+  "react.monk.E3#0": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：这个你也知道。"
+  },
+  "react.monk.E2#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：是。"
+  },
+  "react.monk.E2#1": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：这事我只当着一个人说过。他死了。你从哪儿听的？"
+  },
+  "react.monk.E2#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：北边的人嘴快。我记下了。"
+  },
+  "react.kid.K1#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：谁说的？（看向瓦妮）她说的？……没有的事。"
+  },
+  "react.kid.K1#2": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：面包是我拿的。行了吧。"
+  },
+  "react.kid.K3#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：什么秤砣？"
+  },
+  "say.vani_block_kid#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：挡可以。小柯被盯上，我挡一回。挡完他欠我一条命。"
+  },
+  "say.vani_pull_kid#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：拽一把可以。小柯被盯上，我把他拽开，就一回。他欠我一条命。"
+  },
+  "say.vani_pull_kid#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：拽开他，那一下就落到旁边的人身上。你想好落在谁头上。"
+  },
+  "say.vani_block_you#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：你被盯上，我挡一回。挡完你欠我一条命。这句不加，我不站过去。"
+  },
+  "say.vani_jisan#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：（看了小柯一眼）小柯被盯上，我挡一回。这条命，记在季三头上。"
+  },
+  "say.vani_n4#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：他要是往那边走一步，我就把他拽回来。就一回。"
+  },
+  "say.vani_n4#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：拽回来，那一锤就落到旁边的人身上。你想好。"
+  },
+  "say.monk_heal_vani#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：她挨了，我给她包。"
+  },
+  "say.monk_heal_you#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你挨了，我给你包。"
+  },
+  "say.monk_heal_kid#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：他挨了，我给他包。"
+  },
+  "say.monk_block_kid#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：他被盯上，下回我挡。"
+  },
+  "say.monk_listen#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你替老秤听着。往后你挨了，我先给你包。"
+  },
+  "say.monk_listen_liar#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：你说过一回假的。所以知道那有多重。"
+  },
+  "say.monk_listen_liar#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你替老秤听着。往后你挨了，我先给你包。"
+  },
+  "say.kid_block_vani#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：她要是被盯上，我挡一回。你看着就行，别帮。"
+  },
+  "say.kid_block_you#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：你被盯上，下回我挡。你先说的，对吧？"
+  },
+  "say.kid_stab_for_you#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：谁打你，我捅谁。往后都算。"
+  },
+  "say.kid_stab_named#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：他点我名的时候，我先捅他。"
+  },
+  "refuse.kid_rear#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：断后就是留下。我不留。"
+  },
+  "refuse.vani_sold_self#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：他自己认的，这个我记着。可挡，我不挡了。"
+  },
+  "refuse.monk_debt#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：账没清。我不给欠账的人出手。"
+  },
+  "refuse.monk_debt_you#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：你说的那件事，我在绳上打了个结。结没解，我不给你出手。"
+  },
+  "refuse.kid_grudge#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：她在坡上看见我了。我也看见她了。"
+  },
+  "refuse.ignore#0": {
+   "who": "{who}",
+   "mood": "hard",
+   "text": "{who}：我说过的话，不收回。"
+  },
+  "say.pay#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（解开一个结）清了。"
+  },
+  "say.pay#2": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：我又没让他还。"
+  },
+  "say.pay#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我听见了。"
+  },
+  "say.withdraw#0": {
+   "who": "{who}",
+   "mood": "normal",
+   "text": "{who}：行。当着你说的，当着你收。"
+  },
+  "say.confess#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：路是我指的。"
+  },
+  "say.confess#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：（刀没停，接着擦）你自己说的。这个我记着。"
+  },
+  "say.confess#3": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：记着干嘛？"
+  },
+  "say.confess#4": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：记着你不是什么都瞒。"
+  },
+  "res.monk.debt.good#1": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：……我以为是说我。现在不是了。"
+  },
+  "res.monk.debt.good#2": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：到了渡口，我来说。"
+  },
+  "res.monk.debt.bad#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我听见了。"
+  },
+  "res.vani.stay.good#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：我以为老秤要我丢下他。"
+  },
+  "res.vani.stay.good#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：到了渡口，我来说。"
+  },
+  "res.vani.stay.bad#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：那你看着他。"
+  },
+  "res.vani.go.good#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：（看着来路）你走我后面？"
+  },
+  "res.vani.go.good#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……我当是说我。到了渡口，我来说。"
+  },
+  "res.vani.v2#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：……他没逃。"
+  },
+  "res.vani.v2#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：到了渡口，我来说。"
+  },
+  "res.vani.miss#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：说完了？"
+  },
+  "res.kid.stay.good#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：（扒灰的树枝停了）不扣人？"
+  },
+  "res.kid.stay.good#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：我还以为要扣我！到了渡口，我来说。"
+  },
+  "res.kid.stay.bad#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：什么东西？我什么都没拿。"
+  },
+  "res.kid.go.good#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：那就是说我。"
+  },
+  "res.kid.go.good#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：反正我也要过。到了渡口，我也说。"
+  },
+  "res.kid.go.bad#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：那说谁？说你？"
+  },
+  "res.kid.miss#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：你说什么呢。"
+  },
+  "slope.tian#2": {
+   "who": "田家的儿子",
+   "mood": null,
+   "text": "田家的儿子：胡家给了你几个铜子？我家那块地，就值你几个铜子？"
+  },
+  "slope.tian.true#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：他自己认过了。轮不到你说。"
+  },
+  "slope.tian.true#1": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：他说过。我听见了。"
+  },
+  "mem.saved.vani#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：多少？我现在给。"
+  },
+  "mem.saved.kid#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：谁要你救。"
+  },
+  "mem.no_turn.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：这一回，我记着了。"
+  },
+  "mem.no_turn.kid#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：他们看见我了。我也看见他们了。"
+  },
+  "mem.used_other.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（冲{by}）这一下算你的。"
+  },
+  "mem.used_other.monk#0": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：（按着肩膀）{by}，你拽他的时候，看见我了吗？"
+  },
+  "slope.woman#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：这是您丈夫？"
+  },
+  "slope.woman#2": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：上个月是那块。（指了指旁边）这块背风。"
+  },
+  "slope.woman#4": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：往渡口去？老秤以前也走这条坡，背着个捡来的孩子。那孩子哭一路，他就说一路话。"
+  },
+  "slope.kid_down_carry#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：这回没放下。"
+  },
+  "spont.kid_grudge#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：（冲瓦妮）下回你被盯上，我就看着。"
+  },
+  "spont.monk_cold#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：{who}倒的时候，我不会回头。"
+  },
+  "n2.ready.other#0": {
+   "who": "{who}",
+   "mood": "hard",
+   "text": "{who}：明天我来说。"
+  },
+  "n2.half#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：听错就听错。谁都留一半。"
+  },
+  "n2.half#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你听错过一回。"
+  },
+  "n2.half#2": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：我也老说听错。"
+  },
+  "n2.lie.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：今晚你把那件事说一遍。当着他们。"
+  },
+  "n2.remedy.yes#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：结解了。"
+  },
+  "n2.remedy.yes#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：行。"
+  },
+  "n2.k1#1": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：你也收过钱？"
+  },
+  "n2.k1#2": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：那我也说一件。泥沟那条路，是我指的。老头死那晚，疤脸的人在灶房喝酒，问我你们明天走哪条路，我说了。他答应给我一个船位。"
+  },
+  "n2.k1#3": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……别跟她说。对吧？"
+  },
+  "n2.unstab.monk#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：老秤要收的人，别让他死在船边。那句撤了。"
+  },
+  "n2.unstab.kid#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：那句捅他的，收回去。"
+  },
+  "n2.unstab.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：捅不捅，你定。老秤养大的，也一样抡锤。"
+  },
+  "m2.soup.talk#0": {
+   "who": "等船的人",
+   "mood": null,
+   "text": "等船的人：疤脸守了这么多年船，自己一回河都没过过。"
+  },
+  "ferry.you.say#0": {
+   "who": "你",
+   "mood": "hard",
+   "text": "你：船是我借给疤脸的，没卖。"
+  },
+  "ferry.tian.half#0": {
+   "who": "田家的儿子",
+   "mood": null,
+   "text": "田家的儿子：听错？胡家给了你几个？"
+  },
+  "ferry.vouch#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：他自己认过了。轮不到你说。"
+  },
+  "ferry.novouch#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：两张嘴说卖的，原来有你一个。"
+  },
+  "ferry.scar.after_you#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：借的？（又数了一遍岸上的人）谁听见了？"
+  },
+  "ferry.shout.kid#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：他自己……"
+  },
+  "ferry.follow.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：坡上那一下，我欠着。我来说。"
+  },
+  "ferry.follow.kid#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：……{by}替我挡过。（往前走了一步）那我也说。"
+  },
+  "ferry.seg.债#0": {
+   "who": "{who}",
+   "mood": "hard",
+   "text": "{who}：他欠的，不用还了。"
+  },
+  "ferry.seg.留#0": {
+   "who": "{who}",
+   "mood": "hard",
+   "text": "{who}：把那孩子留下。"
+  },
+  "ferry.seg.别#0": {
+   "who": "{who}",
+   "mood": "hard",
+   "text": "{who}：别让他一个人过河。"
+  },
+  "ferry.strike.named#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：小柯！（锤子转过来）船位还要不要了？"
+  },
+  "ferry.stop#1": {
+   "who": "疤脸",
+   "mood": "struck",
+   "text": "疤脸：……这句，他原来怎么说的？"
+  },
+  "ferry.stop#2": {
+   "who": "{who}",
+   "mood": "normal",
+   "text": "{who}：就这么说的。"
+  },
+  "end.amang.ask#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：说完了？"
+  },
+  "end.amang.ask#1": {
+   "who": "{who}",
+   "mood": "normal",
+   "text": "{who}：说完了。"
+  },
+  "end.scar.stay#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：（看着疤脸）听见了？"
+  },
+  "end.scar.stay#1": {
+   "who": "疤脸",
+   "mood": "stopped",
+   "text": "疤脸：听见了。"
+  },
+  "end.scar.stay#3": {
+   "who": "疤脸",
+   "mood": "stopped",
+   "text": "疤脸：船的事，你一个人说的不算。"
+  },
+  "end.scar.return#1": {
+   "who": "疤脸",
+   "mood": "stopped",
+   "text": "疤脸：有人替你应了。那就是借的。"
+  },
+  "end.scar.return#3": {
+   "who": "疤脸",
+   "mood": "stopped",
+   "text": "疤脸：先还了。别的，再说。"
+  },
+  "end.scar.leave#1": {
+   "who": "疤脸",
+   "mood": "held",
+   "text": "疤脸：打成这样，我留下来做什么。"
+  },
+  "end.dead#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：说完了？"
+  },
+  "end.dead#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：说完了。"
+  },
+  "end.dead#2": {
+   "who": "阿满",
+   "mood": "sorrow",
+   "text": "阿满：（往门外看了看）那他人呢？"
+  },
+  "end.req.vani#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：季三没有逃。"
+  },
+  "end.req.vani_long#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三没有逃。跑的是我。"
+  },
+  "end.req.monk#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我欠修院多少，您听一遍。"
+  },
+  "end.req.kid#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：您替我说一句，我不是贼。"
+  },
+  "end.req.kid#1": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：（看着他按在胸口的那只手）你怀里那个，磕掉过一角吧？"
+  },
+  "end.req.you#0": {
+   "who": "你",
+   "mood": "guilty",
+   "text": "你：那块地是借的，没卖。十年前我说的是假的。"
+  },
+  "end.req.you.refused#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：你这句，我不听。没人替你应过。"
+  },
+  "ferry.after.债#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：谁欠的？（手没停）"
+  },
+  "ferry.after.留#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：留下谁？（手没停）"
+  },
+  "ferry.after.别#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：谁一个人？（手没停）"
+  },
+  "tell.vani_road#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：到了对岸，你们各去哪儿？"
+  },
+  "tell.vani_road#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：明天那条沟先过了再说。路牌都白了。"
+  },
+  "tell.vani_cold#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：一块面包，算了吧。"
+  },
+  "tell.vani_cold#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（没抬头）没欠过的，免什么。"
+  },
+  "item.say.wall#0": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：老秤年年来驿站，替疤脸认那张空欠条。他替人认账，不止一个。"
+  },
+  "item.say.slope#0": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：老秤从前背着个捡来的孩子，走过那道坡。"
+  },
+  "item.say.soup#0": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：疤脸守了这么多年船，自己一回河都没过过。"
+  },
+  "item.ok.vani.债#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：年年认的是这个人。那临死免的，也未必是季三。"
+  },
+  "item.ok.vani.债#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……我以为说的是季三。到了渡口，我来说。"
+  },
+  "item.ok.vani.留#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：那是多少年前的孩子了。"
+  },
+  "item.ok.vani.留#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：我以为老秤要我丢下他。到了渡口，我来说。"
+  },
+  "item.ok.vani.别#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：一个人过河？他连河都没过。"
+  },
+  "item.ok.vani.别#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……我当是说我。到了渡口，我来说。"
+  },
+  "item.ok.monk.债#1": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：他不止替我一个人认。"
+  },
+  "item.ok.monk.债#3": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：我以为是说我。到了渡口，我来说。"
+  },
+  "item.ok.monk.别#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：守了这么多年，没过过河……"
+  },
+  "item.ok.monk.别#2": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：我以为是叫人看着我。到了渡口，我来说。"
+  },
+  "item.ok.kid.留#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：捡来的？捡来的也背着走？"
+  },
+  "item.ok.kid.留#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：我还以为要扣我！到了渡口，我来说。"
+  },
+  "item.ok.kid.别#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：他答应带我过去。他自己都没过去过？"
+  },
+  "item.ok.kid.别#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：那就不是说我。……到了渡口，我也说。"
+  },
+  "item.wrong.vani.债#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：替季三认，就是认了他欠。"
+  },
+  "item.wrong.vani.留#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（冲小柯）明天你走前头。别回头。"
+  },
+  "item.wrong.vani.别#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：说这个做什么。"
+  },
+  "item.wrong.monk.债#1": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：我的账，我自己还。谁也免不了。"
+  },
+  "item.wrong.monk.别#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：那就更得有人看着我。"
+  },
+  "item.wrong.monk.别#2": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：到了那边，你替我拿着。"
+  },
+  "item.wrong.kid.留#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……那我就在这边等。你们过去吧。"
+  },
+  "item.wrong.kid.别#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：那老秤就是想有人带我过去。"
+  },
+  "item.wrong.kid.别#2": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：你带我，对吧？"
+  },
+  "res.vani.debt.good#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：……我以为说的是季三。"
+  },
+  "res.vani.debt.good#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：到了渡口，我来说。"
+  },
+  "res.vani.debt.bad#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：你也这么想。"
+  },
+  "res.monk.go.good#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：（看着火）你陪我去？"
+  },
+  "res.monk.go.good#1": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：……我以为是叫人看着我。到了渡口，我来说。"
+  },
+  "res.monk.go.bad#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：是。"
+  },
+  "res.monk.miss#0": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：我没说是这件事。"
+  },
+  "n2.debt.warn#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（冲小柯）你那条命，今天该还了。"
+  },
+  "n2.debt.warn#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：明天我被盯上，你挡。说出来。"
+  },
+  "n2.debt.let#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……下回她被盯上，我挡。行了吧？"
+  },
+  "n2.debt.me#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：（看了你一会儿）行。你说的。"
+  },
+  "n2.debt.me#1": {
+   "who": "你",
+   "mood": "hard",
+   "text": "你：下回你被盯上，我挡。"
+  },
+  "n2.debt.talk#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……那就等他伤好了再还。这条命，我先记着。"
+  },
+  "n2.debt.you#0": {
+   "who": "你",
+   "mood": "hard",
+   "text": "你：下回你被盯上，我挡。"
+  },
+  "road.bread.1#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：吃了。（停了一下）你要我吐出来？"
+  },
+  "recant.say#0": {
+   "who": "你",
+   "mood": "guilty",
+   "text": "你：刚才那件事，我说错了人。"
+  },
+  "recant.react.vani#0": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：说出口的话，你也收？"
+  },
+  "recant.react.vani#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：行。我记着你改过一回口。"
+  },
+  "recant.react.monk#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你改口了。我听见了。"
+  },
+  "recant.react.kid#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：那你刚才说的算什么？……行吧。"
+  },
+  "recant.knot#1": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：说出口的话收回去，也是欠。到了渡口，我不给你出手。"
+  },
+  "peddler.say#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：她说墙上那张空欠条，是疤脸的。老秤年年去替他认一遍，今年没人认了。"
+  },
+  "listen.commit#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：……那句我也以为是说我。到了渡口，我来说。"
+  },
+  "slope.heal_fell#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（看着{who}）倒下过的，布包不住。得用药。"
+  },
+  "ditch.word.B#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：坡上守着几个弓手。头一箭专挑最弱的射，第二箭冲最壮的去。后头还有一个，听说谁出头就射谁。"
+  },
+  "ditch.word.B#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。打不下来，也得退。"
+  },
+  "slope.word.B#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：疤脸守着船，见你们这样的就动手。头一下他亲手来，点小柯的名。第二下是手下，冲最弱的。第三下他又要点小柯。最后一下，抡锤的砸最壮的。"
+  },
+  "slope.word.B#2": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：说到最后一句，他兴许就停手了。"
+  },
+  "slope.word.B#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：渡口也一样。倒了两个，就过不去了。"
+  },
+  "say.vani.block#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：{t}被盯上，我挡一回。挡完欠我一条命。"
+  },
+  "say.vani.pull#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：{t}被盯上，我拽一把，就一回。那一下落到旁边的人身上，你想好。"
+  },
+  "say.monk.block#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：{t}被盯上，下回我挡。"
+  },
+  "say.kid.block#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：{t}被盯上，下回我挡。"
+  },
+  "say.kid.stab#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：谁打{t}，我捅谁。往后都算。"
+  },
+  "tell.monk_teach#1": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：我又不进修院。"
+  },
+  "tell.monk_teach#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（没回头）先背着。"
+  },
+  "tell.kid_bread#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：一块面包，到了对岸就不用还了吧？"
+  },
+  "tell.kid_bread#1": {
+   "who": "修士",
+   "mood": "wary",
+   "text": "修士：谁说的。"
+  },
+  "tell.kid_bread#2": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：（小声）老秤说的。"
+  },
+  "item.ok.monk.留#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：背着走的……"
+  },
+  "item.ok.monk.留#2": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：我以为老秤要我把小柯送进修院。到了渡口，我来说。"
+  },
+  "item.wrong.monk.留#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（冲小柯）到了那边，你跟我走。修院管饭。"
+  },
+  "item.ok.kid.债#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：年年替人认账？……那免的就不是我那块面包。"
+  },
+  "item.ok.kid.债#2": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：我还以为说的是我！到了渡口，我也说。"
+  },
+  "item.wrong.kid.债#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：那就是说我。免了，我就不欠谁了。"
+  },
+  "res.monk.stay.good#1": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：……他从没说过要谁进修院。"
+  },
+  "res.monk.stay.good#2": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：我以为是说小柯。到了渡口，我来说。"
+  },
+  "res.monk.stay.bad#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：是不坏。"
+  },
+  "res.kid.debt.good#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：（扒灰的树枝停了）四个人背……"
+  },
+  "res.kid.debt.good#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：那就不是一块面包的事。我还以为说我！到了渡口，我也说。"
+  },
+  "res.kid.debt.bad#0": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：我什么都没偷。"
+  },
+  "mem.saved.monk#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（看着挡在他前头的人）我记下了。"
+  },
+  "mem.used_other.kid#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：（冲{by}）你拽她的时候，我就在旁边。"
+  },
+  "inn.bread.m7#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：一块今天吃，一块明天吃。"
+  },
+  "ditch.g1.after.kid#1": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：（甩了甩手）没砍着。"
+  },
+  "ditch.g3.after.vani#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……接着走。"
+  },
+  "ditch.g3.after.monk#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（爬起来）不碍事。"
+  },
+  "ditch.after.vani#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：这一刀太深，今晚包不住。"
+  },
+  "ditch.after.vani#3": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：（擦着刀）这条沟，路是谁挑的？"
+  },
+  "ditch.after.monk#1": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：我来？"
+  },
+  "ditch.after.monk#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：你不会。今晚就这样。"
+  },
+  "ditch.after.monk#3": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：（擦着刀）这条沟，路是谁挑的？"
+  },
+  "n1.hook.vani#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三在的时候，我挨刀，他就站在我旁边。"
+  },
+  "n1.hook.monk#1": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三在的时候，挨刀的人身边总有人。"
+  },
+  "ditch.word.A#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：坡上守着几个弓手。头一箭冲给人治伤的，第二箭冲缩在后头的，第三箭冲最壮的。"
+  },
+  "ditch.word.A#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.A#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：疤脸的手下守着船。头一下冲给人治伤的，第二下冲出头的——谁站出来说话，谁就是出头的。第三下冲缩在后头的，最后一下又冲治伤的。"
+  },
+  "slope.word.A#2": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：说到最后一句，他们兴许就停手了。"
+  },
+  "slope.word.A#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：渡口也一样。倒了两个，就过不去了。"
+  },
+  "ditch.word.C#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.C#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：渡口站着疤脸的手下。我听他们自己说的：头两下都冲最弱的，第三下冲缩在后头的，最后一下冲给人治伤的。"
+  },
+  "slope.word.C#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：说到最后一句，他们兴许就停手。倒了两个，就过不去了。"
+  },
+  "ditch.word.D#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：坡上守着弓手。头一箭射最弱的，后两箭都射给人治伤的——就是我。"
+  },
+  "ditch.word.D#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.D#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：倒了两个，就过不去了。"
+  },
+  "ditch.word.E#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.E#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：倒了两个，就过不去了。"
+  },
+  "ditch.word.F#1": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：坡上有弓手，我听见他们分派：头一箭射最壮的，第二箭射缩在后头的，第三箭还射最壮的。"
+  },
+  "ditch.word.F#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.F#1": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：渡口那边，疤脸头两下都亲手来，点小柯的名。第三下他的人冲最弱的，最后一下冲给人治伤的。"
+  },
+  "slope.word.F#2": {
+   "who": "货郎",
+   "mood": null,
+   "text": "货郎：说到最后一句，他兴许就停手了。"
+  },
+  "slope.word.F#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：倒了两个，就过不去了。"
+  },
+  "ditch.word.G#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上的弓手。头一箭射最壮的，第二箭射最弱的，第三箭又射最壮的。坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.G#1": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：疤脸的人头两下都冲最壮的。第三下他亲手点那孩子的名（她看了小柯一眼）。最后一下冲出头的——谁站出来说话，谁就是出头的。"
+  },
+  "slope.word.G#2": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：说到最后一句，他兴许就停手了。"
+  },
+  "slope.word.G#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：倒了两个，就过不去了。"
+  },
+  "ditch.word.H#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：坡上守着弓手。头一箭射最弱的，第二箭射给人治伤的，第三箭射最壮的。"
+  },
+  "ditch.word.H#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：坡上要是倒了两个，就得退下来。"
+  },
+  "slope.word.H#1": {
+   "who": "脚夫",
+   "mood": null,
+   "text": "脚夫：疤脸见你们这样的就动手。头一下他亲手来，点小柯的名。第二下冲缩在后头的，第三下又点小柯。最后一下冲出头的——谁站出来说话，谁就是出头的。"
+  },
+  "slope.word.H#2": {
+   "who": "脚夫",
+   "mood": null,
+   "text": "脚夫：说到最后一句，他兴许就停手了。"
+  },
+  "slope.word.H#3": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：倒了两个，就过不去了。"
+  },
+  "slope.after.down.kid#1": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：……谁背我上来的。"
+  },
+  "end.req.vani.saved_kid#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：季三没有逃。坡上那一箭，这回我也没躲。"
+  },
+  "end.req.vani.fell#0": {
+   "who": "瓦妮",
+   "mood": "shaken",
+   "text": "瓦妮：季三没有逃。我倒下过一回，这回是他们把我背过来的。"
+  },
+  "end.req.monk.paid#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我欠修院多少，您听一遍。小柯那块面包，路上清了。"
+  },
+  "end.req.monk.listen#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我欠修院多少，您听一遍。这一路，有个人替老秤听着。"
+  },
+  "end.req.monk.knot#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：我欠修院多少，您听一遍。（看了你一眼）还有一笔，不是我的。"
+  },
+  "end.req.kid.confessed#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：泥沟那条路是我指的。您听见了，就算我说过了。"
+  },
+  "end.req.kid.bread#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：您替我说一句，我不是贼。那块面包，是别人替我认的。"
+  },
+  "end.req.kid.plain#0": {
+   "who": "小柯",
+   "mood": "shaken",
+   "text": "小柯：您替我说一句，我不是贼。"
+  },
+  "end.req.kid.plain#1": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：（看着他按在胸口的那只手）我听见了。"
+  },
+  "end.scar.recant#0": {
+   "who": "疤脸",
+   "mood": "stopped",
+   "text": "疤脸：你改过一回口。（顿了顿）改过口的人，说的倒像是真的。"
+  },
+  "ferry.follow.monk#0": {
+   "who": "修士",
+   "mood": "hard",
+   "text": "修士：坡上{by}替我挨过。（把绳子收进袖子）我也说一句。"
+  },
+  "n2.debt.warn.monk#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（冲修士）坡上那一下，是我替你挨的。"
+  },
+  "n2.debt.warn.monk#1": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：我记着。"
+  },
+  "n2.debt.warn.monk#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：记着不够。明天我被盯上，你挡。说出来。"
+  },
+  "n2.debt.let.monk#0": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：……下回她被盯上，我挡。"
+  },
+  "n2.debt.talk.monk#1": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：……那就等他伤好了再还。这条命，我先记着。"
+  },
+  "inn.porter.short#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：脚夫后天走，坐疤脸的船。船是老秤借出去的。"
+  },
+  "ditch.maqi.short#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：船是疤脸哥花钱买的。十年前咱俩说卖，不也成了卖。"
+  },
+  "ditch.maqi.v1.short#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：疤脸哥的船是买的。卖不卖，你最清楚，十年前你也这么说过。"
+  },
+  "ditch.maqi.v2.short#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：借？疤脸哥是花了钱的。十年前你我站一块儿说的卖。"
+  },
+  "n1.past.true.short#0": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我听见了。瓦妮问了个数，没再问。"
+  },
+  "inn.weight.v1#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：秤砣呢？那杆秤没砣不成秤。"
+  },
+  "inn.weight.v2#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：谁看见老秤的秤砣了？就枕头边上那个。"
+  },
+  "inn.bread.v1#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：今天一块，明天一块。"
+  },
+  "inn.bread.v2#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：一天一块。剩下三个铜子，你拿着。"
+  },
+  "inn.bread.m7.v1#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：今天一块，明天一块。"
+  },
+  "inn.bread.m7.v2#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：一天一块。老秤留下的加上剩下的，七个铜子，你拿着。"
+  },
+  "ditch.maqi.v1#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：（拿棍子敲着手心）老头死了？船是疤脸哥的，花钱买的。"
+  },
+  "ditch.maqi.v1#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：借？十年前咱俩站一块儿说卖，那块地不也就卖了。"
+  },
+  "ditch.maqi.v1#3": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：（冲他们抬抬下巴）河湾那块地，他没跟你们讲？"
+  },
+  "ditch.maqi.v2#0": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：又见面了。老头那句话，疤脸哥听说了，不认。船是花了钱的。"
+  },
+  "ditch.maqi.v2#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：说借就是借？十年前你我说的是卖，后来就是卖。"
+  },
+  "ditch.maqi.v2#3": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：（笑）河湾那块地的事，他们还不知道吧。"
+  },
+  "ditch.end.v1#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：（走在最后）渡口见。疤脸哥数着你们呢。"
+  },
+  "ditch.end.v2#1": {
+   "who": "麻七",
+   "mood": "normal",
+   "text": "麻七：到了渡口，疤脸哥一个一个数。"
+  },
+  "echo.inn.sign#1": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：每个月换一回。画的东西都认得了，就没了。"
+  },
+  "echo.inn.sign2#0": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：这个月为什么画枕头？"
+  },
+  "echo.inn.sign2#1": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：画我男人。他一沾床就睡。"
+  },
+  "echo.inn.lost#1": {
+   "who": "老板娘",
+   "mood": "rueful",
+   "text": "老板娘：老秤只输过一回。河湾那块地。（想了想）跟谁输的，我记不清了。"
+  },
+  "echo.inn.porter#1": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：北边那趟脚夫后天走，这回带不带？"
+  },
+  "echo.inn.porter#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：（没看你们）带。"
+  },
+  "echo.inn.wall#1": {
+   "who": "老板娘",
+   "mood": "rueful",
+   "text": "老板娘：老秤每年就站你这个地方，说一句：这个我认。说完就走，一年一回，从没落下。"
+  },
+  "echo.road.sleeve#1": {
+   "who": "小柯",
+   "mood": "wary",
+   "text": "小柯：（把手揣进袖子）看什么？我又没拿。"
+  },
+  "echo.road.stones#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：（用手指摸着石面数）字没了，石头还在这儿。走这条路的人，数石头也数得到渡口。"
+  },
+  "echo.n1.jisan#1": {
+   "who": "瓦妮",
+   "mood": "wary",
+   "text": "瓦妮：（没抬头）有话就说。"
+  },
+  "echo.n1.jisan#2": {
+   "who": "你",
+   "mood": "guilty",
+   "text": "你：没有。"
+  },
+  "echo.slope.stones#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：字褪了，碑还在。碑还在，就有人记得底下是谁。"
+  },
+  "echo.slope.child#1": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：长大了，跟老秤学撑船。（指了指渡口的方向）后来就守在那儿，没再回来过。"
+  },
+  "echo.n2.watch#1": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：明天要是我倒了，自己扎。从这头绕，压住了再打结。"
+  },
+  "echo.n2.purse#1": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：她钱袋分两格。有一格，她自己都不碰。我摸过。"
+  },
+  "echo.m2.jisan#2": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：（放下碗）他没逃。"
+  },
+  "echo.m2.abbey#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：修院是这么说的。"
+  },
+  "echo.end.walked#1": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：你像是走过这条路。不止一回。"
+  },
+  "echo.end.brother#1": {
+   "who": "阿满",
+   "mood": "sorrow",
+   "text": "阿满：我哥哥临死，就托我这一件事。"
+  },
+  "echo.end.many#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：老秤一辈子替人认账。这回轮到你们替他把话说完。（顿了顿）说完的话，我记着。"
+  },
+  "ferry.you.say.short#0": {
+   "who": "你",
+   "mood": "hard",
+   "text": "你：船是我借给疤脸的，没卖。"
+  },
+  "ferry.scar.after_you.short#0": {
+   "who": "疤脸",
+   "mood": "press",
+   "text": "疤脸：借的？谁听见了？"
+  },
+  "ferry.vouch.short#0": {
+   "who": "瓦妮",
+   "mood": "hard",
+   "text": "瓦妮：他认过了。"
+  },
+  "echo.inn.mark#0": {
+   "who": "老板娘",
+   "mood": "normal",
+   "text": "老板娘：老秤那杆秤，秤杆上的星早褪了。他自己在秤砣底下刻了一道，说只有他看得懂。"
+  },
+  "echo.inn.flat#1": {
+   "who": "老板娘",
+   "mood": "rueful",
+   "text": "老板娘：按平了也是白的。（想了想）可钉着，就有人来认。"
+  },
+  "echo.road.walked#1": {
+   "who": "你",
+   "mood": "guilty",
+   "text": "你：没有。"
+  },
+  "echo.road.walked#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：你走得像走过。哪块石头松，你都先绕开。"
+  },
+  "echo.road.north#0": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：字褪之前，你认得几个字？"
+  },
+  "echo.road.north#1": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：认得一些。"
+  },
+  "echo.road.north#2": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：我一个也没认得过。现在倒一样了。"
+  },
+  "echo.slope.name#1": {
+   "who": "妇人",
+   "mood": null,
+   "text": "妇人：叫了二十年的名字，说出来也就两个字。字褪了，我记得就行。"
+  },
+  "echo.end.weight#0": {
+   "who": "阿满",
+   "mood": "normal",
+   "text": "阿满：老秤那只秤砣，磕掉过一角。（看了一眼众人）谁见过它，替我收着。"
+  },
+  "echo.pro.lamp#1": {
+   "who": "老秤",
+   "mood": "dying",
+   "text": "老秤：（眼睛没睁）别拨了。字都看不见了，要灯做什么。听得见就行。"
+  },
+  "echo.road.vani#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：你今天话少。"
+  },
+  "echo.road.vani#2": {
+   "who": "你",
+   "mood": "wary",
+   "text": "你：说多了，有人记着。"
+  },
+  "echo.road.vani#3": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：（看了你一眼）这话像我说的。"
+  },
+  "echo.road.monk#1": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：信。"
+  },
+  "echo.road.monk#2": {
+   "who": "修士",
+   "mood": "shaken",
+   "text": "修士：我也信。所以才难。"
+  },
+  "echo.ditch.stick#1": {
+   "who": "麻七",
+   "mood": "caught",
+   "text": "麻七：（愣了愣）你倒是长记性。"
+  },
+  "echo.n1.vani#1": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：我没刀。"
+  },
+  "echo.n1.vani#2": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：那就更该有一把。"
+  },
+  "echo.slope.vani#1": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：碑上要是有字，我也不认得几个。没字了，倒像人人都能埋在这儿。"
+  },
+  "echo.n2.kid#1": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：不长。"
+  },
+  "echo.n2.kid#2": {
+   "who": "小柯",
+   "mood": "normal",
+   "text": "小柯：我的也不长。"
+  },
+  "echo.m2.monk#1": {
+   "who": "你",
+   "mood": "normal",
+   "text": "你：你呢？"
+  },
+  "echo.m2.monk#2": {
+   "who": "修士",
+   "mood": "normal",
+   "text": "修士：我喝过了。（碗是满的）"
+  },
+  "ferry.stop.short#1": {
+   "who": "{who}",
+   "mood": "normal",
+   "text": "{who}：就这么说的。"
+  },
+  "say.vani_block_kid.short#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：挡一回。他欠我一条命。"
+  },
+  "say.vani_pull_kid.short#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：拽一回。落到谁头上，你想好。"
+  },
+  "say.vani_block_you.short#0": {
+   "who": "瓦妮",
+   "mood": "normal",
+   "text": "瓦妮：挡一回。你欠我一条命。"
+  },
+  "say.kid_block_vani.short#0": {
+   "who": "小柯",
+   "mood": "hard",
+   "text": "小柯：挡她一回。你别帮。"
+  }
+ }
+}

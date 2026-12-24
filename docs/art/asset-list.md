@@ -1,7 +1,8 @@
 # 画面版素材清单
 
 > 给程序和出图的人一起用。id 就是文件名（不含扩展名），小写英文加下划线。
-> 风格、尺寸细则、验收标准见 [style-guide.md](style-guide.md)；每张图的提示词见 [prompts.md](prompts.md)。
+> 风格、尺寸细则、验收标准见 [style-guide.md](style-guide.md)；每张图的提示词见 [prompts-v2.md](prompts-v2.md)（2026-12-24 起的重画；旧的 prompts.md 只留作对照）。
+> 2026-12-24 重画：去掉中式、统一画风（style-guide 第 2、5 节），立绘按状态分张（第 4.3、6.4 节）。下表「处理」一栏写明每张保留、修改还是重画；带「定样」的 6 张先画，验收通过后再画其余。
 > 依据：文字版 `data/tp/lines.json` 的实际流程（序 → 驿站 → 路上/泥沟 → 第一夜 → 清晨 → 石坡 → 第二夜 → 汤摊 → 渡口 → 结尾）。
 
 ## 约定
@@ -15,58 +16,85 @@
 
 ### 1.1 场景 `visual/assets/art/scenes`
 
-| id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 |
-|---|---|---|---|---|---|
-| `title_bg` | 1920×1080 | 否 | 标题画面、开局菜单、见过的结尾 | P0 | — |
-| `scene_inn` | 1920×1080 | 否 | 序（`pro.*`）、驿站全部段落（`inn.*`） | P0 | — |
-| `scene_road` | 1920×1080 | 否 | 午后歇脚（`road.*`、`tell.*`）、泥沟战斗与余波（`ditch.*`） | P0 | — |
-| `scene_ditch` | 1920×1080 | 否 | 无路牌的泥沟岔口，战斗与余波（`ditch.*`） | P1 | `scene_road` |
-| `scene_campfire` | 1920×1080 | 否 | 第一夜、第二夜篝火（`n1.*`、`n2.*`、`talk.*`、约定、劝说） | P0 | — |
-| `scene_slope` | 1920×1080 | 否 | 石坡：坡下田家儿子、战斗、妇人认坟、余波（`slope.*`） | P0 | — |
-| `scene_ferry` | 1920×1080 | 否 | 渡口战斗、开口、余波（`ferry.*`） | P0 | — |
-| `scene_end_shore` | 1920×1080 | 否 | 结尾：船靠北岸、阿满、疤脸三种下场、话不齐、结尾清单（`end.*`、`sum.*`） | P0 | — |
-| `scene_backroom` | 1920×1080 | 否 | 序：老秤床前教话（`pro.1`、`pro.2`） | P1 | `scene_inn` |
-| `scene_morning` | 1920×1080 | 否 | 第一天清晨：买药、货郎（`m1.*`、`peddler.*`、`med.*`） | P1 | `scene_road` |
-| `scene_campfire_rock` | 1920×1080 | 否 | 第二夜（「火生在一块大石头后面」） | P1 | `scene_campfire` |
-| `scene_soup` | 1920×1080 | 否 | 第三天清晨汤摊（`m2.*`） | P1 | `scene_ferry` |
-| `scene_end_night` | 1920×1080 | 否 | 结尾：天黑了没过河（`end.nocross`、`ending.title.retreat`） | P1 | `scene_ferry` 压暗 |
-| `scene_end_deck` | 1920×1080 | 否 | 结尾：疤脸死在船板上（`end.dead*`） | P1 | `scene_end_shore` 压暗 |
-| `scene_end_held` | 1920×1080 | 否 | 疤脸被按在南岸船板上，阿满隔河问 | P1 | — |
-| `scene_end_sail` | 1920×1080 | 否 | 疤脸独自撑船离去（`stop_leave`） | P1 | — |
-| `scene_campfire_rock_empty` | 1920×1080 | 否 | 同伴离队后的篝火空景 | P1 | — |
+| id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 | 处理 |
+|---|---|---|---|---|---|---|
+| `title_bg` | 1920×1080 | 否 | 标题画面、开局菜单、见过的结尾 | P0 | — | 重画 |
+| `scene_inn` | 1920×1080 | 否 | 序（`pro.*`）、驿站全部段落（`inn.*`） | P0 | — | 重画（定样） |
+| `scene_road` | 1920×1080 | 否 | 午后歇脚（`road.*`、`tell.*`）、泥沟战斗与余波（`ditch.*`） | P0 | — | 重画 |
+| `scene_ditch` | 1920×1080 | 否 | 无路牌的泥沟岔口，战斗与余波（`ditch.*`） | P1 | `scene_road` | 重画 |
+| `scene_campfire` | 1920×1080 | 否 | 第一夜、第二夜篝火（`n1.*`、`n2.*`、`talk.*`、约定、劝说） | P0 | — | 重画 |
+| `scene_slope` | 1920×1080 | 否 | 石坡：坡下田家儿子、战斗、妇人认坟、余波（`slope.*`） | P0 | — | 重画 |
+| `scene_ferry` | 1920×1080 | 否 | 渡口战斗、开口、余波（`ferry.*`） | P0 | — | 重画（定样） |
+| `scene_end_shore` | 1920×1080 | 否 | 结尾：船靠北岸、阿满、疤脸三种下场、话不齐、结尾清单（`end.*`、`sum.*`） | P0 | — | 重画 |
+| `scene_backroom` | 1920×1080 | 否 | 序：老秤床前教话（`pro.1`、`pro.2`） | P1 | `scene_inn` | 重画 |
+| `scene_morning` | 1920×1080 | 否 | 第一天清晨：买药、货郎（`m1.*`、`peddler.*`、`med.*`） | P1 | `scene_road` | 重画 |
+| `scene_campfire_rock` | 1920×1080 | 否 | 第二夜（「火生在一块大石头后面」） | P1 | `scene_campfire` | 重画 |
+| `scene_soup` | 1920×1080 | 否 | 第三天清晨汤摊（`m2.*`） | P1 | `scene_ferry` | 重画 |
+| `scene_end_night` | 1920×1080 | 否 | 结尾：天黑了没过河（`end.nocross`、`ending.title.retreat`） | P1 | `scene_ferry` 压暗 | 重画 |
+| `scene_end_deck` | 1920×1080 | 否 | 结尾：疤脸死在船板上（`end.dead*`） | P1 | `scene_end_shore` 压暗 | 重画 |
+| `scene_end_held` | 1920×1080 | 否 | 疤脸被按在南岸船板上，阿满隔河问 | P1 | — | 重画 |
+| `scene_end_sail` | 1920×1080 | 否 | 疤脸独自撑船离去（`stop_leave`） | P1 | — | 重画 |
+| `scene_campfire_rock_empty` | 1920×1080 | 否 | 同伴离队后的篝火空景 | P1 | — | 重画 |
 
-### 1.2 头像 `visual/assets/art/portraits`
+### 1.2 立绘 `visual/assets/art/portraits`
 
-对白长条顶上显示说话人的油画头像。不透明，背景是画出来的暗色底。
+每个人每个状态一张，全部重画（旧的 9 张 `portrait_<谁>.png` 在新图到齐后删除，过渡期程序可以拿它兜底）。不透明，背景是画出来的暗色底。哪句用哪张见 `data/visual/portrait_moods.json`，接入办法见 [portrait-integration.md](portrait-integration.md)。
 
-| id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 |
-|---|---|---|---|---|---|
-| `portrait_you` | 768×960 | 否 | 主角说话、主角选项 | P0 | — |
-| `portrait_vani` | 768×960 | 否 | 瓦妮说话；右侧栏同伴信息 | P0 | — |
-| `portrait_monk` | 768×960 | 否 | 埃德蒙修士说话；右侧栏 | P0 | — |
-| `portrait_kid` | 768×960 | 否 | 小柯说话；右侧栏 | P0 | — |
-| `portrait_scar` | 768×960 | 否 | 疤脸 | P1 | 不显示头像，只显示名字 |
-| `portrait_innkeeper` | 768×960 | 否 | 驿站老板娘 | P1 | 同上 |
-| `portrait_laocheng` | 768×960 | 否 | 老秤（序） | P1 | 同上 |
-| `portrait_aman` | 768×960 | 否 | 阿满（结尾） | P1 | 同上 |
-| `portrait_maqi` | 768×960 | 否 | 麻七（泥沟） | P1 | 同上 |
+| id | 尺寸 | 透明 | 谁 / 状态 | 优先级 | 缺了用什么顶 | 处理 |
+|---|---|---|---|---|---|---|
+| `portrait_you_normal` | 768×960 | 否 | 你 / 平常 | P0 | —（基准图） | 重画 |
+| `portrait_you_wary` | 768×960 | 否 | 你 / 起疑 | P0 | `portrait_you_normal` | 重画 |
+| `portrait_you_guilty` | 768×960 | 否 | 你 / 心虚 | P0 | `portrait_you_normal` | 重画 |
+| `portrait_you_hard` | 768×960 | 否 | 你 / 强硬 | P0 | `portrait_you_normal` | 重画 |
+| `portrait_you_hurt` | 768×960 | 否 | 你 / 带伤 | P0 | `portrait_you_normal` | 重画 |
+| `portrait_you_down` | 768×960 | 否 | 你 / 倒下 | P0 | `portrait_you_normal` | 重画 |
+| `portrait_vani_normal` | 768×960 | 否 | 瓦妮 / 平常 | P0 | —（基准图） | 重画（定样） |
+| `portrait_vani_wary` | 768×960 | 否 | 瓦妮 / 起疑 | P0 | `portrait_vani_normal` | 重画 |
+| `portrait_vani_shaken` | 768×960 | 否 | 瓦妮 / 动摇 | P0 | `portrait_vani_normal` | 重画 |
+| `portrait_vani_hard` | 768×960 | 否 | 瓦妮 / 强硬 | P0 | `portrait_vani_normal` | 重画 |
+| `portrait_vani_hurt` | 768×960 | 否 | 瓦妮 / 带伤 | P0 | `portrait_vani_normal` | 重画（定样） |
+| `portrait_vani_down` | 768×960 | 否 | 瓦妮 / 倒下 | P0 | `portrait_vani_normal` | 重画 |
+| `portrait_monk_normal` | 768×960 | 否 | 修士 / 平常 | P0 | —（基准图） | 重画 |
+| `portrait_monk_wary` | 768×960 | 否 | 修士 / 起疑 | P0 | `portrait_monk_normal` | 重画 |
+| `portrait_monk_shaken` | 768×960 | 否 | 修士 / 动摇 | P0 | `portrait_monk_normal` | 重画 |
+| `portrait_monk_hard` | 768×960 | 否 | 修士 / 强硬 | P0 | `portrait_monk_normal` | 重画 |
+| `portrait_monk_hurt` | 768×960 | 否 | 修士 / 带伤 | P0 | `portrait_monk_normal` | 重画 |
+| `portrait_monk_down` | 768×960 | 否 | 修士 / 倒下 | P0 | `portrait_monk_normal` | 重画 |
+| `portrait_kid_normal` | 768×960 | 否 | 小柯 / 平常 | P0 | —（基准图） | 重画 |
+| `portrait_kid_wary` | 768×960 | 否 | 小柯 / 起疑 | P0 | `portrait_kid_normal` | 重画 |
+| `portrait_kid_shaken` | 768×960 | 否 | 小柯 / 动摇 | P0 | `portrait_kid_normal` | 重画 |
+| `portrait_kid_hard` | 768×960 | 否 | 小柯 / 强硬 | P0 | `portrait_kid_normal` | 重画 |
+| `portrait_kid_hurt` | 768×960 | 否 | 小柯 / 带伤 | P0 | `portrait_kid_normal` | 重画 |
+| `portrait_kid_down` | 768×960 | 否 | 小柯 / 倒下 | P0 | `portrait_kid_normal` | 重画 |
+| `portrait_scar_press` | 768×960 | 否 | 疤脸 / 压人 | P0 | —（基准图） | 重画（定样） |
+| `portrait_scar_struck` | 768×960 | 否 | 疤脸 / 被说中 | P0 | `portrait_scar_press` | 重画 |
+| `portrait_scar_stopped` | 768×960 | 否 | 疤脸 / 停手 | P0 | `portrait_scar_press` | 重画 |
+| `portrait_scar_held` | 768×960 | 否 | 疤脸 / 受制 | P0 | `portrait_scar_press` | 重画 |
+| `portrait_innkeeper_normal` | 768×960 | 否 | 老板娘 / 平常 | P1 | —（基准图） | 重画 |
+| `portrait_innkeeper_rueful` | 768×960 | 否 | 老板娘 / 感伤 | P1 | `portrait_innkeeper_normal` | 重画 |
+| `portrait_laocheng_dying` | 768×960 | 否 | 老秤 / 闭眼 | P1 | —（基准图） | 重画 |
+| `portrait_laocheng_teaching` | 768×960 | 否 | 老秤 / 睁眼教话 | P1 | `portrait_laocheng_dying` | 重画 |
+| `portrait_aman_normal` | 768×960 | 否 | 阿满 / 平常 | P1 | —（基准图） | 重画 |
+| `portrait_aman_sorrow` | 768×960 | 否 | 阿满 / 落空 | P1 | `portrait_aman_normal` | 重画 |
+| `portrait_maqi_normal` | 768×960 | 否 | 麻七 / 平常 | P1 | —（基准图） | 重画 |
+| `portrait_maqi_caught` | 768×960 | 否 | 麻七 / 愣住 | P1 | `portrait_maqi_normal` | 重画 |
 
-带伤、倒下、离队不另出图，由程序处理：带伤压暗并加红边，倒下去色，离队整张灰掉（见 style-guide 第 6.4 节）。
+合计 36 张：P0 28 张（你、瓦妮、修士、小柯各 6，疤脸 4），P1 8 张（老板娘、老秤、阿满、麻七各 2）。
 
 ### 1.3 界面 `visual/assets/art/ui`
 
 按钮、边框、卡片外框一律由程序用色板画（StyleBox），不出图。只出程序画不出来的笔触质感。
 
-| id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 |
-|---|---|---|---|---|---|
-| `ui_panel_bg` | 750×1080 | 否 | 右侧对白长条的底（1280×720 下等比缩放） | P0 | 纯色 `#141316` |
-| `ui_brush_divider` | 660×24 | 是 | 对白里换场、换天的分隔线；约定卡标题下的线 | P1 | 1 像素线 `#5E5A4E` |
-| `ui_option_mark` | 48×48 | 是 | 选项悬停时左边的一笔短划 | P1 | 程序画的 4 像素竖条 `#E8A33D` |
-| `ui_card_bg` | 660×200 | 否 | 约定卡、战后清单条目的底 | P1 | 纯色 `#221F1E` |
-| `icon_coin` | 128×128 | 是 | 右侧栏钱数旁边：一枚光面铜子 | P1 | 不显示图标 |
-| `icon_knot` | 128×128 | 是 | 右侧栏账：一段打结的黑绳 | P1 | 不显示图标 |
-| `icon_weight` | 128×128 | 是 | 秤砣（磕掉一角）出现时 | P1 | 不显示图标 |
-| `icon_pact` | 128×128 | 是 | 约定卡角上：火光里两只握着的手 | P1 | 不显示图标 |
+| id | 尺寸 | 透明 | 用在哪里 | 优先级 | 缺了用什么顶 | 处理 |
+|---|---|---|---|---|---|---|
+| `ui_panel_bg` | 750×1080 | 否 | 右侧对白长条的底（1280×720 下等比缩放） | P0 | 纯色 `#141316` | 保留（抽象底纹，合第 5 节） |
+| `ui_brush_divider` | 660×24 | 是 | 对白里换场、换天的分隔线；约定卡标题下的线 | P1 | 1 像素线 `#5E5A4E` | 保留（抽象底纹，合第 5 节） |
+| `ui_option_mark` | 48×48 | 是 | 选项悬停时左边的一笔短划 | P1 | 程序画的 4 像素竖条 `#E8A33D` | 保留（抽象底纹，合第 5 节） |
+| `ui_card_bg` | 660×200 | 否 | 约定卡、战后清单条目的底 | P1 | 纯色 `#221F1E` | 保留（抽象底纹，合第 5 节） |
+| `icon_coin` | 128×128 | 是 | 右侧栏钱数旁边：一枚无孔无字的锤打铜片 | P1 | 不显示图标 | 重画（定样） |
+| `icon_knot` | 128×128 | 是 | 右侧栏账：一段打结的黑绳 | P1 | 不显示图标 | 重画 |
+| `icon_weight` | 128×128 | 是 | 秤砣（磕掉一角）出现时 | P1 | 不显示图标 | 重画 |
+| `icon_pact` | 128×128 | 是 | 约定卡角上：火光里两只握着的手 | P1 | 不显示图标 | 重画 |
 
 ## 2. 声音
 
