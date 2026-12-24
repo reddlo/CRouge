@@ -44,11 +44,12 @@ def in_use(folder):
                for line in result.stdout.splitlines())
 
 check(stage)
-if in_use(target):
+side_by_side = "--side-by-side" in sys.argv or in_use(target)
+if side_by_side:
     target = target.with_name("CRouge-visual-flow")
-    print("Active game kept, publishing to",target)
+    print("Original copy kept, publishing to",target)
     if in_use(target):
-        raise RuntimeError("Both copies are running")
+        raise RuntimeError("Side copy is running")
 if target.exists():
     target.rename(backup)
 try:
@@ -99,4 +100,5 @@ def prune_backups():
         print("Removing verified release backup",path)
         shutil.rmtree(path)
 
-prune_backups()
+if not side_by_side:
+    prune_backups()

@@ -15,7 +15,7 @@ scenes = sorted(p.stem for p in (root/'visual/assets/art/scenes').glob('*.png'))
 # Regression boxes on the 400 x 225 proof: faces, hands, notes, bow,
 # tombstone, hulls and the closest silhouettes beside the water and fire.
 protected = {
-    'title_bg': [(48,124,57,151),(77,119,93,162),(115,122,124,158),(146,134,157,180)],
+    'title_bg': [(8,175,15,179),(48,124,57,151),(77,119,93,162),(115,122,124,158),(146,134,157,180)],
     'scene_campfire': [(117,91,136,137),(123,142,130,148),(165,84,182,105),(87,112,99,135)],
     'scene_campfire_rock': [(104,130,114,142),(78,130,92,149)],
     'scene_backroom': [(52,102,91,144)],
@@ -23,9 +23,9 @@ protected = {
     'scene_inn': [(76,75,122,120),(127,99,156,157)],
     'scene_slope': [(26,49,74,61),(162,130,182,166)],
     'scene_road': [(91,62,142,84)],
-    'scene_end_sail': [(119,122,166,131),(138,88,147,121)],
-    'scene_end_held': [(90,95,145,136)],
-    'scene_end_deck': [(93,105,148,131)],
+    'scene_end_sail': [(12,102,75,107),(119,122,166,131),(138,88,147,121)],
+    'scene_end_held': [(91,149,99,193),(90,95,145,136)],
+    'scene_end_deck': [(91,149,99,193),(93,105,148,131)],
     'scene_end_night': [(84,122,184,152)],
     'scene_end_shore': [(74,99,88,165)],
     'scene_morning': [(124,108,144,143),(159,116,170,126)],
@@ -62,16 +62,23 @@ def make_sheet(key,rate):
         jumps.append(diff.mean())
     assert np.any(change) and not any(np.any(e) for e in (change[:4],change[-4:],change[:,:4],change[:,-4:])),key
     check_protected(key,change)
+    # Light may scale all three channels, but must not tint or displace the ground.
+    if key=="scene_campfire":
+        ground = seq[:,490:526,413:450].astype(float)
+        rgb_ratio = ground / ground.sum(axis=-1,keepdims=True).clip(min=1)
+        assert np.ptp(rgb_ratio,axis=0).max()<.025
+        assert np.ptp(ground,axis=0).max() > 0
+        print("ground chromaticity range",np.ptp(rgb_ratio,axis=0).max())
     print(key,'active %.2f%% peak %.1fx median'%(100*np.mean(change>1),max(jumps)/np.median(jumps)),flush=True)
     heat = np.zeros((720,1280,3),np.uint8)
     heat[:,:,0] = np.minimum(255,change.astype(float)*9)
     heat[:,:,1] = np.minimum(255,change.astype(float)*3)
     heat[:,:,2] = np.minimum(255,change)
     Image.fromarray(heat).save(delivery/(key+'_heat.png'))
-    sheet = Image.new('RGB',(1600,6*248),'#201f1c')
+    sheet = Image.new('RGB',(1600,8*248),'#201f1c')
     draw = ImageDraw.Draw(sheet)
-    for i in range(24):
-        idx = round(8*rate*i/23)
+    for i in range(32):
+        idx = round(rate*i/4)
         x,y = i%4*400,i//4*248
         sheet.paste(Image.fromarray(seq[idx]).resize((400,225)),(x,y))
         draw.text((x+6,y+229),f'{key}   {idx/rate:.3f}s')
@@ -88,4 +95,4 @@ if __name__=='__main__':
     videos = '--clips' in sys.argv
     keys = [k for k in sys.argv[1:] if k in scenes] or (clips if videos else scenes)
     for start in range(0,len(keys),4):
-        capture(keys[start:start+4],24 if videos else 6)
+        capture(keys[start:start+4],24 if videos else 8)

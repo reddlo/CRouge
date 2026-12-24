@@ -4,7 +4,7 @@ render_mode unshaded;
 // All distances in original 1920x1080 pixels. Integer cycle counts close the loop.
 uniform float seconds = 8.0;
 uniform float strength = 1.0;
-uniform vec4 distance_px = vec4(19.0, 19.0, 12.0, 3.2); // river, flame, air, reeds
+uniform vec4 distance_px = vec4(19.0, 19.0, 43.0, 6.6); // river, flame, air, reeds
 uniform vec4 cycles = vec4(4., 10., 1., 3.);
 uniform sampler2D field : filter_linear, repeat_disable;
 uniform bool moving;
@@ -29,6 +29,7 @@ void fragment() {
         vec2 travel = vec2(0.);
         vec2 wobble = vec2(0.);
         vec3 shine = vec3(0.);
+        float illumination = 1.;
         vec3 base = texture(TEXTURE,UV).rgb;
         float flicker = sin(7.*a) + .57*sin(12.*a+.9) + .32*sin(19.*a);
         int kind = int(round(texelFetch(field, ivec2(UV*vec2(textureSize(field,0))),0).a*255./40.));
@@ -42,15 +43,18 @@ void fragment() {
             travel = dir * distance_px.y;
             phase += cycles.y*t + .14*sin(p.x*.13+a*2.);
             wobble = vec2(2.8*sin(p.y*.14+6.*a+curl),1.8*flicker);
-            shine = vec3(.065,.11,.024)*(flicker+.45*curl);
+            illumination += .074*gain*(flicker+.45*curl);
         } else if (kind == 3) {
-            travel = dir * distance_px.z * (1.+.13*grain);
-            phase += cycles.z*t;
-            wobble = vec2(.55*grain,.39*curl);
+            // Smoke keeps short strokes. Cloud phases vary across broad swathes,
+            // so the distant sky never flexes with the higher-frequency ripples.
+            float reach = dir.y < -.7 ? 12. : distance_px.z;
+            travel = dir * reach;
+            phase = cycles.z*t + dot(p, vec2(.00063,.0011)) + .025*grain;
+            wobble = dir*1.45*sin(a+dot(p,vec2(.007,.005))) + vec2(.34*grain,.27*curl);
         } else if (kind == 4) {
-            wobble = dir*distance_px.w*(.68*sin(cycles.w*a+p.x*.017)+.32*grain);
+            wobble = dir*distance_px.w*(.82*sin(cycles.w*a+p.x*.013)+.18*grain);
         } else if (kind == 5) {
-            shine = base*vec3(.088,.062,.04)*flicker;
+            illumination += .046*gain*flicker;
         }
         vec2 step_uv = gain * TEXTURE_PIXEL_SIZE;
         // The zero-weight sample rewinds while its partner is halfway through a stroke.
@@ -60,6 +64,6 @@ void fragment() {
         vec2 offset = travel*step_uv;
         vec3 ink = mix(texture(TEXTURE, uv-offset*clocks.x).rgb,
                        texture(TEXTURE, uv-offset*clocks.y).rgb, w);
-        COLOR = vec4(ink + gain*shine,1.) * tint;
+        COLOR = vec4(ink*illumination + gain*shine,1.) * tint;
     }
 }
