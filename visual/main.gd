@@ -20,7 +20,7 @@ const PLACES = {"老秤死的那一晚":"scene_backroom","驿站":"scene_inn","�
 var media = Media.new()
 var game
 var record := {}
-var settings := {"volume":75,"mute":false,"motion":true,"full":false}
+var settings := {"flow":2,"volume":75,"mute":false,"motion":true,"full":false}
 var directory := "user://visual_dev/"
 var storage = preload("storage.gd").new()
 var choice_delay := 0.0
@@ -122,7 +122,7 @@ func apply_settings(save := true):
 	AudioServer.set_bus_mute(0,settings.mute)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(settings.volume/100.0,.0001)))
 	if is_instance_valid(art) and art.material:
-		art.material.set_shader_parameter("moving",settings.motion)
+		art.set_flow(settings.motion,settings.flow)
 	if not testing or "--input-check" in OS.get_cmdline_user_args():
 		get_window().mode = Window.MODE_FULLSCREEN if settings.full else Window.MODE_WINDOWED
 	if save and not testing:
@@ -324,7 +324,7 @@ func toggle_settings():
 		return
 	modal = rect(self,0,0,1280,720,Color("08090b40"))
 	rect(modal,780,0,500,720,Color("171619"))
-	var panel = rect(modal,797,140,466,440,Color("25221f"))
+	var panel = rect(modal,797,140,466,472,Color("25221f"))
 	label(panel,"设置",36,24,350,28,GOLD)
 	label(panel,"主音量",36,92,100)
 	var volume = put(panel,HSlider.new(),140,93,212,26)
@@ -349,11 +349,38 @@ func toggle_settings():
 		check.set_pressed_no_signal(on)
 		paint_switch(on,state,rail,knob)
 		y += 56
-	button(panel,"返回",36,355,394,48,toggle_settings)
+	var row = put(panel,Control.new(),36,319,394,48)
+	row.name = "Flow"
+	label(row,"画面流动",0,8,106)
+	for level in 4:
+		var item = button(row,["关","弱","标准","强"][level],108+72*level,0,70,44,select_flow.bind(level))
+		item.get_child(0).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	refresh_flow()
+	button(panel,"返回",36,389,394,48,toggle_settings)
+
+func select_flow(level):
+	settings.flow = level
+	apply_settings()
+	refresh_flow()
+
+func refresh_flow():
+	var row = modal.get_child(1).get_node("Flow")
+	row.get_child(0).text = "画面流动" if settings.motion else "流动已暂停"
+	for level in 4:
+		var item = row.get_child(level+1)
+		var selected = settings.flow == level
+		item.disabled = not settings.motion
+		item.modulate.a = 1.0 if settings.motion else .55
+		var style = item.get_theme_stylebox("normal")
+		style.bg_color = Color("60401e") if selected else Color("2a2622")
+		style.border_color = GOLD if selected else Color("65523e")
+		item.add_theme_stylebox_override("disabled",style)
+		item.get_child(0).add_theme_color_override("font_color",GOLD if selected else PAPER)
 
 func toggle_option(key):
 	settings[key] = not settings[key]
 	apply_settings()
+	refresh_flow()
 
 func switch_part(parent,x,y,w,h):
 	var part = put(parent,Panel.new(),x,y,w,h)
@@ -719,7 +746,7 @@ func backdrop(scene_id):
 			art.self_modulate = Color("999999")
 	if art.picture:
 		art.size.x = 1280
-		art.atmosphere(used_key,settings.motion)
+		art.atmosphere(used_key,settings.motion,settings.flow)
 	else:
 		frame.size.x = 780
 	if is_instance_valid(previous_art):

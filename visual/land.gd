@@ -127,7 +127,9 @@ static func warm_field(key: String):
 		if image:
 			fields[key] = ImageTexture.create_from_image(image)
 
-func atmosphere(key: String, enabled: bool):
+const FLOW = [0.0,.53,1.0,1.37]
+
+func atmosphere(key: String, enabled: bool, level := 2):
 	warm_field(key)
 	if not fields.has(key):
 		return
@@ -137,4 +139,8 @@ func atmosphere(key: String, enabled: bool):
 	material = ShaderMaterial.new()
 	material.shader = paint
 	material.set_shader_parameter("field",fields[key])
-	material.set_shader_parameter("moving",enabled)
+	set_flow(enabled,level)
+
+func set_flow(enabled: bool,level: int):
+	material.set_shader_parameter("moving",enabled and level>0)
+	material.set_shader_parameter("strength",FLOW[level])

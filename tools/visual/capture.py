@@ -96,7 +96,7 @@ if __name__ == '__main__':
         expect = ['TOUR_DONE 1','PAGE_PASS']
         if final:
             expect += ["GALLERY_PASS 10", "ABSENT_PASS original=true"]
-        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','GUARD_PASS motion=true','GUARD_PASS motion=false','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS']
+        expect += ['FRAME_STATS'] if profile else ['MOMENT ferry pact_trigger','MOMENT ferry strike','INPUT_PASS','GUARD_PASS motion=true','GUARD_PASS motion=false','SKIP_PASS','KEY_PASS','CLICK_PASS','SETTINGS_PASS','FLOW_LEVELS_PASS']
         if any(key not in trace for key in expect) or 'ERROR' in trace:
             raise RuntimeError('incomplete tour')
         for path in folder.glob('*.png'):

@@ -18,6 +18,9 @@ func load_settings(path,settings):
 	for key in ["mute","motion","full"]:
 		if data.get(key) is bool:
 			settings[key] = data[key]
+	var flow = data.get("flow")
+	if (flow is float or flow is int) and flow>=0 and flow<=3 and flow==int(flow):
+		settings.flow = int(flow)
 	var volume = data.get("volume")
 	if (volume is float or volume is int) and volume >= 0 and volume <= 100:
 		settings.volume = volume

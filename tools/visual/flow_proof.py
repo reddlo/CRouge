@@ -5,9 +5,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 from capture import isolated, out, engine, root
 
-proof = out/'flow'
-proof.mkdir(exist_ok=True)
+hd = '--hd' in sys.argv
+level = 3 if '--strong' in sys.argv else 2
+width,height = (1920,1080) if hd else (1280,720)
+proof = out/('flow-hd' if hd else 'flow')/str(level)
+proof.mkdir(exist_ok=True,parents=True)
 delivery = Path(os.getenv('CROUGE_PLAY_DIR',root.parents[2]/'play'))/'CRouge-visual-screenshots/flow'
+if hd or level!=2:
+    delivery = proof
 delivery.mkdir(parents=True,exist_ok=True)
 clips = ['scene_ferry','scene_campfire','title_bg','scene_soup','scene_end_sail']
 scenes = sorted(p.stem for p in (root/'visual/assets/art/scenes').glob('*.png'))
@@ -36,14 +41,14 @@ protected = {
 
 def check_protected(key,change):
     for box in protected[key]:
-        x,y,r,b = (round(v*3.2) for v in box)
+        x,y,r,b = (round(v*width/400) for v in box)
         assert not np.any(change[y:b,x:r]),(key,box)
 
 def capture(keys,rate):
     log = proof/(keys[0]+'.log')
-    isolated(root,[engine,'--audio-driver','Dummy','--resolution','1280x720','--borderless',
+    isolated(root,[engine,'--audio-driver','Dummy','--resolution',f'{width}x{height}','--borderless',
                    '--log-file',log,'--quit-after',str((8*rate+8)*len(keys)+60),
-                   '-s','tools/visual/flow_proof.gd','--',proof,str(rate),*keys])
+                   '-s','tools/visual/flow_proof.gd','--',proof,str(rate),str(level),f"{width}x{height}",*keys])
     trace = log.read_text(encoding='utf8')
     if 'ERROR' in trace or trace.count('LOOP_PASS')!=len(keys):
         raise RuntimeError(trace[:1500])
@@ -52,9 +57,9 @@ def capture(keys,rate):
 
 def make_sheet(key,rate):
     raw = proof/(key+'.raw')
-    seq = np.memmap(raw,mode='r',dtype=np.uint8,shape=(8*rate+1,720,1280,3))
+    seq = np.memmap(raw,mode='r',dtype=np.uint8,shape=(8*rate+1,height,width,3))
     assert np.array_equal(seq[0],seq[-1]),key
-    change = np.zeros((720,1280),np.uint8)
+    change = np.zeros((height,width),np.uint8)
     jumps = []
     for a,b in zip(seq,seq[1:]):
         diff = np.maximum(a,b)-np.minimum(a,b)
@@ -64,13 +69,14 @@ def make_sheet(key,rate):
     check_protected(key,change)
     # Light may scale all three channels, but must not tint or displace the ground.
     if key=="scene_campfire":
-        ground = seq[:,490:526,413:450].astype(float)
+        k = width/1280
+        ground = seq[:,round(490*k):round(526*k),round(413*k):round(450*k)].astype(float)
         rgb_ratio = ground / ground.sum(axis=-1,keepdims=True).clip(min=1)
         assert np.ptp(rgb_ratio,axis=0).max()<.025
         assert np.ptp(ground,axis=0).max() > 0
         print("ground chromaticity range",np.ptp(rgb_ratio,axis=0).max())
     print(key,'active %.2f%% peak %.1fx median'%(100*np.mean(change>1),max(jumps)/np.median(jumps)),flush=True)
-    heat = np.zeros((720,1280,3),np.uint8)
+    heat = np.zeros((height,width,3),np.uint8)
     heat[:,:,0] = np.minimum(255,change.astype(float)*9)
     heat[:,:,1] = np.minimum(255,change.astype(float)*3)
     heat[:,:,2] = np.minimum(255,change)
@@ -85,7 +91,7 @@ def make_sheet(key,rate):
     sheet.save(delivery/(key+'_cycle.jpg'),quality=96)
     if rate==24:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24',
-                        '-s','1280x720','-r','24','-i',raw,'-frames:v','192','-c:v','libx264',
+                        '-s',f'{width}x{height}','-r','24','-i',raw,'-frames:v','192','-c:v','libx264',
                         '-threads','4','-crf','14','-pix_fmt','yuv420p','-movflags','+faststart',
                         delivery/(key+'.mp4')],check=True)
 
@@ -95,4 +101,4 @@ if __name__=='__main__':
     videos = '--clips' in sys.argv
     keys = [k for k in sys.argv[1:] if k in scenes] or (clips if videos else scenes)
     for start in range(0,len(keys),4):
-        capture(keys[start:start+4],24 if videos else 8)
+        capture(keys[start:start+4],24 if videos else 4 if hd else 8)

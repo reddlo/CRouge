@@ -190,7 +190,7 @@ func storage_check():
 	assert(Array(DirAccess.get_files_at(path.get_base_dir())).any(func(f): return ".bad-" in f))
 	ui.storage.notice = ""
 	var opts = ui.settings.duplicate()
-	assert(ui.Save.write(path,{"volume":"100","motion":1,"full":[],"mute":null,"bad":true}))
+	assert(ui.Save.write(path,{"flow":3.5,"volume":"100","motion":1,"full":[],"mute":null,"bad":true}))
 	ui.storage.load_settings(path,opts)
 	assert(opts == ui.settings)
 	print("STORAGE_PASS")
@@ -286,6 +286,12 @@ func input_check():
 	click(Vector2(1043,246))
 	assert(absf(ui.settings.volume-50)<=2)
 	assert(panel.get_children().any(func(node):return node is Label and node.text=="%d%%" % ui.settings.volume))
+	assert(ui.settings.flow==2)
+	for level in [0,1,3,2]:
+		click(Vector2(976+level*72,480))
+		assert(ui.settings.flow==level)
+		assert(ui.art.material.get_shader_parameter("moving")==(level>0))
+		assert(is_equal_approx(ui.art.material.get_shader_parameter("strength"),ui.Land.FLOW[level]))
 	print("SETTINGS_PASS")
 	click(Vector2(1193,417))
 	await ui.get_tree().create_timer(.35).timeout
@@ -297,6 +303,11 @@ func input_check():
 	click(Vector2(1193,360))
 	assert(not ui.settings.motion and panel.get_node("motion").button_pressed)
 	assert(not ui.art.material.get_shader_parameter("moving"))
+	click(Vector2(1192,480))
+	assert(ui.settings.flow==2 and not ui.art.material.get_shader_parameter("moving"))
+	click(Vector2(1193,360))
+	assert(ui.settings.motion and ui.art.material.get_shader_parameter("moving"))
+	print("FLOW_LEVELS_PASS")
 	keypress(KEY_ESCAPE)
 	assert(not ui.modal)
 	print("INPUT_PASS ",size," fullscreen on/off")

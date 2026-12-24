@@ -2,6 +2,7 @@
 Coordinates are measured on 400x225 proofs. Each region is an inclusion polygon,
 so everything outside it (including the silhouette margin) stays stationary.
 """
+import argparse
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -89,7 +90,7 @@ maps = {
     grass(0,163,0,129,14,133,26,138,32,140,25,151,22,160,7,166,gain=1),grass(0,177,0,161,11,153,19,163,20,173)],
 }
 
-def build(key,regions):
+def build(key,regions,save=True):
     pixels = np.zeros((450,800,4),np.uint8)
     pixels[:,:,:2] = 128
     original = Image.open(root/"visual/assets/art/scenes"/(key+".png")).convert("RGB").resize((800,450))
@@ -122,13 +123,65 @@ def build(key,regions):
         pixels[use,:2] = np.rint(128+127*np.array(vec))
         pixels[use,2] = np.rint(255*gain*alpha[use])
         pixels[use,3] = kind*40
-    Image.fromarray(pixels).save(dest/(key+'.png'))
+    # Bound the maximum offset of the strong preset by clearance along the stroke.
+    # This keeps the second sample inside the painted region near protected shapes.
+    for kind,steps in [(1,10),(2,7),(3,14),(4,6)]:
+        region = pixels[:,:,3]==kind*40
+        if not region.any():
+            continue
+        safe = region.copy()
+        clearance = np.zeros(region.shape,float)
+        for i in range(1,steps+1):
+            dx,dy = {1:(i,round(i*.17)),2:(round(.25*i),i),
+                     3:(i,-round(i*.34)),4:(i,-round(i*.24))}[kind]
+            for sign in [-1,1]:
+                shifted = np.roll(region,(dy*sign,dx*sign),(0,1))
+                if kind==3:
+                    rising = np.roll(region,(i*sign,round(-i*.25)*sign),(0,1))
+                    shifted = np.where(pixels[:,:,1]<40,rising,shifted)
+                safe &= shifted
+            clearance += safe
+        pixels[region,2] = np.minimum(pixels[region,2],np.rint(255*clearance[region]/steps))
+    if save:
+        Image.fromarray(pixels).save(dest/(key+'.png'))
+    return pixels
+
+def guide(key,output,pixels=None):
+    output.mkdir(exist_ok=True,parents=True)
+    picture = Image.open(root/"visual/assets/art/scenes"/(key+".png")).convert("RGB").resize((1200,675))
+    if pixels is not None:
+        for i,color in enumerate(["cyan","magenta","#599cff","lime","gold"],1):
+            mask = np.where(pixels[:,:,3]==i*40,np.sqrt(pixels[:,:,2]/255.)*166,0)
+            picture.paste(color,(0,0,*picture.size),Image.fromarray(mask.astype("uint8")).resize(picture.size))
+    draw = ImageDraw.Draw(picture,"RGBA")
+    for x in range(0,400,10):
+        draw.line((x*3,0,x*3,675),fill=(255,255,255,48))
+        for y in range(0,225,50):
+            draw.text((x*3+1,y*3),str(x),stroke_width=1,stroke_fill="black")
+    for y in range(0,225,10):
+        draw.line((0,y*3,1200,y*3),fill=(255,255,255,48))
+        if y%50:
+            for x in range(0,400,100):
+                draw.text((x*3+1,y*3),str(y),fill="yellow",stroke_width=1,stroke_fill="black")
+    picture.save(output/(key+("_grid.png" if pixels is None else "_regions.png")))
+
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('keys',nargs='*',help="scene ids, e.g. scene_ferry title_bg")
+    parser.add_argument('--guide',action='store_true',help='write reference grid and colored preview only')
+    args = parser.parse_args()
     dest.mkdir(exist_ok=True)
     assets = {p.stem for p in (root/'visual/assets/art/scenes').glob('*.png')}
     assert assets == {k if k=='title_bg' else 'scene_'+k for k in maps}
-    for name,regions in maps.items():
-        key = name if name=='title_bg' else 'scene_'+name
-        build(key,regions)
-    print(len(maps),'flow maps')
+    for key in args.keys or sorted(assets):
+        if key not in assets:
+            parser.error(key)
+        regions = maps[key.removeprefix('scene_')]
+        if args.guide:
+            output = root/'.visual-check/flow-guides'
+            guide(key,output)
+            guide(key,output,build(key,regions,save=False))
+        else:
+            build(key,regions)
+        print('guide' if args.guide else 'flow',key)
