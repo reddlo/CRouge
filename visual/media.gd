@@ -15,6 +15,8 @@ func warm_art():
 		for file in DirAccess.get_files_at(path):
 			if file.get_extension() in ["png","webp","jpg"]:
 				image(folder,file.get_basename())
+				if folder=="scenes":
+					preload("land.gd").warm_field(file.get_basename())
 	for folder in ["ambience","music","sfx"]:
 		var path = BASE+"audio/"+folder
 		if DirAccess.dir_exists_absolute(path):

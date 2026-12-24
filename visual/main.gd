@@ -35,7 +35,6 @@ var animation: Tween
 var modal: Control
 var art
 var battle
-var drift: Tween
 var party_faces := {}
 var party_status := {}
 var checking_input := false
@@ -231,8 +230,6 @@ func title():
 func skip():
 	if reading:
 		reading.finish()
-	if drift and drift.is_valid():
-		drift.kill()
 	if animation and animation.is_running():
 		animation.pause()
 		animation.custom_step(100)
@@ -338,7 +335,7 @@ func toggle_settings():
 		settings.volume = v
 		percent.text = "%d%%" % v
 		apply_settings())
-	var titles := {"mute":"静音","motion":"动效","full":"全屏"}
+	var titles := {"mute":"静音","motion":"减少动效","full":"全屏"}
 	var y := 147
 	for key in titles:
 		var check = button(panel,titles[key],36,y,394,44,toggle_option.bind(key))
@@ -348,8 +345,9 @@ func toggle_settings():
 		var knob = switch_part(check,323,12,20,20)
 		check.toggled.connect(paint_switch.bind(state,rail,knob))
 		check.toggle_mode = true
-		check.set_pressed_no_signal(settings[key])
-		paint_switch(settings[key],state,rail,knob)
+		var on = not settings.motion if key=="motion" else settings[key]
+		check.set_pressed_no_signal(on)
+		paint_switch(on,state,rail,knob)
 		y += 56
 	button(panel,"返回",36,355,394,48,toggle_settings)
 
@@ -706,7 +704,7 @@ func backdrop(scene_id):
 		key = "scene_campfire_rock_empty"
 	var fallback = {"scene_ditch":"scene_road","scene_backroom":"scene_inn","scene_morning":"scene_road","scene_campfire_rock":"scene_campfire",
 		"scene_soup":"scene_ferry","scene_end_night":"scene_ferry","scene_end_deck":"scene_end_shore"}
-	# 固定裁切框，只有内部镜头随打击移动。
+	# 固定画幅，切景仅改变透明度。
 	var frame = put(layer,Control.new(),0,0,1280,720)
 	frame.clip_contents = true
 	var canvas = put(frame,Control.new(),0,0,1280,720)
@@ -724,10 +722,6 @@ func backdrop(scene_id):
 		art.atmosphere(used_key,settings.motion)
 	else:
 		frame.size.x = 780
-	# 最窄的 780 宽占位图两侧各多 9.75，足够覆盖震屏 ±4。
-	var overscan = Vector2(1.025,1.025)
-	art.pivot_offset = art.size*.5
-	art.scale = overscan
 	if is_instance_valid(previous_art):
 		if last_scene != key:
 			previous_art.reparent(canvas,false)
@@ -748,12 +742,6 @@ func backdrop(scene_id):
 		var veil = rect(frame,0,0,1280,720,Color("1b1a1f"))
 		veil.modulate.a = .24 if night else .55
 		animation.tween_property(veil,"modulate:a",0.0,1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if settings.motion:
-		drift = art.create_tween().set_loops()
-		drift.tween_property(art,"scale",overscan*1.03,24)
-		drift.parallel().tween_property(art,"position",Vector2(-12,-7),24)
-		drift.tween_property(art,"scale",overscan,24)
-		drift.parallel().tween_property(art,"position",Vector2.ZERO,24)
 	if last_scene != key:
 		reveal(art,0)
 		last_scene = key

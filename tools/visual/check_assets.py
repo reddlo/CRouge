@@ -14,6 +14,9 @@ for path in (root/'visual').glob('*.gd'):
     used.update(re.findall(r'"((?:(?:portrait|scene|ui|icon|sfx|amb|mus)_\w+|title_bg))"',source))
     used.update(re.findall(r'(?:\.cue(?:\.bind)?\(|\.delayed_cue\(layer,|\.image\("\w+",|ornament\(\w+,)"(\w+)"',source))
 assert rows and required
+scenes = {p.stem for p in (root/'visual/assets/art/scenes').glob('*.png')}
+assert scenes == {p.stem for p in (root/'visual/flow').glob('*.png')}
+print('流向图',len(scenes))
 for key in ['scene_end_held','scene_end_sail','scene_campfire_rock_empty']:
     assert key in used and '| P1 | — |' in rows[key]
     assert (root/'visual/assets/art/scenes'/f'{key}.png').is_file(), key

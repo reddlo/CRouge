@@ -278,7 +278,7 @@ func input_check():
 	await ui.get_tree().process_frame
 	assert(ui.modal)
 	var panel = ui.modal.get_child(1)
-	assert(panel.get_node("motion").button_pressed and not panel.get_node("mute").button_pressed)
+	assert(not panel.get_node("motion").button_pressed and not panel.get_node("mute").button_pressed)
 	click(Vector2(1150,308))
 	assert(ui.settings.mute and panel.get_node("mute").button_pressed)
 	click(Vector2(1150,308))
@@ -295,7 +295,8 @@ func input_check():
 	assert(window.mode==Window.MODE_WINDOWED)
 	window.size = size
 	click(Vector2(1193,360))
-	assert(not ui.settings.motion)
+	assert(not ui.settings.motion and panel.get_node("motion").button_pressed)
+	assert(not ui.art.material.get_shader_parameter("moving"))
 	keypress(KEY_ESCAPE)
 	assert(not ui.modal)
 	print("INPUT_PASS ",size," fullscreen on/off")
@@ -322,7 +323,7 @@ func read_scene(step):
 				await RenderingServer.frame_post_draw
 				var bounds = ui.art.get_global_rect()
 				var frame = ui.art.get_parent().get_parent().get_global_rect()
-				assert(bounds.encloses(frame))
+				assert(bounds==frame)
 				if profiling:
 					continue
 				var stage = ui.battle

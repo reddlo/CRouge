@@ -124,7 +124,6 @@ func draw_beat(t: float):
 	filter.material.set_shader_parameter("slow",amount)
 	var hit: bool = b.type=="land"
 	filter.material.set_shader_parameter("red",1-smoothstep(.03,.12,t) if hit else 0.0)
-	ui.art.get_parent().position.x = 4*cos(t*96)*maxf(0,1-t/.16) if hit else 0.0
 	for id in cards:
 		cards[id].get_child(1).add_theme_color_override("font_color",Color(ui.COLORS[NAMES[id]]))
 		cards[id].position = original_positions[id]

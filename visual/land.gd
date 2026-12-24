@@ -115,42 +115,26 @@ void fragment(){
 	material.set_shader_parameter("light",brightness)
 	material.set_shader_parameter("wound",wound and picture!=null)
 
-static var air_shader: Shader
+static var paint: Shader
+static var fields := {}
+
+static func warm_field(key: String):
+	if fields.has(key):
+		return
+	var path := "res://visual/flow/"+key+".png"
+	if FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		if image:
+			fields[key] = ImageTexture.create_from_image(image)
 
 func atmosphere(key: String, enabled: bool):
-	var modes = {"scene_campfire":1,"scene_inn":2,"scene_ferry":3,"scene_end_shore":4,"scene_road":5,"scene_slope":5,"title_bg":5}
-	if not modes.has(key):
+	warm_field(key)
+	if not fields.has(key):
 		return
-	if not air_shader:
-		air_shader = Shader.new()
-		air_shader.code = """
-shader_type canvas_item;
-uniform bool moving;
-uniform int mode;
-void fragment(){
-	if(moving){
-		vec2 p=UV;
-		float t=TIME;
-		vec3 c=COLOR.rgb;
-		if(mode<=2){
-			vec2 light=mode==1?vec2(.303,.70):vec2(.26,.625);
-			vec2 q=(p-light)*vec2(1.78,1.);
-			float pulse=.054*sin(4.5*t)+.036*sin(7.7*t)+.018*sin(12.3*t);
-			c*=1.+pulse*exp(-22.*dot(q,q))*vec3(1.,.83,.56);
-		}else if(mode<=4){
-			float glint=sin(p.y*440.+sin(44.*p.x+t)+1.8*t)*sin(p.x*89.-t);
-			float mask=smoothstep(.55,.85,p.y)*smoothstep(.20,.52,c.g);
-			if(mode==3){mask*=1.-smoothstep(.18,.245,p.x);}
-			else{mask*=smoothstep(.26,.4,p.x);}
-			c+=vec3(.045,.037,.023)*mask*glint;
-		}else{
-			float haze=sin(p.x*10.+p.y*8.-.16*t)*sin(p.y*27.+.22*t);
-			c+=vec3(.009,.009,.008)*haze*(1.-smoothstep(.0,.27,abs(p.y-.43)));
-		}
-		COLOR.rgb=c;
-	}
-}"""
+	if not paint:
+		paint = Shader.new()
+		paint.code = FileAccess.get_file_as_string("res://visual/paint.gdshader")
 	material = ShaderMaterial.new()
-	material.shader = air_shader
-	material.set_shader_parameter("mode",modes[key])
+	material.shader = paint
+	material.set_shader_parameter("field",fields[key])
 	material.set_shader_parameter("moving",enabled)

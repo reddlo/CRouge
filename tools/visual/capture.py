@@ -1,5 +1,5 @@
 """Windows only. Requires pywin32. Never switch to the capture desktop."""
-import os, shutil, tempfile, sys, time, uuid, subprocess
+import ctypes, os, shutil, tempfile, sys, time, uuid, subprocess
 from pathlib import Path
 import win32gui, win32process, win32service, win32event
 
@@ -21,13 +21,30 @@ def run_desktop(cwd, args, env):
     desktop = win32service.CreateDesktop(name, 0, 0x1ff, None)
     startup = win32process.STARTUPINFO()
     startup.lpDesktop = name
-    proc, thread, *_ = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
+    proc, thread, pid, _ = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
         False, 0x08000000, env, str(cwd), startup)
+    # A user can change apps during a long run. Audit ownership of each change,
+    # including child windows launched by cmd on this private desktop.
     observed = {before}
+    stolen = set()
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.GetThreadDesktop.restype = ctypes.c_void_p
+    def observe():
+        hwnd = win32gui.GetForegroundWindow()
+        if hwnd and hwnd not in observed:
+            tid, owner = win32process.GetWindowThreadProcessId(hwnd)
+            desk = ctypes.c_void_p(user.GetThreadDesktop(tid))
+            label = ctypes.create_unicode_buffer(256)
+            needed = ctypes.c_uint()
+            user.GetUserObjectInformationW(desk, 2, label, ctypes.sizeof(label), ctypes.byref(needed))
+            if owner == pid or label.value == name:
+                stolen.add(hwnd)
+        observed.add(hwnd)
+        return hwnd
     deadline = time.monotonic() + 180
     count = peak = 0
     while True:
-        observed.add(win32gui.GetForegroundWindow())
+        observe()
         count += 1
         if count % 8 == 0:
             peak = max(peak,win32process.GetProcessMemoryInfo(proc)['PeakWorkingSetSize'])
@@ -37,11 +54,11 @@ def run_desktop(cwd, args, env):
             win32process.TerminateProcess(proc, 1)
             raise TimeoutError()
     time.sleep(.15)
-    after = win32gui.GetForegroundWindow()
+    after = observe()
     desktop.CloseDesktop()
     print('peak working set MiB', round(peak/1048576,1))
-    print('focus', before, observed, after, 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
-    if not before or observed != {before} or after != before or win32process.GetExitCodeProcess(proc):
+    print('focus', before, len(observed), after, 'test_foreground', stolen, 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
+    if not before or stolen or win32process.GetExitCodeProcess(proc):
         raise RuntimeError('foreground changed or process failed')
 
 def overview(folder):

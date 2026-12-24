@@ -35,7 +35,20 @@ def check(path, first=False):
     expected = ['FIRST_PASS title fresh'] if first else ['TOUR_DONE 8','MEMORY_PASS 3','STORAGE_PASS']
     if any(marker not in trace for marker in expected) or 'ERROR' in trace:
         raise RuntimeError('launcher verification failed')
+def in_use(folder):
+    # Get the executable paths without matching process titles or exposing save data.
+    result = subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",
+        "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Process -Name Game -ErrorAction SilentlyContinue | ForEach-Object { if ($_.Path) { $_.Path } else { 'unknown' } }; exit 0"],
+        encoding="utf8",capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
+    return any(line=="unknown" or Path(line).resolve().is_relative_to(folder)
+               for line in result.stdout.splitlines())
+
 check(stage)
+if in_use(target):
+    target = target.with_name("CRouge-visual-flow")
+    print("Active game kept, publishing to",target)
+    if in_use(target):
+        raise RuntimeError("Both copies are running")
 if target.exists():
     target.rename(backup)
 try:
