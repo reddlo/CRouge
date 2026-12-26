@@ -1,7 +1,8 @@
 extends Node
 ## 声音胶水（接法见 docs/design/09-audio.md「接入」）：常驻一份 HeavyAudio。
 ## - 换画面换音乐；压一晚由 begin_battle 自己选曲。
-## - 战斗按画面演到的顺序送日志：「落」在碰板那一帧（BattleView.event_hit）送，其余在开演那一帧（event_started）送。
+## - 战斗日志只接 BattleView.event_hit 一个信号（战斗界面线定的）：落块在碰板帧、水斗的事在水斗动作帧发，
+##   按画面演到的顺序原样转给 HeavyAudio.battle_event。
 ## - 每帧看战斗画面：暂停／继续、跳转（时钟往回走或一下跳太远）都转给声音。
 ## - 界面动作出了结果送 ui_event；事里每句第一次出现送 speak；四路音量跟设置。
 ## 声音线的脚本编译不过时整套静音，游戏照常走。
@@ -84,8 +85,7 @@ func attach_battle(view_node: Control, opts: Dictionary, log: Array, day: int, k
 	_end_battle()
 	_battle = view_node
 	_b = {"opts": opts, "log": log, "day": maxi(1, day), "kind": "wild" if kind == "wild" else "night"}
-	view_node.connect("event_started", _on_started)
-	view_node.connect("event_hit", _on_hit)
+	view_node.connect("event_hit", _send)
 	audio.call("begin_battle", opts, _b.day, _b.kind)
 	_last_clock = float(view_node.get("clock"))
 	_was_playing = bool(view_node.get("playing"))
@@ -93,22 +93,11 @@ func attach_battle(view_node: Control, opts: Dictionary, log: Array, day: int, k
 
 func _end_battle() -> void:
 	if _battle != null and is_instance_valid(_battle):
-		if _battle.is_connected("event_started", _on_started):
-			_battle.disconnect("event_started", _on_started)
-			_battle.disconnect("event_hit", _on_hit)
+		if _battle.is_connected("event_hit", _send):
+			_battle.disconnect("event_hit", _send)
 	_battle = null
 	if on():
 		audio.call("end_battle")
-
-
-func _on_started(e: Dictionary) -> void:
-	if str(e.get("k", "")) != "落":
-		_send(e)
-
-
-func _on_hit(e: Dictionary) -> void:
-	if str(e.get("k", "")) == "落":
-		_send(e)
 
 
 func _send(e: Dictionary) -> void:
