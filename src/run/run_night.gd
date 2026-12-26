@@ -47,6 +47,9 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	s["now"] = {"kind": "night" if night else "wild", "me": me, "foe": fs, "opts": opts, "foe_name": foe["name"],
 		"foe_kind": foe.get("kind", ""), "sum": sum}
 	s["now"].merge(extra)
+	# 开战那刻冻结双方卡片，战后重放一直用它（战斗审查 3）
+	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h))
+	s["now"]["foe_cards"] = RunView._foe_cards(foe["items"])
 
 
 static func _benched(s: Dictionary, u: Dictionary) -> bool:
