@@ -47,6 +47,7 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
 	v["top"]["opens"] = RunRules.opens(s)
+	v["top"]["morning"] = s.get("morning", null)
 	var belly_lock: Variant = RunRules.lock_text(s, "nest") if not RunRules.unlocked(s, "nest") else null
 	for where in ["shelf", "bag"]:
 		for c in v[where]["items"]:

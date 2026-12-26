@@ -71,3 +71,31 @@ func p_quest_gain_real() -> void:
 		if not shown.begins_with("%d 块" % got):
 			bad.append("%s 牌上「%s」实给 %d" % [q.get("name", ""), shown, got])
 	ok(bad.is_empty(), "托付牌写实给的总数：%s" % "；".join(bad.slice(0, 5)))
+
+
+## 第 9 条：清早那一屏进 view：开了什么、一句话、对着哪件能马上试；第五族写「以后摊上会多出」。看完 morning_read 才清。
+func p_morning_screen() -> void:
+	var s := RunFlow.new_run(21, "plain", 0, {})
+	s["day"] = 1
+	RunShelf.place_new(s, RunShelf.new_item(s, "menkan", 0))
+	RunShelf.place_new(s, RunShelf.new_item(s, "menkan", 0))
+	RunFlow.start_day(s)
+	var m: Variant = RunFlow.view(s)["top"]["morning"]
+	ok(m is Dictionary and m["items"].any(func(x): return str(x["what"]) == "merge"), "清早 第二天讲合档 %s" % str(m))
+	if m is Dictionary:
+		var it: Dictionary = m["items"].filter(func(x): return str(x["what"]) == "merge")[0]
+		ok(str(it["line"]) != "" and int(it["try_uid"]) > 0 and str(it["try_text"]) != "", "清早 合档有一句话、对着哪件能马上试")
+	var r := RunFlow.act(s, {"do": "morning_read"})
+	ok(r["ok"] and RunFlow.view(r["state"])["top"]["morning"] == null, "清早 看完 morning_read 才清")
+	var s3: Dictionary = r["state"]
+	s3["fam5"] = "捞"
+	s3["fam5_day"] = 3
+	s3["day"] = 3
+	RunFlow.start_day(s3)
+	var m4: Variant = RunFlow.view(s3)["top"]["morning"]
+	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]) == "以后摊上会多出：捞"), "清早 第五族写以后摊上会多出 %s" % str(m4))
+	var s2 := RunFlow.new_run(22, "plain", 0, {})
+	s2["day"] = 2
+	RunFlow.start_day(s2)
+	var m3: Variant = RunFlow.view(s2)["top"]["morning"]
+	ok(m3 is Dictionary and m3["items"].filter(func(x): return str(x["what"]) == "nest").size() == 1 and not m3["items"].any(func(x): return str(x["what"]) == "quest"), "清早 第三天肚子一次讲完（套和托付一条）")
