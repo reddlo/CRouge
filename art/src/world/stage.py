@@ -17,6 +17,7 @@ class Stage:
     water: str = ""
     sky_pos: tuple = (0, 1)
     markers: dict = field(default_factory=dict)
+    sky_depth: float = 1
 
 
 SIZE = (1920, 1080)
@@ -48,7 +49,7 @@ def page(scene):
     fixed, reflection = far_parts()
     # 从上沿坠下来，早晚两个端点共用一副缝线，沿 y 轴插值可连续过渡。
     x, width = scene.sky_pos
-    height = 1 if scene.late else 0.53
+    height = (1 if scene.late else 0.53) * scene.sky_depth
     sky = g(places.sky(True), f"translate({x} 0) scale({width} {height})")
     level = -5 if scene.late else 3
     water = put(reflection, 0, level) + scene.water
