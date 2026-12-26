@@ -1,0 +1,1 @@
+{"scene":"res://tests/shell/load_timing.gd","actions":[{"wait":5},{"call":"run"},{"wait":2}]}

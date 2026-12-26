@@ -23,6 +23,7 @@ var runs_done: int = 0
 var stop_day: int = 0
 var outcomes: Array = []      # 每局收场：{day, high, ending}
 var meta_after: Dictionary = {}  # 第二局开局时的跨局记录
+var mem_log: Array = []      # --mem：每换一张画面记一次纹理账本
 var backdoor: int = 0         # --bot smart 的「整理」界面上没有对应按钮，直接交给外壳的次数
 var problems: Array[String] = []
 var overflow: Dictionary = {}
@@ -119,6 +120,10 @@ func _signature(v: Dictionary) -> String:
 
 func _record(v: Dictionary) -> void:
 	screens += 1
+	if m.args.has("mem"):
+		var inv: Dictionary = probe.inventory()
+		inv["at"] = _signature(v).get_slice("/", 0) + "/" + _signature(v).get_slice("/", 1)
+		mem_log.append(inv)
 	probe.mark(str(v.get("phase", "")), int(v.get("top", {}).get("day", 0)))
 	await get_tree().process_frame
 	var headless := DisplayServer.get_name() == "headless"
@@ -385,7 +390,7 @@ func _key(code: Key) -> void:
 func _finish() -> void:
 	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
 		"error_texts": m.guard.seen_texts, "problems": problems, "outcomes": outcomes, "meta_after": meta_after,
-		"runs_done": runs_done, "backdoor": backdoor, "bot": str(m.args.get("bot", "greedy")),
+		"runs_done": runs_done, "backdoor": backdoor, "mem": mem_log, "bot": str(m.args.get("bot", "greedy")),
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
 		"ended_at": str(m.shown.get("phase", ""))}
 	var text := JSON.stringify(report, " ")

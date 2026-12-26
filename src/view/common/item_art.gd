@@ -44,7 +44,8 @@ static func mark_name(group: String, id: String) -> String:
 
 static func texture(path: String) -> Texture2D:
 	if _textures.has(path):
-		return _textures[path]
+		_touch(_textures, path)
+		return _textures[path].tex
 	var tex: Texture2D
 	if Cut.can_load(path):
 		tex = load(path) as Texture2D
@@ -63,22 +64,104 @@ static func texture(path: String) -> Texture2D:
 		image.generate_mipmaps()
 		tex = ImageTexture.create_from_image(image)
 	if tex:
-		if _textures.size() >= KEEP*3+1:
-			_textures.erase(_textures.keys()[0])
-		_textures[path] = tex
+		_put(_textures, path, tex, ITEM_CAP_MB)
 	return tex
+
+
+# ---- 有上限的图缓存（内存，2026-12-26，量过才定，见 docs/release/perf.md）----
+# 每个缓存按估算显存字节封顶，超了丢最久没用的（原来是先进先出、立绘不封顶）。条目：{"tex", "bytes", "used"}。
+# 只管显存：实测纹理大小几乎不影响进程工作集（显存不算在里面），所以不缩图、不在后台线程载——
+# 缩图要从显存取回整张，后台线程载图都会让工作集多出两三百 MiB，得不偿失。
+const ITEM_CAP_MB := 48.0
+const SCENE_LAYERS := 9      # 场景大图最多留九层（三个地点），和原来一样多，只是改成丢最久没用的
+const PORTRAIT_CAP_MB := 64.0
+static var _big: Dictionary = {}
+static var _portraits: Dictionary = {}
+static var _cache_used: Dictionary = {}
+static var _tick: int = 0
+
+
+## 估算显存字节（RGBA8，带 mipmap 乘 4/3）。
+static func _bytes(t: Texture2D) -> float:
+	return float(t.get_width() * t.get_height()) * 4.0 * (4.0 / 3.0 if t.has_mipmaps() else 1.0)
+
+
+static func _touch(cache: Dictionary, path: String) -> void:
+	_tick += 1
+	cache[path].used = _tick
+
+
+## 放进缓存，超了（按字节，或按条数 max_n）就丢最久没用的。
+static func _put(cache: Dictionary, path: String, tex: Texture2D, cap_mb: float, max_n: int = 0) -> void:
+	_tick += 1
+	cache[path] = {"tex": tex, "bytes": _bytes(tex), "used": _tick}
+	var total := 0.0
+	for e: Dictionary in cache.values():
+		total += e.bytes
+	while cache.size() > 1 and (total > cap_mb * 1048576.0 or (max_n > 0 and cache.size() > max_n)):
+		var oldest := ""
+		for k: String in cache:
+			if k != path and (oldest == "" or cache[k].used < cache[oldest].used):
+				oldest = k
+		if oldest == "":
+			break
+		total -= cache[oldest].bytes
+		cache.erase(oldest)
+
+
+static func _load_any(path: String) -> Texture2D:
+	if Cut.can_load(path):
+		return load(path) as Texture2D
+	if FileAccess.file_exists(path):
+		var image := Image.new()
+		if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
+			return ImageTexture.create_from_image(image)
+	return null
+
+
+## 立绘：有上限，丢最久没用的（原来看过的全留着，打到第五天就有十六张、一百多 MiB 显存）。
+static func portrait(path: String) -> Texture2D:
+	if _portraits.has(path):
+		_touch(_portraits, path)
+		return _portraits[path].tex
+	var tex := _load_any(path)
+	if tex:
+		_put(_portraits, path, tex, PORTRAIT_CAP_MB)
+	return tex
+
+
+## 场景大图的一层：最多留 SCENE_LAYERS 层，丢最久没用的。
+static func scene(path: String) -> Texture2D:
+	if _big.has(path):
+		_touch(_big, path)
+		return _big[path].tex
+	var tex := _load_any(path)
+	if tex:
+		_put(_big, path, tex, 1.0e9, SCENE_LAYERS)
+	return tex
+
 
 static func get_art(card: Dictionary) -> Dictionary:
 	var id := str(card.get("id", ""))
 	var tier := clampi(int(card.get("tier", 0)), 0, 3)
 	var alias := str(PILOT_NAMES.get(card.get("name", ""), id))
 	var key := "%s/%s/%d" % [id, alias, tier]
+	if _cache.has(key):
+		_tick += 1
+		_cache_used[key] = _tick
 	if not _cache.has(key):
 		var art := _read(FINAL + id + "/", tier, false)
 		if art.is_empty():
 			art = _read(PILOT + alias + "/", tier, true)
 		if _cache.size() >= KEEP:
-			_cache.erase(_cache.keys()[0])
+			var oldest := ""
+			for k: String in _cache:
+				if oldest == "" or int(_cache_used.get(k, 0)) < int(_cache_used.get(oldest, 0)):
+					oldest = k
+			_cache.erase(oldest)
+			_cache_used.erase(oldest)
+		_tick += 1
+		_cache_used[key] = _tick
 		_cache[key] = art
 	return _cache[key]
 
