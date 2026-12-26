@@ -18,7 +18,7 @@
     "shelf": [
       {
         "count": {
-          "tag": "盖"
+          "tag": "滑"
         },
         "op": ">=",
         "value": 2
@@ -35,7 +35,7 @@
       "pick": "first",
       "from": "shelf",
       "filter": {
-        "tag": "盖"
+        "tag": "滑"
       }
     }
   },
@@ -88,7 +88,7 @@
             {
               "dent": {
                 "who": "$lid",
-                "dent": "盖"
+                "dent": "滑"
               }
             }
           ]

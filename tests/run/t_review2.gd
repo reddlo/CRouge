@@ -1,0 +1,238 @@
+extends RefCounted
+## 代码审查第二轮（docs/reports/2026-12-26-code-review-2.json）「剧情接入与跨局」归一局骨架的几条。
+## run_tests.gd 的 t_review2 调 run_all。
+
+var t: Object
+
+
+func run_all(tester: Object) -> void:
+	t = tester
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys"]:
+		call(f)
+
+
+func ok(cond: bool, what: String) -> void:
+	t.ok(cond, "审查二 " + what)
+
+
+## 架上随便收下第 n 件托付，再真交一次（交货场面选第一项）。
+func deliver_quest(s: Dictionary, n: int) -> Dictionary:
+	for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai", "lengbandeng"]:
+		var h := RunShelf.new_item(s, id, 0)
+		if RunShelf.place_new(s, h) != "":
+			continue
+		if RunVerbs.quest_in(s, int(h["uid"]), n) == "":
+			var r: Dictionary = s["quests"][-1]
+			s["phase"] = "event"
+			RunEvents.start_delivery(s, int(r["uid"]), str(r["id"]))
+			return RunFlow.act(s, {"do": "choose", "i": 0})
+	return {"ok": false, "error": "没有收得下的"}
+
+
+## 走到第八晚赢下来、进结局，选 kind（选不到返回空）；next 收尾。
+func end_with(s: Dictionary, kind: String) -> Dictionary:
+	s["day"] = 8
+	s["high"] = 0
+	RunEnd.enter(s, 1 if kind == "先住下" else 0)
+	var r := {"ok": true, "state": s}
+	if str(s["now"]["ending"]) == "":
+		if kind == "动了一下":
+			r = RunFlow.act(s, {"do": "pick", "i": 0})
+		else:
+			var hit: Array = s["now"]["choices"].filter(func(c): return str(c["kind"]) == kind)
+			if hit.is_empty():
+				return {}
+			r = RunFlow.act(s, {"do": "choose", "i": int(hit[0]["i"])})
+	if not r["ok"] or str(r["state"]["now"]["ending"]) != kind:
+		return {}
+	if bool(r["state"]["now"]["done"]):
+		return r["state"]
+	var r2 := RunFlow.act(r["state"], {"do": "next"})
+	return r2["state"] if r2["ok"] and bool(r2["state"]["now"]["done"]) else {}
+
+
+## 剧情 3：真交一次赎条，再并跨局存档，一身坑解开。
+func s3_ransom_unlocks_ding() -> void:
+	var s := RunFlow.new_run(7, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	var n := int(RunQuests.by_id("shutiao").get("no", 32))
+	var r := deliver_quest(s, n)
+	ok(r["ok"], "剧情3 赎条交得出去 %s" % str(r.get("error", "")))
+	var st := end_with(r["state"], "先住下")
+	ok(not st.is_empty(), "剧情3 交完赎条能收尾")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["unlocked"].has("ding"), "剧情3 交了赎条，一身坑解开")
+
+
+## 剧情 3：六种弯法按真条件一种种解开，每种都走一次「平」，第六种走的是「差一粒」；五个结局各走到一次。
+func s3_all_handles_all_endings() -> void:
+	var m := RunSave.new_meta()
+	m["runs"] = 2
+	var hs: Array = RunSys.handles()
+	var kinds := {}
+	var seed := 100
+	for hi in hs.size():
+		var id := str(hs[hi]["id"])
+		seed += 1
+		var s := RunFlow.new_run(seed, "", 0, m)
+		var r := RunFlow.act(s, {"do": "choose", "i": hi})
+		ok(r["ok"], "剧情3 第 %d 种弯法 %s 选得了：%s" % [hi + 1, id, r.get("error", "")])
+		if not r["ok"]:
+			return
+		s = r["state"]
+		_earn_next_unlock(s, hi)
+		if hi == 5:
+			s["day"] = 8
+			s["high"] = 0
+			RunEnd.enter(s, 0)
+			var last := RunEnd.ending_data("平", s)
+			ok(str(RunScenesData.by_id("ending_flat_last").get("frames", [""])[0]) == str(last.get("stage", "?")), "剧情3 六种走满前最后一次「平」是「差一粒」")
+		var st := end_with(s, "平")
+		ok(not st.is_empty(), "剧情3 %s 走得到「平」" % id)
+		if st.is_empty():
+			return
+		kinds["平"] = true
+		m = RunSave.merge_meta(m, st)
+	ok(m["ending5"].size() == 6, "剧情3 六种弯法都走过「平」：%s" % str(m["ending5"]))
+	# 其余四个结局
+	var s1 := RunFlow.new_run(201, "plain", 0, m)
+	kinds["先住下"] = not end_with(s1, "先住下").is_empty()
+	var s2 := RunFlow.new_run(202, "plain", 0, m)
+	kinds["动了一下"] = not end_with(s2, "动了一下").is_empty()
+	var s3 := RunFlow.new_run(203, "plain", 0, m)
+	s3["flags"]["垫子.歇过"] = true
+	s3["flags"]["你.站正"] = true
+	kinds["今晚我来"] = not end_with(s3, "今晚我来").is_empty()
+	var s4 := RunFlow.new_run(204, "plain", 0, m)
+	for id in ["menkan", "pingsai", "guogai"]:
+		var h := RunShelf.new_item(s4, id, 0)
+		RunShelf.place_new(s4, h)
+		h["quest_dead"] = true
+	kinds["本户"] = not end_with(s4, "本户").is_empty()
+	for k in ["先住下", "动了一下", "本户", "今晚我来", "平"]:
+		ok(bool(kinds.get(k, false)), "剧情3 结局「%s」走得到" % k)
+
+
+## 第 hi 局顺手做到下一种弯法的解锁条件。一身坑要真交赎条。
+func _earn_next_unlock(s: Dictionary, hi: int) -> void:
+	match hi:
+		0:
+			s["tier3_made"] = 3
+		1:
+			s["scraps"] = 5
+		2:
+			s["delivered"] = 3
+		3:
+			s["nested_night_max"] = 3
+		4:
+			var r := deliver_quest(s, int(RunQuests.by_id("shutiao").get("no", 32)))
+			if r["ok"]:
+				s.merge(r["state"], true)
+			# 交完托付的场面不留在架上，「平」要架上没有别人的东西
+			for h in s["shelf"]:
+				h.erase("quest")
+			s["quests"] = []
+
+
+func _eligible_ids(s: Dictionary) -> Array:
+	return RunScenesData.eligible(s).map(func(sc): return str(sc["id"]))
+
+
+## 剧情 0：线索上限只挡非主线。
+func s0_mainline_ignores_clue_cap() -> void:
+	var s := RunFlow.new_run(11, "plain", 0, {})
+	s["seen"] = ["day1_filler", "fengkou_bundle"]
+	s["clues"] = {"nailed_flat": 3}
+	s["day"] = 8
+	ok(_eligible_ids(s).has("night8_eve"), "剧情0 第一局看过凑数和封口那包，第八天 night8_eve 仍能出")
+	ok(not _eligible_ids(s).has("biehuang_layers"), "剧情0 非主线到数照样不出")
+	var s2 := RunFlow.new_run(12, "plain", 0, {"runs": 2})
+	s2["seen"] = ["biehuang_layers", "shai_luggage"]
+	s2["clues"] = {"nailed_flat": 2}
+	s2["day"] = 2
+	ok(RunScenesData._ok(s2, RunScenesData.by_id("fengkou_bundle")), "剧情0 第二天先看过两段钉子的非主线，封口那包仍能出")
+
+
+## 剧情 11：没见过的优先，都见过挑最久没见的；跨局存档记下每段最后出现在第几局。
+func s11_fresh_first() -> void:
+	var a := {"id": "a"}
+	var b := {"id": "b"}
+	var c := {"id": "c"}
+	var s := {"seen_ever": ["a", "b"], "hist": {"seen_last": {"a": 1, "b": 3}}}
+	ok(RunMap.fresh_first(s, [a, b, c]) == [c], "剧情11 有没见过的就只在没见过的里挑")
+	ok(RunMap.fresh_first(s, [a, b]) == [a], "剧情11 都见过了挑最久没见的")
+	var old := {"seen_ever": ["a", "b"], "hist": {"seen_last": {"b": 3}}}
+	ok(RunMap.fresh_first(old, [a, b]) == [a], "剧情11 老存档没记第几局的算最久")
+	var st := RunFlow.new_run(3, "plain", 0, {})
+	st["meta_delta"]["seen"] = ["x1"]
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	st["meta_delta"]["seen"] = ["x2"]
+	m = RunSave.merge_meta(m, st)
+	ok(int(m["seen_last"]["x1"]) == 1 and int(m["seen_last"]["x2"]) == 2, "剧情11 跨局存档记下最后出现在第几局 %s" % str(m["seen_last"]))
+	ok(RunFlow.new_run(4, "plain", 0, m)["hist"]["seen_last"].has("x2"), "剧情11 开局抄进 hist")
+	# 真路口：第二局起，上一局看过的非主线不会压过没见过的
+	var m2 := RunSave.new_meta()
+	m2["runs"] = 3
+	var s2 := RunFlow.new_run(21, "plain", 0, m2)
+	s2["day"] = 3
+	var cands: Array = RunScenesData.eligible(s2).filter(func(x): return str(x.get("kind", "")) != "mainline")
+	if cands.size() >= 2:
+		m2["seen"] = [str(cands[0]["id"])]
+		m2["seen_last"] = {str(cands[0]["id"]): 3}
+		var hit := 0
+		for seed in 40:
+			var s3 := RunFlow.new_run(300 + seed, "plain", 0, m2)
+			s3["day"] = 3
+			var o := RunMap._scene_opt(s3, cands, [])
+			hit += 1 if str(o["pay"]["scene"]) == str(cands[0]["id"]) else 0
+		ok(hit == 0, "剧情11 上一局看过的那段，还有没见过的时不出（出了 %d 次）" % hit)
+
+
+## 剧情 11：第一局专用的开场（凑数）第二局起不出；同一局看过的不再出。
+func s11_first_run_only() -> void:
+	var s1 := RunFlow.new_run(31, "plain", 0, {})
+	s1["seen"] = []
+	s1["day"] = 1
+	ok(_eligible_ids(s1).has("day1_filler"), "剧情11 第一局第一天有凑数")
+	var s2 := RunFlow.new_run(32, "plain", 0, {"runs": 1, "seen": ["day1_filler"]})
+	s2["seen"] = []
+	s2["day"] = 1
+	var ids := _eligible_ids(s2)
+	ok(not ids.has("day1_filler") and ids.has("day1_again"), "剧情11 第二局第一天只有又凑一回，没有凑数 %s" % str(ids.filter(func(x): return str(x).begins_with("day1"))))
+	s2["seen"] = ["day1_again"]
+	ok(not _eligible_ids(s2).has("day1_again"), "剧情11 同一局看过的不再出")
+
+
+## 剧情 4：when 里的 debt、away_at 真看局面；不认得的键当不满足。
+func s4_when_keys() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {"runs": 2})
+	s["day"] = 4
+	var sc := RunScenesData.by_id("aige_ring_grown")
+	if not sc.is_empty():
+		var lead := str(sc.get("cast", [""])[0])
+		if s["people"].has(lead):
+			s["people"][lead]["here"] = true
+		ok(not RunScenesData._ok(s, sc), "剧情4 没欠债，长了一圈不出")
+		s["debt"] = {"repay": 8, "due": 3, "iou": 0}
+		ok(not RunScenesData._ok(s, sc), "剧情4 欠着但还没长欠条，也不出")
+	ok(RunScenesData.debt_ok({"debt": {"iou": 5}}, "grown") and not RunScenesData.debt_ok({"debt": null}, "grown"), "剧情4 debt grown 看欠条")
+	ok(not RunScenesData.away_at({"away": []}, "拿着呢") and RunScenesData.away_at({"away": [{"to": "拿着呢"}]}, "拿着呢"), "剧情4 away_at 看离开架子的那件在谁手里")
+	ok(not RunScenesData._extra_ok(s, {"day": [1, 8], "no_such_key": 1}), "剧情4 不认得的条件键当不满足")
+	ok(RunScenesData._extra_ok(s, {"day": [7, 7], "pick_lines": 2}), "剧情4 pick_lines 不挡第七天主线")
+
+
+## 契约七第六节：名单重新生成一遍和库里的一致。
+func k6_story_keys_fresh() -> void:
+	var have := FileAccess.get_file_as_string(RunStoryKeys.PATH)
+	ok(have == RunStoryKeys.text(), "契约七 data/run/story_keys.json 是最新的（不是就跑 tests/run/export_story_keys.gd）")
+
+
+## 契约七第一节：history.last_ending、筛选的 nights_min、expired。
+func k1_when_new_keys() -> void:
+	var m := RunSave.new_meta()
+	m["endings"] = ["今晚我来", "先住下"]
+	var s := RunFlow.new_run(51, "plain", 0, m)
+	ok(RunHistory.ok(s, {"last_ending": ["is", "settle"]}) and not RunHistory.ok(s, {"last_ending": ["is", "tonight"]}), "契约七 last_ending 只看上一局")
+	var h := {"id": "menkan", "tier": 0, "cell": 1, "nights": 2, "expired": 1}
+	ok(RunScenesData.match_item(s, h, {"nights_min": 2}) and not RunScenesData.match_item(s, h, {"nights_min": 3}), "契约七 nights_min")
+	ok(RunScenesData.match_item(s, h, {"expired": 1}) and not RunScenesData.match_item(s, {"id": "menkan", "tier": 0, "cell": 1}, {"expired": 1}), "契约七 expired")

@@ -59,8 +59,11 @@ static func empty_bellies(state: Dictionary) -> Array:
 	return out
 
 
-## 选项做不做得了：返回缺什么，空串是能做。
-static func need_why(state: Dictionary, ch: Dictionary) -> String:
+## 选项做不做得了：返回缺什么，空串是能做。bind 是场面绑好的物品。
+static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -> String:
+	var held := _takes_holder(state, ch, bind)
+	if held != "":
+		return held
 	for n in ch.get("need", []):
 		var k := str(n.keys()[0])
 		var v: Variant = n[k]
@@ -76,6 +79,38 @@ static func need_why(state: Dictionary, ch: Dictionary) -> String:
 			if not ok:
 				return "没有收得下它的肚子"
 	return ""
+
+
+## 拿走整件、送出去几天的选项：那件肚里或身上有别人的托付就不许选（和卖出时那句一致，审查二 骨架 1、剧情 6）。
+static func _takes_holder(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
+	for r in taken_refs(ch):
+		if ref(bind, r) > 0 and holds_quest(state, target(state, bind, r)):
+			return "肚里有别人的托付"
+	return ""
+
+
+## 选项里会把哪几件整件拿走（lose_item、away）：返回 $变量 的列表。
+static func taken_refs(ch: Dictionary) -> Array:
+	var out: Array = []
+	for v in ch.get("now", []):
+		if not v is Dictionary:
+			continue
+		if v.has("lose_item"):
+			out.append(str(v["lose_item"]))
+		elif v.has("away") and v["away"] is Dictionary:
+			out.append(str(v["away"].get("item", "")))
+	return out
+
+
+## 这件肚里有托付，或者身上挂着托付。
+static func holds_quest(state: Dictionary, h: Dictionary) -> bool:
+	if h.is_empty():
+		return false
+	var q := str(h.get("quest", ""))
+	if q != "" and q != "qiantiao_iou":
+		return true
+	var uid := int(h.get("uid", 0))
+	return state["quests"].any(func(r): return int(r["uid"]) == uid)
 
 
 static func _need_one(state: Dictionary, k: String, v: Variant) -> String:
@@ -266,7 +301,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			state["flags"][str(x)] = true
 			state["meta_delta"]["flags"].append(str(x))
 		"say":
-			state["says"].append({"who": str(x.get("who", "")), "text": RunEvents.fill(state, str(x.get("text", "")), bind)})
+			state["says"].append({"who": str(x["who"]) if x.get("who") != null else "", "text": RunEvents.fill(state, str(x.get("text", "")), bind)})
 		"gain_part":
 			var slot := str(x.get("slot", "mouth"))
 			var cands: Array = SysData.db().get("parts", {}).values().filter(func(p): return str(p["slot"]) == slot)
@@ -327,23 +362,27 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 	return ""
 
 
+const DELIVER_WAIT := "等挑痕"
+
+
 ## 送到：托付拿出来，宿主留一道凹痕，做托付表里 on_deliver 的事，收件人记一次帮。
-static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "") -> void:
+## 返回空串是交成了；DELIVER_WAIT 是痕满了、先挑一道再交；别的是没交成的原因（账一并清掉）。
+static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "") -> String:
 	var h := RunShelf.get_item(state, uid)
-	if h.is_empty():
-		return
 	var hooked: Array = state["quests"].filter(func(r): return int(r["uid"]) == uid and bool(r.get("hook", false)) and (qid == "" or str(r["id"]) == qid))
-	if str(h.get("quest", "")) == "" and hooked.is_empty():
-		return
+	if h.is_empty() or (str(h.get("quest", "")) == "" and hooked.is_empty()):
+		state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and (qid == "" or str(r["id"]) == qid)))
+		return "东西不在手上了"
 	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]))
+	var dents0: Array = h.get("dents", []).duplicate(true)
 	if hooked.is_empty():
 		var err := RunSys.deliver(state, uid, replace)
 		if err == RunSys.DENT_FULL:
 			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"])})
-			return
+			return DELIVER_WAIT
 		if err != "":
 			state["notes"].append("交不出去：%s" % err)
-			return
+			return err
 	else:
 		RunSys.add_dent(state, h, str(q.get("dent", "")))
 	h = RunShelf.get_item(state, uid)
@@ -361,9 +400,14 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var qid2 := str(q.get("id", ""))
 	state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and str(r["id"]) == qid2))
 	for l in q.get("deliver", []):
-		state["says"].append({"who": str(l["who"]), "text": str(l["text"])})
-	state["notes"].append("%s送到了%s，%s添了一道「%s」" % [q.get("name", ""), ("，%d 块" % (int(state["money"]) - m0)) if int(state["money"]) > m0 else "",
-		RunData.item(str(h["id"]))["name"], q.get("dent", "")])
+		state["says"].append({"who": str(l["who"]) if l.get("who") != null else "", "text": str(l["text"])})
+	var dents1: Array = RunShelf.get_item(state, uid).get("dents", [])
+	var left := str(q.get("dent", "")) != "" and JSON.stringify(dents1) != JSON.stringify(dents0)
+	var got := int(state["money"]) - m0
+	state["last_deliver"] = {"got": got, "left": left}
+	var dent_bit := "，%s添了一道「%s」" % [RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]] if left else ""
+	state["notes"].append("%s送到了%s%s" % [q.get("name", ""), ("，%d 块" % got) if got > 0 else "", dent_bit])
 	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
 	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))
+	return ""

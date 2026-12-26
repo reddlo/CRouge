@@ -16,7 +16,12 @@
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null,
+    "history": {
+      "runs": [
+        "<",
+        5
+      ]
+    },
     "pick_lines": 2
   },
   "weight": 10,

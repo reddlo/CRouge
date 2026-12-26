@@ -70,17 +70,34 @@ static func after_result(s: Dictionary, what: String) -> String:
 	if what == "retry":
 		if not night or now.get("orig") != null:
 			return "这一场不能重压"
+		# 重压前整局存一份快照（钱、散件、托付、架子都在里头），重压那场走时整份还原（审查二 骨架 4）
+		var snap: Dictionary = s.duplicate(true)
 		s["phase"] = "rack"
-		s["now"] = {"kind": "rack", "orig": now.duplicate(true)}
+		s["now"] = {"kind": "rack", "orig": snap}
 		return ""
 	if now.get("orig") is Dictionary:
-		now = now["orig"]  # 重压的那场不算数，回到原来那场结算
-		s["now"] = now
+		var orig: Dictionary = now["orig"]
+		if orig.has("seed") and orig.has("now"):
+			_restore(s, orig)  # 重压的那场不算数：整局回到重压之前
+		else:
+			s["now"] = orig  # 老存档只存了那场本身
+		now = s["now"]
 	if night:
 		_settle_night(s, now)
 	else:
 		_settle_wild(s, now)
 	return ""
+
+
+static func _restore(s: Dictionary, snap: Dictionary) -> void:
+	var keep_notes: Array = s["notes"]
+	var keep_says: Array = s["says"]
+	var keep_news: Array = s.get("news", [])
+	s.clear()
+	s.merge(snap.duplicate(true))
+	s["notes"] = keep_notes
+	s["says"] = keep_says
+	s["news"] = keep_news
 
 
 static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
@@ -136,27 +153,38 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	s["now"] = {"kind": "night", "gains": gains, "events": events + s["notes"], "tomorrow": _tomorrow(s), "acquaint": RunBonds.candidates(s)}
 
 
+## 过期的账当场删掉，不留 dead 行（牌子、路口、卡片都不会再出它，审查二 骨架 1）。
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
-	s["quests"] = s["quests"].filter(func(r): return not bool(r.get("dead", false)))
-	for r in s["quests"]:
-		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):
-			r["dead"] = true
-			var h := RunShelf.get_item(s, int(r["uid"]))
-			if h.is_empty():
-				continue
-			var q := RunQuests.by_id(str(r["id"]))
-			# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
-			if not bool(r.get("hook", false)):
-				h["quest"] = ""
-			h["expired"] = int(h.get("expired", 0)) + 1
-			RunSys.add_dent(s, h, str(q.get("dent", "")))
-			events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]])
-			for v in q.get("on_expire", []):
-				RunVerbs.apply(s, v, {})
-			for l in q.get("expire", []):
-				events.append("%s：「%s」" % [l["who"], l["text"]])
-			RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
+	var due: Array = s["quests"].filter(func(r): return bool(r.get("dead", false)) or (int(r["due"]) > 0 and day >= int(r["due"])))
+	s["quests"] = s["quests"].filter(func(r): return not due.has(r))
+	for r in due:
+		if bool(r.get("dead", false)):
+			continue  # 老存档里已经过过期的
+		var h := RunShelf.get_item(s, int(r["uid"]))
+		if h.is_empty():
+			h = RunAway.item(s, int(r["uid"]))  # 典当、代存在外头的那件照样过期
+		if not h.is_empty():
+			_expire(s, r, h, events)
+
+
+static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) -> void:
+	var q := RunQuests.by_id(str(r["id"]))
+	# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
+	if not bool(r.get("hook", false)):
+		h["quest"] = ""
+	h["expired"] = int(h.get("expired", 0)) + 1
+	var dent := str(q.get("dent", ""))
+	if not RunShelf.get_item(s, int(h["uid"])).is_empty():
+		RunSys.add_dent(s, h, dent)
+	elif h.get("dents", []).size() < 3 and dent != "":
+		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
+	events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
+	for v in q.get("on_expire", []):
+		RunVerbs.apply(s, v, {})
+	for l in q.get("expire", []):
+		events.append("%s：「%s」" % [l["who"], l["text"]] if l.get("who") != null and str(l["who"]) != "" else str(l["text"]))
+	RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
 static func _lineup(s: Dictionary) -> Array:
@@ -197,4 +225,22 @@ static func next_day(s: Dictionary) -> String:
 
 
 static func end_act(s: Dictionary, what: String, a: Dictionary) -> String:
-	return RunEnd.act(s, what, a)
+	var now: Dictionary = s["now"]
+	var stuck: bool = bool(now.get("won", false)) and str(now.get("ending", "")) == "" and s["shelf"].is_empty() \
+		and now.get("choices", []).is_empty() and not bool(now.get("done", false))
+	if not stuck:
+		return RunEnd.act(s, what, a)
+	# 兜底（审查二 骨架 4）：赢了而架上空、又没别的可选，从背囊里挑；背囊也空就让它先住下
+	if what == "pick" and not s["bag"].is_empty():
+		var i := int(a.get("i", -1))
+		if i < 0 or i >= s["bag"].size():
+			return "背囊里没有这一件"
+		var h: Dictionary = s["bag"][i]
+		s["bag"].remove_at(i)
+		h["cell"] = 1
+		s["shelf"].append(h)
+		return RunEnd.act(s, "pick", {"i": 0})
+	if what == "next" and s["bag"].is_empty():
+		now["ending"] = "先住下"
+		return RunEnd.act(s, "next", {})
+	return "先挑一样" if not s["bag"].is_empty() else "现在不能这样"

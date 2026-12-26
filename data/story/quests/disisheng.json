@@ -3,7 +3,7 @@
   "no": 2,
   "name": "第四声",
   "from": "垫子",
-  "to": "没写",
+  "to": "任选",
   "days": 0,
   "dent": "抢声",
   "switch": [
@@ -47,7 +47,7 @@
     "yiyejiao"
   ],
   "clue": [],
-  "note": "不限天，所以没有过期；交给谁，由你挑一位在场的。",
+  "note": "不限天，所以没有过期；to 为「任选」：交的时候让玩家挑一位在场的。",
   "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准",
   "gain": "拿到 {money} 块；{host}留下一道“抢声”：我头一次沾水，斗里先有一格。",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"

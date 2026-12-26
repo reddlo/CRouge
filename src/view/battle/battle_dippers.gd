@@ -55,18 +55,18 @@ static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
 static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: float) -> void:
 	var mirror := -Frame.sign_side(side)
 	var hanger := pos - Vector2(0,turn*19)
-	c.draw_set_transform(hanger,0,Vector2(mirror,1))
+	Cut.place(c,hanger,0,Vector2(mirror,1))
 	Cut.poly(c,[-111,7,-68,-56,-14,-85,41,-77,108,-22,152,-4,173,12,146,48,116,31,
 		86,-6,29,-53,-9,-62,-60,-32,-89,10])
 	Cut.poly(c,[-77,-62,-54,-96,46,-92,72,-40,-62,-35],Cut.team(side))
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 	if turn > 0.0:
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
 static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int) -> void:
 	var mirror := -Frame.sign_side(side)
-	c.draw_set_transform(p,rot,Vector2(mirror,1))
+	Cut.place(c,p,rot,Vector2(mirror,1))
 	Cut.poly(c,[-129,-4,-97,-11,-53,-6,115,-9,130,1,123,29,114,34,103,169,89,190,
 		-64,192,-94,171,-106,125,-119,27,-136,21])
 	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
@@ -82,11 +82,11 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 		else:
 			Cut.poly(c,[53,y+1,103,y,103,y+5,52,y+7],Cut.PAPER)
 		var at := p + Vector2(mirror*76,y+h/2+3).rotated(rot)
-		c.draw_set_transform(at,rot)
+		Cut.place(c,at,rot)
 		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),
 			Cut.INK if i == strike else Cut.PAPER,true)
-		c.draw_set_transform(p,rot,Vector2(mirror,1))
-	c.draw_set_transform(Vector2.ZERO)
+		Cut.place(c,p,rot,Vector2(mirror,1))
+	Cut.place(c,Vector2.ZERO)
 
 static func _fill(c: Control, ratio: float) -> void:
 	var y := clampf(168 - 153*ratio, 15, 167.9)
@@ -107,7 +107,7 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 	var water := f.sea-pos.y
 	var top := 164.0-153.0*level
 	var h := clampf((1.0 + f.power*stroke*0.22),0.82,1.22)
-	c.draw_set_transform(pos,0,Vector2(-dir,1))
+	Cut.place(c,pos,0,Vector2(-dir,1))
 	Cut.poly(c,[-169,water+21,-162,water-35,-172,54*h,-148,73*h,-137,-26*h,-116,-45*h,
 		-91,-13*h,-71,14,-54,top+7,-79,top+11,-93,28,-117,9,-123,73,-110,water-17,-84,water+8],Cut.WATER)
 	Cut.poly(c,[-168,35,-175,-29*h,-155,-9,-154,33,-163,26],Cut.WATER)
@@ -115,7 +115,7 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 	Cut.poly(c,[-70,-22*h,-43,-40*h,-55,-17*h,-72,-10*h],Cut.WATER)
 	Cut.cut(c,Vector2(-146,7),Vector2(-136,63),8)
 	Cut.cut(c,Vector2(-108,-21),Vector2(-77,26),7)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
 	var q := sin(u*PI)

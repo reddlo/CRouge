@@ -20,6 +20,7 @@ const Board := preload("res://src/view/battle/battle_board.gd")
 const Dippers := preload("res://src/view/battle/battle_dippers.gd")
 const FX := preload("res://src/view/battle/battle_effects.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
+const Blocks := preload("res://src/view/battle/block_print.gd")
 const SPEEDS := [0.5, 1.0, 2.0, 4.0]
 const IMPACTS := ["落", "沾", "声", "抢", "断", "离"]
 
@@ -249,16 +250,28 @@ func _redraw() -> void:
 	_overlay.queue_redraw()
 
 func _background() -> void:
+	Cut.track(_ink)
 	if ready_to_play:
 		Board.draw(_ink,frame,_stage.position.max(Vector2.ZERO))
 		Dippers.draw(_ink,frame)
 
 func _foreground() -> void:
+	Cut.track(_overlay)
 	if ready_to_play:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
 		Board.focus_pair(_overlay,frame)
+		Blocks.weights(_overlay,frame,taken())
 		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
+
+## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
+func taken() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for canvas: CanvasItem in [_ink,_overlay]:
+		for entry: Dictionary in Cut.tracked(canvas):
+			out.append(entry.rect)
+	out.append_array(frame.notes)
+	return out
 
 func _ask_pause() -> void:
 	# 外壳记录的是盖住前的播放状态，先停演出时钟，再由外壳调 pause()。
