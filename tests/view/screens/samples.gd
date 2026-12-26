@@ -7,16 +7,36 @@ const SOURCE := {
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
-	"pick-later":"pick","end-later":"end","shop-lift":"shop","shop-long-price":"shop-long"
+	"pick-later":"pick","end-later":"end","shop-lift":"shop"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","seen","seen-people","seen-past","settings",
-	"pause","guide","guide-path","guide-shop","guide-event"]
+	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine","shop-lift"]
 
+static func tutorial(id: String) -> Dictionary:
+	var path: String = "res://data/story/guide.json"
+	var steps: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).steps
+	for step: Dictionary in steps:
+		if step.id != id:
+			continue
+		var base: String = {"g12":"shop-long","g17":"nest","g19":"night-long"}.get(id,step.phase)
+		var view: Dictionary = data(base)
+		view.guide = step
+		if id == "g02":
+			var gate: Dictionary = data("night-first").shelf.items[1]
+			gate.uid = 5
+			gate.cell = 0
+			view.bag.items = [gate]
+		return view
+	push_error("%s 缺少 %s" % [path,id])
+	return {}
+
 static func data(n: String) -> Dictionary:
+	if n.begins_with("g"):
+		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
 	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	if n.begins_with("seen"):
@@ -50,21 +70,6 @@ static func data(n: String) -> Dictionary:
 				other_paths(view)
 		"swap","install":
 			swap_preview(view)
-		"guide-shop":
-			view.guide = {"text":"点一件，买下来","point":"goods"}
-		"guide-path":
-			view.guide = {"text":"挑一处去，先去摊子","point":"options"}
-		"guide-event":
-			view.guide = {"text":"标签写着动哪一处","point":"choices.marks"}
-		"guide":
-			view.guide = {"text":"把门槛拖到它外头","point":"shelf.item:gundan"}
-			view.shelf.items = [view.shelf.items[0]]
-			var gate: Dictionary = data("night-first").shelf.items[1]
-			gate.uid = 5
-			gate.cell = 0
-			view.bag.items = [gate]
-			view.shelf.cells = 5
-			view.top.day = 1
 		"tonight":
 			view.top.tonight = data("rack").body.foe
 		"take":

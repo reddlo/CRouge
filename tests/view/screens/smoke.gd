@@ -94,7 +94,7 @@ func inspect_layout(n: String, page: Screen) -> int:
 			bad += 1
 		for j: int in i:
 			var b: Dictionary = labels[j]
-			if a.layer == b.layer and a.rect.intersects(b.rect):
+			if (a.layer == b.layer or a.layer == 4) and a.rect.intersects(b.rect):
 				print(n," 重叠 ",a.text," / ",b.text)
 				bad += 1
 	return bad

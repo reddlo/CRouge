@@ -175,7 +175,7 @@ func draw_guide() -> void:
 		r = Rect2(r.position.x,449,r.size.x,43)
 	elif guide.get("point","") == "quests":
 		r = Rect2(994,571,590,32)
-	var skip: Rect2 = plate.attach(r,guide.text,margin,large)
+	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
 	_accent = id if not z.is_empty() else main_id
 

@@ -59,7 +59,7 @@ func paint() -> void:
 	if not body.goods.is_empty():
 		detail(body.goods[selected].card,Rect2(41,316,1398,370))
 	actions()
-	if held.is_empty():
+	if held.is_empty() and not guiding():
 		words(Rect2(53,693,1814,56),str(body.line),30,PLUM,false)
 	paint_shelf()
 
@@ -84,7 +84,8 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	if selected == i:
 		slab(r,GREEN,-4)
 	var center: float = r.get_center().x
-	item(g.card,Rect2(r.position+Vector2(15,1),Vector2(r.size.x-30,142)))
+	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
+	item(g.card,Rect2(r.position+Vector2(15,inset),Vector2(r.size.x-30,146-inset)))
 	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
 	var price: String = "%d 块" % g.price
 	if reason != "":
