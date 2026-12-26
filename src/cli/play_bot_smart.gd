@@ -153,9 +153,34 @@ static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> D
 			best_i = i
 	if best_i >= 0:
 		return {"do": "buy", "i": best_i}
+	var swap := _sell_for_room(s, goods, foe, base, rng)
+	if not swap.is_empty():
+		return swap
 	if bool(v["body"].get("reroll_ok", true)) and int(v["top"]["money"]) >= int(v["body"]["reroll"]) + 8 and int(v["body"]["reroll"]) <= 3:
 		return {"do": "reroll"}
 	return {"do": "leave"}
+
+
+## 没地方放才买不下时，会摆的人会先卖掉最不值钱的一件再买（试玩四：后几天剩的钱要看会换货的玩家）。
+static func _sell_for_room(s: Dictionary, goods: Array, foe: Dictionary, base: int, rng: RandomNumberGenerator) -> Dictionary:
+	var all: Array = (s["shelf"] + s["bag"]).filter(func(h): return str(h.get("quest", "")) == "" and not h.get("inner") is Dictionary)
+	if all.is_empty():
+		return {}
+	all.sort_custom(func(a, b): return _value(a) < _value(b))
+	var cheap: Dictionary = all[0]
+	var r0 := RunFlow.act(s, {"do": "sell", "uid": int(cheap["uid"])})
+	if not r0["ok"]:
+		return {}
+	for i in goods.size():
+		var g: Dictionary = goods[i]
+		if bool(g["sold"]) or int(g["price"]) <= RunEconomy.price(str(cheap["id"]), int(cheap["tier"])):
+			continue
+		if RunFlow.act(s, {"do": "buy", "i": i})["ok"]:
+			continue  # 本来就买得下，上面已经算过了
+		var r := RunFlow.act(r0["state"], {"do": "buy", "i": i})
+		if r["ok"] and _best_with(r["state"], foe, rng) + _keep_value(g) > base:
+			return {"do": "sell", "uid": int(cheap["uid"])}
+	return {}
 
 
 ## 摆好以后最好的分（少试几种，省时间）。
