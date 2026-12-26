@@ -40,6 +40,7 @@ static func strip(def: Dictionary, n: int, data: Dictionary) -> void:
 			abil.append({"on": "full", "if": "has_stash", "do": [{"a": "dump", "shape": str(s.get("shape", "方")), "seg": "here"}]})
 		"eng_off":
 			def.erase(str(s.get("key", "")))
+	abil = def["abil"]          # _unmod 换了一个新数组，要重新取，不然折价落在旧数组上
 	m = FX.main_index(def)
 	var k := k_of(f, int(def.get("secs", 5)))
 	abil[m]["do"] = B.scale(abil[m].get("do", []), 100, k)
