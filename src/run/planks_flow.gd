@@ -3,7 +3,7 @@ class_name RunPlanks
 ## 铺满的段要换下一块，换下来的进 spare，能挪去别段。剧情 gain_plank 买来的也走这里。
 
 const PER_SEG := 2
-const SEG_CN := {1: "近段", 2: "中段", 3: "梢段"}
+const SEG_CN := {1: "内侧", 2: "中间", 3: "外侧"}
 const EASY_COUNT := 8
 const SHAPES := ["方", "圆", "软", "气"]
 
@@ -91,7 +91,7 @@ static func seg_why(s: Dictionary, id: String, seg: int) -> String:
 static func lay(s: Dictionary, a: Dictionary) -> String:
 	var seg := int(a.get("seg", 0))
 	if seg < 1 or seg > 3:
-		return "挑一段：近段、中段、梢段"
+		return "挑一段：内侧、中间、外侧"
 	var id := ""
 	var from_spare := a.has("spare")
 	if from_spare:
@@ -111,7 +111,7 @@ static func lay(s: Dictionary, a: Dictionary) -> String:
 	var here := in_seg(s, seg)
 	if here.size() >= PER_SEG:
 		if not a.has("replace"):
-			return "%s铺满了两块，挑一块换下来" % SEG_CN[seg]
+			return "%s已经铺了两块木板，挑一块换下来" % SEG_CN[seg]
 		var j := int(a["replace"])
 		if j < 0 or j >= here.size():
 			return "没有那一块"

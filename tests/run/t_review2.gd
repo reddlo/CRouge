@@ -749,8 +749,8 @@ func n_sell_news() -> void:
 	var texts: Array = r["state"]["news"].filter(func(n): return str(n["kind"]) == "now").map(func(n): return str(n["text"]))
 	var hn := str(RunData.item("hulupiao")["name"])
 	var gn := str(RunData.item("gundan")["name"])
-	ok(texts.has("卖了%s，得 %d 块" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
-	ok(texts.has("肚里的%s还你" % gn), "卖 肚里那件还你")
+	ok(texts.has("卖了%s，得 %d 金币" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
+	ok(texts.has("里面的%s还给你" % gn), "卖 肚里那件还你")
 
 
 ## 画面数据里的 top.news 也带 kind：卖一件（now）加一条清早的话（later），view 里两种都在、kind 对得上。

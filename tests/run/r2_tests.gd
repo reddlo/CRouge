@@ -104,7 +104,7 @@ func t_news() -> void:
 	ok.call(str(s["phase"]) == "night", "news：到了小结")
 	s = step(s, {"do": "next"}, "news：去明天")
 	var v := RunFlow.view(s)
-	ok.call(_news_has(v, "还了 3 块债"), "清早还债的话进了 top.news")
+	ok.call(_news_has(v, "还了 3 金币的债"), "清早还债的话进了 top.news")
 	ok.call(_news_has(v, "今天第一场"), "第二天的回话进了 top.news")
 	var who_ok := true
 	for n in v["top"].get("news", []):
@@ -115,9 +115,9 @@ func t_news() -> void:
 	ok.call(who_ok, "旁白的 who 是空串，不出 <null>")
 	var cell := int(s["shelf"][0]["cell"])
 	var s2 := step(s, {"do": "bag", "uid": int(s["shelf"][0]["uid"])}, "news：挪一下架子")
-	ok.call(_news_has(RunFlow.view(s2), "还了 3 块债"), "挪一下架子 news 不丢")
+	ok.call(_news_has(RunFlow.view(s2), "还了 3 金币的债"), "挪一下架子 news 不丢")
 	var loaded: Variant = JSON.parse_string(JSON.stringify(s2))
-	ok.call(loaded is Dictionary and _news_has(RunFlow.view(loaded), "还了 3 块债"), "存读档 news 不丢")
+	ok.call(loaded is Dictionary and _news_has(RunFlow.view(loaded), "还了 3 金币的债"), "存读档 news 不丢")
 	var s3 := step(s2, {"do": "news_read"}, "news：看完了")
 	ok.call(RunFlow.view(s3)["top"]["news"].is_empty(), "news_read 以后清空")
 	ok.call(cell > 0, "news：架上有件")
@@ -150,8 +150,8 @@ func _with_quest(qid: String = "changding") -> Dictionary:
 func t_quest_taken() -> void:
 	var s := _with_quest()
 	var u := int(s["host"])
-	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": u}) == "肚里有别人的托付", "拿走带托付的件：不许选")
-	ok.call(RunVerbs.need_why(s, {"now": [{"away": {"item": "$x", "days": 2}}]}, {"x": u}) == "肚里有别人的托付", "送出去带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": u}) == "里面有别人的委托", "拿走带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"away": {"item": "$x", "days": 2}}]}, {"x": u}) == "里面有别人的委托", "送出去带托付的件：不许选")
 	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": 1}) == "", "空肚的件照常能拿走")
 
 
@@ -344,7 +344,7 @@ func t_unknown_verb_quiet() -> void:
 
 ## 骨架 5：第一局小结预告的，和第二天真放开的一致。
 func t_tomorrow_first_run() -> void:
-	var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "lining": "衬", "swap": "换件"}
+	var names := {"merge": "合成升级", "plank": "木板", "nest": "放进去", "quest": "委托", "lining": "加成配件", "swap": "换配件"}
 	var bad: Array = []
 	for d in range(1, 7):
 		var s := fresh()

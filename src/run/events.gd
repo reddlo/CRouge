@@ -58,9 +58,9 @@ static func _offer_scene(qn: int) -> Dictionary:
 	if lines.is_empty():
 		lines = [{"who": from, "text": "%s。%s天。" % [q.get("name", ""), count_words(int(q.get("days", 0)))]}]
 	return {"id": "offer_%d" % qn, "title": str(q.get("name", "")), "cast": [from],
-		"stage": "%s拿着一样东西等在路口，看见你，往你肚子那儿比了比。" % from, "lines": lines,
+		"stage": "%s拿着一样东西等在路口，想托你送去。" % from, "lines": lines,
 		"choices": [
-			{"text": "收下，塞进一件肚里", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
+			{"text": "收下，放进一件物品里", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
 			{"text": "摆摆手走开", "need": [], "now": [], "reply": null, "help": false}]}
 
 
@@ -69,18 +69,18 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid)
-	var keep := {"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}
+	var keep := {"text": "再送几天", "need": [], "now": [], "reply": null, "help": false}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
 		for who in state.get("cast", []):
 			if RunPeople.available(state, str(who)):
 				cs.append({"text": "从{x}那儿拿下来，交给%s" % who, "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
-		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你捎着的%s，谁都可以收。" % q.get("name", ""),
+		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你带着的%s，谁都可以收。" % q.get("name", ""),
 			"lines": [], "choices": cs + [keep]}
 	var to := str(recipient(state, q, "")["to"])
 	return {"id": "deliver", "title": "送到", "cast": [to],
-		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
+		"stage": "%s在门口。你带着的%s，它一眼就看见了。" % [to, q.get("name", "")],
 		"lines": [],  # 路上说的 carry 不拿来开场：人站在收件人门口，先开口的该是收件人（剧情线第三轮）
 		"choices": [
 			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
@@ -157,7 +157,7 @@ static func choose(state: Dictionary, i: int) -> String:
 			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
 			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
 			if cands.is_empty():
-				return "肚里都有别人的托付"
+				return "里面都装着别人的委托"
 		var opts: Array = cands.map(func(h): return int(h["uid"]))
 		now["chosen"] = true
 		state["phase"] = "pick"

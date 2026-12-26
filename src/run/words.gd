@@ -237,7 +237,7 @@ static func money_note(s: Dictionary) -> String:
 	var r := RunData.rules()
 	var m := mini(int(s["money"]), int(r.get("money_max", 20)))
 	var w := m * int(r.get("money_w", 4))
-	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+	return str(opening().get("money_note", "剩余 {money} 金币：开局增加 {weight} 重量")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
 
 
 ## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
@@ -253,7 +253,7 @@ static func fam_name(fam: String) -> String:
 static func money_cap_note(s: Dictionary) -> String:
 	var cap := int(RunData.rules().get("money_max", 20))
 	var m := int(s.get("money", 0))
-	return "%d 块只算 %d 块" % [m, cap] if m > cap else ""
+	return "%d 金币只算 %d 金币" % [m, cap] if m > cap else ""
 
 
 ## 功能系统数据里的说明带 {n} {pct} 这类空：能算的算出来，算不出的写「一些」（11 第 1 节）。

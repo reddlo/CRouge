@@ -203,14 +203,14 @@ static func sell(state: Dictionary, uid: int) -> String:
 	if h.is_empty():
 		return "没有这件"
 	if str(h.get("quest", "")) != "":
-		return "肚里有别人的托付"
+		return "里面有别人的委托"
 	var lock := RunSys.item_lock(state, uid)  # 借来的、挂着托付的不许卖
 	if lock != "":
 		return lock
 	var got := RunEconomy.sell_value(h)
 	state["money"] = int(state["money"]) + got
 	take(state, uid)
-	state["notes"].append("卖了%s，得 %d 块" % [RunData.item(str(h["id"])).get("name", ""), got])  # top.news 的 now
+	state["notes"].append("卖了%s，得 %d 金币" % [RunData.item(str(h["id"])).get("name", ""), got])  # top.news 的 now
 	if h.get("inner") is Dictionary:
 		# 肚里套着的那件还你，和拆件、换件一致；先拿走外面那件再放，总有空位（审查二 骨架 8）
 		var out: Dictionary = h["inner"].duplicate(true)
@@ -222,9 +222,9 @@ static func sell(state: Dictionary, uid: int) -> String:
 		if place_new(state, out) != "":
 			var pay := RunEconomy.sell_value(out)
 			state["money"] = int(state["money"]) + pay
-			state["notes"].append("肚里的%s没地方放，折成了 %d 块" % [nm, pay])
+			state["notes"].append("里面的%s没地方放，卖了 %d 金币" % [nm, pay])
 		else:
-			state["notes"].append("肚里的%s还你" % nm)
+			state["notes"].append("里面的%s还给你" % nm)
 	RunDay.on(state, {"k": "sell", "item": h, "price": RunEconomy.price(str(h["id"]), int(h["tier"])), "sell": got})
 	return ""
 

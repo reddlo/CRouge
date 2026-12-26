@@ -3,10 +3,10 @@ class_name RunMorning
 ## 存在状态的 morning 里，界面看完发 {"do":"morning_read"} 才清（契约四第三轮补充）。
 
 const LINES := {
-	"merge": ["合档", "同名同档的两件放到一起，合成高一档的一件。"],
-	"nest": ["肚子", "小件能装进大件的肚里，托付也装在这儿。"],
-	"plank": ["板材", "清早挑一块铺在板上，压的时候整场都在。"],
-	"lining": ["衬", "衬垫进一件的肚底，改它接水的样子。"],
+	"merge": ["合成升级", "两件相同的物品放到一起，合成高一级的一件。"],
+	"nest": ["放进去", "大物品里面可以放一件小物品，委托也放在这里。"],
+	"plank": ["木板", "早上挑一块铺在跷跷板上，整局有效。"],
+	"lining": ["加成配件", "装在物品上，改变它的效果。"],
 }
 
 
@@ -50,7 +50,7 @@ static func _item(s: Dictionary, what: String) -> Dictionary:
 				for small in s["shelf"] + s["bag"]:
 					if int(small["uid"]) != int(host["uid"]) and RunShelf.cells_of(small) < RunShelf.cells_of(host):
 						out["try_uid"] = int(host["uid"])
-						out["try_text"] = out["try_text"] if out["try_text"] != "" else "把%s拖进%s肚里试试" % [_name(small), _name(host)]
+						out["try_text"] = out["try_text"] if out["try_text"] != "" else "把%s拖进%s里试试" % [_name(small), _name(host)]
 						return out
 	return out
 

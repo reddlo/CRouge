@@ -19,7 +19,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"belly": null, "dents": dents(h), "patched": {"mouth": null, "bottom": null, "lining": null},
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
 		"sell": int(extra.get("sell", RunEconomy.sell_value(h))),
-		"sell_note": "肚里的%s还你" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
+		"sell_note": "里面的%s还给你" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
 		"partners": extra.get("partners", []),
 	}
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）
@@ -78,17 +78,17 @@ static func belly(h: Dictionary, lines: Array = []) -> Variant:
 	if h.get("inner") is Dictionary:
 		var inn: Dictionary = h["inner"]
 		var row: Array = lines.filter(func(l): return str(l.get("on", "")).begins_with(Phrase.INNER_ON))
-		var t := ("%s：%s" % [row[0]["on"], row[0]["do"]]) if not row.is_empty() else "接满时它跟着动一次"
+		var t := ("%s：%s" % [row[0]["on"], row[0]["do"]]) if not row.is_empty() else "大物品触发时，它也触发一次"
 		return {"kind": "套", "name": str(RunData.item(str(inn["id"])).get("name", "")), "text": t, "id": inn["id"]}
 	if str(h.get("quest", "")) != "":
 		var q := RunQuests.by_id(str(h["quest"]))
 		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(h["quest"])), {})
-		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "捎着，交给%s" % q.get("to", "收件人")))
+		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % q.get("to", "收件人")))
 		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
 			"dead": bool(h.get("stuck", false))}
 	if int(h.get("stash", 0)) > 0:
-		return {"kind": "攒", "name": "攒着的", "text": "肚里攒着 %d，倒出来时一起落" % int(h["stash"])}
+		return {"kind": "攒", "name": "存着的", "text": "里面存着 %d，放出来时一起放下" % int(h["stash"])}
 	return null
 
 

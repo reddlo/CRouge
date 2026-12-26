@@ -223,7 +223,7 @@ func p_peddler() -> void:
 	ok(str(s2["phase"]) == "rack", "货郎 这天进过摊就不来")
 	var s3 := RunFlow.new_run(53, "plain", 0, {"runs": 2})
 	s3["money"] = 44
-	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 块只算 20 块", "钱 超过封顶写明只算多少")
+	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 金币只算 20 金币", "钱 超过封顶写明只算多少")
 	s3["money"] = 12
 	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "", "钱 没超不写")
 

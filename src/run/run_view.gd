@@ -6,7 +6,7 @@ static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
 	if not RunRules.unlocked(s, "merge") and _has_twins(s):
-		v["shelf"]["merge_hint"] = "合档" + RunRules.lock_text(s, "merge")
+		v["shelf"]["merge_hint"] = "合成升级" + RunRules.lock_text(s, "merge")
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
@@ -364,7 +364,7 @@ static func _has_twins(s: Dictionary) -> bool:
 ## 近段、中段、梢段的倍数按当前的臂生成（弯法、板材会改），不写死 ×1 ×2 ×3。
 static func _seg_labels(s: Dictionary) -> Array:
 	var arms: Array = RunFoes.my_side(s).get("arms", RunRules.arms(s)) if int(s.get("day", 0)) > 0 else RunRules.arms(s)
-	var names := ["近段", "中段", "梢段"]
+	var names := ["内侧", "中间", "外侧"]
 	var out: Array = []
 	for k in 3:
 		out.append("%s ×%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])
