@@ -110,7 +110,7 @@ def main():
     parser.add_argument("--changed", action="store_true", help="只量上次量过以后改过的物品")
     parser.add_argument("--since", default=None, help="和这个 git 提交比，找改过的物品")
     parser.add_argument("--items", default=None, help="只量这几件，逗号隔开的 id")
-    parser.add_argument("--procs", type=int, default=8)
+    parser.add_argument("--procs", type=int, default=5)
     parser.add_argument("--fresh", action="store_true", help="贪心阵容重算，不用存盘的")
     parser.add_argument("--name", default="全池", help="报告文件名后半")
     args = parser.parse_args()
