@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news"]:
 		call(f)
 
 
@@ -733,3 +733,21 @@ func n_news_kind() -> void:
 	ok(st2["news"].any(func(n): return str(n["text"]).contains("还回去了")), "news later 的还在")
 	var r3 := RunFlow.act(st2, {"do": "news_read"})
 	ok(r3["state"]["news"].is_empty(), "news 看完才清 later")
+
+
+## 卖东西出一句 now：「卖了滚蛋，得 2 块」；肚里有东西的接着「肚里的顶针还你」。
+func n_sell_news() -> void:
+	var s := RunFlow.new_run(191, "plain", 0, {"runs": 2})
+	var host := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, host)
+	host["inner"] = {"uid": 0, "id": "gundan", "tier": 0}
+	var got := RunEconomy.sell_value(host)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(host["uid"])})
+	ok(r["ok"], "卖 卖得掉")
+	if not r["ok"]:
+		return
+	var texts: Array = r["state"]["news"].filter(func(n): return str(n["kind"]) == "now").map(func(n): return str(n["text"]))
+	var hn := str(RunData.item("hulupiao")["name"])
+	var gn := str(RunData.item("gundan")["name"])
+	ok(texts.has("卖了%s，得 %d 块" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
+	ok(texts.has("肚里的%s还你" % gn), "卖 肚里那件还你")
