@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="character" data-object="wedge" data-state="rest">
+<path fill="#181926" fill-rule="evenodd" d="M103 744L294 691L399 528L691 382L798 365L867 389L842 453L859 484L922 491L941 548L865 697L750 765L118 792L65 782Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M340 729L506 551L729 445L779 446L806 518L856 552L784 658L665 705Z" />
+<defs><clipPath id="rest-water"><path fill="#181926" fill-rule="evenodd" d="M340 729L506 551L729 445L779 446L806 518L856 552L784 658L665 705Z" />
+</clipPath></defs><g clip-path="url(#rest-water)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 612h1040v1100h-1040Z" />
+</g>
+<path fill="#594469" fill-rule="evenodd" d="M818 353L887 371L920 415L865 468L945 465L965 489L957 541L800 517L790 450L837 396Z" />
+<path fill="#748249" fill-rule="evenodd" d="M831 345L885 360L876 393L833 392Z" />
+<g transform="translate(196 756) rotate(-12) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L62.2 -8L97.7 -5L148 0L62.2 8Z" data-knife="16"/>
+</g>
+<g transform="translate(286 773) rotate(-8) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L36.1 -4L56.8 -2.5L86 0L36.1 4Z" data-knife="8"/>
+</g>
+<g transform="translate(432 539) rotate(-29) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L80.2 -4L126.1 -2.5L191 0L80.2 4Z" data-knife="8"/>
+</g>
+<path fill="#181926" fill-rule="evenodd" d="M598 595L713 550L763 644L653 703ZM758 638L737 591L801 566L807 623Z" />
+</svg>

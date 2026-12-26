@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="stone" data-name="落井石" data-tier="2" data-width="94" data-slots="1" data-hook="403 244" data-mouth="514 196" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+<g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
+<path fill="#594469" fill-rule="evenodd" d="M111 732L161 406L306 256L393 210L255 411L181 723Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M236.5 639.4L268.2 687.7L465.5 727.8L747.5 691.8L793.1 608.2L771.9 476.7L651 314.8L506.6 284.8L367.8 356.9L268.6 474Z" data-cavity="paper"/>
+</g>
+<g id="water" inkscape:groupmode="layer" inkscape:label="water">
+<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M236.5 639.4L268.2 687.7L465.5 727.8L747.5 691.8L793.1 608.2L771.9 476.7L651 314.8L506.6 284.8L367.8 356.9L268.6 474Z" />
+</clipPath></defs><g clip-path="url(#level)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 545h1040v1100h-1040Z" />
+</g>
+</g>
+<g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
+<path fill="#181926" fill-rule="evenodd" d="M146 688L353 749L421 860L198 812L114 730ZM794 369L865 410L941 653L806 785L854 605Z" />
+<path fill="#181926" fill-rule="evenodd" d="M211 772L372.2 804.8L372.6 802.3L393.6 789.3L413.4 813.1L462 823L807 779L891 625L861 439L705 230L493 186L308 282L181 432L137 659ZM236.5 639.4L268.2 687.7L465.5 727.8L747.5 691.8L793.1 608.2L771.9 476.7L651 314.8L506.6 284.8L367.8 356.9L268.6 474Z" data-wall="shell"/>
+</g>
+<g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
+<g transform="translate(224 803) rotate(6) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L38.2 -8L60.1 -5L91 0L38.2 8Z" data-knife="16"/>
+</g>
+<g transform="translate(239 786) rotate(9) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L17.2 -4L27.1 -2.5L41 0L17.2 4Z" data-knife="8"/>
+</g>
+</g>
+<g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
+<path fill="#748249" fill-rule="evenodd" d="M463 175L580 180L569 225L459 235Z" />
+</g>
+<g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
+<path fill="#594469" fill-rule="evenodd" d="M373.59000000000003 801.3278486055777l18 -13l14 20l-14 -10Z" />
+</g>
+</svg>
