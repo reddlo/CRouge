@@ -243,16 +243,19 @@ static func foe_cells(day: int) -> int:
 
 
 ## 小板野物：先用模拟台的 data/foes/wild.json（按天挑、阵容照 by_day 摆）；没有就用旧表现配。
-static func pick_wild(state: Dictionary) -> Dictionary:
+## avoid：这一步已经摆出来的野物名字，有别的可挑就不重样。
+static func pick_wild(state: Dictionary, avoid: Array = []) -> Dictionary:
 	var day := int(state["day"])
 	var path := "res://data/foes/wild.json"
+	var pool: Array = RunData.get_all()["wilds"]
 	if FileAccess.file_exists(path):
 		var all: Variant = RunData.cached_json(path, [])
 		if all is Array:
 			var ok: Array = (all as Array).filter(func(w): return w.get("by_day", {}).has(str(day)) and _items_known(w["by_day"][str(day)]))
 			if not ok.is_empty():
-				return RunRng.pick(state, "wild", ok)
-	return RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+				pool = ok
+	var fresh: Array = pool.filter(func(w): return not avoid.has(str(w.get("name", ""))))
+	return RunRng.pick(state, "wild", fresh if not fresh.is_empty() else pool)
 
 
 ## 小板野物：格子少一格，档次打七折。

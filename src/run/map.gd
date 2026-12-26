@@ -35,14 +35,16 @@ static func roll_options(state: Dictionary) -> Array:
 	return out
 
 
+## 「事」凑不出来（第一局还没教托付、没有该出的场面）时，这一步还没有小板就补小板，有了才补摊子：
+## 不会三个全是摊子（12 第 8 条）。
 static func _make(state: Dictionary, kind: String, used_scenes: Array, used_keepers: Array) -> Dictionary:
 	if kind == KIND_EVENT:
 		var ev := _event(state, used_scenes)
 		if not ev.is_empty():
 			return ev
-		kind = KIND_SHOP
+		kind = KIND_SHOP if used_scenes.any(func(x): return str(x).begins_with("wild:")) else KIND_WILD
 	if kind == KIND_WILD:
-		return _wild(state)
+		return _wild(state, used_scenes)
 	return _shop(state, used_keepers)
 
 
@@ -57,8 +59,10 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 		"line": line, "reward": "买卖", "pay": {"keeper": who}}
 
 
-static func _wild(state: Dictionary) -> Dictionary:
-	var w := RunFoes.pick_wild(state)
+static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
+	var taken: Array = used.filter(func(x): return str(x).begins_with("wild:")).map(func(x): return str(x).trim_prefix("wild:"))
+	var w := RunFoes.pick_wild(state, taken)
+	used.append("wild:%s" % str(w.get("name", "")))
 	var foe := RunFoes.wild(state, w)
 	var loot := RunPool.roll_loot(state, str(w.get("fam", "")))
 	var money := RunEconomy.wild_money(int(state["day"]))
@@ -172,7 +176,7 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 		var q := RunQuests.by_n(int(n))
 		var from := str(q.get("from", ""))
 		var to := str(q.get("to", ""))
-		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)):
+		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)) or used.has("offer_from_%s" % from):
 			continue
 		if not state.get("cast", []).has(from):
 			continue
@@ -184,6 +188,7 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 	var qn: int = RunRng.pick(state, "map", cands)
 	used.append("offer_%d" % qn)
 	var q2 := RunQuests.by_n(qn)
+	used.append("offer_from_%s" % str(q2.get("from", "")))  # 同一步不出两个一样的「托你捎一样」
 	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你捎一样",
 		"line": "%s手里拿着一样东西。" % q2["from"], "reward": "一件物品的肚", "pay": {"offer": qn}}
 

@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety"]:
 		call(f)
 
 
@@ -601,3 +601,28 @@ func f_switch_adds() -> void:
 	var v := {}
 	RunFoes._apply_sw(v, {"belly": 10})
 	ok(int(v["belly"]) == 110, "开关 原来没有的从一百加起")
+
+
+## 路口：第一局头三天不会三个全是摊子；同一步没有两个一样的小板、两个一样的「托你捎一样」。
+func m_map_variety() -> void:
+	var all_shop := 0
+	var dup := 0
+	for seed in 80:
+		for runs in [0, 3]:
+			var s := RunFlow.new_run(900 + seed, "plain", 0, {"runs": runs})
+			for day in [1, 2, 3]:
+				for step in [1, 2, 3]:
+					var st: Dictionary = s.duplicate(true)
+					st["day"] = day
+					st["step"] = step
+					st["day_wild"] = step > 1
+					var opts := RunMap.roll_options(st)
+					var kinds: Array = opts.map(func(o): return str(o["kind"]))
+					if runs == 0 and kinds.count(RunMap.KIND_SHOP) == 3:
+						all_shop += 1
+					var keys: Array = opts.filter(func(o): return str(o["kind"]) != RunMap.KIND_SHOP).map(func(o): return "%s|%s|%s" % [o["kind"], o["name"], o["who"]])
+					for k in keys:
+						if keys.count(k) > 1:
+							dup += 1
+	ok(all_shop == 0, "路口 第一局头三天没有三个全是摊子（%d 次）" % all_shop)
+	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
