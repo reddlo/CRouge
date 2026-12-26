@@ -11,8 +11,9 @@ const AUDIO := "res://src/audio/audio.gd"
 const EVENTS := "res://src/audio/events.gd"
 const PHASE_MUSIC := {"title": "title", "handle": "title", "map": "day", "shop": "day", "event": "day",
 	"pick": "day", "plank": "day", "wild": "day", "night": "day", "rack": "dusk", "end": "ending", "result": ""}
-## 盖在一局上的外壳页：战斗声冻住，不收场（审查声音 0）。
+## 盖在一局上的外壳页冻结板面，音乐和雨降低音量继续走。
 const OVER := ["pause", "settings", "seen"]
+const TRACKS := ["master", "music", "sfx", "ambient"]
 
 var audio: Node
 var ui_keys: Dictionary = {}
@@ -29,6 +30,12 @@ var _event_page: Control
 var _spoken: int = 0
 var _speech_key: Array = []
 var _replied: bool = false
+var _settings_page: Control
+var _saved_levels: Dictionary = {}
+var _drag_track: String = ""
+var _drag_value: int = -1
+var _sampled: bool = false
+var _retry_sample: bool = false
 
 
 func _ready() -> void:
@@ -52,18 +59,66 @@ func on() -> bool:
 func volumes(prefs: Dictionary) -> void:
 	if not on():
 		return
-	for k: String in ["master", "music", "sfx", "ambient"]:
-		audio.call("set_volume", k, clampf(float(prefs.get(k, 80)) / 100.0, 0.0, 1.0))
+	var previous: int = int(_saved_levels.get("sfx", -1))
+	for k: String in TRACKS:
+		var level: int = clampi(int(prefs.get(k, 80)), 0, 100)
+		_saved_levels[k] = level
+		audio.call("set_volume", k, level * .01)
+	# 键盘微调和同帧按下松开不会经过拖动预览。
+	if is_instance_valid(_settings_page) and previous >= 0 and previous != _saved_levels.sfx and not _sampled:
+		_sample_committed()
+	_finish_drag(false)
+
+
+func _sample_committed() -> void:
+	# 木敲独响期间刚好松手，等它响完再补一次。静音、换页或下一次拖动都取消。
+	_retry_sample = _saved_levels.master > 0 and _saved_levels.sfx > 0 and not audio.call("preview_sfx")
+
+
+func _finish_drag(restore: bool) -> void:
+	if restore:
+		_retry_sample = false
+		if _saved_levels.has(_drag_track):
+			audio.call("set_volume", _drag_track, float(_saved_levels[_drag_track]) * .01)
+	_drag_track = ""
+	_drag_value = -1
+	_sampled = false
+
+
+func _watch_settings() -> void:
+	# 设置页只在松手时提交。拖动时读画面显示的值，取消或失焦就恢复已保存的值。
+	var track: String = str(_settings_page.get("adjusting")) if is_instance_valid(_settings_page) else ""
+	if track != _drag_track:
+		_finish_drag(true)
+	if _retry_sample:
+		_sample_committed()
+	if track not in TRACKS:
+		return
+	var value: int = clampi(int(_settings_page.get("preview_value")), 0, 100)
+	if value != _drag_value:
+		_drag_track = track
+		_drag_value = value
+		audio.call("set_volume", track, value * .01)
+	if track == "sfx" and value > 0 and value != _saved_levels.get("sfx", -1) and not _sampled:
+		_sampled = bool(audio.call("preview_sfx"))
 
 
 func on_view(view: Dictionary, page: Control) -> void:
 	if not on():
 		return
 	var phase := str(view.get("phase", ""))
+	if phase != "settings" or page != _settings_page:
+		_finish_drag(true)
+		_settings_page = null
+	if phase == "settings" and is_instance_valid(page) and "adjusting" in page and "preview_value" in page:
+		_settings_page = page
 	if phase in OVER:
 		if _battle != null:
+			_was_playing = false
 			audio.call("set_battle_paused", true)
 		return
+	if phase == "battle" and is_instance_valid(_battle):
+		_sync_playing(bool(_battle.get("playing")))
 	if phase != "battle" and _battle != null and not (phase == "result" and page == _preview_page):
 		_end_battle()
 	_route_preview(view, page if phase == "result" else null)
@@ -79,6 +134,9 @@ func on_act(action: Dictionary, ok: bool) -> void:
 
 
 func on_page_turn() -> void:
+	# 外壳在提交设置前也发翻页。不要在旧电平上插入一个翻页声。
+	if is_instance_valid(_settings_page) and (_drag_track != "" or _settings_page.get("focus_id") in TRACKS):
+		return
 	if on():
 		audio.call("ui_event", "page", true)
 
@@ -151,8 +209,8 @@ func _send(e: Dictionary) -> void:
 	if not _was_playing:
 		# 逐步先挪时钟再发 event_hit。认下这次落点，避免同一帧又按跳转重开整场。
 		_last_clock = float(_battle.get("clock"))
-		var log: Array = _b.log
-		for skipped: int in range(int(_b.through) + 1, mini(index, log.size())):
+		var log: Array = _b.get("log", [])
+		for skipped: int in range(int(_b.get("through", -1)) + 1, mini(index, log.size())):
 			if log[skipped].k == "压":
 				audio.call("battle_event", log[skipped])
 	_b.through = index
@@ -169,6 +227,8 @@ func _process(_delta: float) -> void:
 		return
 	_watch_battle()
 	_watch_speech()
+	if _settings_page != null or _drag_track != "":
+		_watch_settings()
 
 
 func _watch_battle() -> void:
@@ -176,7 +236,8 @@ func _watch_battle() -> void:
 		return
 	var clock := float(_battle.get("clock"))
 	_sync_playing(bool(_battle.get("playing")))
-	var step := float(_battle.get("speed")) * get_process_delta_time() * 3.0 + 0.05
+	var speed: float = float(_battle.get("effective_speed" if "effective_speed" in _battle else "speed"))
+	var step: float = speed * get_process_delta_time() * 3.0 + 0.05
 	var ahead: bool = clock > _last_clock + step
 	# 逐步从「完」走到演出末帧只补动作的尾巴，日志没往前走。此时重置会截断胜负声。
 	if clock < _last_clock - 0.0001 or (ahead and _battle.get("replay").get("cursor") != _b.through):
