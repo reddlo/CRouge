@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys"]:
 		call(f)
 
 
@@ -219,3 +219,20 @@ func s4_when_keys() -> void:
 	ok(not RunScenesData.away_at({"away": []}, "拿着呢") and RunScenesData.away_at({"away": [{"to": "拿着呢"}]}, "拿着呢"), "剧情4 away_at 看离开架子的那件在谁手里")
 	ok(not RunScenesData._extra_ok(s, {"day": [1, 8], "no_such_key": 1}), "剧情4 不认得的条件键当不满足")
 	ok(RunScenesData._extra_ok(s, {"day": [7, 7], "pick_lines": 2}), "剧情4 pick_lines 不挡第七天主线")
+
+
+## 契约七第六节：名单重新生成一遍和库里的一致。
+func k6_story_keys_fresh() -> void:
+	var have := FileAccess.get_file_as_string(RunStoryKeys.PATH)
+	ok(have == RunStoryKeys.text(), "契约七 data/run/story_keys.json 是最新的（不是就跑 tests/run/export_story_keys.gd）")
+
+
+## 契约七第一节：history.last_ending、筛选的 nights_min、expired。
+func k1_when_new_keys() -> void:
+	var m := RunSave.new_meta()
+	m["endings"] = ["今晚我来", "先住下"]
+	var s := RunFlow.new_run(51, "plain", 0, m)
+	ok(RunHistory.ok(s, {"last_ending": ["is", "settle"]}) and not RunHistory.ok(s, {"last_ending": ["is", "tonight"]}), "契约七 last_ending 只看上一局")
+	var h := {"id": "menkan", "tier": 0, "cell": 1, "nights": 2, "expired": 1}
+	ok(RunScenesData.match_item(s, h, {"nights_min": 2}) and not RunScenesData.match_item(s, h, {"nights_min": 3}), "契约七 nights_min")
+	ok(RunScenesData.match_item(s, h, {"expired": 1}) and not RunScenesData.match_item(s, {"id": "menkan", "tier": 0, "cell": 1}, {"expired": 1}), "契约七 expired")

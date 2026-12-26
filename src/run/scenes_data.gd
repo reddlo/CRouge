@@ -127,16 +127,25 @@ static func _cast_ok(state: Dictionary, cast: Array) -> bool:
 	return RunPeople.available(state, lead)
 
 
-## when 里认得的键。pick_lines 是挑台词的（不是条件），ending 只给结局场面用。
+## when 里认得的键和取值（契约七第六节的写法：null 不查，数组是允许值，"int" "bool" "str" 查类型）。
+## pick_lines 是挑台词的（不是条件），ending 只给结局场面用。
 ## 不认得的一律当不满足并报错，免得写错的条件被当成「满足」（审查二 剧情 4）。
-const WHEN_KEYS := ["day", "shelf", "flags_all", "flags_none", "flags_any", "history", "step", "free_cells_min",
-	"free_cells_max", "last_night", "quests_held", "people_here", "flaw_takers_here", "people_flaw", "debt", "away_at",
-	"pick_lines", "ending"]
+const WHEN_SPEC := {"day": null, "shelf": null, "flags_all": null, "flags_none": null, "flags_any": null, "history": null,
+	"step": [1, 2, 3], "free_cells_min": "int", "free_cells_max": "int", "last_night": ["win", "lose"], "quests_held": null,
+	"people_here": null, "flaw_takers_here": "int", "people_flaw": null, "debt": ["grown", "any"], "away_at": "str",
+	"pick_lines": "int", "ending": null}
+## 物品筛选（when.shelf 的 count、bind 的 filter）认得的键。
+const FILTER_SPEC := {"size": "int", "size_min": "int", "size_max": "int", "tag": "str", "fam": "str", "tier": "int",
+	"tier_min": "int", "belly": ["空", "托付", "套"], "dent": "str", "flaw": "str", "seg": "str", "id": "str", "quest": null,
+	"has_inner": "bool", "nights_min": "int", "expired": "int", "free_cell": null, "to": "str"}
+const BIND_PICK := ["first", "choose", "inner_of", "empty_belly", "has_quest", "heaviest", "lightest", "biggest", "smallest",
+	"innermost", "outermost", "random", "away_item"]
+const BIND_FROM := ["shelf", "bag", "all", "old_handle", "away"]
 
 
 static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
 	for k in w:
-		if not WHEN_KEYS.has(str(k)):
+		if not WHEN_SPEC.has(str(k)):
 			push_error("场面条件里有不认得的键：%s" % k)
 			return false
 	if w.has("debt") and not debt_ok(state, w["debt"]):
@@ -255,9 +264,14 @@ static func match_item(state: Dictionary, h: Dictionary, f: Dictionary) -> bool:
 				ok = str(h.get("quest", "")) != "" and RunQuests.same(str(h["quest"]), v)
 			"has_inner":
 				ok = h.get("inner") is Dictionary
+			"nights_min":
+				ok = int(h.get("nights", 0)) >= int(v)
+			"expired":
+				ok = int(h.get("expired", 0)) >= int(v)
 			"quest_dead":
-				ok = bool(h.get("quest_dead", false))
+				ok = bool(h.get("quest_dead", false))  # 旧写法，契约七起不再用；剧情线改完可删
 			_:
+				push_error("物品筛选里有不认得的键：%s" % k)
 				ok = false
 		if not ok:
 			return false
