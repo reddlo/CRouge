@@ -5,6 +5,8 @@ extends Control
 signal finished
 signal continue_requested
 signal event_started(event: Dictionary)
+signal event_hit(event: Dictionary)
+signal rain_duck_changed(quiet: bool)
 signal pause_requested
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
@@ -32,6 +34,9 @@ var _items: Dictionary = {}
 var _dragging := false
 var _announced := false
 var _hover_button: int = -1
+var _audible: int = -1
+var _struck: int = -1
+var _quiet: bool = false
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
@@ -47,9 +52,10 @@ func _init() -> void:
 	_stage.add_child(_overlay)
 	_stage.add_child(_tip)
 	_tip.visible = false
-	_tip.size = Vector2(1060,426)
+	_tip.size = Vector2(1190,493)
 	resized.connect(_place)
 	mouse_exited.connect(_exit_hover)
+	visibility_changed.connect(_duck)
 	set_process(false)
 
 func _ready() -> void:
@@ -64,7 +70,11 @@ func _place() -> void:
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
 	ready_to_play = false
 	pause()
-	_exit_hover()
+	_tip.hide()
+	_hover_button = -1
+	_dragging = false
+	frame.hover = ""
+	frame.alt = false
 	for old: Control in _items.values():
 		old.free()
 	_items.clear()
@@ -87,6 +97,8 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 	ready_to_play = true
 	_announced = false
 	clock = 0.0
+	_audible = -1
+	_struck = -1
 	_redraw()
 	set_speed(float(opts.get("speed",1.0)))
 	if bool(opts.get("autoplay",true)):
@@ -100,11 +112,13 @@ func play() -> void:
 		playing = true
 		set_process(true)
 		_tip.hide()
+		_duck()
 		_redraw()
 
 func pause() -> void:
 	playing = false
 	set_process(false)
+	_duck()
 	_redraw()
 
 func set_speed(value: float) -> void:
@@ -122,12 +136,26 @@ func seek_event(i: int) -> void:
 func seek_seconds(time: float) -> void:
 	if not ready_to_play:
 		return
+	_sample(time)
+	# 拖动时不连发跳过的音效。回到开头，第一帧仍把开场交给声音层。
+	_audible = frame.index if clock > 0 else -1
+	_struck = replay.cursor if clock > 0 else -1
+
+func _sample(time: float) -> void:
 	clock = clampf(time,0,replay.score.duration)
 	frame.sample(clock)
 	if clock < replay.score.duration:
 		_announced = false
 	_tip.hide()
+	_duck()
 	_redraw()
+
+func _duck() -> void:
+	var quiet: bool = playing and ready_to_play and is_visible_in_tree() and replay.state.wet >= 0 \
+			and frame.tick >= replay.count_from and replay.state.winner < -1
+	if quiet != _quiet:
+		_quiet = quiet
+		rain_duck_changed.emit(quiet)
 
 func step(direction: int = 1) -> void:
 	if ready_to_play:
@@ -141,10 +169,13 @@ func step(direction: int = 1) -> void:
 func _process(delta: float) -> void:
 	if not playing or not is_visible_in_tree():
 		return
-	var before := frame.index
-	seek_seconds(clock + delta*speed)
-	for i: int in range(before+1,frame.index+1):
-		event_started.emit(replay.score.events[i])
+	_sample(clock + delta*speed)
+	while _audible < frame.index:
+		_audible += 1
+		event_started.emit(replay.score.events[_audible])
+	while _struck < replay.cursor:
+		_struck += 1
+		event_hit.emit(replay.score.events[_struck])
 	if clock >= replay.score.duration:
 		pause()
 		if not _announced:
@@ -185,6 +216,8 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 
 func _click(p: Vector2) -> void:
+	if _tip.visible and _tip.get_rect().has_point(p):
+		return
 	if replay.options.get("review",false) and HUD.BACK.has_point(p):
 		continue_requested.emit()
 		return
@@ -215,6 +248,7 @@ func _exit_hover() -> void:
 	if ready_to_play:
 		frame.hover = ""
 		_hover_button = -1
+		_tip.hide()
 		_redraw()
 
 func _pointer(p: Vector2) -> void:
@@ -226,7 +260,7 @@ func _pointer(p: Vector2) -> void:
 	frame.hover = frame.locate(p)
 	if not playing and _items.has(frame.hover):
 		_show_item(frame.hover)
-	elif not _tip.get_rect().grow(12).has_point(p):
+	elif not _tip.get_rect().grow(12).has_point(p) and (p.y < 376 or p.y > 461):
 		_tip.hide()
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND if _hover_button >= 0 or frame.hover else CURSOR_ARROW
 	_redraw()
@@ -236,12 +270,19 @@ func _show_item(ref: String) -> void:
 	var w: Dictionary = replay.state.water.get(ref,{})
 	var live := "响 %d 次" % int(replay.state.rings.get(ref,0))
 	if w:
-		live += "    水 %d / %d 滴" % [int(replay.water_at(ref,frame.tick)), int(w.cap)]
+		var rate := int(w.rate) * int(item.card.cells) * 10
+		live += "   水 %d / %d 滴   每秒 %d 滴" % [int(replay.water_at(ref,frame.tick)),int(w.cap),rate]
+	var extra := PackedStringArray()
+	for key: String in replay.state.mouths.get(ref,{}):
+		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
+		extra.append("%s %.1f 秒" % [key,left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
-		live += "    %s +%d" % [mod, int(replay.state.mods[ref][mod])]
-	if replay.state.belly.get(ref,0):
-		live += "    攒了 %d" % int(replay.state.belly[ref])
-	_tip.position = Vector2(clampf(item.position.x-380,30,1890-_tip.size.x),388)
+		var amount := int(replay.state.mods[ref][mod])
+		var label := "%s %+d" % [mod,amount] if amount else mod
+		extra.append(label + ("%" if mod == "加快" else ""))
+	if extra:
+		live += "\n" + "   ".join(extra)
+	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
 	_tip.setup(replay.cards[ref],live)
 	_tip.figure.set_water(item.water)
 	_tip.figure.set_mouth(item.mouth)

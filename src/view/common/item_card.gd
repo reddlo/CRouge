@@ -30,7 +30,7 @@ var _explain: String = ""
 var _side_width: float = 0.0
 
 func _init() -> void:
-	mouse_filter = MOUSE_FILTER_STOP
+	mouse_filter = MOUSE_FILTER_PASS
 	figure.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(figure)
 	resized.connect(_layout)
@@ -81,7 +81,13 @@ func _rows() -> Array[String]:
 			break
 		rows.append(effect(line) if line is Dictionary else str(line))
 	if rows.is_empty() and card.get("text"):
-		rows.append(str(card.text))
+		var raw := str(card.text)
+		var split := raw.split("。",false)
+		if split.size() <= 3:
+			for sentence: String in split:
+				rows.append(sentence)
+		else:
+			rows.append(raw)
 	var star: Variant = card.get("star")
 	if star is Dictionary and star.get("text"):
 		var tier := clampi(int(star.get("tier", 3)), 0, 3)
@@ -91,12 +97,15 @@ func _rows() -> Array[String]:
 	var content := "空着"
 	if belly is Dictionary and belly.get("name"):
 		content = str(belly.get("kind", "")) + " " + str(belly.name)
+	if figure.stored > 0:
+		content = (content + "，" if content != "空着" else "") + "攒了 %d" % figure.stored
 	var dents := PackedStringArray()
 	for d: Variant in card.get("dents", []):
 		dents.append(str(d.get("name", "")) if d is Dictionary else str(d))
 	rows.append("肚里  " + content + "    凹痕  " + ("、".join(dents) if dents else "无"))
 	if live:
-		rows.append(live)
+		for status: String in live.split("\n",false):
+			rows.append(status)
 	return rows
 
 func _draw() -> void:
@@ -117,7 +126,7 @@ func _draw() -> void:
 	if flavor:
 		Cut.text(self, flavor, Rect2(x, size.y - 65, w, 40), Cut.px(), Cut.FOE, false, HORIZONTAL_ALIGNMENT_LEFT)
 	if _explain:
-		var r := Rect2(x-8, size.y-73, w+12, 56)
+		var r := Rect2(x-8, size.y-73 if flavor else 15, w+12, 56)
 		Cut.slab(self, r, Cut.INK, 1)
 		Cut.text(self, WORDS[_explain], r.grow(-7), Cut.px(), Cut.PAPER)
 
@@ -148,5 +157,7 @@ func _line(line: String, rect: Rect2) -> void:
 		var left := Cut.body().get_string_size(line.left(start), HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
 		var box := Rect2(rect.position + Vector2(left,0), Vector2(point * word.length(), rect.size.y))
 		_terms.append({"word":word, "box":box})
+		if box.end.x > rect.end.x + 1:
+			continue
 		for i: int in range(3, box.size.x, 7):
 			draw_rect(Rect2(box.position.x+i, box.end.y-4, 4, 3), Cut.FOE)

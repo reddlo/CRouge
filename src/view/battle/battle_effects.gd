@@ -61,7 +61,9 @@ static func _fall(c: Control, f: Frame) -> void:
 		target = f.board(Vector2(Frame.segment(key),100+h/2))
 	if u < 1:
 		var local := (start-f.center).rotated(-f.angle)
-		if absf(local.x-Frame.segment(key)) < 133 and shape != "气":
+		# 常规落块先沿开口垂直下坠，触板才按日志并进同形的堆。
+		# 梢段越过水斗和指定落在别段的特例，提前把路线收回段内。
+		if absf(local.x) < 676 and absf(local.x-Frame.segment(key)) < 225 and shape != "气":
 			target.x = start.x
 			target.y = f.center.y + tan(f.angle)*(start.x-960) - 10-h/2
 		var p := start.lerp(target,lerpf(0.75,u*u,f.power))

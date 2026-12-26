@@ -14,6 +14,7 @@ var max_diff: int = 1
 var can_retry: bool = true
 var retry_reason: String = ""
 var _milestones: Array[Dictionary] = []
+var _action_at: Dictionary = {}
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, result: Dictionary,
 		opts: Dictionary = {}) -> bool:
@@ -24,7 +25,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, resu
 	retry_reason = str(result.get("retry_reason","这场不能重压"))
 	_stats(logbook,result.get("shares",[]))
 	_curve(logbook,result.get("timeline",[]))
-	_mark_turns()
+	_mark_turns(result.get("turns",[]))
 	words.clear()
 	for word: Variant in result.get("words", []):
 		if words.size() >= 4:
@@ -48,9 +49,7 @@ func _stats(events: Array, shares: Array) -> void:
 			continue
 		var row: Dictionary = stats[e.s]
 		if e.k in ["响","应"]:
-			if e.k == "响":
-				row.rings += 1
-			row.idle = maxi(row.idle,int(e.t)-int(row.last))
+			row.rings += 1
 			row.last = int(e.t)
 			if row.first < 0:
 				row.first = int(e.i)
@@ -59,11 +58,16 @@ func _stats(events: Array, shares: Array) -> void:
 	for ref: String in stats:
 		var row: Dictionary = stats[ref]
 		var side := int(row.side)
-		row.idle = maxi(row.idle, game.score.last_tick-int(row.last))
+		row.idle = game.score.last_tick-int(row.last)
 		for share: Dictionary in shares:
-			if side == 0 and row.uid != -1 and row.uid == int(share.get("uid",-1)):
+			var known: bool = row.uid > 0 and int(share.get("uid",0)) > 0
+			var same: bool = row.uid == int(share.uid) if known else row.cell == int(share.get("cell",-1))
+			if side == 0 and same:
 				row.n = int(share.get("n",row.n))
 				row.rings = int(share.get("rings",row.rings))
+				row.idle = int(share.get("idle",row.idle))
+				if share.get("idlest",false):
+					quiet[side] = ref
 				break
 		if not quiet[side] or row.idle > stats[quiet[side]].idle:
 			quiet[side] = ref
@@ -79,6 +83,7 @@ func for_side(side: int) -> Array[String]:
 func _curve(events: Array, timeline: Array) -> void:
 	trace.clear()
 	_milestones.clear()
+	_action_at.clear()
 	max_diff = 1
 	var d := 0
 	var last := 0
@@ -86,11 +91,14 @@ func _curve(events: Array, timeline: Array) -> void:
 	for e: Dictionary in events:
 		if e.has("d"):
 			d = int(e.d)
+			if game.diff_changes[int(e.i)]:
+				_action_at[int(e.t)] = int(e.i)
 		if e.k == "压":
 			d = int(e.x.me)-int(e.x.foe)
+			var action := int(_action_at.get(int(e.t),e.i))
 			if timeline.is_empty():
-				_point(e.t,d,e.i)
-			_milestones.append({"i":int(e.i),"t":int(e.t),"d":d,"rank":abs(d-last),
+				_point(e.t,d,action)
+			_milestones.append({"i":action,"t":int(e.t),"d":d,"rank":abs(d-last),
 				"word":"翻边" if signi(d) != signi(last) and last else "压差"})
 			last = d
 		if e.k in ["沾","离","崩","断"]:
@@ -102,7 +110,7 @@ func _curve(events: Array, timeline: Array) -> void:
 				"word":word})
 	for point: Dictionary in timeline:
 		var i := game.score.event_at(game.score.time_for_tick(float(point.t)))
-		_point(int(point.t),int(point.d),maxi(0,i))
+		_point(int(point.t),int(point.d),int(_action_at.get(int(point.t),maxi(0,i))))
 	_point(game.score.last_tick,d,events.size()-1)
 
 func _point(t: int, d: int, i: int) -> void:
@@ -113,11 +121,24 @@ func _point(t: int, d: int, i: int) -> void:
 		trace.append(sample)
 	max_diff = maxi(max_diff,absi(d))
 
-func _mark_turns() -> void:
+func _mark_turns(provided: Array) -> void:
 	turns.clear()
+	for marker: Dictionary in provided:
+		if turns.size() == 3:
+			break
+		var t := int(marker.t)
+		var candidate := trace.front() as Dictionary
+		for p: Dictionary in trace:
+			if int(p.t) > t:
+				break
+			candidate = p
+		var idx := game.score.event_at(game.score.time_for_tick(t))
+		turns.append({"i":_action_at.get(t,maxi(0,idx)),"t":t,"d":candidate.d,"word":str(marker.text)})
 	_milestones.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
 		return a.t > b.t if a.rank == b.rank else a.rank > b.rank)
 	for point: Dictionary in _milestones:
+		if turns.size() >= 3:
+			break
 		if point.t < 1:
 			continue
 		var near := false
@@ -127,8 +148,6 @@ func _mark_turns() -> void:
 		if near:
 			continue
 		turns.append(point)
-		if turns.size() >= 3:
-			break
 	turns.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.t < b.t)
 
 func _facts() -> void:

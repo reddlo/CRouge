@@ -117,7 +117,7 @@ func _table() -> void:
 		Cut.slab(self,TABS[i],fill,i)
 		Cut.text(self,"我的架子" if not i else "对面的架子",TABS[i],
 			Cut.px(29),Cut.PAPER if side == i else Cut.INK,true)
-	_cells(Rect2(1290,277,535,50), ["物品","响","落下","最长闲置"],Cut.PAPER)
+	_cells(Rect2(1290,277,535,50), ["物品","响","落下","闲置"],Cut.PAPER)
 	Cut.cut(self, Vector2(1286,329),Vector2(1835,325),6,Cut.PAPER)
 	var refs := analysis.for_side(side)
 	for i: int in refs.size():
@@ -137,7 +137,7 @@ func _table() -> void:
 		Cut.text(self,"空架子",Rect2(1310,411,483,60),Cut.px(35),Cut.PAPER,true)
 	else:
 		var name_ := str(analysis.stats[analysis.quiet[side]].name)
-		Cut.text(self,"最闲的是" + name_,Rect2(1294,853,523,56),Cut.px(28),Cut.PAPER,true)
+		Cut.text(self,"最闲的是" + name_,Rect2(1294,853,523,56),Cut.px(28),Cut.PAPER)
 
 static func row_rect(i: int) -> Rect2:
 	return Rect2(1280,336+i*56,554,55)
@@ -155,7 +155,7 @@ func _buttons() -> void:
 	Cut.text(self,retry,RETRY.grow(-7),Cut.px(33),Cut.PAPER,true)
 	Cut.slab(self,LEAVE,Cut.ORANGE,1)
 	Cut.text(self,"走",LEAVE,Cut.px(44),Cut.INK,true)
-	Cut.text(self,"闲置从上次响或响应开始算",Rect2(69,982,805,57),Cut.px(),
+	Cut.text(self,"闲置从上次响或响应算到收场",Rect2(69,982,805,57),Cut.px(),
 		Cut.INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	if _hover in [2,3]:
 		var box := RETRY if _hover == 2 else LEAVE

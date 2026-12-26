@@ -5,6 +5,9 @@ const View := preload("res://src/view/battle/battle_view.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 var _done: int = 0
 var _rows: int = 0
+var _events: Array[int] = []
+var _hits: Array[int] = []
+var _duck: Array[bool] = []
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -13,6 +16,9 @@ func _run() -> void:
 	var view := View.new()
 	root.add_child(view)
 	view.finished.connect(func() -> void: _done += 1)
+	view.event_started.connect(func(e: Dictionary) -> void: _events.append(int(e.i)))
+	view.event_hit.connect(func(e: Dictionary) -> void: _hits.append(int(e.i)))
+	view.rain_duck_changed.connect(func(quiet: bool) -> void: _duck.append(quiet))
 	var cards := Fixtures.items()
 	var args := OS.get_cmdline_user_args()
 	var cases: int = 0
@@ -35,12 +41,17 @@ func _run() -> void:
 		view.seek(0)
 		view.step()
 		assert(not view.playing)
+		_events.clear()
+		_hits.clear()
+		_duck.clear()
 		view.seek_seconds(0.0)
 		view.play()
 		view.set_process(false)
 		while view.playing:
 			view._process(1.0/60.0)
 		assert(view.replay.state.winner == int(b.result.winner))
+		assert(_events == range(b.log.size()) and _hits == _events)
+		assert(_duck.size() >= 2 and _duck[0] and not _duck[-1])
 		print("PLAY ", path, " #",b.log.size(), " ",view.replay.state.why," ",view.replay.state.winner)
 		_rows += b.log.size()
 	print("BATTLE_PASS ",_done," rows=",_rows)

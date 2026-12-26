@@ -41,6 +41,7 @@ static func _pattern(c: CanvasItem, shape: String) -> void:
 			Cut.cut(c, Vector2(-18,2), Vector2(23,0), 10, Cut.ME)
 
 static func piles(c: CanvasItem, f: Frame) -> void:
+	var labels: Array[Dictionary] = []
 	for key: String in f.piles:
 		var rect: Rect2 = f.piles[key]
 		var weight := int(f.state.weights[key])
@@ -52,19 +53,51 @@ static func piles(c: CanvasItem, f: Frame) -> void:
 				continue
 			var scale := minf(1, Frame.block_width(weight, key[4]) / rect.size.x)
 			rect = Rect2(rect.position + rect.size * Vector2(0.5,1) * (1-scale), rect.size * scale)
+		if f.age("落") < 0.19 and f.previous("落").o == key:
+			var u := f.age("落") / 0.19
+			var grow := sin(u*PI) * (1.0-u) * f.power
+			var old := rect.size
+			rect.size *= Vector2(1.0+0.027*grow, 1.0-0.22*grow)
+			rect.position += (old-rect.size)*Vector2(0.5,1.0)
 		var at := f.board(rect.get_center())
 		var variant := int(key[2]) + int(key[0]) + (1 if weight > 100 else 0)
 		var impact: bool = f.kind == "落" and f.event.o == key and f.game.cursor == f.index and f.age("落") < 0.09
 		var pattern := bool(f.game.options.get("patterns",false))
-		stamp(c, key[4], at, rect.size, variant, angle, impact, pattern)
+		if key[4] == "方" and rect.size.y > rect.size.x*1.4:
+			_stack(c,f,rect,variant,impact,pattern)
+		else:
+			stamp(c, key[4], at, rect.size, variant, angle, impact, pattern)
 		if int(f.state.pins.get(key,0)) > 0:
 			nail(c, f.board(Vector2(rect.get_center().x, rect.position.y+7)), 0.7, f.angle)
 		if f.alt or key == f.hover:
-			var label := str(weight)
-			var w := maxf(52, Cut.px() * label.length()*0.61 + 8)
-			var tag := Rect2(at-Vector2(w/2,19), Vector2(w,38))
-			Cut.slab(c, tag, Cut.PAPER)
-			Cut.text(c, label, tag, Cut.px(26), Cut.INK, true)
+			labels.append({"at":at,"text":str(weight)})
+	_weights(c, labels)
+
+static func _stack(c: CanvasItem, f: Frame, rect: Rect2, variant: int, hit: bool, pattern: bool) -> void:
+	var count := clampi(roundi(rect.size.y / rect.size.x),2,4)
+	var h := rect.size.y / count
+	for j: int in count:
+		var at := Vector2(rect.get_center().x,rect.end.y-h*(j+0.5))
+		var dim := Vector2(rect.size.x * (1.0-0.047*j),h-4)
+		stamp(c,"方",f.board(at),dim,variant+j,f.angle,hit and j == count-1,pattern)
+
+static func _weights(c: CanvasItem, labels: Array[Dictionary]) -> void:
+	var placed: Array[Rect2] = []
+	var font := Cut.title()
+	var size := Cut.px(26)
+	for row: Dictionary in labels:
+		var at: Vector2 = row.at
+		var w := maxf(40,font.get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+14)
+		var box := Rect2(at-Vector2(w/2,20),Vector2(w,40))
+		for old: Rect2 in placed:
+			if old.grow(6).intersects(box):
+				box.position.y = old.position.y - 48
+		if box.end.y < at.y:
+			c.draw_line(at, box.get_center(),Cut.PAPER,6)
+		placed.append(box)
+		Cut.slab(c, box.grow(3), Cut.INK, 1)
+		Cut.slab(c, box, Cut.PAPER)
+		Cut.text(c, row.text, box, size, Cut.INK, true)
 
 static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float) -> void:
 	c.draw_set_transform(at,angle,Vector2.ONE*scale)
