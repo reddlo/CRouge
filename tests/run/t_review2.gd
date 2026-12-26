@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds"]:
 		call(f)
 
 
@@ -587,3 +587,17 @@ func _first_ok(st: Dictionary) -> Dictionary:
 		"plank":
 			return {"do": "leave"}
 	return {"do": "next"}
+
+
+## 场面给的开关叠在原有加成上，不盖掉。
+func f_switch_adds() -> void:
+	var u := {"belly": 135, "pct": 15, "tags": "沿圆"}
+	RunFoes._apply_sw(u, {"belly": 10})
+	RunFoes._apply_sw(u, {"pct": 10})
+	RunFoes._apply_sw(u, {"tags": "软"})
+	ok(int(u["belly"]) == 145, "开关 捎了三晚的件再坐一晚更沉（%d）" % int(u["belly"]))
+	ok(int(u["pct"]) == 25, "开关 隔着的快一成五再加一成（%d）" % int(u["pct"]))
+	ok(str(u["tags"]).contains("沿") and str(u["tags"]).contains("软"), "开关 带沿的给了软还带沿")
+	var v := {}
+	RunFoes._apply_sw(v, {"belly": 10})
+	ok(int(v["belly"]) == 110, "开关 原来没有的从一百加起")

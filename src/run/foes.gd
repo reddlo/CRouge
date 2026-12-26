@@ -314,15 +314,38 @@ static func _merge_sw(into: Dictionary, sw: Dictionary) -> void:
 			into[k] = sw[k]
 
 
+## 场面给的开关叠在已有加成上，不盖掉（坐一晚更沉、隔着、带沿痕给软都照旧算上原来的）。
+## belly、plank 是百分数，在原数（缺省 100）上加；pct、flat、speed 这类整数相加；tags 并起来；其余照写。
 static func _apply_sw(u: Dictionary, sw: Dictionary) -> void:
 	for k in sw:
+		var v: Variant = sw[k]
 		match k:
 			"belly", "plank":
-				u[k] = 100 + int(sw[k])
+				u[k] = int(u.get(k, 100)) + int(v)
 			"calls_need":
 				pass
+			"tags":
+				u[k] = _union_tags(u.get(k, ""), v)
 			_:
-				u[k] = sw[k]
+				if (v is int) and (u.get(k) is int):
+					u[k] = int(u[k]) + int(v)
+				else:
+					u[k] = v
+
+
+static func _union_tags(have: Variant, add: Variant) -> Variant:
+	var adds: Array = Array(str(add).split("", false)) if add is String else add
+	if have is Array:
+		var out: Array = have.duplicate()
+		for t in adds:
+			if not out.has(t):
+				out.append(t)
+		return out
+	var t2 := str(have)
+	for t in adds:
+		if not t2.contains(str(t)):
+			t2 += str(t)
+	return t2
 
 
 static func ctx(state: Dictionary) -> Dictionary:
