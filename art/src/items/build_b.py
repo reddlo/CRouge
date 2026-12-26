@@ -12,8 +12,9 @@ import verify
 import yi_b
 import bie_b
 import ding
+import lao
 
-FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding}
+FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao}
 
 
 def catalog():
