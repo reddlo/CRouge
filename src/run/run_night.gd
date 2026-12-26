@@ -48,6 +48,7 @@ static func deliver_here(s: Dictionary, uid: int) -> String:
 	s["phase"] = "event"
 	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]))
 	s["now"]["after"] = [{"do": "rack"}]
+	s["handover"] = str(hit[0]["to"])  # 回到傍晚前时，它当面收下说的那一句（data/story/handover.json）
 	return ""
 
 
@@ -55,6 +56,13 @@ static func deliver_here(s: Dictionary, uid: int) -> String:
 static func back_to_rack(s: Dictionary) -> void:
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
+	var who := str(s.get("handover", ""))
+	s.erase("handover")
+	var path := "res://data/story/handover.json"
+	if who != "" and FileAccess.file_exists(path):
+		var line: Dictionary = RunData.cached_json(path, {}).get("people", {}).get(who, {})
+		if str(line.get("text", "")) != "":
+			s["says"].append({"who": str(line.get("who", who)), "text": str(line["text"])})
 
 
 static func fight(s: Dictionary) -> String:

@@ -149,7 +149,7 @@ static func _cast_ok(state: Dictionary, cast: Array) -> bool:
 const WHEN_SPEC := {"day": null, "shelf": null, "flags_all": null, "flags_none": null, "flags_any": null, "history": null,
 	"step": [1, 2, 3], "free_cells_min": "int", "free_cells_max": "int", "last_night": ["win", "lose"], "quests_held": null,
 	"people_here": null, "flaw_takers_here": "int", "people_flaw": null, "debt": ["grown", "any"], "away_at": "str",
-	"pick_lines": "int", "ending": null}
+	"pick_lines": "int", "ending": null, "open": ["merge", "nest", "quest", "plank", "lining"]}
 ## 物品筛选（when.shelf 的 count、bind 的 filter）认得的键。
 const FILTER_SPEC := {"size": "int", "size_min": "int", "size_max": "int", "tag": "str", "fam": "str", "tier": "int",
 	"tier_min": "int", "belly": ["空", "托付", "套"], "dent": "str", "flaw": "str", "seg": "str", "id": "str", "quest": null,
@@ -164,6 +164,8 @@ static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
 		if not WHEN_SPEC.has(str(k)):
 			push_error("场面条件里有不认得的键：%s" % k)
 			return false
+	if w.has("open") and not RunRules.unlocked(state, str(w["open"])):
+		return false
 	if w.has("debt") and not debt_ok(state, w["debt"]):
 		return false
 	if w.has("away_at") and not away_at(state, str(w["away_at"])):
