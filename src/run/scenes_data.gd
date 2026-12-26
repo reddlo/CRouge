@@ -70,10 +70,19 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 		return false
 	if not _extra_ok(state, w):
 		return false
+	if not _clue_room(state, sc):
+		return false
+	return _verbs_open(state, sc)
+
+
+## 同一条线索一局至多两次，只管非主线；主线照样记数，但不受它挡（审查二 剧情 0）。
+static func _clue_room(state: Dictionary, sc: Dictionary) -> bool:
+	if str(sc.get("kind", "")) == "mainline":
+		return true
 	for c in sc.get("clue", []):
 		if int(state.get("clues", {}).get(str(c), 0)) >= CLUE_CAP:
 			return false
-	return _verbs_open(state, sc)
+	return true
 
 
 ## 没放开的东西连灰格子都不露（11 第 4 节）：场面里用到还没教的动词，这段先不出。

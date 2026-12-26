@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap"]:
 		call(f)
 
 
@@ -132,3 +132,22 @@ func _earn_next_unlock(s: Dictionary, hi: int) -> void:
 			for h in s["shelf"]:
 				h.erase("quest")
 			s["quests"] = []
+
+
+func _eligible_ids(s: Dictionary) -> Array:
+	return RunScenesData.eligible(s).map(func(sc): return str(sc["id"]))
+
+
+## 剧情 0：线索上限只挡非主线。
+func s0_mainline_ignores_clue_cap() -> void:
+	var s := RunFlow.new_run(11, "plain", 0, {})
+	s["seen"] = ["day1_filler", "fengkou_bundle"]
+	s["clues"] = {"nailed_flat": 3}
+	s["day"] = 8
+	ok(_eligible_ids(s).has("night8_eve"), "剧情0 第一局看过凑数和封口那包，第八天 night8_eve 仍能出")
+	ok(not _eligible_ids(s).has("biehuang_layers"), "剧情0 非主线到数照样不出")
+	var s2 := RunFlow.new_run(12, "plain", 0, {"runs": 2})
+	s2["seen"] = ["biehuang_layers", "shai_luggage"]
+	s2["clues"] = {"nailed_flat": 2}
+	s2["day"] = 2
+	ok(RunScenesData._ok(s2, RunScenesData.by_id("fengkou_bundle")), "剧情0 第二天先看过两段钉子的非主线，封口那包仍能出")
