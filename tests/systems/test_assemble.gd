@@ -72,3 +72,21 @@ func test_input_not_mutated(t) -> void:
 	var before := JSON.stringify(h)
 	A.item(h)
 	t.eq(JSON.stringify(h), before, "不改传进来的物品")
+
+
+func test_def_numbers_are_ints(t) -> void:
+	var bi := A.item(H.hand(1, "gundan", 0, 1, {"dents": [{"id": "furuan"}]}))
+	var share: Variant = bi["def"]["abil"][0]["do"][0]["share"]
+	t.eq(typeof(share), TYPE_INT, "拼出去的定义里数字是整数")
+	t.eq(typeof(bi["def"]["cells"]), TYPE_INT, "格数是整数")
+
+
+func test_full_start_is_two_secs(t) -> void:
+	var bi := A.item(H.hand(1, "shiniezi", 0, 1, {"lining": "c08"}))
+	t.eq(bi["start_water"], 6000, "开场就满：先接好两秒雨")
+
+
+func test_same_dent_once(t) -> void:
+	var a := H.hand(2, "gundan", 0, 2, {"dents": [{"id": "shu", "with": "menkan"}, {"id": "shu", "with": "danzhu"}]})
+	var shelf := [H.hand(1, "menkan", 0, 1), a, H.hand(3, "danzhu", 0, 3)]
+	t.eq(A.item(a, {"shelf": shelf}).get("speed", 0), 12, "两位熟人只算一份")

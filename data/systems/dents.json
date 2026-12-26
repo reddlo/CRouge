@@ -13,14 +13,14 @@
 {"id":"zhanzhu","name":"站住","src":"交货","fx":{"set":{"nailed":true}},"text":"它落的块全钉住：推不走、滚不动，只敲得掉。"},
 {"id":"she","name":"赊","src":"交货","fx":{"eng":{"owe":1}},"text":"头一次响不落，并到第二次一起落。","needs":["owe"]},
 {"id":"daixiao","name":"带小","src":"交货","fx":{"add_act":[{"a":"fall","shape":"方","seg":"inward","share":12}]},"text":"每响一次，旁边多落一小份，落在里侧那段。","needs":["inward"]},
-{"id":"kongxiang","name":"空响","src":"交货","fx":{"set":{"start_water":"full"},"eng":{"dry":1}},"text":"开场先空响一声，算响过，不落块。","needs":["dry"]},
+{"id":"kongxiang","name":"空响","src":"交货","fx":{"set":{"start_water":"full"},"eng":{"dry":1}},"text":"开场先有两秒的雨，早早空响一声，算响过，不落块。","needs":["dry"]},
 {"id":"zhaozhe","name":"照着","src":"交货","fx":{"add_abil":[{"on":"full","max":1,"do":[{"a":"copy","who":"in","v":60}]}]},"text":"每场头一次响，照里侧邻居的动作做一遍。"},
 {"id":"xiaosheng","name":"小声","src":"交货","fx":{"eng":{"quiet":true}},"text":"对面挑「最快」「最重」时数不到它。","needs":["quiet"]},
 {"id":"tiantou","name":"添头","src":"交货","fx":{"add_abil":[{"on":"full","max":4,"do":[{"a":"boost_all","who":"self","share":6}]}]},"text":"每响一次，往后每块重一点，加满四次为止。"},
-{"id":"men","name":"闷","src":"输一晚","fx":{"set":{"start_water":"half"}},"text":"输的那晚它一声没响。从此开场肚里就有半肚水。"},
+{"id":"men","name":"闷","src":"输一晚","fx":{"set":{"start_water":"half"}},"text":"输的那晚它一声没响。从此开场肚里先有一秒半的雨。"},
 {"id":"aishu","name":"挨数","src":"输一晚","fx":{"add_abil":[{"on":"call_opp","nth":2,"max":1,"do":[{"a":"$main","pct":60}]}]},"text":"被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。"},
 {"id":"duban","name":"读板","src":"输一晚","fx":{"add_abil":[{"on":"rise","mod":[3,3],"do":[{"a":"$main","pct":40}]}]},"text":"雨停读板输过。从此水面每涨三截，它照自己的样子响一次，四成力。"},
-{"id":"shu","name":"熟","src":"挨满三晚","fx_beside":{"set":{"speed":12}},"fx_apart":{},"text":"和那位挨满三晚。挨着它时，接满快一点。"},
+{"id":"shu","name":"熟","src":"挨满三晚","fx_beside":{"set":{"speed":12}},"fx_apart":{},"text":"和那位挨满三晚。挨着它时，接满快一点（几位熟人也只算一份）。"},
 {"id":"rang","name":"让","src":"挨满三晚","fx_beside":{"by_size":{"big":{"tags":"招"},"small":{"tags":"盖"}}},"fx_apart":{},"text":"一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。"},
 {"id":"nian","name":"念","src":"挨满三晚","fx_beside":{},"fx_apart":{"steal":{"pct":20}},"text":"挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。"}
 ]

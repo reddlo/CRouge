@@ -90,3 +90,10 @@ func test_scrap(t) -> void:
 	t.eq(both["parts"].size(), 2, "勾提：口底都给")
 	var back := S.scrap(H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}}), "mouth")
 	t.eq(back["part"], {"part": "k01"}, "换过的那处拆出来是那个外来零件")
+
+
+func test_early_clash(t) -> void:
+	var r := S.swap_part(H.hand(1, "shiniezi"), "lining", {"part": "c08"})
+	t.refused(S.swap_part(r["item"], "mouth", {"part": "k05"}), "太便宜", "满衬再配早口不成")
+	var m := S.swap_part(H.hand(1, "shiniezi"), "mouth", {"part": "k05"})
+	t.refused(S.accept_quest(m["item"], "geyeyu", 3), "太便宜", "早口再收隔夜雨不成")
