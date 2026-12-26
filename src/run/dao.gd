@@ -31,11 +31,10 @@ static func buy_part(s: Dictionary, i: int) -> String:
 		return "卖掉了"
 	if s["loose"].size() >= RunSys.LOOSE_MAX:
 		return "零件放不下了（最多六个）"
-	if int(s["money"]) < int(p["price"]):
-		return "块不够"
-	s["money"] = int(s["money"]) - int(p["price"])
-	s["spent"] = int(s["spent"]) + int(p["price"])
-	p["sold"] = true
+	var err := RunDay.pay(s, "part", int(p["price"]))
+	if err != "":
+		return err
+	s["now"]["parts"][i]["sold"] = true  # 付过钱状态换了一份，重新取
 	s["loose"].append({"part": p["id"]})
 	return ""
 
@@ -46,43 +45,24 @@ static func swap(s: Dictionary, a: Dictionary) -> String:
 	if a.has("from"):
 		if not is_dao(s):
 			return "拿整件换只在倒倒的摊上办"
-		var price := service_price("swap")
-		if int(s["money"]) < price:
-			return "块不够"
-		var err := RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
-		if err == "":
-			s["money"] = int(s["money"]) - price
-			s["spent"] = int(s["spent"]) + price
-		return err
+		var err := RunDay.pay(s, "service", service_price("swap"))
+		return err if err != "" else RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
 	if slot == "lining" and is_dao(s):
-		var price2 := service_price("lining")
-		if int(s["money"]) < price2:
-			return "块不够"
-		var err2 := RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
-		if err2 == "":
-			s["money"] = int(s["money"]) - price2
-		return err2
+		var err2 := RunDay.pay(s, "service", service_price("lining"))
+		return err2 if err2 != "" else RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
 	return RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
 
 
 static func scrap(s: Dictionary, a: Dictionary) -> String:
 	if not is_dao(s):
 		return "拆件找倒倒"
-	var price := service_price("scrap")
-	if int(s["money"]) < price:
-		return "块不够"
-	var err := RunSys.scrap(s, int(a.get("uid", 0)), str(a.get("slot", "bottom")))
-	if err == "":
-		s["money"] = int(s["money"]) - price
-	return err
+	var err := RunDay.pay(s, "service", service_price("scrap"))
+	return err if err != "" else RunSys.scrap(s, int(a.get("uid", 0)), str(a.get("slot", "bottom")))
 
 
 static func unflaw(s: Dictionary, a: Dictionary) -> String:
 	if not is_dao(s):
 		return "卸毛病找倒倒"
-	var price := service_price("strip_flaw")
-	if int(s["money"]) < price:
-		return "块不够"
 	var to := str(a.get("to", ""))
 	if to == "":
 		for name in s["people"]:
@@ -91,9 +71,11 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 				break
 	if to == "":
 		return "没人肯接这条毛病"
+	var paid := RunDay.pay(s, "service", service_price("strip_flaw"))
+	if paid != "":
+		return paid
 	var err := RunSys.strip_flaw(s, int(a.get("uid", 0)), to)
 	if err == "":
-		s["money"] = int(s["money"]) - price
 		s["notes"].append("毛病卸给了%s" % to)
 	return err
 
