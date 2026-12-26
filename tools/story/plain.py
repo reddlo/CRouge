@@ -100,7 +100,7 @@ DISPLAY = [
     ("data/story/signs.json", {"text", "first_line", "first_line_after_flat"}),
     ("data/story/stalls.json", {"text"}),
     ("data/story/teach.json", {"text", "try"}),
-    ("data/story/roles.json", {"role"}),
+    ("data/story/roles.json", {"role", "show"}),
     ("data/story/terms.json", {"show", "text"}),
 ]
 

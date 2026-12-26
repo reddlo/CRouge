@@ -229,6 +229,8 @@ def run_all(story, verbs, rep, load):
     check_teach_handover(story, rep, load)
     import check_foes
     check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
+    import check_names
+    check_names.run(os.path.dirname(os.path.dirname(story)), rep, load)
 
 
 # ---------- 写死的物品 ----------
