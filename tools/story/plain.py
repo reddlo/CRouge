@@ -19,7 +19,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # (正则, 该换成什么)
 BANNED = [
     (r"瓢", "桶"), (r"舀", "装（水）"),
-    (r"对面", "对方"),
+    (r"(?<!正)对面", "对方"),
     (r"分量", "重量"), (r"压力", "总重"),
     (r"近段|中段|梢段|梢上|梢那|段界", "内侧、中间、外侧"),
     (r"正下方", "下方"),
@@ -116,7 +116,24 @@ GD_SKIP_LINE = re.compile(r"^\s*#|push_error|push_warning|print|assert|preload|l
 HAN = re.compile(r"[\u4e00-\u9fff]")
 
 
+def _item_names():
+    out = []
+    d = os.path.join(ROOT, "data", "items")
+    for f in os.listdir(d) if os.path.isdir(d) else []:
+        if f.endswith(".json"):
+            with open(os.path.join(d, f), encoding="utf-8") as fh:
+                out += [it.get("name", "") for it in json.load(fh) if isinstance(it, dict)]
+    return sorted({n for n in out if len(n) >= 2}, key=len, reverse=True)
+
+
+ITEM_NAMES = _item_names()
+WILD_NAMES = ["一只瓢虫"]
+
+
 def strip_names(text):
+    """居民名、物品名（豁底瓢、半桶水……）是名字，不算术语。物品名本身由物品线按表另改。"""
+    for n in ITEM_NAMES + WILD_NAMES:
+        text = text.replace(n, "＿")
     for n in NAMES:
         text = text.replace(n, "＿")
     return text
