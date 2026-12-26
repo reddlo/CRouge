@@ -182,8 +182,10 @@ func _transform_board() -> void:
 			if not state.nails:
 				angle += sign_side(int(e.o[0])) * force * 0.00093
 		elif e.k == "崩":
-			center.y -= rebound * 14
-			angle += rebound * 0.024 if not state.nails else 0.0
+			# 最后一根崩开那一下给足分量：整块板先往上一弹再砸下去，往重的那头甩
+			var last := int(e.n) == 0
+			center.y -= rebound * (38.0 if last else 14.0)
+			angle += rebound * (0.06 if last else 0.024) if not state.nails else 0.0
 		elif e.k == "声":
 			angle += sign_side(int(e.o)) * rebound * 0.013
 
@@ -221,12 +223,15 @@ func _segment_piles(prefix: String, out: Dictionary, landing: String = "", added
 		dx += width+8*fit
 
 func lever_top(key: String) -> float:
-	return 101.0+SIGN_STEP if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
+	return 101.0+40.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
 
+## 气泡挂在压牌下面：两块压牌、内侧一块都是小签（高 36），其余一块整牌（高 66）。
 func gas_top(key: String) -> float:
 	var seg := key.left(4)
 	var count := int(seg+"0" in state.arms) + int(seg+"1" in state.arms)
-	return 101.0 + SIGN_STEP*count if count else 97.0
+	if not count:
+		return 97.0
+	return 101.0 + (40.0*count if count > 1 or seg[2] == "1" else SIGN_STEP)
 
 static func gas_height(width: float) -> float:
 	return maxf(54.0, width*0.49)

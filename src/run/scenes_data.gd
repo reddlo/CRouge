@@ -357,6 +357,9 @@ static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
 
 static func _candidates(state: Dictionary, spec: Dictionary, used: Array) -> Array:
 	var from := str(spec.get("from", "shelf"))
+	var f0: Variant = spec.get("filter", {})
+	if from == "shelf" and f0 is Dictionary and (f0.has("quest") or str(f0.get("belly", "")) == "托付"):
+		from = "all"  # 找带委托的那件：背包里的也算（17 第二节 5）
 	var arr: Array = []
 	if from == "shelf" or from == "all":
 		arr += state["shelf"]

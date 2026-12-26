@@ -61,13 +61,30 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 	var ev: Dictionary = log[i]
 	var k: String = ev["k"]
 	var who: String = str(ev["s"])
-	var actor := _actor(who)
-	if actor == "":
-		return ""
 	var x: Dictionary = ev.get("x", {})
 	var how: String = str(x.get("how", ""))
 	var n: int = int(ev.get("n", 0))
 	var o := str(ev.get("o", ""))
+	if who == "板":                                   # 板自己的事：气泡漏气、收场（第四轮试玩：看得出好坏）
+		if k == "减" and how == "漏" and n > 0:
+			var bs := "我方" if o.get_slice("/", 0) == "0" else "对方"
+			return "%s下面的气泡漏掉 %d，%s又重了 %d" % [bs, n, bs, n]
+		if k == "离":                                   # 装满的桶不会丢（第四轮试玩）
+			var ws := "我方" if o == "0" else "对方"
+			return "%s的桶离开水面，没满的那一截洒了" % ws + ("，装满的 %d 桶还在" % n if n > 0 else "")
+		if k == "完":
+			var w := "我方" if n == 0 else ("对方" if n == 1 else "")
+			match str(x.get("why", "")):
+				"雨停":
+					return "雨停了，两边水一样多，平局" if w == "" else "雨停了，%s水更多，%s胜利" % [w, w]
+				"数满":
+					return "%s装满了桶，%s胜利" % [w, w]
+				"钉子没崩完":
+					return "钉子没崩完，对方胜利"
+		return ""
+	var actor := _actor(who)
+	if actor == "":
+		return ""
 	match k:
 		"落":
 			var sh := o.get_slice("/", 2)
@@ -80,7 +97,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				var ended := j >= 0 and str(log[j].get("k", "")) == "揭"
 				if ended:
 					return "%s：减速结束，在%s放了%s" % [actor, where_side, one]
-				return "%s：减速超出的部分变成泥巴，在%s放了%s" % [actor, where_side, one]
+				return "%s：减速加不上去了，多出来的变成%s，落在%s" % [actor, one, where_side]
 			var side := int(o.get_slice("/", 0))
 			if _side_of(who) >= 0 and side != _side_of(who):
 				return "%s：在%s放了%s" % [actor, "我方" if side == 0 else "对方", one]
@@ -142,7 +159,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 		"潮":
 			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "早" if n > 0 else "晚", _secs(absi(n))]
 		"断":
-			return "%s：让%s洒掉 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
+			return "%s：让%s %s 秒装不进水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"抢":
 			return "%s：%s多装 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"臂":
@@ -152,7 +169,8 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				return "%s：清掉了%s的减速" % [actor, _actor(o)]
 		"没成":
 			var why := str(x.get("why", ""))
-			return "%s：这次没成" % actor if why == "" else "%s：没成，%s" % [actor, why]
+			var mine := "我方" if _side_of(who) == 0 else "对方"       # 写清是谁的哪件（第四轮试玩）
+			return "%s的%s：这次没成" % [mine, actor] if why == "" else "%s的%s：没成，%s" % [mine, actor, why]
 	return ""
 
 

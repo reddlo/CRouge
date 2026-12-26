@@ -169,26 +169,42 @@ static func _nails(c: Control, f: Frame) -> void:
 		Cut.text(c,"×%d" % count,Rect2(tag-Vector2(0,13),Vector2(46,40)),Cut.px(26),Cut.PAPER,true)
 
 ## 压牌钉在板子前沿，掉水的块从牌后过。暂停在半空时仍能读出倒计时。
+## 试玩四（甲 0594、乙 0810）：牌子各占自己那一段的正下方，不左右让位，不越过别段的木板名、桶的刻度；
+## 内侧（挨着支点）、同一段两块、或整块会压到水面时，缩成一行小签「×+1 3.8 秒」。
+const LEVER_FULL := Vector2(210,66)
+const LEVER_CHIP := Vector2(150,36)
+
+static func lever_chip(note: Dictionary, title: String) -> String:
+	var mark := "×0" if title.ends_with("不算总重") else "×"+title.get_slice(" ",1)
+	return "%s %s" % [mark,"整场" if note.time == "整场" else str(note.time)]
+
 static func draw_levers(c: Control, f: Frame) -> void:
-	var placed: Array[Vector2] = []
+	var per_seg := {}
+	for key: String in f.state.arms:
+		per_seg[key.left(4)] = int(per_seg.get(key.left(4),0))+1
 	for key: String in f.state.arms:
 		var note := f.game.lever_note(key,f.tick)
-		var pos := f.board(Vector2(Frame.segment(key),f.lever_top(key)))
-		# 板下正中是装水那块计数牌，压牌不放在它上面，往两边让开
-		var out: float = signf(pos.x-960 if pos.x != 960 else -1.0)
-		if absf(pos.x-960) < 280:
-			pos.x = 960+out*280
-		# 两块压牌让到同一处时（内侧、中间都有压牌），后一块再往外让一块牌宽
-		for other: Vector2 in placed:
-			if absf(other.x-pos.x) < 215 and absf(other.y-pos.y) < 70:
-				pos.x = other.x+out*218
-		placed.append(pos)
-		Cut.place(c,pos,f.angle)
+		var seg := key.left(4)
+		var two := int(per_seg[seg]) > 1
+		var row := int(key.ends_with("1")) if two else 0
+		var x := Frame.segment(key)
+		var compact := key[2] == "1" or two
+		if f.board(Vector2(x,101+LEVER_FULL.y)).y > f.sea-6:
+			compact = true
+		if key[2] == "1":
+			# 内侧小签往外靠，让开支点
+			x += Frame.sign_side(int(key[0]))*40
+		var size := LEVER_CHIP if compact else LEVER_FULL
+		Cut.place(c,f.board(Vector2(x,101+row*(LEVER_CHIP.y+4))),f.angle)
 		var color := Cut.team(note.side)
-		Cut.poly(c,[-105,0,105,-4,102,66,-103,65],color)
-		Cut.text(c,note.title,Rect2(-100,0,200,33),Cut.px(25),Cut.PAPER)
-		var caption: String = "整场" if note.time == "整场" else "还有 "+str(note.time)
-		Cut.text(c,caption,Rect2(-100,31,200,33),Cut.px(24),Cut.PAPER)
+		var w := size.x/2
+		Cut.poly(c,[-w,0,w,-3,w-2,size.y,-w+2,size.y-1],color)
+		if compact:
+			Cut.text(c,lever_chip(note,str(note.title)),Rect2(-w+4,0,size.x-8,size.y),Cut.px(24),Cut.PAPER,true)
+		else:
+			Cut.text(c,note.title,Rect2(-100,0,200,33),Cut.px(25),Cut.PAPER)
+			var caption: String = "整场" if note.time == "整场" else "还有 "+str(note.time)
+			Cut.text(c,caption,Rect2(-100,31,200,33),Cut.px(24),Cut.PAPER)
 		Cut.place(c,Vector2.ZERO)
 
 static func _sea(c: Control, f: Frame, margin: Vector2) -> void:

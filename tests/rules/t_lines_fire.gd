@@ -47,6 +47,9 @@ static func run() -> bool:
 			continue
 		for key in fixed[id]:
 			for tier in 4:
+				var ct: T.Compiled = cat.get_c(id, tier)
+				if ct == null or int(key) >= ct.abils.size():   # 这一档没有这个口（3 级才多出来的）不用打
+					continue
 				if not _fixed_fires(cat, fixed[id][key], id, tier, int(key)):
 					bad.append("%s 档%d 第 %s 个口：固定阵容打不出来了，要重搜" % [id, tier, key])
 	for line in bad.slice(0, 40):

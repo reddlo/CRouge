@@ -260,7 +260,8 @@ func _on_done(tag: String, r: Variant) -> void:
 		_settle_run()
 	else:
 		store.save_run(state)
-	if was == "battle" and str(state.get("phase", "")) == "result":
+	# 路边战斗（试玩四 甲 0099）：结果那一步要停下来，战斗画面写一句结果和得到的东西，两秒后自己往下走。
+	if was == "battle" and str(state.get("phase", "")) == "result" and str(state.get("now", {}).get("kind", "")) != "wild":
 		# 战后分析页撤掉（主人 12-26）：胜负在战斗画面上写，点「继续」直接走过结果那一步，不再停一下
 		var after: Dictionary = state
 		_pending = {"do": "next"}

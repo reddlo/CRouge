@@ -139,9 +139,10 @@ static func top(s: Dictionary) -> Dictionary:
 		_:
 			sky = clampf(float(step - 1) / float(steps + 1), 0.0, 1.0)
 	var t: Dictionary = s.get("tonight", {})
-	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
-	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
-		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
+	# 今晚的对手早上就抽定了，第 1 步起就给全（17 第二节 3）
+	var tonight := {"name": "", "kind": "", "hint": ""}
+	if not t.is_empty() and int(s.get("day", 0)) > 0:
+		tonight = foe_card(s)
 	var op := RunWords.opening()
 	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
@@ -287,10 +288,26 @@ static func _rack(s: Dictionary) -> Dictionary:
 
 static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
-	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
+	var need := need_diff(s)
+	return {"foe": foe_card(s), "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
+		"deliver": RunNight.deliver_list(s), "need_diff": need,
+		"need_text": "今晚要比对方重 %d 才能装水，水位上涨后会变少" % need}
+
+
+## 今晚的对手，一份给白天的「看今晚的对手」和战前页共用（17 第二节 3）：名字、来历、招、整排架子、实算的卡。
+static func foe_card(s: Dictionary) -> Dictionary:
+	var t: Dictionary = s.get("tonight", {})
+	if t.is_empty():
+		return {}
+	return {"name": t["name"], "who": t["name"], "show": RunWords.who_show(str(t["name"])), "kind": t["kind"],
+		"origin": t.get("origin", ""), "hint": str(t.get("hint", "")), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
-		"deliver": RunNight.deliver_list(s)}
+		"planks": [], "line": t.get("line", "")}
+
+
+## 今晚一开场要比对方重多少才能装水：当晚的离水线（第 8 天、难度阶、开关改过的都算进 RunFoes.opts）。
+static func need_diff(s: Dictionary) -> int:
+	return int(RunFoes.opts(s, true).get("line", 0))
 
 
 static func _battle(s: Dictionary) -> Dictionary:
@@ -349,8 +366,21 @@ static func quests(s: Dictionary) -> Array:
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
 			"want": to, "gain": ("%d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "%d 金币" % RunVerbs.total_pay(q),
-			"nights_left": left, "ready": to != "" and (to == "任选" or RunPeople.available(s, to)) and not bool(r.get("dead", false))})
+			"nights_left": left, "due_text": _due_text(s, left),
+			"gain_text": ("送到后得 %d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "送到后得 %d 金币" % RunVerbs.total_pay(q),
+			"ready": to != "" and (to == "任选" or RunPeople.available(s, to)) and not bool(r.get("dead", false))})
 	return out
+
+
+## 委托的期限写成不会算错的话（17 第二节 5）：今晚前、明晚前、第几天晚上前送到；不限时写「不赶日子」。
+static func _due_text(s: Dictionary, left: int) -> String:
+	if left < 0:
+		return "不赶日子"
+	if left == 0:
+		return "今晚前送到"
+	if left == 1:
+		return "明晚前送到"
+	return "第 %d 天晚上前送到" % (int(s["day"]) + left)
 
 
 ## 弯法还差什么（12 第 10 条）：每种的解锁那句话，解了的写已解。

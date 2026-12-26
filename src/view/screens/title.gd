@@ -55,8 +55,9 @@ func how_to_win() -> void:
 	water(WATER_Y)
 	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
-	words(Rect2(80,303,679,131),"把我这边压得更重，\n桶就会沉进水里装水。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"先装满 3 桶，就赢这一晚。",43,PLUM,false,0,2)
+	# 试玩四（17 第二节 1）：讲清要比对方重出一截才能装水、装满的桶不会丢。
+	words(Rect2(80,303,679,131),"我这边要比对方重出一截，\n桶才会沉进水里装水。",45,INK,false,0,2)
+	words(Rect2(80,480,673,123),"先装满 3 桶，就赢这一晚。\n装满的桶不会丢。",40,PLUM,false,0,2)
 	words(Rect2(80,642,657,129),"一共八晚，输满 3 晚就结束。",40,INK,false,0,2)
 	demonstration()
 	button("new",Rect2(82,874,553,132),"开始第一天",{"do":"new","tutorial":true},true,"",48)

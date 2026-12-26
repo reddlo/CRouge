@@ -8,6 +8,8 @@ const IO := preload("res://src/rules/data_io.gd")
 const DATA := "res://data"
 const POUR_MAX_PCT := 90
 const NEUTRAL_UNITS := {"pour": 1000, "drain": 1000, "goo": 10, "lid": 10, "open": 10}
+## 写死 v 的这几样也按 grow_tier 跟等级涨：快进、倒退、减速、封住、加速、整场速度、复制百分比
+const GROW_V := ["pour", "drain", "goo", "lid", "open", "speed", "copy"]
 const FALL_KEYS := {0: "fall_sq", 1: "fall_rd", 2: "fall_sf"}
 const WEIGHT_KEYS := {
 	"gas": "gas", "grow": "grow", "knock": "knock", "turn": "turn", "nail": "nail",
@@ -310,7 +312,8 @@ func amount(act: Dictionary, share: int, budget: int, tune: int, tier: int) -> i
 	var pool: int = budget * share * tune * int(act.get("odds", 100))
 	if NEUTRAL_UNITS.has(kind):
 		var price: int = prices["neutral"][kind]
-		return maxi(1, T.fdiv(pool * int(NEUTRAL_UNITS[kind]), price * int(prices["tier"][tier]) * 10000))
+		var grow := int(prices.get("grow_tier", [100, 100, 100, 100])[tier])   # 秒数跟等级涨（第四轮试玩）
+		return maxi(1, T.fdiv(pool * int(NEUTRAL_UNITS[kind]) * grow, price * int(prices["tier"][tier]) * 1000000))
 	var key := price_key(act)
 	var price := 0
 	if prices["weight"].has(key):
@@ -339,6 +342,10 @@ func _compile_act(act: Dictionary, budget: int, tune: int, tier: int, cap: int) 
 		out["n"] = maxi(1, T.fdiv(n, int(act.get("split", 1))))
 	elif act.has("v"):
 		out["n"] = int(_pick(act["v"], tier))
+		if act["a"] in GROW_V and not act["v"] is Array:   # 写死的秒数、百分比也跟等级涨（第四轮试玩）
+			out["n"] = T.fdiv(out["n"] * int(prices.get("grow_tier", [100, 100, 100, 100])[tier]), 100)
+			if act["a"] == "pour" and cap:
+				out["n"] = mini(out["n"], cap * POUR_MAX_PCT / 100)
 	else:
 		out["n"] = 0
 	if act.has("k_share"):

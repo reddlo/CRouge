@@ -31,15 +31,30 @@ static func draw(c: Control, f: Frame) -> void:
 			if not f.has_path() and giver in f.items and giver!=e.o:
 				_join(c,f.anchor(giver),to,f.phase)
 			if not f.has_path():
-				_note(c,f,Vector2(to.x,421),_brief(e))
+				_note(c,f,Vector2(to.x,446),_brief(e))
 		"崩":
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
 			Blocks.nail(c,p,1.3, -5*f.phase*f.power)
+			_popped(c,f,int(e.n))
 		"姿态": _threshold(c,f)
 		"潮":
 			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
 	_notices(c,f)
+
+## 每崩一根，板下正中报一次还剩几根；崩光那一下是大字「钉子崩光了」加一圈碎木。
+static func _popped(c: Control, f: Frame, left: int) -> void:
+	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
+	if left > 0:
+		Cut.slab(c,Rect2(at-Vector2(110,40),Vector2(220,80)),Cut.INK)
+		Cut.text(c,"还剩 %d 根" % left,Rect2(at-Vector2(106,40),Vector2(212,80)),Cut.px(40),Cut.PAPER,true)
+		return
+	for i: int in 7:
+		var d := Vector2.UP.rotated(-1.4+i*0.47)
+		var u := f.phase
+		Cut.cut(c,at+d*(60+u*150),at+d*(110+u*170),16*(1.05-u),Cut.ORANGE)
+	Cut.slab(c,Rect2(at-Vector2(230,56),Vector2(460,112)),Cut.ORANGE)
+	Cut.text(c,"钉子崩光了",Rect2(at-Vector2(226,56),Vector2(452,112)),Cut.px(64),Cut.INK,true)
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
@@ -208,17 +223,22 @@ static func _threshold(c: Control, f: Frame) -> void:
 			var a := f.anchor(ref,"hook")
 			Cut.cut(c,a-Vector2(22,11),a+Vector2(28,2),16,Cut.PAPER)
 
+## 试玩四（乙 0810）：「两秒」「同链」是规则内部为什么没生效，玩家用不上，不画；
+## 同一件最近一秒多只留最新一条。签放在等级牌下面一点，不压住它（乙 0768）。
+static func notice_shown(e: Dictionary) -> bool:
+	return e.k in ["没成","到头"] and not Score.quiet_miss(e)
+
 static func _notices(c: Control, f: Frame) -> void:
 	var shown := {}
 	for i: int in range(f.index,-1,-1):
 		var e: Dictionary = f.score.events[i]
-		if f.sec-f.score.starts[i] > 1.2:
+		if f.sec-f.score.starts[i] > 1.0:
 			break
-		if e.k not in ["没成","到头"] or shown.has(e.s):
+		if not notice_shown(e) or shown.has(e.s):
 			continue
 		shown[e.s] = true
 		var p := f.anchor(e.s)
-		_note(c,f,Vector2(p.x,421),str(e.x.why))
+		_note(c,f,Vector2(p.x,446),str(e.x.why))
 
 static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 	var width := maxf(71,Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px()).x+24)
