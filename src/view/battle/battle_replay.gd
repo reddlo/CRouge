@@ -504,7 +504,7 @@ func impact(e: Dictionary) -> String:
 	if not signed:
 		var key := str(e.o).left(4)
 		if arm == 1 and key+"0" in state.arms:
-			return "%d，%s" % [n,lever_title(key,false)]
+			return "%d，%s，总重不变" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
 			return "%d，气顶住了，总重不变" % n
 		return "%d，总重不变" % n
