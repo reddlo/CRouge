@@ -32,7 +32,8 @@ static func draw(c: Control, f: Frame) -> void:
 		if spill < 1 or back < 1:
 			var u := spill if spill < 1 else back
 			# 即使正好采到落定时刻，水流也要在发声帧露出第一线。
-			_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1)
+			# 装满的桶锁住了：离水时只洒没满的那一截，水流细一些
+			_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1 and floori(amount) == 0)
 		if count:
 			_count(c, f, side)
 		if f.game.day<=3 or f.tick<=30 or need!=3:
@@ -74,6 +75,12 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 	if level > 0.0:
 		_fill(c,level/need)
 	var h := 153.0 / need
+	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒。
+	var locked := mini(floori(level+0.0001),need)
+	if locked > 0:
+		_fill(c,float(locked)/need,LOCKED)
+		for i: int in range(1,locked+1):
+			_buckle(c,168-i*h+5)
 	for i: int in range(1,need+1):
 		var y := 168-i*h
 		Cut.poly(c,[26,y,112,y-2,108,y+5,27,y+6])
@@ -88,18 +95,34 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 		Cut.place(c,p,rot,Vector2(mirror,1))
 	Cut.place(c,Vector2.ZERO)
 
-static func _fill(c: Control, ratio: float) -> void:
-	var y := clampf(168 - 153*ratio, 15, 167.9)
+const LOCKED := Color(0.16,0.52,0.62)
+
+## 桶肚里某一高度的左右内壁。
+static func _edges(y: float) -> Vector2:
 	var left := -98 + (y-15)*0.126 if y <= 93 else -88+(y-93)*0.222
 	left = -74 + (y-156)*1.67 if y > 156 else left
-	var right := 50 - (y-15)*0.052
+	return Vector2(left,50 - (y-15)*0.052)
+
+## 一道横过桶肚的扣带，中间一个方扣。
+static func _buckle(c: Control, y: float) -> void:
+	var e := _edges(y)
+	Cut.poly(c,[e.x+2,y-3,e.y-2,y-4,e.y-3,y+4,e.x+3,y+5],Cut.INK)
+	var mid := (e.x+e.y)*0.5
+	Cut.poly(c,[mid-13,y-9,mid+12,y-10,mid+13,y+10,mid-12,y+11],Cut.INK)
+	Cut.poly(c,[mid-7,y-4,mid+6,y-5,mid+7,y+5,mid-6,y+6],Cut.PAPER)
+
+static func _fill(c: Control, ratio: float, color: Color = Cut.WATER) -> void:
+	var y := clampf(168 - 153*ratio, 15, 167.9)
+	var e := _edges(y)
+	var left := e.x
+	var right := e.y
 	var points := [left,y,right,y,42,168,-54,169]
 	if y < 156:
 		points.append_array([-74,156])
 	if y < 93:
 		points.append_array([-88,93])
-	Cut.poly(c,points,Cut.WATER)
-	if y < 149:
+	Cut.poly(c,points,color)
+	if color == Cut.WATER and y < 149:
 		Cut.cut(c,Vector2(left+4,y+11),Vector2(right-30,y+6),7,Cut.PAPER)
 		Cut.poly(c,[left,y,right,y,right-1,y+5,left+1,y+6],Cut.INK)
 

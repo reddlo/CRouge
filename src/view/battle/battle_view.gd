@@ -313,6 +313,10 @@ func show_outcome(body: Dictionary) -> void:
 	_continued = false
 	_remaining = -1.0
 	pause()
+	# 试玩四（甲 0099）：路边战斗的结果停两秒自己往下走，点「继续」立刻走
+	if str(body.get("kind","")) == "wild" and not replay.options.get("review",false):
+		_remaining = 2.0
+		set_process(not _overlay_open)
 	_redraw()
 
 func outcome_shown() -> bool:
@@ -323,6 +327,7 @@ func _click(p: Vector2) -> void:
 		if HUD.OUTCOME_GO.has_point(p):
 			_continue_once()
 		elif HUD.OUTCOME_AGAIN.has_point(p):
+			_remaining = -1.0
 			seek_seconds(0)
 			play()
 		return

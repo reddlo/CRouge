@@ -4,6 +4,7 @@ extends RefCounted
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
+const Score := preload("res://src/view/battle/battle_score.gd")
 const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
@@ -89,8 +90,9 @@ static func _detail(f: Frame) -> String:
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
 		var need := f.game.goal_count(side)
-		return "%s装了 %.1f / %d 桶，每桶 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
-			need,f.game.period(side)*0.1]
+		var have := f.game.bucket_at(side,f.tick)
+		var text := "%s装了 %.1f / %d 桶，每桶 %.1f 秒" % [Cut.who(side),have,need,f.game.period(side)*0.1]
+		return text+("，装满的 %d 桶锁住了" % floori(have) if floori(have) > 0 else "")
 	if f.hover in ["压","水面"]:
 		var delta := f.game.pressure(0)-f.game.pressure(1)
 		var line := f.game.line_for(0 if delta>=0 else 1)
@@ -125,9 +127,9 @@ static func standing(f: Frame) -> String:
 		var need := ceili(float(int(f.state.line))*(popped+1)/4.0)
 		return "还有 %d 根钉子，我方总重比对方多 %d 才能撬开一根" % [int(f.state.nails),need]
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
-		return "%s反超了，%s快装不到水了" % [side,Cut.who(wet)]
+		return "%s反超了，%s快要离开水面" % [side,Cut.who(wet)]
 	if wet >= 0 and absi(delta)<line:
-		return "%s快装不到水了，再重 %d 才行" % [Cut.who(wet),line-absi(delta)]
+		return "%s快要离开水面，再重 %d 才能接着装" % [Cut.who(wet),line-absi(delta)]
 	if wet >= 0 and f.tick >= f.game.count_from:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
 		return "%s在装水，还差 %d 桶" % [Cut.who(wet),left] if left else "%s的桶装满了" % Cut.who(wet)
@@ -144,7 +146,7 @@ static func headline(f: Frame) -> String:
 		var side := int(f.state.winner)
 		var cause := "先装满了水桶" if f.state.why == "数满" else str(f.state.why)
 		return "%s%s，%s" % [Cut.who(side),cause,"我方胜利" if side == 0 else "对方胜利"]
-	if f.event:
+	if f.event and not Score.quiet_miss(f.event):
 		return action(f, f.event)
 	if f.state.wet >= 0:
 		var side := int(f.state.wet)
@@ -152,7 +154,7 @@ static func headline(f: Frame) -> String:
 			return "水还浅，第 6 秒起才能装水"
 		return "%s在装水，还差 %d 桶" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
 	if f.tick < 55:
-		return "物品时间到就触发。把我方压得更重，桶就能装水。"
+		return "物品时间到就触发。我方要比对方重出一截，桶才能装水。"
 	return "谁先装满水桶谁赢"
 
 ## 引擎的话界面这头再顺一遍（主人 12-27）：开场「剩余金币：…」前面写我方、对方；「放了一个重 44 的方块」统一成「放了一个 44 重的方块」。
@@ -271,7 +273,11 @@ static func trait_name(x: Dictionary) -> String:
 static func _water(f: Frame, e: Dictionary, src: String) -> String:
 	match e.k:
 		"沾": return "%s开始装水了" % Cut.who(int(e.o))
-		"离": return "%s的桶离开了水，%s" % [Cut.who(int(e.o)),("洒掉 %d 桶" % int(e.n)) if e.n else "这一桶没装满"]
+		"离":
+			var kept := floori(f.game.bucket_at(int(e.o),f.tick))
+			if kept > 0:
+				return "%s的桶离开了水，没装满的那截洒了，装满的 %d 桶还在" % [Cut.who(int(e.o)),kept]
+			return "%s的桶离开了水，%s" % [Cut.who(int(e.o)),"没装满的那截洒了"]
 		"声": return "%s装满第 %d 桶" % [Cut.who(int(e.o)),int(e.n)]
 		"断","抢":
 			var side := int(e.o)
@@ -304,9 +310,13 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 			got.append(str(it.get("name","")))
 	var line1: String = "拿到：" + ("、".join(got) if not got.is_empty() else "没有")
 	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+150,OUTCOME.size.x-60,56),Cut.px(32),Cut.INK,false)
-	var lost: int = int(body.get("high",0))
-	var limit: int = int(body.get("high_max",3))
-	Cut.text(c,"还能输 %d 次" % maxi(0,limit-lost),Rect2(OUTCOME.position.x+30,OUTCOME.position.y+204,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
+	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
+	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
+	var line2 := "还能输 %d 次" % lives
+	if str(body.get("kind","")) == "wild":
+		# 试玩四（甲 0099）：路边战斗也写一句结果，不算输的次数
+		line2 = "路边战斗赢了，东西已经拿到" if winner == 0 else "路边战斗输了，不算输的次数"
+	Cut.text(c,line2,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+204,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
 	Cut.slab(c,OUTCOME_GO,Cut.ORANGE,1)
 	Cut.text(c,"继续",OUTCOME_GO,Cut.px(44),Cut.INK,true)
 	c.draw_rect(OUTCOME_AGAIN,Cut.INK,false,2)
