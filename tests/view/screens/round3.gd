@@ -2,12 +2,13 @@ extends "res://tests/view/screens/smoke.gd"
 ## 第三轮试玩（14-playtest3.md 第二节）界面那几条。每条一个函数，号对号。
 const Shelf := preload("res://src/view/screens/shelf.gd")
 const Notes := preload("res://src/view/common/term_notes.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 var sent: Array[Dictionary] = []
 var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9","t13"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -277,3 +278,53 @@ func t13() -> void:
 	await redraw(page)
 	check(sent.is_empty() and page.message.contains("肚里已经套着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
+
+## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。
+func t1() -> void:
+	var slots := Copy.slots({"belly":null,"belly_lock":"第三天开"},0)
+	check(slots[2] == "第三天开","卡上肚那一格没写第几天开 %s" % [slots])
+	check(Copy.slots({"belly":{"kind":"空","name":""},"belly_lock":null},0)[2] == "","肚子开了还写着")
+	var v: Dictionary = Samples.data("rack")
+	v.top["opens"] = {"nest":"第三天开"}
+	v.can = v.can.filter(func(a: String) -> bool: return a != "nest")
+	for c: Dictionary in v.shelf.items:
+		c.belly_lock = "第三天开"
+	var page := await open(v)
+	await carry(page,"own1","own2")   # 一格的滚蛋拖到两格的钟身上：想装进肚里
+	check(sent.is_empty(),"肚子没开还把动作交出去了 %s" % [sent])
+	check(page.message.contains("第三天开") and page.held.is_empty(),"拖过去没说第几天开「%s」" % page.message)
+	page.free()
+	# 合档同理：同名同档拖到一起，没开时说第几天开
+	v = Samples.data("rack")
+	v.top["opens"] = {"merge":"第二天开"}
+	v.can = v.can.filter(func(a: String) -> bool: return a != "merge")
+	var twin: Dictionary = v.shelf.items[2].duplicate(true)
+	twin.uid = 99
+	v.bag.items.append(twin)
+	page = await open(v)
+	await carry(page,"own99","own%d" % int(v.shelf.items[2].uid))
+	check(sent.is_empty() and page.message.contains("第二天开"),"同名同档拖到一起没说合档第几天开 %s「%s」" % [sent,page.message])
+	page.free()
+
+## 10：小板野物进场前写明比今晚住户轻、差不多、沉。
+func t10() -> void:
+	var v: Dictionary = Samples.data("map")
+	var idx := -1
+	for i: int in v.body.options.size():
+		if v.body.options[i].kind == "小板":
+			idx = i
+	if idx < 0:
+		v.body.options[2].kind = "小板"
+		idx = 2
+	for w: String in ["轻","差不多","沉"]:
+		v.body.options[idx]["weight"] = w
+		var page := await open(v)
+		var drawn := ""
+		for e: Dictionary in page.audit:
+			drawn += str(e.text)
+		var want: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的沉"}[w]
+		check(drawn.contains(want),"小板没写「%s」" % want)
+		for e: Dictionary in page.audit:
+			if e.text == want:
+				check(e.rect.end.x <= e.box.end.x+2,"「%s」出框" % want)
+		page.free()

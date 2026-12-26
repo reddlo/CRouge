@@ -59,7 +59,16 @@ func path(i: int, place: Dictionary) -> void:
 	slab(ticket,PAPER,-4)
 	slab(Rect2(x+8,444,565,75),LIVE if selected else INK,-1)
 	words(Rect2(x+26,449,528,65),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
-	words(Rect2(x+30,528,521,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
+	var weight: String = str(place.get("weight",""))
+	var span: float = 521.0
+	if weight != "":
+		# 14 第 10 条：小板野物进场前写明比今晚住户轻、差不多还是沉。
+		var label: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的沉"}.get(weight,weight)
+		var tag := Rect2(x+353,526,212,42)
+		slab(tag,PLUM if weight == "沉" else (GREEN if weight == "轻" else INK),-2)
+		words(tag,label,24,PAPER,true,1)
+		span = 318.0
+	words(Rect2(x+30,528,span,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
 	words(Rect2(x+30,569,522,123),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
 		if not delivery(place,x):
