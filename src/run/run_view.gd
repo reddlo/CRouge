@@ -45,9 +45,20 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
+	v["top"]["news"] = _news(s, v["body"])
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
+
+
+## 要告诉玩家的话（契约四 2.3）：本页 body 里已经写着的不重复。
+static func _news(s: Dictionary, body: Dictionary) -> Array:
+	var here := JSON.stringify(body)
+	var out: Array = []
+	for n in s.get("news", []):
+		if not here.contains(str(n["text"])):
+			out.append({"who": str(n["who"]), "text": str(n["text"])})
+	return out
 
 
 static func _hide_flaw(v: Variant) -> void:
@@ -82,7 +93,7 @@ static func can(s: Dictionary) -> Array:
 			elif str(now.get("ending", "")) != "" or not bool(now.get("won", false)):
 				out = ["next"]
 			elif now.get("choices", []).is_empty():
-				out = ["pick"]
+				out = ["pick"] if not (s["shelf"].is_empty() and s["bag"].is_empty()) else ["next"]
 			else:
 				out = ["pick", "choose"]
 	if s["shelf"].is_empty() and s["bag"].is_empty():
@@ -282,8 +293,10 @@ static func _end(s: Dictionary) -> Dictionary:
 	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
-		for i in s["shelf"].size():
-			pick.append({"i": i, "uid": int(s["shelf"][i]["uid"]), "name": str(RunData.item(str(s["shelf"][i]["id"]))["name"])})
+		# 架上空、又没别的可选时，从背囊里挑（和 RunNight.end_act 的兜底一致）
+		var from: Array = s["shelf"] if not s["shelf"].is_empty() or not now["choices"].is_empty() else s["bag"]
+		for i in from.size():
+			pick.append({"i": i, "uid": int(from[i]["uid"]), "name": str(RunData.item(str(from[i]["id"]))["name"])})
 	var won := 0
 	for r in s["history"]:
 		if int(r["winner"]) == 0:
