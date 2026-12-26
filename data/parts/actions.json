@@ -27,7 +27,7 @@
 "lid":{"class":"动水","unit":"sec","terms":["盖"],"cn":"封住 {n} 秒","card":"封住{obj} {n} 秒","card_per":"封住{obj}{n}"},
 "open":{"class":"动水","unit":"sec","terms":["敞"],"cn":"加速 {n} 秒","card":"{obj}加速 {n} 秒","card_per":"{obj}加速{n}"},
 "wipe":{"class":"动水","terms":["糊"],"cn":"清掉减速","card":"清掉{obj}身上的减速"},
-"cut":{"class":"数板","unit":"call","terms":["断声"],"cn":"让对方洒掉 {n} 桶水","card":"让对方洒掉 {n} 桶水"},
+"cut":{"class":"数板","unit":"sec","terms":["断声"],"cn":"让对方 {n} 秒装不进水","card":"让对方 {n} 秒装不进水"},
 "rush":{"class":"数板","unit":"call","terms":["抢声"],"cn":"我方多装 {n} 桶水","card":"多装 {n} 桶水","card_opp":"对方多装 {n} 桶水"},
 "arm_up":{"class":"数板","terms":["按再远一段算"],"cn":"倍数 +1","card":"{obj}倍数 +1，持续 {ticks} 秒，最高多算 {n} 重","card_whole":"{obj}整场倍数 +1，最高多算 {n} 重"},
 "arm_down":{"class":"数板","terms":["按近一段算"],"cn":"倍数 -1","card":"{obj}倍数 -1，持续 {ticks} 秒，最高少算 {n} 重","card_whole":"{obj}整场倍数 -1，最高少算 {n} 重"},

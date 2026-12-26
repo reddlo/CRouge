@@ -397,16 +397,24 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 	return true
 
 
-static func _arch(state: Dictionary, how: String) -> void:
-	var day := int(state["day"])
+## 顶板拨的开关：执行和选项后面那句（RunMarks）读同一份，字跟着规则走。
+static func arch_switches(how: String) -> Array:
 	match how:
 		"prop":
-			state["switches"].append({"who": "all", "key": "call_ticks", "v": 11, "span": "tonight", "day": day})
+			return [{"who": "all", "key": "call_ticks", "v": 11, "span": "tonight"}]
 		"prop_lean":
-			state["switches"].append({"who": "me", "key": "arms", "v": [2, 3, 4], "span": "tonight", "day": day})
-			state["switches"].append({"who": "foe", "key": "arms", "v": [1, 1, 2], "span": "tonight", "day": day})
-		"carry":
-			state["flags"]["你.拱.能捎"] = true
+			return [{"who": "me", "key": "arms", "v": [2, 3, 4], "span": "tonight"}, {"who": "foe", "key": "arms", "v": [1, 1, 2], "span": "tonight"}]
+	return []
+
+
+static func _arch(state: Dictionary, how: String) -> void:
+	var day := int(state["day"])
+	for w in arch_switches(how):
+		var w2: Dictionary = w.duplicate(true)
+		w2["day"] = day
+		state["switches"].append(w2)
+	if how == "carry":
+		state["flags"]["你.拱.能捎"] = true
 
 
 static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictionary) -> void:

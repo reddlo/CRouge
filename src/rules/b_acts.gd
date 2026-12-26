@@ -623,14 +623,11 @@ func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how
 
 # ---------- 数数和水面 ----------
 
-## 断声：把那一边正在数的往回拨。没在数就扑空。
+## 让那一边 N 拍装不进水（一桶的拍数 = 那边装一桶要几拍，第四轮试玩：不再倒扣）。沾着也不涨。
 func cut(side: int, ticks: int, u: T.Unit) -> void:
-	if touching != side or streak <= 0:
-		miss(u, "那边没在装水")
-		return
-	streak = maxi(0, streak - ticks)
-	called = mini(called, streak / side_ticks[side])
-	note("断", u, str(side), ticks, {"left": streak})
+	var n := T.fdiv(ticks * side_ticks[side], 10)              # ticks 按一桶 10 份记，折成这一边装一桶的拍数
+	dry_until[side] = maxi(dry_until[side], t + n)
+	note("断", u, str(side), n, {"until": dry_until[side]})
 
 
 const RUSH_MAX := 10                # 抢声每边每场合计至多几拍（第二轮）

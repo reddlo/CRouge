@@ -13,12 +13,17 @@ static func lay(planks: Array, day: int, data: Dictionary) -> Array:
 	var out: Array = []
 	var tiers: Array = D.rule(data, "plank_tier_by_day", [0, 0, 0, 1, 1, 1, 2, 2])
 	var tier: int = int(tiers[clampi(day - 1, 0, tiers.size() - 1)])
+	# 木板的数跟着当天涨（17 第二节 6）：按当天的平均等级，也按当天的物品大小算（铺下的每天重算，卡上的数跟着变）
+	var sizes: Array = D.rule(data, "plank_cells_by_day", [1, 1, 1, 1, 1, 1, 1, 1])
+	var cells: int = int(sizes[clampi(day - 1, 0, sizes.size() - 1)])
 	for p in planks:
 		var row: Dictionary = data.get("planks", {}).get(str(p.get("id", "")), {})
 		if row.is_empty():
 			push_error("板材表里没有 %s" % p.get("id", ""))
 			continue
-		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": def_of(row, data)}
+		var df := def_of(row, data)
+		df["cells"] = cells
+		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": df}
 		for k in row.get("eng", {}):
 			e[k] = row["eng"][k]          # 板材自己的开关（包袱皮的 empty_belly_pct）
 		out.append(e)
@@ -36,6 +41,10 @@ static func def_of(row: Dictionary, data: Dictionary) -> Dictionary:
 		var c: Dictionary = ab.duplicate(true)
 		var pct := B.clamp_pct(B.mouth_k(B.mouth_of(c), secs, data), c, data)
 		c["do"] = B.scale(c.get("do", []), pct, 100)
+		var src: Array = ab.get("do", [])
+		for i in mini(src.size(), c["do"].size()):
+			if src[i].has("times"):
+				c["do"][i]["times"] = int(src[i]["times"])  # 次数不跟份额缩放，也得是整数（吞食板吃两次）
 		abil.append(c)
 	return {"id": row["id"], "name": row["name"], "cells": 1,
 		"secs": secs, "rain": "none",

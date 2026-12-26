@@ -18,6 +18,7 @@ WEIGHT_KEYS = {
 }
 POUR_MAX_PCT = 90
 NEUTRAL_UNITS = {"pour": 1000, "drain": 1000, "goo": 10, "lid": 10, "open": 10}
+GROW_V = ("pour", "drain", "goo", "lid", "open", "speed", "copy")    # 写死 v 的这几样也跟等级涨
 FALL_KEYS = {0: "fall_sq", 1: "fall_rd", 2: "fall_sf"}
 
 
@@ -103,7 +104,8 @@ def amount(act, share, budget, tune, tier, prices=PRICES):
     pool = budget * share * tune * act.get("odds", 100)      # 比真值大 10^8 倍
     if kind in NEUTRAL_UNITS:
         price = prices["neutral"][kind]
-        return max(1, pool * NEUTRAL_UNITS[kind] // (price * prices["tier"][tier] * 10_000))
+        grow = prices.get("grow_tier", [100, 100, 100, 100])[tier]      # 秒数跟等级涨（第四轮试玩）
+        return max(1, pool * NEUTRAL_UNITS[kind] * grow // (price * prices["tier"][tier] * 1_000_000))
     key = price_key(act)
     price = prices["weight"][key] if key in prices["weight"] else PARTS[key]["weight"]
     return max(1, pool // (price * 1_000_000))
@@ -122,6 +124,10 @@ def _compile_act(act, budget, tune, tier, prices, cap):
         out["n"] = max(1, out["n"] // act.get("split", 1))
     elif "v" in act:
         out["n"] = _pick(act["v"], tier)
+        if act["a"] in GROW_V and not isinstance(act["v"], list):       # 写死的秒数、百分比也跟等级涨
+            out["n"] = out["n"] * prices.get("grow_tier", [100, 100, 100, 100])[tier] // 100
+            if act["a"] == "pour" and cap:
+                out["n"] = min(out["n"], cap * POUR_MAX_PCT // 100)
     else:
         out["n"] = 0
     if "k_share" in act:
