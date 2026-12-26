@@ -39,7 +39,7 @@ static func card_line(c: Dictionary, show_price: bool = false) -> String:
 			pts.append("%s换成%s" % [{"mouth": "口", "bottom": "底", "lining": "衬"}[k], pt[k]])
 	if not pts.is_empty():
 		s += " ｜ " + "，".join(pts)
-	if bool(c.get("twin", false)):
+	if (not c.get("partners", []).is_empty()):
 		s += " ｜ 有同名同档，可合"
 	if bool(c.get("dead", false)):
 		s += " ｜ 托付长死了"

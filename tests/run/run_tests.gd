@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -458,7 +458,9 @@ func t_preview() -> void:
 			continue
 		var live: Array = RunFlow.view(r["state"]).get("shelf", {}).get("live", [])
 		for c in p["cards"]:
-			if c["after"] == null:
+			if not ["shelf", "bag"].has(str(c.get("where", ""))):
+				bad += 1
+			if c["after"] == null or str(c.get("where", "")) == "bag":
 				continue
 			var hit := live.filter(func(x): return x.get("cell", 0) == c["cell"] and x.get("plank", false) == c["plank"] and x.get("id", "") == c["id"])
 			if hit.is_empty() or JSON.stringify({"lines": hit[0].get("lines", []), "n": hit[0].get("n", 0)}) != JSON.stringify(c["after"]):
@@ -657,3 +659,25 @@ func t_all_deliveries() -> void:
 			if t.strip_edges() == "" or t.contains("{") or t.contains("<null>"):
 				bad.append("%d %s：「%s」" % [int(n), q.get("name", ""), t])
 	ok(bad.is_empty(), "48 件托付各交一次都说得完整：%s" % "；".join(bad.slice(0, 8)))
+
+
+## 两件都在背囊的合档：预览给出合出来那件的 after，where 是 bag；摊上的货带 partners。
+func t_preview_bag() -> void:
+	var s := RunFlow.new_run(5, "plain", 0, {"runs": 2})
+	var a := RunShelf.new_item(s, "menkan", 0)
+	var b := RunShelf.new_item(s, "menkan", 0)
+	for h in [a, b]:
+		h["cell"] = 0
+		s["bag"].append(h)
+	var p := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	var rows: Array = p.get("cards", []).filter(func(c): return str(c.get("where", "")) == "bag" and c["after"] != null)
+	ok(p["ok"] and not rows.is_empty(), "背囊里的合档，预览给出合出来那件的 after")
+	if not rows.is_empty():
+		var r := RunFlow.act(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+		var merged := RunShelf.get_item(r["state"], int(a["uid"]))
+		ok(JSON.stringify(rows[0]["after"]["lines"]) == JSON.stringify(RunCards.card(merged)["lines"]), "after 和合完以后那件的卡一字不差")
+	var v := RunFlow.view(s)
+	ok(v["bag"]["items"].all(func(c): return c.has("partners") and not c.has("twin")), "卡片带 partners，不再有 twin")
+	ok(not v["bag"]["items"][0]["partners"].is_empty(), "同名同档的两件互为 partners")
+	var probe := RunView.partners_for(s, {"id": "menkan", "tier": 0})
+	ok(probe.size() == 2, "摊上同名同档的货 partners 列出手里能合的两件")

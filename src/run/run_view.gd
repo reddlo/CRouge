@@ -145,8 +145,7 @@ static func bag(s: Dictionary) -> Dictionary:
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 	var partners: Array = RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
-	var c := RunCards.card(h, {"twin": not partners.is_empty()})
-	c["partners"] = partners
+	var c := RunCards.card(h, {"partners": partners})
 	c["tonight_only"] = bool(h.get("tonight_only", false))
 	c["bench"] = bool(h.get("bench", false))
 	for r in s.get("quests", []):
@@ -184,7 +183,7 @@ static func _map(s: Dictionary) -> Dictionary:
 	for o in s["now"]["options"]:
 		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": o["line"], "reward": o["reward"]}
 		if str(o["kind"]) == RunMap.KIND_WILD:
-			v["loot"] = [RunCards.card(o["pay"]["loot"])]
+			v["loot"] = [loot_card(s, o["pay"]["loot"])]
 			v["money"] = int(o["pay"]["money"])
 		opts.append(v)
 	return {"options": opts}
@@ -196,12 +195,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 	var owned := RunPool.owned_names(s)
 	for g in now["goods"]:
 		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
-		var twin := false
-		for where in (["shelf", "bag"] if RunRules.unlocked(s, "merge") else []):
-			for o in s[where]:
-				if str(o["id"]) == str(g["id"]) and int(o["tier"]) == int(g["tier"]):
-					twin = true
-		goods.append({"card": RunCards.card(h, {"price": int(g["price"]), "twin": twin}), "price": int(g["price"]),
+		goods.append({"card": RunCards.card(h, {"price": int(g["price"]), "partners": partners_for(s, h)}), "price": int(g["price"]),
 			"sold": bool(g["sold"]), "lock": false, "ok": int(s["money"]) >= int(g["price"]) and not bool(g["sold"]),
 			"why": "" if int(s["money"]) >= int(g["price"]) else "块不够"})
 	var keeper := str(now["keeper"])
@@ -238,7 +232,7 @@ static func _wild(s: Dictionary) -> Dictionary:
 	var opts: Array = []
 	for o in s["now"]["options"]:
 		opts.append({"i": o["i"], "name": o["name"], "line": o["line"], "shelf": _foe_cards(o["pay"]["foe"]["items"]),
-			"loot": [RunCards.card(o["pay"]["loot"])], "money": int(o["pay"]["money"])})
+			"loot": [loot_card(s, o["pay"]["loot"])], "money": int(o["pay"]["money"])})
 	return {"options": opts}
 
 
@@ -272,7 +266,7 @@ static func _result(s: Dictionary) -> Dictionary:
 	if now.get("orig") != null:
 		gain = {}  # 重压不算数，什么也不给
 	elif str(now["kind"]) == "wild" and int(sum["winner"]) == 0:
-		gain = {"money": int(now["money"]), "items": [RunCards.card(now["loot"])]}
+		gain = {"money": int(now["money"]), "items": [loot_card(s, now["loot"])]}
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
 	return {"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", []), "winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
@@ -338,3 +332,21 @@ static func _seg_labels(s: Dictionary) -> Array:
 	for k in 3:
 		out.append("%s ×%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])
 	return out
+
+
+## 还没到手的一件（摊上的货、战利品）买来或拿到以后能和手里哪些合（契约四 2.3 补充）：问功能系统同一个判断。
+static func partners_for(s: Dictionary, hand: Dictionary) -> Array:
+	if not RunRules.unlocked(s, "merge"):
+		return []
+	var probe := {"uid": -1, "id": str(hand["id"]), "tier": int(hand.get("tier", 0)), "cell": 0, "dents": [], "inner": null, "quest": "",
+		"mouth": null, "bottom": null, "lining": "", "nights": 0, "beside": {}, "flaw_off": false}
+	var out: Array = []
+	for where in ["shelf", "bag"]:
+		for h in s[where]:
+			if RunSys.borrowed_why(h) == "" and SysOps._merge_why(h, probe, RunSys.db(), RunSys.opts(s)) == "":
+				out.append(int(h["uid"]))
+	return out
+
+
+static func loot_card(s: Dictionary, loot: Dictionary) -> Dictionary:
+	return RunCards.card(loot, {"partners": partners_for(s, loot)})

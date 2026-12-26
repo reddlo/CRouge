@@ -72,7 +72,7 @@ func _watch(st: Dictionary, v: Dictionary) -> void:
 			st["pts"] = {}
 		st["pts"][d] = [_points(v["shelf"]["items"]), _points(v["body"]["foe"]["shelf"]), _cells(v["shelf"]["items"]), _cells(v["body"]["foe"]["shelf"])]
 	for c in v["shelf"]["items"] + v["bag"]["items"]:
-		if bool(c["twin"]):
+		if (not c.get("partners", []).is_empty()):
 			st["twin"] = true
 		if int(c["tier"]) >= 2:
 			st["tier2"] = true

@@ -23,7 +23,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"belly": belly(h), "dents": dents(h), "patched": patched(h),
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
 		"sell": int(extra.get("sell", RunEconomy.sell_value(h))),
-		"twin": bool(extra.get("twin", false)),
+		"partners": extra.get("partners", []),
 	}
 	if star is Dictionary:
 		c["star"] = {"tier": int(star["tier"]), "text": str(star.get("text", "")), "on": tier >= int(star["tier"])}

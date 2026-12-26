@@ -124,12 +124,12 @@ static func _shop(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dic
 	for i in cands:
 		var c: Dictionary = b["goods"][i]["card"]
 		var sc := (100 + 60 * int(c["tier"])) * 10 / maxi(1, int(b["goods"][i]["price"]))
-		if bool(c["twin"]):
+		if (not c.get("partners", []).is_empty()):
 			sc += 40
 		if bot == "spec":
 			if str(c["fam"]) == fam:
 				sc += 60
-			elif not bool(c["twin"]):
+			elif not (not c.get("partners", []).is_empty()):
 				sc -= 30
 		if sc > best_sc:
 			best_sc = sc
@@ -144,7 +144,7 @@ static func _merge(v: Dictionary) -> Dictionary:
 		return {}
 	var all: Array = v["shelf"]["items"] + v["bag"]["items"]
 	for a in all:
-		if not bool(a["twin"]):
+		if not (not a.get("partners", []).is_empty()):
 			continue
 		for c in all:
 			if int(c["uid"]) != int(a["uid"]) and str(c["id"]) == str(a["id"]) and int(c["tier"]) == int(a["tier"]) and not bool(c.get("dead", false)) and not bool(a.get("dead", false)):
@@ -206,7 +206,7 @@ static func _tidy(v: Dictionary) -> Dictionary:
 	if v["bag"]["items"].size() >= int(v["bag"]["cells"]) and int(v["bag"]["cells"]) > 0 and v["can"].has("sell"):
 		var cheap: Dictionary = v["bag"]["items"][0]
 		for c in v["bag"]["items"]:
-			if int(c["price"]) < int(cheap["price"]) and not bool(c["twin"]):
+			if int(c["price"]) < int(cheap["price"]) and not (not c.get("partners", []).is_empty()):
 				cheap = c
 		if str(cheap["belly"]["kind"]) != "托付":
 			return {"do": "sell", "uid": int(cheap["uid"])}
@@ -277,7 +277,7 @@ static func _systems(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> 
 		var bag: Array = v["bag"]["items"]
 		if v["can"].has("scrap") and bool(sv["scrap"]["ok"]) and not bag.is_empty() and v["bag"]["loose"].size() < 5:
 			var c: Dictionary = bag[rng.randi() % bag.size()]
-			if str(c["belly"]["kind"]) == "空" and not bool(c["twin"]):
+			if str(c["belly"]["kind"]) == "空" and not (not c.get("partners", []).is_empty()):
 				return {"do": "scrap", "uid": int(c["uid"]), "slot": "bottom" if rng.randf() < 0.5 else "mouth"}
 		for p in b.get("parts", []):
 			if not bool(p["sold"]) and int(p["price"]) <= money - 3 and v["bag"]["loose"].size() < 6 and rng.randf() < 0.6:
