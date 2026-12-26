@@ -168,6 +168,8 @@ def run_all(story, verbs, rep, load):
     check_stalls(story, rep, load)
     check_endings_lines(os.path.dirname(os.path.dirname(story)), story, rep, load)
     check_opening(story, rep, load)
+    import check_foes
+    check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
 
 
 # ---------- 写死的物品 ----------
