@@ -171,7 +171,7 @@ static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dic
 		var inner := _compiled(cat, inner_placed)
 		if inner == null:
 			return "%s：肚里套的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
-		if inner.cells >= c.cells:
+		if inner.cells >= c.cells and not placed.get("inner_any", false):   # 弯里弯放行，力道另折
 			return "%s：%s 不比 %s 小，套不进去" % [who, inner.name, c.name]
 		u.inner = inner
 	return u

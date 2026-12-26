@@ -46,6 +46,13 @@ func setup(view: Dictionary, motion: int) -> void:
 	progress = 1 if motion == 0 or start == goal else 0
 	depth = goal if progress == 1 else start
 
+func still(id: String) -> void:
+	setup({"phase":"still","top":{"sky":0.0},"body":{"place":id,"late":false}},0)
+	if not table.has(id):
+		push_error(DIR+"meta.json 找不到定格 "+id)
+		return
+	key = id
+
 func lookup(place: String, late: bool) -> String:
 	for k: String in table:
 		var d: Dictionary = table[k]

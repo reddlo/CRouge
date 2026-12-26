@@ -92,6 +92,9 @@ var free_used := [false, false]
 var nested_room_pct: int
 var clock := T.Clock.new()
 var relid_ticks: int
+var goo_cap: int
+var goo_rest: int
+var goo_spill: int
 var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
@@ -123,6 +126,9 @@ func setup_rules(r: Dictionary, prices: Dictionary) -> void:
 	nested_max = r["nested_max"]
 	nested_room_pct = r["nested_room_pct"]
 	relid_ticks = r["relid_ticks"]
+	goo_cap = r["goo_cap"]
+	goo_rest = r["goo_rest"]
+	goo_spill = r["goo_spill"]
 	nail_div = r["nail_div"]
 	nail_deadline = r["nail_deadline"]
 	per_seg = r["cells_per_seg"]

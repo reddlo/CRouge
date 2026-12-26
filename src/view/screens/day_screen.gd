@@ -17,7 +17,7 @@ var tilt: float
 
 func reset_page() -> void:
 	changes.reset(view,preview_action)
-	rack.setup(view)
+	rack.setup(view,changes)
 	if view.phase in ["event","map","rack","wild"]:
 		world.setup(view,motion)
 		if world.progress < 1:
@@ -189,7 +189,7 @@ func drop(z: Dictionary) -> void:
 		show_error("放到亮着的位置")
 
 func compare(card: Dictionary, other: Dictionary) -> void:
-	var merge: bool = rack.twin(card,other) and can("merge")
+	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
 		if can("move") and int(other.cell) > 0:
 			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
@@ -197,7 +197,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
-	marks = chosen_dents(card,other)
+	marks = rack.merge_action(card,other).dents
 	open_panel("merge" if merge else "nest")
 
 func paint_overlay() -> void:
@@ -266,20 +266,13 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if not id.begins_with("own"):
 		return {}
 	var other: Dictionary = z.card
-	if rack.twin(card,other) and can("merge"):
-		return {"do":"merge","a":int(card.uid),"b":int(other.uid),"dents":chosen_dents(card,other)}
+	if can("merge") and rack.twin(card,other):
+		return rack.merge_action(card,other)
 	if can("nest") and other.get("belly",{}).get("kind","空") == "空":
 		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 	if can("move") and int(other.cell) > 0:
 		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}
 	return {}
-
-func chosen_dents(a: Dictionary, b: Dictionary) -> Array:
-	var kept: Array = []
-	for d: Dictionary in a.get("dents",[])+b.get("dents",[]):
-		if kept.size() < 3 and not kept.has(d.id):
-			kept.append(d.id)
-	return kept
 
 func hover_changes(z: Dictionary) -> void:
 	if peek != null:
@@ -320,6 +313,8 @@ func compare_panel() -> void:
 	var action: Dictionary = pair_action()
 	var verb: String = "合起来" if merging else "套进去"
 	var label: String = "%s 和 %s 合一档？" % [pair[0].name,pair[1].name] if merging else "把%s套进%s？" % [pair[0].name,pair[1].name]
+	if merging and pair[0].id != pair[1].id:
+		label = "把%s合给%s，留下%s？" % [pair[1].name,pair[0].name,pair[0].name]
 	words(Rect2(113,73,1675,96),label,49,INK,true,1)
 	var answer: Dictionary = changes.request(action)
 	var host: Dictionary = pair[0] if merging else pair[1]

@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -480,3 +480,35 @@ func t_card_flaw() -> void:
 		var c2 := RunCards.card({"uid": 0, "id": id, "tier": 0, "flaw_off": true})
 		ok(c2["flaw"] == null, "%s 卸掉以后毛病是 null" % id)
 	ok(n > 0, "物品表里有带毛病的（%d 件）" % n)
+
+
+## 没教到毛病时 view 里所有卡片的 flaw 都是 null；第三局起放开，带得出来。
+func t_flaw_hidden() -> void:
+	for runs in [0, 2]:
+		var s := RunFlow.new_run(1, "plain", 0, {"runs": runs})
+		var id := ""
+		for k in RunData.items():
+			if str(RunData.items()[k].get("flaw", "")).is_valid_int() and int(RunData.items()[k]["flaw"]) > 0:
+				id = k
+				break
+		RunShelf.place_new(s, RunShelf.new_item(s, id, 0))
+		var text := JSON.stringify(RunFlow.view(s))
+		var shown := text.contains("\"clause\"")
+		if runs == 0:
+			ok(not shown, "第一局没教到毛病，卡片的 flaw 全是 null")
+		else:
+			ok(shown, "第三局起卡片带得出毛病")
+
+
+func t_foe_bands() -> void:
+	for seed in 30:
+		for runs in [0, 1]:
+			var s := RunFlow.new_run(seed, "plain", 0, {"runs": runs})
+			for d in [1, 2]:
+				s["day"] = d
+				var t := RunFoes.tonight(s)
+				ok(str(t.get("band", "弱")) == "弱", "头两局第 %d 晚只抽弱档（种子 %d）" % [d, seed])
+		var s3 := RunFlow.new_run(seed, "plain", 0, {"runs": 2})
+		s3["day"] = 5
+		s3["history"] = [{"day": 4, "foe": "x", "band": "强", "winner": 0}]
+		ok(str(RunFoes.tonight(s3).get("band", "")) != "强", "第三局起不连抽两晚强（种子 %d）" % seed)

@@ -1,0 +1,397 @@
+{
+ "_说明": "动作的写法白名单（审查 3）：每个动作认哪些键、键认哪些值。引擎不认识的键或值一律算物品表错误。common 是所有动作都认的键；enum 是取值表；动作里写 true 的键只认 1 或 true；写成数组的只认数组里的值；写 \"int\" 的只认整数；写 \"pile\" 的是块堆写法。",
+ "common": [
+  "a",
+  "share",
+  "v",
+  "k_share",
+  "k10",
+  "top_share",
+  "odds",
+  "split",
+  "price",
+  "per",
+  "per_max",
+  "take_pct"
+ ],
+ "enum": {
+  "per": [
+   "event",
+   "cups",
+   "pile_here",
+   "stash",
+   "money",
+   "nights",
+   "losses",
+   "delivered",
+   "spent",
+   "flips",
+   "rings",
+   "tower",
+   "gaps",
+   "inners"
+  ],
+  "who": [
+   "self",
+   "out",
+   "in",
+   "sides",
+   "outs",
+   "outs3",
+   "ins",
+   "fullest",
+   "slowest",
+   "front",
+   "opp_fast1",
+   "opp_fast2",
+   "opp_fast3",
+   "opp_full",
+   "opp_outer",
+   "actor"
+  ],
+  "pile_side": [
+   "own",
+   "opp"
+  ],
+  "pile_seg": [
+   "here",
+   "near",
+   "mid",
+   "tip",
+   "away",
+   "any"
+  ],
+  "pile_shape": [
+   "any",
+   "方",
+   "圆",
+   "软"
+  ],
+  "pile_pick": [
+   "heavy",
+   "light"
+  ]
+ },
+ "actions": {
+  "fall": {
+   "shape": [
+    "方",
+    "圆",
+    "软"
+   ],
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread",
+    "tower",
+    "ends",
+    "inward"
+   ],
+   "slip": true
+  },
+  "glue_fall": {
+   "shape": [
+    "方",
+    "圆",
+    "软"
+   ],
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread",
+    "tower",
+    "ends",
+    "inward"
+   ],
+   "slip": true
+  },
+  "fall_as": {
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread",
+    "tower",
+    "ends",
+    "inward"
+   ],
+   "slip": true
+  },
+  "dump": {
+   "shape": [
+    "方",
+    "圆",
+    "软"
+   ],
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread",
+    "tower",
+    "ends",
+    "inward"
+   ],
+   "slip": true,
+   "who": "who"
+  },
+  "fish": {
+   "shape": [
+    "方",
+    "圆",
+    "软"
+   ],
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread",
+    "tower",
+    "ends",
+    "inward"
+   ],
+   "slip": true
+  },
+  "grow": {},
+  "gas": {
+   "side": [
+    "own",
+    "opp"
+   ],
+   "seg": [
+    "heavy",
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread"
+   ]
+  },
+  "knock": {
+   "pile": "pile"
+  },
+  "push": {
+   "pile": "pile",
+   "dir": [
+    "in",
+    "out"
+   ],
+   "over": true
+  },
+  "turn": {
+   "pile": "pile",
+   "to": [
+    "方",
+    "圆",
+    "软"
+   ],
+   "quiet": true
+  },
+  "nail": {
+   "pile": "pile"
+  },
+  "crack": {
+   "pile": "pile"
+  },
+  "gather": {
+   "pile": "pile"
+  },
+  "swap": {},
+  "prick": {
+   "side": [
+    "own",
+    "opp"
+   ]
+  },
+  "rollall": {
+   "side": [
+    "own",
+    "opp"
+   ]
+  },
+  "stash": {},
+  "swallow": {
+   "pile": "pile",
+   "times": "int"
+  },
+  "again": {
+   "who": "who"
+  },
+  "boost_next": {
+   "who": "who"
+  },
+  "boost_all": {
+   "who": "who"
+  },
+  "speed": {
+   "who": "who"
+  },
+  "tag": {
+   "who": "who",
+   "tag": "tag"
+  },
+  "copy": {
+   "who": "who"
+  },
+  "pour": {
+   "who": "who",
+   "use": [
+    "own"
+   ]
+  },
+  "drain": {
+   "who": "who",
+   "from": "who"
+  },
+  "goo": {
+   "who": "who",
+   "keep": true
+  },
+  "lid": {
+   "who": "who"
+  },
+  "open": {
+   "who": "who"
+  },
+  "wipe": {
+   "who": "who",
+   "quiet": true
+  },
+  "cut": {},
+  "rush": {
+   "side": [
+    "opp"
+   ]
+  },
+  "arm_up": {
+   "seg": [
+    "here",
+    "heavy",
+    "near",
+    "mid",
+    "tip",
+    "spread"
+   ],
+   "ticks": "int",
+   "side": [
+    "own"
+   ]
+  },
+  "arm_down": {
+   "seg": [
+    "here",
+    "heavy",
+    "near",
+    "mid",
+    "tip",
+    "spread"
+   ],
+   "ticks": "int",
+   "side": [
+    "opp"
+   ]
+  },
+  "tide": {},
+  "roll_out": {
+   "side": [
+    "opp"
+   ]
+  },
+  "roll_clock": {
+   "set": [
+    "reset",
+    "ripe"
+   ]
+  },
+  "stack_on": {
+   "who": "who"
+  },
+  "mortar": {
+   "who": "who"
+  },
+  "trait": {
+   "k": [
+    "no_leak",
+    "backflow",
+    "sieve",
+    "gas_keep",
+    "lid_rain",
+    "fish_any"
+   ]
+  },
+  "gas_drift": {
+   "side": [
+    "own",
+    "opp"
+   ]
+  },
+  "hurry": {
+   "who": "who"
+  },
+  "deepen": {
+   "side": [
+    "opp"
+   ]
+  },
+  "prop": {},
+  "seat": {
+   "who": "who"
+  },
+  "pin": {
+   "side": [
+    "own",
+    "opp"
+   ],
+   "seg": [
+    "here",
+    "near",
+    "mid",
+    "tip",
+    "spread"
+   ],
+   "ticks": "int"
+  },
+  "weaken": {
+   "who": "who"
+  },
+  "carry": {
+   "pile": "pile"
+  },
+  "hand": {
+   "who": "who",
+   "pull": true
+  },
+  "puff": {
+   "seg": [
+    "heavy",
+    "here",
+    "front",
+    "near",
+    "mid",
+    "tip",
+    "spread"
+   ]
+  },
+  "lend": {
+   "give": "int"
+  },
+  "shake": {
+   "who": "who"
+  }
+ },
+ "ability": [
+  "on",
+  "do",
+  "if",
+  "max",
+  "mod",
+  "nth"
+ ]
+}

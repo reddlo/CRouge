@@ -9,7 +9,7 @@ const SIMPLE: Dictionary = {
 	"崩": "snap", "没成": "miss", "到头": "limit",
 }
 const FALL: Dictionary = {"方": "square", "圆": "round", "软": "soft", "气": "gas"}
-const MOVE: Dictionary = {"滚": "roll", "推": "push", "裂": "split", "并": "join", "换": "cross"}
+const MOVE: Dictionary = {"滚": "roll", "推": "push", "吹": "push", "裂": "split", "并": "join", "换": "cross"}
 const REDUCE: Dictionary = {
 	"滚": "sink", "推": "sink", "敲": "sink", "裂": "sink", "漏": "leak", "戳": "pop",
 	"吞": "", # 下一条「吞」才是肚子响，不能一口响两回。
@@ -20,6 +20,7 @@ const RESULT: Dictionary = {-1: "draw", 0: "win", 1: "lose"}
 const UI: Dictionary = {
 	"lift": "lift", "pick_up": "lift", "拿起": "lift", "take_out": "lift",
 	"place": "place", "move": "place", "bag": "place", "放下": "place",
+	"lay": "place", "arrange": "place", "retry": "page", "unflaw": "swap-part",
 	"reject": "reject", "放不下": "reject",
 	"buy": "buy", "买": "buy", "sell": "sell", "卖": "sell",
 	"merge": "merge", "合并": "merge", "nest": "nest", "套进去": "nest",

@@ -6,34 +6,55 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Read := preload("res://src/rules/log_read.gd")
 
 static func choose(game: Replay, provided: Array) -> Array[Dictionary]:
-	var events := game.score.events
-	var picked := Read.turning_points(events,3,game.options.get("catalog"))
-	if not provided.is_empty() and provided[0] is Dictionary and provided[0].has_all(["who","from","to","k"]):
-		picked = provided
+	var resolved := _resolve(game,provided)
+	if not resolved.is_empty():
+		return resolved
+	# 旧战报里 who 是中文名，不能凭同名物品猜格号。整组从原始日志恢复。
+	return _resolve(game,Read.turning_points(game.score.events,3,game.options.get("catalog")))
+
+static func _resolve(game: Replay, picked: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for p: Dictionary in picked:
+	for p: Variant in picked:
 		if result.size() == 3:
 			break
+		if not p is Dictionary or not p.has_all(["t","who","from","to","k"]):
+			return []
 		var i := _locate(game,p)
 		if i < 0:
-			continue
-		var event: Dictionary = events[i]
-		var word := _describe(game,event)
+			return []
+		var word := _describe(game,game.score.events[i])
 		result.append({"i":i,"t":int(p.t),"before":int(p.from),"d":int(p.to),"word":word})
 	return result
 
 static func _locate(game: Replay, p: Dictionary) -> int:
-	var fallback := -1
+	var ref := str(p.get("ref",p.who))
+	var how := str(p.get("how",""))
 	for e: Dictionary in game.score.events:
-		if int(e.t) != int(p.t) or e.s != p.who or e.k != p.k:
+		if int(e.t) != int(p.t) or e.s != ref or e.k != p.k or not e.has("d"):
 			continue
-		if not str(p.get("how","")).is_empty() and e.get("x",{}).get("how","") != p.how:
+		if how and e.get("x",{}).get("how","") != how:
 			continue
-		if e.has("d") and int(e.d)-game.diff_changes[int(e.i)] == int(p.from):
-			return int(e.i)
-		if fallback < 0:
-			fallback = int(e.i)
-	return fallback
+		if int(e.d)-game.diff_changes[int(e.i)] == int(p.from):
+			var best := _strongest(game,e,int(p.to))
+			if best >= 0:
+				return best
+	return -1
+
+# LogRead 按同拍、同来源、同起因的连续压差记录分组。开头可能只粘住一块，
+# 点转折应该跳到真正改变压力的那一滚，显示的仍是整组前后的差。
+static func _strongest(game: Replay, first: Dictionary, target: int) -> int:
+	var best := int(first.i)
+	var last := int(first.d)
+	for i: int in range(best+1,game.score.events.size()):
+		var e: Dictionary = game.score.events[i]
+		if not e.has("d"):
+			continue
+		if e.t != first.t or e.s != first.s or e.c != first.c:
+			break
+		last = int(e.d)
+		if absi(game.diff_changes[i]) > absi(game.diff_changes[best]):
+			best = i
+	return best if last == target else -1
 
 static func _actor(game: Replay, ref: String) -> String:
 	if ref in game.names:
@@ -64,6 +85,10 @@ static func _describe(game: Replay,e: Dictionary) -> String:
 			if how == "滚":
 				return side+"的圆块滚到"+["","近段","中段","梢段"][int(e.x.to[2])]
 			return (src if src else side)+("劈" if how=="裂" else how)+e.o[4]+"块"
+		"粘": return (src if src else side)+"粘住了"+e.o[4]+"块"
+		"挡": return (src if src else side)+"挡住了"+e.o[4]+"块"
+		"钉": return (src if src else side)+"钉住了"+e.o[4]+"块"
+		"变": return (src if src else side)+"把"+e.o[4]+"块变成了"+str(e.x.to)+"块"
 		"臂":
 			if not int(e.n):
 				return side+"的垫木撤下"

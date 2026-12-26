@@ -1,4 +1,5 @@
 extends "res://src/view/screens/screen.gd"
+var world := preload("res://src/view/screens/scenery.gd").new()
 var saved: bool
 var selected: String
 var first: bool
@@ -9,6 +10,7 @@ const WATER_Y := 819.0
 const LOOP := 7.6
 
 func reset_page() -> void:
+	world.still("title")
 	saved = body.get("has_save",false)
 	selected = "continue" if saved else "new"
 	first = body.get("first",false) and not saved
@@ -36,21 +38,16 @@ func paint() -> void:
 	if first:
 		how_to_win()
 		return
-	sky(0.91,Vector2(705,19))
-	far_board(Vector2(957,572))
-	water(918)
-	shape([307,1080,551,825,647,825,931,1080],INK)
-	beam(Rect2(-margin.x,741,margin.x+1274,112))
-	person("提手",Rect2(286,288,570,575))
-	words(Rect2(73,31,1079,236),"沉的那头",193,INK,true)
-	for i: int in 3:
-		draw_line(Vector2(991+i*39,741),Vector2(968+i*39,772),GREEN,11)
-	var labels: Dictionary = {"continue":"接着压","new":"新的一局","seen":"见过的","settings":"设置","quit":"走了"}
+	world.paint(self,margin,1.0)
+	words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
+	var labels := {"continue":"接着压","new":"新的一局","seen":"见过的","settings":"设置","quit":"走了"}
+	var planks: Array[Rect2] = [Rect2(60,913,397,117),Rect2(480,893,427,124),
+		Rect2(931,906,345,119),Rect2(1299,924,272,104),Rect2(1592,907,264,112)]
 	var i: int = 0
 	for id: String in labels:
 		var why: String = "还没有存档" if id == "continue" and not saved else ""
-		var x: float = [1382,1338,1378,1402,1369][i]
-		button(id,Rect2(x,338+135*i,438,111),labels[id],{"do":id},selected == id,why,45)
+		slab(planks[i].grow(6),BASE,-3)
+		button(id,planks[i],labels[id],{"do":id},selected == id,why,48 if i < 2 else 40)
 		i += 1
 
 func how_to_win() -> void:

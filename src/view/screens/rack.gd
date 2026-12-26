@@ -1,6 +1,14 @@
 extends "res://src/view/screens/workbench.gd"
 
+func reset_page() -> void:
+	super.reset_page()
+	if int(top.day) == 8:
+		world.still("night8_eve")
+
 func paint() -> void:
+	if int(top.day) == 8:
+		eighth_night()
+		return
 	world.paint(self,margin,1.0)
 	slab(Rect2(32,102,1203,628),PAPER,-7)
 	slab(Rect2(1259,307,618,426),PAPER,-5)
@@ -17,6 +25,30 @@ func paint() -> void:
 		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
 		words(Rect2(1339,328+81*i,535,77),body.warn[i],30,INK,false,0,2)
 	button("fight",Rect2(1280,597,583,132),"压",{"do":"fight"},true,"",72)
+	paint_shelf()
+
+func eighth_night() -> void:
+	header()
+	var foe: Dictionary = body.foe
+	draw_set_transform(margin+Vector2(5,104),0,Vector2(0.36,0.36))
+	world.paint(self,Vector2.ZERO,1.0)
+	draw_set_transform(margin)
+	slab(Rect2(709,103,1186,642),PAPER,-4)
+	words(Rect2(732,103,225,78),foe.name,45,INK,true)
+	words(Rect2(965,105,290,72),foe.origin,26,PLUM,false,0,2)
+	money_hint(Rect2(1265,112,606,62))
+	var trick: String = str(foe.get("trick",""))
+	if not trick.is_empty():
+		slab(Rect2(727,191,1145,87),PLUM,-3)
+		words(Rect2(756,192,1085,80),trick,32,PAPER,false,0,2)
+	words(Rect2(741,282,1105,64),foe.line,29,INK,false,0,2)
+	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(738,350,1120,199))
+	planks(745,562,foe.get("planks",[]),"对面",PLUM)
+	planks(745,654,body.get("planks",[]),"我的",GREEN)
+	for i: int in body.warn.size():
+		slab(Rect2(29,511+51*i,26,24),PLUM,4)
+		words(Rect2(70,498+51*i,625,49),body.warn[i],27,INK)
+	button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
 	paint_shelf()
 
 func notice(foe: Dictionary) -> void:

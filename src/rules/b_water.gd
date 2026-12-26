@@ -86,14 +86,23 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 		if T.has_tag(x.tags, "滑") or x.lid_until:          # 口沿磨滑了的糊不上
 			miss(u, "糊不上")
 			return
-		if until <= x.goo_until:
-			miss(u, "已经糊着")
+		if not x.goo_until and t - x.ungoo_at < goo_rest:
+			_goo_spill(x, u, ticks)                    # 刚掉下来糊不上：这一团当场落回去
+			miss(u, "刚掉")
 			return
-		x.goo_until = until
-		x.rerate(rate_cap)
-		x.goo_w = T.fdiv(goo_w_per_sec * ticks * int(tier_pct[u.c.tier]), 100 * tps)
-		x.goo_src = u.ref
-		x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
+		if x.goo_until:
+			if _goo_more(x, ticks, u, keep):
+				return
+			until = x.goo_until
+		else:
+			ticks = mini(ticks, goo_cap)
+			until = t + ticks
+			x.goo_until = until
+			x.goo_from = t
+			x.rerate(rate_cap)
+			x.goo_w = _goo_weight(ticks, u)
+			x.goo_src = u.ref
+			x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
 	elif kind == "盖":
 		if t - x.unlid_at <= relid_ticks:                 # 揭盖后 20 拍内盖不上
 			miss(u, "刚揭开")
@@ -118,6 +127,35 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 		out.append(T.Ev.new(T.E_LID, x.side, ticks, x, -1, i, u.side))
 
 
+func _goo_weight(ticks: int, u: T.Unit) -> int:
+	return T.fdiv(goo_w_per_sec * ticks * int(tier_pct[u.c.tier]), 100 * tps)
+
+
+## 糊不上去的秒数当场变成软块，落回糊它的那件开口底下；糊的是带「招」的，落在被糊那件自己这边。
+func _goo_spill(x: T.Unit, u: T.Unit, ticks: int) -> void:
+	var n := T.fdiv(goo_spill * ticks * int(tier_pct[u.c.tier]), 100 * tps)
+	if n <= 0:
+		return
+	var owner := x if T.has_tag(x.tags, "招") else u
+	_drop_goo(owner, owner.ref, n)
+
+
+## 糊上加糊（第 9 节）：接着加时间，一团糊从糊上那拍起至多 goo_cap 拍；加不下的秒数当场落回去。
+## 一点也加不上时返回 true（已经记过账，不再记「口」）。
+func _goo_more(x: T.Unit, ticks: int, u: T.Unit, keep: bool) -> bool:
+	var add := mini(ticks, maxi(0, x.goo_from + goo_cap - x.goo_until))
+	_goo_spill(x, u, ticks - add)
+	if add <= 0:
+		note("口", u, x.ref, 0, {"how": "糊", "until": x.goo_until})
+		return true
+	x.goo_until += add
+	x.rerate(rate_cap)
+	x.goo_w += _goo_weight(add, u)
+	x.goo_src = u.ref
+	x.goo_keeper = u if keep else null
+	return false
+
+
 ## 状态没了。糊住的那团软块会掉到这件物品自己的板上；被抹掉的不会。
 func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 	if chain == 0:
@@ -136,6 +174,8 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 	else:
 		x.goo_until = 0
 		x.rerate(rate_cap)
+		if how == "到点":
+			x.ungoo_at = t
 		var n := x.goo_w
 		x.goo_w = 0
 		var keeper := x.goo_keeper
