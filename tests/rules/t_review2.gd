@@ -148,7 +148,7 @@ static func goo_cases() -> Array:
 	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
-			if m.get_string(1).to_float() > 5.0:
+			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次最多 5 秒"):
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
 	out.append_array(_both("nipen", [0, 3], ["变成泥巴"], [], "3"))
 	return out
@@ -197,14 +197,14 @@ static func sense_cases() -> Array:
 
 static func flaw_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("chaihuoduo", [0, 3], ["前一次不生效"], [], "7"))
-	out.append_array(_both("qiudan", [0, 3], ["每次轻 10%"], [], "7"))
-	out.append_array(_both("nidianzi", [0], ["每次轻 15%"], [], "7"))
+	out.append_array(_both("chaihuoduo", [0, 3], ["第一次触发不生效"], [], "7"))
+	out.append_array(_both("qiudan", [0, 3], ["每次比上次轻 10%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["每次比上次轻 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
-	if not dented.contains("前两次不生效"):
+	if not dented.contains("前两次触发不生效"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)
 	var cured := _live_side([{"id": _id("chaihuoduo"), "tier": 0, "cell": 1, "dry": 0}])
-	if cured.contains("前一次不生效"):
+	if cured.contains("第一次触发不生效"):
 		out.append("7 卸了毛病的柴火垛还写头一次不算：%s" % cured)
 	var hold := {"id": "t_hold", "name": "憋着", "cells": 1, "secs": 7, "rain": "hold", "tags": "",
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]},

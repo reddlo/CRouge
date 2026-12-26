@@ -233,7 +233,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		text = "让%s%s" % [item_name(act["who"]), text.replace("放到" + land(act), "放到各自下方")]
 	if kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
-		if n > cap:
+		if n > cap and not has_per:
 			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
 			limits.append("超出的 %s 秒变成泥巴放在下方%s" % [unit(n - cap, "sec"), tail])
 			tail = ""
@@ -294,7 +294,11 @@ static func _cells_of(key: String, live: Dictionary, field: String) -> int:
 
 ## 按什么算（钱、晚数、那一下……）的那一段：{n_text, tail, limits}。
 static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictionary:
-	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"})
+	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"}).duplicate()
+	if act["per"] == "event":                        # 「那一下」说成触发它的那样东西：「掉进水的块重量的 50%」
+		var noun := str(cx.get("ev", "那一下"))
+		per["k"] = str(per["k"]).replace("那一下", noun)
+		per["p"] = str(per["p"]).replace("那一下的", noun + "重量的" if noun.ends_with("块") or noun.ends_with("球") else noun + "的")
 	var out := {"limits": PackedStringArray()}
 	if act.has("k10"):
 		var k10 := int(live.get("k10", act["k10"]))
@@ -303,14 +307,14 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 			k_text = frac(k10, 10000) + " 秒"
 		else:
 			var div: int = {"sec": 10, "call": 10}.get(u, 1)
-			k_text = str(k10 / 10) if k10 >= 100 and div == 1 else frac(k10, 10 * div)
+			k_text = (str(k10 / 10) if k10 >= 100 and div == 1 else frac(k10, 10 * div)) + (unit_word(u) if u != "" else " 重量")
 		out["tail"] = "，" + str(per["k"]).replace("{k}", k_text)
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
 		out["limits"].append("最多再加 %s%s" % [unit(int(act["top"]), u), unit_word(u)])
 	else:
 		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
-		out["limits"].append("最多 %s%s" % [unit(n, u), unit_word(u)])
+		out["limits"].append("最多 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
 	if act.has("per_max") and not (act["per"] == "money" and int(act["per_max"]) >= 20):
 		var pm: Dictionary = parts()["targets"]["per_max"]
 		out["limits"].append(str(pm.get(act["per"], pm.get("_", "最多算 {m}"))).replace("{m}", str(act["per_max"])))
@@ -324,7 +328,7 @@ static func take_text(per: Dictionary, take: int, u: String) -> String:
 		var base := 100 if u == "cup" else 10
 		var raw := T.fdiv(take * base, 100)
 		return k_tpl.replace("每 1 ", "每 %d " % base).replace("{k}", unit(raw, u) + unit_word(u))
-	return "+" + str(per["p"]).replace("{p}", pct(take))
+	return "再加上" + str(per["p"]).replace("{p}", pct(take))
 
 
 const TAG_CHARS := ["沿", "尖", "招", "容", "滑"]

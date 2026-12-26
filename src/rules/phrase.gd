@@ -19,10 +19,15 @@ const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存起来", "从", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+## 「按那一下算」的那一下，按触发说成具体的东西
+const EVENT_NOUN := {"sink_own": "掉进水的块", "sink_opp": "掉进水的块", "sink_any": "掉进水的块", "in_fall": "放下的块",
+	"out_fall": "放下的块", "side_fall": "放下的块", "front_fall": "放下的块", "seg_fall": "放下的块",
+	"cross_in": "滚过来的圆球", "cross_out": "滚过去的圆球", "roll_own": "滚动的圆球", "roll_opp": "滚动的圆球",
+	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动的块"}
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
-const TAG_SAYS := {"沿": "下方的圆球滚到这里会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方选物品时先选它",
+const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方选物品时先选它",
 	"容": "放在里面的物品力道多 50%（最多 150%）", "滑": "不会被减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
@@ -146,6 +151,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
 	var prev := ""
+	A.cx["ev"] = EVENT_NOUN.get(ab.on, "那一下")
 	for k in ab.acts.size():
 		var said := A.act_text(ab.acts[k], ovs[k] if k < ovs.size() else {})
 		var t: String = said["text"]
@@ -218,9 +224,9 @@ static func _flaw_text(c: T.Compiled) -> String:
 	var dry: int = int(A.cx.get("dry", c.dry))
 	var fade: int = int(A.cx.get("fade", c.fade))
 	if dry > 0:
-		out.append("前%s次不生效" % A.cn(dry))
+		out.append("第一次触发不生效" if dry == 1 else "前%s次触发不生效" % A.cn(dry))
 	if fade > 0:
-		out.append("每次轻 %s" % A.pct(fade))
+		out.append("每次比上次轻 %s" % A.pct(fade))
 	return "，".join(out)
 
 
@@ -249,13 +255,13 @@ static func _mod_limits(r: Dictionary) -> PackedStringArray:
 	if bs.size() >= a or (bool(m[1]) and bs.size() == 1):
 		return out
 	if bs.size() == 1:
-		out.append("每 %d 次生效 1 次" % a)
+		out.append("每触发 %d 次只生效 1 次" % a)
 		return out
 	var skips := PackedStringArray()
 	for k in range(1, a + 1):
 		if not bs.any(func(x): return int(x) % a == k % a):
 			skips.append(str(k))
-	out.append("每 %d 次里第 %s 次不生效" % [a, "、".join(skips)])
+	out.append("每触发 %d 次，第 %s 次不生效" % [a, "、".join(skips)])
 	return out
 
 
@@ -310,17 +316,41 @@ static func _key(r: Dictionary) -> String:
 	return "%s|%s|%s|%s" % [r["when"], ",".join(r["conds"]), "，".join(r["acts"]), ",".join(r["limits"])]
 
 
-## 一模一样的两句只写一句。
+## 同一个时候、没有条件和次数限制的几条口并成一句；一模一样的动作只写一次，带上「做两次」。
 static func _merge_same(rows: Array) -> void:
-	var seen := {}
 	var k := 0
 	while k < rows.size():
-		var key := sentence(rows[k])
-		if seen.has(key):
-			rows.remove_at(k)
+		var a: Dictionary = rows[k]
+		var j := k + 1
+		while j < rows.size():
+			var b: Dictionary = rows[j]
+			if a["when"] != "" and a["when"] == b["when"] and a["conds"] == b["conds"] and a["limits"] == b["limits"] \
+					and a["mod"].is_empty() and b["mod"].is_empty():
+				a["acts"] = a["acts"] + b["acts"]
+				rows.remove_at(j)
+			else:
+				j += 1
+		a["acts"] = _count_same(a["acts"])
+		k += 1
+
+
+static func _count_same(acts: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	var times: Array = []
+	for t in acts:
+		var at := out.find(t)
+		if at >= 0:
+			times[at] += 1
 		else:
-			seen[key] = true
-			k += 1
+			out.append(t)
+			times.append(1)
+	for i in out.size():
+		if times[i] > 1 and out[i].begins_with("在") and (out[i].contains("放一个") or out[i].contains("放一团")):
+			out[i] = out[i].replace("放一个", "放%s个" % A.cn(times[i])).replace("放一团", "放%s团" % A.cn(times[i]))
+		elif times[i] > 1:
+			out[i] = "%s（做%s次）" % [out[i], A.cn(times[i])] if not out[i].ends_with("）") \
+				else out[i].trim_suffix("）") + "，做%s次）" % A.cn(times[i])
+	return out
 
 
 ## 同一个时候、条件不同的并成一句：「我方变得更重时：右边没有物品时，……；……」
