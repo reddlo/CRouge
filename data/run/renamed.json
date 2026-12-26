@@ -1,0 +1,12 @@
+{
+ "v": 1,
+ "_说明": "发出去过的包里的物品编号 → 现编号；null 表示那件已经删掉。由 tools/export/renamed.py 按 git 历史算出，别手改。",
+ "builds": {
+  "0.2.0.244": "28c47c2",
+  "0.2.0.287": "fba1bcb"
+ },
+ "items": {
+  "shalou": null,
+  "yaolan": null
+ }
+}

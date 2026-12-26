@@ -49,6 +49,9 @@ class FocusAudit:
         self.before = win32gui.GetForegroundWindow()
         self.observed = {self.before}
         self.stolen: set[int] = set()
+        self.started = time.monotonic()
+        self.changes: list[dict] = []  # 前台每换一次记一条：第几秒、窗口句柄、属于哪个进程、是不是我们抢的
+        self._last = self.before
         self.user = ctypes.WinDLL("user32", use_last_error=True)
         self.user.GetThreadDesktop.restype = ctypes.c_void_p
 
@@ -62,16 +65,25 @@ class FocusAudit:
 
     def observe(self) -> int:
         hwnd = win32gui.GetForegroundWindow()
-        if hwnd and hwnd not in self.observed:
-            tid, owner = win32process.GetWindowThreadProcessId(hwnd)
-            if owner == self.pid or self._desktop_of(tid) == self.name:
-                self.stolen.add(hwnd)
+        if hwnd != self._last:
+            ours = False
+            owner = 0
+            if hwnd:
+                tid, owner = win32process.GetWindowThreadProcessId(hwnd)
+                ours = owner == self.pid or self._desktop_of(tid) == self.name
+                if ours:
+                    self.stolen.add(hwnd)
+            if len(self.changes) < 200:
+                self.changes.append({"t": round(time.monotonic() - self.started, 2), "hwnd": hwnd,
+                                     "pid": owner, "ours": ours})
+            self._last = hwnd
         self.observed.add(hwnd)
         return hwnd
 
     def report(self, after: int) -> dict:
-        return {"before": self.before, "after": after, "changes": len(self.observed) - 1,
-                "stolen": sorted(self.stolen)}
+        return {"before": self.before, "after": after, "changes": len(self.changes),
+                "replaced": bool(self.before) and after != self.before,
+                "log": self.changes, "stolen": sorted(self.stolen)}
 
 
 def _monitor(proc, audit: FocusAudit, timeout: float) -> tuple[float, int]:
@@ -96,6 +108,16 @@ def _monitor(proc, audit: FocusAudit, timeout: float) -> tuple[float, int]:
     except Exception:
         pass
     return peak / 1048576, count
+
+
+def wait_for_foreground(limit: float = 120) -> int:
+    """在独立桌面之外等到有一个前台窗口（不去动任何窗口），回它的句柄；等不到回 0。"""
+    end = time.monotonic() + limit
+    while True:
+        hwnd = win32gui.GetForegroundWindow()
+        if hwnd or time.monotonic() >= end:
+            return hwnd
+        time.sleep(1)
 
 
 def run_isolated(cwd: Path, args: list, env: dict | None = None, timeout: float = 180) -> dict:
