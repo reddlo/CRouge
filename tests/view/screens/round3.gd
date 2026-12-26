@@ -7,7 +7,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -211,4 +211,36 @@ func t8() -> void:
 		page.click(false)
 		await redraw(page)
 		check(page.overlay == "terms" and page.book.current == note.key,"点卡底的词没跳到那一条 %s %s" % [page.overlay,note.key])
+	page.free()
+
+## 9：新开的东西第二天清早用一屏讲：一句话加一张小图，教完就能马上试；看完发 morning_read。
+func t9() -> void:
+	var v: Dictionary = Samples.data("map")
+	v.top["morning"] = {"title":"第三天清早","items":[
+		{"what":"nest","name":"肚子","who":"隔代","line":"大件肚里能装东西：套个小的，大的一响它跟着响。","try_uid":1,"try_text":"把一件一格的小件拖进大件肚里"},
+		{"what":"fam5","name":"捞","who":"","line":"以后摊上会多出：捞","try_uid":0,"try_text":""}]}
+	v.top["news"] = [{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
+	var page := await open(v,true)
+	check(page.overlay == "morning","清早没先出那一屏 overlay=%s" % page.overlay)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	for want: String in ["第三天清早","肚子","大件肚里能装东西","以后摊上会多出：捞","把一件一格的小件拖进大件肚里"]:
+		check(drawn.replace(" ","").contains(want.left(8)),"清早那一屏没写：%s" % want)
+	for e: Dictionary in page.audit:
+		if e.layer >= 1 and (e.rect.end.x > e.box.end.x+2 or e.rect.end.y > 1082):
+			check(false,"清早那一屏出框 %s" % e.text)
+	check(not page.zone("morning_try").is_empty(),"没有「去试」")
+	page.trigger("morning_try")
+	await redraw(page)
+	check(sent == [{"do":"morning_read"}],"去试没发 morning_read %s" % [sent])
+	# 流程清掉清早那一屏以后：先看台词，台词看完手上停在要试的那件，提示条写怎么试
+	v.top.morning = null
+	page.show_view(v)
+	await redraw(page)
+	check(page.overlay == "news","清早看完没轮到台词 %s" % page.overlay)
+	v.top.news = []
+	page.show_view(v)
+	await redraw(page)
+	check(page.focus_id == "own1" and page.message.contains("拖进大件肚里"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
 	page.free()

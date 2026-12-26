@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -57,6 +57,13 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if READING.has(n):
 		return data(READING[n][0])
+	if n in ["morning-3","morning-5"]:
+		var v: Dictionary = data("map")
+		v.top["morning"] = {"title":"第三天清早" if n == "morning-3" else "第五天清早","items":[
+			{"what":"nest","name":"肚子","who":"隔代","line":"大件肚里能装东西：套个小的，大的一响它跟着响；别人托你捎的，也搁这儿。","try_uid":1,"try_text":"把一件一格的小件拖进大件肚里"}] if n == "morning-3" else [
+			{"what":"lining","name":"衬","who":"倒倒","line":"衬装进件的壁里，给它添一样本事。您装的，那就是您要的。","try_uid":0,"try_text":"摊上买一块衬，拖到件身上"},
+			{"what":"fam5","name":"捞","who":"","line":"以后摊上会多出：捞","try_uid":0,"try_text":""}]}
+		return v
 	if n == "terms-met":
 		var notes := preload("res://src/view/common/term_notes.gd")
 		notes.reset()
