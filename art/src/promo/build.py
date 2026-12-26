@@ -5,6 +5,8 @@ import argparse
 from layout import PRINTS, artwork
 from audit import pair, verify_prints
 from shelf import artwork_name, compare, mix
+from marks import icons, verify_icons
+from exclusion import verify_package
 
 
 def posters():
@@ -18,9 +20,14 @@ def posters():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("prints", "check"), nargs="?", default="prints")
+    parser.add_argument("task", choices=("all", "prints", "icons", "check"), nargs="?", default="all")
     action = parser.parse_args().task
-    if action == "prints":
+    if action in ("all", "prints"):
         posters()
-    else:
+    if action in ("all", "icons"):
+        icons()
+    if action == "check":
         verify_prints()
+        verify_icons()
+    if action in ("all", "check"):
+        verify_package()
