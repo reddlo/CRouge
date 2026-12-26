@@ -114,7 +114,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var n := b.amount(u, act, null, pct)
 			if bonus:
 				n += u.flat_all + u.flat_next
-			return {"n": T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000), "resolved": true}
+			return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "resolved": true}
 		"copy":
 			var who := b.items_of(u, act.get("who", "in"))
 			if who.is_empty() or not who[0].c.cap:

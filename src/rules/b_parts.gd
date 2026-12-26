@@ -40,6 +40,8 @@ func nested(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 
 ## 套着的那件出多少力（第 17 节）。
 func inner_power(u: T.Unit) -> int:
+	if u.inner_pct:                            # 弯里弯：力道直接给定
+		return mini(nested_max, u.inner_pct)
 	var base := nested_room_pct if T.has_tag(u.tags, "容") else nested_pct
 	return mini(nested_max, base * u.c.secs / u.inner.secs)
 
