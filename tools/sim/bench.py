@@ -121,6 +121,51 @@ def marginals(lab, days, ids, log=print, **kw):
     return old
 
 
+def job_positions(job):
+    """把一套底子里同大小的一件换成 X，再把 X 依次挪到每个位置，返回 [(位置类, 胜率)]。"""
+    genes, slot, item_id, foes, day = job
+    _, catalog = ctx()
+    tier = genes[slot][1]
+    rest = genes[:slot] + genes[slot + 1:]
+    total = L.size_of(genes, catalog)
+    out = []
+    for j in range(len(rest) + 1):
+        seq = rest[:j] + [(item_id, tier)] + rest[j:]
+        start = 1 + sum(catalog.items[i]["cells"] for i, _ in rest[:j])
+        out.append((position(start, catalog.items[item_id]["cells"], total), job_score((seq, foes, day))))
+    return out
+
+
+def positions_day(lab, day, ids, n_bases=6, seed=0, log=print):
+    """{物品: [最合算的位置类, …]}，每套底子一个。挪位置时最好的那一类；并列的随机挑一个，免得偏向最里。"""
+    catalog, rng = lab.catalog, random.Random(f"p{seed}-{day}")
+    bases = greedy(lab, day, 24, seed=day * 100)
+    foes = greedy(lab, day, 12, seed=day * 100 + 5000)
+    jobs, keys = [], []
+    for item_id in ids:
+        size = catalog.items[item_id]["cells"]
+        fit = [g for g in bases if any(s == size for _, _, s in slots_of(g, catalog))]
+        for g in rng.sample(fit, min(n_bases, len(fit))):
+            k = rng.choice([k for k, _, s in slots_of(g, catalog) if s == size])
+            jobs.append((list(g), k, item_id, foes, day))
+            keys.append(item_id)
+    log(f"  第{day}天 位置：{len(ids)} 件，{len(jobs)} 套底子")
+    out = defaultdict(list)
+    for item_id, rows in zip(keys, lab.map(job_positions, jobs)):
+        top = max(r[1] for r in rows)
+        out[item_id].append(rng.choice([r[0] for r in rows if r[1] == top]))
+    return dict(out)
+
+
+def positions(lab, days, ids, log=print):
+    old = load("positions") or {}
+    for day in days:
+        for item_id, rows in positions_day(lab, day, ids, log=log).items():
+            old.setdefault(item_id, {})[str(day)] = rows
+        save("positions", old)
+    return old
+
+
 # ---------- 二、演化强阵容 ----------
 
 def evolve_day(lab, day, runs=6, pop=40, gens=16, foes=16, keep=4, log=print):

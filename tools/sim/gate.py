@@ -16,7 +16,6 @@ TAG_CHARS = set("方圆软气沿尖盖嘴招容")
 FIELDS = ("id", "name", "cells", "secs", "tags", "fam", "fam2", "role", "main", "thing", "flavor",
           "text", "tune", "abil", "swap", "flaw")
 COLORS = re.compile(r"[红黄蓝绿紫橙褐棕粉]|黑色|白色|灰色|金色|银色|青色")
-DAY_ON = {"dawn", "bought", "sold", "buy", "sell", "scrap", "reroll", "shop", "win", "lose", "deliver", "night"}
 ID_RE = re.compile(r"^[a-z][a-z0-9]*$")
 
 
@@ -50,6 +49,12 @@ def _parts():
     return {"act": set(A.ACTIONS), "on": set(T.TRIGGERS) | {"full"}, "if": set(T.CONDITIONS),
             "who": set(targets["items"]) | set(ITEM_EXT), "seg": set(targets["land"]) | {"any", "away"},
             "per": {k for k in targets["per"] if not k.startswith("_")}}
+
+
+def _day_verbs():
+    import json
+    raw = json.loads((DATA / "systems" / "day_verbs.json").read_text(encoding="utf-8"))
+    return {v["v"] for v in raw["list"]}
 
 
 def check_fields(f, where, fname, it):
@@ -110,9 +115,10 @@ def check_abils(f, where, it, parts):
             _check_one(f, where, label, ab, parts, pending)
     if it.get("main") == "钱日" and "day" not in it:
         f.warn("格式", where, "钱日物品没写 day（白天的效果要写进 day，契约一第 2 节）")
-    for d in it.get("day", []):
-        if d.get("on") not in DAY_ON:
-            f.err("格式", where, f"day 的 on {d.get('on')} 不认识")
+    verbs = _day_verbs()
+    for d in it.get("day", []) + (star or {}).get("day", []):
+        if d.get("v") not in verbs:
+            f.err("格式", where, f"day 的动词 {d.get('v')} 不在 data/systems/day_verbs.json 里")
 
 
 def _check_one(f, where, label, ab, parts, pending):
@@ -139,7 +145,7 @@ def _check_one(f, where, label, ab, parts, pending):
             unknown("按什么算", act["per"])
         share += act.get("share", 0)
     if share > 130:
-        f.warn("格式", where, f"一个口的 share 合计超过 130：{label}{share}")
+        f.warn("格式", where, f"一个口的 share 合计过多（>130）：{label}{share}")
 
 
 def check_drawable(f, where, it):

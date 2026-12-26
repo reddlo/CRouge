@@ -35,10 +35,20 @@ def item_margins(marg, ids):
     return out
 
 
-def position_share(margins):
+def item_positions(pos_data, ids):
+    """{物品: Counter(位置类)}，来自挪位置实验。"""
+    out = {}
+    for item_id in ids:
+        rows = [p for day_rows in (pos_data.get(item_id) or {}).values() for p in day_rows]
+        if rows:
+            out[item_id] = Counter(rows)
+    return out
+
+
+def position_share(by_item):
     """每件取它最常见的最合算位置，全池各类占几成。"""
     count = Counter()
-    for _, _, pos in margins.values():
+    for pos in by_item.values():
         if pos:
             count[pos.most_common(1)[0][0]] += 1
     n = sum(count.values()) or 1
