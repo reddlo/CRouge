@@ -139,7 +139,7 @@ def build_side(side, data, catalog, rules=RULES):
         unit = Unit(side, catalog.of(placed), placed, ctx, rules)
         if placed.get("inner"):
             inner = catalog.of({**placed["inner"], "tier": min(placed["inner"].get("tier", 0), placed.get("tier", 0))})
-            if inner.cells >= unit.c.cells:
+            if inner.cells >= unit.c.cells and not placed.get("inner_any"):   # 弯里弯放行，力道另折
                 raise ValueError(f"{inner.name} 不比 {unit.c.name} 小，套不进去")
             unit.inner = inner
         units.append(unit)

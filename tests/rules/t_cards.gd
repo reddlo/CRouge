@@ -28,13 +28,15 @@ static func run() -> bool:
 			var mods: Dictionary = MODS[(tier + id.length()) % MODS.size()]
 			var placed := {"id": id, "tier": tier, "cell": 1}
 			placed.merge(mods)
-			var side := {"cells": 9, "money": 5, "ctx": {"nights": 2, "losses": 1, "delivered": 1, "spent": 6},
-				"items": [placed]}
+			var act0: Dictionary = c.abils[0].acts[0]
+			var dynamic: bool = act0.has("per") and not act0["per"] in Live.STATIC_PER
+			var side := {"cells": 9, "money": 0 if dynamic else 5,      # 随场变的：板上空着，头一块就是底数
+				"ctx": {"nights": 2, "losses": 1, "delivered": 1, "spent": 6}, "items": [placed]}
 			tested += 1
 			var why := _check(side, re, false)
 			if why != "":
 				bad.append("%s 档%d %s：%s" % [c.name, tier, mods, why])
-			if c.cells == 1:
+			if c.cells == 1 and not dynamic:
 				var host := {"id": "blank2", "tier": tier, "cell": 1, "inner": {"id": id, "tier": tier}}
 				host.merge(mods)
 				side["items"] = [host]
@@ -42,6 +44,7 @@ static func run() -> bool:
 				if why != "":
 					bad.append("套着的%s 档%d：%s" % [c.name, tier, why])
 	bad.append_array(copy_cases(cat, re))
+	bad.append_array(nth_cases(cat))
 	var leaks := _leaks(cat)
 	for line in (leaks + bad).slice(0, 12):
 		print("    " + line)
@@ -65,7 +68,10 @@ static func _testable(c) -> bool:
 				return false
 	if act.get("seg", "") in ["spread", "ends"] or act.get("slip", 0):
 		return false
-	return not act.has("per") or act["per"] in Live.STATIC_PER
+	if not act.has("per") or act["per"] in Live.STATIC_PER:
+		return true
+	# 随场上变、但空板上头一块时还是 0 的：卡上写折好的底数，要和头一块一样（审查 6）
+	return act["per"] in ["pile_here", "tower", "flips", "stash"] and (act.has("k10") or act.has("top"))
 
 
 static func _check(side: Dictionary, re: RegEx, inner: bool) -> String:
@@ -148,7 +154,9 @@ static func copy_cases(cat: RefCounted, re: RegEx) -> Array:
 				continue
 			if ab.acts[0].get("who", "in") != "in":
 				continue
-			var side := {"cells": 9, "items": [{"id": "blank1", "tier": tier, "cell": 1}, {"id": id, "tier": tier, "cell": 2}]}
+			var side := {"cells": 9, "items": [{"id": "blank1", "tier": tier, "cell": 1}, {"id": id, "tier": tier, "cell": 2}],
+				"planks": [{"id": "baofupi", "seg": 1, "empty_belly_pct": 20,
+					"def": {"id": "baofupi", "name": "包袱皮", "cells": 1, "secs": 6, "rain": "none", "tags": "", "abil": []}}]}
 			var cards := Live.side_cards(side)
 			var m := re.search(str(cards[1]["lines"][0]["do"]))
 			if m == null:
@@ -166,3 +174,19 @@ static func copy_cases(cat: RefCounted, re: RegEx) -> Array:
 			if got != m.get_string(1).to_int():
 				bad.append("%s 档%d：照做卡上 %s，真落 %d" % [c.name, tier, m.get_string(1), got])
 	return bad
+
+
+## 有第几次的触发（第五次涨水）卡上要写出第几次，不许写「每次」（审查 6）。
+static func nth_cases(cat: RefCounted) -> Array:
+	var bad: Array = []
+	for id in cat.items:
+		var c = cat.get_c(id, 0)
+		if c == null:
+			continue
+		for ab in c.abils:
+			if ab.nth > 0 and ab.on in ["rise"]:
+				var text := str(PhraseT.item_lines(id, 0))
+				if not text.contains("第") or text.contains("每次涨水"):
+					bad.append("%s：第 %d 次涨水写成了 %s" % [c.name, ab.nth, text])
+	return bad
+

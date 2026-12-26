@@ -360,9 +360,13 @@ class Battle(PlankOps, WaterOps):
     def inner_power(self, u):
         """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的按 nested_room_pct。"""
         if u.inner_pct:                        # 弯里弯：力道直接给定
-            return min(self.rules.nested_max, u.inner_pct)
-        base = self.rules.nested_room_pct if "容" in u.tags else self.rules.nested_pct
-        return min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
+            p = min(self.rules.nested_max, u.inner_pct)
+        else:
+            base = self.rules.nested_room_pct if "容" in u.tags else self.rules.nested_pct
+            p = min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
+        if u.inner.cells > u.c.cells:          # 内件比宿主大（弯里弯放行的）：按格数比折
+            p = p * u.c.cells // u.inner.cells
+        return p
 
     def empty_bonus(self, u):
         """板材「包袱皮」：开口在它那段、肚里空着（没套、没托付、没攒）的，落块百分比多这么多。"""
@@ -376,6 +380,7 @@ class Battle(PlankOps, WaterOps):
         if fulls and not u.inner and all(ab.max_uses and u.used.get(id(ab), 0) >= ab.max_uses for ab in fulls):
             u.done = True
             self.log.add(self.t, "到头", u.ref, why="用完了", ch=self.chain, lv=self.layer)
+            self.note_water(u)                 # 水位从此不涨（rate 0），画面照这条画
 
     def do_full_of(self, u, compiled, pct, copied=False):
         """由 u 来做 compiled 接满时的那些事。照做的时候跳过「照做」本身。"""
@@ -408,7 +413,7 @@ class Battle(PlankOps, WaterOps):
             return True
         count = u.counts.get(id(ab), 0) + 1
         u.counts[id(ab)] = count
-        return count % ab.mod[0] == ab.mod[1]
+        return count % ab.mod[0] == ab.mod[1] % ab.mod[0]       # [3,3] 和 [3,0] 一样：第三次
 
     def _perform(self, u, ab, ev, pct):
         u.used[id(ab)] = u.used.get(id(ab), 0) + 1
@@ -484,10 +489,10 @@ class Battle(PlankOps, WaterOps):
             return "盖着"
         if lv > self.rules.chain_max:
             return "三层"
+        if ev.kind == "start":                 # 开场不查同链：一件可以有几条开场口
+            return ""
         if u in done:
             return "同链"
-        if ev.kind == "start":
-            return ""
         wait = self.rules.react_cd * (2 if u.goo_until else 1)
         return "两秒" if self.t - u.last_react < wait else ""
 
