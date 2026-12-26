@@ -232,30 +232,38 @@ static func _lineup(s: Dictionary) -> Array:
 	return out
 
 
+## 第一局小结里预告第二天放开什么，一样一句（和真正放开的次序同一张表，审查二 骨架 5）。
+const TOMORROW_OPENS := {"merge": "可以把两件一样的物品合成升级", "nest": "可以把小物品放进大物品里", "quest": "可以接委托",
+	"plank": "早上可以挑一块木板铺上", "lining": "可以给物品装加成配件"}
+
+
+## 小结里明天的预告：一行一件（统筹 12-27）。第一行「明天是第 3 天：」，下面每件一行「· ……」，用换行连起来。
 static func _tomorrow(s: Dictionary) -> String:
+	return "\n".join(tomorrow_lines(s))
+
+
+static func tomorrow_lines(s: Dictionary) -> Array:
 	var d := int(s["day"]) + 1
-	var bits: Array = ["明天第%s天" % RunEvents.count_words(d)]
+	var out: Array = ["明天是第 %d 天：" % d]
 	var by_day: Array = RunData.rules()["cells_by_day"]
-	if int(by_day[d - 1]) > int(by_day[d - 2]):
-		bits.append("架子多一格")
+	var more := int(by_day[d - 1]) - int(by_day[d - 2])
+	if more > 0:
+		out.append("· 架子多 %d 格" % more)
 	if int(s.get("run_no", 1)) == 1:
-		# 和真正放开的次序同一张表（审查二 骨架 5）
-		var unlock: Dictionary = RunRules.FIRST_RUN_DAY
-		var names := {"merge": "合成升级", "plank": "木板", "nest": "放进去", "quest": "委托", "lining": "加成配件", "swap": "换配件"}
-		for k in unlock:
-			if int(unlock[k]) == d:
-				bits.append("%s开了" % names.get(k, k))
+		for k in RunRules.FIRST_RUN_DAY:
+			if int(RunRules.FIRST_RUN_DAY[k]) == d and TOMORROW_OPENS.has(k):
+				out.append("· " + str(TOMORROW_OPENS[k]))
 	if d == 3:
-		bits.append("傍晚看你帮了谁")
+		out.append("· 晚上会开放一类新物品：谁的忙你帮得多，就开放谁那一类")
 	for r in s["quests"]:
 		if int(r["due"]) == d and not bool(r.get("dead", false)):
 			var q := RunQuests.by_id(str(r["id"]))
 			var to := str(q.get("to", ""))
 			if to != "":
-				bits.append("明天是%s的最后一天，%s在%s" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
+				out.append("· 委托「%s」最后一天，交给%s（在%s）" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
-		bits.append("晚上压封口")
-	return "，".join(bits) + "。"
+		out.append("· 晚上的对手是%s" % RunWords.who_show("封口"))
+	return out
 
 
 static func next_day(s: Dictionary) -> String:

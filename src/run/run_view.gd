@@ -43,7 +43,8 @@ static func build(s: Dictionary) -> Dictionary:
 		"result":
 			v["body"] = _result(s)
 		"night":
-			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
+			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"],
+				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])

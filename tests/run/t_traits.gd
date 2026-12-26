@@ -253,3 +253,28 @@ func p_solo_first_days() -> void:
 	var s2 := RunFlow.new_run(34, "plain", 0, {"runs": 1})
 	s2["day"] = 1
 	ok(not RunLevels.solo_only(s2), "第二局不限")
+
+
+## 小结里明天的预告一行一件：「明天是第 3 天：」下面「· 架子多 1 格」「· 可以把小物品放进大物品里」「· 可以接委托」「· 晚上会开放一类新物品……」。
+func p_tomorrow_lines() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {})
+	s["day"] = 2
+	var ls := RunNight.tomorrow_lines(s)
+	ok(str(ls[0]) == "明天是第 3 天：", "第一行写明天是第几天 %s" % str(ls))
+	ok(ls.has("· 可以把小物品放进大物品里") and ls.has("· 可以接委托") and ls.any(func(l): return str(l).begins_with("· 晚上会开放一类新物品：谁的忙你帮得多")), "一行一件、不重复「从明天起」")
+	ok(not "\n".join(ls).contains("从明天起") and not "\n".join(ls).contains("傍晚看你帮了谁"), "没有旧说法")
+
+
+## 路口事件卡：委托写 need（要你拿出什么）和 reward（真给的报酬），不再写「一件物品的肚」。
+func p_map_need_reward() -> void:
+	var bad: Array = []
+	for k in 80:
+		var s := RunFlow.new_run(600 + k, "plain", 0, {"runs": 2})
+		s["day"] = 3
+		for o in RunMap.roll_options(s):
+			var t := "%s|%s" % [o.get("need", ""), o.get("reward", "")]
+			if t.contains("肚") or t.contains("托付"):
+				bad.append(t)
+			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
+				bad.append("托你送：%s" % t)
+	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))
