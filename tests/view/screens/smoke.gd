@@ -97,6 +97,9 @@ func interact_sample(page: Screen, n: String) -> int:
 
 func inspect_layout(n: String, page: Screen) -> int:
 	var bad: int = 0
+	if page.guiding() and page.zone(page.guided_zone()).is_empty():
+		print(n," 找不到引导目标 ",page.guide.point)
+		bad += 1
 	var bounds := Rect2(0,0,1920,1080)
 	var labels: Array[Dictionary] = page.audit.duplicate()
 	var ids: Dictionary = {}

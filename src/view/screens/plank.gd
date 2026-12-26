@@ -168,7 +168,7 @@ func grain(area: Rect2, material: Dictionary, fill: Color) -> void:
 		shape([19,57,81,42,157,41,106,48],ink,p)
 
 func instruction() -> void:
-	if not manual or not held.is_empty() and not paving():
+	if not manual or guiding() or (not held.is_empty() and not paving()):
 		return
 	var tip: String = "拿起一块，拖到板上。也可以点一下拿起，再点要铺的段。"
 	if paving():

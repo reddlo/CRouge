@@ -24,6 +24,7 @@ func run() -> void:
 	await feedback()
 	await reentry()
 	await read_card()
+	await hidden_services()
 	await dialogue()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
@@ -308,6 +309,19 @@ func read_card() -> void:
 	await frame()
 	check(not screen.common.cards.back().visible,"离开说明卡仍遮挡画面")
 	finish("读说明卡",original,{})
+
+func hidden_services() -> void:
+	var original: Dictionary = await load_sample("shop-first")
+	check(screen.zone("service").is_empty(),"第一局不该有服务栏")
+	finish("摊子未开",original,{})
+	original = await load_sample("lining-only")
+	await press("service")
+	for id: String in ["swap","scrap","unflaw"]:
+		check(screen.zone(id).is_empty(),"只开衬时露出 "+id)
+	finish("只露衬",original,{})
+	original = await load_sample("handle-no-rank")
+	check(screen.zone("higher").is_empty() and screen.zone("lower").is_empty(),"没给难度仍能调阶")
+	finish("难度未开",original,{})
 
 func dialogue() -> void:
 	for pace: int in [0,1,2]:

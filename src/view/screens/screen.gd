@@ -3,7 +3,7 @@ extends "res://src/view/screens/press.gd"
 signal acted(action: Dictionary)
 
 const REQUIRED := {
-	"handle":"options", "map":"options", "shop":"who line goods reroll parts service",
+	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
 	"wild":"options", "rack":"foe warn", "night":"gains events tomorrow", "end":"kind stage lines pick stats"
 }
@@ -203,6 +203,10 @@ func guided_zone() -> String:
 					return id
 		"quests":
 			return "next"
+		"segs":
+			return "seg2"
+		"parts.lining":
+			return "service" if zone("spares").is_empty() else "spares"
 	for z: Dictionary in zones:
 		var id: String = z.id
 		if point == "goods" and id.begins_with("good") and z.why == "":
@@ -211,6 +215,8 @@ func guided_zone() -> String:
 			return id
 		if not id.begins_with("own"):
 			continue
+		if point == "shelf.twin_result" and int(z.card.get("tier",0)) > 0:
+			return id
 		if point == "shelf.twin" and z.card.get("twin",false):
 			return id
 		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
@@ -229,7 +235,7 @@ func draw_guide() -> void:
 		r = Rect2(994,571,590,32)
 	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
-	_accent = id if not z.is_empty() else main_id
+	_accent = id if not z.is_empty() and guide.get("point","") != "segs" else main_id
 
 func _reset_zones() -> void:
 	zones.clear()

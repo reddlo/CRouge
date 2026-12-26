@@ -9,17 +9,17 @@ const SOURCE := {
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
-	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao",
+	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank"
 }
 const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
+	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","shop-first","lining-only"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -27,10 +27,11 @@ static func tutorial(id: String) -> Dictionary:
 	for step: Dictionary in steps:
 		if step.id != id:
 			continue
-		var base: String = {"g12":"shop-long","g17":"nest","g19":"night-long"}.get(id,step.phase)
+		var base: String = {"g09":"shop-long","g10":"shop-long","g13":"night-long",
+			"g14":"lay","g15":"lay","g16":"nest","g18":"dao"}.get(id,step.phase)
 		var view: Dictionary = data(base)
 		view.guide = step
-		if id == "g02":
+		if id == "g03":
 			var gate: Dictionary = data("night-first").shelf.items[1]
 			gate.uid = 5
 			gate.cell = 0
@@ -41,7 +42,7 @@ static func tutorial(id: String) -> Dictionary:
 
 static func data(n: String) -> Dictionary:
 	if n.begins_with("g"):
-		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
+		return tutorial({"guide":"g03","guide-path":"g01","guide-shop":"g02","guide-event":"g11"}.get(n,n))
 	if n == "pause-shop":
 		return {"phase":"pause","body":{"overlay":true}}
 	if n == "title-first":
@@ -69,11 +70,17 @@ static func variant(n: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
+		"shop-first":
+			view.body.erase("parts")
+			view.body.erase("service")
+		"lining-only":
+			view.body.parts = [view.body.parts[2]]
+			view.body.service = {"lining":{"price":2,"ok":true,"why":""}}
+			view.can.erase("scrap")
 		"lay","aim","lay-block","relocate":
 			manual_plank(view,n)
 		"pick-later":
-			for c: Dictionary in data("end").shelf.items.slice(4):
-				view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
+			extra_choices(view)
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
@@ -108,6 +115,10 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func extra_choices(view: Dictionary) -> void:
+	for c: Dictionary in data("end").shelf.items.slice(4):
+		view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
 
 static func manual_plank(view: Dictionary, n: String) -> void:
 	view.can = ["lay","leave"]
@@ -235,7 +246,7 @@ static func shelf_actions(n: String) -> Array:
 			return ["own11","scrap"]
 		"install":
 			return ["service","swap","mouth","install"]
-		"loose","dao":
+		"loose","dao","lining-only":
 			return ["service"]
 		"dao-lining":
 			return ["spares","spare_prev"]

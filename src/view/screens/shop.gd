@@ -106,8 +106,17 @@ func actions() -> void:
 		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
 	var reroll: String = "" if top.money >= body.reroll and can("reroll") else "块不够"
 	button("reroll",Rect2(1471,435,404,83),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
-	if body.service != null or not body.parts.is_empty():
-		button("service",Rect2(1471,534,404,76),"散件 · 换件 · 卸毛病",{},false,"",27)
+	var services: PackedStringArray = []
+	if not body.get("parts",[]).is_empty():
+		services.append("散件")
+	if not service("swap").is_empty():
+		services.append("换件")
+	elif not service("scrap").is_empty():
+		services.append("拆件")
+	if not service("unflaw").is_empty():
+		services.append("卸毛病")
+	if not services.is_empty():
+		button("service",Rect2(1471,534,404,76)," · ".join(services),{},false,"",27)
 		button("leave",Rect2(1471,628,404,75),"走了",{"do":"leave"},not buyable)
 	else:
 		button("leave",Rect2(1471,549,404,129),"走了",{"do":"leave"},not buyable)
@@ -165,7 +174,7 @@ func paint_overlay() -> void:
 func service_menu() -> void:
 	slab(Rect2(125,95,1670,890),PAPER,-7)
 	words(Rect2(179,136,1343,108),"倒倒的散件",61,INK,true)
-	for i: int in body.parts.size():
+	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
 		var why: String = str(part.get("why",""))
@@ -180,15 +189,18 @@ func service_menu() -> void:
 		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
 		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,
 			{"do":"buy","part":int(part.get("i",i))},false,why,30)
-	if body.service != null:
+	if body.get("service") != null:
 		service_buttons()
 	button("back",Rect2(698,844,506,88),"回摊上",{},true)
 
 func service_buttons() -> void:
 	var labels := {"swap":"换件","scrap":"拆件","unflaw":"卸毛病"}
-	var ids: Array[String] = ["swap","unflaw"]
-	if body.service.has("scrap"):
-		ids.insert(1,"scrap")
+	var ids: Array[String] = []
+	for key: String in labels:
+		if not service(key).is_empty():
+			ids.append(key)
+	if ids.is_empty():
+		return
 	var pitch: float = 1557.0/ids.size()
 	for i: int in ids.size():
 		var id: String = ids[i]

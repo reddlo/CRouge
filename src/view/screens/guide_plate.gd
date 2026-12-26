@@ -31,9 +31,12 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 	elif id.begins_with("good"):
 		pos = Vector2(maxf(295,pos.x),103)
 		below = false
-	elif id.begins_with("plank"):
-		pos.y = 477
+	elif id.begins_with("plank") or id.begins_with("seg"):
+		pos.y = 658
 		below = true
+	elif id in ["service","spares"]:
+		pos = Vector2(1190,671)
+		below = id == "service"
 	elif id == "fight":
 		pos = Vector2(758,112)
 		below = false
