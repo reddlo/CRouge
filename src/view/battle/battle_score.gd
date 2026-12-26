@@ -7,7 +7,7 @@ const KINDS := ["开场","水","响","应","落","移","减","变","钉","挡","
 const REQUIRED := {
 	"开场":["cells"], "水":["since","rate","cap"], "移":["to","how"], "减":["how"], "变":["to"],
 	"口":["how","until"], "揭":["was"], "加":["how"], "臂":["up"], "涨":["line"],
-	"断":["left"], "抢":["left"], "没成":["why"], "到头":["why"], "压":["me","foe","line"], "完":["why"]
+	"断":[], "抢":["left"], "没成":["why"], "到头":["why"], "压":["me","foe","line"], "完":["why"]
 }
 const SETTLE := 0.25
 const FALL := 0.18
@@ -209,6 +209,8 @@ func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
+		if kind == "完" and str(events[i].get("x",{}).get("why","")) == "雨停":
+			span = lerpf(1.2,1.8,maxf(strength,0))   # 雨停：先并排比水，再判
 		if kind == "崩" and int(events[i].n) == 0:
 			span = lerpf(0.7,1.1,maxf(strength,0))   # 最后一根：停够看清板子翻过来
 		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:

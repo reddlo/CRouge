@@ -29,7 +29,10 @@ func _run() -> void:
 			view.seek_event(i)
 			hit[rec.log[i].k] = true
 			await process_frame
-		assert(HUD.headline(view.frame) == "时间到，两边一样重，平局")
+		# 收场那句用引擎 LogRead.say（引擎线 12-27）；雨停先写「比谁的水多」，判完才写胜负
+		assert(HUD.headline(view.frame) == "雨停了，比谁的水多" or HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
+		view.seek_seconds(view.replay.score.duration)
+		assert(HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
 		view.seek_event(3)
 		assert(view.replay.state.pins[key] == 33)
 		view.step()
@@ -85,10 +88,11 @@ func _quizzes(view: FightView) -> void:
 			if e.has("d"):
 				assert(view.replay.pressure(0)-view.replay.pressure(1) == int(e.d))
 			if number == 9 and e.k in ["抢","断","离"]:
-				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
-				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
+				# 17 第二节 1：断只让人装不进水，装满的两桶锁住不退，离水也还在
+				var expected := float({"抢":1.5,"断":2.0,"离":2.0}[e.k])
+				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected),"%s %s" % [e.k,view.replay.bucket_at(0,e.t)])
 				if e.k == "断":
-					assert("洒掉" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
+					assert("装不进水" in HUD.headline(view.frame),HUD.headline(view.frame))
 				elif e.k == "抢":
 					assert("多装" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
 			rows += 1
