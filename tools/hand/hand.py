@@ -175,7 +175,7 @@ def command(name: str, cmd: dict) -> int:
         return 1
     if r.get("strip"):
         print("每秒一帧：" + strip_image(name, r["strip"]))
-    print("截图：" + r["shot"])
+    print("截图：" + str(Path(r["shot"])))
     print(f"过了 {r['seconds']} 秒")
     return 0
 
