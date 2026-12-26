@@ -164,11 +164,11 @@ static func unit_cases() -> Array:
 		out.append_array(_both(name, [0], [], ["全部"], "5"))
 	out.append_array(_both("youzha", [0, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
 	var oil := _static("youzha", 0)
-	if RegEx.create_from_string("最多再加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
+	if RegEx.create_from_string("加成最多 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [0], ["0.2 秒"], ["最多再加 28"], "5"))
+	out.append_array(_both("wutan", [0], ["0.2 秒"], ["加成最多 28"], "5"))
 	var jar := _static("wutan", 0)
-	if RegEx.create_from_string("最多再加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("加成最多 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
@@ -340,7 +340,7 @@ static func plain2_cases() -> Array:
 					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
 					break
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒", "最多减"], [], "12-27"))
-	out.append_array(_both("ruanshizi", [0], ["对方会优先选中它"], [], "12-27"))
+	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["快进同样时间"], ["按 1 格"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
 	var stars := 0
