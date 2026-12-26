@@ -156,6 +156,22 @@ def _editor_run(tree: Path, seed: int) -> dict:
     return rep
 
 
+def _judge(s: int, rep: dict, seen: dict, bad: list) -> None:
+    out = rep.get("outcomes", [])
+    if not out:
+        bad.append(f"种子 {s}：没打完一局（{rep.get('problems', [])[:2]}）")
+    else:
+        kind = "输满三晚" if out[0]["high"] >= 3 else ("第八晚" if out[0]["day"] >= 8 else "")
+        if kind and seen[kind] is None:
+            seen[kind] = s
+    if rep.get("script_errors") or rep.get("errors") or rep.get("problems"):
+        bad.append(f"种子 {s}：脚本错误 {rep.get('script_errors')}、报错 {rep.get('errors')}、{rep.get('problems', [])[:2]}")
+        bad += rep.get("_bad_lines", [])[:5]
+    ma = rep.get("meta_after", {})
+    if out and (ma.get("runs") != 1 or rep.get("ended_at") != "map"):
+        bad.append(f"种子 {s}：第二局没接上（跨局记录 {ma}，停在 {rep.get('ended_at')}）")
+
+
 def gate_editor_play(g: Gates, tree: Path, seed: int) -> int:
     """编辑器引擎（调试版）打整局（审查外壳 0；统筹定）：发行模板遇到取缺失键、对空值调方法不报脚本错误，
     所以脚本错误和报错以这几遍为准。至少三颗种子，要凑齐两种收场：打到第八晚结局的、输满三晚的；
@@ -164,22 +180,15 @@ def gate_editor_play(g: Gates, tree: Path, seed: int) -> int:
     seen = {"第八晚": None, "输满三晚": None}
     bad: list = []
     tried = []
-    for s in range(seed, seed + 20):
-        rep = _editor_run(tree, s)
-        tried.append(s)
-        out = rep.get("outcomes", [])
-        if not out:
-            bad.append(f"种子 {s}：没打完一局（{rep.get('problems', [])[:2]}）")
-        else:
-            kind = "输满三晚" if out[0]["high"] >= 3 else ("第八晚" if out[0]["day"] >= 8 else "")
-            if kind and seen[kind] is None:
-                seen[kind] = s
-        if rep.get("script_errors") or rep.get("errors") or rep.get("problems"):
-            bad.append(f"种子 {s}：脚本错误 {rep.get('script_errors')}、报错 {rep.get('errors')}、{rep.get('problems', [])[:2]}")
-            bad += rep.get("_bad_lines", [])[:5]
-        ma = rep.get("meta_after", {})
-        if out and (ma.get("runs") != 1 or rep.get("ended_at") != "map"):
-            bad.append(f"种子 {s}：第二局没接上（跨局记录 {ma}，停在 {rep.get('ended_at')}）")
+    from concurrent.futures import ThreadPoolExecutor
+    batch = 4  # 一次并排开四颗（这条线同时不超过 5 个进程，低优先级）
+    for start in range(seed, seed + 20, batch):
+        seeds = list(range(start, min(start + batch, seed + 20)))
+        with ThreadPoolExecutor(len(seeds)) as pool:
+            reports = list(pool.map(lambda x: _editor_run(tree, x), seeds))
+        for s, rep in zip(seeds, reports):
+            tried.append(s)
+            _judge(s, rep, seen, bad)
         if len(tried) >= 3 and all(seen.values()):
             break
     ok = all(seen.values()) and not bad
