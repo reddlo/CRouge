@@ -30,12 +30,17 @@ static func stall_map(s: Dictionary, who: String) -> String:
 ## 走进摊子第一句：barks 的 stall 里带条件、条件满足的先挑；挑不到用 stalls 的 open，没读过的先。
 static func stall_open(s: Dictionary, who: String) -> String:
 	for b in _json("barks").get("people", {}).get(who, {}).get("stall", []):
-		if b.get("when") is Dictionary and not _read(s, str(b["text"])):
+		if b.get("when") is Dictionary:
 			var seen := _when(s, b["when"])
 			if seen != "":
-				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷")
-				return _mark(s, fill_text(t))
-	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", [])
+				var t := fill_text(str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷"))
+				# 记下的是填好的整句，查也按整句查（按原模板查永远查不到，同一句会一直说）
+				if not _read(s, t):
+					return _mark(s, t)
+	# 带 trait 的句子说的是特色（「有一件跟你已有的一样」）：特色那天没生效就跳过，免得说没有的事
+	var quiet := RunTraits.of(s, who, "*").is_empty()
+	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", []).filter(
+		func(o): return not (quiet and bool(o.get("trait", false))))
 	for o in arr:
 		if not _read(s, str(o["text"])):
 			return _mark(s, str(o["text"]))

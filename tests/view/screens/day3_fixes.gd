@@ -1,0 +1,65 @@
+extends "res://tests/view/screens/round3.gd"
+## day3 包后统筹转来的六条小改（物品卡前缀、第 1 天不标合成、路口奖励前缀、战斗引导、店主招呼话、进店不默认选中）。
+const MapPage := preload("res://src/view/screens/map.gd")
+const Hud := preload("res://src/view/battle/battle_hud.gd")
+
+func run() -> void:
+	for name: String in ["f1","f2","f3","f4","f5","f6"]:
+		var before := failed
+		await call(name)
+		done.append(name+("" if failed == before else "✗"))
+	print("DAY3FIX ",done)
+	print("DAY3FIX PASS" if failed == 0 else "DAY3FIX FAIL %d" % failed)
+	quit(1 if failed else 0)
+
+func f1() -> void:
+	check(Copy.star_line("3 级","3 级时：每 8 秒：放一个 30 重的方块。") == "3 级时：每 8 秒：放一个 30 重的方块。","句子自带「3 级时」还加了前缀")
+	check(Copy.star_line("3 级","每 8 秒：放一个方块。") == "3 级解锁：每 8 秒：放一个方块。","普通句子没加「3 级解锁」")
+
+func f2() -> void:
+	var v: Dictionary = Samples.data("shop")
+	var twin: Dictionary = v.body.goods[0].card.duplicate(true)
+	twin.uid = 99
+	v.shelf.items.append(twin)
+	v.can.erase("merge")
+	var page: Screen = await open(v)
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级"),"合成没开也标了「能合成升级」")
+	page.free()
+	v.can.append("merge")
+	page = await open(v)
+	check(page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级"),"合成开了没标「能合成升级」")
+	page.free()
+
+func f3() -> void:
+	check(MapPage.gain_line({"kind":"event","reward":"可能得到：一件物品"}) == "可能得到：一件物品","「可能得到」前面还加了奖励")
+	check(MapPage.gain_line({"kind":"event","reward":"送到后得 5 金币"}) == "送到后得 5 金币","「送到后得」前面还加了奖励")
+	check(MapPage.gain_line({"kind":"event","reward":"5 金币"}) == "奖励：5 金币","普通奖励没写「奖励：」")
+
+func f4() -> void:
+	var src: String = FileAccess.get_file_as_string("res://src/view/battle/battle_hud.gd")
+	check(not src.contains("触发就响"),"第一场引导还是「触发就响」")
+	check(src.contains("物品时间到就触发。把我方压得更重，桶就能装水。"),"第一场引导没换成新句")
+
+func f5() -> void:
+	var s: Dictionary = RunFlow.new_run(1,"plain",0,{})
+	s["day"] = 1
+	var heard: Array[String] = []
+	for i: int in 16:
+		heard.append(RunWords.stall_open(s,"隔代"))
+	check(not heard.any(func(t: String) -> bool: return t.contains("跟你已有的一样")),"隔代第 1 天说了特色：%s" % [heard])
+	s["day"] = 3
+	s["read_lines"] = []
+	heard.clear()
+	for i: int in 16:
+		heard.append(RunWords.stall_open(s,"隔代"))
+	check(heard.any(func(t: String) -> bool: return t.contains("跟你已有的一样")),"隔代特色生效那天不说特色了")
+
+func f6() -> void:
+	var page: Screen = await open("shop")
+	check(page.selected == -1,"头一次进店默认选中了第 %d 件" % page.selected)
+	check(page.zone("buy").why != "","头一次进店「购买」就能点")
+	check(page.audit.any(func(e: Dictionary) -> bool: return e.text == "点一件物品看说明"),"右侧没写「点一件物品看说明」")
+	page.trigger("good1")
+	await redraw(page)
+	check(page.selected == 1 and page.zone("buy").action.get("i",-1) == 1,"点了一件没换成买这一件")
+	page.free()

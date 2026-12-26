@@ -12,6 +12,12 @@ static func family_name(fam: String) -> String:
 static func level_name(tier: int) -> String:
 	return "%d 级" % (clampi(tier,0,3)+1)
 
+## 「N 级解锁：……」那一句。引擎的句子自己以「3 级时：」开头时不再加前缀（不然写成「3 级解锁：3 级时：……」）。
+static func star_line(tier_label: String, text: String) -> String:
+	if RegEx.create_from_string("^\\s*\\d+\\s*级时").search(text) != null:
+		return text
+	return "%s解锁：%s" % [tier_label,text]
+
 static func clean(value: String) -> String:
 	return value
 

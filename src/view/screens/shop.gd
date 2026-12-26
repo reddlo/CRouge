@@ -2,6 +2,8 @@ extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
 var inspected: int = -1
+# 这一趟进的是哪家店（第几天、第几步、店主）。头一次进来不默认选中货，免得从路口连点「前往」就买下第一件。
+var _visit: String = ""
 # 购买时没有 uid。等本次买入回传的新视图后，再用它给的 uid 完成指定落点。
 var delivery: Dictionary = {}
 
@@ -45,6 +47,11 @@ func reset_page() -> void:
 		delivery = {}
 	selected = 0
 	inspected = -1
+	var visit: String = "%d/%d/%s" % [int(top.get("day",0)),int(top.get("step",0)),str(body.get("who",""))]
+	if visit != _visit:
+		_visit = visit
+		selected = -1
+		return
 	for i: int in body.goods.size():
 		if not body.goods[i].sold:
 			selected = i
@@ -74,7 +81,7 @@ func paint() -> void:
 	paint_shelf()
 
 func default_reading() -> Dictionary:
-	if overlay == "" and not body.goods.is_empty():
+	if overlay == "" and not body.goods.is_empty() and selected >= 0:
 		return body.goods[selected].card
 	return super.default_reading()
 
@@ -117,9 +124,9 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	item(shown,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
 		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
-	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」
+	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
-	if owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
+	if can("merge") and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
 		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
 		draw_rect(tag_twin,GREEN)
 		words(tag_twin,"能合成升级",24,PAPER,true,1)
@@ -155,7 +162,12 @@ func actions() -> void:
 	var buyable: bool = false
 	var buy_label: String = ""
 	var reason: String = ""
-	if not body.goods.is_empty():
+	if selected < 0:
+		buy_label = "购买"
+		reason = "先点一件物品"
+		if peek == null or not peek.visible:
+			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
+	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
 		reason = buy_reason(g,selected)
 		buyable = reason == ""
@@ -233,7 +245,7 @@ func key(code: Key) -> bool:
 	return super.key(code)
 
 func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1:
+	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1 and selected >= 0:
 		selected = int(z.action.i)
 
 func take(z: Dictionary) -> void:

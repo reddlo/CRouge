@@ -318,7 +318,7 @@ func shortcuts() -> void:
 	finish("数字键选去处、回车前往",picked,{"do":"go","i":2})
 	for data: Array in [["shop",KEY_R,{"do":"reroll"}],
 			["rack",KEY_ENTER,{"do":"fight"}],["pause",KEY_ESCAPE,{"do":"resume"}],
-			["map",KEY_ESCAPE,{"do":"pause"}],["shop",KEY_ENTER,{"do":"buy","i":0}]]:
+			["map",KEY_ESCAPE,{"do":"pause"}],["shop",KEY_ENTER,{}]]:   # 头一次进店不默认选中，回车不买
 		var original: Dictionary = await load_sample(data[0])
 		screen.key(data[1])
 		finish(data[0],original,data[2])

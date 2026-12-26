@@ -205,8 +205,8 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 		rows.append({"text":text,"color":INK})
 	if card.get("star") is Dictionary:
 		var star: Dictionary = card.star
-		var tag: String = "★  " if star.on else "★ "+TIERS[int(star.tier)]+"解锁  "
-		rows.append({"text":tag+str(star.text),"color":PLUM})
+		var line: String = "★  "+str(star.text) if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],str(star.text))
+		rows.append({"text":line,"color":PLUM})
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():
 		if not parts[i].is_empty():
@@ -433,7 +433,7 @@ func _block_height(texts: Array, pt: int, w: float, scale: float) -> float:
 func _star_line(card: Dictionary) -> String:
 	if not card.get("star") is Dictionary or str(card.star.get("text","")) == "" or bool(card.star.get("on",false)):
 		return ""
-	return "%s解锁：%s" % [TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text)]
+	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text))
 
 func side_extras(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
