@@ -38,7 +38,14 @@ var _accent: String = ""
 var _choices: Array[String] = []
 ## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
 const NEWS_SKIP := ["pause","settings","seen","title","handle"]
+## 词表（14 第 8 条）：哪一页都能按 H 打开，卡底的词点进来直接到那一条。
+var book := preload("res://src/view/screens/wordbook.gd").new()
 var news: Array = []
+## 14 第 9 条：清早那一屏（top.morning）。看完发 morning_read；「去试」以后回到这页时停在要试的那件上。
+var morning: Dictionary = {}
+static var _try_uid: int = 0
+static var _try_text: String = ""
+
 ## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
 var news_now: Array[String] = []
 var news_index: int = 0
@@ -124,6 +131,7 @@ func show_view(data: Dictionary) -> void:
 		focus_id = ""
 	pulse = 0
 	reset_page()
+	_apply_try()
 	turn = 0
 	if _first and motion > 0 and not transparent_page():
 		turn = 1
@@ -146,10 +154,13 @@ func _take_news(data: Dictionary) -> void:
 			news_now.append(str(row.text).strip_edges())
 		else:
 			news.append(row)
+	morning = data.get("top",{}).get("morning",{}) if data.get("top",{}).get("morning") is Dictionary else {}
 	if not news_now.is_empty() and not inline_news():
 		message = "　".join(news_now)
 		_notice = 6.0
 		set_process(true)
+	if not morning.is_empty() and not morning.get("items",[]).is_empty():
+		overlay = "morning"   # 清早那一屏在台词前头
 	if news.is_empty():
 		_news_key = ""
 		return
@@ -158,7 +169,23 @@ func _take_news(data: Dictionary) -> void:
 		_news_key = key
 		news_index = 0
 	news_index = clampi(news_index,0,news.size()-1)
-	overlay = "news"
+	if overlay == "":
+		overlay = "news"
+
+## 清早那一屏点了「去试」：清早和台词都看完以后，停在要试的那件上，提示条写怎么试。
+func _apply_try() -> void:
+	if overlay != "" or _try_uid <= 0 or zones_hint_missing():
+		return
+	focus_id = "own%d" % _try_uid
+	keyboard = true
+	message = _try_text
+	_notice = 8.0
+	_try_uid = 0
+	_try_text = ""
+	set_process(true)
+
+func zones_hint_missing() -> bool:
+	return not view.has("shelf")
 
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
@@ -179,6 +206,8 @@ func can(action: String) -> bool:
 	return not view.has("can") or allowed.has(action)
 
 func send(action: Dictionary) -> void:
+	if str(action.get("do","")) == "new":
+		book.Notes.reset()   # 新开一局：词表「碰到过的」和词脚注的计数一起清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -297,7 +326,20 @@ func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
 		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
 
+func open_terms(key: String = "") -> void:
+	if key != "":
+		book.show_word(key)
+	open_panel("terms")
+	if key != "":
+		focus_id = "word_"+book.current
+
 func paint_overlay() -> void:
+	if overlay == "terms":
+		book.paint(self)
+		return
+	if overlay == "morning":
+		paint_morning()
+		return
 	if overlay == "news":
 		paint_news()
 		return
@@ -363,6 +405,89 @@ func paint_news() -> void:
 ## 当场得失由本页自己画（事那页写在回话下面）；不画的页面在顶上的提示条里出六秒。
 func inline_news() -> bool:
 	return false
+
+## 清早一屏：每样新开的东西一块——左边用现成的物品图拼「之前 → 之后」，右边名字、谁说的话、
+## 底下一句「现在就能试」。板子按内容收高，居中。
+func paint_morning() -> void:
+	var items: Array = morning.get("items",[])
+	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var panel_h: float = 120+row_h*items.size()+130
+	var top_y: float = maxf(40,(1080-panel_h)*0.5)
+	slab(Rect2(100,top_y,1720,panel_h),PAPER,-6)
+	words(Rect2(150,top_y+16,1200,96),str(morning.get("title","清早")),60,INK,true)
+	var trying: Dictionary = {}
+	for i: int in items.size():
+		var it: Dictionary = items[i]
+		var y: float = top_y+120+row_h*i
+		var pic := Rect2(130,y,760,row_h-24)
+		slab(pic,BASE,-3)
+		lesson(str(it.get("what","")),str(it.get("name","")),pic.grow(-12))
+		var x: float = pic.end.x+40
+		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
+		var who: String = str(it.get("who",""))
+		var line: String = (who+"：" if who != "" else "")+str(it.get("line",""))
+		words(Rect2(x,y+70,1780-x,row_h-140),line,32,INK,false,0,3)
+		if str(it.get("try_text","")) != "":
+			words(Rect2(x,y+row_h-70,1780-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
+		if int(it.get("try_uid",0)) > 0 and trying.is_empty():
+			trying = it
+	var by: float = top_y+panel_h-118
+	if not trying.is_empty():
+		button("morning_try",Rect2(1320,by,460,100),"去试试",{"do":"morning_read"},true)
+		button("morning_read",Rect2(830,by,440,100),"知道了",{"do":"morning_read"},false)
+	else:
+		button("morning_read",Rect2(1320,by,460,100),"知道了",{"do":"morning_read"},true)
+
+## 用现成的物品图、零件图和族图标拼一课：之前 → 之后。
+func lesson(what: String, name: String, r: Rect2) -> void:
+	var h: float = r.size.y
+	var cell: float = minf(h*0.85,r.size.x*0.22)
+	var mid := Vector2(r.get_center().x,r.position.y+h*0.5)
+	var small := {"id":"gundan","name":"滚蛋","tier":0,"cells":1}
+	var big := {"id":"taohe","name":"套盒","tier":0,"cells":2}
+	match what:
+		"merge":
+			item(small,Rect2(r.position.x,mid.y-cell*0.5,cell,cell))
+			words(Rect2(r.position.x+cell-10,mid.y-30,50,60),"+",48,INK,true,1)
+			item(small,Rect2(r.position.x+cell+30,mid.y-cell*0.5,cell,cell))
+			_arrow(Vector2(r.position.x+2*cell+50,mid.y))
+			var after := small.duplicate()
+			after.tier = 1
+			item(after,Rect2(r.end.x-cell*1.1,mid.y-cell*0.55,cell*1.1,cell*1.1))
+		"nest":
+			# 之前：大的空着、小的在旁边；之后：小的套在大的肚里。宽度按画框分三份。
+			var w: float = r.size.x
+			var bw: float = minf(w*0.36,h*1.4)
+			item(big,Rect2(r.position.x,mid.y-bw*0.4,bw,bw*0.8))
+			item(small,Rect2(r.position.x+bw+6,mid.y-bw*0.1,bw*0.32,bw*0.32))
+			_arrow(Vector2(r.position.x+w*0.52,mid.y))
+			var box := Rect2(r.end.x-bw*1.15,mid.y-bw*0.46,bw*1.15,bw*0.92)
+			item(big,box)
+			item(small,Rect2(box.get_center()-Vector2(bw*0.16,bw*0.08),Vector2(bw*0.32,bw*0.32)))
+		"plank":
+			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
+			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
+			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
+			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
+				book.pictures.draw(self,"板材",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+		"lining":
+			var w: float = r.size.x
+			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
+			var hw: float = minf(w*0.3,h*1.3)
+			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
+			mark("parts","夹层",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			_arrow(Vector2(r.position.x+w*0.55,mid.y))
+			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
+			item(host,box)
+			# 衬夹在壁里：画在这件左上角，不压档签
+			mark("parts","夹层",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+		_:
+			var icon := Rect2(mid-Vector2(cell*0.5,cell*0.5),Vector2(cell,cell))
+			if not mark("families",name,icon):
+				book.pictures.draw(self,name,icon)
+
+func _arrow(at: Vector2) -> void:
+	shape([-34,-8,6,-8,6,-22,36,0,6,22,6,8,-34,8],INK,at)
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -431,7 +556,7 @@ func back() -> void:
 		dragged = false
 		held = {}
 		queue_redraw()
-	elif overlay == "news":
+	elif overlay in ["news","morning"]:
 		acted.emit({"do":"pause"})
 	elif overlay != "":
 		open_panel("")
@@ -442,7 +567,17 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id in ["news_more","news_speech"]:
+	if z.id == "morning_try":
+		for it: Dictionary in morning.get("items",[]):
+			if int(it.get("try_uid",0)) > 0:
+				_try_uid = int(it.try_uid)
+				_try_text = str(it.get("try_text",""))
+				break
+		send({"do":"morning_read"})
+	elif z.id == "terms_all":
+		book.all = not book.all
+		focus_id = ""
+	elif z.id in ["news_more","news_speech"]:
 		if news_index+1 < news.size():
 			news_index += 1
 		else:
@@ -482,6 +617,12 @@ func drop(_z: Dictionary) -> void:
 	held = {}
 
 func _gui_input(event: InputEvent) -> void:
+	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		focus_id = book.step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		queue_redraw()
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		point_at(event.position-margin)
 	elif event is InputEventMouseButton:
@@ -541,6 +682,17 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
+	if overlay == "terms" and code in [KEY_PAGEUP,KEY_PAGEDOWN]:
+		focus_id = book.step(-1 if code == KEY_PAGEUP else 1)
+		queue_redraw()
+		return true
+	if code == KEY_H and overlay in ["","terms"] and held.is_empty():
+		if overlay == "terms":
+			open_panel("")
+		else:
+			open_terms()
+		queue_redraw()
+		return true
 	match code:
 		KEY_ESCAPE:
 			back()

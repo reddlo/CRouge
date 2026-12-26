@@ -6,6 +6,7 @@ const Water := preload("res://src/view/common/cup_text.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Counterfactual := preload("res://src/rules/what_if.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
+const LogRead := preload("res://src/rules/log_read.gd")
 var game := Replay.new()
 var words: Array[String] = []
 var stats: Dictionary = {}
@@ -145,11 +146,11 @@ func _stats(events: Array, shares: Array) -> void:
 	stats.clear()
 	for ref: String in game.cards:
 		var item: Dictionary = game.cards[ref]
-		stats[ref] = {"name":item.name, "side":int(item.side), "rings":0, "n":0, "last":0,
+		stats[ref] = {"name":item.name, "side":int(item.side), "rings":0, "n":0, "goo":0, "last":0,
 			"idle":0, "cell":int(item.cell), "first":-1, "uid":int(item.get("uid",-1))}
 	for ref: String in game.planks:
 		var plank: Dictionary = game.planks[ref]
-		stats[ref] = {"name":plank.name, "side":int(plank.side), "rings":0, "n":0, "last":0,
+		stats[ref] = {"name":plank.name, "side":int(plank.side), "rings":0, "n":0, "goo":0, "last":0,
 			"idle":0, "cell":10+int(plank.seg)*2+int(plank.slot), "first":-1,"uid":-1, "wood":true}
 	for e: Dictionary in events:
 		if not stats.has(e.s):
@@ -160,8 +161,12 @@ func _stats(events: Array, shares: Array) -> void:
 			row.last = int(e.t)
 			if row.first < 0:
 				row.first = int(e.i)
-		if e.k == "落":
-			row.n += int(e.n)
+	# 14 第 18 条：落下按引擎的 LogRead.falls 记——自己落的是 n，糊掉下来的另记 goo，气不算落。
+	var fell: Dictionary = LogRead.falls(events)
+	for ref: String in fell:
+		if stats.has(ref):
+			stats[ref].n = int(fell[ref].n)
+			stats[ref].goo = int(fell[ref].goo)
 	for ref: String in stats:
 		var row: Dictionary = stats[ref]
 		var side := int(row.side)
@@ -174,7 +179,6 @@ func _stats(events: Array, shares: Array) -> void:
 			var known: bool = row.uid > 0 and int(share.get("uid",0)) > 0
 			var same: bool = row.uid == int(share.uid) if known else row.cell == int(share.get("cell",-1))
 			if side == 0 and same:
-				row.n = int(share.get("n",row.n))
 				row.rings = int(share.get("rings",row.rings))
 				row.idle = int(share.get("idle",row.idle))
 				break

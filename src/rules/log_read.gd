@@ -27,6 +27,21 @@ static func names_of(log: Array, cat: RefCounted = null) -> Dictionary:
 	return out
 
 
+## 战后每件「落下」多少（试玩三第 18 条）：谁 → {n 它自己落的, goo 记在它名下的糊掉下来的}。
+## 卡上写的是 n；糊掉下来的另记一笔，画面写「236，另有糊掉下来 6」。顶到对面的气不算落。
+static func falls(log: Array) -> Dictionary:
+	var out := {}
+	for ev in log:
+		if ev["k"] != "落" or str(ev["o"]).ends_with("气"):
+			continue
+		var who: String = ev["s"]
+		if not out.has(who):
+			out[who] = {"n": 0, "goo": 0}
+		var key := "goo" if ev.get("x", {}).get("how", "") == "糊掉下来" else "n"
+		out[who][key] = int(out[who][key]) + int(ev["n"])
+	return out
+
+
 ## 战后的转折点：压力差变化最大的几下。同一拍、同一个动手的、同一个起因算一下。
 ## 返回按时间排好的 [{t, sec, who, name, k, how, from, to, delta, head, head_name, i, main_i}]：
 ## k、how 取这一下里压力差变化最大的那条事件（main_i），重放从组首（i）开始。
@@ -63,7 +78,8 @@ static func turning_points(log: Array, top: int = 3, cat: RefCounted = null) -> 
 		out.append({"t": g["t"], "sec": g["t"] / 10.0, "who": g["who"], "name": _name(names, g["who"]),
 			"k": g["k"], "how": g["how"], "from": g["from"], "to": g["to"], "delta": g["to"] - g["from"],
 			"head": head, "head_name": _name(names, head), "i": g["i"], "main_i": g["main_i"]})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:   # 同一拍按日志先后（试玩三第 19 条）
+		return a["t"] < b["t"] if a["t"] != b["t"] else a["i"] < b["i"])
 	return out
 
 

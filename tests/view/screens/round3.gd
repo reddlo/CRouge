@@ -1,12 +1,14 @@
 extends "res://tests/view/screens/smoke.gd"
 ## 第三轮试玩（14-playtest3.md 第二节）界面那几条。每条一个函数，号对号。
 const Shelf := preload("res://src/view/screens/shelf.gd")
+const Notes := preload("res://src/view/common/term_notes.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 var sent: Array[Dictionary] = []
 var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10","t17","t12","t22"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -51,8 +53,18 @@ func t3() -> void:
 		var z: Dictionary = page.zone("own%d" % int(c.uid))
 		var x: float = Shelf.FIRST+(int(c.cell)-1)*rack.pitch
 		check(not z.is_empty() and absf(z.rect.position.x-x) < 3,"我的 %s 和对面不在同一套格子上" % c.name)
-	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["6","7"])
-	check(numbers.size() >= 2,"对面空着的第 6、7 格没标格号")
+	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["1","2","3","4","5","6","7"])
+	check(numbers.size() >= 7,"对面的格号没标全")
+	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains(".0")),"格号写成了小数")
+	for e: Dictionary in numbers:
+		check(e.rect.end.y <= 298+28,"格号压在物品上 %s" % [e.rect])
+	# 对面板材条的三段分界和下面架子的格子分界严丝合缝；「我的」那条不再单画
+	var split: Array = rack.edges()
+	var bars: Array = page.get("plank_rects")
+	check(bars.size() == 3,"对面板材条不是三段")
+	for i: int in bars.size():
+		check(absf(bars[i].position.x-(split[i]+3)) < 1 and absf(bars[i].end.x-(split[i+1]-3)) < 1,"第 %d 段板材条和格子分界对不上 %s %s" % [i+1,bars[i],split])
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "我的" and e.rect.position.y < 760),"「我的」板材条还在")
 	# 指到我的第 1 格滚蛋，框出对面第 1 格的大木盆；指到大木盆（三格，开口在中间第 2 格），框出我第 2 格的钟。
 	page.point_at(page.zone("own1").rect.get_center())
 	await redraw(page)
@@ -120,4 +132,243 @@ func t21() -> void:
 	page.trigger("cell3")
 	await redraw(page)
 	check(page.held.is_empty() and page.message != "" and sent.is_empty(),"不能挪时没放回原处 held=%s「%s」" % [page.held.get("id"),page.message])
+	page.free()
+
+## 7：连点两下误选对话。选项不出现在「再听一句」的位置；刚出来半秒内不接点击；
+## 「一口气听完」把几句全摆出来，不是跳过。
+func t7() -> void:
+	var more := Rect2(1360,942,480,98)
+	var page := await open("event")
+	var lines: Array = page.body.lines
+	page.trigger("all")
+	await redraw(page)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	drawn = drawn.replace(" ","")
+	for l: Dictionary in lines:
+		var t: String = str(l.get("text",l.get("aside",""))).replace(" ","")
+		check(drawn.contains(t.left(8)),"一口气听完没把这句摆出来：%s" % t)
+	check(page.zone("answer0").is_empty(),"一口气听完直接跳到了选项")
+	# 听完以后才出选项；选项不压「再听一句」那块
+	page.trigger(page.main_id)
+	await redraw(page)
+	for i: int in page.body.choices.size():
+		var z: Dictionary = page.zone("answer%d" % i)
+		check(not z.is_empty() and not z.rect.intersects(more),"第 %d 个选项压在「再听一句」的位置 %s" % [i+1,z.get("rect")])
+	# 选项刚出来，连点一下不算
+	page.trigger("answer0")
+	await process_frame
+	check(sent.is_empty(),"选项刚出来就接了点击 %s" % [sent])
+	await create_timer(0.6).timeout
+	page.trigger("answer0")
+	await process_frame
+	check(sent.size() == 1 and sent[0].do == "choose","过了半秒还点不动选项 %s" % [sent])
+	page.free()
+	# 一句一句听到最后，再点「再听一句」的位置也不会落到选项上
+	page = await open("event")
+	for i: int in lines.size():
+		page.trigger("more")
+		await redraw(page)
+	page.point_at(more.get_center())
+	page.click(true)
+	page.click(false)
+	await process_frame
+	check(sent.is_empty(),"在「再听一句」那里多点一下选中了对话 %s" % [sent])
+	page.free()
+
+## 8：词表默认只列这一局碰到过的词（和词脚注同一份计数），字放大；「全部」另点；
+## 卡底的词点一下直接到那条；按 H 打开。
+func t8() -> void:
+	Notes.reset()
+	Notes.mark_seen({"id":"x1","terms":["灌","软"]})
+	var page := await open("pause")
+	page.trigger("terms")
+	await redraw(page)
+	check(page.overlay == "terms","暂停单进不了词表")
+	check(not page.zone("word_灌").is_empty() and not page.zone("word_软").is_empty(),"碰到过的词没列出来")
+	check(page.zone("word_杯").is_empty(),"没碰到过的词也列出来了")
+	var sizes: Array = page.audit.filter(func(e: Dictionary) -> bool: return e.box.position.y > 120).map(func(e: Dictionary) -> int: return int(e.size))
+	check(sizes.filter(func(n: int) -> bool: return n >= 32).size() >= 4,"只列碰到过的词时字没放大 %s" % [sizes])
+	check(not page.zone("terms_all").is_empty(),"没有「全部」")
+	page.trigger("terms_all")
+	await redraw(page)
+	check(not page.zone("word_杯").is_empty(),"点「全部」没列出全部词")
+	page.free()
+	# H 在白天的页面上直接打开，Esc 关回原页
+	page = await open("map")
+	page.key(KEY_H)
+	await redraw(page)
+	check(page.overlay == "terms","按 H 没打开词表")
+	page.key(KEY_ESCAPE)
+	await redraw(page)
+	check(page.overlay == "" and sent.is_empty(),"Esc 没回到路口 %s %s" % [page.overlay,sent])
+	page.free()
+	# 卡底的词点一下直接到那条
+	Notes.reset()
+	var v: Dictionary = Samples.data("rack")
+	for c: Dictionary in v.shelf.items:
+		c.terms = ["灌","软","钉"]
+	v.shelf.live = []
+	page = await open(v)
+	page.point_at(page.zone("own1").rect.get_center())
+	await redraw(page)
+	var peek: Variant = page.get("peek")
+	check(peek != null and not peek.note_boxes.is_empty(),"指到物品没出词脚注")
+	if peek != null and not peek.note_boxes.is_empty():
+		var note: Dictionary = peek.note_boxes[0]
+		page.point_at(note.rect.get_center())
+		page.click(true)
+		page.click(false)
+		await redraw(page)
+		check(page.overlay == "terms" and page.book.current == note.key,"点卡底的词没跳到那一条 %s %s" % [page.overlay,note.key])
+	page.free()
+
+## 9：新开的东西第二天清早用一屏讲：一句话加一张小图，教完就能马上试；看完发 morning_read。
+func t9() -> void:
+	var v: Dictionary = Samples.data("map")
+	v.top["morning"] = {"title":"第三天清早","items":[
+		{"what":"nest","name":"肚子","who":"隔代","line":"大件肚里能装东西：套个小的，大的一响它跟着响。","try_uid":1,"try_text":"把一件一格的小件拖进大件肚里"},
+		{"what":"fam5","name":"捞","who":"","line":"以后摊上会多出：捞","try_uid":0,"try_text":""}]}
+	v.top["news"] = [{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
+	var page := await open(v,true)
+	check(page.overlay == "morning","清早没先出那一屏 overlay=%s" % page.overlay)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	for want: String in ["第三天清早","肚子","大件肚里能装东西","以后摊上会多出：捞","把一件一格的小件拖进大件肚里"]:
+		check(drawn.replace(" ","").contains(want.left(8)),"清早那一屏没写：%s" % want)
+	for e: Dictionary in page.audit:
+		if e.layer >= 1 and (e.rect.end.x > e.box.end.x+2 or e.rect.end.y > 1082):
+			check(false,"清早那一屏出框 %s" % e.text)
+	check(not page.zone("morning_try").is_empty(),"没有「去试」")
+	page.trigger("morning_try")
+	await redraw(page)
+	check(sent == [{"do":"morning_read"}],"去试没发 morning_read %s" % [sent])
+	# 流程清掉清早那一屏以后：先看台词，台词看完手上停在要试的那件，提示条写怎么试
+	v.top.morning = null
+	page.show_view(v)
+	await redraw(page)
+	check(page.overlay == "news","清早看完没轮到台词 %s" % page.overlay)
+	v.top.news = []
+	page.show_view(v)
+	await redraw(page)
+	check(page.focus_id == "own1" and page.message.contains("拖进大件肚里"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
+	page.free()
+
+## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
+func t13() -> void:
+	var v: Dictionary = Samples.data("pick")
+	var preview := func(action: Dictionary) -> Dictionary:
+		if int(action.get("i",-1)) == 1:
+			return {"ok":false,"error":"肚里已经套着东西","cards":[],"drops":[],"money":0}
+		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
+			"now":{"lines":[{"on":"每 3 秒","do":"落圆块 9","to":"我近段 ×1","limit":""}],"n":9},
+			"after":{"lines":[{"on":"每 3 秒","do":"落圆块 12","to":"我近段 ×1","limit":""}],"n":12}}]}
+	v["preview"] = preview
+	var page := await open(v)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	drawn = drawn.replace(" ","")
+	check(drawn.contains("放进去：") and drawn.contains("落圆块12"),"指到能塞的那件没写放进去会怎样")
+	var z: Dictionary = page.zone("pick1")
+	check(not z.is_empty() and z.why == "肚里已经套着东西" and drawn.contains("肚里已经套着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	page.trigger("pick1")
+	await redraw(page)
+	check(sent.is_empty() and page.message.contains("肚里已经套着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
+	page.free()
+
+## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。
+func t1() -> void:
+	var slots := Copy.slots({"belly":null,"belly_lock":"第三天开"},0)
+	check(slots[2] == "第三天开","卡上肚那一格没写第几天开 %s" % [slots])
+	check(Copy.slots({"belly":{"kind":"空","name":""},"belly_lock":null},0)[2] == "","肚子开了还写着")
+	var v: Dictionary = Samples.data("rack")
+	v.top["opens"] = {"nest":"第三天开"}
+	v.can = v.can.filter(func(a: String) -> bool: return a != "nest")
+	for c: Dictionary in v.shelf.items:
+		c.belly_lock = "第三天开"
+	var page := await open(v)
+	await carry(page,"own1","own2")   # 一格的滚蛋拖到两格的钟身上：想装进肚里
+	check(sent.is_empty(),"肚子没开还把动作交出去了 %s" % [sent])
+	check(page.message.contains("第三天开") and page.held.is_empty(),"拖过去没说第几天开「%s」" % page.message)
+	page.free()
+	# 合档同理：同名同档拖到一起，没开时说第几天开
+	v = Samples.data("rack")
+	v.top["opens"] = {"merge":"第二天开"}
+	v.can = v.can.filter(func(a: String) -> bool: return a != "merge")
+	var twin: Dictionary = v.shelf.items[2].duplicate(true)
+	twin.uid = 99
+	v.bag.items.append(twin)
+	page = await open(v)
+	await carry(page,"own99","own%d" % int(v.shelf.items[2].uid))
+	check(sent.is_empty() and page.message.contains("第二天开"),"同名同档拖到一起没说合档第几天开 %s「%s」" % [sent,page.message])
+	page.free()
+
+## 10：小板野物进场前写明比今晚住户轻、差不多、沉。
+func t10() -> void:
+	var v: Dictionary = Samples.data("map")
+	var idx := -1
+	for i: int in v.body.options.size():
+		if v.body.options[i].kind == "小板":
+			idx = i
+	if idx < 0:
+		v.body.options[2].kind = "小板"
+		idx = 2
+	for w: String in ["轻","差不多","沉"]:
+		v.body.options[idx]["weight"] = w
+		var page := await open(v)
+		var drawn := ""
+		for e: Dictionary in page.audit:
+			drawn += str(e.text)
+		var want: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的沉"}[w]
+		check(drawn.contains(want),"小板没写「%s」" % want)
+		for e: Dictionary in page.audit:
+			if e.text == want:
+				check(e.rect.end.x <= e.box.end.x+2,"「%s」出框" % want)
+		page.free()
+
+## 17：今晚的对手就是收托付的人，傍晚前那页能直接交给它（rack 的 deliver），它先收，再压。
+func t17() -> void:
+	var v: Dictionary = Samples.data("rack")
+	v.body["deliver"] = [{"uid":2,"quest":"yi_bao_chang_ding","name":"一包长钉","to":"过堂"}]
+	var page := await open(v)
+	var z: Dictionary = page.zone("deliver0")
+	check(not z.is_empty() and z.action == {"do":"deliver","uid":2},"傍晚前没有当面交的按钮 %s" % [z.get("action")])
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	check(drawn.contains("一包长钉") and drawn.contains("过堂"),"按钮没写交什么、交给谁")
+	check(not page.zone("fight").is_empty() and not page.zone("fight").rect.intersects(z.rect),"「压」被挤掉了或和交货按钮重叠")
+	page.trigger("deliver0")
+	await redraw(page)
+	check(sent == [{"do":"deliver","uid":2}],"点了没交 %s" % [sent])
+	page.free()
+	v.body.deliver = []
+	page = await open(v)
+	check(page.zone("deliver0").is_empty(),"没有能当面交的还出了按钮")
+	page.free()
+
+## 12：托付牌写实给的总数（quests[].gain），照骨架原样写，不自己算。
+func t12() -> void:
+	var v: Dictionary = Samples.data("map")
+	v["quests"] = [{"id":"q","uid":1,"name":"一包长钉","from":"封口","want":"撑着","gain":"23 块","text":"宿主的块钉在落下的那一段","nights_left":2,"ready":false}]
+	var page := await open(v)
+	page.trigger("quests")
+	await redraw(page)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	check(page.overlay == "quests" and drawn.contains("23 块"),"托付牌没写实给的 23 块")
+	page.free()
+
+## 22：第一屏「我」在右，和战斗里一样；沉下去的是右边我的斗。
+func t22() -> void:
+	var page := await open("title-fill")
+	page.set("elapsed",3.75)
+	await redraw(page)
+	var at: Dictionary = page.get("scoop_at")
+	check(at.has("我") and at.has("对面") and at["我"].x > at["对面"].x,"第一屏「我」不在右边 %s" % [at])
+	check(at.has("我") and at["我"].y > at["对面"].y,"第一屏沉下去的不是我这头 %s" % [at])
 	page.free()

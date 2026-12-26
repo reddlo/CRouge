@@ -10,7 +10,6 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	if it.is_empty():
 		return {}
 	var tier := int(h.get("tier", 0))
-	var star: Variant = it.get("star", null)
 	var c := {
 		"uid": int(h.get("uid", 0)), "id": it["id"], "name": it["name"], "cells": int(it["cells"]),
 		"cell": int(h.get("cell", 0)), "tier": tier, "tier_name": TIER_NAMES[tier],
@@ -23,18 +22,17 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"sell_note": "肚里的%s还你" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
 		"partners": extra.get("partners", []),
 	}
-	if star is Dictionary:
-		# ★那条也走引擎的出口：到★档那一档的卡上和现在不同的那一行（不读物品表手写的 text）
-		var st := int(star["tier"])
-		var now_l: Array = Phrase.item_card(str(it["id"]), tier).get("lines", [])
-		var star_l: Array = Phrase.item_card(str(it["id"]), st).get("lines", [])
-		var diff: Array = star_l.filter(func(l): return not now_l.any(func(x): return x.get("on") == l.get("on") and x.get("do") == l.get("do")))
-		var pick: Dictionary = diff[0] if not diff.is_empty() else (star_l[0] if not star_l.is_empty() else {})
-		c["star"] = {"tier": st, "text": ("%s：%s" % [pick.get("on", ""), pick.get("do", "")]) if not pick.is_empty() else "", "on": tier >= st}
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）
 	var pc := phrase_card(h, extra.get("side", {}))
 	c["lines"] = pc["lines"]
 	c["terms"] = pc["terms"]
+	# ★那行走引擎的 PhraseStar.star_line：写「多出来的那条」，空的给 null，已到★档的也是 null（14 第 5 条）
+	var sl := PhraseStar.star_line(str(it["id"]), tier)
+	if not sl.is_empty() and str(sl.get("text", "")) != "":
+		c["star"] = {"tier": int(sl["tier"]), "text": str(sl["text"]), "on": false}
+		for x in sl.get("terms", []):
+			if not c["terms"].has(x):
+				c["terms"].append(x)
 	c["belly"] = belly(h, pc["lines"])
 	c["patched"] = patched(h, pc["lines"])
 	return c

@@ -5,6 +5,8 @@ const PATH := "res://data/story/terms.json"
 const LIMIT := 3
 static var _terms: Dictionary = {}
 static var _seen: Dictionary = {}
+## 这一局卡上出现过的全部词（不受脚注两行、三张的限制）。
+static var _met: Dictionary = {}
 
 static func lines(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -13,11 +15,32 @@ static func lines(card: Dictionary) -> Array[String]:
 		out.append(str(row.show)+"　"+str(row.text))
 	return out
 
+## 这一局碰到过的词（词表默认只列这些，14 第 8 条），和词脚注同一份计数。
+static func met() -> Array[String]:
+	var out: Array[String] = []
+	for key: String in _met:
+		out.append(key)
+	return out
+
+## 卡上要出脚注的那几个词的键，和 lines() 同序。
+static func keys(card: Dictionary) -> Array[String]:
+	return _keys(card)
+
+## 新开一局时清零。
+static func reset() -> void:
+	_seen.clear()
+	_met.clear()
+
 static func mark_seen(card: Dictionary) -> void:
 	# 同名物品换格、升一档、重画、换个 uid，仍然只算一张。
 	var id := str(card.get("id",card.get("name","")))
 	if id.is_empty():
 		return
+	if _terms.is_empty():
+		_load()
+	for raw: Variant in card.get("terms",[]):
+		if _terms.has(str(raw)):
+			_met[str(raw)] = true
 	for key: String in _keys(card):
 		if not _seen.has(key):
 			_seen[key] = {}

@@ -12,6 +12,7 @@ func run() -> void:
 	quit(1 if bad else 0)
 
 func _check(sample: String, entry: String, big: bool) -> int:
+	preload("res://src/view/common/term_notes.gd").reset()   # 看「全部」那一版
 	var bad := 0
 	var view: Dictionary = Samples.data(sample)
 	view["settings"] = {"large":big}

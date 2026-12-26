@@ -23,6 +23,8 @@ var links: Array[Dictionary] = []
 var twins: Array[Item] = []
 var arms: Array = []
 var lit: Array[int] = []
+## 我这边各段铺的板材名（段号 → 名字），傍晚前写在架子下的段名后面。
+var plank_names: Dictionary = {}
 
 func clear_placement() -> void:
 	if placement != null and placement.visible:
@@ -95,6 +97,10 @@ func place(card: Dictionary, at: int) -> Dictionary:
 		order.append(int(card.uid))
 	var start: int = clampi(at-before,1,count-total+1)
 	return {"action":{"do":"arrange","order":order,"start":start},"why":""}
+
+## 近、中、梢三段在架子下的分界（画面横坐标）。傍晚前对面的板材条用同一组分界，格子和段严丝合缝。
+func edges() -> Array[float]:
+	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
 
 func has_room(card: Dictionary) -> bool:
 	if bag.get("items",[]).size() < capacity:
@@ -173,7 +179,7 @@ func segments(s: Screen, carry: Dictionary) -> void:
 	if not carry.is_empty() and at > 0 and why_at(carry,at) == "":
 		# 和物品挂点共用横坐标。正好压在分界线上的挂钩同时点亮两侧。
 		pin = FIRST+(at-1+carry.cells*0.5)*pitch
-	var split: Array[float] = [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
+	var split: Array[float] = edges()
 	for j: int in 3:
 		var r := Rect2(split[j]+2,1003,split[j+1]-split[j]-4,47)
 		var hot: bool = pin >= split[j]-0.01 and pin <= split[j+1]+0.01
@@ -183,6 +189,8 @@ func segments(s: Screen, carry: Dictionary) -> void:
 		if j:
 			s.draw_line(Vector2(split[j]-1,1003),Vector2(split[j]-5,1046),s.PLUM,6)
 		var label: String = ["近段","中段","梢段"][j]+" ×%d" % arms[j]
+		if plank_names.has(j+1):
+			label += " · "+"、".join(plank_names[j+1])
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))

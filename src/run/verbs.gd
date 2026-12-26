@@ -535,6 +535,9 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
 	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))
+	for l in q.get("later", []):
+		if l is Dictionary:
+			RunLater.add(state, l, {}, "quest_%s" % qid2)  # 托付交到以后排上的后续（剧情线第三轮）
 	return ""
 
 

@@ -29,6 +29,8 @@ static func roll_options(state: Dictionary) -> Array:
 	for kind in kinds:
 		var opt := _make(state, kind, used_scenes, used_keepers)
 		opt["i"] = out.size()
+		if not opt.has("weight"):
+			opt["weight"] = ""  # 只有小板写轻重（契约四第三轮补充）
 		out.append(opt)
 		if str(opt["kind"]) == KIND_WILD:
 			state["day_wild"] = true
@@ -68,7 +70,8 @@ static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
 	var money := RunEconomy.wild_money(int(state["day"]))
 	var loot_name := str(RunData.item(str(loot["id"])).get("name", ""))
 	return {"kind": KIND_WILD, "place": "板缝", "who": str(w["name"]), "name": str(w["name"]), "line": str(w.get("line", "")),
-		"reward": "压一场：%s、%d 块" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money}}
+		"reward": "压一场：%s、%d 块" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money},
+		"weight": RunFoes.wild_weight(state, w)}
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:

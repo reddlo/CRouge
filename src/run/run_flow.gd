@@ -12,7 +12,7 @@ const CAN := {
 	"pick": ["pick", "leave"],
 	"plank": ["lay", "leave"],
 	"wild": ["fight", "leave"] + ORGANIZE,
-	"rack": ["fight"] + ORGANIZE,
+	"rack": ["fight", "deliver"] + ORGANIZE,
 	"battle": ["next"],
 	"result": ["next", "retry"],
 	"night": ["next", "acquaint"] + ORGANIZE,
@@ -159,7 +159,7 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 		"wild":
 			return RunNight.wild(s, what)
 		"rack":
-			return RunNight.fight(s)
+			return RunNight.deliver_here(s, int(a.get("uid", 0))) if what == "deliver" else RunNight.fight(s)
 		"battle":
 			return RunNight.to_result(s)
 		"result":
@@ -253,6 +253,9 @@ static func end_step(s: Dictionary) -> void:
 		s["step"] = int(s["step"]) + 1
 		s["notes"].append("这一步去不成，算走过了")
 	if int(s["step"]) > int(RunEconomy.e("steps")):
+		if RunPeddler.due(s):
+			RunPeddler.enter(s)  # 这天一次摊都没进：傍晚前货郎路过，买完（或走开）再到傍晚前
+			return
 		RunNight.enter_rack(s)
 	else:
 		enter_map(s)
