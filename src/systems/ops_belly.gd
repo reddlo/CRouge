@@ -68,17 +68,17 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 	if hb.is_empty() or ib.is_empty():
 		return fail("物品表里找不到这件")
 	if int(host["uid"]) == int(inner["uid"]):
-		return fail("自己套不进自己肚里")
+		return fail("不能放进自己里面")
 	if bool(host.get("stuck", false)):
-		return fail("「%s」肚里长死了一件托付，装不了别的" % hb["name"])
+		return fail("「%s」里面有过期的委托，放不了别的" % hb["name"])
 	if int(ib["cells"]) >= int(hb["cells"]) and not bool(opts.get("nest_any_size", false)):
 		return fail("「%s」不比「%s」小，套不进去" % [ib["name"], hb["name"]])
 	if belly_busy(host, data):
-		return fail("「%s」肚里占着，先取出来" % hb["name"])
+		return fail("「%s」里面已经装着东西，先取出来" % hb["name"])
 	if str(hb.get("rain", "ring")) != "ring" and not shakes_self(hb):
-		return fail("「%s」自己不接满就响，套进去的永远轮不到" % hb["name"])
+		return fail("「%s」不靠装水触发，放进去的物品永远不会触发" % hb["name"])
 	if uses_belly(host, data) and not dent_free(host, data):
-		return fail("「%s」的肚子要攒东西，套不进去" % hb["name"])
+		return fail("「%s」里面要存东西，放不进去" % hb["name"])
 	var why := _inner_ok(inner, ib, data)
 	if why != "":
 		return fail(why)
@@ -103,13 +103,13 @@ static func shakes_self(def: Dictionary) -> bool:
 
 static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> String:
 	if inner.get("inner", null) is Dictionary or str(inner.get("quest", "")) != "":
-		return "「%s」肚里还有东西，只套一层" % ib["name"]
+		return "「%s」里面还装着东西，只能放一层" % ib["name"]
 	if has_part(inner):
-		return "「%s」换过件，认生，套不进别人肚里" % ib["name"]
+		return "「%s」装过配件，放不进别的物品里" % ib["name"]
 	if bool(inner.get("stuck", false)):
-		return "「%s」肚里长死了东西，套不进去" % ib["name"]
+		return "「%s」里面有过期的委托，放不进去" % ib["name"]
 	if str(ib.get("rain", "ring")) != "ring":
-		return "「%s」不接满就响，套进去白套" % ib["name"]
+		return "「%s」不靠装水触发，放进去也不会触发" % ib["name"]
 	var has_full := false
 	var only_belly := true
 	for ab in ib.get("abil", []):
@@ -120,20 +120,20 @@ static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> St
 			if not BELLY_ONLY.has(str(a.get("a", ""))):
 				only_belly = false
 	if not has_full:
-		return "「%s」接满不做事，套进去白套" % ib["name"]
+		return "「%s」触发时没有效果，放进去没用" % ib["name"]
 	if only_belly:
 		# 套着的东西往宿主肚里攒不了（宿主肚里就是它自己），接满只会攒、吞、放债、倒的整场一次不成（审查 规则层 7）
-		return "「%s」要用肚子，套进去白套" % ib["name"]
+		return "「%s」要用到里面的空间，放进去没用" % ib["name"]
 	return ""
 
 
 ## 取出：套着的那件回背囊。托付取不出来。
 static func take_out(host: Dictionary, data: Dictionary) -> Dictionary:
 	if str(host.get("quest", "")) != "":
-		return fail("托付取不出来，只能交给收件人")
+		return fail("委托取不出来，只能交给收件人")
 	var inner: Variant = host.get("inner", null)
 	if not inner is Dictionary:
-		return fail("「%s」肚里没套东西" % name_of(host, data))
+		return fail("「%s」里面没有东西" % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["inner"] = null
 	var back: Dictionary = inner.duplicate(true)
@@ -145,13 +145,13 @@ static func take_out(host: Dictionary, data: Dictionary) -> Dictionary:
 static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionary) -> Dictionary:
 	var q: Dictionary = data.get("quests", {}).get(quest_id, {})
 	if q.is_empty():
-		return fail("没有这件托付")
+		return fail("没有这个委托")
 	if bool(host.get("stuck", false)):
-		return fail("「%s」肚里长死了一件，装不了别的" % name_of(host, data))
+		return fail("「%s」里面有过期的委托，放不了别的" % name_of(host, data))
 	if str(host.get("quest", "")) != "" or (host.get("inner", null) is Dictionary and not bool(q.get("belly_free", false))):
-		return fail("「%s」肚里占着，先腾出来" % name_of(host, data))
+		return fail("「%s」里面已经装着东西，先腾出来" % name_of(host, data))
 	if uses_belly(host, data) and not dent_free(host, data):
-		return fail("「%s」的肚子要攒东西，放不下别人的" % name_of(host, data))
+		return fail("「%s」里面要存东西，放不下委托" % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = quest_id
 	out["quest_nights"] = 0
@@ -170,9 +170,9 @@ static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionar
 static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var qid := str(host.get("quest", ""))
 	if qid == "":
-		return fail("「%s」肚里没有托付" % name_of(host, data))
+		return fail("「%s」里面没有委托" % name_of(host, data))
 	if bool(host.get("stuck", false)):
-		return fail("过期了，长死在肚里，交不出去")
+		return fail("过期了，交不出去了")
 	var q: Dictionary = data["quests"][qid]
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = ""
@@ -194,7 +194,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 ## 过期：效果留着，从此不能升档、不能再装别的。收件人第二天来坐着，那是剧情线的事。
 static func expire(host: Dictionary, data: Dictionary) -> Dictionary:
 	if str(host.get("quest", "")) == "":
-		return fail("「%s」肚里没有托付" % name_of(host, data))
+		return fail("「%s」里面没有委托" % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["stuck"] = true
 	return done(out, [{"k": "长死", "uid": int(host["uid"]), "quest": str(host["quest"])}])

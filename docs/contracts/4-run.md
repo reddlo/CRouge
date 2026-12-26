@@ -28,7 +28,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
  "inner":null,"quest":"","dents":[],"nights":0,"beside":{"12":2},"flaw_off":false}
 ```
 
-`cell` 0 表示在背囊里。`mouth` `bottom` 是外来零件：`{"from":"物品编号","abil":0,"act":0}` 或 `{"part":"散装零件编号"}`。`inner` 是套着的物品（同样的结构）；`quest` 是肚里的托付；两者只能有一个。随机一律由 `seed` 加各自的计数器算出来，读档重来结果不变。
+`cell` 0 表示在背包里。`mouth` `bottom` 是外来配件（mouth 是触发配件、bottom 是效果配件）：`{"from":"物品编号","abil":0,"act":0}` 或 `{"part":"单个配件编号"}`。`inner` 是里面装着的物品（同样的结构）；`quest` 是肚里的托付；两者只能有一个。随机一律由 `seed` 加各自的计数器算出来，读档重来结果不变。
 
 ## 2. 画面数据
 
@@ -45,7 +45,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 
 ```json
 {"uid":7,"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方"],"secs":8,"fam":"晃",
- "lines":[{"on":"接满","do":"落方 82","to":"正下方","limit":""},{"on":"每两秒，若己方高着","do":"下一块 +13","to":"自己","limit":""}],
+ "lines":[{"on":"每 7 秒","do":"在下方放一个重 82 的方块","to":"","limit":""}],
  "star":{"tier":3,"text":"板子平着也算","on":false},"flavor":"越没人理，越有话说。",
  "belly":{"kind":"空","name":""},"dents":[{"id":"yan","name":"沿","text":"…"}],
  "patched":{"mouth":"","bottom":"半桶水"},"price":6,"sell":3,"twin":true}
@@ -54,15 +54,15 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 | phase | body |
 |---|---|
 | `handle` | 选提法：`options[{id,name,text,locked,unlock}]`、`rank`、`rank_max` |
-| `map` | `options[{i,kind:"摊子|事|小板",place,who,name,line,reward}]` 三个 |
-| `shop` | `who`、`line`（一句话）、`goods[{card,price,sold,lock}]` 五件、`reroll`、`parts[{id,name,slot,text,price}]`、`service`（换件、卸毛病，没有是 null） |
+| `map` | `options[{i,kind,place,who,name,line,reward}]` 三个；`kind` 的取值是编号，不给玩家看，三种分别是商店、事件、路边战斗 |
+| `shop` | `who`、`line`（一句话）、`goods[{card,price,sold,lock}]` 五件、`reroll`、`parts[{id,name,slot,text,price}]`、`service`（改装配件、修缺陷，没有是 null） |
 | `event` | `who`、`stage`、`lines[{who,text}]`、`choices[{i,text,marks[],ok,why}]`、`reply` |
 | `pick` | 挑一件或挑一处：`ask`、`options[…]`、`skip` |
-| `plank` | 三选一铺板材：`options[{id,name,text,seg}]`、`laid[…]` |
-| `wild` | 小板三选一或单个：`options[{i,name,line,shelf,loot[卡片],money}]` |
+| `plank` | 三选一铺木板：`options[{id,name,text,seg}]`、`laid[…]` |
+| `wild` | 路边战斗三选一或单个：`options[{i,name,line,shelf,loot[卡片],money}]` |
 | `rack` | 傍晚前整理：`foe{name,kind,origin,shelf,line}`、`warn[]` |
 | `battle` | `me`、`foe`、`opts`（直接喂 `Battle.run`） |
-| `result` | `winner`、`words[]`（三四句）、`timeline[{t,d}]`、`shares[{uid,name,n,rings}]`、`gain{}`、`can_retry` |
+| `result` | `winner`（胜利、失败）、`kind`、`gain{}`（拿到什么）、`lives`（还能输几次）。战后分析和重打一次都撤了（15 第五节），`retry` 不再出现在 `can` 里 |
 | `night` | 当天小结：`gains[]`、`events[]`、`tomorrow` |
 | `end` | `kind`（五个结局之一或高满三晚）、`stage`、`lines[]`、`pick[]`（吞哪件）、`stats{}` |
 
@@ -70,18 +70,18 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 
 剧情后果的动词表在 `data/story/verbs.json`。另加两个通用动词：
 
-- `{"away":{"item":"$x","days":2,"back":{…}}}`：这件物品离开架子 2 天，第 3 天清早回来，回来时做 `back` 里的事（扣钱、升一档、添一道凹痕、肚里多一样东西）。典当、代存、借走都用它。回来时没有空位就进背囊，背囊也满就在小结里让玩家挑。局结束前没回来的不算输赢。
-- `{"debt":{"money":6,"repay":8,"days":3}}`：先拿钱，到期清早扣。扣不起就从最外面那件的肚里长出一张欠条（占着肚子，还清才没）。同时只能欠一笔。
+- `{"away":{"item":"$x","days":2,"back":{…}}}`：这件物品离开架子 2 天，第 3 天清早回来，回来时做 `back` 里的事（扣金币、升一级、得到一个强化、肚里多一样东西）。典当、代存、借走都用它。回来时没有空位就进背囊，背囊也满就在小结里让玩家挑。局结束前没回来的不算输赢。
+- `{"debt":{"money":6,"repay":8,"days":3}}`：先拿钱，到期清早扣。扣不起就在最外面那件物品里面放一张欠条（占着里面的空间，还清才没）。同时只能欠一笔。
 
 状态里对应加 `away[]` 和 `debt`。
 
 ## 2.2 功能系统接进来的字段（只加）
 
-- 物品加 `stuck`：托付过期长死了，不能升档也不能再装别的。
-- 零件引用 `mouth` `bottom` `lining` 可以带 `"clean":true`：卸掉毛病以后的口。
-- 状态加 `loose[]`：拆下来还没装的口和底，最多放 6 个，摊子和整理架子时都能装；多出来的当场折钱。
-- `merge` 的事件带 `star`（这一合到了★档）和 `quest_moved`（托付跟去了哪件）。
-- 每晚之后依次调 `src/systems` 的 `after_night`、输了再调 `after_loss`，它们返回新的凹痕和要说的话。
+- 物品加 `stuck`：委托过期了，不能升级也不能再装别的。
+- 零件引用 `mouth` `bottom` `lining` 可以带 `"clean":true`：修好缺陷以后的触发配件。
+- 状态加 `loose[]`：拆下来还没装的配件，最多放 6 个，在商店和整理架子时都能装；多出来的当场卖掉换金币。
+- `merge` 的事件带 `star`（这一合到了 3 级）和 `quest_moved`（委托跟去了哪件）。
+- 每晚之后依次调 `src/systems` 的 `after_night`、输了再调 `after_loss`，它们返回新的强化和要说的话。
 - 一边的 `mods`：`foe_calls_need` 写到对手那边的 `calls_need`，`arms` 写到自己这边。
 
 ## 2.3 界面要的现成结果（骨架算好，界面不算规则）
@@ -90,28 +90,28 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 
 | 字段 | 样子 | 说明 |
 |---|---|---|
-| `shelf.live` | `[{cell,id,plank,lines,n}]` | `PhraseLive.side_cards` 原样，板材的 cell 是 -1、另带 `plank` 序号 |
+| `shelf.live` | `[{cell,id,plank,lines,n}]` | `PhraseLive.side_cards` 原样，木板的 cell 是 -1、另带 `plank` 序号 |
 | `rack` 的 `foe.live` | 同上 | 今晚那家的 |
 | `rack` 的 `foe.trick` | 一句话，没有就空字符串 | 来自 `data/foes` 的 `trick`，是玩家要不要重摆架子的依据 |
-| `top.money_pressure` | 整数 | 没花的钱今晚开场压多少，已含 20 块封顶 |
-| `top.arms` | `[1,2,3]` | 三段的倍数，有零件或弯法改了就跟着变 |
-| 物品卡片的 `flaw` | `{n,name,clause,off}` 或 null | 毛病：编号（对图标）、诨名、条款、卸掉以后会怎样（按这件的档次填好数）。已经卸掉的、还没教到毛病的那几天，给 null |
-| `quests` | `[{id,uid,name,from,want,gain,text,nights_left,ready}]` | 托付：谁托的、要什么、给什么、还剩几晚、现在能不能交；`text` 是「放在肚里会怎样」，从托付表原文带出 |
+| `top.money_pressure` | 整数 | 剩余金币开局增加多少重量，已含 20 金币封顶 |
+| `top.arms` | `[1,2,3]` | 三段的倍数，有配件或起始能力改了就跟着变 |
+| 物品卡片的 `flaw` | `{n,name,clause,off}` 或 null | 缺陷：编号（对图标）、名字、条款、修好以后会怎样（按这件的等级填好数）。已经修掉的、还没教到毛病的那几天，给 null |
+| `quests` | `[{id,uid,name,from,want,gain,text,nights_left,ready}]` | 委托：谁托的、要什么、给什么、还剩几晚、现在能不能交；`text` 是「放在物品里面会怎样」，从托付表原文带出 |
 
 预览是第三个纯函数，`act` 之前问一声，不改状态：
 
 ```gdscript
 static func preview(state: Dictionary, action: Dictionary) -> Dictionary
-# {"ok","error","cards":[{"cell","id","plank","now":{lines,n},"after":{lines,n}}],"drops":[被顶掉的板材或口底的名字],"money":花完剩多少}
+# {"ok","error","cards":[{"cell","id","plank","now":{lines,n},"after":{lines,n}}],"drops":[被顶掉的木板或配件的名字],"money":花完剩多少}
 ```
 
 `action` 和 `act` 收的是同一种。只列数字或字句变了的那几张卡，新上架的 `now` 是 null，下架的 `after` 是 null。`act` 不成立的动作 `preview` 也返回 `ok=false` 和同一句 `error`。鼠标停上去就会问，一次要在 10 毫秒内。
 
-补充：物品卡片（架上、背囊、摊上的货、战利品）都带 `partners`（能和它合的 uid 数组，没有就空数组），界面不自己判断同名同档。`preview` 的 `cards` 每行加 `where`：`shelf` 或 `bag`；只动背囊的合档也要给出合出来那件的 `after`（按它在背囊里的静态卡算）。
+补充：物品卡片（架上、背包、商店里的货、战利品）都带 `partners`（能和它合的 uid 数组，没有就空数组），界面不自己判断同名同档。`preview` 的 `cards` 每行加 `where`：`shelf` 或 `bag`；只动背囊的合档也要给出合出来那件的 `after`（按它在背囊里的静态卡算）。
 
-补充：物品卡片的 `patched.mouth`、`patched.lining`、`patched.bottom` 是 `{name,text}` 或 null，`belly` 是 `{name,text,kind}` 或 null（kind：套、托付、攒），`text` 写它现在给这件带来什么，用引擎同一个出口的说法。没有上架的卡（摊上的货、背囊、战利品、对手缺格的）一律走 `Phrase.card_of`，说法和 `terms` 跟架上的实算卡一致，不许再用物品表里手写的 `text`。
+补充：物品卡片的 `patched.mouth`、`patched.lining`、`patched.bottom` 是 `{name,text}` 或 null，`belly` 是 `{name,text,kind}` 或 null（kind 是编号：套＝里面装着物品、托付＝委托、攒＝存着的东西），`text` 写它现在给这件带来什么，用引擎同一个出口的说法。没有上架的卡（摊上的货、背囊、战利品、对手缺格的）一律走 `Phrase.card_of`，说法和 `terms` 跟架上的实算卡一致，不许再用物品表里手写的 `text`。
 
-补充：`top.news` 是 `[{who,text}]`，放这次动作以后要告诉玩家的话：第二天的回话、还债、折钱、东西回来、借的还回去、第五族开了。旁白的 `who` 是空串。只放给玩家看的话，不放命令行用语，不重复本页已经写着的。骨架存在状态里，直到收到动作 `{"do":"news_read"}` 才清，存读档不丢。界面切完画面以后逐条摆出来，看过一条点一下，全看完发 `news_read`。交托付那页的 `reply_more`（收的人其余的话）和 `gain`（拿到什么）是 `body` 里的字段，界面必须画。
+补充：`top.news` 是 `[{who,text}]`，放这次动作以后要告诉玩家的话：第二天的回话、还债、卖掉换金币、东西回来、借的还回去、商店里多了一类物品。旁白的 `who` 是空串。只放给玩家看的话，不放命令行用语，不重复本页已经写着的。骨架存在状态里，直到收到动作 `{"do":"news_read"}` 才清，存读档不丢。界面切完画面以后逐条摆出来，看过一条点一下，全看完发 `news_read`。交托付那页的 `reply_more`（收的人其余的话）和 `gain`（拿到什么）是 `body` 里的字段，界面必须画。
 
 补充（2026-12-26）：`top.news` 每条还带 `kind`：`now` 是这次动作当场的得失（得了、卖了、折了、合成了；借来的那件字里带「只借今晚」），界面写在本页回话下面，不弹；`later` 是隔了时间才发生的（第二天的回话、还债、东西回来、借的还回去、第五族开了），界面弹出来。`now` 的条目不等 `news_read`，下一次 act 就丢；`later` 的留到 `news_read`。
 
@@ -120,13 +120,13 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 | 字段 / 动作 | 样子 | 说明 |
 |---|---|---|
 | `top.opens` | `{"merge":"第二天开","nest":"第三天开",…}` | 第一局还没放开的东西各写一句「第几天开」，已开的不列；第二局起是空字典。界面在卡上那一格、拖过去不成时都写这句（14 第三节） |
-| 物品卡片的 `belly_lock` | 字符串或 null | 肚子还没开时写「第三天开」，开了是 null |
+| 物品卡片的 `belly_lock` | 字符串或 null | 「放进去」还没开时写「第三天开」，开了是 null |
 | `top.morning` | null 或 `{"title","items":[{what,name,line,try_uid,try_text}]}` | 清早那一屏（14 第 9 条）：这天新开了什么、一句话、对着哪件能马上试（`try_uid` 为 0 是没有现成能试的）。存在状态里，界面看完发 `{"do":"morning_read"}` 才清，存读档不丢 |
-| `top.money_note` | 字符串 | 手里的钱超过能压板的封顶时写「44 块只算 20 块」，没超是空串 |
-| `map` 的 `options[].weight` | `"轻"`、`"差不多"`、`"沉"` 或空串 | 小板野物比当晚住户轻还是沉（按模拟台量的胜率分三档），别的去处是空串 |
-| `rack` 的 `deliver` | `[{uid,quest,name,to}]` | 今晚的对手就是收件人时，能当面交的托付；没有是空数组。动作 `{"do":"deliver","uid":7}` 进交货那页，走完收的人的话回到傍晚前，战斗不变（14 第 17 条） |
-| 路过的货郎 | `shop` 的 body 加 `peddler:true` | 这天一次摊都没进的，傍晚前先进一页：三件货，按当天的价和档，`reroll` 是 null（不能重看），`leave` 以后才到傍晚前（14 第四节）。随机走单独的 `peddler` 流 |
-| `quests[].gain` | 字符串 | 写实给的总数（底钱加剧情另给的），和交到时真拿到的一样（14 第 12 条） |
+| `top.money_note` | 字符串 | 手里的金币超过开局能加重量的封顶时写「44 金币只算 20 金币」，没超是空串 |
+| `map` 的 `options[].weight` | `"轻"`、`"差不多"`、`"沉"` 或空串 | 路边战斗比当晚的对手轻还是沉（按模拟台量的胜率分三档），别的去处是空串 |
+| `rack` 的 `deliver` | `[{uid,quest,name,to}]` | 今晚的对手就是收件人时，能当面交的委托；没有是空数组。动作 `{"do":"deliver","uid":7}` 进交货那页，走完收的人的话回到傍晚前，战斗不变（14 第 17 条） |
+| 路过的货郎 | `shop` 的 body 加 `peddler:true` | 这天一次商店都没进的，傍晚前先进一页：三件货，按当天的价格和等级，`reroll` 是 null（不能重看），`leave` 以后才到傍晚前（14 第四节）。随机走单独的 `peddler` 流 |
+| `quests[].gain` | 字符串 | 写实给的金币总数（底钱加剧情另给的），和交到时真拿到的一样（14 第 12 条） |
 
 ## 3. 存档
 

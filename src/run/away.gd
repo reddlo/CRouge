@@ -45,7 +45,7 @@ static func borrow(state: Dictionary, money: int, repay: int, days: int) -> void
 		return
 	state["money"] = int(state["money"]) + money
 	state["debt"] = {"repay": repay, "due": int(state["day"]) + days, "iou": 0}
-	state["notes"].append("借了 %d 块，第%s天早上还 %d" % [money, RunEvents.count_words(int(state["day"]) + days), repay])
+	state["notes"].append("借了 %d 金币，第%s天早上还 %d 金币" % [money, RunEvents.count_words(int(state["day"]) + days), repay])
 
 
 ## 每天清早：到期的东西回来，到期的债扣钱；扣不起，最外面那件肚里长出一张欠条，还清才没。
@@ -109,7 +109,7 @@ static func _forfeit(state: Dictionary, a: Dictionary, name: String, cost: int) 
 	var kept: Array = state.get("kept_by", [])
 	kept.append({"to": to, "item": a["item"]})
 	state["kept_by"] = kept
-	state["notes"].append("%s要 %d 块才放%s回来，你掏不出，%s归了它" % [to, cost, name, name])
+	state["notes"].append("%s要 %d 金币才放%s回来，你付不起，%s归它了" % [to, cost, name, name])
 
 
 ## 回来：先放回架上或背囊；都满就折钱，肚里套着的那件另外还你（审查二 骨架 8）。
@@ -120,7 +120,7 @@ static func _place_back(state: Dictionary, h: Dictionary, name: String) -> void:
 	var inner: Variant = h.get("inner")
 	h["inner"] = null
 	state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-	state["notes"].append("%s回来了，可没地方放，折成了 %d 块" % [name, RunEconomy.sell_value(h)])
+	state["notes"].append("%s回来了，但没地方放，卖了 %d 金币" % [name, RunEconomy.sell_value(h)])
 	if inner is Dictionary:
 		var out: Dictionary = inner.duplicate(true)
 		if int(out.get("uid", 0)) <= 0:
@@ -145,7 +145,7 @@ static func _debt(state: Dictionary, day: int) -> void:
 	if int(state["money"]) >= repay:
 		state["money"] = int(state["money"]) - repay
 		_clear(state)
-		state["notes"].append("还了 %d 块债" % repay)
+		state["notes"].append("还了 %d 金币的债" % repay)
 		return
 	if int(d.get("iou", 0)) == 0:
 		var out := RunShelf.outermost(state)
@@ -153,7 +153,7 @@ static func _debt(state: Dictionary, day: int) -> void:
 			out["quest"] = "qiantiao_iou"
 			d["iou"] = int(out["uid"])
 			state["flags"]["挨个儿.欠条长了"] = true
-			state["notes"].append("还不起 %d 块，%s肚里长出一张欠条" % [repay, RunData.item(str(out["id"]))["name"]])
+			state["notes"].append("还不起 %d 金币，%s里面多了一张欠条" % [repay, RunData.item(str(out["id"]))["name"]])
 			RunLater.fire(state, "debt_grown")
 
 
@@ -177,7 +177,7 @@ static func repay(state: Dictionary, uid: int) -> void:
 	state["spent"] = int(state.get("spent", 0)) + m
 	state["spent_total"] = int(state.get("spent_total", 0)) + m
 	_clear(state)
-	state["notes"].append("还了 %d 块债" % m)
+	state["notes"].append("还了 %d 金币的债" % m)
 
 
 static func _clear(state: Dictionary) -> void:

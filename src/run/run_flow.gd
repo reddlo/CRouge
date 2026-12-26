@@ -221,7 +221,7 @@ static func _morning_body(s: Dictionary) -> void:
 			if bool(h.get("tonight_only", false)):
 				s["notes"].append("%s还回去了" % RunData.item(str(h["id"])).get("name", ""))
 			elif h.get("inner") is Dictionary and bool(h["inner"].get("tonight_only", false)):
-				s["notes"].append("%s肚里那件%s还回去了" % [RunData.item(str(h["id"])).get("name", ""), RunData.item(str(h["inner"]["id"])).get("name", "")])
+				s["notes"].append("%s里面的%s还回去了" % [RunData.item(str(h["id"])).get("name", ""), RunData.item(str(h["inner"]["id"])).get("name", "")])
 				h["inner"] = null  # 借来的东西套在肚里也一起收走
 		s[where] = s[where].filter(func(h): return not bool(h.get("tonight_only", false)))
 	s["switches"] = s["switches"].filter(func(w): return str(w["span"]) != "tonight")

@@ -33,7 +33,7 @@ static func stall_open(s: Dictionary, who: String) -> String:
 		if b.get("when") is Dictionary and not _read(s, str(b["text"])):
 			var seen := _when(s, b["when"])
 			if seen != "":
-				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s))
+				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷")
 				return _mark(s, fill_text(t))
 	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", [])
 	for o in arr:
@@ -115,7 +115,7 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
 		"flaw_nick":
 			var nick := _flaw_nick(s)
-			return nick if nick != "毛病" else null
+			return nick if nick != "" else null
 		"foe":
 			var tn: Dictionary = s.get("tonight", {})
 			return str(tn["name"]) if str(tn.get("name", "")) != "" else null
@@ -237,14 +237,23 @@ static func money_note(s: Dictionary) -> String:
 	var r := RunData.rules()
 	var m := mini(int(s["money"]), int(r.get("money_max", 20)))
 	var w := m * int(r.get("money_w", 4))
-	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+	return str(opening().get("money_note", "剩余 {money} 金币：开局增加 {weight} 重量")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+
+
+## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
+const FAM_NAMES := {"滚": "滚球", "摞": "堆叠", "粘": "泥巴", "顶": "气泡", "溢": "快进", "憋": "蓄力", "套": "套娃",
+	"捎": "跑腿", "攒": "存钱", "晃": "摇摆", "捞": "打捞"}
+
+
+static func fam_name(fam: String) -> String:
+	return str(FAM_NAMES.get(fam, fam))
 
 
 ## 钱超过能压板的封顶时写明：「44 块只算 20 块」；没超是空串（14 第四节）。
 static func money_cap_note(s: Dictionary) -> String:
 	var cap := int(RunData.rules().get("money_max", 20))
 	var m := int(s.get("money", 0))
-	return "%d 块只算 %d 块" % [m, cap] if m > cap else ""
+	return "%d 金币只算 %d 金币" % [m, cap] if m > cap else ""
 
 
 ## 功能系统数据里的说明带 {n} {pct} 这类空：能算的算出来，算不出的写「一些」（11 第 1 节）。
@@ -286,5 +295,5 @@ static func _flaw_nick(s: Dictionary) -> String:
 		if n > 0 and not bool(h.get("flaw_off", false)):
 			for f in table:
 				if int(f["n"]) == n:
-					return str(f.get("nick", f.get("name", "毛病")))
-	return "毛病"
+					return str(f.get("nick", f.get("name", "")))
+	return ""

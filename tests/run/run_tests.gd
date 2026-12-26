@@ -124,7 +124,7 @@ func t_merge() -> void:
 	if r["ok"]:
 		var h := RunShelf.get_item(r["state"], 1)
 		ok(int(h["tier"]) == 1 and r["state"]["shelf"].size() == 1, "合成高一档，少一件")
-		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "闷", "凹痕带过来")
+		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "先下雨", "凹痕带过来")
 	s["day"] = 1
 	ok(not RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})["ok"], "第一天不能合")
 
@@ -226,7 +226,7 @@ func t_quest() -> void:
 	s["day"] = 3
 	ok(RunVerbs.quest_in(s, 1, 1) == "", "托付塞进空肚")
 	ok(str(RunShelf.get_item(s, 1)["quest"]) != "" and s["quests"].size() == 1, "记下托付")
-	ok(RunVerbs.quest_in(s, 1, 2).contains("占着"), "肚里有了就塞不进")
+	ok(RunVerbs.quest_in(s, 1, 2).contains("装着"), "肚里有了就塞不进")
 	var side := RunFoes.my_side(s)
 	ok(bool(side["items"][0].get("nailed", false)), "一包长钉在肚里：块钉住")
 	var m := int(s["money"])
@@ -373,7 +373,7 @@ func t_teach() -> void:
 			ok(not tags.contains("软") and not tags.contains("气"), "第一局头两天货里只出方和圆：%s" % g["id"])
 	s3["day"] = 8
 	var w := RunWarn.hints(s3, RunFoes.tonight(s3))
-	ok(w.any(func(x): return str(x).contains("先崩钉子")), "第八晚有钉子的提醒")
+	ok(w.any(func(x): return str(x).contains("先把钉子压断")), "第八晚有钉子的提醒")
 
 
 func t_planks() -> void:
@@ -394,7 +394,7 @@ func t_planks() -> void:
 	var segs := RunPlanks.segs_of("zhenban")
 	if segs.has(1):
 		var r1 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1})
-		ok(not r1["ok"] and str(r1["error"]).contains("铺满"), "一段至多两块")
+		ok(not r1["ok"] and str(r1["error"]).contains("已经铺了两块"), "一段至多两块")
 		var j := 0 if RunPlanks.segs_of("kanban").has(3) else 1
 		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": j})
 		ok(r2["ok"] and r2["state"]["plank_spare"].size() == 1 and str(r2["state"]["phase"]) == "plank", "换下来的留着挪段")
@@ -549,7 +549,7 @@ func t_round3() -> void:
 	RunShelf.place_new(s1, RunShelf.new_item(s1, "gundan", 0))
 	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
 	ok(not r1["ok"] and r1["error"] == "第二天开", "第一天拖同名件：第二天开")
-	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档第二天开", "架上有同名同档就提示合档第二天开")
+	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合成升级第二天开", "架上有同名同档就提示合成升级第二天开")
 	# 门槛那场：剧情线拆成两段，架上有门槛出 tutorial_menkan，没有出 tutorial_menkan_plain
 	var s2 := RunFlow.new_run(3, "plain", 0, {})
 	s2["day"] = 3

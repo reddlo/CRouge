@@ -186,10 +186,10 @@ static func missing_items() -> Array:
 			for day in w.get("by_day", {}):
 				for u in w["by_day"][day]:
 					if not RunData.items().has(str(u.get("id", ""))):
-						out.append("野物 %s 第 %s 天：%s" % [w.get("id", ""), day, u.get("id", "")])
+						out.append("路边战斗 %s 第 %s 天：%s" % [w.get("id", ""), day, u.get("id", "")])
 			for u in w.get("loot", []):
 				if not RunData.items().has(str(u.get("id", ""))):
-					out.append("野物 %s 战利品：%s" % [w.get("id", ""), u.get("id", "")])
+					out.append("路边战斗 %s 战利品：%s" % [w.get("id", ""), u.get("id", "")])
 	return out
 
 
@@ -291,11 +291,11 @@ static func pick_wild(state: Dictionary, avoid: Array = []) -> Dictionary:
 static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	if w.get("by_day", {}).has(str(day)):
-		return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)], day)),
+		return {"name": w["name"], "kind": "野物", "origin": "路边战斗", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)], day)),
 			"line": str(w.get("line", "")), "trick": str(w.get("trick", ""))}
 	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
 	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))
-	return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
+	return {"name": w["name"], "kind": "野物", "origin": "路边战斗", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
 
 
 ## 我这一边：功能系统（Assemble）拼好每件，再拨场面给的开关；mods 里 arms 写到自己，foe_calls_need 留给对面。

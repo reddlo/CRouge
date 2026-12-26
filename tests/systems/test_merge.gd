@@ -24,7 +24,7 @@ func test_merge_refusals(t) -> void:
 	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "menkan")), "不是同一样", "不同名")
 	t.refused(S.merge(H.hand(1, "gundan", 0), H.hand(2, "gundan", 1)), "壁厚", "不同档")
 	t.refused(S.merge(H.hand(1, "gundan", 3), H.hand(2, "gundan", 3)), "最沉", "到顶")
-	t.refused(S.merge(H.hand(1, "gundan", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "长死", "长死的不升")
+	t.refused(S.merge(H.hand(1, "gundan", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "过期", "长死的不升")
 	t.refused(S.merge(H.hand(1, "gundan"), H.hand(1, "gundan")), "同一件", "自己合自己")
 
 
@@ -36,9 +36,9 @@ func test_merge_parts(t) -> void:
 	t.eq(r["item"]["lining"], "c01", "b 的衬带过来")
 	t.eq(r["item"]["mouth"], {"part": "k01"}, "a 的口留着")
 	var c := H.hand(3, "niwanzi", 0, 0, {"mouth": {"part": "k02"}})
-	t.refused(S.merge(a, c), "口不一样", "同一处不同零件不合")
+	t.refused(S.merge(a, c), "触发配件不一样", "同一处不同零件不合")
 	var d := H.hand(4, "niwanzi", 0, 0, {"bottom": {"part": "d01"}})
-	t.refused(S.merge(a, d), "不是它了", "合完口底都是外来的不合")
+	t.refused(S.merge(a, d), "不能都换掉", "合完口底都是外来的不合")
 
 
 func test_merge_dents_cap(t) -> void:
@@ -55,7 +55,7 @@ func test_merge_dents_cap(t) -> void:
 func test_merge_belly(t) -> void:
 	var a := H.hand(1, "shiniezi", 0, 1, {"inner": H.hand(9, "gundan", 0, 0)})
 	var b := H.hand(2, "shiniezi", 0, 0, {"quest": "man"})
-	t.refused(S.merge(a, b), "都占着", "两个肚子都有东西")
+	t.refused(S.merge(a, b), "都装着", "两个肚子都有东西")
 	var r := S.merge(H.hand(1, "shiniezi"), b)
 	t.eq(r["item"]["quest"], "man", "托付跟到留下的那件")
 	t.eq(r["events"][0]["quest_moved"], 2, "报出托付换了宿主")

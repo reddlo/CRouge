@@ -5,7 +5,7 @@ extends RefCounted
 
 const D := preload("res://src/systems/sys_data.gd")
 
-const SEG_NAME := {1: "近段", 2: "中段", 3: "梢段"}
+const SEG_NAME := {1: "内侧", 2: "中间", 3: "外侧"}
 
 
 ## 铺好的板材 [{id, seg}] → 战斗阵容里的 [{id, seg, tier, def}]。认不得的跳过并报错。
@@ -58,9 +58,9 @@ static func side_mods(planks: Array, data: Dictionary) -> Dictionary:
 static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, replace: String = "") -> Dictionary:
 	var row: Dictionary = data.get("planks", {}).get(plank_id, {})
 	if row.is_empty():
-		return {"ok": false, "error": "没有这块板材"}
+		return {"ok": false, "error": "没有这块木板"}
 	if seg < 1 or seg > 3:
-		return {"ok": false, "error": "板材只能铺在近段、中段、梢段"}
+		return {"ok": false, "error": "木板只能铺在内侧、中间、外侧"}
 	var why := seg_why(row, seg)
 	if why != "":
 		return {"ok": false, "error": why}

@@ -19,11 +19,11 @@ static func cap_of(data: Dictionary, opts: Dictionary) -> int:
 ## 加一道痕。满了：replace 写要挤掉的那道的编号；replace 为空就报错让玩家挑。
 static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not data.get("dents", {}).has(str(ref.get("id", ""))):
-		return {"ok": false, "error": "没有这种凹痕"}
+		return {"ok": false, "error": "没有这种强化"}
 	var dents: Array = hand.get("dents", []).duplicate(true)
 	for d in dents:
 		if _key(d) == _key(ref):
-			return {"ok": false, "error": "这道痕它已经有了"}
+			return {"ok": false, "error": "它已经有这个强化了"}
 	var gone := ""
 	if dents.size() >= cap_of(data, opts):
 		var at := -1
@@ -40,7 +40,7 @@ static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: D
 	out["dents"] = dents
 	var why: String = preload("res://src/systems/ops_parts.gd").check_item(out, data)
 	if why != "":
-		return {"ok": false, "error": "这道痕留不下：" + why}
+		return {"ok": false, "error": "这个强化加不上：" + why}
 	var ev := {"k": "凹痕", "uid": int(hand.get("uid", 0)), "dent": str(ref["id"])}
 	if gone != "":
 		ev["gone"] = gone

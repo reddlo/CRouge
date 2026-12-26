@@ -521,5 +521,5 @@ def check_terms(story, rep, load):
         gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
     rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
     check_term_numbers(terms, rules, rep)
-    if len(terms) > 30:
-        rep.errs.append(f"terms: 关键词 {len(terms)} 个，要压到 30 个以内（15-plain-text 第三节）")
+    if len(terms) > 32:
+        rep.errs.append(f"terms: 关键词 {len(terms)} 个，要压到 32 个以内（15-plain-text 第三节，统筹 12-27 放到 32）")

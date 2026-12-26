@@ -6,7 +6,7 @@ static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
 	if not RunRules.unlocked(s, "merge") and _has_twins(s):
-		v["shelf"]["merge_hint"] = "合档" + RunRules.lock_text(s, "merge")
+		v["shelf"]["merge_hint"] = "合成升级" + RunRules.lock_text(s, "merge")
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
@@ -16,6 +16,7 @@ static func build(s: Dictionary) -> Dictionary:
 				if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
 					c["terms"] = lc.get("terms", [])
 					c["lines"] = lc.get("lines", c["lines"])  # 架上的卡用实算那一份，和 live 同一句
+					c["says"] = lc.get("says", c.get("says", []))
 		v["top"]["arms"] = side.get("arms", [1, 2, 3])
 	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:
@@ -340,7 +341,7 @@ static func quests(s: Dictionary) -> Array:
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
-			"want": to, "gain": "%d 块，留一道「%s」" % [RunVerbs.total_pay(q), dent["name"]],
+			"want": to, "gain": ("%d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "%d 金币" % RunVerbs.total_pay(q),
 			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
 	return out
 
@@ -364,7 +365,7 @@ static func _has_twins(s: Dictionary) -> bool:
 ## 近段、中段、梢段的倍数按当前的臂生成（弯法、板材会改），不写死 ×1 ×2 ×3。
 static func _seg_labels(s: Dictionary) -> Array:
 	var arms: Array = RunFoes.my_side(s).get("arms", RunRules.arms(s)) if int(s.get("day", 0)) > 0 else RunRules.arms(s)
-	var names := ["近段", "中段", "梢段"]
+	var names := ["内侧", "中间", "外侧"]
 	var out: Array = []
 	for k in 3:
 		out.append("%s ×%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])

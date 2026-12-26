@@ -146,7 +146,7 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			var q := RunQuests.by_n(int(nxt["quest"]))
 			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
-			s["now"] = {"kind": "pick", "ask": "挑一件肚空着的，塞进%s" % q.get("name", "托付"), "pick_kind": "item",
+			s["now"] = {"kind": "pick", "ask": "挑一件里面空着的物品，放进%s" % q.get("name", "委托"), "pick_kind": "item",
 				"options": opts, "skip": true, "then": nxt, "after": rest}
 		"plank":
 			enter_plank(s, false, rest)
@@ -203,7 +203,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		_due_from_story(s, int(opts[i]), int(then["quest"]))
 		if then.get("defer") is Dictionary:
 			RunEvents.run_deferred(s, then["defer"])
-		s["notes"].append("%s收进了肚里" % RunQuests.by_n(int(then["quest"])).get("name", ""))
+		s["notes"].append("%s放进去了" % RunQuests.by_n(int(then["quest"])).get("name", ""))
 		if then.get("reply") is Dictionary:
 			# 挑完了才轮到对方说话（13 第 12 条）
 			var rest: Array = now.get("after", [])
@@ -257,6 +257,6 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 			return RunSys.take_out(s, int(a.get("uid", 0)))
 		"swap_part":
 			if a.has("from") and str(s["phase"]) != "shop":
-				return "拿整件换只在倒倒的摊上办"
+				return "用整件物品换配件，只能在倒倒的商店"
 			return RunDao.swap(s, a)
 	return "现在不能这样"

@@ -3,10 +3,10 @@ class_name RunMorning
 ## 存在状态的 morning 里，界面看完发 {"do":"morning_read"} 才清（契约四第三轮补充）。
 
 const LINES := {
-	"merge": ["合档", "同名同档的两件放到一起，合成高一档的一件。"],
-	"nest": ["肚子", "小件能装进大件的肚里，托付也装在这儿。"],
-	"plank": ["板材", "清早挑一块铺在板上，压的时候整场都在。"],
-	"lining": ["衬", "衬垫进一件的肚底，改它接水的样子。"],
+	"merge": ["合成升级", "两件相同的物品放到一起，合成高一级的一件。"],
+	"nest": ["放进去", "大物品里面可以放一件小物品，委托也放在这里。"],
+	"plank": ["木板", "早上挑一块铺在跷跷板上，整局有效。"],
+	"lining": ["加成配件", "装在物品上，改变它的效果。"],
 }
 
 
@@ -21,8 +21,9 @@ static func build(s: Dictionary) -> Variant:
 	if str(s.get("fam5", "")) != "" and not bool(s.get("fam5_told", false)):
 		s["fam5_told"] = true
 		var f5: Dictionary = _topic("fam5")
-		items.append({"what": "fam5", "name": str(s["fam5"]), "who": str(f5.get("who", "")),
-			"line": str(f5.get("text", "以后摊上会多出：{fam}")).replace("{fam}", str(s["fam5"])),
+		var fn := RunWords.fam_name(str(s["fam5"]))
+		items.append({"what": "fam5", "name": fn, "who": str(f5.get("who", "")),
+			"line": str(f5.get("text", "以后商店里会多出：{fam}")).replace("{fam}", fn),
 			"pic": str(f5.get("pic", "")), "try_uid": 0, "try_text": str(f5.get("try", ""))})
 	if items.is_empty():
 		return null
@@ -49,7 +50,7 @@ static func _item(s: Dictionary, what: String) -> Dictionary:
 				for small in s["shelf"] + s["bag"]:
 					if int(small["uid"]) != int(host["uid"]) and RunShelf.cells_of(small) < RunShelf.cells_of(host):
 						out["try_uid"] = int(host["uid"])
-						out["try_text"] = out["try_text"] if out["try_text"] != "" else "把%s拖进%s肚里试试" % [_name(small), _name(host)]
+						out["try_text"] = out["try_text"] if out["try_text"] != "" else "把%s拖进%s里试试" % [_name(small), _name(host)]
 						return out
 	return out
 

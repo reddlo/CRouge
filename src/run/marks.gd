@@ -1,101 +1,232 @@
 class_name RunMarks
-## 选项右边的小标签（06 第 7.2 节）：由后果生成，写手不手写。不预告故事结果，「不出标签」的动词不出。
+## 选项后面那句「选了会怎样」（data/story/verbs.json 的 label，主人 12-26：写清选了会怎样）。
+## 由后果生成，写手不手写；填真名字真数字，缺哪个就整条不出。一项里动词多的只写两条，先得失后影响；
+## 什么都不动的写（没有奖励），只改剧情的写（会影响之后的剧情）；不写「有变化」这类空话。用词照 docs/design/15-plain-text.md。
 
-const SWITCH_CN := {"flat": "块重 %s", "pct": "块重 %s%%", "belly": "肚里压着，块重 %s%%", "plank": "板上块重 %s%%",
-	"speed": "快 %s%%", "start_water": "开场就有水", "tags": "多了标签", "nailed": "落的块钉住", "split": "每块分两份落",
-	"calls_need": "要数 %s 声", "call_ticks": "一声 %s 拍", "nails": "钉子 %s 根", "arms": "臂改了", "money": "没花的钱"}
+## 得失类：钱和东西进出。排在前面。
+const GAIN_LOSS := ["money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
+	"gain_plank", "debt", "repay", "recall", "away"]
+const MAX_MARKS := 2
+const NONE := "（没有奖励）"
+const STORY := "（会影响之后的剧情）"
+## 这几个动词不出字，但会改变后面的剧情：一项里只有它们时写 STORY。
+const STORY_VERBS := ["flag", "unflag", "help", "place", "later", "flag_ever"]
+
+## 标签开关写成真效果。
+const TAG_CN := {"沿": "有挡板，圆球滚到这里会停", "尖": "放的块会先戳破气泡", "滑": "不会被减速", "招": "会被对方优先选中",
+	"软": "放的块变成泥巴", "圆": "放的块变成圆球", "方": "放的块变成方块", "气": "改成放气泡"}
+## 商店开关写成真效果（{who}的店……）。
+const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "可以免费刷新 %d 次", "goods": "多摆 %d 件物品",
+	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "会给你留着同名的物品"}
 
 
+## 一个选项的几句：先得失后影响，至多两句；全都不出时，会改后面剧情的写（会影响之后的剧情），否则（没有奖励）。
+static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Array = []) -> Array:
+	var gains: Array = []
+	var others: Array = []
+	var story := not later.is_empty()
+	for v in now:
+		if not v is Dictionary or v.is_empty():
+			continue
+		if STORY_VERBS.has(str(v.keys()[0])):
+			story = true
+		var m := of(state, v, bind)
+		if m == "":
+			continue
+		if GAIN_LOSS.has(str(v.keys()[0])):
+			gains.append(m)
+		else:
+			others.append(m)
+	var out: Array = (gains + others).slice(0, MAX_MARKS)
+	if not out.is_empty():
+		return out
+	return [STORY] if story else [NONE]
+
+
+## 一个后果一句，带括号；不出或缺数据返回空串。
 static func of(state: Dictionary, v: Dictionary, bind: Dictionary) -> String:
-	var k := str(v.keys()[0])
-	var x: Variant = v[k]
+	var t := _text(state, str(v.keys()[0]), v[v.keys()[0]], bind)
+	return "（%s）" % t if t != "" else ""
+
+
+static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) -> String:
 	match k:
 		"money":
-			return "块 %s%d" % ["+" if int(x) > 0 else "−", absi(int(x))]
+			return ("得 %d 金币" if int(x) > 0 else "花 %d 金币") % absi(int(x)) if int(x) != 0 else ""
 		"gain_item":
+			if x is Dictionary and bool(x.get("tonight_only", false)):
+				return "只借今晚，明早归还"
 			var size: Variant = x.get("size", null) if x is Dictionary else null
-			return "空格 ← 一件%s" % ("%d格的" % int(size) if size != null else "")
+			return "得到一件%s物品" % ("%d 格的" % int(size) if size != null else "")
 		"lose_item":
-			return "%s·整件" % _n(state, bind, x)
+			return _with(_n(state, bind, x), "交出%s")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
-			var into := "挑一件·肚空着的" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"]) + "·肚"
-			return "%s ← %s" % [into, q.get("name", "托付")]
+			var into := "一件物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
+			return "接下委托「%s」，放进%s里" % [q.get("name", ""), into] if str(q.get("name", "")) != "" and into != "" else ""
 		"quest_give":
-			return "肚 → %s" % RunQuests.resolve(x).get("name", "托付")
+			return _with(str(RunQuests.resolve(x).get("name", "")), "交出委托「%s」")
 		"take_out":
-			return "%s·肚 → %s" % [_n(state, bind, x), _inner(state, bind, x)]
+			var nm := _n(state, bind, x)
+			var inner := _inner(state, bind, x)
+			return "把%s从%s里拿出来" % [inner, nm] if nm != "" and inner != "" else ""
 		"nest":
-			return "%s·肚 ← %s" % [_n(state, bind, x["into"]), _n(state, bind, x["uid"])]
+			var a := _n(state, bind, x.get("uid", ""))
+			var b := _n(state, bind, x.get("into", ""))
+			return "把%s放进%s里" % [a, b] if a != "" and b != "" else ""
 		"tier_up":
-			return "%s·壁：升一档" % _n(state, bind, x)
+			return _with(_n(state, bind, x), "%s升一级")
 		"dent":
-			return "%s·痕 ← %s" % [_n(state, bind, x["who"]), x.get("dent", x.get("id", ""))]
+			var who := _n(state, bind, x.get("who", ""))
+			var dn := str(RunSys.dent_info(str(x.get("dent", x.get("id", "")))).get("name", ""))
+			return "%s得到强化「%s」" % [who, dn] if who != "" and dn != "" else ""
 		"flaw_off":
-			return "%s·口：去掉毛病" % _n(state, bind, x["who"])
+			var fw := _n(state, bind, x.get("who", ""))
+			return _with(fw, "去掉%s的缺陷")
 		"off_tonight", "bench":
-			return "%s·今晚不挂" % _n(state, bind, x)
+			return _with(_n(state, bind, x), "%s今晚不上场")
 		"switch":
-			return _switch(state, x, bind)
+			return _switch(state, x, bind) if x is Dictionary else ""
 		"lock_inner":
-			return "%s·肚：从此拿不出来" % _n(state, bind, x)
+			return _with(_n(state, bind, x), "%s里面的东西以后拿不出来")
 		"arch":
-			return "你的拱：今晚顶板" if str(x) != "carry" else "你的拱：往后能另捎一件"
+			return "你今晚亲自顶板" if str(x) != "carry" else "以后能多送一件委托"
 		"foe":
 			return "今晚的对手换成它"
+		"person":
+			return _person(x) if x is Dictionary else ""
+		"stall":
+			return _stall(x) if x is Dictionary else ""
 		"step":
-			return "你：下一步去不成"
+			return "这一步就用完了，今天少逛一处"
+		"fam_open":
+			return "商店里会多出新的一类物品"
 		"gain_plank":
-			var nm := str(RunPlanks.row(str(x["id"])).get("name", x["id"]))
-			return ("块 −%d，" % int(x.get("price", 0)) if int(x.get("price", 0)) > 0 else "") + "板材 ← %s" % nm
+			var pn := str(RunPlanks.row(str(x.get("id", ""))).get("name", "")) if x is Dictionary else ""
+			if pn == "":
+				return ""
+			return ("花 %d 金币，得到木板「%s」" % [int(x["price"]), pn]) if int(x.get("price", 0)) > 0 else "得到木板「%s」" % pn
 		"quest_double":
-			return "%s·肚：里头那样东西，效果翻倍" % _n(state, bind, x)
+			return _with(_n(state, bind, x), "%s里的委托效果翻倍")
 		"gain_part":
-			return "背囊 ← 一件散装的%s" % {"mouth": "口", "bottom": "底", "lining": "衬"}.get(str(x.get("slot", "")), "零件")
+			return "得到一个配件"
 		"away":
-			return "%s·离开 %d 天" % [_n(state, bind, x["item"]), int(x.get("days", 1))]
+			return "%s离开 %d 天" % [_n(state, bind, x["item"]), int(x.get("days", 1))] if x is Dictionary and _n(state, bind, x["item"]) != "" else ""
 		"debt":
-			return "块 +%d，%d 天后还 %d" % [int(x["money"]), int(x["days"]), int(x["repay"])]
+			return "借 %d 金币，%d 天后还 %d" % [int(x["money"]), int(x["days"]), int(x["repay"])] if x is Dictionary else ""
+		"repay":
+			var d: Variant = state.get("debt")
+			if not d is Dictionary:
+				return ""
+			return "还 %d 金币" % int(d["repay"]) if str(x) == "true" else _with(_n(state, bind, x), "拿%s抵债")
+		"recall":
+			return _with(_n(state, bind, x), "取回%s")
 		"high":
-			return "高 %s%d 晚" % ["+" if int(x) > 0 else "−", absi(int(x))]
+			return "还能输的次数 %s%d" % ["−" if int(x) > 0 else "+", absi(int(x))]
 		"plank":
-			return "铺一块板材"
+			return "铺一块木板"
 		"wild":
-			return "压一场"
+			return "打一场路边战斗"
 		"deliver":
 			var qid := str(x.get("quest", "")) if x is Dictionary else str(RunShelf.get_item(state, int(x)).get("quest", ""))
-			return "交出 → %s" % RunQuests.by_id(qid).get("name", "")
+			return _with(str(RunQuests.by_id(qid).get("name", "")), "交出委托「%s」")
 	return ""
 
 
+static func _with(name: String, fmt: String) -> String:
+	return fmt % name if name != "" else ""
+
+
+## 开关写真效果：「这件今晚快 10%」「今晚对方的物品都慢一点」。
 static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> String:
 	var who := str(x.get("who", "me"))
-	var whose := ""
+	var whose := "我方的物品"
 	if who.begins_with("$"):
-		whose = _n(state, bind, who) + "·底："
+		whose = _n(state, bind, who)
+		if whose == "":
+			return ""
 	elif who == "foe":
-		whose = "对面："
-	var key := str(x["key"])
-	var fmt := str(SWITCH_CN.get(key, key))
-	var vs := str(x["v"])
-	if x["v"] is int and int(x["v"]) > 0 and key in ["flat", "pct", "belly", "plank", "speed", "nails"]:
-		vs = "+" + vs
-	var body := fmt % vs if fmt.contains("%s") else fmt
-	return "%s%s%s" % [whose, "今晚" if str(x.get("span", "tonight")) == "tonight" else "", body]
+		whose = "对方的物品"
+	elif who == "all":
+		whose = "双方的物品"
+	var span := "今晚" if str(x.get("span", "tonight")) == "tonight" else "这一局"
+	var v: Variant = x.get("v", 0)
+	var n := int(v) if (v is int or v is float) else 0
+	match str(x.get("key", "")):
+		"flat":
+			return "%s%s每块%s %d" % [whose, span, "重量 +" if n > 0 else "重量 −", absi(n)] if n != 0 else ""
+		"pct", "belly", "plank":
+			return "%s%s放的块%s %d%%" % [whose, span, "重" if n > 0 else "轻", absi(n)] if n != 0 else ""
+		"speed":
+			return "%s%s%s %d%%" % [whose, span, "快" if n > 0 else "慢", absi(n)] if n != 0 else ""
+		"start_water":
+			return "%s%s开场就装满水" % [whose, span]
+		"tags":
+			var t := str(TAG_CN.get(str(v), ""))
+			return "%s%s%s" % [whose, span, t] if t != "" else ""
+		"nailed":
+			return "%s%s放的块都会被固定" % [whose, span]
+		"split":
+			return "%s%s每个块分成两份放" % [whose, span]
+		"call_ticks":
+			var side: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
+			return "%s%s装水都%s一点" % [span, side, "慢" if n > 10 else "快"] if n != 10 else ""
+		"nails":
+			return "第八晚的钉子%s %d 根" % ["多" if n > 0 else "少", absi(n)] if n != 0 else ""
+		"calls_need":
+			var side2: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
+			return "%s%s要装满 %d 桶水才赢" % [span, side2, n]
+		"money":
+			return "剩余金币%s %d" % ["+" if n > 0 else "−", absi(n)] if n != 0 else ""
+	return ""
 
 
+static func _person(x: Dictionary) -> String:
+	var who := str(x.get("who", ""))
+	if who == "" or who.begins_with("$"):
+		return ""
+	match str(x.get("key", "")):
+		"closed":
+			var days := int(x.get("days", 1))
+			return "%s明天不开门" % who if days <= 1 else "%s %d 天不开门" % [who, days]
+		"shy":
+			return "%s躲你 %d 天" % [who, maxi(1, int(x.get("days", 1)))]
+		"away":
+			return "%s这一局不再出现" % who
+		"hollow":
+			return "%s这一局说话没人听见" % who
+	return ""
+
+
+static func _stall(x: Dictionary) -> String:
+	var who := str(x.get("who", ""))
+	var mod := str(x.get("mod", ""))
+	var v := int(x.get("v", 1))
+	var days := int(x.get("days", 0))
+	var span := ("，接下来 %d 天" % days) if days > 0 else "，这一局"
+	if who == "" or who.begins_with("$"):
+		return ""
+	if mod == "price":
+		return "%s的店%s每件%s %d 金币" % [who, span.trim_prefix("，"), "便宜" if v < 0 else "贵", absi(v)] if v != 0 else ""
+	if not STALL_CN.has(mod):
+		return ""
+	var fmt := str(STALL_CN[mod])
+	return "%s的店%s%s" % [who, span.trim_prefix("，"), fmt % absi(v) if fmt.contains("%d") else fmt]
+
+
+## 物品名：还没挑的 choose 变量写「你挑的物品」；绑不到返回空串（这一句不出）。
 static func _n(state: Dictionary, bind: Dictionary, r: Variant) -> String:
 	var key := str(r).trim_prefix("$")
 	if bool(bind.get(key + ".choose", false)) and int(bind.get(key, 0)) == 0:
-		return "挑一件"
+		return "你挑的物品"
 	if RunVerbs.is_inner(bind, r):
 		return _inner(state, bind, r)
 	var h := RunVerbs.item_of(state, bind, r)
-	return str(RunData.item(str(h.get("id", ""))).get("name", "那件")) if not h.is_empty() else "那件"
+	return str(RunData.item(str(h.get("id", ""))).get("name", "")) if not h.is_empty() else ""
 
 
 static func _inner(state: Dictionary, bind: Dictionary, r: Variant) -> String:
 	var h := RunVerbs.item_of(state, bind, r)
 	if h.is_empty() or not h.get("inner") is Dictionary:
-		return "肚里那件"
-	return str(RunData.item(str(h["inner"]["id"])).get("name", "肚里那件"))
+		return ""
+	return str(RunData.item(str(h["inner"]["id"])).get("name", ""))

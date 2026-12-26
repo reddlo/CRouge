@@ -58,9 +58,9 @@ static func _offer_scene(qn: int) -> Dictionary:
 	if lines.is_empty():
 		lines = [{"who": from, "text": "%s。%s天。" % [q.get("name", ""), count_words(int(q.get("days", 0)))]}]
 	return {"id": "offer_%d" % qn, "title": str(q.get("name", "")), "cast": [from],
-		"stage": "%s拿着一样东西等在路口，看见你，往你肚子那儿比了比。" % from, "lines": lines,
+		"stage": "%s拿着一样东西等在路口，想托你送去。" % from, "lines": lines,
 		"choices": [
-			{"text": "收下，塞进一件肚里", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
+			{"text": "收下，放进一件物品里", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
 			{"text": "摆摆手走开", "need": [], "now": [], "reply": null, "help": false}]}
 
 
@@ -69,18 +69,18 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid)
-	var keep := {"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}
+	var keep := {"text": "再送几天", "need": [], "now": [], "reply": null, "help": false}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
 		for who in state.get("cast", []):
 			if RunPeople.available(state, str(who)):
 				cs.append({"text": "从{x}那儿拿下来，交给%s" % who, "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
-		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你捎着的%s，谁都可以收。" % q.get("name", ""),
+		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你带着的%s，谁都可以收。" % q.get("name", ""),
 			"lines": [], "choices": cs + [keep]}
 	var to := str(recipient(state, q, "")["to"])
 	return {"id": "deliver", "title": "送到", "cast": [to],
-		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
+		"stage": "%s在门口。你带着的%s，它一眼就看见了。" % [to, q.get("name", "")],
 		"lines": [],  # 路上说的 carry 不拿来开场：人站在收件人门口，先开口的该是收件人（剧情线第三轮）
 		"choices": [
 			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
@@ -157,7 +157,7 @@ static func choose(state: Dictionary, i: int) -> String:
 			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
 			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
 			if cands.is_empty():
-				return "肚里都有别人的托付"
+				return "里面都装着别人的委托"
 		var opts: Array = cands.map(func(h): return int(h["uid"]))
 		now["chosen"] = true
 		state["phase"] = "pick"
@@ -259,15 +259,9 @@ static func run_deferred(state: Dictionary, d: Dictionary) -> void:
 		RunLater.add(state, l, bind, str(d.get("scene", "")))
 
 
+## 选项后面那句「选了会怎样」：至多两句，先得失后影响；什么都不动写（不影响物品）。
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
-	var out: Array = []
-	for v in ch.get("now", []):
-		var m := RunMarks.of(state, v, bind)
-		if m != "":
-			out.append(m)
-	if out.is_empty():
-		out.append("不动架子")
-	return out
+	return RunMarks.of_choice(state, ch.get("now", []), bind, ch.get("later", []) if ch.get("later") is Array else [])
 
 
 ## 垫子今天报的数（审查二 剧情 2）：歇过的那天 D 之后从一数起，第 D+1 天是一；没歇过照往局接着数。
@@ -290,7 +284,7 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var nm := RunMarks._n(state, bind, key)
 		if bool(bind.get(str(key) + ".choose", false)) and int(bind.get(key, 0)) == 0:
 			nm = "一件"
-		elif nm == "那件" and not bool(bind.get(str(key) + ".inner", false)):
+		elif nm == "":
 			continue  # 绑的东西不在了：留着占位，整句不出
 		t = t.replace("{%s}" % key, nm)
 		var h := RunShelf.get_item(state, int(bind[key]))
@@ -404,11 +398,14 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	# 先依次出收的人那几句，再出拿到什么（剧情线写的 gain，{money}{host} 填真数）
 	now["reply"] = lines[0]
 	now["reply_more"] = lines.slice(1)
-	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", "那件"))
+	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", ""))
+	# 剧情线的模板：「得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}」，强化的名字和效果按编号从 dents.json 取
 	var g := str(q.get("gain", ""))
-	if g == "":
-		var notes: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
-		g = str(notes[-1]) if not notes.is_empty() else "拿到 %d 块。" % got
-	if not bool(last.get("left", true)):
-		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留痕：「留下一道」那半句整个去掉
-	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host)
+	if g == "" or g.contains("块"):
+		g = "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}"
+	var dent: Dictionary = SysData.db().get("dents", {}).get(RunSys.dent_id(str(q.get("dent", ""))), {})
+	if not bool(last.get("left", true)) or dent.is_empty() or host == "":
+		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留强化：分号后半句整个去掉
+	elif not g.ends_with("。"):
+		g += "" if str(dent.get("text", "")).ends_with("。") else "。"
+	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host).replace("{dent_name}", str(dent.get("name", ""))).replace("{dent_text}", str(dent.get("text", "")).trim_suffix("。") + "。").replace("。。", "。")

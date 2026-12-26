@@ -6,7 +6,7 @@ static func enter_rack(s: Dictionary) -> void:
 	if int(s["day"]) == 3 and str(s["fam5"]) == "":
 		s["fam5"] = RunPool.fifth_fam(s)
 		var m := RunFlow.later_begin(s)
-		s["notes"].append("以后摊上会多出：%s" % s["fam5"])  # 14 第 9 条
+		s["notes"].append("以后商店里会多出：%s" % RunWords.fam_name(str(s["fam5"])))  # 14 第 9 条
 		RunFlow.later_end(s, m)
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
@@ -142,7 +142,7 @@ static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
 		var h := RunShelf.new_item(s, str(loot["id"]), int(loot["tier"]))
 		if RunShelf.place_new(s, h) != "":
 			s["money"] = int(s["money"]) + RunEconomy.sell_value(h)
-			s["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
+			s["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
 		s["money"] = int(s["money"]) + int(now["money"])
 		RunDay.on(s, {"k": "wild_win"})
 	elif RunRules.rank_v(s, "wild_dent") > 0:
@@ -159,7 +159,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var day := int(s["day"])
 	if w == 0:
 		s["money"] = int(s["money"]) + int(RunEconomy.e("water_win"))
-		gains.append("今晚的水：%d 块" % int(RunEconomy.e("water_win")))
+		gains.append("胜利：%d 金币" % int(RunEconomy.e("water_win")))
 	elif w == 1:
 		s["high"] = int(s["high"]) + 1
 	var rang: Array = []
@@ -184,7 +184,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 		return
 	var inc := RunEconomy.income(s)
 	s["money"] = int(s["money"]) + inc
-	gains.append("每晚的进账：%d 块" % inc)
+	gains.append("每晚收入：%d 金币" % inc)
 	for h in s["shelf"]:
 		h.erase("bench")
 	s["phase"] = "night"
@@ -217,7 +217,7 @@ static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) 
 		RunSys.add_dent(s, h, dent)
 	elif h.get("dents", []).size() < 3 and dent != "":
 		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
-	events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
+	events.append("委托「%s」过期了，%s里面空了，只得到强化「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
 	for v in q.get("on_expire", []):
 		RunVerbs.apply(s, v, {})
 	for l in q.get("expire", []):
@@ -241,7 +241,7 @@ static func _tomorrow(s: Dictionary) -> String:
 	if int(s.get("run_no", 1)) == 1:
 		# 和真正放开的次序同一张表（审查二 骨架 5）
 		var unlock: Dictionary = RunRules.FIRST_RUN_DAY
-		var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "lining": "衬", "swap": "换件"}
+		var names := {"merge": "合成升级", "plank": "木板", "nest": "放进去", "quest": "委托", "lining": "加成配件", "swap": "换配件"}
 		for k in unlock:
 			if int(unlock[k]) == d:
 				bits.append("%s开了" % names.get(k, k))
