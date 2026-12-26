@@ -16,6 +16,7 @@ static func build(s: Dictionary) -> Dictionary:
 				if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
 					c["terms"] = lc.get("terms", [])
 					c["lines"] = lc.get("lines", c["lines"])  # 架上的卡用实算那一份，和 live 同一句
+					c["says"] = lc.get("says", c.get("says", []))
 		v["top"]["arms"] = side.get("arms", [1, 2, 3])
 	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:

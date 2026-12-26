@@ -402,7 +402,7 @@ func t_sell_inner() -> void:
 	ok.call(r["ok"], "滚蛋套进大闷锅")
 	s = r["state"]
 	var card: Dictionary = RunFlow.view(s)["shelf"]["items"][0]
-	ok.call(str(card.get("sell_note", "")).contains("滚蛋"), "卡片写明肚里那件还你")
+	ok.call(str(card.get("sell_note", "")).contains(str(RunData.item("gundan")["name"])), "卡片写明肚里那件还你")
 	s = step(s, {"do": "sell", "uid": int(big["uid"])}, "卖大闷锅")
 	var back := false
 	for h in s["shelf"] + s["bag"]:

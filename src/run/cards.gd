@@ -25,6 +25,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）
 	var pc := phrase_card(h, extra.get("side", {}))
 	c["lines"] = pc["lines"]
+	c["says"] = pc.get("says", [])  # 引擎给的整句说明（界面卡面用它）
 	c["terms"] = pc["terms"]
 	# ★那行走引擎的 PhraseStar.star_line：写「多出来的那条」，空的给 null，已到★档的也是 null（14 第 5 条）
 	var sl := PhraseStar.star_line(str(it["id"]), tier)
@@ -57,7 +58,7 @@ static func phrase_card(h: Dictionary, side: Dictionary = {}) -> Dictionary:
 		r = PhraseLive.single_card(bi, side) if h.has("uid") and int(h.get("uid", 0)) != 0 else PhraseLive.single_card(bi)
 	if r.has("error"):
 		var old := Phrase.item_card(str(h["id"]), tier)
-		return {"lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0))}
+		return {"says": old.get("says", []), "lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0))}
 	return r
 
 

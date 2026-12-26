@@ -84,3 +84,16 @@ func p_choice_marks() -> void:
 	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
 	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")
 	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（浅浅明天不开门）"], "先得失后影响，至多两句")
+
+
+## 卡片带上引擎给的整句说明 says：架上的用实算那一份，背包、商店的用单独摆一格的。
+func p_card_says() -> void:
+	var s := RunFlow.new_run(9, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	var v := RunFlow.view(s)
+	var c: Dictionary = v["shelf"]["items"][0]
+	ok(c.has("says") and c["says"] is Array and not c["says"].is_empty(), "架上的卡带 says")
+	var live: Array = v["shelf"]["live"].filter(func(l): return not bool(l.get("plank", false)) and int(l["cell"]) == int(c["cell"]))
+	ok(not live.is_empty() and c["says"] == live[0].get("says", []), "架上的卡 says 和实算一致")
+	var g := RunCards.card({"uid": 0, "id": "menkan", "tier": 1})
+	ok(g["says"] == PhraseLive.single_card({"id": "menkan", "tier": 1})["says"], "商店的货 says 走同一个出口")
