@@ -177,7 +177,9 @@ func _watch_battle() -> void:
 	var clock := float(_battle.get("clock"))
 	_sync_playing(bool(_battle.get("playing")))
 	var step := float(_battle.get("speed")) * get_process_delta_time() * 3.0 + 0.05
-	if clock < _last_clock - 0.0001 or clock > _last_clock + step:
+	var ahead: bool = clock > _last_clock + step
+	# 逐步从「完」走到演出末帧只补动作的尾巴，日志没往前走。此时重置会截断胜负声。
+	if clock < _last_clock - 0.0001 or (ahead and _battle.get("replay").get("cursor") != _b.through):
 		_seek_battle()
 	_last_clock = clock
 
