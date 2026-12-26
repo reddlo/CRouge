@@ -1,0 +1,159 @@
+{
+  "id": "meichai_fine",
+  "title": "挺好的",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆拿一个角立着，绳结朝着你。它里头什么也没有，隔着三块板都看得出来。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "你看看我，别说话。"
+    },
+    {
+      "who": "没拆",
+      "text": "……你停了一下。前头那几位也停了一下。"
+    },
+    {
+      "who": "没拆",
+      "text": "是不是太贵重了，你们不敢说？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "提起来，摇给它听",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.被提过"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "……再摇一下。……行了。",
+        "aside": "旁边三位都转过身去。没有响。"
+      },
+      "later": [
+        {
+          "after": "in_days:2",
+          "until": "once",
+          "do": [
+            {
+              "flag": "没拆.摊平"
+            }
+          ],
+          "say": {
+            "who": "没拆",
+            "text": "包袱皮，一块一张。铺哪段，哪段的空肚子沉。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "照规矩，去看它的沿",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "我就说。"
+      },
+      "later": [
+        {
+          "after": "day:6",
+          "until": "once",
+          "do": [
+            {
+              "person": {
+                "who": "没拆",
+                "key": "away"
+              }
+            },
+            {
+              "flag": "没拆.寄去封口"
+            }
+          ],
+          "say": {
+            "who": "封口",
+            "text": "贺礼一件，已收。签糊了，照收。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "塞一件一格的进去",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$small"
+        },
+        {
+          "flag": "没拆.响了"
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "听见没有？听见没有？"
+      },
+      "later": [
+        {
+          "after": "day:6",
+          "until": "once",
+          "do": [
+            {
+              "foe": "who:没拆"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "full_of_boxes"
+  ],
+  "note": "第二个选项的后果：封口门口只剩一根绳、一张签，是“空的它才收”的线索。再遇见它用招呼。"
+}

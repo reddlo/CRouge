@@ -1,0 +1,174 @@
+{
+  "id": "gedai_inner",
+  "title": "里头喊你",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "撞",
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "套"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "free_cells_min": 1
+  },
+  "weight": 3,
+  "stage": "隔代停在你架子跟前，不看大的，看大的肚里套着的那件小的。",
+  "bind": {
+    "host": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "套"
+      }
+    },
+    "inner": {
+      "pick": "inner_of",
+      "of": "host"
+    }
+  },
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "套进去几晚了？它在里头响，是自己要响，还是跟着响？"
+    },
+    {
+      "who": "小的",
+      "text": "它想出来。"
+    },
+    {
+      "who": "隔代",
+      "text": "瞎说，它没说。……它说了没有？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{inner}拿出来单挂",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "take_out": "$host"
+        },
+        {
+          "tier_up": "$inner"
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "出来住，得穿厚点。"
+      },
+      "later": [
+        {
+          "after": "stall:隔代",
+          "until": "once",
+          "do": [
+            {
+              "stall": {
+                "who": "隔代",
+                "mod": "price",
+                "v": -2,
+                "days": 1
+              }
+            }
+          ],
+          "say": {
+            "who": "隔代",
+            "text": "会带小的。我们那三个，也是这么带的。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把口系死",
+      "need": [],
+      "now": [
+        {
+          "lock_inner": "$host"
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "哦。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "flag": "隔代.送走小的"
+            }
+          ],
+          "say": {
+            "who": "隔代",
+            "text": "小的也去低处了。……出息。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "让小的进去挤一晚",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$host",
+            "key": "pct",
+            "v": 10,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "老的站在外头，一晚没走。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "小的",
+            "text": "里头有水声。我贴着封口家听过，那儿没有。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "隔代数了数你架上套着几件，没说话。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "full_of_boxes"
+  ]
+}
