@@ -5,7 +5,6 @@
   "from": "挨个儿",
   "to": "一肚子",
   "days": 3,
-  "belly": "宿主落的方块带软，会粘",
   "dent": "服软",
   "switch": [],
   "accept": [
@@ -44,5 +43,6 @@
   "pair": [
     "zuilitou"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 25 件（id duibuzhu）的 fx 和 text 作准"
 }

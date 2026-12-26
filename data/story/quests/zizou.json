@@ -5,7 +5,6 @@
   "from": "先押着",
   "to": "漏网",
   "days": 2,
-  "belly": "宿主的块落下以后，自己往外挪一段",
   "dent": "带小",
   "switch": [],
   "accept": [
@@ -42,5 +41,6 @@
     "shutiao",
     "dangshe"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 31 件（id zizouyituan）的 fx 和 text 作准"
 }

@@ -5,7 +5,6 @@
   "from": "先押着",
   "to": "响得很",
   "days": 2,
-  "belly": "宿主响之前，先从自己肚里震两小口水给两侧",
   "dent": "空响",
   "switch": [],
   "accept": [
@@ -43,5 +42,6 @@
     "zizou",
     "shutiao"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 26 件（id dangshe）的 fx 和 text 作准"
 }
