@@ -1,0 +1,195 @@
+class_name RunFoes
+## 傍晚的对手和小板野物：造阵容、摆成战斗要的一边（契约 3-battle）。
+## 预制住户的造法照原型 lineups.py：均匀抽满格子，同名至多两件，按当天的升档份额随机分档。
+
+const RESIDENT_FOES := ["晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光", "漏网", "别晃", "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂", "一堆", "倒倒", "浅浅"]
+
+
+## 造一套阵容：[{id,tier}] 从里到外。fam 不空时七成的格子从这一族挑。
+static func genes(state: Dictionary, stream: String, cells: int, fam: String, tier_pct: int) -> Array:
+	var pool := RunPool.ids(state)
+	var fam_pool: Array = RunData.fam_items(fam) if fam != "" else []
+	var picked: Array = []
+	var left := cells
+	var guard := 0
+	while left > 0 and guard < 50:
+		guard += 1
+		var src: Array = fam_pool if (not fam_pool.is_empty() and RunRng.chance(state, stream, 70)) else pool
+		var fit: Array = src.filter(func(i): return int(RunData.item(i)["cells"]) <= left and picked.count(i) < 2)
+		if fit.is_empty():
+			fit = pool.filter(func(i): return int(RunData.item(i)["cells"]) <= left and picked.count(i) < 2)
+		if fit.is_empty():
+			break
+		var id: String = RunRng.pick(state, stream, fit)
+		picked.append(id)
+		left -= int(RunData.item(id)["cells"])
+	picked = RunRng.shuffled(state, stream, picked)
+	return assign_tiers(state, stream, picked, tier_pct)
+
+
+## 随机把升档份额分下去，用到不能再升为止（原型 assign_tiers）。
+static func assign_tiers(state: Dictionary, stream: String, ids: Array, tier_pct: int) -> Array:
+	var day := int(state["day"])
+	var pts: Array = RunEconomy.e("foe_tier_points")
+	var cost: Array = RunEconomy.e("tier_cost")
+	var full := int(RunData.rules()["cells_by_day"][day - 1])
+	var used_cells := 0
+	for id in ids:
+		used_cells += int(RunData.item(id)["cells"])
+	var budget: int = int(pts[clampi(day - 1, 0, pts.size() - 1)]) * tier_pct / 100 * maxi(1, used_cells) / maxi(1, full)
+	var tiers: Array = []
+	var cells: Array = []
+	var used := 0
+	for id in ids:
+		tiers.append(0)
+		cells.append(int(RunData.item(id)["cells"]))
+		used += cells[-1] * int(cost[0])
+	while true:
+		var options: Array = []
+		for k in tiers.size():
+			if int(tiers[k]) < 3 and used + int(cells[k]) * (int(cost[tiers[k] + 1]) - int(cost[tiers[k]])) <= budget:
+				options.append(k)
+		if options.is_empty():
+			break
+		var k: int = RunRng.pick(state, stream, options)
+		used += int(cells[k]) * (int(cost[tiers[k] + 1]) - int(cost[tiers[k]]))
+		tiers[k] = int(tiers[k]) + 1
+	var out: Array = []
+	for k in ids.size():
+		out.append({"id": ids[k], "tier": tiers[k]})
+	return out
+
+
+## 从里到外摆上架：返回带 cell 的物品数组。
+static func lay(genes_arr: Array) -> Array:
+	var out: Array = []
+	var cell := 1
+	for g in genes_arr:
+		out.append({"id": g["id"], "tier": int(g["tier"]), "cell": cell})
+		cell += int(RunData.item(str(g["id"]))["cells"])
+	return out
+
+
+## 今晚的对手。第八晚是封口；第三局起至多两晚是往局的你；其余是预制住户。
+static func tonight(state: Dictionary) -> Dictionary:
+	var day := int(state["day"])
+	var cells := foe_cells(day)
+	var dp: Array = RunEconomy.e("foe_day_pct")
+	var pct := (int(RunEconomy.e("foe_tier_pct")) + RunRules.rank_v(state, "foe_tier_pct")) * int(dp[clampi(day - 1, 0, dp.size() - 1)]) / 100
+	if day == int(RunEconomy.e("days")):
+		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct)
+		return {"name": "封口", "kind": "住户", "origin": "住户。最低处那一家。", "hint": "憋", "items": lay(g), "line": "今晚照旧。"}
+	var past := _past_for(state)
+	if not past.is_empty():
+		return past
+	var fam: String = RunRng.pick(state, "foe", state["fams"] + RunData.FAMS)
+	var name: String = RunRng.pick(state, "foe", RESIDENT_FOES)
+	var g2 := genes(state, "foe", cells, fam, pct)
+	return {"name": name, "kind": "住户", "origin": "住户", "hint": fam, "items": lay(g2), "line": ""}
+
+
+static func _past_for(state: Dictionary) -> Dictionary:
+	var past: Array = state.get("past", [])
+	if int(state.get("run_no", 1)) < int(RunEconomy.e("past_from_run")) or past.is_empty():
+		return {}
+	if int(state.get("past_nights", 0)) >= int(RunEconomy.e("past_max_nights")):
+		return {}
+	if not RunRng.chance(state, "foe", 30):
+		return {}
+	var day := int(state["day"])
+	for p in past:
+		var lineup: Dictionary = p.get("by_day", {}).get(str(day), {})
+		if not lineup.is_empty():
+			state["past_nights"] = int(state.get("past_nights", 0)) + 1
+			return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
+				"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", "")), "past_id": p.get("id", "")}
+	return {}
+
+
+## 预制对手这一天摆几格：前几天不摆满，跟玩家买得起的格数走（理由见 05 文档）。
+static func foe_cells(day: int) -> int:
+	var cells := int(RunData.rules()["cells_by_day"][day - 1])
+	var fill: Array = RunEconomy.e("foe_fill_pct")
+	return maxi(2, cells * int(fill[clampi(day - 1, 0, fill.size() - 1)]) / 100)
+
+
+## 小板野物：格子少一格，档次打七折。
+static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
+	var day := int(state["day"])
+	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
+	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))
+	return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
+
+
+## 我这一边：架上的物品带上托付、凹痕、套着的东西换成开关。
+static func my_side(state: Dictionary) -> Dictionary:
+	var items: Array = []
+	for h in state["shelf"]:
+		var u := {"id": h["id"], "tier": int(h["tier"]), "cell": int(h["cell"])}
+		if h.get("inner") is Dictionary:
+			u["inner"] = {"id": h["inner"]["id"], "tier": int(h["inner"]["tier"])}
+		var sw: Dictionary = {}
+		if str(h.get("quest", "")) != "":
+			sw = RunQuests.switches(str(h["quest"]), int(h.get("quest_nights", 0)))
+		for d in h.get("dents", []):
+			_merge_sw(sw, RunDents.switches(str(d)))
+		_apply_sw(u, sw)
+		items.append(u)
+	var side := {"cells": RunRules.shelf_cells(state), "money": int(state["money"]), "arms": RunRules.arms(state),
+		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": engine_planks(state["planks"])}
+	return side
+
+
+static func _merge_sw(into: Dictionary, sw: Dictionary) -> void:
+	for k in sw:
+		if into.has(k) and (sw[k] is int) and (into[k] is int):
+			into[k] = int(into[k]) + int(sw[k])
+		else:
+			into[k] = sw[k]
+
+
+static func _apply_sw(u: Dictionary, sw: Dictionary) -> void:
+	for k in sw:
+		match k:
+			"belly", "plank":
+				u[k] = 100 + int(sw[k])
+			"calls_need":
+				pass
+			_:
+				u[k] = sw[k]
+
+
+static func ctx(state: Dictionary) -> Dictionary:
+	var h: Array = state.get("history", [])
+	var losses := 0
+	for r in h:
+		if int(r.get("winner", 0)) == 1:
+			losses += 1
+	return {"nights": h.size(), "losses": losses, "delivered": int(state.get("delivered", 0)), "spent": int(state.get("spent", 0))}
+
+
+## 对面一边。
+static func foe_side(state: Dictionary, foe: Dictionary) -> Dictionary:
+	var day := int(state["day"])
+	var items: Array = []
+	for u in foe["items"]:
+		items.append(u.duplicate(true))
+	var by_day: Array = RunData.rules()["cells_by_day"]
+	return {"cells": int(by_day[day - 1]), "money": 3 + day / 2, "arms": RunData.rules()["arms"].duplicate(),
+		"calls_need": int(RunData.rules()["calls_need"]), "ctx": {"nights": mini(day - 1, 4), "losses": (day - 1) / 4,
+		"delivered": mini((day - 1) / 2, 3), "spent": mini(8 + day, 16)}, "items": items, "planks": foe.get("planks", [])}
+
+
+static func opts(state: Dictionary, night: bool) -> Dictionary:
+	var day := int(state["day"])
+	var nails := 0
+	if night and day == int(RunEconomy.e("days")):
+		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + RunRules.rank_v(state, "nails_plus"))
+	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails,
+		"call_ticks": int(state.get("call_ticks", RunData.rules()["call_ticks"])), "log": true}
+
+
+## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。
+static func engine_planks(laid: Array) -> Array:
+	var known: Dictionary = RunData.get_all().get("engine_planks", {})
+	return laid.filter(func(p): return known.has(str(p["id"]))).duplicate(true)

@@ -1,0 +1,86 @@
+extends SceneTree
+const Screen := preload("res://src/view/screens/screen.gd")
+
+const Samples := preload("res://tests/view/screens/samples.gd")
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func render_target(folder: String) -> Viewport:
+	if folder == "":
+		return root
+	# Windows 把超过桌面的窗口夹小。保持窗口在独立桌面，用真正的目标像素数画子视口。
+	var dims: PackedStringArray = folder.get_file().get_slice("-",0).split("x")
+	var pixels := Vector2i(int(dims[0]),int(dims[1]))
+	var vp := SubViewport.new()
+	vp.size = pixels
+	vp.size_2d_override = Vector2i(roundi(1080.0*pixels.x/pixels.y),1080)
+	vp.size_2d_override_stretch = true
+	vp.msaa_2d = root.msaa_2d
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	return vp
+
+func run() -> void:
+	var bad: int = 0
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var folder: String = ""
+	if not args.is_empty() and args[0].begins_with("@"):
+		folder = args[0].substr(1)
+		args.remove_at(0)
+	if args.has("--large"):
+		args.remove_at(args.find("--large"))
+	if args.is_empty():
+		args = PackedStringArray(Samples.FIRST + Samples.EXTRA + Samples.REST)
+	var vp: Viewport = render_target(folder)
+	for n: String in args:
+		var view: Dictionary = Samples.data(n)
+		var page: Screen = load("res://src/view/screens/"+view.phase+".tscn").instantiate()
+		vp.add_child(page)
+		page.show_view(view)
+		page.turn = 0
+		page.large = folder.ends_with("-large") or OS.get_cmdline_user_args().has("--large")
+		await process_frame
+		await process_frame
+		for command: String in Samples.actions(n):
+			var id: String = command.trim_prefix("@")
+			if page.zone(id).is_empty():
+				print(n," 缺少 ",id)
+				bad += 1
+				break
+			page.point_at(page.zone(id).rect.get_center())
+			if not command.begins_with("@"):
+				page.click(true)
+				page.click(false)
+			await process_frame
+			await process_frame
+		print(n," zones=",page.zones.size()," labels=",page.audit.size())
+		bad += inspect_layout(n,page)
+		if page.zones.is_empty():
+			quit(1)
+			return
+		if folder != "":
+			await RenderingServer.frame_post_draw
+			if vp.get_texture().get_image().save_png(folder.path_join(n+".png")) != OK:
+				bad += 1
+		page.free()
+	print("PASS" if not bad else "FAIL %d" % bad)
+	quit(1 if bad else 0)
+
+func inspect_layout(n: String, page: Screen) -> int:
+	var bad: int = 0
+	var bounds := Rect2(0,0,1920,1080)
+	var labels: Array[Dictionary] = page.audit.duplicate()
+	if page.plate.visible:
+		labels.append_array(page.plate.audit)
+	for i: int in labels.size():
+		var a: Dictionary = labels[i]
+		if not bounds.encloses(a.rect) or not a.box.grow(1).encloses(a.rect):
+			print(n," 超出 ",a.text,"  ",a.rect,"  限 ",a.box)
+			bad += 1
+		for j: int in i:
+			var b: Dictionary = labels[j]
+			if a.layer == b.layer and a.rect.intersects(b.rect):
+				print(n," 重叠 ",a.text," / ",b.text)
+				bad += 1
+	return bad

@@ -1,0 +1,225 @@
+extends "res://src/view/screens/screen.gd"
+const Shelf := preload("res://src/view/screens/shelf.gd")
+
+var rack := Shelf.new()
+var pair: Array[Dictionary] = []
+var marks: Array = []
+var info: Dictionary = {}
+
+func reset_page() -> void:
+	rack.setup(view)
+	info = {}
+	pair.clear()
+	marks.clear()
+
+func header() -> void:
+	slab(Rect2(-margin.x-3,-20,margin.x+950,117),INK,-8)
+	words(Rect2(42,5,216,75),"第 %d 天" % top.day,43,PAPER,true)
+	words(Rect2(258,10,241,65),"第 %d / %d 步" % [top.step,top.steps],30,PAPER)
+	words(Rect2(515,7,171,67),"%d 块" % top.money,38,PAPER,true)
+	words(Rect2(692,12,85,62),"高",32,PAPER,true)
+	for i: int in int(top.high_max):
+		slab(Rect2(755+47*i,20,33,46),PAPER,-4)
+		if i >= top.high:
+			slab(Rect2(761+47*i,26,21,34),INK,-4)
+	var tonight: Dictionary = top.get("tonight",{})
+	var who: String = str(tonight.get("name",""))
+	slab(Rect2(1002,9,742,76),PAPER,-3)
+	words(Rect2(1020,9,706,72),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
+	target("tonight",Rect2(1002,9,742,76))
+	button("pause",Rect2(1763,12,131,69),"暂停",{"do":"pause"},false,"",27)
+
+func paint_shelf() -> void:
+	rack.paint(self,can("sell"))
+
+func key(code: Key) -> bool:
+	if code == KEY_TAB:
+		if overlay == "tonight":
+			back()
+		elif overlay == "" and not zone("tonight").is_empty():
+			open_panel("tonight")
+		return true
+	return super.key(code)
+
+func activate(z: Dictionary) -> void:
+	match z.id:
+		"tonight":
+			open_panel("tonight")
+		"merge":
+			send({"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()})
+		"nest":
+			send({"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)})
+		_:
+			if z.id.begins_with("dent"):
+				var dent: String = z.action.dent
+				if marks.has(dent):
+					marks.erase(dent)
+				elif marks.size() < 3:
+					marks.append(dent)
+				else:
+					show_error("只能留三道痕")
+			elif z.action.has("cell") or z.action.has("bag"):
+				show_error("先拿起一件")
+			elif not z.card.is_empty():
+				info = z.card
+				open_panel("info")
+			else:
+				super.activate(z)
+
+func drop(z: Dictionary) -> void:
+	if z.get("id","") == "put_back":
+		back()
+		return
+	var card: Dictionary = held.card
+	var uid: int = int(card.uid)
+	var id: String = z.get("id","")
+	var action: Dictionary = z.get("action",{})
+	if id == "" or id == held.id:
+		held = {}
+	elif id == "sell":
+		send({"do":"sell","uid":uid})
+	elif id == "take_out":
+		send({"do":"take_out","uid":uid})
+	elif action.has("bag"):
+		if int(card.cell) == 0:
+			held = {}
+		elif can("bag"):
+			send({"do":"bag","uid":uid})
+		else:
+			show_error("现在不能收进背囊")
+	elif action.has("cell"):
+		var why: String = rack.why_at(card,action.cell)
+		if why != "":
+			show_error(why)
+		elif can("move"):
+			send({"do":"move","uid":uid,"cell":int(action.cell)})
+		else:
+			show_error("现在不能挪架子")
+	elif id.begins_with("own"):
+		compare(card,z.card)
+	else:
+		show_error("放到亮着的位置")
+
+func compare(card: Dictionary, other: Dictionary) -> void:
+	var merge: bool = rack.twin(card,other) and can("merge")
+	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
+		show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+		return
+	pair = [card,other]
+	marks.clear()
+	for d: Dictionary in card.get("dents",[])+other.get("dents",[]):
+		if marks.size() < 3 and not marks.has(d.id):
+			marks.append(d.id)
+	open_panel("merge" if merge else "nest")
+
+func paint_overlay() -> void:
+	match overlay:
+		"tonight":
+			preview(top.get("tonight",{}))
+		"merge","nest":
+			compare_panel()
+		"info":
+			detail(info,Rect2(238,198,1440,565))
+			button("back",Rect2(801,797,318,96),"放回",{},true)
+		_:
+			super.paint_overlay()
+
+func preview(foe: Dictionary) -> void:
+	slab(Rect2(168,193,1590,677),PAPER,-9)
+	var name_text: String = str(foe.get("name",""))
+	words(Rect2(240,225,1415,96),"今晚  "+name_text,56,INK,true)
+	words(Rect2(240,330,1415,65),str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint","")),32)
+	var cards: Variant = foe.get("shelf",[])
+	if cards is Dictionary:
+		cards = cards.get("items",[])
+	if cards.is_empty():
+		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
+	else:
+		row(cards,Rect2(322,423,1276,242))
+	button("back",Rect2(774,718,371,92),"回去",{},true)
+
+func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
+	beam(Rect2(area.position,Vector2(area.size.x,22)))
+	# 样例中的小板偶尔给两件重叠的占格。按既有顺序展开展示，保留卡片原格号。
+	var total: int = 0
+	var starts: Array[int] = []
+	for c: Dictionary in cards:
+		starts.append(maxi(total,int(c.cell)-1))
+		total = starts.back()+int(c.cells)
+	if total == 0:
+		return
+	var pitch: float = minf(area.size.x/total,174.0)
+	var start: float = area.get_center().x-pitch*total/2
+	for i: int in cards.size():
+		var c: Dictionary = cards[i]
+		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
+		item(c,rect.grow(-8),false,area.position.y+17)
+		target(prefix+str(int(c.uid)),rect,{},"",c)
+
+func compare_panel() -> void:
+	slab(Rect2(262,113,1396,848),PAPER)
+	var merging: bool = overlay == "merge"
+	words(Rect2(324,163,1272,90),"同名同档，合成一件？" if merging else "套进它肚里？",53,INK,true,1)
+	for i: int in 2:
+		item(pair[i],Rect2(456+602*i,272,405,248))
+		words(Rect2(427+602*i,530,461,61),pair[i].name,35,INK,true,1)
+	words(Rect2(882,311,156,132),"＋" if merging else "→",88,PLUM,true,1)
+	var dents: Array = pair[0].get("dents",[])+pair[1].get("dents",[])
+	if merging and not dents.is_empty():
+		words(Rect2(362,622,1220,58),"留下的凹痕，至多三道",28,PLUM,false,1)
+		for i: int in dents.size():
+			var d: Dictionary = dents[i]
+			button("dent%d" % i,Rect2(358+203*i,690,184,70),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+	button("back",Rect2(417,801,460,98),"算了")
+	button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
+
+func detail(c: Dictionary, area: Rect2) -> void:
+	if common.place(c,area,true,layer) != null:
+		return
+	slab(area)
+	var r: Rect2 = area.grow(-14)
+	slab(r,PAPER)
+	var w: float = r.size.x*0.255
+	slab(Rect2(r.position,Vector2(w,r.size.y)),GREEN,-2)
+	item(c,Rect2(r.position,Vector2(w,r.size.y)).grow(-19))
+	var x: float = r.position.x+w+27
+	var y: float = r.position.y+12
+	var span: float = r.end.x-x-25
+	words(Rect2(x,y,span*0.43,79),c.name,54,INK,true)
+	var tags: String = "、".join(c.tags) if c.tags is Array else str(c.tags)
+	var info_text: String = "%d 格 · %s · %d 秒 · %s" % [c.cells,tags,c.secs,TIERS[int(c.tier)]]
+	words(Rect2(x+span*0.43,y,span*0.57,79),info_text,29,INK,true,2)
+	slab(Rect2(x,y+82,span,6))
+	var lines: Array[String] = descriptions(c)
+	var step: float = (r.size.y-119)/maxi(4,lines.size())
+	for i: int in lines.size():
+		words(Rect2(x,y+98+i*step,span,step),lines[i],31,INK if i < c.lines.size() else PLUM,false,0,2)
+
+func descriptions(c: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for l: Dictionary in c.lines:
+		var limit: String = str(l.get("limit",""))
+		out.append("%s：%s → %s%s" % [l.on,l.do,l.to,("（"+limit+"）") if limit != "" else ""])
+	if c.get("star") != null:
+		out.append(("◆ " if c.star.on else "◇ "+TIERS[int(c.star.tier)]+"档  ")+str(c.star.text))
+	var belly: Dictionary = c.get("belly",{})
+	var text: String = "肚里  "+str(belly.get("kind","空"))+"  "+str(belly.get("name",""))
+	for d: Dictionary in c.get("dents",[]):
+		text += "   痕 · "+str(d.name)
+	out.append(text)
+	if c.get("flavor","") != "":
+		out.append(c.flavor)
+	return out
+
+func paint_front() -> void:
+	super.paint_front()
+	var z: Dictionary = zone(focus_id)
+	if not held.is_empty():
+		var p: Vector2 = z.get("rect",Rect2(900,577,120,100)).get_center() if keyboard else pointer
+		p = p.clamp(Vector2(95,93),Vector2(1825,975))
+		var h: float = 140+sin(pulse*PI)*18
+		item(held.card,Rect2(p-Vector2(86,h*0.85),Vector2(172,h)))
+	elif not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
+		var x: float = clampf(z.rect.get_center().x-724,12,460)
+		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y
+		detail(z.card,Rect2(x,clampf(y,5,580),1448,494))

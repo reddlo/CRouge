@@ -20,10 +20,13 @@ static func run(me: Dictionary, foe: Dictionary, opts: Dictionary) -> Dictionary
 	var err := setup(b, IO.norm(me), IO.norm(foe), opts, cat)
 	if err != "":
 		push_error(err)
+		b.release()
 		return {"winner": -1, "reason": "", "ticks": 0, "pressure": [0, 0], "log": [], "error": err}
 	b.run_all()
-	return {"winner": b.winner, "reason": b.reason, "ticks": b.t,
+	var result := {"winner": b.winner, "reason": b.reason, "ticks": b.t,
 		"pressure": [b.board.pressure(0), b.board.pressure(1)], "log": b.events}
+	b.release()
+	return result
 
 
 static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, cat: RefCounted) -> String:
@@ -94,30 +97,10 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 	ctx.merge(data.get("ctx", {}), true)
 	var list: Array = []
 	for placed in placed_list:
-		if placed.has("def") and placed["def"] is Dictionary:
-			var bad := CatalogT.check_item(placed["def"], "%s 第 %s 格的 def" % [who, placed.get("cell")])
-			if bad != "":
-				return bad
-		var c := _compiled(cat, placed)
-		if c == null:
-			return "%s：物品表里没有 %s" % [who, placed.get("id", "")]
-		var first_cell := int(placed["cell"])
-		var last_cell := first_cell + c.cells - 1
-		if first_cell < 1 or last_cell > cells:
-			return "%s：%s 占 %d–%d 格，超出了 %d 格的架子" % [who, c.name, first_cell, last_cell, cells]
-		for k in range(first_cell, last_cell + 1):
-			if seen.has(k):
-				return "%s：第 %d 格同时放了 %s 和 %s" % [who, k, seen[k], c.name]
-			seen[k] = c.name
-		var u := _make_unit(b, side, c, placed, ctx, first_cell)
-		if placed.get("inner", null) is Dictionary:
-			var inner := _compiled(cat, placed["inner"])
-			if inner == null:
-				return "%s：肚里套的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
-			if inner.cells >= c.cells:
-				return "%s：%s 不比 %s 小，套不进去" % [who, inner.name, c.name]
-			u.inner = inner
-		list.append(u)
+		var got: Variant = _place(b, side, placed, cells, seen, ctx, cat)
+		if got is String:
+			return got
+		list.append(got)
 	for k in range(list.size() - 1):
 		var a: T.Unit = list[k]
 		var nb: T.Unit = list[k + 1]
@@ -134,6 +117,36 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 	guards.sort_custom(func(x: T.Unit, y: T.Unit) -> bool: return _order_key(x, 0) < _order_key(y, 0))
 	b.guards[side] = guards
 	return ""
+
+
+## 上架一件：查表或用 def，查越界、重叠、套不套得进。返回物品，出错返回说明。
+static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dictionary, ctx: Dictionary,
+		cat: RefCounted) -> Variant:
+	var who := "我" if side == 0 else "对面"
+	if placed.has("def") and placed["def"] is Dictionary:
+		var bad := CatalogT.check_item(placed["def"], "%s 第 %s 格的 def" % [who, placed.get("cell")])
+		if bad != "":
+			return bad
+	var c := _compiled(cat, placed)
+	if c == null:
+		return "%s：物品表里没有 %s" % [who, placed.get("id", "")]
+	var first_cell := int(placed["cell"])
+	var last_cell := first_cell + c.cells - 1
+	if first_cell < 1 or last_cell > cells:
+		return "%s：%s 占 %d–%d 格，超出了 %d 格的架子" % [who, c.name, first_cell, last_cell, cells]
+	for k in range(first_cell, last_cell + 1):
+		if seen.has(k):
+			return "%s：第 %d 格同时放了 %s 和 %s" % [who, k, seen[k], c.name]
+		seen[k] = c.name
+	var u := _make_unit(b, side, c, placed, ctx, first_cell)
+	if placed.get("inner", null) is Dictionary:
+		var inner := _compiled(cat, placed["inner"])
+		if inner == null:
+			return "%s：肚里套的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
+		if inner.cells >= c.cells:
+			return "%s：%s 不比 %s 小，套不进去" % [who, inner.name, c.name]
+		u.inner = inner
+	return u
 
 
 ## 板材：不占格、不接雨的物品。格号算它那段最里一格，只认 1–3 段（第 19 节末段）。

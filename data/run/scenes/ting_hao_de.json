@@ -1,0 +1,133 @@
+{
+  "id": "ting_hao_de",
+  "title": "挺好的",
+  "kind": "once_ever",
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆拿一个角立着，绳结朝着你。它里头什么也没有，隔着三块板都看得出来。",
+  "bind": {
+    "small": {
+      "pick": "lightest",
+      "from": "all"
+    }
+  },
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "你看看我，别说话。"
+    },
+    {
+      "who": "没拆",
+      "text": "……你停了一下。前头那几位也停了一下。"
+    },
+    {
+      "who": "没拆",
+      "text": "是不是太贵重了，你们不敢说？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "提起来，摇给它听",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.摊平"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "当街提人，旁边三位都转过身去。没有响。没拆：“……再摇一下。……行了。”"
+      },
+      "later": [
+        {
+          "after": "day+2",
+          "do": {
+            "note": "它自己把绳解了，摊平，铺在当中卖包袱皮，一块板材：铺在哪段，哪段肚子空着的件落得更重"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true
+    },
+    {
+      "text": "照规矩，去看它的沿",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "我就说。"
+      },
+      "later": [
+        {
+          "after": "day:6",
+          "do": {
+            "note": "它把自己当贺礼寄去了封口家。封口收了，门口只剩一根绳、一张签"
+          },
+          "until": "once"
+        },
+        {
+          "after": "day:6",
+          "do": {
+            "flag_ever": "没拆.寄给封口"
+          },
+          "until": "forever"
+        }
+      ],
+      "help": false,
+      "note": "这一局再没有它，下一局也没有（靠 flag_ever 没拆.寄给封口 让抽人跳过它）"
+    },
+    {
+      "text": "塞一件一格的进去，再看它的沿",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "small"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "没拆动了动，响了：“听见没有？听见没有？”"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "它走到哪儿响到哪儿"
+          },
+          "until": "run_end"
+        },
+        {
+          "after": "day:6",
+          "do": {
+            "note": "第六天前后它来当对手，那件挂在正当中，升了一档。压完，它拆下一个口或一个底还你，你挑"
+          },
+          "until": "once"
+        }
+      ],
+      "help": true,
+      "note": "原文是玩家自己挑一件一格的；bind 没有按格数挑，暂绑 lightest，也没有“架上有一格的”这种 need"
+    }
+  ],
+  "seen_again": null,
+  "cooldown_runs": null,
+  "clue": [
+    "里头是满的，满的是空匣子"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "_说明": "功能系统的常数。规则全文在 docs/design/03-effects-and-systems.md，这里的数和那份对不上，以这里为准再回去改文档。",
+  "unlock_day": {
+    "merge": 2,
+    "plank": 2,
+    "nest": 3,
+    "quest": 3,
+    "swap": 4,
+    "scrap": 4,
+    "lining": 4,
+    "flaw": 4
+  },
+  "tier_max": 3,
+  "dent_cap": 3,
+  "foreign_max": 2,
+  "plank_slots": 3,
+  "quest_grow": 8,
+  "belly_cap": 160,
+  "share_k_min": 25,
+  "share_k_max": 240,
+  "swap_default_off_roles": [
+    "改规则",
+    "怪东西"
+  ],
+  "beside_nights": 3,
+  "flaw_carry_days": 2,
+  "flaw_refuse": [
+    "垫子",
+    "封口"
+  ],
+  "service_price": {
+    "swap": 3,
+    "scrap": 1,
+    "lining": 2,
+    "strip_flaw": 2
+  },
+  "flaw_refuse_lines": {
+    "垫子": "垫子：「我这儿不收。我一歪，你们全歪。」",
+    "封口": "封口：「里头是满的。」"
+  },
+  "plank_tier_by_day": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    2
+  ],
+  "plank_secs": 6
+}

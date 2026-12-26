@@ -1,0 +1,208 @@
+## 功能系统对外的入口：一局的骨架只调这里。
+## 每个操作：旧状态进、新状态出，不改传进来的；做不了的 {"ok":false,"error":给玩家看的一句话}。
+## data 省略时读 data/systems/ 和物品表；opts 放提法带来的规则（见 handles.json）。
+class_name SysOps
+extends RefCounted
+
+const D := preload("res://src/systems/sys_data.gd")
+const OB := preload("res://src/systems/ops_belly.gd")
+const OP := preload("res://src/systems/ops_parts.gd")
+const DT := preload("res://src/systems/ops_dent.gd")
+const PL := preload("res://src/systems/planks.gd")
+const SW := preload("res://src/systems/swap.gd")
+
+
+static func _db(data: Dictionary) -> Dictionary:
+	return data if not data.is_empty() else D.db()
+
+
+## 这一天这套系统放开没有。第一局按总纲第 5 节逐天放开，以后各局全开。
+static func unlocked(what: String, day: int, first_run: bool, data: Dictionary = {}) -> bool:
+	if not first_run:
+		return true
+	var days: Dictionary = D.rule(_db(data), "unlock_day", {})
+	return day >= int(days.get(what, 1))
+
+
+# ---------- 升档 ----------
+
+## 同名同档两件合成高一档。a 留下（uid 不变），b 没了。
+## 两件的外来零件同一处不一样时不合；凹痕并起来超过上限要挑（keep 是留下的凹痕编号）。
+static func merge(a: Dictionary, b: Dictionary, keep: Array = [], data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	var db := _db(data)
+	var why := _merge_why(a, b, db, opts)
+	if why != "":
+		return OB.fail(why)
+	var out: Dictionary = a.duplicate(true)
+	out["tier"] = int(a["tier"]) + 1
+	for s in ["mouth", "bottom"]:
+		if not out.get(s, null) is Dictionary and b.get(s, null) is Dictionary:
+			out[s] = b[s].duplicate()
+	if str(out.get("lining", "")) == "":
+		out["lining"] = str(b.get("lining", ""))
+	why = _count_why(out, db)
+	if why != "":
+		return OB.fail("合了以后：" + why)
+	_merge_belly(out, b)
+	var dents: Variant = _merge_dents(a, b, keep, DT.cap_of(db, opts))
+	if dents is String:
+		return OB.fail(dents)
+	out["dents"] = dents
+	out["nights"] = maxi(int(a.get("nights", 0)), int(b.get("nights", 0)))
+	out["flaw_off"] = bool(a.get("flaw_off", false)) or bool(b.get("flaw_off", false))
+	out["beside"] = _max_map(a.get("beside", {}), b.get("beside", {}))
+	var base := D.item_def(str(a["id"]), db)
+	var star: Dictionary = base.get("star", {})
+	var ev := {"k": "合", "uid": int(a["uid"]), "gone": int(b["uid"]), "tier": out["tier"],
+		"star": not star.is_empty() and int(out["tier"]) == int(star.get("tier", 9))}
+	if str(b.get("quest", "")) != "":
+		ev["quest_moved"] = int(b["uid"])
+	return OB.done(out, [ev], {"gone": int(b["uid"])})
+
+
+static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dictionary) -> String:
+	if int(a.get("uid", -1)) == int(b.get("uid", -2)):
+		return "同一件合不了"
+	var da := D.item_def(str(a.get("id", "")), db)
+	var dbb := D.item_def(str(b.get("id", "")), db)
+	if da.is_empty() or dbb.is_empty():
+		return "物品表里找不到这件"
+	var same := str(a["id"]) == str(b["id"])
+	if not same and bool(opts.get("merge_fam_size", false)):
+		same = da.get("fam", "") == dbb.get("fam", "") and int(da["cells"]) == int(dbb["cells"])
+	if not same:
+		return "不是同一样东西，合不了"
+	if int(a.get("tier", 0)) != int(b.get("tier", 0)):
+		return "壁厚不一样，合不了"
+	if int(a.get("tier", 0)) >= int(D.rule(db, "tier_max", 3)):
+		return "已经是最沉的一档了"
+	if bool(a.get("stuck", false)) or bool(b.get("stuck", false)):
+		return "肚里长死了托付的，不能再升档"
+	if OB.belly_busy(a, db) and (OB.belly_busy(b, db) or str(b.get("quest", "")) != ""):
+		return "两件肚里都占着，先取出一件"
+	if str(a.get("quest", "")) != "" and str(b.get("quest", "")) != "":
+		return "两件肚里都有托付，合不了"
+	for s in ["mouth", "bottom"]:
+		var pa: Variant = a.get(s, null)
+		var pb: Variant = b.get(s, null)
+		if pa is Dictionary and pb is Dictionary and JSON.stringify(pa) != JSON.stringify(pb):
+			return "两件的%s不一样，先拆掉一个" % SW.SLOT_CN[s]
+	var la := str(a.get("lining", ""))
+	var lb := str(b.get("lining", ""))
+	if la != "" and lb != "" and la != lb:
+		return "两件的衬不一样，先换成一样的"
+	return ""
+
+
+static func _count_why(h: Dictionary, db: Dictionary) -> String:
+	var m: bool = h.get("mouth", null) is Dictionary
+	var bt: bool = h.get("bottom", null) is Dictionary
+	var n := int(m) + int(bt) + int(str(h.get("lining", "")) != "")
+	if n > int(D.rule(db, "foreign_max", 2)):
+		return "一件最多装 %d 个外来零件" % int(D.rule(db, "foreign_max", 2))
+	if m and bt:
+		return "口和底都换掉，它就不是它了"
+	return ""
+
+
+static func _merge_belly(out: Dictionary, b: Dictionary) -> void:
+	if not out.get("inner", null) is Dictionary and b.get("inner", null) is Dictionary:
+		out["inner"] = b["inner"].duplicate(true)
+	if str(out.get("quest", "")) == "" and str(b.get("quest", "")) != "":
+		out["quest"] = str(b["quest"])
+
+
+## 凹痕并起来，同一道只留一道；超过上限按 keep 留，keep 不对就报错。
+static func _merge_dents(a: Dictionary, b: Dictionary, keep: Array, cap: int) -> Variant:
+	var all: Array = []
+	var seen := {}
+	for d in a.get("dents", []) + b.get("dents", []):
+		var k := DT._key(d)
+		if not seen.has(k):
+			seen[k] = true
+			all.append(d.duplicate() if d is Dictionary else {"id": str(d)})
+	if all.size() <= cap:
+		return all
+	if keep.size() != cap:
+		return "痕加起来超过 %d 道，挑 %d 道留下" % [cap, cap]
+	var out: Array = []
+	for d in all:
+		if keep.has(str(d.get("id", ""))) and out.size() < cap:
+			out.append(d)
+	if out.size() != cap:
+		return "挑的痕对不上，再挑一次"
+	return out
+
+
+static func _max_map(x: Dictionary, y: Dictionary) -> Dictionary:
+	var out: Dictionary = x.duplicate()
+	for k in y:
+		out[k] = maxi(int(out.get(k, 0)), int(y[k]))
+	return out
+
+
+# ---------- 转嫁毛病 ----------
+
+## 倒倒把物品上的毛病卸下来，记到一个人名下。people 是状态里的 people（不改原件）。
+static func strip_flaw(hand: Dictionary, person: String, people: Dictionary, data: Dictionary = {}) -> Dictionary:
+	var db := _db(data)
+	var base := D.item_def(str(hand.get("id", "")), db)
+	var n := int(base.get("flaw", 0))
+	if n == 0:
+		return OB.fail("「%s」身上没有能卸的毛病" % base.get("name", ""))
+	if bool(hand.get("flaw_off", false)):
+		return OB.fail("已经卸过了")
+	var f: Dictionary = db.get("flaws", {}).get(str(n), {})
+	if f.is_empty() or not bool(f.get("open", true)):
+		return OB.fail("这条毛病卸不下来")
+	var refuse: Dictionary = D.rule(db, "flaw_refuse_lines", {})
+	if D.rule(db, "flaw_refuse", []).has(person):
+		return OB.fail(str(refuse.get(person, "%s不收" % person)))
+	if int(people.get(person, {}).get("flaw", 0)) != 0:
+		return OB.fail("%s身上已经有一条了，装不下第二条" % person)
+	var out: Dictionary = hand.duplicate(true)
+	out["flaw_off"] = true
+	var ppl: Dictionary = people.duplicate(true)
+	var who: Dictionary = ppl.get(person, {}).duplicate()
+	who["flaw"] = n
+	ppl[person] = who
+	return OB.done(out, [{"k": "卸毛病", "uid": int(hand["uid"]), "flaw": n, "to": person}], {"people": ppl})
+
+
+# ---------- 转发：肚子、零件、凹痕、板材 ----------
+
+static func nest(host: Dictionary, inner: Dictionary, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return OB.nest(host, inner, _db(data), opts)
+
+static func take_out(host: Dictionary, data: Dictionary = {}) -> Dictionary:
+	return OB.take_out(host, _db(data))
+
+static func accept_quest(host: Dictionary, quest_id: String, day: int, data: Dictionary = {}) -> Dictionary:
+	return OB.accept(host, quest_id, day, _db(data))
+
+static func deliver(host: Dictionary, replace: String = "", data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return OB.deliver(host, replace, _db(data), opts)
+
+static func expire(host: Dictionary, data: Dictionary = {}) -> Dictionary:
+	return OB.expire(host, _db(data))
+
+static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return OP.swap_part(hand, slot, ref, _db(data), opts)
+
+static func swap_from(hand: Dictionary, slot: String, donor: Dictionary, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return OP.swap_from(hand, slot, donor, _db(data), opts)
+
+static func scrap(hand: Dictionary, slot: String, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return OP.scrap(hand, slot, _db(data), opts)
+
+static func add_dent(hand: Dictionary, ref: Dictionary, replace: String = "", data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return DT.add_dent(hand, ref, replace, _db(data), opts)
+
+static func after_loss(shelf: Array, info: Dictionary, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return DT.after_loss(shelf, info, _db(data), opts)
+
+static func after_night(shelf: Array, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return DT.after_night(shelf, _db(data), opts)
+
+static func lay_plank(laid: Array, plank_id: String, seg: int, data: Dictionary = {}) -> Dictionary:
+	return PL.put(laid, plank_id, seg, _db(data))

@@ -1,0 +1,14 @@
+[
+ {"id": "gouweicao", "name": "一丛狗尾巴草", "line": "风一吹就往外倒。", "fam": "晃"},
+ {"id": "woniu", "name": "一窝蜗牛", "line": "背着壳，谁都不让。", "fam": "摞"},
+ {"id": "mufa", "name": "搁浅的木筏", "line": "一头翘着，等水。", "fam": "捞"},
+ {"id": "wenzi", "name": "一群蚊子", "line": "细，多，吵。", "fam": "滚"},
+ {"id": "tihu", "name": "吃撑了的鹈鹕", "line": "嘴里含着一口，不咽也不吐。", "fam": "套"},
+ {"id": "qingwa", "name": "鼓着的青蛙", "line": "一直鼓着，不知道在憋什么。", "fam": "憋"},
+ {"id": "luosi", "name": "一串螺蛳", "line": "一个咬着一个的尾巴。", "fam": "粘"},
+ {"id": "piaofu", "name": "一只浮漂", "line": "沉一下，浮一下，没个准。", "fam": "顶"},
+ {"id": "pangxie", "name": "横着的螃蟹", "line": "只往外走，不往里走。", "fam": "溢"},
+ {"id": "songshu", "name": "囤粮的松鼠", "line": "腮帮子是满的，爪子也是满的。", "fam": "攒"},
+ {"id": "shuiniao", "name": "一只水鸟", "line": "叼着别人家的东西。", "fam": "捎"},
+ {"id": "tianluo", "name": "田螺壳", "line": "里头的早走了，壳还占着小板。", "fam": "套"}
+]

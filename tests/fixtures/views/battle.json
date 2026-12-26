@@ -1,21 +1,30 @@
 {
  "phase": "battle",
  "top": {
-  "day": 3,
-  "step": 3,
+  "day": 1,
+  "step": 4,
   "steps": 3,
-  "money": 4,
-  "high": 1,
+  "money": 2,
+  "high": 0,
   "high_max": 3,
   "sky": 0.95,
   "tonight": {
-   "name": "晒两天",
+   "name": "先押着",
    "kind": "住户",
-   "hint": "滚"
-  }
+   "hint": "攒"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
  },
  "shelf": {
-  "cells": 7,
+  "cells": 5,
   "items": [
    {
     "uid": 1,
@@ -23,8 +32,8 @@
     "name": "滚蛋",
     "cells": 1,
     "cell": 1,
-    "tier": 1,
-    "tier_name": "厚",
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
      "圆"
     ],
@@ -33,7 +42,7 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 31",
+      "do": "落圆 13",
       "to": "正下方",
       "limit": ""
      }
@@ -53,41 +62,37 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 5,
-    "sell": 2,
-    "twin": false
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
    },
    {
     "uid": 2,
-    "id": "menkan",
-    "name": "门槛",
-    "cells": 1,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
     "cell": 2,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方",
-     "沿"
+     "尖"
     ],
-    "secs": 5,
-    "fam": "滚",
+    "secs": 12,
+    "fam": "憋",
     "lines": [
      {
-      "on": "沿",
-      "do": "本段圆块滚不出去 22",
-      "to": "自己",
-      "limit": ""
-     },
-     {
       "on": "接满",
-      "do": "落方",
+      "do": "落方 161",
       "to": "正下方",
-      "limit": ""
+      "limit": "每场 1 次"
      }
     ],
     "star": {
      "tier": 2,
-     "text": "每挡住一次，自己再落方",
+     "text": "落完以后，外侧邻居敞开",
      "on": false
     },
     "flavor": "",
@@ -100,80 +105,37 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
-    "twin": false
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
    },
    {
     "uid": 3,
-    "id": "lengbandeng",
-    "name": "冷板凳",
-    "cells": 2,
-    "cell": 3,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方"
-    ],
-    "secs": 8,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 82",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "平时",
-      "do": "己方高着时，每两秒给自己下一块加重 13",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 3,
-     "text": "板子平着也算",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 6,
-    "sell": 3,
-    "twin": false
-   },
-   {
-    "uid": 4,
-    "id": "bantongshui",
-    "name": "半桶水",
+    "id": "luojingshi",
+    "name": "落井石",
     "cells": 1,
-    "cell": 5,
+    "cell": 4,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
-     "嘴"
+     "方",
+     "尖"
     ],
-    "secs": 3,
-    "fam": "溢",
+    "secs": 4,
+    "fam": "捞",
     "lines": [
      {
-      "on": "接满",
-      "do": "灌给外侧邻居 40",
-      "to": "自己",
+      "on": "有块掉进水里",
+      "do": "落方 20",
+      "to": "正下方",
       "limit": ""
      }
     ],
     "star": {
      "tier": 2,
-     "text": "被灌的那件，下一块再重一点",
+     "text": "掉的是对面的块，就直接落在梢段",
      "on": false
     },
     "flavor": "",
@@ -188,138 +150,89 @@
     },
     "price": 3,
     "sell": 1,
-    "twin": false
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
-  ]
+  ],
+  "planks": []
  },
  "bag": {
   "cells": 5,
-  "items": [
-   {
-    "uid": 5,
-    "id": "danzhu",
-    "name": "一把弹珠",
-    "cells": 1,
-    "cell": 0,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "圆"
-    ],
-    "secs": 5,
-    "fam": "滚",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "三段各撒一份圆 24",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "撒完再把近段的圆块往外扫一段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false
-   }
-  ]
+  "items": []
  },
  "body": {
   "me": {
-   "cells": 7,
-   "money": 4,
+   "cells": 5,
+   "money": 2,
+   "arms": [
+    1,
+    2,
+    3
+   ],
+   "calls_need": 3,
    "ctx": {
-    "nights": 2,
+    "nights": 0,
     "losses": 0,
-    "delivered": 1,
-    "spent": 11
+    "delivered": 0,
+    "spent": 8
    },
    "items": [
     {
-     "id": "ruanshizi",
-     "tier": 1,
+     "id": "gundan",
+     "tier": 0,
      "cell": 1
     },
     {
-     "id": "gundan",
-     "tier": 1,
+     "id": "xintoushi",
+     "tier": 0,
      "cell": 2
     },
     {
-     "id": "qizi",
-     "tier": 1,
-     "cell": 3
-    },
-    {
-     "id": "yiluowan",
+     "id": "luojingshi",
      "tier": 0,
      "cell": 4
-    },
-    {
-     "id": "hulupiao",
-     "tier": 0,
-     "cell": 5
-    },
-    {
-     "id": "poluo",
-     "tier": 0,
-     "cell": 7
     }
-   ]
+   ],
+   "planks": []
   },
   "foe": {
-   "cells": 7,
-   "money": 4,
+   "cells": 5,
+   "money": 3,
+   "arms": [
+    1,
+    2,
+    3
+   ],
+   "calls_need": 3,
    "ctx": {
-    "nights": 2,
+    "nights": 0,
     "losses": 0,
-    "delivered": 1,
-    "spent": 11
+    "delivered": 0,
+    "spent": 9
    },
    "items": [
     {
-     "id": "huililan",
-     "tier": 1,
+     "id": "tiegongji",
+     "tier": 0,
      "cell": 1
     },
     {
-     "id": "zhugao",
+     "id": "cunqianguan",
      "tier": 0,
      "cell": 3
-    },
-    {
-     "id": "zhuangmenmu",
-     "tier": 0,
-     "cell": 4
-    },
-    {
-     "id": "poluo",
-     "tier": 1,
-     "cell": 7
     }
-   ]
+   ],
+   "planks": []
   },
   "opts": {
-   "line": 310,
+   "line": 180,
    "nails": 0,
    "call_ticks": 10,
    "log": true
   },
   "kind": "night",
-  "foe_name": "晒两天"
+  "foe_name": "先押着"
  },
  "can": [
   "next"

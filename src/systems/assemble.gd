@@ -1,0 +1,154 @@
+## 把手里的一件物品（契约四）拼成战斗阵容里的一件（契约三）。
+## 纯函数：不改传进来的东西，不碰节点、时间、随机。
+## 次序写死：★档 → 卸掉的毛病 → 口 → 底 → 衬 → 托付 → 凹痕 → 挨着谁。理由见 03 文档第 2.3 节。
+class_name Assemble
+extends RefCounted
+
+const D := preload("res://src/systems/sys_data.gd")
+const FX := preload("res://src/systems/fx.gd")
+const SW := preload("res://src/systems/swap.gd")
+const FL := preload("res://src/systems/flaw.gd")
+const NB := preload("res://src/systems/neighbors.gd")
+
+
+## ctx：{"day","quests":[{id,uid,since,due}],"shelf":[手里的物品],"past":{原来那件的编号}}
+## 返回战斗里的一件；出错时只有 {"error": 一句话}。
+static func item(hand: Dictionary, ctx: Dictionary = {}, data: Dictionary = {}) -> Dictionary:
+	var db := data if not data.is_empty() else D.db()
+	var built := build(hand, ctx, db)
+	if built.has("error"):
+		return {"error": built["error"]}
+	return built["bi"]
+
+
+## 一边的阵容：架上 cell>0 的每件拼好，附上板材和一边的开关。
+static func side(shelf: Array, planks: Array, ctx: Dictionary, data: Dictionary = {}) -> Dictionary:
+	var db := data if not data.is_empty() else D.db()
+	var c := ctx.duplicate()
+	c["shelf"] = shelf
+	var items: Array = []
+	var mods := {}
+	var errors: Array = []
+	for hand in shelf:
+		if int(hand.get("cell", 0)) <= 0:
+			continue
+		var b := build(hand, c, db)
+		if b.has("error"):
+			errors.append(b["error"])
+			continue
+		items.append(b["bi"])
+		for k in b["side"]:
+			mods[k] = maxi(int(mods.get(k, 0)), int(b["side"][k]))
+	var PL := preload("res://src/systems/planks.gd")
+	mods.merge(PL.side_mods(planks, db), true)
+	var out := {"items": items, "planks": PL.lay(planks, int(ctx.get("day", 1)), db), "mods": mods}
+	if not errors.is_empty():
+		out["errors"] = errors
+	return out
+
+
+## 完整的拼装过程，给 side() 和测试用：{"def","bi","side","needs"} 或 {"error"}。
+static func build(hand: Dictionary, ctx: Dictionary, db: Dictionary) -> Dictionary:
+	var base := D.item_def(str(hand.get("id", "")), db)
+	if base.is_empty():
+		return {"error": "物品表里没有 %s" % hand.get("id", "")}
+	var tier := clampi(int(hand.get("tier", 0)), 0, 3)
+	var b := {"def": resolve_star(base, tier), "bi": {"id": hand["id"], "tier": tier,
+		"cell": int(hand.get("cell", 0))}, "side": {}, "needs": []}
+	if bool(hand.get("flaw_off", false)):
+		FL.strip(b["def"], int(base.get("flaw", 0)), db)
+	var err := _parts(b, hand, db)
+	if err != "":
+		return {"error": err}
+	_quest(b, hand, ctx, db)
+	_dents(b, hand, ctx, db)
+	_finish(b, hand, base, tier, db)
+	return b
+
+
+## ★档：到了那一档就换成另一套效果，校准系数相乘，标签并上。结果里不再有 star。
+static func resolve_star(base: Dictionary, tier: int) -> Dictionary:
+	var def: Dictionary = base.duplicate(true)
+	var star: Variant = def.get("star", null)
+	def.erase("star")
+	if star is Dictionary and tier >= int(star.get("tier", 9)):
+		if star.has("abil"):
+			def["abil"] = star["abil"].duplicate(true)
+		def["tune"] = int(def.get("tune", 100)) * int(star.get("tune", 100)) / 100
+		def["tags"] = FX._union_tags(str(def.get("tags", "")), str(star.get("tags", "")))
+	return def
+
+
+static func _parts(b: Dictionary, hand: Dictionary, db: Dictionary) -> String:
+	for slot in ["mouth", "bottom"]:
+		var ref: Variant = hand.get(slot, null)
+		if not ref is Dictionary:
+			continue
+		var spec := SW.resolve(ref, slot, db)
+		if not spec["ok"]:
+			return spec["error"]
+		if slot == "mouth":
+			SW.put_mouth(b["def"], spec, db)
+		else:
+			SW.put_bottom(b["def"], spec)
+	var lining := str(hand.get("lining", ""))
+	if lining != "":
+		var spec := SW.resolve({"part": lining}, "lining", db)
+		if not spec["ok"]:
+			return spec["error"]
+		FX.apply(b, spec["fx"], {})
+		FX.note_needs(b, db.get("parts", {}).get(lining, {}))
+	return ""
+
+
+## 托付：在肚里时的效果，加上「捎着会变沉」：每捎过一晚，肚子倍率 +quest_grow。
+static func _quest(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Dictionary) -> void:
+	var qid := str(hand.get("quest", ""))
+	if qid == "":
+		return
+	var q: Dictionary = db.get("quests", {}).get(qid, {})
+	if q.is_empty():
+		return
+	var nights := quest_nights(hand, ctx)
+	var grow: int = int(ctx.get("quest_grow", D.rule(db, "quest_grow", 8)))
+	b["bi"]["belly"] = int(b["bi"].get("belly", 100)) + grow * nights
+	var env := {"partner": D.item_def(str(ctx.get("past_item", "")), db)}
+	FX.apply(b, q.get("fx", {}), env)
+	FX.note_needs(b, q)
+	b["bi"]["ctx"] = {"nights": nights}
+
+
+## 这件托付在肚里捎过几晚：今天 − 收下那天。
+static func quest_nights(hand: Dictionary, ctx: Dictionary) -> int:
+	for q in ctx.get("quests", []):
+		if int(q.get("uid", -1)) == int(hand.get("uid", -2)):
+			return maxi(0, int(ctx.get("day", 1)) - int(q.get("since", ctx.get("day", 1))))
+	return 0
+
+
+static func _dents(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Dictionary) -> void:
+	for d in hand.get("dents", []):
+		var ref: Dictionary = d if d is Dictionary else {"id": str(d)}
+		var dent: Dictionary = db.get("dents", {}).get(str(ref.get("id", "")), {})
+		if dent.is_empty():
+			continue
+		var env := NB.env_for(hand, ref, ctx, db)
+		var fx: Dictionary = NB.pick_fx(dent, env)
+		if not fx.is_empty():
+			FX.apply(b, fx, env)
+			FX.note_needs(b, dent)
+
+
+## 收尾：肚子倍率封顶、套着的那件、要不要带 def。
+static func _finish(b: Dictionary, hand: Dictionary, base: Dictionary, tier: int, db: Dictionary) -> void:
+	var bi: Dictionary = b["bi"]
+	if bi.has("belly"):
+		bi["belly"] = mini(int(bi["belly"]), int(D.rule(db, "belly_cap", 160)))
+	var inner: Variant = hand.get("inner", null)
+	if inner is Dictionary:
+		bi["inner"] = {"id": inner["id"], "tier": int(inner.get("tier", 0))}
+	var plain := resolve_star(base, tier)
+	if JSON.stringify(plain) != JSON.stringify(b["def"]):
+		bi["def"] = b["def"]
+	if not b["needs"].is_empty():
+		bi["needs"] = b["needs"].duplicate()
