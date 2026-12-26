@@ -66,7 +66,11 @@ func _grouped(view: View) -> void:
 	b.result.turns = [group]
 	assert(view.setup(b.me,b.foe,b.log,Fixtures.items(),b.result,b.opts))
 	var turn: Dictionary = view.analysis.turns.front()
-	assert(turn.i == 5 and "圆块滚到近段" in turn.word,"同组要指向改动压力的动作，实际是 "+str(turn))
+	assert(turn.i == 4 and turn.get("main_i")==5 and "圆块滚到近段" in turn.word,
+		"从组首重放，标题说清改动压力的动作，实际是 "+str(turn))
+	view._press(view.curve.card_box(0).get_center())
+	assert(is_equal_approx(view.preview.clock,view.preview.replay.score.starts[4]))
+	view._close_preview()
 	group.who = "旧名称"
 	group.ref = "板"
 	assert(view.analysis.Moments.choose(view.analysis.game,[group]) == [turn])

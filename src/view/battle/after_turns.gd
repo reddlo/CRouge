@@ -6,55 +6,35 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Read := preload("res://src/rules/log_read.gd")
 
 static func choose(game: Replay, provided: Array) -> Array[Dictionary]:
-	var resolved := _resolve(game,provided)
-	if not resolved.is_empty():
-		return resolved
-	# 旧战报里 who 是中文名，不能凭同名物品猜格号。整组从原始日志恢复。
-	return _resolve(game,Read.turning_points(game.score.events,3,game.options.get("catalog")))
-
-static func _resolve(game: Replay, picked: Array) -> Array[Dictionary]:
+	var canonical := Read.turning_points(game.score.events,3,game.options.get("catalog"))
+	var picked := _align(canonical,provided)
 	var result: Array[Dictionary] = []
-	for p: Variant in picked:
-		if result.size() == 3:
-			break
-		if not p is Dictionary or not p.has_all(["t","who","from","to","k"]):
-			return []
-		var i := _locate(game,p)
-		if i < 0:
-			return []
-		var word := _describe(game,game.score.events[i])
-		result.append({"i":i,"t":int(p.t),"before":int(p.from),"d":int(p.to),"word":word})
+	for p: Dictionary in picked:
+		# 从组首开始放，文案指向真正改变压力的动作。两行序号都由规则引擎提供。
+		var word := _describe(game,game.score.events[int(p.main_i)])
+		result.append({"i":int(p.i),"main_i":int(p.main_i),"t":int(p.t),"before":int(p.from),"d":int(p.to),"word":word})
 	return result
 
-static func _locate(game: Replay, p: Dictionary) -> int:
-	var ref := str(p.get("ref",p.who))
-	var how := str(p.get("how",""))
-	for e: Dictionary in game.score.events:
-		if int(e.t) != int(p.t) or e.s != ref or e.k != p.k or not e.has("d"):
-			continue
-		if how and e.get("x",{}).get("how","") != how:
-			continue
-		if int(e.d)-game.diff_changes[int(e.i)] == int(p.from):
-			var best := _strongest(game,e,int(p.to))
-			if best >= 0:
-				return best
-	return -1
-
-# LogRead 按同拍、同来源、同起因的连续压差记录分组。开头可能只粘住一块，
-# 点转折应该跳到真正改变压力的那一滚，显示的仍是整组前后的差。
-static func _strongest(game: Replay, first: Dictionary, target: int) -> int:
-	var best := int(first.i)
-	var last := int(first.d)
-	for i: int in range(best+1,game.score.events.size()):
-		var e: Dictionary = game.score.events[i]
-		if not e.has("d"):
-			continue
-		if e.t != first.t or e.s != first.s or e.c != first.c:
-			break
-		last = int(e.d)
-		if absi(game.diff_changes[i]) > absi(game.diff_changes[best]):
-			best = i
-	return best if last == target else -1
+# 骨架可能只挑一两条；旧战报里 who 是中文名，不能凭同名物品猜格号。
+# 一条对不上就整组采用日志重建的转折，不能丢掉剩下的卡。
+static func _align(canonical: Array, provided: Array) -> Array:
+	if provided.is_empty():
+		return canonical
+	var matched: Array = []
+	for p: Variant in provided.slice(0,3):
+		if not p is Dictionary or not p.has_all(["t","who","from","to"]):
+			return canonical
+		var found := false
+		for row: Dictionary in canonical:
+			if row.who != p.get("ref",p.who) or row.t!=int(p.t) or row in matched:
+				continue
+			if row.from==int(p.from) and row.to==int(p.to):
+				matched.append(row)
+				found = true
+				break
+		if not found:
+			return canonical
+	return matched
 
 static func _actor(game: Replay, ref: String) -> String:
 	if ref in game.names:
