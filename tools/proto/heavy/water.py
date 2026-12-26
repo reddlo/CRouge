@@ -64,7 +64,7 @@ class WaterOps:
         """给口子上状态。同一种只留更长的，不叠时间（§9）。"""
         until = self.t + ticks
         if kind == "糊":
-            if "盖" in x.tags or x.lid_until:
+            if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
                 return self.miss(u, "糊不上")
             if until <= x.goo_until:
                 return self.miss(u, "已经糊着")
@@ -74,6 +74,8 @@ class WaterOps:
             x.goo_src = u.ref
             x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
         elif kind == "盖":
+            if self.t - x.unlid_at <= self.rules.relid_ticks:     # 揭盖后 20 拍内盖不上
+                return self.miss(u, "刚揭开")
             if until <= x.lid_until:
                 return self.miss(u, "已经盖着")
             x.lid_until = until
@@ -98,6 +100,7 @@ class WaterOps:
                          self.chain, self.layer, how=how, was=kind)
         if kind == "盖":
             x.lid_until = 0
+            x.unlid_at = self.t
             self.out.append(Ev("unlid", x.side, 0, x, None, i))
         elif kind == "敞":
             x.open_until = 0
