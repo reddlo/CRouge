@@ -6,7 +6,7 @@ const D := preload("res://src/systems/sys_data.gd")
 
 const COUNTS := {"parts": 66, "planks": 84, "dents": 24, "quests": 48, "flaws": 14, "handles": 6}
 const FX_KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "first_act",
-	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes", "belly_free", "reverse", "swap_shares"]
+	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes", "belly_free", "reverse", "swap_shares", "act_pct"]
 const TAG_CHARS := "方圆软气沿尖盖嘴招容"
 const LANDS := ["here", "near", "mid", "tip", "spread", "heavy", "inward"]
 
@@ -37,7 +37,7 @@ static func check(data: Dictionary, full: bool) -> Array:
 	for id in data.get("planks", {}):
 		errs += _plank(data["planks"][id], data)
 	errs += _dupes("parts.json", data.get("parts", {}), ["mouth", "do", "fx"])
-	errs += _dupes("planks.json", data.get("planks", {}), ["tags", "abil", "side", "segs"])
+	errs += _dupes("planks.json", data.get("planks", {}), ["tags", "abil", "side", "segs", "eng"], ["side"])
 	errs += _dupes("dents.json", data.get("dents", {}), ["fx", "fx_beside", "fx_apart"])
 	errs += _dupes("quests.json", data.get("quests", {}), ["fx", "belly_free"])
 	return errs
@@ -143,11 +143,11 @@ static func _actions() -> Dictionary:
 
 
 ## 去掉数字以后的指纹：所有数换成 #（负数换成 -#，方向是意思的一部分），再比。
-static func fingerprint(row: Dictionary, keys: Array) -> String:
+static func fingerprint(row: Dictionary, keys: Array, raw: Array = []) -> String:
 	var part := {}
 	for k in keys:
 		if row.has(k):
-			part[k] = _strip_nums(row[k])
+			part[k] = row[k] if raw.has(k) else _strip_nums(row[k])
 	return JSON.stringify(part, "", true)
 
 
@@ -167,11 +167,11 @@ static func _strip_nums(v: Variant) -> Variant:
 	return v
 
 
-static func _dupes(file: String, rows: Dictionary, keys: Array) -> Array:
+static func _dupes(file: String, rows: Dictionary, keys: Array, raw: Array = []) -> Array:
 	var seen := {}
 	var errs: Array = []
 	for id in rows:
-		var fp := fingerprint(rows[id], keys)
+		var fp := fingerprint(rows[id], keys, raw)
 		if seen.has(fp):
 			errs.append("%s：%s 和 %s 去掉数字后一样" % [file, seen[fp], id])
 		else:

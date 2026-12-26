@@ -55,11 +55,11 @@ func test_dent_tags_and_def(t) -> void:
 
 func test_side_collects_mods_and_planks(t) -> void:
 	var shelf := [H.hand(1, "gundan", 0, 1, {"quest": "disisheng"}), H.hand(2, "menkan", 0, 2), H.hand(3, "danzhu", 0, 0)]
-	var s := A.side(shelf, [{"id": "kanban", "seg": 3}], {"day": 3, "quests": []})
+	var s := A.side(shelf, [{"id": "shuanban", "seg": 3}], {"day": 3, "quests": []})
 	t.eq(s["items"].size(), 2, "背囊里的不上架")
 	t.eq(s["mods"].get("foe_calls_need", 0), 4, "第四声：对面要数四声")
 	t.eq(s["planks"][0]["def"]["rain"], "none", "板材是不接雨的物品")
-	t.eq(s["planks"][0]["def"]["tags"], "沿", "门槛板带沿")
+	t.eq(s["planks"][0]["def"]["tags"], "沿", "上闩带沿")
 
 
 func test_neighbor_shapes_dent(t) -> void:
@@ -84,7 +84,7 @@ func test_def_numbers_are_ints(t) -> void:
 
 
 func test_full_start_is_two_secs(t) -> void:
-	var bi := A.item(H.hand(1, "shiniezi", 0, 1, {"lining": "c08"}))
+	var bi := A.item(H.hand(1, "shiniezi", 0, 1, {"quest": "geyeyu"}))
 	t.eq(bi["start_water"], 6000, "开场就满：先接好两秒雨")
 
 

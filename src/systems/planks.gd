@@ -26,10 +26,20 @@ static func lay(planks: Array, day: int, data: Dictionary) -> Array:
 
 
 ## 板材写成物品定义的样子，引擎照物品编。
+## 一块板一次给多少按它的口算（和换口同一张口价表、同一个夹法）：一场只响一次的给得多，每两秒都响的给得少
+## （审查 fun should 3：原来一律 share 100，低频板全是摆设）。
 static func def_of(row: Dictionary, data: Dictionary) -> Dictionary:
+	var B := preload("res://src/systems/budget.gd")
+	var secs := int(D.rule(data, "plank_secs", 6))
+	var abil: Array = []
+	for ab in row.get("abil", []):
+		var c: Dictionary = ab.duplicate(true)
+		var pct := B.clamp_pct(B.mouth_k(B.mouth_of(c), secs, data), c, data)
+		c["do"] = B.scale(c.get("do", []), pct, 100)
+		abil.append(c)
 	return {"id": row["id"], "name": row["name"], "cells": 1,
-		"secs": int(D.rule(data, "plank_secs", 6)), "rain": "none",
-		"tags": str(row.get("tags", "")), "abil": row.get("abil", []).duplicate(true),
+		"secs": secs, "rain": "none",
+		"tags": str(row.get("tags", "")), "abil": abil,
 		"tune": int(row.get("tune", 100)), "main": "板材", "fam": ""}
 
 

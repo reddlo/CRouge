@@ -92,6 +92,12 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 		return "一格的肚子套不进别的，容衬用不上"
 	if (fx.has("seg") or fx.has("shape") or fx.has("convert")) and FX.main_shape(base) == "":
 		return "它不落块，这层衬用不上"
+	var shares := 0
+	for a in FX.main_do(base):
+		if a.has("share"):
+			shares += 1
+	if (fx.has("swap_shares") or fx.has("act_pct") or fx.has("reverse")) and shares < 2:
+		return "它的主效果只有一个动作，这层衬用不上"
 	return ""
 
 

@@ -50,7 +50,7 @@ func test_swap_refusals(t) -> void:
 	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
 	t.refused(S.swap_part(two, "bottom", {"part": "d01"}), "不是它了", "口底都换不行")
 	var full := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}, "lining": "c02"})
-	t.passed(S.swap_part(full, "lining", {"part": "c03"}), "换衬不算多一件")
+	t.passed(S.swap_part(full, "lining", {"part": "c04"}), "换衬不算多一件")
 	t.refused(S.swap_part(H.hand(1, "luojingshi"), "mouth", {"part": "k01"}), "张不开", "不接雨的装接满口")
 
 
@@ -93,7 +93,7 @@ func test_scrap(t) -> void:
 
 
 func test_early_clash(t) -> void:
-	var r := S.swap_part(H.hand(1, "shiniezi"), "lining", {"part": "c08"})
-	t.refused(S.swap_part(r["item"], "mouth", {"part": "k05"}), "太便宜", "满衬再配早口不成")
+	var r := S.swap_part(H.hand(1, "shiniezi"), "lining", {"part": "c19"})
+	t.refused(S.swap_part(r["item"], "mouth", {"part": "k05"}), "太便宜", "开场敞开再配早口不成")
 	var m := S.swap_part(H.hand(1, "shiniezi"), "mouth", {"part": "k05"})
 	t.refused(S.accept_quest(m["item"], "geyeyu", 3), "太便宜", "早口再收隔夜雨不成")

@@ -3,7 +3,8 @@
 ## build = {"def": 物品定义, "bi": 战斗里的开关, "side": 一边的开关}
 extends RefCounted
 
-const KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "first_act",
+const KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "swap_shares",
+	"reverse", "act_pct", "first_act",
 	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes"]
 
 
@@ -87,6 +88,14 @@ static func apply(build: Dictionary, fx: Dictionary, env: Dictionary) -> void:
 		set_main_do(def, B.scale(main_do(def), int(fx["share_pct"]), 100))
 	if fx.has("convert"):
 		_convert(def, fx["convert"])
+	if bool(fx.get("swap_shares", false)):
+		_swap_shares(def)
+	if bool(fx.get("reverse", false)):
+		var r: Array = main_do(def).duplicate()
+		r.reverse()
+		set_main_do(def, r)
+	if fx.has("act_pct"):
+		_act_pct(def, fx["act_pct"])
 	if fx.has("first_act"):
 		set_main_do(def, _expand(fx["first_act"], def, env) + main_do(def))
 	if fx.has("add_act"):
@@ -214,3 +223,30 @@ static func _steal(def: Dictionary, s: Dictionary, env: Dictionary) -> void:
 	var take: Array = src if bool(s.get("all", false)) else [src[0]]
 	var pct := int(s.get("pct", 15)) * mini(100, int(def.get("_mk", 100))) / 100
 	set_main_do(def, main_do(def) + B.scale(take, maxi(1, pct), 100))
+
+
+## 「翻面」：主效果头两个带 share 的动作，份额对调。
+static func _swap_shares(def: Dictionary) -> void:
+	var idx: Array = []
+	var acts: Array = main_do(def)
+	for i in range(acts.size()):
+		if acts[i].has("share"):
+			idx.append(i)
+	if idx.size() < 2:
+		return
+	var a: int = int(acts[idx[0]]["share"])
+	acts[idx[0]]["share"] = acts[idx[1]]["share"]
+	acts[idx[1]]["share"] = a
+
+
+## 「甩尾」：最后一个带 share 的动作乘 last，其余乘 rest。
+static func _act_pct(def: Dictionary, p: Dictionary) -> void:
+	var acts: Array = main_do(def)
+	var last := -1
+	for i in range(acts.size()):
+		if acts[i].has("share"):
+			last = i
+	for i in range(acts.size()):
+		if acts[i].has("share"):
+			var k := int(p.get("last", 100)) if i == last else int(p.get("rest", 100))
+			acts[i]["share"] = maxi(1, int(acts[i]["share"]) * k / 100)
