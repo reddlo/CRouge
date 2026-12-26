@@ -19,7 +19,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # (正则, 该换成什么)
 BANNED = [
     (r"瓢", "桶"), (r"舀", "装（水）"),
-    (r"对面", "对方"),
+    (r"(?<!正)对面", "对方"),
     (r"分量", "重量"), (r"压力", "总重"),
     (r"近段|中段|梢段|梢上|梢那|段界", "内侧、中间、外侧"),
     (r"正下方", "下方"),
@@ -45,7 +45,7 @@ BANNED = [
     (r"凹痕|道痕|留痕|一道「", "强化"),
     (r"毛病", "缺陷"), (r"弯法", "起始能力"), (r"板材", "木板"),
     (r"托付|捎", "委托、送"),
-    (r"[0-9]+\s*块(?!儿)|[两二三四五六七八九十百]+块(?!儿)|一块钱|没花的", "金币"),
+    (r"[0-9]+\s*块(?!儿|木|板|石|布|地|方)|[两二三四五六七八九十百]+块(?!儿|木|板|石|布|地|方)|一块钱|没花的", "金币"),
     (r"摊子|摊主|摊上|摊前|进摊|折给|再看一眼", "商店、刷新、出售"),
     (r"小板|野物", "路边战斗"),
     (r"接着压|去明天|压一晚", "开始战斗、继续、下一天"),
@@ -116,7 +116,24 @@ GD_SKIP_LINE = re.compile(r"^\s*#|push_error|push_warning|print|assert|preload|l
 HAN = re.compile(r"[\u4e00-\u9fff]")
 
 
+def _item_names():
+    out = []
+    d = os.path.join(ROOT, "data", "items")
+    for f in os.listdir(d) if os.path.isdir(d) else []:
+        if f.endswith(".json"):
+            with open(os.path.join(d, f), encoding="utf-8") as fh:
+                out += [it.get("name", "") for it in json.load(fh) if isinstance(it, dict)]
+    return sorted({n for n in out if len(n) >= 2}, key=len, reverse=True)
+
+
+ITEM_NAMES = _item_names()
+WILD_NAMES = ["一只瓢虫"]
+
+
 def strip_names(text):
+    """居民名、物品名（豁底瓢、半桶水……）是名字，不算术语。物品名本身由物品线按表另改。"""
+    for n in ITEM_NAMES + WILD_NAMES:
+        text = text.replace(n, "＿")
     for n in NAMES:
         text = text.replace(n, "＿")
     return text

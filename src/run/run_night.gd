@@ -109,14 +109,7 @@ static func to_result(s: Dictionary) -> String:
 static func after_result(s: Dictionary, what: String) -> String:
 	var now: Dictionary = s["now"]
 	var night := str(now["kind"]) == "night"
-	if what == "retry":
-		if not night or now.get("orig") != null:
-			return "这一场不能重压"
-		# 重压前整局存一份快照（钱、散件、托付、架子都在里头），重压那场走时整份还原（审查二 骨架 4）
-		var snap: Dictionary = s.duplicate(true)
-		s["phase"] = "rack"
-		s["now"] = {"kind": "rack", "orig": snap}
-		return ""
+	# 重压撤了；旧存档里重压那场（now.orig）照旧不算数，回到重压之前再结算
 	if now.get("orig") is Dictionary:
 		var orig: Dictionary = now["orig"]
 		if orig.has("seed") and orig.has("now"):

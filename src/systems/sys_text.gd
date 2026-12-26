@@ -20,17 +20,9 @@ static func _db(data: Dictionary) -> Dictionary:
 	return data if not data.is_empty() else D.db()
 
 
-## 出力的说法：按五个百分点取整。
+## 效果的说法：「60%」「150%」，按五个百分点取整（15 换词表：不再写「几成力」）。
 static func pct(n: int) -> String:
-	if n >= 100:
-		if n % 100 == 0:
-			return "%d 倍力" % (n / 100) if n > 100 else "十成力"
-		return "%.1f 倍力" % (float(n) / 100.0)
-	var half := (n + 2) / 5          # 以五为一档
-	var c := half / 2
-	if half % 2 == 1:
-		return ("%s成半力" % CN[c]) if c > 0 else "半成力"
-	return "%s成力" % CN[maxi(c, 1)]
+	return "%d%%" % (((n + 2) / 5) * 5)
 
 
 ## 板材：{n} 换成当天的数。分量照写，水写几杯，口上的状态写几秒。
@@ -65,7 +57,7 @@ static func _first_n(def: Dictionary, tier: int) -> String:
 
 static func _unit(kind: String, n: int) -> String:
 	if CUP_ACTS.has(kind):
-		return "%.1f 杯水" % (float(n) / 1000.0)
+		return "%.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）
 	if SECS_ACTS.has(kind):
 		return "%.1f 秒" % (float(n) / 10.0)
 	return str(n)
@@ -100,7 +92,7 @@ static func dent_text(ref: Variant, data: Dictionary = {}) -> String:
 	var text := str(dent.get("text", ""))
 	var q: Dictionary = db.get("quests", {}).get(str(r.get("from", "")), {})
 	if not q.is_empty():
-		text = "捎过「%s」。%s" % [q["name"], text]
+		text = "送过「%s」。%s" % [q["name"], text]
 	return text
 
 
