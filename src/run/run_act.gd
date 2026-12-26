@@ -47,12 +47,14 @@ static func go(s: Dictionary, i: int) -> String:
 
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
-	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
+	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
 	s["now"]["line"] = RunWords.stall_open(s, keeper)
+	# 先触发这个摊子排着的后续，再算白送几次重看（审查二 骨架 7）
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
+	s["now"]["free_rerolls"] = RunStalls.mod_v(s, keeper, "free_reroll")
 	_restock(s, "")
 
 
@@ -147,6 +149,7 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			enter_plank(s, false, rest)
 		"dent_pick":
 			RunBonds.enter_dent_pick(s, int(nxt["uid"]), str(nxt["quest"]), rest)
+			s["now"]["then"]["reply"] = bool(nxt.get("reply", false))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
 		"wild":
@@ -174,7 +177,10 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	if str(then["do"]) == "deliver_dent":
 		var rest: Array = now.get("after", [])
 		s["now"] = {"after": rest}
-		RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]))
+		var res := RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]))
+		if res == "" and bool(then.get("reply", false)):
+			RunEvents.deliver_page(s, int(then["uid"]), str(then["quest"]), rest)  # 挑完了才出收的人的话
+			return ""
 		RunFlow.end_step(s)
 		return ""
 	if str(then["do"]) == "bind":

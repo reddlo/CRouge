@@ -94,52 +94,122 @@
   "need": {
     "money": "int",
     "free_cell": "int",
-    "belly_empty": null,
-    "empty_belly": null,
+    "belly_empty": "int",
+    "empty_belly": "int",
     "has": null,
     "here": "str",
-    "arch_free": null,
+    "arch_free": "bool",
     "flag": "str",
-    "no_flag": "str"
+    "no_flag": "str",
+    "no_debt": "bool",
+    "debt_payable": "bool",
+    "has_away": null,
+    "quest_left": {
+      "who": "str",
+      "min": "int"
+    }
   },
   "do": {
-    "gain_plank": null,
-    "money": null,
-    "gain_item": null,
-    "lose_item": null,
+    "gain_plank": {
+      "id": "str",
+      "price": "int"
+    },
+    "money": "int",
+    "gain_item": {
+      "size": "int",
+      "tier": null,
+      "fam": "str",
+      "from": "str",
+      "tonight_only": "bool",
+      "id": "str"
+    },
+    "lose_item": "str",
     "quest_in": null,
     "quest_give": null,
-    "take_out": null,
-    "nest": null,
-    "tier_up": null,
-    "dent": null,
-    "flaw_off": null,
-    "off_tonight": null,
-    "switch": null,
-    "lock_inner": null,
-    "arch": null,
-    "foe": null,
-    "flag": null,
-    "unflag": null,
-    "person": null,
-    "stall": null,
+    "take_out": "str",
+    "nest": {
+      "uid": "str",
+      "into": "str"
+    },
+    "tier_up": "str",
+    "dent": {
+      "who": "str",
+      "dent": "str",
+      "id": "str"
+    },
+    "flaw_off": {
+      "who": "str",
+      "to": "str"
+    },
+    "off_tonight": "str",
+    "switch": {
+      "who": null,
+      "key": "str",
+      "v": null,
+      "span": "str"
+    },
+    "lock_inner": "str",
+    "arch": [
+      "prop",
+      "prop_lean",
+      "carry"
+    ],
+    "foe": "str",
+    "flag": "str",
+    "unflag": "str",
+    "person": {
+      "who": "str",
+      "key": "str",
+      "v": null,
+      "days": "int"
+    },
+    "stall": {
+      "who": "str",
+      "mod": "str",
+      "v": "int",
+      "days": "int"
+    },
     "step": null,
-    "help": null,
-    "place": null,
-    "fam_open": null,
-    "say": null,
-    "quest_double": null,
-    "gain_part": null,
-    "away": null,
-    "debt": null,
-    "bench": null,
-    "flag_ever": null,
-    "nails": null,
-    "high": null,
+    "help": "str",
+    "place": {
+      "where": "str",
+      "d": "int"
+    },
+    "fam_open": {
+      "fam": "str",
+      "runs": "int"
+    },
+    "say": {
+      "who": null,
+      "text": "str",
+      "aside": "str"
+    },
+    "quest_double": "str",
+    "gain_part": {
+      "slot": "str",
+      "from": "str"
+    },
+    "away": {
+      "item": "str",
+      "days": "int",
+      "to": "str",
+      "back": null
+    },
+    "debt": {
+      "money": "int",
+      "repay": "int",
+      "days": "int"
+    },
+    "repay": null,
+    "recall": "str",
+    "bench": "str",
+    "flag_ever": "str",
+    "nails": "int",
+    "high": "int",
     "plank": null,
     "wild": null,
     "heal_quest": null,
-    "fam5": null,
+    "fam5": "str",
     "deliver": null
   },
   "after": [
@@ -154,11 +224,20 @@
     "delivered:",
     "expired:",
     "night8",
-    "next_run"
+    "next_run",
+    "returned:",
+    "debt_due",
+    "debt_grown",
+    "due_eve:",
+    "rack",
+    "morning"
   ],
   "until": [
     "once",
-    "run_end"
+    "run_end",
+    "next_run",
+    "day:",
+    ""
   ],
   "fill": [
     "dianzi_n",

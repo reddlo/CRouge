@@ -26,6 +26,23 @@ def _check_deliver(q, where, rep):
         rep.errs.append(f"{where}: 少 gain（交到时说清拿到什么）")
 
 
+def _check_to_else(q, where, rep):
+    """收件人这局不在时改给谁（契约七第三节）：每位要在名单里、带自己的 deliver。"""
+    for i, e in enumerate(q.get("to_else", [])):
+        w = f"{where}.to_else[{i}]"
+        if not isinstance(e, dict) or e.get("to") not in SPEAKERS:
+            rep.errs.append(f"{w}: to 不认得：{e}")
+            continue
+        _check_deliver({"deliver": e.get("deliver"), "gain": "{money}"}, w, rep)
+        for j, ln in enumerate(_text_lines(e.get("deliver"))):
+            who, text = ln.get("who"), ln.get("text", "")
+            if who is not None and who not in SPEAKERS:
+                rep.errs.append(f"{w}.deliver[{j}]: 人不认得：{who}")
+            if len(gate.render(text)) > LIMITS["quest_line"]:
+                rep.errs.append(f"{w}.deliver[{j}]: {len(text)} 字，上限 {LIMITS['quest_line']}")
+            gate.check_text(text, who, f"{w}.deliver[{j}]", rep.errs, rep.warns)
+
+
 def check_quests(story, verbs, rep, load):
     d = os.path.join(story, "quests")
     if not os.path.isdir(d):
@@ -50,8 +67,9 @@ def check_quests(story, verbs, rep, load):
             if k not in q:
                 rep.errs.append(f"{where}: 少字段 {k}")
         for who in (q.get("from"), q.get("to")):
-            if who and who not in SPEAKERS and who not in ("没写", "原来那位"):
+            if who and who not in SPEAKERS and who not in ("任选", "$old.quest_to"):
                 rep.errs.append(f"{where}: 人不认得：{who}")
+        _check_to_else(q, where, rep)
         for m in QUEST_MOMENTS:
             lines = _text_lines(q.get(m))
             if not lines:

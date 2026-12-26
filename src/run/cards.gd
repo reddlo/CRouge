@@ -23,6 +23,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"belly": null, "dents": dents(h), "patched": {"mouth": null, "bottom": null, "lining": null},
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
 		"sell": int(extra.get("sell", RunEconomy.sell_value(h))),
+		"sell_note": "肚里的%s还你" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
 		"partners": extra.get("partners", []),
 	}
 	if star is Dictionary:

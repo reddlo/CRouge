@@ -208,16 +208,26 @@ static func _shop(s: Dictionary) -> Dictionary:
 	var owned := RunPool.owned_names(s)
 	for g in now["goods"]:
 		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
-		goods.append({"card": RunCards.card(h, {"price": int(g["price"]), "partners": partners_for(s, h)}), "price": int(g["price"]),
-			"sold": bool(g["sold"]), "lock": false, "ok": int(s["money"]) >= int(g["price"]) and not bool(g["sold"]),
-			"why": "" if int(s["money"]) >= int(g["price"]) else "块不够"})
+		# 价签写实付价，和 act 走同一个算价（Day.pay）：先减价，再和花得出去的比（审查二 骨架 7）
+		var q := quote(s, "buy", int(g["price"])) if not bool(g["sold"]) else {"price": int(g["price"]), "ok": false, "why": "卖掉了"}
+		goods.append({"card": RunCards.card(h, {"price": int(q["price"]), "partners": partners_for(s, h)}), "price": int(q["price"]),
+			"list_price": int(g["price"]), "sold": bool(g["sold"]), "lock": false, "ok": bool(q["ok"]) and not bool(g["sold"]),
+			"why": str(q["why"])})
 	var keeper := str(now["keeper"])
 	var parts: Array = []
 	for i in now.get("parts", []).size():
 		var p: Dictionary = now["parts"][i]
 		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": SysText.part_text(str(p["id"])), "price": int(p["price"]), "sold": bool(p["sold"])})
-	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
+	var reroll := {"price": 0, "ok": true, "why": ""} if int(now.get("free_rerolls", 0)) > 0 else quote(s, "reroll", RunEconomy.reroll_cost(s))
+	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": int(reroll["price"]),
+		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]), "reroll_why": str(reroll["why"]),
 		"parts": parts, "service": RunDao.service_view(s)}
+
+
+## 这一下真要付多少、付不付得起：问 Day.pay 同一个算价，不改状态。
+static func quote(s: Dictionary, what: String, base: int) -> Dictionary:
+	var r := Day.pay(RunDay._light(s), what, base)
+	return {"price": int(r["price"]), "ok": bool(r["ok"]), "why": str(r["error"])}
 
 
 static func _pick(s: Dictionary) -> Dictionary:

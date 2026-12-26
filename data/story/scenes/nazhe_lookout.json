@@ -16,10 +16,13 @@
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null
+    "history": null,
+    "people_here": [
+      "撑着"
+    ]
   },
   "weight": 3,
-  "stage": "拿着呢一大早在水口来回走，每过一次撑着家门口，石头就往外偏一点。",
+  "stage": "拿着呢在水口来回走，每过一次撑着家门口，石头就往外偏一点。",
   "bind": {},
   "lines": [
     {

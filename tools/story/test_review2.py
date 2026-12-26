@@ -83,6 +83,317 @@ def t3_flags_read_by_code_are_set_somewhere():
     assert not missing, f"代码读这些 flag，数据和代码都没人设：{missing}"
 
 
+def scene(sid):
+    return load("data", "story", "scenes", sid + ".json")
+
+
+def item_tags():
+    out = set()
+    d = os.path.join(ROOT, "data", "items")
+    for f in os.listdir(d):
+        if not f.endswith(".json"):
+            continue
+        data = load("data", "items", f)
+        rows = data if isinstance(data, list) else data.get("items", data)
+        if isinstance(rows, dict):
+            rows = list(rows.values())
+        for it in rows:
+            if isinstance(it, dict):
+                out.update(str(it.get("tags", "")))
+    return out
+
+
+def dent_names():
+    out = set()
+    with open(os.path.join(ROOT, "data", "systems", "dents.json"), encoding="utf-8") as f:
+        text = f.read()
+    for row in re.findall(r'\{"id":"([^"]+)","name":"([^"]+)"', text):
+        out.update(row)
+    return out
+
+
+def walk_dicts(node):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from walk_dicts(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from walk_dicts(v)
+
+
+# ---------- 第 4 条：永远出不来、条件引擎不认 ----------
+
+@test
+def t4_shelf_tags_exist_on_items():
+    tags = item_tags()
+    bad = []
+    for s in scenes():
+        for d in walk_dicts([s.get("when", {}).get("shelf", []), s.get("bind", {}), [c.get("need") for c in s.get("choices", [])]]):
+            if "tag" in d and d["tag"] not in tags:
+                bad.append(f"{s['id']}:{d['tag']}")
+    assert not bad, f"物品表里没有这些标签，场面永远出不来：{bad}"
+
+
+@test
+def t4_dent_names_exist():
+    names = dent_names()
+    bad = []
+    for s in scenes():
+        for d in walk_dicts(s.get("choices", [])):
+            if "dent" in d and isinstance(d["dent"], dict):
+                if d["dent"].get("dent") not in names:
+                    bad.append(f"{s['id']}:{d['dent'].get('dent')}")
+    assert not bad, f"凹痕表里没有：{bad}"
+
+
+@test
+def t4_no_dead_belly():
+    """过期以后只留痕、肚子空了（run_night），「长死」不再出现。"""
+    bad = [s["id"] for s in scenes() if "长死" in json.dumps([s.get("when"), s.get("bind"), [c.get("need") for c in s["choices"]]], ensure_ascii=False)]
+    assert not bad, f"还在要「长死」：{bad}"
+
+
+@test
+def t4_terms_late_replaces_terms():
+    early = scene("fengkou_terms")["when"].get("history") or {}
+    late = scene("fengkou_terms_late")
+    assert early.get("runs") == ["<", 5], f"fengkou_terms 要限前五局（第六局起换 late），现在 {early}"
+    assert late["when"]["history"].get("runs") == [">=", 5]
+    b = late["bind"].get("dead", {})
+    assert b.get("optional") is True, "late 那段是主线，手里没有过期的那件也得出：dead 要 optional"
+    texts = json.dumps([late["stage"], late["lines"], late["choices"]], ensure_ascii=False)
+    assert "长死" not in texts
+
+
+# ---------- 第 5 条：没挑的变量上了选项 ----------
+
+def choose_binds(s):
+    return {k for k, b in (s.get("bind") or {}).items() if isinstance(b, dict) and b.get("pick") == "choose"}
+
+
+@test
+def t5_choose_bind_not_in_choice_text():
+    bad = []
+    for s in scenes():
+        cb = choose_binds(s)
+        for c in s.get("choices", []):
+            for ref in re.findall(r"\{(\w+)\}", c.get("text", "")):
+                if ref in cb:
+                    bad.append(f"{s['id']}「{c['text']}」")
+    assert not bad, f"选项里用了还没挑的 {{x}}，会读成「挑一件」：{bad}"
+
+
+# ---------- 第 7 条：收件人 ----------
+
+FIRST_RUN = {"垫子", "一堆", "倒倒", "浅浅", "封口", "晒两天", "响得很", "隔代", "撑着", "漏网", "过堂", "没拆"}
+
+
+@test
+def t7_first_run_mainline_cast_present():
+    bad = []
+    for s in scenes():
+        if s["kind"] != "mainline":
+            continue
+        h = s["when"].get("history") or {}
+        if h.get("runs") and h["runs"][0] in (">=", ">") and h["runs"][1] >= 1:
+            continue
+        for who in s["cast"]:
+            if who not in FIRST_RUN and who not in ("全场", "小的"):
+                bad.append(f"{s['id']}:{who}")
+    assert not bad, f"第一局也出的主线，里头有第一局不来的人：{bad}"
+
+
+@test
+def t7_quest_recipients_resolvable():
+    q = {x["id"]: x for x in quests()}
+    assert q["changding"].get("to_else"), "长钉：撑着不在要有去处（to_else）"
+    assert any(e.get("to") == "浅浅" for e in q["changding"]["to_else"]), "水口一位都没有时也要有人收"
+    assert q["dianbei"].get("to_else"), "垫背：掂掂第一局不在，要有去处"
+    assert q["disisheng"]["to"] == "任选", "第四声：交给谁由玩家挑（to=任选）"
+    assert q["meishaowan"]["to"] == "$old.quest_to", "44 号：收件人从存档填"
+    for e in q["changding"]["to_else"] + q["dianbei"]["to_else"]:
+        assert e.get("deliver"), f"改派给 {e.get('to')} 要有他自己的 deliver"
+
+
+# ---------- 第 10 条：台词说的事要有条件 ----------
+
+RESIDENT_NAMES = ["垫子", "一堆", "倒倒", "浅浅", "封口", "晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢",
+                  "沾光", "漏网", "别晃", "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂"]
+OWNER = {"小的": "隔代", "薄的": "两片", "厚的": "两片"}
+LEAD = {"垫子", "一堆", "倒倒", "浅浅", "封口"}
+
+
+@test
+def t10_cast_others_here():
+    bad = []
+    for s in scenes():
+        if s["kind"] in ("ending", "mainline"):
+            continue
+        here = set(s["when"].get("people_here", []))
+        lead = OWNER.get(s["cast"][0], s["cast"][0])
+        for c in s["cast"][1:]:
+            who = OWNER.get(c, c)
+            if who in RESIDENT_NAMES and who not in LEAD and who != lead and who not in here:
+                bad.append(f"{s['id']}:{who}")
+    assert not bad, f"配角会开口，when.people_here 里要有：{bad}"
+
+
+MORNING = ("天刚鼓起来", "一大早")
+EVENING = ("天坠到架子顶", "天坠下来")
+
+
+@test
+def t10_time_words_have_step():
+    bad = []
+    for s in scenes():
+        if s["kind"] == "ending":
+            continue
+        st = s["when"].get("step")
+        for w in MORNING:
+            if w in s["stage"] and st != 1:
+                bad.append(f"{s['id']}:{w}")
+        for w in EVENING:
+            if w in s["stage"] and st != 3:
+                bad.append(f"{s['id']}:{w}")
+    assert not bad, f"场面写了时辰却没限第几步：{bad}"
+
+
+@test
+def t10_tomorrow_needs_day():
+    bad = []
+    for s in scenes():
+        if s["kind"] == "ending":
+            continue
+        text = json.dumps([s["stage"], s["lines"], s["choices"]], ensure_ascii=False)
+        top = s["when"]["day"][1]
+        if "后晚" in text and top > 6:
+            bad.append(f"{s['id']}:后晚")
+        elif ("明晚" in text or "明早" in text) and top > 7:
+            bad.append(f"{s['id']}:明晚/明早")
+    assert not bad, f"第八天没有明晚、第七天起没有后晚：{bad}"
+
+
+@test
+def t10_specific_lines():
+    t = json.dumps
+    assert "in_days:1" not in t(scene("aige_in_line"), ensure_ascii=False), "挨个儿「明天到期」要按真期限"
+    assert "三颗" not in t(scene("louwang_your_ball"), ensure_ascii=False)
+    assert scene("louwang_your_ball")["bind"]["round"]["filter"].get("nights_min") == 1
+    assert scene("past_dianzi_back")["when"]["history"] == {"last_ending": ["is", "tonight"]}
+    assert scene("past_lost_shelf")["when"]["history"] == {"last_ending": ["is", "settle"]}
+    assert "last_shelf" in t(scene("past_lost_shelf")["choices"], ensure_ascii=False)
+    assert "九格" not in t(scene("dianzi_full_shelf"), ensure_ascii=False)
+    assert "换一位" not in scene("oldhandle_walk")["seen_again"]["stage"], "seen_again 写成了备注"
+    assert "上一局那只" not in t(scene("yidui_lastrun"), ensure_ascii=False)
+    assert "歇过零场" in t(scene("night8_eve"), ensure_ascii=False), "第 2 条：歇过零场要留着"
+
+
+# ---------- 第 11 条：又见面了 ----------
+
+AGAIN_TOP = [
+    "fengkou_bundle", "dianzi_back", "day1_again", "fengkou_terms", "fengkou_terms_late", "gedai_lowplace",
+    "dianzi_rest", "shuikou_deliver", "diandian_air", "qianqian_under_daodao", "louwang_your_ball",
+    "louwang_nobody_falls", "guotang_relay", "xianya_not_a_bowl", "xiang_turn_over", "qianqian_debt",
+    "liangpian_what", "yidui_eighteen", "qianqian_small_gift", "night8_eve", "meichai_empties",
+    "meichai_counting", "guotang_one_coin", "yiduzi_rope", "yidui_notice", "xianya_clapper", "shai_wind",
+    "liangpian_pair_sale", "liangpian_neighbor", "fengkou_notice"]
+
+
+@test
+def t11_day1_filler_first_run_only():
+    assert scene("day1_filler")["when"]["history"] == {"runs": ["==", 0]}
+
+
+@test
+def t11_again_versions():
+    assert len(AGAIN_TOP) == 30
+    bad = []
+    for sid in AGAIN_TOP:
+        s = scene(sid)
+        ag = s.get("again")
+        n = len(s["choices"])
+        if not isinstance(ag, list) or not 1 <= len(ag) <= 2:
+            bad.append(f"{sid}: 要 1 到 2 个 again")
+            continue
+        covered = set()
+        for v in ag:
+            last = v.get("last", [])
+            if not last or any(not isinstance(i, int) or not 0 <= i < n for i in last):
+                bad.append(f"{sid}: last 要写上回选的第几项（0 起）")
+            if covered & set(last):
+                bad.append(f"{sid}: last 有重的")
+            covered |= set(last)
+            if not v.get("stage") or not 1 <= len(v.get("lines", [])) <= 3:
+                bad.append(f"{sid}: again 要有场面和 1 到 3 句")
+        if covered != set(range(n)):
+            bad.append(f"{sid}: 上回选哪项都得接得上，缺 {sorted(set(range(n)) - covered)}")
+    assert not bad, "；".join(bad)
+
+
+# ---------- check.py 对着代码名单查（契约七第六节） ----------
+
+class _Rep:
+    def __init__(self):
+        self.errs, self.warns = [], []
+
+
+KEYS_FIXTURE = {
+    "v": 1, "when": {"day": None, "shelf": None, "history": None, "step": [1, 2, 3]},
+    "history": {"runs": None}, "filter": {"tag": "str", "size": "int", "belly": ["空", "托付", "套"]},
+    "bind": {"pick": ["first", "choose"], "from": ["shelf"]},
+    "need": {"money": "int"}, "do": {"money": None, "person": {"key": ["closed", "shy"]}},
+    "after": ["next_morning", "meet:"], "until": ["once"], "fill": ["dianzi_n", "vote:"]}
+
+BAD_SCENE = {
+    "id": "x", "kind": "once_per_run",
+    "when": {"day": [1, 8], "step": 4, "debt": "grown", "history": {"last_ending": ["is", "tonight"]},
+             "shelf": [{"count": {"belly": "长死", "nights_min": 1}, "op": ">=", "value": 1}]},
+    "bind": {"a": {"pick": "away_item", "from": "away", "filter": {"size": "大"}}},
+    "stage": "{dianzi_n}场。{report}。{a}", "lines": [{"who": "垫子", "text": "{vote:20}"}],
+    "choices": [{"text": "走", "need": [{"no_debt": True}],
+                 "now": [{"repay": True}, {"person": {"who": "垫子", "key": "gone"}}],
+                 "later": [{"after": "due_eve:$a", "until": "forever", "say": {"who": "垫子", "text": "嗯"}}]}]}
+
+
+@test
+def tk_check_keys_catches_unknown():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_keys
+    rep = _Rep()
+    check_keys.check_scene(BAD_SCENE, "x", KEYS_FIXTURE, rep)
+    errs, warns = "\n".join(rep.errs), "\n".join(rep.warns)
+    for want in ("when 的键代码不认得：debt", "when.step 的取值", "history 的键代码不认得：last_ending",
+                 "filter.belly 的取值", "filter 的键代码不认得：nights_min", "filter.size 的取值",
+                 "pick 代码不认得：away_item", "from 代码不认得：away", "{report}"):
+        assert want in errs, f"该报错没报：{want}\n{errs}"
+    for want in ("need 的动词代码不认得：no_debt", "do 的动词代码不认得：repay", "do.person 的取值",
+                 "after 代码不认得：due_eve:$a", "until 代码不认得：forever"):
+        assert want in warns, f"该报提醒没报：{want}\n{warns}"
+    assert "{dianzi_n}" not in errs and "{vote:20}" not in errs and "{a}" not in errs
+
+
+@test
+def tk_check_py_uses_keys():
+    with open(os.path.join(ROOT, "tools", "story", "check.py"), encoding="utf-8") as f:
+        assert "check_keys" in f.read(), "check.py 要调 check_keys.run_all"
+
+
+
+@test
+def t11_check_py_checks_again():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check
+    rep = _Rep()
+    s = {"choices": [{}, {}, {}], "again": [
+        {"last": [0], "stage": "他眼睛一亮。" + "长" * 60, "lines": [{"who": "封口", "text": "我来了。"}]},
+        {"last": [0, 5], "stage": "好。", "lines": []}]}
+    check.check_again(s, "x", rep)
+    errs = "\n".join(rep.errs)
+    for want in ("眼睛", "上限", "封口不说", "last", "1 到 3 句", "盖满"):
+        assert want in errs, f"check_again 该报没报：{want}\n{errs}"
+
+
 def main():
     only = sys.argv[1:]
     bad = 0

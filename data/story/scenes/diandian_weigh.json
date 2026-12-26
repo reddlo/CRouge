@@ -48,7 +48,7 @@
   ],
   "choices": [
     {
-      "text": "掂{x}",
+      "text": "挑一件给它掂",
       "need": [
         {
           "money": 2

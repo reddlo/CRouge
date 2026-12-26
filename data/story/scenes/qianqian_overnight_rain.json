@@ -17,7 +17,10 @@
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null
+    "history": null,
+    "people_here": [
+      "晒两天"
+    ]
   },
   "weight": 3,
   "stage": "浅浅捧着一碗雨，捧得极小心，碗底挡着她自己的底。晒场那边的杆子正好朝这头歪着。",
@@ -76,7 +79,7 @@
       "later": []
     },
     {
-      "text": "把雨倒进{empty}",
+      "text": "把雨倒进一件空肚里",
       "need": [
         {
           "has": {
