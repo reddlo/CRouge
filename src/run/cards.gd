@@ -79,7 +79,11 @@ static func belly(h: Dictionary, lines: Array = [], state: Dictionary = {}) -> V
 	if h.get("inner") is Dictionary:
 		var inn: Dictionary = h["inner"]
 		var row: Array = lines.filter(func(l): return str(l.get("on", "")).begins_with(Phrase.INNER_ON))
-		var t := ("%s：%s" % [row[0]["on"], row[0]["do"]]) if not row.is_empty() else "大物品触发时，它也触发一次"
+		var t := "大物品触发时，它也触发一次"
+		if not row.is_empty():
+			var on := str(row[0]["on"]).trim_suffix("：")
+			var dd := str(row[0]["do"])
+			t = on if dd == "" else "%s：%s" % [on, dd]  # 「on」本身已是整句时不再拼出「。：」
 		return {"kind": "套", "name": str(RunData.item(str(inn["id"])).get("name", "")), "text": t, "id": inn["id"]}
 	if str(h.get("quest", "")) != "":
 		var q := RunQuests.by_id(str(h["quest"]), state)

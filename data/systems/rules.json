@@ -40,12 +40,22 @@
   "plank_tier_by_day": [
     0,
     0,
-    0,
     1,
     1,
     1,
     2,
-    2
+    2,
+    3
+  ],
+  "plank_cells_by_day": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3
   ],
   "plank_secs": 6,
   "share_k_max_once": 450,
