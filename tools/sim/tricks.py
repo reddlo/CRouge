@@ -1,7 +1,10 @@
-"""第 3 到第 6 晚的预制住户：每套带一手动玩家架子或板的招，而且真的逼人换摆法（12-playtest1 第一节）。
+"""带招的预制住户：每套带动玩家架子或板的招，而且真的逼人换摆法（12-playtest1 第一节）。
 
-  py -3 -X utf8 tools/sim/tricks.py make --days 3,4,5,6     生成 → data/foes/d<天>.json（整天覆盖）
-  py -3 -X utf8 tools/sim/tricks.py audit                   量 data/foes 里第 3–6 晚每套的换摆法收益和强度
+  py -3 -X utf8 tools/sim/tricks.py make --days 1,2,7,8     生成 → data/foes/d<天>.json（整天覆盖）
+  py -3 -X utf8 tools/sim/tricks.py audit --days 1,2,3,4,5,6,7,8   复查每套的换摆法收益和强度
+
+每晚的配置在 CONF：第 1、2 晚好打，只许一件带招，招只限推、糊、盖、敲；第 3–6 晚至少一手；
+第 7 晚至少两件不同的带招件叠着；第 8 晚是封口，按 4 根钉子打（02 第 15 节），招照样要逼人换摆法。
 
 三把尺子：
   招        阵容里至少一件，编译后带冲着对面的动作（见 ATTACK）。战前那句话从这件写。
@@ -32,6 +35,24 @@ PERMS = 24
 PLAYERS = 12
 BANDS = {"弱": (0.15, 0.28), "中": (0.28, 0.42), "强": (0.42, 0.60)}
 PTS = {"弱": 95, "中": 105, "强": 115}
+SIMPLE = {"push", "goo", "lid", "knock"}      # 第 1、2 晚只用这几种，看一句就懂
+NAILS = 4                                      # 第八晚封口的钉子（02 第 15 节，剧情增减不算在这里）
+
+
+def _conf(bands, pts, gain, trick, mode, who=None, nails=0):
+    return {"bands": dict(zip(("弱", "中", "强"), bands)), "pts": dict(zip(("弱", "中", "强"), pts)),
+            "gain": gain, "trick": trick, "mode": mode, "who": who, "nails": nails}
+
+
+MID = _conf(((0.15, 0.28), (0.28, 0.42), (0.42, 0.60)), (95, 105, 115), GAIN_LINE, TRICK_LINE, "any")
+CONF = {   # 每晚：强度档（住户对重摆过的替身的胜率）、份额、两条线、招的样子
+    1: _conf(((0.03, 0.10), (0.10, 0.18), (0.18, 0.28)), (85, 95, 105), 0.10, 0.05, "one"),
+    2: _conf(((0.03, 0.10), (0.10, 0.18), (0.18, 0.28)), (85, 95, 105), 0.10, 0.05, "one"),
+    3: MID, 4: MID, 5: MID, 6: MID,
+    7: _conf(((0.15, 0.28), (0.28, 0.42), (0.42, 0.60)), (95, 105, 115), GAIN_LINE, TRICK_LINE, "stack"),
+    8: _conf(((0.30, 0.40), (0.40, 0.50), (0.50, 0.62)), (100, 110, 120), GAIN_LINE, TRICK_LINE, "any",
+             who="封口", nails=NAILS),
+}
 BAND_CYCLE = ("弱", "中", "强", "中", "弱", "强", "中", "强", "弱", "中", "强", "中", "弱", "强", "中")
 ROTATION = ("晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光", "漏网", "别晃",
             "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂", "一堆", "倒倒", "浅浅")
@@ -81,6 +102,15 @@ def perms_of(genes, seed):
     return out
 
 
+def duel(p, foe, day, nails=0):
+    """替身 p 打住户 foe 一场（替身在我这边），赢 1 平 0.5 输 0。有钉子时钉子在住户那头。"""
+    if not nails:
+        return job_score((p, [foe], day))
+    from heavy.lab import fight
+    w = fight(p, foe, day, nails=nails).winner
+    return 1 if w == 0 else 0.5 if w == -1 else 0
+
+
 def job_arrange(job):
     """(替身的各种摆法, 对手们, 天) → 每种摆法的平均胜率。"""
     perms, foes, day = job
@@ -99,10 +129,11 @@ def players(lab, day):
 
 def job_measure(job):
     """(住户, 替身们, 天) → (惯用摆法平均胜率, 重摆以后平均胜率)，都是替身的胜率。"""
-    foe, people, day = job
+    foe, people, day, *rest = job
+    nails = rest[0] if rest else 0
     habit, adapt = [], []
     for perms, h in people:
-        scores = [job_score((p, [foe], day)) for p in perms]
+        scores = [duel(p, foe, day, nails) for p in perms]
         habit.append(scores[h])
         adapt.append(max(scores))
     return sum(habit) / len(habit), sum(adapt) / len(adapt)
@@ -115,23 +146,25 @@ def twin_of(foe, catalog):
 
 def job_measure2(job):
     """(住户, 替身们, 天) → (收益, 孪生收益, 重摆后替身胜率, 惯用摆法替身胜率)。"""
-    foe, people, day = job
+    foe, people, day, *rest = job
+    nails = rest[0] if rest else 0
     _, catalog = ctx()
-    habit, adapt = job_measure((foe, people, day))
-    th, ta = job_measure((twin_of(foe, catalog), people, day))
+    habit, adapt = job_measure((foe, people, day, nails))
+    th, ta = job_measure((twin_of(foe, catalog), people, day, nails))
     return adapt - habit, ta - th, adapt, habit
 
 
 def job_habit(job):
     """进化时用的便宜分数：住户对各替身惯用摆法的胜率。"""
-    foe, people, day = job
-    return sum(1 - job_score((perms[h], [foe], day)) for perms, h in people) / len(people)
+    foe, people, day, *rest = job
+    nails = rest[0] if rest else 0
+    return sum(1 - duel(perms[h], foe, day, nails) for perms, h in people) / len(people)
 
 
 # ---------- 造住户 ----------
 
 def foe_spec(day, band, catalog, rules):
-    pts = L.tier_points(day, rules) * PTS[band] // 100
+    pts = L.tier_points(day, rules) * CONF[day]["pts"][band] // 100
     return day, rules.cells_by_day[day - 1], catalog, rules, pts
 
 
@@ -153,14 +186,30 @@ def build(rng, seq, pool, spec):
     return tiers_pts(rng, fill(rng, seq, pool, cells, catalog), catalog, pts)
 
 
-def evolve_one(lab, spec, pool, anchor, people, seed, pop=20, gens=8):
+def tricks_in(genes, catalog):
+    """[(第几件, [招…])]，只算带招的件。"""
+    return [(j, attack_of(i, t, catalog)) for j, (i, t) in enumerate(genes) if attack_of(i, t, catalog)]
+
+
+def shape_ok(genes, catalog, mode):
+    got = tricks_in(genes, catalog)
+    if mode == "one":
+        kinds = {k for _, acts in got for k, _ in acts}
+        return len(got) == 1 and len(kinds) == 1 and kinds <= SIMPLE
+    if mode == "stack":
+        return len({genes[j][0] for j, _ in got}) >= 2
+    return bool(got)
+
+
+def evolve_one(lab, spec, pool, anchors, people, seed, mode="any", nails=0, pop=20, gens=8):
     day, catalog = spec[0], spec[2]
     rng = random.Random(seed)
-    group = [build(rng, [anchor], pool, spec) for _ in range(pop)]
+    anchor = anchors[0]
+    group = [build(rng, list(anchors), pool, spec) for _ in range(pop)]
     seen = {}
     for _ in range(gens):
         fresh = [g for g in group if tuple(g) not in seen]
-        for g, s in zip(fresh, lab.map(job_habit, [(g, people, day) for g in fresh], 1)):
+        for g, s in zip(fresh, lab.map(job_habit, [(g, people, day, nails) for g in fresh], 1)):
             seen[tuple(g)] = s
         ranked = sorted(group, key=lambda g: -seen[tuple(g)])
         keep = ranked[:pop // 3]
@@ -168,25 +217,29 @@ def evolve_one(lab, spec, pool, anchor, people, seed, pop=20, gens=8):
         while len(group) < pop:
             seq = [i for i, _ in rng.choice(keep)]
             k = rng.randrange(len(seq))
-            if seq[k] != anchor:
+            if seq[k] not in anchors:
                 seq[k] = rng.choice(pool)
+            seq = [a for a in anchors if a not in seq] + seq
             if rng.random() < 0.5 and len(seq) > 1:
                 a, b = rng.sample(range(len(seq)), 2)
                 seq[a], seq[b] = seq[b], seq[a]
             group.append(build(rng, seq, pool, spec))
-    has_trick = [(s, list(g)) for g, s in seen.items() if any(attack_of(i, t, catalog) for i, t in g)]
+    has_trick = [(s, list(g)) for g, s in seen.items() if shape_ok(list(g), catalog, mode)]
     return sorted(has_trick, key=lambda x: -x[0])
 
 
 def choose(lab, cands, people, day, band, top=8):
-    """从候选里挑：先要换摆法收益够，再要强度落在档里。"""
-    picks = [g for _, g in cands[:top]]
-    got = lab.map(job_measure2, [(g, people, day) for g in picks], 1)
-    lo, hi = BANDS[band]
+    """从候选里挑：先要换摆法收益够，再要强度落在档里。候选按强度排，从强、中、弱三处各取几套来量。"""
+    conf = CONF[day]
+    third = max(1, len(cands) // 3)
+    picks = [g for _, g in cands[:top // 2] + cands[third:third + top // 4] + cands[2 * third:2 * third + top // 4]]
+    picks = [g for k, g in enumerate(picks) if g not in picks[:k]]
+    got = lab.map(job_measure2, [(g, people, day, conf["nails"]) for g in picks], 1)
+    lo, hi = conf["bands"][band]
     rows = []
     for g, (gain, twin, adapt, habit) in zip(picks, got):
         win, trick = 1 - adapt, gain - twin
-        score = (gain >= GAIN_LINE) * 2 + (trick >= TRICK_LINE) * 2 + (lo <= win < hi) - abs(win - (lo + hi) / 2) + trick
+        score = (gain >= conf["gain"]) * 2 + (trick >= conf["trick"]) * 2 + (lo <= win < hi) - abs(win - (lo + hi) / 2) + trick
         rows.append((score, g, gain, win, 1 - habit, twin))
     return max(rows, key=lambda r: r[0])
 
@@ -195,27 +248,51 @@ def record(lab, day, k, who, fam, band, genes, gain, win, habit_win, panel, pts_
     from foes import autopsy, idea_text
     catalog = lab.catalog
     _, drops = autopsy(lab, genes, panel, day)
-    tricky = [j for j, (i, t) in enumerate(genes) if attack_of(i, t, catalog)]
-    a = max(tricky, key=lambda j: drops[j])
+    tricky = sorted((j for j, _ in tricks_in(genes, catalog)), key=lambda j: -drops[j])
+    a = tricky[0]
     order = sorted(range(len(genes)), key=lambda j: -drops[j])
     b = next((j for j in order if genes[j][0] != genes[a][0]), a)
     it = catalog.items[genes[a][0]]
-    word = attack_of(*genes[a], catalog)[0][1]
     pos = position_word(genes, a, catalog)
     an, bn = it["name"], catalog.items[genes[b][0]]["name"]
     lines = RESIDENTS[who]["lines"]
     return {"id": f"d{day}-{k + 1:02d}", "day": day, "who": who, "band": band, "hint": fam,
-            "trick": f"{an}会{word}：{it['text']}", "idea": idea_text(catalog, genes, a, b, pos),
+            "trick": trick_text(genes, tricky, catalog), "idea": idea_text(catalog, genes, a, b, pos),
             "line": lines[(k // 2 + k) % len(lines)].format(a=an, b=bn, pos=pos),
             "key": [genes[a][0], genes[b][0]], "win": round(100 * win), "win_habit": round(100 * habit_win),
             "gain": round(100 * gain), "pts_pct": pts_pct,
             "items": [{"id": i, "tier": t} for i, t in genes]}
 
 
+def trick_text(genes, tricky, catalog):
+    """战前那句话：带招的件，至多两件，同名的只说一次。"""
+    seen, parts = set(), []
+    for j in tricky:
+        i, t = genes[j]
+        if i in seen or len(parts) == 2:
+            continue
+        seen.add(i)
+        it = catalog.items[i]
+        parts.append(f"{it['name']}会{attack_of(i, t, catalog)[0][1]}：{it['text']}")
+    return "；".join(parts)
+
+
+def pick_anchors(rng, own, armed, used, mode, catalog):
+    anchors = [rng.choice([i for i in own if i not in used] or own)]
+    if mode == "stack":
+        kinds = {x for x, _ in attack_of(anchors[0], 3, catalog)}
+        other = [i for i in armed if i != anchors[0] and i not in used
+                 and {x for x, _ in attack_of(i, 3, catalog)} - kinds]
+        anchors.append(rng.choice(other or [i for i in armed if i != anchors[0]]))
+    return anchors
+
+
 def residents_of(day):
+    if CONF[day]["who"]:
+        return [CONF[day]["who"]] * (PER_DAY + 5)
     start = (day - 1) * 7
-    eight = [ROTATION[(start + k) % len(ROTATION)] for k in range(8)]
-    return [w for w in eight for _ in range(2)][:PER_DAY]
+    ten = [ROTATION[(start + k) % len(ROTATION)] for k in range(10)]
+    return [w for w in ten for _ in range(2)]          # 多排几位，凑不出合格的就往后顺，凑满 PER_DAY 为止
 
 
 def make_day(lab, day, used, log=print):
@@ -226,24 +303,46 @@ def make_day(lab, day, used, log=print):
     people = players(lab, day)
     panel = player_panel(lab, day)
     out = []
+    conf = CONF[day]
+    armed = [i for i in armed if attack_of(i, 0, catalog)]          # 薄档就带招，前几晚的薄货也算数
+    if conf["mode"] == "one":
+        armed = [i for i in armed if all(attack_of(i, t, catalog) == [] or
+                                         {k for k, _ in attack_of(i, t, catalog)} <= SIMPLE for t in range(4))]
     for k, who in enumerate(residents_of(day)):
+        if len(out) >= PER_DAY:
+            break
         fams = RESIDENTS[who]["fams"]
         fam = fams[k % len(fams)]
         pool = theme_pool(fams, ids, catalog)
-        own = [i for i in armed if i in pool] or armed
+        if conf["mode"] == "one":            # 只许一手：别的件里不能再带招
+            pool = [i for i in pool if i not in attack_items([i], catalog)]
+        own = [i for i in armed if fam in (catalog.items[i]["fam"], catalog.items[i].get("fam2"))] or armed
         rng = random.Random(f"t{day}-{k}")
-        anchor = rng.choice([i for i in own if i not in used] or own)
-        used.add(anchor)
-        band = BAND_CYCLE[k]
+        band = BAND_CYCLE[k % len(BAND_CYCLE)]
         spec = foe_spec(day, band, catalog, rules)
-        mix = list(dict.fromkeys(pool + armed))
-        cands = evolve_one(lab, spec, mix, anchor, people, seed=f"t{day}-{k}")
+        mix = pool if conf["mode"] == "one" else list(dict.fromkeys(pool + armed))
+        cands = []
+        for attempt in range(5):             # 主招凑不出合格的阵容就换一件再试
+            anchors = pick_anchors(rng, own, armed, used, conf["mode"], catalog)
+            cands = evolve_one(lab, spec, mix, anchors, people, seed=f"t{day}-{k}-{attempt}",
+                               mode=conf["mode"], nails=conf["nails"])
+            if cands:
+                used.update(anchors)
+                break
+        if not cands:
+            log(f"  d{day}-{k + 1:02d} {who} 没有合格的候选，跳过")
+            continue
         _, genes, gain, win, habit_win, twin = choose(lab, cands, people, day, band)
-        real = next((b for b, (lo, hi) in BANDS.items() if lo <= win < hi), "弱" if win < 0.15 else "强")
-        row = record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel, PTS[band])
+        bands = conf["bands"]
+        real = next((b for b, (lo, hi) in bands.items() if lo <= win < hi), "弱" if win < bands["弱"][0] else "强")
+        row = record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel, conf["pts"][band])
+        if conf["nails"]:
+            row["nails"] = conf["nails"]
         row["gain_twin"] = round(100 * twin)
         out.append(row)
         log(f"  d{day}-{k + 1:02d} {who} 想要{band}→{real} 胜率 {100 * win:.0f}% 收益 {100 * gain:+.0f} 孪生 {100 * twin:+.0f} {L.describe(genes, catalog)}")
+    for n, row in enumerate(out):            # 跳过的不占号
+        row["id"] = f"d{day}-{n + 1:02d}"
     return out
 
 
@@ -252,10 +351,11 @@ def audit(lab, days):
     for day in days:
         people = players(lab, day)
         foes = json.loads((FOES_DIR / f"d{day}.json").read_text(encoding="utf-8"))
-        got = lab.map(job_measure2, [([(u["id"], u["tier"]) for u in r["items"]], people, day) for r in foes], 1)
+        nails = CONF[day]["nails"]
+        got = lab.map(job_measure2, [([(u["id"], u["tier"]) for u in r["items"]], people, day, nails) for r in foes], 1)
         for r, (gain, twin, adapt, habit) in zip(foes, got):
             armed = any(attack_of(u["id"], u["tier"], lab.catalog) for u in r["items"])
-            rows.append((r["id"], r["who"], armed, round(100 * gain), round(100 * twin), round(100 * (1 - adapt))))
+            rows.append((r["id"], r["who"], armed, round(100 * gain), round(100 * twin), round(100 * (1 - adapt)), day))
     return rows
 
 
@@ -271,10 +371,13 @@ def main():
             rows = audit(lab, days)
             for r in rows:
                 print(*r)
-            bad = [r for r in rows if not r[2] or r[3] < 100 * GAIN_LINE or r[3] - r[4] < 100 * TRICK_LINE]
+            bad = [r for r in rows if not r[2] or r[3] < 100 * CONF[r[6]]["gain"] or r[3] - r[4] < 100 * CONF[r[6]]["trick"]]
             print(f"{len(rows)} 套，没招或换摆法收益不够的 {len(bad)} 套")
             return 1 if bad else 0
         used = set()
+        for path in FOES_DIR.glob("d*.json"):
+            if int(path.stem[1:]) not in days:
+                used.update(r["key"][0] for r in json.loads(path.read_text(encoding="utf-8")))
         for day in days:
             write_day(day, make_day(lab, day, used))
             print(f"第 {day} 天写好了", flush=True)
