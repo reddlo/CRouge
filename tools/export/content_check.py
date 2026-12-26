@@ -53,18 +53,41 @@ def check_items(root: Path, rows: list, table: dict) -> list:
     art = root / "assets/art/items"
     has_art = {p.name for p in art.iterdir() if (p / "0.png").exists()} if art.exists() else set()
     strict = only_art(root)
-    must = [i for i, e in table.items() if e.get("role") == "入门" or i == "gundan"] if strict else list(table)
-    missing = sorted(i for i in must if i not in has_art)
-    errs2 = [f"缺图：{i}（{table[i].get('name')}）" for i in missing]
+    warn = [f"图目录里有没人用的编号：{i}" for i in sorted(has_art - set(table))]
     if strict:
+        # only_art 打开时出货、对手、小板只从有图的里挑，「能出货的」天然有图；
+        # 真会露黑坯的是不经货池、直接塞给玩家的：开局那件滚蛋，和剧情、托付里点名给的物品。
+        forced = {"gundan"} | story_items(root)
+        must = sorted(i for i in forced if i in table)
+        errs2 = [f"缺图：{i}（{table[i].get('name')}），它不经货池直接给玩家" for i in must if i not in has_art]
+        starters = sorted(i for i, e in table.items() if e.get("role") == "入门" and i not in has_art)
+        warn += [f"入门件没图，这一版不出现：{i}（{table[i].get('name')}）" for i in starters]
         sellable = [i for i in table if i in has_art]
         if len(sellable) < 40:
-            errs2.append(f"only_art 打开时能出货的只有 {len(sellable)} 件，太少")
-    orphans = sorted(has_art - set(table))
-    warn = [f"图目录里有没人用的编号：{i}" for i in orphans]
-    label = "入门件和滚蛋都有图（only_art 打开，其余没图的不出货）" if strict else "每件物品都有图"
+            errs2.append(f"能出货的只有 {len(sellable)} 件，太少")
+        label = f"会直接给玩家的物品都有图（only_art 打开，能出货 {len(sellable)} 件）"
+    else:
+        must = list(table)
+        errs2 = [f"缺图：{i}（{table[i].get('name')}）" for i in sorted(must) if i not in has_art]
+        label = "每件物品都有图"
     out.append(gate(label, len(must), errs2, warn))
     return out
+
+
+def story_items(root: Path) -> set:
+    """剧情、托付、小板里点名给玩家的物品编号。"""
+    found: set = set()
+    files = [*(root / "data/story").rglob("*.json"), *(root / "data/run").glob("*.json"), *(root / "data/run/scenes").glob("*.json")]
+
+    def fn(key, v, parent):
+        if isinstance(v, str) and key in ("item", "loot", "give", "gift_item") and re.fullmatch(r"[a-z_0-9]+", v):
+            found.add(v)
+        elif isinstance(v, str) and v.startswith("shelf.item:"):
+            found.add(v.split(":", 1)[1])
+    for f in files:
+        if f.name != "renamed.json":
+            walk(load(f), fn)
+    return found
 
 
 def known_ids(root: Path, table: dict) -> dict:
