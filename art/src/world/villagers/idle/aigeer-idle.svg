@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="aigeer" data-state="idle">
+<g transform="translate(506 511) rotate(-32) scale(1.02)" >
+<g transform="translate(-512 -512)" >
+<path fill="#181926" fill-rule="evenodd" d="M32 461L94 435L123 467L121 480L965 483L989 515L941 540L111 546L100 607L37 597Z" />
+<path fill="#594469" fill-rule="evenodd" d="M36 478L102 514L104 555L33 531Z" />
+<g data-bill="1">
+<g transform="translate(154 500) rotate(-10) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-66 -100L-19 -162L34 -150L68 -69L58 92L13 162L-48 134L-71 38ZM-39 -88L-9 -127L22 -119L38 -38L29 91L7 126L-24 105L-43 29Z" />
+<path fill="#748249" fill-rule="evenodd" d="M-33 28L34 5L34 41L-23 63ZM-29 81L21 66L27 95L-19 102Z" />
+</g>
+</g>
+<g data-bill="2">
+<g transform="translate(233 506) rotate(-3) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -91L-7 -109L15 -106L19 -18L14 85L0 109L-20 80ZM-9 -78L4 -75L3 69L-7 69Z" />
+</g>
+</g>
+<g data-bill="3">
+<g transform="translate(257 512) rotate(4) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -72L-7 -90L15 -87L19 -18L14 66L0 90L-20 61ZM-9 -59L4 -56L3 50L-7 50Z" />
+</g>
+</g>
+<g data-bill="4">
+<g transform="translate(283 518) rotate(-10) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-19 -104L-7 -122L15 -119L19 -18L14 98L0 122L-20 93ZM-9 -91L4 -88L3 82L-7 82Z" />
+</g>
+</g>
+<g data-bill="5">
+<g transform="translate(299 500) rotate(-3) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -41L-7 -59L15 -56L19 -18L14 35L0 59L-20 30ZM-9 -28L4 -25L3 19L-7 19Z" />
+</g>
+</g>
+<g data-bill="6">
+<g transform="translate(314 506) rotate(4) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-19 -70L-7 -88L15 -85L19 -18L14 64L0 88L-20 59ZM-9 -57L4 -54L3 48L-7 48Z" />
+</g>
+</g>
+<g data-bill="7">
+<g transform="translate(390 512) rotate(-10) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-66 -113L-19 -175L34 -163L68 -82L58 92L13 175L-48 147L-71 38ZM-39 -101L-9 -140L22 -132L38 -38L29 91L7 139L-24 118L-43 29Z" />
+</g>
+</g>
+<g data-bill="8">
+<g transform="translate(462 518) rotate(-3) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -110L-7 -128L15 -125L19 -18L14 104L0 128L-20 99ZM-9 -97L4 -94L3 88L-7 88Z" />
+</g>
+</g>
+<g data-bill="9">
+<g transform="translate(479 500) rotate(4) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-19 -89L-7 -107L15 -104L19 -18L14 83L0 107L-20 78ZM-9 -76L4 -73L3 67L-7 67Z" />
+</g>
+</g>
+<g data-bill="10">
+<g transform="translate(496 506) rotate(-10) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -60L-7 -78L15 -75L19 -18L14 54L0 78L-20 49ZM-9 -47L4 -44L3 38L-7 38Z" />
+</g>
+</g>
+<g data-bill="11">
+<g transform="translate(524 512) rotate(-3) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-19 -112L-7 -130L15 -127L19 -18L14 106L0 130L-20 101ZM-9 -99L4 -96L3 90L-7 90Z" />
+</g>
+</g>
+<g data-bill="12">
+<g transform="translate(601 518) rotate(4) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-66 -120L-19 -182L34 -170L68 -89L58 92L13 182L-48 154L-71 38ZM-39 -108L-9 -147L22 -139L38 -38L29 91L7 146L-24 125L-43 29Z" />
+</g>
+</g>
+<g data-bill="13">
+<g transform="translate(672 500) rotate(-10) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -75L-7 -93L15 -90L19 -18L14 69L0 93L-20 64ZM-9 -62L4 -59L3 53L-7 53Z" />
+</g>
+</g>
+<g data-bill="14">
+<g transform="translate(696 506) rotate(-3) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-19 -98L-7 -116L15 -113L19 -18L14 92L0 116L-20 87ZM-9 -85L4 -82L3 76L-7 76Z" />
+</g>
+</g>
+<g data-bill="15">
+<g transform="translate(724 512) rotate(4) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -52L-7 -70L15 -67L19 -18L14 46L0 70L-20 41ZM-9 -39L4 -36L3 30L-7 30Z" />
+</g>
+</g>
+<g data-bill="16">
+<g transform="translate(741 518) rotate(-10) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-19 -91L-7 -109L15 -106L19 -18L14 85L0 109L-20 80ZM-9 -78L4 -75L3 69L-7 69Z" />
+</g>
+</g>
+<g data-bill="17">
+<g transform="translate(762 500) rotate(-3) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -64L-7 -82L15 -79L19 -18L14 58L0 82L-20 53ZM-9 -51L4 -48L3 42L-7 42Z" />
+</g>
+</g>
+<g data-bill="18">
+<g transform="translate(778 506) rotate(4) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -109L-7 -127L15 -124L19 -18L14 103L0 127L-20 98ZM-9 -96L4 -93L3 87L-7 87Z" />
+</g>
+</g>
+<g data-bill="19">
+<g transform="translate(853 512) rotate(-10) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-66 -102L-19 -164L34 -152L68 -71L58 92L13 164L-48 136L-71 38ZM-39 -90L-9 -129L22 -121L38 -38L29 91L7 128L-24 107L-43 29Z" />
+</g>
+</g>
+<g data-bill="20">
+<g transform="translate(933 518) rotate(-3) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-19 -49L-7 -67L15 -64L19 -18L14 43L0 67L-20 38ZM-9 -36L4 -33L3 27L-7 27Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>
