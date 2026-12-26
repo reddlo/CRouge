@@ -1,6 +1,9 @@
 extends "res://src/view/screens/screen.gd"
 const Parts := preload("res://src/view/screens/page_parts.gd")
 
+## 结局页标题：先说输赢，再说发生了什么（剧情线 12-28）。
+const TITLES := {"先住下":"输了：被拴在晒场","动了一下":"赢了：板动了一下","本户":"赢了：住进最低处",
+	"今晚我来":"赢了：换你来垫","平":"赢了：两边一样重","差一粒":"赢了：差一粒"}
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
 var world := preload("res://src/view/screens/scenery.gd").new()
@@ -79,7 +82,7 @@ func paint() -> void:
 		if body.kind != "先住下":
 			far_board(Vector2(8,271))
 		ending_board()
-	var title: String = "结局：%s" % body.kind if str(body.kind) != "" else "这一局结束了"
+	var title: String = str(TITLES.get(str(body.kind),"结局：%s" % body.kind)) if str(body.kind) != "" else ("你赢了第八晚" if body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0 else "这一局结束了")
 	Parts.page_bar(self,title,record() if not cards.is_empty() else "",["seen","settings","pause"])
 	if cards.is_empty():
 		Parts.side_column(self)
@@ -100,7 +103,7 @@ func paint() -> void:
 	if not cards.is_empty():
 		choose_item()
 		var pick_action := {"do":"pick","i":int(body.pick[selected].i)}
-		primary_button("eat","就吃这一件",pick_action)
+		primary_button("eat","吞下这件，让板动起来",pick_action)
 	elif choices.is_empty():
 		var done: bool = body.get("done",false)
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
@@ -110,8 +113,8 @@ func paint() -> void:
 
 ## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
 func choice_text(c: Dictionary) -> String:
-	var by_kind := {"今晚我来":"钻到板底下去","平":"把盖子盖上"}
-	var by_text := {"板底下":"钻到板底下去","盖子":"把盖子盖上"}
+	var by_kind := {"今晚我来":"钻到板底下，换你来垫","平":"站上封口坛的盖子，往上提"}
+	var by_text := {"板底下":"钻到板底下，换你来垫","盖子":"站上封口坛的盖子，往上提"}
 	return str(by_kind.get(str(c.get("kind","")),by_text.get(str(c.text),str(c.text))))
 
 ## 说明栏：结局的场面（紫）和每一句话（墨），整段按行数分高度，放不下就一起缩。
@@ -191,7 +194,7 @@ func choose_item() -> void:
 	draw_rect(Rect2(-margin.x,L.MINE_Y,1920+margin.x*2,1080+margin.y-L.MINE_Y),PLUM)
 	mine_edge()
 	words(Rect2(20,794,216,56),"我的架子",34,PAPER,true)
-	words(Rect2(20,852,216,120),"选一件，让提手吃掉",26,PAPER,false,0,3)
+	words(Rect2(20,852,216,120),"选一件吞下去，你就有了重量",26,PAPER,false,0,3)
 	if cards.size() > PER:
 		button("flip",Rect2(20,982,216,80),"下一排" if offset+PER < cards.size() else "第一排",{},false,"",27)
 	for i: int in range(offset,mini(cards.size(),offset+PER)):
