@@ -18,6 +18,12 @@ var steps: int = 0
 var same: int = 0
 var last_sig: String = ""
 var started_run: bool = false
+var runs_wanted: int = 1
+var runs_done: int = 0
+var stop_day: int = 0
+var outcomes: Array = []      # 每局收场：{day, high, ending}
+var meta_after: Dictionary = {}  # 第二局开局时的跨局记录
+var backdoor: int = 0         # --bot smart 的「整理」界面上没有对应按钮，直接交给外壳的次数
 var problems: Array[String] = []
 var overflow: Dictionary = {}
 var screens: int = 0
@@ -31,6 +37,8 @@ func start(main: Node) -> void:
 	if shots != "":
 		DirAccess.make_dir_recursive_absolute(shots)
 	rng.seed = int(m.args.get("seed", 1)) * 7919
+	runs_wanted = maxi(1, int(m.args.get("runs", 1)))
+	stop_day = int(m.args.get("stop-day", 0))
 	add_child(probe)
 	_loop.call_deferred()
 
@@ -82,11 +90,26 @@ func _calm() -> void:
 			break
 
 
+## 一局打完回到标题算一局；要打几局（--runs）就接着点「新的一局」。最后一局到 --stop-day 那天的路口就停，
+## 用来确认跨局记录接得上。
 func _finished(v: Dictionary) -> bool:
 	var phase := str(v.get("phase", ""))
 	if phase in ["handle", "map"]:
 		started_run = true
-	return started_run and phase == "title"
+		if runs_done >= 1 and meta_after.is_empty():
+			meta_after = {"runs": int(m.meta.get("runs", 0)), "past": (m.meta.get("past", []) as Array).size(),
+				"merged": (m.meta.get("merged", []) as Array).size(), "unlocked": m.meta.get("unlocked", [])}
+	if phase == "end" and outcomes.size() == runs_done and not m.state.is_empty():
+		outcomes.append({"day": int(m.state.get("day", 0)), "high": int(m.state.get("high", 0)),
+			"ending": str(m.state.get("now", {}).get("ending", ""))})
+	if stop_day > 0 and runs_done == runs_wanted - 1 and runs_done > 0 and phase == "map" \
+			and int(v.get("top", {}).get("day", 0)) >= stop_day:
+		return true
+	if started_run and phase == "title":
+		runs_done += 1
+		started_run = false
+		return runs_done >= runs_wanted
+	return false
 
 
 func _signature(v: Dictionary) -> String:
@@ -229,6 +252,10 @@ func _watch(day: int) -> bool:
 ## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
 func _screen(page: Control, v: Dictionary) -> void:
 	var want := _want(v)
+	if str(want.get("do", "")) == "arrange":
+		backdoor += 1  # 界面上整理靠一件件拖；会摆的玩家一次给全序，直接交给外壳
+		m.on_action(want)
+		return
 	var zones: Array = page.get("zones")
 	var z := _find(zones, want, false)
 	if z.is_empty():
@@ -253,6 +280,8 @@ func _want(v: Dictionary) -> Dictionary:
 			return {"do": "resume"} if phase == "pause" else {"do": "back"}
 	if not v.has("can") or not v.has("body"):
 		return {}
+	if str(m.args.get("bot", "greedy")) == "smart" and not m.state.is_empty():
+		return BotSmart.decide(v, m.state, rng)
 	return BotBrain.decide("greedy", v, rng)
 
 
@@ -333,9 +362,10 @@ func _key(code: Key) -> void:
 
 func _finish() -> void:
 	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
-		"error_texts": m.guard.seen_texts, "problems": problems,
+		"error_texts": m.guard.seen_texts, "problems": problems, "outcomes": outcomes, "meta_after": meta_after,
+		"runs_done": runs_done, "backdoor": backdoor, "bot": str(m.args.get("bot", "greedy")),
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
-		"ended_at": "title" if started_run else str(m.shown.get("phase", ""))}
+		"ended_at": str(m.shown.get("phase", ""))}
 	var text := JSON.stringify(report, " ")
 	print("AUTOPLAY_REPORT " + JSON.stringify(report))
 	if shots != "":

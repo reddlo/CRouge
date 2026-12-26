@@ -19,6 +19,8 @@ var counter: int = 0
 var last_cmd_ms: int = 0
 var busy: bool = false
 var stopping: bool = false
+var _last_phase: String = ""
+var _fin_prev: bool = false
 
 
 func _ready() -> void:
@@ -136,7 +138,22 @@ func _run(c: Dictionary) -> Dictionary:
 		_:
 			return {"error": "没有这条命令"}
 	var shot := await _shot()
-	return {"shot": shot, "seconds": snappedf(frames / float(FPS), 0.01), "strip": strip}
+	return {"shot": shot, "seconds": snappedf(frames / float(FPS), 0.01), "strip": strip, "battle_over": _battle_over()}
+
+
+## 这一步里有没有一场战斗打完：画面上演完了（时钟走到头），或者没演完就离开了战斗。每场只报一次。
+func _battle_over() -> bool:
+	var ph := _phase()
+	var fin := false
+	if ph == "battle":
+		var page: Control = _main().stage.page() if _main() != null else null
+		if page != null and page.has_method("seek_seconds") and bool(page.get("ready_to_play")):
+			var score: Object = page.get("replay").get("score")
+			fin = float(page.get("clock")) >= float(score.get("duration")) - 0.001
+	var over := (fin and not _fin_prev) or (_last_phase == "battle" and ph != "battle" and not _fin_prev)
+	_fin_prev = fin if ph == "battle" else false
+	_last_phase = ph
+	return over
 
 
 func _pt(c: Dictionary) -> Vector2:
