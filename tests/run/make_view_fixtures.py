@@ -217,14 +217,14 @@ def main():
     # result ×3
     write("result", base("result", top(day=3, step=3, money=5, high=2, sky=1.0), {
         "winner": 1, "reason": "数满", "ticks": 222,
-        "words": ["对面在第 22.2 秒舀满三格。", "没有软柿子，你会在第 19.0 秒就输。", "起子一场灌出去 9 杯，6 杯白流。"],
+        "words": ["对面在第 22.2 秒舀满三瓢。", "没有软柿子，你会在第 19.0 秒就输。", "起子一场灌出去 9 杯，6 杯白流。"],
         "timeline": [{"t": 0, "d": 0}, {"t": 60, "d": -40}, {"t": 120, "d": 85}, {"t": 180, "d": -210}, {"t": 222, "d": -338}],
         "turns": [{"t": 120, "text": "你领先"}, {"t": 160, "text": "对面圆块滚过来"}],
         "shares": [{"uid": 1, "name": "滚蛋", "n": 5, "rings": 3, "idle": 0}, {"uid": 3, "name": "冷板凳", "n": 0, "rings": 0, "idle": 222, "idlest": True}],
         "gain": {"money": 2, "dents": [{"uid": 2, "name": "门槛", "dent": "高"}]}, "can_retry": True, "high": 2}, ["next", "retry"]))
     write("result-win", base("result", top(day=5, step=2, money=18, high=1, sky=0.6, name="一肚子", kind="住户", hint="攒"), {
         "winner": 0, "reason": "数满", "ticks": 189, "kind": "wild",
-        "words": ["你在第 18.9 秒舀满三格。", "没有门槛，对面的圆块会滚过来三堆。", "压箱底一直没响。"],
+        "words": ["你在第 18.9 秒舀满三瓢。", "没有门槛，对面的圆块会滚过来三堆。", "压箱底一直没响。"],
         "timeline": [{"t": 0, "d": 0}, {"t": 189, "d": 412}], "turns": [],
         "shares": [{"uid": 11, "name": "门槛", "n": 4, "rings": 4, "idle": 0}],
         "gain": {"money": 4, "items": [card("niwanzi", 0, 0, 0, (55, 18))]}, "can_retry": False, "high": 1}, ["next"]))

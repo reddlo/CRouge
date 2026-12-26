@@ -41,8 +41,12 @@ func _summary(result: Dictionary) -> void:
 	words.clear()
 	var data: Dictionary = result.get("without",{}) if result.get("without") is Dictionary else {}
 	var comparison := _comparison(data)
-	for word: Variant in result.get("words", []):
+	var given: Array = result.get("words", [])
+	for k: int in given.size():
+		var word: Variant = given[k]
 		var line := str(word.get("text","")) if word is Dictionary else str(word)
+		if k == 0:
+			line = _verdict(line)
 		if not line or "最闲" in line or "一整场一次没响" in line or "一整场只响" in line:
 			continue
 		line = _clean(line)
@@ -75,9 +79,15 @@ func _summary(result: Dictionary) -> void:
 func _clean(line: String) -> String:
 	if not can_retry:
 		line = line.get_slice("可以改一处再压一次",0).strip_edges()
-	if "舀满三格" in line and game.state.winner>=0:
-		line = line.replace("舀满三格","舀满"+Replay.count_word(game.need[game.state.winner])+"格")
 	return Water.line(line).replace("你会","我会").replace("你在","我在").replace("己方","我")
+
+## 骨架第一句是胜负，写着收场那一拍的秒数。认这个数而不认句子：舀满赢的那句按斗上实际要舀几瓢重写。
+func _verdict(line: String) -> String:
+	var final := game.state
+	var tick := int(game.score.last_tick)
+	if final.winner < 0 or str(final.why) != "数满" or ("第 %d.%d 秒" % [tick/10,tick%10]) not in line:
+		return line
+	return "%s在第 %d.%d 秒舀满%s瓢。" % [Cut.who(final.winner),tick/10,tick%10,Replay.count_word(game.need[final.winner])]
 
 ## 用骨架算好的两场结果走规则层用词，战后不再多打一局。
 func _comparison(data: Dictionary) -> String:
@@ -106,9 +116,9 @@ func _loss() -> String:
 	if spill:
 		if spill.k == "断":
 			return "%.1f 秒，%s断了我的水，没能连着舀满。" % [spill.t*0.1,game.label(spill.s)]
-		return "%.1f 秒，我的斗离水，洒掉了 %d 格。" % [spill.t*0.1,int(spill.n)]
+		return "%.1f 秒，我的斗离水，洒掉了 %d 瓢。" % [spill.t*0.1,int(spill.n)]
 	if wet:
-		return "我的斗最多舀满 %d 格，还差 %d 格。" % [fullest,game.need[0]-fullest]
+		return "我的斗最多舀满 %d 瓢，还差 %d 瓢。" % [fullest,game.need[0]-fullest]
 	return _dry()
 
 func _dry() -> String:
@@ -216,7 +226,7 @@ func _facts() -> void:
 	for e: Dictionary in game.score.events:
 		if e.k == "离" and int(e.n) > max_spill:
 			max_spill = int(e.n)
-			spill = "%.1f 秒，%s的斗洒掉了 %d 格水。" % [e.t*0.1,Cut.who(int(e.o)),max_spill]
+			spill = "%.1f 秒，%s的斗洒掉了 %d 瓢水。" % [e.t*0.1,Cut.who(int(e.o)),max_spill]
 		if e.k == "沾":
 			last_wet = "%.1f 秒，%s的斗浸进水里。" % [e.t*0.1,Cut.who(int(e.o))]
 	if spill:
@@ -224,7 +234,7 @@ func _facts() -> void:
 	if last_wet:
 		words.append(last_wet)
 	if reason == "数满":
-		words.append("%.1f 秒，%s先舀满了 %d 格。" % [finish,Cut.who(final.winner),game.need[final.winner]])
+		words.append("%.1f 秒，%s先舀满了 %d 瓢。" % [finish,Cut.who(final.winner),game.need[final.winner]])
 	elif reason == "钉子没崩完":
 		words.append("%.1f 秒，板上还有 %d 根钉子。" % [finish,final.nails])
 	else:

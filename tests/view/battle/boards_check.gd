@@ -73,11 +73,11 @@ func _depth() -> void:
 	if game.has_method("goal"):
 		for side: int in 2:
 			var label := str(game.call("goal",side))
-			check("斗沿板" in label and "四格" in label and "五格" not in label,"13 开场没写清四格的来由")
+			check("斗沿板" in label and "四瓢" in label and "五瓢" not in label,"13 开场没写清四瓢的来由")
 		page.seek_event(3)
-		check("五格" in str(game.call("goal",1)) and "四格" in str(game.call("goal",0)),"13 单边加深")
+		check("五瓢" in str(game.call("goal",1)) and "四瓢" in str(game.call("goal",0)),"13 单边加深")
 	else:
-		check(false,"13 斗上没有开场的格数和来由")
+		check(false,"13 斗上没有开场的瓢数和来由")
 	page.free()
 
 func _summary() -> void:
@@ -86,7 +86,7 @@ func _summary() -> void:
 	assert(a.setup(b.me,b.foe,b.log,F.items(),b.result,b.opts))
 	var old := "没有滚蛋也赢，第 27.9 秒。"
 	var loss := "差在压力上，收场我少 86。可以改一处再压一次，不算数。"
-	var r := {"words":[loss,"你在第 31.9 秒舀满三格。","这句可以让位。",old]}
+	var r := {"words":[loss,"你在第 31.9 秒舀满三瓢。","这句可以让位。",old]}
 	var data := {"name":"滚蛋","cell":1,"winner_before":0,"winner_after":0,"ticks_before":319,"ticks_after":279}
 	r.without = data
 	a.can_retry = false

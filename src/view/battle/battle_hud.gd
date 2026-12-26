@@ -89,7 +89,7 @@ static func _detail(f: Frame) -> String:
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
 		var need := f.game.goal_count(side)
-		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
+		return "%s的斗  %.1f / %d 瓢，每瓢 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
 			need,f.game.period(side)*0.1]
 	if f.hover in ["压","水面"]:
 		var delta := f.game.pressure(0)-f.game.pressure(1)
@@ -126,7 +126,7 @@ static func standing(f: Frame) -> String:
 		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),line-absi(delta)]
 	if wet >= 0 and f.tick >= f.game.count_from:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
-		return "%s在舀水，还差 %d 格" % [Cut.who(wet),left] if left else "%s的斗舀满了" % Cut.who(wet)
+		return "%s在舀水，还差 %d 瓢" % [Cut.who(wet),left] if left else "%s的斗舀满了" % Cut.who(wet)
 	if not delta:
 		return "两头一样重，谁先舀满谁赢"
 	if absi(delta) >= line:
@@ -146,7 +146,7 @@ static func headline(f: Frame) -> String:
 		var side := int(f.state.wet)
 		if f.tick <= f.game.count_from:
 			return "水还浅，第六秒才开始舀"
-		return "%s在舀水，还差 %d 格" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
+		return "%s在舀水，还差 %d 瓢" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
 	if f.tick < 55:
 		return "接满就响，压低板子舀水"
 	return "谁的斗先舀满，水就归谁"
@@ -217,8 +217,8 @@ static func _change(f: Frame, e: Dictionary, src: String, obj: String) -> String
 			if not x.has_all(["need0","need1"]):
 				return src+"  "+change_text(x,n)
 			if x.need0==x.need1:
-				return "%s 两边的斗都要舀满 %d 格" % [src,int(x.need0)]
-			return "%s 我的斗要舀 %d 格，对面 %d 格" % [src,int(x.need0),int(x.need1)]
+				return "%s 两边的斗都要舀满 %d 瓢" % [src,int(x.need0)]
+			return "%s 我的斗要舀 %d 瓢，对面 %d 瓢" % [src,int(x.need0),int(x.need1)]
 		"撑着": return "%s 让%s沾水要多压 %d%%" % [src,Cut.who(1-f.game.actor_side(e.s)),n]
 		_: return obj+"  "+change_text(x,n)
 
@@ -230,8 +230,8 @@ static func change_text(x: Dictionary, n: int) -> String:
 		"滚的计时": return "圆块马上滚" if n else "圆块暂时不滚"
 		"加深":
 			if x.has_all(["need0","need1"]):
-				return "我 %d 格，对面 %d 格" % [int(x.need0),int(x.need1)]
-			return "斗加深 %d 格" % n
+				return "我 %d 瓢，对面 %d 瓢" % [int(x.need0),int(x.need1)]
+			return "斗加深 %d 瓢" % n
 		"撑着": return "沾水要多压 %d%%" % n
 		"捞": return "捞回 %d" % n
 		_: return "%s %+d" % [x.how,n] if n else trait_name(x)
@@ -244,13 +244,13 @@ static func trait_name(x: Dictionary) -> String:
 static func _water(f: Frame, e: Dictionary, src: String) -> String:
 	match e.k:
 		"沾": return "%s的斗沾水了" % Cut.who(int(e.o))
-		"离": return "%s离了水，%s" % [Cut.who(int(e.o)),("洒掉 %d 格" % int(e.n)) if e.n else "没舀住"]
-		"声": return "%s舀满第 %d 格" % [Cut.who(int(e.o)),int(e.n)]
+		"离": return "%s离了水，%s" % [Cut.who(int(e.o)),("洒掉 %d 瓢" % int(e.n)) if e.n else "没舀住"]
+		"声": return "%s舀满第 %d 瓢" % [Cut.who(int(e.o)),int(e.n)]
 		"断","抢":
 			var side := int(e.o)
 			var level := int(e.x.left)
 			var period := f.game.period(side)
-			var amount := "%d 格" % floori(float(level)/period)
+			var amount := "%d 瓢" % floori(float(level)/period)
 			if level % period:
 				amount += "又 %.1f 秒" % ((level%period)*0.1)
 			if not level:

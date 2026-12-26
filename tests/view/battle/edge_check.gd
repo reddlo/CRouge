@@ -90,9 +90,9 @@ func _quizzes(view: FightView) -> void:
 				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
 				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
 				if e.k == "断":
-					assert("还剩 1 格" in HUD.headline(view.frame))
+					assert("还剩 1 瓢" in HUD.headline(view.frame))
 				elif e.k == "抢":
-					assert("1 格又 0.5 秒" in HUD.headline(view.frame))
+					assert("1 瓢又 0.5 秒" in HUD.headline(view.frame))
 			rows += 1
 			await process_frame
 		assert(view.replay.state.winner == q.result.winner)
