@@ -6,7 +6,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21"]:
+	for name: String in ["t3","t6","t21","t7"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -120,4 +120,47 @@ func t21() -> void:
 	page.trigger("cell3")
 	await redraw(page)
 	check(page.held.is_empty() and page.message != "" and sent.is_empty(),"不能挪时没放回原处 held=%s「%s」" % [page.held.get("id"),page.message])
+	page.free()
+
+## 7：连点两下误选对话。选项不出现在「再听一句」的位置；刚出来半秒内不接点击；
+## 「一口气听完」把几句全摆出来，不是跳过。
+func t7() -> void:
+	var more := Rect2(1360,942,480,98)
+	var page := await open("event")
+	var lines: Array = page.body.lines
+	page.trigger("all")
+	await redraw(page)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	drawn = drawn.replace(" ","")
+	for l: Dictionary in lines:
+		var t: String = str(l.get("text",l.get("aside",""))).replace(" ","")
+		check(drawn.contains(t.left(8)),"一口气听完没把这句摆出来：%s" % t)
+	check(page.zone("answer0").is_empty(),"一口气听完直接跳到了选项")
+	# 听完以后才出选项；选项不压「再听一句」那块
+	page.trigger(page.main_id)
+	await redraw(page)
+	for i: int in page.body.choices.size():
+		var z: Dictionary = page.zone("answer%d" % i)
+		check(not z.is_empty() and not z.rect.intersects(more),"第 %d 个选项压在「再听一句」的位置 %s" % [i+1,z.get("rect")])
+	# 选项刚出来，连点一下不算
+	page.trigger("answer0")
+	await process_frame
+	check(sent.is_empty(),"选项刚出来就接了点击 %s" % [sent])
+	await create_timer(0.6).timeout
+	page.trigger("answer0")
+	await process_frame
+	check(sent.size() == 1 and sent[0].do == "choose","过了半秒还点不动选项 %s" % [sent])
+	page.free()
+	# 一句一句听到最后，再点「再听一句」的位置也不会落到选项上
+	page = await open("event")
+	for i: int in lines.size():
+		page.trigger("more")
+		await redraw(page)
+	page.point_at(more.get_center())
+	page.click(true)
+	page.click(false)
+	await process_frame
+	check(sent.is_empty(),"在「再听一句」那里多点一下选中了对话 %s" % [sent])
 	page.free()

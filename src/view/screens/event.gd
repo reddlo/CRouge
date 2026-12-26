@@ -8,12 +8,20 @@ var length: int
 var actor_rect: Rect2
 ## 交托付以后：收的人第一句是 reply，其余在 reply_more，最后一条是拿到什么（gain），逐条点。
 var reply_step: int = 0
+## 14 第 7 条：「一口气听完」把几句全摆出来（transcript），点「听完了」才出选项；选项刚出来半秒内不接点击。
+var transcript: bool = false
+var _choices_open: bool = false
+var _choices_ready: bool = false
+const CHOICE_GUARD := 0.5
 var _reply_key: String = ""
 var _mask_of: Texture2D
 var _paper_cut: Texture2D
 
 func reset_page() -> void:
 	super.reset_page()
+	transcript = false
+	_choices_open = false
+	_choices_ready = false
 	var key: String = JSON.stringify([body.get("reply"),body.get("reply_more",[]),body.get("gain","")])
 	if key != _reply_key:
 		_reply_key = key
@@ -90,6 +98,9 @@ func activate(z: Dictionary) -> void:
 		"all":
 			spoken = body.lines.size()
 			length = 0
+			transcript = true
+		"heard":
+			transcript = false
 		"rack":
 			open_panel("shelf")
 		_:
@@ -117,7 +128,15 @@ func paint() -> void:
 		stage_exit()
 		return
 	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
-	if choosing:
+	if choosing and transcript:
+		whole_talk()
+		button("heard",Rect2(1360,942,480,98),"听完了，选",{},true)
+	elif choosing:
+		if not _choices_open:
+			_choices_open = true
+			_choices_ready = false
+			if is_inside_tree():
+				get_tree().create_timer(CHOICE_GUARD).timeout.connect(func() -> void: _choices_ready = true)
 		last_words(speaker,txt)
 		answers()
 	else:
@@ -269,19 +288,41 @@ func head(who: String, area: Rect2, state: String) -> void:
 	var span: Vector2 = src.size*minf(ratio.x,ratio.y)
 	draw_texture_rect_region(tex,Rect2(area.get_center()-span*0.5,span),src)
 
+## 一口气听完：这一场的几句话从头到尾摆在对白区，谁说的写在前头。
+func whole_talk() -> void:
+	var rows: Array[String] = []
+	for line: Dictionary in body.lines:
+		var who: String = "" if line.get("who") == null else str(line.who)
+		if who == "<null>":
+			who = ""
+		var said: String = utterance(line)
+		if not said.is_empty():
+			rows.append((who+"：" if who != "" else "")+said)
+	var box := Rect2(729,696,1130,240)
+	var h: float = box.size.y/maxi(1,rows.size())
+	for i: int in rows.size():
+		var lines: int = maxi(1,floori(h/(28*(1.25 if large else 1.0)*1.17)))
+		words(Rect2(box.position.x,box.position.y+h*i,box.size.x,h),rows[i],28,INK,false,0,lines)
+
+func trigger(id: String) -> void:
+	if id.begins_with("answer") and not _choices_ready:
+		return
+	super.trigger(id)
+
 func answers() -> void:
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
 		var id: String = "answer%d" % i
-		var r := Rect2(731,690+126*i,1143,112)
+		# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
+		var r := Rect2(731,688+86*i,1143,80)
 		var live: bool = c.ok and cursor == i and primary(id)
 		var fg: Color = INK if live else PAPER
 		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
 		var tags: String = "   ".join(c.marks)
 		if not c.ok:
 			tags = c.why+"  "+tags
-		words(Rect2(753,r.position.y,513,109),"%d   %s" % [i+1,c.text],32,fg,true,0,2)
-		words(Rect2(1292,r.position.y,555,109),tags,25,fg,false,2,3)
+		words(Rect2(753,r.position.y,513,r.size.y),"%d   %s" % [i+1,c.text],30,fg,true,0,2)
+		words(Rect2(1292,r.position.y,555,r.size.y),tags,24,fg,false,2,2)
 		option(id)
 		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else c.why)
 

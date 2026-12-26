@@ -307,12 +307,17 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 		return commands[0]
 	if phase == "event" and page.zone("all") != {}:
 		await operate("all")
+		if page.zone("heard") != {}:
+			await operate("heard")
 	# 交托付以后收的人还有几句、最后说拿到什么，一条条点完才「走了」。
 	for i: int in 10:
 		if phase != "event" or page.main_id != "more":
 			break
 		await operate("more")
 	var id: String = destination(data,seed_value)
+	if id.begins_with("answer"):
+		await create_timer(0.6).timeout   # 14 第 7 条：选项刚出来半秒内不接点击
+		await render()
 	if id.is_empty() or not await operate(id):
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))
 		failed += 1
