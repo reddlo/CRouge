@@ -59,6 +59,7 @@ def main():
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
         tests.append(("four_lines", []))
+        tests.append(("side_card_check", []))
         tests.append(("news_real", []))
         tests.append(("arrange_real", []))
         proof = OUT / "check-main"

@@ -8,7 +8,6 @@ signal battle_shown(view_node: Control, opts: Dictionary, log: Array, day: int, 
 
 const SCREENS := "res://src/view/screens/%s.tscn"
 const BATTLE := "res://src/view/battle/battle_view.gd"
-const AFTER := "res://src/view/battle/after_view.gd"
 const Placeholder := preload("res://src/shell/placeholder.gd")
 const Worker := preload("res://src/shell/worker.gd")
 ## 盖在一局画面上的外壳页：暂停单透明，底下那张留着；设置、见过的整页盖住，但底下那张也留着，
