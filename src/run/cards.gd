@@ -146,7 +146,7 @@ static func _line(it: Dictionary, tier: int, ab: Dictionary, scale: int = 100) -
 	var trig: Dictionary = parts["triggers"].get(str(ab["on"]), {})
 	var on := str(trig.get("card", trig.get("cn", ab["on"])))
 	var nth := int(ab.get("nth", 0))
-	on = on.replace("第{nth}格", "每一格" if nth == 0 else "第%s格" % _cn_num(nth)).replace("{nth}", _cn_num(nth) if nth > 0 else "")
+	on = on.replace("第{nth}瓢", "每一瓢" if nth == 0 else "第%s瓢" % _cn_num(nth)).replace("{nth}", _cn_num(nth) if nth > 0 else "")
 	var conds: Array = []
 	var cif: Variant = ab.get("if", null)
 	for c in (cif if cif is Array else ([cif] if cif != null else [])):

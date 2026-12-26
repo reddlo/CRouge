@@ -96,7 +96,7 @@ static func side(e: Dictionary) -> int:
 
 
 static func spill_gain(calls: int) -> float:
-	# 没舀够一格就离水，只有斗壁上的水，不能听成洒掉了两格。
+	# 没舀够一瓢就离水，只有斗壁上的水，不能听成洒掉了两瓢。
 	return 0.38 if calls == 0 else minf(1.0, 0.58 + 0.17 * calls)
 
 

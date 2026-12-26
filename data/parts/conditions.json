@@ -17,9 +17,9 @@
 "front_stuck":{"cn":"正对面那件糊着或盖着时","short":"对面那件堵着时","from":"物品一","terms":["糊","盖"]},
 "tall":{"cn":"我最重那堆有离水值一半高时","short":"我摞得高时","from":"物品一"},
 "front_light":{"cn":"正对面那件水不到一半时","short":"对面那件水少时","from":"物品二"},
-"counting_me":{"cn":"我在舀时","short":"我在舀时","from":"物品二","terms":["舀满一格"]},
+"counting_me":{"cn":"我在舀时","short":"我在舀时","from":"物品二","terms":["舀满一瓢"]},
 "belly_item":{"cn":"肚里套着物品时","short":"肚里套着时","from":"物品三","terms":["套"]},
-"counting_opp":{"cn":"对面在舀时","short":"对面在舀时","from":"物品二","terms":["舀满一格"]},
+"counting_opp":{"cn":"对面在舀时","short":"对面在舀时","from":"物品二","terms":["舀满一瓢"]},
 "water_full":{"cn":"它肚里满着时","short":"肚里满着时","from":"功能系统","terms":["接雨"]},
 "front_empty":{"cn":"正对面空着时","short":"对面空着时","from":"功能系统"}
 }

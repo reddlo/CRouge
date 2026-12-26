@@ -41,7 +41,7 @@ static func run() -> bool:
 			print("  转折点缺东西：%s" % [tp])
 			ok = false
 	if r.get("calls_need", []) != [3, 3]:
-		print("  结果里没有数满几格：%s" % [r.get("calls_need")])
+		print("  结果里没有数满几瓢：%s" % [r.get("calls_need")])
 		ok = false
 	print("  板材日志 %d 条，转折点：%s" % [by_plank, ", ".join(turns.map(func(tp): return "%.1f秒 %s %s %+d" % [tp["sec"], tp["name"], tp["k"], tp["delta"]]))])
 	return ok

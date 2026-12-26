@@ -109,23 +109,66 @@ static func lines_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, in
 	var out: Array = []
 	for r in rows:
 		var line := _render(r)
+		line["_mod"] = r.get("mod", [])
 		var same: Dictionary = {}
-		for o in out:                              # 只差「每几次第几回」的并成一行：三次里两回
-			if o["on"] == line["on"] and o["do"] == line["do"] and o["to"] == line["to"] and str(o["limit"]).contains("次来"):
+		for o in out:                              # 只差「第几次」的并成一行：四次里来三回
+			if o["on"] == line["on"] and o["do"] == line["do"] and o["to"] == line["to"] and o["limit"] == line["limit"] \
+					and not o["_mod"].is_empty() and not line["_mod"].is_empty() and o["_mod"][0] == line["_mod"][0]:
 				same = o
-		if not same.is_empty() and str(line["limit"]) == str(same.get("_lim", same["limit"])):
-			same["_lim"] = same.get("_lim", same["limit"])
-			same["_k"] = int(same.get("_k", 1)) + 1
-			var re := RegEx.create_from_string("([一二两三四五六七八九十]+)次来([一二两三四五六七八九十]+)回")
-			var m := re.search(str(same["_lim"]))
-			var rest: int = (CN_NUM.find(m.get_string(1)) - int(same["_k"])) if m else -1
-			same["limit"] = re.sub(str(same["_lim"]), "$1次歇一回" if rest == 1 else "$1次来%s回" % _cn(same["_k"]))
+		if not same.is_empty():
+			same["_mod"] = same["_mod"] + [line["_mod"][2]]
 			continue
 		out.append(line)
 	for o in out:
-		o.erase("_k")
-		o.erase("_lim")
+		_say_mod(o)
+		o.erase("_mod")
 	return _split_long(out)
+
+
+const MOD_TOKEN := "<mod>"
+
+
+## 「每几次来一回」怎么写（卡面不出现「响」）：_mod 是 [每几次, 是不是接满引动, 第几次…（并过的有多个）]。
+## 接满引动的只来一回：按此刻快慢写「每 18 秒」；四次来三回：「每 6 秒，第四次空过」；
+## 别的事引动的只来一回：「每第三次」。
+static func _say_mod(line: Dictionary) -> void:
+	var lim := str(line["limit"])
+	if not lim.contains(MOD_TOKEN):
+		return
+	var m: Array = line["_mod"]
+	var a: int = m[0]
+	var full: bool = m[1]
+	var bs: Array = m.slice(2)
+	var head := ""
+	var rest := ""
+	var on := str(line["on"])
+	if bs.size() >= a:
+		pass
+	elif bs.size() == 1:
+		var re := RegEx.create_from_string("^每 ([0-9]+(?:\\.[0-9])?) 秒")
+		var hit := re.search(on)
+		if full and hit:
+			var t10 := int(round(float(hit.get_string(1)) * 10.0)) * a
+			on = re.sub(on, "每 %s 秒" % _frac(t10, 10))
+		else:
+			head = "每第%s次" % CN_ORD[mini(a, 10)]
+	else:                                       # 并过的：写哪几次空过，「第二、四次空过」
+		var skips := PackedStringArray()
+		for k in range(1, a + 1):
+			if not bs.any(func(x): return int(x) % a == k % a):
+				skips.append(CN_ORD[mini(k, 10)])
+		head = "第%s次空过" % "、".join(skips)
+	if head != "":
+		on = "%s，%s" % [on, head] if on != "" else head
+	line["on"] = on
+	var parts_ := PackedStringArray()
+	for x in lim.split("，"):
+		if x == MOD_TOKEN:
+			if rest != "":
+				parts_.append(rest)
+		elif x != "":
+			parts_.append(x)
+	line["limit"] = "，".join(parts_)
 
 
 ## 一行超 22 字、卡上还有空行：拆成两行（第二行 on 空着，是接着上一行的）。
@@ -176,11 +219,11 @@ static func _ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		segs.append({"do": said["do"], "to": "" if said["obj_used"] else _act_target(act), "limit": said["limit"]})
 	var limits := PackedStringArray()
 	if ab.mod_a:
-		limits.append(("每响%s次来一回" if ab.on == "full" else "每%s次来一回") % _cn(ab.mod_a))
+		limits.append(MOD_TOKEN)
 	if ab.max_uses:
 		limits.append("每场%s次" % _cn(ab.max_uses))
 	return {"on": on, "trig": trig, "short": "且".join(shorts), "segs": segs, "limit": "，".join(limits),
-		"bare": false}
+		"bare": false, "mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 
 
 static func _render(r: Dictionary) -> Dictionary:
@@ -220,7 +263,7 @@ static func _render(r: Dictionary) -> Dictionary:
 ## 一行还超 22 字时换的短说法。
 const TIGHT := {"板歪向对面时": "歪向对面时", "板歪向我时": "歪向我时", "板没歪向我时": "没歪向我时",
 	"攒进肚里": "攒", "倒出肚里的成": "倒成", "抖肚里那件": "抖一下", "最重一堆": "最重的",
-	"那堆上再落": "那堆再落", "每舀满一格": "每满一格", "舀满第": "满第", "，是圆块": "，圆块",
+	"那堆上再落": "那堆再落", "每舀满一瓢": "每满一瓢", "舀满第": "满第", "，是圆块": "，圆块",
 	"对面那件": "对面", "按再远一段算": "远算一段", "按近一段算": "近算一段", "下一块落我正下方": "下块落我这"}
 
 
@@ -262,7 +305,7 @@ static func _trigger_text(ab: T.Ability) -> String:
 	_terms_of(tr)
 	var cn: String = tr.get("card", tr.get("cn", ab.on))
 	if cn.contains("{nth}"):
-		cn = cn.replace("舀满第{nth}格", "每舀满一格") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
+		cn = cn.replace("舀满第{nth}瓢", "每舀满一瓢") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
 	elif ab.nth > 0:                            # 没有 {nth} 的（每次涨水）：写成「第五次涨水」
 		var nth := "第%s次" % CN_ORD[mini(ab.nth, 10)]
 		cn = nth + cn.substr(2) if cn.begins_with("每次") else nth + cn
@@ -450,7 +493,7 @@ static func _act_target(act: Dictionary) -> String:
 			if act.get("side", "own") == "own":
 				return "正下方那段" if seg2 == "here" else "我" + str(tg["land"].get(seg2, seg2))
 			return "对面" + ("同一段" if seg2 == "here" else str(tg["land"].get(seg2, seg2)))
-	if kind in ["hand", "hurry"]:                   # 对象写进句子里了（「催外侧邻居马上响」）
+	if kind in ["hand", "hurry"]:                   # 对象写进句子里了（「催外侧邻居马上动一次」）
 		return ""
 	if kind == "copy":                              # 照做的块落在自己正下方
 		return str(_cx.get("here", "正下方"))

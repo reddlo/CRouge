@@ -63,7 +63,7 @@ static func _apply(def: Dictionary, n: int, f: Dictionary) -> Dictionary:
 	return {"ok": false}
 
 
-## 1 每场只响一次：去掉接满那条的 max。毛病写在别的触发上的（比如一盒重礼的「舀到第二格时倒」），
+## 1 每场只响一次：去掉接满那条的 max。毛病写在别的触发上的（比如一盒重礼的「舀到第二瓢时倒」），
 ## 和「接满」对不上，算长死了，卸不下来（审查 功能系统 6）。
 static func _unmax(abil: Array) -> Dictionary:
 	var t := -1
