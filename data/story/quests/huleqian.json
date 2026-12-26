@@ -5,7 +5,7 @@
   "from": "没拆",
   "to": "漏网",
   "days": 4,
-  "dent": "贴着",
+  "dent": "tiezhe",
   "switch": [],
   "accept": [
     {
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 23 件（id hulesign）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「贴着」：它落的块有一半跟着外侧那件的形状。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

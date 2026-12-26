@@ -85,9 +85,6 @@ static func can(s: Dictionary) -> Array:
 	match str(s["phase"]):
 		"event":
 			out = ["next"] if bool(now.get("chosen", false)) else ["choose"]
-		"result":
-			if not _can_retry(s):
-				out.erase("retry")
 		"pick":
 			if not bool(now.get("skip", false)):
 				out.erase("leave")
@@ -123,10 +120,6 @@ static func can(s: Dictionary) -> Array:
 	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "flaw"):
 		out.erase("unflaw")
 	return out
-
-
-static func _can_retry(s: Dictionary) -> bool:
-	return str(s["now"].get("kind", "")) == "night" and s["now"].get("orig") == null
 
 
 static func top(s: Dictionary) -> Dictionary:
@@ -289,7 +282,7 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null,
+		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
 		"deliver": RunNight.deliver_list(s)}
 
 
@@ -299,19 +292,21 @@ static func _battle(s: Dictionary) -> Dictionary:
 		"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", [])}
 
 
+## 战后页只留胜负、拿到什么、还能输几次（15 第五节）。重压撤了；旧存档停在重压那场的，什么也不给。
 static func _result(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var sum: Dictionary = now["sum"]
+	var won := int(sum["winner"]) == 0
 	var gain := {}
 	if now.get("orig") != null:
-		gain = {}  # 重压不算数，什么也不给
-	elif str(now["kind"]) == "wild" and int(sum["winner"]) == 0:
+		gain = {}
+	elif str(now["kind"]) == "wild" and won:
 		gain = {"money": int(now["money"]), "items": [loot_card(s, now["loot"])]}
 	elif str(now["kind"]) == "night":
-		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
-	return {"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", []), "winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
-		"words": sum["words"], "without": sum.get("without", {}), "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
-		"can_retry": _can_retry(s), "retry": now.get("orig") != null, "high": int(s["high"])}
+		gain = {"money": int(RunEconomy.e("water_win")) if won else 0}
+	var lost_now := 1 if str(now["kind"]) == "night" and int(sum["winner"]) == 1 and now.get("orig") == null else 0
+	return {"winner": int(sum["winner"]), "kind": now["kind"], "gain": gain,
+		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now)}
 
 
 static func _end(s: Dictionary) -> Dictionary:

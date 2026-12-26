@@ -34,6 +34,7 @@ static func run() -> bool:
 	ok = _turn_main() and ok
 	ok = _same_tick_order() and ok
 	ok = _goo_falls() and ok
+	ok = _say_cases() and ok
 	var turns := LR.turning_points(r["log"], 3)
 	if turns.size() != 3:
 		print("  转折点不够三个：%s" % [turns])
@@ -122,3 +123,26 @@ static func _goo_falls() -> bool:
 		print("  落下没把糊掉下来的另记：%s" % [got])
 		return false
 	return true
+
+
+## 战斗横幅：日志里一次动作出一句整句（主人 12-26 意见，15-plain-text），界面直接显示。
+static func _say_cases() -> bool:
+	var box := {"id": "t_box", "name": "方盒", "cells": 1, "secs": 2, "abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "v": 9}]}]}
+	var lid := {"id": "t_lid", "name": "盖板", "cells": 1, "secs": 2, "abil": [{"on": "full", "do": [{"a": "lid", "who": "front", "v": 20}]}]}
+	var me := {"cells": 9, "items": [{"id": "t_box", "tier": 0, "cell": 1, "def": box}]}
+	var foe := {"cells": 9, "items": [{"id": "t_lid", "tier": 0, "cell": 1, "def": lid}]}
+	var r := Battle_.run(me, foe, {"line": 100000, "log": true, "end_tick": 60})
+	var said := {}
+	var names := LR.names_of(r["log"])                 # 现拼的件日志里没名字，按阵容补上
+	names["0:1"]["name"] = "方盒"
+	names["1:1"]["name"] = "盖板"
+	for i in r["log"].size():
+		var t := LR.say(r["log"], i, names)
+		if t != "":
+			said[t] = true
+	var ok := true
+	for want in ["方盒：放了一个重 9 的方块", "方盒：被盖板封住 2 秒"]:
+		if not said.has(want):
+			print("  横幅句子里没有「%s」：%s" % [want, said.keys()])
+			ok = false
+	return ok

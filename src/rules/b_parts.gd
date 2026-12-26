@@ -64,7 +64,7 @@ func act_shake(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			did = do_full_of(xu, xu.inner, T.fdiv(power * pct, 100), false) or did
 			borrowed = was
 	if not did:
-		miss(u, "肚里没东西")
+		miss(u, "里面没东西")
 
 
 # ---------- 物品三 ----------
@@ -100,7 +100,7 @@ func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		var src: T.Unit = x if pull else u
 		var dst: T.Unit = u if pull else x
 		if dst.inner != null:
-			miss(u, "肚里占着")
+			miss(u, "里面装着东西")
 			continue
 		var n := mini(src.stash, top)
 		if n <= 0:
@@ -111,13 +111,13 @@ func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		note("攒", u, dst.ref, n, {"total": dst.stash, "how": "递", "left": src.stash, "from": src.ref})
 		stashed(dst, n, u)
 	if not moved:
-		miss(u, "肚里空的")
+		miss(u, "里面是空的")
 
 
 ## 吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。
 func act_puff(u: T.Unit, act: Dictionary) -> void:
 	if u.stash <= 0:
-		miss(u, "肚里空的")
+		miss(u, "里面是空的")
 		return
 	var n := u.stash
 	u.stash = 0
@@ -140,7 +140,7 @@ func act_puff(u: T.Unit, act: Dictionary) -> void:
 ## 放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。
 func act_lend(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner != null:
-		miss(u, "肚里占着")
+		miss(u, "里面装着东西")
 		return
 	var n := amount(u, act, ev, pct)
 	var give := T.fdiv(n * int(act.get("give", 50)), 100)
@@ -283,7 +283,7 @@ func act_fall_as(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_weaken(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "front"))
 	if who.is_empty():
-		miss(u, "对面空着")
+		miss(u, "对方那边空着")
 		return
 	for x in who:
 		var xu: T.Unit = x

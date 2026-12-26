@@ -287,7 +287,7 @@ def act_rollall(b, u, act, ev, pct):
 
 def act_stash(b, u, act, ev, pct):
     if u.inner:
-        return b.miss(u, "肚里占着")
+        return b.miss(u, "里面装着东西")
     n = amount(b, u, act, ev, pct)
     u.stash += n
     b.note("攒", u, u.ref, n, total=u.stash)
@@ -297,7 +297,7 @@ def act_stash(b, u, act, ev, pct):
 def act_swallow(b, u, act, ev, pct):
     """吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。"""
     if u.inner:
-        return b.miss(u, "肚里占着")
+        return b.miss(u, "里面装着东西")
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p:
         return b.miss(u, "扑空")
@@ -314,7 +314,7 @@ def act_dump(b, u, act, ev, pct):
         return b.miss(u, "扑空")
     for x in who:
         if x.stash <= 0:
-            b.miss(x, "肚里空的")
+            b.miss(x, "里面是空的")
             continue
         n, x.stash = x.stash, 0
         x.dumped += 1
@@ -409,7 +409,7 @@ def act_pour(b, u, act, ev, pct):
         n, u.water = u.water, 0
         b.note_water(u)
         if n <= 0:
-            return b.miss(u, "肚里空的")
+            return b.miss(u, "里面是空的")
     else:
         n = amount(b, u, act, ev, pct)
     for x in who:
@@ -442,7 +442,7 @@ def _mouth(kind):
         else:
             who = targets.items(b, u, act.get("who", "out"))
         if not who:
-            return b.miss(u, "对面空着" if act.get("who", "").startswith(("front", "opp")) else "扑空")
+            return b.miss(u, "对方那边空着" if act.get("who", "").startswith(("front", "opp")) else "扑空")
         n = amount(b, u, act, ev, pct)
         for x in who:
             b.mouth(x, kind, max(1, n // x.c.cells) if kind == "敞" else n, u, keep=bool(act.get("keep")))   # 敞开按格分（§9）
@@ -654,7 +654,7 @@ def act_fall_as(b, u, act, ev, pct):
 def act_weaken(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "front"))
     if not who:
-        return b.miss(u, "对面空着")
+        return b.miss(u, "对方那边空着")
     for x in who:
         n = min(act["n"], 50 + x.pct)
         if n <= 0:
@@ -690,7 +690,7 @@ def act_hand(b, u, act, ev, pct):
     for x in who:
         src, dst = (x, u) if act.get("pull") else (u, x)
         if dst.inner is not None:
-            b.miss(u, "肚里占着")
+            b.miss(u, "里面装着东西")
             continue
         n = min(src.stash, cap)
         if n <= 0:
@@ -701,7 +701,7 @@ def act_hand(b, u, act, ev, pct):
         b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash, **{"from": src.ref})
         b.stashed(dst, n, u)
     if not moved:
-        b.miss(u, "肚里空的")
+        b.miss(u, "里面是空的")
     return None
 
 
@@ -718,7 +718,7 @@ def _puff_segs(b, u, act):
 def act_puff(b, u, act, ev, pct):
     """吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。"""
     if u.stash <= 0:
-        return b.miss(u, "肚里空的")
+        return b.miss(u, "里面是空的")
     n, u.stash = u.stash, 0
     b.note("倒", u, u.ref, n, how="吐气")
     for seg, part in b.parts(n, _puff_segs(b, u, act)):
@@ -731,7 +731,7 @@ def act_puff(b, u, act, ev, pct):
 def act_lend(b, u, act, ev, pct):
     """放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。"""
     if u.inner is not None:
-        return b.miss(u, "肚里占着")
+        return b.miss(u, "里面装着东西")
     n = amount(b, u, act, ev, pct)
     give = n * act.get("give", 50) // 100
     if give > 0:
@@ -753,7 +753,7 @@ def act_shake(b, u, act, ev, pct):
             did |= b.do_full_of(x, x.inner, power * pct // 100)
             b.borrowed = was
     if not did:
-        b.miss(u, "肚里没东西")
+        b.miss(u, "里面没东西")
 
 
 def act_tide(b, u, act, ev, pct):

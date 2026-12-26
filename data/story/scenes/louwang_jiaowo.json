@@ -38,7 +38,7 @@
   ],
   "choices": [
     {
-      "text": "收下，捎给隔代",
+      "text": "收下，送给隔代",
       "need": [
         {
           "belly_empty": 1

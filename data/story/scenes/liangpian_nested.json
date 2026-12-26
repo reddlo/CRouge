@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你架上那件肚里套着小的。两片看见了，同时不说话了。",
+  "stage": "你架上那件里头套着小的。两片看见了，同时不说话了。",
   "bind": {
     "host": {
       "pick": "first",
@@ -96,7 +96,7 @@
             {
               "dent": {
                 "who": "$host",
-                "dent": "贴着"
+                "dent": "tiezhe"
               }
             }
           ]

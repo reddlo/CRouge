@@ -1,6 +1,6 @@
 {
   "id": "daodao_tip_crooked",
-  "title": "梢上挂歪",
+  "title": "外侧挂歪",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你梢上挂着一件沉档。倒倒垂到它旁边，比了比，又比了比。",
+  "stage": "你外侧挂着一件4 级的。倒倒垂到它旁边，比了比，又比了比。",
   "bind": {
     "tip": {
       "pick": "first",
@@ -46,7 +46,7 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "您梢上那件，挂歪了半格。您说它歪，那就是歪。"
+      "text": "您外侧那件物品，挂歪了半格。您说它歪，那就是歪。"
     },
     {
       "who": "倒倒",
@@ -122,7 +122,7 @@
     }
   ],
   "seen_again": {
-    "stage": "倒倒又垂到你梢上那件旁边，没比。",
+    "stage": "倒倒又垂到你外侧那件物品旁边，没比。",
     "lines": [],
     "keep_choices": true
   },

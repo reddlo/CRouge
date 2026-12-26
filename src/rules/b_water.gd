@@ -84,7 +84,7 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 	var until := t + ticks
 	if kind == "糊":
 		if T.has_tag(x.tags, "滑") or x.lid_until:          # 口沿磨滑了的糊不上
-			miss(u, "糊不上")
+			miss(u, "减速不了")
 			return
 		if not x.goo_until and t - x.ungoo_at < goo_rest:
 			_goo_spill(x, u, ticks)                    # 刚掉下来糊不上：这一团当场落回去

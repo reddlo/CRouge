@@ -17,7 +17,7 @@
       "day": 1,
       "phase": "map",
       "point": "options",
-      "text": "挑一处去，先去摊子",
+      "text": "挑一处去，先去商店",
       "done": "选了摊子"
     },
     {
@@ -57,7 +57,7 @@
       "day": 1,
       "phase": "battle",
       "point": "bucket.me",
-      "text": "斗舀满三瓢就赢",
+      "text": "先装满 3 桶水就赢",
       "done": "看完一场"
     },
     {
@@ -105,7 +105,7 @@
       "day": 3,
       "phase": "pick",
       "point": "options",
-      "text": "托付搁在空肚里",
+      "text": "把委托放进物品里",
       "done": "把半块旧门槛放进一件空肚里"
     },
     {
@@ -121,7 +121,7 @@
       "day": 3,
       "phase": "night",
       "point": "quests",
-      "text": "过期就空了，留道痕",
+      "text": "过期就送不成了",
       "done": "看过托付的期限"
     },
     {
@@ -129,7 +129,7 @@
       "day": 3,
       "phase": "battle",
       "point": "shelf.nested",
-      "text": "大的一响，小的跟着",
+      "text": "大的触发，小的跟着",
       "done": "看过套着的那件动一次"
     },
     {
@@ -137,7 +137,7 @@
       "day": 4,
       "phase": "plank",
       "point": "options",
-      "text": "板材铺在我这半边",
+      "text": "木板铺在我方这边",
       "done": "铺过一块板材"
     },
     {
@@ -153,7 +153,7 @@
       "day": 5,
       "phase": "shop",
       "point": "parts.lining",
-      "text": "衬装进壁里，添一样本事",
+      "text": "装上配件，多一样效果",
       "done": "装过一层衬"
     },
     {

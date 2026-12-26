@@ -5,18 +5,18 @@
   "from": "掂掂",
   "to": "响得很",
   "days": 2,
-  "dent": "添头",
+  "dent": "tiantou",
   "switch": [],
   "accept": [
     {
       "who": "掂掂",
-      "text": "方子：每天一勺，忌一次吃饱。你捎给响得很。"
+      "text": "方子：每天一勺，忌一次吃饱。你送给响得很。"
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "那勺别多舀。多舀一勺，它说话更响。"
+      "text": "那勺别多盛。多盛一勺，它说话更响。"
     }
   ],
   "deliver": [
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 47 件（id yishaotiantou）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「添头」：每响一次，往后每块重一些，至多加四次。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
