@@ -1,0 +1,4 @@
+{
+ "_说明": "场面里某一句、某一项要架上真有某件东西才出（13 第 9 条）。剧情数据里的 line/choice 也可以直接写 when:{shelf:[…]}，骨架都认；这张表是给已经写好的段补的。",
+ "tutorial_menkan": {"lines": {"0": {"id": "menkan"}}, "choices": {"1": {"id": "menkan"}}}
+}

@@ -186,9 +186,27 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		var err := RunVerbs.quest_in(s, int(opts[i]), int(then["quest"]))
 		if err != "":
 			return err
+		_due_from_story(s, int(opts[i]), int(then["quest"]))
 		s["notes"].append("%s收进了肚里" % RunQuests.by_n(int(then["quest"])).get("name", ""))
+		if then.get("reply") is Dictionary:
+			# 挑完了才轮到对方说话（13 第 12 条）
+			var rest: Array = now.get("after", [])
+			s["phase"] = "event"
+			s["now"] = {"kind": "reply_only", "reply": then["reply"], "chosen": true, "after": rest, "bind": then.get("bind", {})}
+			return ""
 	RunFlow.end_step(s)
 	return ""
+
+
+## 期限照嘴上说的天数（剧情那份），牌子和话用同一个数，每过一晚减一（13 第 11 条）；一天的按两天。
+static func _due_from_story(s: Dictionary, uid: int, qn: int) -> void:
+	var days := int(RunQuests.by_n(qn).get("days", 0))
+	if days <= 0:
+		return
+	days = maxi(2, days)
+	for r in s["quests"]:
+		if int(r["uid"]) == uid and int(r.get("n", 0)) == qn:
+			r["due"] = int(r["since"]) + days
 
 
 ## 板材三选一。正式的 84 块归功能系统；没到之前用 data/run/planks.json 的几块占位（战斗里还不生效）。
@@ -207,7 +225,16 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"sell":
 			return RunShelf.sell(s, int(a.get("uid", 0)))
 		"merge":
-			return RunSys.merge(s, int(a.get("a", 0)), int(a.get("b", 0)), a.get("dents", []))
+			# 合出来的留在架上那一格：两件里有一件在架上，就以它为准（13 第 3 条）
+			if not RunRules.unlocked(s, "merge"):
+				return "合档明天才开"  # 13 第 14 条
+			var ma := int(a.get("a", 0))
+			var mb := int(a.get("b", 0))
+			if RunShelf.find(s, ma)["where"] == "bag" and RunShelf.find(s, mb)["where"] == "shelf":
+				var t := ma
+				ma = mb
+				mb = t
+			return RunSys.merge(s, ma, mb, a.get("dents", []))
 		"nest":
 			return RunSys.nest(s, int(a.get("uid", 0)), int(a.get("into", 0)))
 		"take_out":

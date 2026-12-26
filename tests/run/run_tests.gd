@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -529,3 +529,69 @@ func t_foe_bands() -> void:
 		s3["day"] = 5
 		s3["history"] = [{"day": 4, "foe": "x", "band": "强", "winner": 0}]
 		ok(str(RunFoes.tonight(s3).get("band", "")) != "强", "第三局起不连抽两晚强（种子 %d）" % seed)
+
+
+func t_round3() -> void:
+	# 合出来的留在架上那一格
+	var s := RunFlow.new_run(3, "plain", 0, {"runs": 2})
+	var a := RunShelf.new_item(s, "menkan", 0)
+	RunShelf.place_new(s, a)
+	var b := RunShelf.new_item(s, "menkan", 0)
+	b["cell"] = 0
+	s["bag"].append(b)
+	var r := RunFlow.act(s, {"do": "merge", "a": int(b["uid"]), "b": int(a["uid"])})
+	ok(r["ok"] and r["state"]["bag"].is_empty() and r["state"]["shelf"].any(func(h): return str(h["id"]) == "menkan" and int(h["tier"]) == 1), "合档以后留在架上那一格")
+	# 合档没教到：提示明天才开
+	var s1 := RunFlow.new_run(3, "plain", 0, {})
+	RunShelf.place_new(s1, RunShelf.new_item(s1, "gundan", 0))
+	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
+	ok(not r1["ok"] and r1["error"] == "合档明天才开", "第一天拖同名件：合档明天才开")
+	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档明天才开", "架上有同名同档就提示合档明天才开")
+	# 没有门槛就不出那一句和那一项
+	var sc := RunScenesData.by_id("tutorial_menkan")
+	if not sc.is_empty():
+		var s2 := RunFlow.new_run(3, "plain", 0, {})
+		s2["day"] = 3
+		s2["phase"] = "event"
+		RunEvents.start_scene(s2, sc)
+		var body := RunEvents.body(s2)
+		ok(not JSON.stringify(body).contains("你架上也挂着门槛") and not body["choices"].any(func(c): return str(c["text"]).contains("门槛挂到最外头")), "架上没有门槛：不出那句和那一项")
+		RunShelf.place_new(s2, RunShelf.new_item(s2, "menkan", 0))
+		ok(RunEvents.body(s2)["choices"].any(func(c): return str(c["text"]).contains("门槛挂到最外头")), "挂了门槛才出那一项")
+	# 往局对手：阵容里有已删物品就不用它
+	var s3 := RunFlow.new_run(3, "plain", 0, {"runs": 4, "past": [{"id": "p1", "run": 1, "by_day": {"3": {"items": [{"id": "yijingshanle", "tier": 0, "cell": 1}]}}}]})
+	s3["day"] = 3
+	for k in 20:
+		var t := RunFoes.tonight(s3)
+		ok(str(t.get("kind", "")) != "往局", "往局阵容里有删掉的物品就不当对手")
+	RunFoes.override(s3, "old")
+	ok(str(s3["tonight"].get("kind", "")) != "往局", "剧情换成往局对手时也滤掉删掉的物品")
+
+
+func t_round3_quest_flow() -> void:
+	var sc := RunScenesData.by_id("tutorial_menkan")
+	if sc.is_empty():
+		return
+	var s := RunFlow.new_run(3, "plain", 0, {})
+	s["day"] = 3
+	s["phase"] = "event"
+	RunEvents.start_scene(s, sc)
+	var r := RunFlow.act(s, {"do": "choose", "i": 0})
+	ok(r["ok"] and str(r["state"]["phase"]) == "pick" and r["state"]["now"].get("reply") == null, "收下塞进肚里：先挑，还没说话")
+	var r2 := RunFlow.act(r["state"], {"do": "pick", "i": 0})
+	ok(r2["ok"] and str(r2["state"]["phase"]) == "event" and r2["state"]["now"].get("reply") is Dictionary, "挑完了才轮到对方说话")
+	var q: Dictionary = r2["state"]["quests"][0]
+	var days := int(RunQuests.by_n(int(q["n"])).get("days", 0))
+	ok(int(q["due"]) - int(q["since"]) == maxi(2, days), "期限和嘴上说的天数一样")
+	var v := RunFlow.view(r2["state"])
+	var left := int(v["quests"][0]["nights_left"])
+	var s2: Dictionary = r2["state"].duplicate(true)
+	s2["day"] = int(s2["day"]) + 1
+	ok(int(RunFlow.view(s2)["quests"][0]["nights_left"]) == left - 1, "过一晚，牌子上的晚数减一")
+	# 交货：先走收的人的反应，再说拿到什么
+	var s3: Dictionary = r2["state"].duplicate(true)
+	s3["phase"] = "event"
+	RunEvents.start_delivery(s3, int(q["uid"]), str(q["id"]))
+	var r3 := RunFlow.act(s3, {"do": "choose", "i": 0})
+	var b := RunEvents.body(r3["state"])
+	ok(r3["ok"] and b.get("reply") is Dictionary and str(b["gain"]) != "", "交了托付：收的人有反应，也说清拿到什么")
