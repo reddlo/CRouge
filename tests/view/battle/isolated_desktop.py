@@ -97,7 +97,7 @@ def main():
     if "CAPTURE_PASS" not in trace or "ERROR" in trace or "WARNING" in trace:
         raise RuntimeError(f"请检查 {log}")
     files = sorted(folder.glob("*.png"))
-    if not files and args.suite != "profile":
+    if not files and args.suite not in ("profile", "sweep"):
         raise RuntimeError("没有截图")
     for path in files:
         with Image.open(path) as picture:

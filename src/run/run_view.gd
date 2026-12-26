@@ -62,6 +62,11 @@ static func can(s: Dictionary) -> Array:
 	if not RunRules.unlocked(s, "nest"):
 		out.erase("nest")
 		out.erase("take_out")
+	if not RunRules.unlocked(s, "swap") or (s.get("loose", []).is_empty() and not RunDao.is_dao(s)):
+		out.erase("swap_part")
+	if not RunDao.is_dao(s):
+		out.erase("scrap")
+		out.erase("unflaw")
 	return out
 
 
@@ -101,7 +106,7 @@ static func bag(s: Dictionary) -> Dictionary:
 	var items: Array = []
 	for h in s["bag"]:
 		items.append(_card(s, h))
-	return {"cells": RunRules.bag_cells(s) if int(s["day"]) > 0 else 0, "items": items}
+	return {"cells": RunRules.bag_cells(s) if int(s["day"]) > 0 else 0, "items": items, "loose": RunDao.loose_view(s), "loose_max": RunSys.LOOSE_MAX}
 
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
@@ -113,18 +118,16 @@ static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 
 static func _laid(s: Dictionary) -> Array:
 	var out: Array = []
+	var table: Dictionary = SysData.db().get("planks", {})
 	for p in s["planks"]:
-		var name := str(p["id"])
-		for d in RunData.get_all()["planks"]:
-			if str(d["id"]) == str(p["id"]):
-				name = str(d["name"])
-		out.append({"id": p["id"], "name": name, "seg": int(p["seg"])})
+		var row: Dictionary = table.get(str(p["id"]), {})
+		out.append({"id": p["id"], "name": str(row.get("name", p["id"])), "text": str(row.get("text", "")), "seg": int(p["seg"])})
 	return out
 
 
 static func _handle(s: Dictionary) -> Dictionary:
 	var opts: Array = []
-	var hs: Array = RunData.get_all()["handles"]
+	var hs: Array = RunSys.handles()
 	for i in hs.size():
 		var h: Dictionary = hs[i]
 		var locked: bool = not s["unlocked"].has(str(h["id"]))
@@ -162,8 +165,12 @@ static func _shop(s: Dictionary) -> Dictionary:
 			"sold": bool(g["sold"]), "lock": false, "ok": int(s["money"]) >= int(g["price"]) and not bool(g["sold"]),
 			"why": "" if int(s["money"]) >= int(g["price"]) else "块不够"})
 	var keeper := str(now["keeper"])
+	var parts: Array = []
+	for i in now.get("parts", []).size():
+		var p: Dictionary = now["parts"][i]
+		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": p["text"], "price": int(p["price"]), "sold": bool(p["sold"])})
 	return {"who": keeper, "line": _shop_line(keeper), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
-		"parts": [], "service": null}
+		"parts": parts, "service": RunDao.service_view(s)}
 
 
 static func _shop_line(keeper: String) -> String:
@@ -229,7 +236,7 @@ static func _result(s: Dictionary) -> Dictionary:
 static func _end(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var kind := str(now["ending"])
-	var data := RunEnd.ending_data(kind) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
+	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
 		for i in s["shelf"].size():

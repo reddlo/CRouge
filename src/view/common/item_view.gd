@@ -18,6 +18,7 @@ var _face := TextureRect.new()
 var _over := Control.new()
 var _shader := ShaderMaterial.new()
 var _flash_left: float = 0.0
+var _flash_ink: bool = false
 var _tension: float = 0.0
 var _pulse: float = 0.0
 var _inner: Texture2D
@@ -79,7 +80,15 @@ func _arrange() -> void:
 	_face.position = _box.position
 	_face.size = _box.size
 	pivot_offset = size * 0.5
+	_emphasize()
 	_redraw()
+
+func _emphasize() -> void:
+	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
+		return
+	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 else 0.0
+	_shader.set_shader_parameter("pad", pad)
+	_shader.set_shader_parameter("pad_uv", Vector2.ONE * pad / _box.size)
 
 func _redraw() -> void:
 	queue_redraw()
@@ -91,6 +100,11 @@ func anchor(key: String) -> Vector2:
 		"hook": fallback = Vector2(0.33, 0.05)
 		"open": fallback = Vector2(0.5, 0.98)
 		"center": fallback = Vector2(0.5, 0.72)
+		"bottom":
+			if _art:
+				fallback = Vector2(_art.center.x,minf(0.97,_art.bounds.y+0.022))
+			else:
+				fallback = Vector2(0.5,0.94)
 	return _box.position + _box.size * Vector2(_art.get(key, fallback))
 
 func set_water(value: float) -> void:
@@ -116,26 +130,29 @@ func set_contents(amount: int, notches: int = 0) -> void:
 
 ## 战斗用演出时钟驱动，商店可独立调用 flash()，两者都不创建 Tween。
 func set_pose(accent: float, pulse: float = 0.0, taut: float = 0.0) -> void:
-	if (emphasis > 0) != (accent > 0):
-		queue_redraw()
+	var changed := (emphasis > 0) != (accent > 0)
 	emphasis = accent
+	if changed:
+		_emphasize()
+		queue_redraw()
 	_pulse = pulse
 	_tension = taut
 	var strength := [0.0, 0.4, 1.0][clampi(Cut.motion, 0, 2)] as float
 	scale = Vector2(1.0 + (pulse * 0.07 - taut * 0.027) * strength,
 		1.0 + (pulse * 0.095 + taut * 0.035) * strength)
 
-func flash() -> void:
+func flash(accent: bool = true) -> void:
+	_flash_ink = not accent
 	_flash_left = 0.35
 	set_process(true)
-	set_pose(1.0, 0.05)
+	set_pose(float(accent), 0.05)
 
 func _process(delta: float) -> void:
 	if _flash_left <= 0.0:
 		set_process(false)
 		return
 	_flash_left = maxf(0.0, _flash_left - delta)
-	set_pose(float(_flash_left > 0.0), sin(PI * _flash_left / 0.35))
+	set_pose(float(_flash_left > 0.0 and not _flash_ink), sin(PI * _flash_left / 0.35))
 	if _flash_left <= 0.0:
 		set_process(false)
 
@@ -143,11 +160,14 @@ func _draw() -> void:
 	if _box.size.x < 1.0:
 		return
 	if emphasis > 0.0:
-		Cut.slab(self, _box.grow(9.0), Cut.ORANGE, 2)
+		if _art.is_empty():
+			Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
 		var p := _box.end
-		Cut.poly(self, [p.x-23,p.y+6, p.x-5,p.y+8, p.x+2,p.y+26], Cut.ORANGE)
+		var dx := _box.size.x * 0.35
+		Cut.poly(self, [p.x-dx-13,p.y+12, p.x-dx+6,p.y+10, p.x-dx-8,p.y+37], Cut.ORANGE)
+		Cut.poly(self, [p.x-dx+12,p.y+14, p.x-dx+32,p.y+9, p.x-dx+28,p.y+28], Cut.ORANGE)
 		var a := _box.position
-		Cut.poly(self, [a.x+10,a.y-9, a.x-1,a.y-30, a.x+17,a.y-28], Cut.ORANGE)
+		Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
 
@@ -202,14 +222,15 @@ func _draw_changes(u: float) -> void:
 	for key: String in ["mouth", "bottom"]:
 		if not patched.get(key):
 			continue
-		var p := anchor("mouth" if key == "mouth" else "open")
+		var p := anchor(key)
 		_over.draw_set_transform(p, -0.08, Vector2.ONE * u)
-		Cut.poly(_over, [-31,-10,32,-8,28,10,-34,7], Cut.ME)
+		Cut.poly(_over, [-34,-13,36,-11,32,13,-37,10], Cut.INK)
+		Cut.poly(_over, [-31,-10,32,-8,28,10,-34,7], Cut.FOE)
 		for x: int in [-19, 16]:
-			Cut.cut(_over, Vector2(x,-12), Vector2(x+3,12), 6, Cut.INK)
+			Cut.cut(_over, Vector2(x,-12), Vector2(x+3,12), 6, Cut.PAPER)
 	_over.draw_set_transform(Vector2.ZERO)
 	for i: int in mini(3, card.get("dents", []).size()):
-		var a := _box.position + _box.size * Vector2(0.22 + i*0.25, 0.97)
+		var a := anchor("bottom") + Vector2(_box.size.x*(-0.25+i*0.25),4)
 		Cut.poly(_over, [a.x-9,a.y+4, a.x+2,a.y-10, a.x+10,a.y+5], Cut.PAPER)
 		Cut.cut(_over, a - Vector2(8,0), a + Vector2(2,-10), 5.0, Cut.FOE)
 	for i: int in mini(marks, 3):

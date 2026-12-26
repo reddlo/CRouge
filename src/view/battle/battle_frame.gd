@@ -29,6 +29,7 @@ var sea: float
 var angle: float
 var center: Vector2
 var piles: Dictionary = {}
+var notes: Array[Rect2] = []
 var items: Dictionary = {}
 var tilt: Dictionary = {}
 var waves: float
@@ -169,6 +170,8 @@ func _arrange_piles() -> void:
 			for key: String in widths:
 				var width := float(widths[key])*fit
 				var height := width * (0.49 if key[4] == "软" else 0.99)
+				if key[4] == "方" and float(widths[key]) > width * 1.26:
+					height = minf(170, float(widths[key]) * float(widths[key]) / width)
 				var cx := segment(key) + sign_side(side) * (dx + width/2 + 4*fit)
 				piles[key] = Rect2(cx-width/2,-height-11,width,height)
 				dx += width+8*fit
@@ -227,6 +230,8 @@ func board(local: Vector2) -> Vector2:
 	return center + local.rotated(angle)
 
 func anchor(ref: String, key: String = "center") -> Vector2:
+	if ref in game.planks:
+		return board(Vector2(segment(game.planks[ref].key),45))
 	if items.has(ref):
 		var view: Control = items[ref]
 		return view.get_transform() * view.anchor(key)
@@ -262,4 +267,11 @@ func locate(pos: Vector2) -> String:
 	for side: int in 2:
 		if Rect2(bucket(side)-Vector2(130,66),Vector2(260,260)).has_point(pos):
 			return str(side)
+	if pos.y < 98 and (pos.x < 308 or pos.x > 1612):
+		return "压"
+	if absf(local.x) < 650 and local.y >= 0 and local.y < 143:
+		var segment_id := clampi(1+floori((absf(local.x)-8)/SEG),1,3)
+		return "%d/%d" % [0 if local.x >= 0 else 1,segment_id]
+	if pos.y > sea-8 and pos.y < 974:
+		return "水面"
 	return ""

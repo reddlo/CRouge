@@ -2,16 +2,45 @@ extends RefCounted
 
 const FIXTURES := "res://tests/fixtures/views/"
 const SOURCE := {
-	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao","swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao",
-	"merge":"shop-long","nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop",
-	"examine":"rack-past","choices":"event","choices-long":"event-long"
+	"end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
+	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
+	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
+	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
+	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
+	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
+	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
+	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map"
 }
-const REST := ["title","title-save","handle","event","event-long","event-reply","choices","choices-long","pick",
-	"plank","wild","wild-full","wild-three","end","end-high","seen","seen-people","seen-past","settings","pause","guide","guide-path","guide-shop","guide-event"]
-const FIRST := ["map","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
-const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine"]
+const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
+	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
+	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
+	"seen","seen-people","seen-more","seen-past","settings",
+	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
+const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
+const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
+	"examine","shop-lift","twin","neighbor","scrap","spares"]
+
+static func tutorial(id: String) -> Dictionary:
+	var path: String = "res://data/story/guide.json"
+	var steps: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).steps
+	for step: Dictionary in steps:
+		if step.id != id:
+			continue
+		var base: String = {"g12":"shop-long","g17":"nest","g19":"night-long"}.get(id,step.phase)
+		var view: Dictionary = data(base)
+		view.guide = step
+		if id == "g02":
+			var gate: Dictionary = data("night-first").shelf.items[1]
+			gate.uid = 5
+			gate.cell = 0
+			view.bag.items = [gate]
+		return view
+	push_error("%s 缺少 %s" % [path,id])
+	return {}
 
 static func data(n: String) -> Dictionary:
+	if n.begins_with("g"):
+		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
 	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	if n.begins_with("seen"):
@@ -22,29 +51,51 @@ static func data(n: String) -> Dictionary:
 			if not unique.has(c.id):
 				unique[c.id] = c
 		cards = unique.values()
-		return {"phase":"seen","body":{"items":cards,"people":[{"name":"封口","lines":["一包东西。送水口。三天。","……请勿提。"]}],"past":[data("rack-past").body.foe]}}
+		var quotes: Array = ["一包东西。送水口。三天。","……请勿提。"]
+		if n == "seen-more":
+			quotes += ["一切照旧。","当中那只匣子，与本户无关。请勿问它从哪儿来。",
+				"盖着的，两件。盖着好。盖着的，不必看。","请勿当着本户揭。","有人说夜里有动静。没有动静。","听见的请来登记。"]
+		var people: Array = [{"name":"封口","lines":quotes}]
+		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
+	return variant(n)
+
+static func variant(n: String) -> Dictionary:
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
-		"guide-shop":
-			view.guide = {"text":"点一件，买下来","point":"goods"}
-		"guide-path":
-			view.guide = {"text":"挑一处去，先去摊子","point":"options"}
-		"guide-event":
-			view.guide = {"text":"标签写着动哪一处","point":"choices.marks"}
-		"guide":
-			view.guide = {"text":"把门槛拖到它外头","point":"shelf.item:gundan"}
-			view.shelf.items = [view.shelf.items[0]]
-			var gate: Dictionary = data("map").shelf.items[1]
-			gate.uid = 5
-			gate.cell = 0
-			view.bag.items = [gate]
-			view.shelf.cells = 5
-			view.top.day = 1
+		"night-crowded":
+			for i: int in 8:
+				view.body.events.append("冷板凳和门槛挨满三晚")
+		"end-choose":
+			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
+			view.can = ["choose","pick"]
+		"end-flat","end-below","end-stay","end-moved","end-settle","end-grain":
+			ending(view,n)
+		"handle-open":
+			view.body.options[1].locked = false
+			view.body.options[1].text = "最外一格挂两件，别的格只挂一件。"
+			view.body.ranks[1].locked = false
+		"organize","fork","blocked","held","nest","neighbor":
+			var full: Dictionary = data("night-first")
+			view.shelf = full.shelf
+			view.bag = full.bag
+			view.can.append_array(["nest","take_out"])
+			if n == "fork":
+				other_paths(view)
+			elif n == "neighbor":
+				view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
+		"swap","install":
+			swap_preview(view)
+		"spares":
+			view.can.append("swap_part")
+			view.loose = data("shop-dao").body.parts
+			var after: Dictionary = view.shelf.items[0].duplicate(true)
+			after.lines[0]["do"] = "落圆 8"
+			view.loose[0].previews = [{"uid":1,"card":after}]
 		"tonight":
-			view.top.tonight.shelf = data("rack").body.foe.shelf
-		"nest","take":
+			view.top.tonight = data("rack").body.foe
+		"take":
 			view.can.append_array(["nest","take_out"])
 		"unflaw","loose":
 			view.top.money = 12
@@ -53,8 +104,47 @@ static func data(n: String) -> Dictionary:
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 
+static func swap_preview(view: Dictionary) -> void:
+	view.top.money = 12
+	var card: Dictionary = view.shelf.items[1].duplicate(true)
+	card.lines[0]["do"] = "落圆 55"
+	view.body.service.swap.previews = [{"uid":12,"slot":"mouth","from":11,"card":card,"why":""}]
+
+static func ending(view: Dictionary, n: String) -> void:
+	var ids := {"end-flat":"flat","end-below":"tonight","end-stay":"household","end-moved":"moved",
+		"end-settle":"settle","end-grain":"flat_last"}
+	var file: String = "res://data/story/scenes/ending_"+str(ids[n])+".json"
+	var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	view.body.kind = e.title if n != "end-grain" else "平"
+	view.body.stage = e.frames[0]
+	view.body.lines = []
+	for frame: String in e.frames.slice(1):
+		view.body.lines.append({"who":"","text":frame})
+	view.body.lines.append_array(e.get("lines",[]))
+	view.body.lines.append(e.last)
+
+static func other_paths(view: Dictionary) -> void:
+	var scene: Dictionary = data("event").body
+	var fight: Dictionary = data("wild").body.options[0]
+	view.body.options[1] = {"i":1,"kind":"事","place":"晒场","name":scene.title,
+		"who":scene.who,"line":scene.stage,"reward":"一件物品"}
+	view.body.options[2] = {"i":2,"kind":"小板","place":"板缝","name":fight.name,"who":fight.name,
+		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"压一场，%d 块" % fight.money}
+
 static func actions(n: String) -> Array:
 	match n:
+		"end-later":
+			return ["flip"]
+		"pick-later":
+			return ["more"]
+		"shop-lift":
+			return ["good2","@cell2"]
+		"twin":
+			return ["own21","@own22"]
+		"neighbor":
+			return ["own1","@cell6"]
+		"seen-more":
+			return ["tab1","later"]
 		"seen-people":
 			return ["tab1"]
 		"seen-past":
@@ -65,6 +155,10 @@ static func actions(n: String) -> Array:
 			return ["service"]
 		"swap":
 			return ["service","swap"]
+		"spares":
+			return ["spares"]
+		"scrap":
+			return ["own11","scrap"]
 		"install":
 			return ["service","swap","mouth","install"]
 		"loose":

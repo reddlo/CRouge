@@ -12,24 +12,40 @@ static func draw(c: Control, f: Frame, margin: float) -> void:
 	c.draw_rect(Rect2(-margin-2,-2,1924+2*margin,1084),paper)
 	_support(c)
 	_plank(c, f)
+	_inlays(c, f)
 	Blocks.piles(c, f)
 	_sea(c, f, margin)
 	_rack(c, f)
 	_hardware(c, f)
 	_leverage(c, f)
 
+static func _inlays(c: Control, f: Frame) -> void:
+	var slots := {}
+	for ref: String in f.game.planks:
+		var plank: Dictionary = f.game.planks[ref]
+		var seg := str(plank.key)
+		var n := int(slots.get(seg,0))
+		slots[seg] = n + 1
+		var p := f.board(Vector2(Frame.segment(seg)-62+n*36,88))
+		var hit: bool = f.kind == "应" and ref == f.event.s
+		c.draw_set_transform(p,f.angle)
+		var shade := Cut.ORANGE if hit else Cut.team(int(seg[0]))
+		Cut.poly(c,[-19,-11,-7,-24,15,-17,13,8,-11,9],shade)
+		Cut.cut(c,Vector2(-8,-12),Vector2(7,-4),7,Cut.PAPER)
+	c.draw_set_transform(Vector2.ZERO)
+
 static func _leverage(c: Control, f: Frame) -> void:
 	var focus := f.hover
-	if f.kind in ["落","移","减"]:
+	if f.kind in ["落","移","减"] and not focus.contains("/"):
 		focus = str(f.event.o)
-	elif f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
+	elif not focus.contains("/") and f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
 		focus = str(f.previous("减").o)
 	if not f.alt and not focus.contains("/"):
 		return
 	for side: int in 2:
 		for seg: int in range(1,4):
 			var key := "%d/%d/" % [side,seg]
-			if not f.alt and not focus.begins_with(key):
+			if not f.alt and not (focus+"/").begins_with(key):
 				continue
 			var p := f.board(Vector2(Frame.segment(key),55))
 			c.draw_set_transform(p,f.angle)

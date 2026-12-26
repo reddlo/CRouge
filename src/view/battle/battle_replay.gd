@@ -7,6 +7,7 @@ const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
 var score := Score.new()
 var cards: Dictionary = {}
+var planks: Dictionary = {}
 var sides: Array[Dictionary] = []
 var options: Dictionary = {}
 var start_line: int = 1
@@ -26,7 +27,9 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	sides = [me, foe]
 	options = opts
 	start_line = int(opts.get("line", _first_line()))
-	call_ticks = maxi(1, int(opts.get("call_ticks", 10)))
+	call_ticks = int(opts.get("call_ticks", 10))
+	if call_ticks <= 0:
+		call_ticks = 10
 	count_from = int(opts.get("count_from", 60))
 	for side: int in 2:
 		need[side] = maxi(1, int(sides[side].get("calls_need", 3)))
@@ -55,24 +58,37 @@ func _first_line() -> int:
 
 func _set_cards(catalog: Variant) -> void:
 	cards.clear()
+	planks.clear()
 	var table: Dictionary = {}
 	if catalog is Dictionary:
 		table = catalog
 	elif catalog is Array:
 		for entry: Dictionary in catalog:
-			table[entry.id] = entry
+			if entry.has("cell") and int(entry.cell) > 0:
+				table["%d:%d" % [int(entry.get("side",0)),int(entry.cell)]] = entry
+			else:
+				table[entry.id] = entry
 	var placed := {}
 	for side: int in 2:
 		for item: Dictionary in sides[side].get("items", []):
 			placed["%d:%d" % [side, int(item.cell)]] = item
+		var boards: Array = sides[side].get("planks",[])
+		for i: int in boards.size():
+			placed["%d:板%d" % [side,i+1]] = boards[i]
 	for e: Dictionary in score.events:
 		if e.k != "开场":
 			continue
 		var unit: Dictionary = placed.get(e.s, {})
-		var template: Dictionary = table.get(e.s, table.get(e.o, {}))
+		var template: Dictionary = table.get(e.o, {})
 		if unit.get("def") is Dictionary:
 			template = unit.def
 		var card := template.duplicate(true)
+		if table.has(e.s):
+			card.merge(table[e.s],true)
+		if not int(e.x.cells):
+			var board_key := "%s/%d" % [e.s[0],int(e.x.seg)]
+			planks[e.s] = {"key":board_key,"name":str(card.get("name",unit.get("name",e.o)))}
+			continue
 		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
 			if unit.has(key):
 				card[key] = unit[key]
@@ -87,6 +103,9 @@ func _set_cards(catalog: Variant) -> void:
 			"cells":int(e.x.cells), "side":int(str(e.s).get_slice(":",0))}, true)
 		card["name"] = str(card.get("name", e.o))
 		cards[e.s] = card
+
+func label(ref: String) -> String:
+	return str(cards.get(ref,planks.get(ref,{})).get("name",ref))
 
 func seek(index: int) -> void:
 	index = clampi(index, -1, score.events.size()-1)
@@ -162,7 +181,7 @@ func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 			state.base = int(x.left)
 			state.since = int(e.t)
 			if e.k == "断":
-				state.called = mini(state.called, floori(int(x.left) / float(call_ticks)))
+				state.called = mini(state.called, floori(int(x.left) / float(period(int(e.o)))))
 
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:
@@ -236,8 +255,12 @@ func water_at(ref: String, tick: float) -> float:
 func bucket_at(side: int, tick: float) -> float:
 	if int(state.wet) != side:
 		return 0.0
-	var progress := (int(state.base) + maxf(0, tick - state.since)) / call_ticks
+	var progress := (int(state.base) + maxf(0, tick - state.since)) / period(side)
 	return clampf(maxf(progress, state.called), 0.0, need[side])
+
+func period(side: int) -> int:
+	var specific := int(sides[side].get("call_ticks",0))
+	return specific if specific > 0 else call_ticks
 
 func mouth_at(ref: String) -> String:
 	var statuses: Dictionary = state.mouths.get(ref,{})

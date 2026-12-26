@@ -1,0 +1,153 @@
+"""验收交付 Ogg，直接量解码后的声音。失败时按资源路径列出，不改成品。"""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+import soundfile as sf
+from scipy.signal import resample_poly
+
+from foley import RATE
+from music import MUSIC, TRACKS, metadata, meter
+from render import ALL, ROOT, SFX
+
+GODOT = "F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe"
+
+
+def require(ok: bool, reason: str) -> None:
+    if not ok:
+        raise ValueError(reason)
+
+
+def db(amp: float) -> float:
+    return 20 * np.log10(max(amp, 1.e-12))
+
+
+def peak_db(x: np.ndarray) -> float:
+    # 每个 48 kHz 采样间补三点。分块重叠，长文件内存也有上限。
+    peak = 0.
+    for start in range(0, len(x), RATE * 4):
+        block = x[max(0, start - 32):start + RATE * 4 + 32]
+        up = resample_poly(block, 4, 1, axis=0, window=("kaiser", 8.0))
+        peak = max(peak, np.max(abs(up)))
+    return db(peak)
+
+
+def seam(y: np.ndarray) -> None:
+    # 连续环境底允许非零过零点。边界的跳变和斜率突变不能高过自然纹理。
+    edge = np.concatenate([y[-RATE//4:], y[:RATE//4]])
+    for order, k in [(1, "跳变"), (2, "斜率")]:
+        steps = abs(np.diff(edge, n=order, axis=0))
+        center = len(edge) // 2
+        cut = np.max(steps[center-order:center], axis=0)
+        limit = np.maximum(.002, np.quantile(steps, .999, axis=0) * 1.25)
+        require(np.all(cut <= limit), f"接缝{k} {cut} 超出 {limit}")
+
+
+def read(path: Path, seconds: float, channels: int, loop: bool) -> np.ndarray:
+    info = sf.info(path)
+    require((info.format, info.subtype) == ("OGG", "VORBIS"), "应为 Ogg Vorbis")
+    require(info.samplerate == RATE and info.channels == channels,
+            f"应为 48 kHz {channels} 声道，实际 {info.samplerate}/{info.channels}")
+    frames = round(seconds * RATE)
+    require(info.frames == frames, f"应有 {frames} 帧，实际 {info.frames}")
+    y, _ = sf.read(path, dtype="float32", always_2d=True)
+    require(len(y) == frames and np.isfinite(y).all(), "解码不完整或有非有限值")
+    require(np.max(abs(y)) < .999, "数字削波")
+    require(np.max(abs(y)) > .008, "静音文件")
+    if loop:
+        seam(y)
+    else:
+        boundary = np.max(abs(y[[0, -1]]))
+        require(boundary < .002, f"首尾突跳 {db(boundary):.2f} dBFS")
+    return y
+
+
+def effects() -> list[str]:
+    expected, errors, peaks = set(), [], {}
+    for cue in ALL:
+        for i in range(1, cue.takes + 1):
+            path = SFX / (cue.stem(i) + ".ogg")
+            expected.add(path)
+            try:
+                loop = cue.group in {"beam", "air"}
+                y = read(path, cue.seconds, 2 if cue.key == "rain" else 1, loop)
+                peak = peak_db(y)
+                require(peak <= -1., f"真峰值 {peak:.2f} dBTP 超过 -1")
+                require(abs(db(np.max(abs(y))) - cue.peak) <= 2, "电平与清单差距超过 2 dB")
+                peaks[path.name] = peak
+            except (ValueError, RuntimeError, OSError) as exc:
+                errors.append(f"{path.relative_to(ROOT)} {exc}")
+    errors.extend(f"未登记 {p}" for p in SFX.glob("*.ogg") if p not in expected)
+    if peaks:
+        highest = max(peaks, key=peaks.get)
+        print(f"音效 {len(ALL)} 类，{len(peaks)}/{len(expected)} 文件合格，"
+              f"最高 {peaks[highest]:.2f} dBTP ({highest})")
+    return errors
+
+
+def music() -> list[str]:
+    expected, errors, stems = set(), [], []
+    path = MUSIC / "loops.json"
+    try:
+        require(json.loads(path.read_text(encoding="utf8")) == metadata(), "循环点与谱面不符")
+    except (OSError, ValueError) as exc:
+        errors.append(f"{path} {exc}")
+    for track in TRACKS:
+        path = MUSIC / (track.key + ".ogg")
+        expected.add(path)
+        try:
+            y = read(path, track.seconds, 2, track.key != "ending")
+            level, peak = meter(path)
+            print(f"{track.key:<11} {track.seconds:5.1f}s  {level:.1f} LUFS  {peak:.1f} dBTP")
+            require(-20.0 <= level <= -18.0, f"响度越界 {level:.1f} LUFS")
+            require(peak <= -1.0, f"峰值越界 {peak:.1f} dBTP")
+            if track.key.startswith("battle-"):
+                stems.append(y)
+        except (ValueError, RuntimeError, OSError) as exc:
+            errors.append(f"{path.relative_to(ROOT)} {exc}")
+    errors.extend(f"未登记 {p}" for p in MUSIC.glob("*.ogg") if p not in expected)
+    if len(stems) == 3:
+        for w in [[1, .28, 0], [1, .56, 0], [1, .56, .25], [1, .56, .50]]:
+            weights = np.asarray(w, dtype="float32") / np.float32(np.linalg.norm(w))
+            trim_db = 1.1 * w[1] / .56 + .2 * w[2] / .50
+            weights *= 10 ** (trim_db / 20)
+            mixed = sum(g * stem for g, stem in zip(weights, stems))
+            level, peak = meter(mixed)
+            print(f"战斗合层 {w}  {level:.1f} LUFS  {peak:.1f} dBTP")
+            if not (-20 <= level <= -18 and peak <= -1.):
+                errors.append(f"合层电平不合格 {w}")
+    return errors
+
+
+def engine(godot: str) -> list[str]:
+    cmd = [godot, "--headless", "--path", str(ROOT), "--script", "res://tools/audio/test.gd",
+           "--quit-after", "90"]
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", timeout=55)
+    print(result.stdout.strip())
+    if result.returncode or "0 错误" not in result.stdout or "ERROR:" in result.stderr:
+        return [result.stderr or f"引擎未正常跑完，退出码 {result.returncode}"]
+    return []
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--files-only", action="store_true", help="只验收资产")
+    p.add_argument("--godot", default=os.environ.get("GODOT") or shutil.which("godot") or GODOT)
+    args = p.parse_args()
+    errors = effects()
+    errors.extend(music())
+    if not args.files_only:
+        errors.extend(engine(args.godot))
+    for line in errors:
+        print(line, file=sys.stderr)
+    print("声音验收", f"失败 {len(errors)}" if errors else "通过")
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

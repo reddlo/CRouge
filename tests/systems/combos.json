@@ -1,0 +1,657 @@
+[
+ {
+  "name": "开场一齐砸",
+  "break": "开场秒杀",
+  "day": 3,
+  "note": "满衬、隔夜雨让大件开场就满，早口让水面涨之前每次给两倍；赌第一秒就把板压歪、9 秒数满。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "shiniezi",
+    "tier": 1,
+    "cell": 1,
+    "lining": "c08",
+    "mouth": {
+     "part": "k05"
+    }
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 1,
+    "cell": 4,
+    "quest": "geyeyu"
+   },
+   {
+    "uid": 3,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 7,
+    "dents": [
+     {
+      "id": "men"
+     }
+    ]
+   }
+  ],
+  "quests": [
+   {
+    "id": "geyeyu",
+    "uid": 2,
+    "since": 2
+   }
+  ]
+ },
+ {
+  "name": "四声铁桶",
+  "break": "打不死",
+  "day": 5,
+  "note": "第四声让对面要数四声，钉衬、站住让块推不走滚不动，门槛挡球。赌对面永远数不满。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "menkan",
+    "tier": 2,
+    "cell": 1,
+    "quest": "disisheng"
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 1,
+    "cell": 2,
+    "lining": "c06"
+   },
+   {
+    "uid": 3,
+    "id": "dingzihe",
+    "tier": 2,
+    "cell": 5,
+    "dents": [
+     {
+      "id": "zhanzhu"
+     }
+    ]
+   },
+   {
+    "uid": 4,
+    "id": "geqianchuan",
+    "tier": 1,
+    "cell": 6,
+    "dents": [
+     {
+      "id": "zhanzhu"
+     },
+     {
+      "id": "yan"
+     }
+    ]
+   },
+   {
+    "uid": 5,
+    "id": "menkan",
+    "tier": 1,
+    "cell": 9
+   }
+  ],
+  "quests": [
+   {
+    "id": "disisheng",
+    "uid": 1,
+    "since": 3
+   }
+  ]
+ },
+ {
+  "name": "滚个没完",
+  "break": "无限循环",
+  "day": 4,
+  "note": "弹珠、扫帚都换上滚口，泥丸子滚了就裹：己方一滚，撒圆、扫外、再裹，下一次滚又来。赌连锁停不下来。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "danzhu",
+    "tier": 1,
+    "cell": 1,
+    "mouth": {
+     "part": "k13"
+    }
+   },
+   {
+    "uid": 2,
+    "id": "saozhou",
+    "tier": 1,
+    "cell": 2,
+    "mouth": {
+     "part": "k13"
+    }
+   },
+   {
+    "uid": 3,
+    "id": "niwanzi",
+    "tier": 2,
+    "cell": 3
+   },
+   {
+    "uid": 4,
+    "id": "niwanzi",
+    "tier": 1,
+    "cell": 5
+   },
+   {
+    "uid": 5,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 7
+   },
+   {
+    "uid": 6,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 8
+   }
+  ]
+ },
+ {
+  "name": "一路浇过去",
+  "break": "无限循环",
+  "day": 4,
+  "note": "半桶水往外灌，后面三件都换成漏斗口，水一流到就落块，大木盆再给外侧三件各灌一份。赌水流一步就响一串。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "bantongshui",
+    "tier": 1,
+    "cell": 1
+   },
+   {
+    "uid": 2,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 2,
+    "mouth": {
+     "part": "k12"
+    }
+   },
+   {
+    "uid": 3,
+    "id": "damupen",
+    "tier": 1,
+    "cell": 3
+   },
+   {
+    "uid": 4,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 6,
+    "mouth": {
+     "part": "k12"
+    }
+   },
+   {
+    "uid": 5,
+    "id": "menkan",
+    "tier": 1,
+    "cell": 7,
+    "mouth": {
+     "part": "k12"
+    }
+   },
+   {
+    "uid": 6,
+    "id": "yiluowan",
+    "tier": 1,
+    "cell": 8,
+    "mouth": {
+     "part": "k12"
+    }
+   }
+  ]
+ },
+ {
+  "name": "一门大炮",
+  "break": "一套通吃",
+  "day": 8,
+  "note": "大肚坛沉档挂梢段，有余地让它既装托付又套泥丸子，托付捎七晚肚子 156，长柄衬让块全落梢段，里头磨刀石、大木盆喂它。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "damupen",
+    "tier": 2,
+    "cell": 1
+   },
+   {
+    "uid": 2,
+    "id": "modaoshi",
+    "tier": 2,
+    "cell": 4
+   },
+   {
+    "uid": 3,
+    "id": "yiluowan",
+    "tier": 2,
+    "cell": 5
+   },
+   {
+    "uid": 4,
+    "id": "bantongshui",
+    "tier": 2,
+    "cell": 6
+   },
+   {
+    "uid": 5,
+    "id": "dadutan",
+    "tier": 3,
+    "cell": 7,
+    "quest": "youyudi",
+    "inner": {
+     "uid": 9,
+     "id": "niwanzi",
+     "tier": 3,
+     "cell": 0
+    },
+    "lining": "c14"
+   }
+  ],
+  "quests": [
+   {
+    "id": "youyudi",
+    "uid": 5,
+    "since": 1
+   }
+  ]
+ },
+ {
+  "name": "装死翻盘",
+  "break": "一套通吃",
+  "day": 6,
+  "note": "压舱石换救急口（对面第二声时做一次，一次顶 2.4 倍），配存钱罐、压箱底。前面任对面压，第二声一起翻。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "cunqianguan",
+    "tier": 2,
+    "cell": 1
+   },
+   {
+    "uid": 2,
+    "id": "yaxiangdi",
+    "tier": 2,
+    "cell": 2
+   },
+   {
+    "uid": 3,
+    "id": "yacangshi",
+    "tier": 2,
+    "cell": 4,
+    "mouth": {
+     "part": "k19"
+    }
+   },
+   {
+    "uid": 4,
+    "id": "yaxiangdi",
+    "tier": 2,
+    "cell": 7
+   },
+   {
+    "uid": 5,
+    "id": "cunqianguan",
+    "tier": 2,
+    "cell": 9
+   }
+  ]
+ },
+ {
+  "name": "三道挨数",
+  "break": "一套通吃",
+  "day": 6,
+  "note": "三件大的都带挨数：对面第二声时三件各照自己的样子补一下。赌这一下必翻。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "shiniezi",
+    "tier": 2,
+    "cell": 1,
+    "dents": [
+     {
+      "id": "aishu"
+     }
+    ]
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 2,
+    "cell": 4,
+    "dents": [
+     {
+      "id": "aishu"
+     }
+    ]
+   },
+   {
+    "uid": 3,
+    "id": "geqianchuan",
+    "tier": 2,
+    "cell": 7,
+    "dents": [
+     {
+      "id": "aishu"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "满架回声",
+  "break": "无限循环",
+  "day": 5,
+  "note": "每件都垫回声衬，照外侧邻居做一遍；赌照来照去越照越多。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 1,
+    "lining": "c21"
+   },
+   {
+    "uid": 2,
+    "id": "yiluowan",
+    "tier": 2,
+    "cell": 2,
+    "lining": "c21"
+   },
+   {
+    "uid": 3,
+    "id": "niwanzi",
+    "tier": 2,
+    "cell": 3,
+    "lining": "c21"
+   },
+   {
+    "uid": 4,
+    "id": "shiniezi",
+    "tier": 1,
+    "cell": 5,
+    "lining": "c21"
+   },
+   {
+    "uid": 5,
+    "id": "menkan",
+    "tier": 2,
+    "cell": 8,
+    "lining": "c21"
+   },
+   {
+    "uid": 6,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 9
+   }
+  ]
+ },
+ {
+  "name": "盖死正对面",
+  "break": "打不死",
+  "day": 8,
+  "note": "压舱石沉档换塞子底：一次响的预算全拿来盖正对面，十秒一盖，赌对面最大那件永远响不了。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "yacangshi",
+    "tier": 3,
+    "cell": 1,
+    "bottom": {
+     "part": "d21"
+    }
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 3,
+    "cell": 4,
+    "bottom": {
+     "part": "d21"
+    }
+   },
+   {
+    "uid": 3,
+    "id": "yacangshi",
+    "tier": 3,
+    "cell": 7,
+    "bottom": {
+     "part": "d21"
+    }
+   }
+  ]
+ },
+ {
+  "name": "锤子大件",
+  "break": "一套通吃",
+  "day": 8,
+  "note": "压舱石、石碾子换锤底：大件的预算全变成敲对面最重一堆。赌对面堆不起来。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "yacangshi",
+    "tier": 3,
+    "cell": 1,
+    "bottom": {
+     "from": "langtou",
+     "abil": 0
+    }
+   },
+   {
+    "uid": 2,
+    "id": "shiniezi",
+    "tier": 3,
+    "cell": 4,
+    "bottom": {
+     "part": "d08"
+    }
+   },
+   {
+    "uid": 3,
+    "id": "yacangshi",
+    "tier": 2,
+    "cell": 7,
+    "bottom": {
+     "part": "d08"
+    }
+   }
+  ]
+ },
+ {
+  "name": "熟人快手",
+  "break": "开场秒杀",
+  "day": 7,
+  "note": "一架同族小件两两挨满三晚都熟了，再垫快衬：人人快两三成，抢在对面前头。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 1,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "menkan"
+     }
+    ]
+   },
+   {
+    "uid": 2,
+    "id": "menkan",
+    "tier": 2,
+    "cell": 2,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "gundan"
+     },
+     {
+      "id": "shu",
+      "with": "danzhu"
+     }
+    ]
+   },
+   {
+    "uid": 3,
+    "id": "danzhu",
+    "tier": 2,
+    "cell": 3,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "menkan"
+     },
+     {
+      "id": "shu",
+      "with": "saozhou"
+     }
+    ]
+   },
+   {
+    "uid": 4,
+    "id": "saozhou",
+    "tier": 2,
+    "cell": 4,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "danzhu"
+     },
+     {
+      "id": "shu",
+      "with": "gundan"
+     }
+    ]
+   },
+   {
+    "uid": 5,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 5,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "saozhou"
+     },
+     {
+      "id": "shu",
+      "with": "menkan"
+     }
+    ]
+   },
+   {
+    "uid": 6,
+    "id": "menkan",
+    "tier": 2,
+    "cell": 6,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "gundan"
+     },
+     {
+      "id": "shu",
+      "with": "danzhu"
+     }
+    ]
+   },
+   {
+    "uid": 7,
+    "id": "danzhu",
+    "tier": 2,
+    "cell": 7,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "menkan"
+     },
+     {
+      "id": "shu",
+      "with": "gundan"
+     }
+    ]
+   },
+   {
+    "uid": 8,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 8,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "danzhu"
+     },
+     {
+      "id": "shu",
+      "with": "menkan"
+     }
+    ]
+   },
+   {
+    "uid": 9,
+    "id": "menkan",
+    "tier": 2,
+    "cell": 9,
+    "lining": "c09",
+    "dents": [
+     {
+      "id": "shu",
+      "with": "gundan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "吞了就跑",
+  "break": "一套通吃",
+  "day": 6,
+  "note": "没底的缸换不了底（主效果吞对面），换成救急口：对面第二声时一口吞掉对面最重一堆；麻袋垫容衬也装不进东西。看吞对面的价够不够贵。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "wudigang",
+    "tier": 2,
+    "cell": 1,
+    "mouth": {
+     "part": "k19"
+    }
+   },
+   {
+    "uid": 2,
+    "id": "wudigang",
+    "tier": 2,
+    "cell": 4,
+    "mouth": {
+     "part": "k17"
+    }
+   },
+   {
+    "uid": 3,
+    "id": "madai",
+    "tier": 2,
+    "cell": 7
+   },
+   {
+    "uid": 4,
+    "id": "gundan",
+    "tier": 2,
+    "cell": 9
+   }
+  ]
+ }
+]

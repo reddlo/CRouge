@@ -3,11 +3,11 @@ class_name RunFlow
 ## 界面、文字版入口、自动玩家三家只认 view 和 act。
 
 const V := 1
-const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out"]
+const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
 	"handle": ["choose", "pick"],
 	"map": ["go"] + ORGANIZE,
-	"shop": ["buy", "reroll", "leave"] + ORGANIZE,
+	"shop": ["buy", "reroll", "leave", "scrap", "unflaw"] + ORGANIZE,
 	"event": ["choose", "next"],
 	"pick": ["pick", "leave"],
 	"plank": ["pick"],
@@ -37,7 +37,9 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"past": meta.get("past", []).duplicate(true), "seen_ever": meta.get("seen", []).duplicate(),
 		"unlocked": meta.get("unlocked", ["plain"]).duplicate(), "rank_open": int(meta.get("rank_open", 0)),
 		"meta_ending5": meta.get("ending5", []).duplicate(),
-		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null},
+		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null, "places": [], "fam_open": [], "later": []},
+		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
+		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
@@ -50,6 +52,8 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 static func _begin(s: Dictionary) -> void:
 	s["fams"] = RunPool.roll_fams(s)
 	s["cast"] = RunPeople.cast(s)
+	for name in s["cast"]:
+		RunPeople.ensure(s, name)["here"] = true
 	s["day"] = 0
 	RunShelf.place_new(s, RunShelf.new_item(s, "gundan", 0))
 	start_day(s)
@@ -62,6 +66,7 @@ static func view(state: Dictionary) -> Dictionary:
 static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	var s: Dictionary = state.duplicate(true)
 	s["notes"] = []
+	s["says"] = []
 	var what := str(action.get("do", ""))
 	var phase := str(s["phase"])
 	if not CAN.get(phase, []).has(what):
@@ -69,7 +74,10 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	var err := _dispatch(s, phase, what, action)
 	if err != "":
 		return _fail(state, err)
-	return {"ok": true, "error": "", "state": s, "events": s["notes"].duplicate()}
+	var events: Array = s["notes"].duplicate()
+	for x in s["says"]:
+		events.append("%s：「%s」" % [x["who"], x["text"]] if str(x["who"]) != "" else str(x["text"]))
+	return {"ok": true, "error": "", "state": s, "events": events}
 
 
 static func _fail(state: Dictionary, err: String) -> Dictionary:
@@ -112,6 +120,7 @@ static func start_day(s: Dictionary) -> void:
 	s["day"] = int(s["day"]) + 1
 	s["step"] = 1
 	s["day_wild"] = false
+	_morning(s)
 	RunShelf.refit(s)
 	s["tonight"] = RunFoes.tonight(s)
 	if RunRules.unlocked(s, "plank") and RunEconomy.e("plank_days").has(int(s["day"])):
@@ -120,9 +129,21 @@ static func start_day(s: Dictionary) -> void:
 	enter_map(s)
 
 
+## 清早：昨晚只借一晚的东西收走，离开的回来，债到期，排着的 later 到点。
+static func _morning(s: Dictionary) -> void:
+	for where in ["shelf", "bag"]:
+		s[where] = s[where].filter(func(h): return not bool(h.get("tonight_only", false)))
+	s["switches"] = s["switches"].filter(func(w): return str(w["span"]) != "tonight")
+	for h in s["shelf"] + s["bag"]:
+		h.erase("bench")
+	RunAway.morning(s)
+	RunLater.fire(s, "morning")
+
+
 static func enter_map(s: Dictionary) -> void:
 	s["phase"] = "map"
 	s["now"] = {"options": RunMap.roll_options(s)}
+	RunLater.fire(s, "next_step")
 
 
 ## 这一步办完：还有排着的后续（挑一件、铺板、压一场）先办，再走下一步，三步完了进傍晚。
@@ -133,6 +154,10 @@ static func end_step(s: Dictionary) -> void:
 		RunAct.run_after(s, nxt, after)
 		return
 	s["step"] = int(s["step"]) + 1
+	if bool(s.get("skip_next", false)):
+		s["skip_next"] = false
+		s["step"] = int(s["step"]) + 1
+		s["notes"].append("这一步去不成，算走过了")
 	if int(s["step"]) > int(RunEconomy.e("steps")):
 		RunNight.enter_rack(s)
 	else:

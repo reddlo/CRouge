@@ -5,17 +5,59 @@ var rack := Shelf.new()
 var pair: Array[Dictionary] = []
 var marks: Array = []
 var info: Dictionary = {}
+var drift: Vector2
+var speed: Vector2
+var tilt: float
 
 func reset_page() -> void:
 	rack.setup(view)
 	info = {}
+	speed = Vector2.ZERO
+	tilt = 0.0
 	pair.clear()
 	marks.clear()
+
+func take(z: Dictionary) -> void:
+	super.take(z)
+	drift = carry_target()
+	speed = Vector2.ZERO
+	if motion == 2 and not z.card.is_empty():
+		drift.y += 23
+		speed.y = -180
+
+func carry_target() -> Vector2:
+	var r: Rect2 = zone(focus_id).get("rect",Rect2(900,577,120,100))
+	var pos: Vector2 = r.get_center() if keyboard else pointer
+	return pos.clamp(Vector2(95,139),Vector2(1825,1053))
+
+func point_at(pos: Vector2) -> void:
+	super.point_at(pos)
+	if motion == 2 and not held.is_empty():
+		set_process(true)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if held.is_empty() or held.get("card",{}).is_empty() or motion != 2 or keyboard:
+		return
+	var dest: Vector2 = carry_target()
+	# 指针的命中始终即时，只有图像慢半拍跟上，阻尼到位就停。
+	var dt: float = minf(delta,0.034)*0.5
+	for _step: int in 2:
+		speed += ((dest-drift)*1150-speed*59)*dt
+		drift += speed*dt
+		drift = dest+(drift-dest).limit_length(32)
+	tilt = clampf(-speed.x*0.000105,-0.115,0.115)
+	if drift.distance_to(dest) > 0.7 or speed.length() > 2:
+		set_process(true)
+	else:
+		drift = dest
+		tilt = 0
 
 func header() -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+950,117),INK,-8)
 	words(Rect2(42,5,216,75),"第 %d 天" % top.day,43,PAPER,true)
-	words(Rect2(258,10,241,65),"第 %d / %d 步" % [top.step,top.steps],30,PAPER)
+	var step: String = "傍晚前" if view.phase == "rack" else "第 %d / %d 步" % [top.step,top.steps]
+	words(Rect2(258,10,241,65),step,30,PAPER)
 	words(Rect2(515,7,171,67),"%d 块" % top.money,38,PAPER,true)
 	words(Rect2(692,12,85,62),"高",32,PAPER,true)
 	for i: int in int(top.high_max):
@@ -47,6 +89,8 @@ func activate(z: Dictionary) -> void:
 			open_panel("tonight")
 		"merge":
 			send({"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()})
+		"exchange":
+			send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
 		"nest":
 			send({"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)})
 		_:
@@ -103,7 +147,10 @@ func drop(z: Dictionary) -> void:
 func compare(card: Dictionary, other: Dictionary) -> void:
 	var merge: bool = rack.twin(card,other) and can("merge")
 	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
-		show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+		if can("move") and int(other.cell) > 0:
+			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
+		else:
+			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks.clear()
@@ -115,7 +162,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 func paint_overlay() -> void:
 	match overlay:
 		"tonight":
-			preview(top.get("tonight",{}))
+			preview(body.get("foe",top.get("tonight",{})))
 		"merge","nest":
 			compare_panel()
 		"info":
@@ -154,7 +201,7 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		var c: Dictionary = cards[i]
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
 		item(c,rect.grow(-8),false,area.position.y+17)
-		target(prefix+str(int(c.uid)),rect,{},"",c)
+		target(prefix+str(i),rect,{},"",c)
 
 func compare_panel() -> void:
 	slab(Rect2(262,113,1396,848),PAPER)
@@ -170,8 +217,13 @@ func compare_panel() -> void:
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
 			button("dent%d" % i,Rect2(358+203*i,690,184,70),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
-	button("back",Rect2(417,801,460,98),"算了")
-	button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
+	if can("move") and int(pair[1].cell) > 0:
+		button("back",Rect2(350,801,355,98),"算了")
+		button("exchange",Rect2(769,801,355,98),"互换位置")
+		button(overlay,Rect2(1188,801,355,98),"合起来" if merging else "套进去",{},true)
+	else:
+		button("back",Rect2(417,801,460,98),"算了")
+		button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
 
 func detail(c: Dictionary, area: Rect2) -> void:
 	if common.place(c,area,true,layer) != null:
@@ -213,12 +265,19 @@ func descriptions(c: Dictionary) -> Array[String]:
 
 func paint_front() -> void:
 	super.paint_front()
+	if held.is_empty():
+		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
 	if not held.is_empty():
-		var p: Vector2 = z.get("rect",Rect2(900,577,120,100)).get_center() if keyboard else pointer
-		p = p.clamp(Vector2(95,93),Vector2(1825,975))
+		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
 		var h: float = 140+sin(pulse*PI)*18
-		item(held.card,Rect2(p-Vector2(86,h*0.85),Vector2(172,h)))
+		var r := Rect2(p-Vector2(86,h*0.85),Vector2(172,h))
+		var figure: Control = common.place(held.card,r,false,layer)
+		if figure != null:
+			figure.pivot_offset = Vector2(86,h*0.85)
+			figure.rotation = 0 if keyboard else tilt
+		else:
+			item(held.card,r)
 	elif not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
 		var x: float = clampf(z.rect.get_center().x-724,12,460)
 		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y

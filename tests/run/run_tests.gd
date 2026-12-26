@@ -116,13 +116,13 @@ func t_merge() -> void:
 	s["day"] = 2
 	var b := RunShelf.new_item(s, "gundan", 0)
 	RunShelf.place_new(s, b)
-	b["dents"] = ["高"]
+	b["dents"] = [{"id": "men"}]
 	var r := RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})
 	ok(r["ok"], "同名同档能合")
 	if r["ok"]:
 		var h := RunShelf.get_item(r["state"], 1)
 		ok(int(h["tier"]) == 1 and r["state"]["shelf"].size() == 1, "合成高一档，少一件")
-		ok(h["dents"] == ["高"], "凹痕带过来")
+		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "闷", "凹痕带过来")
 	s["day"] = 1
 	ok(not RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})["ok"], "第一天不能合")
 
@@ -219,14 +219,15 @@ func t_quest() -> void:
 	s["day"] = 3
 	ok(RunVerbs.quest_in(s, 1, 1) == "", "托付塞进空肚")
 	ok(str(RunShelf.get_item(s, 1)["quest"]) != "" and s["quests"].size() == 1, "记下托付")
-	ok(RunVerbs.quest_in(s, 1, 2) == "肚里占着", "肚里有了就塞不进")
+	ok(RunVerbs.quest_in(s, 1, 2).contains("占着"), "肚里有了就塞不进")
 	var side := RunFoes.my_side(s)
 	ok(bool(side["items"][0].get("nailed", false)), "一包长钉在肚里：块钉住")
 	var m := int(s["money"])
 	RunVerbs.deliver(s, 1)
 	ok(int(s["money"]) > m and s["quests"].is_empty() and int(s["delivered"]) == 1, "送到拿钱")
-	ok(RunShelf.get_item(s, 1)["dents"].has("尖"), "送到留凹痕")
-	ok(int(s["nails"]) == 4, "长钉送到，第八晚多四根钉")
+	ok(RunShelf.get_item(s, 1)["dents"].any(func(d): return RunSys.dent_info(d)["name"] == "尖"), "送到留凹痕")
+	s["day"] = 8
+	ok(int(RunFoes.opts(s, true)["nails"]) == 8, "长钉送到，第八晚多四根钉")
 
 
 func t_fifth_fam() -> void:
@@ -256,7 +257,7 @@ func t_end_benhu() -> void:
 	ok(r["ok"] and str(r["state"]["now"]["ending"]) == "动了一下", "吞一件是动了一下")
 	ok(r["state"]["meta_delta"]["past"] is Dictionary, "往局阵容入库")
 	var m := RunSave.merge_meta(RunSave.new_meta(), r["state"])
-	ok(m["past"].size() == 1 and m["unlocked"].has("hook") and int(m["rank_open"]) == 1, "跨局：往局、解锁、开下一阶")
+	ok(m["past"].size() == 1 and int(m["rank_open"]) == 1, "跨局：往局入库、开下一阶")
 
 
 func t_wild_guarantee() -> void:

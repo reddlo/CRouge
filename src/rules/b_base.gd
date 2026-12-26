@@ -84,6 +84,7 @@ var fish_any := [false, false]        # 这边的捞也捞对面的
 var lift := PackedInt32Array([0, 0])  # 这一边要沾水得多压出离水线的百分之几
 var pins := PackedInt32Array([-1, -1, -1, -1, -1, -1])   # 边 × 3 + 段：按住到第几拍（-1 是没按）
 var nest := 0                         # 照做、抖、催套了几层
+var gaps := PackedInt32Array([0, 0])  # 每边架上空着几格
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 
@@ -270,6 +271,13 @@ func swallow_pile(p: int, n: int, u: T.Unit) -> void:
 		note("吞", u, u.ref, n, {"total": u.stash})
 	if p / 12 != u.side:
 		out.append(T.Ev.new(T.E_HIT, p / 12, n, u, p, i, u.side))
+	stashed(u, n, u)
+
+
+## 肚里的数变多了（攒、吞、被递进来、放债），两侧邻居可能要应。
+func stashed(x: T.Unit, n: int, actor: T.Unit) -> void:
+	if n > 0:
+		out.append(T.Ev.new(T.E_STASH, x.side, n, x, -1, -1, actor.side))
 
 
 func turn_pile(p: int, to: int, n: int, u: T.Unit) -> void:

@@ -27,7 +27,7 @@ static func draw(c: Control, f: Frame) -> void:
 		var swing := pos + pin - pin.rotated(rot)
 		_support(c, side, pos, swing, turn*f.power)
 		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1)
-		if wet and pos.y + 198 >= f.sea:
+		if wet and pos.y + 198 >= f.sea and back >= 1.0 and spill >= 1.0:
 			_scoop(c, f, dir, pos, amount/need, stroke)
 		if spill < 1 or back < 1:
 			var u := spill if spill < 1 else back
@@ -114,6 +114,8 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 
 static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
 	var q := sin(u*PI)
+	if q < 0.01:
+		return
 	var width := (32 if all else 17)*maxf(q,0.02)
 	var origin := p + Vector2(dir*8,4)
 	var dest := Vector2(clampf(p.x+dir*(45+u*55),48,1872), f.sea+12)

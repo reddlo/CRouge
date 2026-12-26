@@ -126,9 +126,13 @@ static func quest_nights(hand: Dictionary, ctx: Dictionary) -> int:
 	return 0
 
 
+## 同一种痕在一件身上只生效一道（两位「熟人」不叠两份快）。
 static func _dents(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Dictionary) -> void:
+	var done := {}
 	for d in hand.get("dents", []):
 		var ref: Dictionary = d if d is Dictionary else {"id": str(d)}
+		if done.has(str(ref.get("id", ""))):
+			continue
 		var dent: Dictionary = db.get("dents", {}).get(str(ref.get("id", "")), {})
 		if dent.is_empty():
 			continue
@@ -137,6 +141,7 @@ static func _dents(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Diction
 		if not fx.is_empty():
 			FX.apply(b, fx, env)
 			FX.note_needs(b, dent)
+			done[str(ref.get("id", ""))] = true
 
 
 ## 收尾：肚子倍率封顶、套着的那件、要不要带 def。
@@ -149,6 +154,23 @@ static func _finish(b: Dictionary, hand: Dictionary, base: Dictionary, tier: int
 		bi["inner"] = {"id": inner["id"], "tier": int(inner.get("tier", 0))}
 	var plain := resolve_star(base, tier)
 	if JSON.stringify(plain) != JSON.stringify(b["def"]):
-		bi["def"] = b["def"]
+		bi["def"] = ints(b["def"])
 	if not b["needs"].is_empty():
 		bi["needs"] = b["needs"].duplicate()
+
+
+## JSON 读进来的数都是小数；拼出去的定义一律换回整数（规则层全整数）。
+static func ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v):
+		return int(v)
+	if v is Array:
+		var out: Array = []
+		for x in v:
+			out.append(ints(x))
+		return out
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[k] = ints(v[k])
+		return out
+	return v

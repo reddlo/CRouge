@@ -25,15 +25,17 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,"我",Rect2(1811,6,81,82),Cut.px(51),Cut.PAPER,true)
 	Cut.text(c,str(f.game.pressure(1)),Rect2(148,9,124,76),Cut.px(33),Cut.PAPER,true)
 	Cut.text(c,str(f.game.pressure(0)),Rect2(1698,10,118,76),Cut.px(33),Cut.PAPER,true)
-	var title := headline(f)
-	Cut.text(c,title,Rect2(361,6,1198,83),Cut.px(44),Cut.INK,true)
+	var title := _detail(f) if not playing and f.hover else ""
+	if title.is_empty():
+		title = headline(f)
+	var is_title := not f.hover or playing
+	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
 	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
 	if int(f.state.nails) > 0:
 		var text := "还钉着 %d 根" % int(f.state.nails)
 		Cut.text(c,text,Rect2(324,787,275,54),Cut.px(29),Cut.INK,true)
 	_controls(c,f,playing,speed,hovered,done)
-	_hover(c,f)
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool) -> void:
 	var accent := done or (not playing and f.kind not in ["响","落","应","声","抢"])
@@ -47,6 +49,8 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		var label: String = BUTTONS[i]
 		if i == 0 and not playing:
 			label = "看战后" if done else "继续"
+		if i == 1 and done:
+			label = "重演"
 		Cut.slab(c,area,fill,i)
 		Cut.text(c,label,area,Cut.px(28),ink,true)
 		if i == hovered:
@@ -64,17 +68,37 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		Cut.slab(c,Rect2(SCRUB.position,Vector2(x-SCRUB.position.x,10)),Cut.INK)
 	Cut.poly(c,[x-11,1043,x+11,1041,x+9,1067,x-8,1069])
 
-static func _hover(c: Control, f: Frame) -> void:
+static func _detail(f: Frame) -> String:
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
 		var need := f.game.need[side]
-		var label := "%s的斗  %.1f / %d 格" % [Cut.who(side),f.game.bucket_at(side,f.tick),need]
-		var area := Rect2(74 if side else 1472,403,374,65)
-		Cut.slab(c,area,Cut.INK)
-		Cut.text(c,label,area,Cut.px(28),Cut.PAPER,true)
+		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
+			need,f.game.period(side)*0.1]
+	if f.hover in ["压","水面"]:
+		var delta := absi(f.game.pressure(0)-f.game.pressure(1))
+		return "压差 %d，沾水要 %d，还差 %d" % [delta,f.state.line,maxi(0,int(f.state.line)-delta)]
+	if f.hover.contains("/"):
+		var key := f.hover
+		var where: String = ["","近段","中段","梢段"][int(key[2])]
+		var base := "%s%s  臂×%d" % [Cut.who(int(key[0])),where,f.game.arm_at(key)]
+		if key.length() == 5:
+			return "%s  %s %d，钉住 %d" % [base,key[4],f.state.weights.get(key,0),f.state.pins.get(key,0)]
+		var net := 0
+		for shape: String in ["方","圆","软","气"]:
+			net += int(f.state.weights.get(key+"/"+shape,0)) * (-1 if shape == "气" else 1)
+		base += "  净分量 %d" % maxi(0,net)
+		for up: int in 2:
+			var lever: Dictionary = f.state.arms.get(key+"/"+str(up),{})
+			if lever:
+				base += "  %s%d" % ["+" if up else "−",mini(maxi(0,net),int(lever.amount))]
+		for plank: Dictionary in f.game.planks.values():
+			if plank.key == key:
+				base += "  " + str(plank.name)
+		return base
+	return ""
 
 static func label(f: Frame, ref: String) -> String:
-	return str(f.game.cards.get(ref,{}).get("name",ref))
+	return f.game.label(ref)
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
@@ -117,7 +141,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if way == "吞": return "%s 吞掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "板底的气%s掉 %d" % [way,n]
 			var how := {"滚":"滚落","敲":"被敲落","裂":"裂落","推":"被推落"}
-			return "%s%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
+			return "%s的%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
 		"变": return "%s 把 %d %s削成了%s" % [src,n,e.o[4],x.to]
 		"钉": return "%s 钉住了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]

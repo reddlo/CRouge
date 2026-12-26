@@ -1,0 +1,221 @@
+## 《沉的那头》声音入口。场景只需创建一个实例，add_child 后按演出顺序送事件。
+class_name HeavyAudio
+extends Node
+
+const Events = preload("res://src/audio/events.gd")
+const Mixer = preload("res://src/audio/mixer.gd")
+const Music = preload("res://src/audio/music.gd")
+const Bank = preload("res://src/audio/bank.gd")
+
+var _mix: Mixer = Mixer.new()
+var _music: Music = Music.new(_mix)
+var _beds: Array[AudioStreamPlayer] = []
+var _line: int = 1
+var _base: int = 1
+var _nails: int = 0
+var _diff: int = 0
+var _tilt: float = 0.0
+var _target: float = 0.0
+var _motion: float = 0.0
+var _air: float = 0.0
+var _active: bool = false
+var _wet: bool = false
+var _paused: bool = false
+var _hold: float = 0.0
+var _focus: float = 0.0
+var _pending: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_mix)
+
+
+## 四轨为 master / music / sfx / ambient。线性 0..1，0 完全静音。
+func set_volume(track: String, linear: float) -> void:
+	_mix.set_volume(track, linear)
+	_music.refresh()
+	_apply_beds()
+
+
+## title / day / dusk / battle / seal / ending。空串淡出，重复调用同一首不会重播。
+func set_music(id: String) -> void:
+	_music.play(id)
+
+
+## 最后一句之后只留一声板响，平结局可传 false。
+func finish_ending(moved: bool = false) -> void:
+	_music.stop_now()
+	_mix.stop_battle(false)
+	if moved:
+		_mix.fire("plank", 0, 0.83)
+
+
+func begin_battle(opts: Dictionary, day: int = 1, kind: String = "night") -> void:
+	var line: int = int(opts.get("line", 0))
+	var nails: int = int(opts.get("nails", 0))
+	if line < 1 or nails < 0 or day < 1:
+		push_error("开战参数错误 day=%s opts=%s" % [day, opts])
+		return
+	_clear()
+	_base = line
+	_line = line
+	_nails = nails
+	_active = true
+	set_music("seal" if nails > 0 or (day == 8 and kind == "night") else "battle")
+	for key: String in ["rain", "timber", "stress"]:
+		_beds.append(_mix.bed(key))
+
+
+func _clear() -> void:
+	_active = false
+	_wet = false
+	_paused = false
+	if _music.current in ["battle", "seal"]:
+		_music.stop_now()
+	_tilt = 0.0
+	_diff = 0
+	_target = 0.0
+	_air = 0.0
+	_motion = 0.0
+	_hold = 0.0
+	_focus = 0.0
+	_pending.clear()
+	_mix.stop_battle(false)
+	_mix.duck(false, false)
+	_free_beds()
+
+
+func _free_beds() -> void:
+	for p: AudioStreamPlayer in _beds:
+		p.stop()
+		p.queue_free()
+	_beds.clear()
+
+
+func end_battle() -> void:
+	if _active:
+		_clear() # 中途退出或跳转，不留已经过时的木敲。
+	else:
+		_free_beds() # 已经收到「完」时，让末声和结果自然响完。
+
+
+func set_battle_paused(paused: bool) -> void:
+	_paused = paused and _active
+	_music.pause(_paused)
+	for p: AudioStreamPlayer in _beds:
+		p.stream_paused = _paused
+	# 短音按自然长度收尾，暂停后逐步送进来的动作仍有回馈。
+
+
+## 从战后页跳回某一刻时，静默还原板面，不能把历史事件一起放出来。
+func seek_battle(opts: Dictionary, events: Array, through: int, day: int = 1) -> void:
+	if through < -1 or through >= events.size():
+		push_error("战斗声音跳转越界 %d / %d" % [through, events.size()])
+		return
+	begin_battle(opts, day)
+	for i: int in range(through + 1):
+		_pressure(events[i])
+	_tilt = _target
+	_motion = 0.0
+
+
+func battle_event(e: Dictionary) -> void:
+	if not _active:
+		return
+	if not e.has("k") or not e.has("n") or not e.get("x", {}) is Dictionary:
+		push_error("声音收到无效战斗日志 %s" % e)
+		return
+	var key: String = Events.cue(e)
+	if key == "?":
+		push_error("声音未识别战斗日志第 %s 条 %s" % [e.get("i", "?"), e])
+		return
+	_pressure(e)
+	if key == "":
+		return
+	if e.k == "完":
+		_active = false
+		_music.pause(false)
+		set_music("")
+	var side: int = Events.side(e)
+	var group: String = Bank.CUES[key][2]
+	if _hold > 0.0:
+		# 同拍的「完」、断声、翻边都不能盖过最后一下。普通连锁不积压到下一拍。
+		if group in ["count", "bucket", "result"]:
+			_pending.append({"key": key, "side": side})
+		return
+	_play(key, side, Events.weight_pitch(e))
+
+
+func _pressure(e: Dictionary) -> void:
+	var x: Dictionary = e.get("x", {})
+	if e.k == "沾" or e.k == "离":
+		_wet = e.k == "沾"
+	if e.k == "崩":
+		_nails = int(e.n)
+		if _nails == 0 and _music.current == "seal":
+			set_music("battle")
+	if e.k == "压" and x.has("me") and x.has("foe"):
+		_diff = int(x.me) - int(x.foe)
+	elif e.has("d"):
+		_diff = int(e.d)
+	elif x.has("diff"):
+		_diff = int(x.diff)
+	if x.has("line"):
+		_line = maxi(1, int(x.line))
+	# 歪线过小也要保留动态范围。钉子在，不能提前泄露一个并不存在的倾斜方向。
+	var scale_line: float = maxf(float(_line), float(_base) * 0.24)
+	var next: float = 0.0 if _nails > 0 else tanh(float(_diff) / (0.83 * scale_line))
+	_motion = minf(1.0, _motion + 2.5 * absf(_target - next))
+	_target = next
+
+
+func _play(key: String, side: int, pitch: float = 1.0) -> void:
+	var info: Array = Bank.CUES[key]
+	if info[2] == "count":
+		_hold = float(info[3]) * 0.001 + 0.018
+	elif info[2] in ["bucket", "result"]:
+		_focus = maxf(_focus, float(info[3]) * 0.001)
+	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_update_music(0.0)
+	_apply_beds()
+	_mix.fire(key, side, pitch)
+
+
+func _process(delta: float) -> void:
+	_hold = maxf(_hold - delta, 0.0)
+	_focus = maxf(_focus - delta, 0.0)
+	while _hold == 0.0 and not _pending.is_empty():
+		var next: Dictionary = _pending.pop_front()
+		_play(next.key, next.side)
+	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_update_music(delta)
+	if _beds.is_empty() or _paused:
+		return
+	_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
+	_motion *= exp(-3.6 * delta)
+	_air = move_toward(_air, 1.0 if _active else 0.0, delta * 4.0)
+	_apply_beds()
+	if not _active and _air == 0.0:
+		_free_beds()
+
+
+func _update_music(delta: float) -> void:
+	var strength: float = float(absi(_diff)) / float(_line)
+	_music.tick(delta, strength, _wet, _hold > 0.0, _focus > 0.0)
+
+
+func _apply_beds() -> void:
+	if _beds.is_empty():
+		return
+	var gain: float = 0.0 if _hold > 0.0 else _air * (0.30 if _focus > 0.0 else 1.0)
+	_beds[0].volume_linear = float(_mix.volume.ambient) * gain * 0.26
+	# 0 在画面右侧，压力差为正时往右沉，吱呀也往低处走。单声道仍能听音高。
+	var tension: float = absf(_tilt)
+	_mix.beam_pan.pan = 0.84 * tanh(2.3 * _tilt)
+	var pitch: float = pow(2.0, -0.57 * _tilt)
+	var wood: float = float(_mix.volume.sfx) * gain
+	_beds[1].pitch_scale = pitch
+	_beds[1].volume_linear = wood * (0.12 * tension + 0.47 * _motion)
+	_beds[2].pitch_scale = pitch * (1.0 + 0.04 * _motion)
+	_beds[2].volume_linear = wood * tension * (0.13 * tension + 0.33 * _motion)

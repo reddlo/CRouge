@@ -59,6 +59,9 @@ static func _check_built(out: Dictionary, slot: String, spec: Dictionary, data: 
 		return str(b["error"])
 	var def: Dictionary = b["def"]
 	var base := D.item_def(str(out["id"]), data)
+	var early := early_clash(b)
+	if early != "":
+		return early
 	if slot == "lining":
 		return _lining_ok(spec, base)
 	var abil: Array = def.get("abil", [])
@@ -140,3 +143,17 @@ static func swap_from(hand: Dictionary, slot: String, donor: Dictionary, data: D
 	r["out"] = s["out"]
 	r["events"] = s["events"] + r["events"]
 	return r
+
+
+## 开场就有水，主效果又是「水面还没涨才做」：慢件靠这一下在第 6 秒前白拿一记两倍的。
+## 原型实跑：第三天石碾子配满衬和早口，八成多对局 9.0 秒数满（03 第 11 节第 1 套）。
+static func early_clash(b: Dictionary) -> String:
+	if not b["bi"].has("start_water"):
+		return ""
+	var def: Dictionary = b["def"]
+	var abil: Array = def.get("abil", [])
+	if abil.is_empty():
+		return ""
+	if B.conds_of(abil[FX.main_index(def)]).has("before_rise"):
+		return "开场就有水，又赶在涨水前加倍，这一下太便宜，不成"
+	return ""
