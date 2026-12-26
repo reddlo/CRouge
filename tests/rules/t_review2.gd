@@ -25,6 +25,7 @@ static func run() -> bool:
 	bad.append_array(plain2_cases())
 	bad.append_array(miss_cases())
 	bad.append_array(live_count_cases())
+	bad.append_array(tier_grow_cases())
 	for line in bad.slice(0, 120):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
@@ -405,3 +406,24 @@ static func _count(card: Dictionary) -> int:
 	for x in card.get("says", []):
 		n += str(x["text"]).split("。", false).size()
 	return n
+
+
+# ---------- 第四轮试玩：升一级卡上一定看得见变化 ----------
+
+## 灌出去顶到自己肚量九成（封顶照旧）的几件，数涨不上去，交物品线另给东西；卡上一个数都没有的（把计时进度全部给）另算。
+const GROW_KNOWN := ["songshuiguan", "bantongshui", "penhu", "daoguaping"]
+
+
+## 任何物品相邻两级，卡面不许一字不差（秒数、百分比也跟等级涨，2 级 ×1.15、3 级 ×1.3、4 级 ×1.5）。
+static func tier_grow_cases() -> Array:
+	var out: Array = []
+	var cat: RefCounted = CatalogT.default_catalog()
+	for id in cat.items:
+		if str(id).begins_with("blank"):
+			continue
+		for tier in 3:
+			var a := " ".join(PhraseT.item_card(id, tier).get("says", []).map(func(x): return str(x["text"])))
+			var b := " ".join(PhraseT.item_card(id, tier + 1).get("says", []).map(func(x): return str(x["text"])))
+			if a == b and not RegEx.create_from_string("[0-9]").search(a) == null and not id in GROW_KNOWN:
+				out.append("升级一字不变 %s %d→%d级：%s" % [id, tier + 1, tier + 2, a])
+	return out

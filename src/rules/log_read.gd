@@ -142,7 +142,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 		"潮":
 			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "早" if n > 0 else "晚", _secs(absi(n))]
 		"断":
-			return "%s：让%s洒掉 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
+			return "%s：让%s %s 秒装不进水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"抢":
 			return "%s：%s多装 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"臂":

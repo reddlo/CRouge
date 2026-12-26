@@ -1,5 +1,88 @@
 {
  "_说明": "随机对局里难碰上的口，各给一场固定阵容：物品 id → 第几个口（从 0 数）→ {me, foe, line, cell}。t_lines_fire.gd 拿四档逐档换进 me 第 cell 格跑，每档都必须发生。阵容是从随机阵容里搜出来的，规则或物品表改了打不出来时重搜（.scratch/find_fixed.gd 那种办法）。",
+ "beihuangweng": {
+  "1": {
+   "cell": 4,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 1,
+     "nights": 2,
+     "spent": 8
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "jieqiuluo",
+      "tier": 1
+     },
+     {
+      "cell": 4,
+      "id": "tuokuang",
+      "tier": 1
+     },
+     {
+      "cell": 5,
+      "id": "shiban",
+      "inner": {
+       "id": "chuihuotong",
+       "tier": 1
+      },
+      "tier": 1
+     },
+     {
+      "cell": 7,
+      "id": "caowo",
+      "tier": 1
+     },
+     {
+      "cell": 9,
+      "id": "famahe",
+      "tier": 1
+     }
+    ],
+    "money": 28
+   },
+   "line": 100000,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 1,
+     "nights": 2,
+     "spent": 8
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "shiniezi",
+      "tier": 0
+     },
+     {
+      "cell": 7,
+      "id": "budaoweng",
+      "inner": {
+       "id": "qiantiao",
+       "tier": 0
+      },
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "poluo",
+      "tier": 0
+     },
+     {
+      "cell": 4,
+      "id": "beihuangweng",
+      "tier": 0
+     }
+    ],
+    "money": 1
+   }
+  }
+ },
  "guduping": {
   "1": {
    "cell": 1,
@@ -92,87 +175,187 @@
    "why": "鼓肚瓶 第 2 个口（随机阵容难碰上）"
   }
  },
- "beihuangweng": {
+ "guoluqianxia": {
   "1": {
    "cell": 4,
    "foe": {
     "cells": 9,
     "ctx": {
      "delivered": 3,
-     "losses": 1,
-     "nights": 2,
-     "spent": 8
+     "losses": 3,
+     "nights": 5,
+     "spent": 7
     },
     "items": [
      {
       "cell": 1,
-      "id": "jieqiuluo",
-      "tier": 1
+      "id": "taomiluo",
+      "tier": 2
+     },
+     {
+      "cell": 3,
+      "id": "diaolan",
+      "tier": 2
      },
      {
       "cell": 4,
-      "id": "tuokuang",
-      "tier": 1
-     },
-     {
-      "cell": 5,
-      "id": "shiban",
+      "id": "xuanhu",
       "inner": {
-       "id": "chuihuotong",
-       "tier": 1
+       "id": "chuancuoxie",
+       "tier": 2
       },
-      "tier": 1
+      "tier": 2
      },
      {
       "cell": 7,
-      "id": "caowo",
-      "tier": 1
+      "id": "modaoshi",
+      "tier": 2
+     },
+     {
+      "cell": 8,
+      "id": "menhu",
+      "tier": 2
      },
      {
       "cell": 9,
-      "id": "famahe",
-      "tier": 1
+      "id": "bangke",
+      "tier": 2
      }
     ],
-    "money": 28
+    "money": 15
    },
-   "line": 100000,
+   "line": 180,
    "me": {
     "cells": 9,
     "ctx": {
      "delivered": 3,
-     "losses": 1,
-     "nights": 2,
-     "spent": 8
+     "losses": 3,
+     "nights": 5,
+     "spent": 7
     },
     "items": [
      {
       "cell": 1,
-      "id": "shiniezi",
+      "id": "tupi",
       "tier": 0
      },
      {
-      "cell": 7,
-      "id": "budaoweng",
+      "cell": 3,
+      "id": "nidianzi",
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "yaopen",
+      "tier": 0
+     },
+     {
+      "cell": 8,
+      "id": "jiacenghu",
+      "tier": 0
+     },
+     {
+      "cell": 4,
+      "id": "guoluqianxia",
+      "tier": 0
+     }
+    ],
+    "money": 10
+   },
+   "why": "路费匣 第 2 个口（随机阵容难碰上）"
+  }
+ },
+ "xiangulu": {
+  "2": {
+   "cell": 7,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 2,
+     "losses": 1,
+     "nights": 6,
+     "spent": 10
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "chaowang",
+      "tier": 3
+     },
+     {
+      "cell": 2,
+      "id": "huagan",
       "inner": {
-       "id": "qiantiao",
+       "id": "qianxiazi",
+       "tier": 3
+      },
+      "tier": 3
+     },
+     {
+      "cell": 7,
+      "id": "bahesheng",
+      "tier": 3
+     },
+     {
+      "cell": 9,
+      "id": "maoqiu",
+      "tier": 3
+     }
+    ],
+    "money": 19
+   },
+   "line": 850,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 2,
+     "losses": 1,
+     "nights": 6,
+     "spent": 10
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "nuomituan",
+      "inner": {
+       "id": "nifeng",
        "tier": 0
       },
       "tier": 0
      },
      {
-      "cell": 9,
-      "id": "poluo",
+      "cell": 3,
+      "id": "laoteng",
+      "inner": {
+       "id": "qizi",
+       "tier": 0
+      },
       "tier": 0
      },
      {
-      "cell": 4,
-      "id": "beihuangweng",
+      "cell": 5,
+      "id": "fupiao",
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "duanpingwan",
+      "tier": 0
+     },
+     {
+      "cell": 8,
+      "id": "poluozi",
+      "tier": 0
+     },
+     {
+      "cell": 7,
+      "id": "xiangulu",
       "tier": 0
      }
     ],
-    "money": 1
-   }
+    "money": 18
+   },
+   "why": "线轱辘 第 3 个口（随机阵容难碰上）"
   }
  }
 }
