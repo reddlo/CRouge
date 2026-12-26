@@ -5,19 +5,14 @@ class_name RunResult
 static var _last_without: Dictionary = {}
 
 
+## 战后只算结算要用的：谁赢、为什么、几拍、总重、每件落了多少、每一桶。分析页撤了（15 第五节），
+## 不再算折线、转折、「拿掉它会怎样」，省下的时间留给切页。
 static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> Dictionary:
 	var log: Array = res.get("log", [])
-	var shares := _shares(s, me, log, 0)
-	var foe_shares := _shares(s, foe, log, 1)
 	var sum := {"winner": int(res["winner"]), "reason": str(res.get("reason", "")), "ticks": int(res.get("ticks", 0)),
-		"pressure": res.get("pressure", [0, 0]), "timeline": _timeline(log), "shares": shares}
-	sum["turns"] = turns(log)
-	# 垫子数的每一声（哪一边、第几声），给垫子早上那句报数用
+		"pressure": res.get("pressure", [0, 0]), "shares": _shares(s, me, log, 0)}
+	# 垫子数的每一桶（哪一边、第几桶），给第二天垫子那句报数用
 	sum["calls"] = log.filter(func(e): return str(e.get("k", "")) == "声").map(func(e): return {"t": int(e["t"]), "side": int(str(e.get("o", "0"))), "n": int(e.get("n", 0))})
-	_last_without = {}
-	sum["words"] = _words(s, me, foe, opts, sum, foe_shares)
-	# 「拿掉它」那一句的前后输赢和拍数（13 第 19 条，战斗线自己组句用）
-	sum["without"] = _last_without.duplicate()
 	return sum
 
 
