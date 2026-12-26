@@ -623,6 +623,17 @@ def p3_9_17_checked():
     assert "teach.json" in src and "handover.json" in src
 
 
+
+# ---------- 主人 12-26：居民带身份 ----------
+
+@test
+def own_roles():
+    d = load("data", "story", "roles.json")["people"]
+    assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) ^ set(d)
+    for k, v in d.items():
+        assert 2 <= len(v["role"]) <= 3, (k, v)
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
