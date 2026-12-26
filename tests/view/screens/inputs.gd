@@ -18,6 +18,7 @@ func run() -> void:
 		await organize()
 		await services()
 		await previews()
+		await hover_comparisons()
 		await menus()
 		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
 	await drags()
@@ -165,6 +166,26 @@ func previews() -> void:
 	check(screen.zone("own1").card.n == 137,"我的物品未取实时数")
 	check(screen.zone("foe0").card.n == 126,"对面物品未取实时数")
 	finish("实数卡",original,{})
+
+func hover_comparisons() -> void:
+	for id: String in ["diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale"]:
+		var original: Dictionary = await load_sample(id)
+		for step: String in Samples.actions(id):
+			if step.begins_with("@"):
+				focus(step.trim_prefix("@"))
+				await frame()
+			else:
+				await press(step)
+		var note: Variant = screen.get("peek")
+		check(note != null and note.visible,id+" 悬停无变化卡")
+		if note != null:
+			check(note.columns.size() == 2 and note.captions.size() == 2,id+" 只显示了一张卡")
+			check((id == "diff-good-full") == (note.reason != ""),id+" 阻止原因错误")
+			var count: int = screen.get("changes").results.size()
+			screen.queue_redraw()
+			await frame()
+			check(screen.get("changes").results.size() == count,id+" 重绘多查了动作")
+		finish("悬停 "+id,original,{})
 
 func services() -> void:
 	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})

@@ -2,6 +2,8 @@ extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
 
 const Live := preload("res://src/view/screens/live_cards.gd")
+const Peek := preload("res://src/view/screens/peek.gd")
+var peek: Peek
 var changes := Live.new()
 var preview_action: Callable
 var rack := Shelf.new()
@@ -194,10 +196,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
-	marks.clear()
-	for d: Dictionary in card.get("dents",[])+other.get("dents",[]):
-		if marks.size() < 3 and not marks.has(d.id):
-			marks.append(d.id)
+	marks = chosen_dents(card,other)
 	open_panel("merge" if merge else "nest")
 
 func paint_overlay() -> void:
@@ -247,6 +246,67 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
 		item(c,rect.grow(-8),false,area.position.y+17)
 		target(prefix+str(i),rect,{},"",c)
+
+func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
+	var id: String = z.get("id","")
+	var dest: Dictionary = z.get("action",{})
+	if (id.begins_with("good") or id == "buy") and held.is_empty():
+		return dest
+	if held.is_empty() or card.is_empty() or id == held.id:
+		return {}
+	if held.id.begins_with("good"):
+		return held.action if dest.has("cell") or dest.has("bag") or id == "buy" else {}
+	if id in ["sell","take_out"]:
+		return {"do":id,"uid":int(card.uid)}
+	if dest.has("cell") and can("move") and rack.why_at(card,dest.cell) == "":
+		return {"do":"move","uid":int(card.uid),"cell":int(dest.cell)}
+	if dest.has("bag") and int(card.cell) != 0 and can("bag"):
+		return {"do":"bag","uid":int(card.uid)}
+	if not id.begins_with("own"):
+		return {}
+	var other: Dictionary = z.card
+	if rack.twin(card,other) and can("merge"):
+		return {"do":"merge","a":int(card.uid),"b":int(other.uid),"dents":chosen_dents(card,other)}
+	if can("nest") and other.get("belly",{}).get("kind","空") == "空":
+		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+	if can("move") and int(other.cell) > 0:
+		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}
+	return {}
+
+func chosen_dents(a: Dictionary, b: Dictionary) -> Array:
+	var kept: Array = []
+	for d: Dictionary in a.get("dents",[])+b.get("dents",[]):
+		if kept.size() < 3 and not kept.has(d.id):
+			kept.append(d.id)
+	return kept
+
+func hover_changes(z: Dictionary) -> void:
+	if peek != null:
+		peek.hide()
+	if overlay != "" or not changes.query.is_valid() or z.is_empty():
+		return
+	var card: Dictionary = held.get("card",z.card)
+	var action: Dictionary = hover_action(z,card)
+	if action.is_empty():
+		return
+	if action["do"] == "buy":
+		card = body.goods[int(action.i)].card
+	elif action["do"] == "nest":
+		card = z.card
+	show_changes(action,card,false)
+
+func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
+	var result: Dictionary = changes.request(action)
+	if result.is_empty():
+		return
+	changes.select(result,card,action)
+	var pair_view: Array[Dictionary] = changes.cards_for(card,rack.owners,rack.shelf.get("planks",[]))
+	var text: Array[String] = changes.captions(action,card,top.money,result.get("money",top.money))
+	var hint: String = changes.resolve(action,card,pair_view)
+	if peek == null:
+		peek = Peek.new()
+		add_child(peek)
+	peek.present(margin,large,small,pair_view,text,changes.error,hint)
 
 func pair_action() -> Dictionary:
 	if overlay == "merge":
@@ -333,6 +393,7 @@ func paint_front() -> void:
 	if held.is_empty():
 		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
+	hover_changes(z)
 	if not held.is_empty():
 		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
 		var h: float = 140+sin(pulse*PI)*18
