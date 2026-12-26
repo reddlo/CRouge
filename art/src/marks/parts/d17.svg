@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d17" data-name="开盖">
+<g transform="translate(3.5625 7.1875) rotate(0) scale(1.8125)" >
+<g transform="translate(40 30) rotate(-29) scale(0.78)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(49.2625 54.7198) rotate(0) scale(0.294985)" >
+<path fill="#181926" fill-rule="nonzero" d="M-167 13L-155 -44L-72 -53L113 -58L168 -38L172 14L133 21L114 -9L-110 -7L-133 26Z" />
+<path fill="#594469" fill-rule="nonzero" d="M-121 -27L119 -37L130 -17L-109 -11Z" />
+</g>
+</g>
+</g>
+<g transform="translate(32 14) rotate(-29) scale(0.29)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(48.5876 77.6836) rotate(0) scale(0.564972)" >
+<path fill="#181926" fill-rule="evenodd" d="M-84 27L-86 -68L-55 -105L2 -126L70 -102L91 -53L79 28ZM-40 -26L-33 -65L5 -77L42 -55L41 -19L10 -7L-23 -9Z" />
+</g>
+</g>
+</g>
+<path fill="#181926" fill-rule="nonzero" d="M12 76L81 6L97 16L59 55L99 57L91 71L42 70L19 97L3 89Z" />
+<path fill="#748249" fill-rule="nonzero" d="M54 38L70 25L83 35L68 50Z" />
+</g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="c12" data-name="随手搓">
+<g transform="translate(9 9) rotate(0) scale(1.74)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 26L72 0L79 13L12 43Z" />
+<path fill="#181926" fill-rule="nonzero" d="M26 83L90 56L99 76L38 100Z" />
+<g transform="translate(51 49) rotate(0) scale(0.44)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<path fill="#594469" fill-rule="nonzero" d="M15 49L30 59L20 76L9 71Z" />
+<path fill="#594469" fill-rule="nonzero" d="M75 23L90 18L95 36L85 42Z" />
+</g>
+</svg>
