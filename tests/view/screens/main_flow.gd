@@ -189,7 +189,7 @@ func verify_result(id: String, action: Dictionary, expected: Dictionary, snapsho
 		var star: Dictionary = game.shown.shelf.items[0].star
 		verify(star.on and int(star.tier) == int(game.shown.shelf.items[0].tier),"没有真正升到★档")
 	if id == "parcel":
-		verify(not game.shown.quests.is_empty() and game.shown.shelf.items[0].belly.kind == "托付","没接到托付")
+		verify(not game.shown.quests.is_empty() and game.shown.shelf.items[0].belly is Dictionary and game.shown.shelf.items[0].belly.kind == "托付","没接到托付")
 		await click_zone("quests")
 		await capture(id)
 	snapshot.passed = failures == 0

@@ -26,6 +26,7 @@ func reset_page() -> void:
 	if peek != null:
 		peek.hide()
 		peek.source = ""
+		peek.foot_id = ""
 	speed = Vector2.ZERO
 	tilt = 0.0
 	pair.clear()
@@ -223,7 +224,7 @@ func drop(z: Dictionary) -> void:
 
 func compare(card: Dictionary, other: Dictionary) -> void:
 	var merge: bool = can("merge") and rack.twin(card,other)
-	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
+	if not merge and (not can("nest") or other.get("belly") != null):
 		if can("move") and int(other.cell) > 0:
 			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
 		else:
@@ -314,7 +315,7 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	var other: Dictionary = z.card
 	if can("merge") and rack.twin(card,other):
 		return rack.merge_action(card,other)
-	if can("nest") and other.get("belly",{}).get("kind","空") == "空":
+	if can("nest") and other.get("belly") == null:
 		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 	if can("move") and int(other.cell) > 0:
 		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}

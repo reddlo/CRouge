@@ -2,6 +2,7 @@ extends "res://src/view/screens/press.gd"
 ## 每张画面只有一块读条。指针只决定读什么，位置由版面分配，整块不设热区。
 const Detail := preload("res://src/view/common/item_card.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
+const Notes := preload("res://src/view/common/term_notes.gd")
 const PARTS := ["口","壁","肚","底","痕"]
 var panel: Rect2
 var columns: Array[Dictionary] = []
@@ -11,6 +12,9 @@ var hint: String
 var page: int
 var pages: int = 1
 var source: String
+var footnotes: Array[String] = []
+var pending: Dictionary = {}
+var foot_id: String
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -28,6 +32,12 @@ func present(origin: Vector2, big: bool, area: Rect2, pair: Array[Dictionary],
 	if source != key:
 		page = 0
 		source = key
+	var subject: Dictionary = pair[0] if not pair[0].is_empty() else pair.back()
+	var current: String = str([subject.get("id",""),subject.get("terms",[])])
+	if current != foot_id:
+		foot_id = current
+		footnotes = Notes.lines(subject)
+		pending = subject if not footnotes.is_empty() else {}
 	columns = pair
 	captions = titles
 	reason = why
@@ -51,7 +61,16 @@ func _draw() -> void:
 	slab(panel,INK,-2)
 	if columns.size() == 1:
 		single(columns[0],r)
-	elif r.size.x < 900:
+	else:
+		draw_pair(r)
+	common.finish()
+	if pages > 1:
+		page_hint(r)
+
+func draw_pair(r: Rect2) -> void:
+	if r.size.y >= 278 and r.size.x > 900:
+		r = annotate(r)
+	if r.size.x < 900:
 		var h: float = (r.size.y-8)*0.5
 		for i: int in 2:
 			comparison(i,Rect2(r.position+Vector2(0,(h+8)*i),Vector2(r.size.x,h)))
@@ -60,32 +79,73 @@ func _draw() -> void:
 		for i: int in 2:
 			comparison(i,Rect2(r.position+Vector2((w+60)*i,0),Vector2(w,r.size.y)))
 		shape([-21,-5,1,-6,1,-18,23,0,1,18,1,6,-21,6],PAPER,r.get_center())
-	common.finish()
-	if pages > 1:
-		var left: float = r.position.x+36 if columns.size() == 1 and r.size.x > 900 else r.end.x-194
-		var region := Rect2(left,r.position.y+4,189,41)
-		slab(region,INK,-1)
-		words(region,"滚轮 / I  %d/%d" % [page+1,pages],24,PAPER,false,1)
+
+func annotate(r: Rect2) -> Rect2:
+	if footnotes.is_empty():
+		return r
+	var strip: Rect2 = r
+	var side: bool = r.size.x > 1000 and r.size.y < 230
+	var across: bool = r.size.x > 1230 and not side
+	if side:
+		strip.position.x = r.end.x-613
+		strip.size.x = 613
+		r.size.x -= 619
+	else:
+		strip.size.y = (42 if large else 39)*(1 if across else footnotes.size())
+		strip.position.y = r.end.y-strip.size.y
+		r.size.y -= strip.size.y+5
+	slab(strip,PLUM,-1)
+	var step: Vector2 = strip.size
+	if across:
+		step.x /= footnotes.size()
+	else:
+		step.y = minf(63,step.y/footnotes.size())
+	for i: int in footnotes.size():
+		var offset := Vector2(i*step.x,0) if across else Vector2(0,i*step.y)
+		var box := Rect2(strip.position+offset,step).grow_individual(-10,0,-9,0)
+		var term: String = footnotes[i].get_slice("　",0)
+		var w: float = width(_body,term,30 if large else 24)+8
+		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
+		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER)
+	if not pending.is_empty():
+		Notes.mark_seen(pending)
+		pending = {}
+	return r
+
+func page_hint(r: Rect2) -> void:
+	var single_wide: bool = columns.size() == 1 and r.size.x > 900
+	var rect := Rect2(r.end.x-184,r.position.y+5,180,39)
+	var text: String = "滚轮 / I  %d/%d" % [page+1,pages]
+	if single_wide:
+		rect.position.x = r.position.x+58
+		if r.size.y < 145:
+			rect = Rect2(r.position+Vector2(295,2),Vector2(90,38))
+			text = "I %d/%d" % [page+1,pages]
+	slab(rect,INK,-2)
+	words(rect,text,24,PAPER,false,1)
 
 func single(card: Dictionary, r: Rect2) -> void:
 	var wide: bool = r.size.x > 900
-	var title := Rect2(r.position,Vector2(300,r.size.y) if wide else Vector2(r.size.x,91))
+	var span: float = 390 if r.size.y < 145 else 300
+	var title := Rect2(r.position,Vector2(span,r.size.y) if wide else Vector2(r.size.x,91))
 	var content: Rect2 = r
 	if wide:
-		content.position.x += 301
-		content.size.x -= 301
+		content.position.x += span+2
+		content.size.x -= span+2
 	else:
 		content.position.y += 92
 		content.size.y -= 92
+	content = annotate(content)
 	slab(content,PAPER,-1)
-	var rows: Array[Dictionary] = effects(card)
-	read_rows(content.grow(-13),rows)
+	read_rows(content.grow_individual(-6,-5,-11,-5),effects(card))
 	slab(title,PLUM,-2)
 	var heading: String = str(card.name)+"  ·  "+str(TIERS[int(card.get("tier",0))])
 	var meta: String = "%d 格" % int(card.get("cells",1))
 	if card.get("fam","") != "":
 		meta += "  "+str(card.fam)+"族"
-	if float(card.get("secs",0)) > 0:
+	if not card.get("tags",[]).is_empty():
+		meta += "  "+"".join(card.tags) if card.tags is Array else str(card.tags)
+	if float(card.get("secs",0)) > 0 and (card.get("lines",[]).is_empty() or not str(card.lines[0]).contains(" 秒")):
 		meta += "  "+str(float(card.secs)).trim_suffix(".0")+" 秒"
 	if card.get("tonight_only",false):
 		meta += "  只借今晚"
@@ -98,14 +158,19 @@ func single(card: Dictionary, r: Rect2) -> void:
 
 func draw_title(r: Rect2, card: Dictionary, heading: String, meta: String) -> void:
 	var x: float = r.position.x
-	var h: float = 84 if meta.length() > 15 else 52
-	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-87-h)
-	if art.size.y > 95:
+	if pages > 1 and r.size.y >= 145:
+		r = r.grow_individual(0,-43,0,0)
+	var h: float = 77 if width(_body,meta,30 if large else 24) > r.size.x-13 else 46
+	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-78-h)
+	if art.size.y > 80:
 		slab(art,PAPER,-2)
 		common.place(card,art.grow(-7),layer,"card")
-	var top: float = r.end.y-h-69 if art.size.y > 95 else r.get_center().y-(h+66)*0.5
-	words(Rect2(x+8,top,r.size.x-15,66),heading,34,PAPER,true,1)
-	words(Rect2(x+6,top+65,r.size.x-13,h),meta,25,PAPER,false,1,2)
+		r = r.grow_individual(0,-art.size.y-13,0,0)
+	var step: float = clampf(r.size.y-h,39,66)
+	var y: float = r.position.y+maxf(0,(r.size.y-step-h)*0.5)
+	var span: float = 276 if pages > 1 and r.size.x > 350 else r.size.x-15
+	words(Rect2(x+8,y,span,step),heading,34,PAPER,true,1)
+	words(Rect2(x+6,y+step,r.size.x-13,r.end.y-y-step),meta,25,PAPER,false,1,2)
 
 func effects(card: Dictionary) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
@@ -121,6 +186,8 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 			rows.append({"text":PARTS[i]+"  ·  "+parts[i],"color":PLUM})
 	if card.get("flaw") is Dictionary:
 		rows.append({"text":card.flaw.name+"  ·  "+card.flaw.clause,"color":PLUM})
+	if not str(card.get("day_line","")).is_empty():
+		rows.append({"text":str(card.day_line),"color":PLUM})
 	if rows.is_empty() and card.get("flavor","") != "":
 		rows.append({"text":str(card.flavor),"color":PLUM})
 	return rows
@@ -163,17 +230,26 @@ func read_rows(r: Rect2, rows: Array[Dictionary]) -> void:
 	while true:
 		parts = []
 		for row: Dictionary in rows:
-			for line: String in wrap_text(_body,row.text,px,r.size.x-21):
-				parts.append({"text":line,"color":row.color,"changed":row.get("changed",false)})
+			var lines: PackedStringArray = wrap_text(_body,row.text,px,r.size.x-21)
+			for i: int in lines.size():
+				parts.append({"text":lines[i],"color":row.color,"changed":row.get("changed",false),"left":lines.size()-i})
 		total = maxi(1,floori(r.size.y/(px*1.17)))
 		if parts.size() <= total or px == minimum:
 			break
 		px -= 1
-	var count: int = maxi(1,ceili(parts.size()/float(total)))
+	var starts: Array[int] = [0]
+	for i: int in parts.size():
+		var used: int = i-starts.back()
+		var left: int = parts[i].left
+		if used == total or (used > 0 and left <= total and left+used > total):
+			starts.append(i)
+	var count: int = starts.size()
 	pages = maxi(count,pages)
-	var start: int = mini(page,count-1)*total
-	var h: float = minf(80,r.size.y/maxi(1,mini(total,parts.size()-start)))
-	for j: int in range(start,mini(start+total,parts.size())):
+	starts.append(parts.size())
+	var start: int = starts[mini(page,count-1)]
+	var end: int = starts[mini(page,count-1)+1]
+	var h: float = minf(65,r.size.y/maxi(1,end-start))
+	for j: int in range(start,end):
 		var row: Dictionary = parts[j]
 		var at: Vector2 = r.position+Vector2(0,h*(j-start))
 		if row.changed:

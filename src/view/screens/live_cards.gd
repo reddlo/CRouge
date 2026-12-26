@@ -107,6 +107,8 @@ func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 		var entry: Dictionary = shown[i]
 		if entry.get("id","") != owner.get("id") or entry.get("plank",false):
 			continue
+		if entry.get("where") == "bag" and entry.has("uid") and entry.uid != owner.get("uid"):
+			continue
 		if verb == "buy":
 			if entry.get("now") != null or entry.get("after") == null:
 				continue
@@ -179,7 +181,12 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 			if plank.get("id") == entry.id:
 				card = plank
 				break
-	elif not entry.is_empty() and not unchanged() and entry.get("where") != "bag":
+	elif entry.get("where") == "bag":
+		for c: Dictionary in owners:
+			if c.get("uid",-1) == entry.get("uid",-2):
+				card = c
+				break
+	elif not entry.is_empty() and not unchanged():
 		for c: Dictionary in owners:
 			if int(c.get("cell",0)) == int(entry.cell) and c.get("id","") == entry.id:
 				card = c
