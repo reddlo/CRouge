@@ -196,13 +196,30 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var tail := ""
 	var inline := false
 	if kind in ["pour", "drain"] and not has_per:
-		return _water(act, live, tpl, n, limits)
+		var w := _water(act, live, tpl, n, limits)
+		if live.has("per_now") and act["per"] in MONEY_PER:   # 实算卡：按金币多快进的那句照留（现在 +0.5 秒）
+			var got := _per(act, {}, u, n)
+			var ml := PackedStringArray(got.get("limits", PackedStringArray()))
+			if int(live["per_now"]) > 0:
+				ml.append("现在 +%s 秒" % water_secs(int(live["per_now"]), _cells_of(act.get("who", default_who(kind)), live, "cells")))
+			return {"text": w["text"], "limit": w["limit"], "money": str(got.get("tail", "")).substr(1), "money_limit": "，".join(ml)}
+		return w
 	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格
 		var cells := _cells_of(act.get("who", default_who(kind)), live, "cells")
 		n_text = water_secs(n, cells)
+	var money_limits := PackedStringArray()          # 实算卡：金币那句自己的括号（现在 +6）
+	if not has_per and live.has("per_now") and act["per"] in MONEY_PER:   # 实算卡：主句写现在的数，「每有 1 金币……」照留
+		var got := _per(act, {}, u, n)
+		tail = got.get("tail", "")
+		inline = bool(got.get("inline", false))
+		money_limits.append_array(got.get("limits", PackedStringArray()))
+		if int(live["per_now"]) > 0:
+			money_limits.append("现在 +%s%s" % [unit(int(live["per_now"]), u), unit_word(u)])
 	if has_per:
 		var got := _per(act, live, u, n)
 		n_text = got.get("n_text", n_text)
+		if got.get("all", false) and pa.has("card_per_all"):
+			tpl = pa["card_per_all"]
 		tail = got.get("tail", "")
 		inline = bool(got.get("inline", false))
 		limits.append_array(got.get("limits", PackedStringArray()))
@@ -225,7 +242,10 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var segs := "内侧、中间、外侧" if act["seg"] == "spread" else "内侧、外侧"
 		text = "我方%s各放一个%s，共重 %s" % [segs, SHAPE_NAME[shape], n_text]
 	elif act.get("seg", "") == "spread" and kind == "gas":
-		text = "给%s各贴一个气泡，一共减重 %s" % [target(act), n_text]
+		if n_text.trim_suffix("%").is_valid_float():
+			text = "给%s各贴一个气泡，一共减重 %s" % [target(act), n_text]
+		else:                                        # 「把存的全部变成气泡，分开贴在对方内侧、中间、外侧下面」
+			text = "把%s变成气泡，分开贴在%s下面" % [n_text, target(act)]
 	if act.get("slip", 0):
 		limits.append(parts()["targets"]["land"].get("slip", ""))
 	if kind == "dump" and act.get("who", "self") != "self":
@@ -241,8 +261,9 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
 			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
-			limits.append("多出的 %s 秒变成一团泥巴放下%s" % [unit(n - cap, "sec"), tail])
-			tail = ""
+			limits.append("多出的 %s 秒变成一团泥巴放下%s" % [unit(n - cap, "sec"), "" if inline else tail])
+			if not inline:
+				tail = ""
 		elif has_per:
 			limits.append("一次减速不超过 %s 秒，多出的变成泥巴放下" % unit(cap, "sec"))
 	if live.has("why"):
@@ -252,6 +273,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if tail.begins_with("，") and not inline:        # 按存的、按晚数加多少，放进括号（句子主干短一点）；金币类留在句子里
 		limits.insert(0, tail.substr(1))
 		tail = ""
+	if inline and live.has("per_now"):               # 实算卡：主句的括号归主句，金币那句只带自己的
+		return {"text": text, "limit": "，".join(limits), "money": tail.substr(1), "money_limit": "，".join(money_limits)}
 	if inline:                                       # 金币那一截单独给，句子太长时能拆成下一句
 		return {"text": text, "limit": "", "money": tail.substr(1), "money_limit": "，".join(limits)}
 	return {"text": text + tail, "limit": "，".join(limits)}
@@ -285,9 +308,10 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 		var b := water_secs(n, to_cells)
 		text = text.replace("{n}", a)
 		if a == b:
-			text = text.replace("快进约 {m} 秒", "快进同样时间").replace("快进 {m} 秒", "快进同样时间")
+			text = text.replace("快进约 {m} 秒", "快进同样多").replace("快进 {m} 秒", "快进同样多")
 		text = text.replace("{m}", b)
-		text = text.replace("{from}", item_name(act.get("from", "front")))
+		var from_key: String = act.get("from", "front")
+		text = text.replace("{from}", "正对面" if from_key == "front" else item_name(from_key))   # 「正对面倒退约 1.9 秒」，跟「正对面放块时」一个说法
 	text = text.replace("{obj}", target(act)).replace("{who}", item_name(who_key))
 	if live.has("why"):
 		limits.append(str(live["why"]))
@@ -356,6 +380,11 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
 		out["limits"].append("加成不超过 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])
+	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把存的全部变成气泡」
+		out["n_text"] = "存的全部"
+	elif int(act["take_pct"]) == 100 and act["per"] == "event" and str(per["p"]).ends_with("的 {p}"):
+		out["n_text"] = str(per["p"]).trim_suffix("的 {p}")       # 「按破掉的气泡大小」，动作换 card_per_all
+		out["all"] = true
 	else:
 		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
 		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
