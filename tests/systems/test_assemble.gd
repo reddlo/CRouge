@@ -30,17 +30,18 @@ func test_inner_passed_through(t) -> void:
 
 
 func test_quest_grows_belly(t) -> void:
-	var h := H.hand(7, "niwanzi", 0, 1, {"quest": "changding"})
-	var ctx := {"day": 5, "quests": [{"id": "changding", "uid": 7, "since": 2, "due": 5}]}
-	var bi := A.item(h, ctx)
-	t.eq(bi["belly"], 124, "捎过三晚，肚子 100 + 8×3")
+	var h := H.hand(7, "niwanzi", 0, 1, {"quest": "changding", "quest_nights": 3})
+	var bi := A.item(h, {"day": 5})
+	t.eq(bi["belly"], 135, "上架压过三晚：5 + 10 + 20")
+	t.eq(A.item(H.hand(7, "niwanzi", 0, 1, {"quest": "changding", "quest_nights": 1})).get("belly", 0), 105, "一晚 +5")
+	var stuck := H.hand(7, "niwanzi", 0, 1, {"quest": "changding", "quest_nights": 5, "stuck": true})
+	t.eq(A.item(stuck)["belly"], 108, "过期退回 108")
 	t.eq(bi["nailed"], true, "一包长钉：块钉住")
 
 
 func test_belly_capped(t) -> void:
-	var h := H.hand(7, "niwanzi", 0, 1, {"quest": "changding"})
-	var ctx := {"day": 30, "quests": [{"id": "changding", "uid": 7, "since": 1, "due": 0}]}
-	t.eq(A.item(h, ctx)["belly"], 160, "肚子倍率封顶 160")
+	var h := H.hand(7, "niwanzi", 0, 1, {"quest": "changding", "quest_nights": 9})
+	t.eq(A.item(h, {})["belly"], 160, "肚子倍率封顶 160")
 
 
 func test_dent_tags_and_def(t) -> void:
@@ -54,17 +55,18 @@ func test_dent_tags_and_def(t) -> void:
 
 func test_side_collects_mods_and_planks(t) -> void:
 	var shelf := [H.hand(1, "gundan", 0, 1, {"quest": "disisheng"}), H.hand(2, "menkan", 0, 2), H.hand(3, "danzhu", 0, 0)]
-	var s := A.side(shelf, [{"id": "kanban", "seg": 3}], {"day": 3, "quests": []})
+	var s := A.side(shelf, [{"id": "shuanban", "seg": 3}], {"day": 3, "quests": []})
 	t.eq(s["items"].size(), 2, "背囊里的不上架")
 	t.eq(s["mods"].get("foe_calls_need", 0), 4, "第四声：对面要数四声")
 	t.eq(s["planks"][0]["def"]["rain"], "none", "板材是不接雨的物品")
-	t.eq(s["planks"][0]["def"]["tags"], "沿", "门槛板带沿")
+	t.eq(s["planks"][0]["def"]["tags"], "沿", "上闩带沿")
 
 
 func test_neighbor_shapes_dent(t) -> void:
 	var shelf := [H.hand(1, "menkan", 0, 1, {"dents": [{"id": "tiezhe"}]}), H.hand(2, "gundan", 0, 2)]
 	var b := A.build(shelf[0], {"shelf": shelf}, H.db())
-	t.ok(str(b["bi"].get("tags", "")).contains("圆"), "贴着：外侧是圆的，它也算圆")
+	var acts: Array = b["bi"]["def"]["abil"][0]["do"]
+	t.eq(acts[acts.size() - 1]["shape"], "圆", "贴着：一半跟着外侧那件的形状")
 
 
 func test_input_not_mutated(t) -> void:
@@ -82,7 +84,7 @@ func test_def_numbers_are_ints(t) -> void:
 
 
 func test_full_start_is_two_secs(t) -> void:
-	var bi := A.item(H.hand(1, "shiniezi", 0, 1, {"lining": "c08"}))
+	var bi := A.item(H.hand(1, "shiniezi", 0, 1, {"quest": "geyeyu"}))
 	t.eq(bi["start_water"], 6000, "开场就满：先接好两秒雨")
 
 

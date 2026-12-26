@@ -28,7 +28,18 @@ static func belly_busy(hand: Dictionary, data: Dictionary) -> bool:
 	var q := str(hand.get("quest", ""))
 	if q == "":
 		return false
+	if dent_free(hand, data):
+		return false
 	return not bool(data.get("quests", {}).get(q, {}).get("belly_free", false))
+
+
+## 凹痕「不算」：肚里装着托付，也能套、能攒、能吞。
+static func dent_free(hand: Dictionary, data: Dictionary) -> bool:
+	for d in hand.get("dents", []):
+		var did: String = str(d.get("id", "")) if d is Dictionary else str(d)
+		if bool(data.get("dents", {}).get(did, {}).get("fx", {}).get("belly_free", false)):
+			return true
+	return false
 
 
 static func has_part(hand: Dictionary) -> bool:
@@ -59,13 +70,13 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 		return fail("自己套不进自己肚里")
 	if bool(host.get("stuck", false)):
 		return fail("「%s」肚里长死了一件托付，装不了别的" % hb["name"])
-	if int(ib["cells"]) >= int(hb["cells"]):
+	if int(ib["cells"]) >= int(hb["cells"]) and not bool(opts.get("nest_any_size", false)):
 		return fail("「%s」不比「%s」小，套不进去" % [ib["name"], hb["name"]])
 	if belly_busy(host, data):
 		return fail("「%s」肚里占着，先取出来" % hb["name"])
 	if str(hb.get("rain", "ring")) != "ring":
 		return fail("「%s」自己不接满就响，套进去的永远轮不到" % hb["name"])
-	if uses_belly(host, data):
+	if uses_belly(host, data) and not dent_free(host, data):
 		return fail("「%s」的肚子要攒东西，套不进去" % hb["name"])
 	var why := _inner_ok(inner, ib, data)
 	if why != "":
@@ -115,15 +126,17 @@ static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionar
 		return fail("「%s」肚里长死了一件，装不了别的" % name_of(host, data))
 	if str(host.get("quest", "")) != "" or (host.get("inner", null) is Dictionary and not bool(q.get("belly_free", false))):
 		return fail("「%s」肚里占着，先腾出来" % name_of(host, data))
-	if uses_belly(host, data):
+	if uses_belly(host, data) and not dent_free(host, data):
 		return fail("「%s」的肚子要攒东西，放不下别人的" % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = quest_id
+	out["quest_nights"] = 0
 	var A := preload("res://src/systems/assemble.gd")
 	var OP := preload("res://src/systems/ops_parts.gd")
 	var built := A.build(out, {}, data)
-	if not built.has("error") and OP.early_clash(built) != "":
-		return fail(OP.early_clash(built))
+	var why := OP.check_item(out, data) if not built.has("error") else ""
+	if why != "":
+		return fail(why)
 	var days := int(q.get("days", 0))
 	var ev := {"k": "收托付", "uid": int(host["uid"]), "quest": quest_id, "since": day, "due": day + days if days > 0 else 0}
 	return done(out, [ev])
@@ -144,9 +157,12 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 	if dent == "" or replace == "skip" or not data.get("dents", {}).has(dent):
 		return done(out, ev)
 	var DT := preload("res://src/systems/ops_dent.gd")
-	var r := DT.add_dent(out, {"id": dent}, replace, data, opts)
+	var r := DT.add_dent(out, {"id": dent, "from": qid}, replace, data, opts)
 	if not r["ok"]:
-		return r
+		if str(r["error"]).begins_with("痕满了"):
+			return r
+		ev.append({"k": "没留痕", "uid": int(host["uid"]), "dent": dent, "why": r["error"]})
+		return done(out, ev)
 	return done(r["item"], ev + r["events"])
 
 

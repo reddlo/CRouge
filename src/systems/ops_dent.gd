@@ -38,6 +38,9 @@ static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: D
 	dents.append(ref.duplicate())
 	var out: Dictionary = hand.duplicate(true)
 	out["dents"] = dents
+	var why: String = preload("res://src/systems/ops_parts.gd").check_item(out, data)
+	if why != "":
+		return {"ok": false, "error": "这道痕留不下：" + why}
 	var ev := {"k": "凹痕", "uid": int(hand.get("uid", 0)), "dent": str(ref["id"])}
 	if gone != "":
 		ev["gone"] = gone
@@ -88,29 +91,72 @@ static func _replace(shelf: Array, item: Dictionary) -> Array:
 	return out
 
 
-## 压完一晚（不论输赢）：架上每件 nights+1；紧挨着的两件互相记一晚，满 beside_nights 晚各得一道痕：
-## 同族 → 熟；一大一小 → 让；别的 → 念。痕上记着搭档是哪样东西（with）。
+## 压完一晚（不论输赢）：架上每件 nights+1，捎着托付的 quest_nights+1；紧挨着的两件互相记一晚。
+## 认熟不再自动：每晚至多一对，玩家在小结里点「让这两件认个熟」，传 opts.bond = [uid, uid]。
+## 那两件要紧挨着、挨满 beside_nights 晚，各得一道：同族 → 熟；一大一小 → 让；别的 → 念。
+## 同一种挨着的痕一件只留一道：新搭档顶掉旧搭档（11 第 7 节）。
 static func after_night(shelf: Array, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var out: Array = []
 	for x in shelf:
 		var y: Dictionary = x.duplicate(true)
 		if int(y.get("cell", 0)) > 0:
 			y["nights"] = int(y.get("nights", 0)) + 1
+			if str(y.get("quest", "")) != "" and not bool(y.get("stuck", false)):
+				y["quest_nights"] = int(y.get("quest_nights", 0)) + 1
 		out.append(y)
-	var events: Array = []
-	var need: int = int(D.rule(data, "beside_nights", 3))
 	for pair in NB.pairs(out, data):
 		var a := _find(out, pair[0])
 		var b := _find(out, pair[1])
-		var n := _bump(a, b)
+		_bump(a, b)
 		_bump(b, a)
-		if n == need:
-			var kind := _bond(a, b, data)
-			for p in [[a, b], [b, a]]:
-				var r := add_dent(p[0], {"id": kind, "with": str(p[1]["id"])}, "", data, opts)
-				if r["ok"]:
-					out = _replace(out, r["item"])
-					events += r["events"]
+	var events: Array = []
+	var bond: Array = opts.get("bond", [])
+	if bond.size() == 2:
+		var r := bond_pair(out, int(bond[0]), int(bond[1]), data, opts)
+		if not r["ok"]:
+			events.append({"k": "认不了熟", "why": r["error"]})
+		else:
+			out = r["shelf"]
+			events += r["events"]
+	return {"ok": true, "error": "", "shelf": out, "events": events}
+
+
+## 能认熟的对子：紧挨着、挨满了晚数。小结里列给玩家挑。
+static func bond_options(shelf: Array, data: Dictionary) -> Array:
+	var need: int = int(D.rule(data, "beside_nights", 3))
+	var opts: Array = []
+	for pair in NB.pairs(shelf, data):
+		var a := _find(shelf, pair[0])
+		if int(a.get("beside", {}).get(str(pair[1]), 0)) >= need:
+			opts.append(pair)
+	return opts
+
+
+static func bond_pair(shelf: Array, ua: int, ub: int, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	var ok := false
+	for p in bond_options(shelf, data):
+		if (p[0] == ua and p[1] == ub) or (p[0] == ub and p[1] == ua):
+			ok = true
+	if not ok:
+		return {"ok": false, "error": "这两件没挨满三晚，或者没挨着"}
+	var a := _find(shelf, ua)
+	var b := _find(shelf, ub)
+	var kind := _bond(a, b, data)
+	var out: Array = shelf
+	var events: Array = []
+	for p in [[a, b], [b, a]]:
+		var h: Dictionary = _find(out, int(p[0]["uid"])).duplicate(true)
+		var keep: Array = []
+		for d in h.get("dents", []):
+			if not (d is Dictionary and str(d.get("id", "")) == kind):
+				keep.append(d)
+		h["dents"] = keep
+		var r := add_dent(h, {"id": kind, "with": str(p[1]["id"])}, "", data, opts)
+		if r["ok"]:
+			out = _replace(out, r["item"])
+			events += r["events"]
+		else:
+			events.append({"k": "没留痕", "uid": int(h["uid"]), "why": r["error"]})
 	return {"ok": true, "error": "", "shelf": out, "events": events}
 
 

@@ -3,7 +3,7 @@
 from a_forms import band, foot, lip, rag, rivet
 from carve import item, reuse
 from items import fruit
-from parts import GOO, LOOP, PIN, SPOUT
+from parts import GOO, PIN, SPOUT
 from press import U, V, p, put
 
 leishi = item(

@@ -1,0 +1,141 @@
+## 卡片上写「这件现在的样子」：换过件、套着东西、带凹痕和托付、板材加成都算进去，
+## 拼出来的数就是它上场以后真会落的数（试玩第 5 条）。照做、套里那件、敞开、加快这类有折扣的直接写折后。
+## 做法：用规则层自己把这一边摆上架（和真打同一份代码），再按每件身上的数拼句子。
+class_name PhraseLive
+extends RefCounted
+
+const T := preload("res://src/rules/types.gd")
+const IO := preload("res://src/rules/data_io.gd")
+const Battle_ := preload("res://src/rules/battle.gd")
+const Core := preload("res://src/rules/b_core.gd")
+const CatalogT := preload("res://src/rules/catalog.gd")
+const PhraseT := preload("res://src/rules/phrase.gd")
+
+## 开场就定死、不随场上变的「按什么算」
+const STATIC_PER := ["money", "nights", "losses", "delivered", "spent", "gaps", "inners"]
+
+
+## 一边阵容（契约三的样子，可以带 def、inner、凹痕开关、板材）→ 每件一张卡片的 lines 和主数。
+## 返回 [{cell, id, plank, lines, n}]，阵容有错时返回 [{error}]。
+static func side_cards(side: Dictionary, cat: RefCounted = null) -> Array:
+	if cat == null:
+		cat = CatalogT.default_catalog()
+	var b := Core.new()
+	var err := Battle_.setup(b, IO.norm(side), {"cells": 9, "items": []}, {"line": 1000}, cat)
+	if err != "":
+		b.release()
+		return [{"error": err}]
+	var out: Array = []
+	for u in b.units[0] + b.planks[0]:
+		out.append(unit_card(b, u))
+	b.release()
+	return out
+
+
+## 换件、套、升档、装衬之前：同一格「现在」和「之后」两张卡并排。cell 是那件的最里一格（板材写 -1 再加 plank_index）。
+static func preview(now_side: Dictionary, after_side: Dictionary, cell: int, plank_index: int = -1) -> Dictionary:
+	return {"now": _pick(side_cards(now_side), cell, plank_index),
+		"after": _pick(side_cards(after_side), cell, plank_index)}
+
+
+static func _pick(cards: Array, cell: int, plank_index: int) -> Dictionary:
+	var k := 0
+	for c in cards:
+		if c.has("error"):
+			return c
+		if plank_index < 0 and not c["plank"] and c["cell"] == cell:
+			return c
+		if plank_index >= 0 and c["plank"]:
+			if k == plank_index:
+				return c
+			k += 1
+	return {"error": "第 %d 格没有物品" % cell}
+
+
+static func unit_card(b: Core, u: T.Unit) -> Dictionary:
+	var ov := overrides(b, u, u.c, false, 100)
+	var inner_ov: Array = []
+	if u.inner != null:
+		inner_ov = overrides(b, u, u.inner, true, b.inner_power(u))
+	var lines := PhraseT.lines_of(u.c, ov, u.inner, inner_ov)
+	return {"cell": u.cell, "id": u.c.id, "name": u.c.name, "plank": u.is_plank, "lines": lines,
+		"n": main_number(lines)}
+
+
+## 卡上的主数：第一行「做什么」里头一个数（大多是落多少）。没有数是 -1。
+static func main_number(lines: Array) -> int:
+	if lines.is_empty():
+		return -1
+	var m := RegEx.create_from_string("[0-9]+").search(str(lines[0]["do"]))
+	return -1 if m == null else m.get_string().to_int()
+
+
+## 每个口每个动作「现在真会是多少」。borrowed：套着的、照做的（不吃加值，按 pct 出力）。
+static func overrides(b: Core, u: T.Unit, c: T.Compiled, borrowed: bool, pct: int) -> Array:
+	var res: Array = []
+	var full_bonus := not borrowed               # 接满那一下，加值只给头一个落块动作
+	for ab in c.abils:
+		var a: T.Ability = ab
+		var bonus := not borrowed and (a.on != "full" or full_bonus)
+		var row: Array = []
+		for act in a.acts:
+			var lv := _live(b, u, act, pct, bonus)
+			if act["a"] == "fall" or act["a"] == "fall_as":
+				if bonus and a.on == "full":
+					full_bonus = false
+				bonus = false
+			row.append(lv)
+		res.append(row)
+	return res
+
+
+## 照做：它接满时头一个落块，用我的料、按我的档次、出 power 的力，真会落多少。没有落块就只写力道。
+static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionary:
+	var c: T.Compiled = b.catalog.recompile(x.c, u.c.tier)
+	for ab in c.abils:
+		if ab.on != "full" or ab.has_copy:
+			continue
+		for act in ab.acts:
+			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
+				var n := b.amount(u, act, null, power)
+				return {"n": T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000), "tpl": "card_fall",
+					"shape": act.get("shape", T.SQ)}
+		break
+	return {"n": power}
+
+
+static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) -> Dictionary:
+	var kind: String = act["a"]
+	var static_per: bool = not act.has("per") or act["per"] in STATIC_PER
+	match kind:
+		"fall", "fall_as":
+			if not static_per:
+				return {}
+			var n := b.amount(u, act, null, pct)
+			if bonus:
+				n += u.flat_all + u.flat_next
+			return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "resolved": true}
+		"copy":
+			var who := b.items_of(u, act.get("who", "in"))
+			if who.is_empty() or not who[0].c.cap:
+				return {}
+			var power := T.fdiv(mini(int(act["n"]), 100 * u.c.cap / who[0].c.cap) * pct, 100)
+			return _copied_fall(b, u, who[0], power)
+		"open", "speed":
+			var who := b.items_of(u, act.get("who", "out" if kind == "open" else "self"))
+			var n := b.amount(u, act, null, pct)
+			if who.is_empty():
+				return {"n": n}
+			return {"n": maxi(1, T.fdiv(n, who[0].c.cells))}
+		"shake":
+			for x in b.items_of(u, act.get("who", "self")):
+				if x.inner != null:
+					return {"n": T.fdiv(mini(b.amount(u, act, null, 100), b.inner_power(x)) * pct, 100)}
+			return {}
+		"cut", "rush", "tide", "trait", "roll_clock":
+			return {}
+	if not act.has("n"):
+		return {}
+	if act.has("per"):
+		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct)}

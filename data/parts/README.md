@@ -82,3 +82,7 @@
 | seg_fall | 落块事件带上实际落到的几段（劈两半、带小的都算） |
 
 套的力道（第 17 节）同时改了：封顶 150（`rules.json` 的 `nested_max`），带「容」的按 `nested_room_pct` 75 算，内件档次高过宿主按宿主的档次。
+
+### 功能系统第二轮（收 6 个）
+
+开关 `split_out` `owe_bonus` `inner_pct` `quest`，板材开关 `empty_belly_pct`（包袱皮），条件 `water_full` `front_empty`。`goo_any` `unlid_own` 和 `opp_heavier` 改义第二轮已收。规则题 106。

@@ -130,7 +130,7 @@ static func resident_id(who: String) -> String:
 		else:
 			push_error(FILE+" 缺少 names 或 poses")
 			_residents = {"names":{},"poses":{}}
-	return _residents.get("names",{}).get(who,PINYIN.get(who,who))
+	return _residents.get("names",{}).get(who,PINYIN.get(who,"tishou"))
 
 static func facing(who: String, state: String = "idle") -> String:
 	var id: String = resident_id(who)

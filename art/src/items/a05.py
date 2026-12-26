@@ -1,6 +1,6 @@
 """晃与桥件。吊点、摇脚和偏移的水袋。"""
 
-from a_forms import ball, band, foot, lip, rag, rivet
+from a_forms import ball, band, foot, lip, rag
 from carve import item
 from parts import LOOP, POINT, SPOUT
 from press import U, V, p, put
@@ -137,13 +137,15 @@ jishugun = item(
 
 duanpingwan = item(
     "duanpingwan", "端平碗", 1,
-    "M147 325L882 324L825 583Q737 862 501 843L337 815L223 675Z",
+    "M172 325L844 324L806 568Q749 805 503 821L353 786L237 646Z",
     (266, 337), (510, 327), 1060,
     p("M61 286L960 288L972 367L43 367Z")
-    + p("M123 330L35 251L31 307L52 387L147 393ZM883 327L987 274L978 382L901 392Z")
+    + p("M50 303L103 320L99 520L47 528ZM919 303L971 317L970 488L917 480Z")
+    + p("M27 478L132 473L166 593L21 614ZM871 459L984 436L1002 567L862 548Z")
     + p("M342 792L664 786L707 883L299 882Z") + foot(509, 850, 0.93),
     ((182, 303, -1, 165, 16), (679, 306, 2, 129, 8)),
-    p("M64 334L969 335L945 375L94 371Z", V) + band(504, 331, 1.33, -1),
+    p("M64 334L969 335L945 375L94 371Z", V) + band(504, 331, 1.33, -1)
+    + band(79, 487, 0.54, -10) + band(939, 451, 0.47, 8),
 )
 
 chengtuo = item(

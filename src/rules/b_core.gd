@@ -9,20 +9,25 @@ func run_all() -> void:
 	opening()
 	while winner == NO_WIN:
 		t += 1
-		step_expire()
-		step_water_surface()
+		first = 1 if board.diff() > 0 else 0
+		if t > next_due:                           # 有状态到点才走第 1 步
+			step_expire()
+		if t + shift >= rise_start or rise != 0:
+			step_water_surface()
 		if t % tps == 0:
 			step_gas_leak()
-		step_roll()
+		if posture and tilt_run >= roll_ticks:
+			step_roll()
 		var full := step_rain()
 		for u in full:
 			var uu: T.Unit = u
-			if uu.lid_until or uu.water < uu.c.cap or uu.done:   # 轮到它之前被盖住、被抽水了
+			if uu.lid_until or not uu.full or uu.done:   # 轮到它之前被盖住、被抽水了
 				continue
 			ring(uu)
 		step_posture()
 		step_count()
-		step_close()
+		if log_on or t >= end_tick or nails:
+			step_close()
 
 
 ## 第 0 拍：没花的钱压板，然后做「开场」的动作，看一次板。
@@ -33,6 +38,7 @@ func opening() -> void:
 			var x := {"cells": 0 if uu.is_plank else uu.c.cells}
 			if uu.is_plank:
 				x["seg"] = uu.segs[0] + 1
+				x["name"] = uu.c.name                 # 板材不在物品表里，名字跟着日志走
 			add_ev("开场", uu.ref, -1, uu.c.id, uu.c.tier, 0, 0, null, x)
 			note_water(uu)
 	for side in 2:
@@ -47,9 +53,6 @@ func opening() -> void:
 
 ## 第 9 节：状态到点。先揭盖，再掉糊，再合上敞口；按排队次序一件一件来。
 func step_expire() -> void:
-	first = 1 if board.diff() > 0 else 0
-	if t <= next_due:
-		return
 	for u in order[first]:
 		var uu: T.Unit = u
 		if uu.lid_until and t > uu.lid_until:
@@ -87,7 +90,9 @@ func step_expire() -> void:
 ## 第 14 节：水面一截一截涨。退潮时水面会落回去。一拍最多动一截。
 func step_water_surface() -> void:
 	var wt := t + shift
-	var want := 0 if wt < rise_start else mini(rise_n, T.fdiv(wt - rise_start, rise_step) + 1)
+	if wt < rise_start and rise == 0:
+		return
+	var want := 0 if wt < rise_start else mini(rise_n, (wt - rise_start) / rise_step + 1)
 	if want == rise:
 		return
 	var up := want > rise
@@ -127,24 +132,27 @@ func step_roll() -> void:
 
 
 ## 第 6 节：每件接一拍的雨。返回这一拍该响的物品，次序在这里定死。
+## 水位按需算（Unit.water），这里只收这一拍刚接满的，有满着的才排队。
 func step_rain() -> Array:
 	rained = t
-	var due := false
-	for u in rainy:
-		var uu: T.Unit = u
-		var cap := uu.c.cap
-		if uu.water < cap and not uu.done and t > uu.starts:
-			uu.water += uu.c.cells * uu.rate(rate_cap)
-			if uu.water > cap:
-				uu.water = cap
-		if uu.water >= cap and uu.c.mode == T.MODE_RING:
-			due = true
-	if not due:
+	clock.rained = t
+	var bucket: Variant = clock.due.get(t)
+	if bucket != null:
+		clock.due.erase(t)
+		for u in bucket:
+			var uu: T.Unit = u
+			if uu.due_tick == t and not uu.full:
+				uu.wbase = uu.c.cap
+				uu.wsince = t
+				uu.full = true
+				uu.due_tick = -1
+				clock.n_full += 1
+	if clock.n_full == 0:
 		return _none
 	var ready: Array = []
 	for u in order[first]:
 		var uu: T.Unit = u
-		if uu.c.mode != T.MODE_RING or uu.water < uu.c.cap or uu.done or uu.lid_until:
+		if not uu.full or uu.done or uu.lid_until:
 			continue
 		var gap := (uu.c.base_ticks * 100 + rate_cap - 1) / rate_cap
 		if t - uu.last_ring >= gap:
@@ -238,6 +246,11 @@ func step_close() -> void:
 	if winner != NO_WIN:
 		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
 		return
+	_close_check()
+
+
+## 钉子到期、雨停。
+func _close_check() -> void:
 	if nails and t >= nail_deadline:
 		winner = 1
 		reason = "钉子没崩完"
@@ -293,6 +306,7 @@ func _retire(u: T.Unit) -> void:
 			return
 	if any:
 		u.done = true
+		u.rerate(rate_cap)
 		add_ev("到头", u.ref, -1, "", 0, chain, layer, null, {"why": "用完了"})
 
 
@@ -337,6 +351,11 @@ func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
 			_shield(1 - u.side)
 		run_act(u, act, ev, pct)
 	board.prot_side = -1
+	if a.water_full:                            # 憋满了才出手的：做完水清零，算响过一次
+		u.water = 0
+		u.last_ring = t
+		u.rings += 1
+		note_water(u)
 
 
 ## 对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。

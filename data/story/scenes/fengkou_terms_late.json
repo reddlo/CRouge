@@ -81,7 +81,16 @@
         "who": "封口",
         "text": "条件过期。今晚照旧。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "封口",
+            "text": "昨日未交。满，照样是满。"
+          }
+        }
+      ]
     },
     {
       "text": "凑到盖子跟前量一量",

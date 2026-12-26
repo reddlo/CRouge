@@ -23,7 +23,7 @@ static func run(me: Dictionary, foe: Dictionary, opts: Dictionary) -> Dictionary
 		b.release()
 		return {"winner": -1, "reason": "", "ticks": 0, "pressure": [0, 0], "log": [], "error": err}
 	b.run_all()
-	var result := {"winner": b.winner, "reason": b.reason, "ticks": b.t,
+	var result := {"winner": b.winner, "reason": b.reason, "ticks": b.t, "calls_need": [b.need[0], b.need[1]],
 		"pressure": [b.board.pressure(0), b.board.pressure(1)], "log": b.events}
 	b.release()
 	return result
@@ -76,6 +76,10 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 	for u in b.units[0] + b.units[1]:
 		if u.c.cap > 0:
 			b.rainy.append(u)
+		u.rerate(b.rate_cap)                     # 开场的速率和哪一拍接满
+	for side in 2:
+		for u in b.planks[side]:
+			u.rerate(b.rate_cap)
 	return ""
 
 
@@ -146,7 +150,7 @@ static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dic
 		cat: RefCounted) -> Variant:
 	var who := "我" if side == 0 else "对面"
 	if placed.has("def") and placed["def"] is Dictionary:
-		var bad := CatalogT.check_item(placed["def"], "%s 第 %s 格的 def" % [who, placed.get("cell")])
+		var bad: String = cat.def_error(placed["def"], "%s 第 %s 格的 def" % [who, placed.get("cell")])
 		if bad != "":
 			return bad
 	var c := _compiled(cat, placed)
@@ -184,7 +188,7 @@ static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted,
 		if seg < 1 or seg > 3:
 			return "%s：板材 %s 的 seg 必须是 1 到 3" % [who, pl.get("id", "")]
 		if pl.has("def") and pl["def"] is Dictionary:
-			var bad := CatalogT.check_item(pl["def"], "%s 板材 %s 的 def" % [who, pl.get("id", "")])
+			var bad: String = cat.def_error(pl["def"], "%s 板材 %s 的 def" % [who, pl.get("id", "")])
 			if bad != "":
 				return bad
 		var c := _compiled(cat, pl)
@@ -192,7 +196,7 @@ static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted,
 			return "%s：板材 %s 物品表里没有" % [who, pl.get("id", "")]
 		if c.cap > 0:
 			return "%s：板材 %s 必须是不接雨的（rain 写 none）" % [who, c.name]
-		var placed := {"tier": pl.get("tier", 0)}
+		var placed := {"tier": pl.get("tier", 0), "empty_belly_pct": pl.get("empty_belly_pct", 0)}
 		var u := _make_unit(b, side, c, placed, ctx, (seg - 1) * b.per_seg + 1)
 		u.is_plank = true
 		u.pidx = pk
@@ -216,7 +220,9 @@ static func _make_unit(b: Core, side: int, c: T.Compiled, placed: Dictionary, si
 	u.tags = c.tags | T.tag_bits(str(placed.get("tags", "")))
 	var start: Variant = placed.get("start_water", 0)
 	var full: bool = start is String and start == "full"
-	u.water = c.cap if full else mini(c.cap, int(start))
+	u.clock = b.clock
+	u.wbase = c.cap if full else mini(c.cap, int(start))
+	u.wsince = u.starts
 	u.speed = int(placed.get("speed", 0))
 	u.flat_all = int(placed.get("flat", 0))
 	u.pct = int(placed.get("pct", 0))
@@ -252,6 +258,11 @@ static func _switches(u: T.Unit, placed: Dictionary) -> void:
 	u.fixed = bool(placed.get("fixed_weight", false))
 	u.shape_heavy = bool(placed.get("shape_heavy", false))
 	u.fade = int(placed.get("fade", 0))
+	u.split_out = bool(placed.get("split_out", false))
+	u.owe_bonus = int(placed.get("owe_bonus", 0))
+	u.inner_pct = int(placed.get("inner_pct", 0))
+	u.empty_belly_pct = int(placed.get("empty_belly_pct", 0))
+	u.quest = bool(placed.get("quest", false))
 
 
 ## 开口落在哪一段。一格、三格看正中那一格；二格的口在两格之间，跨段就两段都算（第 3 节）。

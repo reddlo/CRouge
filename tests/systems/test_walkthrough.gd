@@ -11,14 +11,15 @@ func test_niwanzi_to_core(t) -> void:
 	var a: Dictionary = S.merge(H.hand(1, "niwanzi", 0, 2), H.hand(2, "niwanzi", 0, 0))["item"]
 	var planks: Array = S.lay_plank([], "dingjiaoban", 2)["planks"]
 	# 第 3 天：肚子给晒两天的半块旧门槛，不套滚蛋
-	a = S.accept_quest(a, "menkanban", 3)["item"]
-	var quests := [{"id": "menkanban", "uid": 1, "since": 3, "due": 7}]
+	a = S.accept_quest(a, "menkan", 3)["item"]
+	var quests := [{"id": "menkan", "uid": 1, "since": 3, "due": 7}]
+	a = S.after_night([a])["shelf"][0]          # 第 3 晚上架压过一晚
 	# 第 4 天：倒倒摊上买歪嘴，换掉「接满」
 	var r := S.swap_part(a, "mouth", {"part": "k01"})
 	t.passed(r, "换歪嘴")
 	a = r["item"]
 	var bi4 := A.item(a, {"day": 4, "quests": quests})
-	t.eq(bi4["belly"], 108, "第 4 天：捎了一晚，肚子 108")
+	t.eq(bi4["belly"], 105, "第 4 天：上架压过一晚，肚子 105")
 	t.eq(bi4["def"]["abil"][0]["do"][0]["share"], 122, "歪嘴：72 × 1.7")
 	# 第 5 天：把门槛交给封口，留下沿；肚子空了，套进滚蛋；再合一件厚的成实档
 	r = S.deliver(a)
@@ -33,6 +34,8 @@ func test_niwanzi_to_core(t) -> void:
 	var shelf := [H.hand(6, "menkan", 1, 1), a]
 	for i in range(3):
 		shelf = S.after_night(shelf)["shelf"]
+	t.eq(S.bond_options(shelf).size(), 1, "挨满三晚，可以认熟")
+	shelf = S.after_night(shelf, {}, {"bond": [6, 1]})["shelf"]
 	a = shelf[1]
 	# 第 7 天：再合成沉档，★ 打开
 	var c: Dictionary = S.merge(S.merge(H.hand(7, "niwanzi", 0, 0), H.hand(8, "niwanzi", 0, 0))["item"],

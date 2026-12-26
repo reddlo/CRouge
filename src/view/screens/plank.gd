@@ -4,19 +4,27 @@ var selected: int
 var aiming: int
 var manual: bool
 var offers: Array
+var replace_seg: int
+var spare: bool
+var replacing: int
 
 func reset_page() -> void:
 	super.reset_page()
 	selected = 0
 	aiming = 0
 	manual = allowed.has("lay")
-	offers = body.options
+	spare = body.options.is_empty()
+	offers = body.spare if spare else body.options
+	replace_seg = 0
+	replacing = 0
 
 func paving() -> bool:
 	return held.get("id","").begins_with("plank")
 
 func hover(z: Dictionary) -> void:
 	var id: String = z.get("id","")
+	if id.begins_with("replace") and overlay == "replace":
+		replacing = int(id.trim_prefix("replace"))
 	if id.begins_with("plank") and not paving():
 		selected = int(id.trim_prefix("plank"))
 	if id.begins_with("seg") and paving():
@@ -43,7 +51,12 @@ func drop(z: Dictionary) -> void:
 		back()
 
 func activate(z: Dictionary) -> void:
-	if z.id.begins_with("seg"):
+	if z.id == "switch":
+		spare = not spare
+		offers = body.spare if spare else body.options
+		aiming = 0
+		selected = 0
+	elif z.id.begins_with("seg"):
 		show_error("先拿起一块板材")
 	else:
 		super.activate(z)
@@ -53,14 +66,35 @@ func lay(seg: int) -> void:
 	if why != "":
 		show_error(why)
 		return
-	var op: Dictionary = offers[selected]
-	send({"do":"lay","i":int(op.get("i",selected)),"seg":seg})
+	if here(seg).size() >= int(body.get("per_seg",2)):
+		replace_seg = seg
+		replacing = 0
+		open_panel("replace")
+		return
+	send(command(seg))
+
+func command(seg: int) -> Dictionary:
+	var a := {"do":"lay","seg":seg}
+	a["spare" if spare else "i"] = int(offers[selected].get("i",selected))
+	return a
+
+func here(seg: int) -> Array[Dictionary]:
+	var mats: Array[Dictionary] = []
+	for b: Dictionary in body.laid:
+		if int(b.seg) == seg:
+			mats.append(b)
+	return mats
 
 func first_open() -> int:
+	var full: int = 0
 	for seg: int in range(1,4):
-		if blocked(seg) == "":
+		if blocked(seg) != "":
+			continue
+		if here(seg).size() < int(body.get("per_seg",2)):
 			return seg
-	return 0
+		if not full:
+			full = seg
+	return full
 
 func blocked(seg: int) -> String:
 	var op: Dictionary = offers[selected]
@@ -74,7 +108,8 @@ func blocked(seg: int) -> String:
 			if int(k) == seg:
 				return ""
 			names.append(segment(int(k)))
-		return "只能铺在"+"、".join(names)
+		var why: String = op.get("seg_why",{}).get(str(seg),"")
+		return why if why != "" else "只能铺在"+"、".join(names)
 	return ""
 
 func segment(n: int) -> String:
@@ -86,10 +121,12 @@ func paint() -> void:
 	var title: String = "给板铺一层"
 	if manual:
 		title = "铺到哪一段？" if paving() else "挑一块板材"
-		if body.get("displaced") != null:
+		if spare or body.get("displaced") != null:
 			title = "换下来的，挪去哪？"
 	words(Rect2(53,112,1098,105),title,61,INK,true)
 	if manual and can("leave") and not paving():
+		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
+			button("switch",Rect2(1158,126,350,80),"看新板" if spare else "看换下的")
 		button("skip",Rect2(1545,126,318,80),"不拿",{"do":"leave"})
 	water(562)
 	shape([672,807,891,600,1019,606,1212,785],INK)
@@ -130,10 +167,7 @@ func candidate(i: int) -> void:
 func surface(seg: int) -> void:
 	var x: float = 61+(seg-1)*600
 	var rect := Rect2(x,516,589,120)
-	var mats: Array = []
-	for b: Dictionary in body.laid:
-		if int(b.seg) == seg:
-			mats.append(b)
+	var mats: Array[Dictionary] = here(seg)
 	var why: String = blocked(seg) if manual else ""
 	var active: bool = aiming == seg if paving() else (not manual and int(offers[selected].get("seg",0)) == seg)
 	var primary_seg: bool = paving() and (aiming if aiming > 0 and blocked(aiming) == "" else first_open()) == seg
@@ -152,7 +186,7 @@ func surface(seg: int) -> void:
 			grain(Rect2(x+159+j*211,525,201,98),mats[j] if j < mats.size() else {},fill)
 	if manual:
 		var id: String = "seg%d" % seg
-		target(id,rect,{},why if paving() else "")
+		target(id,rect,command(seg) if paving() else {},why if paving() else "")
 		if paving():
 			option(id)
 
@@ -175,11 +209,35 @@ func instruction() -> void:
 		tip = str(offers[selected].name)+"　选一段铺上"
 		if aiming > 0 and blocked(aiming) != "":
 			tip = blocked(aiming)
+		elif aiming > 0 and here(aiming).size() >= int(body.get("per_seg",2)):
+			var mats: Array[Dictionary] = here(aiming)
+			tip = "要顶掉「%s」或「%s」，点这段挑一块。" % [mats[0].name,mats[1].name]
 		if message != "":
 			tip = message
 		button("put_back",Rect2(1563,661,301,71),"放下")
 	slab(Rect2(56,659,1467,75),INK,-3)
 	words(Rect2(79,660,1416,71),tip,27,PAPER,false,0,2)
+
+func paint_overlay() -> void:
+	if overlay != "replace":
+		super.paint_overlay()
+		return
+	var op: Dictionary = offers[selected]
+	var mats: Array[Dictionary] = here(replace_seg)
+	slab(Rect2(141,125,1635,851),PAPER,-10)
+	words(Rect2(219,165,1480,111),"把「%s」铺在%s" % [op.name,segment(replace_seg)],62,INK,true)
+	words(Rect2(221,287,1483,98),op.text,33,PLUM,false,0,2)
+	beam(Rect2(199,408,1510,42),-12)
+	for i: int in mats.size():
+		var x: float = 230+749*i
+		var z: Dictionary = command(replace_seg)
+		z.replace = i
+		var id: String = "replace%d" % i
+		words(Rect2(x,485,681,149),mats[i].get("text",""),30,INK,false,0,4)
+		button(id,Rect2(x,666,681,109),"顶掉「%s」" % mats[i].name,z,replacing == i)
+		option(id)
+	words(Rect2(243,819,889,87),"换下来的还能挪到别段。",31,PLUM)
+	button("back",Rect2(1278,819,382,87),"再想想")
 
 func paint_front() -> void:
 	if not paving():

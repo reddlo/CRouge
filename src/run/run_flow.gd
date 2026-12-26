@@ -15,7 +15,7 @@ const CAN := {
 	"rack": ["fight"] + ORGANIZE,
 	"battle": ["next"],
 	"result": ["next", "retry"],
-	"night": ["next"] + ORGANIZE,
+	"night": ["next", "acquaint"] + ORGANIZE,
 	"end": ["pick", "choose", "next"],
 }
 
@@ -112,6 +112,8 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 		"result":
 			return RunNight.after_result(s, what)
 		"night":
+			if what == "acquaint":
+				return RunBonds.acquaint(s, int(a.get("i", -1)))
 			return RunNight.next_day(s)
 		"end":
 			return RunNight.end_act(s, what, a)

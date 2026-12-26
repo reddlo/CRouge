@@ -32,6 +32,7 @@ var state: Dictionary = {}
 var overlays: Array[String] = []
 var shown: Dictionary = {}
 var boot_ms: int = 0
+var boot: Dictionary = {}  # 启动各段的时刻（引擎开始计时以来的毫秒）
 var guard := Guard.new()
 var stage: Stage
 var worker: Worker
@@ -45,6 +46,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	boot["ready"] = Time.get_ticks_msec()
 	args = Args.parse(OS.get_cmdline_user_args())
 	RunData.only_art = bool(ProjectSettings.get_setting("heavyend/only_art", false))
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -75,8 +77,10 @@ func _build() -> void:
 
 func _boot() -> void:
 	store = Store.new(str(args.get("data", Store.DIR)))
+	boot["frame1"] = Time.get_ticks_msec()
 	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
 	stage.catalog = RunData.items()
+	boot["data"] = Time.get_ticks_msec()
 	if not RunData.errors.is_empty():
 		_fatal("数据表有错：\n" + "\n".join(RunData.errors.slice(0, 8)))
 	prefs = store.load_settings()
@@ -93,6 +97,22 @@ func _boot() -> void:
 		add_child(bot)
 		bot.call("start", self)
 	refresh()
+	boot["shown"] = Time.get_ticks_msec()
+	_title_drawn.call_deferred()
+
+
+## 标题真画出来的那一刻；--quit-at-title 时量完就退（冷启动测量用）。
+func _title_drawn() -> void:
+	await RenderingServer.frame_post_draw
+	boot["drawn"] = Time.get_ticks_msec()
+	boot["static_mib"] = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)
+	boot["video_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1)
+	boot["texture_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1)
+	print("SHELL_BOOT " + JSON.stringify(boot))
+	if args.has("quit-at-title"):
+		for i: int in 3:
+			await get_tree().process_frame
+		get_tree().quit()
 
 
 func _process(_delta: float) -> void:

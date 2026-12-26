@@ -91,7 +91,16 @@
         "text": "",
         "aside": "过了一步，它清了，不认得你了。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "你是昨天那个？……清了，不认得。站那儿的样子有点像。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

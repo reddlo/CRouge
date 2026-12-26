@@ -8,7 +8,13 @@
 Battle.run(me: Dictionary, foe: Dictionary, opts: Dictionary) -> Dictionary     # src/rules/battle.gd
 Phrase.item_lines(id: String, tier: int) -> Array      # 卡片的 lines
 Phrase.def_lines(def: Dictionary, tier: int) -> Array  # 换过件的现拼定义
+PhraseLive.side_cards(side: Dictionary) -> Array       # 一边阵容里每件「现在的样子」：[{cell,id,name,plank,lines,n}]
+PhraseLive.preview(now_side, after_side, cell) -> {now, after}   # 换件、套、升档、装衬之前并排两张卡、两个主数
+LogRead.names_of(log) -> Dictionary                    # 日志里的「谁」→ 名字；板材写「0:板1」，别拆格号
+LogRead.turning_points(log, 3) -> Array                # 压力差变化最大的几下：哪一秒、谁、因为谁响、从多少到多少
 ```
+
+卡上的数（`PhraseLive`）：用规则层自己把这一边摆上架，按每件身上的加值、百分比、肚子和板材倍率、套娃力道、照做的肚量比算，写的就是它头一块真会落的数；「每捎一晚」这类开场就定的数直接算进去，「那一下」「每杯来水」这类随场上变的照旧写说法。`tests/rules/t_cards.gd` 每件每档真打一场核对（574 件次对得上），也扫全表的卡面、板材和零件表，不许有占位符、开发备注、英文、拍。
 
 - `opts` 认 `line` `nails` `call_ticks` `log`；另外认 `catalog`（换一张物品表）、`end_tick`（提前收场），给自测和模拟台用。
 - 结果 `{winner, reason, ticks, pressure, log}`。阵容有错时多一个 `error`（哪一边、哪一格、哪件、错在哪），`winner` 是 −1，不开打，同时 `push_error`。
@@ -40,14 +46,16 @@ F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe --hea
 
 | 段 | 内容 | 结果（2026-12-26） |
 |---|---|---|
-| quiz | 十道规则题 | 10/10 |
-| fixtures | `tests/fixtures/battles/*.json` 14 场逐行比 | 全部一字不差 |
+| quiz | 十道规则题 + 新零件的五道（`tests/rules/quiz_parts.json`，101–105） | 15/15 |
+| fixtures | `tests/fixtures/battles/*.json` 14 场，加 `tests/rules/frozen/` 三场（物品定义内嵌成 def，不随物品表变） | 全部一字不差 |
 | errors | 7 种坏阵容要报清楚，输入不许被改 | 过 |
-| speed | 单线程 headless 不记日志 600 场 | 每秒约 420 场（1.43 秒） |
-| cross | 2400 场随机对局两份实现逐行比 md5 | 差错 0 |
-| phrase | 物品表每件四档的卡片句子 | 288 件次全在 3 行、22 字内 |
+| speed | 单线程 headless 不记日志 600 场 | 机器空时每秒 410–430 场；同一台机器同时跑着别的线时 290–380 |
+| cross | 2550 场随机对局两份实现逐行比 md5，每个零件、开关至少出场 30 场 | 差错 0 |
+| phrase | 物品表每件四档的卡片句子 | 1268 件次 2364 行全在 3 行内，超 22 字 77 行（逐条印在 `src/cli/rules_phrase.gd`） |
 
 整套 18 秒上下。`cross_cases.json` 由 `tools/proto` 下 `py -3 -m heavy.crosscheck` 生成：随机货，四场里三场随机拨上第 19 节全部开关（`flat pct belly plank speed start_water tags nailed split inner calls_need arms money nails call_ticks`），一半铺测试板材，一成多的物品换成现拼的 `def`（A 的口配 B 的底），套着的也有 `def`。对不上的第一场会把 GDScript 日志写到 `.scratch/cross_K.txt`，`py -3 -m heavy.crosscheck --show K` 出原型那份。
+
+速度：水位按需算（`Unit.water` 是带 getter 的属性，记着起点、速率，到哪一拍接满排进雨钟），不再每拍给每件加水；改速率的地方（糊盖敞、加快、用完了、盖着照接雨）调 `rerate`。现拼的 `def` 按「同一份字典」认得过就不再算哈希和检查——调用方别在两场之间原地改同一份 def 字典（键数一样时认不出来）。
 
 速度注意：同一个进程里先跑过大量带日志的对局（几十万个字典），Godot 的分配器变碎，之后不记日志的速度会掉到每秒 210 上下。不是漏（物件数稳定），模拟台批量跑最好不开日志，或者分进程。
 

@@ -78,7 +78,16 @@
         "who": "垫子",
         "text": "一只。歇过零场。……这句是说我。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "昨天数了你一回，一只。今天也是一只。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

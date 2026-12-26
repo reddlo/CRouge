@@ -35,6 +35,8 @@ static func decide(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Di
 			return tidy2 if not tidy2.is_empty() else {"do": "fight"}
 		"battle", "result", "night":
 			if str(v["phase"]) == "night":
+				if v["can"].has("acquaint"):
+					return {"do": "acquaint", "i": 0}
 				var tidy3 := _tidy(v)
 				if not tidy3.is_empty():
 					return tidy3
@@ -228,7 +230,7 @@ static func tally(row: Dictionary, v: Dictionary, action: Dictionary, s: Diction
 		sysk = "plank"
 	if sysk == "pick" and str(v["phase"]) == "pick" and str(v["body"]["ask"]).contains("塞进"):
 		sysk = "quest_in"
-	if ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw", "buy_part", "plank", "quest_in"].has(sysk):
+	if sysk == "acquaint" or ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw", "buy_part", "plank", "quest_in"].has(sysk):
 		var u: Dictionary = row.get("sys", {})
 		u[sysk] = int(u.get(sysk, 0)) + 1
 		row["sys"] = u

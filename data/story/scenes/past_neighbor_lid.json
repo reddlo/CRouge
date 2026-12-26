@@ -93,7 +93,16 @@
         "who": "撑着",
         "text": "你走吧。我这口合上了，说话你也听不清了。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "昨天你走了，我这口又张开一点。听得清了吧？愁死了。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

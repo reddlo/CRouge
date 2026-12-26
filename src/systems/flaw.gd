@@ -41,8 +41,20 @@ static func strip(def: Dictionary, n: int, data: Dictionary) -> void:
 		"eng_off":
 			def.erase(str(s.get("key", "")))
 	m = FX.main_index(def)
-	var k := maxi(100, int(f.get("k", 100)))
+	var k := k_of(f, int(def.get("secs", 5)))
 	abil[m]["do"] = B.scale(abil[m].get("do", []), 100, k)
+
+
+## 卸掉以后 share 除以 k。「每场只响一次」按秒数算：一场里本来能多响几次，k 就越大（审查 break should 0）。
+static func k_of(f: Dictionary, secs: int) -> int:
+	var table: Array = f.get("k_by_secs", [])
+	if table.is_empty():
+		return maxi(100, int(f.get("k", 100)))
+	var k := int(table[0][1])
+	for row in table:
+		if secs >= int(row[0]):
+			k = int(row[1])
+	return maxi(100, k)
 
 
 ## 「每响三次歇一次」写成两条带 mod 的同一效果；卸掉就并回一条。

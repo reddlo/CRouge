@@ -26,7 +26,7 @@ func test_nest_refusals(t) -> void:
 
 
 func test_quest_flow(t) -> void:
-	var r := S.accept_quest(H.hand(1, "niwanzi"), "menkanban", 3)
+	var r := S.accept_quest(H.hand(1, "niwanzi"), "menkan", 3)
 	t.passed(r, "收托付")
 	t.eq(r["events"][0]["due"], 7, "第 3 天收，四天内交，最迟第 7 天")
 	var d := S.deliver(r["item"])
@@ -54,7 +54,7 @@ func test_expire_sticks(t) -> void:
 
 
 func test_deliver_full_dents(t) -> void:
-	var h := H.hand(1, "gundan", 0, 1, {"quest": "menkanban", "dents": [{"id": "jian"}, {"id": "gai"}, {"id": "ji"}]})
+	var h := H.hand(1, "gundan", 0, 1, {"quest": "menkan", "dents": [{"id": "jian"}, {"id": "gai"}, {"id": "ji"}]})
 	t.refused(S.deliver(h), "痕满了", "痕满要挑")
 	var r := S.deliver(h, "gai")
 	t.passed(r, "挤掉一道")

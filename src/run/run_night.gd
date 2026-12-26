@@ -127,7 +127,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	for h in s["shelf"]:
 		h.erase("bench")
 	s["phase"] = "night"
-	s["now"] = {"kind": "night", "gains": gains, "events": events + s["notes"], "tomorrow": _tomorrow(s)}
+	s["now"] = {"kind": "night", "gains": gains, "events": events + s["notes"], "tomorrow": _tomorrow(s), "acquaint": RunBonds.candidates(s)}
 
 
 static func _age(s: Dictionary, events: Array) -> void:
@@ -175,6 +175,12 @@ static func _tomorrow(s: Dictionary) -> String:
 				bits.append("%s开了" % names.get(k, k))
 	if d == 3:
 		bits.append("傍晚看你帮了谁")
+	for r in s["quests"]:
+		if int(r["due"]) == d and not bool(r.get("dead", false)):
+			var q := RunQuests.by_id(str(r["id"]))
+			var to := str(q.get("to", ""))
+			if to != "":
+				bits.append("明天是%s的最后一天，%s在%s" % [q.get("name", ""), to, RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
 		bits.append("晚上压封口")
 	return "，".join(bits) + "。"
