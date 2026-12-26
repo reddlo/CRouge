@@ -13,7 +13,7 @@ func run(cb: Callable) -> void:
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
 		"t_pick_anyone", "t_offered_once", "t_last_shelf", "t_due_eve",
-		"t_live_cache_spent", "t_offer_leave", "t_borrowed_not_given",
+		"t_live_cache_spent", "t_offer_leave", "t_borrowed_not_given", "t_data_keys",
 	]:
 		call(t)
 
@@ -600,3 +600,12 @@ func t_borrowed_not_given() -> void:
 	h["tonight_only"] = true
 	RunShelf.place_new(s, h)
 	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": int(h["uid"])}) != "", "借来的不许拿走")
+
+
+## 总闸：数据里用到的键代码都认得（tests/run/t_data_keys.gd）。
+func t_data_keys() -> void:
+	load("res://tests/run/t_data_keys.gd").new().run_all(ok)
+	var probe: Variant = load("res://tests/run/t_data_keys.gd").new()
+	probe._scene("假.json", {"id": "fake", "when": {"no_when": 1}, "bind": {"a": {"pick": "no_pick"}},
+		"choices": [{"need": [{"no_need": true}], "now": [{"no_verb": 1}, {"money": "很多"}], "later": [{"after": "no_after", "until": "once", "do": {"note": "给人看的"}}]}]})
+	ok.call(probe.errs.size() == 7, "总闸认得出七处不认得的：%s" % [probe.errs])
