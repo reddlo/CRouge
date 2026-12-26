@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "先押着",
-      "text": "押得太久了。看得见，拿得着，你捎回去。不用赎。"
+      "text": "押得太久了。看得见，拿得着，你送回去。不用赎。"
     }
   ],
   "carry": [
@@ -22,7 +22,7 @@
   "deliver": [
     {
       "who": null,
-      "text": "响得很把铛舌挂回里侧那个磨亮的小坑，一晃，全晒场都转过来看。"
+      "text": "响得很把铛舌挂回里面那个磨亮的小坑，一晃，全晒场都转过来看。"
     },
     {
       "who": "响得很",
@@ -48,6 +48,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 26 件（id dangshe）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「空响」：头一次响不落块，改学里侧那件做一遍，出六成力。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
