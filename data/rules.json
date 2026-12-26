@@ -22,6 +22,8 @@
   "flow_max": 60,
   "end_tick": 400,
   "goo_w_per_sec": 2,
+  "goo_stack": 0,
+  "goo_cap": 60,
   "money_w": 4,
   "money_max": 20,
   "belly_cap": 160,

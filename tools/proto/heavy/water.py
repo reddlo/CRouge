@@ -66,13 +66,18 @@ class WaterOps:
         if kind == "糊":
             if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
                 return self.miss(u, "糊不上")
-            if until <= x.goo_until:
-                return self.miss(u, "已经糊着")
-            tier_pct = PRICES["tier"][u.c.tier]
-            x.goo_until = until
-            x.goo_w = self.rules.goo_w_per_sec * ticks * tier_pct // (100 * self.rules.ticks_per_sec)
-            x.goo_src = u.ref
-            x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
+            if x.goo_until and self.rules.goo_stack:
+                stacked = self._goo_stack(x, ticks, u, keep)
+                if stacked is not None:
+                    return stacked
+                until = x.goo_until
+            else:
+                if until <= x.goo_until:
+                    return self.miss(u, "已经糊着")
+                x.goo_until = until
+                x.goo_w = self._goo_w(ticks, u)
+                x.goo_src, x.goo_by = u.ref, u
+                x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
         elif kind == "盖":
             if self.t - x.unlid_at <= self.rules.relid_ticks:     # 揭盖后 20 拍内盖不上
                 return self.miss(u, "刚揭开")
@@ -90,6 +95,41 @@ class WaterOps:
             self.out.append(Ev("goo", x.side, ticks, x, None, i, u.side))
         elif kind == "盖":
             self.out.append(Ev("lid", x.side, ticks, x, None, i, u.side))
+        return None
+
+    def _goo_w(self, ticks, u):
+        return self.rules.goo_w_per_sec * ticks * PRICES["tier"][u.c.tier] // (100 * self.rules.ticks_per_sec)
+
+    def _goo_drop(self, owner, n):
+        """一团软块落到 owner 自己的开口底下，记在它名下（挤下来的、溢出来的）。"""
+        if n <= 0:
+            return
+        for seg, part in self.parts(n, owner.segs):
+            if part:
+                self.board.add(owner.side, seg, SF, part)
+                self._log_board("落", owner.ref, pile_ref(owner.side, seg, "软"), part, how="糊掉下来")
+
+    def _goo_stack(self, x, ticks, u, keep):
+        """已经糊着又来一下（试验开关 goo_stack）：1 接着加时间到顶；2 旧的挤下来、新的重计；3 加到顶，多的当场落回糊它的那边。
+        返回 None 表示照常记一条「口」，否则是 miss 的结果。"""
+        mode, cap = self.rules.goo_stack, self.t + self.rules.goo_cap
+        if mode == 2:
+            self._goo_drop(x.goo_by or u, x.goo_w)
+            x.goo_until = self.t + ticks
+            x.goo_w = self._goo_w(ticks, u)
+        else:
+            add = min(ticks, max(0, cap - x.goo_until))
+            over = ticks - add
+            if add <= 0 and mode == 1:
+                return self.miss(u, "糊到顶")
+            x.goo_until += add
+            x.goo_w += self._goo_w(add, u)
+            if mode == 3 and over > 0:
+                self._goo_drop(u, self._goo_w(over, u))
+            if add <= 0:
+                return self.note("口", u, x.ref, 0, how="糊", until=x.goo_until)
+        x.goo_src, x.goo_by = u.ref, u
+        x.goo_keeper = u if keep else None
         return None
 
     def unmouth(self, x, kind, how, u=None):
