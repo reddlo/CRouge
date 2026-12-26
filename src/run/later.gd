@@ -92,6 +92,7 @@ static func _run(state: Dictionary, e: Dictionary) -> void:
 	var d: Variant = e.get("do", null)
 	if d is Dictionary:
 		if d.has("note"):
+			push_error("later 的 do 写的是 note，不是动词（%s）" % e.get("scene", ""))  # 不静默跳过（契约七）
 			return
 		for k in d:
 			RunVerbs.apply(state, {k: d[k]}, bind)
