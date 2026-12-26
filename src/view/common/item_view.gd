@@ -62,6 +62,7 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("bounds", _art.bounds)
 		_shader.set_shader_parameter("show_cuts", mode in ["card", "detail", "large"] and _art.cuts != null)
 		_shader.set_shader_parameter("level", 0.0)
+		_shader.set_shader_parameter("solid_accent", mode == "battle")
 	var belly: Variant = card.get("belly")
 	_inner = null
 	if belly is Dictionary and str(belly.get("kind", "空")) != "空":
@@ -74,9 +75,15 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 func _arrange() -> void:
 	if size.x < 1.0 or size.y < 1.0:
 		return
-	var dims: Vector2 = _art.get("size", Vector2(size.x, minf(size.y, 150.0)))
+	var blank_height := 193.0 if mode == "battle" else 150.0
+	var dims: Vector2 = _art.get("size", Vector2(size.x, minf(size.y, blank_height)))
 	var fitted := dims * minf(size.x / dims.x, size.y / dims.y)
 	_box = Rect2((size - fitted) * 0.5, fitted)
+	if mode == "battle":
+		# 吊绳让位给肚子。单格的宽度受满架限制，竖向留足能看见涨水的壁高。
+		var squeeze := 1.18 if "圆" in str(card.get("tags","")) else 1.34
+		_box.size.y = minf(size.y,fitted.y*squeeze)
+		_box.position.y = (size.y-_box.size.y)*0.65
 	_face.position = _box.position
 	_face.size = _box.size
 	pivot_offset = size * 0.5
@@ -160,14 +167,17 @@ func _draw() -> void:
 	if _box.size.x < 1.0:
 		return
 	if emphasis > 0.0:
-		if _art.is_empty():
-			Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
-		var p := _box.end
-		var dx := _box.size.x * 0.35
-		Cut.poly(self, [p.x-dx-13,p.y+12, p.x-dx+6,p.y+10, p.x-dx-8,p.y+37], Cut.ORANGE)
-		Cut.poly(self, [p.x-dx+12,p.y+14, p.x-dx+32,p.y+9, p.x-dx+28,p.y+28], Cut.ORANGE)
-		var a := _box.position
-		Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
+		if mode == "battle":
+			Cut.slab(self,_box.grow(3),Cut.ORANGE,1)
+		else:
+			if _art.is_empty():
+				Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
+			var p := _box.end
+			var dx := _box.size.x * 0.35
+			Cut.poly(self, [p.x-dx-13,p.y+12, p.x-dx+6,p.y+10, p.x-dx-8,p.y+37], Cut.ORANGE)
+			Cut.poly(self, [p.x-dx+12,p.y+14, p.x-dx+32,p.y+9, p.x-dx+28,p.y+28], Cut.ORANGE)
+			var a := _box.position
+			Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
 
@@ -179,6 +189,10 @@ func _blank() -> void:
 	var lip := minf(7.0 + tier * 3.0, minf(w, h) * 0.16)
 	draw_set_transform(_box.position)
 	Cut.slab(self, Rect2(0, 0, w, h), Cut.INK, variant)
+	var active := mode == "battle" and emphasis > 0
+	if active:
+		Cut.slab(self,Rect2(0,0,w,h).grow(-6),Cut.ORANGE,variant)
+	var ink := Cut.INK if active else Cut.PAPER
 	var well := Rect2(lip, h * 0.56, w - lip * 2, h * 0.44 - lip)
 	if well.size.y > 0:
 		Cut.slab(self, well, Cut.PAPER, variant + 1)
@@ -191,10 +205,10 @@ func _blank() -> void:
 	if inner < label.length() * point and h >= 102:
 		var split := ceili(label.length() * 0.5)
 		point = mini(Cut.px(27), maxi(24, int(inner/split)))
-		Cut.text(self, label.left(split), Rect2(5, 5, w-10, h*0.26), point, Cut.PAPER, true)
-		Cut.text(self, label.substr(split), Rect2(5, h*0.27, w-10, h*0.26), point, Cut.PAPER, true)
+		Cut.text(self, label.left(split), Rect2(5, 5, w-10, h*0.26), point, ink, true)
+		Cut.text(self, label.substr(split), Rect2(5, h*0.27, w-10, h*0.26), point, ink, true)
 	else:
-		Cut.text(self, label, Rect2(2, 0, w-4, h*0.56), point, Cut.PAPER, true)
+		Cut.text(self, label, Rect2(2, 0, w-4, h*0.56), point, ink, true)
 	draw_set_transform(Vector2.ZERO)
 
 func _paint_details() -> void:

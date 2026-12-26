@@ -28,6 +28,9 @@ func _run() -> void:
 		"key": await _key()
 		"after": await _after()
 		"flip": await _flip()
+		"blind3": await _blind("day3-1",[34,55,100,193,276,316])
+		"blind5": await _blind("day5-0",[31,54,110,184,282,321])
+		"blindS": await _blind("strong5",[30,120,268,277,388,401])
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
@@ -85,6 +88,8 @@ func _common() -> void:
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
+	elif label == "planks":
+		rec = Linked.planks()
 	else:
 		rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
 	rec.opts.autoplay = false
@@ -121,6 +126,7 @@ func _moment(key: String, i: int, phase: float = 0.5) -> void:
 
 func _key() -> void:
 	_start("day3-1")
+	await _moment("00-money",_find("落"),0.5)
 	var ring := _find("响",rec.log.size() >> 1)
 	await _moment("01-ring",ring)
 	await _moment("02-fall",_find("落",ring),0.38)
@@ -187,10 +193,22 @@ func _flip() -> void:
 	for row: Array in rows:
 		await _moment("%03d-%02d" % [int(row[0]),roundi(row[1]*100)],row[0],row[1])
 
+func _blind(label: String, hits: Array[int]) -> void:
+	_start(label)
+	var table := view.replay.score
+	for j: int in hits.size():
+		var i := hits[j]
+		assert(rec.log[i].k == "落")
+		await _moment("%d-1" % (j+1),int(rec.log[i].c),0.67)
+		view.seek_seconds(lerpf(table.starts[i],table.hits[i],0.68))
+		await _take("%d-2" % (j+1))
+		view.seek_seconds(lerpf(table.hits[i],table.ends[i],0.77))
+		await _take("%d-3" % (j+1))
+
 func _events() -> void:
 	var seen := {}
 	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0",
-			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra"]:
+			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra","planks"]:
 		_start(label)
 		for i: int in view.replay.score.steps:
 			var e: Dictionary = rec.log[i]
@@ -208,7 +226,7 @@ func _events() -> void:
 
 func _sweep() -> void:
 	var drawn := 0
-	var cases := ["extra"]
+	var cases := ["extra","planks"]
 	for n: int in range(1,11):
 		cases.append("quiz%d" % n)
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):

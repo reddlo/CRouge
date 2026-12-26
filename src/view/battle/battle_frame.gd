@@ -5,12 +5,14 @@ extends RefCounted
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
-const PIVOT := Vector2(960, 658)
+const PIVOT := Vector2(960, 673)
 const RADIUS := 782.0
 const SEA := 966.0
 const WELL := 213.0
-const RACK := 126.0
-const ITEM_Y := 285.0
+const RACK := 112.0
+const RACK_INSET := 28.0
+const ITEM_Y := 263.0
+const ITEM_HEIGHT := 248.0
 const SEG := 214.0
 const OFF := -999.0
 
@@ -23,6 +25,9 @@ var index: int
 var event: Dictionary = {}
 var phase: float
 var kind: String
+var focus: String = ""
+var action: Dictionary = {}
+var rails: Array[PackedFloat32Array] = []
 var x: Dictionary
 var power: float
 var sea: float
@@ -56,15 +61,37 @@ func setup(replay: Replay, art: Dictionary) -> void:
 static func sign_side(side: int) -> int:
 	return 1 if side == 0 else -1
 
-static func rack_spacing(cells: int) -> float:
-	return minf(138.0, 840.0 / maxi(1, cells))
+func measure_rack(replay: Replay) -> void:
+	rails.clear()
+	for side: int in 2:
+		var cells := clampi(int(replay.sides[side].get("cells",9)),1,9)
+		for card: Dictionary in replay.cards.values():
+			if int(card.side) == side:
+				cells = maxi(cells,int(card.cell)+int(card.cells)-1)
+		var widths := PackedFloat32Array()
+		widths.resize(cells)
+		widths.fill(0.21)
+		for card: Dictionary in replay.cards.values():
+			if int(card.side) != side:
+				continue
+			var count := int(card.cells)
+			for j: int in range(int(card.cell)-1,int(card.cell)-1+count):
+				widths[j] = [0.0,1.20,1.0,0.89][count]
+		var points := PackedFloat32Array([0.0])
+		for w: float in widths:
+			points.append(points[-1]+w)
+		var pitch := minf(186.0,895.0/points[-1])
+		for j: int in points.size():
+			points[j] *= pitch
+		rails.append(points)
 
-static func item_rect(card: Dictionary, cells: int) -> Rect2:
-	var spacing := rack_spacing(cells)
-	var count := int(card.cells)
-	var dx := 38 + (int(card.cell) - 1 + count * 0.5) * spacing
+func item_rect(card: Dictionary) -> Rect2:
+	var rail := rails[int(card.side)]
+	var first := int(card.cell)-1
+	var last := first+int(card.cells)
+	var dx := RACK_INSET + (rail[first]+rail[last])*0.5
 	var pos := Vector2(960 + sign_side(int(card.side)) * dx, ITEM_Y)
-	var size := Vector2(spacing * count - 13, 204)
+	var size := Vector2(rail[last]-rail[first]-7,ITEM_HEIGHT)
 	return Rect2(pos - size * 0.5, size)
 
 static func segment(key: String) -> float:
@@ -119,6 +146,7 @@ func sample(time: float) -> void:
 		phase = 0.68
 	game.seek(score.state_at(sec))
 	state = game.state
+	_focus_action()
 	_transform_board()
 	_arrange_piles()
 	_anticipate()
@@ -157,29 +185,33 @@ func _arrange_piles() -> void:
 	for side: int in 2:
 		for seg: int in range(1,4):
 			var prefix := "%d/%d/" % [side,seg]
-			var widths := {}
-			var w := 0.0
-			for shape: String in ["方","圆","软"]:
-				var key := prefix + shape
-				var n := int(state.weights.get(key,0))
-				if n > 0:
-					widths[key] = block_width(n,shape)
-					w += float(widths[key]) + 8.0
-			var fit := minf(1, (SEG-5) / maxf(w, 1.0))
-			var dx := -w*fit*0.5
-			for key: String in widths:
-				var width := float(widths[key])*fit
-				var height := width * (0.49 if key[4] == "软" else 0.99)
-				if key[4] == "方" and float(widths[key]) > width * 1.26:
-					height = minf(170, float(widths[key]) * float(widths[key]) / width)
-				var cx := segment(key) + sign_side(side) * (dx + width/2 + 4*fit)
-				piles[key] = Rect2(cx-width/2,-height-11,width,height)
-				dx += width+8*fit
+			_segment_piles(prefix,piles)
 			var gas := prefix + "气"
 			var amount := int(state.weights.get(gas,0))
 			if amount > 0:
 				var width := block_width(amount,"气")
 				piles[gas] = Rect2(segment(gas)-width/2,gas_top(gas),width,gas_height(width))
+
+# 预告也用落定后的堆位，两个形状挤在一段时，下砸的块不会横着跳到隔壁。
+func _segment_piles(prefix: String, out: Dictionary, landing: String = "", added: int = 0) -> void:
+	var widths := {}
+	var w := 0.0
+	for shape: String in ["方","圆","软"]:
+		var key := prefix + shape
+		var n := int(state.weights.get(key,0)) + (added if key == landing else 0)
+		if n > 0:
+			widths[key] = block_width(n,shape)
+			w += float(widths[key]) + 8.0
+	var fit := minf(1, (SEG-5) / maxf(w, 1.0))
+	var dx := -w*fit*0.5
+	for key: String in widths:
+		var width := float(widths[key])*fit
+		var height := width * (0.49 if key[4] == "软" else 0.99)
+		if key[4] == "方" and float(widths[key]) > width * 1.26:
+			height = minf(170, float(widths[key]) * float(widths[key]) / width)
+		var cx := segment(key) + sign_side(int(prefix[0])) * (dx + width/2 + 4*fit)
+		out[key] = Rect2(cx-width/2,-height-11,width,height)
+		dx += width+8*fit
 
 func lever_top(key: String) -> float:
 	return 145.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
@@ -215,6 +247,56 @@ func _anticipate() -> void:
 			var e: Dictionary = score.events[i]
 			tilt[e.o] = smoothstep(0.5,0.0,left) * power * signf(angle) * 0.45
 
+func _focus_action() -> void:
+	focus = ""
+	action = {}
+	if not event:
+		return
+	if kind in ["响","应"]:
+		focus = event.s
+		for i: int in range(index+1,score.events.size()):
+			var next: Dictionary = score.events[i]
+			if next.k in ["水","压"]:
+				continue
+			if next.c == index and next.s == focus:
+				action = next
+			break
+	elif kind in ["落","移","减","变","钉","灌","溢","抽","口","白流","加","攒","吞","倒","臂"]:
+		if event.s in items or event.s in game.planks:
+			focus = event.s
+			action = event
+		if kind == "溢":
+			for i: int in range(index-1,-1,-1):
+				var prior: Dictionary = score.events[i]
+				if prior.c != event.c:
+					break
+				if prior.k in ["灌","溢"] and prior.o in items:
+					focus = prior.o
+					break
+
+func has_path() -> bool:
+	return not focus.is_empty() and (kind != "应" or phase>=0.38) and action.get("k","") in [
+		"落","移","减","变","钉","口","灌","溢","抽","白流"]
+
+func drop_path(e: Dictionary) -> PackedVector2Array:
+	var key: String = e.o
+	var x_at := segment(key)
+	var from := anchor(e.s,"open") if e.s in items else Vector2(960+x_at,391)
+	if e.get("x",{}).get("how") == "糊掉下来" and previous("揭"):
+		from = anchor(previous("揭").o,"mouth")
+	if key[4] == "气":
+		return PackedVector2Array([board(Vector2(x_at,238)),board(Vector2(x_at,225)),
+			board(Vector2(x_at,gas_top(key)+36))])
+	var final := piles
+	if sec < score.hits[int(e.i)]:
+		final = {}
+		_segment_piles(key.left(4),final,key,int(e.n))
+	if final.has(key):
+		x_at = final[key].get_center().x
+	var foot := board(Vector2(x_at,-5))
+	var elbow := Vector2(foot.x,from.y+minf(52,absf(from.x-foot.x)*0.6))
+	return PackedVector2Array([from,elbow,foot])
+
 func _update_items() -> void:
 	for ref: String in items:
 		var view: Control = items[ref]
@@ -228,8 +310,9 @@ func _update_items() -> void:
 		var pulse := phase
 		if kind == "应" and int(event.c) >= 0:
 			pulse = clampf((phase-0.38)/0.62,0,1)
-		var active: bool = kind in ["响","应"] and ref == event.s and (kind == "响" or pulse > 0)
-		view.set_pose(float(active), sin(PI*pulse) if active else 0.0, taut)
+		var active := ref == focus
+		var force := 1.2 if kind in ["响","应"] else 0.37
+		view.set_pose(float(active), sin(PI*pulse)*force if active else 0.0, taut)
 		view.set_water(amount / maxf(1.0,cap))
 		view.set_mouth(game.mouth_at(ref))
 		view.set_contents(int(state.belly.get(ref,0)),state.mods.get(ref,{}).size())
@@ -238,7 +321,8 @@ func _update_items() -> void:
 		if state.winner >= 0 and side != state.winner:
 			drop = 26 * power * (1.0 - pow(1.0-phase,3))
 		view.position.y = ITEM_Y - view.size.y/2 + drop
-		view.modulate = Color.WHITE if active or kind not in ["响","落","应"] else Color(0.92,0.92,0.92)
+		view.modulate = Color.WHITE if active or focus.is_empty() else Color(0.89,0.89,0.89)
+		view.z_index = 1 if active else 0
 
 func board(local: Vector2) -> Vector2:
 	return center + local.rotated(angle)
