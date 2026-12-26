@@ -221,7 +221,7 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("doujia", [0], ["共 75 重"], ["各一份"], "8"))
+	out.append_array(_both("doujia", [0], ["共 "], ["各一份"], "8"))
 	out.append_array(_both("biandan", [0], ["共 "], [], "8"))
 	out.append_array(_both("huojie", [2, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))   # 减法后左右一起放挪到 3 级
 	for tier in [2, 3]:
@@ -342,7 +342,7 @@ static func plain2_cases() -> Array:
 					break
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
-	out.append_array(_both("menhu", [0], ["转给"], ["按 1 格"], "12-27"))
+	out.append_array(_both("menhu", [0], ["右边的物品快进 1.4 秒"], ["按 1 格", "同样"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个 22 重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:

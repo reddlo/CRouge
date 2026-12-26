@@ -153,6 +153,8 @@ static func _say(ab: T.Ability, acts: Array, with_on: bool) -> String:
 	part.mod_b = ab.mod_b
 	var row := PhraseT.ability_row(part)
 	var when: String = row["when"]
+	if not row["mod"].is_empty():                      # 每几次一回：时机照正文折（第三轮审查 10）
+		when = PhraseT._mod_when(row, when)
 	row["when"] = ""
 	var body := PhraseT.sentence(row).trim_suffix("。")
 	if with_on and when != "":
@@ -188,7 +190,8 @@ static func _total(c1: T.Compiled, host: T.Ability, act: Dictionary) -> String:
 
 
 static func _same_target(a: Dictionary, b: Dictionary) -> bool:
-	return a.get("who", "") == b.get("who", "") and a.get("pile", {}) == b.get("pile", {}) and a.get("seg", "") == b.get("seg", "")
+	return a.get("who", "") == b.get("who", "") and a.get("pile", {}) == b.get("pile", {}) and a.get("seg", "") == b.get("seg", "") \
+		and a.get("side", "") == b.get("side", "")      # 挪对方的和挪我方的不合计（第三轮审查 11）
 
 
 ## ★ 行一个括号只写一个限制，多的拆成单独一句：「减速 5 秒（多出的变成泥巴放下）。是圆球时才生效」。

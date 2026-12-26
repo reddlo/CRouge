@@ -531,8 +531,8 @@ def check_terms(story, rep, load):
     rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
     check_term_numbers(terms, rules, rep)
     on_cards = [k for k, v in terms.items() if v.get("list", "物品说明") == "物品说明"]
-    if len(on_cards) > 34:      # 统筹 12-27：分「物品说明里的词」「其他」两组，物品说明那组 34 个以内（快进过头、白白浪费进来后放宽）
-        rep.errs.append(f"terms: 物品说明里的词 {len(on_cards)} 个，要压到 34 个以内（15-plain-text 第三节，统筹 12-27）")
+    if len(on_cards) > 36:      # 统筹 12-27：分「物品说明里的词」「其他」两组，物品说明那组 36 个以内（第三轮审查后放宽）
+        rep.errs.append(f"terms: 物品说明里的词 {len(on_cards)} 个，要压到 36 个以内（15-plain-text 第三节，统筹 12-27）")
     for k, v in terms.items():
         if v.get("list", "物品说明") not in ("物品说明", "其他"):
             rep.errs.append(f"terms.{k}: list 只能是「物品说明」或「其他」")

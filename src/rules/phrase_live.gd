@@ -215,9 +215,13 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
 			if act.has("per") and act.has("k10") and static_per:   # 按金币快进的：主句写现在的秒数，加成那句照留
 				lv = {"n": b.amount(u, act, null, pct), "resolved": true, "per_now": _per_now(b, u, act, pct)}
-			lv["cells"] = _cells(b.items_of(u, act.get("who", "out")))
+			var to: Array = b.items_of(u, act.get("who", "out"))
 			if kind == "drain":
+				to = to.slice(0, 1)                        # 抽来的只灌给头一件
 				lv["from_cells"] = _cells(b.items_of(u, act.get("from", "front")))
+			lv["cells"] = _cells(to)
+			if not act.get("who", "out") in DYNAMIC_WHO and not to.is_empty():
+				lv["dist"] = to.map(func(x): return [_steps(u, x), int(x.c.cells)])   # 每件隔几步、几格：按路上漏的折到手秒数
 			return lv
 		"open", "speed":
 			var who := b.items_of(u, act.get("who", "out" if kind == "open" else "self"))
@@ -249,6 +253,13 @@ static func _per_now(b: Core, u: T.Unit, act: Dictionary, pct: int) -> int:
 	var plain := act.duplicate()
 	plain.erase("per")
 	return b.amount(u, act, null, pct) - b.amount(u, plain, null, pct)
+
+
+## 水从 u 走到 x 要几步（和 b_water.pour 一样：紧挨着 1 步，中间每空一格多 1 步）。
+static func _steps(u: T.Unit, x: T.Unit) -> int:
+	if x == u:
+		return 0
+	return x.cell - u.last_cell if x.cell > u.cell else u.cell - x.last_cell
 
 
 ## 几件物品的格数：一样大就是那个数，大小不一是 -1，没有是 0（按 1 格算）。
