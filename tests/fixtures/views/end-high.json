@@ -1,30 +1,32 @@
 {
  "phase": "end",
  "top": {
-  "day": 5,
+  "day": 4,
   "step": 3,
   "steps": 3,
-  "money": 24,
+  "money": 7,
+  "spendable": 7,
+  "spent_today": 2,
   "high": 3,
   "high_max": 3,
   "sky": 1.0,
   "tonight": {
-   "name": "先押着",
+   "name": "沾光",
    "kind": "住户",
    "hint": "顶"
   },
   "handle": "plain",
   "rank": 0,
   "fams": [
+   "滚",
+   "摞",
    "溢",
-   "粘",
-   "晃",
-   "攒"
+   "憋"
   ],
-  "fam5": "摞"
+  "fam5": "顶"
  },
  "shelf": {
-  "cells": 9,
+  "cells": 8,
   "items": [
    {
     "uid": 1,
@@ -42,21 +44,22 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
      "kind": "托付",
-     "name": "多出来的一粒",
-     "id": "duoyili"
+     "name": "一块占座的布",
+     "id": "zhanzuobu"
     },
     "dents": [
      {
@@ -66,10 +69,10 @@
       "with": ""
      },
      {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "zhugao"
+      "id": "rang",
+      "name": "让",
+      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
+      "with": "dingmengang"
      }
     ],
     "patched": {
@@ -85,109 +88,49 @@
    },
    {
     "uid": 2,
-    "id": "zhugao",
-    "name": "竹篙",
-    "cells": 1,
-    "cell": 2,
-    "tier": 1,
-    "tier_name": "厚",
-    "tags": [
-     "尖"
-    ],
-    "secs": 6,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "往里推 81",
-      "to": "对面中段或梢段一堆",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 3,
-     "text": "近段的也推，能推过垫子",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [
-     {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "gundan"
-     },
-     {
-      "id": "rang",
-      "name": "让",
-      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "tianpeng"
-     }
-    ],
-    "patched": {
-     "mouth": "外耳",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "tianpeng",
-    "name": "漏雨的棚",
+    "id": "dingmengang",
+    "name": "顶门杠",
     "cells": 2,
-    "cell": 3,
+    "cell": 2,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方"
     ],
     "secs": 6,
-    "fam": "溢",
+    "fam": "顶",
     "lines": [
      {
       "on": "接满",
-      "do": "落方 52",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "己方有水白流",
-      "do": "落方 37",
-      "to": "正下方",
+      "do": "往里推 271",
+      "to": "对面一堆",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
-     "text": "接住的那份直接落在梢段",
+     "text": "顶到近段还不停，顶过垫子就归我",
      "on": false
     },
-    "flavor": "",
+    "flavor": "顶住了就不让。",
     "belly": {
-     "kind": "空",
-     "name": ""
+     "kind": "托付",
+     "name": "一张垫背",
+     "id": "dianbei"
     },
     "dents": [
      {
       "id": "rang",
       "name": "让",
       "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "zhugao"
+      "with": "gundan"
      },
      {
-      "id": "rang",
-      "name": "让",
-      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "ruanshizi"
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "jiuzhangben"
      }
     ],
     "patched": {
@@ -202,44 +145,187 @@
     "dead": false
    },
    {
-    "uid": 4,
-    "id": "ruanshizi",
-    "name": "软柿子",
-    "cells": 1,
-    "cell": 5,
-    "tier": 1,
-    "tier_name": "厚",
+    "uid": 3,
+    "id": "jiuzhangben",
+    "name": "旧账本",
+    "cells": 2,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
-     "软",
-     "招"
+     "方"
     ],
-    "secs": 5,
-    "fam": "粘",
+    "secs": 7,
+    "fam": "攒",
     "lines": [
      {
       "on": "接满",
-      "do": "落软 17",
+      "do": "落方 37",
       "to": "正下方",
       "limit": ""
      }
     ],
-    "star": {
-     "tier": 3,
-     "text": "被糊一次，下一块翻倍地重",
-     "on": false
-    },
-    "flavor": "",
+    "day_line": "",
+    "star": null,
+    "flavor": "记着，就是有。",
     "belly": {
      "kind": "空",
      "name": ""
     },
     "dents": [
      {
-      "id": "rang",
-      "name": "让",
-      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "tianpeng"
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
      },
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "dingmengang"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 5,
+    "id": "haimian",
+    "name": "海绵",
+    "cells": 1,
+    "cell": 6,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "软"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "有水流进来",
+      "do": "攒 9",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落软 10，肚里攒的全倒出来，落成软",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "挤出来的落在梢段",
+     "on": false
+    },
+    "flavor": "多少都喝得下。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 6,
+    "id": "jianghu",
+    "name": "浆糊",
+    "cells": 1,
+    "cell": 7,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "软"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "糊口 4 秒",
+      "to": "正对面那件",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "正对面被糊着的时候，每两秒这边落一点软",
+     "on": false
+    },
+    "flavor": "贴上就别想走。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 7,
+    "id": "qidou",
+    "name": "气兜",
+    "cells": 1,
+    "cell": 8,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "气"
+    ],
+    "secs": 5,
+    "fam": "顶",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "顶气 31",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "对面板底的气破了",
+      "do": "顶气 12",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": null,
+    "flavor": "礼轻，面子重。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
      {
       "id": "aishu",
       "name": "挨数",
@@ -252,8 +338,8 @@
      "bottom": "",
      "lining": ""
     },
-    "price": 5,
-    "sell": 2,
+    "price": 3,
+    "sell": 1,
     "twin": false,
     "bench": false,
     "dead": false
@@ -261,32 +347,68 @@
   ],
   "planks": [
    {
-    "id": "yaban",
-    "name": "压扁板",
-    "text": "每两秒，对面这一段的圆块被压扁一截，成了方的。",
-    "seg": 1
+    "id": "buban",
+    "name": "补板",
+    "text": "己方的圆块滚过垫子丢给对面，这一段补一块方的。",
+    "seg": 3
    }
   ]
  },
  "bag": {
   "cells": 5,
-  "items": [],
-  "loose": [
+  "items": [
    {
-    "i": 0,
-    "id": "d12",
-    "name": "耙底",
-    "slot": "bottom",
-    "text": "把别段同形的块归到己方最重那堆，再落方。"
-   },
-   {
-    "i": 1,
-    "id": "c17",
-    "name": "随衬",
-    "slot": "lining",
-    "text": "它落的块，形状随外侧邻居。"
+    "uid": 4,
+    "id": "chaihuoduo",
+    "name": "柴火垛",
+    "cells": 3,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 9,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 166",
+      "to": "己方最重那堆",
+      "limit": ""
+     },
+     {
+      "on": "接满，若己方最重一堆有离水值一半高",
+      "do": "裂开 181",
+      "to": "己方一堆",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 3,
+     "text": "塌下来的都钉住",
+     "on": false
+    },
+    "flavor": "再添一捆试试。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 7,
+    "sell": 3,
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
   ],
+  "loose": [],
   "loose_max": 6
  },
  "body": {
@@ -310,11 +432,11 @@
   "choices": [],
   "done": false,
   "stats": {
-   "nights_won": 2,
+   "nights_won": 1,
    "nights_lost": 3,
-   "money_spent": 19,
+   "money_spent": 25,
    "delivered": 0,
-   "day": 5
+   "day": 4
   }
  },
  "can": [

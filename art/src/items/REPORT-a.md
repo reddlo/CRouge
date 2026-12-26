@@ -19,3 +19,4 @@ py -3 -B art/src/items/line_a.py check a-01
 | [a-03](sheets/a-03/sheet.png) | [剪影](sheets/a-03/silhouettes.png) | 12 | 80.20% | 抹布、糖稀和刷子类易读成日常工具。重刻拧布、刷柄、挑糖拉丝，松枝添针，面团露出擀面杖，胶泥与粘竿各重排碎块。 |
 | [a-02](sheets/a-02/sheet.png) | [剪影](sheets/a-02/silhouettes.png) | 12 | 79.62% | 同步改号，数量不重复计入。原垫脚石归顶族，A 线另刻垒石，秤杆改用 chengganzi 并补导入配置。这批不重复盲认。 |
 | [a-04](sheets/a-04/sheet.png) | [剪影](sheets/a-04/silhouettes.png) | 12 | 75.14% | 盾牌、香蕉皮和锯子辨出。鞋被看成铲子，不倒翁像葫芦。补鞋口、摇摆支点和撞门木的链环，另修补丁、胶锅、锅巴和墙砖。 |
+| [a-05](sheets/a-05/sheet.png) | [剪影](sheets/a-05/silhouettes.png) | 12 | 84.68% | 摇椅、陀螺和吊桶辨出，木夯像路标，瘪锅像牛角，拔河绳像糖果。重排四柄与铁脚，瘪锅改一只长耳，绳端留握圈，另调秤砣、碗座、木签、水囊、秋千和铲沿。 |

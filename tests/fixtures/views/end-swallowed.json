@@ -4,8 +4,10 @@
   "day": 8,
   "step": 3,
   "steps": 3,
-  "money": 38,
-  "high": 1,
+  "money": 35,
+  "spendable": 35,
+  "spent_today": 0,
+  "high": 0,
   "high_max": 3,
   "sky": 1.0,
   "tonight": {
@@ -16,12 +18,12 @@
   "handle": "plain",
   "rank": 0,
   "fams": [
-   "粘",
-   "套",
-   "晃",
-   "顶"
+   "滚",
+   "摞",
+   "溢",
+   "憋"
   ],
-  "fam5": "捞"
+  "fam5": "顶"
  },
  "shelf": {
   "cells": 9,
@@ -32,8 +34,8 @@
     "name": "滚蛋",
     "cells": 1,
     "cell": 1,
-    "tier": 1,
-    "tier_name": "厚",
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
      "圆"
     ],
@@ -42,160 +44,29 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 20",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
      "kind": "长死",
-     "name": "一碗隔夜雨",
-     "id": "geyeyu"
-    },
-    "dents": [
-     {
-      "id": "shu",
-      "name": "熟",
-      "text": "和那位挨满三晚。挨着它时，接满快一点（几位熟人也只算一份）。",
-      "with": "niwanzi"
-     }
-    ],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": true
-   },
-   {
-    "uid": 2,
-    "id": "niwanzi",
-    "name": "泥丸子",
-    "cells": 2,
-    "cell": 2,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "圆"
-    ],
-    "secs": 5,
-    "fam": "滚",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落圆 49",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "己方圆块滚过一段",
-      "do": "那堆再裹 14",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 3,
-     "text": "裹过的那堆钉住，不再滚丢",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "套",
-     "name": "漏气皮球",
-     "id": "louqiqiu"
-    },
-    "dents": [
-     {
-      "id": "aishu",
-      "name": "挨数",
-      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
-      "with": ""
-     },
-     {
-      "id": "shu",
-      "name": "熟",
-      "text": "和那位挨满三晚。挨着它时，接满快一点（几位熟人也只算一份）。",
-      "with": "gundan"
-     },
-     {
-      "id": "daixiao",
-      "name": "带小",
-      "text": "每响一次，旁边多落一小份，落在里侧那段。",
-      "with": ""
-     }
-    ],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "budaoweng",
-    "name": "不倒翁",
-    "cells": 2,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "圆"
-    ],
-    "secs": 7,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落圆 55",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "板子放平",
-      "do": "落方 21",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "板子往哪边歪都算",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "套",
-     "name": "澡盆塞子",
-     "id": "zaopensai"
+     "name": "半块旧门槛",
+     "id": "menkanban"
     },
     "dents": [
      {
       "id": "nian",
       "name": "念",
       "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "niwanzi"
-     },
-     {
-      "id": "rang",
-      "name": "让",
-      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "qiaomenzhuan"
+      "with": "menhulu"
      }
     ],
     "patched": {
@@ -203,167 +74,52 @@
      "bottom": "",
      "lining": ""
     },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 15,
-    "id": "qiangtoucao",
-    "name": "墙头草",
-    "cells": 1,
-    "cell": 6,
-    "tier": 2,
-    "tier_name": "实",
-    "tags": [
-     "方",
-     "圆",
-     "气"
-    ],
-    "secs": 4,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满，若己方低着",
-      "do": "落圆 33",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "接满，若板子平着",
-      "do": "落方 24",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "接满，若己方高着",
-      "do": "顶气 27",
-      "to": "最重一堆那一段",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 1,
-     "text": "板子一放平，再落一块方，每场三次",
-     "on": true
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 10,
-    "sell": 5,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 7,
-    "id": "qiangtoucao",
-    "name": "墙头草",
-    "cells": 1,
-    "cell": 7,
-    "tier": 1,
-    "tier_name": "厚",
-    "tags": [
-     "方",
-     "圆",
-     "气"
-    ],
-    "secs": 4,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满，若己方低着",
-      "do": "落圆 21",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "接满，若板子平着",
-      "do": "落方 16",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "接满，若己方高着",
-      "do": "顶气 18",
-      "to": "最重一堆那一段",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 1,
-     "text": "板子一放平，再落一块方，每场三次",
-     "on": true
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "长死",
-     "name": "一张垫背",
-     "id": "dianbei"
-    },
-    "dents": [
-     {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "xiguan"
-     },
-     {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "qiaomenzhuan"
-     }
-    ],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 5,
-    "sell": 2,
+    "price": 3,
+    "sell": 1,
     "twin": false,
     "bench": false,
     "dead": true
    },
    {
     "uid": 9,
-    "id": "xiguan",
-    "name": "吸管",
+    "id": "menhulu",
+    "name": "闷葫芦",
     "cells": 1,
-    "cell": 8,
+    "cell": 2,
     "tier": 1,
     "tier_name": "厚",
     "tags": [
-     "嘴"
+     "盖"
     ],
-    "secs": 5,
-    "fam": "捞",
+    "secs": 6,
+    "fam": "憋",
     "lines": [
      {
+      "on": "开场",
+      "do": "吞掉 173",
+      "to": "己方近段一堆方",
+      "limit": ""
+     },
+     {
+      "on": "数对面第二声",
+      "do": "肚里攒的全倒出来，落成方",
+      "to": "梢段",
+      "limit": "每场 1 次"
+     },
+     {
       "on": "接满",
-      "do": "抽走 2 杯",
-      "to": "外侧邻居",
+      "do": "落方 54",
+      "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
-     "text": "改吸对面最满的那件",
+     "text": "开场改揣对面近段的钱块",
      "on": false
     },
-    "flavor": "",
+    "flavor": "闷声的才攒得住。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -373,13 +129,13 @@
       "id": "nian",
       "name": "念",
       "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "qiangtoucao"
+      "with": "gundan"
      },
      {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "gundan"
+      "id": "rang",
+      "name": "让",
+      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
+      "with": "taohe"
      }
     ],
     "patched": {
@@ -394,32 +150,210 @@
     "dead": false
    },
    {
-    "uid": 12,
-    "id": "gundan",
-    "name": "滚蛋",
-    "cells": 1,
-    "cell": 9,
-    "tier": 0,
-    "tier_name": "薄",
+    "uid": 10,
+    "id": "taohe",
+    "name": "套盒",
+    "cells": 2,
+    "cell": 3,
+    "tier": 2,
+    "tier_name": "实",
     "tags": [
-     "圆"
+     "方",
+     "容"
     ],
-    "secs": 3,
-    "fam": "滚",
+    "secs": 6,
+    "fam": "套",
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落方 100",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
+    "star": null,
+    "flavor": "最小的那个说了算。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "rang",
+      "name": "让",
+      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
+      "with": "menhulu"
+     },
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "changbinggou"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": "沿衬"
+    },
+    "price": 16,
+    "sell": 8,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 4,
+    "id": "changbinggou",
+    "name": "长柄钩",
+    "cells": 2,
+    "cell": 5,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 43",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "己方有块掉进水里",
+      "do": "落方 35",
+      "to": "己方最重那堆",
+      "limit": ""
+     }
+    ],
+    "day_line": "白天：这一晚己方每掉下水 40 分量，明早折一块钱，至多 3 块",
     "star": {
      "tier": 2,
-     "text": "己方低着时，直接落在外一段",
+     "text": "钩回来的钉住",
      "on": false
     },
-    "flavor": "",
+    "flavor": "掉下去的，还能钩回来。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "rang",
+      "name": "让",
+      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
+      "with": "tangxitan"
+     },
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "taohe"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 8,
+    "id": "tangxitan",
+    "name": "糖稀坛",
+    "cells": 1,
+    "cell": 7,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "软",
+     "盖"
+    ],
+    "secs": 6,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落软 28，肚里攒的全倒出来，落成软",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "自己的口被糊",
+      "do": "攒 20",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "被糊住时改成：把糊它的那件糊回去",
+     "on": false
+    },
+    "flavor": "越糊越甜。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "rang",
+      "name": "让",
+      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
+      "with": "changbinggou"
+     },
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "zhuankuang"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 7,
+    "id": "zhuankuang",
+    "name": "砖筐",
+    "cells": 1,
+    "cell": 8,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 15，把己方那堆没钉的至多 1 捎到自己这一段",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": null,
+    "flavor": "码得越高，背得越多。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -429,7 +363,13 @@
       "id": "nian",
       "name": "念",
       "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "xiguan"
+      "with": "tangxitan"
+     },
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "shaohuidai"
      }
     ],
     "patched": {
@@ -442,20 +382,79 @@
     "twin": false,
     "bench": false,
     "dead": false
+   },
+   {
+    "uid": 12,
+    "id": "shaohuidai",
+    "name": "捎回袋",
+    "cells": 1,
+    "cell": 9,
+    "tier": 2,
+    "tier_name": "实",
+    "tags": [
+     "圆"
+    ],
+    "secs": 6,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "有圆块滚过垫子去对面",
+      "do": "攒 80",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满，若肚里攒着东西",
+      "do": "肚里攒的全倒出来，落成圆",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落圆 53",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": null,
+    "flavor": "滚过去的，捎回来。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "nian",
+      "name": "念",
+      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
+      "with": "zhuankuang"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 10,
+    "sell": 5,
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
   ],
   "planks": [
    {
-    "id": "chaoban",
-    "name": "潮板",
-    "text": "水面每涨一截，这一段最重那堆泡胀，钉住一截。",
+    "id": "buban",
+    "name": "补板",
+    "text": "己方的圆块滚过垫子丢给对面，这一段补一块方的。",
     "seg": 2
    },
    {
-    "id": "fengban",
-    "name": "缝板",
-    "text": "垫子给对面每数一声，对面这一段四秒内少算一臂（有上限）。",
-    "seg": 1
+    "id": "chenban",
+    "name": "沉底板",
+    "text": "水面涨的头两截，对面这一段最重那堆被吸进板缝一截，算没了。",
+    "seg": 3
    }
   ]
  },
@@ -464,31 +463,38 @@
   "items": [
    {
     "uid": 5,
-    "id": "shangqiangni",
-    "name": "上墙泥",
+    "id": "tizi",
+    "name": "梯子",
     "cells": 2,
     "cell": 0,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
-     "软"
+     "方"
     ],
-    "secs": 6,
-    "fam": "粘",
+    "secs": 7,
+    "fam": "摞",
     "lines": [
      {
+      "on": "开场",
+      "do": "它以后落块都摞到己方最重那一堆上",
+      "to": "两侧邻居",
+      "limit": ""
+     },
+     {
       "on": "接满",
-      "do": "糊口 5 秒，落软 33",
-      "to": "对面最快的两件",
+      "do": "落方 94",
+      "to": "己方最重那堆",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
-     "text": "糊住三件",
+     "text": "外侧的全都摞上去",
      "on": false
     },
-    "flavor": "",
+    "flavor": "都往高处去。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -507,31 +513,82 @@
    },
    {
     "uid": 6,
-    "id": "tiegongji",
-    "name": "铁公鸡",
-    "cells": 2,
+    "id": "chengganzi",
+    "name": "秤杆",
+    "cells": 1,
     "cell": 0,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方"
     ],
-    "secs": 5,
-    "fam": "攒",
+    "secs": 6,
+    "fam": "摞",
     "lines": [
      {
-      "on": "接满",
-      "do": "落方 30",
-      "to": "正下方",
+      "on": "每两秒",
+      "do": "多算一臂，至多 93",
+      "to": "最重一堆那一段",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
-     "tier": 1,
-     "text": "每天头一次重看免费（白天的事）",
+     "tier": 2,
+     "text": "倒过来称：每两秒让对面最重那一段少算一臂",
      "on": false
     },
-    "flavor": "",
+    "flavor": "最沉的那头说了算。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "dagetan",
+    "name": "打嗝坛",
+    "cells": 2,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "气"
+    ],
+    "secs": 6,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "攒 58",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "顶气 48，肚里攒的全倒出来，落成方",
+      "to": "梢段",
+      "limit": "每 3 次一回"
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "嗝出来的气改顶对面最重一堆",
+     "on": false
+    },
+    "flavor": "嗝。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -550,28 +607,38 @@
    },
    {
     "uid": 11,
-    "id": "yancaitan",
-    "name": "腌菜坛",
+    "id": "tianpeng",
+    "name": "檐下缸",
     "cells": 2,
     "cell": 0,
     "tier": 1,
     "tier_name": "厚",
     "tags": [
-     "软",
-     "盖"
+     "方"
     ],
-    "secs": 9,
-    "fam": "捎",
+    "secs": 6,
+    "fam": "溢",
     "lines": [
      {
       "on": "接满",
-      "do": "落软 79",
+      "do": "落方 74",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "己方有水白流",
+      "do": "落方 53",
       "to": "正下方",
       "limit": ""
      }
     ],
-    "star": null,
-    "flavor": "",
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "接住的那份直接落在梢段",
+     "on": false
+    },
+    "flavor": "从不自己接，光等人漏。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -589,13 +656,13 @@
     "dead": false
    },
    {
-    "uid": 8,
-    "id": "qiaomenzhuan",
-    "name": "敲门砖",
+    "uid": 13,
+    "id": "zhuankuang",
+    "name": "砖筐",
     "cells": 1,
     "cell": 0,
-    "tier": 0,
-    "tier_name": "薄",
+    "tier": 1,
+    "tier_name": "厚",
     "tags": [
      "方"
     ],
@@ -603,55 +670,41 @@
     "fam": "摞",
     "lines": [
      {
-      "on": "开场",
-      "do": "落方 18",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
       "on": "接满",
-      "do": "落方 16",
+      "do": "落方 24，把己方那堆没钉的至多 1 捎到自己这一段",
       "to": "正下方",
       "limit": ""
      }
     ],
-    "star": {
-     "tier": 2,
-     "text": "开场那块落在梢段",
-     "on": false
-    },
-    "flavor": "",
+    "day_line": "",
+    "star": null,
+    "flavor": "码得越高，背得越多。",
     "belly": {
      "kind": "空",
      "name": ""
     },
-    "dents": [
-     {
-      "id": "rang",
-      "name": "让",
-      "text": "一大一小挨满三晚。挨着时，大的替小的挨（算有招），小的口子糊不上。",
-      "with": "budaoweng"
-     },
-     {
-      "id": "nian",
-      "name": "念",
-      "text": "挨满三晚又分开了。分开时，它带着那位主效果的头一个动作，两成力。",
-      "with": "qiangtoucao"
-     }
-    ],
+    "dents": [],
     "patched": {
      "mouth": "",
      "bottom": "",
      "lining": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 5,
+    "sell": 2,
     "twin": false,
     "bench": false,
     "dead": false
    }
   ],
-  "loose": [],
+  "loose": [
+   {
+    "i": 0,
+    "id": "c17",
+    "name": "随衬",
+    "slot": "lining",
+    "text": "它落的块，形状随外侧邻居。"
+   }
+  ],
   "loose_max": 6
  },
  "body": {
@@ -675,10 +728,10 @@
   "choices": [],
   "done": true,
   "stats": {
-   "nights_won": 7,
-   "nights_lost": 1,
-   "money_spent": 59,
-   "delivered": 1,
+   "nights_won": 8,
+   "nights_lost": 0,
+   "money_spent": 57,
+   "delivered": 0,
    "day": 8
   }
  },

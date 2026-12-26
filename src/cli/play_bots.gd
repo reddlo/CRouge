@@ -10,6 +10,7 @@ var problems: Array = []
 var rows: Array = []
 var verbose := false
 var fail_kinds := {}
+var run_no := 1  # --run 2 让自动玩家打第二局（全开），默认第一局
 
 
 func _init() -> void:
@@ -20,6 +21,7 @@ func _init() -> void:
 	var rank := int(a.get("rank", 0))
 	var quiet := a.has("quiet")
 	verbose = a.has("verbose")
+	run_no = int(a.get("run", 1))
 	for b in bots:
 		for k in runs:
 			var row := play(str(b), seed0 + k, rank)
@@ -53,7 +55,7 @@ func _args() -> Dictionary:
 func play(bot: String, seed: int, rank: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7919 + bot.hash()
-	var s := RunFlow.new_run(seed, "plain", rank, {})
+	var s := RunFlow.new_run(seed, "plain", rank, {"runs": run_no - 1})
 	var row := {"bot": bot, "seed": seed, "acts": 0, "fails": 0, "day": 0, "high": 0, "ending": "", "money_max": 0,
 		"spent": 0, "bought": 0, "wins": 0, "wild_wins": 0, "wilds": 0, "items": 0, "tiers": 0, "rerolls": 0, "nights": []}
 	var phase_streak := 0
@@ -89,7 +91,7 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 	row["day"] = int(s["day"])
 	row["high"] = int(s["high"])
 	row["ending"] = str(s["now"].get("ending", "")) if str(s["phase"]) == "end" else "没完"
-	row["spent"] = int(s.get("spent", 0))
+	row["spent"] = int(s.get("spent_total", 0))
 	var u: Dictionary = row.get("sys", {})
 	u["deliver"] = int(s.get("delivered", 0))
 	u["accepted"] = s["quests"].size() + int(s.get("delivered", 0))

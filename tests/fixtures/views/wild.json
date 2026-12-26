@@ -1,30 +1,32 @@
 {
  "phase": "wild",
  "top": {
-  "day": 2,
+  "day": 1,
   "step": 3,
   "steps": 3,
-  "money": 15,
-  "high": 1,
+  "money": 1,
+  "spendable": 1,
+  "spent_today": 9,
+  "high": 0,
   "high_max": 3,
   "sky": 0.5,
   "tonight": {
-   "name": "撑着",
+   "name": "先押着",
    "kind": "住户",
-   "hint": "摞"
+   "hint": "滚"
   },
   "handle": "plain",
   "rank": 0,
   "fams": [
+   "滚",
+   "摞",
    "溢",
-   "粘",
-   "晃",
-   "攒"
+   "憋"
   ],
   "fam5": ""
  },
  "shelf": {
-  "cells": 6,
+  "cells": 5,
   "items": [
    {
     "uid": 1,
@@ -42,29 +44,157 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
      "kind": "空",
      "name": ""
     },
-    "dents": [
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "changduantui",
+    "name": "长短腿",
+    "cells": 1,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "滚",
+    "lines": [
      {
-      "id": "aishu",
-      "name": "挨数",
-      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
-      "with": ""
+      "on": "每两秒",
+      "do": "己方圆块往外挪一段，至多 31（梢段不动）；side 写 opp 是对面圆块往里挪",
+      "to": "自己",
+      "limit": ""
      }
     ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "也挪对面的：对面的圆块每两秒往里挪一段",
+     "on": false
+    },
+    "flavor": "坐上去就知道往哪边去。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "changbingyao",
+    "name": "长柄舀",
+    "cells": 1,
+    "cell": 3,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "嘴"
+    ],
+    "secs": 5,
+    "fam": "溢",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "照做它的动作，80% 力道",
+      "to": "己方最满的",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": null,
+    "flavor": "哪缸满舀哪缸。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 4,
+    "id": "sifangqian",
+    "name": "私房钱",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "盖"
+    ],
+    "secs": 6,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "攒 18",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "己方变高",
+      "do": "肚里攒的全倒出来，落成方",
+      "to": "梢段",
+      "limit": "每场 1 次"
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "改成对面数第一声就倒，倒在中段，每场两次",
+     "on": false
+    },
+    "flavor": "谁都不知道。——谁都知道。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
     "patched": {
      "mouth": "",
      "bottom": "",
@@ -77,14 +207,7 @@
     "dead": false
    }
   ],
-  "planks": [
-   {
-    "id": "chouban",
-    "name": "抽板",
-    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
-    "seg": 1
-   }
-  ]
+  "planks": []
  },
  "bag": {
   "cells": 5,
@@ -96,43 +219,45 @@
   "options": [
    {
     "i": 2,
-    "name": "一只浮漂",
-    "line": "沉一下，浮一下，没个准。",
+    "name": "吃撑了的鹈鹕",
+    "line": "嘴里含着一口，不咽也不吐。",
     "shelf": [
      {
       "uid": 0,
-      "id": "jiushengquan",
-      "name": "救生圈",
-      "cells": 2,
+      "id": "shaohuidai",
+      "name": "捎回袋",
+      "cells": 1,
       "cell": 1,
       "tier": 0,
       "tier_name": "薄",
       "tags": [
-       "气",
-       "方"
+       "圆"
       ],
       "secs": 6,
-      "fam": "顶",
+      "fam": "滚",
       "lines": [
        {
-        "on": "接满",
-        "do": "顶气 8，攒 80",
+        "on": "有圆块滚过垫子去对面",
+        "do": "攒 34",
+        "to": "自己",
+        "limit": ""
+       },
+       {
+        "on": "接满，若肚里攒着东西",
+        "do": "肚里攒的全倒出来，落成圆",
         "to": "正下方",
         "limit": ""
        },
        {
-        "on": "数对面第二声",
-        "do": "戳破气，肚里攒的全倒出来，落成方",
-        "to": "自己",
-        "limit": "每场 2 次"
+        "on": "接满",
+        "do": "落圆 23",
+        "to": "正下方",
+        "limit": ""
        }
       ],
-      "star": {
-       "tier": 2,
-       "text": "对面数第一声就戳",
-       "on": false
-      },
-      "flavor": "",
+      "day_line": "",
+      "star": null,
+      "flavor": "滚过去的，捎回来。",
       "belly": {
        "kind": "空",
        "name": ""
@@ -143,37 +268,38 @@
        "bottom": "",
        "lining": ""
       },
-      "price": 5,
-      "sell": 2,
+      "price": 3,
+      "sell": 1,
       "twin": false
      },
      {
       "uid": 0,
-      "id": "louqiqiu",
-      "name": "漏气皮球",
+      "id": "shuipiao",
+      "name": "水瓢",
       "cells": 1,
-      "cell": 3,
+      "cell": 2,
       "tier": 0,
       "tier_name": "薄",
       "tags": [
-       "气"
+       "嘴"
       ],
-      "secs": 4,
-      "fam": "顶",
+      "secs": 5,
+      "fam": "溢",
       "lines": [
        {
         "on": "接满",
-        "do": "顶气 16",
-        "to": "梢段",
+        "do": "灌 4 杯",
+        "to": "己方最满的",
         "limit": ""
        }
       ],
+      "day_line": "",
       "star": {
        "tier": 2,
-       "text": "改成顶对面最重一堆",
+       "text": "改灌最慢的那件，再给它加快",
        "on": false
       },
-      "flavor": "",
+      "flavor": "舀别家的，从不问。",
       "belly": {
        "kind": "空",
        "name": ""
@@ -192,38 +318,29 @@
     "loot": [
      {
       "uid": 0,
-      "id": "jiushengquan",
-      "name": "救生圈",
+      "id": "taohe",
+      "name": "套盒",
       "cells": 2,
       "cell": 0,
-      "tier": 2,
-      "tier_name": "实",
+      "tier": 1,
+      "tier_name": "厚",
       "tags": [
-       "气",
-       "方"
+       "方",
+       "容"
       ],
       "secs": 6,
-      "fam": "顶",
+      "fam": "套",
       "lines": [
        {
         "on": "接满",
-        "do": "顶气 17，攒 155",
+        "do": "落方 66",
         "to": "正下方",
         "limit": ""
-       },
-       {
-        "on": "数对面第一声",
-        "do": "戳破气，肚里攒的全倒出来，落成方",
-        "to": "自己",
-        "limit": "每场 2 次"
        }
       ],
-      "star": {
-       "tier": 2,
-       "text": "对面数第一声就戳",
-       "on": true
-      },
-      "flavor": "",
+      "day_line": "",
+      "star": null,
+      "flavor": "最小的那个说了算。",
       "belly": {
        "kind": "空",
        "name": ""
@@ -234,8 +351,8 @@
        "bottom": "",
        "lining": ""
       },
-      "price": 16,
-      "sell": 8,
+      "price": 9,
+      "sell": 4,
       "twin": false
      }
     ],
@@ -248,7 +365,6 @@
   "leave",
   "move",
   "bag",
-  "sell",
-  "merge"
+  "sell"
  ]
 }

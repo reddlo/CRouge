@@ -1,0 +1,92 @@
+extends RefCounted
+## 三张原画共用同一坐标。只拉天的纵向、平移水面，板和岸不随进度动。
+const DIR := "res://assets/art/scenes/"
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const DEFAULTS := {
+	"晒两天":"晒场","一肚子":"晒场","响得很":"晒场","隔代":"晒场","撑着":"水口","拿着呢":"水口",
+	"漏网":"板缝","别晃":"板缝","两片":"板缝","封口":"封口家"
+}
+static var table: Dictionary = {}
+static var cache: Dictionary = {}
+var key: String
+var depth: float
+var start: float
+var goal: float
+var progress: float = 1.0
+
+func setup(view: Dictionary, motion: int) -> void:
+	if table.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR+"meta.json"))
+		if not data is Dictionary or not data.get("scenes") is Dictionary:
+			push_error(DIR+"meta.json 缺 scenes")
+			return
+		table = data.scenes
+	var top: Dictionary = view.top
+	var b: Dictionary = view.body
+	var loc: Dictionary = b.get("foe",b)
+	var place: String = b.get("place",view.get("place",top.get("place",loc.get("place",""))))
+	if place == "" and view.phase == "map":
+		place = b.options[0].get("place","")
+	if place == "":
+		place = DEFAULTS.get(loc.get("who",loc.get("name","")),"当中")
+	var next: float = clampf(float(top.get("sky",0)),0,1)
+	var late: bool = b.get("late",top.get("late",next >= 0.55))
+	var new_key: String = lookup(place,late)
+	if key == new_key and goal == next and motion > 0:
+		return
+	start = depth if key != "" and depth < next else maxf(0,next-0.12)
+	key = new_key
+	goal = next
+	progress = 1 if motion == 0 or start == goal else 0
+	depth = goal if progress == 1 else start
+
+func lookup(place: String, late: bool) -> String:
+	for k: String in table:
+		var d: Dictionary = table[k]
+		if d.late == late and (place.begins_with(d.name) or place == k.trim_suffix("-late")):
+			return k
+	return "dangzhong-late" if late else "dangzhong"
+
+func advance(delta: float, motion: int) -> bool:
+	if progress >= 1:
+		return false
+	progress = minf(1,progress+delta*(0.9 if motion == 2 else 3.5))
+	depth = lerpf(start,goal,smoothstep(0,1,progress))
+	return progress < 1
+
+static func texture(path: String) -> Texture2D:
+	if Cut.can_load(path):
+		return load(path) as Texture2D
+	var image := Image.new()
+	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		push_error("读不到场景层 "+path)
+		return null
+	return ImageTexture.create_from_image(image)
+
+func paint(c: Control, margin: Vector2, ink: float) -> void:
+	if key == "" or DisplayServer.get_name() == "headless":
+		return
+	if not cache.has(key):
+		if cache.size() == 2:
+			cache.erase(cache.keys().front())
+		var layers: Array[Texture2D] = []
+		for suffix: String in ["-sky","-water",""]:
+			layers.append(texture(DIR+key+suffix+".png"))
+		cache[key] = layers
+	var meta: Dictionary = table[key]
+	var sky_y: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	var water_y: float = lerpf(meta.water_dy[0],meta.water_dy[1],depth)*0.5
+	draw_layer(c,cache[key][0],Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
+	draw_layer(c,cache[key][1],Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
+	draw_layer(c,cache[key][2],Rect2(0,0,1920,1080),margin,ink)
+
+func draw_layer(c: Control, tex: Texture2D, r: Rect2, margin: Vector2, alpha: float) -> void:
+	if tex == null:
+		return
+	var tint := Color(Color.WHITE,alpha)
+	c.draw_texture_rect(tex,r,false,tint)
+	if margin.x > 0:
+		for i: int in 2:
+			var src := Rect2(0 if i == 0 else tex.get_width()-2,0,2,tex.get_height())
+			var side := Rect2(-margin.x if i == 0 else 1920,r.position.y,margin.x,r.size.y)
+			c.draw_texture_rect_region(tex,side,src,tint)

@@ -14,7 +14,7 @@
    py -3 tools/capture/capture.py game --exe F:/Git/LiWork/play/HeavyEnd-day1/HeavyEnd.exe -- --autoplay
    游戏模式下 --shots 自动指到每个分辨率自己的输出目录。
 
-公共选项：--profile（不锁 60 帧，量真实帧时间）、--timeout 秒、--real-data（用真实用户目录，默认不用）、
+公共选项：--profile（不锁 60 帧，量真实帧时间）、--gpu-index N（换显卡）、--timeout 秒、--real-data（用真实用户目录，默认不用）、
 --godot 引擎路径（也可设环境变量 CROUGE_GODOT）、--log-must 'TEXT'（日志里必须出现，可多次）。
 每个分辨率一个子目录：截图、game.log、capture.json / report.json、overview_*.jpg 总览图，外加 run.json（进程内存峰值、焦点审计、用时）。
 """
@@ -56,6 +56,8 @@ def plan_from(a: argparse.Namespace) -> dict:
 
 def base_args(a: argparse.Namespace, res: str, log: Path) -> list:
     timing = [] if a.profile else ["--fixed-fps", "60"]
+    if a.gpu_index >= 0:
+        timing += ["--gpu-index", str(a.gpu_index)]
     return [*timing, "--disable-vsync", "--audio-driver", "Dummy", "--resolution", res, "--log-file", log]
 
 
@@ -107,6 +109,7 @@ def main() -> int:
     ap.add_argument("--profile", action="store_true")
     ap.add_argument("--real-data", action="store_true")
     ap.add_argument("--godot", default="")
+    ap.add_argument("--gpu-index", type=int, default=-1, help="用第几块显卡（Godot 的 --gpu-index），量核显用")
     ap.add_argument("--log-must", action="append", default=[])
     argv = sys.argv[1:]
     rest: list = []

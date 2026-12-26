@@ -73,6 +73,19 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 	for c in sc.get("clue", []):
 		if int(state.get("clues", {}).get(str(c), 0)) >= CLUE_CAP:
 			return false
+	return _verbs_open(state, sc)
+
+
+## 没放开的东西连灰格子都不露（11 第 4 节）：场面里用到还没教的动词，这段先不出。
+const VERB_NEEDS := {"quest_in": "quest", "quest_give": "quest", "nest": "nest", "take_out": "nest", "flaw_off": "flaw",
+	"tier_up": "merge", "gain_part": "swap", "lock_inner": "nest", "quest_double": "quest"}
+
+
+static func _verbs_open(state: Dictionary, sc: Dictionary) -> bool:
+	var text := JSON.stringify(sc.get("choices", []))
+	for v in VERB_NEEDS:
+		if text.contains("\"%s\"" % v) and not RunRules.unlocked(state, str(VERB_NEEDS[v])):
+			return false
 	return true
 
 

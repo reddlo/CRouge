@@ -17,7 +17,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"pick":
 			v["body"] = _pick(s)
 		"plank":
-			v["body"] = {"options": s["now"]["options"], "laid": _laid(s)}
+			v["body"] = RunPlanks.view(s)
 		"wild":
 			v["body"] = _wild(s)
 		"rack":
@@ -62,10 +62,12 @@ static func can(s: Dictionary) -> Array:
 	if not RunRules.unlocked(s, "nest"):
 		out.erase("nest")
 		out.erase("take_out")
-	if not RunRules.unlocked(s, "swap") or (s.get("loose", []).is_empty() and not RunDao.is_dao(s)):
+	var can_fit := RunRules.unlocked(s, "swap") or RunRules.unlocked(s, "lining")
+	if not can_fit or (s.get("loose", []).is_empty() and not (RunDao.is_dao(s) and RunRules.unlocked(s, "swap"))):
 		out.erase("swap_part")
-	if not RunDao.is_dao(s):
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "scrap"):
 		out.erase("scrap")
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "flaw"):
 		out.erase("unflaw")
 	return out
 
@@ -90,7 +92,7 @@ static func top(s: Dictionary) -> Dictionary:
 	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
 	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
 		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
-	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "high": int(s["high"]),
+	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
 
@@ -247,4 +249,4 @@ static func _end(s: Dictionary) -> Dictionary:
 			won += 1
 	return {"kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
 		"done": bool(now["done"]), "stats": {"nights_won": won, "nights_lost": s["history"].size() - won,
-		"money_spent": int(s.get("spent", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}
+		"money_spent": int(s.get("spent_total", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}

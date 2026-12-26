@@ -204,8 +204,10 @@ static func sell(state: Dictionary, uid: int) -> String:
 		return "没有这件"
 	if str(h.get("quest", "")) != "":
 		return "肚里有别人的托付"
-	state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
+	var got := RunEconomy.sell_value(h)
+	state["money"] = int(state["money"]) + got
 	take(state, uid)
+	RunDay.on(state, {"k": "sell", "item": h, "price": RunEconomy.price(str(h["id"]), int(h["tier"])), "sell": got})
 	return ""
 
 

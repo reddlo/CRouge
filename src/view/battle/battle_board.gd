@@ -16,7 +16,7 @@ static func draw(c: Control, f: Frame, margin: float) -> void:
 	Blocks.piles(c, f)
 	_sea(c, f, margin)
 	_rack(c, f)
-	_hardware(c, f)
+	_nails(c, f)
 	_leverage(c, f)
 
 static func _inlays(c: Control, f: Frame) -> void:
@@ -118,14 +118,17 @@ static func _plank(c: Control, f: Frame) -> void:
 			Cut.poly(c,[x-12,1,x+7,0,x,17],Cut.PAPER)
 	c.draw_set_transform(Vector2.ZERO)
 
-static func _hardware(c: Control, f: Frame) -> void:
+static func _nails(c: Control, f: Frame) -> void:
 	for i: int in int(f.state.nails):
 		var p := f.board(Vector2(-604+56*i,32))
 		Cut.slab(c,Rect2(p-Vector2(16,11),Vector2(33,37)),Cut.FOE)
 		Blocks.nail(c,p,1.18,-0.11 if i%2 else 0.1)
+
+## 压牌钉在板子前沿，掉水的块从牌后过。暂停在半空时仍能读出倒计时。
+static func draw_levers(c: Control, f: Frame) -> void:
 	for key: String in f.state.arms:
 		var lever: Dictionary = f.state.arms[key]
-		var pos := f.board(Vector2(Frame.segment(key),101))
+		var pos := f.board(Vector2(Frame.segment(key),f.lever_top(key)))
 		c.draw_set_transform(pos,f.angle)
 		var color := Cut.ME if key.ends_with("1") else Cut.FOE
 		Cut.poly(c,[-95,0,95,-6,88,43,-86,43],color)

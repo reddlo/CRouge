@@ -101,5 +101,6 @@ static func _setting(a: Dictionary, m: Node) -> void:
 		return
 	m.prefs[key] = m.store._typed(key, a.get("value", Store.DEFAULTS[key]))
 	Prefs.apply(m.prefs, m.args.has("windowed"))
+	m.sound.volumes(m.prefs)
 	m.store.save_settings(m.prefs)
 	m.refresh()
