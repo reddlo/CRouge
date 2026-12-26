@@ -99,7 +99,8 @@ static func segment(key: String) -> float:
 
 func _keyframes() -> void:
 	var diff := 0
-	var line := game.start_line
+	var level := game.start_line
+	var lift := [0,0]
 	var water := SEA
 	var wet := -1
 	var nails := int(game.options.get("nails", 0))
@@ -111,8 +112,10 @@ func _keyframes() -> void:
 			diff = int(e.d)
 		elif e.k == "涨":
 			water = SEA - int(e.n) * 7.0
-			line = int(e.x.line)
+			level = int(e.x.line)
 			_rises.append(i)
+		elif e.k == "加" and e.x.how == "撑着":
+			game.lift_for(e,lift)
 		elif e.k == "沾":
 			wet = int(e.o)
 		elif e.k == "离":
@@ -122,6 +125,7 @@ func _keyframes() -> void:
 		elif e.k != "姿态":
 			continue
 		var reach := water - PIVOT.y - WELL
+		var line := game.threshold(level,lift,0 if diff >= 0 else 1)
 		var slope := clampf(diff / float(maxi(1, line)), -1.0, 1.0) * (reach - 9)
 		# 改压和离水分两条写。压力已被另一头赶过时，不能还把旧斗锁在水面。
 		if wet >= 0 and sign_side(wet) * diff >= line:

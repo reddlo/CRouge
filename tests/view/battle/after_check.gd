@@ -2,6 +2,7 @@ extends SceneTree
 
 const View := preload("res://src/view/battle/after_view.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
+const Linked := preload("res://tests/view/battle/integration.gd")
 var looked: int = 0
 var retry: int = 0
 var leave: int = 0
@@ -23,13 +24,20 @@ func _run() -> void:
 		var rec := Fixtures.battle(file.get_basename())
 		assert(view.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts))
 		assert(view.analysis.words.size() >= 3)
+		assert((not view.analysis.loss_hint.is_empty()) == (rec.result.winner == 1))
 		assert(view.analysis.stats.size() == rec.me.items.size()+rec.foe.items.size())
 		assert(view.analysis.turns.size() in [2,3])
 		await process_frame
 		_layers(view,rec)
 		for turn: Dictionary in view.analysis.turns:
+			var slot := view.analysis.turns.find(turn)
+			view._press(view.curve.card_box(slot).get_center())
+			assert(view.preview.visible and view.preview.playing)
+			assert(is_equal_approx(view.preview.clock,view.analysis.game.score.starts[turn.i]))
+			view.preview._click(view.preview.HUD.BACK.get_center())
+			assert(not view.preview.visible)
 			view._press(view.curve.point(turn.t,turn.d))
-			assert(view.preview.visible)
+			assert(view.preview.visible and view.preview.playing)
 			view.preview._click(view.preview.HUD.BACK.get_center())
 			assert(not view.preview.visible)
 		view._press(view.TABS[1].get_center())
@@ -40,8 +48,33 @@ func _run() -> void:
 		assert(retry == cases and leave == cases)
 		print(file," 层 ",view.section.slices.size()," 转折 ",view.analysis.turns.size())
 	assert(cases == 14)
+	_wood(view)
 	print("AFTER_PASS ",cases," 次跳转 ",looked)
 	quit()
+
+func _wood(view: View) -> void:
+	var b := Linked.planks(true)
+	b.result.turns = view.analysis.game.LogReadT.turning_points(b.log)
+	assert(view.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts))
+	assert(view.analysis.turns.size() == 3)
+	for side: int in 2:
+		view.side = side
+		var order := view.analysis.for_side(side)
+		assert(order.size() == 15)
+		for i: int in range(9,15):
+			var ref := order[i]
+			var row: Dictionary = view.analysis.stats[ref]
+			assert(ref in view.analysis.game.planks and row.rings == 1)
+			assert(row.n == i-9+5)
+			var box := view.row_rect(i)
+			assert(box.end.y < 925 and box.size.y >= 34)
+			view._press(box.get_center())
+			assert(view.preview.playing and view.preview.frame.focus == ref)
+			view._close_preview()
+	for turn: Dictionary in view.analysis.turns:
+		var e: Dictionary = b.log[turn.i]
+		assert(int(e.t) == turn.t and view.analysis.game.label(e.s) in turn.word)
+	print("WOOD_ROWS_PASS 18 件物品与 12 块板材各自计数")
 
 func _layers(view: View, rec: Dictionary) -> void:
 	for i: int in view.section.slices.size():
