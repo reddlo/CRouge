@@ -95,6 +95,7 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 				return
 			until = x.goo_until
 		else:
+			_goo_spill(x, u, ticks - goo_cap)          # 一团至多 goo_cap 拍，多的当场落回去
 			ticks = mini(ticks, goo_cap)
 			until = t + ticks
 			x.goo_until = until

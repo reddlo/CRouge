@@ -74,6 +74,7 @@ class WaterOps:
                     return None
                 until = x.goo_until
             else:
+                self._goo_spill(x, u, ticks - self.rules.goo_cap)   # 一团至多 goo_cap 拍，多的当场落回去
                 ticks = min(ticks, self.rules.goo_cap)
                 until = self.t + ticks
                 x.goo_until, x.goo_from = until, self.t
