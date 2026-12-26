@@ -7,6 +7,7 @@ const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
 var score := Score.new()
 var cards: Dictionary = {}
+var planks: Dictionary = {}
 var sides: Array[Dictionary] = []
 var options: Dictionary = {}
 var start_line: int = 1
@@ -57,6 +58,7 @@ func _first_line() -> int:
 
 func _set_cards(catalog: Variant) -> void:
 	cards.clear()
+	planks.clear()
 	var table: Dictionary = {}
 	if catalog is Dictionary:
 		table = catalog
@@ -70,6 +72,9 @@ func _set_cards(catalog: Variant) -> void:
 	for side: int in 2:
 		for item: Dictionary in sides[side].get("items", []):
 			placed["%d:%d" % [side, int(item.cell)]] = item
+		var boards: Array = sides[side].get("planks",[])
+		for i: int in boards.size():
+			placed["%d:板%d" % [side,i+1]] = boards[i]
 	for e: Dictionary in score.events:
 		if e.k != "开场":
 			continue
@@ -80,6 +85,10 @@ func _set_cards(catalog: Variant) -> void:
 		var card := template.duplicate(true)
 		if table.has(e.s):
 			card.merge(table[e.s],true)
+		if not int(e.x.cells):
+			var board_key := "%s/%d" % [e.s[0],int(e.x.seg)]
+			planks[e.s] = {"key":board_key,"name":str(card.get("name",unit.get("name",e.o)))}
+			continue
 		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
 			if unit.has(key):
 				card[key] = unit[key]
@@ -94,6 +103,9 @@ func _set_cards(catalog: Variant) -> void:
 			"cells":int(e.x.cells), "side":int(str(e.s).get_slice(":",0))}, true)
 		card["name"] = str(card.get("name", e.o))
 		cards[e.s] = card
+
+func label(ref: String) -> String:
+	return str(cards.get(ref,planks.get(ref,{})).get("name",ref))
 
 func seek(index: int) -> void:
 	index = clampi(index, -1, score.events.size()-1)

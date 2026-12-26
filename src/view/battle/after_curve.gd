@@ -18,9 +18,12 @@ func select_at(pos: Vector2) -> void:
 		return
 	var distance := INF
 	for mark: Dictionary in analysis.turns:
-		if absf(point(mark.t,mark.d).x-pos.x) < 22:
+		var delta := absf(point(mark.t,mark.d).x-pos.x)
+		if delta < minf(22,distance):
 			selected = mark
-			return
+			distance = delta
+	if selected:
+		return
 	for sample: Dictionary in analysis.trace:
 		var dx := absf(point(sample.t,sample.d).x-pos.x)
 		if dx < distance:

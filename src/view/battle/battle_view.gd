@@ -137,6 +137,8 @@ func seek_seconds(time: float) -> void:
 	if not ready_to_play:
 		return
 	_sample(time)
+	if clock >= replay.score.duration:
+		pause()
 	# 拖动时不连发跳过的音效。回到开头，第一帧仍把开场交给声音层。
 	_audible = frame.index if clock > 0 else -1
 	_struck = replay.cursor if clock > 0 else -1
@@ -235,10 +237,12 @@ func _click(p: Vector2) -> void:
 				pause()
 			else:
 				play()
-		1: step()
+		1:
+			if clock >= replay.score.duration: play()
+			else: step()
 		2,3,4,5: set_speed(SPEEDS[i-2])
 		_:
-			if _items.has(frame.locate(p)):
+			if frame.locate(p):
 				pause()
 				_pointer(p)
 			else:
