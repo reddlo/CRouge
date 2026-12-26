@@ -28,7 +28,14 @@
     ],
     "away_at": "str",
     "pick_lines": "int",
-    "ending": null
+    "ending": null,
+    "open": [
+      "merge",
+      "nest",
+      "quest",
+      "plank",
+      "lining"
+    ]
   },
   "history": {
     "runs": null,

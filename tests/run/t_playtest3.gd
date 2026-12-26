@@ -93,7 +93,7 @@ func p_morning_screen() -> void:
 	s3["day"] = 3
 	RunFlow.start_day(s3)
 	var m4: Variant = RunFlow.view(s3)["top"]["morning"]
-	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]) == "以后摊上会多出：捞"), "清早 第五族写以后摊上会多出 %s" % str(m4))
+	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]).begins_with("以后摊上会多出：捞")), "清早 第五族写以后摊上会多出 %s" % str(m4))
 	var s2 := RunFlow.new_run(22, "plain", 0, {})
 	s2["day"] = 2
 	RunFlow.start_day(s2)
@@ -148,4 +148,50 @@ func p_deliver_to_foe() -> void:
 	ok(str(st["phase"]) == "rack", "当面交 走完回到傍晚前（%s）" % st["phase"])
 	ok(st["quests"].is_empty() and int(st["money"]) > m0, "当面交 交了、拿到钱")
 	ok(st["tonight"]["items"] == items0 and str(st["tonight"]["name"]) == str(q["to"]), "当面交 战斗不变")
+	var hv: Dictionary = RunData.cached_json("res://data/story/handover.json", {}).get("people", {}).get(str(q["to"]), {})
+	if not hv.is_empty():
+		ok(st["news"].any(func(n): return str(n["text"]) == str(hv["text"])), "当面交 它当面收下说 handover 那句")
 	ok(RunFlow.view(st)["body"].get("deliver", []).is_empty(), "当面交 交过的不再列")
+
+
+## 剧情线第三轮的字：清早一屏用 teach.json；当面交说 handover 那句；托付交到排 later；招呼 when.open；交货页不拿 carry 开场。
+func p_story_round3() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {})
+	s["day"] = 1
+	RunFlow.start_day(s)
+	var m: Dictionary = s["morning"]
+	var teach: Dictionary = RunData.cached_json("res://data/story/teach.json", {})["topics"]
+	ok(str(m["items"][0]["line"]) == str(teach["merge"]["text"]) and str(m["items"][0]["pic"]) == str(teach["merge"]["pic"]) and str(m["items"][0]["who"]) == str(teach["merge"]["who"]), "剧情 清早一屏用 teach.json 的字")
+	# 托付交到以后排上 later：门槛那句第二天清早出
+	var s2 := RunFlow.new_run(42, "plain", 0, {"runs": 2})
+	s2["day"] = 3
+	var q := RunQuests.by_id("menkan")
+	var placed := false
+	for id in ["dadutan", "hulupiao", "yaxiangdi", "guogai"]:
+		var h := RunShelf.new_item(s2, id, 0)
+		if RunShelf.place_new(s2, h) == "" and RunVerbs.quest_in(s2, int(h["uid"]), int(q["no"])) == "":
+			placed = true
+			s2["now"] = {"after": []}
+			RunVerbs.deliver(s2, int(h["uid"]), "menkan")
+			break
+	ok(placed and s2["later"].any(func(e): return str(e.get("after", "")) == "next_morning" and str(e.get("say", {}).get("text", "")).contains("晒两天的杆子")), "剧情 托付交到以后排上第二天清早那句")
+	# 招呼 when.open
+	var s3 := RunFlow.new_run(43, "plain", 0, {})
+	s3["day"] = 2
+	s3["step"] = 1
+	ok(RunWords._when(s3, {"open": "nest"}) == "", "剧情 肚子没开，招呼不提")
+	s3["day"] = 3
+	ok(RunWords._when(s3, {"open": "nest"}) != "", "剧情 肚子开了，招呼能说")
+	ok(RunStoryKeys.build()["when"].has("open"), "剧情 名单里有 when.open")
+	# 交货页：不拿 carry 开场
+	var s4 := RunFlow.new_run(44, "plain", 0, {"runs": 2})
+	s4["day"] = 3
+	for id in ["dadutan", "hulupiao", "yaxiangdi", "guogai"]:
+		var h4 := RunShelf.new_item(s4, id, 0)
+		if RunShelf.place_new(s4, h4) == "" and RunVerbs.quest_in(s4, int(h4["uid"]), int(q["no"])) == "":
+			s4["phase"] = "event"
+			RunEvents.start_delivery(s4, int(h4["uid"]), "menkan")
+			var carry: Array = q.get("carry", [])
+			var b := RunEvents.body(s4)
+			ok(carry.is_empty() or not b["lines"].any(func(l): return str(l["text"]) == str(carry[0]["text"])), "剧情 交货页不拿路上那句开场")
+			break
