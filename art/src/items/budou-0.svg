@@ -29,12 +29,14 @@
 <path fill="#748249" fill-rule="nonzero" d="M349 177L444 116L481 146L391 221Z" />
 <path fill="#594469" fill-rule="nonzero" d="M56 394Q325 640 878 347L901 411Q433 693 89 463Z" />
 <path fill="#FFFCF3" fill-rule="nonzero" d="M104 412Q230 497 409 526Q239 539 125 453Z" />
-<path fill="#181926" fill-rule="nonzero" d="M147 466L321 711L197 610Z" />
-<path fill="#181926" fill-rule="nonzero" d="M834 435L652 732L799 558Z" />
-<path fill="#594469" fill-rule="nonzero" d="M702 789L750 766L814 815L765 886L688 845Z" />
-<path fill="#FFFCF3" fill-rule="nonzero" d="M714 822L760 792L782 834L739 850Z" />
-<path fill="#181926" fill-rule="nonzero" d="M674 781L698 806L679 819L650 798Z" />
-<path fill="#181926" fill-rule="nonzero" d="M737 756L744 726L767 727L763 761Z" />
+<path fill="#181926" fill-rule="nonzero" d="M147 466L321 711L206 618Z" />
+<path fill="#181926" fill-rule="nonzero" d="M834 435L662 728L799 558Z" />
+<path fill="#594469" fill-rule="nonzero" d="M688 817L764 749L819 822L739 876Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M723 808L753 789L767 821L731 843Z" />
+<path fill="#181926" fill-rule="nonzero" d="M195 744L259 794L244 812L188 772Z" />
+<path fill="#181926" fill-rule="nonzero" d="M304 808L382 839L371 866L298 840Z" />
+<path fill="#181926" fill-rule="nonzero" d="M455 859L533 872L522 903L446 889Z" />
+<path fill="#181926" fill-rule="nonzero" d="M574 868L640 871L647 901L560 899Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
 <path fill="#594469" fill-rule="nonzero" d="M474.195528 924.4459267487125l18 -13l14 20l-14 -10Z" />
