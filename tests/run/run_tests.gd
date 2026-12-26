@@ -232,7 +232,7 @@ func t_quest() -> void:
 	var m := int(s["money"])
 	RunVerbs.deliver(s, 1)
 	ok(int(s["money"]) > m and s["quests"].is_empty() and int(s["delivered"]) == 1, "送到拿钱")
-	ok(RunShelf.get_item(s, 1)["dents"].any(func(d): return RunSys.dent_info(d)["name"] == "尖"), "送到留凹痕")
+	ok(RunShelf.get_item(s, 1)["dents"].any(func(d): return RunSys.dent_info(d)["name"] == "尖刺"), "送到留强化")
 	s["day"] = 8
 	ok(int(RunFoes.opts(s, true)["nails"]) == 8, "长钉送到，第八晚多四根钉")
 
