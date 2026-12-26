@@ -63,10 +63,21 @@ func _settle() -> void:
 	for i: int in 4:
 		await get_tree().process_frame
 	var guard := 0
-	while m.busy() and guard < 3000:
+	while (m.busy() or m.stage.busy()) and guard < 3000:
 		await get_tree().process_frame
 		guard += 1
-	await get_tree().process_frame
+	await _calm()
+
+
+## 等进场动画走完（界面的 turn 归零），再至少过 0.25 秒，截图和点击都在画面定下来以后。
+func _calm() -> void:
+	var start := Time.get_ticks_msec()
+	var page: Control = m.stage.page()
+	while Time.get_ticks_msec() - start < 3000:
+		await get_tree().process_frame
+		var moving: bool = page != null and "turn" in page and float(page.get("turn")) > 0.0
+		if not moving and Time.get_ticks_msec() - start >= 250:
+			break
 
 
 func _finished(v: Dictionary) -> bool:
