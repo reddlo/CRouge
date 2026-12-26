@@ -6,13 +6,13 @@ const SOURCE := {
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
-	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
+	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao"
 }
-const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
+const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
@@ -80,10 +80,8 @@ static func variant(n: String) -> Dictionary:
 			view.can = ["choose","pick"]
 		"end-flat","end-below","end-stay","end-moved","end-settle","end-grain":
 			ending(view,n)
-		"handle-open":
-			view.body.options[1].locked = false
-			view.body.options[1].text = "最外一格挂两件，别的格只挂一件。"
-			view.body.ranks[1].locked = false
+		"handle-all","handle-no-rank","handle-open":
+			bends(view,n)
 		"organize","fork","blocked","held","nest","neighbor":
 			fill_shelf(view,n)
 		"swap","install","part-held":
@@ -108,6 +106,19 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func bends(view: Dictionary, n: String) -> void:
+	var rules := ["什么都不改。","不能合档。拆件时，口和底都能拿走。","肚里空的开场盖着睡三秒，有东西的不睡。",
+		"同族、同大小、同厚薄的两件也能合。","架子最多七格。套不看大小，出十成力。","我落的块全钉死。三段都按两段算。"]
+	for i: int in view.body.options.size():
+		var choice: Dictionary = view.body.options[i]
+		choice.locked = n == "handle-open" and i >= 2
+		choice.text = rules[i]
+	view.body.ranks[1].locked = false
+	if n == "handle-no-rank":
+		view.body.erase("rank")
+		view.body.erase("rank_max")
+		view.can.erase("pick")
 
 static func fill_shelf(view: Dictionary, n: String) -> void:
 	var full: Dictionary = data("night-first")
@@ -170,6 +181,8 @@ static func other_paths(view: Dictionary) -> void:
 
 static func actions(n: String) -> Array:
 	match n:
+		"handle-all":
+			return ["handle4"]
 		"end-later":
 			return ["flip"]
 		"pick-later":

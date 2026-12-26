@@ -3,7 +3,7 @@ extends "res://src/view/screens/press.gd"
 signal acted(action: Dictionary)
 
 const REQUIRED := {
-	"handle":"options rank rank_max", "map":"options", "shop":"who line goods reroll parts service",
+	"handle":"options", "map":"options", "shop":"who line goods reroll parts service",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
 	"wild":"options", "rack":"foe warn", "night":"gains events tomorrow", "end":"kind stage lines pick stats"
 }
