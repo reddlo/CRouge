@@ -32,7 +32,7 @@ static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: D
 			if did == replace:
 				at = i
 		if at < 0:
-			return {"ok": false, "error": "痕满了：挑一道换掉，或者不留"}
+			return {"ok": false, "error": "强化满了：挑一个换掉，或者不要"}
 		gone = replace
 		dents.remove_at(at)
 	dents.append(ref.duplicate())
@@ -138,7 +138,7 @@ static func bond_pair(shelf: Array, ua: int, ub: int, data: Dictionary, opts: Di
 		if (p[0] == ua and p[1] == ub) or (p[0] == ub and p[1] == ua):
 			ok = true
 	if not ok:
-		return {"ok": false, "error": "这两件没挨满三晚，或者没挨着"}
+		return {"ok": false, "error": "这两件没有相邻满三晚"}
 	var a := _find(shelf, ua)
 	var b := _find(shelf, ub)
 	var kind := _bond(a, b, data)

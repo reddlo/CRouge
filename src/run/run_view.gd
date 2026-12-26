@@ -43,7 +43,9 @@ static func build(s: Dictionary) -> Dictionary:
 		"result":
 			v["body"] = _result(s)
 		"night":
-			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"],
+			var hist: Array = s.get("history", [])
+			var w := int(hist[-1]["winner"]) if not hist.is_empty() else -1
+			v["body"] = {"won": "win" if w == 0 else ("lose" if w == 1 else "draw"), "gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"],
 				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)

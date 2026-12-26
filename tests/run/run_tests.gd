@@ -92,7 +92,7 @@ func t_buy() -> void:
 	var g: Dictionary = s["now"]["goods"][0]
 	s["money"] = int(g["price"]) - 1
 	var r := RunFlow.act(s, {"do": "buy", "i": 0})
-	ok(not r["ok"] and r["error"] == "块不够", "钱不够买不了，说块不够")
+	ok(not r["ok"] and r["error"] == "金币不够", "钱不够买不了，说金币不够")
 	ok(r["state"] == s, "失败时状态不变")
 	s["money"] = 100
 	var r2 := RunFlow.act(s, {"do": "buy", "i": 0})
