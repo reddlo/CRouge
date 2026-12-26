@@ -5,7 +5,6 @@ extends RefCounted
 const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
-const PhraseT := preload("res://src/rules/phrase.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -185,12 +184,11 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 	for key: String in ["uid","secs","dents","patched","lines","flavor","star","belly"]:
 		if unit.has(key) and (not frozen or not card.has(key)):
 			card[key] = unit[key]
-	if unit.get("inner") is Dictionary:
+	if unit.get("inner") is Dictionary and not (frozen and card.has("belly")):
 		var inner: Dictionary = unit.inner.duplicate(true)
-		var known: Dictionary = card.get("belly",{}) if card.get("belly") is Dictionary else {}
-		var title := str(known.get("name","")) if known.get("kind")=="套" else ""
-		if not title:
-			title = str(table.get(inner.id,{}).get("name",inner.get("name","")))
+		if card.get("belly") is Dictionary and card.belly.get("kind")=="套":
+			inner.merge(card.belly,true)
+		var title := str(inner.get("name",table.get(inner.id,{}).get("name","")))
 		inner["kind"] = "套"
 		inner["name"] = title if title and title!=inner.id else "一件东西"
 		card.belly = inner
@@ -198,8 +196,6 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
 		"cells":int(actor.cells), "side":int(actor.side)}, true)
 	if live:
-		var original := PhraseT.item_lines(actor.id,int(e.n)) if not options.has("catalog") else []
-		card["original_lines"] = original if original else card.get("lines",[])
 		card["lines"] = live.lines
 		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)

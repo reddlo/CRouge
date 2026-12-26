@@ -76,7 +76,7 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("solid_accent", mode == "battle")
 	var belly: Variant = card.get("belly")
 	_inner = null
-	if belly is Dictionary and str(belly.get("kind", "空")) != "空":
+	if _detail and belly is Dictionary and belly.get("kind")=="套" and belly.get("id"):
 		_inner = Art.get_art(belly).get("base")
 	if size == Vector2.ZERO:
 		size = Vector2(clampi(int(card.get("cells", 1)), 1, 3) * 120 - 13, 218)
@@ -278,7 +278,7 @@ func _paint_details() -> void:
 	_draw_tier()
 
 func _draw_changes(u: float) -> void:
-	var patched: Dictionary = card.get("patched", {})
+	var patched: Dictionary = card.patched if card.get("patched") is Dictionary else {}
 	for key: String in ["mouth", "bottom"]:
 		if not patched.get(key):
 			continue
