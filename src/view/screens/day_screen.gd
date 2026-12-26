@@ -68,22 +68,36 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func header() -> void:
-	slab(Rect2(-margin.x-3,-20,margin.x+950,117),INK,-8)
-	words(Rect2(42,5,216,75),"第 %d 天" % top.day,43,PAPER,true)
+	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
+	words(Rect2(36,5,190,75),"第 %d 天" % top.day,40,PAPER,true)
 	var step: String = "傍晚前" if view.phase == "rack" else "第 %d / %d 步" % [top.step,top.steps]
-	words(Rect2(258,10,241,65),step,30,PAPER)
-	words(Rect2(515,7,171,67),"%d 块" % top.money,38,PAPER,true)
-	words(Rect2(692,12,85,62),"高",32,PAPER,true)
-	for i: int in int(top.high_max):
-		slab(Rect2(755+47*i,20,33,46),PAPER,-4)
-		if i >= top.high:
-			slab(Rect2(761+47*i,26,21,34),INK,-4)
+	words(Rect2(230,10,185,65),step,29,PAPER)
+	words(Rect2(430,7,158,67),"%d 块" % top.money,36,PAPER,true)
+	var lost: int = int(top.high)
+	var limit: int = int(top.high_max)
+	words(Rect2(597,10,221,65),"输了 %d/%d 晚" % [lost,limit],28,PAPER,false,1)
+	for i: int in limit:
+		life(Vector2(828+60*i,19),i < lost)
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
-	slab(Rect2(1002,9,742,76),PAPER,-3)
-	words(Rect2(1020,9,706,72),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
-	target("tonight",Rect2(1002,9,742,76))
+	var r := Rect2(1063,9,673,76)
+	slab(r,PAPER,-3)
+	words(r.grow(-4),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
+	target("tonight",r)
 	button("pause",Rect2(1763,12,131,69),"暂停",{"do":"pause"},false,"",27)
+
+func life(at: Vector2, lost: bool) -> void:
+	if lost:
+		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
+		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
+		shape([-3,44,51,41,49,51,-3,53],PAPER,at)
+		shape([5,3,12,1,45,41,37,44],INK,at)
+	else:
+		shape([1,5,48,3,43,44,36,50,13,51,6,43],PAPER,at)
+		shape([7,13,41,12,37,39,32,43,15,43,12,40],INK,at)
+		shape([10,23,41,19,37,39,33,43,14,43,12,39],WATER,at)
+		shape([-2,1,51,-1,51,9,-1,10],PAPER,at)
+		shape([15,26,33,22,21,28],PAPER,at)
 
 func paint_shelf() -> void:
 	rack.paint(self,can("sell"))
