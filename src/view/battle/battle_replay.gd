@@ -293,6 +293,13 @@ func impact(e: Dictionary) -> String:
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
 	var arm := arm_at(e.o)
 	var n := int(e.n)
+	if not signed:
+		var key := str(e.o).left(4)
+		if arm == 1 and key+"0" in state.arms:
+			return "%d，少一臂，压力不变" % n
+		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
+			return "%d，气顶住了，压力不变" % n
+		return "%d，压力不变" % n
 	if arm * n == absi(signed):
 		return "%d×%d，压力%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
 	return "%d，压力%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

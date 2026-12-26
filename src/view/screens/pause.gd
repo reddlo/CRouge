@@ -2,6 +2,8 @@ extends "res://src/view/screens/screen.gd"
 var selected: String = "resume"
 
 func reset_page() -> void:
+	# 外壳保留底下那张画面，说明卡和指引也必须压在暂停单下方。
+	z_index = 64
 	selected = "resume"
 
 func back() -> void:

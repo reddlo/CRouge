@@ -609,12 +609,22 @@ func cut(side: int, ticks: int, u: T.Unit) -> void:
 	note("断", u, str(side), ticks, {"left": streak})
 
 
+const RUSH_MAX := 10                # 抢声每边每场合计至多几拍（第二轮）
+
+
+## 抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。
 func rush(side: int, ticks: int, u: T.Unit) -> void:
 	if touching != side or streak <= 0:
 		miss(u, "没在数")
 		return
-	streak += ticks
-	note("抢", u, str(side), ticks, {"left": streak})
+	var room := need[side] * side_ticks[side] - 1 - streak
+	var n := mini(mini(ticks, RUSH_MAX - rushed[side]), room)
+	if n <= 0:
+		miss(u, "抢到头")
+		return
+	rushed[side] += n
+	streak += n
+	note("抢", u, str(side), n, {"left": streak})
 
 
 ## 拨水面的钟（第 14 节）。全场合计有上下限。

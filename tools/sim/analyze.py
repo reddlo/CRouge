@@ -7,7 +7,7 @@ from bench import POS_NAMES
 # 警戒线。改它要在报告「警戒线」一节写理由。
 LINES = {
     "边际": 8,              # 换白板差多少个百分点以内算合格（契约一第 3 节第 5 道）
-    "位置": 30,             # 任何一种最合算的位置不超过全池几成（00-decision B）
+    "位置": 1.5,            # 任何一种最合算的位置，不超过它按格数应占份额的几倍（00-decision B，统筹 12-26 定的口径）
     "通吃": 40,             # 一件物品出现在某天强阵容里的比例上限
     "联动": 20,             # 挨着的两件，超额联动的百分点上限
     "族倍数": 2.0,          # 某族在强阵容里占格 ÷ 在池子里占格，超过就是偏强
@@ -43,6 +43,13 @@ def item_positions(pos_data, ids):
         if rows:
             out[item_id] = Counter(rows)
     return out
+
+
+POS_CELLS = (1, 2, 3, 2, 1)      # 九格架子上五类各占几格：乱放时应占的份额按这个折
+
+
+def position_fair():
+    return [100 * c / sum(POS_CELLS) for c in POS_CELLS]
 
 
 def position_share(by_item):

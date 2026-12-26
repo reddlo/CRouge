@@ -17,6 +17,7 @@ const Guard := preload("res://src/shell/guard.gd")
 const Crash := preload("res://src/shell/crash_panel.gd")
 const Views := preload("res://src/shell/shell_views.gd")
 const Args := preload("res://src/shell/args.gd")
+const Sound := preload("res://src/shell/sound.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
 const FIRST_FAMS := ["滚", "摞", "溢", "憋"]
@@ -35,6 +36,8 @@ var guard := Guard.new()
 var stage: Stage
 var worker: Worker
 var crash: Crash
+var sound: Sound
+var _pending: Dictionary = {}
 
 
 func _init() -> void:
@@ -58,6 +61,9 @@ func _build() -> void:
 	stage = Stage.new()
 	stage.acted.connect(on_action)
 	add_child(stage)
+	sound = Sound.new()
+	add_child(sound)
+	stage.battle_shown.connect(sound.attach_battle)
 	worker = Worker.new()
 	worker.done.connect(_on_done)
 	add_child(worker)
@@ -75,6 +81,7 @@ func _boot() -> void:
 		_fatal("数据表有错：\n" + "\n".join(RunData.errors.slice(0, 8)))
 	prefs = store.load_settings()
 	Prefs.apply(prefs, args.has("windowed"))
+	sound.volumes(prefs)
 	meta = store.load_meta()
 	if args.has("fresh"):
 		store.clear_all()
@@ -120,6 +127,7 @@ func refresh() -> void:
 	shown = v
 	guard.note("show %s" % v.get("phase", ""))
 	stage.show_view(v)
+	sound.on_view(v, stage.page())
 	for err: String in store.take_errors():
 		stage.show_error(err)
 	view_shown.emit(v)
@@ -137,6 +145,7 @@ func on_action(a: Dictionary) -> void:
 		return  # 上一下还在算，这一下不收
 	var what := str(a.get("do", ""))
 	if Views.handles(what, self):
+		sound.on_page_turn()
 		Views.shell_act(what, a, self)
 		return
 	if state.is_empty():
@@ -145,12 +154,14 @@ func on_action(a: Dictionary) -> void:
 		to_title()
 		return
 	var before: Dictionary = state
+	_pending = a
 	worker.start("act", func() -> Dictionary: return RunFlow.act(before, a))
 
 
 func _on_done(tag: String, r: Variant) -> void:
 	if tag != "act" or not r is Dictionary:
 		return
+	sound.on_act(_pending, bool(r.get("ok", false)))
 	if not bool(r.get("ok", false)):
 		stage.show_error(str(r.get("error", "做不成")))
 		return
@@ -159,6 +170,7 @@ func _on_done(tag: String, r: Variant) -> void:
 	if was == "handle" and str(state.phase) != "handle" and int(meta.get("runs", 0)) == 0:
 		state["fams"] = FIRST_FAMS.duplicate()
 	if _run_over():
+		sound.run_over(str(state.get("now", {}).get("ending", "")) == "动了一下")
 		meta = RunSave.merge_meta(meta, state)
 		store.save_meta(meta)
 		store.clear_run()

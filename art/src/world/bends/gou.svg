@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="tishou" data-state="gou">
+<path fill="#181926" fill-rule="evenodd" d="M45 453L117 402L190 508L119 492L127 588L162 661L206 630L224 441L203 258L284 191L453 166L785 200L839 296L785 502L784 648L857 647L889 574L895 482L821 503L919 386L989 452L1003 597L943 755L832 804L688 768L669 625L681 437L706 304L492 287L339 313L344 518L311 745L242 795L112 780L26 672L25 559Z" />
+<path fill="#594469" fill-rule="evenodd" d="M43 521L121 513L124 541L32 567ZM895 507L989 481L992 530L893 548Z" />
+<g data-grip="worn">
+<g transform="translate(531 226) rotate(9) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-196 -39L-149 -82L-61 -84L-46 -72L64 -75L104 -94L141 -86L135 -58L195 -46L203 58L177 84L83 67L-91 72L-150 100L-194 82Z" />
+<path fill="#594469" fill-rule="evenodd" d="M-172 -36L-130 -61L-111 -55L-104 77L-159 95Z" />
+<path fill="#748249" fill-rule="evenodd" d="M98 -77L123 -90L150 -85L169 70L135 82L109 69Z" />
+<g transform="translate(-181 29) rotate(-81) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L24.8 -4L38.9 -2.5L59 0L24.8 4Z" data-knife="8"/>
+</g>
+</g>
+</g>
+<g data-lug="closed">
+<g transform="translate(243 806) rotate(2) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-86 -51L-22 -67L-9 -131L77 -117L91 -49L81 22L37 66L-92 61L-115 25L-110 -22ZM-63 -12L-23 -25L5 -3L-4 26L-62 20Z" />
+</g>
+</g>
+<g data-lug="open">
+<g transform="translate(760 771) rotate(21) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-82 -99L24 -107L45 -62L94 -33L111 34L68 85L-15 82L-54 59L-40 35L7 35L43 24L39 -9L10 -31L-34 -31L-60 -23L-86 -43Z" />
+<path fill="#594469" fill-rule="evenodd" d="M-80 -92L18 -112L33 -80L-75 -51Z" />
+</g>
+</g>
+<g transform="translate(270 735) rotate(-4) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-48 -18L27 -26L47 0L32 27L-43 19Z" />
+<path fill="#181926" fill-rule="evenodd" d="M-27 -9L23 -12L5 6L-35 9Z" />
+</g>
+<g transform="translate(760 711) rotate(15) scale(1)" >
+<path fill="#748249" fill-rule="evenodd" d="M-48 -18L27 -26L47 0L32 27L-43 19Z" />
+<path fill="#181926" fill-rule="evenodd" d="M-27 -9L23 -12L5 6L-35 9Z" />
+</g>
+<g transform="translate(272 326) rotate(84) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L72.7 -8L114.2 -5L173 0L72.7 8Z" data-knife="16"/>
+</g>
+</svg>
