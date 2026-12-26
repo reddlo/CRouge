@@ -10,8 +10,7 @@ const FOE := Color("#594469")
 const ME := Color("#748249")
 const TIERS := ["薄", "厚", "实", "沉"]
 const BASE := Vector2(1920, 1080)
-const BODY_PATHS := ["SourceHanSansSC.otf", "SourceHanSansSC-Regular.otf",
-	"SourceHanSansSC.ttf", "NotoSansSC.ttf", "NotoSansSC-VF.ttf", "body.ttf"]
+const BODY_PATHS := ["NotoSansSC.ttf"]
 
 static var text_scale: float = 1.0
 static var motion: int = 2
@@ -39,19 +38,17 @@ static func _font_file(path: String) -> FontFile:
 			return font
 	return null
 
+## 正文一律用随包的思源黑体子集（assets/font/NotoSansSC.ttf，OFL），不用系统字体，所有机器看到的一样。
 static func body() -> Font:
 	if not _body:
-		var system := SystemFont.new()
-		system.font_names = PackedStringArray(["Source Han Sans SC", "Noto Sans SC",
-			"Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei"])
-		system.font_weight = 600
-		_body = system
 		for file: String in BODY_PATHS:
 			var font := _font_file("res://assets/font/" + file)
 			if font:
-				font.fallbacks = [system]
 				_body = font
 				break
+		if not _body:
+			push_error("正文字体缺失：res://assets/font/NotoSansSC.ttf，先用标题字体顶上")
+			_body = title()
 	return _body
 
 static func title() -> Font:
