@@ -31,6 +31,10 @@ def per_value(b, u, act, ev):
         value = b.flips
     elif name == "rings":                      # 自己响过几次，这一次也算
         value = u.rings
+    elif name == "gaps":                       # 己方架上空着几格
+        value = b.gaps[u.side]
+    elif name == "inners":                     # 己方几件肚里套着物品
+        value = sum(1 for x in b.units[u.side] if x.inner is not None)
     elif name == "tower":                      # 己方最重一堆有多重
         got = b.board.heaviest(u.side, (0, 1, 2), targets.SOLID)
         value = b.board.w[u.side][got[0]][got[1]] if got else 0
@@ -253,6 +257,7 @@ def act_stash(b, u, act, ev, pct):
     n = amount(b, u, act, ev, pct)
     u.stash += n
     b.note("攒", u, u.ref, n, total=u.stash)
+    b.stashed(u, n, u)
 
 
 def act_swallow(b, u, act, ev, pct):
@@ -427,7 +432,8 @@ def act_cut(b, u, act, ev, pct):
 
 
 def act_rush(b, u, act, ev, pct):
-    b.rush(u.side, act["n"], u)
+    """抢声；写 side: opp 就是替对面抢。"""
+    b.rush(1 - u.side if act.get("side") == "opp" else u.side, act["n"], u)
 
 
 def _lever_segs(b, u, name, side):
@@ -569,9 +575,9 @@ DEEPEN_TOP = 5                                 # 数满几声，加深最多加�
 
 
 def act_deepen(b, u, act, ev, pct):
-    """两边的斗都要多舀 N 格。一场最多加到 5 声，再加写「到头：加到头」。"""
+    """两边的斗都要多舀 N 格（写 side: opp 只加对面的）。一场最多加到 5 声，再加写「到头：加到头」。"""
     capped = False
-    for s in (0, 1):
+    for s in ((1 - u.side,) if act.get("side") == "opp" else (0, 1)):
         want = b.need[s] + act["n"]
         b.need[s] = min(DEEPEN_TOP, want) if want > b.need[s] else b.need[s]
         capped |= want > DEEPEN_TOP
@@ -622,6 +628,97 @@ def act_weaken(b, u, act, ev, pct):
     return None
 
 
+# ---------- 物品三 ----------
+
+def act_carry(b, u, act, ev, pct):
+    """捎：己方某堆没钉的至多 N，原形状直接搬到自己开口最外那段，隔几段都一下到。不算落块。"""
+    spec = act.get("pile", {})
+    p = targets.pile(b, u, "ev" if spec == "ev" else {**spec, "side": "own"}, ev, loose=True)
+    dst = u.segs[-1]
+    if not p or p[0] != u.side or p[1] == dst:
+        return b.miss(u, "扑空")
+    n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
+    if n <= 0:
+        return b.miss(u, "扑空")
+    b.move(p, (p[0], dst, p[2]), n, "推", u)
+    return None
+
+
+def act_hand(b, u, act, ev, pct):
+    """递：肚里攒的至多 N 递进别人肚里；写 pull 就从别人肚里收过来。肚里套着东西的一方收不了。"""
+    who = targets.items(b, u, act.get("who", "out"))
+    if not who:
+        return b.miss(u, "没人接")
+    cap, moved = amount(b, u, act, ev, pct), 0
+    for x in who:
+        src, dst = (x, u) if act.get("pull") else (u, x)
+        if dst.inner is not None:
+            b.miss(u, "肚里占着")
+            continue
+        n = min(src.stash, cap)
+        if n <= 0:
+            continue
+        src.stash -= n
+        dst.stash += n
+        moved += n
+        b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash)
+        b.stashed(dst, n, u)
+    if not moved:
+        b.miss(u, "肚里空的")
+    return None
+
+
+def _puff_segs(b, u, act):
+    seg = act.get("seg", "heavy")
+    if seg == "heavy":
+        p = targets.pile(b, u, {"side": "opp"})
+        return (p[1],) if p else u.segs
+    if seg in ("here", "front"):
+        return u.segs
+    return SEG_MODE[seg]
+
+
+def act_puff(b, u, act, ev, pct):
+    """吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。"""
+    if u.stash <= 0:
+        return b.miss(u, "肚里空的")
+    n, u.stash = u.stash, 0
+    b.note("倒", u, u.ref, n, how="吐气")
+    for seg, part in b.parts(n, _puff_segs(b, u, act)):
+        b.put(u, 1 - u.side, seg, GS, part)
+    u.dumped += 1
+    b.out.append(Ev("dump", u.side, n, u, None, -1, u.side))
+    return None
+
+
+def act_lend(b, u, act, ev, pct):
+    """放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。"""
+    if u.inner is not None:
+        return b.miss(u, "肚里占着")
+    n = amount(b, u, act, ev, pct)
+    give = n * act.get("give", 50) // 100
+    if give > 0:
+        b.put(u, 1 - u.side, 0, SQ, give)
+    u.stash += n
+    b.note("攒", u, u.ref, n, total=u.stash, how="放债")
+    b.stashed(u, n, u)
+    return None
+
+
+@nested("shake")
+def act_shake(b, u, act, ev, pct):
+    """抖：肚里套着东西的，让套着的那件现在做一遍接满时的动作，力道取写明的和平时套娃力道的小的。"""
+    did = False
+    for x in targets.items(b, u, act.get("who", "self")):
+        if x.inner:
+            power = min(amount(b, u, act, ev, 100), b.inner_power(x))
+            was, b.borrowed = b.borrowed, True
+            did |= b.do_full_of(x, x.inner, power * pct // 100)
+            b.borrowed = was
+    if not did:
+        b.miss(u, "肚里没东西")
+
+
 def act_tide(b, u, act, ev, pct):
     b.tide(act["n"], u)
 
@@ -642,4 +739,5 @@ ACTIONS = {
     "roll_out": act_roll_out, "roll_clock": act_roll_clock, "stack_on": act_stack_on, "mortar": act_mortar,
     "fish": act_fish, "trait": act_trait, "gas_drift": act_gas_drift, "hurry": act_hurry, "deepen": act_deepen,
     "prop": act_prop, "seat": act_seat, "pin": act_pin, "fall_as": act_fall_as, "weaken": act_weaken,
+    "carry": act_carry, "hand": act_hand, "puff": act_puff, "lend": act_lend, "shake": act_shake,
 }
