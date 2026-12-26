@@ -137,13 +137,19 @@ func preview(foe: Dictionary) -> void:
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	beam(Rect2(area.position,Vector2(area.size.x,22)))
-	var total: int = 1
+	# 样例中的小板偶尔给两件重叠的占格。按既有顺序展开展示，保留卡片原格号。
+	var total: int = 0
+	var starts: Array[int] = []
 	for c: Dictionary in cards:
-		total = maxi(total,int(c.cell)+int(c.cells)-1)
+		starts.append(maxi(total,int(c.cell)-1))
+		total = starts.back()+int(c.cells)
+	if total == 0:
+		return
 	var pitch: float = minf(area.size.x/total,174.0)
 	var start: float = area.get_center().x-pitch*total/2
-	for c: Dictionary in cards:
-		var rect := Rect2(start+(c.cell-1)*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
+	for i: int in cards.size():
+		var c: Dictionary = cards[i]
+		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
 		draw_line(Vector2(rect.get_center().x,area.position.y+17),Vector2(rect.get_center().x,area.position.y+92),INK,7)
 		item(c,rect.grow(-8))
 		target(prefix+str(int(c.uid)),rect,{},"",c)
