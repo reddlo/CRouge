@@ -275,14 +275,14 @@ static func _systems(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> 
 	if b.get("service") is Dictionary:
 		var sv: Dictionary = b["service"]
 		var bag: Array = v["bag"]["items"]
-		if v["can"].has("scrap") and bool(sv["scrap"]["ok"]) and not bag.is_empty() and v["bag"]["loose"].size() < 5:
+		if v["can"].has("scrap") and bool(sv.get("scrap", {}).get("ok", false)) and not bag.is_empty() and v["bag"]["loose"].size() < 5:
 			var c: Dictionary = bag[rng.randi() % bag.size()]
 			if _bk(c) == "空" and not (not c.get("partners", []).is_empty()):
 				return {"do": "scrap", "uid": int(c["uid"]), "slot": "bottom" if rng.randf() < 0.5 else "mouth"}
 		for p in b.get("parts", []):
 			if not bool(p["sold"]) and int(p["price"]) <= money - 3 and v["bag"]["loose"].size() < 6 and rng.randf() < 0.6:
 				return {"do": "buy", "part": int(p["i"])}
-		if v["can"].has("swap_part") and bool(sv["swap"]["ok"]) and bag.size() >= 2 and rng.randf() < 0.4:
+		if v["can"].has("swap_part") and bool(sv.get("swap", {}).get("ok", false)) and bag.size() >= 2 and rng.randf() < 0.4:
 			var target: Dictionary = _best_shelf(v, "bottom")
 			if not target.is_empty():
 				return {"do": "swap_part", "uid": int(target["uid"]), "slot": "bottom", "from": int(bag[0]["uid"])}
