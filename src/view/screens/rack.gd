@@ -9,7 +9,7 @@ func paint() -> void:
 	if int(top.day) == 8:
 		eighth_night()
 		return
-	slab(Rect2(32,102,1203,628),PAPER,-7)
+	slab(Rect2(18,102,1217,628),PAPER,-7)
 	slab(Rect2(1259,307,618,426),PAPER,-5)
 	header()
 	var foe: Dictionary = body.foe
@@ -21,14 +21,21 @@ func paint() -> void:
 		words(Rect2(1298,337,536,211),"指向对面的物品，\n看看它怎么响。",32,PLUM,false,1,2)
 	var foe_cards: Array = Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms))
 	align(foe_cards)
-	facing_row(foe_cards,Rect2(0,298,0,231 if held.is_empty() else 202))
-	planks(92,536 if held.is_empty() else 511,foe.get("planks",[]),"对面",PLUM)
-	planks(92,645 if held.is_empty() else 601,body.get("planks",[]),"我的",GREEN)
+	rack.plank_names = {}
+	for b: Dictionary in body.get("planks",[]):
+		var seg: int = int(b.get("seg",0))
+		if not rack.plank_names.has(seg):
+			rack.plank_names[seg] = []
+		rack.plank_names[seg].append(str(b.get("name",b.get("id",""))))
+	facing_row(foe_cards,Rect2(0,298,0,306 if held.is_empty() else 254))
+	# 「我的」板材写到架子下的段名后面，不再单画一条；省出的高度给对面的架子。
+	aligned_planks(612 if held.is_empty() else 560,foe.get("planks",[]))
 	for i: int in warnings.size():
 		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
-		words(Rect2(1339,328+81*i,535,77),warnings[i],30,INK,false,0,2)
+		words(Rect2(1339,328+81*i,535,77),it_not_he(warnings[i]),30,INK,false,0,2)
 	button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
+	rack.plank_names = {}
 	frame_opposed(foe_cards)
 
 func eighth_night() -> void:
@@ -62,11 +69,16 @@ func notice(foe: Dictionary, warnings: Array) -> void:
 	if move.is_empty() and origin.length() > 12:
 		move = origin
 		origin = ""
+	var plain: bool = false
 	if move.is_empty() and not warnings.is_empty():
+		# 没有招时把第一条提醒放在招的位置，但字小一号、不上底色，别和招长得一样。
 		move = str(warnings.pop_front())
+		plain = true
 	words(Rect2(272,100,586,76),foe.name,49,INK,true)
 	words(Rect2(870,106,332,65),origin,26,PLUM,false,2,2)
-	if not move.is_empty():
+	if plain:
+		words(Rect2(278,186,917,100),it_not_he(move),28,PLUM,false,0,3)
+	elif not move.is_empty():
 		slab(Rect2(256,182,959,111),PLUM,-3)
 		words(Rect2(278,182,917,108),tactic(move,917),32,PAPER,false,0,3)
 	if guiding() and guide.get("point","") == "foe":
@@ -126,16 +138,15 @@ func facing_row(cards: Array, area: Rect2) -> void:
 	for c: Dictionary in cards:
 		for k: int in range(int(c.cell),int(c.cell)+int(c.cells)):
 			taken[k] = true
-	beam(Rect2(cell_x(1),area.position.y,cells*rack.pitch,22))
+	beam(Rect2(cell_x(1),area.position.y,cells*rack.pitch,26))
+	# 格号写在杆子上（整数），不盖物品。
 	for cell: int in range(1,cells+1):
-		if not taken.has(cell):
-			words(Rect2(cell_x(cell),area.position.y+24,rack.pitch,area.size.y-24),str(cell),33,PLUM,true,1)
+		words(Rect2(cell_x(cell),area.position.y,rack.pitch,26),str(cell),22,PAPER,true,1)
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
 		var rect := Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24)
 		var art: Rect2 = named_item(c,rect)
 		item(c,art.grow(-6),false,area.position.y+17)
-		words(Rect2(rect.position.x+4,rect.position.y,40,30),str(int(c.cell)),22,PLUM,true,0)
 		target("foe%d" % i,rect,{},"",c)
 
 ## 开口正对的那一格（和战斗里「正对面」同一条规矩）：两格件先看靠里那格，空了再看另一格；三格件看中间。
@@ -169,3 +180,27 @@ func frame_opposed(foe_cards: Array) -> void:
 		if r.has_area():
 			draw_rect(r.grow(2),PAPER,false,10)
 			draw_rect(r.grow(2),GREEN if id.begins_with("own") else PLUM,false,6)
+
+## 对面的板材条：三段的分界和下面架子的格子分界是同一组横坐标。
+var plank_rects: Array[Rect2] = []
+
+func aligned_planks(y: float, boards: Array) -> void:
+	var split: Array[float] = rack.edges()
+	plank_rects.clear()
+	slab(Rect2(26,y,144,71))
+	words(Rect2(30,y,136,71),"对面",35,PAPER,true,1)
+	for i: int in 3:
+		var label: String = ["近段","中段","梢段"][i]
+		var mats := PackedStringArray()
+		for b: Dictionary in boards:
+			if int(b.seg) == i+1:
+				mats.append(str(b.get("name",b.id)))
+		var rect := Rect2(split[i]+3,y,split[i+1]-split[i]-6,71)
+		plank_rects.append(rect)
+		slab(rect,PLUM)
+		var joiner: String = "\n" if mats.size() > 1 else " · "
+		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else ""),26,PAPER,true,1,2)
+
+## 住户一律称「它」（14 第 20 条）。骨架的提醒里还有「他」时界面先照改，骨架那边另报。
+static func it_not_he(line: String) -> String:
+	return line.replace("他","它")

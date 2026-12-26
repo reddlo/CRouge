@@ -52,8 +52,18 @@ func t3() -> void:
 		var z: Dictionary = page.zone("own%d" % int(c.uid))
 		var x: float = Shelf.FIRST+(int(c.cell)-1)*rack.pitch
 		check(not z.is_empty() and absf(z.rect.position.x-x) < 3,"我的 %s 和对面不在同一套格子上" % c.name)
-	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["6","7"])
-	check(numbers.size() >= 2,"对面空着的第 6、7 格没标格号")
+	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["1","2","3","4","5","6","7"])
+	check(numbers.size() >= 7,"对面的格号没标全")
+	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains(".0")),"格号写成了小数")
+	for e: Dictionary in numbers:
+		check(e.rect.end.y <= 298+28,"格号压在物品上 %s" % [e.rect])
+	# 对面板材条的三段分界和下面架子的格子分界严丝合缝；「我的」那条不再单画
+	var split: Array = rack.edges()
+	var bars: Array = page.get("plank_rects")
+	check(bars.size() == 3,"对面板材条不是三段")
+	for i: int in bars.size():
+		check(absf(bars[i].position.x-(split[i]+3)) < 1 and absf(bars[i].end.x-(split[i+1]-3)) < 1,"第 %d 段板材条和格子分界对不上 %s %s" % [i+1,bars[i],split])
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "我的" and e.rect.position.y < 760),"「我的」板材条还在")
 	# 指到我的第 1 格滚蛋，框出对面第 1 格的大木盆；指到大木盆（三格，开口在中间第 2 格），框出我第 2 格的钟。
 	page.point_at(page.zone("own1").rect.get_center())
 	await redraw(page)

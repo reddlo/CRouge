@@ -45,7 +45,7 @@ var news: Array = []
 var morning: Dictionary = {}
 static var _try_uid: int = 0
 static var _try_text: String = ""
-const MORNING_PICS := {"merge":"合档","nest":"套","plank":"板材","lining":"衬"}
+
 ## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
 var news_now: Array[String] = []
 var news_index: int = 0
@@ -406,37 +406,88 @@ func paint_news() -> void:
 func inline_news() -> bool:
 	return false
 
-## 清早一屏：每样新开的东西一块——小图、名字、谁说的一句话、底下一句「现在就能试」。
+## 清早一屏：每样新开的东西一块——左边用现成的物品图拼「之前 → 之后」，右边名字、谁说的话、
+## 底下一句「现在就能试」。板子按内容收高，居中。
 func paint_morning() -> void:
 	var items: Array = morning.get("items",[])
-	slab(Rect2(120,70,1680,940),PAPER,-6)
-	words(Rect2(170,90,1200,100),str(morning.get("title","清早")),60,INK,true)
-	var h: float = minf(330,640.0/maxi(1,items.size()))
+	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var panel_h: float = 120+row_h*items.size()+130
+	var top_y: float = maxf(40,(1080-panel_h)*0.5)
+	slab(Rect2(100,top_y,1720,panel_h),PAPER,-6)
+	words(Rect2(150,top_y+16,1200,96),str(morning.get("title","清早")),60,INK,true)
 	var trying: Dictionary = {}
 	for i: int in items.size():
 		var it: Dictionary = items[i]
-		var y: float = 210+h*i
-		var pic := Rect2(180,y+10,minf(h-30,220),minf(h-30,220))
-		slab(pic.grow(8),BASE,-3)
-		var key: String = str(MORNING_PICS.get(str(it.get("what","")),""))
-		if key != "":
-			book.pictures.draw(self,key,pic)
-		elif not mark("families",str(it.get("name","")),pic):
-			book.pictures.draw(self,str(it.get("name","")),pic)
-		var x: float = pic.end.x+50
-		words(Rect2(x,y,1720-x,70),str(it.get("name","")),46,INK,true)
+		var y: float = top_y+120+row_h*i
+		var pic := Rect2(130,y,760,row_h-24)
+		slab(pic,BASE,-3)
+		lesson(str(it.get("what","")),str(it.get("name","")),pic.grow(-12))
+		var x: float = pic.end.x+40
+		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
 		var who: String = str(it.get("who",""))
 		var line: String = (who+"：" if who != "" else "")+str(it.get("line",""))
-		words(Rect2(x,y+70,1720-x,h-130),line,32,INK,false,0,3)
+		words(Rect2(x,y+70,1780-x,row_h-140),line,32,INK,false,0,3)
 		if str(it.get("try_text","")) != "":
-			words(Rect2(x,y+h-62,1720-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
+			words(Rect2(x,y+row_h-70,1780-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
 		if int(it.get("try_uid",0)) > 0 and trying.is_empty():
 			trying = it
+	var by: float = top_y+panel_h-118
 	if not trying.is_empty():
-		button("morning_try",Rect2(1300,880,460,100),"去试试",{"do":"morning_read"},true)
-		button("morning_read",Rect2(820,880,440,100),"知道了",{"do":"morning_read"},false)
+		button("morning_try",Rect2(1320,by,460,100),"去试试",{"do":"morning_read"},true)
+		button("morning_read",Rect2(830,by,440,100),"知道了",{"do":"morning_read"},false)
 	else:
-		button("morning_read",Rect2(1300,880,460,100),"知道了",{"do":"morning_read"},true)
+		button("morning_read",Rect2(1320,by,460,100),"知道了",{"do":"morning_read"},true)
+
+## 用现成的物品图、零件图和族图标拼一课：之前 → 之后。
+func lesson(what: String, name: String, r: Rect2) -> void:
+	var h: float = r.size.y
+	var cell: float = minf(h*0.85,r.size.x*0.22)
+	var mid := Vector2(r.get_center().x,r.position.y+h*0.5)
+	var small := {"id":"gundan","name":"滚蛋","tier":0,"cells":1}
+	var big := {"id":"taohe","name":"套盒","tier":0,"cells":2}
+	match what:
+		"merge":
+			item(small,Rect2(r.position.x,mid.y-cell*0.5,cell,cell))
+			words(Rect2(r.position.x+cell-10,mid.y-30,50,60),"+",48,INK,true,1)
+			item(small,Rect2(r.position.x+cell+30,mid.y-cell*0.5,cell,cell))
+			_arrow(Vector2(r.position.x+2*cell+50,mid.y))
+			var after := small.duplicate()
+			after.tier = 1
+			item(after,Rect2(r.end.x-cell*1.1,mid.y-cell*0.55,cell*1.1,cell*1.1))
+		"nest":
+			# 之前：大的空着、小的在旁边；之后：小的套在大的肚里。宽度按画框分三份。
+			var w: float = r.size.x
+			var bw: float = minf(w*0.36,h*1.4)
+			item(big,Rect2(r.position.x,mid.y-bw*0.4,bw,bw*0.8))
+			item(small,Rect2(r.position.x+bw+6,mid.y-bw*0.1,bw*0.32,bw*0.32))
+			_arrow(Vector2(r.position.x+w*0.52,mid.y))
+			var box := Rect2(r.end.x-bw*1.15,mid.y-bw*0.46,bw*1.15,bw*0.92)
+			item(big,box)
+			item(small,Rect2(box.get_center()-Vector2(bw*0.16,bw*0.08),Vector2(bw*0.32,bw*0.32)))
+		"plank":
+			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
+			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
+			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
+			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
+				book.pictures.draw(self,"板材",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+		"lining":
+			var w: float = r.size.x
+			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
+			var hw: float = minf(w*0.3,h*1.3)
+			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
+			mark("parts","夹层",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			_arrow(Vector2(r.position.x+w*0.55,mid.y))
+			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
+			item(host,box)
+			# 衬夹在壁里：画在这件左上角，不压档签
+			mark("parts","夹层",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+		_:
+			var icon := Rect2(mid-Vector2(cell*0.5,cell*0.5),Vector2(cell,cell))
+			if not mark("families",name,icon):
+				book.pictures.draw(self,name,icon)
+
+func _arrow(at: Vector2) -> void:
+	shape([-34,-8,6,-8,6,-22,36,0,6,22,6,8,-34,8],INK,at)
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
