@@ -107,7 +107,16 @@
         "who": "先押着",
         "text": "也行。利钱先欠着，什么事还没想好。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "昨天你什么都不押。利钱想好了：你来看一眼，就算付了。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

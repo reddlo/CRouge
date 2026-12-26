@@ -26,6 +26,8 @@ var errors := PackedStringArray()
 var _cache := {}
 var _def_cache := {}         # 内容哈希 → [[定义, 编好的], …]
 var _def_seq := 0
+var _recent: Array = []
+var _checked: Array = []                     # 最近查过没错的现拼定义 [原字典, 键数]                      # 最近编过的 [原字典, 档次, 编好的, 键数]
 
 
 func _init(item_list: Array, p: Dictionary, r: Dictionary, where: String = "") -> void:
@@ -305,17 +307,40 @@ func get_c(id: String, tier: int) -> T.Compiled:
 
 ## 现拼的定义：按内容缓存，内容一样就是同一件。先按内容的哈希分桶，再逐个比内容，免得每次都序列化。
 func get_def(def: Dictionary, tier: int) -> T.Compiled:
+	for k in range(_recent.size() - 1, -1, -1):  # 同一份字典刚编过（模拟台反复打同一架）就不再算哈希
+		var r: Array = _recent[k]
+		if is_same(r[0], def) and r[1] == tier and r[3] == def.size():
+			return r[2]
 	var h := def.hash() * 4 + tier
 	var bucket: Array = _def_cache.get(h, [])
+	var got: T.Compiled = null
 	for pair in bucket:
 		if pair[0] == def:
-			return pair[1]
-	var copy := def.duplicate(true)            # 存一份自己的，调用的人以后改了也不影响
-	var c := compile_item(copy, tier, "def:%d" % _def_seq)
-	_def_seq += 1
-	bucket.append([copy, c])
-	_def_cache[h] = bucket
-	return c
+			got = pair[1]
+			break
+	if got == null:
+		var copy := def.duplicate(true)            # 存一份自己的，调用的人以后改了也不影响
+		got = compile_item(copy, tier, "def:%d" % _def_seq)
+		_def_seq += 1
+		bucket.append([copy, got])
+		_def_cache[h] = bucket
+	_recent.append([def, tier, got, def.size()])
+	if _recent.size() > 64:
+		_recent.pop_front()
+	return got
+
+
+## 现拼的定义有没有错；同一份字典查过就不再查。
+func def_error(def: Dictionary, where: String) -> String:
+	for r in _checked:
+		if is_same(r[0], def) and r[1] == def.size():
+			return ""
+	var bad := check_item(def, where)
+	if bad == "":
+		_checked.append([def, def.size()])
+		if _checked.size() > 64:
+			_checked.pop_front()
+	return bad
 
 
 ## 换一个档次重编同一件（照做用）。

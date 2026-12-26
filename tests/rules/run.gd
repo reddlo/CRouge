@@ -9,6 +9,8 @@ const SUITES := {
 	"speed": ["速度（不记日志）", preload("res://tests/rules/t_speed.gd")],
 	"cross": ["随机对局两份实现逐行比", preload("res://tests/rules/t_cross.gd")],
 	"phrase": ["卡片句子", preload("res://tests/rules/t_phrase.gd")],
+	"logread": ["读日志：名字和转折点", preload("res://tests/rules/t_logread.gd")],
+	"cards": ["卡面的数和真打对得上、不漏字", preload("res://tests/rules/t_cards.gd")],
 }
 
 

@@ -122,7 +122,7 @@ class Battle(PlankOps, WaterOps):
         if self.log.on:
             for u in self.order[0]:
                 if u.plank_seg:
-                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg)
+                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg, name=u.c.name)
                 else:
                     self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
                 self.note_water(u)

@@ -19,6 +19,7 @@ func _initialize() -> void:
 	t_settings()
 	t_settings_broken()
 	t_clear_all()
+	t_migrate()
 	t_placeholder()
 	t_guard()
 	t_probe()
@@ -85,6 +86,18 @@ func t_clear_all() -> void:
 	s.clear_all()
 	ok(not s.has_run(), "清掉以后没有一局")
 	ok(FileAccess.file_exists(RunSave.run_path(dir) + ".cleared"), "清之前留一份")
+
+
+func t_migrate() -> void:
+	var items := {"gundan": {}, "xin": {}, "pan": {}}
+	var table := {"jiu": "xin", "mei": null}
+	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "bag": []}
+	ok(Store.migrate(st, table, items) == "", "改过名的能换")
+	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin", "物品和补件来源都换了")
+	var bad := {"shelf": [{"id": "mei"}], "bag": [{"id": "pan", "inner": {"id": "buzhidao"}}]}
+	var why := Store.migrate(bad, table, items)
+	ok(why.contains("mei") and why.contains("buzhidao"), "删掉的和不认识的都说出来")
+	ok(Store.renamed().has("shalou"), "对照表读得到")
 
 
 func t_placeholder() -> void:

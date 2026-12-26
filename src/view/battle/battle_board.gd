@@ -7,8 +7,6 @@ const Blocks := preload("res://src/view/battle/block_print.gd")
 
 static func draw(c: Control, f: Frame, margin: float) -> void:
 	var paper := Cut.PAPER.lerp(Cut.INK, 0.107)
-	if f.kind in ["响","落","应"]:
-		paper = paper.lerp(Cut.INK, 0.08)
 	c.draw_rect(Rect2(-margin-2,-2,1924+2*margin,1084),paper)
 	_support(c)
 	_plank(c, f)
@@ -55,13 +53,15 @@ static func _leverage(c: Control, f: Frame) -> void:
 
 static func _rack(c: Control, f: Frame) -> void:
 	for side: int in 2:
-		var cells := int(f.game.sides[side].get("cells",9))
-		var pitch := Frame.rack_spacing(cells)
-		c.draw_set_transform(Vector2(960+Frame.sign_side(side)*38,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
-		var w := pitch*cells
+		var rail := f.rails[side]
+		c.draw_set_transform(Vector2(960+Frame.sign_side(side)*Frame.RACK_INSET,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
+		var w := rail[-1]
 		Cut.poly(c, [-6,-13,w+10,-11,w+4,17,-2,16])
-		for i: int in cells:
-			var x := (i + 0.5) * pitch
+		for i: int in rail.size()-1:
+			var x := (rail[i] + rail[i+1])*0.5
+			if rail[i+1]-rail[i] < 55:
+				Cut.cut(c,Vector2(x-3,-10),Vector2(x+1,7),6,Cut.PAPER)
+				continue
 			Cut.poly(c, [x-14,-12,x+15,-13,x+12,5,x-12,4], Cut.team(side))
 			c.draw_rect(Rect2(x-4,-14,8,12), Cut.PAPER)
 		c.draw_set_transform(Vector2.ZERO)

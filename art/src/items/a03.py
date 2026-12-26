@@ -1,8 +1,8 @@
 """粘族。沿着抹、绞、挑、弹出的方向收住软舌。"""
 
-from a_forms import ball, band, foot, lip, rag, rivet
+from a_forms import ball, band, lip, rag, rivet
 from carve import item
-from parts import CLACK, EAR, GOO, PIN, ROLLER
+from parts import CLACK, GOO, PIN
 from press import U, V, p, put
 
 

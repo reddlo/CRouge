@@ -90,7 +90,16 @@
         "text": "",
         "aside": "它沉了一半，停住了。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "昨天沉到一半那层，今早下去了。你等过，我记得。就记得这个。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

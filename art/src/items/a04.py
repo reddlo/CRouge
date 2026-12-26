@@ -3,7 +3,7 @@
 from a_forms import ball, band, foot, lip, rag, rivet
 from carve import item, reuse
 from items import bench, grass
-from parts import DOME, EAR, GOO, LOOP, PIN, POINT
+from parts import DOME, EAR, GOO, PIN, POINT
 from press import U, V, p, put
 
 dangjianpai = item(

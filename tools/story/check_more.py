@@ -165,6 +165,9 @@ def run_all(story, verbs, rep, load):
     check_glossary(story, verbs, rep, load)
     check_item_refs(os.path.dirname(os.path.dirname(story)), story, rep, load)
     check_flaws(story, rep, load)
+    check_stalls(story, rep, load)
+    check_endings_lines(os.path.dirname(os.path.dirname(story)), story, rep, load)
+    check_opening(story, rep, load)
 
 
 # ---------- 写死的物品 ----------
@@ -248,3 +251,76 @@ def check_flaws(story, rep, load):
         if len(text) > LIMITS["quest_line"]:
             rep.errs.append(f"{where}: {len(text)} 字，上限 {LIMITS['quest_line']}")
         gate.check_text(text, "倒倒", where, rep.errs, rep.warns)
+
+
+def check_stalls(story, rep, load):
+    """摊主开口：每位认得出是谁，不许共用一句，不许“随便看”。"""
+    p = os.path.join(story, "stalls.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/stalls.json 还没有")
+        return
+    d = load(p, rep) or {}
+    seen = {}
+    for who, v in d.get("people", {}).items():
+        if who not in RESIDENTS:
+            rep.errs.append(f"stalls: 不认得的人 {who}")
+        for kind in ("map", "open"):
+            arr = v.get(kind, [])
+            if len(arr) < 3:
+                rep.errs.append(f"stalls.{who}.{kind}: 至少三句")
+            for i, it in enumerate(arr):
+                where = f"stalls.{who}.{kind}[{i}]"
+                text = it.get("text", "")
+                spk = it.get("who", who)
+                if len(gate.render(text)) > LIMITS["stall"]:
+                    rep.errs.append(f"{where}: {len(text)} 字，上限 {LIMITS['stall']}：{text}")
+                if "随便看" in text or "今早漂过来的几样" in text:
+                    rep.errs.append(f"{where}: 这句是几位共用的，换掉：{text}")
+                if text in seen:
+                    rep.errs.append(f"{where}: 和 {seen[text]} 一字不差")
+                seen[text] = where
+                gate.check_text(text, spk, where, rep.errs, rep.warns)
+
+
+FAMS = {"滚", "摞", "粘", "顶", "溢", "憋", "套", "捎", "攒", "晃", "捞"}
+
+
+def check_endings_lines(root, story, rep, load):
+    """结局按那件换的句子：被换的句子要真在结局里，物品编号要还在。"""
+    p = os.path.join(story, "ending_lines.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/ending_lines.json 还没有")
+        return
+    d = load(p, rep) or {}
+    items = load_items(root, rep, load)
+    for eid, e in d.get("endings", {}).items():
+        where = f"ending_lines.{eid}"
+        end = load(os.path.join(story, "scenes", eid + ".json"), rep) or {}
+        if e.get("replace", "") not in "".join(end.get("frames", [])):
+            rep.errs.append(f"{where}: 要换的那句在结局里找不到")
+        for kind in ("by_id", "by_fam", "by_size"):
+            for key, text in e.get(kind, {}).items():
+                w = f"{where}.{kind}.{key}"
+                if kind == "by_id" and items and key not in items:
+                    rep.errs.append(f"{w}: 物品 {key} 物品表里没有了")
+                if kind == "by_fam" and key not in FAMS:
+                    rep.errs.append(f"{w}: 族不认得")
+                full = e.get("prefix", "") + text
+                if len(gate.render(full)) > LIMITS["quest_line"] + 15:
+                    rep.errs.append(f"{w}: 太长：{full}")
+                gate.check_text(full, None, w, rep.errs, rep.warns)
+        if len(e.get("by_size", {})) != 3:
+            rep.errs.append(f"{where}: by_size 要一、二、三格各一句")
+
+
+def check_opening(story, rep, load):
+    p = os.path.join(story, "opening.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/opening.json 还没有")
+        return
+    d = load(p, rep) or {}
+    lines = d.get("first_screen", [])
+    if len(lines) != 3:
+        rep.errs.append("opening: 第一屏要三句")
+    for i, t in enumerate(lines):
+        gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns)

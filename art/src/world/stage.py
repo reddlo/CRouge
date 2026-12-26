@@ -21,6 +21,7 @@ class Stage:
 
 
 SIZE = (1920, 1080)
+CAPTIONS = [2660, 1488, 1096, 616]
 PAPER = box(0, 0, *SIZE, P) + shade(box(0, 0, *SIZE, K), 0.058)
 # 从印版取纸底色，避免画面另猜一个相近的灰白。
 PAPER_HEX = "#" + bytes(raster(make(PAPER, 2, 2)).getpixel((0, 0))[:3]).hex().upper()

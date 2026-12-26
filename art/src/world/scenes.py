@@ -9,7 +9,7 @@ from portraits import HERE, ROOT, save_pair
 from PIL import Image
 import check
 from press import box, clip, localize, make, put, raster
-from stage import NEAR, PAPER_HEX, SKY, info, layers, page
+from stage import CAPTIONS, NEAR, PAPER_HEX, SKY, info, layers, page
 import textures
 
 OUT = ROOT / "assets/art/scenes"
@@ -86,7 +86,7 @@ def publish(group, scenes, update, skip_engine):
     OUT.mkdir(parents=True, exist_ok=True)
     meta = json.loads(META.read_text("utf8")) if META.exists() else {}
     header = dict(size=[3840, 2160], paper=PAPER_HEX, layer_order=["-sky", "-water", ""],
-                  fixed_plank=[2076, 1212, 3680, 1212])
+                  fixed_plank=[2076, 1212, 3680, 1212], captions=CAPTIONS)
     if update:
         meta.update(header)
     check.expect(all(meta[k] == v for k, v in header.items()), f"{META} 画布不匹配")

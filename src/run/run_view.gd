@@ -27,7 +27,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"result":
 			v["body"] = _result(s)
 		"night":
-			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"]}
+			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
 	return v
@@ -45,6 +45,9 @@ static func can(s: Dictionary) -> Array:
 		"pick":
 			if not bool(now.get("skip", false)):
 				out.erase("leave")
+		"night":
+			if now.get("acquaint", []).is_empty():
+				out.erase("acquaint")
 		"end":
 			if bool(now.get("done", false)):
 				out = []
@@ -191,6 +194,10 @@ static func _pick(s: Dictionary) -> Dictionary:
 	var opts: Array = []
 	var arr: Array = now["options"]
 	for i in arr.size():
+		if str(now.get("pick_kind", "")) == "dent":
+			var di := RunSys.dent_info(str(arr[i])) if str(arr[i]) != "skip" else {"name": "不留"}
+			opts.append({"i": i, "uid": 0, "id": str(arr[i]), "name": str(di["name"]), "ok": true, "why": ""})
+			continue
 		var h := RunShelf.get_item(s, int(arr[i]))
 		opts.append({"i": i, "uid": int(arr[i]), "name": str(RunData.item(str(h.get("id", ""))).get("name", "")), "ok": true, "why": ""})
 	return {"ask": now["ask"], "kind": now.get("pick_kind", "item"), "options": opts, "skip": bool(now.get("skip", false))}

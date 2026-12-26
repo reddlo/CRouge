@@ -94,7 +94,16 @@
         "text": "",
         "aside": "雨下大了。它们一粒没动，全是被雨压住的。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "一堆",
+            "text": "昨晚雨压住我们了。——一粒没滚。——{vote:21}，是自己没滚。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

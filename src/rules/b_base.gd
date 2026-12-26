@@ -90,6 +90,7 @@ var shields: Array = []               # 护着的块：[块堆, 多少, 到第�
 var free_call := PackedInt32Array([0, 0])
 var free_used := [false, false]
 var nested_room_pct: int
+var clock := T.Clock.new()
 var relid_ticks: int
 var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
@@ -137,6 +138,7 @@ func release() -> void:
 			u.front = null
 			u.nb_in_x = []
 			u.nb_out_x = []
+	clock.due.clear()
 	out = []
 
 

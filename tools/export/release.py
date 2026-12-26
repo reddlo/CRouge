@@ -1,17 +1,21 @@
-"""一条命令出包：从干净的提交导出 Windows 64 位独立版，验证，放进 play/ 下一个新文件夹。
+"""一条命令出包：从干净的提交导出 Windows 64 位独立版，过一道道硬关卡，全过才放进 play/ 下一个新文件夹。
 
     py -3 tools/export/release.py                         # 从 origin/feat/v2 出包，文件夹名按日期
-    py -3 tools/export/release.py --name HeavyEnd-day1    # 指定文件夹名（已存在就停，不覆盖）
+    py -3 tools/export/release.py --name HeavyEnd-day2    # 指定文件夹名（已存在就停，不覆盖）
     py -3 tools/export/release.py --ref origin/reddlo/v2-shell --skip-play
 
-步骤（任何一步出错立刻停，play/ 里不留半成品）：
- 1. git fetch，在 build/ 下开一个临时 worktree，签出 --ref（干净，不带本地改动）
- 2. 导入资源、跑全部脚本编译检查（tests/compile_all.gd，有就跑）
- 3. 按 export_presets.cfg 用自定义模板导出，版本号 = project.godot 的版本 + 提交数
- 4. 把 exe 和 LICENSES、制作名单、说明拷进 build/ 里的待发目录
- 5. 验证：把待发目录整个拷到一个新的空目录，换掉用户目录（APPDATA 等），不带引擎、不带开发目录，
-    在独立桌面里启动，自动从标题打一整局（用画面上的真按钮）；报错、卡死、抢焦点都算失败
- 6. 都过了才拷到 play/<名字>/。play/ 里已有的东西一律不动。
+关卡（任何一关没过：退出码 1，play/ 里什么都不放；最后总打印一张关卡表，同时写进 gates.json）：
+  签出      git fetch，在 build/ 下开临时 worktree 签出 --ref（干净，不带本地改动）
+  编译      导入资源，tests/compile_all.gd 全部脚本编译通过
+  内容      tools/export/content_check.py：编号和名字不重复、缺图、各处引用找得到、旧编号对照表
+  外壳测试  tests/shell/run.gd
+  导出      按 export_presets.cfg 用自定义模板导出，版本号 = project.godot 的版本 + 提交数
+  焦点前提  独立桌面之外要有一个前台窗口（最多等两分钟，不动主人的窗口）；等不到记「没验」，不拦
+  整局      把待发目录拷到新的空目录、换掉用户目录、不带引擎，在独立桌面里从标题用真按钮打一整局：
+            报错、脚本错误、卡死、文字溢出全为零，最后回到标题
+  声画      连续四十帧的落块，送声音的时刻和画面碰板对得上
+  焦点      全程没有窗口被我们抢到前台；前台换了几次、什么时候换的都记下
+  放包      play/<名字>/ 必须是新文件夹；play/ 里已有的一律不动
 """
 from __future__ import annotations
 
@@ -29,8 +33,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools/capture"))
+sys.path.insert(0, str(HERE))
 
-from isolated_desktop import overview, run_isolated, sandbox_env  # noqa: E402
+from isolated_desktop import overview, run_isolated, sandbox_env, wait_for_foreground  # noqa: E402
 
 GODOT = Path(os.getenv("CROUGE_GODOT_CONSOLE") or "F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
 TEMPLATES = Path("F:/Tools/Godot/export_templates_4.8/x")
@@ -39,18 +44,43 @@ PLAY = Path(os.getenv("CROUGE_PLAY") or "F:/Git/LiWork/play")
 EXE = "HeavyEnd.exe"
 
 
+class Gates:
+    """关卡表：每关 名字、结果（过／没过／没验）、数字、说明、前 20 条原文。"""
+
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    def add(self, name: str, ok: bool | None, number: str = "", note: str = "", lines: list | None = None) -> bool:
+        lines = [str(x) for x in (lines or [])]
+        self.rows.append({"关卡": name, "结果": "过" if ok else ("没验" if ok is None else "没过"),
+                          "数字": number, "说明": note, "原文": lines[:20], "原文总数": len(lines)})
+        mark = {True: "过  ", False: "没过", None: "没验"}[ok]
+        print(f"  [{mark}] {name}  {number}  {note}", flush=True)
+        for x in lines[:20]:
+            print("         ", x)
+        return ok is not False
+
+    def failed(self) -> bool:
+        return any(r["结果"] == "没过" for r in self.rows)
+
+    def table(self) -> str:
+        out = ["", "关卡表", "-" * 72]
+        for r in self.rows:
+            out.append(f"{r['关卡']}｜{r['结果']}｜{r['数字']}｜{r['说明']}")
+        out.append("-" * 72)
+        out.append("结论：" + ("没过，不放包" if self.failed() else "全过"))
+        return "\n".join(out)
+
+
 def sh(args: list, cwd: Path, timeout: int = 600, check: bool = True) -> subprocess.CompletedProcess:
-    print("  $", " ".join(str(a) for a in args))
     r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=timeout)
     if check and r.returncode != 0:
-        tail = (r.stdout + r.stderr)[-3000:]
-        raise RuntimeError(f"命令失败（{r.returncode}）：{args[0]}\n{tail}")
+        raise RuntimeError(f"命令失败（{r.returncode}）：{' '.join(str(a) for a in args)}\n{(r.stdout + r.stderr)[-3000:]}")
     return r
 
 
 def clean_tree(ref: str, stamp: str) -> Path:
-    print("[1] 签出干净的", ref)
     sh(["git", "fetch", "-q", "origin"], ROOT)
     tree = BUILD / f"src-{stamp}"
     sh(["git", "worktree", "add", "--detach", "-f", tree, ref], ROOT)
@@ -70,51 +100,65 @@ def version_of(tree: Path) -> str:
     return ".".join((base + ["0", "0", "0"])[:3] + [count])
 
 
-def patch_preset(tree: Path, version: str) -> None:
+def gate_compile(g: Gates, tree: Path) -> bool:
+    sh([GODOT, "--headless", "--path", tree, "--import"], tree, timeout=900, check=False)
+    if not (tree / "tests/compile_all.gd").exists():
+        return g.add("编译", False, "", "tests/compile_all.gd 不存在")
+    r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/compile_all.gd"], tree, check=False)
+    bad = [ln for ln in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in ln or "Parse Error" in ln]
+    return g.add("编译", r.returncode == 0 and not bad, f"{len(bad)} 条错", "全部脚本编译检查", bad)
+
+
+def gate_content(g: Gates, tree: Path) -> bool:
+    from content_check import run as content_run
+    ok = True
+    for c in content_run(tree):
+        note = f"提醒 {len(c['warnings'])} 条" if c["warnings"] else ""
+        lines = c["errors"] + [f"（提醒）{w}" for w in c["warnings"]]
+        ok = g.add("内容：" + c["name"], c["ok"], f"查了 {c['n']}", note, lines) and ok
+    return ok
+
+
+def gate_shell_tests(g: Gates, tree: Path) -> bool:
+    r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/shell/run.gd"], tree, check=False)
+    text = r.stdout + r.stderr
+    m = re.search(r"外壳测试 (\d+) 条，失败 (\d+) 条", text)
+    bad = [ln for ln in text.splitlines() if ln.startswith("失败：") or "SCRIPT ERROR" in ln]
+    return g.add("外壳测试", r.returncode == 0 and bool(m) and not bad, m.group(0) if m else "没跑完", "", bad)
+
+
+def gate_export(g: Gates, tree: Path, stage: Path, version: str) -> bool:
     path = tree / "export_presets.cfg"
     if not path.exists():
-        raise RuntimeError(f"{path} 不存在：这个提交还没有导出设置（外壳线的分支合进去了吗？）")
+        return g.add("导出", False, "", "export_presets.cfg 不存在")
     text = path.read_text(encoding="utf-8")
     text = re.sub(r'application/(file|product)_version="[^"]*"', lambda m: f'application/{m.group(1)}_version="{version}"', text)
-    text = text.replace("F:/Tools/Godot/export_templates_4.8/x", TEMPLATES.as_posix())
-    path.write_text(text, encoding="utf-8")
-
-
-def check_and_export(tree: Path, stage: Path, version: str) -> None:
-    print("[2] 导入资源、编译检查")
-    sh([GODOT, "--headless", "--path", tree, "--import"], tree, timeout=900)
-    if (tree / "tests/compile_all.gd").exists():
-        r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/compile_all.gd"], tree, check=False)
-        if r.returncode != 0 or "SCRIPT ERROR" in r.stdout + r.stderr:
-            raise RuntimeError("脚本编译检查没过：\n" + (r.stdout + r.stderr)[-3000:])
-    print("[3] 导出", version)
-    patch_preset(tree, version)
+    path.write_text(text.replace("F:/Tools/Godot/export_templates_4.8/x", TEMPLATES.as_posix()), encoding="utf-8")
     stage.mkdir(parents=True)
     r = sh([GODOT, "--headless", "--path", tree, "--export-release", "Windows", stage / EXE], tree, timeout=900, check=False)
-    if r.returncode != 0 or not (stage / EXE).exists():
-        raise RuntimeError("导出失败：\n" + (r.stdout + r.stderr)[-3000:])
+    exe = stage / EXE
+    ok = r.returncode == 0 and exe.exists()
+    size = f"{exe.stat().st_size / 1048576:.0f} MiB" if exe.exists() else ""
+    errs = [ln for ln in (r.stdout + r.stderr).splitlines() if "ERROR" in ln]
+    return g.add("导出", ok, size, f"版本 {version}", [] if ok else errs)
 
 
 def add_papers(tree: Path, stage: Path, version: str, ref: str) -> None:
-    print("[4] 许可和说明")
     if (tree / "LICENSES").exists():
         shutil.copytree(tree / "LICENSES", stage / "LICENSES")
     (stage / "LICENSES").mkdir(exist_ok=True)
     for extra in sorted((tree / "tools/audio/LICENSES").glob("*.md")):  # 声音线维护的来源表，原样带上
         shutil.copy2(extra, stage / "LICENSES" / extra.name)
-    for name in ("CREDITS.txt", "README-player.txt"):
-        src = HERE / name if not (tree / "tools/export" / name).exists() else tree / "tools/export" / name
+    for name, target in (("CREDITS.txt", "CREDITS.txt"), ("README-player.txt", "说明.txt")):
+        src = tree / "tools/export" / name
         if src.exists():
-            target = "说明.txt" if name == "README-player.txt" else name
-            text = src.read_text(encoding="utf-8").replace("{version}", version)
-            (stage / target).write_text(text, encoding="utf-8-sig")
+            (stage / target).write_text(src.read_text(encoding="utf-8").replace("{version}", version), encoding="utf-8-sig")
     commit = sh(["git", "rev-parse", "--short", "HEAD"], tree).stdout.strip()
     (stage / "build.json").write_text(json.dumps({"version": version, "ref": ref, "commit": commit,
         "built": dt.datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def verify(stage: Path, stamp: str, resolution: str, timeout: int, seed: int = 3) -> dict:
-    print("[5] 在干净目录、换掉的用户目录、独立桌面里自动打一局")
+def play_once(stage: Path, stamp: str, a: argparse.Namespace) -> dict:
     room = Path(tempfile.mkdtemp(prefix=f"verify-{stamp}-", dir=BUILD))
     game = room / "game"
     shutil.copytree(stage, game)
@@ -125,40 +169,98 @@ def verify(stage: Path, stamp: str, resolution: str, timeout: int, seed: int = 3
         env.pop(k)
     log = room / "game.log"
     # 独立桌面不可见，开着垂直同步时每帧会卡在呈现上，所以验证时关掉；玩家那边照设置来。
-    args = [game / EXE, "--resolution", resolution, "--disable-vsync", "--audio-driver", "Dummy", "--log-file", log,
-            "--", "--autoplay", "--windowed", "--seed", str(seed), "--shots", shots]
+    args = [game / EXE, "--resolution", a.resolution, "--disable-vsync", "--audio-driver", "Dummy", "--log-file", log,
+            "--", "--autoplay", "--windowed", "--seed", str(a.seed), "--shots", shots]
+    info: dict = {"room": str(room), "log": str(log)}
     try:
-        info = run_isolated(game, args, env=env, timeout=timeout)
-    except Exception as e:
-        raise RuntimeError(f"验证没过：{e}\n日志：{log}") from e
+        info.update(run_isolated(game, args, env=env, timeout=a.timeout))
+    except Exception as e:  # 退出码非零、超时、抢焦点：照样往下收集，交给关卡判
+        info["run_error"] = str(e)[:600]
     finally:
         if holder:
             holder.cleanup()
-    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
-    if "AUTOPLAY_DONE ok=true" not in text:
-        raise RuntimeError(f"自动打一局没过，日志：{log}\n" + text[-2500:])
-    report = json.loads((shots / "report.json").read_text(encoding="utf-8"))
+    report_path = shots / "report.json"
+    info["report"] = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
     sync = shots / "sync" / "sync.json"
-    if sync.exists():
-        s = json.loads(sync.read_text(encoding="utf-8"))
-        report["sync"] = {k: s[k] for k in ("falls", "worst_gap_s", "max_clock_step_s", "ok")}
-    overview(shots)
-    info.update({"room": str(room), "log": str(log), "report": report})
-    print(f"  通过：{report['screens']} 张画面，{report['steps']} 下点击，用时 {info['seconds']} 秒，内存峰值 {info['peak_mib']} MiB")
+    info["sync"] = json.loads(sync.read_text(encoding="utf-8")) if sync.exists() else {}
+    if shots.exists():
+        overview(shots)
     return info
 
 
-def publish(stage: Path, name: str, info: dict) -> Path:
+def gate_play(g: Gates, info: dict) -> None:
+    r = info.get("report", {})
+    if not r:
+        g.add("整局", False, "", "没有报告：" + info.get("run_error", "进程没写 report.json"), [info.get("log", "")])
+        return
+    texts = [f"{n} 次：{t}" for t, n in r.get("error_texts", {}).items()]
+    day = max([int(k.split("/d")[1]) for k in r.get("perf", {}).get("groups", {}) if "/d" in k] or [0])
+    counts = (f"报错 {r.get('errors')}、脚本错误 {r.get('script_errors')}、"
+              f"卡死等 {len(r.get('problems', []))}、溢出 {len(r.get('overflow', []))}")
+    ok = not any([r.get("errors"), r.get("script_errors"), r.get("problems"), r.get("overflow"), info.get("run_error")]) \
+        and r.get("ended_at") == "title"
+    note = (f"{r.get('screens')} 张画面，打到第 {day} 天，最后停在 {r.get('ended_at')}，"
+            f"{info.get('seconds', '?')} 秒，内存峰值 {info.get('peak_mib', '?')} MiB")
+    extra = [info["run_error"]] if info.get("run_error") else []
+    g.add("整局", ok, counts, note, texts + r.get("problems", []) + r.get("overflow", []) + extra)
+
+
+def gate_sync(g: Gates, info: dict) -> None:
+    s = info.get("sync", {})
+    if not s:
+        g.add("声画", False, "", "没截到落块那四十帧")
+        return
+    g.add("声画", bool(s.get("ok")), f"落块 {s.get('falls')} 次，最大差 {s.get('worst_gap_s')} 秒",
+          f"一帧时钟步长 {s.get('max_clock_step_s')} 秒")
+
+
+def gate_focus(g: Gates, info: dict, had_foreground: bool) -> None:
+    f = info.get("focus", {})
+    if not f:
+        g.add("焦点", False, "", "没有焦点记录")
+        return
+    stolen = f.get("stolen", [])
+    note = f"前台换了 {f.get('changes')} 次" + ("，都不是我们换的" if f.get("changes") and not stolen else "")
+    log = [json.dumps(x, ensure_ascii=False) for x in f.get("log", [])]
+    if not had_foreground:
+        g.add("焦点", None if not stolen else False, f"抢 {len(stolen)} 次",
+              "开始时没有前台窗口，「有没有被换掉」没验，只查了有没有落到我们身上；" + note, log)
+    else:
+        g.add("焦点", not stolen, f"抢 {len(stolen)} 次", note, log)
+
+
+def publish(stage: Path, name: str, info: dict, g: Gates) -> None:
     target = PLAY / name
     if target.exists():
-        raise RuntimeError(f"{target} 已经有了，不覆盖。换个 --name。")
-    print("[6] 放到", target)
+        g.add("放包", False, "", f"{target} 已经有了，不覆盖")
+        return
+    g.add("放包", True, "", str(target / EXE))
     PLAY.mkdir(parents=True, exist_ok=True)
     shutil.copytree(stage, target)
-    keep = {k: info[k] for k in ("seconds", "peak_mib", "focus")}
-    keep["report"] = info["report"]
+    keep = {k: info.get(k) for k in ("seconds", "peak_mib", "focus", "report", "room")}
+    keep["sync"] = {k: info.get("sync", {}).get(k) for k in ("falls", "worst_gap_s", "max_clock_step_s", "ok")}
+    keep["gates"] = g.rows
     (target / "verify.json").write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
-    return target
+
+
+def build(a: argparse.Namespace, g: Gates, stamp: str, stage: Path) -> bool:
+    try:
+        tree = clean_tree(a.ref, stamp)
+    except RuntimeError as e:
+        return g.add("签出", False, "", str(e)[:300])
+    g.add("签出", True, sh(["git", "rev-parse", "--short", "HEAD"], tree).stdout.strip(), a.ref)
+    try:
+        version = version_of(tree)
+        ok = gate_compile(g, tree)
+        ok = gate_content(g, tree) and ok
+        ok = gate_shell_tests(g, tree) and ok
+        if not gate_export(g, tree, stage, version):
+            return False
+        add_papers(tree, stage, version, a.ref)
+        return ok
+    finally:
+        if not a.keep_tree:
+            drop_tree(tree)
 
 
 def main() -> int:
@@ -166,38 +268,38 @@ def main() -> int:
     ap.add_argument("--ref", default="origin/feat/v2")
     ap.add_argument("--name", default="")
     ap.add_argument("--resolution", default="1280x720")
-    ap.add_argument("--seed", type=int, default=3, help="自动打一局用的种子")
+    ap.add_argument("--seed", type=int, default=6, help="自动打一局用的种子")
     ap.add_argument("--timeout", type=int, default=1500, help="自动打一局最多等几秒")
-    ap.add_argument("--skip-play", action="store_true", help="只导出验证，不放进 play/")
+    ap.add_argument("--focus-wait", type=int, default=120, help="等前台窗口最多几秒")
+    ap.add_argument("--skip-play", action="store_true", help="只过关卡，不放进 play/")
     ap.add_argument("--keep-tree", action="store_true")
     a = ap.parse_args()
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     name = a.name or f"HeavyEnd-{stamp}"
+    g = Gates()
     if (PLAY / name).exists() and not a.skip_play:
-        print(f"{PLAY / name} 已经有了，不覆盖。换个 --name。")
-        return 2
+        g.add("放包", False, "", f"{PLAY / name} 已经有了，不覆盖。换个 --name。")
+        print(g.table())
+        return 1
     BUILD.mkdir(parents=True, exist_ok=True)
-    tree = clean_tree(a.ref, stamp)
     stage = BUILD / f"stage-{stamp}"
-    try:
-        version = version_of(tree)
-        check_and_export(tree, stage, version)
-        add_papers(tree, stage, version, a.ref)
-    finally:
-        if not a.keep_tree:
-            drop_tree(tree)
-    info = verify(stage, stamp, a.resolution, a.timeout, a.seed)
-    if a.skip_play:
-        print("只验证，没放进 play/。待发目录：", stage)
-        return 0
-    target = publish(stage, name, info)
-    print("好了：", target / EXE)
+    built = build(a, g, stamp, stage)
+    if (stage / EXE).exists():
+        fg = wait_for_foreground(a.focus_wait)
+        g.add("焦点前提", True if fg else None, "", "有前台窗口" if fg else f"等了 {a.focus_wait} 秒没有前台窗口")
+        info = play_once(stage, stamp, a)
+        gate_play(g, info)
+        gate_sync(g, info)
+        gate_focus(g, info, bool(fg))
+        if not g.failed() and built and not a.skip_play:
+            publish(stage, name, info, g)
+        (stage / "gates.json").write_text(json.dumps(g.rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(g.table())
+    if g.failed() or not built:
+        print("没放包。待查：", stage)
+        return 1
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except RuntimeError as e:
-        print("出包失败：", e)
-        sys.exit(1)
+    sys.exit(main())

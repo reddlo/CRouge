@@ -99,7 +99,16 @@
         "who": "别晃",
         "text": "嗯。你一走，我又往上翻一点。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "你昨天一走，我翻了一夜。今天清了，别问。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

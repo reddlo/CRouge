@@ -57,7 +57,7 @@ static func can_detach(hand: Dictionary, slot: String, data: Dictionary) -> Stri
 
 
 ## 装上以后，外来零件的个数和组合是否成立。
-static func check_count(hand: Dictionary, slot: String, data: Dictionary) -> String:
+static func check_count(hand: Dictionary, slot: String, data: Dictionary, opts: Dictionary = {}) -> String:
 	var after := {}
 	for s in D.SLOTS:
 		after[s] = _has_part(hand, s)
@@ -65,10 +65,10 @@ static func check_count(hand: Dictionary, slot: String, data: Dictionary) -> Str
 	var n := 0
 	for s in after:
 		n += 1 if after[s] else 0
-	var cap: int = int(D.rule(data, "foreign_max", 2))
+	var cap: int = int(opts.get("foreign_max", D.rule(data, "foreign_max", 2)))
 	if n > cap:
 		return "一件最多装 %d 个外来零件" % cap
-	if after["mouth"] and after["bottom"]:
+	if after["mouth"] and after["bottom"] and not bool(opts.get("both_parts", false)):
 		return "口和底都换掉，它就不是它了"
 	return ""
 
@@ -130,15 +130,35 @@ static func put_mouth(def: Dictionary, spec: Dictionary, data: Dictionary) -> vo
 	for k in new_m:
 		fresh[k] = new_m[k]
 	abil[m] = fresh
+	def["_mk"] = r[0]      # 之后痕、托付、衬加的动作按这个比例缩（不超过 100），拼完去掉
 
 
-## 换底：主效果的动作单换成新的，share 归一到旧底的总额，所以一次响的预算不变。
-static func put_bottom(def: Dictionary, spec: Dictionary) -> void:
-	var old_do: Array = FX.main_do(def)
+## 换底：主效果的动作单换成新的。总额这样定（审查 break 第 1 条、11 第 6 节）：
+## 宿主的校准系数先压到至多 100（高系数是给弱动作补的，不跟着新底走）；
+## 旧底的 share 总额，旧底全是写死的数就按口价给；口不是接满时再封顶到口价；
+## 新底全是落块的乘 fall_pct，带动块、动水、动邻居的乘 other_pct。
+static func put_bottom(def: Dictionary, spec: Dictionary, data: Dictionary = {}) -> void:
+	def["tune"] = mini(int(def.get("tune", 100)), 100)
+	var abil: Array = def.get("abil", [])
+	var mouth: Dictionary = B.mouth_of(abil[FX.main_index(def)]) if not abil.is_empty() else {"on": "full"}
+	var mk := B.mouth_k(mouth, int(def.get("secs", 5)), data) if not data.is_empty() else 100
+	var total := B.share_sum(FX.main_do(def))
+	if total <= 0:
+		total = mk
+	if str(mouth.get("on", "full")) != "full":
+		total = mini(total, mk)
 	var new_do: Array = spec["do"]
-	var old_sum := B.share_sum(old_do)
 	var new_sum := B.share_sum(new_do)
-	if old_sum <= 0 or new_sum <= 0:
+	if new_sum <= 0:
 		FX.set_main_do(def, new_do.duplicate(true))
 		return
-	FX.set_main_do(def, B.scale(new_do, old_sum, new_sum))
+	var r: Dictionary = data.get("rules", {})
+	var pct := int(r.get("bottom_fall_pct", 85)) if _all_fall(new_do) else int(r.get("bottom_other_pct", 115))
+	FX.set_main_do(def, B.scale(new_do, total * pct / 100, new_sum))
+
+
+static func _all_fall(acts: Array) -> bool:
+	for a in acts:
+		if not ["fall", "grow"].has(str(a.get("a", ""))):
+			return false
+	return true
