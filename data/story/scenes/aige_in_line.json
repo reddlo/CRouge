@@ -55,6 +55,12 @@
       "need": [
         {
           "money": 1
+        },
+        {
+          "quest_left": {
+            "who": "$q",
+            "min": 2
+          }
         }
       ],
       "now": [
@@ -65,7 +71,7 @@
       "reply": null,
       "later": [
         {
-          "after": "in_days:1",
+          "after": "due_eve:$q",
           "until": "once",
           "say": {
             "who": "挨个儿",

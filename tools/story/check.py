@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate  # noqa: E402
+from check_facts import check_facts  # noqa: E402
 from schema import (RESIDENTS, LEADS, SPEAKERS, PLACES, KINDS, GROUPS,  # noqa: E402
                     SPEAKER_OWNER, QUEST_IDS, LIMITS, QUOTA)
 
@@ -170,6 +171,7 @@ def check_scene(s, fname, verbs, rep, stats):
         check_ending(s, where, rep)
         return
     check_body(s, where, verbs, rep)
+    check_facts(s, where, rep, ROOT)
     count_scene(s, where, verbs, rep, stats)
 
 

@@ -174,7 +174,7 @@
       },
       "later": [
         {
-          "after": "day:5",
+          "after": "meet:过堂",
           "until": "once",
           "say": {
             "who": "过堂",

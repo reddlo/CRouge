@@ -77,7 +77,11 @@
     },
     {
       "text": "去水口问拿着呢",
-      "need": [],
+      "need": [
+        {
+          "here": "拿着呢"
+        }
+      ],
       "now": [
         {
           "step": "skip_next"
