@@ -55,7 +55,7 @@ const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", 
 	"boost_all", "speed", "tag", "copy", "pour", "drain", "goo", "lid", "open", "wipe", "cut",
 	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar",
 	"fish", "trait", "gas_drift", "hurry", "deepen", "prop", "seat", "pin", "fall_as", "weaken",
-	"carry", "hand", "puff", "lend", "shake"]
+	"carry", "hand", "puff", "lend", "shake", "glue_fall"]
 
 const ITEM_TARGETS: Array[String] = ["self", "out", "in", "sides", "outs", "outs3", "ins",
 	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]

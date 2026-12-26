@@ -70,7 +70,7 @@ def price_key(act):
         return part["weight_key"]
     if "weight" in part:
         return kind
-    if kind == "fall" or kind == "dump":
+    if kind in ("fall", "dump", "glue_fall"):
         return FALL_KEYS[shape_id(act.get("shape", "方"))]
     if kind == "push":
         return "push" if act.get("dir", "in") == "in" else "push_out"
