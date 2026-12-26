@@ -81,6 +81,11 @@ func run() -> void:
 	quit(1 if bad else 0)
 
 func interact_sample(page: Screen, n: String) -> int:
+	# 真局画面可能先摆着前一步的剧情后续台词（top.news）；这里查的是底下那页，台词由 news.gd 查。
+	if page.overlay == "news" and not n.begins_with("news-") and not Samples.actions(n).is_empty():
+		page.news_index = page.news.size()-1
+		page.open_panel("")
+		await process_frame
 	if n in ["title-start","title-dip","title-fill"]:
 		page.set("elapsed",{"title-start":0.18,"title-dip":1.56,"title-fill":3.75}[n])
 		page.queue_redraw()

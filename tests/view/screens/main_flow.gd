@@ -59,6 +59,21 @@ func verify(ok: bool, why: String) -> void:
 func click_zone(command: String) -> void:
 	var screen: Screen = game.stage.page() as Screen
 	var id: String = command.trim_prefix("@")
+	# 剧情后续台词（top.news）先摆在新画面上，点完才露出底下的按钮。
+	var guard := 0
+	while screen != null and screen.overlay == "news" and screen.zone(id).is_empty() and guard < 20:
+		guard += 1
+		var more: Dictionary = screen.zone("news_more")
+		if more.is_empty():
+			more = screen.zone("news_read")
+		screen.point_at(more.rect.get_center())
+		screen.click(true)
+		screen.click(false)
+		await frame()
+		if game.busy():
+			await game.worker.done
+		await frame()
+		screen = game.stage.page() as Screen
 	var z: Dictionary = screen.zone(id)
 	verify(not z.is_empty(),game.stage.phase+" 缺少 "+id)
 	if z.is_empty():

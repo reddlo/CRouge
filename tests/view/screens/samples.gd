@@ -23,13 +23,17 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
+const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
+	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
+	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
-	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
+	"news-map","news-night","news-shop","event-deliver","bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -75,6 +79,17 @@ static func data(n: String) -> Dictionary:
 	return special(n)
 
 static func special(n: String) -> Dictionary:
+	if n.begins_with("news-"):
+		var v: Dictionary = data(n.trim_prefix("news-"))
+		v.top["news"] = NEWS.duplicate(true)
+		return v
+	if n == "event-deliver":
+		var v: Dictionary = data("event-reply")
+		v.body.reply = {"who":"浅浅","text":"真送来了？我还当你早忘了。"}
+		v.body.reply_more = [{"who":"浅浅","text":"她把包拆开，一根一根数，数到第六根停下来，抬头看了你一眼。"},
+			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
+		v.body.gain = "拿到 6 块。冷板凳的肚子空出来了。"
+		return v
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"

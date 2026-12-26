@@ -11,6 +11,7 @@ var mouse: bool
 var by_day: int
 var visits: int
 var large: bool
+var news_seen: int = 0
 
 func run() -> void:
 	if not ResourceLoader.exists(FLOW):
@@ -30,7 +31,7 @@ func run() -> void:
 		mouse = seed_value%2 == 0
 		large = seed_value%4 >= 2
 		await play(seed_value)
-	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed)
+	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed," 台词 ",news_seen," 批")
 	if not seen.has("night") or not seen.has("shop") or not seen.has("rack"):
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
@@ -292,8 +293,25 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 	commands.clear()
 	page.show_view(data)
 	await render()
+	# 剧情后续台词：逐条点过去，最后一条发 news_read，由流程清掉再出这一页。
+	if page.overlay == "news":
+		news_seen += 1
+		for i: int in 20:
+			if not page.zone("news_read").is_empty():
+				break
+			await operate("news_more")
+		if not await operate("news_read") or commands.size() != 1 or commands[0].do != "news_read":
+			printerr("台词点不完 ",seed_value," ",phase," ",commands)
+			failed += 1
+			return {}
+		return commands[0]
 	if phase == "event" and page.zone("all") != {}:
 		await operate("all")
+	# 交托付以后收的人还有几句、最后说拿到什么，一条条点完才「走了」。
+	for i: int in 10:
+		if phase != "event" or page.main_id != "more":
+			break
+		await operate("more")
 	var id: String = destination(data,seed_value)
 	if id.is_empty() or not await operate(id):
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))

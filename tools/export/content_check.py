@@ -104,7 +104,7 @@ def check_dup_ids(root: Path) -> dict:
     errs, n = [], 0
     groups = {"板材": [root / "data/run/planks.json", root / "data/systems/planks.json", *(root / "data/planks").glob("*.json")],
               "托付": [root / "data/run/quests.json", root / "data/systems/quests.json", *(root / "data/story/quests").glob("*.json")],
-              "场面": [*(root / "data/run/scenes").glob("*.json"), *(root / "data/story/scenes").glob("*.json")],
+              "场面": [*(root / "data/story/scenes").glob("*.json")],
               "居民": [root / "data/run/people.json"]}
     for kind, files in groups.items():
         where = defaultdict(list)
@@ -131,7 +131,8 @@ def check_dup_ids(root: Path) -> dict:
 def story_items(root: Path) -> set:
     """剧情、托付、小板里点名给玩家的物品编号。"""
     found: set = set()
-    files = [*(root / "data/story").rglob("*.json"), *(root / "data/run").glob("*.json"), *(root / "data/run/scenes").glob("*.json")]
+    # story_keys.json 是代码认得的键名单（契约七第六节），里头的 "item": "str" 是取值说明，不是物品编号
+    files = [*(root / "data/story").rglob("*.json"), *(f for f in (root / "data/run").glob("*.json") if f.name != "story_keys.json")]
 
     def fn(key, v, parent):
         if isinstance(v, str) and key in ("item", "loot", "give", "gift_item") and re.fullmatch(r"[a-z_0-9]+", v):
@@ -158,7 +159,7 @@ def known_ids(root: Path, table: dict) -> dict:
             ids["plank"] |= {p["id"] for p in (d if isinstance(d, list) else d.get("planks", [])) if isinstance(p, dict) and "id" in p}
     people = load(root / "data/run/people.json") if (root / "data/run/people.json").exists() else []
     ids["person"] = {p.get("name") for p in (people if isinstance(people, list) else people.get("people", [])) if isinstance(p, dict)}
-    for d in [root / "data/run/scenes", root / "data/story/scenes"]:
+    for d in [root / "data/story/scenes"]:
         for f in d.glob("*.json"):
             x = load(f)
             ids["scene"] |= {s["id"] for s in (x if isinstance(x, list) else [x]) if isinstance(s, dict) and "id" in s}
@@ -198,7 +199,8 @@ def check_fixtures(root: Path, ids: dict, renamed: dict) -> dict:
 
 def check_story(root: Path, ids: dict, renamed: dict) -> dict:
     errs, n = [], 0
-    files = [*(root / "data/story").rglob("*.json"), *(root / "data/run").rglob("*.json"), *(root / "data/systems").glob("*.json")]
+    files = [*(root / "data/story").rglob("*.json"), *(f for f in (root / "data/run").rglob("*.json") if f.name != "story_keys.json"),
+             *(root / "data/systems").glob("*.json")]
     for f in sorted(files):
         if f.name == "renamed.json":
             continue

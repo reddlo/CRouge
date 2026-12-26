@@ -69,13 +69,29 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid)
-	var to := str(q.get("to", ""))
+	var keep := {"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}
+	if str(q.get("to", "")) == "任选":
+		# 任选：在场的每一位都能交（契约七第三节）
+		var cs: Array = []
+		for who in state.get("cast", []):
+			if RunPeople.available(state, str(who)):
+				cs.append({"text": "从{x}那儿拿下来，交给%s" % who, "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
+		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你捎着的%s，谁都可以收。" % q.get("name", ""),
+			"lines": q.get("carry", []).slice(0, 1), "choices": cs + [keep]}
+	var to := str(recipient(state, q, "")["to"])
 	return {"id": "deliver", "title": "送到", "cast": [to],
 		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
 		"lines": q.get("carry", []).slice(0, 1) if not q.get("carry", []).is_empty() else [{"who": to, "text": "放下吧。"}],
 		"choices": [
-			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false},
-			{"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}]}
+			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
+
+
+## 收件人：任选时用玩家挑的那位；否则 RunMap.recipient（不在场按 to_else 换人，用他那份话）。
+static func recipient(state: Dictionary, q: Dictionary, chosen: String) -> Dictionary:
+	if chosen != "":
+		return {"to": chosen, "deliver": q.get("deliver", [])}
+	var r := RunMap.recipient(state, q)
+	return r if not r.is_empty() else {"to": str(q.get("to", "")), "deliver": q.get("deliver", [])}
 
 
 ## 画面数据 body。
@@ -139,7 +155,7 @@ static func choose(state: Dictionary, i: int) -> String:
 		var cands: Array = RunScenesData._candidates(state, spec, taken)
 		if RunVerbs.taken_refs(cs[i]).has("$" + var_name):
 			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
-			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h))
+			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
 			if cands.is_empty():
 				return "肚里都有别人的托付"
 		var opts: Array = cands.map(func(h): return int(h["uid"]))
@@ -189,9 +205,13 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	now["chosen"] = true
 	if str(now.get("kind", "")) == "scene":
 		RunScenesData.record_pick(state, str(now["id"]), i)
+	if _defer_to_pick(state, sc, ch):
+		return
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
-	if str(now.get("kind", "")) == "deliver" and i == 0:
+	var dv: Array = ch.get("now", []).filter(func(v): return v is Dictionary and v.has("deliver"))
+	if str(now.get("kind", "")) == "deliver" and not dv.is_empty():
+		now["to"] = str(dv[0]["deliver"].get("to", "")) if dv[0]["deliver"] is Dictionary else ""
 		_deliver_now(state, now)
 		return
 	for v in ch.get("now", []):
@@ -206,6 +226,37 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 			waiting[0]["bind"] = now.get("bind", {})
 		else:
 			now["reply"] = ch["reply"]
+
+
+## 收托付要先挑肚子的：先只排挑肚子那一步，帮忙、别的动词、later 都等真收下了再算；
+## 挑肚子那页点「走」就什么都不算（审查二 covered 4）。
+static func _defer_to_pick(state: Dictionary, sc: Dictionary, ch: Dictionary) -> bool:
+	var now: Dictionary = state["now"]
+	var qs: Array = ch.get("now", []).filter(func(v): return v is Dictionary and v.has("quest_in") and RunVerbs._into_pick(v["quest_in"]))
+	if qs.is_empty():
+		return false
+	var bind: Dictionary = now.get("bind", {})
+	RunVerbs.apply(state, qs[0], bind)
+	var waiting: Array = now.get("after", []).filter(func(x): return str(x.get("do", "")) == "quest_in")
+	if waiting.is_empty():
+		return false
+	var rest: Array = ch.get("now", []).filter(func(v): return not qs.has(v))
+	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
+		rest.push_front({"help": str(sc["cast"][0])})
+	waiting[0]["defer"] = {"now": rest, "later": ch.get("later", []), "bind": bind, "scene": str(sc.get("id", ""))}
+	if ch.get("reply") is Dictionary:
+		waiting[0]["reply"] = ch["reply"]
+		waiting[0]["bind"] = bind
+	return true
+
+
+## 真收下了：补做排着的那几样。
+static func run_deferred(state: Dictionary, d: Dictionary) -> void:
+	var bind: Dictionary = d.get("bind", {})
+	for v in d.get("now", []):
+		RunVerbs.apply(state, v, bind)
+	for l in d.get("later", []):
+		RunLater.add(state, l, bind, str(d.get("scene", "")))
 
 
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
@@ -245,8 +296,8 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var h := RunShelf.get_item(state, int(bind[key]))
 		if not h.is_empty() and h.get("inner") is Dictionary:
 			t = t.replace("{inner}", str(RunData.item(str(h["inner"]["id"])).get("name", "")))
-	var dn := count_words(dianzi_count(state))  # 垫子歇过以后从一数起，骨架自己算
-	t = t.replace("{count}", dn).replace("{dianzi_n}", dn).replace("{两千零九}", dn)
+	# 垫子歇过以后从一数起（RunEvents.dianzi_count）；fill_value 也改调它以后这一行可删
+	t = t.replace("{dianzi_n}", count_words(dianzi_count(state)))
 	# 其余占位统一走 RunWords.fill_line（契约七第四节）：逐句填，填不出的那一句不出
 	var out := ""
 	for sent in sentences(t):
@@ -321,7 +372,7 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 
 ## 点了「交出」：交成了才出收的人的话和拿到什么；痕满了先挑一道，挑完再说（审查二 骨架 6）；没交成不说收下。
 static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
-	var res := RunVerbs.deliver(state, int(now.get("uid", 0)), str(now.get("quest", "")))
+	var res := RunVerbs.deliver(state, int(now.get("uid", 0)), str(now.get("quest", "")), "", str(now.get("to", "")))
 	if res == "":
 		_deliver_reply(state, now)
 	elif res == RunVerbs.DELIVER_WAIT:
@@ -331,9 +382,9 @@ static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
 
 
 ## 挑完痕、真交了以后的那一页：只有收的人的话和拿到什么。
-static func deliver_page(state: Dictionary, uid: int, qid: String, rest: Array) -> void:
+static func deliver_page(state: Dictionary, uid: int, qid: String, rest: Array, to: String = "") -> void:
 	state["phase"] = "event"
-	state["now"] = {"kind": "reply_only", "uid": uid, "quest": qid, "chosen": true, "after": rest, "bind": {"x": uid}, "reply": null}
+	state["now"] = {"kind": "reply_only", "uid": uid, "quest": qid, "chosen": true, "after": rest, "bind": {"x": uid}, "reply": null, "to": to}
 	_deliver_reply(state, state["now"])
 
 
@@ -343,8 +394,9 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	state.erase("last_deliver")
 	var got := int(last.get("got", 0))
 	var q := RunQuests.by_id(str(now.get("quest", "")))
-	var to := str(q.get("to", ""))
-	var lines: Array = q.get("deliver", []).duplicate()
+	var rc := recipient(state, q, str(now.get("to", "")))
+	var to := str(rc["to"])
+	var lines: Array = rc["deliver"].duplicate() if rc["deliver"] is Array else []
 	if lines.is_empty():
 		lines = [{"who": to, "text": "收下了。"}]
 	var texts: Array = lines.map(func(l): return str(l.get("text", "")))
