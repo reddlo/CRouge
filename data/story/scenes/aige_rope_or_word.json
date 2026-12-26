@@ -35,7 +35,7 @@
   ],
   "choices": [
     {
-      "text": "捎那句对不住",
+      "text": "送那句对不住",
       "need": [
         {
           "belly_empty": 1
@@ -59,7 +59,7 @@
       "later": []
     },
     {
-      "text": "捎那截绳",
+      "text": "送那截绳",
       "need": [
         {
           "belly_empty": 1
@@ -83,7 +83,7 @@
       "later": []
     },
     {
-      "text": "两样都不捎",
+      "text": "两样都不送",
       "need": [],
       "now": [
         {

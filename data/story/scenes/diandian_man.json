@@ -35,7 +35,7 @@
   ],
   "choices": [
     {
-      "text": "收下，捎给封口",
+      "text": "收下，送给封口",
       "need": [
         {
           "belly_empty": 1

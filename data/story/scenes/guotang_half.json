@@ -35,7 +35,7 @@
   ],
   "choices": [
     {
-      "text": "收下，捎给倒倒",
+      "text": "收下，送给倒倒",
       "need": [
         {
           "belly_empty": 1

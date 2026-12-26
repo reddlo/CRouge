@@ -46,7 +46,7 @@
   ],
   "choices": [
     {
-      "text": "收下，塞进一件空肚里",
+      "text": "收下，放进一件空物品",
       "need": [
         {
           "belly_empty": 1

@@ -43,7 +43,7 @@
   ],
   "choices": [
     {
-      "text": "赊一件沉档",
+      "text": "赊一件 4 级物品",
       "need": [
         {
           "free_cell": 1

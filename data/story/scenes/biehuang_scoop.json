@@ -39,7 +39,7 @@
   ],
   "choices": [
     {
-      "text": "舀上层，捎给浅浅",
+      "text": "取上层，送给浅浅",
       "need": [
         {
           "belly_empty": 1
@@ -63,7 +63,7 @@
       "later": []
     },
     {
-      "text": "倒底泥，捎给漏网",
+      "text": "倒底泥，送给漏网",
       "need": [
         {
           "belly_empty": 1
@@ -87,7 +87,7 @@
       "later": []
     },
     {
-      "text": "什么也不舀",
+      "text": "什么也不取",
       "need": [],
       "now": [],
       "reply": {
