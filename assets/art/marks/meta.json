@@ -12,6 +12,10 @@
     "states": {
       "meta": "states/meta.json",
       "count": 3
+    },
+    "flaws": {
+      "meta": "flaws/meta.json",
+      "count": 14
     }
   }
 }
