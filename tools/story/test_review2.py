@@ -449,6 +449,49 @@ def tg_gap_not_hardcoded():
     assert any("dianzi_gap" in e for e in rep.errs), rep.errs
 
 
+
+# ---------- 第三轮（14-playtest3）第 4、14 条：招按那一档的真效果、话里不提阵容外的东西 ----------
+
+def _foe_rep(rows):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_foes
+    rep = _Rep()
+    names = check_foes._items(ROOT)
+    for f in rows:
+        check_foes._check_trick(f, f"foes/{f['id']}", names, rep)
+        check_foes._check_line_items(f, f"foes/{f['id']}", names, rep)
+    return rep
+
+
+@test
+def p3_4_trick_follows_star():
+    bad = {"id": "x", "who": "掂掂", "trick": "泼水盆不碰你，它把自家近段的块泼远一段。", "line": "嗯。",
+           "items": [{"id": "poshuipen", "tier": 2}]}
+    rep = _foe_rep([bad])
+    assert any("碰" in e for e in rep.errs), rep.errs
+    ok = dict(bad, items=[{"id": "poshuipen", "tier": 1}])
+    assert not any("碰" in e for e in _foe_rep([ok]).errs)
+
+
+@test
+def p3_14_line_items_in_lineup():
+    bad = {"id": "x", "who": "拿着呢", "trick": "耙子专耙你近段的圆。", "line": "耙子往最里头一放，梯子在底下垫着。",
+           "items": [{"id": "pazi", "tier": 0}]}
+    rep = _foe_rep([bad])
+    assert any("梯子" in e for e in rep.errs), rep.errs
+
+
+@test
+def p3_foes_real_data_clean():
+    import glob
+    rows = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "foes", "d*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            rows += json.load(fh)
+    rep = _foe_rep(rows)
+    assert not rep.errs, "\n".join(rep.errs)
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
