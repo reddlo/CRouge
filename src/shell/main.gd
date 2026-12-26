@@ -1,0 +1,216 @@
+extends Control
+## 主入口：开机、读档、把画面数据交给 Stage、把界面发来的动作交给 RunFlow（在后台线程算）、每次成功就存。
+## 外壳自己的画面（标题、暂停、设置、见过的）也走同一条 view → acted 的路。
+##
+## 命令行（跟在 -- 后面）：
+##   --autoplay           用画面上的真按钮自动打一局（见 autoplay.gd）
+##   --shots <目录>        自动玩时每换一张画面截一张图
+##   --seed <n>           新局的种子
+##   --data <目录>         存档目录换成这里（测试用，不碰玩家存档）
+##   --windowed           不按设置改窗口（截图和测试用）
+
+const Store := preload("res://src/shell/store.gd")
+const Prefs := preload("res://src/shell/prefs.gd")
+const Stage := preload("res://src/shell/stage.gd")
+const Worker := preload("res://src/shell/worker.gd")
+const Guard := preload("res://src/shell/guard.gd")
+const Crash := preload("res://src/shell/crash_panel.gd")
+const Views := preload("res://src/shell/shell_views.gd")
+const Args := preload("res://src/shell/args.gd")
+
+## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
+const FIRST_FAMS := ["滚", "摞", "溢", "憋"]
+
+signal view_shown(view: Dictionary)
+
+var args: Dictionary = {}
+var store: Store
+var prefs: Dictionary = {}
+var meta: Dictionary = {}
+var state: Dictionary = {}
+var overlays: Array[String] = []
+var shown: Dictionary = {}
+var boot_ms: int = 0
+var guard := Guard.new()
+var stage: Stage
+var worker: Worker
+var crash: Crash
+
+
+func _init() -> void:
+	guard.install()
+
+
+func _ready() -> void:
+	args = Args.parse(OS.get_cmdline_user_args())
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_build()
+	await get_tree().process_frame
+	_boot()
+
+
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.WHITE)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(bg)
+	stage = Stage.new()
+	stage.acted.connect(on_action)
+	add_child(stage)
+	worker = Worker.new()
+	worker.done.connect(_on_done)
+	add_child(worker)
+	crash = Crash.new()
+	crash.to_title.connect(_crash_title)
+	crash.dismissed.connect(func() -> void: crash.hide())
+	add_child(crash)
+
+
+func _boot() -> void:
+	store = Store.new(str(args.get("data", Store.DIR)))
+	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
+	stage.catalog = RunData.items()
+	if not RunData.errors.is_empty():
+		_fatal("数据表有错：\n" + "\n".join(RunData.errors.slice(0, 8)))
+	prefs = store.load_settings()
+	Prefs.apply(prefs, args.has("windowed"))
+	meta = store.load_meta()
+	if args.has("fresh"):
+		store.clear_all()
+		meta = store.load_meta()
+	boot_ms = Time.get_ticks_msec()
+	print("SHELL_BOOT_MS %d items=%d" % [boot_ms, (data.get("items", {}) as Dictionary).size()])
+	if args.has("autoplay"):
+		var bot: Node = load("res://src/shell/autoplay.gd").new()
+		add_child(bot)
+		bot.call("start", self)
+	refresh()
+
+
+func _process(_delta: float) -> void:
+	var fresh := guard.poll()
+	var bad: Array[Dictionary] = []
+	for e: Dictionary in fresh:
+		if Guard.fatal(e):
+			bad.append(e)
+	if not bad.is_empty() and not crash.visible:
+		var path := guard.write_report(bad, {"phase": shown.get("phase", ""), "overlays": overlays,
+			"day": state.get("day", 0), "step": state.get("step", 0)})
+		crash.open(path, not state.is_empty())
+		print("SHELL_CRASH_PANEL %s" % path)
+
+
+## 现在该给玩家看的那一张。
+func current_view() -> Dictionary:
+	if not overlays.is_empty():
+		return Views.overlay(overlays.back(), self)
+	if state.is_empty():
+		return Views.title(self)
+	var v: Dictionary = RunFlow.view(state)
+	if str(v.get("phase", "")) == "result":
+		var now: Dictionary = state.get("now", {})
+		v["shell"] = {"battle": {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}}
+	return v
+
+
+func refresh() -> void:
+	var v := current_view()
+	v["settings"] = Prefs.for_view(prefs)
+	shown = v
+	guard.note("show %s" % v.get("phase", ""))
+	stage.show_view(v)
+	for err: String in store.take_errors():
+		stage.show_error(err)
+	view_shown.emit(v)
+
+
+func busy() -> bool:
+	return worker.busy()
+
+
+func on_action(a: Dictionary) -> void:
+	guard.note("act %s" % JSON.stringify(a))
+	if args.has("verbose"):
+		print("SHELL act %s busy=%s" % [JSON.stringify(a), worker.busy()])
+	if worker.busy():
+		return  # 上一下还在算，这一下不收
+	var what := str(a.get("do", ""))
+	if Views.handles(what, self):
+		Views.shell_act(what, a, self)
+		return
+	if state.is_empty():
+		return
+	if _run_over() and what in ["next", "choose", "pick"]:
+		to_title()
+		return
+	var before: Dictionary = state
+	worker.start("act", func() -> Dictionary: return RunFlow.act(before, a))
+
+
+func _on_done(tag: String, r: Variant) -> void:
+	if tag != "act" or not r is Dictionary:
+		return
+	if not bool(r.get("ok", false)):
+		stage.show_error(str(r.get("error", "做不成")))
+		return
+	var was := str(state.get("phase", ""))
+	state = r.state
+	if was == "handle" and str(state.phase) != "handle" and int(meta.get("runs", 0)) == 0:
+		state["fams"] = FIRST_FAMS.duplicate()
+	if _run_over():
+		meta = RunSave.merge_meta(meta, state)
+		store.save_meta(meta)
+		store.clear_run()
+	else:
+		store.save_run(state)
+	refresh()
+
+
+func _run_over() -> bool:
+	return str(state.get("phase", "")) == "end" and bool(state.get("now", {}).get("done", false))
+
+
+func new_run() -> void:
+	var seed := int(args.get("seed", Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec()))
+	state = RunFlow.new_run(seed, "", 0, meta)
+	overlays.clear()
+	store.save_run(state)
+	refresh()
+
+
+func continue_run() -> void:
+	state = store.load_run()
+	overlays.clear()
+	refresh()
+
+
+func to_title() -> void:
+	if not _run_over():
+		store.save_run(state)
+	state = {}
+	overlays.clear()
+	refresh()
+
+
+func quit_game() -> void:
+	if not state.is_empty() and not _run_over():
+		store.save_run(state)
+	store.save_settings(prefs)
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and store != null:
+		if not state.is_empty() and not _run_over():
+			store.save_run(state)
+
+
+func _crash_title() -> void:
+	crash.hide()
+	state = {}
+	overlays.clear()
+	refresh()
+
+
+func _fatal(why: String) -> void:
+	push_error(why)
