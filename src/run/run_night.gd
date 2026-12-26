@@ -8,6 +8,7 @@ static func enter_rack(s: Dictionary) -> void:
 		s["notes"].append("第五族开了：%s" % s["fam5"])
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
+	RunLater.fire(s, "rack")
 
 
 ## 小板：fight 压一场；leave 放弃这一步。
@@ -128,7 +129,13 @@ static func _age(s: Dictionary, events: Array) -> void:
 			var h := RunShelf.get_item(s, int(r["uid"]))
 			if not h.is_empty():
 				h["quest_dead"] = true
-				events.append("%s过期了，长死在%s肚里" % [RunQuests.by_id(str(h["quest"])).get("name", ""), RunData.item(str(h["id"]))["name"]])
+				var q := RunQuests.by_id(str(h["quest"]))
+				events.append("%s过期了，长死在%s肚里" % [q.get("name", ""), RunData.item(str(h["id"]))["name"]])
+				for v in q.get("on_expire", []):
+					RunVerbs.apply(s, v, {})
+				for l in q.get("expire", []):
+					events.append("%s：「%s」" % [l["who"], l["text"]])
+				RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
 ## 挨着的两件每晚记一笔，挨满三晚各添一道「挨」。

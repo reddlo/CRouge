@@ -226,7 +226,8 @@ func t_quest() -> void:
 	RunVerbs.deliver(s, 1)
 	ok(int(s["money"]) > m and s["quests"].is_empty() and int(s["delivered"]) == 1, "送到拿钱")
 	ok(RunShelf.get_item(s, 1)["dents"].has("尖"), "送到留凹痕")
-	ok(int(s["nails"]) == 4, "长钉送到，第八晚多四根钉")
+	s["day"] = 8
+	ok(int(RunFoes.opts(s, true)["nails"]) == 8, "长钉送到，第八晚多四根钉")
 
 
 func t_fifth_fam() -> void:

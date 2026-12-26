@@ -85,7 +85,8 @@ static func clear_run(dir: String) -> void:
 
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
-		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": []}
+		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": []}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -118,6 +119,17 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	if not end.is_empty():
 		m["endings"].append(str(end["kind"]))
 		_unlocks(m, end)
+	m["held_quests"] = d.get("held_quests", [])
+	for p in d.get("places", []):
+		var pl: Dictionary = m.get("places", {})
+		pl[str(p["where"])] = clampi(int(pl.get(str(p["where"]), 0)) + int(p["d"]), -2, 2)
+		m["places"] = pl
+	var fo: Array = []
+	for f in d.get("fam_open", []):
+		for k in int(f["runs"]):
+			fo.append(str(f["fam"]))
+	m["fam_open_next"] = fo
+	m["later_next"] = d.get("later", [])
 	return m
 
 

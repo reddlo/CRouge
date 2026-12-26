@@ -242,12 +242,12 @@ static func merge(state: Dictionary, a: int, b: int, keep_dents: Array) -> Strin
 
 
 ## 把 uid 套进 into 的肚里：要更小的，肚要空着。
-static func nest(state: Dictionary, uid: int, into: int) -> String:
+static func nest(state: Dictionary, uid: int, into: int, force: bool = false) -> String:
 	var h := get_item(state, uid)
 	var host := get_item(state, into)
 	if h.is_empty() or host.is_empty() or uid == into:
 		return "没有这件"
-	if not RunRules.unlocked(state, "nest"):
+	if not force and not RunRules.unlocked(state, "nest"):
 		return "第三天才能套"
 	if cells_of(h) >= cells_of(host):
 		return "要比它小的才套得进"
@@ -266,6 +266,8 @@ static func take_out(state: Dictionary, uid: int) -> String:
 		return "没有这件"
 	if not host.get("inner") is Dictionary:
 		return "肚里没套东西"
+	if bool(host.get("inner_locked", false)):
+		return "口系死了，拿不出来"
 	var inn: Dictionary = host["inner"]
 	var h := new_item(state, str(inn["id"]), int(inn["tier"]))
 	h["dents"] = inn.get("dents", [])
@@ -308,3 +310,12 @@ static func refit(state: Dictionary) -> void:
 		if int(h["cell"]) + cells_of(h) - 1 > n:
 			if to_bag(state, int(h["uid"])) != "":
 				pass
+
+
+## 挂在近、中、梢哪段（按正中那格算）。不在架上是空串。
+static func seg_name(state: Dictionary, h: Dictionary) -> String:
+	if int(h.get("cell", 0)) < 1:
+		return ""
+	var mid := int(h["cell"]) + (cells_of(h) - 1) / 2
+	var per := int(RunData.rules()["cells_per_seg"])
+	return ["近", "中", "梢"][clampi((mid - 1) / per, 0, 2)]
