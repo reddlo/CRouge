@@ -29,11 +29,25 @@ static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:
 		to = "这件"
 	return (when+"  " if when else "")+what+(" → "+to if to else "")+("（"+cap+"）" if cap else "")
 
+## 引擎一张卡最多四行（Phrase.MAX_LINES）。on 空着的是接上一行的续行：缩进，不写「什么时候」。
+const MAX_LINES := 4
+const INDENT := "　　"
+
+static func is_follow(lines: Array, i: int) -> bool:
+	return i > 0 and lines[i] is Dictionary and str(lines[i].get("on","")).is_empty()
+
+## 第 i 行要画的字。续行带缩进；其余和 effect 一样。
+static func line(lines: Array, i: int) -> String:
+	var value: Variant = lines[i]
+	if not value is Dictionary:
+		return clean(str(value))
+	return (INDENT if is_follow(lines,i) else "")+effect(value)
+
 static func rows(data: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var lines: Array = data.get("lines",[])
-	for i: int in mini(3,lines.size()):
-		out.append(effect(lines[i]) if lines[i] is Dictionary else clean(str(lines[i])))
+	for i: int in mini(MAX_LINES,lines.size()):
+		out.append(line(lines,i))
 	if out.is_empty() and data.get("text"):
 		for sentence: String in str(data.text).split("。",false,2):
 			out.append(clean(sentence))

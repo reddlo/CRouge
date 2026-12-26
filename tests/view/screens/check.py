@@ -58,6 +58,7 @@ def main():
     tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", [])]
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
+        tests.append(("four_lines", []))
         proof = OUT / "check-main"
         proof.mkdir(exist_ok=True)
         run(project, "main-flow", "--max-fps", "120", "--quit-after", "8000",

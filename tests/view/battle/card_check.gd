@@ -30,7 +30,7 @@ func _run() -> void:
 			card.size = dim
 			_read(card)
 			await process_frame
-	print("CARD_PASS 空格不画，实算预览、原因、三行和四种尺寸两档字号")
+	print("CARD_PASS 空格不画，实算预览、原因、四行续行和四种尺寸两档字号")
 	quit()
 
 func _marks(card: Detail) -> void:
@@ -182,7 +182,7 @@ func _data() -> void:
 			var live: Dictionary = Live.side_cards(side)[0]
 			assert(not live.has("error"),str(live))
 			var rows := Copy.rows(live)
-			assert(rows.size()<=3)
+			assert(rows.size()<=Copy.MAX_LINES and rows.size()==mini(Copy.MAX_LINES,live.get("lines",[]).size()))
 			for row: String in rows:
 				for stale: String in ["{","}","<null>","己方","低着","高着","第声","臂 6.0秒"," 滴","每数一声"]:
 					assert(stale not in row,id+" "+row)
@@ -196,13 +196,17 @@ func _preview() -> void:
 	var old := result.duplicate(true)
 	var card := Detail.with_values(result.now,result.after)
 	assert(result.now.n != result.after.n)
-	var text := Copy.rows(card)[0]
-	assert(text.contains(str(result.after.n)) and "（原" not in text and "每 " in text and "圆块" in text,text)
+	var text := "".join(Copy.rows(card))
+	# 引擎现在把整件的 n 记 -1（不再是单个数）；看卡面字确实换成了合档后的数。
+	var before := "".join(Copy.rows(result.now))
+	assert(before != text and "（原" not in text and "每 " in text and "圆块" in text,before+" / "+text)
 	assert(old == result)
 	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
 	assert("原" not in swapped)
 	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12，敲 7")
-	assert(Copy.rows({"lines":["一","二","三","四"]}) == ["一","二","三"])
+	assert(Copy.rows({"lines":["一","二","三","四","五"]}) == ["一","二","三","四"])
+	var follow := Copy.rows({"lines":[{"on":"每 3 秒","do":"","to":"","limit":""},{"on":"","do":"落圆块 9","to":"我近段 ×1","limit":""}]})
+	assert(follow[1].begins_with(Copy.INDENT) and "：" not in follow[1] and not follow[0].begins_with(Copy.INDENT),str(follow))
 
 func _read(card: Detail) -> void:
 	card.setup(Gallery.SAMPLE)

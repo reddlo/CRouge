@@ -253,9 +253,13 @@ func _watch(day: int) -> bool:
 func _screen(page: Control, v: Dictionary) -> void:
 	var want := _want(v)
 	if str(want.get("do", "")) == "arrange":
-		backdoor += 1  # 界面上整理靠一件件拖；会摆的玩家一次给全序，直接交给外壳
-		m.on_action(want)
-		return
+		if _arranged_sig != _signature(v):
+			_arranged_sig = _signature(v)
+			backdoor += 1  # 界面上整理靠一件件拖；会摆的玩家一次给全序，直接交给外壳
+			_want_sig = ""
+			m.on_action(want)
+			return
+		want = BotBrain.decide("greedy", v, rng)  # 这张画面已经摆过（或摆不成），照常往下走
 	var zones: Array = page.get("zones")
 	var z := _find(zones, want, false)
 	if z.is_empty():
@@ -273,6 +277,7 @@ func _screen(page: Control, v: Dictionary) -> void:
 
 ## 同一张画面只想一次：会摆的玩家每想一次要试打几十场，点不中按钮再试时不重想。
 var _want_sig: String = ""
+var _arranged_sig: String = ""
 var _want_last: Dictionary = {}
 
 

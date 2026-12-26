@@ -6,13 +6,46 @@ const Art := preload("res://src/view/common/item_art.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const PATH := "res://assets/art/blocks/press.png"
 const ROW := {"方":0,"圆":1,"软":2,"气":3}
+static var _mask: Texture2D
+
+## 沿原画透明边做一张白版。整场共用，不给每堆生成新图，也不改色版上的刀痕。
+static func _outline(plate: Texture2D) -> Texture2D:
+	if not _mask:
+		var ink := plate.get_image()
+		if ink.is_compressed():
+			ink.decompress()
+		var dim := ink.get_size()
+		var face := Image.create_empty(dim.x,dim.y,false,Image.FORMAT_RGBA8)
+		var white := Image.create_empty(dim.x,dim.y,false,Image.FORMAT_RGBA8)
+		white.fill(Color.WHITE)
+		face.blit_rect_mask(white,ink,Rect2i(Vector2i.ZERO,dim),Vector2i.ZERO)
+		face.generate_mipmaps()
+		_mask = ImageTexture.create_from_image(face)
+	return _mask
+
+## 绿边一条直口、紫边两道斜口。分量签和板头用同一组刻法。
+static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
+	c.draw_set_transform(at,0,Vector2.ONE*(size/20))
+	if side==0:
+		Cut.poly(c,[-5,-10,5,-10,5,10,-5,10],Cut.PAPER)
+	else:
+		Cut.poly(c,[-3,-10,4,-10,-8,10,-14,10],Cut.PAPER)
+		Cut.poly(c,[8,-10,14,-10,3,10,-4,10],Cut.PAPER)
+	c.draw_set_transform(Vector2.ZERO)
 
 static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, variant: int,
-		angle: float = 0.0, strike: bool = false, pattern: bool = false) -> void:
+		angle: float = 0.0, strike: bool = false, pattern: bool = false, side: int = -1) -> void:
 	var plate := Art.texture(PATH)
 	var uv := Rect2(posmod(variant, 3)*416+8, int(ROW[shape])*416+8, 400,400)
 	c.draw_set_transform(at, angle)
-	c.draw_texture_rect_region(plate, Rect2(-dims/2, dims), uv)
+	var face := Rect2(-dims/2,dims)
+	if side>=0:
+		var inset := minf(4.5,minf(dims.x,dims.y)*0.095)
+		var stencil := _outline(plate)
+		c.draw_texture_rect_region(stencil,face.grow(2.7),uv,Cut.team(side))
+		face = face.grow(-inset)
+		c.draw_texture_rect_region(stencil,face.grow(1.4),uv,Cut.PAPER)
+	c.draw_texture_rect_region(plate,face,uv)
 	if strike:
 		c.draw_set_transform(at, angle, dims / 100)
 		match shape:
@@ -41,67 +74,127 @@ static func _pattern(c: CanvasItem, shape: String) -> void:
 			Cut.cut(c, Vector2(-18,2), Vector2(23,0), 10, Cut.ME)
 
 static func piles(c: CanvasItem, f: Frame) -> void:
-	var labels: Array[Dictionary] = []
+	var visible := _rows(f)
+	var tags := labels(f,visible)
+	for row: Dictionary in visible:
+		var key: String = row.key
+		var rect: Rect2 = row.rect
+		var angle := f.angle+float(f.tilt.get(key,0))
+		var at := f.board(rect.get_center())
+		var variant := int(key[2])+int(row.side)+(1 if row.weight>100 else 0)
+		var impact: bool = f.kind=="落" and f.event.o==key and f.game.cursor==f.index and f.age("落")<0.09
+		var pattern := bool(f.game.options.get("patterns",false))
+		if key[4]=="方" and rect.size.y>rect.size.x*1.4:
+			_stack(c,f,rect,variant,impact,pattern,row.side)
+		else:
+			stamp(c,key[4],at,rect.size,variant,angle,impact,pattern,row.side)
+		if key[4]=="气" and not row.has("shown"):
+			Cut.text(c,"气",Rect2(at-Vector2(25,22),Vector2(50,44)),Cut.px(),Cut.INK,true)
+		if int(f.state.pins.get(key,0))>0:
+			nail(c,f.board(Vector2(rect.get_center().x,rect.position.y+7)),0.7,f.angle)
+		if not row.has("shown"):
+			var tag := f.board(Vector2(rect.get_center().x,rect.end.y-7))
+			_crest(c,tag,row.side)
+	_weights(c,tags)
+
+static func _rows(f: Frame) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
 	for key: String in f.piles:
 		var rect: Rect2 = f.piles[key]
 		var weight := int(f.state.weights[key])
-		var angle := f.angle + float(f.tilt.get(key,0))
-		var fly: bool = f.kind in ["移","减"] and f.event.o == key and f.sec < f.score.hits[f.index]
-		if fly:
+		if f.kind in ["移","减"] and f.event.o==key and f.sec<f.score.hits[f.index]:
 			weight -= int(f.event.n)
-			if weight <= 0:
+			if weight<=0:
 				continue
-			var scale := minf(1, Frame.block_width(weight, key[4]) / rect.size.x)
-			rect = Rect2(rect.position + rect.size * Vector2(0.5,1) * (1-scale), rect.size * scale)
-		if f.age("落") < 0.19 and f.previous("落").o == key:
-			var u := f.age("落") / 0.19
-			var grow := sin(u*PI) * (1.0-u) * f.power
+			var scale := minf(1,Frame.block_width(weight,key[4])/rect.size.x)
+			rect = Rect2(rect.position+rect.size*Vector2(0.5,1)*(1-scale),rect.size*scale)
+		if f.age("落")<0.19 and f.previous("落").o==key:
+			var u := f.age("落")/0.19
+			var grow := sin(u*PI)*(1.0-u)*f.power
 			var old := rect.size
-			rect.size *= Vector2(1.0+0.027*grow, 1.0-0.22*grow)
+			rect.size *= Vector2(1.0+0.027*grow,1.0-0.22*grow)
 			rect.position += (old-rect.size)*Vector2(0.5,1.0)
-		var at := f.board(rect.get_center())
-		var variant := int(key[2]) + int(key[0]) + (1 if weight > 100 else 0)
-		var impact: bool = f.kind == "落" and f.event.o == key and f.game.cursor == f.index and f.age("落") < 0.09
-		var pattern := bool(f.game.options.get("patterns",false))
-		if key[4] == "方" and rect.size.y > rect.size.x*1.4:
-			_stack(c,f,rect,variant,impact,pattern)
-		else:
-			stamp(c, key[4], at, rect.size, variant, angle, impact, pattern)
-		if key[4] == "气" and not (impact or f.alt or key == f.hover):
-			c.draw_set_transform(at,angle)
-			Cut.text(c, "气",Rect2(-25,-24,50,45),Cut.px(),Cut.INK,true)
-			c.draw_set_transform(Vector2.ZERO)
-		if int(f.state.pins.get(key,0)) > 0:
-			nail(c, f.board(Vector2(rect.get_center().x, rect.position.y+7)), 0.7, f.angle)
-		if f.alt or key == f.hover:
-			labels.append({"at":at,"text":("气 " if key[4]=="气" else "")+str(weight)})
-	_weights(c, labels)
+		rows.append({"key":key,"side":int(key[0]),"weight":weight,"rect":rect})
+	rows.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		return a.weight>b.weight if a.weight!=b.weight else a.key<b.key)
+	return rows
 
-static func _stack(c: CanvasItem, f: Frame, rect: Rect2, variant: int, hit: bool, pattern: bool) -> void:
+static func _stack(c: CanvasItem, f: Frame, rect: Rect2, variant: int, hit: bool, pattern: bool, side: int) -> void:
 	var count := clampi(roundi(rect.size.y / rect.size.x),2,4)
 	var h := rect.size.y / count
 	for j: int in count:
 		var at := Vector2(rect.get_center().x,rect.end.y-h*(j+0.5))
 		var dim := Vector2(rect.size.x * (1.0-0.047*j),h-4)
-		stamp(c,"方",f.board(at),dim,variant+j,f.angle,hit and j == count-1,pattern)
+		stamp(c,"方",f.board(at),dim,variant+j,f.angle,hit and j==count-1,pattern,side)
 
-static func _weights(c: CanvasItem, labels: Array[Dictionary]) -> void:
-	var placed: Array[Rect2] = []
-	var font := Cut.title()
-	var size := Cut.px(26)
-	for row: Dictionary in labels:
-		var at: Vector2 = row.at
-		var w := maxf(40,font.get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+14)
-		var box := Rect2(at-Vector2(w/2,20),Vector2(w,40))
-		for old: Rect2 in placed:
-			if old.grow(6).intersects(box):
-				box.position.y = old.position.y - 48
-		if box.end.y < at.y:
-			c.draw_line(at, box.get_center(),Cut.PAPER,6)
-		placed.append(box)
-		Cut.slab(c, box.grow(3), Cut.INK, 1)
-		Cut.slab(c, box, Cut.PAPER)
-		Cut.text(c, row.text, box, size, Cut.INK, true)
+static func ticket(side: int) -> Array:
+	if side==0:
+		return [0,2,98,0,100,9,100,37,72,39,1,40]
+	return [0,0,98,1,100,38,0,40,11,19]
+
+static func _crest(c: CanvasItem, at: Vector2, side: int) -> void:
+	c.draw_set_transform(at-Vector2(14,10),0,Vector2(0.28,0.50))
+	Cut.poly(c,ticket(side),Cut.team(side))
+	notches(c,side,at,14)
+
+## 分量牌按实际剩余重量排。正常全部显示，挤在一起才收起第四堆以后，指到或 Alt 仍可查看。
+static func labels(f: Frame, visible: Array[Dictionary] = []) -> Array[Dictionary]:
+	var rows := visible if visible else _rows(f)
+	var crowded := false
+	var occupied: Array[Rect2] = []
+	for i: int in rows.size():
+		var row := rows[i]
+		var rect: Rect2 = row.rect
+		row.best = i==0 and rows.size()>1 and row.weight>rows[1].weight
+		var prefix := "最重 " if row.best else ""
+		row.text = prefix+("气 " if row.key[4]=="气" else "")+str(row.weight)
+		var top := f.board(Vector2(rect.get_center().x,rect.position.y))
+		row.at = f.board(rect.get_center()) if row.key[4]=="气" else top
+		var font := Cut.px(27)
+		var width := ceilf(Cut.title().get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font).x)+37
+		var y := float(row.at.y)-(19 if row.key[4]=="气" else 44)
+		row.box = Rect2(roundf(row.at.x-width/2),roundf(y),width,38)
+		if _occupied(occupied,row.box):
+			crowded = true
+		occupied.append(row.box)
+	var shown: Array[Dictionary] = []
+	occupied.clear()
+	for i: int in rows.size():
+		var row := rows[i]
+		if crowded and i>=3 and not f.alt and row.key!=f.hover:
+			continue
+		row.shown = true
+		row.box = _free_box(occupied,row.box)
+		shown.append(row)
+		occupied.append(row.box)
+	return shown
+
+static func _occupied(placed: Array[Rect2], box: Rect2) -> bool:
+	for old: Rect2 in placed:
+		if old.grow(5).intersects(box):
+			return true
+	return false
+
+static func _free_box(placed: Array[Rect2], box: Rect2) -> Rect2:
+	var start := box.position.y
+	for offset: int in [0,-46,46,-92,92,-138,138]:
+		box.position.y = clampf(start+offset,399,926)
+		if not _occupied(placed,box):
+			return box
+	return box
+
+static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
+	for row: Dictionary in rows:
+		var box: Rect2 = row.box
+		if not box.has_point(row.at):
+			c.draw_line(row.at,box.get_center(),Cut.team(row.side),4)
+		var scale := box.size/Vector2(100,40)
+		c.draw_set_transform(box.position,0,scale)
+		Cut.poly(c,ticket(row.side),Cut.team(row.side))
+		var offset := Vector2(16 if row.side==1 else box.size.x-12,19)
+		notches(c,row.side,box.position+offset,14)
+		var rect := box.grow_individual(-27,0,-5,0) if row.side==1 else box.grow_individual(-4,0,-20,0)
+		Cut.text(c,row.text,rect,Cut.px(27),Cut.PAPER,true)
 
 static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float) -> void:
 	c.draw_set_transform(at,angle,Vector2.ONE*scale)
