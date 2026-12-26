@@ -51,8 +51,10 @@ func reset_page() -> void:
 func paint() -> void:
 	paper(PAPER.lerp(INK,0.082))
 	header()
-	words(Rect2(52,107,270,104),"摊子",78,INK,true)
-	words(Rect2(56,228,242,60),str(body.who),37,PLUM,true)
+	words(Rect2(25,108,129,72),"摊子",43,INK,true)
+	standing(body.who,202,230,139,mood(body))
+	beam(Rect2(23,225,259,17),-4)
+	words(Rect2(25,242,257,60),str(body.who),35,PLUM,true,1)
 	var pitch: float = 1566.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
 		goods(i,body.goods[i],Rect2(301+i*pitch,102,pitch-12,201))

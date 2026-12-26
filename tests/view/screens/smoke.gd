@@ -56,6 +56,7 @@ func run() -> void:
 			base = underlay(vp,big)
 		var page: Screen = load("res://src/view/screens/"+view.phase+".tscn").instantiate()
 		vp.add_child(page)
+		page.motion = 0
 		page.show_view(view)
 		page.turn = 0
 		page.large = big
