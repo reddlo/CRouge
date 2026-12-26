@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_doorframe",
-  "title": "写过话",
+  "title": "写过字",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,7 +20,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "胶棒把你领到封口坛家门口，站在牌子底下。门框上缺漆的地方，正对着它身上那块漆。",
+  "stage": "胶棒想让你认它跟封口坛家熟：它身上那块漆，正对着封口坛家门框缺漆的地方。",
   "bind": {},
   "lines": [
     {

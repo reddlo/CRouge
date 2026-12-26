@@ -172,7 +172,7 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 			var side: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
 			return "%s%s装水都%s一点" % [span, side, "慢" if n > 10 else "快"] if n != 10 else ""
 		"nails":
-			return "第八晚的钉子%s %d 根" % ["多" if n > 0 else "少", absi(n)] if n != 0 else ""
+			return ("第八晚要多崩 %d 根钉子，更难赢" % n if n > 0 else "第八晚少崩 %d 根钉子，更好赢" % absi(n)) if n != 0 else ""
 		"calls_need":
 			var side2: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
 			return "%s%s要装满 %d 桶水才赢" % [span, side2, n]

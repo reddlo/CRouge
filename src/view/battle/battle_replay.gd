@@ -215,7 +215,40 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 			card["says"] = live.says   # 卡面先读 says：不换的话战斗里写的是静态数，不是实算的
 		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)
+	if int(actor.side) == 1:
+		card = foe_voice(card)
 	cards[e.s] = card
+
+## 试玩四（甲 0129、0149、0961）：对方卡上的「我方」「对方」是站在它那边说的，玩家全看反。
+## 战斗里对方的卡一律换成「它那边」「你这边」，上色的位置按新句重算。
+static func foe_words(s: String) -> String:
+	return s.replace("我方","\u0001").replace("对方","你这边").replace("\u0001","它那边")
+
+static func foe_voice(card: Dictionary) -> Dictionary:
+	var out: Dictionary = card.duplicate(true)
+	if out.get("says") is Array:
+		var says: Array = []
+		for row: Variant in out.says:
+			if row is Dictionary and row.has("text"):
+				var text := foe_words(str(row.text))
+				var copy: Dictionary = row.duplicate(true)
+				copy["text"] = text
+				copy["marks"] = Phrase.marks_of(text)
+				says.append(copy)
+			else:
+				says.append(foe_words(str(row)) if row is String else row)
+		out["says"] = says
+	if out.get("lines") is Array:
+		for line: Variant in out.lines:
+			if line is Dictionary:
+				for k: String in ["on","do","to","limit"]:
+					if line.has(k):
+						line[k] = foe_words(str(line[k]))
+	if out.get("text") is String:
+		out["text"] = foe_words(out.text)
+	if out.get("star") is Dictionary and out.star.has("text"):
+		out.star["text"] = foe_words(str(out.star.text))
+	return out
 
 func _set_plank(ref: String, actor: Dictionary, unit: Dictionary, card: Dictionary, live: Dictionary) -> void:
 	var board_key := "%d/%d" % [int(actor.side),int(actor.seg)]

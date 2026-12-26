@@ -18,6 +18,11 @@ static func build(s: Dictionary) -> Variant:
 		for what in ["merge", "nest", "plank", "lining"]:
 			if int(_topic(what).get("day", RunRules.FIRST_RUN_DAY.get(what, 0))) == day:
 				items.append(_item(s, what))
+		for what in _rule_topics():  # 规则页（剧情线 teach.json 里 rule 为 true 的，统筹 12-28）
+			var tp := _topic(what)
+			if int(tp.get("day", 0)) == day:
+				items.append({"what": what, "name": str(tp.get("name", "")), "who": "", "line": str(tp.get("text", "")),
+					"pic": str(tp.get("pic", "")), "try_uid": 0, "try_text": str(tp.get("try", ""))})
 	if str(s.get("fam5", "")) != "" and not bool(s.get("fam5_told", false)):
 		s["fam5_told"] = true
 		var f5: Dictionary = _topic("fam5")
@@ -57,6 +62,19 @@ static func _item(s: Dictionary, what: String) -> Dictionary:
 
 static func _name(h: Dictionary) -> String:
 	return str(RunData.item(str(h["id"])).get("name", ""))
+
+
+static func _rule_topics() -> Array:
+	var path := "res://data/story/teach.json"
+	if not FileAccess.file_exists(path):
+		return []
+	var d: Variant = RunData.cached_json(path, {})
+	var out: Array = []
+	if d is Dictionary:
+		for k in d.get("topics", {}):
+			if bool(d["topics"][k].get("rule", false)):
+				out.append(str(k))
+	return out
 
 
 ## 剧情线写的那一屏（data/story/teach.json 的 topics）：who 说、text 是话、pic 给界面画小图、try 是「现在就能试」。

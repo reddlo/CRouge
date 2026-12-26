@@ -38,7 +38,7 @@ func f3() -> void:
 func f4() -> void:
 	var src: String = FileAccess.get_file_as_string("res://src/view/battle/battle_hud.gd")
 	check(not src.contains("触发就响"),"第一场引导还是「触发就响」")
-	check(src.contains("物品时间到就触发。把我方压得更重，桶就能装水。"),"第一场引导没换成新句")
+	check(src.contains("物品时间到就触发。我方要比对方重出一截，桶才能装水。"),"第一场引导没换成新句")
 
 func f5() -> void:
 	var s: Dictionary = RunFlow.new_run(1,"plain",0,{})
