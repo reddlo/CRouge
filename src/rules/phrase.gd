@@ -137,7 +137,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	_merge_same(rows)
 	while rows.size() > MAX_LINES and _merge_conds(rows):
 		pass
-	while rows.size() > MAX_LINES and _merge_whens(rows):
+	while _merge_whens(rows, rows.size() <= MAX_LINES):   # 做的事一样、时候不同的并成一句（并完太长的，句子够少就不并）
 		pass
 	while rows.size() < MAX_LINES and _split_long(rows):
 		pass
@@ -386,7 +386,7 @@ static func _cond_head(r: Dictionary) -> String:
 
 
 ## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得一样重时：……」
-static func _merge_whens(rows: Array) -> bool:
+static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 	for i in rows.size():
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
@@ -396,6 +396,8 @@ static func _merge_whens(rows: Array) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
+			if short_only and str(m["when"]).length() > 12:
+				continue
 			rows[i] = m
 			rows.remove_at(j)
 			return true
@@ -409,6 +411,9 @@ static func join_on(a: String, b: String) -> String:
 	var both := ["我方变得更重时", "对方变得更重时"]
 	if a in both and b in both:                       # 板子往哪边歪都算
 		return "跷跷板倒向任意一边时"
+	var tilt := ["跷跷板倒向任意一边时", "两边变得一样重时"]
+	if a in tilt and b in tilt:
+		return "跷跷板倒向一边或放平时"
 	return "%s、%s" % [a, b]
 
 
