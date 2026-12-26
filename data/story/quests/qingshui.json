@@ -5,7 +5,6 @@
   "from": "别晃",
   "to": "浅浅",
   "days": 2,
-  "belly": "宿主接得快，块轻",
   "dent": "急",
   "switch": [],
   "accept": [
@@ -38,5 +37,6 @@
     "duoyili",
     "dini"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 35 件（id qingshui）的 fx 和 text 作准"
 }

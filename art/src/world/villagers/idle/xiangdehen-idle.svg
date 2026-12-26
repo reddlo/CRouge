@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="xiangdehen" data-state="idle">
+<g transform="translate(512 512) rotate(8) scale(0.98)" >
+<g transform="translate(-512 -512)" >
+<path fill="#181926" fill-rule="evenodd" d="M65 468L121 391L302 311L557 277L779 298L916 342L978 441L951 575L835 651L611 717L350 734L193 695L80 605ZM208 494L263 451L418 409L658 397L795 417L841 448L783 491L579 530L312 552L218 529Z" />
+<path fill="#594469" fill-rule="evenodd" d="M80 508L192 584L339 614L568 593L799 548L929 475L957 434L931 535L821 611L619 665L379 692L190 650Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M342 556L391 543L482 539L446 573L397 589L362 580Z" />
+<path fill="#748249" fill-rule="evenodd" d="M659 395L800 401L845 442L797 428Z" />
+<g transform="translate(144 428) rotate(-22) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L64.3 -8L101 -5L153 0L64.3 8Z" data-knife="16"/>
+</g>
+<g transform="translate(319 358) rotate(-8) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L111.3 -4L174.9 -2.5L265 0L111.3 4Z" data-knife="8"/>
+</g>
+</g>
+</g>
+</svg>

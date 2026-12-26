@@ -5,7 +5,6 @@
   "from": "晒两天",
   "to": "封口",
   "days": 4,
-  "belly": "宿主正下方那段，圆块滚不出去，两边都一样",
   "dent": "沿",
   "switch": [],
   "accept": [
@@ -39,5 +38,6 @@
     "laosangai",
     "heli"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 7 件（id menkanban）的 fx 和 text 作准"
 }

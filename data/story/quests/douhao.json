@@ -5,7 +5,6 @@
   "from": "过堂",
   "to": "隔代",
   "days": 2,
-  "belly": "宿主头一次响是空响，不落块，但算响过",
   "dent": "空响",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [
     "chicun"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 13 件（id douhao）的 fx 和 text 作准"
 }

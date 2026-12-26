@@ -5,7 +5,6 @@
   "from": "隔代",
   "to": "掂掂",
   "days": 3,
-  "belly": "宿主落的块往同段那一堆的大小补齐，有上限",
   "dent": "贴着",
   "switch": [],
   "accept": [
@@ -45,5 +44,6 @@
   "pair": [
     "douhao"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 14 件（id chicun）的 fx 和 text 作准"
 }

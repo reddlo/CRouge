@@ -5,7 +5,6 @@
   "from": "一肚子",
   "to": "别晃",
   "days": 2,
-  "belly": "宿主每次落块，顺带顶一口气",
   "dent": "带气",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "dini"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 24 件（id jiuqi）的 fx 和 text 作准"
 }

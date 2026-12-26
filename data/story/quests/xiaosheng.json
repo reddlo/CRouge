@@ -5,7 +5,6 @@
   "from": "响得很",
   "to": "垫子",
   "days": 3,
-  "belly": "宿主响时没人听见：不引发任何谁响的触发，块重一截",
   "dent": "小声",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "dangshe"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 27 件（id xiaoshengyiju）的 fx 和 text 作准"
 }
