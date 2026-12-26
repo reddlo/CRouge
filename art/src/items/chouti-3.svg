@@ -1,4 +1,4 @@
-<svg data-open="512 868" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="chouti" data-name="抽屉" data-slots="2" data-hook="572 133" data-mouth="331 421" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="3" data-width="120">
+<svg data-open="512 970" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="chouti" data-name="抽屉" data-slots="2" data-hook="572 133" data-mouth="331 421" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="3" data-width="120">
 <g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
 <path fill="#FFFCF3" fill-rule="evenodd" d="M188.8 547.4L198.5 779.4L600.9 737.2L594.6 514.7Z" data-cavity="paper"/>
 </g>
@@ -9,10 +9,11 @@
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M87 464L390 110L928 76L971 536L703 866L622 840L840 347L655 347L609 181L424 223L201 476Z" />
-<path fill="#181926" fill-rule="evenodd" d="M367 499L482 261L869 237L749 528ZM500 415L562 326L742 306L697 394Z" />
+<path fill="#181926" fill-rule="evenodd" d="M87 464L390 110L928 76L971 536L703 866L622 840L840 204L424 223L201 476Z" />
+<path fill="#181926" fill-rule="evenodd" d="M432 449L554 289L855 273L749 508ZM544 394L605 333L747 326L691 387Z" />
 <path fill="#181926" fill-rule="evenodd" d="M621 412L986 173L943 623L692 895Z" />
 <path fill="#181926" fill-rule="evenodd" d="M32 380L744 335L741 474L46 532Z" />
+<path fill="#181926" fill-rule="evenodd" d="M193 860L236 982L563 967L610 835L512 838L479 907L299 915L258 853Z" />
 <path fill="#181926" fill-rule="evenodd" d="M84 912L266.9 892.8L268.1 884.9L289.1 871.9L303.3 889L724 845L711 385L64 437ZM188.8 547.4L198.5 779.4L600.9 737.2L594.6 514.7Z" data-wall="shell" data-intact="M64 437L84 912L724 845L711 385Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
