@@ -98,7 +98,7 @@ func organize() -> void:
 		card = rack.owners[0]
 	if not card.is_empty():
 		var tip: String = "亮起来的地方\n能挂这件" if not held.is_empty() else "拿起一件\n再点挂的位置"
-		words(Rect2(1485,310,357,218),tip,34,PLUM,false,1,2)
+		words(Rect2(1300,200,600,180),tip,34,PLUM,false,1,2)   # 右下让给「出售」「放回去」
 	else:
 		words(Rect2(215,266,1490,117),"架子还是空的。",43,PLUM,false,1)
 	paint_shelf()
