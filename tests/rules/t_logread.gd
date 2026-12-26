@@ -86,7 +86,7 @@ static func _say_cases() -> bool:
 		if t != "":
 			said[t] = true
 	var ok := true
-	for want in ["方盒：放了一个重 9 的方块", "方盒：被盖板封住 2 秒"]:
+	for want in ["方盒：放了一个 9 重的方块", "方盒：被盖板封住 2 秒"]:
 		if not said.has(want):
 			print("  横幅句子里没有「%s」：%s" % [want, said.keys()])
 			ok = false
