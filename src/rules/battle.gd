@@ -48,6 +48,10 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 		if err != "":
 			return err
 		b.need[side] = int(data.get("calls_need", rules["calls_need"]))
+		var used := 0
+		for u in b.units[side]:
+			used += u.c.cells
+		b.gaps[side] = maxi(0, int(data.get("cells", 9)) - used)
 		b.money[side] = int(data.get("money", 0))
 	for side in 2:
 		var own := int(sides[side].get("call_ticks", 0))
@@ -112,6 +116,21 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 			nb.nb_in = a
 	for u in list:
 		u.out_empty = u.last_cell + 1 <= cells and not seen.has(u.last_cell + 1)
+	for u in list:                              # 不算挨着
+		var uu: T.Unit = u
+		if (uu.aloof == "out" or uu.aloof == "both") and uu.nb_out:
+			uu.nb_out.nb_in = null
+			uu.nb_out = null
+		if uu.aloof == "both" and uu.nb_in:
+			uu.nb_in.nb_out = null
+			uu.nb_in = null
+	for u in list:                              # 两边算挨着
+		var uu: T.Unit = u
+		if uu.bridge and uu.nb_in and uu.nb_out:
+			uu.nb_in.nb_out_x.append(uu.nb_out)
+			uu.nb_out.nb_in_x.append(uu.nb_in)
+	for u in list:
+		b.free_call[side] = maxi(b.free_call[side], u.free_call)
 	b.units[side] = list
 	var err := _build_planks(b, side, data, cat, ctx)
 	if err != "":
@@ -143,7 +162,9 @@ static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dic
 		seen[k] = c.name
 	var u := _make_unit(b, side, c, placed, ctx, first_cell)
 	if placed.get("inner", null) is Dictionary:
-		var inner := _compiled(cat, placed["inner"])
+		var inner_placed: Dictionary = placed["inner"].duplicate()
+		inner_placed["tier"] = mini(int(inner_placed.get("tier", 0)), int(placed.get("tier", 0)))   # 不高过宿主
+		var inner := _compiled(cat, inner_placed)
 		if inner == null:
 			return "%s：肚里套的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
 		if inner.cells >= c.cells:
@@ -204,10 +225,33 @@ static func _make_unit(b: Core, side: int, c: T.Compiled, placed: Dictionary, si
 	u.last_ring = T.NEVER if full else 0
 	u.nailed = bool(placed.get("nailed", false))
 	u.split = bool(placed.get("split", false))
+	_switches(u, placed)
 	var ctx := side_ctx.duplicate()
 	ctx.merge(placed.get("ctx", {}), true)
 	u.ctx = ctx
 	return u
+
+
+## 功能系统的开关（第 19 节）和水的性子。
+static func _switches(u: T.Unit, placed: Dictionary) -> void:
+	u.no_leak = bool(placed.get("no_leak", false))
+	u.backflow = bool(placed.get("backflow", false))
+	u.pass_water = bool(placed.get("pass_water", false))
+	u.dry = int(placed.get("dry", 0))
+	u.owe = int(placed.get("owe", 0))
+	u.owe_out = str(placed.get("owe_until", "")) == "out"
+	u.leak_in = int(placed.get("leak_in", 0))
+	u.quiet = bool(placed.get("quiet", false))
+	u.mute = bool(placed.get("mute", false))
+	u.aloof = str(placed.get("aloof", ""))
+	u.bridge = bool(placed.get("bridge", false))
+	u.free_call = int(placed.get("free_call", 0))
+	u.guard_seg = bool(placed.get("guard_seg", false))
+	var g: Variant = placed.get("guard", 0)
+	u.guard = 1000000 if str(g) == "always" else int(g)
+	u.fixed = bool(placed.get("fixed_weight", false))
+	u.shape_heavy = bool(placed.get("shape_heavy", false))
+	u.fade = int(placed.get("fade", 0))
 
 
 ## 开口落在哪一段。一格、三格看正中那一格；二格的口在两格之间，跨段就两段都算（第 3 节）。

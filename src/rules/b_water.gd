@@ -15,6 +15,8 @@ func note_water(u: T.Unit) -> void:
 
 
 ## 灌：水从 u 走到 target，再往外溢。每到下一件漏两成，中间每空一格再漏两成。
+## 水的性子：经过 no_leak、pass_water 的那件，从它接着走的那一步不漏；pass_water、sieve 一滴不装；
+## sieve 把流到的全算白流；backflow 装不下的往里走（找里侧最近、这一回还没经过的）。
 func pour(u: T.Unit, target: T.Unit, n: int) -> void:
 	var keep := 100 - leak_pct
 	var steps := 0
@@ -26,13 +28,16 @@ func pour(u: T.Unit, target: T.Unit, n: int) -> void:
 		steps = u.cell - target.last_cell
 	var is_first := true
 	var x := target
+	var came := u
 	var w := n
+	var seen: Array = []
 	while true:
-		for _s in steps:
-			w = T.fdiv(w * keep, 100)
+		if came == u or not (came.no_leak or came.pass_water):
+			for _s in steps:
+				w = T.fdiv(w * keep, 100)
 		if w <= 0:
 			return
-		var room := 0 if (x.done or not x.c.cap) else x.c.cap - x.water
+		var room := 0 if (x.done or not x.c.cap or x.sieve or x.pass_water) else x.c.cap - x.water
 		var take := w if w < room else room
 		x.water += take
 		var i := -1
@@ -43,22 +48,35 @@ func pour(u: T.Unit, target: T.Unit, n: int) -> void:
 		if x != u:
 			out.append(T.Ev.new(T.E_WET, x.side, w, x, -1, i, u.side))
 		w -= take
+		seen.append(x)
 		if w <= 0:
 			return
-		var nxt: T.Unit = null
-		for y in units[x.side]:
-			if y.cell > x.last_cell:
-				nxt = y
-				break
-		if nxt == null:
+		var nxt := _next_flow(x, seen)
+		if x.sieve or nxt == null:
 			if log_on:
 				i = add_ev("白流", x.ref, cause, "", w, chain, layer, null, {})
 			out.append(T.Ev.new(T.E_WASTE, x.side, w, x, -1, i, u.side))
 			return
 		out.append(T.Ev.new(T.E_SPILL, x.side, w, x, -1, i, u.side))
-		steps = nxt.cell - x.last_cell
+		steps = (x.cell - nxt.last_cell) if x.backflow else (nxt.cell - x.last_cell)
 		is_first = false
+		came = x
 		x = nxt
+
+
+## 水从 x 接着往哪件走：平常往外找最近的；倒流的往里找最近的；走过的不再去。
+func _next_flow(x: T.Unit, seen: Array) -> T.Unit:
+	var list: Array = units[x.side]
+	if x.backflow:
+		for k in range(list.size() - 1, -1, -1):
+			var y: T.Unit = list[k]
+			if y.cell < x.cell and not y in seen:
+				return y
+		return null
+	for y in list:
+		if y.cell > x.last_cell and not y in seen:
+			return y
+	return null
 
 
 ## 给口子上状态。同一种只留更长的，不叠时间（第 9 节）。
@@ -189,20 +207,22 @@ static func _lured(list: Array, count: int) -> Array:
 func items_of(u: T.Unit, name: String) -> Array:
 	var mine: Array = units[u.side]
 	var theirs: Array = units[1 - u.side]
+	if name.begins_with("opp_"):                # 小声的：对面挑最快、最满、最靠外的时跳过
+		theirs = theirs.filter(func(x: T.Unit) -> bool: return not x.quiet)
 	match name:
 		"self":
 			return [u]
 		"out":
-			return [u.nb_out] if u.nb_out else []
+			return ([u.nb_out] if u.nb_out else []) + u.nb_out_x
 		"in":
-			return [u.nb_in] if u.nb_in else []
+			return ([u.nb_in] if u.nb_in else []) + u.nb_in_x
 		"sides":
 			var res: Array = []
 			if u.nb_in:
 				res.append(u.nb_in)
 			if u.nb_out:
 				res.append(u.nb_out)
-			return res
+			return res + u.nb_in_x + u.nb_out_x
 		"outs", "ins", "outs3":
 			var res: Array = []
 			for x in mine:
@@ -270,17 +290,19 @@ func pick_pile(u: T.Unit, spec: Variant, ev: T.Ev, only_loose: bool) -> int:
 # ================= 触发和条件 =================
 
 func hits(test: int, u: T.Unit, e: T.Ev) -> bool:
+	if e.kind == T.E_FALL and e.unit.mute and test >= T.T_NB_IN and test <= T.T_FRONT:
+		return false                            # 不惊动邻居和正对面
 	match test:
 		T.T_ALL:
 			return true
 		T.T_SELF:
 			return e.unit == u
 		T.T_NB_IN:
-			return e.unit != null and e.unit == u.nb_in
+			return u.is_in(e.unit)
 		T.T_NB_OUT:
-			return e.unit != null and e.unit == u.nb_out
+			return u.is_out(e.unit)
 		T.T_NB_SIDE:
-			return e.unit != null and (e.unit == u.nb_in or e.unit == u.nb_out)
+			return u.is_in(e.unit) or u.is_out(e.unit)
 		T.T_FRONT:
 			return e.unit != null and e.unit == u.front
 		T.T_OWN:
@@ -293,6 +315,13 @@ func hits(test: int, u: T.Unit, e: T.Ev) -> bool:
 			return e.n == (-1 if u.side == 0 else 1)
 		T.T_FLAT:
 			return e.n == 0
+		T.T_SEG:
+			if e.side != u.side:
+				return false
+			for s in e.segs:
+				if s in u.segs:
+					return true
+			return false
 	return false
 
 
@@ -333,4 +362,12 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 		16:
 			var p := board.heaviest(u.side, PackedInt32Array([0, 1, 2]), T.SOLID, false, false)
 			return p >= 0 and board.w[p] * 2 >= line
+		17:
+			return u.front != null and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap
+		18:
+			return touching == u.side and called > 0
+		19:
+			return touching == 1 - u.side and called > 0
+		20:
+			return u.inner != null
 	return false

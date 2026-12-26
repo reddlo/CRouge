@@ -11,6 +11,11 @@ func do_full_of(_u: T.Unit, _c: T.Compiled, _pct: int, _copied: bool) -> bool:
 	return false
 
 
+## 物品二、三的动作在 b_parts.gd 里实现。
+func run_part(_u: T.Unit, _act: Dictionary, _ev: T.Ev, _pct: int, _op: int) -> void:
+	pass
+
+
 func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
 	var name: String = act["per"]
 	var value := 0
@@ -25,6 +30,12 @@ func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
 				value = maxi(value, board.w[T.pile_id(u.side, seg, T.SQ)])
 		"stash":
 			value = u.stash
+		"gaps":                                        # 己方架上空着几格
+			value = gaps[u.side]
+		"inners":                                      # 己方几件肚里套着物品
+			for x in units[u.side]:
+				if x.inner != null:
+					value += 1
 		"flips":                                       # 这一场姿态变过几回（开场那次不算）
 			value = flips
 		"rings":                                       # 自己响过几次，这一次也算
@@ -74,7 +85,7 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		17: act_boost(u, act, ev, pct, 1)
 		18: act_boost(u, act, ev, pct, 2)
 		19: act_tag(u, act)
-		20: act_copy(u, act, pct)
+		20: run_part(u, act, ev, pct, 20)
 		21: act_pour(u, act, ev, pct)
 		22: act_drain(u, act, ev, pct)
 		23: act_mouth(u, act, ev, pct, "糊")
@@ -82,7 +93,7 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		25: act_mouth(u, act, ev, pct, "敞")
 		26: act_wipe(u, act)
 		27: cut(1 - u.side, int(act["n"]), u)
-		28: rush(u.side, int(act["n"]), u)
+		28: rush(1 - u.side if act.get("side", "") == "opp" else u.side, int(act["n"]), u)
 		29: act_arm(u, act, ev, pct, true)
 		30: act_arm(u, act, ev, pct, false)
 		31: tide(int(act["n"]), u)
@@ -90,6 +101,7 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		33: act_roll_clock(u, act)
 		34: act_mark(u, act, "stack_on", "sides", "往高处摞")
 		35: act_mark(u, act, "mortar", "out", "抹灰")
+		_: run_part(u, act, ev, pct, int(act["_op"]))
 
 
 # ---------- 落块 ----------
@@ -100,10 +112,22 @@ func tower_seg(side: int) -> int:
 	return -1 if p < 0 else (p % 12) / 4
 
 
+## 借座：下一块从别人的开口落，用一次就没。没借过返回空的。
+static func take_seat(u: T.Unit) -> PackedInt32Array:
+	var seat := u.seat
+	u.seat = PackedInt32Array()
+	return seat
+
+
 func land_segs(u: T.Unit, act: Dictionary) -> PackedInt32Array:
+	var seat := take_seat(u)
+	if not seat.is_empty():
+		return seat
 	var mode: String = act.get("seg", "")
 	if mode == "ends":                                  # 两头各一半，余数给近段
 		return PackedInt32Array([0, 2])
+	if mode == "inward":                                # 开口那段往里一段（近段就是近段）
+		return PackedInt32Array([maxi(0, u.segs[0] - 1)])
 	if mode == "tower" or (u.tower and (mode == "" or mode == "here")):
 		var top := tower_seg(u.side)
 		return PackedInt32Array([top]) if top >= 0 else u.segs
@@ -119,15 +143,42 @@ func land_segs(u: T.Unit, act: Dictionary) -> PackedInt32Array:
 
 
 func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var own := not borrowed
 	var n := amount(u, act, ev, pct)
-	if not borrowed and u.fresh:                # 加值一下只吃一回，给第一个落块动作（第 4 节）
-		n += u.flat_all + u.flat_next
-		u.flat_next = 0
-		u.fresh = false
-	var weight := T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000)
+	var weight := 0
+	if own and u.fixed and u.fixed_w:           # 照旧：头一块多重以后都这么重
+		weight = u.fixed_w
+	else:
+		if own and u.fresh:                     # 加值一下只吃一回，给第一个落块动作（第 4 节）
+			n += u.flat_all + u.flat_next
+			u.flat_next = 0
+			u.fresh = false
+		var pct_sum := maxi(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+		weight = T.fdiv(n * (100 + pct_sum) * u.belly * u.plank, 1000000)
+		if own and u.fixed and weight > 0:
+			u.fixed_w = weight
+	if own:
+		u.falls += 1
 	var shape: int = act.get("shape", T.SQ)
-	land(u, shape, weight, land_segs(u, act))
-	if not borrowed and weight > 0:
+	if own and ringing == u:                    # 只管接满时自己的主效果
+		if u.dry and u.rings <= u.dry:
+			miss(u, "空响")
+			return
+		if u.owe_out or (u.owe and u.rings <= u.owe):
+			u.owed += weight
+			u.owe_shape = shape
+			miss(u, "先欠着")
+			return
+		if u.owe and u.owed:
+			weight += u.owed
+			u.owed = 0
+	var segs := land_segs(u, act)
+	if own and u.shape_heavy:                   # 并进落点那段最重的一堆
+		var hp := board.heaviest(u.side, PackedInt32Array([segs[0]]), T.SOLID, false, false)
+		if hp >= 0:
+			shape = hp % 4
+	land(u, shape, weight, segs)
+	if own and weight > 0:
 		u.has_fall = true
 		u.fall_shape = shape
 		u.fall_w = weight
@@ -306,6 +357,7 @@ func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	u.stash += n
 	if log_on:
 		note("攒", u, u.ref, n, {"total": u.stash})
+	stashed(u, n, u)
 
 
 ## 吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。
@@ -339,7 +391,10 @@ func act_dump(u: T.Unit, act: Dictionary) -> void:
 		xu.stash = 0
 		xu.dumped += 1
 		note("倒", xu, xu.ref, n)
-		land(xu, act.get("shape", T.SQ), n, land_segs(xu, act))
+		var shape: int = act.get("shape", T.SQ)
+		var segs := land_segs(xu, act)
+		land(xu, shape, n, segs)
+		out.append(T.Ev.new(T.E_DUMP, xu.side, n, xu, T.pile_id(xu.side, segs[0], shape), -1, u.side))
 
 
 # ---------- 动别的物品 ----------
@@ -355,7 +410,8 @@ func act_again(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		if not xu.has_fall:
 			miss(u, "它还没落过")
 			continue
-		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs)
+		var seat := take_seat(xu)
+		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs if seat.is_empty() else seat)
 
 
 ## field：0 下一块，1 每一块，2 加快（按格分，第 9 节）

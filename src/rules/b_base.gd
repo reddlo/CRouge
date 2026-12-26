@@ -78,6 +78,18 @@ var rainy: Array = []
 var listen: Array = [[], []]
 var mark_token := 0
 var flips := 0                        # 这一场姿态变过几回
+var drowned := PackedInt32Array([0, 0])   # 这一场每边掉进水里的总分量，捞从这里扣
+var gas_keep := [false, false]        # 这边顶过去的气不漏
+var fish_any := [false, false]        # 这边的捞也捞对面的
+var lift := PackedInt32Array([0, 0])  # 这一边要沾水得多压出离水线的百分之几
+var pins := PackedInt32Array([-1, -1, -1, -1, -1, -1])   # 边 × 3 + 段：按住到第几拍（-1 是没按）
+var nest := 0                         # 照做、抖、催套了几层
+var gaps := PackedInt32Array([0, 0])  # 每边架上空着几格
+var ringing: T.Unit = null            # 正在做接满主效果的那件（空响、赊着只管这一段）
+var shields: Array = []               # 护着的块：[块堆, 多少, 到第几拍]
+var free_call := PackedInt32Array([0, 0])
+var free_used := [false, false]
+var nested_room_pct: int
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 
@@ -106,6 +118,7 @@ func setup_rules(r: Dictionary, prices: Dictionary) -> void:
 	plank_cap = r["plank_cap"]
 	nested_pct = r["nested_pct"]
 	nested_max = r["nested_max"]
+	nested_room_pct = r["nested_room_pct"]
 	nail_div = r["nail_div"]
 	nail_deadline = r["nail_deadline"]
 	per_seg = r["cells_per_seg"]
@@ -119,6 +132,8 @@ func release() -> void:
 			u.nb_in = null
 			u.nb_out = null
 			u.front = null
+			u.nb_in_x = []
+			u.nb_out_x = []
 	out = []
 
 
@@ -173,26 +188,42 @@ static func parts(n: int, segs: PackedInt32Array) -> PackedInt32Array:
 	return res
 
 
-## 落块（第 5 节）。先戳气，再加分量。整下只算一次「落块」。
+## 落块（第 5 节）。先戳气，再加分量。整下只算一次「落块」。带小的其中几成挪到往里一段。
 func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 	if weight <= 0:
 		miss(u, "落了个空")
 		return
-	var halves: PackedInt32Array = PackedInt32Array([(weight + 1) / 2, weight / 2]) if u.split else PackedInt32Array([weight])
+	var inner := weight * u.leak_in / 100
+	var rest := weight - inner
+	var pieces := PackedInt32Array()
+	for half in (PackedInt32Array([(rest + 1) / 2, rest / 2]) if u.split else PackedInt32Array([rest])):
+		pieces.append_array(parts(half, segs))
+	if inner:
+		pieces.append(maxi(0, segs[0] - 1))
+		pieces.append(inner)
 	var first_id := -1
+	var landed := PackedInt32Array()
 	var sharp := T.has_tag(u.tags, "尖")
-	for half in halves:
-		var ps := parts(half, segs)
-		for j in range(0, ps.size(), 2):
-			var seg := ps[j]
-			var part := ps[j + 1]
-			if part <= 0:
-				continue
-			if sharp:
-				prick(u.side, seg, part, u)
-			var i := put(u, u.side, seg, shape, part)
-			first_id = i if first_id < 0 else first_id
-	out.append(T.Ev.new(T.E_FALL, u.side, weight, u, T.pile_id(u.side, segs[0], shape), first_id, u.side))
+	for j in range(0, pieces.size(), 2):
+		var seg := pieces[j]
+		var part := pieces[j + 1]
+		if part <= 0:
+			continue
+		if sharp:
+			prick(u.side, seg, part, u)
+		var i := put(u, u.side, seg, shape, part)
+		first_id = i if first_id < 0 else first_id
+		if not seg in landed:
+			landed.append(seg)
+	var ev := T.Ev.new(T.E_FALL, u.side, weight, u, T.pile_id(u.side, segs[0], shape), first_id, u.side)
+	ev.segs = landed
+	out.append(ev)
+	for y in units[u.side]:                    # 赊到外侧邻居落块的，同一步里一起落下
+		var yu: T.Unit = y
+		if yu.owe_out and yu.owed > 0 and yu.is_out(u):
+			var n := yu.owed
+			yu.owed = 0
+			land(yu, yu.owe_shape, n, yu.segs)
 
 
 func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
@@ -200,6 +231,8 @@ func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
 		return -1
 	var p := T.pile_id(side, seg, shape)
 	board.add(p, n)
+	if u != null and u.guard and shape != T.GS:      # 护着：这么多拍内对面碰不到
+		shields.append(PackedInt32Array([p, n, t + u.guard]))
 	var nailed := u != null and u.nailed and shape != T.GS
 	if nailed:
 		board.add_nail(p, n)
@@ -209,7 +242,37 @@ func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
 
 
 ## 把 n 从一堆挪到另一堆，过垫子也走这里。钉住的不会被叫来挪。
+## 那一段被按住了：推、裂、归堆、对换、换形、吞、敲、滚都动不了。
+func pinned(p: int, u: T.Unit) -> bool:
+	if pins[p / 4] >= t:
+		if u != null:
+			miss(u, "按着")
+		return true
+	return false
+
+
+## 占座：对面送过来的块（对面动手，或滚过垫子）进不了带 guard_seg 的那件的开口那段。
+func seat_guard(src: int, dst: int, u: T.Unit) -> T.Unit:
+	var dside := dst / 12
+	if not (u == null and src / 12 != dside) and not (u != null and u.side != dside):
+		return null
+	for x in units[dside]:
+		if x.guard_seg and (dst % 12) / 4 in x.segs:
+			return x
+	return null
+
+
 func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
+	if pinned(src, u):
+		return
+	var keeper := seat_guard(src, dst, u)
+	if keeper != null:
+		if u != null:
+			miss(u, "占座")
+		else:
+			var gi := log_board("挡", keeper.ref, T.pile_ref(src), n)
+			out.append(T.Ev.new(T.E_BLOCK, dst / 12, n, keeper, src, gi, dst / 12))
+		return
 	board.take_loose(src, n)
 	board.add(dst, n)
 	var i := -1
@@ -227,9 +290,17 @@ func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
 
 ## 掉进水里：滚出头、推出头、敲下来，都算（第 8 节）。
 func sink(p: int, n: int, how: String, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
+	if u != null and u.side != p / 12 and board.prot_side == p / 12:
+		n = mini(n, board.w[p] - board.prot[p % 12])   # 护着的敲不掉
+		if n <= 0:
+			miss(u, "护着")
+			return
 	var got := board.remove(p, n)
 	if got <= 0:
 		return
+	drowned[p / 12] += got
 	var i := -1
 	if log_on:
 		i = log_board("减", u.ref if u else "板", T.pile_ref(p), got, {"how": how})
@@ -240,6 +311,8 @@ func sink(p: int, n: int, how: String, u: T.Unit) -> void:
 
 
 func swallow_pile(p: int, n: int, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
 	board.take_loose(p, n)
 	u.stash += n
 	var i := -1
@@ -248,9 +321,18 @@ func swallow_pile(p: int, n: int, u: T.Unit) -> void:
 		note("吞", u, u.ref, n, {"total": u.stash})
 	if p / 12 != u.side:
 		out.append(T.Ev.new(T.E_HIT, p / 12, n, u, p, i, u.side))
+	stashed(u, n, u)
+
+
+## 肚里的数变多了（攒、吞、被递进来、放债），两侧邻居可能要应。
+func stashed(x: T.Unit, n: int, actor: T.Unit) -> void:
+	if n > 0:
+		out.append(T.Ev.new(T.E_STASH, x.side, n, x, -1, -1, actor.side))
 
 
 func turn_pile(p: int, to: int, n: int, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
 	var dst := p - p % 4 + to
 	board.take_loose(p, n)
 	board.add(dst, n)

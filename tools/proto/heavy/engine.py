@@ -72,6 +72,16 @@ class Battle(PlankOps, WaterOps):
         self.last_press = (0, 0)
         self.borrowed = False                  # 正在替别人做（套着的、照做的）
         self.flips = 0
+        self.drowned = [0, 0]                  # 这一场每边掉进水里的总分量，捞从这里扣
+        self.flags = [set(), set()]            # 每边定下的性子：gas_keep、fish_any
+        self.lift = [0, 0]                     # 这一边要沾水得多压出离水线的百分之几
+        self.pins = [[-1, -1, -1], [-1, -1, -1]]   # 按住到第几拍（-1 是没按）
+        self.nest = 0                          # 照做、抖、催套了几层
+        self.ringing = None
+        self.shields = []                      # 护着的块：(边, 段, 形状, 多少, 到第几拍)
+        self.free_call = [max((x.free_call for x in us), default=0) for us in self.units]
+        self.free_used = [False, False]
+        self.gaps = [max(0, d["cells"] - sum(u.c.cells for u in us)) for d, us in zip((me, foe), self.units)]
         # 排队次序：最里一格小的先；同一格先手方先（§2.2）
         both = self.units[0] + self.units[1]
         self.order = [sorted(both + self.planks[0] + self.planks[1], key=lambda u: order_key(u, f)) for f in (0, 1)]
@@ -168,6 +178,8 @@ class Battle(PlankOps, WaterOps):
         """§10：每满一秒，每堆气漏掉 5%，向下取整，至少漏 1。顺带发「每两秒」的钟点。"""
         w = self.board.w
         for side in (self.first, 1 - self.first):
+            if "gas_keep" in self.flags[1 - side]:     # 顶过去的那边定了「气不漏」
+                continue
             for seg in range(3):
                 have = w[side][seg][GS]
                 if have:
@@ -248,15 +260,21 @@ class Battle(PlankOps, WaterOps):
             self.log.add(self.t, "崩", "板", n=self.nails, diff=diff)
 
     def step_count(self):
-        """§13：看谁沾水，数一声。"""
+        """§13：看谁沾水，数一声。被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」。"""
+        was, before = self.touching, self.called
+        self._count()
+        if before and was >= 0 and self.touching != was and self.winner is None and "break" in self.listen[0]:
+            self.system_chain([Ev("break", was, before)])      # 没人听就不开链，链号不动
+
+    def _count(self):
         diff = self.board.diff()
         if LEAD_FROM <= self.t <= LEAD_TO:
             self.lead += diff
         if self.nails:
             side = -1
-        elif diff >= self.water_line:
+        elif diff >= self.water_line * (100 + self.lift[0]) // 100:
             side = 0
-        elif -diff >= self.water_line:
+        elif -diff >= self.water_line * (100 + self.lift[1]) // 100:
             side = 1
         else:
             side = -1
@@ -266,10 +284,14 @@ class Battle(PlankOps, WaterOps):
                 if self.called:
                     self.breaks.append(self.called)
             if side >= 0:
-                self.log.add(self.t, "沾", "板", o=str(side), diff=diff, line=self.water_line)
+                self.log.add(self.t, "沾", "板", o=str(side), diff=diff,
+                             line=self.water_line * (100 + self.lift[side]) // 100)
             self.touching, self.streak, self.called = side, 0, 0
         if side < 0 or self.t <= self.rules.count_from:
             return
+        if self.streak == 0 and not self.free_used[side] and self.free_call[side]:
+            self.streak = self.free_call[side]          # 头一回计数免掉几拍
+            self.free_used[side] = True
         self.streak += 1
         if self.streak // self.side_ticks[side] > self.called:
             self.called += 1                    # 一拍最多喊一声
@@ -321,8 +343,10 @@ class Battle(PlankOps, WaterOps):
         self.chain, self.layer = self.chain_id, 1
         self.cause = self.log.add(self.t, "响", u.ref, o=u.c.id, n=u.rings, ch=self.chain, lv=1)
         self.note_water(u)
-        self.out = []
+        self.out = [Ev("ring", u.side, u.rings, u, None, -1, u.side)]   # 「里侧邻居响了」在它动手之前
+        self.ringing = u                       # 空响、赊着只管这一段
         did = self.do_full_of(u, u.c, 100)
+        self.ringing = None
         if u.inner:
             self.borrowed = True               # 套着的只算基础 × 力道，不吃加值（§4）
             self.do_full_of(u, u.inner, self.inner_power(u))
@@ -333,8 +357,8 @@ class Battle(PlankOps, WaterOps):
         self.expand({u}, 1)
 
     def inner_power(self, u):
-        """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的不打折。"""
-        base = 100 if "容" in u.tags else self.rules.nested_pct
+        """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的按 nested_room_pct。"""
+        base = self.rules.nested_room_pct if "容" in u.tags else self.rules.nested_pct
         return min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
 
     def _retire(self, u):
@@ -380,7 +404,22 @@ class Battle(PlankOps, WaterOps):
     def _perform(self, u, ab, ev, pct):
         u.used[id(ab)] = u.used.get(id(ab), 0) + 1
         for act in ab.acts:
+            if self.shields:
+                self._shield(1 - u.side)
             ACTIONS[act["a"]](self, u, act, ev, pct)
+        self.board.prot_side = -1
+
+    def _shield(self, side):
+        """对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。"""
+        prot = [[0] * 4 for _ in range(3)]
+        for s, seg, shape, n, until in self.shields:
+            if s == side and until >= self.t:
+                prot[seg][shape] += n
+        for seg in range(3):
+            for shape in range(4):
+                left = self.board.w[side][seg][shape] - self.board.nail[side][seg][shape]
+                prot[seg][shape] = min(prot[seg][shape], max(0, left))
+        self.board.prot, self.board.prot_side = prot, side
 
     def begin_system(self):
         """板子自己动的事（滚、姿态、数数、涨水、状态到点）也开一条新连锁，算第一层。"""

@@ -8,7 +8,8 @@ const RESIDENT_FOES := ["晒两天", "一肚子", "响得很", "隔代", "撑着
 ## 造一套阵容：[{id,tier}] 从里到外。fam 不空时七成的格子从这一族挑。
 static func genes(state: Dictionary, stream: String, cells: int, fam: String, tier_pct: int) -> Array:
 	var pool := RunPool.ids(state)
-	var fam_pool: Array = RunData.fam_items(fam) if fam != "" else []
+	# 只从这一局开了的族加常驻入门件里出（RunPool.ids）；主族没开就不偏向它。
+	var fam_pool: Array = RunData.fam_items(fam).filter(func(i): return pool.has(i)) if fam != "" else []
 	var picked: Array = []
 	var left := cells
 	var guard := 0
@@ -82,7 +83,10 @@ static func tonight(state: Dictionary) -> Dictionary:
 	var past := _past_for(state)
 	if not past.is_empty():
 		return past
-	var fam: String = RunRng.pick(state, "foe", state["fams"] + RunData.FAMS)
+	var open: Array = state["fams"].duplicate()
+	if str(state.get("fam5", "")) != "":
+		open.append(state["fam5"])
+	var fam: String = RunRng.pick(state, "foe", open)
 	var name: String = RunRng.pick(state, "foe", RESIDENT_FOES)
 	var g2 := genes(state, "foe", cells, fam, pct)
 	return {"name": name, "kind": "住户", "origin": "住户", "hint": fam, "items": lay(g2), "line": ""}

@@ -1,0 +1,4 @@
+[
+{"id":"chuiniupi","name":"吹牛皮","cells":1,"secs":5,"tags":"气","fam":"顶","fam2":"攒","role":"桥","main":"钱日","thing":"一张吹鼓了的牛皮筏子，钱越多吹得越大，口上的绳都快扎不住","flavor":"家里有的是。","text":"接满：往对面最重一堆底下顶气，每块没花的钱再多吹一点","tune":100,"abil":[{"on":"full","do":[{"a":"gas","share":60,"side":"opp","k_share":4,"per":"money","per_max":20}]}],"swap":["mouth","bottom"],"flaw":""},
+{"id":"poluo","name":"笸箩","cells":2,"secs":7,"tags":"方","fam":"滚","fam2":"","role":"主力","main":"动块","thing":"一只浅口竹笸箩，边沿翘起一圈，底下漏了道缝，缝里卡着半颗圆块","flavor":"进了笸箩，就是家里的。","text":"接满：落方。对面的圆块滚过垫子来：钉住一部分，不让它再滚走","tune":100,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":70}]},{"on":"cross_in","do":[{"a":"nail","share":40,"pile":"ev"}]}],"star":{"tier":2,"text":"己方的圆块滚过一段，也钉","tune":100,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":70}]},{"on":"cross_in","do":[{"a":"nail","share":40,"pile":"ev"}]},{"on":"roll_own","do":[{"a":"nail","share":30,"pile":"ev"}]}]},"swap":["mouth","bottom"],"flaw":""}
+]

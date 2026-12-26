@@ -11,7 +11,10 @@ class Unit:
         "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
         "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
         "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
-        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper")
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper",
+        "no_leak", "backflow", "sieve", "pass_water", "lid_rain", "seat",
+        "dry", "owe", "owe_out", "owed", "owe_shape", "leak_in", "quiet", "mute", "aloof", "bridge",
+        "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -24,6 +27,33 @@ class Unit:
         self.dumped = 0                    # 这一场倒过几次
         self.tower = False                 # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
         self.goo_keeper = None             # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
+        # 水的性子（物品二的 trait，或功能系统的开关）：
+        self.no_leak = bool(placed.get("no_leak"))        # 水从它这儿接着走的那一步不漏
+        self.backflow = bool(placed.get("backflow"))      # 它装不下的水往里走
+        self.sieve = False                                # 流到它这儿的水全白流
+        self.pass_water = bool(placed.get("pass_water"))  # 一滴不装，原样往外走，这一步不漏
+        self.lid_rain = False              # 盖着照样接雨（只是不响）
+        self.seat = None                   # 借座：下一块从这几段落，用一次就没
+        # 功能系统的开关（凹痕、托付、毛病由 Assemble 写进阵容）
+        self.dry = placed.get("dry", 0)                # 头 n 次响是空响
+        self.owe = placed.get("owe", 0)                # 头 n 次响的落块赊着
+        self.owe_out = placed.get("owe_until") == "out"   # 赊到外侧邻居下一次落块
+        self.owed, self.owe_shape = 0, 0
+        self.leak_in = placed.get("leak_in", 0)        # 每次落块其中百分之几挪到往里一段
+        self.quiet = bool(placed.get("quiet"))         # 对面挑最快、最满、最靠外的时跳过它
+        self.mute = bool(placed.get("mute"))           # 它的落块不惊动邻居和正对面
+        self.aloof = placed.get("aloof", "")           # out 和外侧那件不算挨着；both 谁都不挨
+        self.bridge = bool(placed.get("bridge"))       # 它两边那两件互相算挨着
+        self.free_call = placed.get("free_call", 0)    # 这边头一回计数从这么多拍起
+        self.guard_seg = bool(placed.get("guard_seg")) # 占座：对面送过来的块进不了它这段
+        g = placed.get("guard", 0)
+        self.guard = 10 ** 6 if g == "always" else g   # 它落下的块这么多拍内对面碰不到
+        self.fixed = bool(placed.get("fixed_weight"))  # 头一块多重，以后每块都这么重
+        self.fixed_w = 0
+        self.shape_heavy = bool(placed.get("shape_heavy"))  # 落块形状跟落点那段最重的一堆
+        self.fade = placed.get("fade", 0)              # 第 k 次落块百分比再减 fade × k，至多减到 −60
+        self.falls = 0
+        self.nb_in_x, self.nb_out_x = [], []           # 「两边算挨着」多出来的邻居
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)
@@ -56,7 +86,7 @@ class Unit:
 
     def rate(self, cap):
         """现在每格每拍接几滴。糊住减半、敞开加倍可以同时算，盖住是零（§9）。"""
-        if self.lid_until:
+        if self.lid_until and not self.lid_rain:
             return 0
         r = 100 + self.speed
         if self.open_until:
@@ -98,7 +128,7 @@ def build_side(side, data, catalog, rules=RULES):
     for placed in sorted(data["items"], key=lambda p: p["cell"]):
         unit = Unit(side, catalog.of(placed), placed, ctx, rules)
         if placed.get("inner"):
-            inner = catalog.of(placed["inner"])
+            inner = catalog.of({**placed["inner"], "tier": min(placed["inner"].get("tier", 0), placed.get("tier", 0))})
             if inner.cells >= unit.c.cells:
                 raise ValueError(f"{inner.name} 不比 {unit.c.name} 小，套不进去")
             unit.inner = inner
@@ -109,6 +139,15 @@ def build_side(side, data, catalog, rules=RULES):
     taken = {c for u in units for c in range(u.cell, u.last_cell + 1)}
     for u in units:
         u.out_empty = u.last_cell + 1 <= data["cells"] and u.last_cell + 1 not in taken
+    for u in units:                            # 不算挨着
+        if u.aloof in ("out", "both") and u.nb_out:
+            u.nb_out.nb_in, u.nb_out = None, None
+        if u.aloof == "both" and u.nb_in:
+            u.nb_in.nb_out, u.nb_in = None, None
+    for u in units:                            # 两边算挨着
+        if u.bridge and u.nb_in and u.nb_out:
+            u.nb_in.nb_out_x.append(u.nb_out)
+            u.nb_out.nb_in_x.append(u.nb_in)
     return units
 
 
