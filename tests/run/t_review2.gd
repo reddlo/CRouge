@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls"]:
 		call(f)
 
 
@@ -467,3 +467,26 @@ func c0_bag_card_is_single() -> void:
 	ok(JSON.stringify(bag_cards[0]["lines"]) == JSON.stringify(want["lines"]), "卡面 背囊里的卡和单独摆一格一字不差")
 	var good := RunCards.card({"uid": 0, "id": "menkan", "tier": 2})
 	ok(JSON.stringify(good["lines"]) == JSON.stringify(PhraseLive.single_card({"id": "menkan", "tier": 2})["lines"]), "卡面 摊上的货走同一个出口")
+
+
+## 剧情 9：剧情给了摊子的六位也摆得出摊；第一局名单没有掂掂，第一局的场面、摊子也不让他出来。
+func p9_stalls() -> void:
+	for n in ["挨个儿", "两片", "响得很", "一肚子", "没拆", "沾光"]:
+		ok(RunPeople.STALLS.has(n), "剧情9 %s 摆得出摊" % n)
+	var seen := {}
+	for seed in 30:
+		var s := RunFlow.new_run(700 + seed, "plain", 0, {"runs": 3})
+		for k in RunPeople.stall_keepers(s):
+			seen[k] = true
+	for n in ["挨个儿", "两片", "响得很", "一肚子", "没拆", "沾光"]:
+		ok(seen.has(n), "剧情9 %s 真在路口摆过摊" % n)
+	var s1 := RunFlow.new_run(731, "plain", 0, {})
+	ok(not s1["cast"].has("掂掂") and not RunPeople.stall_keepers(s1).has("掂掂"), "剧情9 第一局没有掂掂，也不摆摊")
+	var bad: Array = []
+	for sc in RunData.get_all()["scenes"]:
+		var w: Dictionary = sc.get("when", {})
+		var h: Variant = w.get("history")
+		var first_ok: bool = not (h is Dictionary and h.has("runs") and str(h["runs"][0]) == ">=" and int(h["runs"][1]) >= 1)
+		if first_ok and str(sc.get("kind", "")) == "mainline" and sc.get("cast", []).has("掂掂"):
+			bad.append(str(sc["id"]))
+	ok(bad.is_empty(), "剧情9 第一局的主线不让掂掂出场 %s" % str(bad))
