@@ -3,8 +3,8 @@
 *.import.bak
 .visual-check/
 .scratch/
-build/
-export/
+/build/
+/export/
 __pycache__/
 *.pyc
 *.tmp
