@@ -33,10 +33,10 @@ def main():
             save(f"day{day}-{seed}", day, a, b, "随机阵容")
     evolved = json.loads((PROTO / "evolved.json").read_text(encoding="utf-8"))
     for day in ("3", "5", "8"):
-        teams = [[None if g is None else tuple(g) for g in t] for t in evolved[day][:2]]
+        teams = [[None if g is None else tuple(g) for g in t] for t in (evolved[day][0][0], evolved[day][2][0])]
         a, b = (L.to_side(g, int(day), rules, catalog) for g in teams)
         save(f"strong{day}", int(day), a, b, "演化出来的强阵容互打")
-    a = L.to_side([None if g is None else tuple(g) for g in evolved["8"][0]], 8, rules, catalog)
+    a = L.to_side([None if g is None else tuple(g) for g in evolved["8"][0][0]], 8, rules, catalog)
     b = L.to_side(random_set(3, 8, 1, catalog, rules)[0], 8, rules, catalog)
     save("nails", 8, a, b, "第八晚，封口四根钉", nails=4)
 
