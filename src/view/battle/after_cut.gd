@@ -7,8 +7,8 @@ const Analysis := preload("res://src/view/battle/after_analysis.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const LEFT := 85.0
 const PITCH := 186.0
-const BOARD := 499.0
-const TOP := 304.0
+const BOARD := 463.0
+const TOP := 302.0
 const SHAPES := ["方","圆","软"]
 const NAMES := ["梢","中","近","近","中","梢"]
 
@@ -85,8 +85,8 @@ func selection() -> int:
 	return int(slices[hover].layer.i) if hover >= 0 else -1
 
 func draw(c: Control) -> void:
-	Cut.slab(c,Rect2(56,185,1173,456),Cut.INK,2)
-	Cut.slab(c,Rect2(66,196,1152,430),Cut.PAPER,1)
+	Cut.slab(c,Rect2(56,185,1173,420),Cut.INK,2)
+	Cut.slab(c,Rect2(66,196,1152,400),Cut.PAPER,1)
 	_header(c)
 	for j: int in 6:
 		var x := LEFT+j*PITCH
@@ -98,7 +98,7 @@ func draw(c: Control) -> void:
 		if j in [0,5]:
 			label = Cut.who(side)+" "+label
 		Cut.text(c,label,rect.grow(-5),Cut.px(),Cut.PAPER,true)
-	Cut.poly(c,[627,604,639,558,646,551,661,604])
+	Cut.poly(c,[627,568,639,522,646,515,661,568])
 	for i: int in slices.size():
 		_layer(c,i)
 	for row: Dictionary in rows:
@@ -125,8 +125,8 @@ func _layer(c: Control, i: int) -> void:
 	var layer: Dictionary = part.layer
 	var rect: Rect2 = part.box
 	var ref := str(layer.source)
-	var cell := int(ref.get_slice(":",1)) if ref.contains(":") else 0
-	var side := int(ref[0]) if ref.contains(":") else -1
+	var cell := int(analysis.stats.get(ref,{}).get("cell",0))
+	var side := analysis.game.actor_side(ref)
 	var tint := Cut.team(side) if side != -1 else Cut.INK
 	var ink := Cut.INK if source and source != ref else tint
 	if i % 2 == 0 and not source:
@@ -135,6 +135,12 @@ func _layer(c: Control, i: int) -> void:
 	if rect.size.y > 3.5:
 		c.draw_rect(Rect2(rect.position,Vector2(rect.size.x,1.9)),Cut.PAPER)
 	if rect.size.y < 6 or cell == 0:
+		return
+	if ref in analysis.game.planks:
+		var center := rect.get_center()
+		var h := minf(9,rect.size.y*0.36)
+		Cut.cut(c,center-Vector2(10,h),center+Vector2(10,h),6)
+		Cut.cut(c,center-Vector2(-10,h),center+Vector2(-10,h),6)
 		return
 	var count := (cell-1)%3+1
 	var angle := floori((cell-1)/3.0)-1
@@ -149,7 +155,7 @@ func _mass(c: Control, row: Dictionary) -> void:
 	var rect: Rect2 = row.box
 	var label := "%s %d" % [row.key[4],row.n]
 	if row.gas:
-		Cut.text(c,label,Rect2(rect.end.x+1,559,91,44),Cut.px(),Cut.INK,true)
+		Cut.text(c,label,Rect2(rect.end.x+1,523,91,44),Cut.px(),Cut.INK,true)
 		return
 	var point := Cut.px()
 	var y := rect.position.y-40

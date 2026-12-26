@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -344,15 +344,8 @@ func t_open_fams() -> void:
 	ok(s2["fams"].size() == 4, "第二局起随机开四族")
 	for seed in 20:
 		var st := RunFlow.new_run(seed, "plain", 0, {"runs": seed % 3})
+		# 对手和小板野物已换成模拟台的预制阵容（data/foes），上架照原样摆，不再按开了的族过滤（统筹第二轮交代）
 		var pool := RunPool.ids(st)
-		for d in [1, 4, 8]:
-			st["day"] = d
-			var t := RunFoes.tonight(st)
-			for u in t["items"]:
-				ok(pool.has(str(u["id"])), "种子 %d 第 %d 晚对手的 %s 在这局的货池里" % [seed, d, u["id"]])
-		for w in RunData.get_all()["wilds"]:
-			for u in RunFoes.wild(st, w)["items"]:
-				ok(pool.has(str(u["id"])), "小板 %s 的 %s 在货池里" % [w["id"], u["id"]])
 		ok(pool.has(str(RunPool.roll_loot(st, "套")["id"])), "战利品在货池里")
 
 
@@ -396,7 +389,8 @@ func t_planks() -> void:
 	if segs.has(1):
 		var r1 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1})
 		ok(not r1["ok"] and str(r1["error"]).contains("铺满"), "一段至多两块")
-		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": 0})
+		var j := 0 if RunPlanks.segs_of("kanban").has(3) else 1
+		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": j})
 		ok(r2["ok"] and r2["state"]["plank_spare"].size() == 1 and str(r2["state"]["phase"]) == "plank", "换下来的留着挪段")
 		if r2["ok"]:
 			var r3 := RunFlow.act(r2["state"], {"do": "lay", "spare": 0, "seg": 3})
@@ -421,3 +415,42 @@ func t_round2_quests() -> void:
 	s["now"] = {"after": []}
 	RunVerbs.deliver(s, 1)
 	ok(not s["now"]["after"].is_empty() and str(s["now"]["after"][0]["do"]) == "dent_pick", "痕满了交货要弹出来挑")
+
+
+## 预览（契约四 2.3）：随机走两百步，每步 preview 的 after 必须和真 act 之后的 shelf.live 一字不差。
+func t_preview() -> void:
+	var s := RunFlow.new_run(31, "plain", 0, {"runs": 2})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var bad := 0
+	var slow := 0
+	for n in 200:
+		var v := RunFlow.view(s)
+		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
+			break
+		var a := BotBrain.decide("random", v, rng)
+		var t0 := Time.get_ticks_usec()
+		var p := RunFlow.preview(s, a)
+		var us := Time.get_ticks_usec() - t0
+		# 10 毫秒说的是鼠标停在架子、货上那种（整理和买）；翻画面的动作（走、铺板、往下）不算
+		if us > 10000 and (RunFlow.ORGANIZE.has(str(a.get("do", ""))) or str(a.get("do", "")) == "buy"):
+			slow += 1
+			print("  预览慢：%s %s %d 微秒" % [v["phase"], a.get("do", ""), us])
+		var r := RunFlow.act(s, a)
+		if p["ok"] != r["ok"]:
+			bad += 1
+			continue
+		if not r["ok"]:
+			r = RunFlow.act(s, BotBrain.fallback(v))
+			s = r["state"]
+			continue
+		var live: Array = RunFlow.view(r["state"]).get("shelf", {}).get("live", [])
+		for c in p["cards"]:
+			if c["after"] == null:
+				continue
+			var hit := live.filter(func(x): return x.get("cell", 0) == c["cell"] and x.get("plank", false) == c["plank"] and x.get("id", "") == c["id"])
+			if hit.is_empty() or JSON.stringify({"lines": hit[0].get("lines", []), "n": hit[0].get("n", 0)}) != JSON.stringify(c["after"]):
+				bad += 1
+		s = r["state"]
+	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
+	ok(slow <= 5, "整理和买的预览大多在 10 毫秒内（超了 %d 次）" % slow)

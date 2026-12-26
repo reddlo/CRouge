@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="luoban" data-name="鹅卵石">
+<g transform="translate(11.8863 11.0616) rotate(0) scale(1.64929)" >
+<g transform="translate(50 50) rotate(3) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M4 8L92 9L102 15L92 34L98 41L96 88L28 94L0 82L6 55L16 51L3 49Z" />
+<path fill="#748249" fill-rule="nonzero" d="M5 78L65 83L97 80L98 95L45 91L25 97Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M38 85L84 86L51 89Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M22 14L40 11L25 16Z" />
+<g transform="translate(8.59375 14.0703) rotate(0) scale(0.635417)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 65Q15 42 32 45L41 59L37 71L14 86L4 80Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M38 89Q50 65 82 61L99 73L86 91L55 96Z" />
+<g transform="translate(64 29) rotate(0) scale(0.49)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

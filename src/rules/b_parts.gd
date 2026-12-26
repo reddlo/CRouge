@@ -5,6 +5,7 @@ extends "res://src/rules/b_acts.gd"
 func run_part(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, op: int) -> void:
 	match op:
 		20, 39, 50: nested(u, act, ev, pct)
+		51: act_glue_fall(u, act, ev, pct)
 		36: act_fish(u, act, ev, pct)
 		37: act_trait(u, act)
 		38: act_gas_drift(u, act, ev, pct)
@@ -283,3 +284,18 @@ func act_weaken(u: T.Unit, act: Dictionary) -> void:
 			continue
 		xu.pct -= n
 		note("加", u, xu.ref, -n, {"how": "百分比"})
+
+
+## 粘落（物品一）：和 fall 一样，对面此刻每有一件口上糊着或盖着，先加 k10 ÷ 10（两样都有算一件）。
+func act_glue_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var copy := act.duplicate()
+	copy["n"] = int(act["n"]) + int(act.get("k10", 0)) * stuck_count(1 - u.side) / 10
+	act_fall(u, copy, ev, pct)
+
+
+func stuck_count(side: int) -> int:
+	var n := 0
+	for x in units[side]:
+		if x.goo_until or x.lid_until:
+			n += 1
+	return n

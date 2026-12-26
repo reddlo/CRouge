@@ -1,0 +1,176 @@
+extends "res://tests/view/screens/smoke.gd"
+## 用工程主场景与外壳原装 Store、Stage、Worker 走完点按、预览、存档再读。
+## 私有桌面实拍和 headless 数值比对共用一条路径。禁止没有隔离路径时启动。
+const Main := preload("res://src/shell/main.gd")
+const Records := preload("res://tests/view/screens/records.gd")
+var game: Main
+var viewport: Viewport
+var folder: String
+var failures: int
+var report: Dictionary = {}
+var sent: Array[Dictionary] = []
+
+func run() -> void:
+	var args: Dictionary = Main.Args.parse(OS.get_cmdline_user_args())
+	folder = str(args.get("proof","")).replace("\\","/")
+	if not folder.contains("/.visual-check/") or args.get("data","") != folder.path_join("saves") or not args.has("windowed"):
+		printerr("验收只在 .visual-check 隔离目录里运行")
+		quit(1)
+		return
+	var store := Main.Store.new(args.data)
+	store.save_settings({"large":folder.ends_with("-large"),"motion":0})
+	viewport = render_target("" if DisplayServer.get_name() == "headless" else folder)
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	verify(path == "res://src/shell/main.tscn","主场景路径 "+path)
+	game = load(path).instantiate()
+	viewport.add_child(game)
+	await frame()
+	game.stage.acted.connect(on_action)
+	var ids: Array = Records.NAMES
+	if args.has("cases"):
+		ids = Array(str(args.cases).split(","))
+	for id: String in ids:
+		await exercise(id)
+		verify(not game.crash.visible,id+" 触发崩溃提示")
+		if failures > 0:
+			break
+	var why: String = RunSave.write_json(folder.path_join("verified.json"),report)
+	verify(why.is_empty(),why)
+	game.queue_free()
+	await frame()
+	print("MAIN PASS" if not failures else "MAIN FAIL %d" % failures)
+	quit(1 if failures else 0)
+
+func frame() -> void:
+	await process_frame
+	await process_frame
+	await process_frame
+
+func on_action(action: Dictionary) -> void:
+	sent.append(action.duplicate(true))
+
+func verify(ok: bool, why: String) -> void:
+	if not ok:
+		printerr("核对失败 ",why)
+		failures += 1
+
+func click_zone(command: String) -> void:
+	var screen: Screen = game.stage.page() as Screen
+	var id: String = command.trim_prefix("@")
+	var z: Dictionary = screen.zone(id)
+	verify(not z.is_empty(),game.stage.phase+" 缺少 "+id)
+	if z.is_empty():
+		return
+	screen.point_at(z.rect.get_center())
+	if not command.begins_with("@"):
+		screen.click(true)
+		screen.click(false)
+	await frame()
+	if game.busy():
+		await game.worker.done
+	await frame()
+
+func restore(r: Dictionary) -> void:
+	if not game.state.is_empty():
+		game.to_title()
+	game.store.save_run(r.state)
+	game.refresh()
+	await frame()
+	verify(game.stage.phase == "title","没有经过标题页")
+	await click_zone("continue")
+	verify(game.stage.phase == r.state.phase and game.state.seed == r.state.seed,"读档进错场景")
+	verify(game.state == game.store.load_run(),"初始状态没读到档里的数据")
+	sent.clear()
+	for command: String in r.steps:
+		await click_zone(command)
+
+func capture(id: String) -> void:
+	var screen: Screen = game.stage.page() as Screen
+	failures += inspect_layout(id,screen)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		verify(viewport.get_texture().get_image().save_png(folder.path_join(id+".png")) == OK,id+" 没能截图")
+
+func exercise(id: String) -> void:
+	var r: Dictionary = Records.example(id)
+	verify(not r.is_empty(),"没走到 "+id)
+	if r.is_empty():
+		return
+	await restore(r)
+	var page: Screen = game.stage.page() as Screen
+	var before: Dictionary = game.state.duplicate(true)
+	var action: Dictionary = r.action if not r.action.is_empty() else page.zone(r.commit).get("action",{})
+	var snapshot: Dictionary = {"seed":before.seed,"day":before.day,"step":before.step,"phase":before.phase,
+		"action":action,"before":facts(game.shown),"history":r.history}
+	report[id] = snapshot
+	if action.is_empty():
+		verify(id == "trick" and game.shown.body.foe.trick != "","缺少真动作或招法 "+id)
+		snapshot.trick = game.shown.body.get("foe",{}).get("trick","")
+		await capture(id)
+		return
+	var callback: Callable = game.shown.preview
+	var preview: Dictionary = callback.call(action)
+	var expected: Dictionary = RunFlow.act(before.duplicate(true),action)
+	var after: Dictionary = RunFlow.view(expected.state)
+	snapshot.preview = preview
+	snapshot.after = facts(after)
+	snapshot.ok = expected.ok
+	verify(game.state == before and sent.is_empty(),id+" 预览时已改状态或提交")
+	verify(preview.ok == expected.ok and preview.error == expected.error,id+" 合法性或原因不一致")
+	verify(int(preview.money) == int(expected.state.money),id+" 预览的钱不对")
+	check_cards(id,game.shown.shelf.live,after.shelf.live,preview.cards)
+	if id != "parcel":
+		verify(page.get("changes").results.values().has(preview),id+" 画面没有拿到同一份预览")
+	if id != "parcel":
+		await capture(id)
+	await click_zone(r.commit)
+	await verify_result(id,action,expected,snapshot)
+	print("MAIN ",id," ",action," ",before.money," → ",expected.state.money," ",expected.error)
+
+func verify_result(id: String, action: Dictionary, expected: Dictionary, snapshot: Dictionary) -> void:
+	if expected.ok:
+		verify(sent == [action],id+" 界面发的动作不是预览动作 "+str(sent))
+	else:
+		verify(sent.is_empty() and game.stage.page().get("message") == expected.error,id+" 没在界面阻止错误动作")
+	verify(game.state == expected.state,id+" 主场景结果和单独调用 RunFlow.act 不同")
+	verify(facts(game.shown) == snapshot.after,id+" 返回的画面状态不同")
+	var restored: Dictionary = game.store.load_run()
+	verify(facts(RunFlow.view(restored)) == snapshot.after,id+" 落盘再读的实数不符")
+	verify(game.store.take_errors().is_empty(),id+" 存档报错")
+	if id == "star":
+		var star: Dictionary = game.shown.shelf.items[0].star
+		verify(star.on and int(star.tier) == int(game.shown.shelf.items[0].tier),"没有真正升到★档")
+	if id == "parcel":
+		verify(not game.shown.quests.is_empty() and game.shown.shelf.items[0].belly.kind == "托付","没接到托付")
+		await click_zone("quests")
+		await capture(id)
+	snapshot.passed = failures == 0
+	for key: String in ["run.json","run.json.bak"]:
+		var src: String = game.store.dir.path_join(key)
+		if FileAccess.file_exists(src):
+			var dst: String = folder.path_join("saves").path_join(id+"-"+key)
+			verify(DirAccess.copy_absolute(src,dst) == OK,"不能保存复核档 "+src)
+
+func facts(v: Dictionary) -> Dictionary:
+	return {"phase":v.phase,"money":v.top.money,"pressure":v.top.money_pressure,"arms":v.top.arms,
+		"shelf":v.shelf.items,"bag":v.bag.items,"planks":v.shelf.planks,"live":v.shelf.live,"quests":v.quests}
+
+func indexed(cards: Array) -> Dictionary:
+	var result: Dictionary = {}
+	for c: Dictionary in cards:
+		var key: String = str([c.cell,c.id,c.plank])
+		verify(not result.has(key),"预览索引重复 "+key)
+		result[key] = {"n":c.n,"lines":c.lines}
+	return result
+
+func check_cards(id: String, before: Array, after: Array, changes: Array) -> void:
+	var old: Dictionary = indexed(before)
+	var fresh: Dictionary = indexed(after)
+	var seen: Dictionary = {}
+	for row: Dictionary in changes:
+		var key: String = str([row.cell,row.id,row.plank])
+		verify(row.now == old.get(key) and row.after == fresh.get(key),id+" 变化数值与卡面不一致 "+key)
+		verify(row.now != row.after and not seen.has(key),id+" 多报变化 "+key)
+		seen[key] = true
+	for key: String in old.keys()+fresh.keys():
+		verify((old.get(key) != fresh.get(key)) == seen.has(key),id+" 漏掉变化 "+key)

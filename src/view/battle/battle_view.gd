@@ -290,14 +290,15 @@ func _show_item(ref: String) -> void:
 	var live := "响 %d 次" % int(replay.state.rings.get(ref,0))
 	if w:
 		var rate := int(w.rate) * int(item.card.cells) * 10
-		live += "   水 %d / %d 滴   每秒 %d 滴" % [int(replay.water_at(ref,frame.tick)),int(w.cap),rate]
+		live += "   水 %s / %s   每秒 %s" % [replay.cups(int(replay.water_at(ref,frame.tick))),
+			replay.cups(int(w.cap)),replay.cups(rate)]
 	var extra := PackedStringArray()
 	for key: String in replay.state.mouths.get(ref,{}):
 		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
 		extra.append("%s %.1f 秒" % [key,left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
-		var label := "%s %+d" % [mod,amount] if amount else mod
+		var label := "%s %+d" % [mod,amount] if amount else HUD.trait_name({"tag":mod,"how":mod})
 		extra.append(label + ("%" if mod == "加快" else ""))
 	if extra:
 		live += "\n" + "   ".join(extra)

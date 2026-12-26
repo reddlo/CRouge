@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="chaoban" data-name="胀住的门">
+<g transform="translate(12.3222 10.2458) rotate(0) scale(1.6611)" >
+<g transform="translate(50 50) rotate(4) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M5 14L41 6L97 10L101 25L93 33L97 54L99 94L12 91L0 78L11 73L1 72Z" />
+<path fill="#748249" fill-rule="nonzero" d="M4 83L58 80L100 86L89 95L14 96Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 87L53 83L42 89Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M67 90L81 86L89 90Z" />
+<g transform="translate(11.5946 13.4234) rotate(0) scale(0.576577)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M7 92L5 6L86 1L96 89L80 84L73 17L20 21L24 87Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M28 24L68 17Q82 37 69 74L29 83ZM55 42L68 41L66 53L54 52Z" />
+<g transform="translate(51 91) rotate(0) scale(0.98)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 49L23 33L34 46L46 47L64 26L83 44L100 35L96 67L63 71L12 69Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M4 57L22 45L30 55L51 56L65 39L82 54L97 46L96 67L63 71L12 69Z" />
+</g>
+</g>
+</g>
+<g transform="translate(72.1 52.1) rotate(0) scale(0.233333)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 8L91 3L96 25L65 29L58 72L45 99L35 72L34 30L8 32Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M40 41L62 36L61 49L39 54Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

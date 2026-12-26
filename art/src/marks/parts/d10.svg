@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d10" data-name="钉帽">
+<g transform="translate(9 15.0297) rotate(0) scale(1.72277)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 66L94 60L101 80L2 87Z" />
+<g transform="translate(50 46) rotate(0) scale(0.91)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M6 8L91 3L96 25L65 29L58 72L45 99L35 72L34 30L8 32Z" />
+<path fill="#748249" fill-rule="nonzero" d="M40 41L62 36L61 49L39 54Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M36 63L41 74L33 79L28 63Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M65 65L80 74L62 74Z" />
+</g>
+</svg>

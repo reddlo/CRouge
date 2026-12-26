@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-kind="promo-icon">
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-1 -1h514v514h-514Z" />
+<g data-part="mark">
+<g data-part="water">
+<g transform="translate(0 416) rotate(0) scale(0.266667 0.666667) translate(0 -927)" >
+<path fill="#60D6E6" fill-rule="nonzero" d="M0 929L78 920L139 927L172 924L536 927L692 925L724 930L890 924L1300 928L1542 924L1773 929L1920 924V1080H0Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M4 965L138 957L105 967Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M302 1024L553 1006L427 1027Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M478 949L651 946L628 955Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1176 947L1359 943L1291 956Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1387 1004L1569 980L1536 992Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1754 1046L1880 1033L1897 1043Z" />
+</g>
+</g>
+<g transform="translate(256 230.4) rotate(0) scale(0.521868 0.521868) translate(-484 -458)" >
+<path fill="#181926" fill-rule="nonzero" d="M130 723L182 553L213 483Q292 320 444 228L548 172L691 146L758 170Q889 267 877 525L859 661L749 656L762 549Q792 346 680 273L546 291L433 360L346 446Q253 555 229 736Z" />
+<g transform="translate(560 212) rotate(-14) scale(1.14 1.14) translate(0 0)" >
+<g data-grip="worn">
+<g>
+<path fill="#181926" fill-rule="nonzero" d="M-196 -39L-149 -82L-61 -84L-46 -72L64 -75L104 -94L141 -86L135 -58L195 -46L203 58L177 84L83 67L-91 72L-150 100L-194 82Z" />
+<path fill="#594469" fill-rule="nonzero" d="M-172 -36L-130 -61L-111 -55L-104 77L-159 95Z" />
+<path fill="#748249" fill-rule="nonzero" d="M98 -77L123 -90L150 -85L169 70L135 82L109 69Z" />
+</g>
+</g></g>
+<g transform="translate(164 744) rotate(2) scale(1.06 1.06) translate(0 0)" >
+<g data-lug="closed">
+<g>
+<path fill="#181926" fill-rule="evenodd" d="M-86 -51L-22 -67L-9 -131L77 -117L91 -49L81 22L37 66L-92 61L-115 25L-110 -22ZM-63 -12L-23 -25L5 -3L-4 26L-62 20Z" />
+</g>
+</g></g>
+<g transform="translate(823 715) rotate(20) scale(1.065 1.065) translate(0 0)" >
+<g data-lug="open">
+<g>
+<path fill="#181926" fill-rule="nonzero" d="M-82 -99L24 -107L45 -62L94 -33L111 34L68 85L-15 82L-54 59L-40 35L7 35L43 24L39 -9L10 -31L-34 -31L-60 -23L-86 -43Z" />
+<path fill="#594469" fill-rule="nonzero" d="M-80 -92L18 -112L33 -80L-75 -51Z" />
+</g>
+</g></g>
+</g>
+</g>
+</svg>

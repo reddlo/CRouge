@@ -1,0 +1,199 @@
+extends RefCounted
+## 契约四 2.3。只认流程层给的本格实数与预览结果，同一视图中的同一动作只问一次。
+const Screen := preload("res://src/view/screens/screen.gd")
+const Detail := preload("res://src/view/common/item_card.gd")
+var query: Callable
+var results: Dictionary = {}
+var current_key: String
+var page: int
+var shown: Array
+var error: String
+var arms: Array
+
+func reset(data: Dictionary, callback: Callable) -> void:
+	query = data.get("preview",callback) if data.get("preview",callback) is Callable else callback
+	arms = data.get("top",{}).get("arms",data.get("shelf",{}).get("arms",[1,2,3]))
+	results.clear()
+	current_key = ""
+	page = 0
+	shown = []
+
+static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
+	var out: Dictionary = card.duplicate()
+	if effect.has("lines"):
+		out["original_lines"] = card.get("original_lines",card.get("lines",[]))
+	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched"]:
+		if effect.has(k):
+			out[k] = effect[k]
+	return out
+
+## 用架子的同一组段签替换「正下方」。骑缝显示两段，绝不在界面拆分落块数。
+static func under(card: Dictionary, at: int, marks: Array) -> Dictionary:
+	if at < 1 or card.is_empty() or not card.has("cells"):
+		return card
+	var left: int = at-1+floori((int(card.cells)-1)*0.5)
+	var right: int = at-1+ceili((int(card.cells)-1)*0.5)
+	var label: String = ""
+	for i: int in mini(3,marks.size()):
+		if left >= (i+1)*3 or right < i*3:
+			continue
+		if label != "":
+			label += "、"
+		label += ["近段","中段","梢段"][i]+" ×%d" % marks[i]
+	var out: Dictionary = card.duplicate()
+	var rows: Array = card.get("lines",[]).duplicate()
+	for i: int in rows.size():
+		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["正下方","正下方那段"]:
+			var line: Dictionary = rows[i].duplicate()
+			line.to = label
+			rows[i] = line
+	out.lines = rows
+	return out
+
+static func row(cards: Array, live: Array, marks: Array = [1,2,3]) -> Array:
+	var out: Array = []
+	for old: Dictionary in cards:
+		var card: Dictionary = old
+		for effect: Dictionary in live:
+			if not effect.get("plank",false) and effect.get("cell",-1) == old.get("cell",0) and effect.get("id","") == old.get("id",""):
+				card = with_lines(old,effect)
+				break
+		out.append(under(card,int(card.cell),marks))
+	return out
+
+func request(action: Dictionary) -> Dictionary:
+	if not query.is_valid():
+		return {}
+	var key: String = JSON.stringify(action)
+	if not results.has(key):
+		var value: Variant = query.call(action.duplicate(true))
+		if not value is Dictionary or not value.has("ok"):
+			push_error("view.preview 未返回 ok 字段，动作 "+key)
+			return {}
+		results[key] = value
+	return results[key]
+
+func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
+	var key: String = JSON.stringify(action)
+	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
+	shown = result.get("cards",[])
+	if key == current_key:
+		return
+	current_key = key
+	page = 0
+	for i: int in shown.size():
+		var entry: Dictionary = shown[i]
+		if entry.get("id","") != owner.get("id") or entry.get("plank",false):
+			continue
+		var cell: int = int(action.get("cell",owner.get("cell",0)))
+		if cell == int(entry.cell) or (cell == 0 and entry.get("after") != null):
+			page = i
+			return
+	for i: int in shown.size():
+		var change: Dictionary = shown[i]
+		if change.get("after") == null:
+			continue
+		if change.get("id","") == owner.get("id") and (int(owner.get("cell",0)) == 0 or int(change.cell) == int(owner.cell)):
+			page = i
+			break
+		if shown[page].get("after") == null:
+			page = i
+
+func captions(action: Dictionary, owner: Dictionary, money: int, after: int) -> Array[String]:
+	var name: String = owner.get("name","")
+	var entry: Dictionary = shown[page] if not shown.is_empty() else {}
+	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"折给摊主",
+		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"衬"}.get(action.get("slot",""),""))}.get(action["do"],"")
+	if action["do"] == "move":
+		next = "挂到第 %d 格" % int(action.cell)
+	elif action["do"] == "buy":
+		next = "买下"
+		if entry.get("id","") == owner.get("id") and entry.get("after") != null:
+			next += " · 第 %d 格" % int(entry.cell)
+	if after != money or action["do"] in ["buy","sell"]:
+		name += "  ·  %d 块" % money
+		if error == "":
+			next += "  ·  剩 %d 块" % after
+	return [name,next]
+
+func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> String:
+	var verb: String = action["do"]
+	var entry: Dictionary = shown[page] if not shown.is_empty() else {}
+	if verb in ["buy","move"]:
+		pair[0] = card
+		if entry.get("id","") != card.get("id") or entry.get("after") == null:
+			return "买进背囊，今晚不上架。" if verb == "buy" else "架上的效果不变。"
+	if verb == "bag":
+		return "歇在背囊里，今晚不上架。"
+	if verb == "sell":
+		return "交给摊主，今晚不上架。"
+	if shown.is_empty():
+		return "架上的效果不变。"
+	return ""
+
+func turn(step: int) -> void:
+	if not shown.is_empty():
+		page = posmod(page+step,shown.size())
+
+func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Dictionary]:
+	var entry: Dictionary = shown[page] if not shown.is_empty() else {}
+	var card: Dictionary = owner
+	if entry.get("plank",false):
+		card = {}
+		for plank: Dictionary in planks:
+			if plank.get("id") == entry.id:
+				card = plank
+				break
+	elif not entry.is_empty():
+		for c: Dictionary in owners:
+			if int(c.get("cell",0)) == int(entry.cell) and c.get("id","") == entry.id:
+				card = c
+				break
+		if card.get("id","") != entry.id:
+			card = {}
+	var before: Variant = entry.get("now",card)
+	var after: Variant = entry.get("after",card)
+	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
+	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
+	var cell: int = int(entry.get("cell",card.get("cell",0)))
+	return [under(from,cell,arms),under(to,cell,arms)]
+
+func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
+	var shows: Array[Dictionary] = cards_for(owner,owners,s.view.get("shelf",{}).get("planks",[]))
+	note(s,shows[0],shows[1],113,y,false)
+	note(s,shows[1],shows[0],1051,y,true,error)
+	s.shape([0,0,59,0,59,-24,129,19,59,62,59,38,0,38],s.INK,Vector2(891,y+163))
+	if shown.size() > 1:
+		s.words(Rect2(875,y+254,170,55),"%d / %d" % [page+1,shown.size()],27,s.INK,false,1)
+		s.button("change_prev",Rect2(888,y+335,63,69),"‹")
+		s.button("change_next",Rect2(965,y+335,63,69),"›")
+
+func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, later: bool, why: String = "") -> void:
+	var bg: Color = s.GREEN if later else s.PLUM
+	s.slab(Rect2(x,y,753,444),s.INK,-4)
+	s.slab(Rect2(x+11,y+12,731,415),s.PAPER,-5)
+	s.slab(Rect2(x+13,y+11,188,117),bg,-6)
+	s.words(Rect2(x+24,y+11,163,115),"之后" if later else "现在",38,s.PAPER,true,1)
+	if why != "":
+		s.words(Rect2(x+48,y+152,650,161),"做不到",41,s.PLUM,true,1)
+		return
+	if data.is_empty():
+		s.words(Rect2(x+48,y+152,650,161),"已取下" if later else "还没挂上",41,s.PLUM,true,1)
+		return
+	if data.has("uid"):
+		s.item(data,Rect2(x+207,y+19,122,114))
+	s.words(Rect2(x+336,y+12,279,106),data.get("name",""),37,s.INK,true,0,2)
+	if int(data.get("n",-1)) >= 0:
+		var color: Color = bg if data.n != other.get("n") else s.INK
+		s.words(Rect2(x+615,y+18,107,96),str(data.n),44,color,true,2)
+	s.beam(Rect2(x+30,y+138,688,11),-3)
+	var rows: Array = data.get("lines",[])
+	var previous: Array = other.get("lines",[])
+	var height: float = minf(100,265.0/maxi(1,mini(3,rows.size())))
+	for i: int in mini(3,rows.size()):
+		var line: String = Detail.effect(rows[i]) if rows[i] is Dictionary else str(rows[i])
+		var changed: bool = i >= previous.size() or previous[i] != rows[i]
+		var offset: float = y+151+height*i
+		if changed:
+			s.slab(Rect2(x+29,offset+10,14,height-21),bg,-3)
+		s.words(Rect2(x+58,offset,657,height),line,27,bg if changed else s.INK,false,0,2)

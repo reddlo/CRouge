@@ -36,8 +36,11 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	var opts := RunFoes.opts(s, night)
 	var res := RunBattle.run(me, fs, opts)
 	if res.has("error"):
+		# 出错照赢处理并给奖励，写日志，绝不记成输（12 第 3 条）
 		s["battle_errors"] = int(s.get("battle_errors", 0)) + 1
-		s["notes"].append("（战斗数据有错：%s）" % res["error"])
+		push_error("战斗数据有错：%s" % res["error"])
+		res = {"winner": 0, "reason": "出错", "ticks": 0, "pressure": [0, 0], "log": [], "error": res["error"]}
+		s["notes"].append("这一场没压成（数据出了错），算你赢")
 	var sum := RunResult.summarize(s, me, fs, opts, res)
 	sum["day_stats"] = Day.night_stats(res.get("log", []), 0)
 	s["phase"] = "battle"
@@ -132,9 +135,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
-	for h in s["shelf"]:
-		if str(h.get("quest", "")) != "":
-			h["quest_nights"] = int(h.get("quest_nights", 0)) + 1
+	s["quests"] = s["quests"].filter(func(r): return not bool(r.get("dead", false)))
 	for r in s["quests"]:
 		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):
 			r["dead"] = true
@@ -142,11 +143,12 @@ static func _age(s: Dictionary, events: Array) -> void:
 			if h.is_empty():
 				continue
 			var q := RunQuests.by_id(str(r["id"]))
-			if bool(r.get("hook", false)):
-				h["stuck"] = true
-			else:
-				RunSys.expire(s, int(r["uid"]))
-			events.append("%s过期了，长死在%s肚里" % [q.get("name", ""), RunData.item(str(h["id"]))["name"]])
+			# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
+			if not bool(r.get("hook", false)):
+				h["quest"] = ""
+			h["expired"] = int(h.get("expired", 0)) + 1
+			RunSys.add_dent(s, h, str(q.get("dent", "")))
+			events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]])
 			for v in q.get("on_expire", []):
 				RunVerbs.apply(s, v, {})
 			for l in q.get("expire", []):

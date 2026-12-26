@@ -47,13 +47,13 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 		keepers = RunPeople.stall_keepers(state)
 	var who: String = RunRng.pick(state, "map", keepers)
 	used.append(who)
-	var line := "零件散卖，口和底都有。" if who == "倒倒" else "今早漂过来的几样。"
+	var line := RunWords.stall_map(state, who)
 	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": "%s的摊" % who,
 		"line": line, "reward": "买卖", "pay": {"keeper": who}}
 
 
 static func _wild(state: Dictionary) -> Dictionary:
-	var w: Dictionary = RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+	var w := RunFoes.pick_wild(state)
 	var foe := RunFoes.wild(state, w)
 	var loot := RunPool.roll_loot(state, str(w.get("fam", "")))
 	var money := RunEconomy.wild_money(int(state["day"]))

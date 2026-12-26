@@ -242,6 +242,7 @@ static func _act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", str(act.get("tag", "")))
 	text = text.replace("{who}", _item_name(act.get("who", "out")))
+	text = text.replace("{kk}", str(live.get("kk", _frac(int(act.get("k10", 0)), 10))))
 	text = text.replace("{k}", str(parts()["targets"].get("traits", {}).get(act.get("k", ""), act.get("k", ""))))
 	var own_default := "own" if kind == "prick" else "opp"
 	text = text.replace("{side}", "我" if act.get("side", own_default) == "own" else "对面")
@@ -275,7 +276,7 @@ static func _act_target(act: Dictionary) -> String:
 	var kind: String = act["a"]
 	var tg: Dictionary = parts()["targets"]
 	match kind:
-		"fall", "dump", "fish", "fall_as":
+		"fall", "dump", "fish", "fall_as", "glue_fall":
 			if act.get("slip", 0):
 				return tg["land"].get("slip", "低着落外一段")
 			return tg["land"].get(act.get("seg", "here"), "")

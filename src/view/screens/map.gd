@@ -52,7 +52,20 @@ func path(i: int, place: Dictionary) -> void:
 	words(Rect2(x+30,516,521,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
 	words(Rect2(x+30,556,522,137),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
-		words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)
+		if not delivery(place,x):
+			words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)
+
+func delivery(place: Dictionary, x: float) -> bool:
+	if not (place.get("deliver",false) or str(place.reward).contains("交出托付")):
+		return false
+	for q: Dictionary in quests:
+		if q.get("want","") != place.who:
+			continue
+		var r := Rect2(x+21,694,540,47)
+		slab(r,PLUM,-2)
+		words(r.grow(-3),"交给%s · %s" % [place.who,q.name],26,PAPER,false,1)
+		return true
+	return false
 
 func stall(p: Vector2, place: Dictionary, i: int) -> void:
 	var who: String = place.who

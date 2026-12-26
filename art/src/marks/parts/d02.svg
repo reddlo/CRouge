@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d02" data-name="滚圆">
+<g transform="translate(2.22078 0.412987) rotate(0) scale(1.80779)" >
+<g transform="translate(50 29) rotate(0) scale(0.94)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 36L78 35L100 39L97 65L5 64Z" />
+</g>
+</g>
+<g transform="translate(51 47) rotate(0) scale(0.56)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(48.9583 54.8611) rotate(0) scale(0.694444)" >
+<path fill="#181926" fill-rule="nonzero" d="M-68 -18L-61 -56L-28 -76L13 -79Q78 -66 70 8L46 49L1 65L-41 53L-63 26Z" />
+</g>
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M30 47Q47 16 72 42Q77 60 49 66Q70 52 57 41L43 41Z" />
+<path fill="#594469" fill-rule="nonzero" d="M6 70L20 69L39 91L26 88Z" />
+<path fill="#594469" fill-rule="nonzero" d="M64 91L84 64L100 67L82 85Z" />
+</g>
+</svg>

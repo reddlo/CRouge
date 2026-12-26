@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d05" data-name="溜坡">
+<g transform="translate(9.87657 18.204) rotate(0) scale(1.75315)" >
+<g transform="translate(49 48) rotate(30) scale(0.98)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 36L78 35L100 39L97 65L5 64Z" />
+</g>
+</g>
+<g transform="translate(61 69) rotate(30) scale(0.42)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(49.7268 45.6284) rotate(0) scale(0.546448)" >
+<path fill="#181926" fill-rule="nonzero" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
+</g>
+</g>
+</g>
+<g transform="translate(75 18) rotate(30) scale(0.38)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+<path fill="#594469" fill-rule="nonzero" d="M7 51L34 73L40 66L48 94L18 91L26 84L0 63Z" />
+</g>
+</svg>

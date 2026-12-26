@@ -27,6 +27,7 @@ func paint() -> void:
 	beam(Rect2(-margin.x,858,margin.x+735,71),-52)
 	shape([224,1080,376,899,435,896,560,1080],INK)
 	words(Rect2(787,804,1071,75),body.tomorrow,29,INK,false,0,2)
+	quest_tab(Rect2(97,943,225,85))
 	button("next",Rect2(1277,921,545,118),"去明天",{"do":"next"},true,"",46)
 
 func heading(title: String, y: float) -> void:

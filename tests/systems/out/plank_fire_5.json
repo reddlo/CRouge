@@ -1,0 +1,54 @@
+{
+ "chaoban": {
+  "hits": 200,
+  "witness": 0
+ },
+ "diaoban": {
+  "hits": 124,
+  "witness": 0
+ },
+ "fanpuban": {
+  "hits": 51,
+  "witness": 3
+ },
+ "ganzhaban": {
+  "hits": 11,
+  "witness": 1
+ },
+ "jianban": {
+  "hits": 68,
+  "witness": 1
+ },
+ "lunban": {
+  "hits": 57,
+  "witness": 2
+ },
+ "poban": {
+  "hits": 147,
+  "witness": 0
+ },
+ "qiyanban": {
+  "hits": 12,
+  "witness": 6
+ },
+ "shuanban": {
+  "hits": 71,
+  "witness": 3
+ },
+ "tuoban": {
+  "hits": 127,
+  "witness": 0
+ },
+ "xiehuban": {
+  "hits": 47,
+  "witness": 9
+ },
+ "zaban": {
+  "hits": 119,
+  "witness": 0
+ },
+ "zuban": {
+  "hits": 43,
+  "witness": 0
+ }
+}
