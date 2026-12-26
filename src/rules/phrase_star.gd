@@ -38,6 +38,10 @@ static func star_line(id: String, tier: int) -> Dictionary:
 		if not x in uniq:
 			uniq.append(x)
 	var text := "；".join(Array(uniq).map(func(x): return _one_limit(x)))
+	if uniq.size() > 1 or Array(uniq).any(func(x): return str(x).begins_with("不再")):
+		# 差别一句说不完，或者有去掉的：不写差别，直接写那一级的完整效果（统筹 12-27）
+		var says: Array = PhraseT.item_card(id, st).get("says", [])
+		text = "%d 级时：%s" % [st + 1, " ".join(says.map(func(x): return str(x["text"])))]
 	if text == "":                                      # 打的时候一模一样：★是白天的事，只有物品表那句
 		text = str(it["star"].get("text", "")).replace("块钱", "枚金币")
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}

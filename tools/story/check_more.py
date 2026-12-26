@@ -523,8 +523,8 @@ def check_terms(story, rep, load):
     terms = (load(p, rep) or {}).get("terms", {})
     for k, v in terms.items():
         t = v.get("text", "")
-        if not t or len(t) > 28:
-            rep.errs.append(f"terms.{k}: 要一句、28 字以内（15-plain-text 第二节）：{t}")
+        if not t or len(t) > 40:     # 统筹 12-27：名词写成通顺的一句，不压成电报
+            rep.errs.append(f"terms.{k}: 要一句、40 字以内（15-plain-text 第二节）：{t}")
         if len(gate.sentences(t)) > 1:
             rep.errs.append(f"terms.{k}: 只许一句：{t}")
         gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
