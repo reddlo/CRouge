@@ -58,12 +58,58 @@ func has_run() -> bool:
 
 
 ## 读一局：坏了或版本不对时 RunSave 已经另存备份，这里只把话转给玩家。
+## 旧包的存档按 data/run/renamed.json 把改过名的物品编号换成现编号；换不了（那件删了、或根本不认识）
+## 就按契约说清楚、另存一份、不删，这一局不接。
 func load_run() -> Dictionary:
 	var r: Dictionary = RunSave.load_run(dir)
 	if not r.ok:
 		_note(r.error)
 		return {}
-	return r.data
+	var state: Dictionary = r.data
+	var why := migrate(state, renamed(), RunData.items())
+	if why != "":
+		var keep := RunSave.run_path(dir) + ".old-items.keep"
+		DirAccess.copy_absolute(RunSave.run_path(dir), keep)
+		_note("这一局存档接不上：%s。原文件另存为 %s，没删。" % [why, keep])
+		return {}
+	return state
+
+
+static func renamed() -> Dictionary:
+	var path := "res://data/run/renamed.json"
+	if not FileAccess.file_exists(path):
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d.get("items", {}) if d is Dictionary else {}
+
+
+## 就地换编号。回空串是成功，否则是一句说明。只看架上、背囊里的物品（含套着的、补上去的口和底）。
+static func migrate(state: Dictionary, table: Dictionary, items: Dictionary) -> String:
+	var lost: Array[String] = []
+	for key: String in ["shelf", "bag"]:
+		for h: Variant in state.get(key, []):
+			if h is Dictionary:
+				_swap(h, table, items, lost)
+	if lost.is_empty():
+		return ""
+	return "里面有现在已经没有的物品 %s" % "、".join(lost)
+
+
+static func _swap(h: Dictionary, table: Dictionary, items: Dictionary, lost: Array[String]) -> void:
+	for k: String in ["id", "from"]:
+		if not h.has(k) or not h[k] is String:
+			continue
+		var id: String = h[k]
+		if table.has(id):
+			if table[id] == null:
+				lost.append(id)
+			else:
+				h[k] = str(table[id])
+		elif k == "id" and not items.is_empty() and not items.has(id):
+			lost.append(id)
+	for sub: String in ["inner", "mouth", "bottom"]:
+		if h.get(sub) is Dictionary:
+			_swap(h[sub], table, items, lost)
 
 
 func save_run(state: Dictionary) -> void:
