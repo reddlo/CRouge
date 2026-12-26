@@ -42,12 +42,7 @@ static func scene_of(state: Dictionary) -> Dictionary:
 	var now: Dictionary = state["now"]
 	match str(now.get("kind", "")):
 		"scene":
-			var sc := RunScenesData.by_id(str(now["id"]))
-			if state.get("seen_ever", []).has(str(sc.get("id", ""))) and sc.get("seen_again") is Dictionary and str(sc["seen_again"].get("stage", "")) != "":
-				sc = sc.duplicate()
-				sc["stage"] = sc["seen_again"]["stage"]
-				sc["lines"] = sc["seen_again"].get("lines", [])
-			return sc
+			return RunScenesData.version(state, RunScenesData.by_id(str(now["id"])))  # 又见面了（契约七第五节）
 		"offer":
 			return _offer_scene(int(now["quest"]))
 		"deliver":
@@ -137,7 +132,11 @@ static func choose(state: Dictionary, i: int) -> String:
 	var var_name := _unbound_choose(now.get("bind", {}), cs[i])
 	if var_name != "":
 		var spec: Dictionary = sc["bind"][var_name]
-		var cands: Array = RunScenesData._candidates(state, spec, [])
+		var taken: Array = []
+		for k in now.get("bind", {}):
+			if not str(k).contains(".") and int(now["bind"][k]) > 0:
+				taken.append(int(now["bind"][k]))
+		var cands: Array = RunScenesData._candidates(state, spec, taken)
 		if RunVerbs.taken_refs(cs[i]).has("$" + var_name):
 			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
 			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h))
@@ -163,14 +162,24 @@ static func _unbound_choose(bind: Dictionary, ch: Dictionary) -> String:
 	return ""
 
 
-## 挑完那件以后接着结算同一个选项。
+## 挑完那件以后：还有没挑的 choose 变量就接着问（审查二 骨架 9），都挑完才结算同一个选项。
 static func after_pick(state: Dictionary, uid: int) -> void:
 	var then: Dictionary = state["now"]["then"]
 	var now: Dictionary = state["now"]["scene_now"]
 	now["bind"][str(then["var"])] = uid
 	state["phase"] = "event"
 	state["now"] = now
-	apply_choice(state, scene_of(state), int(then["choice"]))
+	var sc := scene_of(state)
+	var i := int(then["choice"])
+	var next_var := _unbound_choose(now["bind"], sc["choices"][i])
+	if next_var != "":
+		now["chosen"] = false
+		var err := choose(state, i)
+		if err != "":
+			now["chosen"] = true
+			apply_choice(state, sc, i)
+		return
+	apply_choice(state, sc, i)
 
 
 static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
@@ -178,6 +187,8 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	var m0 := int(state["money"])
 	var now: Dictionary = state["now"]
 	now["chosen"] = true
+	if str(now.get("kind", "")) == "scene":
+		RunScenesData.record_pick(state, str(now["id"]), i)
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
 	if str(now.get("kind", "")) == "deliver" and i == 0:
@@ -208,32 +219,65 @@ static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
 	return out
 
 
-## 换掉 {变量}：物品名、垫子的数、一堆的票数。
+## 垫子今天报的数（审查二 剧情 2）：歇过的那天 D 之后从一数起，第 D+1 天是一；没歇过照往局接着数。
+static func dianzi_count(state: Dictionary) -> int:
+	var rest := int(state.get("dianzi_rest", 0))
+	var day := int(state["day"])
+	if rest > 0 and day > rest:
+		return day - rest
+	var hist: Dictionary = state.get("hist", {})
+	return int(hist.get("dianzi_n", 2006)) + day - 1 + int(state.get("count_shift", 0))
+
+
+## 换掉 {变量}：物品名、垫子的数、一堆的票数。还没挑的 choose 变量写「一件」；
+## 填不出来的占位所在的那一句整句不出，不拿「那件」顶（契约七第四节）。
 static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 	var t := text
 	for key in bind:
 		if str(key).contains("."):
 			continue
 		var nm := RunMarks._n(state, bind, key)
+		if bool(bind.get(str(key) + ".choose", false)) and int(bind.get(key, 0)) == 0:
+			nm = "一件"
+		elif nm == "那件" and not bool(bind.get(str(key) + ".inner", false)):
+			continue  # 绑的东西不在了：留着占位，整句不出
 		t = t.replace("{%s}" % key, nm)
 		var h := RunShelf.get_item(state, int(bind[key]))
 		if not h.is_empty() and h.get("inner") is Dictionary:
 			t = t.replace("{inner}", str(RunData.item(str(h["inner"]["id"])).get("name", "")))
-	var hist: Dictionary = state.get("hist", {})
-	var dn := int(hist.get("dianzi_n", 2006)) + int(state["day"]) - 1 + int(state.get("count_shift", 0))
-	t = t.replace("{count}", count_words(dn)).replace("{dianzi_n}", count_words(dn)).replace("{两千零九}", count_words(dn))
-	t = t.replace("{fengkou_n}", count_words(int(hist.get("fengkou_n", 2007)) + int(state["day"]) - 1))
-	var tn: Dictionary = state.get("tonight", {})
-	t = t.replace("{foe}", str(tn.get("name", "对面")))
-	var re := RegEx.create_from_string("\\{vote:(\\w+)\\}")
-	for m in re.search_all(t):
-		var a := m.get_string(1)
-		var total := int(state.get("grains", 40))
-		var yes := total if a == "all" else int(a)
-		t = t.replace(m.get_string(0), "%s比%s" % [count_words(yes), count_words(total - yes)])
-	# 剩下没换掉的 {占位} 不许漏出去（12 第 6 条）
-	t = RegEx.create_from_string("\\{[a-z_]+\\}").sub(t, "那件", true)
-	return t
+	var dn := count_words(dianzi_count(state))  # 垫子歇过以后从一数起，骨架自己算
+	t = t.replace("{count}", dn).replace("{dianzi_n}", dn).replace("{两千零九}", dn)
+	# 其余占位统一走 RunWords.fill_line（契约七第四节）：逐句填，填不出的那一句不出
+	var out := ""
+	for sent in sentences(t):
+		var f: Variant = RunWords.fill_line(state, sent)
+		if f != null:
+			out += str(f)
+	return drop_unfilled(out)
+
+
+## 按句号、问号、叹号切开，标点和后引号跟着前一句。
+static func sentences(t: String) -> Array:
+	var out: Array = []
+	var cut := 0
+	for m in RegEx.create_from_string("[^。！？!?]+[。！？!?」”]*").search_all(t):
+		out.append(t.substr(cut, m.get_end() - cut))
+		cut = m.get_end()
+	if cut < t.length():
+		out.append(t.substr(cut))
+	return out
+
+
+## 剩下没换掉的 {占位}、$变量 不许漏出去（12 第 6 条）：所在那一句整句去掉。
+static func drop_unfilled(t: String) -> String:
+	var hole := RegEx.create_from_string("\\{[^{}]*\\}|\\$[a-z_]+")
+	if hole.search(t) == null:
+		return t
+	var out := ""
+	for sent in sentences(t):
+		if hole.search(sent) == null:
+			out += sent
+	return out.strip_edges()
 
 
 ## 整数念成汉字（到九千九百九十九）：2006 → 两千零六。

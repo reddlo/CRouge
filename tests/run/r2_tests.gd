@@ -11,6 +11,7 @@ func run(cb: Callable) -> void:
 		"t_retry_snapshot", "t_end_fallback", "t_news",
 		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
+		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
 	]:
 		call(t)
 
@@ -427,3 +428,83 @@ func t_away_inner() -> void:
 		if str(h["id"]) == "gundan" and int(h["tier"]) == 2:
 			tier2 = true
 	ok.call(tier2 or int(s["money"]) > RunEconomy.sell_value(big), "回来折钱时肚里那件不白丢（n0=%d）" % n0)
+
+
+## 骨架 9：一个选项里有两件要挑，逐个问完再结算（隔代：把小的套进大件）。
+func t_two_chooses() -> void:
+	var s := fresh()
+	s["day"] = 5
+	s["shelf"] = []
+	for id in ["gundan", "gundan", "gundan", "damenguo"]:
+		RunShelf.place_new(s, RunShelf.new_item(s, id, 0))
+	s["phase"] = "event"
+	RunEvents.start_scene(s, RunScenesData.by_id("gedai_small_ones"))
+	s = step(s, {"do": "choose", "i": 1}, "两件要挑：选套")
+	ok.call(str(s["phase"]) == "pick", "先挑小的")
+	s = step(s, {"do": "pick", "i": 0}, "两件要挑：挑小的")
+	ok.call(str(s["phase"]) == "pick", "再挑大件")
+	var big := 0
+	for i in s["now"]["options"].size():
+		if str(RunShelf.get_item(s, int(s["now"]["options"][i]))["id"]) == "damenguo":
+			big = i
+	s = step(s, {"do": "pick", "i": big}, "两件要挑：挑大件")
+	var host := {}
+	for h in s["shelf"]:
+		if str(h["id"]) == "damenguo":
+			host = h
+	ok.call(host.get("inner") is Dictionary and str(host["inner"]["id"]) == "gundan", "小的真套进了大件肚里")
+
+
+## 骨架 9：旧提手「今晚跟它压」换成往局；「再给它一件」记下送走那件的族。
+func t_oldhandle() -> void:
+	var s := fresh()
+	s["day"] = 4
+	RunShelf.place_new(s, RunShelf.new_item(s, "damenguo", 0))
+	s["past"] = [{"id": "past_1_5", "run": 1, "by_day": {"4": {"items": [{"id": "gundan", "tier": 0, "cell": 1}]}}, "origin": "你第 1 局", "hint": "滚", "line": ""}]
+	s["phase"] = "event"
+	var s1 := s.duplicate(true)
+	RunEvents.start_scene(s1, RunScenesData.by_id("oldhandle_walk"))
+	s1 = step(s1, {"do": "choose", "i": 1}, "旧提手：今晚跟它压")
+	ok.call(str(s1["tonight"]["name"]).contains("第 1 局"), "今晚的对手换成往局：%s" % s1["tonight"]["name"])
+	var s2 := s.duplicate(true)
+	RunEvents.start_scene(s2, RunScenesData.by_id("oldhandle_walk"))
+	s2 = step(s2, {"do": "choose", "i": 2}, "旧提手：再给它一件")
+	if str(s2["phase"]) == "pick":
+		s2 = step(s2, {"do": "pick", "i": 0}, "旧提手：挑一件")
+	var fo: Array = s2["meta_delta"]["fam_open"]
+	ok.call(not fo.is_empty() and str(fo[0]["fam"]) != "", "记下送走那件的族：%s" % [fo])
+
+
+## 骨架 9：清早剧情换的对手不会被当天抽的盖掉。
+func t_morning_foe() -> void:
+	var s := fresh()
+	s["day"] = 5
+	RunLater.add(s, {"after": "day:6", "until": "once", "do": [{"foe": "who:没拆"}]}, {}, "t")
+	RunFlow.start_day(s)
+	ok.call(str(s["tonight"]["name"]) == "没拆", "第 6 天对手是没拆：%s" % s["tonight"]["name"])
+
+
+## 剧情 5：填不出的占位整句不出，不拿「那件」顶；没挑的 choose 变量写「一件」。
+func t_fill_holes() -> void:
+	var s := fresh()
+	ok.call(RunEvents.fill(s, "拱里塞着第{old.run}局吞下的{old.ate}。今天好。", {}) == "今天好。", "带点的占位整句去掉")
+	ok.call(RunEvents.fill(s, "昨晚{report_item}。那一下晚了。", {}) == "那一下晚了。", "填不出的整句去掉")
+	ok.call(RunEvents.fill(s, "掂{x}", {"x": 0, "x.choose": true}) == "掂一件", "没挑的写一件")
+	ok.call(not RunEvents.fill(s, "{receiver}不在", {}).contains("{"), "不漏花括号")
+	ok.call(not RunEvents.fill(s, "$receiver不在", {}).contains("$"), "不漏 $ 变量")
+
+
+## 剧情 2：歇过一晚，第二天从一数起；局末把数记进 meta_delta。
+func t_dianzi_rest() -> void:
+	var s := fresh()
+	s["hist"]["dianzi_n"] = 2010
+	s["day"] = 4
+	ok.call(RunEvents.dianzi_count(s) == 2013, "没歇照往局接着数")
+	RunVerbs.apply(s, {"flag": "垫子.歇过"}, {})
+	ok.call(RunEvents.dianzi_count(s) == 2013, "歇的当天不变")
+	s["day"] = 5
+	ok.call(RunEvents.dianzi_count(s) == 1 and RunEvents.fill(s, "{dianzi_n}", {}) == "一", "第二天从一数起")
+	s["day"] = 7
+	ok.call(RunEvents.dianzi_count(s) == 3, "往后照加")
+	s = _night(s)
+	ok.call(int(s["meta_delta"].get("dianzi_last", 0)) == 3, "局末的数记进 meta_delta")

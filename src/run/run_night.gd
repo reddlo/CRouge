@@ -135,6 +135,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var nested: int = s["shelf"].filter(func(h): return h.get("inner") is Dictionary).size()
 	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
+	s["meta_delta"]["dianzi_last"] = RunEvents.dianzi_count(s)  # 下一局垫子从这个数往下接（审查二 剧情 2）
 	s["history"].append({"day": day, "foe": now["foe_name"], "band": str(s["tonight"].get("band", "")), "winner": w, "lineup": _lineup(s)})
 	var keep_notes: Array = s["notes"]
 	s["notes"] = []
