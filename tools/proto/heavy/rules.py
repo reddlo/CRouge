@@ -49,6 +49,7 @@ class Rules:
     plank_cap: int
     nested_pct: int
     nested_max: int
+    nested_room_pct: int
     nail_div: int
     nail_deadline: int
     water_line: tuple

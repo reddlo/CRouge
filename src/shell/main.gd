@@ -43,6 +43,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	args = Args.parse(OS.get_cmdline_user_args())
+	RunData.only_art = bool(ProjectSettings.get_setting("heavyend/only_art", false))
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
 	await get_tree().process_frame

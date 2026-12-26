@@ -1,10 +1,11 @@
 extends SceneTree
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
-const Battle := preload("res://src/view/battle/battle_view.gd")
+const FightView := preload("res://src/view/battle/battle_view.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const After := preload("res://src/view/battle/after_view.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
+const Linked := preload("res://tests/view/battle/integration.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
 var retry := 0
 var leave := 0
@@ -14,7 +15,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var view := Battle.new()
+	var view := FightView.new()
 	root.add_child(view)
 	var rec := Fixtures.extra()
 	var catalog := Fixtures.items()
@@ -39,6 +40,7 @@ func _run() -> void:
 		assert(view.replay.state.pins[key] == 33)
 		_pointer(view)
 	Cut.motion = 2
+	await _quizzes(view)
 	view.hide()
 	await _other_end(view,catalog)
 	await _after(rec,catalog)
@@ -46,7 +48,25 @@ func _run() -> void:
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
 
-func _period(view: Battle) -> void:
+func _quizzes(view: FightView) -> void:
+	var rows := 0
+	for number: int in range(1,11):
+		var q := Linked.quiz(number)
+		assert(view.setup(q.me,q.foe,q.log,q.cards,q.opts))
+		for e: Dictionary in q.log:
+			view.seek_event(e.i)
+			hit[e.k] = true
+			if e.has("d"):
+				assert(view.replay.pressure(0)-view.replay.pressure(1) == int(e.d))
+			if number == 9 and e.k in ["抢","断","离"]:
+				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
+				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
+			rows += 1
+			await process_frame
+		assert(view.replay.state.winner == q.result.winner)
+	print("QUIZ_PASS 10 题 ",rows," 行")
+
+func _period(view: FightView) -> void:
 	var game := view.replay
 	game.sides[0].call_ticks = 7
 	game.sides[1].call_ticks = 0
@@ -67,7 +87,7 @@ func _validate(logbook: Array) -> void:
 		"x":{"why":"雨停"}}]))
 	assert(solo.tick_at(12.5) == 125 and solo.time_for_tick(125) == 12.5)
 
-func _pointer(view: Battle) -> void:
+func _pointer(view: FightView) -> void:
 	var f := view.frame
 	view._pointer(f.anchor("0:8"))
 	assert(view._tip.visible and view._tip.card.id == "gundan")
@@ -81,7 +101,7 @@ func _pointer(view: Battle) -> void:
 	assert(not view.playing and is_equal_approx(view.clock, view.replay.score.duration*0.5))
 	view._dragging = false
 
-func _other_end(view: Battle,catalog: Dictionary) -> void:
+func _other_end(view: FightView,catalog: Dictionary) -> void:
 	view.show()
 	var logbook := [{"i":0,"t":340,"k":"完","s":"板","o":"","n":1,"c":-1,"ch":0,"lv":0,
 		"x":{"why":"钉子没崩完"}}]

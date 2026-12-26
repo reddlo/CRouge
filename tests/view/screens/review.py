@@ -4,8 +4,8 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent / ".visual-check"
-DEFAULT = ("1280x720-proof", "1920x1080-proof", "3840x2160-proof",
-           "3440x1440-proof", "1280x720-proof-large")
+DEFAULT = ("1280x720-final", "1920x1080-final", "3840x2160-final", "3440x1440-final",
+           "1280x720-final-large", "2560x1440-final", "2560x1080-final", "3840x1080-final")
 
 
 def orange_regions(im):
@@ -50,6 +50,8 @@ def review(modes):
                     sheet.paste(im, (x, y+(216-im.height)//2))
                     draw.text((x+6, y+217), f"{name}   {folder.name}", fill="#fffcf3")
         sheet.save(OUT / f"review-{start//6:02d}.jpg", quality=94)
+        sheet.thumbnail((1800, 1250), Image.Resampling.LANCZOS)
+        sheet.save(OUT / f"index-{start//6:02d}.jpg", quality=92)
     print(f"{len(names)} 场景 × {len(paths)} 组。橙版异常 {len(problems)}")
     for problem in problems:
         print(problem)

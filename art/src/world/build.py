@@ -1,16 +1,14 @@
 """在仓库根目录运行 python -B art/src/world/build.py all 或 check。"""
 
 import argparse
-from itertools import combinations
-import json
-import re
 from xml.etree import ElementTree as ET
 
 from portraits import (CAST, MOODS, OUT, POSES, SHEET, SIZE, STYLE, design, entries,
                        manifest, overview, placement, proofs, save_pair)
 import check
-from PIL import Image, ImageChops
+from PIL import Image
 from press import raster, silhouette
+from cutout import entry, compare, check_knives
 import textures
 
 
@@ -43,33 +41,8 @@ def products(update):
                 check.expect(disk.mode == "RGBA" and disk.size == pic.size and
                              disk.tobytes() == pic.tobytes(), f"{dst} 与源图不一致")
         files.append(dst)
-    meta = OUT / "meta.json"
-    if update:
-        meta.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n",
-                        encoding="utf8", newline="\n")
-    else:
-        check.expect(json.loads(meta.read_text("utf8")) == info, f"{meta} 与图不一致")
+    entry(info, update)
     return files
-
-
-def compare(label, masks):
-    for scale in (0, 1):
-        value, first, second = max((check.iou(a[scale], b[scale]), i, j)
-                                     for (i, a), (j, b) in combinations(masks.items(), 2))
-        print(f"{label} {('原画布', '64px')[scale]} 最高 {value:.2%}  {first} / {second}")
-        check.expect(value <= 0.8, f"{label} 黑影重合超过八成")
-
-
-def check_knives(doc, source):
-    marks = [n.get("data-knife") for n in doc.iter() if n.get("data-knife")]
-    check.expect(len(marks) <= 3 and set(marks) <= {"8", "16", "32"}, f"{source} 刀痕错误")
-    if not marks:
-        return
-    svg = source.read_text("utf8")
-    cuts = re.sub("<path (?![^>]*data-knife)[^>]*>", "", svg)
-    ink = re.sub("<path [^>]*data-knife[^>]*>", "", svg)
-    over = ImageChops.subtract(check.mask(raster(cuts)), check.mask(raster(ink)))
-    check.expect(not over.getbbox(), f"{source} 刀口越出轮廓")
 
 
 def characters():
