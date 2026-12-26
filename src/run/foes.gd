@@ -74,9 +74,10 @@ static func lay(genes_arr: Array) -> Array:
 static func tonight(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	var cells := foe_cells(day)
-	var pct := int(RunEconomy.e("foe_tier_pct")) + RunRules.rank_v(state, "foe_tier_pct")
+	var dp: Array = RunEconomy.e("foe_day_pct")
+	var pct := (int(RunEconomy.e("foe_tier_pct")) + RunRules.rank_v(state, "foe_tier_pct")) * int(dp[clampi(day - 1, 0, dp.size() - 1)]) / 100
 	if day == int(RunEconomy.e("days")):
-		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct + 10)
+		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct)
 		return {"name": "封口", "kind": "住户", "origin": "住户。最低处那一家。", "hint": "憋", "items": lay(g), "line": "今晚照旧。"}
 	var past := _past_for(state)
 	if not past.is_empty():

@@ -30,6 +30,8 @@ static func decide(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Di
 			return {"do": "fight"} if bot != "random" or rng.randf() < 0.75 else {"do": "leave"}
 		"rack":
 			var tidy2 := _tidy(v)
+			if tidy2.is_empty() and bot != "random":
+				tidy2 = _arrange(v)
 			return tidy2 if not tidy2.is_empty() else {"do": "fight"}
 		"battle", "result", "night":
 			if str(v["phase"]) == "night":
@@ -93,8 +95,14 @@ static func _shop(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dic
 		if g["sold"] or int(g["price"]) > money or not _fits(v, int(g["card"]["cells"]), free):
 			continue
 		cands.append(i)
+	if bot == "hoard":
+		# 囤钱：手里留着 keep 块不动，只花多出来的
+		var keep := 4 + 2 * int(v["top"]["day"])
+		cands = cands.filter(func(i): return money - int(b["goods"][i]["price"]) >= keep)
 	if cands.is_empty():
-		if bot != "random" and money >= int(b["reroll"]) + 6 and int(v["top"]["day"]) >= 2:
+		if bot == "spendall" and money >= int(b["reroll"]):
+			return {"do": "reroll"}
+		if bot != "random" and bot != "hoard" and money >= int(b["reroll"]) + 6 and int(v["top"]["day"]) >= 2:
 			return {"do": "reroll"}
 		return {"do": "leave"}
 	if bot == "random":
@@ -211,3 +219,21 @@ static func tally(row: Dictionary, v: Dictionary, action: Dictionary, s: Diction
 	if str(v["phase"]) == "result" and str(v["body"]["kind"]) == "wild" and int(v["body"]["winner"]) == 0:
 		row["wild_wins"] = int(row["wild_wins"]) + 1
 	row["money_max"] = maxi(int(row["money_max"]), int(s["money"]))
+
+
+## 值钱的往外挂（外段臂长）：相邻两件里里侧那件每格更值钱，就对调。一次只挪一步。
+static func _arrange(v: Dictionary) -> Dictionary:
+	var items: Array = v["shelf"]["items"].duplicate()
+	items.sort_custom(func(a, b): return int(a["cell"]) < int(b["cell"]))
+	for k in range(items.size() - 1):
+		var a: Dictionary = items[k]
+		var b: Dictionary = items[k + 1]
+		if int(a["cell"]) + int(a["cells"]) != int(b["cell"]):
+			continue
+		if _per_cell(a) > _per_cell(b) + 1:
+			return {"do": "move", "uid": int(a["uid"]), "cell": int(b["cell"])}
+	return {}
+
+
+static func _per_cell(c: Dictionary) -> int:
+	return int(c["price"]) * 10 / maxi(1, int(c["cells"]))
