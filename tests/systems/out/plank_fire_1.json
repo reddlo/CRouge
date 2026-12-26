@@ -24,7 +24,7 @@
   "witness": 3
  },
  "langban": {
-  "hits": 76,
+  "hits": 75,
   "witness": 0
  },
  "mianban": {
@@ -44,7 +44,7 @@
   "witness": 2
  },
  "weiban": {
-  "hits": 48,
+  "hits": 49,
   "witness": 10
  },
  "yaban": {
@@ -52,7 +52,7 @@
   "witness": 0
  },
  "zhenban": {
-  "hits": 124,
+  "hits": 122,
   "witness": 1
  }
 }
