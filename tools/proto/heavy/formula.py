@@ -58,10 +58,18 @@ def budget100(item, tier, prices=PRICES):
     return raw // 1_000_000 - prices["tax"]
 
 
+PARTS = load_json("parts/actions.json")      # 新零件的单价写在零件表的 weight / weight_key
+
+
 def price_key(act):
     kind = act["a"]
     if "price" in act:
         return act["price"]
+    part = PARTS.get(kind, {})
+    if "weight_key" in part:
+        return part["weight_key"]
+    if "weight" in part:
+        return kind
     if kind == "fall" or kind == "dump":
         return FALL_KEYS[shape_id(act.get("shape", "方"))]
     if kind == "push":
@@ -76,7 +84,8 @@ def amount(act, share, budget, tune, tier, prices=PRICES):
     if kind in NEUTRAL_UNITS:
         price = prices["neutral"][kind]
         return max(1, pool * NEUTRAL_UNITS[kind] // (price * prices["tier"][tier] * 10_000))
-    price = prices["weight"][price_key(act)]
+    key = price_key(act)
+    price = prices["weight"][key] if key in prices["weight"] else PARTS[key]["weight"]
     return max(1, pool // (price * 1_000_000))
 
 

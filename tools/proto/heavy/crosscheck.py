@@ -53,6 +53,42 @@ PLANKS = [
 TAGS = "沿尖招盖容"
 
 
+def _syn(sid, name, secs, abil, rain=None, cells=1, tags="方"):
+    d = {"id": sid, "name": name, "cells": cells, "secs": secs, "tags": tags, "abil": abil}
+    if rain:
+        d["rain"] = rain
+    return d
+
+
+# 物品表里还没有物品用到的零件，拿现拼的小件补覆盖（只在核对里用）
+SYNTH = [
+    _syn("s_deepen", "加深", 4, [{"on": "call_opp", "nth": 1, "max": 1, "do": [{"a": "deepen", "v": 1}]},
+                                {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_prop", "撑着", 5, [{"on": "start", "do": [{"a": "prop", "v": 20}]},
+                              {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_pin", "按住", 4, [{"on": "full", "do": [{"a": "pin", "seg": "here", "ticks": 40}]}]),
+    _syn("s_pin_opp", "按对面", 5, [{"on": "full", "do": [{"a": "pin", "side": "opp", "seg": "tip", "ticks": 30},
+                                                        {"a": "fall", "shape": "圆", "share": 100}]}]),
+    _syn("s_weaken", "压轻", 4, [{"on": "full", "do": [{"a": "weaken", "who": "front", "v": 20}]}]),
+    _syn("s_drift", "吹气", 3, [{"on": "full", "do": [{"a": "gas", "seg": "near", "share": 50},
+                                                    {"a": "gas_drift", "share": 50}]}]),
+    _syn("s_fall_as", "跟形", 3, [{"on": "full", "do": [{"a": "fall_as", "share": 100}]}]),
+    _syn("s_front_light", "看水", 4, [{"on": "full", "if": "front_light", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_counting", "趁数", 5, [{"on": "tick2", "if": "counting_me", "do": [{"a": "fall", "shape": "圆", "share": 100}]},
+                                  {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]}]),
+    _syn("s_gas_keep", "憋住", 4, [{"on": "start", "do": [{"a": "trait", "k": "gas_keep"}]},
+                                  {"on": "full", "do": [{"a": "gas", "share": 100}]}]),
+    _syn("s_lid_rain", "盖着接", 4, [{"on": "start", "do": [{"a": "trait", "k": "lid_rain"}]},
+                                   {"on": "full", "do": [{"a": "lid", "who": "opp_fast1", "share": 100}]}]),
+    _syn("s_fish_any", "乱捞", 5, [{"on": "start", "do": [{"a": "trait", "k": "fish_any"}]},
+                                  {"on": "full", "do": [{"a": "fish", "share": 100}, {"a": "knock", "pile": {"side": "opp"}, "share": 50}]}]),
+    _syn("s_dump_own", "跟着倒", 5, [{"on": "full", "do": [{"a": "stash", "share": 100}]},
+                                    {"on": "dump_own", "do": [{"a": "dump", "shape": "圆"}]},
+                                    {"on": "tick2", "if": "has_stash", "mod": [3, 1], "do": [{"a": "dump"}]}]),
+]
+SYNTH_BY_ID = {d["id"]: d for d in SYNTH}
+
+
 def _def_from(rng, catalog, a_id, b_id):
     """现拼一件：A 的身子和口，B 的底（第一个口的 do 换成 B 的）。"""
     a, b = catalog.items[a_id], catalog.items[b_id]
@@ -68,9 +104,9 @@ def _def_from(rng, catalog, a_id, b_id):
 
 
 def _spice_item(rng, placed, catalog, ids):
-    it = catalog.items[placed["id"]]
+    it = placed.get("def") or catalog.items[placed["id"]]
     extra = {}
-    if rng.random() < 0.12:
+    if rng.random() < 0.12 and "def" not in placed:
         b_id = rng.choice(ids)
         extra["def"] = _def_from(rng, catalog, placed["id"], b_id)
     if it["cells"] > 1 and rng.random() < 0.3:
@@ -147,10 +183,14 @@ def make_case(k, seed, featured=None):
     day = rng.randrange(1, 9)
     ids = L.pool_ids(catalog)
     ga, gb = random_set(seed * 100000 + k, day, 2, catalog, rules)
-    if featured:                               # 补覆盖：两边各塞一件用到冷门零件的
+    if featured and featured not in SYNTH_BY_ID:   # 补覆盖：两边各塞一件用到冷门零件的
         ga = _feature(ga, featured, day, catalog)
         gb = _feature(gb, rng.choice(ids), day, catalog)
+    if featured in SYNTH_BY_ID:                # 现拼的小件：换掉我这边一件一格的
+        ga = _feature(ga, "blank1", day, catalog)
     a, b = (L.to_side(g, day, rules, catalog) for g in (ga, gb))
+    if featured in SYNTH_BY_ID:
+        a = _with_synth(a, SYNTH_BY_ID[featured])
     if k % 4:                                  # 四场里三场拨开关，一场是原样的随机货
         a, b = _spice_side(rng, a, catalog, ids), _spice_side(rng, b, catalog, ids)
     opts = {"line": rules.water_line[day - 1]}
@@ -159,6 +199,15 @@ def make_case(k, seed, featured=None):
     if k % 11 == 0:
         opts["call_ticks"] = 12
     return a, b, opts
+
+
+def _with_synth(side, d):
+    items = list(side["items"])
+    for k, p in enumerate(items):
+        if p["id"] == "blank1":
+            items[k] = {**p, "id": d["id"], "def": d}
+            break
+    return {**side, "items": items}
 
 
 def fight(a, b, opts):
@@ -175,6 +224,7 @@ def plan(n, seed):
     _, catalog = ctx()
     ids = L.pool_ids(catalog)
     feats = {i: features(catalog.items[i]) for i in ids}
+    feats.update({d["id"]: features(d) for d in SYNTH})
     jobs = [(k, None) for k in range(n)]
     count = {}
     for k in range(n):
@@ -186,7 +236,7 @@ def plan(n, seed):
     every = sorted({f for fs in feats.values() for f in fs})
     k = n
     for f in every:
-        users = [i for i in ids if f in feats[i]]
+        users = [i for i in feats if f in feats[i]]
         for _ in range(max(0, MIN_COVER - count.get(f, 0))):
             jobs.append((k, rng.choice(users)))
             k += 1
@@ -196,18 +246,24 @@ def plan(n, seed):
 def build(n, seed):
     cases = []
     jobs, every, feats = plan(n, seed)
-    seen = {}
+    seen, fired = {}, {}
     for k, featured in jobs:
         a, b, opts = make_case(k, seed, featured)
         for it in a["items"] + b["items"]:
             for f in feats.get(it["id"], ()):
                 seen[f] = seen.get(f, 0) + 1
         r = fight(a, b, opts)
+        for ev in r.events:
+            x = ev.get("x") or {}
+            tag = f"{ev['k']}:{x.get('how') or x.get('why') or ''}"
+            fired[tag] = fired.get(tag, 0) + 1
         text = canon_text(r.events)
         cases.append({"me": a, "foe": b, "opts": opts, "winner": r.winner, "ticks": r.ticks,
                       "lines": len(r.events), "md5": hashlib.md5(text.encode("utf-8")).hexdigest()})
     OUT.write_text(json.dumps({"seed": seed, "n": n, "cases": cases}, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf-8")
+    print("日志里各种「加」「移」「到头」「没成」出现几次：" + " ".join(
+        f"{k}×{v}" for k, v in sorted(fired.items()) if k.split(":")[0] in ("加", "移", "到头", "没成", "倒", "减")))
     thin = [f"{f}×{seen.get(f, 0)}" for f in every if seen.get(f, 0) < MIN_COVER]
     print(f"零件 {len(every)} 种，每种至少出场 {MIN_COVER} 场" + ("" if not thin else f"；不够的：{' '.join(thin)}"))
     kinds = sum(1 for c in cases if any(p.get("def") for s in (c["me"], c["foe"]) for p in s["items"]))

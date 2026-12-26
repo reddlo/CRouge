@@ -23,3 +23,23 @@
 | goo_keep | 糊、盖、敞的写法 `keep: 1`（只对糊有意义） | |
 | front_stuck | 条件 `front_stuck` | |
 | tall | 条件 `tall` | 比的是当天离水值，不随水面变 |
+
+### 物品二（2026-12-26 收，13 个）
+
+| 原编号 | 收成 | 说明 |
+|---|---|---|
+| fish | 动作 `fish` | 单价 90 |
+| trait | 动作 `trait` | 其中 no_leak、backflow 和功能系统的同名开关是同一回事，引擎里是同一个标记 |
+| gas_drift | 动作 `gas_drift` | 单价 35 |
+| hurry | 动作 `hurry` | 和物品三的 hurry 同义，合并；不是接满就响的写「催不动」 |
+| deepen | 动作 `deepen` | **加了上限**：数满最多加到 5 声（细则「凡是加数都要有上限」），超了写「到头：加到头」 |
+| prop | 动作 `prop` | |
+| seat | 动作 `seat` | 和物品三的 seat 同义，合并；「再落一遍」也认借座 |
+| pin | 动作 `pin` | 按住也拦换形（说明里写了，原 Python 没拦）；没按住时记 −1，第 0 拍不会被当成按着 |
+| fall_as | 动作 `fall_as` | 单价按方 |
+| weaken | 动作 `weaken` | |
+| dump_own | 触发 `dump_own` | 和物品三的同义，合并；事件带落在哪一堆 |
+| front_light | 条件 `front_light` | |
+| counting_me | 条件 `counting_me` | |
+
+照做、抖、催互相引出来时一律不做（「到头：套娃」），是物品三提的限制，三样一起管。
