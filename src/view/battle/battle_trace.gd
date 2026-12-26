@@ -125,6 +125,12 @@ static func _target(c: Control, f: Frame, dst: String, dye: Color) -> void:
 
 static func message(f: Frame) -> String:
 	var e := f.action
+	# 15：横幅用引擎同一个出口（LogRead.say）说刚才发生了什么；落块后面小一号补段和总重变化。
+	var said: String = f.game.LogReadT.say(f.score.events,int(e.i),f.game.names) if e.has("i") else ""
+	if said != "":
+		if e.k == "落":
+			return said+"｜"+f.game.fall_text(e).get_slice("｜",1)
+		return said
 	var src := f.game.label(f.focus)
 	if f.focus in f.game.planks:
 		src = "板材·"+src

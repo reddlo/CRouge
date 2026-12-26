@@ -90,9 +90,9 @@ func _quizzes(view: FightView) -> void:
 				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
 				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
 				if e.k == "断":
-					assert("还剩 1 瓢" in HUD.headline(view.frame))
+					assert("洒掉" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
 				elif e.k == "抢":
-					assert("1 瓢又 0.5 秒" in HUD.headline(view.frame))
+					assert("多装" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
 			rows += 1
 			await process_frame
 		assert(view.replay.state.winner == q.result.winner)
@@ -175,5 +175,12 @@ func _coverage() -> void:
 		if file.ends_with(".json"):
 			for e: Dictionary in Fixtures.battle(file.get_basename()).log:
 				hit[e.k] = true
+	# 模拟台重出的样本未必每种都有；断、抢等由 all_impacts.json 那一场（impact_check）兜底
+	var fixed: Dictionary = Linked.Rules.IO.load_json("res://tests/view/battle/all_impacts.json")
+	var opts: Dictionary = fixed.opts.duplicate()
+	opts.log = true
+	opts.catalog = Linked.table_for(fixed,Fixtures.items())
+	for e: Dictionary in Linked.Rules.run(fixed.me,fixed.foe,opts).log:
+		hit[e.k] = true
 	for k: String in Score.KINDS:
 		assert(k in hit,k)

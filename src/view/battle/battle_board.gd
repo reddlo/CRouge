@@ -173,6 +173,9 @@ static func draw_levers(c: Control, f: Frame) -> void:
 	for key: String in f.state.arms:
 		var note := f.game.lever_note(key,f.tick)
 		var pos := f.board(Vector2(Frame.segment(key),f.lever_top(key)))
+		# 板下正中是装水那块计数牌，压牌不放在它上面，往两边让开
+		if absf(pos.x-960) < 280:
+			pos.x = 960+signf(pos.x-960 if pos.x != 960 else -1.0)*280
 		Cut.place(c,pos,f.angle)
 		var color := Cut.team(note.side)
 		Cut.poly(c,[-105,0,105,-4,102,66,-103,65],color)

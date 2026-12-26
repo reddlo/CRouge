@@ -156,6 +156,11 @@ static func headline(f: Frame) -> String:
 	return "谁的斗先舀满，水就归谁"
 
 static func action(f: Frame, e: Dictionary) -> String:
+	# 15：先用引擎的说法（LogRead.say），它不说的再用界面自己的。
+	if e.has("i") and int(e.i) < f.score.events.size():
+		var said: String = f.game.LogReadT.say(f.score.events,int(e.i),f.game.names)
+		if said != "":
+			return said
 	var src := label(f,e.s)
 	var obj := label(f,e.o)
 	var n := int(e.n)

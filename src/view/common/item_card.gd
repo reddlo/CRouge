@@ -274,8 +274,52 @@ func _detail(x: float, w: float, line: String) -> void:
 		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
+	var said: Array[Dictionary] = Copy.says(card)
+	var k := 0
 	for row: Dictionary in _effect_layout(x,w):
-		_print(row.text,row.box,row.point,row.color)
+		if not row.status and k < said.size():
+			_rich(said[k],row.box,row.point)
+			k += 1
+		else:
+			_print(row.text,row.box,row.point,row.color)
+
+## 一句效果照引擎的整句排：「什么时候」那半句（冒号前）加粗，数字和关键词上色（marks），放不下横向压窄。
+func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
+	var text: String = str(said.get("text",""))
+	if text.is_empty():
+		return
+	var colon: int = text.find("：")
+	var marks: Array = said.get("marks",[])
+	var paint: Array[Dictionary] = []
+	for i: int in text.length():
+		var style := {"bold":colon >= 0 and i <= colon,"color":Cut.INK}
+		for m: Variant in marks:
+			if m is Dictionary and i >= int(m.get("at",0)) and i < int(m.get("at",0))+int(m.get("len",0)):
+				style.color = Cut.FOE if str(m.get("kind","")) == "term" else Cut.ME
+				style.bold = true
+		paint.append(style)
+	var runs: Array[Dictionary] = []
+	for i: int in text.length():
+		if runs.is_empty() or runs[-1].bold != paint[i].bold or runs[-1].color != paint[i].color:
+			runs.append({"text":"","bold":paint[i].bold,"color":paint[i].color})
+		runs[-1].text += text[i]
+	var total := 0.0
+	for run: Dictionary in runs:
+		total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	if total > rect.size.x:
+		point = maxi(24,floori(point*rect.size.x/total))
+		total = 0.0
+		for run: Dictionary in runs:
+			total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	var scale_x := minf(1.0,rect.size.x/maxf(1.0,total))
+	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
+	var pen := 0.0
+	for run: Dictionary in runs:
+		var font: Font = Cut.title() if run.bold else Cut.body()
+		var base := (font.get_ascent(point)-font.get_descent(point))*0.5
+		draw_string(font,Vector2(pen,base).round(),run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point,run.color)
+		pen += font.get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	draw_set_transform(Vector2.ZERO)
 
 ## 效果行（最多四行）和状态行的版面。行高先收，收到底再减字号；超宽的横向压窄，不截断。
 func _effect_layout(x: float,w: float) -> Array[Dictionary]:

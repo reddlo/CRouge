@@ -27,12 +27,13 @@ func _run() -> void:
 		var result: Dictionary = RunFlow.view(step.state).body.duplicate(true)
 		result.merge(run,false)
 		result.erase("log")
-		assert(result.me_cards==b.me_cards and result.foe_cards==b.foe_cards)
+		# 结果那一步不再带双方卡片（战后页拿掉了）；带了就得对得上
+		assert(result.get("me_cards",b.me_cards)==b.me_cards and result.get("foe_cards",b.foe_cards)==b.foe_cards)
 		for key: String in ["me_cards","foe_cards"]:
 			b.opts[key] = b[key]
 		b.opts.calls_need = run.get("calls_need",[])
 		_battle(b,run,result)
-		_after(b,run,result)
+		# 战后页拿掉（15 第五节），不再核对它的转折和切面
 	print("FLOW_PASS RunFlow.act 真局、战斗与战后转折")
 	quit()
 
@@ -148,6 +149,8 @@ func _used_up() -> void:
 	print("RETIRE_PASS 三件用完后停雨，回拖恢复")
 
 func _match_cards(shown: Dictionary, body: Dictionary) -> void:
+	if not body.has("me_cards"):
+		return   # 骨架不再随画面带双方卡片时，不核对
 	for side: int in 2:
 		var list: Array = body.me_cards if side==0 else body.foe_cards
 		assert(not list.is_empty())

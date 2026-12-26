@@ -14,10 +14,14 @@ func _initialize() -> void:
 		var row: Dictionary = terms[key]
 		var lines: Array = notes.call("lines",{"id":"example","terms":[key]})
 		assert(lines==[row.show+"　"+row.text],str(key)+" 必须来自严肃释义")
-		assert(str(row.text).length()<=16,key)
-	var card := {"id":"gundan","uid":8,"terms":["圆","圆","糊","灌"]}
+		assert(str(row.text).length()<=28,key)   # 15：一句大白话，不超过 28 字
+	var ks: Array = terms.keys()
+	var a: String = ks[0]
+	var b: String = ks[1]
+	var c: String = ks[2]
+	var card := {"id":"gundan","uid":8,"terms":[a,a,b,c]}
 	var first: Array = notes.call("lines",card)
-	assert(first.size()==2 and first[0].begins_with("圆块") and first[1].begins_with("糊"))
+	assert(first.size()==2 and first[0].begins_with(terms[a].show) and first[1].begins_with(terms[b].show))
 	for i: int in 5:
 		card.uid = i
 		notes.call("mark_seen",card)
@@ -27,7 +31,7 @@ func _initialize() -> void:
 	card.id = "bingqiu"
 	assert(notes.call("lines",card)==first,"第三张应当显示")
 	notes.call("mark_seen",card)
-	assert(notes.call("lines",card)==[terms["灌"].show+"　"+terms["灌"].text],"没画到的第三项不能被计次")
+	assert(notes.call("lines",card)==[terms[c].show+"　"+terms[c].text],"没画到的第三项不能被计次")
 	assert(notes.call("lines",{}).is_empty())
 	print("TERMS_PASS ",terms.size()," 条逐字一致，标记前三张不同物品，第三个词未被误计")
 	quit()
