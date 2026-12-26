@@ -1,6 +1,7 @@
 extends "res://src/view/screens/day_screen.gd"
 ## 图鉴只展示外壳交来的内容，未见过的条目不注册详情热区。
-const TABS := ["物品","居民","旧提手"]
+const TABS := ["物品","居民","旧提手","词表"]
+var book := preload("res://src/view/screens/wordbook.gd").new()
 var tab: int
 var families: Array[String] = []
 var fam: int
@@ -39,8 +40,19 @@ func back() -> void:
 	else:
 		send({"do":"back"})
 
+func full_panel() -> bool:
+	return overlay == "terms" or super.full_panel()
+
+func paint_overlay() -> void:
+	if overlay == "terms":
+		book.paint(self)
+	else:
+		super.paint_overlay()
+
 func activate(z: Dictionary) -> void:
-	if z.id.begins_with("tab"):
+	if z.id == "tab3":
+		open_panel("terms")
+	elif z.id.begins_with("tab"):
 		select_tab(int(z.id.trim_prefix("tab")))
 	elif z.id.begins_with("family"):
 		fam = int(z.id.trim_prefix("family"))
@@ -56,9 +68,9 @@ func activate(z: Dictionary) -> void:
 func paint() -> void:
 	slab(Rect2(-margin.x,-margin.y,margin.x+395,size.y+15),PLUM,3)
 	words(Rect2(43,48,331,110),"见过的",69,PAPER,true)
-	for i: int in 3:
+	for i: int in TABS.size():
 		var id: String = "tab%d" % i
-		var r := Rect2(53,267+i*159,307,106)
+		var r := Rect2(53,224+i*149,307,106)
 		slab(r,PAPER if tab == i else INK,-7)
 		words(r,TABS[i],40,INK if tab == i else PAPER,true,1)
 		target(id,r)
@@ -131,3 +143,21 @@ func old_handle(p: Dictionary) -> void:
 	words(Rect2(477,87,1331,127),p.name,59,INK,true)
 	words(Rect2(480,225,1314,142),p.origin,33,PLUM,false,0,3)
 	row(p.shelf,Rect2(468,381,1359,273))
+
+## 词表开着时，滚轮和 PageUp/PageDown 按词表顺序换词；Esc 回到原来那页。
+func _gui_input(event: InputEvent) -> void:
+	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		focus_id = book.step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		queue_redraw()
+		accept_event()
+		return
+	super._gui_input(event)
+
+func key(code: Key) -> bool:
+	if overlay == "terms" and code in [KEY_PAGEUP,KEY_PAGEDOWN]:
+		keyboard = true
+		focus_id = book.step(-1 if code == KEY_PAGEUP else 1)
+		queue_redraw()
+		return true
+	return super.key(code)
