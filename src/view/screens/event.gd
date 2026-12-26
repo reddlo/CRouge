@@ -55,18 +55,25 @@ func paint() -> void:
 	else:
 		answers()
 
+func utterance(line: Dictionary) -> String:
+	var who: String = str(line.who) if line.get("who") != null else ""
+	var text: String = str(line.get("text",""))
+	if text.is_empty():
+		return str(line.get("aside",""))
+	return (who+"　" if who != "" else "")+text
+
 func speech() -> void:
 	var pos: float = 342
 	for i: int in spoken:
 		var line: Dictionary = body.lines[i]
-		var txt: String = line.who+"　"+line.text
+		var txt: String = utterance(line)
 		var rows: int = wrap_text(_body,txt,30 if large else 27,1077).size()
 		var h: float = maxi(1,rows)*38+8
 		words(Rect2(767,pos,1077,h),txt,29,INK,false,0,rows)
 		pos += h+8
 	if body.get("reply") != null:
 		slab(Rect2(746,646,1110,184),PLUM,-5)
-		words(Rect2(785,648,1036,166),body.reply.who+"　"+body.reply.text,36,PAPER,true,0,3)
+		words(Rect2(785,648,1036,166),utterance(body.reply),36,PAPER,true,0,3)
 
 func answers() -> void:
 	for i: int in body.choices.size():

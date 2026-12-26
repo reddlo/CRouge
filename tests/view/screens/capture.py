@@ -86,7 +86,7 @@ def monitor(desktop, name, proc, pid, before):
 if __name__ == "__main__":
     from PIL import Image
     if "--bundle" in sys.argv:
-        root = out / "bundle"
+        root = out / (out / "preview.txt").read_text(encoding="utf8")
         sys.argv.remove("--bundle")
     mode = sys.argv[1]
     size = mode.split("-")[0]

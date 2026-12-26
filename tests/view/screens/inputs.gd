@@ -89,15 +89,16 @@ func journey() -> void:
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
-	await route("handle",["handle1","start"],{"do":"choose","i":1})
-	await route("handle",["higher"],{"do":"pick","i":1})
+	await route("handle-open",["handle1","start"],{"do":"choose","i":1})
+	await route("handle-open",["higher"],{"do":"pick","i":1})
+	await route("handle",["higher"],{})
 	await route("handle",["handle5"],{})
 	await route("map",["tonight","back","path1"],{"do":"go","i":1})
 	await route("shop",["good0","bag1"],{"do":"buy","i":0,"cell":0})
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
-	await route("event",["more","more","answer0"],{"do":"choose","i":0})
+	await route("event",["more","more","more","answer0"],{"do":"choose","i":0})
 	await route("event-long",["all","answer0"],{})
 	await route("event-reply",["next"],{"do":"next"})
 	await route("pick",["pick1"],{"do":"pick","i":1})
@@ -111,23 +112,23 @@ func journey() -> void:
 	await route("end",["swallow1"],{"do":"pick","i":1})
 	await route("end-high",["next"],{"do":"next"})
 	await route("end-choose",["ending1"],{"do":"choose","i":1})
-	await route("end-last",["next"],{"do":"title"})
+	await route("end-swallowed",["next"],{"do":"title"})
 
 func organize() -> void:
 	await route("guide",["skip_guide"],{"do":"skip_guide"})
 	await route("guide",["own5","cell2"],{"do":"move","uid":5,"cell":2})
-	await route("map",["own1","cell7"],{"do":"move","uid":1,"cell":7})
-	await route("map",["own4","cell6"],{"do":"move","uid":4,"cell":6})
-	await route("map",["own3","cell7","put_back"],{})
-	await route("map",["own5","cell7"],{"do":"move","uid":5,"cell":7})
-	await route("map",["own1","bag1"],{"do":"bag","uid":1})
-	await route("shop",["own4","sell"],{"do":"sell","uid":4})
+	await route("organize",["own1","cell7"],{"do":"move","uid":1,"cell":7})
+	await route("organize",["own4","cell6"],{"do":"move","uid":4,"cell":6})
+	await route("organize",["own3","cell7","put_back"],{})
+	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
+	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
+	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
 	await route("merge",["own21","own22","merge"],{"do":"merge","a":21,"b":22,"dents":[]})
 	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
 
 func services() -> void:
-	await route("shop-dao",["service","swap","bottom","install","accept"],
+	await route("swap",["service","swap","bottom","install","accept"],
 		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
 	await route("shop-dao",["service","unflaw"],{})
 	await route("loose",["service","part2","accept"],
@@ -175,9 +176,9 @@ func drag(n: String, start: String, dest: String, expected: Dictionary, before: 
 
 func drags() -> void:
 	mouse = true
-	await drag("map","own1","cell7",{"do":"move","uid":1,"cell":7})
+	await drag("organize","own1","cell7",{"do":"move","uid":1,"cell":7})
 	await drag("shop","own1","sell",{"do":"sell","uid":1})
-	await drag("shop","good4","cell7",{"do":"buy","i":4,"cell":7})
+	await drag("shop","good4","cell5",{"do":"buy","i":4,"cell":5})
 	await drag("swap","mouth","install",{"do":"swap_part","uid":12,"slot":"mouth","from":11},["service","swap"])
 
 func shortcuts() -> void:
