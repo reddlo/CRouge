@@ -209,8 +209,8 @@ func _send(e: Dictionary) -> void:
 	if not _was_playing:
 		# 逐步先挪时钟再发 event_hit。认下这次落点，避免同一帧又按跳转重开整场。
 		_last_clock = float(_battle.get("clock"))
-		var log: Array = _b.get("log", [])
-		for skipped: int in range(int(_b.get("through", -1)) + 1, mini(index, log.size())):
+		var log: Array = _b.log
+		for skipped: int in range(int(_b.through) + 1, mini(index, log.size())):
 			if log[skipped].k == "压":
 				audio.call("battle_event", log[skipped])
 	_b.through = index
