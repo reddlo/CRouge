@@ -1,0 +1,121 @@
+{
+  "id": "meichai_light",
+  "title": "轻便",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier": 0
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上薄档多。没拆凑过来，像遇着了同道。",
+  "bind": {
+    "t": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tier": 0
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "你这几件壁也不厚。薄的轻，轻便。有人夸过我轻便。"
+    },
+    {
+      "who": "没拆",
+      "text": "我想了一夜，轻便是夸哪儿。你说是夸哪儿？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "拿{t}在它身上比比",
+      "need": [],
+      "now": [
+        {
+          "help": "没拆"
+        },
+        {
+          "stall": {
+            "who": "没拆",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "差不多。它也轻便，我们俩都轻便。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿{t}换一件包着的",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$t"
+        },
+        {
+          "money": -2
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:没拆"
+          }
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "换走的那件我收着。包上，又是好货。"
+      },
+      "later": []
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "没拆",
+        "text": "轻便的人走路不响。你也不响。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

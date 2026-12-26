@@ -1,0 +1,109 @@
+{
+  "id": "diandian_weigh",
+  "title": "掂一件",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "seg": "梢"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂的小斗空着，斜挑在长柄那头，一见你梢段挂着东西，就往下沉了沉。",
+  "bind": {
+    "x": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "来，挑一件上来。两块钱，掂完给你写条。"
+    },
+    {
+      "who": "掂掂",
+      "text": "写什么你别管。难听的话，我都有好听的写法。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "掂{x}",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "flag": "掂掂.掂过"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "这件忌拿下来。拿了第几晚输，条上写着。"
+      },
+      "later": []
+    },
+    {
+      "text": "站上斗让它掂你",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "零。正好，我拿你校一校斗。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它掂过封口没有",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过封口的条"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "开过条，写的满。斗够不够得着，没写。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "掂掂的斗又空着，一见你就往下沉了沉。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "fears_lift"
+  ]
+}

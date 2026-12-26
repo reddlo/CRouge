@@ -1,0 +1,114 @@
+{
+  "id": "aige_in_line",
+  "title": "按次序",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "挨个儿挨着你的架子一件一件看过去，停在那件肚里装着托付的跟前。",
+  "bind": {
+    "q": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "托付"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "这件肚里有别人的。按次序，它排在你前头。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "你自己的东西往后站。我这杆子也是这样，后来的在外头。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "托它替{q}记期限",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "in_days:1",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "那件明天到期。按次序，今天先告诉你。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "替它挪一挪那圈",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "挨个儿",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "挪了。听见没有，响的那下是你的。"
+      },
+      "later": []
+    },
+    {
+      "text": "问最里头那圈是谁",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "挨个儿",
+        "text": "从昨天说起。昨天，前天，再往前……不早了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

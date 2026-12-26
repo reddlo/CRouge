@@ -1,0 +1,141 @@
+{
+  "id": "shai_float",
+  "title": "晒干了就重",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "气"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒两天看见你架上两件带气的，伸过杆子来比，比完往下坠了一点。",
+  "bind": {
+    "g": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "气"
+      }
+    },
+    "sq": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "方"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "你这两件也飘？我们那边飘的都拴着，晒场的不拴，风一来就当搬家。"
+    },
+    {
+      "who": "晒两天",
+      "text": "不过我不飘。我是晾着，晾干了就重……就下去了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{g}拴在她杆头",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$g"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "拴上了。我们俩比，看谁飘得高。……不比了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$g",
+                "dent": "带气"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "往她杆上挂件方的",
+      "need": [
+        {
+          "has": {
+            "tag": "方"
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$sq"
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "坠住了。你看，我是该在底下的。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "昨晚我离板就差一片布那么高。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "站到她下风处",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "你站那儿，风过你身上都不响。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

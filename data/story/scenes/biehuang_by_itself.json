@@ -1,0 +1,105 @@
+{
+  "id": "biehuang_by_itself",
+  "title": "自己晃了",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "今天没人碰，别晃自己浑着，泥翻到了最上头，里头一下一下地有影子。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "今天别问。我自己晃起来了，谁也没碰。"
+    },
+    {
+      "who": "别晃",
+      "text": "一下。一下。我数到三十一就不数了，后头还有没有，不知道。"
+    },
+    {
+      "who": "别晃",
+      "text": "你看，又浑了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站到它跟前挡着",
+      "need": [],
+      "now": [
+        {
+          "help": "别晃"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "没有风。……谢你。明天来。"
+      },
+      "later": []
+    },
+    {
+      "text": "把那个数捎给垫子",
+      "need": [],
+      "now": [
+        {
+          "flag": "垫子.听说三十一"
+        },
+        {
+          "person": {
+            "who": "别晃",
+            "key": "closed",
+            "days": 2
+          }
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:垫子",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "三十一。这个数我没数过。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "等它沉下去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它沉了一半，停住了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "daodao_hit"
+  ]
+}

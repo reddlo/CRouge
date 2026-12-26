@@ -1,0 +1,117 @@
+{
+  "id": "biehuang_big",
+  "title": "大的一过来",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 3
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上那件三格的一过来，别晃上层就起了灰，一直浑到当中。",
+  "bind": {
+    "big": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "size": 3
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "你走过来，我还清着。你那件大的一过来，我就……"
+    },
+    {
+      "who": "别晃",
+      "text": "今天只答一句。挑吧，挑完请回。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{big}留在缝口",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$big"
+        },
+        {
+          "flag": "今晚.明晚对手亮"
+        },
+        {
+          "flag": "今晚.后晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "清了。上头当中你都看吧，就今天。"
+      },
+      "later": []
+    },
+    {
+      "text": "只问明晚",
+      "need": [],
+      "now": [
+        {
+          "flag": "今晚.明晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "明晚的事。别再往前了。"
+      },
+      "later": []
+    },
+    {
+      "text": "晃它一下",
+      "need": [],
+      "now": [
+        {
+          "flag": "别晃.被晃"
+        },
+        {
+          "person": {
+            "who": "别晃",
+            "key": "closed",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "那晚——",
+        "aside": "底下的泥全泛上来了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,100 @@
+{
+  "id": "xianya_not_a_bowl",
+  "title": "不是碗",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "有人在先押着旁边说了个碗字。先押着扣得更紧，整个往下压了压。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "谁说碗？没有碗。这儿扣着的是盆，倒扣的，口朝下。"
+    },
+    {
+      "who": "先押着",
+      "text": "碗是给人盛的。盆扣着，是给人看的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往它顶上放一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "先押着"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "顶上不是口。放上来的我也押着。"
+      },
+      "later": []
+    },
+    {
+      "text": "敲一敲它的顶",
+      "need": [],
+      "now": [
+        {
+          "flag": "先押着.被敲过顶"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "咚。底下有东西跟着响了一声，像铛。"
+      },
+      "later": []
+    },
+    {
+      "text": "把它垫的石片塞紧",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "先押着",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "紧了。歪着，人家还当我要翻。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,122 @@
+{
+  "id": "cheng_flaw",
+  "title": "多一样不多",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "flaw": "any"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着看见你那件带毛病的，往前挪了半截，口沿上的水漫过来一点。",
+  "bind": {
+    "f": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "flaw": "any"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "这件有毛病？给我。我这儿什么都装，多一样不多。"
+    },
+    {
+      "who": "撑着",
+      "text": "你看我这口，合不上，也是毛病。我都不嫌，你嫌什么。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{f}押她这儿一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$f"
+        },
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "放这儿。明早还你。我要是忘了，你提一句。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "你那件？在呢在呢。我这儿多了一样，是你的吧？"
+          }
+        }
+      ]
+    },
+    {
+      "text": "拿{f}换她一件两格的",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$f"
+        },
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": "today",
+            "from": "stall:撑着"
+          }
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "换了。你看，我又多一样。愁死了。"
+      },
+      "later": []
+    },
+    {
+      "text": "等她把口合上",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "合上什么滋味，你去问封口。别说是我让问的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

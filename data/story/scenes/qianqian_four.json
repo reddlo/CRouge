@@ -1,0 +1,99 @@
+{
+  "id": "qianqian_four",
+  "title": "反正不是四根",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [
+      "封口.托过"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅三条腿站得很稳，底朝下压着，压得比平时严。她先开的口。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "封口家那包东西我可没见过。多长我不知道，反正不是四根。"
+    },
+    {
+      "who": "浅浅",
+      "text": "我留过一样东西过夜，整整一夜。是什么不能说。你就当我吹牛吧。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "绕到她底下看一眼",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "浅浅",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "别看！……看了也就是几道印子，谁底上没有。"
+      },
+      "later": []
+    },
+    {
+      "text": "点头，信她吹牛",
+      "need": [],
+      "now": [
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "你信了？……你别信。也别不信。"
+      },
+      "later": []
+    },
+    {
+      "text": "把那包长钉亮给她看",
+      "need": [
+        {
+          "has": {
+            "quest": "changding"
+          }
+        }
+      ],
+      "now": [
+        {
+          "flag": "浅浅.见过长钉"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "四根。我是说看着像四根。我不认识。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nails_in_back"
+  ]
+}

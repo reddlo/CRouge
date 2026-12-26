@@ -1,0 +1,128 @@
+{
+  "id": "yiduzi_gas",
+  "title": "谁的气",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "气"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一肚子凑到你架子跟前，盯着那件带气的，越凑越鼓。",
+  "bind": {
+    "gas": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "气"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "你架上这件，里头是气！谁的气？气的什么？"
+    },
+    {
+      "who": "一肚子",
+      "text": "说不出来吧！我也说不出来！可我比它大！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让它往{gas}里吹一口",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$gas",
+            "key": "pct",
+            "v": 15,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "吹了！……我是不是小了一圈？没有吧。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{gas}押它这儿一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$gas"
+        },
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "放我这儿？好，我们俩比，看谁先瘪！"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$gas",
+                "dent": "带气"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "朝它弯一弯拱",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "一肚子",
+            "key": "closed",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "别！上回有人这样，我从绳上滑下来两回。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一肚子又盯上你那件带气的了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,109 @@
+{
+  "id": "xiang_turn_over",
+  "title": "翻个身",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "晒两天",
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "天刚鼓起来。响得很翻了个身，整个晒场跟着醒了一半。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我就翻个身！谁让你们醒的！"
+    },
+    {
+      "who": "晒两天",
+      "text": "它还没吃呢。"
+    },
+    {
+      "who": "一肚子",
+      "text": "谁吵我！……好！正缺口气！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "塞它一块吃的",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "吃上了。我现在说话，是不是闷一点？"
+      },
+      "later": []
+    },
+    {
+      "text": "躺倒在它旁边",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你躺下去，一点声也没有。全晒场都转过来看你。"
+      },
+      "later": []
+    },
+    {
+      "text": "往一肚子绳上踩一脚",
+      "need": [],
+      "now": [
+        {
+          "help": "一肚子"
+        },
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "又一口！今天什么日子！"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很翻了个身，晒场又醒了一半。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

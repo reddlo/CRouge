@@ -1,0 +1,103 @@
+{
+  "id": "nazhe_not_mine",
+  "title": "别学给人听",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      1,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "拿着呢扛着那块石头，往一边偏出去一大截。街坊过来，都先往低里坐一坐才说话。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "这块？不是我的。我就是替人拿一会儿。……你别学给人听。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "拿上它头一晚，我就低下去半块板。街坊跟我说话都往低里坐。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "你从哪边来？那边有谁家觉得少了点什么没有？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "朝撑着家那边站",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "拿着呢",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "撑着？她什么都有，她不缺。……她不缺吧？"
+      },
+      "later": []
+    },
+    {
+      "text": "把拱伸到石头底下",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "你托不住的，你是空……你放着，我自己来。"
+      },
+      "later": []
+    },
+    {
+      "text": "去撑着家打听",
+      "need": [],
+      "now": [
+        {
+          "flag": "撑着.被问过石头"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "撑着说她家什么都不缺，说完往坐处旁边看了一眼。"
+      },
+      "later": [
+        {
+          "after": "meet:拿着呢",
+          "until": "once",
+          "say": {
+            "who": "拿着呢",
+            "text": "你去问了？问的什么？……别说。我拿着呢。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": []
+}

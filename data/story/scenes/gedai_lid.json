@@ -1,0 +1,112 @@
+{
+  "id": "gedai_lid",
+  "title": "老三的盖子",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代肚里翻出一只小盖子，边上磨亮了一圈。小的从最里头滚过来看。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "老三走的时候忘带了。你捎给最低那家，它们盖上睡得踏实。"
+    },
+    {
+      "who": "小的",
+      "text": "那家有盖。"
+    },
+    {
+      "who": "隔代",
+      "text": "有盖也得有自己的盖。三天，不急。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下盖子",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "laosangai",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "放好。别让它在你肚里翻面，翻了它以为到了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把盖子盖到小的身上",
+      "need": [],
+      "now": [
+        {
+          "flag": "隔代.小的有盖"
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "黑。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "隔代",
+            "text": "小的昨晚睡得踏实。……它本来就踏实。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "拿盖子去封口门口比",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "盖子比封口那块小三圈。门口的牌子没换。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "full_of_boxes"
+  ]
+}

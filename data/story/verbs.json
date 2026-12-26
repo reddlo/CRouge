@@ -188,6 +188,12 @@
       "settle": "$x 肚里那件长死的托付，「在肚里时」的效果按两倍算；收件人不再来架子底下坐着；算结局三时这一件顶两件",
       "from": "new",
       "label": "〔{x}·肚：里头那样东西，效果翻倍〕"
+    },
+    "gain_part": {
+      "args": "{slot:'mouth'|'bottom'|'lining', from?}",
+      "settle": "一件散装零件进背囊（契约四 mouth/bottom 的 {part} 写法），从今天倒倒摊上的零件池抽；from 写谁就从谁那儿来，标签上写明",
+      "from": "4-run swap_part 用的零件",
+      "label": "〔背囊 ← 一件散装的{slot}〕"
     }
   },
   "after": {
@@ -241,7 +247,8 @@
     "dent": "有这道凹痕",
     "flaw": "带可转嫁的毛病（编号，或 any）",
     "seg": "挂在近、中、梢",
-    "id": "物品编号。只许这段就是为这一件写的时候用，并在 note 里写明"
+    "id": "物品编号。只许这段就是为这一件写的时候用，并在 note 里写明",
+    "quest": "肚里捎着这件托付（编号）"
   },
   "history_keys": [
     "runs",
@@ -271,6 +278,10 @@
     "people_here": "这几位这一局都在场",
     "quests_held": "身上捎着这几件托付（编号）",
     "flags_any": "这几个 flag 至少有一个",
-    "pick_lines": "lines 之外另有 pleas 数组，运行时从在场的人里挑这么多句接在 lines 后面（第七天用）"
+    "pick_lines": "lines 之外另有 pleas 数组，运行时从在场的人里挑这么多句接在 lines 后面（第七天用）",
+    "last_night": "win 或 lose：你昨晚赢没赢",
+    "people_flaw": "{居民: 毛病编号或 any}：这位身上正带着转嫁来的毛病",
+    "step": "只在今天第几步出现（1 到 3）",
+    "free_cells_max": "架上空格至多几个（0 就是挂满）"
   }
 }

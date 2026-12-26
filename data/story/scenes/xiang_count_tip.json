@@ -1,0 +1,115 @@
+{
+  "id": "xiang_count_tip",
+  "title": "梢上两件",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "全场"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "seg": "梢"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很站在晒场高处，正对着你的梢段数。数一件，喊一件。",
+  "bind": {
+    "far": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "seg": "梢"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "梢上两件！外头那件最沉！……我没喊，我在数。"
+    },
+    {
+      "who": "响得很",
+      "text": "今晚对你那家也在听。我收回去。收回去了吗？"
+    },
+    {
+      "who": "全场",
+      "text": "没收回去。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让{far}今晚歇着",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$far"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "歇了！今晚梢上空一件！……又喊了。"
+      },
+      "later": []
+    },
+    {
+      "text": "给它两块，喊对面的",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "flag": "今晚.对手全亮"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "对面那家！全喊出来了，你听着！"
+      },
+      "later": []
+    },
+    {
+      "text": "随它喊",
+      "need": [],
+      "now": [
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "你不怕？那我接着喊，喊顺了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

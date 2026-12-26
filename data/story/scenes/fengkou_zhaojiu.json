@@ -1,0 +1,100 @@
+{
+  "id": "fengkou_zhaojiu",
+  "title": "照旧",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "封口家门口",
+  "cast": [
+    "封口",
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂从封口门口过，拐弯那儿咯噔响了一下，它停住了，没往下走。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "一句照旧。捎给过堂。今天。"
+    },
+    {
+      "who": "过堂",
+      "text": "封口让我带话：‘照旧。’……这回是让你带。我没看法。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那句照旧",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "zhaojiu",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "封口"
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "送到即可。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到过堂的拐弯处",
+      "need": [],
+      "now": [
+        {
+          "flag": "过堂.后半句"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "别站这儿。……‘算本户的’。别看，看了我更记得。"
+      },
+      "later": []
+    },
+    {
+      "text": "绕开，两头都不碰",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "过堂替你说了一句：‘路过。’"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "过堂又在封口门口停了一下。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ],
+  "note": "照旧和卡住的半句话只能成一件（第 6.4 节）。"
+}

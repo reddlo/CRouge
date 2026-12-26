@@ -1,0 +1,124 @@
+{
+  "id": "meichai_empties",
+  "title": "也是空的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "空"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆挨着你架子站了一会儿。你那几件肚子都空着，它挨个看过去。",
+  "bind": {
+    "e": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "它们也是空的？空的也挂得这么体面。"
+    },
+    {
+      "who": "没拆",
+      "text": "那就是说，空的也能挂。你看，又一条证据。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往{e}里塞一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "switch": {
+            "who": "$e",
+            "key": "belly",
+            "v": 8,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "塞了？它现在是不是不一样了，你听听。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{e}拿下来给它看",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$e"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "拿下来也一样体面。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$e",
+                "dent": "不算"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "没拆",
+        "text": "它走得真轻。……我是说，走得真稳。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

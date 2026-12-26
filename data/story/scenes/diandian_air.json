@@ -1,0 +1,98 @@
+{
+  "id": "diandian_air",
+  "title": "掂空气",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂今天没人来。斗空着，它自己把长柄往下压，压一下，弹一下。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "没人来掂。我掂一掂空气，看今天多沉。"
+    },
+    {
+      "who": "掂掂",
+      "text": "空气轻了二两。最近大家是不是都想开了？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往斗里放一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "掂掂"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "一块。一块正好，你这块很结实。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到斗边让它对零",
+      "need": [],
+      "now": [
+        {
+          "flag": "掂掂.对过零"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "零。还是零。你没什么可忌的。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它自己多沉",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "掂掂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "大夫不掂自己。忌。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}
