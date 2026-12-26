@@ -31,6 +31,10 @@ func carry_target() -> Vector2:
 	return pos.clamp(Vector2(95,139),Vector2(1825,1053))
 
 func point_at(pos: Vector2) -> void:
+	# 从挂件移进卡片读点线词。拖动已经开始时，命中仍完全交给架子。
+	if pressed.is_empty() and held.is_empty() and common.reading(pos):
+		pointer = pos
+		return
 	super.point_at(pos)
 	if motion == 2 and not held.is_empty():
 		set_process(true)
@@ -278,7 +282,7 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
-	elif not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
+	elif message == "" and not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
 		var x: float = clampf(z.rect.get_center().x-724,12,460)
 		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y
 		detail(z.card,Rect2(x,clampf(y,5,580),1448,494))

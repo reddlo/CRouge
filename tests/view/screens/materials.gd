@@ -25,8 +25,8 @@ func run() -> void:
 	for i: int in handles.size():
 		for j: int in handles.size():
 			handles[j].locked = i != j
-		await examine(handle,"提法 "+str(handles[i].name))
-	print("大字号 ",boards.size()," 块板材，",parts.size()," 个零件，",handles.size()," 个提法")
+		await examine(handle,"弯法 "+str(handles[i].name))
+	print("大字号 ",boards.size()," 块板材，",parts.size()," 个零件，",handles.size()," 个弯法")
 	print("MATERIAL PASS" if failed == 0 else "MATERIAL FAIL %d" % failed)
 	quit(1 if failed else 0)
 
