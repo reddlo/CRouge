@@ -106,7 +106,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Cut.PAPER.lerp(Cut.INK,0.082))
 	draw_set_transform(_origin)
 	_top()
-	section.draw(self)
+	section.draw(self,_origin)
 	curve.draw(self)
 	_table()
 	_buttons()
