@@ -60,7 +60,7 @@ def main():
         tests.append(("live", ["1", "4"]))
         proof = OUT / "check-main"
         proof.mkdir(exist_ok=True)
-        run(project, "main-flow", "--fixed-fps", "60", "--quit-after", "200000",
+        run(project, "main-flow", "--max-fps", "120", "--quit-after", "8000",
             "-s", "res://tests/view/screens/main_flow.gd", "--", "--windowed", "--proof", proof.as_posix(),
             "--data", (proof / "saves").as_posix())
         for extra in [[], ["--large"]]:

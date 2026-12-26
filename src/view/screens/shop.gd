@@ -88,7 +88,11 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		slab(r,GREEN,-4)
 	var center: float = r.get_center().x
 	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
-	item(g.card,Rect2(r.position+Vector2(15,inset),Vector2(r.size.x-30,146-inset)))
+	var pad: float = 18 if inset > 1 else 58
+	if inset == 1:
+		mark("families",g.card.get("fam",""),Rect2(r.position.x+9,r.position.y+10,48,48),true)
+		mark("flaws",g.card.get("flaw",""),Rect2(r.end.x-57,r.position.y+10,48,48),true)
+	item(g.card,Rect2(r.position+Vector2(pad,inset),Vector2(r.size.x-pad*2,146-inset)))
 	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
 	var price: String = "%d 块" % g.price
 	if reason != "":

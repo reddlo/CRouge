@@ -11,6 +11,8 @@ var card_index: int
 var enabled: bool = true
 var margin: Vector2
 var host: Control
+var inspected: Detail
+var slot: int = -1
 
 func setup(parent: Control) -> void:
 	host = parent
@@ -30,6 +32,25 @@ func finish() -> void:
 		items[i].hide()
 	for i: int in range(card_index,cards.size()):
 		cards[i].hide()
+	if inspected != null and not inspected.visible:
+		close_slot()
+
+func read_slot(direction: int) -> bool:
+	if card_index < 1 or not cards[card_index-1].visible:
+		return false
+	var next: Detail = cards[card_index-1]
+	if inspected != next:
+		close_slot()
+		inspected = next
+	slot = posmod(slot+direction+1,6)-1
+	inspected.inspect_slot(slot)
+	return true
+
+func close_slot() -> void:
+	if inspected != null:
+		inspected.inspect_slot(-1)
+	inspected = null
+	slot = -1
 
 func place(data: Dictionary, r: Rect2, detail: bool, layer: int, mode: String = "shelf") -> Control:
 	if not enabled:
@@ -44,6 +65,8 @@ func place(data: Dictionary, r: Rect2, detail: bool, layer: int, mode: String = 
 		var card: Detail = cards[card_index]
 		card_index += 1
 		if card.card != data:
+			if inspected == card:
+				close_slot()
 			card.setup(data)
 		figure = card
 	else:
@@ -56,6 +79,8 @@ func place(data: Dictionary, r: Rect2, detail: bool, layer: int, mode: String = 
 		item_index += 1
 		if item.card != data or item.mode != mode:
 			item.setup(data,mode)
+			if data.has("mouth_state"):
+				item.set_mouth(str(data.mouth_state).left(1))
 		figure = item
 	figure.z_index = layer*4 + (2 if detail else 1)
 	figure.position = margin+r.position

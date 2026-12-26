@@ -47,6 +47,9 @@ func draw_pick(i: int, x: float) -> void:
 	var id: String = "pick%d" % i
 	var r := Rect2(x-192,280,383,444)
 	var ok: bool = op.get("ok",true)
+	if body.get("kind","") == "dent":
+		draw_dent(i,op,r,id)
+		return
 	var card: Dictionary = op.get("card",{})
 	for c: Dictionary in rack.owners:
 		if c.uid == op.get("uid",-1):
@@ -68,3 +71,28 @@ func draw_pick(i: int, x: float) -> void:
 	words(Rect2(x-181,636,362,74),desc,24,fg,false,1,2)
 	option(id)
 	target(id,r,{"do":"pick","i":int(op.get("i",i))},"" if ok else str(op.why))
+
+func draw_dent(i: int, op: Dictionary, r: Rect2, id: String) -> void:
+	var x: float = r.get_center().x
+	var active: bool = chosen == i and primary(id)
+	var pass_on: bool = op.id == "skip"
+	var label: String = "不留这道" if pass_on else "换掉「%s」" % op.name
+	slab(r,PAPER,-4)
+	draw_line(Vector2(x,256),Vector2(x,319),INK,8)
+	if pass_on:
+		shape([0,14,130,7,129,-23,182,20,125,68,128,43,1,54],PLUM,Vector2(x-91,400))
+	else:
+		mark("dents",op.id,Rect2(x-86,317,172,172))
+	var desc: String = str(op.get("text",""))
+	if desc == "" and not pass_on:
+		for c: Dictionary in rack.owners:
+			for old: Dictionary in c.get("dents",[]):
+				if old.id == op.id:
+					desc = str(old.get("text",""))
+	if pass_on:
+		desc = "原来的痕都留着。"
+	words(Rect2(x-176,490,352,138),desc,25,PLUM,false,1,4)
+	slab(Rect2(x-187,640,374,84),LIVE if active else INK,-3)
+	words(Rect2(x-181,640,362,84),label,33,INK if active else PAPER,true,1)
+	option(id)
+	target(id,r,{"do":"pick","i":int(op.i)},"" if op.get("ok",true) else str(op.why))
