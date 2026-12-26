@@ -39,7 +39,7 @@ static func star_line(id: String, tier: int) -> Dictionary:
 			uniq.append(x)
 	var text := "；".join(uniq)
 	if text == "":                                      # 打的时候一模一样：★是白天的事，只有物品表那句
-		text = str(it["star"].get("text", ""))
+		text = str(it["star"].get("text", "")).replace("块钱", "枚金币")
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}
 
 
