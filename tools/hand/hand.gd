@@ -228,10 +228,17 @@ func _phase() -> String:
 
 ## 往前推到画面稳下来：后台算完、进场动画走完、连着几帧画面一样；最多 1.5 秒。战斗里不推。
 func _settle() -> int:
-	if _phase() == "battle":
-		return 0
-	_freeze(false)
 	var n := 0
+	if _phase() == "battle":
+		# 战斗里不自动走；但这一下要是让画面离开了战斗（看战后、暂停单），等它算完换过去再稳。
+		_freeze(false)
+		while n < 30 and _calculating():
+			await get_tree().process_frame
+			n += 1
+		_freeze(true)
+		if _phase() == "battle":
+			return n
+	_freeze(false)
 	var last := 0
 	var same := 0
 	while n < SETTLE_MAX:
@@ -239,9 +246,7 @@ func _settle() -> int:
 		n += 1
 		if _phase() == "battle":
 			break
-		var m := _main()
-		var calc: bool = m != null and m.has_method("busy") and (m.busy() or m.stage.busy())
-		if calc or n % 3 != 0:
+		if _calculating() or n % 3 != 0:
 			continue
 		var h := hash(get_viewport().get_texture().get_image().get_data())
 		same = same + 1 if h == last else 0
@@ -250,6 +255,11 @@ func _settle() -> int:
 			break
 	_freeze(true)
 	return n
+
+
+func _calculating() -> bool:
+	var m := _main()
+	return m != null and m.has_method("busy") and (m.busy() or m.stage.busy())
 
 
 func _wait(sec: float) -> Dictionary:
