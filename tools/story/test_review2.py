@@ -565,6 +565,40 @@ def p3_20_quotes_and_it():
     assert len(rep.errs) == 2, rep.errs
 
 
+
+# ---------- 第三轮第 1 条：肚子第三天开，没开之前居民不提 ----------
+
+BELLY_WORDS = re.compile(r"肚|套|塞|装")
+
+
+@test
+def p3_1_guide_order():
+    g = load("data", "story", "guide.json")
+    assert g["days"] == {"1": "买和摆", "2": "合档", "3": "肚子", "4": "板材", "5": "衬", "8": "钉子"}, g["days"]
+    by = {s["id"]: s["day"] for s in g["steps"]}
+    assert by["g16"] == 3 and by["g17"] == 3 and by["g18"] == 5, by
+    assert not any("长死" in s["text"] for s in g["steps"])
+
+
+@test
+def p3_1_no_belly_talk_before_open():
+    bad = []
+    st = load("data", "story", "stalls.json")["people"]
+    for who, d in st.items():
+        for k in ("map", "open"):
+            for ln in d.get(k, []):
+                if BELLY_WORDS.search(ln["text"]) and who != "挨个儿":
+                    bad.append(f"stalls.{who}.{k}:{ln['text']}")
+    bk = load("data", "story", "barks.json")["people"]
+    for who, d in bk.items():
+        for kind in ("stall", "fight", "you_win", "you_lose"):
+            for ln in d.get(kind, []):
+                w = ln.get("when", {})
+                if re.search(r"肚|塞|装|套着|套得|能套", ln["text"]) and w.get("open") not in ("nest", "quest"):
+                    bad.append(f"barks.{who}.{kind}:{ln['text']}")
+    assert not bad, "\n".join(bad)
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
