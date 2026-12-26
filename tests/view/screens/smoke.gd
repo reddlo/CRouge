@@ -45,6 +45,8 @@ func run() -> void:
 		args.remove_at(0)
 	if args.has("--large"):
 		args.remove_at(args.find("--large"))
+	if args.has("--real"):
+		args = PackedStringArray(load("res://tests/view/screens/real.gd").get_script_constant_map().PAGES)
 	if args.is_empty():
 		args = PackedStringArray(Samples.FIRST + Samples.EXTRA + Samples.REST)
 	var vp: Viewport = render_target(folder)
