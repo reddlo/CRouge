@@ -94,7 +94,8 @@ static func _card(b: Core, u: T.Unit, cx: Dictionary) -> Dictionary:
 		inner_ov = overrides(b, u, u.inner, true, b.inner_power(u))
 	var card := PhraseT.card_of(u.c, ov, u.inner, inner_ov, cx)
 	var lines: Array = card["lines"]
-	return {"says": card["says"], "lines": lines, "terms": card["terms"], "n": main_number(lines)}
+	return {"says": card["says"], "lines": lines, "terms": card["terms"], "n": main_number(lines),
+		"every": str(card.get("every", ""))}            # 卡头写的「每 N 秒」：真正按时触发的那个，和正文一致
 
 
 ## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），正下方写段名和倍数。
