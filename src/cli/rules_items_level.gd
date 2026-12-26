@@ -9,8 +9,9 @@
 extends SceneTree
 
 const Battle := preload("res://src/rules/battle.gd")
-## 对面两种摆法：一排常见件（有东西可动）、两件轻的（不至于几秒就把单件打输）；哪种打出来有用都算有用
-const SOLO_FOES := [[["lengbandeng", 1], ["damenguo", 1], ["gundan", 1], ["menban", 1]], [["gundan", 0], ["menban", 0]]]
+## 对面那件什么都不做的白板；只看前 20 秒
+const IDLE := {"id": "t_idle", "name": "白板", "cells": 1, "secs": 5, "rain": "none", "tags": "", "abil": []}
+const SOLO_TICKS := 200
 const SOLO_LINES := [60, 110, 160, 220]
 
 const CatalogT := preload("res://src/rules/catalog.gd")
@@ -100,21 +101,10 @@ static func grade(texts: Array) -> String:
 	return "一般"
 
 
-## 单独挂着有没有用：架上只有这一件（1 级），对面一排常见件，几种离水值和位置各打一场；
-## 这件引出的事里有改动板面的（带 d）或者动到对面的（o 是对方的），就算有用。
+## 单独挂着有没有用（第四轮试玩改严）：架上只有这一件（1 级），对面一件什么都不做的白板，前 20 秒里
+## 这件自己引出的事有改动板面的（带 d）或者动到对面的（o 是对方的），才算有用。时机全靠别人（掉水、滚动、
+## 对方装满、被快进、破气泡、邻居放块）的，对面不动手就不会发生，一律算没用。几种离水值和位置各打一场。
 static func solo_ok(cat: RefCounted, id: String) -> bool:
-	for row in SOLO_FOES:
-		var foe := []
-		var c := 1
-		for f in row:
-			foe.append({"id": f[0], "tier": f[1], "cell": c})
-			c += int(cat.items[f[0]]["cells"])
-		if _solo_vs(cat, id, foe):
-			return true
-	return false
-
-
-static func _solo_vs(cat: RefCounted, id: String, foe: Array) -> bool:
 	var cells := int(cat.items[id]["cells"])
 	for at in [1, 4, 7]:
 		if at + cells - 1 > 9:
@@ -122,7 +112,8 @@ static func _solo_vs(cat: RefCounted, id: String, foe: Array) -> bool:
 		var me := "0:%d" % at
 		for line in SOLO_LINES:
 			var res: Dictionary = Battle.run({"cells": 9, "money": 5, "items": [{"id": id, "tier": 0, "cell": at}]},
-				{"cells": 9, "money": 5, "items": foe}, {"line": line, "log": true})
+				{"cells": 9, "money": 5, "items": [{"id": "t_idle", "cell": 1, "def": IDLE}]},
+				{"line": line, "log": true, "end_tick": SOLO_TICKS})
 			if res.has("error"):
 				continue
 			for e in res["log"]:
