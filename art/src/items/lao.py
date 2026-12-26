@@ -286,6 +286,35 @@ huodipiao = item(
     + p("M438 795L608 641L589 733L718 655L612 789L589 843Z", U),
 )
 
+# 湿透的布鞋。开场就能让人愣住。鞋头撑得又高又圆，鞋底张了嘴。
+nidexie = item(
+    "nidexie", "你的鞋", 1,
+    "M100 335L406 379L562 509L820 512L977 599L954 757L59 765Z",
+    (225, 360), (376, 376), 1040,
+    p("M49 714L943 718L991 823L954 867L498 837L64 863Z")
+    + p("M77 737L37 314L89 205L174 218L178 395Z")
+    + p("M354 426L374 251L507 237L605 560Z") + put(PIN, 464, 305, .85)
+    + p("M792 861L984 921L918 954L657 856Z"),
+    ((225, 798, -2, 251, 16), (327, 811, -2, 96, 8)),
+    put(EAR, 170, 452, .75)
+    + p("M338 447L491 350L525 392L372 490ZM437 524L554 441L593 476L471 566Z", V)
+    + p("M81 703L935 674L951 725L86 759Z", U),
+)
+
+# 旧提手。被压成一道拱的断柄。捞回来把两头翘起，勉强还能挡住。
+jiutishou = item(
+    "jiutishou", "旧提手", 1,
+    "M232 582L731 558L808 931L180 955Z",
+    (468, 91), (490, 568), 725,
+    p("M145 752L125 380Q173 34 482 34Q879 25 896 399L886 509L734 455L741 391"
+      "Q682 151 489 168Q267 195 263 428L287 657Z")
+    + p("M712 597L823 554L899 634L887 732L771 750Z")
+    + put(RIM, 836, 818, 1.25) + put(TENON, 508, 924, .99),
+    ((330, 133, -15, 188, 32), (430, 135, -8, 91, 8)),
+    put(LIP, 490, 568, 1.02)
+    + p("M101 418L286 391L294 456L107 485ZM733 585L898 645L891 713L697 622Z", U),
+)
+
 ART = (luojingshi, geqianchuan, liuliuqiu, loushao, xiguan, zaopensai, shouyaobeng,
        chaowang, naogou, tuowang, jiumingdaocao, taojinpan, pieyoushao, fupiao,
-       doudiwang, shuiche, lanhewang, liangshuigan, huodipiao)
+       doudiwang, shuiche, lanhewang, liangshuigan, huodipiao, nidexie, jiutishou)
