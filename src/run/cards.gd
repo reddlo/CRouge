@@ -129,4 +129,4 @@ static func flaw(it: Dictionary, h: Dictionary) -> Variant:
 	var f: Dictionary = SysData.db().get("flaws", {}).get(str(n), {})
 	if f.is_empty():
 		return null
-	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]))}
+	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]), {}, int(h.get("tier", 0)))}
