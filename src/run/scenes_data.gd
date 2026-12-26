@@ -127,7 +127,22 @@ static func _cast_ok(state: Dictionary, cast: Array) -> bool:
 	return RunPeople.available(state, lead)
 
 
+## when 里认得的键。pick_lines 是挑台词的（不是条件），ending 只给结局场面用。
+## 不认得的一律当不满足并报错，免得写错的条件被当成「满足」（审查二 剧情 4）。
+const WHEN_KEYS := ["day", "shelf", "flags_all", "flags_none", "flags_any", "history", "step", "free_cells_min",
+	"free_cells_max", "last_night", "quests_held", "people_here", "flaw_takers_here", "people_flaw", "debt", "away_at",
+	"pick_lines", "ending"]
+
+
 static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
+	for k in w:
+		if not WHEN_KEYS.has(str(k)):
+			push_error("场面条件里有不认得的键：%s" % k)
+			return false
+	if w.has("debt") and not debt_ok(state, w["debt"]):
+		return false
+	if w.has("away_at") and not away_at(state, str(w["away_at"])):
+		return false
 	if w.has("step") and int(state["step"]) != int(w["step"]):
 		return false
 	var free: int = RunShelf.free_cells_total(state) - (RunRules.bag_cells(state) - state["bag"].size())
@@ -157,6 +172,26 @@ static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
 		if f == "" or (str(pf[who]) != "any" and f != str(pf[who])):
 			return false
 	return true
+
+
+## debt：grown 欠着且肚里已长出欠条；any 或 true 欠着；none 或 false 没欠。
+static func debt_ok(state: Dictionary, want: Variant) -> bool:
+	var d: Variant = state.get("debt")
+	var owing := d is Dictionary
+	match str(want):
+		"grown":
+			return owing and int(d.get("iou", 0)) != 0
+		"none", "false":
+			return not owing
+	return owing
+
+
+## away_at：有一件正离开架子、在这位手里（away 记录里写了 to 的才算）。
+static func away_at(state: Dictionary, who: String) -> bool:
+	for a in state.get("away", []):
+		if str(a.get("to", a.get("back", {}).get("to", ""))) == who:
+			return true
+	return false
 
 
 static func shelf_ok(state: Dictionary, cond: Dictionary) -> bool:

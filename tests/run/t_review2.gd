@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys"]:
 		call(f)
 
 
@@ -201,3 +201,21 @@ func s11_first_run_only() -> void:
 	ok(not ids.has("day1_filler") and ids.has("day1_again"), "剧情11 第二局第一天只有又凑一回，没有凑数 %s" % str(ids.filter(func(x): return str(x).begins_with("day1"))))
 	s2["seen"] = ["day1_again"]
 	ok(not _eligible_ids(s2).has("day1_again"), "剧情11 同一局看过的不再出")
+
+
+## 剧情 4：when 里的 debt、away_at 真看局面；不认得的键当不满足。
+func s4_when_keys() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {"runs": 2})
+	s["day"] = 4
+	var sc := RunScenesData.by_id("aige_ring_grown")
+	if not sc.is_empty():
+		var lead := str(sc.get("cast", [""])[0])
+		if s["people"].has(lead):
+			s["people"][lead]["here"] = true
+		ok(not RunScenesData._ok(s, sc), "剧情4 没欠债，长了一圈不出")
+		s["debt"] = {"repay": 8, "due": 3, "iou": 0}
+		ok(not RunScenesData._ok(s, sc), "剧情4 欠着但还没长欠条，也不出")
+	ok(RunScenesData.debt_ok({"debt": {"iou": 5}}, "grown") and not RunScenesData.debt_ok({"debt": null}, "grown"), "剧情4 debt grown 看欠条")
+	ok(not RunScenesData.away_at({"away": []}, "拿着呢") and RunScenesData.away_at({"away": [{"to": "拿着呢"}]}, "拿着呢"), "剧情4 away_at 看离开架子的那件在谁手里")
+	ok(not RunScenesData._extra_ok(s, {"day": [1, 8], "no_such_key": 1}), "剧情4 不认得的条件键当不满足")
+	ok(RunScenesData._extra_ok(s, {"day": [7, 7], "pick_lines": 2}), "剧情4 pick_lines 不挡第七天主线")
