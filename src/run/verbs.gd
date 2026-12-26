@@ -2,10 +2,60 @@ class_name RunVerbs
 ## 场面、托付、招呼的后果动词（data/story/verbs.json）加契约四的 away、debt。
 ## 写手只能用这张表；不认识的动词当场报错。$x 指 bind 里绑好的物品。
 
+## 认得的键（契约七第二节、第六节）：取值 null 不查；数组是允许值；"int" "bool" "str" 查类型；对象按子键再查一层。
+## 数据里写了这里没有的键，当场 push_error 并当不满足，不许静默跳过，不许印给玩家。
+const NEED_SPEC := {
+	"money": "int", "free_cell": "int", "belly_empty": "int", "empty_belly": "int", "has": null, "here": "str",
+	"arch_free": "bool", "flag": "str", "no_flag": "str", "no_debt": "bool", "debt_payable": "bool", "has_away": null,
+	"quest_left": {"who": "str", "min": "int"},
+}
+const DO_SPEC := {
+	"gain_plank": {"id": "str", "price": "int"}, "money": "int",
+	"gain_item": {"size": "int", "tier": null, "fam": "str", "from": "str", "tonight_only": "bool", "id": "str"},
+	"lose_item": "str", "quest_in": null, "quest_give": null, "take_out": "str", "nest": {"uid": "str", "into": "str"},
+	"tier_up": "str", "dent": {"who": "str", "dent": "str", "id": "str"}, "flaw_off": {"who": "str", "to": "str"},
+	"off_tonight": "str", "switch": {"who": null, "key": "str", "v": null, "span": "str"}, "lock_inner": "str",
+	"arch": ["prop", "prop_lean", "carry"], "foe": "str", "flag": "str", "unflag": "str",
+	"person": {"who": "str", "key": "str", "v": null, "days": "int"}, "stall": {"who": "str", "mod": "str", "v": "int", "days": "int"},
+	"step": null, "help": "str", "place": {"where": "str", "d": "int"}, "fam_open": {"fam": "str", "runs": "int"},
+	"say": {"who": null, "text": "str", "aside": "str"}, "quest_double": "str", "gain_part": {"slot": "str", "from": "str"},
+	"away": {"item": "str", "days": "int", "to": "str", "back": null}, "debt": {"money": "int", "repay": "int", "days": "int"},
+	"repay": null, "recall": "str",
+	"bench": "str", "flag_ever": "str", "nails": "int", "high": "int", "plank": null, "wild": null, "heal_quest": null,
+	"fam5": "str", "deliver": null,
+}
+## 动词名单（老调用方用；和 DO_SPEC 的键一致，测试查）。
 const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
-	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt",
+	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt", "repay", "recall",
 	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver"]
+## back 里只许这几样（verbs.json 的 away）。
+const BACK := ["money", "tier_up", "dent", "gain_part", "inner"]
+
+
+static func known() -> Array:
+	return DO_SPEC.keys()
+
+
+## 一个值合不合取值说明：给 data 检查和测试用，返回空串是合。
+static func check_value(spec: Variant, v: Variant, path: String) -> String:
+	if spec == null:
+		return ""
+	if spec is Array:
+		return "" if spec.has(v) else "%s 的取值 %s 不在 %s 里" % [path, v, spec]
+	if spec is String:
+		var ok: bool = (spec == "int" and (v is int or (v is float and v == floor(v)))) or (spec == "bool" and v is bool) or (spec == "str" and v is String)
+		return "" if ok else "%s 应是 %s，写的是 %s" % [path, spec, v]
+	if spec is Dictionary:
+		if not v is Dictionary:
+			return "%s 应是对象" % path
+		for k in v:
+			if not spec.has(k):
+				return "%s 里有不认得的键 %s" % [path, k]
+			var e := check_value(spec[k], v[k], "%s.%s" % [path, k])
+			if e != "":
+				return e
+	return ""
 
 
 static func ref(bind: Dictionary, r: Variant) -> int:
@@ -67,7 +117,10 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 	for n in ch.get("need", []):
 		var k := str(n.keys()[0])
 		var v: Variant = n[k]
-		var why := _need_one(state, k, v)
+		if not NEED_SPEC.has(k):
+			push_error("场面的 need 不认得：%s" % k)
+			return "还不行"  # 不认得的当不满足（契约七）
+		var why := _need_one(state, k, v, bind)
 		if why != "":
 			return why
 	for v in ch.get("now", []):
@@ -113,8 +166,21 @@ static func holds_quest(state: Dictionary, h: Dictionary) -> bool:
 	return state["quests"].any(func(r): return int(r["uid"]) == uid)
 
 
-static func _need_one(state: Dictionary, k: String, v: Variant) -> String:
+static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary = {}) -> String:
 	match k:
+		"no_debt":
+			return "已经欠着一笔" if state.get("debt") is Dictionary else ""
+		"debt_payable":
+			var d: Variant = state.get("debt")
+			if not d is Dictionary:
+				return "眼下没欠着"
+			return "块不够还" if int(state["money"]) < int(d["repay"]) else ""
+		"has_away":
+			if str(v).begins_with("$"):
+				return "" if not RunAway.item(state, ref(bind, v)).is_empty() else "那件不在外头"
+			return "" if not state.get("away", []).is_empty() else "没有在外头的东西"
+		"quest_left":
+			return _quest_left(state, v, bind)
 		"money":
 			return "块不够" if int(state["money"]) < int(v) else ""
 		"free_cell":
@@ -127,7 +193,8 @@ static func _need_one(state: Dictionary, k: String, v: Variant) -> String:
 					return ""
 			return "架上没有合适的"
 		"here":
-			return "" if RunPeople.available(state, str(v)) else "%s不在" % v
+			var who := str(bind.get(str(v).trim_prefix("$"), "")) if str(v).begins_with("$") else str(v)
+			return "" if who != "" and RunPeople.available(state, who) else "%s这一局没来" % (who if who != "" else "收的人")
 		"arch_free":
 			return "拱上占着" if state["flags"].has("你.拱.占着") else ""
 		"flag":
@@ -135,6 +202,19 @@ static func _need_one(state: Dictionary, k: String, v: Variant) -> String:
 		"no_flag":
 			return "已经办过了" if state["flags"].has(str(v)) else ""
 	return ""
+
+
+## quest_left：$q 那件肚里的托付还剩至少 min 天（不限时的算够）。
+static func _quest_left(state: Dictionary, v: Variant, bind: Dictionary) -> String:
+	if not v is Dictionary:
+		return "还不行"
+	var uid := ref(bind, v.get("who", ""))
+	for r in state["quests"]:
+		if int(r["uid"]) == uid:
+			if int(r["due"]) <= 0 or int(r["due"]) - int(state["day"]) >= int(v.get("min", 1)):
+				return ""
+			return "日子不够了"
+	return "肚里没有托付"
 
 
 static func _into_pick(v: Variant) -> bool:
@@ -145,9 +225,8 @@ static func apply(state: Dictionary, v: Dictionary, bind: Dictionary) -> void:
 	var k := str(v.keys()[0])
 	var x: Variant = v[k]
 	pin_inner(state, bind)
-	if not KNOWN.has(k):
-		push_error("动词不认识：%s" % k)
-		state["notes"].append("（数据里有不认识的动词 %s，跳过）" % k)
+	if not DO_SPEC.has(k):
+		push_error("动词不认识：%s" % k)  # 当场报错，不印给玩家（契约七）
 		return
 	if _apply_item(state, k, x, bind):
 		return
@@ -209,7 +288,11 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			if not h4.is_empty():
 				h4["quest_double"] = true
 		"away":
-			RunAway.send(state, item_of(state, bind, x["item"]), int(x.get("days", 1)), x.get("back", {}))
+			RunAway.send(state, item_of(state, bind, x["item"]), int(x.get("days", 1)), x.get("back", []), str(x.get("to", "")), bind)
+		"recall":
+			RunAway.recall(state, ref(bind, x))
+		"repay":
+			RunAway.repay(state, ref(bind, x) if x is String else 0)
 		_:
 			return false
 	return true

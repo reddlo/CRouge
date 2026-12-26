@@ -1,10 +1,34 @@
 class_name RunLater
 ## 场面里的 later：什么时候、在哪儿看得见。到点做 do 里的动词，或者出一句 say。
-## 触发点：now、next_step、next_morning、in_days:N、day:N、night:N、stall:谁、meet:谁、delivered:N、expired:N、night8、next_run。
+## 触发点见 AFTER（冒号结尾的是前缀）。$变量（returned:$big、due_eve:$q）在排进来时就换成那件的 uid。
+
+## 认得的 after、until（契约七第六节）。数据写了别的，当场 push_error，这条不排。
+const AFTER_SPEC := ["now", "next_step", "next_morning", "in_days:", "day:", "night:", "stall:", "meet:", "delivered:", "expired:",
+	"night8", "next_run", "returned:", "debt_due", "debt_grown", "due_eve:", "rack", "morning"]
+const UNTIL_SPEC := ["once", "run_end", "next_run", "day:", ""]
+## later 一条里能写的键。
+const KEYS := ["after", "until", "say", "do"]
+
+
+static func after_ok(after: String) -> bool:
+	for a in AFTER_SPEC:
+		if (str(a).ends_with(":") and after.begins_with(a) and after.length() > str(a).length()) or after == a:
+			return true
+	return false
+
+
+static func until_ok(until: String) -> bool:
+	return UNTIL_SPEC.has(until) or (until.begins_with("day:") and until.trim_prefix("day:").is_valid_int())
 
 
 static func add(state: Dictionary, l: Dictionary, bind: Dictionary, scene_id: String) -> void:
 	var after := str(l.get("after", "now"))
+	if not after_ok(after) or not until_ok(str(l.get("until", "once"))):
+		push_error("later 的 after/until 不认得：%s / %s（%s）" % [after, l.get("until", ""), scene_id])
+		return
+	if after.contains(":$"):
+		var head := after.get_slice(":", 0)
+		after = "%s:%d" % [head, RunVerbs.ref(bind, after.get_slice(":", 1))]
 	var e := {"after": after, "until": str(l.get("until", "once")), "bind": bind.duplicate(), "scene": scene_id, "day": int(state["day"])}
 	for k in l:
 		if not ["after", "until"].has(k):
@@ -23,8 +47,16 @@ static func fire(state: Dictionary, trigger: String) -> void:
 	var day := int(state["day"])
 	var keep: Array = []
 	var due: Array = []
+	var eve: Array = []
+	if trigger == "morning":
+		for r in state.get("quests", []):
+			if int(r["due"]) > 0 and int(r["due"]) - 1 == day:
+				eve.append("due_eve:%d" % int(r["uid"]))
 	for e in state["later"]:
-		if _match(str(e["after"]), trigger, day, int(e["day"])):
+		var u := str(e.get("until", "once"))
+		if u.begins_with("day:") and day > int(u.trim_prefix("day:")):
+			continue  # 过了期限，不再出
+		if _match(str(e["after"]), trigger, day, int(e["day"])) or eve.has(str(e["after"])):
 			due.append(e)
 			if str(e["until"]) != "once" and str(e["until"]) != "" and not str(e["after"]).begins_with("in_days") and not str(e["after"]).begins_with("day:"):
 				keep.append(e)
@@ -66,6 +98,6 @@ static func _run(state: Dictionary, e: Dictionary) -> void:
 	elif d is Array:
 		for v in d:
 			RunVerbs.apply(state, v, bind)
-	for k in RunVerbs.KNOWN:
+	for k in RunVerbs.known():
 		if e.has(k) and k != "say":
 			RunVerbs.apply(state, {k: e[k]}, bind)

@@ -10,6 +10,7 @@ func run(cb: Callable) -> void:
 	for t in [
 		"t_retry_snapshot", "t_end_fallback", "t_news",
 		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
+		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet",
 	]:
 		call(t)
 
@@ -218,3 +219,118 @@ func t_deliver_dent_full() -> void:
 			said = true
 	ok.call(not said, "不留：不说添了一道")
 	s = step(s, {"do": "next"}, "痕满：走")
+
+
+## 场面局面：架上放一件 cells 格的，进 sc_id 这段场面。
+func _scene(sc_id: String, cells: int = 3, money: int = 10) -> Dictionary:
+	var s := fresh()
+	s["day"] = 4
+	s["money"] = money
+	for id in RunData.items():
+		var it: Dictionary = RunData.items()[id]
+		if int(it.get("cells", 0)) == cells and RunData.item(id).get("tag", []) is Array:
+			var h := RunShelf.new_item(s, str(id), 0)
+			if RunShelf.place_new(s, h) == "":
+				break
+	s["phase"] = "event"
+	RunEvents.start_scene(s, RunScenesData.by_id(sc_id))
+	return s
+
+
+func _says_has(s: Dictionary, text: String) -> bool:
+	for n in s.get("news", []) + s.get("says", []):
+		if str(n.get("text", "")).contains(text):
+			return true
+	return false
+
+
+## 骨架 3：need 认 no_debt、debt_payable；不认得的当不满足。
+func t_debt_need() -> void:
+	var s := fresh()
+	ok.call(RunVerbs.need_why(s, {"need": [{"no_debt": true}]}) == "", "没欠账：no_debt 满足")
+	ok.call(RunVerbs.need_why(s, {"need": [{"debt_payable": true}]}) != "", "没欠账：debt_payable 不满足")
+	s["debt"] = {"repay": 8, "due": 9, "iou": 0}
+	s["money"] = 3
+	ok.call(RunVerbs.need_why(s, {"need": [{"no_debt": true}]}) != "", "欠着：no_debt 不满足")
+	ok.call(RunVerbs.need_why(s, {"need": [{"debt_payable": true}]}) != "", "钱不够还：debt_payable 不满足")
+	s["money"] = 8
+	ok.call(RunVerbs.need_why(s, {"need": [{"debt_payable": true}]}) == "", "钱够还：debt_payable 满足")
+	ok.call(RunVerbs.need_why(s, {"need": [{"no_such_need": true}]}) != "", "不认得的 need 当不满足")
+
+
+## 骨架 3：repay true 用钱还清并收走欠条；repay $x 整件抵账。
+func t_repay() -> void:
+	var s := fresh()
+	s["day"] = 5
+	var out := RunShelf.outermost(s)
+	out["quest"] = "qiantiao_iou"
+	s["debt"] = {"repay": 8, "due": 4, "iou": int(out["uid"])}
+	s["flags"]["挨个儿.欠条长了"] = true
+	s["money"] = 10
+	RunVerbs.apply(s, {"repay": true}, {})
+	ok.call(s["debt"] == null and int(s["money"]) == 2 and str(out["quest"]) == "", "用钱还清：扣钱、债清、欠条没了")
+	ok.call(not s["flags"].has("挨个儿.欠条长了"), "还清删 flag")
+	var s2 := fresh()
+	var g := RunShelf.new_item(s2, "gundan", 0)
+	RunShelf.place_new(s2, g)
+	s2["debt"] = {"repay": 8, "due": 9, "iou": 0}
+	var m := int(s2["money"])
+	RunVerbs.apply(s2, {"repay": "$x"}, {"x": int(g["uid"])})
+	ok.call(s2["debt"] == null and int(s2["money"]) == m and RunShelf.get_item(s2, int(g["uid"])).is_empty(), "整件抵账：东西拿走、不扣钱、债清")
+
+
+## 骨架 2、剧情 8：押一晚的 back 是数组，回来时扣钱；回来那天先押着说话。
+func t_pawn_back() -> void:
+	var s := _scene("xianya_pawn")
+	var m := int(s["money"])
+	s = step(s, {"do": "choose", "i": 0}, "押：选押三晚")
+	ok.call(int(s["money"]) == m + 5 and s["away"].size() == 1, "押出去当场拿 5 块")
+	var a: Dictionary = s["away"][0]
+	ok.call(str(a.get("to", "")) == "先押着" and a["back"] is Array and not a["back"].is_empty(), "away 记下在谁那儿和 back")
+	s["day"] = int(a["back_day"])
+	s["says"] = []
+	RunAway.morning(s)
+	ok.call(int(s["money"]) == m + 5 - 6, "回来时扣 6 块")
+	ok.call(not RunShelf.get_item(s, int(a["item"]["uid"])).is_empty(), "东西回来了")
+	ok.call(_says_has(s, "在呢"), "回来那天先押着说话")
+
+
+## 骨架 2：扣不起就不回来，归先押着，设 flag。
+func t_pawn_forfeit() -> void:
+	var s := _scene("xianya_pawn")
+	s = step(s, {"do": "choose", "i": 0}, "押：选押三晚")
+	var a: Dictionary = s["away"][0]
+	s["day"] = int(a["back_day"])
+	s["money"] = 2
+	RunAway.morning(s)
+	ok.call(RunShelf.get_item(s, int(a["item"]["uid"])).is_empty() and s["away"].is_empty(), "扣不起：东西不回来")
+	ok.call(s["flags"].has("先押着.收了你的") and int(s["money"]) == 2, "扣不起：归先押着、钱不动")
+
+
+## 骨架 2：代存三晚回来添一道「站住」。
+func t_keep_dent() -> void:
+	var s := _scene("nazhe_keep")
+	s = step(s, {"do": "choose", "i": 0}, "代存：选存三晚")
+	var a: Dictionary = s["away"][0]
+	s["day"] = int(a["back_day"])
+	RunAway.morning(s)
+	var h := RunShelf.get_item(s, int(a["item"]["uid"]))
+	ok.call(not h.is_empty() and JSON.stringify(h["dents"]).contains(RunSys.dent_id("站住")), "代存回来添了「站住」：%s" % [h.get("dents", [])])
+
+
+## 契约七：recall 提早取回，back 照做。
+func t_recall() -> void:
+	var s := _scene("xianya_pawn")
+	s = step(s, {"do": "choose", "i": 0}, "押：选押三晚")
+	var uid := int(s["away"][0]["item"]["uid"])
+	var m := int(s["money"])
+	RunVerbs.apply(s, {"recall": "$k"}, {"k": uid})
+	ok.call(s["away"].is_empty() and not RunShelf.get_item(s, uid).is_empty() and int(s["money"]) == m - 6, "取回：东西回来、扣全额")
+
+
+## 契约七：不认得的动词不印给玩家。
+func t_unknown_verb_quiet() -> void:
+	var s := fresh()
+	RunVerbs.apply(s, {"no_such_verb": true}, {})
+	ok.call(s["notes"].is_empty(), "不认得的动词不往玩家看的话里写")
+	ok.call(RunVerbs.KNOWN.size() == RunVerbs.DO_SPEC.size() and RunVerbs.KNOWN.all(func(k): return RunVerbs.DO_SPEC.has(k)), "KNOWN 和 DO_SPEC 一致")
