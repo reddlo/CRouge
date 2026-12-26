@@ -1,0 +1,96 @@
+{
+  "size": [
+    3840,
+    2160
+  ],
+  "paper": "#F2EFE7",
+  "layer_order": [
+    "-sky",
+    "-water",
+    ""
+  ],
+  "fixed_plank": [
+    2076,
+    1212,
+    3680,
+    1212
+  ],
+  "scenes": {
+    "shaichang": {
+      "name": "晒场",
+      "late": false,
+      "quiet": [
+        2576,
+        1488,
+        1180,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        -16,
+        0
+      ]
+    },
+    "dangzhong": {
+      "name": "当中",
+      "late": false,
+      "quiet": [
+        2660,
+        1488,
+        1096,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        -16,
+        0
+      ]
+    },
+    "shaichang-late": {
+      "name": "晒场",
+      "late": true,
+      "quiet": [
+        2576,
+        1488,
+        1180,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        0,
+        16
+      ]
+    },
+    "dangzhong-late": {
+      "name": "当中",
+      "late": true,
+      "quiet": [
+        2660,
+        1488,
+        1096,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        0,
+        16
+      ]
+    }
+  }
+}
