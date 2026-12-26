@@ -109,6 +109,8 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 
 补充：物品卡片（架上、背囊、摊上的货、战利品）都带 `partners`（能和它合的 uid 数组，没有就空数组），界面不自己判断同名同档。`preview` 的 `cards` 每行加 `where`：`shelf` 或 `bag`；只动背囊的合档也要给出合出来那件的 `after`（按它在背囊里的静态卡算）。
 
+补充：物品卡片的 `patched.mouth`、`patched.lining`、`patched.bottom` 是 `{name,text}` 或 null，`belly` 是 `{name,text,kind}` 或 null（kind：套、托付、攒），`text` 写它现在给这件带来什么，用引擎同一个出口的说法。没有上架的卡（摊上的货、背囊、战利品、对手缺格的）一律走 `Phrase.card_of`，说法和 `terms` 跟架上的实算卡一致，不许再用物品表里手写的 `text`。
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。
