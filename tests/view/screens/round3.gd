@@ -7,7 +7,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t13"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -52,8 +52,18 @@ func t3() -> void:
 		var z: Dictionary = page.zone("own%d" % int(c.uid))
 		var x: float = Shelf.FIRST+(int(c.cell)-1)*rack.pitch
 		check(not z.is_empty() and absf(z.rect.position.x-x) < 3,"我的 %s 和对面不在同一套格子上" % c.name)
-	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["6","7"])
-	check(numbers.size() >= 2,"对面空着的第 6、7 格没标格号")
+	var numbers := page.audit.filter(func(e: Dictionary) -> bool: return e.rect.position.y < 760 and str(e.text) in ["1","2","3","4","5","6","7"])
+	check(numbers.size() >= 7,"对面的格号没标全")
+	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains(".0")),"格号写成了小数")
+	for e: Dictionary in numbers:
+		check(e.rect.end.y <= 298+28,"格号压在物品上 %s" % [e.rect])
+	# 对面板材条的三段分界和下面架子的格子分界严丝合缝；「我的」那条不再单画
+	var split: Array = rack.edges()
+	var bars: Array = page.get("plank_rects")
+	check(bars.size() == 3,"对面板材条不是三段")
+	for i: int in bars.size():
+		check(absf(bars[i].position.x-(split[i]+3)) < 1 and absf(bars[i].end.x-(split[i+1]-3)) < 1,"第 %d 段板材条和格子分界对不上 %s %s" % [i+1,bars[i],split])
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "我的" and e.rect.position.y < 760),"「我的」板材条还在")
 	# 指到我的第 1 格滚蛋，框出对面第 1 格的大木盆；指到大木盆（三格，开口在中间第 2 格），框出我第 2 格的钟。
 	page.point_at(page.zone("own1").rect.get_center())
 	await redraw(page)
@@ -243,4 +253,27 @@ func t9() -> void:
 	page.show_view(v)
 	await redraw(page)
 	check(page.focus_id == "own1" and page.message.contains("拖进大件肚里"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
+	page.free()
+
+## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
+func t13() -> void:
+	var v: Dictionary = Samples.data("pick")
+	var preview := func(action: Dictionary) -> Dictionary:
+		if int(action.get("i",-1)) == 1:
+			return {"ok":false,"error":"肚里已经套着东西","cards":[],"drops":[],"money":0}
+		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
+			"now":{"lines":[{"on":"每 3 秒","do":"落圆块 9","to":"我近段 ×1","limit":""}],"n":9},
+			"after":{"lines":[{"on":"每 3 秒","do":"落圆块 12","to":"我近段 ×1","limit":""}],"n":12}}]}
+	v["preview"] = preview
+	var page := await open(v)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	drawn = drawn.replace(" ","")
+	check(drawn.contains("放进去：") and drawn.contains("落圆块12"),"指到能塞的那件没写放进去会怎样")
+	var z: Dictionary = page.zone("pick1")
+	check(not z.is_empty() and z.why == "肚里已经套着东西" and drawn.contains("肚里已经套着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	page.trigger("pick1")
+	await redraw(page)
+	check(sent.is_empty() and page.message.contains("肚里已经套着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
