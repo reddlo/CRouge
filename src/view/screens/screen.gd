@@ -413,6 +413,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func point_at(pos: Vector2) -> void:
+	if keyboard:
+		common.close_slot()
 	pointer = pos
 	keyboard = false
 	if not pressed.is_empty() and pressed.lift and pointer.distance_to(origin) >= 9 and not dragged:
@@ -461,6 +463,12 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
+	if code in [KEY_I,KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
+		if common.read_slot(-1 if code == KEY_BRACKETLEFT else 1):
+			queue_redraw()
+			return true
+		return false
+	common.close_slot()
 	match code:
 		KEY_ESCAPE:
 			back()

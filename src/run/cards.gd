@@ -18,7 +18,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"uid": int(h.get("uid", 0)), "id": it["id"], "name": it["name"], "cells": int(it["cells"]),
 		"cell": int(h.get("cell", 0)), "tier": tier, "tier_name": TIER_NAMES[tier],
 		"tags": _tags(it, h), "secs": int(it["secs"]), "fam": str(it.get("fam", "")),
-		"lines": lines(it, tier, h), "day_line": Day.card_line(str(it["id"]), tier),
+		"flaw": flaw(it, h), "lines": lines(it, tier, h), "day_line": Day.card_line(str(it["id"]), tier),
 		"star": null, "flavor": str(it.get("flavor", "")),
 		"belly": belly(h), "dents": dents(h), "patched": patched(h),
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
@@ -177,3 +177,14 @@ static func _target(act: Dictionary) -> String:
 static func _cn_num(n: int) -> String:
 	var cn := ["", "一", "二", "三", "四", "五", "六"]
 	return cn[n] if n < cn.size() else str(n)
+
+
+## 毛病（契约四 2.3）：{n,name,clause,off}，卸掉了或没有是 null。
+static func flaw(it: Dictionary, h: Dictionary) -> Variant:
+	var n := int(it.get("flaw", 0)) if str(it.get("flaw", "")).is_valid_int() else 0
+	if n <= 0 or bool(h.get("flaw_off", false)):
+		return null
+	var f: Dictionary = SysData.db().get("flaws", {}).get(str(n), {})
+	if f.is_empty():
+		return null
+	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]))}

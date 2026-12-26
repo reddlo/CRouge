@@ -1,16 +1,17 @@
-"""提手八档成图、混排和任务栏明暗两底的原大检查。"""
+"""斜板入水。八档独立 PNG 及 ICO 专用的 24 像素档，逐档检查成图与深浅底校样。"""
 
 from functools import lru_cache
 from io import BytesIO
 from random import Random
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageColor
 
-from plates import B, K, OUT, P, STYLE, U, V
+from plates import B, K, OUT, P, R, STYLE, U, V
 from audit import SRC, expect, master, pair
 from shelf import PROOF, WIDTH, display
-from badge import mark
+from polls import sample
+from tilt import mark
 from windows_ico import assemble, frames
 
 SIZES = (1024, 512, 256, 128, 64, 48, 32, 16)
@@ -24,57 +25,80 @@ def name(n):
     return f"handle-{n}"
 
 
+def thickness(im):
+    # 在板的一段实心处沿法线走六遍。用纸和墨的绿通道折算抗锯齿边缘的覆盖率。
+    n, steps = im.width, 64
+    light, dark = (ImageColor.getrgb(c)[1] for c in (P, K))
+    spans = []
+    for along in (.38, .46, .52, .56, .62, .68):
+        x, y = 11.8 + 16.56 * along, 16.63 - 12.3 * along
+        ink = 0
+        for step in range(-6 * steps, 6 * steps):
+            a, b = x + .596 * step / steps, y + .803 * step / steps
+            channel = im.getpixel((int(a * n/32), int(b * n/32)))[1]
+            ink += (light - channel) / (light - dark)
+        spans.append(ink / steps / 32)
+    return min(spans)
+
+
 def profile(im):
-    # 绿通道可以分开缠布与水。左下方有唯一一只封闭的孔，右扣的缺口和拱腹同外界相通。
     n = im.width
-    ink = im.getchannel("G").point(lambda green: 255 if green < 140 else 0)
-    left, top, right, bottom = ink.getbbox()
-    expect(min(left, top, n - right, n - bottom) >= 1, "图标贴边")
-    expect(0.87 * n <= right - left <= 0.93 * n, "提手占比错误")
-    if n < 64:
-        weight = sum(255 - im.getpixel((x, n // 2))[0] for x in range(n)) / 231
-        expect(0.87 * n <= bottom - top <= 0.93 * n, "小号过矮或过高")
-        expect(0.31 <= weight / n <= 0.35, "小号拱带中段太细或太粗")
-    else:
-        grip = im.crop((0, 0, n, n // 2))
-        colors = {c[:3] for _, c in grip.getcolors(n * n)}
-        expect({ImageColor.getrgb(U), ImageColor.getrgb(V)} <= colors, "握片少了一圈缠布")
-        expect(im.getpixel((n // 2, n - 2))[:3] == ImageColor.getrgb(B), "图标底部缺水")
-    solid = ink.copy()
-    start = next(row for row in range(top, bottom) if solid.getpixel((left, row)))
-    ImageDraw.floodfill(solid, (left, start), 0)
-    expect(solid.getbbox() is None, "墨版断开，提手或扣耳脱落")
-    ImageDraw.floodfill(ink, (0, 0), 127)
-    expect(ink.getpixel((n // 2, n // 2)) == 127, "拱腹堵住了")
-    eye = ink.point(lambda p: 255 if p == 0 else 0)
-    holes = eye.getbbox()
-    expect(holes and holes[2] < n * 0.36 and holes[1] > n * 0.66, "左扣眼消失或右扣闭合")
-    x, y, _, _ = holes
-    ImageDraw.floodfill(eye, (x, next(j for j in range(y, n) if eye.getpixel((x, j)))), 0)
-    expect(eye.getbbox() is None, "闭孔不止一个")
-    for col in range(int(n * 0.73), int(n * 0.93)):
-        rows = [j for j in range(int(n * 0.6), n) if ink.getpixel((col, j)) == 255]
-        if any(b - a > 1 for a, b in zip(rows, rows[1:])):
-            return right - left, bottom - top
-    raise ValueError(f"{n} 的右钩不再回折")
+    expect(im.size == (n, n) and im.mode == "RGBA", "尺寸或通道错误")
+    edge = (0, n - 1)
+    expect(all(im.getpixel((x, y))[3] < 128 for x in edge for y in edge), f"{n} 未切角")
+    expect(all(im.getpixel(xy)[3] == 255 for i in edge for xy in ((n//2, i), (i, n//2))), "边缘漏底")
+    frequency = {col[:3]: count for count, col in im.getcolors(n*n) if col[3] == 255}
+    expected = [(24, 8, K), (16.2, 19, K), (10, 19.5, B), (28, 28, B), (3, 4, P)]
+    for x, y, color in expected:
+        pos = int(x * n / 32), int(y * n / 32)
+        expect(im.getpixel(pos) == ImageColor.getrgb(color) + (255,), f"{n} 取色异常 {pos}")
+    blue = frequency.get(ImageColor.getrgb(B), 0) / n**2
+    expect(blue >= .25, f"{n} 纯蓝只占 {blue:.1%}")
+    for color, threshold in ((U, 128), (V, 128), (R, 256)):
+        expect((ImageColor.getrgb(color) in frequency) == (n >= threshold), f"{n} 显色错误 {color}")
+    if n <= 32:
+        span = thickness(im)
+        expect(span >= .2, f"{n} 板厚不足画宽两成")
+        return f"纯水蓝 {blue:.1%}  板身六处最小厚度 {span:.1%}"
+    return f"纯水蓝 {blue:.1%}"
+
+
+def layer_test(n):
+    root = ET.parse(SRC / (name(n) + ".svg")).getroot()
+
+    def values(key):
+        return [e.get(key) for e in root.iter() if e.get(key)]
+
+    palette = {K, P, B}
+    if n >= 128:
+        palette.update((U, V))
+    if n >= 256:
+        palette.add(R)
+    expect(set(values("fill")) == palette, f"{n} 用色不符")
+    expect(not values("aria-label") and not any(e.tag.endswith("}text") for e in root.iter()), "图标混入文字")
+    expect(values("data-notch") == (["1", "2", "3"] if n >= 48 else []), f"{n} 刻度不符")
+    expect(values("data-grip") == (["worn"] if n >= 128 else []), f"{n} 握片不符")
+    expect(values("data-lug") == (["closed", "open"] if n >= 128 else []), f"{n} 扣耳不符")
+    for part, threshold in (("water", 16), ("slant", 16), ("bucket", 16), ("handle", 128),
+                            ("strike", 256), ("splash", 256)):
+        expect(values("data-part").count(part) == int(n >= threshold), f"{n} 缺少或多出 {part}")
+    expect(values("fill").count(R) == int(n >= 256), "响橙只能点在一格上")
 
 
 def verify_icons():
-    master([name(n) for n in SIZES], {})
-    for n in SIZES:
-        doc = ET.parse(SRC / (name(n) + ".svg")).getroot()
-        palette = {K, P} if n < 64 else {K, P, U, V, B}
-        expect({e.get("fill") for e in doc.iter() if e.get("fill")} == palette, f"{n} 图标用色不符")
-        expect(not any(e.get("aria-label") or e.get("data-knife") for e in doc.iter()), "图标混入文字或刻痕")
-        expect([e.get("data-lug") for e in doc.iter() if e.get("data-lug")] == ["closed", "open"], "扣耳不全")
-        with Image.open(OUT / (name(n) + ".png")) as png:
-            expect(png.size == (n, n) and png.getextrema()[3] == (255, 255), "图标尺寸或纸底不符")
-            w, h = profile(png)
-        print(f"{name(n)}  提手 {w}×{h}  左孔闭、右钩开、拱腹通")
+    sizes = (*SIZES, 24)
+    cues = {name(n): (n*39//100, n//2, n*56//100, n*59//100) for n in sizes if n >= 256}
+    master([name(n) for n in sizes], cues, {name(24): PROOF})
     pack = frames()
-    with Image.open(BytesIO(pack[24])) as small:
-        profile(small)
-    print("ICO 目录与实图一致", *pack)
+    for n in sorted(sizes):
+        layer_test(n)
+        with Image.open(BytesIO(pack[n]) if n in pack else OUT / (name(n) + ".png")) as png:
+            expect(png.size == (n, n), f"{n} 图标尺寸不符")
+            print(name(n), profile(png))
+            if n == 32:
+                with Image.open(PROOF / "draft-3.png") as voted:
+                    expect(png.tobytes() == voted.tobytes(), "32 像素与投票选定的第三款不同")
+    print("ICO 目录与各档原图一致", *pack)
 
 
 @lru_cache(None)
@@ -87,7 +111,9 @@ def other(key):
 def tile(key, n):
     if key is None:
         with Image.open(OUT / (name(n) + ".png")) as png:
-            return png.convert("RGB")
+            tile_image = Image.new("RGBA", png.size, P)
+            tile_image.alpha_composite(png)
+            return tile_image.convert("RGB")
     alpha = other(key).copy()
     scale = round(n * 0.85)
     alpha.thumbnail((scale, scale), Image.Resampling.LANCZOS)
@@ -119,19 +145,19 @@ def compare_marks():
 
 
 def taskbars():
-    sheet = Image.new("RGB", (822, 368), K)
-    sheet.paste(P, (0, 184, 822, 368))
-    with Image.open(BytesIO(frames()[24])) as small:
-        for y in (92, 276):
-            for n, x in ((128, 115), (64, 298), (48, 436), (32, 560), (24, 668), (16, 766)):
-                im = small if n == 24 else tile(None, n)
-                sheet.paste(im, (x - n // 2, y - n // 2))
-    sheet.save(PROOF / "taskbars.png")
+    icons = {}
+    for n, blob in frames().items():
+        with Image.open(BytesIO(blob)) as png:
+            icons[n] = png.copy()
+    sample([icons[n] for n in (128, 64, 48, 32, 24, 16)], 44).save(PROOF / "taskbars.png")
+    sample([icons[n] for n in (16, 24, 32, 48)]).save(PROOF / "finished-small.png")
+    sample([icons[n] for n in (64, 128, 256)]).save(PROOF / "finished-large.png")
 
 
 def icons():
     for n in SIZES:
         pair(name(n), mark(n))
+    pair(name(24), mark(24), PROOF)
     assemble()
     verify_icons()
     compare_marks()

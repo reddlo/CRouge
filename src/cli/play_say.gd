@@ -89,7 +89,7 @@ static func view_text(v: Dictionary) -> String:
 ## 战斗：自己跑一遍引擎拿日志（和界面一样，同一个入口），逐条说人话。
 static func battle_story(body: Dictionary) -> Array:
 	var res := RunBattle.run(body["me"], body["foe"], body["opts"])
-	var names := [_names(body["me"]), _names(body["foe"])]
+	var names := [LogRead.names_of(res.get("log", []))]  # 引擎给的名字，板材写「0:板1」也认得
 	var out: Array = ["开打。离水线 %d%s。" % [int(body["opts"]["line"]), "，板上钉着 %d 根钉" % int(body["opts"]["nails"]) if int(body["opts"]["nails"]) > 0 else ""]]
 	var last_t := -1
 	var shown := 0
@@ -121,9 +121,9 @@ static func _sec(t: int) -> String:
 
 static func who(s: String, names: Array) -> String:
 	if s.contains(":"):
-		var p := s.split(":")
-		var side := int(p[0])
-		return ("你的" if side == 0 else "对面的") + str(names[side].get(int(p[1]), "?"))
+		var info: Dictionary = names[0].get(s, {})
+		var side := int(s.substr(0, 1))
+		return ("你的" if side == 0 else "对面的") + str(info.get("name", "那件"))
 	match s:
 		"钱":
 			return "没花的钱"

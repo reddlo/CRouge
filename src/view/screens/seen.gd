@@ -85,7 +85,11 @@ func catalog() -> void:
 	for i: int in families.size():
 		var r := Rect2(463+i*step,80,step-11,82)
 		slab(r,GREEN if i == fam else INK,-4)
-		words(r,families[i],33,PAPER,true,1)
+		var start: float = r.get_center().x
+		if mark("families",families[i],Rect2(start-51,95,48,48),true):
+			words(Rect2(start-1,80,55,82),families[i],32,PAPER,true,1)
+		else:
+			words(r,families[i],33,PAPER,true,1)
 		target("family%d" % i,r)
 	for i: int in 3:
 		beam(Rect2(459,201+234*i,1394,20))

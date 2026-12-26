@@ -143,7 +143,7 @@ static func turns(log: Array) -> Array:
 		var side := "你的" if who.begins_with("0:") else ("对面的" if who.begins_with("1:") else "")
 		var head := str(tp.get("head_name", ""))
 		var by := "（%s响了）" % head if head != "" and head != str(tp["name"]) else ""
-		out.append({"t": int(tp["t"]), "sec": tp["sec"], "who": str(tp["name"]), "side": side, "k": str(tp["k"]), "how": str(tp["how"]),
+		out.append({"ref": who, "head_ref": str(tp.get("head", "")), "t": int(tp["t"]), "sec": tp["sec"], "who": str(tp["name"]), "side": side, "k": str(tp["k"]), "how": str(tp["how"]),
 			"from": int(tp["from"]), "to": int(tp["to"]),
 			"text": "第 %.1f 秒，%s%s%s%s，压力差从 %d 到 %d" % [tp["sec"], side, tp["name"], by, _verb(tp), int(tp["from"]), int(tp["to"])]})
 	return out

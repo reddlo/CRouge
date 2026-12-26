@@ -5,19 +5,17 @@ from struct import pack, unpack_from
 
 from PIL import Image
 
-from plates import OUT, press
-from audit import SRC, expect
+from plates import OUT
+from audit import expect
+from shelf import PROOF
 
 ICON = OUT / "handle.ico"
 WINDOWS = (16, 24, 32, 48, 64, 128, 256)
 
 
 def payload(n):
-    if n != 24:
-        return (OUT / f"handle-{n}.png").read_bytes()
-    buffer = BytesIO()
-    press.raster((SRC / "handle-32.svg").read_text("utf8"), 24).save(buffer, "PNG")
-    return buffer.getvalue()
+    # 24 的水面对齐第 16 行，独立栅格化后随校样保存，不增加对外交付文件名。
+    return ((PROOF if n == 24 else OUT) / f"handle-{n}.png").read_bytes()
 
 
 def assemble():

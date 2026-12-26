@@ -21,7 +21,8 @@ const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","n
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
-	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale"]
+	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
+	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -45,8 +46,12 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").call("page",n)
+	if n.begins_with("bond") or n.begins_with("dent-") or n.begins_with("quest") or n in ["flaw","marks"]:
+		return second(n)
 	if n.begins_with("actual") or n.begins_with("diff-"):
 		return live_data(n)
+	if n == "rack-eight":
+		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
 	if n in ["event-aside","event-line"]:
@@ -86,6 +91,53 @@ static func data(n: String) -> Dictionary:
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
+
+static func second(n: String) -> Dictionary:
+	if n.begins_with("bond"):
+		var night: Dictionary = data("night")
+		night.can.append("acquaint")
+		night.body.acquaint = []
+		var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
+		for i: int in 2:
+			var a: Dictionary = night.shelf.items[i]
+			var b: Dictionary = night.shelf.items[i+1]
+			night.body.acquaint.append({"i":i,"a":a.uid,"b":b.uid,"names":[a.name,b.name],"dent":records[-2+i]})
+		return night
+	if n.begins_with("dent-"):
+		return dent_pick()
+	if n in ["flaw","marks"]:
+		var shop: Dictionary = data("shop-dao")
+		shop.top.money = 12
+		shop.body.service.strip_flaw = {"price":6,"ok":true,"why":""}
+		var flaw := {"n":1,"name":"一锤子买卖","clause":"每场只响一次","off":"卸掉以后，接满都响，每次出五成。"}
+		shop.shelf.items[1].flaw = flaw
+		shop.body.goods[2].card.flaw = flaw
+		for i: int in 3:
+			shop.shelf.items[i].mouth_state = ["糊","盖","敞"][i]
+		return shop
+	var place: Dictionary = data("map")
+	place.quests = [{"uid":1,"want":"隔代","from":"一堆","name":"十八粒的口袋","nights_left":2,
+		"text":"每块散成三份，近、中、梢各一份。","gain":"9 块，留一道「带小」","ready":true}]
+	var route: Dictionary = place.body.options[1]
+	route.merge({"kind":"事","name":"送十八粒的口袋","who":"隔代","line":"隔代在等它的十八粒的口袋。","reward":"交出托付"},true)
+	if n == "quest-more":
+		place.quests.append({"uid":3,"want":"响得很","from":"一肚子","name":"一包长钉","nights_left":0,
+			"text":"一响就惊动两边。","gain":"11 块，留一道「挨数」","ready":true})
+	if n == "quest-bag":
+		place.quests[0].want = "挨个儿"
+		place.bag.items = [place.shelf.items.pop_front()]
+		place.bag.items[0].cell = 0
+	return place
+
+static func dent_pick() -> Dictionary:
+	var scene: Dictionary = data("pick")
+	var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
+	scene.shelf.items[0].dents = [records[0],records[1],records[3]]
+	scene.body = {"ask":"滚蛋的痕满了。半块旧门槛要留「沿」，挑一道换掉，或者不留。","kind":"dent","options":[],"skip":false}
+	for d: Dictionary in scene.shelf.items[0].dents:
+		scene.body.options.append({"i":scene.body.options.size(),"uid":0,"id":d.id,"name":d.name,"ok":true,"why":""})
+	scene.body.options.append({"i":3,"uid":0,"id":"skip","name":"不留","ok":true,"why":""})
+	return scene
 
 static func live_data(n: String) -> Dictionary:
 	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-good-full":"shop-long","diff-lining":"dao","diff-mouth":"swap","diff-twin":"dents"}.get(n,"nest")
@@ -139,9 +191,19 @@ static func leverage(n: String) -> Dictionary:
 		money.top.arms = [2,2,2]
 	return money
 
+static func eighth() -> Dictionary:
+	var v: Dictionary = data("rack")
+	var foes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/foes/d8.json"))
+	with_trick(v,foes[2])
+	v.top.money_pressure = 40
+	v.top.money = 10
+	v.body.foe.origin = "住户。最低处那一家。"
+	v.body.warn = ["他第 3 秒左右头一次响","他有四件会滚的","板上钉着 4 根钉：先崩钉子，再压板"]
+	return v
+
 static func tricks() -> Array:
 	var rows: Array = []
-	for day: int in range(3,7):
+	for day: int in range(1,9):
 		var file: String = "res://data/foes/d%d.json" % day
 		var people: Array = JSON.parse_string(FileAccess.get_file_as_string(file))
 		for foe: Dictionary in people:
@@ -176,6 +238,8 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n == "rack-eight":
+		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
 	if n in ["event-aside","event-line"]:
@@ -385,6 +449,18 @@ static func actions(n: String) -> Array:
 
 static func other_actions(n: String) -> Array:
 	match n:
+		"bond-detail":
+			return ["bond"]
+		"bond-next":
+			return ["bond","pair_next"]
+		"quest":
+			return ["quests"]
+		"quest-more":
+			return ["quests","quest_next"]
+		"flaw":
+			return ["service","unflaw"]
+		"dent-pass":
+			return ["@pick3"]
 		"seam":
 			return ["good4","@cell3"]
 		"aim":

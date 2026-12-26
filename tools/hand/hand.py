@@ -97,7 +97,7 @@ def serve(name: str, seed: str) -> None:
         si = win32process.STARTUPINFO()
         si.lpDesktop = desk_name
         proc, thread, pid, _ = win32process.CreateProcess(
-            None, subprocess.list2cmdline([str(a) for a in args]), None, None, False, 0x08000000, env, str(HERE), si)
+            None, subprocess.list2cmdline([str(a) for a in args]), None, None, False, 0x08000000 | 0x00004000, env, str(HERE), si)
         thread.Close()
         (h / "state.json").write_text(json.dumps({"port": port, "pid": pid, "daemon": os.getpid()}), encoding="utf-8")
         user = ctypes.WinDLL("user32")
@@ -129,13 +129,16 @@ def serve(name: str, seed: str) -> None:
 
 def start(name: str, seed: str) -> int:
     if not alive(name):
-        flags = 0x00000008 | 0x00000200 | 0x08000000  # 脱离、单独进程组、不开窗口
+        flags = 0x00000008 | 0x00000200 | 0x08000000 | 0x00004000  # 脱离、单独进程组、不开窗口、低优先级
         subprocess.Popen([sys.executable, str(Path(__file__)), "_serve", name, seed], cwd=HERE,
                          creationflags=flags, close_fds=True)
         end = time.monotonic() + 90
         while not alive(name):
             if time.monotonic() > end:
-                log_error(name, "九十秒没开起来，见 game.log")
+                pid = state(name).get("pid")
+                if pid:
+                    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+                log_error(name, "九十秒没开起来，见 game.log；已关掉进程")
                 print("游戏没开起来，请告诉主持人。")
                 return 1
             time.sleep(0.5)

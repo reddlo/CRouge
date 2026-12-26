@@ -73,7 +73,7 @@ class Gates:
 
 
 def sh(args: list, cwd: Path, timeout: int = 600, check: bool = True) -> subprocess.CompletedProcess:
-    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True,
+    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS,
                        encoding="utf-8", errors="replace", timeout=timeout)
     if check and r.returncode != 0:
         raise RuntimeError(f"命令失败（{r.returncode}）：{' '.join(str(a) for a in args)}\n{(r.stdout + r.stderr)[-3000:]}")
