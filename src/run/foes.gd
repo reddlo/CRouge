@@ -103,7 +103,7 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 	var path := "res://data/foes/d%d.json" % day
 	if not FileAccess.file_exists(path):
 		return {}
-	var sets: Variant = RunData.read_json(path, [])
+	var sets: Variant = RunData.cached_json(path, [])
 	if not sets is Array:
 		return {}
 	var hist: Array = state.get("history", [])
@@ -141,12 +141,12 @@ static func missing_items() -> Array:
 	for d in range(1, 9):
 		var path := "res://data/foes/d%d.json" % d
 		if FileAccess.file_exists(path):
-			for x in RunData.read_json(path, []):
+			for x in RunData.cached_json(path, []):
 				for u in x.get("items", []):
 					if not RunData.items().has(str(u.get("id", ""))):
 						out.append("%s：%s" % [x.get("id", "d%d" % d), u.get("id", "")])
 	if FileAccess.file_exists("res://data/foes/wild.json"):
-		for w in RunData.read_json("res://data/foes/wild.json", []):
+		for w in RunData.cached_json("res://data/foes/wild.json", []):
 			for day in w.get("by_day", {}):
 				for u in w["by_day"][day]:
 					if not RunData.items().has(str(u.get("id", ""))):
@@ -211,7 +211,7 @@ static func pick_wild(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	var path := "res://data/foes/wild.json"
 	if FileAccess.file_exists(path):
-		var all: Variant = RunData.read_json(path, [])
+		var all: Variant = RunData.cached_json(path, [])
 		if all is Array:
 			var ok: Array = (all as Array).filter(func(w): return w.get("by_day", {}).has(str(day)) and _items_known(w["by_day"][str(day)]))
 			if not ok.is_empty():
