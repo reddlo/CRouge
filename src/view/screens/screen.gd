@@ -38,6 +38,7 @@ func show_view(data: Dictionary) -> void:
 	if not data.get("body",{}) is Dictionary or not data.get("top",{}) is Dictionary:
 		push_error("%s: view.body 和 view.top 必须是字典" % scene_file_path)
 		return
+	_reset_zones()
 	view = data
 	body = data.get("body",{})
 	top = data.get("top",{})
@@ -83,7 +84,7 @@ func show_error(why: String) -> void:
 	queue_redraw()
 
 func can(action: String) -> bool:
-	return allowed.is_empty() or allowed.has(action)
+	return not view.has("can") or allowed.has(action)
 
 func send(action: Dictionary) -> void:
 	held = {}
@@ -120,7 +121,7 @@ func _draw() -> void:
 		plate.hide()
 	if message != "" and held.is_empty():
 		slab(Rect2(364,652,1192,100),INK,-5)
-		words(Rect2(390,655,1140,90),message,32,PAPER,true,1,2)
+		words(Rect2(390,655,1140,90),message,32,PAPER,false,1,2)
 	if turn > 0:
 		var h: float = (size.y+320)*turn
 		beam(Rect2(-margin.x,-margin.y-230,size.x,h),-210)
@@ -174,7 +175,7 @@ func draw_guide() -> void:
 		r = Rect2(r.position.x,449,r.size.x,43)
 	elif guide.get("point","") == "quests":
 		r = Rect2(994,571,590,32)
-	var skip: Rect2 = plate.attach(r,guide.text,margin,large)
+	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
 	_accent = id if not z.is_empty() else main_id
 

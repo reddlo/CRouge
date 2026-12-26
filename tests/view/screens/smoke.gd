@@ -3,7 +3,14 @@ const Screen := preload("res://src/view/screens/screen.gd")
 
 const Samples := preload("res://tests/view/screens/samples.gd")
 
+var glyphs := FontFile.new()
+var coverage: Dictionary = {}
+
 func _initialize() -> void:
+	if glyphs.load_dynamic_font("res://assets/font/CRougeCut.ttf") != OK:
+		printerr("无法打开标题字库")
+		quit(1)
+		return
 	run.call_deferred()
 
 func render_target(folder: String) -> Viewport:
@@ -75,12 +82,19 @@ func inspect_layout(n: String, page: Screen) -> int:
 		labels.append_array(page.plate.audit)
 	for i: int in labels.size():
 		var a: Dictionary = labels[i]
+		if a.cut:
+			for ch: String in a.text:
+				if not coverage.has(ch):
+					coverage[ch] = glyphs.has_char(ch.unicode_at(0))
+				if not coverage[ch]:
+					print(n," 刻字缺字 ",ch," / ",a.text)
+					bad += 1
 		if not bounds.encloses(a.rect) or not a.box.grow(1).encloses(a.rect):
 			print(n," 超出 ",a.text,"  ",a.rect,"  限 ",a.box)
 			bad += 1
 		for j: int in i:
 			var b: Dictionary = labels[j]
-			if a.layer == b.layer and a.rect.intersects(b.rect):
+			if (a.layer == b.layer or a.layer == 4) and a.rect.intersects(b.rect):
 				print(n," 重叠 ",a.text," / ",b.text)
 				bad += 1
 	return bad

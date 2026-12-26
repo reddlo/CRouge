@@ -47,6 +47,8 @@ func activate(z: Dictionary) -> void:
 			open_panel("tonight")
 		"merge":
 			send({"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()})
+		"exchange":
+			send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
 		"nest":
 			send({"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)})
 		_:
@@ -103,7 +105,10 @@ func drop(z: Dictionary) -> void:
 func compare(card: Dictionary, other: Dictionary) -> void:
 	var merge: bool = rack.twin(card,other) and can("merge")
 	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
-		show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+		if can("move") and int(other.cell) > 0:
+			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
+		else:
+			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks.clear()
@@ -115,7 +120,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 func paint_overlay() -> void:
 	match overlay:
 		"tonight":
-			preview(top.get("tonight",{}))
+			preview(body.get("foe",top.get("tonight",{})))
 		"merge","nest":
 			compare_panel()
 		"info":
@@ -154,7 +159,7 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		var c: Dictionary = cards[i]
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
 		item(c,rect.grow(-8),false,area.position.y+17)
-		target(prefix+str(int(c.uid)),rect,{},"",c)
+		target(prefix+str(i),rect,{},"",c)
 
 func compare_panel() -> void:
 	slab(Rect2(262,113,1396,848),PAPER)
@@ -170,8 +175,13 @@ func compare_panel() -> void:
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
 			button("dent%d" % i,Rect2(358+203*i,690,184,70),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
-	button("back",Rect2(417,801,460,98),"算了")
-	button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
+	if can("move") and int(pair[1].cell) > 0:
+		button("back",Rect2(350,801,355,98),"算了")
+		button("exchange",Rect2(769,801,355,98),"互换位置")
+		button(overlay,Rect2(1188,801,355,98),"合起来" if merging else "套进去",{},true)
+	else:
+		button("back",Rect2(417,801,460,98),"算了")
+		button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
 
 func detail(c: Dictionary, area: Rect2) -> void:
 	if common.place(c,area,true,layer) != null:

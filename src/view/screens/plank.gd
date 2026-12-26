@@ -44,15 +44,16 @@ func segment(n: int) -> String:
 func surface(seg: int) -> void:
 	var x: float = 61+(seg-1)*600
 	var r := Rect2(x,550,589,75)
-	var name_text: String = segment(seg)
+	var mats := PackedStringArray()
 	for b: Dictionary in body.laid:
 		if int(b.seg) == seg:
-			name_text += "  "+str(b.get("name",b.id))
+			mats.append(str(b.get("name",b.id)))
 	var op: Dictionary = body.options[selected]
 	var preview: bool = int(op.seg) == seg
 	slab(r,GREEN if preview else INK,-4)
 	for cut: int in 3:
 		shape([1,53,48,0,56,9,22,52],PAPER,Vector2(x+22+cut*46,557))
-	if preview:
-		name_text += " → "+op.name
-	words(Rect2(x+170,552,407,70),name_text,30,PAPER,true,1)
+	var name_text: String = segment(seg)+(" → "+op.name if preview else "")
+	if not mats.is_empty():
+		name_text += "\n"+"、".join(mats)
+	words(Rect2(x+170,552,407,70),name_text,30,PAPER,true,1,2)

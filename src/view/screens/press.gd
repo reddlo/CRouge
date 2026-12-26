@@ -9,15 +9,17 @@ const PLUM := Color("594469")
 const BASE := Color("f2efe7")
 const TIERS := ["薄", "厚", "实", "沉"]
 const PEOPLE := {"一堆":"heap", "倒倒":"dangling", "垫子":"wedge", "浅浅":"shallow", "封口":"sealed", "提手":"handle"}
-const PILOT := {
-	"gundan":"egg-thin", "lengbandeng":"bench-thick", "geqianchuan":"boat-thin",
-	"luojingshi":"stone-solid", "yaxiangdi":"chest-thick", "tuoyouping":"bottle-thin",
-	"ruanshizi":"persimmon-thick", "qiangtoucao":"grass-thin", "bantongshui":"bucket-thick",
-	"tiegongji":"rooster-thick", "menkan":"doorstop-thin", "loushao":"ladle-thin",
-	"wailongtou":"tap-thin", "tianpeng":"stall-thin", "dadutan":"jar-solid"
+const PINYIN := {
+	"提手":"tishou","垫子":"dianzi","一堆":"yidui","倒倒":"daodao","浅浅":"qianqian","封口":"fengkou",
+	"晒两天":"shailiangtian","一肚子":"yiduzi","响得很":"xiangdehen","隔代":"gedai","撑着":"chengzhe",
+	"拿着呢":"nazhene","沾光":"zhanguang","漏网":"louwang","别晃":"biehuang","两片":"liangpian",
+	"挨个儿":"aigeer","先押着":"xianyazhe","过堂":"guotang","没拆":"meichai","掂掂":"diandian"
 }
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Art := preload("res://src/view/common/item_art.gd")
 
 static var _images: Dictionary = {}
+static var _feet: Dictionary = {}
 static var _body: Font
 static var _cut: Font
 var large: bool = false
@@ -28,24 +30,8 @@ var common := Common.new()
 var margin: Vector2
 
 func fonts() -> void:
-	if _cut != null:
-		return
-	var system := SystemFont.new()
-	system.font_names = PackedStringArray(["Noto Sans SC", "Microsoft YaHei", "Source Han Sans SC"])
-	system.font_weight = 600
-	_body = system
-	for path: String in ["res://assets/font/NotoSansSC.ttf", "res://assets/font/SourceHanSansSC.ttf"]:
-		if ResourceLoader.exists(path):
-			_body = load(path)
-			break
-	var title_path := "res://assets/font/CRougeCut.ttf"
-	if ResourceLoader.exists(title_path):
-		_cut = load(title_path).duplicate()
-	else:
-		var face := FontFile.new()
-		face.data = FileAccess.get_file_as_bytes(title_path)
-		_cut = face
-	_cut.fallbacks = [_body]
+	_body = Cut.body()
+	_cut = Cut.title()
 
 func paper(color: Color = BASE) -> void:
 	draw_rect(Rect2(-margin, size), color)
@@ -97,7 +83,7 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		cut: bool = false, align: int = 0, lines: int = 1) -> void:
 	if msg.is_empty():
 		return
-	var face: Font = _cut if cut else _body
+	var face: Font = _cut if cut and point >= 24 else _body
 	var px: int = roundi(point * (1.25 if large else 1.0))
 	var minimum: int = 30 if large else 24
 	var rows: PackedStringArray
@@ -114,7 +100,7 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		var base: float = y + (face.get_ascent(px) - face.get_descent(px))/2
 		draw_string(face,Vector2(roundf(x),roundf(base)),row,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 		var used := Rect2(x, y-px*0.5, w, px)
-		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px})
+		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px, "cut":face == _cut})
 		y += advance
 
 static func image_at(path: String) -> Texture2D:
@@ -137,11 +123,31 @@ func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	var fitted: Vector2 = bounds * minf(rect.size.x/bounds.x,rect.size.y/bounds.y)
 	draw_texture_rect(tex,Rect2(rect.get_center()-fitted*0.5, fitted),false,tint)
 
-func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
-	var tex: Texture2D = image_at("res://assets/art/characters/%s/%s.png" % [who,state])
+func portrait(who: String, state: String) -> Texture2D:
+	var folder: String = "res://assets/art/characters/%s/" % PINYIN.get(who,who)
+	var tex: Texture2D = image_at(folder+state+".png")
+	if tex == null and state != "idle":
+		tex = image_at(folder+"idle.png")
 	if tex == null:
 		tex = image_at("res://art/style/characters/%s-%s.png" % [PEOPLE.get(who,"handle"),state])
-	stamp(tex,rect,tint)
+	return tex
+
+func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
+	stamp(portrait(who,state),rect,tint)
+
+func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
+	var tex: Texture2D = portrait(who,state)
+	if tex == null:
+		return
+	if not _feet.has(tex):
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var used: Rect2i = img.get_used_rect()
+		_feet[tex] = Vector2(used.get_center().x,used.end.y)
+	var factor: float = span/maxf(tex.get_width(),tex.get_height())
+	var rect := Rect2(Vector2(x,y)-_feet[tex]*factor,tex.get_size()*factor)
+	draw_texture_rect(tex,rect,false)
 
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
 	var figure: Control = common.place(card,rect,false,layer)
@@ -154,11 +160,8 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		return
 	if hook_y >= 0:
 		draw_line(Vector2(rect.get_center().x,hook_y),rect.get_center(),INK,7)
-	var id: String = str(card.get("id",""))
 	var tier: int = int(card.get("tier",0))
-	var tex: Texture2D = image_at("res://assets/art/items/%s/%d.png" % [id,tier])
-	if tex == null and PILOT.has(id):
-		tex = image_at("res://art/style/items/%s.png" % PILOT[id])
+	var tex: Texture2D = Art.get_art(card).get("base")
 	if tex != null:
 		stamp(tex,rect,Color.BLACK if hidden else Color.WHITE)
 		return
