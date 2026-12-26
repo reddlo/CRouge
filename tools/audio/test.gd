@@ -37,6 +37,8 @@ func _test() -> void:
 	_pool()
 	_music()
 	_layer_mix()
+	_ui()
+	_speech()
 	audio.free()
 	check(AudioServer.bus_count == before, "移除声音后总线回收")
 	print("声音 %d 项断言，%d 错误" % [assertions, errors])
@@ -159,7 +161,7 @@ func _pool() -> void:
 	for i: int in 24:
 		var last: int = int(mix.last_take.get("square", 0))
 		check(mix.fire("square") and mix.last_take.square != last, "变体不连播")
-		mix.stop_battle(false)
+		mix.stop_voices()
 	for i: int in 3:
 		check(mix.fire("square"), "未满上限")
 	check(not mix.fire("square"), "同名上限")
@@ -244,3 +246,54 @@ func _layer_mix() -> void:
 	check(m.front.volume_linear == 0. and audio._beds[0].volume_linear > 0., "音乐与雨独立")
 	audio.set_volume("music", 1.)
 	audio.end_battle()
+
+
+func _ui() -> void:
+	var actions: Dictionary = {
+		"拿起": "lift", "放下": "place", "放不下": "reject", "买": "buy", "卖": "sell",
+		"合并": "merge", "套进去": "nest", "换件": "swap-part", "翻页": "page",
+	}
+	for label: String in actions:
+		check(audio.ui_event(label), label)
+		check(audio._mix.last_take.has(actions[label]), "中文界面事件 " + label)
+	for action: String in ["buy", "move", "bag", "sell", "merge", "nest", "take_out", "swap_part",
+			"scrap", "reroll", "go", "choose", "pick", "leave", "fight", "next"]:
+		check(audio.ui_event({"do": action}), "动作 " + action)
+	var prev: int = audio._mix.last_take.reject
+	check(audio.ui_event({"do": "buy"}, false), "拒绝操作")
+	check(audio._mix.last_take.reject != prev, "失败提示不重复")
+	audio._mix.stop_voices(true)
+
+
+func _speech() -> void:
+	var path: String = "res://data/story/barks.json"
+	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var people: Dictionary = story.people
+	check(people.size() == 20 and Bank.PEOPLE.size() == 20, "对齐二十位居民")
+	audio.set_music("day")
+	audio._process(.9)
+	var before: float = audio._music.front.volume_linear
+	for who: String in people:
+		check(Bank.PEOPLE.has(who), "登记 " + who)
+		var key: String = Bank.PEOPLE[who]
+		var row: Array = Bank.CUES[key]
+		check(row[0] >= 3 and row[0] <= 4, "变体 " + who)
+		check(audio.speak(who), "无台词的招呼 " + who)
+		var short: float = audio._speech
+		var prev: int = audio._mix.last_take[key]
+		check(audio.speak(who, "一二三四五六七八九十".repeat(6)), "长句 " + who)
+		check(audio._speech > short, "句长改变时长 " + who)
+		check(audio._mix.last_take[key] != prev, "变体不连播 " + who)
+	for alias: String in ["薄的", "厚的", "小的"]:
+		check(audio.speak(alias, "嗯。"), "剧情别名 " + alias)
+	check(not audio.speak(null) and not audio.speak("你"), "无署名与提手静音")
+	var live: int = 0
+	for v: Mixer.Voice in audio._mix.voices:
+		if v.live() and v.group == "resident":
+			live += 1
+	check(live == 1, "跳句不叠居民")
+	audio._process(.08)
+	check(audio._music.front.volume_linear < before, "对白时配乐退后")
+	audio._process(.9)
+	check(is_equal_approx(audio._music.front.volume_linear, before), "对白完配乐恢复")
+	audio.finish_ending()

@@ -23,6 +23,7 @@ var _wet: bool = false
 var _paused: bool = false
 var _hold: float = 0.0
 var _focus: float = 0.0
+var _speech: float = 0.0
 var _pending: Array[Dictionary] = []
 
 
@@ -43,10 +44,37 @@ func set_music(id: String) -> void:
 	_music.play(id)
 
 
+## 支持直接传 RunFlow 的动作字典，也支持传拿起、翻页等本地手势名。
+func ui_event(action: Variant, ok: bool = true) -> bool:
+	var key: String = Events.ui(action, ok)
+	if key == "?":
+		push_error("声音未识别界面动作 %s" % str(action))
+		return false
+	return _mix.fire(key)
+
+
+## 每句首次显示时调用一次。招呼用完仍可传空串，只响该居民的动静。
+func speak(who: Variant, text: String = "") -> bool:
+	if who == null or who in ["", "旁白", "你", "旧提手", "全场"]:
+		return false
+	var name_text: String = str(who)
+	var person: String = Events.SPEAKERS.get(name_text, name_text)
+	if not Bank.PEOPLE.has(person):
+		push_error("声音清单没有居民 %s" % name_text)
+		return false
+	var key: String = Bank.PEOPLE[person]
+	var pitch: float = Events.speech_pitch(name_text, text)
+	if not _mix.fire(key, -1, pitch):
+		return false
+	_speech = float(Bank.CUES[key][3]) * .001 / pitch
+	return true
+
+
 ## 最后一句之后只留一声板响，平结局可传 false。
 func finish_ending(moved: bool = false) -> void:
+	_clear()
 	_music.stop_now()
-	_mix.stop_battle(false)
+	_mix.stop_voices(true)
 	if moved:
 		_mix.fire("plank", 0, 0.83)
 
@@ -80,8 +108,9 @@ func _clear() -> void:
 	_motion = 0.0
 	_hold = 0.0
 	_focus = 0.0
+	_speech = 0.0
 	_pending.clear()
-	_mix.stop_battle(false)
+	_mix.stop_voices()
 	_mix.duck(false, false)
 	_free_beds()
 
@@ -185,6 +214,7 @@ func _play(key: String, side: int, pitch: float = 1.0) -> void:
 func _process(delta: float) -> void:
 	_hold = maxf(_hold - delta, 0.0)
 	_focus = maxf(_focus - delta, 0.0)
+	_speech = maxf(_speech - delta, 0.0)
 	while _hold == 0.0 and not _pending.is_empty():
 		var next: Dictionary = _pending.pop_front()
 		_play(next.key, next.side)
@@ -202,7 +232,7 @@ func _process(delta: float) -> void:
 
 func _update_music(delta: float) -> void:
 	var strength: float = float(absi(_diff)) / float(_line)
-	_music.tick(delta, strength, _wet, _hold > 0.0, _focus > 0.0)
+	_music.tick(delta, strength, _wet, _hold > 0.0, _focus > 0.0 or _speech > 0.0)
 
 
 func _apply_beds() -> void:
