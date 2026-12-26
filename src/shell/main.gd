@@ -39,6 +39,7 @@ var worker: Worker
 var crash: Crash
 var sound: Sound
 var _pending: Dictionary = {}
+var _gen: int = 0  # 每换一次 state 加一；旧的预览 Callable 一看对不上就不算
 
 
 func _init() -> void:
@@ -135,10 +136,26 @@ func current_view() -> Dictionary:
 	if state.is_empty():
 		return Views.title(self)
 	var v: Dictionary = RunFlow.view(state)
+	v["preview"] = preview_for(state)
 	if str(v.get("phase", "")) == "result":
 		var now: Dictionary = state.get("now", {})
 		v["shell"] = {"battle": {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}}
 	return v
+
+
+## 预览（契约四 2.3）：界面拿到的是绑好当前 state 的 Callable，签名 preview(action) -> Dictionary，界面不碰 state。
+## state 一换（_gen 变了），旧的 Callable 不再算，回一句「画面已经变了」。骨架线的 RunFlow.preview 没到时回不成立。
+func preview_for(snap: Dictionary) -> Callable:
+	_gen += 1
+	var gen := _gen
+	var flow: Script = load("res://src/run/run_flow.gd")
+	var has := flow.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "preview")
+	return func(action: Dictionary) -> Dictionary:
+		if gen != _gen:
+			return {"ok": false, "error": "画面已经变了，重新看一眼"}
+		if not has:
+			return {"ok": false, "error": "还不能预览"}
+		return flow.call("preview", snap, action)
 
 
 func refresh() -> void:
