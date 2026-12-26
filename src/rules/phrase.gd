@@ -42,6 +42,8 @@ static func lines_of(c: T.Compiled) -> Array:
 		pass
 	while rows.size() > MAX_LINES and _merge_pair(rows, false):
 		pass
+	while rows.size() > MAX_LINES and _merge_numbers(rows):
+		pass
 	_fit(rows)
 	var out: Array = []
 	for r in rows:
@@ -167,6 +169,8 @@ static func _act_text(act: Dictionary) -> Dictionary:
 		tpl = pa.get("card_n", tpl)
 	if act.get("side", "") == "opp" and pa.has("card_opp"):
 		tpl = pa["card_opp"]
+	if act.get("pull", 0) and pa.has("card_pull"):
+		tpl = pa["card_pull"]
 	if act.has("set") and pa.has("card_" + str(act["set"])):
 		tpl = pa["card_" + str(act["set"])]
 	if act.has("per") and not act.has("k10") and not act.has("top") and pa.has("card_per"):
@@ -199,6 +203,7 @@ static func _act_text(act: Dictionary) -> Dictionary:
 	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", str(act.get("tag", "")))
 	text = text.replace("{who}", _item_name(act.get("who", "out")))
+	text = text.replace("{k}", str(parts()["targets"].get("traits", {}).get(act.get("k", ""), act.get("k", ""))))
 	var own_default := "own" if kind == "prick" else "opp"
 	text = text.replace("{side}", "自己" if act.get("side", own_default) == "own" else "对面")
 	return {"do": head + text + tail, "limit": "，".join(limits)}
@@ -231,7 +236,7 @@ static func _act_target(act: Dictionary) -> String:
 	var kind: String = act["a"]
 	var tg: Dictionary = parts()["targets"]
 	match kind:
-		"fall", "dump":
+		"fall", "dump", "fish", "fall_as":
 			if act.get("slip", 0):
 				return tg["land"].get("slip", "低着落外一段")
 			return tg["land"].get(act.get("seg", "here"), "")
@@ -260,15 +265,28 @@ static func _act_target(act: Dictionary) -> String:
 			return str(tg["land"].get(seg, seg))
 		"drain":
 			return _item_name(act.get("from", "front"))
-		"stash", "cut", "rush", "tide", "prick", "rollall", "roll_out", "roll_clock":
+		"stash", "cut", "rush", "tide", "prick", "rollall", "roll_out", "roll_clock", "trait", "deepen", "prop", "lend":
 			return ""
+		"carry":
+			return pile_text(act.get("pile", {}), "own")
+		"puff":
+			var seg3: String = act.get("seg", "heavy")
+			return "对面最重处" if seg3 == "heavy" else "对面" + str(tg["land"].get(seg3, "这段"))
+		"gas_drift":
+			return "自己的气" if act.get("side", "opp") == "own" else "对面的气"
+		"pin":
+			var who2 := "己方" if act.get("side", "own") == "own" else "对面"
+			var seg2: String = act.get("seg", "here")
+			return who2 + ("这一段" if seg2 == "here" else str(tg["land"].get(seg2, seg2)))
 	var default_who := "self"
-	if kind in ["again", "pour", "goo", "lid", "open", "mortar"]:
+	if kind in ["again", "pour", "goo", "lid", "open", "mortar", "hurry", "hand"]:
 		default_who = "out"
 	elif kind in ["tag", "wipe", "stack_on"]:
 		default_who = "sides"
-	elif kind == "copy":
+	elif kind == "copy" or kind == "seat":
 		default_who = "in"
+	elif kind == "weaken":
+		default_who = "front"
 	return _item_name(act.get("who", default_who))
 
 
@@ -332,6 +350,35 @@ static func _merge_pair(rows: Array, same_trig: bool) -> bool:
 	rows[best] = best_row
 	rows.remove_at(best_j)
 	return true
+
+
+## 还超三行：说法一样、只有数不同的并成「对面第一声、对面第二声：对面多压 30／40% 才沾水」。
+static func _merge_numbers(rows: Array) -> bool:
+	var re := RegEx.create_from_string("[0-9]+(\\.[0-9]+)?")
+	for i in rows.size():
+		for j in range(i + 1, rows.size()):
+			var ra := _render(rows[i])
+			var rb := _render(rows[j])
+			if ra["to"] != rb["to"] or ra["limit"] != rb["limit"]:
+				continue
+			var na := re.search_all(ra["do"])
+			var nb := re.search_all(rb["do"])
+			if na.size() != nb.size() or re.sub(ra["do"], "#", true) != re.sub(rb["do"], "#", true):
+				continue
+			var text: String = ra["do"]
+			for k in range(na.size() - 1, -1, -1):
+				var a: String = na[k].get_string()
+				var b: String = nb[k].get_string()
+				if a != b:
+					text = text.substr(0, na[k].get_start()) + a + "／" + b + text.substr(na[k].get_end())
+			var m: Dictionary = rows[i].duplicate()
+			m["on"] = "%s、%s" % [rows[i]["on"], rows[j]["on"]]
+			m["segs"] = [{"do": text, "to": ra["to"], "limit": ""}]
+			m["limit"] = ra["limit"]
+			rows[i] = m
+			rows.remove_at(j)
+			return true
+	return false
 
 
 ## 并进一行时，每个动作自己带上对象（正下方不写）。

@@ -1,4 +1,4 @@
-extends "res://src/view/screens/day_screen.gd"
+extends "res://src/view/screens/workbench.gd"
 
 var spoken: int = 1
 var cursor: int = 0

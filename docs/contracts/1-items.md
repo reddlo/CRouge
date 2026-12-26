@@ -41,6 +41,16 @@
 
 数字永远不手写在句子里，由预算公式算：`tools/proto/heavy/formula.py`，常数在 `data/prices.json`，规矩在 `02` 第 20.4 节。
 
+### 白天的效果
+
+「钱和日子」类物品白天做的事写在 `day`，和 `abil` 并列，由 `src/systems/day.gd` 执行，不许只写在 `text` 里：
+
+```json
+"day":[{"on":"dawn","do":[{"money":1}]},{"on":"reroll","max":1,"do":[{"free":true}]}]
+```
+
+`on`：`dawn` 每天清早、`bought` 它被买下时、`sold` 它被卖掉时、`buy` 你买下一件、`sell` 你卖掉一件、`scrap` 你拆掉一件、`reroll` 你重看、`shop` 进摊子、`win` 赢一晚、`lose` 高一晚、`deliver` 交到一件托付、`night` 压完一晚（输赢都算）。`if` `max`（每天几次）`max_run`（整局几次）同 `abil`。`do` 的动词从 `data/systems/day_verbs.json` 取，先看能不能用 `data/story/verbs.json` 里现成的。只有挂在架上才生效，写明「在背囊也算」的除外（`"bag":true`）。
+
 ## 3. 入库
 
 1. 看图说话：是一样叫得出名字、画得出来的具体东西；效果是它干得出来的事；换个名字也成立就退。

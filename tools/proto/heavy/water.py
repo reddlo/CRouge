@@ -14,7 +14,11 @@ class WaterOps:
                          rate=rate, cap=u.c.cap, since=max(self.rained, u.starts))
 
     def pour(self, u, target, n):
-        """灌：水从 u 走到 target，再往外溢（§6.2）。每到下一件漏两成，中间每空一格再漏两成。"""
+        """灌：水从 u 走到 target，再往外溢（§6.2）。每到下一件漏两成，中间每空一格再漏两成。
+
+        水的性子：经过 no_leak 或 pass_water 的那件，从它接着走的那一步不漏；pass_water、sieve 一滴不装；
+        sieve 把流到的全算白流；backflow 装不下的往里走（找里侧最近、这一回还没经过的）。
+        """
         keep = 100 - self.rules.leak_pct
         if target is u:
             steps = 0
@@ -22,13 +26,15 @@ class WaterOps:
             steps = target.cell - u.last_cell
         else:
             steps = u.cell - target.last_cell
-        first, x, w = True, target, n
+        first, x, w, came, seen = True, target, n, u, []
+        side = self.units[target.side]
         while True:
-            for _ in range(steps):
-                w = w * keep // 100
+            if came is u or not (came.no_leak or came.pass_water):
+                for _ in range(steps):
+                    w = w * keep // 100
             if w <= 0:
                 return
-            room = 0 if (x.done or not x.c.cap) else x.c.cap - x.water
+            room = 0 if (x.done or not x.c.cap or x.sieve or x.pass_water) else x.c.cap - x.water
             take = w if w < room else room
             x.water += take
             i = self.log.add(self.t, "灌" if first else "溢", u.ref, self.cause, x.ref, take,
@@ -38,16 +44,21 @@ class WaterOps:
             if x is not u:
                 self.out.append(Ev("wet", x.side, w, x, None, i, u.side))
             w -= take
+            seen.append(x)
             if w <= 0:
                 return
-            nxt = next((y for y in self.units[x.side] if y.cell > x.last_cell), None)
-            if nxt is None:
+            if x.backflow:
+                pool = [y for y in side if y.cell < x.cell and y not in seen]
+                nxt = pool[-1] if pool else None
+            else:
+                nxt = next((y for y in side if y.cell > x.last_cell and y not in seen), None)
+            if x.sieve or nxt is None:
                 i = self.log.add(self.t, "白流", x.ref, self.cause, n=w, ch=self.chain, lv=self.layer)
                 self.out.append(Ev("waste", x.side, w, x, None, i, u.side))
                 return
             self.out.append(Ev("spill", x.side, w, x, None, i, u.side))
-            steps = nxt.cell - x.last_cell
-            first, x = False, nxt
+            steps = (x.cell - nxt.last_cell) if x.backflow else (nxt.cell - x.last_cell)
+            first, came, x = False, x, nxt
 
     def mouth(self, x, kind, ticks, u, keep=False):
         """给口子上状态。同一种只留更长的，不叠时间（§9）。"""

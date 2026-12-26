@@ -94,7 +94,9 @@ static func _words(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Diction
 			out.append("雨停了，两边一样重。")
 	var top := _top(sum["shares"])
 	if not top.is_empty():
-		out.append(_without(me, foe, opts, top, w))
+		var me2 := me.duplicate()
+		me2["_ticks"] = int(sum["ticks"])
+		out.append(_without(me2, foe, opts, top, w))
 	var idle := {}
 	for r in sum["shares"]:
 		if bool(r.get("idlest", false)):
@@ -118,6 +120,7 @@ static func _top(shares: Array) -> Dictionary:
 ## 拿掉这件重压一遍，说真话。
 static func _without(me: Dictionary, foe: Dictionary, opts: Dictionary, top: Dictionary, w: int) -> String:
 	var me2 := me.duplicate(true)
+	me2.erase("_ticks")
 	me2["items"] = me2["items"].filter(func(u): return int(u["cell"]) != int(top["cell"]))
 	var o2 := opts.duplicate()
 	o2["log"] = false
@@ -128,6 +131,6 @@ static func _without(me: Dictionary, foe: Dictionary, opts: Dictionary, top: Dic
 		return "没有%s，你会在第 %s 秒输。" % [top["name"], t2]
 	if w == 0:
 		return "没有%s也赢，第 %s 秒。" % [top["name"], t2]
-	if w2 == 1:
+	if w2 == 1 and int(r2.get("ticks", 0)) < int(me.get("_ticks", 9999)):
 		return "%s落了 %d；没有它，第 %s 秒就输。" % [top["name"], int(top["n"]), t2]
 	return "%s落了 %d。" % [top["name"], int(top["n"])]

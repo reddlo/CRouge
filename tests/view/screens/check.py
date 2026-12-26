@@ -37,8 +37,9 @@ def prepare():
 
 
 def run(project, name, *args, marker="PASS"):
-    log = project / (name + ".log")
-    env = dict(os.environ, APPDATA=str(project / ".appdata"))
+    target = project if project != ROOT else OUT
+    log = target / (name + ".log")
+    env = dict(os.environ, APPDATA=str(target / ".appdata"))
     with log.open("wb") as dest:
         result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
                                 stderr=subprocess.STDOUT, timeout=60)
@@ -46,19 +47,18 @@ def run(project, name, *args, marker="PASS"):
     if result.returncode or "ERROR" in trace or marker not in trace:
         print(trace[-3200:])
         raise RuntimeError(f"{name} 未通过，见 {log}")
-    print(name, trace.strip().splitlines()[-1])
+    print(name, "导入完成" if not marker else trace.strip().splitlines()[-1], flush=True)
 
 
 def main():
-    project = prepare()
-    print(project)
+    OUT.mkdir(exist_ok=True)
+    project = prepare() if "--prepare" in sys.argv or "--live" in sys.argv else ROOT
+    print(project, flush=True)
     if "--prepare" in sys.argv:
         return
-    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", [])]
-    if (project / "src/run/run_flow.gd").exists():
+    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", [])]
+    if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
-    if (project / "tests/view/screens/stories.gd").exists():
-        tests.append(("stories", []))
     for test, args in tests:
         run(project, test + ("-large" if "--large" in args else ""),
             "--fixed-fps", "60", "--quit-after", "20000", "-s", f"res://tests/view/screens/{test}.gd",

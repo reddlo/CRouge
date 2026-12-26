@@ -1,5 +1,6 @@
 """验收交付 Ogg，直接量解码后的声音。失败时按资源路径列出，不改成品。"""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +12,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 from foley import RATE
+from music import MUSIC, TRACKS, metadata, meter
 from render import ALL, ROOT, SFX
 
 GODOT = "F:/Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe"
@@ -88,6 +90,40 @@ def effects() -> list[str]:
     return errors
 
 
+def music() -> list[str]:
+    expected, errors, stems = set(), [], []
+    path = MUSIC / "loops.json"
+    try:
+        require(json.loads(path.read_text(encoding="utf8")) == metadata(), "循环点与谱面不符")
+    except (OSError, ValueError) as exc:
+        errors.append(f"{path} {exc}")
+    for track in TRACKS:
+        path = MUSIC / (track.key + ".ogg")
+        expected.add(path)
+        try:
+            y = read(path, track.seconds, 2, track.key != "ending")
+            level, peak = meter(path)
+            print(f"{track.key:<11} {track.seconds:5.1f}s  {level:.1f} LUFS  {peak:.1f} dBTP")
+            require(-20.0 <= level <= -18.0, f"响度越界 {level:.1f} LUFS")
+            require(peak <= -1.0, f"峰值越界 {peak:.1f} dBTP")
+            if track.key.startswith("battle-"):
+                stems.append(y)
+        except (ValueError, RuntimeError, OSError) as exc:
+            errors.append(f"{path.relative_to(ROOT)} {exc}")
+    errors.extend(f"未登记 {p}" for p in MUSIC.glob("*.ogg") if p not in expected)
+    if len(stems) == 3:
+        for w in [[1, .28, 0], [1, .56, 0], [1, .56, .25], [1, .56, .50]]:
+            weights = np.asarray(w, dtype="float32") / np.float32(np.linalg.norm(w))
+            trim_db = 1.1 * w[1] / .56 + .2 * w[2] / .50
+            weights *= 10 ** (trim_db / 20)
+            mixed = sum(g * stem for g, stem in zip(weights, stems))
+            level, peak = meter(mixed)
+            print(f"战斗合层 {w}  {level:.1f} LUFS  {peak:.1f} dBTP")
+            if not (-20 <= level <= -18 and peak <= -1.):
+                errors.append(f"合层电平不合格 {w}")
+    return errors
+
+
 def engine(godot: str) -> list[str]:
     cmd = [godot, "--headless", "--path", str(ROOT), "--script", "res://tools/audio/test.gd",
            "--quit-after", "90"]
@@ -104,6 +140,7 @@ def main() -> int:
     p.add_argument("--godot", default=os.environ.get("GODOT") or shutil.which("godot") or GODOT)
     args = p.parse_args()
     errors = effects()
+    errors.extend(music())
     if not args.files_only:
         errors.extend(engine(args.godot))
     for line in errors:

@@ -35,5 +35,20 @@
 "roll_out":{"class":"动块","cn":"己方圆块往外挪一段，至多 {n}（梢段不动）；side 写 opp 是对面圆块往里挪","card":"圆块往外挪 {n}","card_opp":"对面圆块往里挪 {n}","from":"物品一"},
 "roll_clock":{"class":"数板","cn":"拨圆块的滚动计时：reset 清零，ripe 到点","card":"圆块的计时清零","card_ripe":"圆块马上滚","from":"物品一"},
 "stack_on":{"class":"肚邻","cn":"它以后落块都摞到己方最重那一堆上","card":"以后往高处摞","from":"物品一"},
-"mortar":{"class":"肚邻","cn":"它以后落的块全钉住","card":"以后落的全钉住","from":"物品一"}
+"mortar":{"class":"肚邻","cn":"它以后落的块全钉住","card":"以后落的全钉住","from":"物品一"},
+"fish":{"class":"动块","cn":"从水里捞回 {n}，落成{shape}","card":"捞回 {n} 落成{shape}","weight":90,"from":"物品二"},
+"trait":{"class":"肚邻","cn":"定规矩：{k}","card":"{k}","from":"物品二"},
+"gas_drift":{"class":"动块","cn":"把对面板底的气往外吹一段，至多 {n}","card":"把气往外吹 {n}","weight":35,"from":"物品二"},
+"hurry":{"class":"动水","cn":"催它马上响，肚里有几成水出几成力","card":"催着马上响","from":"物品二、物品三"},
+"deepen":{"class":"数板","cn":"两边的斗都要多舀 {n} 格（至多到 5 格）","card":"两边都多舀 {n} 格","from":"物品二"},
+"prop":{"class":"数板","cn":"对面要多压出离水线的 {n}% 才沾水","card":"对面多压 {n}% 才沾水","from":"物品二"},
+"seat":{"class":"肚邻","cn":"让它下一块从我开口底下落","card":"下一块借我的座","from":"物品二、物品三"},
+"pin":{"class":"动块","cn":"按住{seg}，{ticks} 秒","card":"按住 {ticks} 秒","from":"物品二"},
+"fall_as":{"class":"落块","cn":"跟着这段最重那堆的形状落 {n}","card":"跟形落 {n}","weight_key":"fall_sq","from":"物品二"},
+"weaken":{"class":"肚邻","cn":"它这一场落的块轻 {n}%","card":"落的块轻 {n}%","from":"物品二"},
+"carry":{"class":"动块","cn":"把己方那堆没钉的至多 {n} 捎到自己这一段","card":"捎 {n} 到这段","weight":70,"from":"物品三"},
+"hand":{"class":"肚邻","cn":"把肚里攒的至多 {n} 递给它；写 pull 是从它肚里收过来","card":"肚里的递 {n} 给它","card_pull":"从它肚里收 {n}","weight":40,"from":"物品三"},
+"puff":{"class":"落块","cn":"肚里攒的全吐成气，顶在对面板底","card":"肚里的全吐成气","from":"物品三"},
+"lend":{"class":"肚邻","cn":"借给对面 {give}% 落在他近段，自己肚里攒 {n}","card":"放债，肚里攒 {n}","weight":80,"from":"物品三"},
+"shake":{"class":"肚邻","cn":"晃一下，肚里套着的那件做一遍，至多 {n}% 力道","card":"抖肚里那件，{n}%","from":"物品三"}
 }

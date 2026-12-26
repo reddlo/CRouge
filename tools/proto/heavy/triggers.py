@@ -37,6 +37,11 @@ TRIGGERS = {
     "pop_opp": ("pop", lambda u, e: e.side != u.side),
     "rise": ("rise", lambda u, e: True),
     "block": ("block", lambda u, e: e.unit is u),
+    "dump_own": ("dump", lambda u, e: e.side == u.side),
+    "stash_side": ("stash", lambda u, e: e.unit is not None and (e.unit is u.nb_in or e.unit is u.nb_out)),
+    "in_ring": ("ring", lambda u, e: e.unit is u.nb_in and e.unit is not None),
+    "break_me": ("break", lambda u, e: e.side == u.side),
+    "break_opp": ("break", lambda u, e: e.side != u.side),
 }
 
 CONDITIONS = {
@@ -57,6 +62,10 @@ CONDITIONS = {
     "opp_heavier": lambda b, u, e: b.posture_of(u.side) < 0,
     "front_stuck": lambda b, u, e: u.front is not None and bool(u.front.goo_until or u.front.lid_until),
     "tall": lambda b, u, e: _tall(b, u),
+    "front_light": lambda b, u, e: u.front is not None and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap,
+    "counting_me": lambda b, u, e: b.touching == u.side and b.called > 0,
+    "counting_opp": lambda b, u, e: b.touching == 1 - u.side and b.called > 0,
+    "belly_item": lambda b, u, e: u.inner is not None,
 }
 
 
