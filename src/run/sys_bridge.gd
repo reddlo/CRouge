@@ -190,8 +190,8 @@ static func add_dent(state: Dictionary, h: Dictionary, dent: String) -> bool:
 	return true
 
 
-## 改名前的叫法（15 换词表：尖→尖刺、沿→挡板、滑→防减速）：剧情和托付数据里还按老名字写的照认。
-const DENT_OLD_NAMES := {"尖": "jian", "沿": "yan", "滑": "gai"}
+## 改名前的叫法（renames-systems.md）：剧情和委托数据里还按老名字写的照认。
+const DENT_OLD_NAMES := {"尖": "jian", "带气": "daiqi", "沿": "yan", "服软": "furuan", "滑": "gai", "隔着": "gezhe", "倒流": "daoliu", "贴着": "tiezhe", "抢声": "qiangsheng", "不算": "busuan", "急": "ji", "站住": "zhanzhu", "赊": "she", "带小": "daixiao", "空响": "kongxiang", "照着": "zhaozhe", "小声": "xiaosheng", "添头": "tiantou", "闷": "men", "挨数": "aishu", "熬过": "duban", "熟": "shu", "让": "rang", "念": "nian"}
 
 
 static func dent_id(name_or_id: String) -> String:

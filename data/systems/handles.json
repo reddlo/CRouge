@@ -1,8 +1,8 @@
 [
-{"id":"plain","name":"周正","text":"什么都不改。","rule":{},"unlock":""},
-{"id":"jia","name":"并脚","text":"同类型、同大小、同等级的两件也能合成，留下先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局里合成三件 4 级物品"},
-{"id":"gou","name":"两头钩","text":"不能合成升级。触发和效果两种配件都能换，一件最多装三个配件；拆旧物品时两种配件都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"拆过五件物品"},
-{"id":"dou","name":"塌腰","text":"里面没装东西的物品，战斗开始时先停 3 秒；装了东西的不停。","rule":{"nap_empty":30},"unlock":"一局里完成三个委托"},
-{"id":"tao","name":"弯里弯","text":"架子最多 7 格。放进去不看大小，放进去的物品效果不打折。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"同时有三件物品里面装着东西，过了一晚"},
-{"id":"ding","name":"一身坑","text":"我方放的块全部固定，不会滚也推不走；三段都按中间（×2）计算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"替隔代把那只提手赎回来"}
+{"id":"plain","name":"普通开局","text":"什么都不改。","rule":{},"unlock":""},
+{"id":"jia","name":"宽合开局","text":"同类型、同大小、同等级的两件也能合成，留下先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局里合成三件 4 级物品"},
+{"id":"gou","name":"双配件开局","text":"不能合成升级。触发和效果两种配件都能换，一件最多装三个配件；拆旧物品时两种配件都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"拆过五件物品"},
+{"id":"dou","name":"装货开局","text":"里面没装东西的物品，战斗开始时先停 3 秒；装了东西的不停。","rule":{"nap_empty":30},"unlock":"一局里完成三个委托"},
+{"id":"tao","name":"套娃开局","text":"架子最多 7 格。放进去不看大小，放进去的物品效果不打折。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"同时有三件物品里面装着东西，过了一晚"},
+{"id":"ding","name":"固定开局","text":"我方放的块全部固定，不会滚也推不走；三段都按中间（×2）计算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"替隔代把那只提手赎回来"}
 ]

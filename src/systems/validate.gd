@@ -189,7 +189,6 @@ const BANNED := ["眼睛", "眨", "瞪", "耳朵", "鼻", "闻", "嘴角", "微�
 	"救赎", "治愈", "温柔", "孤独", "灵魂", "意义", "岁月", "攻击", "伤害", "防御", "阵容", "战斗力", "属性",
 	"品质", "流派", "买家", "套路", "打工", "内卷", "躺平", "安全感", "情绪", "体验", "低落", "高兴", "高升",
 	"抬举", "己方", "有上限"]
-const SUFFIX := ["板", "衬", "口", "底"]
 
 
 ## 板材：同一个「底」（全部效果的动作单）至多三块；有效果的板随机打 200 场，一场都没动就拦。
@@ -253,8 +252,7 @@ static func name_gate(data: Dictionary, with_items: bool) -> Array:
 				errs.append("名字「%s」重了：%s 和 %s %s" % [nm, owner[nm], table, id])
 			owner[nm] = "%s %s" % [table, id]
 			errs += _words("%s %s" % [table, id], nm + "｜" + _texts(row))
-			if table in ["planks", "parts"] and nm.length() <= 2 and SUFFIX.has(nm.right(1)) and nm != "跷跷板":
-				errs.append("%s %s「%s」：类别写在格子上，名字里不再写类别" % [table, id, nm])
+			# 主人 12-26：名字要一听就知道作用，木板就叫「某某板」、配件叫「宽口」「尖底」，不再拦类别字（renames-systems.md）
 	if with_items:
 		for id in data.get("items", {}):
 			var it: Dictionary = data["items"][id]

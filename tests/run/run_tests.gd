@@ -124,7 +124,7 @@ func t_merge() -> void:
 	if r["ok"]:
 		var h := RunShelf.get_item(r["state"], 1)
 		ok(int(h["tier"]) == 1 and r["state"]["shelf"].size() == 1, "合成高一档，少一件")
-		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "闷", "凹痕带过来")
+		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "先下雨", "凹痕带过来")
 	s["day"] = 1
 	ok(not RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})["ok"], "第一天不能合")
 
