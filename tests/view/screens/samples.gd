@@ -4,7 +4,7 @@ const FIXTURES := "res://tests/fixtures/views/"
 const SOURCE := {
 	"service":"shop-dao","swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao",
 	"merge":"shop-long","nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop",
-	"examine":"rack-past"
+	"examine":"rack-past","choices":"event","choices-long":"event-long"
 }
 const FIRST := ["map","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine"]
@@ -27,6 +27,8 @@ static func data(n: String) -> Dictionary:
 
 static func actions(n: String) -> Array:
 	match n:
+		"choices","choices-long":
+			return ["all"]
 		"service":
 			return ["service"]
 		"swap":
