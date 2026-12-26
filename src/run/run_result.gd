@@ -93,9 +93,9 @@ static func _words(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Diction
 	var out: Array = []
 	match w:
 		0:
-			out.append("你在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三格" if sum["reason"] == "数满" else "读板赢了"])
+			out.append("你在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三瓢" if sum["reason"] == "数满" else "读板赢了"])
 		1:
-			out.append("对面在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三格" if sum["reason"] == "数满" else ("赢了：钉子没崩完" if sum["reason"] == "钉子没崩完" else "读板赢了")])
+			out.append("对面在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三瓢" if sum["reason"] == "数满" else ("赢了：钉子没崩完" if sum["reason"] == "钉子没崩完" else "读板赢了")])
 		_:
 			out.append("雨停了，两边一样重。")
 	var top := _top(sum["shares"])

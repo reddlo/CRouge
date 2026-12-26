@@ -210,7 +210,7 @@ static func say_event(e: Dictionary, names: Array) -> String:
 		"沾":
 			return "%s那头沾水了，斗开始舀" % ("你" if o == "0" else "对面")
 		"声":
-			return "垫子数：%s（%s的斗满 %d 格）" % [RunEvents.count_words(n), "你" if o == "0" else "对面", n]
+			return "垫子数：%s（%s的斗满 %d 瓢）" % [RunEvents.count_words(n), "你" if o == "0" else "对面", n]
 		"离":
 			return "离水了，斗一歪，全洒"
 		"断":
