@@ -74,9 +74,26 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 		return false
 	if not _extra_ok(state, w):
 		return false
+	if not _rest_enough(state, sc):
+		return false
 	if not _clue_room(state, sc):
 		return false
 	return _verbs_open(state, sc)
+
+
+## repeat.after_runs（垫子歇晚那段）：到过结局四以后，隔 N 局才再提；没到过之前每局照常（设计 06，2026-12-26 改）。
+static func _rest_enough(state: Dictionary, sc: Dictionary) -> bool:
+	var rep: Variant = sc.get("repeat")
+	if not rep is Dictionary or int(rep.get("after_runs", 0)) <= 0 or not _reached_tonight(state):
+		return true
+	var last: Variant = state.get("hist", {}).get("seen_last", {}).get(str(sc["id"]), null)
+	if last == null:
+		return true
+	return int(state.get("run_no", 1)) - int(last) >= int(rep["after_runs"])
+
+
+static func _reached_tonight(state: Dictionary) -> bool:
+	return state.get("hist", {}).get("endings", []).has("tonight")
 
 
 ## 同一条线索一局至多两次，只管非主线；主线照样记数，但不受它挡（审查二 剧情 0）。
@@ -421,6 +438,9 @@ static func version(state: Dictionary, sc: Dictionary) -> Dictionary:
 	if rep is Dictionary and rep.get("from_4th") is Dictionary and int(hist.get("seen_n", {}).get(id, 0)) >= 3:
 		out["stage"] = str(rep["from_4th"].get("stage", sc.get("stage", "")))
 		out["lines"] = rep["from_4th"].get("lines", [])
+		return out
+	if rep is Dictionary and int(rep.get("after_runs", 0)) > 0 and _reached_tonight(state) and rep.get("lines") is Array:
+		out["lines"] = rep["lines"]  # 到过结局四以后再提，只说 repeat 那一句
 		return out
 	var last: Variant = hist.get("picks", {}).get(id, null)
 	if last != null and sc.get("again") is Array:
