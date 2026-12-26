@@ -14,11 +14,11 @@ static func money_pressure(s: Dictionary) -> int:
 static func cards(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["planks"].is_empty():
 		return []
-	var side := RunFoes.my_side(s)
-	var key := JSON.stringify(side)
+	# 先拿影响阵容的那几样做键，命中就不必再拼阵容（预览一次要在 10 毫秒内）
+	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []).size()])
 	if key == _cache_key:
 		return _cache_val.duplicate(true)
-	var out := PhraseLive.side_cards(side)
+	var out := PhraseLive.side_cards(RunFoes.my_side(s))
 	_cache_key = key
 	_cache_val = out
 	return out.duplicate(true)

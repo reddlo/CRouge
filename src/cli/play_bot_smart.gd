@@ -16,7 +16,7 @@ static func decide(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> 
 			var tidy := _arrange(s, v, rng)
 			if not tidy.is_empty():
 				return tidy
-			return {"do": "fight"} if _wild_ok(s) else {"do": "leave"}
+			return {"do": "fight"}  # 量野物强弱时要每场都打，人也多半会打
 		"rack":
 			var a := _arrange(s, v, rng)
 			return a if not a.is_empty() else {"do": "fight"}
@@ -184,7 +184,7 @@ static func _map(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Di
 			"摊子":
 				sc = money * 3
 			"小板":
-				sc = 18 if _wild_win_hint(s, int(o["i"])) else 2
+				sc = 12  # 不先偷看能不能赢，人看见战利品就去；这样量出来的野物胜率才是真的
 			"事":
 				sc = 10
 		if sc > best_sc:
