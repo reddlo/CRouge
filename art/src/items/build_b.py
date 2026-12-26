@@ -15,9 +15,10 @@ import ding
 import lao
 import bridge_items2
 import bridge_items1_b
+import gun_b
 
 FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao, "bridge-items2": bridge_items2,
-            "bridge-items1": bridge_items1_b}
+            "bridge-items1": bridge_items1_b, "gun": gun_b}
 
 
 def catalog():
@@ -37,7 +38,7 @@ def main():
     groups = [art[i:min(i + 12, 92)] for i in range(0, 92, 12)]
     groups.extend(art[i:i + 12] for i in range(92, len(art), 12))
     batch = groups[args.batch - 1] if 1 <= args.batch <= len(groups) else ()
-    if not batch or args.batch < 1:
+    if not batch:
         parser.error("批号不存在")
     keys = [obj.key for obj in batch]
     label = f"b-{args.batch:02}"
