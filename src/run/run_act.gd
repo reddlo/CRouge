@@ -47,12 +47,14 @@ static func go(s: Dictionary, i: int) -> String:
 
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
-	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
+	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
 	s["now"]["line"] = RunWords.stall_open(s, keeper)
+	# 先触发这个摊子排着的后续，再算白送几次重看（审查二 骨架 7）
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
+	s["now"]["free_rerolls"] = RunStalls.mod_v(s, keeper, "free_reroll")
 	_restock(s, "")
 
 
