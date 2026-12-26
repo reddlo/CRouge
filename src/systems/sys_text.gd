@@ -11,7 +11,6 @@ const D := preload("res://src/systems/sys_data.gd")
 const B := preload("res://src/systems/budget.gd")
 const PL := preload("res://src/systems/planks.gd")
 const FX := preload("res://src/systems/fx.gd")
-const CN := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
 const SECS_ACTS := ["open", "goo", "lid"]
 const CUP_ACTS := ["pour", "drain"]
 

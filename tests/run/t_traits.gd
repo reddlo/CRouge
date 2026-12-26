@@ -173,3 +173,18 @@ func p_who_show() -> void:
 	s["day"] = 2
 	RunPeddler.enter(s)
 	ok(str(s["now"]["line"]).begins_with(RunWords.who_show(str(s["now"]["keeper"]))), "货郎那句用显示名")
+
+
+## 数写成汉字：任意大的数都写得对（模拟台打到重量过万时 count_words 越界过）。
+func p_count_words_big() -> void:
+	var want := {0: "零", 2: "二", 10: "十", 12: "十二", 20: "二十", 105: "一百零五", 2006: "两千零六", 2020: "两千零二十",
+		10000: "一万", 10234: "一万零两百三十四", 12345: "一万两千三百四十五", 20000: "两万", 100005: "十万零五",
+		1000000: "一百万", 23456789: "两千三百四十五万六千七百八十九", 100000000: "一亿", 200010000: "两亿零一万"}
+	var bad: Array = []
+	for n in want:
+		var got := RunEvents.count_words(int(n))
+		if got != str(want[n]):
+			bad.append("%d → %s（应为 %s）" % [n, got, want[n]])
+	ok(bad.is_empty(), "数写成汉字 %s" % "；".join(bad))
+	var rp := RunWords.battle_report({"winner": 0, "pressure": [23456, 1], "calls": [], "shares": []})
+	ok(str(rp.get("text", "")).contains("两万三千四百五十五"), "战后那句重量过万也写得出 %s" % str(rp))
