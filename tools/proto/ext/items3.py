@@ -133,11 +133,21 @@ def act_lend(b, u, act, ev, pct):
 
 
 def act_carry(b, u, act, ev, pct):
-    """捎：己方某堆没钉的至多 N，直接搬到自己开口最外的那一段，隔几段都一下到。pile 写 ev 就是引起这件事的那一堆。"""
+    """捎：己方某堆没钉的至多 N，直接搬到自己开口最外的那一段，隔几段都一下到。
+    只往外捎：那堆必须在自己开口里侧的段上，不然写「扑空」。
+    pile 写 ev 就是引起这件事的那一堆；没写段，就挑里侧各段里最重的一堆。"""
     spec = act.get("pile", {})
-    p = targets.pile(b, u, "ev" if spec == "ev" else {**spec, "side": "own"}, ev, loose=True)
     dst = u.segs[-1]
-    if not p or p[0] != u.side or p[1] == dst:
+    if spec == "ev":
+        p = targets.pile(b, u, "ev", ev, loose=True)
+    elif "seg" in spec:
+        p = targets.pile(b, u, {**spec, "side": "own"}, ev, loose=True)
+    else:                                   # 没写哪段：挑别段里最重的一堆，本段的不算
+        shapes = targets.SOLID if spec.get("shape", "any") == "any" else (targets.SHAPE_NAMES.index(spec["shape"]),)
+        inner = tuple(g for g in range(dst))
+        got = b.board.heaviest(u.side, inner, shapes, False, True) if inner else None
+        p = (u.side, *got) if got else None
+    if not p or p[0] != u.side or p[1] >= dst:
         return b.miss(u, "扑空")
     n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
     if n <= 0:
