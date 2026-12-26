@@ -10,7 +10,7 @@ const SOURCE := {
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao",
-	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao"
+	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
@@ -19,7 +19,7 @@ const REST := ["title","title-save","handle","handle-open","event","event-long",
 	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -42,6 +42,8 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if n.begins_with("g"):
 		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
+	if n == "title-first":
+		return {"phase":"title","body":{"first":true}}
 	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	if n.begins_with("seen"):
@@ -86,8 +88,10 @@ static func variant(n: String) -> Dictionary:
 				other_paths(view)
 			elif n == "neighbor":
 				view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
-		"swap","install":
+		"swap","install","part-held":
 			swap_preview(view)
+		"dents":
+			add_marks(view)
 		"spares":
 			view.can.append("swap_part")
 			view.bag.loose = data("shop-dao").body.parts
@@ -106,6 +110,12 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func add_marks(view: Dictionary) -> void:
+	var marks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
+	for card: Dictionary in view.shelf.items+view.bag.items:
+		if int(card.uid) in [21,22]:
+			card.dents = marks.slice(0,3) if card.uid == 21 else marks.slice(3,6)
 
 static func dao(view: Dictionary) -> void:
 	view.top.money = 14
@@ -166,6 +176,10 @@ static func actions(n: String) -> Array:
 			return ["tab2"]
 		"choices","choices-long","guide-event":
 			return ["all"]
+	return shelf_actions(n)
+
+static func shelf_actions(n: String) -> Array:
+	match n:
 		"service":
 			return ["service"]
 		"swap":
@@ -186,8 +200,10 @@ static func actions(n: String) -> Array:
 			return ["service","scrap"]
 		"unflaw":
 			return ["service","unflaw"]
-		"merge":
+		"merge","dents":
 			return ["own21","own22"]
+		"part-held":
+			return ["service","swap","mouth","@install"]
 		"nest":
 			return ["own1","own3"]
 		"take":

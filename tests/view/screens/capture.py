@@ -83,17 +83,18 @@ def monitor(desktop, name, proc, pid, before):
         raise RuntimeError('foreground changed or process failed')
 
 
-if __name__ == "__main__":
+def main():
     from PIL import Image
+    cwd = root
     if "--bundle" in sys.argv:
-        root = out / (out / "preview.txt").read_text(encoding="utf8")
+        cwd = out / (out / "preview.txt").read_text(encoding="utf8")
         sys.argv.remove("--bundle")
     mode = sys.argv[1]
     size = mode.split("-")[0]
     folder = out/mode
     folder.mkdir(exist_ok=True, parents=True)
     log = folder/"proof.log"
-    isolated(root,[engine,"--disable-vsync","--fixed-fps","60","--audio-driver","Dummy","--borderless","--resolution","480x270",
+    isolated(cwd,[engine,"--disable-vsync","--fixed-fps","60","--audio-driver","Dummy","--borderless","--resolution","480x270",
                    "--log-file",log,"--quit-after","500","-s","res://tests/view/screens/smoke.gd",
                    "--","@"+str(folder),*sys.argv[2:]])
     trace = log.read_text(encoding="utf8")
@@ -103,3 +104,7 @@ if __name__ == "__main__":
     for f in folder.glob("*.png"):
         with Image.open(f) as im:
             assert im.size == tuple(map(int,size.split("x"))), im.size
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,7 @@ const FLOW := "res://src/run/run_flow.gd"
 var flow: Script
 var seen: Dictionary = {}
 var failed: int
+var refusals: Dictionary = {}
 var page: Screen
 var commands: Array[Dictionary] = []
 var mouse: bool
@@ -19,6 +20,7 @@ func run() -> void:
 	flow = load(FLOW)
 	for use_bag: bool in [true,false]:
 		await shop_drop(use_bag)
+	await dao()
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var first: int = int(args[0]) if args.size() > 0 else 1
 	var count: int = int(args[1]) if args.size() > 1 else 4
@@ -26,7 +28,7 @@ func run() -> void:
 		mouse = seed_value%2 == 0
 		large = seed_value%4 >= 2
 		await play(seed_value)
-	print("LIVE ",seen," 失败 ",failed)
+	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed)
 	if not seen.has("night") or not seen.has("shop") or not seen.has("rack"):
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
@@ -95,6 +97,8 @@ func play(seed_value: int) -> void:
 		if action["do"] == "title":
 			break
 		var result: Dictionary = flow.call("act",state,action)
+		if phase == "pick" and not result.ok:
+			result = await try_another(state,action,result)
 		if not result.ok:
 			printerr("拒绝 ",seed_value," ",phase," ",action," ",result.error)
 			failed += 1
@@ -106,6 +110,85 @@ func play(seed_value: int) -> void:
 	if page != null:
 		page.free()
 		page = null
+
+func try_another(state: Dictionary, action: Dictionary, result: Dictionary) -> Dictionary:
+	var rejected: Array = [action]
+	while not result.ok:
+		if result.error == "" or result.state != state:
+			return result
+		refusals[result.error] = refusals.get(result.error,0)+1
+		page.show_error(result.error)
+		await render()
+		if page.message != result.error:
+			return result
+		var alternative: String = ""
+		for z: Dictionary in page.zones:
+			if z.id.begins_with("pick") and not z.action in rejected and z.why == "":
+				alternative = z.id
+				break
+		if alternative == "" and page.zone("more") != {}:
+			await operate("more")
+			continue
+		if alternative == "" and page.zone("skip") != {} and not page.zone("skip").action in rejected:
+			alternative = "skip"
+		commands.clear()
+		if alternative == "" or not await operate(alternative) or commands.size() != 1:
+			return result
+		rejected.append(commands[0])
+		result = flow.call("act",state,commands[0])
+	return result
+
+func dao() -> void:
+	for seed_value: int in range(1,101):
+		var state: Dictionary = flow.call("new_run",seed_value,"plain",0,{"runs":5})
+		var map: Dictionary = flow.call("view",state)
+		for op: Dictionary in map.body.options:
+			if op.kind != "摊子" or op.who != "倒倒":
+				continue
+			state = flow.call("act",state,{"do":"go","i":op.i}).state
+			var data: Dictionary = flow.call("view",state)
+			for i: int in data.body.parts.size():
+				var part: Dictionary = data.body.parts[i]
+				if part.slot == "lining" or part.price > data.top.money:
+					continue
+				mouse = true
+				page = load("res://src/view/screens/shop.tscn").instantiate()
+				root.add_child(page)
+				page.motion = 0
+				page.large = true
+				page.acted.connect(receive)
+				if not await fit_part(state,data,i):
+					failed += 1
+				page.free()
+				page = null
+				return
+	printerr("没有遇见倒倒")
+	failed += 1
+
+func fit_part(state: Dictionary, data: Dictionary, i: int) -> bool:
+	commands.clear()
+	page.show_view(data)
+	await render()
+	if not await operate("service") or not await operate("part%d" % i) or commands.size() != 1:
+		return false
+	var bought: Dictionary = flow.call("act",state,commands.pop_front())
+	var now: Dictionary = flow.call("view",bought.state)
+	if not bought.ok or now.bag.loose.size() != 1 or now.bag.loose[0].id != data.body.parts[i].id:
+		printerr("买件失败 ",bought.error)
+		return false
+	mouse = false
+	page.show_view(now)
+	await render()
+	if not await operate("spares") or not await operate("accept") or commands.size() != 1:
+		printerr("缺少装件按钮 ",page.zone("accept"))
+		return false
+	var fitted: Dictionary = flow.call("act",bought.state,commands.pop_front())
+	var end: Dictionary = flow.call("view",fitted.state)
+	if not fitted.ok:
+		printerr("装件失败 ",fitted.error)
+		return false
+	print("倒倒买入并装好 ",now.bag.loose[0].name)
+	return end.shelf.items[0] != now.shelf.items[0]
 
 func interact(data: Dictionary, seed_value: int) -> Dictionary:
 	var phase: String = data.phase
