@@ -1,0 +1,119 @@
+{
+  "id": "liangpian_neighbor",
+  "title": "挨着又不挨着",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 1
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "两片盯着你架上两件一格的，看它们中间隔着的那一点缝。",
+  "bind": {
+    "a": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "厚的",
+      "text": "那两件，挨着又不挨着。你问它，看着难受不难受。"
+    },
+    {
+      "who": "薄的",
+      "text": "你跟它说，我不难受。……有点。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让它们夹{a}一晚",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "dent": {
+            "who": "$a",
+            "dent": "贴着"
+          }
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "夹过一晚，就是一对了。别谢它。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{a}塞进两片当中",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$a"
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "它夹得比原来那团紧。你跟它说。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "tier_up": "$a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "厚的",
+        "text": "它走了。你跟它说，我看见了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

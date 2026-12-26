@@ -1,0 +1,89 @@
+{
+  "id": "past_dianzi_back",
+  "title": "躺着数雨",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "板底下",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      4,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "endings": [
+        "has",
+        "tonight"
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "头三天板底下数数的是一只提手，每声长一点点。第四天早上，垫子从晒场那边慢慢回来了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "歇了几晚。睡不着，躺着数雨。"
+    },
+    {
+      "who": "垫子",
+      "text": "今天第一场。……底下那只，数得长。两边一样长。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让开，给它腾板底",
+      "need": [],
+      "now": [
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "嗯。它顶了三晚。三晚，我记着。"
+      },
+      "later": []
+    },
+    {
+      "text": "请它再歇一晚",
+      "need": [],
+      "now": [
+        {
+          "arch": "prop"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "再歇就是两场了。两场不好报。……好。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它在晒场数了几步",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "四千一百零六步。走得慢，数得准。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "垫子从晒场那边回来，背上没灰。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "上一局走了结局四。"
+}

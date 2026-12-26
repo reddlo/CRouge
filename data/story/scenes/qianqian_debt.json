@@ -1,0 +1,105 @@
+{
+  "id": "qianqian_debt",
+  "title": "还账",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅",
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅肚里那洼水今天格外满，满到边上，一步都不敢走。挨个儿的杆子就在两块板外头。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "凑齐了！十次里头一次！你快走，别让它从我这儿没了。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "浅浅又说要还。昨天也说了。昨天那件压在前天底下。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下，马上走",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "huanzhang",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "快快快，别回头看我，看了它就想回来。"
+      },
+      "later": []
+    },
+    {
+      "text": "替她数够不够",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "够！刚才够。现在……你数慢了。"
+      },
+      "later": []
+    },
+    {
+      "text": "让她自己送去",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "浅浅",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "我走到半路它就没了。没了，那就是我大方。"
+      },
+      "later": [
+        {
+          "after": "meet:挨个儿",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "浅浅说要还。还在路上。路挺长。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅肚里那洼水又满到边上，她不敢动。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,108 @@
+{
+  "id": "meichai_at_fengkou",
+  "title": "门口等收",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "封口家门口",
+  "cast": [
+    "没拆",
+    "封口"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "没拆.寄去封口"
+    ],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆立在封口家门口，签朝着盖子，等了大半天。盖子没开。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "封口家什么都收，只要装得满。我也是装得满满的。"
+    },
+    {
+      "who": "封口",
+      "text": "收件，从底下的缝递。"
+    },
+    {
+      "who": "没拆",
+      "text": "你听，它说收。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替它从缝里塞进去",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "没拆",
+            "key": "away"
+          }
+        },
+        {
+          "flag": "没拆.进了封口"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "缝口一吸，没拆进去了，签留在外头。"
+      },
+      "later": []
+    },
+    {
+      "text": "把它往回领",
+      "need": [],
+      "now": [
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "今天不收，是太忙。忙是好事。"
+      },
+      "later": []
+    },
+    {
+      "text": "替它敲一敲盖子",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "封口",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "请勿敲。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "full_of_boxes"
+  ],
+  "note": "和 meichai_fine 第二个选项互斥：没拆已经寄去封口家的局不出。"
+}

@@ -1,0 +1,104 @@
+{
+  "id": "nazhe_hide",
+  "title": "藏一晚",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "天坠下来，拿着呢把石头往你这边推了半寸，又推回去，又推过来。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "帮个忙。这块，捎去一肚子那儿藏一晚。两天。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "它巴不得有东西压着。我也巴不得歇一晚，看看轻是什么滋味。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下石头",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shitou",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "拿着呢"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "轻点。……不对，重点，别让人看出来是轻的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把石头搬回撑着家",
+      "need": [
+        {
+          "here": "撑着"
+        }
+      ],
+      "now": [
+        {
+          "money": 5
+        },
+        {
+          "person": {
+            "who": "拿着呢",
+            "key": "away"
+          }
+        },
+        {
+          "flag": "拿着呢.石头还了"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "这块搁这儿正好。……这本来是我的吧？"
+      },
+      "later": []
+    },
+    {
+      "text": "让它自己扛着",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "拿着呢",
+        "text": "那就自己扛着。反正它主人也没来要过。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "拿着呢又把石头往你这边推了半寸。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

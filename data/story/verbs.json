@@ -1,0 +1,288 @@
+{
+  "v": 1,
+  "about": "剧情场面、托付、招呼里 need / now / later 能用的全部动词。写手不许发明新词；要新的，先改这张表并写清怎么结算。来源一栏：4-run 是契约四的动作，switch 是 02-combat 第 19 节的开关，state 是契约四状态里现成的字段，new 是这张表新加的（结算写在 settle 里，交给「一局的骨架」实现）。$x 指 bind 里绑好的物品；pick 表示让玩家进 pick 画面自己挑。",
+  "need": {
+    "money": {
+      "args": "n",
+      "settle": "手头块数 >= n",
+      "from": "state.money"
+    },
+    "free_cell": {
+      "args": "n",
+      "settle": "架上空格 >= n",
+      "from": "state.shelf"
+    },
+    "belly_empty": {
+      "args": "n",
+      "settle": "架上肚空着（inner 为 null 且 quest 为空）的物品 >= n 件",
+      "from": "state.shelf"
+    },
+    "has": {
+      "args": "{filter}",
+      "settle": "架上至少一件满足 filter，filter 与 when.shelf 的 count 同一套键",
+      "from": "state.shelf"
+    },
+    "here": {
+      "args": "居民名",
+      "settle": "这一局这位在场（people 里有，且没有 away 标记）",
+      "from": "state.people"
+    },
+    "arch_free": {
+      "args": "true",
+      "settle": "你的拱上没有托付也没有毛病（flags 里没有 你.拱.占着）",
+      "from": "state.flags"
+    },
+    "flag": {
+      "args": "名字",
+      "settle": "flags 里有它",
+      "from": "state.flags"
+    }
+  },
+  "do": {
+    "money": {
+      "args": "n",
+      "settle": "块 += n，负数是花钱，不够时这个选项本来就被 need 压暗",
+      "from": "state.money",
+      "label": "〔块 {n}〕"
+    },
+    "gain_item": {
+      "args": "{size, tier:'today'|0-3, fam?, from?, tonight_only?}",
+      "settle": "白得一件：从今天摊上的池子里抽一件 size 格的，tier 为 today 时取今天摊上的档；有空格放最外的空格，没有放背囊；tonight_only 为 true 时这件第二天早上没了（浅浅送的那种）；from 为 old_handle 时取旧提手吞下的那件，凹痕都在，档不超过今天摊上的",
+      "from": "4-run buy（不收钱）",
+      "label": "〔空格 ← 一件{size}格的〕"
+    },
+    "lose_item": {
+      "args": "$x",
+      "settle": "整件拿走，不给钱；肚里套的一起走，托付算交给了场面里说的那位",
+      "from": "4-run scrap",
+      "label": "〔{x}·整件〕"
+    },
+    "quest_in": {
+      "args": "{quest:编号, into:$x|pick}",
+      "settle": "托付进肚：state.quests 加一条 {id, uid, since:今天, due:今天+托付天数}，物品 quest 写上编号。into 为 pick 时只列肚空着的",
+      "from": "state.quests",
+      "label": "〔{x}·肚 ← {quest}〕"
+    },
+    "quest_give": {
+      "args": "编号",
+      "settle": "当场交到：从宿主肚里拿出，给宿主留托付表里那道凹痕，收件人 people[谁].got 加上编号；quests/<编号>.json 的 deliver 那句接着出",
+      "from": "state.quests",
+      "label": "〔{x}·肚 → {quest}〕"
+    },
+    "take_out": {
+      "args": "$x",
+      "settle": "把 $x 肚里套着的那件拿出来，放空格；没空格这个选项被 need 压暗",
+      "from": "4-run take_out",
+      "label": "〔{x}·肚 → {inner}〕"
+    },
+    "nest": {
+      "args": "{uid:$x, into:$y}",
+      "settle": "同 4-run nest",
+      "from": "4-run nest",
+      "label": "〔{y}·肚 ← {x}〕"
+    },
+    "tier_up": {
+      "args": "$x",
+      "settle": "$x 档次 +1，到沉为止；不消耗另一件。★档照常生效",
+      "from": "4-run merge 的结果",
+      "label": "〔{x}·壁：升一档〕"
+    },
+    "dent": {
+      "args": "{who:$x, dent:凹痕名}",
+      "settle": "$x 加一道凹痕，三道封顶，满了不加也不顶掉旧的",
+      "from": "state.shelf[].dents",
+      "label": "〔{x}·痕 ← {dent}〕"
+    },
+    "flaw_off": {
+      "args": "{who:$x, to:居民名|arch}",
+      "settle": "$x 的 flaw_off=true，毛病编号写进 people[to].flaw；to 为 arch 时写进 flags 你.拱.毛病=编号。人身上的规则见 06 第 9 节",
+      "from": "state.people / 06 §9",
+      "label": "〔{x}·口：去掉“{flaw}”〕"
+    },
+    "off_tonight": {
+      "args": "$x",
+      "settle": "$x 今晚不上架（格子空着），明早原样回来；later 里可以接 tier_up / dent",
+      "from": "new",
+      "label": "〔{x}·今晚不挂〕"
+    },
+    "switch": {
+      "args": "{who:$x|me|foe|all, key, v, span:'tonight'|'run'}",
+      "settle": "拨 02-combat 第 19 节的开关。物品上：flat pct belly plank speed start_water tags nailed split inner；一边：calls_need arms money；整场：call_ticks nails（nails 写增减）。tonight 只管今晚，run 管到这一局完",
+      "from": "switch",
+      "label": "按 key 生成，如〔{x}·底：今晚每块分两份落〕"
+    },
+    "lock_inner": {
+      "args": "$x",
+      "settle": "$x 肚里套的那件从此拿不出来；它跟着宿主响时，动作做两遍（规则层：inner 力道照算，做两次，第二次不再引应）",
+      "from": "new",
+      "label": "〔{x}·肚：从此拿不出来〕"
+    },
+    "arch": {
+      "args": "'prop'|'prop_lean'|'carry'",
+      "settle": "你的拱。prop：今晚你顶板，两边 call_ticks=11；prop_lean：今晚你顶板，arms 我 [2,3,4] 对面 [1,1,2]；carry：往后拱里能另装一件托付，不占肚子，过期规则照旧",
+      "from": "new，拨的都是 switch",
+      "label": "〔你的拱：今晚顶板〕"
+    },
+    "foe": {
+      "args": "'old:<往局编号>'|'who:<居民名>'",
+      "settle": "今晚的对手换成这位：旧提手用存档里那一晚的架子；居民用他的预制阵容。来历照实写",
+      "from": "state.tonight",
+      "label": "〔今晚的对手换成它〕"
+    },
+    "flag": {
+      "args": "名字",
+      "settle": "flags[名字]=true。名字写成 谁.什么，例如 一堆.散了。别的场面、招呼、托付拿它当条件",
+      "from": "state.flags",
+      "label": "不出标签"
+    },
+    "unflag": {
+      "args": "名字",
+      "settle": "删掉 flags[名字]",
+      "from": "state.flags",
+      "label": "不出标签"
+    },
+    "person": {
+      "args": "{who, key:'away'|'hollow'|'closed'|'shy', v, days?}",
+      "settle": "people[who] 上记状态。away：这一局不再出现；hollow：说话没人听见，他的场面和摊子不出；closed：days 天内摊子不开；shy：days 天内见你绕着走，他的场面不抽",
+      "from": "state.people",
+      "label": "不出标签"
+    },
+    "stall": {
+      "args": "{who, mod, v?, days?}",
+      "settle": "改这位摊子，days 省略就是到这一局完。mod：price（每件 ±v 块）、first_off（下一个摊子头一件便宜 v 块）、free_reroll（v 次重看不要钱）、no_heavy（不卖沉档）、reserve_same_name（回回留一件你架上有的同名件）、half_size1（一格的半价）、goods（摊上件数 ±v）",
+      "from": "new，读 shop 画面的 goods 和 price",
+      "label": "不出标签"
+    },
+    "step": {
+      "args": "'skip_next'",
+      "settle": "下一步去不成，直接算走过；今天第三步时改成傍晚提早到",
+      "from": "state.step",
+      "label": "〔你：下一步去不成〕"
+    },
+    "help": {
+      "args": "居民名",
+      "settle": "这一局帮过这位的次数 +1，第三天傍晚按它定第五族（06 第 3.4 节）",
+      "from": "state.people[].help（新字段，只加不改）",
+      "label": "不出标签"
+    },
+    "place": {
+      "args": "{where:'晒场'|'当中'|'板缝'|'水口', d:-1|1}",
+      "settle": "记到 meta，下一局起这处低一档（-1，日子好过）或高一档（1）；每局最多动两处，每处一档，超了的不记",
+      "from": "meta",
+      "label": "不出标签"
+    },
+    "fam_open": {
+      "args": "{fam, runs}",
+      "settle": "记到 meta：往后 runs 局开局必开这一族；fam 写 $x 时取那件物品的族",
+      "from": "meta",
+      "label": "不出标签"
+    },
+    "say": {
+      "args": "{who, text}",
+      "settle": "只出一句话，不动状态。只许用在 later 里，表示那时候在那儿看得见的话",
+      "from": "new",
+      "label": "不出标签"
+    },
+    "quest_double": {
+      "args": "$x",
+      "settle": "$x 肚里那件长死的托付，「在肚里时」的效果按两倍算；收件人不再来架子底下坐着；算结局三时这一件顶两件",
+      "from": "new",
+      "label": "〔{x}·肚：里头那样东西，效果翻倍〕"
+    },
+    "gain_part": {
+      "args": "{slot:'mouth'|'bottom'|'lining', from?}",
+      "settle": "一件散装零件进背囊（契约四 mouth/bottom 的 {part} 写法），从今天倒倒摊上的零件池抽；from 写谁就从谁那儿来，标签上写明",
+      "from": "4-run swap_part 用的零件",
+      "label": "〔背囊 ← 一件散装的{slot}〕"
+    }
+  },
+  "after": {
+    "now": "当场",
+    "next_step": "下一步",
+    "next_morning": "第二天天刚鼓起来",
+    "in_days:N": "N 天后早上",
+    "day:N": "第 N 天早上",
+    "night:N": "第 N 晚压之前（rack 画面）",
+    "stall:<谁>": "下一次走到这位的摊子",
+    "meet:<谁>": "下一次在任何去处碰见这位",
+    "delivered:<托付编号>": "这件交到的那一刻",
+    "expired:<托付编号>": "这件过期的第二天早上",
+    "night8": "第八晚",
+    "next_run": "下一局第一天"
+  },
+  "until": [
+    "run_end",
+    "next_run",
+    "once",
+    "day:N"
+  ],
+  "bind": {
+    "pick": {
+      "heaviest": "架上落块分量最大的（按上架时算好的单块分量）",
+      "lightest": "架上落块分量最小的",
+      "biggest": "格数最多的，平手取靠外",
+      "smallest": "格数最少的，平手取靠外",
+      "outermost": "最外一件",
+      "innermost": "最里一件",
+      "first": "满足 filter 的头一件，从外往里",
+      "choose": "让玩家挑，进 pick 画面",
+      "inner_of": "绑定 of 那件肚里套着的物品"
+    },
+    "from": [
+      "shelf",
+      "bag",
+      "old_handle"
+    ],
+    "filter": "同 when.shelf 的 count 键"
+  },
+  "shelf_keys": {
+    "size": "格数等于",
+    "size_min": "格数至少",
+    "size_max": "格数至多",
+    "tag": "有这个形状标签（方圆软气沿尖盖嘴招容）",
+    "fam": "族",
+    "tier": "档等于（0 薄 1 厚 2 实 3 沉）",
+    "tier_min": "档至少",
+    "belly": "肚里：空、套、托付、长死",
+    "dent": "有这道凹痕",
+    "flaw": "带可转嫁的毛病（编号，或 any）",
+    "seg": "挂在近、中、梢",
+    "id": "物品编号。只许这段就是为这一件写的时候用，并在 note 里写明",
+    "quest": "肚里捎着这件托付（编号）"
+  },
+  "history_keys": [
+    "runs",
+    "dianzi_n",
+    "fengkou_n",
+    "places",
+    "old_handles",
+    "held_quests",
+    "flaws_carried",
+    "fengkou_layers",
+    "daodao_knots",
+    "endings"
+  ],
+  "clues": {
+    "nailed_flat": "06 第 3.5 节那张表第 1 行（内容不写进游戏数据，免得拆包剧透）",
+    "nails_in_back": "06 第 3.5 节那张表第 2 行（内容不写进游戏数据，免得拆包剧透）",
+    "dianzi_rested": "06 第 3.5 节那张表第 3 行（内容不写进游戏数据，免得拆包剧透）",
+    "daodao_hit": "06 第 3.5 节那张表第 4 行（内容不写进游戏数据，免得拆包剧透）",
+    "full_of_boxes": "06 第 3.5 节那张表第 5 行（内容不写进游戏数据，免得拆包剧透）",
+    "handles_off": "06 第 3.5 节那张表第 6 行（内容不写进游戏数据，免得拆包剧透）",
+    "fears_lift": "06 第 3.5 节那张表第 7 行（内容不写进游戏数据，免得拆包剧透）",
+    "per_run_cap": 2
+  },
+  "when_extra": {
+    "free_cells_min": "架上空格至少几个",
+    "flaw_takers_here": "今天这个地点里身上还空着、能接毛病的居民有几位（06 第 9 节）",
+    "people_here": "这几位这一局都在场",
+    "quests_held": "身上捎着这几件托付（编号）",
+    "flags_any": "这几个 flag 至少有一个",
+    "pick_lines": "lines 之外另有 pleas 数组，运行时从在场的人里挑这么多句接在 lines 后面（第七天用）",
+    "last_night": "win 或 lose：你昨晚赢没赢",
+    "people_flaw": "{居民: 毛病编号或 any}：这位身上正带着转嫁来的毛病",
+    "step": "只在今天第几步出现（1 到 3）",
+    "free_cells_max": "架上空格至多几个（0 就是挂满）"
+  },
+  "clues_note": "同一条线索一局里最多给 per_run_cap 次：场面 clue、托付 clue 都算，由骨架记数，到数了这段场面照出但换成 seen_again 或不抽。"
+}

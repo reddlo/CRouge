@@ -1,0 +1,111 @@
+{
+  "id": "gedai_all_good",
+  "title": "又是这张",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的",
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂从晒场经过，隔代一下子挡在它前头，断掉的台阶朝前。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "有话没有？老二老三老四。"
+    },
+    {
+      "who": "过堂",
+      "text": "‘都好。’"
+    },
+    {
+      "who": "小的",
+      "text": "又是这张。"
+    },
+    {
+      "who": "隔代",
+      "text": "一个字没变过，可见是真好。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "跟在过堂后头走",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "我没看法。我只是通的。"
+      },
+      "later": []
+    },
+    {
+      "text": "敲一下过堂的拐弯",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "拐弯那儿响了半声，像卡着什么。过堂走快了。"
+      },
+      "later": []
+    },
+    {
+      "text": "给隔代一块再问一遍",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘都好。’一块钱也是这两个字。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "过堂又从晒场过，隔代又挡上去了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ]
+}

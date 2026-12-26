@@ -1,0 +1,111 @@
+{
+  "id": "qianqian_two_nights",
+  "title": "都过夜了",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅绕着你架子转，停在两件捎着东西的跟前，凑得很近，底下那洼水差点漫到你脚上。",
+  "bind": {
+    "held": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "托付"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "两样！都过夜了！你怎么留住的？"
+    },
+    {
+      "who": "浅浅",
+      "text": "别教我。教了我也留不住。我就看看。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让她挨着{held}待一晚",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$held",
+            "key": "start_water",
+            "v": "full",
+            "span": "tonight"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "我就挨着，不碰它。……它没走！它没走！"
+      },
+      "later": []
+    },
+    {
+      "text": "把{held}挂到她够不着的地方",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "也对。挨着我，它学坏。"
+      },
+      "later": []
+    },
+    {
+      "text": "分她一块钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "一块。你看着它，我就看一下。……好，它走了，我让的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅又凑到你那几件捎着东西的跟前。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

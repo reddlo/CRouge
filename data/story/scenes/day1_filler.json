@@ -1,0 +1,102 @@
+{
+  "id": "day1_filler",
+  "title": "凑数",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      1,
+      1
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "全场",
+      "text": "没事，是提手。"
+    },
+    {
+      "who": "垫子",
+      "text": "{dianzi_n}场。歇过零场。没人问，我先说。"
+    },
+    {
+      "who": "浅浅",
+      "text": "来得正好，这个给你，快，再晚就不是我给的，是它自己走的了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "在板当中站一会儿",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.站过当中"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "零块。你站的那会儿，零块。"
+      },
+      "later": []
+    },
+    {
+      "text": "去看远处那块平板",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.看过平板"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "那块板平得不像话。底下顶着一截桩，没有垫子。"
+      },
+      "later": []
+    },
+    {
+      "text": "接住浅浅递来的",
+      "need": [],
+      "now": [
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": 0,
+            "from": "stall:浅浅",
+            "tonight_only": true
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "只管今晚啊。明早它没了，可不是我要回去的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nailed_flat"
+  ],
+  "note": "第一局第一天必出。往后各局第一天换成 day1_again。"
+}

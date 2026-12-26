@@ -1,0 +1,104 @@
+{
+  "id": "zhanguang_quarrel",
+  "title": "两边都熟",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "沾光",
+    "全场"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "当中两家吵架，各坐各的吃。沾光挤在当中，两边的漆都蹭了一点，这边吃一口，那边吃一口。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "我两边都熟。你看，这家的漆，那家的漆。"
+    },
+    {
+      "who": "沾光",
+      "text": "谁先吃完谁理亏。我吃得慢，我永远不亏。"
+    },
+    {
+      "who": "全场",
+      "text": "它是哪家的？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "给它递一块吃的",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "沾光"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "这一块算你家的。现在我三家都熟。"
+      },
+      "later": []
+    },
+    {
+      "text": "把它从当中拔出来",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它身上一片也没掉。两家同时吃完了。"
+      },
+      "later": []
+    },
+    {
+      "text": "也坐到当中去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "你坐当中没用，你没分量，吃什么都没人听见。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "当中又有两家在吵，沾光又挤在当中。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

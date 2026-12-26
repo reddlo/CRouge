@@ -1,0 +1,122 @@
+{
+  "id": "louwang_patch",
+  "title": "补丁",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "漏网兜底那块补丁比网结实，颜色跟板缝里哪一家都对不上。",
+  "bind": {
+    "gift": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "你看我的底干什么？我见人先见底，轮不到人见我的。"
+    },
+    {
+      "who": "漏网",
+      "text": "补的。拿一样路过的东西补的。那家来问过，我说没见着。"
+    },
+    {
+      "who": "漏网",
+      "text": "没见着是真的。补上以后它在我底下，我看不见它。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "碰一下那块补丁",
+      "need": [],
+      "now": [
+        {
+          "flag": "漏网.补丁被碰过"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "硬吧。比我自己结实。"
+      },
+      "later": [
+        {
+          "after": "meet:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那块补丁这两天老硌。我知道是谁家的了，不说。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "给它一件垫底",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$gift"
+        },
+        {
+          "help": "漏网"
+        },
+        {
+          "place": {
+            "where": "板缝",
+            "d": -1
+          }
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "这件是给的，不是掉的。账得另起一行。"
+      },
+      "later": []
+    },
+    {
+      "text": "绕到它底下去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "底下还有一层网，更旧，没人补。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": []
+}

@@ -1,0 +1,92 @@
+{
+  "id": "dianzi_report",
+  "title": "差两块",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "last_night": "lose"
+  },
+  "weight": 3,
+  "stage": "天刚鼓起来。垫子趴在当中，等你走近了才开口，像是一直在等。",
+  "bind": {
+    "outer": {
+      "pick": "outermost",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "昨晚{report}。"
+    },
+    {
+      "who": "垫子",
+      "text": "我只报数。差在哪一件，没数。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "请它报到是哪一件",
+      "need": [],
+      "now": [
+        {
+          "flag": "垫子.报过件"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "{report_item}。那一下晚了。晚多少，报过了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{outer}今晚撤下",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$outer"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "撤了，差的就不是这个数。是几，明早报。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它数一数你",
+      "need": [],
+      "now": [
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "一只。歇过零场。……这句是说我。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "垫子报了一个数，比上回小。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "{report} {report_item} 从昨晚战报算：输掉的那一下在哪两声之间、差几块、那一下是谁晚了。"
+}

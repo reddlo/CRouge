@@ -1,0 +1,101 @@
+{
+  "id": "biehuang_layers",
+  "title": "问哪层",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "别晃斜插在缝里，上头一层清得看见底。你走近，它没浑。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "坐，别坐我。今天问哪层？上头那层随便问。"
+    },
+    {
+      "who": "别晃",
+      "text": "当中那层看归看，别念出来。底下那层，你不会想问。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "问上层：明晚对谁",
+      "need": [],
+      "now": [
+        {
+          "flag": "今晚.明晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "清的，说完了。你看，一点没浑。"
+      },
+      "later": []
+    },
+    {
+      "text": "问中层：后晚和它",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "flag": "今晚.后晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "后晚那家最沉那件……你看，有点灰了。"
+      },
+      "later": []
+    },
+    {
+      "text": "问底层：那一晚",
+      "need": [],
+      "now": [
+        {
+          "flag": "别晃.问过底层"
+        },
+        {
+          "person": {
+            "who": "别晃",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "那晚板一下一下平下去。……明天来。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "别晃上头那层又清了，等你挑。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "nailed_flat"
+  ]
+}

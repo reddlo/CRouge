@@ -1,0 +1,110 @@
+{
+  "id": "zhanguang_scrape",
+  "title": "刮下来剩什么",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光在板边上刮自己，刮下薄薄一层胶，卷成一团。刮过的那块露出一点光杆。",
+  "bind": {
+    "x": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "这层胶，你捎给倒倒。它会改东西，它知道刮干净以后剩什么。"
+    },
+    {
+      "who": "沾光",
+      "text": "别当着我看。我是说，别当着人看。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下这团胶",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "guajiao",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "沾光"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "它要问是谁的，你就说是它要的。它爱听这个。"
+      },
+      "later": []
+    },
+    {
+      "text": "把胶糊回它身上",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "沾光",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "糊回来了。还是原来那块好，粘过封口家门框。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿胶粘一件到架上",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$x",
+            "key": "tags",
+            "v": "软",
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "粘上了？那这件跟我就是一块儿的了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

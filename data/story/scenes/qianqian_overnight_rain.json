@@ -1,0 +1,112 @@
+{
+  "id": "qianqian_overnight_rain",
+  "title": "隔了夜的",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅",
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅捧着一碗雨，捧得极小心，碗底挡着她自己的底。晒场那边的杆子正好朝这头歪着。",
+  "bind": {
+    "empty": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "这碗真隔了夜！在别人那儿隔的，不是在我这儿。你给晒两天。"
+    },
+    {
+      "who": "浅浅",
+      "text": "让她再泡一回。她那布干得，风一吹跟纸似的响。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那碗雨",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "geyeyu",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "端走端走，别在我跟前停，停一下它就是我这儿的了。"
+      },
+      "later": []
+    },
+    {
+      "text": "请她自己端过去",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "我端到晒场，就剩一个碗了。碗她又不缺。"
+      },
+      "later": []
+    },
+    {
+      "text": "把雨倒进{empty}",
+      "need": [
+        {
+          "has": {
+            "belly": "空"
+          }
+        }
+      ],
+      "now": [
+        {
+          "switch": {
+            "who": "$empty",
+            "key": "start_water",
+            "v": "full",
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "也行，在你那儿隔一夜。明早算谁的？算你的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅又捧着一碗雨，碗底挡着自己的底。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "隔夜雨和撑着的回礼只能成一件（第 6.4 节），露面最多隔一天。"
+}

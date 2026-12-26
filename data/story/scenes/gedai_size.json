@@ -1,0 +1,115 @@
+{
+  "id": "gedai_size",
+  "title": "三个结",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代拿一截绳在晒场上量，量三道，打三个结，结和结隔得一样宽。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "三个孩子走那天的尺寸，我记着的。捎给掂掂，让它算算现在该多沉。"
+    },
+    {
+      "who": "小的",
+      "text": "那天它们是空的。"
+    },
+    {
+      "who": "隔代",
+      "text": "空的才量得准。……你别听它的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下这截绳",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "chicun",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "掂掂算出来，你别先看。先给我看。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿自己的拱比一比",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "隔代",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "一样宽。"
+      },
+      "later": []
+    },
+    {
+      "text": "把三个结解开一个",
+      "need": [],
+      "now": [
+        {
+          "flag": "隔代.少一个结"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "解了？那就是两个。两个也是我们家的。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "小的",
+            "text": "老的夜里又打上了。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "handles_off"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "xianya_lift_one",
+  "title": "只放一样",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "先押着肚里滚过一团圆的，撞了一下沿，又撞了一下铛舌。铛舌哑着。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "那截铛舌押太久了，我自己不好意思了。捎回去给响得很。"
+    },
+    {
+      "who": "先押着",
+      "text": "那团圆的没人认，夜里撞我沿，撞了两千来晚。捎去板缝也行。"
+    },
+    {
+      "who": "先押着",
+      "text": "我一掀，只来得及放一样。挑。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "捎铛舌给响得很",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "dangshe",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "先押着"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "拿稳，别让它碰着东西。一碰全当中都知道。"
+      },
+      "later": []
+    },
+    {
+      "text": "捎那团圆的去板缝",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "zizou",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "先押着"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "它自己会走。你别追，追了它当你是要它。"
+      },
+      "later": []
+    },
+    {
+      "text": "不掀",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "先押着",
+        "text": "好。在，你看，都在呢。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

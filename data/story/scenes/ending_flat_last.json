@@ -1,0 +1,47 @@
+{
+  "id": "ending_flat_last",
+  "title": "差一粒",
+  "kind": "ending",
+  "group": "ending",
+  "tags": [],
+  "place": "盖子上",
+  "cast": [],
+  "when": {
+    "day": [
+      8,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "ending": {
+      "win8": true,
+      "no_foreign": true,
+      "flags_none": [
+        "封口.谈成"
+      ],
+      "handle_not_done": true,
+      "fengkou_layers": 0
+    }
+  },
+  "stage": "",
+  "lines": [],
+  "choices": [],
+  "clue": [],
+  "frames": [
+    "你往上一提。底下没有匣子了。",
+    "板上只剩一粒，圆的，不大。板歪了。"
+  ],
+  "last": {
+    "who": "垫子",
+    "text": "差一粒。那头沉。"
+  },
+  "keeps": {
+    "meta": [
+      "一堆从此四十一个，票数加起来是四十一",
+      "撑着坐到最低处，说就坐一会儿，牌子还是那块"
+    ]
+  },
+  "note": "六种提法都走过结局五以后的那一回。"
+}

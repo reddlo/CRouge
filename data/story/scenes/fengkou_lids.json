@@ -1,0 +1,119 @@
+{
+  "id": "fengkou_lids",
+  "title": "请勿敲",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "封口家门口",
+  "cast": [
+    "封口"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "盖"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上挂着两件带盖的。封口门口的盖子往下压了一线，像是也在看。",
+  "bind": {
+    "lid": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tag": "盖"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "封口",
+      "text": "盖着的，两件。盖着好。盖着的，不必看。"
+    },
+    {
+      "who": "封口",
+      "text": "请勿当着本户揭。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "揭开一件给它看",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "封口",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "不必。请合上。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{lid}寄放在它门口",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$lid"
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "代存一晚。勿问里头。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$lid",
+                "dent": "盖"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "敲一敲{lid}",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "封口",
+        "text": "请勿敲。本户门口，一并请勿敲。",
+        "aside": "当。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "封口的盖子又往下压了一线。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "fears_lift"
+  ]
+}

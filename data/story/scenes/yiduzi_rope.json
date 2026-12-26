@@ -1,0 +1,113 @@
+{
+  "id": "yiduzi_rope",
+  "title": "嫌吵",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒场起风。一肚子把拖着的那截短绳解了一半，又不肯全解，压在底下。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "隔代家那个小的，滚得我气都进不来！拴上！快！"
+    },
+    {
+      "who": "一肚子",
+      "text": "这绳给它。今天送到。明天风更大。"
+    },
+    {
+      "who": "一肚子",
+      "text": "……不是心疼！是嫌吵！你听，它又在滚！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下拴绳",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shuansheng",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "一肚子"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "绳短一截，我就离板近一截。你看，我没事。"
+      },
+      "later": []
+    },
+    {
+      "text": "把绳系回它身上",
+      "need": [],
+      "now": [
+        {
+          "flag": "一肚子.没送绳"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "还我？……那就还我。我自己送！……明天。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "小的",
+            "text": "昨晚我滚到晒场边上了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "顺脚踩一下这截绳",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "踩！对！我还没送呢你就踩！"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

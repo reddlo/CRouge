@@ -1,0 +1,105 @@
+{
+  "id": "liangpian_waiting",
+  "title": "底下等着",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "漏网",
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "漏网在缝底下兜口朝上，正对着两片当中那团东西，一晚没挪。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "我在底下等。它们谁先松，那团就是我捡的，账我都记好了。"
+    },
+    {
+      "who": "薄的",
+      "text": "你跟它说，没人松。"
+    },
+    {
+      "who": "厚的",
+      "text": "你跟它说，我听见了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往漏网兜里放一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "漏网"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "这算掉的还是给的？……给的。给的不收利。"
+      },
+      "later": []
+    },
+    {
+      "text": "替两片把那团塞紧",
+      "need": [],
+      "now": [
+        {
+          "flag": "两片.塞紧了"
+        },
+        {
+          "help": "两片"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "塞紧了？你跟它说，是我让塞的。"
+      },
+      "later": [
+        {
+          "after": "meet:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那团又紧了。我挪了半块板，换个地方等。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "问漏网等了多久",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "漏网",
+        "text": "两千来晚。别跟它们说，说了更不松。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

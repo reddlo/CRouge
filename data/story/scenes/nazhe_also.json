@@ -1,0 +1,126 @@
+{
+  "id": "nazhe_also",
+  "title": "你也是替人拿着的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "撞",
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "长死"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "拿着呢绕着你的架子转了一圈，停在{bottle}跟前。里头那样东西已经跟它一个颜色了。",
+  "bind": {
+    "bottle": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "长死"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "你这个，也是替人拿着的？"
+    },
+    {
+      "who": "拿着呢",
+      "text": "头几晚难受，老觉得人家在后头。后来就好了。后来它就跟你一个颜色了。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "我教你一句：‘它没来要过。’说的时候要像盼着它来。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "跟它学",
+      "need": [],
+      "now": [
+        {
+          "quest_double": "$bottle"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "你看，沉了吧。"
+      },
+      "later": []
+    },
+    {
+      "text": "带撑着来看那块石头",
+      "need": [
+        {
+          "here": "撑着"
+        }
+      ],
+      "now": [
+        {
+          "money": 6
+        },
+        {
+          "person": {
+            "who": "拿着呢",
+            "key": "away"
+          }
+        },
+        {
+          "flag": "拿着呢.飘了"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "我说怎么老觉得少点什么。"
+      },
+      "later": []
+    },
+    {
+      "text": "连{bottle}一块儿送还",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$bottle"
+        },
+        {
+          "flag": "托付.整件还了"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "收件人把它也收了，没说话。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "拿着呢看了看你的架子，往旁边挪了挪，给你让出一块地方。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "长死的拿不出来，所以要还只能整件还。撑着这一局不在，第二个选项不出现。"
+}
