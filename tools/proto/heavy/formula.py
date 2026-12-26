@@ -45,6 +45,8 @@ class Compiled:
     main: str
     abils: tuple
     secs: int
+    dry: int = 0                                           # 物品自己带的毛病开关，阵容里写了就盖过
+    fade: int = 0
     key: str = ""                                          # 重编用：物品表编号，或 "def:" + 定义内容
     src: dict = field(default=None, compare=False, hash=False)
 
@@ -54,8 +56,26 @@ def budget100(item, tier, prices=PRICES):
     secs = item["secs"]
     slow = 100 if item.get("rain") == "none" else 100 * prices["battle_secs"] // (prices["battle_secs"] - secs)
     size = prices["size"][item["cells"] - 1]
-    raw = 4 * size * secs * prices["tier"][tier] * slow * item.get("cond", 100)
+    raw = 4 * size * secs * prices["tier"][tier] * slow * item.get("cond", 100) * flaw_factor(item) // 100
     return raw // 1_000_000 - prices["tax"]
+
+
+def _flaw_k():
+    """物品身上直接写的毛病开关（dry、fade）按 data/systems/flaws.json 的 k 给回预算。"""
+    path = DATA / "systems" / "flaws.json"
+    rows = load_json("systems/flaws.json") if path.exists() else []
+    return {r["strip"]["key"]: r["k"] for r in rows if r.get("strip", {}).get("op") == "eng_off"}
+
+
+FLAW_K = _flaw_k()
+
+
+def flaw_factor(item):
+    f = 100
+    for key in sorted(FLAW_K):
+        if item.get(key):
+            f = f * FLAW_K[key] // 100
+    return f
 
 
 PARTS = load_json("parts/actions.json")      # 新零件的单价写在零件表的 weight / weight_key
@@ -140,7 +160,7 @@ def compile_item(item, tier, prices=PRICES, rules=RULES, key=None):
         id=item["id"], name=item["name"], tier=tier, cells=item["cells"], base_ticks=ticks,
         cap=cap,
         mode=mode, tags=frozenset(tags), fam=item.get("fam", ""), main=item.get("main", ""),
-        abils=abils, secs=item["secs"], key=key if key is not None else item["id"], src=item)
+        abils=abils, secs=item["secs"], dry=item.get("dry", 0), fade=item.get("fade", 0), key=key if key is not None else item["id"], src=item)
 
 
 class Catalog:

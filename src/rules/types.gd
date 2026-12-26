@@ -119,6 +119,8 @@ class Compiled:
 	var main: String
 	var abils: Array         # Array of Ability
 	var key: String          # 重编时用：物品表里的编号，或现拼定义的内容
+	var dry: int = 0         # 物品自己带的毛病开关，阵容里写了就盖过
+	var fade: int = 0
 	var src: Dictionary
 
 
