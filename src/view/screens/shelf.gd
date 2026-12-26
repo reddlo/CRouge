@@ -145,8 +145,12 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 		return "放回原处"
 	if twin(card,other) and s.can("merge"):
 		return "同名同档，能合"
+	if s.held.id.begins_with("good"):
+		return "这里挂了"+str(other.name)
 	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":
-		return "套进%s肚里" % other.name
+		return "交换或试着套进%s" % other.name if int(other.cell) > 0 else "试着套进%s" % other.name
+	if s.can("move") and int(other.cell) > 0:
+		return "和%s互换位置" % other.name
 	return "这里挂了"+str(other.name)
 
 func neighbors(s: Screen, card: Dictionary, at: int) -> void:

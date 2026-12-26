@@ -38,6 +38,7 @@ func show_view(data: Dictionary) -> void:
 	if not data.get("body",{}) is Dictionary or not data.get("top",{}) is Dictionary:
 		push_error("%s: view.body 和 view.top 必须是字典" % scene_file_path)
 		return
+	_reset_zones()
 	view = data
 	body = data.get("body",{})
 	top = data.get("top",{})
@@ -83,7 +84,7 @@ func show_error(why: String) -> void:
 	queue_redraw()
 
 func can(action: String) -> bool:
-	return allowed.is_empty() or allowed.has(action)
+	return not view.has("can") or allowed.has(action)
 
 func send(action: Dictionary) -> void:
 	held = {}

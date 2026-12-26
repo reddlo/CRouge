@@ -17,6 +17,8 @@ func run() -> void:
 		quit()
 		return
 	flow = load(FLOW)
+	for use_bag: bool in [true,false]:
+		await shop_drop(use_bag)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var first: int = int(args[0]) if args.size() > 0 else 1
 	var count: int = int(args[1]) if args.size() > 1 else 4
@@ -29,6 +31,50 @@ func run() -> void:
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
 	quit(1 if failed else 0)
+
+func shop_drop(use_bag: bool) -> void:
+	var state: Dictionary = flow.call("new_run",1,"plain",0,{})
+	var map: Dictionary = flow.call("view",state)
+	for op: Dictionary in map.body.options:
+		if op.kind == "摊子":
+			state = flow.call("act",state,{"do":"go","i":op.i}).state
+			break
+	var data: Dictionary = flow.call("view",state)
+	if data.phase != "shop":
+		failed += 1
+		return
+	mouse = not use_bag
+	page = load("res://src/view/screens/shop.tscn").instantiate()
+	root.add_child(page)
+	page.motion = 0
+	page.acted.connect(receive)
+	commands.clear()
+	page.show_view(data)
+	await render()
+	var at: int = 0 if use_bag else int(data.shelf.cells)-int(data.body.goods[0].card.cells)+1
+	await operate("good0")
+	await operate("bag0" if use_bag else "cell%d" % at)
+	if commands.is_empty():
+		printerr("拿货失败")
+		failed += 1
+		return
+	var bought: Dictionary = flow.call("act",state,commands.pop_front())
+	page.show_view(flow.call("view",bought.state))
+	await render()
+	var result: Dictionary = bought
+	if not commands.is_empty():
+		result = flow.call("act",bought.state,commands.pop_front())
+	var final: Dictionary = flow.call("view",result.state)
+	var items: Array = final.bag.items if use_bag else final.shelf.items
+	var found: bool = false
+	for c: Dictionary in items:
+		if c.id == data.body.goods[0].card.id and c.cell == at:
+			found = true
+	if not result.ok or not found or not commands.is_empty():
+		failed += 1
+		printerr("买入没落到指定位置 ",at," ",result.error)
+	page.free()
+	page = null
 
 func play(seed_value: int) -> void:
 	var state: Dictionary = flow.call("new_run",seed_value,"",0,{"runs":seed_value%6})

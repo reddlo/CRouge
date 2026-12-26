@@ -1,9 +1,47 @@
 extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
+# 购买时没有 uid。等本次买入回传的新视图后，再用它给的 uid 完成指定落点。
+var delivery: Dictionary = {}
+
+func show_error(why: String) -> void:
+	delivery = {}
+	super.show_error(why)
+
+func deliver(request: Dictionary, snapshot: Dictionary) -> void:
+	if not is_inside_tree() or not is_same(snapshot,view) or int(request.i) >= body.goods.size():
+		return
+	var g: Dictionary = body.goods[request.i]
+	if not g.sold or g.card.id != request.id:
+		return
+	var other: Dictionary = {}
+	var added: Dictionary = {}
+	for c: Dictionary in rack.owners:
+		if c.uid == request.get("twin",-1):
+			other = c
+		if c.id == request.id and int(c.tier) == request.tier and not request.owned.has(c.uid):
+			added = c
+	if added.is_empty():
+		return
+	if not other.is_empty():
+		compare(added,other)
+	elif int(added.cell) != request.cell:
+		if request.cell == 0 and can("bag"):
+			send({"do":"bag","uid":int(added.uid)})
+		elif request.cell > 0 and can("move") and rack.why_at(added,request.cell) == "":
+			send({"do":"move","uid":int(added.uid),"cell":request.cell})
+
+func remember_drop(cell: int, twin: int = -1) -> void:
+	var owned: Array[int] = []
+	for c: Dictionary in rack.owners:
+		owned.append(int(c.uid))
+	delivery = {"i":int(held.action.i),"id":held.card.id,"tier":int(held.card.tier),"cell":cell,"owned":owned,"twin":twin}
 
 func reset_page() -> void:
 	super.reset_page()
+	if not delivery.is_empty():
+		deliver.call_deferred(delivery,view)
+		delivery = {}
 	selected = 0
 	for i: int in body.goods.size():
 		if not body.goods[i].sold:
@@ -32,7 +70,7 @@ func buy_reason(g: Dictionary) -> String:
 		return "卖了"
 	if g.get("lock",false):
 		return "锁着"
-	if not can("buy"):
+	if not can("buy") or not g.get("ok",true):
 		return "不能买"
 	if g.price > top.money:
 		return "块不够"
@@ -99,9 +137,11 @@ func drop(z: Dictionary) -> void:
 		if why != "":
 			show_error(why)
 			return
-		action.cell = dest.cell
+		remember_drop(int(dest.cell))
 	elif dest.has("bag"):
-		action.cell = 0
+		remember_drop(0)
+	elif z.get("id","").begins_with("own") and can("merge") and rack.twin(held.card,z.card):
+		remember_drop(-1,int(z.card.uid))
 	elif z.get("id","") != "buy":
 		held = {}
 		if not z.is_empty() and z.id != "leave":
@@ -127,7 +167,9 @@ func service_menu() -> void:
 	for i: int in body.parts.size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
-		var why: String = str(part.get("why","块不够" if top.money < part.price else ""))
+		var why: String = str(part.get("why",""))
+		if why == "" and top.money < part.price:
+			why = "块不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
 		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
 		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
@@ -139,5 +181,7 @@ func service_menu() -> void:
 			var svc: Dictionary = body.service[k]
 			var label: String = "换件" if k == "swap" else "卸毛病"
 			var why: String = "" if svc.ok else str(svc.why)
+			if why == "" and top.money < svc.price:
+				why = "块不够"
 			button(k,Rect2(195 if k == "swap" else 976,677,741,114),"%s  %d 块" % [label,svc.price],{},false,why)
 	button("back",Rect2(698,844,506,88),"回摊上",{},true)
