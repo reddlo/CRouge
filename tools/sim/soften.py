@@ -1,10 +1,11 @@
 """第 1、2 晚放软：住户只留带招那件加几件陪衬，档次压低，用两种玩家量。
 
   py -3 -X utf8 tools/sim/soften.py --days 1,2
+  py -3 -X utf8 tools/sim/soften.py --days 1 --ids d1-01,d1-05     只改超线的几套
 
 两种玩家（都是骨架线的自动玩家，存档由 smart.py run 存）：
   会摆的  BotSmart，当场重摆再打。线：住户赢的比例第 1 晚 ≤ 15%，第 2 晚 ≤ 25%。
-  随手的  BotBrain random，随手买、随手摆、不重摆，照存档原样打。线：第 1 晚玩家赢 ≥ 75%（住户 ≤ 25%），第 2 晚住户 ≤ 35%。
+  随手的  BotBrain random，随手买、随手摆、不重摆，照存档原样打。线：第 1 晚玩家赢 ≥ 85%（住户 ≤ 15%），第 2 晚住户 ≤ 35%。
 变体：带招那件一定留；其余从外往里一件件拿掉，最少可以只剩带招那一件；档次按 60%、80%、100% 的份额重分。
 两条线都过的变体里挑住户最强的（会摆的量），一条都过不了的挑最弱的，报告里标出来。
 """
@@ -21,7 +22,7 @@ from retier import retier
 from smart import eval_day, foe_rates
 from tricks import attack_of
 
-LINES = {1: (0.15, 0.25), 2: (0.25, 0.35)}      # (会摆的住户胜率上限, 随手的住户胜率上限)
+LINES = {1: (0.15, 0.15), 2: (0.25, 0.35)}      # (会摆的住户胜率上限, 随手的住户胜率上限)；第 1 晚随手的要赢八成五（统筹 12-26）
 PCTS = (60, 80, 100)
 
 
@@ -53,8 +54,10 @@ def variants(r, day, rules, catalog):
     return uniq
 
 
-def do_day(day, rules, catalog, max_n, log=print):
-    rows = json.loads((FOES_DIR / f"d{day}.json").read_text(encoding="utf-8"))
+def do_day(day, rules, catalog, max_n, log=print, only=None):
+    """only：只改这几套（id），别的原样留着。"""
+    every = json.loads((FOES_DIR / f"d{day}.json").read_text(encoding="utf-8"))
+    rows = [r for r in every if not only or r["id"] in only]
     trial = [{**r, "variants": variants(r, day, rules, catalog)} for r in rows]
     tmp = OUT / f"soften_in_d{day}.json"
     tmp.write_text(json.dumps(trial, ensure_ascii=False), encoding="utf-8")
@@ -78,7 +81,7 @@ def do_day(day, rules, catalog, max_n, log=print):
         cells = sum(catalog.items[u["id"]]["cells"] for u in r["items"])
         log(f"  {r['id']} {cells} 格 会摆的输 {100 * s_rates[k]:.0f}% 随手的输 {100 * c_rates[k]:.0f}%"
             f" {'｜'.join(catalog.items[u['id']]['name'] + '薄厚实沉'[u['tier']] for u in r['items'])}{flag}")
-    write_day(day, rows)
+    write_day(day, every)
 
 
 WILD_LINE = 0.10          # 第 1、2 天的野物：随手玩家要赢九成以上
@@ -125,13 +128,14 @@ def main():
     parser.add_argument("--days", default="1,2")
     parser.add_argument("--max", type=int, default=40)
     parser.add_argument("--wild", action="store_true", help="改量第 1、2 天的野物")
+    parser.add_argument("--ids", default="", help="只改这几套：d1-01,d2-09")
     args = parser.parse_args()
     rules, catalog = ctx()
     if args.wild:
         do_wild([int(x) for x in args.days.split(",")], rules, catalog, args.max)
         return 0
     for day in [int(x) for x in args.days.split(",")]:
-        do_day(day, rules, catalog, args.max)
+        do_day(day, rules, catalog, args.max, only=set(filter(None, args.ids.split(","))))
     return 0
 
 
