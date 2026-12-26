@@ -144,7 +144,7 @@ func scrap() -> void:
 	for slot: String in ["mouth","bottom"]:
 		var action := {"do":"scrap","uid":int(scrap_card.uid),"slot":slot}
 		var svc: Dictionary = service("scrap")
-		var price: String = "  %d 块" % svc.price if svc.has("price") else ""
+		var price: String = "  %d 金币" % svc.price if svc.has("price") else ""
 		button("scrap_"+slot,Rect2(1012,354 if slot=="mouth" else 578,745,149),
 			"拆"+SLOTS[slot]+price,action,slot=="mouth","",51)
 	words(Rect2(191,849,1520,119),"拆掉%s，这件就没了。" % scrap_card.name,38,PLUM,false,1)
@@ -194,9 +194,9 @@ func workbench() -> void:
 	elif not can("swap_part"):
 		why = "现在不能改装"
 	elif spendable() < price:
-		why = "块不够"
+		why = "金币不够"
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
-	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 块" % price if price > 0 else "")
+	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
 	if why != "" and slot_name != "":
 		button("accept",Rect2(1033,887,758,108),label,action,false,why,38)
 		button("return",Rect2(183,887,581,108),"再看看",{},true)
@@ -216,9 +216,9 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	if not result.get("drops",[]).is_empty():
 		note += "　换下"+"、".join(result.drops)
 	if result.has("money") and int(result.money) != int(top.money):
-		note += "　还剩 %d 块" % result.money
+		note += "　还剩 %d 金币" % result.money
 	words(Rect2(134,773,1650,92),note if why == "" else why,29,PLUM,false,1,2)
-	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 块" % price if price > 0 else "")
+	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
 	if why == "":
 		button("accept",Rect2(1033,887,758,108),label,action,true,"",38)
 	if loose.is_empty():
@@ -334,4 +334,4 @@ func unflaw() -> void:
 	if not why.is_empty():
 		words(Rect2(330,844,1263,107),why,30,PLUM,false,1,2)
 		return
-	button("accept",Rect2(678,842,613,125),"%s  %d 块" % [label,service("unflaw").price],act,true)
+	button("accept",Rect2(678,842,613,125),"%s  %d 金币" % [label,service("unflaw").price],act,true)

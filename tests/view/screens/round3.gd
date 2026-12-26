@@ -332,7 +332,7 @@ func t17() -> void:
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
-	check(drawn.contains("一包长钉") and drawn.contains("过堂"),"按钮没写交什么、交给谁")
+	check(drawn.contains("一包长钉") and drawn.contains("传话管") and not drawn.contains("过堂"),"按钮没写交什么、交给谁（外号不上画面）")
 	check(not page.zone("fight").is_empty() and not page.zone("fight").rect.intersects(z.rect),"「压」被挤掉了或和交货按钮重叠")
 	page.trigger("deliver0")
 	await redraw(page)

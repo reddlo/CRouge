@@ -167,20 +167,30 @@ func mark(group: String, label: Variant, r: Rect2, backing: bool = false) -> boo
 static var _roles: Dictionary = {}
 
 static func role_of(who: String) -> String:
+	var row: Variant = _person(who)
+	return str(row.get("role","")) if row is Dictionary else ""
+
+## 给玩家看的名字（data/story/roles.json 的 show，统筹 12-27）。外号（数据里的 who）不上任何画面；不在表里的原样。
+static func show_of(who: String) -> String:
+	var row: Variant = _person(who)
+	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who
+
+static func _person(who: String) -> Variant:
 	if _roles.is_empty():
 		var path := "res://data/story/roles.json"
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 		_roles = data.get("people",{}) if data is Dictionary else {"_":{}}
-	var row: Variant = _roles.get(who,{})
-	return str(row.get("role","")) if row is Dictionary else ""
+	return _roles.get(who,{})
 
+## 有身份写「身份 名字」（修理匠 倒倒），没有只写名字（铃铛）。
 static func with_role(who: String) -> String:
 	var role := role_of(who)
-	return (role+" "+who) if role != "" else who
+	return (role+" "+show_of(who)) if role != "" else show_of(who)
 
 ## 身份小一号写在名字前面，不加括号；返回占的宽度。
 func name_with_role(box: Rect2, who: String, point: int, color: Color, cut: bool = true) -> float:
 	var role := role_of(who)
+	var shown := show_of(who)
 	var px: int = roundi(point*(1.25 if large else 1.0))
 	var small: int = roundi(px*0.72)
 	var x := box.position.x
@@ -188,8 +198,8 @@ func name_with_role(box: Rect2, who: String, point: int, color: Color, cut: bool
 		var rw: float = width(_body,role,small)
 		words(Rect2(x,box.position.y,rw+4,box.size.y),role,roundi(point*0.72),color,false,0)
 		x += rw+10
-	words(Rect2(x,box.position.y,box.end.x-x,box.size.y),who,point,color,cut)
-	return x-box.position.x+width(_cut if cut else _body,who,px)
+	words(Rect2(x,box.position.y,box.end.x-x,box.size.y),shown,point,color,cut)
+	return x-box.position.x+width(_cut if cut else _body,shown,px)
 
 static func resident_id(who: String) -> String:
 	const FILE := "res://assets/art/characters/meta.json"

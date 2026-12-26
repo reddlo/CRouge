@@ -27,11 +27,7 @@ static func example(id: String) -> Dictionary:
 			s = Real.evening("")
 			return scenario(s,[],"",{})
 		"jia":
-			var jia := RunFlow.new_run(3,"jia",0,{"runs":5,"unlocked":["plain","jia"]})
-			history = [{"do":"go","i":0},{"do":"buy","i":0}]
-			for action: Dictionary in history:
-				jia = Real.advance(jia,action)
-			return scenario(jia,["own1","own2"],"merge",{"do":"merge","a":1,"b":2,"dents":[]})
+			return jia_pair()
 		"flaw":
 			return strip()
 		"full","full-poor","lay","parcel":
@@ -214,3 +210,25 @@ static func stock(s: Dictionary) -> Dictionary:
 			cost = value
 			chosen = a
 	return chosen
+
+## 合成开局：同类型、同大小、同等级的异名两件能合。物品表会改，按种子找一家摊上有这样一件的，买下来再合。
+static func jia_pair() -> Dictionary:
+	for seed: int in range(3,60):
+		var jia := RunFlow.new_run(seed,"jia",0,{"runs":5,"unlocked":["plain","jia"]})
+		var opened: Dictionary = RunFlow.act(jia,{"do":"go","i":0})
+		if not opened.ok or opened.state.get("now",{}).get("goods") == null:
+			continue
+		for i: int in opened.state.now.goods.size():
+			var bought: Dictionary = RunFlow.act(opened.state,{"do":"buy","i":i})
+			if not bought.ok or bought.state.shelf.size() < 2:
+				continue
+			var a: Dictionary = bought.state.shelf[0]
+			var b: Dictionary = bought.state.shelf[1]
+			if a.id == b.id:
+				continue
+			var action := {"do":"merge","a":int(a.uid),"b":int(b.uid),"dents":[]}
+			if RunFlow.act(bought.state,action).ok:
+				history = [{"do":"go","i":0},{"do":"buy","i":i}]
+				return scenario(bought.state,["own%d" % int(a.uid),"own%d" % int(b.uid)],"merge",action)
+	push_error("合成开局找不到能合的异名两件")
+	return {}

@@ -139,6 +139,8 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 | 当铺（先押着）出售 | — | 在这家店卖东西多得 1 金币，但最多卖到这件的正常价减 1，买了立刻卖不会赚 |
 | 居民名字 | — | 骨架拼进给玩家看的句子时一律走 `RunWords.who_show(who)`（`data/story/roles.json`：有 role 写「role show」，没有只写 show）；`who`、`keeper`、`to` 这些字段仍是数据里的原名 |
 
+补充（合成，统筹 12-27）：动作 `{"do":"merge","a":拿起来的,"b":放上去的}` 合出来的那件留在 b 原来的位置（b 在架上就是那一格，放不下才留原处或进背包；b 在背包就在背包），预览的 `cards` 跟着按这个位置给。合成的预览加 `lose`（bool）：任一件带配件、强化、里面装着物品，或两件缺陷修没修不一样时为 true，界面用它决定要不要弹确认；别的动作的预览没有这个字段。
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。

@@ -135,7 +135,7 @@ func bought_at(owner: Dictionary) -> int:
 
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
-	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"出售给店主",
+	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"卖给店主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
 		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背囊"
@@ -147,9 +147,9 @@ func captions(action: Dictionary, owner: Dictionary, money: int, after: int, tar
 		if at > 0:
 			next = "先挂第 %d 格" % at if target >= 0 and target != at else "买下 · 第 %d 格" % at
 	if after != money or action["do"] in ["buy","sell"]:
-		name += "  ·  %d 块" % money
+		name += "  ·  %d 金币" % money
 		if error == "":
-			next += "  ·  剩 %d 块" % after
+			next += "  ·  剩 %d 金币" % after
 	return [name,next]
 
 func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> String:

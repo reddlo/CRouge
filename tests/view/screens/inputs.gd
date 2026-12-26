@@ -195,8 +195,14 @@ func hover_comparisons() -> void:
 		var note: Variant = screen.get("peek")
 		check(note != null and note.visible,id+" 悬停无变化卡")
 		if note != null:
-			check(note.columns.size() == 2 and note.captions.size() == 2,id+" 只显示了一张卡")
-			check((id == "diff-good-full") == (note.reason != ""),id+" 阻止原因错误")
+			# 主人 12-27：普通买、挪、卖只显示这一件的卡（不摆现在/之后），买不了的原因写在「购买」上；其余照旧两张对照。
+			if id in ["diff-good","diff-good-full","diff-aim","diff-sale"]:
+				check(note.columns.size() == 1,id+" 普通买卖还摆了现在/之后")
+				if id == "diff-good-full":
+					check(str(screen.zone("buy").get("why","")) != "",id+" 购买键没写买不了的原因")
+			else:
+				check(note.columns.size() == 2 and note.captions.size() == 2,id+" 只显示了一张卡")
+				check(note.reason == "",id+" 阻止原因错误")
 			var count: int = screen.get("changes").results.size()
 			screen.queue_redraw()
 			await frame()
@@ -458,11 +464,13 @@ func after_drop() -> void:
 			focus("own1")
 			await frame()
 		screen.point_at(Vector2(1160,410)*1.5)
-		check(screen.focus_id == "leave","试玩 0276 的首击没有命中走了")
+		# 主人 12-27：拿着物品时右侧只剩「放回去」（店里还有「出售」），离开那格这时是放回去
+		var want: String = "put_back" if mode == "held" else "leave"
+		check(screen.focus_id == want,"试玩 0276 的首击没有命中"+want)
 		screen.click(true)
 		screen.click(false)
 		await frame()
-		finish("首击离店 "+mode,initial,{"do":"leave"})
+		finish("首击离店 "+mode,initial,{} if mode == "held" else {"do":"leave"})
 
 func partners() -> void:
 	var initial: Dictionary = await load_sample("diff-merge")
