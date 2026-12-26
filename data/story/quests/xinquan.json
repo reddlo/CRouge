@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "挨个儿把五个新圈一个一个串上，串完，杆子往水口那边弯了一点。"
+    },
+    {
       "who": "挨个儿",
       "text": "五个新圈，串上了。最里头那个，又远了五个。"
     }
@@ -41,5 +45,7 @@
     "zuilitou"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 30 件（id wugexinquan）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 30 件（id wugexinquan）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“添头”：每响一次，往后每块重一些，至多加四次。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

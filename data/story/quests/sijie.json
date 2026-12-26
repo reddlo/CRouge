@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "掂掂把那个结放进斗里，斗往下沉了一指。它看了一眼，马上写条。"
+    },
+    {
       "who": "掂掂",
       "text": "掂了。写的是不空。别的我没写。忌往下看。"
     }
@@ -41,5 +45,7 @@
     "zhaoshui"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 43 件（id dasijie）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 43 件（id dasijie）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“小声”：对面挑最快、最满、最靠外的，都轮不到它。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

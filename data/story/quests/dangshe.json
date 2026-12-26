@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "响得很把铛舌挂回里侧那个磨亮的小坑，一晃，全晒场都转过来看。"
+    },
+    {
       "who": "响得很",
-      "text": "我的舌头！全晒场都听见了没有？听见了！"
+      "text": "我的舌头！听见了没有？听见了！"
     }
   ],
   "expire": [
@@ -43,5 +47,7 @@
     "shutiao"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 26 件（id dangshe）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 26 件（id dangshe）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“空响”：头一次响不落块，改学里侧那件做一遍，出六成力。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

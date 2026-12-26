@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "封口没掀盖，盖沿底下推出一张收条，把那只小盖子换了进去。"
+    },
+    {
       "who": "封口",
       "text": "盖子一个，已收。与本户……收下了。"
+    },
+    {
+      "who": null,
+      "text": "那天封口的盖子压得比平时高一点。"
     }
   ],
   "expire": [
@@ -39,5 +47,7 @@
     "heli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 12 件（id laosangai）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 12 件（id laosangai）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“滑”：口沿磨滑了，糊不上。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

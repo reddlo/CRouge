@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "倒倒用绳尖挑起那层胶，翻过来看了看背面，又翻回去，没往鼓包里放。"
+    },
+    {
       "who": "倒倒",
-      "text": "一层胶。您让我看，我就看。底下是光杆。……这是您说的。"
+      "text": "底下是光杆。……这是您说的，不是我看见的。"
     }
   ],
   "expire": [
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 41 件（id guajiao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 41 件（id guajiao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

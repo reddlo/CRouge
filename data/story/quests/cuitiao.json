@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "拿着呢把催条压在石头底下，压完又抽出来看一眼，又压回去。"
+    },
+    {
       "who": "拿着呢",
-      "text": "催条？催什么？……我手里这块，不是我的。你别往外说。"
+      "text": "催什么？……我扛着的这块，不是我的。你别往外说。"
     }
   ],
   "expire": [
@@ -41,5 +45,7 @@
     "shitou"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 17 件（id cuitiao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 17 件（id cuitiao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“急”：开场先敞开一阵，头一次接满快一倍。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

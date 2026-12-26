@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "一堆把那颗围在当中，挨个碰了它一下，碰完退开，排成两排。"
+    },
+    {
       "who": "一堆",
-      "text": "回来了！——它说它不是。——表决。——{vote:23}，它是。"
+      "text": "它说它不是。——表决。——{vote:23}，它是。"
     }
   ],
   "expire": [
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 11 件（id maoming）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 11 件（id maoming）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“贴着”：它落的块有一半跟着外侧那件的形状。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
