@@ -56,7 +56,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		"rings":{}, "arms":{}, "pressure":[0,0], "diff":0, "line":start_line, "pose":0, "wet":-1,
 		"need":_initial_need(), "depth":["",""], "free_used":[false,false],
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
-		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0]}
+		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0], "banked":[0,0], "dry":[0,0]}
 	_opening_depth()
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
@@ -364,26 +364,41 @@ func _claim_free() -> void:
 
 func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 	match e.k:
+		# 规则（17 第二节 1）：装满一桶就锁住（banked），离水只丢没满的那截，再沾水从锁住的桶数接着装。
 		"沾":
-			state.wet = int(e.o)
-			state.since = maxi(int(e.t)-1, count_from)
-			state.base = 0
-			state.called = 0
-			if int(e.t)>count_from:
+			var side := int(e.o)
+			state.wet = side
+			state.called = int(state.banked[side])
+			state.base = int(state.banked[side])*period(side)
+			state.since = maxi(maxi(int(e.t)-1, count_from), int(state.dry[side])-1)
+			if int(e.t)>count_from and not int(state.banked[side]):
 				_claim_free()
 		"声":
 			_claim_free()
 			state.called = n
+			state.banked[int(e.o)] = n
 		"离":
 			state.wet = -1
-			state.called = 0
 			state.base = 0
-		"断", "抢":
+		"断":
+			# 「让对方 N 秒装不进水」：沾着也不涨，到期接着装（不再倒扣）
+			var side := int(e.o)
+			if x.has("left"):   # 旧日志：断了就倒扣到 left
+				_claim_free()
+				state.base = int(x.left)
+				state.since = int(e.t)
+				state.called = mini(state.called, floori(int(x.left) / float(period(side))))
+				return
+			if x.has("until"):
+				state.dry[side] = int(x.until)
+			if int(state.wet) == side:
+				var now := int(e.t)
+				state.base = int(state.base) + maxi(0, now-int(state.since))
+				state.since = maxi(now, int(state.dry[side])-1)
+		"抢":
 			_claim_free()
 			state.base = int(x.left)
 			state.since = int(e.t)
-			if e.k == "断":
-				state.called = mini(state.called, floori(int(x.left) / float(period(int(e.o)))))
 
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:
@@ -456,7 +471,7 @@ func water_at(ref: String, tick: float) -> float:
 
 func bucket_at(side: int, tick: float) -> float:
 	if int(state.wet) != side:
-		return 0.0
+		return float(state.get("banked",[0,0])[side])   # 不在水里：锁住的那几桶还在
 	# 跨过起数拍而中途没有日志时，纯采样也要呈现赠送的水位，不能写回快照。
 	var bonus := _free_call[side] if tick>=count_from+1 and not state.free_used[side] else 0
 	var progress := (int(state.base)+bonus+maxf(0,tick-state.since)) / period(side)

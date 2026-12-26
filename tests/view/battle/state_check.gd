@@ -158,7 +158,10 @@ func _early() -> void:
 	game.seek(6)
 	_expect(is_equal_approx(game.bucket_at(0,64),1.1),"8 断后不能又加")
 	game.seek(8)
-	_expect(is_equal_approx(game.bucket_at(0,67),0.1),"8 二次沾水不能又加")
+	# 17 第二节 1：装满的桶锁住，再沾水从锁住的 1 桶接着装
+	_expect(is_equal_approx(game.bucket_at(0,67),1.1),"8 二次沾水从锁住的桶接着装 %s" % game.bucket_at(0,67))
+	game.seek(7)
+	_expect(is_equal_approx(game.bucket_at(0,66),1.0),"8 离水后锁住的桶还在 %s" % game.bucket_at(0,66))
 	game.seek(40)
 	game.seek(10)
 	_expect(is_equal_approx(game.bucket_at(1,68),0.5),"8 两边各自记一次")
