@@ -1,0 +1,172 @@
+extends SceneTree
+## 用骨架线的会摆玩家（src/cli/play_bot_smart.gd 的 BotSmart）量预制住户。由 tools/sim/smart.py 并行调起。
+##
+## run 模式：整局自动打完，每晚的对手换成 data/foes 里那一天的一套（按局号轮着挑），
+##   每晚开打前把状态存成 <snaps>/d<天>_<局>.bin，最后一行一局写进 --out（JSON 行）。
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0]
+## eval 模式：读 <snaps>/d<天>_*.bin，对 --foes 文件里每一套（可带 variants），让 BotSmart 当场试摆再打，
+##   也照存档里原样的摆法打一场（惯用摆法），每套写一行 JSON 进 --out。
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24]
+
+const MAX_ACTS := 700
+
+
+func _init() -> void:
+	var a := _args()
+	var mode := str(a.get("mode", "run"))
+	var code := 0
+	if mode == "run":
+		code = _run_mode(a)
+	elif mode == "eval":
+		code = _eval_mode(a)
+	quit(code)
+
+
+func _args() -> Dictionary:
+	var out := {}
+	var args := Array(OS.get_cmdline_user_args())
+	var i := 0
+	while i < args.size():
+		var k := str(args[i]).trim_prefix("--")
+		if i + 1 < args.size() and not str(args[i + 1]).begins_with("--"):
+			out[k] = args[i + 1]
+			i += 2
+		else:
+			out[k] = true
+			i += 1
+	return out
+
+
+func _load_json(path: String) -> Variant:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("读不了 %s" % path)
+		return null
+	return JSON.parse_string(f.get_as_text())
+
+
+## 一套预制住户 → 今晚对手的样子（和 RunFoes.tonight 返回的一样）。
+func _foe_of(r: Dictionary, items: Array) -> Dictionary:
+	var genes: Array = []
+	for u in items:
+		genes.append({"id": str(u["id"]), "tier": int(u["tier"])})
+	return {"name": str(r.get("who", "")), "kind": "住户", "origin": "住户", "hint": str(r.get("hint", "")),
+		"items": RunFoes.lay(genes), "line": str(r.get("line", "")), "prefab": str(r.get("id", ""))}
+
+
+# ---------- run ----------
+
+func _run_mode(a: Dictionary) -> int:
+	var seed0 := int(a.get("seed", 1))
+	var runs := int(a.get("runs", 1))
+	var rank := int(a.get("rank", 0))
+	var snaps := str(a.get("snaps", ""))
+	var foes := {}
+	for d in range(1, 9):
+		var got: Variant = _load_json("res://data/foes/d%d.json" % d)
+		foes[d] = got if got is Array else []
+	var out := FileAccess.open(str(a["out"]), FileAccess.WRITE)
+	var bad := 0
+	for k in runs:
+		var row := _play(seed0 + k, rank, foes, snaps)
+		bad += int(row.get("problem", "") != "")
+		out.store_line(JSON.stringify(row))
+		out.flush()
+	return 1 if bad > 0 else 0
+
+
+func _play(seed: int, rank: int, foes: Dictionary, snaps: String) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed * 7919 + 17
+	var s := RunFlow.new_run(seed, "plain", rank, {"runs": 0})
+	var row := {"seed": seed, "nights": [], "foes": [], "problem": ""}
+	var set_day := 0
+	var snapped := 0
+	for n in MAX_ACTS:
+		var day := int(s["day"])
+		if day != set_day and day >= 1:
+			set_day = day
+			var pool: Array = foes.get(day, [])
+			if not pool.is_empty():
+				var r: Dictionary = pool[(seed * 7 + day * 3) % pool.size()]
+				s["tonight"] = _foe_of(r, r["items"])
+				row["foes"].append(str(r["id"]))
+		var v := RunFlow.view(s)
+		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
+			break
+		if str(v["phase"]) == "rack" and snapped != day and snaps != "":
+			snapped = day
+			var f := FileAccess.open("%s/d%d_%d.bin" % [snaps, day, seed], FileAccess.WRITE)
+			f.store_var(s, false)
+		var action := BotSmart.decide(v, s, rng)
+		var res := RunFlow.act(s, action)
+		if not res["ok"]:
+			res = RunFlow.act(s, BotBrain.fallback(v))
+			if not res["ok"]:
+				row["problem"] = "第 %d 天 %s 卡住：%s" % [day, v["phase"], res["error"]]
+				break
+		s = res["state"]
+	for r in s["history"]:
+		row["nights"].append(int(r["winner"]))
+	row["day"] = int(s["day"])
+	row["high"] = int(s["high"])
+	row["battle_errors"] = int(s.get("battle_errors", 0))
+	return row
+
+
+# ---------- eval ----------
+
+func _eval_mode(a: Dictionary) -> int:
+	var day := int(a["day"])
+	var max_n := int(a.get("max", 24))
+	var rows: Variant = _load_json(str(a["foes"]))
+	var states := _states(str(a["snaps"]), day, max_n)
+	var out := FileAccess.open(str(a["out"]), FileAccess.WRITE)
+	for r in rows:
+		var variants: Array = r.get("variants", [r["items"]])
+		var res: Array = []
+		for items in variants:
+			res.append(_eval_one(_foe_of(r, items), states))
+		out.store_line(JSON.stringify({"id": r["id"], "n": states.size(), "res": res}))
+		out.flush()
+	return 0
+
+
+func _states(dir: String, day: int, max_n: int) -> Array:
+	var out: Array = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	var names: Array = Array(d.get_files()).filter(func(f): return str(f).begins_with("d%d_" % day))
+	names.sort()
+	for name in names.slice(0, max_n):
+		var f := FileAccess.open("%s/%s" % [dir, name], FileAccess.READ)
+		out.append(f.get_var(false))
+	return out
+
+
+## 一套对一组存档：重摆后赢几场、照原样赢几场（都是玩家的胜负，平算半场，乘 2 存整数）。
+func _eval_one(foe: Dictionary, states: Array) -> Dictionary:
+	var adapt := 0
+	var habit := 0
+	for s0 in states:
+		var s: Dictionary = s0.duplicate(true)
+		s["tonight"] = foe
+		habit += _points(BotSmart.score(s, foe, true))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4242
+		var best := BotSmart.score(s, foe, true)
+		for order in BotSmart.candidates(s, rng):
+			for start in [0, 1]:
+				best = maxi(best, BotSmart.try_order(s, order, start, foe, true))
+		adapt += _points(best)
+	return {"adapt2": adapt, "habit2": habit}
+
+
+## BotSmart.score 的分：赢在 1 万以上，输在 −1 万以下，中间是平。
+func _points(score: int) -> int:
+	if score > 10000:
+		return 2
+	if score < -10000:
+		return 0
+	return 1

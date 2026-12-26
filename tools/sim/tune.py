@@ -3,6 +3,7 @@
   py -3 -X utf8 tools/sim/tune.py margin      按上次量的边际，把超出 AIM±BAND 的往回拧
   py -3 -X utf8 tools/sim/tune.py strong      按强阵容出现率，老出现的压下去
   py -3 -X utf8 tools/sim/tune.py show        列出 tune.json 和物品文件里不一样的
+  加 --skip 粘 这一族（连带这一族的桥件）不动
 
 一轮之后要重量（sim.py run marginal --changed）再拧下一轮。两把尺子轮着用，理由见原型 heavy/tune.py：
 只用边际会把条件苛刻的件抬到专精阵容里爆炸，所以不接雨的系数封顶 110，强阵容里老出现的另外压。
@@ -76,12 +77,14 @@ def write(changes):
 
 def main():
     how = sys.argv[1] if len(sys.argv) > 1 else "show"
+    skip = set(sys.argv[sys.argv.index("--skip") + 1]) if "--skip" in sys.argv else set()   # 例：--skip 粘
     _, items = base_tunes()
     if how == "show":
         for k, v in sorted(load_tune().items()):
             print(f"{items[k]['name'] if k in items else k}({k}) {items.get(k, {}).get('tune')} → {v}")
         return 0
     changes = by_margin() if how == "margin" else by_strong()
+    changes = {k: v for k, v in changes.items() if items[k]["fam"] not in skip and items[k].get("fam2") not in skip}
     write(changes)
     print(f"{how}：改了 {len(changes)} 件")
     for k, v in sorted(changes.items(), key=lambda kv: kv[1]):
