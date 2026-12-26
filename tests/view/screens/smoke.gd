@@ -82,7 +82,7 @@ func run() -> void:
 
 func interact_sample(page: Screen, n: String) -> int:
 	# 真局画面可能先摆着前一步的剧情后续台词（top.news）；这里查的是底下那页，台词由 news.gd 查。
-	if page.overlay == "news" and not n.begins_with("news-") and not Samples.actions(n).is_empty():
+	if page.overlay in ["news","morning"] and not n.begins_with("news-") and not n.begins_with("morning") and not Samples.actions(n).is_empty():
 		page.news_index = page.news.size()-1
 		page.open_panel("")
 		await process_frame

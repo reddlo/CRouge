@@ -41,6 +41,11 @@ const NEWS_SKIP := ["pause","settings","seen","title","handle"]
 ## 词表（14 第 8 条）：哪一页都能按 H 打开，卡底的词点进来直接到那一条。
 var book := preload("res://src/view/screens/wordbook.gd").new()
 var news: Array = []
+## 14 第 9 条：清早那一屏（top.morning）。看完发 morning_read；「去试」以后回到这页时停在要试的那件上。
+var morning: Dictionary = {}
+static var _try_uid: int = 0
+static var _try_text: String = ""
+const MORNING_PICS := {"merge":"合档","nest":"套","plank":"板材","lining":"衬"}
 ## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
 var news_now: Array[String] = []
 var news_index: int = 0
@@ -126,6 +131,7 @@ func show_view(data: Dictionary) -> void:
 		focus_id = ""
 	pulse = 0
 	reset_page()
+	_apply_try()
 	turn = 0
 	if _first and motion > 0 and not transparent_page():
 		turn = 1
@@ -148,10 +154,13 @@ func _take_news(data: Dictionary) -> void:
 			news_now.append(str(row.text).strip_edges())
 		else:
 			news.append(row)
+	morning = data.get("top",{}).get("morning",{}) if data.get("top",{}).get("morning") is Dictionary else {}
 	if not news_now.is_empty() and not inline_news():
 		message = "　".join(news_now)
 		_notice = 6.0
 		set_process(true)
+	if not morning.is_empty() and not morning.get("items",[]).is_empty():
+		overlay = "morning"   # 清早那一屏在台词前头
 	if news.is_empty():
 		_news_key = ""
 		return
@@ -160,7 +169,23 @@ func _take_news(data: Dictionary) -> void:
 		_news_key = key
 		news_index = 0
 	news_index = clampi(news_index,0,news.size()-1)
-	overlay = "news"
+	if overlay == "":
+		overlay = "news"
+
+## 清早那一屏点了「去试」：清早和台词都看完以后，停在要试的那件上，提示条写怎么试。
+func _apply_try() -> void:
+	if overlay != "" or _try_uid <= 0 or zones_hint_missing():
+		return
+	focus_id = "own%d" % _try_uid
+	keyboard = true
+	message = _try_text
+	_notice = 8.0
+	_try_uid = 0
+	_try_text = ""
+	set_process(true)
+
+func zones_hint_missing() -> bool:
+	return not view.has("shelf")
 
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
@@ -312,6 +337,9 @@ func paint_overlay() -> void:
 	if overlay == "terms":
 		book.paint(self)
 		return
+	if overlay == "morning":
+		paint_morning()
+		return
 	if overlay == "news":
 		paint_news()
 		return
@@ -377,6 +405,38 @@ func paint_news() -> void:
 ## 当场得失由本页自己画（事那页写在回话下面）；不画的页面在顶上的提示条里出六秒。
 func inline_news() -> bool:
 	return false
+
+## 清早一屏：每样新开的东西一块——小图、名字、谁说的一句话、底下一句「现在就能试」。
+func paint_morning() -> void:
+	var items: Array = morning.get("items",[])
+	slab(Rect2(120,70,1680,940),PAPER,-6)
+	words(Rect2(170,90,1200,100),str(morning.get("title","清早")),60,INK,true)
+	var h: float = minf(330,640.0/maxi(1,items.size()))
+	var trying: Dictionary = {}
+	for i: int in items.size():
+		var it: Dictionary = items[i]
+		var y: float = 210+h*i
+		var pic := Rect2(180,y+10,minf(h-30,220),minf(h-30,220))
+		slab(pic.grow(8),BASE,-3)
+		var key: String = str(MORNING_PICS.get(str(it.get("what","")),""))
+		if key != "":
+			book.pictures.draw(self,key,pic)
+		elif not mark("families",str(it.get("name","")),pic):
+			book.pictures.draw(self,str(it.get("name","")),pic)
+		var x: float = pic.end.x+50
+		words(Rect2(x,y,1720-x,70),str(it.get("name","")),46,INK,true)
+		var who: String = str(it.get("who",""))
+		var line: String = (who+"：" if who != "" else "")+str(it.get("line",""))
+		words(Rect2(x,y+70,1720-x,h-130),line,32,INK,false,0,3)
+		if str(it.get("try_text","")) != "":
+			words(Rect2(x,y+h-62,1720-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
+		if int(it.get("try_uid",0)) > 0 and trying.is_empty():
+			trying = it
+	if not trying.is_empty():
+		button("morning_try",Rect2(1300,880,460,100),"去试试",{"do":"morning_read"},true)
+		button("morning_read",Rect2(820,880,440,100),"知道了",{"do":"morning_read"},false)
+	else:
+		button("morning_read",Rect2(1300,880,460,100),"知道了",{"do":"morning_read"},true)
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -445,7 +505,7 @@ func back() -> void:
 		dragged = false
 		held = {}
 		queue_redraw()
-	elif overlay == "news":
+	elif overlay in ["news","morning"]:
 		acted.emit({"do":"pause"})
 	elif overlay != "":
 		open_panel("")
@@ -456,7 +516,14 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id == "terms_all":
+	if z.id == "morning_try":
+		for it: Dictionary in morning.get("items",[]):
+			if int(it.get("try_uid",0)) > 0:
+				_try_uid = int(it.try_uid)
+				_try_text = str(it.get("try_text",""))
+				break
+		send({"do":"morning_read"})
+	elif z.id == "terms_all":
 		book.all = not book.all
 		focus_id = ""
 	elif z.id in ["news_more","news_speech"]:

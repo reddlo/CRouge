@@ -61,11 +61,13 @@ func click_zone(command: String, news_only: bool = false) -> void:
 	var id: String = command.trim_prefix("@")
 	# 剧情后续台词（top.news）先摆在新画面上，点完才露出底下的按钮。
 	var guard := 0
-	while screen != null and screen.overlay == "news" and screen.zone(id).is_empty() and guard < 20:
+	while screen != null and screen.overlay in ["news","morning"] and screen.zone(id).is_empty() and guard < 20:
 		guard += 1
 		var more: Dictionary = screen.zone("news_more")
 		if more.is_empty():
 			more = screen.zone("news_read")
+		if more.is_empty():
+			more = screen.zone("morning_read")
 		screen.point_at(more.rect.get_center())
 		screen.click(true)
 		screen.click(false)

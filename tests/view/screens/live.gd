@@ -12,6 +12,7 @@ var by_day: int
 var visits: int
 var large: bool
 var news_seen: int = 0
+var morning_seen: int = 0
 
 func run() -> void:
 	if not ResourceLoader.exists(FLOW):
@@ -31,7 +32,7 @@ func run() -> void:
 		mouse = seed_value%2 == 0
 		large = seed_value%4 >= 2
 		await play(seed_value)
-	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed," 台词 ",news_seen," 批")
+	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed," 台词 ",news_seen," 批，清早 ",morning_seen," 屏")
 	if not seen.has("night") or not seen.has("shop") or not seen.has("rack"):
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
@@ -294,6 +295,13 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 	page.show_view(data)
 	await render()
 	# 剧情后续台词：逐条点过去，最后一条发 news_read，由流程清掉再出这一页。
+	if page.overlay == "morning":
+		morning_seen += 1
+		if not await operate("morning_read") or commands.size() != 1 or commands[0].do != "morning_read":
+			printerr("清早那一屏点不掉 ",seed_value," ",phase," ",commands)
+			failed += 1
+			return {}
+		return commands[0]
 	if page.overlay == "news":
 		news_seen += 1
 		for i: int in 20:
