@@ -30,7 +30,9 @@ static func _inlays(c: Control, f: Frame) -> void:
 		Cut.slab(c,box.grow(3),Cut.INK)
 		Cut.slab(c,box,fill,plank.slot)
 		var ink := Cut.INK if hit or ref == f.hover else Cut.PAPER
-		Cut.text(c,plank.name,box.grow(-2),Cut.px(26),ink,true)
+		# 板材牌左头刻上和分量签同一组口：直口是我的，两道斜口是对面的，不靠颜色也分得出。
+		notches_at(c,int(plank.side),Vector2(box.position.x+13,0),ink)
+		Cut.text(c,plank.name,box.grow_individual(-24,-2,-2,-2),Cut.px(26),ink,true)
 	Cut.place(c,Vector2.ZERO)
 
 ## 这一刻板前要亮哪几段的倍数牌（含 battle_trace 画的橙色那块）。
@@ -192,3 +194,12 @@ static func _sea(c: Control, f: Frame, margin: Vector2) -> void:
 			var height := (15.0 + f.power * 5.0 * sin(f.sec*16+i)) * f.waves
 			Cut.poly(c,[x-68,y+6,x-22,y-height,x+18,y-3,x+64,y-height*0.6,x+94,y+5],Cut.WATER)
 			Cut.cut(c,q-Vector2(12,height),q+Vector2(62,-height-3),6,Cut.PAPER)
+
+## 在当前画笔位置下刻敌我口（不改画笔），给转着的板材牌用。
+static func notches_at(c: Control, side: int, at: Vector2, color: Color) -> void:
+	var k := 0.6
+	if side==0:
+		Cut.poly(c,[at.x-5*k,at.y-10*k*1.5,at.x+5*k,at.y-10*k*1.5,at.x+5*k,at.y+10*k*1.5,at.x-5*k,at.y+10*k*1.5],color)
+	else:
+		Cut.poly(c,[at.x-3*k,at.y-15*k,at.x+4*k,at.y-15*k,at.x-8*k,at.y+15*k,at.x-14*k,at.y+15*k],color)
+		Cut.poly(c,[at.x+8*k,at.y-15*k,at.x+14*k,at.y-15*k,at.x+3*k,at.y+15*k,at.x-4*k,at.y+15*k],color)

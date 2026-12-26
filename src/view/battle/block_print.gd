@@ -144,9 +144,10 @@ static func ticket(side: int) -> Array:
 	return [0,0,98,1,100,38,0,40,11,19]
 
 static func _crest(c: CanvasItem, at: Vector2, side: int) -> void:
-	Cut.place(c,at-Vector2(14,10),0,Vector2(0.28,0.50))
+	# 色弱试看说 1280 下太小：放大到 40×28，刻口 20。
+	Cut.place(c,at-Vector2(20,14),0,Vector2(0.40,0.70))
 	Cut.poly(c,ticket(side),Cut.team(side))
-	notches(c,side,at,14)
+	notches(c,side,at,20)
 
 ## 分量牌按实际剩余重量排。正常全部显示，挤在一起才收起第四堆以后，指到或 Alt 仍可查看。
 static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Rect2] = []) -> Array[Dictionary]:
