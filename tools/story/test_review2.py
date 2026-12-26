@@ -492,6 +492,64 @@ def p3_foes_real_data_clean():
     assert not rep.errs, "\n".join(rep.errs)
 
 
+
+# ---------- 第三轮第 15、16 条：许了下文要有下文，隔天的事隔天说 ----------
+
+@test
+def p3_16_menkan_split():
+    q = load("data", "story", "quests", "menkan.json")
+    dl = json.dumps(q["deliver"], ensure_ascii=False)
+    assert "来路不问" in dl and "第二天早上" not in dl and "杆子朝这边偏了偏" not in dl, dl
+    later = json.dumps(q.get("later", []), ensure_ascii=False)
+    assert "晒两天的杆子朝这边偏了偏" in later and "next_morning" in later, later
+
+
+@test
+def p3_16_no_next_day_in_deliver():
+    bad = []
+    for q in quests():
+        for ln in q.get("deliver", []) + [l for e in q.get("to_else", []) for l in e.get("deliver", [])]:
+            if re.search(r"第二天|那天夜里|那天早上|那晚", ln["text"]):
+                bad.append(f"{q['id']}:{ln['text']}")
+    assert not bad, bad
+    r = scene("dianzi_rest")["choices"][0]
+    assert "第二声" not in r["reply"]["text"] and "第二声" in json.dumps(r["later"], ensure_ascii=False)
+
+
+PROMISE = [("aige_innermost", 0), ("day1_filler", 2), ("dianzi_report", 1), ("guotang_relay", 0),
+           ("louwang_jiaowo", 2), ("louwang_tip", 1), ("qianqian_gift", 0), ("qianqian_gift", 2),
+           ("qianqian_overnight_rain", 2), ("shuikou_deliver", 0), ("dianzi_full_shelf", 0), ("dianzi_full_shelf", 1)]
+
+
+@test
+def p3_15_promises_kept():
+    bad = []
+    for sid, i in PROMISE:
+        c = scene(sid)["choices"][i]
+        if not any(e.get("say") for e in c.get("later", [])):
+            bad.append(f"{sid}#{i}")
+    for qid in ("changding", "duoyili"):
+        if not load("data", "story", "quests", qid + ".json").get("later"):
+            bad.append(qid)
+    assert not bad, f"许了下文没下文：{bad}"
+    import glob
+    for f in glob.glob(os.path.join(ROOT, "data", "foes", "d*.json")):
+        with open(f, encoding="utf-8") as fh:
+            for r in json.load(fh):
+                assert not re.search(r"压完再说|压完给你|压完我", r["line"]), r["line"]
+
+
+@test
+def p3_15_check_catches():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_facts
+    rep = _Rep()
+    s = {"kind": "x", "cast": ["垫子"], "when": {"day": [1, 7]}, "stage": "", "lines": [],
+         "choices": [{"text": "撤", "reply": {"who": "垫子", "text": "是几，明早报。"}, "later": []}]}
+    check_facts.check_facts(s, "x", rep, ROOT)
+    assert any("下文" in e for e in rep.errs), rep.errs
+
+
 def main():
     only = sys.argv[1:]
     bad = 0

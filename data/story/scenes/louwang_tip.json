@@ -88,7 +88,16 @@
         "who": "漏网",
         "text": "撤了？那我今晚兜着空的。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "昨晚兜着空的，我睡了个整觉。"
+          }
+        }
+      ]
     },
     {
       "text": "不理它",

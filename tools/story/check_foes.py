@@ -66,6 +66,13 @@ def _named(text, all_names, lineup=()):
     return [n for n in hits if not any(n != m and n in m for m in hits)]
 
 
+def _check_line_promise(f, where, rep):
+    """压完以后没人接着说，住户的话里别许「压完再说」这类下文（14-playtest3 第 15 条）。"""
+    m = re.search(r"压完再说|压完给你|压完我", str(f.get("line", "")))
+    if m:
+        rep.errs.append(f"{where}.line: 许了「{m.group(0)}」没有下文：{f.get('line')}")
+
+
 def _check_line(f, where, rep):
     for seg in str(f.get("line", "")).split("／"):
         m = PREFIX.match(seg)
@@ -154,6 +161,7 @@ def check_foes(root, rep, load):
                 continue
             _check_line(f, where, rep)
             _check_line_items(f, where, names, rep)
+            _check_line_promise(f, where, rep)
             _check_trick(f, where, names, rep)
             seen = lines.setdefault(f["who"], {})
             if f.get("line") in seen:

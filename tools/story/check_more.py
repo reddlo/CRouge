@@ -1,6 +1,7 @@
 """托付、招呼、引导、词条的检查。"""
 import json
 import os
+import re
 
 import gate
 from schema import RESIDENTS, SPEAKERS, LIMITS, QUOTA, QUEST_IDS, BARK_KINDS
@@ -24,6 +25,25 @@ def _check_deliver(q, where, rep):
         rep.errs.append(f"{where}: 交到时至少两句，要有一句旁白写收的人做了什么")
     if "{money}" not in q.get("gain", ""):
         rep.errs.append(f"{where}: 少 gain（交到时说清拿到什么）")
+
+
+NEXT_DAY = re.compile(r"第二天|那天夜里|那天早上|那晚")
+
+
+def _check_deliver_time(q, where, rep):
+    """交到那一下只说当下；隔天的事写进 later（next_morning），14-playtest3 第 16 条。"""
+    lines = list(q.get("deliver", [])) + [ln for e in q.get("to_else", []) for ln in e.get("deliver", [])]
+    for ln in lines:
+        if NEXT_DAY.search(ln.get("text", "")):
+            rep.errs.append(f"{where}.deliver: 隔天的事放进 later 第二天清早说：{ln.get('text')}")
+    for i, e in enumerate(q.get("later", [])):
+        if e.get("after") not in ("next_morning", "now", "next_step") or not e.get("say"):
+            rep.errs.append(f"{where}.later[{i}]: 交到以后的下文写 after next_morning 加 say")
+            continue
+        say = e["say"]
+        if len(gate.render(say.get("text", ""))) > LIMITS["quest_line"]:
+            rep.errs.append(f"{where}.later[{i}]: 超过 {LIMITS['quest_line']} 字")
+        gate.check_text(say.get("text", ""), say.get("who"), f"{where}.later[{i}]", rep.errs, rep.warns)
 
 
 def _check_to_else(q, where, rep):
@@ -88,6 +108,7 @@ def check_quests(story, verbs, rep, load):
                         if n == 0 or n >= 39:
                             rep.errs.append(f"{where}.{m}[{i}]: 全票只许场面 7 用")
         _check_deliver(q, where, rep)
+        _check_deliver_time(q, where, rep)
     if len(seen) < QUOTA["quests"]:
         miss = sorted(set(QUEST_IDS) - seen, key=lambda k: QUEST_IDS[k])
         rep.quota(f"托付 {len(seen)} 件，要 48 件；缺 {','.join(miss[:12])}{'…' if len(miss) > 12 else ''}")

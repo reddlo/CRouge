@@ -101,7 +101,16 @@
         "who": "浅浅",
         "text": "也行，在你那儿隔一夜。明早算谁的？算你的。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "隔了一夜，在你那儿！算你的，我说的。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {
