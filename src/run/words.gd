@@ -102,7 +102,7 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 		return _old_value(s, key.trim_prefix("old."))
 	match key:
 		"dianzi_n":
-			return RunEvents.count_words(int(hist.get("dianzi_n", 2006)) + day - 1 + int(s.get("count_shift", 0)))
+			return RunEvents.count_words(RunEvents.dianzi_count(s))  # 算法只留骨架那一份（歇过以后从一数起）
 		"fengkou_n":
 			return RunEvents.count_words(int(hist.get("fengkou_n", 2007)) + day - 1)
 		"knots":
