@@ -227,7 +227,7 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 		button("return",Rect2(126,887,735,108),"再看看",{},why != "")
 
 func cross_section(card: Dictionary, area: Rect2) -> void:
-	if common.place(card,area,false,layer,"card") == null:
+	if common.place(card,area,layer,"card") == null:
 		item(card,area)
 
 func draw_parts(a: Dictionary, b: Dictionary) -> void:
@@ -280,12 +280,16 @@ func preview_swap(action: Dictionary) -> Dictionary:
 			return p
 	return {}
 
+func first_effect(card: Dictionary) -> String:
+	var lines: Array[String] = Peek.Copy.rows(card)
+	return lines[0] if not lines.is_empty() else str(card.get("name",""))
+
 func preview_text(sample: Dictionary, old: Dictionary) -> String:
-	var before: String = descriptions(old)[0]
+	var before: String = first_effect(old)
 	if slot_name == "":
 		return "原来  "+before
 	if sample.has("card"):
-		return "原来  "+before+"\n换后  "+descriptions(sample.card)[0]
+		return "原来  "+before+"\n换后  "+first_effect(sample.card)
 	return "原来  "+before+"\n换后分量还看不清。"
 
 func flaws() -> Array:
