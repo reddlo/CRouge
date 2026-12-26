@@ -32,6 +32,7 @@ func run() -> void:
 	await first_day()
 	await landings()
 	await after_drop()
+	await partners()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -445,6 +446,23 @@ func after_drop() -> void:
 		screen.click(false)
 		await frame()
 		finish("首击离店 "+mode,initial,{"do":"leave"})
+
+func partners() -> void:
+	var initial: Dictionary = await load_sample("diff-merge")
+	var rack: Variant = screen.get("rack")
+	var left: Dictionary = screen.zone("own21").card.duplicate()
+	var right: Dictionary = screen.zone("own22").card
+	left.partners = []
+	check(not rack.twin(left,right),"擅自允许同名件合档")
+	left.id = "other"
+	left.partners = [22]
+	check(rack.twin(left,right),"没认并脚的异名合档")
+	await press("own21")
+	await press("own22")
+	var choice: Dictionary = screen.get("changes").shown[0]
+	check(choice.where == "bag" and choice.after.n == 182,"合成件必须在取下的件之前")
+	await press("merge")
+	finish("背囊升档",initial,{"do":"merge","a":21,"b":22,"dents":["jian","daiqi","yan"]})
 
 func first_day() -> void:
 	var data: Dictionary = await load_sample("title-first")
