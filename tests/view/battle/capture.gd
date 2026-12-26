@@ -35,6 +35,7 @@ func _run() -> void:
 		"blindS": await _blind("strong5",[36,97,163,174,234,242])
 		"common": await _common()
 		"cards": await _cards()
+		"marks": await _marks()
 		"profile": await _profile()
 		"events": await _events()
 		"wood": await _wood()
@@ -62,6 +63,23 @@ func _viewport(resolution: String, profile: bool) -> Viewport:
 	root.add_child(viewport)
 	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
 	return viewport
+
+func _marks() -> void:
+	view.hide()
+	var page := Gallery.new()
+	target.add_child(page)
+	page.marks(cards)
+	await _take("01-catalog")
+	page.crowded(cards)
+	await _take("02-crowded")
+	var figure := page.card.figure
+	page.card._hover_at(figure.position+figure.flaw_rect().get_center())
+	assert(page.card._explain == "毛病")
+	await _take("03-flaw")
+	page.card._hover_at(figure.position+figure.dent_rect(2).get_center())
+	assert(page.card._slot == 4)
+	await _take("04-dents")
+	page.free()
 
 func _cards() -> void:
 	view.hide()

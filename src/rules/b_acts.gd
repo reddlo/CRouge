@@ -324,9 +324,12 @@ func act_swap(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		var theirs := board.heaviest(1 - u.side, segs, T.SOLID, false, true)
 		if theirs < 0:
 			continue
+		if pins[(1 - u.side) * 3 + segs[0]] >= t:     # 对面那段按着：两边都不动
+			miss(u, "按着")
+			return
 		var ours := board.heaviest(u.side, segs, T.SOLID, false, true)
 		var n_theirs := mini(top, board.loose(theirs))
-		var n_ours := mini(top, board.loose(ours)) if ours >= 0 else 0
+		var n_ours := mini(top, board.loose(ours)) if ours >= 0 and pins[u.side * 3 + segs[0]] < t else 0   # 我这段按着：只拿不给
 		var shift_to := 12 if u.side == 1 else -12
 		move(theirs, theirs + shift_to, n_theirs, "换", u)
 		if n_ours:

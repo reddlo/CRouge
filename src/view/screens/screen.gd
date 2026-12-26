@@ -166,9 +166,11 @@ func _draw() -> void:
 	_reset_zones()
 	if not transparent_page():
 		paper()
-	paint()
+	if overlay == "" or not full_panel():
+		paint()
 	if overlay != "":
-		draw_rect(Rect2(-margin,size),Color(INK,0.68))
+		if not full_panel():
+			draw_rect(Rect2(-margin,size),Color(INK,0.68))
 		layer = 1
 		common.enabled = true
 		_reset_zones()
@@ -247,6 +249,9 @@ func _reset_zones() -> void:
 	_choices.clear()
 	main_id = ""
 	_accent = ""
+
+func full_panel() -> bool:
+	return false
 
 func transparent_page() -> bool:
 	return false

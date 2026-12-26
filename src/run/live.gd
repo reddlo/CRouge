@@ -1,8 +1,13 @@
 class_name RunLive
 ## 按当前架子算好的卡片数（契约四 2.3）：shelf.live 和预览。规则只在这边算，界面不还原阵容。
 
-static var _cache_key := ""
-static var _cache_val: Array = []
+## 同一副架子的卡片缓存，记最近八副（预览前后两副、画面一副来回问，单格缓存会被互相挤掉）。
+const CACHE_MAX := 8
+static var _cache: Dictionary = {}
+static var _order: Array = []
+## 计数：真算了几副、命中几次。测试拿它断言，不看绝对时间。
+static var built := 0
+static var hits := 0
 
 
 static func money_pressure(s: Dictionary) -> int:
@@ -16,11 +21,15 @@ static func cards(s: Dictionary) -> Array:
 		return []
 	# 先拿影响阵容的那几样做键，命中就不必再拼阵容（预览一次要在 10 毫秒内）
 	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []).size()])
-	if key == _cache_key:
-		return _cache_val.duplicate(true)
+	if _cache.has(key):
+		hits += 1
+		return _cache[key].duplicate(true)
 	var out := PhraseLive.side_cards(RunFoes.my_side(s))
-	_cache_key = key
-	_cache_val = out
+	built += 1
+	_cache[key] = out
+	_order.append(key)
+	if _order.size() > CACHE_MAX:
+		_cache.erase(_order.pop_front())
 	return out.duplicate(true)
 
 

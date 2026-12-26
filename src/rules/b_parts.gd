@@ -41,10 +41,15 @@ func nested(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 
 ## 套着的那件出多少力（第 17 节）。
 func inner_power(u: T.Unit) -> int:
+	var p := 0
 	if u.inner_pct:                            # 弯里弯：力道直接给定
-		return mini(nested_max, u.inner_pct)
-	var base := nested_room_pct if T.has_tag(u.tags, "容") else nested_pct
-	return mini(nested_max, base * u.c.secs / u.inner.secs)
+		p = mini(nested_max, u.inner_pct)
+	else:
+		var base := nested_room_pct if T.has_tag(u.tags, "容") else nested_pct
+		p = mini(nested_max, base * u.c.secs / u.inner.secs)
+	if u.inner.cells > u.c.cells:              # 内件比宿主大（弯里弯放行的）：按格数比折
+		p = p * u.c.cells / u.inner.cells
+	return p
 
 
 ## 抖：肚里套着东西的，让套着的那件现在做一遍接满时的动作，力道取写明的和平时套娃力道的小的。
@@ -103,7 +108,7 @@ func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		src.stash -= n
 		dst.stash += n
 		moved += n
-		note("攒", u, dst.ref, n, {"total": dst.stash, "how": "递", "left": src.stash})
+		note("攒", u, dst.ref, n, {"total": dst.stash, "how": "递", "left": src.stash, "from": src.ref})
 		stashed(dst, n, u)
 	if not moved:
 		miss(u, "肚里空的")
@@ -218,7 +223,11 @@ func act_hurry(u: T.Unit, act: Dictionary) -> void:
 		xu.last_ring = t
 		xu.rings += 1
 		note_water(xu)
+		xu.fresh = true                         # 催出来的是它自己的一下：吃加值
+		var was := borrowed
+		borrowed = false
 		do_full_of(xu, xu.c, power, false)
+		borrowed = was
 
 
 const DEEPEN_TOP := 5               # 数满几声，加深最多加到这么多
@@ -233,7 +242,7 @@ func act_deepen(u: T.Unit, act: Dictionary) -> void:
 		if want > need[s]:
 			need[s] = mini(DEEPEN_TOP, want)
 		capped = capped or want > DEEPEN_TOP
-	note("加", u, "垫子", n, {"how": "加深"})
+	note("加", u, "垫子", n, {"how": "加深", "need0": need[0], "need1": need[1]})
 	if capped:
 		add_ev("到头", u.ref, cause, "", 0, chain, layer, null, {"why": "加到头"})
 

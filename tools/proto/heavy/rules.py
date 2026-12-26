@@ -43,6 +43,9 @@ class Rules:
     flow_max: int
     end_tick: int
     goo_w_per_sec: int
+    goo_cap: int
+    goo_rest: int
+    goo_spill: int
     money_w: int
     money_max: int
     belly_cap: int

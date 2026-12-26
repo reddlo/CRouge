@@ -1,27 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" data-kind="promo-icon">
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-1 -1h50v50h-50Z" />
-<g data-part="mark">
-<path fill="#181926" fill-rule="nonzero" d="M5.82 36.17L7.83 24.63L10.47 17.68L16.99 7.84L30.16 6.12L36.28 6.45L40.13 9.73L42.67 32.09L35.16 32.02L33.85 16.39L31.09 14.15L20.05 16.38L17.09 22.32L13.16 35.93Z" />
-<g transform="translate(26.65 9.62) rotate(-10) scale(0.0694 0.0694) translate(0 0)" >
-<g data-grip="worn">
-<g>
-<path fill="#181926" fill-rule="nonzero" d="M-196 -39L-149 -82L-61 -84L-46 -72L64 -75L104 -94L141 -86L135 -58L195 -46L203 58L177 84L83 67L-91 72L-150 100L-194 82Z" />
-<path fill="#181926" fill-rule="nonzero" d="M-172 -36L-130 -61L-111 -55L-104 77L-159 95Z" />
-<path fill="#181926" fill-rule="nonzero" d="M98 -77L123 -90L150 -85L169 70L135 82L109 69Z" />
+<g transform="translate(0 0) rotate(0) scale(1.5 1.5) translate(0 0)" >
+<defs><clipPath id="corners"><path fill="#181926" fill-rule="nonzero" d="M0 2.1L4.2 0L29.9 0L32 3.6L32 29.9L29.1 32L2.1 32L0 29.9Z" />
+</clipPath></defs><g clip-path="url(#corners)">
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-1 -1h34v34h-34Z" />
+<g data-part="water">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-1 21.333333333333332h34v13h-34Z" />
 </g>
-</g></g>
-<g transform="translate(9.89 40.41) rotate(1) scale(0.0654 0.0654) translate(0 0)" >
-<g data-lug="closed">
-<g>
-<path fill="#181926" fill-rule="evenodd" d="M-86 -51L-22 -67L-9 -131L77 -117L91 -49L81 22L37 66L-92 61L-115 25L-110 -22ZM-63 -12L-23 -25L5 -3L-4 26L-62 20Z" />
+<g data-part="slant">
+<g transform="translate(11.8 16.63) rotate(-36.6033) scale(0.0138444 0.0628148) translate(745 -66)" >
+<path fill="#181926" fill-rule="nonzero" d="M-745 -1.1L-733 53L-751 63L-739 81L-745 133.9L-687 138.1L-638 136.1L-215 135.3L-192 133.3L-37 135.6L118 134.2L253 135.8L360 129.1L415 128.6L545 135L589 133.3L622 135.6L735 134.2L747 99L729 85L749 75L737 33L746 -0.3L526 0.6L428 -4.2L351 -3.4L265 0.6L47 -0.6L-130 -0.3L-454 0L-644 -0.8L-700 0.3L-745 -1.1Z" />
 </g>
-</g></g>
-<g transform="translate(39.42 38.37) rotate(12) scale(0.0634 0.0634) translate(0 0)" >
-<g data-lug="open">
-<g>
-<path fill="#181926" fill-rule="nonzero" d="M-82 -99L24 -107L45 -62L94 -33L111 34L68 85L-15 82L-54 59L-40 35L7 35L43 24L39 -9L10 -31L-34 -31L-60 -23L-86 -43Z" />
-<path fill="#181926" fill-rule="nonzero" d="M-80 -92L18 -112L33 -80L-75 -51Z" />
 </g>
-</g></g>
+<g data-part="bucket">
+<g transform="translate(9.82 13.53) rotate(-13.5) scale(0.0626786 0.0671628) translate(0 0)" >
+<path fill="#181926" fill-rule="nonzero" d="M-136 -3L-102 -12L-56 -7L123 -9L137 1L130 31L120 37L108 189L95 213L-66 215L-99 193L-111 141L-125 29L-143 25Z" />
+<path fill="#181926" fill-rule="nonzero" d="M-143 -10L-91 -13L133 -12L149 -4L144 25L119 28H-148Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M-91 24H66L55 182L-54 181L-67 169L-82 118Z" />
+<defs><clipPath id="scoop"><path fill="#181926" fill-rule="nonzero" d="M-91 24H66L55 182L-54 181L-67 169L-82 118Z" />
+</clipPath></defs><g clip-path="url(#scoop)">
+<path fill="#60D6E6" fill-rule="nonzero" d="M-140 36.6L140 99.4L140 210L-140 210Z" />
+</g>
+<g data-notch="1">
+<g transform="translate(62 161) rotate(0) scale(0.8 2.25) translate(-54 -134)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M55 135L108 134V140L54 142Z" />
+</g>
+</g>
+<g data-notch="2">
+<g transform="translate(62 116) rotate(0) scale(0.8 2.25) translate(-54 -134)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M55 135L108 134V140L54 142Z" />
+</g>
+</g>
+<g data-notch="3">
+<g transform="translate(62 71) rotate(0) scale(0.8 2.25) translate(-54 -134)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M55 135L108 134V140L54 142Z" />
+</g>
+</g>
+</g>
+</g>
+</g>
 </g>
 </svg>

@@ -47,6 +47,9 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	s["now"] = {"kind": "night" if night else "wild", "me": me, "foe": fs, "opts": opts, "foe_name": foe["name"],
 		"foe_kind": foe.get("kind", ""), "sum": sum}
 	s["now"].merge(extra)
+	# 开战那刻冻结双方卡片，战后重放一直用它（战斗审查 3）
+	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h))
+	s["now"]["foe_cards"] = RunView._foe_cards(foe["items"])
 
 
 static func _benched(s: Dictionary, u: Dictionary) -> bool:
@@ -115,7 +118,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var nested: int = s["shelf"].filter(func(h): return h.get("inner") is Dictionary).size()
 	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
-	s["history"].append({"day": day, "foe": now["foe_name"], "winner": w, "lineup": _lineup(s)})
+	s["history"].append({"day": day, "foe": now["foe_name"], "band": str(s["tonight"].get("band", "")), "winner": w, "lineup": _lineup(s)})
 	var keep_notes: Array = s["notes"]
 	s["notes"] = []
 	RunDay.on(s, {"k": "night", "stats": now["sum"].get("day_stats", {"sunk_own": 0, "flips": 0, "sinks": 0})})

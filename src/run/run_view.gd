@@ -37,7 +37,20 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
+	if not RunRules.unlocked(s, "flaw"):
+		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
+
+
+static func _hide_flaw(v: Variant) -> void:
+	if v is Dictionary:
+		if v.has("flaw") and v.has("lines"):
+			v["flaw"] = null
+		for k in v:
+			_hide_flaw(v[k])
+	elif v is Array:
+		for x in v:
+			_hide_flaw(x)
 
 
 static func can(s: Dictionary) -> Array:
@@ -228,7 +241,8 @@ static func _rack(s: Dictionary) -> Dictionary:
 
 static func _battle(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
-	return {"me": now["me"], "foe": now["foe"], "opts": now["opts"], "kind": now["kind"], "foe_name": now["foe_name"]}
+	return {"me": now["me"], "foe": now["foe"], "opts": now["opts"], "kind": now["kind"], "foe_name": now["foe_name"],
+		"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", [])}
 
 
 static func _result(s: Dictionary) -> Dictionary:
@@ -241,7 +255,7 @@ static func _result(s: Dictionary) -> Dictionary:
 		gain = {"money": int(now["money"]), "items": [RunCards.card(now["loot"])]}
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
-	return {"winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
+	return {"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", []), "winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
 		"words": sum["words"], "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
 		"can_retry": _can_retry(s), "retry": now.get("orig") != null, "high": int(s["high"])}
 

@@ -25,6 +25,7 @@ import win32process
 import win32service
 
 CREATE_NO_WINDOW = 0x08000000
+BELOW_NORMAL = 0x00004000  # 主人在用这台电脑：批量进程一律低优先级
 DESKTOP_ALL = 0x1FF
 
 
@@ -131,7 +132,7 @@ def run_isolated(cwd: Path, args: list, env: dict | None = None, timeout: float 
         startup.lpDesktop = name
         proc, thread, pid, _ = win32process.CreateProcess(
             None, subprocess.list2cmdline([str(a) for a in args]), None, None,
-            False, CREATE_NO_WINDOW, env, str(cwd), startup)
+            False, CREATE_NO_WINDOW | BELOW_NORMAL, env, str(cwd), startup)
         thread.Close()
         audit = FocusAudit(name, pid)
         try:
