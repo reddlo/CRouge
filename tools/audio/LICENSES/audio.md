@@ -8,6 +8,7 @@
 
 | 编号 | 录音及原始发布页 | 作者 | 使用区间（秒） | 许可 |
 |---|---|---|---|---|
+| 213919 | [Simple Clap](https://freesound.org/people/LordMelchior/sounds/213919/) | LordMelchior | 0.1–0.313 | CC0 1.0 |
 | 456814 | [Creaking Wood](https://freesound.org/people/Breviceps/sounds/456814/) | Breviceps | 0–2.16 | CC0 1.0 |
 | 506662 | [Wood Creak Single V7](https://freesound.org/people/Rudmer_Rotteveel/sounds/506662/) | Rudmer_Rotteveel | 0–1.04 | CC0 1.0 |
 | 577648 | [Creaking Wooden Floor](https://freesound.org/people/launemax/sounds/577648/) | launemax | 2.85–4.4 | CC0 1.0 |
@@ -16,10 +17,45 @@
 | 508178 | [Water Pouring Out of Bucket](https://freesound.org/people/Breviceps/sounds/508178/) | Breviceps | 0.7–4.1 | CC0 1.0 |
 | 198473 | [wasser_03_238_08_13.wav](https://freesound.org/people/miguelstar2/sounds/198473/) | miguelstar2 | 0.24–4.24 | CC0 1.0 |
 
+## 乐器单音
+
+[VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) 单音为 [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE)。录音 Sam Gossner 和 Simon Dalzell，采样剪辑 Elan Hickler / Soundemote。本地 FLAC 是原单音取开头、合单声道、转 48 kHz、调电平后的版本。每个音的力度、音高、落点和时值由本项目原创谱决定。
+
+| 乐器组 | 本地文件 | 原始单音 | 许可 |
+|---|---|---|---|
+| reed | reed-D1.flac | [PSBassoon_D1_v2_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_D1_v2_rr1.wav) | CC0 1.0 |
+| reed | reed-F1.flac | [PSBassoon_F1_v1_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_F1_v1_rr2.wav) | CC0 1.0 |
+| reed | reed-A1.flac | [PSBassoon_A1_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_A1_v1_rr1.wav) | CC0 1.0 |
+| reed | reed-C2.flac | [PSBassoon_C2_v2_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_C2_v2_rr2.wav) | CC0 1.0 |
+| reed | reed-E2.flac | [PSBassoon_E2_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr1.wav) | CC0 1.0 |
+| reed | reed-G2.flac | [PSBassoon_G2_v2_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_G2_v2_rr2.wav) | CC0 1.0 |
+| reed | reed-A2.flac | [PSBassoon_A2_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_A2_v1_rr1.wav) | CC0 1.0 |
+| reed | reed-C3.flac | [PSBassoon_C3_v2_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/stac/PSBassoon_C3_v2_rr1.wav) | CC0 1.0 |
+| air | air-F1.flac | [PSBassoon_F1_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/sus/PSBassoon_F1_v1_1.wav) | CC0 1.0 |
+| air | air-A1.flac | [PSBassoon_A1_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/sus/PSBassoon_A1_v1_1.wav) | CC0 1.0 |
+| air | air-C2.flac | [PSBassoon_C2_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/sus/PSBassoon_C2_v1_1.wav) | CC0 1.0 |
+| air | air-G2.flac | [PSBassoon_G2_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Woodwinds/Bassoon/sus/PSBassoon_G2_v1_1.wav) | CC0 1.0 |
+| bass | bass-G0.flac | [BKCtbss_Pizz_G0_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr1.wav) | CC0 1.0 |
+| bass | bass-D1.flac | [BKCtbss_Pizz_D1_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav) | CC0 1.0 |
+| bass | bass-A1.flac | [BKCtbss_Pizz_A1_v1_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr2.wav) | CC0 1.0 |
+| bass | bass-E2.flac | [BKCtbss_Pizz_E2_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr1.wav) | CC0 1.0 |
+| pluck | pluck-C2.flac | [ViolaEns_pizz_C2_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Viola%20Section/pizz/ViolaEns_pizz_C2_v1_rr1.wav) | CC0 1.0 |
+| pluck | pluck-G2.flac | [ViolaEns_pizz_G2_v1_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Viola%20Section/pizz/ViolaEns_pizz_G2_v1_rr2.wav) | CC0 1.0 |
+| pluck | pluck-D3.flac | [ViolaEns_pizz_D3_v1_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Viola%20Section/pizz/ViolaEns_pizz_D3_v1_rr1.wav) | CC0 1.0 |
+| pluck | pluck-F3.flac | [ViolaEns_pizz_F3_v1_rr2.wav](https://github.com/sgossner/VSCO-2-CE/blob/52ceb8232052f43e60090dbdccc6eff7d0252ac2/Strings/Viola%20Section/pizz/ViolaEns_pizz_F3_v1_rr2.wav) | CC0 1.0 |
+
 ## 单项成品
 
 | 文件 | 合成与录音编号 | 许可 |
 |---|---|---|
+| music/title.ogg | 原创曲《借半块》 + bass reed air pluck 596484 506662 | 项目授权，录音 CC0 1.0 |
+| music/day.ogg | 原创曲《都说自己承重》 + bass reed air pluck 596484 213919 | 项目授权，录音 CC0 1.0 |
+| music/dusk.ogg | 原创曲《还差一口》 + bass air 596484 506662 | 项目授权，录音 CC0 1.0 |
+| music/battle-1.ogg | 原创曲《压一晚·底》 + bass reed air | 项目授权，录音 CC0 1.0 |
+| music/battle-2.ogg | 原创曲《压一晚·手》 + 596484 213919 | 项目授权，录音 CC0 1.0 |
+| music/battle-3.ogg | 原创曲《压一晚·沿》 + pluck reed | 项目授权，录音 CC0 1.0 |
+| music/seal.ogg | 原创曲《本户没动》 + bass reed air pluck 506662 | 项目授权，录音 CC0 1.0 |
+| music/ending.ogg | 原创曲《空出来的脚步》 + bass reed air pluck 596484 | 项目授权，录音 CC0 1.0 |
 | sfx/rain.ogg | 项目原创 | 项目授权 |
 | sfx/timber.ogg | 项目原创 + 506662、456814、577648 | 项目授权，录音 CC0 1.0 |
 | sfx/stress.ogg | 项目原创 + 506662、456814、577648 | 项目授权，录音 CC0 1.0 |

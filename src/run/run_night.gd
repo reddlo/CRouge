@@ -35,6 +35,9 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	var fs := RunFoes.foe_side(s, foe)
 	var opts := RunFoes.opts(s, night)
 	var res := RunBattle.run(me, fs, opts)
+	if res.has("error"):
+		s["battle_errors"] = int(s.get("battle_errors", 0)) + 1
+		s["notes"].append("（战斗数据有错：%s）" % res["error"])
 	var sum := RunResult.summarize(s, me, fs, opts, res)
 	s["phase"] = "battle"
 	s["now"] = {"kind": "night" if night else "wild", "me": me, "foe": fs, "opts": opts, "foe_name": foe["name"],
@@ -83,7 +86,7 @@ static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
 			s["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
 		s["money"] = int(s["money"]) + int(now["money"])
 	elif RunRules.rank_v(s, "wild_dent") > 0:
-		RunShelf.add_dent(RunShelf.outermost(s), "高")
+		RunSys.add_dent(s, RunShelf.outermost(s), "men")
 	s["now"] = {"after": now.get("after", [])}
 	RunFlow.end_step(s)
 
@@ -99,9 +102,13 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 		gains.append("今晚的水：%d 块" % int(RunEconomy.e("water_win")))
 	elif w == 1:
 		s["high"] = int(s["high"]) + 1
-		var out := RunShelf.outermost(s)
-		if RunShelf.add_dent(out, "高"):
-			events.append("%s压出一道凹痕「高」" % RunData.item(str(out["id"]))["name"])
+	var rang: Array = []
+	for r in now["sum"]["shares"]:
+		if int(r["rings"]) > 0:
+			rang.append(int(r["uid"]))
+	events += RunSys.after_night(s, w == 1, str(now["sum"]["reason"]), rang)
+	var nested: int = s["shelf"].filter(func(h): return h.get("inner") is Dictionary).size()
+	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
 	s["history"].append({"day": day, "foe": now["foe_name"], "winner": w, "lineup": _lineup(s)})
 	if int(s["high"]) >= int(RunEconomy.e("high_max")) or day >= int(RunEconomy.e("days")):
@@ -119,41 +126,22 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
 	for h in s["shelf"]:
-		h["nights"] = int(h.get("nights", 0)) + 1
 		if str(h.get("quest", "")) != "":
 			h["quest_nights"] = int(h.get("quest_nights", 0)) + 1
-	_neighbours(s, events)
 	for r in s["quests"]:
 		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):
 			r["dead"] = true
 			var h := RunShelf.get_item(s, int(r["uid"]))
-			if not h.is_empty():
-				h["quest_dead"] = true
-				var q := RunQuests.by_id(str(h["quest"]))
-				events.append("%s过期了，长死在%s肚里" % [q.get("name", ""), RunData.item(str(h["id"]))["name"]])
-				for v in q.get("on_expire", []):
-					RunVerbs.apply(s, v, {})
-				for l in q.get("expire", []):
-					events.append("%s：「%s」" % [l["who"], l["text"]])
-				RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
-
-
-## 挨着的两件每晚记一笔，挨满三晚各添一道「挨」。
-static func _neighbours(s: Dictionary, events: Array) -> void:
-	var shelf: Array = s["shelf"]
-	for k in range(shelf.size() - 1):
-		var a: Dictionary = shelf[k]
-		var b: Dictionary = shelf[k + 1]
-		if int(a["cell"]) + RunShelf.cells_of(a) != int(b["cell"]):
-			continue
-		var key := str(b["uid"])
-		var n := int(a["beside"].get(key, 0)) + 1
-		a["beside"][key] = n
-		if n == 3:
-			var ok_a := RunShelf.add_dent(a, "挨")
-			var ok_b := RunShelf.add_dent(b, "挨")
-			if ok_a or ok_b:
-				events.append("%s和%s挨满三晚" % [RunData.item(str(a["id"]))["name"], RunData.item(str(b["id"]))["name"]])
+			if h.is_empty():
+				continue
+			var q := RunQuests.by_id(str(h["quest"]))
+			RunSys.expire(s, int(r["uid"]))
+			events.append("%s过期了，长死在%s肚里" % [q.get("name", ""), RunData.item(str(h["id"]))["name"]])
+			for v in q.get("on_expire", []):
+				RunVerbs.apply(s, v, {})
+			for l in q.get("expire", []):
+				events.append("%s：「%s」" % [l["who"], l["text"]])
+			RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
 static func _lineup(s: Dictionary) -> Array:

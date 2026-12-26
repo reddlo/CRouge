@@ -23,29 +23,17 @@ static func handle(state: Dictionary) -> String:
 static func shelf_cells(state: Dictionary) -> int:
 	var by_day: Array = RunData.rules()["cells_by_day"]
 	var n := int(by_day[clampi(int(state.get("day", 1)) - 1, 0, by_day.size() - 1)])
-	if handle(state) == "loop":
-		n -= 1
 	return n
 
 
 static func bag_cells(state: Dictionary) -> int:
-	var n := int(RunEconomy.e("bag_cells"))
-	match handle(state):
-		"loop":
-			n += 2
-		"none":
-			n = 0
-	return n
+	return int(RunEconomy.e("bag_cells"))
 
 
 static func arms(state: Dictionary) -> Array:
-	if handle(state) == "bent":
-		return [2, 2, 2]
 	return RunData.rules()["arms"].duplicate()
 
 
 static func unlocked(state: Dictionary, what: String) -> bool:
-	# 第一局按天逐步放开；以后各局全开（总纲第 5 节）。
-	if int(state.get("run_no", 1)) > 1:
-		return true
-	return int(state.get("day", 1)) >= int(RunEconomy.e("unlock").get(what, 1))
+	# 第一局按天逐步放开；以后各局全开（总纲第 5 节）。天数表归功能系统（data/systems/rules.json）。
+	return RunSys.unlocked(state, what)

@@ -62,6 +62,10 @@ static func fallback(v: Dictionary) -> Dictionary:
 
 static func _map(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var opts: Array = v["body"]["options"]
+	if v["can"].has("take_out") and rng.randf() < 0.15:
+		for c in v["shelf"]["items"]:
+			if str(c["belly"]["kind"]) == "套":
+				return {"do": "take_out", "uid": int(c["uid"])}
 	if bot == "random":
 		return {"do": "go", "i": rng.randi() % opts.size()}
 	var money := int(v["top"]["money"])
@@ -83,6 +87,9 @@ static func _map(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dict
 
 
 static func _shop(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var sys := _systems(bot, v, rng)
+	if not sys.is_empty():
+		return sys
 	var merge := _merge(v)
 	if not merge.is_empty() and bot != "random":
 		return merge
@@ -184,6 +191,12 @@ static func _tidy(v: Dictionary) -> Dictionary:
 	var m := _merge(v)
 	if not m.is_empty():
 		return m
+	var sys := _install(v)
+	if not sys.is_empty():
+		return sys
+	var n := _nest(v)
+	if not n.is_empty():
+		return n
 	for c in v["bag"]["items"]:
 		for o in v["shelf"]["items"]:
 			if int(o["cells"]) == int(c["cells"]) and int(c["price"]) > int(o["price"]) and str(o["belly"]["kind"]) == "空":
@@ -208,6 +221,17 @@ static func _tidy(v: Dictionary) -> Dictionary:
 
 
 static func tally(row: Dictionary, v: Dictionary, action: Dictionary, s: Dictionary) -> void:
+	var sysk := str(action["do"])
+	if sysk == "buy" and action.has("part"):
+		sysk = "buy_part"
+	if sysk == "pick" and str(v["phase"]) == "plank":
+		sysk = "plank"
+	if sysk == "pick" and str(v["phase"]) == "pick" and str(v["body"]["ask"]).contains("塞进"):
+		sysk = "quest_in"
+	if ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw", "buy_part", "plank", "quest_in"].has(sysk):
+		var u: Dictionary = row.get("sys", {})
+		u[sysk] = int(u.get(sysk, 0)) + 1
+		row["sys"] = u
 	match str(action["do"]):
 		"buy":
 			row["bought"] = int(row["bought"]) + 1
@@ -237,3 +261,66 @@ static func _arrange(v: Dictionary) -> Dictionary:
 
 static func _per_cell(c: Dictionary) -> int:
 	return int(c["price"]) * 10 / maxi(1, int(c["cells"]))
+
+
+## 功能系统：倒倒摊上拆件、买散件、拿整件换；哪儿都能装背囊里的散件。每样都试，失败了由外面退一步。
+static func _systems(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var b: Dictionary = v["body"]
+	var money := int(v["top"]["money"])
+	var inst := _install(v)
+	if not inst.is_empty():
+		return inst
+	if b.get("service") is Dictionary:
+		var sv: Dictionary = b["service"]
+		var bag: Array = v["bag"]["items"]
+		if v["can"].has("scrap") and bool(sv["scrap"]["ok"]) and not bag.is_empty() and v["bag"]["loose"].size() < 5:
+			var c: Dictionary = bag[rng.randi() % bag.size()]
+			if str(c["belly"]["kind"]) == "空" and not bool(c["twin"]):
+				return {"do": "scrap", "uid": int(c["uid"]), "slot": "bottom" if rng.randf() < 0.5 else "mouth"}
+		for p in b.get("parts", []):
+			if not bool(p["sold"]) and int(p["price"]) <= money - 3 and v["bag"]["loose"].size() < 6 and rng.randf() < 0.6:
+				return {"do": "buy", "part": int(p["i"])}
+		if v["can"].has("swap_part") and bool(sv["swap"]["ok"]) and bag.size() >= 2 and rng.randf() < 0.4:
+			var target: Dictionary = _best_shelf(v, "bottom")
+			if not target.is_empty():
+				return {"do": "swap_part", "uid": int(target["uid"]), "slot": "bottom", "from": int(bag[0]["uid"])}
+	return {}
+
+
+static func _install(v: Dictionary) -> Dictionary:
+	if not v["can"].has("swap_part"):
+		return {}
+	var loose: Array = v["bag"].get("loose", [])
+	if loose.is_empty():
+		return {}
+	var p: Dictionary = loose[0]
+	var target := _best_shelf(v, str(p["slot"]))
+	if target.is_empty():
+		return {}
+	return {"do": "swap_part", "uid": int(target["uid"]), "slot": str(p["slot"]), "loose": int(p["i"])}
+
+
+## 架上没补过这处的、最值钱的那件。
+static func _best_shelf(v: Dictionary, slot: String) -> Dictionary:
+	var best: Dictionary = {}
+	for c in v["shelf"]["items"]:
+		if str(c["patched"].get(slot, "")) != "" or (str(c["patched"]["mouth"]) != "" and str(c["patched"]["bottom"]) != ""):
+			continue
+		if str(c["belly"]["kind"]) != "空":
+			continue
+		if best.is_empty() or int(c["price"]) > int(best["price"]):
+			best = c
+	return best
+
+
+## 套：背囊里一格的，套进架上肚空着的大件。
+static func _nest(v: Dictionary) -> Dictionary:
+	if not v["can"].has("nest"):
+		return {}
+	for small in v["bag"]["items"]:
+		if int(small["cells"]) != 1 or str(small["belly"]["kind"]) != "空" or str(small["patched"]["mouth"]) != "" or str(small["patched"]["bottom"]) != "":
+			continue
+		for host in v["shelf"]["items"]:
+			if int(host["cells"]) >= 2 and str(host["belly"]["kind"]) == "空":
+				return {"do": "nest", "uid": int(small["uid"]), "into": int(host["uid"])}
+	return {}

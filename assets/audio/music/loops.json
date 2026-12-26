@@ -1,0 +1,66 @@
+{
+  "title": {
+    "sample_rate": 48000,
+    "frames": 3686400,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 3686400,
+    "bar_frames": 153600
+  },
+  "day": {
+    "sample_rate": 48000,
+    "frames": 9216000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 9216000,
+    "bar_frames": 144000
+  },
+  "dusk": {
+    "sample_rate": 48000,
+    "frames": 5376000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 5376000,
+    "bar_frames": 168000
+  },
+  "battle-1": {
+    "sample_rate": 48000,
+    "frames": 5760000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 5760000,
+    "bar_frames": 120000
+  },
+  "battle-2": {
+    "sample_rate": 48000,
+    "frames": 5760000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 5760000,
+    "bar_frames": 120000
+  },
+  "battle-3": {
+    "sample_rate": 48000,
+    "frames": 5760000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 5760000,
+    "bar_frames": 120000
+  },
+  "seal": {
+    "sample_rate": 48000,
+    "frames": 5376000,
+    "loop": true,
+    "start": 0,
+    "end_exclusive": 5376000,
+    "bar_frames": 134400
+  },
+  "ending": {
+    "sample_rate": 48000,
+    "frames": 2688000,
+    "loop": false,
+    "start": 0,
+    "end_exclusive": 2688000,
+    "bar_frames": 168000
+  }
+}

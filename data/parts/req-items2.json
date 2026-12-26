@@ -20,7 +20,7 @@
   "rule": "对 who 指的每一件：不接雨、不是接满就响的、盖着、用完了、肚里没水的写「催不动」；离上次响不够 6.1 节的间隔写「太快」。否则它立刻响一次：力道 = 肚里水 ÷ 肚量（百分数，满的按 99），水清零，算它响了一次（rings+1，记 last_ring）。这一下不是新链，在当前链里做。",
   "used_by": ["yinshuicao"]},
 "deepen": {"class": "数板", "kind": "动作", "cn": "两边的斗都要多舀 {n} 格",
-  "rule": "两边的「数满几声算赢」各加 n。用 v 写死。", "used_by": ["douyanban"]},
+  "rule": "两边的「数满几声算赢」各加 n；写了 side=opp 就只加对面。用 v 写死。", "used_by": ["douyanban"]},
 "prop": {"class": "数板", "kind": "动作", "cn": "对面要多压出离水线的 {n}% 才沾水",
   "rule": "对面沾水的门槛变成 离水线 ×（100 + n）÷ 100，向下取整；己方不变。多件取大的，不叠加。姿态（歪线）不变。用 v 写死。", "used_by": ["dingliangzhu"]},
 "seat": {"class": "肚邻", "kind": "动作", "cn": "让它下一块从我开口底下落",
@@ -36,5 +36,7 @@
 "front_light": {"kind": "条件", "cn": "正对面那件肚里不到一半",
   "rule": "正对面有接雨的物品，且 水 × 2 < 肚量。", "used_by": ["chenggou"]},
 "counting_me": {"kind": "条件", "cn": "垫子正在数我",
-  "rule": "我这边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan"]}
+  "rule": "我这边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan", "huodipiao"]},
+"counting_opp": {"kind": "条件", "cn": "垫子正在数对面",
+  "rule": "对面那边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan", "huodipiao"]}
 }
