@@ -1,0 +1,288 @@
+extends Node
+## 自动玩：从标题开始，用画面上的真按钮打一整局。不走后门——只往游戏自己的视口里送点击事件，
+## 不碰系统鼠标键盘。想做什么由 BotBrain（贪心）定，再去画面上找对应的那个按钮点；
+## 找不到就点橙色那个，再不行按回车（同样只送进视口）。
+## 每换一张画面截一张图（--shots 目录），查报错、卡死、文字溢出，最后写 report.json 并退出。
+
+const Probe := preload("res://src/shell/probe.gd")
+const HUD := "res://src/view/battle/battle_hud.gd"
+const MAX_STEPS := 1500
+const STUCK_LIMIT := 40
+
+var m: Node
+var rng := RandomNumberGenerator.new()
+var probe := Probe.new()
+var shots: String = ""
+var steps: int = 0
+var same: int = 0
+var last_sig: String = ""
+var started_run: bool = false
+var problems: Array[String] = []
+var overflow: Dictionary = {}
+var screens: int = 0
+var tried: Dictionary = {}
+
+
+func start(main: Node) -> void:
+	m = main
+	shots = str(m.args.get("shots", ""))
+	if shots != "":
+		DirAccess.make_dir_recursive_absolute(shots)
+	rng.seed = int(m.args.get("seed", 1)) * 7919
+	add_child(probe)
+	_loop.call_deferred()
+
+
+func _loop() -> void:
+	while steps < MAX_STEPS:
+		await _settle()
+		var v: Dictionary = m.shown
+		if _finished(v):
+			break
+		var sig := _signature(v)
+		if sig != last_sig:
+			same = 0
+			tried.clear()
+			last_sig = sig
+			print("AP %d %s" % [steps, sig])
+			await _record(v)
+		else:
+			same += 1
+			if same > STUCK_LIMIT:
+				problems.append("卡死：%s 点了 %d 下画面没变" % [sig, same])
+				break
+		await _step(v)
+		steps += 1
+	if steps >= MAX_STEPS:
+		problems.append("走了 %d 步还没打完" % steps)
+	_finish()
+
+
+## 等后台算完、画面画好。
+func _settle() -> void:
+	for i: int in 4:
+		await get_tree().process_frame
+	var guard := 0
+	while m.busy() and guard < 3000:
+		await get_tree().process_frame
+		guard += 1
+	await get_tree().process_frame
+
+
+func _finished(v: Dictionary) -> bool:
+	var phase := str(v.get("phase", ""))
+	if phase in ["handle", "map"]:
+		started_run = true
+	return started_run and phase == "title"
+
+
+func _signature(v: Dictionary) -> String:
+	var top: Dictionary = v.get("top", {})
+	return "%s/d%s/s%s/%d" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {}))]
+
+
+func _record(v: Dictionary) -> void:
+	screens += 1
+	probe.mark(str(v.get("phase", "")), int(v.get("top", {}).get("day", 0)))
+	await get_tree().process_frame
+	var headless := DisplayServer.get_name() == "headless"
+	if not headless:
+		await RenderingServer.frame_post_draw
+	_audit(v)
+	if shots != "" and not headless:
+		var top: Dictionary = v.get("top", {})
+		var name := "%03d-d%s-s%s-%s" % [screens, top.get("day", 0), top.get("step", 0), v.get("phase", "")]
+		get_viewport().get_texture().get_image().save_png(shots.path_join(name + ".png"))
+
+
+## 文字溢出：界面画字时记的 audit（写到框外、出画面、同层叠字）。
+func _audit(v: Dictionary) -> void:
+	var page: Control = m.stage.page()
+	if page == null or not "audit" in page:
+		return
+	var labels: Array = (page.get("audit") as Array).duplicate()
+	var bounds := Rect2(0, 0, 1920, 1080)
+	for i: int in labels.size():
+		var a: Dictionary = labels[i]
+		if not bounds.encloses(a.rect) or not (a.box as Rect2).grow(1).encloses(a.rect):
+			overflow["%s 超出：%s" % [v.get("phase", ""), a.text]] = true
+		for j: int in i:
+			var b: Dictionary = labels[j]
+			if a.layer == b.layer and (a.rect as Rect2).intersects(b.rect) and a.text != b.text:
+				overflow["%s 重叠：%s / %s" % [v.get("phase", ""), a.text, b.text]] = true
+
+
+func _step(v: Dictionary) -> void:
+	if m.crash.visible:
+		problems.append("出错面板弹出：%s" % _signature(v))
+		m.crash.hide()
+		return
+	var phase := str(v.get("phase", ""))
+	var page: Control = m.stage.page()
+	match phase:
+		"battle":
+			await _battle(page)
+		"result":
+			if "LEAVE" in page:
+				await _click_at(page, (page.get("LEAVE") as Rect2).get_center() + page.get("_origin"))
+			else:
+				await _placeholder(page, v)
+		_:
+			if page.has_method("trigger"):
+				await _screen(page, v)
+			else:
+				await _placeholder(page, v)
+
+
+func _battle(page: Control) -> void:
+	if not page.has_method("seek_seconds"):
+		await _placeholder(page, m.shown)
+		return
+	var wait := 0
+	while not bool(page.get("ready_to_play")) and wait < 600:
+		await get_tree().process_frame
+		wait += 1
+	var hud: Script = load(HUD)
+	var stage_at: Vector2 = page.get("_stage").position
+	if float(page.get("speed")) < 4.0:
+		await _click_at(page, hud.call("button", 5).get_center() + stage_at)
+	if not _watch(int(m.shown.get("top", {}).get("day", 0))):
+		var bar: Rect2 = hud.get("SCRUB")
+		await _click_at(page, Vector2(bar.end.x - 3, bar.get_center().y) + stage_at)  # 拖进度条到最后
+	var replay: Object = page.get("replay")
+	var limit := 0
+	while float(page.get("clock")) < float(replay.get("score").get("duration")) and limit < 7200:
+		probe.sample()
+		await get_tree().process_frame
+		limit += 1
+		if not bool(page.get("playing")) and float(page.get("clock")) < float(replay.get("score").get("duration")):
+			await _click_at(page, hud.call("button", 0).get_center() + stage_at)
+	await _click_at(page, hud.call("button", 0).get_center() + stage_at)
+
+
+## 哪几天的战斗从头看到尾（量帧时间用）；其余几天拖进度条到最后再点继续，省时间。
+func _watch(day: int) -> bool:
+	var spec := str(m.args.get("watch", "8"))
+	return spec == "all" or str(day) in spec.split(",")
+
+
+## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
+func _screen(page: Control, v: Dictionary) -> void:
+	var want := _want(v)
+	var zones: Array = page.get("zones")
+	var z := _find(zones, want, false)
+	if z.is_empty():
+		z = _find(zones, want, true)  # 先点货、点物件，把它拿起来或选中，下一轮再点按钮
+	if z.is_empty() or tried.get(z.id, 0) > 2:
+		z = _fallback(page, zones, v)
+	if z.is_empty():
+		await _key(KEY_ENTER)
+		return
+	tried[z.id] = int(tried.get(z.id, 0)) + 1
+	if m.args.has("verbose"):
+		print("AP click %s %s want=%s" % [z.id, z.action, want])
+	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
+
+
+func _want(v: Dictionary) -> Dictionary:
+	var phase := str(v.get("phase", ""))
+	match phase:
+		"title":
+			return {"do": "new"}
+		"pause", "settings", "seen":
+			return {"do": "resume"} if phase == "pause" else {"do": "back"}
+	if not v.has("can") or not v.has("body"):
+		return {}
+	return BotBrain.decide("greedy", v, rng)
+
+
+func _find(zones: Array, want: Dictionary, lifting: bool) -> Dictionary:
+	if want.is_empty():
+		return {}
+	for z: Dictionary in zones:
+		if str(z.why) != "" or bool(z.get("lift", false)) != lifting:
+			continue
+		var a: Dictionary = z.action
+		if a.is_empty():
+			continue
+		var ok := true
+		for k: String in want:
+			if not a.has(k) or str(a[k]) != str(want[k]):
+				ok = false
+				break
+		if ok:
+			return z
+	return {}
+
+
+func _fallback(page: Control, zones: Array, v: Dictionary) -> Dictionary:
+	var main_id := str(page.get("main_id"))
+	var can: Array = v.get("can", [])
+	var pool: Array = []
+	for z: Dictionary in zones:
+		var a: Dictionary = z.action
+		if str(z.why) != "" or a.is_empty() or str(a.get("do", "")) in ["pause", "sell", "bag", "move", "quit", "clear_save"]:
+			continue
+		if z.id == main_id and tried.get(z.id, 0) <= 2:
+			return z
+		if (can.is_empty() or can.has(a.get("do", ""))) and tried.get(z.id, 0) <= 2:
+			pool.append(z)
+	return {} if pool.is_empty() else pool[rng.randi() % pool.size()]
+
+
+func _placeholder(page: Control, _v: Dictionary) -> void:
+	for b: Node in page.find_children("*", "Button", true, false):
+		var btn := b as Button
+		if btn.is_visible_in_tree():
+			await _click_global(btn.get_global_transform_with_canvas() * (btn.size * 0.5))
+			return
+	await _key(KEY_ENTER)
+
+
+func _click_at(page: Control, local: Vector2) -> void:
+	await _click_global(page.get_global_transform_with_canvas() * local)
+	if m.args.has("verbose") and "pointer" in page:
+		print("AP   local=%s pointer=%s focus=%s size=%s vp=%s" % [local, page.get("pointer"), page.get("focus_id"), page.size, get_viewport().get_visible_rect()])
+
+
+func _click_global(p: Vector2) -> void:
+	var vp := get_viewport()
+	var move := InputEventMouseMotion.new()
+	move.position = p
+	move.global_position = p
+	vp.push_input(move, true)
+	await get_tree().process_frame
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = p
+		e.global_position = p
+		vp.push_input(e, true)
+		await get_tree().process_frame
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.pressed = down
+		get_viewport().push_input(e)
+		await get_tree().process_frame
+
+
+func _finish() -> void:
+	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
+		"error_texts": m.guard.seen_texts, "problems": problems,
+		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
+		"ended_at": "title" if started_run else str(m.shown.get("phase", ""))}
+	var text := JSON.stringify(report, " ")
+	print("AUTOPLAY_REPORT " + JSON.stringify(report))
+	if shots != "":
+		var f := FileAccess.open(shots.path_join("report.json"), FileAccess.WRITE)
+		if f != null:
+			f.store_string(text)
+	var ok: bool = problems.is_empty() and m.guard.script_errors == 0
+	print("AUTOPLAY_DONE ok=%s steps=%d screens=%d script_errors=%d errors=%d overflow=%d" % [
+		ok, steps, screens, m.guard.script_errors, m.guard.count, overflow.size()])
+	get_tree().quit(0 if ok else 1)

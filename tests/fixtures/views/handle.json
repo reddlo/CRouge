@@ -25,57 +25,59 @@
  },
  "bag": {
   "cells": 0,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
   "options": [
    {
     "i": 0,
     "id": "plain",
-    "name": "直把",
-    "text": "什么也不改。先把板压明白。",
+    "name": "直提",
+    "text": "中规中矩的一道弯。什么都不改。",
     "locked": false,
     "unlock": ""
    },
    {
     "i": 1,
-    "id": "hook",
-    "name": "钩把",
+    "id": "gou",
+    "name": "勾提",
     "text": "",
     "locked": true,
-    "unlock": "第八晚赢一次"
+    "unlock": "拆过五件东西"
    },
    {
     "i": 2,
-    "id": "loop",
-    "name": "圈把",
+    "id": "dou",
+    "name": "兜提",
     "text": "",
     "locked": true,
-    "unlock": "用直把走到第八晚"
+    "unlock": "一局交满三件货"
    },
    {
     "i": 3,
-    "id": "bent",
-    "name": "折把",
+    "id": "jia",
+    "name": "夹提",
     "text": "",
     "locked": true,
-    "unlock": "高满三晚五次"
+    "unlock": "一局合出三件沉档"
    },
    {
     "i": 4,
-    "id": "twist",
-    "name": "拧把",
+    "id": "tao",
+    "name": "套提",
     "text": "",
     "locked": true,
-    "unlock": "用两种提法走到第八晚"
+    "unlock": "同时套着三件过一晚"
    },
    {
     "i": 5,
-    "id": "none",
-    "name": "没把",
+    "id": "ding",
+    "name": "钉提",
     "text": "",
     "locked": true,
-    "unlock": "走到结局五"
+    "unlock": "赎回那只提手（托付 32）"
    }
   ],
   "rank": 0,

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="shallow" data-state="lie">
+<path fill="#181926" fill-rule="evenodd" d="M178 550L272 558L303 656L175 712L242 726L238 763L67 758L72 704L202 653ZM550 544L602 546L633 699L464 690L470 620L525 628ZM704 553L816 535L906 644L843 703L940 719L943 769L727 767L735 716L796 652Z" />
+<g transform="translate(824 641) rotate(-31) scale(1)" >
+<path fill="#594469" fill-rule="evenodd" d="M-55 -44L41 -56L64 -22L49 36L-20 55L-63 34Z" />
+<path fill="#748249" fill-rule="evenodd" d="M-60 -40L-35 -56L65 14L51 46ZM-57 11L28 -58L56 -37L-35 47Z" />
+</g>
+<g transform="translate(115 739) rotate(0) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L34.9 -4L54.8 -2.5L83 0L34.9 4Z" data-knife="8"/>
+</g>
+<g transform="translate(775 744) rotate(-2) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L59.2 -8L93.1 -5L141 0L59.2 8Z" data-knife="16"/>
+</g>
+<path fill="#181926" fill-rule="evenodd" d="M33 419L93 387L204 406L444 411L688 397L973 336L991 382L939 485L793 570L642 614L316 624L172 579L68 509Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M79 436L241 446L440 443L762 418L933 379Q814 557 536 554L313 552L184 520Z" />
+<defs><clipPath id="deny"><path fill="#181926" fill-rule="evenodd" d="M79 436L241 446L440 443L762 418L933 379Q814 557 536 554L313 552L184 520Z" />
+</clipPath></defs><g clip-path="url(#deny)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 506h1040v1100h-1040Z" />
+</g>
+<path fill="#748249" fill-rule="evenodd" d="M910 345L979 312L990 371L959 423L907 402Z" />
+<path fill="#594469" fill-rule="evenodd" d="M921 343L956 326L979 393L949 418Z" />
+<path fill="#594469" fill-rule="evenodd" d="M261 557L372 550L572 581L713 550L754 605L655 652L411 649L291 618Z" />
+<path fill="#748249" fill-rule="evenodd" d="M297 542L391 557L472 604L687 562L720 586L478 656L376 630Z" />
+<path fill="#60D6E6" fill-rule="evenodd" d="M348 617L395 637L361 716L355 764L333 732L338 698L321 706ZM324 773L361 812L349 850L312 841L307 806ZM256 883L346 871L412 885L389 903L295 905Z" />
+</svg>
