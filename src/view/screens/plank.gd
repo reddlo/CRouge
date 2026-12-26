@@ -148,7 +148,7 @@ func candidate(i: int) -> void:
 	if not manual:
 		info += "  ·  "+segment(int(op.seg))
 	words(Rect2(x+27,186,504,58),"%d  %s" % [i+1,info],38,fg,true)
-	words(Rect2(x+28,244,496,110),op.text,27,fg,false,0,3)
+	words(Rect2(x+28,238,496,132),op.text,22,fg,false,0,4)
 	if not paving():
 		option(id)
 	var act: Dictionary = {} if manual else {"do":"pick","i":int(op.get("i",i))}

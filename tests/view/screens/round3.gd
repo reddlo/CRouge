@@ -177,23 +177,16 @@ func t7() -> void:
 	check(sent.is_empty(),"在「再听一句」那里多点一下选中了对话 %s" % [sent])
 	page.free()
 
-## 8：词表默认只列这一局碰到过的词（和词脚注同一份计数），字放大；「全部」另点；
-## 卡底的词点一下直接到那条；按 H 打开。
+## 8（主人 12-27 改）：名词解释一栏大字，30 个词全列，不再分「碰到过的」和「全部」；卡底的词点一下直接到那条；按 H 打开。
 func t8() -> void:
 	Notes.reset()
-	Notes.mark_seen({"id":"x1","terms":["灌","软"]})
 	var page := await open("pause")
 	page.trigger("terms")
 	await redraw(page)
-	check(page.overlay == "terms","暂停单进不了词表")
-	check(not page.zone("word_灌").is_empty() and not page.zone("word_软").is_empty(),"碰到过的词没列出来")
-	check(page.zone("word_杯").is_empty(),"没碰到过的词也列出来了")
-	var sizes: Array = page.audit.filter(func(e: Dictionary) -> bool: return e.box.position.y > 120).map(func(e: Dictionary) -> int: return int(e.size))
-	check(sizes.filter(func(n: int) -> bool: return n >= 32).size() >= 4,"只列碰到过的词时字没放大 %s" % [sizes])
-	check(not page.zone("terms_all").is_empty(),"没有「全部」")
-	page.trigger("terms_all")
-	await redraw(page)
-	check(not page.zone("word_杯").is_empty(),"点「全部」没列出全部词")
+	check(page.overlay == "terms","暂停单进不了名词解释")
+	check(not page.zone("word_桶").is_empty(),"第一个词没列出来")
+	var sizes: Array = page.audit.filter(func(e: Dictionary) -> bool: return e.box.position.y > 110).map(func(e: Dictionary) -> int: return int(e.size))
+	check(sizes.filter(func(n: int) -> bool: return n >= 30).size() >= 4,"字没放大 %s" % [sizes])
 	page.free()
 	# H 在白天的页面上直接打开，Esc 关回原页
 	page = await open("map")
@@ -208,7 +201,7 @@ func t8() -> void:
 	Notes.reset()
 	var v: Dictionary = Samples.data("rack")
 	for c: Dictionary in v.shelf.items:
-		c.terms = ["灌","软","钉"]
+		c.terms = ["快进","泥巴","固定"]
 	v.shelf.live = []
 	page = await open(v)
 	page.point_at(page.zone("own1").rect.get_center())
@@ -369,6 +362,6 @@ func t22() -> void:
 	page.set("elapsed",3.75)
 	await redraw(page)
 	var at: Dictionary = page.get("scoop_at")
-	check(at.has("我") and at.has("对面") and at["我"].x > at["对面"].x,"第一屏「我」不在右边 %s" % [at])
-	check(at.has("我") and at["我"].y > at["对面"].y,"第一屏沉下去的不是我这头 %s" % [at])
+	check(at.has("我") and at.has("对方") and at["我"].x > at["对方"].x,"第一屏「我」不在右边 %s" % [at])
+	check(at.has("我") and at["我"].y > at["对方"].y,"第一屏沉下去的不是我这头 %s" % [at])
 	page.free()

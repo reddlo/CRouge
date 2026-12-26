@@ -57,9 +57,9 @@ func eighth_night() -> void:
 	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(738,350,1120,199 if held.is_empty() else 153))
 	planks(745,562 if held.is_empty() else 514,foe.get("planks",[]),"对方",PLUM)
 	planks(745,654 if held.is_empty() else 604,body.get("planks",[]),"我的",GREEN)
-	for i: int in body.warn.size():
-		slab(Rect2(29,511+51*i,26,24),PLUM,4)
-		words(Rect2(70,498+51*i,625,49),body.warn[i],27,INK)
+	for i: int in mini(2,body.warn.size()):
+		slab(Rect2(29,511+74*i,26,24),PLUM,4)
+		words(Rect2(70,494+74*i,625,72),body.warn[i],24,INK,false,0,2)
 	if held.is_empty():
 		button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
 	paint_shelf()

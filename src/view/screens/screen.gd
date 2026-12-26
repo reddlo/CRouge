@@ -207,7 +207,7 @@ func can(action: String) -> bool:
 
 func send(action: Dictionary) -> void:
 	if str(action.get("do","")) == "new":
-		book.Notes.reset()   # 新开一局：词表「碰到过的」和词脚注的计数一起清零
+		preload("res://src/view/common/term_notes.gd").reset()   # 新开一局：词脚注的计数清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -577,9 +577,6 @@ func activate(z: Dictionary) -> void:
 				_try_text = str(it.get("try_text",""))
 				break
 		send({"do":"morning_read"})
-	elif z.id == "terms_all":
-		book.all = not book.all
-		focus_id = ""
 	elif z.id in ["news_more","news_speech"]:
 		if news_index+1 < news.size():
 			news_index += 1
