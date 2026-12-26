@@ -5,9 +5,16 @@ class_name RunView
 static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
+	if not RunRules.unlocked(s, "merge") and _has_twins(s):
+		v["shelf"]["merge_hint"] = "合档明天才开"
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
+		# 引擎给的词脚注 terms 带进物品卡片（13 第三节第 3 条）
+		for c in v["shelf"]["items"]:
+			for lc in v["shelf"]["live"]:
+				if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
+					c["terms"] = lc.get("terms", [])
 		v["top"]["arms"] = side.get("arms", [1, 2, 3])
 	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:
@@ -256,7 +263,7 @@ static func _result(s: Dictionary) -> Dictionary:
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
 	return {"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", []), "winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
-		"words": sum["words"], "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
+		"words": sum["words"], "without": sum.get("without", {}), "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
 		"can_retry": _can_retry(s), "retry": now.get("orig") != null, "high": int(s["high"])}
 
 
@@ -301,3 +308,10 @@ static func _handle_progress(s: Dictionary) -> Array:
 		var done: bool = s.get("unlocked", []).has(str(h["id"])) or str(h.get("unlock", "")) == ""
 		out.append({"id": h["id"], "name": h["name"], "done": done, "need": "" if done else str(h.get("unlock", ""))})
 	return out
+
+
+static func _has_twins(s: Dictionary) -> bool:
+	for h in s["shelf"] + s["bag"]:
+		if RunShelf.twin_of(s, h) != 0:
+			return true
+	return false

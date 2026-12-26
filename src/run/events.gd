@@ -89,12 +89,16 @@ static func body(state: Dictionary) -> Dictionary:
 	var now: Dictionary = state["now"]
 	var bind: Dictionary = now.get("bind", {})
 	var lines: Array = []
-	for l in sc.get("lines", []):
-		lines.append(_line(state, l, bind))
+	var ls: Array = sc.get("lines", [])
+	for k in ls.size():
+		if gate_ok(state, sc, "lines", k, ls[k]):
+			lines.append(_line(state, ls[k], bind))
 	var choices: Array = []
 	if now.get("reply") == null and not bool(now.get("chosen", false)):
 		var cs: Array = sc.get("choices", [])
 		for i in cs.size():
+			if not gate_ok(state, sc, "choices", i, cs[i]):
+				continue  # 架上没有那件就不出这一项（13 第 9 条）
 			var why := RunVerbs.need_why(state, cs[i])
 			choices.append({"i": i, "text": fill(state, str(cs[i]["text"]), bind), "marks": marks(state, cs[i], bind),
 				"ok": why == "", "why": why})
@@ -102,7 +106,10 @@ static func body(state: Dictionary) -> Dictionary:
 	if now.get("reply") is Dictionary:
 		reply = _line(state, now["reply"], bind)
 	var cast: Array = sc.get("cast", [""])
-	return {"who": str(cast[0]) if not cast.is_empty() else "", "title": str(sc.get("title", "")),
+	var more: Array = []
+	for l in now.get("reply_more", []):
+		more.append(_line(state, l, bind))
+	return {"reply_more": more, "gain": str(now.get("gain", "")), "who": str(cast[0]) if not cast.is_empty() else "", "title": str(sc.get("title", "")),
 		"stage": fill(state, str(sc.get("stage", "")), bind), "lines": lines, "choices": choices, "reply": reply,
 		"says": state.get("says", [])}
 
@@ -121,7 +128,7 @@ static func _line(state: Dictionary, l: Dictionary, bind: Dictionary) -> Diction
 static func choose(state: Dictionary, i: int) -> String:
 	var sc := scene_of(state)
 	var cs: Array = sc.get("choices", [])
-	if i < 0 or i >= cs.size():
+	if i < 0 or i >= cs.size() or not gate_ok(state, sc, "choices", i, cs[i]):
 		return "没有这个选项"
 	var why := RunVerbs.need_why(state, cs[i])
 	if why != "":
@@ -170,8 +177,17 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 		RunVerbs.apply(state, v, now.get("bind", {}))
 	for l in ch.get("later", []):
 		RunLater.add(state, l, now.get("bind", {}), str(sc.get("id", "")))
+	if str(now.get("kind", "")) == "deliver" and i == 0:
+		_deliver_reply(state, now)
+		return
 	if ch.get("reply") is Dictionary:
-		now["reply"] = ch["reply"]
+		# 要先挑一件的（塞托付、挑哪件），先挑，挑完再说话（13 第 12 条）
+		var waiting: Array = now.get("after", []).filter(func(x): return str(x.get("do", "")) == "quest_in")
+		if not waiting.is_empty():
+			waiting[0]["reply"] = ch["reply"]
+			waiting[0]["bind"] = now.get("bind", {})
+		else:
+			now["reply"] = ch["reply"]
 
 
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
@@ -237,3 +253,38 @@ static func count_words(n: int) -> String:
 		zero = false
 		s += ("两" if d == 2 and k >= 2 else CN_DIGITS[d]) + units[k]
 	return s
+
+
+## 一句话、一个选项要不要出：它自己的 when，或者 data/run/scene_gates.json 里给它补的「架上要有哪件」。
+static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: Dictionary) -> bool:
+	var w: Variant = x.get("when", null)
+	if w is Dictionary:
+		for cond in w.get("shelf", []):
+			if not RunScenesData.shelf_ok(state, cond):
+				return false
+		for f in w.get("flags_all", []):
+			if not state["flags"].has(f):
+				return false
+	var gates: Dictionary = RunData.cached_json("res://data/run/scene_gates.json", {})
+	var g: Variant = gates.get(str(sc.get("id", "")), {}).get(part, {}).get(str(k), null)
+	if g is Dictionary:
+		for h in state["shelf"]:
+			if RunScenesData.match_item(state, h, g):
+				return true
+		return false
+	return true
+
+
+## 交了托付：先走一段收的人的反应（剧情线写的 deliver 那几句），再说拿到了什么（13 第 10 条）。
+static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
+	var q := RunQuests.by_id(str(now.get("quest", "")))
+	var to := str(q.get("to", ""))
+	var lines: Array = q.get("deliver", []).duplicate()
+	if lines.is_empty():
+		lines = [{"who": to, "text": "收下了。"}]
+	var texts: Array = lines.map(func(l): return str(l.get("text", "")))
+	state["says"] = state.get("says", []).filter(func(x): return not texts.has(str(x.get("text", ""))))
+	now["reply"] = lines[0]
+	now["reply_more"] = lines.slice(1)
+	var got: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
+	now["gain"] = str(got[-1]) if not got.is_empty() else ""
