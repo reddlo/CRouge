@@ -30,10 +30,20 @@ func paint() -> void:
 	facing_row(foe_cards,Rect2(0,298,0,306 if held.is_empty() else 254))
 	# 「我的」板材写到架子下的段名后面，不再单画一条；省出的高度给对面的架子。
 	aligned_planks(612 if held.is_empty() else 560,foe.get("planks",[]))
-	for i: int in warnings.size():
+	var room: int = 3-mini(2,body.get("deliver",[]).size())
+	for i: int in mini(warnings.size(),room):
 		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
 		words(Rect2(1339,328+81*i,535,77),it_not_he(warnings[i]),30,INK,false,0,2)
-	button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
+	var handover: Array = body.get("deliver",[])
+	if handover.is_empty():
+		button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
+	else:
+		# 14 第 17 条：今晚的对手就是收件人，先当面交，它收了再压。交货按钮在上，「压」照旧是最该点的。
+		for i: int in mini(2,handover.size()):
+			var d: Dictionary = handover[i]
+			button("deliver%d" % i,Rect2(1280,537-64*i,583,58),"当面交给%s · %s" % [d.get("to",""),d.get("name","")],
+				{"do":"deliver","uid":int(d.uid)},false,"",27)
+		button("fight",Rect2(1280,605,583,124 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
 	rack.plank_names = {}
 	frame_opposed(foe_cards)
