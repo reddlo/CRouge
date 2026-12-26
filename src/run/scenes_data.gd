@@ -313,6 +313,9 @@ static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
 			out[key + ".inner"] = true
 			continue
 		var uid := _bind_one(state, spec, used)
+		if uid == 0 and bool(spec.get("optional", false)):
+			out[key] = 0  # 挑不到绑成 0，用到它的选项压暗（契约七第一节）
+			continue
 		if uid == 0:
 			out["_fail"] = key
 			return out
@@ -335,6 +338,13 @@ static func _candidates(state: Dictionary, spec: Dictionary, used: Array) -> Arr
 static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
 	if str(spec.get("from", "")) == "old_handle":
 		return 0 if state.get("past", []).is_empty() else -1
+	if str(spec.get("pick", "")) == "away_item" or str(spec.get("from", "")) == "away":
+		var to := str(spec.get("filter", {}).get("to", "")) if spec.get("filter") is Dictionary else ""
+		for a in state.get("away", []):
+			var who := str(a.get("to", a.get("back", {}).get("to", "")))
+			if (to == "" or who == to) and not used.has(int(a["item"]["uid"])):
+				return int(a["item"]["uid"])
+		return 0
 	var arr := _candidates(state, spec, used)
 	match str(spec.get("pick", "first")):
 		"empty_belly":
@@ -372,3 +382,62 @@ static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
 static func _weight(h: Dictionary) -> int:
 	var it := RunData.item(str(h["id"]))
 	return RunNumbers.power(it, int(h["tier"])) * 100 / maxi(1, 20 / maxi(2, int(it["secs"])))
+
+
+## 选项压暗的理由（契约七第一、三节），空串是不压暗。骨架在拼选项时和 need 一起问它。
+## - 用到的 bind 变量挑不到（optional 绑成 0）：「手里没有」。
+## - 收下的托付收件人这一局没来、也没有 to_else 能顶：「某某这一局没来」。
+## - 这一局已经收过同一件托付：「已经收过了」。
+static func choice_dim(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
+	var text := JSON.stringify(ch)
+	for key in bind:
+		if not str(key).contains(".") and int(bind[key]) == 0 and not bool(bind.get(str(key) + ".choose", false)) \
+				and (text.contains("\"$%s\"" % key) or text.contains("{%s}" % key)):
+			return "手里没有"
+	for v in ch.get("now", []):
+		if not v is Dictionary or not v.has("quest_in"):
+			continue
+		var x: Variant = v["quest_in"]
+		var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
+		if q.is_empty():
+			continue
+		if state.get("offered", []).has(int(q.get("n", 0))) or state.get("quests", []).any(func(r): return str(r["id"]) == str(q.get("id", ""))):
+			return "已经收过了"
+		var to := str(q.get("to", ""))
+		if RunMap.recipient(state, q).is_empty() and not ["", "没写", "任选"].has(to) and not to.begins_with("$"):
+			return "%s这一局没来" % to
+	return ""
+
+
+## 又见面了（契约七第五节）：见过的场面按上回选的第几项换掉 stage 和 lines，选项照旧。
+## 没记录的走 seen_again；fengkou_bundle 这类写了 repeat.from_4th 的，第四次起用它。
+static func version(state: Dictionary, sc: Dictionary) -> Dictionary:
+	var id := str(sc.get("id", ""))
+	if not state.get("seen_ever", []).has(id):
+		return sc
+	var hist: Dictionary = state.get("hist", {})
+	var out := sc.duplicate()
+	var rep: Variant = sc.get("repeat")
+	if rep is Dictionary and rep.get("from_4th") is Dictionary and int(hist.get("seen_n", {}).get(id, 0)) >= 3:
+		out["stage"] = str(rep["from_4th"].get("stage", sc.get("stage", "")))
+		out["lines"] = rep["from_4th"].get("lines", [])
+		return out
+	var last: Variant = hist.get("picks", {}).get(id, null)
+	if last != null and sc.get("again") is Array:
+		for a in sc["again"]:
+			if a is Dictionary and a.get("last", []).has(int(last)):
+				out["stage"] = str(a.get("stage", sc.get("stage", "")))
+				out["lines"] = a.get("lines", [])
+				return out
+	var sa: Variant = sc.get("seen_again")
+	if sa is Dictionary and str(sa.get("stage", "")) != "":
+		out["stage"] = str(sa["stage"])
+		out["lines"] = sa.get("lines", [])
+	return out
+
+
+## 选完一段场面时骨架调它：记下这次选的第几项（0 起），并进 meta 给下回 version 用。
+static func record_pick(state: Dictionary, scene_id: String, i: int) -> void:
+	var picks: Dictionary = state["meta_delta"].get("picks", {})
+	picks[scene_id] = i
+	state["meta_delta"]["picks"] = picks
