@@ -168,10 +168,16 @@ static func _fail(msg: String) -> void:
 	push_error("数据错误：" + msg)
 
 
+## 能出货的：带 needs（要的零件规则层还没收编）的先不出，宁可少几件，不让战斗报错。
+static func usable(id: String) -> bool:
+	var it: Dictionary = items().get(id, {})
+	return not it.is_empty() and (it.get("needs", []) as Array).is_empty() and str(it.get("main", "")) != "白板"
+
+
 static func fam_items(fam: String) -> Array:
 	var out: Array = []
 	for id in items():
-		if str(items()[id].get("fam", "")) == fam:
+		if str(items()[id].get("fam", "")) == fam and usable(id):
 			out.append(id)
 	out.sort()
 	return out
@@ -184,7 +190,7 @@ static func starters() -> Array:
 	for id in items():
 		if items()[id].has("role"):
 			have_role = true
-			if str(items()[id]["role"]) == "入门":
+			if str(items()[id]["role"]) == "入门" and usable(id):
 				out.append(id)
 	if have_role:
 		out.sort()
@@ -192,7 +198,7 @@ static func starters() -> Array:
 	var per := int(eco().get("starters_per_fam", 2))
 	for fam in FAMS:
 		var n := 0
-		for id in _file_order(fam):
+		for id in _file_order(fam).filter(func(i): return usable(i)):
 			if n >= per:
 				break
 			if int(items()[id]["cells"]) <= 2:

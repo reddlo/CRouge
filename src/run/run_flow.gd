@@ -3,11 +3,11 @@ class_name RunFlow
 ## 界面、文字版入口、自动玩家三家只认 view 和 act。
 
 const V := 1
-const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out"]
+const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
 	"handle": ["choose", "pick"],
 	"map": ["go"] + ORGANIZE,
-	"shop": ["buy", "reroll", "leave"] + ORGANIZE,
+	"shop": ["buy", "reroll", "leave", "scrap", "unflaw"] + ORGANIZE,
 	"event": ["choose", "next"],
 	"pick": ["pick", "leave"],
 	"plank": ["pick"],
@@ -39,7 +39,7 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"meta_ending5": meta.get("ending5", []).duplicate(),
 		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null, "places": [], "fam_open": [], "later": []},
 		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
-		"clues": {}, "hist": RunHistory.snapshot(meta), "fam_force": meta.get("fam_open_next", []).duplicate(),
+		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
