@@ -4,14 +4,14 @@
 取值写法：null 不查；数组是允许的取值；"int" "bool" "str" 查类型；对象按子键再查一层；
 after 里冒号结尾的是前缀。
 
-need、do、after、until 骨架线还在补（2026-12-26），这四类先报提醒；补完把 SOFT 清空。
+need、do、after、until 骨架线已补齐（2026-12-26），SOFT 清空：四类和别的一样报错误。
 """
 import json
 import os
 import re
 
 KEYS_FILE = os.path.join("data", "run", "story_keys.json")
-SOFT = {"need", "do", "after", "until"}
+SOFT = set()
 TEXT_REF = re.compile(r"\{([A-Za-z_][\w.]*(?::\d+)?)\}")
 
 

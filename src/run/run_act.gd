@@ -185,6 +185,8 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		return ""
 	if str(then["do"]) == "bind":
 		RunEvents.after_pick(s, int(opts[i]))
+		if str(s["phase"]) == "pick":
+			return ""  # 还有一件要挑
 		if s["now"].get("reply") == null:
 			RunFlow.end_step(s)
 		return ""

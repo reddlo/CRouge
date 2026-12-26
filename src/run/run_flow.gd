@@ -170,9 +170,10 @@ static func start_day(s: Dictionary) -> void:
 	s["day"] = int(s["day"]) + 1
 	s["step"] = 1
 	s["day_wild"] = false
+	# 先抽今晚的对手，再跑清早排着的后续：剧情在清早换的对手不会被盖掉（审查二 骨架 9）
+	s["tonight"] = RunFoes.tonight(s)
 	_morning(s)
 	RunShelf.refit(s)
-	s["tonight"] = RunFoes.tonight(s)
 	if RunRules.plank_morning(s):
 		RunAct.enter_plank(s)
 		return

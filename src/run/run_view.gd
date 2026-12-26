@@ -194,7 +194,9 @@ static func _handle(s: Dictionary) -> Dictionary:
 static func _map(s: Dictionary) -> Dictionary:
 	var opts: Array = []
 	for o in s["now"]["options"]:
-		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": o["line"], "reward": o["reward"]}
+		# 路口卡片的字也过一遍填字：填不出的整句不出（审查二 骨架 9、剧情 5）
+		var line := RunEvents.fill(s, str(o["line"]), o.get("pay", {}).get("bind", {}))
+		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": line, "reward": o["reward"]}
 		if str(o["kind"]) == RunMap.KIND_WILD:
 			v["loot"] = [loot_card(s, o["pay"]["loot"])]
 			v["money"] = int(o["pay"]["money"])
