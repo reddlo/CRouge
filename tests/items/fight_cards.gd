@@ -30,11 +30,7 @@ const CASES := [
 	{"id": "tuowang", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "qiancengbing", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "tiehuan", "tier": 3, "nights": 3, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
-	# 板放平要离上一回歪过两秒才应得上，另加一副随机对局里撞到过的阵容
-	{"id": "yaoyi", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW],
-		"also": [[[["modaoshi", 1], ["guochan", 1], ["@", 0], ["dulunche", 1], ["reshuiweng", 1], ["zhutongdaodouzi", 1]],
-			[["banjiadan", 1], ["pingsai", 1], ["dashuipiao", 1], ["poshuipen", 1], ["gunang", 1], ["konglibao", 1]], 120, 2, 2]]},
-	# 离了邻居出不了全力的三件（模拟台「单摆不过两成」之后改的）：外侧空着，里侧挨着会落块的、会攒的
+	# 摇椅「板刚放平」那行要离上一回歪过两秒才应得上，固定阵容随物品表变，改由 fight_all 的随机阵容查
 	{"id": "guntong", "tier": 1, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "guntong", "tier": 2, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "biandan", "tier": 1, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
