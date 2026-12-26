@@ -201,8 +201,9 @@ static func _tomorrow(s: Dictionary) -> String:
 	if int(by_day[d - 1]) > int(by_day[d - 2]):
 		bits.append("架子多一格")
 	if int(s.get("run_no", 1)) == 1:
-		var unlock: Dictionary = RunEconomy.e("unlock")
-		var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "swap": "换件"}
+		# 和真正放开的次序同一张表（审查二 骨架 5）
+		var unlock: Dictionary = RunRules.FIRST_RUN_DAY
+		var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "lining": "衬", "swap": "换件"}
 		for k in unlock:
 			if int(unlock[k]) == d:
 				bits.append("%s开了" % names.get(k, k))
