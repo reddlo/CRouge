@@ -1,4 +1,4 @@
-extends "res://src/view/screens/day_screen.gd"
+extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
 
@@ -88,7 +88,7 @@ func take(z: Dictionary) -> void:
 	super.take(z)
 
 func drop(z: Dictionary) -> void:
-	if not held.id.begins_with("good"):
+	if overlay == "swap" or not held.id.begins_with("good"):
 		super.drop(z)
 		return
 	var action: Dictionary = held.action.duplicate()
@@ -130,7 +130,7 @@ func service_menu() -> void:
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
 		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
 		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
-		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,{"do":"buy","part":part.id},false,why,30)
+		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,{},false,why,30)
 	if body.service != null:
 		for k: String in ["swap","unflaw"]:
 			if not body.service.has(k):
@@ -138,5 +138,5 @@ func service_menu() -> void:
 			var svc: Dictionary = body.service[k]
 			var label: String = "换件" if k == "swap" else "卸毛病"
 			var why: String = "" if svc.ok else str(svc.why)
-			button(k,Rect2(195 if k == "swap" else 976,677,741,114),"%s  %d 块" % [label,svc.price],{"do":"pick","service":k},false,why)
+			button(k,Rect2(195 if k == "swap" else 976,677,741,114),"%s  %d 块" % [label,svc.price],{},false,why)
 	button("back",Rect2(698,844,506,88),"回摊上",{},true)

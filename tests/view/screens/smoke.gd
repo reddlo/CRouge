@@ -1,6 +1,8 @@
 extends SceneTree
 const Screen := preload("res://src/view/screens/screen.gd")
 
+const Samples := preload("res://tests/view/screens/samples.gd")
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -11,18 +13,31 @@ func run() -> void:
 	if not args.is_empty() and args[0].begins_with("@"):
 		folder = args[0].substr(1)
 		args.remove_at(0)
+	if args.has("--large"):
+		args.remove_at(args.find("--large"))
 	if args.is_empty():
-		args.append("map")
+		args = PackedStringArray(Samples.FIRST + Samples.EXTRA)
 	for n: String in args:
-		var path: String = "res://tests/fixtures/views/"+n+".json"
-		var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var view: Dictionary = Samples.data(n)
 		var page: Screen = load("res://src/view/screens/"+view.phase+".tscn").instantiate()
 		root.add_child(page)
 		page.show_view(view)
 		page.turn = 0
-		page.large = folder.ends_with("-large")
+		page.large = folder.ends_with("-large") or OS.get_cmdline_user_args().has("--large")
 		await process_frame
 		await process_frame
+		for command: String in Samples.actions(n):
+			var id: String = command.trim_prefix("@")
+			if page.zone(id).is_empty():
+				print(n," 缺少 ",id)
+				bad += 1
+				break
+			page.point_at(page.zone(id).rect.get_center())
+			if not command.begins_with("@"):
+				page.click(true)
+				page.click(false)
+			await process_frame
+			await process_frame
 		print(n," zones=",page.zones.size()," labels=",page.audit.size())
 		bad += inspect_layout(n,page)
 		if page.zones.is_empty():

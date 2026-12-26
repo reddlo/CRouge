@@ -81,7 +81,7 @@ if __name__ == "__main__":
     folder = out/mode
     folder.mkdir(exist_ok=True, parents=True)
     log = folder/"proof.log"
-    isolated(root,[engine,"--audio-driver","Dummy","--borderless","--resolution",size,
+    isolated(root,[engine,"--disable-vsync","--fixed-fps","60","--audio-driver","Dummy","--borderless","--resolution",size,
                    "--log-file",log,"--quit-after","500","-s","res://tests/view/screens/smoke.gd",
                    "--","@"+str(folder),*sys.argv[2:]])
     trace = log.read_text(encoding="utf8")
