@@ -328,7 +328,9 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		meta.append(Copy.family_name(str(card.fam)))
 	if float(card.get("secs",0)) > 0:
 		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
-	words(Rect2(x,y,w,head[1]-6),"  ·  ".join(meta),24,PLUM,false)
+	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」
+	var doing: String = captions[1] if captions.size() == 2 and before.is_empty() else ""
+	words(Rect2(x,y,w,head[1]-6),doing if doing != "" else "  ·  ".join(meta),24,GREEN if doing != "" else PLUM,doing != "")
 	y += head[1]
 	draw_line(Vector2(x,y),Vector2(x+w,y),INK,2)
 	y += head[2]
@@ -367,7 +369,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 			note_boxes.append({"key":note_keys[i],"rect":Rect2(x,y,w,h)})
 		y += h+4
 	if star != "" and y+star_h <= bottom:
-		words(Rect2(x,y,w,star_h),star,note_pt,PLUM,true,0,_wrap_count(star,note_pt,w,scale))
+		words(Rect2(x,y,w,star_h),star,note_pt,PLUM,false,0,_wrap_count(star,note_pt,w,scale))
 	if not pending.is_empty():
 		Notes.mark_seen(pending)
 		pending = {}

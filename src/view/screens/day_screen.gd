@@ -390,7 +390,7 @@ func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
 	var tier_up: bool = not pair_view[0].is_empty() and not pair_view[1].is_empty() \
 		and int(pair_view[0].get("tier",0)) != int(pair_view[1].get("tier",0))
 	if action["do"] in ["buy","move","bag","sell"] and not tier_up and area.size.x < 900:
-		peek.present(margin,large,area,[card])
+		peek.present(margin,large,area,[card],text)
 		return
 	peek.present(margin,large,area,pair_view,text,changes.error,hint)
 
