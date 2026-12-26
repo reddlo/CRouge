@@ -36,3 +36,44 @@ func test_e11_smart_bot_skips_failed_merge(t) -> void:
 	var v := RunFlow.view(s)
 	var tried := BotSmart.safe_merge(v, s)
 	t.eq(tried, {}, "合不成的那一对跳过，接着买和摆")
+
+
+# ---------- 物品线转来：靠抖动肚里那件的宿主要放行 ----------
+
+const L := preload("res://tests/systems/effect_lab.gd")
+const LAB := preload("res://tests/systems/plank_lab.gd")
+
+
+func test_shake_hosts_take_inner(t) -> void:
+	for id in ["xuanhu", "jiacenghu", "kaqiao"]:
+		var r := S.nest(H.hand(1, id, 0, 1), H.hand(2, "gundan", 0, 4))
+		t.ok(r["ok"], "%s 不接雨，但抖得动肚里那件，套得进去 %s" % [id, str(r.get("error", ""))])
+	# 不接雨又没有 shake 的照旧拒
+	var c := L.cat()
+	var plain_none := ""
+	for id in c.items:
+		var d: Dictionary = H.db()["items"].get(id, {})
+		if str(d.get("rain", "ring")) != "ring" and not preload("res://src/systems/ops_belly.gd").shakes_self(d) and int(d.get("cells", 1)) >= 2:
+			plain_none = str(id)
+			break
+	if plain_none != "":
+		t.refused(S.nest(H.hand(1, plain_none, 0, 1), H.hand(2, "gundan", 0, 4)), "轮不到", "%s 不接雨也不抖，照旧不让套" % plain_none)
+
+
+func test_shake_host_inner_moves_in_battle(t) -> void:
+	var c := L.cat()
+	var ids := LAB.pool(c)
+	for id in ["xuanhu", "jiacenghu", "kaqiao"]:
+		var moved := false
+		for n in 12:
+			var st := L.setup("nest_shake_" + id, n, id, 0, ids, c)
+			var with: Array = st["shelf"].duplicate(true)
+			var inner := L.hand(99, "gundan", 0, 0)
+			var r := S.nest(with[st["host"]], inner)
+			if not r["ok"]:
+				break
+			with[st["host"]] = r["item"]
+			if L.differs(L.fight(with, st["foe"], {}, c), L.fight(st["shelf"], st["foe"], {}, c)):
+				moved = true
+				break
+		t.ok(moved, "%s 肚里套一件滚蛋，真打一场确实动过" % id)
