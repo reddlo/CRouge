@@ -56,7 +56,7 @@ func verify(ok: bool, why: String) -> void:
 		printerr("核对失败 ",why)
 		failures += 1
 
-func click_zone(command: String) -> void:
+func click_zone(command: String, news_only: bool = false) -> void:
 	var screen: Screen = game.stage.page() as Screen
 	var id: String = command.trim_prefix("@")
 	# 剧情后续台词（top.news）先摆在新画面上，点完才露出底下的按钮。
@@ -74,6 +74,8 @@ func click_zone(command: String) -> void:
 			await game.worker.done
 		await frame()
 		screen = game.stage.page() as Screen
+	if news_only:
+		return
 	var z: Dictionary = screen.zone(id)
 	verify(not z.is_empty(),game.stage.phase+" 缺少 "+id)
 	if z.is_empty():
@@ -100,6 +102,9 @@ func restore(r: Dictionary) -> void:
 	sent.clear()
 	for command: String in r.steps:
 		await click_zone(command)
+	# 复原好的画面上若还摆着台词，先点完再记「之前」，免得 news_read 混进被测动作。
+	await click_zone("@__news_only__",true)
+	sent.clear()
 
 func capture(id: String) -> void:
 	var screen: Screen = game.stage.page() as Screen

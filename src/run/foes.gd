@@ -80,14 +80,14 @@ static func tonight(state: Dictionary) -> Dictionary:
 		if pin is Dictionary and int(pin["day"]) == day:
 			var by_spec := _from_spec(state, str(pin["spec"]))
 			if not by_spec.is_empty():
-				return by_spec
+				return hang_kept(state, by_spec)
 		var np: Variant = state.get("next_pin")
 		if np is Dictionary and int(np["day"]) == day:
 			var f: Dictionary = np["foe"].duplicate(true)
 			if str(f.get("kind", "")) == "往局":
 				state["past_nights"] = int(state.get("past_nights", 0)) + 1
-			return f
-	return _roll(state)
+			return hang_kept(state, f)
+	return hang_kept(state, _roll(state))
 
 
 ## 明晚的对手：头一回问起时就抽定存进状态，往后再问、第二天真来的都是这一位。最后一晚是封口，不走这里。
@@ -243,16 +243,19 @@ static func foe_cells(day: int) -> int:
 
 
 ## 小板野物：先用模拟台的 data/foes/wild.json（按天挑、阵容照 by_day 摆）；没有就用旧表现配。
-static func pick_wild(state: Dictionary) -> Dictionary:
+## avoid：这一步已经摆出来的野物名字，有别的可挑就不重样。
+static func pick_wild(state: Dictionary, avoid: Array = []) -> Dictionary:
 	var day := int(state["day"])
 	var path := "res://data/foes/wild.json"
+	var pool: Array = RunData.get_all()["wilds"]
 	if FileAccess.file_exists(path):
 		var all: Variant = RunData.cached_json(path, [])
 		if all is Array:
 			var ok: Array = (all as Array).filter(func(w): return w.get("by_day", {}).has(str(day)) and _items_known(w["by_day"][str(day)]))
 			if not ok.is_empty():
-				return RunRng.pick(state, "wild", ok)
-	return RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+				pool = ok
+	var fresh: Array = pool.filter(func(w): return not avoid.has(str(w.get("name", ""))))
+	return RunRng.pick(state, "wild", fresh if not fresh.is_empty() else pool)
 
 
 ## 小板野物：格子少一格，档次打七折。
@@ -314,15 +317,38 @@ static func _merge_sw(into: Dictionary, sw: Dictionary) -> void:
 			into[k] = sw[k]
 
 
+## 场面给的开关叠在已有加成上，不盖掉（坐一晚更沉、隔着、带沿痕给软都照旧算上原来的）。
+## belly、plank 是百分数，在原数（缺省 100）上加；pct、flat、speed 这类整数相加；tags 并起来；其余照写。
 static func _apply_sw(u: Dictionary, sw: Dictionary) -> void:
 	for k in sw:
+		var v: Variant = sw[k]
 		match k:
 			"belly", "plank":
-				u[k] = 100 + int(sw[k])
+				u[k] = int(u.get(k, 100)) + int(v)
 			"calls_need":
 				pass
+			"tags":
+				u[k] = _union_tags(u.get(k, ""), v)
 			_:
-				u[k] = sw[k]
+				if (v is int) and (u.get(k) is int):
+					u[k] = int(u[k]) + int(v)
+				else:
+					u[k] = v
+
+
+static func _union_tags(have: Variant, add: Variant) -> Variant:
+	var adds: Array = Array(str(add).split("", false)) if add is String else add
+	if have is Array:
+		var out: Array = have.duplicate()
+		for t in adds:
+			if not out.has(t):
+				out.append(t)
+		return out
+	var t2 := str(have)
+	for t in adds:
+		if not t2.contains(str(t)):
+			t2 += str(t)
+	return t2
 
 
 static func ctx(state: Dictionary) -> Dictionary:
@@ -382,7 +408,7 @@ static func override(state: Dictionary, spec: String) -> void:
 	if t.is_empty():
 		return
 	state["foe_pin"] = {"day": day, "spec": spec}
-	state["tonight"] = t
+	state["tonight"] = hang_kept(state, t)
 
 
 static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
@@ -400,10 +426,60 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
 				return {}
 		return {}
+	var who := spec.trim_prefix("who:")
+	var own := prefab_of(state, day, who)
+	if not own.is_empty():
+		return own
 	var t := _roll(state)
-	t["name"] = spec.trim_prefix("who:")
+	t["name"] = who
 	t["origin"] = "住户"
 	return t
+
+
+## 扣着你东西的那位（state.kept_by）来当对手时，把那件挂到它自己架子最外头来压你；格子不够就撤掉外头的。
+static func hang_kept(state: Dictionary, t: Dictionary) -> Dictionary:
+	var name := str(t.get("name", ""))
+	var mine: Array = state.get("kept_by", []).filter(func(k): return str(k.get("to", "")) == name)
+	if mine.is_empty() or str(t.get("kind", "")) != "住户":
+		return t
+	var out := t.duplicate(true)
+	var h: Dictionary = mine[0]["item"]
+	var need := int(RunData.item(str(h["id"])).get("cells", 1))
+	var cells := int(RunData.rules()["cells_by_day"][clampi(int(state["day"]) - 1, 0, 7)])
+	var items: Array = out.get("items", [])
+	while not items.is_empty():
+		var last: Dictionary = items[-1]
+		var end := int(last["cell"]) + int(RunData.item(str(last["id"])).get("cells", 1))
+		if end + need - 1 <= cells:
+			break
+		items.pop_back()
+	var at := 1
+	if not items.is_empty():
+		at = int(items[-1]["cell"]) + int(RunData.item(str(items[-1]["id"])).get("cells", 1))
+	items.append({"id": str(h["id"]), "tier": int(h.get("tier", 0)), "cell": at})
+	out["items"] = items
+	return out
+
+
+## 这一位自己的预制阵容：当天有就用当天的；没有就往前找最近一天的（格子只少不多，摆得下），再没有往后找。
+## 换对手是换人，不是只换名字（审查二 骨架 9）。
+static func prefab_of(state: Dictionary, day: int, who: String) -> Dictionary:
+	var days: Array = []
+	for d in range(day, 0, -1):
+		days.append(d)
+	for d in range(day + 1, int(RunEconomy.e("days"))):
+		days.append(d)
+	for d in days:
+		var path := "res://data/foes/d%d.json" % d
+		if not FileAccess.file_exists(path):
+			continue
+		var sets: Array = (RunData.cached_json(path, []) as Array).filter(func(x): return str(x.get("who", "")) == who and _items_known(x.get("items", [])))
+		if sets.is_empty():
+			continue
+		var x: Dictionary = RunRng.pick(state, "foe", sets)
+		return {"name": who, "kind": "住户", "origin": "住户", "hint": str(x.get("hint", "")), "items": lay(x["items"]),
+			"line": str(x.get("line", "")), "trick": str(x.get("trick", "")) if d == day else "", "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
+	return {}
 
 
 ## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。

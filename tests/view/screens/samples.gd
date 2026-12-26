@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -33,7 +33,7 @@ const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","rea
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
-	"news-map","news-night","news-shop","event-deliver","bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
+	"news-map","news-night","news-shop","event-deliver","event-now","shop-sale","end-bag","end-next","bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -57,6 +57,8 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if READING.has(n):
 		return data(READING[n][0])
+	if n in ["pause-terms","words-long","words-far"]:
+		return data("pause")
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").call("page",n)
 	if n.begins_with("bond") or n.begins_with("dent-") or n.begins_with("quest") or n in ["flaw","marks"]:
@@ -89,6 +91,31 @@ static func special(n: String) -> Dictionary:
 		v.body.reply_more = [{"who":"浅浅","text":"她把包拆开，一根一根数，数到第六根停下来，抬头看了你一眼。"},
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 块。冷板凳的肚子空出来了。"
+		return v
+	if n == "shop-sale":
+		var v: Dictionary = data("shop")
+		v.top.money = 0
+		v.top.spendable = 0
+		v.body.goods[0].list_price = int(v.body.goods[0].price)+3
+		v.body.reroll = 0
+		v.body.reroll_list = 1
+		v.body.reroll_ok = true
+		v.body.reroll_why = ""
+		v.shelf.items[0].sell_note = "肚里的滚蛋还你"
+		return v
+	if n in ["end-bag","end-next"]:
+		var v: Dictionary = data("end")
+		var bag: Array = v.bag.items
+		v.shelf.items = []
+		v.body.pick = []
+		for i: int in bag.size():
+			v.body.pick.append({"i":i,"uid":int(bag[i].uid),"name":str(bag[i].name)})
+		if n == "end-next":
+			v.can = ["next"]
+		return v
+	if n == "event-now":
+		var v: Dictionary = data("event-reply")
+		v.top["news"] = [{"who":"","text":"磨刀石・薄，只借今晚","kind":"now"},{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
 		return v
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
@@ -565,6 +592,14 @@ static func other_actions(n: String) -> Array:
 			return ["own21","@own22"]
 		"neighbor":
 			return ["own1","@cell6"]
+		"pause-terms":
+			return ["terms"]
+		"seen-terms":
+			return ["tab3","@word_杯"]
+		"words-long":
+			return ["terms","@word_劈"]
+		"words-far":
+			return ["terms","@word_按再远一段算"]
 		"seen-more":
 			return ["tab1","later"]
 		"seen-people":

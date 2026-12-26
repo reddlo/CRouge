@@ -4,6 +4,7 @@
 - 配角会开口、或台词当他在场说的，when.people_here 里要有他（五位主角常在，不用写）。
 - 场面写了时辰（天刚鼓起来、天坠到架子顶……），when.step 要对得上。
 - 说到明晚、明早，最晚第七天；说到后晚，最晚第六天。
+- 两个数的差不许写死（写 {dianzi_gap}）。
 - 选项文字不许嵌 choose 的变量（还没挑，会读成「挑一件」）。
 - when.shelf、bind.filter、need.has 里的形状标签要在物品表里有；dent 的名字要在凹痕表里有。
 """
@@ -112,6 +113,29 @@ def _tags_dents(s, where, rep, root):
             rep.errs.append(f"{where}: 凹痕表里没有「{dent.get('dent')}」")
 
 
+HARD_GAP = re.compile(r"差[一二两三四五六七八九十百千]+(?=[。，！？、…]|$)")
+
+
+def _strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for v in node.values():
+            yield from _strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _strings(v)
+
+
+def _hard_gap(s, where, rep):
+    """垫子和封口两个数的差由系统算，写 {dianzi_gap}；「差一块」「差一粒」这种带量词的不算。"""
+    look = [s.get("stage"), s.get("lines"), s.get("choices"), s.get("again"), s.get("seen_again")]
+    for text in _strings(look):
+        m = HARD_GAP.search(text)
+        if m:
+            rep.errs.append(f"{where}: 两个数的差不许写死「{m.group(0)}」，写 {{dianzi_gap}}：{text}")
+
+
 def check_facts(s, where, rep, root):
     if s.get("kind") == "ending":
         return
@@ -120,3 +144,4 @@ def check_facts(s, where, rep, root):
     _tomorrow(s, where, rep)
     _choose_in_text(s, where, rep)
     _tags_dents(s, where, rep, root)
+    _hard_gap(s, where, rep)

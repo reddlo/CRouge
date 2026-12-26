@@ -3,7 +3,7 @@ class_name RunWords
 
 ## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
 const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
-	"next_trick", "vote:", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
 
 static var _cache: Dictionary = {}
 
@@ -105,6 +105,10 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return RunEvents.count_words(RunEvents.dianzi_count(s))  # 算法只留骨架那一份（歇过以后从一数起）
 		"fengkou_n":
 			return RunEvents.count_words(int(hist.get("fengkou_n", 2007)) + day - 1)
+		"dianzi_gap":
+			# 封口门口的晚数比垫子的数多几（day1_again「去数两个数差几」），按真差填
+			var gap := int(hist.get("fengkou_n", 2007)) + day - 1 - RunEvents.dianzi_count(s)
+			return RunEvents.count_words(absi(gap))
 		"knots":
 			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
 		"flaw_nick":
@@ -119,8 +123,46 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 		"next_trick":
 			var nt := RunFoes.next_foe(s)
 			return str(nt["trick"]) if str(nt.get("trick", "")) != "" else null
-	# report、report_item、handle_nights：战报和提手顶板晚数还没有存，先整句不出
+		"report", "report_item":
+			var rp: Variant = s.get("report", hist.get("report", {}))
+			var v := str(rp.get("text" if key == "report" else "item", "")) if rp is Dictionary else ""
+			return v if v != "" else null
+		"handle_nights":
+			var hn := int(hist.get("handle_nights", 0))
+			return qty(hn) if hn > 0 else null
 	return null
+
+
+## 数量念法：2 念「两」（两块、两场），其余同 count_words。
+static func qty(n: int) -> String:
+	return "两" if n == 2 else RunEvents.count_words(n)
+
+
+## 昨晚那场垫子报的那句：赢的一边最后两声之间、收场时差几块；那一下晚了的是我这边最久没响的那件。
+## 打平或没有记录返回空（这句整句不出）。
+static func battle_report(sum: Dictionary) -> Dictionary:
+	var w := int(sum.get("winner", -1))
+	if w != 0 and w != 1:
+		return {}
+	var y := 0
+	for c in sum.get("calls", []):
+		if int(c["side"]) == w:
+			y = maxi(y, int(c["n"]))
+	var between := "一声也没喊满"
+	if y == 1:
+		between = "开场到第一声之间"
+	elif y > 1:
+		between = "第%s声到第%s声之间" % [RunEvents.count_words(y - 1), RunEvents.count_words(y)]
+	var p: Array = sum.get("pressure", [0, 0])
+	var diff := absi(int(p[0]) - int(p[1])) if p.size() >= 2 else 0
+	var text := between + ("，差%s块" % qty(diff) if diff > 0 else "，一块不差")
+	var late := ""
+	var idle := -1
+	for r in sum.get("shares", []):
+		if int(r.get("idle", 0)) > idle:
+			idle = int(r.get("idle", 0))
+			late = str(r.get("name", ""))
+	return {"text": text, "item": late}
 
 
 ## 存档那一局（最近一局的往局记录）的 run、ate、lost_night、lost_to、quest_to、quest_dent。

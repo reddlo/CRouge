@@ -31,6 +31,9 @@ func reset_page() -> void:
 func finished() -> bool:
 	return body.get("reply") != null or (body.choices.is_empty() and can("next") and not can("choose"))
 
+func inline_news() -> bool:
+	return true
+
 func replies() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if body.get("reply") is Dictionary:
@@ -210,6 +213,10 @@ func speech(speaker: String, txt: String) -> void:
 		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
 	elif finished() and replies().size() > 1:
 		words(Rect2(1630,702,208,70),"%d / %d" % [reply_step+1,replies().size()],27,PLUM,false,2)
+	# 当场的得失跟在最后一句回话下面，小字，不另弹一层。
+	if finished() and reply_step+1 >= replies().size() and not news_now.is_empty():
+		# 骨架的句子自带动词（「得了一件……」「……送到了」），照原句写，不另加前缀；放不下折两行。
+		words(Rect2(x,928,1340-x,104),"；".join(news_now),24,PLUM,false,0,2)
 
 func last_words(speaker: String, txt: String) -> void:
 	var y: float = 706

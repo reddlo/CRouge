@@ -26,7 +26,7 @@
 
 ## 四、占位符（系统，words.gd）
 
-除 `bind` 的变量外只有这些：dianzi_n、fengkou_n、report、report_item、knots、handle_nights、flaw_nick、foe、next_foe、next_trick、vote:N、old.run、old.ate、old.lost_night、old.lost_to、old.quest_to。缺数据的那一句整句不出，不许拿「那件」顶。`choose` 的变量选完再填。
+除 `bind` 的变量外只有这些：dianzi_n、dianzi_gap（封口和垫子两个数的真差）、fengkou_n、report、report_item、knots、handle_nights、flaw_nick、foe、next_foe、next_trick、vote:N、old.run、old.ate、old.lost_night、old.lost_to、old.quest_to。缺数据的那一句整句不出，不许拿「那件」顶。`choose` 的变量选完再填。
 
 ## 五、又见面了
 

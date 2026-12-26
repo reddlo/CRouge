@@ -210,6 +210,7 @@ static func sell(state: Dictionary, uid: int) -> String:
 	var got := RunEconomy.sell_value(h)
 	state["money"] = int(state["money"]) + got
 	take(state, uid)
+	state["notes"].append("卖了%s，得 %d 块" % [RunData.item(str(h["id"])).get("name", ""), got])  # top.news 的 now
 	if h.get("inner") is Dictionary:
 		# 肚里套着的那件还你，和拆件、换件一致；先拿走外面那件再放，总有空位（审查二 骨架 8）
 		var out: Dictionary = h["inner"].duplicate(true)
@@ -217,7 +218,13 @@ static func sell(state: Dictionary, uid: int) -> String:
 		if int(out.get("uid", 0)) <= 0:
 			out["uid"] = int(state.get("next_uid", 1))
 			state["next_uid"] = int(out["uid"]) + 1
-		RunSys.place_out(state, [out])
+		var nm := str(RunData.item(str(out.get("id", ""))).get("name", ""))
+		if place_new(state, out) != "":
+			var pay := RunEconomy.sell_value(out)
+			state["money"] = int(state["money"]) + pay
+			state["notes"].append("肚里的%s没地方放，折成了 %d 块" % [nm, pay])
+		else:
+			state["notes"].append("肚里的%s还你" % nm)
 	RunDay.on(state, {"k": "sell", "item": h, "price": RunEconomy.price(str(h["id"]), int(h["tier"])), "sell": got})
 	return ""
 

@@ -109,6 +109,7 @@ static func _finish(s: Dictionary) -> void:
 		delta["past"] = past_record(s, now.get("swallowed", {}))
 	if kind == "先住下":
 		delta["last_shelf"] = last_shelf(s)
+	delta["nights"] = s["history"].size()
 	var held: Array = []
 	for r in s["quests"]:
 		held.append(str(r["id"]))

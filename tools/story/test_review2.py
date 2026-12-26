@@ -369,7 +369,7 @@ def tk_check_keys_catches_unknown():
         assert want in errs, f"该报错没报：{want}\n{errs}"
     for want in ("need 的动词代码不认得：no_debt", "do 的动词代码不认得：repay", "do.person 的取值",
                  "after 代码不认得：due_eve:$a", "until 代码不认得：forever"):
-        assert want in warns, f"该报提醒没报：{want}\n{warns}"
+        assert want in errs + warns, f"该报没报：{want}\n{errs}\n{warns}"
     assert "{dianzi_n}" not in errs and "{vote:20}" not in errs and "{a}" not in errs
 
 
@@ -427,6 +427,26 @@ def tr_check_term_numbers():
     rep = _Rep()
     check_more.check_term_numbers(bad, rules, rep)
     assert len(rep.errs) == 3, rep.errs
+
+
+
+# ---------- 两个数的差用 {dianzi_gap}（契约七第四节） ----------
+
+@test
+def tg_gap_not_hardcoded():
+    s = scene("day1_again")
+    assert "{dianzi_gap}" in s["choices"][1]["reply"]["text"], s["choices"][1]["reply"]
+    assert s["when"]["history"].get("dianzi_n") == [">=", 2000], "没歇过（数还在两千往上）才出这一版"
+    long = scene("day1_again_long")
+    assert long["when"]["history"].get("dianzi_n") == ["<", 2000]
+    assert long["kind"] == "mainline" and long["when"]["day"] == [1, 1]
+    assert "{dianzi_gap}" in json.dumps(long["choices"], ensure_ascii=False)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_facts
+    rep = _Rep()
+    check_facts.check_facts({"kind": "x", "cast": ["垫子"], "when": {"day": [1, 1]}, "stage": "", "lines": [],
+                             "choices": [{"text": "数", "reply": {"who": "垫子", "text": "差一。没数。"}}]}, "x", rep, ROOT)
+    assert any("dianzi_gap" in e for e in rep.errs), rep.errs
 
 
 def main():

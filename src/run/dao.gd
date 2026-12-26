@@ -83,15 +83,14 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 static func service_view(s: Dictionary) -> Variant:
 	if not is_dao(s):
 		return null
-	var m := RunDay.spendable(s)
 	var out := {}
 	for k in ["swap", "scrap", "strip_flaw", "lining"]:
 		var what: String = {"swap": "swap", "scrap": "scrap", "strip_flaw": "flaw", "lining": "lining"}[k]
 		if not RunSys.unlocked(s, what):
 			continue  # 没放开的连灰格子都不露
-		var p := service_price(k)
-		var why := "块不够" if m < p else ""
-		out[k] = {"price": p, "ok": why == "", "why": why}
+		# 价签和真付走同一个算价（Day.pay，瘪锅输了一晚便宜之类都算上），原价另给
+		var q := RunView.quote(s, "service", service_price(k))
+		out[k] = {"price": int(q["price"]), "list_price": service_price(k), "ok": bool(q["ok"]), "why": str(q["why"])}
 	return out if not out.is_empty() else null
 
 

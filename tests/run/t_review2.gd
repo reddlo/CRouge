@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -529,3 +529,241 @@ func r_dianzi_rest_gap() -> void:
 	ok(RunScenesData._ok(s5, sc), "垫子歇晚 到过结局四，第三局起能遇到")
 	var v := RunScenesData.version(s5, sc)
 	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("上回歇过"), "垫子歇晚 再提只说那一句")
+
+
+## {report}、{report_item}、{handle_nights} 存上了数据，不再整句不出。
+func w_report_handle_nights() -> void:
+	var sum := {"winner": 1, "pressure": [30, 32], "calls": [{"t": 70, "side": 1, "n": 1}, {"t": 80, "side": 1, "n": 2}, {"t": 90, "side": 1, "n": 3}],
+		"shares": [{"name": "门槛", "idle": 5}, {"name": "滚蛋", "idle": 40}]}
+	var rp := RunWords.battle_report(sum)
+	ok(str(rp["text"]) == "第二声到第三声之间，差两块" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
+	ok(RunWords.battle_report({"winner": 2}).is_empty(), "打平不报")
+	# 真打一晚：战后记下，明早的 {report} 填得出；并进跨局存档，下一局第一天也填得出
+	var s := RunFlow.new_run(131, "plain", 0, {})
+	var st := s
+	for k in 80:
+		if str(st["phase"]) == "night" or int(st["history"].size()) > 0:
+			break
+		var r := RunFlow.act(st, _first_ok(st))
+		if not r["ok"]:
+			break
+		st = r["state"]
+	ok(not st["history"].is_empty(), "报数 真打了一晚")
+	if not st["history"].is_empty():
+		var w := int(st["history"][-1]["winner"])
+		ok((RunWords.fill_line(st, "昨晚{report}。") != null) == (w == 0 or w == 1), "报数 战后记下那句，明早填得出")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["report"] == st.get("report", {}), "报数 并进跨局存档")
+	# 提手撑过几晚：到过结局四以后的局才记
+	var m2 := RunSave.new_meta()
+	var s4 := RunFlow.new_run(132, "plain", 0, m2)
+	s4["history"] = [{"day": 1, "winner": 0, "foe": "a", "lineup": []}, {"day": 2, "winner": 0, "foe": "a", "lineup": []}]
+	s4["flags"]["垫子.歇过"] = true
+	s4["flags"]["你.站正"] = true
+	m2 = RunSave.merge_meta(m2, end_with(s4, "今晚我来"))
+	ok(int(m2["handle_nights"]) == 0, "提手 走到结局四那一局不算")
+	var s5 := RunFlow.new_run(133, "plain", 0, m2)
+	s5["history"] = [{"day": 1, "winner": 0, "foe": "a", "lineup": []}, {"day": 2, "winner": 1, "foe": "a", "lineup": []}, {"day": 3, "winner": 0, "foe": "a", "lineup": []}]
+	m2 = RunSave.merge_meta(m2, end_with(s5, "先住下"))
+	ok(int(m2["handle_nights"]) == 3, "提手 结局四以后那局撑过三晚")
+	var s6 := RunFlow.new_run(134, "plain", 0, m2)
+	ok(str(RunWords.fill_line(s6, "有{handle_nights}场是你们提手顶的")) == "有三场是你们提手顶的", "提手 {handle_nights} 填得出")
+
+
+func _first_ok(st: Dictionary) -> Dictionary:
+	var ph := str(st["phase"])
+	match ph:
+		"map":
+			for o in st["now"]["options"]:
+				if str(o["kind"]) == RunMap.KIND_WILD:
+					return {"do": "go", "i": int(o["i"])}
+			return {"do": "go", "i": 0}
+		"shop", "pick":
+			return {"do": "leave"}
+		"event":
+			return {"do": "choose", "i": 0} if RunEvents.body(st)["choices"].size() > 0 else {"do": "next"}
+		"wild", "rack":
+			return {"do": "fight"}
+		"plank":
+			return {"do": "leave"}
+	return {"do": "next"}
+
+
+## 场面给的开关叠在原有加成上，不盖掉。
+func f_switch_adds() -> void:
+	var u := {"belly": 135, "pct": 15, "tags": "沿圆"}
+	RunFoes._apply_sw(u, {"belly": 10})
+	RunFoes._apply_sw(u, {"pct": 10})
+	RunFoes._apply_sw(u, {"tags": "软"})
+	ok(int(u["belly"]) == 145, "开关 捎了三晚的件再坐一晚更沉（%d）" % int(u["belly"]))
+	ok(int(u["pct"]) == 25, "开关 隔着的快一成五再加一成（%d）" % int(u["pct"]))
+	ok(str(u["tags"]).contains("沿") and str(u["tags"]).contains("软"), "开关 带沿的给了软还带沿")
+	var v := {}
+	RunFoes._apply_sw(v, {"belly": 10})
+	ok(int(v["belly"]) == 110, "开关 原来没有的从一百加起")
+
+
+## 路口：第一局头三天不会三个全是摊子；同一步没有两个一样的小板、两个一样的「托你捎一样」。
+func m_map_variety() -> void:
+	var all_shop := 0
+	var dup := 0
+	for seed in 80:
+		for runs in [0, 3]:
+			var s := RunFlow.new_run(900 + seed, "plain", 0, {"runs": runs})
+			for day in [1, 2, 3]:
+				for step in [1, 2, 3]:
+					var st: Dictionary = s.duplicate(true)
+					st["day"] = day
+					st["step"] = step
+					st["day_wild"] = step > 1
+					var opts := RunMap.roll_options(st)
+					var kinds: Array = opts.map(func(o): return str(o["kind"]))
+					if runs == 0 and kinds.count(RunMap.KIND_SHOP) == 3:
+						all_shop += 1
+					var keys: Array = opts.filter(func(o): return str(o["kind"]) != RunMap.KIND_SHOP).map(func(o): return "%s|%s|%s" % [o["kind"], o["name"], o["who"]])
+					for k in keys:
+						if keys.count(k) > 1:
+							dup += 1
+	ok(all_shop == 0, "路口 第一局头三天没有三个全是摊子（%d 次）" % all_shop)
+	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
+
+
+## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。
+func f_override_own_lineup() -> void:
+	var s := RunFlow.new_run(141, "plain", 0, {"runs": 2})
+	s["day"] = 6
+	RunFoes.override(s, "who:没拆")
+	var sets: Array = []
+	for d in [5, 4, 3, 2, 1]:
+		for x in RunData.cached_json("res://data/foes/d%d.json" % d, []):
+			if str(x["who"]) == "没拆":
+				sets.append(RunFoes.lay(x["items"]))
+		if not sets.is_empty():
+			break
+	ok(str(s["tonight"]["name"]) == "没拆" and sets.has(s["tonight"]["items"]), "换对手 第六晚的没拆用的是他自己的阵容")
+	var s2 := RunFlow.new_run(142, "plain", 0, {"runs": 2})
+	s2["day"] = 2
+	RunFoes.override(s2, "who:先押着")
+	var own: Array = RunData.cached_json("res://data/foes/d2.json", []).filter(func(x): return str(x["who"]) == "先押着").map(func(x): return RunFoes.lay(x["items"]))
+	ok(own.has(s2["tonight"]["items"]), "换对手 当天有自己阵容的用当天的")
+
+
+## 垫子的数跨局往下接：上一局最后报到几，下一局第一天就是几加一。
+func d_dianzi_across_runs() -> void:
+	var s := RunFlow.new_run(151, "plain", 0, {"runs": 1})
+	s["day"] = 5
+	s["meta_delta"]["dianzi_last"] = RunEvents.dianzi_count(s)
+	var last := RunEvents.dianzi_count(s)
+	var m := RunSave.merge_meta(RunSave.new_meta(), end_with(s, "先住下"))
+	ok(int(m.get("dianzi_last", -1)) == last, "垫子的数 并进跨局存档")
+	var s2 := RunFlow.new_run(152, "plain", 0, m)
+	s2["day"] = 1
+	ok(RunEvents.dianzi_count(s2) == last + 1, "垫子的数 下一局第一天接着数（%d → %d）" % [last, RunEvents.dianzi_count(s2)])
+
+
+func d_dianzi_gap() -> void:
+	var s := RunFlow.new_run(153, "plain", 0, {"runs": 2, "dianzi_last": 2020})
+	s["day"] = 1
+	var f := int(s["hist"]["fengkou_n"])
+	ok(str(RunWords.fill_value(s, "dianzi_gap")) == RunEvents.count_words(absi(f - 2021)), "垫子的数 差几按真差（封口 %d，垫子 2021）" % f)
+
+
+## 倒倒的服务价签和真付走同一个算价：瘪锅、昨晚输了，便宜一块。
+func dao_service_real_price() -> void:
+	var s := RunFlow.new_run(161, "plain", 0, {"runs": 4, "unlocked": ["plain"]})
+	s["day"] = 4
+	s["unlocked"] = ["plain"]
+	RunShelf.place_new(s, RunShelf.new_item(s, "biegguo", 0))
+	s["history"] = [{"day": 3, "winner": 1, "foe": "a", "lineup": []}]
+	s["phase"] = "shop"
+	s["now"]["keeper"] = "倒倒"
+	var sv: Variant = RunDao.service_view(s)
+	ok(sv is Dictionary and not sv.is_empty(), "倒倒 有服务")
+	if not sv is Dictionary:
+		return
+	for k in sv:
+		var q := RunView.quote(s, "service", RunDao.service_price(k))
+		ok(int(sv[k]["price"]) == int(q["price"]), "倒倒 %s 的价签和真付一样" % k)
+	var k0: String = sv.keys()[0]
+	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 瘪锅昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
+
+
+## 扣不起归了先押着的那件：它来当对手时挂在它架子最外头压你；出双倍赎回来的就是那一件原样。
+func k_kept_by() -> void:
+	var s := RunFlow.new_run(171, "plain", 0, {"runs": 3})
+	s["day"] = 4
+	var h := RunShelf.new_item(s, "dadutan", 2)
+	s["kept_by"] = [{"to": "先押着", "item": h}]
+	s["flags"]["先押着.收了你的"] = true
+	RunFoes.override(s, "who:先押着")
+	var items: Array = s["tonight"]["items"]
+	ok(str(s["tonight"]["name"]) == "先押着" and str(items[-1]["id"]) == "dadutan" and int(items[-1]["tier"]) == 2, "扣下的 先押着把你那件挂在最外头")
+	var cells := int(RunData.rules()["cells_by_day"][3])
+	var end := int(items[-1]["cell"]) + int(RunData.item("dadutan")["cells"]) - 1
+	ok(end <= cells, "扣下的 挂上去也摆得下（%d ≤ %d）" % [end, cells])
+	var fs := RunFoes.foe_side(s, s["tonight"])
+	ok(not fs.has("error"), "扣下的 对面那边拼得成")
+	var n0: int = s["shelf"].size() + s["bag"].size()
+	RunGain.gain(s, {"from": "先押着", "tier": "today"})
+	var back: Array = (s["shelf"] + s["bag"]).filter(func(x): return int(x["uid"]) == int(h["uid"]))
+	ok(back.size() == 1 and int(back[0]["tier"]) == 2 and s["kept_by"].is_empty(), "扣下的 赎回来的就是那一件原样")
+
+
+## top.news 的 kind：清早的话是 later；这次动作当场的是 now；now 的下一次 act 就丢，later 的留到 news_read。
+func n_news_kind() -> void:
+	var s := RunFlow.new_run(181, "plain", 0, {"runs": 2})
+	RunGain.gain(s, {"id": "menkan", "tier": 0, "tonight_only": true})
+	ok(s["notes"].any(func(n): return str(n).contains("只借今晚")), "news 借来的那条写着只借今晚")
+	s["notes"] = []
+	s["says"] = []
+	RunFlow._morning(s)
+	RunFlow._keep_news(s)
+	var later: Array = s["news"].filter(func(n): return str(n["text"]).contains("还回去了"))
+	ok(not later.is_empty() and str(later[0]["kind"]) == "later", "news 借的还回去是 later")
+	s["notes"] = ["得了一件门槛·薄"]
+	s["says"] = []
+	RunFlow._keep_news(s)
+	var nows: Array = s["news"].filter(func(n): return str(n["kind"]) == "now")
+	ok(nows.size() == 1 and str(nows[0]["text"]) == "得了一件门槛·薄", "news 这次动作当场得的是 now")
+	var st: Dictionary = s
+	var keep: Dictionary = st["shelf"][0]
+	var r2 := RunFlow.act(st, {"do": "move", "uid": int(keep["uid"]), "cell": int(keep["cell"])})
+	var st2: Dictionary = r2["state"]
+	ok(st2["news"].all(func(n): return str(n["kind"]) != "now" or not nows.has(n)), "news 再动一下架子，now 的没了")
+	ok(st2["news"].any(func(n): return str(n["text"]).contains("还回去了")), "news later 的还在")
+	var r3 := RunFlow.act(st2, {"do": "news_read"})
+	ok(r3["state"]["news"].is_empty(), "news 看完才清 later")
+
+
+## 卖东西出一句 now：「卖了滚蛋，得 2 块」；肚里有东西的接着「肚里的顶针还你」。
+func n_sell_news() -> void:
+	var s := RunFlow.new_run(191, "plain", 0, {"runs": 2})
+	var host := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, host)
+	host["inner"] = {"uid": 0, "id": "gundan", "tier": 0}
+	var got := RunEconomy.sell_value(host)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(host["uid"])})
+	ok(r["ok"], "卖 卖得掉")
+	if not r["ok"]:
+		return
+	var texts: Array = r["state"]["news"].filter(func(n): return str(n["kind"]) == "now").map(func(n): return str(n["text"]))
+	var hn := str(RunData.item("hulupiao")["name"])
+	var gn := str(RunData.item("gundan")["name"])
+	ok(texts.has("卖了%s，得 %d 块" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
+	ok(texts.has("肚里的%s还你" % gn), "卖 肚里那件还你")
+
+
+## 画面数据里的 top.news 也带 kind：卖一件（now）加一条清早的话（later），view 里两种都在、kind 对得上。
+func n_view_news_kind() -> void:
+	var s := RunFlow.new_run(192, "plain", 0, {"runs": 2})
+	s["news"] = [{"who": "", "text": "门槛还回去了", "kind": "later"}]
+	var h := RunShelf.new_item(s, "dadutan", 0)
+	RunShelf.place_new(s, h)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(h["uid"])})
+	ok(r["ok"], "画面 news 卖得掉")
+	if not r["ok"]:
+		return
+	var news: Array = RunFlow.view(r["state"])["top"]["news"]
+	ok(not news.is_empty() and news.all(func(n): return ["now", "later"].has(str(n.get("kind", "")))), "画面 top.news 每条带 kind %s" % str(news))
+	ok(news.any(func(n): return str(n["kind"]) == "now" and str(n["text"]).begins_with("卖了")), "画面 卖了那条是 now")
+	ok(news.any(func(n): return str(n["kind"]) == "later" and str(n["text"]) == "门槛还回去了"), "画面 清早那条是 later")

@@ -82,6 +82,9 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		return {"ok": true, "error": "", "state": s, "events": []}
 	if not CAN.get(phase, []).has(what):
 		return _fail(state, "现在不能这样")
+	# kind=now 的只管这一次动作，下一次 act 就丢；later 的留到 news_read
+	s["news"] = s.get("news", []).filter(func(n): return str(n.get("kind", "later")) != "now")
+	s["_later"] = []
 	var err := _dispatch(s, phase, what, action)
 	if err != "":
 		return _fail(state, err)
@@ -117,15 +120,17 @@ static func _who(x: Dictionary) -> String:
 static func _keep_news(s: Dictionary) -> void:
 	var news: Array = s.get("news", [])
 	var cmd := RegEx.create_from_string("[A-Za-z]")
-	for n in s["notes"]:
-		var text := str(n)
+	for i in s["notes"].size():
+		var text := str(s["notes"][i])
 		if text != "" and cmd.search(text) == null and not text.begins_with("（"):
-			news.append({"who": "", "text": text})
-	for x in s["says"]:
+			news.append({"who": "", "text": text, "kind": "later" if _in_later(s, "n", i) else "now"})
+	for i in s["says"].size():
+		var x: Dictionary = s["says"][i]
 		var text := str(x.get("text", ""))
 		if text != "":
-			news.append({"who": _who(x), "text": text})
+			news.append({"who": _who(x), "text": text, "kind": "later" if _in_later(s, "y", i) else "now"})
 	s["news"] = news
+	s.erase("_later")
 
 
 static func _fail(state: Dictionary, err: String) -> Dictionary:
@@ -180,8 +185,33 @@ static func start_day(s: Dictionary) -> void:
 	enter_map(s)
 
 
-## 清早：昨晚只借一晚的东西收走，离开的回来，债到期，排着的 later 到点。
+## 清早：昨晚只借一晚的东西收走，离开的回来，债到期，排着的 later 到点。这里说的话都是 later。
 static func _morning(s: Dictionary) -> void:
+	var m := later_begin(s)
+	_morning_body(s)
+	later_end(s, m)
+
+
+## top.news 的 kind（契约四 2.3）：later_begin 和 later_end 之间加进 notes、says 的话算 later
+## （第二天的回话、还债、东西回来、借的还回去、第五族开了），其余是这次动作当场的 now。
+static func later_begin(s: Dictionary) -> Array:
+	return [s.get("notes", []).size(), s.get("says", []).size()]
+
+
+static func later_end(s: Dictionary, m: Array) -> void:
+	var spans: Array = s.get("_later", [])
+	spans.append({"n": [int(m[0]), s.get("notes", []).size()], "y": [int(m[1]), s.get("says", []).size()]})
+	s["_later"] = spans
+
+
+static func _in_later(s: Dictionary, key: String, i: int) -> bool:
+	for sp in s.get("_later", []):
+		if i >= int(sp[key][0]) and i < int(sp[key][1]):
+			return true
+	return false
+
+
+static func _morning_body(s: Dictionary) -> void:
 	for where in ["shelf", "bag"]:
 		for h in s[where]:
 			if bool(h.get("tonight_only", false)):

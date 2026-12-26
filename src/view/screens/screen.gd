@@ -39,6 +39,8 @@ var _choices: Array[String] = []
 ## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
 const NEWS_SKIP := ["pause","settings","seen","title","handle"]
 var news: Array = []
+## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
+var news_now: Array[String] = []
 var news_index: int = 0
 var _news_key: String = ""
 
@@ -134,11 +136,20 @@ func reset_page() -> void:
 
 func _take_news(data: Dictionary) -> void:
 	news = []
+	news_now = []
 	if str(data.get("phase","")) in NEWS_SKIP:
 		return
 	for row: Variant in data.get("top",{}).get("news",[]):
-		if row is Dictionary and str(row.get("text","")).strip_edges() != "":
+		if not row is Dictionary or str(row.get("text","")).strip_edges() == "":
+			continue
+		if str(row.get("kind","")) == "now":
+			news_now.append(str(row.text).strip_edges())
+		else:
 			news.append(row)
+	if not news_now.is_empty() and not inline_news():
+		message = "　".join(news_now)
+		_notice = 6.0
+		set_process(true)
 	if news.is_empty():
 		_news_key = ""
 		return
@@ -339,8 +350,6 @@ func paint_news() -> void:
 		slab(Rect2(73,602,254,67),PLUM,-4)
 		words(Rect2(80,599,240,65),who,32,PAPER,true,1)
 		x = 380
-	else:
-		words(Rect2(61,712,300,60),"这时候",30,PLUM,true)
 	words(Rect2(x,735,1850-x,190),str(row.text),36,INK,false,0,4)
 	if news.size() > 1:
 		words(Rect2(1630,702,208,70),"%d / %d" % [news_index+1,news.size()],27,PLUM,false,2)
@@ -350,6 +359,10 @@ func paint_news() -> void:
 		button("news_more",Rect2(1360,942,480,98),"下一句",{"do":"news_next"},true)
 	else:
 		button("news_read",Rect2(1360,942,480,98),"知道了",{"do":"news_read"},true)
+
+## 当场得失由本页自己画（事那页写在回话下面）；不画的页面在顶上的提示条里出六秒。
+func inline_news() -> bool:
+	return false
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
