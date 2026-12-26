@@ -1,0 +1,117 @@
+{
+  "id": "louwang_jiaowo",
+  "title": "一对脚窝",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "兜里有一对铁的小窝，两只，间隔不大，锈在一块。漏网拿它压着别的东西。",
+  "bind": {
+    "x": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "这对窝捡了两千来晚了。插什么用的，我看不出来。"
+    },
+    {
+      "who": "漏网",
+      "text": "隔代打这儿过过一回，看了它半天，没问。没问的东西我不好送。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给隔代",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "jiaowo",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "漏网"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "说是我捡的就行，别说它看过。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿两只脚比一比",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.比过脚窝"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "正好。漏网把窝往回收了收。"
+      },
+      "later": [
+        {
+          "after": "meet:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那对窝我收起来了。不是防你，是怕它认人。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "借来卡住{x}一晚",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$x",
+            "key": "tags",
+            "v": "沿",
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "借一晚，明早还。窝不认你。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "handles_off"
+  ]
+}

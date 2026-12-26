@@ -1,0 +1,69 @@
+"""一条命令验证界面。仅在测试目录导入，让各线源码保持原状。"""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+OUT = HERE / ".visual-check"
+ENGINE = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
+              Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
+
+
+def prepare():
+    OUT.mkdir(exist_ok=True)
+    project = Path(tempfile.mkdtemp(prefix="preview-", dir=OUT))
+    for folder in ("src/view/screens", "src/view/common", "src/run", "src/rules", "src/systems",
+                   "tests/fixtures/views", "assets/art/items", "assets/art/characters", "assets/art/fx/pilot",
+                   "assets/art/planks", "assets/font", "art/style/characters", "art/style/items", "data"):
+        if (ROOT / folder).exists():
+            shutil.copytree(ROOT / folder, project / folder)
+    tests = project / "tests/view/screens"
+    tests.mkdir(parents=True)
+    for script in HERE.glob("*.gd"):
+        shutil.copy2(script, tests)
+    settings = (ROOT / "project.godot").read_text(encoding="utf8").splitlines()
+    with (project / "project.godot").open("w", encoding="utf8") as f:
+        for line in settings:
+            if not line.startswith("run/main_scene="):
+                print(line, file=f)
+    (project / "art/.gdignore").touch()
+    run(project, "import", "--import", marker="")
+    (OUT / "preview.txt").write_text(project.name, encoding="utf8")
+    return project
+
+
+def run(project, name, *args, marker="PASS"):
+    log = project / (name + ".log")
+    env = dict(os.environ, APPDATA=str(project / ".appdata"))
+    with log.open("wb") as dest:
+        result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
+                                stderr=subprocess.STDOUT, timeout=60)
+    trace = log.read_text(encoding="utf8", errors="replace")
+    if result.returncode or "ERROR" in trace or marker not in trace:
+        print(trace[-3200:])
+        raise RuntimeError(f"{name} 未通过，见 {log}")
+    print(name, trace.strip().splitlines()[-1])
+
+
+def main():
+    project = prepare()
+    print(project)
+    if "--prepare" in sys.argv:
+        return
+    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", [])]
+    if (project / "src/run/run_flow.gd").exists():
+        tests.append(("live", ["1", "4"]))
+    if (project / "tests/view/screens/stories.gd").exists():
+        tests.append(("stories", []))
+    for test, args in tests:
+        run(project, test + ("-large" if "--large" in args else ""),
+            "--fixed-fps", "60", "--quit-after", "20000", "-s", f"res://tests/view/screens/{test}.gd",
+            "--", *args)
+
+
+if __name__ == "__main__":
+    main()

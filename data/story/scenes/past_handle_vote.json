@@ -1,0 +1,111 @@
+{
+  "id": "past_handle_vote",
+  "title": "替你表决",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局",
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "旧提手",
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "old_handles": [
+        ">=",
+        4
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "板缝里的旧提手凑到四只以上了，它们排成一排，冲着你的架子，学一堆的样子。",
+  "bind": {
+    "seen": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "旧提手",
+      "text": "表决挂哪件。三只说{seen}挂外头，两只说挂里头。"
+    },
+    {
+      "who": "一堆",
+      "text": "它们抄我们。——抄得不对。——它们票数对得上。——那更不对。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "照它们说的挂",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$seen",
+            "key": "pct",
+            "v": 5,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "挂对了。我们那时候没人表决，全靠瞎挂。"
+      },
+      "later": []
+    },
+    {
+      "text": "照自己的挂",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "旧提手",
+        "text": "也行。我们那时候也没听过谁的。"
+      },
+      "later": []
+    },
+    {
+      "text": "给它们一块钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "place": {
+            "where": "板缝",
+            "d": -1
+          }
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "一块。四个分。……分不平。再表决。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "旧提手们又排成一排，冲着你的架子。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "旧提手说话不用 {vote}，票数不作假但它们不报数。"
+}

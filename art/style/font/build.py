@@ -83,7 +83,15 @@ def carve(glyph, gs, seed):
         (holes if shape.exterior.is_ccw else shapes).append(shape.buffer(0))
     if not shapes and holes:
         shapes, holes = holes, []
-    shape = unary_union(shapes).difference(unary_union(holes))
+    # 可变字体的笔画互相重叠：洞只属于包住它的最小那一笔，不能从别的笔画里减。
+    own = [[] for _ in shapes]
+    for hole in holes:
+        around = [k for k, s in enumerate(shapes) if s.buffer(2).contains(hole)]
+        if around:
+            own[min(around, key=lambda k: shapes[k].area)].append(hole)
+    shape = unary_union(
+        [s.difference(unary_union(h)) if h else s for s, h in zip(shapes, own)]
+    )
 
     def faces(s):
         if s.is_empty:
@@ -106,13 +114,16 @@ def carve(glyph, gs, seed):
 
             if not shape.contains(LineString([local(0, 7), local(9, 78)])):
                 continue
+            # 够厚的笔画才刻深口；一般笔画只留浅口，小字号下才不会把一笔刻断。
+            deep = shape.contains(LineString([local(0, 7), local(9, 128)]))
+            q = 1.0 if deep else 0.52
             notch = Polygon(
                 [
-                    local(-42, -8),
-                    local(37, -8),
-                    local(15, 26),
-                    local(31, 59),
-                    local(-20, 34),
+                    local(-42 * q, -8),
+                    local(37 * q, -8),
+                    local(15 * q, 26 * q),
+                    local(31 * q, 59 * q),
+                    local(-20 * q, 34 * q),
                 ]
             )
             opts.append((l, x, y, notch))

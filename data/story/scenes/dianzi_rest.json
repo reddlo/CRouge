@@ -1,0 +1,173 @@
+{
+  "id": "dianzi_rest",
+  "title": "今晚你来垫",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      4,
+      6
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier_min": 2
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [
+      "垫子.歇过"
+    ],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "垫子侧着，没在数。它不数的时候，两头的人家谁也不敢先挂架子。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "{dianzi_n}场。我想歇一场。"
+    },
+    {
+      "who": "垫子",
+      "text": "你是空的，压不坏。这句不是夸你。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站到板底下，站正",
+      "need": [],
+      "now": [
+        {
+          "arch": "prop"
+        },
+        {
+          "flag": "垫子.歇过"
+        },
+        {
+          "flag": "你.站正"
+        },
+        {
+          "help": "垫子"
+        },
+        {
+          "place": {
+            "where": "当中",
+            "d": -1
+          }
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "第二声慢了。还行。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "arch": "carry"
+            }
+          ],
+          "say": {
+            "who": "垫子",
+            "text": "今天第一场。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "站到板底下，往对面歪",
+      "need": [],
+      "now": [
+        {
+          "arch": "prop_lean"
+        },
+        {
+          "flag": "垫子.歇过"
+        },
+        {
+          "flag": "你.站歪"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "switch": {
+                "who": "foe",
+                "key": "call_ticks",
+                "v": 9,
+                "span": "run"
+              }
+            }
+          ],
+          "say": {
+            "who": "垫子",
+            "text": "今天第一场。你数了三声。第二声短。"
+          }
+        },
+        {
+          "after": "meet:响得很",
+          "until": "once",
+          "say": {
+            "who": "响得很",
+            "text": "昨晚输的那家搬晒场来了！没人跟你说！"
+          }
+        }
+      ]
+    },
+    {
+      "text": "不下去",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "all",
+            "key": "call_ticks",
+            "v": 11,
+            "span": "run"
+          }
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "好。{dianzi_n}场。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "dianzi_rested"
+  ],
+  "repeat": {
+    "after_runs": 3,
+    "lines": [
+      {
+        "who": "垫子",
+        "text": "上回歇过。我是说，也可以不歇。"
+      }
+    ]
+  },
+  "note": "第 4 到 6 天，等架上开始出实档时来。隔三局才再提，再提只说 repeat 那一句。"
+}

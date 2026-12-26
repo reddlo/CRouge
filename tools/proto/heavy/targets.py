@@ -2,6 +2,7 @@
 from .rules import RD, SF, SHAPE_NAMES, SQ
 
 SOLID = (SQ, RD, SF)
+ITEM_EXT = {}                       # ext/ 里加的物品目标：名字 → fn(battle, u)
 
 
 # ---------- 挑物品 ----------
@@ -66,6 +67,8 @@ def items(battle, u, name):
         return _lured(theirs, 1) or _by_full(theirs)
     if name == "opp_outer":
         return _lured(theirs, 1) or theirs[-1:]
+    if name in ITEM_EXT:
+        return ITEM_EXT[name](battle, u)
     raise ValueError(f"不认识的物品目标：{name}")
 
 

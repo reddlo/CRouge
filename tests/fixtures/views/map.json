@@ -1,0 +1,115 @@
+{
+ "phase": "map",
+ "top": {
+  "day": 1,
+  "step": 1,
+  "steps": 3,
+  "money": 10,
+  "high": 0,
+  "high_max": 3,
+  "sky": 0.0,
+  "tonight": {
+   "name": "",
+   "kind": "",
+   "hint": "中午才看得见"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
+ },
+ "shelf": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 13",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": []
+ },
+ "bag": {
+  "cells": 5,
+  "items": []
+ },
+ "body": {
+  "options": [
+   {
+    "i": 0,
+    "kind": "摊子",
+    "place": "水口",
+    "who": "撑着",
+    "name": "撑着的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖"
+   },
+   {
+    "i": 1,
+    "kind": "摊子",
+    "place": "当中上头",
+    "who": "倒倒",
+    "name": "倒倒的摊",
+    "line": "零件散卖，口和底都有。",
+    "reward": "买卖"
+   },
+   {
+    "i": 2,
+    "kind": "摊子",
+    "place": "板缝",
+    "who": "漏网",
+    "name": "漏网的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖"
+   }
+  ]
+ },
+ "can": [
+  "go",
+  "move",
+  "bag",
+  "sell"
+ ]
+}

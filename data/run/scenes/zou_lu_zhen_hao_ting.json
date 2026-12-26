@@ -1,0 +1,152 @@
+{
+  "id": "zou_lu_zhen_hao_ting",
+  "title": "走路真好听",
+  "kind": "once_per_run",
+  "place": "板缝",
+  "cast": [
+    "旧提手"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "old_handles": {
+        "op": ">=",
+        "value": 1
+      }
+    }
+  },
+  "weight": 3,
+  "stage": "缝底下坐着一只提手，拱里塞得满满的，是你第{run}局吞下的那件{swallowed}。它知道是你来了，因为什么也没听见。",
+  "bind": {
+    "give": {
+      "pick": "random",
+      "from": "all"
+    }
+  },
+  "lines": [
+    {
+      "who": "旧提手",
+      "text": "你还空着啊。走路真好听。"
+    },
+    {
+      "who": "旧提手",
+      "text": "我那晚站上去，板动了。就一下。后来我就在这儿了。"
+    },
+    {
+      "who": "旧提手",
+      "text": "第{night}晚输给一堆球，我还记着呢。你最外头换了沿没有？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "帮它吐出来",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "gain_item": {
+            "tier": "today"
+          }
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "它站起来走了两步，没声了。旧提手：“……坏了。”"
+      },
+      "later": [
+        {
+          "after": "scene_end",
+          "do": {
+            "flag_ever": "旧提手.吐了"
+          },
+          "until": "forever"
+        },
+        {
+          "after": "next_run",
+          "do": {
+            "note": "它走了，这套架子以后不再来当对手。往后几局它偶尔在当中摆摊，卖你当年的配置"
+          },
+          "until": "forever"
+        }
+      ],
+      "help": true,
+      "note": "得到的是它吞下的那件{swallowed}，凹痕都在，档不超过今天摊上的（gain_item 写不出“指定那件+保留凹痕”）"
+    },
+    {
+      "text": "今晚跟它压",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "旧提手",
+        "text": "你那时候可没这么会摆。"
+      },
+      "later": [
+        {
+          "after": "tonight_win",
+          "do": {
+            "note": "赢了，抄它架上一道凹痕"
+          },
+          "until": "once"
+        },
+        {
+          "after": "tonight_lose",
+          "do": {
+            "high": 1
+          },
+          "until": "once"
+        }
+      ],
+      "help": false,
+      "note": "今晚的对手换成它"
+    },
+    {
+      "text": "再给它一件",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "give"
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "……又沉了点。行，我坐着。"
+      },
+      "later": [
+        {
+          "after": "next_run",
+          "do": {
+            "note": "板缝低一档，留到下一局"
+          },
+          "until": "once"
+        },
+        {
+          "after": "next_run",
+          "do": {
+            "note": "那件东西的那一族，往后三局开局必开"
+          },
+          "until": "run_end+3"
+        }
+      ],
+      "help": true,
+      "note": "原文是玩家自己挑一件；bind 没有“玩家挑”，暂绑 random"
+    }
+  ],
+  "seen_again": {
+    "stage": null,
+    "lines": [],
+    "keep_choices": true,
+    "note": "换一位，或者换一局的事说。同一位同样的话不说两回"
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "bind_note": "{run}{swallowed}{night} 不是物品绑定，从存档的旧提手记录拼（5.2）；三句缺哪样就少说哪句"
+}

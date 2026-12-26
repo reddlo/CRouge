@@ -1,0 +1,123 @@
+{
+  "id": "diandian_flaw",
+  "title": "看得见的毛病",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "flaw": "any"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂的斗朝你架上那件带毛病的歪过去，掂了掂它跟前的空。",
+  "bind": {
+    "f": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "flaw": "any"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "这件有个老毛病。看得见的毛病好治，看不见的才难写。"
+    },
+    {
+      "who": "掂掂",
+      "text": "忌卸。卸了总得有人接，接了的人我又得开一张条。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "花两块看看{f}",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "flag": "掂掂.看过毛病"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "它最要紧的就是那一响。毛病跟它是一个肚子。"
+      },
+      "later": []
+    },
+    {
+      "text": "问谁接得住",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过谁接毛病"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "接得住的我都写过条。忌问名字。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{f}撤下养一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$f"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "养一晚。明早急一点，正常。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$f",
+                "dent": "急"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,107 @@
+{
+  "id": "biehuang_scoop",
+  "title": "舀哪层",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "别晃略略倾过来。最上头那层清得发亮，在口沿上打转；底下那层泥一动不动。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "最上头这层，舀走吧，反正也不沉。捎给浅浅，她那洼是平的。"
+    },
+    {
+      "who": "别晃",
+      "text": "底下那层也能倒，捎去板缝底下。倒了它，我就真透亮了。"
+    },
+    {
+      "who": "别晃",
+      "text": "两层你只拿得走一层。拿上头的，泥翻；拿底下的，清的洒。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "舀上层，捎给浅浅",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "qingshui",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "别晃"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "轻点。……好，没浑。"
+      },
+      "later": []
+    },
+    {
+      "text": "倒底泥，捎给漏网",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "dini",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "别晃"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "倒吧。倒完我就不认得你了，你别怪。"
+      },
+      "later": []
+    },
+    {
+      "text": "什么也不舀",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "别晃",
+        "text": "那你坐会儿。别坐我。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

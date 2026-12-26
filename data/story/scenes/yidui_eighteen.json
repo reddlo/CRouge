@@ -1,0 +1,102 @@
+{
+  "id": "yidui_eighteen",
+  "title": "十八个要分家",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "一堆.少一粒"
+    ],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆分成两摞，一摞高一摞矮。矮的那摞底下垫着一只口袋，口已经扎好了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "输了表决的十八个想出去住。——不是出去住，是分家。——{vote:22}，是出去住。"
+    },
+    {
+      "who": "一堆",
+      "text": "听说隔代家空着三级台阶。——正好一级六个。——谁算的？——表决。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下十八粒的口袋",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shibali",
+            "into": "pick"
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它接了。——它是哪头的？——它没有头。——那它是对的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把矮的那摞推回高的上头",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "一堆",
+            "mod": "free_reroll",
+            "v": 1
+          }
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "{vote:22}。——又是这个数。——推回来也是这个数。"
+      },
+      "later": []
+    },
+    {
+      "text": "站在两摞当中不走",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它不走。——它也想分？——它没得分。——{vote:20}，它想。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又分成一高一矮两摞。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "十八粒的口袋和多出来的一粒只能成一件，露面最多隔一天（第 6.4 节）。"
+}

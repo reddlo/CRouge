@@ -1,0 +1,110 @@
+{
+  "id": "zhanguang_acquainted",
+  "title": "靠一下就算认识",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      1,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光靠在当中一根桩上，碎角一圈都翘着。根部那截光杆露在外头，它往桩上又贴紧了一点。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "你看我这身。这块门槛边是撑着家的，这块漆是封口家门框上的。"
+    },
+    {
+      "who": "沾光",
+      "text": "都是走得慢蹭来的。我不求人，我就是在低处人家门口过得慢。"
+    },
+    {
+      "who": "沾光",
+      "text": "你也往我这儿靠靠。胶还没干，靠一下就算认识了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "靠过去",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.认识"
+        },
+        {
+          "stall": {
+            "who": "沾光",
+            "mod": "first_off",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "好。下个摊子你就报我名，说沾光让来的。"
+      },
+      "later": []
+    },
+    {
+      "text": "看它根部那截光杆",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "别看那儿！……那儿是新蹭的，还没粘上东西。"
+      },
+      "later": []
+    },
+    {
+      "text": "揭下封口家那块漆",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.漆还了"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "揭了？那我跟封口家就更熟了，你是中人。"
+      },
+      "later": [
+        {
+          "after": "meet:封口",
+          "until": "once",
+          "say": {
+            "who": "封口",
+            "text": "门框一事，与本户无关。漆，收到。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": []
+}

@@ -1,0 +1,147 @@
+class_name BattleBoard
+extends RefCounted
+
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Blocks := preload("res://src/view/battle/block_print.gd")
+
+static func draw(c: Control, f: Frame, margin: float) -> void:
+	var paper := Cut.PAPER.lerp(Cut.INK, 0.107)
+	if f.kind in ["响","落","应"]:
+		paper = paper.lerp(Cut.INK, 0.08)
+	c.draw_rect(Rect2(-margin-2,-2,1924+2*margin,1084),paper)
+	_support(c)
+	_plank(c, f)
+	_inlays(c, f)
+	Blocks.piles(c, f)
+	_sea(c, f, margin)
+	_rack(c, f)
+	_hardware(c, f)
+	_leverage(c, f)
+
+static func _inlays(c: Control, f: Frame) -> void:
+	var slots := {}
+	for ref: String in f.game.planks:
+		var plank: Dictionary = f.game.planks[ref]
+		var seg := str(plank.key)
+		var n := int(slots.get(seg,0))
+		slots[seg] = n + 1
+		var p := f.board(Vector2(Frame.segment(seg)-62+n*36,88))
+		var hit: bool = f.kind == "应" and ref == f.event.s
+		c.draw_set_transform(p,f.angle)
+		var shade := Cut.ORANGE if hit else Cut.team(int(seg[0]))
+		Cut.poly(c,[-19,-11,-7,-24,15,-17,13,8,-11,9],shade)
+		Cut.cut(c,Vector2(-8,-12),Vector2(7,-4),7,Cut.PAPER)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _leverage(c: Control, f: Frame) -> void:
+	var focus := f.hover
+	if f.kind in ["落","移","减"] and not focus.contains("/"):
+		focus = str(f.event.o)
+	elif not focus.contains("/") and f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
+		focus = str(f.previous("减").o)
+	if not f.alt and not focus.contains("/"):
+		return
+	for side: int in 2:
+		for seg: int in range(1,4):
+			var key := "%d/%d/" % [side,seg]
+			if not f.alt and not (focus+"/").begins_with(key):
+				continue
+			var p := f.board(Vector2(Frame.segment(key),55))
+			c.draw_set_transform(p,f.angle)
+			Cut.slab(c,Rect2(-55,-29,110,58),Cut.INK,1)
+			Cut.text(c,"×%d" % f.game.arm_at(key),Rect2(-54,-30,108,60),Cut.px(35),Cut.PAPER,true)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _rack(c: Control, f: Frame) -> void:
+	for side: int in 2:
+		var cells := int(f.game.sides[side].get("cells",9))
+		var pitch := Frame.rack_spacing(cells)
+		c.draw_set_transform(Vector2(960+Frame.sign_side(side)*38,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
+		var w := pitch*cells
+		Cut.poly(c, [-6,-13,w+10,-11,w+4,17,-2,16])
+		for i: int in cells:
+			var x := (i + 0.5) * pitch
+			Cut.poly(c, [x-14,-12,x+15,-13,x+12,5,x-12,4], Cut.team(side))
+			c.draw_rect(Rect2(x-4,-14,8,12), Cut.PAPER)
+		c.draw_set_transform(Vector2.ZERO)
+	for ref: String in f.items:
+		var hook := f.anchor(ref,"hook") + Vector2(0,4)
+		c.draw_line(Vector2(hook.x,Frame.RACK+8),hook,Cut.INK,7)
+		Cut.slab(c,Rect2(hook-Vector2(10,13),Vector2(21,18)),Cut.INK)
+		var mouth := f.anchor(ref,"mouth")
+		if absf(hook.x - mouth.x) < 25:
+			mouth.x += 23
+		var w: Dictionary = f.state.water.get(ref,{})
+		if w and int(w.rate) and f.tick >= int(w.since) and f.game.water_at(ref,f.tick) < w.cap:
+			_rain(c,mouth,f.tick,mini(3, int(f.game.cards[ref].cells)+1),int(w.rate), f.power)
+
+static func _rain(c: Control, p: Vector2, tick: float, count: int, rate: int, power: float) -> void:
+	var h := clampf(p.y-Frame.RACK-22, 12, 60)
+	for j: int in count:
+		var dx := float(j - 1) * 15
+		var offset := fposmod(tick*0.34*rate*0.01 + j*0.39,1.0)
+		var y := p.y - 4 - offset * power * h * 0.37
+		var length := h*(0.45 if j != 1 else 0.68)
+		var x := p.x+dx
+		Cut.poly(c, [x-3,y-length,x+1,y-length-5,x+6,y-6,x+3,y+2,x-5,y-1], Cut.WATER)
+
+static func _support(c: Control) -> void:
+	Cut.poly(c, [590,978,745,879,856,747,928,733,979,769,1031,749,1062,764,1195,939,1245,980])
+	Cut.poly(c, [777,875,850,829,1087,834,1115,872],Cut.FOE)
+	Cut.poly(c, [728,907,758,884,1116,883,1133,902],Cut.PAPER)
+	Cut.poly(c, [712,924,1111,917,1157,944,651,955],Cut.FOE)
+	Cut.cut(c,Vector2(804,853),Vector2(1092,843),12,Cut.INK)
+	for i: int in 4:
+		var x := 885.0 + i * 40
+		Cut.poly(c,[x,795,x+12,791,x+24,798,x+17,811,x+4,810],Cut.PAPER)
+
+static func _plank(c: Control, f: Frame) -> void:
+	c.draw_set_transform(f.center,f.angle)
+	Cut.poly(c, [-748,0,-688,2,-628,-2,-395,1,-160,-1,45,-4,301,0,475,-3,694,1,
+		749,-2,740,42,752,60,727,70,746,81,739,105,618,110,553,106,413,113,299,104,
+		118,111,-40,106,-191,101,-246,111,-615,114,-702,118,-745,107,-738,74,-751,54,-735,45])
+	Cut.poly(c, [-508,86,-376,79,-416,88,-354,90,-494,96],Cut.FOE)
+	Cut.poly(c, [146,50,431,20,398,30,491,34,370,45],Cut.FOE)
+	Cut.cut(c,Vector2(-578,39),Vector2(-336,31),14)
+	Cut.cut(c,Vector2(-503,57),Vector2(-396,47),8)
+	Cut.cut(c,Vector2(42,82),Vector2(247,72),9)
+	Cut.cut(c,Vector2(462,20),Vector2(595,12),8)
+	for side: int in 2:
+		var dir := Frame.sign_side(side)
+		c.draw_set_transform(f.center,f.angle,Vector2(dir,1))
+		Cut.poly(c,[612,6,738,4,756,32,746,76,752,100,636,109,620,84],Cut.team(side))
+		Cut.poly(c,[645,35,682,24,721,48,714,80,687,94,650,85,638,54])
+		Cut.poly(c,[658,43,683,39,703,53,699,72,671,76,655,62],Cut.team(side))
+		for j: int in [1,2]:
+			var x := 8 + j*Frame.SEG
+			Cut.poly(c,[x-12,1,x+7,0,x,17],Cut.PAPER)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _hardware(c: Control, f: Frame) -> void:
+	for i: int in int(f.state.nails):
+		var p := f.board(Vector2(-604+56*i,32))
+		Cut.slab(c,Rect2(p-Vector2(16,11),Vector2(33,37)),Cut.FOE)
+		Blocks.nail(c,p,1.18,-0.11 if i%2 else 0.1)
+	for key: String in f.state.arms:
+		var lever: Dictionary = f.state.arms[key]
+		var pos := f.board(Vector2(Frame.segment(key),101))
+		c.draw_set_transform(pos,f.angle)
+		var color := Cut.ME if key.ends_with("1") else Cut.FOE
+		Cut.poly(c,[-95,0,95,-6,88,43,-86,43],color)
+		var label := "%s臂 %.1f秒" % ["+" if key.ends_with("1") else "−",maxf(0,lever.until-f.tick)/10]
+		Cut.text(c,label,Rect2(-85,0,170,40), Cut.px(),Cut.PAPER,true)
+		c.draw_set_transform(Vector2.ZERO)
+
+static func _sea(c: Control, f: Frame, margin: float) -> void:
+	var y := f.sea
+	Cut.poly(c,[-margin-3,y+2,91,y-3,205,y+1,474,y,669,y-3,740,y+4,918,y-3,1297,y,1543,y-3,
+		1782,y+4,1923+margin,y-1,1923+margin,1084,-margin-3,1084], Cut.WATER)
+	for i: int in 4:
+		var x := 360 + i*400
+		var q := Vector2(x, y+18+(i%2)*12)
+		Cut.cut(c,q,q+Vector2(124+i*13,-7),9,Cut.PAPER)
+		if f.waves > 0.0:
+			var height := (15.0 + f.power * 5.0 * sin(f.sec*16+i)) * f.waves
+			Cut.poly(c,[x-68,y+6,x-22,y-height,x+18,y-3,x+64,y-height*0.6,x+94,y+5],Cut.WATER)
+			Cut.cut(c,q-Vector2(12,height),q+Vector2(62,-height-3),6,Cut.PAPER)

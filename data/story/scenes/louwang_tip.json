@@ -1,0 +1,126 @@
+{
+  "id": "louwang_tip",
+  "title": "先知道谁要歪",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "seg": "梢"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "漏网仰着兜，正对着你梢段那几件，兜口张得比平时大。",
+  "bind": {
+    "tip": {
+      "pick": "outermost",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "梢段挂这么多？你那边一歪，先下来的就是它们落的块。"
+    },
+    {
+      "who": "漏网",
+      "text": "我不是盼你歪。我住底下，就是比你先知道。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "先付两块订着",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "money": 3
+            }
+          ],
+          "say": {
+            "who": "漏网",
+            "text": "昨晚你下来不少。订过的，按原价折给你。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把{tip}今晚撤下",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$tip"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "撤了？那我今晚兜着空的。"
+      },
+      "later": []
+    },
+    {
+      "text": "不理它",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "漏网",
+        "text": "行。明早见，我在底下。"
+      },
+      "later": [
+        {
+          "after": "stall:漏网",
+          "until": "once",
+          "do": [
+            {
+              "stall": {
+                "who": "漏网",
+                "mod": "price",
+                "v": 1,
+                "days": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,95 @@
+{
+  "id": "meichai_counting",
+  "title": "停了一下",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆在当中拦住每个过路的。人家一停，它就记一笔。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "停了一下。又一位。这位停得短，短就是好。"
+    },
+    {
+      "who": "没拆",
+      "text": "今天十一位，九位停了。剩下两位没停，是没看见我。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "从它跟前走过不停",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.你没停"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "你没停！你是不是没看见我？"
+      },
+      "later": []
+    },
+    {
+      "text": "停得长一点",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "没拆",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "长……长也有长的好。长是在细看。"
+      },
+      "later": []
+    },
+    {
+      "text": "帮它数下一位",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "下一位是撑着。撑着停了，还往它这边坐了坐。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

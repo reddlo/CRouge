@@ -1,0 +1,139 @@
+{
+  "id": "shai_round",
+  "title": "我们那边不滚",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "圆"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒两天在你架子前飘着看，一看见圆的就往下坠一点。",
+  "bind": {
+    "ball": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "圆"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "圆的啊。我们那边圆的不滚，水托着，往哪儿都是低。"
+    },
+    {
+      "who": "晒两天",
+      "text": "晒场的圆的你看见没有？一晚上滚三回，滚着滚着就到别家去了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "送她一件圆的",
+      "need": [
+        {
+          "has": {
+            "tag": "圆"
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$ball"
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "拴杆头上了。今天我坠得住，你看。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "又飘了。它晒干了，轻了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "借{ball}给她挂一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$ball"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "挂一晚就还。借东西不过两天，我们那边的规矩。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$ball",
+                "dent": "沿"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "转身去下一处",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "走吧走吧，我也就晒两天。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "晒两天看见你架上的圆的，又往下坠了一点。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

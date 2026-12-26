@@ -1,0 +1,132 @@
+{
+  "id": "aige_credit",
+  "title": "先拿后给",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "挨个儿的杆子上又多了一圈，新得发亮，套在最外头。是浅浅的。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "一个一个来。你的事排在浅浅后头，浅浅排在昨天后头。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "先说昨天。昨天浅浅来还账，还到一半，没了。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "说到你了。拿货不用给钱，圈我先给你套上。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "先拿一件，三晚后还",
+      "need": [
+        {
+          "free_cell": 1
+        },
+        {
+          "no_debt": true
+        }
+      ],
+      "now": [
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": "today",
+            "from": "stall:挨个儿"
+          }
+        },
+        {
+          "debt": {
+            "money": 0,
+            "repay": 6,
+            "days": 3
+          }
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "套上了。你走一步，它响一下。"
+      },
+      "later": [
+        {
+          "after": "debt_grown",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "三晚了。不催，圈我给你套在最外头那件肚里了，你听。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "替浅浅还一截",
+      "need": [
+        {
+          "money": 3
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "替人还？那得排在她后头，再后头。"
+      },
+      "later": [
+        {
+          "after": "meet:浅浅",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "你替我还了？还了多少？别说，说了它又没了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "等它说到最里头",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "再往里？天都坠到架子顶了。明天。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "挨个儿的杆子上又多了一圈。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

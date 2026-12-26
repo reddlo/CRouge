@@ -1,0 +1,136 @@
+{
+  "id": "xiang_hollow_three",
+  "title": "空的我是行家",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "全场"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "空"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很挨个敲你架上的物品。敲到肚里空着的，就铛一声，它就转过来朝着你。",
+  "bind": {
+    "e": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "你这三件都是空的！全晒场都听见了！"
+    },
+    {
+      "who": "响得很",
+      "text": "空的好，空的什么都瞒不住。我是说你架上，不是说我。"
+    },
+    {
+      "who": "全场",
+      "text": "说的就是它。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{e}借它敲一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$e"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "借我？我敲一晚上，三块板以外都知道！"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$e",
+                "dent": "空响"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "用拱罩住它",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "响得很",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "黑。……这里头真安静。我能……没人听见！"
+      },
+      "later": []
+    },
+    {
+      "text": "挂件实的给它敲",
+      "need": [
+        {
+          "has": {
+            "tier_min": 2
+          }
+        }
+      ],
+      "now": [
+        {
+          "stall": {
+            "who": "响得很",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "这件不响！全晒场都听见它不响了！"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很又挨个敲你的架子，敲到空的就停一下。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

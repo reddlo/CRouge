@@ -1,0 +1,146 @@
+extends RefCounted
+
+const FIXTURES := "res://tests/fixtures/views/"
+const SOURCE := {
+	"end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
+	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
+	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
+	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
+	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
+	"pick-later":"pick","end-later":"end","shop-lift":"shop"
+}
+const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
+	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
+	"end-later","end-swallowed","end-flat","end-below","end-stay","seen","seen-people","seen-past","settings",
+	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
+const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
+const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine","shop-lift"]
+
+static func tutorial(id: String) -> Dictionary:
+	var path: String = "res://data/story/guide.json"
+	var steps: Array = JSON.parse_string(FileAccess.get_file_as_string(path)).steps
+	for step: Dictionary in steps:
+		if step.id != id:
+			continue
+		var base: String = {"g12":"shop-long","g17":"nest","g19":"night-long"}.get(id,step.phase)
+		var view: Dictionary = data(base)
+		view.guide = step
+		if id == "g02":
+			var gate: Dictionary = data("night-first").shelf.items[1]
+			gate.uid = 5
+			gate.cell = 0
+			view.bag.items = [gate]
+		return view
+	push_error("%s 缺少 %s" % [path,id])
+	return {}
+
+static func data(n: String) -> Dictionary:
+	if n.begins_with("g"):
+		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
+	if n in ["title","title-save","pause","settings"]:
+		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
+	if n.begins_with("seen"):
+		var cards: Array = data("rack-past").shelf.items+data("rack-past").bag.items+data("shop").shelf.items
+		cards[1].seen = false
+		var unique: Dictionary = {}
+		for c: Dictionary in cards:
+			if not unique.has(c.id):
+				unique[c.id] = c
+		cards = unique.values()
+		return {"phase":"seen","body":{"items":cards,"people":[{"name":"封口","lines":["一包东西。送水口。三天。","……请勿提。"]}],"past":[data("rack-past").body.foe]}}
+	var name: String = SOURCE.get(n,n)
+	var file: String = FIXTURES+name+".json"
+	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	match n:
+		"end-choose":
+			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
+			view.can = ["choose","pick"]
+		"end-flat","end-below","end-stay":
+			ending(view,n)
+		"handle-open":
+			view.body.options[1].locked = false
+			view.body.options[1].text = "最外一格挂两件，别的格只挂一件。"
+			view.body.ranks[1].locked = false
+		"organize","fork","blocked","held","nest":
+			var full: Dictionary = data("night-first")
+			view.shelf = full.shelf
+			view.bag = full.bag
+			view.can.append_array(["nest","take_out"])
+			if n == "fork":
+				other_paths(view)
+		"swap","install":
+			swap_preview(view)
+		"tonight":
+			view.top.tonight = data("rack").body.foe
+		"take":
+			view.can.append_array(["nest","take_out"])
+		"unflaw","loose":
+			view.top.money = 12
+			view.body.service.unflaw = {"price":6,"ok":true,"why":"",
+				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
+				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
+	return view
+
+static func swap_preview(view: Dictionary) -> void:
+	view.top.money = 12
+	var card: Dictionary = view.shelf.items[1].duplicate(true)
+	card.lines[0]["do"] = "落圆 55"
+	view.body.service.swap.previews = [{"uid":12,"slot":"mouth","from":11,"card":card,"why":""}]
+
+static func ending(view: Dictionary, n: String) -> void:
+	var name: String = {"end-flat":"平","end-below":"今晚我来","end-stay":"本户"}[n]
+	var file: String = "res://data/run/endings.json"
+	for e: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(file)):
+		if e.kind == name:
+			view.body.kind = name
+			view.body.lines = e.lines
+			view.body.stage = e.stage
+			return
+
+static func other_paths(view: Dictionary) -> void:
+	var scene: Dictionary = data("event").body
+	var fight: Dictionary = data("wild").body.options[0]
+	view.body.options[1] = {"i":1,"kind":"事","place":"晒场","name":scene.title,
+		"who":scene.who,"line":scene.stage,"reward":"一件物品"}
+	view.body.options[2] = {"i":2,"kind":"小板","place":"板缝","name":fight.name,"who":fight.name,
+		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"压一场，%d 块" % fight.money}
+
+static func actions(n: String) -> Array:
+	match n:
+		"end-later":
+			return ["flip"]
+		"pick-later":
+			return ["more"]
+		"shop-lift":
+			return ["good2","@cell2"]
+		"seen-people":
+			return ["tab1"]
+		"seen-past":
+			return ["tab2"]
+		"choices","choices-long","guide-event":
+			return ["all"]
+		"service":
+			return ["service"]
+		"swap":
+			return ["service","swap"]
+		"install":
+			return ["service","swap","mouth","install"]
+		"loose":
+			return ["service","part0"]
+		"unflaw":
+			return ["service","unflaw"]
+		"merge":
+			return ["own21","own22"]
+		"nest":
+			return ["own1","own3"]
+		"take":
+			return ["own14"]
+		"held":
+			return ["own1","@cell7"]
+		"blocked":
+			return ["own3","cell7"]
+		"tonight":
+			return ["tonight"]
+		"examine":
+			return ["@own13"]
+	return []

@@ -1,0 +1,105 @@
+{
+  "id": "daodao_first_swap",
+  "title": "您往前挪",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      4,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "倒倒从上头垂下来，鼓包停在你架子顶上一拃，不往下，也不往旁边。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "拆口六块。您往前挪一挪，我就当是您要拆的，不是我痒。"
+    },
+    {
+      "who": "倒倒",
+      "text": "头一回，便宜两块。便宜也是您要的，我记上。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往前挪一挪",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "倒倒",
+            "mod": "price",
+            "v": -2,
+            "days": 1
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您挪的。那就是您要拆的。"
+      },
+      "later": []
+    },
+    {
+      "text": "退后一步",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "倒倒",
+        "text": "您退了。我就当您没来过。……您来过吧？"
+      },
+      "later": [
+        {
+          "after": "stall:倒倒",
+          "until": "once",
+          "say": {
+            "who": "倒倒",
+            "text": "上回您退了一步。这回您站着，我就当您挪了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把带毛病的那件举起来",
+      "need": [
+        {
+          "has": {
+            "flaw": "any"
+          }
+        }
+      ],
+      "now": [
+        {
+          "flag": "倒倒.问过毛病"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "毛病我卸得下来，没处放。您说放谁那儿？"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒又垂到你架子顶上一拃。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "第四天换件开放那天先出这段。"
+}

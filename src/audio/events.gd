@@ -1,0 +1,65 @@
+## 声音只消费演出已经走到的那条日志。快进和逐步都由画面掌握时钟。
+extends RefCounted
+
+const SIMPLE: Dictionary = {
+	"响": "ring", "钉": "pin", "挡": "block", "粘": "stick", "变": "carve",
+	"灌": "pour", "溢": "overflow", "白流": "waste", "抽": "drain", "揭": "peel",
+	"加": "notch", "攒": "store", "吞": "gulp", "倒": "tip", "臂": "lever",
+	"潮": "tide", "涨": "rise", "沾": "dip", "离": "spill", "断": "cut", "抢": "steal",
+	"崩": "snap", "没成": "miss", "到头": "limit",
+}
+const FALL: Dictionary = {"方": "square", "圆": "round", "软": "soft", "气": "gas"}
+const MOVE: Dictionary = {"滚": "roll", "推": "push", "裂": "split", "并": "join", "换": "cross"}
+const REDUCE: Dictionary = {
+	"滚": "sink", "推": "sink", "敲": "sink", "裂": "sink", "漏": "leak", "戳": "pop",
+	"吞": "", # 下一条「吞」才是肚子响，不能一口响两回。
+}
+const MOUTH: Dictionary = {"糊": "smear", "盖": "lid", "敞": "open"}
+const COUNT: Dictionary = {1: "one", 2: "two", 3: "three", 4: "four"}
+const RESULT: Dictionary = {-1: "draw", 0: "win", 1: "lose"}
+
+
+static func cue(e: Dictionary) -> String:
+	var kind: String = str(e.get("k", ""))
+	var x: Dictionary = e.get("x", {})
+	var how: String = str(x.get("how", ""))
+	var n: int = int(e.get("n", 0))
+	match kind:
+		"开场", "水", "压", "姿态":
+			return ""
+		"应":
+			return "plank" if ":板" in str(e.get("s", "")) else "answer"
+		"落":
+			return FALL.get(str(e.get("o", "")).get_slice("/", 2), "?")
+		"移":
+			return MOVE.get(how, "?")
+		"减":
+			return REDUCE.get(how, "?")
+		"口":
+			return MOUTH.get(how, "?")
+		"声":
+			return COUNT.get(n, "?")
+		"完":
+			return RESULT.get(n, "?")
+		_:
+			return SIMPLE.get(kind, "?")
+
+
+static func side(e: Dictionary) -> int:
+	var x: Dictionary = e.get("x", {})
+	var site: String = str(x.get("to", e.get("o", "")))
+	if e.k == "完":
+		return int(e.n)
+	if e.k == "崩":
+		return 1
+	if site not in ["0", "1"] and site.substr(1, 1) not in ["/", ":"]:
+		site = str(e.get("s", ""))
+	return int(site.left(1)) if site.left(1) in ["0", "1"] else -1
+
+
+static func weight_pitch(e: Dictionary) -> float:
+	if e.k != "落":
+		return 1.0
+	# 分量从 1 至约 200 连续下降，轻重块跨约一个八度，极大块保留瞬态。
+	var mass: float = maxf(1.0, float(e.n))
+	return 0.64 + 0.72 / (1.0 + pow(mass / 31.0, 0.88))

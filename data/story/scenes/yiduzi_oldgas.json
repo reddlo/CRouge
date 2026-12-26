@@ -1,0 +1,116 @@
+{
+  "id": "yiduzi_oldgas",
+  "title": "最早那口",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一肚子拿绳把自己勒出一个小鼓包，鼓包里封着一口气，颜色比别处的旧。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "这口是最早的！最早那口！封起来了，送去板缝给别晃尝尝。"
+    },
+    {
+      "who": "一肚子",
+      "text": "它那儿什么都澄得清。让它尝出来，到底气的是什么。"
+    },
+    {
+      "who": "一肚子",
+      "text": "……尝出来别告诉我。告诉我，我就不气了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那口旧气",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "jiuqi",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "一肚子"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "轻点拿！漏了这口，我就不知道从哪儿气起了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把鼓包戳破",
+      "need": [],
+      "now": [
+        {
+          "flag": "一肚子.旧气散了"
+        },
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -1,
+            "days": 3
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "你戳我！好，好，这口新的，我记着！"
+      },
+      "later": []
+    },
+    {
+      "text": "替它把绳勒紧",
+      "need": [],
+      "now": [
+        {
+          "flag": "一肚子.勒紧"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "勒紧好！留着！谁也别尝！"
+      },
+      "later": [
+        {
+          "after": "meet:别晃",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "一肚子那口气没送来。好。泥里本来就够浑。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

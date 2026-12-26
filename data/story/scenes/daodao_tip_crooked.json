@@ -1,0 +1,122 @@
+{
+  "id": "daodao_tip_crooked",
+  "title": "梢上挂歪",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier": 3,
+          "seg": "梢"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你梢上挂着一件沉档。倒倒垂到它旁边，比了比，又比了比。",
+  "bind": {
+    "tip": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tier": 3,
+        "seg": "梢"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "您梢上那件，挂歪了半格。您说它歪，那就是歪。"
+    },
+    {
+      "who": "倒倒",
+      "text": "我不评价，我只收歪的钱。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "付歪的钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "switch": {
+            "who": "$tip",
+            "key": "pct",
+            "v": 5,
+            "span": "run"
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您付的。收了，就正了。"
+      },
+      "later": []
+    },
+    {
+      "text": "挂着不管",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "倒倒",
+        "text": "您说不歪。那就不歪。我没收钱，您看见了。"
+      },
+      "later": []
+    },
+    {
+      "text": "让浅浅照一照",
+      "need": [
+        {
+          "here": "浅浅"
+        }
+      ],
+      "now": [
+        {
+          "flag": "浅浅.照过"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "我这洼水平着呢，你照照……哎，流了。刚才是平的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒又垂到你梢上那件旁边，没比。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

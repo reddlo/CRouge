@@ -1,0 +1,101 @@
+{
+  "id": "xianya_grown_up",
+  "title": "在我这儿长大的",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      4,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [
+      "先押着.收了你的"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "先押着把盆沿撇开一线，你那件押过期的就挂在它自己的架子上，挂得很正，像本来就是它的。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "利钱没来。它就算在我这儿长大的。在，你看，在呢。"
+    },
+    {
+      "who": "先押着",
+      "text": "今晚我拿它压你。它认我，你别怪它。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "今晚跟它压",
+      "need": [],
+      "now": [
+        {
+          "foe": "who:先押着"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "压赢了，它跟你走。压输了，我扣得更紧。"
+      },
+      "later": []
+    },
+    {
+      "text": "出双倍赎回来",
+      "need": [
+        {
+          "money": 8
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -8
+        },
+        {
+          "gain_item": {
+            "from": "先押着",
+            "tier": "today"
+          }
+        },
+        {
+          "unflag": "先押着.收了你的"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "双倍。……掀快点，一掀开跑了算谁的？"
+      },
+      "later": []
+    },
+    {
+      "text": "看它底下那只提手",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "那只提手还扣在底下，挨着你那件。两件都没出声。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "你那件还挂在先押着的架子上，挂得很正。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "away 回来时扣不起钱，那件归先押着（verbs.json away 的结算）。赎回的 gain_item 就是那一件原样。"
+}

@@ -1,0 +1,111 @@
+{
+  "id": "fengkou_notice",
+  "title": "与本户无关",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "封口家门口",
+  "cast": [
+    "封口",
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "封口门框上缺着一块漆。沾光正好路过，走得特别慢，身上那块漆朝着门框。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "通知一张。贴哪儿都行。"
+    },
+    {
+      "who": "封口",
+      "text": "最好贴在路过那位身上。"
+    },
+    {
+      "who": "沾光",
+      "text": "贴我？行啊。封口家给我写的，我贴正当中。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那张通知",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "wuguan",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "封口"
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "送到即可。不必念。"
+      },
+      "later": []
+    },
+    {
+      "text": "当场贴到沾光身上",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.贴了通知"
+        },
+        {
+          "help": "沾光"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "看见没有？封口家的。字我不认得，章是真的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把那块漆抠下来",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        },
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "与本户无关。收下了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "沾光又在封口门口走得很慢。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "通知和沾光的贺礼只能成一件（第 6.4 节）。"
+}

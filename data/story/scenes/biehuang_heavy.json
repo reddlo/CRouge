@@ -1,0 +1,112 @@
+{
+  "id": "biehuang_heavy",
+  "title": "沉的反倒清",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      4,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier": 3
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你那件沉档一挂出来，别晃的泥就往下又沉了半截，上头清得发亮。",
+  "bind": {
+    "heavy": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tier": 3
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "沉的东西从我跟前过，我反倒清。我的浑都叫它们压下去了。"
+    },
+    {
+      "who": "别晃",
+      "text": "你常来就好了。……这话我跟一位说过，它后来不来了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{heavy}靠它一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$heavy"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "今晚我能睡个整的。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$heavy",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "问它那一位是谁",
+      "need": [],
+      "now": [
+        {
+          "flag": "别晃.问过那一位"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "是你这样的，空的。……明天来。"
+      },
+      "later": []
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "别晃",
+        "text": "嗯。你一走，我又往上翻一点。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

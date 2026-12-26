@@ -1,0 +1,102 @@
+{
+  "id": "xianya_dead_belly",
+  "title": "替你看着",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      4,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "长死"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "先押着把沿撇得更开，朝着你那件肚里长死了东西的。",
+  "bind": {
+    "dead": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "长死"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "那件里头那个，拿不出来了吧？我这儿的都这样，看得见。"
+    },
+    {
+      "who": "先押着",
+      "text": "押给我。我替你看着它，你就不用天天看了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{dead}押给它",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$dead"
+        },
+        {
+          "money": 8
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "在，你看，在呢。收件人来了也让它看。"
+      },
+      "later": []
+    },
+    {
+      "text": "问那团圆的认不认人",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过那团圆的"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "不认。它谁都撞，撞完了说是你推的。"
+      },
+      "later": []
+    },
+    {
+      "text": "不押",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "先押着",
+        "text": "也好。长死的，挂在自己家才叫长。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

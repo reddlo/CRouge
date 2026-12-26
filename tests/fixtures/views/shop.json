@@ -1,0 +1,332 @@
+{
+ "phase": "shop",
+ "top": {
+  "day": 1,
+  "step": 1,
+  "steps": 3,
+  "money": 10,
+  "high": 0,
+  "high_max": 3,
+  "sky": 0.0,
+  "tonight": {
+   "name": "",
+   "kind": "",
+   "hint": "中午才看得见"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
+ },
+ "shelf": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 13",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": []
+ },
+ "bag": {
+  "cells": 5,
+  "items": []
+ },
+ "body": {
+  "who": "撑着",
+  "line": "随便看。",
+  "goods": [
+   {
+    "card": {
+     "uid": 0,
+     "id": "gundan",
+     "name": "滚蛋",
+     "cells": 1,
+     "cell": 0,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "圆"
+     ],
+     "secs": 3,
+     "fam": "滚",
+     "lines": [
+      {
+       "on": "接满",
+       "do": "落圆 13",
+       "to": "正下方",
+       "limit": ""
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "己方低着时，直接落在外一段",
+      "on": false
+     },
+     "flavor": "",
+     "belly": {
+      "kind": "空",
+      "name": ""
+     },
+     "dents": [],
+     "patched": {
+      "mouth": "",
+      "bottom": ""
+     },
+     "price": 3,
+     "sell": 1,
+     "twin": false
+    },
+    "price": 3,
+    "sold": false,
+    "lock": false,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "card": {
+     "uid": 0,
+     "id": "luojingshi",
+     "name": "落井石",
+     "cells": 1,
+     "cell": 0,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "方",
+      "尖"
+     ],
+     "secs": 4,
+     "fam": "捞",
+     "lines": [
+      {
+       "on": "有块掉进水里",
+       "do": "落方 20",
+       "to": "正下方",
+       "limit": ""
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "掉的是对面的块，就直接落在梢段",
+      "on": false
+     },
+     "flavor": "",
+     "belly": {
+      "kind": "空",
+      "name": ""
+     },
+     "dents": [],
+     "patched": {
+      "mouth": "",
+      "bottom": ""
+     },
+     "price": 3,
+     "sell": 1,
+     "twin": false
+    },
+    "price": 3,
+    "sold": false,
+    "lock": false,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "card": {
+     "uid": 0,
+     "id": "zhuangmenmu",
+     "name": "撞门木",
+     "cells": 3,
+     "cell": 0,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "圆"
+     ],
+     "secs": 9,
+     "fam": "晃",
+     "lines": [
+      {
+       "on": "接满",
+       "do": "往里推 165，落圆 121",
+       "to": "对面中段或梢段一堆",
+       "limit": ""
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "近段的也撞，能撞过垫子",
+      "on": false
+     },
+     "flavor": "",
+     "belly": {
+      "kind": "空",
+      "name": ""
+     },
+     "dents": [],
+     "patched": {
+      "mouth": "",
+      "bottom": ""
+     },
+     "price": 7,
+     "sell": 3,
+     "twin": false
+    },
+    "price": 7,
+    "sold": false,
+    "lock": false,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "card": {
+     "uid": 0,
+     "id": "xintoushi",
+     "name": "心头石",
+     "cells": 2,
+     "cell": 0,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "方",
+      "尖"
+     ],
+     "secs": 12,
+     "fam": "憋",
+     "lines": [
+      {
+       "on": "接满",
+       "do": "落方 161",
+       "to": "正下方",
+       "limit": "每场 1 次"
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "落完以后，外侧邻居敞开",
+      "on": false
+     },
+     "flavor": "",
+     "belly": {
+      "kind": "空",
+      "name": ""
+     },
+     "dents": [],
+     "patched": {
+      "mouth": "",
+      "bottom": ""
+     },
+     "price": 5,
+     "sell": 2,
+     "twin": false
+    },
+    "price": 5,
+    "sold": false,
+    "lock": false,
+    "ok": true,
+    "why": ""
+   },
+   {
+    "card": {
+     "uid": 0,
+     "id": "changzuihu",
+     "name": "长嘴壶",
+     "cells": 1,
+     "cell": 0,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "嘴"
+     ],
+     "secs": 4,
+     "fam": "溢",
+     "lines": [
+      {
+       "on": "外侧邻居落块",
+       "do": "灌 1 杯",
+       "to": "外侧邻居",
+       "limit": ""
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "改灌整架最满的那件",
+      "on": false
+     },
+     "flavor": "",
+     "belly": {
+      "kind": "空",
+      "name": ""
+     },
+     "dents": [],
+     "patched": {
+      "mouth": "",
+      "bottom": ""
+     },
+     "price": 3,
+     "sell": 1,
+     "twin": false
+    },
+    "price": 3,
+    "sold": false,
+    "lock": false,
+    "ok": true,
+    "why": ""
+   }
+  ],
+  "reroll": 1,
+  "parts": [],
+  "service": null
+ },
+ "can": [
+  "buy",
+  "reroll",
+  "leave",
+  "move",
+  "bag",
+  "sell"
+ ]
+}

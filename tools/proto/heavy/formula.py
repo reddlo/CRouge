@@ -3,7 +3,8 @@
 全程整数。预算以「百分之一分量」为单位：
   预算 = 4 × 格系数 × 秒 × 档次 × 慢件补偿 × 条件系数 − 触发税
 """
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 from .rules import DATA, PRICES, RULES, load_json, shape_id
@@ -44,6 +45,8 @@ class Compiled:
     main: str
     abils: tuple
     secs: int
+    key: str = ""                                          # 重编用：物品表编号，或 "def:" + 定义内容
+    src: dict = field(default=None, compare=False, hash=False)
 
 
 def budget100(item, tier, prices=PRICES):
@@ -104,7 +107,7 @@ def _compile_act(act, budget, tune, tier, prices, cap):
     return out
 
 
-def compile_item(item, tier, prices=PRICES, rules=RULES):
+def compile_item(item, tier, prices=PRICES, rules=RULES, key=None):
     """按档次把一件物品的数据算成战斗里直接能用的整数。"""
     star = item.get("star")
     on_star = bool(star) and tier >= star["tier"]
@@ -128,7 +131,7 @@ def compile_item(item, tier, prices=PRICES, rules=RULES):
         id=item["id"], name=item["name"], tier=tier, cells=item["cells"], base_ticks=ticks,
         cap=cap,
         mode=mode, tags=frozenset(tags), fam=item.get("fam", ""), main=item.get("main", ""),
-        abils=abils, secs=item["secs"])
+        abils=abils, secs=item["secs"], key=key if key is not None else item["id"], src=item)
 
 
 class Catalog:
@@ -144,11 +147,33 @@ class Catalog:
             raise KeyError(f"物品表里没有 {item_id}")
         return compile_item(self.items[item_id], tier, self.prices, self.rules)
 
+    def get_def(self, defn, tier):
+        """阵容里现拼的定义（第 19 节 def）：按内容缓存，内容一样就是同一件。"""
+        body = json.dumps(defn, ensure_ascii=False, sort_keys=True)
+        return self._get_def(body, tier)
+
+    @lru_cache(maxsize=None)
+    def _get_def(self, body, tier):
+        return compile_item(json.loads(body), tier, self.prices, self.rules, key="def:" + body)
+
+    def of(self, placed):
+        """一件上架的物品：有 def 用 def，没有查表。"""
+        if isinstance(placed.get("def"), dict):
+            return self.get_def(placed["def"], placed.get("tier", 0))
+        return self.get(placed["id"], placed.get("tier", 0))
+
+    def recompile(self, comp, tier):
+        """同一件换个档次重编（照做用）。"""
+        if comp.key.startswith("def:"):
+            return self._get_def(comp.key[4:], tier)
+        return self.get(comp.id, tier)
+
 
 def load_items(*names):
     """读 data/ 下的物品文件，默认是样品加白板件。"""
     items = []
-    names = names or (*sorted(f"items/{p.name}" for p in (DATA / "items").glob("*.json")), "blanks.json")
+    names = names or (*sorted(f"items/{p.name}" for p in (DATA / "items").glob("*.json")), "blanks.json",
+                      *sorted(f"planks/{p.name}" for p in (DATA / "planks").glob("*.json")))
     for name in names:
         items += load_json(name)
     return apply_tune(items)

@@ -1,0 +1,101 @@
+{
+  "id": "zhanguang_doorframe",
+  "title": "写过话",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "封口家门口",
+  "cast": [
+    "沾光",
+    "封口"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光把你领到封口家门口，站在牌子底下。门框上缺漆的地方，正对着它身上那块。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "你看，对得上。我跟封口家什么关系，你说。"
+    },
+    {
+      "who": "封口",
+      "text": "门框一事，与本户无关。"
+    },
+    {
+      "who": "沾光",
+      "text": "封口家给我写过话！你看，跟门框上这块漆一个颜色。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把那块漆按回门框",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.漆还了"
+        },
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "收到。请勿提。"
+      },
+      "later": []
+    },
+    {
+      "text": "替沾光在门口多站会儿",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "沾光"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "多站一会儿，路过的就当我们是一家的。"
+      },
+      "later": []
+    },
+    {
+      "text": "绕到门框另一面看",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.另一块"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "另一面也缺一块漆。沾光身上没有那块。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "沾光又站在封口家牌子底下了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

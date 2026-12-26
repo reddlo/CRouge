@@ -1,0 +1,167 @@
+extends RefCounted
+## 架子只测量占格和指针命中。能否交易、合并、套入由 can、卡片提示和 act 决定。
+const Screen := preload("res://src/view/screens/screen.gd")
+const FIRST := 178.0
+const PITCH := 120.0
+const BAG := 1340.0
+const ROW := 827.0
+
+var slots: Dictionary = {}
+var owners: Array = []
+var shelf: Dictionary
+var bag: Dictionary
+var count: int
+var capacity: int
+
+func setup(view: Dictionary) -> void:
+	shelf = view.get("shelf",{})
+	bag = view.get("bag",{})
+	count = int(shelf.get("cells",0))
+	capacity = int(bag.get("cells",0))
+	slots.clear()
+	owners = shelf.get("items",[])+bag.get("items",[])
+	for card: Dictionary in shelf.get("items",[]):
+		var start: int = int(card.cell)
+		for cell: int in range(start,start+int(card.cells)):
+			slots[cell] = card
+
+func why_at(card: Dictionary, at: int) -> String:
+	if at < 1 or at + int(card.cells) > count + 1:
+		return "要连着 %d 格" % card.cells
+	for i: int in range(at,at+int(card.cells)):
+		if slots.has(i) and slots[i].uid != card.uid:
+			return "这里挂了" + str(slots[i].name)
+	return ""
+
+func has_room(card: Dictionary) -> bool:
+	if bag.get("items",[]).size() < capacity:
+		return true
+	for i: int in range(1,count+1):
+		if why_at(card,i) == "":
+			return true
+	return false
+
+func twin(a: Dictionary, b: Dictionary) -> bool:
+	return a.uid != b.uid and a.id == b.id and a.tier == b.tier
+
+func paint(s: Screen, selling: bool) -> void:
+	s.slab(Rect2(-s.margin.x-5,764,s.size.x+10,350),s.PLUM,-14)
+	s.words(Rect2(18,795,145,60),"架子",40,s.PAPER,true,1)
+	s.words(Rect2(15,873,148,53),"%d 格" % count,30,s.PAPER,false,1)
+	s.words(Rect2(15,944,148,62),"%d 块" % s.top.get("money",0),34,s.PAPER,true,1)
+	var carry: Dictionary = s.held.get("card",{})
+	var w: float = count * PITCH
+	s.slab(Rect2(FIRST-13,787,1106,263),s.PAPER,6)
+	s.beam(Rect2(FIRST,803,w,21),-2)
+	for i: int in count:
+		slot(s,i+1,carry)
+	for card: Dictionary in shelf.get("items",[]):
+		var area := Rect2(FIRST+(int(card.cell)-1)*PITCH,ROW,card.cells*PITCH,180)
+		draw_card(s,card,area,carry,true)
+	# 起点可以落在原物品覆盖的后半段，举起后也要逐格命中。
+	if not carry.is_empty() and int(carry.cell) > 0:
+		for i: int in range(int(carry.cell)+1,int(carry.cell)+int(carry.cells)):
+			s.target("cell%d" % i,Rect2(FIRST+(i-1)*PITCH,ROW,PITCH,177),{"cell":i})
+	s.words(Rect2(FIRST,1007,118,40),"里",25,s.PLUM,true)
+	s.words(Rect2(FIRST+w-110,1007,110,40),"外",25,s.PLUM,true,2)
+	paint_bag(s,carry)
+	if not carry.is_empty():
+		tools(s,carry,selling)
+
+func slot(s: Screen, cell: int, carry: Dictionary) -> void:
+	var x: float = FIRST+(cell-1)*PITCH
+	var rect := Rect2(x,ROW,PITCH,177)
+	s.draw_rect(Rect2(x+50,800,20,15),s.GREEN)
+	if not carry.is_empty() and why_at(carry,cell) == "":
+		s.draw_rect(rect.grow(-4),s.GREEN,false,7)
+	if not slots.has(cell):
+		s.words(rect,str(cell),33,s.PLUM,true,1)
+		s.target("cell%d" % cell,rect,{"cell":cell})
+	if cell % 3 == 0 and cell < count:
+		s.draw_line(Vector2(x+120,1004),Vector2(x+120,1043),s.PLUM,6)
+
+func paint_bag(s: Screen, carry: Dictionary) -> void:
+	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
+	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
+	if capacity <= 0:
+		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
+		return
+	var pitch: float = 520.0 / capacity
+	for i: int in capacity:
+		var rect := Rect2(BAG+i*pitch,851,pitch,172)
+		if i < bag.items.size():
+			draw_card(s,bag.items[i],rect,carry,false)
+		else:
+			s.draw_rect(rect.grow(-5),s.GREEN if not carry.is_empty() else s.PLUM,false,4)
+			s.target("bag%d" % i,rect,{"bag":true})
+
+func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook: bool) -> void:
+	var id: String = "own%d" % card.uid
+	s.target(id,rect,{},"",card,s.can("move") or s.can("bag") or s.can("sell") or s.can("nest") or s.can("merge"))
+	var art: Rect2 = rect.grow(-7)
+	if not carry.is_empty() and carry.uid == card.uid:
+		s.draw_rect(rect.grow(-4),s.PLUM,false,4)
+		return
+	if not carry.is_empty() and twin(carry,card) and s.can("merge"):
+		s.slab(rect.grow(-2),s.GREEN)
+		art = art.grow(sin(s.pulse*PI)*10)
+	elif s.focus_id == id:
+		s.slab(rect.grow(-2),s.GREEN)
+	s.item(card,art,false,820 if hook else -1)
+	if not s.common.available() and card.get("belly",{}).get("kind","空") != "空":
+		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
+		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
+
+func tools(s: Screen, card: Dictionary, selling: bool) -> void:
+	s.layer = 3
+	s.slab(Rect2(26,686,1865,76),s.INK,-1)
+	var dest: Dictionary = s.zone(s.focus_id)
+	var msg: String = "挑个亮着的空位"
+	if dest.has("action") and dest.action.has("cell"):
+		var at: int = int(dest.action.cell)
+		msg = why_at(card,at)
+		if msg == "":
+			msg = "挂到第 %d 格" % at
+			if card.get("belly",{}).get("kind","") != "套":
+				neighbors(s,card,at)
+	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
+		msg = relation(s,card,dest.card)
+	elif dest.get("action",{}).has("bag"):
+		msg = "收进背囊"
+	if s.message != "":
+		msg = s.message
+	s.words(Rect2(45,686,794,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
+	var cancel := Rect2(1692,692,177,62)
+	s.slab(cancel,s.LIVE)
+	s.words(cancel,"放下",27,s.INK,true,1)
+	s.target("put_back",cancel)
+	if selling and not s.held.id.begins_with("good"):
+		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
+	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
+		s.button("take_out",Rect2(834,692,430,62),"取出 "+str(card.belly.name),{},false,"",28)
+
+func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
+	if card.uid == other.uid:
+		return "放回原处"
+	if twin(card,other) and s.can("merge"):
+		return "同名同档，能合"
+	if s.held.id.begins_with("good"):
+		return "这里挂了"+str(other.name)
+	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":
+		return "交换或试着套进%s" % other.name if int(other.cell) > 0 else "试着套进%s" % other.name
+	if s.can("move") and int(other.cell) > 0:
+		return "和%s互换位置" % other.name
+	return "这里挂了"+str(other.name)
+
+func neighbors(s: Screen, card: Dictionary, at: int) -> void:
+	for line: Dictionary in card.get("lines",[]):
+		var to: String = str(line.get("to",""))
+		for side: String in ["里","外"]:
+			var cell: int = at-1 if side == "里" else at+int(card.cells)
+			if not to.contains(side) or not slots.has(cell) or slots[cell].uid == card.uid:
+				continue
+			var a := Vector2(FIRST+(at-0.5)*PITCH,824)
+			var b := Vector2(FIRST+(cell-0.5)*PITCH,824)
+			s.draw_polyline(PackedVector2Array([a,a-Vector2(0,54),b-Vector2(0,54),b]),s.GREEN,7)
+			s.words(Rect2(835,686,445,72),"%s → %s" % [line.get("do",""),slots[cell].name],24,s.PAPER,false,1,2)
+			return

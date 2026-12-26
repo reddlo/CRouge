@@ -62,7 +62,7 @@ def _line(ev, cast):
 
 
 def tell(events, catalog, brief=False):
-    cast = {ev["s"]: (int(ev["s"][0]), catalog.items[ev["o"]]["name"]) for ev in events if ev["k"] == "开场"}
+    cast = {ev["s"]: (int(ev["s"][0]), catalog.items.get(ev["o"], {"name": ev["o"]})["name"]) for ev in events if ev["k"] == "开场"}
     out, last = [], None
     for ev in events:
         if brief and ev["k"] in ("没成", "到头", "应"):
