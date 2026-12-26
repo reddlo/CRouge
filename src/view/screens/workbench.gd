@@ -6,9 +6,21 @@ var slot_name: String
 var loose: Dictionary
 var person_index: int
 var flaw_index: int
+var spare_index: int = -1
+var scrap_card: Dictionary = {}
+var return_to: String
 const SLOTS := {"mouth":"口","lining":"衬","bottom":"底"}
 
+func service(key: String) -> Dictionary:
+	if body.get("service") == null:
+		return {}
+	if key == "unflaw":
+		return body.service.get("strip_flaw",body.service.get("unflaw",{}))
+	return body.service.get(key,{})
+
 func begin_service(kind: String, part: Dictionary = {}) -> void:
+	return_to = overlay
+	spare_index = -1
 	donor = 0
 	recipient = 1 if rack.owners.size() > 1 and part.is_empty() else 0
 	loose = part
@@ -18,8 +30,8 @@ func begin_service(kind: String, part: Dictionary = {}) -> void:
 	open_panel(kind)
 
 func back() -> void:
-	if overlay in ["swap","unflaw"] and held.is_empty():
-		open_panel("service")
+	if overlay in ["swap","unflaw","scrap"] and held.is_empty():
+		open_panel(return_to)
 	else:
 		super.back()
 
@@ -27,6 +39,23 @@ func activate(z: Dictionary) -> void:
 	match z.id:
 		"swap","unflaw":
 			begin_service(z.id)
+		"scrap":
+			scrap_card = rack.owners[0]
+			begin_service("scrap")
+		"scrap_prev","scrap_next":
+			donor = posmod(donor+(-1 if z.id.ends_with("prev") else 1),rack.owners.size())
+			scrap_card = rack.owners[donor]
+		"return":
+			back()
+		"install":
+			show_error("拿起要换的口或底，再放在这里")
+		"spares":
+			begin_service("swap",view.bag.loose[0])
+			spare_index = 0
+		"spare_prev","spare_next":
+			spare_index = posmod(spare_index+(-1 if z.id.ends_with("prev") else 1),view.bag.loose.size())
+			loose = view.bag.loose[spare_index]
+			slot_name = loose.slot
 		"donor_prev","donor_next","recipient_prev","recipient_next":
 			turn_piece(z.id)
 		"flaw_prev","flaw_next":
@@ -34,10 +63,7 @@ func activate(z: Dictionary) -> void:
 		"person_prev","person_next":
 			person_index = posmod(person_index+(-1 if z.id.ends_with("prev") else 1),people().size())
 		_:
-			if z.id.begins_with("part"):
-				begin_service("swap",body.parts[int(z.id.trim_prefix("part"))])
-			else:
-				super.activate(z)
+			super.activate(z)
 
 func turn_piece(id: String) -> void:
 	var step: int = -1 if id.ends_with("prev") else 1
@@ -53,6 +79,15 @@ func turn_piece(id: String) -> void:
 	slot_name = str(loose.get("slot",""))
 
 func drop(z: Dictionary) -> void:
+	if z.get("id","") == "scrap":
+		var svc: Dictionary = service("scrap")
+		if not svc.get("ok",true):
+			show_error(svc.why)
+			return
+		scrap_card = held.card
+		begin_service("scrap")
+		donor = rack.owners.find(scrap_card)
+		return
 	if overlay != "swap":
 		super.drop(z)
 		return
@@ -65,22 +100,39 @@ func paint_front() -> void:
 		var r: Rect2 = zone("install").rect
 		draw_rect(r.grow(-6),LIVE,false,10)
 		var p: Vector2 = r.get_center() if keyboard else pointer
+		p = p.clamp(Vector2(75,64),Vector2(1845,1031))
 		var label := Rect2(p-Vector2(71,58),Vector2(142,96))
+		layer = 3
 		slab(label,INK)
 		words(label,SLOTS[held.action.slot],46,PAPER,true,1)
 	else:
 		super.paint_front()
 
 func paint_overlay() -> void:
-	if overlay == "swap" or overlay == "unflaw":
+	if overlay in ["swap","unflaw","scrap"]:
 		slab(Rect2(56,34,1808,1008),PAPER,-7)
-		button("back",Rect2(93,79,233,82),"回摊上",{},false,"",30)
+		button("back",Rect2(93,79,233,82),"回去",{},false,"",30)
 		if overlay == "swap":
 			workbench()
+		elif overlay == "scrap":
+			scrap()
 		else:
 			unflaw()
 	else:
 		super.paint_overlay()
+
+func scrap() -> void:
+	words(Rect2(421,66,1247,115),"拆下哪一处？",59,INK,true)
+	carousel("scrap",126,scrap_card.name,rack.owners.size())
+	slab(Rect2(116,331,754,454),GREEN,-6)
+	cross_section(scrap_card,Rect2(198,357,586,387))
+	for slot: String in ["mouth","bottom"]:
+		var action := {"do":"scrap","uid":int(scrap_card.uid),"slot":slot}
+		var svc: Dictionary = service("scrap")
+		var price: String = "  %d 块" % svc.price if svc.has("price") else ""
+		button("scrap_"+slot,Rect2(1012,354 if slot=="mouth" else 578,745,149),
+			"拆"+SLOTS[slot]+price,action,slot=="mouth","",51)
+	words(Rect2(191,849,1520,119),"拆掉%s，这件就没了。" % scrap_card.name,38,PLUM,false,1)
 
 func carousel(id: String, x: float, label: String, count: int) -> void:
 	words(Rect2(x+110,222,536,85),label,41,INK,true,1)
@@ -89,49 +141,71 @@ func carousel(id: String, x: float, label: String, count: int) -> void:
 		button(id+"_next",Rect2(x+653,224,96,81),"›")
 
 func workbench() -> void:
-	words(Rect2(408,66,1247,115),"倒倒  ·  换件",59,INK,true)
+	words(Rect2(408,66,1247,115),"架上的散件" if spare_index >= 0 else "倒倒  ·  换件",59,INK,true)
 	if rack.owners.size() < (2 if loose.is_empty() else 1):
 		words(Rect2(300,400,1320,177),"没有够用的物品",45,PLUM,true,1)
-		primary("back")
+		button("return",Rect2(731,796,451,94),"再看看",{},true)
 		return
 	var a: Dictionary = rack.owners[donor] if loose.is_empty() else loose
 	var b: Dictionary = rack.owners[recipient]
-	carousel("donor",126,a.name,rack.owners.size() if loose.is_empty() else 1)
+	if spare_index >= 0:
+		carousel("spare",126,a.name,view.bag.loose.size())
+	else:
+		carousel("donor",126,a.name,rack.owners.size() if loose.is_empty() else 1)
 	carousel("recipient",1052,b.name,rack.owners.size())
-	draw_parts(a,b)
 	var action: Dictionary = {"do":"swap_part","uid":int(b.uid),"slot":slot_name}
 	var price: int
 	if loose.is_empty():
 		price = int(body.service.swap.price)
 		action["from"] = int(a.uid)
-	else:
-		price = int(loose.price)
-		action.part = loose.id
+	elif spare_index >= 0:
+		action.loose = int(loose.get("i",spare_index))
+		if slot_name == "lining":
+			price = int(service("lining").get("price",0))
 	var sample: Dictionary = preview_swap(action)
-	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.text)
+	draw_parts(a,sample.get("card",b))
+	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
 	words(Rect2(126,719,736,136),note,31,PLUM,false,0,3)
 	var why: String = str(sample.get("why",""))
 	if slot_name == "":
 		why = "先把口或底放到另一件上"
+	elif slot_name == "lining" and not service("lining").get("ok",true):
+		why = service("lining").why
+	elif not can("swap_part"):
+		why = "现在不能换件"
+	elif top.money < price:
+		why = "块不够"
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
-	button("accept",Rect2(1033,887,758,108),"换上%s  %d 块" % [SLOTS.get(slot_name,""),price],action,true,why,38)
-	words(Rect2(129,883,743,111),"也可以点一下拿起，再点一下装上。",28,PLUM)
+	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 块" % price if price > 0 else "")
+	if why != "" and slot_name != "":
+		button("accept",Rect2(1033,887,758,108),label,action,false,why,38)
+		button("return",Rect2(183,887,581,108),"再看看",{},true)
+		return
+	button("accept",Rect2(1033,887,758,108),label,action,true,why,38)
+	if loose.is_empty():
+		words(Rect2(129,883,743,111),"也可以点一下拿起，再点一下装上。",28,PLUM)
+
+func cross_section(card: Dictionary, area: Rect2) -> void:
+	if common.place(card,area,false,layer,"card") == null:
+		item(card,area)
 
 func draw_parts(a: Dictionary, b: Dictionary) -> void:
 	slab(Rect2(116,332,754,352),PLUM,7)
 	slab(Rect2(1041,334,751,356),GREEN,-8)
 	if loose.is_empty():
-		item(a,Rect2(195,359,416,294))
+		cross_section(a,Rect2(181,359,390,294))
 		for slot: String in ["mouth","bottom"]:
 			var r := Rect2(625,367 if slot == "mouth" else 541,207,120)
+			draw_line(Vector2(414,395 if slot == "mouth" else 622),r.get_center(),INK,9)
 			slab(r,LIVE if held.is_empty() and (slot_name == "" and slot == "mouth") else PAPER)
 			words(r,"拆"+SLOTS[slot],43,INK,true,1)
 			target(slot,r,{"slot":slot},"",{},true)
 			if slot == "mouth" and slot_name == "":
 				primary(slot)
 	else:
-		words(Rect2(231,383,493,199),"散装"+SLOTS[loose.slot],76,PAPER,true,1)
-	item(b,Rect2(1110,354,541,309))
+		part_shape(loose.slot,Vector2(304,376))
+		words(Rect2(231,566,493,101),"散装"+SLOTS[loose.slot],41,PAPER,true,1)
+	cross_section(b,Rect2(1090,354,420,309))
 	target("install",Rect2(1041,334,751,356))
 	shape([891,493,945,490,945,466,1018,505,944,542,944,520,891,521],INK)
 	if slot_name != "":
@@ -139,8 +213,27 @@ func draw_parts(a: Dictionary, b: Dictionary) -> void:
 		slab(Rect2(1515,pos,235,80))
 		words(Rect2(1515,pos,235,80),"补"+SLOTS[slot_name],31,PAPER,true,1)
 
+func part_shape(slot: String, p: Vector2) -> void:
+	match slot:
+		"mouth":
+			shape([17,19,348,10,345,83,249,103,241,169,98,162,106,109,19,94],INK,p)
+			shape([43,41,316,33,284,65,131,72],PAPER,p)
+			shape([111,109,239,98,225,123,132,131],GREEN,p)
+		"bottom":
+			shape([5,44,97,62,276,52,357,24,298,142,225,160,69,141],INK,p)
+			shape([47,70,182,93,317,58,254,101,127,112],PAPER,p)
+			shape([112,154,124,119,147,118,158,164],GREEN,p)
+		"lining":
+			shape([31,23,316,6,323,143,199,169,53,148],INK,p)
+			shape([70,45,283,28,288,116,188,143,80,117],PAPER,p)
+			for i: int in 3:
+				shape([22,0,37,2,15,58,3,48],GREEN,p+Vector2(99+i*60,56))
+
 func preview_swap(action: Dictionary) -> Dictionary:
 	var svc: Dictionary = body.service if body.get("service") != null else {}
+	for p: Dictionary in loose.get("previews",[]):
+		if p.uid == action.uid:
+			return p
 	for p: Dictionary in svc.get("swap",{}).get("previews",[]):
 		if p.uid == action.uid and p.slot == action.slot and p.get("from") == action.get("from") and p.get("part") == action.get("part"):
 			return p
@@ -155,16 +248,16 @@ func preview_text(sample: Dictionary, old: Dictionary) -> String:
 	return "原来  "+before+"\n换后分量还看不清。"
 
 func flaws() -> Array:
-	return body.service.unflaw.get("options",[])
+	return service("unflaw").get("options",rack.owners)
 
 func people() -> Array:
-	return body.service.unflaw.get("people",[])
+	return service("unflaw").get("people",[{"name":"倒倒","text":"让倒倒问问，谁肯接这条毛病。","auto":true}])
 
 func unflaw() -> void:
 	words(Rect2(408,66,1247,115),"倒倒  ·  卸毛病",59,INK,true)
 	if flaws().is_empty() or people().is_empty():
 		words(Rect2(286,420,1348,178),"没有能卸的毛病" if flaws().is_empty() else "没人能接",45,PLUM,true,1)
-		button("return",Rect2(731,796,451,94),"再看看",{"do":"pick","service":"unflaw"},true)
+		button("return",Rect2(731,796,451,94),"再看看",{},true)
 		return
 	var f: Dictionary = flaws()[flaw_index]
 	var who: Dictionary = people()[person_index]
@@ -172,7 +265,11 @@ func unflaw() -> void:
 	carousel("person",1052,who.name,people().size())
 	item(f.get("card",f),Rect2(243,322,501,333))
 	person(who.name,Rect2(1142,308,563,353))
-	words(Rect2(143,674,703,126),f.text,30,PLUM,false,1,3)
-	words(Rect2(1055,674,733,126),who.text,30,INK,false,1,3)
-	var act: Dictionary = {"do":"unflaw","uid":int(f.uid),"who":who.id}
-	button("accept",Rect2(678,842,613,125),"交给%s  %d 块" % [who.name,body.service.unflaw.price],act,true,who.get("why",""))
+	words(Rect2(143,674,703,126),f.get("text","选一件，让倒倒看看。"),30,PLUM,false,1,3)
+	words(Rect2(1055,674,733,126),who.get("text",""),30,INK,false,1,3)
+	var act: Dictionary = {"do":"unflaw","uid":int(f.uid)}
+	var label: String = "卸毛病"
+	if not who.get("auto",false):
+		act.to = who.name
+		label = "交给"+str(who.name)
+	button("accept",Rect2(678,842,613,125),"%s  %d 块" % [label,service("unflaw").price],act,true,who.get("why",""))

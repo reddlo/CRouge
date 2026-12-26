@@ -121,25 +121,22 @@ static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
 
 
-## 我这一边：架上的物品带上托付、凹痕、套着的东西换成开关。
+## 我这一边：功能系统（Assemble）拼好每件，再拨场面给的开关；mods 里 arms 写到自己，foe_calls_need 留给对面。
 static func my_side(state: Dictionary) -> Dictionary:
-	var items: Array = []
-	for h in state["shelf"]:
-		var u := {"id": h["id"], "tier": int(h["tier"]), "cell": int(h["cell"])}
-		if h.get("inner") is Dictionary:
-			u["inner"] = {"id": h["inner"]["id"], "tier": int(h["inner"]["tier"])}
-		var sw: Dictionary = {}
-		if str(h.get("quest", "")) != "" and str(h["quest"]) != "qiantiao_iou":
-			sw = RunQuests.switches(str(h["quest"]), int(h.get("quest_nights", 0)), bool(h.get("quest_double", false)))
+	var shelf: Array = state["shelf"].filter(func(h): return not bool(h.get("bench", false)))
+	var built := RunSys.side(state, shelf)
+	var items: Array = built.get("items", [])
+	for u in items:
+		var h: Dictionary = {}
+		for x in shelf:
+			if int(x["cell"]) == int(u["cell"]):
+				h = x
 		for w in state.get("switches", []):
-			if typeof(w["who"]) == TYPE_INT and int(w["who"]) == int(h["uid"]):
-				_merge_sw(sw, {str(w["key"]): w["v"]})
-		for d in h.get("dents", []):
-			_merge_sw(sw, RunDents.switches(str(d)))
-		_apply_sw(u, sw)
-		items.append(u)
-	var side := {"cells": RunRules.shelf_cells(state), "money": int(state["money"]), "arms": RunRules.arms(state),
-		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": engine_planks(state["planks"])}
+			if typeof(w["who"]) == TYPE_INT and int(w["who"]) == int(h.get("uid", -1)):
+				_apply_sw(u, {str(w["key"]): w["v"]})
+	var mods: Dictionary = built.get("mods", {})
+	var side := {"cells": RunRules.shelf_cells(state), "money": int(state["money"]), "arms": mods.get("arms", RunRules.arms(state)),
+		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": built.get("planks", []), "mods": mods}
 	_side_switches(state, side, "me")
 	return side
 
@@ -203,7 +200,14 @@ static func foe_side(state: Dictionary, foe: Dictionary) -> Dictionary:
 		"calls_need": int(RunData.rules()["calls_need"]), "ctx": {"nights": mini(day - 1, 4), "losses": (day - 1) / 4,
 		"delivered": mini((day - 1) / 2, 3), "spent": mini(8 + day, 16)}, "items": items, "planks": foe.get("planks", [])}
 	_side_switches(state, fs, "foe")
+	var mods: Dictionary = my_side_mods(state)
+	if mods.has("foe_calls_need"):
+		fs["calls_need"] = int(mods["foe_calls_need"])
 	return fs
+
+
+static func my_side_mods(state: Dictionary) -> Dictionary:
+	return RunSys.side(state, state["shelf"].filter(func(h): return not bool(h.get("bench", false)))).get("mods", {})
 
 
 static func opts(state: Dictionary, night: bool) -> Dictionary:

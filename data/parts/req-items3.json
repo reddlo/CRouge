@@ -1,30 +1,180 @@
 {
-"_说明":"物品三（套、捎、攒）要的新零件。Python 实现在 tools/proto/ext/items3.py，import 就挂上；它站在 tools/proto/experiments/ext.py 的 ExtBattle 上，「借用」的几件就是那里已有的实现，原样收编即可。自测：py -3 tools/proto/ext/items3.py。共 17 个（自己的 9 个，借用的 8 个）。",
-"triggers":{
- "stash_side":{"cn":"两侧邻居往肚里攒了东西","settle":"任一邻居肚里的数变多就算一件事：攒、吞、被递进来、放债都算。Ev 种类 stash，unit 是变多的那件，n 是多了多少。倒出来、吐气不算。","used_by":["qiangui"]},
- "in_ring":{"cn":"里侧邻居接满响了","settle":"借用 experiments/ext.py：里侧邻居接满、做自己的动作之前，放出 Ev ring。照做、抖出来的不算。","used_by":["chuancaikou"]},
- "dump_own":{"cn":"己方有物品把肚里的倒出来","settle":"借用 experiments/ext.py：倒（dump）之前肚里有、倒完清零，就放出 Ev dump，n 是倒了多少。吐气（puff）也放。","used_by":["poluozi"]},
- "break_me":{"cn":"我被数着的时候断了","settle":"借用 experiments/ext.py：第 8 步沾水的一边换了人或没人沾，而之前已经喊过声，就开一条新连锁放出 Ev break，side 是被断的那边。断声动作退回的不算。","used_by":["beihuangweng"]},
- "break_opp":{"cn":"对面被数着的时候断了","settle":"同上，side 是对面。","used_by":["beihuangweng"]}
+"_说明": "物品三（套、捎、攒）要的新零件。Python 实现在 tools/proto/ext/items3.py（heavy 自动加载；新名字走模块字典，另有五处引擎包装写在文件头）。自测：py -3 -X utf8 tools/proto/ext/items3.py。共 16 个。rings 已由引擎线收编，stash_side 已撤掉不要了。",
+"triggers": {
+"in_ring": {
+"cn": "里侧邻居接满响了",
+"settle": "里侧邻居接满响（含被「催」响），做自己的动作之前放出 Ev ring。套着的、照做的、抖出来的不算。",
+"used_by": [
+"chuancaikou"
+]
 },
-"conditions":{
- "belly_item":{"cn":"肚里套着物品","settle":"借用 experiments/ext.py：u.inner 不为空。","used_by":["yaolan","taotong","qiudan","dieluo","qiangbao","chouti"]}
+"dump_own": {
+"cn": "己方有物品把肚里的倒出来",
+"settle": "倒（dump）把谁肚里倒空了，就为那件放出 Ev dump，n 是倒了多少，side 是那件的边。吐气（puff）也放。",
+"used_by": [
+"poluozi"
+]
 },
-"actions":{
- "carry":{"class":"动块","cn":"把己方{pile}没钉的至多 {n} 捎到自己这一段","price":"每 1 分量 0.7（prices.weight.carry=70）","settle":"按 pile 挑己方一堆（pile 写 \"ev\" 就是引起这件事的那一堆，必须在己方板上），没钉的部分至多 N，原形状直接搬到自己开口最外的那一段，隔几段都一下到，不算落块。那堆本来就在这一段、挑不到、或全钉着，写「扑空」。日志记 移，how=推（不新增种类）。会引出 hit_own 之外的一切挪块事件，和推一样。","used_by":["beilou","tiaozi","dalian","diaolan","beijia","liucao","wangdou","yayunxiang","zhuankuang","nixie","huidou","huagan","banjiadan","fengdai","qiangxianlou"]},
- "hand":{"class":"肚邻","cn":"把肚里攒的至多 {n} 递给{who}；写 pull 是从{who}肚里收过来","price":"每 1 分量 0.4（prices.weight.hand=40）；写 v 就按 v","settle":"who 挨个来，N 是每件的上限。给出的一方肚里有多少给多少（至多 N），接的一方肚里套着物品就写「肚里占着」跳过。一件都没递成写「肚里空的」。日志记 攒，o 是接的那件，x 带 how=递、total（接的一方现在多少）、left（给的一方剩多少）。接的一方算 stash_side。","used_by":["baofu","huiqianhe"]},
- "puff":{"class":"落块","cn":"肚里攒的全吐成气，顶在对面{seg}的板底","price":"不另算钱，攒的时候已经付过","settle":"肚里的数清零，按 seg 放到对面板底：heavy 是对面最重一堆所在的段（没有就自己开口那段），here 是自己开口那段，也可指定 near/mid/tip。放的方式同顶气。日志先记 倒（how=吐气）再记 落。算「这一场倒过」，放出 dump 事件。肚里空的写「肚里空的」。","used_by":["shiziweng","pinang"]},
- "lend":{"class":"肚邻","cn":"借给对面 {give}% 落在他近段，自己肚里攒 {n}","price":"每攒 1 分量 0.8（prices.weight.lend=80）","settle":"先往对面近段落一块方，分量 = N × give ÷ 100（向下取整），不算落块，不惊动任何人；再往自己肚里攒 N，记 攒（how=放债），算 stash_side。肚里套着物品写「肚里占着」，整个不做。","used_by":["yihezhongli","liqianxia"]},
- "shake":{"class":"肚邻","cn":"晃一下{who}，肚里套着的那件做一遍，{n}% 力道","price":"不按预算，力道写死在 v","settle":"借用 experiments/ext.py：对 who 里每件肚里套着物品的，让套着的那件做一遍它接满时的动作，力道 = min(v, 那件平时的套娃力道)。一件都没有写「肚里没东西」。","used_by":["yaolan","zhutong","gutong","kaqiao","tengqiu","nuomituan","xuanhu","jiacenghu","shaguo","jiacenggui","yupiao","chaowang","yaoche","poluozi"]},
- "hurry":{"class":"动水","cn":"催{who}马上响，肚里有几成水出几成力","price":"不按预算","settle":"借用 experiments/ext.py：那件没盖、没用完、肚里有水、离上次响已过最短间隔，就把水清零、算响一次，按水位比例出力；否则写「催不动」或「太快」。","used_by":["tuopan","chuancaikou"]},
- "seat":{"class":"肚邻","cn":"{who}的下一块改从我的开口落下","price":"不按预算","settle":"借用 experiments/ext.py：给 who 每件记一个「借座」，它下一次落块的段换成我的开口那几段，用一次就没。日志记 加（how=借座）。","used_by":["tuokuang","huozhan","tuoan"]}
+"break_me": {
+"cn": "我被数着的时候断了",
+"settle": "第 8 步沾水的一边换了人或没人沾，而之前已经喊过声（离水那一下），开一条新连锁放出 Ev break，side 是被断的那边。断声动作退回的不算。赢了不放。",
+"used_by": [
+"beihuangweng"
+]
 },
-"params":{
- "rush_opp":{"cn":"替对面抢声","settle":"rush 写 side: opp，就给对面正在数的计数加 N 拍；对面没在数写「没在数」。","used_by":["jiedou"]},
- "gaps":{"cn":"己方架上空着几格","settle":"开场时数：这一天的架子格数 − 己方物品占的格数。","used_by":["xiaozao","mendun"]},
- "rings":{"cn":"自己响过几次","settle":"这一次也算，第一次响时是 1。","used_by":["keduping"]},
- "inners":{"cn":"己方几件肚里套着物品","settle":"当场数。","used_by":["caowo"]}
+"break_opp": {
+"cn": "对面被数着的时候断了",
+"settle": "同上，side 是对面。",
+"used_by": [
+"beihuangweng"
+]
+}
 },
-"_限制":"照做、抖、催引出来的动作里，再遇到照做、抖、催，一律不做，写「到头：套娃」。原版只拦了照做里的照做，加了抖和催以后几件互相抖会无限套下去。",
-"_顺手发现":"条件 dumped（这一场倒过）在原版里永远不成立：倒从没记过次数。ext/items3.py 的 dump 补上了，收编时请一起改。"
+"conditions": {
+"belly_item": {
+"cn": "肚里套着物品",
+"settle": "u.inner 不为空。",
+"used_by": [
+"yaolan",
+"taotong",
+"qiudan",
+"dieluo",
+"qiangbao",
+"chouti"
+]
+}
+},
+"actions": {
+"carry": {
+"class": "动块",
+"cn": "把己方{pile}没钉的至多 {n} 捎到自己这一段",
+"price": "每 1 分量 0.7（prices.weight.carry=70）",
+"settle": "只往外捎：挑己方一堆（pile 写 ev 就是引起这件事的那一堆；写了 seg 按 seg 挑；都没写就挑自己开口最外段里侧各段的最重一堆），那堆必须在自己开口最外那段的里侧，没钉的部分至多 N，原形状直接搬到那一段，隔几段都一下到，不算落块。挑不到、不在里侧、全钉着写「扑空」。日志记 移，how=推。",
+"used_by": [
+"beilou",
+"tiaozi",
+"dalian",
+"diaolan",
+"beijia",
+"liucao",
+"wangdou",
+"yayunxiang",
+"zhuankuang",
+"nixie",
+"huidou",
+"huagan",
+"banjiadan",
+"fengdai",
+"qiangxianlou"
+]
+},
+"hand": {
+"class": "肚邻",
+"cn": "把肚里攒的至多 {n} 递给{who}；写 pull 是从{who}肚里收过来",
+"price": "每 1 分量 0.4（prices.weight.hand=40）；写 v 就按 v",
+"settle": "who 挨个来，N 是每件的上限。给出的一方肚里有多少给多少（至多 N），接的一方肚里套着物品就写「肚里占着」跳过。一件都没递成写「肚里空的」。日志记 攒，o 是接的那件，x 带 how=递、total（接的一方现在多少）、left（给的一方剩多少）。接的一方算 stash_side。",
+"used_by": [
+"baofu",
+"huiqianhe"
+]
+},
+"puff": {
+"class": "落块",
+"cn": "肚里攒的全吐成气，顶在对面{seg}的板底",
+"price": "不另算钱，攒的时候已经付过",
+"settle": "肚里的数清零，按 seg 放到对面板底：heavy 是对面最重一堆所在的段（没有就自己开口那段），here 是自己开口那段，也可指定 near/mid/tip。放的方式同顶气。日志先记 倒（how=吐气）再记 落。算「这一场倒过」，放出 dump 事件。肚里空的写「肚里空的」。",
+"used_by": [
+"shiziweng",
+"pinang"
+]
+},
+"lend": {
+"class": "肚邻",
+"cn": "借给对面 {give}% 落在他近段，自己肚里攒 {n}",
+"price": "每攒 1 分量 0.8（prices.weight.lend=80）",
+"settle": "先往对面近段落一块方，分量 = N × give ÷ 100（向下取整），不算落块，不惊动任何人；再往自己肚里攒 N，记 攒（how=放债），算 stash_side。肚里套着物品写「肚里占着」，整个不做。",
+"used_by": [
+"yihezhongli",
+"liqianxia"
+]
+},
+"shake": {
+"class": "肚邻",
+"cn": "晃一下{who}，肚里套着的那件做一遍，{n}% 力道",
+"price": "不按预算，力道写死在 v",
+"settle": "对 who 里每件肚里套着物品的，让套着的那件现在做一遍它接满时的动作，力道 = min(v, 那件宿主的套娃力道)，算「替别人做」（borrowed，不吃加值）。一件都没有写「肚里没东西」。",
+"used_by": [
+"yaolan",
+"zhutong",
+"gutong",
+"kaqiao",
+"tengqiu",
+"nuomituan",
+"xuanhu",
+"jiacenghu",
+"shaguo",
+"jiacenggui",
+"yupiao",
+"chaowang",
+"yaoche",
+"poluozi"
+]
+},
+"hurry": {
+"class": "动水",
+"cn": "催{who}马上响，肚里有几成水出几成力",
+"price": "不按预算",
+"settle": "那件没盖、没用完、肚里有水、离上次响已过最短间隔：水清零、响的次数加一、放出 Ev ring，按水位比例出力（满水算 99%）；否则写「催不动」或「太快」。",
+"used_by": [
+"tuopan",
+"chuancaikou"
+]
+},
+"seat": {
+"class": "肚邻",
+"cn": "{who}的下一块改从我的开口落下",
+"price": "不按预算",
+"settle": "给 who 每件记一个「借座」，它下一次落块的段换成我的开口那几段，用一次就没。日志记 加（how=借座）。",
+"used_by": [
+"tuokuang",
+"huozhan",
+"tuoan"
+]
+},
+"rush_opp": {
+"class": "数板",
+"cn": "替对面往前抢 {n} 拍",
+"price": "不按预算",
+"settle": "对面正在被数，计数加 N 拍，这一拍不补喊；对面没在数写「没在数」。",
+"used_by": [
+"jiedou"
+]
+}
+},
+"params": {
+"gaps": {
+"cn": "己方架上空着几格",
+"settle": "开场时数：这一天的架子格数 − 己方物品占的格数。",
+"used_by": [
+"xiaozao",
+"mendun"
+]
+},
+"inners": {
+"cn": "己方几件肚里套着物品",
+"settle": "当场数。",
+"used_by": [
+"caowo"
+]
+}
+},
+"_限制": "抖、催在「替别人做」（照做、套着的、抖出来的）或正在催的时候再遇到抖、催，一律不做，写「到头：套娃」。不然几件互相抖会无限套下去。",
+"_顺手发现": "原版 dumped 条件从不成立的问题，feat/v2 里已修好（u.dumped），这里不再自己补。",
+"_引擎要补的五处": [
+"Battle.ring：响时放 Ev ring",
+"dump：倒空时放 Ev dump",
+"step_count：离水断声时开新连锁放 Ev break",
+"land_segs：先看借座",
+"per_value：认 gaps、inners"
+]
 }

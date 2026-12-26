@@ -2,9 +2,9 @@
  "phase": "night",
  "top": {
   "day": 1,
-  "step": 4,
+  "step": 3,
   "steps": 3,
-  "money": 7,
+  "money": 15,
   "high": 1,
   "high_max": 3,
   "sky": 1.0,
@@ -57,102 +57,18 @@
      "kind": "空",
      "name": ""
     },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 2,
-    "id": "xintoushi",
-    "name": "心头石",
-    "cells": 2,
-    "cell": 2,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 12,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 161",
-      "to": "正下方",
-      "limit": "每场 1 次"
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "落完以后，外侧邻居敞开",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "luojingshi",
-    "name": "落井石",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 4,
-    "fam": "捞",
-    "lines": [
-     {
-      "on": "有块掉进水里",
-      "do": "落方 20",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "掉的是对面的块，就直接落在梢段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
     "dents": [
      {
-      "id": "高",
-      "name": "高",
-      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
      }
     ],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
@@ -165,14 +81,16 @@
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
   "gains": [
    "每晚的进账：5 块"
   ],
   "events": [
-   "落井石压出一道凹痕「高」"
+   "滚蛋添了一道「挨数」"
   ],
   "tomorrow": "明天第二天，架子多一格，升档开了，板材开了。"
  },

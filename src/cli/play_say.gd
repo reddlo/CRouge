@@ -32,6 +32,13 @@ static func card_line(c: Dictionary, show_price: bool = false) -> String:
 		s += " ｜ 肚里%s：%s" % [c["belly"]["kind"], c["belly"]["name"]]
 	if not c["dents"].is_empty():
 		s += " ｜ 凹痕：" + "、".join(c["dents"].map(func(d): return str(d["name"])))
+	var pt: Dictionary = c.get("patched", {})
+	var pts: Array = []
+	for k in ["mouth", "bottom", "lining"]:
+		if str(pt.get(k, "")) != "":
+			pts.append("%s换成%s" % [{"mouth": "口", "bottom": "底", "lining": "衬"}[k], pt[k]])
+	if not pts.is_empty():
+		s += " ｜ " + "，".join(pts)
 	if bool(c.get("twin", false)):
 		s += " ｜ 有同名同档，可合"
 	if bool(c.get("dead", false)):
@@ -61,6 +68,8 @@ static func shelves(v: Dictionary) -> Array:
 		out.append("背囊（%d/%d）：" % [bag["items"].size(), int(bag["cells"])])
 		for c in bag["items"]:
 			out.append("  #%d %s" % [int(c["uid"]), card_line(c, true)])
+	for p in bag.get("loose", []):
+		out.append("  散件 %d：%s（%s）%s" % [p["i"], p["name"], {"mouth": "口", "bottom": "底", "lining": "衬"}.get(str(p["slot"]), ""), p["text"]])
 	return out
 
 

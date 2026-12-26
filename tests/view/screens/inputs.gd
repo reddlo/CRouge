@@ -129,16 +129,26 @@ func organize() -> void:
 	await route("nest",["own1","own3","exchange"],{"do":"move","uid":1,"cell":3})
 
 func services() -> void:
+	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})
+	await route("spares",["spares","accept"],{"do":"swap_part","uid":1,"slot":"mouth","loose":0})
+	await route("spares",["spares","spare_next","accept"],{"do":"swap_part","uid":1,"slot":"bottom","loose":1})
 	await route("swap",["service","swap","bottom","install","accept"],
 		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
 	await route("shop-dao",["service","unflaw"],{})
 	await route("shop-dao",["service","swap"],{})
-	await route("loose",["service","part2","accept"],
-		{"do":"swap_part","uid":11,"slot":"lining","part":"chen_ruan"})
-	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"who":"qian"})
+	await route("loose",["service","part2"],{"do":"buy","part":2})
+	await route("dao",["service","part2"],{})
+	await route("dao",["service","part1"],{"do":"buy","part":1})
+	await route("dao",["service","scrap","scrap_next","scrap_bottom"],{"do":"scrap","uid":12,"slot":"bottom"})
+	await route("dao",["spares","spare_prev","accept"],{"do":"swap_part","uid":11,"slot":"lining","loose":2})
+	await route("dao",["service","unflaw","accept"],{"do":"unflaw","uid":11})
+	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"to":"浅浅"})
 
 func menus() -> void:
 	await route("pause",["resume"],{"do":"resume"})
+	await route("seen-more",["tab1","later","earlier","back"],{"do":"back"})
+	await route("pick-later",["more","pick4"],{"do":"pick","i":4})
+	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
 	await route("settings",["large1"],{"do":"setting","key":"large","value":true})
 	await route("settings",["window2"],{"do":"setting","key":"window","value":2})

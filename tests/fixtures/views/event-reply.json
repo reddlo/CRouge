@@ -1,17 +1,17 @@
 {
  "phase": "event",
  "top": {
-  "day": 2,
-  "step": 3,
+  "day": 1,
+  "step": 1,
   "steps": 3,
-  "money": 2,
-  "high": 1,
+  "money": 10,
+  "high": 0,
   "high_max": 3,
-  "sky": 0.5,
+  "sky": 0.0,
   "tonight": {
-   "name": "撑着",
-   "kind": "住户",
-   "hint": "摞"
+   "name": "",
+   "kind": "",
+   "hint": "中午才看得见"
   },
   "handle": "plain",
   "rank": 0,
@@ -24,7 +24,7 @@
   "fam5": ""
  },
  "shelf": {
-  "cells": 6,
+  "cells": 5,
   "items": [
    {
     "uid": 1,
@@ -60,189 +60,48 @@
     "dents": [],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
     "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 2,
-    "id": "xintoushi",
-    "name": "心头石",
-    "cells": 2,
-    "cell": 2,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 12,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 161",
-      "to": "正下方",
-      "limit": "每场 1 次"
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "落完以后，外侧邻居敞开",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": true,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "luojingshi",
-    "name": "落井石",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 4,
-    "fam": "捞",
-    "lines": [
-     {
-      "on": "有块掉进水里",
-      "do": "落方 20",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "掉的是对面的块，就直接落在梢段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [
-     {
-      "id": "高",
-      "name": "高",
-      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
-     }
-    ],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 4,
-    "id": "xintoushi",
-    "name": "心头石",
-    "cells": 2,
-    "cell": 5,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 12,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 161",
-      "to": "正下方",
-      "limit": "每场 1 次"
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "落完以后，外侧邻居敞开",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": true,
     "bench": false,
     "dead": false
    }
   ],
-  "planks": [
-   {
-    "id": "houban",
-    "name": "厚板",
-    "seg": 3
-   }
-  ]
+  "planks": []
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
-  "who": "响得很",
-  "title": "别说出去",
-  "stage": "响得很把你叫到晒场最边上，躲在一块破板后头，压得很低。它一开口，整个晒场都停了。",
+  "who": "垫子",
+  "title": "凑数",
+  "stage": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
   "lines": [
    {
-    "who": "响得很",
-    "text": "我跟你说个事，你别告诉晒两天。"
+    "who": "全场",
+    "text": "没事，是提手。"
    },
    {
-    "who": "晒两天（隔着两块板）",
-    "text": "别告诉我什么？"
+    "who": "垫子",
+    "text": "两千零六场。歇过零场。没人问，我先说。"
    },
    {
-    "who": "响得很",
-    "text": "没你的事！……我还没说呢。"
-   },
-   {
-    "who": "一堆（隔着一道缝，在当中）",
-    "text": "它说什么？——它说别说。——表决听不听。——四十比零。"
+    "who": "浅浅",
+    "text": "来得正好，这个给你，快，再晚就不是我给的，是它自己走的了。"
    }
   ],
   "choices": [],
   "reply": {
-   "who": "",
-   "text": "铛。"
-  }
+   "who": "<null>",
+   "text": ""
+  },
+  "says": []
  },
  "can": [
   "next"

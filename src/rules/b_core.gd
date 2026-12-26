@@ -102,6 +102,8 @@ func step_water_surface() -> void:
 func step_gas_leak() -> void:
 	for k in 2:
 		var side := first if k == 0 else 1 - first
+		if gas_keep[1 - side]:                 # 顶过去的那边定了「气不漏」
+			continue
 		for seg in 3:
 			var p := T.pile_id(side, seg, T.GS)
 			var have := board.w[p]
@@ -187,15 +189,15 @@ func step_count() -> void:
 	var side := -1
 	if nails:
 		side = -1
-	elif d >= water_line:
+	elif d >= water_line * (100 + lift[0]) / 100:
 		side = 0
-	elif -d >= water_line:
+	elif -d >= water_line * (100 + lift[1]) / 100:
 		side = 1
 	if side != touching:
 		if touching >= 0:
 			add_ev("离", "板", -1, str(touching), called, 0, 0, null, {"diff": d})
 		if side >= 0:
-			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line})
+			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100})
 		touching = side
 		streak = 0
 		called = 0

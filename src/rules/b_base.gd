@@ -78,6 +78,12 @@ var rainy: Array = []
 var listen: Array = [[], []]
 var mark_token := 0
 var flips := 0                        # 这一场姿态变过几回
+var drowned := PackedInt32Array([0, 0])   # 这一场每边掉进水里的总分量，捞从这里扣
+var gas_keep := [false, false]        # 这边顶过去的气不漏
+var fish_any := [false, false]        # 这边的捞也捞对面的
+var lift := PackedInt32Array([0, 0])  # 这一边要沾水得多压出离水线的百分之几
+var pins := PackedInt32Array([-1, -1, -1, -1, -1, -1])   # 边 × 3 + 段：按住到第几拍（-1 是没按）
+var nest := 0                         # 照做、抖、催套了几层
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 
@@ -209,7 +215,18 @@ func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
 
 
 ## 把 n 从一堆挪到另一堆，过垫子也走这里。钉住的不会被叫来挪。
+## 那一段被按住了：推、裂、归堆、对换、换形、吞、敲、滚都动不了。
+func pinned(p: int, u: T.Unit) -> bool:
+	if pins[p / 4] >= t:
+		if u != null:
+			miss(u, "按着")
+		return true
+	return false
+
+
 func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
+	if pinned(src, u):
+		return
 	board.take_loose(src, n)
 	board.add(dst, n)
 	var i := -1
@@ -227,9 +244,12 @@ func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
 
 ## 掉进水里：滚出头、推出头、敲下来，都算（第 8 节）。
 func sink(p: int, n: int, how: String, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
 	var got := board.remove(p, n)
 	if got <= 0:
 		return
+	drowned[p / 12] += got
 	var i := -1
 	if log_on:
 		i = log_board("减", u.ref if u else "板", T.pile_ref(p), got, {"how": how})
@@ -240,6 +260,8 @@ func sink(p: int, n: int, how: String, u: T.Unit) -> void:
 
 
 func swallow_pile(p: int, n: int, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
 	board.take_loose(p, n)
 	u.stash += n
 	var i := -1
@@ -251,6 +273,8 @@ func swallow_pile(p: int, n: int, u: T.Unit) -> void:
 
 
 func turn_pile(p: int, to: int, n: int, u: T.Unit) -> void:
+	if pinned(p, u):
+		return
 	var dst := p - p % 4 + to
 	board.take_loose(p, n)
 	board.add(dst, n)

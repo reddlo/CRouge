@@ -41,7 +41,10 @@ static func _return(state: Dictionary, a: Dictionary) -> void:
 	if back.has("tier_up"):
 		h["tier"] = mini(3, int(h["tier"]) + 1)
 	if back.has("dent"):
-		RunShelf.add_dent(h, str(back["dent"]))
+		var ds: Array = h.get("dents", [])
+		if ds.size() < 3:
+			ds.append(RunSys.dent_id(str(back["dent"])))
+			h["dents"] = ds
 	if back.has("inner") and RunScenesData.belly_kind(h) == "空":
 		h["inner"] = {"id": str(back["inner"]), "tier": 0}
 	var name := str(RunData.item(str(h["id"]))["name"])

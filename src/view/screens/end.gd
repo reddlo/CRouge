@@ -60,10 +60,14 @@ func paint() -> void:
 	var heading: String = body.kind if body.kind != "" else "最后一件"
 	words(Rect2(62,59,824,148),heading,99,INK,true)
 	words(Rect2(883,171,961,142),body.stage,34,PLUM,false,0,3)
-	for i: int in body.lines.size():
-		var line: Dictionary = body.lines[i]
-		words(Rect2(884,328+i*90,944,85),line.who+"　"+line.text,35,INK,false,0,2)
-	words(Rect2(880,521,974,89),record(),27,PLUM,false,0,2)
+	var y: float = 326
+	for line: Dictionary in body.lines:
+		var label: String = (line.who+"　" if line.get("who","") != "" else "")+str(line.text)
+		var rows: int = wrap_text(_body,label,35 if large else 31,944).size()
+		var h: float = rows*44+9
+		words(Rect2(884,y,944,h),label,34,INK,false,0,rows)
+		y += h+17
+	words(Rect2(880,maxf(519,y+13),974,89),record(),27,PLUM,false,0,2)
 	ending_board()
 	if not cards.is_empty():
 		choose_item()

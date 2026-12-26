@@ -2,9 +2,9 @@
  "phase": "rack",
  "top": {
   "day": 3,
-  "step": 4,
+  "step": 3,
   "steps": 3,
-  "money": 0,
+  "money": 6,
   "high": 2,
   "high_max": 3,
   "sky": 0.95,
@@ -57,10 +57,18 @@
      "kind": "空",
      "name": ""
     },
-    "dents": [],
+    "dents": [
+     {
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
+     }
+    ],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
@@ -70,29 +78,28 @@
    },
    {
     "uid": 2,
-    "id": "xintoushi",
-    "name": "心头石",
-    "cells": 2,
+    "id": "zhugao",
+    "name": "竹篙",
+    "cells": 1,
     "cell": 2,
     "tier": 1,
     "tier_name": "厚",
     "tags": [
-     "方",
      "尖"
     ],
-    "secs": 12,
-    "fam": "憋",
+    "secs": 6,
+    "fam": "晃",
     "lines": [
      {
       "on": "接满",
-      "do": "落方 242",
-      "to": "正下方",
-      "limit": "每场 1 次"
+      "do": "往里推 81",
+      "to": "对面中段或梢段一堆",
+      "limit": ""
      }
     ],
     "star": {
-     "tier": 2,
-     "text": "落完以后，外侧邻居敞开",
+     "tier": 3,
+     "text": "近段的也推，能推过垫子",
      "on": false
     },
     "flavor": "",
@@ -103,103 +110,8 @@
     "dents": [],
     "patched": {
      "mouth": "",
-     "bottom": ""
-    },
-    "price": 9,
-    "sell": 4,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "luojingshi",
-    "name": "落井石",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 4,
-    "fam": "捞",
-    "lines": [
-     {
-      "on": "有块掉进水里",
-      "do": "落方 20",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "掉的是对面的块，就直接落在梢段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [
-     {
-      "id": "高",
-      "name": "高",
-      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
-     },
-     {
-      "id": "高",
-      "name": "高",
-      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
-     }
-    ],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 5,
-    "id": "changzuihu",
-    "name": "长嘴壶",
-    "cells": 1,
-    "cell": 5,
-    "tier": 1,
-    "tier_name": "厚",
-    "tags": [
-     "嘴"
-    ],
-    "secs": 4,
-    "fam": "溢",
-    "lines": [
-     {
-      "on": "外侧邻居落块",
-      "do": "灌 1 杯",
-      "to": "外侧邻居",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "改灌整架最满的那件",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 5,
     "sell": 2,
@@ -208,27 +120,37 @@
     "dead": false
    },
    {
-    "uid": 6,
-    "id": "tuoyouping",
-    "name": "拖油瓶",
-    "cells": 1,
-    "cell": 6,
+    "uid": 3,
+    "id": "tianpeng",
+    "name": "漏雨的棚",
+    "cells": 2,
+    "cell": 3,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方"
     ],
-    "secs": 4,
-    "fam": "捎",
+    "secs": 6,
+    "fam": "溢",
     "lines": [
      {
       "on": "接满",
-      "do": "落方 10",
+      "do": "落方 52",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "己方有水白流",
+      "do": "落方 37",
       "to": "正下方",
       "limit": ""
      }
     ],
-    "star": null,
+    "star": {
+     "tier": 2,
+     "text": "接住的那份直接落在梢段",
+     "on": false
+    },
     "flavor": "",
     "belly": {
      "kind": "空",
@@ -237,10 +159,55 @@
     "dents": [],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
-    "price": 3,
-    "sell": 1,
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 4,
+    "id": "ruanshizi",
+    "name": "软柿子",
+    "cells": 1,
+    "cell": 5,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "软",
+     "招"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落软 17",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 3,
+     "text": "被糊一次，下一块翻倍地重",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
     "twin": false,
     "bench": false,
     "dead": false
@@ -248,15 +215,40 @@
   ],
   "planks": [
    {
-    "id": "houban",
-    "name": "厚板",
-    "seg": 3
+    "id": "chouban",
+    "name": "抽板",
+    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
+    "seg": 1
    }
   ]
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [
+   {
+    "i": 0,
+    "id": "k10",
+    "name": "外耳",
+    "slot": "mouth",
+    "text": "不等接满：外侧邻居一落块，它就跟着做。"
+   },
+   {
+    "i": 1,
+    "id": "d12",
+    "name": "耙底",
+    "slot": "bottom",
+    "text": "把别段同形的块归到己方最重那堆，再落方。"
+   },
+   {
+    "i": 2,
+    "id": "c17",
+    "name": "随衬",
+    "slot": "lining",
+    "text": "它落的块，形状随外侧邻居。"
+   }
+  ],
+  "loose_max": 6
  },
  "body": {
   "foe": {
@@ -298,7 +290,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -338,7 +331,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 5,
      "sell": 2,
@@ -378,7 +372,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -418,7 +413,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -458,7 +454,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -470,9 +467,10 @@
   },
   "planks": [
    {
-    "id": "houban",
-    "name": "厚板",
-    "seg": 3
+    "id": "chouban",
+    "name": "抽板",
+    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
+    "seg": 1
    }
   ],
   "warn": [

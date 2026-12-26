@@ -169,20 +169,36 @@ func service_menu() -> void:
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
 		var why: String = str(part.get("why",""))
-		if why == "" and top.money < part.price:
+		if part.get("sold",false):
+			why = "卖了"
+		elif view.bag.get("loose",[]).size() >= view.bag.get("loose_max",6):
+			why = "散件满了"
+		elif why == "" and top.money < part.price:
 			why = "块不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
 		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
 		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
-		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,{},false,why,30)
+		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,
+			{"do":"buy","part":int(part.get("i",i))},false,why,30)
 	if body.service != null:
-		for k: String in ["swap","unflaw"]:
-			if not body.service.has(k):
-				continue
-			var svc: Dictionary = body.service[k]
-			var label: String = "换件" if k == "swap" else "卸毛病"
-			var why: String = "" if svc.ok else str(svc.why)
-			if why == "" and top.money < svc.price:
-				why = "块不够"
-			button(k,Rect2(195 if k == "swap" else 976,677,741,114),"%s  %d 块" % [label,svc.price],{},false,why)
+		service_buttons()
 	button("back",Rect2(698,844,506,88),"回摊上",{},true)
+
+func service_buttons() -> void:
+	var labels := {"swap":"换件","scrap":"拆件","unflaw":"卸毛病"}
+	var ids: Array[String] = ["swap","unflaw"]
+	if body.service.has("scrap"):
+		ids.insert(1,"scrap")
+	var pitch: float = 1557.0/ids.size()
+	for i: int in ids.size():
+		var id: String = ids[i]
+		var svc: Dictionary = service(id)
+		if svc.is_empty():
+			continue
+		var why: String = "" if svc.ok else str(svc.why)
+		if why == "" and top.money < svc.price:
+			why = "块不够"
+		if why == "" and rack.owners.size() < (2 if id == "swap" else 1):
+			why = "没有够用的物品"
+		var label: String = "%s  %d 块" % [labels[id],svc.price]
+		button(id,Rect2(195+pitch*i,677,pitch-31,114),label,{},false,why)

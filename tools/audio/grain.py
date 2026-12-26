@@ -10,6 +10,7 @@ from foley import RATE, band, edges, fold, put, rng_for, scaled
 
 # 键为 Freesound 编号。起止点指向作者公开的高质量预览，秒。
 SOURCES = {
+    213919: ("LordMelchior", "Simple Clap", .10, .313),
     456814: ("Breviceps", "Creaking Wood", 0, 2.16),
     506662: ("Rudmer_Rotteveel", "Wood Creak Single V7", 0, 1.04),
     577648: ("launemax", "Creaking Wooden Floor", 2.85, 4.4),
@@ -34,7 +35,7 @@ def sources_for(key: str) -> list[int]:
 
 
 @lru_cache
-def sample(n: int) -> np.ndarray:
+def sample(n: int | str) -> np.ndarray:
     path = Path(__file__).with_name("samples") / f"{n}.flac"
     x, sr = sf.read(path)
     assert x.ndim == 1 and sr == RATE, path
