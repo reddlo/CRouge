@@ -14,7 +14,7 @@ const CAN := {
 	"wild": ["fight", "leave"] + ORGANIZE,
 	"rack": ["fight", "deliver"] + ORGANIZE,
 	"battle": ["next"],
-	"result": ["next", "retry"],
+	"result": ["next"],  # 「改一处再压一次」撤了（15 第五节）
 	"night": ["next", "acquaint"] + ORGANIZE,
 	"end": ["pick", "choose", "next"],
 }

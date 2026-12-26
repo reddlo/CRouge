@@ -66,7 +66,7 @@ func _watch(st: Dictionary, v: Dictionary) -> void:
 			for o in v["body"]["options"]:
 				for c in o.get("loot", []):
 					st["seen"][str(c["id"])] = true
-	if str(v["phase"]) == "rack" and not bool(v["body"].get("retry", false)):
+	if str(v["phase"]) == "rack":
 		var d := str(int(v["top"]["day"]))
 		if not st.has("pts"):
 			st["pts"] = {}
