@@ -83,7 +83,8 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		if int(belly.get("left",-1)) >= 0:
 			content += "  还剩 %d 晚" % int(belly.left)
 	# 14 第 1 条：肚子还没开时那一格写「第三天开」（骨架的 belly_lock）。
-	if content.is_empty() and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":
+	# 只有大件才有肚子：1 格的不写「第三天开」（主人 12-27）
+	if content.is_empty() and int(data.get("cells",1)) > 1 and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":
 		content = str(data.belly_lock)
 	if stored > 0:
 		if belly is Dictionary and belly.get("kind")=="攒":

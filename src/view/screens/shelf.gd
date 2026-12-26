@@ -248,7 +248,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
 
 func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
-	var name: String = str(quest.want)
+	var name: String = s.show_of(str(quest.want))   # want 是数据里的外号键，牌上写显示名
 	var left: int = int(quest.get("nights_left",-1))
 	var due: String = "不限时" if left < 0 else ("今交" if left == 0 else "剩%d晚" % left)
 	s.slab(area,s.INK,-2)

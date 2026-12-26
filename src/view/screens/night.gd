@@ -38,7 +38,19 @@ func paint() -> void:
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,50),"现在有",28,PLUM,false)
 	words(Rect2(r.position.x,r.position.y+48,r.size.x,96),"%d 金币" % int(top.money),64,INK,true)
-	words(Rect2(r.position.x,r.position.y+160,r.size.x,120),tomorrow_text(str(body.tomorrow)),28,INK,false,0,3)
+	# 明天的预告一行一件（骨架 tomorrow_lines）；旧样例只有 tomorrow 一句时照旧拆
+	var lines: Array = body.get("tomorrow_lines",[]) if body.get("tomorrow_lines") is Array else [tomorrow_text(str(body.get("tomorrow","")))]
+	var y: float = r.position.y+150
+	for line: Variant in lines:
+		var text: String = str(line)
+		if text.strip_edges() == "":
+			continue
+		var rows: int = maxi(1,wrap_text(_body,text,30 if large else 24,r.size.x).size())
+		var h: float = rows*(30 if large else 24)*1.25+6
+		if y+h > L.SECOND[1].position.y-6:
+			break
+		words(Rect2(r.position.x,y,r.size.x,h),text,24,INK,false,0,rows)
+		y += h
 	if not candidates.is_empty():
 		second_button(0,"bond","让这两件结成搭档",{})
 	if not quests.is_empty():
@@ -46,11 +58,12 @@ func paint() -> void:
 	primary_button("next","下一天",{"do":"next"})
 	paint_shelf()
 
-## 「第 1 晚：胜利」。骨架给了 won 就用；没给时看收入里有没有「胜利：N 金币」（骨架只在赢的晚上记这一笔）。
-## 平局骨架没单独写，会显示成失败——要分开得骨架在 night 的 body 里加 won。
+## 「第 1 晚：胜利」。胜负读骨架的 body.won（win / lose / draw）；旧样例没有时看收入里有没有「胜利：」。
 func title_text() -> String:
-	var won: bool = body.get("won") if body.get("won") is bool else body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("胜利"))
-	return "第 %d 晚：%s" % [int(top.day),"胜利" if won else "失败"]
+	var won: String = str(body.get("won",""))
+	if won == "":
+		won = "win" if body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("胜利")) else "lose"
+	return "第 %d 晚：%s" % [int(top.day),{"win":"胜利","lose":"失败","draw":"平局"}.get(won,"失败")]
 
 ## 骨架的旧说法在界面这头改成主人定的：「N 块」→「N 金币」。
 static func plain(line: Variant) -> String:
