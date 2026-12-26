@@ -105,7 +105,7 @@ static func try_order(s: Dictionary, order: Array, start: int, foe: Dictionary, 
 static func _arrange(s: Dictionary, v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	if not v["can"].has("arrange") or bool(s.get("now", {}).get("smart_done", false)):
 		return {}
-	var merge := BotBrain._merge(v)
+	var merge := safe_merge(v, s)
 	if not merge.is_empty():
 		return merge
 	var night := str(v["phase"]) == "rack"
@@ -129,7 +129,7 @@ static func _wild_ok(s: Dictionary) -> bool:
 
 ## 买货：每件能买的先在副本上买下、摆好，打一场今晚的对手，比现在好就买最好的那件。
 static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	var merge := BotBrain._merge(v)
+	var merge := safe_merge(v, s)
 	if not merge.is_empty():
 		return merge
 	var inst := BotBrain._install(v)
@@ -196,3 +196,12 @@ static func _map(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Di
 static func _wild_win_hint(s: Dictionary, i: int) -> bool:
 	var o: Dictionary = s["now"]["options"][i]
 	return score(s, o["pay"]["foe"], false) > 0
+
+
+## 合档动作先在副本上试一下：被退回（合了以后口底冲突之类）就当没有可合的，接着买和摆（审查二 骨架 11）。
+static func safe_merge(v: Dictionary, s: Dictionary) -> Dictionary:
+	var m := BotBrain._merge(v)
+	if m.is_empty():
+		return {}
+	var r := RunFlow.act(s, m)
+	return m if bool(r.get("ok", false)) else {}

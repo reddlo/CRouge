@@ -66,6 +66,17 @@ static func _check_built(out: Dictionary, slot: String, spec: Dictionary, data: 
 ## 一件物品整件拼一遍看成不成立：开场有水撞早口、挡口没沿、口底配不配、肚子冲不冲突。
 ## 换件、合档、收托付、交货留痕、加痕以后都跑它（审查 break must 2、should 3）。
 static func check_item(out: Dictionary, data: Dictionary) -> String:
+	var why := _check_raw(out, data)
+	if why == "":
+		return ""
+	# 物品原装本来就这么写的（同名同档的光身子也报同一句），不算玩家装出来的冲突（审查二 骨架 11）
+	var bare := {"uid": int(out.get("uid", 0)), "id": out.get("id", ""), "tier": int(out.get("tier", 0)), "cell": 0}
+	if _check_raw(bare, data) == why:
+		return ""
+	return why
+
+
+static func _check_raw(out: Dictionary, data: Dictionary) -> String:
 	var A := preload("res://src/systems/assemble.gd")
 	var b := A.build(out, {}, data)
 	if b.has("error"):

@@ -18,6 +18,7 @@ const FILES := [
 	"res://tests/systems/test_review1.gd",
 	"res://tests/systems/test_effects_fire.gd",
 	"res://tests/systems/test_flaws_all.gd",
+	"res://tests/systems/test_review2.gd",
 ]
 
 
