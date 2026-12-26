@@ -127,11 +127,11 @@ def fam_section(catalog, strong_by_day, ids):
     share = A.fam_share(strong_by_day, catalog, ids)
     eff, per_day, labels = A.effective_builds(strong_by_day, catalog)
     out = ["## 五、各族占比和有效打法数", "",
-           f"强阵容里各族占格的比例，和池子里的比例对照（桥件两族各算一半）。警戒线：倍数超过 {A.LINES['族倍数']}。", "",
+           f"强阵容里各族占格的比例，和池子里的比例对照（桥件两族各算一半）。警戒线：倍数超过 {A.LINES['族倍数']} 或低于 {A.LINES['族倍数下']}。", "",
            "| 族 | 强阵容占格 | 池子占格 | 倍数 |", "|---|---|---|---|"]
     for fam, (got, pool) in sorted(share.items(), key=lambda kv: -kv[1][0] / max(kv[1][1], 0.1)):
         ratio = got / pool if pool else 0
-        mark = f"**{ratio:.2f}**" if ratio > A.LINES["族倍数"] else f"{ratio:.2f}"
+        mark = f"**{ratio:.2f}**" if not A.LINES["族倍数下"] <= ratio <= A.LINES["族倍数"] else f"{ratio:.2f}"
         out.append(f"| {fam} | {got:.1f}% | {pool:.1f}% | {mark} |")
     out += ["", f"每套强阵容按占格最多的两族贴标签。有效打法数（1 ÷ Σ占比²）全部合起来 **{eff}**，"
                 f"警戒线不少于 {A.LINES['有效打法']}，{_flag(eff < A.LINES['有效打法'])}。"
