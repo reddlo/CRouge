@@ -8,7 +8,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10","t17","t12"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -328,3 +328,37 @@ func t10() -> void:
 			if e.text == want:
 				check(e.rect.end.x <= e.box.end.x+2,"「%s」出框" % want)
 		page.free()
+
+## 17：今晚的对手就是收托付的人，傍晚前那页能直接交给它（rack 的 deliver），它先收，再压。
+func t17() -> void:
+	var v: Dictionary = Samples.data("rack")
+	v.body["deliver"] = [{"uid":2,"quest":"yi_bao_chang_ding","name":"一包长钉","to":"过堂"}]
+	var page := await open(v)
+	var z: Dictionary = page.zone("deliver0")
+	check(not z.is_empty() and z.action == {"do":"deliver","uid":2},"傍晚前没有当面交的按钮 %s" % [z.get("action")])
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	check(drawn.contains("一包长钉") and drawn.contains("过堂"),"按钮没写交什么、交给谁")
+	check(not page.zone("fight").is_empty() and not page.zone("fight").rect.intersects(z.rect),"「压」被挤掉了或和交货按钮重叠")
+	page.trigger("deliver0")
+	await redraw(page)
+	check(sent == [{"do":"deliver","uid":2}],"点了没交 %s" % [sent])
+	page.free()
+	v.body.deliver = []
+	page = await open(v)
+	check(page.zone("deliver0").is_empty(),"没有能当面交的还出了按钮")
+	page.free()
+
+## 12：托付牌写实给的总数（quests[].gain），照骨架原样写，不自己算。
+func t12() -> void:
+	var v: Dictionary = Samples.data("map")
+	v["quests"] = [{"id":"q","uid":1,"name":"一包长钉","from":"封口","want":"撑着","gain":"23 块","text":"宿主的块钉在落下的那一段","nights_left":2,"ready":false}]
+	var page := await open(v)
+	page.trigger("quests")
+	await redraw(page)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	check(page.overlay == "quests" and drawn.contains("23 块"),"托付牌没写实给的 23 块")
+	page.free()
