@@ -62,7 +62,7 @@ func paint() -> void:
 	words(Rect2(883,171,961,142),body.stage,34,PLUM,false,0,3)
 	for i: int in body.lines.size():
 		var line: Dictionary = body.lines[i]
-		words(Rect2(884,328+i*90,944,85),line.who+"　"+line.text,35,INK,true,0,2)
+		words(Rect2(884,328+i*90,944,85),line.who+"　"+line.text,35,INK,false,0,2)
 	words(Rect2(880,521,974,89),record(),27,PLUM,false,0,2)
 	ending_board()
 	if not cards.is_empty():

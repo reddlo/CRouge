@@ -16,7 +16,7 @@ func paint() -> void:
 	words(Rect2(788,454,1049,76),"留下的",46,INK,true)
 	beam(Rect2(786,539,1050,17),-4)
 	list_lines(body.events if not body.events.is_empty() else ["没添什么。"],570,60)
-	words(Rect2(810,805,1050,78),body.tomorrow,29,INK,true,0,2)
+	words(Rect2(810,805,1050,78),body.tomorrow,29,INK,false,0,2)
 	button("next",Rect2(1277,921,545,118),"去明天",{"do":"next"},true,"",46)
 
 func list_lines(lines: Array, start: float, step: float) -> void:

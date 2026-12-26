@@ -29,5 +29,5 @@ func _draw() -> void:
 	slab(Rect2(pos,Vector2(686,86)))
 	slab(Rect2(pos+Vector2(8,7),Vector2(474,71)),LIVE,-2)
 	shape([-14,0,21,0,0,-20 if below else 20],INK,arrow)
-	words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,true,1)
+	words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,false,1)
 	words(Rect2(pos+Vector2(486,4),Vector2(193,74)),"跳过引导",25,PAPER,true,1)

@@ -60,7 +60,7 @@ func paint() -> void:
 		detail(body.goods[selected].card,Rect2(41,316,1398,370))
 	actions()
 	if held.is_empty():
-		words(Rect2(53,693,1814,56),str(body.line),30,PLUM,true)
+		words(Rect2(53,693,1814,56),str(body.line),30,PLUM,false)
 	paint_shelf()
 
 func buy_reason(g: Dictionary) -> String:

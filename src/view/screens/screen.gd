@@ -121,7 +121,7 @@ func _draw() -> void:
 		plate.hide()
 	if message != "" and held.is_empty():
 		slab(Rect2(364,652,1192,100),INK,-5)
-		words(Rect2(390,655,1140,90),message,32,PAPER,true,1,2)
+		words(Rect2(390,655,1140,90),message,32,PAPER,false,1,2)
 	if turn > 0:
 		var h: float = (size.y+320)*turn
 		beam(Rect2(-margin.x,-margin.y-230,size.x,h),-210)

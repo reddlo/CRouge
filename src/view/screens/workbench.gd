@@ -109,7 +109,7 @@ func workbench() -> void:
 		action.part = loose.id
 	var sample: Dictionary = preview_swap(action)
 	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.text)
-	words(Rect2(126,719,736,136),note,31,PLUM,true,0,3)
+	words(Rect2(126,719,736,136),note,31,PLUM,false,0,3)
 	var why: String = str(sample.get("why",""))
 	if slot_name == "":
 		why = "先把口或底放到另一件上"

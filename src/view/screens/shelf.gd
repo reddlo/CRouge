@@ -130,7 +130,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = "收进背囊"
 	if s.message != "":
 		msg = s.message
-	s.words(Rect2(45,686,794,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,true,0,2)
+	s.words(Rect2(45,686,794,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
 	var cancel := Rect2(1692,692,177,62)
 	s.slab(cancel,s.LIVE)
 	s.words(cancel,"放下",27,s.INK,true,1)

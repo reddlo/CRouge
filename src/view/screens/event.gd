@@ -73,7 +73,7 @@ func speech() -> void:
 		pos += h+8
 	if body.get("reply") != null:
 		slab(Rect2(746,646,1110,184),PLUM,-5)
-		words(Rect2(785,648,1036,166),utterance(body.reply),36,PAPER,true,0,3)
+		words(Rect2(785,648,1036,166),utterance(body.reply),36,PAPER,false,0,3)
 
 func answers() -> void:
 	for i: int in body.choices.size():

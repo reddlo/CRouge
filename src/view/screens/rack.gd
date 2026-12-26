@@ -6,8 +6,9 @@ func paint() -> void:
 	var foe: Dictionary = body.foe
 	words(Rect2(54,115,951,90),foe.name,62,INK,true)
 	words(Rect2(52,207,1191,83),foe.origin,29,PLUM,false,0,2)
-	slab(Rect2(1263,146,614,152),PAPER,-5)
-	words(Rect2(1284,148,570,144),foe.line,28,INK,true,0,3)
+	if foe.line != "":
+		slab(Rect2(1263,146,614,152),PAPER,-5)
+		words(Rect2(1284,148,570,144),foe.line,28,INK,false,0,3)
 	row(foe.shelf,Rect2(99,318,1131,213))
 	planks(92,536,foe.get("planks",[]),"对面",PLUM)
 	planks(92,645,body.get("planks",[]),"我的",GREEN)
