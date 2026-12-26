@@ -128,6 +128,17 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 | 路过的货郎 | `shop` 的 body 加 `peddler:true` | 这天一次商店都没进的，傍晚前先进一页：三件货，按当天的价格和等级，`reroll` 给 0、`reroll_ok` 给 false、`reroll_why` 写「货郎的货不能刷新」（不能刷新；不给 null，免得读数的地方报错），`leave` 以后才到傍晚前（14 第四节）。随机走单独的 `peddler` 流 |
 | `quests[].gain` | 字符串 | 写实给的金币总数（底钱加剧情另给的），和交到时真拿到的一样（14 第 12 条） |
 
+补充（每家店一条特色，统筹 12-27）：
+
+| 字段 | 样子 | 说明 |
+|---|---|---|
+| `map` 商店选项的 `line` | 字符串 | 直接是这家店的特色那句（`data/run/stall_traits.json`，键是 who 原名），例如「只卖 1 格的小件。」「今天多卖滚球类的物品。」；还不到这家特色出现的那天时，照旧是招呼话。店主的招呼话还在 `shop` 的 `line` |
+| `shop` 的 `trait` | 字符串 | 同一句特色；当普通店时是空串 |
+| `shop` 的 `goods[].half` | bool | 漏网（渔网）那件半价的货，价已按半价（向上取整）算好 |
+| 浅浅的店 | `reroll_ok` false、`reroll_why`「这家店不能刷新」 | 每件便宜 1 金币（最低 1），`can` 里没有 `reroll` |
+| 当铺（先押着）出售 | — | 在这家店卖东西多得 1 金币，但最多卖到这件的正常价减 1，买了立刻卖不会赚 |
+| 居民名字 | — | 骨架拼进给玩家看的句子时一律走 `RunWords.who_show(who)`（`data/story/roles.json`：有 role 写「role show」，没有只写 show）；`who`、`keeper`、`to` 这些字段仍是数据里的原名 |
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。

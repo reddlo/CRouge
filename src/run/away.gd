@@ -122,7 +122,7 @@ static func _forfeit(state: Dictionary, a: Dictionary, name: String, cost: int) 
 	var kept: Array = state.get("kept_by", [])
 	kept.append({"to": to, "item": a["item"]})
 	state["kept_by"] = kept
-	state["notes"].append("%s要 %d 金币才放%s回来，你付不起，%s归它了" % [to, cost, name, name])
+	state["notes"].append("%s要 %d 金币才放%s回来，你付不起，%s归它了" % [RunWords.who_show(to), cost, name, name])
 
 
 ## 回来：先放回架上或背囊；都满就折钱，肚里套着的那件另外还你（审查二 骨架 8）。

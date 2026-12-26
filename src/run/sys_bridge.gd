@@ -230,7 +230,7 @@ static func after_night(state: Dictionary, lost: bool, cause: String, rang: Arra
 		if ev.has("dent") or str(ev.get("k", "")) == "痕":
 			out.append("%s得到强化「%s」" % [nm, dent_info(ev.get("dent", ev.get("id", "")))["name"]])
 		elif str(ev.get("k", "")) == "没压出痕":
-			out.append("%s没压出痕：%s" % [nm, ev.get("why", "")])
+			out.append("%s没得到强化：%s" % [nm, ev.get("why", "")])
 	return out
 
 

@@ -99,7 +99,7 @@ static func owned_names(state: Dictionary) -> Array:
 
 
 ## 摊上 n 件货。手里有的名字权重乘 twin_weight；连续 twin_pity 个摊子没见到同名件，这次必有一件。
-static func roll_goods(state: Dictionary, n: int, only_fam: String = "") -> Array:
+static func roll_goods(state: Dictionary, n: int, only_fam: String = "", tr: Dictionary = {}) -> Array:
 	var pool := goods_pool(state)
 	n = mini(n, pool.size())
 	if only_fam != "":
@@ -112,13 +112,28 @@ static func roll_goods(state: Dictionary, n: int, only_fam: String = "") -> Arra
 		weights.append(int(RunEconomy.e("twin_weight")) if owned.has(id) else 1)
 	var out: Array = []
 	var twin_seen := false
+	# 店的特色：先从偏好的那一小撮里挑几件（只卖小件、大件、多卖某类），够不着就照常挑
+	var pref: Array = RunTraits.prefer(tr, pool, n)
+	var pref_left := int(pref[1])
 	for k in n:
-		var i := RunRng.weighted(state, "shop", weights)
+		var w: Array = weights.duplicate()
+		if pref_left > 0:
+			for j in pool.size():
+				if not pref[0].has(pool[j]):
+					w[j] = 0
+			if w.all(func(x): return int(x) == 0):
+				w = weights.duplicate()
+				pref_left = 0
+		if w.all(func(x): return int(x) == 0):
+			break
+		var i := RunRng.weighted(state, "shop", w)
 		var id: String = pool[i]
 		weights[i] = 0  # 一个摊上不重样
+		pref_left -= 1
 		if owned.has(id):
 			twin_seen = true
 		out.append({"id": id, "tier": roll_tier(state, "shop")})
+	out = RunTraits.post(state, tr, out)
 	return _teach_try(state, _pity(state, out, owned, twin_seen), pool)
 
 

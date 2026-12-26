@@ -423,7 +423,7 @@ static func choice_dim(state: Dictionary, ch: Dictionary, bind: Dictionary) -> S
 			return "已经收过了"
 		var to := str(q.get("to", ""))
 		if RunMap.recipient(state, q).is_empty() and not ["", "没写", "任选"].has(to) and not to.begins_with("$"):
-			return "%s这一局没来" % to
+			return "%s这一局没来" % RunWords.who_show(to)
 	return ""
 
 

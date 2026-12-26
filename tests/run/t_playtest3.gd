@@ -174,7 +174,7 @@ func p_story_round3() -> void:
 			s2["now"] = {"after": []}
 			RunVerbs.deliver(s2, int(h["uid"]), "menkan")
 			break
-	ok(placed and s2["later"].any(func(e): return str(e.get("after", "")) == "next_morning" and str(e.get("say", {}).get("text", "")).contains("晒两天的杆子")), "剧情 托付交到以后排上第二天清早那句")
+	ok(placed and s2["later"].any(func(e): return str(e.get("after", "")) == "next_morning" and str(e.get("say", {}).get("text", "")).contains("晾衣杆的杆子")), "剧情 托付交到以后排上第二天清早那句")
 	# 招呼 when.open
 	var s3 := RunFlow.new_run(43, "plain", 0, {})
 	s3["day"] = 2
