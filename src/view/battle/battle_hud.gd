@@ -38,9 +38,6 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
 	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
-	if int(f.state.nails) > 0:
-		var text := "还钉着 %d 根" % int(f.state.nails)
-		Cut.text(c,text,Rect2(324,787,275,54),Cut.px(29),Cut.INK,true)
 	_controls(c,f,playing,speed,hovered,done,fast,waiting)
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool, fast: bool, waiting: bool) -> void:
@@ -167,7 +164,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 				var amount := absi(f.game.diff_changes[int(e.i)])
 				return "%s没花的 %d 块，开场压 %d" % [Cut.who(side),money,amount]
 			if e.o[4] == "气": return "%s 往板底顶气 %d" % [src,n]
-			return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
+			return "%s %s" % [src,f.game.fall_text(e)]
 		"移":
 			if int(e.o[0]) != int(x.to[0]):
 				return "%d 分量过了垫子，归%s" % [n,Cut.who(int(x.to[0]))]

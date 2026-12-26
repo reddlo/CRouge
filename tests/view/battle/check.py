@@ -26,6 +26,7 @@ CASES = {
     "boards": ["BOARDS_PASS"],
     "piles": ["PILE_PASS"],
     "piao": ["PIAO_PASS"],
+    "overlap": ["OVERLAP_PASS"],
     "terms": ["TERMS_PASS"],
     "parts": ["PARTS_PASS"],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],

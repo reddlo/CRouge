@@ -47,13 +47,13 @@ static func _segment(c: Control, f: Frame, key: String) -> void:
 	var seg := Frame.segment(key)
 	var text := "%s %s" % [SEGMENTS[int(key[2])],f.game.factor(key)]
 	var center := f.board(Vector2(seg,0))
-	c.draw_set_transform(center,f.angle)
+	Cut.place(c,center,f.angle)
 	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)
 	var inlaid: bool = key.left(3) in f.game.wood_by_segment
 	var label := Rect2(-94,9,188,35) if inlaid else Rect2(-95,23,190,59)
 	Cut.slab(c,label,Cut.ORANGE,1)
 	Cut.text(c,text,label,Cut.px(25 if inlaid else 32),Cut.INK,true)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _line(c: Control, path: PackedVector2Array, dye: Color) -> void:
 	var end := path[-1]
@@ -132,7 +132,7 @@ static func message(f: Frame) -> String:
 	if e.k == "落":
 		if e.o[4] == "气":
 			return "%s 顶气 %d" % [src,n]
-		return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
+		return "%s %s" % [src,f.game.fall_text(e)]
 	if e.k == "减" and e.x.how in ["敲","推","裂"]:
 		var whom := Cut.who(int(e.o[0]))
 		var move := "劈" if e.x.how == "裂" else str(e.x.how)

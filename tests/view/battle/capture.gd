@@ -517,19 +517,4 @@ func _busiest(label: String, everything: bool) -> void:
 	view._redraw()
 
 func _full_night() -> Dictionary:
-	const Planks := preload("res://src/systems/planks.gd")
-	const Data := preload("res://src/systems/sys_data.gd")
-	var b := Fixtures.battle("day8-0")
-	var db := Data.db()
-	b.me["planks"] = Planks.lay([{"id":"dingban","seg":1},{"id":"qingban","seg":2},{"id":"buban","seg":3}],8,db)
-	b.foe["planks"] = Planks.lay([{"id":"chaoban","seg":1},{"id":"gangban","seg":2},{"id":"zhuaban","seg":3}],8,db)
-	var cfg: Dictionary = b.opts.duplicate()
-	cfg.nails = 3
-	cfg.log = true
-	cfg.catalog = Linked.table_for(b,cards)
-	var result := Linked.Rules.run(b.me,b.foe,cfg)
-	assert(not result.has("error"),str(result.get("error","")))
-	cfg.erase("catalog")
-	cfg.autoplay = false
-	cfg.source = "day8-0 加板材和钉"
-	return {"me":b.me,"foe":b.foe,"log":result.log,"cards":cards,"opts":cfg}
+	return Linked.full_night(cards)
