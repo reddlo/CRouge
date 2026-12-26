@@ -72,7 +72,12 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 					extra.append(act)
 					continue
 				taken[m] = true
-				if _say(ab, [act], false) != _say(a, [a.acts[m]], false):   # 字一样就不算改（顶门杠、老藤）
+				var now_t := _say(ab, [act], false)
+				var was_t := _say(a, [a.acts[m]], false)
+				if _no_num(now_t) == _no_num(was_t):         # 只差数：写加强到、减到，不写改成（顶门杠、老藤）
+					if _num(act) != _num(a.acts[m]):
+						(louder if int(act.get("n", 0)) >= int(a.acts[m].get("n", 0)) else smaller).append([act, a.acts[m]])
+				else:
 					changed.append(act)
 				continue
 			taken[m] = true
@@ -120,6 +125,10 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 		if T.has_tag(c1.tags, ch) and not T.has_tag(c0.tags, ch):
 			out.append("还会：" + str(PhraseT.TAG_SAYS[ch]))
 	return out
+
+
+static func _no_num(t: String) -> String:
+	return RegEx.create_from_string("[0-9.]+").sub(t, "#", true)
 
 
 ## 「（上一级是 49）」：前面已经是括号收尾的，接在逗号后面，不再开第二个括号。
@@ -249,4 +258,4 @@ static func _one_limit(part: String) -> String:
 			extra.append_array(items.slice(1))
 	if extra.is_empty():
 		return out
-	return out + "。" + "。".join(extra)
+	return out + "，" + "，".join(extra)               # 接在句尾，不拆成「。再重 23.4」（第三轮审查 29）

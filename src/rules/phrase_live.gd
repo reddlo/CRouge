@@ -224,6 +224,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var lv := {"n": T.fdiv(n * mul, 1000000), "resolved": true}
 			if act.has("per") and act.has("k10"):        # 按金币、晚数加的那句照留，写上现在加了多少（统筹 12-27）
 				lv["per_now"] = T.fdiv(_per_now(b, u, act, pct) * mul, 1000000)
+				lv["k10"] = T.fdiv(T.fdiv(int(act["k10"]) * pct, 100) * mul, 1000000)   # 每份加的也乘上加成（第三轮审查 37）
 			var why := _why(b, u, pct, bonus)
 			if why != "":
 				lv["why"] = why
@@ -247,7 +248,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if kind == "drain":
 				to = to.slice(0, 1)                        # 抽来的只灌给头一件
 				lv["from_cells"] = _cells(b.items_of(u, act.get("from", "front")))
-			lv["cells"] = _cells(to)
+			if not act.get("who", "out") in DYNAMIC_WHO:   # 对象随场变的不按此刻那件的格数写（第三轮审查 38）
+				lv["cells"] = _cells(to)
 			if not act.get("who", "out") in DYNAMIC_WHO and not to.is_empty():
 				lv["dist"] = to.map(func(x): return [_steps(u, x), int(x.c.cells)])   # 每件隔几步、几格：按路上漏的折到手秒数
 			return lv

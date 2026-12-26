@@ -274,7 +274,7 @@ static func _flaw_text(c: T.Compiled) -> String:
 	if dry > 0:
 		out.append("第一次触发不生效" if dry == 1 else "前%s次触发不生效" % A.cn(dry))
 	if fade > 0:
-		out.append("每次比上次轻 %s" % A.pct(fade))
+		out.append("每放一次块，以后的块少原来的 %s，最低到四成" % A.pct(fade))   # 按次数线性减、算开场那块（第三轮审查 36）
 	return "，".join(out)
 
 
@@ -350,7 +350,7 @@ static func _split_long(rows: Array) -> bool:
 			for shape in ["方块", "圆球", "泥巴"]:
 				rest[0] = rest[0].replace("，%s再重" % shape, "，这个%s再重" % shape)
 		rows.insert(i + 1, {"when": "", "trig": "", "lead": lead, "conds": PackedStringArray(), "acts": rest,
-			"limits": PackedStringArray(r["limits"]), "mod": []})   # 「每场一次」这类管整口的，拆出去的那句也写（第三轮审查 17）
+			"limits": PackedStringArray(r["limits"]), "mod": (r["mod"] as Array).duplicate()})   # 「每场一次」这类管整口的，拆出去的那句也写（第三轮审查 17）
 		return true
 	return false
 
@@ -374,7 +374,7 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 ## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。一条里并了两句的，按最长那句算。
 static func core_len(t: String) -> int:
 	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true)
-	bare = RegEx.create_from_string("，(最高 [0-9.]+%?( 重| 秒| 桶)?|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
+	bare = RegEx.create_from_string("，(最高(多算|少算)? [0-9.]+%?( 重| 秒| 桶)?|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
 	bare = bare.replace(" ", "")
 	var most := 0
 	for part in bare.split("。", false):

@@ -231,7 +231,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var per_pre := ""                                 # 按秒折好的：句首「每被快进 1 秒，」
 	var money_limits := PackedStringArray()          # 实算卡：金币那句自己的括号（现在 +6）
 	if not has_per and live.has("per_now") and act["per"] in MONEY_PER:   # 实算卡：主句写现在的数，「每有 1 金币……」照留
-		var got := _per(act, {}, u, n)
+		var got := _per(act, live, u, n)
 		tail = got.get("tail", "")
 		inline = bool(got.get("inline", false))
 		money_limits.append_array(got.get("limits", PackedStringArray()))
