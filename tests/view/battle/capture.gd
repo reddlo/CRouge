@@ -40,6 +40,8 @@ func _run() -> void:
 		"wood": await _wood()
 		"wide": await _wide()
 		"sweep": await _sweep()
+		"sweep-a": await _sweep(0,2)
+		"sweep-b": await _sweep(1,2)
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -277,7 +279,7 @@ func _events() -> void:
 			await _moment("%02d-%s-%s-%03d" % [seen.size(),tag,label,i],i,phase)
 	print("动作 ",seen.keys())
 
-func _sweep() -> void:
+func _sweep(start: int = 0,stride: int = 1) -> void:
 	var drawn := 0
 	var cases := ["extra","planks"]
 	for n: int in range(1,11):
@@ -285,8 +287,8 @@ func _sweep() -> void:
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if path.ends_with(".json"):
 			cases.append(path.get_basename())
-	for label: String in cases:
-		_start(label)
+	for k: int in range(start,cases.size(),stride):
+		_start(cases[k])
 		var table := view.replay.score
 		for i: int in table.steps:
 			var e: Dictionary = table.events[i]
