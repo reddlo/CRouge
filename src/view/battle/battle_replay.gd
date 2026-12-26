@@ -5,6 +5,7 @@ extends RefCounted
 const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
+const Phrase := preload("res://src/rules/phrase.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -170,11 +171,24 @@ func _collect(side: int, placed: Dictionary, values: Dictionary) -> void:
 	for live: Dictionary in Live.side_cards(line,options.get("catalog")):
 		if live.has("error"):
 			return  # 旧回放可能依赖已经下架的物品，仍能按原卡和日志画。
+		if side == 1:
+			live = _mirrored(live)   # 对方架子画成镜像：它的卡左右对调着写（战前那页同向画，不走这里）
 		if live.plank:
 			k += 1
 			values["%d:板%d" % [side,k]] = live
 		else:
 			values["%d:%d" % [side,int(live.cell)]] = live
+
+static func _mirrored(live: Dictionary) -> Dictionary:
+	var out: Dictionary = live.duplicate(true)
+	for line: Dictionary in out.get("lines",[]):
+		for k: String in ["on","do","to","limit"]:
+			if line.has(k):
+				line[k] = Phrase.mirror_lr(str(line[k]))
+	for row: Variant in out.get("says",[]):
+		if row is Dictionary:
+			row["text"] = Phrase.mirror_lr(str(row.get("text","")))
+	return out
 
 func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Dictionary,
 		table: Dictionary, live: Dictionary) -> void:
@@ -197,6 +211,8 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 		"cells":int(actor.cells), "side":int(actor.side)}, true)
 	if live:
 		card["lines"] = live.lines
+		if live.has("says"):
+			card["says"] = live.says   # 卡面先读 says：不换的话战斗里写的是静态数，不是实算的
 		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)
 	cards[e.s] = card
@@ -461,33 +477,31 @@ func factor(key: String) -> String:
 
 func lever_title(key: String, up: bool) -> String:
 	var seg := int(key[2])
-	var prefix := ("我方" if key[0]=="0" else "对方")+str(SEGMENTS[seg])
+	# 主人 12-27：「内侧倍数 +1」，哪一方看牌子颜色
+	var prefix := str(SEGMENTS[seg])
 	var step := 1 if up else -1
-	var dest := seg+step
 	var multiplier := arm_at(key)+step
-	if dest in [1,2,3] and arm_at(key.left(2)+str(dest))==multiplier:
-		return prefix+"当成"+str(SEGMENTS[dest])+"计算"
 	if multiplier==0:
 		return prefix+"不算总重"
-	return prefix+"按"+count_word(multiplier)+"倍算"
+	return "%s倍数 %+d" % [prefix,step]
 
 func lever_note(key: String, tick: float) -> Dictionary:
 	var up := key.ends_with("1")
 	var player := int(key[0])
 	var until := int(state.arms[key].until)
 	var left := maxf(0,until-tick)
-	var time := "整场" if left>600 or not until else "%.1f秒" % (left/10.0)
+	var time := "整场" if left>600 or not until else "%.1f 秒" % (left/10.0)
 	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time}
 
-const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气"}
+const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气泡"}
 
 ## 落块和卡面同一种说法：「落软泥 63 → 近段 ×1，压力+63」。倍数和压力都取日志差值。
 ## 15：「放了一团重 63 的泥巴」是主句；「内侧 ×1，总重 +63」是后面小一号的那句，用「｜」隔开。
-const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球","软":"一团重 %d 的泥巴","气":"一个重 %d 的气泡"}
+const PUT_WORDS := {"方":"一个 %d 重的方块","圆":"一个 %d 重的圆球","软":"一团 %d 重的泥巴","气":"一个 %d 重的气泡"}
 const SIDE_WORDS := ["","内侧","中间","外侧"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块重 %d 的"+str(e.o[4]))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块 %d 重的"+str(e.o[4]))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)

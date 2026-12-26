@@ -187,7 +187,7 @@ static func draw_levers(c: Control, f: Frame) -> void:
 		var color := Cut.team(note.side)
 		Cut.poly(c,[-105,0,105,-4,102,66,-103,65],color)
 		Cut.text(c,note.title,Rect2(-100,0,200,33),Cut.px(25),Cut.PAPER)
-		var caption := "%s得利　%s" % [Cut.who(note.side),note.time]
+		var caption: String = "整场" if note.time == "整场" else "还有 "+str(note.time)
 		Cut.text(c,caption,Rect2(-100,31,200,33),Cut.px(24),Cut.PAPER)
 		Cut.place(c,Vector2.ZERO)
 
