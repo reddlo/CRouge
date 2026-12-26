@@ -192,6 +192,12 @@ static func _place_ok(ref: String, x: Dictionary) -> bool:
 		return ref[2] == "板" and ref.substr(3).is_valid_int() and int(x.get("seg",0)) in [1,2,3]
 	return ref.length() == 3 and int(ref[2]) > 0 and int(x.cells) in [1,2,3] and int(ref[2])+int(x.cells)<=10
 
+## 试玩四（乙 0810）：规则内部的「没生效」原因，玩家用不上，画面上不说。
+const QUIET_WHY := ["两秒","同链","找不到动手的物品","没有能做的事"]
+
+static func quiet_miss(e: Dictionary) -> bool:
+	return e.k == "没成" and str(e.get("x",{}).get("why","")) in QUIET_WHY
+
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
 		"1","2","3"] and pile[3] == "/" and pile[4] in ["方","圆","软","气"]
@@ -203,6 +209,8 @@ func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
+		if kind == "崩" and int(events[i].n) == 0:
+			span = lerpf(0.7,1.1,maxf(strength,0))   # 最后一根：停够看清板子翻过来
 		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:
 			span = lerpf(0.21,0.54,maxf(strength,0))
 		# 极密连锁时，只收紧动作间的空隙及收尾。保留每次响、下落和板子的完整回弹。

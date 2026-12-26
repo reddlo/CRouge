@@ -228,8 +228,8 @@ def make_case(k, seed, featured=None):
     if featured and featured not in SYNTH_BY_ID:   # 补覆盖：两边各塞一件用到冷门零件的
         ga = _feature(ga, featured, day, catalog)
         gb = _feature(gb, rng.choice(ids), day, catalog)
-    if featured in SYNTH_BY_ID:                # 现拼的小件：换掉我这边一件一格的
-        ga = _feature(ga, "blank1", day, catalog)
+    if featured in SYNTH_BY_ID:                # 现拼的小件：换掉我这边一件同样格数的白板（按格数让位，不撞格）
+        ga = _feature(ga, f"blank{SYNTH_BY_ID[featured]['cells']}", day, catalog)
     a, b = (L.to_side(g, day, rules, catalog) for g in (ga, gb))
     if featured in SYNTH_BY_ID:
         a = _with_synth(a, SYNTH_BY_ID[featured])
@@ -246,7 +246,7 @@ def make_case(k, seed, featured=None):
 def _with_synth(side, d):
     items = list(side["items"])
     for k, p in enumerate(items):
-        if p["id"] == "blank1":
+        if p["id"] == f"blank{d['cells']}":
             items[k] = {**p, "id": d["id"], "def": d}
             break
     return {**side, "items": items}

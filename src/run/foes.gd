@@ -253,7 +253,31 @@ static func foe_cells(day: int) -> int:
 const HEFT_CN := {"轻": "简单", "差不多": "普通", "沉": "困难"}
 
 
-static func wild_weight(state: Dictionary, w: Dictionary) -> String:
+## foe 给了（map 摆出来的那一排）时再比等级（17 第二节 6）：对面平均等级比我方高一整级写困难，高一点至少写普通。
+## 理由：高一级重量约乘 1.8，模拟台 heft 是按会摆的玩家量的，落后一级的玩家照「简单」去打会输。
+static func wild_weight(state: Dictionary, w: Dictionary, foe: Dictionary = {}) -> String:
+	var base := _heft_word(state, w)
+	if foe.is_empty():
+		return base
+	var mine: Array = state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false)))
+	var gap := _avg_tier(foe.get("items", [])) - _avg_tier(mine)
+	if gap >= 1.0:
+		return "困难"
+	if gap > 0.0 and (base == "" or base == "简单"):
+		return "普通"
+	return base
+
+
+static func _avg_tier(items: Array) -> float:
+	if items.is_empty():
+		return 0.0
+	var sum := 0
+	for u in items:
+		sum += int(u.get("tier", 0))
+	return float(sum) / items.size()
+
+
+static func _heft_word(state: Dictionary, w: Dictionary) -> String:
 	var heft: Variant = w.get("heft", {})
 	if not heft is Dictionary or heft.is_empty():
 		return ""

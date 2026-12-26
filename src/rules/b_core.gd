@@ -5,11 +5,29 @@ extends "res://src/rules/b_parts.gd"
 var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
 
 
+## 两边压力一样大时谁先手：比两边架子（名字、等级、格号）排成的字，小的先。只看架子不看哪一边，左右对调结果一样。
+var _tie := -1
+
+
+func _tie_first() -> int:
+	if _tie < 0:
+		var keys: Array = []
+		for side in 2:
+			var parts := PackedStringArray()
+			for u in units[side]:
+				var uu: T.Unit = u
+				parts.append("%s/%d/%d" % [uu.c.name, uu.c.tier, uu.cell])
+			keys.append(",".join(parts))
+		_tie = 1 if str(keys[1]) < str(keys[0]) else 0
+	return _tie
+
+
 func run_all() -> void:
 	opening()
 	while winner == NO_WIN:
 		t += 1
-		first = 1 if board.diff() > 0 else 0
+		var d0 := board.diff()
+		first = 1 if d0 > 0 else (0 if d0 < 0 else _tie_first())
 		if t > next_due:                           # 有状态到点才走第 1 步
 			step_expire()
 		if t + shift >= rise_start or rise != 0:
@@ -216,9 +234,11 @@ func _count() -> void:
 		if side >= 0:
 			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100})
 		touching = side
-		streak = 0
-		called = 0
+		called = banked[side] if side >= 0 else 0      # 从锁住的桶数接着装，没满的那一截丢了
+		streak = called * side_ticks[side] if side >= 0 else 0
 	if side < 0 or t <= count_from:
+		return
+	if t < dry_until[side]:                          # 装不进水：沾着也不涨
 		return
 	if streak == 0 and not free_used[side] and free_call[side]:
 		streak = free_call[side]               # 头一回计数免掉几拍
@@ -226,6 +246,7 @@ func _count() -> void:
 	streak += 1
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
+		banked[side] = called               # 装满就锁住
 		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
 		if called >= need[side]:
 			winner = side
@@ -254,12 +275,19 @@ func _close_check() -> void:
 	if nails and t >= nail_deadline:
 		winner = 1
 		reason = "钉子没崩完"
-	elif t >= end_tick:
+	elif t >= end_tick:                              # 雨停：水多的一方赢，一样多看板子
+		var w0 := water_of(0) * side_ticks[1]
+		var w1 := water_of(1) * side_ticks[0]
 		var d := board.diff()
-		winner = 0 if d > 0 else (1 if d < 0 else -1)
+		winner = 0 if w0 > w1 else (1 if w1 > w0 else (0 if d > 0 else (1 if d < 0 else -1)))
 		reason = "雨停"
 	if winner != NO_WIN:
 		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
+
+
+## 这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。
+func water_of(side: int) -> int:
+	return streak if touching == side else banked[side] * side_ticks[side]
 
 
 # ================= 连锁 =================

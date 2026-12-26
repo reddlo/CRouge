@@ -22,9 +22,9 @@ static func hints(s: Dictionary, foe: Dictionary) -> Array:
 	if first < 99:
 		out.append("它大约第 %d 秒第一次触发" % first)
 	if rounds >= 2:
-		out.append("它有%s件会放圆球" % RunEvents.count_words(rounds))
+		out.append("它有%s件会放圆球" % RunWords.qty(rounds))
 	elif soft >= 2:
-		out.append("它有%s件会放泥巴" % RunEvents.count_words(soft))
+		out.append("它有%s件会放泥巴" % RunWords.qty(soft))
 	var outer := RunShelf.outermost(s)
 	if rounds >= 2 and not outer.is_empty() and not str(RunData.item(str(outer["id"])).get("tags", "")).contains("沿"):
 		out.append("你最外面的物品没有挡板")

@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晾衣杆在你架子前飘着看，一看见圆的物品，就往下坠一点。",
+  "stage": "晾衣杆看你架上有圆的物品，想要一件挂在杆头压风。",
   "bind": {
     "ball": {
       "pick": "choose",
