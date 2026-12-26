@@ -58,6 +58,7 @@ func _run() -> void:
 	await _pause()
 	_drag_volumes()
 	await _effects()
+	_short_click()
 	_count_priority()
 	await _resume()
 	_speed(b)
@@ -124,7 +125,7 @@ func _pause() -> void:
 	check(not music.stream_paused and not rain.stream_paused, "暂停时音乐和雨仍续播")
 	check(audio._beds[1].stream_paused and audio._beds[2].stream_paused, "板子冻结")
 	check(rain.get_playback_position() > before + .1, "雨声播放位置前进")
-	check(ratios.x > 0. and ratios.x < .8 and ratios.y > 0. and ratios.y < .8, "两轨压低")
+	check(ratios.is_equal_approx(Vector2(.4, .4)), "音乐与雨都压到四成")
 	check(rain.pitch_scale == 1. and music.pitch_scale == 1., "保留原音调")
 	check(not audio._mix.last_take.has("square"), "启动和刚进设置不播样音")
 
@@ -152,6 +153,10 @@ func _drag_volumes() -> void:
 	settings.back()
 	sound._process(.016)
 	check(audio._mix.volume.sfx == 1., "取消恢复音效")
+	_drag("master", 12)
+	settings._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	sound._process(.016)
+	check(audio._mix.volume.master == 1. and prefs.master == 100, "窗口失焦也能撤销预览")
 
 
 func _effects() -> void:
@@ -195,6 +200,24 @@ func _effects() -> void:
 	var music: float = _peak()
 	print("暂停音乐单轨峰值 dBFS ", music)
 	check(music > -65., "音乐轨独立可听")
+
+
+func _short_click() -> void:
+	var last: int = audio._mix.last_take.square
+	settings.focus_id = "sfx"
+	settings.pointer = Vector2(84. + 6.5 * 61., 0.)
+	settings.click(true)
+	settings.click(false)
+	check(prefs.sfx == 61 and last != audio._mix.last_take.square, "同帧点按也有样音")
+	last = audio._mix.last_take.square
+	_drag("master", 0)
+	settings.click(false)
+	_drag("sfx", 70)
+	settings.click(false)
+	_drag("master", 100)
+	settings.click(false)
+	sound._process(.016)
+	check(last == audio._mix.last_take.square, "总静音时不播样音，恢复时也不补")
 
 
 func _count_priority() -> void:
