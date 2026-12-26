@@ -357,6 +357,73 @@ def check_opening(story, rep, load):
         gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns)
 
 
+_CN = "零一二三四五六七八九"
+
+
+def _cn(n):
+    """0..99 的中文，返回可接受的几种写法（二和两都认）。"""
+    if n < 10:
+        s = _CN[n]
+    else:
+        tens, ones = divmod(n, 10)
+        s = ("" if tens == 1 else _CN[tens]) + "十" + (_CN[ones] if ones else "")
+    out = {s}
+    if s.startswith("二"):
+        out.add("两" + s[1:])
+    return out
+
+
+def _say(v, unit):
+    """规则里的数按单位换成词表的说法，返回几种都算对的写法。"""
+    if unit == "数":
+        return _cn(v)
+    if unit == "倍":
+        return {c + "倍" for c in _cn(v)}
+    if unit == "秒":
+        return _cn(v // 10) if v % 10 == 0 else set()
+    if unit in ("成", "倍百", "多出"):
+        if unit == "倍百":
+            whole, rest = divmod(v, 100)
+            return {c + "倍" + ("半" if rest == 50 else "") for c in _cn(whole)} if rest in (0, 50) else set()
+        if unit == "多出" and v in (50, 100):
+            return {"一半"} if v == 50 else {"一倍"}
+        whole, rest = divmod(v, 10)
+        if rest not in (0, 5):
+            return set()
+        if whole == 0:
+            return {"半成"}
+        return {c + "成" + ("半" if rest else "") for c in _cn(whole)}
+    return set()
+
+
+def _rule_value(rules, key, unit):
+    if "/" in key:
+        a, b = (_rule_value(rules, k, "") for k in key.split("/"))
+        if a is None or not b:
+            return None
+        return a * 100 // b - (100 if unit == "多出" else 0)
+    name, _, idx = key.partition(".")
+    v = rules.get(name)
+    if idx and isinstance(v, list):
+        i = int(idx)
+        v = v[i] if -len(v) <= i < len(v) else None
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def check_term_numbers(terms, rules, rep):
+    """词表带数的条目写 rules:[[规则键, 单位]]，数从 data/rules.json 取，换成说法后要在 text 里。"""
+    for k, v in terms.items():
+        for key, unit in v.get("rules", []):
+            val = _rule_value(rules, key, unit)
+            if val is None:
+                rep.errs.append(f"terms.{k}: data/rules.json 里没有 {key}")
+                continue
+            says = _say(val, unit)
+            if not any(s in v.get("text", "") for s in says):
+                want = "、".join(sorted(says)) or f"{val}（{unit}说不出）"
+                rep.errs.append(f"terms.{k}: 规则 {key}={val}，词表该写「{want}」：{v.get('text')}")
+
+
 def check_terms(story, rep, load):
     """词表：一词一句，16 字以内，带数的照规则写；glossary 的键都要有。"""
     p = os.path.join(story, "terms.json")
@@ -371,6 +438,8 @@ def check_terms(story, rep, load):
         if len(gate.sentences(t)) > 1:
             rep.errs.append(f"terms.{k}: 只许一句：{t}")
         gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
+    rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
+    check_term_numbers(terms, rules, rep)
     g = load(os.path.join(story, "glossary.json"), rep) or {}
     for k in g.get("terms", {}):
         if k not in terms:

@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single"]:
 		call(f)
 
 
@@ -446,3 +446,24 @@ func _again_once(sc: Dictionary, i: int, wired: bool) -> String:
 		if t.strip_edges() == "" or shown.contains("<null>") or (wired and shown.contains("{")):
 			return "有空词「%s」" % t
 	return ""
+
+
+## 卡面走引擎 single_card：同一件在背囊里的卡和单独摆一格建出来的，lines 一字不差（肚子、凹痕都算进数）。
+func c0_bag_card_is_single() -> void:
+	var s := RunFlow.new_run(101, "plain", 0, {"runs": 3})
+	s["day"] = 4
+	var host := RunShelf.new_item(s, "hulupiao", 1)
+	host["inner"] = {"uid": 77, "id": "gundan", "tier": 1, "cell": 0}
+	host["dents"] = ["men"]
+	host["cell"] = 0
+	s["bag"] = [host]
+	var v := RunFlow.view(s)
+	var bag_cards: Array = v["bag"]["items"]
+	ok(not bag_cards.is_empty(), "卡面 背囊里有那件")
+	if bag_cards.is_empty():
+		return
+	var built := Assemble.build(host, {}, SysData.db())
+	var want := PhraseLive.single_card(built["bi"], RunCards.side_of(s))
+	ok(JSON.stringify(bag_cards[0]["lines"]) == JSON.stringify(want["lines"]), "卡面 背囊里的卡和单独摆一格一字不差")
+	var good := RunCards.card({"uid": 0, "id": "menkan", "tier": 2})
+	ok(JSON.stringify(good["lines"]) == JSON.stringify(PhraseLive.single_card({"id": "menkan", "tier": 2})["lines"]), "卡面 摊上的货走同一个出口")

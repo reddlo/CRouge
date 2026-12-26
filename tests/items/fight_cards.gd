@@ -195,6 +195,15 @@ static func _probes(db: Dictionary) -> Array:
 					inward += 1
 	if inward == 0:
 		bad.append("香蕉皮厚档一次也没把对面中段往里推")
+	# 拖网实档：只把梢段的拖下水，不往梢段送；兜回来的落在我近段
+	for line in LINES:
+		var got := _log_of(db, mid, FOE_SLOW, {"id": "tuowang", "tier": 2}, line)
+		for e in _by_hero(got, "移"):
+			if str(e["x"].get("to", "")).begins_with("1/3/"):
+				bad.append("拖网实档把对面的块送到了梢段：%s" % [e])
+		for e in _by_hero(got, "落"):
+			if not str(e["o"]).begins_with("0/1/"):
+				bad.append("拖网实档兜回来的没落在我近段：%s" % [e])
 	# 铁环沉档：钉的数随晚数涨
 	var nail := []
 	for nights in [0, 3]:
