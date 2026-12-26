@@ -8,9 +8,11 @@ var current_key: String
 var page: int
 var shown: Array
 var error: String
+var arms: Array
 
 func reset(data: Dictionary, callback: Callable) -> void:
 	query = data.get("preview",callback) if data.get("preview",callback) is Callable else callback
+	arms = data.get("top",{}).get("arms",data.get("shelf",{}).get("arms",[1,2,3]))
 	results.clear()
 	current_key = ""
 	page = 0
@@ -25,9 +27,30 @@ static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
 			out[k] = effect[k]
 	return out
 
-static func row(cards: Array, live: Array) -> Array:
-	if live.is_empty():
-		return cards
+## 用架子的同一组段签替换「正下方」。骑缝显示两段，绝不在界面拆分落块数。
+static func under(card: Dictionary, at: int, marks: Array) -> Dictionary:
+	if at < 1 or card.is_empty() or not card.has("cells"):
+		return card
+	var left: int = at-1+floori((int(card.cells)-1)*0.5)
+	var right: int = at-1+ceili((int(card.cells)-1)*0.5)
+	var label: String = ""
+	for i: int in mini(3,marks.size()):
+		if left >= (i+1)*3 or right < i*3:
+			continue
+		if label != "":
+			label += "、"
+		label += ["近段","中段","梢段"][i]+" ×%d" % marks[i]
+	var out: Dictionary = card.duplicate()
+	var rows: Array = card.get("lines",[]).duplicate()
+	for i: int in rows.size():
+		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["正下方","正下方那段"]:
+			var line: Dictionary = rows[i].duplicate()
+			line.to = label
+			rows[i] = line
+	out.lines = rows
+	return out
+
+static func row(cards: Array, live: Array, marks: Array = [1,2,3]) -> Array:
 	var out: Array = []
 	for old: Dictionary in cards:
 		var card: Dictionary = old
@@ -35,7 +58,7 @@ static func row(cards: Array, live: Array) -> Array:
 			if not effect.get("plank",false) and effect.get("cell",-1) == old.get("cell",0) and effect.get("id","") == old.get("id",""):
 				card = with_lines(old,effect)
 				break
-		out.append(card)
+		out.append(under(card,int(card.cell),marks))
 	return out
 
 func request(action: Dictionary) -> Dictionary:
@@ -132,7 +155,8 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 	var after: Variant = entry.get("after",card)
 	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
 	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
-	return [from,to]
+	var cell: int = int(entry.get("cell",card.get("cell",0)))
+	return [under(from,cell,arms),under(to,cell,arms)]
 
 func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
 	var shows: Array[Dictionary] = cards_for(owner,owners,s.view.get("shelf",{}).get("planks",[]))

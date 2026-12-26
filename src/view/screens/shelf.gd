@@ -39,12 +39,12 @@ func hints(s: Screen) -> void:
 
 func setup(view: Dictionary) -> void:
 	shelf = view.get("shelf",{}).duplicate()
-	shelf.items = preload("res://src/view/screens/live_cards.gd").row(shelf.get("items",[]),shelf.get("live",[]))
+	arms = view.get("top",{}).get("arms",shelf.get("arms",[1,2,3]))
+	shelf.items = preload("res://src/view/screens/live_cards.gd").row(shelf.get("items",[]),shelf.get("live",[]),arms)
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
 	# 板始终有三段。架还没接到梢段时给板的梢头留位置，不画没开放的格。
 	pitch = (SPAN if count > 6 else 900.0)/maxi(5,count)
-	arms = shelf.get("arms",view.get("top",{}).get("arms",[1,2,3]))
 	capacity = int(bag.get("cells",0))
 	slots.clear()
 	owners = shelf.get("items",[])+bag.get("items",[])
@@ -168,12 +168,31 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		s.slab(rect.grow(-2),s.GREEN)
 	elif s.focus_id == id:
 		s.slab(rect.grow(-2),s.GREEN)
+	var labeled: bool = false
+	for quest: Dictionary in s.quests:
+		if int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
+			labeled = true
+			art.size.y -= 79
+			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
+			break
 	s.item(card,art,false,820 if hook else -1)
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
-	if not s.common.available() and card.get("belly",{}).get("kind","空") != "空":
+	if not s.common.available() and not labeled and card.get("belly",{}).get("kind","空") != "空":
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
+
+func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
+	var name: String = str(quest.want)
+	var left: int = int(quest.get("nights_left",-1))
+	var due: String = "不限时" if left < 0 else ("今交" if left == 0 else "剩%d晚" % left)
+	s.slab(area,s.INK,-2)
+	if (name.length()+1)*(30 if s.large else 24) <= area.size.x:
+		name = "给"+name
+	else:
+		s.shape([-12,-12,12,-12,0,1],s.INK,Vector2(area.get_center().x,area.position.y+1))
+	s.words(Rect2(area.position,Vector2(area.size.x,38)),name,25,s.PAPER,false,1)
+	s.words(Rect2(area.position+Vector2(0,37),Vector2(area.size.x,38)),due,24,s.WATER,false,1)
 
 func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.layer = 3
@@ -191,6 +210,10 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
 		msg = "收进背囊"
+	elif dest.get("id","") == "sell":
+		msg = "交给摊主"
+	elif dest.get("id","") == "take_out":
+		msg = "取出肚里那件"
 	if s.message != "":
 		msg = s.message
 	s.words(Rect2(45,686,660,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)

@@ -43,6 +43,8 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n.begins_with("real-"):
+		return load("res://tests/view/screens/real.gd").call("page",n)
 	if n.begins_with("actual") or n.begins_with("diff-"):
 		return live_data(n)
 	if n in ["leverage","seam","arms","trick"]:
@@ -86,7 +88,7 @@ static func data(n: String) -> Dictionary:
 	return variant(n)
 
 static func live_data(n: String) -> Dictionary:
-	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-lining":"dao","diff-mouth":"swap","diff-twin":"dents"}.get(n,"nest")
+	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-good-full":"shop-long","diff-lining":"dao","diff-mouth":"swap","diff-twin":"dents"}.get(n,"nest")
 	var v: Dictionary = data("rack" if n.begins_with("actual") else base)
 	var c: Dictionary = v.shelf.items[0]
 	v.shelf.live = [{"id":c.id,"cell":c.cell,"lines":[effect("落圆 137")],"n":137,"plank":false}]
@@ -117,7 +119,9 @@ static func test_preview(action: Dictionary, n: String) -> Dictionary:
 	elif action["do"] == "move":
 		entries = [{"cell":action.cell,"id":"gundan","now":null,"after":{"n":182,"lines":after}}]
 	var drops: Array = ["歪嘴"] if action.get("slot") == "mouth" else []
-	return {"ok":true,"error":"","cards":entries,"money":9 if action["do"] == "swap_part" else 10,"drops":drops}
+	var balance: int = {"diff-good":3,"diff-sale":12,"diff-merge":37,"diff-twin":37,
+		"diff-swap":9,"diff-mouth":9,"diff-lining":9}.get(n,10)
+	return {"ok":true,"error":"","cards":entries,"money":balance,"drops":drops}
 
 static func leverage(n: String) -> Dictionary:
 	var money: Dictionary = data("rack-past" if n == "arms" else ("rack" if n == "trick" else "shop"))
@@ -348,6 +352,8 @@ static func other_paths(view: Dictionary) -> void:
 		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"压一场，%d 块" % fight.money}
 
 static func actions(n: String) -> Array:
+	if n.begins_with("real-"):
+		return load("res://tests/view/screens/real.gd").get("steps")
 	match n:
 		"actual":
 			return ["@own1"]
@@ -375,6 +381,10 @@ static func actions(n: String) -> Array:
 			return ["own1","own3"]
 		"diff-next":
 			return ["own1","own3","change_next"]
+	return other_actions(n)
+
+static func other_actions(n: String) -> Array:
+	match n:
 		"seam":
 			return ["good4","@cell3"]
 		"aim":

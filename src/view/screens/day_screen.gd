@@ -95,7 +95,8 @@ func header() -> void:
 		life(Vector2(828+60*i,19),i < lost)
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
-	var r := Rect2(1063,9,673,76)
+	var r := Rect2(1063,9,673 if quests.is_empty() else 452,76)
+	quest_tab(Rect2(1535,12,203,69))
 	slab(r,PAPER,-3)
 	words(r.grow(-4),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
 	target("tonight",r)
@@ -226,7 +227,7 @@ func preview(foe: Dictionary) -> void:
 	if cards.is_empty():
 		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
 	else:
-		row(Live.row(cards,foe.get("live",[])),Rect2(322,423,1276,242))
+		row(Live.row(cards,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(322,423,1276,242))
 	button("back",Rect2(774,718,371,92),"回去",{},true)
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
@@ -334,6 +335,10 @@ func compare_panel() -> void:
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
 			button("dent%d" % i,Rect2(119+282*i,713,267,72),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+	elif merging and host.get("star") is Dictionary:
+		var star: Dictionary = host.star
+		var label_text: String = "★  %s档起   %s" % [TIERS[int(star.tier)],star.text]
+		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
 	elif not answer.get("drops",[]).is_empty():
 		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)
 	if why != "":
