@@ -63,7 +63,7 @@ static func texture(path: String) -> Texture2D:
 		return null
 	return ImageTexture.create_from_image(image)
 
-func paint(c: Control, margin: Vector2, ink: float) -> void:
+func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return
 	if not cache.has(key):
@@ -78,7 +78,21 @@ func paint(c: Control, margin: Vector2, ink: float) -> void:
 	var water_y: float = lerpf(meta.water_dy[0],meta.water_dy[1],depth)*0.5
 	draw_layer(c,cache[key][0],Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
 	draw_layer(c,cache[key][1],Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
-	draw_layer(c,cache[key][2],Rect2(0,0,1920,1080),margin,ink)
+	if fixed:
+		draw_layer(c,cache[key][2],Rect2(0,0,1920,1080),margin,ink)
+
+# 路口把该处的岸、摊或屋子安在远处那块板上，跟近处的人错开。
+func landmark(c: Control, pos: Vector2) -> bool:
+	if key == "" or not cache.has(key):
+		return false
+	var crop: Rect2 = {
+		"shuikou":Rect2(0,0,1179,1041), "dangzhong":Rect2(0,165,744,681),
+		"fengkoujia":Rect2(0,106,1131,965), "shaichang":Rect2(0,99,1233,953),
+		"banfeng":Rect2(0,0,1180,825)
+	}.get(key.trim_suffix("-late"),Rect2(0,0,1110,999))
+	var span: Vector2 = crop.size*minf(341/crop.size.x,271/crop.size.y)
+	c.draw_texture_rect_region(cache[key][2],Rect2(pos-Vector2(0,span.y),span),Rect2(crop.position*2,crop.size*2))
+	return true
 
 func draw_layer(c: Control, tex: Texture2D, r: Rect2, margin: Vector2, alpha: float) -> void:
 	if tex == null:
