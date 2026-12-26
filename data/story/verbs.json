@@ -81,7 +81,7 @@
       "args": "{quest:编号, into:$x|pick}",
       "settle": "托付进肚：state.quests 加一条 {id, uid, since:今天, due:今天+托付天数}，物品 quest 写上编号。into 为 pick 时只列肚空着的",
       "from": "state.quests",
-      "label": "（接下委托「{quest}」，放进{x}里）"
+      "label": "（接下委托「{quest}」：送给{to}，路上先装在你的一件大物品里）"
     },
     "quest_give": {
       "args": "编号",
