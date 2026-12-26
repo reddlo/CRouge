@@ -104,8 +104,7 @@ func exercise(id: String) -> void:
 		"action":action,"before":facts(game.shown),"history":r.history}
 	report[id] = snapshot
 	if action.is_empty():
-		verify(id == "trick" and game.shown.body.foe.trick != "","缺少真动作或招法 "+id)
-		snapshot.trick = game.shown.body.get("foe",{}).get("trick","")
+		check_opponent(id,page,snapshot)
 		await capture(id)
 		return
 	var callback: Callable = game.shown.preview
@@ -125,6 +124,27 @@ func exercise(id: String) -> void:
 	await click_zone(r.commit)
 	await verify_result(id,action,expected,snapshot)
 	print("MAIN ",id," ",action," ",before.money," → ",expected.state.money," ",expected.error)
+
+func check_opponent(id: String, page: Screen, snapshot: Dictionary) -> void:
+	var foe: Dictionary = game.shown.body.foe
+	verify(id in ["first","trick","ding","learner"] and foe.trick != "","缺少真动作或招法 "+id)
+	snapshot.trick = foe.trick
+	snapshot.opponent = foe.name
+	snapshot.goods = []
+	var copy: String = ""
+	for entry: Dictionary in page.audit:
+		copy += entry.text
+	verify(copy.contains(foe.trick),id+" 没在对手名下显示招数")
+	for item: Dictionary in foe.shelf:
+		verify(copy.contains(item.name),id+" 没写出对手的物品名 "+item.name)
+		snapshot.goods.append(item.name)
+	if id == "learner":
+		for item: Dictionary in game.shown.shelf.items+foe.shelf:
+			verify(item.get("flaw") == null,"没有教毛病时仍然给了图标 "+item.name)
+	if id == "ding":
+		verify(page.get("rack").arms == [2,2,2] and copy.contains("近段 ×2") and copy.contains("梢段 ×2"),"一身坑段签不对")
+	snapshot.passed = failures == 0
+	print("MAIN ",id," ",foe.name," ",foe.trick," ",snapshot.goods," ",page.get("rack").arms)
 
 func verify_result(id: String, action: Dictionary, expected: Dictionary, snapshot: Dictionary) -> void:
 	if expected.ok:
