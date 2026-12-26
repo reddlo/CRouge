@@ -3,7 +3,7 @@
 "high":{"cn":"板歪向对面时","short":"板歪向对面时"},
 "flat":{"cn":"板平时","short":"板平时"},
 "not_low":{"cn":"板没歪向我时","short":"板没歪向我时"},
-"out_empty":{"cn":"外侧空着时","short":"外侧空着时"},
+"out_empty":{"cn":"外侧没人时","short":"外侧没人时"},
 "belly_empty":{"cn":"肚里空着时","short":"肚里空着时"},
 "has_stash":{"cn":"肚里有货时","short":"肚里有货时"},
 "dumped":{"cn":"这一场倒过以后","short":"倒过以后"},
