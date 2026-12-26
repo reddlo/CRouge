@@ -2,7 +2,8 @@
 ## 每件每档：把它摆进随机阵容（左右邻居、对面全随机，钱、晚数、离水值也随机），打到它卡上每个口都真做过一次为止，
 ## 至多 TRIES 场。「做过」= 规则层给这个口记了一次（Unit.used），而且这一下引出了至少一件不是「没成」「到头」的事。
 ## 以口为单位：卡上一个口写一行，太长时拆成「随后」几行，算同一个口。肚里那件跟着的那行归套着的那件，不在这里查。
-## 一直没发生的，要在 tests/rules/never_fire.json 里写明为什么（物品 id → 第几个口 → 原因），否则不通过。
+## 随机没碰上的，要在 tests/rules/fire_fixed.json 里给一场能打出来的固定阵容（物品 id → 第几个口 → 阵容），
+## 拿这一档跑那场必须发生；没有、或固定阵容也打不出来的，不通过。
 extends RefCounted
 
 const T := preload("res://src/rules/types.gd")
@@ -12,20 +13,21 @@ const Core := preload("res://src/rules/b_core.gd")
 const IO := preload("res://src/rules/data_io.gd")
 
 const TRIES := 150
-const WHY_PATH := "res://tests/rules/never_fire.json"
+const FIXED_PATH := "res://tests/rules/fire_fixed.json"
 const QUIET := ["没成", "到头", "水", "应", "响", "压", "白流"]
 
 
 static func run() -> bool:
 	var cat: RefCounted = CatalogT.default_catalog()
-	var why: Dictionary = {}
-	if FileAccess.file_exists(WHY_PATH):
-		why = IO.load_json(WHY_PATH)
+	var fixed: Dictionary = {}
+	if FileAccess.file_exists(FIXED_PATH):
+		fixed = IO.load_json(FIXED_PATH)
 	var pool: Array = cat.items.keys()
 	pool.sort()
-	var never: Array = []
+	var bad: Array = []
 	var fights := 0
 	var checked := 0
+	var rescued := 0
 	for id in pool:
 		for tier in 4:
 			var c: T.Compiled = cat.get_c(id, tier)
@@ -35,20 +37,40 @@ static func run() -> bool:
 			var got := _try(cat, pool, id, tier, c)
 			fights += int(got["fights"])
 			for k in got["left"]:
-				never.append([id, tier, k, c.name, _ab_text(c.abils[k])])
-	var bad: Array = []
-	var explained := 0
-	for row in never:
-		var reason: String = str(why.get(row[0], {}).get(str(row[2]), ""))
-		if reason == "":
-			bad.append("%s（%s）档%d 第 %d 个口一场也没发生：%s" % [row[3], row[0], row[1], row[2], row[4]])
-		else:
-			explained += 1
+				var plan: Variant = fixed.get(id, {}).get(str(k), null) if fixed.get(id) is Dictionary else null
+				if plan is Dictionary and _fixed_fires(cat, plan, id, tier, k):
+					rescued += 1
+					continue
+				bad.append("%s（%s）档%d 第 %d 个口一场也没发生：%s" % [c.name, id, tier, k, _ab_text(c.abils[k])])
+	for id in fixed:                                    # 固定阵容本身四档都得打得出来
+		if id.begins_with("_"):
+			continue
+		for key in fixed[id]:
+			for tier in 4:
+				if not _fixed_fires(cat, fixed[id][key], id, tier, int(key)):
+					bad.append("%s 档%d 第 %s 个口：固定阵容打不出来了，要重搜" % [id, tier, key])
 	for line in bad.slice(0, 40):
 		print("    " + line)
-	print("  %d 件次、%d 场：没发生过的口 %d 个，写明原因的 %d 个，没写的 %d 个（原因在 %s）" % [
-		checked, fights, never.size(), explained, bad.size(), WHY_PATH])
+	print("  %d 件次、随机 %d 场：随机没碰上、靠固定阵容打出来的口 %d 个，一场也没发生的 %d 个（固定阵容在 %s）" % [
+		checked, fights, rescued, bad.size(), FIXED_PATH])
 	return bad.is_empty()
+
+
+## 固定阵容（物品 id → 第几个口 → {me, foe, line, cell}）：me 里第 cell 格那件换成这一档，打一场看这个口发生没有。
+static func _fixed_fires(cat: RefCounted, plan: Dictionary, id: String, tier: int, k: int) -> bool:
+	var me: Dictionary = plan["me"].duplicate(true)
+	for it in me["items"]:
+		if it["id"] == id and int(it["cell"]) == int(plan["cell"]):
+			it["tier"] = tier
+	var b := Core.new()
+	var err := Battle_.setup(b, IO.norm(me), IO.norm(plan["foe"]), {"line": int(plan.get("line", 100000)), "log": true}, cat)
+	var ok := false
+	if err == "":
+		b.run_all()
+		var u := _find(b, int(plan["cell"]))
+		ok = u != null and u.c.id == id and k < u.c.abils.size() and _happened(b, u, k)
+	b.release()
+	return ok
 
 
 ## 打到这件这一档的口全发生过，返回 {fights, left: 还没发生的口号}。
