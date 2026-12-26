@@ -19,7 +19,8 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
+	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -41,6 +42,8 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n.begins_with("actual") or n.begins_with("diff-"):
+		return live_data(n)
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
 	if n in ["event-aside","event-line"]:
@@ -80,6 +83,33 @@ static func data(n: String) -> Dictionary:
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
+
+static func live_data(n: String) -> Dictionary:
+	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-lining":"dao"}.get(n,"nest")
+	var v: Dictionary = data("rack" if n.begins_with("actual") else base)
+	var c: Dictionary = v.shelf.items[0]
+	v.shelf.live = [{"id":c.id,"cell":c.cell,"lines":[effect("落圆 137")],"n":137,"plank":false}]
+	if n.begins_with("actual"):
+		var foe: Dictionary = v.body.foe.shelf[0]
+		v.body.foe.live = [{"id":foe.id,"cell":foe.cell,"lines":[effect("落方 126")],"n":126,"plank":false}]
+	else:
+		v.preview = test_preview.bind(n)
+	return v
+
+static func effect(text: String) -> Dictionary:
+	return {"on":"接满","do":text,"to":"正下方那段","limit":""}
+
+static func test_preview(action: Dictionary, n: String) -> Dictionary:
+	if n == "diff-skip":
+		return {"ok":false,"error":"肚里攒着东西，装不下另一件。"}
+	var picked: Array = {"diff-merge":[0,"danzhu"],"diff-swap":[2,"gundan"],"diff-lining":[1,"menkan"]}.get(n,[3,"lengbandeng"])
+	var before: Array = [effect("落圆 137"),effect("灌水 10"),effect("顶气 13")]
+	var after: Array = [effect("落圆 182"),effect("灌水 10"),effect("顶气 16")]
+	var entries: Array = [{"id":picked[1],"cell":picked[0],"plank":false,"now":{"n":137,"lines":before},"after":{"n":182,"lines":after}}]
+	if n in ["diff-nest","diff-next"]:
+		entries.append({"cell":1,"id":"gundan","now":{"n":137,"lines":[before[0]]},"after":null})
+	var drops: Array = ["歪嘴"] if action.get("slot") == "mouth" else []
+	return {"ok":true,"error":"","cards":entries,"money":9 if action["do"] == "swap_part" else 10,"drops":drops}
 
 static func leverage(n: String) -> Dictionary:
 	var money: Dictionary = data("rack-past" if n == "arms" else ("rack" if n == "trick" else "shop"))
@@ -311,6 +341,20 @@ static func other_paths(view: Dictionary) -> void:
 
 static func actions(n: String) -> Array:
 	match n:
+		"actual":
+			return ["@own1"]
+		"actual-foe":
+			return ["@foe0"]
+		"diff-swap":
+			return ["service","swap","mouth","install"]
+		"diff-lining":
+			return ["spares","spare_prev"]
+		"diff-merge":
+			return ["own21","own22"]
+		"diff-nest","diff-skip":
+			return ["own1","own3"]
+		"diff-next":
+			return ["own1","own3","change_next"]
 		"seam":
 			return ["good4","@cell3"]
 		"aim":

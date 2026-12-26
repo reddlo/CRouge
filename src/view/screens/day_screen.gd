@@ -1,6 +1,9 @@
 extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
 
+const Live := preload("res://src/view/screens/live_cards.gd")
+var changes := Live.new()
+var preview_action: Callable
 var rack := Shelf.new()
 var world := preload("res://src/view/screens/scenery.gd").new()
 var pair: Array[Dictionary] = []
@@ -11,6 +14,7 @@ var speed: Vector2
 var tilt: float
 
 func reset_page() -> void:
+	changes.reset(view,preview_action)
 	rack.setup(view)
 	if view.phase in ["event","map","rack","wild"]:
 		world.setup(view,motion)
@@ -124,12 +128,12 @@ func activate(z: Dictionary) -> void:
 	match z.id:
 		"tonight":
 			open_panel("tonight")
-		"merge":
-			send({"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()})
+		"merge","nest":
+			send(pair_action())
+		"change_prev","change_next":
+			changes.turn(-1 if z.id == "change_prev" else 1)
 		"exchange":
 			send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
-		"nest":
-			send({"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)})
 		_:
 			if z.id.begins_with("dent"):
 				var dent: String = z.action.dent
@@ -223,7 +227,7 @@ func preview(foe: Dictionary) -> void:
 	if cards.is_empty():
 		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
 	else:
-		row(cards,Rect2(322,423,1276,242))
+		row(Live.row(cards,foe.get("live",[])),Rect2(322,423,1276,242))
 	button("back",Rect2(774,718,371,92),"回去",{},true)
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
@@ -244,27 +248,47 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		item(c,rect.grow(-8),false,area.position.y+17)
 		target(prefix+str(i),rect,{},"",c)
 
+func pair_action() -> Dictionary:
+	if overlay == "merge":
+		return {"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()}
+	return {"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)}
+
 func compare_panel() -> void:
-	slab(Rect2(262,113,1396,848),PAPER)
+	slab(Rect2(55,42,1810,1000),PAPER,-9)
 	var merging: bool = overlay == "merge"
-	words(Rect2(324,163,1272,90),"同名同档，合成一件？" if merging else "套进它肚里？",53,INK,true,1)
-	for i: int in 2:
-		item(pair[i],Rect2(456+602*i,272,405,248))
-		words(Rect2(427+602*i,530,461,61),pair[i].name,35,INK,true,1)
-	words(Rect2(882,311,156,132),"＋" if merging else "→",88,PLUM,true,1)
+	var action: Dictionary = pair_action()
+	var verb: String = "合起来" if merging else "套进去"
+	var label: String = "%s 和 %s 合一档？" % [pair[0].name,pair[1].name] if merging else "把%s套进%s？" % [pair[0].name,pair[1].name]
+	words(Rect2(113,73,1675,96),label,49,INK,true,1)
+	var answer: Dictionary = changes.request(action)
+	var host: Dictionary = pair[0] if merging else pair[1]
+	changes.select(answer,host,action)
+	var why: String = "" if answer.get("ok",true) else str(answer.error)
+	if answer.is_empty():
+		pair_images()
+	else:
+		changes.paint(self,host,rack.owners,182)
 	var dents: Array = pair[0].get("dents",[])+pair[1].get("dents",[])
 	if merging and not dents.is_empty():
-		words(Rect2(362,622,1220,58),"留下的凹痕，至多三道",28,PLUM,false,1)
+		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
-			button("dent%d" % i,Rect2(358+203*i,690,184,70),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+			button("dent%d" % i,Rect2(119+282*i,713,267,72),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+	elif not answer.get("drops",[]).is_empty():
+		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)
+	if why != "":
+		words(Rect2(130,787,1655,79),why,28,PLUM,false,1,2)
+	button("back",Rect2(135,874,460,100),"算了",{},why != "")
 	if can("move") and int(pair[1].cell) > 0:
-		button("back",Rect2(350,801,355,98),"算了")
-		button("exchange",Rect2(769,801,355,98),"互换位置")
-		button(overlay,Rect2(1188,801,355,98),"合起来" if merging else "套进去",{},true)
-	else:
-		button("back",Rect2(417,801,460,98),"算了")
-		button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
+		button("exchange",Rect2(736,874,453,100),"互换位置")
+	if why == "":
+		button(overlay,Rect2(1310,874,471,100),verb,action,true)
+
+func pair_images() -> void:
+	for i: int in 2:
+		item(pair[i],Rect2(456+602*i,228,405,294))
+		words(Rect2(427+602*i,532,461,68),pair[i].name,35,INK,true,1)
+	words(Rect2(882,311,156,132),"＋" if overlay == "merge" else "→",88,PLUM,true,1)
 
 func detail(c: Dictionary, area: Rect2) -> void:
 	if common.place(c,area,true,layer) != null:
