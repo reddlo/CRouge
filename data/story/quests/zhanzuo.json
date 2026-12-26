@@ -5,7 +5,6 @@
   "from": "晒两天",
   "to": "撑着",
   "days": 3,
-  "belly": "宿主正下方那段，对面的块滚不过来也推不进来",
   "dent": "隔着",
   "switch": [],
   "accept": [
@@ -35,5 +34,6 @@
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准"
 }

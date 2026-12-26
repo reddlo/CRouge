@@ -5,7 +5,6 @@
   "from": "一堆",
   "to": "浅浅",
   "days": 4,
-  "belly": "宿主的块分两次落，各一半",
   "dent": "急",
   "switch": [
     {
@@ -48,5 +47,6 @@
     "qingshui",
     "shengfan"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准"
 }

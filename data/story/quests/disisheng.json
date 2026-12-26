@@ -5,7 +5,6 @@
   "from": "垫子",
   "to": "没写",
   "days": 0,
-  "belly": "别人压你，要数四声",
   "dent": "抢声",
   "switch": [
     {
@@ -44,5 +43,6 @@
     "yiyejiao"
   ],
   "clue": [],
-  "note": "不限天，所以没有过期；交给谁，由你挑一位在场的。"
+  "note": "不限天，所以没有过期；交给谁，由你挑一位在场的。",
+  "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准"
 }

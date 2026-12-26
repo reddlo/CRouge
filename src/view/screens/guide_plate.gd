@@ -4,6 +4,7 @@ var pos: Vector2
 var arrow: Vector2
 var below: bool
 var side: bool
+var pointing_left: bool
 var caption: String
 
 func _ready() -> void:
@@ -18,7 +19,8 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 	pos.y = minf(r.end.y+22,948) if below else maxf(r.position.y-113,10)
 	side = id.begins_with("answer") or id == "next"
 	if side:
-		pos = Vector2(33,center.y-44)
+		pointing_left = center.x < 960
+		pos = Vector2(1200 if pointing_left else 33,center.y-44)
 	elif id.begins_with("own") or id.begins_with("cell"):
 		pos = Vector2(clampf(pos.x,171,621),732)
 		if center.x >= 1300:
@@ -29,9 +31,12 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 	elif id.begins_with("good"):
 		pos = Vector2(maxf(295,pos.x),103)
 		below = false
-	elif id.begins_with("plank"):
-		pos.y = 477
+	elif id.begins_with("plank") or id.begins_with("seg"):
+		pos.y = 658
 		below = true
+	elif id in ["service","spares"]:
+		pos = Vector2(1190,671)
+		below = id == "service"
 	elif id == "fight":
 		pos = Vector2(758,112)
 		below = false
@@ -51,7 +56,9 @@ func _draw() -> void:
 	layer = 4
 	slab(Rect2(pos,Vector2(686,86)))
 	slab(Rect2(pos+Vector2(8,7),Vector2(474,71)),LIVE,-2)
-	if side:
+	if side and pointing_left:
+		shape([8,24,-26,46,8,62],INK,pos)
+	elif side:
 		shape([677,24,712,46,678,62],INK,pos)
 	else:
 		shape([-14,0,21,0,0,-20 if below else 20],INK,arrow)

@@ -76,7 +76,7 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		if to != "" and state.get("cast", []).has(to) and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
 			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
-				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"])}}
+				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)

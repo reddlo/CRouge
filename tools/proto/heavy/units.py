@@ -14,7 +14,7 @@ class Unit:
         "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper",
         "no_leak", "backflow", "sieve", "pass_water", "lid_rain", "seat",
         "dry", "owe", "owe_out", "owed", "owe_shape", "leak_in", "quiet", "mute", "aloof", "bridge",
-        "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x")
+        "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x", "unlid_at")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -54,6 +54,7 @@ class Unit:
         self.fade = placed.get("fade", 0)              # 第 k 次落块百分比再减 fade × k，至多减到 −60
         self.falls = 0
         self.nb_in_x, self.nb_out_x = [], []           # 「两边算挨着」多出来的邻居
+        self.unlid_at = NEVER                          # 上一次揭盖在第几拍
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)

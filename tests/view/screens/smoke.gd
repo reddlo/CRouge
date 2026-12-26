@@ -28,6 +28,14 @@ func render_target(folder: String) -> Viewport:
 	root.add_child(vp)
 	return vp
 
+func underlay(vp: Viewport, large: bool) -> Screen:
+	var shop: Screen = load("res://src/view/screens/shop.tscn").instantiate()
+	vp.add_child(shop)
+	shop.motion = 0
+	shop.large = large
+	shop.show_view(Samples.data("shop"))
+	return shop
+
 func run() -> void:
 	var bad: int = 0
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -42,29 +50,18 @@ func run() -> void:
 	var vp: Viewport = render_target(folder)
 	for n: String in args:
 		var view: Dictionary = Samples.data(n)
+		var base: Screen
+		var big: bool = folder.ends_with("-large") or OS.get_cmdline_user_args().has("--large")
+		if n == "pause-shop":
+			base = underlay(vp,big)
 		var page: Screen = load("res://src/view/screens/"+view.phase+".tscn").instantiate()
 		vp.add_child(page)
 		page.show_view(view)
 		page.turn = 0
-		page.large = folder.ends_with("-large") or OS.get_cmdline_user_args().has("--large")
+		page.large = big
 		await process_frame
 		await process_frame
-		for command: String in Samples.actions(n):
-			var id: String = command.trim_prefix("@")
-			if page.zone(id).is_empty():
-				print(n," 缺少 ",id)
-				bad += 1
-				break
-			page.point_at(page.zone(id).rect.get_center())
-			if not command.begins_with("@"):
-				page.click(true)
-				page.click(false)
-			await process_frame
-			await process_frame
-		if n == "rejected":
-			page.show_error("「浆糊罐」的肚子要攒东西，放不下别人的")
-			await process_frame
-			await process_frame
+		bad += await interact_sample(page,n)
 		print(n," zones=",page.zones.size()," labels=",page.audit.size())
 		bad += inspect_layout(n,page)
 		if page.zones.is_empty():
@@ -75,11 +72,34 @@ func run() -> void:
 			if vp.get_texture().get_image().save_png(folder.path_join(n+".png")) != OK:
 				bad += 1
 		page.free()
+		if base != null:
+			base.free()
 	print("PASS" if not bad else "FAIL %d" % bad)
 	quit(1 if bad else 0)
 
+func interact_sample(page: Screen, n: String) -> int:
+	for command: String in Samples.actions(n):
+		var id: String = command.trim_prefix("@")
+		if page.zone(id).is_empty():
+			print(n," 缺少 ",id)
+			return 1
+		page.point_at(page.zone(id).rect.get_center())
+		if not command.begins_with("@"):
+			page.click(true)
+			page.click(false)
+		await process_frame
+		await process_frame
+	if n == "rejected":
+		page.show_error("「浆糊罐」的肚子要攒东西，放不下别人的")
+		await process_frame
+		await process_frame
+	return 0
+
 func inspect_layout(n: String, page: Screen) -> int:
 	var bad: int = 0
+	if page.guiding() and page.zone(page.guided_zone()).is_empty():
+		print(n," 找不到引导目标 ",page.guide.point)
+		bad += 1
 	var bounds := Rect2(0,0,1920,1080)
 	var labels: Array[Dictionary] = page.audit.duplicate()
 	var ids: Dictionary = {}

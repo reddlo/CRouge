@@ -23,25 +23,43 @@ static func table_for(b: Dictionary, catalog: Dictionary) -> Book:
 	return _book(required.values(),str(b.opts.get("source","battle.json")))
 
 static func first_night() -> Dictionary:
-	var battle: Dictionary = Fixtures.read("res://tests/fixtures/views/battle.json")
+	var battle: Dictionary = Rules.IO.load_json("res://tests/view/battle/first_night.json")
 	var b: Dictionary = battle.body
-	var result: Dictionary = Fixtures.read("res://tests/fixtures/views/result.json")
-	# 与 views/result.json 同批的五件定义。物品线的数值仍在迭代，旧战报不能配新数值的日志。
-	var catalog := {}
-	for entry: Dictionary in Rules.IO.load_json("res://tests/view/battle/first_night.json"):
-		catalog[entry.id] = entry
-	for card: Dictionary in battle.shelf.items:
+	var result: Dictionary = battle.result
+	var catalog: Dictionary = battle.items
+	for card: Dictionary in battle.shelf:
 		catalog["0:%d" % int(card.cell)] = card
 	var cfg: Dictionary = b.opts.duplicate()
 	cfg["catalog"] = table_for(b,catalog)
 	var run := Rules.run(b.me,b.foe,cfg)
-	assert(run.winner == result.body.winner and run.ticks == result.body.ticks,
-		"首晚日志和战报不一致  %d %d  实际 %d %d" % [int(result.body.winner),int(result.body.ticks),run.winner,run.ticks])
+	assert(run.winner == result.winner and run.ticks == result.ticks and run.pressure == result.pressure,
+		"首晚日志和战报不一致  %d %d  实际 %d %d" % [int(result.winner),int(result.ticks),run.winner,run.ticks])
 	b["cards"] = catalog
-	b["result"] = result.body
+	b["result"] = result
 	b["log"] = run.log
 	b.opts.autoplay = false
 	return b
+
+## 两边各六块木头，两片并排在同一段。闷壶会从正对面抽水给外邻。
+static func planks() -> Dictionary:
+	var items := Fixtures.items()
+	var data := {"me":{"items":[{"id":"menhu","tier":0,"cell":1},{"id":"xintoushi","tier":0,"cell":2}]},
+		"foe":{"items":[{"id":"xintoushi","tier":0,"cell":1}]},
+		"opts":{"line":950,"log":true,"end_tick":80,"source":"双层板材"}}
+	var names := ["青竹","柚木","松木","柳木","白桦","枫木"]
+	for side: Dictionary in [data.me,data.foe]:
+		side.planks = []
+		for i: int in names.size():
+			var action := {"a":"fall","shape":"方" if i%2 == 0 else "圆","v":i+5}
+			var piece := {"id":"wood%d" % i,"name":names[i],"cells":1,"secs":1,"rain":"none",
+				"abil":[{"on":"tick2","max":1,"do":[action]}]}
+			side.planks.append({"id":piece.id,"seg":(i>>1)+1,"tier":0,"def":piece})
+	var cfg: Dictionary = data.opts.duplicate()
+	cfg.catalog = table_for(data,items)
+	var result := Rules.run(data.me,data.foe,cfg)
+	assert(not result.has("error"))
+	data.merge({"log":result.log,"result":result,"cards":items})
+	return data
 
 ## 细则第 21 节的固定题。把阵容和定义交给正式引擎，避免随机样本换版后漏测断、抢等事件。
 static func quiz(number: int) -> Dictionary:

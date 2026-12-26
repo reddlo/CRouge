@@ -6,6 +6,8 @@ signal finished
 signal continue_requested
 signal event_started(event: Dictionary)
 signal event_hit(event: Dictionary)
+## 仅用于对位的子集。声音接 event_hit 或本信号其一，不要重复播放。
+signal impact_frame(event_index: int, kind: String)
 signal rain_duck_changed(quiet: bool)
 signal pause_requested
 
@@ -19,6 +21,7 @@ const Dippers := preload("res://src/view/battle/battle_dippers.gd")
 const FX := preload("res://src/view/battle/battle_effects.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
 const SPEEDS := [0.5, 1.0, 2.0, 4.0]
+const IMPACTS := ["落", "沾", "声", "抢", "断", "离"]
 
 var replay := Replay.new()
 var frame := Frame.new()
@@ -164,9 +167,18 @@ func step(direction: int = 1) -> void:
 		pause()
 		var t := replay.score.next_step(clock,direction)
 		var i := replay.score.event_at(t)
+		var forward := direction > 0 and i >= 0 and t < replay.score.duration
 		if i >= 0 and t < replay.score.duration and (direction > 0 or t > 0):
 			t = maxf(replay.score.hits[i], lerpf(t,replay.score.ends[i],0.48))
 		seek_seconds(t)
+		if forward:
+			_hit(i)
+
+func _hit(index: int) -> void:
+	var event: Dictionary = replay.score.events[index]
+	event_hit.emit(event)
+	if event.k in IMPACTS:
+		impact_frame.emit(index,event.k)
 
 func _process(delta: float) -> void:
 	if not playing or not is_visible_in_tree():
@@ -177,7 +189,7 @@ func _process(delta: float) -> void:
 		event_started.emit(replay.score.events[_audible])
 	while _struck < replay.cursor:
 		_struck += 1
-		event_hit.emit(replay.score.events[_struck])
+		_hit(_struck)
 	if clock >= replay.score.duration:
 		pause()
 		if not _announced:
@@ -196,6 +208,7 @@ func _background() -> void:
 func _foreground() -> void:
 	if ready_to_play:
 		FX.draw(_overlay,frame)
+		Board.draw_levers(_overlay,frame)
 		HUD.draw(_overlay,frame,playing,speed,_hover_button)
 
 func _gui_input(event: InputEvent) -> void:

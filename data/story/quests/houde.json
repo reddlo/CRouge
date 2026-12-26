@@ -5,7 +5,6 @@
   "from": "两片",
   "to": "两片",
   "days": 1,
-  "belly": "宿主的里侧、外侧两件算互相挨着",
   "dent": "贴着",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [
     "baode"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 20 件（id houdebao）的 fx 和 text 作准"
 }
