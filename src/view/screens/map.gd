@@ -1,5 +1,10 @@
 extends "res://src/view/screens/workbench.gd"
 
+## 契约四 map 的 options[].kind 是内部编码（摊子、小板、事），不给玩家看；玩家看到的是 KIND_NAMES。
+const KIND_SHOP := "\u644a\u5b50"
+const KIND_WILD := "\u5c0f\u677f"
+const KIND_NAMES := {KIND_SHOP:"商店",KIND_WILD:"路边战斗","事":"事件"}
+
 var chosen: int = 0
 
 func reset_page() -> void:
@@ -32,17 +37,18 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 ## 卡片标题：摊子写「……的商店」。
 static func place_title(place: Dictionary) -> String:
 	var name: String = str(place.name)
-	if str(place.kind) == "摊子" and name.ends_with("的摊"):
+	if str(place.kind) == KIND_SHOP and name.ends_with("的摊"):
 		name = name.trim_suffix("的摊")+"的商店"
 	return name
 
 ## 去了能得到什么，按去处写成一句话。
 static func gain_line(place: Dictionary) -> String:
 	match str(place.kind):
-		"摊子":
+		KIND_SHOP:
 			return "可以购买和出售物品"
-		"小板":
-			return "赢了能得到："+str(place.reward)
+		KIND_WILD:
+			var r: String = str(place.reward)
+			return r if r.begins_with("赢") else "赢了能得到："+r
 		_:
 			return "奖励："+str(place.reward) if str(place.reward) != "" else ""
 
@@ -77,7 +83,7 @@ func destination_note() -> void:
 	if chosen < 0 or chosen >= body.options.size():
 		return
 	var place: Dictionary = body.options[chosen]
-	var kind: String = {"摊子":"商店","小板":"路边战斗","事":"事件"}.get(str(place.kind),str(place.kind))
+	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,60),place_title(place),40,INK,true)
 	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · %s · %s" % [kind,place.place,place.who],26,PLUM,false)
@@ -104,12 +110,12 @@ func path(i: int, place: Dictionary) -> void:
 	_scenery_only = true
 	var landmark: bool = i == 0 and world.landmark(self,Vector2(x0+2,y+16))
 	match str(place.kind):
-		"摊子":
+		KIND_SHOP:
 			if landmark:
 				standing(place.who,x0+477,y+26,221,mood(place))
 			else:
 				stall(Vector2(x0+45,y-233),place,i)
-		"小板":
+		KIND_WILD:
 			if not landmark:
 				weeds(Vector2(x0+66,y-144))
 		_:
@@ -118,7 +124,7 @@ func path(i: int, place: Dictionary) -> void:
 	beam(Rect2(x0,y,581,49),tilt)
 	_scenery_only = false
 	draw_set_transform(margin)
-	if str(place.kind) == "小板":
+	if str(place.kind) == KIND_WILD:
 		for j: int in place.get("loot",[]).size():
 			var drop_card: Dictionary = place.loot[j]
 			item(drop_card,Rect2(origin+Vector2(x0+258+j*127,y-111)*ART_K,Vector2(126,124)*ART_K))
@@ -136,7 +142,7 @@ func path(i: int, place: Dictionary) -> void:
 		var label: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的重"}.get(weight,weight)
 		words(Rect2(cx+CARD_W-196,492,180,38),label,24,PLUM if weight == "沉" else INK,true,2)
 		span = CARD_W-226
-	var kind: String = {"摊子":"商店","小板":"路边战斗","事":"事件"}.get(str(place.kind),str(place.kind))
+	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
 	words(Rect2(cx+16,534,CARD_W-32,150),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
@@ -144,7 +150,7 @@ func path(i: int, place: Dictionary) -> void:
 			words(Rect2(cx+16,700,CARD_W-32,58),gain_line(place),26,INK,true,0,2)
 
 func delivery(place: Dictionary, x: float) -> bool:
-	if not (place.get("deliver",false) or str(place.reward).contains("交出托付")):
+	if not (place.get("deliver",false) or str(place.reward).contains("交出委托")):
 		return false
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:

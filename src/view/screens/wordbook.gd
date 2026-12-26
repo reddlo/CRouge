@@ -156,7 +156,7 @@ func banner(s: Page) -> void:
 	var entry: Dictionary = words[current]
 	var quote: Dictionary = stories.get(current,{})
 	s.slab(Rect2(-s.margin.x-18,-s.margin.y-20,s.size.x+42,s.margin.y+136),s.INK,-3)
-	s.words(Rect2(18,3,136,66),"词表",46,s.PAPER,true,1)
+	s.words(Rect2(18,3,136,66),"名词解释",46,s.PAPER,true,1)
 	s.words(Rect2(11,63,155,42),entry.group,24,s.WATER,false,1)
 	s.slab(Rect2(178,9,97,96),s.PAPER,-2)
 	pictures.draw(s,current,Rect2(188,16,78,80))

@@ -55,7 +55,7 @@ func eighth_night() -> void:
 		words(Rect2(756,192,1085,80),tactic(trick,1085),32,PAPER,false,0,2)
 	words(Rect2(741,282,1105,64),foe.line,29,INK,false,0,2)
 	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(738,350,1120,199 if held.is_empty() else 153))
-	planks(745,562 if held.is_empty() else 514,foe.get("planks",[]),"对面",PLUM)
+	planks(745,562 if held.is_empty() else 514,foe.get("planks",[]),"对方",PLUM)
 	planks(745,654 if held.is_empty() else 604,body.get("planks",[]),"我的",GREEN)
 	for i: int in body.warn.size():
 		slab(Rect2(29,511+51*i,26,24),PLUM,4)
@@ -101,7 +101,7 @@ func planks(x: float, y: float, boards: Array, who: String, color: Color) -> voi
 	slab(Rect2(x-45,y-4,203,81))
 	words(Rect2(x-37,y,184,71),who,35,PAPER,true,1)
 	for i: int in 3:
-		var label: String = ["近段","中段","梢段"][i]
+		var label: String = ["内侧","中间","外侧"][i]
 		var mats := PackedStringArray()
 		for b: Dictionary in boards:
 			if int(b.seg) == i+1:
@@ -187,7 +187,7 @@ func aligned_planks(y: float, boards: Array) -> void:
 	words(Rect2(20,y,150,71),"对方木板",28,INK,true,0)
 	draw_line(Vector2(split[0],y+70),Vector2(split[3],y+70),INK,3)
 	for i: int in 3:
-		var label: String = ["近段","中段","梢段"][i]
+		var label: String = ["内侧","中间","外侧"][i]
 		var mats := PackedStringArray()
 		for b: Dictionary in boards:
 			if int(b.seg) == i+1:

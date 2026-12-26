@@ -184,7 +184,7 @@ func check_opponent(id: String, page: Screen, snapshot: Dictionary) -> void:
 		for item: Dictionary in game.shown.shelf.items+foe.shelf:
 			verify(item.get("flaw") == null,"没有教毛病时仍然给了图标 "+item.name)
 	if id == "ding":
-		verify(page.get("rack").arms == [2,2,2] and copy.contains("近段 ×2") and copy.contains("梢段 ×2"),"一身坑段签不对")
+		verify(page.get("rack").arms == [2,2,2] and copy.contains("内侧 ×2") and copy.contains("外侧 ×2"),"一身坑段签不对")
 	snapshot.passed = failures == 0
 	print("MAIN ",id," ",foe.name," ",foe.trick," ",snapshot.goods," ",page.get("rack").arms)
 

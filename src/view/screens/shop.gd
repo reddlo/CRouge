@@ -268,7 +268,7 @@ func paint_overlay() -> void:
 
 func service_menu() -> void:
 	slab(Rect2(125,95,1670,890),PAPER,-7)
-	words(Rect2(179,136,1343,108),"倒倒的散件",61,INK,true)
+	words(Rect2(179,136,1343,108),"倒倒的配件",61,INK,true)
 	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
@@ -276,7 +276,7 @@ func service_menu() -> void:
 		if part.get("sold",false):
 			why = "卖了"
 		elif view.bag.get("loose",[]).size() >= view.bag.get("loose_max",6):
-			why = "散件满了"
+			why = "配件满了"
 		elif why == "" and spendable() < part.price:
 			why = "块不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
@@ -286,10 +286,10 @@ func service_menu() -> void:
 			{"do":"buy","part":int(part.get("i",i))},false,why,30)
 	if body.get("service") != null:
 		service_buttons()
-	button("back",Rect2(698,844,506,88),"回摊上",{},true)
+	button("back",Rect2(698,844,506,88),"回商店里",{},true)
 
 func service_buttons() -> void:
-	var labels := {"swap":"换件","scrap":"拆件","unflaw":"卸毛病"}
+	var labels := {"swap":"改装","scrap":"拆件","unflaw":"卸缺陷"}
 	var ids: Array[String] = []
 	for key: String in labels:
 		if not service(key).is_empty():

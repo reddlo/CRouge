@@ -1,6 +1,6 @@
 extends "res://src/view/screens/day_screen.gd"
 ## 图鉴只展示外壳交来的内容，未见过的条目不注册详情热区。
-const TABS := ["物品","居民","旧提手","词表"]
+const TABS := ["物品","居民","旧提手","名词解释"]
 var tab: int
 var families: Array[String] = []
 var fam: int
@@ -61,7 +61,7 @@ func activate(z: Dictionary) -> void:
 
 func paint() -> void:
 	slab(Rect2(-margin.x,-margin.y,margin.x+395,size.y+15),PLUM,3)
-	words(Rect2(43,48,331,110),"见过的",69,PAPER,true)
+	words(Rect2(43,48,331,110),"图鉴",69,PAPER,true)
 	for i: int in TABS.size():
 		var id: String = "tab%d" % i
 		var r := Rect2(53,224+i*149,307,106)

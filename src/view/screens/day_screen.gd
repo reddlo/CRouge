@@ -210,7 +210,7 @@ func activate(z: Dictionary) -> void:
 				elif marks.size() < 3:
 					marks.append(dent)
 				else:
-					show_error("只能留三道痕")
+					show_error("只能留三道强化")
 			elif z.action.has("cell") or z.action.has("bag"):
 				show_error("先拿起一件")
 			elif not z.card.is_empty() and z.action.is_empty():
@@ -266,10 +266,10 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
 	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
 			and int(card.get("tier",0)) == int(other.get("tier",0)):
-		put_back("合档"+str(opens.merge))
+		put_back("合成升级"+str(opens.merge))
 		return
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
-		put_back("肚子"+str(opens.nest))
+		put_back("里面"+str(opens.nest))
 		return
 	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly") != null):
@@ -280,7 +280,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			else:
 				send(spot.action)
 		else:
-			put_back("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+			put_back("里面占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks = rack.merge_action(card,other).dents
@@ -483,7 +483,7 @@ func compare_panel() -> void:
 		changes.paint(self,host,rack.owners,182)
 	var dents: Array = pair[0].get("dents",[])+pair[1].get("dents",[])
 	if merging and not dents.is_empty():
-		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
+		words(Rect2(139,638,1620,65),"留下的强化，至多三道",28,PLUM,false,1)
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
 			var x: float = 119+282*i
@@ -495,7 +495,7 @@ func compare_panel() -> void:
 			target(id,r,{"dent":d.id})
 	elif merging and host.get("star") is Dictionary:
 		var star: Dictionary = host.star
-		var label_text: String = "★  %s解锁   %s" % [TIERS[int(star.tier)],star.text]
+		var label_text: String = "%s解锁：%s" % [TIERS[int(star.tier)],star.text]
 		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
 	elif not answer.get("drops",[]).is_empty():
 		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)

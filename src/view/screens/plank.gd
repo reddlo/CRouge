@@ -57,7 +57,7 @@ func activate(z: Dictionary) -> void:
 		aiming = 0
 		selected = 0
 	elif z.id.begins_with("seg"):
-		show_error("先拿起一块板材")
+		show_error("先拿起一块木板")
 	else:
 		super.activate(z)
 
@@ -113,13 +113,13 @@ func blocked(seg: int) -> String:
 	return ""
 
 func segment(n: int) -> String:
-	return ["近段","中段","梢段"][n-1]
+	return ["内侧","中间","外侧"][n-1]
 
 func paint() -> void:
 	header()
 	var title: String = "给板铺一层"
 	if manual:
-		title = "铺到哪一段？" if paving() else "挑一块板材"
+		title = "铺到哪一段？" if paving() else "挑一块木板"
 		if spare or body.get("displaced") != null:
 			title = "换下来的，挪去哪？"
 	words(Rect2(53,103,1098,78),title,61,INK,true)

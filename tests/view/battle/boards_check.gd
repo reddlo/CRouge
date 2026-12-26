@@ -39,7 +39,7 @@ func _levers() -> void:
 	check("对方" in words and ("内侧" in words or "中间" in words) and "远一段" not in words,"8 横幅没说清哪段 "+words)
 	if game.has_method("lever_note"):
 		var tag: Dictionary = game.call("lever_note","1/1/1",3.0)
-		check(tag.title=="对面近段当中段算" and tag.side==1 and tag.time=="整场","8 对面获利和整场")
+		check(tag.title=="对方内侧当成中间计算" and tag.side==1 and tag.time=="整场","8 对面获利和整场")
 		page.seek_event(4)
 		tag = game.call("lever_note","1/1/0",4.0)
 		check(tag.side==0 and tag.time=="8.0秒" and "不算" in tag.title,"8 对面被压近时我获利")
