@@ -19,8 +19,10 @@ const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+## 金币那一截的开头：拆成下一句时不加「同时」
+const MONEY_HEADS := ["每有 1 金币", "当天每花掉"]
 ## 「按那一下算」的那一下，按触发说成具体的东西
-const EVENT_NOUN := {"sink_own": "掉水的块", "sink_opp": "掉水的块", "sink_any": "掉水的块", "in_fall": "放下那个块",
+const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any": "掉水块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
 	"cross_in": "滚过来那颗圆球", "cross_out": "滚过去那颗圆球", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
 	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
@@ -28,7 +30,7 @@ const EVENT_NOUN := {"sink_own": "掉水的块", "sink_opp": "掉水的块", "si
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
 const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方会优先选中这件物品",
-	"容": "放在里面的物品效果多 50%（最多 150%）", "滑": "不会被减速"}
+	"容": "放在里面的物品效果多 50%（不超过 150%）", "滑": "不会被减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
 
@@ -158,6 +160,9 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」
 			t = t.replace(prev, "它")
 		prev = A.target(ab.acts[k])
+		if said.has("money"):                           # 「每有 1 金币，方块再重 0.7」另算一段
+			acts.append(t)
+			t = str(said["money"]) + ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else "")
 		if said["limit"] != "":
 			t += "（%s）" % said["limit"]
 		acts.append(t)
@@ -264,7 +269,7 @@ static func _mod_limits(r: Dictionary) -> PackedStringArray:
 	for k in range(1, a + 1):
 		if not bs.any(func(x): return int(x) % a == k % a):
 			skips.append(str(k))
-	out.append("每数到第 %s 次不生效（%d 次一轮）" % ["、".join(skips), a])
+	out.append("每 %d 次一轮，第 %s 次不生效" % [a, "、".join(skips)])
 	return out
 
 
@@ -279,7 +284,8 @@ static func _split_long(rows: Array) -> bool:
 		while keep > 1 and core_len(sentence(_with_acts(r, acts.slice(0, keep)))) > MAX_CHARS:
 			keep -= 1
 		rows[i] = _with_acts(r, acts.slice(0, keep))
-		rows.insert(i + 1, {"when": "", "trig": "", "lead": "同时", "conds": PackedStringArray(), "acts": acts.slice(keep),
+		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) else "同时"
+		rows.insert(i + 1, {"when": "", "trig": "", "lead": lead, "conds": PackedStringArray(), "acts": acts.slice(keep),
 			"limits": PackedStringArray(), "mod": []})
 		return true
 	return false
