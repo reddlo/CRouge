@@ -204,14 +204,14 @@ func _redraw() -> void:
 
 func _background() -> void:
 	if ready_to_play:
-		Board.draw(_ink,frame,maxf(0,_stage.position.x))
+		Board.draw(_ink,frame,_stage.position.max(Vector2.ZERO))
 		Dippers.draw(_ink,frame)
 
 func _foreground() -> void:
 	if ready_to_play:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
-		HUD.draw(_overlay,frame,playing,speed,_hover_button)
+		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y))
 
 func _gui_input(event: InputEvent) -> void:
 	if not ready_to_play:
@@ -298,8 +298,7 @@ func _show_item(ref: String) -> void:
 		extra.append("%s %.1f 秒" % [key,left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
-		var label := "%s %+d" % [mod,amount] if amount else HUD.trait_name({"tag":mod,"how":mod})
-		extra.append(label + ("%" if mod == "加快" else ""))
+		extra.append(HUD.change_text({"tag":mod,"how":mod},amount))
 	if extra:
 		live += "\n" + "   ".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)

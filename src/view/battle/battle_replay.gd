@@ -18,7 +18,9 @@ var sides: Array[Dictionary] = []
 var options: Dictionary = {}
 var start_line: int = 1
 var call_ticks: int = 10
-var need: Array[int] = [3, 3]
+var need: Array[int]:
+	get: return state.need
+var _free_call: Array[int] = [0,0]
 var count_from: int = 60
 var day: int = 1
 var state: Dictionary = {}
@@ -42,10 +44,13 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		call_ticks = 10
 	count_from = int(opts.get("count_from", 60))
 	for side: int in 2:
-		need[side] = maxi(1, int(sides[side].get("calls_need", 3)))
+		_free_call[side] = 0
+		for unit: Dictionary in sides[side].get("items",[]):
+			_free_call[side] = maxi(_free_call[side],int(unit.get("free_call",0)))
 	_set_cards(catalog)
 	state = {"weights":{}, "piles":{}, "pins":{}, "water":{}, "mouths":{}, "mods":{}, "belly":{},
 		"rings":{}, "arms":{}, "pressure":[0,0], "diff":0, "line":start_line, "pose":0, "wet":-1,
+		"need":_initial_need(), "free_used":[false,false],
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
 		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0]}
 	_snapshots.clear()
@@ -60,6 +65,21 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	seek(-1)
 	return true
 
+func _initial_need() -> Array[int]:
+	var start: Array[int] = [3,3]
+	for side: int in 2:
+		start[side] = maxi(1,int(sides[side].get("calls_need",3)))
+	var final: Array = options.get("calls_need",[])
+	if final.size()!=2:
+		return start
+	# 新日志从每次加深的命中帧起生效。旧版只有开场斗沿板，才用结果给的最终值。
+	for e: Dictionary in score.events:
+		if e.k=="加" and e.x.how=="加深" and e.x.has_all(["need0","need1"]):
+			return start
+	for side: int in 2:
+		start[side] = maxi(1,int(final[side]))
+	return start
+
 func _first_line() -> int:
 	for e: Dictionary in score.events:
 		if e.k == "压":
@@ -73,13 +93,22 @@ func _set_cards(catalog: Variant) -> void:
 	names = LogReadT.names_of(score.events,options.get("catalog"))
 	var table: Dictionary = {}
 	if catalog is Dictionary:
-		table = catalog
+		table = catalog.duplicate()
 	elif catalog is Array:
 		for entry: Dictionary in catalog:
 			if int(entry.get("cell",0)) > 0:
 				table["%d:%d" % [int(entry.get("side",0)),int(entry.cell)]] = entry
 			else:
 				table[entry.id] = entry
+	for side: int in 2:
+		var frozen: Array = options.get("me_cards",[]) if side==0 else options.get("foe_cards",[])
+		if side==0 and frozen.is_empty():
+			frozen = options.get("shelf_cards",[])
+		for shown: Dictionary in frozen:
+			if int(shown.get("cell",0))>0:
+				var ref := "%d:%d" % [side,int(shown.cell)]
+				if names.get(ref,{}).get("id")==shown.get("id"):
+					table[ref] = shown
 	var placed := {}
 	var values := {}
 	for side: int in 2:
@@ -92,7 +121,7 @@ func _set_cards(catalog: Variant) -> void:
 		var template: Dictionary = unit.def if unit.get("def") is Dictionary else table.get(actor.id,{})
 		var card := template.duplicate(true)
 		if table.has(e.s):
-			card.merge(table[e.s],true)
+			card.merge(table[e.s].duplicate(true),true)
 		if actor.name == actor.id:
 			actor.name = str(card.get("name",unit.get("name",actor.id)))
 		if actor.plank:
@@ -119,15 +148,20 @@ func _collect(side: int, placed: Dictionary, values: Dictionary) -> void:
 
 func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Dictionary,
 		table: Dictionary, live: Dictionary) -> void:
-	for key: String in ["uid","secs","dents","patched","lines","flavor","star"]:
-		if unit.has(key):
+	var frozen := table.has(e.s)
+	if not frozen and not unit.has_all(["patched","belly","dents"]):
+		card["hidden_parts"] = true
+	for key: String in ["uid","secs","dents","patched","lines","flavor","star","belly"]:
+		if unit.has(key) and (not frozen or not card.has(key)):
 			card[key] = unit[key]
-	if unit.get("belly") is Dictionary:
-		card.belly = unit.belly
 	if unit.get("inner") is Dictionary:
 		var inner: Dictionary = unit.inner.duplicate(true)
+		var known: Dictionary = card.get("belly",{}) if card.get("belly") is Dictionary else {}
+		var title := str(known.get("name","")) if known.get("kind")=="套" else ""
+		if not title:
+			title = str(table.get(inner.id,{}).get("name",inner.get("name","")))
 		inner["kind"] = "套"
-		inner["name"] = table.get(inner.id, {}).get("name", inner.get("name", inner.id))
+		inner["name"] = title if title and title!=inner.id else "一件东西"
 		card.belly = inner
 	var cell := int(unit.get("cell",card.get("cell",1)))
 	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
@@ -189,6 +223,9 @@ func _apply(e: Dictionary) -> void:
 	var n := int(e.n)
 	var obj := str(e.o)
 	var src := str(e.s)
+	# 当前拍可能先离水，只有上一拍已计数才抢先记账。
+	if int(e.t)>count_from+1 and state.wet>=0:
+		_claim_free()
 	state.last[e.k] = int(e.i)
 	match e.k:
 		"落", "减", "移", "变", "钉", "臂":
@@ -206,13 +243,12 @@ func _apply(e: Dictionary) -> void:
 			state.mouths[obj][x.how] = int(x.until)
 		"揭":
 			state.mouths.get(obj, {}).erase(x.was)
-		"加":
-			lift_for(e,state.lift)
-			if not state.mods.has(obj):
-				state.mods[obj] = {}
-			var mod := str(x.get("tag",x.how))
-			state.mods[obj][mod] = int(state.mods[obj].get(mod,0)) + n
-		"攒", "吞": state.belly[obj] = int(x.get("total", int(state.belly.get(obj,0)) + n))
+		"加": _change(e,obj,x,n)
+		"攒", "吞":
+			state.belly[obj] = int(x.get("total",int(state.belly.get(obj,0))+n))
+			var giver := str(x.get("from",src))
+			if x.get("how")=="递" and x.has("left") and giver!=obj:
+				state.belly[giver] = int(x.left)
 		"倒": state.belly[obj] = 0
 		"姿态": state.pose = n
 		"涨":
@@ -231,6 +267,21 @@ func _apply(e: Dictionary) -> void:
 	if e.has("d"):
 		state.diff = int(e.d)
 
+func _change(e: Dictionary, obj: String, x: Dictionary, n: int) -> void:
+	if x.how=="加深" and x.has_all(["need0","need1"]):
+		need[0] = int(x.need0)
+		need[1] = int(x.need1)
+	lift_for(e,state.lift)
+	var mods: Dictionary = state.mods.get_or_add(obj,{})
+	var mod := str(x.get("tag",x.how))
+	mods[mod] = int(mods.get(mod,0))+n
+
+func _claim_free() -> void:
+	var side := int(state.wet)
+	if side>=0 and _free_call[side]>0 and not state.free_used[side]:
+		state.free_used[side] = true
+		state.base += _free_call[side]
+
 func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 	match e.k:
 		"沾":
@@ -238,12 +289,17 @@ func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 			state.since = maxi(int(e.t)-1, count_from)
 			state.base = 0
 			state.called = 0
-		"声": state.called = n
+			if int(e.t)>count_from:
+				_claim_free()
+		"声":
+			_claim_free()
+			state.called = n
 		"离":
 			state.wet = -1
 			state.called = 0
 			state.base = 0
 		"断", "抢":
+			_claim_free()
 			state.base = int(x.left)
 			state.since = int(e.t)
 			if e.k == "断":
@@ -321,7 +377,9 @@ func water_at(ref: String, tick: float) -> float:
 func bucket_at(side: int, tick: float) -> float:
 	if int(state.wet) != side:
 		return 0.0
-	var progress := (int(state.base) + maxf(0, tick - state.since)) / period(side)
+	# 跨过起数拍而中途没有日志时，纯采样也要呈现赠送的水位，不能写回快照。
+	var bonus := _free_call[side] if tick>=count_from+1 and not state.free_used[side] else 0
+	var progress := (int(state.base)+bonus+maxf(0,tick-state.since)) / period(side)
 	return clampf(maxf(progress, state.called), 0.0, need[side])
 
 func period(side: int) -> int:

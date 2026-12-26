@@ -59,7 +59,7 @@ static func handles(what: String, m: Node) -> bool:
 static func shell_act(what: String, a: Dictionary, m: Node) -> void:
 	match what:
 		"new":
-			m.new_run()
+			m.ask_new()
 		"continue":
 			m.continue_run()
 		"seen", "settings":
@@ -100,7 +100,7 @@ static func _setting(a: Dictionary, m: Node) -> void:
 		m.stage.show_error("没有这一项设置")
 		return
 	m.prefs[key] = m.store._typed(key, a.get("value", Store.DEFAULTS[key]))
-	Prefs.apply(m.prefs, m.args.has("windowed"))
+	Prefs.apply(m.prefs, m.args.has("windowed"), key)
 	m.sound.volumes(m.prefs)
 	m.store.save_settings(m.prefs)
 	m.refresh()

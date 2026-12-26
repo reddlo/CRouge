@@ -14,6 +14,7 @@ const RACK_INSET := 28.0
 const ITEM_Y := 263.0
 const ITEM_HEIGHT := 248.0
 const SEG := 214.0
+const SEGMENTS := ["","近段","中段","梢段"]
 const OFF := -999.0
 
 var game: Replay
@@ -249,7 +250,11 @@ func _anticipate() -> void:
 			break
 		if left > 0:
 			var e: Dictionary = score.events[i]
-			tilt[e.o] = smoothstep(0.5,0.0,left) * power * signf(angle) * 0.45
+			# 预告是下一步的线索。关动效保留固定歪角，少动效缩小摆幅。
+			var lean := smoothstep(0.5,0.0,left)*0.45
+			if power<1.0:
+				lean = 0.25 if power==0.0 else 0.17+lean*power
+			tilt[e.o] = lean*signf(angle)
 
 func _focus_action() -> void:
 	focus = ""

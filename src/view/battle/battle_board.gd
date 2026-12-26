@@ -5,9 +5,9 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 
-static func draw(c: Control, f: Frame, margin: float) -> void:
+static func draw(c: Control, f: Frame, margin: Vector2) -> void:
 	var paper := Cut.PAPER.lerp(Cut.INK, 0.107)
-	c.draw_rect(Rect2(-margin-2,-2,1924+2*margin,1084),paper)
+	c.draw_rect(Rect2(-margin,Cut.BASE+2*margin).grow(2),paper)
 	_support(c)
 	_plank(c, f)
 	_inlays(c, f)
@@ -139,10 +139,11 @@ static func draw_levers(c: Control, f: Frame) -> void:
 		Cut.text(c,label,Rect2(-88,0,176,40), Cut.px(),Cut.PAPER,true)
 		c.draw_set_transform(Vector2.ZERO)
 
-static func _sea(c: Control, f: Frame, margin: float) -> void:
+static func _sea(c: Control, f: Frame, margin: Vector2) -> void:
 	var y := f.sea
-	Cut.poly(c,[-margin-3,y+2,91,y-3,205,y+1,474,y,669,y-3,740,y+4,918,y-3,1297,y,1543,y-3,
-		1782,y+4,1923+margin,y-1,1923+margin,1084,-margin-3,1084], Cut.WATER)
+	var bottom := 1084+margin.y
+	Cut.poly(c,[-margin.x-3,y+2,91,y-3,205,y+1,474,y,669,y-3,740,y+4,918,y-3,1297,y,1543,y-3,
+		1782,y+4,1923+margin.x,y-1,1923+margin.x,bottom,-margin.x-3,bottom], Cut.WATER)
 	for i: int in 4:
 		var x := 360 + i*400
 		var q := Vector2(x, y+18+(i%2)*12)
