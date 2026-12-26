@@ -1,0 +1,135 @@
+{
+  "id": "bie_shuo_chu_qu",
+  "title": "别说出去",
+  "kind": "once_per_run",
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "晒两天",
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很把你叫到晒场最边上，躲在一块破板后头，压得很低。它一开口，整个晒场都停了。",
+  "bind": {
+    "soft": {
+      "pick": "random",
+      "from": "all"
+    }
+  },
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我跟你说个事，你别告诉晒两天。"
+    },
+    {
+      "who": "晒两天（隔着两块板）",
+      "text": "别告诉我什么？"
+    },
+    {
+      "who": "响得很",
+      "text": "没你的事！……我还没说呢。"
+    },
+    {
+      "who": "一堆（隔着一道缝，在当中）",
+      "text": "它说什么？——它说别说。——表决听不听。——{vote:all}。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "拿一件软的给它塞上",
+      "need": [],
+      "now": [
+        {
+          "bench": "soft"
+        },
+        {
+          "flag": "响得很.说了三十一下"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "头一回，它的字排得很小。响得很：“那晚敲了三十一下。垫子没数，我数了。”"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "dent": {
+              "who": "soft",
+              "id": "小声"
+            }
+          },
+          "until": "once"
+        },
+        {
+          "after": "day+1",
+          "do": {
+            "note": "第二天早上还你"
+          },
+          "until": "once"
+        }
+      ],
+      "help": true,
+      "note": "原文要挑一件带“软”的；bind 没有按标签挑，暂绑 random，也没有“架上有带软的”这种 need"
+    },
+    {
+      "text": "站着，等大家散",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "",
+        "text": "没人散。响得很：“那回头说。”全场：“回头说什么？”"
+      },
+      "later": [
+        {
+          "after": "day+2",
+          "do": {
+            "note": "它换个地方再叫你，来听的多了两位"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false
+    },
+    {
+      "text": "敲它一下",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "",
+        "text": "铛。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "它躲你两天"
+          },
+          "until": "day+2"
+        }
+      ],
+      "help": false,
+      "note": "它一急，把今晚的对手连架子上挂了什么全喊了出来（揭开今晚对手整副架子）"
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很看见你，先往四周看了一圈。大家也都看着它。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "敲的是倒倒",
+    "垫子歇过一晚"
+  ]
+}

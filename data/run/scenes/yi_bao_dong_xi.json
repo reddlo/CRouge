@@ -1,0 +1,165 @@
+{
+  "id": "yi_bao_dong_xi",
+  "title": "一包东西",
+  "kind": "mainline",
+  "place": "封口家门口",
+  "cast": [
+    "封口",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      2,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "盖子没开。一包东西从底下的缝里推出来，拿布裹着，两头都戳破了。浅浅正好路过，第二趟了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "一包东西。送水口。三天。"
+    },
+    {
+      "who": "浅浅",
+      "text": "我没看见，我也不认识，四根我都不认识。"
+    },
+    {
+      "who": "封口",
+      "text": "……请勿提。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，塞进一件肚里",
+      "need": [
+        {
+          "empty_belly": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": 1
+        },
+        {
+          "flag_ever": "一包东西.收下"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "quest_done:1",
+          "do": {
+            "money": 14
+          },
+          "until": "once"
+        },
+        {
+          "after": "quest_done:1",
+          "do": {
+            "note": "宿主留下凹痕“尖”（见 quests.json 第 1 号）"
+          },
+          "until": "once"
+        },
+        {
+          "after": "night8",
+          "do": {
+            "nails": 4
+          },
+          "until": "once"
+        },
+        {
+          "after": "quest_late:1",
+          "do": {
+            "note": "过期：长死；水口那位空着肚子来压你，全靠气，专克方块"
+          },
+          "until": "once"
+        }
+      ],
+      "help": true
+    },
+    {
+      "text": "拆开，拿给垫子",
+      "need": [],
+      "now": [
+        {
+          "flag": "钉子.拆了"
+        },
+        {
+          "flag": "封口.不开门"
+        },
+        {
+          "flag_ever": "一包东西.拆开"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "四根，一排。间隔我认识。……磨的。"
+      },
+      "later": [
+        {
+          "after": "day+2",
+          "do": {
+            "quest_in": 2
+          },
+          "until": "once"
+        },
+        {
+          "after": "night8",
+          "do": {
+            "nails": -2
+          },
+          "until": "once"
+        }
+      ],
+      "help": false,
+      "note": "封口家这一局不再给你开门（记了标记“封口.不开门”，开门与否要程序认这个标记）"
+    },
+    {
+      "text": "绕开走",
+      "need": [],
+      "now": [
+        {
+          "flag_ever": "一包东西.绕开"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "没人叫你。"
+      },
+      "later": [
+        {
+          "after": "night8",
+          "do": {
+            "nails": 2
+          },
+          "until": "once"
+        },
+        {
+          "after": "day:5",
+          "do": {
+            "note": "过堂跟你说：“那包东西？别人捎走了。我就是别人。”"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false
+    }
+  ],
+  "seen_again": {
+    "stage": "那包东西直接搁在你门口，没人，没话。",
+    "lines": [],
+    "keep_choices": true,
+    "note": "见 5.5：第二次起看你上回怎么办的（flag_ever 一包东西.*），换三种开头；第四次起用这句"
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "那块板是钉平的",
+    "钉子先钉在垫子背上"
+  ]
+}
