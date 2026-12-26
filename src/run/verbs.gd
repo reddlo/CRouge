@@ -114,6 +114,11 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 	var held := _takes_holder(state, ch, bind)
 	if held != "":
 		return held
+	var dim := RunScenesData.choice_dim(state, ch, bind)  # 收件人没来、收过了、手里没有（契约七第三节）
+	if dim != "":
+		return dim
+	if _wants_last_shelf(ch) and state.get("hist", {}).get("last_shelf", []).is_empty():
+		return "晒场上没有你上一局的东西"
 	for n in ch.get("need", []):
 		var k := str(n.keys()[0])
 		var v: Variant = n[k]
@@ -217,6 +222,13 @@ static func _quest_left(state: Dictionary, v: Variant, bind: Dictionary) -> Stri
 	return "肚里没有托付"
 
 
+static func _wants_last_shelf(ch: Dictionary) -> bool:
+	for v in ch.get("now", []):
+		if v is Dictionary and v.get("gain_item") is Dictionary and str(v["gain_item"].get("from", "")) == "last_shelf":
+			return true
+	return false
+
+
 static func _into_pick(v: Variant) -> bool:
 	return not v is Dictionary or str(v.get("into", "pick")) == "pick"
 
@@ -239,7 +251,15 @@ static func apply(state: Dictionary, v: Dictionary, bind: Dictionary) -> void:
 static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictionary) -> bool:
 	match k:
 		"gain_item":
-			RunGain.gain(state, x if x is Dictionary else {})
+			var spec: Dictionary = x.duplicate() if x is Dictionary else {}
+			if str(spec.get("from", "")) == "last_shelf":
+				# 上一局结局一散在晒场的那几件里挑一件（契约七第二节）
+				var ls: Array = state.get("hist", {}).get("last_shelf", [])
+				if ls.is_empty():
+					return true
+				spec["id"] = str(ls[RunRng.roll(state, "event", ls.size())]["id"])
+				spec.erase("from")
+			RunGain.gain(state, spec)
 		"lose_item":
 			# 记下拿走的是什么，同一选项后面的 fam_open 还要问它是哪一族（审查二 骨架 9）
 			var gone := target(state, bind, x)
@@ -426,7 +446,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			state["fam5"] = str(x)
 		"deliver":
 			if x is Dictionary:
-				deliver(state, int(x["uid"]), str(x.get("quest", "")))
+				deliver(state, int(x["uid"]), str(x.get("quest", "")), "", str(x.get("to", "")))
 			else:
 				deliver(state, int(x))
 
@@ -457,6 +477,8 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 	var err := RunSys.accept(state, uid, str(q.get("id", "")))
 	if err != "":
 		return err
+	if not state.get("offered", []).has(qn):
+		state["offered"].append(qn)  # 场面里收的也记下，路口不再托一次
 	for c in q.get("clue", []):
 		RunEvents.count_clue(state, str(c))
 	return ""
@@ -467,7 +489,7 @@ const DELIVER_WAIT := "等挑痕"
 
 ## 送到：托付拿出来，宿主留一道凹痕，做托付表里 on_deliver 的事，收件人记一次帮。
 ## 返回空串是交成了；DELIVER_WAIT 是痕满了、先挑一道再交；别的是没交成的原因（账一并清掉）。
-static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "") -> String:
+static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "", chosen: String = "") -> String:
 	var h := RunShelf.get_item(state, uid)
 	var hooked: Array = state["quests"].filter(func(r): return int(r["uid"]) == uid and bool(r.get("hook", false)) and (qid == "" or str(r["id"]) == qid))
 	if h.is_empty() or (str(h.get("quest", "")) == "" and hooked.is_empty()):
@@ -478,7 +500,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	if hooked.is_empty():
 		var err := RunSys.deliver(state, uid, replace)
 		if err == RunSys.DENT_FULL:
-			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"])})
+			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"]), "to": chosen})
 			return DELIVER_WAIT
 		if err != "":
 			state["notes"].append("交不出去：%s" % err)
@@ -492,14 +514,14 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	for v in on:
 		apply(state, v, {})
 	state["delivered"] = int(state.get("delivered", 0)) + 1
-	var to := str(q.get("to", ""))
+	var to := str(RunEvents.recipient(state, q, chosen)["to"])
 	if to != "":
 		state["helps"][to] = int(state["helps"].get(to, 0)) + 1
 		state["last_help"] = to
 		RunPeople.ensure(state, to)["got"].append(int(q.get("n", 0)))
 	var qid2 := str(q.get("id", ""))
 	state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and str(r["id"]) == qid2))
-	for l in q.get("deliver", []):
+	for l in RunEvents.recipient(state, q, chosen)["deliver"]:
 		state["says"].append({"who": str(l["who"]) if l.get("who") != null else "", "text": str(l["text"])})
 	var dents1: Array = RunShelf.get_item(state, uid).get("dents", [])
 	var left := str(q.get("dent", "")) != "" and JSON.stringify(dents1) != JSON.stringify(dents0)
