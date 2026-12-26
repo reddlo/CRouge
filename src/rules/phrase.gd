@@ -57,8 +57,8 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 	if not _cx.has("tags"):
 		_cx["tags"] = c.tags
 	var lines := lines_of(c, ov, inner, inner_ov)
+	var falls := c.abils.any(func(a): return a.acts.any(func(x): return x["a"] in ["fall", "glue_fall", "fall_as", "dump", "fish"]))
 	for k in TAG_TERMS.size():                    # 带沿、带尖这类本事也写在卡上，有空行才占一行
-		var falls := c.abils.any(func(a): return a.acts.any(func(x): return x["a"] in ["fall", "glue_fall", "fall_as", "dump", "fish"]))
 		if TAG_TERMS[k] == "尖" and not falls:     # 不落块的，带尖也用不上，不写
 			continue
 		if T.has_tag(int(_cx["tags"]), TAG_TERMS[k]) and lines.size() < MAX_LINES:
@@ -66,7 +66,7 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 	if c.abils.any(func(a): return a.on == "full"):
 		_term("接雨")
 	for k in TAG_TERMS.size():
-		if T.has_tag(int(_cx["tags"]), TAG_TERMS[k]):
+		if T.has_tag(int(_cx["tags"]), TAG_TERMS[k]) and (TAG_TERMS[k] != "尖" or falls):
 			_term(TAG_TERMS[k])
 	if inner != null:
 		_term("套")
@@ -116,8 +116,10 @@ static func lines_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, in
 		if not same.is_empty() and str(line["limit"]) == str(same.get("_lim", same["limit"])):
 			same["_lim"] = same.get("_lim", same["limit"])
 			same["_k"] = int(same.get("_k", 1)) + 1
-			same["limit"] = RegEx.create_from_string("([一二两三四五六七八九十]+)次来([一二两三四五六七八九十]+)回").sub(
-				str(same["limit"]), "$1次来%s回" % _cn(same["_k"]))
+			var re := RegEx.create_from_string("([一二两三四五六七八九十]+)次来([一二两三四五六七八九十]+)回")
+			var m := re.search(str(same["_lim"]))
+			var rest: int = (CN_NUM.find(m.get_string(1)) - int(same["_k"])) if m else -1
+			same["limit"] = re.sub(str(same["_lim"]), "$1次歇一回" if rest == 1 else "$1次来%s回" % _cn(same["_k"]))
 			continue
 		out.append(line)
 	for o in out:
@@ -407,7 +409,7 @@ static func _act_target(act: Dictionary) -> String:
 			if seg_name in ["near", "mid", "tip"] and _cx.has("arms"):
 				var k := ["near", "mid", "tip"].find(seg_name)
 				_term("臂")
-				return "%s ×%d" % [tg["land"][seg_name], _cx["arms"][k]]
+				return "我%s ×%d" % [tg["land"][seg_name], _cx["arms"][k]]   # 读者二轮：没写是谁那头
 			return tg["land"].get(seg_name, "")
 		"gas":
 			var own: bool = act.get("side", "") == "own"
@@ -453,7 +455,7 @@ static func _act_target(act: Dictionary) -> String:
 	if kind == "copy":                              # 照做的块落在自己正下方
 		return str(_cx.get("here", "正下方"))
 	var who: String = act.get("who", _default_who(kind))
-	if who == "self" and kind in ["goo", "lid", "open", "wipe"]:
+	if who == "self" and kind in ["goo", "lid", "open", "wipe", "pour"]:
 		return "自己"
 	return _item_name(who)
 
