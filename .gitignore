@@ -1,26 +1,12 @@
-# Godot 4+ specific ignores
 .godot/
-/android/
-
-# Godot-specific ignores (exports / imports)
-*.translation
-export.cfg
-export_credentials.cfg
-export_presets.cfg
-
-# Mono-specific ignores (C#)
-.mono/
-data_*/
-mono_crash.*.json
-
-# OS / editor
-.DS_Store
-Thumbs.db
+.import/
+*.import.bak
+.visual-check/
+.scratch/
+build/
+export/
+__pycache__/
+*.pyc
 *.tmp
-.vscode/
-.idea/
-
-# 文字版原型的存档与跨局记忆
 saves/
-
-/.visual-check/
+.vscode/
