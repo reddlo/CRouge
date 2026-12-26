@@ -402,7 +402,7 @@ def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
     assert len(terms) <= 30, len(terms)
     assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
-    assert "一半" in terms["大肚"]["text"] and "150%" in terms["大肚"]["text"], terms["大肚"]["text"]
+    assert terms["大容量"]["text"] == "放在里面的小物品效果更强，最多 150%。", terms["大容量"]["text"]
 
 
 @test
