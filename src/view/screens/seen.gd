@@ -1,0 +1,109 @@
+extends "res://src/view/screens/day_screen.gd"
+## 图鉴只展示外壳交来的内容，未见过的条目不注册详情热区。
+const TABS := ["物品","居民","旧提手"]
+var tab: int
+var families: Array[String] = []
+var fam: int
+var page: int
+var entries: Array = []
+
+func reset_page() -> void:
+	super.reset_page()
+	families.clear()
+	for c: Dictionary in body.get("items",[]):
+		if not families.has(c.fam):
+			families.append(c.fam)
+	select_tab(0)
+
+func select_tab(index: int) -> void:
+	tab = index
+	page = 0
+	fam = 0
+	filter_entries()
+
+func filter_entries() -> void:
+	page = 0
+	entries = []
+	if tab != 0:
+		entries = body.get("people" if tab == 1 else "past",[])
+	elif not families.is_empty():
+		for c: Dictionary in body.items:
+			if c.fam == families[fam]:
+				entries.append(c)
+
+func back() -> void:
+	if overlay != "":
+		super.back()
+	else:
+		send({"do":"back"})
+
+func activate(z: Dictionary) -> void:
+	if z.id.begins_with("tab"):
+		select_tab(int(z.id.trim_prefix("tab")))
+	elif z.id.begins_with("family"):
+		fam = int(z.id.trim_prefix("family"))
+		filter_entries()
+	elif z.id in ["prev","more"]:
+		page += -1 if z.id == "prev" else 1
+	else:
+		super.activate(z)
+
+func paint() -> void:
+	slab(Rect2(-margin.x,-margin.y,margin.x+395,size.y+15),PLUM,3)
+	words(Rect2(43,48,331,110),"见过的",69,PAPER,true)
+	for i: int in 3:
+		var id: String = "tab%d" % i
+		var r := Rect2(53,267+i*159,307,106)
+		slab(r,PAPER if tab == i else INK,-7)
+		words(r,TABS[i],40,INK if tab == i else PAPER,true,1)
+		target(id,r)
+		option(id)
+	button("back",Rect2(57,891,292,104),"回去",{},true)
+	if entries.is_empty():
+		words(Rect2(526,392,1237,202),"还没碰见过。",50,PLUM,true,1)
+		return
+	if tab == 0:
+		catalog()
+	elif tab == 1:
+		resident(entries[page])
+	else:
+		old_handle(entries[page])
+	var total: int = ceili(entries.size()/15.0) if tab == 0 else entries.size()
+	if page > 0:
+		button("prev",Rect2(472,930,279,96),"前一页")
+	if page+1 < total:
+		button("more",Rect2(1539,930,277,96),"后一页")
+	words(Rect2(835,921,640,103),"%d / %d" % [page+1,total],33,INK,true,1)
+
+func catalog() -> void:
+	var step: float = 1366.0/maxi(families.size(),1)
+	for i: int in families.size():
+		var r := Rect2(463+i*step,80,step-11,82)
+		slab(r,GREEN if i == fam else INK,-4)
+		words(r,families[i],33,PAPER,true,1)
+		target("family%d" % i,r)
+	for i: int in 3:
+		beam(Rect2(459,201+234*i,1394,20))
+	for i: int in mini(entries.size()-page*15,15):
+		var c: Dictionary = entries[i+page*15]
+		var seen: bool = c.get("seen",true)
+		var x: float = 471+(i%5)*278
+		var y: float = 224+floori(i/5.0)*234
+		var r := Rect2(x,y,245,197)
+		draw_line(Vector2(x+123,y-7),Vector2(x+123,y+62),INK,6)
+		item(c,Rect2(x+5,y+14,235,138),not seen)
+		words(Rect2(x,y+152,245,50),c.name if seen else "？",27,INK,true,1)
+		if seen:
+			target("entry%d" % i,r,{},"",c)
+
+func resident(p: Dictionary) -> void:
+	words(Rect2(496,66,1286,137),p.name,73,INK,true)
+	person(p.name,Rect2(443,208,588,656))
+	beam(Rect2(415,762,653,68),43)
+	for i: int in p.lines.size():
+		words(Rect2(1090,235+i*155,730,148),str(p.lines[i]),30,PLUM,false,0,4)
+
+func old_handle(p: Dictionary) -> void:
+	words(Rect2(477,87,1331,127),p.name,59,INK,true)
+	words(Rect2(480,234,1314,147),p.origin,33,PLUM,false,0,3)
+	row(p.shelf,Rect2(468,448,1359,317))

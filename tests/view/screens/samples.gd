@@ -12,6 +12,15 @@ const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take
 static func data(n: String) -> Dictionary:
 	if n in ["title","title-save","pause"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
+	if n.begins_with("seen"):
+		var cards: Array = data("rack-past").shelf.items+data("rack-past").bag.items+data("shop").shelf.items
+		cards[1].seen = false
+		var unique: Dictionary = {}
+		for c: Dictionary in cards:
+			if not unique.has(c.id):
+				unique[c.id] = c
+		cards = unique.values()
+		return {"phase":"seen","body":{"items":cards,"people":[{"name":"封口","lines":["一包东西。送水口。三天。","……请勿提。"]}],"past":[data("rack-past").body.foe]}}
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -29,6 +38,10 @@ static func data(n: String) -> Dictionary:
 
 static func actions(n: String) -> Array:
 	match n:
+		"seen-people":
+			return ["tab1"]
+		"seen-past":
+			return ["tab2"]
 		"choices","choices-long":
 			return ["all"]
 		"service":
