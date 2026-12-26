@@ -185,7 +185,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 	var parts: Array = []
 	for i in now.get("parts", []).size():
 		var p: Dictionary = now["parts"][i]
-		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": RunWords.fill_text(str(p["text"])), "price": int(p["price"]), "sold": bool(p["sold"])})
+		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": SysText.part_text(str(p["id"])), "price": int(p["price"]), "sold": bool(p["sold"])})
 	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
 		"parts": parts, "service": RunDao.service_view(s)}
 
@@ -271,7 +271,9 @@ static func quests(s: Dictionary) -> Array:
 		var to := str(q.get("to", ""))
 		var dent := RunSys.dent_info(str(q.get("dent", "")))
 		var left := int(r["due"]) - int(s["day"]) if int(r["due"]) > 0 else -1
+		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
+			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
 			"want": to, "gain": "%d 块，留一道「%s」" % [3 + 2 * int(q.get("days", 2)), dent["name"]],
 			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
 	return out

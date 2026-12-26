@@ -431,8 +431,11 @@ func t_preview() -> void:
 		var a := BotBrain.decide("random", v, rng)
 		var t0 := Time.get_ticks_usec()
 		var p := RunFlow.preview(s, a)
-		if Time.get_ticks_usec() - t0 > 10000 and str(v["phase"]) != "rack" and str(v["phase"]) != "wild":
+		var us := Time.get_ticks_usec() - t0
+		# 10 毫秒说的是鼠标停在架子、货上那种（整理和买）；翻画面的动作（走、铺板、往下）不算
+		if us > 10000 and (RunFlow.ORGANIZE.has(str(a.get("do", ""))) or str(a.get("do", "")) == "buy"):
 			slow += 1
+			print("  预览慢：%s %s %d 微秒" % [v["phase"], a.get("do", ""), us])
 		var r := RunFlow.act(s, a)
 		if p["ok"] != r["ok"]:
 			bad += 1
@@ -450,4 +453,4 @@ func t_preview() -> void:
 				bad += 1
 		s = r["state"]
 	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
-	ok(slow <= 10, "预览大多在 10 毫秒内（超了 %d 次）" % slow)
+	ok(slow <= 5, "整理和买的预览大多在 10 毫秒内（超了 %d 次）" % slow)
