@@ -6,7 +6,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STYLE = ROOT / "art/style"
-sys.path.insert(0, str(STYLE))
+# 本目录和母版都含 build.py，本线脚本始终先于母版解析。
+sys.path.insert(1, str(STYLE))
 
 from press import P, U, V, box, g, make, p, put, raster
 
