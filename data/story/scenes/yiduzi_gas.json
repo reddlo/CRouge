@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "气球凑到你架子跟前，盯着那件带气泡的物品，越凑越鼓。",
+  "stage": "气球看你那件带气泡的物品，想跟它比比谁大。",
   "bind": {
     "gas": {
       "pick": "choose",

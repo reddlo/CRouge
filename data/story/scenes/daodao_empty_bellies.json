@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你架上好几件物品里面都空着。倒倒的鼓包往下探了探，又收回去。",
+  "stage": "倒倒想替你改装一件里面空着的物品，让它快一点。",
   "bind": {
     "empty": {
       "pick": "choose",

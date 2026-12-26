@@ -605,7 +605,9 @@ def p3_1_no_belly_talk_before_open():
 @test
 def p3_9_teach():
     d = load("data", "story", "teach.json")["topics"]
-    assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
+    assert {"merge", "nest", "plank", "lining", "fam5"} <= set(d), set(d)
+    for k, v in d.items():  # 多出来的只能是规则页（统筹 12-28）
+        assert k in {"merge", "nest", "plank", "lining", "fam5"} or (v.get("rule") and v.get("day") and v.get("name")), k
     for k, v in d.items():
         assert "who" not in v and v["text"] and v["pic"] and v["try"], k  # 统筹 12-27：规则直说，不写谁说的
     assert "以后商店里会多出：{fam}" in d["fam5"]["text"]

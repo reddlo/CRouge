@@ -69,7 +69,7 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid, state)
-	var keep := {"text": "再送几天", "need": [], "now": [], "reply": null, "help": false}
+	var keep := {"text": "先不交，过几天再送", "need": [], "now": [], "reply": null, "help": false}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
