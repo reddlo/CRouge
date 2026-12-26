@@ -35,5 +35,34 @@ static func arms(state: Dictionary) -> Array:
 
 
 static func unlocked(state: Dictionary, what: String) -> bool:
-	# 第一局按天逐步放开；以后各局全开（总纲第 5 节）。天数表归功能系统（data/systems/rules.json）。
-	return RunSys.unlocked(state, what)
+	return teach_open(state, what)
+
+
+## 放开次序（11 第 4 节）：第一局一天只教一样；换口换底拆件第二局起；毛病、认熟、弯法、难度阶第三局起。
+const FIRST_RUN_DAY := {"merge": 2, "quest": 3, "plank": 4, "nest": 5, "lining": 6}
+const FROM_RUN := {"swap": 2, "scrap": 2, "flaw": 3, "acquaint": 3, "handle": 3, "rank": 3}
+
+
+static func teach_open(state: Dictionary, what: String) -> bool:
+	var run := int(state.get("run_no", 1))
+	if FROM_RUN.has(what):
+		return run >= int(FROM_RUN[what])
+	if run >= 2:
+		return true
+	return int(state.get("day", 1)) >= int(FIRST_RUN_DAY.get(what, 1))
+
+
+## 这天清早有没有板材三选一（11 第 5 节）：第一局第 4、6、7 天；第二局起第 2 到 7 天每天。
+static func plank_morning(state: Dictionary) -> bool:
+	var day := int(state.get("day", 1))
+	if int(state.get("run_no", 1)) <= 1:
+		return [4, 6, 7].has(day)
+	return day >= 2 and day <= 7
+
+
+## 第一局头两天货里只出方和圆（不带软、气的）。
+static func shape_ok(state: Dictionary, id: String) -> bool:
+	if int(state.get("run_no", 1)) > 1 or int(state.get("day", 1)) > 2:
+		return true
+	var tags := str(RunData.item(id).get("tags", ""))
+	return not tags.contains("软") and not tags.contains("气")

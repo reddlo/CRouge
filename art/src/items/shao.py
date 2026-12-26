@@ -291,3 +291,5 @@ songshuiguan = item(
     put(LIP, 332, 379, .87, -8) + put(SPOUT, 786, 448, .86, -14)
     + p("M126 468L215 427L343 920L248 926Z", V),
 )
+
+ART += [songshuiguan]

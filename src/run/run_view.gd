@@ -17,7 +17,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"pick":
 			v["body"] = _pick(s)
 		"plank":
-			v["body"] = {"options": s["now"]["options"], "laid": _laid(s)}
+			v["body"] = RunPlanks.view(s)
 		"wild":
 			v["body"] = _wild(s)
 		"rack":
@@ -62,10 +62,12 @@ static func can(s: Dictionary) -> Array:
 	if not RunRules.unlocked(s, "nest"):
 		out.erase("nest")
 		out.erase("take_out")
-	if not RunRules.unlocked(s, "swap") or (s.get("loose", []).is_empty() and not RunDao.is_dao(s)):
+	var can_fit := RunRules.unlocked(s, "swap") or RunRules.unlocked(s, "lining")
+	if not can_fit or (s.get("loose", []).is_empty() and not (RunDao.is_dao(s) and RunRules.unlocked(s, "swap"))):
 		out.erase("swap_part")
-	if not RunDao.is_dao(s):
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "scrap"):
 		out.erase("scrap")
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "flaw"):
 		out.erase("unflaw")
 	return out
 

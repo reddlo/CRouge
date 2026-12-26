@@ -2,7 +2,7 @@ class_name RunVerbs
 ## 场面、托付、招呼的后果动词（data/story/verbs.json）加契约四的 away、debt。
 ## 写手只能用这张表；不认识的动词当场报错。$x 指 bind 里绑好的物品。
 
-const KNOWN := ["money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
+const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
 	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt",
 	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver"]
@@ -189,6 +189,12 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 			state["meta_delta"]["fam_open"].append({"fam": fam, "runs": int(x.get("runs", 1))})
 		"debt":
 			RunAway.borrow(state, int(x["money"]), int(x["repay"]), int(x["days"]))
+		"gain_plank":
+			var price := int(x.get("price", 0))
+			state["money"] = maxi(0, int(state["money"]) - price)
+			state["spent"] = int(state.get("spent", 0)) + price
+			state["spent_total"] = int(state.get("spent_total", 0)) + price
+			state["now"]["after"].append({"do": "plank_one", "id": str(x["id"])})
 		_:
 			return false
 	return true
