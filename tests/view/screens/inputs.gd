@@ -31,6 +31,7 @@ func run() -> void:
 	await dialogue()
 	await first_day()
 	await landings()
+	await after_drop()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -106,7 +107,8 @@ func journey() -> void:
 	await route("handle",["higher"],{})
 	await route("handle",["handle5"],{})
 	await route("map",["tonight","back","path1"],{"do":"go","i":1})
-	await route("shop",["good0","bag1"],{"do":"buy","i":0})
+	await route("shop",["good0","buy"],{"do":"buy","i":0})
+	await route("shop",["good0","leave"],{"do":"leave"})
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
 	await route("spendable",["buy","reroll"],{})
@@ -393,17 +395,56 @@ func hidden_services() -> void:
 func landings() -> void:
 	var original: Dictionary = await load_sample("leverage")
 	mouse = true
-	await press("good4")
+	await lift_goods("good4")
 	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
 		focus(sample[0])
 		await frame()
 		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
-	await press("put_back")
-	await press("good0")
+	screen.click(false)
+	await frame()
+	await lift_goods("good0")
 	focus("cell3")
 	await frame()
 	check(screen.get("rack").lit == [2],"三格物品应当按挂点所在段亮")
 	finish("架子落段",original,{})
+
+func lift_goods(id: String) -> void:
+	focus(id)
+	screen.click(true)
+	screen.point_at(screen.pointer+Vector2(12,0))
+	await frame()
+
+func after_drop() -> void:
+	mouse = true
+	for mode: String in ["inspect","drag","held","miss","still"]:
+		var initial: Dictionary = await load_sample("shop")
+		if mode == "inspect":
+			await press("good0")
+			check(screen.held.is_empty() and actions.is_empty(),"点一下货时拿起或抢先付款")
+			focus("good1")
+			check(screen.get("selected") == 0,"路过其他货时改掉了准备买的件")
+		elif mode == "held":
+			await press("own1")
+		elif mode == "drag":
+			await lift_goods("good4")
+			focus("cell5")
+			screen.click(false)
+			await frame()
+			check(screen.held.is_empty(),"松手后货还在指针上")
+		elif mode == "miss":
+			await lift_goods("good4")
+			screen.point_at(Vector2(1416,462))
+			screen.click(false)
+			await frame()
+		else:
+			focus("own1")
+			await frame()
+		screen.point_at(Vector2(1160,410)*1.5)
+		check(screen.focus_id == "leave","试玩 0276 的首击没有命中走了")
+		screen.click(true)
+		screen.click(false)
+		await frame()
+		finish("首击离店 "+mode,initial,{"do":"leave"})
 
 func first_day() -> void:
 	var data: Dictionary = await load_sample("title-first")
