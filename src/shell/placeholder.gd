@@ -39,7 +39,7 @@ func show_view(data: Dictionary) -> void:
 	if not is_node_ready():
 		await ready
 	var body: Dictionary = data.get("body", {})
-	_label.text = "【%s】（这张画面还没做，先用占位）\n%s" % [data.get("phase", "?"), _summary(body)]
+	_label.text = "【%s】（这个画面还没做好，暂用简易界面）\n%s" % [data.get("phase", "?"), _summary(body)]
 	_msg.text = ""
 	for b: Node in _buttons.get_children():
 		b.queue_free()
@@ -74,7 +74,7 @@ static func actions(data: Dictionary) -> Array:
 				out.append({"label": "%d. %s" % [i + 1, name], "action": {"do": verb, "i": i, "handle": o.get("id", "") if o is Dictionary else ""}})
 	for verb: String in ["fight", "next", "leave", "reroll"]:
 		if can.has(verb):
-			out.append({"label": {"fight": "压", "next": "接着", "leave": "走了", "reroll": "再看一眼"}[verb], "action": {"do": verb}})
+			out.append({"label": {"fight": "开始战斗", "next": "继续", "leave": "离开", "reroll": "刷新"}[verb], "action": {"do": verb}})
 	return out
 
 

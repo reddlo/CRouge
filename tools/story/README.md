@@ -30,3 +30,14 @@ Godot_v4.8-stable_win64_console.exe --headless --path . --script res://src/cli/r
 ```
 
 末行「对不上 0 套」才算过；野物按天写成 `yeyazi@3`。招要写这一档最常做的那件事，条件太少见的（二十场碰不上一次）不写。check_foes 只查字面（字数、点名、到★的「不碰你」），对不对得上靠这一步。
+
+## 大白话总检查（各条线推之前都跑）
+
+```
+py -3 -X utf8 tools/story/plain.py --summary        扫 data 和 src，每个文件报条数
+py -3 -X utf8 tools/story/plain.py data/items       只扫某个目录，逐条报：在哪、哪个词、换成什么
+```
+
+依据 docs/design/15-plain-text.md 第三节换词表：左边的词出现在任何给玩家看的字符串里就报错，零条才算过。
+只查给玩家看的字（json 跳过编号、说明、flag 名；.gd 只看字符串，跳过注释、push_error、print 和 src/cli）。
+居民名字先抠掉再查；单字的词只按术语写法查。表外的新怪词，加进 BANNED 并写信给统筹补进 15 的表。

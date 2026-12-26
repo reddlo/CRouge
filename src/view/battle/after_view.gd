@@ -160,7 +160,14 @@ func _table() -> void:
 		var last := "%.1f 秒" % (row.idle*0.1)
 		if wood:
 			last = ["","近段","中段","梢段"][analysis.game.planks[ref].seg]
-		_cells(rect,[row.name,str(row.rings),str(row.n),last],shade)
+		if int(row.get("goo",0)) > 0:
+			# 落下那格写自己落的，下面一行跨格写「另有糊掉下来 6」
+			var top := Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.55))
+			_cells(top,[row.name,str(row.rings),str(row.n),last],shade)
+			Cut.text(self,"另有糊掉下来 %d" % int(row.goo),Rect2(1491,rect.position.y+rect.size.y*0.5,337,rect.size.y*0.5),
+				Cut.px(24),shade,false,HORIZONTAL_ALIGNMENT_RIGHT)
+		else:
+			_cells(rect,[row.name,str(row.rings),str(row.n),last],shade)
 	if not refs:
 		Cut.text(self,"空架子",Rect2(1310,411,483,60),Cut.px(35),Cut.PAPER,true)
 
