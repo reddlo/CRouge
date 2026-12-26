@@ -142,10 +142,10 @@ func bought_at(owner: Dictionary) -> int:
 
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
-	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"卖给店主",
+	var next: String = {"merge":"合成升级","nest":"放进去","bag":"收进背包","take_out":"取出来","sell":"卖给店主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
-		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背囊"
+		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背包"
 	elif action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
@@ -165,15 +165,15 @@ func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> S
 	if verb in ["buy","move"]:
 		pair[0] = card
 		if verb == "buy" and bought_at(card) == 0:
-			return "买进背囊，今晚不上架。"
+			return "买进背包，今晚不上架。"
 		if entry.get("id","") != card.get("id") or entry.get("after") == null:
 			return "架上的效果不变。"
 	if verb == "bag":
-		return "歇在背囊里，今晚不上架。"
+		return "放在背包里，今晚不上架。"
 	if verb == "sell":
 		return "交给店主，今晚不上架。"
 	if unchanged() and int(card.get("cell",0)) == 0:
-		return "收在背囊里，挂上才生效。"
+		return "收在背包里，挂上才生效。"
 	if shown.is_empty() or unchanged():
 		return "架上的效果不变。"
 	return ""
@@ -238,7 +238,7 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 		s.words(Rect2(x+48,y+152,650,161),"做不到",41,s.PLUM,true,1)
 		return
 	if later and unchanged() and int(data.get("cell",0)) == 0:
-		s.words(Rect2(x+48,y+152,650,161),"在背囊里，挂上才生效。",33,s.PLUM,false,1)
+		s.words(Rect2(x+48,y+152,650,161),"在背包里，挂上才生效。",33,s.PLUM,false,1)
 		return
 	if data.is_empty():
 		s.words(Rect2(x+48,y+152,650,161),"已取下" if later else "还没挂上",41,s.PLUM,true,1)

@@ -48,7 +48,8 @@ static func deliver_here(s: Dictionary, uid: int) -> String:
 	s["phase"] = "event"
 	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]))
 	s["now"]["after"] = [{"do": "rack"}]
-	s["handover"] = str(hit[0]["to"])  # 回到傍晚前时，它当面收下说的那一句（data/story/handover.json）
+	# 回到傍晚前时，真交成了它才当面说收下那一句（data/story/handover.json）；选「再送几天」就不说（审查三 10）
+	s["handover"] = {"to": str(hit[0]["to"]), "uid": uid, "quest": str(hit[0]["quest"])}
 	return ""
 
 
@@ -56,8 +57,11 @@ static func deliver_here(s: Dictionary, uid: int) -> String:
 static func back_to_rack(s: Dictionary) -> void:
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
-	var who := str(s.get("handover", ""))
+	var ho: Variant = s.get("handover", "")
 	s.erase("handover")
+	var who := str(ho.get("to", "")) if ho is Dictionary else str(ho)
+	if ho is Dictionary and s["quests"].any(func(r): return int(r["uid"]) == int(ho["uid"]) and str(r["id"]) == str(ho["quest"])):
+		who = ""  # 委托还在手里：没交成
 	var path := "res://data/story/handover.json"
 	if who != "" and FileAccess.file_exists(path):
 		var line: Dictionary = RunData.cached_json(path, {}).get("people", {}).get(who, {})
@@ -213,15 +217,22 @@ static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) 
 		h["quest"] = ""
 	h["expired"] = int(h.get("expired", 0)) + 1
 	var dent := str(q.get("dent", ""))
+	var added := false
 	if not RunShelf.get_item(s, int(h["uid"])).is_empty():
-		RunSys.add_dent(s, h, dent)
+		added = RunSys.add_dent(s, h, dent)
 	elif h.get("dents", []).size() < 3 and dent != "":
 		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
-	events.append("委托「%s」过期了，%s里面空了，只得到强化「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
+		added = true
+	var nm := str(RunData.item(str(h["id"]))["name"])
+	# 强化满了加不上就不说「得到强化」（审查三 7）
+	events.append(("委托「%s」过期了，%s里面空了，只得到强化「%s」" % [q.get("name", ""), nm, RunSys.dent_info(dent)["name"]]) if added else ("委托「%s」过期了，%s里面空了" % [q.get("name", ""), nm]))
 	for v in q.get("on_expire", []):
 		RunVerbs.apply(s, v, {})
 	for l in q.get("expire", []):
-		events.append("%s：「%s」" % [l["who"], l["text"]] if l.get("who") != null and str(l["who"]) != "" else str(l["text"]))
+		var t := RunEvents.fill(s, str(l.get("text", "")), {})  # {vote:22} 这类占位填好，填不出的整句不出
+		if t == "":
+			continue
+		events.append("%s：「%s」" % [RunWords.who_show(str(l["who"])), t] if l.get("who") != null and str(l["who"]) != "" else t)
 	RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
@@ -258,8 +269,10 @@ static func tomorrow_lines(s: Dictionary) -> Array:
 	for r in s["quests"]:
 		if int(r["due"]) == d and not bool(r.get("dead", false)):
 			var q := RunQuests.by_id(str(r["id"]), s)
-			var to := str(q.get("to", ""))
-			if to != "":
+			var to := str(RunMap.recipient(s, q).get("to", ""))
+			if to == "任选":
+				out.append("· 委托「%s」最后一天，交给在场的哪一位都行" % q.get("name", ""))
+			elif to != "":
 				out.append("· 委托「%s」最后一天，交给%s（在%s）" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
 		out.append("· 晚上的对手是%s" % RunWords.who_show("封口"))

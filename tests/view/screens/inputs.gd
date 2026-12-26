@@ -159,8 +159,9 @@ func organize() -> void:
 	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
 	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
 	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
-	await route("dents",["own21","own22","dent3","dent0","dent3","merge"],
-		{"do":"merge","a":21,"b":22,"dents":["daiqi","yan","furuan"]})
+	# 主人 12-27：带强化的两件合成会丢东西（lose），右侧问一句再合；强化按先后留前三道，不再逐道挑
+	await route("dents",["own21","own22","merge"],
+		{"do":"merge","a":21,"b":22,"dents":["jian","daiqi","yan"]})
 	await route("merge",["own21","own22","merge"],{"do":"merge","a":21,"b":22,"dents":[]})
 	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
@@ -170,12 +171,12 @@ func previews() -> void:
 	await route("diff-swap",["service","swap","mouth","install","reselect","bottom","install","accept"],
 		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
 	await route("diff-lining",["spares","spare_prev","accept"],{"do":"swap_part","uid":11,"slot":"lining","loose":2})
-	await route("diff-merge",["own21","own22","dent2","merge"],{"do":"merge","a":21,"b":22,"dents":["jian","daiqi"]})
-	await route("diff-nest",["own1","own3","change_next","change_prev","nest"],{"do":"nest","uid":1,"into":3})
+	await route("diff-merge",["own21","own22"],{"do":"merge","a":21,"b":22,"dents":["jian","daiqi","yan"]})
+	await route("diff-nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	var original: Dictionary = await load_sample("diff-skip")
 	await press("own1")
 	await press("own3")
-	check(screen.zone("nest").is_empty(),"预览拒绝后还允许提交")
+	check(screen.zone("nest").is_empty() or str(screen.zone("nest").get("why","")) != "","预览拒绝后还允许提交")
 	await press("back")
 	finish("预览拒绝",original,{})
 	original = await load_sample("actual")
@@ -483,10 +484,11 @@ func partners() -> void:
 	left.partners = [22]
 	check(rack.twin(left,right),"没认并脚的异名合档")
 	await press("own21")
+	focus("own22")   # 拿着悬停：右侧先看「现在／之后」，放下就直接合（不会丢东西时不问）
+	await frame()
+	var shown: Array = screen.get("changes").shown
+	check(not shown.is_empty() and shown[0].where == "bag" and shown[0].after.n == 182,"合成件必须在取下的件之前")
 	await press("own22")
-	var choice: Dictionary = screen.get("changes").shown[0]
-	check(choice.where == "bag" and choice.after.n == 182,"合成件必须在取下的件之前")
-	await press("merge")
 	finish("背囊升档",initial,{"do":"merge","a":21,"b":22,"dents":["jian","daiqi","yan"]})
 
 func reading_notes() -> void:

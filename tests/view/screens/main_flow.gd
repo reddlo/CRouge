@@ -11,6 +11,7 @@ var report: Dictionary = {}
 var sent: Array[Dictionary] = []
 
 func run() -> void:
+	Screen.guard_seconds = 0.0   # 有窗口跑，点得比人快；换屏防连点另有 day3 检查
 	var args: Dictionary = Main.Args.parse(OS.get_cmdline_user_args())
 	folder = str(args.get("proof","")).replace("\\","/")
 	if not folder.contains("/.visual-check/") or args.get("data","") != folder.path_join("saves") or not args.has("windowed"):

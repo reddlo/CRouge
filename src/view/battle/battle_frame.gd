@@ -287,7 +287,7 @@ func _focus_action() -> void:
 
 func has_path() -> bool:
 	return not focus.is_empty() and (kind != "应" or phase>=0.38) and action.get("k","") in [
-		"落","移","减","变","钉","口","灌","溢","抽","白流"]
+		"落","移","减","变","钉","口","灌","溢","抽","\u767d\u6d41"]   # 日志里的事件键，原样
 
 func drop_path(e: Dictionary) -> PackedVector2Array:
 	var key: String = e.o

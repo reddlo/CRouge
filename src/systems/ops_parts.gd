@@ -34,6 +34,13 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	why = _check_built(out, slot, spec, data)
 	if why != "":
 		return OB.fail(why)
+	if str(out.get("quest", "")) != "":
+		# 装着委托时也要按「交掉委托以后」的样子查一遍：委托（例如「装满先等着」）放行的组合，交了以后会变成永远不触发（审查三 12）
+		var bare: Dictionary = out.duplicate(true)
+		bare["quest"] = ""
+		why = _check_built(bare, slot, spec, data)
+		if why != "":
+			return OB.fail("交掉委托以后：" + why)
 	var ev := {"k": "换件", "uid": int(hand["uid"]), "slot": slot, "part": spec["name"]}
 	return OB.done(out, [ev], {"returned": returned})
 

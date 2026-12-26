@@ -331,3 +331,49 @@ func p_review3_batch1() -> void:
 			break
 	ok(hit, "第四声最后一天路口出得来送")
 	ok(RunScenesData.away_at({"away": [{"back": [], "to": "拿着呢"}]}, "拿着呢"), "back 是数组也认得 to")
+
+
+## 审查三第二批：只卖大件、小件真的只卖；两头钩没有夹板、木斗特色；成对最高 3 级；当铺卡上的卖价是实得；当面交没交成不说收下；货郎是倒倒不带服务；认个熟卖掉一件不报错。
+func p_review3_batch2() -> void:
+	var bad := 0
+	for k in 120:
+		var s := RunFlow.new_run(900 + k, "plain", 0, {"runs": 2})
+		s["day"] = 2 + k % 6
+		for id in ["gundan", "menkan", "dadutan"]:
+			RunShelf.place_new(s, RunShelf.new_item(s, id, 0))
+		for who in ["一堆", "撑着"]:
+			var st: Dictionary = s.duplicate(true)
+			RunAct._enter_shop(st, who)
+			for g in st["now"]["goods"]:
+				var cells := int(RunData.item(str(g["id"]))["cells"])
+				if (who == "一堆" and cells != 1) or (who == "撑着" and cells < 2):
+					bad += 1
+	ok(bad == 0, "只卖小件、大件的店不混别的尺寸（%d 件）" % bad)
+	var g := RunFlow.new_run(31, "gou", 0, {"runs": 3, "unlocked": ["plain", "gou"]})
+	g["day"] = 4
+	ok(RunTraits.of(g, "两片").is_empty() and RunTraits.of(g, "隔代").is_empty(), "两头钩没有夹板、木斗特色")
+	var t := RunFlow.new_run(32, "plain", 0, {"runs": 3})
+	t["day"] = 8
+	var over := 0
+	for k in 60:
+		var st: Dictionary = t.duplicate(true)
+		st["seed"] = 100 + k
+		RunAct._enter_shop(st, "两片")
+		for x in st["now"]["goods"]:
+			if int(x["tier"]) > 2 and st["now"]["goods"].filter(func(y): return y["id"] == x["id"]).size() >= 2:
+				over += 1
+	ok(over == 0, "夹板成对的那件最高 3 级（%d 次超）" % over)
+	var p := RunFlow.new_run(33, "plain", 0, {"runs": 2})
+	p["day"] = 3
+	var h := RunShelf.new_item(p, "dadutan", 1)
+	RunShelf.place_new(p, h)
+	RunAct._enter_shop(p, "先押着")
+	var card: Dictionary = RunFlow.view(p)["shelf"]["items"].filter(func(c): return int(c["uid"]) == int(h["uid"]))[0]
+	var m := int(p["money"])
+	var r := RunFlow.act(p, {"do": "sell", "uid": int(h["uid"])})
+	ok(int(card["sell"]) == int(r["state"]["money"]) - m, "当铺卡上的卖价就是实得（%d / %d）" % [int(card["sell"]), int(r["state"]["money"]) - m])
+	var d := RunFlow.new_run(34, "plain", 0, {"runs": 2})
+	d["day"] = 3
+	RunPeddler.enter(d)
+	d["now"]["keeper"] = "倒倒"
+	ok(RunFlow.view(d)["body"]["service"] == null, "货郎是倒倒时不带服务")

@@ -78,7 +78,7 @@ func place(card: Dictionary, at: int) -> Dictionary:
 	for o: Dictionary in others:
 		total += int(o.cells)
 	if total > count:
-		return {"action":{},"why":"架子挂不下，先收一件进背囊"}
+		return {"action":{},"why":"架子挂不下，先收一件进背包"}
 	var index: int = others.size()
 	for i: int in others.size():
 		var first: int = int(others[i].cell)
@@ -203,7 +203,7 @@ func paint_bag(s: Screen, carry: Dictionary) -> void:
 		s.button("spares",Rect2(1583,772,280,59),"配件 %d" % spares.size(),{},false,"",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
-		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
+		s.words(Rect2(BAG,848,510,178),"没有背包",34,s.PLUM,true,1)
 		return
 	var bag_pitch: float = 520.0 / capacity
 	for i: int in capacity:
@@ -270,8 +270,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	var msg: String = held_message(s,card)
 	# 本页原来的右侧按钮让出来：热区去掉，底色盖住
 	var top: float = L.SECOND[2].position.y-8
-	s.zones = s.zones.filter(func(z: Dictionary) -> bool: return not (z.rect.position.x >= L.SIDE.position.x and z.rect.position.y >= top and z.rect.position.y < L.MINE_Y))
-	s.draw_rect(Rect2(L.SIDE.position.x+2,top,L.SIDE.size.x+s.margin.x,L.MINE_Y-top),s.PAPER.lerp(s.INK,0.06))
+	s.clear_area(Rect2(L.SIDE.position.x+2,top,L.SIDE.size.x+s.margin.x,L.MINE_Y-top),s.PAPER.lerp(s.INK,0.06))
 	var good: bool = s.held.id.begins_with("good")
 	var row: Array = []   # [id, 字, 不能点的原因]
 	if selling and not good:
@@ -290,7 +289,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	# 提示：落到哪、会怎样；骨架给的出售附带说明（「肚里的滚蛋还你」）跟在后面。写在场景区最下面那行（平时写剩余金币）。
 	var note: String = str(card.get("sell_note","")).strip_edges() if selling and not good else ""
 	var box: Rect2 = L.MONEY
-	s.draw_rect(box,s.PAPER)
+	s.clear_area(box.grow(2),s.PAPER)
 	s.words(box.grow_individual(-12,0,-12,0),"%s  ·  %s" % [card.name,msg]+("　"+note if note != "" else ""),26,s.INK,false,0)
 
 func held_message(s: Screen, card: Dictionary) -> String:
@@ -306,7 +305,7 @@ func held_message(s: Screen, card: Dictionary) -> String:
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
-		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
+		msg = "买下后收进背包" if s.held.id.begins_with("good") else "收进背包"
 	elif dest.get("id","") == "sell":
 		msg = "卖给店主"
 	elif dest.get("id","") == "take_out":
@@ -319,13 +318,13 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
 	if s.can("merge") and twin(card,other):
-		return "买后能合" if s.held.id.begins_with("good") else "能合一档"
+		return "买后能合成升级" if s.held.id.begins_with("good") else "能合成升级"
 	if shelf.get("merge_hint","") != "":
 		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
 	if s.can("nest") and other.get("belly") == null:
-		return "交换或试着套进%s" % other.name if int(other.cell) > 0 else "试着套进%s" % other.name
+		return "放进%s，或互换位置" % other.name if int(other.cell) > 0 else "放进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
 		return "和%s互换位置" % other.name
 	return "这里挂了"+str(other.name)

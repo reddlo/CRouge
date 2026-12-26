@@ -86,7 +86,7 @@ static func belly(h: Dictionary, lines: Array = [], state: Dictionary = {}) -> V
 		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(h["quest"])), {})
 		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % RunWords.who_show(str(q.get("to", "收件人")))))
-		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
+		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(RunMap.recipient(state, q).get("to", q.get("to", ""))) if not state.is_empty() else str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
 			"dead": bool(h.get("stuck", false))}
 	if int(h.get("stash", 0)) > 0:
 		return {"kind": "攒", "name": "存着的", "text": "里面存着 %d，放出来时一起放下" % int(h["stash"])}
@@ -129,4 +129,4 @@ static func flaw(it: Dictionary, h: Dictionary) -> Variant:
 	var f: Dictionary = SysData.db().get("flaws", {}).get(str(n), {})
 	if f.is_empty():
 		return null
-	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]))}
+	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]), {}, int(h.get("tier", 0)))}

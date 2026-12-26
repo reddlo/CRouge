@@ -163,7 +163,7 @@ func preview_drop(to: String, use_bag: bool) -> void:
 	if note == null or not note.visible or not str(note.captions[1]).contains("先挂"):
 		printerr("没说清自动买入的位置 ",to)
 		failed += 1
-	if not text.contains("买下后收进背囊" if use_bag else "买下后挂到第"):
+	if not text.contains("买下后收进背包" if use_bag else "买下后挂到第"):
 		printerr("没说清最后的放置位置 ",to)
 		failed += 1
 
