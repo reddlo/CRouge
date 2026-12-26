@@ -69,7 +69,7 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid, state)
-	var keep := {"text": "先不交，过几天再送", "need": [], "now": [], "reply": null, "help": false}
+	var keep := {"text": "先不交，以后再送", "need": [], "now": [], "reply": null, "help": false, "mark": "（委托留在你这儿）"}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
@@ -261,6 +261,8 @@ static func run_deferred(state: Dictionary, d: Dictionary) -> void:
 
 ## 选项后面那句「选了会怎样」：至多两句，先得失后影响；什么都不动写（不影响物品）。
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
+	if str(ch.get("mark", "")) != "":
+		return [str(ch["mark"])]  # 自己写明了选了会怎样的（交货页「先不交」）
 	return RunMarks.of_choice(state, ch.get("now", []), bind, ch.get("later", []) if ch.get("later") is Array else [])
 
 
