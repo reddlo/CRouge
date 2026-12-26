@@ -117,7 +117,7 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
 	var out := PackedStringArray()
 	if pct != 100:
-		out.append("力道 %s" % _pct_text(pct))
+		out.append("%s 效果" % _pct_text(pct))
 	var eb := b.empty_bonus(u)
 	if eb:
 		out.append("木板 +%s" % _pct_text(eb))
@@ -173,7 +173,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
 				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
-					"why": "力道 %s" % _pct_text(power),
+					"why": "%s 效果" % _pct_text(power),
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -210,7 +210,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 				return {}
 			return _copied_fall(b, u, who[0], power)
 		"pour", "drain":                               # 快进、倒退几秒要按对象的格数折（几件大小不一写 -1）
-			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "力道 %s" % _pct_text(pct)}
+			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
 			lv["cells"] = _cells(b.items_of(u, act.get("who", "out")))
 			if kind == "drain":
 				lv["from_cells"] = _cells(b.items_of(u, act.get("from", "front")))
@@ -232,7 +232,7 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 		return {}
 	if act.has("per"):
 		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
-	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "力道 %s" % _pct_text(pct)}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
 
 
 ## 几件物品的格数：一样大就是那个数，大小不一是 -1，没有是 0（按 1 格算）。

@@ -11,8 +11,6 @@ const SHAPE_NAME := ["方块", "圆球", "泥巴", "气泡"]
 const SHAPE_ONE := ["一个重 %s 的方块", "一个重 %s 的圆球", "一团重 %s 的泥巴", "一个减重 %s 的气泡"]
 ## 对象随场上变的物品目标：照做这类不写折好的力道（审查二 卡面 11）
 const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
-## 不知道对象多大时，快进、倒退按 1 格物品算，句末带这一句
-const ABOUT_ONE := "按 1 格物品算，物品越大越少"
 const SEG_CN := {"here": "下方", "near": "内侧", "mid": "中间", "tip": "外侧", "away": "中间或外侧", "any": ""}
 
 static var _parts: Dictionary = {}
@@ -140,9 +138,9 @@ static func target(act: Dictionary) -> String:
 			var seg: String = act.get("seg", "tip")
 			var opp: bool = kind == "arm_down"            # 当成更靠内计算动的总是对方那头
 			if seg == "here":
-				return "对方同一段" if opp else "下方那一段"
+				return "对方同一段" if opp else "下方这一段"
 			if seg == "heavy":
-				return "对方最重的那一段" if opp else "我方最重的那一段"
+				return "对方最重的一段" if opp else "我方最重的一段"
 			return ("对方" if opp else "我方") + str(SEG_CN.get(seg, seg))
 		"gas_drift":
 			return "我方的气泡" if act.get("side", "opp") == "own" else "对方的气泡"
@@ -201,8 +199,6 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格
 		var cells := _cells_of(act.get("who", default_who(kind)), live, "cells")
 		n_text = water_secs(n, cells)
-		if cells <= 0:
-			limits.append(ABOUT_ONE)
 	if has_per:
 		var got := _per(act, live, u, n)
 		n_text = got.get("n_text", n_text)
@@ -230,7 +226,14 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if act.get("slip", 0):
 		limits.append(parts()["targets"]["land"].get("slip", ""))
 	if kind == "dump" and act.get("who", "self") != "self":
-		text = "让%s%s" % [item_name(act["who"]), text.replace("放到" + land(act), "放到各自下方")]
+		text = "让%s%s" % [item_name(act["who"]), text]
+	elif kind == "dump" and land(act) != "下方":      # 放到别处才写位置
+		text = text.replace("放下来", "放到" + land(act))
+	if kind == "fish" and land(act) == "下方":
+		text = text.replace("，放到下方", "")
+	if text.begins_with("在下方放"):                   # 默认放在自己下方，不写
+		text = text.substr(3)
+	text = text.replace("的物品的", "物品的")
 	if kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
@@ -241,11 +244,16 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 			limits.append("一次最多 %s 秒，超出的变成泥巴放在下方" % unit(cap, "sec"))
 	if live.has("why"):
 		limits.append(str(live["why"]))
+	for i in limits.size():
+		limits[i] = limits[i].replace("{kk}", str(live.get("kk", frac(int(act.get("k10", 0)), 10))))
+	if tail.begins_with("，"):                       # 按金币、按存的加多少，放进括号（句子主干短一点）
+		limits.insert(0, tail.substr(1))
+		tail = ""
 	return {"text": text + tail, "limit": "，".join(limits)}
 
 
 ## 灌、抽：说成快进、倒退几秒。对着知道多大的物品（自己，或上了架的邻居）按它的格数折成真秒数；
-## 不知道多大的按 1 格算，句末带 ABOUT_ONE。
+## 不知道多大的按 1 格算，写「约」（大物品快进得少写在名词解释里）。
 static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limits: PackedStringArray) -> Dictionary:
 	var kind: String = act["a"]
 	var who_key: String = act.get("who", default_who(kind))
@@ -254,7 +262,7 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 	var text := tpl
 	if kind == "pour" and act.get("use", "") != "own":
 		approx = to_cells <= 0
-		if approx:                                   # 「快进约 1.7 秒」
+		if approx:                                   # 「快进约 1.7 秒」（大物品快进得少，写在名词解释里）
 			text = text.replace(" {n}", "约 {n}")
 	elif kind == "drain":
 		var from_unknown := _cells_of(act.get("from", "front"), live, "from_cells") <= 0
@@ -276,8 +284,6 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 		text = text.replace("{m}", b)
 		text = text.replace("{from}", item_name(act.get("from", "front")))
 	text = text.replace("{obj}", target(act)).replace("{who}", item_name(who_key))
-	if approx:
-		limits.append(ABOUT_ONE)
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	return {"text": text, "limit": "，".join(limits)}
@@ -298,7 +304,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	if act["per"] == "event":                        # 「那一下」说成触发它的那样东西：「掉进水的块重量的 50%」
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
-		per["p"] = str(per["p"]).replace("那一下的", noun + "重量的" if noun.ends_with("块") or noun.ends_with("球") else noun + "的")
+		var stash: bool = act["a"] == "stash"            # 「存下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
+		per["p"] = (noun + " {p} 的重量") if stash and not noun.ends_with("水") else (noun + "的 {p}")
 	var out := {"limits": PackedStringArray()}
 	if act.has("k10"):
 		var k10 := int(live.get("k10", act["k10"]))
