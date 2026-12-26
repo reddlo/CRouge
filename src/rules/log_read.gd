@@ -28,7 +28,8 @@ static func names_of(log: Array, cat: RefCounted = null) -> Dictionary:
 
 
 ## 战后的转折点：压力差变化最大的几下。同一拍、同一个动手的、同一个起因算一下。
-## 返回按时间排好的 [{t, sec, who, name, k, how, from, to, delta, head, head_name}]：
+## 返回按时间排好的 [{t, sec, who, name, k, how, from, to, delta, head, head_name, i, main_i}]：
+## k、how 取这一下里压力差变化最大的那条事件（main_i），重放从组首（i）开始。
 ## who 是动手的（物品、板材，或「板」「钱」），head 是这条连锁最早是谁响的；from/to 是压力差（我减对面）前后。
 static func turning_points(log: Array, top: int = 3, cat: RefCounted = null) -> Array:
 	var names := names_of(log, cat)
@@ -41,9 +42,15 @@ static func turning_points(log: Array, top: int = 3, cat: RefCounted = null) -> 
 		var d: int = int(ev["d"])
 		var key := "%s|%s|%s" % [ev["t"], ev["s"], ev["c"]]
 		if cur.is_empty() or cur["key"] != key:
-			cur = {"key": key, "t": int(ev["t"]), "who": ev["s"], "k": ev["k"],
-				"how": ev.get("x", {}).get("how", ""), "from": last_d, "to": d, "c": int(ev["c"])}
+			cur = {"key": key, "t": int(ev["t"]), "who": ev["s"], "k": ev["k"], "i": int(ev["i"]), "main_i": int(ev["i"]),
+				"best": -1, "how": ev.get("x", {}).get("how", ""), "from": last_d, "to": d, "c": int(ev["c"])}
 			groups.append(cur)
+		var step := absi(d - last_d)
+		if step > int(cur["best"]):                # 这一下里变化最大的那条事件当主因
+			cur["best"] = step
+			cur["main_i"] = int(ev["i"])
+			cur["k"] = ev["k"]
+			cur["how"] = ev.get("x", {}).get("how", "")
 		cur["to"] = d
 		last_d = d
 	groups.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -55,7 +62,7 @@ static func turning_points(log: Array, top: int = 3, cat: RefCounted = null) -> 
 		var head := _head(log, int(g["c"]))
 		out.append({"t": g["t"], "sec": g["t"] / 10.0, "who": g["who"], "name": _name(names, g["who"]),
 			"k": g["k"], "how": g["how"], "from": g["from"], "to": g["to"], "delta": g["to"] - g["from"],
-			"head": head, "head_name": _name(names, head)})
+			"head": head, "head_name": _name(names, head), "i": g["i"], "main_i": g["main_i"]})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
 	return out
 

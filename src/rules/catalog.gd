@@ -119,24 +119,125 @@ static func _check_abils(abils: Variant, head: String) -> String:
 		for c in _conds(ab):
 			if not c in T.CONDITIONS:
 				return "%s：不认识的条件 %s" % [at, c]
-		for act in ab["do"]:
-			var why := _check_act(act)
-			if why != "":
-				return "%s：%s" % [at, why]
+		var why := _check_ability_keys(ab)
+		if why == "":
+			for act in ab["do"]:
+				why = _check_act(act)
+				if why != "":
+					break
+		if why != "":
+			return "%s：%s" % [at, why]
 	return ""
+
+
+static var _schema: Dictionary = {}
+
+
+## 写法白名单（审查 3）：data/parts/schema.json，Python 那份读同一张表。
+static func schema() -> Dictionary:
+	if _schema.is_empty():
+		var got: Variant = IO.load_json("res://data/parts/schema.json")
+		_schema = got if got is Dictionary else {"common": [], "enum": {}, "actions": {}, "ability": []}
+	return _schema
+
+
+static func _check_ability_keys(ab: Dictionary) -> String:
+	for key in ab:
+		if not key in schema()["ability"]:
+			return "口里不认识的键 %s" % key
+	if ab.has("mod"):
+		var m: Variant = ab["mod"]
+		if not (m is Array and m.size() == 2 and m[0] is int and m[1] is int and m[0] >= 1 and m[1] >= 0 and m[1] <= m[0]):
+			return "mod 要写 [每几次, 第几次]，第几次在 0 到每几次之间：%s" % [m]
+	return ""
+
+
+static func _tiers_or_int(v: Variant) -> bool:
+	if v is int:
+		return true
+	if v is Array and v.size() == 4:
+		for x in v:
+			if not x is int:
+				return false
+		return true
+	return false
 
 
 static func _check_act(act: Variant) -> String:
 	if not act is Dictionary or not act.has("a"):
 		return "动作缺 a"
-	if not act["a"] in T.ACTIONS:
-		return "不认识的动作 %s" % act["a"]
-	for key in ["who", "from"]:
-		if act.has(key) and not act[key] in T.ITEM_TARGETS:
-			return "不认识的物品目标 %s" % act[key]
-	for key in ["shape", "to"]:
-		if act.has(key) and act[key] != "any" and not act[key] in T.SHAPE_NAMES:
-			return "不认识的形状 %s" % act[key]
+	var kind: String = str(act["a"])
+	var rules: Variant = schema()["actions"].get(kind)
+	if not kind in T.ACTIONS or rules == null:
+		return "不认识的动作 %s" % kind
+	for key in act:
+		var v: Variant = act[key]
+		var bad := ""
+		if rules.has(key):
+			bad = _check_value(kind, key, rules[key], v)
+		elif not key in schema()["common"]:
+			bad = "%s 不认识的键 %s" % [kind, key]
+		elif key == "per":
+			bad = "" if v in schema()["enum"]["per"] else "%s 的 per 不认识 %s" % [kind, v]
+		elif key == "price":
+			var ok: bool = str(v) in _price_keys()
+			bad = "" if ok else "%s 的 price 不认识 %s" % [kind, v]
+		elif key in ["share", "k_share", "top_share", "odds", "split", "per_max", "k10"]:
+			bad = "" if v is int else "%s 的 %s 要整数" % [kind, key]
+		elif key in ["v", "take_pct"]:
+			bad = "" if _tiers_or_int(v) else "%s 的 %s 要整数或四档的数组" % [kind, key]
+		if bad != "":
+			return bad
+	return ""
+
+
+static func _price_keys() -> Array:
+	var keys: Array = []
+	var prices: Variant = IO.load_json("res://data/prices.json")
+	if prices is Dictionary:
+		keys.append_array(prices["weight"].keys())
+	for k in parts_actions():
+		if parts_actions()[k] is Dictionary and parts_actions()[k].has("weight"):
+			keys.append(k)
+	return keys
+
+
+static func _check_value(kind: String, key: String, rule: Variant, v: Variant) -> String:
+	var enum_t: Dictionary = schema()["enum"]
+	if rule is bool:
+		return "" if (v is int and v == 1) or (v is bool and v) else "%s 的 %s 只能写 1" % [kind, key]
+	if rule is String:
+		match rule:
+			"int":
+				return "" if v is int else "%s 的 %s 要整数" % [kind, key]
+			"who":
+				return "" if v in enum_t["who"] else "%s 的 %s 不认识 %s" % [kind, key, v]
+			"pile":
+				return _check_pile(v)
+			"tag":
+				if not v is String or v == "":
+					return "%s 的 tag 不认识 %s" % [kind, v]
+				for ch in v:
+					if T.TAG_CHARS.find(ch) < 0:
+						return "%s 的 tag 不认识 %s" % [kind, v]
+				return ""
+		return "%s 的 %s 写法表里没定" % [kind, key]
+	if rule is Array:
+		return "" if v in rule else "%s 的 %s 不认识 %s" % [kind, key, v]
+	return "%s 的 %s 写法表里没定" % [kind, key]
+
+
+static func _check_pile(v: Variant) -> String:
+	if v is String and v == "ev":
+		return ""
+	if not v is Dictionary:
+		return "pile 写法不认得：%s" % [v]
+	for k in v:
+		var table: Variant = schema()["enum"].get("pile_" + str(k))
+		if table == null:
+			return "pile 里不认识的键 %s" % k
+		if not v[k] in table:
+			return "pile 的 %s 不认识 %s" % [k, v[k]]
 	return ""
 
 

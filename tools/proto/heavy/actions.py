@@ -249,9 +249,11 @@ def act_swap(b, u, act, ev, pct):
         theirs = b.board.heaviest(1 - u.side, (seg,), targets.SOLID, loose=True)
         if not theirs:
             continue
+        if b.pins[1 - u.side][seg] >= b.t:     # 对面那段按着：两边都不动
+            return b.miss(u, "按着")
         ours = b.board.heaviest(u.side, (seg,), targets.SOLID, loose=True)
         n_theirs = min(top, b.board.loose(1 - u.side, *theirs))
-        n_ours = min(top, b.board.loose(u.side, *ours)) if ours else 0
+        n_ours = min(top, b.board.loose(u.side, *ours)) if ours and b.pins[u.side][seg] < b.t else 0   # 我这段按着：只拿不给
         b.move((1 - u.side, *theirs), (u.side, *theirs), n_theirs, "换", u)
         if n_ours:
             b.move((u.side, *ours), (1 - u.side, *ours), n_ours, "换", u)
@@ -599,7 +601,10 @@ def act_hurry(b, u, act, ev, pct):
         x.water, x.last_ring = 0, b.t
         x.rings += 1
         b.note_water(x)
+        x.fresh = True                         # 催出来的是它自己的一下：吃加值
+        was, b.borrowed = b.borrowed, False
         b.do_full_of(x, x.c, power)
+        b.borrowed = was
     return None
 
 
@@ -613,7 +618,7 @@ def act_deepen(b, u, act, ev, pct):
         want = b.need[s] + act["n"]
         b.need[s] = min(DEEPEN_TOP, want) if want > b.need[s] else b.need[s]
         capped |= want > DEEPEN_TOP
-    b.note("加", u, "垫子", act["n"], how="加深")
+    b.note("加", u, "垫子", act["n"], how="加深", need0=b.need[0], need1=b.need[1])
     if capped:
         b.log.add(b.t, "到头", u.ref, b.cause, ch=b.chain, lv=b.layer, why="加到头")
 
@@ -693,7 +698,7 @@ def act_hand(b, u, act, ev, pct):
         src.stash -= n
         dst.stash += n
         moved += n
-        b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash)
+        b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash, **{"from": src.ref})
         b.stashed(dst, n, u)
     if not moved:
         b.miss(u, "肚里空的")
