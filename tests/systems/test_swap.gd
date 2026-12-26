@@ -10,7 +10,7 @@ func test_mouth_k(t) -> void:
 	var d := H.db()
 	t.eq(B.mouth_k({"on": "full"}, 5, d), 100, "接满 100")
 	t.eq(B.mouth_k({"on": "full", "if": "low"}, 5, d), 170, "低着才做 170")
-	t.eq(B.mouth_k({"on": "tick2"}, 5, d), 40, "五秒件每两秒 40")
+	t.eq(B.mouth_k({"on": "tick2"}, 5, d), 32, "五秒件每两秒 32（160 ÷ 5）")
 	t.eq(B.mouth_k({"on": "call_opp", "nth": 2, "max": 1}, 5, d), 528, "第二声每场一次：240×2.2")
 
 
@@ -26,7 +26,7 @@ func test_swap_mouth_rescales(t) -> void:
 func test_swap_mouth_clamped(t) -> void:
 	var r := S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "k19"})
 	var ab: Dictionary = A.item(r["item"])["def"]["abil"][0]
-	t.eq(ab["do"][0]["share"], 240, "一次给多少封顶 240%")
+	t.eq(ab["do"][0]["share"], 450, "每场一次的口封顶 450%")
 
 
 func test_swap_bottom_normalized(t) -> void:
@@ -34,7 +34,7 @@ func test_swap_bottom_normalized(t) -> void:
 	t.passed(r, "泥丸子换钉底")
 	var acts: Array = A.item(r["item"])["def"]["abil"][0]["do"]
 	t.eq(acts[0]["a"], "nail", "动作换了")
-	t.eq(B.share_sum(acts), 71, "新底的总额归一到旧底（72）附近")
+	t.eq(B.share_sum(acts), 81, "新底的总额：旧底 72 × 动块类 115%")
 
 
 func test_swap_from_item(t) -> void:
@@ -50,7 +50,7 @@ func test_swap_refusals(t) -> void:
 	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
 	t.refused(S.swap_part(two, "bottom", {"part": "d01"}), "不是它了", "口底都换不行")
 	var full := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}, "lining": "c02"})
-	t.passed(S.swap_part(full, "lining", {"part": "c03"}), "换衬不算多一件")
+	t.passed(S.swap_part(full, "lining", {"part": "c04"}), "换衬不算多一件")
 	t.refused(S.swap_part(H.hand(1, "luojingshi"), "mouth", {"part": "k01"}), "张不开", "不接雨的装接满口")
 
 
@@ -93,7 +93,7 @@ func test_scrap(t) -> void:
 
 
 func test_early_clash(t) -> void:
-	var r := S.swap_part(H.hand(1, "shiniezi"), "lining", {"part": "c08"})
-	t.refused(S.swap_part(r["item"], "mouth", {"part": "k05"}), "太便宜", "满衬再配早口不成")
+	var r := S.swap_part(H.hand(1, "shiniezi"), "lining", {"part": "c19"})
+	t.refused(S.swap_part(r["item"], "mouth", {"part": "k05"}), "太便宜", "开场敞开再配早口不成")
 	var m := S.swap_part(H.hand(1, "shiniezi"), "mouth", {"part": "k05"})
 	t.refused(S.accept_quest(m["item"], "geyeyu", 3), "太便宜", "早口再收隔夜雨不成")

@@ -106,7 +106,16 @@
         "who": "厚的",
         "text": "它走了。你跟它说，我看见了。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "薄的",
+            "text": "昨天你走了。你跟它说，我没看见。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

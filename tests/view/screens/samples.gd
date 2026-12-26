@@ -9,17 +9,17 @@ const SOURCE := {
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
-	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","shop-first":"shop","lining-only":"shop-dao",
+	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank"
 }
-const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","choices",
+const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","shop-first","lining-only"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","shop-first","lining-only","spendable"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -41,6 +41,12 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n in ["event-aside","event-line"]:
+		var v: Dictionary = data("event-reply")
+		var file := "res://data/story/scenes/day1_filler.json"
+		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
+		return v
 	if n.begins_with("place-") or n.begins_with("resident-"):
 		return landscape(n)
 	if n.begins_with("g"):
@@ -75,6 +81,12 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n in ["event-aside","event-line"]:
+		var v: Dictionary = data("event-reply")
+		var file := "res://data/story/scenes/day1_filler.json"
+		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
+		return v
 	if n.begins_with("place-"):
 		view.body.who = meta.names.keys()[i%5]
 	return view
@@ -83,7 +95,11 @@ static func variant(n: String) -> Dictionary:
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if name == "handle" and view.phase != "handle":
+		view = unlocked_bends()
 	match n:
+		"spendable":
+			view.top.spendable = 0
 		"shop-first":
 			view.body.erase("parts")
 			view.body.erase("service")
@@ -145,6 +161,18 @@ static func manual_plank(view: Dictionary, n: String) -> void:
 	if n == "relocate":
 		view.body.displaced = view.body.laid.pop_front()
 		view.body.options = [{"i":0,"name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+
+# 首局样例已跳过弯法，按真实功能表组装第三局可见的选择页。
+static func unlocked_bends() -> Dictionary:
+	var opts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/handles.json"))
+	var ranks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/run/ranks.json"))
+	for i: int in opts.size():
+		opts[i].i = i
+		opts[i].locked = i > 0
+	for row: Dictionary in ranks:
+		row.locked = row.rank > 0
+	return {"phase":"handle","body":{"rank":0,"rank_max":ranks.size()-1,"ranks":ranks,"options":opts},
+		"can":["pick","choose"]}
 
 static func bends(view: Dictionary, n: String) -> void:
 	var rules := ["什么都不改。","不能合档。拆件时，口和底都能拿走。","肚里空的开场盖着睡三秒，有东西的不睡。",

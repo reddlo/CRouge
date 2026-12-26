@@ -78,7 +78,16 @@
         "who": "响得很",
         "text": "低了也没用。我这儿没有小声。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "响得很",
+            "text": "昨天天坠低了我也没小声！全晒场都说我又报时了！"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

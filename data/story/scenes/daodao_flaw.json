@@ -114,7 +114,16 @@
         "who": "浅浅",
         "text": "没事没事，我这儿本来也没腾地方。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "昨天那件你没卸。没事，我又没专门腾地方。……腾了一点。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

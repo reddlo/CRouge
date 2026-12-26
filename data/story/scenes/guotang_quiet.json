@@ -106,7 +106,16 @@
         "who": "过堂",
         "text": "‘走了。’我替你跟它们说。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "它们让我带话：‘走就走了。’原话。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

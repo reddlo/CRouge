@@ -147,7 +147,7 @@ static func _place_ok(ref: String, x: Dictionary) -> bool:
 		return false
 	if not int(x.cells):
 		return ref[2] == "板" and ref.substr(3).is_valid_int() and int(x.get("seg",0)) in [1,2,3]
-	return ref.length() == 3 and int(ref[2]) in range(1,10) and int(x.cells) in [1,2,3]
+	return ref.length() == 3 and int(ref[2]) > 0 and int(x.cells) in [1,2,3] and int(ref[2])+int(x.cells)<=10
 
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [

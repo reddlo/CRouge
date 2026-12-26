@@ -3,7 +3,7 @@
   py -3 -X utf8 tools/sim/wild.py make
   py -3 -X utf8 tools/sim/wild.py check
 
-每种一个花招：一件「花招件」摆两件，其余从同族挑，演化到对当天贪心阵容赢三成上下（小板是练手的）。
+每种一个花招：一件「花招件」摆两件，其余从同族挑，演化到对玩家替身（见 foes.py）赢三成上下（小板是练手的）。
 格子 = 当晚对手少一格，份额七成（economy.json 的 wild_cells_minus、wild_tier_pct）。
 档内两天各存一套 by_day。战利品：花招件一件（当天摊上常见的档次）、阵容里另一件，外加 wild_money。
 """
@@ -13,7 +13,7 @@ import random
 import sys
 
 import boot
-from foes import FOES_DIR, ECON, budget, cost, evolve_theme, foe_cells, pick_band, theme_pool
+from foes import FOES_DIR, ECON, budget, cost, evolve_theme, foe_cells, pick_band, player_panel, theme_pool
 from heavy import lineups as L
 from wild_text import BRACKETS, WILDS
 
@@ -39,7 +39,6 @@ def one_day(lab, day, pool, anchor, panel, seed):
 
 
 def make_all(lab, log=print):
-    import bench as B
     catalog = lab.catalog
     ids = L.pool_ids(catalog)
     used, out = set(), []
@@ -52,7 +51,7 @@ def make_all(lab, log=print):
         pool = theme_pool((fam,), ids, catalog)
         by_day, wins = {}, {}
         for day in days:
-            panel = B.greedy(lab, day, 24, seed=day * 100)[:12]
+            panel = player_panel(lab, day)
             win, genes = one_day(lab, day, pool, anchor, panel, f"w{wid}-{day}")
             by_day[str(day)] = [{"id": i, "tier": t} for i, t in genes]
             wins[str(day)] = round(100 * win)
@@ -83,7 +82,7 @@ def check(catalog, rules):
             cells = sum(catalog.items[i]["cells"] for i, _ in genes)
             if cells > foe_cells(int(day), rules, wild=True):
                 bad.append(f"{r['name']} 第{day}天：{cells} 格超了")
-            if cost(genes, catalog) > budget(int(day), cells, rules, wild=True):
+            if cost(genes, catalog) > max(budget(int(day), cells, rules, wild=True), cells * ECON["tier_cost"][0]):
                 bad.append(f"{r['name']} 第{day}天：份额超了")
         for u in r["loot"]:
             if u["id"] not in catalog.items or u["id"] in boot.EXCLUDED:

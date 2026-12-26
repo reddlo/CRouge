@@ -144,6 +144,8 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 				"options": opts, "skip": true, "then": nxt, "after": rest}
 		"plank":
 			enter_plank(s, false, rest)
+		"dent_pick":
+			RunBonds.enter_dent_pick(s, int(nxt["uid"]), str(nxt["quest"]), rest)
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
 		"wild":
@@ -168,6 +170,12 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	if i < 0 or i >= opts.size():
 		return "没有这一件"
 	var then: Dictionary = now["then"]
+	if str(then["do"]) == "deliver_dent":
+		var rest: Array = now.get("after", [])
+		s["now"] = {"after": rest}
+		RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]))
+		RunFlow.end_step(s)
+		return ""
 	if str(then["do"]) == "bind":
 		RunEvents.after_pick(s, int(opts[i]))
 		if s["now"].get("reply") == null:

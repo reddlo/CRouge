@@ -70,15 +70,31 @@ func choice(i: int, op: Dictionary) -> void:
 		slab(r,GREEN,-8)
 	var form: int = form_number(op,i)
 	var x_pin: float = x+150
-	var y_pin: float = 346 if form == 2 else 297
+	var y_pin: float = 320 if form == 2 else 271
 	draw_line(Vector2(x_pin,206),Vector2(x_pin,y_pin),INK,8)
-	var anchor := Vector2(x+25,256)
-	handle_shape(form,anchor,op.locked)
+	if not draw_form(form,Rect2(x+18,236,264,221),op.locked):
+		handle_shape(form,Vector2(x+25,256),op.locked)
 	var unlock: String = str(op.unlock).replace("（托付 32）","")
 	words(Rect2(x+5,467,291,138),unlock if op.locked else form_name(op,i),
 		25 if op.locked else 41,PAPER if selected == i else INK,not op.locked,1,3)
 	option(id)
 	target(id,r,{},unlock if op.locked else "")
+
+func draw_form(i: int, dest: Rect2, locked: bool) -> bool:
+	var who: String = resident_id("提手")
+	var pose: String = FORMS[i]
+	var tex: Texture2D = image_at("res://assets/art/characters/%s/%s.png" % [who,pose])
+	if tex == null:
+		return false
+	var box: Array = _residents.get("poses",{}).get(who,{}).get(pose,{}).get("bounds",[])
+	var region := Rect2(Vector2.ZERO,tex.get_size())
+	if box.size() == 4:
+		region = Rect2(box[0],box[1],box[2]-box[0],box[3]-box[1])
+	var ratio: Vector2 = dest.size/region.size
+	var span: Vector2 = region.size*minf(ratio.x,ratio.y)
+	var to := Rect2(dest.get_center()-span*0.5,span)
+	draw_texture_rect_region(tex,to,region,Color.BLACK if locked else Color.WHITE)
+	return true
 
 func handle_shape(i: int, p: Vector2, locked: bool) -> void:
 	match i:

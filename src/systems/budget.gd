@@ -12,6 +12,7 @@ static func mouth_k(mouth: Dictionary, secs: int, data: Dictionary) -> int:
 	var trig: Dictionary = price.get("trig", {}).get(str(mouth.get("on", "full")), {})
 	var k: int = int(trig.get("k", 100))
 	if trig.has("per_secs"):
+		# 等一件事的口：k = 专门搭起来时大约几秒响一次 × 100 ÷ 宿主秒数（接满就是秒数本身，所以 100）
 		k = maxi(1, int(trig["per_secs"]) / maxi(secs, 1))
 	if int(mouth.get("nth", 0)) > 0 and trig.has("nth_k"):
 		k = int(trig["nth_k"])
@@ -72,11 +73,21 @@ static func scale(acts: Array, num: int, den: int) -> Array:
 
 
 ## 换口：新口的价比旧口高，每次响给得多；夹在 [min, max] 之间。
+## 带「每场一次」的口（和只在开场的口）上限单独放宽到 share_k_max_once。
 static func mouth_ratio(old_m: Dictionary, new_m: Dictionary, secs: int, data: Dictionary) -> Array:
-	var r: Dictionary = data.get("rules", {})
 	var old_k := maxi(1, mouth_k(old_m, secs, data))
 	var new_k := mouth_k(new_m, secs, data)
-	var lo: int = int(r.get("share_k_min", 25))
+	return [clamp_pct(new_k * 100 / old_k, new_m, data), 100]
+
+
+static func clamp_pct(pct: int, m: Dictionary, data: Dictionary) -> int:
+	var r: Dictionary = data.get("rules", {})
+	var lo: int = int(r.get("share_k_min", 8))
 	var hi: int = int(r.get("share_k_max", 240))
-	var pct := clampi(new_k * 100 / old_k, lo, hi)
-	return [pct, 100]
+	if once(m):
+		hi = int(r.get("share_k_max_once", 450))
+	return clampi(pct, lo, hi)
+
+
+static func once(m: Dictionary) -> bool:
+	return int(m.get("max", 0)) == 1 or str(m.get("on", "")) == "start"

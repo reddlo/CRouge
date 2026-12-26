@@ -94,7 +94,16 @@
         "who": "晒两天",
         "text": "认得吧？认得就行。晒两天就还你。……还谁？"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "你昨天看了一眼。认得就好，绳子我紧了紧，再拴两天。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {
