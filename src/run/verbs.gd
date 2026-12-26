@@ -241,6 +241,10 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 		"gain_item":
 			RunGain.gain(state, x if x is Dictionary else {})
 		"lose_item":
+			# 记下拿走的是什么，同一选项后面的 fam_open 还要问它是哪一族（审查二 骨架 9）
+			var gone := target(state, bind, x)
+			if not gone.is_empty():
+				bind[str(x).trim_prefix("$") + ".id"] = str(gone.get("id", ""))
 			if is_inner(bind, x):
 				item_of(state, bind, x)["inner"] = null
 			else:
@@ -325,7 +329,11 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 		"arch":
 			_arch(state, str(x))
 		"foe":
-			RunFoes.override(state, str(x))
+			var spec := str(x)
+			for k in bind:
+				if not str(k).contains("."):
+					spec = spec.replace("$" + str(k), str(bind[k]))  # old:$old 换成往局编号（审查二 骨架 9）
+			RunFoes.override(state, spec)
 		"person":
 			RunPeople.set_state(state, str(x["who"]), str(x["key"]), x.get("v", true), int(x.get("days", 0)))
 		"stall":
@@ -345,7 +353,11 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 		"fam_open":
 			var fam := str(x["fam"])
 			if fam.begins_with("$"):
-				fam = str(RunData.item(str(item_of(state, bind, fam).get("id", ""))).get("fam", ""))
+				var fid := str(item_of(state, bind, fam).get("id", bind.get(fam.trim_prefix("$") + ".id", "")))
+				fam = str(RunData.item(fid).get("fam", "")) if fid != "" else ""
+				if fam == "":
+					push_error("fam_open 找不到 %s 是哪一族" % x["fam"])
+					return true
 			state["meta_delta"]["fam_open"].append({"fam": fam, "runs": int(x.get("runs", 1))})
 		"debt":
 			RunAway.borrow(state, int(x["money"]), int(x["repay"]), int(x["days"]))
@@ -381,6 +393,8 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				state["spent_total"] = int(state.get("spent_total", 0)) - int(x)
 		"flag":
 			state["flags"][str(x)] = true
+			if str(x) == "垫子.歇过" and int(state.get("dianzi_rest", 0)) == 0:
+				state["dianzi_rest"] = int(state["day"])  # 从第二天起垫子从一数起（审查二 剧情 2）
 		"unflag":
 			state["flags"].erase(str(x))
 		"flag_ever":
