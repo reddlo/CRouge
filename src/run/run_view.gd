@@ -45,9 +45,20 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
+	v["top"]["news"] = _news(s, v["body"])
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
+
+
+## 要告诉玩家的话（契约四 2.3）：本页 body 里已经写着的不重复。
+static func _news(s: Dictionary, body: Dictionary) -> Array:
+	var here := JSON.stringify(body)
+	var out: Array = []
+	for n in s.get("news", []):
+		if not here.contains(str(n["text"])):
+			out.append({"who": str(n["who"]), "text": str(n["text"])})
+	return out
 
 
 static func _hide_flaw(v: Variant) -> void:

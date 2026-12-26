@@ -8,7 +8,7 @@ var ok: Callable
 func run(cb: Callable) -> void:
 	ok = cb
 	for t in [
-		"t_retry_snapshot", "t_end_fallback",
+		"t_retry_snapshot", "t_end_fallback", "t_news",
 	]:
 		call(t)
 
@@ -62,3 +62,65 @@ func t_end_fallback() -> void:
 	ok.call(v["can"] == ["next"], "架上背囊都空，只剩接着")
 	r = step(s, {"do": "next"}, "结局兜底：两手空空也收得了场")
 	ok.call(bool(r["now"]["done"]), "收了场")
+
+
+func _to_shop(s: Dictionary) -> Dictionary:
+	for o in s["now"]["options"]:
+		if str(o["kind"]) == "摊子":
+			return step(s, {"do": "go", "i": int(o["i"])})
+	return s
+
+
+func _night(s: Dictionary) -> Dictionary:
+	RunNight.enter_rack(s)
+	s = step(s, {"do": "fight"}, "压一晚：开打")
+	s = step(s, {"do": "next"}, "压一晚：看结果")
+	return step(s, {"do": "next"}, "压一晚：走")
+
+
+func _news_has(v: Dictionary, text: String) -> bool:
+	for n in v["top"].get("news", []):
+		if str(n["text"]).contains(text):
+			return true
+	return false
+
+
+## 骨架 0：act 以后要告诉玩家的话放进 top.news，看过（news_read）才清；不带命令行用语、不出 <null>。
+func t_news() -> void:
+	var s := fresh()
+	s["money"] = 10
+	s["debt"] = {"repay": 3, "due": 2, "iou": 0}
+	RunLater.add(s, {"after": "next_morning", "say": {"who": null, "text": "风停了。"}}, {}, "t")
+	RunLater.add(s, {"after": "next_morning", "say": {"who": "垫子", "text": "今天第一场。"}}, {}, "t")
+	s = _night(s)
+	ok.call(str(s["phase"]) == "night", "news：到了小结")
+	s = step(s, {"do": "next"}, "news：去明天")
+	var v := RunFlow.view(s)
+	ok.call(_news_has(v, "还了 3 块债"), "清早还债的话进了 top.news")
+	ok.call(_news_has(v, "今天第一场"), "第二天的回话进了 top.news")
+	var who_ok := true
+	for n in v["top"].get("news", []):
+		if str(n["text"]) == "风停了。" and str(n["who"]) != "":
+			who_ok = false
+		if str(n["who"]).contains("null"):
+			who_ok = false
+	ok.call(who_ok, "旁白的 who 是空串，不出 <null>")
+	var cell := int(s["shelf"][0]["cell"])
+	var s2 := step(s, {"do": "bag", "uid": int(s["shelf"][0]["uid"])}, "news：挪一下架子")
+	ok.call(_news_has(RunFlow.view(s2), "还了 3 块债"), "挪一下架子 news 不丢")
+	var loaded: Variant = JSON.parse_string(JSON.stringify(s2))
+	ok.call(loaded is Dictionary and _news_has(RunFlow.view(loaded), "还了 3 块债"), "存读档 news 不丢")
+	var s3 := step(s2, {"do": "news_read"}, "news：看完了")
+	ok.call(RunFlow.view(s3)["top"]["news"].is_empty(), "news_read 以后清空")
+	ok.call(cell > 0, "news：架上有件")
+	# 买到同名件：文字版有「可以合（merge …）」的提示，不许进 news
+	var b := _to_shop(fresh())
+	b["day"] = 2
+	b["money"] = 50
+	b["now"]["goods"][0] = {"id": "gundan", "tier": 0, "price": 1, "sold": false}
+	b = step(b, {"do": "buy", "i": 0}, "news：买到同名件")
+	var clean := true
+	for n in RunFlow.view(b)["top"].get("news", []):
+		if RegEx.create_from_string("[A-Za-z]").search(str(n["text"])) != null:
+			clean = false
+	ok.call(clean, "news 里没有命令行用语")
