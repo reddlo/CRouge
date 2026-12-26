@@ -1,0 +1,134 @@
+extends RefCounted
+## 代码审查第二轮（docs/reports/2026-12-26-code-review-2.json）「剧情接入与跨局」归一局骨架的几条。
+## run_tests.gd 的 t_review2 调 run_all。
+
+var t: Object
+
+
+func run_all(tester: Object) -> void:
+	t = tester
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings"]:
+		call(f)
+
+
+func ok(cond: bool, what: String) -> void:
+	t.ok(cond, "审查二 " + what)
+
+
+## 架上随便收下第 n 件托付，再真交一次（交货场面选第一项）。
+func deliver_quest(s: Dictionary, n: int) -> Dictionary:
+	for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai", "lengbandeng"]:
+		var h := RunShelf.new_item(s, id, 0)
+		if RunShelf.place_new(s, h) != "":
+			continue
+		if RunVerbs.quest_in(s, int(h["uid"]), n) == "":
+			var r: Dictionary = s["quests"][-1]
+			s["phase"] = "event"
+			RunEvents.start_delivery(s, int(r["uid"]), str(r["id"]))
+			return RunFlow.act(s, {"do": "choose", "i": 0})
+	return {"ok": false, "error": "没有收得下的"}
+
+
+## 走到第八晚赢下来、进结局，选 kind（选不到返回空）；next 收尾。
+func end_with(s: Dictionary, kind: String) -> Dictionary:
+	s["day"] = 8
+	s["high"] = 0
+	RunEnd.enter(s, 1 if kind == "先住下" else 0)
+	var r := {"ok": true, "state": s}
+	if str(s["now"]["ending"]) == "":
+		if kind == "动了一下":
+			r = RunFlow.act(s, {"do": "pick", "i": 0})
+		else:
+			var hit: Array = s["now"]["choices"].filter(func(c): return str(c["kind"]) == kind)
+			if hit.is_empty():
+				return {}
+			r = RunFlow.act(s, {"do": "choose", "i": int(hit[0]["i"])})
+	if not r["ok"] or str(r["state"]["now"]["ending"]) != kind:
+		return {}
+	if bool(r["state"]["now"]["done"]):
+		return r["state"]
+	var r2 := RunFlow.act(r["state"], {"do": "next"})
+	return r2["state"] if r2["ok"] and bool(r2["state"]["now"]["done"]) else {}
+
+
+## 剧情 3：真交一次赎条，再并跨局存档，一身坑解开。
+func s3_ransom_unlocks_ding() -> void:
+	var s := RunFlow.new_run(7, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	var n := int(RunQuests.by_id("shutiao").get("no", 32))
+	var r := deliver_quest(s, n)
+	ok(r["ok"], "剧情3 赎条交得出去 %s" % str(r.get("error", "")))
+	var st := end_with(r["state"], "先住下")
+	ok(not st.is_empty(), "剧情3 交完赎条能收尾")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["unlocked"].has("ding"), "剧情3 交了赎条，一身坑解开")
+
+
+## 剧情 3：六种弯法按真条件一种种解开，每种都走一次「平」，第六种走的是「差一粒」；五个结局各走到一次。
+func s3_all_handles_all_endings() -> void:
+	var m := RunSave.new_meta()
+	m["runs"] = 2
+	var hs: Array = RunSys.handles()
+	var kinds := {}
+	var seed := 100
+	for hi in hs.size():
+		var id := str(hs[hi]["id"])
+		seed += 1
+		var s := RunFlow.new_run(seed, "", 0, m)
+		var r := RunFlow.act(s, {"do": "choose", "i": hi})
+		ok(r["ok"], "剧情3 第 %d 种弯法 %s 选得了：%s" % [hi + 1, id, r.get("error", "")])
+		if not r["ok"]:
+			return
+		s = r["state"]
+		_earn_next_unlock(s, hi)
+		if hi == 5:
+			s["day"] = 8
+			s["high"] = 0
+			RunEnd.enter(s, 0)
+			var last := RunEnd.ending_data("平", s)
+			ok(str(RunScenesData.by_id("ending_flat_last").get("frames", [""])[0]) == str(last.get("stage", "?")), "剧情3 六种走满前最后一次「平」是「差一粒」")
+		var st := end_with(s, "平")
+		ok(not st.is_empty(), "剧情3 %s 走得到「平」" % id)
+		if st.is_empty():
+			return
+		kinds["平"] = true
+		m = RunSave.merge_meta(m, st)
+	ok(m["ending5"].size() == 6, "剧情3 六种弯法都走过「平」：%s" % str(m["ending5"]))
+	# 其余四个结局
+	var s1 := RunFlow.new_run(201, "plain", 0, m)
+	kinds["先住下"] = not end_with(s1, "先住下").is_empty()
+	var s2 := RunFlow.new_run(202, "plain", 0, m)
+	kinds["动了一下"] = not end_with(s2, "动了一下").is_empty()
+	var s3 := RunFlow.new_run(203, "plain", 0, m)
+	s3["flags"]["垫子.歇过"] = true
+	s3["flags"]["你.站正"] = true
+	kinds["今晚我来"] = not end_with(s3, "今晚我来").is_empty()
+	var s4 := RunFlow.new_run(204, "plain", 0, m)
+	for id in ["menkan", "pingsai", "guogai"]:
+		var h := RunShelf.new_item(s4, id, 0)
+		RunShelf.place_new(s4, h)
+		h["quest_dead"] = true
+	kinds["本户"] = not end_with(s4, "本户").is_empty()
+	for k in ["先住下", "动了一下", "本户", "今晚我来", "平"]:
+		ok(bool(kinds.get(k, false)), "剧情3 结局「%s」走得到" % k)
+
+
+## 第 hi 局顺手做到下一种弯法的解锁条件。一身坑要真交赎条。
+func _earn_next_unlock(s: Dictionary, hi: int) -> void:
+	match hi:
+		0:
+			s["tier3_made"] = 3
+		1:
+			s["scraps"] = 5
+		2:
+			s["delivered"] = 3
+		3:
+			s["nested_night_max"] = 3
+		4:
+			var r := deliver_quest(s, int(RunQuests.by_id("shutiao").get("no", 32)))
+			if r["ok"]:
+				s.merge(r["state"], true)
+			# 交完托付的场面不留在架上，「平」要架上没有别人的东西
+			for h in s["shelf"]:
+				h.erase("quest")
+			s["quests"] = []
