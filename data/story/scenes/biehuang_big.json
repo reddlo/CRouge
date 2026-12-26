@@ -63,7 +63,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "清了。明晚是{next_foe}。‘{next_trick}’就今天。"
+        "text": "清了。明晚是{next_foe}。「{next_trick}」就今天。"
       },
       "later": []
     },

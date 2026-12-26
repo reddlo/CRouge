@@ -1,7 +1,7 @@
 {
   "id": "wuguan",
   "no": 39,
-  "name": "“与本户无关”",
+  "name": "「与本户无关」",
   "from": "封口",
   "to": "沾光",
   "days": 2,
@@ -42,6 +42,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 39 件（id yubenhu）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道“隔着”：外侧那件和它互不相干；它接满快一成五。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "拿到 {money} 块；{host}留下一道「隔着」：外侧那件和它互不相干；它接满快一成五。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

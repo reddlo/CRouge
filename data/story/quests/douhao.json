@@ -1,7 +1,7 @@
 {
   "id": "douhao",
   "no": 13,
-  "name": "一句“都好”",
+  "name": "一句「都好」",
   "from": "过堂",
   "to": "隔代",
   "days": 2,
@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "过堂",
-      "text": "又是这句：‘都好。’……你替我带一回。我带腻了。"
+      "text": "又是这句：「都好。」……你替我带一回。我带腻了。"
     }
   ],
   "carry": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 13 件（id douhao）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道“空响”：头一次响不落块，改学里侧那件做一遍，出六成力。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "拿到 {money} 块；{host}留下一道「空响」：头一次响不落块，改学里侧那件做一遍，出六成力。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

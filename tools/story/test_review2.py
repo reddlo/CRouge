@@ -550,6 +550,21 @@ def p3_15_check_catches():
     assert any("下文" in e for e in rep.errs), rep.errs
 
 
+
+# ---------- 第三轮第 20 条：引号统一「」，住户一律「它」 ----------
+
+@test
+def p3_20_quotes_and_it():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_quotes
+    rep = _Rep()
+    check_quotes.run_all(ROOT, rep)
+    assert not rep.errs, "\n".join(rep.errs[:10])
+    rep = _Rep()
+    check_quotes.check_value({"text": "过堂说：‘都好。’她走了。"}, "x", rep)
+    assert len(rep.errs) == 2, rep.errs
+
+
 def main():
     only = sys.argv[1:]
     bad = 0

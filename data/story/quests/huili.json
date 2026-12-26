@@ -16,7 +16,7 @@
   "carry": [
     {
       "who": "撑着",
-      "text": "她收了没有？收了你别跟我说。没收你也别说。"
+      "text": "它收了没有？收了你别跟我说。没收你也别说。"
     }
   ],
   "deliver": [
@@ -50,6 +50,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 15 件（id huili）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "拿到 {money} 块；{host}留下一道「服软」：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
