@@ -1331,7 +1331,12 @@
 
 - 「提法」改叫「弯法」。
 - 引导按第一局一天教一样重排，第三天的托付固定是半块旧门槛（场面 `tutorial_menkan`）。
-- 词条按 11-round2 第 1 节的说法改，「声」就是斗里的一格。
+- 词条按 11-round2 第 1 节的说法改，「声」就是斗里的一瓢。
 - 托付的「在肚里」效果以 `data/systems/quests.json` 为准，剧情这份删掉了 belly 一栏；两边编号对照在 `data/story/quest_ids.json`，id 以剧情这份为准。
 - 毛病诨名在 `data/story/flaws.json`，倒倒一律用诨名说。
 - 没拆的包袱皮在 `meichai_cloth_sale` 买，板材 id `baofupi`。
+
+
+### 11.2 格和瓢（2026-12-26）
+
+「格」只指架上挂东西的位置；斗里的水论「瓢」，舀满三瓢赢一晚。剧情数据全按这个写，`tools/story/gate.py` 拦混用。
