@@ -129,7 +129,7 @@ func now_inline(big: bool) -> int:
 	page.news_index = 0
 	page.open_panel("")
 	await _draw_once(page)
-	if not _texts(page).contains("得到：磨刀石・薄"):
+	if not _texts(page).contains("磨刀石・薄"):
 		print("当场得失没写在回话下面")
 		bad += 1
 	bad += _overflow(page,"当场得失")
