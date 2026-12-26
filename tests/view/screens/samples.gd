@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -57,8 +57,16 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if READING.has(n):
 		return data(READING[n][0])
-	if n in ["pause-terms","words-long","words-far"]:
+	if n == "terms-met":
+		var notes := preload("res://src/view/common/term_notes.gd")
+		notes.reset()
+		notes.mark_seen({"id":"a","terms":["灌","软","钉","圆","沿","臂"]})
+		notes.mark_seen({"id":"b","terms":["接满","响","糊","舀满一瓢","板材"]})
 		return data("pause")
+	if n in ["pause-terms","words-long","words-far","seen-terms"]:
+		# 这几张看的是「全部」那一版：前面的样例画过词脚注，碰到过的词会把列表缩短。
+		preload("res://src/view/common/term_notes.gd").reset()
+		return data("pause") if n != "seen-terms" else data("seen")
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").call("page",n)
 	if n.begins_with("bond") or n.begins_with("dent-") or n.begins_with("quest") or n in ["flaw","marks"]:
@@ -595,6 +603,8 @@ static func other_actions(n: String) -> Array:
 		"neighbor":
 			return ["own1","@cell6"]
 		"pause-terms":
+			return ["terms"]
+		"terms-met":
 			return ["terms"]
 		"seen-terms":
 			return ["tab3","@word_杯"]

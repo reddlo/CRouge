@@ -1,5 +1,4 @@
 extends "res://src/view/screens/screen.gd"
-var book := preload("res://src/view/screens/wordbook.gd").new()
 var selected: String = "resume"
 
 func reset_page() -> void:
@@ -15,18 +14,13 @@ func back() -> void:
 
 func activate(z: Dictionary) -> void:
 	if z.id == "terms":
-		open_panel("terms")
+		open_terms()
 	else:
 		super.activate(z)
 
 func full_panel() -> bool:
 	return overlay == "terms"
 
-func paint_overlay() -> void:
-	if overlay == "terms":
-		book.paint(self)
-	else:
-		super.paint_overlay()
 
 func hover(z: Dictionary) -> void:
 	if overlay == "" and not z.is_empty():
@@ -54,20 +48,3 @@ func paint() -> void:
 		button(id,Rect2(1265,317+118*i,520,92),actions[id],{"do":id},selected == id)
 		i += 1
 
-## 词表开着时，滚轮和 PageUp/PageDown 按词表顺序换词；Esc 回到原来那页。
-func _gui_input(event: InputEvent) -> void:
-	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
-			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		focus_id = book.step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
-		queue_redraw()
-		accept_event()
-		return
-	super._gui_input(event)
-
-func key(code: Key) -> bool:
-	if overlay == "terms" and code in [KEY_PAGEUP,KEY_PAGEDOWN]:
-		keyboard = true
-		focus_id = book.step(-1 if code == KEY_PAGEUP else 1)
-		queue_redraw()
-		return true
-	return super.key(code)

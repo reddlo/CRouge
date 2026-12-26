@@ -13,6 +13,9 @@ var page: int
 var pages: int = 1
 var source: String
 var footnotes: Array[String] = []
+var note_keys: Array[String] = []
+## 画出来的词脚注占的框（画面坐标）和词的键：点一下直接到词表那一条（14 第 8 条）。
+var note_boxes: Array[Dictionary] = []
 var pending: Dictionary = {}
 var foot_id: String
 
@@ -37,6 +40,7 @@ func present(origin: Vector2, big: bool, area: Rect2, pair: Array[Dictionary],
 	if current != foot_id:
 		foot_id = current
 		footnotes = Notes.lines(subject)
+		note_keys = Notes.keys(subject)
 		pending = subject if not footnotes.is_empty() else {}
 	columns = pair
 	captions = titles
@@ -54,6 +58,7 @@ func turn(direction: int) -> bool:
 
 func _draw() -> void:
 	audit.clear()
+	note_boxes.clear()
 	common.begin(Vector2.ZERO,large,Cut.motion)
 	layer = 6
 	pages = 1
@@ -107,6 +112,8 @@ func annotate(r: Rect2) -> Rect2:
 		var w: float = width(_body,term,30 if large else 24)+8
 		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
 		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER)
+		if i < note_keys.size():
+			note_boxes.append({"key":note_keys[i],"rect":box})
 	if not pending.is_empty():
 		Notes.mark_seen(pending)
 		pending = {}
