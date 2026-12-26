@@ -20,14 +20,14 @@ const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 「按那一下算」的那一下，按触发说成具体的东西
-const EVENT_NOUN := {"sink_own": "落水的块", "sink_opp": "落水的块", "sink_any": "落水的块", "in_fall": "放下那个块",
+const EVENT_NOUN := {"sink_own": "掉水的块", "sink_opp": "掉水的块", "sink_any": "掉水的块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
 	"cross_in": "滚过来那颗圆球", "cross_out": "滚过去那颗圆球", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
 	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
-const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方会优先选中它",
+const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方会优先选中这件物品",
 	"容": "放在里面的物品效果多 50%（最多 150%）", "滑": "不会被减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
@@ -137,7 +137,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	_merge_same(rows)
 	while rows.size() > MAX_LINES and _merge_conds(rows):
 		pass
-	while rows.size() > MAX_LINES and _merge_whens(rows):
+	while _merge_whens(rows, rows.size() <= MAX_LINES):   # 做的事一样、时候不同的并成一句（并完太长的，句子够少就不并）
 		pass
 	while rows.size() < MAX_LINES and _split_long(rows):
 		pass
@@ -386,7 +386,7 @@ static func _cond_head(r: Dictionary) -> String:
 
 
 ## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得一样重时：……」
-static func _merge_whens(rows: Array) -> bool:
+static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 	for i in rows.size():
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
@@ -396,6 +396,8 @@ static func _merge_whens(rows: Array) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
+			if short_only and str(m["when"]).length() > 12:
+				continue
 			rows[i] = m
 			rows.remove_at(j)
 			return true
@@ -409,6 +411,9 @@ static func join_on(a: String, b: String) -> String:
 	var both := ["我方变得更重时", "对方变得更重时"]
 	if a in both and b in both:                       # 板子往哪边歪都算
 		return "跷跷板倒向任意一边时"
+	var tilt := ["跷跷板倒向任意一边时", "两边变得一样重时"]
+	if a in tilt and b in tilt:
+		return "跷跷板倒向一边或放平时"
 	return "%s、%s" % [a, b]
 
 

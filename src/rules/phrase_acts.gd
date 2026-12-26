@@ -301,6 +301,9 @@ static func _cells_of(key: String, live: Dictionary, field: String) -> int:
 ## 按什么算（钱、晚数、那一下……）的那一段：{n_text, tail, limits}。
 static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictionary:
 	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"}).duplicate()
+	if act["per"] == "cups":                         # 按流进、流掉的水算的：说成「流掉的水的 6%」
+		var water := str(cx.get("ev", ""))
+		per["p"] = (water if water.ends_with("水") else "流进来的水") + "的 {p}"
 	if act["per"] == "event":                        # 「那一下」说成触发它的那样东西：「掉进水的块重量的 50%」
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
@@ -318,7 +321,7 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		out["tail"] = "，" + str(per["k"]).replace("{k}", k_text)
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
-		out["limits"].append("最多再加 %s%s" % [unit(int(act["top"]), u), unit_word(u)])
+		out["limits"].append("加成最多 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])
 	else:
 		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
 		out["limits"].append("最多 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
