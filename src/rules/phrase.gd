@@ -33,7 +33,7 @@ const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
-const TAG_SAYS := {"沿": "我方圆球滚到它下方会停下，不会滚走", "尖": "放下的块会先戳破我方下面的气泡，让我方变重", "招": "对方会优先选中这件物品",
+const TAG_SAYS := {"沿": "我方圆球滚到它下方会停下，不会滚走", "尖": "这件物品放下的块会先戳破我方下面的气泡，让我方变重", "招": "对方会优先选中这件物品",
 	"容": "放在里面的物品效果多 50%（不超过 150%）", "滑": "不会被减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
@@ -300,6 +300,19 @@ static func _split_long(rows: Array) -> bool:
 			keep -= 1
 		rows[i] = _with_acts(r, acts.slice(0, keep))
 		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) else "同时"
+		if lead == "" and keep == acts.size() - 1 and _shape_said_before(rows, i, acts[keep]):
+			# 前面几句也放这种块：金币那截放进这一句的括号，说清只加在这一块上（念读：存钱罐「这个方块」指哪个拿不准）
+			var inner := acts[keep]
+			for shape in ["方块", "圆球", "泥巴"]:
+				inner = inner.replace("，%s再重" % shape, "再重")
+			if inner.ends_with("）"):
+				inner = inner.substr(0, inner.find("（")) + "，" + inner.substr(inner.find("（") + 1).trim_suffix("）")
+			var host: String = acts[keep - 1]
+			host = host.trim_suffix("）") + "，" + inner + "）" if host.ends_with("）") else host + "（" + inner + "）"
+			var kept := acts.slice(0, keep - 1)
+			kept.append(host)
+			rows[i] = _with_acts(r, kept)
+			return true
 		var rest := acts.slice(keep)
 		if lead == "":                               # 拆出去的金币句：「这个方块再重」，说清只加在上一句放的那块上
 			for shape in ["方块", "圆球", "泥巴"]:
@@ -307,6 +320,16 @@ static func _split_long(rows: Array) -> bool:
 		rows.insert(i + 1, {"when": "", "trig": "", "lead": lead, "conds": PackedStringArray(), "acts": rest,
 			"limits": PackedStringArray(), "mod": []})
 		return true
+	return false
+
+
+## 金币那截说的块（方块、圆球、泥巴），前面几句里也放过：拆成下一句会分不清加在哪一块上。
+static func _shape_said_before(rows: Array, i: int, money: String) -> bool:
+	for shape in ["方块", "圆球", "泥巴"]:
+		if money.contains("，%s再重" % shape):
+			for j in i:
+				if "，".join(rows[j]["acts"]).contains(shape):
+					return true
 	return false
 
 
