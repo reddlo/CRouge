@@ -188,3 +188,18 @@ func p_count_words_big() -> void:
 	ok(bad.is_empty(), "数写成汉字 %s" % "；".join(bad))
 	var rp := RunWords.battle_report({"winner": 0, "pressure": [23456, 1], "calls": [], "shares": []})
 	ok(str(rp.get("text", "")).contains("两万三千四百五十五"), "战后那句重量过万也写得出 %s" % str(rp))
+
+
+## 特色还没出现的那天（两片、隔代第 1 天），路口写「卖 N 件物品。」，N 是真件数。
+func p_plain_line_day1() -> void:
+	var s := RunFlow.new_run(21, "plain", 0, {"runs": 2})
+	s["day"] = 1
+	var hit := 0
+	for k in 60:
+		var used: Array = []
+		var o := RunMap._shop(s, used)
+		if ["两片", "隔代"].has(str(o["who"])):
+			hit += 1
+			var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, str(o["who"]), "goods")
+			ok(str(o["line"]) == "卖 %d 件物品。" % n, "第 1 天 %s 写卖 %d 件物品（%s）" % [o["who"], n, o["line"]])
+	ok(hit > 0, "第 1 天碰得到两片、隔代")
