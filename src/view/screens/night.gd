@@ -7,7 +7,7 @@ func paint() -> void:
 	words(Rect2(60,47,561,135),"第 %d 晚" % top.day,95,PAPER,true)
 	words(Rect2(75,198,525,67),"手里还攥着",34,PAPER)
 	words(Rect2(58,248,540,227),"%d 块" % top.money,127,PAPER,true)
-	person("提手",Rect2(121,481,424,424),"carry")
+	standing("提手",339,842,482,"carry")
 	beam(Rect2(-margin.x,858,margin.x+735,71),-52)
 	shape([224,1080,376,899,435,896,560,1080],INK)
 	words(Rect2(788,46,1049,76),"收来的",46,INK,true)

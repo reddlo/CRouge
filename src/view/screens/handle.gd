@@ -1,10 +1,12 @@
 extends "res://src/view/screens/screen.gd"
 
-var selected: int
+var selected: int = -1
 var rank: int
 
 func reset_page() -> void:
 	rank = int(body.rank)
+	if selected >= 0 and selected < body.options.size() and not body.options[selected].locked:
+		return
 	selected = 0
 	for i: int in body.options.size():
 		if not body.options[i].locked:
@@ -18,7 +20,7 @@ func activate(z: Dictionary) -> void:
 	if z.id.begins_with("handle"):
 		selected = int(z.id.trim_prefix("handle"))
 	elif z.id == "lower" or z.id == "higher":
-		rank += -1 if z.id == "lower" else 1
+		send({"do":"pick","i":rank+(-1 if z.id == "lower" else 1)})
 	else:
 		super.activate(z)
 
@@ -34,11 +36,14 @@ func paint() -> void:
 	words(Rect2(75,794,984,189),op.text,36,PAPER,false,0,4)
 	words(Rect2(1249,662,456,92),"难度  第 %d 阶" % rank,38,PAPER,true,1)
 	button("lower",Rect2(1129,661,102,99),"‹",{},false,"到底" if rank == 0 else "",36)
-	button("higher",Rect2(1726,661,102,99),"›",{},false,"到顶" if rank >= body.rank_max else "",36)
+	var unavailable: String = "到顶" if rank >= body.rank_max else ""
 	for opt: Dictionary in body.get("ranks",[]):
+		if int(opt.rank) == rank+1 and opt.get("locked",false):
+			unavailable = "未开"
 		if int(opt.rank) == rank:
 			words(Rect2(1134,774,692,93),opt.text,30,PAPER,false,1,2)
-	var action: Dictionary = {"do":"choose","i":selected,"handle":op.id,"rank":rank}
+	button("higher",Rect2(1726,661,102,99),"›",{},false,unavailable,36)
+	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
 	button("start",Rect2(1129,893,697,121),"就这么提",action,true,"",48)
 
 func choice(i: int, op: Dictionary) -> void:

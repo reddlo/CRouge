@@ -2,12 +2,12 @@ extends RefCounted
 
 const FIXTURES := "res://tests/fixtures/views/"
 const SOURCE := {
-	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao","swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao",
+	"end-choose":"end","end-last":"end","end-flat":"end","end-below":"end","end-stay":"end","guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao","swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao",
 	"merge":"shop-long","nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop",
 	"examine":"rack-past","choices":"event","choices-long":"event-long"
 }
 const REST := ["title","title-save","handle","event","event-long","event-reply","choices","choices-long","pick",
-	"plank","wild","wild-full","wild-three","end","end-high","seen","seen-people","seen-past","settings","pause","guide","guide-path","guide-shop","guide-event"]
+	"plank","wild","wild-full","wild-three","end","end-high","end-choose","end-last","end-flat","end-below","end-stay","seen","seen-people","seen-past","settings","pause","guide","guide-path","guide-shop","guide-event"]
 const FIRST := ["map","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine"]
 
@@ -27,6 +27,18 @@ static func data(n: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
+		"end-choose","end-last","end-flat","end-below","end-stay":
+			view.body.stats = {"nights_won":6,"nights_lost":2,"money_spent":43,"delivered":2,"day":8}
+			if n == "end-choose":
+				view.body.kind = ""
+				view.body.lines = []
+				view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
+				view.can = ["choose","pick"]
+			else:
+				view.body.kind = {"end-last":"动了一下","end-flat":"平","end-below":"今晚我来","end-stay":"本户"}[n]
+				view.body.done = true
+				view.body.pick = []
+				view.can = []
 		"guide-shop":
 			view.guide = {"text":"点一件，买下来","point":"goods"}
 		"guide-path":

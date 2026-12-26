@@ -9,6 +9,12 @@ const PLUM := Color("594469")
 const BASE := Color("f2efe7")
 const TIERS := ["薄", "厚", "实", "沉"]
 const PEOPLE := {"一堆":"heap", "倒倒":"dangling", "垫子":"wedge", "浅浅":"shallow", "封口":"sealed", "提手":"handle"}
+const PINYIN := {
+	"提手":"tishou","垫子":"dianzi","一堆":"yidui","倒倒":"daodao","浅浅":"qianqian","封口":"fengkou",
+	"晒两天":"shailiangtian","一肚子":"yiduzi","响得很":"xiangdehen","隔代":"gedai","撑着":"chengzhe",
+	"拿着呢":"nazhene","沾光":"zhanguang","漏网":"louwang","别晃":"biehuang","两片":"liangpian",
+	"挨个儿":"aigeer","先押着":"xianyazhe","过堂":"guotang","没拆":"meichai","掂掂":"diandian"
+}
 const PILOT := {
 	"gundan":"egg-thin", "lengbandeng":"bench-thick", "geqianchuan":"boat-thin",
 	"luojingshi":"stone-solid", "yaxiangdi":"chest-thick", "tuoyouping":"bottle-thin",
@@ -18,6 +24,7 @@ const PILOT := {
 }
 
 static var _images: Dictionary = {}
+static var _feet: Dictionary = {}
 static var _body: Font
 static var _cut: Font
 var large: bool = false
@@ -137,11 +144,31 @@ func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	var fitted: Vector2 = bounds * minf(rect.size.x/bounds.x,rect.size.y/bounds.y)
 	draw_texture_rect(tex,Rect2(rect.get_center()-fitted*0.5, fitted),false,tint)
 
-func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
-	var tex: Texture2D = image_at("res://assets/art/characters/%s/%s.png" % [who,state])
+func portrait(who: String, state: String) -> Texture2D:
+	var folder: String = "res://assets/art/characters/%s/" % PINYIN.get(who,who)
+	var tex: Texture2D = image_at(folder+state+".png")
+	if tex == null and state != "idle":
+		tex = image_at(folder+"idle.png")
 	if tex == null:
 		tex = image_at("res://art/style/characters/%s-%s.png" % [PEOPLE.get(who,"handle"),state])
-	stamp(tex,rect,tint)
+	return tex
+
+func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
+	stamp(portrait(who,state),rect,tint)
+
+func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
+	var tex: Texture2D = portrait(who,state)
+	if tex == null:
+		return
+	if not _feet.has(tex):
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var used: Rect2i = img.get_used_rect()
+		_feet[tex] = Vector2(used.get_center().x,used.end.y)
+	var factor: float = span/maxf(tex.get_width(),tex.get_height())
+	var rect := Rect2(Vector2(x,y)-_feet[tex]*factor,tex.get_size()*factor)
+	draw_texture_rect(tex,rect,false)
 
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
 	var figure: Control = common.place(card,rect,false,layer)

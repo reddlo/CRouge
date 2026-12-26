@@ -89,7 +89,8 @@ func journey() -> void:
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
-	await route("handle",["handle1","higher","start"],{"do":"choose","i":1,"handle":"hook","rank":1})
+	await route("handle",["handle1","start"],{"do":"choose","i":1})
+	await route("handle",["higher"],{"do":"pick","i":1})
 	await route("handle",["handle5"],{})
 	await route("map",["tonight","back","path1"],{"do":"go","i":1})
 	await route("shop",["good0","bag1"],{"do":"buy","i":0,"cell":0})
@@ -109,6 +110,8 @@ func journey() -> void:
 	await route("night-long",["next"],{"do":"next"})
 	await route("end",["swallow1"],{"do":"pick","i":1})
 	await route("end-high",["next"],{"do":"next"})
+	await route("end-choose",["ending1"],{"do":"choose","i":1})
+	await route("end-last",["next"],{"do":"title"})
 
 func organize() -> void:
 	await route("guide",["skip_guide"],{"do":"skip_guide"})
@@ -188,7 +191,7 @@ func shortcuts() -> void:
 	var m: Dictionary = await load_sample("tonight")
 	screen.key(KEY_TAB)
 	await frame()
-	check(not screen.zone("foe800").is_empty(),"Tab 没展开对手")
+	check(not screen.zone("foe0").is_empty(),"Tab 没展开对手")
 	screen.key(KEY_ESCAPE)
 	await frame()
 	check(screen.overlay.is_empty(),"Esc 没收起")

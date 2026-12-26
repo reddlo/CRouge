@@ -115,7 +115,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 func paint_overlay() -> void:
 	match overlay:
 		"tonight":
-			preview(top.get("tonight",{}))
+			preview(body.get("foe",top.get("tonight",{})))
 		"merge","nest":
 			compare_panel()
 		"info":
@@ -154,7 +154,7 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		var c: Dictionary = cards[i]
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
 		item(c,rect.grow(-8),false,area.position.y+17)
-		target(prefix+str(int(c.uid)),rect,{},"",c)
+		target(prefix+str(i),rect,{},"",c)
 
 func compare_panel() -> void:
 	slab(Rect2(262,113,1396,848),PAPER)

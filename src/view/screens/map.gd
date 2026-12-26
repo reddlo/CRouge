@@ -37,7 +37,7 @@ func path(i: int, place: Dictionary) -> void:
 				var drop_card: Dictionary = place.loot[j]
 				item(drop_card,Rect2(x+258+j*127,y-111,126,124))
 		_:
-			person(str(place.who),Rect2(x+130,y-299,309,313))
+			standing(str(place.who),x+292,y+tilt*0.5+4,275)
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
 	beam(Rect2(x,y,581,49),tilt)
 	var ticket := Rect2(x+8,468,565,260)

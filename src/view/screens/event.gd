@@ -33,10 +33,11 @@ func activate(z: Dictionary) -> void:
 func paint() -> void:
 	water(910)
 	sky(top.sky,Vector2(-700,-61))
-	far_board(Vector2(134,274))
+	if body.who in ["一堆","浅浅","垫子"]:
+		far_board(Vector2(-184,289))
 	beam(Rect2(-margin.x,813,margin.x+736,86),51)
 	shape([212,1080,364,898,397,897,565,1080],INK)
-	person(body.who,Rect2(11,195,709,721))
+	standing(body.who,358,846,704)
 	slab(Rect2(106,884,547,88),PLUM,-12)
 	words(Rect2(122,871,515,97),body.who,43,PAPER,true,1)
 	button("rack",Rect2(77,49,264,83),"看架子")
