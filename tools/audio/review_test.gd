@@ -58,12 +58,13 @@ func _run() -> void:
 	root.add_child(battle)
 	root.add_child(page)
 	page.hide()
+	await _steps()
 	sample = Fixtures.battle("day1-0")
 	if not battle.setup(sample.me, sample.foe, sample.log, Fixtures.items(), sample.opts):
 		printerr("战斗画面未能载入样例")
 		quit(1)
 		return
-	_steps()
+	_backwards()
 	_paused_actions()
 	_dialogue()
 	_dialogue_page()
@@ -94,35 +95,66 @@ func _live(key: String) -> bool:
 
 
 func _steps() -> void:
-	sound.attach_battle(battle, sample.opts, sample.log, 1, "night")
-	battle.pause()
-	sound._watch_battle()
+	var cards: Dictionary = Fixtures.items()
+	var total: int = 0
+	var cases: int = 0
+	var seeks: int = audio.seeks
+	sound.tracing = true
+	for file: String in DirAccess.get_files_at(Fixtures.FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var data: Dictionary = Fixtures.battle(file.get_basename())
+		if not battle.setup(data.me, data.foe, data.log, cards, data.opts):
+			check(false, "1 无法加载战斗样例 " + file)
+			continue
+		sound.attach_battle(battle, data.opts, data.log, int(data.day), "night")
+		var played: int = await _walk(data.log, file)
+		check(played > 0, "1 至少有一个逐步动作 " + file)
+		total += played
+		cases += 1
+		sound.on_view({"phase": "map"}, page)
+	sound.tracing = false
+	check(cases > 0 and audio.seeks == seeks, "1 逐步不能重开音乐或触发跳转")
+	print("第 1 条，%d 场 %d 个逐步停点，误跳转 %d 次" % [cases, total, audio.seeks - seeks])
+
+
+func _walk(log: Array, file: String) -> int:
+	var played: int = 0
 	var initial: AudioStreamPlayer = audio._music.front
-	var audible: int = 0
-	var expected: int = 0
-	var postures: int = 0
-	var last: int = -1
-	for i: int in 90:
-		audio._process(1.)
-		audio._mix.stop_voices()
+	var result: String = ""
+	for i: int in battle.replay.score.steps.size() + 1:
+		# 在相邻步骤之间清掉前一步的尾声，确保本步确实自己起了声。
+		if result.is_empty():
+			audio._process(1.)
+			audio._mix.stop_voices()
+		sound.trace.clear()
 		battle.step()
 		sound._watch_battle()
-		var index: int = battle.replay.cursor
-		if index == last or index < 0:
+		if sound.trace.is_empty():
+			check(not result.is_empty() and _live(result), "1 到结束帧不截断胜负尾音 " + file)
 			break
-		last = index
-		var key: String = Events.cue(sample.log[index])
-		if key == "":
-			if sample.log[index].k == "姿态" and _live("plank"):
-				postures += 1
-			continue
-		expected += 1
-		if _live(key):
-			audible += 1
-	print("第 1 条，逐步保留 %d/%d，误跳转 %d 次" % [audible, expected, audio.seeks])
-	check(expected >= 24 and audible == expected, "1 逐步时当前动作短音应保留")
-	check(postures == 90 - expected, "1 板子持续声暂停时姿态步仍应有声")
-	check(audio.seeks == 0 and audio._music.front == initial, "1 逐步不能重开音乐")
+		var index: int = sound.trace.back().i
+		var e: Dictionary = log[index]
+		var key: String = Events.cue(e, true)
+		if e.k == "完":
+			result = key
+		var at: String = "%s 第 %d 条 %s" % [file, index, e.k]
+		check(sound.trace.size() == 1 and key != "" and _live(key), "1 动作声 " + at)
+		check(audio._diff == battle.replay.pressure(0) - battle.replay.pressure(1), "1 画面压力 " + at)
+		if file == "day1-0.json" and e.k != "完":
+			check(audio._music.front == initial, "1 逐步不换曲 " + at)
+		played += 1
+		if played % 25 == 0:
+			await process_frame
+	return played
+
+
+func _backwards() -> void:
+	sound.attach_battle(battle, sample.opts, sample.log, 1, "night")
+	battle.step()
+	sound._watch_battle()
+	battle.step()
+	sound._watch_battle()
 	var before: int = audio.seeks
 	battle.step(-1)
 	sound._watch_battle()

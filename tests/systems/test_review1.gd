@@ -223,3 +223,21 @@ func test_r7_belly_only_inner_refused(t) -> void:
 						return false
 		return true, "接满只攒不落的小件")
 	t.refused(S.nest(H.hand(1, big), H.hand(2, stasher)), "要用肚子", "它要用肚子，套进去白套")
+
+
+func test_f1_merge_partners_by_handle(t) -> void:
+	var fam_pair := H.pick(func(it: Dictionary) -> bool:
+		for other in H.db()["items"].values():
+			if other["id"] != it["id"] and other.get("fam", "") == it.get("fam", "") and int(other["cells"]) == int(it["cells"]) and H.clean(it) and H.clean(other):
+				return true
+		return false, "有同族同大小搭档的件")
+	var it: Dictionary = H.db()["items"][fam_pair]
+	var other := ""
+	for o in H.db()["items"].values():
+		if o["id"] != fam_pair and o.get("fam", "") == it.get("fam", "") and int(o["cells"]) == int(it["cells"]) and H.clean(o):
+			other = str(o["id"])
+			break
+	var s := _state([fam_pair, other], "jia")
+	t.eq(RunSys.merge_partners(s, int(s["shelf"][0]["uid"])), [int(s["shelf"][1]["uid"])], "并脚：同族同大小的那件能合")
+	var s2 := _state([fam_pair, other], "plain")
+	t.eq(RunSys.merge_partners(s2, int(s2["shelf"][0]["uid"])), [], "周正：不同名不能合")

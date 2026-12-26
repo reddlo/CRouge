@@ -1,7 +1,7 @@
 extends RefCounted
 ## 主场景验收存档。起局后只用 RunFlow.act 走到需要的地方，绝不直接改钱、档、格子或托付。
 const Real := preload("res://tests/view/screens/real.gd")
-const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia"]
+const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia","first","ding","learner"]
 static var history: Array = []
 
 static func example(id: String) -> Dictionary:
@@ -19,6 +19,8 @@ static func example(id: String) -> Dictionary:
 			Real.steps = []
 			s = Real.service("real-"+id)
 			return scenario(s,Real.steps,"accept",{})
+		"first","ding","learner":
+			return first_evening(id)
 		"trick":
 			s = Real.evening("")
 			return scenario(s,[],"",{})
@@ -57,6 +59,26 @@ static func buy_second(s: Dictionary, id: String) -> Dictionary:
 			history.append({"do":"buy","i":i})
 			return scenario(r.state,["own1","own%d" % other.uid],verb,action)
 	push_error("种子 1 的货换了，没找到 "+id)
+	return {}
+
+static func first_evening(id: String) -> Dictionary:
+	var handle: String = "ding" if id == "ding" else "plain"
+	var meta := {"runs":0} if id == "learner" else {"runs":5,"unlocked":["plain","ding"]}
+	for seed_value: int in range(1,221):
+		var s: Dictionary = RunFlow.new_run(seed_value,handle,0,meta)
+		if id == "first" and s.tonight.name != "漏网":
+			continue
+		history = []
+		for step: int in 18:
+			if s.phase == "rack":
+				return scenario(s,[],"",{})
+			var a: Dictionary = stock(s) if s.phase == "shop" and s.shelf.size() < 3 else walk(s,id)
+			var r: Dictionary = RunFlow.act(s,a)
+			if not r.ok:
+				break
+			history.append(a)
+			s = r.state
+	push_error("没找到第一天的对手 "+id)
 	return {}
 
 static func strip() -> Dictionary:

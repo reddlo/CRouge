@@ -436,3 +436,19 @@ static func borrowed_why(h: Dictionary) -> String:
 	if bool(h.get("tonight_only", false)):
 		return "只借今晚的，动不了"
 	return ""
+
+
+## 这件能和哪些件合（并脚：同族、同大小、同厚薄也算）。卡片里给界面用，界面的 twin() 照它判断（审查 功能系统 1）。
+static func merge_partners(state: Dictionary, uid: int) -> Array:
+	var a := RunShelf.get_item(state, uid)
+	if a.is_empty() or borrowed_why(a) != "":
+		return []
+	var out: Array = []
+	for where in ["shelf", "bag"]:
+		for h in state[where]:
+			var u := int(h["uid"])
+			if u == uid or borrowed_why(h) != "":
+				continue
+			if SysOps._merge_why(a, h, db(), opts(state)) == "":
+				out.append(u)
+	return out

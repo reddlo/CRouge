@@ -19,7 +19,11 @@ var _action_at: Dictionary = {}
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, result: Dictionary,
 		opts: Dictionary = {}) -> bool:
-	if not game.setup(me,foe,logbook,cards,opts):
+	var frozen := opts.duplicate()
+	for key: String in ["me_cards","foe_cards","calls_need"]:
+		if not result.get(key,[]).is_empty():
+			frozen[key] = result[key]
+	if not game.setup(me,foe,logbook,cards,frozen):
 		return false
 	game.seek(logbook.size()-1)
 	can_retry = bool(result.get("can_retry",true))

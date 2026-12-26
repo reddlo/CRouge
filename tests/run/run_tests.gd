@@ -190,7 +190,12 @@ func t_save_version() -> void:
 	RunSave.write_json(RunSave.run_path(dir), s)
 	var r := RunSave.load_run(dir)
 	ok(not r["ok"] and str(r["error"]).contains("第 99 版"), "版本认不得要说清楚")
-	ok(FileAccess.file_exists(RunSave.run_path(dir)), "原档没删")
+	# 原档挪成 .keep（不占着正式档的位置，免得每次开机再说一遍），内容一字不差
+	var kept := ""
+	for f in DirAccess.get_files_at(dir):
+		if f.contains(".v99.") and f.ends_with(".keep"):
+			kept = FileAccess.get_file_as_string(dir.path_join(f))
+	ok(kept != "" and int(JSON.parse_string(kept).get("v", 0)) == 99, "认不得的原档另存着，没丢")
 	ok(str(r["error"]).contains(".keep"), "另存了备份")
 
 

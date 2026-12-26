@@ -4,7 +4,7 @@ extends RefCounted
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
-const SEGMENTS := ["","近段","中段","梢段"]
+const SEGMENTS := Frame.SEGMENTS
 
 static func draw(c: Control, f: Frame) -> void:
 	var e := f.action

@@ -10,7 +10,9 @@ extends Node
 const AUDIO := "res://src/audio/audio.gd"
 const EVENTS := "res://src/audio/events.gd"
 const PHASE_MUSIC := {"title": "title", "handle": "title", "map": "day", "shop": "day", "event": "day",
-	"pick": "day", "plank": "day", "wild": "day", "night": "day", "rack": "dusk", "end": "ending"}
+	"pick": "day", "plank": "day", "wild": "day", "night": "day", "rack": "dusk", "end": "ending", "result": ""}
+## 盖在一局上的外壳页：战斗声冻住，不收场（审查声音 0）。
+const OVER := ["pause", "settings", "seen"]
 
 var audio: Node
 var ui_keys: Dictionary = {}
@@ -58,10 +60,15 @@ func on_view(view: Dictionary, page: Control) -> void:
 	if not on():
 		return
 	var phase := str(view.get("phase", ""))
+	if phase in OVER:
+		if _battle != null:
+			audio.call("set_battle_paused", true)
+		return
 	if phase != "battle" and _battle != null and not (phase == "result" and page == _preview_page):
 		_end_battle()
 	_route_preview(view, page if phase == "result" else null)
-	if PHASE_MUSIC.has(phase):
+	var ended: bool = phase == "end" and bool(view.get("body", {}).get("done", false))
+	if PHASE_MUSIC.has(phase) and not ended:  # 结局收场已经停乐，不再从头放（审查声音 4）
 		audio.call("set_music", PHASE_MUSIC[phase])
 	_show_speech(phase, view, page)
 
@@ -170,7 +177,9 @@ func _watch_battle() -> void:
 	var clock := float(_battle.get("clock"))
 	_sync_playing(bool(_battle.get("playing")))
 	var step := float(_battle.get("speed")) * get_process_delta_time() * 3.0 + 0.05
-	if clock < _last_clock - 0.0001 or clock > _last_clock + step:
+	var ahead: bool = clock > _last_clock + step
+	# 逐步从「完」走到演出末帧只补动作的尾巴，日志没往前走。此时重置会截断胜负声。
+	if clock < _last_clock - 0.0001 or (ahead and _battle.get("replay").get("cursor") != _b.through):
 		_seek_battle()
 	_last_clock = clock
 

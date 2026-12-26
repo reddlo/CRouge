@@ -177,6 +177,12 @@ static func strip_flaw(hand: Dictionary, person: String, people: Dictionary, dat
 	var f: Dictionary = db.get("flaws", {}).get(str(n), {})
 	if f.is_empty() or not bool(f.get("open", true)):
 		return OB.fail("这条毛病卸不下来")
+	var A := preload("res://src/systems/assemble.gd")
+	var FL := preload("res://src/systems/flaw.gd")
+	var cur := A.resolve_star(base, int(hand.get("tier", 0)))
+	cur["flaw"] = base.get("flaw", "")
+	if not FL.strippable(cur, db):
+		return OB.fail("「%s」这条毛病长在身上了，卸不下来" % f.get("name", ""))
 	var refuse: Dictionary = D.rule(db, "flaw_refuse_lines", {})
 	if D.rule(db, "flaw_refuse", []).has(person):
 		return OB.fail(str(refuse.get(person, "%s不收" % person)))
