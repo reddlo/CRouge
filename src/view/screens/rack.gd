@@ -81,7 +81,7 @@ func eighth_night() -> void:
 		slab(Rect2(29,511+74*i,26,24),PLUM,4)
 		words(Rect2(70,494+74*i,625,72),body.warn[i],24,INK,false,0,2)
 	if held.is_empty():
-		button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
+		button("fight",Rect2(31,659,649,86),"开始战斗",{"do":"fight"},true,"",54)
 	paint_shelf()
 
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。

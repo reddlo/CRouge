@@ -169,6 +169,8 @@ func actions() -> void:
 			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
 	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
+		if changes.query.is_valid() and not g.sold:
+			changes.request({"do":"buy","i":selected})   # 点选了一件就先算好买下会怎样，右侧卡和主按钮用同一份
 		reason = buy_reason(g,selected)
 		buyable = reason == ""
 		buy_label = "购买 %s  %d 金币" % [g.card.name,g.price]
@@ -233,6 +235,12 @@ func trigger(id: String) -> void:
 	super.trigger(id)
 
 func click(down: bool) -> void:
+	# 买不了的货（钱不够、没空格）点一下也算选中：右侧看它的卡，「购买」灰着写原因
+	if down and overlay == "" and held.is_empty():
+		var z: Dictionary = hit(pointer)
+		if z.get("id","").begins_with("good") and z.get("why","") != "":
+			selected = int(z.action.i)
+			inspected = selected
 	var finish_drag: bool = not down and dragged and overlay == ""
 	super.click(down)
 	# 拖到无效格也要收手，下一次点击直接作用于按钮。

@@ -402,7 +402,7 @@ func paint_overlay() -> void:
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
 	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
-	var keys: Array[String] = ["送给谁","期限","在里面","交了留"]
+	var keys: Array[String] = ["送给谁","期限","在里面","送到后得到"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)

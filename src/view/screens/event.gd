@@ -311,21 +311,37 @@ func trigger(id: String) -> void:
 	super.trigger(id)
 
 func answers() -> void:
+	# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
+	# 17：选项右边的小字（接下委托、得几金币……）长的时候往左多让，还写不下就把这一项加高，整组往上挪，不出框。
+	var px_tag: int = 30 if large else 24
+	var rows: Array[Dictionary] = []
+	var total: float = 0.0
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
-		var id: String = "answer%d" % i
-		# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
-		var r := Rect2(731,688+86*i,1143,80)
-		var live: bool = c.ok and cursor == i and primary(id)
-		var fg: Color = INK if live else PAPER
-		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
 		var tags: String = "   ".join(c.marks)
 		if not c.ok:
 			tags = c.why+"  "+tags
-		words(Rect2(753,r.position.y,513,r.size.y),"%d   %s" % [i+1,c.text],30,fg,true,0,2)
-		words(Rect2(1292,r.position.y,555,r.size.y),tags,24,fg,false,2,2)
+		var label: String = "%d   %s" % [i+1,c.text]
+		var text_w: float = width(_cut,label,38 if large else 30)+30
+		var tag_w: float = clampf(width(_body,tags,px_tag)*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
+		var lines: int = maxi(2,wrap_text(_body,tags,px_tag,tag_w).size())
+		var h: float = maxf(80,lines*px_tag*1.17+10)
+		rows.append({"c":c,"tags":tags,"label":label,"tag_w":tag_w,"lines":lines,"h":h})
+		total += h+6
+	var y: float = maxf(150,946-total)
+	for i: int in rows.size():
+		var e: Dictionary = rows[i]
+		var c: Dictionary = e.c
+		var id: String = "answer%d" % i
+		var r := Rect2(731,y,1143,e.h)
+		var live: bool = c.ok and cursor == i and primary(id)
+		var fg: Color = INK if live else PAPER
+		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
+		words(Rect2(753,r.position.y,1084-e.tag_w,r.size.y),e.label,30,fg,true,0,2)
+		words(Rect2(1847-e.tag_w,r.position.y,e.tag_w,r.size.y),e.tags,24,fg,false,2,e.lines)
 		option(id)
 		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else c.why)
+		y += e.h+6
 
 func paint_overlay() -> void:
 	if overlay == "shelf":

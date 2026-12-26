@@ -8,6 +8,7 @@ var offers: Array
 var replace_seg: int
 var spare: bool
 var replacing: int
+var hover_seg: int = 0
 
 func reset_page() -> void:
 	super.reset_page()
@@ -29,8 +30,10 @@ func hover(z: Dictionary) -> void:
 	# 鼠标路过不改选中（去点右下主按钮会路过别的木板、别的段）；键盘挪焦点才跟着换。
 	if id.begins_with("plank") and not paving() and keyboard:
 		selected = int(id.trim_prefix("plank"))
-	if id.begins_with("seg") and id != "seg_here" and paving() and keyboard:
-		aiming = int(id.trim_prefix("seg"))
+	hover_seg = 0
+	if id.begins_with("seg") and id != "seg_here" and paving():
+		# 停在一段上（鼠标或方向键）只预览这一段；要铺哪段就点那段，主按钮照旧铺到第一个空段
+		hover_seg = int(id.trim_prefix("seg"))
 
 func take(z: Dictionary) -> void:
 	if not z.id.begins_with("plank"):
@@ -88,6 +91,12 @@ func here(seg: int) -> Array[Dictionary]:
 		if int(b.seg) == seg:
 			mats.append(b)
 	return mats
+
+func has_room() -> bool:
+	for seg: int in range(1,4):
+		if blocked(seg) == "" and here(seg).size() < int(body.get("per_seg",2)):
+			return true
+	return false
 
 func first_open() -> int:
 	var full: int = 0
@@ -150,10 +159,11 @@ func detail() -> void:
 	draw_line(Vector2(r.position.x,r.position.y+70),Vector2(r.end.x,r.position.y+70),INK,3)
 	var used: float = Parts.paragraph(self,Rect2(r.position.x,r.position.y+84,r.size.x,170),str(op.text),28,INK,5)
 	var note: String = ""
-	if paving() and aiming > 0:
-		note = blocked(aiming)
+	var look: int = hover_seg if hover_seg > 0 else aiming
+	if paving() and look > 0:
+		note = blocked(look)
 		if note == "" and changes.query.is_valid():
-			note = lay_note(command(aiming),"")
+			note = lay_note(command(look),"")
 	elif not manual:
 		note = "铺在" + segment(int(op.seg))
 	Parts.paragraph(self,Rect2(r.position.x,r.position.y+100+used,r.size.x,150),note,26,PLUM,4)
@@ -161,22 +171,33 @@ func detail() -> void:
 ## 次按钮一排在主按钮上面；主按钮：没拿起时「拿起这块」，拿起后「铺到某一段」。
 func buttons() -> void:
 	var row: Array = []
+	# 换下来的木板，三段都铺满了：主按钮是「不要了」，硬要铺就点「拿起这块」去换掉别的（不再来回顶）
+	var spare_full: bool = manual and spare and can("leave") and not paving() and not has_room()
 	if manual and can("leave") and not paving():
 		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
 			row.append(["switch","看新木板" if spare else "看换下来的",{}])
-		row.append(["skip","不拿",{"do":"leave"}])
+		if spare_full:
+			row.append(["take_plank","拿起这块",{}])
+		else:
+			row.append(["skip","不拿",{"do":"leave"}])
 	if paving():
 		row.append(["put_back","放下",{}])
 	for i: int in row.size():
 		row_button(i,row.size(),row[i][0],row[i][1],row[i][2])
 	if not manual:
 		primary_button("take_plank","就要这块",{"do":"pick","i":int(offers[selected].get("i",selected))})
+	elif spare_full:
+		primary_button("skip","不要了",{"do":"leave"})
 	elif not paving():
 		primary_button("take_plank","拿起这块",{})
 	else:
 		var dest: int = aiming if aiming > 0 and blocked(aiming) == "" else first_open()
 		var why: String = blocked(dest) if dest > 0 else "没有能铺的地方"
 		primary_button("seg_here","铺到"+segment(maxi(dest,1)),{},why)
+		if why == "":
+			# 拿着木板时 primary() 不点亮；这里照旧把回车、自动玩家的「主操作」指到铺下去，不让「放下」抢走
+			main_id = "seg_here"
+			_accent = main_id
 
 func activate(z: Dictionary) -> void:
 	if z.id == "take_plank" and manual:

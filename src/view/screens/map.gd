@@ -50,9 +50,9 @@ static func place_title(place: Dictionary) -> String:
 		return shop_name(show_of(str(place.who))) if str(place.get("who","")) != "" else shop_name(name.trim_suffix("的摊").trim_suffix("的商店"))
 	return name
 
-## 店名：「包裹的商店」会读成卖包裹的店，写「包裹开的店」（17）。
+## 店名照剧情线的 names.shop（「包裹的商店」会读成卖包裹的店，统一写「X开的店」）。
 static func shop_name(show: String) -> String:
-	return show+("开的店" if show == "包裹" else "的商店")
+	return shop_title(show)
 
 ## 去了能得到什么，按去处写成一句话。
 static func gain_line(place: Dictionary) -> String:
@@ -109,7 +109,7 @@ func destination_note() -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,60),place_title(place),40,INK,true)
-	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · 地点：%s · %s" % [kind,place.place,with_role(str(place.who))],26,PLUM,false)
+	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))],26,PLUM,false)
 	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
 	var gain: String = gain_line(place)
 	if gain == "":
@@ -170,7 +170,7 @@ func path(i: int, place: Dictionary) -> void:
 		span = CARD_W-226
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
-	words(Rect2(cx+16,492,span,38),kind if weight != "" else "%s  ·  地点：%s" % [kind,place.place],24,PLUM,true)
+	words(Rect2(cx+16,492,span,38),kind if weight != "" else "%s  ·  %s" % [kind,place_show(str(place.place))],24,PLUM,true)
 	var gain: String = gain_line(place)
 	var tall: bool = gain == ""
 	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度

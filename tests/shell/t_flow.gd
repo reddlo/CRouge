@@ -18,6 +18,7 @@ func all() -> void:
 	await pause_resume_battle()
 	await new_battle_first_frame()
 	await no_after_page()
+	await seed_per_run()
 	sound_glue()
 
 
@@ -50,6 +51,20 @@ func refuse_bad_state() -> void:
 	t.ok(m.state == before, "坏状态不换上")
 	t.ok(str(RunSave.read_json(RunSave.run_path(m.store.dir)).data.get("phase", "")) == on_disk, "坏状态不存盘")
 	t.ok(m.crash.visible, "坏状态弹出错面板")
+	await _done(m)
+
+
+## 17 后补：--seed 只定第一局，之后每局加上打完的局数，第二局不跟第一局一样。
+func seed_per_run() -> void:
+	var m := await _main("seed")
+	m.args["seed"] = 77
+	m.meta["runs"] = 0
+	m.new_run()
+	var first := int(m.state.seed)
+	m.meta["runs"] = 1
+	m.new_run()
+	t.ok(first == 77, "第一局用 --seed")
+	t.ok(int(m.state.seed) != first, "第二局的种子跟第一局不同")
 	await _done(m)
 
 

@@ -199,6 +199,20 @@ static func role_of(who: String) -> String:
 	return str(row.get("role","")) if row is Dictionary else ""
 
 ## 给玩家看的名字（data/story/roles.json 的 show，统筹 12-27）。外号（数据里的 who）不上任何画面；不在表里的原样。
+## 地名、店名照剧情线的表（data/story/opening.json 的 names）：「当中」写「中街」，店名「{who}开的店」。
+static var _names: Dictionary = {}
+static func _name_table() -> Dictionary:
+	if _names.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/opening.json"))
+		_names = data.get("names",{}) if data is Dictionary and data.get("names") is Dictionary else {"_":true}
+	return _names
+
+static func place_show(place: String) -> String:
+	return str(_name_table().get("place",{}).get(place,place))
+
+static func shop_title(show: String) -> String:
+	return str(_name_table().get("shop","{who}的商店")).replace("{who}",show)
+
 static func show_of(who: String) -> String:
 	var row: Variant = _person(who)
 	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who
