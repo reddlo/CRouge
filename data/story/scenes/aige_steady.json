@@ -47,6 +47,9 @@
       "need": [
         {
           "free_cell": 1
+        },
+        {
+          "no_debt": true
         }
       ],
       "now": [
@@ -58,7 +61,11 @@
           }
         },
         {
-          "flag": "挨个儿.欠着"
+          "debt": {
+            "money": 0,
+            "repay": 10,
+            "days": 3
+          }
         }
       ],
       "reply": {
@@ -67,16 +74,8 @@
       },
       "later": [
         {
-          "after": "in_days:3",
+          "after": "debt_due",
           "until": "once",
-          "do": [
-            {
-              "money": -10
-            },
-            {
-              "unflag": "挨个儿.欠着"
-            }
-          ],
           "say": {
             "who": "挨个儿",
             "text": "三晚到了。先说前天，前天你赊了一件。"
