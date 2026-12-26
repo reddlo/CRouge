@@ -15,5 +15,7 @@
 "seg_tip":{"cn":"自己在梢段","short":"在梢段"},
 "opp_heavier":{"cn":"对面更沉","short":"对面沉"},
 "front_stuck":{"cn":"正对面那件被糊着或盖着","short":"对面堵着","from":"物品一"},
-"tall":{"cn":"己方最重一堆有离水值一半高","short":"摞得高","from":"物品一"}
+"tall":{"cn":"己方最重一堆有离水值一半高","short":"摞得高","from":"物品一"},
+"front_light":{"cn":"正对面那件肚里不到一半","short":"对面水少","from":"物品二"},
+"counting_me":{"cn":"垫子正在数我","short":"在数我","from":"物品二"}
 }

@@ -18,7 +18,7 @@ const NEVER := -1000000
 
 # 事件种类（别的物品可能响应的事）
 enum { E_START, E_TICK2, E_FALL, E_WET, E_SPILL, E_WASTE, E_ROLL, E_CROSS, E_SINK, E_HIT,
-	E_TURN, E_TILT, E_CALL, E_GOO, E_LID, E_UNLID, E_POP, E_RISE, E_BLOCK, E_COUNT }
+	E_TURN, E_TILT, E_CALL, E_GOO, E_LID, E_UNLID, E_POP, E_RISE, E_BLOCK, E_DUMP, E_COUNT }
 
 # 触发的「是不是说我」
 enum { T_ALL, T_SELF, T_NB_IN, T_NB_OUT, T_NB_SIDE, T_FRONT, T_OWN, T_OPP, T_LOW, T_HIGH, T_FLAT }
@@ -39,16 +39,18 @@ const TRIGGERS := {
 	"unlid_out": [E_UNLID, T_NB_OUT], "unlid_side": [E_UNLID, T_NB_SIDE],
 	"pop_own": [E_POP, T_OWN], "pop_opp": [E_POP, T_OPP],
 	"rise": [E_RISE, T_ALL], "block": [E_BLOCK, T_SELF],
+	"dump_own": [E_DUMP, T_OWN],
 }
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
 	"has_stash", "dumped", "water_half", "before_rise", "ev_opp", "ev_own", "ev_round",
-	"seg_tip", "opp_heavier", "front_stuck", "tall"]
+	"seg_tip", "opp_heavier", "front_stuck", "tall", "front_light", "counting_me"]
 
 const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", "nail", "crack",
 	"gather", "swap", "prick", "rollall", "stash", "swallow", "dump", "again", "boost_next",
 	"boost_all", "speed", "tag", "copy", "pour", "drain", "goo", "lid", "open", "wipe", "cut",
-	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar"]
+	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar",
+	"fish", "trait", "gas_drift", "hurry", "deepen", "prop", "seat", "pin", "fall_as", "weaken"]
 
 const ITEM_TARGETS: Array[String] = ["self", "out", "in", "sides", "outs", "outs3", "ins",
 	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
@@ -161,9 +163,15 @@ class Unit:
 	var mark: int = 0         # 同链记号
 	var tower: bool = false   # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
 	var goo_keeper: Unit = null   # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
+	var no_leak: bool = false     # 水从它这儿接着走的那一步不漏
+	var backflow: bool = false    # 它装不下的水往里走
+	var sieve: bool = false       # 流到它这儿的水全白流
+	var pass_water: bool = false  # 一滴不装，原样往外走，这一步不漏
+	var lid_rain: bool = false    # 盖着照样接雨（只是不响）
+	var seat := PackedInt32Array()  # 借座：下一块从这几段落，用一次就没
 
 	func rate(cap_rate: int) -> int:
-		if lid_until:
+		if lid_until and not lid_rain:
 			return 0
 		var r := 100 + speed
 		if open_until:
