@@ -65,10 +65,10 @@ class WaterOps:
         until = self.t + ticks
         if kind == "糊":
             if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
-                return self.miss(u, "减速不了")
+                return self.miss(u, "现在减速不了它")
             if not x.goo_until and self.t - x.ungoo_at < self.rules.goo_rest:
                 self._goo_spill(x, u, ticks)               # 刚掉下来糊不上：这一团当场落回去
-                return self.miss(u, "刚掉")
+                return self.miss(u, "刚恢复，减不了速")
             if x.goo_until:
                 if self._goo_more(x, ticks, u, keep):
                     return None
@@ -83,13 +83,13 @@ class WaterOps:
                 x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
         elif kind == "盖":
             if self.t - x.unlid_at <= self.rules.relid_ticks:     # 揭盖后 20 拍内盖不上
-                return self.miss(u, "刚揭开")
+                return self.miss(u, "刚解封，封不住")
             if until <= x.lid_until:
-                return self.miss(u, "已经盖着")
+                return self.miss(u, "已经封住了")
             x.lid_until = until
         else:
             if until <= x.open_until:
-                return self.miss(u, "已经敞着")
+                return self.miss(u, "已经加速了")
             x.open_until = until
         self.next_due = min(self.next_due, until)
         i = self.note("口", u, x.ref, ticks, how=kind, until=until)

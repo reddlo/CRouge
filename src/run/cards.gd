@@ -85,7 +85,7 @@ static func belly(h: Dictionary, lines: Array = []) -> Variant:
 		var q := RunQuests.by_id(str(h["quest"]))
 		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(h["quest"])), {})
-		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % q.get("to", "收件人")))
+		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % RunWords.who_show(str(q.get("to", "收件人")))))
 		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
 			"dead": bool(h.get("stuck", false))}
 	if int(h.get("stash", 0)) > 0:

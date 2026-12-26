@@ -104,7 +104,7 @@ static func can(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["bag"].is_empty():
 		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
 			out.erase(k)
-	if str(s["phase"]) == "shop" and bool(s["now"].get("peddler", false)):
+	if str(s["phase"]) == "shop" and (bool(s["now"].get("peddler", false)) or RunTraits.no_reroll(s)):
 		out.erase("reroll")
 	if str(s["phase"]) == "rack" and RunNight.deliver_list(s).is_empty():
 		out.erase("deliver")  # 今晚的对手不是收件人，没有能当面交的
@@ -217,7 +217,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
 		# 价签写实付价，和 act 走同一个算价（Day.pay）：先减价，再和花得出去的比（审查二 骨架 7）
 		var q := quote(s, "buy", int(g["price"])) if not bool(g["sold"]) else {"price": int(g["price"]), "ok": false, "why": "卖掉了"}
-		goods.append({"card": RunCards.card(h, {"price": int(q["price"]), "partners": partners_for(s, h)}), "price": int(q["price"]),
+		goods.append({"half": bool(g.get("half", false)), "card": RunCards.card(h, {"price": int(q["price"]), "partners": partners_for(s, h)}), "price": int(q["price"]),
 			"list_price": int(g["price"]), "sold": bool(g["sold"]), "lock": false, "ok": bool(q["ok"]) and not bool(g["sold"]),
 			"why": str(q["why"])})
 	var keeper := str(now["keeper"])
@@ -227,11 +227,12 @@ static func _shop(s: Dictionary) -> Dictionary:
 		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": SysText.part_text(str(p["id"])), "price": int(p["price"]), "sold": bool(p["sold"])})
 	var reroll := {"price": 0, "ok": true, "why": ""} if int(now.get("free_rerolls", 0)) > 0 else quote(s, "reroll", RunEconomy.reroll_cost(s))
 	var peddler := bool(now.get("peddler", false))
+	var no_reroll := RunTraits.no_reroll(s)
 	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods,
 		"reroll": 0 if peddler else int(reroll["price"]),
-		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler,
-		"reroll_why": "货郎的货不能刷新" if peddler else str(reroll["why"]),
-		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler}
+		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler and not no_reroll,
+		"reroll_why": "货郎的货不能刷新" if peddler else ("这家店不能刷新" if no_reroll else str(reroll["why"])),
+		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler, "trait": str(now.get("trait", {}).get("text", ""))}
 
 
 ## 这一下真要付多少、付不付得起：问 Day.pay 同一个算价，不改状态。

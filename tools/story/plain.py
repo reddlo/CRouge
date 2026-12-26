@@ -19,6 +19,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # (正则, 该换成什么)
 BANNED = [
     (r"瓢", "桶"), (r"舀", "装（水）"),
+    (r"(?<![战老木灰米])斗(?![士边])", "桶"),     # 水斗、我方的斗都叫桶；战斗、老斗、木斗和物品名（灰斗、米斗、斗边板）不算（统筹 12-27）
     (r"(?<![正面])对面", "对方"),
     (r"分量", "重量"), (r"压力", "总重"),
     (r"近段|中段|梢段|梢上|梢那|段界", "内侧、中间、外侧"),
@@ -99,7 +100,7 @@ DISPLAY = [
     ("data/story/signs.json", {"text", "first_line", "first_line_after_flat"}),
     ("data/story/stalls.json", {"text"}),
     ("data/story/teach.json", {"text", "try"}),
-    ("data/story/roles.json", {"role"}),
+    ("data/story/roles.json", {"role", "show"}),
     ("data/story/terms.json", {"show", "text"}),
 ]
 

@@ -23,6 +23,7 @@ static func run() -> bool:
 	bad.append_array(term_scan_cases())
 	bad.append_array(star_cases())
 	bad.append_array(plain2_cases())
+	bad.append_array(miss_cases())
 	for line in bad.slice(0, 20):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
@@ -348,4 +349,24 @@ static func plain2_cases() -> Array:
 			stars += 1
 	if stars == 0:
 		out.append("12-27 没有一件写「……的下一个块会落在这里」")
+	return out
+
+
+# ---------- 统筹 12-27：战斗里「没生效」的原因，八个字以内的大白话 ----------
+
+const OLD_MISS := ["扑空", "顶着垫子", "落了个空", "先欠着", "催不动", "抢到头", "空响", "占座", "护着", "没在数", "没人接", "板平着", "没球", "没气"]
+
+
+static func miss_cases() -> Array:
+	var out: Array = []
+	var re := RegEx.create_from_string("miss\\([a-z_.]+, \"([^\"]+)\"")
+	for f in ["b_acts", "b_base", "b_core", "b_parts", "b_water"]:
+		var text := FileAccess.get_file_as_string("res://src/rules/%s.gd" % f)
+		for m in re.search_all(text):
+			var why := m.get_string(1)
+			var bare := why.replace("，", "")
+			if bare.length() > 8:
+				out.append("没生效的原因超过八个字：%s（%s）" % [why, f])
+			if why in OLD_MISS:
+				out.append("没生效的原因还是旧说法：%s（%s）" % [why, f])
 	return out

@@ -1,0 +1,175 @@
+extends RefCounted
+## 每家店一条特色（data/run/stall_traits.json，统筹 12-27）：每家跑 200 次出货，特色成立的比例、空店、价格和等级跟普通店比。
+
+var t: Object
+const N := 200
+
+
+func run_all(tester: Object) -> void:
+	t = tester
+	for f in get_method_list().map(func(m): return str(m["name"])).filter(func(n): return n.begins_with("p_")):
+		call(f)
+
+
+func ok(cond: bool, what: String) -> void:
+	t.ok(cond, "店的特色 " + what)
+
+
+func _state(seed: int, day: int) -> Dictionary:
+	var s := RunFlow.new_run(seed, "plain", 0, {"runs": 2})
+	s["day"] = day
+	s["money"] = 99
+	RunShelf.place_new(s, RunShelf.new_item(s, "menkan", 0))
+	return s
+
+
+func _holds(kind: String, s: Dictionary, goods: Array, tr: Dictionary) -> bool:
+	match kind:
+		"small":
+			return goods.all(func(g): return int(RunData.item(str(g["id"]))["cells"]) == 1)
+		"big":
+			return goods.all(func(g): return int(RunData.item(str(g["id"]))["cells"]) >= 2)
+		"twins":
+			for i in goods.size():
+				for j in range(i + 1, goods.size()):
+					if goods[i]["id"] == goods[j]["id"] and int(goods[i]["tier"]) == int(goods[j]["tier"]):
+						return true
+			return false
+		"match":
+			var mine: Array = s["shelf"] + s["bag"]
+			return goods.any(func(g): return mine.any(func(h): return str(h["id"]) == str(g["id"]) and int(h["tier"]) == int(g["tier"])))
+		"half":
+			var hs: Array = goods.filter(func(g): return bool(g.get("half", false)))
+			return hs.size() == 1 and int(hs[0]["price"]) == (RunEconomy.price(str(hs[0]["id"]), int(hs[0]["tier"])) + 1) / 2
+		"cheap":
+			return goods.all(func(g): return int(g["price"]) == maxi(1, RunEconomy.price(str(g["id"]), int(g["tier"])) - 1))
+		"better":
+			return goods.any(func(g): return int(g["tier"]) == mini(3, RunTraits.top_tier(s) + 1))
+		"fam":
+			var f := str(tr.get("fam", ""))
+			return goods.filter(func(g): return str(RunData.item(str(g["id"])).get("fam", "")) == f or str(RunData.item(str(g["id"])).get("fam2", "")) == f).size() >= 3
+	return true
+
+
+## 每家 200 次：特色成立的比例、空店 0、平均价和等级比普通店差多少；结果印成一张表。
+func p_every_stall() -> void:
+	var rows: Array = ["| 店（原名） | 特色 | 成立 | 空店 | 平均价 | 普通店均价 | 平均等级 | 普通店均级 |", "|---|---|---|---|---|---|---|---|"]
+	var bad: Array = []
+	for who in RunPeople.STALLS:
+		var row := RunTraits.row(str(who))
+		var kind := str(row.get("kind", ""))
+		var held := 0
+		var tried := 0
+		var empty := 0
+		var price := 0.0
+		var tier := 0.0
+		var price0 := 0.0
+		var tier0 := 0.0
+		var cnt := 0
+		for k in N:
+			var s := _state(7000 + k, 2 + k % 4)
+			var base: Dictionary = s.duplicate(true)
+			RunAct._enter_shop(s, str(who))
+			var goods: Array = s["now"]["goods"]
+			var tr: Dictionary = s["now"]["trait"]
+			if goods.is_empty():
+				empty += 1
+			if not tr.is_empty():
+				tried += 1
+				if _holds(kind, s, goods, tr):
+					held += 1
+			var plain := RunPool.roll_goods(base, goods.size())
+			for g in goods:
+				price += int(g["price"])
+				tier += int(g["tier"])
+				cnt += 1
+			for g in plain:
+				price0 += RunEconomy.price(str(g["id"]), int(g["tier"]))
+				tier0 += int(g["tier"])
+		var pct := 100 * held / maxi(1, tried)
+		rows.append("| %s | %s | %d%%（%d 次有特色） | %d | %.2f | %.2f | %.2f | %.2f |" % [who, str(row.get("text", "")), pct, tried, empty, price / maxi(1, cnt), price0 / maxi(1, cnt), tier / maxi(1, cnt), tier0 / maxi(1, cnt)])
+		if empty > 0:
+			bad.append("%s 空店 %d" % [who, empty])
+		if kind not in ["dao", "pawn", ""] and pct < 90:
+			bad.append("%s 特色只成立 %d%%" % [who, pct])
+	print("\n".join(rows))
+	ok(bad.is_empty(), "每家 200 次：%s" % "；".join(bad))
+
+
+## 两片、隔代第 1 天当普通店；掂掂当天已到顶当普通店；浅浅不能刷新。
+func p_rules() -> void:
+	var s := _state(1, 1)
+	ok(RunTraits.of(s, "两片").is_empty() and RunTraits.of(s, "隔代").is_empty(), "两片、隔代第 1 天当普通店")
+	s["day"] = 8
+	ok(RunTraits.top_tier(s) < 3 or RunTraits.of(s, "掂掂").is_empty(), "掂掂到顶当普通店")
+	var s2 := _state(2, 3)
+	RunAct._enter_shop(s2, "浅浅")
+	var v := RunFlow.view(s2)
+	ok(not bool(v["body"]["reroll_ok"]) and str(v["body"]["reroll_why"]) != "" and not RunFlow.act(s2, {"do": "reroll"})["ok"], "浅浅不能刷新")
+	ok(str(v["body"]["trait"]) == "每件便宜 1 金币，但不能刷新。", "店里 body.trait 写这句")
+	var s3 := _state(3, 3)
+	RunAct._enter_shop(s3, "漏网")
+	ok(RunFlow.view(s3)["body"]["goods"].filter(func(g): return bool(g["half"])).size() == 1, "漏网的货有一件带 half")
+
+
+## 当铺：卖东西多得 1 金币，但在这儿买了立刻卖绝不赚。
+func p_pawn_no_profit() -> void:
+	var profit := 0
+	var bonus := 0
+	for k in N:
+		var s := _state(9000 + k, 2 + k % 5)
+		RunAct._enter_shop(s, "先押着")
+		for i in s["now"]["goods"].size():
+			var m0 := int(s["money"])
+			var r := RunFlow.act(s, {"do": "buy", "i": i})
+			if not r["ok"]:
+				continue
+			var st: Dictionary = r["state"]
+			var mine: Array = st["shelf"] + st["bag"]
+			var h: Dictionary = mine[-1]
+			for x in mine:
+				if int(x["uid"]) > int(h["uid"]):
+					h = x
+			var r2 := RunFlow.act(st, {"do": "sell", "uid": int(h["uid"])})
+			if r2["ok"] and int(r2["state"]["money"]) > m0:
+				profit += 1
+	var s2 := _state(1, 3)
+	var it := RunShelf.new_item(s2, "dadutan", 1)
+	RunShelf.place_new(s2, it)
+	RunAct._enter_shop(s2, "先押着")
+	var m := int(s2["money"])
+	var r3 := RunFlow.act(s2, {"do": "sell", "uid": int(it["uid"])})
+	bonus = int(r3["state"]["money"]) - m - RunEconomy.sell_value(it)
+	ok(profit == 0, "当铺买了立刻卖不赚（%d 次赚了）" % profit)
+	ok(bonus == 1, "当铺卖东西多得 1 金币（多得 %d）" % bonus)
+
+
+## 路口：商店选项的 line 就是特色那句；同一个路口两家「多卖某类」不抽同一类。
+func p_map_line() -> void:
+	var dup := 0
+	var wrong := 0
+	for k in N:
+		var s := RunFlow.new_run(8000 + k, "plain", 0, {"runs": 2})
+		s["day"] = 3
+		var used: Array = []
+		var fams: Array = []
+		for j in 3:
+			var o := RunMap._shop(s, used)
+			var tr := RunTraits.of(s, str(o["who"]), str(o["pay"].get("fam", "")))
+			if not tr.is_empty() and str(o["line"]) != str(tr["text"]):
+				wrong += 1
+			if str(o["pay"].get("fam", "")) != "":
+				if fams.has(o["pay"]["fam"]):
+					dup += 1
+				fams.append(o["pay"]["fam"])
+	ok(wrong == 0, "路口商店的 line 是特色那句（%d 处不是）" % wrong)
+	ok(dup == 0, "同一个路口两家不抽同一类（%d 次重了）" % dup)
+
+
+## 居民的名字给玩家看时走 roles.json：有 role 写「role show」，没有只写 show；货郎那句也是。
+func p_who_show() -> void:
+	ok(RunWords.who_show("撑着") == "粮仓" and RunWords.who_show("掂掂") == "郎中 掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
+	var s := RunFlow.new_run(11, "plain", 0, {"runs": 2})
+	s["day"] = 2
+	RunPeddler.enter(s)
+	ok(str(s["now"]["line"]).begins_with(RunWords.who_show(str(s["now"]["keeper"]))), "货郎那句用显示名")

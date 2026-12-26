@@ -252,7 +252,7 @@ static func _tomorrow(s: Dictionary) -> String:
 			var q := RunQuests.by_id(str(r["id"]))
 			var to := str(q.get("to", ""))
 			if to != "":
-				bits.append("明天是%s的最后一天，%s在%s" % [q.get("name", ""), to, RunPeople.place_of(to)])
+				bits.append("明天是%s的最后一天，%s在%s" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
 		bits.append("晚上压封口")
 	return "，".join(bits) + "。"

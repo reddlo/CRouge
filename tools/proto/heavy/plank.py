@@ -26,7 +26,7 @@ class PlankOps:
     def land(self, u, shape, weight, segs):
         """落块（§5）。先戳气，再加分量。整下只算一次「落块」。"""
         if weight <= 0:
-            return self.miss(u, "落了个空")
+            return self.miss(u, "放的重量是零")
         inner = weight * u.leak_in // 100      # 带小：其中几成挪到往里一段
         rest = weight - inner
         out_half = rest // 2 if u.split_out else 0     # 分两半，一半往外一段
@@ -75,7 +75,7 @@ class PlankOps:
         """那一段被按住了：推、裂、归堆、对换、换形、吞、敲、滚都动不了。"""
         if self.pins[side][seg] >= self.t:
             if u is not None:
-                self.miss(u, "按着")
+                self.miss(u, "被按住，动不了")
             return True
         return False
 
@@ -92,7 +92,7 @@ class PlankOps:
         keeper = self.seat_guard(src, dst, u)
         if keeper is not None:
             if u is not None:
-                self.miss(u, "占座")
+                self.miss(u, "那一段被占着")
             else:
                 i = self._log_board("挡", keeper.ref, pile_ref(*src[:2], SHAPE_NAMES[src[2]]), n)
                 self.out.append(Ev("block", dst[0], n, keeper, src, i, dst[0]))
@@ -117,7 +117,7 @@ class PlankOps:
         if u is not None and u.side != side and self.board.prot_side == side:
             n = min(n, self.board.w[side][seg][shape] - self.board.prot[seg][shape])   # 护着的敲不掉
             if n <= 0:
-                return self.miss(u, "护着")
+                return self.miss(u, "被护着，削不动")
         got = self.board.remove(side, seg, shape, n)
         if got <= 0:
             return

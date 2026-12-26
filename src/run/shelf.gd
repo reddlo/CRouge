@@ -207,7 +207,7 @@ static func sell(state: Dictionary, uid: int) -> String:
 	var lock := RunSys.item_lock(state, uid)  # 借来的、挂着托付的不许卖
 	if lock != "":
 		return lock
-	var got := RunEconomy.sell_value(h)
+	var got := RunTraits.sell_bonus(state, h, RunEconomy.sell_value(h))  # 当铺多给 1 金币，不许买了立刻卖能赚
 	state["money"] = int(state["money"]) + got
 	take(state, uid)
 	state["notes"].append("卖了%s，得 %d 金币" % [RunData.item(str(h["id"])).get("name", ""), got])  # top.news 的 now

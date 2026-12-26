@@ -501,7 +501,7 @@ def p3_16_menkan_split():
     dl = json.dumps(q["deliver"], ensure_ascii=False)
     assert "来路不问" in dl and "第二天早上" not in dl and "杆子朝这边偏了偏" not in dl, dl
     later = json.dumps(q.get("later", []), ensure_ascii=False)
-    assert "晒两天的杆子朝这边偏了偏" in later and "next_morning" in later, later
+    assert "晾衣杆的杆子朝这边偏了偏" in later and "next_morning" in later, later
 
 
 @test
@@ -607,7 +607,7 @@ def p3_9_teach():
     d = load("data", "story", "teach.json")["topics"]
     assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
     for k, v in d.items():
-        assert v["who"] in RESIDENT_NAMES and v["text"] and v["pic"] and v["try"], k
+        assert "who" not in v and v["text"] and v["pic"] and v["try"], k  # 统筹 12-27：规则直说，不写谁说的
     assert "以后商店里会多出：{fam}" in d["fam5"]["text"]
 
 
@@ -632,7 +632,24 @@ def own_roles():
     d = load("data", "story", "roles.json")["people"]
     assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) ^ set(d)
     for k, v in d.items():
-        assert 2 <= len(v["role"]) <= 3, (k, v)
+        assert v.get("show"), (k, v)
+        if k in ("倒倒", "浅浅", "掂掂"):
+            assert 2 <= len(v["role"]) <= 3, (k, v)
+        else:
+            assert "role" not in v, (k, v)
+
+
+@test
+def names_old_nick_not_as_name():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_names as cn
+    as_name = ["撑着说：「来吃。」", "漏网的商店", "送给先押着", "一堆让我说", "隔代家空着", "封口家门口", "过堂把那句塞进去"]
+    not_name = ["别晃我，我一晃就头晕。", "利钱还没想好，先押着。", "把对面最重一堆往里推", "这包我没拆。",
+                "我一肚子气", "封口坛家门口", "「封口葫芦」吃掉", "晒两天就收", "缺的那两片叶子", "我拿着呢"]
+    for t in as_name:
+        assert cn.name_uses(t), t
+    for t in not_name:
+        assert not cn.name_uses(t), t
 
 
 

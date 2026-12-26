@@ -8,14 +8,23 @@ var passed := 0
 const TMP := "user://test_run_save/"
 
 
+var guard: Logger
+
+
 func _init() -> void:
+	# 脚本错误会让一组测试后面的断言全被跳过：数出来，有一条就算失败
+	guard = preload("res://tests/run/err_guard.gd").new()
+	OS.add_logger(guard)
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits",
 	]:
 		call(t)
 	load("res://tests/run/r2_tests.gd").new().run(ok)
+	OS.remove_logger(guard)
+	for h in guard.hits:
+		fails.append("脚本报错，这一组后面的断言没跑到：%s" % h)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
 	for f in fails:
 		print("  ✗ ", f)
@@ -755,3 +764,8 @@ func t_plain() -> void:
 ## 头几天只给简单的，测试在 t_levels.gd。
 func t_levels() -> void:
 	preload("res://tests/run/t_levels.gd").new().run_all(self)
+
+
+## 每家店一条特色，测试在 t_traits.gd。
+func t_traits() -> void:
+	preload("res://tests/run/t_traits.gd").new().run_all(self)

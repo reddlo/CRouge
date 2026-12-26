@@ -84,11 +84,11 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 	var until := t + ticks
 	if kind == "糊":
 		if T.has_tag(x.tags, "滑") or x.lid_until:          # 口沿磨滑了的糊不上
-			miss(u, "减速不了")
+			miss(u, "现在减速不了它")
 			return
 		if not x.goo_until and t - x.ungoo_at < goo_rest:
 			_goo_spill(x, u, ticks)                    # 刚掉下来糊不上：这一团当场落回去
-			miss(u, "刚掉")
+			miss(u, "刚恢复，减不了速")
 			return
 		if x.goo_until:
 			if _goo_more(x, ticks, u, keep):
@@ -106,16 +106,16 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 			x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
 	elif kind == "盖":
 		if t - x.unlid_at <= relid_ticks:                 # 揭盖后 20 拍内盖不上
-			miss(u, "刚揭开")
+			miss(u, "刚解封，封不住")
 			return
 		if until <= x.lid_until:
-			miss(u, "已经盖着")
+			miss(u, "已经封住了")
 			return
 		x.lid_until = until
 		x.rerate(rate_cap)
 	else:
 		if until <= x.open_until:
-			miss(u, "已经敞着")
+			miss(u, "已经加速了")
 			return
 		x.open_until = until
 		x.rerate(rate_cap)

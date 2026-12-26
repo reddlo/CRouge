@@ -28,7 +28,7 @@ static func go(s: Dictionary, i: int) -> String:
 	var pay: Dictionary = o["pay"]
 	match str(o["kind"]):
 		RunMap.KIND_SHOP:
-			_enter_shop(s, str(pay["keeper"]))
+			_enter_shop(s, str(pay["keeper"]), str(pay.get("fam", "")))
 		RunMap.KIND_WILD:
 			s["phase"] = "wild"
 			s["now"] = {"kind": "wild", "options": [o], "after": []}
@@ -45,10 +45,13 @@ static func go(s: Dictionary, i: int) -> String:
 	return ""
 
 
-static func _enter_shop(s: Dictionary, keeper: String) -> void:
+static func _enter_shop(s: Dictionary, keeper: String, fam: String = "") -> void:
 	s["phase"] = "shop"
 	s["shop_day"] = int(s["day"])  # 这天进过摊（傍晚前不来货郎，14 第四节）
-	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": []}
+	if fam == "" and str(RunTraits.row(keeper).get("kind", "")) == "fam":
+		fam = RunTraits.pick_fam(s, [])
+	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": [],
+		"trait": RunTraits.of(s, keeper, fam)}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
 	s["now"]["line"] = RunWords.stall_open(s, keeper)
@@ -63,8 +66,13 @@ static func _restock(s: Dictionary, fam: String) -> void:
 	var keeper := str(s["now"]["keeper"])
 	var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, keeper, "goods")
 	var goods: Array = []
-	for g in RunStalls.filter_goods(s, keeper, RunPool.roll_goods(s, maxi(1, n), fam)):
-		goods.append({"id": g["id"], "tier": int(g["tier"]), "sold": false, "price": RunStalls.price(s, keeper, str(g["id"]), int(g["tier"]))})
+	var tr: Dictionary = s["now"].get("trait", {})
+	for g in RunStalls.filter_goods(s, keeper, RunPool.roll_goods(s, maxi(1, n), fam, tr)):
+		var row := {"id": g["id"], "tier": int(g["tier"]), "sold": false,
+			"price": RunTraits.price(tr, g, RunStalls.price(s, keeper, str(g["id"]), int(g["tier"])))}
+		if bool(g.get("half", false)):
+			row["half"] = true
+		goods.append(row)
 	RunStalls.first_off(s, keeper, goods)
 	s["now"]["goods"] = goods
 
@@ -77,6 +85,8 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 		"reroll":
 			if bool(s["now"].get("peddler", false)):
 				return "货郎的货不能刷新"
+			if RunTraits.no_reroll(s):
+				return "这家店不能刷新"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1

@@ -114,11 +114,11 @@ def act_fall(b, u, act, ev, pct):
     shape = act.get("shape", SQ)
     if own and b.ringing is u:                 # 只管接满时自己的主效果
         if u.dry and u.rings <= u.dry:
-            return b.miss(u, "空响")
+            return b.miss(u, "第一次不生效")
         if u.owe_out or (u.owe and u.rings <= u.owe):
             u.owed += weight
             u.owe_shape = shape
-            return b.miss(u, "先欠着")
+            return b.miss(u, "先记着，下次补上")
         if u.owe and u.owed:
             weight, u.owed = weight + u.owed * (100 + u.owe_bonus) // 100, 0
     segs = land_segs(b, u, act)
@@ -140,10 +140,10 @@ def act_glue_fall(b, u, act, ev, pct):
 def act_grow(b, u, act, ev, pct):
     """往引起这件事的那一堆上再加一层，形状跟着那一堆。"""
     if not ev or not ev.pile:
-        return b.miss(u, "扑空")
+        return b.miss(u, "那一堆已经没了")
     side, seg, shape = ev.pile
     if b.board.w[side][seg][shape] <= 0:
-        return b.miss(u, "扑空")
+        return b.miss(u, "那一堆已经没了")
     b.put(u, side, seg, shape, amount(b, u, act, ev, pct))
 
 
@@ -154,7 +154,7 @@ def act_gas(b, u, act, ev, pct):
     if seg == "heavy":
         p = targets.pile(b, u, {"side": act.get("side", "opp")})
         if not p:
-            return b.miss(u, "扑空")
+            return b.miss(u, "那边没有块")
         segs = (p[1],)
     else:
         segs = SEG_MODE.get(seg, u.segs)
@@ -167,25 +167,25 @@ def act_gas(b, u, act, ev, pct):
 def act_knock(b, u, act, ev, pct):
     p = targets.pile(b, u, act["pile"], ev)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能削的块")
     b.sink(p, amount(b, u, act, ev, pct), "敲", u)
 
 
 def act_push(b, u, act, ev, pct):
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能推的块")
     side, seg, shape = p
     n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
     if n <= 0:
-        return b.miss(u, "推不动")
+        return b.miss(u, "块被固定，推不动")
     if act.get("dir", "in") == "in":
         if seg > 0:
             b.move(p, (side, seg - 1, shape), n, "推", u)
         elif act.get("over"):
             b.move(p, (1 - side, 0, shape), n, "推", u)
         else:
-            b.miss(u, "顶着垫子")
+            b.miss(u, "推到中心，推不动了")
     elif seg < 2:
         b.move(p, (side, seg + 1, shape), n, "推", u)
     else:
@@ -195,7 +195,7 @@ def act_push(b, u, act, ev, pct):
 def act_turn(b, u, act, ev, pct):
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p or p[2] == act["to"]:
-        return None if act.get("quiet") else b.miss(u, "扑空")      # 顺带的小动作没成，不上屏
+        return None if act.get("quiet") else b.miss(u, "没有能变的块")      # 顺带的小动作没成，不上屏
     n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
     b.turn(p, act["to"], n, u)
 
@@ -203,7 +203,7 @@ def act_turn(b, u, act, ev, pct):
 def act_nail(b, u, act, ev, pct):
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能固定的块")
     b.nail(p, min(amount(b, u, act, ev, pct), b.board.loose(*p)), u)
 
 
@@ -211,7 +211,7 @@ def act_crack(b, u, act, ev, pct):
     """裂开：一半往里、一半往外，单数那一份往里。"""
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能拆的块")
     side, seg, shape = p
     n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
     inner, outer = (n + 1) // 2, n // 2
@@ -228,7 +228,7 @@ def act_gather(b, u, act, ev, pct):
     """把同一形状、散在别段的块归到最重的那一堆，先搬靠里的。"""
     p = targets.pile(b, u, {"side": "own", **act.get("pile", {})}, ev)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能合并的块")
     side, seg, shape = p
     left = amount(b, u, act, ev, pct)
     moved = False
@@ -239,7 +239,7 @@ def act_gather(b, u, act, ev, pct):
             left -= n
             moved = True
     if not moved:
-        b.miss(u, "没得并")
+        b.miss(u, "别处没有同样的块")
 
 
 def act_swap(b, u, act, ev, pct):
@@ -250,7 +250,7 @@ def act_swap(b, u, act, ev, pct):
         if not theirs:
             continue
         if b.pins[1 - u.side][seg] >= b.t:     # 对面那段按着：两边都不动
-            return b.miss(u, "按着")
+            return b.miss(u, "被按住，动不了")
         ours = b.board.heaviest(u.side, (seg,), targets.SOLID, loose=True)
         n_theirs = min(top, b.board.loose(1 - u.side, *theirs))
         n_ours = min(top, b.board.loose(u.side, *ours)) if ours and b.pins[u.side][seg] < b.t else 0   # 我这段按着：只拿不给
@@ -258,7 +258,7 @@ def act_swap(b, u, act, ev, pct):
         if n_ours:
             b.move((u.side, *ours), (1 - u.side, *ours), n_ours, "换", u)
         return None
-    return b.miss(u, "扑空")
+    return b.miss(u, "没有能交换的块")
 
 
 def act_prick(b, u, act, ev, pct):
@@ -272,14 +272,14 @@ def act_prick(b, u, act, ev, pct):
         if n > 0:
             total += b.prick(side, seg, n, u)
     if not total:
-        b.miss(u, "没气")
+        b.miss(u, "没有气泡")
 
 
 def act_rollall(b, u, act, ev, pct):
     """震一下：指定那一边的圆块马上往低处滚一段。板子平着就没用。"""
     side = u.side if act.get("side", "opp") == "own" else 1 - u.side
     if not b.posture:
-        return b.miss(u, "板平着")
+        return b.miss(u, "跷跷板是平的")
     b.roll((side,), u)
 
 
@@ -287,7 +287,7 @@ def act_rollall(b, u, act, ev, pct):
 
 def act_stash(b, u, act, ev, pct):
     if u.inner:
-        return b.miss(u, "里面装着东西")
+        return b.miss(u, "装着物品，存不了")
     n = amount(b, u, act, ev, pct)
     u.stash += n
     b.note("攒", u, u.ref, n, total=u.stash)
@@ -297,24 +297,24 @@ def act_stash(b, u, act, ev, pct):
 def act_swallow(b, u, act, ev, pct):
     """吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。"""
     if u.inner:
-        return b.miss(u, "里面装着东西")
+        return b.miss(u, "装着物品，存不了")
     p = targets.pile(b, u, act["pile"], ev, loose=True)
     if not p:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能吃的块")
     bite = amount(b, u, act, ev, pct)
     n = min(bite, b.board.loose(*p), bite * act.get("times", 1) - u.stash)
     if n <= 0:
-        return b.miss(u, "装不下")
+        return b.miss(u, "已经吃饱了")
     b.swallow(p, n, u)
 
 
 def act_dump(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "self"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         if x.stash <= 0:
-            b.miss(x, "里面是空的")
+            b.miss(x, "没有存的东西")
             continue
         n, x.stash = x.stash, 0
         x.dumped += 1
@@ -329,11 +329,11 @@ def act_dump(b, u, act, ev, pct):
 def act_again(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     cap = amount(b, u, act, ev, pct)
     for x in who:
         if not x.last_fall:
-            b.miss(u, "它还没落过")
+            b.miss(u, "它还没放过块")
             continue
         shape, weight = x.last_fall
         b.land(x, shape, min(cap, weight), take_seat(x) or x.segs)
@@ -343,7 +343,7 @@ def _boost(field, how):
     def run(b, u, act, ev, pct):
         who = targets.items(b, u, act.get("who", "self"))
         if not who:
-            return b.miss(u, "扑空")
+            return b.miss(u, "没有可选的物品")
         full = amount(b, u, act, ev, pct)
         for x in who:
             n = max(1, full // x.c.cells) if field == "speed" else full      # 加快按格分（§9）
@@ -357,7 +357,7 @@ def _boost(field, how):
 def act_tag(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "sides"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         x.tags |= set(act["tag"])
         b.note("加", u, x.ref, 0, how="标签", tag=act["tag"])
@@ -388,10 +388,10 @@ def act_copy(b, u, act, ev, pct):
     """
     who = targets.items(b, u, act.get("who", "in"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         if not x.c.cap:
-            b.miss(u, "照做不了")
+            b.miss(u, "它不能被复制")
             continue
         power = min(act["n"], 100 * u.c.cap // x.c.cap)
         was, b.borrowed = b.borrowed, True
@@ -404,12 +404,12 @@ def act_copy(b, u, act, ev, pct):
 def act_pour(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
-        return b.miss(u, "没人接")
+        return b.miss(u, "没有可选的物品")
     if act.get("use") == "own":            # 把自己攒的雨全倒出去
         n, u.water = u.water, 0
         b.note_water(u)
         if n <= 0:
-            return b.miss(u, "里面是空的")
+            return b.miss(u, "自己的计时是空的")
     else:
         n = amount(b, u, act, ev, pct)
     for x in who:
@@ -421,7 +421,7 @@ def act_drain(b, u, act, ev, pct):
     src = targets.items(b, u, act.get("from", "front"))
     src = [x for x in src if x.water > 0]
     if not src:
-        return b.miss(u, "抽不着")
+        return b.miss(u, "对方计时是空的")
     x = src[0]
     n = min(amount(b, u, act, ev, pct), x.water)
     x.water -= n
@@ -437,12 +437,12 @@ def _mouth(kind):
         if act.get("who") == "actor":          # 动了我的块的那件（hit_own 引出来的）
             x = ev.unit if ev is not None else None
             if x is None or x.side == u.side:
-                return b.miss(u, "扑空")
+                return b.miss(u, "找不到动手的物品")
             who = [x]
         else:
             who = targets.items(b, u, act.get("who", "out"))
         if not who:
-            return b.miss(u, "对方那边空着" if act.get("who", "").startswith(("front", "opp")) else "扑空")
+            return b.miss(u, "正对面没有物品" if act.get("who", "").startswith("front") else ("对方没有物品" if act.get("who", "").startswith("opp") else "没有可选的物品"))
         n = amount(b, u, act, ev, pct)
         for x in who:
             b.mouth(x, kind, max(1, n // x.c.cells) if kind == "敞" else n, u, keep=bool(act.get("keep")))   # 敞开按格分（§9）
@@ -456,7 +456,7 @@ def act_wipe(b, u, act, ev, pct):
             b.unmouth(x, "糊", "抹", u)
             done = True
     if not done and not act.get("quiet"):
-        b.miss(u, "没糊着")
+        b.miss(u, "没有被减速")
 
 
 # ---------- 动数数和板 ----------
@@ -485,7 +485,7 @@ def _arm(up):
         side = u.side if up else 1 - u.side
         segs = _lever_segs(b, u, act.get("seg", "tip"), side)
         if not segs:
-            return b.miss(u, "扑空")
+            return b.miss(u, "那边没有块")
         for seg in segs:
             b.lever(side, seg, amount(b, u, act, ev, pct), act["ticks"], up, u)
     return run
@@ -504,13 +504,13 @@ def act_roll_out(b, u, act, ev, pct):
             left -= n
             moved = True
     if not moved:
-        b.miss(u, "没球")
+        b.miss(u, "没有圆球")
 
 
 def act_roll_clock(b, u, act, ev, pct):
     """拨圆块的滚动计时：reset 清零，ripe 到点（下一拍就滚）。"""
     if not b.posture:
-        return b.miss(u, "板平着")
+        return b.miss(u, "跷跷板是平的")
     b.tilt_run = b.rules.roll_ticks if act.get("set") == "ripe" else 0
     b.note("加", u, "板", b.tilt_run, how="滚的计时")
     return None
@@ -519,7 +519,7 @@ def act_roll_clock(b, u, act, ev, pct):
 def act_stack_on(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "sides"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         x.tower = True
         b.note("加", u, x.ref, 0, how="往高处摞")
@@ -529,7 +529,7 @@ def act_stack_on(b, u, act, ev, pct):
 def act_mortar(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         x.nailed = True
         b.note("加", u, x.ref, 0, how="抹灰")
@@ -548,7 +548,7 @@ def act_fish(b, u, act, ev, pct):
         other = min(want - own, b.drowned[1 - u.side])
         b.drowned[1 - u.side] -= other
     if own + other <= 0:
-        return b.miss(u, "水里没有")
+        return b.miss(u, "水里没有块")
     b.note("加", u, u.ref, own + other, how="捞")
     b.land(u, act.get("shape", SQ), own + other, land_segs(b, u, act))
     return None
@@ -580,7 +580,7 @@ def act_gas_drift(b, u, act, ev, pct):
             left -= n
             moved = True
     if not moved:
-        b.miss(u, "没气")
+        b.miss(u, "没有气泡")
 
 
 @nested("hurry")
@@ -588,14 +588,14 @@ def act_hurry(b, u, act, ev, pct):
     """催：它现在就响，肚里几成水出几成力（满的按 99），水清零，算响过一次。在当前链里做。"""
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         gap = (x.c.base_ticks * 100 + b.rules.rate_cap - 1) // b.rules.rate_cap
         if not x.c.cap or x.lid_until or x.done or x.water <= 0 or x.c.mode != "ring":
-            b.miss(u, "催不动")
+            b.miss(u, "它现在触发不了")
             continue
         if b.t - x.last_ring < gap:
-            b.miss(u, "太快")
+            b.miss(u, "它刚触发过")
             continue
         power = min(99, 100 * x.water // x.c.cap)
         x.water, x.last_ring = 0, b.t
@@ -631,7 +631,7 @@ def act_prop(b, u, act, ev, pct):
 def act_seat(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "in"))
     if not who:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有可选的物品")
     for x in who:
         x.seat = u.segs
         b.note("加", u, x.ref, 0, how="借座")
@@ -654,11 +654,11 @@ def act_fall_as(b, u, act, ev, pct):
 def act_weaken(b, u, act, ev, pct):
     who = targets.items(b, u, act.get("who", "front"))
     if not who:
-        return b.miss(u, "对方那边空着")
+        return b.miss(u, "正对面没有物品")
     for x in who:
         n = min(act["n"], 50 + x.pct)
         if n <= 0:
-            b.miss(u, "轻到头了")
+            b.miss(u, "已经轻到底了")
             continue
         x.pct -= n
         b.note("加", u, x.ref, -n, how="百分比")
@@ -673,10 +673,10 @@ def act_carry(b, u, act, ev, pct):
     p = targets.pile(b, u, "ev" if spec == "ev" else {**spec, "side": "own"}, ev, loose=True)
     dst = u.segs[-1]
     if not p or p[0] != u.side or p[1] == dst:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能搬的块")
     n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
     if n <= 0:
-        return b.miss(u, "扑空")
+        return b.miss(u, "没有能搬的块")
     b.move(p, (p[0], dst, p[2]), n, "推", u)
     return None
 
@@ -685,12 +685,12 @@ def act_hand(b, u, act, ev, pct):
     """递：肚里攒的至多 N 递进别人肚里；写 pull 就从别人肚里收过来。肚里套着东西的一方收不了。"""
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
-        return b.miss(u, "没人接")
+        return b.miss(u, "没有可选的物品")
     cap, moved = amount(b, u, act, ev, pct), 0
     for x in who:
         src, dst = (x, u) if act.get("pull") else (u, x)
         if dst.inner is not None:
-            b.miss(u, "里面装着东西")
+            b.miss(u, "装着物品，存不了")
             continue
         n = min(src.stash, cap)
         if n <= 0:
@@ -701,7 +701,7 @@ def act_hand(b, u, act, ev, pct):
         b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash, **{"from": src.ref})
         b.stashed(dst, n, u)
     if not moved:
-        b.miss(u, "里面是空的")
+        b.miss(u, "没有存的东西")
     return None
 
 
@@ -718,7 +718,7 @@ def _puff_segs(b, u, act):
 def act_puff(b, u, act, ev, pct):
     """吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。"""
     if u.stash <= 0:
-        return b.miss(u, "里面是空的")
+        return b.miss(u, "没有存的东西")
     n, u.stash = u.stash, 0
     b.note("倒", u, u.ref, n, how="吐气")
     for seg, part in b.parts(n, _puff_segs(b, u, act)):
@@ -731,7 +731,7 @@ def act_puff(b, u, act, ev, pct):
 def act_lend(b, u, act, ev, pct):
     """放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。"""
     if u.inner is not None:
-        return b.miss(u, "里面装着东西")
+        return b.miss(u, "装着物品，存不了")
     n = amount(b, u, act, ev, pct)
     give = n * act.get("give", 50) // 100
     if give > 0:
@@ -753,7 +753,7 @@ def act_shake(b, u, act, ev, pct):
             did |= b.do_full_of(x, x.inner, power * pct // 100)
             b.borrowed = was
     if not did:
-        b.miss(u, "里面没东西")
+        b.miss(u, "里面没有物品")
 
 
 def act_tide(b, u, act, ev, pct):

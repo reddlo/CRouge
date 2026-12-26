@@ -6,7 +6,7 @@
 {"id":"jinban","name":"浪推板","abil":[{"on":"rise","do":[{"a":"push","pile":{"side":"own","seg":"here"},"dir":"out","price":"push","share":100}]}],"text":"水位上涨时：把这一段我方最重一堆的 {n} 重量推向外侧。只能铺在内侧或中间。","segs":[1,2]},
 {"id":"poban","name":"回推板","abil":[{"on":"tick2","if":"high","do":[{"a":"push","pile":{"side":"opp","seg":"here"},"dir":"in","share":100}]}],"text":"对方更重时，每 2 秒：把对方这一段最重一堆的 {n} 重量推向内侧。","segs":[2,3]},
 {"id":"fanban","name":"磨圆板","abil":[{"on":"flat","do":[{"a":"turn","pile":{"side":"own","seg":"here","shape":"方"},"to":"圆","share":100},{"a":"rollall","side":"own"}]}],"text":"两边一样重时：把这一段我方方块的 {n} 重量变成圆球，并往外滚一段。只能铺在内侧或中间。","segs":[1,2]},
-{"id":"baofupi","name":"空心板","abil":[],"segs":[1,2,3],"text":"这一段里面没装东西的物品，放的块重量 +20%。只能从当铺没拆那里买到。","shop":"没拆","eng":{"empty_belly_pct":20}},
+{"id":"baofupi","name":"空心板","abil":[],"segs":[1,2,3],"text":"这一段里面没装东西的物品，放的块重量 +20%。只能从包裹那里买到。","shop":"没拆","eng":{"empty_belly_pct":20}},
 {"id":"zhenban","name":"削重板","abil":[{"on":"call_opp","do":[{"a":"knock","pile":{"side":"opp","seg":"here"},"share":100}]}],"text":"对方每装满 1 桶水：削掉对方这一段最重一堆 {n} 重量。"},
 {"id":"jianban","name":"扑通板","abil":[{"on":"sink_own","do":[{"a":"pour","who":"slowest","share":100}]}],"text":"我方的块掉水时：我方秒数最长的物品快进 {n}。"},
 {"id":"shuanban","name":"挡球板","tags":"沿","abil":[{"on":"block","do":[{"a":"nail","pile":{"side":"own","seg":"here","shape":"圆"},"share":100}]}],"text":"这一段有挡板。挡住圆球时：固定那一堆的 {n} 重量。"},

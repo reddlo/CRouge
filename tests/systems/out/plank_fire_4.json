@@ -1,22 +1,22 @@
 {
  "caoban": {
-  "hits": 73,
+  "hits": 71,
   "witness": 0
  },
  "dangban": {
-  "hits": 58,
+  "hits": 59,
   "witness": 2
  },
  "fanban": {
-  "hits": 165,
+  "hits": 164,
   "witness": 0
  },
  "gangban": {
-  "hits": 131,
+  "hits": 128,
   "witness": 0
  },
  "hupiban": {
-  "hits": 181,
+  "hits": 176,
   "witness": 0
  },
  "kaimenban": {
@@ -24,7 +24,7 @@
   "witness": 0
  },
  "louqiban": {
-  "hits": 160,
+  "hits": 157,
   "witness": 0
  },
  "pingdiban": {
@@ -32,7 +32,7 @@
   "witness": 0
  },
  "qingban": {
-  "hits": 159,
+  "hits": 162,
   "witness": 0
  },
  "shuaban": {
@@ -40,15 +40,15 @@
   "witness": 0
  },
  "tuban": {
-  "hits": 74,
+  "hits": 72,
   "witness": 0
  },
  "xianyuban": {
-  "hits": 24,
+  "hits": 25,
   "witness": 5
  },
  "youniban": {
-  "hits": 85,
+  "hits": 82,
   "witness": 1
  },
  "zhuangban": {

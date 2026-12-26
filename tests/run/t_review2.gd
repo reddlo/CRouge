@@ -351,7 +351,7 @@ func k3_recipient() -> void:
 			break
 	if not real.is_empty():
 		var ch := {"text": "收下", "now": [{"quest_in": {"quest": int(real["n"]), "into": "pick"}}]}
-		ok(RunScenesData.choice_dim(s, ch, {}) == "%s这一局没来" % gone, "剧情7 场面里收件人没来，只压暗那一项")
+		ok(RunScenesData.choice_dim(s, ch, {}) == "%s这一局没来" % RunWords.who_show(gone), "剧情7 场面里收件人没来，只压暗那一项")
 		s["offered"].append(int(real["n"]))
 		ok(RunScenesData.choice_dim(s, ch, {}) == "已经收过了", "剧情7 这一局收过的那项压暗")
 
