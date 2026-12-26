@@ -116,7 +116,6 @@ func segment(n: int) -> String:
 	return ["近段","中段","梢段"][n-1]
 
 func paint() -> void:
-	sky(float(top.sky),Vector2(987,-46))
 	header()
 	var title: String = "给板铺一层"
 	if manual:
@@ -128,8 +127,6 @@ func paint() -> void:
 		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
 			button("switch",Rect2(1158,126,350,80),"看新板" if spare else "看换下的")
 		button("skip",Rect2(1545,126,318,80),"不拿",{"do":"leave"})
-	water(562)
-	shape([672,807,891,600,1019,606,1212,785],INK)
 	for i: int in offers.size():
 		candidate(i)
 	beam(Rect2(50,505,1810,143),-4)

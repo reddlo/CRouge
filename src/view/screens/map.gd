@@ -11,6 +11,9 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("path"))
 
 func paint() -> void:
+	if not held.is_empty():
+		organize()
+		return
 	world.paint(self,margin,1.0,false)
 	world.horizon(self,Vector2(1203,107),260)
 	water(438)
@@ -60,6 +63,8 @@ func delivery(place: Dictionary, x: float) -> bool:
 		return false
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
+			continue
+		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
 			continue
 		var r := Rect2(x+21,694,540,47)
 		slab(r,PLUM,-2)
