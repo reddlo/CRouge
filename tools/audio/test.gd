@@ -4,6 +4,8 @@ extends SceneTree
 const Sound = preload("res://src/audio/audio.gd")
 const E = preload("res://src/audio/events.gd")
 const Bank = preload("res://src/audio/bank.gd")
+const Music = preload("res://src/audio/music.gd")
+const Mixer = preload("res://src/audio/mixer.gd")
 const BATTLES := "res://tests/fixtures/battles/"
 
 var audio: Sound
@@ -33,6 +35,8 @@ func _test() -> void:
 	_board()
 	_count()
 	_pool()
+	_music()
+	_layer_mix()
 	audio.free()
 	check(AudioServer.bus_count == before, "移除声音后总线回收")
 	print("声音 %d 项断言，%d 错误" % [assertions, errors])
@@ -149,9 +153,6 @@ func _count() -> void:
 	check(audio._mix.last_take.has("cut") and audio._beds[0].volume_linear > 0., "断声后雨回来")
 
 
-const Mixer = preload("res://src/audio/mixer.gd")
-
-
 func _pool() -> void:
 	audio.begin_battle({"line": 180})
 	var mix: Mixer = audio._mix
@@ -170,4 +171,76 @@ func _pool() -> void:
 	audio.set_volume("master", 0.0)
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(mix.out_bus)), "总静音")
 	audio.set_volume("master", 1.0)
+	audio.end_battle()
+
+
+func _music() -> void:
+	var m: Music = audio._music
+	for id: String in ["title", "day", "dusk", "seal", "ending"]:
+		audio.set_music(id)
+		audio._process(0.6)
+		var p: AudioStreamPlayer = m.front
+		check(m.current == id and p.playing and p.volume_linear > 0., id + " 播放")
+		check(m.tails == null, id + " 上一首已收")
+		var clip: AudioStreamOggVorbis = p.stream as AudioStreamOggVorbis
+		check(clip.loop == (id != "ending") and clip.loop_offset == 0., id + " 循环")
+		check(absf(clip.get_length() - float(Music.Bank.TRACKS[id][1])) < .03, id + " 曲长")
+		audio.set_music(id)
+		check(p == m.front, id + " 同场景不重启")
+	audio.finish_ending()
+	check(m.front == null and m.tails == null, "末句黑屏无音乐")
+	audio.begin_battle({"line": 100, "nails": 2}, 8)
+	check(m.current == "seal", "第八晚")
+	audio.battle_event({"k": "崩", "n": 1, "x": {"diff": 44}})
+	check(m.current == "seal", "仍有钉")
+	audio.battle_event({"k": "崩", "n": 0, "x": {"diff": 90}})
+	check(m.current == "battle", "最后一根崩后进三层")
+	audio.end_battle()
+	audio.begin_battle({"line": 100}, 8, "wild")
+	check(m.current == "battle", "第八天小板不提前泄露封口曲")
+	var first_pos: float = m.entry
+	audio.end_battle()
+	audio.begin_battle({"line": 100})
+	check(not is_equal_approx(first_pos, m.entry), "下一场从另一乐句进")
+
+
+func _power(clip: AudioStreamSynchronized, at: float) -> float:
+	var p: AudioStreamPlayback = clip.instantiate_playback()
+	p.start(at)
+	# 第三轨开头留了三格空拍，覆盖整秒再查。
+	var frames: PackedVector2Array = p.mix_audio(1.0, int(AudioServer.get_mix_rate()))
+	var total: float = 0.0
+	for f: Vector2 in frames:
+		total += f.length_squared()
+	p.stop()
+	return total
+
+
+func _layer_mix() -> void:
+	var m: Music = audio._music
+	check(m.layers.stream_count == 3, "三条同钟")
+	audio._process(.9)
+	check(m.gains == Vector3.RIGHT, "板平只留底")
+	audio.battle_event({"k": "压", "n": 0, "x": {"me": 50, "foe": 0, "line": 100}})
+	audio._process(.9)
+	check(m.gains.y > .2 and m.gains.z == 0., "歪时加手拍")
+	audio.battle_event({"k": "沾", "n": 0, "o": "0", "x": {"diff": 104}})
+	audio._process(.9)
+	check(m.gains.z > .36 and is_equal_approx(m.gains.length(), 1.), "沾水时三层等功率")
+	for i: int in 3:
+		for j: int in 3:
+			m.layers.set_sync_stream_volume(j, 0.0 if i == j else -80.0)
+		check(_power(m.layers, 0.) > .5, "分轨 %d 解码出声" % (i + 1))
+		m.layers.set_sync_stream_volume(i, -80.0)
+		check(_power(m.layers, 0.) < .0001, "分轨 %d 可独立静音" % (i + 1))
+	audio.set_battle_paused(true)
+	check(m.front.stream_paused, "暂停时分轨不走")
+	audio.set_battle_paused(false)
+	audio.battle_event({"k": "声", "n": 1, "o": "0"})
+	check(m.front.volume_linear == 0., "数声时全层音乐静音")
+	audio._process(.7)
+	check(m.front.volume_linear > 0., "数完音乐恢复")
+	audio.set_volume("music", 0.)
+	check(m.front.volume_linear == 0. and audio._beds[0].volume_linear > 0., "音乐与雨独立")
+	audio.set_volume("music", 1.)
 	audio.end_battle()

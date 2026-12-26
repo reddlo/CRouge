@@ -4,9 +4,11 @@ extends Node
 
 const Events = preload("res://src/audio/events.gd")
 const Mixer = preload("res://src/audio/mixer.gd")
+const Music = preload("res://src/audio/music.gd")
 const Bank = preload("res://src/audio/bank.gd")
 
 var _mix: Mixer = Mixer.new()
+var _music: Music = Music.new(_mix)
 var _beds: Array[AudioStreamPlayer] = []
 var _line: int = 1
 var _base: int = 1
@@ -17,6 +19,7 @@ var _target: float = 0.0
 var _motion: float = 0.0
 var _air: float = 0.0
 var _active: bool = false
+var _wet: bool = false
 var _paused: bool = false
 var _hold: float = 0.0
 var _focus: float = 0.0
@@ -31,10 +34,24 @@ func _ready() -> void:
 ## 四轨为 master / music / sfx / ambient。线性 0..1，0 完全静音。
 func set_volume(track: String, linear: float) -> void:
 	_mix.set_volume(track, linear)
+	_music.refresh()
 	_apply_beds()
 
 
-func begin_battle(opts: Dictionary, day: int = 1) -> void:
+## title / day / dusk / battle / seal / ending。空串淡出，重复调用同一首不会重播。
+func set_music(id: String) -> void:
+	_music.play(id)
+
+
+## 最后一句之后只留一声板响，平结局可传 false。
+func finish_ending(moved: bool = false) -> void:
+	_music.stop_now()
+	_mix.stop_battle(false)
+	if moved:
+		_mix.fire("plank", 0, 0.83)
+
+
+func begin_battle(opts: Dictionary, day: int = 1, kind: String = "night") -> void:
 	var line: int = int(opts.get("line", 0))
 	var nails: int = int(opts.get("nails", 0))
 	if line < 1 or nails < 0 or day < 1:
@@ -45,13 +62,17 @@ func begin_battle(opts: Dictionary, day: int = 1) -> void:
 	_line = line
 	_nails = nails
 	_active = true
+	set_music("seal" if nails > 0 or (day == 8 and kind == "night") else "battle")
 	for key: String in ["rain", "timber", "stress"]:
 		_beds.append(_mix.bed(key))
 
 
 func _clear() -> void:
 	_active = false
+	_wet = false
 	_paused = false
+	if _music.current in ["battle", "seal"]:
+		_music.stop_now()
 	_tilt = 0.0
 	_diff = 0
 	_target = 0.0
@@ -81,6 +102,7 @@ func end_battle() -> void:
 
 func set_battle_paused(paused: bool) -> void:
 	_paused = paused and _active
+	_music.pause(_paused)
 	for p: AudioStreamPlayer in _beds:
 		p.stream_paused = _paused
 	# 短音按自然长度收尾，暂停后逐步送进来的动作仍有回馈。
@@ -113,6 +135,8 @@ func battle_event(e: Dictionary) -> void:
 		return
 	if e.k == "完":
 		_active = false
+		_music.pause(false)
+		set_music("")
 	var side: int = Events.side(e)
 	var group: String = Bank.CUES[key][2]
 	if _hold > 0.0:
@@ -125,8 +149,12 @@ func battle_event(e: Dictionary) -> void:
 
 func _pressure(e: Dictionary) -> void:
 	var x: Dictionary = e.get("x", {})
+	if e.k == "沾" or e.k == "离":
+		_wet = e.k == "沾"
 	if e.k == "崩":
 		_nails = int(e.n)
+		if _nails == 0 and _music.current == "seal":
+			set_music("battle")
 	if e.k == "压" and x.has("me") and x.has("foe"):
 		_diff = int(x.me) - int(x.foe)
 	elif e.has("d"):
@@ -149,6 +177,7 @@ func _play(key: String, side: int, pitch: float = 1.0) -> void:
 	elif info[2] in ["bucket", "result"]:
 		_focus = maxf(_focus, float(info[3]) * 0.001)
 	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_update_music(0.0)
 	_apply_beds()
 	_mix.fire(key, side, pitch)
 
@@ -160,6 +189,7 @@ func _process(delta: float) -> void:
 		var next: Dictionary = _pending.pop_front()
 		_play(next.key, next.side)
 	_mix.duck(_hold > 0.0, _focus > 0.0)
+	_update_music(delta)
 	if _beds.is_empty() or _paused:
 		return
 	_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
@@ -168,6 +198,11 @@ func _process(delta: float) -> void:
 	_apply_beds()
 	if not _active and _air == 0.0:
 		_free_beds()
+
+
+func _update_music(delta: float) -> void:
+	var strength: float = float(absi(_diff)) / float(_line)
+	_music.tick(delta, strength, _wet, _hold > 0.0, _focus > 0.0)
 
 
 func _apply_beds() -> void:
