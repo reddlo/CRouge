@@ -77,6 +77,9 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	s["says"] = []
 	var what := str(action.get("do", ""))
 	var phase := str(s["phase"])
+	if what == "morning_read":
+		s["morning"] = null
+		return {"ok": true, "error": "", "state": s, "events": []}
 	if what == "news_read":
 		s["news"] = []  # 界面逐条看完以后发（契约四 2.3 top.news）
 		return {"ok": true, "error": "", "state": s, "events": []}
@@ -179,6 +182,7 @@ static func start_day(s: Dictionary) -> void:
 	s["tonight"] = RunFoes.tonight(s)
 	_morning(s)
 	RunShelf.refit(s)
+	s["morning"] = RunMorning.build(s)  # 清早那一屏（14 第 9 条），看完 morning_read 才清
 	if RunRules.plank_morning(s):
 		RunAct.enter_plank(s)
 		return
