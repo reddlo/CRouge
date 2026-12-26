@@ -240,7 +240,7 @@ def play_once(stage: Path, stamp: str, a: argparse.Namespace) -> dict:
     log = room / "game.log"
     # 独立桌面不可见，开着垂直同步时每帧会卡在呈现上，所以验证时关掉；玩家那边照设置来。
     args = [game / EXE, "--resolution", a.resolution, "--disable-vsync", "--audio-driver", "Dummy", "--log-file", log,
-            "--", "--autoplay", "--windowed", "--seed", str(a.seed), "--shots", shots]
+            "--", "--autoplay", "--windowed", "--bot", "smart", "--seed", str(a.seed), "--shots", shots]
     info: dict = {"room": str(room), "log": str(log)}
     try:
         info.update(run_isolated(game, args, env=env, timeout=a.timeout))

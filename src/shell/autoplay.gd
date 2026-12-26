@@ -252,14 +252,21 @@ func _watch(day: int) -> bool:
 ## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
 func _screen(page: Control, v: Dictionary) -> void:
 	var want := _want(v)
-	if str(want.get("do", "")) == "arrange":
-		backdoor += 1  # 界面上整理靠一件件拖；会摆的玩家一次给全序，直接交给外壳
-		m.on_action(want)
-		return
 	var zones: Array = page.get("zones")
 	var z := _find(zones, want, false)
 	if z.is_empty():
 		z = _find(zones, want, true)  # 先点货、点物件，把它拿起来或选中，下一轮再点按钮
+	if z.is_empty() and not want.is_empty() and m.args.has("bot"):
+		# 会摆的玩家想做的这一下界面上没有现成按钮（整架摆法、合并、套这类要拖或要过对话框的），
+		# 同一张画面只交一次给外壳（和界面发 acted 走的是同一条路），记次数；交过还没变就照常往下点。
+		if _direct_sig != _signature(v):
+			_direct_sig = _signature(v)
+			backdoor += 1
+			_want_sig = ""
+			m.on_action(want)
+			return
+		want = BotBrain.decide("greedy", v, rng)
+		z = _find(zones, want, false)
 	if z.is_empty() or tried.get(z.id, 0) > 2:
 		z = _fallback(page, zones, v)
 	if z.is_empty():
@@ -273,6 +280,7 @@ func _screen(page: Control, v: Dictionary) -> void:
 
 ## 同一张画面只想一次：会摆的玩家每想一次要试打几十场，点不中按钮再试时不重想。
 var _want_sig: String = ""
+var _direct_sig: String = ""
 var _want_last: Dictionary = {}
 
 
