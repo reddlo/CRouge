@@ -108,11 +108,13 @@ func validate_rejects_missing() -> void:
 ## 第 3 条（统筹定）：day1、day1b 的局不接着打；跨局记录留着，那一局另存，标题上说一句。
 func old_build_run_rejected() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
-	for f: String in DirAccess.get_files_at("res://tests/shell/saves/"):
+	var files := DirAccess.get_files_at("res://tests/shell/old_saves/")
+	t.ok(files.size() >= 14, "两个旧包的真存档样例都在（%d 份）" % files.size())
+	for f: String in files:
 		if not f.ends_with(".json"):
 			continue
 		var dir: String = t.temp_dir("old")
-		DirAccess.copy_absolute("res://tests/shell/saves/" + f, RunSave.run_path(dir))
+		DirAccess.copy_absolute("res://tests/shell/old_saves/" + f, RunSave.run_path(dir))
 		var s: Object = Store.new(dir)
 		var state: Dictionary = s.load_run()
 		var said: Array = s.take_errors()
