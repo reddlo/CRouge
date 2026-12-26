@@ -131,6 +131,12 @@ def act_fall(b, u, act, ev, pct):
     return None
 
 
+def act_glue_fall(b, u, act, ev, pct):
+    """粘落：和 fall 一样，对面此刻每有一件口上糊着或盖着，先加 k10 ÷ 10（两样都有算一件）。"""
+    stuck = sum(1 for x in b.units[1 - u.side] if x.goo_until or x.lid_until)
+    return act_fall(b, u, {**act, "n": act["n"] + act.get("k10", 0) * stuck // 10}, ev, pct)
+
+
 def act_grow(b, u, act, ev, pct):
     """往引起这件事的那一堆上再加一层，形状跟着那一堆。"""
     if not ev or not ev.pile:
@@ -750,7 +756,7 @@ def act_tide(b, u, act, ev, pct):
 
 
 ACTIONS = {
-    "fall": act_fall, "grow": act_grow, "gas": act_gas,
+    "fall": act_fall, "glue_fall": act_glue_fall, "grow": act_grow, "gas": act_gas,
     "knock": act_knock, "push": act_push, "turn": act_turn, "nail": act_nail,
     "crack": act_crack, "gather": act_gather, "swap": act_swap, "prick": act_prick,
     "rollall": act_rollall,

@@ -86,3 +86,7 @@
 ### 功能系统第二轮（收 6 个）
 
 开关 `split_out` `owe_bonus` `inner_pct` `quest`，板材开关 `empty_belly_pct`（包袱皮），条件 `water_full` `front_empty`。`goo_any` `unlid_own` 和 `opp_heavier` 改义第二轮已收。规则题 106。
+
+### 物品一第二轮
+
+动作 `glue_fall`：和 fall 一样落块，分量先算 n + k10 × m ÷ 10（m 是对面此刻口上糊着或盖着的件数），按形状单价计价。卡面写「落软 N，对面每堵一件 +K」，K 按倍率折好。
