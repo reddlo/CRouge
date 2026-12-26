@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="chengban" data-name="偷梁换柱">
+<g transform="translate(10.7228 9.43069) rotate(0) scale(1.72277)" >
+<g transform="translate(50 50) rotate(4) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 23L7 8L97 7L98 25L84 30L95 35L99 79L86 93L7 85L9 60L1 56Z" />
+<path fill="#594469" fill-rule="nonzero" d="M1 80L92 84L96 91L21 97L2 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M14 85L76 87L54 92Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M70 13L90 10L87 18Z" />
+<g transform="translate(15.8073 10.1146) rotate(0) scale(0.677083)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 9L93 5L98 24L12 31Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 33L31 34L25 100L12 98Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M82 36L98 41L74 101L60 95Z" />
+<g transform="translate(53 44) rotate(0) scale(0.41)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1 37L59 35L57 9L100 49L58 88L58 62L0 65Z" />
+</g>
+</g>
+<g transform="translate(47 71) rotate(180) scale(0.42)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1 37L59 35L57 9L100 49L58 88L58 62L0 65Z" />
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

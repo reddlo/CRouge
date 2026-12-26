@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="xiangban" data-name="板上钉钉">
+<g transform="translate(10.2732 10.4854) rotate(0) scale(1.69756)" >
+<g transform="translate(50 50) rotate(-1) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 9L78 5L98 16L95 42L83 44L97 51L101 87L66 93L4 91L-1 76L9 75L1 67Z" />
+<path fill="#594469" fill-rule="nonzero" d="M2 79L55 81L99 80L96 91L45 96L8 93Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 86L52 88L29 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M63 87L91 83L76 89Z" />
+<g transform="translate(13.2105 22.9825) rotate(0) scale(0.561404)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M4 73L91 58L99 84L10 98Z" />
+<g transform="translate(42 28) rotate(-18) scale(0.76)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 8L91 3L96 25L65 29L58 72L45 99L35 72L34 30L8 32Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M40 41L62 36L61 49L39 54Z" />
+</g>
+</g>
+<path fill="#181926" fill-rule="nonzero" d="M55 76L85 70L70 79Z" />
+</g>
+<g transform="translate(72.0934 52.5) rotate(0) scale(0.232323)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

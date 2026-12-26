@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="dingjiaoban" data-name="绊子钉">
+<g transform="translate(8.1145 9.8855) rotate(0) scale(1.77099)" >
+<g transform="translate(50 50) rotate(-3) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 7L64 8L98 5L97 41L88 39L99 47L96 87L67 93L1 87L3 45L13 42L1 39Z" />
+<path fill="#594469" fill-rule="nonzero" d="M3 77L95 80L91 91L53 95L1 89Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M9 82L39 85L23 88Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M56 85L86 83L79 88Z" />
+<g transform="translate(10.7062 10.1949) rotate(0) scale(0.734463)" >
+<g transform="translate(28 67) rotate(0) scale(0.54)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<g transform="translate(73 36) rotate(12) scale(0.62)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 8L91 3L96 25L65 29L58 72L45 99L35 72L34 30L8 32Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M40 41L62 36L61 49L39 54Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M64 93L66 73L50 80L61 59L66 65L90 50L88 69L105 76L93 87Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>
