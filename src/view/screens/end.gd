@@ -83,7 +83,12 @@ func ending_board() -> void:
 		if swallowing:
 			var t: float = smoothstep(0.0,0.58,progress)
 			var p: Vector2 = Vector2(560+146*(selected-offset),146).lerp(Vector2(73,-107),t)
-			item(cards[selected],Rect2(p-Vector2(87,71),Vector2(174,142)))
+			var rect := Rect2(Vector2(480,745)+p.rotated(angle)-Vector2(87,71),Vector2(174,142))
+			var image: Control = common.place(cards[selected],rect,false,2)
+			if image != null:
+				image.rotation = angle
+			else:
+				item(cards[selected],Rect2(p-Vector2(87,71),Vector2(174,142)))
 	draw_set_transform(margin)
 
 func choose_item() -> void:

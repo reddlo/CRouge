@@ -95,8 +95,6 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	var id: String = "own%d" % card.uid
 	s.target(id,rect,{},"",card,true)
 	var art: Rect2 = rect.grow(-7)
-	if hook:
-		s.draw_line(Vector2(rect.get_center().x,820),Vector2(rect.get_center().x,rect.position.y+90),s.INK,7)
 	if not carry.is_empty() and carry.uid == card.uid:
 		s.draw_rect(rect.grow(-4),s.PLUM,false,4)
 		return
@@ -105,14 +103,14 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		art = art.grow(sin(s.pulse*PI)*10)
 	elif s.focus_id == id:
 		s.slab(rect.grow(-2),s.GREEN)
-	s.item(card,art)
-	if card.get("belly",{}).get("kind","空") != "空":
+	s.item(card,art,false,820 if hook else -1)
+	if not s.common.available() and card.get("belly",{}).get("kind","空") != "空":
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
 
 func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.layer = 3
-	s.slab(Rect2(26,647,1865,108),s.INK,-1)
+	s.slab(Rect2(26,686,1865,76),s.INK,-1)
 	var dest: Dictionary = s.zone(s.focus_id)
 	var msg: String = "挑个亮着的空位"
 	if dest.has("action") and dest.action.has("cell"):
@@ -120,16 +118,23 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = why_at(card,at)
 		if msg == "":
 			msg = "挂到第 %d 格" % at
-			neighbors(s,card,at)
+			if card.get("belly",{}).get("kind","") != "套":
+				neighbors(s,card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
 		msg = "收进背囊"
-	s.words(Rect2(54,660,888,80),"%s  ·  %s" % [card.name,msg],29,s.PAPER,true,0,2)
+	if s.message != "":
+		msg = s.message
+	s.words(Rect2(45,686,794,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,true,0,2)
+	var cancel := Rect2(1692,692,177,62)
+	s.slab(cancel,s.LIVE)
+	s.words(cancel,"放下",27,s.INK,true,1)
+	s.target("put_back",cancel)
 	if selling and not s.held.id.begins_with("good"):
-		s.button("sell",Rect2(1433,661,433,78),"折给摊主  %d 块" % card.sell,{},true)
+		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
 	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
-		s.button("take_out",Rect2(1040,665,323,73),"取出 "+str(card.belly.name),{},false,"",28)
+		s.button("take_out",Rect2(834,692,430,62),"取出 "+str(card.belly.name),{},false,"",28)
 
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
@@ -150,5 +155,5 @@ func neighbors(s: Screen, card: Dictionary, at: int) -> void:
 			var a := Vector2(FIRST+(at-0.5)*PITCH,824)
 			var b := Vector2(FIRST+(cell-0.5)*PITCH,824)
 			s.draw_polyline(PackedVector2Array([a,a-Vector2(0,54),b-Vector2(0,54),b]),s.GREEN,7)
-			s.words(Rect2(935,660,470,76),"%s → %s" % [line.get("do",""),slots[cell].name],24,s.PAPER,false,1,2)
+			s.words(Rect2(835,686,445,72),"%s → %s" % [line.get("do",""),slots[cell].name],24,s.PAPER,false,1,2)
 			return

@@ -23,6 +23,8 @@ static var _cut: Font
 var large: bool = false
 var audit: Array[Dictionary] = []
 var layer: int = 0
+const Common := preload("res://src/view/screens/common_items.gd")
+var common := Common.new()
 var margin: Vector2
 
 func fonts() -> void:
@@ -141,7 +143,17 @@ func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Colo
 		tex = image_at("res://art/style/characters/%s-%s.png" % [PEOPLE.get(who,"handle"),state])
 	stamp(tex,rect,tint)
 
-func item(card: Dictionary, rect: Rect2, hidden: bool = false) -> void:
+func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
+	var figure: Control = common.place(card,rect,false,layer)
+	if figure != null:
+		if hidden:
+			figure.modulate = Color.BLACK
+		if hook_y >= 0:
+			var pin: Vector2 = figure.call("anchor","hook")
+			draw_line(Vector2(rect.position.x+pin.x,hook_y),rect.position+pin,INK,7)
+		return
+	if hook_y >= 0:
+		draw_line(Vector2(rect.get_center().x,hook_y),rect.get_center(),INK,7)
 	var id: String = str(card.get("id",""))
 	var tier: int = int(card.get("tier",0))
 	var tex: Texture2D = image_at("res://assets/art/items/%s/%d.png" % [id,tier])

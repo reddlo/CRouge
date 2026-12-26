@@ -27,6 +27,7 @@ var _choices: Array[String] = []
 
 func _ready() -> void:
 	fonts()
+	common.setup(self)
 	resized.connect(queue_redraw)
 	set_process(false)
 
@@ -88,6 +89,8 @@ func _draw() -> void:
 	margin = ((size-Vector2(1920,1080))*0.5).round()
 	draw_set_transform(margin)
 	audit.clear()
+	common.begin(margin,large,motion)
+	common.enabled = turn == 0 and overlay == ""
 	layer = 0
 	_reset_zones()
 	if not transparent_page():
@@ -96,17 +99,19 @@ func _draw() -> void:
 	if overlay != "":
 		draw_rect(Rect2(-margin,size),Color(INK,0.68))
 		layer = 1
+		common.enabled = turn == 0
 		_reset_zones()
 		paint_overlay()
 	layer = 2
 	paint_front()
-	if message != "":
+	if message != "" and held.is_empty():
 		slab(Rect2(364,652,1192,100),INK,-5)
 		words(Rect2(390,655,1140,90),message,32,PAPER,true,1,2)
 	if turn > 0:
 		var h: float = (size.y+320)*turn
 		beam(Rect2(-margin.x,-margin.y-230,size.x,h),-210)
 		draw_rect(Rect2(-margin.x,-margin.y-230,size.x,maxf(0,h-220)),INK)
+	common.finish()
 	draw_set_transform(Vector2.ZERO)
 
 func _reset_zones() -> void:
@@ -150,7 +155,7 @@ func target(id: String, rect: Rect2, action: Dictionary = {}, why: String = "",
 
 func primary(id: String) -> bool:
 	main_id = id
-	if overlay != "" and layer == 0 or not held.is_empty():
+	if (overlay != "" and layer == 0) or not held.is_empty():
 		return false
 	_accent = id
 	return true
@@ -207,7 +212,9 @@ func trigger(id: String) -> void:
 	var z: Dictionary = zone(id)
 	if z.is_empty():
 		return
-	if not held.is_empty():
+	if id == "put_back":
+		back()
+	elif not held.is_empty():
 		drop(z)
 	elif z.why != "":
 		show_error(z.why)
@@ -296,6 +303,12 @@ func key(code: Key) -> bool:
 			var i: int = code - KEY_1
 			if i < _choices.size():
 				trigger(_choices[i])
+		KEY_Q, KEY_E:
+			if not zones.is_empty():
+				var index: int = zones.find(zone(focus_id))
+				var entry: Dictionary = zones[posmod(index+(-1 if code == KEY_Q else 1),zones.size())]
+				focus_id = entry.id
+				hover(entry)
 		KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN:
 			focus_next(code)
 		_:

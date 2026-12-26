@@ -67,6 +67,9 @@ func activate(z: Dictionary) -> void:
 				super.activate(z)
 
 func drop(z: Dictionary) -> void:
+	if z.get("id","") == "put_back":
+		back()
+		return
 	var card: Dictionary = held.card
 	var uid: int = int(card.uid)
 	var id: String = z.get("id","")
@@ -150,8 +153,7 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
-		draw_line(Vector2(rect.get_center().x,area.position.y+17),Vector2(rect.get_center().x,area.position.y+92),INK,7)
-		item(c,rect.grow(-8))
+		item(c,rect.grow(-8),false,area.position.y+17)
 		target(prefix+str(int(c.uid)),rect,{},"",c)
 
 func compare_panel() -> void:
@@ -172,6 +174,8 @@ func compare_panel() -> void:
 	button(overlay,Rect2(1055,801,460,98),"合起来" if merging else "套进去",{},true)
 
 func detail(c: Dictionary, area: Rect2) -> void:
+	if common.place(c,area,true,layer) != null:
+		return
 	slab(area)
 	var r: Rect2 = area.grow(-14)
 	slab(r,PAPER)
@@ -216,4 +220,6 @@ func paint_front() -> void:
 		var h: float = 140+sin(pulse*PI)*18
 		item(held.card,Rect2(p-Vector2(86,h*0.85),Vector2(172,h)))
 	elif not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
-		detail(z.card,Rect2(236,105 if z.rect.get_center().y > 565 else 527,1448,520))
+		var x: float = clampf(z.rect.get_center().x-724,12,460)
+		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y
+		detail(z.card,Rect2(x,clampf(y,5,580),1448,494))

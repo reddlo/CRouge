@@ -46,7 +46,8 @@ func path(i: int, place: Dictionary) -> void:
 	words(Rect2(x+26,464,528,70),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
 	words(Rect2(x+30,543,521,43),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
 	words(Rect2(x+30,582,522,98),str(place.line),26,INK,false,0,3)
-	words(Rect2(x+30,676,524,44),str(place.reward),29,INK,true)
+	if held.is_empty():
+		words(Rect2(x+30,676,524,44),str(place.reward),29,INK,true)
 
 func stall(p: Vector2) -> void:
 	shape([43,251,49,69,84,72,85,257,44,258],INK,p)
@@ -55,8 +56,8 @@ func stall(p: Vector2) -> void:
 	shape([41,124,117,0,163,2,154,91],GREEN,p)
 	shape([236,6,301,6,356,95,279,132],GREEN,p)
 	shape([73,52,147,23,108,44],PAPER,p)
-	item({"id":"dadutan"},Rect2(p+Vector2(95,117),Vector2(156,129)))
-	item({"id":"yaxiangdi"},Rect2(p+Vector2(241,123),Vector2(148,134)))
+	item({"id":"dadutan","name":"大肚坛"},Rect2(p+Vector2(95,117),Vector2(156,129)))
+	item({"id":"yaxiangdi","name":"压箱底"},Rect2(p+Vector2(241,123),Vector2(148,134)))
 
 func weeds(p: Vector2) -> void:
 	shape([124,158,79,90,33,80,74,75,98,89,62,21,108,76,127,132,159,65,147,146,211,96,156,159],GREEN,p)

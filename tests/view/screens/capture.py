@@ -76,6 +76,9 @@ def run_desktop(cwd, args, env):
 
 if __name__ == "__main__":
     from PIL import Image
+    if "--bundle" in sys.argv:
+        root = out / "bundle"
+        sys.argv.remove("--bundle")
     mode = sys.argv[1]
     size = mode.split("-")[0]
     folder = out/mode
