@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -422,3 +422,39 @@ func t_round2_quests() -> void:
 	s["now"] = {"after": []}
 	RunVerbs.deliver(s, 1)
 	ok(not s["now"]["after"].is_empty() and str(s["now"]["after"][0]["do"]) == "dent_pick", "痕满了交货要弹出来挑")
+
+
+## 预览（契约四 2.3）：随机走两百步，每步 preview 的 after 必须和真 act 之后的 shelf.live 一字不差。
+func t_preview() -> void:
+	var s := RunFlow.new_run(31, "plain", 0, {"runs": 2})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var bad := 0
+	var slow := 0
+	for n in 200:
+		var v := RunFlow.view(s)
+		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
+			break
+		var a := BotBrain.decide("random", v, rng)
+		var t0 := Time.get_ticks_usec()
+		var p := RunFlow.preview(s, a)
+		if Time.get_ticks_usec() - t0 > 10000 and str(v["phase"]) != "rack" and str(v["phase"]) != "wild":
+			slow += 1
+		var r := RunFlow.act(s, a)
+		if p["ok"] != r["ok"]:
+			bad += 1
+			continue
+		if not r["ok"]:
+			r = RunFlow.act(s, BotBrain.fallback(v))
+			s = r["state"]
+			continue
+		var live: Array = RunFlow.view(r["state"]).get("shelf", {}).get("live", [])
+		for c in p["cards"]:
+			if c["after"] == null:
+				continue
+			var hit := live.filter(func(x): return x.get("cell", 0) == c["cell"] and x.get("plank", false) == c["plank"] and x.get("id", "") == c["id"])
+			if hit.is_empty() or JSON.stringify({"lines": hit[0].get("lines", []), "n": hit[0].get("n", 0)}) != JSON.stringify(c["after"]):
+				bad += 1
+		s = r["state"]
+	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
+	ok(slow <= 10, "预览大多在 10 毫秒内（超了 %d 次）" % slow)
