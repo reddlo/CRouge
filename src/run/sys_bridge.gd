@@ -27,7 +27,7 @@ static func first_run(state: Dictionary) -> bool:
 
 
 static func unlocked(state: Dictionary, what: String) -> bool:
-	return SysOps.unlocked(what, int(state.get("day", 1)), first_run(state))
+	return RunRules.teach_open(state, what)
 
 
 ## 用功能系统返回的新物品换掉手里同 uid 的那件（架上或背囊）。
@@ -103,7 +103,7 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
 		return "没有这件"
-	var r := SysOps.accept_quest(host, qid, int(state["day"]), {})
+	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])

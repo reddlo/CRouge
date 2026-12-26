@@ -144,6 +144,8 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 				"options": opts, "skip": true, "then": nxt, "after": rest}
 		"plank":
 			enter_plank(s, false, rest)
+		"plank_one":
+			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
 		"wild":
 			var o := RunMap._wild(s)
 			o["i"] = 0
@@ -182,33 +184,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 
 ## 板材三选一。正式的 84 块归功能系统；没到之前用 data/run/planks.json 的几块占位（战斗里还不生效）。
 static func enter_plank(s: Dictionary, morning: bool = true, rest: Array = []) -> void:
-	var opts := RunSys.plank_options(s)
-	if opts.is_empty():
-		if morning:
-			RunFlow.enter_map(s)
-		else:
-			s["now"] = {"after": rest}
-			RunFlow.end_step(s)
-		return
-	s["phase"] = "plank"
-	s["now"] = {"kind": "plank", "options": opts, "after": rest, "morning": morning}
-
-
-static func plank(s: Dictionary, i: int) -> String:
-	var opts: Array = s["now"].get("options", [])
-	if opts.is_empty():
-		return "没有板材可铺"
-	if i < 0 or i >= opts.size():
-		return "没有这一块"
-	var err := RunSys.lay_plank(s, str(opts[i]["id"]), int(opts[i]["seg"]))
-	if err != "":
-		return err
-	s["planks_laid"] = int(s.get("planks_laid", 0)) + 1
-	if bool(s["now"].get("morning", false)):
-		RunFlow.enter_map(s)
-	else:
-		RunFlow.end_step(s)
-	return ""
+	RunPlanks.enter(s, RunPlanks.options(s), morning, rest)
 
 
 static func organize(s: Dictionary, what: String, a: Dictionary) -> String:

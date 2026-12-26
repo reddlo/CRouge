@@ -5,6 +5,8 @@
   "step": 1,
   "steps": 3,
   "money": 10,
+  "spendable": 10,
+  "spent_today": 0,
   "high": 0,
   "high_max": 3,
   "sky": 0.0,
@@ -16,10 +18,10 @@
   "handle": "plain",
   "rank": 0,
   "fams": [
+   "滚",
+   "摞",
    "溢",
-   "粘",
-   "晃",
-   "攒"
+   "憋"
   ],
   "fam5": ""
  },
@@ -42,17 +44,18 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
      "kind": "空",
      "name": ""
