@@ -1,12 +1,13 @@
 {
  "phase": "battle",
  "top": {
+  "lost_text": "输了 0/3 晚",
   "day": 1,
   "step": 3,
   "steps": 3,
-  "money": 10,
-  "spendable": 10,
-  "spent_today": 0,
+  "money": 2,
+  "spendable": 2,
+  "spent_today": 8,
   "high": 0,
   "high_max": 3,
   "sky": 0.95,
@@ -23,7 +24,13 @@
    "溢",
    "憋"
   ],
-  "fam5": ""
+  "fam5": "",
+  "arms": [
+   1,
+   2,
+   3
+  ],
+  "money_pressure": 8
  },
  "shelf": {
   "cells": 5,
@@ -71,9 +78,166 @@
     "twin": false,
     "bench": false,
     "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "jixingzi",
+    "name": "急性子的钟",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 7,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 57",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "我舀满第一格",
+      "do": "多舀1格",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "多舀一整格",
+     "on": false
+    },
+    "flavor": "它说已经到点了。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "changduantui",
+    "name": "长短腿",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "每两秒",
+      "do": "我的圆块外挪 31",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "也挪对面的：对面的圆块每两秒往里挪一段",
+     "on": false
+    },
+    "flavor": "坐上去就知道往哪边去。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
   ],
-  "planks": []
+  "planks": [],
+  "segs": [
+   "近段 ×1",
+   "中段 ×2",
+   "梢段 ×3"
+  ],
+  "arms": [
+   1,
+   2,
+   3
+  ],
+  "live": [
+   {
+    "cell": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "plank": false,
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 9",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "n": 9
+   },
+   {
+    "cell": 2,
+    "id": "jixingzi",
+    "name": "急性子的钟",
+    "plank": false,
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 57",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "我舀满第一格",
+      "do": "多舀半格",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "n": 57
+   },
+   {
+    "cell": 4,
+    "id": "changduantui",
+    "name": "长短腿",
+    "plank": false,
+    "lines": [
+     {
+      "on": "每两秒",
+      "do": "我的圆块外挪 31",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "n": 31
+   }
+  ]
  },
  "bag": {
   "cells": 5,
@@ -84,7 +248,7 @@
  "body": {
   "me": {
    "cells": 5,
-   "money": 10,
+   "money": 2,
    "arms": [
     1,
     2,
@@ -95,13 +259,23 @@
     "nights": 0,
     "losses": 0,
     "delivered": 0,
-    "spent": 0
+    "spent": 8
    },
    "items": [
     {
      "id": "gundan",
      "tier": 0,
      "cell": 1
+    },
+    {
+     "id": "jixingzi",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "changduantui",
+     "tier": 0,
+     "cell": 4
     }
    ],
    "planks": [],
@@ -147,5 +321,6 @@
  },
  "can": [
   "next"
- ]
+ ],
+ "quests": []
 }

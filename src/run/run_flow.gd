@@ -62,6 +62,11 @@ static func _begin(s: Dictionary) -> void:
 	start_day(s)
 
 
+## 第三个纯函数（契约四 2.3）：act 之前问一声，不改状态。
+static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
+	return RunLive.preview(state, action)
+
+
 static func view(state: Dictionary) -> Dictionary:
 	return RunView.build(state)
 
