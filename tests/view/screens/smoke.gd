@@ -61,6 +61,10 @@ func run() -> void:
 				page.click(false)
 			await process_frame
 			await process_frame
+		if n == "rejected":
+			page.show_error("「浆糊罐」的肚子要攒东西，放不下别人的")
+			await process_frame
+			await process_frame
 		print(n," zones=",page.zones.size()," labels=",page.audit.size())
 		bad += inspect_layout(n,page)
 		if page.zones.is_empty():
@@ -78,6 +82,14 @@ func inspect_layout(n: String, page: Screen) -> int:
 	var bad: int = 0
 	var bounds := Rect2(0,0,1920,1080)
 	var labels: Array[Dictionary] = page.audit.duplicate()
+	var ids: Dictionary = {}
+	for z: Dictionary in page.zones:
+		if ids.has(z.id) or not bounds.encloses(z.rect):
+			print(n," 重复或越界热区 ",z.id," ",z.rect)
+			bad += 1
+		ids[z.id] = true
+	if page.front.visible:
+		labels.append_array(page.front.audit)
 	if page.plate.visible:
 		labels.append_array(page.plate.audit)
 	for i: int in labels.size():

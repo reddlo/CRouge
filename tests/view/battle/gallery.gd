@@ -15,7 +15,7 @@ const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier"
 	"lines":[{"on":"接满","do":"落方 82","to":"正下方","original":72},
 		{"on":"每两秒，若己方高着","do":"下一块 +13","to":"自己"},
 		{"on":"被糊住","do":"裂 8","to":"对面最重一堆","limit":"每场一次"}],
-	"star":{"tier":3,"text":"板子平着也算","on":false},"flavor":"越没人理，越有话说。",
+	"star":{"tier":3,"text":"板子平着时，每两秒也给下一块 +13","on":false},"flavor":"越没人理，越有话说。",
 	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1},"dents":[{"name":"沿"}],
 	"patched":{"mouth":"半桶水","bottom":"落井石"}}
 var card := Card.new()

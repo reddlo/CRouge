@@ -99,8 +99,8 @@ static func _load_items() -> Dictionary:
 				_fail("%s 第 %d 条（%s）：%s" % [path, k + 1, it.get("id", "?"), why])
 				continue
 			if out.has(it["id"]):
-				_fail("%s 第 %d 条：编号 %s 重复" % [path, k + 1, it["id"]])
-				continue
+				# 和规则引擎的物品表一致：后读到的盖过先读到的，免得两边格数对不上
+				_fail("%s 第 %d 条：编号 %s 重复，用这一条" % [path, k + 1, it["id"]])
 			var copy := it.duplicate(true)
 			if tune.has(copy["id"]):
 				copy["tune"] = int(tune[copy["id"]])
@@ -169,8 +169,14 @@ static func _fail(msg: String) -> void:
 
 
 ## 能出货的：带 needs（要的零件规则层还没收编）的先不出，宁可少几件，不让战斗报错。
+## 试玩包用：只出已经有图的物品（外壳按项目设置 heavyend/only_art 打开）。图画齐以后就用不上了。
+static var only_art := false
+
+
 static func usable(id: String) -> bool:
 	var it: Dictionary = items().get(id, {})
+	if only_art and not ResourceLoader.exists("res://assets/art/items/%s/0.png" % id):
+		return false
 	return not it.is_empty() and (it.get("needs", []) as Array).is_empty() and str(it.get("main", "")) != "白板"
 
 
