@@ -33,3 +33,7 @@ renderer/rendering_method="mobile"
 anti_aliasing/quality/msaa_2d=2
 textures/canvas_textures/default_texture_filter=3
 environment/defaults/default_clear_color=Color(0.949, 0.941, 0.91, 1)
+
+[heavyend]
+
+only_art=true
