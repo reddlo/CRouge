@@ -271,7 +271,21 @@ func _screen(page: Control, v: Dictionary) -> void:
 	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
 
 
+## 同一张画面只想一次：会摆的玩家每想一次要试打几十场，点不中按钮再试时不重想。
+var _want_sig: String = ""
+var _want_last: Dictionary = {}
+
+
 func _want(v: Dictionary) -> Dictionary:
+	var sig := _signature(v)
+	if sig == _want_sig:
+		return _want_last
+	_want_last = _think(v)
+	_want_sig = sig
+	return _want_last
+
+
+func _think(v: Dictionary) -> Dictionary:
 	var phase := str(v.get("phase", ""))
 	match phase:
 		"title":

@@ -74,7 +74,7 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 		var fill := (u.c.secs * 1000 + rate - 1) / rate
 		var gap := (u.c.base_ticks * 100 + b.rate_cap - 1) / b.rate_cap
 		cx["every"] = "每 %s 秒" % PhraseT._frac(maxi(fill, gap), 10)
-	var names := ["近段", "中段", "梢段"]
+	var names := ["我近段", "我中段", "我梢段"]   # 读者二轮：写明落在我这头
 	if u.is_plank:
 		cx["here"] = "这一段 ×%d" % arms[u.segs[0]]
 	elif u.segs.size() == 1:
