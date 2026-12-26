@@ -58,7 +58,7 @@ def letters(plan, color=K):
     # 逐字光学字距。弯、缺角和刀口取自同一字体，成图只留曲线。
     ink = ""
     for (path, width, em), (x, y, size, tilt) in zip(outlines(), plan, strict=True):
-        shape = p(path, color).replace("evenodd", "nonzero")
+        shape = p(path, color, rule="nonzero")
         z = size / em
         ink += scaled(shape, x, y, z, -z, tilt, width / 2, em * 0.38)
     return g(ink, a=f'aria-label="{TITLE}" data-part="title"')
@@ -84,22 +84,24 @@ def empty_arch(z):
 @lru_cache(None)
 def board_parts():
     parts = ET.fromstring(tableau.carrying_board("count"))
-    if (len(parts) != 15 or not parts[0].get("d", "").startswith("M-745 -4") or
-            parts[7].get("transform") != "scale(-1 1)"):
+    # 母版会把同色且相离的木纹拆开，依靠刀型和销轴的朝向取层。
+    marks = [el for el in parts if el.find("./*[@data-knife]") is not None]
+    plates = [el for el in parts if el.get("transform") in ("scale(-1 1)", "scale(1 1)")]
+    if (len(marks) != 5 or len(plates) != 2 or not parts[0].get("d", "").startswith("M-745 -4")):
         raise ValueError("战斗母版的板头结构变动")
-    return parts
+    return [el for el in parts if el.tag == "path"], marks, plates
 
 
 def timber(depth, incised=False):
-    parts = board_parts()
-    face = xml(parts[0]) if incised else xml(*parts[:7])
+    parts, marks, plates = board_parts()
+    face = xml(parts[0]) if incised else xml(*parts, *marks)
     if incised:
         # 题字在板腹，刀尖只留在两头，避免把字的笔画延长。
         if depth < 2.6:
-            face += put(xml(parts[3]), -282, 14, 0.59) + put(xml(parts[6]), 206, 31, 0.61)
+            face += put(xml(marks[1]), -282, 14, 0.59) + put(xml(marks[4]), 206, 31, 0.61)
     # 斗的铰耳不拉长。板厚变化时两片垫色随销落在木头中段。
     wood = scaled(face, 0, 0, 1, depth)
-    wood += put(xml(parts[7], parts[8]), 0, min(68 * (depth - 1), 24))
+    wood += put(xml(*plates), 0, min(68 * (depth - 1), 24))
     return label(wood, "board")
 
 
@@ -132,7 +134,7 @@ def bowls():
         if not own:
             # 第三格即将舀满。内壁顶在 16，第一、二格水线在 132 和 74。
             parts += clip(box(-118, 26, 191, 176, B), well, "thirdFill")
-            parts += clip(put(xml(body[5][0], body[7][0]), 0, -48), well, "thirdSkim")
+            parts += clip(put(xml(*body[5], *body[7]), 0, -48), well, "thirdSkim")
         parts += xml(body[-4])
         marks = body[-3:]
         for i, mark in enumerate(marks):

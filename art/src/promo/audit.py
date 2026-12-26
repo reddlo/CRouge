@@ -6,9 +6,10 @@ import shutil
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageChops, ImageColor
+from PIL import Image, ImageChops, ImageColor, ImageFilter
 
 from layout import PRINTS, anchors
+from racks import inventory
 from plates import B, HERE, K, OUT, P, R, TITLE, outlines, point, press, xml
 from shelf import WIDTH, artwork_name
 import check
@@ -56,7 +57,7 @@ def isolated(raw, parts):
     tree = ET.fromstring(raw)
 
     def retain(element):
-        if element.get("data-part") in parts:
+        if element.get("data-part") in parts or element.get("data-goods") in parts:
             return True
         for child in list(element):
             if not retain(child):
@@ -66,6 +67,27 @@ def isolated(raw, parts):
     expect(retain(tree), f"空版 {parts}")
     data = xml(tree).replace("ns0:", "").replace("xmlns:ns0", "xmlns")
     return press.raster(data, WIDTH)
+
+
+def rack_test(svg, view):
+    # 吊绳本来就接在物品上。只检测物品剪影之间和物品与主动作之间的留白。
+    doc = ET.fromstring(svg)
+    occupied = check.mask(isolated(svg, {"weight", "soft", "empty-arch", "board", "scooping", "empty", "intake"}))
+    expected = {"header": 5, "library": 5, "small": 4}.get(view.name, 7)
+    seen = set()
+    for role, plan in (("heavy", view.left[-1]), ("light", view.right[-1])):
+        bar = doc.find(f".//*[@data-part='rack-{role}']")
+        keys = [node.get("data-goods") for node in bar.iter() if node.get("data-goods")]
+        expect(len(keys) == expected and keys == [row[0] for row in plan], f"{role} 架上件数或图序错误")
+        for key in keys:
+            expect(key in inventory() and key not in seen, f"{key} 重样、未入库或待重画")
+            seen.add(key)
+            shape = check.mask(isolated(svg, {key}))
+            expect(shape.getbbox() and check.area(shape) >= 50, f"{key} 在缩图中不可见")
+            halo = shape.filter(ImageFilter.MaxFilter(5))
+            expect(not ImageChops.darker(occupied, halo).getbbox(), f"{key} 与别件或前景过近")
+            occupied = ImageChops.lighter(occupied, shape)
+    return len(seen)
 
 
 def fitted_type(svg):
@@ -113,12 +135,13 @@ def color_samples(img, v):
 
 def verify_prints():
     windows = {artwork_name(v, w, h): cue(v, w, h) for v, w, h in PRINTS}
-    master(windows, windows)
+    master(windows.keys(), windows)
     for view, w, h in PRINTS:
         name = artwork_name(view, w, h)
         svg = (SRC / (name + ".svg")).read_text("utf8")
         l, t, r, b = fitted_type(svg)
+        count = rack_test(svg, view)
         with Image.open(OUT / (name + ".png")) as im:
             expect(im.size == (w, h), f"{name} 画幅不符")
             color_samples(im, view)
-        print(f"{name}  462 宽时题字 {r-l}×{b-t}  两斗水位、第三格、空拱、远板通过")
+        print(f"{name}  {count} 件不重样  462 宽时题字 {r-l}×{b-t}  两斗水位、第三格、空拱、远板通过")
