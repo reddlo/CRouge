@@ -218,6 +218,7 @@ def run_all(story, verbs, rep, load):
     check_endings_lines(os.path.dirname(os.path.dirname(story)), story, rep, load)
     check_opening(story, rep, load)
     check_terms(story, rep, load)
+    check_teach_handover(story, rep, load)
     import check_foes
     check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
 
@@ -443,6 +444,42 @@ def check_term_numbers(terms, rules, rep):
             if not any(s in v.get("text", "") for s in says):
                 want = "、".join(sorted(says)) or f"{val}（{unit}说不出）"
                 rep.errs.append(f"terms.{k}: 规则 {key}={val}，词表该写「{want}」：{v.get('text')}")
+
+
+def check_teach_handover(story, rep, load):
+    """清早教一样（teach.json）、傍晚当面收（handover.json），14-playtest3 第 9、17 条。"""
+    p = os.path.join(story, "teach.json")
+    for k, v in ((load(p, rep) or {}).get("topics", {}) if os.path.exists(p) else {}).items():
+        w = f"teach.{k}"
+        if v.get("who") not in SPEAKERS:
+            rep.errs.append(f"{w}: 说话的人不认得：{v.get('who')}")
+        lim = LIMITS["line_yidui"] if v.get("who") == "一堆" else LIMITS["line"]
+        if len(gate.render(v.get("text", ""))) > lim:
+            rep.errs.append(f"{w}: 超过 {lim} 字")
+        for key in ("text", "try"):
+            gate.check_text(v.get(key, ""), v.get("who") if key == "text" else None, f"{w}.{key}", rep.errs, rep.warns)
+        if not v.get("pic") or not v.get("try"):
+            rep.errs.append(f"{w}: 要有小图说明 pic 和马上能试的 try")
+    p = os.path.join(story, "handover.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/handover.json 还没有")
+        return
+    people = (load(p, rep) or {}).get("people", {})
+    for who in RESIDENTS:
+        ln = people.get(who)
+        if not ln:
+            rep.errs.append(f"handover: 少了{who}")
+            continue
+        if ln.get("who") not in SPEAKERS or SPEAKER_OWNER_OF(ln.get("who")) != who:
+            rep.errs.append(f"handover.{who}: 说话的要是它自己：{ln.get('who')}")
+        if len(gate.render(ln.get("text", ""))) > 24:
+            rep.errs.append(f"handover.{who}: 超过 24 字")
+        gate.check_text(ln.get("text", ""), ln.get("who"), f"handover.{who}", rep.errs, rep.warns)
+
+
+def SPEAKER_OWNER_OF(who):
+    from schema import SPEAKER_OWNER
+    return SPEAKER_OWNER.get(who, who)
 
 
 def check_terms(story, rep, load):

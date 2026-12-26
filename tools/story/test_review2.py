@@ -599,6 +599,31 @@ def p3_1_no_belly_talk_before_open():
     assert not bad, "\n".join(bad)
 
 
+
+# ---------- 第三轮第 9、17 条：清早教一样、傍晚当面收 ----------
+
+@test
+def p3_9_teach():
+    d = load("data", "story", "teach.json")["topics"]
+    assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
+    for k, v in d.items():
+        assert v["who"] in RESIDENT_NAMES and v["text"] and v["pic"] and v["try"], k
+    assert "以后摊上会多出：{fam}" in d["fam5"]["text"]
+
+
+@test
+def p3_17_handover():
+    d = load("data", "story", "handover.json")["people"]
+    assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) - set(d)
+
+
+@test
+def p3_9_17_checked():
+    with open(os.path.join(ROOT, "tools", "story", "check_more.py"), encoding="utf-8") as f:
+        src = f.read()
+    assert "teach.json" in src and "handover.json" in src
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
