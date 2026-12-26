@@ -9,7 +9,7 @@ from portraits import HERE, ROOT, save_pair
 from PIL import Image
 import check
 from press import box, clip, localize, make, put, raster
-from stage import NEAR, PAPER_HEX, SKY, info, layers, page
+from stage import CAPTIONS, NEAR, PAPER_HEX, SKY, info, layers, page
 import textures
 
 OUT = ROOT / "assets/art/scenes"
@@ -24,14 +24,20 @@ def sheet(group, scenes):
     tile = 704 if group != "finale" else 608
     rows = ceil(len(shots) / 2)
     h = tile * 9 // 16
-    width, height = tile * 2 + 36, (h + 12) * rows + 12
+    cover = group == "finale"
+    width, height = tile * 2 + 36, (h + 12) * rows + 12 + (h if cover else 0)
     parts = [box(0, 0, width, height)]
     for i, scene in enumerate(shots):
         svg = (VIEW / group / f"{scene.key}.svg").read_text("utf8")
         body = svg.split(">", 1)[1].rsplit("</svg>", 1)[0]
         body = localize(body, f"s{i}").replace("\n", "")
         cut = clip(body, "M0 0H1920V1080H0Z", f"sheet{i}")
-        parts.append(put(cut, 12 + i % 2 * (tile + 12), 12 + i // 2 * (h + 12), tile / 1920))
+        if cover and i == 0:
+            parts.append(put(cut, 18, 12, tile * 2 / 1920))
+        else:
+            j = i + int(cover)
+            parts.append(put(cut, 12 + j % 2 * (tile + 12),
+                             12 + j // 2 * (h + 12) + (h if cover else 0), tile / 1920))
     return make("".join(parts), width, height)
 
 
@@ -80,7 +86,7 @@ def publish(group, scenes, update, skip_engine):
     OUT.mkdir(parents=True, exist_ok=True)
     meta = json.loads(META.read_text("utf8")) if META.exists() else {}
     header = dict(size=[3840, 2160], paper=PAPER_HEX, layer_order=["-sky", "-water", ""],
-                  fixed_plank=[2076, 1212, 3680, 1212])
+                  fixed_plank=[2076, 1212, 3680, 1212], captions=CAPTIONS)
     if update:
         meta.update(header)
     check.expect(all(meta[k] == v for k, v in header.items()), f"{META} 画布不匹配")

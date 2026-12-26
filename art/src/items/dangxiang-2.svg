@@ -1,4 +1,4 @@
-<svg data-open="512 873" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="dangxiang" data-name="当箱" data-slots="2" data-hook="401 155" data-mouth="378 316" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="2" data-width="94">
+<svg data-open="512 858" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="dangxiang" data-name="当箱" data-slots="2" data-hook="401 155" data-mouth="378 316" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="2" data-width="94">
 <g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
 <path fill="#FFFCF3" fill-rule="evenodd" d="M183.8 405.8L179.3 750.9L829 730.1L818.1 397.2Z" data-cavity="paper"/>
 </g>
@@ -9,12 +9,13 @@
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M49 252L154 133L842 105L964 235L974 370L49 388ZM327 138L336 38L679 21L681 123L613 124L607 82L405 90L402 134Z" />
-<path fill="#181926" fill-rule="evenodd" d="M78 745L975 721L955 854L54 892Z" />
+<path fill="#181926" fill-rule="evenodd" d="M49 252L154 133L782 105L849 226L792 370L49 388ZM369 154L350 34L615 26L652 121L585 125L557 78L423 87L439 145Z" />
+<path fill="#181926" fill-rule="evenodd" d="M78 745L701 721L725 842L54 892Z" />
 <path fill="#181926" fill-rule="evenodd" d="M714 489Q722 314 851 329Q978 337 947 550L867 528Q892 384 821 407L779 521Z" />
-<path fill="#181926" fill-rule="evenodd" d="M643 508L972 470L986 736L655 780Z" />
+<path fill="#181926" fill-rule="evenodd" d="M36 294L138 192L232 314L117 504L27 456ZM65 365L113 314L153 347L105 414Z" />
+<path fill="#181926" fill-rule="evenodd" d="M659 514L951 475L987 891L721 946Z" />
 <path fill="#748249" fill-rule="evenodd" d="M757 586L828 568L854 616L822 644L851 701L760 712L784 645Z" />
-<path fill="#181926" fill-rule="evenodd" d="M57 739L174 725L154 961L64 962ZM777 755L931 744L913 933L819 934Z" />
+<path fill="#181926" fill-rule="evenodd" d="M57 739L174 725L154 935L64 936ZM546 774L646 741L645 956L540 946Z" />
 <path fill="#181926" fill-rule="evenodd" d="M84 848L348.1 839.5L349.1 833L370.1 820L385.4 838.3L926 821L909 302L91 313ZM183.8 405.8L179.3 750.9L829 730.1L818.1 397.2Z" data-wall="shell" data-intact="M91 313L84 848L926 821L909 302Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">

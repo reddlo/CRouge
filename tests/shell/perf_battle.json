@@ -1,0 +1,9 @@
+{"scene": "res://tests/shell/perf_battle.gd",
+ "actions": [
+  {"call": "start", "args": ["strong8", 1.0]}, {"wait": 30}, {"shot": "strong8-start"},
+  {"measure": "strong8-1x", "sec": 10}, {"shot": "strong8-10s"},
+  {"call": "start", "args": ["day8-1", 4.0]}, {"wait": 30},
+  {"measure": "day8-4x", "sec": 8}, {"shot": "day8-end"},
+  {"call": "start", "args": ["nails", 1.0]}, {"wait": 30},
+  {"measure": "nails-1x", "sec": 8}
+ ]}

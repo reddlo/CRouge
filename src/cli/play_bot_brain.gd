@@ -22,7 +22,7 @@ static func decide(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Di
 		"pick":
 			return {"do": "pick", "i": 0} if not b["options"].is_empty() else {"do": "leave"}
 		"plank":
-			return {"do": "pick", "i": rng.randi() % maxi(1, b["options"].size())}
+			return _plank(b, rng)
 		"wild":
 			var tidy := _tidy(v)
 			if not tidy.is_empty():
@@ -35,6 +35,8 @@ static func decide(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Di
 			return tidy2 if not tidy2.is_empty() else {"do": "fight"}
 		"battle", "result", "night":
 			if str(v["phase"]) == "night":
+				if v["can"].has("acquaint"):
+					return {"do": "acquaint", "i": 0}
 				var tidy3 := _tidy(v)
 				if not tidy3.is_empty():
 					return tidy3
@@ -224,11 +226,11 @@ static func tally(row: Dictionary, v: Dictionary, action: Dictionary, s: Diction
 	var sysk := str(action["do"])
 	if sysk == "buy" and action.has("part"):
 		sysk = "buy_part"
-	if sysk == "pick" and str(v["phase"]) == "plank":
+	if sysk == "lay":
 		sysk = "plank"
 	if sysk == "pick" and str(v["phase"]) == "pick" and str(v["body"]["ask"]).contains("塞进"):
 		sysk = "quest_in"
-	if ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw", "buy_part", "plank", "quest_in"].has(sysk):
+	if sysk == "acquaint" or ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw", "buy_part", "plank", "quest_in"].has(sysk):
 		var u: Dictionary = row.get("sys", {})
 		u[sysk] = int(u.get(sysk, 0)) + 1
 		row["sys"] = u
@@ -324,3 +326,19 @@ static func _nest(v: Dictionary) -> Dictionary:
 			if int(host["cells"]) >= 2 and str(host["belly"]["kind"]) == "空":
 				return {"do": "nest", "uid": int(small["uid"]), "into": int(host["uid"])}
 	return {}
+
+
+## 板材：有换下来的先挪；三选一随便挑一块，挑一段铺得下的，满了换掉第一块；随机型两成不拿。
+static func _plank(b: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var list: Array = b["spare"] if not b["spare"].is_empty() else b["options"]
+	var key := "spare" if not b["spare"].is_empty() else "i"
+	if list.is_empty() or rng.randf() < 0.15:
+		return {"do": "leave"}
+	var c: Dictionary = list[rng.randi() % list.size()]
+	var segs: Array = c["segs"].duplicate()
+	var free: Array = segs.filter(func(x): return str(c["seg_why"][str(x)]) == "")
+	if not free.is_empty():
+		return {"do": "lay", key: int(c["i"]), "seg": int(free[rng.randi() % free.size()])}
+	if key == "spare":
+		return {"do": "leave"}
+	return {"do": "lay", key: int(c["i"]), "seg": int(segs[0]), "replace": 0}

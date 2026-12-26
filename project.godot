@@ -36,4 +36,4 @@ environment/defaults/default_clear_color=Color(0.949, 0.941, 0.91, 1)
 
 [heavyend]
 
-only_art=true
+only_art=false

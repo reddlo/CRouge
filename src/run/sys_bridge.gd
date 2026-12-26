@@ -19,7 +19,7 @@ static func opts(state: Dictionary) -> Dictionary:
 
 static func handles() -> Array:
 	var arr: Variant = RunData.read_json("res://data/systems/handles.json", [])
-	return arr if arr is Array and not arr.is_empty() else RunData.get_all()["handles"]
+	return arr if arr is Array else []
 
 
 static func first_run(state: Dictionary) -> bool:
@@ -27,7 +27,7 @@ static func first_run(state: Dictionary) -> bool:
 
 
 static func unlocked(state: Dictionary, what: String) -> bool:
-	return SysOps.unlocked(what, int(state.get("day", 1)), first_run(state))
+	return RunRules.teach_open(state, what)
 
 
 ## 用功能系统返回的新物品换掉手里同 uid 的那件（架上或背囊）。
@@ -103,22 +103,29 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
 		return "没有这件"
-	var r := SysOps.accept_quest(host, qid, int(state["day"]), {})
+	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])
 	for ev in r["events"]:
 		if str(ev.get("k", "")) == "收托付":
+			var due := int(ev["due"])
+			if due > 0 and due - int(ev["since"]) < 2:
+				due = int(ev["since"]) + 2  # 期限只有一天的改成两天
 			state["quests"].append({"id": qid, "n": int(RunQuests.by_id(qid).get("n", 0)), "uid": uid,
-				"since": int(ev["since"]), "due": int(ev["due"])})
+				"since": int(ev["since"]), "due": due})
 	return ""
 
 
-static func deliver(state: Dictionary, uid: int) -> String:
+## replace 为空而痕满了，返回 DENT_FULL，由骨架弹出来让玩家挑。
+const DENT_FULL := "痕满了"
+
+
+static func deliver(state: Dictionary, uid: int, replace: String = "") -> String:
 	var host := RunShelf.get_item(state, uid)
-	var r := SysOps.deliver(host, "", {}, opts(state))
-	if not r["ok"] and str(r["error"]).contains("挑"):
-		r = SysOps.deliver(host, "skip", {}, opts(state))
+	var r := SysOps.deliver(host, replace, {}, opts(state))
+	if not r["ok"] and str(r["error"]).contains("挑") and replace == "":
+		return DENT_FULL
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])
@@ -160,7 +167,7 @@ static func dent_id(name_or_id: String) -> String:
 static func dent_info(d: Variant) -> Dictionary:
 	var id := str(d.get("id", "")) if d is Dictionary else str(d)
 	var row: Dictionary = db().get("dents", {}).get(dent_id(id), {})
-	return {"id": id, "name": str(row.get("name", id)), "text": str(row.get("text", RunDents.text(id))),
+	return {"id": id, "name": str(row.get("name", id)), "text": str(row.get("text", "")),
 		"with": str(d.get("with", "")) if d is Dictionary else ""}
 
 
@@ -168,8 +175,8 @@ static func dent_info(d: Variant) -> Dictionary:
 static func after_night(state: Dictionary, lost: bool, cause: String, rang: Array) -> Array:
 	var shelf: Array = state["shelf"]
 	var r := SysOps.after_night(shelf, {}, opts(state))
-	var events: Array = r.get("events", [])
 	state["shelf"] = r["shelf"]
+	var events: Array = RunBonds.strip_auto(state, r.get("events", []))  # 认熟改由玩家在小结里点
 	if lost:
 		var r2 := SysOps.after_loss(state["shelf"], {"cause": cause, "rang": rang}, {}, opts(state))
 		state["shelf"] = r2["shelf"]
@@ -313,7 +320,13 @@ static func _seg_ok(id: String, seg: int) -> bool:
 
 ## 我这一边：Assemble 拼好每件，加上板材、mods（foe_calls_need 写到对面，arms 写到自己）。
 static func side(state: Dictionary, shelf: Array) -> Dictionary:
-	var ctx := {"day": int(state["day"]), "quests": state["quests"], "shelf": shelf}
+	# 变沉按上架压过的晚数算（11 第 7 节）：since 换算成「今天 − 压过几晚」交给功能系统
+	var qs: Array = []
+	for r in state["quests"]:
+		var q2: Dictionary = r.duplicate()
+		q2["since"] = int(state["day"]) - int(RunShelf.get_item(state, int(r["uid"])).get("quest_nights", 0))
+		qs.append(q2)
+	var ctx := {"day": int(state["day"]), "quests": qs, "shelf": shelf}
 	var r := Assemble.side(shelf, state["planks"], ctx)
 	if r.has("errors"):
 		for e in r["errors"]:

@@ -5,6 +5,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
+const Trace := preload("res://src/view/battle/battle_trace.gd")
 
 static func draw(c: Control, f: Frame) -> void:
 	f.notes.clear()
@@ -14,18 +15,22 @@ static func draw(c: Control, f: Frame) -> void:
 		_notices(c,f)
 		return
 	var e := f.event
+	if f.has_path():
+		Trace.draw(c,f)
 	match f.kind:
 		"应": _reaction(c,f)
 		"落": _fall(c,f)
 		"移", "减": _move(c,f)
-		"灌", "溢", "抽", "白流": _pour(c,f)
+		"灌", "溢", "抽", "白流":
+			if not f.has_path():
+				Trace.liquid(c,f,e)
 		"挡", "粘", "变", "钉": _tool(c,f)
 		"加", "口", "揭","攒","吞","倒":
 			var to := f.anchor(e.o, "mouth" if f.kind in ["口","揭"] else "center")
-			if e.s in f.items and e.s != e.o:
+			if not f.has_path() and e.s in f.items and e.s != e.o:
 				_join(c, f.anchor(e.s),to, f.phase)
-			var word := _brief(e)
-			_note(c,f,Vector2(to.x,421),word)
+			if not f.has_path():
+				_note(c,f,Vector2(to.x,421),_brief(e))
 		"崩":
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
@@ -39,7 +44,7 @@ static func _brief(e: Dictionary) -> String:
 	match e.k:
 		"口": return str(e.x.how)+"住" if e.x.how != "敞" else "敞开"
 		"揭": return "揭开"
-		"加": return "+%d" % int(e.n) if int(e.n) else str(e.x.get("tag",""))
+		"加": return "+%d" % int(e.n) if int(e.n) else Trace.HUD.trait_name(e.x)
 		_: return "%s %d" % [e.k,int(e.n)]
 
 static func _fall(c: Control, f: Frame) -> void:
@@ -52,24 +57,18 @@ static func _fall(c: Control, f: Frame) -> void:
 		u = 0.82 if f.sec < f.score.hits[f.index] else 1.0
 	var w := minf(Frame.block_width(n,shape),136)
 	var h := w * (0.48 if shape in ["软","气"] else 0.98)
-	var start := f.anchor(e.s,"open") if e.s in f.items else Vector2(960+Frame.segment(key),390)
-	if f.x.get("how") == "糊掉下来":
-		var reveal := f.previous("揭")
-		if reveal:
-			start = f.anchor(reveal.o,"mouth")
-	var target := f.board(Vector2(Frame.segment(key),-11-h/2))
+	var path := f.drop_path(e)
+	var target := path[2]-Vector2(0,5+h/2)
 	if shape == "气":
-		start = f.board(Vector2(Frame.segment(key),210))
-		target = f.board(Vector2(Frame.segment(key),100+h/2))
+		h = Frame.gas_height(w)
+		target = path[2]
 	if u < 1:
-		var local := (start-f.center).rotated(-f.angle)
-		# 常规落块先沿开口垂直下坠，触板才按日志并进同形的堆。
-		# 梢段越过水斗和指定落在别段的特例，提前把路线收回段内。
-		if absf(local.x) < 676 and absf(local.x-Frame.segment(key)) < 225 and shape != "气":
-			target.x = start.x
-			target.y = f.center.y + tan(f.angle)*(start.x-960) - 10-h/2
-		var p := start.lerp(target,lerpf(0.75,u*u,f.power))
-		var dim := Vector2(w,h)*lerpf(0.6,1.0,smoothstep(0.0,0.38,u))
+		var bend := 0.42 if e.s in f.game.planks else minf(0.33,absf(path[1].x-path[0].x)/311.0)
+		var p := path[0].lerp(path[1],clampf(u/maxf(0.001,bend),0,1))
+		if u >= bend:
+			var down := (u-bend)/(1.0-bend)
+			p = path[1].lerp(target,lerpf(0.67,down*down,f.power))
+		var dim := Vector2(w,h)*lerpf(0.36,1.0,smoothstep(0.0,0.53,u))
 		Blocks.stamp(c,shape,p,dim,int(e.i),f.angle*u,true)
 		_speed_lines(c,p,dim,f.power)
 	elif f.age("落") < 0.12:
@@ -114,6 +113,10 @@ static func _move(c: Control, f: Frame) -> void:
 	else:
 		var dir := Frame.sign_side(int(key[0]))
 		dest = Vector2(960+dir*(584 if way == "滚" else absf(Frame.segment(key))),f.sea)
+		# 关动效时，保留掉水前的位置，再直接切到水花。中途定格会压住板下的臂倒计时。
+		if not f.power and f.sec < f.score.hits[f.index]:
+			Blocks.stamp(c,key[4],src,Vector2(edge,height),int(e.i),f.angle)
+			return
 		if f.sec >= f.score.hits[f.index]:
 			_splash(c,dest,(f.phase-0.68)/0.32 if f.power else 0.5)
 			return
@@ -156,7 +159,7 @@ static func _join(c: Control, start: Vector2, end: Vector2, u: float) -> void:
 static func _reaction(c: Control, f: Frame) -> void:
 	var e := f.event
 	var id := int(e.c)
-	if id < 0:
+	if id < 0 or f.has_path():
 		return
 	var cause: Dictionary = f.score.events[id]
 	var ref := str(cause.o) if cause.o in f.items or str(cause.o).contains("/") else str(cause.s)
@@ -168,41 +171,8 @@ static func _reaction(c: Control, f: Frame) -> void:
 		start = Vector2(target.x,f.sea)
 	var shorten := clampf((int(e.lv)-1)*0.12,0,0.4)
 	_join(c,start.lerp(target,shorten),target,minf(1,f.phase/0.38))
-	_note(c,f,Vector2(target.x,422),"跟着响")
-
-static func _pour(c: Control, f: Frame) -> void:
-	var e := f.event
-	var origin := str(e.s)
-	if f.kind == "溢":
-		for i: int in range(f.index-1,-1,-1):
-			var prior: Dictionary = f.score.events[i]
-			if prior.c != e.c:
-				break
-			if prior.k in ["灌","溢"]:
-				origin = prior.o
-				break
-	var a := f.anchor(origin,"mouth")
-	var b := f.anchor(e.o,"mouth")
-	if f.kind == "抽":
-		a = f.anchor(e.o)
-		b = f.anchor(e.s,"mouth")
-	if f.kind == "白流":
-		b = Vector2(960+Frame.sign_side(int(origin[0]))*938,f.sea)
-	var path := PackedVector2Array()
-	for i: int in 13:
-		var u := i / 12.0 * minf(1, f.phase*1.55+0.1)
-		var p := a.lerp(b,u)
-		p.y -= sin(u*PI)*minf(90,absf(a.x-b.x)*0.3)
-		if f.kind == "白流":
-			var edge := Vector2(b.x,369)
-			p = a.lerp(edge,u*3.0) if u < 1.0/3 else edge.lerp(b,(u-1.0/3)*1.5)
-		path.append(p)
-	c.draw_polyline(path,Cut.INK,17)
-	c.draw_polyline(path,Cut.WATER,11)
-	var tip := path[path.size() >> 1]
-	var drop := tip.lerp(Vector2(tip.x+13,f.sea),f.phase*f.phase)
-	Cut.poly(c,[drop.x,drop.y-19,drop.x+8,drop.y,drop.x+1,drop.y+7,drop.x-7,drop.y],Cut.WATER)
-	_note(c,f,Vector2(a.x if f.kind == "白流" else b.x,421),"白流" if f.kind == "白流" else "%s %d滴" % [f.kind,int(e.n)])
+	if f.action.is_empty():
+		_note(c,f,Vector2(target.x,422),"动一次")
 
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)
@@ -225,9 +195,10 @@ static func _threshold(c: Control, f: Frame) -> void:
 	for ref: String in f.items:
 		var card: Dictionary = f.game.cards[ref]
 		var trigger := int(f.event.n) * Frame.sign_side(int(card.side))
-		var word := "低" if trigger == 1 else ("高" if trigger == -1 else "平")
+		var word := "歪向我" if trigger == 1 else ("歪向对面" if trigger == -1 else "平")
 		var effects := str(card.get("text","")) + str(card.get("lines",[]))
-		if word in effects:
+		var old := "低着" if trigger == 1 else ("高着" if trigger == -1 else "平")
+		if word in effects or old in effects:
 			var a := f.anchor(ref,"hook")
 			Cut.cut(c,a-Vector2(22,11),a+Vector2(28,2),16,Cut.PAPER)
 
@@ -260,7 +231,7 @@ static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 			continue
 		box = test
 		best = absf(test.get_center().x-p.x)
-	if best > 40:
+	if best > 40 and not f.has_path():
 		Cut.cut(c,Vector2(p.x,p.y-25),box.get_center(),8,Cut.INK)
 	f.notes.append(box)
 	Cut.slab(c,box,Cut.INK)

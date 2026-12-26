@@ -15,6 +15,12 @@
     3680,
     1212
   ],
+  "captions": [
+    2660,
+    1488,
+    1096,
+    616
+  ],
   "scenes": {
     "shaichang": {
       "name": "晒场",
@@ -222,6 +228,206 @@
       "water_dy": [
         16,
         0
+      ]
+    },
+    "title": {
+      "name": "标题",
+      "late": false,
+      "quiet": [
+        136,
+        52,
+        2196,
+        490
+      ],
+      "markers": {
+        "stand": [
+          1142,
+          1482
+        ],
+        "menu": [
+          3192,
+          1620
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "night8_eve": {
+      "name": "第八晚",
+      "late": true,
+      "quiet": [
+        2410,
+        1512,
+        1330,
+        586
+      ],
+      "markers": {
+        "post": [
+          964,
+          1818
+        ],
+        "wedge": [
+          394,
+          1916
+        ],
+        "cap": [
+          1598,
+          1266
+        ],
+        "stand": [
+          506,
+          1540
+        ]
+      },
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    },
+    "ending_settle": {
+      "name": "先住下",
+      "late": false,
+      "quiet": [
+        1762,
+        342,
+        1942,
+        628
+      ],
+      "markers": {
+        "tie": [
+          906,
+          1152
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "ending_moved": {
+      "name": "动了一下",
+      "late": false,
+      "quiet": [
+        1762,
+        342,
+        1942,
+        628
+      ],
+      "markers": {
+        "inside": [
+          924,
+          1534
+        ],
+        "passing": [
+          1020,
+          830
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "ending_household": {
+      "name": "本户",
+      "late": false,
+      "quiet": [
+        1762,
+        342,
+        1942,
+        628
+      ],
+      "markers": {
+        "plaque": [
+          1394,
+          1076
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "ending_tonight": {
+      "name": "今晚我来",
+      "late": false,
+      "quiet": [
+        1762,
+        342,
+        1942,
+        628
+      ],
+      "markers": {
+        "pivot": [
+          930,
+          1328
+        ],
+        "leaving": [
+          248,
+          1900
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "ending_flat": {
+      "name": "平",
+      "late": false,
+      "quiet": [
+        1762,
+        342,
+        1942,
+        628
+      ],
+      "markers": {
+        "left_ear": [
+          700,
+          670
+        ],
+        "right_ear": [
+          942,
+          670
+        ],
+        "water": [
+          1194,
+          1688
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
       ]
     }
   }

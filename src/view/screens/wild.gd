@@ -10,7 +10,9 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("wild"))
 
 func paint() -> void:
-	sky(top.sky,Vector2(976,-33))
+	world.paint(self,margin,1.0)
+	world.horizon(self,Vector2(1033,118),356)
+	slab(Rect2(24,105,937,97),PAPER,-7)
 	header()
 	water(620)
 	words(Rect2(47,111,851,90),"小板  ·  赢了就拿走",48,INK,true)
@@ -23,7 +25,10 @@ func paint() -> void:
 	paint_shelf()
 
 func single(op: Dictionary) -> void:
-	words(Rect2(57,237,1110,85),op.name,49,PLUM,true)
+	slab(Rect2(35,218,1061,510),PAPER,-8)
+	if op.has("who"):
+		standing(op.who,967,327,136,mood(op))
+	words(Rect2(57,237,841,85),op.name,49,PLUM,true)
 	words(Rect2(57,335,1059,91),op.line,29,INK,false,0,2)
 	row(op.shelf,Rect2(68,454,1020,252))
 	slab(Rect2(1132,231,737,482),PAPER,-11)

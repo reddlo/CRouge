@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -52,11 +52,12 @@ func t_new_run() -> void:
 	ok(int(s["day"]) == 1 and int(s["step"]) == 1, "第一天第一步")
 	ok(s["fams"].size() == 4, "开四族")
 	ok(s["shelf"].size() == 1 and str(s["shelf"][0]["id"]) == "gundan", "架上一件滚蛋")
-	var h := RunFlow.new_run(5, "", 0, {})
+	var h := RunFlow.new_run(5, "", 0, {"runs": 2})
 	ok(str(h["phase"]) == "handle", "不给提法先停在选提法")
 	var r := RunFlow.act(h, {"do": "choose", "i": 0})
 	ok(r["ok"] and str(r["state"]["phase"]) == "map", "选直把开局")
 	var r2 := RunFlow.act(h, {"do": "choose", "i": 5})
+	ok(str(RunFlow.new_run(5, "", 0, {})["phase"]) == "map", "头两局不给挑弯法，直接开局")
 	ok(not r2["ok"] and str(r2["error"]).begins_with("还没解锁"), "没解锁的提法选不了")
 
 
@@ -129,7 +130,7 @@ func t_merge() -> void:
 
 func t_nest() -> void:
 	var s := fresh()
-	s["day"] = 3
+	s["day"] = 5
 	var big := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, big)
 	var r := RunFlow.act(s, {"do": "nest", "uid": 1, "into": int(big["uid"])})
@@ -353,3 +354,70 @@ func t_open_fams() -> void:
 			for u in RunFoes.wild(st, w)["items"]:
 				ok(pool.has(str(u["id"])), "小板 %s 的 %s 在货池里" % [w["id"], u["id"]])
 		ok(pool.has(str(RunPool.roll_loot(st, "套")["id"])), "战利品在货池里")
+
+
+func t_teach() -> void:
+	var s := fresh(4)
+	var v := RunFlow.view(s)
+	for k in ["merge", "nest", "take_out", "swap_part", "scrap", "unflaw"]:
+		ok(not v["can"].has(k), "第一局第一天 can 里没有 %s" % k)
+	s["day"] = 2
+	ok(RunRules.unlocked(s, "merge") and not RunRules.unlocked(s, "quest"), "第一局第二天只放开升档")
+	s["day"] = 5
+	ok(RunRules.unlocked(s, "nest") and not RunRules.unlocked(s, "swap"), "第五天放开套，换件第二局起")
+	var s2 := RunFlow.new_run(4, "plain", 0, {"runs": 1})
+	ok(RunRules.unlocked(s2, "swap") and not RunRules.unlocked(s2, "flaw"), "第二局全开，毛病第三局起")
+	var s3 := fresh(4)
+	for k in 10:
+		for g in RunPool.roll_goods(s3, 5):
+			var tags := str(RunData.item(str(g["id"]))["tags"])
+			ok(not tags.contains("软") and not tags.contains("气"), "第一局头两天货里只出方和圆：%s" % g["id"])
+	s3["day"] = 8
+	var w := RunWarn.hints(s3, RunFoes.tonight(s3))
+	ok(w.any(func(x): return str(x).contains("先崩钉子")), "第八晚有钉子的提醒")
+
+
+func t_planks() -> void:
+	var s := RunFlow.new_run(6, "plain", 0, {"runs": 1})
+	s["day"] = 1
+	RunFlow.end_step(s)
+	ok(RunRules.plank_morning(s) == false, "第二局第一天清早没有板材")
+	s["day"] = 2
+	RunAct.enter_plank(s)
+	ok(str(s["phase"]) == "plank" and s["now"]["options"].size() == 3, "第二局第二天清早三选一")
+	var v := RunFlow.view(s)
+	ok(v["body"]["options"][0].has("segs") and v["body"]["options"][0].has("seg_why"), "画面带 segs 和不能铺的原因")
+	var r := RunFlow.act(s, {"do": "leave"})
+	ok(r["ok"] and str(r["state"]["phase"]) == "map", "可以不拿")
+	var id := "kanban"
+	s["planks"] = [{"id": id, "seg": 1}, {"id": "caoban", "seg": 1}]
+	s["now"]["options"] = [{"id": "zhenban", "price": 0}]
+	var segs := RunPlanks.segs_of("zhenban")
+	if segs.has(1):
+		var r1 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1})
+		ok(not r1["ok"] and str(r1["error"]).contains("铺满"), "一段至多两块")
+		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": 0})
+		ok(r2["ok"] and r2["state"]["plank_spare"].size() == 1 and str(r2["state"]["phase"]) == "plank", "换下来的留着挪段")
+		if r2["ok"]:
+			var r3 := RunFlow.act(r2["state"], {"do": "lay", "spare": 0, "seg": 3})
+			ok(r3["ok"] and r3["state"]["planks"].size() == 3 and str(r3["state"]["phase"]) == "map", "挪到梢段以后接着走")
+
+
+func t_round2_quests() -> void:
+	var s := RunFlow.new_run(8, "plain", 0, {"runs": 1})
+	s["day"] = 4
+	ok(RunVerbs.quest_in(s, 1, 1) == "", "收下一包长钉")
+	var r: Dictionary = s["quests"][0]
+	s["day"] = int(r["due"])
+	var opts := RunMap.roll_options(s)
+	ok(opts.any(func(o): return o["pay"].has("deliver")), "期限最后一天的路口必出收件人")
+	var m0 := int(s["money"])
+	s["now"] = {"after": []}
+	RunVerbs.deliver(s, 1)
+	ok(int(s["money"]) >= m0 + 3 + 2 * 3, "交货底钱照给，另给的算额外")
+	var h := RunShelf.get_item(s, 1)
+	h["dents"] = [{"id": "men"}, {"id": "aishu"}, {"id": "duban"}]
+	RunVerbs.quest_in(s, 1, 4)
+	s["now"] = {"after": []}
+	RunVerbs.deliver(s, 1)
+	ok(not s["now"]["after"].is_empty() and str(s["now"]["after"][0]["do"]) == "dent_pick", "痕满了交货要弹出来挑")

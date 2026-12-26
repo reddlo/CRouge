@@ -22,6 +22,10 @@ func run() -> void:
 	await drags()
 	await shortcuts()
 	await feedback()
+	await reentry()
+	await read_card()
+	await hidden_services()
+	await dialogue()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -99,13 +103,22 @@ func journey() -> void:
 	await route("shop",["good0","bag1"],{"do":"buy","i":0})
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
+	await route("spendable",["buy","reroll"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
 	await route("event",["more","more","answer0"],{"do":"choose","i":0})
 	await route("event-long",["all","answer0"],{})
 	await route("event-reply",["next"],{"do":"next"})
+	await route("event-aside",["next"],{"do":"next"})
+	await route("event-line",["next"],{"do":"next"})
 	await route("pick",["pick1"],{"do":"pick","i":1})
 	await route("pick",["skip"],{"do":"leave"})
-	await route("plank",["plank2"],{"do":"pick","i":2})
+	await route("plank",["plank2","seg2"],{"do":"lay","i":2,"seg":2})
+	await route("lay",["plank0","seg2"],{"do":"lay","i":0,"seg":2})
+	await route("lay",["plank1","seg1","seg2"],{"do":"lay","i":1,"seg":2})
+	await route("lay",["plank2","seg3","put_back","skip"],{"do":"leave"})
+	await route("relocate",["plank0","seg3"],{"do":"lay","spare":0,"seg":3})
+	await route("topple",["plank0","seg1","replace1"],{"do":"lay","i":0,"seg":1,"replace":1})
+	await route("topple",["plank0","seg1","back","skip"],{"do":"leave"})
 	await route("wild",["fight"],{"do":"fight"})
 	await route("wild-three",["wild1"],{"do":"pick","i":1})
 	await route("wild-full",["leave"],{"do":"leave"})
@@ -207,9 +220,11 @@ func drag(n: String, start: String, dest: String, expected: Dictionary, before: 
 
 func drags() -> void:
 	mouse = true
+	await drag("lay","plank0","seg3",{"do":"lay","i":0,"seg":3})
 	await drag("organize","own1","cell7",{"do":"move","uid":1,"cell":7})
 	await drag("shop","own1","sell",{"do":"sell","uid":1})
-	await drag("shop","good4","cell5",{"do":"buy","i":4})
+	await drag("shop","good4","cell4",{"do":"buy","i":4})
+	await drag("shop","good4","cell5",{})
 	await drag("swap","mouth","install",{"do":"swap_part","uid":12,"slot":"mouth","from":11},["service","swap"])
 
 func shortcuts() -> void:
@@ -220,6 +235,11 @@ func shortcuts() -> void:
 		var original: Dictionary = await load_sample(data[0])
 		screen.key(data[1])
 		finish(data[0],original,data[2])
+	var board: Dictionary = await load_sample("lay")
+	screen.key(KEY_1)
+	await frame()
+	screen.key(KEY_2)
+	finish("数字键铺段",board,{"do":"lay","i":0,"seg":2})
 	var m: Dictionary = await load_sample("tonight")
 	screen.key(KEY_TAB)
 	await frame()
@@ -254,3 +274,68 @@ func feedback() -> void:
 	for i: int in 56:
 		await process_frame
 	finish("结局落板",original,{"do":"pick","i":1})
+
+func reentry() -> void:
+	mouse = false
+	var original: Dictionary = await load_sample("map")
+	var broken: Dictionary = original.duplicate(true)
+	broken.shelf.items[0].erase("uid")
+	check(screen.invalid(broken).contains("shelf.items[0]"),"缺物品序号")
+	broken = original.duplicate(true)
+	broken.body.erase("options")
+	check(screen.invalid(broken).contains("body.options"),"未指明 body.options")
+	screen.motion = 2
+	screen.show_view(original.duplicate(true))
+	check(screen.turn == 0,"同页刷新不应翻板")
+	screen.hide()
+	screen.show()
+	screen.show_view(original.duplicate(true))
+	check(screen.turn == 1,"重用场景缺少掀板")
+	for i: int in 17:
+		await process_frame
+	check(screen.turn == 0 and not screen.front.visible,"掀板未收束")
+	finish("掀板",original,{})
+	original = await load_sample("settings")
+	focus("sfx")
+	screen.show_view(original.duplicate(true))
+	await frame()
+	check(screen.focus_id == "sfx","同页调音失焦")
+	finish("设置重用",original,{})
+
+func read_card() -> void:
+	mouse = true
+	var original: Dictionary = await load_sample("examine")
+	focus("own13")
+	await frame()
+	var rect: Rect2 = screen.common.cards.back().get_rect()
+	screen.point_at(rect.get_center()-screen.margin)
+	await frame()
+	check(screen.focus_id == "own13" and screen.common.cards.back().visible,"移到说明卡时卡片消失")
+	screen.point_at(Vector2(1,1))
+	await frame()
+	check(not screen.common.cards.back().visible,"离开说明卡仍遮挡画面")
+	finish("读说明卡",original,{})
+
+func hidden_services() -> void:
+	var original: Dictionary = await load_sample("shop-first")
+	check(screen.zone("service").is_empty(),"第一局不该有服务栏")
+	finish("摊子未开",original,{})
+	original = await load_sample("lining-only")
+	await press("service")
+	for id: String in ["swap","scrap","unflaw"]:
+		check(screen.zone(id).is_empty(),"只开衬时露出 "+id)
+	finish("只露衬",original,{})
+	original = await load_sample("handle-no-rank")
+	check(screen.zone("higher").is_empty() and screen.zone("lower").is_empty(),"没给难度仍能调阶")
+	finish("难度未开",original,{})
+
+func dialogue() -> void:
+	for pace: int in [0,1,2]:
+		var original: Dictionary = await load_sample("event")
+		original.settings = {"dialogue":pace,"motion":2}
+		screen.show_view(original.duplicate(true))
+		await frame()
+		check((screen.get("revealed") < screen.get("length")) == (pace < 2),"对白速度未生效")
+		await press("all")
+		check(screen.get("length") == 0 and screen.zone("answer0") != {},"一口气听完未跳过出字")
+		finish("对白速度",original,{})

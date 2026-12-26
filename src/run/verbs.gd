@@ -2,7 +2,7 @@ class_name RunVerbs
 ## 场面、托付、招呼的后果动词（data/story/verbs.json）加契约四的 away、debt。
 ## 写手只能用这张表；不认识的动词当场报错。$x 指 bind 里绑好的物品。
 
-const KNOWN := ["money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
+const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
 	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt",
 	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver"]
@@ -189,6 +189,12 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 			state["meta_delta"]["fam_open"].append({"fam": fam, "runs": int(x.get("runs", 1))})
 		"debt":
 			RunAway.borrow(state, int(x["money"]), int(x["repay"]), int(x["days"]))
+		"gain_plank":
+			var price := int(x.get("price", 0))
+			state["money"] = maxi(0, int(state["money"]) - price)
+			state["spent"] = int(state.get("spent", 0)) + price
+			state["spent_total"] = int(state.get("spent_total", 0)) + price
+			state["now"]["after"].append({"do": "plank_one", "id": str(x["id"])})
 		_:
 			return false
 	return true
@@ -212,6 +218,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			state["money"] = maxi(0, int(state["money"]) + int(x))
 			if int(x) < 0:
 				state["spent"] = int(state.get("spent", 0)) - int(x)
+				state["spent_total"] = int(state.get("spent_total", 0)) - int(x)
 		"flag":
 			state["flags"][str(x)] = true
 		"unflag":
@@ -239,11 +246,34 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 		"fam5":
 			state["fam5"] = str(x)
 		"deliver":
-			deliver(state, int(x))
+			if x is Dictionary:
+				deliver(state, int(x["uid"]), str(x.get("quest", "")))
+			else:
+				deliver(state, int(x))
 
 
-## 把一件托付放进 uid 的肚里。
+## 扁担这类（Day.hooks）：还能多挂几件就列出它们。挂着的托付不进肚，记 {"hook":true}。
+static func hook_slots(state: Dictionary) -> Array:
+	var free: int = Day.hooks(state) - state["quests"].filter(func(r): return bool(r.get("hook", false))).size()
+	if free <= 0:
+		return []
+	var out: Array = []
+	for pair in Day.entries(state):
+		if str(pair[1]["v"]) == "hook_quest" and not out.has(int(pair[0]["uid"])):
+			out.append(int(pair[0]["uid"]))
+	return out
+
+
+## 把一件托付放进 uid 的肚里；uid 是扁担这类而且肚子不空，就挂在它身上。
 static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
+	var hh := RunShelf.get_item(state, uid)
+	if hook_slots(state).has(uid) and not empty_bellies(state).has(uid):
+		var q0 := RunQuests.by_n(qn)
+		var days0 := int(q0.get("days", 0))
+		state["quests"].append({"id": str(q0.get("id", "")), "n": qn, "uid": uid, "since": int(state["day"]),
+			"due": int(state["day"]) + days0 if days0 > 0 else 0, "hook": true})
+		state["notes"].append("%s挂在%s身上" % [q0.get("name", ""), RunData.item(str(hh["id"]))["name"]])
+		return ""
 	var q := RunQuests.by_n(qn)
 	var err := RunSys.accept(state, uid, str(q.get("id", "")))
 	if err != "":
@@ -254,19 +284,27 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 
 
 ## 送到：托付拿出来，宿主留一道凹痕，做托付表里 on_deliver 的事，收件人记一次帮。
-static func deliver(state: Dictionary, uid: int) -> void:
+static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "") -> void:
 	var h := RunShelf.get_item(state, uid)
-	if h.is_empty() or str(h.get("quest", "")) == "":
+	if h.is_empty():
 		return
-	var q := RunQuests.by_id(str(h["quest"]))
-	var err := RunSys.deliver(state, uid)
-	if err != "":
-		state["notes"].append("交不出去：%s" % err)
+	var hooked: Array = state["quests"].filter(func(r): return int(r["uid"]) == uid and bool(r.get("hook", false)) and (qid == "" or str(r["id"]) == qid))
+	if str(h.get("quest", "")) == "" and hooked.is_empty():
 		return
+	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]))
+	if hooked.is_empty():
+		var err := RunSys.deliver(state, uid, replace)
+		if err == RunSys.DENT_FULL:
+			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"])})
+			return
+		if err != "":
+			state["notes"].append("交不出去：%s" % err)
+			return
+	else:
+		RunSys.add_dent(state, h, str(q.get("dent", "")))
 	h = RunShelf.get_item(state, uid)
-	var on: Array = q.get("on_deliver", [])
-	if on.is_empty():
-		on = [{"money": 3 + 2 * int(q.get("days", 2))}]
+	# 交货底钱照给（11 第 7 节），托付表里另给的算额外
+	var on: Array = [{"money": 3 + 2 * int(q.get("days", 2))}] + q.get("on_deliver", [])
 	var m0 := int(state["money"])
 	for v in on:
 		apply(state, v, {})
@@ -276,9 +314,12 @@ static func deliver(state: Dictionary, uid: int) -> void:
 		state["helps"][to] = int(state["helps"].get(to, 0)) + 1
 		state["last_help"] = to
 		RunPeople.ensure(state, to)["got"].append(int(q.get("n", 0)))
-	state["quests"] = state["quests"].filter(func(r): return int(r["uid"]) != uid)
+	var qid2 := str(q.get("id", ""))
+	state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and str(r["id"]) == qid2))
 	for l in q.get("deliver", []):
 		state["says"].append({"who": str(l["who"]), "text": str(l["text"])})
 	state["notes"].append("%s送到了%s，%s添了一道「%s」" % [q.get("name", ""), ("，%d 块" % (int(state["money"]) - m0)) if int(state["money"]) > m0 else "",
 		RunData.item(str(h["id"]))["name"], q.get("dent", "")])
+	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
+	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))

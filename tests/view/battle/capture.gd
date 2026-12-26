@@ -28,9 +28,14 @@ func _run() -> void:
 		"key": await _key()
 		"after": await _after()
 		"flip": await _flip()
+		"blind3": await _blind("day3-1",[34,55,100,193,276,316])
+		"blind5": await _blind("day5-0",[31,54,110,184,282,321])
+		"blindS": await _blind("strong5",[30,120,268,277,388,401])
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
+		"wood": await _wood()
+		"wide": await _wide()
 		"sweep": await _sweep()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
@@ -84,6 +89,8 @@ func _common() -> void:
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
+	elif label == "planks":
+		rec = Linked.planks()
 	else:
 		rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
 	rec.opts.autoplay = false
@@ -120,6 +127,7 @@ func _moment(key: String, i: int, phase: float = 0.5) -> void:
 
 func _key() -> void:
 	_start("day3-1")
+	await _moment("00-money",_find("落"),0.5)
 	var ring := _find("响",rec.log.size() >> 1)
 	await _moment("01-ring",ring)
 	await _moment("02-fall",_find("落",ring),0.38)
@@ -153,6 +161,26 @@ func _after() -> void:
 	page.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts)
 	await _take("first-night")
 
+func _wide() -> void:
+	_start("strong8")
+	view.replay.options.patterns = true
+	view.frame.alt = true
+	await _moment("01-patterns",_find("响",rec.log.size()-1,true),0.56)
+	_start("nails")
+	for event: Dictionary in rec.log:
+		if event.k == "减" and event.x.how == "敲":
+			await _moment("02-lever",int(event.i),0.65)
+			break
+	_start("quiz9")
+	await _moment("03-cut",_find("断"),0.56)
+	_start("strong5")
+	view.hide()
+	var page := After.new()
+	target.add_child(page)
+	assert(page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts))
+	page._hover_at(page.section.slices.back().box.get_center())
+	await _take("04-cutaway")
+
 func _flip() -> void:
 	_start("strong5")
 	var end: int = rec.log.size() - 1
@@ -166,10 +194,22 @@ func _flip() -> void:
 	for row: Array in rows:
 		await _moment("%03d-%02d" % [int(row[0]),roundi(row[1]*100)],row[0],row[1])
 
+func _blind(label: String, hits: Array[int]) -> void:
+	_start(label)
+	var table := view.replay.score
+	for j: int in hits.size():
+		var i := hits[j]
+		assert(rec.log[i].k == "落")
+		await _moment("%d-1" % (j+1),int(rec.log[i].c),0.67)
+		view.seek_seconds(lerpf(table.starts[i],table.hits[i],0.68))
+		await _take("%d-2" % (j+1))
+		view.seek_seconds(lerpf(table.hits[i],table.ends[i],0.77))
+		await _take("%d-3" % (j+1))
+
 func _events() -> void:
 	var seen := {}
 	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0",
-			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra"]:
+			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra","planks"]:
 		_start(label)
 		for i: int in view.replay.score.steps:
 			var e: Dictionary = rec.log[i]
@@ -187,7 +227,7 @@ func _events() -> void:
 
 func _sweep() -> void:
 	var drawn := 0
-	var cases := ["extra"]
+	var cases := ["extra","planks"]
 	for n: int in range(1,11):
 		cases.append("quiz%d" % n)
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
@@ -209,6 +249,25 @@ func _sweep() -> void:
 				drawn += 1
 	print("SWEEP_PASS ", drawn, " 帧")
 
+func _wood() -> void:
+	_start("planks")
+	for e: Dictionary in rec.log:
+		if e.s not in view.replay.planks:
+			continue
+		if e.k == "应" and e.s == "0:板1":
+			await _moment("01-start",int(e.i),0.51)
+		if e.k == "落" and e.s in ["0:板2","1:板5"]:
+			await _moment("02-drop-"+str(e.s[0]),int(e.i),0.36)
+	view.seek_event(_find("抽"))
+	view.pause()
+	view._pointer(view.frame.anchor("1:板6"))
+	await _take("03-detail")
+	var page := After.new()
+	target.add_child(page)
+	view.hide()
+	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
+	await _take("04-after")
+
 func _profile() -> void:
 	_start("strong8")
 	var total := view.replay.score.duration
@@ -223,6 +282,8 @@ func _profile() -> void:
 	if view.clock < total - 0.001:
 		push_error("未播放到末尾")
 	await _measure(420,true)
+	await RenderingServer.frame_post_draw
+	print("计时后读回视口 ",target.get_texture().get_image().get_size())
 
 func _measure(count: int, random_seek: bool) -> void:
 	var stats := PackedFloat64Array()

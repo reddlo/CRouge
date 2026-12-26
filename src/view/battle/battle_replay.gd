@@ -8,12 +8,14 @@ const SHAPES := ["方", "圆", "软", "气"]
 var score := Score.new()
 var cards: Dictionary = {}
 var planks: Dictionary = {}
+var wood_by_segment: Dictionary = {}
 var sides: Array[Dictionary] = []
 var options: Dictionary = {}
 var start_line: int = 1
 var call_ticks: int = 10
 var need: Array[int] = [3, 3]
 var count_from: int = 60
+var day: int = 1
 var state: Dictionary = {}
 var cursor: int = -1
 var diff_changes := PackedInt32Array()
@@ -26,6 +28,9 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		return false
 	sides = [me, foe]
 	options = opts
+	var source_day := str(opts.get("source","")).get_slice("-",0)
+	var fallback := int(source_day) if source_day.is_valid_int() else 1
+	day = int(opts.get("day",int(me.get("ctx",{}).get("nights",fallback-1))+1))
 	start_line = int(opts.get("line", _first_line()))
 	call_ticks = int(opts.get("call_ticks", 10))
 	if call_ticks <= 0:
@@ -59,6 +64,7 @@ func _first_line() -> int:
 func _set_cards(catalog: Variant) -> void:
 	cards.clear()
 	planks.clear()
+	wood_by_segment.clear()
 	var table: Dictionary = {}
 	if catalog is Dictionary:
 		table = catalog
@@ -86,8 +92,7 @@ func _set_cards(catalog: Variant) -> void:
 		if table.has(e.s):
 			card.merge(table[e.s],true)
 		if not int(e.x.cells):
-			var board_key := "%s/%d" % [e.s[0],int(e.x.seg)]
-			planks[e.s] = {"key":board_key,"name":str(card.get("name",unit.get("name",e.o)))}
+			_set_plank(e,unit,card)
 			continue
 		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
 			if unit.has(key):
@@ -103,6 +108,15 @@ func _set_cards(catalog: Variant) -> void:
 			"cells":int(e.x.cells), "side":int(str(e.s).get_slice(":",0))}, true)
 		card["name"] = str(card.get("name", e.o))
 		cards[e.s] = card
+
+func _set_plank(e: Dictionary, unit: Dictionary, card: Dictionary) -> void:
+	var board_key := "%s/%d" % [e.s[0],int(e.x.seg)]
+	var slots: Array = wood_by_segment.get_or_add(board_key,[])
+	var plank_name := str(card.get("name",unit.get("name",e.o)))
+	var detail := str(unit.get("text",card.get("text","")))
+	planks[e.s] = {"key":board_key,"name":plank_name,"slot":slots.size(),"text":detail,
+		"id":e.o, "side":int(e.s[0]), "seg":int(e.x.seg)}
+	slots.append(e.s)
 
 func label(ref: String) -> String:
 	return str(cards.get(ref,planks.get(ref,{})).get("name",ref))
@@ -293,6 +307,13 @@ func impact(e: Dictionary) -> String:
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
 	var arm := arm_at(e.o)
 	var n := int(e.n)
+	if not signed:
+		var key := str(e.o).left(4)
+		if arm == 1 and key+"0" in state.arms:
+			return "%d，按近一段算，压力不变" % n
+		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
+			return "%d，气顶住了，压力不变" % n
+		return "%d，压力不变" % n
 	if arm * n == absi(signed):
 		return "%d×%d，压力%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
 	return "%d，压力%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

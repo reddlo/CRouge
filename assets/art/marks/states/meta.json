@@ -1,0 +1,33 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "order": [
+    "goo",
+    "lid",
+    "open"
+  ],
+  "names": {
+    "糊住": "goo",
+    "盖住": "lid",
+    "敞开": "open",
+    "糊": "goo",
+    "盖": "lid",
+    "敞": "open"
+  },
+  "items": {
+    "goo": {
+      "name": "糊住",
+      "file": "goo.png"
+    },
+    "lid": {
+      "name": "盖住",
+      "file": "lid.png"
+    },
+    "open": {
+      "name": "敞开",
+      "file": "open.png"
+    }
+  }
+}

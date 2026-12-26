@@ -39,7 +39,7 @@ func place(data: Dictionary, r: Rect2, detail: bool, layer: int, mode: String = 
 		if card_index == cards.size():
 			var note := Detail.new()
 			host.add_child(note)
-			note.gui_input.connect(_card_input)
+			note.gui_input.connect(_card_input.bind(note))
 			cards.append(note)
 		var card: Detail = cards[card_index]
 		card_index += 1
@@ -66,6 +66,17 @@ func place(data: Dictionary, r: Rect2, detail: bool, layer: int, mode: String = 
 	figure.show()
 	return figure
 
-func _card_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+func reading(pos: Vector2) -> bool:
+	for card: Detail in cards:
+		if card.visible and card.z_index >= 10 and card.get_rect().grow(2).has_point(pos+margin):
+			return true
+	return false
+
+func _card_input(event: InputEvent, card: Detail) -> void:
+	if not event is InputEventMouseButton:
+		return
+	if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		card.accept_event()
 		host.call("back")
+	elif card.z_index >= 10 and host.get("pressed").is_empty():
+		card.accept_event()

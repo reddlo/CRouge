@@ -22,6 +22,7 @@ func _run() -> void:
 	_validate(rec.log)
 	assert(view.setup(rec.me,rec.foe,rec.log,catalog,rec.opts))
 	_period(view)
+	_levers(view)
 	var key := "0/3/圆"
 	for strength: int in [0,1,2]:
 		Cut.motion = strength
@@ -41,12 +42,39 @@ func _run() -> void:
 		_pointer(view)
 	Cut.motion = 2
 	await _quizzes(view)
+	await _boards(view)
 	view.hide()
 	await _other_end(view,catalog)
 	await _after(rec,catalog)
 	_coverage()
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
+
+func _boards(view: FightView) -> void:
+	var b := Linked.planks()
+	assert(view.setup(b.me,b.foe,b.log,b.cards,b.opts))
+	assert(view.replay.planks.size() == 12)
+	var reacted := {}
+	for e: Dictionary in b.log:
+		view.seek_event(int(e.i))
+		hit[e.k] = true
+		if e.k == "应" and e.s in view.replay.planks:
+			reacted[e.s] = true
+			var f := view.frame
+			var t := view.replay.score
+			view.seek_seconds(lerpf(t.starts[e.i],t.ends[e.i],0.65))
+			assert(f.focus == e.s and f.inlay_pulse(e.s)>0)
+			view._pointer(f.anchor(e.s))
+			assert(f.hover == e.s and f.game.label(e.s) in HUD._detail(f))
+			for other: String in f.game.planks:
+				if e.s != other:
+					assert(not f.inlay_rect(e.s).intersects(f.inlay_rect(other)))
+					assert(not f.inlay_pulse(other))
+		if e.k == "落" and e.s in view.replay.planks:
+			assert(view.frame.focus == e.s and view.frame.drop_path(e)[0] == view.frame.anchor(e.s,"open"))
+		await process_frame
+	assert(reacted.size() == 12 and "抽" in hit)
+	print("PLANK_PASS ",reacted.size()," 块，",b.log.size()," 行")
 
 func _quizzes(view: FightView) -> void:
 	var rows := 0
@@ -61,10 +89,26 @@ func _quizzes(view: FightView) -> void:
 			if number == 9 and e.k in ["抢","断","离"]:
 				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
 				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
+				if e.k == "断":
+					assert("还剩 1 格" in HUD.headline(view.frame))
+				elif e.k == "抢":
+					assert("1 格又 0.5 秒" in HUD.headline(view.frame))
 			rows += 1
 			await process_frame
 		assert(view.replay.state.winner == q.result.winner)
 	print("QUIZ_PASS 10 题 ",rows," 行")
+
+func _levers(view: FightView) -> void:
+	var f := view.frame
+	var prefix := "0/1/"
+	assert(f.gas_top(prefix+"气") == 97.0)
+	f.state.arms[prefix+"1"] = {"amount":10,"until":70}
+	assert(f.lever_top(prefix+"1") == 101.0 and f.gas_top(prefix+"气") == 141.0)
+	f.state.arms[prefix+"0"] = {"amount":8,"until":50}
+	assert(f.lever_top(prefix+"0")+43 < f.lever_top(prefix+"1"))
+	assert(f.gas_top(prefix+"气") == 185.0)
+	assert(f.locate(f.board(Vector2(119,166))) == "0/1")
+	f.state.arms.clear()
 
 func _period(view: FightView) -> void:
 	var game := view.replay

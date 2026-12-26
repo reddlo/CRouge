@@ -91,7 +91,16 @@
         "who": "拿着呢",
         "text": "那就自己扛着。反正它主人也没来要过。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "拿着呢",
+            "text": "自己扛了一夜。底下沉，踏实。……别往外说踏实。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

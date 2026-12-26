@@ -8,7 +8,7 @@ const SF := 2
 const GS := 3
 const SHAPE_NAMES: Array[String] = ["方", "圆", "软", "气"]
 const SOLID: Array[int] = [0, 1, 2]
-const TAG_CHARS := "方圆软气沿尖盖嘴招容"
+const TAG_CHARS := "方圆软气沿尖盖嘴招容滑"
 
 const MODE_RING := 0
 const MODE_HOLD := 1
@@ -43,11 +43,12 @@ const TRIGGERS := {
 	"stash_side": [E_STASH, T_NB_SIDE], "in_ring": [E_RING, T_NB_IN],
 	"break_me": [E_BREAK, T_OWN], "break_opp": [E_BREAK, T_OPP],
 	"seg_fall": [E_FALL, T_SEG],
+	"goo_any": [E_GOO, T_ALL], "unlid_own": [E_UNLID, T_OWN],
 }
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
 	"has_stash", "dumped", "water_half", "before_rise", "ev_opp", "ev_own", "ev_round",
-	"seg_tip", "opp_heavier", "front_stuck", "tall", "front_light", "counting_me", "counting_opp", "belly_item"]
+	"seg_tip", "opp_heavier", "front_stuck", "tall", "front_light", "counting_me", "counting_opp", "belly_item", "water_full", "front_empty"]
 
 const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", "nail", "crack",
 	"gather", "swap", "prick", "rollall", "stash", "swallow", "dump", "again", "boost_next",
@@ -101,6 +102,7 @@ class Ability:
 	var mod_a: int           # 每几次；0 表示每次
 	var mod_b: int
 	var has_copy: bool
+	var water_full: bool     # 条件里有「肚里满着」：做完算响过一次
 
 
 class Compiled:
@@ -130,7 +132,24 @@ class Unit:
 	var is_plank: bool = false
 	var pidx: int = 0         # 第几块板材（同格同边几块板材按阵容次序排）
 	var tags: int
-	var water: int
+	## 水位按需算：wbase 是第 wsince 拍末的水，之后每拍涨 wrate，到肚量为止（和逐拍接雨一模一样，只是不用每拍去加）。
+	var water: int:
+		get:
+			var dt := clock.rained - wsince
+			if dt <= 0 or wrate == 0:
+				return wbase
+			var w := wbase + wrate * dt
+			return w if w < c.cap else c.cap
+		set(v):
+			wbase = v
+			wsince = maxi(clock.rained, starts)
+			_reschedule()
+	var wbase: int = 0
+	var wsince: int = 0
+	var wrate: int = 0
+	var clock: Clock
+	var due_tick: int = -1       # 哪一拍接满（-1 是不会）
+	var full: bool = false       # 接满就响的、此刻满着
 	var speed: int
 	var goo_until: int = 0
 	var lid_until: int = 0
@@ -194,12 +213,38 @@ class Unit:
 	var falls: int = 0
 	var nb_in_x: Array = []       # 「两边算挨着」多出来的邻居
 	var nb_out_x: Array = []
+	var unlid_at: int = NEVER     # 上一次揭盖在第几拍
+	var split_out: bool = false   # 每块分两半，一半往外一段
+	var owe_bonus: int = 0        # 赊着的落下时多给几成
+	var inner_pct: int = 0        # 套的力道直接给定
+	var empty_belly_pct: int = 0  # 板材：那段肚子空着的落块多几成
+	var quest: bool = false       # 肚里装着托付
 
 	func is_in(x: Unit) -> bool:
 		return x != null and (x == nb_in or x in nb_in_x)
 
 	func is_out(x: Unit) -> bool:
 		return x != null and (x == nb_out or x in nb_out_x)
+
+	## 速率变了（糊盖敞、加快、用完了、盖着照接雨）：先把水算到此刻，再按新速率往后算。
+	func rerate(cap_rate: int) -> void:
+		var now := water
+		wbase = now
+		wsince = maxi(clock.rained, starts)
+		wrate = 0 if done else c.cells * rate(cap_rate)
+		_reschedule()
+
+	func _reschedule() -> void:
+		var is_full := c.mode == MODE_RING and wbase >= c.cap and c.cap > 0
+		if is_full != full:
+			full = is_full
+			clock.n_full += 1 if is_full else -1
+		due_tick = -1
+		if c.mode == MODE_RING and not full and wrate > 0:
+			due_tick = wsince + (c.cap - wbase + wrate - 1) / wrate
+			var bucket: Array = clock.due.get(due_tick, [])
+			bucket.append(self)
+			clock.due[due_tick] = bucket
 
 	func rate(cap_rate: int) -> int:
 		if lid_until and not lid_rain:
@@ -210,6 +255,13 @@ class Unit:
 		if goo_until:
 			r /= 2
 		return r if r < cap_rate else cap_rate
+
+
+## 一场的雨钟：雨算到第几拍、哪一拍谁接满、此刻有几件满着。
+class Clock:
+	var rained: int = 0
+	var due := {}
+	var n_full: int = 0
 
 
 class Ev:

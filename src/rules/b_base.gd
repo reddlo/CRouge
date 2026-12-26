@@ -90,6 +90,9 @@ var shields: Array = []               # 护着的块：[块堆, 多少, 到第�
 var free_call := PackedInt32Array([0, 0])
 var free_used := [false, false]
 var nested_room_pct: int
+var clock := T.Clock.new()
+var relid_ticks: int
+var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 
@@ -119,6 +122,7 @@ func setup_rules(r: Dictionary, prices: Dictionary) -> void:
 	nested_pct = r["nested_pct"]
 	nested_max = r["nested_max"]
 	nested_room_pct = r["nested_room_pct"]
+	relid_ticks = r["relid_ticks"]
 	nail_div = r["nail_div"]
 	nail_deadline = r["nail_deadline"]
 	per_seg = r["cells_per_seg"]
@@ -134,6 +138,7 @@ func release() -> void:
 			u.front = null
 			u.nb_in_x = []
 			u.nb_out_x = []
+	clock.due.clear()
 	out = []
 
 
@@ -195,12 +200,20 @@ func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 		return
 	var inner := weight * u.leak_in / 100
 	var rest := weight - inner
+	var out_half := rest / 2 if u.split_out else 0     # 分两半，一半往外一段
+	rest -= out_half
 	var pieces := PackedInt32Array()
 	for half in (PackedInt32Array([(rest + 1) / 2, rest / 2]) if u.split else PackedInt32Array([rest])):
 		pieces.append_array(parts(half, segs))
 	if inner:
 		pieces.append(maxi(0, segs[0] - 1))
 		pieces.append(inner)
+	if out_half:
+		var top := 0
+		for s in segs:
+			top = maxi(top, s)
+		pieces.append(top + 1)
+		pieces.append(out_half)
 	var first_id := -1
 	var landed := PackedInt32Array()
 	var sharp := T.has_tag(u.tags, "尖")
@@ -208,6 +221,10 @@ func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 		var seg := pieces[j]
 		var part := pieces[j + 1]
 		if part <= 0:
+			continue
+		if seg > 2:                            # 梢段再往外：落下去就掉进水里
+			put(u, u.side, 2, shape, part)
+			sink(T.pile_id(u.side, 2, shape), part, "掉", u)
 			continue
 		if sharp:
 			prick(u.side, seg, part, u)
@@ -221,7 +238,7 @@ func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 	for y in units[u.side]:                    # 赊到外侧邻居落块的，同一步里一起落下
 		var yu: T.Unit = y
 		if yu.owe_out and yu.owed > 0 and yu.is_out(u):
-			var n := yu.owed
+			var n := yu.owed * (100 + yu.owe_bonus) / 100
 			yu.owed = 0
 			land(yu, yu.owe_shape, n, yu.segs)
 

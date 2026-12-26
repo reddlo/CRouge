@@ -1,0 +1,91 @@
+"""从 git 历史算出「旧物品编号 → 现编号」对照表，写到 data/run/renamed.json。读旧存档时照它换。
+
+    py -3 tools/export/renamed.py          # 重算并写文件
+    py -3 tools/export/renamed.py --check  # 只核对：现有对照表和历史算出来的一致、指向的编号都在
+
+只管**发出去过的包**（玩家手里可能有它们的存档）：BUILDS 里每个包的提交，按 RunData 的读法
+（文件名排序、后读的盖先读的）载一遍 data/items，得到当时每个编号实际指的那一件；
+再按名字（名字也改了就按 thing 描述）找到它现在的编号。开发中途的版本没人存过档，不管。
+出新包后把它的版本和提交加进 BUILDS 再重跑。
+现在还叫原名的不进表；现在已经删掉的记成 null（读到就按契约说清楚、另存备份）。
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "data/run/renamed.json"
+BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb"}  # play/HeavyEnd-day1、HeavyEnd-day1b
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def current() -> dict:
+    items = {}
+    for f in sorted((ROOT / "data/items").glob("*.json")):
+        for e in json.loads(f.read_text(encoding="utf-8")):
+            items[e["id"]] = e
+    return items
+
+
+def effective(commit: str) -> dict:
+    eff = {}
+    for f in sorted(x for x in git("ls-tree", "--name-only", commit, "data/items/").split() if x.endswith(".json")):
+        try:
+            arr = json.loads(git("show", f"{commit}:{f}"))
+        except json.JSONDecodeError:
+            continue
+        for e in arr if isinstance(arr, list) else []:
+            if isinstance(e, dict) and "id" in e:
+                eff[e["id"]] = e
+    return eff
+
+
+def compute() -> tuple[dict, list]:
+    cur = current()
+    by_name = {}
+    by_thing = {}
+    for k, e in cur.items():
+        by_name.setdefault(e.get("name"), []).append(k)
+        by_thing[e.get("thing")] = k
+    mapping: dict = {}
+    notes: list = []
+    for commit in BUILDS.values():
+        for old, e in effective(commit).items():
+            names = by_name.get(e.get("name"), [])
+            new = old if old in names else (names[0] if len(names) == 1 else by_thing.get(e.get("thing")))
+            if new == old:
+                continue
+            if old in cur:
+                notes.append(f"{old} 在旧包里指「{e.get('name')}」，现在这个编号给了「{cur[old].get('name')}」：按旧包算 {new}")
+            if old in mapping and mapping[old] != new:
+                notes.append(f"{old} 在不同版本指过 {mapping[old]} 和 {new}，用较新的 {mapping[old]}")
+                continue
+            mapping.setdefault(old, new)
+    return dict(sorted(mapping.items())), notes
+
+
+def main() -> int:
+    mapping, notes = compute()
+    data = {"v": 1, "_说明": "发出去过的包里的物品编号 → 现编号；null 表示那件已经删掉。由 tools/export/renamed.py 按 git 历史算出，别手改。",
+            "builds": BUILDS, "items": mapping}
+    if "--check" in sys.argv:
+        have = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+        cur = current()
+        bad = [f"{o}→{n} 指向的编号不存在" for o, n in have.get("items", {}).items() if n is not None and n not in cur]
+        if have.get("items") != mapping:
+            bad.append("对照表和 git 历史算出来的不一致，重跑 tools/export/renamed.py")
+        print("\n".join(bad) or f"对照表一致，{len(mapping)} 条")
+        return 1 if bad else 0
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"写了 {OUT}：{len(mapping)} 条", *notes, sep="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

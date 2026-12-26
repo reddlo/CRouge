@@ -17,9 +17,11 @@ class Stage:
     water: str = ""
     sky_pos: tuple = (0, 1)
     markers: dict = field(default_factory=dict)
+    sky_depth: float = 1
 
 
 SIZE = (1920, 1080)
+CAPTIONS = [2660, 1488, 1096, 616]
 PAPER = box(0, 0, *SIZE, P) + shade(box(0, 0, *SIZE, K), 0.058)
 # 从印版取纸底色，避免画面另猜一个相近的灰白。
 PAPER_HEX = "#" + bytes(raster(make(PAPER, 2, 2)).getpixel((0, 0))[:3]).hex().upper()
@@ -48,7 +50,7 @@ def page(scene):
     fixed, reflection = far_parts()
     # 从上沿坠下来，早晚两个端点共用一副缝线，沿 y 轴插值可连续过渡。
     x, width = scene.sky_pos
-    height = 1 if scene.late else 0.53
+    height = (1 if scene.late else 0.53) * scene.sky_depth
     sky = g(places.sky(True), f"translate({x} 0) scale({width} {height})")
     level = -5 if scene.late else 3
     water = put(reflection, 0, level) + scene.water

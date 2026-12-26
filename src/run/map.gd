@@ -13,7 +13,7 @@ static func roll_options(state: Dictionary) -> Array:
 	var weights: Array = [int(w[KIND_SHOP]), int(w[KIND_EVENT]), int(w[KIND_WILD])]
 	for k in 2:
 		kinds.append(keys[RunRng.weighted(state, "map", weights)])
-	if _mainline_due(state) and not kinds.has(KIND_EVENT):
+	if (_mainline_due(state) or _teach_quest_due(state) or not _due_today(state).is_empty()) and not kinds.has(KIND_EVENT):
 		kinds[1] = KIND_EVENT
 	var wild_seen := bool(state.get("day_wild", false))
 	if int(state["step"]) == int(RunEconomy.e("steps")) and not wild_seen and not kinds.has(KIND_WILD):
@@ -63,6 +63,16 @@ static func _wild(state: Dictionary) -> Dictionary:
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:
+	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
+		return _offer(state, used)
+	# 期限最后一天的路口必出收件人（11 第 7 节）。
+	for r in _due_today(state):
+		if not used.has("deliver_%d" % int(r["uid"])):
+			used.append("deliver_%d" % int(r["uid"]))
+			var qd := RunQuests.by_id(str(r["id"]))
+			var tod := str(qd.get("to", ""))
+			return {"kind": KIND_EVENT, "place": RunPeople.place_of(tod), "who": tod, "name": "送%s" % qd.get("name", ""),
+				"line": "今天是最后一天。%s在等它的%s。" % [tod, qd.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():
@@ -76,10 +86,15 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		if to != "" and state.get("cast", []).has(to) and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
 			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
-				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"])}}
+				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
+
+
+static func _due_today(state: Dictionary) -> Array:
+	return state["quests"].filter(func(r): return int(r["due"]) == int(state["day"]) and not bool(r.get("dead", false)) \
+		and str(RunQuests.by_id(str(r["id"])).get("to", "")) != "")
 
 
 ## 今天有该出的主线、这一天还没出过：这一步必有一个「事」。
@@ -99,8 +114,25 @@ static func _scene_opt(state: Dictionary, scenes: Array, used: Array) -> Diction
 		"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
 
 
+## 第一局第三天教托付：固定是半块旧门槛（托付 7），这一天第一步就摆出来。
+const TEACH_QUEST := 7
+
+
+static func _teach_quest_due(state: Dictionary) -> bool:
+	# 剧情线写了第一局第三天的主线 tutorial_menkan 时由它来发，这里不重复。
+	return int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3 and not state["offered"].has(TEACH_QUEST) \
+		and not RunQuests.by_n(TEACH_QUEST).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
+
+
 static func _offer(state: Dictionary, used: Array) -> Dictionary:
 	if not RunRules.unlocked(state, "quest"):
+		return {}
+	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
+		used.append("offer_%d" % TEACH_QUEST)
+		var q7 := RunQuests.by_n(TEACH_QUEST)
+		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你捎一样",
+			"line": "%s手里拿着一样东西。" % q7["from"], "reward": "一件物品的肚", "pay": {"offer": TEACH_QUEST}}
+	if int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3:
 		return {}
 	var cands: Array = []
 	for n in RunQuests.all():

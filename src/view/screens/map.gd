@@ -11,10 +11,8 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("path"))
 
 func paint() -> void:
-	sky(float(top.sky),Vector2(656,45))
-	if margin.x > 140:
-		far_board(Vector2(1861,328))
-		far_board(Vector2(-margin.x-83,381))
+	world.paint(self,margin,1.0,false)
+	world.horizon(self,Vector2(1203,107),260)
 	water(438)
 	for i: int in body.options.size():
 		path(i,body.options[i])
@@ -30,16 +28,21 @@ func path(i: int, place: Dictionary) -> void:
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
 	target(id,Rect2(x,132,582,601),action)
+	var landmark: bool = i == 0 and world.landmark(self,Vector2(x+2,y+16))
 	match str(place.kind):
 		"摊子":
-			stall(Vector2(x+45,y-233),place.who,i)
+			if landmark:
+				standing(place.who,x+477,y+26,221,mood(place))
+			else:
+				stall(Vector2(x+45,y-233),place,i)
 		"小板":
-			weeds(Vector2(x+66,y-144))
+			if not landmark:
+				weeds(Vector2(x+66,y-144))
 			for j: int in place.get("loot",[]).size():
 				var drop_card: Dictionary = place.loot[j]
 				item(drop_card,Rect2(x+258+j*127,y-111,126,124))
 		_:
-			standing(str(place.who),x+292,y+tilt*0.5+4,275)
+			standing(str(place.who),x+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
 	beam(Rect2(x,y,581,49),tilt)
 	var ticket := Rect2(x+8,447,565,298)
@@ -51,31 +54,34 @@ func path(i: int, place: Dictionary) -> void:
 	if held.is_empty():
 		words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)
 
-func stall(p: Vector2, who: String, i: int) -> void:
+func stall(p: Vector2, place: Dictionary, i: int) -> void:
+	var who: String = place.who
 	if who == "倒倒":
-		hanging(p)
+		hanging(p,true,mood(place))
 	elif who == "漏网" or who == "浅浅":
 		fishing(p)
+		standing(who,p.x+258,p.y+240,170,mood(place))
 	elif who == "一堆":
-		standing(who,p.x+239,p.y+228,304)
+		standing(who,p.x+239,p.y+228,258,mood(place))
 	elif i == 1:
 		hanging(p,false)
+		standing(who,p.x+247,p.y+227,174,mood(place))
 	elif i == 2:
 		fishing(p)
+		standing(who,p.x+258,p.y+242,164,mood(place))
 	else:
 		awning(p)
+		standing(who,p.x+240,p.y+251,161,mood(place))
 
-func hanging(p: Vector2, keeper: bool = true) -> void:
+func hanging(p: Vector2, keeper: bool = true, state: String = "idle") -> void:
 	shape([60,227,40,-26,72,-28,106,235],INK,p)
 	shape([416,221,436,22,465,16,452,226],INK,p)
 	beam(Rect2(p+Vector2(13,-12),Vector2(458,29)),36)
 	draw_line(p+Vector2(89,39),p+Vector2(39,61),GREEN,12)
 	draw_line(p+Vector2(435,62),p+Vector2(482,54),GREEN,11)
 	if keeper:
-		person("倒倒",Rect2(p+Vector2(146,6),Vector2(226,226)))
-	else:
-		item({"id":"bantongshui","name":"半桶水"},Rect2(p+Vector2(200,77),Vector2(110,123)))
-		draw_line(p+Vector2(251,25),p+Vector2(251,99),INK,8)
+		person("倒倒",Rect2(p+Vector2(146,6),Vector2(226,226)),state)
+
 	for j: int in 2:
 		var x: int = 143+202*j
 		draw_line(p+Vector2(x,18),p+Vector2(x,123-j*52),INK,8)
@@ -95,7 +101,7 @@ func fishing(p: Vector2) -> void:
 		var y: float = 41+sin(u*PI)*55-u*11
 		draw_polyline(PackedVector2Array([p+Vector2(x,y),p+Vector2(x-35,151),p+Vector2(x+8,203)]),GREEN,6)
 		draw_line(p+Vector2(x,152),p+Vector2(x+39,200),INK,6)
-	item({"id":"boji","name":"簸箕"},Rect2(p+Vector2(131,134),Vector2(225,119)))
+
 
 func awning(p: Vector2) -> void:
 	shape([43,251,49,69,84,72,85,257,44,258],INK,p)
@@ -104,8 +110,7 @@ func awning(p: Vector2) -> void:
 	shape([41,124,117,0,163,2,154,91],GREEN,p)
 	shape([236,6,301,6,356,95,279,132],GREEN,p)
 	shape([73,52,147,23,108,44],PAPER,p)
-	item({"id":"dadutan","name":"大肚坛"},Rect2(p+Vector2(95,117),Vector2(156,129)))
-	item({"id":"yaxiangdi","name":"压箱底"},Rect2(p+Vector2(241,123),Vector2(148,134)))
+
 
 func weeds(p: Vector2) -> void:
 	shape([124,158,79,90,33,80,74,75,98,89,62,21,108,76,127,132,159,65,147,146,211,96,156,159],GREEN,p)

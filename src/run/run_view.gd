@@ -17,7 +17,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"pick":
 			v["body"] = _pick(s)
 		"plank":
-			v["body"] = {"options": s["now"]["options"], "laid": _laid(s)}
+			v["body"] = RunPlanks.view(s)
 		"wild":
 			v["body"] = _wild(s)
 		"rack":
@@ -27,7 +27,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"result":
 			v["body"] = _result(s)
 		"night":
-			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"]}
+			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
 	return v
@@ -45,6 +45,9 @@ static func can(s: Dictionary) -> Array:
 		"pick":
 			if not bool(now.get("skip", false)):
 				out.erase("leave")
+		"night":
+			if now.get("acquaint", []).is_empty():
+				out.erase("acquaint")
 		"end":
 			if bool(now.get("done", false)):
 				out = []
@@ -62,10 +65,12 @@ static func can(s: Dictionary) -> Array:
 	if not RunRules.unlocked(s, "nest"):
 		out.erase("nest")
 		out.erase("take_out")
-	if not RunRules.unlocked(s, "swap") or (s.get("loose", []).is_empty() and not RunDao.is_dao(s)):
+	var can_fit := RunRules.unlocked(s, "swap") or RunRules.unlocked(s, "lining")
+	if not can_fit or (s.get("loose", []).is_empty() and not (RunDao.is_dao(s) and RunRules.unlocked(s, "swap"))):
 		out.erase("swap_part")
-	if not RunDao.is_dao(s):
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "scrap"):
 		out.erase("scrap")
+	if not RunDao.is_dao(s) or not RunRules.unlocked(s, "flaw"):
 		out.erase("unflaw")
 	return out
 
@@ -90,7 +95,7 @@ static func top(s: Dictionary) -> Dictionary:
 	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
 	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
 		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
-	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "high": int(s["high"]),
+	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
 
@@ -189,6 +194,10 @@ static func _pick(s: Dictionary) -> Dictionary:
 	var opts: Array = []
 	var arr: Array = now["options"]
 	for i in arr.size():
+		if str(now.get("pick_kind", "")) == "dent":
+			var di := RunSys.dent_info(str(arr[i])) if str(arr[i]) != "skip" else {"name": "不留"}
+			opts.append({"i": i, "uid": 0, "id": str(arr[i]), "name": str(di["name"]), "ok": true, "why": ""})
+			continue
 		var h := RunShelf.get_item(s, int(arr[i]))
 		opts.append({"i": i, "uid": int(arr[i]), "name": str(RunData.item(str(h.get("id", ""))).get("name", "")), "ok": true, "why": ""})
 	return {"ask": now["ask"], "kind": now.get("pick_kind", "item"), "options": opts, "skip": bool(now.get("skip", false))}
@@ -247,4 +256,4 @@ static func _end(s: Dictionary) -> Dictionary:
 			won += 1
 	return {"kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
 		"done": bool(now["done"]), "stats": {"nights_won": won, "nights_lost": s["history"].size() - won,
-		"money_spent": int(s.get("spent", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}
+		"money_spent": int(s.get("spent_total", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}

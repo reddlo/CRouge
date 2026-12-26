@@ -129,7 +129,16 @@
         "who": "撑着",
         "text": "吃了这么些，一点没见你沉。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "昨天吃了那么些，今天还是一点没沉。白做了。你再来吃。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

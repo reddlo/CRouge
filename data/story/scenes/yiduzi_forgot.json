@@ -98,7 +98,16 @@
         "who": "一肚子",
         "text": "绕？……绕也行。绕得我……算了。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "一肚子",
+            "text": "你昨天绕开了！今天给我踩！我一夜没进气！"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

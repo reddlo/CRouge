@@ -89,7 +89,16 @@
         "who": "先押着",
         "text": "也好。长死的，挂在自己家才叫长。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "那件长死的，昨晚在你家长了一夜。在，你看，在你那儿呢。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

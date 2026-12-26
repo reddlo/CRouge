@@ -83,26 +83,32 @@ func _next_flow(x: T.Unit, seen: Array) -> T.Unit:
 func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -> void:
 	var until := t + ticks
 	if kind == "糊":
-		if T.has_tag(x.tags, "盖") or x.lid_until:
+		if T.has_tag(x.tags, "滑") or x.lid_until:          # 口沿磨滑了的糊不上
 			miss(u, "糊不上")
 			return
 		if until <= x.goo_until:
 			miss(u, "已经糊着")
 			return
 		x.goo_until = until
+		x.rerate(rate_cap)
 		x.goo_w = T.fdiv(goo_w_per_sec * ticks * int(tier_pct[u.c.tier]), 100 * tps)
 		x.goo_src = u.ref
 		x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
 	elif kind == "盖":
+		if t - x.unlid_at <= relid_ticks:                 # 揭盖后 20 拍内盖不上
+			miss(u, "刚揭开")
+			return
 		if until <= x.lid_until:
 			miss(u, "已经盖着")
 			return
 		x.lid_until = until
+		x.rerate(rate_cap)
 	else:
 		if until <= x.open_until:
 			miss(u, "已经敞着")
 			return
 		x.open_until = until
+		x.rerate(rate_cap)
 	next_due = mini(next_due, until)
 	var i := note("口", u, x.ref, ticks, {"how": kind, "until": until}) if log_on else -1
 	note_water(x)
@@ -121,11 +127,15 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 		i = add_ev("揭", u.ref if u else "板", cause, x.ref, 0, chain, layer, null, {"how": how, "was": kind})
 	if kind == "盖":
 		x.lid_until = 0
+		x.rerate(rate_cap)
+		x.unlid_at = t
 		out.append(T.Ev.new(T.E_UNLID, x.side, 0, x, -1, i))
 	elif kind == "敞":
 		x.open_until = 0
+		x.rerate(rate_cap)
 	else:
 		x.goo_until = 0
+		x.rerate(rate_cap)
 		var n := x.goo_w
 		x.goo_w = 0
 		var keeper := x.goo_keeper
@@ -356,7 +366,7 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 		13:
 			return u.segs[u.segs.size() - 1] == 2
 		14:
-			return posture_of(u.side) < 0
+			return board.pressure(1 - u.side) > board.pressure(u.side)   # 看实时压力
 		15:
 			return u.front != null and (u.front.goo_until != 0 or u.front.lid_until != 0)
 		16:
@@ -370,4 +380,8 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 			return touching == 1 - u.side and called > 0
 		20:
 			return u.inner != null
+		21:
+			return u.c.cap > 0 and u.water >= u.c.cap
+		22:
+			return u.front == null
 	return false

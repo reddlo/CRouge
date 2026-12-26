@@ -16,6 +16,17 @@ func run_part(_u: T.Unit, _act: Dictionary, _ev: T.Ev, _pct: int, _op: int) -> v
 	pass
 
 
+## 板材「包袱皮」：开口在它那段、肚里空着（没套、没托付、没攒）的，落块百分比多这么多。
+func empty_bonus(u: T.Unit) -> int:
+	if u.inner != null or u.stash or u.quest:
+		return 0
+	var n := 0
+	for p in planks[u.side]:
+		if p.empty_belly_pct and p.segs[0] in u.segs:
+			n += p.empty_belly_pct
+	return n
+
+
 func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
 	var name: String = act["per"]
 	var value := 0
@@ -154,6 +165,7 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			u.flat_next = 0
 			u.fresh = false
 		var pct_sum := maxi(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+		pct_sum += empty_bonus(u)              # 包袱皮：那一段肚子空着的多几成
 		weight = T.fdiv(n * (100 + pct_sum) * u.belly * u.plank, 1000000)
 		if own and u.fixed and weight > 0:
 			u.fixed_w = weight
@@ -170,7 +182,7 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			miss(u, "先欠着")
 			return
 		if u.owe and u.owed:
-			weight += u.owed
+			weight += u.owed * (100 + u.owe_bonus) / 100
 			u.owed = 0
 	var segs := land_segs(u, act)
 	if own and u.shape_heavy:                   # 并进落点那段最重的一堆
@@ -432,6 +444,7 @@ func act_boost(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, field: int) -> vo
 			note("加", u, xu.ref, n, {"how": "每一块"})
 		else:
 			xu.speed += n
+			xu.rerate(rate_cap)
 			note("加", u, xu.ref, n, {"how": "加快"})
 			note_water(xu)
 
@@ -609,12 +622,22 @@ func cut(side: int, ticks: int, u: T.Unit) -> void:
 	note("断", u, str(side), ticks, {"left": streak})
 
 
+const RUSH_MAX := 10                # 抢声每边每场合计至多几拍（第二轮）
+
+
+## 抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。
 func rush(side: int, ticks: int, u: T.Unit) -> void:
 	if touching != side or streak <= 0:
 		miss(u, "没在数")
 		return
-	streak += ticks
-	note("抢", u, str(side), ticks, {"left": streak})
+	var room := need[side] * side_ticks[side] - 1 - streak
+	var n := mini(mini(ticks, RUSH_MAX - rushed[side]), room)
+	if n <= 0:
+		miss(u, "抢到头")
+		return
+	rushed[side] += n
+	streak += n
+	note("抢", u, str(side), n, {"left": streak})
 
 
 ## 拨水面的钟（第 14 节）。全场合计有上下限。

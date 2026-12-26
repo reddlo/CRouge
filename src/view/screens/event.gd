@@ -2,15 +2,53 @@ extends "res://src/view/screens/workbench.gd"
 
 var spoken: int = 1
 var cursor: int = 0
+var pace: float
+var revealed: float
+var length: int
+var actor_rect: Rect2
+var _mask_of: Texture2D
+var _paper_cut: Texture2D
 
 func reset_page() -> void:
 	super.reset_page()
-	spoken = body.lines.size() if body.get("reply") != null else mini(1,body.lines.size())
+	spoken = body.lines.size() if finished() else mini(1,body.lines.size())
+	var pref: int = int(view.get("settings",{}).get("dialogue",2))
+	pace = [16.0,36.0,0.0][clampi(pref,0,2)] if motion > 0 else 0.0
+	start_line()
 	cursor = 0
 	for i: int in body.choices.size():
 		if body.choices[i].ok:
 			cursor = i
 			break
+
+func finished() -> bool:
+	return body.get("reply") != null or (body.choices.is_empty() and can("next") and not can("choose"))
+
+func current() -> Dictionary:
+	if finished():
+		return body.reply if body.get("reply") is Dictionary else {}
+	return body.lines[spoken-1] if spoken > 0 else {}
+
+func utterance(line: Dictionary) -> String:
+	for field: String in ["text","aside"]:
+		var value: Variant = line.get(field)
+		if value is String and value.strip_edges() not in ["","<null>"]:
+			return value.strip_edges()
+	return ""
+
+func start_line() -> void:
+	length = 0
+	revealed = 1
+	if pace > 0:
+		length = utterance(current()).length()
+		set_process(true)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if revealed < length:
+		if overlay == "" and turn == 0:
+			revealed = minf(length,revealed+pace*delta)
+		set_process(true)
 
 func guiding() -> bool:
 	return super.guiding() and (guide.get("point","") != "choices.marks" or spoken >= body.lines.size())
@@ -23,71 +61,176 @@ func activate(z: Dictionary) -> void:
 	match z.id:
 		"more","speech":
 			spoken = mini(body.lines.size(),spoken+1)
+			start_line()
 		"all":
 			spoken = body.lines.size()
+			length = 0
 		"rack":
 			open_panel("shelf")
 		_:
 			super.activate(z)
 
 func paint() -> void:
-	water(910)
-	sky(top.sky,Vector2(-700,-61))
-	if body.who in ["一堆","浅浅","垫子"]:
-		far_board(Vector2(-184,289))
-	beam(Rect2(-margin.x,813,margin.x+736,86),51)
-	shape([212,1080,364,898,397,897,565,1080],INK)
-	standing(body.who,358,846,704)
-	slab(Rect2(106,884,547,88),PLUM,-12)
-	words(Rect2(122,871,515,97),body.who,43,PAPER,true,1)
-	button("rack",Rect2(77,49,264,83),"看架子")
-	button("pause",Rect2(1706,43,158,69),"暂停",{"do":"pause"},false,"",29)
-	words(Rect2(763,33,898,110),body.get("title",""),62,INK,true)
-	words(Rect2(766,152,1081,138),body.stage,30,PLUM,false,0,3)
-	beam(Rect2(756,307,1103,16),-6)
-	speech()
-	if body.get("reply") != null:
-		button("next",Rect2(1344,913,498,104),"走了",{"do":"next"},true)
-	elif spoken < body.lines.size():
-		target("speech",Rect2(754,326,1119,455))
-		button("all",Rect2(771,919,484,98),"一口气听完")
-		button("more",Rect2(1340,919,498,98),"再听一句",{},true)
-	else:
+	world.paint(self,margin,1.0)
+	var line: Dictionary = current()
+	var speaker: String = "" if line.get("who") == null else str(line.who)
+	if speaker == "<null>":
+		speaker = ""
+	var state: String = mood(body)
+	if speaker == body.who and (line.has("mood") or line.has("pose") or line.has("emotion") or line.has("state")):
+		state = mood(line)
+	cast_member(body.who,state)
+	if body.who != "" and speaker != body.who:
+		slab(Rect2(580,599,254,67),PLUM,-4)
+		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
+	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
+	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
+	var txt: String = utterance(line)
+	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()
+	if finished() and txt.is_empty():
+		stage_exit()
+		return
+	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
+	if choosing:
+		last_words(speaker,txt)
 		answers()
+	else:
+		stage()
+		speech(speaker,txt)
+		if finished():
+			button("next",Rect2(1360,942,480,98),"走了",{"do":"next"},true)
+		else:
+			target("speech",Rect2(38,706,1825,225))
+			button("all",Rect2(882,942,433,98),"一口气听完",{},false,"",33)
+			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
 
-func utterance(line: Dictionary) -> String:
-	var who: String = str(line.who) if line.get("who") != null else ""
-	var text: String = str(line.get("text",""))
-	if text.is_empty():
-		return str(line.get("aside",""))
-	return (who+"　" if who != "" else "")+text
+# 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
+func cast_member(who: String, state: String) -> void:
+	actor_rect = Rect2()
+	if who == "":
+		return
+	var tex: Texture2D = portrait(who,state)
+	if tex == null:
+		return
+	var src: Rect2 = bounds_for(who,state,tex)
+	var area := Vector2(791,517)
+	var foot: float = 613
+	if who == "倒倒" and state == "idle":
+		area.y = 561
+		foot = 557
+	var fit: Vector2 = area/src.size
+	var span: Vector2 = src.size*minf(fit.x,fit.y)
+	var x: float = minf(715-span.x*0.5,1011-span.x)
+	actor_rect = Rect2(Vector2(x,foot-span.y),span)
+	beam(Rect2(117,641,899,89),-49)
+	if DisplayServer.get_name() != "headless":
+		cut_gap(tex,src)
+	draw_texture_rect_region(tex,actor_rect,src)
 
-func speech() -> void:
-	var pos: float = 342
-	for i: int in spoken:
-		var line: Dictionary = body.lines[i]
-		var txt: String = utterance(line)
-		var rows: int = wrap_text(_body,txt,30 if large else 27,1077).size()
-		var h: float = maxi(1,rows)*38+8
-		words(Rect2(767,pos,1077,h),txt,29,INK,false,0,rows)
-		pos += h+8
-	if body.get("reply") != null:
-		slab(Rect2(746,646,1110,184),PLUM,-5)
-		words(Rect2(785,648,1036,166),utterance(body.reply),36,PAPER,false,0,3)
+func cut_gap(tex: Texture2D, src: Rect2) -> void:
+	if _mask_of != tex:
+		var mask: Image = tex.get_image()
+		if mask.is_compressed():
+			mask.decompress()
+		var blank := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
+		blank.fill(BASE)
+		var cut := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
+		cut.blit_rect_mask(blank,mask,Rect2i(Vector2i.ZERO,mask.get_size()),Vector2i.ZERO)
+		_paper_cut = ImageTexture.create_from_image(cut)
+		_mask_of = tex
+	for offset: Vector2 in [Vector2(-11,0),Vector2(-7,-10),Vector2(2,-12),Vector2(11,-6),Vector2(12,3),Vector2(-8,7)]:
+		draw_texture_rect_region(_paper_cut,Rect2(actor_rect.position+offset,actor_rect.size),src)
+
+func bounds_for(who: String, state: String, tex: Texture2D) -> Rect2:
+	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})
+	var b: Array = poses.get(state,poses.get("idle",{})).get("bounds",[])
+	if b.size() != 4:
+		return Rect2(Vector2.ZERO,tex.get_size())
+	return Rect2(b[0],b[1],b[2]-b[0],b[3]-b[1])
+
+func stage_exit() -> void:
+	slab(Rect2(-margin.x-10,822,size.x+20,313),PAPER,-14)
+	words(Rect2(61,844,1289,85),body.get("title",""),54,INK,true)
+	words(Rect2(65,938,1272,109),body.stage,31,PLUM,false,0,3)
+	button("next",Rect2(1428,899,401,112),"走了",{"do":"next"},true)
+
+func stage() -> void:
+	words(Rect2(58,707,568,105),body.get("title",""),59,INK,true)
+	words(Rect2(61,823,567,214),body.stage,29,PLUM,false,0,6)
+	shape([676,732,690,717,680,1044,669,1026],INK)
+
+func speech(speaker: String, txt: String) -> void:
+	var prefix: float = signature(speaker,Vector2(729,706),126)
+	var x: float = 739+prefix
+	var reveal: int = int(revealed) if revealed < length else -1
+	words(Rect2(x,793,1850-x,135),txt,36,INK,false,0,4,reveal)
+	if not finished() and not body.lines.is_empty():
+		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
+
+func last_words(speaker: String, txt: String) -> void:
+	var y: float = 706
+	if guiding():
+		y = 811 if cursor == 0 else 698
+	signature(speaker,Vector2(54,y),80)
+	var reveal: int = int(revealed) if revealed < length else -1
+	var h: float = 151 if guiding() else 239
+	words(Rect2(59,y+90,613,h),txt,32,INK,false,0,6,reveal)
+
+func signature(who: String, at: Vector2, span: float) -> float:
+	if who == "":
+		return 0
+	var gap: float = 0
+	if who != body.who:
+		if who == "全场":
+			chatter(at,span)
+		else:
+			var model: String = {"薄的":"两片","厚的":"两片","小的":"隔代","旧提手":"提手"}.get(who,who)
+			head(model,Rect2(at,Vector2(span,span)),mood(current()))
+		gap = span+21
+	slab(Rect2(at+Vector2(gap,1),Vector2(231,74)),PLUM,-4)
+	words(Rect2(at+Vector2(gap+9,0),Vector2(213,71)),who,37,PAPER,true,1)
+	return gap
+
+func chatter(at: Vector2, span: float) -> void:
+	# 群声用场上和场外的人物叠印，不给「全场」杜撰一张脸。
+	var crowd: Array[String] = []
+	for row: Dictionary in body.lines:
+		var name: String = str(row.get("who",""))
+		if name in PINYIN and not name in crowd:
+			crowd.append(name)
+	if crowd.is_empty():
+		crowd.append(body.who)
+	for i: int in mini(3,crowd.size()):
+		var area := Rect2(at+Vector2(i*span*0.12,i*span*0.43),Vector2(span*0.92,span*0.59))
+		head(crowd[i],area,"idle")
+
+func head(who: String, area: Rect2, state: String) -> void:
+	var tex: Texture2D = portrait(who,state)
+	if tex == null:
+		return
+	var src: Rect2 = bounds_for(who,state,tex)
+	if who == "倒倒":
+		src.position.y += src.size.y*0.68
+		src.size.y *= 0.32
+	else:
+		src.size.y = minf(src.size.y,maxf(src.size.x*0.82,src.size.y*0.51))
+	var ratio: Vector2 = area.size/src.size
+	var span: Vector2 = src.size*minf(ratio.x,ratio.y)
+	draw_texture_rect_region(tex,Rect2(area.get_center()-span*0.5,span),src)
 
 func answers() -> void:
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
 		var id: String = "answer%d" % i
-		var r := Rect2(751,636+137*i,1114,120)
+		var r := Rect2(731,690+126*i,1143,112)
 		var live: bool = c.ok and cursor == i and primary(id)
 		var fg: Color = INK if live else PAPER
 		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
 		var tags: String = "   ".join(c.marks)
 		if not c.ok:
 			tags = c.why+"  "+tags
-		words(Rect2(777,r.position.y,510,116),"%d   %s" % [i+1,c.text],32,fg,true,0,2)
-		words(Rect2(1313,r.position.y,522,116),tags,25,fg,false,2,3)
+		words(Rect2(753,r.position.y,513,109),"%d   %s" % [i+1,c.text],32,fg,true,0,2)
+		words(Rect2(1292,r.position.y,555,109),tags,25,fg,false,2,3)
 		option(id)
 		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else c.why)
 

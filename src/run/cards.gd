@@ -18,7 +18,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"uid": int(h.get("uid", 0)), "id": it["id"], "name": it["name"], "cells": int(it["cells"]),
 		"cell": int(h.get("cell", 0)), "tier": tier, "tier_name": TIER_NAMES[tier],
 		"tags": _tags(it, h), "secs": int(it["secs"]), "fam": str(it.get("fam", "")),
-		"lines": lines(it, tier),
+		"lines": lines(it, tier), "day_line": Day.card_line(str(it["id"]), tier),
 		"star": null, "flavor": str(it.get("flavor", "")),
 		"belly": belly(h), "dents": dents(h), "patched": patched(h),
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),

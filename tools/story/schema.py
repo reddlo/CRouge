@@ -16,7 +16,7 @@ GROUPS = {"main", "person", "shelf", "past", "aside", "ending"}
 
 LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 30,
           "scene": 240, "ending": 160, "stall": 16, "bark": 24, "guide": 12,
-          "quest_line": 45, "gloss": 40}
+          "quest_line": 45, "gloss": 60}
 
 QUOTA = {"scenes": 150, "shelf": 40, "resident": 6, "lead": 10, "quests": 48, "barks_each": 6}
 

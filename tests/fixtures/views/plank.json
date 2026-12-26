@@ -1,11 +1,13 @@
 {
  "phase": "plank",
  "top": {
-  "day": 2,
+  "day": 4,
   "step": 1,
   "steps": 3,
-  "money": 15,
-  "high": 1,
+  "money": 9,
+  "spendable": 9,
+  "spent_today": 0,
+  "high": 2,
   "high_max": 3,
   "sky": 0.0,
   "tonight": {
@@ -16,15 +18,15 @@
   "handle": "plain",
   "rank": 0,
   "fams": [
+   "滚",
+   "摞",
    "溢",
-   "粘",
-   "晃",
-   "攒"
+   "憋"
   ],
-  "fam5": ""
+  "fam5": "顶"
  },
  "shelf": {
-  "cells": 6,
+  "cells": 8,
   "items": [
    {
     "uid": 1,
@@ -42,20 +44,22 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
-     "kind": "空",
-     "name": ""
+     "kind": "托付",
+     "name": "一块占座的布",
+     "id": "zhanzuobu"
     },
     "dents": [
      {
@@ -75,40 +79,310 @@
     "twin": false,
     "bench": false,
     "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "dingmengang",
+    "name": "顶门杠",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "顶",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "往里推 271",
+      "to": "对面一堆",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "顶到近段还不停，顶过垫子就归我",
+     "on": false
+    },
+    "flavor": "顶住了就不让。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "jiuzhangben",
+    "name": "旧账本",
+    "cells": 2,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 7,
+    "fam": "攒",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 37",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": null,
+    "flavor": "记着，就是有。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 5,
+    "id": "haimian",
+    "name": "海绵",
+    "cells": 1,
+    "cell": 6,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "软"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "有水流进来",
+      "do": "攒 9",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落软 10，肚里攒的全倒出来，落成软",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "挤出来的落在梢段",
+     "on": false
+    },
+    "flavor": "多少都喝得下。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 6,
+    "id": "jianghu",
+    "name": "浆糊",
+    "cells": 1,
+    "cell": 7,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "软"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "糊口 4 秒",
+      "to": "正对面那件",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "正对面被糊着的时候，每两秒这边落一点软",
+     "on": false
+    },
+    "flavor": "贴上就别想走。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
   ],
   "planks": []
  },
  "bag": {
   "cells": 5,
-  "items": [],
+  "items": [
+   {
+    "uid": 4,
+    "id": "chaihuoduo",
+    "name": "柴火垛",
+    "cells": 3,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 9,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 166",
+      "to": "己方最重那堆",
+      "limit": ""
+     },
+     {
+      "on": "接满，若己方最重一堆有离水值一半高",
+      "do": "裂开 181",
+      "to": "己方一堆",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 3,
+     "text": "塌下来的都钉住",
+     "on": false
+    },
+    "flavor": "再添一捆试试。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 7,
+    "sell": 3,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
   "loose": [],
   "loose_max": 6
  },
  "body": {
   "options": [
    {
-    "id": "diaoban",
-    "name": "吊板",
-    "text": "对面数到第一声，水面往后推半秒，每场一次。",
-    "seg": 1
+    "i": 0,
+    "id": "buban",
+    "name": "补板",
+    "text": "己方的圆块滚过垫子丢给对面，这一段补一块方的。",
+    "segs": [
+     1,
+     2,
+     3
+    ],
+    "seg_why": {
+     "1": "",
+     "2": "",
+     "3": ""
+    }
    },
    {
-    "id": "louqiban",
-    "name": "透气板",
-    "text": "板刚往对面歪，戳破己方板底所有的气，自己沉一点。",
-    "seg": 2
+    "i": 1,
+    "id": "caban",
+    "name": "擦板",
+    "text": "谁的口被糊上，己方最满那件身上的糊立刻抹掉。",
+    "segs": [
+     1,
+     2,
+     3
+    ],
+    "seg_why": {
+     "1": "",
+     "2": "",
+     "3": ""
+    }
    },
    {
-    "id": "chouban",
-    "name": "抽板",
-    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
-    "seg": 1
+    "i": 2,
+    "id": "chuiban",
+    "name": "槌板",
+    "text": "对面数到第二声，这一段对面那堆被劈开，每场一次。",
+    "segs": [
+     1,
+     2,
+     3
+    ],
+    "seg_why": {
+     "1": "",
+     "2": "",
+     "3": ""
+    }
    }
   ],
-  "laid": []
+  "spare": [],
+  "laid": [],
+  "per_seg": 2,
+  "skip": true
  },
  "can": [
-  "pick"
+  "lay",
+  "leave"
  ]
 }

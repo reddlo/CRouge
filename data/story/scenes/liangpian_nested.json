@@ -111,7 +111,16 @@
         "who": "厚的",
         "text": "它不知道。你跟它说，谁也不知道。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "厚的",
+            "text": "昨天那事，谁也不知道。你跟它说，我还是不知道。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

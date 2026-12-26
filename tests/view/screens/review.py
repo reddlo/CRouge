@@ -1,35 +1,50 @@
 """汇总多分辨率原始截图。检查分辨率、主操作橙版的连通域，不写回截图。"""
 from pathlib import Path
+import json
 import sys
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent / ".visual-check"
 DEFAULT = ("1280x720-final", "1920x1080-final", "3840x2160-final", "3440x1440-final",
-           "1280x720-final-large", "2560x1440-final", "2560x1080-final", "3840x1080-final")
+           "2560x1440-final", "2560x1080-final", "3840x1080-final")
 
 
 def orange_regions(im):
-    rgb = im.convert("RGB").resize((320, 180), Image.Resampling.NEAREST)
+    rgb = im.resize((320, 180), Image.Resampling.NEAREST).convert("RGB")
     marks = {(i % 320, i // 320) for i, (r, g, b) in enumerate(rgb.get_flattened_data())
              if r >= 245 and 99 <= g <= 126 and 32 <= b <= 56}
-    sizes = []
+    areas = []
     while marks:
         queue = [marks.pop()]
         count = 0
+        left = top = 999
+        right = bottom = -1
         while queue:
             x, y = queue.pop()
             count += 1
+            left, top = min(x, left), min(y, top)
+            right, bottom = max(x, right), max(y, bottom)
             for near in [(x+1, y), (x-1, y), (x, y-1), (x, y+1)]:
                 if near in marks:
                     marks.remove(near)
                     queue.append(near)
         if count >= 24:
-            sizes.append(count)
-    return sizes
+            areas.append((count, left, top, right, bottom))
+    # 「拆口」的口字中间也是橙色。只合并完全被同一块橙版包围的字腔。
+    return [n for n, x, y, w, h in areas
+            if not any(m > n and a < x and b < y and c > w and d > h
+                       for m, a, b, c, d in areas)]
 
 
 def review(modes):
     paths = [OUT / mode for mode in modes]
+    dest = OUT / ("proof-" + modes[0].split("-", 1)[1])
+    dest.mkdir(exist_ok=True, parents=True)
+    for folder in paths:
+        audit = json.loads((folder / "run.json").read_text(encoding="utf8"))
+        assert audit["exit"] == 0 and not audit["focus"]["stolen"], folder
+        trace = (folder / "proof.log").read_text(encoding="utf8")
+        assert "PASS" in trace and "ERROR" not in trace, folder
     names = sorted(p.stem for p in paths[0].glob("*.png"))
     assert names and all(sorted(p.stem for p in d.glob("*.png")) == names for d in paths)
     problems = []
@@ -49,9 +64,9 @@ def review(modes):
                     x, y = j*384, i*240
                     sheet.paste(im, (x, y+(216-im.height)//2))
                     draw.text((x+6, y+217), f"{name}   {folder.name}", fill="#fffcf3")
-        sheet.save(OUT / f"review-{start//6:02d}.jpg", quality=94)
+        sheet.save(dest / f"review-{start//6:02d}.jpg", quality=94)
         sheet.thumbnail((1800, 1250), Image.Resampling.LANCZOS)
-        sheet.save(OUT / f"index-{start//6:02d}.jpg", quality=92)
+        sheet.save(dest / f"index-{start//6:02d}.jpg", quality=92)
     print(f"{len(names)} 场景 × {len(paths)} 组。橙版异常 {len(problems)}")
     for problem in problems:
         print(problem)
@@ -60,4 +75,7 @@ def review(modes):
 
 
 if __name__ == "__main__":
-    review(sys.argv[1:] or DEFAULT)
+    if "--large" in sys.argv:
+        review([mode+"-large" for mode in DEFAULT])
+    else:
+        review(sys.argv[1:] or DEFAULT)

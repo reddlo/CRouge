@@ -12,7 +12,7 @@ static func read(path: String) -> Variant:
 
 static func battle(name: String) -> Dictionary:
 	var b: Dictionary = read(FOLDER + name + ".json")
-	b.opts = {"line":int(b.line), "nails":int(b.nails), "source":name+".json"}
+	b.opts = {"line":int(b.line), "nails":int(b.nails), "day":int(b.day), "source":name+".json"}
 	return b
 
 static func items() -> Dictionary:
@@ -21,10 +21,6 @@ static func items() -> Dictionary:
 		if file.ends_with(".json"):
 			for entry: Dictionary in read(CATALOG + file):
 				out[entry.id] = entry
-	# 这批样本为两格笸箩、一格吹牛皮。物品线后来给同编号换了格数，按开场记录的尺寸选卡。
-	for entry: Dictionary in read("res://tests/view/battle/sample_cards.json"):
-		if entry.id not in out or int(out[entry.id].cells) != int(entry.cells):
-			out[entry.id] = entry
 	return out
 
 ## 固定的「钉」「减 / 推」和雨停平局。只用于视图测试，不作规则依据。

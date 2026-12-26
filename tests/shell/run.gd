@@ -1,0 +1,153 @@
+extends SceneTree
+## 外壳的 headless 测试，一条命令出结果：
+##   godot --headless --path . -s res://tests/shell/run.gd
+## 整局自动玩另跑（要几十秒）：godot --headless --path . -- --autoplay --windowed --data <临时目录> --fresh
+
+const Args := preload("res://src/shell/args.gd")
+const Store := preload("res://src/shell/store.gd")
+const Placeholder := preload("res://src/shell/placeholder.gd")
+const Guard := preload("res://src/shell/guard.gd")
+const Probe := preload("res://src/shell/probe.gd")
+const Views := preload("res://src/shell/shell_views.gd")
+
+var fails: Array[String] = []
+var count: int = 0
+
+
+func _initialize() -> void:
+	t_args()
+	t_settings()
+	t_settings_broken()
+	t_clear_all()
+	t_migrate()
+	t_placeholder()
+	t_guard()
+	t_probe()
+	t_views()
+	t_main_scene()
+	for f: String in fails:
+		print("失败：", f)
+	print("外壳测试 %d 条，失败 %d 条" % [count, fails.size()])
+	quit(1 if not fails.is_empty() else 0)
+
+
+func ok(cond: bool, what: String) -> void:
+	count += 1
+	if not cond:
+		fails.append(what)
+
+
+func temp_dir(tag: String) -> String:
+	var d := "user://shell-test-%s-%d/" % [tag, Time.get_ticks_usec()]
+	DirAccess.make_dir_recursive_absolute(d)
+	return d
+
+
+func t_args() -> void:
+	var a := Args.parse(PackedStringArray(["--autoplay", "--seed", "7", "--shots=x/y", "--windowed"]))
+	ok(a.get("autoplay") == true, "单独的开关是 true")
+	ok(a.get("seed") == "7", "带值的参数")
+	ok(a.get("shots") == "x/y", "等号写法")
+	ok(a.get("windowed") == true, "最后一个开关")
+
+
+func t_settings() -> void:
+	var s := Store.new(temp_dir("set"))
+	var p := s.load_settings()
+	ok(p == Store.DEFAULTS, "没有设置文件时用默认")
+	p["master"] = 33
+	p["large"] = true
+	p["window"] = 2
+	s.save_settings(p)
+	var back := s.load_settings()
+	ok(back.master == 33 and back.large == true and back.window == 2, "设置存了再读一样")
+	ok(typeof(back.master) == TYPE_INT and typeof(back.large) == TYPE_BOOL, "类型按默认值还原")
+	ok(s.take_errors().is_empty(), "正常读写不报错")
+
+
+func t_settings_broken() -> void:
+	var dir := temp_dir("broken")
+	var f := FileAccess.open(dir.path_join("settings.json"), FileAccess.WRITE)
+	f.store_string("{这不是 JSON")
+	f.close()
+	var s := Store.new(dir)
+	var p := s.load_settings()
+	ok(p == Store.DEFAULTS, "坏的设置文件退回默认")
+	ok(FileAccess.file_exists(dir.path_join("settings.json.broken")), "坏文件另存一份，不删")
+	ok(s.take_errors().size() == 1, "坏文件给一句人话")
+
+
+func t_clear_all() -> void:
+	var dir := temp_dir("clear")
+	var s := Store.new(dir)
+	s.save_run({"v": 1, "phase": "map"})
+	s.save_meta(RunSave.new_meta())
+	ok(s.has_run(), "存了一局就有一局")
+	s.clear_all()
+	ok(not s.has_run(), "清掉以后没有一局")
+	ok(FileAccess.file_exists(RunSave.run_path(dir) + ".cleared"), "清之前留一份")
+
+
+func t_migrate() -> void:
+	var items := {"gundan": {}, "xin": {}, "pan": {}}
+	var table := {"jiu": "xin", "mei": null}
+	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "bag": []}
+	ok(Store.migrate(st, table, items) == "", "改过名的能换")
+	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin", "物品和补件来源都换了")
+	var bad := {"shelf": [{"id": "mei"}], "bag": [{"id": "pan", "inner": {"id": "buzhidao"}}]}
+	var why := Store.migrate(bad, table, items)
+	ok(why.contains("mei") and why.contains("buzhidao"), "删掉的和不认识的都说出来")
+	ok(Store.renamed().has("shalou"), "对照表读得到")
+
+
+func t_placeholder() -> void:
+	var v := {"phase": "map", "can": ["go"], "body": {"options": [{"name": "甲"}, {"name": "乙"}]}}
+	var acts := Placeholder.actions(v)
+	ok(acts.size() == 2 and acts[1].action.do == "go" and acts[1].action.i == 1, "路口占位给每个去处一个按钮")
+	var r := {"phase": "result", "can": ["next", "retry"], "body": {}}
+	ok(Placeholder.actions(r).any(func(x: Dictionary) -> bool: return x.action.do == "next"), "战后占位能接着走")
+
+
+func t_guard() -> void:
+	ok(Guard.fatal({"type": Logger.ERROR_TYPE_SCRIPT, "file": "res://x.gd"}), "脚本错误算出错")
+	ok(not Guard.fatal({"type": Logger.ERROR_TYPE_ERROR, "file": "res://src/run/x.gd"}), "push_error 不弹面板")
+	var g := Guard.new()
+	g.note("测试")
+	var path := g.write_report([{"text": "假的错", "stack": ""}], {"phase": "map"})
+	ok(path != "" and FileAccess.file_exists(path), "出错日志写得出来")
+	if path != "":
+		ok(FileAccess.get_file_as_string(path).contains("假的错"), "日志里有错误原文")
+
+
+func t_probe() -> void:
+	var st := Probe.stats(PackedFloat32Array([1, 2, 3, 4, 100]))
+	ok(st.n == 5 and st.max == 100.0 and st.p50 == 3.0, "帧时间分位数")
+
+
+func t_views() -> void:
+	var fake := FakeMain.new()
+	var t := Views.title(fake)
+	ok(t.phase == "title" and t.body.has_save == false and t.body.first == true, "第一次打开：标题带 first")
+	var p := Views.overlay("pause", fake)
+	ok(p.phase == "pause" and p.can.has("title"), "暂停单能回标题")
+	var s := Views.overlay("settings", fake)
+	ok(s.body.has("master") and s.body.has("vsync"), "设置页带全部设置")
+	ok(Views.handles("new", fake) and not Views.handles("go", fake), "外壳只接自己的动作")
+	ok(not Views.handles("back", fake), "没有外壳画面时 back 不归外壳")
+	fake.free()
+
+
+func t_main_scene() -> void:
+	var path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	ok(path == "res://src/shell/main.tscn", "主场景指向外壳")
+	var packed: PackedScene = load(path)
+	ok(packed != null and packed.can_instantiate(), "主场景能实例化")
+
+
+class FakeMain extends Node:
+	var store := Store.new("user://shell-test-none/")
+	var meta := {"runs": 0}
+	var prefs := Store.DEFAULTS.duplicate()
+	var args := {}
+	var overlays: Array[String] = []
+	var state := {}

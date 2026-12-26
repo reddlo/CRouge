@@ -2,6 +2,13 @@ extends "res://src/view/screens/press.gd"
 ## 热区和版面一起生成。方向键浏览，回车走橙色操作，空格可操作任何焦点。
 signal acted(action: Dictionary)
 
+const REQUIRED := {
+	"handle":"options", "map":"options", "shop":"who line goods reroll",
+	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
+	"wild":"options", "rack":"foe warn", "night":"gains events tomorrow", "end":"kind stage lines pick stats"
+}
+const CARD_KEYS := ["uid","id","name","cells","cell","tier","lines"]
+
 var view: Dictionary = {}
 var body: Dictionary = {}
 var top: Dictionary = {}
@@ -34,11 +41,54 @@ func _ready() -> void:
 	add_child(plate)
 	add_child(front)
 	resized.connect(queue_redraw)
-	set_process(false)
+	visibility_changed.connect(_visibility)
+	set_process(turn > 0)
+
+func _visibility() -> void:
+	if not is_visible_in_tree():
+		_first = true
+		_notice = 0
+		message = ""
+		set_process(false)
+
+func invalid(data: Dictionary) -> String:
+	var phase: String = str(data.get("phase",""))
+	if phase == "" or (scene_file_path != "" and phase != scene_file_path.get_file().get_basename()):
+		return "view.phase 与场景不符，收到 "+phase
+	if not data.get("body") is Dictionary or not data.get("top",{}) is Dictionary:
+		return "view.body 与 view.top 应当是字典"
+	if not data.get("can",[]) is Array or not data.get("settings",{}) is Dictionary:
+		return "view.can 应当是数组，view.settings 应当是字典"
+	if not REQUIRED.has(phase):
+		return ""
+	for k: String in str(REQUIRED[phase]).split(" "):
+		if not data.body.has(k):
+			return "缺 view.body."+k
+		if k in ["options","goods","parts","lines","choices","pick","gains","events","warn","laid"] and not data.body[k] is Array:
+			return "view.body.%s 应当是数组" % k
+	if phase in ["map","wild","plank","handle"]:
+		var maximum: int = 6 if phase == "handle" else 3
+		var spare_only: bool = phase == "plank" and data.body.get("spare",[]) is Array and not data.body.get("spare",[]).is_empty()
+		if (data.body.options.is_empty() and not spare_only) or data.body.options.size() > maximum:
+			return "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum
+	if phase in ["handle","end"]:
+		return ""
+	for k: String in ["day","step","steps","money","high","high_max","sky"]:
+		if not data.get("top",{}).has(k):
+			return "缺 view.top."+k
+	for k: String in ["shelf","bag"]:
+		if not data.get(k) is Dictionary or not data[k].get("items") is Array or not data[k].has("cells"):
+			return "view.%s 需要 cells 和 items" % k
+		for i: int in data[k].items.size():
+			var c: Variant = data[k].items[i]
+			if not c is Dictionary or not c.has_all(CARD_KEYS):
+				return "view.%s.items[%d] 物品卡字段不全" % [k,i]
+	return ""
 
 func show_view(data: Dictionary) -> void:
-	if not data.get("body",{}) is Dictionary or not data.get("top",{}) is Dictionary:
-		push_error("%s: view.body 和 view.top 必须是字典" % scene_file_path)
+	var problem: String = invalid(data)
+	if problem != "":
+		push_error("%s: %s" % [scene_file_path,problem])
 		return
 	_reset_zones()
 	view = data
@@ -58,10 +108,12 @@ func show_view(data: Dictionary) -> void:
 	dragged = false
 	overlay = ""
 	message = ""
-	focus_id = ""
+	if _first or data.phase != "settings":
+		focus_id = ""
 	pulse = 0
 	reset_page()
-	if _first and motion > 0 and is_inside_tree():
+	turn = 0
+	if _first and motion > 0 and not transparent_page():
 		turn = 1
 		set_process(true)
 	_first = false
@@ -119,6 +171,9 @@ func _draw() -> void:
 		paint_overlay()
 	layer = 2
 	paint_front()
+	if not zone("put_back").is_empty() and not _accent.begins_with("seg"):
+		main_id = "put_back"
+		_accent = main_id
 	if guiding():
 		draw_guide()
 	else:
@@ -149,6 +204,10 @@ func guided_zone() -> String:
 					return id
 		"quests":
 			return "next"
+		"segs":
+			return "seg2"
+		"parts.lining":
+			return "service" if zone("spares").is_empty() else "spares"
 	for z: Dictionary in zones:
 		var id: String = z.id
 		if point == "goods" and id.begins_with("good") and z.why == "":
@@ -157,6 +216,8 @@ func guided_zone() -> String:
 			return id
 		if not id.begins_with("own"):
 			continue
+		if point == "shelf.twin_result" and int(z.card.get("tier",0)) > 0:
+			return id
 		if point == "shelf.twin" and z.card.get("twin",false):
 			return id
 		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
@@ -175,7 +236,7 @@ func draw_guide() -> void:
 		r = Rect2(994,571,590,32)
 	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
-	_accent = id if not z.is_empty() else main_id
+	_accent = id if not z.is_empty() and guide.get("point","") != "segs" else main_id
 
 func _reset_zones() -> void:
 	zones.clear()

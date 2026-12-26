@@ -78,6 +78,7 @@ class Battle(PlankOps, WaterOps):
         self.pins = [[-1, -1, -1], [-1, -1, -1]]   # 按住到第几拍（-1 是没按）
         self.nest = 0                          # 照做、抖、催套了几层
         self.ringing = None
+        self.rushed = [0, 0]                   # 每边这一场被抢了几拍
         self.shields = []                      # 护着的块：(边, 段, 形状, 多少, 到第几拍)
         self.free_call = [max((x.free_call for x in us), default=0) for us in self.units]
         self.free_used = [False, False]
@@ -121,7 +122,7 @@ class Battle(PlankOps, WaterOps):
         if self.log.on:
             for u in self.order[0]:
                 if u.plank_seg:
-                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg)
+                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg, name=u.c.name)
                 else:
                     self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
                 self.note_water(u)
@@ -358,8 +359,16 @@ class Battle(PlankOps, WaterOps):
 
     def inner_power(self, u):
         """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的按 nested_room_pct。"""
+        if u.inner_pct:                        # 弯里弯：力道直接给定
+            return min(self.rules.nested_max, u.inner_pct)
         base = self.rules.nested_room_pct if "容" in u.tags else self.rules.nested_pct
         return min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
+
+    def empty_bonus(self, u):
+        """板材「包袱皮」：开口在它那段、肚里空着（没套、没托付、没攒）的，落块百分比多这么多。"""
+        if u.inner is not None or u.stash or u.quest:
+            return 0
+        return sum(p.empty_belly_pct for p in self.planks[u.side] if p.empty_belly_pct and p.segs[0] in u.segs)
 
     def _retire(self, u):
         """接满时能做的事全用完了，就不再接雨，水从它旁边流过去。"""
@@ -408,6 +417,10 @@ class Battle(PlankOps, WaterOps):
                 self._shield(1 - u.side)
             ACTIONS[act["a"]](self, u, act, ev, pct)
         self.board.prot_side = -1
+        if "water_full" in ab.cond:            # 憋满了才出手的：做完水清零，算响过一次
+            u.water, u.last_ring = 0, self.t
+            u.rings += 1
+            self.note_water(u)
 
     def _shield(self, side):
         """对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。"""
@@ -505,11 +518,19 @@ class Battle(PlankOps, WaterOps):
         self.note("断", u, str(side), ticks, left=self.streak)
         return None
 
+    RUSH_MAX = 10                              # 抢声每边每场合计至多几拍（第二轮）
+
     def rush(self, side, ticks, u):
+        """抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。"""
         if self.touching != side or self.streak <= 0:
             return self.miss(u, "没在数")
-        self.streak += ticks
-        self.note("抢", u, str(side), ticks, left=self.streak)
+        room = self.need[side] * self.side_ticks[side] - 1 - self.streak
+        n = min(ticks, self.RUSH_MAX - self.rushed[side], room)
+        if n <= 0:
+            return self.miss(u, "抢到头")
+        self.rushed[side] += n
+        self.streak += n
+        self.note("抢", u, str(side), n, left=self.streak)
         return None
 
     def tide(self, ticks, u):
