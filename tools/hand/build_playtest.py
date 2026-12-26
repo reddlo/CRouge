@@ -22,7 +22,7 @@ BUILD = Path("F:/Git/LiWork/build")
 
 
 def sh(args, cwd, timeout=900):
-    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS, encoding="utf-8",
                        errors="replace", timeout=timeout)
     if r.returncode:
         raise RuntimeError(f"{args[0]} 失败：{(r.stdout + r.stderr)[-2000:]}")
@@ -63,7 +63,7 @@ def main() -> int:
         stage = BUILD / f"hand-stage-{stamp}"
         stage.mkdir()
         r = subprocess.run([GODOT, "--headless", "--path", str(tree), "--export-release", "Windows", str(stage / "HeavyEnd.exe")],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+                           capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS, encoding="utf-8", errors="replace", timeout=900)
         if not (stage / "HeavyEnd.exe").exists():
             raise RuntimeError("导出失败：" + (r.stdout + r.stderr)[-2000:])
     finally:

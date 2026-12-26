@@ -216,6 +216,8 @@ class Unit:
 	var nb_in_x: Array = []       # 「两边算挨着」多出来的邻居
 	var nb_out_x: Array = []
 	var unlid_at: int = NEVER     # 上一次揭盖在第几拍
+	var goo_from: int = 0         # 这一团糊从第几拍糊上的
+	var ungoo_at: int = NEVER     # 上一次糊到点掉下来在第几拍
 	var split_out: bool = false   # 每块分两半，一半往外一段
 	var owe_bonus: int = 0        # 赊着的落下时多给几成
 	var inner_pct: int = 0        # 套的力道直接给定

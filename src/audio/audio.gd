@@ -161,11 +161,12 @@ func battle_event(e: Dictionary) -> void:
 	if not e.has("k") or not e.has("n") or not e.get("x", {}) is Dictionary:
 		push_error("声音收到无效战斗日志 %s" % e)
 		return
+	# 姿态由日志决定。即使新动作还没有配上短音，也要在这一帧更新木板。
+	_pressure(e)
 	var key: String = Events.cue(e)
 	if key == "?":
 		push_error("声音未识别战斗日志第 %s 条 %s" % [e.get("i", "?"), e])
 		return
-	_pressure(e)
 	if key == "":
 		return
 	if e.k == "完":

@@ -29,6 +29,8 @@ func run() -> void:
 	var tactics: Array = Samples.tricks()
 	var rack: Dictionary = Samples.data("rack")
 	for foe: Dictionary in tactics:
+		if foe.day == 8:
+			rack = Samples.eighth()
 		Samples.with_trick(rack,foe)
 		await examine(rack,"对手 "+str(foe.id))
 	await deliveries()

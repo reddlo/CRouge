@@ -1,5 +1,8 @@
 extends "res://src/view/screens/screen.gd"
 
+const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
+	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
+var world := preload("res://src/view/screens/scenery.gd").new()
 var selected: int
 var progress: float
 var swallowing: bool
@@ -12,6 +15,8 @@ func reset_page() -> void:
 	progress = 0
 	swallowing = false
 	cards.clear()
+	if ENDINGS.has(body.kind):
+		world.still(ENDINGS[body.kind])
 	for choice: Dictionary in body.pick:
 		var item_card: Dictionary = choice.get("card",choice)
 		for c: Dictionary in view.get("shelf",{}).get("items",[]):
@@ -53,6 +58,9 @@ func move_board(t: float) -> void:
 	queue_redraw()
 
 func paint() -> void:
+	if ENDINGS.has(body.kind) and cards.is_empty() and body.get("choices",[]).is_empty():
+		finale()
+		return
 	sky(0.28,Vector2(907,-16))
 	water(866)
 	if body.kind != "先住下":
@@ -80,13 +88,45 @@ func paint() -> void:
 		var done: bool = body.get("done",false)
 		button("next",Rect2(1255,893,569,120),"回去",{"do":"title" if done else "next"},true)
 
-func record() -> String:
+func finale() -> void:
+	world.paint(self,margin,1.0)
+	words(Rect2(61,18,793,141),body.kind,98,INK,true)
+	var lines: Array[String] = [str(body.stage)]
+	var postscript: String = ""
+	for i: int in body.lines.size():
+		var part: Dictionary = body.lines[i]
+		var line: String = (part.who+"　" if part.get("who","") != "" else "")+str(part.text)
+		if i == body.lines.size()-1:
+			postscript = line
+		else:
+			lines.append(line)
+	# 最后一声留在水线下面，前面所有旁白只占原画留出的右上净区。
+	var box := Rect2(882,172,968,312)
+	var rows: Array[int] = []
+	var total: int = 0
+	for line: String in lines:
+		var count: int = wrap_text(_body,line,34 if large else 31,box.size.x).size()
+		rows.append(count)
+		total += count
+	var step: float = minf(44,(box.size.y-10*(lines.size()-1))/maxi(1,total))
+	var y: float = box.position.y
+	for i: int in lines.size():
+		words(Rect2(box.position.x,y,box.size.x,step*rows[i]),lines[i],33,PLUM if i == 0 else INK,false,0,rows[i])
+		y += step*rows[i]+10
+	words(Rect2(1171,733,697,113),postscript,39,PLUM,false,0,2)
+	slab(Rect2(1026,876,493,159),INK,-6)
+	words(Rect2(1041,877,458,151),record(true),27,PAPER,false,1,4)
+	button("next",Rect2(1545,879,321,149),"回去",{"do":"title" if body.get("done",false) else "next"},true,"",50)
+
+func record(balanced: bool = false) -> String:
 	var labels := {"nights_won":"低 %d 晚","nights_lost":"高 %d 晚","items_seen":"见过 %d 件",
 		"money_spent":"花了 %d 块","rings":"响了 %d 回","delivered":"捎到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
 		if body.stats.has(key):
 			values.append(labels[key] % int(body.stats[key]))
+	if balanced and values.size() == 4:
+		return "%s　%s\n%s　%s" % [values[0],values[1],values[2],values[3]]
 	return "　".join(values)
 
 func ending_board() -> void:

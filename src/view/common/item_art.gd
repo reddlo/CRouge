@@ -14,7 +14,26 @@ const PILOT_NAMES := {
 }
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
+static var _marks: Dictionary = {}
 const KEEP := 48
+
+## 编号从印记清单取文件。旧的展示卡没有编号时，才查清单里的名字。
+static func mark(group: String, id: String) -> Texture2D:
+	if id.is_empty():
+		return null
+	var root := "res://assets/art/marks/"+group+"/"
+	if not _marks.has(group):
+		var source := root+"meta.json"
+		var book := JSON.new()
+		if book.parse(FileAccess.get_file_as_string(source)) != OK or not book.data is Dictionary:
+			push_error("%s 第 %d 行，%s" % [source,book.get_error_line(),book.get_error_message()])
+			return null
+		_marks[group] = book.data
+	var meta: Dictionary = _marks[group]
+	var key := str(meta.names.get(id,id))
+	if not meta.items.has(key):
+		return null
+	return texture(root+str(meta.items[key].file))
 
 static func texture(path: String) -> Texture2D:
 	if _textures.has(path):
