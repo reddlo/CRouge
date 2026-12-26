@@ -50,6 +50,7 @@ static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
+	s["now"]["line"] = RunWords.stall_open(s, keeper)
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
 	_restock(s, "")
@@ -137,8 +138,8 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 	match str(nxt["do"]):
 		"quest_in":
-			var opts := RunVerbs.empty_bellies(s) + RunVerbs.hook_slots(s)
 			var q := RunQuests.by_n(int(nxt["quest"]))
+			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
 			s["now"] = {"kind": "pick", "ask": "挑一件肚空着的，塞进%s" % q.get("name", "托付"), "pick_kind": "item",
 				"options": opts, "skip": true, "then": nxt, "after": rest}
@@ -199,6 +200,8 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 	match what:
 		"move":
 			return RunShelf.move(s, int(a.get("uid", 0)), int(a.get("cell", 0)))
+		"arrange":
+			return RunShelf.arrange(s, a.get("order", []), int(a.get("start", 0)))
 		"bag":
 			return RunShelf.to_bag(s, int(a.get("uid", 0)))
 		"sell":

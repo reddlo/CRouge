@@ -10,7 +10,8 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("wild"))
 
 func paint() -> void:
-	world.paint(self,margin,0.24)
+	world.paint(self,margin,1.0)
+	world.horizon(self,Vector2(1033,118),356)
 	slab(Rect2(24,105,937,97),PAPER,-7)
 	header()
 	water(620)

@@ -11,13 +11,13 @@ const Guide := preload("res://src/view/common/placement_guide.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const PILOTS := ["滚蛋","冷板凳","水涨船","落井石","压箱底","拖油瓶","软柿子","墙头草",
 	"半桶水","铁公鸡","门挡","漏勺","关不严的龙头","烂摊子","大肚缸","滚蛋"]
-const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","盖"],"secs":8,
+const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
 	"lines":[{"on":"接满","do":"落方 82","to":"正下方","original":72},
-		{"on":"每两秒，若己方高着","do":"下一块 +13","to":"自己"},
-		{"on":"被糊住","do":"裂 8","to":"对面最重一堆","limit":"每场一次"}],
+		{"on":"每两秒，板歪向对面时","do":"下一块 +13","to":"自己"},
+		{"on":"被糊住","do":"劈 8","to":"对面最重一堆","limit":"每场一次"}],
 	"star":{"tier":3,"text":"板子平着时，每两秒也给下一块 +13","on":false},"flavor":"越没人理，越有话说。",
-	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1},"dents":[{"name":"沿"}],
-	"patched":{"mouth":"半桶水","bottom":"落井石"}}
+	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1},"dents":[{"name":"沿","text":"正下方那段的圆块滚不出去"}],
+	"patched":{"mouth":"半桶水的口","bottom":"落井石的底"}}
 var card := Card.new()
 var prints: bool = false
 
@@ -36,7 +36,7 @@ func setup() -> void:
 		add_child(view)
 	card.position = Vector2(52,474)
 	card.size = Vector2(1190,519)
-	card.setup(SAMPLE,"响 3 次   水 3000 / 16000 滴   加快 +10%")
+	card.setup(SAMPLE,"响 3 次   水 3 杯 / 16 杯   加快 +10%")
 	card.figure.set_water(0.19)
 	add_child(card)
 	_buttons()

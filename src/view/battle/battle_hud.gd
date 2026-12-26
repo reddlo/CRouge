@@ -69,18 +69,23 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 	Cut.poly(c,[x-11,1043,x+11,1041,x+9,1067,x-8,1069])
 
 static func _detail(f: Frame) -> String:
+	if f.hover in f.game.planks:
+		var wood: Dictionary = f.game.planks[f.hover]
+		var detail := str(wood.text).replace("本段","这一段").replace("己方","我")
+		return "%s的%s板材  %s  %s" % [Cut.who(wood.side),["","近段","中段","梢段"][int(wood.seg)],wood.name,detail]
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
 		var need := f.game.need[side]
 		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
 			need,f.game.period(side)*0.1]
 	if f.hover in ["压","水面"]:
-		var delta := absi(f.game.pressure(0)-f.game.pressure(1))
-		return "压差 %d，沾水要 %d，还差 %d" % [delta,f.state.line,maxi(0,int(f.state.line)-delta)]
+		var delta := f.game.pressure(0)-f.game.pressure(1)
+		var line := f.game.line_for(0 if delta>=0 else 1)
+		return "压差 %d，沾水要 %d，还差 %d" % [absi(delta),line,maxi(0,line-absi(delta))]
 	if f.hover.contains("/"):
 		var key := f.hover
 		var where: String = ["","近段","中段","梢段"][int(key[2])]
-		var base := "%s%s  臂×%d" % [Cut.who(int(key[0])),where,f.game.arm_at(key)]
+		var base := "%s%s  ×%d" % [Cut.who(int(key[0])),where,f.game.arm_at(key)]
 		if key.length() == 5:
 			return "%s  %s %d，钉住 %d" % [base,key[4],f.state.weights.get(key,0),f.state.pins.get(key,0)]
 		var net := 0
@@ -104,20 +109,21 @@ static func standing(f: Frame) -> String:
 	var wet := int(f.state.wet)
 	var delta := f.game.pressure(0)-f.game.pressure(1)
 	var side := Cut.who(0 if delta > 0 else 1)
+	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
 		return "还钉着 %d 根，先把钉子崩开" % int(f.state.nails)
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s的斗快离水了" % [side,Cut.who(wet)]
-	if wet >= 0 and absi(delta)<int(f.state.line):
-		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),int(f.state.line)-absi(delta)]
+	if wet >= 0 and absi(delta)<line:
+		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),line-absi(delta)]
 	if wet >= 0 and f.tick >= f.game.count_from:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
 		return "%s在舀水，还差 %d 格" % [Cut.who(wet),left] if left else "%s的斗舀满了" % Cut.who(wet)
 	if not delta:
 		return "两头一样重，谁先舀满谁赢"
-	if absi(delta) >= int(f.state.line):
+	if absi(delta) >= line:
 		return "板歪向%s，%s" % [side,"水还浅" if f.tick < f.game.count_from else "斗快沾水了"]
-	return "板歪向%s，还差 %d 压力才沾水" % [side,int(f.state.line)-absi(delta)]
+	return "板歪向%s，还差 %d 压力才沾水" % [side,line-absi(delta)]
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
@@ -159,28 +165,29 @@ static func action(f: Frame, e: Dictionary) -> String:
 				return "%d 分量过了垫子，归%s" % [n,Cut.who(int(x.to[0]))]
 			var where := "往外" if int(x.to[2]) > int(e.o[2]) else "往里"
 			if way == "并": return "%s %s并了 %d 分量" % [src,where,n]
+			if way == "裂": return "%s %s劈了 %d" % [src,where,n]
 			return "%s %s%s了 %d" % [src if src != "板" else "圆块",where,way,n]
 		"减":
 			if way == "吞": return "%s 吞掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "板底的气%s掉 %d" % [way,n]
-			var how := {"滚":"滚落","敲":"被敲落","裂":"裂落","推":"被推落"}
+			var how := {"滚":"滚落","敲":"被敲落","裂":"被劈落","推":"被推落"}
 			return "%s的%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
 		"变": return "%s 把 %d %s削成了%s" % [src,n,e.o[4],x.to]
 		"钉": return "%s 钉住了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]
 		"灌","溢":
 			if not n: return "%s 满了，水没装进去" % obj
-			return "%s %s给%s %d 滴" % [src,e.k,obj,n]
-		"抽": return "%s 从%s抽走 %d 滴" % [src,obj,n]
-		"白流": return "%s 装不下，白流了 %d 滴" % [src,n]
+			return "%s %s给%s %s" % [src,e.k,obj,f.game.cups(n)]
+		"抽": return "%s 从%s抽走 %s" % [src,obj,f.game.cups(n)]
+		"白流": return "%s 装不下，白流了 %s" % [src,f.game.cups(n)]
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
 		"加": return "%s  %s  +%d" % [obj,way,n] if n else "%s  %s" % [obj,trait_name(x)]
 		"攒","吞","倒": return "%s %s了 %d" % [src,e.k,n]
-		"臂": return "%s 一臂，最多 %d" % ["多算" if int(x.up) else "少算", n] if n else "臂回到原样"
+		"臂": return "%s 按%s一段算，至多 %d" % [src,"再远" if int(x.up) else "近", n] if n else "这一段恢复原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
 		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
-		"姿态": return ("%s这头沉下去了" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
+		"姿态": return ("板歪向%s" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
 		_: return _water(f,e,src)
 
 static func trait_name(x: Dictionary) -> String:

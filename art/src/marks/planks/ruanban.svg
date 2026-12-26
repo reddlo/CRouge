@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="ruanban" data-name="烂泥塘">
+<g transform="translate(11.5401 8.36496) rotate(0) scale(1.69343)" >
+<g transform="translate(50 50) rotate(-2) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 11L48 7L95 9L101 18L96 44L83 48L98 50L100 85L66 90L5 93L1 76L9 68L1 69Z" />
+<path fill="#594469" fill-rule="nonzero" d="M3 75L33 84L99 81L98 89L12 95L3 88Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 12L27 12L9 16Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M33 87L90 84L77 88Z" />
+<g transform="translate(12.8128 15.7891) rotate(0) scale(0.578199)" >
+<g transform="translate(27 23) rotate(10) scale(0.42)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+<g transform="translate(82 45) rotate(0) scale(0.41)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<g transform="translate(46 71) rotate(0) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73L7 65L21 63Q32 62 31 39L23 35L18 51L10 53L6 44L9 28L17 19L41 16L53 24Q62 48 77 51L91 55L100 71L95 79L67 78L47 83L15 81Z" />
+<path fill="#181926" fill-rule="nonzero" d="M39 32Q52 46 46 61L29 69L37 55Z" />
+<path fill="#181926" fill-rule="nonzero" d="M53 50L72 66L55 67Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 42L13 53L24 40L30 61L11 63Z" />
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -153,8 +153,28 @@ func budget100(item: Dictionary, tier: int) -> int:
 	var bs: int = prices["battle_secs"]
 	var slow := 100 if item.get("rain", "") == "none" else 100 * bs / (bs - secs)
 	var size: int = prices["size"][item["cells"] - 1]
-	var raw: int = 4 * size * secs * int(prices["tier"][tier]) * slow * int(item.get("cond", 100))
+	var raw: int = 4 * size * secs * int(prices["tier"][tier]) * slow * int(item.get("cond", 100)) * flaw_factor(item) / 100
 	return T.fdiv(raw, 1000000) - int(prices["tax"])
+
+
+static var _flaw_k: Dictionary = {}
+
+
+## 物品身上直接写的毛病开关（dry、fade）按 data/systems/flaws.json 的 k 给回预算。
+static func flaw_factor(item: Dictionary) -> int:
+	if _flaw_k.is_empty():
+		_flaw_k["_"] = 0
+		var rows: Variant = IO.load_json("res://data/systems/flaws.json") if FileAccess.file_exists("res://data/systems/flaws.json") else []
+		for r in (rows if rows is Array else []):
+			if r.get("strip", {}).get("op", "") == "eng_off":
+				_flaw_k[r["strip"]["key"]] = int(r["k"])
+	var keys: Array = _flaw_k.keys()
+	keys.sort()
+	var f := 100
+	for key in keys:
+		if key != "_" and item.get(key, 0):
+			f = f * int(_flaw_k[key]) / 100
+	return f
 
 
 static var _parts_actions: Dictionary = {}
@@ -177,7 +197,7 @@ static func price_key(act: Dictionary) -> String:
 		return part["weight_key"]
 	if part.has("weight"):
 		return kind
-	if kind == "fall" or kind == "dump":
+	if kind == "fall" or kind == "dump" or kind == "glue_fall":
 		return FALL_KEYS[T.SHAPE_NAMES.find(act.get("shape", "方"))]
 	if kind == "push":
 		return "push" if act.get("dir", "in") == "in" else "push_out"
@@ -259,6 +279,8 @@ func compile_item(item: Dictionary, tier: int, key: String) -> T.Compiled:
 	c.main = item.get("main", "")
 	c.key = key
 	c.src = item
+	c.dry = int(item.get("dry", 0))
+	c.fade = int(item.get("fade", 0))
 	c.abils = []
 	for ab in abil_src:
 		c.abils.append(_compile_ab(ab, budget, tune, tier, c.cap))
@@ -277,6 +299,7 @@ func _compile_ab(ab: Dictionary, budget: int, tune: int, tier: int, cap: int) ->
 	a.cond = PackedInt32Array()
 	for name in _conds(ab):
 		a.cond.append(T.CONDITIONS.find(name))
+		a.water_full = a.water_full or name == "water_full"
 	a.acts = []
 	for act in ab["do"]:
 		var ca := _compile_act(act, budget, tune, tier, cap)

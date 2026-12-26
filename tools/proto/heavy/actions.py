@@ -104,6 +104,7 @@ def act_fall(b, u, act, ev, pct):
             u.flat_next = 0
             u.fresh = False
         pct_sum = max(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+        pct_sum += b.empty_bonus(u)            # 包袱皮：那一段肚子空着的多几成
         belly, plank = u.scale_w
         weight = n * (100 + pct_sum) * belly * plank // 1_000_000
         if own and u.fixed and weight > 0:
@@ -119,7 +120,7 @@ def act_fall(b, u, act, ev, pct):
             u.owe_shape = shape
             return b.miss(u, "先欠着")
         if u.owe and u.owed:
-            weight, u.owed = weight + u.owed, 0
+            weight, u.owed = weight + u.owed * (100 + u.owe_bonus) // 100, 0
     segs = land_segs(b, u, act)
     if own and u.shape_heavy:                  # 并进落点那段最重的一堆
         got = b.board.heaviest(u.side, (segs[0],), targets.SOLID)
@@ -128,6 +129,12 @@ def act_fall(b, u, act, ev, pct):
     if own and weight > 0:
         u.last_fall = (shape, weight)
     return None
+
+
+def act_glue_fall(b, u, act, ev, pct):
+    """粘落：和 fall 一样，对面此刻每有一件口上糊着或盖着，先加 k10 ÷ 10（两样都有算一件）。"""
+    stuck = sum(1 for x in b.units[1 - u.side] if x.goo_until or x.lid_until)
+    return act_fall(b, u, {**act, "n": act["n"] + act.get("k10", 0) * stuck // 10}, ev, pct)
 
 
 def act_grow(b, u, act, ev, pct):
@@ -749,7 +756,7 @@ def act_tide(b, u, act, ev, pct):
 
 
 ACTIONS = {
-    "fall": act_fall, "grow": act_grow, "gas": act_gas,
+    "fall": act_fall, "glue_fall": act_glue_fall, "grow": act_grow, "gas": act_gas,
     "knock": act_knock, "push": act_push, "turn": act_turn, "nail": act_nail,
     "crack": act_crack, "gather": act_gather, "swap": act_swap, "prick": act_prick,
     "rollall": act_rollall,

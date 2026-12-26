@@ -119,7 +119,7 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 			a.nb_out = nb
 			nb.nb_in = a
 	for u in list:
-		u.out_empty = u.last_cell + 1 <= cells and not seen.has(u.last_cell + 1)
+		u.out_empty = not seen.has(u.last_cell + 1)    # 外侧没人：外侧那格空着，或它就在架子最外一格
 	for u in list:                              # 不算挨着
 		var uu: T.Unit = u
 		if (uu.aloof == "out" or uu.aloof == "both") and uu.nb_out:
@@ -196,7 +196,7 @@ static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted,
 			return "%s：板材 %s 物品表里没有" % [who, pl.get("id", "")]
 		if c.cap > 0:
 			return "%s：板材 %s 必须是不接雨的（rain 写 none）" % [who, c.name]
-		var placed := {"tier": pl.get("tier", 0)}
+		var placed := {"tier": pl.get("tier", 0), "empty_belly_pct": pl.get("empty_belly_pct", 0)}
 		var u := _make_unit(b, side, c, placed, ctx, (seg - 1) * b.per_seg + 1)
 		u.is_plank = true
 		u.pidx = pk
@@ -243,7 +243,7 @@ static func _switches(u: T.Unit, placed: Dictionary) -> void:
 	u.no_leak = bool(placed.get("no_leak", false))
 	u.backflow = bool(placed.get("backflow", false))
 	u.pass_water = bool(placed.get("pass_water", false))
-	u.dry = int(placed.get("dry", 0))
+	u.dry = int(placed.get("dry", u.c.dry))
 	u.owe = int(placed.get("owe", 0))
 	u.owe_out = str(placed.get("owe_until", "")) == "out"
 	u.leak_in = int(placed.get("leak_in", 0))
@@ -257,7 +257,12 @@ static func _switches(u: T.Unit, placed: Dictionary) -> void:
 	u.guard = 1000000 if str(g) == "always" else int(g)
 	u.fixed = bool(placed.get("fixed_weight", false))
 	u.shape_heavy = bool(placed.get("shape_heavy", false))
-	u.fade = int(placed.get("fade", 0))
+	u.fade = int(placed.get("fade", u.c.fade))
+	u.split_out = bool(placed.get("split_out", false))
+	u.owe_bonus = int(placed.get("owe_bonus", 0))
+	u.inner_pct = int(placed.get("inner_pct", 0))
+	u.empty_belly_pct = int(placed.get("empty_belly_pct", 0))
+	u.quest = bool(placed.get("quest", false))
 
 
 ## 开口落在哪一段。一格、三格看正中那一格；二格的口在两格之间，跨段就两段都算（第 3 节）。

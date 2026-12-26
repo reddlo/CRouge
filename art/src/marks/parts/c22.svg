@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="c22" data-name="渗水布">
+<g transform="translate(7.31068 9.6335) rotate(0) scale(1.68932)" >
+<path fill="#181926" fill-rule="nonzero" d="M15 4L87 13L94 57L63 36L19 60L1 47Z" />
+<path fill="#594469" fill-rule="nonzero" d="M23 17L83 22L82 59L47 51L28 69L12 48Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M34 24L47 27L39 39L29 36Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M58 34L74 35L69 44L56 43Z" />
+<g transform="translate(15 80) rotate(0) scale(0.37)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+<path fill="#60D6E6" fill-rule="nonzero" d="M39 44L53 46L68 66L95 74L82 83L58 78Z" />
+<path fill="#181926" fill-rule="nonzero" d="M43 59L57 79L77 86L86 79L104 80L83 97L50 84Z" />
+</g>
+</svg>

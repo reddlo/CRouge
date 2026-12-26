@@ -7,5 +7,5 @@
 "card_items":{"_说明":"卡片的「对谁」栏：和 items 不同的才写","self":""},
 "params":{"_说明":"动作上的小开关（不是零件，是零件的写法）","keep":"糊：到点那团落回糊它的那件自己的开口底下（物品一）","set":"roll_clock：reset 或 ripe（物品一）","k":"trait：no_leak 过它不漏、backflow 装不下往里走、sieve 全白流（这三样管它自己）；gas_keep 顶过去的气不漏、lid_rain 盖着照接雨、fish_any 捞也捞对面的（这三样管一整边）（物品二）","pull":"hand：从对方肚里收过来（物品三）","give":"lend：给对面的那份占几成，默认 50（物品三）","side":"rush、deepen 写 opp：替对面抢声、只给对面加深（物品二、三）"},
 "traits":{"no_leak":"过它不漏","backflow":"水往里倒流","sieve":"水全漏走","gas_keep":"顶的气不漏","lid_rain":"盖着照接雨","fish_any":"也捞对面的"},
-"switches":{"_说明":"阵容里物品身上的开关（细则第 19 节），卡片不显示，由凹痕、托付、毛病的说法交代","dry":"头几次空响","owe":"赊着落","leak_in":"带小","quiet":"小声","mute":"没人听见","aloof":"不算挨着","bridge":"两边算挨着","backflow":"倒流","free_call":"头一声免数","pass_water":"过手不收","no_leak":"过这格不漏","guard_seg":"占座","guard":"刚落下动不得","fixed_weight":"照旧","shape_heavy":"并进最重那堆","fade":"越落越轻"}
+"switches":{"_说明":"阵容里物品身上的开关（细则第 19 节），卡片不显示，由凹痕、托付、毛病的说法交代","dry":"头几次空响","owe":"赊着落","leak_in":"带小","quiet":"小声","mute":"没人听见","aloof":"不算挨着","bridge":"两边算挨着","backflow":"倒流","free_call":"头一声免数","pass_water":"过手不收","no_leak":"过这格不漏","guard_seg":"占座","guard":"刚落下动不得","fixed_weight":"照旧","shape_heavy":"并进最重那堆","fade":"越落越轻","split_out":"一半往外","owe_bonus":"赊着的多给","inner_pct":"套的力道给定","empty_belly_pct":"包袱皮：那段肚子空着的落块多几成","quest":"肚里装着托付"}
 }

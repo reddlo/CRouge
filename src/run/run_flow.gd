@@ -3,7 +3,7 @@ class_name RunFlow
 ## 界面、文字版入口、自动玩家三家只认 view 和 act。
 
 const V := 1
-const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
+const ORGANIZE := ["move", "arrange", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
 	"handle": ["choose", "pick"],
 	"map": ["go"] + ORGANIZE,
@@ -60,6 +60,11 @@ static func _begin(s: Dictionary) -> void:
 	s["day"] = 0
 	RunShelf.place_new(s, RunShelf.new_item(s, "gundan", 0))
 	start_day(s)
+
+
+## 第三个纯函数（契约四 2.3）：act 之前问一声，不改状态。
+static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
+	return RunLive.preview(state, action)
 
 
 static func view(state: Dictionary) -> Dictionary:

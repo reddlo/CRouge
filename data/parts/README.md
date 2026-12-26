@@ -82,3 +82,16 @@
 | seg_fall | 落块事件带上实际落到的几段（劈两半、带小的都算） |
 
 套的力道（第 17 节）同时改了：封顶 150（`rules.json` 的 `nested_max`），带「容」的按 `nested_room_pct` 75 算，内件档次高过宿主按宿主的档次。
+
+### 功能系统第二轮（收 6 个）
+
+开关 `split_out` `owe_bonus` `inner_pct` `quest`，板材开关 `empty_belly_pct`（包袱皮），条件 `water_full` `front_empty`。`goo_any` `unlid_own` 和 `opp_heavier` 改义第二轮已收。规则题 106。
+
+### 物品一第二轮
+
+动作 `glue_fall`：和 fall 一样落块，分量先算 n + k10 × m ÷ 10（m 是对面此刻口上糊着或盖着的件数），按形状单价计价。卡面写「落软 N，对面每堵一件 +K」，K 按倍率折好。
+
+### 第三轮
+
+- `out_empty` 改口径：摆在架子最外一格也算外侧没人。说法改成「外侧没人时」。小灶★（唯一用它的）重量：第 3、5、7 天各 40 架换白板，边际从 −1.0 个点变成 +0.6 个点，在 ±8 里，不重新定价。
+- 物品数据里直接写 `dry`、`fade`：编译时读进来，阵容里的写法盖过；预算乘 flaws.json 里 `strip.op` 为 `eng_off` 那条的 k ÷ 100（dry 115、fade 125）。

@@ -3,7 +3,7 @@
 "high":{"cn":"板歪向对面时","short":"板歪向对面时"},
 "flat":{"cn":"板平时","short":"板平时"},
 "not_low":{"cn":"板没歪向我时","short":"板没歪向我时"},
-"out_empty":{"cn":"外侧空着时","short":"外侧空着时"},
+"out_empty":{"cn":"外侧没人时","short":"外侧没人时"},
 "belly_empty":{"cn":"肚里空着时","short":"肚里空着时"},
 "has_stash":{"cn":"肚里有货时","short":"肚里有货时"},
 "dumped":{"cn":"这一场倒过以后","short":"倒过以后"},
@@ -19,5 +19,7 @@
 "front_light":{"cn":"正对面那件水不到一半时","short":"对面那件水少时","from":"物品二"},
 "counting_me":{"cn":"我在舀时","short":"我在舀时","from":"物品二"},
 "belly_item":{"cn":"肚里套着物品时","short":"肚里套着时","from":"物品三"},
-"counting_opp":{"cn":"对面在舀时","short":"对面在舀时","from":"物品二"}
+"counting_opp":{"cn":"对面在舀时","short":"对面在舀时","from":"物品二"},
+"water_full":{"cn":"它肚里满着时","short":"肚里满着时","from":"功能系统"},
+"front_empty":{"cn":"正对面空着时","short":"对面空着时","from":"功能系统"}
 }

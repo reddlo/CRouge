@@ -1,0 +1,78 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "order": [
+    "gun",
+    "luo",
+    "zhan",
+    "ding",
+    "yi",
+    "bie",
+    "tao",
+    "shao",
+    "zan",
+    "huang",
+    "lao"
+  ],
+  "names": {
+    "滚": "gun",
+    "摞": "luo",
+    "粘": "zhan",
+    "顶": "ding",
+    "溢": "yi",
+    "憋": "bie",
+    "套": "tao",
+    "捎": "shao",
+    "攒": "zan",
+    "晃": "huang",
+    "捞": "lao"
+  },
+  "items": {
+    "gun": {
+      "name": "滚",
+      "file": "gun.png"
+    },
+    "luo": {
+      "name": "摞",
+      "file": "luo.png"
+    },
+    "zhan": {
+      "name": "粘",
+      "file": "zhan.png"
+    },
+    "ding": {
+      "name": "顶",
+      "file": "ding.png"
+    },
+    "yi": {
+      "name": "溢",
+      "file": "yi.png"
+    },
+    "bie": {
+      "name": "憋",
+      "file": "bie.png"
+    },
+    "tao": {
+      "name": "套",
+      "file": "tao.png"
+    },
+    "shao": {
+      "name": "捎",
+      "file": "shao.png"
+    },
+    "zan": {
+      "name": "攒",
+      "file": "zan.png"
+    },
+    "huang": {
+      "name": "晃",
+      "file": "huang.png"
+    },
+    "lao": {
+      "name": "捞",
+      "file": "lao.png"
+    }
+  }
+}

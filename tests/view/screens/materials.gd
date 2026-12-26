@@ -26,6 +26,12 @@ func run() -> void:
 		for j: int in handles.size():
 			handles[j].locked = i != j
 		await examine(handle,"弯法 "+str(handles[i].name))
+	var tactics: Array = Samples.tricks()
+	var rack: Dictionary = Samples.data("rack")
+	for foe: Dictionary in tactics:
+		Samples.with_trick(rack,foe)
+		await examine(rack,"对手 "+str(foe.id))
+	print("大字号 ",tactics.size()," 条对手招数")
 	print("大字号 ",boards.size()," 块板材，",parts.size()," 个零件，",handles.size()," 个弯法")
 	print("MATERIAL PASS" if failed == 0 else "MATERIAL FAIL %d" % failed)
 	quit(1 if failed else 0)

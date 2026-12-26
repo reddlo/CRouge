@@ -31,7 +31,8 @@ def main():
     parser.add_argument("--columns", type=int, default=2)
     options = parser.parse_args()
     folder = OUT / options.label / options.size / options.suite
-    proofs = sorted(folder.glob("*.png"))
+    trace = (folder / "godot.log").read_text(encoding="utf8")
+    proofs = sorted(p for p in folder.glob("*.png") if f"{p.stem} (" in trace)
     if not proofs:
         raise FileNotFoundError(folder)
     dest = folder / "sheets"

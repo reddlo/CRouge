@@ -136,7 +136,9 @@ static func _result(b: Dictionary) -> Array:
 	for w in b["words"]:
 		out.append("  " + str(w))
 	for r in b["shares"]:
-		out.append("  %s：响 %d 次，落 %d%s" % [r["name"], int(r["rings"]), int(r["n"]), "，最闲" if bool(r.get("idlest", false)) else ""])
+		out.append("  %s：响 %d 次，落 %d" % [r["name"], int(r["rings"]), int(r["n"])])
+	for tp in b.get("turns", []):
+		out.append("  转折：" + str(tp.get("text", "")))
 	if b["gain"].has("items"):
 		out.append("  拿到：" + "、".join(b["gain"]["items"].map(func(c): return "%s·%s" % [c["name"], c["tier_name"]])))
 	if int(b["gain"].get("money", 0)) > 0:

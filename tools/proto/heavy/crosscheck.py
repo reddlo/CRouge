@@ -99,6 +99,13 @@ SYNTH = [
                                    {"on": "full", "do": [{"a": "lid", "who": "front", "share": 60}]}]),
     _syn("s_rush", "急", 3, [{"on": "tick2", "if": "counting_me", "do": [{"a": "rush", "v": 5}]},
                             {"on": "full", "if": "opp_heavier", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_water_full", "憋着", 4, [{"on": "front_fall", "if": "water_full", "do": [{"a": "fall", "shape": "方", "share": 100}]},
+                                    {"on": "tick2", "if": ["water_full", "front_empty"], "do": [{"a": "fall", "shape": "圆", "share": 100}]}],
+         rain="hold"),
+    {**_syn("s_dry", "头回空", 3, [{"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]), "dry": 1},
+    {**_syn("s_fade", "越落越轻", 3, [{"on": "full", "do": [{"a": "fall", "shape": "圆", "share": 100}]}]), "fade": 20},
+    _syn("s_out_empty", "怕挤", 4, [{"on": "full", "if": "out_empty",
+                                    "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
     _syn("s_inward", "往里落", 3, [{"on": "full", "do": [{"a": "fall", "shape": "方", "seg": "inward", "share": 100}]}]),
     _syn("s_seg_fall", "听段", 5, [{"on": "seg_fall", "do": [{"a": "fall", "shape": "软", "share": 40}]},
                                   {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]}]),
@@ -146,7 +153,7 @@ def _spice_item(rng, placed, catalog, ids):
     for key, values in SWITCHES.items():
         if rng.random() < 0.05:
             extra[key] = rng.choice(values)
-            if key == "owe_until":
+            if key in ("owe_until", "owe_bonus"):
                 extra["owe"] = 1
     return {**placed, **extra}
 
@@ -156,6 +163,10 @@ def _spice_side(rng, side, catalog, ids):
     if rng.random() < 0.5:
         side["planks"] = [{"id": pl["id"], "seg": rng.randrange(1, 4), "tier": rng.randrange(4), "def": pl}
                           for pl in rng.sample(PLANKS, rng.randrange(1, 4))]
+        if rng.random() < 0.4:                 # 包袱皮：那段肚子空着的落块多几成
+            side["planks"].append({"id": "baofupi", "seg": rng.randrange(1, 4), "tier": 1, "empty_belly_pct": 20,
+                                   "def": {"id": "baofupi", "name": "包袱皮", "cells": 1, "secs": 6, "rain": "none",
+                                           "tags": "", "abil": []}})
     if rng.random() < 0.15:
         side["calls_need"] = 4
     if rng.random() < 0.1:
@@ -172,7 +183,8 @@ SWITCHES = {
     "dry": (1, 2), "owe": (1, 2), "owe_until": ("out",), "leak_in": (20, 50), "quiet": (True,), "mute": (True,),
     "aloof": ("out", "both"), "bridge": (True,), "backflow": (True,), "free_call": (5, 10), "pass_water": (True,),
     "no_leak": (True,), "guard_seg": (True,), "guard": (20, "always"), "fixed_weight": (True,),
-    "shape_heavy": (True,), "fade": (10, 25),
+    "shape_heavy": (True,), "fade": (10, 25), "split_out": (True,), "owe_bonus": (50,), "inner_pct": (80, 160),
+    "quest": (True,),
 }
 
 

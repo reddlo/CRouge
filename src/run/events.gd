@@ -90,7 +90,7 @@ static func body(state: Dictionary) -> Dictionary:
 	var bind: Dictionary = now.get("bind", {})
 	var lines: Array = []
 	for l in sc.get("lines", []):
-		lines.append({"who": str(l["who"]), "text": fill(state, str(l["text"]), bind)})
+		lines.append(_line(state, l, bind))
 	var choices: Array = []
 	if now.get("reply") == null and not bool(now.get("chosen", false)):
 		var cs: Array = sc.get("choices", [])
@@ -100,11 +100,21 @@ static func body(state: Dictionary) -> Dictionary:
 				"ok": why == "", "why": why})
 	var reply: Variant = null
 	if now.get("reply") is Dictionary:
-		reply = {"who": str(now["reply"].get("who", "")), "text": fill(state, str(now["reply"].get("text", "")), bind)}
+		reply = _line(state, now["reply"], bind)
 	var cast: Array = sc.get("cast", [""])
 	return {"who": str(cast[0]) if not cast.is_empty() else "", "title": str(sc.get("title", "")),
 		"stage": fill(state, str(sc.get("stage", "")), bind), "lines": lines, "choices": choices, "reply": reply,
 		"says": state.get("says", [])}
+
+
+## 一句话：who 为 null 是旁白，字在 aside，who 写空串；绝不出 <null>。
+static func _line(state: Dictionary, l: Dictionary, bind: Dictionary) -> Dictionary:
+	var who: Variant = l.get("who", null)
+	var text := str(l.get("text", "")) if l.get("text") != null else ""
+	var aside := str(l.get("aside", "")) if l.get("aside") != null else ""
+	if who == null and text == "" and aside != "":
+		text = aside
+	return {"who": str(who) if who != null else "", "text": fill(state, text, bind), "aside": fill(state, aside, bind)}
 
 
 ## 选一个。要玩家自己挑一件的（bind 里 choose），先进挑一件的画面，挑完再结算。
@@ -190,12 +200,16 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 	var dn := int(hist.get("dianzi_n", 2006)) + int(state["day"]) - 1 + int(state.get("count_shift", 0))
 	t = t.replace("{count}", count_words(dn)).replace("{dianzi_n}", count_words(dn)).replace("{两千零九}", count_words(dn))
 	t = t.replace("{fengkou_n}", count_words(int(hist.get("fengkou_n", 2007)) + int(state["day"]) - 1))
+	var tn: Dictionary = state.get("tonight", {})
+	t = t.replace("{foe}", str(tn.get("name", "对面")))
 	var re := RegEx.create_from_string("\\{vote:(\\w+)\\}")
 	for m in re.search_all(t):
 		var a := m.get_string(1)
 		var total := int(state.get("grains", 40))
 		var yes := total if a == "all" else int(a)
 		t = t.replace(m.get_string(0), "%s比%s" % [count_words(yes), count_words(total - yes)])
+	# 剩下没换掉的 {占位} 不许漏出去（12 第 6 条）
+	t = RegEx.create_from_string("\\{[a-z_]+\\}").sub(t, "那件", true)
 	return t
 
 

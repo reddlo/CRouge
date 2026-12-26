@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="c02" data-name="三回头">
+<g transform="translate(12.2382 10.2953) rotate(0) scale(1.72705)" >
+<path fill="#181926" fill-rule="nonzero" d="M6 18Q15 -5 29 9L20 25L23 56L29 73L61 65L79 26L97 35L80 82L14 100L0 83Z" />
+<path fill="#594469" fill-rule="nonzero" d="M35 12L52 6L48 46L35 51Z" />
+<path fill="#594469" fill-rule="nonzero" d="M59 2L72 7L62 42L51 49Z" />
+<g transform="translate(76 16) rotate(-43) scale(0.42)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</svg>

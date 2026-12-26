@@ -60,6 +60,18 @@ func _boards(view: FightView) -> void:
 		hit[e.k] = true
 		if e.k == "应" and e.s in view.replay.planks:
 			reacted[e.s] = true
+			var f := view.frame
+			var t := view.replay.score
+			view.seek_seconds(lerpf(t.starts[e.i],t.ends[e.i],0.65))
+			assert(f.focus == e.s and f.inlay_pulse(e.s)>0)
+			view._pointer(f.anchor(e.s))
+			assert(f.hover == e.s and f.game.label(e.s) in HUD._detail(f))
+			for other: String in f.game.planks:
+				if e.s != other:
+					assert(not f.inlay_rect(e.s).intersects(f.inlay_rect(other)))
+					assert(not f.inlay_pulse(other))
+		if e.k == "落" and e.s in view.replay.planks:
+			assert(view.frame.focus == e.s and view.frame.drop_path(e)[0] == view.frame.anchor(e.s,"open"))
 		await process_frame
 	assert(reacted.size() == 12 and "抽" in hit)
 	print("PLANK_PASS ",reacted.size()," 块，",b.log.size()," 行")

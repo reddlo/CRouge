@@ -80,7 +80,7 @@ static func overrides(b: Core, u: T.Unit, c: T.Compiled, borrowed: bool, pct: in
 		var row: Array = []
 		for act in a.acts:
 			var lv := _live(b, u, act, pct, bonus)
-			if act["a"] == "fall" or act["a"] == "fall_as":
+			if act["a"] in ["fall", "fall_as", "glue_fall"]:
 				if bonus and a.on == "full":
 					full_bonus = false
 				bonus = false
@@ -108,13 +108,17 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 	var kind: String = act["a"]
 	var static_per: bool = not act.has("per") or act["per"] in STATIC_PER
 	match kind:
-		"fall", "fall_as":
+		"fall", "fall_as", "glue_fall":
 			if not static_per:
 				return {}
 			var n := b.amount(u, act, null, pct)
 			if bonus:
 				n += u.flat_all + u.flat_next
-			return {"n": T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000), "resolved": true}
+			var mul := (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank
+			var lv := {"n": T.fdiv(n * mul, 1000000), "resolved": true}
+			if kind == "glue_fall":                    # 对面每堵一件多的那份，也按倍率折好
+				lv["kk"] = PhraseT._frac(T.fdiv(int(act.get("k10", 0)) * pct / 100 * mul, 1000000), 10)
+			return lv
 		"copy":
 			var who := b.items_of(u, act.get("who", "in"))
 			if who.is_empty() or not who[0].c.cap:

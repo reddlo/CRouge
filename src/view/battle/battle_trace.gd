@@ -18,6 +18,8 @@ static func draw(c: Control, f: Frame) -> void:
 			if not touches:
 				if e.o[4] == "气":
 					_line(c,PackedVector2Array([from,f.board(Vector2(Frame.segment(e.o),-6))]),Cut.ORANGE)
+				elif e.s in f.game.planks:
+					_line(c,PackedVector2Array([path[1],path[2]]),Cut.ORANGE)
 				else:
 					_line(c,path,Cut.ORANGE)
 			_segment(c,f,e.o)
@@ -34,7 +36,9 @@ static func draw(c: Control, f: Frame) -> void:
 				_segment(c,f,e.o)
 			near = from.lerp(to,clampf((430-from.y)/maxf(to.y-from.y,1),0,1))
 		"口":
-			_between(c,f,f.focus,e.o,Cut.ORANGE)
+			# 生效帧收回箭头，露出口上的正式状态图标。
+			if f.sec < f.score.hits[int(e.i)]:
+				_between(c,f,f.focus,e.o,Cut.ORANGE)
 		"灌","溢","抽","白流":
 			liquid(c,f,e)
 	_label(c,f,near.x)
@@ -45,8 +49,10 @@ static func _segment(c: Control, f: Frame, key: String) -> void:
 	var center := f.board(Vector2(seg,0))
 	c.draw_set_transform(center,f.angle)
 	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)
-	Cut.slab(c,Rect2(-95,23,190,59),Cut.ORANGE,1)
-	Cut.text(c,text,Rect2(-93,24,186,55),Cut.px(32),Cut.INK,true)
+	var inlaid: bool = key.left(3) in f.game.wood_by_segment
+	var label := Rect2(-94,9,188,35) if inlaid else Rect2(-95,23,190,59)
+	Cut.slab(c,label,Cut.ORANGE,1)
+	Cut.text(c,text,label,Cut.px(25 if inlaid else 32),Cut.INK,true)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func _line(c: Control, path: PackedVector2Array, dye: Color) -> void:
@@ -87,7 +93,7 @@ static func liquid(c: Control, f: Frame, e: Dictionary) -> void:
 	var b := f.anchor(dst,"mouth")
 	var route := PackedVector2Array([a])
 	if e.k == "白流":
-		b = Vector2(960+Frame.sign_side(int(src[0]))*938,f.sea)
+		b = Vector2(960+Frame.sign_side(f.game.actor_side(src))*938,f.sea)
 		route.append(Vector2(b.x,373))
 	elif src != dst:
 		# 从架下沿着吊绳走，箭头伸进接水那件。最高点留在架上，永远不越过战况。
@@ -120,6 +126,8 @@ static func _target(c: Control, f: Frame, dst: String, dye: Color) -> void:
 static func message(f: Frame) -> String:
 	var e := f.action
 	var src := f.game.label(f.focus)
+	if f.focus in f.game.planks:
+		src = "板材·"+src
 	var n := int(e.n)
 	if e.k == "落":
 		if e.o[4] == "气":
@@ -134,13 +142,13 @@ static func message(f: Frame) -> String:
 		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
 		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
 	if e.k == "溢":
-		return "%s 溢给%s %d 滴" % [src,f.game.label(e.o),n]
+		return "%s 溢给%s %s" % [src,f.game.label(e.o),f.game.cups(n)]
 	return HUD.action(f,e)
 
 static func _label(c: Control, f: Frame, x: float) -> void:
 	var text := message(f)
 	var point := Cut.px(31)
-	var side := int(f.focus[0])
+	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
 	var span := Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
 	var dir := 1.0 if x<960 else -1.0

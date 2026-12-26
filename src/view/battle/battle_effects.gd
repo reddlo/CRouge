@@ -63,7 +63,7 @@ static func _fall(c: Control, f: Frame) -> void:
 		h = Frame.gas_height(w)
 		target = path[2]
 	if u < 1:
-		var bend := minf(0.33,absf(path[1].x-path[0].x)/311.0)
+		var bend := 0.42 if e.s in f.game.planks else minf(0.33,absf(path[1].x-path[0].x)/311.0)
 		var p := path[0].lerp(path[1],clampf(u/maxf(0.001,bend),0,1))
 		if u >= bend:
 			var down := (u-bend)/(1.0-bend)
@@ -195,9 +195,10 @@ static func _threshold(c: Control, f: Frame) -> void:
 	for ref: String in f.items:
 		var card: Dictionary = f.game.cards[ref]
 		var trigger := int(f.event.n) * Frame.sign_side(int(card.side))
-		var word := "低" if trigger == 1 else ("高" if trigger == -1 else "平")
+		var word := "歪向我" if trigger == 1 else ("歪向对面" if trigger == -1 else "平")
 		var effects := str(card.get("text","")) + str(card.get("lines",[]))
-		if word in effects:
+		var old := "低着" if trigger == 1 else ("高着" if trigger == -1 else "平")
+		if word in effects or old in effects:
 			var a := f.anchor(ref,"hook")
 			Cut.cut(c,a-Vector2(22,11),a+Vector2(28,2),16,Cut.PAPER)
 

@@ -48,14 +48,14 @@ const TRIGGERS := {
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
 	"has_stash", "dumped", "water_half", "before_rise", "ev_opp", "ev_own", "ev_round",
-	"seg_tip", "opp_heavier", "front_stuck", "tall", "front_light", "counting_me", "counting_opp", "belly_item"]
+	"seg_tip", "opp_heavier", "front_stuck", "tall", "front_light", "counting_me", "counting_opp", "belly_item", "water_full", "front_empty"]
 
 const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", "nail", "crack",
 	"gather", "swap", "prick", "rollall", "stash", "swallow", "dump", "again", "boost_next",
 	"boost_all", "speed", "tag", "copy", "pour", "drain", "goo", "lid", "open", "wipe", "cut",
 	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar",
 	"fish", "trait", "gas_drift", "hurry", "deepen", "prop", "seat", "pin", "fall_as", "weaken",
-	"carry", "hand", "puff", "lend", "shake"]
+	"carry", "hand", "puff", "lend", "shake", "glue_fall"]
 
 const ITEM_TARGETS: Array[String] = ["self", "out", "in", "sides", "outs", "outs3", "ins",
 	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
@@ -102,6 +102,7 @@ class Ability:
 	var mod_a: int           # 每几次；0 表示每次
 	var mod_b: int
 	var has_copy: bool
+	var water_full: bool     # 条件里有「肚里满着」：做完算响过一次
 
 
 class Compiled:
@@ -118,6 +119,8 @@ class Compiled:
 	var main: String
 	var abils: Array         # Array of Ability
 	var key: String          # 重编时用：物品表里的编号，或现拼定义的内容
+	var dry: int = 0         # 物品自己带的毛病开关，阵容里写了就盖过
+	var fade: int = 0
 	var src: Dictionary
 
 
@@ -213,6 +216,11 @@ class Unit:
 	var nb_in_x: Array = []       # 「两边算挨着」多出来的邻居
 	var nb_out_x: Array = []
 	var unlid_at: int = NEVER     # 上一次揭盖在第几拍
+	var split_out: bool = false   # 每块分两半，一半往外一段
+	var owe_bonus: int = 0        # 赊着的落下时多给几成
+	var inner_pct: int = 0        # 套的力道直接给定
+	var empty_belly_pct: int = 0  # 板材：那段肚子空着的落块多几成
+	var quest: bool = false       # 肚里装着托付
 
 	func is_in(x: Unit) -> bool:
 		return x != null and (x == nb_in or x in nb_in_x)

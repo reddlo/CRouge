@@ -25,9 +25,18 @@ func test_once_mouth_cap_and_start(t) -> void:
 
 
 func test_dents_shrink_with_mouth(t) -> void:
-	var h := H.hand(1, "yacangshi", 1, 1, {"mouth": {"part": "k20"}, "dents": [{"id": "furuan"}]})
+	# 期望值不写死：按唠叨口装在这件宿主上的换口比例现算（宿主的秒数、口价表改了也跟着走）
+	var host := H.hand(1, "yacangshi", 1, 1)
+	var secs := int(H.db()["items"]["yacangshi"]["secs"])
+	var ratio: int = B.mouth_ratio({"on": "full"}, H.db()["parts"]["k20"]["mouth"], secs, H.db())[0]
+	var furuan: int = int(H.db()["dents"]["furuan"]["fx"]["add_act"][0]["share"])
+	var want := maxi(1, furuan * mini(100, ratio) / 100)
+	var h := host.duplicate(true)
+	h["mouth"] = {"part": "k20"}
+	h["dents"] = [{"id": "furuan"}]
 	var acts: Array = A.item(h)["def"]["abil"][0]["do"]
-	t.eq(acts[acts.size() - 1]["share"], 2, "唠叨装十秒件比例两成，服软的 10 也跟着缩成 2")
+	t.eq(acts[acts.size() - 1]["share"], want, "唠叨装 %d 秒件比例 %d%%，服软的 %d 跟着缩" % [secs, ratio, furuan])
+	t.ok(want < furuan, "确实缩了")
 
 
 func test_bottom_total_rules(t) -> void:

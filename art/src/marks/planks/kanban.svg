@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="kanban" data-name="头重脚轻">
+<g transform="translate(9 8.13861) rotate(0) scale(1.72277)" >
+<g transform="translate(50 50) rotate(0) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 11L48 7L95 9L101 18L96 44L83 48L98 50L100 85L66 90L5 93L1 76L9 68L1 69Z" />
+<path fill="#748249" fill-rule="nonzero" d="M3 75L33 84L99 81L98 89L12 95L3 88Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 12L27 12L9 16Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M33 87L90 84L77 88Z" />
+<g transform="translate(21.9249 18.0775) rotate(0) scale(0.610329)" >
+<g transform="translate(57 25) rotate(12) scale(0.6)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M11 41L57 62L40 83L70 86L66 99L8 95L27 71L2 57Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

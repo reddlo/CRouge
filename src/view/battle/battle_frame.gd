@@ -99,7 +99,8 @@ static func segment(key: String) -> float:
 
 func _keyframes() -> void:
 	var diff := 0
-	var line := game.start_line
+	var level := game.start_line
+	var lift := [0,0]
 	var water := SEA
 	var wet := -1
 	var nails := int(game.options.get("nails", 0))
@@ -111,8 +112,10 @@ func _keyframes() -> void:
 			diff = int(e.d)
 		elif e.k == "涨":
 			water = SEA - int(e.n) * 7.0
-			line = int(e.x.line)
+			level = int(e.x.line)
 			_rises.append(i)
+		elif e.k == "加" and e.x.how == "撑着":
+			game.lift_for(e,lift)
 		elif e.k == "沾":
 			wet = int(e.o)
 		elif e.k == "离":
@@ -122,6 +125,7 @@ func _keyframes() -> void:
 		elif e.k != "姿态":
 			continue
 		var reach := water - PIVOT.y - WELL
+		var line := game.threshold(level,lift,0 if diff >= 0 else 1)
 		var slope := clampf(diff / float(maxi(1, line)), -1.0, 1.0) * (reach - 9)
 		# 改压和离水分两条写。压力已被另一头赶过时，不能还把旧斗锁在水面。
 		if wet >= 0 and sign_side(wet) * diff >= line:
@@ -261,7 +265,7 @@ func _focus_action() -> void:
 			if next.c == index and next.s == focus:
 				action = next
 			break
-	elif kind in ["落","移","减","变","钉","灌","溢","抽","口","白流","加","攒","吞","倒","臂"]:
+	elif event.s in game.planks or kind in ["落","移","减","变","钉","灌","溢","抽","口","白流","加","攒","吞","倒","臂","抢","断"]:
 		if event.s in items or event.s in game.planks:
 			focus = event.s
 			action = event
@@ -281,7 +285,7 @@ func has_path() -> bool:
 func drop_path(e: Dictionary) -> PackedVector2Array:
 	var key: String = e.o
 	var x_at := segment(key)
-	var from := anchor(e.s,"open") if e.s in items else Vector2(960+x_at,391)
+	var from := anchor(e.s,"open") if e.s in items or e.s in game.planks else Vector2(960+x_at,391)
 	if e.get("x",{}).get("how") == "糊掉下来" and previous("揭"):
 		from = anchor(previous("揭").o,"mouth")
 	if key[4] == "气":
@@ -294,6 +298,8 @@ func drop_path(e: Dictionary) -> PackedVector2Array:
 	if final.has(key):
 		x_at = final[key].get_center().x
 	var foot := board(Vector2(x_at,-5))
+	if e.s in game.planks:
+		return PackedVector2Array([from,Vector2(foot.x,maxf(491,foot.y-179)),foot])
 	var elbow := Vector2(foot.x,from.y+minf(52,absf(from.x-foot.x)*0.6))
 	return PackedVector2Array([from,elbow,foot])
 
@@ -327,9 +333,25 @@ func _update_items() -> void:
 func board(local: Vector2) -> Vector2:
 	return center + local.rotated(angle)
 
+func inlay_rect(ref: String) -> Rect2:
+	var wood: Dictionary = game.planks[ref]
+	var both: bool = game.wood_by_segment[wood.key].size() > 1
+	var offset := (int(wood.slot)*2-1)*sign_side(int(wood.side))*50.0 if both else 0.0
+	var extent := Vector2(94 if both else 179,43)
+	var p := Vector2(segment(wood.key)+offset,78)
+	p.y -= inlay_pulse(ref)*10
+	return Rect2(p-extent/2,extent)
+
+func inlay_pulse(ref: String) -> float:
+	if focus != ref:
+		return 0.0
+	var u := phase if kind != "应" or int(event.c) < 0 else clampf((phase-0.38)/0.62,0,1)
+	return sin(u*PI)*power*(1.0 if kind=="应" else 0.48)
+
 func anchor(ref: String, key: String = "center") -> Vector2:
 	if ref in game.planks:
-		return board(Vector2(segment(game.planks[ref].key),45))
+		var tile := inlay_rect(ref)
+		return board(tile.get_center()-Vector2(0,19 if key=="open" else 0))
 	if items.has(ref):
 		var view: Control = items[ref]
 		return view.get_transform() * view.anchor(key)
@@ -359,6 +381,9 @@ func locate(pos: Vector2) -> String:
 		if item.get_rect().has_point(pos):
 			return ref
 	var local := (pos-center).rotated(-angle)
+	for ref: String in game.planks:
+		if inlay_rect(ref).has_point(local):
+			return ref
 	for ref: String in piles:
 		if piles[ref].grow(4).has_point(local):
 			return ref

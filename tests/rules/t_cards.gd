@@ -57,7 +57,7 @@ static func _testable(c) -> bool:
 	if ab.on != "full" or not ab.cond.is_empty() or ab.acts.is_empty():
 		return false
 	var act: Dictionary = ab.acts[0]
-	if not act["a"] in ["fall", "fall_as"]:
+	if not act["a"] in ["fall", "fall_as", "glue_fall"]:
 		return false
 	for other in c.abils:                        # 自己给自己攒加值的，头一块随场上变，卡上写的是规则
 		for a2 in other.acts:

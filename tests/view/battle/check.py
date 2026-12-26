@@ -15,11 +15,12 @@ GODOT = os.getenv("CROUGE_GODOT") or shutil.which("godot") or (
     Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
 CASES = {
     "common": ["COMMON_PASS"],
+    "card": ["WATER_PASS", "CARDS_DATA_PASS", "CARD_PASS"],
     "replay": ["REPLAY 14 场，错误 0"],
     "battle": ["BATTLE_PASS 14 rows="],
     "after": ["AFTER_PASS 14 次跳转 "],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
-    "impact": ["IMPACT_PASS 14"],
+    "impact": ["IMPACT_PASS 14", "TRACE_PASS"],
     "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
 }
 

@@ -1,38 +1,39 @@
-<svg data-open="512 904" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="dianjiaoshi" data-name="垫脚石" data-slots="1" data-hook="298 264" data-mouth="545 399" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="1" data-width="68">
+<svg data-open="512 744" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="dianjiaoshi" data-name="垫脚石" data-slots="1" data-hook="528 272" data-mouth="597 253" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="1" data-width="68">
 <g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
-<path fill="#FFFCF3" fill-rule="evenodd" d="M127.7 533.7L148.5 697.1L251.7 798.8L837.3 754.1L889.4 514.2L758.5 432.2Z" data-cavity="paper"/>
+<path fill="#FFFCF3" fill-rule="evenodd" d="M104 534L114.3 581.5L256.1 647.2L718.6 592L871.6 512.2L913.7 409.9L815.9 323.7L496 307.7L243.3 413.5Z" data-cavity="paper"/>
 </g>
 <g id="water" inkscape:groupmode="layer" inkscape:label="water">
-<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M127.7 533.7L148.5 697.1L251.7 798.8L837.3 754.1L889.4 514.2L758.5 432.2Z" />
+<defs><clipPath id="level"><path fill="#181926" fill-rule="nonzero" d="M104 534L114.3 581.5L256.1 647.2L718.6 592L871.6 512.2L913.7 409.9L815.9 323.7L496 307.7L243.3 413.5Z" />
 </clipPath></defs><g clip-path="url(#level)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 633h1040v1100h-1040Z" />
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 604h1040v1100h-1040Z" />
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M55 483L189 243L657 142L861 186L966 509L709 442L98 578ZM221 336L333 295L366 375L242 411ZM429 298L604 233L766 244L805 296L703 322L589 299L469 361Z" />
-<path fill="#181926" fill-rule="evenodd" d="M871 783L969 802L923 888L853 857ZM108 731L43 821L141 869ZM362 119L372 52L493 31L525 79L519 122L432 137ZM565 112L593 54L707 39L868 90L735 127Z" />
-<g transform="translate(492 843) rotate(-5) scale(1.44)" >
-<path fill="#181926" fill-rule="evenodd" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
-</g>
-<path fill="#181926" fill-rule="evenodd" d="M84 729L226 869L545.7 844.6L546.8 837.2L567.8 824.2L582.5 841.7L893 818L966 482L773 361L52 477ZM127.7 533.7L148.5 697.1L251.7 798.8L837.3 754.1L889.4 514.2L758.5 432.2Z" data-wall="shell" data-intact="M52 477L84 729L226 869L893 818L966 482L773 361Z"/>
+<path fill="#181926" fill-rule="nonzero" d="M29 509L91 567L268 654L641 609L901 490L995 391L971 569L889 675L605 715L385 781L114 748L39 678Z" />
+<path fill="#181926" fill-rule="evenodd" d="M55 629L245 717L551.7 680.4L553 672.2L574 659.2L588 676L739 658L925 561L995 391L843 257L484 239L207 355L29 509ZM104 534L114.3 581.5L256.1 647.2L718.6 592L871.6 512.2L913.7 409.9L815.9 323.7L496 307.7L243.3 413.5Z" data-wall="shell" data-intact="M29 509L55 629L245 717L739 658L925 561L995 391L843 257L484 239L207 355Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
-<g transform="translate(393 232) rotate(-13) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L63 -8L99 -5L150 0L63 8Z" data-knife="16"/>
+<g transform="translate(302 739) rotate(-3) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L79 -8L124.1 -5L188 0L79 8Z" data-knife="16"/>
 </g>
-<g transform="translate(387 252) rotate(-14) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L28.6 -4L44.9 -2.5L68 0L28.6 4Z" data-knife="8"/>
+<g transform="translate(777 648) rotate(-19) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L45.4 -4L71.3 -2.5L108 0L45.4 4Z" data-knife="8"/>
 </g>
 
 </g>
 <g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
-<g transform="translate(545 407) rotate(-9) scale(0.87)" >
-<path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
+<path fill="#748249" fill-rule="nonzero" d="M55 545L273 627L690 558L903 476L785 594L658 634L283 683L99 623Z" />
+<path fill="#594469" fill-rule="nonzero" d="M78 594L261 678L204 730L91 699Z" />
+<path fill="#594469" fill-rule="nonzero" d="M639 637L735 606L676 695L606 707Z" />
+<g transform="translate(501 456) rotate(68) scale(0.85)" >
+<path fill="#181926" fill-rule="nonzero" d="M-106 67Q-92 -1 -149 -89Q-182 -156 -153 -259Q-91 -386 34 -338Q162 -309 151 -129L113 10L84 73Z" />
+<path fill="#181926" fill-rule="nonzero" d="M-102 111L81 113L98 224Q87 327 -18 315Q-139 314 -121 205Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M-116 -192L-25 -258L99 -196L107 -161L-18 -215L-109 -150Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M-114 -93L-20 -155L106 -82L91 -52L-25 -114L-94 -60Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M-78 174L61 183L65 218L-90 209Z" />
 </g>
-<path fill="#748249" fill-rule="evenodd" d="M117 716L236 787L323 859L189 881L88 794Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
-<path fill="#594469" fill-rule="evenodd" d="M547.84 836.168155922039l18 -13l14 20l-14 -10Z" />
+<path fill="#594469" fill-rule="nonzero" d="M553.96 671.188987854251l18 -13l14 20l-14 -10Z" />
 </g>
 </svg>

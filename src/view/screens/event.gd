@@ -5,6 +5,9 @@ var cursor: int = 0
 var pace: float
 var revealed: float
 var length: int
+var actor_rect: Rect2
+var _mask_of: Texture2D
+var _paper_cut: Texture2D
 
 func reset_page() -> void:
 	super.reset_page()
@@ -78,8 +81,8 @@ func paint() -> void:
 		state = mood(line)
 	cast_member(body.who,state)
 	if body.who != "" and speaker != body.who:
-		slab(Rect2(1300,597,257,63),PLUM,-4)
-		words(Rect2(1307,596,243,60),body.who,32,PAPER,true,1)
+		slab(Rect2(580,599,254,67),PLUM,-4)
+		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
 	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
 	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
 	var txt: String = utterance(line)
@@ -101,21 +104,58 @@ func paint() -> void:
 			button("all",Rect2(882,942,433,98),"一口气听完",{},false,"",33)
 			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
 
-# 原画的板沿在 y=606，右端的台子和钉子保留。按实际墨迹等比缩放，扁的仍然扁。
+# 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
 func cast_member(who: String, state: String) -> void:
+	actor_rect = Rect2()
 	if who == "":
 		return
-	var slot := Rect2(1017,94,826,512)
-	if who == "倒倒" and state == "idle":
-		slot = Rect2(1017,-3,826,558)
 	var tex: Texture2D = portrait(who,state)
 	if tex == null:
 		return
 	var src: Rect2 = bounds_for(who,state,tex)
-	var scale_to: Vector2 = slot.size/src.size
-	var span: Vector2 = src.size*minf(scale_to.x,scale_to.y)
-	var x: float = slot.get_center().x-span.x*0.5
-	draw_texture_rect_region(tex,Rect2(Vector2(x,slot.end.y-span.y),span),src)
+	var area := Vector2(791,517)
+	var foot: float = 613
+	if who == "倒倒" and state == "idle":
+		area.y = 561
+		foot = 557
+	var fit: Vector2 = area/src.size
+	var span: Vector2 = src.size*minf(fit.x,fit.y)
+	var x: float = minf(715-span.x*0.5,1011-span.x)
+	actor_rect = Rect2(Vector2(x,foot-span.y),span)
+	beam(Rect2(117,641,899,89),-49)
+	if DisplayServer.get_name() != "headless":
+		cut_gap(tex,src)
+	draw_texture_rect_region(tex,actor_rect,src)
+
+func cut_gap(tex: Texture2D, src: Rect2) -> void:
+	const EDGE := 10
+	if _mask_of != tex:
+		var source: Image = tex.get_image()
+		if source.is_compressed():
+			source.decompress()
+		var stamp: Image = source.get_region(Rect2i(src))
+		var extent := Vector2i(actor_rect.size.ceil())
+		stamp.resize(extent.x,extent.y,Image.INTERPOLATE_BILINEAR)
+		var dim := extent+Vector2i.ONE*EDGE*2
+		var canvas := Image.create_empty(dim.x,dim.y,false,stamp.get_format())
+		canvas.blit_rect(stamp,Rect2i(Vector2i.ZERO,extent),Vector2i.ONE*EDGE)
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(canvas,0.25)
+		mask.grow_mask(EDGE,Rect2i(Vector2i.ZERO,dim))
+		_paper_cut = paper_mask(mask)
+		_mask_of = tex
+	draw_texture_rect(_paper_cut,actor_rect.grow(EDGE),false,BASE)
+
+func paper_mask(mask: BitMap) -> Texture2D:
+	# L8 灰度只作透明度。先让每个像素成为 [灰度,255]，再倒转像素序和字节序，
+	# 就得到 [255,灰度]。连全透明的像素也是白底，插值时不会渗进黑边。
+	var img: Image = mask.convert_to_image()
+	img.convert(Image.FORMAT_LA8)
+	img.flip_x()
+	img.flip_y()
+	var bytes: PackedByteArray = img.get_data()
+	bytes.reverse()
+	return ImageTexture.create_from_image(Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_LA8,bytes))
 
 func bounds_for(who: String, state: String, tex: Texture2D) -> Rect2:
 	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})

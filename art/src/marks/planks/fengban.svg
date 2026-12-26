@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="fengban" data-name="锯短一截">
+<g transform="translate(10.7143 10.5) rotate(0) scale(1.71429)" >
+<g transform="translate(50 50) rotate(3) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 7L64 8L98 5L97 41L88 39L99 47L96 87L67 93L1 87L3 45L13 42L1 39Z" />
+<path fill="#594469" fill-rule="nonzero" d="M3 77L95 80L91 91L53 95L1 89Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M9 82L39 85L23 88Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M56 85L86 83L79 88Z" />
+<g transform="translate(13.2143 7.78571) rotate(0) scale(0.714286)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 63L65 8L76 23L87 16L103 37L75 61L64 45L57 58L47 57L47 73L33 70L32 85L19 79L6 92ZM74 30L82 25L91 36L82 43Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M48 99L73 68L82 77L67 98Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>
