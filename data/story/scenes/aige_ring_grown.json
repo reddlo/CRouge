@@ -78,7 +78,16 @@
         "who": "挨个儿",
         "text": "也行。今天的说完了，昨天的……天不早了，您回吧。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "那圈又长了一夜。你听，响得比昨天沉。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

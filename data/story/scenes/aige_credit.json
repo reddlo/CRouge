@@ -119,7 +119,16 @@
         "who": "挨个儿",
         "text": "再往里？天都坠到架子顶了。明天。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "昨天你等我说到最里头。今天从昨天说起，又说不到了。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

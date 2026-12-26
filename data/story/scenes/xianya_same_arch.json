@@ -90,7 +90,16 @@
         "text": "",
         "aside": "它在底下，一动没动。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "底下那只，昨天你走以后，动了一下。我没看见，我扣着呢。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

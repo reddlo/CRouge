@@ -104,7 +104,16 @@
         "who": "垫子",
         "text": "好。今晚报。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "昨晚{report}。挂满那头，我记住了。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

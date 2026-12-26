@@ -87,7 +87,16 @@
         "text": "",
         "aside": "风停了。它们比原来靠得近了一点，谁也没说。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "薄的",
+            "text": "昨晚风停以后，它靠过来一点。你问它，是不是板歪。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

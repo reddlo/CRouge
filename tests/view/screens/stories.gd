@@ -50,10 +50,12 @@ func examine(file: String, text: Dictionary, data: Dictionary, crossroads: Dicti
 		"who":who,"line":text.stage,"reward":"一件物品的肚"}
 	event.show_view(data)
 	fork.show_view(crossroads)
-	event.set("spoken",text.lines.size())
-	await process_frame
-	await process_frame
-	failed += inspect_layout(file+" 选项",event)
+	for i: int in maxi(1,text.lines.size()):
+		event.set("spoken",mini(i+1,text.lines.size()))
+		event.queue_redraw()
+		await process_frame
+		await process_frame
+		failed += inspect_layout(file+" 第 %d 句" % (i+1),event)
 	failed += inspect_layout(file+" 去处",fork)
 	count += 1
 	mapped += 1

@@ -148,7 +148,16 @@
         "who": "垫子",
         "text": "好。{dianzi_n}场。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "昨晚{dianzi_n}场，没歇。声拖长了一点，两边一样。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

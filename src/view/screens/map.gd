@@ -11,7 +11,7 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("path"))
 
 func paint() -> void:
-	world.paint(self,margin,0.22)
+	world.paint(self,margin,1.0,false)
 	water(438)
 	for i: int in body.options.size():
 		path(i,body.options[i])
@@ -27,16 +27,21 @@ func path(i: int, place: Dictionary) -> void:
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
 	target(id,Rect2(x,132,582,601),action)
+	var landmark: bool = i == 0 and world.landmark(self,Vector2(x+2,y+16))
 	match str(place.kind):
 		"摊子":
-			stall(Vector2(x+45,y-233),place,i)
+			if landmark:
+				standing(place.who,x+451,y+26,259,mood(place))
+			else:
+				stall(Vector2(x+45,y-233),place,i)
 		"小板":
-			weeds(Vector2(x+66,y-144))
+			if not landmark:
+				weeds(Vector2(x+66,y-144))
 			for j: int in place.get("loot",[]).size():
 				var drop_card: Dictionary = place.loot[j]
 				item(drop_card,Rect2(x+258+j*127,y-111,126,124))
 		_:
-			standing(str(place.who),x+292,y+tilt*0.5+4,256,mood(place))
+			standing(str(place.who),x+(451 if landmark else 292),y+tilt*0.5+4,256,mood(place))
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
 	beam(Rect2(x,y,581,49),tilt)
 	var ticket := Rect2(x+8,447,565,298)

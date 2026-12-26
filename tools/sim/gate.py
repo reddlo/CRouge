@@ -12,7 +12,7 @@ from pool import FAM_FILES, FAMS, raw_items
 ROLES = {"入门": 44, "主力": 110, "桥": 110, "改规则": 45, "怪东西": 15}
 MAINS = {"落块": ("至多", 40), "动块": ("至少", 17), "动水": ("至少", 15),
          "数板": ("至少", 9), "肚邻": ("至少", 9), "钱日": ("至少", 10)}
-TAG_CHARS = set("方圆软气沿尖盖嘴招容")
+TAG_CHARS = set("方圆软气沿尖滑嘴招容")      # 「盖」已改叫「滑」（2026-12-26）
 FIELDS = ("id", "name", "cells", "secs", "tags", "fam", "fam2", "role", "main", "thing", "flavor",
           "text", "tune", "abil", "swap", "flaw")
 COLORS = re.compile(r"[红黄蓝绿紫橙褐棕粉]|黑色|白色|灰色|金色|银色|青色")
@@ -73,6 +73,9 @@ def check_fields(f, where, fname, it):
     if it.get("rain") not in (None, "hold", "none"):
         f.err("格式", where, f"rain 只能省略、hold、none，写的是 {it['rain']}")
     bad_tags = set(it.get("tags", "")) - TAG_CHARS
+    if "盖" in bad_tags:
+        f.err("格式", where, "标签「盖」已改叫「滑」")
+        bad_tags.discard("盖")
     if bad_tags:
         f.err("格式", where, f"不认识的标签 {''.join(sorted(bad_tags))}")
     if it.get("fam") not in FAMS:
