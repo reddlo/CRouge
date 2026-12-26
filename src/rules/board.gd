@@ -13,6 +13,8 @@ var plus_n := PackedInt32Array()      # 临时的臂：至多算多少分量
 var plus_until := PackedInt32Array()
 var minus_n := PackedInt32Array()
 var minus_until := PackedInt32Array()
+var prot := PackedInt32Array()        # 对面动手时：这一边护着的分量（当钉住的看），段 × 4 + 形状
+var prot_side := -1
 var _dirty := true
 var _p0 := 0
 var _p1 := 0
@@ -22,6 +24,7 @@ func _init(arms_me: Array, arms_foe: Array) -> void:
 	arms = PackedInt32Array(arms_me + arms_foe)
 	w.resize(24)
 	nail.resize(24)
+	prot.resize(12)
 	for arr in [plus_n, plus_until, minus_n, minus_until]:
 		arr.resize(6)
 
@@ -64,7 +67,10 @@ func _pressure(side: int) -> int:
 
 
 func loose(p: int) -> int:
-	return w[p] - nail[p]
+	var n := w[p] - nail[p]
+	if p / 12 == prot_side:
+		n -= prot[p % 12]
+	return n if n > 0 else 0
 
 
 ## 这一段的圆块有多少滚得动：扣掉钉住的，再扣掉同段软块粘住的等量。
@@ -121,7 +127,7 @@ func heaviest(side: int, segs: PackedInt32Array, shapes: Array[int], light: bool
 	for seg in order:
 		for shape in shapes:
 			var p := side * 12 + seg * 4 + shape
-			var have := w[p] - nail[p] if only_loose else w[p]
+			var have := loose(p) if only_loose else w[p]
 			if have <= 0:
 				continue
 			if best < 0 or (have < best_w if light else have > best_w):
