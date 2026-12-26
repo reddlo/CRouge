@@ -25,6 +25,8 @@ static func ids(state: Dictionary) -> Array:
 	var out: Array = RunData.starters().duplicate()
 	for id in RunData.items():
 		var it: Dictionary = RunData.items()[id]
+		if not RunData.usable(id):
+			continue
 		if open.has(str(it.get("fam", ""))) or (str(it.get("fam2", "")) != "" and open.has(str(it["fam2"]))):
 			if not out.has(id):
 				out.append(id)
