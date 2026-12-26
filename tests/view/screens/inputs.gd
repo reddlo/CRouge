@@ -21,6 +21,7 @@ func run() -> void:
 		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
 	await drags()
 	await shortcuts()
+	await feedback()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -86,6 +87,7 @@ func route(n: String, ids: Array, expected: Dictionary) -> void:
 	finish(n,original,expected)
 
 func journey() -> void:
+	await route("title-first",[],{"do":"new","tutorial":true})
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
@@ -98,7 +100,7 @@ func journey() -> void:
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
-	await route("event",["more","more","more","answer0"],{"do":"choose","i":0})
+	await route("event",["more","more","answer0"],{"do":"choose","i":0})
 	await route("event-long",["all","answer0"],{})
 	await route("event-reply",["next"],{"do":"next"})
 	await route("pick",["pick1"],{"do":"pick","i":1})
@@ -123,6 +125,8 @@ func organize() -> void:
 	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
 	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
 	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
+	await route("dents",["own21","own22","dent3","dent0","dent3","merge"],
+		{"do":"merge","a":21,"b":22,"dents":["daiqi","yan","furuan"]})
 	await route("merge",["own21","own22","merge"],{"do":"merge","a":21,"b":22,"dents":[]})
 	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
@@ -150,6 +154,21 @@ func menus() -> void:
 	await route("pick-later",["more","pick4"],{"do":"pick","i":4})
 	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
+	await route("seen",["family1","family0","back"],{"do":"back"})
+	await route("settings",["patterns1"],{"do":"setting","key":"patterns","value":true})
+	await route("settings",["vsync0"],{"do":"setting","key":"vsync","value":false})
+	await route("settings",["dialogue2"],{"do":"setting","key":"dialogue","value":2})
+	await route("settings",["motion0"],{"do":"setting","key":"motion","value":0})
+	for volume: String in ["master","music","sfx","ambient"]:
+		var initial: Dictionary = await load_sample("settings")
+		focus(volume)
+		if mouse:
+			screen.click(true)
+			screen.point_at(screen.pointer+Vector2(130,0))
+			screen.click(false)
+		else:
+			screen.key(KEY_RIGHT)
+		finish(volume,initial,{"do":"setting","key":volume,"value":70 if mouse else 85})
 	await route("settings",["large1"],{"do":"setting","key":"large","value":true})
 	await route("settings",["window2"],{"do":"setting","key":"window","value":2})
 	await route("settings",["tutorial"],{"do":"tutorial"})
@@ -209,3 +228,29 @@ func shortcuts() -> void:
 	await frame()
 	check(screen.overlay.is_empty(),"Esc 没收起")
 	finish("tonight",m,{})
+
+func feedback() -> void:
+	mouse = false
+	var original: Dictionary = await load_sample("swap")
+	await press("service")
+	await press("swap")
+	for i: int in 3:
+		screen.key(KEY_ENTER)
+		await frame()
+	finish("换件回车",original,{"do":"swap_part","uid":12,"slot":"mouth","from":11})
+	original = await load_sample("rejected")
+	screen.show_error("没有这件托付")
+	await frame()
+	check(screen.front.visible and screen.front.message == "没有这件托付","拒绝原因未显示")
+	screen._process(2.3)
+	await frame()
+	check(not screen.front.visible,"拒绝原因未收起")
+	finish("回执",original,{})
+	original = await load_sample("end")
+	screen.motion = 2
+	await press("swallow1")
+	check(actions.is_empty(),"吞下去之前已结算")
+	screen.key(KEY_ENTER)
+	for i: int in 56:
+		await process_frame
+	finish("结局落板",original,{"do":"pick","i":1})

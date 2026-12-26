@@ -355,4 +355,8 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 			return u.front != null and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap
 		18:
 			return touching == u.side and called > 0
+		19:
+			return touching == 1 - u.side and called > 0
+		20:
+			return u.inner != null
 	return false

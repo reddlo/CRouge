@@ -12,6 +12,7 @@ const FILES := [
 	"res://tests/systems/test_dents.gd",
 	"res://tests/systems/test_flaw_plank.gd",
 	"res://tests/systems/test_walkthrough.gd",
+	"res://tests/systems/test_day.gd",
 ]
 
 

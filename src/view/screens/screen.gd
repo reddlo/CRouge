@@ -23,6 +23,7 @@ var keyboard: bool = false
 var _notice: float = 0
 var guide: Dictionary = {}
 var plate := preload("res://src/view/screens/guide_plate.gd").new()
+var front := preload("res://src/view/screens/front_plate.gd").new()
 var _first: bool = true
 var _accent: String = ""
 var _choices: Array[String] = []
@@ -31,6 +32,7 @@ func _ready() -> void:
 	fonts()
 	common.setup(self)
 	add_child(plate)
+	add_child(front)
 	resized.connect(queue_redraw)
 	set_process(false)
 
@@ -90,7 +92,8 @@ func send(action: Dictionary) -> void:
 	held = {}
 	pressed = {}
 	dragged = false
-	overlay = ""
+	if overlay != "":
+		open_panel("")
 	queue_redraw()
 	acted.emit(action)
 
@@ -101,7 +104,8 @@ func _draw() -> void:
 	draw_set_transform(margin)
 	audit.clear()
 	common.begin(margin,large,motion)
-	common.enabled = turn == 0 and overlay == ""
+	common.enabled = overlay == ""
+	front.label = ""
 	layer = 0
 	_reset_zones()
 	if not transparent_page():
@@ -110,7 +114,7 @@ func _draw() -> void:
 	if overlay != "":
 		draw_rect(Rect2(-margin,size),Color(INK,0.68))
 		layer = 1
-		common.enabled = turn == 0
+		common.enabled = true
 		_reset_zones()
 		paint_overlay()
 	layer = 2
@@ -119,13 +123,7 @@ func _draw() -> void:
 		draw_guide()
 	else:
 		plate.hide()
-	if message != "" and held.is_empty():
-		slab(Rect2(364,652,1192,100),INK,-5)
-		words(Rect2(390,655,1140,90),message,32,PAPER,false,1,2)
-	if turn > 0:
-		var h: float = (size.y+320)*turn
-		beam(Rect2(-margin.x,-margin.y-230,size.x,h),-210)
-		draw_rect(Rect2(-margin.x,-margin.y-230,size.x,maxf(0,h-220)),INK)
+	front.refresh(margin,size,large,motion,turn,message if held.is_empty() else "")
 	common.finish()
 	draw_set_transform(Vector2.ZERO)
 
@@ -248,6 +246,7 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	target(id,rect,action,why)
 
 func open_panel(id: String) -> void:
+	_reset_zones()
 	overlay = id
 	focus_id = ""
 	held = {}

@@ -45,5 +45,10 @@
 "seat":{"class":"肚邻","cn":"让它下一块从我开口底下落","card":"下一块借我的座","from":"物品二、物品三"},
 "pin":{"class":"动块","cn":"按住{seg}，{ticks} 秒","card":"按住 {ticks} 秒","from":"物品二"},
 "fall_as":{"class":"落块","cn":"跟着这段最重那堆的形状落 {n}","card":"跟形落 {n}","weight_key":"fall_sq","from":"物品二"},
-"weaken":{"class":"肚邻","cn":"它这一场落的块轻 {n}%","card":"落的块轻 {n}%","from":"物品二"}
+"weaken":{"class":"肚邻","cn":"它这一场落的块轻 {n}%","card":"落的块轻 {n}%","from":"物品二"},
+"carry":{"class":"动块","cn":"把己方那堆没钉的至多 {n} 捎到自己这一段","card":"捎 {n} 到这段","weight":70,"from":"物品三"},
+"hand":{"class":"肚邻","cn":"把肚里攒的至多 {n} 递给它；写 pull 是从它肚里收过来","card":"肚里的递 {n} 给它","card_pull":"从它肚里收 {n}","weight":40,"from":"物品三"},
+"puff":{"class":"落块","cn":"肚里攒的全吐成气，顶在对面板底","card":"肚里的全吐成气","from":"物品三"},
+"lend":{"class":"肚邻","cn":"借给对面 {give}% 落在他近段，自己肚里攒 {n}","card":"放债，肚里攒 {n}","weight":80,"from":"物品三"},
+"shake":{"class":"肚邻","cn":"晃一下，肚里套着的那件做一遍，至多 {n}% 力道","card":"抖肚里那件，{n}%","from":"物品三"}
 }
