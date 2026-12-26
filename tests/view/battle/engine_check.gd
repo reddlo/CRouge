@@ -2,7 +2,6 @@ extends SceneTree
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
-const Page := preload("res://src/view/battle/after_view.gd")
 const View := preload("res://src/view/battle/battle_view.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
 

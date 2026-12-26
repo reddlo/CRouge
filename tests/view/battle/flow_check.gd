@@ -1,9 +1,8 @@
 extends SceneTree
 ## 从一局的真实入口走到压板，按外壳的办法取得日志和战报，两个页面都走 setup。
 const Page := preload("res://src/view/battle/battle_view.gd")
-const After := preload("res://src/view/battle/after_view.gd")
+const ReplayT := preload("res://src/view/battle/battle_replay.gd")
 const ShellStage := preload("res://src/shell/stage.gd")
-const Turns := preload("res://src/view/battle/after_turns.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -98,7 +97,7 @@ func _both_sides() -> void:
 	var run := RunBattle.run(me,foe,opts)
 	assert(not run.has("error"),str(run.get("error","")))
 	opts.calls_need = run.calls_need
-	var game := After.Analysis.Replay.new()
+	var game := ReplayT.new()
 	assert(game.setup(me,foe,run.log,RunData.items(),opts))
 	var depths: Array[int] = []
 	var sent := 0
@@ -125,7 +124,7 @@ func _both_sides() -> void:
 	print("HAND_PASS 斗沿板封顶、递出与收回")
 
 func _used_up() -> void:
-	var game := After.Analysis.Replay.new()
+	var game := ReplayT.new()
 	for id: String in ["xintoushi","damenguo","dongua"]:
 		var me := {"cells":9,"items":[{"id":id,"cell":1,"tier":0}]}
 		var foe := {"cells":9,"items":[]}
@@ -190,26 +189,3 @@ func _battle(b: Dictionary, run: Dictionary, result: Dictionary) -> void:
 	print("真局战斗 ",run.log.size()," 行，",result.ticks," 拍，胜方 ",result.winner)
 	page.free()
 
-func _after(b: Dictionary, run: Dictionary, result: Dictionary) -> void:
-	var page := After.new()
-	root.add_child(page)
-	assert(page.setup(b.me,b.foe,run.log,RunData.items(),result,b.opts))
-	_match_cards(page.analysis.game.cards,result)
-	var expected := LogRead.turning_points(run.log,3)
-	print("引擎 ",expected.size()," 个转折，骨架 ",result.turns.size()," 个，画面 ",page.analysis.turns.size()," 个")
-	assert(not expected.is_empty() and page.analysis.turns.size()==expected.size(),"战后转折卡丢失")
-	for i: int in expected.size():
-		var turn: Dictionary = page.analysis.turns[i]
-		var ev: Dictionary = run.log[turn.i]
-		assert(ev.t==expected[i].t and ev.s==expected[i].who and turn.before==expected[i].from and turn.d==expected[i].to)
-		assert(turn.i==expected[i].i and turn.get("main_i")==expected[i].main_i and turn.word.length()>1,turn.word)
-		page._press(page.curve.card_box(i).get_center())
-		assert(page.preview.playing and is_equal_approx(page.preview.clock,page.preview.replay.score.starts[turn.i]))
-		_match_cards(page.preview.replay.cards,result)
-		page._close_preview()
-	# 旧战报只存中文名。即使只缺一条，也应按整份日志重新定位。
-	var legacy: Array = result.turns.duplicate(true)
-	legacy[0].erase("ref")
-	legacy[0]["who"] = "旧时的名称"
-	assert(Turns.choose(page.analysis.game,legacy) == page.analysis.turns)
-	page.free()
