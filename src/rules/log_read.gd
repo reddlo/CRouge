@@ -63,7 +63,8 @@ static func turning_points(log: Array, top: int = 3, cat: RefCounted = null) -> 
 		out.append({"t": g["t"], "sec": g["t"] / 10.0, "who": g["who"], "name": _name(names, g["who"]),
 			"k": g["k"], "how": g["how"], "from": g["from"], "to": g["to"], "delta": g["to"] - g["from"],
 			"head": head, "head_name": _name(names, head), "i": g["i"], "main_i": g["main_i"]})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:   # 同一拍按日志先后（试玩三第 19 条）
+		return a["t"] < b["t"] if a["t"] != b["t"] else a["i"] < b["i"])
 	return out
 
 
