@@ -3,7 +3,13 @@ class_name RunPool
 
 
 ## 开局开四族：从十一族里按 seed 抽。
+const FIRST_RUN_FAMS := ["滚", "摞", "溢", "憋"]
+
+
+## 第一局定死开滚、摞、溢、憋（教学好讲）；第二局起随机，剧情 fam_open 记下的先开。
 static func roll_fams(state: Dictionary) -> Array:
+	if int(state.get("run_no", 1)) <= 1:
+		return FIRST_RUN_FAMS.duplicate()
 	var fams := RunRng.shuffled(state, "shop", RunData.FAMS)
 	var out: Array = []
 	for f in state.get("fam_force", []):
