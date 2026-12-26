@@ -48,7 +48,7 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 		"foe_kind": foe.get("kind", ""), "sum": sum}
 	s["now"].merge(extra)
 	# 开战那刻冻结双方卡片，战后重放一直用它（战斗审查 3）
-	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h))
+	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h, {"side": RunCards.side_of(s)}))
 	s["now"]["foe_cards"] = RunView._foe_cards(foe["items"])
 
 
