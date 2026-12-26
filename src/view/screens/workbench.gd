@@ -287,7 +287,12 @@ func preview_text(sample: Dictionary, old: Dictionary) -> String:
 	return "原来  "+before+"\n换后分量还看不清。"
 
 func flaws() -> Array:
-	return service("unflaw").get("options",rack.owners)
+	var svc: Dictionary = service("unflaw")
+	if svc.has("options"):
+		return svc.options
+	if rack.owners.any(func(c: Dictionary) -> bool: return c.has("flaw")):
+		return rack.owners.filter(func(c: Dictionary) -> bool: return c.get("flaw") is Dictionary)
+	return rack.owners
 
 func people() -> Array:
 	return service("unflaw").get("people",[{"name":"倒倒","text":"让倒倒问问，谁肯接这条毛病。","auto":true}])
@@ -302,13 +307,25 @@ func unflaw() -> void:
 	var who: Dictionary = people()[person_index]
 	carousel("flaw",126,f.name,flaws().size())
 	carousel("person",1052,who.name,people().size())
-	item(f.get("card",f),Rect2(243,322,501,333))
+	var card: Dictionary = f.get("card",f)
+	var flaw: Dictionary = card.flaw if card.get("flaw") is Dictionary else mark_info("flaws",f.get("text",""))
+	item(card,Rect2(179,322,463,323))
+	mark("flaws",flaw,Rect2(672,366,128,128))
 	person(who.name,Rect2(1142,308,563,353))
-	words(Rect2(143,674,703,126),f.get("text","选一件，让倒倒看看。"),30,PLUM,false,1,3)
-	words(Rect2(1055,674,733,126),who.get("text",""),30,INK,false,1,3)
+	var caption: String = str(f.get("text","选一件，让倒倒看看。"))
+	if not flaw.is_empty():
+		caption = "%s · %s" % [flaw.name,flaw.clause]
+	words(Rect2(133,651,742,75),caption,31,PLUM,false,1,2)
+	words(Rect2(115,729,783,94),flaw.get("off",""),28,INK,false,1,2)
+	words(Rect2(1055,662,733,151),who.get("text",""),30,INK,false,1,4)
 	var act: Dictionary = {"do":"unflaw","uid":int(f.uid)}
 	var label: String = "卸毛病"
 	if not who.get("auto",false):
 		act.to = who.name
 		label = "交给"+str(who.name)
-	button("accept",Rect2(678,842,613,125),"%s  %d 块" % [label,service("unflaw").price],act,true,who.get("why",""))
+	var result: Dictionary = changes.request(act)
+	var why: String = str(who.get("why","")) if result.get("ok",true) else str(result.error)
+	if not why.is_empty():
+		words(Rect2(330,844,1263,107),why,30,PLUM,false,1,2)
+		return
+	button("accept",Rect2(678,842,613,125),"%s  %d 块" % [label,service("unflaw").price],act,true)

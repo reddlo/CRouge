@@ -284,7 +284,7 @@ func chosen_dents(a: Dictionary, b: Dictionary) -> Array:
 func hover_changes(z: Dictionary) -> void:
 	if peek != null:
 		peek.hide()
-	if overlay != "" or not changes.query.is_valid() or z.is_empty():
+	if overlay != "" or not changes.query.is_valid() or z.is_empty() or common.slot >= 0:
 		return
 	var card: Dictionary = held.get("card",z.card)
 	var action: Dictionary = hover_action(z,card)
@@ -334,7 +334,13 @@ func compare_panel() -> void:
 		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
-			button("dent%d" % i,Rect2(119+282*i,713,267,72),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+			var x: float = 119+282*i
+			var r := Rect2(x,713,267,72)
+			var id: String = "dent%d" % i
+			slab(r,GREEN if marks.has(d.id) else INK,-3)
+			mark("dents",d.id,Rect2(x+12,724,48,48),true)
+			words(Rect2(x+68,713,190,72),("留 " if marks.has(d.id) else "")+d.name,26,PAPER,true,1)
+			target(id,r,{"dent":d.id})
 	elif merging and host.get("star") is Dictionary:
 		var star: Dictionary = host.star
 		var label_text: String = "★  %s档起   %s" % [TIERS[int(star.tier)],star.text]

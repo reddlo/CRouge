@@ -1,5 +1,21 @@
 extends "res://src/view/screens/screen.gd"
 
+var bond_index: int
+var candidates: Array
+
+func reset_page() -> void:
+	bond_index = 0
+	candidates = body.get("acquaint",[]) if can("acquaint") else []
+
+func activate(z: Dictionary) -> void:
+	match z.id:
+		"bond":
+			open_panel("bond")
+		"pair_prev","pair_next":
+			bond_index = posmod(bond_index+(-1 if z.id == "pair_prev" else 1),candidates.size())
+		_:
+			super.activate(z)
+
 func paint() -> void:
 	paper(PAPER)
 	water(889)
@@ -28,7 +44,37 @@ func paint() -> void:
 	shape([224,1080,376,899,435,896,560,1080],INK)
 	words(Rect2(787,804,1071,75),body.tomorrow,29,INK,false,0,2)
 	quest_tab(Rect2(97,943,225,85))
+	if not candidates.is_empty():
+		button("bond",Rect2(733,930,508,102),"让这两件认个熟",{},false,"",33)
 	button("next",Rect2(1277,921,545,118),"去明天",{"do":"next"},true,"",46)
+
+func paint_overlay() -> void:
+	if overlay != "bond":
+		super.paint_overlay()
+		return
+	var pair: Dictionary = candidates[bond_index]
+	slab(Rect2(97,69,1730,937),PAPER,-5)
+	words(Rect2(264,82,1394,117),"让这两件认个熟",58,INK,true,1)
+	beam(Rect2(206,207,1511,43),-6)
+	for i: int in 2:
+		var uid: int = int(pair.a if i == 0 else pair.b)
+		var x: float = 328+i*828
+		for card: Dictionary in view.shelf.items+view.bag.items:
+			if int(card.uid) == uid:
+				item(card,Rect2(x,259,433,272),false,229)
+				break
+		words(Rect2(x-40,535,513,86),pair.names[i],42,INK,true,1,2)
+	var dent: Dictionary = pair.dent
+	mark("dents",dent.id,Rect2(856,293,206,206))
+	slab(Rect2(840,532,240,89),PLUM,-4)
+	words(Rect2(849,531,222,89),dent.name,39,PAPER,true,1)
+	words(Rect2(235,639,1450,118),dent.get("text",""),32,INK,false,1,3)
+	if candidates.size() > 1:
+		button("pair_prev",Rect2(155,368,113,108),"‹")
+		button("pair_next",Rect2(1652,368,113,108),"›")
+		words(Rect2(762,764,396,65),"%d / %d" % [bond_index+1,candidates.size()],28,PLUM,false,1)
+	button("back",Rect2(281,848,612,105),"先放着")
+	button("acquaint",Rect2(1027,847,612,105),"认个熟",{"do":"acquaint","i":int(pair.i)},true)
 
 func heading(title: String, y: float) -> void:
 	words(Rect2(788,y,1049,76),title,46,INK,true)
