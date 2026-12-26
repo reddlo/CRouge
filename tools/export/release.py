@@ -122,6 +122,24 @@ def gate_compile(g: Gates, tree: Path) -> bool:
     return g.add("旧编号对照表和历史一致", rn.returncode == 0, "", rn.stdout.strip()[-200:]) and ok and not bad_imp
 
 
+def gate_content(g: Gates, tree: Path) -> bool:
+    from content_check import run as content_run
+    ok = True
+    for c in content_run(tree):
+        note = f"提醒 {len(c['warnings'])} 条" if c["warnings"] else ""
+        lines = c["errors"] + [f"（提醒）{w}" for w in c["warnings"]]
+        ok = g.add("内容：" + c["name"], c["ok"], f"查了 {c['n']}", note, lines) and ok
+    return ok
+
+
+def gate_shell_tests(g: Gates, tree: Path) -> bool:
+    r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/shell/run.gd"], tree, check=False)
+    text = r.stdout + r.stderr
+    m = re.search(r"外壳测试 (\d+) 条，失败 (\d+) 条", text)
+    bad = [ln for ln in text.splitlines() if ln.startswith("失败：") or "SCRIPT ERROR" in ln]
+    return g.add("外壳测试", r.returncode == 0 and bool(m) and not bad, m.group(0) if m else "没跑完", "", bad)
+
+
 def _editor_run(tree: Path, seed: int) -> dict:
     """编辑器引擎 headless 打一颗种子：会摆的玩家打完一局，再开第二局走到第二天。回报告（打不完回空）。"""
     data = Path(tempfile.mkdtemp(prefix="editor-play-", dir=BUILD))
