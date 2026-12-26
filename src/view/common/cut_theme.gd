@@ -18,8 +18,20 @@ static var motion: int = 2
 static var _body: Font
 static var _title: Font
 
+## 纯净工作树里可能只有 .import 清单，还没生成 .godot/imported。仅在编辑器读清单。
+static func can_load(path: String) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	if not OS.has_feature("editor") or not FileAccess.file_exists(path+".import"):
+		return true
+	var config := ConfigFile.new()
+	if config.load(path+".import") != OK:
+		return false
+	var target := str(config.get_value("remap","path",""))
+	return target.is_empty() or FileAccess.file_exists(target)
+
 static func _font_file(path: String) -> FontFile:
-	if ResourceLoader.exists(path):
+	if can_load(path):
 		return load(path) as FontFile
 	if FileAccess.file_exists(path):
 		var font := FontFile.new()
@@ -44,12 +56,7 @@ static func body() -> Font:
 
 static func title() -> Font:
 	if not _title:
-		var font := _font_file("res://assets/font/CRougeCut.ttf")
-		if font:
-			font.fallbacks = [body()]
-			_title = font
-		else:
-			_title = body()
+		_title = _font_file("res://assets/font/CRougeCut.ttf")
 	return _title
 
 static func px(base: float = 24.0) -> int:
@@ -108,7 +115,7 @@ static func text(c: CanvasItem, line: String, r: Rect2, size: int, color: Color 
 		bold: bool = false, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	if line.is_empty() or r.size.x <= 0.0:
 		return
-	var font := title() if bold else body()
+	var font := title() if bold and size >= 24 else body()
 	var point := maxi(24, size)
 	var width := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
 	if width > r.size.x:

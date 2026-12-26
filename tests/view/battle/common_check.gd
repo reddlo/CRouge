@@ -7,6 +7,7 @@ const PanelInk := preload("res://src/view/common/cut_panel.gd")
 const ButtonInk := preload("res://src/view/common/cut_button.gd")
 const Tag := preload("res://src/view/common/price_tag.gd")
 const Art := preload("res://src/view/common/item_art.gd")
+const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -16,6 +17,15 @@ func _run() -> void:
 	pane.size = Vector2(1920,1080)
 	root.add_child(pane)
 	pane.theme = Cut.make()
+	assert(Cut.title().fallbacks.is_empty())
+	for label: String in ["标题","暂停","继续","里田","一二三","粗刻","板子","赢了","按住"]:
+		for i: int in label.length():
+			assert(Cut.title().has_char(label.unicode_at(i)),label)
+	var catalog := Fixtures.items()
+	for entry: Dictionary in catalog.values():
+		var text := str(entry.name)
+		for i: int in text.length():
+			assert(Cut.title().has_char(text.unicode_at(i)),text)
 	var item := Item.new()
 	pane.add_child(item)
 	for key: String in Art.PILOT_NAMES:
@@ -40,5 +50,5 @@ func _run() -> void:
 	pane.add_child(Tag.new())
 	await process_frame
 	await process_frame
-	print("COMMON_PASS ", Art.PILOT_NAMES.size(), " glyphs=", Cut.body().has_char("水".unicode_at(0)))
+	print("COMMON_PASS ", Art.PILOT_NAMES.size(), " names=",catalog.size()," glyphs=", Cut.body().has_char("水".unicode_at(0)))
 	quit()

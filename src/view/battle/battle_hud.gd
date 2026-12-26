@@ -28,7 +28,8 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	var title := _detail(f) if not playing and f.hover else ""
 	if title.is_empty():
 		title = headline(f)
-	Cut.text(c,title,Rect2(361,6,1198,83),Cut.px(44),Cut.INK,true)
+	var is_title := not f.hover or playing
+	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
 	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
 	if int(f.state.nails) > 0:
@@ -70,7 +71,7 @@ static func _detail(f: Frame) -> String:
 		var side := int(f.hover)
 		var need := f.game.need[side]
 		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
-			need,f.game.call_ticks*0.1]
+			need,f.game.period(side)*0.1]
 	if f.hover in ["压","水面"]:
 		var delta := absi(f.game.pressure(0)-f.game.pressure(1))
 		return "压差 %d，沾水要 %d，还差 %d" % [delta,f.state.line,maxi(0,int(f.state.line)-delta)]

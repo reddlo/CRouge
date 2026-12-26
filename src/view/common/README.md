@@ -14,7 +14,7 @@
 
 ## 物品成品
 
-按契约五优先读取 `assets/art/items/<id>/`。母版预览包单独放在 `assets/art/fx/pilot/`，无对应图时显示名字黑坯。标题使用仓库提供的 CRougeCut。正文先找 `assets/font/` 下的思源黑体，缺字回退到系统黑体。
+按契约五优先读取 `assets/art/items/<id>/`。母版预览包单独放在 `assets/art/fx/pilot/`，无对应图时显示名字黑坯。标题、按钮、物品名、数声固定用仓库提供的 CRougeCut。整句正文和小字使用正文字体，优先读取 `assets/font/` 下的思源黑体，没有时使用系统黑体。
 
 `py -3 -B src/view/common/pack_items.py` 只烘母版预览包。物品图线可传 `art/src/items --out assets/art/items`，依赖同 `art/style/check.py`。SVG 视框原点为零，格数用 `data-slots` 或 `data-cells`，肚子用 pad 中带 data-cavity 的路径或 water 中 clipPath。hook、mouth、open 均为一对数，空格或逗号分隔。每档的底图、刀版、肚子遮罩大小一致，遮罩白色部分可装水，外面透明。
 
@@ -22,4 +22,4 @@
 {"cells":2,"size":[454,296],"hook":[180,11],"mouth":[227,9],"open":[227,294],"belly":{"1":[34,113]},"center":{"1":[227,74]}}
 ```
 
-坐标为成品像素，belly 的键是档位，值为上下沿，center 是可选的肚内物件摆放点。不同档必须共用画布和吊点。运行时从日志切水位，禁止按水位另烘 PNG。
+坐标为成品像素。正式四档包可直接用 `"belly":[[上,下],[上,下],[上,下],[上,下]]`，缺档的母版用档位键。center 是可选的肚内物件摆放点。不同档必须共用画布和吊点。运行时从日志切水位，禁止按水位另烘 PNG。
