@@ -2,6 +2,7 @@ extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
 
 var rack := Shelf.new()
+var world := preload("res://src/view/screens/scenery.gd").new()
 var pair: Array[Dictionary] = []
 var marks: Array = []
 var info: Dictionary = {}
@@ -11,6 +12,10 @@ var tilt: float
 
 func reset_page() -> void:
 	rack.setup(view)
+	if view.phase in ["event","map","rack","wild"]:
+		world.setup(view,motion)
+		if world.progress < 1:
+			set_process(true)
 	info = {}
 	speed = Vector2.ZERO
 	tilt = 0.0
@@ -41,6 +46,8 @@ func point_at(pos: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if world.advance(delta,motion):
+		set_process(true)
 	if held.is_empty() or held.get("card",{}).is_empty() or motion != 2 or keyboard:
 		return
 	var dest: Vector2 = carry_target()
@@ -178,8 +185,10 @@ func paint_overlay() -> void:
 func preview(foe: Dictionary) -> void:
 	slab(Rect2(168,193,1590,677),PAPER,-9)
 	var name_text: String = str(foe.get("name",""))
-	words(Rect2(240,225,1415,96),"今晚  "+name_text,56,INK,true)
-	words(Rect2(240,330,1415,65),str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint","")),32)
+	if name_text != "":
+		standing(str(foe.get("who",name_text)),1517,372,165,mood(foe))
+	words(Rect2(240,225,1121,96),"今晚  "+name_text,56,INK,true)
+	words(Rect2(240,325,1137,87),str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint","")),32)
 	var cards: Variant = foe.get("shelf",[])
 	if cards is Dictionary:
 		cards = cards.get("items",[])

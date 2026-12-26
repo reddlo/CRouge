@@ -1,11 +1,15 @@
 extends "res://src/view/screens/workbench.gd"
 
 func paint() -> void:
-	sky(top.sky)
+	world.paint(self,margin,0.36)
+	slab(Rect2(32,102,1203,628),PAPER,-7)
+	slab(Rect2(1259,307,618,426),PAPER,-5)
 	header()
 	var foe: Dictionary = body.foe
-	words(Rect2(54,115,951,90),foe.name,62,INK,true)
-	words(Rect2(52,207,1191,83),foe.origin,29,PLUM,false,0,2)
+	var who: String = foe.get("who",foe.name)
+	standing(who,155,315,202,mood(foe))
+	words(Rect2(282,115,916,90),foe.name,56,INK,true)
+	words(Rect2(282,200,909,110),foe.origin,29,PLUM,false,0,3)
 	if foe.line != "":
 		slab(Rect2(1263,146,614,152),PAPER,-5)
 		words(Rect2(1284,148,570,144),foe.line,28,INK,false,0,3)
