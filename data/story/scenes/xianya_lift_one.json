@@ -39,7 +39,7 @@
   ],
   "choices": [
     {
-      "text": "捎铛舌给响得很",
+      "text": "送铛舌给响得很",
       "need": [
         {
           "belly_empty": 1
@@ -63,7 +63,7 @@
       "later": []
     },
     {
-      "text": "捎那团圆的去板缝",
+      "text": "送那团圆的去板缝",
       "need": [
         {
           "belly_empty": 1

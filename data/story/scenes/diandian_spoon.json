@@ -42,7 +42,7 @@
   ],
   "choices": [
     {
-      "text": "收下，捎给响得很",
+      "text": "收下，送给响得很",
       "need": [
         {
           "belly_empty": 1

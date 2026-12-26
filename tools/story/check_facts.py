@@ -53,6 +53,14 @@ def _dent_names(root):
     return out
 
 
+def _dent_ids(root):
+    if "dent_ids" not in _cache:
+        p = os.path.join(root, "data", "systems", "dents.json")
+        with open(p, encoding="utf-8") as fh:
+            _cache["dent_ids"] = {r["id"] for r in json.load(fh)}
+    return _cache["dent_ids"]
+
+
 def _dicts(node):
     if isinstance(node, dict):
         yield node
@@ -111,6 +119,8 @@ def _tags_dents(s, where, rep, root):
         dent = d.get("dent")
         if isinstance(dent, dict) and dents and dent.get("dent") not in dents:
             rep.errs.append(f"{where}: 凹痕表里没有「{dent.get('dent')}」")
+        elif isinstance(dent, dict) and dent.get("dent") not in _dent_ids(root):
+            rep.errs.append(f"{where}: 强化要按编号引用（名字会改）：「{dent.get('dent')}」")
 
 
 HARD_GAP = re.compile(r"差[一二两三四五六七八九十百千]+(?=[。，！？、…]|$)")

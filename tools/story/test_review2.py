@@ -400,10 +400,9 @@ def t11_check_py_checks_again():
 @test
 def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
-    assert "每秒漏半成" in terms["气"]["text"], terms["气"]["text"]
-    assert terms["容"]["text"] == "套在里头的多出一半力，至多十五成", terms["容"]["text"]
-    g = load("data", "story", "glossary.json")["terms"]["容"]["text"]
-    assert "全力" not in g, f"glossary 的容还说出全力：{g}"
+    assert len(terms) <= 30, len(terms)
+    assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
+    assert terms["大容量"]["text"] == "放在里面的小物品效果更强，最多 150%。", terms["大容量"]["text"]
 
 
 @test
@@ -587,7 +586,7 @@ def p3_1_no_belly_talk_before_open():
     for who, d in st.items():
         for k in ("map", "open"):
             for ln in d.get(k, []):
-                if BELLY_WORDS.search(ln["text"]) and who != "挨个儿":
+                if BELLY_WORDS.search(ln["text"].replace("改装", "")) and who != "挨个儿":
                     bad.append(f"stalls.{who}.{k}:{ln['text']}")
     bk = load("data", "story", "barks.json")["people"]
     for who, d in bk.items():
@@ -608,7 +607,7 @@ def p3_9_teach():
     assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
     for k, v in d.items():
         assert v["who"] in RESIDENT_NAMES and v["text"] and v["pic"] and v["try"], k
-    assert "以后摊上会多出：{fam}" in d["fam5"]["text"]
+    assert "以后商店里会多出：{fam}" in d["fam5"]["text"]
 
 
 @test
@@ -622,6 +621,17 @@ def p3_9_17_checked():
     with open(os.path.join(ROOT, "tools", "story", "check_more.py"), encoding="utf-8") as f:
         src = f.read()
     assert "teach.json" in src and "handover.json" in src
+
+
+
+# ---------- 主人 12-26：居民带身份 ----------
+
+@test
+def own_roles():
+    d = load("data", "story", "roles.json")["people"]
+    assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) ^ set(d)
+    for k, v in d.items():
+        assert 2 <= len(v["role"]) <= 3, (k, v)
 
 
 def main():

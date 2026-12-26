@@ -56,7 +56,7 @@
   ],
   "choices": [
     {
-      "text": "借它一件空肚的敲一晚",
+      "text": "借它一件空物品敲",
       "need": [],
       "now": [
         {
@@ -75,7 +75,7 @@
             {
               "dent": {
                 "who": "$e",
-                "dent": "空响"
+                "dent": "kongxiang"
               }
             }
           ]

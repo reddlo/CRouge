@@ -39,7 +39,7 @@
   ],
   "choices": [
     {
-      "text": "收下那件沉档",
+      "text": "收下那件 4 级物品",
       "need": [
         {
           "free_cell": 1

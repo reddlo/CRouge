@@ -49,7 +49,7 @@
   ],
   "choices": [
     {
-      "text": "把{heavy}给它压一晚",
+      "text": "让{heavy}给它压一晚",
       "need": [],
       "now": [
         {
@@ -71,7 +71,7 @@
             {
               "dent": {
                 "who": "$heavy",
-                "dent": "站住"
+                "dent": "zhanzhu"
               }
             }
           ]
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "text": "拿一块钱搁它背上",
+      "text": "放一个金币在它背上",
       "need": [
         {
           "money": 1

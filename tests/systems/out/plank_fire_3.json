@@ -32,23 +32,23 @@
   "witness": 0
  },
  "shouban": {
-  "hits": 121,
-  "witness": 1
+  "hits": 120,
+  "witness": 0
  },
  "tiaoban": {
   "hits": 169,
   "witness": 0
  },
  "xiangban": {
-  "hits": 124,
+  "hits": 122,
   "witness": 0
  },
  "youban": {
-  "hits": 135,
+  "hits": 134,
   "witness": 0
  },
  "zhuaban": {
-  "hits": 50,
+  "hits": 51,
   "witness": 4
  }
 }

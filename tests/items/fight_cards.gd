@@ -9,7 +9,7 @@ const D := preload("res://src/systems/sys_data.gd")
 const LINES := [60, 80, 100, 120, 140]
 ## 每个动作成了在日志里记成哪几种
 const KINDS := {"fall": ["落"], "fall_as": ["落"], "stash": ["攒"], "dump": ["倒"], "push": ["移", "减"],
-	"goo": ["口"], "pour": ["灌"], "boost_next": ["加"], "nail": ["钉"], "seat": ["加"], "shake": ["*"]}
+	"goo": ["口"], "lid": ["口"], "pour": ["灌"], "boost_next": ["加"], "nail": ["钉"], "seat": ["加"], "shake": ["*"]}
 
 const FOE_PLAIN := [["lengbandeng", 1], ["damenguo", 1], ["gundan", 1], ["menban", 1]]
 const FOE_LIGHT := [["gundan", 0], ["gundan", 0], ["gundan", 0]]
@@ -32,8 +32,17 @@ const CASES := [
 	{"id": "tiehuan", "tier": 3, "nights": 3, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	# 板放平要离上一回歪过两秒才应得上，另加一副随机对局里撞到过的阵容
 	{"id": "yaoyi", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW],
-		"also": [[[["qiangxianlou", 1], ["menqibao", 2], ["@", 0], ["taigang", 0], ["zhenglong", 1]],
-			[["chuancuoxie", 1], ["danzhu", 0], ["zaojiao", 2], ["jianghu", 0], ["tangxitan", 0], ["guntong", 2], ["tiehuan", 0]], 128, 3, 3]]},
+		"also": [[[["modaoshi", 1], ["guochan", 1], ["@", 0], ["dulunche", 1], ["reshuiweng", 1], ["zhutongdaodouzi", 1]],
+			[["banjiadan", 1], ["pingsai", 1], ["dashuipiao", 1], ["poshuipen", 1], ["gunang", 1], ["konglibao", 1]], 120, 2, 2]]},
+	# 离了邻居出不了全力的三件（模拟台「单摆不过两成」之后改的）：外侧空着，里侧挨着会落块的、会攒的
+	{"id": "guntong", "tier": 1, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
+	{"id": "guntong", "tier": 2, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
+	{"id": "biandan", "tier": 1, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
+	{"id": "biandan", "tier": 2, "me": [["gundan", 1], ["@", 0]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
+	{"id": "migang", "tier": 1, "me": [["chouti", 1], ["@", 0], ["tangxitan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW],
+		"also": [[[["chouti", 0], ["@", 0]], FOE_PLAIN], [[["@", 0]], FOE_PLAIN]]},
+	{"id": "migang", "tier": 2, "me": [["chouti", 1], ["@", 0], ["tangxitan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW],
+		"also": [[[["@", 0]], FOE_PLAIN], [[["@", 0]], FOE_SLOW], [[["@", 0]], FOE_GOO]]},
 	{"id": "qiuqian", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 ]
 
@@ -208,7 +217,8 @@ static func _probes(db: Dictionary) -> Array:
 	# 铁环沉档：钉的数随晚数涨
 	var nail := []
 	for nights in [0, 3]:
-		nail.append(_sum(_by_hero(_log_of(db, mid, FOE_SLOW, {"id": "tiehuan", "tier": 3, "nights": nights}, 120), "钉")))
+		var nails := _by_hero(_log_of(db, mid, FOE_SLOW, {"id": "tiehuan", "tier": 3, "nights": nights}, 120), "钉")
+		nail.append(int(nails[0]["n"]) if nails.size() > 0 else 0)   # 头一次钉：后面几次跟着局面走，不好比
 	if nail[1] <= nail[0]:
 		bad.append("铁环沉档捎了三晚钉的 %d 不比没捎的 %d 多" % [nail[1], nail[0]])
 	# 抽屉：我这边套着的越多攒得越多
