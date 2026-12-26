@@ -17,7 +17,7 @@ var tilt: float
 
 func reset_page() -> void:
 	changes.reset(view,preview_action)
-	rack.setup(view,changes)
+	rack.setup(view)
 	if view.phase in ["event","map","rack","wild","pick","plank","shop"]:
 		world.setup(view,motion)
 		if world.progress < 1:
@@ -257,7 +257,7 @@ func preview(foe: Dictionary) -> void:
 	if cards.is_empty():
 		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
 	else:
-		row(Live.row(cards,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(322,423,1276,242))
+		row(Live.row(cards,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(322,423,1276,242))
 	button("back",Rect2(774,911,371,88),"回去",{},true)
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
@@ -392,6 +392,8 @@ func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
 	var result: Dictionary = changes.request(action)
 	if result.is_empty():
 		return
+	if action["do"] == "merge":
+		card = Live.recipient(result,card,zone(focus_id).card)
 	changes.select(result,card,action)
 	var pair_view: Array[Dictionary] = changes.cards_for(card,rack.owners,rack.shelf.get("planks",[]))
 	var dest: Dictionary = zone(focus_id).get("action",{})
@@ -412,12 +414,13 @@ func compare_panel() -> void:
 	var merging: bool = overlay == "merge"
 	var action: Dictionary = pair_action()
 	var verb: String = "合起来" if merging else "套进去"
-	var label: String = "%s 和 %s 合一档？" % [pair[0].name,pair[1].name] if merging else "把%s套进%s？" % [pair[0].name,pair[1].name]
-	if merging and pair[0].id != pair[1].id:
-		label = "把%s合给%s，留下%s？" % [pair[1].name,pair[0].name,pair[0].name]
-	words(Rect2(113,73,1675,96),label,49,INK,true,1)
 	var answer: Dictionary = changes.request(action)
-	var host: Dictionary = pair[0] if merging else pair[1]
+	var host: Dictionary = Live.recipient(answer,pair[0],pair[1]) if merging else pair[1]
+	var label: String = "把%s套进%s？" % [pair[0].name,pair[1].name]
+	if merging:
+		var where: String = "第 %d 格" % int(host.cell) if int(host.cell) > 0 else "背囊"
+		label = "%s和%s合一档，%s留在%s？" % [pair[0].name,pair[1].name,host.name,where]
+	words(Rect2(113,73,1675,96),label,49,INK,true,1)
 	changes.select(answer,host,action)
 	var why: String = "" if answer.get("ok",true) else str(answer.error)
 	if answer.is_empty():

@@ -123,16 +123,21 @@ func exercise(id: String) -> void:
 	if id != "parcel":
 		verify(page.get("changes").results.values().has(preview),id+" 画面没有拿到同一份预览")
 		if action["do"] in ["merge","nest","swap_part"]:
-			check_recipient(page,action)
+			check_recipient(page,action,after)
 		await capture(id)
 	await click_zone(r.commit)
 	await verify_result(id,action,expected,snapshot)
 	print("MAIN ",id," ",action," ",before.money," → ",expected.state.money," ",expected.error)
 
-func check_recipient(page: Screen, action: Dictionary) -> void:
+func check_recipient(page: Screen, action: Dictionary, after: Dictionary) -> void:
 	var uid: int = int(action.get("a",action.get("into",action.get("uid",0))))
 	var host: Dictionary = RunShelf.get_item(game.state,uid)
 	var choices: Array = page.get("changes").shown
+	if action["do"] == "merge":
+		host = after.shelf.items[0] if not after.shelf.items.is_empty() else after.bag.items[0]
+		verify(not choices.is_empty() and choices[0].get("after") != null,"只显示了被取下的件")
+		if not choices.is_empty() and choices[0].get("where") == "bag":
+			verify(choices[0].after.lines == host.lines,"背囊合档数与实际卡片不符")
 	verify(not choices.is_empty() and choices[0].id == host.id and choices[0].cell == host.cell,
 		"没有先显示接收件 "+str(action))
 
@@ -175,6 +180,11 @@ func verify_result(id: String, action: Dictionary, expected: Dictionary, snapsho
 		var old: Array = snapshot.before.shelf
 		verify(old[0].id != old[1].id and game.shown.shelf.items.size() == 1,"并脚异名合并失败")
 		verify(old[0].id == game.shown.shelf.items[0].id,"并脚没有留下先拿起的物品")
+	if id in ["merge-shelf","merge-reverse","jia-shelf"]:
+		verify(game.shown.shelf.items.size() == 1 and game.shown.bag.items.is_empty(),"有一件在架上，合成件却放进背囊")
+		verify(game.shown.shelf.items[0].uid == snapshot.before.shelf[0].uid,"架上留错一件")
+	if id == "merge-bag":
+		verify(game.shown.bag.items.size() == 1 and game.shown.shelf.items.is_empty(),"背囊合档放错地方")
 	if id in ["star","jia"]:
 		var star: Dictionary = game.shown.shelf.items[0].star
 		verify(star.on and int(star.tier) == int(game.shown.shelf.items[0].tier),"没有真正升到★档")
@@ -206,6 +216,8 @@ func check_cards(id: String, before: Array, after: Array, changes: Array) -> voi
 	var fresh: Dictionary = indexed(after)
 	var seen: Dictionary = {}
 	for row: Dictionary in changes:
+		if row.get("where") == "bag":
+			continue
 		var key: String = str([row.cell,row.id,row.plank])
 		verify(row.now == old.get(key) and row.after == fresh.get(key),id+" 变化数值与卡面不一致 "+key)
 		verify(row.now != row.after and not seen.has(key),id+" 多报变化 "+key)

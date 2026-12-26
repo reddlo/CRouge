@@ -87,12 +87,15 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	for command: String in Samples.actions(n):
-		var id: String = command.trim_prefix("@")
+		var id: String = command.trim_prefix("@").trim_prefix("~")
 		if page.zone(id).is_empty():
 			print(n," 缺少 ",id)
 			return 1
 		page.point_at(page.zone(id).rect.get_center())
-		if not command.begins_with("@"):
+		if command.begins_with("~"):
+			page.click(true)
+			page.point_at(page.pointer+Vector2(17,0))
+		elif not command.begins_with("@"):
 			page.click(true)
 			page.click(false)
 		await process_frame
@@ -124,15 +127,7 @@ func inspect_layout(n: String, page: Screen) -> int:
 			bad += 1
 		ids[z.id] = true
 	if page.get("peek") != null and page.get("peek").visible:
-		var note: Variant = page.get("peek")
-		labels.append_array(note.audit)
-		if note.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-			print(n," 说明栏接收指针")
-			bad += 1
-		for z: Dictionary in page.zones:
-			if note.panel.intersects(z.rect):
-				print(n," 说明栏挡住 ",z.id," ",note.panel," ",z.rect)
-				bad += 1
+		bad += inspect_reading(n,page,labels)
 	if page.front.visible:
 		labels.append_array(page.front.audit)
 	if page.plate.visible:
@@ -154,4 +149,17 @@ func inspect_layout(n: String, page: Screen) -> int:
 			if (a.layer == b.layer or a.layer == 4) and a.rect.intersects(b.rect):
 				print(n," 重叠 ",a.text," / ",b.text)
 				bad += 1
+	return bad
+
+func inspect_reading(n: String, page: Screen, labels: Array[Dictionary]) -> int:
+	var bad: int = 0
+	var note: Variant = page.get("peek")
+	labels.append_array(note.audit)
+	if note.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		print(n," 说明栏接收指针")
+		bad += 1
+	for z: Dictionary in page.zones:
+		if note.panel.intersects(z.rect):
+			print(n," 说明栏挡住 ",z.id," ",note.panel," ",z.rect)
+			bad += 1
 	return bad

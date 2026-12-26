@@ -102,7 +102,7 @@ func draw_title(r: Rect2, card: Dictionary, heading: String, meta: String) -> vo
 	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-87-h)
 	if art.size.y > 95:
 		slab(art,PAPER,-2)
-		item(card,art.grow(-7))
+		common.place(card,art.grow(-7),layer,"card")
 	var top: float = r.end.y-h-69 if art.size.y > 95 else r.get_center().y-(h+66)*0.5
 	words(Rect2(x+8,top,r.size.x-15,66),heading,34,PAPER,true,1)
 	words(Rect2(x+6,top+65,r.size.x-13,h),meta,25,PAPER,false,1,2)

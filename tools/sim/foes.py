@@ -317,7 +317,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("cmd", choices=("make", "check", "repair"))
     parser.add_argument("--days", default="1,2,3,4,5,6,7,8")
-    parser.add_argument("--procs", type=int, default=8)
+    parser.add_argument("--procs", type=int, default=5)
     args = parser.parse_args()
     days = [int(x) for x in args.days.split(",")]
     if args.cmd == "repair":

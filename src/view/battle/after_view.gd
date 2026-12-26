@@ -28,6 +28,7 @@ var _hover: int = -1
 var _ready_data: bool = false
 var _external: bool = false
 var _origin := Vector2.ZERO
+var _overlay_open := false
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
@@ -44,6 +45,7 @@ func _place() -> void:
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, result: Dictionary,
 		opts: Dictionary = {}) -> bool:
+	_overlay_open = false
 	_close_preview()
 	if is_instance_valid(preview):
 		preview.free()
@@ -60,6 +62,11 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, resu
 	_row = ""
 	queue_redraw()
 	return true
+
+func set_overlay_open(open: bool) -> void:
+	_overlay_open = open
+	if is_instance_valid(preview):
+		preview.set_overlay_open(open)
 
 func jump_to(i: int, replay_action: bool = false) -> void:
 	if i < 0 or i >= analysis.game.score.events.size():
@@ -187,7 +194,7 @@ func _buttons() -> void:
 			Cut.PAPER if _hover == 2 else Cut.INK)
 
 func _gui_input(event: InputEvent) -> void:
-	if not _ready_data or (is_instance_valid(preview) and preview.visible):
+	if _overlay_open or not _ready_data or (is_instance_valid(preview) and preview.visible):
 		return
 	if event is InputEventMouseMotion:
 		_hover_at(event.position-_origin)
@@ -239,7 +246,7 @@ func _press(p: Vector2) -> void:
 		leave_requested.emit()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not _ready_data or (is_instance_valid(preview) and preview.visible):
+	if _overlay_open or not is_visible_in_tree() or not _ready_data or (is_instance_valid(preview) and preview.visible):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
