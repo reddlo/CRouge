@@ -9,11 +9,12 @@ from .rules import GS, RD, SQ
 
 class Ev:
     """一件「发生了的事」，别的物品可能会响应它。"""
-    __slots__ = ("kind", "side", "unit", "pile", "n", "id", "actor")
+    __slots__ = ("kind", "side", "unit", "pile", "n", "id", "actor", "segs")
 
-    def __init__(self, kind, side, n=0, unit=None, pile=None, id=-1, actor=-1):
+    def __init__(self, kind, side, n=0, unit=None, pile=None, id=-1, actor=-1, segs=()):
         self.kind, self.side, self.n = kind, side, n
         self.unit, self.pile, self.id, self.actor = unit, pile, id, actor
+        self.segs = segs                       # 落块：落到了哪几段
 
 
 def per_value(b, u, act, ev):
@@ -81,6 +82,8 @@ def land_segs(b, u, act):
     seg = act.get("seg")
     if seg == "ends":                          # 两头各一半，余数给近段
         return (0, 2)
+    if seg == "inward":                        # 开口那段往里一段（近段就是近段）
+        return (max(0, u.segs[0] - 1),)
     if seg == "tower" or (u.tower and seg in (None, "here")):
         top = tower_seg(b, u.side)
         return (top,) if top is not None else u.segs
@@ -91,18 +94,40 @@ def land_segs(b, u, act):
 
 
 def act_fall(b, u, act, ev, pct):
-    n = amount(b, u, act, ev, pct)
     own = not b.borrowed                       # 套着的、照做的不吃加值，也不算「上一次自己落的」
-    if own and u.fresh:                        # 加值一下只吃一回，给第一个落块动作（§4）
-        n += u.flat_all + u.flat_next
-        u.flat_next = 0
-        u.fresh = False
-    belly, plank = u.scale_w
-    weight = n * (100 + u.pct) * belly * plank // 1_000_000
+    n = amount(b, u, act, ev, pct)
+    if own and u.fixed and u.fixed_w:          # 照旧：头一块多重以后都这么重
+        weight = u.fixed_w
+    else:
+        if own and u.fresh:                    # 加值一下只吃一回，给第一个落块动作（§4）
+            n += u.flat_all + u.flat_next
+            u.flat_next = 0
+            u.fresh = False
+        pct_sum = max(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+        belly, plank = u.scale_w
+        weight = n * (100 + pct_sum) * belly * plank // 1_000_000
+        if own and u.fixed and weight > 0:
+            u.fixed_w = weight
+    if own:
+        u.falls += 1
     shape = act.get("shape", SQ)
-    b.land(u, shape, weight, land_segs(b, u, act))
+    if own and b.ringing is u:                 # 只管接满时自己的主效果
+        if u.dry and u.rings <= u.dry:
+            return b.miss(u, "空响")
+        if u.owe_out or (u.owe and u.rings <= u.owe):
+            u.owed += weight
+            u.owe_shape = shape
+            return b.miss(u, "先欠着")
+        if u.owe and u.owed:
+            weight, u.owed = weight + u.owed, 0
+    segs = land_segs(b, u, act)
+    if own and u.shape_heavy:                  # 并进落点那段最重的一堆
+        got = b.board.heaviest(u.side, (segs[0],), targets.SOLID)
+        shape = got[1] if got else shape
+    b.land(u, shape, weight, segs)
     if own and weight > 0:
         u.last_fall = (shape, weight)
+    return None
 
 
 def act_grow(b, u, act, ev, pct):

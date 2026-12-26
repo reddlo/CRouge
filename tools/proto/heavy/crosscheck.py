@@ -46,6 +46,8 @@ PLANKS = [
                                                          "share": 100}]}]},
     {"id": "t_hukou", "name": "糊口板", "cells": 1, "secs": 6, "rain": "none", "tags": "",
      "abil": [{"on": "flat", "max": 2, "do": [{"a": "goo", "who": "opp_fast1", "share": 100}]}]},
+    {"id": "t_luoduan", "name": "落段板", "cells": 1, "secs": 5, "rain": "none", "tags": "",
+     "abil": [{"on": "seg_fall", "do": [{"a": "nail", "pile": {"side": "own", "seg": "here"}, "share": 100}]}]},
     {"id": "t_huiban", "name": "回板", "cells": 1, "secs": 5, "rain": "none", "tags": "",
      "abil": [{"on": "cross_in", "do": [{"a": "grow", "share": 60}, {"a": "nail", "pile": "ev", "share": 40}]}]},
 ]
@@ -91,6 +93,9 @@ SYNTH = [
                                    {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
     _syn("s_hand_pull", "收账", 4, [{"on": "full", "do": [{"a": "hand", "who": "sides", "pull": 1, "share": 100},
                                                         {"a": "puff", "seg": "tip"}]}]),
+    _syn("s_inward", "往里落", 3, [{"on": "full", "do": [{"a": "fall", "shape": "方", "seg": "inward", "share": 100}]}]),
+    _syn("s_seg_fall", "听段", 5, [{"on": "seg_fall", "do": [{"a": "fall", "shape": "软", "share": 40}]},
+                                  {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]}]),
     _syn("s_shake", "摇篮", 4, [{"on": "full", "do": [{"a": "shake", "who": "sides", "v": 60}]},
                                {"on": "break_opp", "do": [{"a": "shake", "who": "self", "v": 40}]}], cells=2),
 ]
@@ -132,6 +137,11 @@ def _spice_item(rng, placed, catalog, ids):
                      ("ctx", lambda: {"nights": rng.randrange(5), "delivered": rng.randrange(4)})):
         if rng.random() < 0.08:
             extra[key] = gen()
+    for key, values in SWITCHES.items():
+        if rng.random() < 0.05:
+            extra[key] = rng.choice(values)
+            if key == "owe_until":
+                extra["owe"] = 1
     return {**placed, **extra}
 
 
@@ -151,7 +161,13 @@ def _spice_side(rng, side, catalog, ids):
     return side
 
 
-SWITCHES = ()                               # 第 19 节以后加的开关，_spice_item 会随机拨
+# 功能系统的开关（第 19 节），_spice_item 随机拨
+SWITCHES = {
+    "dry": (1, 2), "owe": (1, 2), "owe_until": ("out",), "leak_in": (20, 50), "quiet": (True,), "mute": (True,),
+    "aloof": ("out", "both"), "bridge": (True,), "backflow": (True,), "free_call": (5, 10), "pass_water": (True,),
+    "no_leak": (True,), "guard_seg": (True,), "guard": (20, "always"), "fixed_weight": (True,),
+    "shape_heavy": (True,), "fade": (10, 25),
+}
 
 
 def features(item):
@@ -260,6 +276,9 @@ def build(n, seed):
         for it in a["items"] + b["items"]:
             for f in feats.get(it["id"], ()):
                 seen[f] = seen.get(f, 0) + 1
+            for key in SWITCHES:
+                if key in it:
+                    seen["sw:" + key] = seen.get("sw:" + key, 0) + 1
         r = fight(a, b, opts)
         for ev in r.events:
             x = ev.get("x") or {}
@@ -272,6 +291,7 @@ def build(n, seed):
                    encoding="utf-8")
     print("日志里各种「加」「移」「到头」「没成」出现几次：" + " ".join(
         f"{k}×{v}" for k, v in sorted(fired.items()) if k.split(":")[0] in ("加", "移", "到头", "没成", "倒", "减")))
+    every = every + ["sw:" + k for k in SWITCHES]
     thin = [f"{f}×{seen.get(f, 0)}" for f in every if seen.get(f, 0) < MIN_COVER]
     print(f"零件 {len(every)} 种，每种至少出场 {MIN_COVER} 场" + ("" if not thin else f"；不够的：{' '.join(thin)}"))
     kinds = sum(1 for c in cases if any(p.get("def") for s in (c["me"], c["foe"]) for p in s["items"]))

@@ -21,7 +21,7 @@ enum { E_START, E_TICK2, E_FALL, E_WET, E_SPILL, E_WASTE, E_ROLL, E_CROSS, E_SIN
 	E_TURN, E_TILT, E_CALL, E_GOO, E_LID, E_UNLID, E_POP, E_RISE, E_BLOCK, E_DUMP, E_RING, E_STASH, E_BREAK, E_COUNT }
 
 # 触发的「是不是说我」
-enum { T_ALL, T_SELF, T_NB_IN, T_NB_OUT, T_NB_SIDE, T_FRONT, T_OWN, T_OPP, T_LOW, T_HIGH, T_FLAT }
+enum { T_ALL, T_SELF, T_NB_IN, T_NB_OUT, T_NB_SIDE, T_FRONT, T_OWN, T_OPP, T_LOW, T_HIGH, T_FLAT, T_SEG }
 
 ## 触发名 → [事件种类, 判定]
 const TRIGGERS := {
@@ -42,6 +42,7 @@ const TRIGGERS := {
 	"dump_own": [E_DUMP, T_OWN],
 	"stash_side": [E_STASH, T_NB_SIDE], "in_ring": [E_RING, T_NB_IN],
 	"break_me": [E_BREAK, T_OWN], "break_opp": [E_BREAK, T_OPP],
+	"seg_fall": [E_FALL, T_SEG],
 }
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
@@ -172,6 +173,33 @@ class Unit:
 	var pass_water: bool = false  # 一滴不装，原样往外走，这一步不漏
 	var lid_rain: bool = false    # 盖着照样接雨（只是不响）
 	var seat := PackedInt32Array()  # 借座：下一块从这几段落，用一次就没
+	# 功能系统的开关（凹痕、托付、毛病由 Assemble 写进阵容）
+	var dry: int = 0              # 头 n 次响是空响
+	var owe: int = 0              # 头 n 次响的落块赊着
+	var owe_out: bool = false     # 赊到外侧邻居下一次落块
+	var owed: int = 0
+	var owe_shape: int = 0
+	var leak_in: int = 0          # 每次落块其中百分之几挪到往里一段
+	var quiet: bool = false       # 对面挑最快、最满、最靠外的时跳过它
+	var mute: bool = false        # 它的落块不惊动邻居和正对面
+	var aloof: String = ""        # out 和外侧那件不算挨着；both 谁都不挨
+	var bridge: bool = false      # 它两边那两件互相算挨着
+	var free_call: int = 0        # 这边头一回计数从这么多拍起
+	var guard_seg: bool = false   # 占座：对面送过来的块进不了它这段
+	var guard: int = 0            # 它落下的块这么多拍内对面碰不到
+	var fixed: bool = false       # 头一块多重，以后每块都这么重
+	var fixed_w: int = 0
+	var shape_heavy: bool = false # 落块形状跟落点那段最重的一堆
+	var fade: int = 0             # 第 k 次落块百分比再减 fade × k，至多减到 −60
+	var falls: int = 0
+	var nb_in_x: Array = []       # 「两边算挨着」多出来的邻居
+	var nb_out_x: Array = []
+
+	func is_in(x: Unit) -> bool:
+		return x != null and (x == nb_in or x in nb_in_x)
+
+	func is_out(x: Unit) -> bool:
+		return x != null and (x == nb_out or x in nb_out_x)
 
 	func rate(cap_rate: int) -> int:
 		if lid_until and not lid_rain:
@@ -192,6 +220,7 @@ class Ev:
 	var pile: int
 	var id: int
 	var actor: int
+	var segs: PackedInt32Array   # 落块：落到了哪几段
 
 	func _init(k: int, s: int, nn: int = 0, u: Unit = null, p: int = -1, i: int = -1, a: int = -1) -> void:
 		kind = k
