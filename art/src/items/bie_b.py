@@ -1,6 +1,6 @@
 """憋。闩、扎、塞、扣。"""
 
-from details_b import brick, dot
+from details_b import brick, dot, eye
 from carve import item
 from parts import BALL, CAP, DOME, GOO, LATCH, LIP, TENON
 from press import P, U, V, p, put
@@ -191,10 +191,9 @@ dagetan = item(
     (338, 340), (487, 376), 681,
     p("M245 435L187 298L751 258L761 337L700 421Z")
     + p("M270 251L138 110L202 55L396 214Z")
-    + put(BALL, 555, 142, 1.16) + put(BALL, 763, 178, .57) + put(BALL, 880, 71, .46),
+    + eye(555, 142, 85, 83, 29) + eye(763, 178, 49, 47, 21) + eye(880, 71, 37, 36, 15),
     ((194, 96, 46, 132, 16), (241, 116, 41, 68, 8)),
-    put(LIP + LATCH, 487, 367, 1.22, -5) + put(DOME, 512, 925, 1.18)
-    + p("M200 306L707 274L740 321L221 352Z", U),
+    p("M200 306L707 274L740 321L221 352Z", U),
 )
 
 ART = (zhakoudai, nifeng, zhutongdaodouzi, menhulu, yagangshi, musuo, budou,
