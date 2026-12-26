@@ -43,7 +43,10 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
-	if handle != "":
+	if int(s["run_no"]) < int(RunRules.FROM_RUN["handle"]):
+		s["handle"] = "plain"  # 弯法、难度阶第三局起才给挑
+		s["rank"] = 0
+	if str(s["handle"]) != "":
 		_begin(s)
 	return s
 
@@ -123,7 +126,7 @@ static func start_day(s: Dictionary) -> void:
 	_morning(s)
 	RunShelf.refit(s)
 	s["tonight"] = RunFoes.tonight(s)
-	if RunRules.unlocked(s, "plank") and RunEconomy.e("plank_days").has(int(s["day"])):
+	if RunRules.plank_morning(s):
 		RunAct.enter_plank(s)
 		return
 	enter_map(s)

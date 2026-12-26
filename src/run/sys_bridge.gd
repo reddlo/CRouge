@@ -27,7 +27,7 @@ static func first_run(state: Dictionary) -> bool:
 
 
 static func unlocked(state: Dictionary, what: String) -> bool:
-	return SysOps.unlocked(what, int(state.get("day", 1)), first_run(state))
+	return RunRules.teach_open(state, what)
 
 
 ## 用功能系统返回的新物品换掉手里同 uid 的那件（架上或背囊）。

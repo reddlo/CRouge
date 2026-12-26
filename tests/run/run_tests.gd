@@ -52,11 +52,12 @@ func t_new_run() -> void:
 	ok(int(s["day"]) == 1 and int(s["step"]) == 1, "第一天第一步")
 	ok(s["fams"].size() == 4, "开四族")
 	ok(s["shelf"].size() == 1 and str(s["shelf"][0]["id"]) == "gundan", "架上一件滚蛋")
-	var h := RunFlow.new_run(5, "", 0, {})
+	var h := RunFlow.new_run(5, "", 0, {"runs": 2})
 	ok(str(h["phase"]) == "handle", "不给提法先停在选提法")
 	var r := RunFlow.act(h, {"do": "choose", "i": 0})
 	ok(r["ok"] and str(r["state"]["phase"]) == "map", "选直把开局")
 	var r2 := RunFlow.act(h, {"do": "choose", "i": 5})
+	ok(str(RunFlow.new_run(5, "", 0, {})["phase"]) == "map", "头两局不给挑弯法，直接开局")
 	ok(not r2["ok"] and str(r2["error"]).begins_with("还没解锁"), "没解锁的提法选不了")
 
 
@@ -129,7 +130,7 @@ func t_merge() -> void:
 
 func t_nest() -> void:
 	var s := fresh()
-	s["day"] = 3
+	s["day"] = 5
 	var big := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, big)
 	var r := RunFlow.act(s, {"do": "nest", "uid": 1, "into": int(big["uid"])})

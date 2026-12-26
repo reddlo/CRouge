@@ -81,7 +81,8 @@ static func owned_names(state: Dictionary) -> Array:
 
 ## 摊上 n 件货。手里有的名字权重乘 twin_weight；连续 twin_pity 个摊子没见到同名件，这次必有一件。
 static func roll_goods(state: Dictionary, n: int, only_fam: String = "") -> Array:
-	var pool := ids(state)
+	var pool := ids(state).filter(func(i): return RunRules.shape_ok(state, i))
+	n = mini(n, pool.size())
 	if only_fam != "":
 		var narrowed: Array = pool.filter(func(i): return str(RunData.item(i).get("fam", "")) == only_fam)
 		if narrowed.size() >= n:
@@ -125,7 +126,7 @@ static func _pity(state: Dictionary, goods: Array, owned: Array, twin_seen: bool
 
 ## 小板的战利品：从池里抽一件，档次比摊上高一点。
 static func roll_loot(state: Dictionary, fam: String) -> Dictionary:
-	var pool := ids(state)
+	var pool := ids(state).filter(func(i): return RunRules.shape_ok(state, i))
 	var narrowed: Array = pool.filter(func(i): return str(RunData.item(i).get("fam", "")) == fam)
 	if not narrowed.is_empty() and RunRng.chance(state, "loot", 60):
 		pool = narrowed
