@@ -406,7 +406,7 @@ func expand(lv0: int) -> void:
 		if not _can_do(u, li.ab, ev):
 			continue
 		var again: bool = took.get(u) == ev
-		var stop := ("被封住了" if u.lid_until else "") if again else _stopped(u, ev, lv)
+		var stop := ("被封住了" if u.lid_until and ev.kind != T.E_START else "") if again else _stopped(u, ev, lv)
 		if stop != "":
 			add_ev("没成" if stop == "被封住了" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
 			continue
@@ -427,8 +427,9 @@ func expand(lv0: int) -> void:
 
 
 ## 本来该响应，却被哪条上限拦住了。空串表示没拦。
+## 开场那一下不看封住：两边的开场口同一拍做，不能因为哪边先算就被对面封掉（左右对调要一样）。
 func _stopped(u: T.Unit, ev: T.Ev, lv: int) -> String:
-	if u.lid_until:
+	if u.lid_until and ev.kind != T.E_START:
 		return "被封住了"
 	if lv > chain_max:
 		return "三层"

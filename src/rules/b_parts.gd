@@ -174,10 +174,9 @@ func act_trait(u: T.Unit, act: Dictionary) -> void:
 			gas_keep[u.side] = true
 		"fish_any":
 			fish_any[u.side] = true
-		"lid_rain":
-			for x in units[u.side]:
-				x.lid_rain = true
-				x.rerate(rate_cap)
+		"lid_rain":                                # 只管自己（第三轮审查 19）
+			u.lid_rain = true
+			u.rerate(rate_cap)
 		"no_leak":
 			u.no_leak = true
 		"backflow":

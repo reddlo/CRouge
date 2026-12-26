@@ -474,9 +474,13 @@ def _lever_segs(b, u, name, side):
     """臂动在哪一段：自己开口那段、指定段，或那一边最重一堆所在的段。"""
     if name == "here":
         return u.segs
-    if name == "heavy":
-        p = targets.pile(b, u, {"side": "own" if side == u.side else "opp"})
-        return (p[1],) if p else ()
+    if name == "heavy":                        # 整段总重最重的那一段（第三轮审查 23）；平手取靠里
+        best, top = None, 0
+        for seg in range(3):
+            total = sum(b.board.w[side][seg][sh] for sh in targets.SOLID)
+            if total > top:
+                best, top = seg, total
+        return (best,) if best is not None else ()
     return SEG_MODE[name]
 
 
@@ -554,18 +558,15 @@ def act_fish(b, u, act, ev, pct):
     return None
 
 
-SIDE_TRAITS = ("gas_keep", "fish_any", "lid_rain")
+SIDE_TRAITS = ("gas_keep", "fish_any")
 
 
 def act_trait(b, u, act, ev, pct):
     k = act["k"]
     if k in SIDE_TRAITS:
         b.flags[u.side].add(k)
-        if k == "lid_rain":
-            for x in b.units[u.side]:
-                x.lid_rain = True
     else:
-        setattr(u, k, True)                    # no_leak、backflow、sieve
+        setattr(u, k, True)                    # no_leak、backflow、sieve、lid_rain（只管自己，第三轮审查 19）
     b.note("加", u, u.ref, 0, how="性子", tag=k)
 
 
