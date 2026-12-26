@@ -36,10 +36,25 @@ static func draw(c: Control, f: Frame) -> void:
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
 			Blocks.nail(c,p,1.3, -5*f.phase*f.power)
+			_popped(c,f,int(e.n))
 		"姿态": _threshold(c,f)
 		"潮":
 			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
 	_notices(c,f)
+
+## 每崩一根，板下正中报一次还剩几根；崩光那一下是大字「钉子崩光了」加一圈碎木。
+static func _popped(c: Control, f: Frame, left: int) -> void:
+	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
+	if left > 0:
+		Cut.slab(c,Rect2(at-Vector2(110,40),Vector2(220,80)),Cut.INK)
+		Cut.text(c,"还剩 %d 根" % left,Rect2(at-Vector2(106,40),Vector2(212,80)),Cut.px(40),Cut.PAPER,true)
+		return
+	for i: int in 7:
+		var d := Vector2.UP.rotated(-1.4+i*0.47)
+		var u := f.phase
+		Cut.cut(c,at+d*(60+u*150),at+d*(110+u*170),16*(1.05-u),Cut.ORANGE)
+	Cut.slab(c,Rect2(at-Vector2(230,56),Vector2(460,112)),Cut.ORANGE)
+	Cut.text(c,"钉子崩光了",Rect2(at-Vector2(226,56),Vector2(452,112)),Cut.px(64),Cut.INK,true)
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
