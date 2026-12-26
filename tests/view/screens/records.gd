@@ -52,7 +52,11 @@ static func buy_second(s: Dictionary, id: String) -> Dictionary:
 	return {}
 
 static func travel(id: String) -> Dictionary:
-	for seed_value: int in [{"full":15,"lay":1,"parcel":11}[id]]:
+	var seeds: Array = range(1,51)
+	var first: int = {"full":34,"lay":1,"parcel":11}[id]
+	seeds.erase(first)
+	seeds.push_front(first)
+	for seed_value: int in seeds:
 		history = []
 		var s: Dictionary = RunFlow.new_run(seed_value,"plain",0,{"runs":5})
 		for step: int in 110:
