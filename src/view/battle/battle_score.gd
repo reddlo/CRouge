@@ -119,6 +119,8 @@ func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		_spans[i] = lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), strength)
+		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:
+			_spans[i] = lerpf(0.21,0.54,strength)
 	# 一声包含鼓起与其直接引发的各段动作。独响与短动作要给足 0.35 秒。
 	for i: int in steps:
 		if events[i].k != "响":
@@ -141,6 +143,9 @@ func _arrange(strength: float, borrow: bool) -> float:
 			var due := ticks[row] * 0.1
 			if row and not borrow:
 				due = _clock[row-1] + (ticks[row] - ticks[row-1]) * 0.1
+			if row:
+				# 上一拍末尾可能还有不占时长的「压」「水」。留出换拍间隔，避免跳到它时越过下一拍。
+				cursor += minf(0.055,(ticks[row]-ticks[row-1])*0.02) * (0.45 + strength)
 			cursor = maxf(cursor, due)
 			_clock[row] = cursor
 		starts[i] = cursor
@@ -148,6 +153,7 @@ func _arrange(strength: float, borrow: bool) -> float:
 		var offset := 0.0
 		match e.k:
 			"落": offset = FALL
+			"减": offset = span * 0.68
 			"移", "变", "灌", "溢", "抽", "口", "加", "钉": offset = span * 0.78
 		hits[i] = cursor + offset
 		cursor += span
@@ -173,8 +179,7 @@ func tick_at(sec: float) -> float:
 	return lerpf(ticks[row], ticks[row+1], fraction)
 
 func _advance_at(row: int) -> float:
-	var stop := ends[_rows[row+1]-1]
-	return minf(stop,_clock[row+1]-0.0001)
+	return ends[_rows[row+1]-1]
 
 func time_for_tick(tick: float) -> float:
 	if tick <= 0:

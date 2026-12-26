@@ -54,7 +54,7 @@ static func piles(c: CanvasItem, f: Frame) -> void:
 			rect = Rect2(rect.position + rect.size * Vector2(0.5,1) * (1-scale), rect.size * scale)
 		var at := f.board(rect.get_center())
 		var variant := int(key[2]) + int(key[0]) + (1 if weight > 100 else 0)
-		var impact: bool = f.kind == "落" and f.event.o == key and f.age("落") < 0.09
+		var impact: bool = f.kind == "落" and f.event.o == key and f.game.cursor == f.index and f.age("落") < 0.09
 		var pattern := bool(f.game.options.get("patterns",false))
 		stamp(c, key[4], at, rect.size, variant, angle, impact, pattern)
 		if int(f.state.pins.get(key,0)) > 0:

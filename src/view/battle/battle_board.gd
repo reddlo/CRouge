@@ -16,6 +16,26 @@ static func draw(c: Control, f: Frame, margin: float) -> void:
 	_sea(c, f, margin)
 	_rack(c, f)
 	_hardware(c, f)
+	_leverage(c, f)
+
+static func _leverage(c: Control, f: Frame) -> void:
+	var focus := f.hover
+	if f.kind in ["落","移","减"]:
+		focus = str(f.event.o)
+	elif f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
+		focus = str(f.previous("减").o)
+	if not f.alt and not focus.contains("/"):
+		return
+	for side: int in 2:
+		for seg: int in range(1,4):
+			var key := "%d/%d/" % [side,seg]
+			if not f.alt and not focus.begins_with(key):
+				continue
+			var p := f.board(Vector2(Frame.segment(key),55))
+			c.draw_set_transform(p,f.angle)
+			Cut.slab(c,Rect2(-55,-29,110,58),Cut.INK,1)
+			Cut.text(c,"×%d" % f.game.arm_at(key),Rect2(-54,-30,108,60),Cut.px(35),Cut.PAPER,true)
+	c.draw_set_transform(Vector2.ZERO)
 
 static func _rack(c: Control, f: Frame) -> void:
 	for side: int in 2:
@@ -92,9 +112,9 @@ static func _hardware(c: Control, f: Frame) -> void:
 		var pos := f.board(Vector2(Frame.segment(key),101))
 		c.draw_set_transform(pos,f.angle)
 		var color := Cut.ME if key.ends_with("1") else Cut.FOE
-		Cut.poly(c,[-85,0,83,-6,76,40,-76,42],color)
+		Cut.poly(c,[-95,0,95,-6,88,43,-86,43],color)
 		var label := "%s臂 %.1f秒" % ["+" if key.ends_with("1") else "−",maxf(0,lever.until-f.tick)/10]
-		Cut.text(c,label,Rect2(-76,0,152,40), Cut.px(),Cut.PAPER,true)
+		Cut.text(c,label,Rect2(-85,0,170,40), Cut.px(),Cut.PAPER,true)
 		c.draw_set_transform(Vector2.ZERO)
 
 static func _sea(c: Control, f: Frame, margin: float) -> void:
@@ -106,6 +126,6 @@ static func _sea(c: Control, f: Frame, margin: float) -> void:
 		var q := Vector2(x, y+18+(i%2)*12)
 		Cut.cut(c,q,q+Vector2(124+i*13,-7),9,Cut.PAPER)
 		if f.waves > 0.0:
-			var height := (15.0 + 5.0 * sin(f.sec*16+i)) * f.waves
+			var height := (15.0 + f.power * 5.0 * sin(f.sec*16+i)) * f.waves
 			Cut.poly(c,[x-68,y+6,x-22,y-height,x+18,y-3,x+64,y-height*0.6,x+94,y+5],Cut.WATER)
 			Cut.cut(c,q-Vector2(12,height),q+Vector2(62,-height-3),6,Cut.PAPER)

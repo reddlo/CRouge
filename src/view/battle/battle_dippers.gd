@@ -22,13 +22,16 @@ static func draw(c: Control, f: Frame) -> void:
 		var stroke := _effort(f,side,wet,count)
 		pos.y += stroke * 12.0 * f.power
 		var rot := dir * (turn + stroke * 0.12) * f.power
-		var swing := pos + Vector2(-dir*38.0*turn, 16*turn)
+		# 绕斗腹的销翻出，斗口向外，斗底不会扫到板上的堆。
+		var pin := Vector2(0,88)
+		var swing := pos + pin - pin.rotated(rot)
 		_support(c, side, pos, swing, turn*f.power)
 		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1)
-		if wet:
+		if wet and pos.y + 198 >= f.sea:
 			_scoop(c, f, dir, pos, amount/need, stroke)
 		if spill < 1 or back < 1:
-			_spill(c, f, dir, swing, spill if spill < 1 else back, spill < 1)
+			var u := spill if spill < 1 else back
+			_spill(c,f,dir,swing,u if f.power else 0.52,spill < 1)
 		if count:
 			_count(c, f, side)
 
@@ -53,7 +56,7 @@ static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: 
 	Cut.poly(c,[-77,-62,-54,-96,46,-92,72,-40,-62,-35],Cut.team(side))
 	c.draw_set_transform(Vector2.ZERO)
 	if turn > 0.0:
-		c.draw_line(hanger+Vector2(61*mirror,-31),swing,Cut.INK,16)
+		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
 static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int) -> void:
@@ -112,11 +115,11 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
 	var q := sin(u*PI)
 	var width := (32 if all else 17)*maxf(q,0.02)
-	var origin := p + Vector2(dir*54,50)
-	var dest := Vector2(p.x+dir*minf(150,90+u*71), f.sea+12)
+	var origin := p + Vector2(dir*8,4)
+	var dest := Vector2(clampf(p.x+dir*(45+u*55),48,1872), f.sea+12)
 	for j: int in 2:
 		var start := origin + Vector2(-dir*24*j, 34*j)
-		var knee := start + Vector2(dir*(70-18*j),24 + 37*u)
+		var knee := start + Vector2(dir*(41-12*j),24 + 37*u)
 		var tip := dest + Vector2(-dir*37*j,0)
 		var h := lerpf(knee.y,tip.y,0.46)
 		var path := PackedVector2Array([start,knee,Vector2(tip.x-dir*8,h),tip])

@@ -44,6 +44,9 @@ func _check(label: String) -> void:
 			failures.append(ref + " 舀水格数不符")
 		if i > 0 and timeline.starts[i] < timeline.ends[i-1]:
 			failures.append(ref + " 演出重叠")
+		_timing(timeline,i,ref)
+		if label == "day5-0" and i == 127 and view.impact(e) != "359×3，压力−1077":
+			failures.append(ref + " 梢段落水的分量与压力不对应")
 	if view.state.winner != int(rec.result.winner) or view.state.why != rec.result.reason:
 		failures.append(label + " 胜负不符")
 	for i: int in range(rec.log.size()-1,-1,-7):
@@ -51,3 +54,18 @@ func _check(label: String) -> void:
 		if hash(view.state) != seen[i]:
 			failures.append("%s#%d 回拖后状态变了" % [label,i])
 	count += 1
+
+func _timing(score: Replay.Score, i: int, ref: String) -> void:
+	var e: Dictionary = score.events[i]
+	if e.k == "落" and not is_equal_approx(score.hits[i] - score.starts[i],0.18):
+		failures.append(ref + " 落地时长不对")
+	if e.k == "响":
+		var j := i + 1
+		while j < score.events.size() and int(score.events[j].c) == i:
+			j += 1
+		if score.ends[j-1]-score.starts[i] < 0.34999:
+			failures.append(ref + " 一次响及其动作少于 0.35 秒")
+	if not is_equal_approx(score.tick_at(score.starts[i]),e.t):
+		failures.append(ref + " 拍号与演出时间不符")
+	if not is_equal_approx(score.tick_at(score.time_for_tick(e.t)),e.t):
+		failures.append(ref + " 跳到该拍失败")

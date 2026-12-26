@@ -46,6 +46,8 @@ static func _fall(c: Control, f: Frame) -> void:
 	var shape := key[4]
 	var n := int(e.n)
 	var u := clampf((f.sec-f.score.starts[f.index]) / Score.FALL, 0,1)
+	if f.power == 0.0:
+		u = 0.82 if f.sec < f.score.hits[f.index] else 1.0
 	var w := minf(Frame.block_width(n,shape),136)
 	var h := w * (0.48 if shape in ["软","气"] else 0.98)
 	var start := f.anchor(e.s,"open") if e.s in f.items else Vector2(960+Frame.segment(key),390)
@@ -62,7 +64,7 @@ static func _fall(c: Control, f: Frame) -> void:
 		if absf(local.x-Frame.segment(key)) < 133 and shape != "气":
 			target.x = start.x
 			target.y = f.center.y + tan(f.angle)*(start.x-960) - 10-h/2
-		var p := start.lerp(target,lerpf(1.0,u*u,f.power))
+		var p := start.lerp(target,lerpf(0.75,u*u,f.power))
 		var dim := Vector2(w,h)*lerpf(0.6,1.0,smoothstep(0.0,0.38,u))
 		Blocks.stamp(c,shape,p,dim,int(e.i),f.angle*u,true)
 		_speed_lines(c,p,dim,f.power)
@@ -86,6 +88,10 @@ static func _move(c: Control, f: Frame) -> void:
 	var height := edge * (0.51 if key[4] in ["软","气"] else 0.98)
 	if key in f.piles:
 		src = f.anchor(key)
+		var old: Rect2 = f.piles[key]
+		if int(f.state.weights[key]) == int(e.n):
+			edge = old.size.x
+			height = old.size.y
 	var dest := src
 	var elapsed := f.phase
 	if f.kind == "移":
@@ -97,14 +103,17 @@ static func _move(c: Control, f: Frame) -> void:
 		_burst(c,f.board(Vector2(Frame.segment(key),119)),f.phase,Cut.ME)
 		return
 	elif way == "吞":
+		if f.sec >= f.score.hits[f.index]:
+			return
 		dest = f.anchor(e.s)
+		elapsed = f.phase/0.68
 	else:
 		var dir := Frame.sign_side(int(key[0]))
-		dest = Vector2(960+dir*675,f.sea)
-		elapsed = minf(1,f.phase/0.68)
-		if elapsed >= 1:
-			_splash(c,dest,(f.phase-0.68)/0.32)
+		dest = Vector2(960+dir*(584 if way == "滚" else absf(Frame.segment(key))),f.sea)
+		if f.sec >= f.score.hits[f.index]:
+			_splash(c,dest,(f.phase-0.68)/0.32 if f.power else 0.5)
 			return
+		elapsed = f.phase/0.68
 	_travel(c,f,key,src,dest,Vector2(edge,height),elapsed)
 
 static func _travel(c: Control, f: Frame, key: String, src: Vector2, dest: Vector2, dim: Vector2, u: float) -> void:
@@ -117,10 +126,19 @@ static func _travel(c: Control, f: Frame, key: String, src: Vector2, dest: Vecto
 	elif f.x.how == "裂":
 		spin = 1.3*u*signf(dest.x-src.x)
 	if f.kind == "减" and f.x.how != "吞":
-		p.y = lerpf(src.y,dest.y,pow(u,3))
+		p.x = lerpf(src.x,dest.x,u*u) + signf(src.x-960)*sin(u*PI)*43
+		p.y = lerpf(src.y,dest.y,pow(u,3)) + (p.x-src.x)*tan(f.angle)*(1-u)
+		spin = signf(src.x-960)*(u*u*3.1 + u*0.4) if rolling else u*1.8
 	else:
 		p.y -= sin(u*PI)*(5 if rolling else 68)
-	p = dest.lerp(p,f.power)
+	p = src.lerp(dest,0.57).lerp(p,f.power)
+	if f.kind == "减" and f.x.how not in ["吞","漏","戳"]:
+		if key[4] == "圆":
+			c.draw_arc(p,dim.x*0.52,0,TAU,25,Cut.PAPER,6.0)
+		else:
+			c.draw_set_transform(p,f.angle+spin*f.power)
+			Cut.slab(c,Rect2(-dim/2,dim).grow(4),Cut.PAPER)
+			c.draw_set_transform(Vector2.ZERO)
 	Blocks.stamp(c,key[4],p,dim,int(f.event.i),f.angle+spin*f.power,false)
 	Cut.cut(c,p-Vector2(signf(dest.x-src.x)*dim.x*0.8,14),p,10,Cut.FOE)
 
@@ -142,8 +160,10 @@ static func _reaction(c: Control, f: Frame) -> void:
 		ref = str(cause.o)
 	var target := f.anchor(e.s,"open")
 	var start := f.anchor(ref)
+	if cause.k == "涨":
+		start = Vector2(target.x,f.sea)
 	var shorten := clampf((int(e.lv)-1)*0.12,0,0.4)
-	_join(c,start.lerp(target,shorten),target,minf(1,f.phase*2))
+	_join(c,start.lerp(target,shorten),target,minf(1,f.phase/0.38))
 	_note(c,Vector2(target.x,422),"跟着响")
 
 static func _pour(c: Control, f: Frame) -> void:
@@ -236,7 +256,7 @@ static func _splash(c: Control, p: Vector2, u: float) -> void:
 
 static func _drain(c: Control, f: Frame) -> void:
 	var dir := Frame.sign_side(int(f.state.winner))
-	var u := clampf(f.age("完")/0.62,0,1)
+	var u := clampf(f.age("完")/0.62,0,1) if f.power else 1.0
 	var start := f.board(Vector2(-dir*485,46))
 	var end := f.board(Vector2(dir*749,52))
 	var head := start.lerp(end,u)

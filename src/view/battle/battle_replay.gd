@@ -15,6 +15,7 @@ var need: Array[int] = [3, 3]
 var count_from: int = 60
 var state: Dictionary = {}
 var cursor: int = -1
+var diff_changes := PackedInt32Array()
 var _snapshots: Array[Dictionary] = []
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
@@ -35,10 +36,13 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
 		"rise":0, "shift":0, "why":"", "last":{}}
 	_snapshots.clear()
+	diff_changes.resize(score.events.size())
 	for i: int in score.events.size():
 		if i % SNAPSHOT == 0:
 			_snapshots.append(state.duplicate(true))
+		var diff := int(state.diff)
 		_apply(score.events[i])
+		diff_changes[i] = int(state.diff) - diff
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true
@@ -255,3 +259,17 @@ func pressure(side: int) -> int:
 		total += mini(net, state.arms.get(key+"1",{}).get("amount",0))
 		total -= mini(net, state.arms.get(key+"0",{}).get("amount",0))
 	return total
+
+func arm_at(key: String) -> int:
+	var arms: Array = sides[int(key[0])].get("arms", [1,2,3])
+	return int(arms[int(key[2])-1])
+
+## 落、减只改一边。直接取日志差值，遇到顶气、临时臂就不写失真的乘式。
+func impact(e: Dictionary) -> String:
+	var side := int(e.o[0])
+	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
+	var arm := arm_at(e.o)
+	var n := int(e.n)
+	if arm * n == absi(signed):
+		return "%d×%d，压力%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
+	return "%d，压力%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

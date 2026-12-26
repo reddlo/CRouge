@@ -95,9 +95,13 @@ func _keyframes() -> void:
 			continue
 		var reach := water - PIVOT.y - WELL
 		var slope := clampf(diff / float(maxi(1, line)), -1.0, 1.0) * (reach - 9)
-		if wet >= 0:
+		# 改压和离水分两条写。压力已被另一头赶过时，不能还把旧斗锁在水面。
+		if wet >= 0 and sign_side(wet) * diff >= line:
 			slope = sign_side(wet) * (reach + 17 + minf(18.0, absf(diff) / float(maxi(1, line)) * 4))
-		_angles.append(0.0 if nails else atan(slope / RADIUS))
+		var target := 0.0 if nails else atan(slope / RADIUS)
+		if not _angles.is_empty() and is_equal_approx(target,_angles[-1]) and water == _seas[-1]:
+			continue
+		_angles.append(target)
 		_seas.append(water)
 		_keys.append(score.hits[i])
 
@@ -110,6 +114,8 @@ func sample(time: float) -> void:
 	x = event.get("x", {})
 	phase = score.progress(index, sec) if event else 1.0
 	power = [0.0,0.38,1.0][clampi(Cut.motion,0,2)]
+	if power == 0.0 and event:
+		phase = 0.68
 	game.seek(score.state_at(sec))
 	state = game.state
 	_transform_board()
@@ -123,7 +129,7 @@ func _transform_board() -> void:
 	center = PIVOT
 	sea = SEA
 	if key >= 0:
-		var blend := smoothstep(0.0, 0.22 * maxf(0.01,power), sec - _keys[key])
+		var blend := smoothstep(0.0, 0.22 * power, sec - _keys[key]) if power else 1.0
 		angle = lerpf(_angles[key-1] if key else 0.0, _angles[key], blend)
 		sea = lerpf(_seas[key-1] if key else SEA, _seas[key], blend)
 	for i: int in range(game.cursor, -1, -1):
@@ -181,7 +187,8 @@ func _anticipate() -> void:
 	tilt.clear()
 	for i: int in _rises:
 		if score.starts[i] > sec:
-			waves = smoothstep(2.0,0.0, score.starts[i] - sec) * power
+			var left := score.starts[i]-sec
+			waves = smoothstep(2.0,0.0,left)*power if power else float(left <= 2.0)
 			break
 	for i: int in _rolls:
 		var left := score.starts[i]-sec
@@ -201,8 +208,11 @@ func _update_items() -> void:
 		var taut := 0.0
 		if per_tick > 0 and amount < cap:
 			taut = clampf(1.0-(cap-amount)/(5*per_tick),0,1)
-		var active: bool = kind in ["响","应"] and ref == event.s
-		view.set_pose(float(active), sin(PI*phase) if active else 0.0, taut)
+		var pulse := phase
+		if kind == "应" and int(event.c) >= 0:
+			pulse = clampf((phase-0.38)/0.62,0,1)
+		var active: bool = kind in ["响","应"] and ref == event.s and (kind == "响" or pulse > 0)
+		view.set_pose(float(active), sin(PI*pulse) if active else 0.0, taut)
 		view.set_water(amount / maxf(1.0,cap))
 		view.set_mouth(game.mouth_at(ref))
 		view.set_contents(int(state.belly.get(ref,0)),state.mods.get(ref,{}).size())

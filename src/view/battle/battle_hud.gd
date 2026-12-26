@@ -102,24 +102,29 @@ static func action(f: Frame, e: Dictionary) -> String:
 	var way := str(x.get("how",""))
 	match e.k:
 		"响": return src + " 接满了"
-		"应": return src + " 跟着响"
+		"应": return src + (" 开场就响" if x.get("on") == "start" else " 跟着响")
 		"落":
 			if e.s == "钱": return "%s没花的钱也压板  +%d" % [Cut.who(int(e.o[0])),n]
 			if e.o[4] == "气": return "%s 往板底顶气 %d" % [src,n]
-			return "%s 落%s %d" % [src,e.o[4],n]
+			return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
 		"移":
 			if int(e.o[0]) != int(x.to[0]):
 				return "%d 分量过了垫子，归%s" % [n,Cut.who(int(x.to[0]))]
 			var where := "往外" if int(x.to[2]) > int(e.o[2]) else "往里"
+			if way == "并": return "%s %s并了 %d 分量" % [src,where,n]
 			return "%s %s%s了 %d" % [src if src != "板" else "圆块",where,way,n]
 		"减":
 			if way == "吞": return "%s 吞掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "板底的气%s掉 %d" % [way,n]
-			return "%s的%s块%s进了水里  −%d" % [Cut.who(int(e.o[0])),e.o[4],way,n]
+			var how := {"滚":"滚落","敲":"被敲落","裂":"裂落","推":"被推落"}
+			return "%s%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
 		"变": return "%s 把 %d %s削成了%s" % [src,n,e.o[4],x.to]
 		"钉": return "%s 钉住了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]
-		"灌","溢","抽": return "%s  %s水 %d 滴  %s" % [src,e.k,n,obj]
+		"灌","溢":
+			if not n: return "%s 满了，水没装进去" % obj
+			return "%s %s给%s %d 滴" % [src,e.k,obj,n]
+		"抽": return "%s 从%s抽走 %d 滴" % [src,obj,n]
 		"白流": return "%s 装不下，白流了 %d 滴" % [src,n]
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
@@ -127,7 +132,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"攒","吞","倒": return "%s %s了 %d" % [src,e.k,n]
 		"臂": return "%s 一臂，最多 %d" % ["多算" if int(x.up) else "少算", n] if n else "臂回到原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
-		"涨": return "水面动了一截，差 %d 就能沾水" % int(x.line)
+		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
 		"姿态": return ("%s这头沉下去了" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
 		_: return _water(e,src)
 
