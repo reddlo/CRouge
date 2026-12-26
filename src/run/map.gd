@@ -75,7 +75,7 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		if not used.has("deliver_%d" % int(r["uid"])):
 			used.append("deliver_%d" % int(r["uid"]))
 			var qd := RunQuests.by_id(str(r["id"]))
-			var tod := str(qd.get("to", ""))
+			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
 			return {"kind": KIND_EVENT, "place": RunPeople.place_of(tod), "who": tod, "name": "送%s" % qd.get("name", ""),
 				"line": "今天是最后一天。%s在等它的%s。" % [tod, qd.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
@@ -87,14 +87,27 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 	# 先看要不要送托付：收件人这一局在场，就有机会遇上。
 	for r in state["quests"]:
 		var q := RunQuests.by_n(int(r["n"]))
-		var to := str(q.get("to", ""))
-		if to != "" and state.get("cast", []).has(to) and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
+		var to := str(recipient(state, q).get("to", ""))
+		if to != "" and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
 			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
 				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
+
+
+## 托付这一局交给谁（契约七第三节）：to 在场就是他；不在就按 to_else 的次序取第一位在场的，用他那份 deliver。
+## 都不在返回空。to 写「没写」「任选」的不在这里定。
+static func recipient(state: Dictionary, q: Dictionary) -> Dictionary:
+	var cast: Array = state.get("cast", [])
+	var to := str(q.get("to", ""))
+	if to != "" and cast.has(to):
+		return {"to": to, "deliver": q.get("deliver", [])}
+	for e in q.get("to_else", []):
+		if e is Dictionary and cast.has(str(e.get("to", ""))):
+			return {"to": str(e["to"]), "deliver": e.get("deliver", q.get("deliver", []))}
+	return {}
 
 
 static func _due_today(state: Dictionary) -> Array:
@@ -163,7 +176,7 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 			continue
 		if not state.get("cast", []).has(from):
 			continue
-		if to != "" and to != "没写" and not state.get("cast", []).has(to) and int(n) != 1:
+		if to != "" and to != "没写" and to != "任选" and recipient(state, q).is_empty() and int(n) != 1:
 			continue
 		cands.append(int(n))
 	if cands.is_empty():

@@ -168,7 +168,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": []}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -189,11 +189,18 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	var end: Dictionary = d.get("end", {}) if d.get("end") is Dictionary else {}
 	m["runs"] = int(m["runs"]) + 1
 	var last: Dictionary = m.get("seen_last", {})
+	var seen_n: Dictionary = m.get("seen_n", {})
 	for x in d.get("seen", []):
 		if not m["seen"].has(x):
 			m["seen"].append(x)
 		last[str(x)] = int(m["runs"])  # 这一段最后出现在第几局，选场面时最久没见的先来
+		seen_n[str(x)] = int(seen_n.get(str(x), 0)) + 1
 	m["seen_last"] = last
+	m["seen_n"] = seen_n
+	var picks: Dictionary = m.get("picks", {})
+	for k in d.get("picks", {}):
+		picks[str(k)] = int(d["picks"][k])  # 每段上回选的第几项（契约七第五节）
+	m["picks"] = picks
 	for x in d.get("flags", []):
 		if not m["flags"].has(x):
 			m["flags"].append(x)
