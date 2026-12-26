@@ -19,7 +19,7 @@ def sheet(keys):
             part = localize(svg.split(">", 1)[1].rsplit("</svg>", 1)[0], f"i{j}t{tier}")
             with Image.open(stem.with_suffix(".png")) as pic:
                 bb = pic.getbbox()
-            body += place(part, bb, cx + 99 + tier * 196, cy, 174, 213)
+            body += place(part.replace("\n", ""), bb, cx + 99 + tier * 196, cy, 174, 213)
     return make(body, width, height)
 
 
