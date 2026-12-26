@@ -201,29 +201,34 @@ func items_of(u: T.Unit, name: String) -> Array:
 				if x != u:
 					others.append(x)
 			return _by_full(others) if name == "fullest" else _by_secs(others, 1, true)
-		"front":
-			var lure := _lured(theirs, 1)
-			if lure:
-				return lure
-			return [u.front] if u.front else []
-		"opp_full":
-			var lure := _lured(theirs, 1)
-			return lure if lure else _by_full(theirs)
-		"opp_outer":
-			var lure := _lured(theirs, 1)
-			if lure:
-				return lure
-			return theirs.slice(theirs.size() - 1) if theirs else []
+		"front", "opp_full", "opp_outer":
+			return _opp_one(u, name, theirs)
 	if name.begins_with("opp_fast"):
-		var count := name.substr(8).to_int()
-		var lure := _lured(theirs, count)
-		var res: Array = lure.duplicate()
-		for x in _by_secs(theirs, count + lure.size(), false):
-			if not x in lure:
-				res.append(x)
-		return res.slice(0, count)
+		return _opp_fast(theirs, name.substr(8).to_int())
 	push_error("不认识的物品目标：%s" % name)
 	return []
+
+
+## 对面的一件：带「招」的先挨（第 11 节）。
+static func _opp_one(u: T.Unit, name: String, theirs: Array) -> Array:
+	var lure := _lured(theirs, 1)
+	if lure:
+		return lure
+	match name:
+		"front":
+			return [u.front] if u.front else []
+		"opp_full":
+			return _by_full(theirs)
+	return theirs.slice(theirs.size() - 1) if theirs else []
+
+
+static func _opp_fast(theirs: Array, count: int) -> Array:
+	var lure := _lured(theirs, count)
+	var res: Array = lure.duplicate()
+	for x in _by_secs(theirs, count + lure.size(), false):
+		if not x in lure:
+			res.append(x)
+	return res.slice(0, count)
 
 
 # ================= 挑块堆 =================

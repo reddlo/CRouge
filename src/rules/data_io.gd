@@ -15,8 +15,29 @@ static func load_json(path: String) -> Variant:
 	return norm(parser.data)
 
 
-## JSON 读进来的数全是浮点，整数值换回 int。返回新对象，不改原来的。
+## JSON 读进来的数全是浮点，整数值换回 int。返回新对象，不改原来的；里面本来就没有浮点的原样返回。
 static func norm(v: Variant) -> Variant:
+	if not _has_float(v):
+		return v
+	return _norm(v)
+
+
+static func _has_float(v: Variant) -> bool:
+	match typeof(v):
+		TYPE_FLOAT:
+			return true
+		TYPE_ARRAY:
+			for x in v:
+				if _has_float(x):
+					return true
+		TYPE_DICTIONARY:
+			for x in v.values():
+				if _has_float(x):
+					return true
+	return false
+
+
+static func _norm(v: Variant) -> Variant:
 	match typeof(v):
 		TYPE_FLOAT:
 			var f: float = v
@@ -26,12 +47,12 @@ static func norm(v: Variant) -> Variant:
 		TYPE_ARRAY:
 			var out: Array = []
 			for x in v:
-				out.append(norm(x))
+				out.append(_norm(x))
 			return out
 		TYPE_DICTIONARY:
 			var d: Dictionary = {}
 			for k in v:
-				d[k] = norm(v[k])
+				d[k] = _norm(v[k])
 			return d
 	return v
 

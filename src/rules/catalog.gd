@@ -24,6 +24,8 @@ var prices: Dictionary
 var rules: Dictionary
 var errors := PackedStringArray()
 var _cache := {}
+var _def_cache := {}         # 内容哈希 → [[定义, 编好的], …]
+var _def_seq := 0
 
 
 func _init(item_list: Array, p: Dictionary, r: Dictionary, where: String = "") -> void:
@@ -280,20 +282,23 @@ func get_c(id: String, tier: int) -> T.Compiled:
 	return c
 
 
-## 现拼的定义：按内容缓存，内容一样就是同一件。
+## 现拼的定义：按内容缓存，内容一样就是同一件。先按内容的哈希分桶，再逐个比内容，免得每次都序列化。
 func get_def(def: Dictionary, tier: int) -> T.Compiled:
-	var body := JSON.stringify(def, "", true)
-	var key := "def:%s#%d" % [body, tier]
-	var got: Variant = _cache.get(key)
-	if got != null:
-		return got
-	var c := compile_item(def, tier, "def:" + body)
-	_cache[key] = c
+	var h := def.hash() * 4 + tier
+	var bucket: Array = _def_cache.get(h, [])
+	for pair in bucket:
+		if pair[0] == def:
+			return pair[1]
+	var copy := def.duplicate(true)            # 存一份自己的，调用的人以后改了也不影响
+	var c := compile_item(copy, tier, "def:%d" % _def_seq)
+	_def_seq += 1
+	bucket.append([copy, c])
+	_def_cache[h] = bucket
 	return c
 
 
 ## 换一个档次重编同一件（照做用）。
 func recompile(c: T.Compiled, tier: int) -> T.Compiled:
 	if c.key.begins_with("def:"):
-		return get_def(c.src, tier)
+		return get_def(c.src, tier)          # src 是缓存里那份副本，内容不变
 	return get_c(c.id, tier)
