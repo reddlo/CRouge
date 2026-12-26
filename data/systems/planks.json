@@ -57,7 +57,7 @@
 {"id":"weiban","name":"补牢板","abil":[{"on":"sink_own","if":"low","do":[{"a":"push","pile":{"side":"own","seg":"here"},"dir":"in","share":100}]}],"text":"我方更重时，我方的块掉水：把这一段我方最重一堆的 {n} 重量推向内侧。只能铺在中间或外侧。","segs":[2,3]},
 {"id":"fanpuban","name":"臭蛋板","abil":[{"on":"cross_out","do":[{"a":"turn","pile":{"side":"opp","seg":"near","shape":"圆"},"to":"软","share":100}]}],"segs":[1],"text":"我方圆球滚到对方那边时：把对方内侧圆球的 {n} 重量变成泥巴。只能铺在内侧。"},
 {"id":"jiaodiban","name":"楔子板","abil":[{"on":"low","do":[{"a":"nail","pile":{"side":"own","seg":"here","shape":"圆"},"share":100}]}],"text":"我方变得更重时：固定这一段圆球的 {n} 重量。"},
-{"id":"chouban","name":"抽水板","abil":[{"on":"high","do":[{"a":"drain","from":"opp_full","who":"slowest","share":100}]}],"text":"对方变得更重时：对方马上要触发的物品倒退 {n}，我方秒数最长的物品快进同样时间。"},
+{"id":"chouban","name":"抽水板","abil":[{"on":"high","do":[{"a":"drain","from":"opp_full","who":"slowest","share":100}]}],"text":"对方变得更重时：让对方马上要触发的物品倒退 {n}，转给我方秒数最长的物品。"},
 {"id":"mianban","name":"拖慢板","abil":[{"on":"flat","do":[{"a":"goo","who":"opp_fast1","share":100}]}],"text":"两边一样重时：对方秒数最短的物品减速 {n}。"},
 {"id":"gaiban","name":"扣盖板","abil":[{"on":"call_opp","nth":1,"max":1,"do":[{"a":"lid","who":"opp_outer","share":100}]}],"text":"对方装满第 1 桶时：封住对方最靠外侧的物品 {n}（每场一次）。"},
 {"id":"qiaoqiban","name":"热身板","abil":[{"on":"start","do":[{"a":"open","who":"slowest","share":100}]}],"text":"战斗开始时：我方秒数最长的物品加速 {n}。"},

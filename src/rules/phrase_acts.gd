@@ -256,6 +256,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		text = text.replace("放下来", "放到" + land(act))
 	if kind == "fish" and land(act) == "下方":
 		text = text.replace("，放到下方", "")
+	if kind == "push" and act.get("dir", "in") == "out" and str(act.get("pile", {}).get("seg", "")) == "tip":
+		text = text.replace("推向外侧", "推下水")       # 外侧再往外推就掉水（校尺念读：「推向外侧」读不懂）
 	if text.begins_with("在下方放"):                   # 默认放在自己下方，不写
 		text = text.substr(3)
 	text = text.replace("的物品的", "物品的")
@@ -311,12 +313,15 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 		var a := water_secs(n, from_cells)
 		var b := water_secs(n, to_cells)
 		text = text.replace("{n}", a)
-		if a == b:
-			text = text.replace("快进约 {m} 秒", "快进同样多").replace("快进 {m} 秒", "快进同样多")
+		if a == b:                                   # 一样多：「让正对面倒退约 1.7 秒，转给我方右边的物品」（校尺念读：「右边的物品」分不清是谁的）
+			text = text.replace("，{who}快进约 {m} 秒", "，转给{who}").replace("，{who}快进 {m} 秒", "，转给{who}")
 		text = text.replace("{m}", b)
 		var from_key: String = act.get("from", "front")
 		text = text.replace("{from}", "正对面" if from_key == "front" else item_name(from_key))   # 「正对面倒退约 1.9 秒」，跟「正对面放块时」一个说法
-	text = text.replace("{obj}", target(act)).replace("{who}", item_name(who_key))
+	var who_text := item_name(who_key)
+	if kind == "drain" and not (who_text.begins_with("我方") or who_text.begins_with("自己") or who_text.begins_with("对方")):
+		who_text = "我方" + who_text                  # 倒退的是对方的，快进的是我方的，写明
+	text = text.replace("{obj}", target(act)).replace("{who}", who_text)
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	return {"text": text, "limit": "，".join(limits)}

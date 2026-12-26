@@ -22,7 +22,7 @@
 "tag":{"class":"肚邻","terms":[],"cn":"也有{tag}","card":"{who}也有{tag}"},
 "copy":{"class":"肚邻","terms":["出几成力","照做"],"unit":"pct","cn":"复制它的效果（{n}）","card":"复制{who}的效果（{n}）","card_fall":"复制{who}：放{one}","card_dyn":"复制{who}的效果（不超过 {n}，被复制的物品越大越弱）"},
 "pour":{"class":"动水","unit":"cup","terms":["灌","杯"],"cn":"快进 {n} 秒","card":"让{obj}快进 {n} 秒","card_own":"把自己的计时进度全部给{who}","card_per":"让{obj}快进{n}"},
-"drain":{"class":"动水","unit":"cup","terms":["灌","杯"],"cn":"倒退 {n} 秒","card":"{from}倒退 {n} 秒，{who}快进 {m} 秒","card_per":"{from}倒退{n}，{who}快进同样多"},
+"drain":{"class":"动水","unit":"cup","terms":["灌","杯"],"cn":"倒退 {n} 秒","card":"让{from}倒退 {n} 秒，{who}快进 {m} 秒","card_per":"让{from}倒退{n}，转给{who}"},
 "goo":{"class":"动水","unit":"sec","terms":["糊"],"cn":"减速 {n} 秒","card":"让{obj}减速 {n} 秒","card_per":"让{obj}减速{n}"},
 "lid":{"class":"动水","unit":"sec","terms":["盖"],"cn":"封住 {n} 秒","card":"封住{obj} {n} 秒","card_per":"封住{obj}{n}"},
 "open":{"class":"动水","unit":"sec","terms":["敞"],"cn":"加速 {n} 秒","card":"让{obj}加速 {n} 秒","card_per":"让{obj}加速{n}"},
