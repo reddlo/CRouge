@@ -64,7 +64,8 @@ static func _load_all() -> Dictionary:
 	out["people"] = read_json("res://data/run/people.json", []) if FileAccess.file_exists("res://data/run/people.json") else []
 	out["quests"] = _index_quests(read_json("res://data/run/quests.json", []) if FileAccess.file_exists("res://data/run/quests.json") else [])
 	out["scenes"] = RunScenesData.load_scenes()
-	out["planks"] = read_json("res://data/run/planks.json", [])
+	out["engine_planks"] = _load_engine_planks()
+	out["planks"] = out["engine_planks"].values() if not out["engine_planks"].is_empty() else read_json("res://data/run/planks.json", [])
 	out["handles"] = read_json("res://data/run/handles.json", [])
 	out["ranks"] = read_json("res://data/run/ranks.json", [])
 	return out
@@ -204,4 +205,20 @@ static func _file_order(fam: String) -> Array:
 	for id in items():
 		if str(items()[id].get("fam", "")) == fam:
 			out.append(id)
+	return out
+
+
+## 功能系统那条线的板材（data/planks/*.json，规则引擎也读它）。没有就是空的。
+static func _load_engine_planks() -> Dictionary:
+	var out := {}
+	var dir := DirAccess.open("res://data/planks/")
+	if dir == null:
+		return out
+	for f in dir.get_files():
+		if str(f).ends_with(".json"):
+			var arr: Variant = read_json("res://data/planks/" + str(f), [])
+			if arr is Array:
+				for p in arr:
+					if p is Dictionary and p.has("id"):
+						out[str(p["id"])] = {"id": p["id"], "name": str(p.get("name", p["id"])), "text": str(p.get("text", ""))}
 	return out

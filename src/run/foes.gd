@@ -32,7 +32,11 @@ static func assign_tiers(state: Dictionary, stream: String, ids: Array, tier_pct
 	var day := int(state["day"])
 	var pts: Array = RunEconomy.e("foe_tier_points")
 	var cost: Array = RunEconomy.e("tier_cost")
-	var budget: int = int(pts[clampi(day - 1, 0, pts.size() - 1)]) * tier_pct / 100
+	var full := int(RunData.rules()["cells_by_day"][day - 1])
+	var used_cells := 0
+	for id in ids:
+		used_cells += int(RunData.item(id)["cells"])
+	var budget: int = int(pts[clampi(day - 1, 0, pts.size() - 1)]) * tier_pct / 100 * maxi(1, used_cells) / maxi(1, full)
 	var tiers: Array = []
 	var cells: Array = []
 	var used := 0
@@ -69,10 +73,10 @@ static func lay(genes_arr: Array) -> Array:
 ## 今晚的对手。第八晚是封口；第三局起至多两晚是往局的你；其余是预制住户。
 static func tonight(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
-	var cells := int(RunData.rules()["cells_by_day"][day - 1])
+	var cells := foe_cells(day)
 	var pct := int(RunEconomy.e("foe_tier_pct")) + RunRules.rank_v(state, "foe_tier_pct")
 	if day == int(RunEconomy.e("days")):
-		var g := genes(state, "foe", cells, "憋", pct + 10)
+		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct + 10)
 		return {"name": "封口", "kind": "住户", "origin": "住户。最低处那一家。", "hint": "憋", "items": lay(g), "line": "今晚照旧。"}
 	var past := _past_for(state)
 	if not past.is_empty():
@@ -101,10 +105,17 @@ static func _past_for(state: Dictionary) -> Dictionary:
 	return {}
 
 
+## 预制对手这一天摆几格：前几天不摆满，跟玩家买得起的格数走（理由见 05 文档）。
+static func foe_cells(day: int) -> int:
+	var cells := int(RunData.rules()["cells_by_day"][day - 1])
+	var fill: Array = RunEconomy.e("foe_fill_pct")
+	return maxi(2, cells * int(fill[clampi(day - 1, 0, fill.size() - 1)]) / 100)
+
+
 ## 小板野物：格子少一格，档次打七折。
 static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	var day := int(state["day"])
-	var cells := maxi(2, int(RunData.rules()["cells_by_day"][day - 1]) - int(RunEconomy.e("wild_cells_minus")))
+	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
 	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))
 	return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
 
@@ -124,7 +135,7 @@ static func my_side(state: Dictionary) -> Dictionary:
 		_apply_sw(u, sw)
 		items.append(u)
 	var side := {"cells": RunRules.shelf_cells(state), "money": int(state["money"]), "arms": RunRules.arms(state),
-		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": state["planks"].duplicate(true)}
+		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": engine_planks(state["planks"])}
 	return side
 
 
@@ -175,3 +186,9 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + RunRules.rank_v(state, "nails_plus"))
 	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails,
 		"call_ticks": int(state.get("call_ticks", RunData.rules()["call_ticks"])), "log": true}
+
+
+## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。
+static func engine_planks(laid: Array) -> Array:
+	var known: Dictionary = RunData.get_all().get("engine_planks", {})
+	return laid.filter(func(p): return known.has(str(p["id"]))).duplicate(true)

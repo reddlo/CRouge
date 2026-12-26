@@ -122,7 +122,7 @@ static func _target(act: Dictionary) -> String:
 		return str(tg["items"].get(str(act["who"]), act["who"]))
 	var pile: Variant = act.get("pile", null)
 	if pile is Dictionary:
-		var s := SIDE_CN.get(str(pile.get("side", "own")), "") + SEG_CN.get(str(pile.get("seg", "any")), "")
+		var s: String = SIDE_CN.get(str(pile.get("side", "own")), "") + SEG_CN.get(str(pile.get("seg", "any")), "")
 		return s + "一堆" + (str(pile["shape"]) if pile.has("shape") and str(pile["shape"]) != "any" else "")
 	if pile is String and pile == "ev":
 		return "那一堆"

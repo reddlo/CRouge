@@ -57,6 +57,11 @@ static func can(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["bag"].is_empty():
 		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
 			out.erase(k)
+	if not RunRules.unlocked(s, "merge"):
+		out.erase("merge")
+	if not RunRules.unlocked(s, "nest"):
+		out.erase("nest")
+		out.erase("take_out")
 	return out
 
 
@@ -99,7 +104,7 @@ static func bag(s: Dictionary) -> Dictionary:
 
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
-	var c := RunCards.card(h, {"twin": RunShelf.twin_of(s, h) != 0})
+	var c := RunCards.card(h, {"twin": RunShelf.twin_of(s, h) != 0 and RunRules.unlocked(s, "merge")})
 	c["bench"] = bool(h.get("bench", false))
 	c["dead"] = bool(h.get("quest_dead", false))
 	return c

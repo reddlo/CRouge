@@ -36,6 +36,7 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"offered": [], "given": [], "later": [], "notes": [], "nails": 0, "delivered": 0, "spent": 0,
 		"past": meta.get("past", []).duplicate(true), "seen_ever": meta.get("seen", []).duplicate(),
 		"unlocked": meta.get("unlocked", ["plain"]).duplicate(), "rank_open": int(meta.get("rank_open", 0)),
+		"meta_ending5": meta.get("ending5", []).duplicate(),
 		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null},
 	}
 	for st in RunRng.STREAMS:
