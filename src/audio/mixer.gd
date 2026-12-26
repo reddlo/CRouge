@@ -27,6 +27,7 @@ class Voice:
 
 
 var volume: Dictionary = {"master": 1.0, "music": 1.0, "sfx": 1.0, "ambient": 1.0}
+var background_gain: float = 1.0 # 暂停时只压音乐和雨，不改设置值或音效试听电平。
 var out_bus: StringName
 var beam_pan: AudioEffectPanner = AudioEffectPanner.new()
 var voices: Array[Voice] = []

@@ -58,9 +58,11 @@ func _run() -> void:
 	await _pause()
 	_drag_volumes()
 	await _effects()
+	_count_priority()
 	await _resume()
 	_speed(b)
 	_review(b)
+	_end_step(b)
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
 	settings.free()
 	battle.free()
@@ -167,7 +169,9 @@ func _effects() -> void:
 	capture.clear_buffer()
 	await create_timer(.2).timeout
 	var silent: float = _peak()
-	_drag("sfx", 36)
+	_drag("sfx", 100)
+	check(not audio._mix.last_take.has("square"), "按住音效原位置不抢先播放")
+	_move(36)
 	var sample: int = int(audio._mix.last_take.get("square", 0))
 	_move(75)
 	check(sample > 0 and sample == audio._mix.last_take.get("square", 0), "一次拖动只触发一声方块")
@@ -191,6 +195,28 @@ func _effects() -> void:
 	var music: float = _peak()
 	print("暂停音乐单轨峰值 dBFS ", music)
 	check(music > -65., "音乐轨独立可听")
+
+
+func _count_priority() -> void:
+	var last: int = audio._mix.last_take.square
+	audio.battle_event({"k": "声", "n": 1})
+	_drag("sfx", 58)
+	settings.click(false)
+	check(last == audio._mix.last_take.square, "木敲时松手不抢独响")
+	audio._process(.34)
+	sound._process(.016)
+	check(last != audio._mix.last_take.square, "数完再补一次试听")
+	last = audio._mix.last_take.square
+	sound._process(.016)
+	check(last == audio._mix.last_take.square, "补完不再重播")
+	audio.battle_event({"k": "声", "n": 2})
+	_drag("sfx", 47)
+	settings.click(false)
+	sound.on_view({"phase": "pause"}, null)
+	audio._process(.50)
+	_settings()
+	sound._process(.016)
+	check(last == audio._mix.last_take.square, "离开设置就撤销没响的样音")
 
 
 func _resume() -> void:
@@ -240,3 +266,15 @@ func _review(b: Dictionary) -> void:
 	audio.set_battle_paused(true)
 	check(audio._music.front.stream_paused and audio._beds[0].stream_paused, "战后只定位时保持静音")
 	audio.end_battle()
+
+
+func _end_step(b: Dictionary) -> void:
+	audio.begin_battle(b.opts, 3)
+	audio.set_battle_paused(true)
+	audio._process(.25)
+	audio.battle_event({"k": "完", "n": 0})
+	check(not audio._paused, "胜负后清掉战斗暂停状态")
+	audio.end_battle()
+	audio.set_music("day")
+	audio._process(2.)
+	check(is_equal_approx(audio._music.front.volume_linear, .6), "逐步到胜负再离场，白天不沿用暂停衰减")
