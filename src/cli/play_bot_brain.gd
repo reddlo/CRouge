@@ -66,7 +66,7 @@ static func _map(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> Dict
 	var opts: Array = v["body"]["options"]
 	if v["can"].has("take_out") and rng.randf() < 0.15:
 		for c in v["shelf"]["items"]:
-			if str(c["belly"]["kind"]) == "套":
+			if _bk(c) == "套":
 				return {"do": "take_out", "uid": int(c["uid"])}
 	if bot == "random":
 		return {"do": "go", "i": rng.randi() % opts.size()}
@@ -148,7 +148,7 @@ static func _merge(v: Dictionary) -> Dictionary:
 			continue
 		for c in all:
 			if int(c["uid"]) != int(a["uid"]) and str(c["id"]) == str(a["id"]) and int(c["tier"]) == int(a["tier"]) and not bool(c.get("dead", false)) and not bool(a.get("dead", false)):
-				if str(c["belly"]["kind"]) == "空":
+				if _bk(c) == "空":
 					return {"do": "merge", "a": int(a["uid"]), "b": int(c["uid"])}
 	return {}
 
@@ -201,14 +201,14 @@ static func _tidy(v: Dictionary) -> Dictionary:
 		return n
 	for c in v["bag"]["items"]:
 		for o in v["shelf"]["items"]:
-			if int(o["cells"]) == int(c["cells"]) and int(c["price"]) > int(o["price"]) and str(o["belly"]["kind"]) == "空":
+			if int(o["cells"]) == int(c["cells"]) and int(c["price"]) > int(o["price"]) and _bk(o) == "空":
 				return {"do": "move", "uid": int(c["uid"]), "cell": int(o["cell"])}
 	if v["bag"]["items"].size() >= int(v["bag"]["cells"]) and int(v["bag"]["cells"]) > 0 and v["can"].has("sell"):
 		var cheap: Dictionary = v["bag"]["items"][0]
 		for c in v["bag"]["items"]:
 			if int(c["price"]) < int(cheap["price"]) and not (not c.get("partners", []).is_empty()):
 				cheap = c
-		if str(cheap["belly"]["kind"]) != "托付":
+		if _bk(cheap) != "托付":
 			return {"do": "sell", "uid": int(cheap["uid"])}
 	var free := _free_cells(v)
 	for c in v["bag"]["items"]:
@@ -277,7 +277,7 @@ static func _systems(bot: String, v: Dictionary, rng: RandomNumberGenerator) -> 
 		var bag: Array = v["bag"]["items"]
 		if v["can"].has("scrap") and bool(sv["scrap"]["ok"]) and not bag.is_empty() and v["bag"]["loose"].size() < 5:
 			var c: Dictionary = bag[rng.randi() % bag.size()]
-			if str(c["belly"]["kind"]) == "空" and not (not c.get("partners", []).is_empty()):
+			if _bk(c) == "空" and not (not c.get("partners", []).is_empty()):
 				return {"do": "scrap", "uid": int(c["uid"]), "slot": "bottom" if rng.randf() < 0.5 else "mouth"}
 		for p in b.get("parts", []):
 			if not bool(p["sold"]) and int(p["price"]) <= money - 3 and v["bag"]["loose"].size() < 6 and rng.randf() < 0.6:
@@ -306,9 +306,9 @@ static func _install(v: Dictionary) -> Dictionary:
 static func _best_shelf(v: Dictionary, slot: String) -> Dictionary:
 	var best: Dictionary = {}
 	for c in v["shelf"]["items"]:
-		if str(c["patched"].get(slot, "")) != "" or (str(c["patched"]["mouth"]) != "" and str(c["patched"]["bottom"]) != ""):
+		if c["patched"].get(slot) != null or (c["patched"]["mouth"] != null and c["patched"]["bottom"] != null):
 			continue
-		if str(c["belly"]["kind"]) != "空":
+		if _bk(c) != "空":
 			continue
 		if best.is_empty() or int(c["price"]) > int(best["price"]):
 			best = c
@@ -320,10 +320,10 @@ static func _nest(v: Dictionary) -> Dictionary:
 	if not v["can"].has("nest"):
 		return {}
 	for small in v["bag"]["items"]:
-		if int(small["cells"]) != 1 or str(small["belly"]["kind"]) != "空" or str(small["patched"]["mouth"]) != "" or str(small["patched"]["bottom"]) != "":
+		if int(small["cells"]) != 1 or _bk(small) != "空" or small["patched"]["mouth"] != null or small["patched"]["bottom"] != null:
 			continue
 		for host in v["shelf"]["items"]:
-			if int(host["cells"]) >= 2 and str(host["belly"]["kind"]) == "空":
+			if int(host["cells"]) >= 2 and _bk(host) == "空":
 				return {"do": "nest", "uid": int(small["uid"]), "into": int(host["uid"])}
 	return {}
 
@@ -342,3 +342,8 @@ static func _plank(b: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	if key == "spare":
 		return {"do": "leave"}
 	return {"do": "lay", key: int(c["i"]), "seg": int(segs[0]), "replace": 0}
+
+
+## 肚里是什么（卡片的 belly 空着时是 null）。
+static func _bk(c: Dictionary) -> String:
+	return str(c["belly"]["kind"]) if c.get("belly") is Dictionary else "空"

@@ -28,15 +28,15 @@ static func card_line(c: Dictionary, show_price: bool = false) -> String:
 	s += " ｜ " + "；".join(eff)
 	if c.get("star") is Dictionary:
 		s += " ｜ ★%s档%s：%s" % [["薄", "厚", "实", "沉"][int(c["star"]["tier"])], "（已有）" if c["star"]["on"] else "起", c["star"]["text"]]
-	if str(c["belly"]["kind"]) != "空":
-		s += " ｜ 肚里%s：%s" % [c["belly"]["kind"], c["belly"]["name"]]
+	if c.get("belly") is Dictionary:
+		s += " ｜ 肚里%s：%s（%s）" % [c["belly"]["kind"], c["belly"]["name"], c["belly"].get("text", "")]
 	if not c["dents"].is_empty():
 		s += " ｜ 凹痕：" + "、".join(c["dents"].map(func(d): return str(d["name"])))
 	var pt: Dictionary = c.get("patched", {})
 	var pts: Array = []
 	for k in ["mouth", "bottom", "lining"]:
-		if str(pt.get(k, "")) != "":
-			pts.append("%s换成%s" % [{"mouth": "口", "bottom": "底", "lining": "衬"}[k], pt[k]])
+		if pt.get(k) is Dictionary:
+			pts.append("%s换成%s（%s）" % [{"mouth": "口", "bottom": "底", "lining": "衬"}[k], pt[k]["name"], pt[k]["text"]])
 	if not pts.is_empty():
 		s += " ｜ " + "，".join(pts)
 	if (not c.get("partners", []).is_empty()):

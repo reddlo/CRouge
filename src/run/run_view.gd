@@ -15,6 +15,7 @@ static func build(s: Dictionary) -> Dictionary:
 			for lc in v["shelf"]["live"]:
 				if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
 					c["terms"] = lc.get("terms", [])
+					c["lines"] = lc.get("lines", c["lines"])  # 架上的卡用实算那一份，和 live 同一句
 		v["top"]["arms"] = side.get("arms", [1, 2, 3])
 	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:
@@ -150,7 +151,8 @@ static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 	c["bench"] = bool(h.get("bench", false))
 	for r in s.get("quests", []):
 		if int(r["uid"]) == int(h["uid"]) and int(r["due"]) > 0:
-			c["belly"]["left"] = int(r["due"]) - int(s["day"])
+			if c.get("belly") is Dictionary:
+				c["belly"]["left"] = int(r["due"]) - int(s["day"])
 	c["dead"] = bool(h.get("quest_dead", false))
 	return c
 
