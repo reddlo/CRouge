@@ -1,5 +1,5 @@
 [
-{"id":"jian","name":"尖刺","src":"交货","fx":{"tags":"尖"},"text":"放下的块会先戳破下面的气泡。"},
+{"id":"jian","name":"尖刺","src":"交货","fx":{"tags":"尖"},"text":"放下的块会先戳破我方下面的气泡，让我方变重。"},
 {"id":"daiqi","name":"带气泡","src":"交货","fx":{"add_act":[{"a":"gas","side":"opp","seg":"here","share":10}]},"text":"每次触发时：给对方正对着的那一段贴一个小气泡，让对方变轻。"},
 {"id":"yan","name":"挡板","src":"交货","fx":{"tags":"沿"},"text":"我方圆球滚到它下方会停下，不会滚走。"},
 {"id":"furuan","name":"带泥","src":"交货","fx":{"add_act":[{"a":"fall","shape":"软","share":10}]},"text":"每次触发时多放一小团泥巴。"},
