@@ -1,105 +1,48 @@
-"""Windows only. Requires pywin32. Never switch to the capture desktop."""
-import ctypes, os, shutil, tempfile, sys, time, uuid, subprocess
+"""用外壳的独立桌面和焦点审计。Godot 子视口按真像素截图，可超过用户显示器分辨率。"""
+import json
+import os
 from pathlib import Path
-import win32gui, win32process, win32service, win32event
+import shutil
+import sys
 
-root = Path(__file__).resolve().parents[3]
-engine = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
-              Path(root.anchor)/"Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe")
-out = Path(__file__).resolve().parent / '.visual-check'
+from PIL import Image
 
-def isolated(cwd, args):
-    env = dict(os.environ, NoDefaultCurrentDirectoryInExePath="1")
-    with tempfile.TemporaryDirectory(dir=out) as sandbox:
-        env["APPDATA"] = sandbox
-        run_desktop(cwd, args, env)
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+OUT = HERE / ".visual-check"
+sys.path.insert(0, str(ROOT / "tools/capture"))
+from isolated_desktop import run_isolated, sandbox_env
 
-def run_desktop(cwd, args, env):
-    before = win32gui.GetForegroundWindow()
-    name = 'CR' + uuid.uuid4().hex
-    desktop = win32service.CreateDesktop(name, 0, 0x1ff, None)
-    startup = win32process.STARTUPINFO()
-    startup.lpDesktop = name
+ENGINE = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
+              Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe")
+
+
+def capture(mode, pages):
+    folder = OUT / mode
+    folder.mkdir(exist_ok=True, parents=True)
+    log = folder / "proof.log"
+    args = [ENGINE, "--disable-vsync", "--fixed-fps", "60", "--audio-driver", "Dummy",
+            "--borderless", "--resolution", "480x270", "--log-file", log, "--quit-after", "800",
+            "-s", "res://tests/view/screens/smoke.gd", "--", "@" + str(folder), *pages]
+    env, holder = sandbox_env(OUT)
     try:
-        proc, thread, pid, _ = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
-            False, 0x08000000, env, str(cwd), startup)
-        thread.Close()
-        try:
-            monitor(desktop, name, proc, pid, before)
-        finally:
-            if win32event.WaitForSingleObject(proc, 0) != 0:
-                win32process.TerminateProcess(proc, 1)
-                win32event.WaitForSingleObject(proc, 2000)
-            proc.Close()
+        audit = run_isolated(ROOT, args, env=env, timeout=60)
     finally:
-        desktop.CloseDesktop()
-
-def monitor(desktop, name, proc, pid, before):
-    # 只检查本次 Godot 及其独立桌面上的窗口，不要求用户保持焦点不变。
-    observed = {before}
-    stolen = set()
-    user = ctypes.WinDLL("user32", use_last_error=True)
-    user.GetThreadDesktop.restype = ctypes.c_void_p
-    verified = False
-    def desktop_name(tid):
-        desk = ctypes.c_void_p(user.GetThreadDesktop(tid))
-        label = ctypes.create_unicode_buffer(256)
-        needed = ctypes.c_uint()
-        if desk:
-            user.GetUserObjectInformationW(desk, 2, label, ctypes.sizeof(label), ctypes.byref(needed))
-        return label.value
-    def observe():
-        hwnd = win32gui.GetForegroundWindow()
-        if hwnd and hwnd not in observed:
-            tid, owner = win32process.GetWindowThreadProcessId(hwnd)
-            if owner == pid or desktop_name(tid) == name:
-                stolen.add(hwnd)
-        observed.add(hwnd)
-        return hwnd
-    deadline = time.monotonic() + 60
-    count = peak = 0
-    while True:
-        observe()
-        if not verified:
-            try:
-                verified = any(win32process.GetWindowThreadProcessId(h)[1] == pid
-                               for h in desktop.EnumDesktopWindows())
-            except win32gui.error as exc:
-                if exc.winerror:
-                    raise
-        count += 1
-        if count % 8 == 0:
-            peak = max(peak,win32process.GetProcessMemoryInfo(proc)['PeakWorkingSetSize'])
-        if win32event.WaitForSingleObject(proc, 2) == 0:
-            break
-        if time.monotonic() > deadline:
-            raise TimeoutError()
-    time.sleep(.15)
-    observe()
-    print('peak working set MiB', round(peak/1048576,1))
-    print('test_foreground', bool(stolen), 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
-    print("private desktop", verified)
-    if not verified or stolen or win32process.GetExitCodeProcess(proc):
-        raise RuntimeError('foreground changed or process failed')
+        if holder:
+            holder.cleanup()
+    (folder / "run.json").write_text(json.dumps(audit, ensure_ascii=False, indent=1), encoding="utf8")
+    print(mode, audit)
+    trace = log.read_text(encoding="utf8")
+    if "ERROR" in trace or "PASS" not in trace:
+        raise RuntimeError(f"检查未完成，见 {log}")
+    size = tuple(map(int, mode.split("-")[0].split("x")))
+    files = list(folder.glob("*.png"))
+    assert files and all((folder / (p+".png")).is_file() for p in pages)
+    for path in files:
+        with Image.open(path) as image:
+            assert image.size == size, (path, image.size)
+    print("通过", len(files), "张")
 
 
 if __name__ == "__main__":
-    from PIL import Image
-    if "--bundle" in sys.argv:
-        root = out / (out / "preview.txt").read_text(encoding="utf8")
-        sys.argv.remove("--bundle")
-    mode = sys.argv[1]
-    size = mode.split("-")[0]
-    folder = out/mode
-    folder.mkdir(exist_ok=True, parents=True)
-    log = folder/"proof.log"
-    isolated(root,[engine,"--disable-vsync","--fixed-fps","60","--audio-driver","Dummy","--borderless","--resolution","480x270",
-                   "--log-file",log,"--quit-after","500","-s","res://tests/view/screens/smoke.gd",
-                   "--","@"+str(folder),*sys.argv[2:]])
-    trace = log.read_text(encoding="utf8")
-    print(trace)
-    if "ERROR" in trace or "PASS" not in trace:
-        raise RuntimeError("检查未完成")
-    for f in folder.glob("*.png"):
-        with Image.open(f) as im:
-            assert im.size == tuple(map(int,size.split("x"))), im.size
+    capture(sys.argv[1], sys.argv[2:])

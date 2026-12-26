@@ -6,13 +6,16 @@ const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 var catalog := {}
 var failures: Array[String] = []
 var count := 0
+var roll_checks := 0
 
 func _initialize() -> void:
 	catalog = Fixtures.items()
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if path.ends_with(".json"):
 			_check(path.get_basename())
-	print("REPLAY ", count, " 场，错误 ", failures.size())
+	if roll_checks == 0:
+		failures.append("没有验证梢段滚落的压力")
+	print("REPLAY ", count, " 场，错误 ", failures.size(),"，梢段滚落 ",roll_checks)
 	for message: String in failures.slice(0, 12):
 		printerr(message)
 	quit(0 if count == 14 and failures.is_empty() else 1)
@@ -45,8 +48,12 @@ func _check(label: String) -> void:
 		if i > 0 and timeline.starts[i] < timeline.ends[i-1]:
 			failures.append(ref + " 演出重叠")
 		_timing(timeline,i,ref)
-		if label == "day5-0" and i == 127 and view.impact(e) != "359×3，压力−1077":
-			failures.append(ref + " 梢段落水的分量与压力不对应")
+		if e.k == "减" and e.x.how == "滚" and e.o.ends_with("/3/圆"):
+			var loss := int(e.n) * 3
+			if absi(view.diff_changes[i]) == loss:
+				roll_checks += 1
+				if view.impact(e) != "%d×3，压力−%d" % [int(e.n),loss]:
+					failures.append(ref + " 梢段落水的分量与压力不对应")
 	if view.state.winner != int(rec.result.winner) or view.state.why != rec.result.reason:
 		failures.append(label + " 胜负不符")
 	for i: int in range(rec.log.size()-1,-1,-7):
