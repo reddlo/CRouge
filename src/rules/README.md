@@ -8,7 +8,13 @@
 Battle.run(me: Dictionary, foe: Dictionary, opts: Dictionary) -> Dictionary     # src/rules/battle.gd
 Phrase.item_lines(id: String, tier: int) -> Array      # 卡片的 lines
 Phrase.def_lines(def: Dictionary, tier: int) -> Array  # 换过件的现拼定义
+PhraseLive.side_cards(side: Dictionary) -> Array       # 一边阵容里每件「现在的样子」：[{cell,id,name,plank,lines,n}]
+PhraseLive.preview(now_side, after_side, cell) -> {now, after}   # 换件、套、升档、装衬之前并排两张卡、两个主数
+LogRead.names_of(log) -> Dictionary                    # 日志里的「谁」→ 名字；板材写「0:板1」，别拆格号
+LogRead.turning_points(log, 3) -> Array                # 压力差变化最大的几下：哪一秒、谁、因为谁响、从多少到多少
 ```
+
+卡上的数（`PhraseLive`）：用规则层自己把这一边摆上架，按每件身上的加值、百分比、肚子和板材倍率、套娃力道、照做的肚量比算，写的就是它头一块真会落的数；「每捎一晚」这类开场就定的数直接算进去，「那一下」「每杯来水」这类随场上变的照旧写说法。`tests/rules/t_cards.gd` 每件每档真打一场核对（574 件次对得上），也扫全表的卡面、板材和零件表，不许有占位符、开发备注、英文、拍。
 
 - `opts` 认 `line` `nails` `call_ticks` `log`；另外认 `catalog`（换一张物品表）、`end_tick`（提前收场），给自测和模拟台用。
 - 结果 `{winner, reason, ticks, pressure, log}`。阵容有错时多一个 `error`（哪一边、哪一格、哪件、错在哪），`winner` 是 −1，不开打，同时 `push_error`。
