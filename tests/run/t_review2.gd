@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes"]:
 		call(f)
 
 
@@ -374,3 +374,75 @@ func k5_again() -> void:
 	if fb.get("repeat") is Dictionary and fb["repeat"].get("from_4th") is Dictionary:
 		var s3 := RunFlow.new_run(95, "plain", 0, {"runs": 3, "seen": ["fengkou_bundle"], "seen_n": {"fengkou_bundle": 3}})
 		ok(str(RunScenesData.version(s3, fb)["stage"]) == str(fb["repeat"]["from_4th"]["stage"]), "契约七 封口那包第四次起用 from_4th")
+
+
+## 剧情 11 / 契约七第五节：写了 again 的三十段逐段、每个选项走一遍——这局选第 i 项，下一局再遇到，念的是对着第 i 项的那一版，没有空词。
+## 骨架线在 events.gd 接上 version、record_pick 以前，只验系统这半（record_pick 直接记）；接上以后自动走真局。
+func k5_again_all_scenes() -> void:
+	var src: String = (load("res://src/run/events.gd") as GDScript).source_code
+	var wired: bool = src.contains("RunScenesData.version") and src.contains("record_pick")
+	if not wired:
+		print("  （审查二 again 真局那半跳过：等骨架线在 events.gd 接 RunScenesData.version 和 record_pick）")
+	var bad: Array = []
+	var n := 0
+	for sc in RunData.get_all()["scenes"]:
+		if not sc.get("again") is Array or (sc["again"] as Array).is_empty():
+			continue
+		n += 1
+		for i in sc.get("choices", []).size():
+			var why := _again_once(sc, i, wired)
+			if why != "":
+				bad.append("%s 第 %d 项：%s" % [sc["id"], i, why])
+	ok(n >= 30, "剧情11 写了 again 的有 %d 段" % n)
+	ok(bad.is_empty(), "剧情11 again 逐段逐项都对：%s" % "；".join(bad.slice(0, 6)))
+
+
+func _again_once(sc: Dictionary, i: int, wired: bool) -> String:
+	var id := str(sc["id"])
+	var days: Array = sc.get("when", {}).get("day", [3, 3])
+	var s := RunFlow.new_run(500 + i, "plain", 0, {"runs": 2})
+	s["day"] = int(days[0])
+	s["phase"] = "event"
+	RunEvents.start_scene(s, sc)
+	var st := s
+	var r := RunFlow.act(s, {"do": "choose", "i": i})
+	if r["ok"]:
+		st = r["state"]
+		while str(st["phase"]) == "pick" and r["ok"]:  # 选项要挑一件的，挑第一件接着结算
+			r = RunFlow.act(st, {"do": "pick", "i": 0})
+			if r["ok"]:
+				st = r["state"]
+	if not wired or not r["ok"]:
+		RunScenesData.record_pick(st, id, i)
+	var fin := end_with(st, "先住下")
+	if fin.is_empty():
+		return "收不了尾"
+	var m := RunSave.merge_meta(RunSave.new_meta(), fin)
+	m["runs"] = 3
+	var want: Dictionary = {}
+	for a in sc["again"]:
+		if a.get("last", []).has(i):
+			want = a
+	var s2 := RunFlow.new_run(600 + i, "plain", 0, m)
+	s2["day"] = int(days[0])
+	var v := RunScenesData.version(s2, sc)
+	if want.is_empty():
+		return ""  # 这一项没写专门那版，走 seen_again
+	if str(v["stage"]) != str(want["stage"]):
+		return "开头不是对着上回那项的"
+	var texts: Array = [str(v["stage"])]
+	for l in v.get("lines", []):
+		texts.append(str(l.get("text", "")) if l.get("text") != null else str(l.get("aside", "")))
+	if wired:
+		s2["phase"] = "event"
+		RunEvents.start_scene(s2, sc)
+		var b := RunEvents.body(s2)
+		texts = [str(b["stage"])] + b["lines"].map(func(l): return str(l["text"]))
+	for t in texts:
+		var f: Variant = RunWords.fill_line(s2, t)
+		var shown := str(f) if f != null else ""
+		if f == null and wired:
+			continue
+		if t.strip_edges() == "" or shown.contains("<null>") or (wired and shown.contains("{")):
+			return "有空词「%s」" % t
+	return ""
