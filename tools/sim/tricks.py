@@ -5,10 +5,12 @@
 
 三把尺子：
   招        阵容里至少一件，编译后带冲着对面的动作（见 ATTACK）。战前那句话从这件写。
-  换摆法    「会摆的玩家替身」：当天贪心阵容（满格满份额），先对一组普通对手试 24 种摆法挑出惯用摆法；
+  换摆法    「会摆的玩家替身」：当天贪心阵容 12 套（满格满份额），先对一组普通对手试 24 种摆法挑出惯用摆法；
             再对这套住户试同样 24 种摆法。收益 = 最好那种的胜率 − 惯用摆法的胜率。要 ≥ GAIN_LINE。
+            对照：把住户里带招的件换成同大小同档白板（去招的孪生），同样量一遍。
+            招的贡献 = 收益 − 孪生的收益，要 ≥ TRICK_LINE，说明逼人换摆法的是这一手招，不是强度。
   强度      住户对「为它重摆过」的替身的胜率。弱 15–28%、中 28–42%、强 42–60%。
-住户份额不受 economy.json 的 foe_tier_pct 管：按档给 tier_points 的 85%、100%、115%，记在 pts_pct。
+住户份额不受 economy.json 的 foe_tier_pct 管：按档给 tier_points 的 95%、105%、115%，记在 pts_pct。
 """
 import argparse
 import json
@@ -25,10 +27,11 @@ from heavy.lab import ctx, job_score
 DAYS = (3, 4, 5, 6)
 PER_DAY = 15
 GAIN_LINE = 0.15
+TRICK_LINE = 0.08
 PERMS = 24
-PLAYERS = 8
+PLAYERS = 12
 BANDS = {"弱": (0.15, 0.28), "中": (0.28, 0.42), "强": (0.42, 0.60)}
-PTS = {"弱": 85, "中": 100, "强": 115}
+PTS = {"弱": 95, "中": 105, "强": 115}
 BAND_CYCLE = ("弱", "中", "强", "中", "弱", "强", "中", "强", "弱", "中", "强", "中", "弱", "强", "中")
 ROTATION = ("晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光", "漏网", "别晃",
             "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂", "一堆", "倒倒", "浅浅")
@@ -105,6 +108,20 @@ def job_measure(job):
     return sum(habit) / len(habit), sum(adapt) / len(adapt)
 
 
+def twin_of(foe, catalog):
+    """去招的孪生：带招的件换成同大小同档白板。"""
+    return [(f"blank{catalog.items[i]['cells']}", t) if attack_of(i, t, catalog) else (i, t) for i, t in foe]
+
+
+def job_measure2(job):
+    """(住户, 替身们, 天) → (收益, 孪生收益, 重摆后替身胜率, 惯用摆法替身胜率)。"""
+    foe, people, day = job
+    _, catalog = ctx()
+    habit, adapt = job_measure((foe, people, day))
+    th, ta = job_measure((twin_of(foe, catalog), people, day))
+    return adapt - habit, ta - th, adapt, habit
+
+
 def job_habit(job):
     """进化时用的便宜分数：住户对各替身惯用摆法的胜率。"""
     foe, people, day = job
@@ -164,13 +181,13 @@ def evolve_one(lab, spec, pool, anchor, people, seed, pop=20, gens=8):
 def choose(lab, cands, people, day, band, top=8):
     """从候选里挑：先要换摆法收益够，再要强度落在档里。"""
     picks = [g for _, g in cands[:top]]
-    got = lab.map(job_measure, [(g, people, day) for g in picks], 1)
+    got = lab.map(job_measure2, [(g, people, day) for g in picks], 1)
     lo, hi = BANDS[band]
     rows = []
-    for g, (habit, adapt) in zip(picks, got):
-        gain, win = adapt - habit, 1 - adapt
-        score = (gain >= GAIN_LINE) * 2 + (lo <= win < hi) - abs(win - (lo + hi) / 2) + gain
-        rows.append((score, g, gain, win, 1 - habit))
+    for g, (gain, twin, adapt, habit) in zip(picks, got):
+        win, trick = 1 - adapt, gain - twin
+        score = (gain >= GAIN_LINE) * 2 + (trick >= TRICK_LINE) * 2 + (lo <= win < hi) - abs(win - (lo + hi) / 2) + trick
+        rows.append((score, g, gain, win, 1 - habit, twin))
     return max(rows, key=lambda r: r[0])
 
 
@@ -221,10 +238,12 @@ def make_day(lab, day, used, log=print):
         spec = foe_spec(day, band, catalog, rules)
         mix = list(dict.fromkeys(pool + armed))
         cands = evolve_one(lab, spec, mix, anchor, people, seed=f"t{day}-{k}")
-        _, genes, gain, win, habit_win = choose(lab, cands, people, day, band)
+        _, genes, gain, win, habit_win, twin = choose(lab, cands, people, day, band)
         real = next((b for b, (lo, hi) in BANDS.items() if lo <= win < hi), "弱" if win < 0.15 else "强")
-        out.append(record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel))
-        log(f"  d{day}-{k + 1:02d} {who} 想要{band}→{real} 胜率 {100 * win:.0f}% 收益 {100 * gain:+.0f} {L.describe(genes, catalog)}")
+        row = record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel)
+        row["gain_twin"] = round(100 * twin)
+        out.append(row)
+        log(f"  d{day}-{k + 1:02d} {who} 想要{band}→{real} 胜率 {100 * win:.0f}% 收益 {100 * gain:+.0f} 孪生 {100 * twin:+.0f} {L.describe(genes, catalog)}")
     return out
 
 
@@ -233,10 +252,10 @@ def audit(lab, days):
     for day in days:
         people = players(lab, day)
         foes = json.loads((FOES_DIR / f"d{day}.json").read_text(encoding="utf-8"))
-        got = lab.map(job_measure, [([(u["id"], u["tier"]) for u in r["items"]], people, day) for r in foes], 1)
-        for r, (habit, adapt) in zip(foes, got):
+        got = lab.map(job_measure2, [([(u["id"], u["tier"]) for u in r["items"]], people, day) for r in foes], 1)
+        for r, (gain, twin, adapt, habit) in zip(foes, got):
             armed = any(attack_of(u["id"], u["tier"], lab.catalog) for u in r["items"])
-            rows.append((r["id"], r["who"], armed, round(100 * (adapt - habit)), round(100 * (1 - adapt))))
+            rows.append((r["id"], r["who"], armed, round(100 * gain), round(100 * twin), round(100 * (1 - adapt))))
     return rows
 
 
@@ -252,7 +271,7 @@ def main():
             rows = audit(lab, days)
             for r in rows:
                 print(*r)
-            bad = [r for r in rows if not r[2] or r[3] < 100 * GAIN_LINE]
+            bad = [r for r in rows if not r[2] or r[3] < 100 * GAIN_LINE or r[3] - r[4] < 100 * TRICK_LINE]
             print(f"{len(rows)} 套，没招或换摆法收益不够的 {len(bad)} 套")
             return 1 if bad else 0
         used = set()
