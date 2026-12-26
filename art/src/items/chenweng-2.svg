@@ -7,12 +7,15 @@
 </clipPath></defs><g clip-path="url(#level)">
 <path fill="#60D6E6" fill-rule="evenodd" d="M-5 466h1040v1100h-1040Z" />
 </g>
+<path fill="#60D6E6" fill-rule="nonzero" d="M28 486L149 438L262 485L399 444L604 479L768 424L938 466L1002 431L987 500L875 542L728 502L542 545L281 513L147 541L28 577Z" />
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M197 241L292 179L574 135L650 183L645 253L294 367L212 330ZM260 246L410 190L546 183L567 203L330 278Z" />
-<g transform="translate(270 113) rotate(-27) scale(1.14)" >
+<g transform="translate(195 114) rotate(-27) scale(1.13)" >
 <path fill="#181926" fill-rule="nonzero" d="M-50 -46L36 -50L51 -36L49 48L-46 50Z" />
 </g>
+<path fill="#181926" fill-rule="nonzero" d="M263 108L331 161L278 144Z" />
+<path fill="#181926" fill-rule="nonzero" d="M236 169L291 199L232 195Z" />
 <g transform="translate(688 264) rotate(0) scale(1)" >
 <path fill="#181926" fill-rule="evenodd" d="M-51 0C-51 -31.9 -28.6 -57 0 -57C28.6 -57 51 -31.9 51 0C51 31.9 28.6 57 0 57C-28.6 57 -51 31.9 -51 0ZM-31 0C-31 -20.7 -17.4 -37 0 -37C17.4 -37 31 -20.7 31 0C31 20.7 17.4 37 0 37C-17.4 37 -31 20.7 -31 0Z" />
 </g>
@@ -26,14 +29,14 @@
 <g transform="translate(302 187) rotate(-9) scale(1)" >
 <path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L52.1 -4L81.8 -2.5L124 0L52.1 4Z" data-knife="8"/>
 </g>
-<g transform="translate(241 129) rotate(-25) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L27.7 -4L43.6 -2.5L66 0L27.7 4Z" data-knife="8"/>
+<g transform="translate(172 124) rotate(-25) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L21.8 -4L34.3 -2.5L52 0L21.8 4Z" data-knife="8"/>
 </g>
 
 </g>
 <g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
 <path fill="#594469" fill-rule="nonzero" d="M232 297L616 189L649 254L329 356Z" />
-<path fill="#748249" fill-rule="nonzero" d="M167 443Q400 507 845 425L873 489Q600 575 155 491Z" />
+<path fill="#748249" fill-rule="nonzero" d="M181 412Q400 475 850 390L873 489Q600 575 155 491Z" />
 <path fill="#181926" fill-rule="nonzero" d="M20 470L159 422L268 461L418 416L614 459L783 405L896 438L1001 414L980 461L878 498L784 461L625 512L387 466L257 506L147 476L41 519Z" />
 <path fill="#748249" fill-rule="nonzero" d="M53 567L133 525L312 567L206 594L154 566L81 607Z" />
 <path fill="#748249" fill-rule="nonzero" d="M749 550L902 512L994 541L985 585L893 558L770 598Z" />
