@@ -217,12 +217,12 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 			var got := _per(act, {}, u, n)
 			var ml := PackedStringArray(got.get("limits", PackedStringArray()))
 			if int(live["per_now"]) > 0:
-				ml.append("现在 +%s 秒" % water_secs(int(live["per_now"]), _cells_of(act.get("who", default_who(kind)), live, "cells")))
+				ml.append("现在 +%s 秒" % _arrive_text(int(live["per_now"]), act.get("who", default_who(kind)), live))
 			return {"text": w["text"], "limit": w["limit"], "money": str(got.get("tail", "")).substr(1), "money_limit": "，".join(ml)}
 		return w
-	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格
-		var cells := _cells_of(act.get("who", default_who(kind)), live, "cells")
-		n_text = water_secs(n, cells)
+	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格；扣掉路上漏的
+		var who_k: String = act.get("who", default_who(kind))
+		n_text = _arrive_text(n, who_k, live)
 	var per_pre := ""                                 # 按秒折好的：句首「每被快进 1 秒，」
 	var money_limits := PackedStringArray()          # 实算卡：金币那句自己的括号（现在 +6）
 	if not has_per and live.has("per_now") and act["per"] in MONEY_PER:   # 实算卡：主句写现在的数，「每有 1 金币……」照留
@@ -245,6 +245,9 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		tpl = tpl.replace(" {n}", "{n}")
 	var shape: int = live.get("shape", act.get("shape", 0))
 	var text := tpl.replace("{one}", SHAPE_ONE[shape] % n_text).replace("{n}", n_text)
+	if text.contains("{inwho}"):                     # 「触发右边物品里面的物品」（第三轮审查 6）
+		var w: String = act.get("who", "self")
+		text = text.replace("{inwho}", "" if w == "self" else item_name(w)).replace("的物品里面", "物品里面")
 	if text.contains("{pn}"):
 		text = text.replace("{pn}", pile_np(act.get("pile", {}), "own" if kind in ["gather", "carry"] else "opp", n_text, kind))
 	text = text.replace("{obj}", target(act)).replace("{land}", land(act))
@@ -309,19 +312,14 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limits: PackedStringArray) -> Dictionary:
 	var kind: String = act["a"]
 	var who_key: String = act.get("who", default_who(kind))
-	var to_cells := _cells_of(who_key, live, "cells")
-	var text := tpl                                  # 不写「约」：大物品快进得少写在名词解释里（统筹 12-27）
+	var text := tpl                                  # 不写「约」：大物品、离得远的快进得少写在名词解释里（统筹 12-27）
 	if kind == "pour":
 		if act.get("use", "") != "own":
-			text = text.replace("{n}", water_secs(n, to_cells))
-	else:
+			text = text.replace("{n}", _arrive_text(n, who_key, live))
+	else:                                            # 抽来的照实倒退；灌过去路上漏，写到手的秒数（第三轮审查 1）
 		var from_cells := _cells_of(act.get("from", "front"), live, "from_cells")
-		var a := water_secs(n, from_cells)
-		var b := water_secs(n, to_cells)
-		text = text.replace("{n}", a)
-		if a == b:                                   # 一样多：「让正对面倒退约 1.7 秒，转给我方右边的物品」（校尺念读：「右边的物品」分不清是谁的）
-			text = text.replace("，{who}快进约 {m} 秒", "，转给{who}").replace("，{who}快进 {m} 秒", "，转给{who}")
-		text = text.replace("{m}", b)
+		text = text.replace("{n}", water_secs(n, from_cells))
+		text = text.replace("{m}", _arrive_text(n, who_key, live))
 		var from_key: String = act.get("from", "front")
 		text = text.replace("{from}", "正对面" if from_key == "front" else item_name(from_key))   # 「正对面倒退约 1.9 秒」，跟「正对面放块时」一个说法
 	var who_text := item_name(who_key)
@@ -331,6 +329,30 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	return {"text": text, "limit": "，".join(limits)}
+
+
+## 灌过去到手几秒（第三轮审查 1）：水每走一步漏两成。上了架的按真实对象的距离和格数（PhraseLive 给 dist），
+## 几件不一样时写「1.8 到 2.9 秒」的「1.8 到 2.9」；没上架的、对象随场变的按隔一格、1 格算；给自己的不漏。
+static func _arrive_text(n: int, who_key: String, live: Dictionary) -> String:
+	if live.has("dist") and not (live["dist"] as Array).is_empty():
+		var got: Array = []
+		for d in live["dist"]:
+			var v := water_secs(arrive(n, int(d[0])), int(d[1]))
+			if not v in got:
+				got.append(v)
+		got.sort_custom(func(x, y): return float(x) < float(y))
+		return got[0] if got.size() == 1 else "%s 到 %s" % [got[0], got[-1]]
+	var steps := 0 if who_key == "self" else 1
+	return water_secs(arrive(n, steps), _cells_of(who_key, live, "cells"))
+
+
+## 水走 steps 步还剩多少（每步 ×(100 − 漏的百分比) ÷ 100，向下取整，和 b_water.pour 一样）。
+static func arrive(n: int, steps: int) -> int:
+	var keep := 100 - rule("leak_pct")
+	var w := n
+	for _s in steps:
+		w = T.fdiv(w * keep, 100)
+	return w
 
 
 ## 对象有几格：自己就是自己的格数；上了架的由 PhraseLive 给（live.cells / from_cells，-1 是几件大小不一）。
@@ -344,7 +366,7 @@ static func _cells_of(key: String, live: Dictionary, field: String) -> int:
 
 ## 按金币、按晚数这类加多少：写成句子「每有 1 金币，方块再重 0.7」，句子长时拆成下一句
 const MONEY_PER := {"money": "每有 1 金币", "spent": "当天每花掉 1 金币", "losses": "这一局每输 1 晚",
-	"nights": "委托每多带 1 晚", "delivered": "每完成 1 次委托", "gaps": "架上每空 1 格", "inners": "里面每装 1 件物品",
+	"nights": "每打过 1 晚", "delivered": "每完成 1 次委托", "gaps": "架上每空 1 格", "inners": "我方每有 1 件物品里面装着东西",
 	"rings": "自己每触发 1 次", "flips": "跷跷板每换 1 次方向"}
 
 
@@ -398,7 +420,9 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		var k10 := int(live.get("k10", act["k10"]))
 		var k_text := ""
 		if u == "cup":
-			k_text = frac(k10, 10000) + " 秒"
+			var to_self: bool = act.get("who", default_who(act["a"])) == "self"
+			var kk := k10 if to_self else T.fdiv(k10 * (100 - rule("leak_pct")), 100)   # 灌过去也漏两成
+			k_text = (frac(kk, 10000) if kk >= 1000 else "%.2f" % (kk / 10000.0)) + " 秒"   # 不到 0.1 秒的写两位小数
 		else:
 			var div: int = {"sec": 10, "call": 10}.get(u, 1)
 			k_text = (str(k10 / 10) if k10 >= 100 and div == 1 else frac(k10, 10 * div)) + (unit_word(u) if u != "" else " 重量")
@@ -409,14 +433,18 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
 		out["limits"].append("加成不超过 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])
-	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把存的全部变成气泡」
-		out["n_text"] = "存的全部"
+	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把存的变成气泡，最高 33 重」（存的不用掉，第三轮审查 3）
+		out["n_text"] = "存的"
+		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
 	elif int(act["take_pct"]) == 100 and act["per"] == "event" and str(per["p"]).ends_with("的 {p}"):
-		out["n_text"] = str(per["p"]).trim_suffix("的 {p}")       # 「按破掉的气泡大小」，动作换 card_per_all
+		out["n_text"] = str(per["p"]).trim_suffix("的 {p}")       # 「削掉对方最重一堆同样多的重量，最高 13 重」
 		out["all"] = true
+		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
 	else:
 		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
 		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
+	if act["per"] == "stash" and not act["a"] in ["dump", "puff", "hand"]:   # 按存的算、又不是放存的：存的不会用掉
+		out["limits"].append("存的不会用掉")
 	if act.has("per_max") and not (act["per"] == "money" and int(act["per_max"]) >= 20):
 		var pm: Dictionary = parts()["targets"]["per_max"]
 		out["limits"].append(str(pm.get(act["per"], pm.get("_", "算到 {m} 为止"))).replace("{m}", str(act["per_max"])))
