@@ -37,7 +37,20 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"], "acquaint": RunBonds.view(s)}
 		"end":
 			v["body"] = _end(s)
+	if not RunRules.unlocked(s, "flaw"):
+		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
+
+
+static func _hide_flaw(v: Variant) -> void:
+	if v is Dictionary:
+		if v.has("flaw") and v.has("lines"):
+			v["flaw"] = null
+		for k in v:
+			_hide_flaw(v[k])
+	elif v is Array:
+		for x in v:
+			_hide_flaw(x)
 
 
 static func can(s: Dictionary) -> Array:
