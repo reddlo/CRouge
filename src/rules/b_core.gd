@@ -351,6 +351,11 @@ func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
 			_shield(1 - u.side)
 		run_act(u, act, ev, pct)
 	board.prot_side = -1
+	if a.water_full:                            # 憋满了才出手的：做完水清零，算响过一次
+		u.water = 0
+		u.last_ring = t
+		u.rings += 1
+		note_water(u)
 
 
 ## 对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。

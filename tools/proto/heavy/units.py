@@ -14,7 +14,8 @@ class Unit:
         "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper",
         "no_leak", "backflow", "sieve", "pass_water", "lid_rain", "seat",
         "dry", "owe", "owe_out", "owed", "owe_shape", "leak_in", "quiet", "mute", "aloof", "bridge",
-        "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x", "unlid_at")
+        "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x", "unlid_at",
+        "split_out", "owe_bonus", "inner_pct", "empty_belly_pct", "quest")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -55,6 +56,11 @@ class Unit:
         self.falls = 0
         self.nb_in_x, self.nb_out_x = [], []           # 「两边算挨着」多出来的邻居
         self.unlid_at = NEVER                          # 上一次揭盖在第几拍
+        self.split_out = bool(placed.get("split_out"))  # 每块分两半，一半往外一段
+        self.owe_bonus = placed.get("owe_bonus", 0)    # 赊着的落下时多给几成
+        self.inner_pct = placed.get("inner_pct", 0)    # 套的力道直接给定
+        self.empty_belly_pct = placed.get("empty_belly_pct", 0)   # 板材：那段肚子空着的落块多几成
+        self.quest = bool(placed.get("quest"))         # 肚里装着托付
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)
@@ -164,7 +170,8 @@ def build_planks(side, data, catalog, rules=RULES):
         comp = catalog.of(pl)
         if comp.cap:
             raise ValueError(f"板材 {comp.name} 必须是不接雨的（rain 写 none）")
-        u = Unit(side, comp, {"cell": (seg - 1) * rules.cells_per_seg + 1, "tier": pl.get("tier", 0)}, ctx, rules)
+        u = Unit(side, comp, {"cell": (seg - 1) * rules.cells_per_seg + 1, "tier": pl.get("tier", 0),
+                              "empty_belly_pct": pl.get("empty_belly_pct", 0)}, ctx, rules)
         u.segs, u.last_cell, u.plank_seg, u.pidx = (seg - 1,), u.cell, seg, k
         u.ref = f"{side}:板{k + 1}"         # 第几块板材（按阵容里的次序），段在「开场」的 seg 里
         out.append(u)

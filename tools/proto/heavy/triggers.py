@@ -77,6 +77,8 @@ CONDITIONS = {
     "counting_me": lambda b, u, e: b.touching == u.side and b.called > 0,
     "counting_opp": lambda b, u, e: b.touching == 1 - u.side and b.called > 0,
     "belly_item": lambda b, u, e: u.inner is not None,
+    "water_full": lambda b, u, e: u.c.cap > 0 and u.water >= u.c.cap,
+    "front_empty": lambda b, u, e: u.front is None,
 }
 
 

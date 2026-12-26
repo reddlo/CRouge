@@ -277,6 +277,7 @@ func _compile_ab(ab: Dictionary, budget: int, tune: int, tier: int, cap: int) ->
 	a.cond = PackedInt32Array()
 	for name in _conds(ab):
 		a.cond.append(T.CONDITIONS.find(name))
+		a.water_full = a.water_full or name == "water_full"
 	a.acts = []
 	for act in ab["do"]:
 		var ca := _compile_act(act, budget, tune, tier, cap)

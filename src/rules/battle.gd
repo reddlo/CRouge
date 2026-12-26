@@ -196,7 +196,7 @@ static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted,
 			return "%s：板材 %s 物品表里没有" % [who, pl.get("id", "")]
 		if c.cap > 0:
 			return "%s：板材 %s 必须是不接雨的（rain 写 none）" % [who, c.name]
-		var placed := {"tier": pl.get("tier", 0)}
+		var placed := {"tier": pl.get("tier", 0), "empty_belly_pct": pl.get("empty_belly_pct", 0)}
 		var u := _make_unit(b, side, c, placed, ctx, (seg - 1) * b.per_seg + 1)
 		u.is_plank = true
 		u.pidx = pk
@@ -258,6 +258,11 @@ static func _switches(u: T.Unit, placed: Dictionary) -> void:
 	u.fixed = bool(placed.get("fixed_weight", false))
 	u.shape_heavy = bool(placed.get("shape_heavy", false))
 	u.fade = int(placed.get("fade", 0))
+	u.split_out = bool(placed.get("split_out", false))
+	u.owe_bonus = int(placed.get("owe_bonus", 0))
+	u.inner_pct = int(placed.get("inner_pct", 0))
+	u.empty_belly_pct = int(placed.get("empty_belly_pct", 0))
+	u.quest = bool(placed.get("quest", false))
 
 
 ## 开口落在哪一段。一格、三格看正中那一格；二格的口在两格之间，跨段就两段都算（第 3 节）。
