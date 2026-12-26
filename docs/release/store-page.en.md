@@ -52,7 +52,7 @@ Before a battle you can pick one of three planks to lay on your half of the boar
 
 **Image**: night eight — nails in the household's board, one of them popping loose.
 
-You play eight nights, and three losses end the run. Each night you face a neighbour or a pack of creatures, and before the fight you can see what they do and everything on their rack.
+You play eight nights, and three losses end the run. Each night you face a neighbour or a pack of creatures, and from the first step of the day you can see tonight's opponent's whole rack and what it does.
 
 On the eighth night you face the jar at the very bottom. Its board is nailed down. You have to outweigh it enough to pop every nail before the board will move at all. Win, and the ending you get depends on what you did along the way.
 
