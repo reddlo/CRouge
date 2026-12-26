@@ -27,7 +27,7 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,str(f.game.pressure(0)),Rect2(1698,10,118,76),Cut.px(33),Cut.PAPER,true)
 	var title := _detail(f) if not playing and f.hover else ""
 	if title.is_empty():
-		title = headline(f)
+		title = standing(f) if f.has_path() else headline(f)
 	var is_title := not f.hover or playing
 	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
@@ -38,7 +38,7 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	_controls(c,f,playing,speed,hovered,done)
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool) -> void:
-	var accent := done or (not playing and f.kind not in ["响","落","应","声","抢"])
+	var accent := done or (not playing and f.focus.is_empty() and f.kind not in ["响","落","应","声","抢"])
 	for i: int in BUTTONS.size():
 		var area := button(i)
 		var current: bool = i >= 2 and speed == SPEEDS[i-2]
@@ -100,6 +100,25 @@ static func _detail(f: Frame) -> String:
 static func label(f: Frame, ref: String) -> String:
 	return f.game.label(ref)
 
+static func standing(f: Frame) -> String:
+	var wet := int(f.state.wet)
+	var delta := f.game.pressure(0)-f.game.pressure(1)
+	var side := Cut.who(0 if delta > 0 else 1)
+	if int(f.state.nails):
+		return "还钉着 %d 根，先把钉子崩开" % int(f.state.nails)
+	if wet >= 0 and Frame.sign_side(wet)*delta<0:
+		return "%s反超了，%s的斗快离水了" % [side,Cut.who(wet)]
+	if wet >= 0 and absi(delta)<int(f.state.line):
+		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),int(f.state.line)-absi(delta)]
+	if wet >= 0 and f.tick >= f.game.count_from:
+		var left := maxi(0,f.game.need[wet]-int(f.state.called))
+		return "%s在舀水，还差 %d 格" % [Cut.who(wet),left] if left else "%s的斗舀满了" % Cut.who(wet)
+	if not delta:
+		return "两头一样重，谁先舀满谁赢"
+	if absi(delta) >= int(f.state.line):
+		return "板歪向%s，%s" % [side,"水还浅" if f.tick < f.game.count_from else "斗快沾水了"]
+	return "板歪向%s，还差 %d 压力才沾水" % [side,int(f.state.line)-absi(delta)]
+
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
 		if f.state.winner == -1:
@@ -126,9 +145,13 @@ static func action(f: Frame, e: Dictionary) -> String:
 	var way := str(x.get("how",""))
 	match e.k:
 		"响": return src + " 接满了"
-		"应": return src + (" 开场就响" if x.get("on") == "start" else " 跟着响")
+		"应": return src + (" 开场就动一次" if x.get("on") == "start" else " 动一次")
 		"落":
-			if e.s == "钱": return "%s没花的钱也压板  +%d" % [Cut.who(int(e.o[0])),n]
+			if e.s == "钱":
+				var side := int(e.o[0])
+				var money := int(f.game.sides[side].get("money",0))
+				var amount := absi(f.game.diff_changes[int(e.i)])
+				return "%s没花的 %d 块，开场压 %d" % [Cut.who(side),money,amount]
 			if e.o[4] == "气": return "%s 往板底顶气 %d" % [src,n]
 			return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
 		"移":
@@ -152,7 +175,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"白流": return "%s 装不下，白流了 %d 滴" % [src,n]
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
-		"加": return "%s  %s  +%d" % [obj,way,n] if n else "%s 添了%s" % [obj,x.get("tag","")]
+		"加": return "%s  %s  +%d" % [obj,way,n] if n else "%s  %s" % [obj,trait_name(x)]
 		"攒","吞","倒": return "%s %s了 %d" % [src,e.k,n]
 		"臂": return "%s 一臂，最多 %d" % ["多算" if int(x.up) else "少算", n] if n else "臂回到原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
@@ -160,11 +183,16 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"姿态": return ("%s这头沉下去了" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
 		_: return _water(f,e,src)
 
+static func trait_name(x: Dictionary) -> String:
+	var tag := str(x.get("tag",""))
+	return {"gas_keep":"顶过去的气不漏","fish_any":"也能捞对面的块","lid_rain":"盖着也接雨",
+		"no_leak":"传水不漏","backflow":"满了往里流","sieve":"水全白流","盖":"滑"}.get(tag,tag if tag else str(x.how))
+
 static func _water(f: Frame, e: Dictionary, src: String) -> String:
 	match e.k:
 		"沾": return "%s的斗沾水了" % Cut.who(int(e.o))
 		"离": return "%s离了水，%s" % [Cut.who(int(e.o)),("洒掉 %d 格" % int(e.n)) if e.n else "没舀住"]
-		"声": return "%s舀到了第 %d 格" % [Cut.who(int(e.o)),int(e.n)]
+		"声": return "%s舀满第 %d 格" % [Cut.who(int(e.o)),int(e.n)]
 		"断","抢":
 			var side := int(e.o)
 			var level := int(e.x.left)

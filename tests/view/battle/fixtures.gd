@@ -12,7 +12,7 @@ static func read(path: String) -> Variant:
 
 static func battle(name: String) -> Dictionary:
 	var b: Dictionary = read(FOLDER + name + ".json")
-	b.opts = {"line":int(b.line), "nails":int(b.nails), "source":name+".json"}
+	b.opts = {"line":int(b.line), "nails":int(b.nails), "day":int(b.day), "source":name+".json"}
 	return b
 
 static func items() -> Dictionary:

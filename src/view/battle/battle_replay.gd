@@ -14,6 +14,7 @@ var start_line: int = 1
 var call_ticks: int = 10
 var need: Array[int] = [3, 3]
 var count_from: int = 60
+var day: int = 1
 var state: Dictionary = {}
 var cursor: int = -1
 var diff_changes := PackedInt32Array()
@@ -26,6 +27,9 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		return false
 	sides = [me, foe]
 	options = opts
+	var source_day := str(opts.get("source","")).get_slice("-",0)
+	var fallback := int(source_day) if source_day.is_valid_int() else 1
+	day = int(opts.get("day",int(me.get("ctx",{}).get("nights",fallback-1))+1))
 	start_line = int(opts.get("line", _first_line()))
 	call_ticks = int(opts.get("call_ticks", 10))
 	if call_ticks <= 0:

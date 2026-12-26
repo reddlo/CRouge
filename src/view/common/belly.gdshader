@@ -10,6 +10,7 @@ uniform vec4 water : source_color = vec4(0.37647, 0.83922, 0.90196, 1.0);
 uniform vec4 accent : source_color = vec4(1.0, 0.44706, 0.18039, 1.0);
 uniform vec2 pad_uv = vec2(0.0);
 uniform float pad = 0.0;
+uniform bool solid_accent = false;
 varying vec4 tint;
 
 void vertex() {
@@ -34,6 +35,11 @@ void fragment() {
 	}
 	// 八向偏刀拓出实色垫版。只在这一件响起时采样，轮廓外不作模糊。
 	if (pad > 0.0) {
+		if (solid_accent) {
+			// 把整张垫版换成响橙。墨壁和仍在肚里的水保留，落下来的东西才看得出出处。
+			float ink = 1.0 - step(0.22, max(base.r, max(base.g, base.b)));
+			base.rgb = mix(accent.rgb, base.rgb, max(ink,fill));
+		}
 		base.a *= within(UV);
 		float hit = 0.0;
 		for (int i = 0; i < 8; i++) {
