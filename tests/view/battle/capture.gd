@@ -31,6 +31,7 @@ func _run() -> void:
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
+		"wide": await _wide()
 		"sweep": await _sweep()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
@@ -153,6 +154,26 @@ func _after() -> void:
 	page.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts)
 	await _take("first-night")
 
+func _wide() -> void:
+	_start("strong8")
+	view.replay.options.patterns = true
+	view.frame.alt = true
+	await _moment("01-patterns",_find("响",rec.log.size()-1,true),0.56)
+	_start("nails")
+	for event: Dictionary in rec.log:
+		if event.k == "减" and event.x.how == "敲":
+			await _moment("02-lever",int(event.i),0.65)
+			break
+	_start("quiz9")
+	await _moment("03-cut",_find("断"),0.56)
+	_start("strong5")
+	view.hide()
+	var page := After.new()
+	target.add_child(page)
+	assert(page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts))
+	page._hover_at(page.section.slices.back().box.get_center())
+	await _take("04-cutaway")
+
 func _flip() -> void:
 	_start("strong5")
 	var end: int = rec.log.size() - 1
@@ -223,6 +244,8 @@ func _profile() -> void:
 	if view.clock < total - 0.001:
 		push_error("未播放到末尾")
 	await _measure(420,true)
+	await RenderingServer.frame_post_draw
+	print("计时后读回视口 ",target.get_texture().get_image().get_size())
 
 func _measure(count: int, random_seek: bool) -> void:
 	var stats := PackedFloat64Array()

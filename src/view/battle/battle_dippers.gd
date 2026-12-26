@@ -31,7 +31,8 @@ static func draw(c: Control, f: Frame) -> void:
 			_scoop(c, f, dir, pos, amount/need, stroke)
 		if spill < 1 or back < 1:
 			var u := spill if spill < 1 else back
-			_spill(c,f,dir,swing,u if f.power else 0.52,spill < 1)
+			# 即使正好采到落定时刻，水流也要在发声帧露出第一线。
+			_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1)
 		if count:
 			_count(c, f, side)
 

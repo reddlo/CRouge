@@ -67,10 +67,14 @@ static func piles(c: CanvasItem, f: Frame) -> void:
 			_stack(c,f,rect,variant,impact,pattern)
 		else:
 			stamp(c, key[4], at, rect.size, variant, angle, impact, pattern)
+		if key[4] == "气" and not (impact or f.alt or key == f.hover):
+			c.draw_set_transform(at,angle)
+			Cut.text(c, "气",Rect2(-25,-24,50,45),Cut.px(),Cut.INK,true)
+			c.draw_set_transform(Vector2.ZERO)
 		if int(f.state.pins.get(key,0)) > 0:
 			nail(c, f.board(Vector2(rect.get_center().x, rect.position.y+7)), 0.7, f.angle)
 		if f.alt or key == f.hover:
-			labels.append({"at":at,"text":str(weight)})
+			labels.append({"at":at,"text":("气 " if key[4]=="气" else "")+str(weight)})
 	_weights(c, labels)
 
 static func _stack(c: CanvasItem, f: Frame, rect: Rect2, variant: int, hit: bool, pattern: bool) -> void:
