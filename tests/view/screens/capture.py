@@ -1,0 +1,93 @@
+"""Windows only. Requires pywin32. Never switch to the capture desktop."""
+import ctypes, os, shutil, tempfile, sys, time, uuid, subprocess
+from pathlib import Path
+import win32gui, win32process, win32service, win32event
+
+root = Path(__file__).resolve().parents[3]
+engine = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
+              Path(root.anchor)/"Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe")
+out = Path(__file__).resolve().parent / '.visual-check'
+
+def isolated(cwd, args, real_data=False):
+    env = dict(os.environ, NoDefaultCurrentDirectoryInExePath="1")
+    with tempfile.TemporaryDirectory(dir=out) as sandbox:
+        if not real_data:
+            env["APPDATA"] = sandbox
+        run_desktop(cwd, args, env)
+
+def run_desktop(cwd, args, env):
+    before = win32gui.GetForegroundWindow()
+    name = 'CR' + uuid.uuid4().hex
+    desktop = win32service.CreateDesktop(name, 0, 0x1ff, None)
+    startup = win32process.STARTUPINFO()
+    startup.lpDesktop = name
+    proc, thread, pid, main_tid = win32process.CreateProcess(None, subprocess.list2cmdline(args), None, None,
+        False, 0x08000000, env, str(cwd), startup)
+    # A user can change apps during a long run. Audit ownership of each change,
+    # including child windows launched by cmd on this private desktop.
+    observed = {before}
+    stolen = set()
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.GetThreadDesktop.restype = ctypes.c_void_p
+    verified = False
+    def desktop_name(tid):
+        desk = ctypes.c_void_p(user.GetThreadDesktop(tid))
+        label = ctypes.create_unicode_buffer(256)
+        needed = ctypes.c_uint()
+        if desk:
+            user.GetUserObjectInformationW(desk, 2, label, ctypes.sizeof(label), ctypes.byref(needed))
+        return label.value
+    def observe():
+        hwnd = win32gui.GetForegroundWindow()
+        if hwnd and hwnd not in observed:
+            tid, owner = win32process.GetWindowThreadProcessId(hwnd)
+            if owner == pid or desktop_name(tid) == name:
+                stolen.add(hwnd)
+        observed.add(hwnd)
+        return hwnd
+    deadline = time.monotonic() + 60
+    count = peak = 0
+    while True:
+        observe()
+        if not verified:
+            try:
+                verified = any(win32process.GetWindowThreadProcessId(h)[1] == pid
+                               for h in desktop.EnumDesktopWindows())
+            except win32gui.error as exc:
+                if exc.winerror:
+                    raise
+        count += 1
+        if count % 8 == 0:
+            peak = max(peak,win32process.GetProcessMemoryInfo(proc)['PeakWorkingSetSize'])
+        if win32event.WaitForSingleObject(proc, 2) == 0:
+            break
+        if time.monotonic() > deadline:
+            win32process.TerminateProcess(proc, 1)
+            raise TimeoutError()
+    time.sleep(.15)
+    after = observe()
+    desktop.CloseDesktop()
+    print('peak working set MiB', round(peak/1048576,1))
+    print('focus', before, len(observed), after, 'test_foreground', stolen, 'samples', count, 'exit', win32process.GetExitCodeProcess(proc))
+    print("private desktop", verified)
+    if not verified or stolen or win32process.GetExitCodeProcess(proc):
+        raise RuntimeError('foreground changed or process failed')
+
+
+if __name__ == "__main__":
+    from PIL import Image
+    mode = sys.argv[1]
+    size = mode.split("-")[0]
+    folder = out/mode
+    folder.mkdir(exist_ok=True, parents=True)
+    log = folder/"proof.log"
+    isolated(root,[engine,"--audio-driver","Dummy","--borderless","--resolution",size,
+                   "--log-file",log,"--quit-after","500","-s","res://tests/view/screens/smoke.gd",
+                   "--","@"+str(folder),*sys.argv[2:]])
+    trace = log.read_text(encoding="utf8")
+    print(trace)
+    if "ERROR" in trace or "PASS" not in trace:
+        raise RuntimeError("检查未完成")
+    for f in folder.glob("*.png"):
+        with Image.open(f) as im:
+            assert im.size == tuple(map(int,size.split("x"))), im.size
