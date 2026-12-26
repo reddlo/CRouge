@@ -67,7 +67,7 @@ func move_fail_keeps_original() -> void:
 	RunSave.test_fault = "rename"
 	var r := RunSave.read_json(path)
 	RunSave.test_fault = ""
-	t.ok(not r.ok and str(r.error).contains("原地留着"), "挪不走要说清楚")
+	t.ok(not r.ok and str(r.error).contains("原文件保持不动"), "挪不走要说清楚")
 	t.ok(FileAccess.file_exists(path), "挪不走时原档还在")
 
 
@@ -119,7 +119,7 @@ func old_build_run_rejected() -> void:
 		var state: Dictionary = s.load_run()
 		var said: Array = s.take_errors()
 		t.ok(state.is_empty(), "%s：旧包的局不接" % f)
-		t.ok(said.size() == 1 and str(said[0]).contains("旧的替你收着"), "%s：标题上说清楚" % f)
+		t.ok(said.size() == 1 and str(said[0]).contains("旧版本的这一局无法继续"), "%s：标题上说清楚" % f)
 		t.ok(not s.has_run(), "%s：收起来以后标题上「接着压」不亮" % f)
 		t.ok(Array(DirAccess.get_files_at(dir)).any(func(n: String) -> bool: return n.contains("old-build")), "%s：那一局另存了" % f)
 

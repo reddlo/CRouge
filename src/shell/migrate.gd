@@ -5,7 +5,7 @@ extends RefCounted
 ## - 物品编号：按 data/run/renamed.json 递归换掉整份存档里改过名的；玩家自己架上、背囊里有已删的就拒收。
 ## - 跨局：往局阵容和见过的，改名的换掉，删掉的剔掉。
 
-const OLD_BUILD := "上一版的那一局合不上这一版的板了，旧的替你收着"
+const OLD_BUILD := "旧版本的这一局无法继续，已另外保存。解锁内容不受影响。"
 ## 这一版以后新加进一局状态的键和它们的默认值。新包加键时写在这里，旧包的局才接得上。
 const OPTIONAL := {}
 
@@ -37,14 +37,15 @@ static func run(state: Dictionary, items: Dictionary) -> String:
 			return OLD_BUILD
 	var why := RunSave.validate_run(state)
 	if why != "":
-		return "这一局的存档缺东西（%s），接不上" % why
+		push_warning("外壳：存档不完整：" + why)
+		return "这一局的存档不完整，无法继续，已另外保存。"
 	var table := renamed()
 	var lost: Array[String] = []
 	for key: String in ["shelf", "bag"]:
 		for h: Variant in state[key]:
 			_own(h, table, items, lost)
 	if not lost.is_empty():
-		return "这一局里有现在已经没有的物品 %s，接不上" % "、".join(lost)
+		return "这一局里有已经删除的物品（%s），无法继续，已另外保存。" % "、".join(lost)
 	_rename_deep(state, table)
 	return ""
 

@@ -116,7 +116,7 @@ func _boot() -> void:
 	lock = Lock.new(store.dir)
 	if not lock.take():
 		_on_choice = func(_i: int) -> void: get_tree().quit()
-		dialog.ask("《沉的那头》已经开着一个了。同一份存档只能开一个，不然两边会互相盖掉进度。这一个先关了。", ["好"])
+		dialog.ask("游戏已经在运行。同一份存档同时只能打开一个窗口，否则进度会互相覆盖。这个窗口将会关闭。", ["确定"])
 		return
 	boot["frame1"] = Time.get_ticks_msec()
 	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
@@ -196,9 +196,9 @@ func preview_for(snap: Dictionary) -> Callable:
 	var has := flow.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "preview")
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
-			return {"ok": false, "error": "画面已经变了，重新看一眼"}
+			return {"ok": false, "error": "画面已更新，请重新查看"}
 		if not has:
-			return {"ok": false, "error": "还不能预览"}
+			return {"ok": false, "error": "暂时无法预览"}
 		return flow.call("preview", snap, action)
 
 
@@ -245,7 +245,7 @@ func _on_done(tag: String, r: Variant) -> void:
 		return
 	sound.on_act(_pending, bool(r.get("ok", false)))
 	if not bool(r.get("ok", false)):
-		stage.show_error(str(r.get("error", "做不成")))
+		stage.show_error(str(r.get("error", "无法执行这个操作")))
 		return
 	var bad := RunSave.validate_run(r.state if r.get("state") is Dictionary else {})
 	if bad != "":
@@ -290,7 +290,7 @@ func _settle_run() -> void:
 		m2["merged"] = (merged + [key]).slice(-50)
 		if not store.save_meta(m2):
 			store.save_run(state)
-			dialog.say("这一局的记录没存进去，打完的局先留着，下次开游戏再补。", 8.0)
+			dialog.say("本局结果保存失败。本局存档已保留，下次启动游戏时会自动补存。", 8.0)
 			return
 		meta = m2
 	store.clear_run()
@@ -325,8 +325,8 @@ func ask_new() -> void:
 		else:
 			store.archive_run()
 			new_run()
-	dialog.ask("还有一局没打完（第 %d 天，输了 %d 晚）。新开一局的话，这一局就收起来，不能再接着打。" % [
-		int(peek.get("day", 0)), int(peek.get("high", 0))], ["接着打这一局", "收起它，开新的"])
+	dialog.ask("还有一局没有完成（第 %d 天，已输 %d 次）。开始新游戏后，这一局将无法继续，存档会另外保存。" % [
+		int(peek.get("day", 0)), int(peek.get("high", 0))], ["继续这一局", "开始新游戏"])
 
 
 func continue_run() -> void:
@@ -369,7 +369,7 @@ func _ask_unsaved(give_up: Callable, retry: Callable) -> void:
 			retry.call()
 		else:
 			give_up.call()
-	dialog.ask("这一局没存进去：%s" % ("；".join(errs) if not errs.is_empty() else "原因不明"), ["再试一次", "不存了"])
+	dialog.ask("保存失败：%s" % ("；".join(errs) if not errs.is_empty() else "原因不明"), ["重试", "不保存"])
 
 
 func _notification(what: int) -> void:

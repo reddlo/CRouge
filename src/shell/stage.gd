@@ -36,7 +36,7 @@ func _ready() -> void:
 	_worker.done.connect(_on_done)
 	add_child(_worker)
 	_wait = Label.new()
-	_wait.text = "在算……"
+	_wait.text = "计算中……"
 	_wait.add_theme_font_size_override("font_size", 40)
 	_wait.position = Vector2(60, 40)
 	_wait.hide()
@@ -252,7 +252,7 @@ func _setup_battle() -> void:
 		_shown_key["battle"] = int(_battle.key)
 		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
 	else:
-		_fallback("战斗画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
+		_fallback("这一场战斗无法显示（%s），可以直接继续。" % _battle.run.get("error", "战斗记录不完整"))
 
 
 ## 正式画面放不了这一场时（比如对面有规则层还不认的物品），换成占位面板，这一局照样能往下走。

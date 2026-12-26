@@ -62,7 +62,7 @@ func confirm_new() -> void:
 	t.ok(m.dialog.is_open(), "有局时点新的一局要问")
 	t.ok(m.state.is_empty(), "问的时候不开新局")
 	m.dialog._pick(1)
-	t.ok(not m.state.is_empty(), "选「收起它，开新的」才开")
+	t.ok(not m.state.is_empty(), "选「开始新游戏」才开")
 	var files := Array(DirAccess.get_files_at(m.store.dir))
 	t.ok(files.any(func(n: String) -> bool: return n.begins_with("abandoned-")), "旧的那局另存了")
 	await _done(m)
