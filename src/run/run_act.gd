@@ -200,6 +200,8 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 	match what:
 		"move":
 			return RunShelf.move(s, int(a.get("uid", 0)), int(a.get("cell", 0)))
+		"arrange":
+			return RunShelf.arrange(s, a.get("order", []), int(a.get("start", 0)))
 		"bag":
 			return RunShelf.to_bag(s, int(a.get("uid", 0)))
 		"sell":

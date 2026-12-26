@@ -65,7 +65,7 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 		_check(s, v, bot, seed)
 		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
 			break
-		var action := BotBrain.decide(bot, v, rng)
+		var action := BotSmart.decide(v, s, rng) if bot == "smart" else BotBrain.decide(bot, v, rng)
 		var res := RunFlow.act(s, action)
 		row["acts"] = int(row["acts"]) + 1
 		if not res["ok"]:
