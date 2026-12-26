@@ -4,7 +4,6 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from parts import HERE, ROOT
