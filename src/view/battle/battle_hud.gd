@@ -196,7 +196,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if not n: return "%s 满了，水没装进去" % obj
 			return "%s %s给%s %s" % [src,e.k,obj,f.game.cups(n)]
 		"抽": return "%s 从%s抽走 %s" % [src,obj,f.game.cups(n)]
-		"白流": return "%s 装不下，白流了 %s" % [src,f.game.cups(n)]
+		"\u767d\u6d41": return "%s 快进过头，白白浪费了 %s" % [src,f.game.cups(n)]   # 日志事件键
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
 		"加": return _change(f,e,src,obj)
@@ -248,7 +248,7 @@ static func change_text(x: Dictionary, n: int) -> String:
 static func trait_name(x: Dictionary) -> String:
 	var tag := str(x.get("tag",""))
 	return {"gas_keep":"顶过去的气不漏","fish_any":"也能捞对方的块","lid_rain":"盖着也接水",
-		"no_leak":"传水不漏","backflow":"满了往里流","sieve":"水全白流","盖":"滑"}.get(tag,tag if tag else str(x.how))
+		"no_leak":"传水不漏","backflow":"满了往里流","sieve":"快进全都白白浪费","盖":"滑"}.get(tag,tag if tag else str(x.how))
 
 static func _water(f: Frame, e: Dictionary, src: String) -> String:
 	match e.k:
