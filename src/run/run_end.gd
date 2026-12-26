@@ -21,13 +21,13 @@ static func _dead_quests(s: Dictionary) -> int:
 	var n := 0
 	for h in s["shelf"]:
 		if bool(h.get("quest_dead", false)):
-			n += 1
+			n += 2 if bool(h.get("quest_double", false)) else 1
 	return n
 
 
 static func _choices(s: Dictionary) -> Array:
 	var out: Array = []
-	if s["flags"].has("垫子.歇过"):
+	if s["flags"].has("垫子.歇过") and (s["flags"].has("你.站正") or RunScenesData.by_id("ending_tonight").is_empty()):
 		out.append({"i": out.size(), "kind": "今晚我来", "text": "板底下"})
 	var others := false
 	for h in s["shelf"]:
@@ -39,7 +39,28 @@ static func _choices(s: Dictionary) -> Array:
 	return out
 
 
-static func ending_data(kind: String) -> Dictionary:
+const SCENE_OF := {"先住下": "ending_settle", "动了一下": "ending_moved", "本户": "ending_household", "今晚我来": "ending_tonight", "平": "ending_flat"}
+
+
+## 结局的字：先用剧情线的结局场面（frames 一张图一段），没有就用 data/run/endings.json。
+static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
+	var id := str(SCENE_OF.get(kind, ""))
+	if kind == "平" and int(s.get("hist", {}).get("fengkou_layers", 6)) <= 1:
+		id = "ending_flat_last"
+	var sc := RunScenesData.by_id(id)
+	if not sc.is_empty() and sc.get("frames") is Array and not sc["frames"].is_empty():
+		var frames: Array = sc["frames"]
+		var lines: Array = []
+		for f in frames.slice(1):
+			lines.append({"who": "", "text": str(f)})
+		for l in sc.get("lines", []):
+			lines.append(l)
+		var last: Variant = sc.get("last", null)
+		if last is Dictionary:
+			lines.append(last)
+		elif last is String and str(last) != "":
+			lines.append({"who": "", "text": str(last)})
+		return {"kind": kind, "stage": str(frames[0]), "lines": lines}
 	for e in RunData.read_json("res://data/run/endings.json", []):
 		if str(e["kind"]) == kind:
 			return e
@@ -84,6 +105,10 @@ static func _finish(s: Dictionary) -> void:
 		"day": s["day"], "high": s["high"], "run": s["run_no"]}
 	if kind == "动了一下":
 		delta["past"] = past_record(s, now.get("swallowed", {}))
+	var held: Array = []
+	for r in s["quests"]:
+		held.append(str(r["id"]))
+	delta["held_quests"] = held
 
 
 ## 往局阵容：每晚的架子按天存，第三局起来当对手。说的话从存档拼，没数据的半句不说（06 第 5.2 节）。

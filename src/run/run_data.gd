@@ -25,6 +25,8 @@ static func items() -> Dictionary:
 
 
 static func item(id: String) -> Dictionary:
+	if id == "":
+		return {}
 	var it: Dictionary = items().get(id, {})
 	if it.is_empty():
 		_fail("物品表里没有 %s" % id)

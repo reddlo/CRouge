@@ -5,7 +5,16 @@ class_name RunPool
 ## 开局开四族：从十一族里按 seed 抽。
 static func roll_fams(state: Dictionary) -> Array:
 	var fams := RunRng.shuffled(state, "shop", RunData.FAMS)
-	return fams.slice(0, int(RunEconomy.e("open_fams")))
+	var out: Array = []
+	for f in state.get("fam_force", []):
+		if RunData.FAMS.has(f) and not out.has(f) and out.size() < int(RunEconomy.e("open_fams")):
+			out.append(f)
+	for f in fams:
+		if out.size() >= int(RunEconomy.e("open_fams")):
+			break
+		if not out.has(f):
+			out.append(f)
+	return out
 
 
 ## 这一局的货池：入门件常驻，加上开了的族（含第五族）全部件，再加以它们为一头的桥件。

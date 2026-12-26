@@ -47,15 +47,19 @@ static func go(s: Dictionary, i: int) -> String:
 
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
-	var fam := ""
-	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "goods": [], "after": []}
-	_restock(s, fam)
+	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
+	RunLater.fire(s, "stall:%s" % keeper)
+	RunLater.fire(s, "meet:%s" % keeper)
+	_restock(s, "")
 
 
 static func _restock(s: Dictionary, fam: String) -> void:
+	var keeper := str(s["now"]["keeper"])
+	var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, keeper, "goods")
 	var goods: Array = []
-	for g in RunPool.roll_goods(s, RunEconomy.shop_goods_count(s), fam):
-		goods.append({"id": g["id"], "tier": int(g["tier"]), "sold": false, "price": RunEconomy.price(str(g["id"]), int(g["tier"]))})
+	for g in RunStalls.filter_goods(s, keeper, RunPool.roll_goods(s, maxi(1, n), fam)):
+		goods.append({"id": g["id"], "tier": int(g["tier"]), "sold": false, "price": RunStalls.price(s, keeper, str(g["id"]), int(g["tier"]))})
+	RunStalls.first_off(s, keeper, goods)
 	s["now"]["goods"] = goods
 
 
@@ -65,7 +69,9 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			RunFlow.end_step(s)
 			return ""
 		"reroll":
-			var cost := RunEconomy.reroll_cost(s)
+			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
+			if cost == 0:
+				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
 			if int(s["money"]) < cost:
 				return "块不够"
 			s["money"] = int(s["money"]) - cost
@@ -109,6 +115,8 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 		var err := RunEvents.choose(s, int(a.get("i", -1)))
 		if err != "":
 			return err
+		if str(s["phase"]) != "event":
+			return ""
 		if now.get("reply") == null:
 			RunFlow.end_step(s)
 		return ""
@@ -151,6 +159,11 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	if i < 0 or i >= opts.size():
 		return "没有这一件"
 	var then: Dictionary = now["then"]
+	if str(then["do"]) == "bind":
+		RunEvents.after_pick(s, int(opts[i]))
+		if s["now"].get("reply") == null:
+			RunFlow.end_step(s)
+		return ""
 	if str(then["do"]) == "quest_in":
 		var err := RunVerbs.quest_in(s, int(opts[i]), int(then["quest"]))
 		if err != "":

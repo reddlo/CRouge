@@ -1,0 +1,63 @@
+
+打了 120 局，场面 167 段，出现过 136 段，从没出现 31 段。
+  biehuang_big             once_per_run 第[3, 8]天 ["别晃"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"size":3},"op":">=","v
+  biehuang_by_itself       once_ever  第[4, 7]天 ["别晃"] {"ending":null,"flags_all":[],"history":null,"shelf":[]}
+  biehuang_layers          once_per_run 第[2, 8]天 ["别晃"] {"ending":null,"flags_all":[],"history":null,"shelf":[]}
+  cheng_carriers           once_per_run 第[3, 7]天 ["撑着"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"托付"},"op"
+  cheng_flaw               once_per_run 第[2, 7]天 ["撑着"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"flaw":"any"},"op":">=
+  chengzhe_sit             once_per_run 第[5, 7]天 ["撑着"] {"ending":null,"flags_all":[],"history":null,"shelf":[]}
+  daodao_flaw              once_ever  第[4, 7]天 ["倒倒", "浅浅"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"flaw":1},"op"
+  daodao_tip_crooked       once_per_run 第[3, 7]天 ["倒倒", "浅浅"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"seg":"梢",
+  diandian_flaw            once_per_run 第[3, 8]天 ["掂掂"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"flaw":"any"},"op":">=
+  diandian_sturdy          once_per_run 第[4, 8]天 ["掂掂"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"tier":3},"op":">=","v
+  dianzi_xiang             once_per_run 第[3, 6]天 ["垫子", "响得很"] {"ending":null,"flags_all":[],"history":null,"shelf":[]}
+  ending_flat              ending     第[8, 8]天 [] {"ending":{"flags_none":["封口.谈成"],"handle_not_done":true,"no_foreign":true,"win8":true},
+  ending_flat_last         ending     第[8, 8]天 [] {"ending":{"fengkou_layers":0,"flags_none":["封口.谈成"],"handle_not_done":true,"no_foreign"
+  ending_tonight           ending     第[8, 8]天 [] {"ending":{"flags_all":["垫子.歇过","你.站正"],"win8":true},"flags_all":[],"history":null
+  fengkou_box_watch        once_per_run 第[1, 4]天 ["封口"] {"ending":null,"flags_all":[],"history":{"fengkou_layers":["<",6]},"shelf":[]}
+  gedai_inner              once_per_run 第[4, 7]天 ["隔代", "小的"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"套
+  gedai_ransom             once_per_run 第[3, 6]天 ["隔代", "小的"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"空
+  liangpian_nested         once_per_run 第[3, 8]天 ["两片"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"套"},"op":">
+  nazhe_also               once_per_run 第[4, 7]天 ["拿着呢"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"长死"},"
+  nazhe_keep               once_per_run 第[2, 7]天 ["拿着呢"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"size_min":3},"op":
+  past_dianzi_back         once_per_run 第[4, 4]天 ["垫子"] {"ending":null,"flags_all":[],"history":{"endings":["has","tonight"]},"shelf":[]}
+  past_handle_vote         once_per_run 第[2, 7]天 ["旧提手", "一堆"] {"ending":null,"flags_all":[],"history":{"old_handles":[">=",4]},"shelf":
+  past_neighbor_lid        once_per_run 第[1, 4]天 ["撑着"] {"ending":null,"flags_all":[],"history":{"endings":["has","household"]},"shelf":[]}
+  past_spit_quest          once_per_run 第[3, 5]天 ["旧提手"] {"ending":null,"flags_all":[],"history":{"held_quests":[">=",1],"runs":[">=",2]},"s
+  qianqian_four            once_ever  第[3, 6]天 ["浅浅"] {"ending":null,"flags_all":["封口.托过"],"history":null,"shelf":[]}
+  qianqian_two_nights      once_per_run 第[3, 7]天 ["浅浅"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"托付"},"op"
+  shai_float               once_per_run 第[2, 7]天 ["晒两天"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"tag":"气"},"op":"
+  shai_threshold           once_per_run 第[2, 5]天 ["晒两天"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"belly":"托付"},"
+  yidui_lastrun            once_per_run 第[1, 4]天 ["一堆"] {"ending":null,"flags_all":[],"history":{"held_quests":["has","duoyili"]},"shelf":[]}
+  yidui_no_small           once_per_run 第[3, 7]天 ["一堆"] {"ending":null,"flags_all":[],"history":null,"shelf":[{"count":{"size":1},"op":"==","v
+  yidui_thirtynine         once_per_run 第[3, 8]天 ["一堆"] {"ending":null,"flags_all":["一堆.少一粒"],"history":null,"shelf":[]}
+
+硬摆一遍（不看出现条件，直接进场面，每个选项各选一次）：
+  biehuang_big             0:成；1:成；2:成
+  biehuang_by_itself       0:成；1:成；2:成
+  biehuang_layers          0:成；1:成；2:成
+  cheng_carriers           0:成；1:成；2:成
+  cheng_flaw               0:绑不到 f；1:绑不到 f；2:绑不到 f
+  chengzhe_sit             0:成；1:成；2:成
+  daodao_flaw              0:绑不到 stone；1:绑不到 stone；2:绑不到 stone
+  daodao_tip_crooked       0:绑不到 tip；1:绑不到 tip；2:绑不到 tip
+  diandian_flaw            0:绑不到 f；1:绑不到 f；2:绑不到 f
+  diandian_sturdy          0:成；1:成；2:成
+  dianzi_xiang             0:绑不到 soft；1:绑不到 soft；2:绑不到 soft
+  fengkou_box_watch        0:成；1:成；2:成
+  gedai_inner              0:绑不到 host；1:绑不到 host；2:绑不到 host
+  gedai_ransom             0:成；1:成；2:成
+  liangpian_nested         0:绑不到 host；1:绑不到 host；2:绑不到 host
+  nazhe_also               0:绑不到 bottle；1:绑不到 bottle；2:绑不到 bottle
+  nazhe_keep               0:绑不到 big；1:绑不到 big；2:绑不到 big
+  past_dianzi_back         0:成；1:成；2:成
+  past_handle_vote         0:成；1:成；2:成
+  past_neighbor_lid        0:成；1:成；2:成
+  past_spit_quest          0:绑不到 old；1:绑不到 old；2:绑不到 old
+  qianqian_four            0:成；1:成；2:成
+  qianqian_two_nights      0:成；1:成；2:成
+  shai_float               0:绑不到 g；1:绑不到 g；2:绑不到 g
+  shai_threshold           0:成；1:成；2:成
+  yidui_lastrun            0:成；1:成；2:成
+  yidui_no_small           0:成；1:成；2:成
+  yidui_thirtynine         0:成；1:成；2:成
