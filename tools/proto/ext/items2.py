@@ -292,8 +292,8 @@ def act_hurry(b, u, act, ev, pct):
 
 
 def act_deepen(b, u, act, ev, pct):
-    b.need[0] += act["n"]
-    b.need[1] += act["n"]
+    for side in ((1 - u.side,) if act.get("side") == "opp" else (0, 1)):
+        b.need[side] += act["n"]
     b.note("加", u, "垫子", act["n"], how="加深")
 
 
