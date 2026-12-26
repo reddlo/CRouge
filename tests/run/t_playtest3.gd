@@ -247,3 +247,39 @@ func p_wild_weight() -> void:
 			elif str(o["weight"]) != "":
 				ok(false, "野物 别的去处 weight 是空串")
 	ok(seen_wild, "野物 路口出过小板")
+
+
+## 第 5 条：卡上★那行走 PhraseStar.star_line，空的给 null，到了★档也是 null，terms 并进卡。
+func p_star_line() -> void:
+	var bad: Array = []
+	var n := 0
+	for id in RunData.items():
+		var it := RunData.item(str(id))
+		if not it.get("star") is Dictionary:
+			continue
+		for tier in 4:
+			var c := RunCards.card({"uid": 0, "id": str(id), "tier": tier})
+			var sl := PhraseStar.star_line(str(id), tier)
+			var want: Variant = null if sl.is_empty() or str(sl.get("text", "")) == "" else str(sl["text"])
+			var got: Variant = null if c["star"] == null else str(c["star"]["text"])
+			if got != want or (c["star"] != null and (bool(c["star"]["on"]) or str(c["star"]["text"]).strip_edges() == "")):
+				bad.append("%s 档%d：%s / %s" % [id, tier, str(got), str(want)])
+			if c["star"] != null:
+				n += 1
+				for x in sl.get("terms", []):
+					if not c["terms"].has(x):
+						bad.append("%s 档%d 缺词 %s" % [id, tier, str(x)])
+	ok(n > 0 and bad.is_empty(), "★行用引擎出口（%d 张）：%s" % [n, "；".join(bad.slice(0, 5))])
+
+
+## 第 18 条：战后每件落多少用 LogRead.falls：n 是自己落的，goo 是糊掉下来的，顶给对面的气不算。
+func p_shares_falls() -> void:
+	var s := RunFlow.new_run(71, "plain", 0, {})
+	var side := {"items": [{"id": "gundan", "tier": 0, "cell": 1}]}
+	var log := [
+		{"i": 0, "t": 10, "k": "落", "s": "0:1", "c": -1, "o": "方", "n": 10, "ch": 0, "lv": 0},
+		{"i": 1, "t": 20, "k": "落", "s": "0:1", "c": -1, "o": "软", "n": 6, "ch": 0, "lv": 0, "x": {"how": "糊掉下来"}},
+		{"i": 2, "t": 30, "k": "落", "s": "0:1", "c": -1, "o": "气", "n": 9, "ch": 0, "lv": 0},
+	]
+	var sh: Array = RunResult._shares(s, side, log, 0)
+	ok(sh.size() == 1 and int(sh[0]["n"]) == 10 and int(sh[0]["goo"]) == 6, "战后 落 10、另有糊掉下来 6、气不算 %s" % str(sh))
