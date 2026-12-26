@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第四轮陌生玩家（17-playtest4.md）界面那半，派工信八条，号对号。
 
 func run() -> void:
-	for name: String in ["p1"]:
+	for name: String in ["p1","p3","p4","p5","p6","p7","p8"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -40,3 +40,69 @@ func p1() -> void:
 	await redraw(page)
 	check(page.overlay == "terms","点空白把名词解释关了")
 	page.free()
+
+## 3. 看今晚的对手：不弹整屏，照战前页画，右侧看卡，主按钮回到本页。
+func p3() -> void:
+	var page: Screen = await open("tonight")
+	page.trigger("tonight")
+	await redraw(page)
+	check(page.overlay == "tonight" and page.full_panel(),"今晚的对手不是整页")
+	check(not page.zone("foe0").is_empty(),"对手的架子没画出来")
+	check(page.zone("back").rect == page.L.PRIMARY,"回去不在主按钮的位置")
+	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("住户")),"还写着「住户」")
+	page.free()
+
+## 4. 战前页：开始战斗上方写骨架给的「今晚要比对方重 N 才能装水」。
+func p4() -> void:
+	var page: Screen = await open("rack")
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("才能装水")),"战前页没写要比对方重多少")
+	page.free()
+
+## 5. 现在／之后只列变了的句子；做不成时按钮只写「合成升级」。
+func p5() -> void:
+	const Peek := preload("res://src/view/screens/peek.gd")
+	var rows: Array[Dictionary] = Peek.diff_rows(["每 3 秒：放一个 12 重的圆球。","战斗开始时：加速 1 秒。"] as Array[String],
+		["每 3 秒：放一个 17 重的圆球。","战斗开始时：加速 1 秒。"] as Array[String],true)
+	check(rows.size() == 2 and rows[0].text.contains("17") and rows[1].text.begins_with("不再："),"没只列变了的句子 %s" % [rows])
+
+## 6. 路口点已选中的卡不进去；双击才进去；买下后 0.6 秒内同一位置不接第二下；停在别的货上「购买」不变。
+func p6() -> void:
+	var page: Screen = await open("map")
+	page.keyboard = false
+	page.trigger("path1")
+	page.set("_last_at",0)
+	page.trigger("path1")
+	check(sent.is_empty(),"点了已选中的卡就进去了")
+	page.trigger("path1")
+	check(sent == [{"do":"go","i":int(page.body.options[1].i)}],"双击没进去 %s" % [sent])
+	page.free()
+	page = await open("shop")
+	page.trigger("good0")
+	await redraw(page)
+	page.point_at(page.zone("good2").rect.get_center())
+	await redraw(page)
+	check(int(page.zone("buy").action.get("i",-1)) == 0,"停在别的货上，购买换成了那件")
+	page.trigger("buy")
+	page.trigger("buy")
+	check(sent.size() == 1,"0.6 秒内买了两次 %s" % [sent])
+	page.free()
+
+## 7. 卖掉的货不挂「能合成升级」；数字和单位不拆开。
+func p7() -> void:
+	var v: Dictionary = Samples.data("shop")
+	var twin: Dictionary = v.body.goods[0].card.duplicate(true)
+	twin.uid = 99
+	v.shelf.items.append(twin)
+	v.can.append("merge")
+	v.body.goods[0].sold = true
+	var page: Screen = await open(v)
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级"),"卖掉的货还挂着能合成升级")
+	var rows: Array = Array(page.wrap_text(page._body,"把刚放下那一堆的 335 重变成圆球。",24,24*8.5))
+	check(not rows.any(func(r: String) -> bool: return r.begins_with("重") or r.ends_with("33")),"数字和单位拆开了 %s" % [rows])
+	page.free()
+
+## 8. 店名、地名照剧情线的表。
+func p8() -> void:
+	const Press := preload("res://src/view/screens/press.gd")
+	check(Press.shop_title("包裹") == "包裹开的店","店名不是「包裹开的店」")
+	check(Press.place_show("当中") == "中街","地名「当中」没换成「中街」")

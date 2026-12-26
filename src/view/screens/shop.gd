@@ -209,16 +209,22 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 		return {}
 	return super.hover_action(z,card)
 
-var _buy_lock_until: int = 0
-const BUY_LOCK_MS := 600
+var _buy_locked: bool = false
+var _buy_token: int = 0
+const BUY_LOCK := 0.6
 
 func trigger(id: String) -> void:
-	# 17：买下以后同一位置 0.6 秒内不接第二下（连点会把下一件也买了）
+	# 17：买下以后同一位置 0.6 秒内不接第二下（连点会把下一件也买了）。按场景树的计时，跟换屏那 0.4 秒一样。
 	if id == "buy" and overlay == "" and held.is_empty():
-		if Time.get_ticks_msec() < _buy_lock_until:
+		if _buy_locked:
 			return
-		if zone("buy").get("why","") == "":
-			_buy_lock_until = Time.get_ticks_msec()+BUY_LOCK_MS
+		if zone("buy").get("why","") == "" and is_inside_tree():
+			_buy_locked = true
+			_buy_token += 1
+			var token: int = _buy_token
+			get_tree().create_timer(BUY_LOCK).timeout.connect(func() -> void:
+				if token == _buy_token:
+					_buy_locked = false)
 	# 货架点一次只看，真正买入只认价签旁的买键，或从货架拖到落点。
 	if overlay == "" and held.is_empty() and id.begins_with("good"):
 		var z: Dictionary = zone(id)

@@ -53,7 +53,7 @@ func paint() -> void:
 
 ## 17：开始战斗上方写骨架给的一句「今晚要比对方重 N 才能装水，水位上涨以后会变少」（N 是当晚真数）。
 func water_need(has_row: bool) -> void:
-	var need: String = str(body.get("water_line",top.get("tonight",{}).get("water_line","")))
+	var need: String = str(body.get("need_text",""))   # 骨架 cf9f3707 起给
 	if need == "":
 		return
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y

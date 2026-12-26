@@ -382,7 +382,8 @@ static func live_says(shelf: Variant) -> void:
 	for row: Variant in shelf.live:
 		if not row is Dictionary or row.has("says"):
 			continue
-		for c: Variant in shelf.get("items",[]):
+		var items: Variant = shelf.get("items",shelf.get("shelf",[]))   # 对手（foe）的物品在 shelf 里
+		for c: Variant in (items if items is Array else []):
 			if c is Dictionary and str(c.get("id","")) == str(row.get("id","")) and int(c.get("cell",-1)) == int(row.get("cell",-2)):
 				row.says = c.get("says",[])
 
@@ -399,8 +400,8 @@ static func fixture(name: String) -> Dictionary:
 		live_says(view.body.get("foe"))
 	if view.get("phase") == "plank":
 		plank_words(view)
-	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("water_line"):
-		view.body.water_line = "今晚要比对方重 120 才能装水，水位上涨以后会变少。"   # 骨架 17 起给的那句，数是示意
+	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("need_text"):
+		view.body.need_text = "今晚要比对方重 120 才能装水，水位上涨后会变少"   # 骨架 17 起给的那句，数是示意
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
