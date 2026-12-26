@@ -110,12 +110,20 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 	var recent: Array = hist.slice(maxi(0, hist.size() - 2)).map(func(h): return str(h.get("foe", "")))
 	var ok: Array = (sets as Array).filter(func(x): return _items_known(x.get("items", [])) \
 		and not (recent.size() == 2 and recent[0] == str(x.get("who", "")) and recent[1] == str(x.get("who", ""))))
+	# 头两局的头两晚只抽「弱」；第三局起，上一晚是「强」这晚就避开「强」
+	var band_ok := ok
+	if int(state.get("run_no", 1)) <= 2 and day <= 2:
+		band_ok = ok.filter(func(x): return str(x.get("band", "")) == "弱")
+	elif not hist.is_empty() and str(hist[-1].get("band", "")) == "强":
+		band_ok = ok.filter(func(x): return str(x.get("band", "")) != "强")
+	if not band_ok.is_empty():
+		ok = band_ok
 	if ok.is_empty():
 		return {}
 	var x: Dictionary = RunRng.pick(state, "foe", ok)
 	var origin := "住户。最低处那一家。" if str(x.get("who", "")) == "封口" else "住户"
 	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(x["items"]),
-		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", ""))}
+		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 
 
 ## 跳过缺件的那套是防崩，但必须报错（tests/run 的 t_foes_complete 把全部阵容逐套查一遍）。
