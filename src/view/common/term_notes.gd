@@ -38,7 +38,17 @@ static func mark_seen(card: Dictionary) -> void:
 		return
 	if _terms.is_empty():
 		_load()
-	for raw: Variant in card.get("terms",[]):
+	var terms: Array = card.get("terms",[]).duplicate()
+	# 卡上出现「委托」（肚里装着别人托的、或效果写到委托）时带上它的解释（主人 12-27）
+	var belly: Variant = card.get("belly")
+	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
+	if not quest_here:
+		for row: Variant in card.get("says",[]):
+			if row is Dictionary and str(row.get("text","")).contains("委托"):
+				quest_here = true
+	if quest_here and not terms.has("委托"):
+		terms.push_front("委托")
+	for raw: Variant in terms:
 		if _terms.has(str(raw)):
 			_met[str(raw)] = true
 	for key: String in _keys(card):
@@ -50,7 +60,17 @@ static func _keys(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	if _terms.is_empty():
 		_load()
-	for raw: Variant in card.get("terms",[]):
+	var terms: Array = card.get("terms",[]).duplicate()
+	# 卡上出现「委托」（肚里装着别人托的、或效果写到委托）时带上它的解释（主人 12-27）
+	var belly: Variant = card.get("belly")
+	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
+	if not quest_here:
+		for row: Variant in card.get("says",[]):
+			if row is Dictionary and str(row.get("text","")).contains("委托"):
+				quest_here = true
+	if quest_here and not terms.has("委托"):
+		terms.push_front("委托")
+	for raw: Variant in terms:
 		var key := str(raw)
 		if not _terms.has(key) or out.has(key) or _seen.get(key,{}).size()>=LIMIT:
 			continue

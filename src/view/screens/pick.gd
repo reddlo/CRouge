@@ -95,15 +95,19 @@ func draw_pick(i: int, x: float) -> void:
 		slab(Rect2(x-61,263,122,111),GREEN,6)
 		words(Rect2(x-58,265,117,108),str(op.get("name","")).left(1),63,PAPER,true,1)
 	var live: bool = ok and chosen == i and primary(id)
-	slab(Rect2(x-189,389,378,120),LIVE if live else (INK if ok else PLUM),-6)
-	var fg: Color = INK if live else PAPER
-	words(Rect2(x-180,389,360,53),"%d   %s" % [order.find(i)-offset+1,op.name],34,fg,true,1)
 	var desc: String = op.get("text","") if ok else str(op.why)
 	if ok and told.get("text","") != "":
 		desc = told.text
 	if desc == "" and not card.is_empty():
 		desc = "%d 格 · %s" % [card.cells,TIERS[int(card.tier)]]
-	words(Rect2(x-181,440,362,68),desc,24,fg,false,1,2)
+	# 说明写几行就给几行高（物品说明变长了，不截断）
+	var px: int = 30 if large else 24
+	var rows: int = clampi(wrap_text(_body,desc,px,362).size(),1,6)
+	var desc_h: float = maxf(68,rows*px*1.17+6)
+	slab(Rect2(x-189,389,378,52+desc_h),LIVE if live else (INK if ok else PLUM),-6)
+	var fg: Color = INK if live else PAPER
+	words(Rect2(x-180,389,360,53),"%d   %s" % [order.find(i)-offset+1,op.name],34,fg,true,1)
+	words(Rect2(x-181,440,362,desc_h),desc,24,fg,false,1,rows)
 	option(id)
 	target(id,r,{"do":"pick","i":int(op.get("i",i))},"" if ok else str(op.why),card)
 
