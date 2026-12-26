@@ -298,8 +298,7 @@ func _show_item(ref: String) -> void:
 		extra.append("%s %.1f 秒" % [key,left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
-		var label := "%s %+d" % [mod,amount] if amount else HUD.trait_name({"tag":mod,"how":mod})
-		extra.append(label + ("%" if mod == "加快" else ""))
+		extra.append(HUD.change_text({"tag":mod,"how":mod},amount))
 	if extra:
 		live += "\n" + "   ".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)

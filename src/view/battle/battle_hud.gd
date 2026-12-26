@@ -103,6 +103,8 @@ static func _detail(f: Frame) -> String:
 	return ""
 
 static func label(f: Frame, ref: String) -> String:
+	if ref.length()==3 and ref[1]=="/" and ref[0] in ["0","1"] and ref[2] in ["1","2","3"]:
+		return Cut.who(int(ref[0]))+Frame.SEGMENTS[int(ref[2])]
 	return f.game.label(ref)
 
 static func standing(f: Frame) -> String:
@@ -182,13 +184,51 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"白流": return "%s 装不下，白流了 %s" % [src,f.game.cups(n)]
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
-		"加": return "%s  %s  +%d" % [obj,way,n] if n else "%s  %s" % [obj,trait_name(x)]
-		"攒","吞","倒": return "%s %s了 %d" % [src,e.k,n]
+		"加": return _change(f,e,src,obj)
+		"攒": return _stash(f,e,src,obj)
+		"吞","倒": return "%s %s了 %d" % [src,e.k,n]
 		"臂": return "%s 按%s一段算，至多 %d" % [src,"再远" if int(x.up) else "近", n] if n else "这一段恢复原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
 		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
 		"姿态": return ("板歪向%s" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
 		_: return _water(f,e,src)
+
+static func _stash(f: Frame, e: Dictionary, src: String, obj: String) -> String:
+	if e.get("x",{}).get("how")!="递":
+		return "%s 攒了 %d" % [src,int(e.n)]
+	if e.s!=e.o:
+		return "%s 递给%s %d" % [src,obj,int(e.n)]
+	var giver := label(f,str(e.x.get("from","")))
+	return "%s 从%s收来 %d" % [src,giver,int(e.n)] if giver else "%s 收来 %d" % [src,int(e.n)]
+
+static func _change(f: Frame, e: Dictionary, src: String, obj: String) -> String:
+	var x: Dictionary = e.x
+	var n := int(e.n)
+	match x.how:
+		"按住": return "%s 按住%s %s" % [src,obj,change_text(x,n)]
+		"滚的计时": return src+"  "+change_text(x,n)
+		"加深":
+			if not x.has_all(["need0","need1"]):
+				return src+"  "+change_text(x,n)
+			if x.need0==x.need1:
+				return "%s 两边的斗都要舀满 %d 格" % [src,int(x.need0)]
+			return "%s 我的斗要舀 %d 格，对面 %d 格" % [src,int(x.need0),int(x.need1)]
+		"撑着": return "%s 让%s沾水要多压 %d%%" % [src,Cut.who(1-f.game.actor_side(e.s)),n]
+		_: return obj+"  "+change_text(x,n)
+
+static func change_text(x: Dictionary, n: int) -> String:
+	match x.how:
+		"按住": return ("%.1f" % (n*0.1)).trim_suffix(".0")+" 秒"
+		"百分比": return "分量 %+d%%" % n
+		"加快": return "接雨 %+d%%" % n
+		"滚的计时": return "圆块马上滚" if n else "圆块暂时不滚"
+		"加深":
+			if x.has_all(["need0","need1"]):
+				return "我 %d 格，对面 %d 格" % [int(x.need0),int(x.need1)]
+			return "斗加深 %d 格" % n
+		"撑着": return "沾水要多压 %d%%" % n
+		"捞": return "捞回 %d" % n
+		_: return "%s %+d" % [x.how,n] if n else trait_name(x)
 
 static func trait_name(x: Dictionary) -> String:
 	var tag := str(x.get("tag",""))
