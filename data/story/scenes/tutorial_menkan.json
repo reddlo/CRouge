@@ -1,0 +1,109 @@
+{
+  "id": "tutorial_menkan",
+  "title": "顺路捎",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      3,
+      3
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "runs": [
+        "==",
+        0
+      ]
+    }
+  },
+  "weight": 20,
+  "stage": "晒两天从杆头解下泡黑的旧布，裹着半块木头。木头一边磨得发亮，跟你架上那件门槛一个样子。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "你架上也挂着门槛？那你认得。这半块是我老房子的。"
+    },
+    {
+      "who": "晒两天",
+      "text": "捎给最低处那家，放门口就行，不用说是谁。三天，不急，我这是临时的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，塞进一件空肚里",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "menkan",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "肚里搁着它，正下方那段的圆就滚不出去。我们那边都知道。"
+      },
+      "later": []
+    },
+    {
+      "text": "把门槛挂到最外头",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.门槛挂外头"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "挂外头好，滚的都给挡住。……我那半块，你还捎不捎？"
+      },
+      "later": []
+    },
+    {
+      "text": "接过布，不接木头",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.布"
+        },
+        {
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "布你拿着。木头……我再拴两天。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [],
+  "note": "第一局第三天必出，教托付（11-round2 第 4 节）。第一天引导刚教过门槛挡圆块，这件托付在肚里也是挡圆块，交了留下凹痕沿。第一局这天 fengkou_bundle 让到第二天。"
+}

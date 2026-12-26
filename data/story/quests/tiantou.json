@@ -5,7 +5,6 @@
   "from": "掂掂",
   "to": "响得很",
   "days": 2,
-  "belly": "宿主每响一次多重一点",
   "dent": "添头",
   "switch": [],
   "accept": [
@@ -35,5 +34,6 @@
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 47 件（id yishaotiantou）的 fx 和 text 作准"
 }

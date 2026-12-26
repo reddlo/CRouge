@@ -1,0 +1,228 @@
+{
+  "size": [
+    3840,
+    2160
+  ],
+  "paper": "#F2EFE7",
+  "layer_order": [
+    "-sky",
+    "-water",
+    ""
+  ],
+  "fixed_plank": [
+    2076,
+    1212,
+    3680,
+    1212
+  ],
+  "scenes": {
+    "shaichang": {
+      "name": "晒场",
+      "late": false,
+      "quiet": [
+        2576,
+        1488,
+        1180,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "dangzhong": {
+      "name": "当中",
+      "late": false,
+      "quiet": [
+        2660,
+        1488,
+        1096,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "shaichang-late": {
+      "name": "晒场",
+      "late": true,
+      "quiet": [
+        2576,
+        1488,
+        1180,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    },
+    "dangzhong-late": {
+      "name": "当中",
+      "late": true,
+      "quiet": [
+        2660,
+        1488,
+        1096,
+        616
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    },
+    "shuikou": {
+      "name": "水口",
+      "late": false,
+      "quiet": [
+        2468,
+        1502,
+        1270,
+        604
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "banfeng": {
+      "name": "板缝",
+      "late": false,
+      "quiet": [
+        2534,
+        1484,
+        1212,
+        630
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "fengkoujia": {
+      "name": "封口家",
+      "late": false,
+      "quiet": [
+        2448,
+        1496,
+        1292,
+        596
+      ],
+      "markers": {
+        "plaque": [
+          1840,
+          950
+        ],
+        "post": [
+          1110,
+          1818
+        ]
+      },
+      "sky_scale_y": [
+        1,
+        1.88679
+      ],
+      "water_dy": [
+        0,
+        -16
+      ]
+    },
+    "shuikou-late": {
+      "name": "水口",
+      "late": true,
+      "quiet": [
+        2468,
+        1502,
+        1270,
+        604
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    },
+    "banfeng-late": {
+      "name": "板缝",
+      "late": true,
+      "quiet": [
+        2534,
+        1484,
+        1212,
+        630
+      ],
+      "markers": {},
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    },
+    "fengkoujia-late": {
+      "name": "封口家",
+      "late": true,
+      "quiet": [
+        2448,
+        1496,
+        1292,
+        596
+      ],
+      "markers": {
+        "plaque": [
+          1840,
+          950
+        ],
+        "post": [
+          1110,
+          1818
+        ]
+      },
+      "sky_scale_y": [
+        0.53,
+        1
+      ],
+      "water_dy": [
+        16,
+        0
+      ]
+    }
+  }
+}

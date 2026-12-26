@@ -113,6 +113,13 @@ def check_guide(story, verbs, rep, load):
     if g is None:
         return
     ids = set()
+    per_day = {}
+    for it in g.get("steps", []):
+        per_day.setdefault(it.get("day"), set()).add(it.get("phase"))
+    taught = g.get("days", {})
+    for day in per_day:
+        if str(day) not in taught:
+            rep.errs.append(f"guide: 第 {day} 天没写教哪一样（days）")
     for i, it in enumerate(g.get("steps", [])):
         where = f"guide.steps[{i}]"
         if it.get("id") in ids:
@@ -121,8 +128,8 @@ def check_guide(story, verbs, rep, load):
         t = it.get("text", "")
         if len(t) > LIMITS["guide"]:
             rep.errs.append(f"{where}: {len(t)} 字，上限 {LIMITS['guide']}：{t}")
-        if not it.get("day") in (1, 2, 3):
-            rep.errs.append(f"{where}: 只管头三天")
+        if it.get("day") not in range(1, 9):
+            rep.errs.append(f"{where}: day 要是 1 到 8")
         if not it.get("done"):
             rep.errs.append(f"{where}: 要写做对了什么就不再说（done）")
         gate.check_text(t, None, where, rep.errs, rep.warns)
@@ -157,6 +164,7 @@ def run_all(story, verbs, rep, load):
     check_guide(story, verbs, rep, load)
     check_glossary(story, verbs, rep, load)
     check_item_refs(os.path.dirname(os.path.dirname(story)), story, rep, load)
+    check_flaws(story, rep, load)
 
 
 # ---------- 写死的物品 ----------
@@ -216,3 +224,27 @@ def check_item_refs(root, story, rep, load):
         pt = st.get("point", "")
         if pt.startswith("shelf.item:") and pt.split(":", 1)[1] not in items:
             rep.errs.append(f"guide {st.get('id')}: 指的物品 {pt.split(':', 1)[1]} 物品表里没有了")
+
+
+def check_flaws(story, rep, load):
+    """毛病诨名：14 条齐、诨名不重、倒倒那句用诨名说。"""
+    p = os.path.join(story, "flaws.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/flaws.json 还没有")
+        return
+    f = load(p, rep) or {}
+    rows = f.get("list", [])
+    if sorted(r.get("n") for r in rows) != list(range(1, 15)):
+        rep.errs.append("flaws: 要 1 到 14 号各一条")
+    nicks = [r.get("nick", "") for r in rows]
+    if len(set(nicks)) != len(nicks):
+        rep.errs.append("flaws: 诨名重了")
+    for r in rows:
+        where = f"flaws.{r.get('n')}"
+        line = r.get("daodao") or {}
+        text = line.get("text", "")
+        if r.get("nick", "") not in text:
+            rep.errs.append(f"{where}: 倒倒那句要用诨名“{r.get('nick')}”说")
+        if len(text) > LIMITS["quest_line"]:
+            rep.errs.append(f"{where}: {len(text)} 字，上限 {LIMITS['quest_line']}")
+        gate.check_text(text, "倒倒", where, rep.errs, rep.warns)

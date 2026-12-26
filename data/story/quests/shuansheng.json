@@ -5,7 +5,6 @@
   "from": "一肚子",
   "to": "隔代",
   "days": 1,
-  "belly": "宿主的块和同段最重那堆拴在一起，要动一起动",
   "dent": "站住",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [
     "xiaode"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 45 件（id shuansheng）的 fx 和 text 作准"
 }

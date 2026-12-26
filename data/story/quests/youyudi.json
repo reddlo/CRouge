@@ -5,7 +5,6 @@
   "from": "掂掂",
   "to": "没拆",
   "days": 2,
-  "belly": "肚里放着它，也算空着",
   "dent": "不算",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [
     "xiaoli"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 21 件（id youyudi）的 fx 和 text 作准"
 }

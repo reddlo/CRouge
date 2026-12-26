@@ -233,6 +233,12 @@
       "settle": "把正离开架子的 $x 提早取回，back 里的照做（扣钱照扣全额）",
       "from": "state.away",
       "label": "〔{x}·整件：取回〕"
+    },
+    "gain_plank": {
+      "args": "{id, price}",
+      "settle": "买一块板材，进板材位；铺哪段由玩家自己挑（11-round2 第 5 节），铺不下的压暗写原因。price 照扣",
+      "from": "data/systems/planks.json",
+      "label": "〔块 −{price}〕〔板材 ← {name}〕"
     }
   },
   "after": {
