@@ -108,6 +108,8 @@ class PlankOps:
             return
         if u is not None and u.side != side and self.board.prot_side == side:
             n = min(n, self.board.w[side][seg][shape] - self.board.prot[seg][shape])   # 护着的敲不掉
+            if n <= 0:
+                return self.miss(u, "护着")
         got = self.board.remove(side, seg, shape, n)
         if got <= 0:
             return
