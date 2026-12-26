@@ -26,6 +26,7 @@ const CASES := [
 	{"id": "tangxitan", "tier": 0, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_GOO, FOE_LIGHT]},
 	{"id": "tangxitan", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_GOO, FOE_LIGHT]},
 	{"id": "xiangjiaopi", "tier": 1, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
+	{"id": "tuowang", "tier": 0, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "tuowang", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "qiancengbing", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 	{"id": "tiehuan", "tier": 3, "nights": 3, "me": [["lengbandeng", 1], ["@", 0], ["menban", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
