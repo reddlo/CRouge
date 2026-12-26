@@ -1,0 +1,525 @@
+{
+ "scene": "res://tests/shell/aa_compare.gd",
+ "actions": [
+  {
+   "call": "size",
+   "args": [
+    1280,
+    720
+   ]
+  },
+  {
+   "call": "battle",
+   "args": [
+    "day8-1",
+    9.0
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "call": "battle",
+   "args": [
+    "day8-1",
+    9.0
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    2560,
+    1440
+   ]
+  },
+  {
+   "call": "battle",
+   "args": [
+    "day8-1",
+    9.0
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    3840,
+    2160
+   ]
+  },
+  {
+   "call": "battle",
+   "args": [
+    "day8-1",
+    9.0
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "battle-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    1280,
+    720
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "map-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "map-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    2560,
+    1440
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "map-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    3840,
+    2160
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "map"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "map-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    1280,
+    720
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    2560,
+    1440
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  },
+  {
+   "call": "size",
+   "args": [
+    3840,
+    2160
+   ]
+  },
+  {
+   "call": "screen",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "wait": 6
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    true
+   ]
+  },
+  {
+   "wait": 3
+  },
+  {
+   "call": "save",
+   "args": [
+    "rack-fxaa"
+   ]
+  },
+  {
+   "call": "fxaa",
+   "args": [
+    false
+   ]
+  }
+ ]
+}

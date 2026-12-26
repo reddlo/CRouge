@@ -10,7 +10,7 @@ func paint() -> void:
 	standing(who,155,315,202,mood(foe))
 	world.horizon(self,Vector2(895,122),294)
 	notice(foe)
-	row(foe.shelf,Rect2(99,318,1131,213))
+	row(Live.row(foe.shelf,foe.get("live",[])),Rect2(99,318,1131,213))
 	planks(92,536,foe.get("planks",[]),"对面",PLUM)
 	planks(92,645,body.get("planks",[]),"我的",GREEN)
 	for i: int in body.warn.size():
