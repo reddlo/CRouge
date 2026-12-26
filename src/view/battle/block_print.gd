@@ -25,19 +25,19 @@ static func _outline(plate: Texture2D) -> Texture2D:
 
 ## 绿边一条直口、紫边两道斜口。分量签和板头用同一组刻法。
 static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
-	c.draw_set_transform(at,0,Vector2.ONE*(size/20))
+	Cut.place(c,at,0,Vector2.ONE*(size/20))
 	if side==0:
 		Cut.poly(c,[-5,-10,5,-10,5,10,-5,10],Cut.PAPER)
 	else:
 		Cut.poly(c,[-3,-10,4,-10,-8,10,-14,10],Cut.PAPER)
 		Cut.poly(c,[8,-10,14,-10,3,10,-4,10],Cut.PAPER)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, variant: int,
 		angle: float = 0.0, strike: bool = false, pattern: bool = false, side: int = -1) -> void:
 	var plate := Art.texture(PATH)
 	var uv := Rect2(posmod(variant, 3)*416+8, int(ROW[shape])*416+8, 400,400)
-	c.draw_set_transform(at, angle)
+	Cut.place(c,at, angle)
 	var face := Rect2(-dims/2,dims)
 	if side>=0:
 		var inset := minf(4.5,minf(dims.x,dims.y)*0.095)
@@ -47,7 +47,7 @@ static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, vari
 		c.draw_texture_rect_region(stencil,face.grow(1.4),uv,Cut.PAPER)
 	c.draw_texture_rect_region(plate,face,uv)
 	if strike:
-		c.draw_set_transform(at, angle, dims / 100)
+		Cut.place(c,at, angle, dims / 100)
 		match shape:
 			"方": Cut.poly(c, [-40,-38,37,-41,40,39,-39,40], Cut.ORANGE)
 			"圆":
@@ -57,9 +57,9 @@ static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, vari
 			"软": Cut.poly(c, [-40,-23,-25,-39,-5,-30,5,8,-12,-3,-33,-8],Cut.ORANGE)
 			"气": Cut.poly(c, [-34,0,-15,-30,9,-37,36,0,17,26,-16,27],Cut.ORANGE)
 	if pattern:
-		c.draw_set_transform(at, angle, dims / 100)
+		Cut.place(c,at, angle, dims / 100)
 		_pattern(c, shape)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _pattern(c: CanvasItem, shape: String) -> void:
 	match shape:
@@ -95,7 +95,18 @@ static func piles(c: CanvasItem, f: Frame) -> void:
 		if not row.has("shown"):
 			var tag := f.board(Vector2(rect.get_center().x,rect.end.y-7))
 			_crest(c,tag,row.side)
-	_weights(c,tags)
+
+## 分量签画在最上层，避开已经画出的字（横幅、提示、板材名、压牌、钉数）。
+## 挤得找不到空处的签不画，那堆补画半边记号；最重那堆总要画。
+static func weights(c: CanvasItem, f: Frame, reserved: Array[Rect2]) -> void:
+	var rows := labels(f,[],reserved)
+	var drawn: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		if row.get("dropped",false):
+			_crest(c,f.board(Vector2(row.rect.get_center().x,row.rect.end.y-7)),row.side)
+		else:
+			drawn.append(row)
+	_weights(c,drawn)
 
 static func _rows(f: Frame) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
@@ -133,12 +144,12 @@ static func ticket(side: int) -> Array:
 	return [0,0,98,1,100,38,0,40,11,19]
 
 static func _crest(c: CanvasItem, at: Vector2, side: int) -> void:
-	c.draw_set_transform(at-Vector2(14,10),0,Vector2(0.28,0.50))
+	Cut.place(c,at-Vector2(14,10),0,Vector2(0.28,0.50))
 	Cut.poly(c,ticket(side),Cut.team(side))
 	notches(c,side,at,14)
 
 ## 分量牌按实际剩余重量排。正常全部显示，挤在一起才收起第四堆以后，指到或 Alt 仍可查看。
-static func labels(f: Frame, visible: Array[Dictionary] = []) -> Array[Dictionary]:
+static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Rect2] = []) -> Array[Dictionary]:
 	var rows := visible if visible else _rows(f)
 	var crowded := false
 	var occupied: Array[Rect2] = []
@@ -158,13 +169,20 @@ static func labels(f: Frame, visible: Array[Dictionary] = []) -> Array[Dictionar
 			crowded = true
 		occupied.append(row.box)
 	var shown: Array[Dictionary] = []
-	occupied.clear()
+	occupied = reserved.duplicate()
 	for i: int in rows.size():
 		var row := rows[i]
 		if crowded and i>=3 and not f.alt and row.key!=f.hover:
 			continue
 		row.shown = true
-		row.box = _free_box(occupied,row.box)
+		var free := _free_box(occupied,row.box)
+		if free.size.x <= 0.0:
+			if i>0:
+				row.dropped = true
+				shown.append(row)
+				continue
+			free = row.box
+		row.box = free
 		shown.append(row)
 		occupied.append(row.box)
 	return shown
@@ -175,13 +193,15 @@ static func _occupied(placed: Array[Rect2], box: Rect2) -> bool:
 			return true
 	return false
 
+## 先上下挪，再左右挪；都不行返回空框。
 static func _free_box(placed: Array[Rect2], box: Rect2) -> Rect2:
-	var start := box.position.y
-	for offset: int in [0,-46,46,-92,92,-138,138]:
-		box.position.y = clampf(start+offset,399,926)
-		if not _occupied(placed,box):
-			return box
-	return box
+	var start := box.position
+	for dx: int in [0,-72,72,-144,144]:
+		for dy: int in [0,-46,46,-92,92,-138,138]:
+			box.position = Vector2(clampf(start.x+dx,4,1916-box.size.x),clampf(start.y+dy,399,926))
+			if not _occupied(placed,box):
+				return box
+	return Rect2()
 
 static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
 	for row: Dictionary in rows:
@@ -189,7 +209,7 @@ static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
 		if not box.has_point(row.at):
 			c.draw_line(row.at,box.get_center(),Cut.team(row.side),4)
 		var scale := box.size/Vector2(100,40)
-		c.draw_set_transform(box.position,0,scale)
+		Cut.place(c,box.position,0,scale)
 		Cut.poly(c,ticket(row.side),Cut.team(row.side))
 		var offset := Vector2(16 if row.side==1 else box.size.x-12,19)
 		notches(c,row.side,box.position+offset,14)
@@ -197,8 +217,8 @@ static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
 		Cut.text(c,row.text,rect,Cut.px(27),Cut.PAPER,true)
 
 static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float) -> void:
-	c.draw_set_transform(at,angle,Vector2.ONE*scale)
+	Cut.place(c,at,angle,Vector2.ONE*scale)
 	Cut.poly(c, [-5,-16,8,-16,3,27,-4,38,-7,2], Cut.PAPER)
 	Cut.poly(c, [-19,-25,16,-28,21,-13,-17,-9],Cut.INK)
 	Cut.poly(c, [-16,-21,13,-23,15,-15,-14,-13], Cut.PAPER)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)

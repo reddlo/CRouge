@@ -13,6 +13,9 @@ const BASE := Vector2(1920, 1080)
 const BODY_PATHS := ["NotoSansSC.ttf"]
 
 static var text_scale: float = 1.0
+## 战斗画面的字框登记：每块画布画字时记下屏上占的框，分量签据此让位，检查据此查两两不相交。
+static var texts: Dictionary = {}
+static var _xform := Transform2D.IDENTITY
 static var motion: int = 2
 static var _body: Font
 static var _title: Font
@@ -117,5 +120,26 @@ static func text(c: CanvasItem, line: String, r: Rect2, size: int, color: Color 
 	var width := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
 	if width > r.size.x:
 		point = maxi(24, floori(point * r.size.x / width))
+		width = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
 	var p := Vector2(r.position.x, r.get_center().y + (font.get_ascent(point) - font.get_descent(point)) * 0.5)
 	c.draw_string(font, p.round(), line, align, r.size.x, point, color)
+	var id := c.get_instance_id()
+	if texts.has(id):
+		var left := r.position.x + (r.size.x - width) * (0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else (1.0 if align == HORIZONTAL_ALIGNMENT_RIGHT else 0.0))
+		# 按字身（字号见方）记，不含行距；转过的字记四角，查相交按真实朝向。
+		var used := Rect2(left, r.get_center().y - point * 0.5, minf(width, r.size.x), point)
+		var corners := PackedVector2Array([used.position, Vector2(used.end.x, used.position.y), used.end, Vector2(used.position.x, used.end.y)])
+		texts[id].append({"text": line, "rect": _xform * used, "poly": _xform * corners})
+
+## 换画笔位置。和 draw_set_transform 一样，另记下来给字框登记换算到画布坐标。
+static func place(c: CanvasItem, at: Vector2, angle: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
+	c.draw_set_transform(at, angle, scale)
+	_xform = Transform2D(angle, scale, 0.0, at)
+
+## 一块画布开画时调：清空它上次的字框并开始登记。
+static func track(c: CanvasItem) -> void:
+	texts[c.get_instance_id()] = []
+	_xform = Transform2D.IDENTITY
+
+static func tracked(c: CanvasItem) -> Array:
+	return texts.get(c.get_instance_id(), [])
