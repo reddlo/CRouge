@@ -102,10 +102,7 @@ func shop_drop(use_bag: bool) -> void:
 	page.show_view(data)
 	await render()
 	var at: int = 0 if use_bag else int(data.shelf.cells)-int(data.body.goods[0].card.cells)+1
-	await operate("good0")
-	var to: String = "bag0" if use_bag else "cell%d" % at
-	await preview_drop(to,use_bag)
-	await operate(to)
+	await drop_at(at,use_bag)
 	if commands.is_empty():
 		printerr("拿货失败")
 		failed += 1
@@ -127,6 +124,23 @@ func shop_drop(use_bag: bool) -> void:
 		printerr("买入没落到指定位置 ",at," ",result.error)
 	page.free()
 	page = null
+
+func drop_at(at: int, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone("good0").rect.get_center())
+		page.click(true)
+		page.point_at(page.pointer+Vector2(16,0))
+	else:
+		await operate("good0")
+		page.key(KEY_G)
+	await render()
+	var to: String = "bag0" if use_bag else "cell%d" % at
+	await preview_drop(to,use_bag)
+	if mouse:
+		page.click(false)
+		await render()
+	else:
+		await operate(to)
 
 func query(action: Dictionary, state: Dictionary) -> Dictionary:
 	return flow.call("preview",state,action)

@@ -65,6 +65,9 @@ static func data(n: String) -> Dictionary:
 		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
+	return special(n)
+
+static func special(n: String) -> Dictionary:
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
@@ -487,7 +490,7 @@ static func other_actions(n: String) -> Array:
 		"dent-pass":
 			return ["@pick3"]
 		"seam":
-			return ["good4","@cell3"]
+			return ["~good4","@cell3"]
 		"aim":
 			return ["plank0","@seg2"]
 		"topple":
@@ -505,7 +508,7 @@ static func other_actions(n: String) -> Array:
 		"pick-later":
 			return ["more"]
 		"shop-lift":
-			return ["good2","@cell2"]
+			return ["~good2","@cell2"]
 		"twin":
 			return ["own21","@own22"]
 		"neighbor":
