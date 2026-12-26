@@ -5,6 +5,7 @@ from carve import item, reuse
 from items import fruit
 from parts import GOO, PIN, SPOUT
 from press import U, V, p, put
+import recut_bits as rc
 
 leishi = item(
     "leishi", "垒石", 1,
@@ -137,11 +138,22 @@ chaihuoduo = item(
     + p("M811 259L857 217L791 928L720 939Z", U) + rag(811, 534, 0.91, 24),
 )
 
-ruanshizi = reuse(
-    fruit, "ruanshizi", "软柿子", 1,
-    patch=fruit.patch + lip(514, 398, 0.82),
-    solid=fruit.solid + put(GOO, 556, 718, 1.36, -4)
-    + p("M465 248L478 66L579 34L537 164L755 60L929 91L816 167L595 187L511 281Z"),
+# 软柿子。四瓣柿蒂压着短梗，右肩让手指捏塌一块。果底从裂缝里坠出一滴汁。
+ruanshizi = item(
+    "ruanshizi", "软柿子", 1,
+    "M71 495Q81 247 367 260L514 293Q653 209 804 297L881 357"
+    "Q735 459 933 465Q1015 700 730 802L556 829L464 789L366 828"
+    "Q34 773 71 495Z",
+    (481, 163), (498, 297), 613,
+    p("M441 277L471 61L587 37L553 164L598 332Z")
+    + p("M465 279L284 113L291 228L158 217L268 334L436 311L580 371L839 228L702 201"
+        "L749 121L587 164L542 248Z")
+    + p("M567 753L635 761L646 848L691 931L671 987L600 989L568 928L587 879Z"),
+    ((508, 88, 99, 134, 16), (498, 111, 101, 80, 8)),
+    p("M487 263Q323 116 183 222L324 329L465 303L300 391Q394 456 538 317"
+      "L669 396L642 310L815 219L600 224L673 157L557 159Z", V)
+    + p("M799 333Q690 449 885 492Q609 475 799 333ZM484 763L627 692L596 827Z", U)
+    + rc.white("M613 877L646 932L625 965L598 938Z"),
 )
 
 geyezhou = item(
