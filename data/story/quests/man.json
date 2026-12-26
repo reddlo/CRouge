@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "盖沿底下推开一线缝，条子进去了，缝又合上，一点声也没有。"
+    },
+    {
       "who": "封口",
       "text": "条子收讫。满。照旧。"
+    },
+    {
+      "who": null,
+      "text": "牌子没换。牌子底下多压了一张旧条，字迹是掂掂的。"
     }
   ],
   "expire": [
@@ -47,5 +55,7 @@
     "heli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“小声”：对面挑最快、最满、最靠外的，都轮不到它。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

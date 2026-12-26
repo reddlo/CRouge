@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "没拆把条子塞进绳结底下，绳结支棱得更高了，它挺直了一个角。"
+    },
+    {
       "who": "没拆",
       "text": "有余地。余，我认得。……余是多的意思吧？多出来的那种。"
     }
@@ -37,5 +41,7 @@
     "xiaoli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 21 件（id youyudi）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 21 件（id youyudi）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“不算”：肚里装着托付，也能再套一件小的、也能攒能吞。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
