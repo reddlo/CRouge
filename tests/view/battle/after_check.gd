@@ -49,8 +49,21 @@ func _run() -> void:
 		print(file," 层 ",view.section.slices.size()," 转折 ",view.analysis.turns.size())
 	assert(cases == 14)
 	_wood(view)
+	_grouped(view)
 	print("AFTER_PASS ",cases," 次跳转 ",looked)
 	quit()
+
+func _grouped(view: View) -> void:
+	var b := Fixtures.battle("day1-0")
+	var group := {"t":262,"who":"板","k":"粘","from":-17,"to":14}
+	b.result.turns = [group]
+	assert(view.setup(b.me,b.foe,b.log,Fixtures.items(),b.result,b.opts))
+	var turn: Dictionary = view.analysis.turns.front()
+	assert(turn.i == 200 and "圆块滚到近段" in turn.word,"同组要指向改动压力的动作，实际是 "+str(turn))
+	group.who = "旧名称"
+	group.ref = "板"
+	assert(view.analysis.Moments.choose(view.analysis.game,[group]) == [turn])
+	print("GROUP_PASS 粘后滚动取压力改变的那一行")
 
 func _wood(view: View) -> void:
 	var b := Linked.planks(true)
