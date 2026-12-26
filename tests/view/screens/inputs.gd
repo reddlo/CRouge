@@ -234,6 +234,8 @@ func menus() -> void:
 	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
 	await route("seen",["family1","family0","back"],{"do":"back"})
+	for i: int in 2:
+		await route("settings",["auto_fast%d" % i],{"do":"setting","key":"auto_fast","value":bool(i)})
 	await route("settings",["patterns1"],{"do":"setting","key":"patterns","value":true})
 	await route("settings",["vsync0"],{"do":"setting","key":"vsync","value":false})
 	await route("settings",["dialogue2"],{"do":"setting","key":"dialogue","value":2})

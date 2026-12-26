@@ -7,7 +7,8 @@ const SWITCHES := {
 	"window":["画面",["窗口","无边框","全屏"],0],
 	"vsync":["垂直同步",["关","开"],true],
 	"patterns":["块的图案",["关","开"],false],
-	"dialogue":["对白速度",["慢","通常","快"],1]
+	"dialogue":["对白速度",["慢","通常","快"],1],
+	"auto_fast":["自动快进空档",["关","开"],true]
 }
 var adjusting: String = ""
 var preview_value: int
@@ -38,7 +39,7 @@ func paint() -> void:
 		i += 1
 	i = 0
 	for k: String in SWITCHES:
-		choice(k,79+i*127)
+		choice(k,60+i*115)
 		i += 1
 	button("tutorial",Rect2(922,876,372,118),"重看引导",{"do":"tutorial"})
 	button("back",Rect2(1366,875,461,119),"回去",{},true)
@@ -68,7 +69,7 @@ func choice(k: String, y: float) -> void:
 	var values: Array = SWITCHES[k][1]
 	var current: int = int(body.get(k,SWITCHES[k][2]))
 	var pitch: float = 674.0/values.size()
-	words(Rect2(911,y,210,87),SWITCHES[k][0],31,INK,true)
+	words(Rect2(902,y,246,87),SWITCHES[k][0],30,INK,true)
 	for i: int in values.size():
 		var r := Rect2(1157+i*pitch,y,pitch-15,86)
 		slab(r,GREEN if i == current else INK,-3)
