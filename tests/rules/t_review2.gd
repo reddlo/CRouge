@@ -345,7 +345,7 @@ static func plain2_cases() -> Array:
 	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
-		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块会落在这里"):
+		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):
 			stars += 1
 	if stars == 0:
 		out.append("12-27 没有一件写「……的下一个块会落在这里」")

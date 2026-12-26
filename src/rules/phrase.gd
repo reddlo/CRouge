@@ -162,8 +162,9 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	for k in ab.acts.size():
 		var said := A.act_text(ab.acts[k], ovs[k] if k < ovs.size() else {})
 		var t: String = said["text"]
-		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」
-			t = t.replace(prev, "它")
+		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」；几件的写「它们」
+			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
+			t = t.replace(prev, "它们" if many else "它")
 		prev = A.target(ab.acts[k])
 		if said.has("money"):                           # 「每有 1 金币，方块再重 0.7」另算一段
 			acts.append(t)
