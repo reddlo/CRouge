@@ -90,6 +90,8 @@ var shields: Array = []               # 护着的块：[块堆, 多少, 到第�
 var free_call := PackedInt32Array([0, 0])
 var free_used := [false, false]
 var nested_room_pct: int
+var relid_ticks: int
+var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 
@@ -119,6 +121,7 @@ func setup_rules(r: Dictionary, prices: Dictionary) -> void:
 	nested_pct = r["nested_pct"]
 	nested_max = r["nested_max"]
 	nested_room_pct = r["nested_room_pct"]
+	relid_ticks = r["relid_ticks"]
 	nail_div = r["nail_div"]
 	nail_deadline = r["nail_deadline"]
 	per_seg = r["cells_per_seg"]
