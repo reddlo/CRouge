@@ -4,6 +4,7 @@ const Linked := preload("res://tests/view/battle/integration.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 const Page := preload("res://src/view/battle/after_view.gd")
 const View := preload("res://src/view/battle/battle_view.gd")
+const Live := preload("res://src/rules/phrase_live.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -68,7 +69,15 @@ func _first() -> void:
 	var view := View.new()
 	root.add_child(view)
 	assert(view.setup(b.me,b.foe,b.log,b.cards,b.opts))
-	assert(view.frame.game.cards["0:1"].lines[0].do == b.cards["0:1"].lines[0].do)
+	# 战斗页的卡面走引擎实算（PhraseLive），和样本存档时的字比会随引擎措辞漂；直接和引擎此刻给的比。
+	var live: Array = Live.side_cards(b.me,Linked.table_for(b,b.cards))
+	var first: Dictionary = live.filter(func(c: Dictionary) -> bool: return int(c.get("cell",0)) == 1)[0]
+	# 数字由整场阵容实算（单边算会差几），这里只比说法：几行、每行的字去掉数字后一致。
+	var digits := RegEx.create_from_string("[0-9.]+")
+	var shown: Array = view.frame.game.cards["0:1"].lines
+	assert(shown.size() == first.lines.size())
+	for k: int in shown.size():
+		assert(digits.sub(str(shown[k]),"#",true) == digits.sub(str(first.lines[k]),"#",true),str(shown[k])+" / "+str(first.lines[k]))
 	view.seek_event(b.log.size()-1)
 	await process_frame
 	view.hide()

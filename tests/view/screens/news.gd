@@ -11,6 +11,8 @@ func run() -> void:
 		bad += await _news("map",big)
 		bad += await _news("night",big)
 		bad += await _deliver(big)
+		bad += await now_inline(big)
+	bad += await leftovers()
 	print("NEWS PASS" if not bad else "NEWS FAIL %d" % bad)
 	quit(1 if bad else 0)
 
@@ -113,4 +115,51 @@ func _deliver(big: bool) -> int:
 		print("交托付 看完没走 ",sent)
 		bad += 1
 	page.free()
+	return bad
+
+## kind=now 的当场得失写在本页回话下面，不进弹层；kind=later 的照旧弹层。
+func now_inline(big: bool) -> int:
+	var page := _page("event",big)
+	page.show_view(Samples.data("event-now"))
+	await _draw_once(page)
+	var bad := 0
+	if page.news.size() != 1 or page.news_now != ["磨刀石・薄，只借今晚"]:
+		print("当场得失没分出来 ",page.news," ",page.news_now)
+		bad += 1
+	page.news_index = 0
+	page.open_panel("")
+	await _draw_once(page)
+	if not _texts(page).contains("得到：磨刀石・薄"):
+		print("当场得失没写在回话下面")
+		bad += 1
+	bad += _overflow(page,"当场得失")
+	page.free()
+	return bad
+
+## 骨架留给界面的三处：价签划掉原价、白送的重看能点、折价说明、结局页从背囊挑或只能回去。
+func leftovers() -> int:
+	var bad := 0
+	var shop := _page("shop",false)
+	shop.show_view(Samples.data("shop-sale"))
+	await _draw_once(shop)
+	var reroll: Dictionary = shop.zone("reroll")
+	if reroll.is_empty() or reroll.why != "":
+		print("白送的重看点不了 ",reroll)
+		bad += 1
+	if not _texts(shop).contains("10块") and not _texts(shop).contains("10"):
+		print("原价没画")
+		bad += 1
+	shop.free()
+	var end := _page("end",false)
+	end.show_view(Samples.data("end-bag"))
+	await _draw_once(end)
+	if end.zone("swallow0").is_empty() or end.cards.is_empty() or not end.cards[0].has("lines"):
+		print("架上空时没从背囊挑")
+		bad += 1
+	end.show_view(Samples.data("end-next"))
+	await _draw_once(end)
+	if not end.zone("swallow0").is_empty() or end.zone("next").is_empty():
+		print("只能 next 时走不下去")
+		bad += 1
+	end.free()
 	return bad

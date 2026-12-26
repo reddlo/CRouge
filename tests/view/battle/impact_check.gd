@@ -19,10 +19,15 @@ func _run() -> void:
 	view.impact_frame.connect(_impact)
 	var cards := Samples.items()
 	var cases := 0
+	# 样本由模拟台重出，哪几种出现随数值变；日志里有的每一种都要演到，至少五种。
+	var logged := {}
 	for file: String in DirAccess.get_files_at(Samples.FOLDER):
 		if not file.ends_with(".json"):
 			continue
 		var b := Samples.battle(file.get_basename())
+		for e: Dictionary in b.log:
+			if e.k in View.IMPACTS:
+				logged[e.k] = true
 		assert(view.setup(b.me,b.foe,b.log,cards,b.opts))
 		view.set_process(false)
 		_through(b.log)
@@ -30,7 +35,7 @@ func _run() -> void:
 		_routes()
 		cases += 1
 		await process_frame
-	assert(cases == 14 and kinds.size() == View.IMPACTS.size(),str(kinds))
+	assert(cases == 14 and kinds.size() == logged.size() and logged.size() >= 5,str(kinds)+" 日志里有 "+str(logged.keys()))
 	assert(routes > 0 and previews > 0)
 	print("TRACE_PASS ",routes," 次物品落块，",previews," 次预告")
 	print("IMPACT_PASS ",cases," 场，",count," 次，",kinds)

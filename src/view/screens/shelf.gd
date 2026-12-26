@@ -245,6 +245,10 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.target("put_back",cancel)
 	if selling and not s.held.id.begins_with("good"):
 		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
+		# 骨架给的折价附带说明（「肚里的滚蛋还你」），写在按钮左边那格空处。
+		var note: String = str(card.get("sell_note","")).strip_edges()
+		if note != "":
+			s.words(Rect2(904,692,380,62),note,24,s.WATER,false,2,2)
 	if s.can("scrap") and not s.held.id.begins_with("good"):
 		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
 		var why: String = svc.get("why","")

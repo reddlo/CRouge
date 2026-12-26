@@ -17,10 +17,13 @@ func reset_page() -> void:
 	cards.clear()
 	if ENDINGS.has(body.kind):
 		world.still(ENDINGS[body.kind])
+	# 架上空时骨架从背囊里列；can 里没有 pick 就不让挑，只给「回去」。
+	if not can("pick"):
+		return
 	for choice: Dictionary in body.pick:
 		var item_card: Dictionary = choice.get("card",choice)
-		for c: Dictionary in view.get("shelf",{}).get("items",[]):
-			if c.uid == choice.uid:
+		for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
+			if int(c.get("uid",-1)) == int(choice.get("uid",-2)):
 				item_card = c
 		cards.append(item_card)
 
@@ -58,7 +61,7 @@ func move_board(t: float) -> void:
 	queue_redraw()
 
 func paint() -> void:
-	if ENDINGS.has(body.kind) and cards.is_empty() and body.get("choices",[]).is_empty():
+	if ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose")):
 		finale()
 		return
 	sky(0.28,Vector2(907,-16))
@@ -81,10 +84,11 @@ func paint() -> void:
 	words(Rect2(53,907,787,136),record(),27,PAPER,false,1,3)
 	if not cards.is_empty():
 		choose_item()
-	for i: int in body.get("choices",[]).size():
-		var c: Dictionary = body.choices[i]
+	var choices: Array = body.get("choices",[]) if can("choose") else []
+	for i: int in choices.size():
+		var c: Dictionary = choices[i]
 		button("ending%d" % i,Rect2(893+i*471,366,430,115),str(c.text),{"do":"choose","i":int(c.i)},cards.is_empty() and i == 0)
-	if cards.is_empty() and body.get("choices",[]).is_empty():
+	if cards.is_empty() and choices.is_empty():
 		var done: bool = body.get("done",false)
 		button("next",Rect2(1255,893,569,120),"回去",{"do":"title" if done else "next"},true)
 
