@@ -177,7 +177,7 @@ static func price_key(act: Dictionary) -> String:
 		return part["weight_key"]
 	if part.has("weight"):
 		return kind
-	if kind == "fall" or kind == "dump":
+	if kind == "fall" or kind == "dump" or kind == "glue_fall":
 		return FALL_KEYS[T.SHAPE_NAMES.find(act.get("shape", "方"))]
 	if kind == "push":
 		return "push" if act.get("dir", "in") == "in" else "push_out"
