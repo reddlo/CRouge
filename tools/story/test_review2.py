@@ -394,6 +394,41 @@ def t11_check_py_checks_again():
         assert want in errs, f"check_again 该报没报：{want}\n{errs}"
 
 
+
+# ---------- 词表的数对规则（统筹 2026-12-26） ----------
+
+@test
+def tr_terms_gas_and_room():
+    terms = load("data", "story", "terms.json")["terms"]
+    assert "每秒漏半成" in terms["气"]["text"], terms["气"]["text"]
+    assert terms["容"]["text"] == "套在里头的多出一半力，至多十五成", terms["容"]["text"]
+    g = load("data", "story", "glossary.json")["terms"]["容"]["text"]
+    assert "全力" not in g, f"glossary 的容还说出全力：{g}"
+
+
+@test
+def tr_check_term_numbers():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_more
+    rules = {"gas_leak_pct": 5, "leak_pct": 20, "nested_pct": 50, "nested_room_pct": 75, "nested_max": 150,
+             "rate_cap": 250, "arms": [1, 2, 3], "rise_start": 80, "money_max": 20}
+    good = {"a": {"text": "每秒漏半成", "rules": [["gas_leak_pct", "成"]]},
+            "b": {"text": "多出一半力，至多十五成", "rules": [["nested_room_pct/nested_pct", "多出"], ["nested_max", "成"]]},
+            "c": {"text": "最多两倍半", "rules": [["rate_cap", "倍百"]]},
+            "d": {"text": "梢段算三倍", "rules": [["arms.2", "倍"]]},
+            "e": {"text": "第八秒起", "rules": [["rise_start", "秒"]]},
+            "f": {"text": "最多算二十块", "rules": [["money_max", "数"]]}}
+    rep = _Rep()
+    check_more.check_term_numbers(good, rules, rep)
+    assert not rep.errs, rep.errs
+    bad = {"a": {"text": "每秒漏一成半", "rules": [["gas_leak_pct", "成"]]},
+           "b": {"text": "出全力", "rules": [["nested_room_pct/nested_pct", "多出"]]},
+           "x": {"text": "什么", "rules": [["no_such_key", "数"]]}}
+    rep = _Rep()
+    check_more.check_term_numbers(bad, rules, rep)
+    assert len(rep.errs) == 3, rep.errs
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
