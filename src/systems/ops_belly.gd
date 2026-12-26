@@ -75,7 +75,7 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 		return fail("「%s」不比「%s」小，套不进去" % [ib["name"], hb["name"]])
 	if belly_busy(host, data):
 		return fail("「%s」肚里占着，先取出来" % hb["name"])
-	if str(hb.get("rain", "ring")) != "ring":
+	if str(hb.get("rain", "ring")) != "ring" and not shakes_self(hb):
 		return fail("「%s」自己不接满就响，套进去的永远轮不到" % hb["name"])
 	if uses_belly(host, data) and not dent_free(host, data):
 		return fail("「%s」的肚子要攒东西，套不进去" % hb["name"])
@@ -87,6 +87,18 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 	moved["cell"] = 0
 	out["inner"] = moved
 	return done(out, [{"k": "套", "uid": int(host["uid"]), "inner": int(inner["uid"])}], {"gone": int(inner["uid"])})
+
+
+## 不接雨的宿主靠自己抖动肚里那件（基础档或 ★ 档有 shake、对象缺省或 self），也让套（物品线转来）。
+static func shakes_self(def: Dictionary) -> bool:
+	var abils: Array = def.get("abil", []).duplicate()
+	if def.get("star") is Dictionary:
+		abils += def["star"].get("abil", [])
+	for ab in abils:
+		for a in ab.get("do", []):
+			if str(a.get("a", "")) == "shake" and ["", "self"].has(str(a.get("who", ""))):
+				return true
+	return false
 
 
 static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> String:
