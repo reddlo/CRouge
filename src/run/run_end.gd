@@ -1,0 +1,112 @@
+class_name RunEnd
+## 五个结局（06 第 4 节）和往局阵容入库。
+## 赢了以后做得到的几样都摆出来：架上挑一件吞（动了一下）、板底下（今晚我来）、盖子（平）；
+## 长死的托付三件以上直接是本户，没得选。
+
+
+static func enter(s: Dictionary, w: int) -> void:
+	s["phase"] = "end"
+	var won_last := w == 0 and int(s["day"]) >= int(RunEconomy.e("days")) and int(s["high"]) < int(RunEconomy.e("high_max"))
+	var now := {"kind": "end", "won": won_last, "ending": "", "choices": [], "done": false}
+	if not won_last:
+		now["ending"] = "先住下"
+	elif _dead_quests(s) >= 3:
+		now["ending"] = "本户"
+	else:
+		now["choices"] = _choices(s)
+	s["now"] = now
+
+
+static func _dead_quests(s: Dictionary) -> int:
+	var n := 0
+	for h in s["shelf"]:
+		if bool(h.get("quest_dead", false)):
+			n += 1
+	return n
+
+
+static func _choices(s: Dictionary) -> Array:
+	var out: Array = []
+	if s["flags"].has("垫子.歇过"):
+		out.append({"i": out.size(), "kind": "今晚我来", "text": "板底下"})
+	var others := false
+	for h in s["shelf"]:
+		if str(h.get("quest", "")) != "":
+			others = true
+	var done5: Array = s.get("meta_ending5", [])
+	if not others and not s["flags"].has("封口.谈成") and not done5.has(str(s["handle"])):
+		out.append({"i": out.size(), "kind": "平", "text": "盖子"})
+	return out
+
+
+static func ending_data(kind: String) -> Dictionary:
+	for e in RunData.read_json("res://data/run/endings.json", []):
+		if str(e["kind"]) == kind:
+			return e
+	return {"kind": kind, "stage": "", "lines": []}
+
+
+## pick 吞一件（动了一下）；choose 板底下或盖子；next 收尾（先住下、本户，或选完以后）。
+static func act(s: Dictionary, what: String, a: Dictionary) -> String:
+	var now: Dictionary = s["now"]
+	if bool(now["done"]):
+		return "这一局已经完了"
+	match what:
+		"pick":
+			if not bool(now["won"]) or str(now["ending"]) != "":
+				return "现在不能吞"
+			var i := int(a.get("i", -1))
+			if i < 0 or i >= s["shelf"].size():
+				return "架上没有这一件"
+			now["ending"] = "动了一下"
+			now["swallowed"] = s["shelf"][i].duplicate(true)
+		"choose":
+			var cs: Array = now["choices"]
+			var i := int(a.get("i", -1))
+			if str(now["ending"]) != "" or i < 0 or i >= cs.size():
+				return "没有这一样"
+			now["ending"] = str(cs[i]["kind"])
+		"next":
+			if str(now["ending"]) == "":
+				return "先挑一样"
+	if str(now["ending"]) != "":
+		_finish(s)
+	return ""
+
+
+static func _finish(s: Dictionary) -> void:
+	var now: Dictionary = s["now"]
+	now["done"] = true
+	var kind := str(now["ending"])
+	var delta: Dictionary = s["meta_delta"]
+	delta["seen"] = s["seen"].duplicate()
+	delta["end"] = {"kind": kind, "handle": s["handle"], "rank": s["rank"], "won": bool(now["won"]),
+		"day": s["day"], "high": s["high"], "run": s["run_no"]}
+	if kind == "动了一下":
+		delta["past"] = past_record(s, now.get("swallowed", {}))
+
+
+## 往局阵容：每晚的架子按天存，第三局起来当对手。说的话从存档拼，没数据的半句不说（06 第 5.2 节）。
+static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
+	var by_day := {}
+	var lost: Array = []
+	for r in s["history"]:
+		by_day[str(r["day"])] = {"items": r["lineup"]}
+		if int(r["winner"]) == 1:
+			lost.append("第%s晚输给%s" % [RunEvents.count_words(int(r["day"])), r["foe"]])
+	var sw := str(RunData.item(str(swallowed.get("id", ""))).get("name", ""))
+	var bits: Array = []
+	if sw != "":
+		bits.append("我吞了%s" % sw)
+	if not lost.is_empty():
+		bits.append(lost[-1])
+	var owe: Array = []
+	for h in s["shelf"]:
+		if str(h.get("quest", "")) != "":
+			owe.append(str(RunQuests.by_id(str(h["quest"])).get("name", "")))
+	if not owe.is_empty():
+		bits.append("%s我没送" % owe[0])
+	var hint := str(RunData.item(str(swallowed.get("id", "gundan"))).get("fam", ""))
+	return {"id": "past_%d_%d" % [int(s["run_no"]), int(s["seed"])], "run": int(s["run_no"]), "by_day": by_day,
+		"swallowed": swallowed, "hint": hint, "line": "，".join(bits) + "。" if not bits.is_empty() else "",
+		"origin": "你第 %d 局，%s" % [int(s["run_no"]), ("，".join(bits) if not bits.is_empty() else "走到了第八晚")]}

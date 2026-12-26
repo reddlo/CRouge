@@ -1,22 +1,27 @@
 {
  "phase": "handle",
  "top": {
-  "day": 1,
+  "day": 0,
   "step": 0,
   "steps": 3,
-  "money": 0,
+  "money": 10,
   "high": 0,
   "high_max": 3,
   "sky": 0.0,
   "tonight": {
    "name": "",
    "kind": "",
-   "hint": ""
-  }
+   "hint": "中午才看得见"
+  },
+  "handle": "",
+  "rank": 0,
+  "fams": [],
+  "fam5": ""
  },
  "shelf": {
   "cells": 0,
-  "items": []
+  "items": [],
+  "planks": []
  },
  "bag": {
   "cells": 0,
@@ -25,6 +30,7 @@
  "body": {
   "options": [
    {
+    "i": 0,
     "id": "plain",
     "name": "直把",
     "text": "什么也不改。先把板压明白。",
@@ -32,55 +38,88 @@
     "unlock": ""
    },
    {
+    "i": 1,
     "id": "hook",
     "name": "钩把",
-    "text": "最外一格挂两件。外面挤，里面空。",
-    "locked": false,
-    "unlock": ""
-   },
-   {
-    "id": "loop",
-    "name": "圈把",
-    "text": "背囊多两格，架子少一格。带得多，挂得少。",
+    "text": "",
     "locked": true,
     "unlock": "第八晚赢一次"
    },
    {
-    "id": "twist",
-    "name": "拧把",
-    "text": "开场把架子反过来挂一次，里外对调。",
+    "i": 2,
+    "id": "loop",
+    "name": "圈把",
+    "text": "",
     "locked": true,
-    "unlock": "用两种提法走到第八晚"
+    "unlock": "用直把走到第八晚"
    },
    {
+    "i": 3,
     "id": "bent",
     "name": "折把",
-    "text": "臂是 2／2／2。远近不再要紧，要紧的是多。",
+    "text": "",
     "locked": true,
     "unlock": "高满三晚五次"
    },
    {
+    "i": 4,
+    "id": "twist",
+    "name": "拧把",
+    "text": "",
+    "locked": true,
+    "unlock": "用两种提法走到第八晚"
+   },
+   {
+    "i": 5,
     "id": "none",
     "name": "没把",
-    "text": "没有背囊。买了就得挂，挂不下就卖。",
+    "text": "",
     "locked": true,
     "unlock": "走到结局五"
    }
   ],
   "rank": 0,
-  "rank_max": 2,
+  "rank_max": 7,
   "ranks": [
    {
     "rank": 0,
-    "text": "照常。"
+    "text": "照常。",
+    "locked": false
    },
    {
     "rank": 1,
-    "text": "对手每晚多一格。"
+    "text": "对手的家当厚一成。",
+    "locked": true
    },
    {
     "rank": 2,
-    "text": "重看一眼贵一块。"
+    "text": "重看一眼多贵一块。",
+    "locked": true
+   },
+   {
+    "rank": 3,
+    "text": "每晚进账少一块。",
+    "locked": true
+   },
+   {
+    "rank": 4,
+    "text": "对手的家当再厚一成半。",
+    "locked": true
+   },
+   {
+    "rank": 5,
+    "text": "摊上只摆四件。",
+    "locked": true
+   },
+   {
+    "rank": 6,
+    "text": "小板输了也压出一道凹痕。",
+    "locked": true
+   },
+   {
+    "rank": 7,
+    "text": "第八晚多钉两根。",
+    "locked": true
    }
   ]
  },

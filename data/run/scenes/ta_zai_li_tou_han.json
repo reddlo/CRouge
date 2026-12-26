@@ -1,0 +1,132 @@
+{
+  "id": "ta_zai_li_tou_han",
+  "title": "它在里头喊你没听见",
+  "kind": "once_per_run",
+  "place": "晒场",
+  "cast": [
+    "隔代"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "has_inner": true
+        },
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "count": {
+          "free_cell": true
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代停在你架子跟前，不看大的，看大的肚里套着的那件小的。",
+  "bind": {
+    "host": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "套进去几晚了？它在里头响，是自己要响，还是跟着响？"
+    },
+    {
+      "who": "小的",
+      "text": "它想出来。"
+    },
+    {
+      "who": "隔代",
+      "text": "瞎说，它没说。……它说了没有？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{inner}拿出来单挂",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [],
+      "reply": {
+        "who": "隔代",
+        "text": "出来住，得穿厚点。"
+      },
+      "later": [
+        {
+          "after": "stall:晒场",
+          "do": {
+            "note": "这一局它见你就夸你会带小的，晒场头一件便宜两块"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "{host}·肚 → {inner}，{inner}挂进空格并升一档（没有“拿出来”和“升档”的动词）"
+    },
+    {
+      "text": "把口系死",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "小的",
+        "text": "哦。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "隔代把小的也送去低处了。往后老的说完话，会停一停，等人接"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": false,
+      "note": "{host}·肚：从此拿不出来；{inner}跟着响时，动作做两遍"
+    },
+    {
+      "text": "让小的进去挤一晚",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "",
+        "text": "老的站在外头，一晚没走。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "小的说：“里头有水声。我贴着封口家听过，那儿没有。”老的把它往里推了推"
+          },
+          "until": "once"
+        }
+      ],
+      "help": true,
+      "note": "{host}·底：今晚多落一小份"
+    }
+  ],
+  "seen_again": {
+    "stage": "隔代数了数你架上套着几件，没说话。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "里头是满的，满的是空匣子"
+  ],
+  "bind_note": "原文 {死沉} 是“肚里套着小件的那件”，{半桶水} 是套在里面的小件；bind 没有 has_inner 可挑，host 暂绑 heaviest，inner 由 host 的肚里决定（程序补）"
+}

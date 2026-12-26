@@ -1,0 +1,123 @@
+class_name RunMap
+## 路口：每一步三个去处。保底：每天至少一次小板；每一步至少一个摊子（除非这一步要补小板）。
+
+const KIND_SHOP := "摊子"
+const KIND_EVENT := "事"
+const KIND_WILD := "小板"
+
+
+static func roll_options(state: Dictionary) -> Array:
+	var kinds: Array = [KIND_SHOP]
+	var w: Dictionary = RunEconomy.e("map_kind_weights")
+	var keys := [KIND_SHOP, KIND_EVENT, KIND_WILD]
+	var weights: Array = [int(w[KIND_SHOP]), int(w[KIND_EVENT]), int(w[KIND_WILD])]
+	for k in 2:
+		kinds.append(keys[RunRng.weighted(state, "map", weights)])
+	var wild_seen := bool(state.get("day_wild", false))
+	if int(state["step"]) == int(RunEconomy.e("steps")) and not wild_seen and not kinds.has(KIND_WILD):
+		kinds[2] = KIND_WILD
+	var out: Array = []
+	var used_scenes: Array = []
+	var used_keepers: Array = []
+	for kind in kinds:
+		var opt := _make(state, kind, used_scenes, used_keepers)
+		opt["i"] = out.size()
+		out.append(opt)
+		if str(opt["kind"]) == KIND_WILD:
+			state["day_wild"] = true
+	return out
+
+
+static func _make(state: Dictionary, kind: String, used_scenes: Array, used_keepers: Array) -> Dictionary:
+	if kind == KIND_EVENT:
+		var ev := _event(state, used_scenes)
+		if not ev.is_empty():
+			return ev
+		kind = KIND_SHOP
+	if kind == KIND_WILD:
+		return _wild(state)
+	return _shop(state, used_keepers)
+
+
+static func _shop(state: Dictionary, used: Array) -> Dictionary:
+	var keepers: Array = RunPeople.stall_keepers(state).filter(func(n): return not used.has(n))
+	if keepers.is_empty():
+		keepers = RunPeople.stall_keepers(state)
+	var who: String = RunRng.pick(state, "map", keepers)
+	used.append(who)
+	var line := "零件散卖，口和底都有。" if who == "倒倒" else "今早漂过来的几样。"
+	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": "%s的摊" % who,
+		"line": line, "reward": "买卖", "pay": {"keeper": who}}
+
+
+static func _wild(state: Dictionary) -> Dictionary:
+	var w: Dictionary = RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+	var foe := RunFoes.wild(state, w)
+	var loot := RunPool.roll_loot(state, str(w.get("fam", "")))
+	var money := RunEconomy.wild_money(int(state["day"]))
+	var loot_name := str(RunData.item(str(loot["id"])).get("name", ""))
+	return {"kind": KIND_WILD, "place": "板缝", "who": str(w["name"]), "name": str(w["name"]), "line": str(w.get("line", "")),
+		"reward": "压一场：%s、%d 块" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money}}
+
+
+static func _event(state: Dictionary, used: Array) -> Dictionary:
+	# 先看要不要送托付：收件人这一局在场，就有机会遇上。
+	for r in state["quests"]:
+		var q := RunQuests.by_n(int(r["n"]))
+		var to := str(q.get("to", ""))
+		if to != "" and state.get("cast", []).has(to) and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
+			used.append("deliver_%d" % int(r["uid"]))
+			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
+				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"])}}
+	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
+	if not scenes.is_empty() and RunRng.chance(state, "map", 65):
+		var weights: Array = scenes.map(func(s): return int(s.get("weight", 3)))
+		var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
+		used.append(str(sc["id"]))
+		var who := str(sc.get("cast", [""])[0])
+		return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
+			"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+	return _offer(state, used)
+
+
+static func _offer(state: Dictionary, used: Array) -> Dictionary:
+	if not RunRules.unlocked(state, "quest"):
+		return {}
+	var cands: Array = []
+	for n in RunQuests.all():
+		var q := RunQuests.by_n(int(n))
+		var from := str(q.get("from", ""))
+		var to := str(q.get("to", ""))
+		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)):
+			continue
+		if not state.get("cast", []).has(from):
+			continue
+		if to != "" and to != "没写" and not state.get("cast", []).has(to) and int(n) != 1:
+			continue
+		cands.append(int(n))
+	if cands.is_empty():
+		return {}
+	var qn: int = RunRng.pick(state, "map", cands)
+	used.append("offer_%d" % qn)
+	var q2 := RunQuests.by_n(qn)
+	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你捎一样",
+		"line": "%s手里拿着一样东西。" % q2["from"], "reward": "一件物品的肚", "pay": {"offer": qn}}
+
+
+## 去处上写「会动到你什么」，只看后果的种类。
+static func _reward_hint(sc: Dictionary) -> String:
+	var kinds: Array = []
+	for ch in sc.get("choices", []):
+		for v in ch.get("now", []):
+			var k := str(v.keys()[0])
+			var word := ""
+			match k:
+				"money":
+					word = "块"
+				"gain_item", "lose_item", "bench", "dent":
+					word = "一件物品"
+				"quest_in":
+					word = "一件物品的肚"
+			if word != "" and not kinds.has(word):
+				kinds.append(word)
+	return "、".join(kinds) if not kinds.is_empty() else "说几句话"
