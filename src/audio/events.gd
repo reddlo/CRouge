@@ -47,14 +47,17 @@ static func speech_pitch(who: String, text: String) -> float:
 	return lerpf(1.04, 0.82, t) * float(PITCH.get(who, 1.0))
 
 
-static func cue(e: Dictionary) -> String:
+static func cue(e: Dictionary, stepped: bool = false) -> String:
 	var kind: String = str(e.get("k", ""))
 	var x: Dictionary = e.get("x", {})
 	var how: String = str(x.get("how", ""))
 	var n: int = int(e.get("n", 0))
 	match kind:
-		"开场", "水", "压", "姿态":
+		"开场", "水", "压":
 			return ""
+		"姿态":
+			# 连播靠板的持续声。逐步时持续声冻结，另敲一下正在吃力的那头。
+			return "plank" if stepped else ""
 		"应":
 			return "plank" if ":板" in str(e.get("s", "")) else "answer"
 		"落":
@@ -62,6 +65,8 @@ static func cue(e: Dictionary) -> String:
 		"移":
 			return MOVE.get(how, "?")
 		"减":
+			if stepped and how == "吞":
+				return "push" # 单步只听见块被挪走，下一步才听见吞。
 			return REDUCE.get(how, "?")
 		"口":
 			return MOUTH.get(how, "?")
@@ -80,6 +85,9 @@ static func side(e: Dictionary) -> int:
 		site = str(x.get("to", site))
 	if e.k == "完":
 		return int(e.n)
+	if e.k == "姿态":
+		var tilt: int = int(e.n)
+		return -1 if tilt == 0 else (0 if tilt > 0 else 1)
 	if e.k == "崩":
 		return 1
 	if site not in ["0", "1"] and site.substr(1, 1) not in ["/", ":"]:

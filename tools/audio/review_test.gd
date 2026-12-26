@@ -66,6 +66,7 @@ func _run() -> void:
 	_steps()
 	_paused_actions()
 	_dialogue()
+	_dialogue_page()
 	await _all_replies()
 	_blow()
 	_wind_battle()
@@ -197,6 +198,33 @@ func _dialogue() -> void:
 		_event(data, data.lines.size())
 		check(audio.spoken.is_empty(), "2 旁白答复不重喊旧台词")
 		sound.on_view({"phase": "pick"}, page)
+
+
+func _dialogue_page() -> void:
+	# 让正式事件页自行算 spoken 和 current，覆盖答话页把 spoken 一次设满的情况。
+	var data: Dictionary = Fixtures.read("res://tests/fixtures/views/event.json")
+	var story: Dictionary = Fixtures.read("res://data/story/scenes/aige_lend_cash.json")
+	data.body.lines = story.lines
+	data.body.who = story.cast[0]
+	data.body.title = story.title
+	audio.spoken.clear()
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(audio.spoken.size() == 1 and audio.spoken.back().begins_with("挨个儿|"), "2 正式事件页首句")
+	page.activate({"id": "more"})
+	sound._watch_speech()
+	check(audio.spoken.size() == 2 and audio.spoken.back().begins_with("浅浅|"), "2 正式事件页翻句")
+	data.body.reply = story.choices[0].reply
+	data.body.choices = []
+	data.can = ["next"]
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(page.current() == data.body.reply and audio.spoken.size() == 3 and
+			audio.spoken.back() == "挨个儿|" + page.current().text, "2 真正答话显示与发声一致")
+	_overlay()
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(audio.spoken.size() == 3, "2 正式事件页暂停回来不重播")
 
 
 func _all_replies() -> void:
