@@ -42,8 +42,9 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool, fast: bool, waiting: bool) -> void:
 	if waiting:
-		Cut.slab(c,Rect2(496,975,928,57),Cut.ORANGE)
-		Cut.text(c,"两秒后看战后　点一下立刻看",Rect2(496,975,928,57),Cut.px(29),Cut.INK,true)
+		Cut.text(c,"两秒后自动翻页，点画面立刻看",Rect2(580,975,535,57),Cut.px(29),Cut.INK)
+		Cut.slab(c,Rect2(1126,975,210,57),Cut.ORANGE)
+		Cut.text(c,"看战后",Rect2(1126,975,210,57),Cut.px(30),Cut.INK,true)
 		return
 	if fast:
 		Cut.text(c,"空档 ×3",Rect2(322,1033,164,41),Cut.px(24),Cut.INK,true)
@@ -70,7 +71,7 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		Cut.slab(c,BACK,Cut.INK)
 		Cut.text(c,"回战后",BACK,Cut.px(28),Cut.PAPER,true)
 	else:
-		Cut.text(c,"按住 Alt 看分量",Rect2(1439,981,260,51),Cut.px(),Cut.INK,true)
+		Cut.text(c,"Alt 看全部分量",Rect2(1439,981,260,51),Cut.px(),Cut.INK,true)
 	Cut.slab(c,SCRUB,Cut.PAPER)
 	var x := SCRUB.position.x + SCRUB.size.x*f.sec/maxf(0.01,f.score.duration)
 	if x > SCRUB.position.x+1:
@@ -84,7 +85,7 @@ static func _detail(f: Frame) -> String:
 		return "%s的%s板材  %s  %s" % [Cut.who(wood.side),["","近段","中段","梢段"][int(wood.seg)],wood.name,detail]
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
-		var need := f.game.need[side]
+		var need := f.game.goal_count(side)
 		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
 			need,f.game.period(side)*0.1]
 	if f.hover in ["压","水面"]:
@@ -94,17 +95,10 @@ static func _detail(f: Frame) -> String:
 	if f.hover.contains("/"):
 		var key := f.hover
 		var where: String = ["","近段","中段","梢段"][int(key[2])]
-		var base := "%s%s  ×%d" % [Cut.who(int(key[0])),where,f.game.arm_at(key)]
+		var base := "%s%s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
 		if key.length() == 5:
 			return "%s  %s %d，钉住 %d" % [base,key[4],f.state.weights.get(key,0),f.state.pins.get(key,0)]
-		var net := 0
-		for shape: String in ["方","圆","软","气"]:
-			net += int(f.state.weights.get(key+"/"+shape,0)) * (-1 if shape == "气" else 1)
-		base += "  净分量 %d" % maxi(0,net)
-		for up: int in 2:
-			var lever: Dictionary = f.state.arms.get(key+"/"+str(up),{})
-			if lever:
-				base += "  %s%d" % ["+" if up else "−",mini(maxi(0,net),int(lever.amount))]
+		base += "  净分量 %d　压力 %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
 		for plank: Dictionary in f.game.planks.values():
 			if plank.key == key:
 				base += "  " + str(plank.name)
@@ -196,7 +190,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"加": return _change(f,e,src,obj)
 		"攒": return _stash(f,e,src,obj)
 		"吞","倒": return "%s %s了 %d" % [src,e.k,n]
-		"臂": return "%s 按%s一段算，至多 %d" % [src,"再远" if int(x.up) else "近", n] if n else "这一段恢复原样"
+		"臂": return "%s　%s，至多 %d" % [src,f.game.lever_title(e.o,bool(x.up)),n] if n else "这一段恢复原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
 		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
 		"姿态": return ("板歪向%s" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"

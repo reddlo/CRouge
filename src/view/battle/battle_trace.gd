@@ -45,7 +45,7 @@ static func draw(c: Control, f: Frame) -> void:
 
 static func _segment(c: Control, f: Frame, key: String) -> void:
 	var seg := Frame.segment(key)
-	var text := "%s ×%d" % [SEGMENTS[int(key[2])],f.game.arm_at(key)]
+	var text := "%s %s" % [SEGMENTS[int(key[2])],f.game.factor(key)]
 	var center := f.board(Vector2(seg,0))
 	c.draw_set_transform(center,f.angle)
 	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)

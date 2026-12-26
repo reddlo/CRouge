@@ -14,6 +14,8 @@ const RACK_INSET := 28.0
 const ITEM_Y := 263.0
 const ITEM_HEIGHT := 248.0
 const SEG := 214.0
+const SIGN_HEIGHT := 66.0
+const SIGN_STEP := SIGN_HEIGHT+4.0
 const SEGMENTS := ["","近段","中段","梢段"]
 const OFF := -999.0
 
@@ -219,12 +221,12 @@ func _segment_piles(prefix: String, out: Dictionary, landing: String = "", added
 		dx += width+8*fit
 
 func lever_top(key: String) -> float:
-	return 145.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
+	return 101.0+SIGN_STEP if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
 
 func gas_top(key: String) -> float:
 	var seg := key.left(4)
 	var count := int(seg+"0" in state.arms) + int(seg+"1" in state.arms)
-	return 97.0 + 44.0 * count
+	return 101.0 + SIGN_STEP*count if count else 97.0
 
 static func gas_height(width: float) -> float:
 	return maxf(54.0, width*0.49)
@@ -397,7 +399,7 @@ func locate(pos: Vector2) -> String:
 			return str(side)
 	if pos.y < 98 and (pos.x < 308 or pos.x > 1612):
 		return "压"
-	if absf(local.x) < 650 and local.y >= 0 and local.y < 189:
+	if absf(local.x) < 650 and local.y >= 0 and local.y < 105+2*SIGN_STEP:
 		var segment_id := clampi(1+floori((absf(local.x)-8)/SEG),1,3)
 		var segment_key := "%d/%d" % [0 if local.x >= 0 else 1,segment_id]
 		if local.y < maxf(114,gas_top(segment_key+"/")+4):
