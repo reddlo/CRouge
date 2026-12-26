@@ -18,9 +18,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/run/renamed.json"
-BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb"}  # play/HeavyEnd-day1、HeavyEnd-day1b
+BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a5983180"}  # play/HeavyEnd-day1、day1b、day2
 # 名字和描述一起改了的，历史上看不出是同一件，在这里写明；优先于自动判断。
-BY_HAND = {"shaizi": "zhubian"}  # 筛子 → 竹匾
+# 编号没变、只改了名字和描述的（12-26 换大白话那次），写成指向自己。
+SAME = ("changbingyao", "douyanban", "hulupiao", "huodipiao", "menhulu", "nidexie", "qigubao",
+        "tiecuoqian", "tuoyouping", "wudigang", "yaozi", "yaxiangdi")
+BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 
 
 def git(*args: str) -> str:
