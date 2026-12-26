@@ -9,11 +9,12 @@ from carve import draw, register
 import check
 import engine
 import gun
+import luo
 import pack
 import sheets
 import verify
 
-ART = gun.ART
+ART = gun.ART + luo.ART
 
 
 def parallel(fn, vals):
