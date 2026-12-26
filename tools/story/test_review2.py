@@ -449,6 +449,181 @@ def tg_gap_not_hardcoded():
     assert any("dianzi_gap" in e for e in rep.errs), rep.errs
 
 
+
+# ---------- 第三轮（14-playtest3）第 4、14 条：招按那一档的真效果、话里不提阵容外的东西 ----------
+
+def _foe_rep(rows):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_foes
+    rep = _Rep()
+    names = check_foes._items(ROOT)
+    for f in rows:
+        check_foes._check_trick(f, f"foes/{f['id']}", names, rep)
+        check_foes._check_line_items(f, f"foes/{f['id']}", names, rep)
+    return rep
+
+
+@test
+def p3_4_trick_follows_star():
+    bad = {"id": "x", "who": "掂掂", "trick": "泼水盆不碰你，它把自家近段的块泼远一段。", "line": "嗯。",
+           "items": [{"id": "poshuipen", "tier": 2}]}
+    rep = _foe_rep([bad])
+    assert any("碰" in e for e in rep.errs), rep.errs
+    ok = dict(bad, items=[{"id": "poshuipen", "tier": 1}])
+    assert not any("碰" in e for e in _foe_rep([ok]).errs)
+
+
+@test
+def p3_14_line_items_in_lineup():
+    bad = {"id": "x", "who": "拿着呢", "trick": "耙子专耙你近段的圆。", "line": "耙子往最里头一放，梯子在底下垫着。",
+           "items": [{"id": "pazi", "tier": 0}]}
+    rep = _foe_rep([bad])
+    assert any("梯子" in e for e in rep.errs), rep.errs
+
+
+@test
+def p3_foes_real_data_clean():
+    import glob
+    rows = []
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "foes", "d*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            rows += json.load(fh)
+    rep = _foe_rep(rows)
+    assert not rep.errs, "\n".join(rep.errs)
+
+
+
+# ---------- 第三轮第 15、16 条：许了下文要有下文，隔天的事隔天说 ----------
+
+@test
+def p3_16_menkan_split():
+    q = load("data", "story", "quests", "menkan.json")
+    dl = json.dumps(q["deliver"], ensure_ascii=False)
+    assert "来路不问" in dl and "第二天早上" not in dl and "杆子朝这边偏了偏" not in dl, dl
+    later = json.dumps(q.get("later", []), ensure_ascii=False)
+    assert "晒两天的杆子朝这边偏了偏" in later and "next_morning" in later, later
+
+
+@test
+def p3_16_no_next_day_in_deliver():
+    bad = []
+    for q in quests():
+        for ln in q.get("deliver", []) + [l for e in q.get("to_else", []) for l in e.get("deliver", [])]:
+            if re.search(r"第二天|那天夜里|那天早上|那晚", ln["text"]):
+                bad.append(f"{q['id']}:{ln['text']}")
+    assert not bad, bad
+    r = scene("dianzi_rest")["choices"][0]
+    assert "第二声" not in r["reply"]["text"] and "第二声" in json.dumps(r["later"], ensure_ascii=False)
+
+
+PROMISE = [("aige_innermost", 0), ("day1_filler", 2), ("dianzi_report", 1), ("guotang_relay", 0),
+           ("louwang_jiaowo", 2), ("louwang_tip", 1), ("qianqian_gift", 0), ("qianqian_gift", 2),
+           ("qianqian_overnight_rain", 2), ("shuikou_deliver", 0), ("dianzi_full_shelf", 0), ("dianzi_full_shelf", 1)]
+
+
+@test
+def p3_15_promises_kept():
+    bad = []
+    for sid, i in PROMISE:
+        c = scene(sid)["choices"][i]
+        if not any(e.get("say") for e in c.get("later", [])):
+            bad.append(f"{sid}#{i}")
+    for qid in ("changding", "duoyili"):
+        if not load("data", "story", "quests", qid + ".json").get("later"):
+            bad.append(qid)
+    assert not bad, f"许了下文没下文：{bad}"
+    import glob
+    for f in glob.glob(os.path.join(ROOT, "data", "foes", "d*.json")):
+        with open(f, encoding="utf-8") as fh:
+            for r in json.load(fh):
+                assert not re.search(r"压完再说|压完给你|压完我", r["line"]), r["line"]
+
+
+@test
+def p3_15_check_catches():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_facts
+    rep = _Rep()
+    s = {"kind": "x", "cast": ["垫子"], "when": {"day": [1, 7]}, "stage": "", "lines": [],
+         "choices": [{"text": "撤", "reply": {"who": "垫子", "text": "是几，明早报。"}, "later": []}]}
+    check_facts.check_facts(s, "x", rep, ROOT)
+    assert any("下文" in e for e in rep.errs), rep.errs
+
+
+
+# ---------- 第三轮第 20 条：引号统一「」，住户一律「它」 ----------
+
+@test
+def p3_20_quotes_and_it():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_quotes
+    rep = _Rep()
+    check_quotes.run_all(ROOT, rep)
+    assert not rep.errs, "\n".join(rep.errs[:10])
+    rep = _Rep()
+    check_quotes.check_value({"text": "过堂说：‘都好。’她走了。"}, "x", rep)
+    assert len(rep.errs) == 2, rep.errs
+
+
+
+# ---------- 第三轮第 1 条：肚子第三天开，没开之前居民不提 ----------
+
+BELLY_WORDS = re.compile(r"肚|套|塞|装")
+
+
+@test
+def p3_1_guide_order():
+    g = load("data", "story", "guide.json")
+    assert g["days"] == {"1": "买和摆", "2": "合档", "3": "肚子", "4": "板材", "5": "衬", "8": "钉子"}, g["days"]
+    by = {s["id"]: s["day"] for s in g["steps"]}
+    assert by["g16"] == 3 and by["g17"] == 3 and by["g18"] == 5, by
+    assert not any("长死" in s["text"] for s in g["steps"])
+
+
+@test
+def p3_1_no_belly_talk_before_open():
+    bad = []
+    st = load("data", "story", "stalls.json")["people"]
+    for who, d in st.items():
+        for k in ("map", "open"):
+            for ln in d.get(k, []):
+                if BELLY_WORDS.search(ln["text"]) and who != "挨个儿":
+                    bad.append(f"stalls.{who}.{k}:{ln['text']}")
+    bk = load("data", "story", "barks.json")["people"]
+    for who, d in bk.items():
+        for kind in ("stall", "fight", "you_win", "you_lose"):
+            for ln in d.get(kind, []):
+                w = ln.get("when", {})
+                if re.search(r"肚|塞|装|套着|套得|能套", ln["text"]) and w.get("open") not in ("nest", "quest"):
+                    bad.append(f"barks.{who}.{kind}:{ln['text']}")
+    assert not bad, "\n".join(bad)
+
+
+
+# ---------- 第三轮第 9、17 条：清早教一样、傍晚当面收 ----------
+
+@test
+def p3_9_teach():
+    d = load("data", "story", "teach.json")["topics"]
+    assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
+    for k, v in d.items():
+        assert v["who"] in RESIDENT_NAMES and v["text"] and v["pic"] and v["try"], k
+    assert "以后摊上会多出：{fam}" in d["fam5"]["text"]
+
+
+@test
+def p3_17_handover():
+    d = load("data", "story", "handover.json")["people"]
+    assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) - set(d)
+
+
+@test
+def p3_9_17_checked():
+    with open(os.path.join(ROOT, "tools", "story", "check_more.py"), encoding="utf-8") as f:
+        src = f.read()
+    assert "teach.json" in src and "handover.json" in src
+
+
 def main():
     only = sys.argv[1:]
     bad = 0

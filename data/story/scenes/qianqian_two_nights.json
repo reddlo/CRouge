@@ -51,7 +51,7 @@
   ],
   "choices": [
     {
-      "text": "让她挨着{held}待一晚",
+      "text": "让它挨着{held}待一晚",
       "need": [],
       "now": [
         {
@@ -73,7 +73,7 @@
       "later": []
     },
     {
-      "text": "把{held}挂到她够不着的地方",
+      "text": "把{held}挂到它够不着的地方",
       "need": [],
       "now": [],
       "reply": {
@@ -83,7 +83,7 @@
       "later": []
     },
     {
-      "text": "分她一块钱",
+      "text": "分它一块钱",
       "need": [
         {
           "money": 1

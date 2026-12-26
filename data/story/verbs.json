@@ -117,7 +117,7 @@
       "args": "{who:$x, to:居民名|arch}",
       "settle": "$x 的 flaw_off=true，毛病编号写进 people[to].flaw；to 为 arch 时写进 flags 你.拱.毛病=编号。人身上的规则见 06 第 9 节",
       "from": "state.people / 06 §9",
-      "label": "〔{x}·口：去掉“{flaw}”〕"
+      "label": "〔{x}·口：去掉「{flaw}」〕"
     },
     "off_tonight": {
       "args": "$x",
@@ -145,7 +145,7 @@
     },
     "foe": {
       "args": "'old:<往局编号>'|'who:<居民名>'",
-      "settle": "今晚的对手换成这位：旧提手用存档里那一晚的架子；居民用他的预制阵容。来历照实写",
+      "settle": "今晚的对手换成这位：旧提手用存档里那一晚的架子；居民用它的预制阵容。来历照实写",
       "from": "state.tonight",
       "label": "〔今晚的对手换成它〕"
     },
@@ -163,7 +163,7 @@
     },
     "person": {
       "args": "{who, key:'away'|'hollow'|'closed'|'shy', v, days?}",
-      "settle": "people[who] 上记状态。away：这一局不再出现；hollow：说话没人听见，他的场面和摊子不出；closed：days 天内摊子不开；shy：days 天内见你绕着走，他的场面不抽",
+      "settle": "people[who] 上记状态。away：这一局不再出现；hollow：说话没人听见，它的场面和摊子不出；closed：days 天内摊子不开；shy：days 天内见你绕着走，它的场面不抽",
       "from": "state.people",
       "label": "不出标签"
     },

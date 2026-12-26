@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "这洼是平的。你端给他，让他低头看看。他里头有东西，一直有。"
+      "text": "这洼是平的。你端给它，让它低头看看。它里头有东西，一直有。"
     }
   ],
   "carry": [
@@ -32,7 +32,7 @@
   "expire": [
     {
       "who": "浅浅",
-      "text": "没端上去。没事，我在底下接着呢，他滴下来的我照着。"
+      "text": "没端上去。没事，我在底下接着呢，它滴下来的我照着。"
     }
   ],
   "on_deliver": [
@@ -52,6 +52,6 @@
     "daodao_hit"
   ],
   "effect_from": "data/systems/quests.json 第 42 件（id yiwashui）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道“照着”：每场头一次响，另学里侧那件做一遍，出六成力。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "拿到 {money} 块；{host}留下一道「照着」：每场头一次响，另学里侧那件做一遍，出六成力。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

@@ -10,7 +10,7 @@
   "accept": [
     {
       "who": "沾光",
-      "text": "刮了一层。你给倒倒，他会改东西，让他看看刮完剩什么。别当着人看。"
+      "text": "刮了一层。你给倒倒，它会改东西，让它看看刮完剩什么。别当着人看。"
     }
   ],
   "carry": [
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 41 件（id guajiao）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "拿到 {money} 块；{host}留下一道「服软」：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
