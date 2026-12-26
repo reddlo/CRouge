@@ -330,9 +330,9 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 			_arch(state, str(x))
 		"foe":
 			var spec := str(x)
-			for k in bind:
-				if not str(k).contains("."):
-					spec = spec.replace("$" + str(k), str(bind[k]))  # old:$old 换成往局编号（审查二 骨架 9）
+			for bk in bind:
+				if not str(bk).contains("."):
+					spec = spec.replace("$" + str(bk), str(bind[bk]) if int(bind[bk]) > 0 else "")  # 往局绑成 -1：取旧提手那一局  # old:$old 换成往局编号（审查二 骨架 9）
 			RunFoes.override(state, spec)
 		"person":
 			RunPeople.set_state(state, str(x["who"]), str(x["key"]), x.get("v", true), int(x.get("days", 0)))
