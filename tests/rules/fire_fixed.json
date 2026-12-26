@@ -1,0 +1,351 @@
+{
+ "_说明": "随机对局里难碰上的口，各给一场固定阵容：物品 id → 第几个口（从 0 数）→ {me, foe, line, cell}。t_lines_fire.gd 拿四档逐档换进 me 第 cell 格跑，每档都必须发生。阵容是从随机阵容里搜出来的，规则或物品表改了打不出来时重搜（.scratch/find_fixed.gd 那种办法）。",
+ "jiedou": {
+  "2": {
+   "why": "借斗第 3 个口：对面喊到第二声才做",
+   "cell": 9,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 2,
+     "losses": 0,
+     "nights": 1,
+     "spent": 12
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "youzha",
+      "inner": {
+       "id": "nifeng",
+       "tier": 2
+      },
+      "tier": 2
+     },
+     {
+      "cell": 3,
+      "id": "qiancengdi",
+      "tier": 2
+     },
+     {
+      "cell": 5,
+      "id": "gutong",
+      "tier": 2
+     },
+     {
+      "cell": 8,
+      "id": "chuizhou",
+      "tier": 2
+     },
+     {
+      "cell": 9,
+      "id": "jianghu",
+      "tier": 2
+     }
+    ],
+    "money": 20
+   },
+   "line": 1150,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 2,
+     "losses": 0,
+     "nights": 1,
+     "spent": 12
+    },
+    "items": [
+     {
+      "cell": 3,
+      "id": "qiaoqiaotong",
+      "tier": 0
+     },
+     {
+      "cell": 5,
+      "id": "liangdun",
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "jiedou",
+      "tier": 0
+     }
+    ],
+    "money": 7
+   }
+  }
+ },
+ "jieqiuluo": {
+  "1": {
+   "why": "接球箩第 2 个口：先吞过对面滚过来的圆块，再等对面喊第二声",
+   "cell": 1,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 0,
+     "losses": 3,
+     "nights": 0,
+     "spent": 0
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "chaihuoduo",
+      "inner": {
+       "id": "banjieqiang",
+       "tier": 3
+      },
+      "tier": 3
+     },
+     {
+      "cell": 5,
+      "id": "shijiu",
+      "tier": 3
+     },
+     {
+      "cell": 7,
+      "id": "menhu",
+      "tier": 3
+     },
+     {
+      "cell": 8,
+      "id": "fanbenshao",
+      "tier": 3
+     }
+    ],
+    "money": 15
+   },
+   "line": 100000,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 0,
+     "losses": 3,
+     "nights": 0,
+     "spent": 0
+    },
+    "items": [
+     {
+      "cell": 3,
+      "id": "taotong",
+      "inner": {
+       "id": "chengtuo",
+       "tier": 0
+      },
+      "tier": 0
+     },
+     {
+      "cell": 5,
+      "id": "zhichangzi",
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "madai",
+      "tier": 0
+     },
+     {
+      "cell": 8,
+      "id": "jian",
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "zhangan",
+      "tier": 0
+     },
+     {
+      "cell": 1,
+      "id": "jieqiuluo",
+      "tier": 0
+     }
+    ],
+    "money": 1
+   }
+  }
+ },
+ "pianshi": {
+  "1": {
+   "why": "片石第 2 个口：对面（★起谁都算）的圆块掉进水里，恰在我数声那几拍",
+   "cell": 4,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 2,
+     "nights": 1,
+     "spent": 12
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "taomiluo",
+      "tier": 0
+     },
+     {
+      "cell": 4,
+      "id": "mopan",
+      "inner": {
+       "id": "zhaolingwan",
+       "tier": 0
+      },
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "xuyuhulu",
+      "tier": 0
+     },
+     {
+      "cell": 7,
+      "id": "fupiao",
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "changzuihu",
+      "tier": 0
+     }
+    ],
+    "money": 2
+   },
+   "line": 100000,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 2,
+     "nights": 1,
+     "spent": 12
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "nitong",
+      "tier": 0
+     },
+     {
+      "cell": 2,
+      "id": "nidexie",
+      "tier": 0
+     },
+     {
+      "cell": 3,
+      "id": "gundan",
+      "tier": 0
+     },
+     {
+      "cell": 5,
+      "id": "zhaolingwan",
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "nipen",
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "pazi",
+      "tier": 0
+     },
+     {
+      "cell": 4,
+      "id": "pianshi",
+      "tier": 0
+     }
+    ],
+    "money": 28
+   }
+  }
+ },
+ "shaguo": {
+  "1": {
+   "why": "砂锅第 2 个口：对面盖住它、它肚里又套着东西，揭盖那一下抖",
+   "cell": 8,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 3,
+     "nights": 4,
+     "spent": 1
+    },
+    "items": [
+     {
+      "cell": 2,
+      "id": "zhulan",
+      "tier": 0
+     },
+     {
+      "cell": 3,
+      "id": "ganchen",
+      "tier": 0
+     },
+     {
+      "cell": 5,
+      "id": "damenguo",
+      "tier": 0
+     },
+     {
+      "cell": 8,
+      "id": "shuipiao",
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "dianjiaoshi",
+      "tier": 0
+     }
+    ],
+    "money": 7
+   },
+   "line": 680,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 3,
+     "nights": 4,
+     "spent": 1
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "qiantiao",
+      "tier": 0
+     },
+     {
+      "cell": 2,
+      "id": "quanyanshi",
+      "inner": {
+       "id": "nidexie",
+       "tier": 0
+      },
+      "tier": 0
+     },
+     {
+      "cell": 5,
+      "id": "menhulu",
+      "tier": 0
+     },
+     {
+      "cell": 6,
+      "id": "pochelun",
+      "tier": 0
+     },
+     {
+      "cell": 8,
+      "id": "shaguo",
+      "inner": {
+       "id": "dingzhen",
+       "tier": 0
+      },
+      "tier": 0
+     }
+    ],
+    "money": 3
+   }
+  }
+ }
+}
