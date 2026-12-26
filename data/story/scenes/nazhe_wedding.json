@@ -1,0 +1,93 @@
+{
+  "id": "nazhe_wedding",
+  "title": "上座",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "水口",
+  "cast": [
+    "拿着呢",
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "水口有人家办喜事，请拿着呢坐上座。它扛着石头挤不进门，就在门口坐了，门口那块板往下一沉。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "不去不去，不是我的分量，坐上座不合适。"
+    },
+    {
+      "who": "沾光",
+      "text": "它不坐我坐。你就说我跟它是一块儿来的。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "……你别粘我石头上。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把沾光从石头上剥下",
+      "need": [],
+      "now": [
+        {
+          "help": "拿着呢"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "慢点剥！门框上那块漆是新蹭的。"
+      },
+      "later": []
+    },
+    {
+      "text": "替它进去坐上座",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你坐上去，席面往上翘了。主家赶紧又去请拿着呢。"
+      },
+      "later": []
+    },
+    {
+      "text": "在门口陪它坐",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "坐门口好，谁也看不出我们俩谁是客。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "水口又办喜事，拿着呢又坐在门口。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

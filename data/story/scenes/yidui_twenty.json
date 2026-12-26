@@ -1,0 +1,157 @@
+{
+  "id": "yidui_twenty",
+  "title": "二十比二十",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      3,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "一堆.少一粒"
+    ],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆的摊子没开。它们排成两排，当中空出一道，谁也不挨着谁。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "表决谁去浅浅家住几晚。——{vote:20}。——所以才得有人去。——去了一个，就不会{vote:20}了。"
+    },
+    {
+      "who": "一堆",
+      "text": "那谁去？——表决。——{vote:20}。"
+    },
+    {
+      "who": "一堆",
+      "text": "让它挑。挑中的不许恨我们。——它已经在恨了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "挑最外头那粒",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "duoyili",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "表决！——{vote:20}！——过了！——过的是什么？"
+      },
+      "later": [
+        {
+          "after": "stall:一堆",
+          "until": "run_end",
+          "do": [
+            {
+              "stall": {
+                "who": "一堆",
+                "mod": "free_reroll",
+                "v": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "挑当中那粒",
+      "need": [],
+      "now": [
+        {
+          "flag": "一堆.散了"
+        },
+        {
+          "stall": {
+            "who": "一堆",
+            "mod": "half_size1",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它是真承重。一堆塌了一地，今天散着卖。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "unflag": "一堆.散了"
+            }
+          ],
+          "say": {
+            "who": "一堆",
+            "text": "当中这粒承重。——新来的。——都说自己承重。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "往两排当中一站",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "一堆",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它算一票吗？——它没分量。——弃权。——{vote:20}。"
+      },
+      "later": [
+        {
+          "after": "meet:一堆",
+          "until": "run_end",
+          "do": [
+            {
+              "money": 1
+            }
+          ],
+          "say": {
+            "who": "一堆",
+            "text": "又平了。——去喊它。——它来了。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又排成了两排，看见你，当中自动让出一道。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

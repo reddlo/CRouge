@@ -1,0 +1,107 @@
+{
+  "id": "yidui_rain",
+  "title": "往哪边滚",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "step": 3
+  },
+  "weight": 3,
+  "stage": "天坠到架子顶，稠雨先落了几滴。一堆的板轻轻一歪，它们全停住，谁也不敢先滚。",
+  "bind": {
+    "block": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "方"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "往哪边滚？——往低处。——哪边低？——表决。"
+    },
+    {
+      "who": "一堆",
+      "text": "{vote:20}。——那就不滚。——板说了算。——板没投票。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往低的那头站一站",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "一堆",
+            "mod": "goods",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它站过去了。——它没分量。——那板歪的是什么？"
+      },
+      "later": []
+    },
+    {
+      "text": "把一件方的垫在它们脚下",
+      "need": [
+        {
+          "has": {
+            "tag": "方"
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$block"
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "不歪了。——它垫的。——{vote:21}，谢它。"
+      },
+      "later": []
+    },
+    {
+      "text": "走开，等雨下大",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "雨下大了。它们一粒没动，全是被雨压住的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "雨刚落，一堆又全停住了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

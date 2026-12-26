@@ -1,0 +1,109 @@
+{
+  "id": "daodao_knots",
+  "title": "又多一个结",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "daodao_knots": [
+        ">=",
+        1
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "倒倒的绳比上一局短一截，绳上又多了一个结，打得很死。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "结多了一个。您别数。数了就是您打的。"
+    },
+    {
+      "who": "倒倒",
+      "text": "您赢那晚，我这儿紧了一下。不是说您，是说绳。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "数一数结",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.数过结"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "{knots}个。您数的。我没数。"
+      },
+      "later": []
+    },
+    {
+      "text": "替他解一个",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "sijie",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "解不开。打死的。您帮我捎给掂掂，让它掂一下，别告诉我。"
+      },
+      "later": []
+    },
+    {
+      "text": "站开，不看",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "倒倒",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您不看，我就当没有。这一块，算谢您没看。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒的绳又短了一点。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ]
+}

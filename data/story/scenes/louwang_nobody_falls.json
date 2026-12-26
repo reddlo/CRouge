@@ -1,0 +1,103 @@
+{
+  "id": "louwang_nobody_falls",
+  "title": "没人掉东西",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "今天漏网的兜是空的。它把兜底翻过来晾着，一下一下地摇。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "一晚上没人往下掉东西。我兜都翻过来了，上头是不是出事了？"
+    },
+    {
+      "who": "漏网",
+      "text": "以前天天有东西砸下来，我嫌吵。今天没有，我听了一晚上上头走路。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "故意掉一块下去",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "漏网"
+        },
+        {
+          "flag": "漏网.有东西自己跳下来"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "接住了。……这块是自己跳的吧？"
+      },
+      "later": []
+    },
+    {
+      "text": "帮它把兜翻回来",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "漏网",
+            "mod": "goods",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "翻回来也没东西。兜着空的，我老以为漏了。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到它正上方",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "板没动，什么也没掉下去。漏网又往上看了一会儿。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "漏网的兜又翻过来晾着。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

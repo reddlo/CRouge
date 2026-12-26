@@ -1,0 +1,117 @@
+{
+  "id": "shai_luggage",
+  "title": "行李没打开",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      1,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒两天的杆子上挂满了片。杆头那截泡黑的旧布底下压着一只包，绳子还是原样捆着。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "这包我没拆。拆了就像要住下似的。"
+    },
+    {
+      "who": "晒两天",
+      "text": "我们那边的东西沉，晒场的绳子挂不住，先捆着。"
+    },
+    {
+      "who": "晒两天",
+      "text": "你往低处去？顺路帮我看看，那边水还走不走。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替她去低处看一眼",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "平的？……平的好，平的不用赶。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "帮她把包拆开",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.拆了包"
+        },
+        {
+          "stall": {
+            "who": "晒两天",
+            "mod": "goods",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "拆就拆了。我是说，晒晒也好。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "包又捆上了。风大，怕吹散。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "往包上坐一会儿",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "坐着好，坐着像是在等人来接。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nailed_flat"
+  ]
+}

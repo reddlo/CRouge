@@ -1,0 +1,102 @@
+{
+  "id": "yidui_notice",
+  "title": "暂时没数到",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "一堆",
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆摞出一张薄片，平平地递过来。上面刻着一行字，刻得很费劲，每个字都表决过。",
+  "bind": {
+    "outer": {
+      "pick": "outermost",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "启事。捎给过堂，让它到处说。——不是寻，是暂时没数到。——写清楚，别写丢。"
+    },
+    {
+      "who": "过堂",
+      "text": "一堆让我说：‘暂时没数到。’……这话我说过，是别人让说的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那张启事",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "xunqishi",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它接了。——它识字吗？——它不用识，它捎。"
+      },
+      "later": []
+    },
+    {
+      "text": "把启事上的丢字划掉",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "一堆",
+        "text": "没有丢字。——有。——刚才有。——{vote:21}，从来没有。"
+      },
+      "later": []
+    },
+    {
+      "text": "把启事贴到你架上",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$outer",
+            "key": "tags",
+            "v": "招",
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它替我们贴着。——贴得挺高。——有一粒能看见吗？"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又刻了一张启事，这回少刻了一个字。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

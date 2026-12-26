@@ -1,0 +1,119 @@
+{
+  "id": "liangpian_pair_sale",
+  "title": "两件一个价",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "两片当中那团东西又干了一点。它们面前摆着两件货，拿一根绳拴在一块儿。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "薄的",
+      "text": "两件一个价，不拆。你问它为什么不拆。"
+    },
+    {
+      "who": "厚的",
+      "text": "你跟它说，拆了就不成对了。"
+    },
+    {
+      "who": "薄的",
+      "text": "它说的是我们，还是货？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买下这一对",
+      "need": [
+        {
+          "money": 5
+        },
+        {
+          "free_cell": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -5
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:两片"
+          }
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:两片"
+          }
+        },
+        {
+          "help": "两片"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "它们会挨着挂的。别给分开。"
+      },
+      "later": []
+    },
+    {
+      "text": "只要其中一件",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "两片",
+            "mod": "price",
+            "v": 1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "你跟它说，它要拆。"
+      },
+      "later": []
+    },
+    {
+      "text": "把绳解开",
+      "need": [],
+      "now": [
+        {
+          "flag": "两片.绳解了"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "两件货往两边倒。两片同时往里靠了一点。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "两片面前又是两件拴在一块儿的货。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

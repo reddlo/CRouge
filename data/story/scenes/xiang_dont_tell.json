@@ -1,0 +1,146 @@
+{
+  "id": "xiang_dont_tell",
+  "title": "别说出去",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "好笑"
+  ],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "晒两天",
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很把你叫到晒场最边上，躲在一块破板后头，压得很低。它一开口，整个晒场都停了。",
+  "bind": {
+    "soft": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "软"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我跟你说个事，你别告诉晒两天。"
+    },
+    {
+      "who": "晒两天",
+      "text": "别告诉我什么？"
+    },
+    {
+      "who": "响得很",
+      "text": "没你的事！……我还没说呢。"
+    },
+    {
+      "who": "一堆",
+      "text": "它说什么？——它说别说。——表决听不听。——{vote:40}。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "拿一件软的给它塞上",
+      "need": [
+        {
+          "has": {
+            "tag": "软"
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$soft"
+        },
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "那晚敲了三十一下。垫子没数，我数了。",
+        "aside": "头一回，它的字排得很小。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$soft",
+                "dent": "小声"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "站着，等大家散",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "全场",
+        "text": "回头说什么？",
+        "aside": "没人散。"
+      },
+      "later": [
+        {
+          "after": "in_days:1",
+          "until": "once",
+          "do": [
+            {
+              "flag": "响得很.再叫你"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "敲它一下",
+      "need": [],
+      "now": [
+        {
+          "flag": "今晚.对手全亮"
+        },
+        {
+          "person": {
+            "who": "响得很",
+            "key": "shy",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "今晚{foe}！挂了几件我全看见了！",
+        "aside": "铛。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很看见你，先往四周看了一圈，大家也都看着它。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ],
+  "note": "一堆的 {vote:40} 是全作唯一一次全票，别的场面不许再用。"
+}

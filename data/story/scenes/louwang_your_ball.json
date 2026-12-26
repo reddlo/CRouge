@@ -1,0 +1,128 @@
+{
+  "id": "louwang_your_ball",
+  "title": "那颗是你的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "圆"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "漏网兜底坠得很低，里头躺着几颗圆块，有一颗沾着你那边的板色。",
+  "bind": {
+    "round": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tag": "圆"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "昨晚你那边下来三颗。两颗穿过窟窿走了，这颗大，兜住了。"
+    },
+    {
+      "who": "漏网",
+      "text": "在上头算你的，下来算我捡的。中间那一下算谁的，我还在算。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "花两块把它赎回",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "switch": {
+            "who": "$round",
+            "key": "pct",
+            "v": 10,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "它路上说你那板不平。我没往外传。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它留在兜里",
+      "need": [],
+      "now": [
+        {
+          "help": "漏网"
+        },
+        {
+          "flag": "漏网.留了你的球"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "它自己愿意待？到我这儿的都是路过，往下。它是头一个。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那颗还在。我夜里数了两遍，它没往下钻。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "往窟窿底下看",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "底下黑。有东西往更底下掉，没声。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "漏网兜里又躺着一颗你那边的，它没抬头。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

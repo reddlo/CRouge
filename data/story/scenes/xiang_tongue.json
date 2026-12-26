@@ -1,0 +1,117 @@
+{
+  "id": "xiang_tongue",
+  "title": "在里头撞沿",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "响得很",
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很绕到先押着盆沿边上，磨亮的小坑对着盆底，一点声也不敢出。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我那截铛舌在里头。不赎，就看看。"
+    },
+    {
+      "who": "先押着",
+      "text": "在，你看，在呢。看得见就是没丢。"
+    },
+    {
+      "who": "响得很",
+      "text": "它一下一下地撞沿，我听得见。……全当中都听得见。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替它付利钱",
+      "need": [
+        {
+          "money": 3
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "利钱收了。东西还是先押着。"
+      },
+      "later": [
+        {
+          "after": "stall:响得很",
+          "until": "once",
+          "do": [
+            {
+              "stall": {
+                "who": "响得很",
+                "mod": "first_off",
+                "v": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "敲一下盆沿",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "先押着",
+            "mod": "price",
+            "v": 1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "盆里铛了一声。响得很往后一缩，又凑回来。"
+      },
+      "later": []
+    },
+    {
+      "text": "陪它坐一会儿",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "你坐着不出声。我也试试。……试不了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很又蹲在先押着盆沿边上了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,93 @@
+{
+  "id": "qianqian_small_gift",
+  "title": "别告诉它",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅",
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆立在两块板外头，签朝着这边。浅浅凑到你跟前，压低了，压得不太低。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "这一小颗，你塞进没拆里头。别告诉它原来没有。"
+    },
+    {
+      "who": "浅浅",
+      "text": "里头没东西是什么滋味，我知道。我是说我听说过。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那一小颗",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "xiaoli",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "快，趁它还在。在我这儿它待不住。"
+      },
+      "later": []
+    },
+    {
+      "text": "把这颗搁回浅浅底上",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "搁我这儿？……你看，滚了。它也知道我这儿不行。"
+      },
+      "later": []
+    },
+    {
+      "text": "领浅浅去没拆跟前",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "浅浅来看我？你看看我，别说话。……你也停了一下。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅又凑过来，压低了，压得不太低。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "小礼和掂掂的“有余地”只能成一件（第 6.4 节）。"
+}

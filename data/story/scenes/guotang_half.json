@@ -1,0 +1,100 @@
+{
+  "id": "guotang_half",
+  "title": "前半句",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂拐弯那儿鼓着，一碰就响。它把低的那头朝着你，往外倒了倒，没倒出来。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "卡着的是前半句。后半句早出去了，‘算本户的。’"
+    },
+    {
+      "who": "过堂",
+      "text": "前半句你捎给倒倒。别看，看了我更记得。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给倒倒",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "banjuhua",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "过堂"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "出来了。拐弯那儿空了，空得有点响。"
+      },
+      "later": []
+    },
+    {
+      "text": "使劲把它倒出来看",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "掉出来几个字，过堂又把它吸了回去。"
+      },
+      "later": []
+    },
+    {
+      "text": "不碰它",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "过堂",
+        "text": "好。‘没看法。’这是原话，就这一句。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "daodao_hit"
+  ]
+}

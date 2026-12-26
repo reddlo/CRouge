@@ -1,0 +1,111 @@
+{
+  "id": "yiduzi_forgot",
+  "title": "掉哪儿去了",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      1,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一肚子绷得歪向一边，侧面那片皱绷平了一半。底下那截短绳拖在你必经的地方。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "你踩着我绳了！……没踩？从这儿过的都踩，你凭什么不踩！"
+    },
+    {
+      "who": "一肚子",
+      "text": "我气的那件事，就在这儿！你看！……刚才还在。"
+    },
+    {
+      "who": "一肚子",
+      "text": "反正我记着。别问是什么，问了我就得想，想了就漏。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "踩一下它的绳",
+      "need": [],
+      "now": [
+        {
+          "help": "一肚子"
+        },
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "这才对！这口新鲜，能顶两天。"
+      },
+      "later": []
+    },
+    {
+      "text": "替它找那件事",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你绕着它找了一圈，只找到一截绳头的印子。"
+      },
+      "later": [
+        {
+          "after": "meet:挨个儿",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "绳？从昨天说起。昨天没有绳。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "绕开它的绳走",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "一肚子",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "绕？……绕也行。绕得我……算了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": []
+}

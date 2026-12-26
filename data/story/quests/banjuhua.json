@@ -1,0 +1,59 @@
+{
+  "id": "banjuhua",
+  "no": 33,
+  "name": "卡住的半句话",
+  "from": "过堂",
+  "to": "倒倒",
+  "days": 4,
+  "belly": "宿主接满先噎住，等正对面那件响了再响，响时盖住它一小会儿",
+  "dent": "赊",
+  "switch": [],
+  "accept": [
+    {
+      "who": "过堂",
+      "text": "掉下来的是前半句。你别看，看了我更记得。给倒倒。"
+    }
+  ],
+  "carry": [
+    {
+      "who": "过堂",
+      "text": "拐弯那儿不响了。你那儿响不响？"
+    }
+  ],
+  "deliver": [
+    {
+      "who": "倒倒",
+      "text": "这是……您说是给我的？那就是给我的。……我今天不开了。"
+    }
+  ],
+  "expire": [
+    {
+      "who": "过堂",
+      "text": "没送到。拐弯那儿又响了。"
+    }
+  ],
+  "on_deliver": [
+    {
+      "person": {
+        "who": "倒倒",
+        "key": "closed",
+        "days": 1
+      }
+    },
+    {
+      "switch": {
+        "who": "all",
+        "key": "nails",
+        "v": -1,
+        "span": "run"
+      }
+    }
+  ],
+  "on_expire": [],
+  "pair": [
+    "zhaojiu"
+  ],
+  "clue": [
+    "daodao_hit"
+  ]
+}

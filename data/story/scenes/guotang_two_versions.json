@@ -1,0 +1,101 @@
+{
+  "id": "guotang_two_versions",
+  "title": "两句原话",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂把高的那头凑到你那件装着托付的跟前，像在听里头。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "里头那件要给谁，我知道。收件人昨天说：‘不急。’"
+    },
+    {
+      "who": "过堂",
+      "text": "前天说的是：‘急。’两句都是原话，你挑一句信。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "花一块问哪句新",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘不急’新。新的不一定是真的，我没看法。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它替你捎过去",
+      "need": [],
+      "now": [
+        {
+          "flag": "过堂.捎过一回"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "托付从低的那头滑出来，落回你架上。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它再去问一遍",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "问了。‘别老问。’原话。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

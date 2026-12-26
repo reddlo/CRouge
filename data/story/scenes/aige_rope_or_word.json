@@ -1,0 +1,107 @@
+{
+  "id": "aige_rope_or_word",
+  "title": "绳和话",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "挨个儿杆子最里头那圈底下，掖着一截旧绳，和一张写满了字的小条。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "一肚子那截绳，我欠的。从昨天说起，昨天我又练了一遍对不住。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "绳和话，你捎一样。两样都去，它就没处生气了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "捎那句对不住",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "duibuzhu",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "挨个儿"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "练了好些晚了。你别念，让它头一个听见。"
+      },
+      "later": []
+    },
+    {
+      "text": "捎那截绳",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "zuilitou",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "挨个儿"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "绳到了，什么也不用说。最好。"
+      },
+      "later": []
+    },
+    {
+      "text": "两样都不捎",
+      "need": [],
+      "now": [
+        {
+          "flag": "挨个儿.又压一晚"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "那就再压一晚。串在杆子上，最外头那圈就是你这件。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

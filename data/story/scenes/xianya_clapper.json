@@ -1,0 +1,105 @@
+{
+  "id": "xianya_clapper",
+  "title": "铛舌在里头",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "先押着",
+    "响得很"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很在先押着跟前转圈，一圈一响。先押着底下也闷闷地应一声。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我那截铛舌！你听！它在里头应我！"
+    },
+    {
+      "who": "先押着",
+      "text": "在，你听，在呢。利钱还没想好，先押着。"
+    },
+    {
+      "who": "响得很",
+      "text": "那你快想！……别跟别人说我来过！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替响得很付个利钱",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "两块？行，算它想好了。铛舌还押着。"
+      },
+      "later": []
+    },
+    {
+      "text": "敲先押着的顶",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "先押着",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "铛舌在底下响了，整个当中都听见了。"
+      },
+      "later": []
+    },
+    {
+      "text": "领响得很走开",
+      "need": [],
+      "now": [
+        {
+          "help": "响得很"
+        },
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "走就走！它听见我走了吗！"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

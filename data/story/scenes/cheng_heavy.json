@@ -1,0 +1,128 @@
+{
+  "id": "cheng_heavy",
+  "title": "我这儿出的吧",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier_min": 3
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着看见你架上那件沉档，从坐处欠起来一点，又坐回去，板面一点没动。",
+  "bind": {
+    "heavy": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tier_min": 3
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "你这件沉的哪儿来的？我这儿出得最早，我这儿出的吧。"
+    },
+    {
+      "who": "撑着",
+      "text": "不是我这儿的？那也是从水口漫过去的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让{heavy}在她旁边坐一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$heavy"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "坐得住。跟我一个坐法。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$heavy",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "跟她换一件两格的",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$heavy"
+        },
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": "today",
+            "from": "stall:撑着"
+          }
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "换了。你亏。你别跟人说你亏，说我送的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把它转向晒场那边",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "撑着",
+            "mod": "price",
+            "v": 1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "晒场？晒场能有这个？她那杆子都快晾断了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

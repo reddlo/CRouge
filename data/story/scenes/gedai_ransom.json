@@ -1,0 +1,138 @@
+{
+  "id": "gedai_ransom",
+  "title": "赎一样东西",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "容",
+          "belly": "空"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代看着你那件能装的，从肚里翻出一张条子，字迹换过三种。",
+  "bind": {
+    "big": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tag": "容",
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "你那件肚大，装得下这张。捎给先押着，赎一样东西。"
+    },
+    {
+      "who": "小的",
+      "text": "赎提手。"
+    },
+    {
+      "who": "隔代",
+      "text": "赎一样东西。四天。条子我攒了好多晚。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把条子装进{big}",
+      "need": [],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shutiao",
+            "into": "$big"
+          }
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "放深点。先押着看见条子，会说先押着。"
+      },
+      "later": []
+    },
+    {
+      "text": "替它付一块利钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "flag": "隔代.付过利"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "欠着好，欠着就还是我们家的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{big}押给先押着试试",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$big"
+        },
+        {
+          "money": 4
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "先押着把它扣进盆底，挨着那只提手。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "在，你看，在呢。还你。它俩在底下挨了一夜。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "handles_off"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "dianzi_full_shelf",
+  "title": "挂满了",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      5,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size_min": 1
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "free_cells_max": 0
+  },
+  "weight": 3,
+  "stage": "你架上一格也没空着那天，垫子从当中挪过来半截，看看你的架子，又看看自己背上。",
+  "bind": {
+    "heavy": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "九格，挂满。压在你这头，差多少我晚上报。"
+    },
+    {
+      "who": "垫子",
+      "text": "你不上板的时候，它们压谁？这个没数。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{heavy}给它压一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$heavy"
+        },
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "压着了。背上有数了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$heavy",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "拿一块钱搁它背上",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "一块。四分量。别的没数。"
+      },
+      "later": []
+    },
+    {
+      "text": "照常上板",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "好。今晚报。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "垫子又挪过来半截，看了看，没说话。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "架上一格不空才出：free_cells_max=0。"
+}
