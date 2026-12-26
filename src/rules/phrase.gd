@@ -263,7 +263,7 @@ static func _render(r: Dictionary) -> Dictionary:
 ## 一行还超 22 字时换的短说法。
 const TIGHT := {"板歪向对面时": "歪向对面时", "板歪向我时": "歪向我时", "板没歪向我时": "没歪向我时",
 	"攒进肚里": "攒", "倒出肚里的成": "倒成", "抖肚里那件": "抖一下", "最重一堆": "最重的",
-	"那堆上再落": "那堆再落", "每舀满一格": "每满一格", "舀满第": "满第", "，是圆块": "，圆块",
+	"那堆上再落": "那堆再落", "每舀满一瓢": "每满一瓢", "舀满第": "满第", "，是圆块": "，圆块",
 	"对面那件": "对面", "按再远一段算": "远算一段", "按近一段算": "近算一段", "下一块落我正下方": "下块落我这"}
 
 
@@ -305,7 +305,7 @@ static func _trigger_text(ab: T.Ability) -> String:
 	_terms_of(tr)
 	var cn: String = tr.get("card", tr.get("cn", ab.on))
 	if cn.contains("{nth}"):
-		cn = cn.replace("舀满第{nth}格", "每舀满一格") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
+		cn = cn.replace("舀满第{nth}瓢", "每舀满一瓢") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
 	elif ab.nth > 0:                            # 没有 {nth} 的（每次涨水）：写成「第五次涨水」
 		var nth := "第%s次" % CN_ORD[mini(ab.nth, 10)]
 		cn = nth + cn.substr(2) if cn.begins_with("每次") else nth + cn

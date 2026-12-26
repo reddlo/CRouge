@@ -14,7 +14,7 @@ const WORDS := {
 	"tag": "算有|沿|尖|长|招|容|滑", "copy": "照|学", "pour": "灌|浇|倒给|分", "drain": "抽|吸", "goo": "糊",
 	"lid": "盖", "open": "敞|撬|开", "wipe": "抹|擦", "cut": "断|洒", "rush": "抢|多舀", "arm_up": "臂|算|远|垫",
 	"arm_down": "臂|算|近|垫", "tide": "水面|涨|压", "roll_out": "挪|滚|外", "roll_clock": "滚", "stack_on": "摞|高",
-	"mortar": "钉|灰", "fish": "捞", "gas_drift": "吹", "hurry": "催", "deepen": "舀|格|深", "prop": "沾水|多压|撑",
+	"mortar": "钉|灰", "fish": "捞", "gas_drift": "吹", "hurry": "催", "deepen": "舀|瓢|深", "prop": "沾水|多压|撑",
 	"seat": "座|落", "pin": "按", "weaken": "轻", "carry": "捎|搬|背|运", "hand": "递|收|给", "puff": "气|吐",
 	"lend": "借|债", "shake": "抖|晃|摇"}
 
