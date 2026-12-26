@@ -1,0 +1,135 @@
+class_name BattleDippers
+extends RefCounted
+## 吊耳跟板转，斗靠重力悬垂。洒水绕销翻身，归属牌和刻字分别变换。
+
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Frame := preload("res://src/view/battle/battle_frame.gd")
+
+static func draw(c: Control, f: Frame) -> void:
+	for side: int in 2:
+		var dir := Frame.sign_side(side)
+		var pos := f.bucket(side)
+		var need := f.game.need[side]
+		var amount := f.game.bucket_at(side,f.tick)
+		var wet: bool = f.state.wet == side
+		var time := f.age("离") if int(f.previous("离").get("o",-1)) == side else INF
+		var broken := f.age("断") if int(f.previous("断").get("o",-1)) == side else INF
+		var spill := clampf(time / 0.56,0,1)
+		var back := clampf(broken / 0.36,0,1)
+		var turn := (smoothstep(0.0,0.38,spill) - smoothstep(0.55,1.0,spill)) * 1.95
+		turn += sin(PI * back) * 0.52
+		var count: bool = f.kind in ["声","抢"] and int(f.event.o) == side
+		var stroke := _effort(f,side,wet,count)
+		pos.y += stroke * 12.0 * f.power
+		var rot := dir * (turn + stroke * 0.12) * f.power
+		var swing := pos + Vector2(-dir*38.0*turn, 16*turn)
+		_support(c, side, pos, swing, turn*f.power)
+		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1)
+		if wet:
+			_scoop(c, f, dir, pos, amount/need, stroke)
+		if spill < 1 or back < 1:
+			_spill(c, f, dir, swing, spill if spill < 1 else back, spill < 1)
+		if count:
+			_count(c, f, side)
+
+static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
+	var effort := 0.0
+	if count:
+		effort = -sin(f.phase*PI) * 1.28 + sin(f.phase*PI*2)*0.35
+	elif wet:
+		var beat := f.game.bucket_at(side, f.tick)
+		effort = smoothstep(0.24, 0.92, fposmod(beat,1.0))
+	var previous := f.previous("减")
+	if f.age("减") < 0.34 and previous.x.how in ["滚","推","裂","敲"] and int(previous.o[0]) == side:
+		effort -= sin(PI*f.age("减")/0.34)*1.7
+	return effort
+
+static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: float) -> void:
+	var mirror := -Frame.sign_side(side)
+	var hanger := pos - Vector2(0,turn*19)
+	c.draw_set_transform(hanger,0,Vector2(mirror,1))
+	Cut.poly(c,[-111,7,-68,-56,-14,-85,41,-77,108,-22,152,-4,173,12,146,48,116,31,
+		86,-6,29,-53,-9,-62,-60,-32,-89,10])
+	Cut.poly(c,[-77,-62,-54,-96,46,-92,72,-40,-62,-35],Cut.team(side))
+	c.draw_set_transform(Vector2.ZERO)
+	if turn > 0.0:
+		c.draw_line(hanger+Vector2(61*mirror,-31),swing,Cut.INK,16)
+	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
+
+static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int) -> void:
+	var mirror := -Frame.sign_side(side)
+	c.draw_set_transform(p,rot,Vector2(mirror,1))
+	Cut.poly(c,[-129,-4,-97,-11,-53,-6,115,-9,130,1,123,29,114,34,103,169,89,190,
+		-64,192,-94,171,-106,125,-119,27,-136,21])
+	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
+	Cut.poly(c,[-122,20,-102,18,-86,136,-94,138,-106,112],Cut.team(side))
+	if level > 0.0:
+		_fill(c,level/need)
+	var h := 153.0 / need
+	for i: int in range(1,need+1):
+		var y := 168-i*h
+		Cut.poly(c,[26,y,112,y-2,108,y+5,27,y+6])
+		if i == strike:
+			Cut.poly(c,[-32,y-2,133,y-3,119,y+h-3,49,y+h,41,y+10,-33,y+8],Cut.ORANGE)
+		else:
+			Cut.poly(c,[53,y+1,103,y,103,y+5,52,y+7],Cut.PAPER)
+		var at := p + Vector2(mirror*76,y+h/2+3).rotated(rot)
+		c.draw_set_transform(at,rot)
+		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),
+			Cut.INK if i == strike else Cut.PAPER,true)
+		c.draw_set_transform(p,rot,Vector2(mirror,1))
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _fill(c: Control, ratio: float) -> void:
+	var y := clampf(168 - 153*ratio, 15, 167.9)
+	var left := -98 + (y-15)*0.126 if y <= 93 else -88+(y-93)*0.222
+	left = -74 + (y-156)*1.67 if y > 156 else left
+	var right := 50 - (y-15)*0.052
+	var points := [left,y,right,y,42,168,-54,169]
+	if y < 156:
+		points.append_array([-74,156])
+	if y < 93:
+		points.append_array([-88,93])
+	Cut.poly(c,points,Cut.WATER)
+	if y < 149:
+		Cut.cut(c,Vector2(left+4,y+11),Vector2(right-30,y+6),7,Cut.PAPER)
+		Cut.poly(c,[left,y,right,y,right-1,y+5,left+1,y+6],Cut.INK)
+
+static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, stroke: float) -> void:
+	var water := f.sea-pos.y
+	var top := 164.0-153.0*level
+	var h := clampf((1.0 + f.power*stroke*0.22),0.82,1.22)
+	c.draw_set_transform(pos,0,Vector2(-dir,1))
+	Cut.poly(c,[-169,water+21,-162,water-35,-172,54*h,-148,73*h,-137,-26*h,-116,-45*h,
+		-91,-13*h,-71,14,-54,top+7,-79,top+11,-93,28,-117,9,-123,73,-110,water-17,-84,water+8],Cut.WATER)
+	Cut.poly(c,[-168,35,-175,-29*h,-155,-9,-154,33,-163,26],Cut.WATER)
+	Cut.poly(c,[-104,-51*h,-101,-85*h,-80,-68*h,-84,-44*h],Cut.WATER)
+	Cut.poly(c,[-70,-22*h,-43,-40*h,-55,-17*h,-72,-10*h],Cut.WATER)
+	Cut.cut(c,Vector2(-146,7),Vector2(-136,63),8)
+	Cut.cut(c,Vector2(-108,-21),Vector2(-77,26),7)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
+	var q := sin(u*PI)
+	var width := (32 if all else 17)*maxf(q,0.02)
+	var origin := p + Vector2(dir*54,50)
+	var dest := Vector2(p.x+dir*minf(150,90+u*71), f.sea+12)
+	for j: int in 2:
+		var start := origin + Vector2(-dir*24*j, 34*j)
+		var knee := start + Vector2(dir*(70-18*j),24 + 37*u)
+		var tip := dest + Vector2(-dir*37*j,0)
+		var h := lerpf(knee.y,tip.y,0.46)
+		var path := PackedVector2Array([start,knee,Vector2(tip.x-dir*8,h),tip])
+		c.draw_polyline(path,Cut.WATER,width)
+		Cut.cut(c,knee,Vector2(tip.x-dir*6,h),5*q)
+		Cut.poly(c,[tip.x-32*q,tip.y,tip.x-48*q,tip.y-47*q,tip.x,tip.y-22*q,
+			tip.x+49*q,tip.y-57*q,tip.x+23*q,tip.y],Cut.WATER)
+
+static func _count(c: Control, f: Frame, side: int) -> void:
+	var n := int(f.state.called)
+	var label: String = ["","一","二","三","四","五"][n] if n >= 1 and n <= 5 else str(n)
+	if f.kind == "抢":
+		label = "抢"
+	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
+	Cut.slab(c,Rect2(at-Vector2(84,52),Vector2(168,104)), Cut.team(side))
+	Cut.text(c,label,Rect2(at-Vector2(80,55),Vector2(160,110)),Cut.px(70),Cut.PAPER,true)
