@@ -1,0 +1,39 @@
+<svg data-open="512 969" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="tengqiu" data-name="藤球" data-slots="2" data-hook="459 93" data-mouth="491 251" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="1" data-width="68">
+<g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
+<path fill="#FFFCF3" fill-rule="evenodd" d="M303.2 434.7L367 631.3L500.5 699.8L631 651.5L694.5 545.9L666.8 392.6L521.6 311.2L378.6 344.1Z" data-cavity="paper"/>
+</g>
+<g id="water" inkscape:groupmode="layer" inkscape:label="water">
+<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M303.2 434.7L367 631.3L500.5 699.8L631 651.5L694.5 545.9L666.8 392.6L521.6 311.2L378.6 344.1Z" />
+</clipPath></defs><g clip-path="url(#level)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 529h1040v1100h-1040Z" />
+</g>
+</g>
+<g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
+<path fill="#181926" fill-rule="evenodd" d="M67 410Q143 64 487 47Q845 32 966 405L941 658Q764 1016 408 950Q95 888 53 591ZM139 439Q238 103 541 125Q908 190 875 544Q845 885 483 883Q123 834 139 439Z" />
+<path fill="#181926" fill-rule="evenodd" d="M225 137L291 87Q801 251 897 692L849 771Q758 290 225 137ZM139 718Q679 741 761 148L841 224Q736 843 193 795Z" />
+<g transform="translate(512 848) rotate(0) scale(0.95)" >
+<path fill="#181926" fill-rule="evenodd" d="M-68 -18L-61 -56L-28 -76L13 -79Q78 -66 70 8L46 49L1 65L-41 53L-63 26Z" />
+</g>
+<path fill="#181926" fill-rule="evenodd" d="M311 679L352.6 700.4L371.1 688.9L396.1 718.9L396.2 722.8L496 774L677 707L766 559L728 349L532 239L341 283L227 420ZM303.2 434.7L367 631.3L500.5 699.8L631 651.5L694.5 545.9L666.8 392.6L521.6 311.2L378.6 344.1Z" data-wall="shell" data-intact="M227 420L311 679L496 774L677 707L766 559L728 349L532 239L341 283Z"/>
+</g>
+<g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
+<g transform="translate(338 123) rotate(-14) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L66.8 -8L104.9 -5L159 0L66.8 8Z" data-knife="16"/>
+</g>
+<g transform="translate(421 115) rotate(-7) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L35.3 -4L55.4 -2.5L84 0L35.3 4Z" data-knife="8"/>
+</g>
+
+</g>
+<g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
+<g transform="translate(491 253) rotate(0) scale(0.88)" >
+<path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
+</g>
+<path fill="#594469" fill-rule="evenodd" d="M71 402L933 565L932 632L77 474Z" />
+<path fill="#748249" fill-rule="evenodd" d="M324 95L407 53Q146 585 615 943L513 969Q119 680 324 95Z" />
+</g>
+<g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
+<path fill="#594469" fill-rule="evenodd" d="M351.14 700.9313513513514l18 -13l14 20l-14 -10Z" />
+</g>
+</svg>

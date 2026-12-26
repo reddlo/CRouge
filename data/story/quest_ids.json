@@ -1,0 +1,342 @@
+{
+ "about": "托付编号对照。id 以剧情这份（data/story/quests/<id>.json）为准；功能系统线把 data/systems/quests.json 的 id 改成 story_id。在肚里的效果以 data/systems/quests.json 为准，剧情这份已删掉 belly 一栏。",
+ "differ": 17,
+ "rows": [
+  {
+   "no": 1,
+   "name": "一包长钉",
+   "story_id": "changding",
+   "systems_id": "changding",
+   "same": true
+  },
+  {
+   "no": 2,
+   "name": "第四声",
+   "story_id": "disisheng",
+   "systems_id": "disisheng",
+   "same": true
+  },
+  {
+   "no": 3,
+   "name": "一截绳头",
+   "story_id": "shengtou",
+   "systems_id": "shengtou",
+   "same": true
+  },
+  {
+   "no": 4,
+   "name": "一张垫背",
+   "story_id": "dianbei",
+   "systems_id": "dianbei",
+   "same": true
+  },
+  {
+   "no": 5,
+   "name": "一张“满”",
+   "story_id": "man",
+   "systems_id": "man",
+   "same": true
+  },
+  {
+   "no": 6,
+   "name": "一碗隔夜雨",
+   "story_id": "geyeyu",
+   "systems_id": "geyeyu",
+   "same": true
+  },
+  {
+   "no": 7,
+   "name": "半块旧门槛",
+   "story_id": "menkan",
+   "systems_id": "menkanban",
+   "same": false
+  },
+  {
+   "no": 8,
+   "name": "多出来的一粒",
+   "story_id": "duoyili",
+   "systems_id": "duoyili",
+   "same": true
+  },
+  {
+   "no": 9,
+   "name": "十八粒的口袋",
+   "story_id": "shibali",
+   "systems_id": "shibali",
+   "same": true
+  },
+  {
+   "no": 10,
+   "name": "寻一粒的启事",
+   "story_id": "xunqishi",
+   "systems_id": "xunyili",
+   "same": false
+  },
+  {
+   "no": 11,
+   "name": "冒名的一粒",
+   "story_id": "maoming",
+   "systems_id": "maoming",
+   "same": true
+  },
+  {
+   "no": 12,
+   "name": "老三的盖子",
+   "story_id": "laosangai",
+   "systems_id": "laosangai",
+   "same": true
+  },
+  {
+   "no": 13,
+   "name": "一句“都好”",
+   "story_id": "douhao",
+   "systems_id": "douhao",
+   "same": true
+  },
+  {
+   "no": 14,
+   "name": "一张尺寸",
+   "story_id": "chicun",
+   "systems_id": "chicun",
+   "same": true
+  },
+  {
+   "no": 15,
+   "name": "一罐回礼",
+   "story_id": "huili",
+   "systems_id": "huili",
+   "same": true
+  },
+  {
+   "no": 16,
+   "name": "一块占座的布",
+   "story_id": "zhanzuo",
+   "systems_id": "zhanzuobu",
+   "same": false
+  },
+  {
+   "no": 17,
+   "name": "一张催条",
+   "story_id": "cuitiao",
+   "systems_id": "cuitiao",
+   "same": true
+  },
+  {
+   "no": 18,
+   "name": "别人的石头",
+   "story_id": "shitou",
+   "systems_id": "bierenshitou",
+   "same": false
+  },
+  {
+   "no": 19,
+   "name": "薄的那包",
+   "story_id": "baode",
+   "systems_id": "baodebao",
+   "same": false
+  },
+  {
+   "no": 20,
+   "name": "厚的那包",
+   "story_id": "houde",
+   "systems_id": "houdebao",
+   "same": false
+  },
+  {
+   "no": 21,
+   "name": "一张“有余地”",
+   "story_id": "youyudi",
+   "systems_id": "youyudi",
+   "same": true
+  },
+  {
+   "no": 22,
+   "name": "一样小礼",
+   "story_id": "xiaoli",
+   "systems_id": "xiaoli",
+   "same": true
+  },
+  {
+   "no": 23,
+   "name": "糊了的签",
+   "story_id": "huleqian",
+   "systems_id": "hulesign",
+   "same": false
+  },
+  {
+   "no": 24,
+   "name": "一口旧气",
+   "story_id": "jiuqi",
+   "systems_id": "jiuqi",
+   "same": true
+  },
+  {
+   "no": 25,
+   "name": "一句“对不住”",
+   "story_id": "duibuzhu",
+   "systems_id": "duibuzhu",
+   "same": true
+  },
+  {
+   "no": 26,
+   "name": "一截铛舌",
+   "story_id": "dangshe",
+   "systems_id": "dangshe",
+   "same": true
+  },
+  {
+   "no": 27,
+   "name": "小声的一句",
+   "story_id": "xiaosheng",
+   "systems_id": "xiaoshengyiju",
+   "same": false
+  },
+  {
+   "no": 28,
+   "name": "最里头那截绳",
+   "story_id": "zuilitou",
+   "systems_id": "zuilitoucheng",
+   "same": false
+  },
+  {
+   "no": 29,
+   "name": "浅浅的还账",
+   "story_id": "huanzhang",
+   "systems_id": "huanzhang",
+   "same": true
+  },
+  {
+   "no": 30,
+   "name": "五个新圈",
+   "story_id": "xinquan",
+   "systems_id": "wugexinquan",
+   "same": false
+  },
+  {
+   "no": 31,
+   "name": "会自己走的一团",
+   "story_id": "zizou",
+   "systems_id": "zizouyituan",
+   "same": false
+  },
+  {
+   "no": 32,
+   "name": "一张赎条",
+   "story_id": "shutiao",
+   "systems_id": "shutiao",
+   "same": true
+  },
+  {
+   "no": 33,
+   "name": "卡住的半句话",
+   "story_id": "banjuhua",
+   "systems_id": "banjuhua",
+   "same": true
+  },
+  {
+   "no": 34,
+   "name": "一句“照旧”",
+   "story_id": "zhaojiu",
+   "systems_id": "zhaojiu",
+   "same": true
+  },
+  {
+   "no": 35,
+   "name": "一层清水",
+   "story_id": "qingshui",
+   "systems_id": "qingshui",
+   "same": true
+  },
+  {
+   "no": 36,
+   "name": "一层底泥",
+   "story_id": "dini",
+   "systems_id": "dini",
+   "same": true
+  },
+  {
+   "no": 37,
+   "name": "一对脚窝",
+   "story_id": "jiaowo",
+   "systems_id": "jiaowo",
+   "same": true
+  },
+  {
+   "no": 38,
+   "name": "一份贺礼",
+   "story_id": "heli",
+   "systems_id": "heli",
+   "same": true
+  },
+  {
+   "no": 39,
+   "name": "“与本户无关”",
+   "story_id": "wuguan",
+   "systems_id": "yubenhu",
+   "same": false
+  },
+  {
+   "no": 40,
+   "name": "一盆剩饭",
+   "story_id": "shengfan",
+   "systems_id": "shengfan",
+   "same": true
+  },
+  {
+   "no": 41,
+   "name": "一层刮下来的胶",
+   "story_id": "guajiao",
+   "systems_id": "guajiao",
+   "same": true
+  },
+  {
+   "no": 42,
+   "name": "一洼照得见人的水",
+   "story_id": "zhaoshui",
+   "systems_id": "yiwashui",
+   "same": false
+  },
+  {
+   "no": 43,
+   "name": "一个打死的结",
+   "story_id": "sijie",
+   "systems_id": "dasijie",
+   "same": false
+  },
+  {
+   "no": 44,
+   "name": "没捎完的一件",
+   "story_id": "meishaowan",
+   "systems_id": "meishaowan",
+   "same": true
+  },
+  {
+   "no": 45,
+   "name": "一根拴绳",
+   "story_id": "shuansheng",
+   "systems_id": "shuansheng",
+   "same": true
+  },
+  {
+   "no": 46,
+   "name": "小的那个",
+   "story_id": "xiaode",
+   "systems_id": "xiaodenage",
+   "same": false
+  },
+  {
+   "no": 47,
+   "name": "一勺添头",
+   "story_id": "tiantou",
+   "systems_id": "yishaotiantou",
+   "same": false
+  },
+  {
+   "no": 48,
+   "name": "一夜没用掉的觉",
+   "story_id": "yiyejiao",
+   "systems_id": "yiyejue",
+   "same": false
+  }
+ ]
+}

@@ -5,7 +5,6 @@
   "from": "撑着",
   "to": "挨个儿",
   "days": 2,
-  "belly": "宿主每响一次，外侧邻居的下一块重一圈",
   "dent": "添头",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "zuilitou"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 30 件（id wugexinquan）的 fx 和 text 作准"
 }
