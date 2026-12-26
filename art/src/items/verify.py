@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 from parts import HERE
 from PIL import Image, ImageChops
-from press import B, K, LAYERS, P, U, V, raster, silhouette
+from press import P, silhouette
 import check
 from pack import OUT, images
 
@@ -62,9 +62,10 @@ def check_mask(folder, stats, tier):
         a = mask.getchannel("A")
         top, bottom = stats["belly"][tier]
         require([top, bottom] == list(a.getbbox()[1::2]), folder, "肚子上下沿错误")
-        require(bottom - top >= 12, folder, f"{tier} 档缩小后看不见水位")
+        # 本线回归下限，按 720p 至少留八行给水位。实心像素另算，防止只剩窄缝。
+        require(bottom - top >= 24, folder, f"{tier} 档缩小后看不见水位")
         solid = a.point(lambda x: 255 if x == 255 else 0)
-        require(check.area(solid) > 128, folder, f"{tier} 档水腔太小")
+        require(check.area(solid) >= 432, folder, f"{tier} 档水腔太小")
         base = Image.new("RGBA", mask.size, P)
         diff = ImageChops.difference(dry, base)
         for band in diff.split():

@@ -2,7 +2,6 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import sys
 
 from parts import HERE, save_plate
 from carve import draw, register
@@ -27,6 +26,7 @@ def parallel(fn, vals):
 def checks(keys, selected):
     if check.check(HERE):
         raise ValueError("母版检查未通过")
+    sheets.verify(keys)
     parallel(verify.verify_key, selected)
     verify.collisions(keys)
     print("源与成品逐像素一致，四档结构、开口、吊点、遮罩通过", len(selected), "件")
