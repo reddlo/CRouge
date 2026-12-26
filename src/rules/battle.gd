@@ -23,7 +23,7 @@ static func run(me: Dictionary, foe: Dictionary, opts: Dictionary) -> Dictionary
 		b.release()
 		return {"winner": -1, "reason": "", "ticks": 0, "pressure": [0, 0], "log": [], "error": err}
 	b.run_all()
-	var result := {"winner": b.winner, "reason": b.reason, "ticks": b.t,
+	var result := {"winner": b.winner, "reason": b.reason, "ticks": b.t, "calls_need": [b.need[0], b.need[1]],
 		"pressure": [b.board.pressure(0), b.board.pressure(1)], "log": b.events}
 	b.release()
 	return result

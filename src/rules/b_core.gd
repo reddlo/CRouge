@@ -38,6 +38,7 @@ func opening() -> void:
 			var x := {"cells": 0 if uu.is_plank else uu.c.cells}
 			if uu.is_plank:
 				x["seg"] = uu.segs[0] + 1
+				x["name"] = uu.c.name                 # 板材不在物品表里，名字跟着日志走
 			add_ev("开场", uu.ref, -1, uu.c.id, uu.c.tier, 0, 0, null, x)
 			note_water(uu)
 	for side in 2:
