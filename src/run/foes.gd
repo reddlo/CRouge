@@ -129,15 +129,39 @@ static func my_side(state: Dictionary) -> Dictionary:
 		if h.get("inner") is Dictionary:
 			u["inner"] = {"id": h["inner"]["id"], "tier": int(h["inner"]["tier"])}
 		var sw: Dictionary = {}
-		if str(h.get("quest", "")) != "":
-			sw = RunQuests.switches(str(h["quest"]), int(h.get("quest_nights", 0)))
+		if str(h.get("quest", "")) != "" and str(h["quest"]) != "qiantiao_iou":
+			sw = RunQuests.switches(str(h["quest"]), int(h.get("quest_nights", 0)), bool(h.get("quest_double", false)))
+		for w in state.get("switches", []):
+			if typeof(w["who"]) == TYPE_INT and int(w["who"]) == int(h["uid"]):
+				_merge_sw(sw, {str(w["key"]): w["v"]})
 		for d in h.get("dents", []):
 			_merge_sw(sw, RunDents.switches(str(d)))
 		_apply_sw(u, sw)
 		items.append(u)
 	var side := {"cells": RunRules.shelf_cells(state), "money": int(state["money"]), "arms": RunRules.arms(state),
 		"calls_need": int(RunData.rules()["calls_need"]), "ctx": ctx(state), "items": items, "planks": engine_planks(state["planks"])}
+	_side_switches(state, side, "me")
 	return side
+
+
+## 拨一边的开关（02 第 19 节）：calls_need、arms、money；物品上的给 all 时人人都加。
+static func _side_switches(state: Dictionary, side: Dictionary, who: String) -> void:
+	for w in state.get("switches", []):
+		if typeof(w["who"]) == TYPE_INT or not [who, "all"].has(str(w["who"])):
+			continue
+		var k := str(w["key"])
+		match k:
+			"calls_need":
+				side["calls_need"] = int(w["v"])
+			"arms":
+				side["arms"] = w["v"]
+			"money":
+				side["money"] = maxi(0, int(side["money"]) + int(w["v"]))
+			"call_ticks", "nails":
+				pass
+			_:
+				for u in side["items"]:
+					_apply_sw(u, {k: w["v"]})
 
 
 static func _merge_sw(into: Dictionary, sw: Dictionary) -> void:
@@ -175,18 +199,48 @@ static func foe_side(state: Dictionary, foe: Dictionary) -> Dictionary:
 	for u in foe["items"]:
 		items.append(u.duplicate(true))
 	var by_day: Array = RunData.rules()["cells_by_day"]
-	return {"cells": int(by_day[day - 1]), "money": 3 + day / 2, "arms": RunData.rules()["arms"].duplicate(),
+	var fs := {"cells": int(by_day[day - 1]), "money": 3 + day / 2, "arms": RunData.rules()["arms"].duplicate(),
 		"calls_need": int(RunData.rules()["calls_need"]), "ctx": {"nights": mini(day - 1, 4), "losses": (day - 1) / 4,
 		"delivered": mini((day - 1) / 2, 3), "spent": mini(8 + day, 16)}, "items": items, "planks": foe.get("planks", [])}
+	_side_switches(state, fs, "foe")
+	return fs
 
 
 static func opts(state: Dictionary, night: bool) -> Dictionary:
 	var day := int(state["day"])
 	var nails := 0
+	var extra := 0
+	var ticks := int(RunData.rules()["call_ticks"])
+	for w in state.get("switches", []):
+		if str(w["who"]) == "all" or str(w["who"]) == "me":
+			if str(w["key"]) == "nails":
+				extra += int(w["v"])
+			elif str(w["key"]) == "call_ticks":
+				ticks = int(w["v"])
 	if night and day == int(RunEconomy.e("days")):
-		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + RunRules.rank_v(state, "nails_plus"))
-	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails,
-		"call_ticks": int(state.get("call_ticks", RunData.rules()["call_ticks"])), "log": true}
+		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + extra + RunRules.rank_v(state, "nails_plus"))
+	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "call_ticks": ticks, "log": true}
+
+
+## foe 动词：今晚的对手换成这位。who:<居民名> 用他的预制阵容；old:<往局编号> 用那一局那一晚的架子。
+static func override(state: Dictionary, spec: String) -> void:
+	var day := int(state["day"])
+	if spec.begins_with("old:") or spec == "old":
+		var id := spec.trim_prefix("old:")
+		for p in state.get("past", []):
+			if id == "" or id == "old" or str(p.get("id", "")) == id or str(p.get("run", "")) == id:
+				var lineup: Dictionary = p.get("by_day", {}).get(str(day), p.get("by_day", {}).get(str(p.get("by_day", {}).keys().back() if not p.get("by_day", {}).is_empty() else ""), {}))
+				if not lineup.is_empty():
+					state["tonight"] = {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
+						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
+				return
+		return
+	var name := spec.trim_prefix("who:")
+	var t := tonight(state)
+	if day != int(RunEconomy.e("days")):
+		t["name"] = name
+		t["origin"] = "住户"
+	state["tonight"] = t
 
 
 ## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。

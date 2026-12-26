@@ -51,6 +51,8 @@ class Battle(PlankOps, WaterOps):
         self.setups = (me, foe)
         self.need = [me.get("calls_need", rules.calls_need), foe.get("calls_need", rules.calls_need)]
         self.call_ticks = call_ticks or rules.call_ticks
+        # 一边阵容里写了 call_ticks 就盖过整场的，只管这边沾水时数得多快（§19）
+        self.side_ticks = [me.get("call_ticks") or self.call_ticks, foe.get("call_ticks") or self.call_ticks]
         self.t = 0
         self.next_due = LONG                   # 最早到点的状态是哪一拍
         self.rained = 0                        # 雨已经算到第几拍
@@ -69,6 +71,7 @@ class Battle(PlankOps, WaterOps):
         self.winner, self.reason = None, ""
         self.last_press = (0, 0)
         self.borrowed = False                  # 正在替别人做（套着的、照做的）
+        self.flips = 0
         # 排队次序：最里一格小的先；同一格先手方先（§2.2）
         both = self.units[0] + self.units[1]
         self.order = [sorted(both + self.planks[0] + self.planks[1], key=lambda u: order_key(u, f)) for f in (0, 1)]
@@ -230,6 +233,8 @@ class Battle(PlankOps, WaterOps):
             self.tilt_run = self.tilt_run + 1 if now else 0
             return
         self.posture = now
+        if self.t > 0:
+            self.flips += 1                    # 这一场姿态变过几回，开场那次不算
         self.tilt_run = 1 if now else 0
         i = self.log.add(self.t, "姿态", "板", n=now, me=POSTURE_NAMES[now], diff=diff)
         self.system_chain([Ev("tilt", -1, now, id=i)])
@@ -266,7 +271,7 @@ class Battle(PlankOps, WaterOps):
         if side < 0 or self.t <= self.rules.count_from:
             return
         self.streak += 1
-        if self.streak // self.call_ticks > self.called:
+        if self.streak // self.side_ticks[side] > self.called:
             self.called += 1                    # 一拍最多喊一声
             self.calls_log.append((self.t, side, self.called))
             i = self.log.add(self.t, "声", "垫子", o=str(side), n=self.called)
@@ -457,7 +462,7 @@ class Battle(PlankOps, WaterOps):
         if self.touching != side or self.streak <= 0:
             return self.miss(u, "没在数")
         self.streak = max(0, self.streak - ticks)
-        self.called = min(self.called, self.streak // self.call_ticks)
+        self.called = min(self.called, self.streak // self.side_ticks[side])
         self.note("断", u, str(side), ticks, left=self.streak)
         return None
 

@@ -43,15 +43,15 @@ const TRIGGERS := {
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
 	"has_stash", "dumped", "water_half", "before_rise", "ev_opp", "ev_own", "ev_round",
-	"seg_tip", "opp_heavier"]
+	"seg_tip", "opp_heavier", "front_stuck", "tall"]
 
 const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", "nail", "crack",
 	"gather", "swap", "prick", "rollall", "stash", "swallow", "dump", "again", "boost_next",
 	"boost_all", "speed", "tag", "copy", "pour", "drain", "goo", "lid", "open", "wipe", "cut",
-	"rush", "arm_up", "arm_down", "tide"]
+	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar"]
 
 const ITEM_TARGETS: Array[String] = ["self", "out", "in", "sides", "outs", "outs3", "ins",
-	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer"]
+	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
 
 
 static func tag_bits(text: String) -> int:
@@ -159,6 +159,8 @@ class Unit:
 	var warned: bool = false
 	var starts: int
 	var mark: int = 0         # 同链记号
+	var tower: bool = false   # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
+	var goo_keeper: Unit = null   # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
 
 	func rate(cap_rate: int) -> int:
 		if lid_until:

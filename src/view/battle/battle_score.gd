@@ -80,17 +80,14 @@ static func validate(book: Array, source: String) -> String:
 		if not book[i] is Dictionary:
 			return label + "不是事件"
 		var e: Dictionary = book[i]
-		for key: String in ["i","t","k","s","c","o","n","ch","lv"]:
-			if not e.has(key):
-				return label + "缺 " + key
+		var problem := _fields(e)
+		if problem:
+			return label + problem
 		if int(e.i) != i or int(e.t) < previous or int(e.c) >= i or int(e.c) < -1:
 			return label + "序号、时间或因果顺序错误"
 		previous = int(e.t)
-		if e.k not in KINDS:
-			return label + "未知事件 " + str(e.k)
-		for key: String in REQUIRED.get(e.k, []):
-			if not e.get("x", {}).has(key):
-				return label + str(e.k) + " 缺 x." + key
+		if e.k == "完" and i+1 < book.size():
+			return label + "完之后还有日志"
 		if e.k in ["落","移","减","变","钉","粘","挡"]:
 			if not pile_ok(str(e.o)) or int(e.n) < 0:
 				return label + "块堆或分量错误"
@@ -107,6 +104,46 @@ static func validate(book: Array, source: String) -> String:
 						return label + "目标块堆错误"
 					weights[dest] = int(weights.get(dest, 0)) + int(e.n)
 	return "" if book.back().k == "完" else source + " 缺结束事件"
+
+static func _integer(value: Variant) -> bool:
+	return value is int or (value is float and is_finite(value) and value == floor(value))
+
+static func _fields(e: Dictionary) -> String:
+	for key: String in ["i","t","c","n","ch","lv"]:
+		if not _integer(e.get(key)):
+			return key + " 应为整数"
+	for key: String in ["k","s","o"]:
+		if not e.get(key) is String:
+			return key + " 应为字符串"
+	if not e.k in KINDS:
+		return "未知事件 " + str(e.k)
+	if e.has("d") and not _integer(e.d):
+		return "压力差应为整数"
+	if not e.get("x",{}) is Dictionary:
+		return "x 应为对象"
+	var x: Dictionary = e.get("x",{})
+	for key: String in REQUIRED.get(e.k,[]):
+		if not x.has(key):
+			return str(e.k)+" 缺 x."+key
+		if key in ["how","was","to","why"]:
+			if not x[key] is String:
+				return "x."+key+" 应为字符串"
+		elif not _integer(x[key]):
+			return "x."+key+" 应为整数"
+	if e.k == "开场" and (not slot_ok(e.s) or e.n < 0 or e.n > 3 or not int(x.cells) in [1,2,3]):
+		return "开场格位、格数或档位无效"
+	if e.k == "水" and (x.cap < 0 or x.rate < 0 or e.n < 0 or e.n > x.cap):
+		return "水量、肚量或速率无效"
+	if e.k == "臂" and not pile_ok(e.o+"/方"):
+		return "臂所在段无效"
+	if e.k in ["沾","离","声","断","抢"] and e.o not in ["0","1"]:
+		return "水斗归属无效"
+	if e.k == "完" and (int(e.n) not in [-1,0,1] or x.why not in ["数满","钉子没崩完","雨停"]):
+		return "胜负或收场原因无效"
+	return ""
+
+static func slot_ok(ref: String) -> bool:
+	return ref.length() == 3 and ref[0] in ["0","1"] and ref[1] == ":" and int(ref[2]) in range(1,10)
 
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
@@ -169,7 +206,7 @@ func state_at(sec: float) -> int:
 func tick_at(sec: float) -> float:
 	var row := _clock.bsearch(sec, false) - 1
 	if row < 0:
-		return 0.0
+		return clampf(sec*10.0,0.0,ticks[0])
 	if row + 1 == ticks.size():
 		return last_tick
 	# 一拍内有多少次响都显示同一拍，空档才走到下一拍。实际播放和拖动共用逆映射。
@@ -184,6 +221,8 @@ func _advance_at(row: int) -> float:
 func time_for_tick(tick: float) -> float:
 	if tick <= 0:
 		return 0.0
+	if tick < ticks[0]:
+		return tick * 0.1
 	if tick >= last_tick:
 		return _clock[-1]
 	var row := maxi(0, ticks.bsearch(floori(tick), false) - 1)

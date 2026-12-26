@@ -1,9 +1,44 @@
 class_name RunQuests
-## 托付：在肚里时改什么、几天内送到、送到留什么凹痕。数据在 data/run/quests.json（按 06 第 6 节转写）。
+## 托付：先读剧情线的 data/story/quests/<id>.json，没有就读 data/run/quests.json。
+## 统一成 {n, id, name, from, to, days, dent, switch{}, accept[], carry[], deliver[], expire[], on_deliver[], on_expire[], pair[], clue[]}。
+
+static var _cache: Dictionary = {}
 
 
 static func all() -> Dictionary:
-	return RunData.get_all()["quests"]
+	if _cache.is_empty():
+		_cache = _load()
+	return _cache
+
+
+static func _load() -> Dictionary:
+	var out := {}
+	var dir := DirAccess.open("res://data/story/quests/")
+	if dir != null:
+		for f in dir.get_files():
+			if str(f).ends_with(".json"):
+				var q: Variant = RunData.read_json("res://data/story/quests/" + str(f), {})
+				if q is Dictionary and q.has("no"):
+					out[int(q["no"])] = _norm(q)
+	if out.is_empty():
+		for n in RunData.get_all()["quests"]:
+			out[int(n)] = _norm(RunData.get_all()["quests"][n])
+	return out
+
+
+static func _norm(q: Dictionary) -> Dictionary:
+	var out := q.duplicate(true)
+	out["n"] = int(q.get("no", q.get("n", 0)))
+	var sw: Variant = q.get("switch", {})
+	if sw is Array:
+		var d := {}
+		for x in sw:
+			d[str(x["key"])] = x["v"]
+		out["switch"] = d
+	for k in ["accept", "carry", "deliver", "expire", "on_deliver", "on_expire", "pair", "clue"]:
+		if not out.has(k):
+			out[k] = []
+	return out
 
 
 static func by_n(n: int) -> Dictionary:
@@ -17,9 +52,35 @@ static func by_id(id: String) -> Dictionary:
 	return {}
 
 
-## 托付在肚里时的战斗开关；捎着会变沉：每上架压一晚 belly 加 quest_belly_per_night。
-static func switches(qid: String, nights: int) -> Dictionary:
+## 编号或拼音都认。
+static func resolve(v: Variant) -> Dictionary:
+	if v is int:
+		return by_n(v)
+	var s := str(v)
+	if s.is_valid_int():
+		return by_n(int(s))
+	return by_id(s)
+
+
+static func same(qid: String, v: Variant) -> bool:
+	return str(resolve(v).get("id", "")) == qid
+
+
+static func held(state: Dictionary, v: Variant) -> bool:
+	var id := str(resolve(v).get("id", ""))
+	for r in state["quests"]:
+		if str(r["id"]) == id:
+			return true
+	return false
+
+
+## 托付在肚里时的战斗开关；捎着会变沉：每上架压一晚 belly 加 quest_belly_per_night。翻倍的（quest_double）按两倍算。
+static func switches(qid: String, nights: int, double: bool = false) -> Dictionary:
 	var q := by_id(qid)
 	var out: Dictionary = (q.get("switch", {}) as Dictionary).duplicate()
+	if double:
+		for k in out:
+			if out[k] is int:
+				out[k] = int(out[k]) * 2
 	out["belly"] = int(out.get("belly", 0)) + nights * int(RunEconomy.e("quest_belly_per_night"))
 	return out

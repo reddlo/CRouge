@@ -1,0 +1,1634 @@
+[
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "shiniezi",
+     "tier": 1
+    },
+    {
+     "cell": 4,
+     "id": "yacangshi",
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "id": "gundan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "开场秒杀",
+  "day": 3,
+  "illegal": [
+   "shiniezi mouth：开场就有水，又赶在涨水前加倍，这一下太便宜，不成"
+  ],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "shiniezi",
+     "start_water": 6000,
+     "tier": 1
+    },
+    {
+     "belly": 108,
+     "cell": 4,
+     "ctx": {
+      "nights": 1
+     },
+     "id": "yacangshi",
+     "start_water": 6000,
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "id": "gundan",
+     "start_water": 750,
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "开场一齐砸",
+  "note": "满衬、隔夜雨让大件开场就满，早口让水面涨之前每次给两倍；赌第一秒就把板压歪、9 秒数满。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "yacangshi",
+     "tier": 1
+    },
+    {
+     "cell": 5,
+     "id": "dingzihe",
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "geqianchuan",
+     "tier": 1
+    },
+    {
+     "cell": 9,
+     "id": "menkan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "打不死",
+  "day": 5,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "belly": 116,
+     "cell": 1,
+     "ctx": {
+      "nights": 2
+     },
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "yacangshi",
+     "nailed": true,
+     "tier": 1
+    },
+    {
+     "cell": 5,
+     "id": "dingzihe",
+     "nailed": true,
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "geqianchuan",
+     "nailed": true,
+     "tags": "沿",
+     "tier": 1
+    },
+    {
+     "cell": 9,
+     "id": "menkan",
+     "tier": 1
+    }
+   ],
+   "mods": {
+    "foe_calls_need": 4
+   },
+   "planks": []
+  },
+  "name": "四声铁桶",
+  "note": "第四声让对面要数四声，钉衬、站住让块推不走滚不动，门槛挡球。赌对面永远数不满。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "danzhu",
+     "tier": 1
+    },
+    {
+     "cell": 2,
+     "id": "saozhou",
+     "tier": 1
+    },
+    {
+     "cell": 3,
+     "id": "niwanzi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "niwanzi",
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "id": "gundan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "无限循环",
+  "day": 4,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "seg": "spread",
+          "shape": "圆",
+          "share": 55
+         }
+        ],
+        "on": "roll_own"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "danzhu",
+      "main": "落块",
+      "name": "一把弹珠",
+      "secs": 5,
+      "tags": "圆",
+      "text": "接满：三段各撒一份圆",
+      "tune": 72
+     },
+     "id": "danzhu",
+     "tier": 1
+    },
+    {
+     "cell": 2,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "push",
+          "dir": "out",
+          "pile": {
+           "seg": "near",
+           "side": "own"
+          },
+          "price": "push",
+          "share": 55
+         }
+        ],
+        "on": "roll_own"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "saozhou",
+      "main": "动块",
+      "name": "扫帚",
+      "secs": 5,
+      "tags": "方",
+      "text": "接满：把己方近段最重的一堆往外扫一段",
+      "tune": 135
+     },
+     "id": "saozhou",
+     "tier": 1
+    },
+    {
+     "cell": 3,
+     "id": "niwanzi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "niwanzi",
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "id": "gundan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "滚个没完",
+  "note": "弹珠、扫帚都换上滚口，泥丸子滚了就裹：己方一滚，撒圆、扫外、再裹，下一次滚又来。赌连锁停不下来。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "bantongshui",
+     "tier": 1
+    },
+    {
+     "cell": 2,
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 3,
+     "id": "damupen",
+     "tier": 1
+    },
+    {
+     "cell": 6,
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "id": "menkan",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "id": "yiluowan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "无限循环",
+  "day": 4,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "bantongshui",
+     "tier": 1
+    },
+    {
+     "cell": 2,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 60
+         }
+        ],
+        "on": "wet"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "gundan",
+      "main": "落块",
+      "name": "滚蛋",
+      "secs": 3,
+      "tags": "圆",
+      "text": "接满：落圆",
+      "tune": 85
+     },
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 3,
+     "id": "damupen",
+     "tier": 1
+    },
+    {
+     "cell": 6,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 60
+         }
+        ],
+        "on": "wet"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "gundan",
+      "main": "落块",
+      "name": "滚蛋",
+      "secs": 3,
+      "tags": "圆",
+      "text": "接满：落圆",
+      "tune": 85
+     },
+     "id": "gundan",
+     "tier": 1
+    },
+    {
+     "cell": 7,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 60
+         }
+        ],
+        "on": "wet"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "menkan",
+      "main": "落块",
+      "name": "门槛",
+      "secs": 5,
+      "tags": "方沿",
+      "text": "沿：本段圆块滚不出去。接满：落方",
+      "tune": 64
+     },
+     "id": "menkan",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "per": "pile_here",
+          "shape": "方",
+          "share": 42,
+          "take_pct": 12,
+          "top_share": 45
+         }
+        ],
+        "on": "wet"
+       }
+      ],
+      "cells": 1,
+      "fam": "摞",
+      "id": "yiluowan",
+      "main": "落块",
+      "name": "一摞碗",
+      "secs": 4,
+      "tags": "方",
+      "text": "接满：落方；本段的方堆越高，这一块越重，有上限",
+      "tune": 80
+     },
+     "id": "yiluowan",
+     "tier": 1
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "一路浇过去",
+  "note": "半桶水往外灌，后面三件都换成漏斗口，水一流到就落块，大木盆再给外侧三件各灌一份。赌水流一步就响一串。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "damupen",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "modaoshi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "yiluowan",
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "bantongshui",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "dadutan",
+     "tier": 3
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "一套通吃",
+  "day": 8,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "damupen",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "modaoshi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "yiluowan",
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "bantongshui",
+     "tier": 2
+    },
+    {
+     "belly": 156,
+     "cell": 7,
+     "ctx": {
+      "nights": 7
+     },
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "seg": "tip",
+          "shape": "方",
+          "share": 49
+         },
+         {
+          "a": "copy",
+          "v": 50,
+          "who": "in"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "套",
+      "id": "dadutan",
+      "main": "肚邻",
+      "name": "大肚坛",
+      "secs": 9,
+      "tags": "方沿盖容",
+      "text": "接满：把肚里那件的动作整个做一遍，再落方",
+      "tune": 126
+     },
+     "id": "dadutan",
+     "inner": {
+      "id": "niwanzi",
+      "tier": 3
+     },
+     "tier": 3
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "一门大炮",
+  "note": "大肚坛沉档挂梢段，有余地让它既装托付又套泥丸子，托付捎七晚肚子 156，长柄衬让块全落梢段，里头磨刀石、大木盆喂它。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "cunqianguan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "yaxiangdi",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "yacangshi",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "yaxiangdi",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "cunqianguan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "一套通吃",
+  "day": 6,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "cunqianguan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "yaxiangdi",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 240
+         },
+         {
+          "a": "rollall",
+          "side": "opp"
+         }
+        ],
+        "max": 1,
+        "nth": 2,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "yaxiangdi",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "cunqianguan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "装死翻盘",
+  "note": "压舱石换救急口（对面第二声时做一次，一次顶 2.4 倍），配存钱罐、压箱底。前面任对面压，第二声一起翻。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "shiniezi",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "yacangshi",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "geqianchuan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "一套通吃",
+  "day": 6,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 88
+         },
+         {
+          "a": "turn",
+          "pile": {
+           "seg": "here",
+           "shape": "方",
+           "side": "own"
+          },
+          "share": 12,
+          "to": "圆"
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 52
+         },
+         {
+          "a": "turn",
+          "pile": {
+           "seg": "here",
+           "shape": "方",
+           "side": "own"
+          },
+          "share": 7,
+          "to": "圆"
+         }
+        ],
+        "max": 1,
+        "nth": 2,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "滚",
+      "id": "shiniezi",
+      "main": "落块",
+      "name": "石碾子",
+      "secs": 9,
+      "tags": "圆",
+      "text": "接满：落圆，很大一个；同段的软块被它压实成方",
+      "tune": 118
+     },
+     "id": "shiniezi",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 100
+         },
+         {
+          "a": "rollall",
+          "side": "opp"
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 60
+         },
+         {
+          "a": "rollall",
+          "side": "opp"
+         }
+        ],
+        "max": 1,
+        "nth": 2,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 70
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "boost_all",
+          "share": 20,
+          "who": "self"
+         },
+         {
+          "a": "wipe",
+          "quiet": 1,
+          "who": "self"
+         }
+        ],
+        "on": "rise"
+       },
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 42
+         }
+        ],
+        "max": 1,
+        "nth": 2,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "捞",
+      "id": "geqianchuan",
+      "main": "落块",
+      "name": "搁浅的船",
+      "secs": 8,
+      "tags": "方",
+      "text": "接满：落方。水面涨一截：之后每一块都加重",
+      "tune": 116
+     },
+     "id": "geqianchuan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "三道挨数",
+  "note": "三件大的都带挨数：对面第二声时三件各照自己的样子补一下。赌这一下必翻。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "gundan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "yiluowan",
+     "tier": 2
+    },
+    {
+     "cell": 3,
+     "id": "niwanzi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "shiniezi",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "gundan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "无限循环",
+  "day": 5,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 75,
+          "slip": 1
+         },
+         {
+          "a": "copy",
+          "v": 40,
+          "who": "out"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "gundan",
+      "main": "落块",
+      "name": "滚蛋",
+      "secs": 3,
+      "tags": "圆",
+      "text": "接满：落圆",
+      "tune": 76
+     },
+     "id": "gundan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "per": "pile_here",
+          "shape": "方",
+          "share": 48,
+          "take_pct": 20,
+          "top_share": 82
+         },
+         {
+          "a": "copy",
+          "v": 40,
+          "who": "out"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 1,
+      "fam": "摞",
+      "id": "yiluowan",
+      "main": "落块",
+      "name": "一摞碗",
+      "secs": 4,
+      "tags": "方",
+      "text": "接满：落方；本段的方堆越高，这一块越重，有上限",
+      "tune": 73
+     },
+     "id": "yiluowan",
+     "tier": 2
+    },
+    {
+     "cell": 3,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 54
+         },
+         {
+          "a": "copy",
+          "v": 40,
+          "who": "out"
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "grow",
+          "share": 28
+         }
+        ],
+        "on": "roll_own"
+       }
+      ],
+      "cells": 2,
+      "fam": "滚",
+      "id": "niwanzi",
+      "main": "落块",
+      "name": "泥丸子",
+      "secs": 5,
+      "tags": "圆",
+      "text": "接满：落圆。己方圆块滚过一段：那堆再裹一层",
+      "tune": 124
+     },
+     "id": "niwanzi",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "圆",
+          "share": 70
+         },
+         {
+          "a": "turn",
+          "pile": {
+           "seg": "here",
+           "shape": "软",
+           "side": "own"
+          },
+          "quiet": 1,
+          "share": 4,
+          "to": "方"
+         },
+         {
+          "a": "copy",
+          "v": 40,
+          "who": "out"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "滚",
+      "id": "shiniezi",
+      "main": "落块",
+      "name": "石碾子",
+      "secs": 9,
+      "tags": "圆",
+      "text": "接满：落圆，很大一个；同段的软块被它压实成方",
+      "tune": 132
+     },
+     "id": "shiniezi",
+     "tier": 1
+    },
+    {
+     "cell": 8,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 75
+         },
+         {
+          "a": "copy",
+          "v": 40,
+          "who": "out"
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 45
+         }
+        ],
+        "on": "block"
+       }
+      ],
+      "cells": 1,
+      "fam": "滚",
+      "id": "menkan",
+      "main": "落块",
+      "name": "门槛",
+      "secs": 5,
+      "tags": "方沿",
+      "text": "沿：本段圆块滚不出去。接满：落方",
+      "tune": 57
+     },
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "gundan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "满架回声",
+  "note": "每件都垫回声衬，照外侧邻居做一遍；赌照来照去越照越多。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 4,
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 7,
+     "id": "yacangshi",
+     "tier": 3
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "打不死",
+  "day": 8,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "lid",
+          "share": 100,
+          "who": "front"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 4,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "lid",
+          "share": 100,
+          "who": "front"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 7,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "lid",
+          "share": 100,
+          "who": "front"
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 3
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "盖死正对面",
+  "note": "压舱石沉档换塞子底：一次响的预算全拿来盖正对面，十秒一盖，赌对面最大那件永远响不了。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 4,
+     "id": "shiniezi",
+     "tier": 3
+    },
+    {
+     "cell": 7,
+     "id": "yacangshi",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "一套通吃",
+  "day": 8,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "knock",
+          "pile": {
+           "side": "opp"
+          },
+          "share": 100
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 3
+    },
+    {
+     "cell": 4,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "knock",
+          "pile": {
+           "side": "opp"
+          },
+          "share": 100
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "滚",
+      "id": "shiniezi",
+      "main": "落块",
+      "name": "石碾子",
+      "secs": 9,
+      "tags": "圆",
+      "text": "接满：落圆，很大一个；同段的软块被它压实成方",
+      "tune": 118
+     },
+     "id": "shiniezi",
+     "tier": 3
+    },
+    {
+     "cell": 7,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "knock",
+          "pile": {
+           "side": "opp"
+          },
+          "share": 100
+         }
+        ],
+        "on": "full"
+       }
+      ],
+      "cells": 3,
+      "fam": "摞",
+      "id": "yacangshi",
+      "main": "落块",
+      "name": "压舱石",
+      "secs": 10,
+      "tags": "方",
+      "text": "接满：落方，很大一块",
+      "tune": 99
+     },
+     "id": "yacangshi",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "锤子大件",
+  "note": "压舱石、石碾子换锤底：大件的预算全变成敲对面最重一堆。赌对面堆不起来。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "gundan",
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 3,
+     "id": "danzhu",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "saozhou",
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "gundan",
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "menkan",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "danzhu",
+     "tier": 2
+    },
+    {
+     "cell": 8,
+     "id": "gundan",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "menkan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "开场秒杀",
+  "day": 7,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "gundan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 2,
+     "id": "menkan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 3,
+     "id": "danzhu",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "saozhou",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 5,
+     "id": "gundan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 6,
+     "id": "menkan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "danzhu",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 8,
+     "id": "gundan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "menkan",
+     "pct": -17,
+     "speed": 32,
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "熟人快手",
+  "note": "一架同族小件两两挨满三晚都熟了，再垫快衬：人人快两三成，抢在对面前头。"
+ },
+ {
+  "base": {
+   "items": [
+    {
+     "cell": 1,
+     "id": "wudigang",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "id": "wudigang",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "madai",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "gundan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "break": "一套通吃",
+  "day": 6,
+  "illegal": [],
+  "me": {
+   "items": [
+    {
+     "cell": 1,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "dump",
+          "seg": "here",
+          "shape": "方"
+         }
+        ],
+        "max": 1,
+        "nth": 2,
+        "on": "call_opp"
+       },
+       {
+        "do": [
+         {
+          "a": "swallow",
+          "pile": {
+           "side": "opp"
+          },
+          "price": "steal",
+          "share": 80
+         },
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 20
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "dump",
+          "seg": "tip",
+          "shape": "方"
+         }
+        ],
+        "if": "has_stash",
+        "nth": 1,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "套",
+      "id": "wudigang",
+      "main": "动块",
+      "name": "没底的缸",
+      "secs": 8,
+      "tags": "方",
+      "text": "接满：先把肚里的倒在这一段，再吞对面最重一堆一截",
+      "tune": 102
+     },
+     "id": "wudigang",
+     "tier": 2
+    },
+    {
+     "cell": 4,
+     "def": {
+      "abil": [
+       {
+        "do": [
+         {
+          "a": "dump",
+          "seg": "here",
+          "shape": "方"
+         }
+        ],
+        "on": "low"
+       },
+       {
+        "do": [
+         {
+          "a": "swallow",
+          "pile": {
+           "side": "opp"
+          },
+          "price": "steal",
+          "share": 80
+         },
+         {
+          "a": "fall",
+          "shape": "方",
+          "share": 20
+         }
+        ],
+        "on": "full"
+       },
+       {
+        "do": [
+         {
+          "a": "dump",
+          "seg": "tip",
+          "shape": "方"
+         }
+        ],
+        "if": "has_stash",
+        "nth": 1,
+        "on": "call_opp"
+       }
+      ],
+      "cells": 3,
+      "fam": "套",
+      "id": "wudigang",
+      "main": "动块",
+      "name": "没底的缸",
+      "secs": 8,
+      "tags": "方",
+      "text": "接满：先把肚里的倒在这一段，再吞对面最重一堆一截",
+      "tune": 102
+     },
+     "id": "wudigang",
+     "tier": 2
+    },
+    {
+     "cell": 7,
+     "id": "madai",
+     "tier": 2
+    },
+    {
+     "cell": 9,
+     "id": "gundan",
+     "tier": 2
+    }
+   ],
+   "mods": {},
+   "planks": []
+  },
+  "name": "吞了就跑",
+  "note": "没底的缸换不了底（主效果吞对面），换成救急口：对面第二声时一口吞掉对面最重一堆；麻袋垫容衬也装不进东西。看吞对面的价够不够贵。"
+ }
+]

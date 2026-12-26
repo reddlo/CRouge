@@ -3,6 +3,7 @@ extends RefCounted
 ## 只在正式稿缺席时查母版。导出用导入资源，纯净 checkout 的 -s 可直接读 PNG。
 
 const FINAL := "res://assets/art/items/"
+const Cut := preload("res://src/view/common/cut_theme.gd")
 const PILOT := "res://assets/art/fx/pilot/"
 const PILOT_NAMES := {
 	"滚蛋":"gundan", "冷板凳":"lengbandeng", "水涨船":"shuizhangchuan", "搁浅的船":"shuizhangchuan",
@@ -13,19 +14,31 @@ const PILOT_NAMES := {
 }
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
+const KEEP := 48
 
 static func texture(path: String) -> Texture2D:
 	if _textures.has(path):
 		return _textures[path]
 	var tex: Texture2D
-	if ResourceLoader.exists(path):
+	if Cut.can_load(path):
 		tex = load(path) as Texture2D
-	elif FileAccess.file_exists(path):
-		var image := Image.load_from_file(path)
-		if image and not image.is_empty():
-			image.generate_mipmaps()
-			tex = ImageTexture.create_from_image(image)
+		if tex and not tex.has_mipmaps():
+			var raw := tex.get_image()
+			if raw and not raw.is_empty():
+				if raw.is_compressed():
+					raw.decompress()
+				if raw.generate_mipmaps() == OK:
+					tex = ImageTexture.create_from_image(raw)
+	elif OS.has_feature("editor") and FileAccess.file_exists(path):
+		var image := Image.new()
+		if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			push_error("%s 不能读取 PNG" % path)
+			return null
+		image.generate_mipmaps()
+		tex = ImageTexture.create_from_image(image)
 	if tex:
+		if _textures.size() >= KEEP*3+1:
+			_textures.erase(_textures.keys()[0])
 		_textures[path] = tex
 	return tex
 
@@ -38,6 +51,8 @@ static func get_art(card: Dictionary) -> Dictionary:
 		var art := _read(FINAL + id + "/", tier, false)
 		if art.is_empty():
 			art = _read(PILOT + alias + "/", tier, true)
+		if _cache.size() >= KEEP:
+			_cache.erase(_cache.keys()[0])
 		_cache[key] = art
 	return _cache[key]
 
@@ -60,11 +75,14 @@ static func _read(folder: String, tier: int, preview: bool) -> Dictionary:
 	if not base or not mask:
 		return {}
 	var dims := base.get_size()
-	var edges: Variant = levels.get(grade) if levels is Dictionary else levels[tier]
-	var center: Array = meta.get("center", {}).get(grade, [dims.x / 2.0, dims.y / 2.0])
+	var edges: Variant = levels.get(grade) if levels is Dictionary else null
+	if levels is Array and levels.size() > tier:
+		edges = levels[tier]
 	if not edges is Array or edges.size() != 2 or dims != mask.get_size():
 		push_error("%s 第 %s 档肚子上下沿或遮罩尺寸有误" % [file, grade])
 		return {}
+	var middle := [dims.x / 2.0, (float(edges[0])+float(edges[1])) / 2.0]
+	var center: Array = meta.get("center", {}).get(grade, middle)
 	return {"base":base, "mask":mask, "cuts":texture(prefix + "-cuts.png"), "size":dims,
 		"hook":_point(meta, "hook", dims), "mouth":_point(meta, "mouth", dims),
 		"open":_point(meta, "open", dims), "center":Vector2(center[0], center[1]) / dims,

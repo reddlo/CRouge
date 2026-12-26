@@ -7,10 +7,20 @@ uniform vec2 bounds = vec2(0.0, 1.0);
 uniform float level : hint_range(0.0, 1.0);
 uniform bool show_cuts = false;
 uniform vec4 water : source_color = vec4(0.37647, 0.83922, 0.90196, 1.0);
+uniform vec4 accent : source_color = vec4(1.0, 0.44706, 0.18039, 1.0);
+uniform vec2 pad_uv = vec2(0.0);
+uniform float pad = 0.0;
 varying vec4 tint;
 
 void vertex() {
 	tint = COLOR;
+	vec2 edge = sign(UV - vec2(0.5));
+	VERTEX += edge * pad;
+	UV += edge * pad_uv;
+}
+
+float within(vec2 uv) {
+	return float(all(equal(uv, clamp(uv, vec2(0.0), vec2(1.0)))));
 }
 
 void fragment() {
@@ -21,6 +31,18 @@ void fragment() {
 	if (show_cuts) {
 		vec4 mark = texture(cuts, UV);
 		base.rgb = mix(base.rgb, mark.rgb, mark.a);
+	}
+	// 八向偏刀拓出实色垫版。只在这一件响起时采样，轮廓外不作模糊。
+	if (pad > 0.0) {
+		base.a *= within(UV);
+		float hit = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float a = float(i) * 0.785398 + 0.07;
+			vec2 sample_uv = UV + vec2(cos(a),sin(a)) * pad_uv;
+			hit = max(hit, texture(TEXTURE,sample_uv).a * within(sample_uv));
+		}
+		base.rgb = mix(accent.rgb, base.rgb, base.a);
+		base.a = max(base.a,hit);
 	}
 	COLOR = base * tint;
 }

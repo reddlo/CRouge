@@ -13,6 +13,8 @@ static func roll_options(state: Dictionary) -> Array:
 	var weights: Array = [int(w[KIND_SHOP]), int(w[KIND_EVENT]), int(w[KIND_WILD])]
 	for k in 2:
 		kinds.append(keys[RunRng.weighted(state, "map", weights)])
+	if _mainline_due(state) and not kinds.has(KIND_EVENT):
+		kinds[1] = KIND_EVENT
 	var wild_seen := bool(state.get("day_wild", false))
 	if int(state["step"]) == int(RunEconomy.e("steps")) and not wild_seen and not kinds.has(KIND_WILD):
 		kinds[2] = KIND_WILD
@@ -61,6 +63,12 @@ static func _wild(state: Dictionary) -> Dictionary:
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:
+	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
+	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
+	if not main.is_empty():
+		scenes = main
+	if not main.is_empty():
+		return _scene_opt(state, main, used)
 	# 先看要不要送托付：收件人这一局在场，就有机会遇上。
 	for r in state["quests"]:
 		var q := RunQuests.by_n(int(r["n"]))
@@ -69,15 +77,26 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 			used.append("deliver_%d" % int(r["uid"]))
 			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
 				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"])}}
-	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
-	if not scenes.is_empty() and RunRng.chance(state, "map", 65):
-		var weights: Array = scenes.map(func(s): return int(s.get("weight", 3)))
-		var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
-		used.append(str(sc["id"]))
-		var who := str(sc.get("cast", [""])[0])
-		return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
-			"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
+		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
+
+
+## 今天有该出的主线、这一天还没出过：这一步必有一个「事」。
+static func _mainline_due(state: Dictionary) -> bool:
+	for sc in RunScenesData.eligible(state):
+		if str(sc.get("kind", "")) == "mainline":
+			return true
+	return false
+
+
+static func _scene_opt(state: Dictionary, scenes: Array, used: Array) -> Dictionary:
+	var weights: Array = scenes.map(func(x): return int(x.get("weight", 3)))
+	var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
+	used.append(str(sc["id"]))
+	var who := str(sc.get("cast", [""])[0])
+	return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
+		"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
 
 
 static func _offer(state: Dictionary, used: Array) -> Dictionary:

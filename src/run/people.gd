@@ -66,6 +66,40 @@ static func cast(state: Dictionary) -> Array:
 
 
 static func stall_keepers(state: Dictionary) -> Array:
-	var here: Array = state.get("cast", [])
-	var out: Array = STALLS.filter(func(n): return here.has(n))
+	var day := int(state.get("day", 1))
+	var out: Array = STALLS.filter(func(n): return available(state, n) and int(state["people"].get(n, {}).get("closed", 0)) < day)
 	return out if not out.is_empty() else ["浅浅"]
+
+
+static func ensure(state: Dictionary, name: String) -> Dictionary:
+	if not state["people"].has(name):
+		state["people"][name] = {"met": 0, "flaw": "", "help": 0, "got": [], "away": false, "hollow": false, "closed": 0, "shy": 0, "here": false}
+	return state["people"][name]
+
+
+## 这一局这位在场、没走、说话有人听、没在躲你。
+static func available(state: Dictionary, name: String) -> bool:
+	var p: Dictionary = state["people"].get(name, {})
+	if p.is_empty() or not bool(p.get("here", false)):
+		return false
+	if bool(p.get("away", false)) or bool(p.get("hollow", false)):
+		return false
+	return int(p.get("shy", 0)) < int(state.get("day", 1))
+
+
+## person 动词：away 这一局不再出现；hollow 说话没人听见；closed/shy 记到第几天为止。
+static func set_state(state: Dictionary, name: String, key: String, v: Variant, days: int) -> void:
+	var p := ensure(state, name)
+	match key:
+		"closed", "shy":
+			p[key] = int(state["day"]) + maxi(1, days) - 1
+		_:
+			p[key] = v if v != null else true
+
+
+static func flaw_takers(state: Dictionary) -> int:
+	var n := 0
+	for name in state["people"]:
+		if available(state, name) and str(state["people"][name].get("flaw", "")) == "":
+			n += 1
+	return n
