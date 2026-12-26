@@ -382,6 +382,20 @@ func age(key: String) -> float:
 func previous(key: String) -> Dictionary:
 	return score.events[int(state.last[key])] if state.last.has(key) else {}
 
+## 只有开口正对的格子算。两格件从靠里的格子查起，空了才查另一格。
+func opposite(ref: String) -> String:
+	if not game.cards.has(ref):
+		return ""
+	var here: Dictionary = game.cards[ref]
+	var count := int(here.cells)
+	var first := int(here.cell)+(0 if count==2 else count>>1)
+	for cell: int in range(first,first+(2 if count==2 else 1)):
+		for other: String in game.cards:
+			var there: Dictionary = game.cards[other]
+			if here.side!=there.side and cell>=int(there.cell) and cell<int(there.cell)+int(there.cells):
+				return other
+	return ""
+
 func locate(pos: Vector2) -> String:
 	for ref: String in items:
 		var item: Control = items[ref]

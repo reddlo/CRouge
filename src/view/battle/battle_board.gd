@@ -79,6 +79,26 @@ static func _rack(c: Control, f: Frame) -> void:
 		if w and int(w.rate) and f.tick >= int(w.since) and f.game.water_at(ref,f.tick) < w.cap:
 			_rain(c,mouth,f.tick,mini(3, int(f.game.cards[ref].cells)+1),int(w.rate), f.power)
 
+static func focus_pair(c: Control, f: Frame) -> void:
+	if not f.items.has(f.hover):
+		return
+	for ref: String in [f.hover,f.opposite(f.hover)]:
+		if ref.is_empty():
+			continue
+		var rect: Rect2 = f.items[ref].get_rect().grow(-1)
+		var dye := Cut.team(int(f.game.cards[ref].side))
+		for dx: int in [0,1]:
+			for dy: int in [0,1]:
+				var at := rect.position+rect.size*Vector2(dx,dy)
+				var bar := at+Vector2((1-2*dx)*minf(31,rect.size.x*0.34),0)
+				var leg := at+Vector2(0,(1-2*dy)*36)
+				c.draw_polyline(PackedVector2Array([bar,at,leg]),Cut.PAPER,12)
+				c.draw_polyline(PackedVector2Array([bar,at,leg]),dye,7)
+		if ref!=f.hover:
+			var label := Rect2(rect.get_center().x-48,rect.position.y-34,96,33)
+			Cut.slab(c,label,dye)
+			Cut.text(c,"正对面",label,24,Cut.PAPER,true)
+
 static func _rain(c: Control, p: Vector2, tick: float, count: int, rate: int, power: float) -> void:
 	var h := clampf(p.y-Frame.RACK-22, 12, 60)
 	for j: int in count:

@@ -1,6 +1,7 @@
 class_name BattleHUD
 extends RefCounted
 
+const Blocks := preload("res://src/view/battle/block_print.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const SCRUB := Rect2(492,1049,936,10)
@@ -24,8 +25,10 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 		c.draw_rect(Rect2(1605,-top-2,315,top+2),Cut.ME)
 	Cut.poly(c,[0,0,340,0,298,24,311,51,257,89,0,99],Cut.FOE)
 	Cut.poly(c,[1605,0,1920,0,1920,98,1704,91,1643,58],Cut.ME)
-	Cut.text(c,"对面",Rect2(27,6,129,82),Cut.px(49),Cut.PAPER,true)
-	Cut.text(c,"我",Rect2(1811,6,81,82),Cut.px(51),Cut.PAPER,true)
+	Blocks.notches(c,1,Vector2(29,47),25)
+	Blocks.notches(c,0,Vector2(1893,47),25)
+	Cut.text(c,"对面",Rect2(44,6,105,82),Cut.px(49),Cut.PAPER,true)
+	Cut.text(c,"我",Rect2(1808,6,77,82),Cut.px(51),Cut.PAPER,true)
 	Cut.text(c,str(f.game.pressure(1)),Rect2(148,9,124,76),Cut.px(33),Cut.PAPER,true)
 	Cut.text(c,str(f.game.pressure(0)),Rect2(1698,10,118,76),Cut.px(33),Cut.PAPER,true)
 	var title := _detail(f) if not playing and f.hover else ""
