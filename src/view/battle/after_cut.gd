@@ -84,7 +84,7 @@ func cycle(by: int) -> void:
 func selection() -> int:
 	return int(slices[hover].layer.i) if hover >= 0 else -1
 
-func draw(c: Control) -> void:
+func draw(c: Control, origin: Vector2) -> void:
 	Cut.slab(c,Rect2(56,185,1173,420),Cut.INK,2)
 	Cut.slab(c,Rect2(66,196,1152,400),Cut.PAPER,1)
 	_header(c)
@@ -102,7 +102,7 @@ func draw(c: Control) -> void:
 	for i: int in slices.size():
 		_layer(c,i)
 	for row: Dictionary in rows:
-		_mass(c,row)
+		_mass(c,row,origin)
 	if hover >= 0:
 		var hit: Rect2 = slices[hover].box
 		c.draw_rect(hit.grow(2),Cut.INK,false,3)
@@ -151,14 +151,20 @@ func _layer(c: Control, i: int) -> void:
 		var d := Vector2(angle*dx*0.6,dy)
 		Cut.cut(c,p-d,p+d,minf(5,dy*0.67),Cut.PAPER)
 
-func _mass(c: Control, row: Dictionary) -> void:
+func _mass(c: Control, row: Dictionary, origin: Vector2) -> void:
 	var rect: Rect2 = row.box
 	var label := "%s %d" % [row.key[4],row.n]
+	var area := Rect2(rect.position.x+1,rect.position.y-40,rect.size.x-2,35)
 	if row.gas:
-		Cut.text(c,label,Rect2(rect.end.x+1,523,91,44),Cut.px(),Cut.INK,true)
-		return
-	var point := Cut.px()
-	var y := rect.position.y-40
-	if rect.size.x < 86:
+		area = Rect2(rect.end.x+1,523,91,44)
+	elif rect.size.x<86:
 		label = str(row.n)
-	Cut.text(c,label,Rect2(rect.position.x-2,y,rect.size.x+4,35),point,Cut.INK,true)
+	# 三堆并排时柱距只有 57 像素。保持字高，横向收窄并不限绘制宽度，四位数不能截尾。
+	var font := Cut.title()
+	var point := Cut.px()
+	var width := font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	var ratio := minf(1.0,area.size.x/maxf(width,1.0))
+	var pen := area.get_center()+Vector2(-width*ratio,font.get_ascent(point)-font.get_descent(point))*0.5
+	c.draw_set_transform(origin+pen.round(),0,Vector2(ratio,1))
+	c.draw_string(font,Vector2.ZERO,label,HORIZONTAL_ALIGNMENT_LEFT,-1,point,Cut.INK)
+	c.draw_set_transform(origin)

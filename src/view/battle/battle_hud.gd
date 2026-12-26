@@ -17,8 +17,11 @@ static func button_at(p: Vector2) -> int:
 			return i
 	return -1
 
-static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int) -> void:
+static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int, top: float) -> void:
 	var done := f.sec >= f.score.duration
+	if top>0:
+		c.draw_rect(Rect2(0,-top-2,340,top+2),Cut.FOE)
+		c.draw_rect(Rect2(1605,-top-2,315,top+2),Cut.ME)
 	Cut.poly(c,[0,0,340,0,298,24,311,51,257,89,0,99],Cut.FOE)
 	Cut.poly(c,[1605,0,1920,0,1920,98,1704,91,1643,58],Cut.ME)
 	Cut.text(c,"对面",Rect2(27,6,129,82),Cut.px(49),Cut.PAPER,true)

@@ -204,14 +204,14 @@ func _redraw() -> void:
 
 func _background() -> void:
 	if ready_to_play:
-		Board.draw(_ink,frame,maxf(0,_stage.position.x))
+		Board.draw(_ink,frame,_stage.position.max(Vector2.ZERO))
 		Dippers.draw(_ink,frame)
 
 func _foreground() -> void:
 	if ready_to_play:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
-		HUD.draw(_overlay,frame,playing,speed,_hover_button)
+		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y))
 
 func _gui_input(event: InputEvent) -> void:
 	if not ready_to_play:

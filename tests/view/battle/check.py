@@ -1,4 +1,5 @@
 """在干净检出跑一遍战斗画面验收。缺少 PASS、Godot 诊断和超时一律退回。"""
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import platform
@@ -31,7 +32,7 @@ def launch(root, sandbox, *args):
     cmd = [GODOT, "--headless", "--path", root, *args]
     flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS if platform.system() == "Windows" else 0
     result = subprocess.run(cmd, timeout=55, capture_output=True, text=True, encoding="utf8",
-                            env=dict(os.environ, APPDATA=sandbox), cwd=root, creationflags=flags)
+                            env=dict(os.environ, APPDATA=str(sandbox)), cwd=root, creationflags=flags)
     output = result.stdout + result.stderr
     if result.returncode or re.search(r"\b(?:ERROR|WARNING):", output):
         print(output.strip(), flush=True)
@@ -66,9 +67,14 @@ def main():
     scratch = HERE / ".scratch"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as sandbox:
-        for name, markers in CASES.items():
-            check(name, markers, sandbox)
-        real_round(sandbox)
+        # 两条线用不同的用户目录，避免同时改 Godot 日志。
+        rounds = Path(sandbox) / "simulation"
+        rounds.mkdir()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            simulation = pool.submit(real_round, rounds)
+            for name, markers in CASES.items():
+                check(name, markers, sandbox)
+            simulation.result()
     print(f"VIEW_PASS {len(CASES)+1} 组，{time.monotonic()-start:.2f} 秒")
 
 
