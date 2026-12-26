@@ -1,0 +1,111 @@
+extends RefCounted
+## 存档的硬毛病（审查 2026-12-26 外壳与存档 1、2、4、3、5、7）。由 run.gd 调用。
+
+var t: Object  # run.gd，有 ok(cond, what) 和 temp_dir(tag)
+
+
+func _init(runner: Object) -> void:
+	t = runner
+
+
+func all() -> void:
+	write_fail_keeps_old()
+	bak_fallback()
+	clear_removes_bak()
+	validate_rejects_missing()
+	old_build_run_rejected()
+	meta_past_migrated()
+
+
+func _write(path: String, text: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+## 第 1 条：写失败时不许动正式档和 .bak，要回一句人话。
+func write_fail_keeps_old() -> void:
+	var dir: String = t.temp_dir("wfail")
+	var path := dir.path_join("meta.json")
+	RunSave.write_json(path, {"v": 1, "runs": 5})
+	RunSave.write_json(path, {"v": 1, "runs": 6})
+	RunSave.test_fault = "store"
+	var err := RunSave.write_json(path, {"v": 1, "runs": 7})
+	RunSave.test_fault = ""
+	t.ok(err != "", "写不进去要报错")
+	t.ok(int(RunSave.read_json(path).data.get("runs", 0)) == 6, "写失败后正式档还是上一份好的")
+	t.ok(int(JSON.parse_string(FileAccess.get_file_as_string(path + ".bak")).get("runs", 0)) == 5, "写失败不动 .bak")
+	t.ok(not FileAccess.file_exists(path + ".tmp"), "写失败的临时文件删掉")
+
+
+## 第 2 条：正式档没了或坏了，先试 .tmp 再试 .bak，用上了要说。
+func bak_fallback() -> void:
+	var dir: String = t.temp_dir("bak")
+	var path := dir.path_join("meta.json")
+	RunSave.write_json(path, {"v": 1, "runs": 12})
+	RunSave.write_json(path, {"v": 1, "runs": 13})
+	DirAccess.remove_absolute(path)
+	var r := RunSave.read_json(path)
+	t.ok(int(r.data.get("runs", 0)) == 12 and r.ok, "正式档丢了读 .bak")
+	t.ok(str(r.get("note", "")) != "", "读了上一版要告诉玩家")
+	_write(path, "{坏了")
+	var r2 := RunSave.read_json(path)
+	t.ok(int(r2.data.get("runs", 0)) == 12, "正式档坏了也退回 .bak")
+	var r3 := RunSave.read_json(path)
+	t.ok(int(r3.data.get("runs", 0)) == 12, "坏档挪走以后再读不会每次多一份备份")
+	var keeps := Array(DirAccess.get_files_at(dir)).filter(func(n: String) -> bool: return n.contains("broken"))
+	t.ok(keeps.size() == 1, "坏档只另存一份")
+
+
+## 第 2 条的配套：清掉一局、清掉存档时 .bak 和 .tmp 一起走，否则会复活。
+func clear_removes_bak() -> void:
+	var dir: String = t.temp_dir("clr")
+	RunSave.save_run(dir, {"v": 1, "phase": "map"})
+	RunSave.save_run(dir, {"v": 1, "phase": "shop"})
+	RunSave.clear_run(dir)
+	t.ok(not FileAccess.file_exists(RunSave.run_path(dir) + ".bak"), "一局清掉后 .bak 也不在")
+	t.ok(RunSave.read_json(RunSave.run_path(dir)).data.is_empty(), "清掉的一局不会从 .bak 回来")
+
+
+## 第 4 条：能解析但缺字段的存档要拒收，不能放进去崩。
+func validate_rejects_missing() -> void:
+	var good := RunFlow.new_run(3, "plain", 0, {})
+	t.ok(RunSave.validate_run(good) == "", "刚开的一局能过校验")
+	for k: String in ["now", "tonight", "shelf", "phase"]:
+		var bad := good.duplicate(true)
+		bad.erase(k)
+		t.ok(RunSave.validate_run(bad) != "", "少了 %s 要拒收" % k)
+	var bad2 := good.duplicate(true)
+	bad2["shelf"] = [{"id": "gundan"}]
+	t.ok(RunSave.validate_run(bad2) != "", "物品缺 uid/tier/cell 要拒收")
+
+
+## 第 3 条（统筹定）：day1、day1b 的局不接着打；跨局记录留着，那一局另存，标题上说一句。
+func old_build_run_rejected() -> void:
+	var Store: Script = load("res://src/shell/store.gd")
+	for f: String in DirAccess.get_files_at("res://tests/shell/saves/"):
+		if not f.ends_with(".json"):
+			continue
+		var dir: String = t.temp_dir("old")
+		DirAccess.copy_absolute("res://tests/shell/saves/" + f, RunSave.run_path(dir))
+		var s: Object = Store.new(dir)
+		var state: Dictionary = s.load_run()
+		var said: Array = s.take_errors()
+		t.ok(state.is_empty(), "%s：旧包的局不接" % f)
+		t.ok(said.size() == 1 and str(said[0]).contains("旧的替你收着"), "%s：标题上说清楚" % f)
+		t.ok(not s.has_run(), "%s：收起来以后标题上「接着压」不亮" % f)
+		t.ok(Array(DirAccess.get_files_at(dir)).any(func(n: String) -> bool: return n.contains("old-build")), "%s：那一局另存了" % f)
+
+
+## 第 5 条：跨局记录里往局阵容带着改名或删掉的物品，要换掉或剔掉。
+func meta_past_migrated() -> void:
+	var Store: Script = load("res://src/shell/store.gd")
+	var dir: String = t.temp_dir("past")
+	var meta := RunSave.new_meta()
+	meta["past"] = [{"run": 1, "by_day": {"3": {"items": [{"id": "shalou", "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}]}}}]
+	meta["seen"] = ["shalou", "gundan"]
+	RunSave.write_json(RunSave.meta_path(dir), meta)
+	var m: Dictionary = Store.new(dir).load_meta()
+	var items: Array = m.past[0].by_day["3"].items
+	t.ok(items.size() == 1 and items[0].id == "gundan", "往局阵容里删掉的物品剔掉")
+	t.ok(not (m.seen as Array).has("shalou"), "见过的里删掉的物品剔掉")

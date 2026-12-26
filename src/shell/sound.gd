@@ -10,7 +10,9 @@ extends Node
 const AUDIO := "res://src/audio/audio.gd"
 const EVENTS := "res://src/audio/events.gd"
 const PHASE_MUSIC := {"title": "title", "handle": "title", "map": "day", "shop": "day", "event": "day",
-	"pick": "day", "plank": "day", "wild": "day", "night": "day", "rack": "dusk", "end": "ending"}
+	"pick": "day", "plank": "day", "wild": "day", "night": "day", "rack": "dusk", "end": "ending", "result": ""}
+## 盖在一局上的外壳页：战斗声冻住，不收场（审查声音 0）。
+const OVER := ["pause", "settings", "seen"]
 
 var audio: Node
 var ui_keys: Dictionary = {}
@@ -54,9 +56,14 @@ func on_view(view: Dictionary, page: Control) -> void:
 	if not on():
 		return
 	var phase := str(view.get("phase", ""))
+	if phase in OVER:
+		if _battle != null:
+			audio.call("set_battle_paused", true)
+		return
 	if phase != "battle" and _battle != null:
 		_end_battle()
-	if PHASE_MUSIC.has(phase):
+	var ended: bool = phase == "end" and bool(view.get("body", {}).get("done", false))
+	if PHASE_MUSIC.has(phase) and not ended:  # 结局收场已经停乐，不再从头放（审查声音 4）
 		audio.call("set_music", PHASE_MUSIC[phase])
 	_event_page = page if phase == "event" and "spoken" in page else null
 	_spoken = 0
@@ -101,6 +108,8 @@ func _end_battle() -> void:
 
 
 func _send(e: Dictionary) -> void:
+	if _battle != null and not bool(_battle.get("playing")):
+		_last_clock = float(_battle.get("clock"))  # 逐步：时钟是自己走的，不算跳转（审查声音 1）
 	audio.call("battle_event", e)
 	if tracing and trace.size() < 4000:
 		var i := int(e.get("i", -1))

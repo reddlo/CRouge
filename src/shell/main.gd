@@ -18,6 +18,8 @@ const Crash := preload("res://src/shell/crash_panel.gd")
 const Views := preload("res://src/shell/shell_views.gd")
 const Args := preload("res://src/shell/args.gd")
 const Sound := preload("res://src/shell/sound.gd")
+const Dialog := preload("res://src/shell/dialog.gd")
+const Lock := preload("res://src/shell/lock.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
 const FIRST_FAMS := ["滚", "摞", "溢", "憋"]
@@ -38,6 +40,9 @@ var stage: Stage
 var worker: Worker
 var crash: Crash
 var sound: Sound
+var dialog: Dialog
+var lock: Lock
+var _on_choice: Callable
 var _pending: Dictionary = {}
 var _gen: int = 0  # 每换一次 state 加一；旧的预览 Callable 一看对不上就不算
 
@@ -70,6 +75,13 @@ func _build() -> void:
 	worker = Worker.new()
 	worker.done.connect(_on_done)
 	add_child(worker)
+	dialog = Dialog.new()
+	dialog.chosen.connect(func(i: int) -> void:
+		var f := _on_choice
+		_on_choice = Callable()
+		if f.is_valid():
+			f.call(i))
+	add_child(dialog)
 	crash = Crash.new()
 	crash.to_title.connect(_crash_title)
 	crash.dismissed.connect(func() -> void: crash.hide())
@@ -78,6 +90,11 @@ func _build() -> void:
 
 func _boot() -> void:
 	store = Store.new(str(args.get("data", Store.DIR)))
+	lock = Lock.new(store.dir)
+	if not lock.take():
+		_on_choice = func(_i: int) -> void: get_tree().quit()
+		dialog.ask("《沉的那头》已经开着一个了。同一份存档只能开一个，不然两边会互相盖掉进度。这一个先关了。", ["好"])
+		return
 	boot["frame1"] = Time.get_ticks_msec()
 	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
 	stage.catalog = RunData.items()
@@ -91,6 +108,7 @@ func _boot() -> void:
 	if args.has("fresh"):
 		store.clear_all()
 		meta = store.load_meta()
+	_settle_pending()
 	boot_ms = Time.get_ticks_msec()
 	print("SHELL_BOOT_MS %d items=%d" % [boot_ms, (data.get("items", {}) as Dictionary).size()])
 	if args.has("autoplay"):
@@ -167,6 +185,7 @@ func refresh() -> void:
 	sound.on_view(v, stage.page())
 	for err: String in store.take_errors():
 		stage.show_error(err)
+		dialog.say(err, 6.0)
 	view_shown.emit(v)
 
 
@@ -202,22 +221,56 @@ func _on_done(tag: String, r: Variant) -> void:
 	if not bool(r.get("ok", false)):
 		stage.show_error(str(r.get("error", "做不成")))
 		return
+	var bad := RunSave.validate_run(r.state if r.get("state") is Dictionary else {})
+	if bad != "":
+		_refuse(bad)  # 审查外壳 0：发行包里脚本出错不报，坏状态不许换上去、不许存
+		return
 	var was := str(state.get("phase", ""))
 	state = r.state
 	if was == "handle" and str(state.phase) != "handle" and int(meta.get("runs", 0)) == 0:
 		state["fams"] = FIRST_FAMS.duplicate()
 	if _run_over():
 		sound.run_over(str(state.get("now", {}).get("ending", "")) == "动了一下")
-		meta = RunSave.merge_meta(meta, state)
-		store.save_meta(meta)
-		store.clear_run()
+		_settle_run()
 	else:
 		store.save_run(state)
 	refresh()
 
 
+func _refuse(why: String) -> void:
+	push_warning("外壳：动作算出来的状态不对（%s），没换上、没存" % why)
+	var path := guard.write_report([{"text": "动作结果不合格：" + why, "stack": ""}],
+		{"phase": shown.get("phase", ""), "action": _pending})
+	crash.open(path, true)
+
+
 func _run_over() -> bool:
 	return str(state.get("phase", "")) == "end" and bool(state.get("now", {}).get("done", false))
+
+
+## 一局打完并进跨局记录（审查外壳 7）：记录存成了才删这一局；没存成就把打完的局留在盘上，
+## 下次开机（_settle_pending）再并一次。用「种子-第几局」做记号，不会并两遍。
+func _settle_run() -> void:
+	var key := "%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]
+	var merged: Array = meta.get("merged", [])
+	if not merged.has(key):
+		var m2: Dictionary = RunSave.merge_meta(meta, state)
+		m2["merged"] = (merged + [key]).slice(-50)
+		if not store.save_meta(m2):
+			store.save_run(state)
+			dialog.say("这一局的记录没存进去，打完的局先留着，下次开游戏再补。", 8.0)
+			return
+		meta = m2
+	store.clear_run()
+
+
+## 开机时看看盘上有没有打完了却没并进记录的局。
+func _settle_pending() -> void:
+	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
+	if str(peek.get("phase", "")) == "end" and bool(peek.get("now", {}).get("done", false)):
+		state = peek
+		_settle_run()
+		state = {}
 
 
 func new_run() -> void:
@@ -228,31 +281,71 @@ func new_run() -> void:
 	refresh()
 
 
+## 有局在打时点「新的一局」先问一句（审查外壳 6，统筹定）。
+func ask_new() -> void:
+	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
+	if peek.is_empty():
+		new_run()
+		return
+	_on_choice = func(i: int) -> void:
+		if i == 0:
+			continue_run()
+		else:
+			store.archive_run()
+			new_run()
+	dialog.ask("还有一局没打完（第 %d 天，输了 %d 晚）。新开一局的话，这一局就收起来，不能再接着打。" % [
+		int(peek.get("day", 0)), int(peek.get("high", 0))], ["接着打这一局", "收起它，开新的"])
+
+
 func continue_run() -> void:
 	state = store.load_run()
 	overlays.clear()
 	refresh()
 
 
+## 存好回标题；没存成就留在原地问（审查外壳 7）。
 func to_title() -> void:
-	if not _run_over():
-		store.save_run(state)
+	if not _run_over() and not store.save_run(state):
+		_ask_unsaved(func() -> void:
+			state = {}
+			overlays.clear()
+			refresh(), to_title)
+		return
 	state = {}
 	overlays.clear()
 	refresh()
 
 
 func quit_game() -> void:
-	if not state.is_empty() and not _run_over():
-		store.save_run(state)
+	if not state.is_empty() and not _run_over() and not store.save_run(state):
+		_ask_unsaved(_really_quit, quit_game)
+		return
+	_really_quit()
+
+
+func _really_quit() -> void:
 	store.save_settings(prefs)
+	if lock != null:
+		lock.release()
 	get_tree().quit()
+
+
+func _ask_unsaved(give_up: Callable, retry: Callable) -> void:
+	var errs: Array = store.take_errors()
+	_on_choice = func(i: int) -> void:
+		if i == 0:
+			retry.call()
+		else:
+			give_up.call()
+	dialog.ask("这一局没存进去：%s" % ("；".join(errs) if not errs.is_empty() else "原因不明"), ["再试一次", "不存了"])
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and store != null:
 		if not state.is_empty() and not _run_over():
 			store.save_run(state)
+		if lock != null:
+			lock.release()
 
 
 func _crash_title() -> void:

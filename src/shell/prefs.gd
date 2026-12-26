@@ -5,14 +5,21 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 
 
-static func apply(prefs: Dictionary, lock_window: bool) -> void:
+static var _last_mode: int = -1
+static var _windowed_rect: Rect2i = Rect2i()
+
+
+## 开机时整套落一遍；改设置时只落改的那一项（审查外壳 11：调音量不许动窗口）。
+static func apply(prefs: Dictionary, lock_window: bool, only: String = "") -> void:
 	Cut.text_scale = 1.25 if bool(prefs.get("large", false)) else 1.0
 	Cut.motion = clampi(int(prefs.get("motion", 2)), 0, 2)
 	if lock_window or DisplayServer.get_name() == "headless":
 		return
-	var vsync := DisplayServer.VSYNC_ENABLED if bool(prefs.get("vsync", true)) else DisplayServer.VSYNC_DISABLED
-	DisplayServer.window_set_vsync_mode(vsync)
-	_window(int(prefs.get("window", 0)))
+	if only == "" or only == "vsync":
+		var vsync := DisplayServer.VSYNC_ENABLED if bool(prefs.get("vsync", true)) else DisplayServer.VSYNC_DISABLED
+		DisplayServer.window_set_vsync_mode(vsync)
+	if only == "" or only == "window":
+		_window(int(prefs.get("window", 0)))
 
 
 ## 给界面的那一份：界面只读 large、motion、patterns、dialogue 和四条音量。
@@ -23,7 +30,13 @@ static func for_view(prefs: Dictionary) -> Dictionary:
 
 
 
+## 自己记上一次的模式，不靠 window_get_mode（无边框铺满时引擎会报成全屏）。
+## 进无边框、全屏前记下窗口的位置大小，回「窗口」时还原；没记过就 1280×720 居中。玩家自己最大化的窗口不动。
 static func _window(mode: int) -> void:
+	if mode == _last_mode:
+		return
+	if _last_mode <= 0 and mode > 0:
+		_windowed_rect = Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size())
 	match mode:
 		1:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -35,6 +48,14 @@ static func _window(mode: int) -> void:
 			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_:
-			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+			if _last_mode > 0:
+				DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+				var r := _windowed_rect
+				if r.size.x < 200:
+					var screen := DisplayServer.window_get_current_screen()
+					var ss := DisplayServer.screen_get_size(screen)
+					r = Rect2i(DisplayServer.screen_get_position(screen) + (ss - Vector2i(1280, 720)) / 2, Vector2i(1280, 720))
+				DisplayServer.window_set_size(r.size)
+				DisplayServer.window_set_position(r.position)
+	_last_mode = mode
