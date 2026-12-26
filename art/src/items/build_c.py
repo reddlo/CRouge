@@ -21,6 +21,7 @@ import zan
 import bridge_items3
 
 ART = tao.ART + shao.ART + zan.ART + bridge_items3.ART
+ART += [tao.diaochuang, zan.famahe, zan.duimenweng, shao.songshuiguan, zan.zhaolingwan]
 TABLES = ("tao", "shao", "zan", "bridge-items3")
 
 
