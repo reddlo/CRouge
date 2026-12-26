@@ -98,6 +98,8 @@ static func slab(c: CanvasItem, r: Rect2, color: Color, variant: int = 0) -> voi
 				x+w*0.38,y+h-k*0.25, x+k,y+h, x,y+h-k], color)
 
 static func cut(c: CanvasItem, a: Vector2, b: Vector2, width: float, color: Color = PAPER) -> void:
+	if width < 0.05 or a.distance_squared_to(b) < 0.01:
+		return
 	var d := (b - a).orthogonal().normalized() * width * 0.5
 	c.draw_colored_polygon(PackedVector2Array([a, a.lerp(b, 0.42) + d, b, a.lerp(b, 0.5) - d]), color)
 

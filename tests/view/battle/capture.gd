@@ -27,6 +27,8 @@ func _run() -> void:
 		"flip": await _flip()
 		"common": await _common()
 		"profile": await _profile()
+		"events": await _events()
+		"sweep": await _sweep()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -58,7 +60,7 @@ func _common() -> void:
 	await _take("05-mass")
 
 func _start(label: String) -> void:
-	rec = Fixtures.battle(label)
+	rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
 	rec.opts.autoplay = false
 	view.setup(rec.me,rec.foe,rec.log,cards,rec.opts)
 	view.playing = true
@@ -130,24 +132,73 @@ func _flip() -> void:
 		view.seek_seconds(lerpf(s.starts[i],s.ends[i],row[1]))
 		await _take("%03d-%02d" % [i,roundi(row[1]*100)])
 
+func _events() -> void:
+	var rows := {"day1-0":[15,18,24,30,32,35,40],"day1-1":[30,32,43,45,52,58,91,105],
+		"day2-0":[39,45,46,55],"day2-1":[26,45],"day3-0":[48,88,123],"day3-1":[50,51,58,88],
+		"day5-0":[39],"day5-1":[89,99,154],"nails":[74,82],"strong3":[89],"strong5":[273],
+		"extra":[3,4,5,8]}
+	var n := 0
+	for label: String in rows:
+		_start(label)
+		var table := view.replay.score
+		for i: int in rows[label]:
+			var e: Dictionary = rec.log[i]
+			var phase := 0.86 if e.k == "口" else 0.56
+			view.seek_seconds(lerpf(table.starts[i],table.ends[i],phase))
+			await _take("%02d-%s-%03d" % [n,label,i])
+			n += 1
+
+func _sweep() -> void:
+	var drawn := 0
+	var cases := ["extra"]
+	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
+		if path.ends_with(".json"):
+			cases.append(path.get_basename())
+	for label: String in cases:
+		_start(label)
+		var table := view.replay.score
+		for i: int in table.steps:
+			var e: Dictionary = table.events[i]
+			for u: float in [0.0,0.5,0.93]:
+				view.frame.alt = u == 0.93
+				view.seek_seconds(lerpf(table.starts[i],table.ends[i],u))
+				await process_frame
+				drawn += 1
+			if e.k == "落":
+				view.seek_event(i)
+				await process_frame
+				drawn += 1
+	print("SWEEP_PASS ", drawn, " 帧")
+
 func _profile() -> void:
 	_start("strong8")
+	var total := view.replay.score.duration
+	for i: int in 90:
+		view.seek_seconds(total*i/90.0)
+		await process_frame
+	await _measure(980,false)
+	await _measure(420,true)
+
+func _measure(count: int, random_seek: bool) -> void:
 	var stats := PackedFloat64Array()
 	var logic := PackedFloat64Array()
 	var last := Time.get_ticks_usec()
-	for i: int in 480:
+	for i: int in count:
 		var start := Time.get_ticks_usec()
-		view.seek_seconds(view.replay.score.duration * fposmod(i*0.017,1.0))
+		var at := fposmod(i*0.38619,1.0) if random_seek else i / float(count - 1)
+		view.seek_seconds(view.replay.score.duration * at)
 		var finish := Time.get_ticks_usec()
 		await process_frame
 		var now := Time.get_ticks_usec()
-		if i >= 60:
-			stats.append((now-last)*0.001)
-			logic.append((finish-start)*0.001)
+		stats.append((now-last)*0.001)
+		logic.append((finish-start)*0.001)
 		last = now
 	stats.sort()
 	logic.sort()
-	print("PROFILE frames=", stats.size(), " frame_ms=",_quantiles(stats)," sample_ms=",_quantiles(logic))
+	print("PROFILE ", "seek" if random_seek else "play", " frames=", stats.size(),
+		" frame_ms=",_quantiles(stats)," sample_ms=",_quantiles(logic))
 
 func _quantiles(sorted: PackedFloat64Array) -> String:
-	return "p50 %.3f p95 %.3f p99 %.3f max %.3f" % [sorted[210],sorted[399],sorted[415],sorted[-1]]
+	var n := sorted.size()-1
+	return "p50 %.3f p95 %.3f p99 %.3f max %.3f" % [sorted[roundi(n*0.50)],
+		sorted[roundi(n*0.95)],sorted[roundi(n*0.99)],sorted[-1]]
