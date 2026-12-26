@@ -318,7 +318,10 @@
 <g transform="translate(586 744) rotate(-18) scale(1.33)" >
 <path fill="#181926" fill-rule="nonzero" d="M-50 -46L36 -50L51 -36L49 48L-46 50Z" />
 </g>
-<path fill="#748249" fill-rule="nonzero" d="M158 650Q518 1011 890 584L852 671Q521 1012 200 734Z" />
+<path fill="#748249" fill-rule="nonzero" d="M22 525L141 494L265 512L293 550L154 532L19 568Z" />
+<path fill="#748249" fill-rule="nonzero" d="M818 461L992 434L1000 489L908 476L787 524Z" />
+<path fill="#748249" fill-rule="nonzero" d="M33 822L132 763L291 803L374 838L164 812L79 863Z" />
+<path fill="#748249" fill-rule="nonzero" d="M749 790L863 768L919 713L995 769L953 794L915 764L846 812Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
 <path fill="#594469" fill-rule="nonzero" d="M600.22 833.9817838757001l18 -13l14 20l-14 -10Z" />
