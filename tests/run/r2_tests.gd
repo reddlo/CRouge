@@ -10,7 +10,7 @@ func run(cb: Callable) -> void:
 	for t in [
 		"t_retry_snapshot", "t_end_fallback", "t_news",
 		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
-		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet",
+		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run",
 	]:
 		call(t)
 
@@ -334,3 +334,20 @@ func t_unknown_verb_quiet() -> void:
 	RunVerbs.apply(s, {"no_such_verb": true}, {})
 	ok.call(s["notes"].is_empty(), "不认得的动词不往玩家看的话里写")
 	ok.call(RunVerbs.KNOWN.size() == RunVerbs.DO_SPEC.size() and RunVerbs.KNOWN.all(func(k): return RunVerbs.DO_SPEC.has(k)), "KNOWN 和 DO_SPEC 一致")
+
+
+## 骨架 5：第一局小结预告的，和第二天真放开的一致。
+func t_tomorrow_first_run() -> void:
+	var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "lining": "衬", "swap": "换件"}
+	var bad: Array = []
+	for d in range(1, 7):
+		var s := fresh()
+		s["day"] = d
+		var text := RunNight._tomorrow(s)
+		var s2 := fresh()
+		s2["day"] = d + 1
+		for k in names:
+			var opened := RunRules.teach_open(s2, k) and not RunRules.teach_open(s, k)
+			if opened != text.contains("%s开了" % names[k]):
+				bad.append("第%d晚 %s：%s" % [d, k, text])
+	ok.call(bad.is_empty(), "第一局小结预告和第二天放开的一致：%s" % [bad])
