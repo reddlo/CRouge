@@ -276,9 +276,12 @@ def keep_words(day, rows):
     return rows
 
 
+OLD_KEYS = ("win", "win_habit", "gain", "gain_twin")      # 旧尺子（Python 替身）量的，定稿只留 smart、casual
+
+
 def write_day(day, rows):
     FOES_DIR.mkdir(parents=True, exist_ok=True)
-    rows = keep_words(day, rows)
+    rows = [{k: v for k, v in r.items() if k not in OLD_KEYS} for r in keep_words(day, rows)]
     body = "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
     (FOES_DIR / f"d{day}.json").write_text(body, encoding="utf-8", newline="\n")
 
