@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -547,17 +547,14 @@ func t_round3() -> void:
 	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
 	ok(not r1["ok"] and r1["error"] == "合档明天才开", "第一天拖同名件：合档明天才开")
 	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档明天才开", "架上有同名同档就提示合档明天才开")
-	# 没有门槛就不出那一句和那一项
-	var sc := RunScenesData.by_id("tutorial_menkan")
-	if not sc.is_empty():
-		var s2 := RunFlow.new_run(3, "plain", 0, {})
-		s2["day"] = 3
-		s2["phase"] = "event"
-		RunEvents.start_scene(s2, sc)
-		var body := RunEvents.body(s2)
-		ok(not JSON.stringify(body).contains("你架上也挂着门槛") and not body["choices"].any(func(c): return str(c["text"]).contains("门槛挂到最外头")), "架上没有门槛：不出那句和那一项")
-		RunShelf.place_new(s2, RunShelf.new_item(s2, "menkan", 0))
-		ok(RunEvents.body(s2)["choices"].any(func(c): return str(c["text"]).contains("门槛挂到最外头")), "挂了门槛才出那一项")
+	# 门槛那场：剧情线拆成两段，架上有门槛出 tutorial_menkan，没有出 tutorial_menkan_plain
+	var s2 := RunFlow.new_run(3, "plain", 0, {})
+	s2["day"] = 3
+	var ids: Array = RunScenesData.eligible(s2).map(func(x): return str(x["id"]))
+	ok(not ids.has("tutorial_menkan") and ids.has("tutorial_menkan_plain"), "架上没有门槛：只出不提门槛的那段")
+	RunShelf.place_new(s2, RunShelf.new_item(s2, "menkan", 0))
+	ids = RunScenesData.eligible(s2).map(func(x): return str(x["id"]))
+	ok(ids.has("tutorial_menkan") and not ids.has("tutorial_menkan_plain"), "挂了门槛才出提门槛的那段")
 	# 往局对手：阵容里有已删物品就不用它
 	var s3 := RunFlow.new_run(3, "plain", 0, {"runs": 4, "past": [{"id": "p1", "run": 1, "by_day": {"3": {"items": [{"id": "yijingshanle", "tier": 0, "cell": 1}]}}}]})
 	s3["day"] = 3
@@ -569,7 +566,7 @@ func t_round3() -> void:
 
 
 func t_round3_quest_flow() -> void:
-	var sc := RunScenesData.by_id("tutorial_menkan")
+	var sc := RunScenesData.by_id("tutorial_menkan_plain")
 	if sc.is_empty():
 		return
 	var s := RunFlow.new_run(3, "plain", 0, {})
@@ -617,3 +614,46 @@ func t_round3_sys() -> void:
 	var b := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, b)
 	ok(RunFlow.view(s)["shelf"]["items"].any(func(c): return not c["partners"].is_empty()), "能合的写进 partners")
+
+
+## 48 件托付各交一次：收的人的话依次出、拿到什么填了真数，没有空词、没填的括号、<null>，也不会不说话就跳回地图。
+func t_all_deliveries() -> void:
+	var bad: Array = []
+	for n in RunQuests.all():
+		var q := RunQuests.by_n(int(n))
+		var s := RunFlow.new_run(int(n), "plain", 0, {"runs": 2})
+		s["day"] = 3
+		var placed := false
+		var why := ""
+		for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai", "lengbandeng", "gundan"] + RunData.items().keys().slice(0, 60):
+			var h := RunShelf.new_item(s, id, 0)
+			if RunShelf.place_new(s, h) != "":
+				s["shelf"] = []
+				s["bag"] = []
+				RunShelf.place_new(s, h)
+			why = RunVerbs.quest_in(s, int(h["uid"]), int(n))
+			if why == "":
+				placed = true
+				break
+		if not placed:
+			bad.append("%d %s：没有收得下它的（%s）" % [int(n), q.get("name", ""), why])
+			continue
+		var r: Dictionary = s["quests"][0]
+		s["phase"] = "event"
+		RunEvents.start_delivery(s, int(r["uid"]), str(r["id"]))
+		var res := RunFlow.act(s, {"do": "choose", "i": 0})
+		if not res["ok"]:
+			bad.append("%d：%s" % [int(n), res["error"]])
+			continue
+		var b := RunEvents.body(res["state"])
+		var texts: Array = [str(b.get("gain", ""))]
+		if b.get("reply") is Dictionary:
+			texts.append(str(b["reply"]["text"]))
+		for l in b.get("reply_more", []):
+			texts.append(str(l["text"]))
+		if str(res["state"]["phase"]) != "event" or not b.get("reply") is Dictionary or b.get("reply_more", []).is_empty():
+			bad.append("%d %s：交完没走完收的人的话" % [int(n), q.get("name", "")])
+		for t in texts:
+			if t.strip_edges() == "" or t.contains("{") or t.contains("<null>"):
+				bad.append("%d %s：「%s」" % [int(n), q.get("name", ""), t])
+	ok(bad.is_empty(), "48 件托付各交一次都说得完整：%s" % "；".join(bad.slice(0, 8)))
