@@ -1,54 +1,971 @@
 {
-"_说明":"托付 48 件。id 以剧情那份（data/story/quests）为准。剧情在 06 第 6 节，这里只管在肚里时改什么（fx）、期限（days，0 是不限；第二轮起至少两天）、交货留下哪道凹痕。在肚里另有「变沉」：按上架压过的晚数，第一晚 +5，第二晚再 +10，第三晚起再 +20（quest_grow_steps），过期那晚起退回 108。groups 是只能成全一件的几组，按号写。",
-"groups":[[4, 5], [5, 7, 12, 38], [6, 15], [8, 9], [8, 35, 40], [13, 14], [17, 18], [19, 20], [21, 22], [24, 36], [25, 28], [26, 27], [31, 32, 26], [28, 30], [33, 34], [35, 36], [42, 43], [45, 46], [2, 48], [38, 39]],
-"list":[
-{"n": 1, "id": "changding", "name": "一包长钉", "from": "封口", "to": "撑着", "days": 3, "fx": {"set": {"nailed": true}}, "dent": "jian", "text": "我落的块钉在正下方那段，推不走也滚不动。"},
-{"n": 2, "id": "disisheng", "name": "第四声", "from": "垫子", "to": "", "days": 0, "fx": {"side": {"foe_calls_need": 4}}, "dent": "qiangsheng", "text": "对面要舀满四格，才能赢我。"},
-{"n": 3, "id": "shengtou", "name": "一截绳头", "from": "倒倒", "to": "漏网", "days": 2, "fx": {"eng": {"owe": 1, "owe_until": "out"}}, "dent": "she", "text": "它的块先悬着，等外侧那件落块时一起落。"},
-{"n": 4, "id": "dianbei", "name": "一张垫背", "from": "垫子", "to": "掂掂", "days": 3, "fx": {"eng": {"leak_in": 20}}, "dent": "daixiao", "text": "每块落下时，两成漏到往里一段。"},
-{"n": 5, "id": "man", "name": "一张「满」", "from": "掂掂", "to": "封口", "days": 2, "fx": {"eng": {"pass_water": true}}, "dent": "xiaosheng", "text": "灌给它的水它不留，一滴不漏推给外侧那件。"},
-{"n": 6, "id": "geyeyu", "name": "一碗隔夜雨", "from": "浅浅", "to": "晒两天", "days": 2, "fx": {"set": {"start_water": "full"}}, "dent": "daoliu", "text": "开场先接好两秒雨。"},
-{"n": 7, "id": "menkan", "name": "半块旧门槛", "from": "晒两天", "to": "封口", "days": 4, "fx": {"tags": "沿"}, "dent": "yan", "text": "正下方那段，我的圆块滚不出去。"},
-{"n": 8, "id": "duoyili", "name": "多出来的一粒", "from": "一堆", "to": "浅浅", "days": 4, "fx": {"eng": {"split_out": true}}, "dent": "ji", "text": "每块分两半：一半正下方，一半再往外一段。"},
-{"n": 9, "id": "shibali", "name": "十八粒的口袋", "from": "一堆", "to": "隔代", "days": 3, "fx": {"seg": "spread"}, "dent": "daixiao", "text": "每块散成三份，近、中、梢各一份。"},
-{"n": 10, "id": "xunqishi", "name": "寻一粒的启事", "from": "一堆", "to": "过堂", "days": 2, "fx": {"first_act": [{"a": "pour", "who": "outs", "share": 12}]}, "dent": "kongxiang", "text": "响之前，先给外侧每件匀一小口水。"},
-{"n": 11, "id": "maoming", "name": "冒名的一粒", "from": "漏网", "to": "一堆", "days": 2, "fx": {"add_act": [{"a": "fall", "shape": "圆", "share": 15}]}, "dent": "tiezhe", "text": "每响一次，另外滚出一小颗圆的。"},
-{"n": 12, "id": "laosangai", "name": "老三的盖子", "from": "隔代", "to": "封口", "days": 3, "fx": {"add_act": [{"a": "lid", "who": "self", "v": 10}], "set": {"pct": 15}}, "dent": "gai", "text": "块重一成半；落完自己盖一秒。"},
-{"n": 13, "id": "douhao", "name": "一句「都好」", "from": "过堂", "to": "隔代", "days": 2, "fx": {"eng": {"dry": 1}, "set": {"start_water": "full"}}, "dent": "kongxiang", "text": "开场先接好两秒雨；头一次响不落块。"},
-{"n": 14, "id": "chicun", "name": "一张尺寸", "from": "隔代", "to": "掂掂", "days": 3, "fx": {"add_act": [{"a": "gather", "share": 20}]}, "dent": "tiezhe", "text": "每响一次，别段同形状的块往我最重那堆挪一些。"},
-{"n": 15, "id": "huili", "name": "一罐回礼", "from": "撑着", "to": "晒两天", "days": 2, "fx": {"eng": {"no_leak": true}}, "dent": "furuan", "text": "水从它这格溢出去，一点不漏。"},
-{"n": 16, "id": "zhanzuo", "name": "一块占座的布", "from": "晒两天", "to": "撑着", "days": 3, "fx": {"eng": {"guard_seg": true}}, "dent": "gezhe", "text": "正下方那段，对面的块滚不过来，也推不进来。"},
-{"n": 17, "id": "cuitiao", "name": "一张催条", "from": "撑着", "to": "拿着呢", "days": 2, "fx": {"first_act": [{"a": "pour", "who": "slowest", "share": 12}]}, "dent": "ji", "text": "响之前，先匀一口水给我最慢的那件。"},
-{"n": 18, "id": "shitou", "name": "别人的石头", "from": "拿着呢", "to": "一肚子", "days": 2, "fx": {"set": {"pct": 30, "speed": -20}}, "dent": "zhanzhu", "text": "块重三成，接满慢两成。"},
-{"n": 19, "id": "baode", "name": "薄的那包", "from": "两片（薄）", "to": "两片（厚）", "days": 2, "fx": {"eng": {"aloof": "out"}}, "dent": "gezhe", "text": "它和外侧那件互不相干，像中间空着一格。"},
-{"n": 20, "id": "houde", "name": "厚的那包", "from": "两片（厚）", "to": "两片（薄）", "days": 2, "fx": {"eng": {"bridge": true}}, "dent": "tiezhe", "text": "它两边那两件，算紧挨着。"},
-{"n": 21, "id": "youyudi", "name": "一张「有余地」", "from": "掂掂", "to": "没拆", "days": 2, "belly_free": true, "fx": {}, "dent": "busuan", "text": "肚里放着这张也算空着，还能再套一件小的。"},
-{"n": 22, "id": "xiaoli", "name": "一样小礼", "from": "浅浅", "to": "没拆", "days": 2, "fx": {"add_abil": [{"on": "hit_own", "do": [{"a": "fall", "shape": "圆", "share": 25}]}]}, "dent": "daixiao", "text": "对面动我的块时，它肚里那颗圆的滚出来。"},
-{"n": 23, "id": "huleqian", "name": "糊了的签", "from": "没拆", "to": "漏网", "days": 4, "fx": {"shape": "$out"}, "dent": "tiezhe", "text": "它落的块，形状跟着外侧那件。"},
-{"n": 24, "id": "jiuqi", "name": "一口旧气", "from": "一肚子", "to": "别晃", "days": 2, "fx": {"add_act": [{"a": "gas", "side": "opp", "seg": "here", "share": 18}]}, "dent": "daiqi", "text": "每响一次，往对面正下方那段底下顶一口气。"},
-{"n": 25, "id": "duibuzhu", "name": "一句「对不住」", "from": "挨个儿", "to": "一肚子", "days": 3, "fx": {"convert": {"from": "方", "to": "软", "share": 40}}, "dent": "furuan", "text": "它落的方块有四成变软，会粘。"},
-{"n": 26, "id": "dangshe", "name": "一截铛舌", "from": "先押着", "to": "响得很", "days": 2, "fx": {"first_act": [{"a": "pour", "who": "sides", "share": 12}]}, "dent": "kongxiang", "text": "响之前，先从肚里震两小口水给两侧。"},
-{"n": 27, "id": "xiaosheng", "name": "小声的一句", "from": "响得很", "to": "垫子", "days": 3, "fx": {"eng": {"mute": true}, "set": {"pct": 20}}, "dent": "xiaosheng", "text": "它落块不惊动邻居，谁也不跟着动；块重两成。"},
-{"n": 28, "id": "zuilitou", "name": "最里头那截绳", "from": "挨个儿", "to": "一肚子", "days": 3, "fx": {"eng": {"owe": 2}}, "dent": "she", "text": "头两次响不落，第三次一起落。"},
-{"n": 29, "id": "huanzhang", "name": "浅浅的还账", "from": "浅浅", "to": "挨个儿", "days": 2, "fx": {"secs_pct": 50}, "dent": "ji", "text": "半满就响，块也只有一半。"},
-{"n": 30, "id": "xinquan", "name": "五个新圈", "from": "撑着", "to": "挨个儿", "days": 2, "fx": {"add_act": [{"a": "boost_next", "who": "out", "share": 18}]}, "dent": "tiantou", "text": "每响一次，外侧那件的下一块重一些。"},
-{"n": 31, "id": "zizou", "name": "会自己走的一团", "from": "先押着", "to": "漏网", "days": 2, "fx": {"add_act": [{"a": "push", "pile": {"side": "own", "seg": "here"}, "dir": "out", "price": "push", "share": 30}]}, "dent": "daixiao", "text": "每响一次，正下方最重那堆往外挪一段；梢段的会落水。"},
-{"n": 32, "id": "shutiao", "name": "一张赎条", "from": "隔代", "to": "先押着", "days": 4, "fx": {"add_abil": [{"on": "sink_own", "do": [{"a": "boost_next", "who": "self", "share": 40}]}]}, "dent": "zhanzhu", "text": "我的块每掉一回水，它下一块就重一些。"},
-{"n": 33, "id": "banjuhua", "name": "卡住的半句话", "from": "过堂", "to": "倒倒", "days": 4, "fx": {"rain": "hold", "add_abil": [{"on": "front_fall", "if": "water_full", "do": [{"a": "$main", "pct": 100}, {"a": "lid", "who": "front", "v": 10}]}, {"on": "tick2", "if": ["water_full", "front_empty"], "do": [{"a": "$main", "pct": 100}]}]}, "dent": "she", "text": "接满先憋着，正对面落了块才响，顺手盖住那件一秒；正对面空着就照常响。"},
-{"n": 34, "id": "zhaojiu", "name": "一句「照旧」", "from": "封口", "to": "过堂", "days": 2, "fx": {"eng": {"fixed_weight": true}}, "dent": "gai", "text": "每块都和头一块一样重，不会更重，也不会更轻。"},
-{"n": 35, "id": "qingshui", "name": "一层清水", "from": "别晃", "to": "浅浅", "days": 2, "fx": {"first_act": [{"a": "pour", "who": "out", "use": "own"}], "share_pct": 85}, "dent": "ji", "text": "响之前，把一层清水倒给外侧那件；自己轻一些。"},
-{"n": 36, "id": "dini", "name": "一层底泥", "from": "别晃", "to": "漏网", "days": 4, "fx": {"set": {"pct": -12}, "add_abil": [{"on": "full", "max": 6, "do": [{"a": "boost_all", "who": "self", "share": 30}]}]}, "dent": "tiantou", "text": "头一块轻一些，往后一块比一块重，加到第六块。"},
-{"n": 37, "id": "jiaowo", "name": "一对脚窝", "from": "漏网", "to": "隔代", "days": 3, "fx": {"eng": {"guard": "always"}}, "dent": "zhanzhu", "text": "它的块推不走，也敲不掉。"},
-{"n": 38, "id": "heli", "name": "一份贺礼", "from": "沾光", "to": "封口", "days": 3, "fx": {"share_pct": 85, "add_abil": [{"on": "full", "if": "low", "do": [{"a": "$main", "pct": 40}]}]}, "dent": "tiantou", "text": "板歪向我时落得更重，别的时候轻一些。"},
-{"n": 39, "id": "wuguan", "name": "「与本户无关」", "from": "封口", "to": "沾光", "days": 2, "fx": {"eng": {"aloof": "both"}}, "dent": "gezhe", "text": "它不算谁的邻居，也没有邻居。"},
-{"n": 40, "id": "shengfan", "name": "一盆剩饭", "from": "撑着", "to": "浅浅", "days": 2, "fx": {"add_act": [{"a": "fall", "shape": "软", "seg": "near", "share": 20}]}, "dent": "furuan", "text": "每响一次，近段多落一小摊软的。"},
-{"n": 41, "id": "guajiao", "name": "一层刮下来的胶", "from": "沾光", "to": "倒倒", "days": 2, "fx": {"eng": {"shape_heavy": true}}, "dent": "furuan", "text": "它的块并进正下方最重那堆，形状跟着那堆。"},
-{"n": 42, "id": "zhaoshui", "name": "一洼照得见人的水", "from": "浅浅", "to": "倒倒", "days": 2, "fx": {"add_act": [{"a": "copy", "who": "in", "v": 50}]}, "dent": "zhaozhe", "text": "每响一次，学里侧那件做一遍，至多五成力。"},
-{"n": 43, "id": "sijie", "name": "一个打死的结", "from": "倒倒", "to": "掂掂", "days": 3, "fx": {"eng": {"guard": 20}}, "dent": "xiaosheng", "text": "它的块落下头两秒，对面推不动、敲不着。"},
-{"n": 44, "id": "meishaowan", "name": "没捎完的一件", "from": "旧提手", "to": "原来那位", "days": 3, "fx": {"steal": {"pct": 50, "all": true}}, "dent": "", "text": "自己做完，再把原来那件的活做一遍，出一半力。"},
-{"n": 45, "id": "shuansheng", "name": "一根拴绳", "from": "一肚子", "to": "隔代", "days": 2, "fx": {"seg": "heavy"}, "dent": "zhanzhu", "text": "它的块落到我最重那堆那一段。"},
-{"n": 46, "id": "xiaode", "name": "小的那个", "from": "隔代", "to": "拿着呢", "days": 2, "fx": {"add_act": [{"a": "fall", "shape": "方", "seg": "inward", "share": 20}]}, "dent": "daixiao", "text": "每块后头跟一小块，落在往里一段。"},
-{"n": 47, "id": "tiantou", "name": "一勺添头", "from": "掂掂", "to": "响得很", "days": 2, "fx": {"add_abil": [{"on": "full", "max": 5, "do": [{"a": "boost_all", "who": "self", "share": 8}]}]}, "dent": "tiantou", "text": "每响一次，往后每块重一些，至多加五次。"},
-{"n": 48, "id": "yiyejiao", "name": "一夜没用掉的觉", "from": "别晃", "to": "垫子", "days": 3, "fx": {"add_abil": [{"on": "start", "do": [{"a": "lid", "who": "self", "v": 30}]}, {"on": "unlid", "max": 1, "do": [{"a": "open", "who": "self", "v": 40}]}]}, "dent": "she", "text": "开场盖着睡三秒，醒了敞开一阵。"}
-]
+ "_说明": "托付 48 件。id 以剧情那份（data/story/quests）为准。剧情在 06 第 6 节，这里只管在肚里时改什么（fx）、期限（days，0 是不限；第二轮起至少两天）、交货留下哪道凹痕。在肚里另有「变沉」：按上架压过的晚数，第一晚 +5，第二晚再 +10，第三晚起再 +20（quest_grow_steps），过期那晚起退回 108。groups 是只能成全一件的几组，按号写。",
+ "groups": [
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   7,
+   12,
+   38
+  ],
+  [
+   6,
+   15
+  ],
+  [
+   8,
+   9
+  ],
+  [
+   8,
+   35,
+   40
+  ],
+  [
+   13,
+   14
+  ],
+  [
+   17,
+   18
+  ],
+  [
+   19,
+   20
+  ],
+  [
+   21,
+   22
+  ],
+  [
+   24,
+   36
+  ],
+  [
+   25,
+   28
+  ],
+  [
+   26,
+   27
+  ],
+  [
+   31,
+   32,
+   26
+  ],
+  [
+   28,
+   30
+  ],
+  [
+   33,
+   34
+  ],
+  [
+   35,
+   36
+  ],
+  [
+   42,
+   43
+  ],
+  [
+   45,
+   46
+  ],
+  [
+   2,
+   48
+  ],
+  [
+   38,
+   39
+  ]
+ ],
+ "list": [
+  {
+   "n": 1,
+   "id": "changding",
+   "name": "一包长钉",
+   "from": "封口",
+   "to": "撑着",
+   "days": 3,
+   "fx": {
+    "set": {
+     "nailed": true
+    }
+   },
+   "dent": "jian",
+   "text": "我落的块钉在正下方那段，推不走也滚不动。"
+  },
+  {
+   "n": 2,
+   "id": "disisheng",
+   "name": "第四声",
+   "from": "垫子",
+   "to": "",
+   "days": 0,
+   "fx": {
+    "side": {
+     "foe_calls_need": 4
+    }
+   },
+   "dent": "qiangsheng",
+   "text": "对面要舀满四格，才能赢我。"
+  },
+  {
+   "n": 3,
+   "id": "shengtou",
+   "name": "一截绳头",
+   "from": "倒倒",
+   "to": "漏网",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "owe": 1,
+     "owe_until": "out"
+    }
+   },
+   "dent": "she",
+   "text": "它的块先悬着，等外侧那件落块时一起落。"
+  },
+  {
+   "n": 4,
+   "id": "dianbei",
+   "name": "一张垫背",
+   "from": "垫子",
+   "to": "掂掂",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "leak_in": 20
+    }
+   },
+   "dent": "daixiao",
+   "text": "每块落下时，两成漏到往里一段。"
+  },
+  {
+   "n": 5,
+   "id": "man",
+   "name": "一张「满」",
+   "from": "掂掂",
+   "to": "封口",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "pass_water": true
+    }
+   },
+   "dent": "xiaosheng",
+   "text": "灌给它的水它不留，一滴不漏推给外侧那件。"
+  },
+  {
+   "n": 6,
+   "id": "geyeyu",
+   "name": "一碗隔夜雨",
+   "from": "浅浅",
+   "to": "晒两天",
+   "days": 2,
+   "fx": {
+    "set": {
+     "start_water": "full"
+    }
+   },
+   "dent": "daoliu",
+   "text": "开场先接好两秒雨。"
+  },
+  {
+   "n": 7,
+   "id": "menkan",
+   "name": "半块旧门槛",
+   "from": "晒两天",
+   "to": "封口",
+   "days": 4,
+   "fx": {
+    "tags": "沿"
+   },
+   "dent": "yan",
+   "text": "正下方那段，我的圆块滚不出去。"
+  },
+  {
+   "n": 8,
+   "id": "duoyili",
+   "name": "多出来的一粒",
+   "from": "一堆",
+   "to": "浅浅",
+   "days": 4,
+   "fx": {
+    "eng": {
+     "split_out": true
+    }
+   },
+   "dent": "ji",
+   "text": "每块分两半：一半正下方，一半再往外一段。"
+  },
+  {
+   "n": 9,
+   "id": "shibali",
+   "name": "十八粒的口袋",
+   "from": "一堆",
+   "to": "隔代",
+   "days": 3,
+   "fx": {
+    "seg": "spread"
+   },
+   "dent": "daixiao",
+   "text": "每块散成三份，近、中、梢各一份。"
+  },
+  {
+   "n": 10,
+   "id": "xunqishi",
+   "name": "寻一粒的启事",
+   "from": "一堆",
+   "to": "过堂",
+   "days": 2,
+   "fx": {
+    "first_act": [
+     {
+      "a": "pour",
+      "who": "outs",
+      "share": 12
+     }
+    ]
+   },
+   "dent": "kongxiang",
+   "text": "响之前，先给外侧每件匀一小口水。"
+  },
+  {
+   "n": 11,
+   "id": "maoming",
+   "name": "冒名的一粒",
+   "from": "漏网",
+   "to": "一堆",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "fall",
+      "shape": "圆",
+      "share": 15
+     }
+    ]
+   },
+   "dent": "tiezhe",
+   "text": "每响一次，另外滚出一小颗圆的。"
+  },
+  {
+   "n": 12,
+   "id": "laosangai",
+   "name": "老三的盖子",
+   "from": "隔代",
+   "to": "封口",
+   "days": 3,
+   "fx": {
+    "add_act": [
+     {
+      "a": "lid",
+      "who": "self",
+      "v": 10
+     }
+    ],
+    "set": {
+     "pct": 15
+    }
+   },
+   "dent": "gai",
+   "text": "块重一成半；落完自己盖一秒。"
+  },
+  {
+   "n": 13,
+   "id": "douhao",
+   "name": "一句「都好」",
+   "from": "过堂",
+   "to": "隔代",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "dry": 1
+    },
+    "set": {
+     "start_water": "full"
+    }
+   },
+   "dent": "kongxiang",
+   "text": "开场先接好两秒雨；头一次响不落块。"
+  },
+  {
+   "n": 14,
+   "id": "chicun",
+   "name": "一张尺寸",
+   "from": "隔代",
+   "to": "掂掂",
+   "days": 3,
+   "fx": {
+    "add_act": [
+     {
+      "a": "gather",
+      "share": 20
+     }
+    ]
+   },
+   "dent": "tiezhe",
+   "text": "每响一次，别段同形状的块往我最重那堆挪一些。"
+  },
+  {
+   "n": 15,
+   "id": "huili",
+   "name": "一罐回礼",
+   "from": "撑着",
+   "to": "晒两天",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "no_leak": true
+    }
+   },
+   "dent": "furuan",
+   "text": "水从它这格溢出去，一点不漏。"
+  },
+  {
+   "n": 16,
+   "id": "zhanzuo",
+   "name": "一块占座的布",
+   "from": "晒两天",
+   "to": "撑着",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "guard_seg": true
+    }
+   },
+   "dent": "gezhe",
+   "text": "正下方那段，对面的块滚不过来，也推不进来。"
+  },
+  {
+   "n": 17,
+   "id": "cuitiao",
+   "name": "一张催条",
+   "from": "撑着",
+   "to": "拿着呢",
+   "days": 2,
+   "fx": {
+    "first_act": [
+     {
+      "a": "pour",
+      "who": "slowest",
+      "share": 12
+     }
+    ]
+   },
+   "dent": "ji",
+   "text": "响之前，先匀一口水给我最慢的那件。"
+  },
+  {
+   "n": 18,
+   "id": "shitou",
+   "name": "别人的石头",
+   "from": "拿着呢",
+   "to": "一肚子",
+   "days": 2,
+   "fx": {
+    "set": {
+     "pct": 30,
+     "speed": -20
+    }
+   },
+   "dent": "zhanzhu",
+   "text": "块重三成，接满慢两成。"
+  },
+  {
+   "n": 19,
+   "id": "baode",
+   "name": "薄的那包",
+   "from": "两片（薄）",
+   "to": "两片（厚）",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "aloof": "out"
+    }
+   },
+   "dent": "gezhe",
+   "text": "它和外侧那件互不相干，像中间空着一格。"
+  },
+  {
+   "n": 20,
+   "id": "houde",
+   "name": "厚的那包",
+   "from": "两片（厚）",
+   "to": "两片（薄）",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "bridge": true
+    }
+   },
+   "dent": "tiezhe",
+   "text": "它两边那两件，算紧挨着。"
+  },
+  {
+   "n": 21,
+   "id": "youyudi",
+   "name": "一张「有余地」",
+   "from": "掂掂",
+   "to": "没拆",
+   "days": 2,
+   "belly_free": true,
+   "fx": {},
+   "dent": "busuan",
+   "text": "肚里放着这张也算空着，还能再套一件小的。"
+  },
+  {
+   "n": 22,
+   "id": "xiaoli",
+   "name": "一样小礼",
+   "from": "浅浅",
+   "to": "没拆",
+   "days": 2,
+   "fx": {
+    "add_abil": [
+     {
+      "on": "hit_own",
+      "do": [
+       {
+        "a": "fall",
+        "shape": "圆",
+        "share": 25
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "daixiao",
+   "text": "对面动我的块时，它肚里那颗圆的滚出来。"
+  },
+  {
+   "n": 23,
+   "id": "huleqian",
+   "name": "糊了的签",
+   "from": "没拆",
+   "to": "漏网",
+   "days": 4,
+   "fx": {
+    "shape": "$out"
+   },
+   "dent": "tiezhe",
+   "text": "它落的块，形状跟着外侧那件。"
+  },
+  {
+   "n": 24,
+   "id": "jiuqi",
+   "name": "一口旧气",
+   "from": "一肚子",
+   "to": "别晃",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "gas",
+      "side": "opp",
+      "seg": "here",
+      "share": 18
+     }
+    ]
+   },
+   "dent": "daiqi",
+   "text": "每响一次，往对面正下方那段底下顶一口气。"
+  },
+  {
+   "n": 25,
+   "id": "duibuzhu",
+   "name": "一句「对不住」",
+   "from": "挨个儿",
+   "to": "一肚子",
+   "days": 3,
+   "fx": {
+    "convert": {
+     "from": "方",
+     "to": "软",
+     "share": 40
+    }
+   },
+   "dent": "furuan",
+   "text": "它落的方块有四成变软，会粘。"
+  },
+  {
+   "n": 26,
+   "id": "dangshe",
+   "name": "一截铛舌",
+   "from": "先押着",
+   "to": "响得很",
+   "days": 2,
+   "fx": {
+    "first_act": [
+     {
+      "a": "pour",
+      "who": "sides",
+      "share": 12
+     }
+    ]
+   },
+   "dent": "kongxiang",
+   "text": "响之前，先从肚里震两小口水给两侧。"
+  },
+  {
+   "n": 27,
+   "id": "xiaosheng",
+   "name": "小声的一句",
+   "from": "响得很",
+   "to": "垫子",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "mute": true
+    },
+    "set": {
+     "pct": 20
+    }
+   },
+   "dent": "xiaosheng",
+   "text": "它落块不惊动邻居，谁也不跟着动；块重两成。"
+  },
+  {
+   "n": 28,
+   "id": "zuilitou",
+   "name": "最里头那截绳",
+   "from": "挨个儿",
+   "to": "一肚子",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "owe": 2
+    }
+   },
+   "dent": "she",
+   "text": "头两次响不落，第三次一起落。"
+  },
+  {
+   "n": 29,
+   "id": "huanzhang",
+   "name": "浅浅的还账",
+   "from": "浅浅",
+   "to": "挨个儿",
+   "days": 2,
+   "fx": {
+    "secs_pct": 50
+   },
+   "dent": "ji",
+   "text": "半满就响，块也只有一半。"
+  },
+  {
+   "n": 30,
+   "id": "xinquan",
+   "name": "五个新圈",
+   "from": "撑着",
+   "to": "挨个儿",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "boost_next",
+      "who": "out",
+      "share": 18
+     }
+    ]
+   },
+   "dent": "tiantou",
+   "text": "每响一次，外侧那件的下一块重一些。"
+  },
+  {
+   "n": 31,
+   "id": "zizou",
+   "name": "会自己走的一团",
+   "from": "先押着",
+   "to": "漏网",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "push",
+      "pile": {
+       "side": "own",
+       "seg": "here"
+      },
+      "dir": "out",
+      "price": "push",
+      "share": 30
+     }
+    ]
+   },
+   "dent": "daixiao",
+   "text": "每响一次，正下方最重那堆往外挪一段；梢段的会落水。"
+  },
+  {
+   "n": 32,
+   "id": "shutiao",
+   "name": "一张赎条",
+   "from": "隔代",
+   "to": "先押着",
+   "days": 4,
+   "fx": {
+    "add_abil": [
+     {
+      "on": "sink_own",
+      "do": [
+       {
+        "a": "boost_next",
+        "who": "self",
+        "share": 40
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "zhanzhu",
+   "text": "我的块每掉一回水，它下一块就重一些。"
+  },
+  {
+   "n": 33,
+   "id": "banjuhua",
+   "name": "卡住的半句话",
+   "from": "过堂",
+   "to": "倒倒",
+   "days": 4,
+   "fx": {
+    "rain": "hold",
+    "add_abil": [
+     {
+      "on": "front_fall",
+      "if": "water_full",
+      "do": [
+       {
+        "a": "$main",
+        "pct": 100
+       },
+       {
+        "a": "lid",
+        "who": "front",
+        "v": 10
+       }
+      ]
+     },
+     {
+      "on": "tick2",
+      "if": [
+       "water_full",
+       "front_empty"
+      ],
+      "do": [
+       {
+        "a": "$main",
+        "pct": 100
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "she",
+   "text": "接满先憋着，正对面落了块才响，顺手盖住那件一秒；正对面空着就照常响。"
+  },
+  {
+   "n": 34,
+   "id": "zhaojiu",
+   "name": "一句「照旧」",
+   "from": "封口",
+   "to": "过堂",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "fixed_weight": true
+    }
+   },
+   "dent": "gai",
+   "text": "每块都和头一块一样重，不会更重，也不会更轻。"
+  },
+  {
+   "n": 35,
+   "id": "qingshui",
+   "name": "一层清水",
+   "from": "别晃",
+   "to": "浅浅",
+   "days": 2,
+   "fx": {
+    "share_pct": 80,
+    "first_act": [
+     {
+      "a": "pour",
+      "who": "out",
+      "share": 20
+     }
+    ]
+   },
+   "dent": "ji",
+   "text": "响之前，先分两成力把一层清水倒给外侧那件。"
+  },
+  {
+   "n": 36,
+   "id": "dini",
+   "name": "一层底泥",
+   "from": "别晃",
+   "to": "漏网",
+   "days": 4,
+   "fx": {
+    "set": {
+     "pct": -12
+    },
+    "add_abil": [
+     {
+      "on": "full",
+      "max": 6,
+      "do": [
+       {
+        "a": "boost_all",
+        "who": "self",
+        "share": 30
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "tiantou",
+   "text": "头一块轻一些，往后一块比一块重，加到第六块。"
+  },
+  {
+   "n": 37,
+   "id": "jiaowo",
+   "name": "一对脚窝",
+   "from": "漏网",
+   "to": "隔代",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "guard": "always"
+    }
+   },
+   "dent": "zhanzhu",
+   "text": "它的块推不走，也敲不掉。"
+  },
+  {
+   "n": 38,
+   "id": "heli",
+   "name": "一份贺礼",
+   "from": "沾光",
+   "to": "封口",
+   "days": 3,
+   "fx": {
+    "share_pct": 85,
+    "add_abil": [
+     {
+      "on": "full",
+      "if": "low",
+      "do": [
+       {
+        "a": "$main",
+        "pct": 40
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "tiantou",
+   "text": "板歪向我时落得更重，别的时候轻一些。"
+  },
+  {
+   "n": 39,
+   "id": "wuguan",
+   "name": "「与本户无关」",
+   "from": "封口",
+   "to": "沾光",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "aloof": "both"
+    }
+   },
+   "dent": "gezhe",
+   "text": "它不算谁的邻居，也没有邻居。"
+  },
+  {
+   "n": 40,
+   "id": "shengfan",
+   "name": "一盆剩饭",
+   "from": "撑着",
+   "to": "浅浅",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "fall",
+      "shape": "软",
+      "seg": "near",
+      "share": 20
+     }
+    ]
+   },
+   "dent": "furuan",
+   "text": "每响一次，近段多落一小摊软的。"
+  },
+  {
+   "n": 41,
+   "id": "guajiao",
+   "name": "一层刮下来的胶",
+   "from": "沾光",
+   "to": "倒倒",
+   "days": 2,
+   "fx": {
+    "eng": {
+     "shape_heavy": true
+    }
+   },
+   "dent": "furuan",
+   "text": "它的块并进正下方最重那堆，形状跟着那堆。"
+  },
+  {
+   "n": 42,
+   "id": "zhaoshui",
+   "name": "一洼照得见人的水",
+   "from": "浅浅",
+   "to": "倒倒",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "copy",
+      "who": "in",
+      "v": 50
+     }
+    ]
+   },
+   "dent": "zhaozhe",
+   "text": "每响一次，学里侧那件做一遍，至多五成力。"
+  },
+  {
+   "n": 43,
+   "id": "sijie",
+   "name": "一个打死的结",
+   "from": "倒倒",
+   "to": "掂掂",
+   "days": 3,
+   "fx": {
+    "eng": {
+     "guard": 20
+    }
+   },
+   "dent": "xiaosheng",
+   "text": "它的块落下头两秒，对面推不动、敲不着。"
+  },
+  {
+   "n": 44,
+   "id": "meishaowan",
+   "name": "没捎完的一件",
+   "from": "旧提手",
+   "to": "原来那位",
+   "days": 3,
+   "fx": {
+    "steal": {
+     "pct": 50,
+     "all": true
+    }
+   },
+   "dent": "",
+   "text": "自己做完，再把原来那件的活做一遍，出一半力。"
+  },
+  {
+   "n": 45,
+   "id": "shuansheng",
+   "name": "一根拴绳",
+   "from": "一肚子",
+   "to": "隔代",
+   "days": 2,
+   "fx": {
+    "seg": "tower"
+   },
+   "dent": "zhanzhu",
+   "text": "它的块落到我最重那堆那一段。"
+  },
+  {
+   "n": 46,
+   "id": "xiaode",
+   "name": "小的那个",
+   "from": "隔代",
+   "to": "拿着呢",
+   "days": 2,
+   "fx": {
+    "add_act": [
+     {
+      "a": "fall",
+      "shape": "方",
+      "seg": "inward",
+      "share": 20
+     }
+    ]
+   },
+   "dent": "daixiao",
+   "text": "每块后头跟一小块，落在往里一段。"
+  },
+  {
+   "n": 47,
+   "id": "tiantou",
+   "name": "一勺添头",
+   "from": "掂掂",
+   "to": "响得很",
+   "days": 2,
+   "fx": {
+    "add_abil": [
+     {
+      "on": "full",
+      "max": 5,
+      "do": [
+       {
+        "a": "boost_all",
+        "who": "self",
+        "share": 8
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "tiantou",
+   "text": "每响一次，往后每块重一些，至多加五次。"
+  },
+  {
+   "n": 48,
+   "id": "yiyejiao",
+   "name": "一夜没用掉的觉",
+   "from": "别晃",
+   "to": "垫子",
+   "days": 3,
+   "fx": {
+    "add_abil": [
+     {
+      "on": "start",
+      "do": [
+       {
+        "a": "lid",
+        "who": "self",
+        "v": 30
+       }
+      ]
+     },
+     {
+      "on": "unlid",
+      "max": 1,
+      "do": [
+       {
+        "a": "open",
+        "who": "self",
+        "v": 40
+       }
+      ]
+     }
+    ]
+   },
+   "dent": "she",
+   "text": "开场盖着睡三秒，醒了敞开一阵。"
+  }
+ ]
 }
