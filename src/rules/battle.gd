@@ -71,7 +71,7 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 
 ## 排队次序：最里一格小的先；同格物品先于板材；再同格先手方先（第 2.2、19 节）。
 static func _order_key(u: T.Unit, f: int) -> int:
-	return u.cell * 4 + (2 if u.is_plank else 0) + (1 if u.side != f else 0)
+	return (u.cell * 4 + (2 if u.is_plank else 0) + (1 if u.side != f else 0)) * 64 + u.pidx
 
 
 static func _compiled(cat: RefCounted, placed: Dictionary) -> T.Compiled:
@@ -140,7 +140,9 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted, ctx: Dictionary) -> String:
 	var who := "我" if side == 0 else "对面"
 	var list: Array = []
-	for pl in data.get("planks", []):
+	var planks_in: Array = data.get("planks", [])
+	for pk in planks_in.size():
+		var pl: Dictionary = planks_in[pk]
 		var seg := int(pl.get("seg", 0))
 		if seg < 1 or seg > 3:
 			return "%s：板材 %s 的 seg 必须是 1 到 3" % [who, pl.get("id", "")]
@@ -156,9 +158,10 @@ static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted,
 		var placed := {"tier": pl.get("tier", 0)}
 		var u := _make_unit(b, side, c, placed, ctx, (seg - 1) * b.per_seg + 1)
 		u.is_plank = true
+		u.pidx = pk
 		u.segs = PackedInt32Array([seg - 1])
 		u.last_cell = u.cell
-		u.ref = "%d:板%d" % [side, seg]
+		u.ref = "%d:板%d" % [side, pk + 1]      # 第几块板材，段写在「开场」的 seg 里
 		list.append(u)
 	b.planks[side] = list
 	return ""

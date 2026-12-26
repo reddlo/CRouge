@@ -47,7 +47,7 @@ CONDITIONS = {
     "out_empty": lambda b, u, e: u.out_empty,
     "belly_empty": lambda b, u, e: not u.inner and not u.stash,
     "has_stash": lambda b, u, e: u.stash > 0,
-    "dumped": lambda b, u, e: u.counts.get("dumped", 0) > 0,
+    "dumped": lambda b, u, e: u.dumped > 0,
     "water_half": lambda b, u, e: b.rise * 2 >= b.rules.rise_n,
     "before_rise": lambda b, u, e: b.rise == 0,
     "ev_opp": lambda b, u, e: bool(e) and e.pile is not None and e.pile[0] != u.side,

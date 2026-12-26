@@ -5,6 +5,8 @@ extends SceneTree
 const SUITES := {
 	"quiz": ["规则题", preload("res://tests/rules/t_quiz.gd")],
 	"fixtures": ["原型样本逐行比", preload("res://tests/rules/t_fixtures.gd")],
+	"cross": ["随机对局两份实现逐行比", preload("res://tests/rules/t_cross.gd")],
+	"speed": ["速度（不记日志）", preload("res://tests/rules/t_speed.gd")],
 }
 
 

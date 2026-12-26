@@ -122,6 +122,7 @@ class Unit:
 	var segs: PackedInt32Array
 	var ref: String
 	var is_plank: bool = false
+	var pidx: int = 0         # 第几块板材（同格同边几块板材按阵容次序排）
 	var tags: int
 	var water: int
 	var speed: int
