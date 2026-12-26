@@ -1,6 +1,6 @@
 ## 逐拍主循环、连锁、数数、水面、收场（细则第 2、7、12–16 节）。
 ## 一拍九步：1 状态到点 2 水面 3 漏气 4 圆块滚 5 接雨 6 接满的响 7 看歪没歪 8 数数 9 收场
-extends "res://src/rules/b_acts.gd"
+extends "res://src/rules/b_parts.gd"
 
 var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
 
@@ -212,6 +212,9 @@ func _count() -> void:
 		called = 0
 	if side < 0 or t <= count_from:
 		return
+	if streak == 0 and not free_used[side] and free_call[side]:
+		streak = free_call[side]               # 头一回计数免掉几拍
+		free_used[side] = true
 	streak += 1
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
@@ -261,7 +264,9 @@ func ring(u: T.Unit) -> void:
 	cause = add_ev("响", u.ref, -1, u.c.id, u.rings, chain, 1, null, {})
 	note_water(u)
 	out = [T.Ev.new(T.E_RING, u.side, u.rings, u, -1, -1, u.side)]   # 「里侧邻居响了」在它动手之前
+	ringing = u                                 # 空响、赊着只管这一段
 	var did := do_full_of(u, u.c, 100, false)
+	ringing = null
 	if u.inner:
 		borrowed = true
 		do_full_of(u, u.inner, inner_power(u), false)
@@ -328,7 +333,23 @@ func _my_turn(u: T.Unit, a: T.Ability) -> bool:
 func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
 	u.used[a] = int(u.used.get(a, 0)) + 1
 	for act in a.acts:
+		if not shields.is_empty():
+			_shield(1 - u.side)
 		run_act(u, act, ev, pct)
+	board.prot_side = -1
+
+
+## 对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。
+func _shield(side: int) -> void:
+	board.prot.fill(0)
+	for sh in shields:
+		var p: int = sh[0]
+		if p / 12 == side and sh[2] >= t:
+			board.prot[p % 12] += sh[1]
+	for k in 12:
+		var p := side * 12 + k
+		board.prot[k] = mini(board.prot[k], maxi(0, board.w[p] - board.nail[p]))
+	board.prot_side = side
 
 
 func system_chain(evs: Array) -> void:

@@ -67,3 +67,18 @@
 | 「套娃」限制 | 照做、抖、催三样一起管 | |
 
 物品二后补：条件 `counting_opp`；`deepen` 的写法 `side: opp`。
+
+### 功能系统（2026-12-26 收，17 个）
+
+全部是阵容里物品身上的开关，名字照原编号，规则见细则第 19 节的表：`dry` `owe`（含 `owe_until`）`leak_in` `quiet` `mute` `aloof` `bridge` `backflow` `free_call` `pass_water` `no_leak` `guard_seg` `guard` `fixed_weight` `shape_heavy` `fade`；新落点 `seg: inward`；新触发 `seg_fall`。
+
+| 原编号 | 说明 |
+|---|---|
+| backflow、no_leak | 和物品二 `trait` 的同名性子是同一个标记 |
+| pass_water | 漏法和 no_leak 一样从它接着走的那一步不漏，另外一滴不装 |
+| guard | 被护着的敲不动时写「没成：护着」（细则「拦住了要出声」）；护着的数按堆记，挪走以后按堆里剩的封顶 |
+| guard_seg | 拦「对面动手送来的」和「滚过垫子来的」，对面动手的写「没成：占座」，滚的写「挡」 |
+| owe | 只管接满时自己的主效果（照做、套着、催出来的不算） |
+| seg_fall | 落块事件带上实际落到的几段（劈两半、带小的都算） |
+
+套的力道（第 17 节）同时改了：封顶 150（`rules.json` 的 `nested_max`），带「容」的按 `nested_room_pct` 75 算，内件档次高过宿主按宿主的档次。
