@@ -20,7 +20,11 @@ const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 金币那一截的开头：拆成下一句时不加「同时」
-const MONEY_HEADS := ["每有 1 金币", "当天每花掉"]
+const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "委托每多带", "每完成 1 次委托", "架上每空", "里面每装", "自己每触发", "跷跷板每换"]
+## 「那一堆」按触发说清是哪一堆
+const EVENT_PILE := {"in_fall": "刚放下那一堆", "out_fall": "刚放下那一堆", "side_fall": "刚放下那一堆",
+	"front_fall": "刚放下那一堆", "seg_fall": "刚放下那一堆", "roll_own": "滚动那一堆", "roll_opp": "滚动那一堆",
+	"hit_own": "被动那一堆", "cross_in": "滚过来那一堆", "cross_out": "滚过去那一堆"}
 ## 「按那一下算」的那一下，按触发说成具体的东西
 const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any": "掉水块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
@@ -154,6 +158,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
 	var prev := ""
 	A.cx["ev"] = EVENT_NOUN.get(ab.on, "那一下")
+	A.cx["ev_pile"] = EVENT_PILE.get(ab.on, "那一堆")
 	for k in ab.acts.size():
 		var said := A.act_text(ab.acts[k], ovs[k] if k < ovs.size() else {})
 		var t: String = said["text"]

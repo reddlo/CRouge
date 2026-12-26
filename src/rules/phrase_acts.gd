@@ -91,7 +91,7 @@ static func default_who(kind: String) -> String:
 ## 块堆：〈我方|对方〉〈下方|内侧|中间|外侧|中间或外侧|〉最〈重|轻〉的一堆〈方块|圆球|泥巴〉
 static func pile_text(spec: Variant, default_side: String) -> String:
 	if spec is String:
-		return "那一堆"
+		return str(cx.get("ev_pile", "那一堆"))
 	var side: String = spec.get("side", default_side)
 	var seg: String = spec.get("seg", "any")
 	var where := ""
@@ -303,7 +303,10 @@ static func _cells_of(key: String, live: Dictionary, field: String) -> int:
 	return 0
 
 
-const MONEY_PER := {"money": "每有 1 金币", "spent": "当天每花掉 1 金币"}
+## 按金币、按晚数这类加多少：写成句子「每有 1 金币，方块再重 0.7」，句子长时拆成下一句
+const MONEY_PER := {"money": "每有 1 金币", "spent": "当天每花掉 1 金币", "losses": "这一局每输 1 晚",
+	"nights": "委托每多带 1 晚", "delivered": "每完成 1 次委托", "gaps": "架上每空 1 格", "inners": "里面每装 1 件物品",
+	"rings": "自己每触发 1 次", "flips": "跷跷板每换 1 次方向"}
 
 
 ## 「再重 0.7」这一截：放块的说成「方块再重」，气泡说「气泡再减重」，按秒的说「再多 0.2 秒」。
@@ -316,8 +319,13 @@ static func _more(act: Dictionary, live: Dictionary, k_text: String) -> String:
 		return "气泡再减重 " + num
 	if kind == "pour":
 		return "再多快进 " + k_text
+	var verb: String = {"grow": "那一堆再重 %s", "nail": "多固定 %s 重量", "stash": "多存 %s 重量", "knock": "多削掉 %s 重量",
+		"swallow": "多吃掉 %s 重量", "push": "多推 %s 重量", "carry": "多搬 %s 重量", "turn": "多变 %s 重量",
+		"boost_next": "下一个块再重 %s", "boost_all": "以后的块再重 %s"}.get(kind, "")
+	if verb != "":
+		return verb % num
 	if k_text.ends_with(" 秒"):
-		return "再多 " + k_text
+		return "%s再多 %s" % [{"goo": "减速", "lid": "封住", "open": "加速"}.get(kind, ""), k_text]
 	return "再多 %s 重量" % num
 
 

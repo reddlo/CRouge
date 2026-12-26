@@ -9,7 +9,7 @@ const CatalogT := preload("res://src/rules/catalog.gd")
 const PhraseT := preload("res://src/rules/phrase.gd")
 
 ## 头几天还没教、念读里第一次见会卡住的概念（统筹 12-27 的乙类）
-const LEARN := ["水位", "倍数", "存", "复制", "里面", "快进", "倒退", "委托", "计时", "桶水", "金币"]
+const LEARN := ["水位", "倍数", "存", "复制", "里面", "快进", "倒退", "委托", "计时", "桶水", "金币", "流掉的水", "流进来的水", "每输"]
 const OUT := "res://data/items_level.json"
 
 
