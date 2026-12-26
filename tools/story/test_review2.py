@@ -400,10 +400,9 @@ def t11_check_py_checks_again():
 @test
 def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
-    assert "每秒漏半成" in terms["气"]["text"], terms["气"]["text"]
-    assert terms["容"]["text"] == "套在里头的多出一半力，至多十五成", terms["容"]["text"]
-    g = load("data", "story", "glossary.json")["terms"]["容"]["text"]
-    assert "全力" not in g, f"glossary 的容还说出全力：{g}"
+    assert len(terms) <= 30, len(terms)
+    assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
+    assert "一半" in terms["大肚"]["text"] and "150%" in terms["大肚"]["text"], terms["大肚"]["text"]
 
 
 @test
