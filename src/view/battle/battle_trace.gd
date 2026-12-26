@@ -36,7 +36,9 @@ static func draw(c: Control, f: Frame) -> void:
 				_segment(c,f,e.o)
 			near = from.lerp(to,clampf((430-from.y)/maxf(to.y-from.y,1),0,1))
 		"口":
-			_between(c,f,f.focus,e.o,Cut.ORANGE)
+			# 生效帧收回箭头，露出口上的正式状态图标。
+			if f.sec < f.score.hits[int(e.i)]:
+				_between(c,f,f.focus,e.o,Cut.ORANGE)
 		"灌","溢","抽","白流":
 			liquid(c,f,e)
 	_label(c,f,near.x)

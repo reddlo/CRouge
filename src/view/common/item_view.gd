@@ -4,6 +4,7 @@ extends Control
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
+const MARKS := {"糊":"goo", "盖":"lid", "敞":"open"}
 const Belly := preload("res://src/view/common/belly.gdshader")
 
 var card: Dictionary = {}
@@ -32,6 +33,7 @@ func _init() -> void:
 	_shader.shader = Belly
 	_face.material = _shader
 	_over.mouse_filter = MOUSE_FILTER_IGNORE
+	_over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_face)
 	add_child(_over)
 	_over.draw.connect(_paint_details)
@@ -214,21 +216,17 @@ func _blank() -> void:
 func _paint_details() -> void:
 	if _box.size.x < 1:
 		return
-	var p := anchor("mouth")
 	var u := clampf(minf(size.x / 105.0, size.y / 145.0), 0.35, 1.3)
-	_over.draw_set_transform(p, 0, Vector2.ONE * u)
-	match mouth:
-		"糊":
-			Cut.poly(_over, [-38,1,-26,-18,-12,-13,6,-16,34,-9,38,6,21,3,17,26,10,12,-9,7,-28,13], Cut.FOE)
-			Cut.cut(_over, Vector2(-29,-3), Vector2(12,-9), 5)
-		"盖":
-			Cut.poly(_over, [-42,5,-38,-11,-9,-15,-8,-26,10,-24,11,-14,40,-10,42,7])
-			Cut.cut(_over, Vector2(-30,-6), Vector2(26,-4), 6)
-		"敞":
-			Cut.poly(_over, [-41,-25,-28,-24,-9,4,-24,10, -40,-7], Cut.ME)
-			Cut.poly(_over, [11,6,23,-18,42,-29,38,-5,23,11], Cut.ME)
-	_over.draw_set_transform(Vector2.ZERO)
 	_draw_changes(u)
+	if MARKS.has(mouth):
+		var mark := Art.texture("res://assets/art/marks/states/%s.png" % MARKS[mouth])
+		if mark:
+			var edge := clampf(61.0*u, minf(48.0,size.x), 80.0)
+			var p := anchor("mouth") - Vector2(0,edge*0.21)
+			p.y = maxf(p.y,edge*0.5+2)
+			var rect := Rect2((p-Vector2.ONE*edge*0.5).round(),Vector2.ONE*edge)
+			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
+			_over.draw_texture_rect(mark,rect,false)
 	_draw_contents(u)
 
 func _draw_changes(u: float) -> void:
