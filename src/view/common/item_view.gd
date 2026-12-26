@@ -27,6 +27,8 @@ var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
 var _fold: bool = false
+var _badge := Vector2.ZERO
+var _count_extra := 0.0
 
 func _init() -> void:
 	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -91,11 +93,16 @@ func _arrange() -> void:
 	if size.x < 1.0 or size.y < 1.0:
 		return
 	# 720p 下，一枚至少要有约 32 个实际像素。过窄时只给最外一道和总数留位。
-	_fold = _dents.size() > 1 and size.x < _dents.size()*55
+	_badge = Vector2.ZERO
+	if card.has("tier") and size.x>=34 and size.y>=40:
+		_badge = Vector2(clampf(floorf(size.x*0.34),34,44),clampf(floorf(size.y*0.29),40,52))
+	var usable := size.x-_badge.x-3
+	_fold = _dents.size()>1 and usable<_dents.size()*55
+	_count_extra = 17.0 if _fold else 0.0
 	var span := size
 	_dent_size = 0
 	if not _dents.is_empty():
-		var room := size.x-35 if _fold else size.x/_dents.size()-6
+		var room := usable-_count_extra if _fold else usable/_dents.size()-5
 		_dent_size = floorf(minf(minf(room,size.y*0.45),clampf(size.y*0.32,48,68)))
 		_dent_size = maxf(0,_dent_size)
 		span.y -= _dent_size*0.84
@@ -247,6 +254,7 @@ func _paint_details() -> void:
 			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
 			_over.draw_texture_rect(mark,rect,false)
 	_draw_contents(u)
+	_draw_tier()
 
 func _draw_changes(u: float) -> void:
 	var patched: Dictionary = card.get("patched", {})
@@ -299,10 +307,39 @@ func dent_rect(i: int) -> Rect2:
 	if i < 0 or i >= _dents.size() or (_fold and i != _dents.size()-1):
 		return Rect2()
 	var pitch := _dent_size+5
-	var w := _dent_size+32 if _fold else pitch*_dents.size()-5
-	var x := (size.x-w)*0.5+(0.0 if _fold else i*pitch)
+	var w := _dent_size+_count_extra if _fold else pitch*_dents.size()-5
+	var x := (size.x-w-_badge.x)*0.5+(0.0 if _fold else i*pitch)
 	var y := minf(size.y-_dent_size,_box.end.y-_dent_size*0.13)
 	return Rect2(Vector2(x,y).round(),Vector2.ONE*_dent_size)
+
+func count_rect() -> Rect2:
+	if not _fold:
+		return Rect2()
+	var rect := dent_rect(_dents.size()-1)
+	return Rect2(rect.end.x-6,rect.end.y-30,_count_extra+6,30)
+
+func tier_rect() -> Rect2:
+	if _badge.is_zero_approx():
+		return Rect2()
+	var end := Vector2(minf(size.x,_box.end.x+_badge.x*0.3),minf(size.y,_box.end.y+_badge.y*0.35))
+	if not _dents.is_empty():
+		var last := dent_rect(_dents.size()-1)
+		end.x = minf(size.x,last.end.x+_count_extra+_badge.x+4)
+		end.y = last.end.y
+	return Rect2((end-_badge).max(Vector2.ZERO).round(),_badge)
+
+func _draw_tier() -> void:
+	var rect := tier_rect()
+	if not rect.has_area():
+		return
+	var tier := clampi(int(card.tier),0,3)
+	Cut.slab(_over,rect.grow(1),Cut.PAPER,2)
+	Cut.slab(_over,rect.grow(-1),Cut.INK,2)
+	for i: int in tier+1:
+		var p := Vector2(rect.get_center().x+7*(i-tier*0.5),rect.position.y+1)
+		Cut.poly(_over,[p.x-2,p.y, p.x+3,p.y, p.x,p.y+10, p.x-2,p.y+9],Cut.PAPER)
+	var text := Rect2(rect.position+Vector2(0,9),rect.size-Vector2(0,13))
+	Cut.text(_over,Cut.TIERS[tier],text,mini(Cut.px(26),int(text.size.y)-2),Cut.PAPER,true)
 
 func _draw_marks() -> void:
 	if _flaw:
@@ -314,16 +351,16 @@ func _draw_marks() -> void:
 		var rect := dent_rect(i)
 		if rect.size.x < 10:
 			continue
-		if _fold:
-			var count := Rect2(rect.end.x-4,rect.position.y,36,rect.size.y)
-			Cut.slab(_over,count,Cut.INK,2)
-			Cut.text(_over,str(_dents.size()),count,Cut.px(28),Cut.PAPER,true)
 		Cut.slab(_over,rect,Cut.INK,2)
 		Cut.slab(_over,rect.grow(-3),Cut.PAPER,2)
 		if _dents[i]:
 			_over.draw_texture_rect(_dents[i],rect.grow(-4),false)
 		else:
 			Cut.text(_over,"?",rect,Cut.px(),Cut.INK)
+		if _fold:
+			var count := count_rect()
+			Cut.slab(_over,count,Cut.INK,2)
+			Cut.text(_over,str(_dents.size()),count,24,Cut.PAPER,true)
 
 func _draw_contents(u: float) -> void:
 	var p := anchor("center")
