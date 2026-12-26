@@ -23,6 +23,7 @@ heavy/ 一行不改：import 这个文件就生效。直接跑它 = 带上这些
   触发 dump_own    己方有物品把肚里攒的倒了出来（带着落在哪一堆）
   条件 front_light 正对面那件肚里的水不到一半
   条件 counting_me 垫子正在数我
+  条件 counting_opp 垫子正在数对面
 """
 import sys
 from pathlib import Path
@@ -369,6 +370,7 @@ TRIGGERS.update({
 CONDITIONS.update({
     "front_light": lambda b, u, e: u.front is not None and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap,
     "counting_me": lambda b, u, e: b.touching == u.side and b.called > 0,
+    "counting_opp": lambda b, u, e: b.touching == 1 - u.side and b.called > 0,
 })
 
 

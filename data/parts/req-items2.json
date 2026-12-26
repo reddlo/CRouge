@@ -36,5 +36,7 @@
 "front_light": {"kind": "条件", "cn": "正对面那件肚里不到一半",
   "rule": "正对面有接雨的物品，且 水 × 2 < 肚量。", "used_by": ["chenggou"]},
 "counting_me": {"kind": "条件", "cn": "垫子正在数我",
-  "rule": "我这边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan"]}
+  "rule": "我这边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan", "huodipiao"]},
+"counting_opp": {"kind": "条件", "cn": "垫子正在数对面",
+  "rule": "对面那边沾着水，而且已经喊过至少一声。和 experiments/ext.py 同名同义。", "used_by": ["liangshuigan", "huodipiao"]}
 }
