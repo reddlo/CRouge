@@ -38,7 +38,8 @@ func hints(s: Screen) -> void:
 	placement.setup(fits,links,twins)
 
 func setup(view: Dictionary) -> void:
-	shelf = view.get("shelf",{})
+	shelf = view.get("shelf",{}).duplicate()
+	shelf.items = preload("res://src/view/screens/live_cards.gd").row(shelf.get("items",[]),shelf.get("live",[]))
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
 	# 板始终有三段。架还没接到梢段时给板的梢头留位置，不画没开放的格。
