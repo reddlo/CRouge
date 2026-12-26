@@ -42,12 +42,7 @@ static func scene_of(state: Dictionary) -> Dictionary:
 	var now: Dictionary = state["now"]
 	match str(now.get("kind", "")):
 		"scene":
-			var sc := RunScenesData.by_id(str(now["id"]))
-			if state.get("seen_ever", []).has(str(sc.get("id", ""))) and sc.get("seen_again") is Dictionary and str(sc["seen_again"].get("stage", "")) != "":
-				sc = sc.duplicate()
-				sc["stage"] = sc["seen_again"]["stage"]
-				sc["lines"] = sc["seen_again"].get("lines", [])
-			return sc
+			return RunScenesData.version(state, RunScenesData.by_id(str(now["id"])))  # 又见面了（契约七第五节）
 		"offer":
 			return _offer_scene(int(now["quest"]))
 		"deliver":
@@ -192,6 +187,8 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	var m0 := int(state["money"])
 	var now: Dictionary = state["now"]
 	now["chosen"] = true
+	if str(now.get("kind", "")) == "scene":
+		RunScenesData.record_pick(state, str(now["id"]), i)
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
 	if str(now.get("kind", "")) == "deliver" and i == 0:
@@ -248,19 +245,27 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var h := RunShelf.get_item(state, int(bind[key]))
 		if not h.is_empty() and h.get("inner") is Dictionary:
 			t = t.replace("{inner}", str(RunData.item(str(h["inner"]["id"])).get("name", "")))
-	var hist: Dictionary = state.get("hist", {})
-	var dn := dianzi_count(state)
-	t = t.replace("{count}", count_words(dn)).replace("{dianzi_n}", count_words(dn)).replace("{两千零九}", count_words(dn))
-	t = t.replace("{fengkou_n}", count_words(int(hist.get("fengkou_n", 2007)) + int(state["day"]) - 1))
-	var tn: Dictionary = state.get("tonight", {})
-	t = t.replace("{foe}", str(tn.get("name", "对面")))
-	var re := RegEx.create_from_string("\\{vote:(\\w+)\\}")
-	for m in re.search_all(t):
-		var a := m.get_string(1)
-		var total := int(state.get("grains", 40))
-		var yes := total if a == "all" else int(a)
-		t = t.replace(m.get_string(0), "%s比%s" % [count_words(yes), count_words(total - yes)])
-	return drop_unfilled(t)
+	var dn := count_words(dianzi_count(state))  # 垫子歇过以后从一数起，骨架自己算
+	t = t.replace("{count}", dn).replace("{dianzi_n}", dn).replace("{两千零九}", dn)
+	# 其余占位统一走 RunWords.fill_line（契约七第四节）：逐句填，填不出的那一句不出
+	var out := ""
+	for sent in sentences(t):
+		var f: Variant = RunWords.fill_line(state, sent)
+		if f != null:
+			out += str(f)
+	return drop_unfilled(out)
+
+
+## 按句号、问号、叹号切开，标点和后引号跟着前一句。
+static func sentences(t: String) -> Array:
+	var out: Array = []
+	var cut := 0
+	for m in RegEx.create_from_string("[^。！？!?]+[。！？!?」”]*").search_all(t):
+		out.append(t.substr(cut, m.get_end() - cut))
+		cut = m.get_end()
+	if cut < t.length():
+		out.append(t.substr(cut))
+	return out
 
 
 ## 剩下没换掉的 {占位}、$变量 不许漏出去（12 第 6 条）：所在那一句整句去掉。
@@ -269,8 +274,7 @@ static func drop_unfilled(t: String) -> String:
 	if hole.search(t) == null:
 		return t
 	var out := ""
-	for m in RegEx.create_from_string("[^。！？!?]+[。！？!?」”]*").search_all(t):
-		var sent := m.get_string(0)
+	for sent in sentences(t):
 		if hole.search(sent) == null:
 			out += sent
 	return out.strip_edges()
