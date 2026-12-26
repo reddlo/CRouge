@@ -8,11 +8,11 @@
   "witness": 2
  },
  "fanban": {
-  "hits": 162,
+  "hits": 165,
   "witness": 0
  },
  "gangban": {
-  "hits": 137,
+  "hits": 138,
   "witness": 0
  },
  "hupiban": {
@@ -24,11 +24,11 @@
   "witness": 0
  },
  "louqiban": {
-  "hits": 155,
+  "hits": 156,
   "witness": 0
  },
  "pingdiban": {
-  "hits": 167,
+  "hits": 168,
   "witness": 0
  },
  "qingban": {
@@ -44,7 +44,7 @@
   "witness": 4
  },
  "xianyuban": {
-  "hits": 19,
+  "hits": 21,
   "witness": 5
  },
  "youniban": {
