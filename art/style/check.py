@@ -40,7 +40,8 @@ CARDS = (
 )
 ALLOWED_CUES = {
     "battle": (615, 140, 964, 575),
-    "battle-count": (60, 607, 390, 930),
+    "battle-count": (125, 884, 320, 952),
+    "battle-spill": (1304, 509, 1730, 765),
     "shop": (1490, 298, 1855, 462),
 }
 
@@ -156,6 +157,131 @@ def validate_item(doc, img):
     return kind, grade, w
 
 
+POSES = {
+    "wedge": {"idle", "rest"},
+    "heap": {"idle", "scatter"},
+    "dangling": {"idle", "recoil"},
+    "shallow": {"idle", "spilled"},
+    "sealed": {"idle", "fallen"},
+    "handle": {"idle", "carry", "aloft", "last"},
+}
+
+
+def check_resident(root, img, roles):
+    name, pose = root.get("data-object"), root.get("data-state")
+    expect(name in POSES and pose in POSES[name], "角色或姿态未登记")
+    shots = roles.setdefault(name, {})
+    expect(pose not in shots, "同一角色的状态重复")
+    shots[pose] = mask(img)
+
+    def values(w):
+        return [e.get(w) for e in root.iter() if e.get(w) is not None]
+
+    if name in ("wedge", "heap", "dangling", "sealed"):
+        expect(B not in values("fill"), "角色肚子里不应有水")
+    if name == "wedge":
+        expect(
+            values("data-bore") == ["432", "486", "540", "594"], "背凹须有四个等距孔"
+        )
+        x, y, u, v = img.getbbox()
+        expect((v - y) * 3 <= u - x, "垫子高度应在宽度三分之一以内")
+    if name == "shallow":
+        marks = ["432", "486", "540", "594"] if pose == "spilled" else []
+        expect(values("data-trace") == marks, "印子须与垫子等距且只在翻扣时出现")
+        expect(B in values("fill"), "两态都应有水")
+    if name == "sealed":
+        expect(values("data-impression") == ["1", "2"], "盖上应保留两处浅印")
+    if name == "heap":
+        expect(values("data-grain") == list(map(str, range(1, 41))), "一堆应有四十粒")
+        expect(
+            len(values("data-hollow")) == 40 and len(values("data-apex")) == 2,
+            "请保留空壳和塔尖缺口",
+        )
+    if name == "dangling":
+        expect(
+            values("data-cord") == ["840"] and values("data-pouch") == ["105"],
+            "悬线与小包的长比应为八比一",
+        )
+        expect(
+            values("data-remnant") == ["1"] and values("data-knot"),
+            "绳结或小包里旧件缺失",
+        )
+    if name == "handle":
+        expect(
+            sorted(values("data-lug")) == ["closed", "open"]
+            and values("data-grip") == ["worn"],
+            "提手缺握片或一开一闭的扣耳",
+        )
+        center = img.crop((370, 450, 657, 698)).getbbox()
+        if pose in ("idle", "aloft"):
+            expect(center is None, "拱腹应透底")
+        else:
+            expect(center and B in values("fill"), "提手应当有物件在拱里")
+        if pose in ("idle", "carry"):
+            floor = [img.crop((a, 0, a + 512, 1024)).getbbox()[3] for a in (0, 512)]
+            expect(abs(floor[0] - floor[1]) <= 3, "两脚未落在同一水平面")
+
+
+def check_battle(key, root, img):
+    # 从源件读归属、刻度和状态，另采样实际 PNG 的腔内像素，不信任元数据替代画面。
+    expected = {
+        "battle": [("left", "scoop", "0"), ("right", "dry", "0")],
+        "battle-count": [("left", "scoop", "2"), ("right", "dry", "0")],
+        "battle-spill": [("left", "spill", "0"), ("right", "scoop", "0")],
+    }
+    labels = [e.get("aria-label") for e in root.iter()]
+    expect("斗先舀满，今晚的水归谁" in labels, "战斗标题与新规则不符")
+    expect(
+        labels.count("对面") == 2 and labels.count("我") == 2, "架头、斗上都要有归属"
+    )
+    vessels = root.findall(".//*[@data-dipper]")
+    expect(
+        [
+            (d.get("data-dipper"), d.get("data-state"), d.get("data-level"))
+            for d in vessels
+        ]
+        == expected[key],
+        "水斗数量、状态或水位错误",
+    )
+    for d in vessels:
+        bands = d.findall(".//*[@data-notch]")
+        expect(
+            [n.get("data-notch") for n in bands] == ["1", "2", "3"], "斗刻度应有三格"
+        )
+        for band in bands:
+            i = band.get("data-notch")
+            expect(any(e.get("aria-label") == i for e in band.iter()), "斗缺刻度字")
+            orange = any(e.get("fill") == R for e in band.iter())
+            expect(
+                orange == (key == "battle-count" and d is vessels[0] and i == "2"),
+                "第二格以外亮橙或漏亮",
+            )
+
+    def probe(x, ys, cs):
+        for y, c in zip(ys, cs, strict=True):
+            expect(
+                img.getpixel((x, y))[:3] == tuple(bytes.fromhex(c[1:])),
+                f"实测水位不符 ({x},{y})",
+            )
+
+    if key == "battle-spill":
+        probe(1743, [870, 913, 970, 997], [P, P, P, B])
+        probe(238, [656, 700, 742], [P, P, P])
+        probe(50, [858, 865], [B, B])
+        probe(108, [858, 865], [B, B])
+        expect(
+            img.getpixel((81, 858))[:3] != tuple(bytes.fromhex(B[1:])),
+            "泼出的两股水应分开",
+        )
+    else:
+        probe(
+            177,
+            [870, 913, 970, 997],
+            [P, B, B, B] if key == "battle-count" else [P, P, P, B],
+        )
+        probe(1743, [698, 756, 810], [P, P, P])
+
+
 def verify(path, groups, roles, labels):
     s = path.read_text("utf8")
     root = ET.fromstring(s)
@@ -163,6 +289,12 @@ def verify(path, groups, roles, labels):
     single = kind in ("item", "character", "state", "block")
     key = path.stem
     expect(root.tag.endswith("}svg"), "源文件不是 SVG")
+    if path.parent.name == "characters":
+        expect(
+            kind == "character"
+            and key == f"{root.get('data-object')}-{root.get('data-state')}",
+            "角色文件名与姿态或分类不符",
+        )
     if path.parent.name == "items" or any(n.get("id") in LAYERS for n in root):
         expect(kind == "item", "物品缺少 data-kind")
     ids = []
@@ -223,10 +355,18 @@ def verify(path, groups, roles, labels):
         group[ix] = (measured, silhouette(img), mask(img))
         print(f"  {key:24s} {measured:6.2f} px")
     if kind == "character":
-        roles.setdefault(root.get("data-object"), []).append(mask(img))
-        if root.get("data-object") == "heap":
-            expect(s.count("data-grain=") == 40, "一堆应有四十粒")
-    if key in ("crossing", "yard", "battle", "battle-count", "shop", "specimen"):
+        check_resident(root, img, roles)
+    if key in ("battle", "battle-count", "battle-spill"):
+        check_battle(key, root, img)
+    if key in (
+        "crossing",
+        "yard",
+        "battle",
+        "battle-count",
+        "battle-spill",
+        "shop",
+        "specimen",
+    ):
         expect(img.size == (1920, 1080), "横图必须为 1920×1080")
     if key in ("crossing", "yard"):
         expect("M1038 606H1840V635H1038Z" in s, "封口板不在原位")
@@ -259,6 +399,7 @@ def check(folder):
             RuntimeError,
             AttributeError,
             OverflowError,
+            IndexError,
         ) as err:
             errors.append(f"{path.relative_to(folder)}  {err}")
     for png in folder.rglob("*.png"):
@@ -286,27 +427,34 @@ def check(folder):
         if ratio > 0.85:
             errors.append(f"{a} {b} 过似 {ratio:.3f}")
     for name, poses in roles.items():
-        if len(poses) != 2:
-            errors.append(f"{name} 应有两态")
+        if set(poses) != POSES[name]:
+            errors.append(f"{name} 缺少姿态 {sorted(POSES[name] - set(poses))}")
             continue
-        score = iou(*poses)
-        print(f"{name:12s} 两态黑影 IoU {score:.4f}")
-        if score > 0.8:
-            errors.append(f"{name} 两态相似度过高")
+        for a, b in itertools.combinations(poses, 2):
+            score = iou(poses[a], poses[b])
+            print(f"{name:12s} {a:9s} / {b:9s} 黑影 IoU {score:.4f}")
+            if score > 0.8:
+                errors.append(f"{name} 姿态 {a}/{b} 相似度过高")
     if (folder / "items").is_dir() and (folder / "ui").is_dir():
         for sub, n in [
             ("items", 24),
             ("blocks", 18),
-            ("characters", 10),
-            ("ui", 3),
+            ("characters", 14),
+            ("ui", 4),
             ("scenes", 2),
             ("font", 1),
         ]:
             if len(list((folder / sub).glob("*.svg"))) != n:
                 errors.append(f"{sub} 应有 {n} 张源图")
+        if set(roles) != set(POSES):
+            errors.append("六位角色必须齐全")
         if len(groups) != 15:
             errors.append("预期有十五种物品，滚蛋两档占两个样位")
         for file in [
+            "ui/battle.svg",
+            "ui/battle-count.svg",
+            "ui/battle-spill.svg",
+            "ui/shop.svg",
             "small.png",
             "sheet.png",
             "silhouettes.png",

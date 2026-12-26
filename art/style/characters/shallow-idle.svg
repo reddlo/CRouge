@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="character" data-object="shallow" data-state="idle">
-<path fill="#181926" fill-rule="evenodd" d="M165 555L237 538L242 702L255 775L102 771L102 731L157 714ZM398 587L458 560L467 668L393 683L367 660L401 635ZM708 473L781 455L824 576L779 702L876 720L880 775L729 775L691 727L744 601Z" />
+<path fill="#181926" fill-rule="evenodd" d="M165 555L237 538L242 702L255 775L102 771L102 731L157 714ZM398 587L458 560L472 697L390 710L366 680L401 661ZM708 473L781 455L824 576L779 702L876 720L880 775L729 775L691 727L744 601Z" />
 <path fill="#594469" fill-rule="evenodd" d="M715 548L814 528L846 563L828 634L720 620Z" />
 <path fill="#748249" fill-rule="evenodd" d="M708 543L742 529L848 593L830 621ZM727 609L717 581L804 521L823 552Z" />
 <g transform="translate(114 750) rotate(1) scale(1)" >
@@ -14,7 +14,9 @@
 <path fill="#594469" fill-rule="evenodd" d="M880 262L904 248L926 311L908 334Z" />
 <defs><clipPath id="pooled"><path fill="#181926" fill-rule="evenodd" d="M84 431L296 425L577 386L759 328L932 274Q779 524 389 551L279 548L187 520Z" />
 </clipPath></defs><g clip-path="url(#pooled)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 454h1040v1100h-1040Z" />
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 484h1040v1100h-1040Z" />
 </g>
+<path fill="#594469" fill-rule="evenodd" d="M374 557L635 527L649 573L579 594L565 617L427 639L395 628Z" />
+<path fill="#748249" fill-rule="evenodd" d="M403 580L633 535L639 554L426 602Z" />
 <path fill="#60D6E6" fill-rule="evenodd" d="M33 413L22 384L46 397L75 417Z" />
 </svg>

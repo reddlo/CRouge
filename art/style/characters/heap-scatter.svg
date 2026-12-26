@@ -1,339 +1,243 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="character" data-object="heap" data-state="scatter">
 <g data-grain="1">
-<g transform="translate(69 854) rotate(-12) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-<defs><clipPath id="fill0"><path fill="#181926" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-</clipPath></defs><g clip-path="url(#fill0)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(57 862) rotate(-14) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-25.4 -23.9L-23 22L20.9 19.9L23.9 -7.9L22.2 -22.5Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="2">
-<g transform="translate(142.5 854) rotate(2) scale(0.84)" >
-<path fill="#594469" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
+<g transform="translate(161 855) rotate(9) scale(0.855)" >
+<path fill="#594469" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-22.8 -9.9L-21.6 9.3L-11.7 17.7L-3 21L5.1 21.6L12.8 19.6L16.9 17.1L22.8 0.7L22.3 -8.6L20 -15.3L16.9 -19.1L11.8 -21.8L-7.1 -24.8L-14.8 -23.6L-18.3 -21.6L-20.8 -18Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="3">
-<g transform="translate(216 846) rotate(-7) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
-<defs><clipPath id="fill2"><path fill="#181926" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
-</clipPath></defs><g clip-path="url(#fill2)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(239 853) rotate(3) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.5 -14.2L-15.1 12.9L16.4 17.7L20.3 14.6L15.8 -18.1L-6.7 -20.4Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="4">
-<g transform="translate(289.5 846) rotate(7) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
+<g transform="translate(317 851) rotate(-3) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.1 -7.6L-17.2 -0.4L-15.3 7.7L-12.7 12.1L-10.9 13.6L5.8 16.5L11.3 15.5L14.2 13.5L17.3 8.4L18.8 2L12.5 -13.9L8.6 -16.9L2.6 -19L-5.1 -19L-10 -17.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="5">
-<g transform="translate(363 846) rotate(-2) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-26.7 -2.7L-28.1 8.4L-19.5 18.4L4.6 22.6L13.2 13.5L22.9 -15L9.3 -26.2L-11.3 -26.7Z" />
-<defs><clipPath id="fill4"><path fill="#181926" fill-rule="evenodd" d="M-26.7 -2.7L-28.1 8.4L-19.5 18.4L4.6 22.6L13.2 13.5L22.9 -15L9.3 -26.2L-11.3 -26.7Z" />
-</clipPath></defs><g clip-path="url(#fill4)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(395 849) rotate(-9) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-22 -20.8L-19.9 18.8L17.2 22.3L25.3 16.3L19.1 -22.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="6">
-<g transform="translate(436.5 846) rotate(-11) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-<defs><clipPath id="fill5"><path fill="#181926" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-</clipPath></defs><g clip-path="url(#fill5)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(473 847) rotate(14) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.3 -21.8L-21.1 19.9L19.1 18L21.9 -7.9L20.4 -20.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="7">
-<g transform="translate(510 846) rotate(3) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18.2 -16.7L-16.2 12.3L8.5 19L18 16L19.5 -10.2L12.3 -19.2L-14.1 -19.8Z" />
-<path fill="#748249" fill-rule="evenodd" d="M-46 -21L44 -13L40 4L-49 -4Z" />
+<g transform="translate(551 845) rotate(8) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-20.8 -9.8L-19.7 8.3L-10.7 16L-2.6 19L4.9 19.5L12 17.8L15.3 15.8L20.8 0.5L20.3 -8.2L18.2 -14.3L15.6 -17.5L11.1 -19.9L-7.1 -22.7L-14.1 -21.7L-16.9 -20.1L-18.9 -17.2Z" data-hollow="yes"/>
+<path fill="#748249" fill-rule="evenodd" d="M-46 -28L44 -22L43 -12L-45 -11Z" />
 </g>
 </g>
 <g data-grain="8">
-<g transform="translate(583.5 846) rotate(-6) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18 0.5L-18.7 5.6L-14.8 10.1L1.4 12.9L5.3 8.7L12.4 -12L6 -17.3L-6.5 -17.6Z" />
-<defs><clipPath id="fill7"><path fill="#181926" fill-rule="evenodd" d="M-18 0.5L-18.7 5.6L-14.8 10.1L1.4 12.9L5.3 8.7L12.4 -12L6 -17.3L-6.5 -17.6Z" />
-</clipPath></defs><g clip-path="url(#fill7)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(629 843) rotate(2) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.3 -13.1L-13.3 11.2L15.8 15.6L18.2 13.7L14 -16.3L-6.3 -18.4Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="9">
-<g transform="translate(657 846) rotate(8) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.9 -18.7L-17.5 20.2L-9.4 22.2L27.3 7.5L23.4 -22.8L-23.7 -19.3Z" />
+<g transform="translate(707 856) rotate(-4) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.1 -9.5L-23.2 0.2L-20.9 10L-17.3 16.1L-13.4 19.2L5.8 22.7L13.7 21.1L18.6 17.7L22.9 10.7L25.1 1.5L17.4 -17.6L11.5 -22.2L3.6 -25L-5.9 -25L-13.7 -22.7Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="10">
-<g transform="translate(730.5 854) rotate(-1) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.3 -18.1L-19.1 14.6L8.6 22.1L20.9 18.3L22.6 -11.2L13.7 -22.2L-15.1 -22.8Z" />
-<defs><clipPath id="fill9"><path fill="#181926" fill-rule="evenodd" d="M-21.3 -18.1L-19.1 14.6L8.6 22.1L20.9 18.3L22.6 -11.2L13.7 -22.2L-15.1 -22.8Z" />
-</clipPath></defs><g clip-path="url(#fill9)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(785 854) rotate(-10) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.9 -18.9L-18 16.9L16.6 20.3L23.2 15.4L17.4 -20.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="11">
-<g transform="translate(804 854) rotate(-10) scale(0.84)" >
-<path fill="#594469" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-<defs><clipPath id="fill10"><path fill="#181926" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-</clipPath></defs><g clip-path="url(#fill10)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(863 852) rotate(13) scale(0.855)" >
+<path fill="#594469" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.1 -19.7L-19.2 17.8L17.3 16L19.9 -7.9L18.6 -18.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="12">
-<g transform="translate(877.5 846) rotate(4) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-14.3 -11L-9.8 12.6L17.5 1.7L15.5 -13.2Z" />
+<g transform="translate(963 870) rotate(7) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-18.8 -9.6L-17.7 7.3L-9.6 14.2L-2.2 17L4.7 17.5L11.2 15.9L13.7 14.4L18.8 0.2L18.4 -7.8L16.5 -13.3L14.3 -15.9L10.5 -18L-7.1 -20.7L-13.5 -19.8L-15.5 -18.6L-17.1 -16.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="13">
-<g transform="translate(951 846) rotate(-5) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-<defs><clipPath id="fill12"><path fill="#181926" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-</clipPath></defs><g clip-path="url(#fill12)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(70 776) rotate(-1) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.9 -16.5L-18.6 16.4L17.5 21.9L24.6 16.3L19.3 -21.7L-7.4 -24.5Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="14">
-<g transform="translate(157.5 782) rotate(-5) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
+<g transform="translate(148 774) rotate(-7) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.1 -8.9L-21.2 0L-19.1 9.2L-15.8 14.7L-12.6 17.3L5.8 20.6L12.9 19.2L17.2 16.3L21 10L23 1.7L15.8 -16.3L10.5 -20.4L3.3 -23L-5.6 -23L-12.5 -21Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="15">
-<g transform="translate(231 782) rotate(9) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
-<defs><clipPath id="fill14"><path fill="#181926" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
-</clipPath></defs><g clip-path="url(#fill14)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(226 772) rotate(-13) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.8 -16.9L-16.1 15.1L16 18.2L21 14.5L15.7 -18.2Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="16">
-<g transform="translate(378 774) rotate(-9) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-<defs><clipPath id="fill15"><path fill="#181926" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-</clipPath></defs><g clip-path="url(#fill15)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(304 770) rotate(10) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19 -17.7L-17.3 15.8L15.5 14.1L17.8 -7.9L16.8 -16.7Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="17">
-<g transform="translate(451.5 774) rotate(5) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-26.7 -2.7L-28.1 8.4L-19.5 18.4L4.6 22.6L13.2 13.5L22.9 -15L9.3 -26.2L-11.3 -26.7Z" />
+<g transform="translate(382 783) rotate(4) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.8 -10.1L-23.6 10.3L-12.7 19.5L-3.5 22.9L5.2 23.6L13.5 21.5L18.6 18.5L24.8 1L24.3 -9L21.8 -16.3L18.2 -20.6L12.4 -23.8L-7.1 -26.8L-15.5 -25.6L-19.6 -23.2L-22.6 -18.9Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="18">
-<g transform="translate(525 774) rotate(-4) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-<defs><clipPath id="fill17"><path fill="#181926" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-</clipPath></defs><g clip-path="url(#fill17)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(460 781) rotate(-2) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.7 -15.4L-16.8 14.7L16.9 19.8L22.5 15.5L17.6 -19.9L-7 -22.5Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="19">
-<g transform="translate(598.5 774) rotate(10) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18.2 -16.7L-16.2 12.3L8.5 19L18 16L19.5 -10.2L12.3 -19.2L-14.1 -19.8Z" />
+<g transform="translate(538 779) rotate(-8) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.1 -8.3L-19.2 -0.2L-17.2 8.5L-14.3 13.4L-11.7 15.5L5.8 18.6L12.1 17.3L15.7 14.9L19.2 9.2L20.9 1.9L14.1 -15.1L9.6 -18.7L2.9 -21L-5.3 -21L-11.3 -19.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="20">
-<g transform="translate(672 774) rotate(1) scale(0.84)" >
-<path fill="#594469" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18 0.5L-18.7 5.6L-14.8 10.1L1.4 12.9L5.3 8.7L12.4 -12L6 -17.3L-6.5 -17.6Z" />
-<defs><clipPath id="fill19"><path fill="#181926" fill-rule="evenodd" d="M-18 0.5L-18.7 5.6L-14.8 10.1L1.4 12.9L5.3 8.7L12.4 -12L6 -17.3L-6.5 -17.6Z" />
-</clipPath></defs><g clip-path="url(#fill19)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(616 777) rotate(-14) scale(0.855)" >
+<path fill="#594469" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.7 -15L-14.2 13.3L15.5 16.1L18.8 13.6L14 -16.1Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="21">
-<g transform="translate(745.5 774) rotate(-8) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.9 -18.7L-17.5 20.2L-9.4 22.2L27.3 7.5L23.4 -22.8L-23.7 -19.3Z" />
-<defs><clipPath id="fill20"><path fill="#181926" fill-rule="evenodd" d="M-24.9 -18.7L-17.5 20.2L-9.4 22.2L27.3 7.5L23.4 -22.8L-23.7 -19.3Z" />
-</clipPath></defs><g clip-path="url(#fill20)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(694 775) rotate(9) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-25.4 -23.9L-23 22L20.9 19.9L23.9 -7.9L22.2 -22.5Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="22">
-<g transform="translate(819 782) rotate(6) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.3 -18.1L-19.1 14.6L8.6 22.1L20.9 18.3L22.6 -11.2L13.7 -22.2L-15.1 -22.8Z" />
+<g transform="translate(772 773) rotate(3) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-22.8 -9.9L-21.6 9.3L-11.7 17.7L-3 21L5.1 21.6L12.8 19.6L16.9 17.1L22.8 0.7L22.3 -8.6L20 -15.3L16.9 -19.1L11.8 -21.8L-7.1 -24.8L-14.8 -23.6L-18.3 -21.6L-20.8 -18Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="23">
-<g transform="translate(892.5 782) rotate(-3) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-<defs><clipPath id="fill22"><path fill="#181926" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-</clipPath></defs><g clip-path="url(#fill22)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(850 771) rotate(-3) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.5 -14.2L-15.1 12.9L16.4 17.7L20.3 14.6L15.8 -18.1L-6.7 -20.4Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="24">
-<g transform="translate(246 710) rotate(2) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-14.3 -11L-9.8 12.6L17.5 1.7L15.5 -13.2Z" />
+<g transform="translate(147 710) rotate(12) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.1 -7.6L-17.2 -0.4L-15.3 7.7L-12.7 12.1L-10.9 13.6L5.8 16.5L11.3 15.5L14.2 13.5L17.3 8.4L18.8 2L12.5 -13.9L8.6 -16.9L2.6 -19L-5.1 -19L-10 -17.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="25">
-<g transform="translate(319.5 710) rotate(-7) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-<defs><clipPath id="fill24"><path fill="#181926" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
-</clipPath></defs><g clip-path="url(#fill24)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(225 708) rotate(6) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-22 -20.8L-19.9 18.8L17.2 22.3L25.3 16.3L19.1 -22.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="26">
-<g transform="translate(393 702) rotate(7) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
-<defs><clipPath id="fill25"><path fill="#181926" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
-</clipPath></defs><g clip-path="url(#fill25)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(303 706) rotate(0) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.3 -21.8L-21.1 19.9L19.1 18L21.9 -7.9L20.4 -20.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="27">
-<g transform="translate(466.5 702) rotate(-2) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
+<g transform="translate(381 704) rotate(-6) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-20.8 -9.8L-19.7 8.3L-10.7 16L-2.6 19L4.9 19.5L12 17.8L15.3 15.8L20.8 0.5L20.3 -8.2L18.2 -14.3L15.6 -17.5L11.1 -19.9L-7.1 -22.7L-14.1 -21.7L-16.9 -20.1L-18.9 -17.2Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="28">
-<g transform="translate(540 702) rotate(-11) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-<defs><clipPath id="fill27"><path fill="#181926" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-</clipPath></defs><g clip-path="url(#fill27)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(459 702) rotate(-12) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.3 -13.1L-13.3 11.2L15.8 15.6L18.2 13.7L14 -16.3L-6.3 -18.4Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="29">
-<g transform="translate(613.5 702) rotate(3) scale(0.84)" >
-<path fill="#594469" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-26.7 -2.7L-28.1 8.4L-19.5 18.4L4.6 22.6L13.2 13.5L22.9 -15L9.3 -26.2L-11.3 -26.7Z" />
+<g transform="translate(537 700) rotate(11) scale(0.855)" >
+<path fill="#594469" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.1 -9.5L-23.2 0.2L-20.9 10L-17.3 16.1L-13.4 19.2L5.8 22.7L13.7 21.1L18.6 17.7L22.9 10.7L25.1 1.5L17.4 -17.6L11.5 -22.2L3.6 -25L-5.9 -25L-13.7 -22.7Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="30">
-<g transform="translate(687 702) rotate(-6) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-<defs><clipPath id="fill29"><path fill="#181926" fill-rule="evenodd" d="M-21.4 -16.5L-14.9 17.7L-9.6 19L24.1 5.6L20.8 -19.6Z" />
-</clipPath></defs><g clip-path="url(#fill29)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(615 698) rotate(5) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.9 -18.9L-18 16.9L16.6 20.3L23.2 15.4L17.4 -20.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="31">
-<g transform="translate(760.5 702) rotate(8) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18.2 -16.7L-16.2 12.3L8.5 19L18 16L19.5 -10.2L12.3 -19.2L-14.1 -19.8Z" />
-<defs><clipPath id="fill30"><path fill="#181926" fill-rule="evenodd" d="M-18.2 -16.7L-16.2 12.3L8.5 19L18 16L19.5 -10.2L12.3 -19.2L-14.1 -19.8Z" />
-</clipPath></defs><g clip-path="url(#fill30)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(693 696) rotate(-1) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.1 -19.7L-19.2 17.8L17.3 16L19.9 -7.9L18.6 -18.6Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="32">
-<g transform="translate(834 702) rotate(-1) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-18 0.5L-18.7 5.6L-14.8 10.1L1.4 12.9L5.3 8.7L12.4 -12L6 -17.3L-6.5 -17.6Z" />
+<g transform="translate(826 652) rotate(-7) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-18.8 -9.6L-17.7 7.3L-9.6 14.2L-2.2 17L4.7 17.5L11.2 15.9L13.7 14.4L18.8 0.2L18.4 -7.8L16.5 -13.3L14.3 -15.9L10.5 -18L-7.1 -20.7L-13.5 -19.8L-15.5 -18.6L-17.1 -16.3Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="33">
-<g transform="translate(215.25 515) rotate(-61) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.9 -18.7L-17.5 20.2L-9.4 22.2L27.3 7.5L23.4 -22.8L-23.7 -19.3Z" />
-<defs><clipPath id="fill32"><path fill="#181926" fill-rule="evenodd" d="M-24.9 -18.7L-17.5 20.2L-9.4 22.2L27.3 7.5L23.4 -22.8L-23.7 -19.3Z" />
-</clipPath></defs><g clip-path="url(#fill32)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
-</g>
+<g transform="translate(327 629) rotate(-4) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.9 -16.5L-18.6 16.4L17.5 21.9L24.6 16.3L19.3 -21.7L-7.4 -24.5Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="34">
-<g transform="translate(390.75 638) rotate(0) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.3 -18.1L-19.1 14.6L8.6 22.1L20.9 18.3L22.6 -11.2L13.7 -22.2L-15.1 -22.8Z" />
+<g transform="translate(405 627) rotate(-10) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.1 -8.9L-21.2 0L-19.1 9.2L-15.8 14.7L-12.6 17.3L5.8 20.6L12.9 19.2L17.2 16.3L21 10L23 1.7L15.8 -16.3L10.5 -20.4L3.3 -23L-5.6 -23L-12.5 -21Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="35">
-<g transform="translate(464.25 630) rotate(-9) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-<defs><clipPath id="fill34"><path fill="#181926" fill-rule="evenodd" d="M-20.9 -0.6L-21.8 6.5L-16.4 12.8L2.4 16.1L8 10.3L15.9 -13L7.1 -20.2L-8.1 -20.6Z" />
-</clipPath></defs><g clip-path="url(#fill34)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g transform="translate(483 625) rotate(13) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.8 -16.9L-16.1 15.1L16 18.2L21 14.5L15.7 -18.2Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="36">
-<g transform="translate(537.75 630) rotate(5) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-14.3 -11L-9.8 12.6L17.5 1.7L15.5 -13.2Z" />
-<defs><clipPath id="fill35"><path fill="#181926" fill-rule="evenodd" d="M-14.3 -11L-9.8 12.6L17.5 1.7L15.5 -13.2Z" />
-</clipPath></defs><g clip-path="url(#fill35)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -3h1040v1100h-1040Z" />
-</g>
+<g transform="translate(561 623) rotate(7) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-46 -36L-30 -44L40 -42L44 -8L39 39L-42 43Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19 -17.7L-17.3 15.8L15.5 14.1L17.8 -7.9L16.8 -16.7Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="37">
-<g transform="translate(611.25 630) rotate(-4) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.4 -19.6L-21.9 17L8.6 25.3L23.7 20.5L25.6 -12.1L15.2 -25.2L-16.1 -25.9Z" />
+<g transform="translate(639 636) rotate(1) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-45 -12Q-41 -47 -7 -47L19 -43Q47 -33 45 4L35 32Q8 53 -23 37L-43 20Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-24.8 -10.1L-23.6 10.3L-12.7 19.5L-3.5 22.9L5.2 23.6L13.5 21.5L18.6 18.5L24.8 1L24.3 -9L21.8 -16.3L18.2 -20.6L12.4 -23.8L-7.1 -26.8L-15.5 -25.6L-19.6 -23.2L-22.6 -18.9Z" data-hollow="yes"/>
 </g>
 </g>
 <g data-grain="38">
-<g transform="translate(684.75 630) rotate(10) scale(0.84)" >
-<path fill="#594469" fill-rule="evenodd" d="M-44 -9L-21 -45L16 -44L44 -21L29 23L11 42L-29 35L-47 14Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
-<defs><clipPath id="fill37"><path fill="#181926" fill-rule="evenodd" d="M-23.8 -1.6L-25 7.4L-18 15.6L3.5 19.4L10.6 11.9L19.4 -14L8.2 -23.2L-9.7 -23.7Z" />
-</clipPath></defs><g clip-path="url(#fill37)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 -17h1040v1100h-1040Z" />
+<g transform="translate(717 634) rotate(-5) scale(0.855)" >
+<path fill="#594469" fill-rule="evenodd" d="M-46 -28L-11 -45L37 -40L46 25L23 43L-36 34Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-21.7 -15.4L-16.8 14.7L16.9 19.8L22.5 15.5L17.6 -19.9L-7 -22.5Z" data-hollow="yes"/>
 </g>
 </g>
+<g data-grain="39" data-apex="edge">
+<g transform="translate(482.66 556) rotate(-22) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -16L-26 -40Q10 -55 34 -30L46 0Q41 42 6 43L-22 38Q-47 24 -43 -16Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-19.1 -8.3L-19.2 -0.2L-17.2 8.5L-14.3 13.4L-11.7 15.5L5.8 18.6L12.1 17.3L15.7 14.9L19.2 9.2L20.9 1.9L14.1 -15.1L9.6 -18.7L2.9 -21L-5.3 -21L-11.3 -19.3Z" data-hollow="yes"/>
 </g>
-<g data-grain="39">
-<g transform="translate(479.25 566) rotate(-7) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-45 -28L-29 -37L39 -42L47 19L-8 41L-33 35Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-17.9 -13.8L-12.3 15.3L-9.8 15.9L20.8 3.6L18.2 -16.4Z" />
 </g>
-</g>
-<g data-grain="40">
-<g transform="translate(644.75 480) rotate(58) scale(0.84)" >
-<path fill="#181926" fill-rule="evenodd" d="M-43 -28L-22 -44L24 -43L44 -18L41 34L9 44L-39 31Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-<defs><clipPath id="fill39"><path fill="#181926" fill-rule="evenodd" d="M-15.1 -15.3L-13.4 10L8.5 15.9L15.1 13.8L16.4 -9.2L10.8 -16.3L-13.1 -16.8Z" />
-</clipPath></defs><g clip-path="url(#fill39)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 12h1040v1100h-1040Z" />
-</g>
+<g data-grain="40" data-apex="edge">
+<g transform="translate(643.34 570) rotate(20) scale(0.855)" >
+<path fill="#181926" fill-rule="evenodd" d="M-43 -40L36 -43L47 25L23 43L-39 37Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-15.7 -15L-14.2 13.3L15.5 16.1L18.8 13.6L14 -16.1Z" data-hollow="yes"/>
 </g>
 </g>
 </svg>

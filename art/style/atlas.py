@@ -3,7 +3,7 @@
 from items import FULL, PILOT, TIERS, file_stem, icon
 from PIL import Image
 from press import ROOT, K, P, U, box, clip, export, p, place, put, shade, source, tx
-from residents import NAMES
+from residents import HANDLE, NAMES
 from tableau import mount
 
 
@@ -36,14 +36,25 @@ def minis():
 
 def sheet():
     w = 2320
-    h = 5310
+    h = 6412
     b = box(0, 0, w, h, P) + shade(box(0, 0, w, h), 0.055)
     b += (
         tx("沉的那头", 70, 157, 130, tracking=-4)
-        + tx("01", 1956, 137, 66, U)
-        + tx("一二三", 2075, 133, 47)
+        + tx("提手", 2229, 139, 77, U, align="right")
+        + inset("characters/handle-idle", "sign", 1950, 74, 82, 72)
     )
     b += p("M66 199L2254 187L2231 207L84 214Z")
+    for i, (pose, title) in enumerate(
+        zip(HANDLE, ("平常", "捎着东西", "高了一晚", "最后"))
+    ):
+        x = 70 + i * 551
+        b += inset(
+            "characters/handle-" + pose, "player" + str(i), x + 12, 251, 484, 410
+        )
+        b += tx(title, x + 254, 735, 43, K, align="center")
+    b += box(69, 776, 2177, 6)
+    top = b
+    b = ""
     chars = ["垫子", "一堆", "倒倒", "浅浅", "封口"]
     for i, (key, fn, alt) in enumerate(NAMES):
         x = 61 + 443 * i
@@ -100,9 +111,21 @@ def sheet():
     ):
         b += inset("blocks/" + k, "combo" + str(i), 103 + i * 360, 2292, 260, 210)
     b += box(62, 2550, 2196, 4)
-    b += put(source("ui/battle", "main"), 64, 2580, 2192 / 1920)
+    b += put(
+        clip(source("ui/battle", "main"), "M0 0H1920V1080H0Z", "mainPane"),
+        64,
+        2580,
+        2192 / 1920,
+    )
     for j, n in enumerate(
-        ["scenes/yard", "scenes/crossing", "ui/battle-count", "ui/shop"]
+        [
+            "ui/battle-count",
+            "ui/battle-spill",
+            "scenes/yard",
+            "scenes/crossing",
+            "ui/shop",
+            "font/specimen",
+        ]
     ):
         x = 65 + (j % 2) * 1108
         y = 3840 + (j // 2) * 637
@@ -112,10 +135,8 @@ def sheet():
             y,
             1080 / 1920,
         )
-    b += tx("0123456789", 78, 5225, 83, U, tracking=6) + tx(
-        "一　二　三", 2229, 5225, 69, K, align="right"
-    )
-    export("sheet", b, w, h)
+    b += p("M66 5776L2254 5772L2231 5789L84 5785Z")
+    export("sheet", top + put(b, 0, 565), w, h)
 
 
 if __name__ == "__main__":
