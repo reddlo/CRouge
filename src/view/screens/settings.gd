@@ -117,6 +117,8 @@ func key(code: Key) -> bool:
 		return true
 	if clearing:
 		reset_page()
+		queue_redraw()
+		return true
 	return super.key(code)
 
 func start_clear(code: Key) -> void:

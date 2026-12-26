@@ -58,6 +58,10 @@ func paint(s: Screen, selling: bool) -> void:
 	for card: Dictionary in shelf.get("items",[]):
 		var area := Rect2(FIRST+(int(card.cell)-1)*PITCH,ROW,card.cells*PITCH,180)
 		draw_card(s,card,area,carry,true)
+	# 起点可以落在原物品覆盖的后半段，举起后也要逐格命中。
+	if not carry.is_empty() and int(carry.cell) > 0:
+		for i: int in range(int(carry.cell)+1,int(carry.cell)+int(carry.cells)):
+			s.target("cell%d" % i,Rect2(FIRST+(i-1)*PITCH,ROW,PITCH,177),{"cell":i})
 	s.words(Rect2(FIRST,1007,118,40),"里",25,s.PLUM,true)
 	s.words(Rect2(FIRST+w-110,1007,110,40),"外",25,s.PLUM,true,2)
 	paint_bag(s,carry)
@@ -93,7 +97,7 @@ func paint_bag(s: Screen, carry: Dictionary) -> void:
 
 func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook: bool) -> void:
 	var id: String = "own%d" % card.uid
-	s.target(id,rect,{},"",card,true)
+	s.target(id,rect,{},"",card,s.can("move") or s.can("bag") or s.can("sell") or s.can("nest") or s.can("merge"))
 	var art: Rect2 = rect.grow(-7)
 	if not carry.is_empty() and carry.uid == card.uid:
 		s.draw_rect(rect.grow(-4),s.PLUM,false,4)
