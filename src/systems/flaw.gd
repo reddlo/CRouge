@@ -63,11 +63,12 @@ static func _apply(def: Dictionary, n: int, f: Dictionary) -> Dictionary:
 	return {"ok": false}
 
 
-## 1 每场只响一次：去掉那条的 max（接满那条优先）。
+## 1 每场只响一次：去掉接满那条的 max。毛病写在别的触发上的（比如一盒重礼的「舀到第二格时倒」），
+## 和「接满」对不上，算长死了，卸不下来（审查 功能系统 6）。
 static func _unmax(abil: Array) -> Dictionary:
 	var t := -1
 	for i in range(abil.size()):
-		if int(abil[i].get("max", 0)) == 1 and (t < 0 or str(abil[i].get("on", "")) == "full"):
+		if int(abil[i].get("max", 0)) == 1 and str(abil[i].get("on", "")) == "full" and t < 0:
 			t = i
 	if t < 0:
 		return {"ok": false}
