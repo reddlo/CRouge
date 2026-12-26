@@ -23,6 +23,7 @@ CASES = {
     "state": ["STATE_PASS"],
     "audio": ["AUDIO_PASS"],
     "clock": ["CLOCK_PASS"],
+    "boards": ["BOARDS_PASS"],
     "terms": ["TERMS_PASS"],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
     "impact": ["IMPACT_PASS 14", "TRACE_PASS"],

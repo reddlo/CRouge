@@ -37,6 +37,8 @@ func _run() -> void:
 		"cards": await _cards()
 		"marks": await _marks()
 		"layout": await _layout_test()
+		"boards": await _boards()
+		"read": await _read()
 		"profile": await _profile()
 		"events": await _events()
 		"wood": await _wood()
@@ -65,6 +67,50 @@ func _viewport(resolution: String, profile: bool) -> Viewport:
 	root.add_child(viewport)
 	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
 	return viewport
+
+func _boards() -> void:
+	var me := {"cells":9,"items":[{"id":"douyanban","cell":1,"tier":0},{"id":"gundan","cell":5,"tier":0}]}
+	var foe := {"cells":9,"items":[{"id":"gundan","cell":2,"tier":1}]}
+	var opts := {"line":900,"log":true,"day":4,"autoplay":false}
+	var battle := Linked.Rules.run(me,foe,opts)
+	assert(view.setup(me,foe,battle.log,cards,opts))
+	await _take("01-depth")
+	_start("day3-0")
+	view.seek_seconds(view.replay.score.starts[view.replay.score.steps[2]]-1.7)
+	await _take("02-fast")
+	view.seek_seconds(view.replay.score.hits[-1]-0.001)
+	view._process(0.1)
+	await _take("03-win")
+	var b := Fixtures.extra()
+	b.log.resize(2)
+	b.foe.items[0] = {"id":"ganchen","cell":3,"tier":0}
+	b.log[1].o = "ganchen"
+	Fixtures._add(b.log,1,"落","1:3","1/1/方",80,{},-80)
+	Fixtures._add(b.log,3,"臂","1:3","1/1",100,{"up":1,"until":3868},-160)
+	Fixtures._add(b.log,4,"落","0:8","0/3/圆",45,{},-25)
+	Fixtures._add(b.log,50,"完","板","",1,{"why":"雨停"})
+	assert(view.setup(b.me,b.foe,b.log,cards,b.opts))
+	view.seek(20)
+	await _take("04-sign")
+	view.hide()
+	var page := After.new()
+	target.add_child(page)
+	var result := {"can_retry":false,"retry_reason":"今晚用过了","words":["雨停了，对面赢了。","我少 25 压力。可以改一处再压一次，不算数。"],
+		"without":{"name":"滚蛋","winner_before":1,"ticks_before":50,"winner_after":1,"ticks_after":90}}
+	assert(page.setup(b.me,b.foe,b.log,cards,result,b.opts))
+	await _take("05-cut")
+	page.free()
+
+func _read() -> void:
+	_start("day2-1")
+	var i := _find("臂")
+	while int(rec.log[i].n)==0 or int(rec.log[i].t)<200:
+		i = _find("臂",i+1)
+	var j := _find("臂",i+1)
+	var table := view.replay.score
+	for n: int in 7:
+		view.seek_seconds(lerpf(table.hits[i]+0.02,table.starts[j]-0.02,n/6.0))
+		await _take("%02d" % (n+1))
 
 func _layout_test() -> void:
 	_start("day8-1")
