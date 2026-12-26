@@ -188,6 +188,14 @@ def check_scene(s, fname, verbs, rep, stats):
         rep.errs.append(f"{where}: 对白要 2 到 4 句，现在 {len(s['lines'])}")
     for i, ln in enumerate(s["lines"]):
         total += check_line(ln, f"{where}.lines[{i}]", rep, LIMITS["line"])
+    pleas = s.get("pleas", [])
+    pick = s["when"].get("pick_lines", 0)
+    if pleas and len(s["lines"]) + pick > 4:
+        rep.errs.append(f"{where}: 对白加挑出来的 pleas 超过 4 句")
+    longest = 0
+    for i, ln in enumerate(pleas):
+        longest = max(longest, check_line(ln, f"{where}.pleas[{i}]", rep, LIMITS["line"]))
+    total += longest * pick
     if not 1 <= len(s["choices"]) <= 3:
         rep.errs.append(f"{where}: 选项 1 到 3 个")
     for i, ch in enumerate(s["choices"]):

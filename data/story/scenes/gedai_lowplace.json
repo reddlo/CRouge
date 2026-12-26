@@ -1,0 +1,112 @@
+{
+  "id": "gedai_lowplace",
+  "title": "去过低处没有",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      5,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "晒场多了几只飘着的空匣子，拿绳子拴在杆上，没有提手。隔代就站在它们底下。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "你去过低处没有？最低那家。我们老二老三老四都在那儿，出息了。"
+    },
+    {
+      "who": "小的",
+      "text": "它刚来。"
+    },
+    {
+      "who": "隔代",
+      "text": "去过的都说好。你要是看见三个，一个比一个小，台阶似的，就说家里都好。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往封口家那边站一站",
+      "need": [],
+      "now": [
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "那边，对。门窄，我们那三个进得去。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "小的",
+            "text": "它站的那边，板是平的。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "在空匣子底下站一会儿",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.看过空匣子"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "这几只不是我们家的。我们家的有提手。……有过。"
+      },
+      "later": []
+    },
+    {
+      "text": "给小的看看你的拱",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "小的",
+        "text": "空的。跟那几只一样。"
+      },
+      "later": [
+        {
+          "after": "now",
+          "until": "once",
+          "do": [
+            {
+              "person": {
+                "who": "隔代",
+                "key": "shy",
+                "days": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "handles_off"
+  ],
+  "note": "第五天：问过钉子的人开始绕着你走（看 flags 你.问过钉子，由各自的招呼处理）。"
+}
