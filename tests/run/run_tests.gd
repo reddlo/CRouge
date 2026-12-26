@@ -15,6 +15,7 @@ func _init() -> void:
 		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words",
 	]:
 		call(t)
+	load("res://tests/run/r2_tests.gd").new().run(ok)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
 	for f in fails:
 		print("  ✗ ", f)

@@ -82,7 +82,7 @@ static func can(s: Dictionary) -> Array:
 			elif str(now.get("ending", "")) != "" or not bool(now.get("won", false)):
 				out = ["next"]
 			elif now.get("choices", []).is_empty():
-				out = ["pick"]
+				out = ["pick"] if not (s["shelf"].is_empty() and s["bag"].is_empty()) else ["next"]
 			else:
 				out = ["pick", "choose"]
 	if s["shelf"].is_empty() and s["bag"].is_empty():
@@ -282,8 +282,10 @@ static func _end(s: Dictionary) -> Dictionary:
 	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
-		for i in s["shelf"].size():
-			pick.append({"i": i, "uid": int(s["shelf"][i]["uid"]), "name": str(RunData.item(str(s["shelf"][i]["id"]))["name"])})
+		# 架上空、又没别的可选时，从背囊里挑（和 RunNight.end_act 的兜底一致）
+		var from: Array = s["shelf"] if not s["shelf"].is_empty() or not now["choices"].is_empty() else s["bag"]
+		for i in from.size():
+			pick.append({"i": i, "uid": int(from[i]["uid"]), "name": str(RunData.item(str(from[i]["id"]))["name"])})
 	var won := 0
 	for r in s["history"]:
 		if int(r["winner"]) == 0:
