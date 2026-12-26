@@ -38,7 +38,7 @@ def ci(p, n):
 # ---------- run ----------
 
 def run_runs(runs, seed0=1, rank=0, tag="runs", procs=PROCS, bot="smart", snaps=None):
-    snaps = snaps or (SNAPS if bot == "smart" else CASUAL)
+    snaps = snaps or {"smart": SNAPS, "random": CASUAL}.get(bot, OUT / f"snaps_{bot}")
     snaps.mkdir(parents=True, exist_ok=True)
     per = math.ceil(runs / procs)
     jobs = [(seed0 + k * per, min(per, runs - k * per)) for k in range(procs) if runs - k * per > 0]
@@ -82,7 +82,7 @@ def styles(rows):
 
 # ---------- eval ----------
 
-def eval_day(day, foes_path, max_n=24, procs=PROCS, tag=None, casual=False):
+def eval_day(day, foes_path, max_n=24, procs=PROCS, tag=None, casual=False, wild=False):
     """把 foes_path 里的每一套拆给几个进程量。返回 {id: {n, res}}。"""
     rows = json.loads(foes_path.read_text(encoding="utf-8"))
     parts = [rows[k::procs] for k in range(procs) if rows[k::procs]]
@@ -93,7 +93,7 @@ def eval_day(day, foes_path, max_n=24, procs=PROCS, tag=None, casual=False):
         ins.append(p)
         outs.append(OUT / f"eval_out_d{day}_{tag or 'x'}_{k}.jsonl")
     with ThreadPoolExecutor(len(parts)) as ex:
-        extra = ["--habit-only"] if casual else []
+        extra = (["--habit-only"] if casual else []) + (["--wild"] if wild else [])
         futs = [ex.submit(godot, ["--mode", "eval", "--day", str(day), "--foes", str(i),
                                   "--snaps", str(CASUAL if casual else SNAPS),
                                   "--out", str(o), "--max", str(max_n)] + extra) for i, o in zip(ins, outs)]
@@ -120,7 +120,7 @@ def main():
     parser.add_argument("--rank", type=int, default=0)
     parser.add_argument("--days", default="3,4,5,6")
     parser.add_argument("--max", type=int, default=24)
-    parser.add_argument("--bot", default="smart", help="smart 会摆的；random 随手玩家")
+    parser.add_argument("--bot", default="smart", help="smart 会摆的；story 见事就去少逛摊；random 随手玩家")
     args = parser.parse_args()
     t = time.time()
     if args.cmd == "run":
