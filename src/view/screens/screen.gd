@@ -36,6 +36,11 @@ var front := preload("res://src/view/screens/front_plate.gd").new()
 var _first: bool = true
 var _accent: String = ""
 var _choices: Array[String] = []
+## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
+const NEWS_SKIP := ["pause","settings","seen","title","handle"]
+var news: Array = []
+var news_index: int = 0
+var _news_key: String = ""
 
 func _ready() -> void:
 	fonts()
@@ -112,6 +117,7 @@ func show_view(data: Dictionary) -> void:
 	dragged = false
 	overlay = ""
 	message = ""
+	_take_news(data)
 	if _first or data.phase != "settings":
 		focus_id = ""
 	pulse = 0
@@ -125,6 +131,23 @@ func show_view(data: Dictionary) -> void:
 
 func reset_page() -> void:
 	pass
+
+func _take_news(data: Dictionary) -> void:
+	news = []
+	if str(data.get("phase","")) in NEWS_SKIP:
+		return
+	for row: Variant in data.get("top",{}).get("news",[]):
+		if row is Dictionary and str(row.get("text","")).strip_edges() != "":
+			news.append(row)
+	if news.is_empty():
+		_news_key = ""
+		return
+	var key: String = JSON.stringify(news)
+	if key != _news_key:
+		_news_key = key
+		news_index = 0
+	news_index = clampi(news_index,0,news.size()-1)
+	overlay = "news"
 
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
@@ -264,6 +287,9 @@ func quest_tab(r: Rect2) -> void:
 		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
 
 func paint_overlay() -> void:
+	if overlay == "news":
+		paint_news()
+		return
 	if overlay != "quests":
 		return
 	var q: Dictionary = quests[quest_index]
@@ -295,6 +321,34 @@ func paint_overlay() -> void:
 		button("quest_prev",Rect2(333,830,333,98),"前一件")
 		button("quest_next",Rect2(1254,830,333,98),"后一件")
 	button("back",Rect2(757,823,409,110),"记住了",{},true)
+
+## 和事那页同一种对话框：下沿一条纸，说话的人画立绘和名牌，旁白不带人。
+func paint_news() -> void:
+	var row: Dictionary = news[news_index]
+	var who: String = str(row.get("who","")).strip_edges()
+	if who == "<null>":
+		who = ""
+	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
+	var x: float = 61
+	if who != "":
+		var tex: Texture2D = portrait(who,str(row.get("mood","idle")))
+		if tex != null:
+			var span: Vector2 = tex.get_size()*minf(400.0/tex.get_size().x,380.0/tex.get_size().y)
+			slab(Rect2(18,290,424,410),BASE,-6)
+			stamp(tex,Rect2(Vector2(230-span.x*0.5,690-span.y),span))
+		slab(Rect2(73,602,254,67),PLUM,-4)
+		words(Rect2(80,599,240,65),who,32,PAPER,true,1)
+		x = 380
+	else:
+		words(Rect2(61,712,300,60),"这时候",30,PLUM,true)
+	words(Rect2(x,735,1850-x,190),str(row.text),36,INK,false,0,4)
+	if news.size() > 1:
+		words(Rect2(1630,702,208,70),"%d / %d" % [news_index+1,news.size()],27,PLUM,false,2)
+	target("news_speech",Rect2(38,706,1825,225))
+	if news_index+1 < news.size():
+		button("news_more",Rect2(1360,942,480,98),"下一句",{},true)
+	else:
+		button("news_read",Rect2(1360,942,480,98),"知道了",{"do":"news_read"},true)
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -363,6 +417,8 @@ func back() -> void:
 		dragged = false
 		held = {}
 		queue_redraw()
+	elif overlay == "news":
+		acted.emit({"do":"pause"})
 	elif overlay != "":
 		open_panel("")
 	else:
@@ -372,7 +428,12 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id == "quests":
+	if z.id in ["news_more","news_speech"]:
+		if news_index+1 < news.size():
+			news_index += 1
+		else:
+			send({"do":"news_read"})
+	elif z.id == "quests":
 		open_panel("quests")
 	elif z.id in ["quest_prev","quest_next"]:
 		quest_index = posmod(quest_index+(-1 if z.id == "quest_prev" else 1),quests.size())

@@ -6,11 +6,18 @@ var pace: float
 var revealed: float
 var length: int
 var actor_rect: Rect2
+## 交托付以后：收的人第一句是 reply，其余在 reply_more，最后一条是拿到什么（gain），逐条点。
+var reply_step: int = 0
+var _reply_key: String = ""
 var _mask_of: Texture2D
 var _paper_cut: Texture2D
 
 func reset_page() -> void:
 	super.reset_page()
+	var key: String = JSON.stringify([body.get("reply"),body.get("reply_more",[]),body.get("gain","")])
+	if key != _reply_key:
+		_reply_key = key
+		reply_step = 0
 	spoken = body.lines.size() if finished() else mini(1,body.lines.size())
 	var pref: int = int(view.get("settings",{}).get("dialogue",2))
 	pace = [16.0,36.0,0.0][clampi(pref,0,2)] if motion > 0 else 0.0
@@ -24,9 +31,21 @@ func reset_page() -> void:
 func finished() -> bool:
 	return body.get("reply") != null or (body.choices.is_empty() and can("next") and not can("choose"))
 
+func replies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if body.get("reply") is Dictionary:
+		out.append(body.reply)
+	for row: Variant in body.get("reply_more",[]):
+		if row is Dictionary:
+			out.append(row)
+	if str(body.get("gain","")).strip_edges() != "":
+		out.append({"who":"","aside":str(body.gain)})
+	return out
+
 func current() -> Dictionary:
 	if finished():
-		return body.reply if body.get("reply") is Dictionary else {}
+		var seq := replies()
+		return seq[clampi(reply_step,0,seq.size()-1)] if not seq.is_empty() else {}
 	return body.lines[spoken-1] if spoken > 0 else {}
 
 func utterance(line: Dictionary) -> String:
@@ -60,7 +79,10 @@ func hover(z: Dictionary) -> void:
 func activate(z: Dictionary) -> void:
 	match z.id:
 		"more","speech":
-			spoken = mini(body.lines.size(),spoken+1)
+			if finished():
+				reply_step = mini(replies().size()-1,reply_step+1)
+			else:
+				spoken = mini(body.lines.size(),spoken+1)
 			start_line()
 		"all":
 			spoken = body.lines.size()
@@ -98,7 +120,10 @@ func paint() -> void:
 	else:
 		stage()
 		speech(speaker,txt)
-		if finished():
+		if finished() and reply_step+1 < replies().size():
+			target("speech",Rect2(38,706,1825,225))
+			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
+		elif finished():
 			button("next",Rect2(1360,942,480,98),"走了",{"do":"next"},true)
 		else:
 			target("speech",Rect2(38,706,1825,225))
@@ -183,6 +208,8 @@ func speech(speaker: String, txt: String) -> void:
 	words(Rect2(x,793,1850-x,135),txt,36,INK,false,0,4,reveal)
 	if not finished() and not body.lines.is_empty():
 		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
+	elif finished() and replies().size() > 1:
+		words(Rect2(1630,702,208,70),"%d / %d" % [reply_step+1,replies().size()],27,PLUM,false,2)
 
 func last_words(speaker: String, txt: String) -> void:
 	var y: float = 706
