@@ -77,6 +77,9 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	s["says"] = []
 	var what := str(action.get("do", ""))
 	var phase := str(s["phase"])
+	if what == "news_read":
+		s["news"] = []  # 界面逐条看完以后发（契约四 2.3 top.news）
+		return {"ok": true, "error": "", "state": s, "events": []}
 	if not CAN.get(phase, []).has(what):
 		return _fail(state, "现在不能这样")
 	var err := _dispatch(s, phase, what, action)
@@ -84,8 +87,31 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		return _fail(state, err)
 	var events: Array = s["notes"].duplicate()
 	for x in s["says"]:
-		events.append("%s：「%s」" % [x["who"], x["text"]] if str(x["who"]) != "" else str(x["text"]))
+		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))
+	_keep_news(s)
 	return {"ok": true, "error": "", "state": s, "events": events}
+
+
+## 说话人：旁白是空串，绝不出 <null>。
+static func _who(x: Dictionary) -> String:
+	var w: Variant = x.get("who", "")
+	return "" if w == null or str(w) == "<null>" else str(w)
+
+
+## 这次动作以后要告诉玩家的话（契约四 2.3 top.news）：notes 和 says 每次 act 都清，news 存到看过为止。
+## 文字版的提示（带命令行用语的）不进 news。
+static func _keep_news(s: Dictionary) -> void:
+	var news: Array = s.get("news", [])
+	var cmd := RegEx.create_from_string("[A-Za-z]")
+	for n in s["notes"]:
+		var text := str(n)
+		if text != "" and cmd.search(text) == null and not text.begins_with("（"):
+			news.append({"who": "", "text": text})
+	for x in s["says"]:
+		var text := str(x.get("text", ""))
+		if text != "":
+			news.append({"who": _who(x), "text": text})
+	s["news"] = news
 
 
 static func _fail(state: Dictionary, err: String) -> Dictionary:

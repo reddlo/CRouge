@@ -2,6 +2,7 @@
 
   py -3 -X utf8 tools/sim/tune.py margin      按上次量的边际，把超出 AIM±BAND 的往回拧
   py -3 -X utf8 tools/sim/tune.py strong      按强阵容出现率，老出现的压下去
+  py -3 -X utf8 tools/sim/tune.py family      强阵容占格越过 1.8 倍或低于 0.6 倍的族，整族挪 6%
   py -3 -X utf8 tools/sim/tune.py show        列出 tune.json 和物品文件里不一样的
   加 --skip 粘 这一族（连带这一族的桥件）不动
 
@@ -61,10 +62,37 @@ def by_strong(days=(3, 5, 8)):
             seen[item_id] = max(seen.get(item_id, 0), pct)
     changes = {}
     for item_id, pct in seen.items():
-        step = -15 if pct > 50 else -9 if pct > 35 else -5 if pct > 25 else 0
+        step = -15 if pct > 50 else -10 if pct > 35 else -6 if pct > 25 else 0
         new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
         if step and new != tunes[item_id]:
             changes[item_id] = new
+    return changes
+
+
+FAM_HI, FAM_LO, FAM_STEP = 1.8, 0.6, 6     # 强阵容占格 ÷ 池子占格的线（统筹 12-26 定），越线整族挪 6%
+
+
+def by_family(days=(3, 5, 8)):
+    """强阵容里占格超过 1.8 倍的族整族压 6%，低于 0.6 倍的整族抬 6%（不接雨的不抬）。"""
+    from heavy.lab import ctx
+    from heavy import lineups as L
+    catalog = ctx()[1]
+    tunes, items = base_tunes()
+    strong = {d: strong_of(d, catalog) for d in days}
+    share = A.fam_share(strong, catalog, L.pool_ids(catalog))
+    changes = {}
+    for fam, (got, pool) in share.items():
+        ratio = got / pool if pool else 1
+        step = -FAM_STEP if ratio > FAM_HI else FAM_STEP if ratio < FAM_LO else 0
+        if not step:
+            continue
+        print(f"  {fam} 族 {ratio:.2f} 倍 → 整族 {step:+d}%")
+        for item_id, it in items.items():
+            if it["fam"] != fam or item_id in boot.EXCLUDED or (step > 0 and it.get("rain") == "none"):
+                continue
+            new = clamp(it, tunes[item_id] * (100 + step) / 100)
+            if new != tunes[item_id]:
+                changes[item_id] = new
     return changes
 
 
@@ -83,7 +111,7 @@ def main():
         for k, v in sorted(load_tune().items()):
             print(f"{items[k]['name'] if k in items else k}({k}) {items.get(k, {}).get('tune')} → {v}")
         return 0
-    changes = by_margin() if how == "margin" else by_strong()
+    changes = by_margin() if how == "margin" else by_strong() if how == "strong" else by_family()
     changes = {k: v for k, v in changes.items() if items[k]["fam"] not in skip and items[k].get("fam2") not in skip}
     write(changes)
     print(f"{how}：改了 {len(changes)} 件")

@@ -266,7 +266,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			state["flags"][str(x)] = true
 			state["meta_delta"]["flags"].append(str(x))
 		"say":
-			state["says"].append({"who": str(x.get("who", "")), "text": RunEvents.fill(state, str(x.get("text", "")), bind)})
+			state["says"].append({"who": str(x["who"]) if x.get("who") != null else "", "text": RunEvents.fill(state, str(x.get("text", "")), bind)})
 		"gain_part":
 			var slot := str(x.get("slot", "mouth"))
 			var cands: Array = SysData.db().get("parts", {}).values().filter(func(p): return str(p["slot"]) == slot)
@@ -361,7 +361,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var qid2 := str(q.get("id", ""))
 	state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and str(r["id"]) == qid2))
 	for l in q.get("deliver", []):
-		state["says"].append({"who": str(l["who"]), "text": str(l["text"])})
+		state["says"].append({"who": str(l["who"]) if l.get("who") != null else "", "text": str(l["text"])})
 	state["notes"].append("%s送到了%s，%s添了一道「%s」" % [q.get("name", ""), ("，%d 块" % (int(state["money"]) - m0)) if int(state["money"]) > m0 else "",
 		RunData.item(str(h["id"]))["name"], q.get("dent", "")])
 	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
