@@ -148,9 +148,9 @@ static func _travel(c: Control, f: Frame, key: String, src: Vector2, dest: Vecto
 		if key[4] == "圆":
 			c.draw_arc(p,dim.x*0.52,0,TAU,25,Cut.PAPER,6.0)
 		else:
-			c.draw_set_transform(p,f.angle+spin*f.power)
+			Cut.place(c,p,f.angle+spin*f.power)
 			Cut.slab(c,Rect2(-dim/2,dim).grow(4),Cut.PAPER)
-			c.draw_set_transform(Vector2.ZERO)
+			Cut.place(c,Vector2.ZERO)
 	var side := (0 if p.x>=f.center.x else 1) if f.kind=="移" else int(key[0])
 	Blocks.stamp(c,key[4],p,dim,int(f.event.i),f.angle+spin*f.power,false,false,side)
 	Cut.cut(c,p-Vector2(signf(dest.x-src.x)*dim.x*0.8,14),p,10,Cut.FOE)
@@ -249,10 +249,10 @@ static func _burst(c: Control, p: Vector2, u: float, color: Color) -> void:
 		Cut.cut(c,p+d*(18+u*64),p+d*(76+u*60),14*(1.01-u),color)
 
 static func _splash(c: Control, p: Vector2, u: float) -> void:
-	c.draw_set_transform(p,0,Vector2(1,0.4+0.6*sin(u*PI)))
+	Cut.place(c,p,0,Vector2(1,0.4+0.6*sin(u*PI)))
 	Cut.poly(c,[-97,2,-114,-68,-49,-17,-45,-80,-19,-65,2,-117,17,-83,22,-33,78,-67,48,-12,122,7],Cut.WATER)
 	Cut.cut(c,Vector2(-19,-45),Vector2(12,-9),9)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _drain(c: Control, f: Frame) -> void:
 	var dir := Frame.sign_side(int(f.state.winner))

@@ -84,3 +84,22 @@ static func quiz(number: int) -> Dictionary:
 	cfg["autoplay"] = false
 	cfg["source"] = "quiz.json 第 %d 题" % number
 	return {"me":q.me,"foe":q.foe,"cards":cards,"opts":cfg,"log":result.log,"result":result}
+
+## 第八晚满板：day8-0 两边各铺三块板材、封口板三根钉，交给正式引擎重算。块、气、钉、压牌会同时出现。
+static func full_night(cards: Dictionary) -> Dictionary:
+	const Planks := preload("res://src/systems/planks.gd")
+	const Data := preload("res://src/systems/sys_data.gd")
+	var b := Fixtures.battle("day8-0")
+	var db := Data.db()
+	b.me["planks"] = Planks.lay([{"id":"dingban","seg":1},{"id":"qingban","seg":2},{"id":"buban","seg":3}],8,db)
+	b.foe["planks"] = Planks.lay([{"id":"chaoban","seg":1},{"id":"gangban","seg":2},{"id":"zhuaban","seg":3}],8,db)
+	var cfg: Dictionary = b.opts.duplicate()
+	cfg.nails = 3
+	cfg.log = true
+	cfg.catalog = table_for(b,cards)
+	var result := Rules.run(b.me,b.foe,cfg)
+	assert(not result.has("error"),str(result.get("error","")))
+	cfg.erase("catalog")
+	cfg.autoplay = false
+	cfg.source = "day8-0 加板材和钉"
+	return {"me":b.me,"foe":b.foe,"log":result.log,"cards":cards,"opts":cfg}

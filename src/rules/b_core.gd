@@ -389,10 +389,12 @@ func flush() -> void:
 	cause = -1
 
 
-## 第 12.1 节：先发生的先响应。一条连锁三层，一件物品只响应一次。
+## 第 12.1 节：先发生的先响应。一条连锁三层，一件物品只响应一次；
+## 同一件对同一件事挂着几条口，算这一次应，按次序都做，同链和两秒只在头一条查。
 func expand(lv0: int) -> void:
 	var queue: Array = []
 	var head := 0
+	var took: Dictionary = {}                   # 件 → 它这回应的那件事；同一件事的几条口算一次应
 	_enqueue(queue, lv0 + 1)
 	while head < queue.size():
 		var item: Array = queue[head]
@@ -403,13 +405,15 @@ func expand(lv0: int) -> void:
 		var u := li.u
 		if not _can_do(u, li.ab, ev):
 			continue
-		var stop := _stopped(u, ev, lv)
+		var again: bool = took.get(u) == ev
+		var stop := ("盖着" if u.lid_until else "") if again else _stopped(u, ev, lv)
 		if stop != "":
 			add_ev("没成" if stop == "盖着" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
 			continue
 		if not _my_turn(u, li.ab):
 			continue
 		u.mark = mark_token
+		took[u] = ev
 		if ev.kind != T.E_START:
 			u.last_react = t
 		layer = lv

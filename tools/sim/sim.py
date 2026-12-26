@@ -61,7 +61,7 @@ def run_step(step, lab, args, ids):
         B.positions(lab, [d for d in days if d >= 4], ids, log=say)
     elif step == "evolve":
         for d in days:
-            B.evolve_day(lab, d, log=say)
+            B.evolve_day(lab, d, runs=args.evolve_runs, log=say)
     elif step == "strong":
         got = B.load("strong_scores") or {}
         for d in days:
@@ -111,6 +111,7 @@ def main():
     parser.add_argument("--since", default=None, help="和这个 git 提交比，找改过的物品")
     parser.add_argument("--items", default=None, help="只量这几件，逗号隔开的 id")
     parser.add_argument("--procs", type=int, default=5)
+    parser.add_argument("--evolve-runs", type=int, default=6, help="每天独立演化几轮，族占比要稳就加到 10")
     parser.add_argument("--fresh", action="store_true", help="贪心阵容重算，不用存盘的")
     parser.add_argument("--name", default="全池", help="报告文件名后半")
     args = parser.parse_args()
