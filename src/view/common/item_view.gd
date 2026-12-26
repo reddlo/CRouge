@@ -166,11 +166,13 @@ func _blank() -> void:
 			draw_rect(Rect2(well.position.x, well.end.y - water * well.size.y,
 				well.size.x, water * well.size.y), Cut.WATER)
 	var label := str(card.get("name", card.get("id", "无名")))
-	var point := mini(Cut.px(32), maxi(24, int((w - 6) / maxi(1, label.length()))))
-	if w - 6 < label.length() * point and h >= 102:
+	var inner := w-16
+	var point := mini(Cut.px(31), maxi(24, int(inner / maxi(1,label.length()))))
+	if inner < label.length() * point and h >= 102:
 		var split := ceili(label.length() * 0.5)
-		Cut.text(self, label.left(split), Rect2(2, 4, w-4, h*0.26), point, Cut.PAPER, true)
-		Cut.text(self, label.substr(split), Rect2(2, h*0.26, w-4, h*0.26), point, Cut.PAPER, true)
+		point = mini(Cut.px(27), maxi(24, int(inner/split)))
+		Cut.text(self, label.left(split), Rect2(5, 5, w-10, h*0.26), point, Cut.PAPER, true)
+		Cut.text(self, label.substr(split), Rect2(5, h*0.27, w-10, h*0.26), point, Cut.PAPER, true)
 	else:
 		Cut.text(self, label, Rect2(2, 0, w-4, h*0.56), point, Cut.PAPER, true)
 	draw_set_transform(Vector2.ZERO)

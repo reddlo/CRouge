@@ -4,6 +4,7 @@ extends RefCounted
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const SCRUB := Rect2(492,1049,936,10)
+const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢半","一倍","两倍","四倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
 
@@ -52,7 +53,11 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 			Cut.cut(c,area.end-Vector2(121,9),area.end-Vector2(21,6),5,ink)
 	var t := f.tick * 0.1
 	Cut.text(c,"%.1f 秒" % t,Rect2(314,975,171,63),Cut.px(33),Cut.INK,true)
-	Cut.text(c,"按住 Alt 看分量",Rect2(1439,981,260,51),Cut.px(),Cut.INK,true)
+	if f.game.options.get("review",false):
+		Cut.slab(c,BACK,Cut.INK)
+		Cut.text(c,"回战后",BACK,Cut.px(28),Cut.PAPER,true)
+	else:
+		Cut.text(c,"按住 Alt 看分量",Rect2(1439,981,260,51),Cut.px(),Cut.INK,true)
 	Cut.slab(c,SCRUB,Cut.PAPER)
 	var x := SCRUB.position.x + SCRUB.size.x*f.sec/maxf(0.01,f.score.duration)
 	if x > SCRUB.position.x+1:

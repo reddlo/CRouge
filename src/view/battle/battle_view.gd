@@ -185,6 +185,9 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 
 func _click(p: Vector2) -> void:
+	if replay.options.get("review",false) and HUD.BACK.has_point(p):
+		continue_requested.emit()
+		return
 	if HUD.SCRUB.grow(9).has_point(p):
 		pause()
 		_dragging = true

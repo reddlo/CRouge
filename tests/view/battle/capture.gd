@@ -2,6 +2,7 @@ extends SceneTree
 ## 由 isolated_desktop.py 启动。只按日志索引取样，不发送系统输入。
 
 const View := preload("res://src/view/battle/battle_view.gd")
+const After := preload("res://src/view/battle/after_view.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 var view := View.new()
@@ -21,6 +22,8 @@ func _run() -> void:
 	await process_frame
 	match args[1]:
 		"key": await _key()
+		"after": await _after()
+		"flip": await _flip()
 		"profile": await _profile()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
@@ -30,6 +33,8 @@ func _start(label: String) -> void:
 	rec = Fixtures.battle(label)
 	rec.opts.autoplay = false
 	view.setup(rec.me,rec.foe,rec.log,cards,rec.opts)
+	view.playing = true
+	view.set_process(false)
 
 func _take(key: String) -> void:
 	await process_frame
@@ -73,6 +78,29 @@ func _key() -> void:
 	await _at("07-late",145,"灌",0.62)
 	_start("nails")
 	await _at("08-nails",1,"崩",0.48)
+
+func _after() -> void:
+	var page := After.new()
+	root.add_child(page)
+	for label: String in ["day3-1","strong8","day8-1"]:
+		_start(label)
+		view.hide()
+		page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts)
+		if label == "strong8":
+			page._press(page.TABS[1].get_center())
+			page._hover_at(page.section.slices.back().box.get_center())
+		await _take(label)
+	page.jump_to(page.section.slices.back().layer.i)
+	await _take("preview")
+
+func _flip() -> void:
+	_start("day5-0")
+	for row: Array in [[116,0.42],[126,0.49],[127,0.20],[127,0.50],[127,0.85],[128,0.44],
+			[129,0.60],[130,0.24],[138,0.58],[146,0.49],[152,0.45],[153,0.92]]:
+		var i := int(row[0])
+		var s := view.replay.score
+		view.seek_seconds(lerpf(s.starts[i],s.ends[i],row[1]))
+		await _take("%03d-%02d" % [i,roundi(row[1]*100)])
 
 func _profile() -> void:
 	_start("strong8")
