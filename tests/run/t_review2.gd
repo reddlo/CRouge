@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks"]:
 		call(f)
 
 
@@ -236,3 +236,40 @@ func k1_when_new_keys() -> void:
 	var h := {"id": "menkan", "tier": 0, "cell": 1, "nights": 2, "expired": 1}
 	ok(RunScenesData.match_item(s, h, {"nights_min": 2}) and not RunScenesData.match_item(s, h, {"nights_min": 3}), "契约七 nights_min")
 	ok(RunScenesData.match_item(s, h, {"expired": 1}) and not RunScenesData.match_item(s, {"id": "menkan", "tier": 0, "cell": 1}, {"expired": 1}), "契约七 expired")
+
+
+## 契约七第七节 / 剧情 9：打听到的明晚对手第二天真来；没问过的不动随机流。
+func k7_next_foe_is_true() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	var plain: Dictionary = s.duplicate(true)
+	var f := RunFoes.next_foe(s)
+	ok(not f.is_empty() and str(f.get("name", "")) != "", "剧情9 问得到明晚的对手")
+	ok(s["rng"] == plain["rng"], "剧情9 打听不动今天的随机流")
+	ok(RunFoes.next_foe(s) == f, "剧情9 再问还是同一位")
+	RunFlow.start_day(s)
+	ok(str(s["tonight"]["name"]) == str(f["name"]) and s["tonight"]["items"] == f["items"], "剧情9 第二天真来的就是打听到的那位（%s / %s）" % [s["tonight"]["name"], f["name"]])
+	s["day"] = 7
+	ok(str(RunFoes.next_foe(s).get("name", "")) == "封口", "剧情9 第七天问明晚是封口")
+	s["day"] = 8
+	ok(RunFoes.next_foe(s).is_empty(), "剧情9 第八天没有明晚")
+
+
+## 剧情 9：清早换的对手不被 start_day 重抽盖掉；旧提手 old:$old 换成往局的你；第八晚换不掉。
+func s9_override_sticks() -> void:
+	var s := RunFlow.new_run(62, "plain", 0, {"runs": 2})
+	s["day"] = 5
+	RunLater.add(s, {"after": "next_morning", "do": {"foe": "who:没拆"}}, {}, "test")
+	RunFlow.start_day(s)
+	ok(int(s["day"]) == 6 and str(s["tonight"]["name"]) == "没拆", "剧情9 清早换的对手第六晚真是没拆（%s）" % s["tonight"]["name"])
+	var past := {"id": "past_1_9", "run": 1, "by_day": {"3": {"items": [{"id": "gundan", "tier": 0, "cell": 1}]}}, "origin": "你第 1 局", "hint": "滚", "line": ""}
+	var s2 := RunFlow.new_run(63, "plain", 0, {"runs": 3, "past": [past]})
+	s2["day"] = 3
+	RunFoes.override(s2, "old:$old")
+	ok(str(s2["tonight"].get("kind", "")) == "往局", "剧情9 旧提手「今晚跟它压」真换成往局的你")
+	var s3 := RunFlow.new_run(64, "plain", 0, {"runs": 2})
+	s3["day"] = 8
+	s3["tonight"] = RunFoes.tonight(s3)
+	var before := str(s3["tonight"]["name"])
+	RunFoes.override(s3, "who:没拆")
+	ok(str(s3["tonight"]["name"]) == before, "剧情9 第八晚的封口换不掉")

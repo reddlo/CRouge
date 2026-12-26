@@ -72,7 +72,43 @@ static func lay(genes_arr: Array) -> Array:
 
 
 ## 今晚的对手。第八晚是封口；第三局起至多两晚是往局的你；其余是预制住户。
+## 剧情换了今晚的对手（foe_pin），照它；有人打听过明晚的（next_pin），用打听到的那位（契约七第七节）。
 static func tonight(state: Dictionary) -> Dictionary:
+	var day := int(state["day"])
+	if day != int(RunEconomy.e("days")):
+		var pin: Variant = state.get("foe_pin")
+		if pin is Dictionary and int(pin["day"]) == day:
+			var by_spec := _from_spec(state, str(pin["spec"]))
+			if not by_spec.is_empty():
+				return by_spec
+		var np: Variant = state.get("next_pin")
+		if np is Dictionary and int(np["day"]) == day:
+			var f: Dictionary = np["foe"].duplicate(true)
+			if str(f.get("kind", "")) == "往局":
+				state["past_nights"] = int(state.get("past_nights", 0)) + 1
+			return f
+	return _roll(state)
+
+
+## 明晚的对手：头一回问起时就抽定存进状态，往后再问、第二天真来的都是这一位。最后一晚是封口，不走这里。
+## 在副本上抽，不动今天的随机流；没人问的局照旧第二天当天抽。
+static func next_foe(state: Dictionary) -> Dictionary:
+	var day := int(state["day"]) + 1
+	if day > int(RunEconomy.e("days")):
+		return {}
+	if day == int(RunEconomy.e("days")):
+		return {"name": "封口", "kind": "住户", "trick": ""}
+	var np: Variant = state.get("next_pin")
+	if np is Dictionary and int(np["day"]) == day:
+		return np["foe"]
+	var probe: Dictionary = state.duplicate(true)
+	probe["day"] = day
+	var f := _roll(probe)
+	state["next_pin"] = {"day": day, "foe": f}
+	return f
+
+
+static func _roll(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	var cells := foe_cells(day)
 	var dp: Array = RunEconomy.e("foe_day_pct")
@@ -336,24 +372,38 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 
 
 ## foe 动词：今晚的对手换成这位。who:<居民名> 用他的预制阵容；old:<往局编号> 用那一局那一晚的架子。
+## 记成「今晚指定对手」：清早就换的，start_day 再抽今晚的对手时照它，不会被盖掉。第八晚的封口换不掉。
+## old:$old 这类还没填的绑定当「最近一局」。
 static func override(state: Dictionary, spec: String) -> void:
+	var day := int(state["day"])
+	if day == int(RunEconomy.e("days")):
+		return
+	var t := _from_spec(state, spec)
+	if t.is_empty():
+		return
+	state["foe_pin"] = {"day": day, "spec": spec}
+	state["tonight"] = t
+
+
+static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 	var day := int(state["day"])
 	if spec.begins_with("old:") or spec == "old":
 		var id := spec.trim_prefix("old:")
-		for p in state.get("past", []):
-			if id == "" or id == "old" or str(p.get("id", "")) == id or str(p.get("run", "")) == id:
-				var lineup: Dictionary = p.get("by_day", {}).get(str(day), p.get("by_day", {}).get(str(p.get("by_day", {}).keys().back() if not p.get("by_day", {}).is_empty() else ""), {}))
+		var pasts: Array = state.get("past", []).duplicate()
+		pasts.reverse()
+		for p in pasts:
+			if id == "" or id == "old" or id.begins_with("$") or str(p.get("id", "")) == id or str(p.get("run", "")) == id:
+				var bd: Dictionary = p.get("by_day", {})
+				var lineup: Dictionary = bd.get(str(day), bd.get(str(bd.keys().back()) if not bd.is_empty() else "", {}))
 				if not lineup.is_empty() and _items_known(lineup.get("items", [])):
-					state["tonight"] = {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
+					return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
 						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
-				return
-		return
-	var name := spec.trim_prefix("who:")
-	var t := tonight(state)
-	if day != int(RunEconomy.e("days")):
-		t["name"] = name
-		t["origin"] = "住户"
-	state["tonight"] = t
+				return {}
+		return {}
+	var t := _roll(state)
+	t["name"] = spec.trim_prefix("who:")
+	t["origin"] = "住户"
+	return t
 
 
 ## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。
