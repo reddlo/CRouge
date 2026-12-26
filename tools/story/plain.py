@@ -1,0 +1,171 @@
+"""大白话总检查（docs/design/15-plain-text.md 第三节换词表）：左边的词出现在任何给玩家看的字符串里就报错。
+
+    py -3 -X utf8 tools/story/plain.py                 扫 data 和 src，全报
+    py -3 -X utf8 tools/story/plain.py --summary       每个文件只报条数
+    py -3 -X utf8 tools/story/plain.py data/story      只扫这个目录或文件（可写几个）
+
+各条线推之前都跑，零条才算过。
+只查给玩家看的字：json 里跳过编号、说明这类键（见 SKIP_KEYS）和 flag 名；.gd 里只看字符串字面量，
+跳过注释行和 push_error、print、assert 那几行。居民的名字（响得很、先押着……）先抠掉再查，「影响」「声响」这类不算。
+单字的词（压、事、口、底、块……）只按它作为术语的写法查，日常说法不拦。
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+
+# (正则, 该换成什么)
+BANNED = [
+    (r"瓢", "桶"), (r"舀", "装（水）"),
+    (r"对面", "对方"),
+    (r"分量", "重量"), (r"压力", "总重"),
+    (r"近段|中段|梢段|梢上|梢那|段界", "内侧、中间、外侧"),
+    (r"正下方", "下方"),
+    (r"里侧|外侧邻居|外侧那件|两侧邻居", "左边、右边、相邻的物品"),
+    (r"落(方|圆|软)(块|泥)?|落块", "放一个重 N 的方块／圆球／泥巴"),
+    (r"圆块", "圆球"), (r"软泥", "泥巴"),
+    (r"顶气|板底的气|板底下的气", "气泡"),
+    (r"接满|白响|响一次|每响|一响|响完|接雨", "每 N 秒、触发"),
+    (r"糊住|糊不上|被糊|糊你|糊回", "减速"),
+    (r"盖住", "封住"), (r"敞开", "加速"),
+    (r"[0-9.一二两三四五六七八九十半]+\s*杯", "快进、倒退 N 秒"),
+    (r"钉住", "固定"), (r"敲掉", "削掉 N 重量"), (r"劈开", "拆成两半"),
+    (r"吞掉|吞进|攒进|攒的", "吃掉、存起来"),
+    (r"归堆|对换", "合并、交换"),
+    (r"按再远一段算|按近一段算|再远一段|近一段算|往远里算|往近里算", "当成更靠外（更靠内）计算"),
+    (r"板刚歪向|歪向对面|歪向我", "我方变得更重时、对方变得更重时"),
+    (r"[薄厚实沉]档", "1 级、2 级、3 级、4 级"),
+    (r"★", "3 级解锁"), (r"合档", "合成升级"),
+    (r"[滚摞粘顶溢憋套捎攒晃捞]族|第五族|一族", "类型：滚球 堆叠……"),
+    (r"「(沿|尖|滑|招)」|带沿|有沿|带尖|带滑|带招", "挡板、尖刺、防减速、嘲讽"),
+    (r"肚里|空肚|肚子|肚量", "里面装着、放进去"),
+    (r"散件|换件|口和底|换口|换底|衬", "配件、改装"),
+    (r"凹痕|道痕|留痕|一道「", "强化"),
+    (r"毛病", "缺陷"), (r"弯法", "起始能力"), (r"板材", "木板"),
+    (r"托付|捎", "委托、送"),
+    (r"[0-9]+\s*块(?!儿)|[两二三四五六七八九十百]+块(?!儿)|一块钱|没花的", "金币"),
+    (r"摊子|摊主|摊上|摊前|进摊|折给|再看一眼", "商店、刷新、出售"),
+    (r"小板|野物", "路边战斗"),
+    (r"接着压|去明天|压一晚", "开始战斗、继续、下一天"),
+    (r"歇一歇|见过的|词表", "暂停、图鉴、名词解释"),
+    (r"存好，", "保存并返回标题／保存并退出"),
+    (r"输了\s*[0-9]\s*/\s*3", "还能输 N 次"),
+    (r"水归", "胜利、失败"),
+    (r"认个熟|认熟", "结成搭档"),
+]
+BANNED_RE = [(re.compile(p), say) for p, say in BANNED]
+
+NAMES = ["垫子", "一堆", "倒倒", "浅浅", "封口", "晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光",
+         "漏网", "别晃", "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂", "小的", "薄的", "厚的", "旧提手"]
+SKIP_KEYS = {"id", "note", "about", "idea", "deliver_note", "effect_from", "pic", "why", "label", "settle", "args",
+             "history_keys_note", "clues_note", "from", "key", "keys", "who", "flag", "flags_all", "flags_none",
+             "flags_any", "unflag", "quest", "after", "until", "do", "a", "on", "if", "k", "tag", "tags", "fam",
+             "fam2", "shape", "seg", "dent", "role_note", "src", "thing", "source", "when", "need", "bind", "file",
+             "path", "kind", "group", "place", "cast", "clue", "hint", "band", "mode", "main", "how", "terms"}
+FLAG_LIKE = re.compile(r"^[^\s。，！？：；、]+\.[^\s。，！？：；、]+$")
+GD_STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
+GD_SKIP_LINE = re.compile(r"^\s*#|push_error|push_warning|print|assert|preload|load\(|RegEx")
+HAN = re.compile(r"[\u4e00-\u9fff]")
+
+
+def strip_names(text):
+    for n in NAMES:
+        text = text.replace(n, "＿")
+    return text
+
+
+def hits(text):
+    if not HAN.search(text) or FLAG_LIKE.match(text):
+        return []
+    t = strip_names(text)
+    out = []
+    for rx, say in BANNED_RE:
+        m = rx.search(t)
+        if m:
+            out.append((m.group(0), say))
+    return out
+
+
+def walk_json(node, path, key, out):
+    if isinstance(node, str):
+        if key not in SKIP_KEYS:
+            for word, say in hits(node):
+                out.append((path, word, say, node))
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            walk_json(v, f"{path}.{k}", k, out)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            walk_json(v, f"{path}[{i}]", key, out)
+
+
+def scan_json(p, out):
+    try:
+        with open(p, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return
+    walk_json(data, os.path.relpath(p, ROOT).replace("\\", "/"), "", out)
+
+
+def scan_gd(p, out):
+    rel = os.path.relpath(p, ROOT).replace("\\", "/")
+    with open(p, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            if GD_SKIP_LINE.search(line):
+                continue
+            code = line.split("  #")[0]
+            for m in GD_STR.finditer(code):
+                for word, say in hits(m.group(1)):
+                    out.append((f"{rel}:{n}", word, say, m.group(1)))
+
+
+# 开发用的命令行（文字版、自动玩家）不给玩家看，不扫
+SKIP_DIRS = ("src/cli",)
+
+
+def targets(args):
+    roots = [a for a in args if not a.startswith("--")] or ["data", "src"]
+    files = []
+    for r in roots:
+        p = os.path.join(ROOT, r)
+        if os.path.isfile(p):
+            files.append(p)
+            continue
+        for base, _, names in os.walk(p):
+            for n in names:
+                full = os.path.join(base, n)
+                rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                if n.endswith((".json", ".gd")) and not rel.startswith(SKIP_DIRS):
+                    files.append(full)
+    return sorted(files)
+
+
+def run(args):
+    out = []
+    for p in targets(args):
+        (scan_json if p.endswith(".json") else scan_gd)(p, out)
+    return out
+
+
+def main():
+    out = run(sys.argv[1:])
+    if "--summary" in sys.argv:
+        per = {}
+        for where, *_ in out:
+            f = re.split(r"[.:\[]", where.replace(".json", "\0").replace(".gd", "\1"))[0]
+            f = f.replace("\0", ".json").replace("\1", ".gd")
+            per[f] = per.get(f, 0) + 1
+        for f, n in sorted(per.items(), key=lambda x: -x[1]):
+            print(f"{n:5d}  {f}")
+    else:
+        for where, word, say, text in out:
+            print(f"{where}: 「{word}」换成「{say}」：{text}")
+    print(f"换词表左边的词：{len(out)} 处")
+    return 1 if out else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
