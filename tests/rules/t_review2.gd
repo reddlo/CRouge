@@ -6,6 +6,7 @@ const CatalogT := preload("res://src/rules/catalog.gd")
 const PhraseT := preload("res://src/rules/phrase.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
 const IO := preload("res://src/rules/data_io.gd")
+const Star := preload("res://src/rules/phrase_star.gd")
 
 
 static func run() -> bool:
@@ -20,6 +21,7 @@ static func run() -> bool:
 	bad.append_array(room_cases())
 	bad.append_array(copy_cases())
 	bad.append_array(term_scan_cases())
+	bad.append_array(star_cases())
 	for line in bad.slice(0, 20):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
@@ -287,4 +289,40 @@ static func term_scan_cases() -> Array:
 	for k in LISTED:
 		if not seen.has(k):
 			out.append("10 审查列的词「%s」在 %d 张卡的 terms 里一次也没登记" % [k, cards])
+	return out
+
+
+# ---------- 试玩三第 5 条：★那行只写多出来或换掉的 ----------
+
+static func star_cases() -> Array:
+	var out: Array = []
+	var cat: RefCounted = CatalogT.default_catalog()
+	var n := 0
+	for id in cat.items:
+		var it: Dictionary = cat.items[id]
+		if not it.get("star") is Dictionary:
+			continue
+		n += 1
+		var st := int(it["star"]["tier"])
+		if st == 0:
+			continue
+		var got: Dictionary = Star.star_line(id, 0)
+		var text: String = str(got.get("text", ""))
+		if text.strip_edges() == "":
+			out.append("5试 %s ★那行是空的" % it["name"])
+			continue
+		for l in PhraseT.item_lines(id, maxi(0, st - 1)):
+			var plain := "%s：%s" % [l["on"], l["do"]]
+			if str(l["do"]) != "" and (text == plain or text == str(l["do"])):
+				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
+		if not Star.star_line(id, st).is_empty():
+			out.append("5试 %s 到了★档还单列★那行" % it["name"])
+	var want := {"磨盘": ["改成"], "泼水盆": ["改成", "对面梢段"], "封条": ["多一条", "一共"], "扁担": ["钉住"]}
+	for name in want:
+		var t := str(Star.star_line(_id(name), 0).get("text", ""))
+		for w in want[name]:
+			if not t.contains(w):
+				out.append("5试 %s ★那行该有「%s」：%s" % [name, w, t])
+	if n < 100:
+		out.append("5试 带★的件才 %d 件，没读到物品表？" % n)
 	return out
