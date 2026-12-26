@@ -2,6 +2,8 @@
 ## 一拍九步：1 状态到点 2 水面 3 漏气 4 圆块滚 5 接雨 6 接满的响 7 看歪没歪 8 数数 9 收场
 extends "res://src/rules/b_acts.gd"
 
+var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
+
 
 func run_all() -> void:
 	opening()
@@ -68,9 +70,13 @@ func step_expire() -> void:
 	flush()
 	next_due = LONG
 	for u in order[0]:
-		for e in [u.lid_until, u.goo_until, u.open_until]:
-			if e:
-				next_due = mini(next_due, e)
+		var uu: T.Unit = u
+		if uu.lid_until:
+			next_due = mini(next_due, uu.lid_until)
+		if uu.goo_until:
+			next_due = mini(next_due, uu.goo_until)
+		if uu.open_until:
+			next_due = mini(next_due, uu.open_until)
 	for k in 6:
 		if board.plus_n[k]:
 			next_due = mini(next_due, board.plus_until[k])
@@ -94,7 +100,8 @@ func step_water_surface() -> void:
 
 ## 第 10 节：每满一秒，每堆气漏 5%，向下取整，至少 1。顺带发「每两秒」。
 func step_gas_leak() -> void:
-	for side in [first, 1 - first]:
+	for k in 2:
+		var side := first if k == 0 else 1 - first
 		for seg in 3:
 			var p := T.pile_id(side, seg, T.GS)
 			var have := board.w[p]
@@ -131,7 +138,7 @@ func step_rain() -> Array:
 		if uu.water >= cap and uu.c.mode == T.MODE_RING:
 			due = true
 	if not due:
-		return []
+		return _none
 	var ready: Array = []
 	for u in order[first]:
 		var uu: T.Unit = u
