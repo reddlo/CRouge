@@ -1,14 +1,14 @@
 {
  "caban": {
-  "hits": 96,
-  "witness": 4
+  "hits": 111,
+  "witness": 0
  },
  "chuiban": {
-  "hits": 115,
+  "hits": 124,
   "witness": 0
  },
  "dunban": {
-  "hits": 199,
+  "hits": 198,
   "witness": 0
  },
  "ganban": {
@@ -24,7 +24,7 @@
   "witness": 0
  },
  "liuban": {
-  "hits": 134,
+  "hits": 136,
   "witness": 2
  },
  "qiaoqiban": {
@@ -32,7 +32,7 @@
   "witness": 0
  },
  "shouban": {
-  "hits": 122,
+  "hits": 125,
   "witness": 1
  },
  "tiaoban": {
@@ -40,15 +40,15 @@
   "witness": 0
  },
  "xiangban": {
-  "hits": 121,
+  "hits": 119,
   "witness": 0
  },
  "youban": {
-  "hits": 133,
+  "hits": 135,
   "witness": 0
  },
  "zhuaban": {
-  "hits": 50,
+  "hits": 54,
   "witness": 4
  }
 }
