@@ -3,7 +3,7 @@ class_name RunAct
 
 
 static func handle(s: Dictionary, what: String, a: Dictionary) -> String:
-	var hs: Array = RunData.get_all()["handles"]
+	var hs: Array = RunSys.handles()
 	var i := int(a.get("i", -1))
 	if what == "pick":
 		if i < 0 or i > mini(int(s.get("rank_open", 0)), RunRules.rank_max()):
@@ -48,6 +48,8 @@ static func go(s: Dictionary, i: int) -> String:
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
 	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
+	if keeper == "倒倒":
+		s["now"]["parts"] = RunDao.roll_parts(s)
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
 	_restock(s, "")
@@ -80,7 +82,13 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			_restock(s, "")
 			return ""
 		"buy":
+			if a.has("part"):
+				return RunDao.buy_part(s, int(a["part"]))
 			return _buy(s, int(a.get("i", -1)))
+		"scrap":
+			return RunDao.scrap(s, a)
+		"unflaw":
+			return RunDao.unflaw(s, a)
 	return "现在不能这样"
 
 
@@ -175,13 +183,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 
 ## 板材三选一。正式的 84 块归功能系统；没到之前用 data/run/planks.json 的几块占位（战斗里还不生效）。
 static func enter_plank(s: Dictionary, morning: bool = true, rest: Array = []) -> void:
-	var all: Array = RunData.get_all()["planks"]
-	var laid: Array = s["planks"].map(func(p): return str(p["id"]))
-	var cands: Array = all.filter(func(p): return not laid.has(str(p["id"])))
-	cands = RunRng.shuffled(s, "event", cands).slice(0, 3)
-	var opts: Array = []
-	for p in cands:
-		opts.append({"id": p["id"], "name": p["name"], "text": p["text"], "seg": 1 + RunRng.roll(s, "event", 3)})
+	var opts := RunSys.plank_options(s)
 	if opts.is_empty():
 		if morning:
 			RunFlow.enter_map(s)
@@ -199,7 +201,10 @@ static func plank(s: Dictionary, i: int) -> String:
 		return "没有板材可铺"
 	if i < 0 or i >= opts.size():
 		return "没有这一块"
-	s["planks"].append({"id": opts[i]["id"], "seg": int(opts[i]["seg"])})
+	var err := RunSys.lay_plank(s, str(opts[i]["id"]), int(opts[i]["seg"]))
+	if err != "":
+		return err
+	s["planks_laid"] = int(s.get("planks_laid", 0)) + 1
 	if bool(s["now"].get("morning", false)):
 		RunFlow.enter_map(s)
 	else:
@@ -216,12 +221,13 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"sell":
 			return RunShelf.sell(s, int(a.get("uid", 0)))
 		"merge":
-			var ha := RunShelf.get_item(s, int(a.get("a", 0)))
-			if bool(ha.get("quest_dead", false)):
-				return "长死了，升不了档"
-			return RunShelf.merge(s, int(a.get("a", 0)), int(a.get("b", 0)), a.get("dents", []))
+			return RunSys.merge(s, int(a.get("a", 0)), int(a.get("b", 0)), a.get("dents", []))
 		"nest":
-			return RunShelf.nest(s, int(a.get("uid", 0)), int(a.get("into", 0)))
+			return RunSys.nest(s, int(a.get("uid", 0)), int(a.get("into", 0)))
 		"take_out":
-			return RunShelf.take_out(s, int(a.get("uid", 0)))
+			return RunSys.take_out(s, int(a.get("uid", 0)))
+		"swap_part":
+			if a.has("from") and str(s["phase"]) != "shop":
+				return "拿整件换只在倒倒的摊上办"
+			return RunDao.swap(s, a)
 	return "现在不能这样"

@@ -133,6 +133,7 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	return m
 
 
+## 六种提法的解锁（data/systems/handles.json 的 unlock 那一句）。
 static func _unlocks(m: Dictionary, end: Dictionary) -> void:
 	var handle := str(end["handle"])
 	if int(end["day"]) >= 8 and not m["reached8"].has(handle):
@@ -144,8 +145,9 @@ static func _unlocks(m: Dictionary, end: Dictionary) -> void:
 		m["rank_open"] = maxi(int(m["rank_open"]), int(end["rank"]) + 1)
 	if str(end["kind"]) == "平" and not m["ending5"].has(handle):
 		m["ending5"].append(handle)
-	var want := {"hook": won, "loop": m["reached8"].has("plain"), "bent": int(m["high3"]) >= 5,
-		"twist": m["reached8"].size() >= 2, "none": not m["ending5"].is_empty()}
+	m["scraps"] = int(m.get("scraps", 0)) + int(end.get("scraps", 0))
+	var want := {"gou": int(m["scraps"]) >= 5, "dou": int(end.get("delivered", 0)) >= 3, "jia": int(end.get("tier3_made", 0)) >= 3,
+		"tao": int(end.get("nested_night", 0)) >= 3, "ding": bool(end.get("ransom", false))}
 	for h in want:
 		if want[h] and not m["unlocked"].has(h):
 			m["unlocked"].append(h)

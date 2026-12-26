@@ -9,6 +9,7 @@ const MAX_ACTS := 600
 var problems: Array = []
 var rows: Array = []
 var verbose := false
+var fail_kinds := {}
 
 
 func _init() -> void:
@@ -67,6 +68,8 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 		row["acts"] = int(row["acts"]) + 1
 		if not res["ok"]:
 			row["fails"] = int(row["fails"]) + 1
+			var fk := "%s：%s" % [action["do"], res["error"]]
+			fail_kinds[fk] = int(fail_kinds.get(fk, 0)) + 1
 			if verbose:
 				print("  退回：%s %s → %s" % [v["phase"], JSON.stringify(action), res["error"]])
 			action = BotBrain.fallback(v)
@@ -87,6 +90,15 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 	row["high"] = int(s["high"])
 	row["ending"] = str(s["now"].get("ending", "")) if str(s["phase"]) == "end" else "没完"
 	row["spent"] = int(s.get("spent", 0))
+	var u: Dictionary = row.get("sys", {})
+	u["deliver"] = int(s.get("delivered", 0))
+	u["accepted"] = s["quests"].size() + int(s.get("delivered", 0))
+	var dents := 0
+	for h in s["shelf"] + s["bag"]:
+		dents += h.get("dents", []).size()
+	u["dents"] = dents
+	u["planks_on"] = s["planks"].size()
+	row["sys"] = u
 	for h in s["shelf"] + s["bag"]:
 		row["items"] = int(row["items"]) + 1
 		row["tiers"] = int(row["tiers"]) + int(h["tier"])
@@ -94,6 +106,8 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 		row["nights"].append(int(r["winner"]))
 		if int(r["winner"]) == 0:
 			row["wins"] = int(row["wins"]) + 1
+	if int(s.get("battle_errors", 0)) > 0:
+		problems.append("%s/%d 战斗报错 %d 次" % [bot, seed, int(s["battle_errors"])])
 	_roundtrip(s, bot, seed)
 	return row
 
@@ -159,6 +173,23 @@ func _summary() -> String:
 				nights += 1
 				nw += 1 if int(w) == 0 else 0
 		out.append("%s：%d 局，平均走到第 %.1f 天，过第八晚 %d 局，夜战胜率 %d%%" % [b, rs.size(), float(days) / rs.size(), won8, 100 * nw / maxi(1, nights)])
+	out.append("每局平均用到几次功能系统：")
+	var keys := ["merge", "nest", "take_out", "swap_part", "scrap", "buy_part", "unflaw", "plank", "quest_in", "accepted", "deliver", "dents", "planks_on"]
+	var cn := {"merge": "升档", "nest": "套", "take_out": "取出", "swap_part": "换件", "scrap": "拆件", "buy_part": "买散件", "unflaw": "卸毛病",
+		"plank": "铺板材", "quest_in": "收托付（挑肚子）", "accepted": "托付进肚", "deliver": "交货", "dents": "终局凹痕", "planks_on": "终局板材"}
+	for b in by:
+		var line: Array = []
+		for k in keys:
+			var tot := 0
+			for r in by[b]:
+				tot += int(r.get("sys", {}).get(k, 0))
+			line.append("%s %.2f" % [cn[k], float(tot) / by[b].size()])
+		out.append("  %s：%s" % [b, "，".join(line)])
+	var fk: Array = fail_kinds.keys()
+	fk.sort_custom(func(x, y): return int(fail_kinds[x]) > int(fail_kinds[y]))
+	out.append("被退回的动作（自动玩家试了不成立的，按次数）：")
+	for k in fk.slice(0, 12):
+		out.append("  %d × %s" % [int(fail_kinds[k]), k])
 	out.append("问题 %d 条" % problems.size())
 	return "\n".join(out)
 
