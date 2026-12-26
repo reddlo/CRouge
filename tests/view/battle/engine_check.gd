@@ -12,27 +12,55 @@ func _run() -> void:
 	var catalog := Fixtures.items()
 	var rows := 0
 	var cases := 0
+	var recalibrated := 0
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if not path.ends_with(".json"):
 			continue
 		var rec := Fixtures.battle(path.get_basename())
 		rec.opts.log = true
-		var run := Linked.Rules.run(rec.me,rec.foe,rec.opts)
-		assert(run.winner == rec.result.winner and run.reason == rec.result.reason)
+		var options: Dictionary = rec.opts.duplicate()
+		options["catalog"] = Linked.table_for(rec,catalog)
+		var run := Linked.Rules.run(rec.me,rec.foe,options)
+		assert(not run.has("error"),path)
+		if run.winner != rec.result.winner or run.reason != rec.result.reason or run.ticks != rec.result.ticks:
+			recalibrated += 1
 		var game := Replay.new()
 		assert(game.setup(rec.me,rec.foe,run.log,catalog,rec.opts))
 		for e: Dictionary in run.log:
 			game.seek(e.i)
 			if e.has("d"):
 				assert(game.pressure(0)-game.pressure(1) == e.d)
-		assert(game.state.winner == rec.result.winner)
+		assert(game.state.winner == run.winner and game.state.why == run.reason and game.score.last_tick == run.ticks)
 		assert(run.pressure[0] == game.pressure(0) and run.pressure[1] == game.pressure(1))
 		rows += run.log.size()
 		cases += 1
 	assert(cases == 14)
+	_frozen(catalog)
 	await _first()
-	print("ENGINE_PASS ",cases," 场 ",rows," 行，正式首晚战报与战斗页对应")
+	print("ENGINE_PASS ",cases," 场 ",rows," 行，正式首晚战报与战斗页对应，当前数值下与原样本结果或时长不同 ",recalibrated," 场")
 	quit()
+
+## 生产物品表会调数。自带完整定义的三个固定样本仍逐项核对原胜负、拍数与压力。
+func _frozen(catalog: Dictionary) -> void:
+	var folder := "res://tests/rules/frozen/"
+	var count := 0
+	for file: String in DirAccess.get_files_at(folder):
+		if not file.ends_with(".json"):
+			continue
+		var b: Dictionary = Linked.Rules.IO.load_json(folder + file)
+		b.opts = {"line":b.line,"nails":b.nails,"log":true,"source":folder+file}
+		b.opts["catalog"] = Linked.table_for(b,catalog)
+		var run := Linked.Rules.run(b.me,b.foe,b.opts)
+		assert(run.winner == b.result.winner and run.reason == b.result.reason)
+		assert(run.ticks == b.result.ticks and run.pressure == b.result.pressure)
+		var game := Replay.new()
+		assert(game.setup(b.me,b.foe,run.log,catalog,b.opts))
+		game.seek(run.log.size()-1)
+		assert(game.state.winner == b.result.winner and game.state.why == b.result.reason)
+		assert(game.pressure(0) == b.result.pressure[0] and game.pressure(1) == b.result.pressure[1])
+		count += 1
+	assert(count >= 3)
+	print("FROZEN_PASS ",count," 场，胜负、结束拍、双方压力一致")
 
 func _first() -> void:
 	var b := Linked.first_night()
