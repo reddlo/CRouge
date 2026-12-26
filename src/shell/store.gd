@@ -9,6 +9,7 @@ const DEFAULTS := {
 	"master": 80, "music": 80, "sfx": 80, "ambient": 80,
 	"large": false, "motion": 2, "window": 0, "vsync": true, "patterns": false, "dialogue": 1,
 	"guide_done": false,
+	"auto_fast": true,
 }
 
 var dir: String = DIR
