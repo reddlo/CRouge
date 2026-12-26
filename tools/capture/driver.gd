@@ -51,8 +51,10 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	report.boot_ms = Time.get_ticks_msec()
+	print("CAPTURE t=%d 场景就绪" % Time.get_ticks_msec())
 	for a: Dictionary in plan.get("actions", []):
 		await _do(_expand(a))
+		print("CAPTURE t=%d %s" % [Time.get_ticks_msec(), JSON.stringify(a).left(80)])
 		if failed:
 			break
 	_done(1 if failed else 0)
@@ -96,7 +98,9 @@ func _target(a: Dictionary) -> Node:
 
 
 func _do(a: Dictionary) -> void:
-	if a.has("wait"):
+	if a.has("measure"):
+		await _measure(str(a.measure), float(a.get("sec", 3)))
+	elif a.has("wait"):
 		for i: int in int(a.wait):
 			await process_frame
 	elif a.has("sec"):
@@ -115,8 +119,6 @@ func _do(a: Dictionary) -> void:
 			_fail("找不到节点 %s" % a.get("path", ""))
 		else:
 			n2.set(str(a.set), a.value)
-	elif a.has("measure"):
-		await _measure(str(a.measure), float(a.get("sec", 3)))
 	elif a.has("until"):
 		await _until(a)
 	else:

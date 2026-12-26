@@ -127,7 +127,9 @@ def run_isolated(cwd: Path, args: list, env: dict | None = None, timeout: float 
     info = {"exit": code, "peak_mib": round(peak, 1), "samples": samples,
             "focus": audit.report(after), "seconds": round(time.monotonic() - started, 2)}
     if not audit.before:
-        raise RuntimeError(f"开始时拿不到前台窗口，焦点审计不可信：{info}")
+        # 没有前台窗口（锁屏、远程会话断开、服务里跑）：没法比「前后是否一样」，
+        # 但「前台是否落到本进程或私有桌面的窗口上」照查不误。
+        info["focus"]["note"] = "开始时没有前台窗口，只查了有没有落到本进程上"
     if audit.stolen:
         raise RuntimeError(f"抢了焦点：{info}")
     if code:
