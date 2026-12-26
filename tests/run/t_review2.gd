@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf"]:
 		call(f)
 
 
@@ -273,3 +273,41 @@ func s9_override_sticks() -> void:
 	var before := str(s3["tonight"]["name"])
 	RunFoes.override(s3, "who:没拆")
 	ok(str(s3["tonight"]["name"]) == before, "剧情9 第八晚的封口换不掉")
+
+
+## 剧情 10 / 契约七第四节：天色、占位符、缺数据整句不出、一堆少一粒按三十九。
+func s10_words() -> void:
+	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
+	s["step"] = 2
+	ok(not RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第二步既不是早也不是晚")
+	s["step"] = 1
+	ok(RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第一步是早")
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比二十。", "剧情10 四十粒时二十比二十")
+	s["flags"]["一堆.少一粒"] = true
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比十九。", "剧情10 少一粒以后二十比十九")
+	ok(RunWords.fill_line(s, "第{old.run}局吞下的{old.ate}。") == null, "契约七 没有往局，这句整句不出")
+	ok(str(RunWords.fill_line(s, "{x}在{foe}那儿")).begins_with("{x}在"), "契约七 bind 变量原样留着")
+	var past := {"id": "p", "run": 2, "swallowed": {"id": "gundan", "tier": 0}, "lost_night": 5, "lost_to": "撑着", "by_day": {}}
+	var s2 := RunFlow.new_run(72, "plain", 0, {"runs": 3, "past": [past]})
+	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第二局吞下的%s，第五晚输给撑着" % RunData.item("gundan")["name"], "契约七 old.* 从存档那一局填")
+	s2["day"] = 3
+	var nf := RunFoes.next_foe(s2)
+	ok(str(RunWords.fill_line(s2, "明晚是{next_foe}")) == "明晚是%s" % nf["name"], "契约七 next_foe 和打听到的一样")
+
+
+## 契约七第二节（系统那半）：结局一把架上最沉三件存进 meta，下一局 hist 里看得到；往局记下输给谁、托付给谁。
+func k2_last_shelf() -> void:
+	var s := RunFlow.new_run(81, "plain", 0, {})
+	for id in ["menkan", "dadutan", "hulupiao", "gundan"]:
+		RunShelf.place_new(s, RunShelf.new_item(s, id, 1))
+	s["history"] = [{"day": 2, "winner": 1, "foe": "撑着", "lineup": []}]
+	var st := end_with(s, "先住下")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["last_shelf"].size() == 3, "契约七 结局一存三件 %s" % str(m["last_shelf"]))
+	ok(RunFlow.new_run(82, "plain", 0, m)["hist"]["last_shelf"].size() == 3, "契约七 下一局 hist 里有 last_shelf")
+	var s2 := RunFlow.new_run(83, "plain", 0, m)
+	s2["history"] = [{"day": 4, "winner": 1, "foe": "别晃", "lineup": []}]
+	var st2 := end_with(s2, "动了一下")
+	var m2 := RunSave.merge_meta(m, st2)
+	ok(m2["last_shelf"].is_empty(), "契约七 不是结局一，last_shelf 清空")
+	ok(int(m2["past"][-1]["lost_night"]) == 4 and str(m2["past"][-1]["lost_to"]) == "别晃", "契约七 往局记下第几晚输给谁")
