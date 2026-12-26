@@ -88,6 +88,11 @@ static func recipient(result: Dictionary, a: Dictionary, b: Dictionary) -> Dicti
 				return item
 			if int(entry.cell) == int(item.cell):
 				return item
+	# 合成留在放下的位置（骨架 a79314cd）：合成件可能是拿起那件的名字、落在另一件的格子里，按名字认
+	for item: Dictionary in [a,b]:
+		for entry: Dictionary in result.get("cards",[]):
+			if not entry.get("plank",false) and entry.get("after") != null and entry.id == item.id:
+				return item
 	return a if int(a.cell) > 0 or int(b.cell) == 0 else b
 
 func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
@@ -110,11 +115,13 @@ func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 		var entry: Dictionary = shown[i]
 		if entry.get("id","") != owner.get("id") or entry.get("plank",false):
 			continue
-		if entry.get("where") == "bag" and entry.has("uid") and entry.uid != owner.get("uid"):
+		if entry.get("where") == "bag" and entry.has("uid") and entry.uid != owner.get("uid") and verb != "merge":
 			continue
 		if verb == "buy":
 			if entry.get("now") != null or entry.get("after") == null:
 				continue
+		elif verb == "merge" and entry.get("after") != null:
+			pass   # 合成后留下的那件可能落在另一件的格子里（合成开局：异名两件合在后放的格）
 		elif int(entry.cell) != at and not (entry.get("where") == "bag" and at == 0):
 			continue
 		if i > 0:
@@ -135,10 +142,10 @@ func bought_at(owner: Dictionary) -> int:
 
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
-	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"卖给店主",
+	var next: String = {"merge":"合成升级","nest":"放进去","bag":"收进背包","take_out":"取出来","sell":"卖给店主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
-		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背囊"
+		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背包"
 	elif action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
@@ -158,15 +165,15 @@ func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> S
 	if verb in ["buy","move"]:
 		pair[0] = card
 		if verb == "buy" and bought_at(card) == 0:
-			return "买进背囊，今晚不上架。"
+			return "买进背包，今晚不上架。"
 		if entry.get("id","") != card.get("id") or entry.get("after") == null:
 			return "架上的效果不变。"
 	if verb == "bag":
-		return "歇在背囊里，今晚不上架。"
+		return "放在背包里，今晚不上架。"
 	if verb == "sell":
 		return "交给店主，今晚不上架。"
 	if unchanged() and int(card.get("cell",0)) == 0:
-		return "收在背囊里，挂上才生效。"
+		return "收在背包里，挂上才生效。"
 	if shown.is_empty() or unchanged():
 		return "架上的效果不变。"
 	return ""
@@ -195,14 +202,20 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 				card = c
 				break
 		if card.get("id","") != entry.id:
-			card = {}
+			card = owner if owner.get("id","") == entry.id else {}   # 合成后换了格子：还是拿起的那件
 	var before: Variant = entry.get("now",card)
+	if before == null and entry.get("after") != null and not card.is_empty() and merging:
+		before = card   # 合成后落在别的格子，引擎在新格子上只给 after；合成前就是拿起的那件
 	var after: Variant = entry.get("after",card)
 	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
 	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
 	var cell: int = 0 if entry.get("where") == "bag" else int(entry.get("cell",card.get("cell",0)))
 	if not to.is_empty() and entry.get("after") is Dictionary and not entry.after.has("tier") and merging:
-		to.erase("tier")
+		# 合成只合同等级的两件，合完升一级（规则 ops.can_merge）；引擎预览不带等级，界面按这条补上
+		if from.has("tier"):
+			to.tier = mini(3,int(from.tier)+1)
+		else:
+			to.erase("tier")
 	return [under(from,cell,arms),under(to,cell,arms)]
 
 func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
@@ -225,7 +238,7 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 		s.words(Rect2(x+48,y+152,650,161),"做不到",41,s.PLUM,true,1)
 		return
 	if later and unchanged() and int(data.get("cell",0)) == 0:
-		s.words(Rect2(x+48,y+152,650,161),"在背囊里，挂上才生效。",33,s.PLUM,false,1)
+		s.words(Rect2(x+48,y+152,650,161),"在背包里，挂上才生效。",33,s.PLUM,false,1)
 		return
 	if data.is_empty():
 		s.words(Rect2(x+48,y+152,650,161),"已取下" if later else "还没挂上",41,s.PLUM,true,1)

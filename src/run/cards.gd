@@ -34,7 +34,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		for x in sl.get("terms", []):
 			if not c["terms"].has(x):
 				c["terms"].append(x)
-	c["belly"] = belly(h, pc["lines"])
+	c["belly"] = belly(h, pc["lines"], extra.get("state", {}))
 	c["patched"] = patched(h, pc["lines"])
 	return c
 
@@ -75,18 +75,18 @@ static func _tags(it: Dictionary, h: Dictionary) -> Array:
 
 
 ## 肚里：{name,text,kind}（kind：套、托付、攒），text 写它现在给这件带来什么；空着是 null。
-static func belly(h: Dictionary, lines: Array = []) -> Variant:
+static func belly(h: Dictionary, lines: Array = [], state: Dictionary = {}) -> Variant:
 	if h.get("inner") is Dictionary:
 		var inn: Dictionary = h["inner"]
 		var row: Array = lines.filter(func(l): return str(l.get("on", "")).begins_with(Phrase.INNER_ON))
 		var t := ("%s：%s" % [row[0]["on"], row[0]["do"]]) if not row.is_empty() else "大物品触发时，它也触发一次"
 		return {"kind": "套", "name": str(RunData.item(str(inn["id"])).get("name", "")), "text": t, "id": inn["id"]}
 	if str(h.get("quest", "")) != "":
-		var q := RunQuests.by_id(str(h["quest"]))
+		var q := RunQuests.by_id(str(h["quest"]), state)
 		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(h["quest"])), {})
 		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % RunWords.who_show(str(q.get("to", "收件人")))))
-		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
+		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(RunMap.recipient(state, q).get("to", q.get("to", ""))) if not state.is_empty() else str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
 			"dead": bool(h.get("stuck", false))}
 	if int(h.get("stash", 0)) > 0:
 		return {"kind": "攒", "name": "存着的", "text": "里面存着 %d，放出来时一起放下" % int(h["stash"])}
@@ -129,4 +129,4 @@ static func flaw(it: Dictionary, h: Dictionary) -> Variant:
 	var f: Dictionary = SysData.db().get("flaws", {}).get(str(n), {})
 	if f.is_empty():
 		return null
-	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]))}
+	return {"n": n, "name": str(f.get("name", "")), "clause": str(f.get("clause", "")), "off": SysText.flaw_off_text(n, str(it["id"]), {}, int(h.get("tier", 0)))}

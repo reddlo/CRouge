@@ -56,9 +56,9 @@ static func _first_n(def: Dictionary, tier: int) -> String:
 
 static func _unit(kind: String, n: int) -> String:
 	if CUP_ACTS.has(kind):
-		return "%.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）
+		return "约 %.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）；选木板那页按 1 格估，写「约」
 	if SECS_ACTS.has(kind):
-		return "%.1f 秒" % (float(n) / 10.0)
+		return "约 %.1f 秒" % (float(n) / 10.0)
 	return str(n)
 
 
@@ -80,7 +80,13 @@ static func part_text(id: String, host: Dictionary = {}, data: Dictionary = {}) 
 			if not abil.is_empty():
 				old = B.mouth_of(abil[FX.main_index(b["def"])])
 	var r := B.mouth_ratio(old, p.get("mouth", {}), secs, db)
-	return text.replace("{pct}", pct(int(r[0])))
+	var real := 0
+	if not host.is_empty() and str(p.get("slot", "")) == "mouth":
+		# 装在这件上按编好的真数比（自带「每场一次」这类次数限制的，口价折算会偏，审查三 规则 43）
+		var h2: Dictionary = host.duplicate(true)
+		h2["mouth"] = {"part": id}
+		real = _main_ratio(host, h2, int(host.get("tier", 0)), db)
+	return text.replace("{pct}", pct(real if real > 0 else int(r[0])))
 
 
 ## 凹痕：交货来的前头接一句来历。
@@ -108,4 +114,65 @@ static func flaw_off_text(n: int, item_id: String, data: Dictionary = {}, tier: 
 	var p := FL.power_after(cur, db)
 	if p == 0:
 		return "这个缺陷修不了。"
-	return text.replace("{pct}", pct(p))
+	var real := _real_ratio(item_id, tier, db)  # 按编好的真数比（审查三 规则 33）；算不出才用折算的
+	return text.replace("{pct}", pct(real if real > 0 else p))
+
+
+## 两种装法下主效果里那个主要动作每次的真数之比（百分数），算不出返回 0。
+static func _main_ratio(h0: Dictionary, h1: Dictionary, tier: int, db: Dictionary) -> int:
+	var A := preload("res://src/systems/assemble.gd")
+	var cat: RefCounted = preload("res://src/rules/catalog.gd").default_catalog()
+	var acts: Array = []
+	for h in [h0, h1]:
+		var b := A.build(h, {"day": 5}, db)
+		if b.has("error"):
+			return 0
+		var bi: Dictionary = b["bi"]
+		var c: Variant = cat.call("get_def", bi["def"], tier) if bi.has("def") else cat.call("get_c", str(h["id"]), tier)
+		if c == null:
+			return 0
+		var main := int(b["def"].get("_main", 0))
+		if main < 0 or main >= c.abils.size():
+			return 0
+		acts.append(c.abils[main].acts)
+	var a: Dictionary = {}
+	for x in acts[0]:
+		if int(x.get("n", 0)) >= 20 and str(x.get("a", "")) in ["fall", "gas", "stash", "knock", "push", "swallow"]:
+			a = x
+			break
+	if a.is_empty():
+		return 0
+	for x in acts[1]:
+		if str(x.get("a", "")) == str(a["a"]):
+			return 100 * int(x.get("n", 0)) / maxi(1, int(a["n"]))
+	return 0
+
+
+## 修好缺陷前后，主效果里那个主要动作（放块、气泡、存、削、推、吃）每次的真数之比，百分数；算不出返回 0。
+static func _real_ratio(item_id: String, tier: int, db: Dictionary) -> int:
+	var A := preload("res://src/systems/assemble.gd")
+	var cat: RefCounted = preload("res://src/rules/catalog.gd").default_catalog()
+	var acts: Array = []
+	for off in [false, true]:
+		var b := A.build({"uid": 1, "id": item_id, "tier": tier, "cell": 1, "flaw_off": off}, {"day": 5}, db)
+		if b.has("error"):
+			return 0
+		var bi: Dictionary = b["bi"]
+		var c: Variant = cat.call("get_def", bi["def"], tier) if bi.has("def") else cat.call("get_c", item_id, tier)
+		if c == null:
+			return 0
+		var main := int(b["def"].get("_main", 0))
+		if main < 0 or main >= c.abils.size():
+			return 0
+		acts.append(c.abils[main].acts)
+	var a: Dictionary = {}
+	for x in acts[0]:
+		if int(x.get("n", 0)) >= 20 and str(x.get("a", "")) in ["fall", "gas", "stash", "knock", "push", "swallow"]:
+			a = x
+			break
+	if a.is_empty():
+		return 0
+	for x in acts[1]:
+		if str(x.get("a", "")) == str(a["a"]):
+			return 100 * int(x.get("n", 0)) / maxi(1, int(a["n"]))
+	return 0

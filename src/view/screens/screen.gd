@@ -132,6 +132,7 @@ func show_view(data: Dictionary) -> void:
 		focus_id = ""
 	pulse = 0
 	reset_page()
+	_start_guard()
 	_apply_try()
 	turn = 0
 	if _first and motion > 0 and not transparent_page():
@@ -142,6 +143,27 @@ func show_view(data: Dictionary) -> void:
 
 func reset_page() -> void:
 	pass
+
+## 主人 12-27：换屏后 0.4 秒内不接主按钮的点击和键盘确认（从路口连点「前往」会误买第一件）。所有屏一样。
+## 无界面跑的检查默认不拦（-1 = 有窗口才拦 0.4 秒），要验这条的检查自己设成 0.4。
+static var guard_seconds: float = -1.0
+var _guard_token: int = 0
+var _guarded: bool = false
+
+func _start_guard() -> void:
+	var seconds: float = guard_seconds if guard_seconds >= 0 else (0.0 if DisplayServer.get_name() == "headless" else 0.4)
+	_guard_token += 1
+	_guarded = seconds > 0 and is_inside_tree()
+	if _guarded:
+		var token: int = _guard_token
+		get_tree().create_timer(seconds).timeout.connect(func() -> void:
+			if token == _guard_token:
+				_guarded = false)
+
+## 这一下是不是落在主按钮上（按位置认：各屏主按钮都在 L.PRIMARY）。
+func _is_primary(id: String) -> bool:
+	var z: Dictionary = zone(id)
+	return not z.is_empty() and (id == main_id or z.rect == L.PRIMARY)
 
 func _take_news(data: Dictionary) -> void:
 	news = []
@@ -546,6 +568,12 @@ func second_button(slot: int, id: String, label: String, action: Dictionary, why
 	button(id,L.SECOND[slot],label,action,false,why,30)
 
 ## 主按钮上面那一排并排的次按钮：第 i 个，共 n 个。
+## 把这一块原来画的按钮、字收掉，换上底色（拿着物品、右侧在问时换右侧按钮用）：热区和字框登记一起去掉。
+func clear_area(r: Rect2, color: Color) -> void:
+	zones = zones.filter(func(z: Dictionary) -> bool: return not r.encloses(z.rect))
+	audit = audit.filter(func(e: Dictionary) -> bool: return not r.encloses(e.box) and not r.encloses(e.rect))
+	draw_rect(r,color)
+
 func row_button(i: int, n: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
 	button(id,L.cell(0,i,n),label,action,false,why,30 if n < 3 else 26)
 
@@ -748,7 +776,8 @@ func click(down: bool) -> void:
 		dragged = false
 		drop(z)
 	elif not start.is_empty() and start.id == z.get("id",""):
-		trigger(start.id)
+		if not (_guarded and _is_primary(start.id)):
+			trigger(start.id)
 	elif z.is_empty() and (overlay != "" or not held.is_empty()):
 		back()
 	queue_redraw()
@@ -778,7 +807,8 @@ func key(code: Key) -> bool:
 			var id: String = focus_id if keyboard and focus_id != "" else main_id
 			if code != KEY_SPACE and not _accent.is_empty():
 				id = _accent
-			trigger(id)
+			if not (_guarded and _is_primary(id)):
+				trigger(id)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			var i: int = code - KEY_1
 			if i < _choices.size():

@@ -86,10 +86,10 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 	for r in _due_today(state):
 		if not used.has("deliver_%d" % int(r["uid"])):
 			used.append("deliver_%d" % int(r["uid"]))
-			var qd := RunQuests.by_id(str(r["id"]))
+			var qd := RunQuests.by_id(str(r["id"]), state)
 			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
-			return {"kind": KIND_EVENT, "place": RunPeople.place_of(tod), "who": tod, "name": "送%s" % qd.get("name", ""),
-				"line": "今天是最后一天。%s在等它的%s。" % [RunWords.who_show(tod), qd.get("name", "")], "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "送%s" % qd.get("name", ""),
+				"line": "今天是最后一天。%s" % _deliver_line(tod, str(qd.get("name", ""))), "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():
@@ -98,12 +98,12 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		return _scene_opt(state, main, used)
 	# 先看要不要送托付：收件人这一局在场，就有机会遇上。
 	for r in state["quests"]:
-		var q := RunQuests.by_n(int(r["n"]))
+		var q := RunQuests.by_n(int(r["n"]), state)
 		var to := str(recipient(state, q).get("to", ""))
 		if to != "" and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
-			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
-				"line": "%s在等它的%s。" % [RunWords.who_show(to), q.get("name", "")], "need": "需要：交出委托「%s」" % q.get("name", ""), "reward": _quest_pay(q), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			return {"kind": KIND_EVENT, "place": _deliver_place(to), "who": "" if to == "任选" else to, "name": "送%s" % q.get("name", ""),
+				"line": _deliver_line(to, str(q.get("name", ""))), "need": "需要：交出委托「%s」" % q.get("name", ""), "reward": _quest_pay(q), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
@@ -114,6 +114,9 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 static func recipient(state: Dictionary, q: Dictionary) -> Dictionary:
 	var cast: Array = state.get("cast", [])
 	var to := str(q.get("to", ""))
+	if to == "任选":
+		# 第四声这类「交给谁由你挑一位在场的」：路口照样出，交货页再挑人（events.gd 任选那一支）
+		return {"to": "任选", "deliver": q.get("deliver", [])} if not cast.is_empty() else {}
 	if to != "" and cast.has(to):
 		return {"to": to, "deliver": q.get("deliver", [])}
 	for e in q.get("to_else", []):
@@ -122,9 +125,19 @@ static func recipient(state: Dictionary, q: Dictionary) -> Dictionary:
 	return {}
 
 
+static func _deliver_place(to: String) -> String:
+	return "当中" if to == "任选" else RunPeople.place_of(to)
+
+
+static func _deliver_line(to: String, name: String) -> String:
+	if to == "任选":
+		return "你带着的%s，交给在场的哪一位都行。" % name
+	return "%s在等它的%s。" % [RunWords.who_show(to), name]
+
+
 static func _due_today(state: Dictionary) -> Array:
 	return state["quests"].filter(func(r): return int(r["due"]) == int(state["day"]) and not bool(r.get("dead", false)) \
-		and str(RunQuests.by_id(str(r["id"])).get("to", "")) != "")
+		and str(RunQuests.by_id(str(r["id"]), state).get("to", "")) != "")
 
 
 ## 今天有该出的主线、这一天还没出过：这一步必有一个「事」。
@@ -166,7 +179,7 @@ const TEACH_QUEST := 7
 static func _teach_quest_due(state: Dictionary) -> bool:
 	# 剧情线写了第一局第三天的主线 tutorial_menkan 时由它来发，这里不重复。
 	return int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3 and not state["offered"].has(TEACH_QUEST) \
-		and not RunQuests.by_n(TEACH_QUEST).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
+		and not RunQuests.by_n(TEACH_QUEST, state).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
 
 
 static func _offer(state: Dictionary, used: Array) -> Dictionary:
@@ -174,14 +187,14 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 		return {}
 	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
 		used.append("offer_%d" % TEACH_QUEST)
-		var q7 := RunQuests.by_n(TEACH_QUEST)
+		var q7 := RunQuests.by_n(TEACH_QUEST, state)
 		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你送一样东西",
 			"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q7["from"])), "need": OFFER_NEED, "reward": _quest_pay(q7, true), "pay": {"offer": TEACH_QUEST}}
 	if int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3:
 		return {}
 	var cands: Array = []
 	for n in RunQuests.all():
-		var q := RunQuests.by_n(int(n))
+		var q := RunQuests.by_n(int(n), state)
 		var from := str(q.get("from", ""))
 		var to := str(q.get("to", ""))
 		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)) or used.has("offer_from_%s" % from):
@@ -195,7 +208,7 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 		return {}
 	var qn: int = RunRng.pick(state, "map", cands)
 	used.append("offer_%d" % qn)
-	var q2 := RunQuests.by_n(qn)
+	var q2 := RunQuests.by_n(qn, state)
 	used.append("offer_from_%s" % str(q2.get("from", "")))  # 同一步不出两个一样的「托你捎一样」
 	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你送一样东西",
 		"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q2["from"])), "need": OFFER_NEED, "reward": _quest_pay(q2, true), "pay": {"offer": qn}}

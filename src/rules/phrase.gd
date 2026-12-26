@@ -20,7 +20,7 @@ const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 金币那一截的开头：拆成下一句时不加「同时」
-const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "委托每多带", "每完成 1 次委托", "架上每空", "里面每装", "自己每触发", "跷跷板每换"]
+const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "每打过 1 晚", "每完成 1 次委托", "架上每空", "我方每有 1 件物品", "自己每触发", "跷跷板每换"]
 ## 「那一堆」按触发说清是哪一堆
 const EVENT_PILE := {"in_fall": "刚放下那一堆", "out_fall": "刚放下那一堆", "side_fall": "刚放下那一堆",
 	"front_fall": "刚放下那一堆", "seg_fall": "刚放下那一堆", "roll_own": "滚动那一堆", "roll_opp": "滚动那一堆",
@@ -208,36 +208,55 @@ static func trigger_text(ab: T.Ability) -> String:
 	return s
 
 
-## 一行拼成一句：「什么时候：做什么，多少（限制）。」开场就整场有效的不写什么时候。
+## 一行拼成一句：「什么时候，条件：做什么，做什么（限制），每场一次。」开场就整场有效的不写什么时候。
+## 统筹 12-27：条件放前面不放括号；两件事用逗号连着写；「不超过 38 重量」写成句尾「，最高 38 重」，「每场一次」也放句尾。
 static func sentence(r: Dictionary) -> String:
-	var acts: PackedStringArray = r["acts"]
-	var body := ""
-	for k in acts.size():
-		var a: String = acts[k]
-		if k == 0:
-			body = a
-		elif VERB_HEADS.any(func(v): return a.begins_with(v)):
-			body += "，并" + a
-		else:
-			body += "，" + a
-	var tail := PackedStringArray()
+	var body := "，".join(r["acts"])
 	var conds: PackedStringArray = r["conds"]
+	var cond_text := ""
 	if not conds.is_empty():
 		var parts_ := PackedStringArray()
 		for k in conds.size():
 			var cd: String = conds[k]
 			parts_.append(cd.trim_suffix("时") if k < conds.size() - 1 else cd)
-		var last := "、".join(parts_)
-		tail.append(last + ("才生效" if last.ends_with("时") or last.ends_with("后") or last.ends_with("以前") else "时才生效"))
+		cond_text = "、".join(parts_)
+		if not (cond_text.ends_with("时") or cond_text.ends_with("后") or cond_text.ends_with("以前")):
+			cond_text += "时"
+	var tail := PackedStringArray()
 	tail.append_array(_mod_limits(r))
 	tail.append_array(r["limits"])
 	var when: String = r["when"]
 	var head := str(r.get("lead", ""))
 	if when != "":
-		head = (_mod_when(r, when) if not r["mod"].is_empty() else when) + "："
+		head = (_mod_when(r, when) if not r["mod"].is_empty() else when) + ("，" + cond_text if cond_text != "" else "") + "："
+	elif cond_text != "":
+		head = (head + "，" if head != "" else "") + cond_text + "："
+	var out := ""
 	if not tail.is_empty() and body.ends_with("）"):        # 动作的括号和句末的括号并成一个
-		return "%s%s，%s）。" % [head, body.trim_suffix("）"), "，".join(tail)]
-	return "%s%s%s。" % [head, body, "（%s）" % "，".join(tail) if not tail.is_empty() else ""]
+		out = "%s%s，%s）。" % [head, body.trim_suffix("）"), "，".join(tail)]
+	else:
+		out = "%s%s%s。" % [head, body, "（%s）" % "，".join(tail) if not tail.is_empty() else ""]
+	return plain_limits(out)
+
+
+## 「不超过 38 重量」→「最高 38 重」；括号里只剩「最高……」「每场几次」的，拆掉括号接在句尾。
+static func plain_limits(s: String) -> String:
+	s = RegEx.create_from_string("不超过 ([0-9.]+%?) 重量").sub(s, "最高 $1 重", true)
+	s = RegEx.create_from_string("不超过 ([0-9.]+%?)( 秒| 桶)?(?![^（]*越大越弱)").sub(s, "最高 $1$2", true)
+	var rx := RegEx.create_from_string("（([^（）]*)）")
+	var m := rx.search(s)
+	while m != null:
+		var inner := m.get_string(1)
+		var plain := true
+		for p in inner.split("，"):
+			if not (p.begins_with("最高 ") or (p.begins_with("每场") and p.ends_with("次"))):
+				plain = false
+		if plain:
+			s = s.substr(0, m.get_start()) + "，" + inner + s.substr(m.get_end())
+			m = rx.search(s, m.get_start())
+		else:
+			m = rx.search(s, m.get_end())
+	return s
 
 
 ## 毛病：头 N 次不生效（dry）、每次轻几成（fade）。上了架的按这一件身上的，没上架的按物品表（审查二 卡面 7）。
@@ -347,7 +366,9 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 
 ## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。一条里并了两句的，按最长那句算。
 static func core_len(t: String) -> int:
-	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true).replace(" ", "")
+	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true)
+	bare = RegEx.create_from_string("，(最高 [0-9.]+%?( 重| 秒| 桶)?|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
+	bare = bare.replace(" ", "")
 	var most := 0
 	for part in bare.split("。", false):
 		most = maxi(most, part.length() + 1)

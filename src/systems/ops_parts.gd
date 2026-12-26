@@ -34,6 +34,13 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	why = _check_built(out, slot, spec, data)
 	if why != "":
 		return OB.fail(why)
+	if str(out.get("quest", "")) != "":
+		# 装着委托时也要按「交掉委托以后」的样子查一遍：委托（例如「装满先等着」）放行的组合，交了以后会变成永远不触发（审查三 12）
+		var bare: Dictionary = out.duplicate(true)
+		bare["quest"] = ""
+		why = _check_built(bare, slot, spec, data)
+		if why != "":
+			return OB.fail("交掉委托以后：" + why)
 	var ev := {"k": "换件", "uid": int(hand["uid"]), "slot": slot, "part": spec["name"]}
 	return OB.done(out, [ev], {"returned": returned})
 
@@ -103,7 +110,7 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 	var touches_rain := fx.has("rain") or fx.has("secs_pct") or (fx.get("set", {}) as Dictionary).has("speed") \
 		or (fx.get("set", {}) as Dictionary).has("start_water")
 	if mode == "none" and touches_rain:
-		return "它不装水，这个加成配件用不上"
+		return "它不计时，这个加成配件用不上"
 	if str(fx.get("tags", "")).contains("容") and int(base.get("cells", 1)) < 2:
 		return "一格的物品里面放不了东西，这个加成配件用不上"
 	if (fx.has("seg") or fx.has("shape") or fx.has("convert")) and FX.main_shape(base) == "":
@@ -123,7 +130,7 @@ static func scrap(hand: Dictionary, slot: String, data: Dictionary, opts: Dictio
 	if str(hand.get("quest", "")) != "":
 		return OB.fail("里面有委托，不能拆")
 	if slot != "mouth" and slot != "bottom":
-		return OB.fail("拆只拆得下口或底")
+		return OB.fail("只能拆下触发配件或效果配件")
 	var parts: Array = []
 	var slots: Array = ["mouth", "bottom"] if bool(opts.get("scrap_both", false)) else [slot]
 	for s in slots:
@@ -162,7 +169,7 @@ static func _part_of(hand: Dictionary, slot: String, data: Dictionary) -> Dictio
 ## 倒倒的「换件」服务：拆掉 donor，把它的那处直接装到 hand 上。donor 没了。
 static func swap_from(hand: Dictionary, slot: String, donor: Dictionary, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if int(hand["uid"]) == int(donor["uid"]):
-		return OB.fail("拆了自己就没处装了")
+		return OB.fail("不能拆自己来装自己")
 	var s := scrap(donor, slot, data, {})
 	if not s["ok"]:
 		return s
@@ -187,7 +194,7 @@ static func early_clash(b: Dictionary) -> String:
 	if not early_mouth:
 		return ""
 	if _wet_start(b):
-		return "开场就有水，又赶在开场或涨水前出力，这一下太便宜，不成"
+		return "战斗开始时就能触发，又装了开场或水位上涨前触发的配件，太占便宜，不能装"
 	return ""
 
 

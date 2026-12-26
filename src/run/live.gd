@@ -82,6 +82,16 @@ static func _bag_rows(a: Dictionary, b: Dictionary) -> Array:
 				out.append({"cell": 0, "id": str(after[uid]["id"]), "plank": false, "where": "bag", "uid": uid, "now": x, "after": y})
 		elif RunShelf.find(b, uid)["where"] == "":
 			out.append({"cell": 0, "id": str(h["id"]), "plank": false, "where": "bag", "uid": uid, "now": static_card(h), "after": null})
+	# 新进背包的（合成以后进了背包的那件、从架上挪进来的）：给它的 after；原来在架上的 now 写架上那张
+	var before := {}
+	for h in a.get("bag", []):
+		before[int(h["uid"])] = true
+	for uid in after:
+		if before.has(uid):
+			continue
+		var old := RunShelf.get_item(a, uid)
+		out.append({"cell": 0, "id": str(after[uid]["id"]), "plank": false, "where": "bag", "uid": uid,
+			"now": static_card(old) if not old.is_empty() else null, "after": static_card(after[uid])})
 	return out
 
 

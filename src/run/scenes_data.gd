@@ -216,9 +216,17 @@ static func debt_ok(state: Dictionary, want: Variant) -> bool:
 ## away_at：有一件正离开架子、在这位手里（away 记录里写了 to 的才算）。
 static func away_at(state: Dictionary, who: String) -> bool:
 	for a in state.get("away", []):
-		if str(a.get("to", a.get("back", {}).get("to", ""))) == who:
+		if away_to(a) == who:
 			return true
 	return false
+
+
+## 离开架子的那件在谁手里：先看 to；没有时 back 若是老写法的字典再看它的 to（现在 back 是动词数组）。
+static func away_to(a: Dictionary) -> String:
+	if str(a.get("to", "")) != "":
+		return str(a["to"])
+	var back: Variant = a.get("back", {})
+	return str(back.get("to", "")) if back is Dictionary else ""
 
 
 static func shelf_ok(state: Dictionary, cond: Dictionary) -> bool:
@@ -331,6 +339,11 @@ static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
 			out[key + ".inner"] = true
 			continue
 		var uid := _bind_one(state, spec, used)
+		if str(spec.get("from", "")) == "old_handle" and uid != 0:
+			# 存档那一局扣下的委托原来要交给谁（「把某某领到缝边来」的 $receiver）
+			var who: Variant = RunWords._old_value(state, "quest_to")
+			if who != null:
+				out[key + ".who"] = str(who)
 		if uid == 0 and bool(spec.get("optional", false)):
 			out[key] = 0  # 挑不到绑成 0，用到它的选项压暗（契约七第一节）
 			continue
@@ -359,7 +372,7 @@ static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
 	if str(spec.get("pick", "")) == "away_item" or str(spec.get("from", "")) == "away":
 		var to := str(spec.get("filter", {}).get("to", "")) if spec.get("filter") is Dictionary else ""
 		for a in state.get("away", []):
-			var who := str(a.get("to", a.get("back", {}).get("to", "")))
+			var who := away_to(a)
 			if (to == "" or who == to) and not used.has(int(a["item"]["uid"])):
 				return int(a["item"]["uid"])
 		return 0

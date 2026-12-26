@@ -19,6 +19,8 @@ static func of(state: Dictionary, who: String, fam: String = "") -> Dictionary:
 	var kind := str(r.get("kind", ""))
 	if kind == "twins" and not RunRules.unlocked(state, "merge"):
 		return {}
+	if (kind == "twins" or kind == "match") and bool(RunSys.opts(state).get("no_merge", false)):
+		return {}  # 起始能力「两头钩」不能合成：夹板、木斗不出这句
 	if kind == "better" and top_tier(state) >= 3:
 		return {}
 	if kind == "fam" and fam == "":
@@ -75,7 +77,10 @@ static func post(state: Dictionary, tr: Dictionary, goods: Array) -> Array:
 	match str(tr.get("kind", "")):
 		"twins":
 			if goods.size() >= 2:
-				goods[1] = {"id": str(goods[0]["id"]), "tier": int(goods[0]["tier"])}
+				# 成对的那件最高 3 级（4 级的两件合不了）
+				var t := mini(int(goods[0]["tier"]), 2)
+				goods[0]["tier"] = t
+				goods[1] = {"id": str(goods[0]["id"]), "tier": t}
 		"match":
 			var mine: Array = (state["shelf"] + state["bag"]).filter(func(h): return int(h["tier"]) < 3)
 			if not mine.is_empty() and not goods.any(func(g): return mine.any(func(h): return str(h["id"]) == str(g["id"]) and int(h["tier"]) == int(g["tier"]))):
@@ -88,6 +93,17 @@ static func post(state: Dictionary, tr: Dictionary, goods: Array) -> Array:
 		"half":
 			goods[RunRng.roll(state, "shop", maxi(1, span))]["half"] = true
 	return goods
+
+
+## 「只卖小件」「只卖大件」的店：这件尺寸合不合（同名保底、教学保底也只从合的里挑，挑不出就不保底）。
+static func size_ok(tr: Dictionary, id: String) -> bool:
+	var cells := int(RunData.item(id).get("cells", 1))
+	match str(tr.get("kind", "")):
+		"small":
+			return cells == 1
+		"big":
+			return cells >= 2
+	return true
 
 
 ## 标价：半价向上取整；浅浅每件便宜 1 金币，最低 1。

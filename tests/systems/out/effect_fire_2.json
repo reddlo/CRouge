@@ -1,0 +1,237 @@
+{
+ "dent/daiqi": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/duban": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/gezhe": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/kongxiang": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/qiangsheng": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/shu": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/xiaosheng": {
+  "host": "bangke",
+  "n": 5,
+  "tier": 1
+ },
+ "dent/zhaozhe": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "handle/tao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c03": {
+  "host": "baofu",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c06": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c09": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c12": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c15": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c18": {
+  "host": "baofu",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c21": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d02": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d05": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d08": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d11": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d14": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d17": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d20": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k01": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k04": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k07": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k10": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k13": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k16": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k19": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k22": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/changding": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/dangshe": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/disisheng": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/duoyili": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/heli": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/huili": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/jiuqi": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/maoming": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/qingshui": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/shibali": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/shutiao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/wuguan": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/xiaosheng": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/yiyejiao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/zhaojiu": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/zuilitou": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ }
+}

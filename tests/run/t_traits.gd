@@ -278,3 +278,102 @@ func p_map_need_reward() -> void:
 			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
 				bad.append("托你送：%s" % t)
 	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))
+
+
+## 合成件进背包时预览给它的 after；当晚小结带 won。
+func p_merge_bag_after_and_won() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["shelf"] = []
+	var a := RunShelf.new_item(s, "gundan", 0)
+	var b := RunShelf.new_item(s, "gundan", 0)
+	a["cell"] = 2
+	b["cell"] = 0
+	s["shelf"] = [a]
+	s["bag"] = [b]
+	var pv := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	ok(pv["ok"] and pv["cards"].any(func(c): return str(c["where"]) == "bag" and int(c["uid"]) == int(a["uid"]) and c["after"] != null), "合成件进背包时预览给 after %s" % str(pv["cards"]))
+	var n := RunFlow.new_run(52, "plain", 0, {})
+	RunNight.enter_rack(n)
+	var r := RunFlow.act(n, {"do": "fight"})
+	var st: Dictionary = r["state"]
+	for k in 3:
+		if str(st["phase"]) == "night":
+			break
+		st = RunFlow.act(st, {"do": "next"})["state"]
+	ok(str(st["phase"]) == "night" and ["win", "lose", "draw"].has(str(RunFlow.view(st)["body"].get("won", ""))), "当晚小结带 won")
+
+
+## 审查三 2-5：没送完的一件填真收件人和强化；第四声（任选）路口能交；路口选项带 weight、need、deliver；离开架子的 back 是数组也不报错。
+func p_review3_batch1() -> void:
+	var past := {"id": "p", "run": 2, "by_day": {}, "swallowed": {}, "quest_to": "撑着", "quest_dent": "尖"}
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 3, "past": [past]})
+	var q := RunQuests.by_id("meishaowan", s)
+	ok(str(q["to"]) == "撑着" and str(q["dent"]) == "尖", "没送完的一件按存档填收件人和强化 %s/%s" % [q["to"], q["dent"]])
+	var q4 := RunQuests.by_id("disisheng", s)
+	ok(str(RunMap.recipient(s, q4).get("to", "")) == "任选", "第四声有去处")
+	s["day"] = 3
+	var hit := false
+	for k in 30:
+		var st := RunFlow.new_run(700 + k, "plain", 0, {"runs": 2})
+		st["day"] = 3
+		var h := RunShelf.new_item(st, "dadutan", 0)
+		RunShelf.place_new(st, h)
+		if RunVerbs.quest_in(st, int(h["uid"]), int(q4["no"])) != "":
+			continue
+		st["quests"][-1]["due"] = 3
+		for o in RunMap.roll_options(st):
+			if o["pay"].has("deliver"):
+				hit = true
+		var v := RunFlow.view(st)
+		for o in v["body"].get("options", []):
+			ok(o.has("weight") and o.has("need") and o.has("deliver"), "路口选项带 weight、need、deliver")
+			break
+	ok(hit, "第四声最后一天路口出得来送")
+	ok(RunScenesData.away_at({"away": [{"back": [], "to": "拿着呢"}]}, "拿着呢"), "back 是数组也认得 to")
+
+
+## 审查三第二批：只卖大件、小件真的只卖；两头钩没有夹板、木斗特色；成对最高 3 级；当铺卡上的卖价是实得；当面交没交成不说收下；货郎是倒倒不带服务；认个熟卖掉一件不报错。
+func p_review3_batch2() -> void:
+	var bad := 0
+	for k in 120:
+		var s := RunFlow.new_run(900 + k, "plain", 0, {"runs": 2})
+		s["day"] = 2 + k % 6
+		for id in ["gundan", "menkan", "dadutan"]:
+			RunShelf.place_new(s, RunShelf.new_item(s, id, 0))
+		for who in ["一堆", "撑着"]:
+			var st: Dictionary = s.duplicate(true)
+			RunAct._enter_shop(st, who)
+			for g in st["now"]["goods"]:
+				var cells := int(RunData.item(str(g["id"]))["cells"])
+				if (who == "一堆" and cells != 1) or (who == "撑着" and cells < 2):
+					bad += 1
+	ok(bad == 0, "只卖小件、大件的店不混别的尺寸（%d 件）" % bad)
+	var g := RunFlow.new_run(31, "gou", 0, {"runs": 3, "unlocked": ["plain", "gou"]})
+	g["day"] = 4
+	ok(RunTraits.of(g, "两片").is_empty() and RunTraits.of(g, "隔代").is_empty(), "两头钩没有夹板、木斗特色")
+	var t := RunFlow.new_run(32, "plain", 0, {"runs": 3})
+	t["day"] = 8
+	var over := 0
+	for k in 60:
+		var st: Dictionary = t.duplicate(true)
+		st["seed"] = 100 + k
+		RunAct._enter_shop(st, "两片")
+		for x in st["now"]["goods"]:
+			if int(x["tier"]) > 2 and st["now"]["goods"].filter(func(y): return y["id"] == x["id"]).size() >= 2:
+				over += 1
+	ok(over == 0, "夹板成对的那件最高 3 级（%d 次超）" % over)
+	var p := RunFlow.new_run(33, "plain", 0, {"runs": 2})
+	p["day"] = 3
+	var h := RunShelf.new_item(p, "dadutan", 1)
+	RunShelf.place_new(p, h)
+	RunAct._enter_shop(p, "先押着")
+	var card: Dictionary = RunFlow.view(p)["shelf"]["items"].filter(func(c): return int(c["uid"]) == int(h["uid"]))[0]
+	var m := int(p["money"])
+	var r := RunFlow.act(p, {"do": "sell", "uid": int(h["uid"])})
+	ok(int(card["sell"]) == int(r["state"]["money"]) - m, "当铺卡上的卖价就是实得（%d / %d）" % [int(card["sell"]), int(r["state"]["money"]) - m])
+	var d := RunFlow.new_run(34, "plain", 0, {"runs": 2})
+	d["day"] = 3
+	RunPeddler.enter(d)
+	d["now"]["keeper"] = "倒倒"
+	ok(RunFlow.view(d)["body"]["service"] == null, "货郎是倒倒时不带服务")

@@ -150,11 +150,11 @@ func path(i: int, place: Dictionary) -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
 	var tall: bool = gain_line(place) == ""
-	words(Rect2(cx+16,532,CARD_W-32,230 if tall else 178),str(place.line),28 if tall else 26,INK,false,0,6 if tall else 5)
+	words(Rect2(cx+16,532,CARD_W-32,230 if tall else 164),str(place.line),28 if tall else 26,INK,false,0,6 if tall else 5)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
-				words(Rect2(cx+16,712,CARD_W-32,54),gain_line(place),24,INK,true,0,2)
+				words(Rect2(cx+16,698,CARD_W-32,68),gain_line(place),24,INK,true,0,2)   # 大字号两行也放得下
 
 func delivery(place: Dictionary, x: float) -> bool:
 	if not (place.get("deliver",false) or str(place.reward).contains("交出委托")):

@@ -57,10 +57,10 @@ func test_main_index_pinned(t) -> void:
 func test_early_clash_three_paths(t) -> void:
 	var a: Dictionary = S.swap_part(H.hand(1, "shiniezi", 1, 1), "mouth", {"part": "k05"})["item"]
 	var b: Dictionary = S.swap_part(H.hand(2, "shiniezi", 1, 0), "lining", {"part": "c19"})["item"]
-	t.refused(S.merge(a, b), "太便宜", "合档带进开场敞开和赶早")
-	t.refused(S.add_dent(a, {"id": "men"}), "太便宜", "后来压出闷也不行")
+	t.refused(S.merge(a, b), "太占便宜", "合档带进开场敞开和赶早")
+	t.refused(S.add_dent(a, {"id": "men"}), "太占便宜", "后来压出闷也不行")
 	var q: Dictionary = S.accept_quest(H.hand(3, "shiniezi", 1, 1), "douhao", 3)["item"]
-	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "太便宜", "开场白撞开场水")
+	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "太占便宜", "开场白撞开场水")
 
 
 func test_deliver_dent_from(t) -> void:

@@ -101,7 +101,10 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 		var yes := total if a == "all" else int(a)
 		return "%s比%s" % [RunEvents.count_words(yes), RunEvents.count_words(maxi(0, total - yes))]
 	if key.begins_with("old."):
-		return _old_value(s, key.trim_prefix("old."))
+		var ov: Variant = _old_value(s, key.trim_prefix("old."))
+		if ov != null and key in ["old.quest_to", "old.lost_to"]:
+			return who_show(str(ov))  # 给玩家看用显示名；要原名（数据里的 who）的地方直接调 _old_value
+		return ov
 	match key:
 		"dianzi_n":
 			return RunEvents.count_words(RunEvents.dianzi_count(s))  # 算法只留骨架那一份（歇过以后从一数起）
@@ -118,10 +121,10 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return nick if nick != "" else null
 		"foe":
 			var tn: Dictionary = s.get("tonight", {})
-			return str(tn["name"]) if str(tn.get("name", "")) != "" else null
+			return RunWords.who_show(str(tn["name"])) if str(tn.get("name", "")) != "" else null
 		"next_foe":
 			var nf := RunFoes.next_foe(s)
-			return str(nf["name"]) if str(nf.get("name", "")) != "" else null
+			return RunWords.who_show(str(nf["name"])) if str(nf.get("name", "")) != "" else null
 		"next_trick":
 			var nt := RunFoes.next_foe(s)
 			return str(nt["trick"]) if str(nt.get("trick", "")) != "" else null

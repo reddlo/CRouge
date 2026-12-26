@@ -141,7 +141,7 @@ func test_strip_flaw_refuses_when_rooted(t) -> void:
 
 
 func test_flaw_off_text_honest(t) -> void:
-	# 说明里写的几成力 = 改的那条真折掉的
+	# 说明里写的百分比 = 修好前后主效果主要动作编好的真数之比（审查三 规则 33）；算不出才用折算的
 	var db := D.db()
 	var TX := preload("res://src/systems/sys_text.gd")
 	for id in ["niwanzi", "xintoushi", "shiniezi"]:
@@ -150,6 +150,7 @@ func test_flaw_off_text_honest(t) -> void:
 		var base: Dictionary = db["items"][id]
 		var cur := A.resolve_star(base, 0)
 		cur["flaw"] = base.get("flaw", "")
-		var p := FL.power_after(cur, db)
+		var real := TX._real_ratio(id, 0, db)
+		var p := real if real > 0 else FL.power_after(cur, db)
 		var s := TX.flaw_off_text(flaw_n(base), id, db)
 		t.ok(s.contains(TX.pct(p)), "%s 说明写 %s，算出来 %d%%" % [id, s, p])
