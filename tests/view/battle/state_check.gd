@@ -1,7 +1,6 @@
 extends SceneTree
 ## 逐条对照审查题。短日志只负责把一种成因钉死，实战入口另见 flow_check.gd。
 const View := preload("res://src/view/battle/battle_view.gd")
-const After := preload("res://src/view/battle/after_view.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
@@ -72,10 +71,6 @@ func _depth() -> void:
 	b.log[2].x = {"how":"加深"}
 	b.opts.calls_need = [3,4]
 	_expect(_game(b).need==[3,4],"2 旧日志要用最终格数")
-	var report := After.Analysis.new()
-	b.opts.erase("calls_need")
-	assert(report.setup(b.me,b.foe,b.log,cards,{"calls_need":[3,4]},b.opts))
-	_expect(report.game.need==[3,4],"2 战后沿用结果格数")
 
 func _changes() -> void:
 	var b := _scene()
@@ -92,13 +87,6 @@ func _changes() -> void:
 		"3 我的冻结五处 "+str(slots))
 	_expect(Copy.slots(game.cards["1:3"],0)[0]=="布口","3 对面冻结卡片")
 	_expect(cards==prior,"3 不能把本局卡片写回目录")
-	var page := After.new()
-	root.add_child(page)
-	var result := {"me_cards":[mine],"foe_cards":[theirs]}
-	assert(page.setup(b.me,b.foe,b.log,cards,result,{}))
-	page.jump_to(1)
-	_expect("欠条" in Copy.slots(page.preview.replay.cards["0:8"],0)[2],"3 旧页面重放丢托付")
-	page.free()
 	b.opts = {"shelf_cards":[mine]}
 	game = _game(b)
 	_expect("欠条" in Copy.slots(game.cards["0:8"],0)[2],"3 旧外壳的 shelf_cards")

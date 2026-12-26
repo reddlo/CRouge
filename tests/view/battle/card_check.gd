@@ -10,7 +10,6 @@ const Live := preload("res://src/rules/phrase_live.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
-const Report := preload("res://src/view/battle/after_analysis.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()

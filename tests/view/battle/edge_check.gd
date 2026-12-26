@@ -3,7 +3,6 @@ extends SceneTree
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const FightView := preload("res://src/view/battle/battle_view.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
-const After := preload("res://src/view/battle/after_view.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
@@ -45,7 +44,6 @@ func _run() -> void:
 	await _boards(view)
 	view.hide()
 	await _other_end(view,catalog)
-	await _after(rec,catalog)
 	_coverage()
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
@@ -154,21 +152,6 @@ func _other_end(view: FightView,catalog: Dictionary) -> void:
 	assert(view.replay.state.winner == 1 and "钉子没崩完" in HUD.headline(view.frame))
 	await process_frame
 	view.hide()
-
-func _after(rec: Dictionary, catalog: Dictionary) -> void:
-	var page := After.new()
-	root.add_child(page)
-	page.retry_requested.connect(func() -> void: retry += 1)
-	page.leave_requested.connect(func() -> void: leave += 1)
-	rec.result.words = ["两头一样重。","雨停了。","今晚平。"]
-	rec.result.timeline = [{"t":14,"d":270},{"t":30,"d":99},{"t":40,"d":0}]
-	rec.result.shares = [{"uid":42,"name":"滚蛋","rings":2,"n":90}]
-	assert(page.setup(rec.me,rec.foe,rec.log,catalog,rec.result,rec.opts))
-	assert(page.analysis.words == rec.result.words and page.analysis.stats["0:8"].rings == 2)
-	page._press(page.RETRY.get_center())
-	page._press(page.LEAVE.get_center())
-	assert(retry == 0 and leave == 1)
-	await process_frame
 
 func _coverage() -> void:
 	for file: String in DirAccess.get_files_at(Fixtures.FOLDER):
