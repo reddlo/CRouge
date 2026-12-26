@@ -7,8 +7,8 @@ const D := preload("res://src/systems/sys_data.gd")
 const COUNTS := {"parts": 66, "planks": 84, "dents": 24, "quests": 48, "flaws": 14, "handles": 6}
 const FX_KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "first_act",
 	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes", "belly_free", "reverse", "swap_shares", "act_pct"]
-const TAG_CHARS := "方圆软气沿尖盖嘴招容"
-const LANDS := ["here", "near", "mid", "tip", "spread", "heavy", "inward"]
+const TAG_CHARS := "方圆软气沿尖滑嘴招容"   # 「盖」不再当标签（防糊叫「滑」，细则第 9 节）
+const LANDS := ["here", "near", "mid", "tip", "spread", "tower", "ends", "away", "inward", "slip"]   # 引擎 land_segs 真认的
 
 
 ## full=true 时数量不够也算错；铺数据的中途用 false。

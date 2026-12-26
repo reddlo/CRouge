@@ -5,6 +5,7 @@ extends RefCounted
 const D := preload("res://src/systems/sys_data.gd")
 const FX := preload("res://src/systems/fx.gd")
 const BELLY_ACTS := ["stash", "swallow", "dump"]
+const BELLY_ONLY := ["stash", "swallow", "lend", "dump", "puff"]
 
 
 static func fail(msg: String) -> Dictionary:
@@ -97,10 +98,21 @@ static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> St
 		return "「%s」肚里长死了东西，套不进去" % ib["name"]
 	if str(ib.get("rain", "ring")) != "ring":
 		return "「%s」不接满就响，套进去白套" % ib["name"]
+	var has_full := false
+	var only_belly := true
 	for ab in ib.get("abil", []):
-		if ab.get("on", "") == "full":
-			return ""
-	return "「%s」接满不做事，套进去白套" % ib["name"]
+		if ab.get("on", "") != "full":
+			continue
+		has_full = true
+		for a in ab.get("do", []):
+			if not BELLY_ONLY.has(str(a.get("a", ""))):
+				only_belly = false
+	if not has_full:
+		return "「%s」接满不做事，套进去白套" % ib["name"]
+	if only_belly:
+		# 套着的东西往宿主肚里攒不了（宿主肚里就是它自己），接满只会攒、吞、放债、倒的整场一次不成（审查 规则层 7）
+		return "「%s」要用肚子，套进去白套" % ib["name"]
+	return ""
 
 
 ## 取出：套着的那件回背囊。托付取不出来。
@@ -152,6 +164,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 	var q: Dictionary = data["quests"][qid]
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = ""
+	out.erase("quest_nights")       # 交货以后变沉的账清零，下一件从头算
 	var ev: Array = [{"k": "交货", "uid": int(host["uid"]), "quest": qid}]
 	var dent := str(q.get("dent", ""))
 	if dent == "" or replace == "skip" or not data.get("dents", {}).has(dent):

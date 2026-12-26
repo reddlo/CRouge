@@ -140,7 +140,8 @@ func _end_battle() -> void:
 
 func _send(e: Dictionary) -> void:
 	var index: int = int(e.get("i", -1))
-	if not bool(_battle.get("playing")):
+	_sync_playing(bool(_battle.get("playing")))
+	if not _was_playing:
 		# 逐步先挪时钟再发 event_hit。认下这次落点，避免同一帧又按跳转重开整场。
 		_last_clock = float(_battle.get("clock"))
 		var log: Array = _b.log
@@ -166,15 +167,18 @@ func _process(_delta: float) -> void:
 func _watch_battle() -> void:
 	if _battle == null or not is_instance_valid(_battle) or not bool(_battle.get("ready_to_play")):
 		return
-	var playing := bool(_battle.get("playing"))
 	var clock := float(_battle.get("clock"))
-	if playing != _was_playing:
-		audio.call("set_battle_paused", not playing)
-		_was_playing = playing
+	_sync_playing(bool(_battle.get("playing")))
 	var step := float(_battle.get("speed")) * get_process_delta_time() * 3.0 + 0.05
 	if clock < _last_clock - 0.0001 or clock > _last_clock + step:
 		_seek_battle()
 	_last_clock = clock
+
+
+func _sync_playing(playing: bool) -> void:
+	if playing != _was_playing:
+		audio.call("set_battle_paused", not playing)
+		_was_playing = playing
 
 
 func _seek_battle() -> void:

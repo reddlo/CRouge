@@ -157,7 +157,9 @@ def catalog() -> list[str]:
 
 def engine(godot: str) -> list[str]:
     errors = []
-    for script, success in [("test", "0 错误"), ("probe", "总线实测通过")]:
+    checks = [("test", "，0 错误"), ("review_test", "，0 错误"),
+              ("probe", "总线实测通过"), ("step_probe", "音乐保持 true")]
+    for script, success in checks:
         cmd = [godot, "--headless", "--path", str(ROOT), "--script", f"res://tools/audio/{script}.gd"]
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", timeout=35)
