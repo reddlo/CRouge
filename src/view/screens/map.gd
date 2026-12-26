@@ -12,6 +12,7 @@ func hover(z: Dictionary) -> void:
 
 func paint() -> void:
 	world.paint(self,margin,1.0,false)
+	world.horizon(self,Vector2(1203,107),260)
 	water(438)
 	for i: int in body.options.size():
 		path(i,body.options[i])
@@ -31,7 +32,7 @@ func path(i: int, place: Dictionary) -> void:
 	match str(place.kind):
 		"摊子":
 			if landmark:
-				standing(place.who,x+451,y+26,259,mood(place))
+				standing(place.who,x+477,y+26,221,mood(place))
 			else:
 				stall(Vector2(x+45,y-233),place,i)
 		"小板":
@@ -41,7 +42,7 @@ func path(i: int, place: Dictionary) -> void:
 				var drop_card: Dictionary = place.loot[j]
 				item(drop_card,Rect2(x+258+j*127,y-111,126,124))
 		_:
-			standing(str(place.who),x+(451 if landmark else 292),y+tilt*0.5+4,256,mood(place))
+			standing(str(place.who),x+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
 	beam(Rect2(x,y,581,49),tilt)
 	var ticket := Rect2(x+8,447,565,298)
