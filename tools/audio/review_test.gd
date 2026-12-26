@@ -6,6 +6,7 @@ const Fixtures = preload("res://tests/view/battle/fixtures.gd")
 const Event = preload("res://src/view/screens/event.gd")
 const Events = preload("res://src/audio/events.gd")
 const Mixer = preload("res://src/audio/mixer.gd")
+const Rules = preload("res://src/rules/battle.gd")
 
 class Recorder extends "res://src/audio/audio.gd":
 	var spoken: Array[String] = []
@@ -63,8 +64,12 @@ func _run() -> void:
 		quit(1)
 		return
 	_steps()
+	_paused_actions()
 	_dialogue()
+	_dialogue_page()
+	await _all_replies()
 	_blow()
+	_wind_battle()
 	_actions()
 	_shop()
 	_ending()
@@ -95,6 +100,7 @@ func _steps() -> void:
 	var initial: AudioStreamPlayer = audio._music.front
 	var audible: int = 0
 	var expected: int = 0
+	var postures: int = 0
 	var last: int = -1
 	for i: int in 90:
 		audio._process(1.)
@@ -107,12 +113,15 @@ func _steps() -> void:
 		last = index
 		var key: String = Events.cue(sample.log[index])
 		if key == "":
+			if sample.log[index].k == "姿态" and _live("plank"):
+				postures += 1
 			continue
 		expected += 1
 		if _live(key):
 			audible += 1
 	print("第 1 条，逐步保留 %d/%d，误跳转 %d 次" % [audible, expected, audio.seeks])
 	check(expected >= 24 and audible == expected, "1 逐步时当前动作短音应保留")
+	check(postures == 90 - expected, "1 板子持续声暂停时姿态步仍应有声")
 	check(audio.seeks == 0 and audio._music.front == initial, "1 逐步不能重开音乐")
 	var before: int = audio.seeks
 	battle.step(-1)
@@ -120,6 +129,30 @@ func _steps() -> void:
 	check(audio.seeks == before + 1 and audio._paused, "1 真正回退仍应静默还原并暂停")
 	check(not _live("square") and not _live("ring"), "1 回退不重放落块或物品响")
 	sound.on_view({"phase": "map"}, page)
+
+
+func _paused_actions() -> void:
+	audio.begin_battle({"line": 180})
+	var stance: Dictionary = {"k": "姿态", "n": 1, "x": {"diff": 70}}
+	var move: Dictionary = {"k": "减", "n": 10, "o": "1/1/方", "d": 12, "x": {"how": "吞"}}
+	audio.battle_event(stance)
+	audio.battle_event(move)
+	check(not _live("plank") and not _live("push"), "1 连播中姿态随木板走，吞只响一回")
+	audio.set_battle_paused(true)
+	audio.battle_event(move)
+	check(_live("push") and not _live("gulp"), "1 单独停到减吞时先有移入声，不提前咽")
+	audio._mix.stop_voices()
+	audio.battle_event({"k": "声", "n": 1, "o": "0"})
+	audio.battle_event({"k": "落", "o": "0/1/方", "n": 70, "d": 100})
+	check(not _live("square"), "1 快速逐步也要先让垫子数完")
+	audio._process(.4)
+	check(_live("square"), "1 垫子数完后刚按的落块不能被吞掉")
+	var rise: Dictionary = {"k": "涨", "n": 1, "x": {"line": 120}}
+	audio.battle_event(rise)
+	var take: int = audio._mix.last_take.rise
+	audio.battle_event(rise)
+	check(take != audio._mix.last_take.rise, "1 连按两次同种动作也要重触发，不叠加同名声部")
+	audio.end_battle()
 
 
 func _event(data: Dictionary, n: int) -> void:
@@ -167,6 +200,64 @@ func _dialogue() -> void:
 		sound.on_view({"phase": "pick"}, page)
 
 
+func _dialogue_page() -> void:
+	# 让正式事件页自行算 spoken 和 current，覆盖答话页把 spoken 一次设满的情况。
+	var data: Dictionary = Fixtures.read("res://tests/fixtures/views/event.json")
+	var story: Dictionary = Fixtures.read("res://data/story/scenes/aige_lend_cash.json")
+	data.body.lines = story.lines
+	data.body.who = story.cast[0]
+	data.body.title = story.title
+	audio.spoken.clear()
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(audio.spoken.size() == 1 and audio.spoken.back().begins_with("挨个儿|"), "2 正式事件页首句")
+	page.activate({"id": "more"})
+	sound._watch_speech()
+	check(audio.spoken.size() == 2 and audio.spoken.back().begins_with("浅浅|"), "2 正式事件页翻句")
+	data.body.reply = story.choices[0].reply
+	data.body.choices = []
+	data.can = ["next"]
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(page.current() == data.body.reply and audio.spoken.size() == 3 and
+			audio.spoken.back() == "挨个儿|" + page.current().text, "2 真正答话显示与发声一致")
+	_overlay()
+	page.show_view(data)
+	sound.on_view(data, page)
+	check(audio.spoken.size() == 3, "2 正式事件页暂停回来不重播")
+
+
+func _all_replies() -> void:
+	var total: int = 0
+	var quiet: int = 0
+	var folder: String = "res://data/story/scenes/"
+	for path: String in DirAccess.get_files_at(folder):
+		if path.get_extension() != "json":
+			continue
+		var story: Dictionary = Fixtures.read(folder + path)
+		for choice: Dictionary in story.get("choices", []):
+			if not choice.get("reply") is Dictionary:
+				continue
+			var reply: Dictionary = choice.reply
+			var who: Variant = reply.get("who")
+			var expected: Array[String] = []
+			if who == null or who in ["", "旁白", "全场", "你", "旧提手"]:
+				quiet += 1
+			else:
+				expected.append(str(who) + "|" + str(reply.get("text", "")))
+			sound.on_view({"phase": "map"}, page)
+			story.reply = reply
+			audio.spoken.clear()
+			_event(story, story.lines.size())
+			_event(story, story.lines.size())
+			check(audio.spoken == expected, "2 答复 " + path + " " + str(who))
+			total += 1
+			if total % 20 == 0:
+				await process_frame
+	print("第 2 条，带答复选项 %d，按约定静音 %d" % [total, quiet])
+	check(total > 0 and quiet > 0, "2 有署名及无署名答复都验到")
+
+
 func _blow() -> void:
 	audio.begin_battle({"line": 100})
 	audio.battle_event({"k": "压", "n": 0, "x": {"me": 60, "foe": 0}})
@@ -175,6 +266,26 @@ func _blow() -> void:
 	audio.battle_event(e)
 	check(audio._diff == -28 and audio._target < 0., "5 风箱吹动后立即更新板面")
 	check(_live("push") or _live("gas"), "5 风箱有移动提示音")
+	audio.end_battle()
+
+
+func _wind_battle() -> void:
+	var side: Dictionary = {"items": [{"id": "fengxiang", "cell": 1, "tier": 0}]}
+	var opts: Dictionary = {"line": 1150, "nails": 0, "log": true}
+	var result: Dictionary = Rules.run(side, side, opts)
+	check(not result.has("error"), "5 生产风箱阵容合法")
+	var count: int = 0
+	var tick: int = 0
+	audio.begin_battle(opts)
+	for e: Dictionary in result.log:
+		audio._process(.1 * (int(e.t) - tick))
+		tick = int(e.t)
+		audio.battle_event(e)
+		if e.k == "移" and e.x.how == "吹":
+			check(Events.cue(e) == "push" and audio._diff == int(e.d), "5 风箱日志 " + str(e.i))
+			count += 1
+	check(count > 0 and not audio._active, "5 真实对局命中移吹并播放至结束")
+	print("第 5 条，风箱对风箱 %d 行，其中吹 %d 次" % [result.log.size(), count])
 	audio.end_battle()
 
 

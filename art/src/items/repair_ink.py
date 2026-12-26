@@ -84,6 +84,7 @@ def repair(key):
 def groups():
     import build_b
     import build_c
+    import huang_extra
     import importlib
     original = [obj.key for obj in build.ART]
     for i in range(0, len(original), 12):
@@ -96,6 +97,7 @@ def groups():
     batches.extend(keys[i:i+12] for i in range(92, len(keys), 12))
     for n, batch in enumerate(batches, 1):
         yield f"b-{n:02}", batch
+    yield "a-extra", [obj.key for obj in huang_extra.ART]
     ids = [obj.key for obj in build_c.ART]
     for i in range(0, len(ids), 12):
         yield f"c-{i // 12 + 1:02}", ids[i:i+12]

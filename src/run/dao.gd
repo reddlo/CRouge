@@ -108,5 +108,6 @@ static func part_card(ref: Dictionary, i: int) -> Dictionary:
 		var p: Dictionary = SysData.db().get("parts", {}).get(str(ref["part"]), {})
 		return {"i": i, "id": str(ref["part"]), "name": str(p.get("name", ref["part"])), "slot": str(p.get("slot", "")), "text": SysText.part_text(str(ref["part"]))}
 	var it := RunData.item(str(ref.get("from", "")))
-	var slot := "mouth" if not ref.has("act") else "bottom"
+	# 新引用记着 slot；旧存档没有时才去猜（以前按有没有 act 猜，永远猜成底，审查 功能系统 4）
+	var slot := str(ref.get("slot", "bottom"))
 	return {"i": i, "id": str(ref.get("from", "")), "name": "%s的%s" % [it.get("name", ""), SLOT_CN.get(slot, "")], "slot": slot, "text": str(it.get("text", ""))}

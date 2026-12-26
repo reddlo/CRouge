@@ -5,6 +5,9 @@ extends Control
 signal seek_requested(tick: int, event_index: int)
 signal retry_requested
 signal leave_requested
+signal pause_requested
+signal preview_opened(view_node: Control)
+signal preview_closed
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Replay := preload("res://src/view/battle/battle_view.gd")
@@ -70,7 +73,7 @@ func jump_to(i: int, replay_action: bool = false) -> void:
 		add_child(preview)
 		preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		preview.continue_requested.connect(_close_preview)
-		preview.pause_requested.connect(_close_preview)
+		preview.pause_requested.connect(_back)
 		var opts := game.options.duplicate()
 		opts.autoplay = false
 		opts.review = true
@@ -82,11 +85,20 @@ func jump_to(i: int, replay_action: bool = false) -> void:
 		preview.play()
 	else:
 		preview.seek_event(i)
+	# 声音按已碰板的游标复位，定位及播放状态要先就绪。
+	preview_opened.emit(preview)
+
+func _back() -> void:
+	if is_instance_valid(preview) and preview.visible:
+		_close_preview()
+	else:
+		pause_requested.emit()
 
 func _close_preview() -> void:
-	if is_instance_valid(preview):
+	if is_instance_valid(preview) and preview.visible:
 		preview.pause()
 		preview.hide()
+		preview_closed.emit()
 
 func _draw() -> void:
 	if not _ready_data:
@@ -184,7 +196,7 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_UP: section.cycle(1)
 			MOUSE_BUTTON_WHEEL_DOWN: section.cycle(-1)
 			MOUSE_BUTTON_LEFT: _press(event.position-_origin)
-			MOUSE_BUTTON_RIGHT: leave_requested.emit()
+			MOUSE_BUTTON_RIGHT: _back()
 			_: return
 		queue_redraw()
 		accept_event()
@@ -231,7 +243,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER: leave_requested.emit()
+			KEY_ESCAPE: _back()
+			KEY_ENTER,KEY_KP_ENTER: leave_requested.emit()
 			KEY_TAB:
 				side = 1-side
 				queue_redraw()

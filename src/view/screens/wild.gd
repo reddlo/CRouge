@@ -10,11 +10,8 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("wild"))
 
 func paint() -> void:
-	world.paint(self,margin,1.0)
-	world.horizon(self,Vector2(1033,118),356)
 	slab(Rect2(24,105,937,97),PAPER,-7)
 	header()
-	water(620)
 	words(Rect2(47,111,851,90),"小板  ·  赢了就拿走",48,INK,true)
 	button("leave",Rect2(1555,119,305,80),"不压了",{"do":"leave"})
 	if body.options.size() == 1:

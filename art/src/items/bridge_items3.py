@@ -6,8 +6,8 @@ from parts import BALL, CAP, CLACK, LOOP, PIN, POINT
 from press import B, P, U, V, p, put
 import recut_bits as rc
 from bridge3_recut import jiacenggui, huidou, huagan
-from bridge3_recut_b import (qiudan, wangdou, maoxiantuan, yacaishi, nuomituan,
-                             banjiadan, qiangbao, chouti)
+from bridge3_recut import changbingyao, fushuipiao, jiacenghu, menhu, shuidan, xuanhu, xuyuhulu, yaopen
+from bridge3_recut_b import banjiadan, chouti, maoxiantuan, nuomituan, qiangbao, qiudan, wangdou, yacaishi
 
 # 藤球。一副会滚的空笼。藤条拱起来，里头的东西却撞向最低处。
 tengqiu = item(
