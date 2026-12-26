@@ -379,6 +379,21 @@ def tk_check_py_uses_keys():
         assert "check_keys" in f.read(), "check.py 要调 check_keys.run_all"
 
 
+
+@test
+def t11_check_py_checks_again():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check
+    rep = _Rep()
+    s = {"choices": [{}, {}, {}], "again": [
+        {"last": [0], "stage": "他眼睛一亮。" + "长" * 60, "lines": [{"who": "封口", "text": "我来了。"}]},
+        {"last": [0, 5], "stage": "好。", "lines": []}]}
+    check.check_again(s, "x", rep)
+    errs = "\n".join(rep.errs)
+    for want in ("眼睛", "上限", "封口不说", "last", "1 到 3 句", "盖满"):
+        assert want in errs, f"check_again 该报没报：{want}\n{errs}"
+
+
 def main():
     only = sys.argv[1:]
     bad = 0
