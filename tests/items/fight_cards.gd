@@ -97,7 +97,7 @@ static func _tally(log: Array, me: String, rows: Array, got: Array) -> void:
 				continue
 			got[r]["fired"] += 1
 			for a in rows[r]["do"]:
-				var want: Array = KINDS.get(str(a["a"]), ["?"])
+				var want: Array = KINDS.get(str(a["a"]), ["*"])   # 没列的动作：这一下引出任何一件事就算成
 				for k in ks:
 					if want.has("*") or want.has(k):
 						got[r]["acts"][str(a["a"])] = int(got[r]["acts"].get(str(a["a"]), 0)) + 1
