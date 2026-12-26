@@ -5,7 +5,7 @@
   py -3 -X utf8 tools/sim/sim.py report [--days ...]    把存下的结果写成报告（缺的步不补）
   py -3 -X utf8 tools/sim/sim.py all [--days ...]       一步步全跑，再写报告
 
-步：greedy marginal evolve strong synergy days carry
+步：greedy marginal position evolve strong synergy days carry
 """
 import argparse
 import datetime
@@ -15,7 +15,7 @@ import time
 import boot
 from boot import REPORTS
 
-STEPS = ("greedy", "marginal", "evolve", "strong", "synergy", "days", "carry")
+STEPS = ("greedy", "marginal", "position", "evolve", "strong", "synergy", "days", "carry")
 
 
 def day_list(text):
@@ -57,6 +57,8 @@ def run_step(step, lab, args, ids):
         B.marginals(lab, days, ids, log=say)
         import pool
         pool.save_snapshot(set(ids))
+    elif step == "position":
+        B.positions(lab, [d for d in days if d >= 4], ids, log=say)
     elif step == "evolve":
         for d in days:
             B.evolve_day(lab, d, log=say)

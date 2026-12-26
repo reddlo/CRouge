@@ -1,5 +1,6 @@
 """把检查和实验结果写成一份中文报告（docs/reports/）。只读结果，不打仗。"""
 import datetime
+from collections import Counter
 
 import analyze as A
 from bench import load, strong_of
@@ -74,14 +75,22 @@ def margin_section(catalog, margins):
     return out + [""]
 
 
-def position_section(margins):
-    share = A.position_share(margins)
+def position_section(catalog, by_item):
+    share = A.position_share(by_item)
     worst = max(share.values()) if share else 0
     out = ["## 三、最合算的位置", "",
-           f"每件取它最常见的最合算位置（五类：最里那格、近段、中段、梢段、最外那格）。"
+           "同一套贪心底子里，把这件依次挪到每个位置，胜率最高的那一类就是它最合算的位置；"
+           f"每件在几套底子里取最常见的一类（五类：最里那格、近段、中段、梢段、最外那格）。"
            f"警戒线：任何一类不超过全池 {A.LINES['位置']}%。现在最多的一类 {worst}%，{_flag(worst > A.LINES['位置'])}。", "",
            "| " + " | ".join(share) + " |", "|" + "---|" * len(share), "| " + " | ".join(f"{v}%" for v in share.values()) + " |", ""]
-    return out
+    by_fam = {}
+    for item_id, pos in by_item.items():
+        by_fam.setdefault(catalog.items[item_id]["fam"], Counter()).update(pos)
+    out += ["各族物品最合算的位置（次数）：", "", "| 族 | " + " | ".join(A.POS_NAMES) + " |",
+            "|---|" + "---|" * len(A.POS_NAMES)]
+    for fam, c in sorted(by_fam.items()):
+        out.append(f"| {fam} | " + " | ".join(str(c[k]) for k in range(len(A.POS_NAMES))) + " |")
+    return out + [""]
 
 
 def strong_section(catalog, strong_by_day, scored, ids):
@@ -181,7 +190,10 @@ def write(path, catalog, ids, gate, header_notes, days):
     lines = [f"# 模拟台报告 {datetime.date.today().isoformat()}", ""] + header_notes + [""]
     lines += gate_section(findings, summary)
     if margins:
-        lines += margin_section(catalog, margins) + position_section(margins)
+        lines += margin_section(catalog, margins)
+    by_pos = A.item_positions(load("positions") or {}, ids)
+    if by_pos:
+        lines += position_section(catalog, by_pos)
     if strong:
         lines += strong_section(catalog, strong, scored, ids) + fam_section(catalog, strong, ids)
     if syn:
