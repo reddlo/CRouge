@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://blynfutqnidtx"
-path="res://.godot/imported/3-belly.png-35276bd1da8ded008e7a8a505c1f9bd8.ctex"
+path="res://.godot/imported/3-belly.png-fa6f3f40c2debc219ea1f367fb12bbbe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/items/zhubian/3-belly.png"
-dest_files=["res://.godot/imported/3-belly.png-35276bd1da8ded008e7a8a505c1f9bd8.ctex"]
+dest_files=["res://.godot/imported/3-belly.png-fa6f3f40c2debc219ea1f367fb12bbbe.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfgjbvfjkhefq"
-path="res://.godot/imported/3-cuts.png-b761cbd5ef9e32b4ad5028453e99f828.ctex"
+path="res://.godot/imported/3-cuts.png-41bb955197f4e86efa0e06e0b0e36108.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/items/zhubian/3-cuts.png"
-dest_files=["res://.godot/imported/3-cuts.png-b761cbd5ef9e32b4ad5028453e99f828.ctex"]
+dest_files=["res://.godot/imported/3-cuts.png-41bb955197f4e86efa0e06e0b0e36108.ctex"]
 
 [params]
 

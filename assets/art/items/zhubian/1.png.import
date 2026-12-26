@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwsdgmentcpbi"
-path="res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"
+path="res://.godot/imported/1.png-4898b06a9c20c18386efbb620d5babf1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/items/zhubian/1.png"
-dest_files=["res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"]
+dest_files=["res://.godot/imported/1.png-4898b06a9c20c18386efbb620d5babf1.ctex"]
 
 [params]
 
