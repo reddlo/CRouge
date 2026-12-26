@@ -151,7 +151,7 @@ static func goo_cases() -> Array:
 	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
-			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次减速不超过 5 秒"):
+			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次减速最高 5 秒"):
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
 	out.append_array(_both("nipen", [0, 3], ["泥巴放下"], [], "3"))
 	return out
@@ -166,11 +166,11 @@ static func unit_cases() -> Array:
 		out.append_array(_both(name, [0], [], ["全部"], "5"))
 	out.append_array(_both("youzha", [2, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
-	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
+	if RegEx.create_from_string("加成最高 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
 	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("加成最高 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
@@ -221,8 +221,8 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("doujia", [0], ["共重"], ["各一份"], "8"))
-	out.append_array(_both("biandan", [0], ["共重"], [], "8"))
+	out.append_array(_both("doujia", [0], ["共 75 重"], ["各一份"], "8"))
+	out.append_array(_both("biandan", [0], ["共 "], [], "8"))
 	out.append_array(_both("huojie", [2, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))   # 减法后左右一起放挪到 3 级
 	for tier in [2, 3]:
 		var t := _static("huojie", tier)
@@ -343,7 +343,7 @@ static func plain2_cases() -> Array:
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["转给"], ["按 1 格"], "12-27"))
-	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
+	out.append_array(_both("douyanban", [0], ["放一个 22 重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
 		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):

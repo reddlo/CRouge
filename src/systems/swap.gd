@@ -16,7 +16,7 @@ static func resolve(ref: Dictionary, slot: String, data: Dictionary) -> Dictiona
 	if ref.has("part"):
 		var p: Dictionary = data.get("parts", {}).get(str(ref["part"]), {})
 		if p.is_empty():
-			return {"ok": false, "error": "没有这个零件：%s" % ref["part"]}
+			return {"ok": false, "error": "没有这个配件：%s" % ref["part"]}
 		if str(p.get("slot", "")) != slot:
 			return {"ok": false, "error": "「%s」是%s，装不到%s上" % [p["name"], SLOT_CN[p["slot"]], SLOT_CN[slot]]}
 		return {"ok": true, "slot": slot, "name": p["name"], "mouth": p.get("mouth", {}),
@@ -51,7 +51,7 @@ static func _flaw_here(base: Dictionary, slot: String, data: Dictionary) -> int:
 static func can_detach(hand: Dictionary, slot: String, data: Dictionary) -> String:
 	var base := D.item_def(str(hand["id"]), data)
 	if slot != "lining" and not D.swappable(base, data).has(slot):
-		return "「%s」的%s是长死的，拆不下来，也换不上" % [base.get("name", "?"), SLOT_CN[slot]]
+		return "「%s」的%s是固定的，拆不下来，也换不上" % [base.get("name", "?"), SLOT_CN[slot]]
 	if slot != "lining" and not bool(hand.get("flaw_off", false)) and _flaw_here(base, slot, data) != 0:
 		var f: Dictionary = data["flaws"][str(base["flaw"])]
 		return "这个配件带着缺陷「%s」，先找倒倒修好" % f.get("name", "")
@@ -69,7 +69,7 @@ static func check_count(hand: Dictionary, slot: String, data: Dictionary, opts: 
 		n += 1 if after[s] else 0
 	var cap: int = int(opts.get("foreign_max", D.rule(data, "foreign_max", 2)))
 	if n > cap:
-		return "一件最多装 %d 个外来零件" % cap
+		return "一件最多装 %d 个配件" % cap
 	if after["mouth"] and after["bottom"] and not bool(opts.get("both_parts", false)):
 		return "触发配件和效果配件不能都换掉"
 	return ""
@@ -97,7 +97,7 @@ static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Di
 	var trig: Dictionary = data.get("price", {}).get("trig", {}).get(str(mouth.get("on", "full")), {})
 	var mode := str(def.get("rain", "ring"))
 	if str(mouth.get("on", "full")) == "full" and mode != "ring" and not (mode == "hold" and _releases_held(def)):
-		return "它不靠装水触发（%s），这个触发配件永远不会触发" % ("不装水" if mode == "none" else "装满了先存着")
+		return "它不按时触发（%s），这个触发配件永远不会触发" % ("不计时" if mode == "none" else "计时满了先存着")
 	var uses_ev := false
 	var kinds: Array = []
 	for a in acts:
@@ -108,10 +108,10 @@ static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Di
 		if data.get("price", {}).get("ev_cond", []).has(c):
 			uses_ev = true
 	if uses_ev and not bool(trig.get("ev", false)):
-		return "这个底要找「引起这件事的那一堆」，这张口给不出来"
+		return "这个效果配件要用到「触发它的那一堆」，这个触发配件给不了"
 	for k in trig.get("feeds", []):
 		if kinds.has(k):
-			return "这张口等的正是这个底干的事，自己喂自己，不成"
+			return "这个触发配件等的正是这个效果配件做的事，自己触发自己，不能装"
 	if kinds.has("dump") and not _stashes(def, acts):
 		return "它放的是里面存的东西，可它里面什么都存不进"
 	return ""

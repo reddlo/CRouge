@@ -129,7 +129,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return "打一场路边战斗"
 		"deliver":
 			var qid := str(x.get("quest", "")) if x is Dictionary else str(RunShelf.get_item(state, int(x)).get("quest", ""))
-			return _with(str(RunQuests.by_id(qid).get("name", "")), "交出委托「%s」")
+			return _with(str(RunQuests.by_id(qid, state).get("name", "")), "交出委托「%s」")
 	return ""
 
 

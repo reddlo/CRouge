@@ -185,8 +185,8 @@ func test_f10_tier_up_inner(t) -> void:
 func test_f11_merge_check_after_belly_and_dents(t) -> void:
 	var big := H.host3()
 	var early := H.hand(1, big, 1, 1, {"mouth": {"part": "k05"}})
-	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"dents": [{"id": "men"}]})), "太便宜", "早口配闷痕合不上")
-	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"quest": "geyeyu"})), "太便宜", "早口配隔夜雨合不上")
+	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"dents": [{"id": "men"}]})), "太占便宜", "早口配闷痕合不上")
+	t.refused(S.merge(early, H.hand(2, big, 1, 0, {"quest": "geyeyu"})), "太占便宜", "早口配隔夜雨合不上")
 	var g := H.faller1()
 	var swallow := H.hand(1, big, 1, 1, {"bottom": {"part": "d14"}})
 	t.refused(S.merge(swallow, H.hand(2, big, 1, 0, {"inner": H.hand(3, g)})), "里面", "吞砖底配套着的内件合不上")

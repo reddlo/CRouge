@@ -278,3 +278,56 @@ func p_map_need_reward() -> void:
 			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
 				bad.append("托你送：%s" % t)
 	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))
+
+
+## 合成件进背包时预览给它的 after；当晚小结带 won。
+func p_merge_bag_after_and_won() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["shelf"] = []
+	var a := RunShelf.new_item(s, "gundan", 0)
+	var b := RunShelf.new_item(s, "gundan", 0)
+	a["cell"] = 2
+	b["cell"] = 0
+	s["shelf"] = [a]
+	s["bag"] = [b]
+	var pv := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	ok(pv["ok"] and pv["cards"].any(func(c): return str(c["where"]) == "bag" and int(c["uid"]) == int(a["uid"]) and c["after"] != null), "合成件进背包时预览给 after %s" % str(pv["cards"]))
+	var n := RunFlow.new_run(52, "plain", 0, {})
+	RunNight.enter_rack(n)
+	var r := RunFlow.act(n, {"do": "fight"})
+	var st: Dictionary = r["state"]
+	for k in 3:
+		if str(st["phase"]) == "night":
+			break
+		st = RunFlow.act(st, {"do": "next"})["state"]
+	ok(str(st["phase"]) == "night" and ["win", "lose", "draw"].has(str(RunFlow.view(st)["body"].get("won", ""))), "当晚小结带 won")
+
+
+## 审查三 2-5：没送完的一件填真收件人和强化；第四声（任选）路口能交；路口选项带 weight、need、deliver；离开架子的 back 是数组也不报错。
+func p_review3_batch1() -> void:
+	var past := {"id": "p", "run": 2, "by_day": {}, "swallowed": {}, "quest_to": "撑着", "quest_dent": "尖"}
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 3, "past": [past]})
+	var q := RunQuests.by_id("meishaowan", s)
+	ok(str(q["to"]) == "撑着" and str(q["dent"]) == "尖", "没送完的一件按存档填收件人和强化 %s/%s" % [q["to"], q["dent"]])
+	var q4 := RunQuests.by_id("disisheng", s)
+	ok(str(RunMap.recipient(s, q4).get("to", "")) == "任选", "第四声有去处")
+	s["day"] = 3
+	var hit := false
+	for k in 30:
+		var st := RunFlow.new_run(700 + k, "plain", 0, {"runs": 2})
+		st["day"] = 3
+		var h := RunShelf.new_item(st, "dadutan", 0)
+		RunShelf.place_new(st, h)
+		if RunVerbs.quest_in(st, int(h["uid"]), int(q4["no"])) != "":
+			continue
+		st["quests"][-1]["due"] = 3
+		for o in RunMap.roll_options(st):
+			if o["pay"].has("deliver"):
+				hit = true
+		var v := RunFlow.view(st)
+		for o in v["body"].get("options", []):
+			ok(o.has("weight") and o.has("need") and o.has("deliver"), "路口选项带 weight、need、deliver")
+			break
+	ok(hit, "第四声最后一天路口出得来送")
+	ok(RunScenesData.away_at({"away": [{"back": [], "to": "拿着呢"}]}, "拿着呢"), "back 是数组也认得 to")

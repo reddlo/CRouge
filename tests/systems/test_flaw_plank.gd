@@ -25,7 +25,7 @@ func test_strip_flaw(t) -> void:
 func test_strip_refusals(t) -> void:
 	var d := H.with_items([FLAWED])
 	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "垫子", {}, d), "我一歪", "垫子不收")
-	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "浅浅", {"浅浅": {"flaw": 4}}, d), "已经有一条", "一人一条")
+	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "浅浅", {"浅浅": {"flaw": 4}}, d), "已经有一个缺陷", "一人一条")
 	t.refused(S.strip_flaw(H.hand(1, "gundan"), "浅浅", {}, d), "没有能修", "没毛病的")
 
 

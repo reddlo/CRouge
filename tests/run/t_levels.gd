@@ -95,3 +95,53 @@ func p_teach_day_shop() -> void:
 			miss3 += 1
 	ok(miss2 == 0, "教合成那天商店里有同名同级的（缺 %d 次）" % miss2)
 	ok(miss3 == 0, "教放进去那天商店里有能装的大件（缺 %d 次）" % miss3)
+
+
+## 直接对 data/items_level.json：名单里每件的档位和游戏里用的一样（不拿 RunLevels.level 自己对自己）。
+func p_matches_json() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items_level.json"))
+	var table: Dictionary = d.get("level", {})
+	var words := {"简单": 0, "一般": 1, "复杂": 2}
+	var bad: Array = []
+	for id in table:
+		if RunData.item(str(id)).is_empty():
+			continue
+		if RunLevels.level(str(id)) != int(words[str(table[id])]):
+			bad.append("%s：名单%s 游戏当%d" % [id, table[id], RunLevels.level(str(id))])
+	ok(table.size() > 100 and bad.is_empty(), "档位和 items_level.json 一致（%d 件，%d 处不一致）：%s" % [table.size(), bad.size(), "；".join(bad.slice(0, 4))])
+	var solo: Dictionary = d.get("solo", {})
+	var bad2: Array = []
+	for id in solo:
+		if RunLevels.solo(str(id)) != bool(solo[id]):
+			bad2.append(str(id))
+	ok(bad2.is_empty(), "solo 和名单一致（%d 处不一致）" % bad2.size())
+
+
+## 头三天实际出货按名单统计：每档占多少（印出来），超出允许档的 0 件，空店 0。
+func p_first_days_by_json() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items_level.json"))
+	var table: Dictionary = d.get("level", {})
+	var words := {"简单": 0, "一般": 1, "复杂": 2}
+	var rows: Array = []
+	var over := 0
+	var empty := 0
+	for run in [1, 2]:
+		for day in [1, 2, 3]:
+			var cnt := [0, 0, 0]
+			for seed in 200:
+				var s := RunFlow.new_run(3000 + seed, "plain", 0, {"runs": run - 1})
+				s["day"] = day
+				var goods := RunPool.roll_goods(s, RunEconomy.shop_goods_count(s))
+				if goods.is_empty():
+					empty += 1
+				var cap := RunLevels.max_level(s)
+				for g in goods:
+					var lv := int(words.get(str(table.get(str(g["id"]), "一般")), 1))
+					cnt[lv] += 1
+					if lv > cap and not (s["shelf"] + s["bag"]).any(func(h): return str(h["id"]) == str(g["id"])):
+						over += 1
+			var tot := maxi(1, cnt[0] + cnt[1] + cnt[2])
+			rows.append("第%d局第%d天：简单 %d%%、一般 %d%%、复杂 %d%%" % [run, day, 100 * cnt[0] / tot, 100 * cnt[1] / tot, 100 * cnt[2] / tot])
+	print("  （按 items_level.json 统计头三天出货）" + "；".join(rows))
+	ok(over == 0, "头三天出货超出允许档的（按名单）%d 件" % over)
+	ok(empty == 0, "头三天空店 %d 次" % empty)

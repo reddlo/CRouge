@@ -72,7 +72,7 @@ static func _def_case() -> Array:
 	var def := {"id": "x", "name": "拼的", "cells": 1, "secs": 5, "tags": "方",
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "圆", "share": 100}]}]}
 	var says: Array = PhraseT.def_card(def, 1)["says"]
-	if says.size() != 1 or not RegEx.create_from_string("^每 5 秒：放一个重 [0-9]+ 的圆球。$").search(str(says[0]["text"])):
+	if says.size() != 1 or not RegEx.create_from_string("^每 5 秒：放一个 [0-9]+ 重的圆球。$").search(str(says[0]["text"])):
 		return ["现拼的 def 拼不出句子：%s" % [says]]
 	return []
 
