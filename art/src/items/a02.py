@@ -1,4 +1,4 @@
-"""从垫脚石到墙泥。"""
+"""从垒石到墙泥。"""
 
 from a_forms import band, foot, lip, rag, rivet
 from carve import item, reuse
@@ -6,16 +6,18 @@ from items import fruit
 from parts import GOO, LOOP, PIN, SPOUT
 from press import U, V, p, put
 
-dianjiaoshi = item(
-    "dianjiaoshi", "垫脚石", 1,
-    "M95 369L221 297L289 344L470 335L549 284L688 340L876 316L923 632L866 722L184 748L57 679Z",
-    (217, 351), (514, 316), 533,
-    p("M84 428L158 240L243 164L297 170L323 215L410 226L462 188L587 184L636 225"
-      "L719 212L755 164L871 159L949 278L907 384Z")
-    + p("M79 676L354 733L680 727L926 618L993 733L944 814L713 810L385 817L22 803Z")
-    + foot(510, 742, 1.22),
-    ((144, 773, 3, 159, 16), (791, 774, -5, 113, 8)),
-    lip(524, 319) + rag(157, 707, 1.06, 13) + band(885, 691, 0.85, -29),
+leishi = item(
+    "leishi", "垒石", 1,
+    "M41 281L132 205L818 174L973 226L944 533L753 538L727 590L316 602L303 559L53 578Z",
+    (210, 227), (488, 193), 396,
+    p("M194 218L210 151L358 143L387 212ZM598 198L620 106L818 99L827 181Z")
+    + p("M254 536L577 555L573 729L239 747ZM628 545L864 494L838 656L612 671Z")
+    + p("M36 655L173 636L166 764L339 787L318 906L25 915Z"
+        "M430 797L619 790L640 879L422 890ZM688 711L966 681L983 827L677 851Z")
+    + foot(495, 712, 0.73),
+    ((314, 661, -3, 176, 16), (729, 768, -4, 156, 8)),
+    lip(486, 200, 0.93, -3) + rag(870, 483, 0.93, -62)
+    + p("M156 614L209 553L220 767L144 784Z", U),
 )
 
 youzha = item(
@@ -76,8 +78,8 @@ tizi = item(
     lip(512, 522, 0.95) + band(309, 201, 0.77, -4) + band(770, 469, 0.68, -5, V),
 )
 
-chenggan = item(
-    "chenggan", "秤杆", 1,
+chengganzi = item(
+    "chengganzi", "秤杆", 1,
     "M514 531L627 484L808 498L931 678L936 829L465 838L464 712Z",
     (345, 118), (689, 492), 1045,
     p("M31 412L963 212L985 303L58 503Z")
@@ -170,5 +172,5 @@ shangqiangni = item(
     + p("M719 335L864 311L836 487L778 421L728 566L683 531Z", V),
 )
 
-ART = (dianjiaoshi, youzha, qiancengdi, banjieqiang, tizi, chenggan,
+ART = (leishi, youzha, qiancengdi, banjieqiang, tizi, chengganzi,
        qianduo, gupai, chaihuoduo, ruanshizi, geyezhou, shangqiangni)
