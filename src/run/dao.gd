@@ -5,7 +5,8 @@ const SLOT_CN := {"mouth": "触发配件", "bottom": "效果配件", "lining": "
 
 
 static func is_dao(s: Dictionary) -> bool:
-	return str(s["phase"]) == "shop" and str(s["now"].get("keeper", "")) == "倒倒"
+	# 货郎是倒倒时只背着三件货路过，不带改装、拆件、修缺陷（审查三 没验证成的怀疑）
+	return str(s["phase"]) == "shop" and str(s["now"].get("keeper", "")) == "倒倒" and not bool(s["now"].get("peddler", false))
 
 
 static func service_price(what: String) -> int:

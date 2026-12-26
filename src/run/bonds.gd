@@ -69,6 +69,8 @@ static func acquaint(s: Dictionary, i: int) -> String:
 	var c: Dictionary = cs[i]
 	var a := RunShelf.get_item(s, int(c["a"]))
 	var b := RunShelf.get_item(s, int(c["b"]))
+	if a.is_empty() or b.is_empty():
+		return "这两件已经不在架上了"  # 小结里卖掉了其中一件
 	var ra := SysOps.add_dent(a, {"id": c["kind"], "with": str(b["id"])}, "", {}, RunSys.opts(s))
 	var rb := SysOps.add_dent(b, {"id": c["kind"], "with": str(a["id"])}, "", {}, RunSys.opts(s))
 	if not ra["ok"] and not rb["ok"]:
@@ -88,6 +90,8 @@ static func view(s: Dictionary) -> Array:
 	for i in cs.size():
 		var a := RunShelf.get_item(s, int(cs[i]["a"]))
 		var b := RunShelf.get_item(s, int(cs[i]["b"]))
+		if a.is_empty() or b.is_empty():
+			continue  # 卖掉了其中一件，这一对不再列
 		out.append({"i": i, "a": int(cs[i]["a"]), "b": int(cs[i]["b"]), "names": [RunData.item(str(a.get("id", ""))).get("name", ""), RunData.item(str(b.get("id", ""))).get("name", "")],
 			"dent": RunSys.dent_info(cs[i]["kind"])})
 	return out

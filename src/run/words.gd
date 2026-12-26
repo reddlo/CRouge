@@ -121,10 +121,10 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return nick if nick != "" else null
 		"foe":
 			var tn: Dictionary = s.get("tonight", {})
-			return str(tn["name"]) if str(tn.get("name", "")) != "" else null
+			return RunWords.who_show(str(tn["name"])) if str(tn.get("name", "")) != "" else null
 		"next_foe":
 			var nf := RunFoes.next_foe(s)
-			return str(nf["name"]) if str(nf.get("name", "")) != "" else null
+			return RunWords.who_show(str(nf["name"])) if str(nf.get("name", "")) != "" else null
 		"next_trick":
 			var nt := RunFoes.next_foe(s)
 			return str(nt["trick"]) if str(nt.get("trick", "")) != "" else null
