@@ -125,7 +125,7 @@ func _battle_differs(id: String, tier: int, db: Dictionary, c: RefCounted, ids: 
 
 
 func test_strip_flaw_refuses_when_rooted(t) -> void:
-	# 没有毛病样子的那几件（比如救生圈「只落在近段」却没有近段落块），倒倒说卸不下来，不收钱
+	# 每件带毛病的都该卸得下来；万一有卸不下来的，倒倒当场说，不收钱
 	var db := D.db()
 	var rooted := 0
 	for id in db["items"]:
@@ -137,7 +137,7 @@ func test_strip_flaw_refuses_when_rooted(t) -> void:
 		if not FL.strippable(cur, db):
 			rooted += 1
 			t.refused(S.strip_flaw({"uid": 1, "id": id, "tier": 0, "cell": 1}, "浅浅", {}, db), "卸不下来", "%s 卸不下来" % id)
-	t.ok(rooted < 10, "卸不下来的不该太多（%d 件）" % rooted)
+	t.ok(rooted == 0, "带毛病的件都该卸得下来（%d 件卸不下来）" % rooted)
 
 
 func test_flaw_off_text_honest(t) -> void:
