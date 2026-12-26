@@ -11,7 +11,8 @@
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M69 267L282 38L404 193L156 284Z" />
 <path fill="#181926" fill-rule="evenodd" d="M32 259L833 294L810 416L694 392L611 483L523 403L64 397Z" />
-<path fill="#181926" fill-rule="evenodd" d="M605 625L967 535L997 664L647 784ZM702 286L884 281L975 548L898 574L832 370L708 366Z" />
+<path fill="#181926" fill-rule="nonzero" d="M605 625L967 535L997 664L647 784Z" />
+<path fill="#181926" fill-rule="nonzero" d="M702 286L884 281L975 548L898 574L832 370L708 366Z" />
 <path fill="#181926" fill-rule="evenodd" d="M218 696L396 731L332 884L242 838Z" />
 <g transform="translate(641 760) rotate(-13) scale(1.31)" >
 <path fill="#594469" fill-rule="evenodd" d="M-110 -26L88 -30L62 1Q35 8 45 83L22 108L-6 97L-18 25L-56 11L-62 49L-86 60L-101 45Z" />
