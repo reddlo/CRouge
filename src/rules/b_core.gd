@@ -184,7 +184,16 @@ func _check_nails(d: int) -> void:
 
 
 ## 第 13 节：看谁沾水，数一声。
+## 被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」；没人听就不开，链号不动。
 func step_count() -> void:
+	var was := touching
+	var before := called
+	_count()
+	if before and was >= 0 and touching != was and winner == NO_WIN and not listen[0][T.E_BREAK].is_empty():
+		system_chain([T.Ev.new(T.E_BREAK, was, before)])
+
+
+func _count() -> void:
 	var d := board.diff()
 	var side := -1
 	if nails:
@@ -251,13 +260,11 @@ func ring(u: T.Unit) -> void:
 	layer = 1
 	cause = add_ev("响", u.ref, -1, u.c.id, u.rings, chain, 1, null, {})
 	note_water(u)
-	out = []
+	out = [T.Ev.new(T.E_RING, u.side, u.rings, u, -1, -1, u.side)]   # 「里侧邻居响了」在它动手之前
 	var did := do_full_of(u, u.c, 100, false)
 	if u.inner:
-		var base := 100 if T.has_tag(u.tags, "容") else nested_pct
-		var power := mini(nested_max, base * u.c.secs / u.inner.secs)
 		borrowed = true
-		do_full_of(u, u.inner, power, false)
+		do_full_of(u, u.inner, inner_power(u), false)
 		borrowed = false
 	if not did:
 		miss(u, "没成")

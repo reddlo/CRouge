@@ -6,7 +6,8 @@ import numpy as np
 import soundfile as sf
 
 import battle
-from cues import BATTLE, Cue
+import people
+from cues import BATTLE, PEOPLE, RESIDENTS, UI, Cue
 from foley import RATE, band, edges, rng_for, room, scaled
 from grain import blend
 
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 AUDIO = ROOT / "assets/audio"
 SFX = AUDIO / "sfx"
 CODE = ROOT / "src/audio"
-ALL = BATTLE
+ALL = BATTLE + UI + RESIDENTS
 
 
 def print_text(path: Path, content: list[str]) -> None:
@@ -23,7 +24,10 @@ def print_text(path: Path, content: list[str]) -> None:
 
 
 def make_sfx(cue: Cue, take: int) -> None:
-    y = blend(cue.key, battle.synth(cue, take), take)
+    if cue.group in {"ui", "resident"}:
+        y = people.synth(cue, take)
+    else:
+        y = blend(cue.key, battle.synth(cue, take), take)
     if cue.group == "beam":
         # Vorbis 首尾的分析窗不共享邻帧。将接缝放在摩擦最弱的 20 ms 内。
         windows = np.mean(y.reshape(-1, RATE // 50) ** 2, axis=1)
@@ -54,6 +58,9 @@ def bank() -> None:
             "extends RefCounted", "", "const CUES: Dictionary = {"]
     for c in ALL:
         rows.append(f'\t"{c.key}": [{c.takes}, {c.limit}, "{c.group}", {round(1000*c.seconds)}],')
+    rows.extend(["}", "", "const PEOPLE: Dictionary = {"])
+    for who, key, *_ in PEOPLE:
+        rows.append(f'\t"{who}": "talk-{key}",')
     rows.append("}")
     print_text(CODE / "bank.gd", rows)
 
@@ -61,13 +68,14 @@ def bank() -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("keys", nargs="*", help="默认重建全部，可指定 rain、square 等")
+    p.add_argument("--group", choices=["battle", "ui", "resident"])
     args = p.parse_args()
     missing = set(args.keys) - {c.key for c in ALL}
     if missing:
         p.error(f"清单没有 {missing}")
     SFX.mkdir(parents=True, exist_ok=True)
     n = 0
-    for c in ALL:
+    for c in {"battle": BATTLE, "ui": UI, "resident": RESIDENTS}.get(args.group, ALL):
         if not args.keys or c.key in args.keys:
             for take in range(1, c.takes + 1):
                 make_sfx(c, take)

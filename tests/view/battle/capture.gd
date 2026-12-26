@@ -11,6 +11,7 @@ var view := View.new()
 var cards := Fixtures.items()
 var out: String
 var rec: Dictionary
+var target: Viewport
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -20,7 +21,8 @@ func _run() -> void:
 	out = args[0]
 	Cut.text_scale = 1.25 if args[2] == "large" else 1.0
 	Cut.motion = 0 if args[3] == "still" else 2
-	root.add_child(view)
+	target = _viewport(args[4],args[1] == "profile")
+	target.add_child(view)
 	await process_frame
 	match args[1]:
 		"key": await _key()
@@ -34,10 +36,27 @@ func _run() -> void:
 	print("CAPTURE_PASS")
 	quit()
 
+func _viewport(resolution: String, profile: bool) -> Viewport:
+	var dims := resolution.split("x")
+	var pixels := Vector2i(int(dims[0]),int(dims[1]))
+	if not profile and root.size == pixels:
+		print("窗口 ",root.size)
+		return root
+	# Windows 限制窗口不超过物理桌面。按项目的 canvas_items + expand 在目标像素数渲染。
+	var viewport := SubViewport.new()
+	viewport.size = pixels
+	viewport.size_2d_override = Vector2i(roundi(1080.0*pixels.x/pixels.y),1080)
+	viewport.size_2d_override_stretch = true
+	viewport.msaa_2d = root.msaa_2d
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
+	return viewport
+
 func _common() -> void:
 	view.hide()
 	var page := Gallery.new()
-	root.add_child(page)
+	target.add_child(page)
 	page.setup()
 	await _take("01-shelf")
 	page.card._term("裂")
@@ -49,11 +68,13 @@ func _common() -> void:
 	page.free()
 	view.show()
 	_start("day3-1")
-	view.seek_event(105)
+	view.seek_event(_find("响",rec.log.size() >> 1))
 	view.pause()
 	for ref: String in view.replay.cards:
-		if view.replay.cards[ref].name == "没底的缸":
+		if int(view.replay.cards[ref].cells) > 1:
 			view._show_item(ref)
+			break
+	assert(view._tip.visible)
 	await _take("04-live")
 	view._tip.hide()
 	view.frame.hover = view.frame.piles.keys()[0]
@@ -61,16 +82,19 @@ func _common() -> void:
 	await _take("05-mass")
 
 func _start(label: String) -> void:
-	rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
+	if label.begins_with("quiz"):
+		rec = Linked.quiz(int(label.substr(4)))
+	else:
+		rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
 	rec.opts.autoplay = false
-	view.setup(rec.me,rec.foe,rec.log,cards,rec.opts)
+	assert(view.setup(rec.me,rec.foe,rec.log,rec.get("cards",cards),rec.opts))
 	view.playing = true
 	view.set_process(false)
 
 func _take(key: String) -> void:
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var picture := root.get_texture().get_image()
+	var picture := target.get_texture().get_image()
 	var err := picture.save_png(out.path_join(key+".png"))
 	if err != OK:
 		push_error("写图失败 %s %d" % [key,err])
@@ -79,40 +103,42 @@ func _take(key: String) -> void:
 		var active: Control = view.frame.items[view.frame.event.s]
 		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
 
-func _at(key: String, tick: int, kind: String, phase: float = 0.5, nth: int = 0) -> void:
-	for e: Dictionary in rec.log:
-		if int(e.t) < tick or e.k != kind:
-			continue
-		if nth > 0:
-			nth -= 1
-			continue
-		var i := int(e.i)
-		var table := view.replay.score
-		view.seek_seconds(lerpf(table.starts[i],table.ends[i],phase))
-		await _take(key)
-		return
-	push_error("%s 没找到第 %d 拍以后的%s" % [key,tick,kind])
+func _find(kind: String, first: int = 0, backwards: bool = false, n: int = -1) -> int:
+	var end: int = -1 if backwards else rec.log.size()
+	for i: int in range(first,end,-1 if backwards else 1):
+		var e: Dictionary = rec.log[i]
+		if e.k == kind and (n < 0 or int(e.n) == n):
+			return i
+	push_error("%s 从第 %d 条找不到%s" % [rec.opts.source,first,kind])
+	return -1
+
+func _moment(key: String, i: int, phase: float = 0.5) -> void:
+	assert(i >= 0)
+	var table := view.replay.score
+	view.seek_seconds(lerpf(table.starts[i],table.ends[i],phase))
+	await _take(key)
 
 func _key() -> void:
 	_start("day3-1")
-	await _at("01-ring",80,"响")
-	await _at("02-fall",83,"落",0.38)
-	await _at("03-count",182,"声",0.52)
-	await _at("04-spill",186,"离",0.50)
-	view.seek_seconds(view.replay.score.duration)
-	await _take("05-full")
+	var ring := _find("响",rec.log.size() >> 1)
+	await _moment("01-ring",ring)
+	await _moment("02-fall",_find("落",ring),0.38)
+	await _moment("03-count",_find("声"),0.52)
+	await _moment("05-full",rec.log.size()-1,1.0)
+	_start("strong5")
+	await _moment("04-spill",_find("离",rec.log.size()-1,true,2))
 	_start("strong8")
 	view.frame.alt = true
-	await _at("06-packed",244,"响",0.53)
+	await _moment("06-packed",_find("响",rec.log.size()-1,true),0.53)
 	view.frame.alt = false
 	_start("day8-1")
-	await _at("07-late",145,"灌",0.62)
+	await _moment("07-late",_find("灌",rec.log.size()-1,true),0.62)
 	_start("nails")
-	await _at("08-nails",1,"崩",0.48)
+	await _moment("08-nails",_find("崩"),0.48)
 
 func _after() -> void:
 	var page := After.new()
-	root.add_child(page)
+	target.add_child(page)
 	for label: String in ["day3-1","strong8","day8-1"]:
 		_start(label)
 		view.hide()
@@ -128,33 +154,42 @@ func _after() -> void:
 	await _take("first-night")
 
 func _flip() -> void:
-	_start("day5-0")
-	for row: Array in [[116,0.42],[126,0.49],[127,0.20],[127,0.50],[127,0.85],[128,0.44],
-			[129,0.60],[130,0.24],[138,0.58],[146,0.49],[152,0.45],[153,0.92]]:
-		var i := int(row[0])
-		var s := view.replay.score
-		view.seek_seconds(lerpf(s.starts[i],s.ends[i],row[1]))
-		await _take("%03d-%02d" % [i,roundi(row[1]*100)])
+	_start("strong5")
+	var end: int = rec.log.size() - 1
+	var spill := _find("离",end,true,2)
+	var hit := _find("落",spill,true)
+	var wet := _find("沾",spill)
+	var second := _find("声",spill,true)
+	var rows := [[second,0.6],[int(rec.log[hit].c),0.62],[hit,0.22],[hit,0.66],[hit,0.97],
+		[spill,0.31],[spill,0.72],[_find("落",wet,true),0.95],[wet,0.60],
+		[_find("声",wet),0.62],[_find("声",wet,false,2),0.6],[_find("声",wet,false,3),0.7],[end,0.96]]
+	for row: Array in rows:
+		await _moment("%03d-%02d" % [int(row[0]),roundi(row[1]*100)],row[0],row[1])
 
 func _events() -> void:
-	var rows := {"day1-0":[15,18,24,30,32,35,40],"day1-1":[30,32,43,45,52,58,91,105],
-		"day2-0":[39,45,46,55],"day2-1":[26,45],"day3-0":[48,88,123],"day3-1":[50,51,58,88],
-		"day5-0":[39],"day5-1":[89,99,154],"nails":[74,82],"strong3":[89],"strong5":[273],
-		"extra":[3,4,5,8]}
-	var n := 0
-	for label: String in rows:
+	var seen := {}
+	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0",
+			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra"]:
 		_start(label)
-		var table := view.replay.score
-		for i: int in rows[label]:
+		for i: int in view.replay.score.steps:
 			var e: Dictionary = rec.log[i]
+			var tag := str(e.k)
+			if e.k in ["移","减","口"]:
+				tag += str(e.x.how)
+			if e.k == "应" and e.c < 0 or e.k == "离" and not e.n or e.k == "落" and e.s == "钱":
+				continue
+			if seen.has(tag):
+				continue
+			seen[tag] = true
 			var phase := 0.86 if e.k == "口" else 0.56
-			view.seek_seconds(lerpf(table.starts[i],table.ends[i],phase))
-			await _take("%02d-%s-%03d" % [n,label,i])
-			n += 1
+			await _moment("%02d-%s-%s-%03d" % [seen.size(),tag,label,i],i,phase)
+	print("动作 ",seen.keys())
 
 func _sweep() -> void:
 	var drawn := 0
 	var cases := ["extra"]
+	for n: int in range(1,11):
+		cases.append("quiz%d" % n)
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if path.ends_with(".json"):
 			cases.append(path.get_basename())
@@ -180,7 +215,13 @@ func _profile() -> void:
 	for i: int in 90:
 		view.seek_seconds(total*i/90.0)
 		await process_frame
-	await _measure(980,false)
+	view.seek_seconds(0)
+	view.set_speed(2)
+	view.play()
+	view.set_process(false)
+	await _measure(ceili(total*30),false)
+	if view.clock < total - 0.001:
+		push_error("未播放到末尾")
 	await _measure(420,true)
 
 func _measure(count: int, random_seek: bool) -> void:
@@ -189,8 +230,10 @@ func _measure(count: int, random_seek: bool) -> void:
 	var last := Time.get_ticks_usec()
 	for i: int in count:
 		var start := Time.get_ticks_usec()
-		var at := fposmod(i*0.38619,1.0) if random_seek else i / float(count - 1)
-		view.seek_seconds(view.replay.score.duration * at)
+		if random_seek:
+			view.seek_seconds(view.replay.score.duration * fposmod(i*0.38619,1.0))
+		else:
+			view._process(1.0/60)
 		var finish := Time.get_ticks_usec()
 		await process_frame
 		var now := Time.get_ticks_usec()

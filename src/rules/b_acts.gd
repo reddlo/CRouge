@@ -25,6 +25,12 @@ func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
 				value = maxi(value, board.w[T.pile_id(u.side, seg, T.SQ)])
 		"stash":
 			value = u.stash
+		"gaps":                                        # 己方架上空着几格
+			value = gaps[u.side]
+		"inners":                                      # 己方几件肚里套着物品
+			for x in units[u.side]:
+				if x.inner != null:
+					value += 1
 		"flips":                                       # 这一场姿态变过几回（开场那次不算）
 			value = flips
 		"rings":                                       # 自己响过几次，这一次也算
@@ -82,7 +88,7 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		25: act_mouth(u, act, ev, pct, "敞")
 		26: act_wipe(u, act)
 		27: cut(1 - u.side, int(act["n"]), u)
-		28: rush(u.side, int(act["n"]), u)
+		28: rush(1 - u.side if act.get("side", "") == "opp" else u.side, int(act["n"]), u)
 		29: act_arm(u, act, ev, pct, true)
 		30: act_arm(u, act, ev, pct, false)
 		31: tide(int(act["n"]), u)
@@ -100,6 +106,11 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		43: act_pin(u, act)
 		44: act_fall_as(u, act, ev, pct)
 		45: act_weaken(u, act)
+		46: act_carry(u, act, ev, pct)
+		47: act_hand(u, act, ev, pct)
+		48: act_puff(u, act)
+		49: act_lend(u, act, ev, pct)
+		50: nested(u, act, ev, pct)
 
 
 # ---------- 落块 ----------
@@ -326,6 +337,7 @@ func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	u.stash += n
 	if log_on:
 		note("攒", u, u.ref, n, {"total": u.stash})
+	stashed(u, n, u)
 
 
 ## 吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。
@@ -583,9 +595,109 @@ func nested(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	nest -= 1
 
 
-## 抖：物品三收，先留口子。
-func act_shake(_u: T.Unit, _act: Dictionary, _ev: T.Ev, _pct: int) -> void:
-	pass
+## 套着的那件出多少力（第 17 节）。
+func inner_power(u: T.Unit) -> int:
+	var base := 100 if T.has_tag(u.tags, "容") else nested_pct
+	return mini(nested_max, base * u.c.secs / u.inner.secs)
+
+
+## 抖：肚里套着东西的，让套着的那件现在做一遍接满时的动作，力道取写明的和平时套娃力道的小的。
+func act_shake(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var did := false
+	for x in items_of(u, act.get("who", "self")):
+		var xu: T.Unit = x
+		if xu.inner != null:
+			var power := mini(amount(u, act, ev, 100), inner_power(xu))
+			var was := borrowed
+			borrowed = true
+			did = do_full_of(xu, xu.inner, T.fdiv(power * pct, 100), false) or did
+			borrowed = was
+	if not did:
+		miss(u, "肚里没东西")
+
+
+# ---------- 物品三 ----------
+
+## 捎：己方某堆没钉的至多 N，原形状直接搬到自己开口最外那段，隔几段都一下到。不算落块。
+func act_carry(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var spec: Variant = act.get("pile", {})
+	if spec is Dictionary:
+		spec = spec.duplicate()
+		spec["side"] = "own"
+	var p := pick_pile(u, spec, ev, true)
+	var dst := u.segs[u.segs.size() - 1]
+	if p < 0 or p / 12 != u.side or (p % 12) / 4 == dst:
+		miss(u, "扑空")
+		return
+	var n := mini(amount(u, act, ev, pct), board.loose(p))
+	if n <= 0:
+		miss(u, "扑空")
+		return
+	move(p, T.pile_id(u.side, dst, p % 4), n, "推", u)
+
+
+## 递：肚里攒的至多 N 递进别人肚里；写 pull 就从别人肚里收过来。肚里套着东西的一方收不了。
+func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var who := items_of(u, act.get("who", "out"))
+	if who.is_empty():
+		miss(u, "没人接")
+		return
+	var top := amount(u, act, ev, pct)
+	var moved := 0
+	var pull: bool = act.get("pull", 0)
+	for x in who:
+		var src: T.Unit = x if pull else u
+		var dst: T.Unit = u if pull else x
+		if dst.inner != null:
+			miss(u, "肚里占着")
+			continue
+		var n := mini(src.stash, top)
+		if n <= 0:
+			continue
+		src.stash -= n
+		dst.stash += n
+		moved += n
+		note("攒", u, dst.ref, n, {"total": dst.stash, "how": "递", "left": src.stash})
+		stashed(dst, n, u)
+	if not moved:
+		miss(u, "肚里空的")
+
+
+## 吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。
+func act_puff(u: T.Unit, act: Dictionary) -> void:
+	if u.stash <= 0:
+		miss(u, "肚里空的")
+		return
+	var n := u.stash
+	u.stash = 0
+	note("倒", u, u.ref, n, {"how": "吐气"})
+	var mode: String = act.get("seg", "heavy")
+	var segs: PackedInt32Array = u.segs
+	if mode == "heavy":
+		var p := pick_pile(u, {"side": "opp"}, null, false)
+		if p >= 0:
+			segs = PackedInt32Array([(p % 12) / 4])
+	elif SEG_MODE.has(mode):
+		segs = PackedInt32Array(SEG_MODE[mode])
+	var ps := parts(n, segs)
+	for j in range(0, ps.size(), 2):
+		put(u, 1 - u.side, ps[j], T.GS, ps[j + 1])
+	u.dumped += 1
+	out.append(T.Ev.new(T.E_DUMP, u.side, n, u, -1, -1, u.side))
+
+
+## 放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。
+func act_lend(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	if u.inner != null:
+		miss(u, "肚里占着")
+		return
+	var n := amount(u, act, ev, pct)
+	var give := T.fdiv(n * int(act.get("give", 50)), 100)
+	if give > 0:
+		put(u, 1 - u.side, 0, T.SQ, give)
+	u.stash += n
+	note("攒", u, u.ref, n, {"total": u.stash, "how": "放债"})
+	stashed(u, n, u)
 
 
 ## 捞：从己方这一场掉进水里的总数里捞回至多 N，原数落在开口；定了 fish_any 的不够再捞对面的。
@@ -668,7 +780,8 @@ const DEEPEN_TOP := 5               # 数满几声，加深最多加到这么多
 func act_deepen(u: T.Unit, act: Dictionary) -> void:
 	var n: int = act["n"]
 	var capped := false
-	for s in 2:
+	var sides: Array = [1 - u.side] if act.get("side", "") == "opp" else [0, 1]
+	for s in sides:
 		var want := need[s] + n
 		if want > need[s]:
 			need[s] = mini(DEEPEN_TOP, want)

@@ -77,6 +77,7 @@ class Battle(PlankOps, WaterOps):
         self.lift = [0, 0]                     # 这一边要沾水得多压出离水线的百分之几
         self.pins = [[-1, -1, -1], [-1, -1, -1]]   # 按住到第几拍（-1 是没按）
         self.nest = 0                          # 照做、抖、催套了几层
+        self.gaps = [max(0, d["cells"] - sum(u.c.cells for u in us)) for d, us in zip((me, foe), self.units)]
         # 排队次序：最里一格小的先；同一格先手方先（§2.2）
         both = self.units[0] + self.units[1]
         self.order = [sorted(both + self.planks[0] + self.planks[1], key=lambda u: order_key(u, f)) for f in (0, 1)]
@@ -255,7 +256,13 @@ class Battle(PlankOps, WaterOps):
             self.log.add(self.t, "崩", "板", n=self.nails, diff=diff)
 
     def step_count(self):
-        """§13：看谁沾水，数一声。"""
+        """§13：看谁沾水，数一声。被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」。"""
+        was, before = self.touching, self.called
+        self._count()
+        if before and was >= 0 and self.touching != was and self.winner is None and "break" in self.listen[0]:
+            self.system_chain([Ev("break", was, before)])      # 没人听就不开链，链号不动
+
+    def _count(self):
         diff = self.board.diff()
         if LEAD_FROM <= self.t <= LEAD_TO:
             self.lead += diff
@@ -329,7 +336,7 @@ class Battle(PlankOps, WaterOps):
         self.chain, self.layer = self.chain_id, 1
         self.cause = self.log.add(self.t, "响", u.ref, o=u.c.id, n=u.rings, ch=self.chain, lv=1)
         self.note_water(u)
-        self.out = []
+        self.out = [Ev("ring", u.side, u.rings, u, None, -1, u.side)]   # 「里侧邻居响了」在它动手之前
         did = self.do_full_of(u, u.c, 100)
         if u.inner:
             self.borrowed = True               # 套着的只算基础 × 力道，不吃加值（§4）

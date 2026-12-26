@@ -99,6 +99,12 @@ class PlankOps:
         self.note("吞", u, u.ref, n, total=u.stash)
         if side != u.side:
             self.out.append(Ev("hit", side, n, u, p, i, u.side))
+        self.stashed(u, n, u)
+
+    def stashed(self, x, n, actor):
+        """肚里的数变多了（攒、吞、被递进来、放债），两侧邻居可能要应。"""
+        if n > 0:
+            self.out.append(Ev("stash", x.side, n, x, None, -1, actor.side))
 
     def turn(self, p, to, n, u):
         side, seg, shape = p
