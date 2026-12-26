@@ -93,6 +93,11 @@ func ending_board() -> void:
 	if body.kind == "先住下":
 		person("提手",Rect2(50,215,704,704),"aloft")
 		return
+	if body.kind == "今晚我来":
+		beam(Rect2(-margin.x-36,548,margin.x+904,86))
+		standing("垫子",512,553,542,"rest")
+		person("提手",Rect2(274,570,394,394))
+		return
 	shape([196,1081,439,787,516,802,727,1081],INK)
 	var angle: float = smoothstep(0.52,0.94,progress)*0.118
 	if body.kind == "本户":
@@ -106,9 +111,6 @@ func ending_board() -> void:
 	elif body.kind == "平":
 		person("封口",Rect2(-239,-441,468,468))
 		person("提手",Rect2(-103,-587,230,230))
-	elif body.kind == "今晚我来":
-		person("垫子",Rect2(-306,-413,625,625),"rest")
-		person("提手",Rect2(-345,64,228,228))
 	else:
 		person("提手",Rect2(-221,-415,578,578),"last")
 	draw_set_transform(margin)
