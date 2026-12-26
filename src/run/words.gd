@@ -240,6 +240,13 @@ static func money_note(s: Dictionary) -> String:
 	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
 
 
+## 钱超过能压板的封顶时写明：「44 块只算 20 块」；没超是空串（14 第四节）。
+static func money_cap_note(s: Dictionary) -> String:
+	var cap := int(RunData.rules().get("money_max", 20))
+	var m := int(s.get("money", 0))
+	return "%d 块只算 %d 块" % [m, cap] if m > cap else ""
+
+
 ## 功能系统数据里的说明带 {n} {pct} 这类空：能算的算出来，算不出的写「一些」（11 第 1 节）。
 static func fill_text(t: String, n: Variant = null) -> String:
 	if n != null:

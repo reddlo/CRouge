@@ -243,6 +243,35 @@ static func foe_cells(day: int) -> int:
 
 
 ## 小板野物：先用模拟台的 data/foes/wild.json（按天挑、阵容照 by_day 摆）；没有就用旧表现配。
+## 野物比当晚住户轻还是沉（14 第 10 条）：按模拟台量的胜率（wild.json 的 win、data/foes 的 win）比，
+## 低十五点以上「轻」，高十五点以上「沉」，其余「差不多」。今晚那套查不到胜率时按强弱档的中位估。
+const BAND_WIN := {"弱": 27, "中": 48, "强": 70}
+
+
+static func wild_weight(state: Dictionary, w: Dictionary) -> String:
+	var day := int(state["day"])
+	var ww: Variant = w.get("win", {})
+	var wild_win := int(ww.get(str(day), 0)) if ww is Dictionary else int(ww)
+	var diff := wild_win - tonight_win(state)
+	if diff <= -15:
+		return "轻"
+	if diff >= 15:
+		return "沉"
+	return "差不多"
+
+
+static func tonight_win(state: Dictionary) -> int:
+	var t: Dictionary = state.get("tonight", {})
+	var set_id := str(t.get("set", ""))
+	var day := int(state["day"])
+	var path := "res://data/foes/d%d.json" % day
+	if set_id != "" and FileAccess.file_exists(path):
+		for x in RunData.cached_json(path, []):
+			if str(x.get("id", "")) == set_id and x.has("win"):
+				return int(x["win"])
+	return int(BAND_WIN.get(str(t.get("band", "")), 48))
+
+
 ## avoid：这一步已经摆出来的野物名字，有别的可挑就不重样。
 static func pick_wild(state: Dictionary, avoid: Array = []) -> Dictionary:
 	var day := int(state["day"])

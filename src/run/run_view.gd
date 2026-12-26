@@ -47,6 +47,7 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
 	v["top"]["opens"] = RunRules.opens(s)
+	v["top"]["money_note"] = RunWords.money_cap_note(s)
 	v["top"]["morning"] = s.get("morning", null)
 	var belly_lock: Variant = RunRules.lock_text(s, "nest") if not RunRules.unlocked(s, "nest") else null
 	for where in ["shelf", "bag"]:
@@ -105,6 +106,8 @@ static func can(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["bag"].is_empty():
 		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
 			out.erase(k)
+	if str(s["phase"]) == "shop" and bool(s["now"].get("peddler", false)):
+		out.erase("reroll")
 	if str(s["phase"]) == "rack" and RunNight.deliver_list(s).is_empty():
 		out.erase("deliver")  # 今晚的对手不是收件人，没有能当面交的
 	if not RunRules.unlocked(s, "merge"):
@@ -229,9 +232,12 @@ static func _shop(s: Dictionary) -> Dictionary:
 		var p: Dictionary = now["parts"][i]
 		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": SysText.part_text(str(p["id"])), "price": int(p["price"]), "sold": bool(p["sold"])})
 	var reroll := {"price": 0, "ok": true, "why": ""} if int(now.get("free_rerolls", 0)) > 0 else quote(s, "reroll", RunEconomy.reroll_cost(s))
-	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": int(reroll["price"]),
-		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]), "reroll_why": str(reroll["why"]),
-		"parts": parts, "service": RunDao.service_view(s)}
+	var peddler := bool(now.get("peddler", false))
+	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods,
+		"reroll": null if peddler else int(reroll["price"]),
+		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler,
+		"reroll_why": "货郎的货就这三件，不能重看" if peddler else str(reroll["why"]),
+		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler}
 
 
 ## 这一下真要付多少、付不付得起：问 Day.pay 同一个算价，不改状态。

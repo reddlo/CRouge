@@ -195,3 +195,91 @@ func p_story_round3() -> void:
 			var b := RunEvents.body(s4)
 			ok(carry.is_empty() or not b["lines"].any(func(l): return str(l["text"]) == str(carry[0]["text"])), "剧情 交货页不拿路上那句开场")
 			break
+
+
+## 第四节：这天没进过摊，傍晚前货郎路过：三件、按当天的价、不能重看，走开才到傍晚前；单独的随机流，不动摊子的次序。
+func p_peddler() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
+	s["step"] = int(RunEconomy.e("steps"))
+	s["phase"] = "event"
+	s["now"] = {"after": []}
+	var shop_k := int(s["rng"].get("shop", 0))
+	RunFlow.end_step(s)
+	ok(str(s["phase"]) == "shop" and bool(s["now"].get("peddler", false)), "货郎 没进过摊，傍晚前货郎路过")
+	ok(s["now"]["goods"].size() == 3, "货郎 三件")
+	ok(int(s["rng"].get("shop", 0)) == shop_k and int(s["rng"].get("peddler", 0)) > 0, "货郎 走单独的流，摊子的计数不动")
+	var v := RunFlow.view(s)
+	ok(bool(v["body"]["peddler"]) and v["body"]["reroll"] == null and not v["can"].has("reroll"), "货郎 不能重看")
+	var g: Dictionary = s["now"]["goods"][0]
+	ok(int(g["price"]) == RunStalls.price(s, str(s["now"]["keeper"]), str(g["id"]), int(g["tier"])), "货郎 按当天的价")
+	ok(not RunFlow.act(s, {"do": "reroll"})["ok"], "货郎 重看被拒")
+	var r := RunFlow.act(s, {"do": "leave"})
+	ok(r["ok"] and str(r["state"]["phase"]) == "rack", "货郎 走开以后到傍晚前")
+	var s2 := RunFlow.new_run(52, "plain", 0, {"runs": 2})
+	RunAct._enter_shop(s2, "浅浅")
+	s2["step"] = int(RunEconomy.e("steps"))
+	s2["now"]["after"] = []
+	RunFlow.end_step(s2)
+	ok(str(s2["phase"]) == "rack", "货郎 这天进过摊就不来")
+	var s3 := RunFlow.new_run(53, "plain", 0, {"runs": 2})
+	s3["money"] = 44
+	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 块只算 20 块", "钱 超过封顶写明只算多少")
+	s3["money"] = 12
+	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "", "钱 没超不写")
+
+
+## 第 10 条：小板写比当晚住户轻、差不多还是沉（按模拟台的胜率）；别的去处是空串。
+func p_wild_weight() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["tonight"] = {"name": "x", "kind": "住户", "band": "中", "items": []}
+	ok(RunFoes.wild_weight(s, {"win": {"3": 0}}) == "轻", "野物 胜率低得多是轻")
+	ok(RunFoes.wild_weight(s, {"win": {"3": 50}}) == "差不多", "野物 差不多")
+	ok(RunFoes.wild_weight(s, {"win": {"3": 80}}) == "沉", "野物 高得多是沉")
+	var seen_wild := false
+	for seed in 20:
+		var st := RunFlow.new_run(600 + seed, "plain", 0, {"runs": 2})
+		for o in RunMap.roll_options(st):
+			if str(o["kind"]) == RunMap.KIND_WILD:
+				seen_wild = true
+				if not ["轻", "差不多", "沉"].has(str(o["weight"])):
+					ok(false, "野物 路口小板写了轻重 %s" % str(o["weight"]))
+			elif str(o["weight"]) != "":
+				ok(false, "野物 别的去处 weight 是空串")
+	ok(seen_wild, "野物 路口出过小板")
+
+
+## 第 5 条：卡上★那行走 PhraseStar.star_line，空的给 null，到了★档也是 null，terms 并进卡。
+func p_star_line() -> void:
+	var bad: Array = []
+	var n := 0
+	for id in RunData.items():
+		var it := RunData.item(str(id))
+		if not it.get("star") is Dictionary:
+			continue
+		for tier in 4:
+			var c := RunCards.card({"uid": 0, "id": str(id), "tier": tier})
+			var sl := PhraseStar.star_line(str(id), tier)
+			var want: Variant = null if sl.is_empty() or str(sl.get("text", "")) == "" else str(sl["text"])
+			var got: Variant = null if c["star"] == null else str(c["star"]["text"])
+			if got != want or (c["star"] != null and (bool(c["star"]["on"]) or str(c["star"]["text"]).strip_edges() == "")):
+				bad.append("%s 档%d：%s / %s" % [id, tier, str(got), str(want)])
+			if c["star"] != null:
+				n += 1
+				for x in sl.get("terms", []):
+					if not c["terms"].has(x):
+						bad.append("%s 档%d 缺词 %s" % [id, tier, str(x)])
+	ok(n > 0 and bad.is_empty(), "★行用引擎出口（%d 张）：%s" % [n, "；".join(bad.slice(0, 5))])
+
+
+## 第 18 条：战后每件落多少用 LogRead.falls：n 是自己落的，goo 是糊掉下来的，顶给对面的气不算。
+func p_shares_falls() -> void:
+	var s := RunFlow.new_run(71, "plain", 0, {})
+	var side := {"items": [{"id": "gundan", "tier": 0, "cell": 1}]}
+	var log := [
+		{"i": 0, "t": 10, "k": "落", "s": "0:1", "c": -1, "o": "方", "n": 10, "ch": 0, "lv": 0},
+		{"i": 1, "t": 20, "k": "落", "s": "0:1", "c": -1, "o": "软", "n": 6, "ch": 0, "lv": 0, "x": {"how": "糊掉下来"}},
+		{"i": 2, "t": 30, "k": "落", "s": "0:1", "c": -1, "o": "气", "n": 9, "ch": 0, "lv": 0},
+	]
+	var sh: Array = RunResult._shares(s, side, log, 0)
+	ok(sh.size() == 1 and int(sh[0]["n"]) == 10 and int(sh[0]["goo"]) == 6, "战后 落 10、另有糊掉下来 6、气不算 %s" % str(sh))

@@ -46,7 +46,12 @@ static func _shares(s: Dictionary, side: Dictionary, log: Array, who: int) -> Ar
 				r["rings"] = int(r["rings"]) + 1
 				r["last"] = int(e["t"])
 			"落":
-				r["n"] = int(r["n"]) + int(e["n"])
+				pass  # 落多少由 LogRead.falls 算（自己落的和糊掉下来的分开，顶给对面的气不算，14 第 18 条）
+	var fl := LogRead.falls(log)
+	for cell in by_cell:
+		var f: Dictionary = fl.get("%d:%d" % [who, int(cell)], {})
+		by_cell[cell]["n"] = int(f.get("n", 0))
+		by_cell[cell]["goo"] = int(f.get("goo", 0))
 	var out: Array = by_cell.values()
 	var idlest := -1
 	var idle_max := -1
