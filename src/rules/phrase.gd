@@ -29,7 +29,7 @@ const EVENT_PILE := {"in_fall": "刚放下那一堆", "out_fall": "刚放下那�
 const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any": "掉水块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
 	"cross_in": "滚过来那颗圆球", "cross_out": "滚过去那颗圆球", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
-	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
+	"waste_own": "浪费掉的秒数", "spill": "多出来的秒数", "spill_own": "多出来的秒数", "wet": "被快进的秒数", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
@@ -160,6 +160,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
 	var prev := ""
 	A.cx["ev"] = EVENT_NOUN.get(ab.on, "那一下")
+	A.cx["on"] = ab.on
 	A.cx["ev_pile"] = EVENT_PILE.get(ab.on, "那一堆")
 	for k in ab.acts.size():
 		var said := A.act_text(ab.acts[k], ovs[k] if k < ovs.size() else {})
@@ -186,6 +187,11 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		limits.append("每场%s次" % A.cn(ab.max_uses))
 	var passive := ab.on == "start" and ab.acts.all(func(x): return x["a"] in PASSIVE)
 	var when := "" if passive else trigger_text(ab)
+	var lead := "每被快进 1 秒，"                       # 「被快进时：每被快进 1 秒，存 8 重量」→「每被快进 1 秒：存 8 重量」
+	if ab.on == "wet" and not acts.is_empty() and Array(acts).all(func(t): return str(t).begins_with(lead)):
+		when = lead.trim_suffix("，")
+		for k in acts.size():
+			acts[k] = acts[k].substr(lead.length())
 	return {"when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
 		"mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 

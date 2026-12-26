@@ -112,6 +112,10 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 			return "" if _water(n, o) == "0" else "%s：让%s倒退 %s 秒" % [actor, _who(o, who), _water(n, o)]
 		"灌":
 			return "" if _water(n, o) == "0" else "%s：让%s快进 %s 秒" % [actor, _who(o, who), _water(n, o)]
+		"溢":                                          # 快进过头，多的转给外边一件（物品身上不说「水」，统筹 12-27）
+			return "" if _water(n, o) == "0" else "%s：快进过头，多的 %s 秒转给了%s" % [actor, _water(n, o), _actor(o)]
+		"白流":
+			return "" if _water(n, "") == "0" else "%s：快进过头，%s 秒白白浪费" % [actor, _water(n, "")]
 		"加":
 			match how:
 				"下一块":

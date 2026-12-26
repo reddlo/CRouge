@@ -179,7 +179,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		tpl = pa["card_pull"]
 	if act.has("set") and pa.has("card_" + str(act["set"])):
 		tpl = pa["card_" + str(act["set"])]
-	if has_per and not act.has("k10") and not act.has("top") and pa.has("card_per"):
+	if has_per and not act.has("k10") and not act.has("top") and pa.has("card_per") and act["per"] != "cups":
 		tpl = pa["card_per"]
 	if kind == "copy" and act.get("who", "in") in DYNAMIC_WHO and pa.has("card_dyn"):
 		tpl = pa["card_dyn"]
@@ -207,6 +207,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格
 		var cells := _cells_of(act.get("who", default_who(kind)), live, "cells")
 		n_text = water_secs(n, cells)
+	var per_pre := ""                                 # 按秒折好的：句首「每被快进 1 秒，」
 	var money_limits := PackedStringArray()          # 实算卡：金币那句自己的括号（现在 +6）
 	if not has_per and live.has("per_now") and act["per"] in MONEY_PER:   # 实算卡：主句写现在的数，「每有 1 金币……」照留
 		var got := _per(act, {}, u, n)
@@ -218,6 +219,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if has_per:
 		var got := _per(act, live, u, n)
 		n_text = got.get("n_text", n_text)
+		per_pre = str(got.get("pre", ""))
 		if got.get("all", false) and pa.has("card_per_all"):
 			tpl = pa["card_per_all"]
 		tail = got.get("tail", "")
@@ -257,6 +259,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if text.begins_with("在下方放"):                   # 默认放在自己下方，不写
 		text = text.substr(3)
 	text = text.replace("的物品的", "物品的")
+	if per_pre != "":
+		text = per_pre + "，" + text
 	if kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
@@ -353,12 +357,26 @@ static func _more(act: Dictionary, live: Dictionary, k_text: String) -> String:
 	return "再多 %s 重量" % num
 
 
+## 按快进的秒数取几成（统筹 12-27：物品身上不说「水」）：折成每秒的实数，
+## 「每被快进 1 秒，存 8 重量」「快进过头时：每多 1 秒，放一个重 4 的方块」。被快进的按自己的格数折，别的按 1 格。
+const PER_SECOND := {"wet": "每被快进 1 秒", "spill": "每多 1 秒", "spill_own": "每多 1 秒", "waste_own": "每浪费 1 秒"}
+
+
+static func _per_second(act: Dictionary) -> Dictionary:
+	var on := str(cx.get("on", "wet"))
+	var cells := maxi(1, int(cx.get("cells", 1))) if on == "wet" else 1
+	var each := int(act["take_pct"]) * cells * 10      # 1 秒 = 格数 × 1000 滴，按 1/10 算值，再取 take_pct%（×10 留一位小数）
+	return {"n_text": frac(each, 10), "pre": str(PER_SECOND.get(on, "每被快进 1 秒")),
+		"limits": PackedStringArray(["不超过 %s 重量" % unit(int(act.get("n", 0)), "")])}
+
+
 ## 按什么算（钱、晚数、那一下……）的那一段：{n_text, tail, limits}。
 static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictionary:
 	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"}).duplicate()
-	if act["per"] == "cups":                         # 按流进、流掉的水算的：说成「流掉的水的 6%」
-		var water := str(cx.get("ev", ""))
-		per["p"] = (water if water.ends_with("水") else "流进来的水") + "的 {p}"
+	if act["per"] == "cups" and not act.has("k10") and not act.has("top"):
+		return _per_second(act)
+	if act["per"] == "cups":                         # 按快进的秒数算的：「被快进的秒数的 6%」
+		per["p"] = str(cx.get("ev", "被快进的秒数")) + "的 {p}"
 	if act["per"] == "event":                        # 「那一下」说成触发它的那样东西：「掉进水的块重量的 50%」
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
