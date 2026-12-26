@@ -49,6 +49,8 @@ static func data(n: String) -> Dictionary:
 		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
 		return v
+	if n.begins_with("edge-"):
+		return edge_sample(n)
 	if n.begins_with("way-"):
 		var v: Dictionary = data("map")
 		v.body.options[0].place = ["晒场","当中","水口","板缝","封口家"][int(n.get_slice("-",1))]
@@ -111,6 +113,18 @@ static func with_trick(data_view: Dictionary, foe: Dictionary) -> void:
 	data_view.body.foe.name = foe.who
 	data_view.body.foe.trick = foe.trick
 	data_view.body.foe.line = foe.line
+
+static func edge_sample(n: String) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
+	var result: Dictionary = data("event-long" if n == "edge-late" else "event")
+	result.body.place = "当中"
+	result.body.who = ""
+	if n in ["edge-empty","edge-late"]:
+		return result
+	var folder: String = n.get_slice("-",1)
+	result.body.who = meta.names.find_key(folder)
+	result.body.pose = n.get_slice("-",2)
+	return result
 
 static func landscape(n: String) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
