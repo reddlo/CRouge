@@ -308,6 +308,7 @@ func _retire(u: T.Unit) -> void:
 		u.done = true
 		u.rerate(rate_cap)
 		add_ev("到头", u.ref, -1, "", 0, chain, layer, null, {"why": "用完了"})
+		note_water(u)                           # 水位从此不涨（rate 0），画面照这条画
 
 
 ## 由 u 来做 c 接满时的那些事。照做的时候跳过「照做」本身。
@@ -341,7 +342,7 @@ func _my_turn(u: T.Unit, a: T.Ability) -> bool:
 		return true
 	var count: int = int(u.counts.get(a, 0)) + 1
 	u.counts[a] = count
-	return count % a.mod_a == a.mod_b
+	return count % a.mod_a == a.mod_b % a.mod_a        # [3,3] 和 [3,0] 一样：第三次
 
 
 func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
@@ -427,10 +428,10 @@ func _stopped(u: T.Unit, ev: T.Ev, lv: int) -> String:
 		return "盖着"
 	if lv > chain_max:
 		return "三层"
+	if ev.kind == T.E_START:                    # 开场不查同链：一件可以有几条开场口
+		return ""
 	if u.mark == mark_token:
 		return "同链"
-	if ev.kind == T.E_START:
-		return ""
 	var wait := react_cd * (2 if u.goo_until else 1)
 	return "两秒" if t - u.last_react < wait else ""
 

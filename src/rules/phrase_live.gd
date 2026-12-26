@@ -13,6 +13,8 @@ const PhraseT := preload("res://src/rules/phrase.gd")
 
 ## 开场就定死、不随场上变的「按什么算」
 const STATIC_PER := ["money", "nights", "losses", "delivered", "spent", "gaps", "inners"]
+## 挑哪一件随场上变的物品目标
+const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
 
 
 ## 一边阵容（契约三的样子，可以带 def、inner、凹痕开关、板材）→ 每件一张卡片的 lines 和主数。
@@ -98,7 +100,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 		for act in ab.acts:
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
-				return {"n": T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000), "tpl": "card_fall",
+				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -109,12 +111,16 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 	var static_per: bool = not act.has("per") or act["per"] in STATIC_PER
 	match kind:
 		"fall", "fall_as", "glue_fall":
-			if not static_per:
-				return {}
+			var mul := (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank
+			if not static_per:                         # 随场上变的：底数和每份加值都按倍率折好，说法照旧
+				var base := T.fdiv(int(act["n"]) * pct, 100) + (u.flat_all + u.flat_next if bonus else 0)
+				var dyn := {"n": T.fdiv(base * mul, 1000000)}
+				if act.has("k10"):
+					dyn["k10"] = T.fdiv(T.fdiv(int(act["k10"]) * pct, 100) * mul, 1000000)
+				return dyn
 			var n := b.amount(u, act, null, pct)
 			if bonus:
 				n += u.flat_all + u.flat_next
-			var mul := (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank
 			var lv := {"n": T.fdiv(n * mul, 1000000), "resolved": true}
 			if kind == "glue_fall":                    # 对面每堵一件多的那份，也按倍率折好
 				lv["kk"] = PhraseT._frac(T.fdiv(int(act.get("k10", 0)) * pct / 100 * mul, 1000000), 10)
@@ -124,6 +130,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if who.is_empty() or not who[0].c.cap:
 				return {}
 			var power := T.fdiv(mini(int(act["n"]), 100 * u.c.cap / who[0].c.cap) * pct, 100)
+			if act.get("who", "in") in DYNAMIC_WHO:     # 对象随场上变的：只写出几成力
+				return {"n": power}
 			return _copied_fall(b, u, who[0], power)
 		"open", "speed":
 			var who := b.items_of(u, act.get("who", "out" if kind == "open" else "self"))
