@@ -79,6 +79,11 @@ func run() -> void:
 	quit(1 if bad else 0)
 
 func interact_sample(page: Screen, n: String) -> int:
+	if n in ["title-start","title-dip","title-fill"]:
+		page.set("elapsed",{"title-start":0.18,"title-dip":1.56,"title-fill":3.75}[n])
+		page.queue_redraw()
+		await process_frame
+		await process_frame
 	for command: String in Samples.actions(n):
 		var id: String = command.trim_prefix("@")
 		if page.zone(id).is_empty():
@@ -116,6 +121,8 @@ func inspect_layout(n: String, page: Screen) -> int:
 			print(n," 重复或越界热区 ",z.id," ",z.rect)
 			bad += 1
 		ids[z.id] = true
+	if page.get("peek") != null and page.get("peek").visible:
+		labels.append_array(page.get("peek").audit)
 	if page.front.visible:
 		labels.append_array(page.front.audit)
 	if page.plate.visible:

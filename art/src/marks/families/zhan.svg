@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="families" data-object="zhan" data-name="粘">
 <g transform="translate(9 11.5842) rotate(0) scale(1.72277)" >
-<path fill="#181926" fill-rule="evenodd" d="M5 11L75 2L95 11L90 26L13 34Z" />
-<path fill="#594469" fill-rule="evenodd" d="M2 27L90 14L99 29L93 43L83 39L81 60Q76 73 69 56L68 35Q57 34 58 57L60 69Q65 78 89 79L101 90L82 96L15 95L0 83L14 77Q34 79 40 64L39 41Q26 35 26 55L19 63L12 58L13 44L0 40Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M48 40L52 38Q49 71 58 78L46 73Z" />
+<path fill="#181926" fill-rule="nonzero" d="M5 11L75 2L95 11L90 26L13 34Z" />
+<path fill="#594469" fill-rule="nonzero" d="M2 27L90 14L99 29L93 43L83 39L81 60Q76 73 69 56L68 35Q57 34 58 57L60 69Q65 78 89 79L101 90L82 96L15 95L0 83L14 77Q34 79 40 64L39 41Q26 35 26 55L19 63L12 58L13 44L0 40Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M48 40L52 38Q49 71 58 78L46 73Z" />
 </g>
 </svg>

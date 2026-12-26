@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="ganban" data-name="叹口气">
+<g transform="translate(11.4623 13.309) rotate(0) scale(1.64151)" >
+<g transform="translate(50 50) rotate(4) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 7L102 12L99 32L86 36L96 37L102 75L91 92L18 85L0 73L7 45Z" />
+<path fill="#594469" fill-rule="nonzero" d="M2 85L23 79L98 85L96 94L8 97Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M28 84L81 88L63 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 37L5 13L14 14Z" />
+<g transform="translate(11.4196 17.1859) rotate(0) scale(0.613065)" >
+<g transform="translate(31 72) rotate(0) scale(0.67)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 55L92 53L85 70L57 78L25 74Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 44L22 35Q44 11 81 33L98 39L96 59L83 65L71 64L62 70L27 68L12 59L3 59Z" />
+<path fill="#181926" fill-rule="nonzero" d="M13 46L26 42Q47 23 74 40L88 46L84 55L71 54L56 61L30 59L23 51L13 52Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M25 54Q11 10 56 27Q88 38 83 6L96 9Q102 59 58 44L43 38Q29 36 38 51Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M42 13L48 3L70 6L72 21Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M58 64L98 51L90 69L50 76Z" />
+</g>
+<g transform="translate(72.5 52.5) rotate(0) scale(0.23)" >
+<g transform="translate(50.9091 27.2727) rotate(0) scale(0.606061)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M-48 -45L45 -39L27 6L2 120L-33 20Z" />
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

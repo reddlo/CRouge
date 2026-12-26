@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="families" data-object="shao" data-name="捎">
 <g transform="translate(12.4118 5.16176) rotate(0) scale(1.70588)" >
-<path fill="#181926" fill-rule="evenodd" d="M1 14Q55 0 98 30L95 41Q47 22 0 29Z" />
-<path fill="#181926" fill-rule="evenodd" d="M16 24L22 25L18 60L8 62ZM35 22L42 24L49 62L41 63ZM76 28L82 28L79 58L70 58Z" />
-<path fill="#181926" fill-rule="evenodd" d="M3 52L51 47L57 85L47 97L7 94L-2 75Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M6 61L47 56L45 65L9 71Z" />
-<path fill="#594469" fill-rule="evenodd" d="M64 51L95 52L100 74L89 83L71 81L62 68Z" />
+<path fill="#181926" fill-rule="nonzero" d="M1 14Q55 0 98 30L95 41Q47 22 0 29Z" />
+<path fill="#181926" fill-rule="nonzero" d="M16 24L22 25L18 60L8 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M35 22L42 24L49 62L41 63Z" />
+<path fill="#181926" fill-rule="nonzero" d="M76 28L82 28L79 58L70 58Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 52L51 47L57 85L47 97L7 94L-2 75Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 61L47 56L45 65L9 71Z" />
+<path fill="#594469" fill-rule="nonzero" d="M64 51L95 52L100 74L89 83L71 81L62 68Z" />
 </g>
 </svg>

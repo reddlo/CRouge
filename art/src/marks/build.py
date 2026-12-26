@@ -105,15 +105,25 @@ def review_art(group, pics, target, update, preview):
     print(group, "盲认顺序", *shuffled)
     target.parent.mkdir(exist_ok=True, parents=True)
     compare_or_save(target, compose(group, small, small), update)
+    compare_ink(group, small, preview)
+    if group == "planks":
+        # 连主图也单独比较，防止同一图只换了木纹、切角或动作就过关。
+        from mark_planks import ENGRAVINGS
+        bare = {key: gray(raster(stamp(group, key, name, symbol)))
+                for key, (name, symbol, _) in ENGRAVINGS.items()}
+        compare_ink("去掉木底和动作的主刻口", bare, preview)
+
+
+def compare_ink(group, small, preview):
     dark = {k: pic.point(lambda n: 255 if n < 157 else 0) for k, pic in small.items()}
-    # 以纸白为底，只比较去色后真正看得见的墨形，水色单独靠外缘辨认。
-    comparisons = [(check.iou(dark[a], dark[b]), a, b) for a, b in itertools.combinations(dark, 2)]
-    for ratio, a, b in sorted(comparisons, reverse=True)[:4]:
+    pairs = [(check.iou(dark[a], dark[b]), a, b) for a, b in itertools.combinations(dark, 2)]
+    for ratio, a, b in sorted(pairs, reverse=True)[:4]:
         print(f"{group} 48 px 墨形交并比 {ratio:.3f} {a}/{b}")
-    if any(check.area(pic) < 132 for pic in dark.values()):
-        raise ValueError(f"{group} 有印记在灰度下太薄")
-    if max(comparisons)[0] > .85 and not preview:
-        raise ValueError(f"{group} 同类图标过似 {max(comparisons)}")
+    for key, pic in dark.items():
+        if check.area(pic) < 132:
+            raise ValueError(f"{group}/{key} 在灰度下太薄")
+    if max(pairs)[0] > .85 and not preview:
+        raise ValueError(f"{group} 同类图标过似 {max(pairs)}")
 
 
 def compare_or_save(path, content, update):
@@ -157,7 +167,7 @@ def metadata(group, table, update):
     data = {"size": [192, 192], "order": [r["id"] for r in table],
             "names": {r["name"]: r["id"] for r in table}, "items": {}}
     for row in table:
-        entry = {k: row[k] for k in ("name", "slot", "home", "n") if k in row}
+        entry = {k: row[k] for k in ("name", "slot", "home", "n", "clause") if k in row}
         entry["file"] = row["id"] + ".png"
         data["items"][row["id"]] = entry
     if group == "states":

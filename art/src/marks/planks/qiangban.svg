@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="qiangban" data-name="迎面墙">
+<g transform="translate(12.8289 8.36186) rotate(0) scale(1.70171)" >
+<g transform="translate(50 50) rotate(-2) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M-1 13L17 10L25 5L97 8L94 37L86 42L100 46L97 80L87 89L8 94L2 80L6 69Z" />
+<path fill="#594469" fill-rule="nonzero" d="M6 79L45 85L94 77L97 86L42 97L9 93Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 18L25 13L17 18Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M16 84L41 90L33 93Z" />
+<g transform="translate(9.88384 14.5758) rotate(0) scale(0.616162)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M64 3L94 8L100 92L66 99Z" />
+<path fill="#181926" fill-rule="nonzero" d="M63 28L99 25L98 35L65 39Z" />
+<path fill="#181926" fill-rule="nonzero" d="M65 64L96 60L98 67L66 73Z" />
+<g transform="translate(35 62) rotate(0) scale(0.51)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M1 17L27 19L20 29L1 28Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M41 17L57 5L58 36Z" />
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,516 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "order": [
+    "kanban",
+    "dingjiaoban",
+    "pingban",
+    "qiyanban",
+    "jinban",
+    "poban",
+    "fanban",
+    "baofupi",
+    "zhenban",
+    "jianban",
+    "shuanban",
+    "caoban",
+    "xianban",
+    "tanban",
+    "buban",
+    "shiban",
+    "langban",
+    "zhuangban",
+    "niuban",
+    "qingban",
+    "taiban",
+    "tiaoban",
+    "xiangban",
+    "chuiban",
+    "poqiban",
+    "chaoban",
+    "yaban",
+    "kaimenban",
+    "jieshuiban",
+    "yicaoban",
+    "dingban",
+    "hupiban",
+    "chengban",
+    "xiepoban",
+    "shouban",
+    "luoban",
+    "dangban",
+    "zhuaban",
+    "songban",
+    "liuban",
+    "guaban",
+    "dunban",
+    "youban",
+    "ganban",
+    "chenban",
+    "huichaoban",
+    "fengban",
+    "zhenyuban",
+    "diaoban",
+    "tuoban",
+    "kongban",
+    "qiaoban",
+    "xiehuban",
+    "jiban",
+    "lunban",
+    "weiban",
+    "fanpuban",
+    "jiaodiban",
+    "chouban",
+    "mianban",
+    "gaiban",
+    "qiaoqiban",
+    "gangban",
+    "sheban",
+    "zhanban",
+    "zaban",
+    "liegeban",
+    "qiangban",
+    "bianban",
+    "tuban",
+    "youniban",
+    "dingtouban",
+    "ganzhaban",
+    "louqiban",
+    "zuban",
+    "fenban",
+    "hanban",
+    "pingdiban",
+    "ruanban",
+    "shuaban",
+    "geban",
+    "xianyuban",
+    "caban",
+    "tuoshuiban"
+  ],
+  "names": {
+    "头重脚轻": "kanban",
+    "绊子钉": "dingjiaoban",
+    "铁板一块": "pingban",
+    "按下葫芦": "qiyanban",
+    "跟水走": "jinban",
+    "拖后腿": "poban",
+    "翻烧饼": "fanban",
+    "包袱皮": "baofupi",
+    "拍桌子": "zhenban",
+    "扑通一声": "jianban",
+    "上闩": "shuanban",
+    "旧车辙": "caoban",
+    "陷坑": "xianban",
+    "弹弓": "tanban",
+    "找零": "buban",
+    "吃一堑": "shiban",
+    "回头浪": "langban",
+    "搬石砸脚": "zhuangban",
+    "晾坯架": "niuban",
+    "伸懒腰": "qingban",
+    "跷跷板": "taiban",
+    "不服气": "tiaoban",
+    "板上钉钉": "xiangban",
+    "当头一棒": "chuiban",
+    "一漏全漏": "poqiban",
+    "胀住的门": "chaoban",
+    "擀面杖": "yaban",
+    "起床气": "kaimenban",
+    "肥水不外流": "jieshuiban",
+    "馋醒了": "yicaoban",
+    "落地生根": "dingban",
+    "裹层面糊": "hupiban",
+    "偷梁换柱": "chengban",
+    "滑梯": "xiepoban",
+    "抱团": "shouban",
+    "鹅卵石": "luoban",
+    "顺水推舟": "dangban",
+    "来了就别走": "zhuaban",
+    "车过墙裂": "songban",
+    "往回扒拉": "liuban",
+    "刮锅底": "guaban",
+    "打夯号子": "dunban",
+    "抹油溜": "youban",
+    "叹口气": "ganban",
+    "贪嘴缝": "chenban",
+    "受潮的糖球": "huichaoban",
+    "锯短一截": "fengban",
+    "趁热打铁": "zhenyuban",
+    "堵缝草": "diaoban",
+    "开闸木": "tuoban",
+    "冒浆缝": "kongban",
+    "鸡毛掸子": "qiaoban",
+    "揭锅气": "xiehuban",
+    "挤被窝": "jiban",
+    "跟屁虫": "lunban",
+    "亡羊补牢": "weiban",
+    "臭鸡蛋": "fanpuban",
+    "塞轮石": "jiaodiban",
+    "先放我这儿": "chouban",
+    "糊口泥": "mianban",
+    "扣帽子": "gaiban",
+    "掀被子": "qiaoqiban",
+    "续一截": "gangban",
+    "我记着呢": "sheban",
+    "粘泥坑": "zhanban",
+    "树大招风": "zaban",
+    "磕西瓜": "liegeban",
+    "迎面墙": "qiangban",
+    "最后一道坎": "bianban",
+    "吓蹲了": "tuban",
+    "和稀泥": "youniban",
+    "顶牛": "dingtouban",
+    "瘪坐垫": "ganzhaban",
+    "泄了气": "louqiban",
+    "死胡同": "zuban",
+    "两清": "fenban",
+    "立规矩": "hanban",
+    "坐得住": "pingdiban",
+    "烂泥塘": "ruanban",
+    "搓汤圆": "shuaban",
+    "送客": "geban",
+    "冒泡沟": "xianyuban",
+    "抹布头": "caban",
+    "吸饱的草席": "tuoshuiban"
+  },
+  "items": {
+    "kanban": {
+      "name": "头重脚轻",
+      "file": "kanban.png"
+    },
+    "dingjiaoban": {
+      "name": "绊子钉",
+      "file": "dingjiaoban.png"
+    },
+    "pingban": {
+      "name": "铁板一块",
+      "file": "pingban.png"
+    },
+    "qiyanban": {
+      "name": "按下葫芦",
+      "file": "qiyanban.png"
+    },
+    "jinban": {
+      "name": "跟水走",
+      "file": "jinban.png"
+    },
+    "poban": {
+      "name": "拖后腿",
+      "file": "poban.png"
+    },
+    "fanban": {
+      "name": "翻烧饼",
+      "file": "fanban.png"
+    },
+    "baofupi": {
+      "name": "包袱皮",
+      "file": "baofupi.png"
+    },
+    "zhenban": {
+      "name": "拍桌子",
+      "file": "zhenban.png"
+    },
+    "jianban": {
+      "name": "扑通一声",
+      "file": "jianban.png"
+    },
+    "shuanban": {
+      "name": "上闩",
+      "file": "shuanban.png"
+    },
+    "caoban": {
+      "name": "旧车辙",
+      "file": "caoban.png"
+    },
+    "xianban": {
+      "name": "陷坑",
+      "file": "xianban.png"
+    },
+    "tanban": {
+      "name": "弹弓",
+      "file": "tanban.png"
+    },
+    "buban": {
+      "name": "找零",
+      "file": "buban.png"
+    },
+    "shiban": {
+      "name": "吃一堑",
+      "file": "shiban.png"
+    },
+    "langban": {
+      "name": "回头浪",
+      "file": "langban.png"
+    },
+    "zhuangban": {
+      "name": "搬石砸脚",
+      "file": "zhuangban.png"
+    },
+    "niuban": {
+      "name": "晾坯架",
+      "file": "niuban.png"
+    },
+    "qingban": {
+      "name": "伸懒腰",
+      "file": "qingban.png"
+    },
+    "taiban": {
+      "name": "跷跷板",
+      "file": "taiban.png"
+    },
+    "tiaoban": {
+      "name": "不服气",
+      "file": "tiaoban.png"
+    },
+    "xiangban": {
+      "name": "板上钉钉",
+      "file": "xiangban.png"
+    },
+    "chuiban": {
+      "name": "当头一棒",
+      "file": "chuiban.png"
+    },
+    "poqiban": {
+      "name": "一漏全漏",
+      "file": "poqiban.png"
+    },
+    "chaoban": {
+      "name": "胀住的门",
+      "file": "chaoban.png"
+    },
+    "yaban": {
+      "name": "擀面杖",
+      "file": "yaban.png"
+    },
+    "kaimenban": {
+      "name": "起床气",
+      "file": "kaimenban.png"
+    },
+    "jieshuiban": {
+      "name": "肥水不外流",
+      "file": "jieshuiban.png"
+    },
+    "yicaoban": {
+      "name": "馋醒了",
+      "file": "yicaoban.png"
+    },
+    "dingban": {
+      "name": "落地生根",
+      "file": "dingban.png"
+    },
+    "hupiban": {
+      "name": "裹层面糊",
+      "file": "hupiban.png"
+    },
+    "chengban": {
+      "name": "偷梁换柱",
+      "file": "chengban.png"
+    },
+    "xiepoban": {
+      "name": "滑梯",
+      "file": "xiepoban.png"
+    },
+    "shouban": {
+      "name": "抱团",
+      "file": "shouban.png"
+    },
+    "luoban": {
+      "name": "鹅卵石",
+      "file": "luoban.png"
+    },
+    "dangban": {
+      "name": "顺水推舟",
+      "file": "dangban.png"
+    },
+    "zhuaban": {
+      "name": "来了就别走",
+      "file": "zhuaban.png"
+    },
+    "songban": {
+      "name": "车过墙裂",
+      "file": "songban.png"
+    },
+    "liuban": {
+      "name": "往回扒拉",
+      "file": "liuban.png"
+    },
+    "guaban": {
+      "name": "刮锅底",
+      "file": "guaban.png"
+    },
+    "dunban": {
+      "name": "打夯号子",
+      "file": "dunban.png"
+    },
+    "youban": {
+      "name": "抹油溜",
+      "file": "youban.png"
+    },
+    "ganban": {
+      "name": "叹口气",
+      "file": "ganban.png"
+    },
+    "chenban": {
+      "name": "贪嘴缝",
+      "file": "chenban.png"
+    },
+    "huichaoban": {
+      "name": "受潮的糖球",
+      "file": "huichaoban.png"
+    },
+    "fengban": {
+      "name": "锯短一截",
+      "file": "fengban.png"
+    },
+    "zhenyuban": {
+      "name": "趁热打铁",
+      "file": "zhenyuban.png"
+    },
+    "diaoban": {
+      "name": "堵缝草",
+      "file": "diaoban.png"
+    },
+    "tuoban": {
+      "name": "开闸木",
+      "file": "tuoban.png"
+    },
+    "kongban": {
+      "name": "冒浆缝",
+      "file": "kongban.png"
+    },
+    "qiaoban": {
+      "name": "鸡毛掸子",
+      "file": "qiaoban.png"
+    },
+    "xiehuban": {
+      "name": "揭锅气",
+      "file": "xiehuban.png"
+    },
+    "jiban": {
+      "name": "挤被窝",
+      "file": "jiban.png"
+    },
+    "lunban": {
+      "name": "跟屁虫",
+      "file": "lunban.png"
+    },
+    "weiban": {
+      "name": "亡羊补牢",
+      "file": "weiban.png"
+    },
+    "fanpuban": {
+      "name": "臭鸡蛋",
+      "file": "fanpuban.png"
+    },
+    "jiaodiban": {
+      "name": "塞轮石",
+      "file": "jiaodiban.png"
+    },
+    "chouban": {
+      "name": "先放我这儿",
+      "file": "chouban.png"
+    },
+    "mianban": {
+      "name": "糊口泥",
+      "file": "mianban.png"
+    },
+    "gaiban": {
+      "name": "扣帽子",
+      "file": "gaiban.png"
+    },
+    "qiaoqiban": {
+      "name": "掀被子",
+      "file": "qiaoqiban.png"
+    },
+    "gangban": {
+      "name": "续一截",
+      "file": "gangban.png"
+    },
+    "sheban": {
+      "name": "我记着呢",
+      "file": "sheban.png"
+    },
+    "zhanban": {
+      "name": "粘泥坑",
+      "file": "zhanban.png"
+    },
+    "zaban": {
+      "name": "树大招风",
+      "file": "zaban.png"
+    },
+    "liegeban": {
+      "name": "磕西瓜",
+      "file": "liegeban.png"
+    },
+    "qiangban": {
+      "name": "迎面墙",
+      "file": "qiangban.png"
+    },
+    "bianban": {
+      "name": "最后一道坎",
+      "file": "bianban.png"
+    },
+    "tuban": {
+      "name": "吓蹲了",
+      "file": "tuban.png"
+    },
+    "youniban": {
+      "name": "和稀泥",
+      "file": "youniban.png"
+    },
+    "dingtouban": {
+      "name": "顶牛",
+      "file": "dingtouban.png"
+    },
+    "ganzhaban": {
+      "name": "瘪坐垫",
+      "file": "ganzhaban.png"
+    },
+    "louqiban": {
+      "name": "泄了气",
+      "file": "louqiban.png"
+    },
+    "zuban": {
+      "name": "死胡同",
+      "file": "zuban.png"
+    },
+    "fenban": {
+      "name": "两清",
+      "file": "fenban.png"
+    },
+    "hanban": {
+      "name": "立规矩",
+      "file": "hanban.png"
+    },
+    "pingdiban": {
+      "name": "坐得住",
+      "file": "pingdiban.png"
+    },
+    "ruanban": {
+      "name": "烂泥塘",
+      "file": "ruanban.png"
+    },
+    "shuaban": {
+      "name": "搓汤圆",
+      "file": "shuaban.png"
+    },
+    "geban": {
+      "name": "送客",
+      "file": "geban.png"
+    },
+    "xianyuban": {
+      "name": "冒泡沟",
+      "file": "xianyuban.png"
+    },
+    "caban": {
+      "name": "抹布头",
+      "file": "caban.png"
+    },
+    "tuoshuiban": {
+      "name": "吸饱的草席",
+      "file": "tuoshuiban.png"
+    }
+  }
+}

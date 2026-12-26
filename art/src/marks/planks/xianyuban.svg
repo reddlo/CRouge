@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="xianyuban" data-name="冒泡沟">
+<g transform="translate(8.57664 11.5401) rotate(0) scale(1.69343)" >
+<g transform="translate(50 50) rotate(-3) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 9L78 5L98 16L95 42L83 44L97 51L101 87L66 93L4 91L-1 76L9 75L1 67Z" />
+<path fill="#594469" fill-rule="nonzero" d="M2 79L55 81L99 80L96 91L45 96L8 93Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 86L52 88L29 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M63 87L91 83L76 89Z" />
+<g transform="translate(10.5 16.2475) rotate(0) scale(0.598039)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 51L21 55L30 72L74 78L91 49L102 55L92 97L8 96Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M30 22Q33 -5 59 6Q80 26 56 41Q31 45 30 22ZM41 22Q41 12 51 13Q60 14 59 23Q58 32 50 32Q41 32 41 22Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 23Q20 13 27 30Q25 48 6 40Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M67 42Q94 22 91 49Q83 67 69 58Z" />
+</g>
+<g transform="translate(73.5 53.605) rotate(0) scale(0.21)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73L7 65L21 63Q32 62 31 39L23 35L18 51L10 53L6 44L9 28L17 19L41 16L53 24Q62 48 77 51L91 55L100 71L95 79L67 78L47 83L15 81Z" />
+<path fill="#181926" fill-rule="nonzero" d="M39 32Q52 46 46 61L29 69L37 55Z" />
+<path fill="#181926" fill-rule="nonzero" d="M53 50L72 66L55 67Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

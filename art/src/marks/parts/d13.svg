@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d13" data-name="压秤">
+<g transform="translate(9.21696 12.9052) rotate(0) scale(1.73566)" >
+<g transform="translate(48 20) rotate(0) scale(0.51)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(48.5876 77.6836) rotate(0) scale(0.564972)" >
+<path fill="#181926" fill-rule="evenodd" d="M-84 27L-86 -68L-55 -105L2 -126L70 -102L91 -53L79 28ZM-40 -26L-33 -65L5 -77L42 -55L41 -19L10 -7L-23 -9Z" />
+</g>
+</g>
+</g>
+<path fill="#181926" fill-rule="nonzero" d="M28 31L71 29L99 81L84 95L8 98L1 80Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M27 50L58 48L56 40L76 53L57 66L57 58L22 60Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M80 71L44 72L42 65L22 78L44 89L45 82L84 80Z" />
+</g>
+</svg>

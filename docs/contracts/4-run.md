@@ -95,7 +95,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 | `rack` 的 `foe.trick` | 一句话，没有就空字符串 | 来自 `data/foes` 的 `trick`，是玩家要不要重摆架子的依据 |
 | `top.money_pressure` | 整数 | 没花的钱今晚开场压多少，已含 20 块封顶 |
 | `top.arms` | `[1,2,3]` | 三段的倍数，有零件或弯法改了就跟着变 |
-| `quests` | `[{id,uid,name,from,want,gain,nights_left,ready}]` | 托付：谁托的、要什么、给什么、还剩几晚、现在能不能交 |
+| `quests` | `[{id,uid,name,from,want,gain,text,nights_left,ready}]` | 托付：谁托的、要什么、给什么、还剩几晚、现在能不能交；`text` 是「放在肚里会怎样」，从托付表原文带出 |
 
 预览是第三个纯函数，`act` 之前问一声，不改状态：
 

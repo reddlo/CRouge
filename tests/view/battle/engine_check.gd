@@ -19,7 +19,8 @@ func _run() -> void:
 		var rec := Fixtures.battle(path.get_basename())
 		rec.opts.log = true
 		var options: Dictionary = rec.opts.duplicate()
-		options["catalog"] = Linked.table_for(rec,catalog)
+		# 用生产表入口同时读取 data/tune.json，不能拿原始物品数去对有校准的样本。
+		options["catalog"] = Linked.Book.default_catalog()
 		var run := Linked.Rules.run(rec.me,rec.foe,options)
 		assert(not run.has("error"),path)
 		if run.winner != rec.result.winner or run.reason != rec.result.reason or run.ticks != rec.result.ticks:
@@ -79,10 +80,12 @@ func _first() -> void:
 		var key := "0:%d" % int(share.cell)
 		var fact: Dictionary = after.analysis.stats[key]
 		assert(share.n == fact.n and share.rings == fact.rings and share.idle == fact.idle)
-		assert(share.idlest == (after.analysis.quiet[0] == key))
-	for j: int in b.result.turns.size():
+	var points := Replay.LogReadT.turning_points(b.log,3)
+	assert(after.analysis.turns.size()==points.size())
+	for j: int in points.size():
 		var marker: Dictionary = after.analysis.turns[j]
-		assert(marker.t == b.result.turns[j].t and marker.word == b.result.turns[j].text)
+		assert(marker.t == points[j].t and marker.before == points[j].from and marker.d == points[j].to)
+		assert(b.log[marker.i].s == points[j].who)
 		after.jump_to(marker.i)
 		assert(after.preview.frame.tick == marker.t)
 		after._close_preview()

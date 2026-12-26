@@ -17,6 +17,8 @@ func run() -> void:
 		await journey()
 		await organize()
 		await services()
+		await previews()
+		await hover_comparisons()
 		await menus()
 		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
 	await drags()
@@ -26,6 +28,8 @@ func run() -> void:
 	await read_card()
 	await hidden_services()
 	await dialogue()
+	await first_day()
+	await landings()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -91,7 +95,8 @@ func route(n: String, ids: Array, expected: Dictionary) -> void:
 	finish(n,original,expected)
 
 func journey() -> void:
-	await route("title-first",[],{"do":"new","tutorial":true})
+	await route("title-first",[],{})
+	await route("title-first",["new"],{"do":"new","tutorial":true})
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
@@ -144,6 +149,43 @@ func organize() -> void:
 	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
 	await route("nest",["own1","own3","exchange"],{"do":"move","uid":1,"cell":3})
+
+func previews() -> void:
+	await route("diff-swap",["service","swap","mouth","install","reselect","bottom","install","accept"],
+		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
+	await route("diff-lining",["spares","spare_prev","accept"],{"do":"swap_part","uid":11,"slot":"lining","loose":2})
+	await route("diff-merge",["own21","own22","dent2","merge"],{"do":"merge","a":21,"b":22,"dents":["jian","daiqi"]})
+	await route("diff-nest",["own1","own3","change_next","change_prev","nest"],{"do":"nest","uid":1,"into":3})
+	var original: Dictionary = await load_sample("diff-skip")
+	await press("own1")
+	await press("own3")
+	check(screen.zone("nest").is_empty(),"预览拒绝后还允许提交")
+	await press("back")
+	finish("预览拒绝",original,{})
+	original = await load_sample("actual")
+	check(screen.zone("own1").card.n == 137,"我的物品未取实时数")
+	check(screen.zone("foe0").card.n == 126,"对面物品未取实时数")
+	finish("实数卡",original,{})
+
+func hover_comparisons() -> void:
+	for id: String in ["diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale"]:
+		var original: Dictionary = await load_sample(id)
+		for step: String in Samples.actions(id):
+			if step.begins_with("@"):
+				focus(step.trim_prefix("@"))
+				await frame()
+			else:
+				await press(step)
+		var note: Variant = screen.get("peek")
+		check(note != null and note.visible,id+" 悬停无变化卡")
+		if note != null:
+			check(note.columns.size() == 2 and note.captions.size() == 2,id+" 只显示了一张卡")
+			check((id == "diff-good-full") == (note.reason != ""),id+" 阻止原因错误")
+			var count: int = screen.get("changes").results.size()
+			screen.queue_redraw()
+			await frame()
+			check(screen.get("changes").results.size() == count,id+" 重绘多查了动作")
+		finish("悬停 "+id,original,{})
 
 func services() -> void:
 	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})
@@ -328,6 +370,34 @@ func hidden_services() -> void:
 	original = await load_sample("handle-no-rank")
 	check(screen.zone("higher").is_empty() and screen.zone("lower").is_empty(),"没给难度仍能调阶")
 	finish("难度未开",original,{})
+
+func landings() -> void:
+	var original: Dictionary = await load_sample("leverage")
+	mouse = true
+	await press("good4")
+	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
+		focus(sample[0])
+		await frame()
+		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
+	await press("put_back")
+	await press("good0")
+	focus("cell3")
+	await frame()
+	check(screen.get("rack").lit == [2],"三格物品应当按挂点所在段亮")
+	finish("架子落段",original,{})
+
+func first_day() -> void:
+	var data: Dictionary = await load_sample("title-first")
+	screen.motion = 2
+	screen.show_view(data)
+	await frame()
+	var start: float = float(screen.get("elapsed"))
+	for _step: int in 303:
+		await process_frame
+	check(start < 0.5 and float(screen.get("elapsed")) > 4.8,"开局演示没有走到舀满")
+	check(actions.is_empty(),"代替玩家点了开局")
+	screen.key(KEY_ENTER)
+	finish("开局演示",data,{"do":"new","tutorial":true})
 
 func dialogue() -> void:
 	for pace: int in [0,1,2]:

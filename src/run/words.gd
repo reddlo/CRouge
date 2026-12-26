@@ -126,6 +126,10 @@ static func fill_text(t: String, n: Variant = null) -> String:
 
 ## 板材说明里的数：按当天的档、6 秒一格的物品算第一条效果的第一个动作。
 static func plank_text(s: Dictionary, id: String) -> String:
+	return SysText.plank_text(id, int(s.get("day", 1)))
+
+
+static func _old_plank_text(s: Dictionary, id: String) -> String:
 	var row: Dictionary = SysData.db().get("planks", {}).get(id, {})
 	var t := str(row.get("text", ""))
 	if not t.contains("{"):

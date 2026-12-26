@@ -47,6 +47,8 @@ func activate(z: Dictionary) -> void:
 			scrap_card = rack.owners[donor]
 		"return":
 			back()
+		"reselect":
+			slot_name = ""
 		"install":
 			show_error("拿起要换的口或底，再放在这里")
 		"spares":
@@ -97,6 +99,7 @@ func drop(z: Dictionary) -> void:
 
 func paint_front() -> void:
 	if overlay == "swap" and not held.is_empty():
+		hover_slot()
 		var r: Rect2 = zone("install").rect
 		draw_rect(r.grow(-6),LIVE,false,10)
 		var p: Vector2 = r.get_center() if keyboard else pointer
@@ -106,6 +109,19 @@ func paint_front() -> void:
 		_accent = main_id
 	else:
 		super.paint_front()
+		if overlay == "swap":
+			hover_slot()
+
+func hover_slot() -> void:
+	if peek != null:
+		peek.hide()
+	if not changes.query.is_valid() or slot_name != "" or not loose.is_empty() or rack.owners.size() < 2:
+		return
+	var slot: String = held.get("action",{}).get("slot",focus_id)
+	if slot in ["mouth","bottom"]:
+		var host: Dictionary = rack.owners[recipient]
+		var action := {"do":"swap_part","uid":int(host.uid),"slot":slot,"from":int(rack.owners[donor].uid)}
+		show_changes(action,host,true)
 
 func paint_overlay() -> void:
 	if overlay in ["swap","unflaw","scrap"]:
@@ -161,6 +177,9 @@ func workbench() -> void:
 		action.loose = int(loose.get("i",spare_index))
 		if slot_name == "lining":
 			price = int(service("lining").get("price",0))
+	if slot_name != "" and changes.query.is_valid():
+		compare_swap(a,b,action,price)
+		return
 	var sample: Dictionary = preview_swap(action)
 	draw_parts(a,sample.get("card",b))
 	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
@@ -185,6 +204,25 @@ func workbench() -> void:
 	button("accept",Rect2(1033,887,758,108),label,action,true,why,38)
 	if loose.is_empty():
 		words(Rect2(129,883,743,111),"也可以点一下拿起，再点一下装上。",28,PLUM)
+
+func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) -> void:
+	var result: Dictionary = changes.request(action)
+	changes.select(result,b,action)
+	changes.paint(self,b,rack.owners,323)
+	var why: String = "" if result.get("ok",false) else str(result.get("error","没有换后说明"))
+	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
+	if not result.get("drops",[]).is_empty():
+		note += "　换下"+"、".join(result.drops)
+	if result.has("money") and int(result.money) != int(top.money):
+		note += "　还剩 %d 块" % result.money
+	words(Rect2(134,773,1650,92),note if why == "" else why,29,PLUM,false,1,2)
+	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 块" % price if price > 0 else "")
+	if why == "":
+		button("accept",Rect2(1033,887,758,108),label,action,true,"",38)
+	if loose.is_empty():
+		button("reselect",Rect2(126,887,735,108),"再挑一处",{},why != "")
+	else:
+		button("return",Rect2(126,887,735,108),"再看看",{},why != "")
 
 func cross_section(card: Dictionary, area: Rect2) -> void:
 	if common.place(card,area,false,layer,"card") == null:

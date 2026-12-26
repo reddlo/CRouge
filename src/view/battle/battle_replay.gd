@@ -2,11 +2,16 @@ class_name BattleReplay
 extends RefCounted
 ## 仅还原日志。每层保留最初落下的事件编号，移动、拆分、换形都不得抹掉来历。
 
+const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
+const Live := preload("res://src/rules/phrase_live.gd")
+const PhraseT := preload("res://src/rules/phrase.gd")
+const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
 var score := Score.new()
 var cards: Dictionary = {}
+var names: Dictionary = {}
 var planks: Dictionary = {}
 var wood_by_segment: Dictionary = {}
 var sides: Array[Dictionary] = []
@@ -42,7 +47,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	state = {"weights":{}, "piles":{}, "pins":{}, "water":{}, "mouths":{}, "mods":{}, "belly":{},
 		"rings":{}, "arms":{}, "pressure":[0,0], "diff":0, "line":start_line, "pose":0, "wet":-1,
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
-		"rise":0, "shift":0, "why":"", "last":{}}
+		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0]}
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
 	for i: int in score.events.size():
@@ -65,61 +70,107 @@ func _set_cards(catalog: Variant) -> void:
 	cards.clear()
 	planks.clear()
 	wood_by_segment.clear()
+	names = LogReadT.names_of(score.events,options.get("catalog"))
 	var table: Dictionary = {}
 	if catalog is Dictionary:
 		table = catalog
 	elif catalog is Array:
 		for entry: Dictionary in catalog:
-			if entry.has("cell") and int(entry.cell) > 0:
+			if int(entry.get("cell",0)) > 0:
 				table["%d:%d" % [int(entry.get("side",0)),int(entry.cell)]] = entry
 			else:
 				table[entry.id] = entry
 	var placed := {}
+	var values := {}
 	for side: int in 2:
-		for item: Dictionary in sides[side].get("items", []):
-			placed["%d:%d" % [side, int(item.cell)]] = item
-		var boards: Array = sides[side].get("planks",[])
-		for i: int in boards.size():
-			placed["%d:板%d" % [side,i+1]] = boards[i]
+		_collect(side,placed,values)
 	for e: Dictionary in score.events:
-		if e.k != "开场":
+		if e.k != "开场" or not names.has(e.s):
 			continue
-		var unit: Dictionary = placed.get(e.s, {})
-		var template: Dictionary = table.get(e.o, {})
-		if unit.get("def") is Dictionary:
-			template = unit.def
+		var unit: Dictionary = placed.get(e.s,{})
+		var actor: Dictionary = names[e.s]
+		var template: Dictionary = unit.def if unit.get("def") is Dictionary else table.get(actor.id,{})
 		var card := template.duplicate(true)
 		if table.has(e.s):
 			card.merge(table[e.s],true)
-		if not int(e.x.cells):
-			_set_plank(e,unit,card)
-			continue
-		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
-			if unit.has(key):
-				card[key] = unit[key]
-		if unit.get("belly") is Dictionary:
-			card.belly = unit.belly
-		if unit.get("inner") is Dictionary:
-			var inner: Dictionary = unit.inner.duplicate(true)
-			inner["kind"] = "套"
-			inner["name"] = table.get(inner.id, {}).get("name", inner.get("name", inner.id))
-			card.belly = inner
-		card.merge({"id":e.o, "tier":int(e.n), "cell":int(str(e.s).get_slice(":",1)),
-			"cells":int(e.x.cells), "side":int(str(e.s).get_slice(":",0))}, true)
-		card["name"] = str(card.get("name", e.o))
-		cards[e.s] = card
+		if actor.name == actor.id:
+			actor.name = str(card.get("name",unit.get("name",actor.id)))
+		if actor.plank:
+			_set_plank(e.s,actor,unit,card,values.get(e.s,{}))
+		else:
+			_set_item(e,actor,unit,card,table,values.get(e.s,{}))
 
-func _set_plank(e: Dictionary, unit: Dictionary, card: Dictionary) -> void:
-	var board_key := "%s/%d" % [e.s[0],int(e.x.seg)]
+func _collect(side: int, placed: Dictionary, values: Dictionary) -> void:
+	var line := sides[side]
+	for unit: Dictionary in line.get("items",[]):
+		placed["%d:%d" % [side,int(unit.cell)]] = unit
+	var boards: Array = line.get("planks",[])
+	for i: int in boards.size():
+		placed["%d:板%d" % [side,i+1]] = boards[i]
+	var k := 0
+	for live: Dictionary in Live.side_cards(line,options.get("catalog")):
+		if live.has("error"):
+			return  # 旧回放可能依赖已经下架的物品，仍能按原卡和日志画。
+		if live.plank:
+			k += 1
+			values["%d:板%d" % [side,k]] = live
+		else:
+			values["%d:%d" % [side,int(live.cell)]] = live
+
+func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Dictionary,
+		table: Dictionary, live: Dictionary) -> void:
+	for key: String in ["uid","secs","dents","patched","lines","flavor","star"]:
+		if unit.has(key):
+			card[key] = unit[key]
+	if unit.get("belly") is Dictionary:
+		card.belly = unit.belly
+	if unit.get("inner") is Dictionary:
+		var inner: Dictionary = unit.inner.duplicate(true)
+		inner["kind"] = "套"
+		inner["name"] = table.get(inner.id, {}).get("name", inner.get("name", inner.id))
+		card.belly = inner
+	var cell := int(unit.get("cell",card.get("cell",1)))
+	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
+		"cells":int(actor.cells), "side":int(actor.side)}, true)
+	if live:
+		var original := PhraseT.item_lines(actor.id,int(e.n)) if not options.has("catalog") else []
+		card["original_lines"] = original if original else card.get("lines",[])
+		card["lines"] = live.lines
+		card["n"] = int(live.n)
+	cards[e.s] = card
+
+func _set_plank(ref: String, actor: Dictionary, unit: Dictionary, card: Dictionary, live: Dictionary) -> void:
+	var board_key := "%d/%d" % [int(actor.side),int(actor.seg)]
 	var slots: Array = wood_by_segment.get_or_add(board_key,[])
-	var plank_name := str(card.get("name",unit.get("name",e.o)))
 	var detail := str(unit.get("text",card.get("text","")))
-	planks[e.s] = {"key":board_key,"name":plank_name,"slot":slots.size(),"text":detail,
-		"id":e.o, "side":int(e.s[0]), "seg":int(e.x.seg)}
-	slots.append(e.s)
+	if live and not live.lines.is_empty():
+		var words := PackedStringArray()
+		for line: Dictionary in live.lines:
+			words.append("%s %s" % [line.on,line.do])
+		detail = "，".join(words)
+	planks[ref] = {"key":board_key,"name":actor.name,"slot":slots.size(),"text":Water.line(detail),
+		"id":actor.id, "side":int(actor.side), "seg":int(actor.seg)}
+	slots.append(ref)
 
 func label(ref: String) -> String:
-	return str(cards.get(ref,planks.get(ref,{})).get("name",ref))
+	return str(names.get(ref,{}).get("name",ref))
+
+func actor_side(ref: String) -> int:
+	return int(names.get(ref,{}).get("side",-1))
+
+static func cups(drops: int) -> String:
+	return Water.amount(drops)
+
+func lift_for(e: Dictionary, heights: Array) -> void:
+	var side := actor_side(e.s)
+	if side >= 0 and e.x.how == "撑着":
+		heights[1-side] = maxi(heights[1-side],int(e.n))
+
+static func threshold(level: int, heights: Array, side: int) -> int:
+	return floori(level*(100+int(heights[side])) / 100.0)
+
+func line_for(side: int) -> int:
+	return threshold(int(state.line),state.lift,side)
 
 func seek(index: int) -> void:
 	index = clampi(index, -1, score.events.size()-1)
@@ -156,6 +207,7 @@ func _apply(e: Dictionary) -> void:
 		"揭":
 			state.mouths.get(obj, {}).erase(x.was)
 		"加":
+			lift_for(e,state.lift)
 			if not state.mods.has(obj):
 				state.mods[obj] = {}
 			var mod := str(x.get("tag",x.how))

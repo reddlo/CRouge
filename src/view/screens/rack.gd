@@ -9,12 +9,8 @@ func paint() -> void:
 	var who: String = foe.get("who",foe.name)
 	standing(who,155,315,202,mood(foe))
 	world.horizon(self,Vector2(895,122),294)
-	words(Rect2(282,115,585,90),foe.name,56,INK,true)
-	words(Rect2(282,200,909,110),foe.origin,29,PLUM,false,0,3)
-	if foe.line != "":
-		slab(Rect2(1263,146,614,152),PAPER,-5)
-		words(Rect2(1284,148,570,144),foe.line,28,INK,false,0,3)
-	row(foe.shelf,Rect2(99,318,1131,213))
+	notice(foe)
+	row(Live.row(foe.shelf,foe.get("live",[])),Rect2(99,318,1131,213))
 	planks(92,536,foe.get("planks",[]),"对面",PLUM)
 	planks(92,645,body.get("planks",[]),"我的",GREEN)
 	for i: int in body.warn.size():
@@ -22,6 +18,24 @@ func paint() -> void:
 		words(Rect2(1339,328+81*i,535,77),body.warn[i],30,INK,false,0,2)
 	button("fight",Rect2(1280,597,583,132),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
+
+func notice(foe: Dictionary) -> void:
+	var move: String = foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick","")))
+	if move.is_empty():
+		words(Rect2(282,115,585,90),foe.name,56,INK,true)
+		words(Rect2(282,200,909,110),foe.origin,29,PLUM,false,0,3)
+	else:
+		words(Rect2(277,102,313,82),foe.name,48,INK,true)
+		words(Rect2(596,110,285,65),foe.origin,26,PLUM,false,0,2)
+		slab(Rect2(259,187,955,125),PLUM,-3)
+		words(Rect2(280,188,916,119),move,33,PAPER,false,0,3)
+	if guiding() and guide.get("point","") == "foe":
+		money_hint(Rect2(1263,220,614,61))
+	else:
+		money_hint(Rect2(1263,104,614,58))
+		if foe.line != "":
+			slab(Rect2(1263,173,614,125),PAPER,-5)
+			words(Rect2(1284,173,570,125),foe.line,28,INK,false,0,3)
 
 func planks(x: float, y: float, boards: Array, who: String, color: Color) -> void:
 	beam(Rect2(x,y,1142,78),-4,color)

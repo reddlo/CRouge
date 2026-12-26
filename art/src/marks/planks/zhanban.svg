@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="zhanban" data-name="粘泥坑">
+<g transform="translate(9.42647 6.65441) rotate(0) scale(1.70588)" >
+<g transform="translate(50 50) rotate(2) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 10L98 8L101 31L92 44L98 46L95 92L9 94L4 72L0 57L8 41L1 40Z" />
+<path fill="#594469" fill-rule="nonzero" d="M7 79L54 84L97 80L94 92L36 97L9 94Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M18 85L49 89L26 90Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M85 13L95 18L92 34Z" />
+<g transform="translate(10.5 16.9663) rotate(0) scale(0.586538)" >
+<g transform="translate(32 38) rotate(0) scale(0.63)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 65L23 75L45 75L63 51L94 37L85 80L60 98L10 93Z" />
+<path fill="#181926" fill-rule="nonzero" d="M25 80L60 81L83 61L63 90L36 86Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M64 21L74 1L88 7L77 31Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M82 39L99 14L104 29Z" />
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -9,7 +9,9 @@
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M91 51L902 35L871 183L85 201ZM76 163L179 166L172 868L51 888ZM772 139L897 124L907 781L802 785Z" />
+<path fill="#181926" fill-rule="nonzero" d="M91 51L902 35L871 183L85 201Z" />
+<path fill="#181926" fill-rule="nonzero" d="M76 163L179 166L172 868L51 888Z" />
+<path fill="#181926" fill-rule="nonzero" d="M772 139L897 124L907 781L802 785Z" />
 <path fill="#181926" fill-rule="evenodd" d="M34 773L988 742L977 864L38 910Z" />
 <g transform="translate(128 406) rotate(0) scale(0.78)" >
 <path fill="#181926" fill-rule="evenodd" d="M14 -34L-62 -49L-93 -83L-132 -74L-128 59L-96 73L-69 38L16 29Z" />
