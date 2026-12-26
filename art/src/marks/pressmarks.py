@@ -11,7 +11,7 @@ ITEMS = HERE.parent / "items"
 sys.path.insert(1, str(ITEMS))
 
 import parts
-from press import B, K, P, U, V, beam, box, g, make, p, put, raster
+from press import B, K, P, U, V, g, make, p, put, raster
 
 
 def at(body, x=50, y=50, size=100, tilt=0, flip=False):

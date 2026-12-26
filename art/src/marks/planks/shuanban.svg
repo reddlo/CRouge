@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="shuanban" data-name="上闩">
+<g transform="translate(11.4623 13.309) rotate(0) scale(1.64151)" >
+<g transform="translate(50 50) rotate(4) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 7L102 12L99 32L86 36L96 37L102 75L91 92L18 85L0 73L7 45Z" />
+<path fill="#748249" fill-rule="nonzero" d="M2 85L23 79L98 85L96 94L8 97Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M28 84L81 88L63 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 37L5 13L14 14Z" />
+<g transform="translate(10.5 15.5) rotate(0) scale(0.61)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M10 3L32 3L29 99L8 89Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M62 7L89 1L94 90L62 92Z" />
+<path fill="#181926" fill-rule="nonzero" d="M4 37L96 30L98 65L4 72Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 44L91 38L100 55L3 65Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M44 27L55 25L58 52L43 54Z" />
+</g>
+<g transform="translate(72.1 52.1) rotate(0) scale(0.233333)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M6 8L91 3L96 25L65 29L58 72L45 99L35 72L34 30L8 32Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M40 41L62 36L61 49L39 54Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

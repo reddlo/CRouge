@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="hanban" data-name="立规矩">
+<g transform="translate(11.4623 13.309) rotate(0) scale(1.64151)" >
+<g transform="translate(50 50) rotate(4) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 7L102 12L99 32L86 36L96 37L102 75L91 92L18 85L0 73L7 45Z" />
+<path fill="#594469" fill-rule="nonzero" d="M2 85L23 79L98 85L96 94L8 97Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M28 84L81 88L63 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 37L5 13L14 14Z" />
+<g transform="translate(10.5 15.5) rotate(0) scale(0.60396)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M5 4L24 8L17 75L101 73L96 92L0 97Z" />
+<path fill="#181926" fill-rule="nonzero" d="M13 21L29 18L28 29L10 30Z" />
+<path fill="#181926" fill-rule="nonzero" d="M10 40L26 39L24 52L9 51Z" />
+<path fill="#181926" fill-rule="nonzero" d="M29 72L40 71L40 86L29 88Z" />
+<path fill="#181926" fill-rule="nonzero" d="M61 72L71 73L70 84L61 87Z" />
+<g transform="translate(62 31) rotate(10) scale(0.47)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

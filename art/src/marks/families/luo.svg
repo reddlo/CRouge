@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="families" data-object="luo" data-name="摞">
 <g transform="translate(19.0088 29.0177) rotate(0) scale(1.53982)" >
-<path fill="#181926" fill-rule="evenodd" d="M11 61L89 59L91 96L13 100L9 87L24 83L11 81Z" />
-<path fill="#594469" fill-rule="evenodd" d="M21 25L70 21L79 53L22 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M11 61L89 59L91 96L13 100L9 87L24 83L11 81Z" />
+<path fill="#594469" fill-rule="nonzero" d="M21 25L70 21L79 53L22 56Z" />
 <g transform="translate(55 3) rotate(7) scale(0.31)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
 </g>
