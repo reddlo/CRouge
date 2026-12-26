@@ -10,7 +10,7 @@ const FIRST := ["map","shop","shop-long","shop-dao","rack","rack-past","night","
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine"]
 
 static func data(n: String) -> Dictionary:
-	if n in ["title","title-save","pause"]:
+	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	if n.begins_with("seen"):
 		var cards: Array = data("rack-past").shelf.items+data("rack-past").bag.items+data("shop").shelf.items
