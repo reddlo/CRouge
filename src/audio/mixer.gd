@@ -144,6 +144,8 @@ func _slot(key: String, cap: int, group: String) -> Voice:
 			candidate = v
 			rank = -1
 			continue
+		if group == "resident" and v.group == group:
+			return v
 		if v.key == key:
 			active += 1
 			if active >= cap:
@@ -199,15 +201,9 @@ func duck(solo: bool, focus: bool) -> void:
 		_refresh()
 
 
-func stop_battle(keep_result: bool) -> void:
+func stop_voices(include_ui: bool = false) -> void:
 	for v: Voice in voices:
-		if v.group in ["ui", "resident"] or (keep_result and v.group == "result"):
+		if not include_ui and v.group in ["ui", "resident"]:
 			continue
 		v.player.stop()
 		v.player.stream_paused = false
-
-
-func pause_battle(paused: bool) -> void:
-	for v: Voice in voices:
-		if v.live() and v.group not in ["ui", "resident"]:
-			v.player.stream_paused = paused

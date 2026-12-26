@@ -89,9 +89,11 @@ def main():
     folder = OUT / args.label / args.resolution / args.suite
     folder.mkdir(parents=True, exist_ok=True)
     log = folder / "godot.log"
+    window = "480x270" if w > 1920 or h > 1080 or args.suite == "profile" else args.resolution
     isolated([EXE, "--audio-driver", "Dummy", "--disable-vsync", "--borderless", "--resolution",
-              args.resolution, "--log-file", log, "-s", "tests/view/battle/capture.gd",
-              "--", folder, args.suite, "large" if args.large else "normal", "still" if args.still else "full"])
+              window, "--log-file", log, "-s", "tests/view/battle/capture.gd",
+              "--", folder, args.suite, "large" if args.large else "normal",
+              "still" if args.still else "full", args.resolution])
     trace = log.read_text(encoding="utf8")
     print(trace[:2200])
     if "CAPTURE_PASS" not in trace or "ERROR" in trace or "WARNING" in trace:

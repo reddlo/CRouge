@@ -60,7 +60,8 @@
     "dents": [],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
@@ -73,7 +74,9 @@
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
   "options": [
@@ -97,12 +100,12 @@
    },
    {
     "i": 2,
-    "kind": "摊子",
-    "place": "板缝",
-    "who": "漏网",
-    "name": "漏网的摊",
-    "line": "今早漂过来的几样。",
-    "reward": "买卖"
+    "kind": "事",
+    "place": "当中",
+    "who": "垫子",
+    "name": "凑数",
+    "line": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
+    "reward": "一件物品"
    }
   ]
  },

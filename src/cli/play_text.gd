@@ -13,7 +13,7 @@ extends SceneTree
 
 const POS := {
 	"go": ["i"], "buy": ["i"], "choose": ["i"], "pick": ["i"], "sell": ["uid"], "bag": ["uid"], "take_out": ["uid"],
-	"move": ["uid", "cell"], "merge": ["a", "b"], "nest": ["uid", "into"],
+	"move": ["uid", "cell"], "merge": ["a", "b"], "nest": ["uid", "into"], "scrap": ["uid"], "unflaw": ["uid"],
 }
 
 
@@ -31,10 +31,39 @@ func _init() -> void:
 	quit(code)
 
 
+## 命令行参数 → 动作。特别的几种：
+##   buy part 1            买倒倒摊上第 1 个散件
+##   swap_part 7 口 2      把背囊里第 2 个散件装到 #7 的口上（口/底/衬）
+##   swap_part 7 底 #9     拿 #9 整件的底换到 #7 上（倒倒的换件服务）
+##   scrap 9 口            拆 #9，留下它的口（不写就是底）
+##   unflaw 7 浅浅         把 #7 的毛病卸给浅浅（不写人就挑一位）
+func _parse(cmd: String, rest: Array) -> Dictionary:
+	var slot_of := {"口": "mouth", "底": "bottom", "衬": "lining", "mouth": "mouth", "bottom": "bottom", "lining": "lining"}
+	var action := {"do": cmd}
+	if cmd == "buy" and rest.size() >= 2 and str(rest[0]) == "part":
+		return {"do": "buy", "part": int(rest[1])}
+	if cmd == "swap_part" and rest.size() >= 3:
+		action["uid"] = int(str(rest[0]).trim_prefix("#"))
+		action["slot"] = slot_of.get(str(rest[1]), "bottom")
+		if str(rest[2]).begins_with("#"):
+			action["from"] = int(str(rest[2]).trim_prefix("#"))
+		else:
+			action["loose"] = int(rest[2])
+		return action
+	var keys: Array = POS.get(cmd, [])
+	for k in mini(keys.size(), rest.size()):
+		action[keys[k]] = int(str(rest[k]).trim_prefix("#"))
+	if cmd == "scrap" and rest.size() > 1:
+		action["slot"] = slot_of.get(str(rest[1]), "bottom")
+	if cmd == "unflaw" and rest.size() > 1:
+		action["to"] = str(rest[1])
+	return action
+
+
 func _help() -> String:
 	return "\n".join([
 		"文字版《沉的那头》。一条命令一步。",
-		"  new [seed] [提法 plain|hook|loop|bent|twist|none] [难度 0-7]",
+		"  new [seed] [提法 plain|gou|dou|jia|tao|ding] [难度 0-7]",
 		"  look",
 		"  动作：" + "、".join(PlayBody.HOW.values()),
 		"编号前的 # 可写可不写。"])
@@ -79,10 +108,7 @@ func run_cmd(dir: String, args: Array) -> int:
 
 
 func _do(dir: String, state: Dictionary, meta: Dictionary, cmd: String, rest: Array) -> int:
-	var action := {"do": cmd}
-	var keys: Array = POS.get(cmd, [])
-	for k in mini(keys.size(), rest.size()):
-		action[keys[k]] = int(str(rest[k]).trim_prefix("#"))
+	var action := _parse(cmd, rest)
 	if cmd == "merge" and rest.size() > 2:
 		action["dents"] = rest.slice(2)
 	var res := RunFlow.act(state, action)
@@ -102,6 +128,9 @@ func _do(dir: String, state: Dictionary, meta: Dictionary, cmd: String, rest: Ar
 		var e2 := RunSave.write_json(RunSave.meta_path(dir), m2)
 		if e2 != "":
 			print(e2)
+		if s["meta_delta"].get("past") is Dictionary:
+			var past: Dictionary = s["meta_delta"]["past"]
+			RunSave.write_json(dir.path_join("past/%s.json" % past["id"]), {"v": RunSave.V, "content": RunFlow.content_version(), "past": past})
 		RunSave.clear_run(dir)
 		print("（这一局记下了。new 再开一局。）")
 	return 0

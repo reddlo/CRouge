@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -291,3 +291,46 @@ func t_full_runs() -> void:
 		for seed in [1, 2, 3]:
 			var s := _play(bot, seed)
 			ok(str(s["phase"]) == "end" and bool(s["now"].get("done", false)), "%s/%d 打完一整局" % [bot, seed])
+
+
+func t_away_debt() -> void:
+	var s := fresh()
+	s["day"] = 2
+	var h := RunShelf.new_item(s, "menkan", 0)
+	RunShelf.place_new(s, h)
+	RunVerbs.apply(s, {"away": {"item": "$x", "days": 2, "back": {"tier_up": true, "money": -1}}}, {"x": int(h["uid"])})
+	ok(RunShelf.get_item(s, int(h["uid"])).is_empty() and s["away"].size() == 1, "away：这件离开架子")
+	s["day"] = 4
+	RunAway.morning(s)
+	ok(RunShelf.get_item(s, int(h["uid"])).is_empty(), "第 3 天清早还没回来")
+	s["day"] = 5
+	RunAway.morning(s)
+	var back := RunShelf.get_item(s, int(h["uid"]))
+	ok(not back.is_empty() and int(back["tier"]) == 1, "第 days+1 天清早回来，升了一档")
+	var m := int(s["money"])
+	RunVerbs.apply(s, {"debt": {"money": 6, "repay": 8, "days": 2}}, {})
+	ok(int(s["money"]) == m + 6 and s["debt"] is Dictionary, "debt：先拿钱")
+	ok(RunVerbs.need_why(s, {"now": [{"debt": {"money": 1, "repay": 2, "days": 1}}]}) == "已经欠着一笔", "同时只能欠一笔")
+	s["money"] = 0
+	s["day"] = 7
+	RunAway.morning(s)
+	ok(str(RunShelf.outermost(s)["quest"]) == "qiantiao_iou", "还不起：最外面那件肚里长出欠条")
+	s["money"] = 20
+	s["day"] = 8
+	RunAway.morning(s)
+	ok(s["debt"] == null and int(s["money"]) == 12 and str(RunShelf.outermost(s)["quest"]) == "", "还清了欠条就没了")
+
+
+func t_systems() -> void:
+	var s := fresh()
+	s["run_no"] = 2
+	var big := RunShelf.new_item(s, "lengbandeng", 0)
+	RunShelf.place_new(s, big)
+	var r := RunFlow.act(s, {"do": "nest", "uid": 1, "into": int(big["uid"])})
+	ok(r["ok"], "第二局起第一天就能套")
+	var side := RunFoes.my_side(r["state"]) if r["ok"] else {}
+	ok(not side.is_empty() and side["items"].size() == 1 and side["items"][0].get("inner") is Dictionary, "套着的那件跟着上战场")
+	var res := RunBattle.run(side, RunFoes.foe_side(r["state"], r["state"]["tonight"]), RunFoes.opts(r["state"], true))
+	ok(not res.has("error"), "功能系统拼出来的阵容，引擎认得")
+	var s2 := fresh()
+	ok(not RunFlow.act(s2, {"do": "nest", "uid": 1, "into": 1})["ok"], "第一局第一天不能套")

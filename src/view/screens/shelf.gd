@@ -109,9 +109,10 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 
 func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
-	var spares: Array = s.view.get("loose",[])
-	if not spares.is_empty() and s.can("swap_part") and carry.is_empty():
-		s.button("spares",Rect2(1629,772,234,59),"散件  %d" % spares.size(),{},false,"",26)
+	var spares: Array = bag.get("loose",[])
+	if not spares.is_empty() and carry.is_empty():
+		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,
+			"" if s.can("swap_part") else "还没开",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
@@ -172,7 +173,10 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	if selling and not s.held.id.begins_with("good"):
 		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
 	if s.can("scrap") and not s.held.id.begins_with("good"):
-		s.button("scrap",Rect2(710,692,179,62),"拆件",{},false,"",26)
+		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
+		var why: String = svc.get("why","")
+		var price: String = " %d 块" % svc.price if svc.has("price") else ""
+		s.button("scrap",Rect2(680,692,216,62),"拆件"+(price if why == "" else ""),{},false,why,26)
 	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
 		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
 

@@ -6,6 +6,7 @@ const HOW := {
 	"bag": "bag <#编号> 收进背囊", "merge": "merge <#a> <#b> 合成高一档", "nest": "nest <#小的> <#大的> 套进肚里",
 	"take_out": "take_out <#编号> 把套着的拿出来", "leave": "leave 走", "choose": "choose <几号>", "pick": "pick <几号>",
 	"fight": "fight 压", "next": "next 往下", "retry": "retry 改一处再压一次（不算数）",
+	"swap_part": "swap_part <#编号> <口|底|衬> <散件几号 或 #整件>", "scrap": "scrap <#编号> [口|底] 拆件", "unflaw": "unflaw <#编号> [谁] 卸毛病",
 }
 const TITLES := {"handle": "选提法", "map": "路口", "shop": "摊子", "event": "事", "pick": "挑一件", "plank": "铺板材",
 	"wild": "小板", "rack": "傍晚前", "battle": "压一晚", "result": "战后", "night": "当天小结", "end": "结局"}
@@ -67,6 +68,15 @@ static func _shop(b: Dictionary) -> Array:
 		var tag := "（卖掉了）" if g["sold"] else ("%d 块" % int(g["price"]))
 		out.append("  %d. %s ｜ %s" % [i, tag, PlaySay.card_line(g["card"])])
 	out.append("重看一眼：%d 块" % int(b["reroll"]))
+	for p in b.get("parts", []):
+		out.append("  散件 %d.（buy part %d）%s：%s｜%s｜%s" % [p["i"], p["i"], p["name"], {"mouth": "口", "bottom": "底", "lining": "衬"}.get(str(p["slot"]), ""), p["text"], "卖掉了" if p.get("sold", false) else "%d 块" % int(p["price"])])
+	if b.get("service") is Dictionary:
+		var names := {"swap": "拿整件换", "scrap": "拆件", "strip_flaw": "卸毛病", "lining": "装衬"}
+		var sv: Array = []
+		for k in b["service"]:
+			var x: Dictionary = b["service"][k]
+			sv.append("%s %d 块%s" % [names.get(k, k), int(x["price"]), "" if x["ok"] else "（%s）" % x["why"]])
+		out.append("倒倒的手艺：" + "，".join(sv))
 	return out
 
 

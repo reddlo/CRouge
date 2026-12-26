@@ -73,8 +73,17 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 		var row := ""
 		for c: String in line:
 			if not row.is_empty() and width(face,row+c,px) > limit:
-				result.append(row)
-				row = ""
+				# 避免把句末标点和右引号留到下一行的行首。
+				var keep: int = 0
+				var close := "，。！？：；、…」》）】”’"
+				if close.contains(c) or "「《（【“‘".contains(row.right(1)):
+					keep = 1
+					while keep < row.length() and close.contains(row.substr(row.length()-keep,1)):
+						keep += 1
+					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
+						keep = 0
+				result.append(row.left(row.length()-keep))
+				row = row.right(keep)
 			row += c
 		result.append(row)
 	return result

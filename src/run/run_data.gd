@@ -169,8 +169,14 @@ static func _fail(msg: String) -> void:
 
 
 ## 能出货的：带 needs（要的零件规则层还没收编）的先不出，宁可少几件，不让战斗报错。
+## 试玩包用：只出已经有图的物品（外壳按项目设置 heavyend/only_art 打开）。图画齐以后就用不上了。
+static var only_art := false
+
+
 static func usable(id: String) -> bool:
 	var it: Dictionary = items().get(id, {})
+	if only_art and not ResourceLoader.exists("res://assets/art/items/%s/0.png" % id):
+		return false
 	return not it.is_empty() and (it.get("needs", []) as Array).is_empty() and str(it.get("main", "")) != "白板"
 
 

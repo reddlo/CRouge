@@ -51,8 +51,18 @@ class PlankOps:
         extra = {"nail": n} if nailed else {}
         return self._log_board("落", u.ref, pile_ref(side, seg, SHAPE_NAMES[shape]), n, **extra)
 
+    def pinned(self, side, seg, u):
+        """那一段被按住了：推、裂、归堆、对换、换形、吞、敲、滚都动不了。"""
+        if self.pins[side][seg] >= self.t:
+            if u is not None:
+                self.miss(u, "按着")
+            return True
+        return False
+
     def move(self, src, dst, n, how, u):
         """把 n 从一堆挪到另一堆，过垫子也走这里。钉住的不会被叫来挪。"""
+        if self.pinned(src[0], src[1], u):
+            return
         side, seg, shape = src
         self.board.take_loose(side, seg, shape, n)
         self.board.add(*dst, n)
@@ -68,9 +78,12 @@ class PlankOps:
     def sink(self, p, n, how, u):
         """掉进水里：滚出头、推出头、敲下来，都算（§8）。"""
         side, seg, shape = p
+        if self.pinned(side, seg, u):
+            return
         got = self.board.remove(side, seg, shape, n)
         if got <= 0:
             return
+        self.drowned[side] += got
         i = self._log_board("减", u.ref if u else "板", pile_ref(side, seg, SHAPE_NAMES[shape]), got, how=how)
         self.out.append(Ev("sink", side, got, u, p, i, u.side if u else -1))
         if u and u.side != side:
@@ -78,15 +91,25 @@ class PlankOps:
 
     def swallow(self, p, n, u):
         side, seg, shape = p
+        if self.pinned(side, seg, u):
+            return
         self.board.take_loose(side, seg, shape, n)
         u.stash += n
         i = self._log_board("减", u.ref, pile_ref(side, seg, SHAPE_NAMES[shape]), n, how="吞")
         self.note("吞", u, u.ref, n, total=u.stash)
         if side != u.side:
             self.out.append(Ev("hit", side, n, u, p, i, u.side))
+        self.stashed(u, n, u)
+
+    def stashed(self, x, n, actor):
+        """肚里的数变多了（攒、吞、被递进来、放债），两侧邻居可能要应。"""
+        if n > 0:
+            self.out.append(Ev("stash", x.side, n, x, None, -1, actor.side))
 
     def turn(self, p, to, n, u):
         side, seg, shape = p
+        if self.pinned(side, seg, u):
+            return
         self.board.take_loose(side, seg, shape, n)
         self.board.add(side, seg, to, n)
         i = self._log_board("变", u.ref, pile_ref(side, seg, SHAPE_NAMES[shape]), n, to=SHAPE_NAMES[to])

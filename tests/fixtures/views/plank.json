@@ -4,7 +4,7 @@
   "day": 2,
   "step": 1,
   "steps": 3,
-  "money": 7,
+  "money": 15,
   "high": 1,
   "high_max": 3,
   "sky": 0.0,
@@ -57,102 +57,18 @@
      "kind": "空",
      "name": ""
     },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 2,
-    "id": "xintoushi",
-    "name": "心头石",
-    "cells": 2,
-    "cell": 2,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 12,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 161",
-      "to": "正下方",
-      "limit": "每场 1 次"
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "落完以后，外侧邻居敞开",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "luojingshi",
-    "name": "落井石",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方",
-     "尖"
-    ],
-    "secs": 4,
-    "fam": "捞",
-    "lines": [
-     {
-      "on": "有块掉进水里",
-      "do": "落方 20",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "掉的是对面的块，就直接落在梢段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
     "dents": [
      {
-      "id": "高",
-      "name": "高",
-      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
      }
     ],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
@@ -165,27 +81,29 @@
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
   "options": [
    {
-    "id": "jieba",
-    "name": "节疤",
-    "text": "这段第一块落下时多落一小份。",
-    "seg": 3
+    "id": "diaoban",
+    "name": "吊板",
+    "text": "对面数到第一声，水面往后推半秒，每场一次。",
+    "seg": 1
    },
    {
-    "id": "caoban",
-    "name": "糙板",
-    "text": "这段的圆块往外滚得慢一些。",
+    "id": "louqiban",
+    "name": "透气板",
+    "text": "板刚往对面歪，戳破己方板底所有的气，自己沉一点。",
     "seg": 2
    },
    {
-    "id": "houban",
-    "name": "厚板",
-    "text": "这段的块推不动。",
-    "seg": 3
+    "id": "chouban",
+    "name": "抽板",
+    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
+    "seg": 1
    }
   ],
   "laid": []

@@ -2,16 +2,16 @@
  "phase": "shop",
  "top": {
   "day": 1,
-  "step": 1,
+  "step": 2,
   "steps": 3,
   "money": 10,
   "high": 0,
   "high_max": 3,
-  "sky": 0.0,
+  "sky": 0.25,
   "tonight": {
-   "name": "",
-   "kind": "",
-   "hint": "中午才看得见"
+   "name": "先押着",
+   "kind": "住户",
+   "hint": "攒"
   },
   "handle": "plain",
   "rank": 0,
@@ -60,7 +60,8 @@
     "dents": [],
     "patched": {
      "mouth": "",
-     "bottom": ""
+     "bottom": "",
+     "lining": ""
     },
     "price": 3,
     "sell": 1,
@@ -73,11 +74,13 @@
  },
  "bag": {
   "cells": 5,
-  "items": []
+  "items": [],
+  "loose": [],
+  "loose_max": 6
  },
  "body": {
-  "who": "撑着",
-  "line": "随便看。",
+  "who": "浅浅",
+  "line": "都是今早漂过来的。底下那几件我没看。",
   "goods": [
    {
     "card": {
@@ -114,7 +117,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -162,7 +166,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,
@@ -209,7 +214,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 7,
      "sell": 3,
@@ -257,7 +263,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 5,
      "sell": 2,
@@ -304,7 +311,8 @@
      "dents": [],
      "patched": {
       "mouth": "",
-      "bottom": ""
+      "bottom": "",
+      "lining": ""
      },
      "price": 3,
      "sell": 1,

@@ -155,10 +155,26 @@ func budget100(item: Dictionary, tier: int) -> int:
 	return T.fdiv(raw, 1000000) - int(prices["tax"])
 
 
+static var _parts_actions: Dictionary = {}
+
+
+## 零件表（data/parts/actions.json）：新零件的单价写在它的 weight / weight_key。
+static func parts_actions() -> Dictionary:
+	if _parts_actions.is_empty():
+		var got: Variant = IO.load_json("res://data/parts/actions.json")
+		_parts_actions = got if got is Dictionary else {"_": {}}
+	return _parts_actions
+
+
 static func price_key(act: Dictionary) -> String:
 	var kind: String = act["a"]
 	if act.has("price"):
 		return act["price"]
+	var part: Dictionary = parts_actions().get(kind, {})
+	if part.has("weight_key"):
+		return part["weight_key"]
+	if part.has("weight"):
+		return kind
 	if kind == "fall" or kind == "dump":
 		return FALL_KEYS[T.SHAPE_NAMES.find(act.get("shape", "方"))]
 	if kind == "push":
@@ -173,10 +189,15 @@ func amount(act: Dictionary, share: int, budget: int, tune: int, tier: int) -> i
 		var price: int = prices["neutral"][kind]
 		return maxi(1, T.fdiv(pool * int(NEUTRAL_UNITS[kind]), price * int(prices["tier"][tier]) * 10000))
 	var key := price_key(act)
-	if not prices["weight"].has(key):
+	var price := 0
+	if prices["weight"].has(key):
+		price = prices["weight"][key]
+	elif parts_actions().get(key, {}).has("weight"):
+		price = parts_actions()[key]["weight"]
+	else:
 		errors.append("动作 %s 没有单价，不能按 share 算" % kind)
 		return 1
-	return maxi(1, T.fdiv(pool, int(prices["weight"][key]) * 1000000))
+	return maxi(1, T.fdiv(pool, price * 1000000))
 
 
 static func _pick(value: Variant, tier: int) -> Variant:

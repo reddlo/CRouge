@@ -48,6 +48,10 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 		if err != "":
 			return err
 		b.need[side] = int(data.get("calls_need", rules["calls_need"]))
+		var used := 0
+		for u in b.units[side]:
+			used += u.c.cells
+		b.gaps[side] = maxi(0, int(data.get("cells", 9)) - used)
 		b.money[side] = int(data.get("money", 0))
 	for side in 2:
 		var own := int(sides[side].get("call_ticks", 0))
