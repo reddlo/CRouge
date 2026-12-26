@@ -61,29 +61,50 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 		var extra: Array = []
 		var gone: Array = []
 		var louder: Array = []
-		for k in ab.acts.size():
-			if k >= a.acts.size():
-				extra.append(ab.acts[k])
-			elif _shape(ab.acts[k]) != _shape(a.acts[k]):
-				changed.append(ab.acts[k])
-			elif int(ab.acts[k].get("n", 0)) < int(a.acts[k].get("n", 0)):
-				var tot := _total(c1, ab, ab.acts[k])
+		var smaller: Array = []
+		var taken := {}
+		for k in ab.acts.size():                       # 按做法配对，不按位置（中间插一条不会错位，第三轮审查 29）
+			var act: Dictionary = ab.acts[k]
+			var m := _pair(a.acts, act, taken, true)
+			if m < 0:
+				m = _pair(a.acts, act, taken, false)
+				if m < 0:
+					extra.append(act)
+					continue
+				taken[m] = true
+				var now_t := _say(ab, [act], false)
+				var was_t := _say(a, [a.acts[m]], false)
+				if _no_num(now_t) == _no_num(was_t):         # 只差数：写加强到、减到，不写改成（顶门杠、老藤）
+					if _num(act) != _num(a.acts[m]):
+						(louder if int(act.get("n", 0)) >= int(a.acts[m].get("n", 0)) else smaller).append([act, a.acts[m]])
+				else:
+					changed.append(act)
+				continue
+			taken[m] = true
+			var old_act: Dictionary = a.acts[m]
+			if int(act.get("n", 0)) < int(old_act.get("n", 0)):
+				var tot := _total(c1, ab, act)
 				if tot != "":
 					totals.append(tot)
-			elif _raw_power(r1, i, k) != _raw_power(r0, j, k):
-				louder.append([ab.acts[k], a.acts[k]])
-		for k in range(ab.acts.size(), a.acts.size()):
-			gone.append(a.acts[k])
+				else:
+					smaller.append([act, old_act])
+			elif _raw_power(r1, i, k) != _raw_power(r0, j, m) and _num(act) != _num(old_act):
+				louder.append([act, old_act])
+		for m in a.acts.size():
+			if not taken.has(m):
+				gone.append(a.acts[m])
 		if not changed.is_empty():
 			out.append("改成：" + _say(ab, changed, false))
 		if not extra.is_empty():
 			out.append("还会：" + _say(ab, extra, false))
 		if not gone.is_empty():
 			out.append("不再：" + _say(a, gone, false))
+		for pair in smaller:                           # 数变小也写（第三轮审查 29）
+			out.append(_with_was("减到：" + _say(ab, [pair[0]], false), _num(pair[1])))
 		if changed.is_empty() and extra.is_empty() and gone.is_empty():
 			for pair in louder:                        # 做法一样、力道另给的：写成多少、下一档多少
 				var up: bool = int(pair[0].get("n", 0)) >= int(pair[1].get("n", 0))
-				out.append("%s：%s（上一级是 %s）" % ["加强到" if up else "减到", _say(ab, [pair[0]], false), _num(pair[1])])
+				out.append(_with_was(("加强到：" if up else "减到：") + _say(ab, [pair[0]], false), _num(pair[1])))
 	var old: Array = c0.abils.filter(func(a): return not used.has(a))
 	for b in fresh:                                    # 新口和没了的口做的事一样：是换了时候或条件
 		var ab: T.Ability = b
@@ -100,7 +121,33 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 	for a in old:
 		out.append("不再：" + _say(a, a.acts, true))
 	out.append_array(totals)
+	for ch in PhraseT.TAG_SAYS:                        # 多了的本事（不会被减速、挡板、大容量……，第三轮审查 29）
+		if T.has_tag(c1.tags, ch) and not T.has_tag(c0.tags, ch):
+			out.append("还会：" + str(PhraseT.TAG_SAYS[ch]))
 	return out
+
+
+static func _no_num(t: String) -> String:
+	return RegEx.create_from_string("[0-9.]+").sub(t, "#", true)
+
+
+## 「（上一级是 49）」：前面已经是括号收尾的，接在逗号后面，不再开第二个括号。
+static func _with_was(text: String, was: String) -> String:
+	if text.ends_with("）"):
+		return "%s，上一级是 %s" % [text, was]
+	return "%s（上一级是 %s）" % [text, was]
+
+
+## 在上一级的动作里找配对：same 为真找做法一模一样的，否则找同一种动作。
+static func _pair(acts: Array, act: Dictionary, taken: Dictionary, same: bool) -> int:
+	for m in acts.size():
+		if taken.has(m):
+			continue
+		if same and _shape(acts[m]) == _shape(act):
+			return m
+		if not same and str(acts[m]["a"]) == str(act["a"]):
+			return m
+	return -1
 
 
 static func _kinds(ab: T.Ability) -> String:
@@ -152,6 +199,7 @@ static func _say(ab: T.Ability, acts: Array, with_on: bool) -> String:
 	part.mod_a = ab.mod_a
 	part.mod_b = ab.mod_b
 	var row := PhraseT.ability_row(part)
+	row["acts"] = PhraseT._count_same(row["acts"])     # 三个一样的圆球写「放三个」（蚕茧）
 	var when: String = row["when"]
 	if not row["mod"].is_empty():                      # 每几次一回：时机照正文折（第三轮审查 10）
 		when = PhraseT._mod_when(row, when)
@@ -179,7 +227,11 @@ static func _total(c1: T.Compiled, host: T.Ability, act: Dictionary) -> String:
 			continue
 		for x in ab.acts:
 			if x["a"] == kind and (_shape(x) == shape or _same_target(x, act)):
-				sum += int(x.get("n", 0)) * times
+				var every := 10 * (c1.secs if ab.on == "full" else 2)
+				var skip := 1
+				if kind in ["goo", "lid"]:                 # 刚恢复的 2 秒内不会再中：隔几回才成一回（第三轮审查 12）
+					skip = ceili((int(x.get("n", 0)) + 20) / float(every))
+				sum += int(x.get("n", 0)) * times / skip
 				if ab.on != "full":
 					others += 1
 	if others == 0:
@@ -206,4 +258,4 @@ static func _one_limit(part: String) -> String:
 			extra.append_array(items.slice(1))
 	if extra.is_empty():
 		return out
-	return out + "。" + "。".join(extra)
+	return out + "，" + "，".join(extra)               # 接在句尾，不拆成「。再重 23.4」（第三轮审查 29）

@@ -132,7 +132,7 @@ class WaterOps:
         return False
 
     def unmouth(self, x, kind, how, u=None):
-        """状态没了。糊住的那团软块会掉到这件物品自己的板上；被抹掉的不会。"""
+        """状态没了。减速正常结束默认什么也不掉；写了 keep 的，那团软块落到施加减速那件的开口底下（统筹 12-27）。"""
         if self.chain == 0:
             self.begin_system()
         i = self.log.add(self.t, "揭", u.ref if u else "板", self.cause, x.ref, 0,
@@ -155,10 +155,5 @@ class WaterOps:
                     if part:
                         self.board.add(keeper.side, seg, SF, part)
                         self._log_board("落", keeper.ref, pile_ref(keeper.side, seg, "软"), part, how="糊掉下来")
-                return
-            if how == "到点" and n > 0:
-                for seg, part in self.parts(n, x.segs):
-                    if part:
-                        self.board.add(x.side, seg, SF, part)
-                        self._log_board("落", x.goo_src, pile_ref(x.side, seg, "软"), part, how="糊掉下来")
+                return                                  # 没写 keep 的减速正常结束什么也不掉（统筹 12-27）
         self.note_water(x)

@@ -556,10 +556,18 @@ func act_arm(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, up: bool) -> void:
 	var segs := PackedInt32Array()
 	if name == "here":
 		segs = u.segs
-	elif name == "heavy":
-		var p := pick_pile(u, {"side": "own" if side == u.side else "opp"}, null, false)
-		if p >= 0:
-			segs = PackedInt32Array([(p % 12) / 4])
+	elif name == "heavy":                              # 整段总重最重的那一段（第三轮审查 23）；平手取靠里
+		var best := -1
+		var top := 0
+		for seg in 3:
+			var sum := 0
+			for sh in T.SOLID:
+				sum += board.w[T.pile_id(side, seg, sh)]
+			if sum > top:
+				top = sum
+				best = seg
+		if best >= 0:
+			segs = PackedInt32Array([best])
 	else:
 		segs = PackedInt32Array(SEG_MODE[name])
 	if segs.is_empty():

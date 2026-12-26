@@ -153,7 +153,7 @@ static func goo_cases() -> Array:
 		for m in re.search_all(pair[1]):
 			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次减速最高 5 秒"):
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
-	out.append_array(_both("nipen", [0, 3], ["泥巴放下"], [], "3"))
+	# 泥盆减速减法后不到 5 秒（物品线 12-27），超出变泥巴由上面的全表扫描管
 	return out
 
 
@@ -201,7 +201,7 @@ static func sense_cases() -> Array:
 static func flaw_cases() -> Array:
 	var out: Array = []
 	# 柴火垛「第一次不生效」、球胆「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
-	out.append_array(_both("nidianzi", [0], ["每次比上次轻 15%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["以后的块少原来的 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)
@@ -313,7 +313,7 @@ static func star_cases() -> Array:
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"mopan": ["改成"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["多一条", "合计"], "biandan": ["固定"]}
+	var want := {"mopan": ["改成"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:

@@ -157,7 +157,7 @@ func _goo_more(x: T.Unit, ticks: int, u: T.Unit, keep: bool) -> bool:
 	return false
 
 
-## 状态没了。糊住的那团软块会掉到这件物品自己的板上；被抹掉的不会。
+## 状态没了。减速正常结束默认什么也不掉；写了 keep 的，那团软块落到施加减速那件的开口底下（统筹 12-27）。
 func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 	if chain == 0:
 		begin_system()
@@ -181,18 +181,10 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 		x.goo_w = 0
 		var keeper := x.goo_keeper
 		x.goo_keeper = null
-		if keeper != null and how == "到点" and n > 0:
+		if keeper != null and how == "到点" and n > 0:   # 只有写了 keep 的，减速结束时在施加的那一方放一团（统筹 12-27）
 			note_water(x)
 			_drop_goo(keeper, keeper.ref, n)
 			return
-		if how == "到点" and n > 0:
-			var ps := parts(n, x.segs)
-			for j in range(0, ps.size(), 2):
-				if ps[j + 1]:
-					var p := T.pile_id(x.side, ps[j], T.SF)
-					board.add(p, ps[j + 1])
-					if log_on:
-						log_board("落", x.goo_src, T.pile_ref(p), ps[j + 1], {"how": "糊掉下来"})
 	note_water(x)
 
 
@@ -220,14 +212,26 @@ static func _alive(u: T.Unit) -> bool:
 	return u.c.cap > 0 and not u.done
 
 
-static func _by_full(pool_in: Array) -> Array:
+## 马上要触发的：照现在的速度剩下时间最短的（第三轮审查 22）；平手取靠外。盖住、接不了雨的排最后，彼此比剩多少。
+func _by_full(pool_in: Array) -> Array:
 	var best: T.Unit = null
 	for u in pool_in:
 		if not _alive(u) or u.water >= u.c.cap:
 			continue
-		if best == null or u.water * best.c.cap >= best.water * u.c.cap:
+		if best == null or _not_later(u, best):
 			best = u
 	return [] if best == null else [best]
+
+
+## a 剩下的时间不比 b 长（交叉相乘，不用小数）。
+func _not_later(a: T.Unit, b: T.Unit) -> bool:
+	var ra: int = a.c.cells * a.rate(rate_cap)
+	var rb: int = b.c.cells * b.rate(rate_cap)
+	var la: int = a.c.cap - a.water
+	var lb: int = b.c.cap - b.water
+	if ra == 0 or rb == 0:
+		return la <= lb if ra == rb else rb == 0
+	return la * rb <= lb * ra
 
 
 static func _by_secs(pool_in: Array, count: int, slow: bool) -> Array:
@@ -300,7 +304,7 @@ func items_of(u: T.Unit, name: String) -> Array:
 
 
 ## 对面的一件：带「招」的先挨（第 11 节）。
-static func _opp_one(u: T.Unit, name: String, theirs: Array) -> Array:
+func _opp_one(u: T.Unit, name: String, theirs: Array) -> Array:
 	var lure := _lured(theirs, 1)
 	if lure:
 		return lure

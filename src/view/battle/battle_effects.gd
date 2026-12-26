@@ -178,7 +178,7 @@ static func _reaction(c: Control, f: Frame) -> void:
 	var shorten := clampf((int(e.lv)-1)*0.12,0,0.4)
 	_join(c,start.lerp(target,shorten),target,minf(1,f.phase/0.38))
 	if f.action.is_empty():
-		_note(c,f,Vector2(target.x,422),"动一次")
+		_note(c,f,Vector2(target.x,422),"触发")
 
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)

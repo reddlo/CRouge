@@ -468,7 +468,7 @@ class Battle(PlankOps, WaterOps):
             if not self._can_do(u, ab, ev):
                 continue
             again = took.get(u) is ev
-            stop = ("被封住了" if u.lid_until else "") if again else self._stopped(u, ev, lv, done)
+            stop = ("被封住了" if u.lid_until and ev.kind != "start" else "") if again else self._stopped(u, ev, lv, done)
             if stop:
                 kind = "没成" if stop == "被封住了" else "到头"
                 self.log.add(self.t, kind, u.ref, ev.id, ch=self.chain, lv=lv, why=stop)
@@ -488,8 +488,8 @@ class Battle(PlankOps, WaterOps):
         self.cause = -1
 
     def _stopped(self, u, ev, lv, done):
-        """本来该响应，却被哪条上限拦住了。空串表示没拦。"""
-        if u.lid_until:
+        """本来该响应，却被哪条上限拦住了。空串表示没拦。开场那一下不看封住：两边同一拍做，左右对调要一样。"""
+        if u.lid_until and ev.kind != "start":
             return "被封住了"
         if lv > self.rules.chain_max:
             return "三层"
