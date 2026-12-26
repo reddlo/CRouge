@@ -294,6 +294,8 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() or card.is_empty() or id == held.id:
 		return {}
 	if held.id.begins_with("good"):
+		if dest.has("cell") and rack.why_at(card,dest.cell) != "":
+			return {}
 		return held.action if dest.has("cell") or dest.has("bag") or id == "buy" else {}
 	if id in ["sell","take_out"]:
 		return {"do":id,"uid":int(card.uid)}
@@ -333,7 +335,9 @@ func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
 		return
 	changes.select(result,card,action)
 	var pair_view: Array[Dictionary] = changes.cards_for(card,rack.owners,rack.shelf.get("planks",[]))
-	var text: Array[String] = changes.captions(action,card,top.money,result.get("money",top.money))
+	var dest: Dictionary = zone(focus_id).get("action",{})
+	var target_cell: int = 0 if dest.has("bag") else int(dest.get("cell",-1))
+	var text: Array[String] = changes.captions(action,card,top.money,result.get("money",top.money),target_cell)
 	var hint: String = changes.resolve(action,card,pair_view)
 	if peek == null:
 		peek = Peek.new()

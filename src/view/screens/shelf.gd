@@ -219,13 +219,13 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		var at: int = int(dest.action.cell)
 		msg = why_at(card,at)
 		if msg == "":
-			msg = "挂到第 %d 格" % at
+			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
 			if card.get("belly",{}).get("kind","") != "套":
 				neighbors(card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
-		msg = "收进背囊"
+		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
 	elif dest.get("id","") == "sell":
 		msg = "交给摊主"
 	elif dest.get("id","") == "take_out":
