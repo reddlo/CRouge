@@ -60,15 +60,17 @@ func paint() -> void:
 	var heading: String = body.kind if body.kind != "" else "最后一件"
 	words(Rect2(62,59,824,148),heading,99,INK,true)
 	words(Rect2(883,171,961,142),body.stage,34,PLUM,false,0,3)
-	var y: float = 326
+	var y: float = 333
 	for line: Dictionary in body.lines:
 		var label: String = (line.who+"　" if line.get("who","") != "" else "")+str(line.text)
 		var rows: int = wrap_text(_body,label,35 if large else 31,944).size()
 		var h: float = rows*44+9
 		words(Rect2(884,y,944,h),label,34,INK,false,0,rows)
-		y += h+17
-	words(Rect2(880,maxf(519,y+13),974,89),record(),27,PLUM,false,0,2)
+		y += h+18
 	ending_board()
+	# 账刻在水线下，和对白分两块。对白变长也不会把最后一句压在账面上。
+	slab(Rect2(35,912,823,136),INK,-7)
+	words(Rect2(53,907,787,136),record(),27,PAPER,false,1,3)
 	if not cards.is_empty():
 		choose_item()
 	for i: int in body.get("choices",[]).size():

@@ -67,6 +67,9 @@ static func variant(n: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
+		"pick-later":
+			for c: Dictionary in data("end").shelf.items.slice(4):
+				view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
@@ -142,6 +145,10 @@ static func ending(view: Dictionary, n: String) -> void:
 	var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	view.body.kind = e.title if n != "end-grain" else "平"
 	view.body.stage = e.frames[0]
+	if n == "end-settle":
+		view.body.stats = {"nights_won":1,"nights_lost":7,"money_spent":54,"delivered":1}
+	else:
+		view.body.stats = {"nights_won":8,"nights_lost":0,"money_spent":999,"delivered":12}
 	view.body.lines = []
 	for frame: String in e.frames.slice(1):
 		view.body.lines.append({"who":"","text":frame})
