@@ -60,7 +60,8 @@ def land_segs(b, u, act):
 
 def act_fall(b, u, act, ev, pct):
     n = amount(b, u, act, ev, pct)
-    if pct == 100 and u.fresh:                 # 加值一下只吃一回，给第一个落块动作（§4）
+    own = not b.borrowed                       # 套着的、照做的不吃加值，也不算「上一次自己落的」
+    if own and u.fresh:                        # 加值一下只吃一回，给第一个落块动作（§4）
         n += u.flat_all + u.flat_next
         u.flat_next = 0
         u.fresh = False
@@ -68,7 +69,7 @@ def act_fall(b, u, act, ev, pct):
     weight = n * (100 + u.pct) * belly * plank // 1_000_000
     shape = act.get("shape", SQ)
     b.land(u, shape, weight, land_segs(b, u, act))
-    if pct == 100 and weight > 0:
+    if own and weight > 0:
         u.last_fall = (shape, weight)
 
 
@@ -249,6 +250,7 @@ def act_dump(b, u, act, ev, pct):
             b.miss(x, "肚里空的")
             continue
         n, x.stash = x.stash, 0
+        x.dumped += 1
         b.note("倒", x, x.ref, n)
         b.land(x, act.get("shape", SQ), n, land_segs(b, x, act))
 
@@ -305,7 +307,9 @@ def act_copy(b, u, act, ev, pct):
             b.miss(u, "照做不了")
             continue
         power = min(act["n"], 100 * u.c.cap // x.c.cap)
-        b.do_full_of(u, b.catalog.get(x.c.id, u.c.tier), power * pct // 100, copied=True)
+        was, b.borrowed = b.borrowed, True
+        b.do_full_of(u, b.catalog.recompile(x.c, u.c.tier), power * pct // 100, copied=True)
+        b.borrowed = was
 
 
 # ---------- 动水 ----------

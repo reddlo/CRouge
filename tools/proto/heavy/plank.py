@@ -118,7 +118,7 @@ class PlankOps:
             total = board.w[side][seg][RD]
             if not total:
                 continue
-            guard = next((x for x in self.units[side] if "沿" in x.tags and seg in x.segs), None)
+            guard = next((x for x in self.guards[side] if "沿" in x.tags and seg in x.segs), None)
             if guard:
                 i = self._log_board("挡", guard.ref, pile_ref(side, seg, "圆"), total)
                 self.out.append(Ev("block", side, total, guard, (side, seg, RD), i, side))
