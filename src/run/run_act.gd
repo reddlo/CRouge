@@ -109,9 +109,9 @@ static func _buy(s: Dictionary, i: int) -> String:
 	var h := RunShelf.new_item(s, str(g["id"]), int(g["tier"]))
 	RunShelf.place_new(s, h)
 	g["sold"] = true
-	var twin := RunShelf.twin_of(s, h)
-	if twin != 0 and RunRules.unlocked(s, "merge"):
-		s["notes"].append("可以合：%s 两件同档（merge %d %d）" % [RunData.item(str(h["id"]))["name"], twin, int(h["uid"])])
+	var partners := RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
+	if not partners.is_empty():
+		s["notes"].append("可以合：%s（merge %d %d）" % [RunData.item(str(h["id"]))["name"], int(partners[0]), int(h["uid"])])
 	return ""
 
 
