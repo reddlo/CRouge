@@ -297,5 +297,5 @@ def carry(lab, day, top_n=6):
     return {"中位": share[len(share) // 2], "九成": share[len(share) * 9 // 10], "最贵的挂在": dict(spots)}
 
 
-def open_lab(procs=8):
-    return Lab(procs=procs)
+def open_lab(procs=5):
+    return Lab(procs=min(procs, boot.MAX_PROCS))

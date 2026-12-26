@@ -93,7 +93,7 @@ def check(catalog, rules):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("cmd", choices=("make", "check"))
-    parser.add_argument("--procs", type=int, default=8)
+    parser.add_argument("--procs", type=int, default=5)
     args = parser.parse_args()
     if args.cmd == "check":
         from heavy.lab import ctx

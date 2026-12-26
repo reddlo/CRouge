@@ -2,7 +2,7 @@
 
 用大量自动对局把物品和系统调到「很多打法都能赢，没有一套通吃」。战斗用 `tools/proto/heavy`（Python 对照实现），这里只管造阵容、成批打、出报告、写 `data/tune.json`。
 
-只用标准库，Python 3.14。最多开 12 个进程（`--procs`，默认 8）。控制台乱码加 `-X utf8`。
+只用标准库，Python 3.14。同时至多 5 个进程（`--procs`，默认 5，`boot.MAX_PROCS` 封顶），一律低优先级启动。控制台乱码加 `-X utf8`。
 
 ```
 py -3 -X utf8 tools/sim/sim.py check                     入库检查，不打仗，一秒出报告；有「错」时退出码 1
