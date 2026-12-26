@@ -1,0 +1,75 @@
+class_name ItemArt
+extends RefCounted
+## 只在正式稿缺席时查母版。导出用导入资源，纯净 checkout 的 -s 可直接读 PNG。
+
+const FINAL := "res://assets/art/items/"
+const PILOT := "res://assets/art/fx/pilot/"
+const PILOT_NAMES := {
+	"滚蛋":"gundan", "冷板凳":"lengbandeng", "水涨船":"shuizhangchuan", "搁浅的船":"shuizhangchuan",
+	"落井石":"luojingshi", "压箱底":"yaxiangdi", "拖油瓶":"tuoyouping", "软柿子":"ruanshizi",
+	"墙头草":"qiangtoucao", "半桶水":"bantongshui", "铁公鸡":"tiegongji", "门挡":"mendang",
+	"门槛":"mendang", "漏勺":"loushao", "关不严的龙头":"guanbuyandelongtou", "歪龙头":"guanbuyandelongtou",
+	"烂摊子":"lantanzi", "大肚缸":"dadugang", "大肚坛":"dadugang", "没底的缸":"dadugang"
+}
+static var _cache: Dictionary = {}
+static var _textures: Dictionary = {}
+
+static func texture(path: String) -> Texture2D:
+	if _textures.has(path):
+		return _textures[path]
+	var tex: Texture2D
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		if image and not image.is_empty():
+			image.generate_mipmaps()
+			tex = ImageTexture.create_from_image(image)
+	if tex:
+		_textures[path] = tex
+	return tex
+
+static func get_art(card: Dictionary) -> Dictionary:
+	var id := str(card.get("id", ""))
+	var tier := clampi(int(card.get("tier", 0)), 0, 3)
+	var alias := str(PILOT_NAMES.get(card.get("name", ""), id))
+	var key := "%s/%s/%d" % [id, alias, tier]
+	if not _cache.has(key):
+		var art := _read(FINAL + id + "/", tier, false)
+		if art.is_empty():
+			art = _read(PILOT + alias + "/", tier, true)
+		_cache[key] = art
+	return _cache[key]
+
+static func _read(folder: String, tier: int, preview: bool) -> Dictionary:
+	var file := folder + "meta.json"
+	if not FileAccess.file_exists(file):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file)) != OK or not json.data is Dictionary:
+		push_error("%s 第 %d 行，%s" % [file, json.get_error_line(), json.get_error_message()])
+		return {}
+	var meta: Dictionary = json.data
+	var levels: Variant = meta.get("belly", {})
+	var grade := str(tier)
+	if preview and levels is Dictionary and not levels.has(grade) and not levels.is_empty():
+		grade = str(levels.keys()[0])
+	var prefix := folder + grade
+	var base := texture(prefix + ".png")
+	var mask := texture(prefix + "-belly.png")
+	if not base or not mask:
+		return {}
+	var dims := base.get_size()
+	var edges: Variant = levels.get(grade) if levels is Dictionary else levels[tier]
+	var center: Array = meta.get("center", {}).get(grade, [dims.x / 2.0, dims.y / 2.0])
+	if not edges is Array or edges.size() != 2 or dims != mask.get_size():
+		push_error("%s 第 %s 档肚子上下沿或遮罩尺寸有误" % [file, grade])
+		return {}
+	return {"base":base, "mask":mask, "cuts":texture(prefix + "-cuts.png"), "size":dims,
+		"hook":_point(meta, "hook", dims), "mouth":_point(meta, "mouth", dims),
+		"open":_point(meta, "open", dims), "center":Vector2(center[0], center[1]) / dims,
+		"bounds":Vector2(edges[0], edges[1]) / dims.y}
+
+static func _point(meta: Dictionary, key: String, dims: Vector2) -> Vector2:
+	var p: Array = meta.get(key, [dims.x * 0.5, dims.y if key == "open" else 0.0])
+	return Vector2(p[0], p[1]) / dims
