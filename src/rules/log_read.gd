@@ -72,8 +72,15 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 		"落":
 			var sh := o.get_slice("/", 2)
 			var one: String = SHAPE_ONE.get(sh, "%d 重") % n
-			if how == "糊掉下来":
-				return "%s：减速超出的部分变成泥巴，放了%s" % [actor, one]
+			if how == "糊掉下来":                        # 两种：减速结束掉下来（前一条是「揭」），超出的部分当场落下（第三轮审查 27）
+				var where_side := "我方" if int(o.get_slice("/", 0)) == 0 else "对方"
+				var j := i - 1                             # 往前跳过记水位和同一团劈开的另一半
+				while j >= 0 and (str(log[j].get("k", "")) == "水" or str(log[j].get("x", {}).get("how", "")) == "糊掉下来"):
+					j -= 1
+				var ended := j >= 0 and str(log[j].get("k", "")) == "揭"
+				if ended:
+					return "%s：减速结束，在%s放了%s" % [actor, where_side, one]
+				return "%s：减速超出的部分变成泥巴，在%s放了%s" % [actor, where_side, one]
 			var side := int(o.get_slice("/", 0))
 			if _side_of(who) >= 0 and side != _side_of(who):
 				return "%s：在%s放了%s" % [actor, "我方" if side == 0 else "对方", one]
@@ -128,6 +135,12 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 					return "%s：从水里捞回 %d 重" % [actor, n]
 				"按住":
 					return "%s：%s的块 %s 秒内推不走" % [actor, _seg(o), _secs(n)]
+				"借座":                                   # 第三轮审查 47：下一个块换位置、放的块变轻
+					return "%s：%s的下一个块落到它这里" % [actor, _who(o, who)]
+				"百分比":
+					return "" if n >= 0 else "%s：%s这场放的块轻 %d%%" % [actor, _who(o, who), -n]
+		"潮":
+			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "早" if n > 0 else "晚", _secs(absi(n))]
 		"断":
 			return "%s：让%s洒掉 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"抢":

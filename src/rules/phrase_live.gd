@@ -163,6 +163,33 @@ static func overrides(b: Core, u: T.Unit, c: T.Compiled, borrowed: bool, pct: in
 	return res
 
 
+## 照做的全部（第三轮审查 31）：它接满时会做的每一口、每个动作，按我的档次、出 power 的力折好；
+## 带条件的写在前面「右边没有物品时，……」，复制不了的（本身是复制）不写。没有可写的返回 {}。
+static func _copied_all(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionary:
+	var c: T.Compiled = b.catalog.recompile(x.c, u.c.tier)
+	var mul := (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank
+	var parts := PackedStringArray()
+	var keep_cx := PhraseT.A.cx.duplicate()
+	for ab in c.abils:
+		var a: T.Ability = ab
+		if a.on != "full" or a.has_copy:
+			continue
+		var ovs: Array = []
+		for act in a.acts:
+			var n := b.amount(u, act, null, power)
+			if act["a"] in ["fall", "fall_as", "glue_fall"]:
+				n = T.fdiv(n * mul, 1000000)
+			ovs.append({"n": n, "resolved": true})
+		var row := PhraseT.ability_row(a, ovs)
+		var conds := "、".join(row["conds"])
+		var body := "，".join(row["acts"])
+		parts.append(("%s时，%s" % [conds.trim_suffix("时"), body]) if conds != "" else body)
+	PhraseT.A.cx = keep_cx
+	if parts.is_empty():
+		return {}
+	return {"copy_text": "；".join(parts), "why": "%s 效果" % _pct_text(power)}
+
+
 ## 照做：它接满时头一个落块，用我的料、按我的档次、出 power 的力，真会落多少。没有落块就只写力道。
 static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionary:
 	var c: T.Compiled = b.catalog.recompile(x.c, u.c.tier)
@@ -210,7 +237,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var power := T.fdiv(mini(int(act["n"]), 100 * u.c.cap / who[0].c.cap) * pct, 100)
 			if act.get("who", "in") in DYNAMIC_WHO:     # 对象随场上变的：写物品表的上限（审查二 卡面 11）
 				return {}
-			return _copied_fall(b, u, who[0], power)
+			var all := _copied_all(b, u, who[0], power)
+			return all if not all.is_empty() else _copied_fall(b, u, who[0], power)
 		"pour", "drain":                               # 快进、倒退几秒要按对象的格数折（几件大小不一写 -1）
 			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
 			if act.has("per") and act.has("k10") and static_per:   # 按金币快进的：主句写现在的秒数，加成那句照留
@@ -228,7 +256,16 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			var n := b.amount(u, act, null, pct)
 			if who.is_empty():
 				return {"n": n}
-			return {"n": maxi(1, T.fdiv(n, who[0].c.cells))}
+			var vals: Array = []                       # 按每件的格数分（第三轮审查 32）；几件不一样写「1 到 2 秒」
+			for x in who:
+				var v := maxi(1, T.fdiv(n, x.c.cells))
+				if not v in vals:
+					vals.append(v)
+			vals.sort()
+			var unit_k := "sec" if kind == "open" else "pct"
+			if vals.size() == 1:
+				return {"n": vals[0]}
+			return {"n": vals[0], "n_text": "%s 到 %s" % [PhraseT.A.unit(vals[0], unit_k), PhraseT.A.unit(vals[-1], unit_k)]}
 		"shake":
 			for x in b.items_of(u, act.get("who", "self")):
 				if x.inner != null:

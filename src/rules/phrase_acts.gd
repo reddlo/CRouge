@@ -176,6 +176,9 @@ static func target(act: Dictionary) -> String:
 ## 返回 {text, limit}：limit 写在这个动作后面的括号里。
 static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var kind: String = act["a"]
+	if live.has("copy_text"):                        # 架上的复制：会复制到的每件事都写（第三轮审查 31）
+		var who_c: String = item_name(act.get("who", "in")).replace("的物品", "物品")
+		return {"text": "复制%s：%s" % [who_c, live["copy_text"]], "limit": str(live.get("why", ""))}
 	var pa: Dictionary = parts()["actions"].get(kind, {})
 	var tpl: String = pa.get("card", pa.get("cn", kind))
 	var n: int = live.get("n", act.get("n", 0))
@@ -209,6 +212,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if pa.has("limit"):
 		limits.append(str(pa["limit"]).replace("{n}", unit(n, u)))
 	var n_text := unit(n, u)
+	if live.has("n_text"):
+		n_text = str(live["n_text"])
 	var tail := ""
 	var inline := false
 	if kind in ["pour", "drain"] and not has_per:
@@ -293,6 +298,12 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 				tail = ""
 		elif has_per:
 			limits.append("一次减速不超过 %s 秒，多出的变成泥巴放下" % unit(cap, "sec"))
+	if kind == "goo" and act.get("keep", 0) and not has_per:   # 写了 keep 的：减速结束时在我方放一团（统筹 12-27）
+		var pcts: Array = CatalogT.default_catalog().prices.get("tier", [100, 100, 100, 100])
+		var tp: int = int(pcts[clampi(int(cx.get("tier", 0)), 0, pcts.size() - 1)])
+		var w := T.fdiv(rule("goo_w_per_sec") * mini(n, rule("goo_cap")) * tp, 100 * 10)
+		if w > 0:
+			text += "，减速结束时在我方放一团 %d 重的泥巴" % w
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	for i in limits.size():

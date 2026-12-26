@@ -24,11 +24,11 @@ const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "
 ## 「那一堆」按触发说清是哪一堆
 const EVENT_PILE := {"in_fall": "刚放下那一堆", "out_fall": "刚放下那一堆", "side_fall": "刚放下那一堆",
 	"front_fall": "刚放下那一堆", "seg_fall": "刚放下那一堆", "roll_own": "滚动那一堆", "roll_opp": "滚动那一堆",
-	"hit_own": "被动那一堆", "cross_in": "滚过来那一堆", "cross_out": "滚过去那一堆"}
+	"hit_own": "被动那一堆", "cross_in": "过来的那一堆", "cross_out": "过去的那一堆"}
 ## 「按那一下算」的那一下，按触发说成具体的东西
 const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any": "掉水块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
-	"cross_in": "滚过来那颗圆球", "cross_out": "滚过去那颗圆球", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
+	"cross_in": "过来的那个块", "cross_out": "过去的那个块", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
 	"waste_own": "浪费掉的秒数", "spill": "多出来的秒数", "spill_own": "多出来的秒数", "wet": "被快进的秒数", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
@@ -65,6 +65,7 @@ static func def_card(def: Dictionary, tier: int) -> Dictionary:
 ## cx：every 多久一次，here 下方怎么写，tags，dry、fade，inner_fixed，mirror（战斗里对方的卡，左右对调）。
 static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = [], cx: Dictionary = {}) -> Dictionary:
 	A.cx = cx.duplicate()
+	A.cx["tier"] = c.tier
 	if not A.cx.has("every"):
 		A.cx["every"] = "每 %d 秒" % c.secs
 	if not A.cx.has("tags"):
@@ -76,8 +77,11 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 			continue
 		if ch == "容" and A.cx.get("inner_fixed", false):
 			continue
-		if T.has_tag(int(A.cx["tags"]), ch) and texts.size() < MAX_LINES:
-			texts.append("%s。" % TAG_SAYS[ch])        # 直接写效果，不写名字（统筹 12-27）
+		if T.has_tag(int(A.cx["tags"]), ch):
+			if texts.size() < MAX_LINES:
+				texts.append("%s。" % TAG_SAYS[ch])    # 直接写效果，不写名字（统筹 12-27）
+			else:                                       # 卡满了也写，并进最后一条（第三轮审查 28）
+				texts[-1] = str(texts[-1]) + " %s。" % TAG_SAYS[ch]
 	if A.cx.get("mirror", false):
 		texts = texts.map(func(s): return mirror_lr(s))
 	var says: Array = []
@@ -158,6 +162,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
+	var money_parts := PackedStringArray()
 	var prev := ""
 	A.cx["ev"] = EVENT_NOUN.get(ab.on, "那一下")
 	A.cx["on"] = ab.on
@@ -169,12 +174,14 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
 			t = t.replace(prev, "它们" if many else "它")
 		prev = A.target(ab.acts[k])
-		if said.has("money"):                           # 「每有 1 金币，方块再重 0.7」另算一段
+		if said.has("money"):                           # 「每有 1 金币，方块再重 0.7」另算一段，放在这一口最后（第三轮审查 18）
 			acts.append(t + ("（%s）" % said["limit"] if said["limit"] != "" else ""))
-			t = str(said["money"]) + ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else "")
+			money_parts.append(str(said["money"]) + ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else ""))
+			continue
 		elif said["limit"] != "":
 			t += "（%s）" % said["limit"]
 		acts.append(t)
+	acts.append_array(money_parts)
 	var conds := PackedStringArray()
 	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
@@ -343,7 +350,7 @@ static func _split_long(rows: Array) -> bool:
 			for shape in ["方块", "圆球", "泥巴"]:
 				rest[0] = rest[0].replace("，%s再重" % shape, "，这个%s再重" % shape)
 		rows.insert(i + 1, {"when": "", "trig": "", "lead": lead, "conds": PackedStringArray(), "acts": rest,
-			"limits": PackedStringArray(), "mod": []})
+			"limits": PackedStringArray(r["limits"]), "mod": []})   # 「每场一次」这类管整口的，拆出去的那句也写（第三轮审查 17）
 		return true
 	return false
 
