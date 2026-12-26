@@ -37,10 +37,27 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 			gains.append(m)
 		else:
 			others.append(m)
-	var out: Array = (gains + others).slice(0, MAX_MARKS)
+	var out: Array = (gains + others + _later_marks(state, later, bind)).slice(0, MAX_MARKS)
 	if not out.is_empty():
 		return out
 	return [STORY] if story else [NONE]
+
+
+## 之后才发生的得失也写出来（17 第二节 6：能写真结果就写真结果），前面带什么时候。
+static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> Array:
+	var out: Array = []
+	for l in later:
+		if not l is Dictionary:
+			continue
+		var after := str(l.get("after", ""))
+		var when := "明天起" if after == "next_morning" else "之后"
+		for v in l.get("do", []):
+			if not v is Dictionary or v.is_empty():
+				continue
+			var t := _text(state, str(v.keys()[0]), v[v.keys()[0]], bind).trim_prefix("这一局")
+			if t != "":
+				out.append("（%s，%s）" % [when, t])
+	return out
 
 
 ## 一个后果一句，带括号；不出或缺数据返回空串。
@@ -62,8 +79,14 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return _with(_n(state, bind, x), "交出%s")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
-			var into := "一件物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
-			return "接下委托「%s」，放进%s里" % [q.get("name", ""), into] if str(q.get("name", "")) != "" and into != "" else ""
+			var into := "你的一件大物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
+			if str(q.get("name", "")) == "" or into == "":
+				return ""
+			# 念读时读者分不清是送人还是塞自己的东西（协调者 12-27）：先写送给谁，再写路上装在哪
+			var to := str(RunMap.recipient(state, q).get("to", q.get("to", "")))
+			var whom := "你挑的一位" if to == "任选" else RunWords.who_show(to) if to != "" else ""
+			var send := "送给%s，" % whom if whom != "" else ""
+			return "接下委托「%s」：%s路上先装在%s里" % [q.get("name", ""), send, into]
 		"quest_give":
 			return _with(str(RunQuests.resolve(x).get("name", "")), "交出委托「%s」")
 		"take_out":
@@ -90,7 +113,10 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 		"lock_inner":
 			return _with(_n(state, bind, x), "%s里面的东西以后拿不出来")
 		"arch":
-			return "你今晚亲自顶板" if str(x) != "carry" else "以后能多送一件委托"
+			if str(x) == "carry":
+				return "以后能多送一件委托"
+			var parts: Array = RunVerbs.arch_switches(str(x)).map(func(w): return _switch(state, w, bind).trim_prefix("今晚")).filter(func(t): return t != "")
+			return "你今晚亲自顶板" + ("，" + "，".join(parts) if not parts.is_empty() else "")
 		"foe":
 			return "今晚的对手换成它"
 		"person":
@@ -168,6 +194,11 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 			return "%s%s放的块都会被固定" % [whose, span]
 		"split":
 			return "%s%s每个块分成两份放" % [whose, span]
+		"arms":
+			var sd: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
+			if not v is Array or (v as Array).size() != 3:
+				return ""
+			return "%s%s内侧、中间、外侧的重量分别算 %d、%d、%d 倍" % [span, sd, int(v[0]), int(v[1]), int(v[2])]
 		"call_ticks":
 			var side: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
 			return "%s%s装水都%s一点" % [span, side, "慢" if n > 10 else "快"] if n != 10 else ""

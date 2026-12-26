@@ -239,7 +239,11 @@ func p_merge_place_and_lose() -> void:
 	var r3 := RunFlow.act(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])})
 	ok(r3["ok"] and r3["state"]["shelf"].size() == 1 and int(r3["state"]["shelf"][0]["cell"]) == 2, "背包那件拖到架上那件，合出来留在架上那格")
 	c["dents"] = ["jian"]
-	ok(bool(RunFlow.preview(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])}).get("lose", false)), "带强化的合成 lose=true")
+	ok(not bool(RunFlow.preview(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])}).get("lose", true)), "强化会并过去，带强化的合成 lose=false")
+	c["mouth"] = {"part": "k01"}
+	d["mouth"] = {"part": "k02"}
+	var pv2 := RunFlow.preview(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])})
+	ok(not pv2["ok"] or (bool(pv2.get("lose", false)) and str(pv2.get("lose_text", "")).contains("触发配件")), "两件同一处都装了配件，放上去那件的配件会丢，写明 %s" % str(pv2.get("lose_text", pv2.get("error", ""))))
 
 
 ## 第一局第 1、2 天只给单独挂着也会动的（solo）；表没到时都算会动。
