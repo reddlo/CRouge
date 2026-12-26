@@ -45,7 +45,7 @@ func show_view(data: Dictionary) -> void:
 		b.queue_free()
 	for a: Dictionary in actions(data):
 		var btn := Button.new()
-		btn.text = str(a.get("label", a.do))
+		btn.text = str(a.get("label", ""))
 		btn.add_theme_font_size_override("font_size", 30)
 		btn.pressed.connect(acted.emit.bind(a.action))
 		_buttons.add_child(btn)

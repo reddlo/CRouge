@@ -189,7 +189,7 @@ func _replay_opts() -> Dictionary:
 func _setup_battle() -> void:
 	var log: Array = _battle.run.get("log", [])
 	if not current.call("setup", _battle.me, _battle.foe, log, catalog, _replay_opts()):
-		push_error("外壳：战斗画面拒收这一场（%s）" % _battle.opts)
+		_fallback("战斗画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
 
 
 func _setup_after() -> void:
@@ -198,4 +198,17 @@ func _setup_after() -> void:
 	result.merge(_battle.run, false)
 	result.erase("log")
 	if not current.call("setup", _battle.me, _battle.foe, log, catalog, result, _replay_opts()):
-		push_error("外壳：战后画面拒收这一场")
+		_fallback("战后画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
+
+
+## 正式画面放不了这一场时（比如对面有规则层还不认的物品），换成占位面板，这一局照样能往下走。
+## 原因写进日志（警告，不弹出错面板），并在占位面板上直说。
+func _fallback(why: String) -> void:
+	push_warning("外壳：" + why)
+	var page := _page("fallback")
+	for p: Control in _pages.values():
+		p.visible = p == page
+	current = page
+	move_child(page, -1)
+	page.call("show_view", view)
+	page.call("show_error", why)

@@ -146,6 +146,9 @@ func _battle(page: Control) -> void:
 	var stage_at: Vector2 = page.get("_stage").position
 	if float(page.get("speed")) < 4.0:
 		await _click_at(page, hud.call("button", 5).get_center() + stage_at)
+	if not _watch(int(m.shown.get("top", {}).get("day", 0))):
+		var bar: Rect2 = hud.get("SCRUB")
+		await _click_at(page, Vector2(bar.end.x - 3, bar.get_center().y) + stage_at)  # 拖进度条到最后
 	var replay: Object = page.get("replay")
 	var limit := 0
 	while float(page.get("clock")) < float(replay.get("score").get("duration")) and limit < 7200:
@@ -155,6 +158,12 @@ func _battle(page: Control) -> void:
 		if not bool(page.get("playing")) and float(page.get("clock")) < float(replay.get("score").get("duration")):
 			await _click_at(page, hud.call("button", 0).get_center() + stage_at)
 	await _click_at(page, hud.call("button", 0).get_center() + stage_at)
+
+
+## 哪几天的战斗从头看到尾（量帧时间用）；其余几天拖进度条到最后再点继续，省时间。
+func _watch(day: int) -> bool:
+	var spec := str(m.args.get("watch", "8"))
+	return spec == "all" or str(day) in spec.split(",")
 
 
 ## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
@@ -263,7 +272,8 @@ func _key(code: Key) -> void:
 
 
 func _finish() -> void:
-	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "problems": problems,
+	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
+		"error_texts": m.guard.seen_texts, "problems": problems,
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
 		"ended_at": "title" if started_run else str(m.shown.get("phase", ""))}
 	var text := JSON.stringify(report, " ")
@@ -272,6 +282,7 @@ func _finish() -> void:
 		var f := FileAccess.open(shots.path_join("report.json"), FileAccess.WRITE)
 		if f != null:
 			f.store_string(text)
-	var ok: bool = problems.is_empty() and m.guard.count == 0
-	print("AUTOPLAY_DONE ok=%s steps=%d screens=%d errors=%d overflow=%d" % [ok, steps, screens, m.guard.count, overflow.size()])
+	var ok: bool = problems.is_empty() and m.guard.script_errors == 0
+	print("AUTOPLAY_DONE ok=%s steps=%d screens=%d script_errors=%d errors=%d overflow=%d" % [
+		ok, steps, screens, m.guard.script_errors, m.guard.count, overflow.size()])
 	get_tree().quit(0 if ok else 1)

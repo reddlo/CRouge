@@ -47,6 +47,8 @@ class Catcher extends Logger:
 
 var catcher := Catcher.new()
 var count: int = 0
+var script_errors: int = 0
+var seen_texts: Dictionary = {}
 var trail: Array[String] = []
 
 
@@ -65,11 +67,18 @@ func note(what: String) -> void:
 func poll() -> Array[Dictionary]:
 	var got := catcher.take()
 	count += got.size()
+	for e: Dictionary in got:
+		if fatal(e):
+			script_errors += 1
+		if seen_texts.size() < 200:
+			seen_texts[str(e.text)] = int(seen_texts.get(str(e.text), 0)) + 1
 	return got
 
 
+## 只有脚本错误（类型不对、空引用、调用不存在的函数……）才弹出错面板：这时那一下确实没做成。
+## push_error 是写代码的人主动报的数据问题，游戏还能走，只进日志和自动玩的报告。
 static func fatal(e: Dictionary) -> bool:
-	return int(e.type) == Logger.ERROR_TYPE_SCRIPT or str(e.file).begins_with("res://src/")
+	return int(e.type) == Logger.ERROR_TYPE_SCRIPT
 
 
 ## 写日志文件，回它在磁盘上的真实路径。
