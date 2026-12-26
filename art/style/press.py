@@ -72,10 +72,37 @@ def outline(shape):
     )
 
 
-def p(d, c=K, a=""):
+@lru_cache(4096)
+def _ink_groups(d):
+    """同一刀里的独立实件各印一次，套在实件里的轮廓才是孔。"""
+    if d.count("M") < 2:
+        return ((d, "nonzero"),)
+    paths = re.findall(r"M[^M]+", d)
+    surfaces = [poly(path) for path in paths]
+    # 只拿近似多边形判定包容关系。输出仍用原始曲线，反向画的两根横木也能搭接。
+    order = sorted(range(len(paths)), key=lambda i: -surfaces[i].area)
+    groups = {}
+    for i in order:
+        owner = next((j for j in groups if surfaces[j].covers(surfaces[i])), i)
+        if owner == i:
+            groups[i] = [paths[i]]
+        elif not surfaces[owner].equals(surfaces[i]):
+            groups[owner].append(paths[i])
+    return tuple(
+        ("".join(groups[i]), "evenodd" if len(groups[i]) > 1 else "nonzero")
+        for i in sorted(groups)
+    )
+
+
+def p(d, c=K, a="", *, rule=None):
     if not d:
         return ""
-    return f'<path fill="{c}" fill-rule="evenodd" d="{d}" {a}/>\n'
+    # 承重壁由外壳和纸腔相减。带属性的整版保留单个标记，不能拆散或复制 id。
+    if rule is None and a:
+        rule = "evenodd"
+    groups = ((d, rule),) if rule else _ink_groups(d)
+    return "".join(f'<path fill="{c}" fill-rule="{fill}" d="{path}" {a}/>\n'
+                   for path, fill in groups)
 
 
 def g(body, t="", a=""):
@@ -88,7 +115,7 @@ def put(body, x, y, z=1, r=0):
 
 
 def box(x, y, w, h, c=K):
-    return p(f"M{x} {y}h{w}v{h}h-{w}Z", c)
+    return p(f"M{x} {y}h{w}v{h}h-{w}Z", c, rule="evenodd")
 
 
 def beam(x, y, X, Y, w=12, c=K):
@@ -213,7 +240,7 @@ def tx(s, x, y, size, c=K, weight="cut", align="left", tracking=0):
         d, w, em = glyph(ch, weight)
         z = size / em
         if d:
-            a += g(p(d, c).replace("evenodd", "nonzero"), f"translate({pos:g} 0)")
+            a += g(p(d, c, rule="nonzero"), f"translate({pos:g} 0)")
         pos += w + tracking / z
     x -= {"left": 0, "center": 0.5, "right": 1}[align] * (pos * z - tracking)
     return g(

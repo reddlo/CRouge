@@ -28,9 +28,9 @@ func _run() -> void:
 		"key": await _key()
 		"after": await _after()
 		"flip": await _flip()
-		"blind3": await _blind("day3-1",[34,55,100,193,276,316])
-		"blind5": await _blind("day5-0",[31,54,110,184,282,321])
-		"blindS": await _blind("strong5",[30,120,268,277,388,401])
+		"blind3": await _blind("day3-1",[53,66,121,210,281,304])
+		"blind5": await _blind("day5-0",[56,77,124,217,287,306])
+		"blindS": await _blind("strong5",[36,97,163,174,234,242])
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
@@ -133,7 +133,7 @@ func _key() -> void:
 	await _moment("02-fall",_find("落",ring),0.38)
 	await _moment("03-count",_find("声"),0.52)
 	await _moment("05-full",rec.log.size()-1,1.0)
-	_start("strong5")
+	_start("day3-1")
 	await _moment("04-spill",_find("离",rec.log.size()-1,true,2))
 	_start("strong8")
 	view.frame.alt = true
@@ -147,7 +147,7 @@ func _key() -> void:
 func _after() -> void:
 	var page := After.new()
 	target.add_child(page)
-	for label: String in ["day3-1","strong8","day8-1"]:
+	for label: String in ["day3-1","strong8","day8-1","day1-0","strong5"]:
 		_start(label)
 		view.hide()
 		page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts)
@@ -155,6 +155,12 @@ func _after() -> void:
 			page._press(page.TABS[1].get_center())
 			page._hover_at(page.section.slices.back().box.get_center())
 		await _take(label)
+	page._press(page.curve.card_box(0).get_center())
+	assert(page.preview.playing)
+	page.preview.set_process(false)
+	page.preview._process(0.12)
+	await _take("turn")
+	page._close_preview()
 	page.jump_to(page.section.slices.back().layer.i)
 	await _take("preview")
 	var b := Linked.first_night()
@@ -182,7 +188,7 @@ func _wide() -> void:
 	await _take("04-cutaway")
 
 func _flip() -> void:
-	_start("strong5")
+	_start("day3-1")
 	var end: int = rec.log.size() - 1
 	var spill := _find("离",end,true,2)
 	var hit := _find("落",spill,true)
@@ -194,12 +200,18 @@ func _flip() -> void:
 	for row: Array in rows:
 		await _moment("%03d-%02d" % [int(row[0]),roundi(row[1]*100)],row[0],row[1])
 
-func _blind(label: String, hits: Array[int]) -> void:
+func _blind(label: String, ticks: Array[int]) -> void:
 	_start(label)
 	var table := view.replay.score
-	for j: int in hits.size():
-		var i := hits[j]
-		assert(rec.log[i].k == "落")
+	for j: int in ticks.size():
+		var i := -1
+		var best := INF
+		for event: Dictionary in rec.log:
+			var delta := absf(float(event.t)-ticks[j])
+			if event.k == "落" and event.c >= 0 and delta < best:
+				i = int(event.i)
+				best = delta
+		assert(i >= 0)
 		await _moment("%d-1" % (j+1),int(rec.log[i].c),0.67)
 		view.seek_seconds(lerpf(table.starts[i],table.hits[i],0.68))
 		await _take("%d-2" % (j+1))
@@ -267,6 +279,9 @@ func _wood() -> void:
 	view.hide()
 	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
 	await _take("04-after")
+	var packed := Linked.planks(true)
+	assert(page.setup(packed.me,packed.foe,packed.log,packed.cards,packed.result,packed.opts))
+	await _take("05-max")
 
 func _profile() -> void:
 	_start("strong8")

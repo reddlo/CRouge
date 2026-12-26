@@ -244,3 +244,46 @@ static func seg_name(state: Dictionary, h: Dictionary) -> String:
 	var mid := int(h["cell"]) + (cells_of(h) - 1) / 2
 	var per := int(RunData.rules()["cells_per_seg"])
 	return ["近", "中", "梢"][clampi((mid - 1) / per, 0, 2)]
+
+
+## 一次摆好整副架子：order 里的物品从 start 格起依次往外挨着挂，别的架上物品收进背囊。
+## {"do":"arrange","order":[uid…],"start":1}；start 省略时让最外那件挂在最外格（外段臂长）。
+static func arrange(state: Dictionary, order: Array, start: int = 0) -> String:
+	var n := RunRules.shelf_cells(state)
+	var total := 0
+	var seen := {}
+	for u in order:
+		var h := get_item(state, int(u))
+		if h.is_empty() or seen.has(int(u)):
+			return "没有这件"
+		seen[int(u)] = true
+		total += cells_of(h)
+	if total > n:
+		return "架子挂不下"
+	var off: Array = state["shelf"].filter(func(h): return not seen.has(int(h["uid"])))
+	if state["bag"].size() + off.size() - _from_bag(state, order) > RunRules.bag_cells(state):
+		return "背囊放不下换下来的"
+	if start <= 0:
+		start = n - total + 1
+	if start < 1 or start + total - 1 > n:
+		return "架子挂不下"
+	for h in off:
+		take(state, int(h["uid"]))
+		h["cell"] = 0
+		state["bag"].append(h)
+	var cell := start
+	for u in order:
+		var h := take(state, int(u))
+		h["cell"] = cell
+		state["shelf"].append(h)
+		cell += cells_of(h)
+	sort_shelf(state)
+	return ""
+
+
+static func _from_bag(state: Dictionary, order: Array) -> int:
+	var k := 0
+	for u in order:
+		if find(state, int(u))["where"] == "bag":
+			k += 1
+	return k

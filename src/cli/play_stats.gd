@@ -40,7 +40,7 @@ func play(bot: String, seed: int) -> Dictionary:
 		_watch(st, v)
 		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
 			break
-		var a := BotBrain.decide(bot, v, rng)
+		var a := BotSmart.decide(v, s, rng) if bot == "smart" else BotBrain.decide(bot, v, rng)
 		var r := RunFlow.act(s, a)
 		if not r["ok"]:
 			a = BotBrain.fallback(v)

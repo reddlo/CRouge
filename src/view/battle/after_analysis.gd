@@ -9,11 +9,11 @@ var words: Array[String] = []
 var stats: Dictionary = {}
 var trace: Array[Dictionary] = []
 var turns: Array[Dictionary] = []
-var quiet: Array[String] = ["",""]
+var loss_hint: String = ""
 var max_diff: int = 1
 var can_retry: bool = true
 var retry_reason: String = ""
-var _milestones: Array[Dictionary] = []
+const Moments := preload("res://src/view/battle/after_turns.gd")
 var _action_at: Dictionary = {}
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, result: Dictionary,
@@ -25,25 +25,90 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, resu
 	retry_reason = str(result.get("retry_reason","这场不能重压"))
 	_stats(logbook,result.get("shares",[]))
 	_curve(logbook,result.get("timeline",[]))
-	_mark_turns(result.get("turns",[]))
+	turns = Moments.choose(game,result.get("turns",[]))
+	for turn: Dictionary in turns:
+		max_diff = maxi(max_diff,absi(int(turn.d)))
+	_summary(result)
+	return true
+
+func _summary(result: Dictionary) -> void:
 	words.clear()
 	for word: Variant in result.get("words", []):
-		if words.size() >= 4:
-			break
 		var line := str(word.get("text","")) if word is Dictionary else str(word)
-		if not line.is_empty():
+		if not line or "最闲" in line or "一整场一次没响" in line or "一整场只响" in line:
+			continue
+		line = line.replace("你会","我会").replace("你在","我在").replace("己方","我")
+		if words.size() < 3:
 			words.append(line)
-	if words.is_empty():
+		elif "没有" in line and not words.any(func(old: String) -> bool: return "没有" in old):
+			words[2] = line
+	if words.size() < 3:
+		var provided := words.duplicate()
+		words.clear()
 		_facts()
-	return true
+		for line: String in words:
+			if provided.size() < 3 and line not in provided:
+				provided.append(line)
+		words = provided
+	loss_hint = ""
+	if game.state.winner == 1:
+		loss_hint = str(result.get("loss_hint",""))
+		if loss_hint.is_empty():
+			loss_hint = _loss()
+
+func _loss() -> String:
+	if game.state.why == "钉子没崩完":
+		return "还剩 %d 根钉子，板子没能松开。" % int(game.state.nails)
+	var wet := false
+	var fullest := 0
+	var spill := {}
+	for e: Dictionary in game.score.events:
+		if e.o != "0":
+			continue
+		if e.k == "沾":
+			wet = true
+		elif e.k == "声":
+			fullest = maxi(fullest,int(e.n))
+		elif e.k in ["离","断"] and int(e.n) >= int(spill.get("n",1)):
+			spill = e
+	if spill:
+		if spill.k == "断":
+			return "%.1f 秒，%s断了我的水，没能连着舀满。" % [spill.t*0.1,game.label(spill.s)]
+		return "%.1f 秒，我的斗离水，洒掉了 %d 格。" % [spill.t*0.1,int(spill.n)]
+	if wet:
+		return "我的斗最多舀满 %d 格，还差 %d 格。" % [fullest,game.need[0]-fullest]
+	return _dry()
+
+func _dry() -> String:
+	var closest := 2147483647
+	var t := 0
+	var final := game.cursor
+	for e: Dictionary in game.score.events:
+		var i := int(e.i)
+		if i+1 < game.score.events.size() and game.score.events[i+1].t == e.t:
+			continue
+		game.seek(i)
+		if game.state.nails or int(e.t) < game.count_from:
+			continue
+		var gap := game.line_for(0) - int(game.state.diff)
+		if gap < closest:
+			closest = gap
+			t = int(e.t)
+	game.seek(final)
+	if closest > 0 and closest < 2147483647:
+		return "%.1f 秒时，我的斗离沾水最近，还差 %d 压力。" % [t*0.1,closest]
+	return "我的斗始终没沾到水，没能开始舀。"
 
 func _stats(events: Array, shares: Array) -> void:
 	stats.clear()
-	quiet = ["",""]
 	for ref: String in game.cards:
 		var item: Dictionary = game.cards[ref]
 		stats[ref] = {"name":item.name, "side":int(item.side), "rings":0, "n":0, "last":0,
 			"idle":0, "cell":int(item.cell), "first":-1, "uid":int(item.get("uid",-1))}
+	for ref: String in game.planks:
+		var plank: Dictionary = game.planks[ref]
+		stats[ref] = {"name":plank.name, "side":int(plank.side), "rings":0, "n":0, "last":0,
+			"idle":0, "cell":10+int(plank.seg)*2+int(plank.slot), "first":-1,"uid":-1, "wood":true}
 	for e: Dictionary in events:
 		if not stats.has(e.s):
 			continue
@@ -59,18 +124,18 @@ func _stats(events: Array, shares: Array) -> void:
 		var row: Dictionary = stats[ref]
 		var side := int(row.side)
 		row.idle = game.score.last_tick-int(row.last)
+		if ref in game.planks:
+			continue
 		for share: Dictionary in shares:
+			if share.get("plank",false) or str(share.get("ref","")).contains(":板"):
+				continue
 			var known: bool = row.uid > 0 and int(share.get("uid",0)) > 0
 			var same: bool = row.uid == int(share.uid) if known else row.cell == int(share.get("cell",-1))
 			if side == 0 and same:
 				row.n = int(share.get("n",row.n))
 				row.rings = int(share.get("rings",row.rings))
 				row.idle = int(share.get("idle",row.idle))
-				if share.get("idlest",false):
-					quiet[side] = ref
 				break
-		if not quiet[side] or row.idle > stats[quiet[side]].idle:
-			quiet[side] = ref
 
 func for_side(side: int) -> Array[String]:
 	var refs: Array[String] = []
@@ -82,11 +147,9 @@ func for_side(side: int) -> Array[String]:
 
 func _curve(events: Array, timeline: Array) -> void:
 	trace.clear()
-	_milestones.clear()
 	_action_at.clear()
 	max_diff = 1
 	var d := 0
-	var last := 0
 	_point(0,0,0)
 	for e: Dictionary in events:
 		if e.has("d"):
@@ -98,16 +161,6 @@ func _curve(events: Array, timeline: Array) -> void:
 			var action := int(_action_at.get(int(e.t),e.i))
 			if timeline.is_empty():
 				_point(e.t,d,action)
-			_milestones.append({"i":action,"t":int(e.t),"d":d,"rank":abs(d-last),
-				"word":"翻边" if signi(d) != signi(last) and last else "压差"})
-			last = d
-		if e.k in ["沾","离","崩","断"]:
-			var rank := 200000 if e.k == "离" and int(e.n) else 90000
-			if e.k == "崩" and int(e.n) == 0:
-				rank = 190000
-			var word := str({"沾":"沾水","离":"洒水","崩":"崩钉","断":"断声"}[e.k])
-			_milestones.append({"i":int(e.i),"t":int(e.t),"d":d,"rank":rank+int(e.n)*100,
-				"word":word})
 	for point: Dictionary in timeline:
 		var i := game.score.event_at(game.score.time_for_tick(float(point.t)))
 		_point(int(point.t),int(point.d),int(_action_at.get(int(point.t),maxi(0,i))))
@@ -120,35 +173,6 @@ func _point(t: int, d: int, i: int) -> void:
 	else:
 		trace.append(sample)
 	max_diff = maxi(max_diff,absi(d))
-
-func _mark_turns(provided: Array) -> void:
-	turns.clear()
-	for marker: Dictionary in provided:
-		if turns.size() == 3:
-			break
-		var t := int(marker.t)
-		var candidate := trace.front() as Dictionary
-		for p: Dictionary in trace:
-			if int(p.t) > t:
-				break
-			candidate = p
-		var idx := game.score.event_at(game.score.time_for_tick(t))
-		turns.append({"i":_action_at.get(t,maxi(0,idx)),"t":t,"d":candidate.d,"word":str(marker.text)})
-	_milestones.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
-		return a.t > b.t if a.rank == b.rank else a.rank > b.rank)
-	for point: Dictionary in _milestones:
-		if turns.size() >= 3:
-			break
-		if point.t < 1:
-			continue
-		var near := false
-		for other: Dictionary in turns:
-			if absf(float(other.t)-point.t) < game.score.last_tick*0.17:
-				near = true
-		if near:
-			continue
-		turns.append(point)
-	turns.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.t < b.t)
 
 func _facts() -> void:
 	var final := game.state
