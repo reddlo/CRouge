@@ -209,7 +209,11 @@ func p_peddler() -> void:
 	ok(s["now"]["goods"].size() == 3, "货郎 三件")
 	ok(int(s["rng"].get("shop", 0)) == shop_k and int(s["rng"].get("peddler", 0)) > 0, "货郎 走单独的流，摊子的计数不动")
 	var v := RunFlow.view(s)
-	ok(bool(v["body"]["peddler"]) and v["body"]["reroll"] == null and not v["can"].has("reroll"), "货郎 不能重看")
+	ok(bool(v["body"]["peddler"]) and int(v["body"]["reroll"]) == 0 and not bool(v["body"]["reroll_ok"]) and str(v["body"]["reroll_why"]) == "货郎的货不能刷新" and not v["can"].has("reroll"), "货郎 不能刷新，reroll 给 0 不给 null")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var bot_a: Dictionary = BotSmart.decide(v, s, rng)
+	ok(not bot_a.is_empty() and str(bot_a.get("do", "")) != "reroll", "货郎 会摆的自动玩家看这一页不报错、不去刷新 %s" % str(bot_a))
 	var g: Dictionary = s["now"]["goods"][0]
 	ok(int(g["price"]) == RunStalls.price(s, str(s["now"]["keeper"]), str(g["id"]), int(g["tier"])), "货郎 按当天的价")
 	ok(not RunFlow.act(s, {"do": "reroll"})["ok"], "货郎 重看被拒")

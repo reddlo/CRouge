@@ -125,7 +125,7 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 | `top.money_note` | 字符串 | 手里的金币超过开局能加重量的封顶时写「44 金币只算 20 金币」，没超是空串 |
 | `map` 的 `options[].weight` | `"轻"`、`"差不多"`、`"沉"` 或空串 | 路边战斗比当晚的对手轻还是沉（按模拟台量的胜率分三档），别的去处是空串 |
 | `rack` 的 `deliver` | `[{uid,quest,name,to}]` | 今晚的对手就是收件人时，能当面交的委托；没有是空数组。动作 `{"do":"deliver","uid":7}` 进交货那页，走完收的人的话回到傍晚前，战斗不变（14 第 17 条） |
-| 路过的货郎 | `shop` 的 body 加 `peddler:true` | 这天一次商店都没进的，傍晚前先进一页：三件货，按当天的价格和等级，`reroll` 是 null（不能重看），`leave` 以后才到傍晚前（14 第四节）。随机走单独的 `peddler` 流 |
+| 路过的货郎 | `shop` 的 body 加 `peddler:true` | 这天一次商店都没进的，傍晚前先进一页：三件货，按当天的价格和等级，`reroll` 给 0、`reroll_ok` 给 false、`reroll_why` 写「货郎的货不能刷新」（不能刷新；不给 null，免得读数的地方报错），`leave` 以后才到傍晚前（14 第四节）。随机走单独的 `peddler` 流 |
 | `quests[].gain` | 字符串 | 写实给的金币总数（底钱加剧情另给的），和交到时真拿到的一样（14 第 12 条） |
 
 ## 3. 存档
