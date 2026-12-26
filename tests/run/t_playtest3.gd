@@ -237,16 +237,17 @@ func p_wild_weight() -> void:
 	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
 	s["day"] = 3
 	s["tonight"] = {"name": "x", "kind": "住户", "band": "中", "items": []}
-	ok(RunFoes.wild_weight(s, {"win": {"3": 0}}) == "轻", "野物 胜率低得多是轻")
-	ok(RunFoes.wild_weight(s, {"win": {"3": 50}}) == "差不多", "野物 差不多")
-	ok(RunFoes.wild_weight(s, {"win": {"3": 80}}) == "沉", "野物 高得多是沉")
+	ok(RunFoes.wild_weight(s, {"heft": {"3": "轻", "4": "沉"}}) == "简单", "路边战斗 读 heft 那一天：轻写简单")
+	ok(RunFoes.wild_weight(s, {"heft": {"3": "差不多"}}) == "普通", "路边战斗 差不多写普通")
+	ok(RunFoes.wild_weight(s, {"heft": {"1": "轻", "4": "沉"}}) == "困难", "路边战斗 没有那天取最近一天：沉写困难")
+	ok(RunFoes.wild_weight(s, {"win": {"3": 80}}) == "", "路边战斗 没有 heft 写空串")
 	var seen_wild := false
 	for seed in 20:
 		var st := RunFlow.new_run(600 + seed, "plain", 0, {"runs": 2})
 		for o in RunMap.roll_options(st):
 			if str(o["kind"]) == RunMap.KIND_WILD:
 				seen_wild = true
-				if not ["轻", "差不多", "沉"].has(str(o["weight"])):
+				if not ["简单", "普通", "困难", ""].has(str(o["weight"])):
 					ok(false, "野物 路口小板写了轻重 %s" % str(o["weight"]))
 			elif str(o["weight"]) != "":
 				ok(false, "野物 别的去处 weight 是空串")

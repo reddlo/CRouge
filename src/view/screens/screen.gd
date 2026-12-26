@@ -2,6 +2,7 @@ extends "res://src/view/screens/press.gd"
 ## 热区和版面一起生成。方向键浏览，回车走橙色操作，空格可操作任何焦点。
 signal acted(action: Dictionary)
 
+const L := preload("res://src/view/screens/layout16.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -86,7 +87,7 @@ func invalid(data: Dictionary) -> String:
 		var maximum: int = 6 if phase == "handle" else 3
 		var spare_only: bool = phase == "plank" and data.body.get("spare",[]) is Array and not data.body.get("spare",[]).is_empty()
 		if (data.body.options.is_empty() and not spare_only) or data.body.options.size() > maximum:
-			return "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum
+			return "view.body.options 要有一至 %d 条记录，或给换下来的木板" % maximum
 	if phase in ["handle","end"]:
 		return ""
 	for k: String in ["day","step","steps","money","high","high_max","sky"]:
@@ -207,7 +208,7 @@ func can(action: String) -> bool:
 
 func send(action: Dictionary) -> void:
 	if str(action.get("do","")) == "new":
-		book.Notes.reset()   # 新开一局：词表「碰到过的」和词脚注的计数一起清零
+		preload("res://src/view/common/term_notes.gd").reset()   # 新开一局：词脚注的计数清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -267,7 +268,7 @@ func guided_zone() -> String:
 		"options","choices.marks":
 			if view.phase == "map":
 				for i: int in body.options.size():
-					if body.options[i].kind == "摊子":
+					if body.options[i].kind == "\u644a\u5b50":   # 契约四的内部编码「摊子」
 						return "path%d" % i
 			for id: String in _choices:
 				if zone(id).get("why","") == "":
@@ -325,7 +326,7 @@ func paint() -> void:
 
 func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
-		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
+		button("quests",r,"委托  %d" % quests.size(),{},false,"",29)
 
 func open_terms(key: String = "") -> void:
 	if key != "":
@@ -353,17 +354,17 @@ func paint_overlay() -> void:
 	var due: String = "不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left)
 	slab(Rect2(144,96,1637,884),PAPER,-12)
 	slab(Rect2(145,97,1634,144),PLUM,-8)
-	var title: String = str(q.get("name","这件托付"))
+	var title: String = str(q.get("name","这件委托"))
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if int(c.uid) == int(q.uid):
-			title = c.name+"的肚里  ·  "+title
+			title = c.name+"的里面  ·  "+title
 			break
 	words(Rect2(212,100,1150,124),title,53,PAPER,true)
 	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [sender+"  托给  "+dest,due,str(q.get("text","")),str(q.get("gain",""))]
-	var keys: Array[String] = ["捎给谁","期限","在肚里","交了留"]
+	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
+	var keys: Array[String] = ["送给谁","期限","在里面","交了留"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
@@ -470,7 +471,7 @@ func lesson(what: String, name: String, r: Rect2) -> void:
 			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
 			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
 			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
-				book.pictures.draw(self,"板材",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+				book.pictures.draw(self,"木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
@@ -489,6 +490,78 @@ func lesson(what: String, name: String, r: Rect2) -> void:
 
 func _arrow(at: Vector2) -> void:
 	shape([-34,-8,6,-8,6,-22,36,0,6,22,6,8,-34,8],INK,at)
+
+## 16：信息栏（墨色整条、白字、只能看）加系统区（浅一档、细线小键）。desk 参数留着兼容旧调用。
+func header(_desk: bool = true) -> void:
+	var info: Rect2 = L.INFO
+	draw_rect(Rect2(-margin.x,-margin.y,info.end.x+margin.x,info.size.y+margin.y),INK)
+	var x: float = 28
+	words(Rect2(x,4,190,76),"第 %d 天" % int(top.day),38,PAPER,true)
+	x += 196
+	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
+	words(Rect2(x,4,170,76),step,26,PAPER)
+	x += 176
+	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
+	x += 206
+	var lost: int = int(top.high)
+	var limit: int = int(top.high_max)
+	words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
+	for k: int in limit:
+		life(Vector2(x+186+44*k,20),k < lost)
+	x += 186+44*limit+20
+	var tonight: Dictionary = top.get("tonight",{})
+	var who: String = str(tonight.get("name",""))
+	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
+	system_keys()
+
+func system_keys() -> void:
+	var area: Rect2 = L.SYS
+	draw_rect(Rect2(area.position.x,-margin.y,area.size.x+margin.x,area.size.y+margin.y),INK.lerp(PAPER,0.22))
+	var w: float = area.size.x/L.SYS_KEYS.size()
+	for k: int in L.SYS_KEYS.size():
+		var id: String = L.SYS_KEYS[k][0]
+		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
+		if k > 0:
+			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
+		sys_key(id,r,L.SYS_KEYS[k][1])
+
+## 系统键：细线描边、没有实心底、字小。
+func sys_key(id: String, r: Rect2, label: String) -> void:
+	var hot: bool = focus_id == id
+	draw_rect(r,PAPER if hot else Color(PAPER,0.7),false,2)
+	words(r.grow(-4),label,24,PAPER,false,1)
+	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
+	target(id,r,action)
+
+## 场景区右边三分之一：说明栏底板。
+func side_panel() -> void:
+	draw_rect(Rect2(L.SIDE.position.x,L.SIDE.position.y,L.SIDE.size.x+margin.x,L.SIDE.size.y),PAPER.lerp(INK,0.06))
+	draw_line(Vector2(L.SIDE.position.x,L.SIDE.position.y),Vector2(L.SIDE.position.x,L.SIDE.end.y),INK,4)
+
+## 主按钮（橙色实心，每屏一个）和次按钮（墨色实心，在主按钮上面）。
+func primary_button(id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.PRIMARY,label,action,true,why,40)
+
+func second_button(slot: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.SECOND[slot],label,action,false,why,30)
+
+## 我的区上沿：整条换底色加一道墨线。
+func mine_edge() -> void:
+	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
+
+func life(at: Vector2, lost: bool) -> void:
+	if lost:
+		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
+		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
+		shape([-3,44,51,41,49,51,-3,53],PAPER,at)
+		shape([5,3,12,1,45,41,37,44],INK,at)
+	else:
+		shape([1,5,48,3,43,44,36,50,13,51,6,43],PAPER,at)
+		shape([7,13,41,12,37,39,32,43,15,43,12,40],INK,at)
+		shape([10,23,41,19,37,39,33,43,14,43,12,39],WATER,at)
+		shape([-2,1,51,-1,51,9,-1,10],PAPER,at)
+		shape([15,26,33,22,21,28],PAPER,at)
+
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -577,9 +650,6 @@ func activate(z: Dictionary) -> void:
 				_try_text = str(it.get("try_text",""))
 				break
 		send({"do":"morning_read"})
-	elif z.id == "terms_all":
-		book.all = not book.all
-		focus_id = ""
 	elif z.id in ["news_more","news_speech"]:
 		if news_index+1 < news.size():
 			news_index += 1

@@ -186,7 +186,7 @@ func segments(s: Screen, carry: Dictionary) -> void:
 			s.slab(r,s.WATER,-2)
 		if j:
 			s.draw_line(Vector2(split[j]-1,1003),Vector2(split[j]-5,1046),s.PLUM,6)
-		var label: String = ["近段","中段","梢段"][j]+" ×%d" % arms[j]
+		var label: String = ["内侧","中间","外侧"][j]+" ×%d" % arms[j]
 		if plank_names.has(j+1):
 			var full: String = label+" · "+"、".join(plank_names[j+1])
 			# 放不下就只写几块木板，名字在说明栏里看
@@ -199,7 +199,7 @@ func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,786,472,44),"背包  %d / %d" % [bag.get("items",[]).size(),capacity],28,s.PAPER,true)
 	var spares: Array = bag.get("loose",[])
 	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
-		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,"",26)
+		s.button("spares",Rect2(1583,772,280,59),"配件 %d" % spares.size(),{},false,"",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
@@ -279,9 +279,9 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	elif dest.get("action",{}).has("bag"):
 		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
 	elif dest.get("id","") == "sell":
-		msg = "交给摊主"
+		msg = "交给店主"
 	elif dest.get("id","") == "take_out":
-		msg = "取出肚里那件"
+		msg = "取出里面那件"
 	if s.message != "":
 		msg = s.message
 	s.words(Rect2(45,686,660,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
@@ -290,7 +290,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.words(cancel,"放下",27,s.INK,true,1)
 	s.target("put_back",cancel)
 	if selling and not s.held.id.begins_with("good"):
-		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
+		s.button("sell",Rect2(1294,692,373,62),"出售给店主  %d 块" % card.sell,{},false,"",29)
 		# 骨架给的折价附带说明（「肚里的滚蛋还你」），写在按钮左边那格空处。
 		var note: String = str(card.get("sell_note","")).strip_edges()
 		if note != "":
@@ -331,7 +331,7 @@ func neighbors(card: Dictionary, at: int) -> void:
 			var cell: int = at-1 if side == "里" else at+int(card.cells)
 			if not slots.has(cell) or slots[cell].uid == card.uid:
 				continue
-			if not (to.contains(side) or to in ["两侧","相邻","邻居","两侧邻居"]):
+			if not (to.contains(side) or to in ["两侧","相邻","邻居","相邻的物品"]):
 				continue
 			var own_cell: int = at if side == "里" else at+int(card.cells)-1
 			var a := Vector2(FIRST+(own_cell-0.5)*pitch,825)

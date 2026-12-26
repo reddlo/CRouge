@@ -43,7 +43,7 @@ static func draw(c: Control, f: Frame) -> void:
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
-		"口": return str(e.x.how)+"住" if e.x.how != "敞" else "敞开"
+		"口": return str(e.x.how)+"住" if e.x.how != "敞" else "加速"
 		"揭": return "揭开"
 		"加": return Trace.HUD.change_text(e.x,int(e.n))
 		"攒":
@@ -201,7 +201,7 @@ static func _threshold(c: Control, f: Frame) -> void:
 	for ref: String in f.items:
 		var card: Dictionary = f.game.cards[ref]
 		var trigger := int(f.event.n) * Frame.sign_side(int(card.side))
-		var word := "歪向我" if trigger == 1 else ("歪向对面" if trigger == -1 else "平")
+		var word := "我方更重" if trigger == 1 else ("对方更重" if trigger == -1 else "平")
 		var effects := str(card.get("text","")) + str(card.get("lines",[]))
 		var old := "低着" if trigger == 1 else ("高着" if trigger == -1 else "平")
 		if word in effects or old in effects:

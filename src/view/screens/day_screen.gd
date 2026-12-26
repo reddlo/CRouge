@@ -1,6 +1,5 @@
 extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
-const L := preload("res://src/view/screens/layout16.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 
 const Live := preload("res://src/view/screens/live_cards.gd")
@@ -85,77 +84,6 @@ func money_hint(r: Rect2) -> void:
 func full_panel() -> bool:
 	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace"]
 
-## 16：信息栏（墨色整条、白字、只能看）加系统区（浅一档、细线小键）。desk 参数留着兼容旧调用。
-func header(_desk: bool = true) -> void:
-	var info: Rect2 = L.INFO
-	draw_rect(Rect2(-margin.x,-margin.y,info.end.x+margin.x,info.size.y+margin.y),INK)
-	var x: float = 28
-	words(Rect2(x,4,190,76),"第 %d 天" % int(top.day),38,PAPER,true)
-	x += 196
-	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
-	words(Rect2(x,4,170,76),step,26,PAPER)
-	x += 176
-	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
-	x += 206
-	var lost: int = int(top.high)
-	var limit: int = int(top.high_max)
-	words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
-	for k: int in limit:
-		life(Vector2(x+186+44*k,20),k < lost)
-	x += 186+44*limit+20
-	var tonight: Dictionary = top.get("tonight",{})
-	var who: String = str(tonight.get("name",""))
-	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (who if who != "" else "还看不清"),26,PAPER,false,0,2)
-	system_keys()
-
-func system_keys() -> void:
-	var area: Rect2 = L.SYS
-	draw_rect(Rect2(area.position.x,-margin.y,area.size.x+margin.x,area.size.y+margin.y),INK.lerp(PAPER,0.22))
-	var w: float = area.size.x/L.SYS_KEYS.size()
-	for k: int in L.SYS_KEYS.size():
-		var id: String = L.SYS_KEYS[k][0]
-		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
-		if k > 0:
-			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
-		sys_key(id,r,L.SYS_KEYS[k][1])
-
-## 系统键：细线描边、没有实心底、字小。
-func sys_key(id: String, r: Rect2, label: String) -> void:
-	var hot: bool = focus_id == id
-	draw_rect(r,PAPER if hot else Color(PAPER,0.7),false,2)
-	words(r.grow(-4),label,24,PAPER,false,1)
-	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
-	target(id,r,action)
-
-## 场景区右边三分之一：说明栏底板。
-func side_panel() -> void:
-	draw_rect(Rect2(L.SIDE.position.x,L.SIDE.position.y,L.SIDE.size.x+margin.x,L.SIDE.size.y),PAPER.lerp(INK,0.06))
-	draw_line(Vector2(L.SIDE.position.x,L.SIDE.position.y),Vector2(L.SIDE.position.x,L.SIDE.end.y),INK,4)
-
-## 主按钮（橙色实心，每屏一个）和次按钮（墨色实心，在主按钮上面）。
-func primary_button(id: String, label: String, action: Dictionary, why: String = "") -> void:
-	button(id,L.PRIMARY,label,action,true,why,40)
-
-func second_button(slot: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
-	button(id,L.SECOND[slot],label,action,false,why,30)
-
-## 我的区上沿：整条换底色加一道墨线。
-func mine_edge() -> void:
-	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
-
-func life(at: Vector2, lost: bool) -> void:
-	if lost:
-		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
-		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
-		shape([-3,44,51,41,49,51,-3,53],PAPER,at)
-		shape([5,3,12,1,45,41,37,44],INK,at)
-	else:
-		shape([1,5,48,3,43,44,36,50,13,51,6,43],PAPER,at)
-		shape([7,13,41,12,37,39,32,43,15,43,12,40],INK,at)
-		shape([10,23,41,19,37,39,33,43,14,43,12,39],WATER,at)
-		shape([-2,1,51,-1,51,9,-1,10],PAPER,at)
-		shape([15,26,33,22,21,28],PAPER,at)
-
 func paint_shelf() -> void:
 	rack.paint(self,can("sell"))
 
@@ -210,7 +138,7 @@ func activate(z: Dictionary) -> void:
 				elif marks.size() < 3:
 					marks.append(dent)
 				else:
-					show_error("只能留三道痕")
+					show_error("只能留三道强化")
 			elif z.action.has("cell") or z.action.has("bag"):
 				show_error("先拿起一件")
 			elif not z.card.is_empty() and z.action.is_empty():
@@ -266,10 +194,10 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
 	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
 			and int(card.get("tier",0)) == int(other.get("tier",0)):
-		put_back("合档"+str(opens.merge))
+		put_back("合成升级"+str(opens.merge))
 		return
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
-		put_back("肚子"+str(opens.nest))
+		put_back("里面"+str(opens.nest))
 		return
 	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly") != null):
@@ -280,7 +208,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			else:
 				send(spot.action)
 		else:
-			put_back("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+			put_back("里面占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks = rack.merge_action(card,other).dents
@@ -393,7 +321,7 @@ func reading_area() -> Rect2:
 				return Rect2(17,112,675,523)
 			return L.READ
 		"wild":
-			return Rect2(42,215,1055 if body.options.size() == 1 else 1824,199)
+			return L.READ
 		"plank","pick":
 			if view.phase == "pick" and body.get("kind","") == "dent":
 				return Rect2(52,635,1800,104)
@@ -483,7 +411,7 @@ func compare_panel() -> void:
 		changes.paint(self,host,rack.owners,182)
 	var dents: Array = pair[0].get("dents",[])+pair[1].get("dents",[])
 	if merging and not dents.is_empty():
-		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
+		words(Rect2(139,638,1620,65),"留下的强化，至多三道",28,PLUM,false,1)
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
 			var x: float = 119+282*i
@@ -495,7 +423,7 @@ func compare_panel() -> void:
 			target(id,r,{"dent":d.id})
 	elif merging and host.get("star") is Dictionary:
 		var star: Dictionary = host.star
-		var label_text: String = "★  %s解锁   %s" % [TIERS[int(star.tier)],star.text]
+		var label_text: String = "%s解锁：%s" % [TIERS[int(star.tier)],star.text]
 		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
 	elif not answer.get("drops",[]).is_empty():
 		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)

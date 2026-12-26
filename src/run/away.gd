@@ -88,6 +88,7 @@ static func _return(state: Dictionary, a: Dictionary) -> void:
 		_forfeit(state, a, name, cost)
 		return
 	var bind: Dictionary = a.get("bind", {"x": int(h["uid"])})
+	_orphan_quest(state, h)
 	_place_back(state, h, name)
 	for v in back:
 		if not v is Dictionary or v.is_empty():
@@ -100,6 +101,18 @@ static func _return(state: Dictionary, a: Dictionary) -> void:
 		else:
 			push_error("away 的 back 不认得：%s" % k)
 	RunLater.fire(state, "returned:%d" % int(h["uid"]))
+
+
+## 老存档：在外头时托付过了期、账已删，肚里却还装着——当过期算，肚子腾空（审查二 剧情 6）。
+static func _orphan_quest(state: Dictionary, h: Dictionary) -> void:
+	var q := str(h.get("quest", ""))
+	if q == "" or q == "qiantiao_iou":
+		return
+	var uid := int(h["uid"])
+	if state["quests"].any(func(r): return int(r["uid"]) == uid):
+		return
+	h["quest"] = ""
+	h["expired"] = int(h.get("expired", 0)) + 1
 
 
 ## 扣不起：东西不回来，归 to 那位。

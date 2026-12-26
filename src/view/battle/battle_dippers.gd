@@ -137,7 +137,7 @@ static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bo
 
 static func _count(c: Control, f: Frame, side: int) -> void:
 	var n := int(f.state.called)
-	var label: String = ["","一","二","三","四","五"][n] if n >= 1 and n <= 5 else str(n)
+	var label: String = str(n)   # 15：数字直接写
 	if f.kind == "抢":
 		label = "抢"
 	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))

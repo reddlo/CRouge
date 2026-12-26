@@ -400,7 +400,8 @@ def t11_check_py_checks_again():
 @test
 def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
-    assert len(terms) <= 32, len(terms)  # 统筹 12-27 加了水位、一堆，上限随 check_more 改成 32
+    on_cards = [k for k, v in terms.items() if v.get("list", "物品说明") == "物品说明"]
+    assert len(on_cards) <= 32, len(on_cards)  # 统筹 12-27：只数「物品说明」那组，随 check_more
     assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
     assert terms["大容量"]["text"] == "放在里面的小物品效果更强，最多 150%。", terms["大容量"]["text"]
 

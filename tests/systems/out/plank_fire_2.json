@@ -1,6 +1,6 @@
 {
  "buban": {
-  "hits": 45,
+  "hits": 46,
   "witness": 0
  },
  "chouban": {
@@ -12,11 +12,11 @@
   "witness": 0
  },
  "gaiban": {
-  "hits": 123,
+  "hits": 126,
   "witness": 0
  },
  "hanban": {
-  "hits": 123,
+  "hits": 124,
   "witness": 0
  },
  "jieshuiban": {
@@ -24,8 +24,8 @@
   "witness": 20
  },
  "liegeban": {
-  "hits": 46,
-  "witness": 3
+  "hits": 45,
+  "witness": 11
  },
  "niuban": {
   "hits": 24,
@@ -40,11 +40,11 @@
   "witness": 0
  },
  "tanban": {
-  "hits": 69,
+  "hits": 68,
   "witness": 0
  },
  "xianban": {
-  "hits": 77,
+  "hits": 79,
   "witness": 3
  },
  "yicaoban": {

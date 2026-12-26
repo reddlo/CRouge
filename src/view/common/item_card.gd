@@ -76,7 +76,7 @@ func _hover_at(pos: Vector2) -> void:
 	if figure.get_rect().has_point(pos):
 		var local := pos-figure.position
 		if figure.flaw_rect().has_point(local):
-			_term("毛病")
+			_term("缺陷")
 			return
 		for i: int in card.get("dents",[]).size():
 			if figure.dent_rect(i).has_point(local):
@@ -170,7 +170,7 @@ func _draw() -> void:
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
 	_measure(changes)
-	if _explain == "毛病":
+	if _explain == "缺陷":
 		_flaw_info(x,w)
 		return
 	if _slot == 4 and not changes[4].is_empty():
@@ -225,7 +225,7 @@ func _bottom(changes: Array[String]) -> void:
 	if _more:
 		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var label := "★ 已生效" if _more.begins_with("★") else "☆ %s解锁" % Cut.TIERS[tier]
+		var label := "%s能力已生效" % Cut.TIERS[tier] if _more.begins_with("★") else "%s解锁" % Cut.TIERS[tier]
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
@@ -241,7 +241,7 @@ func _footnotes(x: float, w: float) -> void:
 func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
 	var mid := (size.y+65)*0.5
-	var title := "毛病   "+str(flaw.get("name",""))
+	var title := "缺陷   "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
@@ -274,8 +274,52 @@ func _detail(x: float, w: float, line: String) -> void:
 		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
+	var said: Array[Dictionary] = Copy.says(card)
+	var k := 0
 	for row: Dictionary in _effect_layout(x,w):
-		_print(row.text,row.box,row.point,row.color)
+		if not row.status and k < said.size():
+			_rich(said[k],row.box,row.point)
+			k += 1
+		else:
+			_print(row.text,row.box,row.point,row.color)
+
+## 一句效果照引擎的整句排：「什么时候」那半句（冒号前）加粗，数字和关键词上色（marks），放不下横向压窄。
+func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
+	var text: String = str(said.get("text",""))
+	if text.is_empty():
+		return
+	var colon: int = text.find("：")
+	var marks: Array = said.get("marks",[])
+	var paint: Array[Dictionary] = []
+	for i: int in text.length():
+		var style := {"bold":colon >= 0 and i <= colon,"color":Cut.INK}
+		for m: Variant in marks:
+			if m is Dictionary and i >= int(m.get("at",0)) and i < int(m.get("at",0))+int(m.get("len",0)):
+				style.color = Cut.FOE if str(m.get("kind","")) == "term" else Cut.ME
+				style.bold = true
+		paint.append(style)
+	var runs: Array[Dictionary] = []
+	for i: int in text.length():
+		if runs.is_empty() or runs[-1].bold != paint[i].bold or runs[-1].color != paint[i].color:
+			runs.append({"text":"","bold":paint[i].bold,"color":paint[i].color})
+		runs[-1].text += text[i]
+	var total := 0.0
+	for run: Dictionary in runs:
+		total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	if total > rect.size.x:
+		point = maxi(24,floori(point*rect.size.x/total))
+		total = 0.0
+		for run: Dictionary in runs:
+			total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	var scale_x := minf(1.0,rect.size.x/maxf(1.0,total))
+	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
+	var pen := 0.0
+	for run: Dictionary in runs:
+		var font: Font = Cut.title() if run.bold else Cut.body()
+		var base := (font.get_ascent(point)-font.get_descent(point))*0.5
+		draw_string(font,Vector2(pen,base).round(),run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point,run.color)
+		pen += font.get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	draw_set_transform(Vector2.ZERO)
 
 ## 效果行（最多四行）和状态行的版面。行高先收，收到底再减字号；超宽的横向压窄，不截断。
 func _effect_layout(x: float,w: float) -> Array[Dictionary]:

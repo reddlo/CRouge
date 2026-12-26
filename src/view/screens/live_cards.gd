@@ -25,7 +25,9 @@ static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate()
 	if effect.has("lines") and not effect.has("terms"):
 		out["original_lines"] = card.get("original_lines",card.get("lines",[]))
-	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
+	if effect.has("lines") and not effect.has("says"):
+		out.erase("says")   # 预览只给了新的 lines：旧的整句不能留着冒充新数
+	for k: String in ["says","lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
 		if effect.has(k):
 			out[k] = effect[k]
 	return out
@@ -42,11 +44,11 @@ static func under(card: Dictionary, at: int, marks: Array) -> Dictionary:
 			continue
 		if label != "":
 			label += "、"
-		label += ["近段","中段","梢段"][i]+" ×%d" % marks[i]
+		label += ["内侧","中间","外侧"][i]+" ×%d" % marks[i]
 	var out: Dictionary = card.duplicate()
 	var rows: Array = card.get("lines",[]).duplicate()
 	for i: int in rows.size():
-		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["正下方","正下方那段"]:
+		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["下方","下方那段"]:
 			var line: Dictionary = rows[i].duplicate()
 			line.to = label
 			rows[i] = line
@@ -133,10 +135,10 @@ func bought_at(owner: Dictionary) -> int:
 
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
-	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"折给摊主",
-		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"衬"}.get(action.get("slot",""),""))}.get(action["do"],"")
+	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"出售给店主",
+		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
-		next = "合档 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合档 · 留在背囊"
+		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背囊"
 	elif action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
@@ -162,7 +164,7 @@ func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> S
 	if verb == "bag":
 		return "歇在背囊里，今晚不上架。"
 	if verb == "sell":
-		return "交给摊主，今晚不上架。"
+		return "交给店主，今晚不上架。"
 	if unchanged() and int(card.get("cell",0)) == 0:
 		return "收在背囊里，挂上才生效。"
 	if shown.is_empty() or unchanged():

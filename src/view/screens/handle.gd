@@ -27,7 +27,7 @@ func activate(z: Dictionary) -> void:
 		super.activate(z)
 
 func paint() -> void:
-	words(Rect2(73,46,967,113),"挑个弯法",79,INK,true)
+	words(Rect2(73,46,967,113),"挑个起始能力",79,INK,true)
 	button("back",Rect2(1614,60,234,84),"回去")
 	beam(Rect2(-margin.x,184,size.x,38),-13)
 	for i: int in body.options.size():
@@ -74,7 +74,7 @@ func choice(i: int, op: Dictionary) -> void:
 	draw_line(Vector2(x_pin,206),Vector2(x_pin,y_pin),INK,8)
 	if not draw_form(form,Rect2(x+18,236,264,221),op.locked):
 		handle_shape(form,Vector2(x+25,256),op.locked)
-	var unlock: String = str(op.unlock).replace("（托付 32）","")
+	var unlock: String = str(op.unlock).replace("（委托 32）","")
 	words(Rect2(x+5,467,291,138),unlock if op.locked else form_name(op,i),
 		25 if op.locked else 41,PAPER if selected == i else INK,not op.locked,1,3)
 	option(id)

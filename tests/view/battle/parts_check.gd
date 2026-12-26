@@ -12,7 +12,7 @@ func check(ok: bool, label: String) -> void:
 		errors.append(label)
 
 func _run() -> void:
-	var example := {"id":"gundan","name":"滚蛋","cell":8,"tier":1,"terms":["圆","推","糊"],
+	var example := {"id":"gundan","name":"滚蛋","cell":8,"tier":1,"terms":["圆球","减速","固定"],
 		"lines":[{"on":"每 5 秒","do":"落圆块 8（出七成力）","to":"梢段 ×3"}],
 		"belly":null,"patched":{"mouth":null,"lining":null,"bottom":null},"dents":[]}
 	var screen := Detail.new()
