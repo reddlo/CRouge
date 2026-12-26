@@ -196,6 +196,7 @@ func _background() -> void:
 func _foreground() -> void:
 	if ready_to_play:
 		FX.draw(_overlay,frame)
+		Board.draw_levers(_overlay,frame)
 		HUD.draw(_overlay,frame,playing,speed,_hover_button)
 
 func _gui_input(event: InputEvent) -> void:

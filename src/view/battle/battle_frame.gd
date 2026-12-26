@@ -179,10 +179,24 @@ func _arrange_piles() -> void:
 			var amount := int(state.weights.get(gas,0))
 			if amount > 0:
 				var width := block_width(amount,"气")
-				piles[gas] = Rect2(segment(gas)-width/2,92,width,width*0.33)
+				piles[gas] = Rect2(segment(gas)-width/2,gas_top(gas),width,gas_height(width))
+
+func lever_top(key: String) -> float:
+	return 145.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
+
+func gas_top(key: String) -> float:
+	var seg := key.left(4)
+	var count := int(seg+"0" in state.arms) + int(seg+"1" in state.arms)
+	return 97.0 + 44.0 * count
+
+static func gas_height(width: float) -> float:
+	return maxf(54.0, width*0.49)
 
 static func block_width(n: int, shape: String) -> float:
-	var wide := shape == "气" or shape == "软"
+	if shape == "气":
+		# 小气团也得露出板底，分得清两侧的逸气口和板上的白色刀痕。
+		return clampf(78.0+sqrt(float(n))*9.1,86,192)
+	var wide := shape == "软"
 	return clampf((35.0+sqrt(float(n))*7.3) * (1.5 if wide else 1.0), 45, 199 if wide else 178)
 
 func _anticipate() -> void:
@@ -269,9 +283,11 @@ func locate(pos: Vector2) -> String:
 			return str(side)
 	if pos.y < 98 and (pos.x < 308 or pos.x > 1612):
 		return "压"
-	if absf(local.x) < 650 and local.y >= 0 and local.y < 143:
+	if absf(local.x) < 650 and local.y >= 0 and local.y < 189:
 		var segment_id := clampi(1+floori((absf(local.x)-8)/SEG),1,3)
-		return "%d/%d" % [0 if local.x >= 0 else 1,segment_id]
+		var segment_key := "%d/%d" % [0 if local.x >= 0 else 1,segment_id]
+		if local.y < maxf(114,gas_top(segment_key+"/")+4):
+			return segment_key
 	if pos.y > sea-8 and pos.y < 974:
 		return "水面"
 	return ""
