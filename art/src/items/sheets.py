@@ -3,7 +3,7 @@
 import hashlib
 import math
 
-from parts import HERE
+from parts import HERE, plate
 from PIL import Image
 from press import P, box, localize, make, place, raster, shade, silhouette
 
@@ -51,3 +51,25 @@ def batches(keys):
     for i in range(0, len(keys), 12):
         write(keys[i:i+12], f"{i // 12 + 1:02}")
     blind(keys).save(HERE / "sheets/silhouettes.png")
+
+
+def verify_blind(folder, keys):
+    path = folder / "silhouettes.png"
+    expected = blind(keys)
+    with Image.open(path) as img:
+        if img.mode != expected.mode or img.size != expected.size or img.tobytes() != expected.tobytes():
+            raise ValueError(f"{path} 剪影与原件不符")
+
+
+def verify(keys):
+    base = HERE / "sheets"
+    if (base / "parts.svg").read_text("utf8") != plate():
+        raise ValueError("零件形状表已过期")
+    for i in range(0, len(keys), 12):
+        batch = keys[i:i+12]
+        folder = base / f"{i // 12 + 1:02}"
+        if (folder / "sheet.svg").read_text("utf8") != sheet(batch):
+            raise ValueError(f"{folder} 总览与原件不符")
+        verify_blind(folder, batch)
+    verify_blind(base, keys)
+    print("零件表、各批总览与全卷剪影通过")

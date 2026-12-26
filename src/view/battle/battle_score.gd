@@ -59,7 +59,7 @@ func build(logbook: Array, source: String = "battle.log") -> bool:
 	# 优先保留空白段的实速。密集场借用同一簇动作后的空档，仍不改变响、落、回弹的下限。
 	var cap := last_tick * 0.1595
 	var borrow := _arrange(0.0, false) > cap
-	var lo := 0.0
+	var lo := -1.0 if borrow and _arrange(0.0,true) > cap else 0.0
 	var hi := 0.62
 	for iteration: int in 12:
 		var strength := (lo + hi) * 0.5
@@ -130,7 +130,7 @@ static func _fields(e: Dictionary) -> String:
 				return "x."+key+" 应为字符串"
 		elif not _integer(x[key]):
 			return "x."+key+" 应为整数"
-	if e.k == "开场" and (not slot_ok(e.s) or e.n < 0 or e.n > 3 or not int(x.cells) in [1,2,3]):
+	if e.k == "开场" and (not _place_ok(e.s,x) or e.n < 0 or e.n > 3):
 		return "开场格位、格数或档位无效"
 	if e.k == "水" and (x.cap < 0 or x.rate < 0 or e.n < 0 or e.n > x.cap):
 		return "水量、肚量或速率无效"
@@ -142,8 +142,12 @@ static func _fields(e: Dictionary) -> String:
 		return "胜负或收场原因无效"
 	return ""
 
-static func slot_ok(ref: String) -> bool:
-	return ref.length() == 3 and ref[0] in ["0","1"] and ref[1] == ":" and int(ref[2]) in range(1,10)
+static func _place_ok(ref: String, x: Dictionary) -> bool:
+	if ref.length() < 3 or ref[0] not in ["0","1"] or ref[1] != ":":
+		return false
+	if not int(x.cells):
+		return ref[2] == "板" and ref.substr(3).is_valid_int() and int(x.get("seg",0)) in [1,2,3]
+	return ref.length() == 3 and int(ref[2]) in range(1,10) and int(x.cells) in [1,2,3]
 
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
@@ -155,9 +159,17 @@ static func destination(e: Dictionary) -> String:
 func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
-		_spans[i] = lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), strength)
+		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
 		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:
-			_spans[i] = lerpf(0.21,0.54,strength)
+			span = lerpf(0.21,0.54,maxf(strength,0))
+		# 极密连锁时，只收紧动作间的空隙及收尾。保留每次响、下落和板子的完整回弹。
+		if strength < 0 and span:
+			var limit := FALL + 0.0001 if kind == "落" else 1.0/60.0
+			if kind in ["没成","到头"]:
+				# 这两种字牌自己在场上留 1.2 秒，起笔只需把顺序排开。
+				limit = 0.001
+			span = lerpf(span,limit,-strength)
+		_spans[i] = span
 	# 一声包含鼓起与其直接引发的各段动作。独响与短动作要给足 0.35 秒。
 	for i: int in steps:
 		if events[i].k != "响":
@@ -182,7 +194,7 @@ func _arrange(strength: float, borrow: bool) -> float:
 				due = _clock[row-1] + (ticks[row] - ticks[row-1]) * 0.1
 			if row:
 				# 上一拍末尾可能还有不占时长的「压」「水」。留出换拍间隔，避免跳到它时越过下一拍。
-				cursor += minf(0.055,(ticks[row]-ticks[row-1])*0.02) * (0.45 + strength)
+				cursor += minf(0.055,(ticks[row]-ticks[row-1])*0.02) * maxf(0.015,0.45+strength)
 			cursor = maxf(cursor, due)
 			_clock[row] = cursor
 		starts[i] = cursor
