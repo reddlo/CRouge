@@ -70,6 +70,9 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 			content = (str(belly.kind)+"  "+content).strip_edges()
 		if int(belly.get("left",-1)) >= 0:
 			content += "  还剩 %d 晚" % int(belly.left)
+	# 14 第 1 条：肚子还没开时那一格写「第三天开」（骨架的 belly_lock）。
+	if content.is_empty() and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":
+		content = str(data.belly_lock)
 	if stored > 0:
 		if belly is Dictionary and belly.get("kind")=="攒":
 			content = "攒了 %d，倒出来时一起落" % stored

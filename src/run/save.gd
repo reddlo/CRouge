@@ -26,7 +26,7 @@ static func write_json(path: String, data: Dictionary) -> String:
 	if not DirAccess.dir_exists_absolute(dir):
 		var e := DirAccess.make_dir_recursive_absolute(dir)
 		if e != OK:
-			return "建不了存档目录 %s（错误 %d）" % [dir, e]
+			return "无法创建存档文件夹（错误代码 %d）" % e
 	var tmp := path + ".tmp"
 	var text := JSON.stringify(data, " ", false)
 	var why := _write_tmp(tmp, text)
@@ -40,26 +40,26 @@ static func write_json(path: String, data: Dictionary) -> String:
 		var e1 := DirAccess.rename_absolute(path, bak)
 		if e1 != OK:
 			DirAccess.remove_absolute(tmp)
-			return "留不了上一版 %s（错误 %d）" % [bak, e1]
+			return "保存失败：无法保留上一份存档（错误代码 %d）。原来的存档没有改动。" % e1
 	var e2 := DirAccess.rename_absolute(tmp, path)
 	if e2 != OK:
-		return "改名失败 %s（错误 %d），上一版在 %s.bak" % [path, e2, path]
+		return "保存失败（错误代码 %d）。上一份存档还在，下次启动会自动读取。" % e2
 	return ""
 
 
 static func _write_tmp(tmp: String, text: String) -> String:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		return "写不了 %s（错误 %d）" % [tmp, FileAccess.get_open_error()]
+		return "保存失败：无法写入存档文件（错误代码 %d）。原来的存档没有改动。" % FileAccess.get_open_error()
 	var stored := f.store_string(text) and test_fault != "store"
 	f.flush()
 	var io := f.get_error()
 	f.close()
 	if not stored or io != OK:
-		return "存档没写进去（磁盘满了或被别的程序占着？错误 %d），原来的存档没动" % io
+		return "保存失败：磁盘可能已满，或文件被其他程序占用（错误代码 %d）。原来的存档没有改动。" % io
 	var back := FileAccess.get_file_as_string(tmp)
 	if test_fault == "reread" or back.length() != text.length() or JSON.parse_string(back) == null:
-		return "存档写进去读回来不对，原来的存档没动"
+		return "保存失败：写入的内容校验不通过。原来的存档没有改动。"
 	return ""
 
 
@@ -74,14 +74,14 @@ static func read_json(path: String) -> Dictionary:
 		var moved := _move_aside(path, str(main.get("tag", "broken")))
 		if moved == "":
 			# 挪不动（磁盘满、被占着）：原档原地留着，不删，也不往下退，免得之后存盘把它盖掉
-			return {"ok": false, "data": {}, "error": "存档 %s %s，想另存一份没成，原档原地留着没动" % [path, why], "note": ""}
-		why = "存档 %s %s，已挪到 %s" % [path, why, moved]
+			return {"ok": false, "data": {}, "error": "存档文件%s，也没能另外保存，原文件保持不动（%s）。" % [why, path.get_file()], "note": ""}
+		why = "存档文件%s，已另外保存为 %s。" % [why, moved.get_file()]
 	for alt: String in [path + ".tmp", path + ".bak"]:
 		var r := _parse(alt)
 		if r.ok and not (r.data as Dictionary).is_empty():
-			r["note"] = "存档没了或坏了，读的是上一版（%s）" % alt.get_file()
+			r["note"] = "存档文件丢失或损坏，已读取上一次的备份。"
 			if why != "":
-				r["note"] += "。" + why
+				r["note"] += why
 			return r
 	if why == "":
 		return {"ok": true, "data": {}, "error": "", "note": ""}
@@ -94,13 +94,13 @@ static func _parse(path: String) -> Dictionary:
 		return {"ok": false, "data": {}, "error": "", "note": ""}
 	var j := JSON.new()
 	if j.parse(FileAccess.get_file_as_string(path)) != OK:
-		return {"ok": false, "data": {}, "error": "坏了（第 %d 行：%s）" % [j.get_error_line(), j.get_error_message()], "note": "", "tag": "broken"}
+		return {"ok": false, "data": {}, "error": "已损坏（第 %d 行无法读取）" % j.get_error_line(), "note": "", "tag": "broken"}
 	var data: Variant = RunData._ints(j.data)
 	if not data is Dictionary:
-		return {"ok": false, "data": {}, "error": "不是一个对象", "note": "", "tag": "broken"}
+		return {"ok": false, "data": {}, "error": "格式不对", "note": "", "tag": "broken"}
 	var v := int(data.get("v", 0))
 	if v != V:
-		return {"ok": false, "data": {}, "error": "是第 %d 版，这个游戏只认第 %d 版，原文件没删" % [v, V], "note": "", "tag": "v%d" % v}
+		return {"ok": false, "data": {}, "error": "来自不兼容的版本（第 %d 版，当前只支持第 %d 版）" % [v, V], "note": "", "tag": "v%d" % v}
 	return {"ok": true, "data": data, "error": "", "note": ""}
 
 
