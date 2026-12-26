@@ -38,6 +38,7 @@ func opening() -> void:
 			var x := {"cells": 0 if uu.is_plank else uu.c.cells}
 			if uu.is_plank:
 				x["seg"] = uu.segs[0] + 1
+				x["name"] = uu.c.name                 # 板材不在物品表里，名字跟着日志走
 			add_ev("开场", uu.ref, -1, uu.c.id, uu.c.tier, 0, 0, null, x)
 			note_water(uu)
 	for side in 2:
@@ -350,6 +351,11 @@ func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
 			_shield(1 - u.side)
 		run_act(u, act, ev, pct)
 	board.prot_side = -1
+	if a.water_full:                            # 憋满了才出手的：做完水清零，算响过一次
+		u.water = 0
+		u.last_ring = t
+		u.rings += 1
+		note_water(u)
 
 
 ## 对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。

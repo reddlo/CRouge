@@ -9,6 +9,7 @@ const IO := preload("res://src/rules/data_io.gd")
 const CatalogT := preload("res://src/rules/catalog.gd")
 
 const MAX_LINES := 3
+const INNER_ON := "肚里那件跟着"
 const MAX_CHARS := 22
 const CN_NUM := ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十"]
 const CN_ORD := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
@@ -34,10 +35,21 @@ static func def_lines(def: Dictionary, tier: int) -> Array:
 	return lines_of(CatalogT.default_catalog().get_def(IO.norm(def), tier))
 
 
-static func lines_of(c: T.Compiled) -> Array:
+## ov[i][k] 是第 i 个口第 k 个动作「现在真会是多少」（phrase_live.gd 算），没有就照物品表的数。
+## inner 是肚里套着的那件：它接满时的口另起一行，写成「肚里那件跟着」，数是折后的。
+static func lines_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = []) -> Array:
 	var rows: Array = []
-	for ab in c.abils:
-		rows.append(_ability_row(ab))
+	for i in c.abils.size():
+		rows.append(_ability_row(c.abils[i], ov[i] if i < ov.size() else []))
+	if inner != null:
+		for i in inner.abils.size():
+			var ab: T.Ability = inner.abils[i]
+			if ab.on != "full":
+				continue
+			var row := _ability_row(ab, inner_ov[i] if i < inner_ov.size() else [])
+			row["trig"] = INNER_ON
+			row["on"] = INNER_ON if row["short"] == "" else "%s，%s" % [INNER_ON, row["short"]]
+			rows.append(row)
 	while rows.size() > MAX_LINES and _merge_pair(rows, true):
 		pass
 	while rows.size() > MAX_LINES and _merge_pair(rows, false):
@@ -63,7 +75,7 @@ static func line_len(line: Dictionary) -> int:
 # 一行（row）在拼好之前是：on、trig（不带条件的触发）、short（条件的短说法）、
 # segs（每个动作一段 {do, to, limit}）、limit（每场几次这类）、bare（省掉默认的「正下方」）。
 
-static func _ability_row(ab: T.Ability) -> Dictionary:
+static func _ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var trig := _trigger_text(ab)
 	var shorts := PackedStringArray()
 	for code in ab.cond:
@@ -72,8 +84,9 @@ static func _ability_row(ab: T.Ability) -> Dictionary:
 		shorts.append(cd.get("short", cd.get("cn", name)))
 	var on := trig if shorts.is_empty() else "%s，%s" % [trig, "且".join(shorts)]
 	var segs: Array = []
-	for act in ab.acts:
-		var said := _act_text(act)
+	for k in ab.acts.size():
+		var act: Dictionary = ab.acts[k]
+		var said := _act_text(act, ovs[k] if k < ovs.size() else {})
 		segs.append({"do": said["do"], "to": _act_target(act), "limit": said["limit"]})
 	var limits := PackedStringArray()
 	if ab.mod_a:
@@ -174,11 +187,12 @@ static func _cn(n: int) -> String:
 
 
 ## 动作说成什么。返回 {do, limit}。
-static func _act_text(act: Dictionary) -> Dictionary:
+static func _act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var kind: String = act["a"]
 	var pa: Dictionary = parts()["actions"].get(kind, {})
 	var tpl: String = pa.get("card", pa.get("cn", kind))
-	var n: int = act.get("n", 0)
+	var n: int = live.get("n", act.get("n", 0))
+	var has_per: bool = act.has("per") and not live.get("resolved", false)   # 按什么算的已经算成数了
 	var unit: String = pa.get("unit", "")
 	var limits := PackedStringArray()
 	if kind == "tide" and n < 0:
@@ -194,14 +208,16 @@ static func _act_text(act: Dictionary) -> Dictionary:
 		tpl = pa["card_pull"]
 	if act.has("set") and pa.has("card_" + str(act["set"])):
 		tpl = pa["card_" + str(act["set"])]
-	if act.has("per") and not act.has("k10") and not act.has("top") and pa.has("card_per"):
+	if has_per and not act.has("k10") and not act.has("top") and pa.has("card_per"):
 		tpl = pa["card_per"]
+	if live.has("tpl") and pa.has(live["tpl"]):
+		tpl = pa[live["tpl"]]
 	if pa.has("limit"):
 		limits.append(str(pa["limit"]).replace("{n}", _unit(n, unit)))
 	var n_text := _unit(n, unit) if n < 9999 else "全部"
 	var head := ""
 	var tail := ""
-	if act.has("per"):
+	if has_per:
 		var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": act["per"] + " +{k}", "p": act["per"] + " {p}%"})
 		if act.has("k10"):
 			var k10 := int(act["k10"])
@@ -221,7 +237,7 @@ static func _act_text(act: Dictionary) -> Dictionary:
 	if head != "" or not n_text.is_valid_int() and not n_text.is_valid_float() and n_text != "半":
 		tpl = tpl.replace(" {n} ", "{n}").replace(" {n}", "{n}")
 	var text := tpl.replace("{n}", n_text).replace("{ticks}", _unit(int(act.get("ticks", 0)), "sec"))
-	text = text.replace("{shape}", T.SHAPE_NAMES[act.get("shape", 0)])
+	text = text.replace("{shape}", T.SHAPE_NAMES[live.get("shape", act.get("shape", 0))])
 	text = text.replace("{to}", T.SHAPE_NAMES[act["to"]] if act.get("to", null) is int else "")
 	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", str(act.get("tag", "")))

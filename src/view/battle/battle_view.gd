@@ -50,6 +50,8 @@ func _init() -> void:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_ink.size = Cut.BASE
 	_overlay.size = Cut.BASE
+	_overlay.z_index = 2
+	_tip.z_index = 3
 	_ink.draw.connect(_background)
 	_overlay.draw.connect(_foreground)
 	_stage.add_child(_overlay)
@@ -83,11 +85,11 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 	_items.clear()
 	if not replay.setup(me,foe,logbook,cards,opts):
 		return false
+	frame.measure_rack(replay)
 	for ref: String in replay.cards:
 		var card: Dictionary = replay.cards[ref]
 		var view := Item.new()
-		var cells := int(replay.sides[int(card.side)].get("cells",9))
-		var rect := Frame.item_rect(card,cells)
+		var rect := frame.item_rect(card)
 		view.position = rect.position
 		view.size = rect.size
 		view.setup(card,"battle")
@@ -288,14 +290,15 @@ func _show_item(ref: String) -> void:
 	var live := "响 %d 次" % int(replay.state.rings.get(ref,0))
 	if w:
 		var rate := int(w.rate) * int(item.card.cells) * 10
-		live += "   水 %d / %d 滴   每秒 %d 滴" % [int(replay.water_at(ref,frame.tick)),int(w.cap),rate]
+		live += "   水 %s / %s   每秒 %s" % [replay.cups(int(replay.water_at(ref,frame.tick))),
+			replay.cups(int(w.cap)),replay.cups(rate)]
 	var extra := PackedStringArray()
 	for key: String in replay.state.mouths.get(ref,{}):
 		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
 		extra.append("%s %.1f 秒" % [key,left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
-		var label := "%s %+d" % [mod,amount] if amount else mod
+		var label := "%s %+d" % [mod,amount] if amount else HUD.trait_name({"tag":mod,"how":mod})
 		extra.append(label + ("%" if mod == "加快" else ""))
 	if extra:
 		live += "\n" + "   ".join(extra)

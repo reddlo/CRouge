@@ -260,9 +260,12 @@ def check_all(catalog, rules):
                 bad.append(f"{path.name} {r['id']}：物品不在池子里 {missing}")
                 continue
             cells = sum(catalog.items[i]["cells"] for i, _ in genes)
-            if cells > foe_cells(day, rules):
+            if cells > (rules.cells_by_day[day - 1] if "pts_pct" in r else foe_cells(day, rules)):
                 bad.append(f"{path.name} {r['id']}：{cells} 格，超过当天 {foe_cells(day, rules)} 格")
-            if cost(genes, catalog) > max(budget(day, cells, rules), cells * ECON["tier_cost"][0]):
+            cap = budget(day, cells, rules)
+            if "pts_pct" in r:      # 第 3–6 晚带招的住户按 tier_points 的百分比给份额（tricks.py）
+                cap = L.tier_points(day, rules) * r["pts_pct"] // 100
+            if cost(genes, catalog) > max(cap, cells * ECON["tier_cost"][0]):
                 bad.append(f"{path.name} {r['id']}：升档份额超了")
     for day in range(1, ECON["days"] + 1):
         if count.get(day, 0) < 15:
@@ -270,13 +273,57 @@ def check_all(catalog, rules):
     return bad, count
 
 
+def repair(catalog):
+    """物品被删或改名后，缺的那件换成同族同格数的一件（按编号排第一个没用过的），档次不变。"""
+    from heavy import lineups as L2
+    ids = sorted(L2.pool_ids(catalog))
+    fixed = []
+    paths = sorted(FOES_DIR.glob("d*.json")) + [FOES_DIR / "wild.json"]
+    for path in paths:
+        if not path.exists():
+            continue
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        for r in rows:
+            groups = r["by_day"].values() if "by_day" in r else [r["items"]]
+            for items in groups:
+                have = {u["id"] for u in items}
+                for u in items:
+                    if u["id"] in catalog.items and u["id"] not in boot.EXCLUDED:
+                        continue
+                    size = _old_cells(u["id"])
+                    fam = r.get("fam") or r.get("hint")
+                    pick = next((i for i in ids if catalog.items[i]["cells"] == size and i not in have
+                                 and fam in (catalog.items[i]["fam"], catalog.items[i].get("fam2"))), None)
+                    pick = pick or next(i for i in ids if catalog.items[i]["cells"] == size and i not in have)
+                    fixed.append(f"{path.name} {r['id']}：{u['id']} → {pick}")
+                    u["id"] = pick
+                    have.add(pick)
+        body = "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in rows) + "\n]\n"
+        path.write_text(body, encoding="utf-8", newline="\n")
+    return fixed
+
+
+def _old_cells(item_id):
+    """被删掉的物品原来几格：从 git 历史里找，找不到当一格。"""
+    import subprocess
+    got = subprocess.run(["git", "log", "-p", "-S", f'"id":"{item_id}"', "--", "data/items"], cwd=boot.ROOT,
+                         capture_output=True, text=True, encoding="utf-8")
+    import re
+    m = re.search(r'"id":"' + item_id + r'","name":"[^"]*","cells":(\d)', got.stdout or "")
+    return int(m.group(1)) if m else 1
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("cmd", choices=("make", "check"))
+    parser.add_argument("cmd", choices=("make", "check", "repair"))
     parser.add_argument("--days", default="1,2,3,4,5,6,7,8")
     parser.add_argument("--procs", type=int, default=8)
     args = parser.parse_args()
     days = [int(x) for x in args.days.split(",")]
+    if args.cmd == "repair":
+        from heavy.lab import ctx
+        print("\n".join(repair(ctx()[1])) or "没有要修的")
+        return 0
     if args.cmd == "check":
         from heavy.lab import ctx
         rules, catalog = ctx()

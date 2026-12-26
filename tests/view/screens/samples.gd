@@ -10,16 +10,16 @@ const SOURCE := {
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
-	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank"
+	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
-const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
+const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","shop-first","lining-only","spendable"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -41,11 +41,19 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n in ["leverage","seam","arms","trick"]:
+		return leverage(n)
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
 		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
+		return v
+	if n.begins_with("edge-"):
+		return edge_sample(n)
+	if n.begins_with("way-"):
+		var v: Dictionary = data("map")
+		v.body.options[0].place = ["晒场","当中","水口","板缝","封口家"][int(n.get_slice("-",1))]
 		return v
 	if n.begins_with("place-") or n.begins_with("resident-"):
 		return landscape(n)
@@ -53,7 +61,7 @@ static func data(n: String) -> Dictionary:
 		return tutorial({"guide":"g03","guide-path":"g01","guide-shop":"g02","guide-event":"g11"}.get(n,n))
 	if n == "pause-shop":
 		return {"phase":"pause","body":{"overlay":true}}
-	if n == "title-first":
+	if n in ["title-first","title-start","title-dip","title-fill"]:
 		return {"phase":"title","body":{"first":true}}
 	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
@@ -73,6 +81,51 @@ static func data(n: String) -> Dictionary:
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
 
+static func leverage(n: String) -> Dictionary:
+	var money: Dictionary = data("rack-past" if n == "arms" else ("rack" if n == "trick" else "shop"))
+	if n == "trick":
+		var longest: Dictionary = {"trick":""}
+		for row: Dictionary in tricks():
+			if row.trick.length() > longest.trick.length():
+				longest = row
+		with_trick(money,longest)
+	money.top.money = 9
+	money.top.spendable = 9
+	money.top.money_pressure = 36
+	money.top.high = 2
+	if n == "arms":
+		money.top.arms = [2,2,2]
+	return money
+
+static func tricks() -> Array:
+	var rows: Array = []
+	for day: int in range(3,7):
+		var file: String = "res://data/foes/d%d.json" % day
+		var people: Array = JSON.parse_string(FileAccess.get_file_as_string(file))
+		for foe: Dictionary in people:
+			if foe.get("trick","") != "":
+				rows.append(foe)
+	return rows
+
+static func with_trick(data_view: Dictionary, foe: Dictionary) -> void:
+	data_view.top.day = foe.day
+	data_view.top.tonight.name = foe.who
+	data_view.body.foe.name = foe.who
+	data_view.body.foe.trick = foe.trick
+	data_view.body.foe.line = foe.line
+
+static func edge_sample(n: String) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
+	var result: Dictionary = data("event-long" if n == "edge-late" else "event")
+	result.body.place = "当中"
+	result.body.who = ""
+	if n in ["edge-empty","edge-late"]:
+		return result
+	var folder: String = n.get_slice("-",1)
+	result.body.who = meta.names.find_key(folder)
+	result.body.pose = n.get_slice("-",2)
+	return result
+
 static func landscape(n: String) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
 	var i: int = int(n.get_slice("-",1))
@@ -81,6 +134,8 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n in ["leverage","seam","arms","trick"]:
+		return leverage(n)
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
@@ -107,7 +162,7 @@ static func variant(n: String) -> Dictionary:
 			view.body.parts = [view.body.parts[2]]
 			view.body.service = {"lining":{"price":2,"ok":true,"why":""}}
 			view.can.erase("scrap")
-		"lay","aim","lay-block","relocate":
+		"lay","aim","lay-block","relocate","topple","topple-aim":
 			manual_plank(view,n)
 		"pick-later":
 			extra_choices(view)
@@ -128,11 +183,7 @@ static func variant(n: String) -> Dictionary:
 		"dents":
 			add_marks(view)
 		"spares":
-			view.can.append("swap_part")
-			view.bag.loose = data("shop-dao").body.parts
-			var after: Dictionary = view.shelf.items[0].duplicate(true)
-			after.lines[0]["do"] = "落圆 8"
-			view.bag.loose[0].previews = [{"uid":1,"card":after}]
+			with_spare(view)
 		"dao","dao-flaw","dao-parts","dao-lining":
 			dao(view)
 		"tonight":
@@ -146,6 +197,13 @@ static func variant(n: String) -> Dictionary:
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 
+static func with_spare(view: Dictionary) -> void:
+	view.can.append("swap_part")
+	view.bag.loose = data("shop-dao").body.parts
+	var after: Dictionary = view.shelf.items[0].duplicate(true)
+	after.lines[0]["do"] = "落圆 8"
+	view.bag.loose[0].previews = [{"uid":1,"card":after}]
+
 static func extra_choices(view: Dictionary) -> void:
 	for c: Dictionary in data("end").shelf.items.slice(4):
 		view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
@@ -158,9 +216,14 @@ static func manual_plank(view: Dictionary, n: String) -> void:
 	view.body.options[1].segs = [2]
 	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"这一段铺满了"},{"seg":2,"ok":true},
 		{"seg":3,"ok":false,"why":"只能铺在中段"}]
+	view.body.options[0].seg_why = {"1":"满了，要换下一块","2":"","3":""}
+	view.body.laid[0].text = "落下的方块钉在这一段。"
+	view.body.laid[1].text = "这一段的圆块滚过去时，留一块方的。"
 	if n == "relocate":
-		view.body.displaced = view.body.laid.pop_front()
-		view.body.options = [{"i":0,"name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+		view.body.laid[0] = view.body.options[0].duplicate(true)
+		view.body.laid[0].seg = 1
+		view.body.spare = [{"i":0,"id":"a","name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+		view.body.options = []
 
 # 首局样例已跳过弯法，按真实功能表组装第三局可见的选择页。
 static func unlocked_bends() -> Dictionary:
@@ -248,8 +311,14 @@ static func other_paths(view: Dictionary) -> void:
 
 static func actions(n: String) -> Array:
 	match n:
+		"seam":
+			return ["good4","@cell3"]
 		"aim":
 			return ["plank0","@seg2"]
+		"topple":
+			return ["plank0","seg1","@replace1"]
+		"topple-aim":
+			return ["plank0","@seg1"]
 		"lay-block":
 			return ["plank2","seg1"]
 		"relocate":

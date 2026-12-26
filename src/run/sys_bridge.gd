@@ -104,6 +104,14 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	if host.is_empty():
 		return "没有这件"
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
+	if not r["ok"] and str(r["error"]) == "没有这件托付":
+		# 功能系统那份表里没有这件（编号对不上或还没收）：收下必成，只是没有肚里效果
+		var q := RunQuests.by_id(qid)
+		var out: Dictionary = host.duplicate(true)
+		out["quest"] = qid
+		var days := int(q.get("days", 0))
+		r = {"ok": true, "item": out, "events": [{"k": "收托付", "uid": uid, "quest": qid, "since": int(state["day"]),
+			"due": int(state["day"]) + days if days > 0 else 0}]}
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])
@@ -123,6 +131,11 @@ const DENT_FULL := "痕满了"
 
 static func deliver(state: Dictionary, uid: int, replace: String = "") -> String:
 	var host := RunShelf.get_item(state, uid)
+	if not SysData.db().get("quests", {}).has(str(host.get("quest", ""))):
+		var out: Dictionary = host.duplicate(true)
+		out["quest"] = ""
+		put_back(state, out)
+		return ""
 	var r := SysOps.deliver(host, replace, {}, opts(state))
 	if not r["ok"] and str(r["error"]).contains("挑") and replace == "":
 		return DENT_FULL
@@ -140,6 +153,15 @@ static func expire(state: Dictionary, uid: int) -> void:
 	if r["ok"]:
 		r["item"]["quest_dead"] = true
 		put_back(state, r["item"])
+
+
+## 这件收不收得下这件托付（挑肚子时只列收得下的）。
+static func can_accept(state: Dictionary, uid: int, qid: String) -> bool:
+	var host := RunShelf.get_item(state, uid)
+	if host.is_empty():
+		return false
+	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
+	return bool(r["ok"]) or str(r["error"]) == "没有这件托付"
 
 
 ## 加一道凹痕：名字（尖）或编号（jian）都认。满了就不加，不顶掉旧的。
@@ -248,6 +270,9 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 			state["loose"].remove_at(k)
 	if not r["ok"]:
 		return str(r["error"])
+	var why := def_known(r["item"])
+	if why != "":
+		return why  # 失败时整步撤回，钱和零件都不动
 	put_back(state, r["item"])
 	var ret: Variant = r.get("returned", null)
 	if ret is Dictionary:
@@ -280,6 +305,25 @@ static func plank_options(state: Dictionary) -> Array:
 		var segs: Array = p.get("segs", [1, 2, 3])
 		out.append({"id": p["id"], "name": p["name"], "text": str(p.get("text", "")), "seg": int(segs[RunRng.roll(state, "event", segs.size())])})
 	return out
+
+
+## 装完拼出来的定义，规则引擎认不认得（零件里的触发、条件、动作还没收编的先不让装）。
+static func def_known(hand: Dictionary) -> String:
+	var b := Assemble.build(hand, {}, db())
+	if b.has("error"):
+		return str(b["error"])
+	var parts := RunData.parts()
+	for ab in b["def"].get("abil", []):
+		if not parts["triggers"].has(str(ab.get("on", ""))):
+			return "这样装规则层还认不得（%s），换一个" % ab.get("on", "")
+		var cif: Variant = ab.get("if", [])
+		for c in (cif if cif is Array else [cif]):
+			if not parts["conditions"].has(str(c)):
+				return "这样装规则层还认不得（%s），换一个" % c
+		for a in ab.get("do", []):
+			if not parts["actions"].has(str(a.get("a", ""))):
+				return "这样装规则层还认不得（%s），换一个" % a.get("a", "")
+	return ""
 
 
 ## 规则引擎认得它用的触发和动作吗；带 needs（零件还没收编）的也先不出。

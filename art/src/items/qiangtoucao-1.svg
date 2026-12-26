@@ -12,7 +12,9 @@
 <path fill="#181926" fill-rule="evenodd" d="M28 472L42 349L261 344L253 461ZM304 336L491 328L521 447L299 461Z" />
 <path fill="#181926" fill-rule="evenodd" d="M696 535L860 519L871 662L695 671ZM711 717L976 701L957 858L708 868Z" />
 <path fill="#181926" fill-rule="evenodd" d="M32 909L293 908L307 986L26 992ZM363 928L708 919L720 993L358 1001Z" />
-<path fill="#181926" fill-rule="evenodd" d="M244 513Q273 156 715 76Q441 169 347 536ZM322 521Q453 236 954 223L832 277Q496 300 365 540ZM284 495Q138 239 352 97Q227 318 320 447Z" />
+<path fill="#181926" fill-rule="nonzero" d="M244 513Q273 156 715 76Q441 169 347 536Z" />
+<path fill="#181926" fill-rule="nonzero" d="M322 521Q453 236 954 223L832 277Q496 300 365 540Z" />
+<path fill="#181926" fill-rule="nonzero" d="M284 495Q138 239 352 97Q227 318 320 447Z" />
 <path fill="#181926" fill-rule="evenodd" d="M369 485Q585 298 880 416L958 489L695 411L411 520Z" />
 <g transform="translate(783 891) rotate(0) scale(0.82)" >
 <path fill="#181926" fill-rule="evenodd" d="M-68 -18L-61 -56L-28 -76L13 -79Q78 -66 70 8L46 49L1 65L-41 53L-63 26Z" />

@@ -26,6 +26,8 @@ func run() -> void:
 	await read_card()
 	await hidden_services()
 	await dialogue()
+	await first_day()
+	await landings()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -91,7 +93,8 @@ func route(n: String, ids: Array, expected: Dictionary) -> void:
 	finish(n,original,expected)
 
 func journey() -> void:
-	await route("title-first",[],{"do":"new","tutorial":true})
+	await route("title-first",[],{})
+	await route("title-first",["new"],{"do":"new","tutorial":true})
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
@@ -116,7 +119,9 @@ func journey() -> void:
 	await route("lay",["plank0","seg2"],{"do":"lay","i":0,"seg":2})
 	await route("lay",["plank1","seg1","seg2"],{"do":"lay","i":1,"seg":2})
 	await route("lay",["plank2","seg3","put_back","skip"],{"do":"leave"})
-	await route("relocate",["plank0","seg3"],{"do":"lay","i":0,"seg":3})
+	await route("relocate",["plank0","seg3"],{"do":"lay","spare":0,"seg":3})
+	await route("topple",["plank0","seg1","replace1"],{"do":"lay","i":0,"seg":1,"replace":1})
+	await route("topple",["plank0","seg1","back","skip"],{"do":"leave"})
 	await route("wild",["fight"],{"do":"fight"})
 	await route("wild-three",["wild1"],{"do":"pick","i":1})
 	await route("wild-full",["leave"],{"do":"leave"})
@@ -326,6 +331,34 @@ func hidden_services() -> void:
 	original = await load_sample("handle-no-rank")
 	check(screen.zone("higher").is_empty() and screen.zone("lower").is_empty(),"没给难度仍能调阶")
 	finish("难度未开",original,{})
+
+func landings() -> void:
+	var original: Dictionary = await load_sample("leverage")
+	mouse = true
+	await press("good4")
+	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
+		focus(sample[0])
+		await frame()
+		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
+	await press("put_back")
+	await press("good0")
+	focus("cell3")
+	await frame()
+	check(screen.get("rack").lit == [2],"三格物品应当按挂点所在段亮")
+	finish("架子落段",original,{})
+
+func first_day() -> void:
+	var data: Dictionary = await load_sample("title-first")
+	screen.motion = 2
+	screen.show_view(data)
+	await frame()
+	var start: float = float(screen.get("elapsed"))
+	for _step: int in 303:
+		await process_frame
+	check(start < 0.5 and float(screen.get("elapsed")) > 4.8,"开局演示没有走到舀满")
+	check(actions.is_empty(),"代替玩家点了开局")
+	screen.key(KEY_ENTER)
+	finish("开局演示",data,{"do":"new","tutorial":true})
 
 func dialogue() -> void:
 	for pace: int in [0,1,2]:

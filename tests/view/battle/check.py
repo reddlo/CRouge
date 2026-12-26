@@ -19,7 +19,7 @@ CASES = {
     "battle": ["BATTLE_PASS 14 rows="],
     "after": ["AFTER_PASS 14 次跳转 "],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
-    "impact": ["IMPACT_PASS 14"],
+    "impact": ["IMPACT_PASS 14", "TRACE_PASS"],
     "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
 }
 

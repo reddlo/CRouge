@@ -58,6 +58,8 @@ def base_args(a: argparse.Namespace, res: str, log: Path) -> list:
     timing = [] if a.profile else ["--fixed-fps", "60"]
     if a.gpu_index >= 0:
         timing += ["--gpu-index", str(a.gpu_index)]
+    if a.compat:
+        timing += ["--rendering-driver", "opengl3", "--rendering-method", "gl_compatibility"]
     return [*timing, "--disable-vsync", "--audio-driver", "Dummy", "--resolution", res, "--log-file", log]
 
 
@@ -109,6 +111,7 @@ def main() -> int:
     ap.add_argument("--profile", action="store_true")
     ap.add_argument("--real-data", action="store_true")
     ap.add_argument("--godot", default="")
+    ap.add_argument("--compat", action="store_true", help="用 OpenGL 兼容渲染器跑（比对内存用）")
     ap.add_argument("--gpu-index", type=int, default=-1, help="用第几块显卡（Godot 的 --gpu-index），量核显用")
     ap.add_argument("--log-must", action="append", default=[])
     argv = sys.argv[1:]

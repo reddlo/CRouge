@@ -79,6 +79,11 @@ func run() -> void:
 	quit(1 if bad else 0)
 
 func interact_sample(page: Screen, n: String) -> int:
+	if n in ["title-start","title-dip","title-fill"]:
+		page.set("elapsed",{"title-start":0.18,"title-dip":1.56,"title-fill":3.75}[n])
+		page.queue_redraw()
+		await process_frame
+		await process_frame
 	for command: String in Samples.actions(n):
 		var id: String = command.trim_prefix("@")
 		if page.zone(id).is_empty():
@@ -101,6 +106,13 @@ func inspect_layout(n: String, page: Screen) -> int:
 	if page.guiding() and page.zone(page.guided_zone()).is_empty():
 		print(n," 找不到引导目标 ",page.guide.point)
 		bad += 1
+	if page.view.phase == "event":
+		var actor: Rect2 = page.get("actor_rect")
+		var distant: Rect2 = preload("res://src/view/screens/scenery.gd").distant
+		var cover: float = actor.intersection(distant).get_area()/distant.get_area()
+		if cover > 1.0/3.0:
+			print(n," 居民遮住远处的板 ",cover)
+			bad += 1
 	var bounds := Rect2(0,0,1920,1080)
 	var labels: Array[Dictionary] = page.audit.duplicate()
 	var ids: Dictionary = {}

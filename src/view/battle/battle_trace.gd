@@ -1,0 +1,166 @@
+class_name BattleTrace
+extends RefCounted
+## 只画当前这条因果。预告段、开口下的刻线和飞块取同一组点，回拖也能对准。
+const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const HUD := preload("res://src/view/battle/battle_hud.gd")
+const SEGMENTS := ["","近段","中段","梢段"]
+
+static func draw(c: Control, f: Frame) -> void:
+	var e := f.action
+	var from := f.anchor(f.focus,"open")
+	var to := f.anchor(e.o)
+	var near := from
+	match e.k:
+		"落":
+			var path := f.drop_path(e)
+			var touches := f.sec >= f.score.hits[int(e.i)]
+			if not touches:
+				if e.o[4] == "气":
+					_line(c,PackedVector2Array([from,f.board(Vector2(Frame.segment(e.o),-6))]),Cut.ORANGE)
+				elif e.s in f.game.planks:
+					_line(c,PackedVector2Array([path[1],path[2]]),Cut.ORANGE)
+				else:
+					_line(c,path,Cut.ORANGE)
+			_segment(c,f,e.o)
+			near = path[1]
+			f.notes.append(Rect2(minf(from.x,near.x)-80,394,absf(from.x-near.x)+160,75))
+		"移","减","钉","变":
+			_line(c,PackedVector2Array([from,to]),Cut.ORANGE)
+			if e.k == "移":
+				var there := f.board(Vector2(Frame.segment(e.x.to),-42))
+				if to.distance_to(there)>30:
+					_line(c,PackedVector2Array([to,there]),Cut.PAPER)
+				_segment(c,f,e.x.to)
+			else:
+				_segment(c,f,e.o)
+			near = from.lerp(to,clampf((430-from.y)/maxf(to.y-from.y,1),0,1))
+		"口":
+			_between(c,f,f.focus,e.o,Cut.ORANGE)
+		"灌","溢","抽","白流":
+			liquid(c,f,e)
+	_label(c,f,near.x)
+
+static func _segment(c: Control, f: Frame, key: String) -> void:
+	var seg := Frame.segment(key)
+	var text := "%s ×%d" % [SEGMENTS[int(key[2])],f.game.arm_at(key)]
+	var center := f.board(Vector2(seg,0))
+	c.draw_set_transform(center,f.angle)
+	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)
+	var inlaid: bool = key.left(3) in f.game.wood_by_segment
+	var label := Rect2(-94,9,188,35) if inlaid else Rect2(-95,23,190,59)
+	Cut.slab(c,label,Cut.ORANGE,1)
+	Cut.text(c,text,label,Cut.px(25 if inlaid else 32),Cut.INK,true)
+	c.draw_set_transform(Vector2.ZERO)
+
+static func _line(c: Control, path: PackedVector2Array, dye: Color) -> void:
+	var end := path[-1]
+	var d := (end-path[-2]).normalized()
+	if d == Vector2.ZERO:
+		return
+	var side := d.orthogonal()
+	var head := end-d*18
+	var shaft := path.duplicate()
+	shaft[-1] = head
+	c.draw_polyline(shaft,Cut.PAPER,15)
+	c.draw_polyline(shaft,Cut.INK,11)
+	c.draw_polyline(shaft,dye,5)
+	_tip(c,end,d,side,Cut.INK,1.22)
+	_tip(c,end-d*3,d,side,dye,0.91)
+
+static func _tip(c: Control, p: Vector2, d: Vector2, side: Vector2, fill: Color, scale: float) -> void:
+	var root := p-d*scale*32
+	c.draw_colored_polygon(PackedVector2Array([p,root+side*18*scale,
+		root+d*scale*7,root-side*18*scale]),fill)
+
+static func _between(c: Control, f: Frame, src: String, dst: String, dye: Color) -> void:
+	if src != dst:
+		var a := f.anchor(src,"mouth")
+		var b := f.anchor(dst,"mouth")
+		var path := PackedVector2Array([a,Vector2(a.x,115),Vector2(b.x,115),b+Vector2(0,32)])
+		_line(c,path,dye)
+	_target(c,f,dst,dye)
+
+static func liquid(c: Control, f: Frame, e: Dictionary) -> void:
+	var src := f.focus if f.focus else str(e.s)
+	var dst := str(e.o)
+	if e.k == "抽":
+		src = e.o
+		dst = e.s
+	var a := f.anchor(src,"mouth")
+	var b := f.anchor(dst,"mouth")
+	var route := PackedVector2Array([a])
+	if e.k == "白流":
+		b = Vector2(960+Frame.sign_side(f.game.actor_side(src))*938,f.sea)
+		route.append(Vector2(b.x,373))
+	elif src != dst:
+		# 从架下沿着吊绳走，箭头伸进接水那件。最高点留在架上，永远不越过战况。
+		if a.y < 398 and b.y < 398:
+			route.append(Vector2(a.x,115))
+			route.append(Vector2(b.x,115))
+		b.y += 39
+		_target(c,f,dst,Cut.WATER)
+	else:
+		_target(c,f,dst,Cut.WATER)
+		return
+	route.append(b)
+	_line(c,route,Cut.WATER)
+	var t := clampf(f.phase,0.0,0.995)*(route.size()-1)
+	var i := floori(t)
+	var p := route[i].lerp(route[i+1],t-i)
+	if f.kind == e.k:
+		Cut.poly(c,[p.x,p.y-17,p.x+11,p.y,p.x+1,p.y+10,p.x-10,p.y],Cut.INK)
+		Cut.poly(c,[p.x,p.y-11,p.x+7,p.y,p.x+1,p.y+6,p.x-6,p.y],Cut.WATER)
+
+static func _target(c: Control, f: Frame, dst: String, dye: Color) -> void:
+	if dst not in f.items:
+		return
+	var item: Control = f.items[dst]
+	var pos := f.anchor(dst,"mouth")
+	var r := minf(item.size.x*0.40,54)
+	Cut.cut(c,pos-Vector2(r,12),pos+Vector2(r,10),26,Cut.INK)
+	Cut.cut(c,pos-Vector2(r,10),pos+Vector2(r,8),14,dye)
+
+static func message(f: Frame) -> String:
+	var e := f.action
+	var src := f.game.label(f.focus)
+	if f.focus in f.game.planks:
+		src = "板材·"+src
+	var n := int(e.n)
+	if e.k == "落":
+		if e.o[4] == "气":
+			return "%s 顶气 %d" % [src,n]
+		return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
+	if e.k == "减" and e.x.how in ["敲","推","裂"]:
+		var whom := Cut.who(int(e.o[0]))
+		var move := "劈" if e.x.how == "裂" else str(e.x.how)
+		return "%s %s落%s的%s %s" % [src,move,whom,e.o[4],f.game.impact(e)]
+	if e.k == "移":
+		var move := "劈" if e.x.how == "裂" else str(e.x.how)
+		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
+		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
+	if e.k == "溢":
+		return "%s 溢给%s %s" % [src,f.game.label(e.o),f.game.cups(n)]
+	return HUD.action(f,e)
+
+static func _label(c: Control, f: Frame, x: float) -> void:
+	var text := message(f)
+	var point := Cut.px(31)
+	var side := f.game.actor_side(f.focus)
+	var tag := 92.0 if side else 65.0
+	var span := Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	var dir := 1.0 if x<960 else -1.0
+	var w := minf(830,span+tag+45)
+	var dx := x+89 if dir > 0 else x-89-w
+	var rect := Rect2(clampf(dx,18,1902-w),404,w,55)
+	var at := Vector2(rect.position.x if dir>0 else rect.end.x,rect.get_center().y)
+	var ink := Cut.INK
+	var plate := Rect2(rect.position,Vector2(tag+5,rect.size.y))
+	Cut.slab(c,rect.grow(4),Cut.PAPER,2)
+	Cut.slab(c,rect,ink,1)
+	Cut.slab(c,plate,Cut.team(side),2)
+	Cut.text(c,Cut.who(side),plate,Cut.px(30),Cut.PAPER,true)
+	Cut.text(c,text,Rect2(rect.position+Vector2(tag+13,0),rect.size-Vector2(tag+25,0)),
+		point,Cut.PAPER,true)
+	Cut.poly(c,[at.x-dir*26,at.y+3,at.x,at.y-13,at.x,at.y+11],Cut.team(side) if dir>0 else ink)
+	f.notes.append(rect)

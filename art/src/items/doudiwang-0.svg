@@ -11,8 +11,11 @@
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M51 78L979 96L971 221L44 203Z" />
 <path fill="#181926" fill-rule="evenodd" d="M59 197L123 153L267 845L571 906L739 831L907 142L962 221L776 882L603 956L231 899Z" />
-<path fill="#181926" fill-rule="evenodd" d="M107 286L883 374L869 430L111 348ZM262 183L303 175L393 589L344 600ZM675 190L720 202L624 584L584 551Z" />
-<path fill="#181926" fill-rule="evenodd" d="M133 447L853 508L846 546L132 491ZM430 156L486 173L531 619L482 610Z" />
+<path fill="#181926" fill-rule="nonzero" d="M107 286L883 374L869 430L111 348Z" />
+<path fill="#181926" fill-rule="nonzero" d="M262 183L303 175L393 589L344 600Z" />
+<path fill="#181926" fill-rule="nonzero" d="M675 190L720 202L624 584L584 551Z" />
+<path fill="#181926" fill-rule="nonzero" d="M133 447L853 508L846 546L132 491Z" />
+<path fill="#181926" fill-rule="nonzero" d="M430 156L486 173L531 619L482 610Z" />
 <path fill="#181926" fill-rule="evenodd" d="M180 237L338 271L314 392L163 370ZM634 300L733 276L765 426L656 440Z" />
 <g transform="translate(494 916) rotate(0) scale(1)" >
 <path fill="#181926" fill-rule="evenodd" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />

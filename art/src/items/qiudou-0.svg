@@ -33,7 +33,8 @@
 <path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
 <path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
 </g>
-<path fill="#748249" fill-rule="evenodd" d="M151 369L533 747L464 791L123 433ZM684 324L756 351L356 769L281 748Z" />
+<path fill="#748249" fill-rule="nonzero" d="M151 369L533 747L464 791L123 433Z" />
+<path fill="#748249" fill-rule="nonzero" d="M684 324L756 351L356 769L281 748Z" />
 <path fill="#594469" fill-rule="evenodd" d="M160 573L331 702L534 731L733 654L618 771L297 776Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">

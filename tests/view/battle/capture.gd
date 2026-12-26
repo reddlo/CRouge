@@ -28,9 +28,13 @@ func _run() -> void:
 		"key": await _key()
 		"after": await _after()
 		"flip": await _flip()
+		"blind3": await _blind("day3-1",[53,66,121,210,281,304])
+		"blind5": await _blind("day5-0",[56,77,124,217,287,306])
+		"blindS": await _blind("strong5",[36,97,163,174,234,242])
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
+		"wood": await _wood()
 		"wide": await _wide()
 		"sweep": await _sweep()
 		_: push_error("未知截图组 " + args[1])
@@ -85,6 +89,8 @@ func _common() -> void:
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
+	elif label == "planks":
+		rec = Linked.planks()
 	else:
 		rec = Fixtures.extra() if label == "extra" else Fixtures.battle(label)
 	rec.opts.autoplay = false
@@ -121,12 +127,13 @@ func _moment(key: String, i: int, phase: float = 0.5) -> void:
 
 func _key() -> void:
 	_start("day3-1")
+	await _moment("00-money",_find("落"),0.5)
 	var ring := _find("响",rec.log.size() >> 1)
 	await _moment("01-ring",ring)
 	await _moment("02-fall",_find("落",ring),0.38)
 	await _moment("03-count",_find("声"),0.52)
 	await _moment("05-full",rec.log.size()-1,1.0)
-	_start("strong5")
+	_start("day3-1")
 	await _moment("04-spill",_find("离",rec.log.size()-1,true,2))
 	_start("strong8")
 	view.frame.alt = true
@@ -140,7 +147,7 @@ func _key() -> void:
 func _after() -> void:
 	var page := After.new()
 	target.add_child(page)
-	for label: String in ["day3-1","strong8","day8-1"]:
+	for label: String in ["day3-1","strong8","day8-1","day1-0","strong5"]:
 		_start(label)
 		view.hide()
 		page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts)
@@ -148,6 +155,12 @@ func _after() -> void:
 			page._press(page.TABS[1].get_center())
 			page._hover_at(page.section.slices.back().box.get_center())
 		await _take(label)
+	page._press(page.curve.card_box(0).get_center())
+	assert(page.preview.playing)
+	page.preview.set_process(false)
+	page.preview._process(0.12)
+	await _take("turn")
+	page._close_preview()
 	page.jump_to(page.section.slices.back().layer.i)
 	await _take("preview")
 	var b := Linked.first_night()
@@ -175,7 +188,7 @@ func _wide() -> void:
 	await _take("04-cutaway")
 
 func _flip() -> void:
-	_start("strong5")
+	_start("day3-1")
 	var end: int = rec.log.size() - 1
 	var spill := _find("离",end,true,2)
 	var hit := _find("落",spill,true)
@@ -187,10 +200,28 @@ func _flip() -> void:
 	for row: Array in rows:
 		await _moment("%03d-%02d" % [int(row[0]),roundi(row[1]*100)],row[0],row[1])
 
+func _blind(label: String, ticks: Array[int]) -> void:
+	_start(label)
+	var table := view.replay.score
+	for j: int in ticks.size():
+		var i := -1
+		var best := INF
+		for event: Dictionary in rec.log:
+			var delta := absf(float(event.t)-ticks[j])
+			if event.k == "落" and event.c >= 0 and delta < best:
+				i = int(event.i)
+				best = delta
+		assert(i >= 0)
+		await _moment("%d-1" % (j+1),int(rec.log[i].c),0.67)
+		view.seek_seconds(lerpf(table.starts[i],table.hits[i],0.68))
+		await _take("%d-2" % (j+1))
+		view.seek_seconds(lerpf(table.hits[i],table.ends[i],0.77))
+		await _take("%d-3" % (j+1))
+
 func _events() -> void:
 	var seen := {}
 	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0",
-			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra"]:
+			"day5-1","day8-0","day8-1","nails","strong3","strong5","strong8","quiz2","quiz9","extra","planks"]:
 		_start(label)
 		for i: int in view.replay.score.steps:
 			var e: Dictionary = rec.log[i]
@@ -208,7 +239,7 @@ func _events() -> void:
 
 func _sweep() -> void:
 	var drawn := 0
-	var cases := ["extra"]
+	var cases := ["extra","planks"]
 	for n: int in range(1,11):
 		cases.append("quiz%d" % n)
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
@@ -229,6 +260,28 @@ func _sweep() -> void:
 				await process_frame
 				drawn += 1
 	print("SWEEP_PASS ", drawn, " 帧")
+
+func _wood() -> void:
+	_start("planks")
+	for e: Dictionary in rec.log:
+		if e.s not in view.replay.planks:
+			continue
+		if e.k == "应" and e.s == "0:板1":
+			await _moment("01-start",int(e.i),0.51)
+		if e.k == "落" and e.s in ["0:板2","1:板5"]:
+			await _moment("02-drop-"+str(e.s[0]),int(e.i),0.36)
+	view.seek_event(_find("抽"))
+	view.pause()
+	view._pointer(view.frame.anchor("1:板6"))
+	await _take("03-detail")
+	var page := After.new()
+	target.add_child(page)
+	view.hide()
+	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
+	await _take("04-after")
+	var packed := Linked.planks(true)
+	assert(page.setup(packed.me,packed.foe,packed.log,packed.cards,packed.result,packed.opts))
+	await _take("05-max")
 
 func _profile() -> void:
 	_start("strong8")

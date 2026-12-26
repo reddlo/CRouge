@@ -36,6 +36,8 @@ static func check(data: Dictionary, full: bool) -> Array:
 			errs.append("quests.json %s：凹痕 %s 不存在" % [id, q["dent"]])
 	for id in data.get("planks", {}):
 		errs += _plank(data["planks"][id], data)
+	errs += plank_gate(data)
+	errs += name_gate(data, false)
 	errs += _dupes("parts.json", data.get("parts", {}), ["mouth", "do", "fx"])
 	errs += _dupes("planks.json", data.get("planks", {}), ["tags", "abil", "side", "segs", "eng"], ["side"])
 	errs += _dupes("dents.json", data.get("dents", {}), ["fx", "fx_beside", "fx_apart"])
@@ -176,4 +178,104 @@ static func _dupes(file: String, rows: Dictionary, keys: Array, raw: Array = [])
 			errs.append("%s：%s 和 %s 去掉数字后一样" % [file, seen[fp], id])
 		else:
 			seen[fp] = id
+	return errs
+
+
+
+# ---------- 第二轮的三道闸（11 第 2、5 节） ----------
+
+const BANNED := ["眼睛", "眨", "瞪", "耳朵", "鼻", "闻", "嘴角", "微笑", "脸", "皱眉", "手指", "拳", "膝", "心跳",
+	"眼泪", "太阳", "月亮", "阳光", "日出", "几点", "小时", "仿佛", "似乎", "某种", "无尽", "命运", "羁绊",
+	"救赎", "治愈", "温柔", "孤独", "灵魂", "意义", "岁月", "攻击", "伤害", "防御", "阵容", "战斗力", "属性",
+	"品质", "流派", "买家", "套路", "打工", "内卷", "躺平", "安全感", "情绪", "体验", "低落", "高兴", "高升",
+	"抬举", "己方", "有上限"]
+const SUFFIX := ["板", "衬", "口", "底"]
+
+
+## 板材：同一个「底」（全部效果的动作单）至多三块；有效果的板随机打 200 场，一场都没动就拦。
+## 等引擎加的新触发（req-sys.json 里列着的）先放过，记一句。
+static func plank_gate(data: Dictionary) -> Array:
+	var errs: Array = []
+	var seen := {}
+	for id in data.get("planks", {}):
+		var row: Dictionary = data["planks"][id]
+		if row.get("abil", []).is_empty():
+			continue
+		var sig := ""
+		for ab in row["abil"]:
+			sig += JSON.stringify(ab.get("do", []), "", true)
+		seen[sig] = seen.get(sig, []) + [id]
+	for sig in seen:
+		if seen[sig].size() > 3:
+			errs.append("planks.json：%s 是同一个底，至多三块" % "、".join(seen[sig]))
+	var fire: Variant = JSON.parse_string(FileAccess.get_file_as_string(D.SYS_DIR + "plank_fire.json")) \
+		if FileAccess.file_exists(D.SYS_DIR + "plank_fire.json") else null
+	if not fire is Dictionary:
+		return errs + ["data/systems/plank_fire.json 没有：先跑 tests/systems/plank_fire.gd"]
+	var pending := _pending_triggers()
+	for id in data.get("planks", {}):
+		var row: Dictionary = data["planks"][id]
+		if row.get("abil", []).is_empty():
+			continue
+		var waits := false
+		for ab in row["abil"]:
+			waits = waits or pending.has(str(ab.get("on", "")))
+		if (int(fire["hits"].get(id, 0)) == 0 or int(fire.get("witness", {}).get(id, -1)) < 0) and not waits:
+			errs.append("planks.json %s「%s」：随机打 %d 场一次都没动" % [id, row.get("name", ""), int(fire.get("battles", 200))])
+	return errs
+
+
+static func _pending_triggers() -> Array:
+	# 引擎收完会把 req-sys.json 删掉；没有这个文件就是没有在等的触发（别拿空串去解析）
+	if not FileAccess.file_exists("res://data/parts/req-sys.json"):
+		return []
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/parts/req-sys.json"))
+	var out: Array = []
+	for r in (j.get("list", []) if j is Dictionary else []):
+		if str(r.get("kind", "")) == "触发":
+			out.append(str(r["id"]))
+	return out
+
+
+## 名字闸：物品、板材、零件、凹痕、托付、毛病、弯法放一起全局唯一；名字和说明过 06 第 10.1 节的词表，
+## 不许「己方」「有上限」「托付＋数字」；板材、零件的名字不许以「板衬口底」收尾（跷跷板这类本来的叫法除外）。
+## with_items=false 时只查本线的几张表（物品的字归物品线），但名字照样和物品比重名。
+static func name_gate(data: Dictionary, with_items: bool) -> Array:
+	var errs: Array = []
+	var owner := {}
+	for id in data.get("items", {}):
+		owner[str(data["items"][id].get("name", ""))] = "物品 " + str(id)
+	for table in ["planks", "parts", "dents", "quests", "flaws", "handles"]:
+		for id in data.get(table, {}):
+			var row: Dictionary = data[table][id]
+			var nm := str(row.get("name", ""))
+			if owner.has(nm):
+				errs.append("名字「%s」重了：%s 和 %s %s" % [nm, owner[nm], table, id])
+			owner[nm] = "%s %s" % [table, id]
+			errs += _words("%s %s" % [table, id], nm + "｜" + _texts(row))
+			if table in ["planks", "parts"] and nm.length() <= 2 and SUFFIX.has(nm.right(1)) and nm != "跷跷板":
+				errs.append("%s %s「%s」：类别写在格子上，名字里不再写板、衬、口、底" % [table, id, nm])
+	if with_items:
+		for id in data.get("items", {}):
+			var it: Dictionary = data["items"][id]
+			errs += _words("物品 " + str(id), str(it.get("name", "")) + "｜" + str(it.get("text", "")))
+	return errs
+
+
+static func _texts(row: Dictionary) -> String:
+	var t := str(row.get("text", "")) + str(row.get("text_off", ""))
+	if row.get("person", null) is Dictionary:
+		t += str(row["person"].get("rule", ""))
+	return t
+
+
+static func _words(where: String, s: String) -> Array:
+	var errs: Array = []
+	for w in BANNED:
+		if s.contains(w):
+			errs.append("%s：用了「%s」" % [where, w])
+	var re := RegEx.new()
+	re.compile("托付\\s*\\d")
+	if re.search(s) != null:
+		errs.append("%s：写了「托付＋编号」" % where)
 	return errs
