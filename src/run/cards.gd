@@ -27,6 +27,9 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	c["lines"] = pc["lines"]
 	c["says"] = pc.get("says", [])  # 引擎给的整句说明（界面卡面用它）
 	c["terms"] = pc["terms"]
+	# 卡头的「每 N 秒」：真正按时触发的那个（只有每 2 秒的写 2，架上按此刻真实快慢），和正文一致；空串是不按时触发（第四轮试玩）
+	c["every"] = str(pc.get("every", ""))
+	c["every_secs"] = float(c["every"].trim_prefix("每 ").trim_suffix(" 秒")) if c["every"] != "" else 0.0
 	# ★那行走引擎的 PhraseStar.star_line：写「多出来的那条」，空的给 null，已到★档的也是 null（14 第 5 条）
 	var sl := PhraseStar.star_line(str(it["id"]), tier)
 	if not sl.is_empty() and str(sl.get("text", "")) != "":
@@ -58,7 +61,8 @@ static func phrase_card(h: Dictionary, side: Dictionary = {}) -> Dictionary:
 		r = PhraseLive.single_card(bi, side) if h.has("uid") and int(h.get("uid", 0)) != 0 else PhraseLive.single_card(bi)
 	if r.has("error"):
 		var old := Phrase.item_card(str(h["id"]), tier)
-		return {"says": old.get("says", []), "lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0))}
+		return {"says": old.get("says", []), "lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0)),
+			"every": str(old.get("every", ""))}
 	return r
 
 
