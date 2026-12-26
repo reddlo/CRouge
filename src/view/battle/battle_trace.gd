@@ -148,7 +148,7 @@ static func message(f: Frame) -> String:
 		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
 		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
 	if e.k == "溢":
-		return "%s 溢给%s %s" % [src,f.game.label(e.o),f.game.cups(n)]
+		return "%s 让%s快进 %s" % [src,f.game.label(e.o),HUD.secs(f,e.o,n)]
 	return HUD.action(f,e)
 
 static func _label(c: Control, f: Frame, x: float) -> void:
