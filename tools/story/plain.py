@@ -64,6 +64,51 @@ SKIP_KEYS = {"id", "note", "about", "idea", "deliver_note", "effect_from", "pic"
              "flags_any", "unflag", "quest", "after", "until", "do", "a", "on", "if", "k", "tag", "tags", "fam",
              "fam2", "shape", "seg", "dent", "role_note", "src", "thing", "source", "when", "need", "bind", "file",
              "path", "kind", "group", "place", "cast", "clue", "hint", "band", "mode", "main", "how", "terms"}
+# data 下会显示的字段（统筹 12-26：只认玩家真看得到的；按 src 里谁读它来定）。不在名单里的文件整个不扫。
+DISPLAY = [
+    ("data/items/", {"name", "flavor"}),
+    ("data/parts/actions.json", {"cn", "card", "card_per", "card_n", "card_fall", "card_dyn", "card_own", "card_opp",
+                                 "card_whole", "card_neg", "cn_neg", "cn_opp", "card_ripe", "cn_ripe", "card_pull",
+                                 "cn_pull", "limit"}),
+    ("data/parts/conditions.json", {"cn", "short"}),
+    ("data/parts/triggers.json", {"cn", "card"}),
+    ("data/systems/dents.json", {"name", "text"}),
+    ("data/systems/flaws.json", {"name", "text", "clause", "text_off"}),
+    ("data/systems/handles.json", {"name", "text", "unlock"}),
+    ("data/systems/parts.json", {"name", "text"}),
+    ("data/systems/planks.json", {"name", "text"}),
+    ("data/systems/quests.json", {"name", "text"}),
+    ("data/systems/day_verbs.json", {"cn"}),
+    ("data/run/endings.json", {"stage", "text"}),
+    ("data/run/planks.json", {"name", "text"}),
+    ("data/run/quests.json", {"name", "inside"}),
+    ("data/run/ranks.json", {"text"}),
+    ("data/run/wilds.json", {"name", "line"}),
+    ("data/run/scenes/", {"title", "stage", "text", "aside", "frames"}),
+    ("data/foes/", {"name", "trick", "line"}),
+    ("data/story/barks.json", {"text"}),
+    ("data/story/ending_lines.json", {"replace", "prefix"}),
+    ("data/story/flaws.json", {"nick", "clause", "text"}),
+    ("data/story/glossary.json", {"text"}),
+    ("data/story/guide.json", {"text", "skip"}),
+    ("data/story/handover.json", {"text"}),
+    ("data/story/opening.json", {"first_screen", "top_lost", "money_note", "segs"}),
+    ("data/story/quests/", {"name", "text", "gain"}),
+    ("data/story/scenes/", {"title", "stage", "text", "aside", "frames"}),
+    ("data/story/signs.json", {"text", "first_line", "first_line_after_flat"}),
+    ("data/story/stalls.json", {"text"}),
+    ("data/story/teach.json", {"text", "try"}),
+    ("data/story/terms.json", {"show", "text"}),
+]
+
+
+def display_keys(rel):
+    for pre, keys in DISPLAY:
+        if rel.startswith(pre):
+            return keys
+    return None
+
+
 FLAG_LIKE = re.compile(r"^[^\s。，！？：；、]+\.[^\s。，！？：；、]+$")
 GD_STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
 GD_SKIP_LINE = re.compile(r"^\s*#|push_error|push_warning|print|assert|preload|load\(|RegEx")
@@ -88,26 +133,33 @@ def hits(text):
     return out
 
 
-def walk_json(node, path, key, out):
+def walk_json(node, path, key, out, keys=None):
     if isinstance(node, str):
-        if key not in SKIP_KEYS:
+        if (key in keys) if keys is not None else (key not in SKIP_KEYS):
             for word, say in hits(node):
                 out.append((path, word, say, node))
     elif isinstance(node, dict):
         for k, v in node.items():
-            walk_json(v, f"{path}.{k}", k, out)
+            walk_json(v, f"{path}.{k}", k, out, keys)
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            walk_json(v, f"{path}[{i}]", key, out)
+            walk_json(v, f"{path}[{i}]", key, out, keys)
+
+
+EXPLICIT = set()
 
 
 def scan_json(p, out):
+    rel = os.path.relpath(p, ROOT).replace("\\", "/")
+    keys = display_keys(rel)
+    if keys is None and p not in EXPLICIT:
+        return
     try:
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError):
         return
-    walk_json(data, os.path.relpath(p, ROOT).replace("\\", "/"), "", out)
+    walk_json(data, rel, "", out, keys)
 
 
 def scan_gd(p, out):
@@ -123,7 +175,7 @@ def scan_gd(p, out):
 
 
 # 开发用的命令行（文字版、自动玩家）不给玩家看，不扫
-SKIP_DIRS = ("src/cli",)
+SKIP_DIRS = ("src/cli", "src/audio")
 
 
 def targets(args):
@@ -133,6 +185,7 @@ def targets(args):
         p = os.path.join(ROOT, r)
         if os.path.isfile(p):
             files.append(p)
+            EXPLICIT.add(p)          # 点名的文件（比如引擎导出的成品卡面）不在名单里也全扫
             continue
         for base, _, names in os.walk(p):
             for n in names:
