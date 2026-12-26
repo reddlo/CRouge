@@ -27,7 +27,7 @@ def fingerprint(item):
 def check(catalog):
     """返回问题清单，空的就是全过。"""
     items = [it for it in catalog.items.values() if it.get("main") != "白板"]
-    bad = []
+    bad = list(getattr(catalog, "errors", []))
     count = Counter(it["main"] for it in items)
     for main, (word, pct) in QUOTA.items():
         got = 100 * count[main] / len(items)

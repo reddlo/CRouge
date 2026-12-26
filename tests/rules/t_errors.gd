@@ -10,6 +10,12 @@ const CASES := [
 	["套不进", {"cells": 5, "items": [{"id": "gundan", "cell": 1, "inner": {"id": "niwanzi"}}]}, "套不进去"],
 	["def 坏了", {"cells": 5, "items": [{"id": "x", "cell": 1, "def": {"id": "x", "name": "坏", "cells": 1, "secs": 5,
 		"abil": [{"on": "full", "do": [{"a": "feixing"}]}]}}]}, "不认识的动作"],
+	["落点写错（审查 3）", {"cells": 5, "items": [{"id": "x", "cell": 1, "def": {"id": "x", "name": "坏", "cells": 1, "secs": 5,
+		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "seg": "heavy", "v": 5}]}]}}]}, "seg 不认识 heavy"],
+	["动作里多了不认识的键", {"cells": 5, "items": [{"id": "x", "cell": 1, "def": {"id": "x", "name": "坏", "cells": 1, "secs": 5,
+		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "v": 5, "seat": 1}]}]}}]}, "不认识的键 seat"],
+	["mod 第几次超出（审查 1）", {"cells": 5, "items": [{"id": "x", "cell": 1, "def": {"id": "x", "name": "坏", "cells": 1, "secs": 5,
+		"abil": [{"on": "full", "mod": [3, 4], "do": [{"a": "fall", "shape": "方", "v": 5}]}]}}]}, "mod"],
 	["板材接雨", {"cells": 5, "items": [], "planks": [{"id": "gundan", "seg": 1}]}, "不接雨"],
 	["板材段号", {"cells": 5, "items": [], "planks": [{"id": "luojingshi", "seg": 4}]}, "seg"],
 ]
