@@ -14,7 +14,7 @@ const PhraseT := preload("res://src/rules/phrase.gd")
 ## 开场就定死、不随场上变的「按什么算」
 const STATIC_PER := ["money", "nights", "losses", "delivered", "spent", "gaps", "inners"]
 ## 挑哪一件随场上变的物品目标
-const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
+const DYNAMIC_WHO := PhraseT.DYNAMIC_WHO
 
 
 ## 一边阵容（契约三的样子，可以带 def、inner、凹痕开关、板材）→ 每件一张卡片的 lines 和主数。
@@ -54,21 +54,53 @@ static func _pick(cards: Array, cell: int, plank_index: int) -> Dictionary:
 	return {"error": "第 %d 格没有物品" % cell}
 
 
+## 单件卡：不看架上邻居的场合（摊上的货、背囊、战利品、野物，审查二 卡面 0）。
+## bi 是阵容里的一件（契约三的样子：id、tier，可带 def、inner、belly、pct、flat、dry、fade 这些）；
+## extra 是这一边的 money、ctx（按钱、按晚数算的件要用）。把它单独摆一格建出来，按它自己身上的数拼；
+## 不写段名、倍数和此刻快慢，其余和上了架的卡同一个出口。返回 {lines, terms, n}，阵容有错时 {error}。
+static func single_card(bi: Dictionary, extra: Dictionary = {}, cat: RefCounted = null) -> Dictionary:
+	if cat == null:
+		cat = CatalogT.default_catalog()
+	var one := bi.duplicate(true)
+	one["cell"] = 1
+	var side := {"cells": 9, "items": [one]}
+	for k in ["money", "ctx"]:
+		if extra.has(k):
+			side[k] = extra[k]
+	var b := Core.new()
+	var err := Battle_.setup(b, IO.norm(side), {"cells": 9, "items": []}, {"line": 1000}, cat)
+	if err != "" or b.units[0].is_empty():
+		b.release()
+		return {"error": err if err != "" else "摆不上"}
+	var u: T.Unit = b.units[0][0]
+	var card := _card(b, u, {"tags": u.tags, "dry": u.dry, "fade": u.fade, "inner_fixed": u.inner_pct > 0})
+	b.release()
+	return card
+
+
 static func unit_card(b: Core, u: T.Unit) -> Dictionary:
+	var card := _card(b, u, context(b, u))
+	card["cell"] = u.cell
+	card["id"] = u.c.id
+	card["name"] = u.c.name
+	card["plank"] = u.is_plank
+	return card
+
+
+static func _card(b: Core, u: T.Unit, cx: Dictionary) -> Dictionary:
 	var ov := overrides(b, u, u.c, false, 100)
 	var inner_ov: Array = []
 	if u.inner != null:
 		inner_ov = overrides(b, u, u.inner, true, b.inner_power(u))
-	var card := PhraseT.card_of(u.c, ov, u.inner, inner_ov, context(b, u))
+	var card := PhraseT.card_of(u.c, ov, u.inner, inner_ov, cx)
 	var lines: Array = card["lines"]
-	return {"cell": u.cell, "id": u.c.id, "name": u.c.name, "plank": u.is_plank, "lines": lines,
-		"terms": card["terms"], "n": main_number(lines)}
+	return {"lines": lines, "terms": card["terms"], "n": main_number(lines)}
 
 
 ## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），正下方写段名和倍数。
 static func context(b: Core, u: T.Unit) -> Dictionary:
 	var arms := [b.board.arms[u.side * 3], b.board.arms[u.side * 3 + 1], b.board.arms[u.side * 3 + 2]]
-	var cx := {"arms": arms, "tags": u.tags}
+	var cx := {"arms": arms, "tags": u.tags, "dry": u.dry, "fade": u.fade, "inner_fixed": u.inner_pct > 0}
 	if u.c.cap > 0:
 		var rate := mini(100 + u.speed, b.rate_cap)
 		var fill := (u.c.secs * 1000 + rate - 1) / rate
@@ -177,8 +209,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if who.is_empty() or not who[0].c.cap:
 				return {}
 			var power := T.fdiv(mini(int(act["n"]), 100 * u.c.cap / who[0].c.cap) * pct, 100)
-			if act.get("who", "in") in DYNAMIC_WHO:     # 对象随场上变的：只写出几成力
-				return {"n": power}
+			if act.get("who", "in") in DYNAMIC_WHO:     # 对象随场上变的：写物品表的上限（审查二 卡面 11）
+				return {}
 			return _copied_fall(b, u, who[0], power)
 		"open", "speed":
 			var who := b.items_of(u, act.get("who", "out" if kind == "open" else "self"))

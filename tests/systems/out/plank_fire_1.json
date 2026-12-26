@@ -32,7 +32,7 @@
   "witness": 0
  },
  "qiangban": {
-  "hits": 58,
+  "hits": 57,
   "witness": 3
  },
  "sheban": {
@@ -44,7 +44,7 @@
   "witness": 0
  },
  "weiban": {
-  "hits": 54,
+  "hits": 53,
   "witness": 10
  },
  "yaban": {
@@ -52,7 +52,7 @@
   "witness": 0
  },
  "zhenban": {
-  "hits": 118,
+  "hits": 119,
   "witness": 1
  }
 }

@@ -19,7 +19,8 @@ static func snapshot(meta: Dictionary) -> Dictionary:
 		"old_handles": meta.get("past", []).size(), "held_quests": meta.get("held_quests", []),
 		"flaws_carried": meta.get("flaws_carried", []), "fengkou_layers": 6 - meta.get("ending5", []).size(),
 		"daodao_knots": mini(6, knots), "endings": ends, "last_ending": str(ends[-1]) if not ends.is_empty() else "",
-		"seen_last": meta.get("seen_last", {}).duplicate(), "last_shelf": meta.get("last_shelf", []).duplicate(true)}
+		"seen_last": meta.get("seen_last", {}).duplicate(), "last_shelf": meta.get("last_shelf", []).duplicate(true),
+		"seen_n": meta.get("seen_n", {}).duplicate(), "picks": meta.get("picks", {}).duplicate()}
 
 
 static func ok(state: Dictionary, hist: Dictionary) -> bool:
