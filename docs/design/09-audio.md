@@ -10,6 +10,8 @@
 
 垫子背上有四个孔。第一声敲一下，第二声敲两下，第三声两短一实，托付多出来的第四声再添一记。孔越靠后音越高。敲的时候雨、板、乐和别的动作全收掉，敲完才听见斗吃进一格水。断一声洒一口，离水整斗洒掉。最后一声让它响完，再给赢家一股顺着木头过来的水，输家只听见架子往下掉。
 
+配乐围着一小句打转。先走半步，退一大步，停住，再补半步。标题让低音管先问，白天先听见拨弦和桶沿讨价还价，傍晚只留同一个低音。开战时先留底，越歪手拍越近，沾水才听全急拨。封口每小节有四下，其中一下敲不响，每八小节换个地方。结局把标题那句话一截截拿走。
+
 ## 接入
 
 ```gdscript
@@ -21,20 +23,36 @@ func _ready() -> void:
     audio.set_volume("master", 1.0)
 
 func enter_battle(view: Dictionary) -> void:
-    audio.begin_battle(view.body.opts, int(view.top.day))
+    audio.begin_battle(view.body.opts, int(view.top.day), view.body.kind)
 
 func on_log_shown(event: Dictionary) -> void:
     audio.battle_event(event)
 ```
 
 - 常驻一份。按画面实际演到的顺序送单条日志，落块在碰板帧送。`开场`和`水`静音，`压`、`姿态`和动作的 `d` 一起驱动板面。原型样本可直接用 `begin_battle(fixture, int(fixture.day))`。
+- `set_music("title" / "day" / "dusk" / "ending")` 按场景调用。空串淡出。白天切摊子或点对白不重起，回到白天从离开时继续。战斗由 `begin_battle` 自动选曲，第三参夜战 `"night"` 或小板 `"wild"`。每场从下一个八小节进，开头轮换六次。第八晚最后一根钉崩开才回到三层。结局最后一句开始前调 `finish_ending(moved)` 停乐，板动时传 true，只补一次板响。
 - `set_battle_paused(true/false)` 冻结持续声，短音自然结束，逐步照常送一条。`seek_battle(opts, log, through, day)` 静默还原至含该下标的一条，传 −1 回到起点。`end_battle()` 退出，已收到「完」会留出最后一声和胜负的尾音。
 - `set_volume(track, linear)` 取 `master / music / sfx / ambient`，线性 0–1。木板传递规则信息，归音效。雨归环境。音频节点只改自己的总线，离树回收。
 - 12 条短音共用。同名超过上限丢掉重叠细响，关键提示可抢占低优先级。垫子独响时同拍的斗、崩钉、胜负顺延。变体等概率剔除上次编号。各条时长、峰值是变调前素材标称值，多变体文件从 `-1.ogg` 开始。表中“斗响”包括沾、离、抢、断、崩及胜负。
-- 设置使用本项目的 Godot 4.8。仓库根执行 `py -3 -m pip install -r tools/audio/requirements.txt` 安装制作用依赖。运行 `py -3 -X utf8 tools/audio/check.py` 验成品和日志。只跑接入可用 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/audio/test.gd`。重建音效和清单分别用 `tools/audio/render.py`、`tools/audio/catalog.py`。
+- 验收用 Godot 4.8 和带 EBU R128 的 FFmpeg。仓库根执行 `py -3 -m pip install -r tools/audio/requirements.txt` 安装制作用依赖。运行 `py -3 -X utf8 tools/audio/check.py` 验成品和日志。只跑接入可用 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/audio/test.gd`。重建音效、音乐和清单分别用 `tools/audio/render.py`、`tools/audio/music.py`、`tools/audio/catalog.py`，可传单个音效或曲目名分批重建。
 - 逐个文件的来源存放在 `tools/audio/LICENSES/audio.md`，由外壳线复制到发行目录 `LICENSES/audio.md`。所有素材均可离线重建。
 
 <!-- 声音清单 -->
+
+## 音乐
+
+成品为 48 kHz 立体声。整曲从第 0 帧循环到末帧之后，精确帧号在 `assets/audio/music/loops.json`。结局只放一次。压一晚三条同起同止，各自一份，层间按等功率混合，并随打击和拨弦的实际推子补 0–1.3 dB。数声时全收掉，斗响、对白时降到 42%。转场最多同时一首新曲和一首淡出的旧曲。
+
+| 文件 | 曲名 | 触发 | 秒 | LUFS 目标 | 变体 | 同时 |
+|---|---|---|---:|---:|---:|---:|
+| title | 借半块 | 标题与选提法 | 76.8 | −19.1 | 1 | 1 |
+| day | 都说自己承重 | 白天路口、事、摊子、挑选 | 192.0 | −19.1 | 1 | 1 |
+| dusk | 还差一口 | 傍晚前整理 | 112.0 | −19.1 | 1 | 1 |
+| battle-1 | 压一晚·底 | 整晚，低音管和低音拨弦 | 120.0 | −19.1 | 1 | 1 |
+| battle-2 | 压一晚·手 | 压力差增加时渐入，手拍、木桶 | 120.0 | −19.1 | 1 | 1 |
+| battle-3 | 压一晚·沿 | 逼近水线或沾水时，急拨和短簧 | 120.0 | −19.1 | 1 | 1 |
+| seal | 本户没动 | 第八晚封口，最后一根钉崩后接压一晚 | 112.0 | −19.1 | 1 | 1 |
+| ending | 空出来的脚步 | 结局画面，末句前停，一次 | 56.0 | −19.1 | 1 | 1 |
 
 ## 压一晚
 
