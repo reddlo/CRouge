@@ -119,6 +119,11 @@ static func accept(host: Dictionary, quest_id: String, day: int, data: Dictionar
 		return fail("「%s」的肚子要攒东西，放不下别人的" % name_of(host, data))
 	var out: Dictionary = host.duplicate(true)
 	out["quest"] = quest_id
+	var A := preload("res://src/systems/assemble.gd")
+	var OP := preload("res://src/systems/ops_parts.gd")
+	var built := A.build(out, {}, data)
+	if not built.has("error") and OP.early_clash(built) != "":
+		return fail(OP.early_clash(built))
 	var days := int(q.get("days", 0))
 	var ev := {"k": "收托付", "uid": int(host["uid"]), "quest": quest_id, "since": day, "due": day + days if days > 0 else 0}
 	return done(out, [ev])

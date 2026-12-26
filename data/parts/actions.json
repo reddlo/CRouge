@@ -1,5 +1,5 @@
 {
-"_说明":{"cn":"cn 是零件的正式说法；card 是卡片上的短说法（没有就用 cn）。{n} 按 unit 换算：cup 滴→杯，sec 拍→秒，call 拍→声；没写就是原数。card_neg 是 n 为负时用的，card_own 是灌自己攒的雨，card_n 是带了数的戳气；limit 是放进卡片限制栏的那一半；{side} 是自己/对面，{ticks} 按秒；{who} 是动作的 who（物品目标）"},
+"_说明":{"cn":"cn 是零件的正式说法；card 是卡片上的短说法（没有就用 cn）。{n} 按 unit 换算：cup 滴→杯，sec 拍→秒，call 拍→声；没写就是原数。card_neg 是 n 为负时用的，card_own 是灌自己攒的雨，card_n 是带了数的戳气，card_opp 是 side 写 opp 时用的，card_<set> 按 set 的值挑，card_per 是「按那一下取几成」时用的（{n} 换成「那一下 50%」这样的话）；limit 是放进卡片限制栏的那一半；{side} 是自己/对面，{ticks} 按秒，{who} 是动作的 who（物品目标）；weight 是新零件的单价（乘 100），prices.json 里没有时用它；from 是哪条线要的"},
 "fall":{"class":"落块","cn":"落{shape} {n}","card":"落{shape} {n}"},
 "grow":{"class":"落块","cn":"那堆再裹 {n}","card":"再裹 {n}"},
 "gas":{"class":"落块","cn":"顶气 {n}","card":"顶气 {n}"},
@@ -21,15 +21,19 @@
 "speed":{"class":"动水","cn":"这一场快 {n}%","card":"快 {n}%"},
 "tag":{"class":"肚邻","cn":"算有{tag}"},
 "copy":{"class":"肚邻","cn":"照做它的动作，{n}% 力道","card":"照做 {n}%"},
-"pour":{"class":"动水","cn":"灌 {n} 杯","unit":"cup","card":"灌 {n} 杯","card_own":"攒的雨全灌出"},
-"drain":{"class":"动水","cn":"抽走 {n} 杯","unit":"cup","card":"抽 {n} 杯灌给{who}"},
-"goo":{"class":"动水","cn":"糊口 {n} 秒","unit":"sec"},
-"lid":{"class":"动水","cn":"盖住 {n} 秒","unit":"sec"},
-"open":{"class":"动水","cn":"敞开 {n} 秒","unit":"sec"},
+"pour":{"class":"动水","cn":"灌 {n} 杯","unit":"cup","card":"灌 {n} 杯","card_own":"攒的雨全灌出","card_per":"灌{n}"},
+"drain":{"class":"动水","cn":"抽走 {n} 杯","unit":"cup","card":"抽 {n} 杯灌给{who}","card_per":"抽{n}灌给{who}"},
+"goo":{"class":"动水","cn":"糊口 {n} 秒","unit":"sec","card_per":"糊口{n}"},
+"lid":{"class":"动水","cn":"盖住 {n} 秒","unit":"sec","card_per":"盖住{n}"},
+"open":{"class":"动水","cn":"敞开 {n} 秒","unit":"sec","card_per":"敞开{n}"},
 "wipe":{"class":"动水","cn":"抹掉糊"},
 "cut":{"class":"数板","cn":"断它 {n} 声","unit":"call","card":"断它{n}声"},
 "rush":{"class":"数板","cn":"往前抢 {n} 声","unit":"call","card":"往前抢{n}声"},
 "arm_up":{"class":"数板","cn":"多算一臂，至多 {n}","card":"多算一臂 {ticks} 秒","limit":"至多 {n}"},
 "arm_down":{"class":"数板","cn":"少算一臂，至多 {n}","card":"少算一臂 {ticks} 秒","limit":"至多 {n}"},
-"tide":{"class":"数板","cn":"水面提前（负数为推后）{n} 秒","unit":"sec","card":"水面早涨 {n} 秒","card_neg":"水面晚涨 {n} 秒"}
+"tide":{"class":"数板","cn":"水面提前（负数为推后）{n} 秒","unit":"sec","card":"水面早涨 {n} 秒","card_neg":"水面晚涨 {n} 秒"},
+"roll_out":{"class":"动块","cn":"己方圆块往外挪一段，至多 {n}（梢段不动）；side 写 opp 是对面圆块往里挪","card":"圆块往外挪 {n}","card_opp":"对面圆块往里挪 {n}","from":"物品一"},
+"roll_clock":{"class":"数板","cn":"拨圆块的滚动计时：reset 清零，ripe 到点","card":"圆块的计时清零","card_ripe":"圆块马上滚","from":"物品一"},
+"stack_on":{"class":"肚邻","cn":"它以后落块都摞到己方最重那一堆上","card":"以后往高处摞","from":"物品一"},
+"mortar":{"class":"肚邻","cn":"它以后落的块全钉住","card":"以后落的全钉住","from":"物品一"}
 }

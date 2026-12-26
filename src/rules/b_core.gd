@@ -166,6 +166,8 @@ func step_posture() -> void:
 		return
 	posture = now
 	tilt_run = 1 if now else 0
+	if t > 0:
+		flips += 1                          # 这一场姿态变过几回，开场那次不算
 	var i := add_ev("姿态", "板", -1, "", now, 0, 0, null,
 		{"me": ["高", "平", "低"][now + 1], "diff": d} if log_on else {})
 	system_chain([T.Ev.new(T.E_TILT, -1, now, null, -1, i)])
@@ -200,7 +202,7 @@ func step_count() -> void:
 	if side < 0 or t <= count_from:
 		return
 	streak += 1
-	if streak / call_ticks > called:
+	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
 		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
 		if called >= need[side]:

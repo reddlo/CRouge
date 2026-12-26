@@ -20,16 +20,16 @@ static func draw(c: Control, f: Frame, margin: float) -> void:
 
 static func _leverage(c: Control, f: Frame) -> void:
 	var focus := f.hover
-	if f.kind in ["落","移","减"]:
+	if f.kind in ["落","移","减"] and not focus.contains("/"):
 		focus = str(f.event.o)
-	elif f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
+	elif not focus.contains("/") and f.age("减") < 0.95 and f.previous("减").x.how in ["滚","敲","裂","推"]:
 		focus = str(f.previous("减").o)
 	if not f.alt and not focus.contains("/"):
 		return
 	for side: int in 2:
 		for seg: int in range(1,4):
 			var key := "%d/%d/" % [side,seg]
-			if not f.alt and not focus.begins_with(key):
+			if not f.alt and not (focus+"/").begins_with(key):
 				continue
 			var p := f.board(Vector2(Frame.segment(key),55))
 			c.draw_set_transform(p,f.angle)

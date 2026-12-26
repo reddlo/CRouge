@@ -11,7 +11,7 @@ static func run() -> bool:
 	if not data is Dictionary:
 		print("  没有 cross_cases.json")
 		return false
-	var cases: Array = data["cases"].slice(0, 600)
+	var cases: Array = data["cases"].slice(0, 600)    # load_json 已经把浮点换成整数，和正式调用一样
 	var t0 := Time.get_ticks_usec()
 	var ticks := 0
 	for c in cases:

@@ -1,0 +1,66 @@
+[
+ {
+  "name": "砸·只隔夜雨",
+  "break": "开场秒杀",
+  "day": 3,
+  "note": "满衬、隔夜雨让大件开场就满，早口让水面涨之前每次给两倍；赌第一秒就把板压歪、9 秒数满。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "shiniezi",
+    "tier": 1,
+    "cell": 1
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 1,
+    "cell": 4,
+    "quest": "geyeyu"
+   },
+   {
+    "uid": 3,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 7
+   }
+  ],
+  "quests": [
+   {
+    "id": "geyeyu",
+    "uid": 2,
+    "since": 2
+   }
+  ]
+ },
+ {
+  "name": "砸·只满衬早口",
+  "break": "开场秒杀",
+  "day": 3,
+  "note": "满衬、隔夜雨让大件开场就满，早口让水面涨之前每次给两倍；赌第一秒就把板压歪、9 秒数满。",
+  "shelf": [
+   {
+    "uid": 1,
+    "id": "shiniezi",
+    "tier": 1,
+    "cell": 1,
+    "lining": "c08",
+    "mouth": {
+     "part": "k05"
+    }
+   },
+   {
+    "uid": 2,
+    "id": "yacangshi",
+    "tier": 1,
+    "cell": 4
+   },
+   {
+    "uid": 3,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 7
+   }
+  ]
+ }
+]

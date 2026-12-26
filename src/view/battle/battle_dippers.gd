@@ -114,6 +114,8 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 
 static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
 	var q := sin(u*PI)
+	if q < 0.01:
+		return
 	var width := (32 if all else 17)*maxf(q,0.02)
 	var origin := p + Vector2(dir*8,4)
 	var dest := Vector2(clampf(p.x+dir*(45+u*55),48,1872), f.sea+12)

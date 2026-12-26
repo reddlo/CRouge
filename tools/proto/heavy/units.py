@@ -11,7 +11,7 @@ class Unit:
         "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
         "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
         "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
-        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped")
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -22,6 +22,8 @@ class Unit:
         self.plank_seg = 0                 # 板材铺在第几段（1–3）；物品是 0
         self.pidx = 0                      # 第几块板材
         self.dumped = 0                    # 这一场倒过几次
+        self.tower = False                 # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
+        self.goo_keeper = None             # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)

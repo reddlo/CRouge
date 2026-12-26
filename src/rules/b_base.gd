@@ -20,6 +20,7 @@ var tilt_div: int
 var roll_ticks: int
 var count_from: int
 var call_ticks: int
+var side_ticks := PackedInt32Array([0, 0])   # 每边沾水时一声几拍：阵容里写了用阵容的，没写用整场的（第 19 节）
 var rise_start: int
 var rise_step: int
 var rise_n: int
@@ -76,6 +77,7 @@ var order: Array = [[], []]
 var rainy: Array = []
 var listen: Array = [[], []]
 var mark_token := 0
+var flips := 0                        # 这一场姿态变过几回
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 

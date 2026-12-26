@@ -229,7 +229,7 @@ static func _result(s: Dictionary) -> Dictionary:
 static func _end(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var kind := str(now["ending"])
-	var data := RunEnd.ending_data(kind) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
+	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
 		for i in s["shelf"].size():

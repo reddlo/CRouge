@@ -77,9 +77,34 @@ def check_do_list(items, kind, where, verbs, binds, rep):
                 rep.errs.append(f"{where}: 托付编号不认得：{arg.get('quest')}")
             elif SENDERS and SENDERS.get(arg["quest"]) not in CAST and SENDERS.get(arg["quest"]) != "旧提手":
                 rep.errs.append(f"{where}: 托付 {arg['quest']} 的寄件人 {SENDERS.get(arg['quest'])} 不在这段里")
+        check_special(verb, arg, kind, where, verbs, binds, rep)
         for ref in re.findall(r"\$(\w+)", json.dumps(arg, ensure_ascii=False)):
             if ref not in binds:
                 rep.errs.append(f"{where}: ${ref} 没在 bind 里绑")
+
+
+AWAY_BACK = {"money", "tier_up", "dent", "gain_part"}
+
+
+def check_special(verb, arg, kind, where, verbs, binds, rep):
+    """契约四的 away 和 debt：参数要齐、数要对。"""
+    if verb == "away":
+        if not isinstance(arg, dict) or not str(arg.get("item", "")).startswith("$"):
+            rep.errs.append(f"{where}: away 要写 item:$x")
+            return
+        if not isinstance(arg.get("days"), int) or not 1 <= arg["days"] <= 7:
+            rep.errs.append(f"{where}: away.days 要是 1 到 7 的整数")
+        if arg.get("to") and arg["to"] not in SPEAKERS:
+            rep.errs.append(f"{where}: away.to 不认得：{arg['to']}")
+        back = arg.get("back", [])
+        for b in back:
+            if not isinstance(b, dict) or len(b) != 1 or next(iter(b)) not in AWAY_BACK:
+                rep.errs.append(f"{where}: away.back 只许 {sorted(AWAY_BACK)}：{b}")
+        check_do_list(back, "now", where + ".away.back", verbs, binds, rep)
+    elif verb == "debt":
+        ok = isinstance(arg, dict) and all(isinstance(arg.get(k), int) for k in ("money", "repay", "days"))
+        if not ok or arg["money"] < 0 or arg["repay"] < arg["money"] or not 1 <= arg["days"] <= 7:
+            rep.errs.append(f"{where}: debt 要写整数 money、repay（不小于 money）、days（1 到 7）")
 
 
 def check_later(items, where, verbs, binds, rep):
@@ -288,6 +313,8 @@ def check_choice(ch, where, verbs, binds, rep):
     gate.check_text(text, None, where, rep.errs, rep.warns)
     check_do_list(ch.get("need", []), "need", where + ".need", verbs, binds, rep)
     check_do_list(ch.get("now", []), "now", where + ".now", verbs, binds, rep)
+    if any("debt" in v for v in ch.get("now", [])) and not any("no_debt" in n for n in ch.get("need", [])):
+        rep.errs.append(f"{where}: 借 debt 的选项 need 里要有 no_debt（同时只能欠一笔）")
     check_later(ch.get("later", []), where, verbs, binds, rep)
     for ref in re.findall(r"\{(\w+)\}", text):
         if ref not in binds:

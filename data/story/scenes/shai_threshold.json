@@ -117,5 +117,8 @@
   "cooldown_runs": 4,
   "clue": [
     "fears_lift"
+  ],
+  "not_items": [
+    "门槛"
   ]
 }
