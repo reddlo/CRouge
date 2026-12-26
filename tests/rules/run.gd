@@ -13,6 +13,7 @@ const SUITES := {
 	"cards": ["卡面的数和真打对得上、不漏字", preload("res://tests/rules/t_cards.gd")],
 	"piao": ["斗里的水论瓢不论格", preload("res://tests/rules/t_piao.gd")],
 	"review2": ["审查二：卡面和真效果", preload("res://tests/rules/t_review2.gd")],
+	"fire": ["卡上每个口真打里都发生过", preload("res://tests/rules/t_lines_fire.gd")],
 }
 
 
