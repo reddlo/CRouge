@@ -73,7 +73,22 @@ static func foe_max_level(state: Dictionary) -> int:
 
 
 static func allowed(state: Dictionary, id: String) -> bool:
-	return level(id) <= max_level(state)
+	return level(id) <= max_level(state) and (not solo_only(state) or solo(id))
+
+
+## 单独挂着会不会自己动（items_level.json 的 solo 表：{"solo": {id: true/false}}）。表还没到、或表里没有这件时按会动算。
+static func solo(id: String) -> bool:
+	if not FileAccess.file_exists(PATH):
+		return true
+	var d: Variant = RunData.cached_json(PATH, {})
+	if not d is Dictionary or not d.get("solo") is Dictionary:
+		return true
+	return bool(d["solo"].get(id, true))
+
+
+## 第一局第 1、2 天只给单独挂着也会动的（统筹 12-27）；第 3 天起不限。
+static func solo_only(state: Dictionary) -> bool:
+	return int(state.get("run_no", 1)) <= 1 and int(state.get("day", 1)) <= 2
 
 
 ## 头两天的预制阵容（data/foes 的 d1、d2 和路边战斗的第 1、2 天）里超出简单、一般的：「套 编号 物品 档」，交给模拟台换。

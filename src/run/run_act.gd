@@ -251,16 +251,17 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"sell":
 			return RunShelf.sell(s, int(a.get("uid", 0)))
 		"merge":
-			# 合出来的留在架上那一格：两件里有一件在架上，就以它为准（13 第 3 条）
+			# a 是拿起来的，b 是放上去的那件：合出来的留在玩家放下的地方（b 的位置，架上或背包），统筹 12-27
 			if not RunRules.unlocked(s, "merge"):
 				return RunRules.lock_text(s, "merge")  # 13 第 14 条；14 第三节写第几天开
 			var ma := int(a.get("a", 0))
 			var mb := int(a.get("b", 0))
-			if RunShelf.find(s, ma)["where"] == "bag" and RunShelf.find(s, mb)["where"] == "shelf":
-				var t := ma
-				ma = mb
-				mb = t
-			return RunSys.merge(s, ma, mb, a.get("dents", []))
+			var at: String = RunShelf.find(s, mb)["where"]
+			var cell_b := int(RunShelf.get_item(s, mb).get("cell", 0))
+			var err := RunSys.merge(s, ma, mb, a.get("dents", []))
+			if err != "":
+				return err
+			return _place_merged(s, ma, at, cell_b)
 		"nest":
 			return RunSys.nest(s, int(a.get("uid", 0)), int(a.get("into", 0)))
 		"take_out":
@@ -270,3 +271,15 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 				return "用整件物品换配件，只能在倒倒的商店"
 			return RunDao.swap(s, a)
 	return "现在不能这样"
+
+
+## 合出来的那件挪到 b 原来的位置：b 在架上就放回那一格（放不下就留在原处或进背包），b 在背包就进背包。
+static func _place_merged(s: Dictionary, uid: int, at: String, cell: int) -> String:
+	var h := RunShelf.get_item(s, uid)
+	if h.is_empty():
+		return ""
+	if at == "bag":
+		return RunShelf.to_bag(s, uid) if RunShelf.find(s, uid)["where"] == "shelf" else ""
+	if at == "shelf" and RunShelf.fits(s, cell, RunShelf.cells_of(h), uid):
+		RunShelf._put_on_shelf(s, uid, cell)
+	return ""
