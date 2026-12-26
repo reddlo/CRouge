@@ -230,6 +230,15 @@ func put_back(why: String) -> void:
 	show_error(why)
 
 func compare(card: Dictionary, other: Dictionary) -> void:
+	# 14 第 1 条：还没开的（top.opens）拖过去当场说第几天开，不装也不挪。
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
+			and int(card.get("tier",0)) == int(other.get("tier",0)):
+		put_back("合档"+str(opens.merge))
+		return
+	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
+		put_back("肚子"+str(opens.nest))
+		return
 	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly") != null):
 		if can("move") and int(other.cell) > 0:
@@ -324,6 +333,10 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if not id.begins_with("own"):
 		return {}
 	var other: Dictionary = z.card
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if (not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1))) \
+			or (not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) and int(card.get("tier",0)) == int(other.get("tier",0))):
+		return {}   # 没开的不预览挪动；放下时说第几天开
 	if can("merge") and rack.twin(card,other):
 		return rack.merge_action(card,other)
 	if can("nest") and other.get("belly") == null:
