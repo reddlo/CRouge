@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -454,3 +454,29 @@ func t_preview() -> void:
 		s = r["state"]
 	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
 	ok(slow <= 5, "整理和买的预览大多在 10 毫秒内（超了 %d 次）" % slow)
+
+
+func t_foes_complete() -> void:
+	var miss := RunFoes.missing_items()
+	ok(miss.is_empty(), "data/foes 和 wild.json 全部阵容逐套能上架；缺：%s" % "、".join(miss))
+	for d in range(1, 9):
+		for x in RunData.read_json("res://data/foes/d%d.json" % d, []):
+			var s := fresh(1)
+			s["day"] = d
+			var side := RunFoes.foe_side(s, {"items": RunFoes.lay(x["items"]), "name": x["who"]})
+			var r := RunBattle.run(RunFoes.my_side(s), side, RunFoes.opts(s, true))
+			ok(not r.has("error"), "住户 %s 摆得上、打得起来：%s" % [x["id"], r.get("error", "")])
+
+
+func t_card_flaw() -> void:
+	var n := 0
+	for id in RunData.items():
+		var f := int(RunData.items()[id].get("flaw", 0)) if str(RunData.items()[id].get("flaw", "")).is_valid_int() else 0
+		if f <= 0:
+			continue
+		n += 1
+		var c := RunCards.card({"uid": 0, "id": id, "tier": 0})
+		ok(c["flaw"] is Dictionary and int(c["flaw"]["n"]) == f and str(c["flaw"]["name"]) != "", "%s 的卡片带出毛病" % id)
+		var c2 := RunCards.card({"uid": 0, "id": id, "tier": 0, "flaw_off": true})
+		ok(c2["flaw"] == null, "%s 卸掉以后毛病是 null" % id)
+	ok(n > 0, "物品表里有带毛病的（%d 件）" % n)
