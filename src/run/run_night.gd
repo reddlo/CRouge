@@ -153,27 +153,38 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	s["now"] = {"kind": "night", "gains": gains, "events": events + s["notes"], "tomorrow": _tomorrow(s), "acquaint": RunBonds.candidates(s)}
 
 
+## 过期的账当场删掉，不留 dead 行（牌子、路口、卡片都不会再出它，审查二 骨架 1）。
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
-	s["quests"] = s["quests"].filter(func(r): return not bool(r.get("dead", false)))
-	for r in s["quests"]:
-		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):
-			r["dead"] = true
-			var h := RunShelf.get_item(s, int(r["uid"]))
-			if h.is_empty():
-				continue
-			var q := RunQuests.by_id(str(r["id"]))
-			# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
-			if not bool(r.get("hook", false)):
-				h["quest"] = ""
-			h["expired"] = int(h.get("expired", 0)) + 1
-			RunSys.add_dent(s, h, str(q.get("dent", "")))
-			events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]])
-			for v in q.get("on_expire", []):
-				RunVerbs.apply(s, v, {})
-			for l in q.get("expire", []):
-				events.append("%s：「%s」" % [l["who"], l["text"]])
-			RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
+	var due: Array = s["quests"].filter(func(r): return bool(r.get("dead", false)) or (int(r["due"]) > 0 and day >= int(r["due"])))
+	s["quests"] = s["quests"].filter(func(r): return not due.has(r))
+	for r in due:
+		if bool(r.get("dead", false)):
+			continue  # 老存档里已经过过期的
+		var h := RunShelf.get_item(s, int(r["uid"]))
+		if h.is_empty():
+			h = RunAway.item(s, int(r["uid"]))  # 典当、代存在外头的那件照样过期
+		if not h.is_empty():
+			_expire(s, r, h, events)
+
+
+static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) -> void:
+	var q := RunQuests.by_id(str(r["id"]))
+	# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
+	if not bool(r.get("hook", false)):
+		h["quest"] = ""
+	h["expired"] = int(h.get("expired", 0)) + 1
+	var dent := str(q.get("dent", ""))
+	if not RunShelf.get_item(s, int(h["uid"])).is_empty():
+		RunSys.add_dent(s, h, dent)
+	elif h.get("dents", []).size() < 3 and dent != "":
+		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
+	events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
+	for v in q.get("on_expire", []):
+		RunVerbs.apply(s, v, {})
+	for l in q.get("expire", []):
+		events.append("%s：「%s」" % [l["who"], l["text"]] if l.get("who") != null and str(l["who"]) != "" else str(l["text"]))
+	RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
 static func _lineup(s: Dictionary) -> Array:

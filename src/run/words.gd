@@ -1,6 +1,10 @@
 class_name RunWords
 ## 剧情线写的字：摊主开口（stalls.json、barks.json）、结局换句（ending_lines.json）、第一屏和顶栏（opening.json）。
 
+## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
+const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
+	"next_trick", "vote:", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+
 static var _cache: Dictionary = {}
 
 

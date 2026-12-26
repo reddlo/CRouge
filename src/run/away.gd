@@ -11,6 +11,14 @@ static func send(state: Dictionary, h: Dictionary, days: int, back: Variant) -> 
 	state["notes"].append("%s离开了，%d 天后回来" % [RunData.item(str(it["id"]))["name"], days])
 
 
+## 在外头（典当、代存）的那件，按 uid 找；不在外头返回空。
+static func item(state: Dictionary, uid: int) -> Dictionary:
+	for a in state.get("away", []):
+		if int(a["item"].get("uid", 0)) == uid:
+			return a["item"]
+	return {}
+
+
 static func borrow(state: Dictionary, money: int, repay: int, days: int) -> void:
 	if state.get("debt") is Dictionary:
 		return
