@@ -16,7 +16,7 @@
   "witness": 0
  },
  "jiaodiban": {
-  "hits": 157,
+  "hits": 159,
   "witness": 0
  },
  "kongban": {
@@ -36,7 +36,7 @@
   "witness": 0
  },
  "songban": {
-  "hits": 60,
+  "hits": 61,
   "witness": 7
  },
  "tuoshuiban": {
@@ -44,11 +44,11 @@
   "witness": 10
  },
  "xiepoban": {
-  "hits": 90,
+  "hits": 88,
   "witness": 0
  },
  "zhanban": {
-  "hits": 157,
+  "hits": 159,
   "witness": 0
  }
 }
