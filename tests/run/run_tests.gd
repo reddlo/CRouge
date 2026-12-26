@@ -396,7 +396,8 @@ func t_planks() -> void:
 	if segs.has(1):
 		var r1 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1})
 		ok(not r1["ok"] and str(r1["error"]).contains("铺满"), "一段至多两块")
-		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": 0})
+		var j := 0 if RunPlanks.segs_of("kanban").has(3) else 1
+		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": j})
 		ok(r2["ok"] and r2["state"]["plank_spare"].size() == 1 and str(r2["state"]["phase"]) == "plank", "换下来的留着挪段")
 		if r2["ok"]:
 			var r3 := RunFlow.act(r2["state"], {"do": "lay", "spare": 0, "seg": 3})

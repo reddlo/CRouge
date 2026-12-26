@@ -3,7 +3,7 @@ class_name RunFlow
 ## 界面、文字版入口、自动玩家三家只认 view 和 act。
 
 const V := 1
-const ORGANIZE := ["move", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
+const ORGANIZE := ["move", "arrange", "bag", "sell", "merge", "nest", "take_out", "swap_part"]
 const CAN := {
 	"handle": ["choose", "pick"],
 	"map": ["go"] + ORGANIZE,

@@ -79,6 +79,11 @@ func run() -> void:
 	quit(1 if bad else 0)
 
 func interact_sample(page: Screen, n: String) -> int:
+	if n in ["title-start","title-dip","title-fill"]:
+		page.set("elapsed",{"title-start":0.18,"title-dip":1.56,"title-fill":3.75}[n])
+		page.queue_redraw()
+		await process_frame
+		await process_frame
 	for command: String in Samples.actions(n):
 		var id: String = command.trim_prefix("@")
 		if page.zone(id).is_empty():

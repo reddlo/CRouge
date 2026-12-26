@@ -41,8 +41,11 @@ static func need_why(state: Dictionary, ch: Dictionary) -> String:
 	for v in ch.get("now", []):
 		if v.has("debt") and state.get("debt") is Dictionary:
 			return "已经欠着一笔"
-		if v.has("quest_in") and _into_pick(v["quest_in"]) and empty_bellies(state).is_empty():
-			return "没有空着的肚子"
+		if v.has("quest_in") and _into_pick(v["quest_in"]):
+			var q := RunQuests.resolve(v["quest_in"].get("quest") if v["quest_in"] is Dictionary else v["quest_in"])
+			var ok := empty_bellies(state).any(func(u): return RunSys.can_accept(state, int(u), str(q.get("id", "")))) or not hook_slots(state).is_empty()
+			if not ok:
+				return "没有收得下它的肚子"
 	return ""
 
 
@@ -229,8 +232,13 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 		"say":
 			state["says"].append({"who": str(x.get("who", "")), "text": RunEvents.fill(state, str(x.get("text", "")), bind)})
 		"gain_part":
-			state["loose_parts"].append({"slot": str(x.get("slot", "mouth")), "from": str(x.get("from", "倒倒"))})
-			state["notes"].append("背囊里多了一件散装的%s（换件系统到了才能装）" % {"mouth": "口", "bottom": "底", "lining": "衬"}.get(str(x.get("slot", "")), "零件"))
+			var slot := str(x.get("slot", "mouth"))
+			var cands: Array = SysData.db().get("parts", {}).values().filter(func(p): return str(p["slot"]) == slot)
+			cands.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+			if not cands.is_empty():
+				var part: Dictionary = cands[RunRng.roll(state, "event", cands.size())]
+				RunSys.add_loose(state, {"part": part["id"]})
+				state["notes"].append("背囊里多了一件散装的%s：%s" % [{"mouth": "口", "bottom": "底", "lining": "衬"}.get(slot, "零件"), part["name"]])
 		"nails":
 			state["nails"] = int(state.get("nails", 0)) + int(x)
 		"high":

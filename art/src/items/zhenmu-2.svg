@@ -12,7 +12,8 @@
 <path fill="#181926" fill-rule="evenodd" d="M37 328L437 259L482 294L826 192L993 240L981 323L58 485Z" />
 <path fill="#181926" fill-rule="evenodd" d="M166 360L145 240L85 223L81 160L277 152L281 224L241 230L263 383Z" />
 <path fill="#181926" fill-rule="evenodd" d="M667 306L703 155L671 136L687 108L855 119L854 158L795 174L781 269Z" />
-<path fill="#181926" fill-rule="evenodd" d="M201 729L812 682L901 790L248 938ZM48 884L246 864L315 931L90 979Z" />
+<path fill="#181926" fill-rule="nonzero" d="M201 729L812 682L901 790L248 938Z" />
+<path fill="#181926" fill-rule="nonzero" d="M48 884L246 864L315 931L90 979Z" />
 <path fill="#181926" fill-rule="evenodd" d="M69 758L280 837L465 809.4L466.3 800.6L487.3 787.6L501 804L936 739L931 458L748 371L57 456ZM154.4 538.7L160.4 691.9L290.2 740.4L840.5 658.2L838.1 517.9L732.3 467.6Z" data-wall="shell" data-intact="M57 456L69 758L280 837L936 739L931 458L748 371Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
