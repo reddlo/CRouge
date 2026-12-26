@@ -30,7 +30,7 @@ func _run() -> void:
 			view.seek_event(i)
 			hit[rec.log[i].k] = true
 			await process_frame
-		assert(HUD.headline(view.frame) == "雨停了，两头一样重")
+		assert(HUD.headline(view.frame) == "时间到，两边一样重，平局")
 		view.seek_event(3)
 		assert(view.replay.state.pins[key] == 33)
 		view.step()

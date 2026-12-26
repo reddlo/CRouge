@@ -191,7 +191,7 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 		rows.append({"text":text,"color":INK})
 	if card.get("star") is Dictionary:
 		var star: Dictionary = card.star
-		var tag: String = "★  " if star.on else "★ "+TIERS[int(star.tier)]+"档  "
+		var tag: String = "★  " if star.on else "★ "+TIERS[int(star.tier)]+"解锁  "
 		rows.append({"text":tag+str(star.text),"color":PLUM})
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():

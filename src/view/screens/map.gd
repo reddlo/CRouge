@@ -21,6 +21,31 @@ func activate(z: Dictionary) -> void:
 func default_reading() -> Dictionary:
 	return {}
 
+## 路口卡片上方只画那地方的样子，不画悬着的居民（缩小以后站不到板上，像挂在半空）。
+var _scenery_only: bool = false
+
+func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
+	if _scenery_only:
+		return
+	super.standing(who,x,y,span,state)
+
+## 卡片标题：摊子写「……的商店」。
+static func place_title(place: Dictionary) -> String:
+	var name: String = str(place.name)
+	if str(place.kind) == "摊子" and name.ends_with("的摊"):
+		name = name.trim_suffix("的摊")+"的商店"
+	return name
+
+## 去了能得到什么，按去处写成一句话。
+static func gain_line(place: Dictionary) -> String:
+	match str(place.kind):
+		"摊子":
+			return "可以购买和出售物品"
+		"小板":
+			return "赢了能得到："+str(place.reward)
+		_:
+			return "奖励："+str(place.reward) if str(place.reward) != "" else ""
+
 func paint() -> void:
 	if not held.is_empty():
 		organize()
@@ -54,10 +79,10 @@ func destination_note() -> void:
 	var place: Dictionary = body.options[chosen]
 	var kind: String = {"摊子":"商店","小板":"路边战斗","事":"事件"}.get(str(place.kind),str(place.kind))
 	var r: Rect2 = L.READ
-	words(Rect2(r.position.x,r.position.y,r.size.x,60),str(place.name),40,INK,true)
+	words(Rect2(r.position.x,r.position.y,r.size.x,60),place_title(place),40,INK,true)
 	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · %s · %s" % [kind,place.place,place.who],26,PLUM,false)
 	words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
-	words(Rect2(r.position.x,r.position.y+236,r.size.x,64),"去了能得到："+str(place.reward),28,INK,true,0,2)
+	words(Rect2(r.position.x,r.position.y+236,r.size.x,64),gain_line(place),28,INK,true,0,2)
 	words(Rect2(r.position.x,r.position.y+300,r.size.x,40),"再点一次卡片也能直接去",22,PLUM,false)
 
 func path(i: int, place: Dictionary) -> void:
@@ -76,6 +101,7 @@ func path(i: int, place: Dictionary) -> void:
 	var shift: float = [0.0,-46.0,0.0][i]
 	var origin := Vector2(cx+(CARD_W-700*ART_K)*0.5+60*ART_K+shift,412)-Vector2(x0,y+56)*ART_K
 	draw_set_transform(margin+origin,0,Vector2(ART_K,ART_K))
+	_scenery_only = true
 	var landmark: bool = i == 0 and world.landmark(self,Vector2(x0+2,y+16))
 	match str(place.kind):
 		"摊子":
@@ -90,6 +116,7 @@ func path(i: int, place: Dictionary) -> void:
 			standing(str(place.who),x0+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))
 	beam(Rect2(x0,y,581,49),tilt)
+	_scenery_only = false
 	draw_set_transform(margin)
 	if str(place.kind) == "小板":
 		for j: int in place.get("loot",[]).size():
@@ -101,7 +128,7 @@ func path(i: int, place: Dictionary) -> void:
 	draw_rect(ticket,PAPER.lerp(GREEN,0.18) if selected else PAPER)
 	draw_rect(ticket,INK,false,8 if selected else 3)
 	draw_rect(Rect2(cx,420,CARD_W,64),INK)
-	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place.name],36,PAPER,true)
+	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place_title(place)],36,PAPER,true)
 	var weight: String = str(place.get("weight",""))
 	var span: float = CARD_W-32
 	if weight != "":
@@ -114,7 +141,7 @@ func path(i: int, place: Dictionary) -> void:
 	words(Rect2(cx+16,534,CARD_W-32,150),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
 		if not delivery(place,cx):
-			words(Rect2(cx+16,700,CARD_W-32,58),str(place.reward),26,INK,true,0,2)
+			words(Rect2(cx+16,700,CARD_W-32,58),gain_line(place),26,INK,true,0,2)
 
 func delivery(place: Dictionary, x: float) -> bool:
 	if not (place.get("deliver",false) or str(place.reward).contains("交出托付")):

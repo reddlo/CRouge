@@ -495,7 +495,7 @@ func compare_panel() -> void:
 			target(id,r,{"dent":d.id})
 	elif merging and host.get("star") is Dictionary:
 		var star: Dictionary = host.star
-		var label_text: String = "★  %s档起   %s" % [TIERS[int(star.tier)],star.text]
+		var label_text: String = "★  %s解锁   %s" % [TIERS[int(star.tier)],star.text]
 		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
 	elif not answer.get("drops",[]).is_empty():
 		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)

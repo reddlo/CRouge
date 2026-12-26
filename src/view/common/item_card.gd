@@ -156,7 +156,7 @@ func _star() -> String:
 	if info is Dictionary and info.get("text"):
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
-		return ("★ " if active else "☆ %s档才有  " % Cut.TIERS[tier])+Copy.clean(str(info.text))
+		return ("★ " if active else "☆ %s解锁  " % Cut.TIERS[tier])+Copy.clean(str(info.text))
 	return ""
 
 func _draw() -> void:
@@ -225,7 +225,7 @@ func _bottom(changes: Array[String]) -> void:
 	if _more:
 		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var label := "★ 已生效" if _more.begins_with("★") else "☆ %s档才有" % Cut.TIERS[tier]
+		var label := "★ 已生效" if _more.begins_with("★") else "☆ %s解锁" % Cut.TIERS[tier]
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))

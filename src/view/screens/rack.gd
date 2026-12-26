@@ -30,11 +30,7 @@ func paint() -> void:
 	var handover: Array = body.get("deliver",[])
 	if not guiding():
 		default_note(foe,warnings)
-	# 其余提醒排在说明栏下半，交货按钮占掉的位置就少列
-	var room: int = 2-mini(2,handover.size())
-	for i: int in mini(warnings.size()-1,room):
-		draw_rect(Rect2(1302,428+58*i,10,30),PLUM)
-		words(Rect2(1322,412+58*i,578,58),it_not_he(warnings[i+1]),26,INK,false,0,2)
+
 	for i: int in mini(2,handover.size()):
 		var d: Dictionary = handover[i]
 		second_button(i,"deliver%d" % i,"当面交给%s：%s" % [d.get("to",""),d.get("name","")],{"do":"deliver","uid":int(d.uid)})
@@ -69,25 +65,25 @@ func eighth_night() -> void:
 	paint_shelf()
 
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。
+## 场景区左上：对手名字带身份，名字下面写它的招（字大一号，玩家最该看的）；没有招才写它说的话。
 func notice(foe: Dictionary, _warnings: Array) -> void:
 	var role: String = str(foe.get("role",""))
 	var title: String = str(foe.name)+("（%s）" % role if role != "" else "")
-	words(Rect2(272,96,990,76),title,44,INK,true)
-	if str(foe.get("line","")) != "":
-		words(Rect2(276,172,986,110),str(foe.line),28,PLUM,false,0,3)
+	words(Rect2(272,96,990,70),title,42,INK,true)
+	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
+	if move != "":
+		words(Rect2(276,166,986,124),"它的招："+it_not_he(move),34,INK,true,0,2)
+	elif str(foe.get("line","")) != "":
+		words(Rect2(276,166,986,124),str(foe.line),28,PLUM,false,0,3)
 	money_hint(L.MONEY)
 
-## 右边说明栏没指东西时：写它的招和一句提醒，不空着。指到物品时读条盖在上面。
-func default_note(foe: Dictionary, warnings: Array) -> void:
+## 右边说明栏没指东西时：一句怎么看说明，下面是提醒；指到物品时读条盖在上面。
+func default_note(_foe: Dictionary, warnings: Array) -> void:
 	var r: Rect2 = L.READ
-	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
-	var y: float = r.position.y
-	if move != "":
-		words(Rect2(r.position.x,y,r.size.x,44),"它的招",30,INK,true)
-		words(Rect2(r.position.x,y+46,r.size.x,130),it_not_he(move),28,INK,false,0,4)
-		y += 184
-	if not warnings.is_empty():
-		words(Rect2(r.position.x,y,r.size.x,r.end.y-y),"提醒："+it_not_he(str(warnings[0])),26,PLUM,false,0,3)
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"把鼠标放到物品上看说明",28,INK,true)
+	for i: int in mini(3,warnings.size()):
+		draw_rect(Rect2(r.position.x+2,r.position.y+76+66*i,10,30),PLUM)
+		words(Rect2(r.position.x+22,r.position.y+60+66*i,r.size.x-22,62),it_not_he(str(warnings[i])),26,INK,false,0,2)
 
 func tactic(line: String, span: float) -> String:
 	var pt: int = 40 if large else 32

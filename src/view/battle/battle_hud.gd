@@ -42,7 +42,9 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
 	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
-	_controls(c,f,playing,speed,hovered,done,fast,waiting)
+	# 收场时控制条藏掉，只留结果那张
+	if not (done and f.game.options.get("_outcome",false)):
+		_controls(c,f,playing,speed,hovered,done,fast,waiting)
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool, fast: bool, waiting: bool) -> void:
 	if waiting:
@@ -138,10 +140,10 @@ static func standing(f: Frame) -> String:
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
 		if f.state.winner == -1:
-			return "雨停了，两头一样重"
+			return "时间到，两边一样重，平局"
 		var side := int(f.state.winner)
-		var cause := "舀满了" if f.state.why == "数满" else str(f.state.why)
-		return "%s，今晚的水归%s" % [cause,Cut.who(side)]
+		var cause := "先装满了水桶" if f.state.why == "数满" else str(f.state.why)
+		return "%s%s，%s" % [Cut.who(side),cause,"我方胜利" if side == 0 else "对方胜利"]
 	if f.event:
 		return action(f, f.event)
 	if f.state.wet >= 0:
@@ -260,7 +262,7 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 			return "%s%s，%s%s %s" % [src,e.k+"声",Cut.who(side),"还剩" if e.k == "断" else "舀到",amount]
 		"崩": return "钉子崩开，还剩 %d 根" % int(e.n) if e.n else "最后一根崩了，板子松了"
 		"没成","到头": return "%s  %s" % [src,str(e.x.why)]
-		_: return "谁先舀满，今晚的水归谁"
+		_: return "先装满 3 桶水的一方获胜"
 
 ## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。
 static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:

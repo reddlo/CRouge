@@ -104,20 +104,25 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
 	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
 	var family: String = str(card.get("fam",""))
-	mark("families",family,Rect2(r.position.x+8,r.position.y+8,44,44),true)
 	if card.get("flaw") is Dictionary:
 		var flaw: Dictionary = card.flaw
 		var label := Rect2(r.end.x-92,r.position.y+8,84,96)
 		draw_rect(label,PLUM)
 		mark("flaws",flaw,Rect2(label.position+Vector2(22,4),Vector2(40,40)),true)
 		words(Rect2(label.position+Vector2(2,46),Vector2(80,48)),"缺陷",22,PAPER,false,1)
-	item(card,art.grow_individual(-30,-20,-30,0))
+	var shown: Dictionary = card.duplicate()
+	shown["hide_tier"] = true
+	item(shown,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
 		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
 	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
 	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
+	# 类型图标放在类型那行字前面
 	var kind: String = Copy.family_name(family)+"  ·  "+Copy.level_name(int(card.get("tier",0)))
-	words(Rect2(r.position.x+10,r.position.y+282,r.size.x-20,40),kind,24,PLUM,false,1)
+	var kw: float = width(_body,kind,30 if large else 24)
+	var kx: float = r.get_center().x-(kw+34)*0.5
+	mark("families",family,Rect2(kx,r.position.y+286,30,30),false)
+	words(Rect2(kx+34,r.position.y+282,kw+4,40),kind,24,PLUM,false,0)
 	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
 	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
 	var listed: int = int(g.get("list_price",g.price))

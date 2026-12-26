@@ -88,6 +88,8 @@ func _place() -> void:
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
 	ready_to_play = false
 	outcome = {}
+	if replay != null and replay.options is Dictionary:
+		replay.options.erase("_outcome")
 	_remaining = -1.0
 	_continued = false
 	_overlay_open = false
@@ -307,6 +309,7 @@ func _gui_input(event: InputEvent) -> void:
 ## 外壳交来 result 那一步的 body：winner、gain{money,items}、high（已输几次）、high_max（可选）。
 func show_outcome(body: Dictionary) -> void:
 	outcome = body.duplicate(true)
+	replay.options["_outcome"] = true
 	_continued = false
 	_remaining = -1.0
 	pause()
