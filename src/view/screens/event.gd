@@ -119,9 +119,10 @@ func paint() -> void:
 	if body.who != "" and speaker != body.who:
 		slab(Rect2(560,599,294,67),PLUM,-4)
 		words(Rect2(567,596,280,65),with_role(str(body.who)),28,PAPER,true,1)
-	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
-	quest_tab(Rect2(275,33,210,73))
-	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
+	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
+	header()
+	button("rack",Rect2(24,100,212,64),"看架子",{},false,"",28)
+	quest_tab(Rect2(250,100,210,64))
 	var txt: String = utterance(line)
 	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()
 	if finished() and txt.is_empty():
