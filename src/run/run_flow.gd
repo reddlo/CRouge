@@ -137,6 +137,9 @@ static func _morning(s: Dictionary) -> void:
 	for h in s["shelf"] + s["bag"]:
 		h.erase("bench")
 	RunAway.morning(s)
+	s["spent"] = 0  # 「今天花的」：按天清零（半截墙、旧账本读它）；整局的在 spent_total
+	if int(s["day"]) > 1:
+		RunDay.on(s, {"k": "morning"})
 	RunLater.fire(s, "morning")
 
 

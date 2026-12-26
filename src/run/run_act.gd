@@ -41,7 +41,7 @@ static func go(s: Dictionary, i: int) -> String:
 			elif pay.has("offer"):
 				RunEvents.start_offer(s, int(pay["offer"]))
 			else:
-				RunEvents.start_delivery(s, int(pay["deliver"]))
+				RunEvents.start_delivery(s, int(pay["deliver"]), str(pay.get("quest", "")))
 	return ""
 
 
@@ -74,10 +74,10 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
-			if int(s["money"]) < cost:
-				return "块不够"
-			s["money"] = int(s["money"]) - cost
-			s["spent"] = int(s["spent"]) + cost
+			if cost > 0:
+				var err := RunDay.pay(s, "reroll", cost)
+				if err != "":
+					return err
 			s["now"]["rerolls"] = int(s["now"]["rerolls"]) + 1
 			_restock(s, "")
 			return ""
@@ -99,15 +99,14 @@ static func _buy(s: Dictionary, i: int) -> String:
 	var g: Dictionary = goods[i]
 	if bool(g["sold"]):
 		return "卖掉了"
-	if int(s["money"]) < int(g["price"]):
-		return "块不够"
+	if RunShelf.free_cell(s, int(RunData.item(str(g["id"]))["cells"])) == 0 and not RunShelf.bag_free(s):
+		return "没有空格"
+	var err := RunDay.pay(s, "buy", int(g["price"]))
+	if err != "":
+		return err
+	g = s["now"]["goods"][i]  # 付过钱状态换了一份，重新取
 	var h := RunShelf.new_item(s, str(g["id"]), int(g["tier"]))
-	var why := RunShelf.place_new(s, h)
-	if why != "":
-		s["next_uid"] = int(s["next_uid"]) - 1
-		return why
-	s["money"] = int(s["money"]) - int(g["price"])
-	s["spent"] = int(s["spent"]) + int(g["price"])
+	RunShelf.place_new(s, h)
 	g["sold"] = true
 	var twin := RunShelf.twin_of(s, h)
 	if twin != 0 and RunRules.unlocked(s, "merge"):
@@ -138,7 +137,7 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 	match str(nxt["do"]):
 		"quest_in":
-			var opts := RunVerbs.empty_bellies(s)
+			var opts := RunVerbs.empty_bellies(s) + RunVerbs.hook_slots(s)
 			var q := RunQuests.by_n(int(nxt["quest"]))
 			s["phase"] = "pick"
 			s["now"] = {"kind": "pick", "ask": "挑一件肚空着的，塞进%s" % q.get("name", "托付"), "pick_kind": "item",

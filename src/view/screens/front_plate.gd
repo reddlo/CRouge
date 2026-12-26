@@ -28,7 +28,8 @@ func _draw() -> void:
 	audit.clear()
 	layer = 5
 	if label != "":
-		var rect := Rect2(cursor-Vector2(71,58),Vector2(142,96))
+		var span: float = 142 if label.length() <= 1 else 291
+		var rect := Rect2(cursor-Vector2(span/2,52),Vector2(span,96))
 		slab(rect,INK)
 		words(rect,label,46,PAPER,true,1)
 	if message != "":
@@ -44,7 +45,7 @@ func flip() -> void:
 	var tilt: float = 0.185*sin(progress*PI) if motion == 2 else 0.0
 	var lip: float = (bounds.y+220)*lift-130
 	var over: float = bounds.y*0.3
-	draw_set_transform(Vector2(-margin.x,-margin.y+lip),tilt)
+	draw_set_transform(Vector2(-margin.x,-margin.y+lip),-tilt)
 	draw_rect(Rect2(-over,-bounds.y*2,bounds.x+over*2,bounds.y*2),INK)
 	beam(Rect2(-over,-24,bounds.x+over*2,78+30*sin(progress*PI)),-18,PLUM)
 	draw_set_transform(Vector2.ZERO)

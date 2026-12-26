@@ -83,7 +83,7 @@ func _next_flow(x: T.Unit, seen: Array) -> T.Unit:
 func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -> void:
 	var until := t + ticks
 	if kind == "糊":
-		if T.has_tag(x.tags, "盖") or x.lid_until:
+		if T.has_tag(x.tags, "滑") or x.lid_until:          # 口沿磨滑了的糊不上
 			miss(u, "糊不上")
 			return
 		if until <= x.goo_until:
@@ -94,6 +94,9 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -
 		x.goo_src = u.ref
 		x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
 	elif kind == "盖":
+		if t - x.unlid_at <= relid_ticks:                 # 揭盖后 20 拍内盖不上
+			miss(u, "刚揭开")
+			return
 		if until <= x.lid_until:
 			miss(u, "已经盖着")
 			return
@@ -121,6 +124,7 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 		i = add_ev("揭", u.ref if u else "板", cause, x.ref, 0, chain, layer, null, {"how": how, "was": kind})
 	if kind == "盖":
 		x.lid_until = 0
+		x.unlid_at = t
 		out.append(T.Ev.new(T.E_UNLID, x.side, 0, x, -1, i))
 	elif kind == "敞":
 		x.open_until = 0
@@ -356,7 +360,7 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 		13:
 			return u.segs[u.segs.size() - 1] == 2
 		14:
-			return posture_of(u.side) < 0
+			return board.pressure(1 - u.side) > board.pressure(u.side)   # 看实时压力
 		15:
 			return u.front != null and (u.front.goo_until != 0 or u.front.lid_until != 0)
 		16:

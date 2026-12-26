@@ -78,6 +78,7 @@ class Battle(PlankOps, WaterOps):
         self.pins = [[-1, -1, -1], [-1, -1, -1]]   # 按住到第几拍（-1 是没按）
         self.nest = 0                          # 照做、抖、催套了几层
         self.ringing = None
+        self.rushed = [0, 0]                   # 每边这一场被抢了几拍
         self.shields = []                      # 护着的块：(边, 段, 形状, 多少, 到第几拍)
         self.free_call = [max((x.free_call for x in us), default=0) for us in self.units]
         self.free_used = [False, False]
@@ -505,11 +506,19 @@ class Battle(PlankOps, WaterOps):
         self.note("断", u, str(side), ticks, left=self.streak)
         return None
 
+    RUSH_MAX = 10                              # 抢声每边每场合计至多几拍（第二轮）
+
     def rush(self, side, ticks, u):
+        """抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。"""
         if self.touching != side or self.streak <= 0:
             return self.miss(u, "没在数")
-        self.streak += ticks
-        self.note("抢", u, str(side), ticks, left=self.streak)
+        room = self.need[side] * self.side_ticks[side] - 1 - self.streak
+        n = min(ticks, self.RUSH_MAX - self.rushed[side], room)
+        if n <= 0:
+            return self.miss(u, "抢到头")
+        self.rushed[side] += n
+        self.streak += n
+        self.note("抢", u, str(side), n, left=self.streak)
         return None
 
     def tide(self, ticks, u):

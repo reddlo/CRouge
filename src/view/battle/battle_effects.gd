@@ -59,8 +59,9 @@ static func _fall(c: Control, f: Frame) -> void:
 			start = f.anchor(reveal.o,"mouth")
 	var target := f.board(Vector2(Frame.segment(key),-11-h/2))
 	if shape == "气":
+		h = Frame.gas_height(w)
 		start = f.board(Vector2(Frame.segment(key),210))
-		target = f.board(Vector2(Frame.segment(key),100+h/2))
+		target = f.board(Vector2(Frame.segment(key),f.gas_top(key)+h/2))
 	if u < 1:
 		var local := (start-f.center).rotated(-f.angle)
 		# 常规落块先沿开口垂直下坠，触板才按日志并进同形的堆。
@@ -114,6 +115,10 @@ static func _move(c: Control, f: Frame) -> void:
 	else:
 		var dir := Frame.sign_side(int(key[0]))
 		dest = Vector2(960+dir*(584 if way == "滚" else absf(Frame.segment(key))),f.sea)
+		# 关动效时，保留掉水前的位置，再直接切到水花。中途定格会压住板下的臂倒计时。
+		if not f.power and f.sec < f.score.hits[f.index]:
+			Blocks.stamp(c,key[4],src,Vector2(edge,height),int(e.i),f.angle)
+			return
 		if f.sec >= f.score.hits[f.index]:
 			_splash(c,dest,(f.phase-0.68)/0.32 if f.power else 0.5)
 			return

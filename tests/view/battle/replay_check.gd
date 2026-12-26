@@ -48,6 +48,8 @@ func _check(label: String) -> void:
 		if i > 0 and timeline.starts[i] < timeline.ends[i-1]:
 			failures.append(ref + " 演出重叠")
 		_timing(timeline,i,ref)
+		if e.k in ["落","减"] and not view.diff_changes[i] and not "压力不变" in view.impact(e):
+			failures.append(ref + " 抵消后压力应不变")
 		if e.k == "减" and e.x.how == "滚" and e.o.ends_with("/3/圆"):
 			var loss := int(e.n) * 3
 			if absi(view.diff_changes[i]) == loss:

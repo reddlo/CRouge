@@ -38,9 +38,17 @@ def _valid(genes, catalog):
     return all(i in catalog.items and (i.startswith("blank") or i not in boot.EXCLUDED) for i, _ in genes)
 
 
+def pool_sig():
+    """物品内容（连 tune）的指纹，物品一变缓存就作废。"""
+    import hashlib
+    from pool import current_digests
+    body = "".join(f"{k}{v}" for k, v in sorted(current_digests().items()))
+    return hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]
+
+
 def greedy(lab, day, n, seed, fresh=False):
-    """贪心阵容，存盘。池子变了（有件被排除或删掉）就重算。"""
-    name = f"greedy_d{day}_s{seed}_n{n}"
+    """贪心阵容，存盘。物品一变就重算。"""
+    name = f"greedy_d{day}_s{seed}_n{n}_{pool_sig()}"
     got = None if fresh else load(name)
     if got and all(_valid(_genes(g), lab.catalog) for g in got):
         return [_genes(g) for g in got]
@@ -136,7 +144,7 @@ def job_positions(job):
     return out
 
 
-def positions_day(lab, day, ids, n_bases=6, seed=0, log=print):
+def positions_day(lab, day, ids, n_bases=12, seed=0, log=print):
     """{物品: [最合算的位置类, …]}，每套底子一个。挪位置时最好的那一类；并列的随机挑一个，免得偏向最里。"""
     catalog, rng = lab.catalog, random.Random(f"p{seed}-{day}")
     bases = greedy(lab, day, 24, seed=day * 100)
