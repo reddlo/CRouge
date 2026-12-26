@@ -74,7 +74,7 @@ func buy_reason(g: Dictionary) -> String:
 		return "锁着"
 	if not can("buy") or not g.get("ok",true):
 		return "不能买"
-	if g.price > top.money:
+	if g.price > spendable():
 		return "块不够"
 	if not rack.has_room(g.card):
 		return "没有空格"
@@ -106,7 +106,7 @@ func actions() -> void:
 		var reason: String = buy_reason(g)
 		buyable = reason == ""
 		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
-	var reroll: String = "" if top.money >= body.reroll and can("reroll") else "块不够"
+	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"
 	button("reroll",Rect2(1471,435,404,83),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
@@ -184,7 +184,7 @@ func service_menu() -> void:
 			why = "卖了"
 		elif view.bag.get("loose",[]).size() >= view.bag.get("loose_max",6):
 			why = "散件满了"
-		elif why == "" and top.money < part.price:
+		elif why == "" and spendable() < part.price:
 			why = "块不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
 		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
@@ -210,7 +210,7 @@ func service_buttons() -> void:
 		if svc.is_empty():
 			continue
 		var why: String = "" if svc.ok else str(svc.why)
-		if why == "" and top.money < svc.price:
+		if why == "" and spendable() < svc.price:
 			why = "块不够"
 		if why == "" and rack.owners.size() < (2 if id == "swap" else 1):
 			why = "没有够用的物品"
