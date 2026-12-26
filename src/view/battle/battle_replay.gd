@@ -5,10 +5,11 @@ extends RefCounted
 const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
-const PhraseT := preload("res://src/rules/phrase.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
+const SEGMENTS := ["","近段","中段","梢段"]
+const COUNTS := ["零","一","两","三","四","五"]
 var score := Score.new()
 var cards: Dictionary = {}
 var names: Dictionary = {}
@@ -21,6 +22,8 @@ var call_ticks: int = 10
 var need: Array[int]:
 	get: return state.need
 var _free_call: Array[int] = [0,0]
+var _opening: Array[int] = [3,3]
+var _cause: Array[String] = ["",""]
 var count_from: int = 60
 var day: int = 1
 var state: Dictionary = {}
@@ -50,9 +53,10 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	_set_cards(catalog)
 	state = {"weights":{}, "piles":{}, "pins":{}, "water":{}, "mouths":{}, "mods":{}, "belly":{},
 		"rings":{}, "arms":{}, "pressure":[0,0], "diff":0, "line":start_line, "pose":0, "wet":-1,
-		"need":_initial_need(), "free_used":[false,false],
+		"need":_initial_need(), "depth":["",""], "free_used":[false,false],
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
 		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0]}
+	_opening_depth()
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
 	for i: int in score.events.size():
@@ -79,6 +83,32 @@ func _initial_need() -> Array[int]:
 	for side: int in 2:
 		start[side] = maxi(1,int(final[side]))
 	return start
+
+## 只预告开场造成的格数。日志的生效时刻和回拖快照仍由 _change 控制。
+func _opening_depth() -> void:
+	_opening = need.duplicate()
+	_cause = ["",""]
+	for e: Dictionary in score.events:
+		if int(e.t)>0:
+			break
+		if e.k!="加" or e.x.how!="加深":
+			continue
+		for side: int in 2:
+			var amount := int(e.x.get("need%d"%side,_opening[side]))
+			if amount>_opening[side] or (_opening[side]>3 and not _cause[side]):
+				_opening[side] = amount
+				_cause[side] = label(e.s)
+
+func goal_count(side: int) -> int:
+	return maxi(_opening[side],need[side])
+
+static func count_word(n: int) -> String:
+	return COUNTS[n] if n>=0 and n<COUNTS.size() else str(n)
+
+func goal(side: int) -> String:
+	var cause := str(state.depth[side]) if state.depth[side] else _cause[side]
+	var number := count_word(goal_count(side))
+	return cause+"　要舀"+number+"瓢" if cause else "舀满"+number+"瓢就赢"
 
 func _first_line() -> int:
 	for e: Dictionary in score.events:
@@ -154,12 +184,11 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 	for key: String in ["uid","secs","dents","patched","lines","flavor","star","belly"]:
 		if unit.has(key) and (not frozen or not card.has(key)):
 			card[key] = unit[key]
-	if unit.get("inner") is Dictionary:
+	if unit.get("inner") is Dictionary and not (frozen and card.has("belly")):
 		var inner: Dictionary = unit.inner.duplicate(true)
-		var known: Dictionary = card.get("belly",{}) if card.get("belly") is Dictionary else {}
-		var title := str(known.get("name","")) if known.get("kind")=="套" else ""
-		if not title:
-			title = str(table.get(inner.id,{}).get("name",inner.get("name","")))
+		if card.get("belly") is Dictionary and card.belly.get("kind")=="套":
+			inner.merge(card.belly,true)
+		var title := str(inner.get("name",table.get(inner.id,{}).get("name","")))
 		inner["kind"] = "套"
 		inner["name"] = title if title and title!=inner.id else "一件东西"
 		card.belly = inner
@@ -167,9 +196,8 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
 		"cells":int(actor.cells), "side":int(actor.side)}, true)
 	if live:
-		var original := PhraseT.item_lines(actor.id,int(e.n)) if not options.has("catalog") else []
-		card["original_lines"] = original if original else card.get("lines",[])
 		card["lines"] = live.lines
+		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)
 	cards[e.s] = card
 
@@ -269,8 +297,11 @@ func _apply(e: Dictionary) -> void:
 
 func _change(e: Dictionary, obj: String, x: Dictionary, n: int) -> void:
 	if x.how=="加深" and x.has_all(["need0","need1"]):
-		need[0] = int(x.need0)
-		need[1] = int(x.need1)
+		for side: int in 2:
+			var target := int(x["need%d"%side])
+			if target>need[side]:
+				state.depth[side] = label(e.s)
+			need[side] = target
 	lift_for(e,state.lift)
 	var mods: Dictionary = state.mods.get_or_add(obj,{})
 	var mod := str(x.get("tag",x.how))
@@ -394,22 +425,59 @@ func mouth_at(ref: String) -> String:
 	return ""
 
 func pressure(side: int) -> int:
-	var arms: Array = sides[side].get("arms", [1,2,3])
 	var total := 0
 	for segment: int in range(1,4):
-		var key := "%d/%d/" % [side,segment]
-		var net := 0
-		for shape: String in SHAPES:
-			net += int(state.weights.get(key+shape,0)) * (-1 if shape == "气" else 1)
-		net = maxi(0,net)
-		total += net * int(arms[segment-1])
-		total += mini(net, state.arms.get(key+"1",{}).get("amount",0))
-		total -= mini(net, state.arms.get(key+"0",{}).get("amount",0))
+		total += segment_pressure("%d/%d" % [side,segment])
 	return total
+
+func segment_pressure(key: String) -> int:
+	var net := net_at(key)
+	return net*arm_at(key)+_extra(key,net)
+
+func net_at(key: String) -> int:
+	var prefix := key.left(3)+"/"
+	var net := 0
+	for shape: String in SHAPES:
+		net += int(state.weights.get(prefix+shape,0)) * (-1 if shape == "气" else 1)
+	return maxi(0,net)
+
+func _extra(key: String, net: int) -> int:
+	var prefix := key.left(3)+"/"
+	return mini(net,state.arms.get(prefix+"1",{}).get("amount",0)) \
+		-mini(net,state.arms.get(prefix+"0",{}).get("amount",0))
 
 func arm_at(key: String) -> int:
 	var arms: Array = sides[int(key[0])].get("arms", [1,2,3])
 	return int(arms[int(key[2])-1])
+
+## 只给部分净重加倍时，列出基数和实际加减的压力，不能把整堆都写成两倍。
+func factor(key: String) -> String:
+	var base := arm_at(key)
+	var net := net_at(key)
+	var extra := _extra(key,net)
+	if extra==0 or absi(extra)==net:
+		return "×%d" % (base+signi(extra))
+	return "×%d%s%d" % [base,"+" if extra>0 else "−",absi(extra)]
+
+func lever_title(key: String, up: bool) -> String:
+	var seg := int(key[2])
+	var prefix := ("我的" if key[0]=="0" else "对面")+str(SEGMENTS[seg])
+	var step := 1 if up else -1
+	var dest := seg+step
+	var multiplier := arm_at(key)+step
+	if dest in [1,2,3] and arm_at(key.left(2)+str(dest))==multiplier:
+		return prefix+"当"+str(SEGMENTS[dest])+"算"
+	if multiplier==0:
+		return prefix+"不算压力"
+	return prefix+"按"+count_word(multiplier)+"倍算"
+
+func lever_note(key: String, tick: float) -> Dictionary:
+	var up := key.ends_with("1")
+	var player := int(key[0])
+	var until := int(state.arms[key].until)
+	var left := maxf(0,until-tick)
+	var time := "整场" if left>600 or not until else "%.1f秒" % (left/10.0)
+	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time}
 
 ## 落、减只改一边。直接取日志差值，遇到顶气、临时臂就不写失真的乘式。
 func impact(e: Dictionary) -> String:
@@ -420,7 +488,7 @@ func impact(e: Dictionary) -> String:
 	if not signed:
 		var key := str(e.o).left(4)
 		if arm == 1 and key+"0" in state.arms:
-			return "%d，按近一段算，压力不变" % n
+			return "%d，%s" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
 			return "%d，气顶住了，压力不变" % n
 		return "%d，压力不变" % n

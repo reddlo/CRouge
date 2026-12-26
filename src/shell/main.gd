@@ -53,12 +53,35 @@ func _init() -> void:
 
 func _ready() -> void:
 	boot["ready"] = Time.get_ticks_msec()
+	_window_icon()
 	args = Args.parse(OS.get_cmdline_user_args())
 	RunData.only_art = bool(ProjectSettings.get_setting("heavyend/only_art", false))
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
 	await get_tree().process_frame
 	_boot()
+
+
+## 窗口左上角和任务栏的图标：提手。用 assets/icon/handle-window.ico（只放 16 到 64 五档，tools/export/make_window_icon.py 生成），
+## 小图标、大图标各取合适的一档，不靠缩一张 512 的图。.ico 不是资源，先拷到用户目录再交给系统。
+## 拿不到 .ico 时退回 512 的 PNG。
+func _window_icon() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	const ICO := "res://assets/icon/handle-window.ico"
+	const PNG := "res://assets/icon/handle-512.png"
+	if FileAccess.file_exists(ICO):
+		var bytes := FileAccess.get_file_as_bytes(ICO)
+		var dst := "user://handle.ico"
+		var f := FileAccess.open(dst, FileAccess.WRITE)
+		if f != null and f.store_buffer(bytes):
+			f.close()
+			DisplayServer.set_native_icon(ProjectSettings.globalize_path(dst))
+			return
+	if ResourceLoader.exists(PNG):
+		var tex: Texture2D = load(PNG)
+		if tex != null:
+			DisplayServer.set_icon(tex.get_image())
 
 
 func _build() -> void:

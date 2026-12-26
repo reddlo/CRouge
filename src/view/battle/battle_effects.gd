@@ -74,7 +74,7 @@ static func _fall(c: Control, f: Frame) -> void:
 			var down := (u-bend)/(1.0-bend)
 			p = path[1].lerp(target,lerpf(0.67,down*down,f.power))
 		var dim := Vector2(w,h)*lerpf(0.36,1.0,smoothstep(0.0,0.53,u))
-		Blocks.stamp(c,shape,p,dim,int(e.i),f.angle*u,true)
+		Blocks.stamp(c,shape,p,dim,int(e.i),f.angle*u,true,false,int(key[0]))
 		_speed_lines(c,p,dim,f.power)
 	elif f.age("落") < 0.12:
 		var pos := f.anchor(key)
@@ -120,7 +120,7 @@ static func _move(c: Control, f: Frame) -> void:
 		dest = Vector2(960+dir*(584 if way == "滚" else absf(Frame.segment(key))),f.sea)
 		# 关动效时，保留掉水前的位置，再直接切到水花。中途定格会压住板下的臂倒计时。
 		if not f.power and f.sec < f.score.hits[f.index]:
-			Blocks.stamp(c,key[4],src,Vector2(edge,height),int(e.i),f.angle)
+			Blocks.stamp(c,key[4],src,Vector2(edge,height),int(e.i),f.angle,false,false,int(key[0]))
 			return
 		if f.sec >= f.score.hits[f.index]:
 			_splash(c,dest,(f.phase-0.68)/0.32 if f.power else 0.5)
@@ -151,7 +151,8 @@ static func _travel(c: Control, f: Frame, key: String, src: Vector2, dest: Vecto
 			c.draw_set_transform(p,f.angle+spin*f.power)
 			Cut.slab(c,Rect2(-dim/2,dim).grow(4),Cut.PAPER)
 			c.draw_set_transform(Vector2.ZERO)
-	Blocks.stamp(c,key[4],p,dim,int(f.event.i),f.angle+spin*f.power,false)
+	var side := (0 if p.x>=f.center.x else 1) if f.kind=="移" else int(key[0])
+	Blocks.stamp(c,key[4],p,dim,int(f.event.i),f.angle+spin*f.power,false,false,side)
 	Cut.cut(c,p-Vector2(signf(dest.x-src.x)*dim.x*0.8,14),p,10,Cut.FOE)
 
 static func _join(c: Control, start: Vector2, end: Vector2, u: float) -> void:

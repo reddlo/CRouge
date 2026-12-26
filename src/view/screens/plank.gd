@@ -122,14 +122,14 @@ func paint() -> void:
 		title = "铺到哪一段？" if paving() else "挑一块板材"
 		if spare or body.get("displaced") != null:
 			title = "换下来的，挪去哪？"
-	words(Rect2(53,112,1098,105),title,61,INK,true)
+	words(Rect2(53,103,1098,78),title,61,INK,true)
 	if manual and can("leave") and not paving():
 		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
-			button("switch",Rect2(1158,126,350,80),"看新板" if spare else "看换下的")
-		button("skip",Rect2(1545,126,318,80),"不拿",{"do":"leave"})
+			button("switch",Rect2(1158,108,350,69),"看新板" if spare else "看换下的")
+		button("skip",Rect2(1545,108,318,69),"不拿",{"do":"leave"})
 	for i: int in offers.size():
 		candidate(i)
-	beam(Rect2(50,505,1810,143),-4)
+	beam(Rect2(50,384,1810,132),-4)
 	for seg: int in range(1,4):
 		surface(seg)
 	instruction()
@@ -138,7 +138,7 @@ func paint() -> void:
 func candidate(i: int) -> void:
 	var op: Dictionary = offers[i]
 	var x: float = 960+(i-(offers.size()-1)*0.5)*610-274
-	var r := Rect2(x,225,548,207)
+	var r := Rect2(x,186,548,171)
 	var id: String = "plank%d" % i
 	var live: bool = selected == i and primary(id)
 	var fg: Color = INK if live else PAPER
@@ -147,8 +147,8 @@ func candidate(i: int) -> void:
 	var info: String = str(op.name)
 	if not manual:
 		info += "  ·  "+segment(int(op.seg))
-	words(Rect2(x+27,234,504,67),"%d  %s" % [i+1,info],38,fg,true)
-	words(Rect2(x+28,302,496,121),op.text,27,fg,false,0,3)
+	words(Rect2(x+27,186,504,58),"%d  %s" % [i+1,info],38,fg,true)
+	words(Rect2(x+28,244,496,110),op.text,27,fg,false,0,3)
 	if not paving():
 		option(id)
 	var act: Dictionary = {} if manual else {"do":"pick","i":int(op.get("i",i))}
@@ -156,14 +156,14 @@ func candidate(i: int) -> void:
 	if selected == i:
 		var dest: int = aiming if paving() else (0 if manual else int(op.seg))
 		if dest > 0:
-			var a := Vector2(x+274,427)
-			var b := Vector2(354+(dest-1)*600,501)
-			draw_polyline(PackedVector2Array([a,a+Vector2(0,19),b-Vector2(0,18),b]),INK,7)
+			var a := Vector2(x+274,353)
+			var b := Vector2(354+(dest-1)*600,381)
+			draw_polyline(PackedVector2Array([a,a+Vector2(0,13),b-Vector2(0,13),b]),INK,7)
 			shape([-21,-15,23,-17,0,10],INK,b)
 
 func surface(seg: int) -> void:
 	var x: float = 61+(seg-1)*600
-	var rect := Rect2(x,516,589,120)
+	var rect := Rect2(x,391,589,117)
 	var mats: Array[Dictionary] = here(seg)
 	var why: String = blocked(seg) if manual else ""
 	var active: bool = aiming == seg if paving() else (not manual and int(offers[selected].get("seg",0)) == seg)
@@ -174,13 +174,13 @@ func surface(seg: int) -> void:
 	if primary_seg:
 		main_id = "seg%d" % seg
 		_accent = main_id
-		slab(Rect2(x+5,518,148,112),LIVE,-3)
-	words(Rect2(x+7,518,142,110),segment(seg),35,INK if primary_seg else fg,true,1)
+		slab(Rect2(x+5,393,148,112),LIVE,-3)
+	words(Rect2(x+7,393,142,110),segment(seg),35,INK if primary_seg else fg,true,1)
 	if why != "":
-		words(Rect2(x+163,524,406,100),why,29,PAPER,false,1,2)
+		words(Rect2(x+163,399,406,100),why,29,PAPER,false,1,2)
 	else:
 		for j: int in 2:
-			grain(Rect2(x+159+j*211,525,201,98),mats[j] if j < mats.size() else {},fill)
+			grain(Rect2(x+159+j*211,400,201,98),mats[j] if j < mats.size() else {},fill)
 	if manual:
 		var id: String = "seg%d" % seg
 		target(id,rect,command(seg) if paving() else {},why if paving() else "")
@@ -214,7 +214,7 @@ func instruction() -> void:
 		if message != "":
 			tip = message
 		button("put_back",Rect2(1563,661,301,71),"放下")
-	slab(Rect2(56,659,1467,75),INK,-3)
+	slab(Rect2(56,652,1467,80),INK,-3)
 	words(Rect2(79,660,1416,71),tip,27,PAPER,false,0,2)
 
 func lay_note(action: Dictionary, fallback: String) -> String:

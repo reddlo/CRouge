@@ -131,7 +131,7 @@ func tick(delta: float, pressure: float, wet: bool, solo: bool, focus: bool) -> 
 
 
 func refresh() -> void:
-	var gain: float = float(_mix.volume.music) * _duck
+	var gain: float = float(_mix.volume.music) * _duck * _mix.background_gain
 	if front != null:
 		front.volume_linear = _front_level * gain
 	if tails != null:

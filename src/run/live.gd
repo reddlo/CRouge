@@ -45,7 +45,42 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
 	var s2: Dictionary = r["state"]
 	var now := cards(state) if int(state.get("day", 0)) > 0 else []
 	var after := cards(s2) if int(s2.get("day", 0)) > 0 else []
-	return {"ok": true, "error": "", "cards": _diff(now, after), "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+	var rows := _diff(now, after)
+	for row in rows:
+		row["where"] = "shelf"
+	rows += _bag_rows(state, s2)
+	return {"ok": true, "error": "", "cards": rows, "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+
+
+## 背囊里变了的（两件都在背囊的合档）：按静态卡给「现在」和「之后」，where 是 bag（契约四 2.3 补充）。
+static func _bag_rows(a: Dictionary, b: Dictionary) -> Array:
+	var out: Array = []
+	var after := {}
+	for h in b.get("bag", []):
+		after[int(h["uid"])] = h
+	for h in a.get("bag", []):
+		var uid := int(h["uid"])
+		if after.has(uid):
+			var x := static_card(h)
+			var y := static_card(after[uid])
+			if JSON.stringify(x) != JSON.stringify(y):
+				out.append({"cell": 0, "id": str(after[uid]["id"]), "plank": false, "where": "bag", "uid": uid, "now": x, "after": y})
+		elif RunShelf.find(b, uid)["where"] == "":
+			out.append({"cell": 0, "id": str(h["id"]), "plank": false, "where": "bag", "uid": uid, "now": static_card(h), "after": null})
+	return out
+
+
+## 不在架上的那件，按它自己的静态卡（物品表拼好的句子）给 {lines, n}；每次现算，不存常量（卡面的字还在改）。
+static func static_card(h: Dictionary) -> Dictionary:
+	var lines: Array = RunCards.card(h).get("lines", [])
+	var n := 0
+	var re := RegEx.create_from_string("\\d+")
+	for l in lines:
+		var m := re.search(str(l.get("do", "")))
+		if m != null:
+			n = int(m.get_string())
+			break
+	return {"lines": lines, "n": n}
 
 
 static func _diff(now: Array, after: Array) -> Array:

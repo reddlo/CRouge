@@ -59,9 +59,52 @@ static func unit_card(b: Core, u: T.Unit) -> Dictionary:
 	var inner_ov: Array = []
 	if u.inner != null:
 		inner_ov = overrides(b, u, u.inner, true, b.inner_power(u))
-	var lines := PhraseT.lines_of(u.c, ov, u.inner, inner_ov)
+	var card := PhraseT.card_of(u.c, ov, u.inner, inner_ov, context(b, u))
+	var lines: Array = card["lines"]
 	return {"cell": u.cell, "id": u.c.id, "name": u.c.name, "plank": u.is_plank, "lines": lines,
-		"n": main_number(lines)}
+		"terms": card["terms"], "n": main_number(lines)}
+
+
+## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），正下方写段名和倍数。
+static func context(b: Core, u: T.Unit) -> Dictionary:
+	var arms := [b.board.arms[u.side * 3], b.board.arms[u.side * 3 + 1], b.board.arms[u.side * 3 + 2]]
+	var cx := {"arms": arms, "tags": u.tags}
+	if u.c.cap > 0:
+		var rate := mini(100 + u.speed, b.rate_cap)
+		var fill := (u.c.secs * 1000 + rate - 1) / rate
+		var gap := (u.c.base_ticks * 100 + b.rate_cap - 1) / b.rate_cap
+		cx["every"] = "每 %s 秒" % PhraseT._frac(maxi(fill, gap), 10)
+	var names := ["我近段", "我中段", "我梢段"]   # 读者二轮：写明落在我这头
+	if u.is_plank:
+		cx["here"] = "这一段 ×%d" % arms[u.segs[0]]
+	elif u.segs.size() == 1:
+		cx["here"] = "%s ×%d" % [names[u.segs[0]], arms[u.segs[0]]]
+	else:
+		cx["here"] = "%s ×%d、%s ×%d 各一半" % [names[u.segs[0]], arms[u.segs[0]], names[u.segs[1]], arms[u.segs[1]]]
+	return cx
+
+
+## 数为什么和物品表不一样：至多两条，「出五成力」「包袱皮多两成」。
+static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
+	var out := PackedStringArray()
+	if pct != 100:
+		out.append("%s力" % _pct_text(pct))
+	var eb := b.empty_bonus(u)
+	if eb:
+		out.append("包袱皮多%s" % _pct_text(eb))
+	if u.plank != 100:
+		out.append("板材多%s" % _pct_text(u.plank - 100))
+	if u.belly != 100:
+		out.append("肚里多%s" % _pct_text(u.belly - 100))
+	if u.pct != 0:
+		out.append("%s%s" % ["多" if u.pct > 0 else "少", _pct_text(absi(u.pct))])
+	if bonus and u.flat_all + u.flat_next:
+		out.append("每块加 %d" % (u.flat_all + u.flat_next))
+	return "，".join(out.slice(0, 2))
+
+
+static func _pct_text(p: int) -> String:
+	return PhraseT.cheng(p)
 
 
 ## 卡上的主数：第一行「做什么」里头一个数（大多是落多少）。没有数是 -1。
@@ -101,6 +144,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
 				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
+					"why": "%s力" % _pct_text(power),
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -122,6 +166,9 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if bonus:
 				n += u.flat_all + u.flat_next
 			var lv := {"n": T.fdiv(n * mul, 1000000), "resolved": true}
+			var why := _why(b, u, pct, bonus)
+			if why != "":
+				lv["why"] = why
 			if kind == "glue_fall":                    # 对面每堵一件多的那份，也按倍率折好
 				lv["kk"] = PhraseT._frac(T.fdiv(int(act.get("k10", 0)) * pct / 100 * mul, 1000000), 10)
 			return lv
@@ -150,4 +197,4 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 		return {}
 	if act.has("per"):
 		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
-	return {} if pct == 100 else {"n": b.amount(u, act, null, pct)}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s力" % _pct_text(pct)}

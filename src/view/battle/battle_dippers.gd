@@ -9,7 +9,7 @@ static func draw(c: Control, f: Frame) -> void:
 	for side: int in 2:
 		var dir := Frame.sign_side(side)
 		var pos := f.bucket(side)
-		var need := f.game.need[side]
+		var need := f.game.goal_count(side)
 		var amount := f.game.bucket_at(side,f.tick)
 		var wet: bool = f.state.wet == side
 		var time := f.age("离") if int(f.previous("离").get("o",-1)) == side else INF
@@ -35,8 +35,8 @@ static func draw(c: Control, f: Frame) -> void:
 			_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1)
 		if count:
 			_count(c, f, side)
-		if f.game.day <= 3:
-			var label := "舀满三格就赢" if need == 3 else "舀满%d格就赢" % need
+		if f.game.day<=3 or f.tick<=30 or need!=3:
+			var label := f.game.goal(side)
 			var rect := Rect2(pos.x-132,maxf(467,pos.y-150-turn*14),264,44)
 			Cut.text(c,label,rect,Cut.px(28),Cut.INK)
 

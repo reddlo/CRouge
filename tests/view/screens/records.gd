@@ -1,13 +1,15 @@
 extends RefCounted
 ## 主场景验收存档。起局后只用 RunFlow.act 走到需要的地方，绝不直接改钱、档、格子或托付。
 const Real := preload("res://tests/view/screens/real.gd")
-const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia","first","ding","learner"]
+const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia","first","ding","learner","merge-shelf","merge-reverse","jia-shelf","merge-bag"]
 static var history: Array = []
 
 static func example(id: String) -> Dictionary:
 	history = []
 	var s: Dictionary
 	match id:
+		"merge-shelf","merge-reverse","merge-bag","jia-shelf":
+			return bag_pair(id)
 		"buy","move","star","nest":
 			s = Real.stall("")
 			if id == "buy":
@@ -60,6 +62,17 @@ static func buy_second(s: Dictionary, id: String) -> Dictionary:
 			return scenario(r.state,["own1","own%d" % other.uid],verb,action)
 	push_error("种子 1 的货换了，没找到 "+id)
 	return {}
+
+static func bag_pair(id: String) -> Dictionary:
+	var sample: Dictionary = example("jia" if id == "jia-shelf" else "star")
+	var both: bool = id == "merge-bag"
+	var s: Dictionary = sample.state
+	var first: int = 2 if id == "merge-reverse" else 1
+	for uid: int in ([1,2] if both else [first]):
+		var act := {"do":"bag","uid":uid}
+		s = Real.advance(s,act)
+		history.append(act)
+	return scenario(s,["own1","own2"],"merge",{"do":"merge","a":1,"b":2,"dents":[]})
 
 static func first_evening(id: String) -> Dictionary:
 	var handle: String = "ding" if id == "ding" else "plain"

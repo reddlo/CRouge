@@ -1,6 +1,7 @@
 extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
+var inspected: int = -1
 # 购买时没有 uid。等本次买入回传的新视图后，再用它给的 uid 完成指定落点。
 var delivery: Dictionary = {}
 
@@ -43,6 +44,7 @@ func reset_page() -> void:
 		deliver.call_deferred(delivery,view)
 		delivery = {}
 	selected = 0
+	inspected = -1
 	for i: int in body.goods.size():
 		if not body.goods[i].sold:
 			selected = i
@@ -57,13 +59,16 @@ func paint() -> void:
 	var pitch: float = 1566.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
 		goods(i,body.goods[i],Rect2(301+i*pitch,102,pitch-12,201))
-	if not body.goods.is_empty():
-		detail(body.goods[selected].card,Rect2(41,316,1398,370))
 	actions()
 	if held.is_empty() and not guiding():
 		words(Rect2(53,688,1166,70),str(body.line),29,PLUM,false,0,2)
 		money_hint(Rect2(1237,697,638,57))
 	paint_shelf()
+
+func default_reading() -> Dictionary:
+	if overlay == "" and not body.goods.is_empty():
+		return body.goods[selected].card
+	return super.default_reading()
 
 func buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
@@ -92,11 +97,22 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		slab(r,GREEN,-4)
 	var center: float = r.get_center().x
 	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
-	var pad: float = 18 if inset > 1 else 58
+	var left: float = 14 if inset > 1 else 81
+	var right: float = 16
 	if inset == 1:
-		mark("families",g.card.get("fam",""),Rect2(r.position.x+9,r.position.y+10,48,48),true)
-		mark("flaws",g.card.get("flaw",""),Rect2(r.end.x-57,r.position.y+10,48,48),true)
-	item(g.card,Rect2(r.position+Vector2(pad,inset),Vector2(r.size.x-pad*2,146-inset)))
+		var family: String = str(g.card.get("fam",""))
+		if mark("families",family,Rect2(r.position.x+16,r.position.y+9,49,49),true):
+			var family_tag := Rect2(r.position.x+6,r.position.y+62,72,45)
+			slab(family_tag,INK,-1)
+			words(family_tag,family+"族",25,PAPER,true,1)
+		if g.card.get("flaw") is Dictionary:
+			right = 110
+			var flaw: Dictionary = g.card.flaw
+			var label := Rect2(r.end.x-108,r.position.y+6,102,134)
+			slab(label,PLUM,-1)
+			mark("flaws",flaw,Rect2(label.position+Vector2(28,5),Vector2(44,44)),true)
+			words(Rect2(label.position+Vector2(4,51),Vector2(94,81)),flaw.name,24,PAPER,false,1,2)
+	item(g.card,Rect2(r.position+Vector2(left,inset),Vector2(r.size.x-left-right,146-inset)))
 	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
 	var price: String = "%d 块" % g.price
 	if reason != "":
@@ -114,9 +130,9 @@ func actions() -> void:
 		var g: Dictionary = body.goods[selected]
 		var reason: String = buy_reason(g,selected)
 		buyable = reason == ""
-		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
+		button("buy",Rect2(1471,317,404,101),"买%s  %d 块" % [g.card.name,g.price],{"do":"buy","i":selected},true,reason,41)
 	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"
-	button("reroll",Rect2(1471,435,404,83),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
+	button("reroll",Rect2(1471,431,404,79),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
 		services.append("散件")
@@ -127,23 +143,60 @@ func actions() -> void:
 	if not service("unflaw").is_empty():
 		services.append("卸毛病")
 	if not services.is_empty():
-		button("service",Rect2(1471,534,404,76)," · ".join(services),{},false,"",27)
-		button("leave",Rect2(1471,628,404,75),"走了",{"do":"leave"},not buyable)
+		button("service",Rect2(1471,520,404,74)," · ".join(services),{},false,"",27)
+		button("leave",Rect2(1471,604,404,73),"走了",{"do":"leave"},not buyable)
 	else:
 		button("leave",Rect2(1471,549,404,129),"走了",{"do":"leave"},not buyable)
 
+func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
+	if held.is_empty() and z.get("id","") == "good%d" % inspected:
+		return {}
+	return super.hover_action(z,card)
+
+func trigger(id: String) -> void:
+	# 货架点一次只看，真正买入只认价签旁的买键，或从货架拖到落点。
+	if overlay == "" and held.is_empty() and id.begins_with("good"):
+		var z: Dictionary = zone(id)
+		if not z.is_empty():
+			selected = int(z.action.i)
+			inspected = selected
+			queue_redraw()
+		return
+	if overlay == "" and id in ["leave","pause","reroll","service","tonight","quests","buy"]:
+		held = {}
+		pressed = {}
+		dragged = false
+		message = ""
+	super.trigger(id)
+
+func click(down: bool) -> void:
+	var finish_drag: bool = not down and dragged and overlay == ""
+	super.click(down)
+	# 拖到无效格也要收手，下一次点击直接作用于按钮。
+	if finish_drag and not held.is_empty():
+		held = {}
+		queue_redraw()
+
 func key(code: Key) -> bool:
+	if code == KEY_G and overlay == "" and held.is_empty() and focus_id.begins_with("good"):
+		var z: Dictionary = zone(focus_id)
+		if not z.is_empty() and z.why == "":
+			take(z)
+		elif not z.is_empty():
+			show_error(z.why)
+		return true
 	if code == KEY_R and overlay == "" and held.is_empty():
 		trigger("reroll")
 		return true
 	return super.key(code)
 
 func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty():
+	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1:
 		selected = int(z.action.i)
 
 func take(z: Dictionary) -> void:
 	if z.id.begins_with("good"):
+		inspected = -1
 		selected = int(z.action.i)
 	super.take(z)
 

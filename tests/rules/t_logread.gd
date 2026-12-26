@@ -30,6 +30,7 @@ static func run() -> bool:
 		print("  板材动过的事日志里找不到（%d 条）" % by_plank)
 		ok = false
 	ok = _retire_water() and ok
+	ok = _what_if() and ok
 	ok = _turn_main() and ok
 	var turns := LR.turning_points(r["log"], 3)
 	if turns.size() != 3:
@@ -40,7 +41,7 @@ static func run() -> bool:
 			print("  转折点缺东西：%s" % [tp])
 			ok = false
 	if r.get("calls_need", []) != [3, 3]:
-		print("  结果里没有数满几格：%s" % [r.get("calls_need")])
+		print("  结果里没有数满几瓢：%s" % [r.get("calls_need")])
 		ok = false
 	print("  板材日志 %d 条，转折点：%s" % [by_plank, ", ".join(turns.map(func(tp): return "%.1f秒 %s %s %+d" % [tp["sec"], tp["name"], tp["k"], tp["delta"]]))])
 	return ok
@@ -74,4 +75,19 @@ static func _turn_main() -> bool:
 	if not good:
 		print("  转折点没报大的那条：%s" % [tp])
 	return good
+
+
+## 试玩二第 19 条：拿掉一件，早几秒、晚几秒、输赢翻不翻；没差别就不说。
+static func _what_if() -> bool:
+	var WI := preload("res://src/rules/what_if.gd")
+	var dummy := {"id": "kong", "name": "空壳", "cells": 1, "secs": 5, "rain": "none", "abil": []}
+	var me := {"cells": 9, "items": [{"id": "gundan", "tier": 1, "cell": 1}, {"id": "kong", "cell": 2, "def": dummy},
+		{"id": "yacangshi", "tier": 2, "cell": 7}]}
+	var foe := {"cells": 9, "items": [{"id": "shiniezi", "tier": 1, "cell": 4}]}
+	var opts := {"line": 450}
+	var big := WI.without(me, foe, opts, 0, 7)
+	var none := WI.without(me, foe, opts, 0, 2)
+	var ok: bool = big["name"] == "压舱石" and not big["same"] and big["words"] != "" and none["same"] and none["words"] == ""
+	print("  拿掉压舱石：%s（%+.1f 秒，翻了 %s）；拿掉空壳：%s" % [big["words"], big["dsec"], big["flip"], "不提" if none["words"] == "" else none["words"]])
+	return ok
 

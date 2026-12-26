@@ -10,6 +10,7 @@ const BAG := 1340.0
 const ROW := 827.0
 
 var slots: Dictionary = {}
+var focus_uid: int = -1
 var owners: Array = []
 var shelf: Dictionary
 var bag: Dictionary
@@ -21,7 +22,6 @@ var fits: Array[Rect2] = []
 var links: Array[Dictionary] = []
 var twins: Array[Item] = []
 var arms: Array = []
-var changes: Live
 var lit: Array[int] = []
 
 func clear_placement() -> void:
@@ -39,10 +39,10 @@ func hints(s: Screen) -> void:
 		twins.clear()
 	placement.setup(fits,links,twins)
 
-func setup(view: Dictionary, live: Live) -> void:
-	changes = live
+func setup(view: Dictionary) -> void:
+	focus_uid = -1
 	shelf = view.get("shelf",{}).duplicate()
-	arms = view.get("top",{}).get("arms",shelf.get("arms",[1,2,3]))
+	arms = view.get("top",{}).get("arms",[1,2,3])
 	shelf.items = Live.row(shelf.get("items",[]),shelf.get("live",[]),arms)
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
@@ -73,13 +73,10 @@ func has_room(card: Dictionary) -> bool:
 	return false
 
 func twin(a: Dictionary, b: Dictionary) -> bool:
-	if a.uid == b.uid:
-		return false
-	# 已在手里的两件交给同一份动作预览判定，弯法可以改变合档条件。
-	# 未购买的货还没有 uid，只有旧式同名提示可用。
-	if int(a.uid) > 0 and int(b.uid) > 0 and changes.query.is_valid():
-		return bool(changes.request(merge_action(a,b)).get("ok",false))
-	return a.id == b.id and a.tier == b.tier
+	for uid: Variant in a.get("partners",[]):
+		if int(uid) == int(b.uid):
+			return true
+	return false
 
 func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
 	var kept: Array = []
@@ -182,11 +179,16 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	var merge: bool = not carry.is_empty() and s.can("merge") and twin(carry,card)
 	if merge:
 		s.slab(rect.grow(-2),s.GREEN)
-	elif s.focus_id == id:
+	elif s.focus_id == id or focus_uid == int(card.uid):
 		s.slab(rect.grow(-2),s.GREEN)
-	var labeled: bool = false
+	var labeled: bool = card.get("tonight_only",false)
+	if labeled:
+		art.size.y -= 77
+		var stamp := Rect2(rect.position.x+3,rect.end.y-79,rect.size.x-6,75)
+		s.slab(stamp,s.INK,-2)
+		s.words(stamp,"只借\n今晚",25,s.WATER,false,1,2)
 	for quest: Dictionary in s.quests:
-		if int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
+		if not labeled and int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
 			labeled = true
 			art.size.y -= 79
 			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
@@ -194,7 +196,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	s.item(card,art,false,820 if hook else -1)
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
-	if not s.common.available() and not labeled and card.get("belly",{}).get("kind","空") != "空":
+	if not s.common.available() and not labeled and card.get("belly") != null:
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
 
@@ -210,6 +212,10 @@ func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	s.words(Rect2(area.position,Vector2(area.size.x,38)),name,25,s.PAPER,false,1)
 	s.words(Rect2(area.position+Vector2(0,37),Vector2(area.size.x,38)),due,24,s.WATER,false,1)
 
+func nested(card: Dictionary) -> bool:
+	var belly: Variant = card.get("belly")
+	return belly is Dictionary and belly.get("kind") == "套"
+
 func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.layer = 3
 	s.slab(Rect2(26,686,1865,76),s.INK,-1)
@@ -220,7 +226,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = why_at(card,at)
 		if msg == "":
 			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
-			if card.get("belly",{}).get("kind","") != "套":
+			if not nested(card):
 				neighbors(card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
@@ -250,17 +256,19 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 			s.slab(blocked,s.PLUM)
 			s.words(blocked.grow(-4),why,25,s.PAPER,false,1)
 			s.target("scrap",blocked,{},why)
-	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
+	if nested(card) and s.can("take_out"):
 		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
 
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
 	if s.can("merge") and twin(card,other):
-		return "能合，留下"+str(card.name) if card.id != other.id else "同名同档，能合"
+		return "买后能合" if s.held.id.begins_with("good") else "能合一档"
+	if shelf.get("merge_hint","") != "":
+		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
-	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":
+	if s.can("nest") and other.get("belly") == null:
 		return "交换或试着套进%s" % other.name if int(other.cell) > 0 else "试着套进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
 		return "和%s互换位置" % other.name

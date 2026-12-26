@@ -218,7 +218,7 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 	draw_texture_rect(tex,rect,false)
 
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
-	var figure: Control = common.place(card,rect,false,layer)
+	var figure: Control = common.place(card,rect,layer)
 	if figure != null:
 		if hidden:
 			figure.modulate = Color.BLACK

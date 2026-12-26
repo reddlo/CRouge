@@ -16,12 +16,18 @@ GODOT = os.getenv("CROUGE_GODOT") or shutil.which("godot") or (
     Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
 CASES = {
     "common": ["COMMON_PASS"],
-    "card": ["WATER_PASS", "CARDS_DATA_PASS", "MARKS_PASS", "TIER_PASS", "CARD_PASS"],
+    "card": ["WATER_PASS", "CARDS_DATA_PASS", "MARKS_PASS", "TIER_PASS", "COVER_PASS", "CARD_PASS"],
     "replay": ["REPLAY 14 场，错误 0"],
     "battle": ["BATTLE_PASS 14 rows="],
     "after": ["GROUP_PASS", "AFTER_PASS 14 次跳转 "],
     "state": ["STATE_PASS"],
     "audio": ["AUDIO_PASS"],
+    "clock": ["CLOCK_PASS"],
+    "boards": ["BOARDS_PASS"],
+    "piles": ["PILE_PASS"],
+    "piao": ["PIAO_PASS"],
+    "terms": ["TERMS_PASS"],
+    "parts": ["PARTS_PASS"],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
     "impact": ["IMPACT_PASS 14", "TRACE_PASS"],
     "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
@@ -54,12 +60,12 @@ def real_round(sandbox):
     shutil.copy2(ROOT / "project.godot", project)
     shutil.copytree(ROOT / "src", project / "src")
     launch(project, sandbox, "--editor", "--import")
-    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks"):
+    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks", "assets/art/blocks"):
         shutil.copytree(ROOT / folder, project / folder)
     script = project / "tests/view/battle/flow_check.gd"
     script.parent.mkdir(parents=True)
     shutil.copy2(HERE / script.name, script)
-    check("flow", ["FLOW_PASS", "RETIRE_PASS", "HAND_PASS"], sandbox, project)
+    check("flow", ["FLOW_PASS", "RETIRE_PASS", "HAND_PASS", "STAGE_PASS"], sandbox, project)
 
 
 def main():

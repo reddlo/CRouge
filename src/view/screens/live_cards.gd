@@ -2,9 +2,11 @@ extends RefCounted
 ## 契约四 2.3。只认流程层给的本格实数与预览结果，同一视图中的同一动作只问一次。
 const Screen := preload("res://src/view/screens/screen.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 var query: Callable
 var results: Dictionary = {}
 var current_key: String
+var merging: bool
 var page: int
 var shown: Array
 var error: String
@@ -12,17 +14,18 @@ var arms: Array
 
 func reset(data: Dictionary, callback: Callable) -> void:
 	query = data.get("preview",callback) if data.get("preview",callback) is Callable else callback
-	arms = data.get("top",{}).get("arms",data.get("shelf",{}).get("arms",[1,2,3]))
+	arms = data.get("top",{}).get("arms",[1,2,3])
 	results.clear()
 	current_key = ""
+	merging = false
 	page = 0
 	shown = []
 
 static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate()
-	if effect.has("lines"):
+	if effect.has("lines") and not effect.has("terms"):
 		out["original_lines"] = card.get("original_lines",card.get("lines",[]))
-	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched"]:
+	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
 		if effect.has(k):
 			out[k] = effect[k]
 	return out
@@ -73,27 +76,44 @@ func request(action: Dictionary) -> Dictionary:
 		results[key] = value
 	return results[key]
 
+# 两件的动作顺序不变。预览里仍有 after 的那一行才是合成件，另一行可能是取下。
+static func recipient(result: Dictionary, a: Dictionary, b: Dictionary) -> Dictionary:
+	for item: Dictionary in [a,b]:
+		for entry: Dictionary in result.get("cards",[]):
+			if entry.get("plank",false) or entry.get("after") == null or entry.id != item.id:
+				continue
+			if entry.get("where") == "bag" and int(item.cell) == 0:
+				return item
+			if int(entry.cell) == int(item.cell):
+				return item
+	return a if int(a.cell) > 0 or int(b.cell) == 0 else b
+
 func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 	var key: String = JSON.stringify(action)
 	if key == current_key:
 		return
 	current_key = key
+	merging = action["do"] == "merge"
 	page = 0
 	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
 	shown = result.get("cards",[]).duplicate()
 	if error != "" or result.is_empty():
 		return
 	var verb: String = action["do"]
+	if verb == "merge":
+		shown = shown.filter(func(c: Dictionary) -> bool: return c.get("after") != null)
 	var at: int = int(action.get("cell",owner.get("cell",0)))
 	# 先展示收件的一方。同名物品另有联动时，买入只认刚上架的那件。
 	for i: int in shown.size():
 		var entry: Dictionary = shown[i]
 		if entry.get("id","") != owner.get("id") or entry.get("plank",false):
 			continue
+		if entry.get("where") == "bag" and entry.has("uid") and entry.uid != owner.get("uid"):
+			continue
 		if verb == "buy":
 			if entry.get("now") != null or entry.get("after") == null:
 				continue
-		elif int(entry.cell) != at:
+		elif int(entry.cell) != at and not (entry.get("where") == "bag" and at == 0):
 			continue
 		if i > 0:
 			shown.push_front(shown.pop_at(i))
@@ -115,7 +135,9 @@ func captions(action: Dictionary, owner: Dictionary, money: int, after: int, tar
 	var name: String = owner.get("name","")
 	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"折给摊主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"衬"}.get(action.get("slot",""),""))}.get(action["do"],"")
-	if action["do"] == "move":
+	if action["do"] == "merge":
+		next = "合档 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合档 · 留在背囊"
+	elif action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
 		next = "买下"
@@ -160,6 +182,11 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 			if plank.get("id") == entry.id:
 				card = plank
 				break
+	elif entry.get("where") == "bag":
+		for c: Dictionary in owners:
+			if c.get("uid",-1) == entry.get("uid",-2):
+				card = c
+				break
 	elif not entry.is_empty() and not unchanged():
 		for c: Dictionary in owners:
 			if int(c.get("cell",0)) == int(entry.cell) and c.get("id","") == entry.id:
@@ -171,7 +198,9 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 	var after: Variant = entry.get("after",card)
 	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
 	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
-	var cell: int = int(entry.get("cell",card.get("cell",0)))
+	var cell: int = 0 if entry.get("where") == "bag" else int(entry.get("cell",card.get("cell",0)))
+	if not to.is_empty() and entry.get("after") is Dictionary and not entry.after.has("tier") and merging:
+		to.erase("tier")
 	return [under(from,cell,arms),under(to,cell,arms)]
 
 func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
@@ -208,11 +237,39 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.beam(Rect2(x+30,y+138,688,11),-3)
 	var rows: Array = data.get("lines",[])
 	var previous: Array = other.get("lines",[])
-	var height: float = minf(100,265.0/maxi(1,mini(3,rows.size())))
-	for i: int in mini(3,rows.size()):
-		var line: String = Detail.effect(rows[i]) if rows[i] is Dictionary else str(rows[i])
+	_effect_rows(s,rows,previous,Rect2(x+58,y+151,657,265),bg)
+
+## 四行全画。放不下先收行间空隙，再一号一号减字，最小到正文下限，不截断。
+func _effect_rows(s: Screen, rows: Array, previous: Array, box: Rect2, bg: Color) -> void:
+	var count := mini(Copy.MAX_LINES,rows.size())
+	if count == 0:
+		return
+	var texts: Array[String] = []
+	for i: int in count:
+		texts.append(Copy.line(rows,i))
+	var scale: float = 1.25 if s.large else 1.0
+	var point := 27
+	var heights: Array[float] = []
+	while true:
+		var px := roundi(point*scale)
+		heights.clear()
+		var total := 0.0
+		for text: String in texts:
+			heights.append(s.wrap_text(s._body,text,px,box.size.x).size()*px*1.17)
+			total += heights.back()
+		if total <= box.size.y or px <= 24:
+			break
+		point -= 1
+	var used := 0.0
+	for h: float in heights:
+		used += h
+	var gap := maxf(0,minf((box.size.y-used)/count,100-float(heights.max())))
+	var top := box.position.y
+	for i: int in count:
+		var cell := Rect2(box.position.x,top,box.size.x,heights[i]+gap)
 		var changed: bool = i >= previous.size() or previous[i] != rows[i]
-		var offset: float = y+151+height*i
 		if changed:
-			s.slab(Rect2(x+29,offset+10,14,height-21),bg,-3)
-		s.words(Rect2(x+58,offset,657,height),line,27,bg if changed else s.INK,false,0,2)
+			s.slab(Rect2(box.position.x-29,cell.position.y+maxf(4,gap*0.5),14,maxf(12,heights[i]-8)),bg,-3)
+		var lines := roundi(heights[i]/(roundi(point*scale)*1.17))
+		s.words(cell,texts[i],point,bg if changed else s.INK,false,0,maxi(1,lines))
+		top = cell.end.y
