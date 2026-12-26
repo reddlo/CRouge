@@ -133,6 +133,11 @@ func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerat
 		if best >= 0:
 			return {"do": "go", "i": best}
 	if bot == "smart" or bot == "story":
+		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
+			# 路过的货郎没有「换一批」：BotSmart._shop 拿 null 当数会报错（已报系统线），这里先当换不起
+			var v2: Dictionary = v.duplicate(true)
+			v2["body"]["reroll"] = 9999
+			return BotSmart.decide(v2, s, rng)
 		return BotSmart.decide(v, s, rng)
 	return BotBrain.decide(bot, v, rng)
 
