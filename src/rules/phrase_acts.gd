@@ -137,8 +137,8 @@ static func target(act: Dictionary) -> String:
 			var own: bool = act.get("side", "opp" if kind == "gas" else "opp") == "own"
 			var seg: String = act.get("seg", "heavy")
 			var who := "我方" if own else "对方"
-			if seg == "heavy":                         # 没写哪一堆就是最重的：「给对方贴一个减 20 重的气泡」
-				return who
+			if seg == "heavy":                         # 气泡照写「最重一堆」：念读里「给对方贴」被读成贴在正对的那段
+				return who + "最重一堆"
 			if seg == "here":
 				return "下方" if own else "对方正对着的那一段"
 			if seg == "spread":
