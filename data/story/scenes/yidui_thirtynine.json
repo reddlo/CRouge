@@ -1,0 +1,98 @@
+{
+  "id": "yidui_thirtynine",
+  "title": "过得太快",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [
+      "一堆.少一粒"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆少了一粒，摞得比平时矮。摊子照开，开得特别快，货已经摆好了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "表决今天卖什么。——{vote:20}。——过了。——过得这么快？"
+    },
+    {
+      "who": "一堆",
+      "text": "不习惯。——表决习不习惯。——{vote:21}，不习惯。——这也过了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "多买一件，图个快",
+      "need": [
+        {
+          "money": 3
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:一堆"
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "卖了。——这么快？——它也不还价。"
+      },
+      "later": []
+    },
+    {
+      "text": "在摊前等它们吵一会儿",
+      "need": [],
+      "now": [
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它等我们吵。——吵什么？——表决。——过了。"
+      },
+      "later": []
+    },
+    {
+      "text": "去浅浅那儿看那一粒",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "还在！第二晚了！它从底下漏走两回，自己又爬回来。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆少了一粒，摊子开得很快。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "多出来的一粒交到浅浅以后（quests/duoyili.json 交到时设 一堆.少一粒）。此时一堆的粒数是三十九，{vote:N} 补的另一半按三十九算。"
+}

@@ -1,0 +1,93 @@
+{
+  "id": "guotang_empty_day",
+  "title": "没人托话",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂两头都敞着。今天什么话也没过，它在当中站着，自己有点响。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "今天没人托话。没人托，我就什么都没有。"
+    },
+    {
+      "who": "过堂",
+      "text": "你别等我说自己的。我有一句自己的，就一句，‘都好’。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往它高的那头塞一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "过堂"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘一块。’这是你托的，我说给谁？"
+      },
+      "later": []
+    },
+    {
+      "text": "替它把两头盖上",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "里头那句在拐弯处转了一圈，出不去。"
+      },
+      "later": []
+    },
+    {
+      "text": "站一会儿再走",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "过堂",
+        "text": "‘站一会儿再走。’你看，我又有话带了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": []
+}

@@ -1,0 +1,162 @@
+{
+  "id": "yidui_no_small",
+  "title": "看不起小的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 1
+        },
+        "op": "==",
+        "value": 0
+      },
+      {
+        "count": {
+          "size_min": 2
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [
+      "一堆.散了"
+    ],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆本来散着。你的架子一挂出来，它们摞成细细一根，跟你最大那件比高，还差一截。",
+  "bind": {
+    "big": {
+      "pick": "biggest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "它架上没有一格的。——它看不起小的。——它是不是不知道有小的？——表决。"
+    },
+    {
+      "who": "一堆",
+      "text": "{vote:29}，它看不起小的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买最小的那件，挂上",
+      "need": [
+        {
+          "money": 3
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:一堆"
+          }
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它也没那么看不起。——它是可怜我们。——表决。"
+      },
+      "later": [
+        {
+          "after": "stall:一堆",
+          "until": "run_end",
+          "do": [
+            {
+              "stall": {
+                "who": "一堆",
+                "mod": "reserve_same_name"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "让一粒进{big}看看",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$big",
+            "key": "split",
+            "v": true,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "一堆",
+            "text": "里头宽敞。——里头黑。——里头没人跟它吵。——{vote:21}，不羡慕。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "一堆",
+        "text": "它走了。——我们也没想留它。——这个表决过吗？"
+      },
+      "later": [
+        {
+          "after": "stall:一堆",
+          "until": "once",
+          "do": [
+            {
+              "stall": {
+                "who": "一堆",
+                "mod": "price",
+                "v": 1,
+                "days": 3
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又摞起来了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

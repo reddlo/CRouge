@@ -1,0 +1,123 @@
+{
+  "id": "dianzi_xiang",
+  "title": "你那晚",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "响得很"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很从晒场滚过来，停在垫子背后。隔着三块板都听得见它在憋一句话。",
+  "bind": {
+    "soft": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "软"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "我不提那晚。我就问一句，你那晚——"
+    },
+    {
+      "who": "垫子",
+      "text": "没数。"
+    },
+    {
+      "who": "响得很",
+      "text": "我还没问完！我还没问完全晒场都知道我要问什么了！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "拿件软的塞住它",
+      "need": [
+        {
+          "has": {
+            "tag": "软"
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$soft"
+        },
+        {
+          "flag": "响得很.数过"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "它那晚睡着了。我数到三十一。",
+        "aside": "字排得很小。"
+      },
+      "later": []
+    },
+    {
+      "text": "挡在它们当中",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "响得很",
+            "key": "shy",
+            "days": 1
+          }
+        },
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "挡不挡，都是零场。"
+      },
+      "later": []
+    },
+    {
+      "text": "跟着响得很走",
+      "need": [],
+      "now": [
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:垫子",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "你跟它走了。它说的什么，我没数。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "响得很停在垫子背后，没开口。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "dianzi_rested"
+  ]
+}

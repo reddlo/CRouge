@@ -1,0 +1,138 @@
+{
+  "id": "yidui_round",
+  "title": "那是粒",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "圆"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上挂着三件圆的。一堆围过来，每一粒都往圆的那几件跟前凑，凑完又互相看。",
+  "bind": {
+    "round": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "圆"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "它架上三件圆的。——那是粒。——那是球。——表决。"
+    },
+    {
+      "who": "一堆",
+      "text": "{vote:23}，那是大一点的粒。——那它算我们的吗？——那得它表决。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "借一件给它们站塔尖",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$round"
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它站上去了。——它不承重。——塔尖不用承重。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$round",
+                "dent": "贴着"
+              }
+            }
+          ],
+          "say": {
+            "who": "一堆",
+            "text": "它站了一夜。——{vote:24}，它挺好。——它没投票。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "卖一件圆的给它们",
+      "need": [
+        {
+          "has": {
+            "tag": "圆"
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$round"
+        },
+        {
+          "money": 5
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "买了个大的。——它不跟我们说话。——它在表决。"
+      },
+      "later": []
+    },
+    {
+      "text": "把圆的都挂到里头",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "一堆",
+            "mod": "price",
+            "v": 1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它藏起来了。——它怕我们。——那是它看不起粒。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又凑到你那几件圆的跟前。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

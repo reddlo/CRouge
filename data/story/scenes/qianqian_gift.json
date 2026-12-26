@@ -1,0 +1,103 @@
+{
+  "id": "qianqian_gift",
+  "title": "刚才还有",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅迎上来，底下那洼水晃了一下，低的那边又少了一点。她手里没东西，地上湿着一道。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "给你留了一样，好的。刚才还有。真有。你看这儿还湿着呢。"
+    },
+    {
+      "who": "浅浅",
+      "text": "明天，明天我早点给你，赶在它走之前。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "在湿印上站一会儿",
+      "need": [],
+      "now": [
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:浅浅",
+            "tonight_only": true
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "回来了！我说它没走远。只管今晚啊。"
+      },
+      "later": []
+    },
+    {
+      "text": "请她这回留一夜",
+      "need": [],
+      "now": [
+        {
+          "flag": "浅浅.试着留一夜"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "没了。是我让它走的。你看出区别没有？"
+          }
+        }
+      ]
+    },
+    {
+      "text": "给她一块钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "给我？那你快看着它，它在我这儿待不住。……你看，没了吧。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅迎上来，地上又湿着一道。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

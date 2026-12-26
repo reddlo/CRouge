@@ -1,0 +1,129 @@
+{
+  "id": "dianzi_back",
+  "title": "背上",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      4,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "垫子趴着，背朝你。背上那道凹里四个小孔，一排。掂掂的斗悬在孔上头，没往下放。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "老毛病。忌久趴，忌夜里数数，忌让人站后头看。"
+    },
+    {
+      "who": "垫子",
+      "text": "四个孔。间隔一样。磨的。"
+    },
+    {
+      "who": "垫子",
+      "text": "这张垫背你捎给掂掂，让它写一句。我这儿写不了，我背对着。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下那张垫背",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "dianbei",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "捎来我再看。现在不看，现在有人。"
+      },
+      "later": []
+    },
+    {
+      "text": "把一件一格的塞进孔里",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$small"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "不疼。……这个没数。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$small",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "数一数那四个孔",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.数过孔"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "四个。我数过。你也数了，那就是四个。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nails_in_back"
+  ]
+}

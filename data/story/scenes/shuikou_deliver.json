@@ -1,0 +1,130 @@
+{
+  "id": "shuikou_deliver",
+  "title": "水口收货",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      3,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "quests_held": [
+      "changding"
+    ]
+  },
+  "weight": 10,
+  "stage": "撑着那张口还是合不上，门槛边上缺着一块，像是专等着什么塞进来。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "封口家托的？给我的？愁死了，又多一样。你放这儿。别放那儿。"
+    },
+    {
+      "who": "撑着",
+      "text": "门槛松了好些晚，正好拿它钉一钉。我也不知道它家怎么知道我门槛松。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "交给撑着",
+      "need": [
+        {
+          "has": {
+            "belly": "托付"
+          }
+        }
+      ],
+      "now": [
+        {
+          "quest_give": "changding"
+        },
+        {
+          "help": "撑着"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "四根，一排。又多一样，愁死了，今晚就钉门槛。"
+      },
+      "later": []
+    },
+    {
+      "text": "揣着，再捎一晚",
+      "need": [],
+      "now": [
+        {
+          "flag": "长钉.多捎一晚"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "不急不急。我这口反正也合不上。"
+      },
+      "later": []
+    },
+    {
+      "text": "先拿去给垫子看",
+      "need": [],
+      "now": [
+        {
+          "flag": "封口.拆过"
+        },
+        {
+          "person": {
+            "who": "封口",
+            "key": "closed"
+          }
+        },
+        {
+          "place": {
+            "where": "水口",
+            "d": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "四根，一排。……磨的。我背上那个，是磨的。"
+      },
+      "later": [
+        {
+          "after": "in_days:2",
+          "until": "once",
+          "do": [
+            {
+              "flag": "垫子.托第四声"
+            },
+            {
+              "switch": {
+                "who": "all",
+                "key": "nails",
+                "v": -2,
+                "span": "run"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nails_in_back"
+  ],
+  "note": "送到了，第二天那块板边的钉帽多一圈（画面）。第三个选项和场面 1 的拆开同一个后果。"
+}

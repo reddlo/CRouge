@@ -1,0 +1,129 @@
+{
+  "id": "oldhandle_walk",
+  "title": "走路真好听",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "板缝",
+  "cast": [
+    "旧提手"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "old_handles": [
+        ">=",
+        1
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "缝底下坐着一只提手，拱里塞着第{old.run}局吞下的{old.ate}。它知道是你来了，因为什么也没听见。",
+  "bind": {
+    "old": {
+      "pick": "first",
+      "from": "old_handle"
+    },
+    "gift": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "旧提手",
+      "text": "你还空着啊。走路真好听。"
+    },
+    {
+      "who": "旧提手",
+      "text": "我那晚站上去，板动了。就一下。后来我就在这儿了。"
+    },
+    {
+      "who": "旧提手",
+      "text": "第{old.lost_night}晚输给{old.lost_to}，我还记着呢。你最外头换了沿没有？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "帮它吐出来",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "gain_item": {
+            "from": "old_handle",
+            "tier": "today"
+          }
+        },
+        {
+          "flag": "旧提手.吐了"
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "……坏了。",
+        "aside": "它站起来走了两步，没声了。"
+      },
+      "later": []
+    },
+    {
+      "text": "今晚跟它压",
+      "need": [],
+      "now": [
+        {
+          "foe": "old:$old"
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "你那时候可没这么会摆。"
+      },
+      "later": []
+    },
+    {
+      "text": "再给它一件",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$gift"
+        },
+        {
+          "place": {
+            "where": "板缝",
+            "d": -1
+          }
+        },
+        {
+          "fam_open": {
+            "fam": "$gift",
+            "runs": 3
+          }
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "……又沉了点。行，我坐着。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "换一位，或者换一局的事说。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "三句全从存档拼，缺哪样就少说哪句。同一位同样的话不说两回。"
+}

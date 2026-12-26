@@ -1,0 +1,105 @@
+{
+  "id": "dianzi_which_end",
+  "title": "哪头沉",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "垫子",
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "两片在缝口较劲，掉下来的灰正落在垫子背上。垫子没动，等着有人问它。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "薄的",
+      "text": "你问它，我们俩哪头沉。"
+    },
+    {
+      "who": "厚的",
+      "text": "你就说是你自己要问的。"
+    },
+    {
+      "who": "垫子",
+      "text": "差一块。哪头的一块，没数。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替薄的去问",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "两片",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "它问的？它问的我也不说。"
+      },
+      "later": []
+    },
+    {
+      "text": "替厚的去问",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "两片",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "你跟它说，那一块是我让的。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到两片当中",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "平。差零块。……多出来的那块是你。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "两片又在缝口较劲，垫子背上又是一层灰。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

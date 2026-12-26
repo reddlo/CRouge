@@ -1,0 +1,107 @@
+{
+  "id": "cheng_leftovers",
+  "title": "我多做了",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着口沿上搁着一盆剩饭，盆往外歪。她扶不着，只好往另一头坐。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "帮我吃点。吃不了捎给浅浅，我关不上了。"
+    },
+    {
+      "who": "撑着",
+      "text": "别说是剩的，说是我多做了。我多做了是常事，你去打听。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下这盆",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shengfan",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "撑着"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "一天。隔了夜就不是剩饭了，是糊。"
+      },
+      "later": []
+    },
+    {
+      "text": "先吃一块再走",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "吃了？还是一点没沉。你这样的，吃了也白吃。"
+      },
+      "later": []
+    },
+    {
+      "text": "端去板缝倒了",
+      "need": [],
+      "now": [
+        {
+          "flag": "漏网.吃剩饭"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "盆一倒，板缝底下有人接住了。"
+      },
+      "later": [
+        {
+          "after": "meet:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "撑着家的剩饭，到我这儿是我捡的。三天的伙食。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "撑着口沿上又搁着一盆，往外歪着。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

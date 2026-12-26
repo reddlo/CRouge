@@ -1,0 +1,107 @@
+{
+  "id": "fengkou_box_watch",
+  "title": "跟着看",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "当中",
+  "cast": [
+    "封口"
+  ],
+  "when": {
+    "day": [
+      1,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "fengkou_layers": [
+        "<",
+        6
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "当中多了一只带提手的空匣子，不卖东西，站着。谁过板它都跟着看，看你看得久一点。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "封口",
+      "text": "一切照旧。"
+    },
+    {
+      "who": "封口",
+      "text": "当中那只匣子，与本户无关。请勿问它从哪儿来。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "去那只匣子跟前站着",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.站过匣子跟前"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它没动。它的提手和你的弯法不一样。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿一件一格的放进去",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$small"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它往下坐了一点。头一回，有东西在它里头过夜。"
+      },
+      "later": []
+    },
+    {
+      "text": "站上封口那块板",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "没动。牌子上的字比上一局小了一号。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "那只匣子还在当中站着，跟着你看。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "handles_off"
+  ]
+}
