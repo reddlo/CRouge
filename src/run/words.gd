@@ -33,7 +33,7 @@ static func stall_open(s: Dictionary, who: String) -> String:
 		if b.get("when") is Dictionary and not _read(s, str(b["text"])):
 			var seen := _when(s, b["when"])
 			if seen != "":
-				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s))
+				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷")
 				return _mark(s, fill_text(t))
 	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", [])
 	for o in arr:
@@ -115,7 +115,7 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
 		"flaw_nick":
 			var nick := _flaw_nick(s)
-			return nick if nick != "毛病" else null
+			return nick if nick != "" else null
 		"foe":
 			var tn: Dictionary = s.get("tonight", {})
 			return str(tn["name"]) if str(tn.get("name", "")) != "" else null
@@ -295,5 +295,5 @@ static func _flaw_nick(s: Dictionary) -> String:
 		if n > 0 and not bool(h.get("flaw_off", false)):
 			for f in table:
 				if int(f["n"]) == n:
-					return str(f.get("nick", f.get("name", "毛病")))
-	return "毛病"
+					return str(f.get("nick", f.get("name", "")))
+	return ""
