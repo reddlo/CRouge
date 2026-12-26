@@ -137,8 +137,8 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 	match str(nxt["do"]):
 		"quest_in":
-			var opts := RunVerbs.empty_bellies(s) + RunVerbs.hook_slots(s)
 			var q := RunQuests.by_n(int(nxt["quest"]))
+			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
 			s["now"] = {"kind": "pick", "ask": "挑一件肚空着的，塞进%s" % q.get("name", "托付"), "pick_kind": "item",
 				"options": opts, "skip": true, "then": nxt, "after": rest}

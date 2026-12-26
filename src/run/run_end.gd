@@ -20,8 +20,8 @@ static func enter(s: Dictionary, w: int) -> void:
 static func _dead_quests(s: Dictionary) -> int:
 	var n := 0
 	for h in s["shelf"]:
-		if bool(h.get("quest_dead", false)):
-			n += 2 if bool(h.get("quest_double", false)) else 1
+		if bool(h.get("quest_dead", false)) or int(h.get("expired", 0)) > 0:
+			n += (2 if bool(h.get("quest_double", false)) else 1) * maxi(1, int(h.get("expired", 0)))
 	return n
 
 

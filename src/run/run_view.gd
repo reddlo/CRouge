@@ -117,6 +117,9 @@ static func bag(s: Dictionary) -> Dictionary:
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 	var c := RunCards.card(h, {"twin": RunShelf.twin_of(s, h) != 0 and RunRules.unlocked(s, "merge")})
 	c["bench"] = bool(h.get("bench", false))
+	for r in s.get("quests", []):
+		if int(r["uid"]) == int(h["uid"]) and int(r["due"]) > 0:
+			c["belly"]["left"] = int(r["due"]) - int(s["day"])
 	c["dead"] = bool(h.get("quest_dead", false))
 	return c
 
@@ -233,7 +236,9 @@ static func _result(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var sum: Dictionary = now["sum"]
 	var gain := {}
-	if str(now["kind"]) == "wild" and int(sum["winner"]) == 0:
+	if now.get("orig") != null:
+		gain = {}  # 重压不算数，什么也不给
+	elif str(now["kind"]) == "wild" and int(sum["winner"]) == 0:
 		gain = {"money": int(now["money"]), "items": [RunCards.card(now["loot"])]}
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
