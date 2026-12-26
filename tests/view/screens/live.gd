@@ -326,12 +326,18 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 	if id.begins_with("answer"):
 		await create_timer(0.6).timeout   # 14 第 7 条：选项刚出来半秒内不接点击
 		await render()
+	if phase == "shop" and id == "buy":
+		await create_timer(0.65).timeout   # 17：买下以后同一位置 0.6 秒内不接第二下
+		await render()
 	if id.is_empty() or not await operate(id):
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))
 		failed += 1
 		return {}
 	if phase == "map" and commands.is_empty():
 		await operate("go")   # 16：点卡片只是选中，「前往」才去
+	if phase == "shop" and commands.is_empty() and id.begins_with("good"):
+		await create_timer(0.65).timeout   # 换屏后 0.4 秒内主按钮不接点击
+		await operate("buy")   # 17：头一次进店先点一件，再点「购买」
 	if phase == "plank" and commands.is_empty():
 		if not await operate(page.main_id):
 			failed += 1
@@ -383,6 +389,11 @@ func destination(data: Dictionary, seed_value: int) -> String:
 					return "path%d" % i
 			return "path%d" % ((seed_value+int(data.top.day))%data.body.options.size())
 		"shop":
+			if visits <= 2 and int(page.get("selected")) < 0:
+				for i: int in data.body.goods.size():   # 17：头一次进店不默认选中，先点一件买得起的
+					if not data.body.goods[i].sold and page.zone("good%d" % i).get("why","") == "":
+						return "good%d" % i
+				return "leave"
 			if visits <= 2 and page.zone("buy").get("why","") == "":
 				return "buy"
 			return "leave"

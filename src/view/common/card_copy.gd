@@ -84,7 +84,7 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 	var content := ""
 	if belly is Dictionary and str(belly.get("kind","空")) not in ["","空","空着"]:
 		content = describe(belly)
-		if not belly.get("text"):
+		if not belly.get("text") and str(belly.kind) not in ["套","攒"]:   # 旧的单字（套、攒）不上卡
 			content = (str(belly.kind)+"  "+content).strip_edges()
 		if int(belly.get("left",-1)) >= 0:
 			content += "  还剩 %d 晚" % int(belly.left)
@@ -94,9 +94,9 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		content = str(data.belly_lock)
 	if stored > 0:
 		if belly is Dictionary and belly.get("kind")=="攒":
-			content = "攒了 %d，倒出来时一起落" % stored
+			content = "存了 %d 重，放出来时一起放下" % stored
 		else:
-			content += ("，" if content else "")+"攒了 %d" % stored
+			content += ("，" if content else "")+"存了 %d 重" % stored
 	var dents := PackedStringArray()
 	for entry: Variant in data.get("dents",[]):
 		var name := describe(entry)

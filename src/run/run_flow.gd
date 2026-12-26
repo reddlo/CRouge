@@ -8,7 +8,7 @@ const CAN := {
 	"handle": ["choose", "pick"],
 	"map": ["go"] + ORGANIZE,
 	"shop": ["buy", "reroll", "leave", "scrap", "unflaw"] + ORGANIZE,
-	"event": ["choose", "next"],
+	"event": ["choose", "next"] + ORGANIZE,   # 事件里也能打开架子照常整理（17 第三节 2）
 	"pick": ["pick", "leave"],
 	"plank": ["lay", "leave"],
 	"wild": ["fight", "leave"] + ORGANIZE,

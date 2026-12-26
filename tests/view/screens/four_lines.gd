@@ -148,6 +148,11 @@ func _peek(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 				texts.append(entry.text)
 			p += 1
 		var joined := "".join(texts).replace(" ","").replace("　","")
+		# 17：窄说明栏里现在／之后只列变了的句子；这里两边一样，应写「效果不变」
+		if pair.size() == 2 and area.size.x < 900:
+			if not joined.contains("效果不变"):
+				_fail(card,"说明栏2","两边一样却没写效果不变")
+			continue
 		for row: String in Copy.rows(card):
 			if not joined.contains(row.replace(" ","").replace("　","").left(16)):
 				_fail(card,"说明栏%d" % pair.size(),"缺一行：%s" % row)

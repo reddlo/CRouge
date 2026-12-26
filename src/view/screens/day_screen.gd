@@ -87,25 +87,27 @@ func money_hint(r: Rect2) -> void:
 	words(r.grow(-2),line,24,PLUM,false,0)
 
 func full_panel() -> bool:
-	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace"]
+	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace","tonight"]
 
 func paint_shelf() -> void:
 	rack.paint(self,can("sell"))
 	if pending != "" and pair.size() == 2 and held.is_empty():
 		pending_buttons()
 
+## 整理架子（事件里点「看架子」、路口拿起一件时）：跟商店、战前一样分区——左边场景区写怎么整理，
+## 右边说明栏是统一的物品卡，下面是我的区；按钮由各页自己放在右下（拿着物品时换成出售、放回去）。
 func organize() -> void:
 	header()
-	words(Rect2(59,112,830,110),"整理架子",57,INK,true)
-	money_hint(Rect2(1206,128,650,75))
-	var card: Dictionary = held.get("card",zone(focus_id).get("card",{}))
-	if card.is_empty() and not rack.owners.is_empty():
-		card = rack.owners[0]
-	if not card.is_empty():
-		var tip: String = "亮起来的地方\n能挂这件" if not held.is_empty() else "拿起一件\n再点挂的位置"
-		words(Rect2(1300,200,600,180),tip,34,PLUM,false,1,2)   # 右下让给「出售」「放回去」
-	else:
-		words(Rect2(215,266,1490,117),"架子还是空的。",43,PLUM,false,1)
+	side_panel()
+	mine_edge()
+	words(Rect2(24,96,1232,80),"整理架子",52,INK,true)
+	var tip: String = "点一件拿起来，再点要挂的位置；拖过去也行。\n停在一件上，右边看它的说明。"
+	if not held.is_empty():
+		tip = "亮起来的地方能挂这件。点它或者拖过去；点右边「放回去」就不动。"
+	elif rack.owners.is_empty():
+		tip = "架子还是空的。"
+	words(Rect2(24,190,1232,150),tip,32,PLUM,false,0,3)
+	money_hint(L.MONEY)
 	paint_shelf()
 
 func _gui_input(event: InputEvent) -> void:
@@ -252,7 +254,14 @@ func pending_buttons() -> void:
 	var why: String = "" if answer.get("ok",true) else str(answer.get("error",""))
 	if not answer.is_empty():
 		changes.select(answer,Live.recipient(answer,pair[0],pair[1]) if pending == "merge" else pair[1],action)
-	primary_button(pending,"合成升级" if pending == "merge" else "放进去",action,why)
+	var label: String = "合成升级" if pending == "merge" else "放进去"
+	if why == "":
+		primary_button(pending,label,action)
+	else:
+		# 17：做不成时按钮只写「合成升级」，原因写在右侧卡的最下面（按钮上方），不往按钮里塞长句
+		slab(L.PRIMARY,PLUM,-3)
+		words(L.PRIMARY.grow(-7),label,40,PAPER,true,1)
+		target(pending,L.PRIMARY,action,why)
 	var row: Array = []
 	if can("move") and int(pair[1].cell) > 0:
 		row.append(["exchange","互换位置"])
@@ -268,6 +277,9 @@ func pending_buttons() -> void:
 			note += "：会丢掉身上的配件、强化或里面的物品"
 	if not answer.get("drops",[]).is_empty():
 		note += "，换下"+"、".join(answer.drops)
+	# 17：路口的去处卡一直伸到我的区上沿，这一行会盖住卡上的「需要」；路口上不写（右侧卡已经写了是哪件放进哪件）
+	if view.phase == "map":
+		return
 	clear_area(L.MONEY.grow(2),PAPER)
 	words(L.MONEY.grow_individual(-12,0,-12,0),note,26,INK,false,0)
 
@@ -278,23 +290,32 @@ func paint_overlay() -> void:
 		_:
 			super.paint_overlay()
 
+## 17：「看今晚的对手」不再整屏弹窗，照战前页的分区画：左边场景区是对手、它的招和整排架子，
+## 右边说明栏停在对方物品上看卡，主按钮回到本页；下面照旧是我的区。
 func preview(foe: Dictionary) -> void:
-	slab(Rect2(168,116,1590,906),PAPER,-9)
+	header()
+	side_panel()
 	var name_text: String = str(foe.get("name",""))
 	if name_text != "":
-		standing(str(foe.get("who",name_text)),1517,372,165,mood(foe))
-	words(Rect2(240,225,1121,96),"今晚  "+with_role(name_text),56,INK,true)
-	var trick: String = foe.get("trick","")
-	var desc: String = str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint",""))
-	words(Rect2(240,321,1137,98),trick if trick != "" else desc,32,PLUM,false,0,3)
+		standing(str(foe.get("who",name_text)),149,293,180,mood(foe))
+	name_with_role(Rect2(272,96,990,70),name_text if name_text != "" else "今晚的对手还没露面",42,INK)
+	var trick: String = str(foe.get("trick",""))
+	var hint: String = str(foe.get("hint",""))
+	if hint.length() == 1:
+		hint = "常用%s类的物品。" % Copy.family_name(hint)
+	var desc: String = ("它的招："+trick) if trick != "" else (str(foe.get("line","")) if str(foe.get("line","")) != "" else hint)
+	words(Rect2(276,166,986,124),desc,32 if trick != "" else 28,INK if trick != "" else PLUM,trick != "",0,3)
 	var cards: Variant = foe.get("shelf",[])
 	if cards is Dictionary:
 		cards = cards.get("items",[])
 	if cards.is_empty():
-		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
+		words(Rect2(16,380,1248,120),"它的架子还看不清。",40,PLUM,true,1)
 	else:
-		row(Live.row(cards,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(322,423,1276,242))
-	button("back",Rect2(774,911,371,88),"回去",{},true)
+		row(Live.row(cards,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(16,330,1248,300))
+	var r: Rect2 = L.READ
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"把鼠标放到对方的物品上看说明",28,INK,true)
+	primary_button("back","回到"+{"map":"路口","shop":"商店","wild":"这里"}.get(str(view.phase),"这一页"),{})
+	paint_shelf()
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	beam(Rect2(area.position,Vector2(area.size.x,22)))
@@ -363,9 +384,9 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 ## 读条只占各页划出的空地。货价、按钮、两方架子的热区从不被它代替。
 func reading_area() -> Rect2:
 	if overlay == "tonight":
-		return Rect2(210,679,1500,213)
+		return side_read_rect()
 	if overlay == "shelf" or (view.phase == "map" and not held.is_empty()):
-		return Rect2(41,310,1219,369)   # 右侧让给「出售」「放回去」
+		return side_read_rect()
 	if overlay != "":
 		return Rect2()
 	match view.phase:

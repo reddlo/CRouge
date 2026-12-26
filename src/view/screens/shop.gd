@@ -126,7 +126,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
 	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
-	if can("merge") and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
+	if can("merge") and not g.sold and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
 		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
 		draw_rect(tag_twin,GREEN)
 		words(tag_twin,"能合成升级",24,PAPER,true,1)
@@ -169,6 +169,8 @@ func actions() -> void:
 			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
 	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
+		if changes.query.is_valid() and not g.sold:
+			changes.request({"do":"buy","i":selected})   # 点选了一件就先算好买下会怎样，右侧卡和主按钮用同一份
 		reason = buy_reason(g,selected)
 		buyable = reason == ""
 		buy_label = "购买 %s  %d 金币" % [g.card.name,g.price]
@@ -207,7 +209,22 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 		return {}
 	return super.hover_action(z,card)
 
+var _buy_locked: bool = false
+var _buy_token: int = 0
+const BUY_LOCK := 0.6
+
 func trigger(id: String) -> void:
+	# 17：买下以后同一位置 0.6 秒内不接第二下（连点会把下一件也买了）。按场景树的计时，跟换屏那 0.4 秒一样。
+	if id == "buy" and overlay == "" and held.is_empty():
+		if _buy_locked:
+			return
+		if zone("buy").get("why","") == "" and is_inside_tree():
+			_buy_locked = true
+			_buy_token += 1
+			var token: int = _buy_token
+			get_tree().create_timer(BUY_LOCK).timeout.connect(func() -> void:
+				if token == _buy_token:
+					_buy_locked = false)
 	# 货架点一次只看，真正买入只认价签旁的买键，或从货架拖到落点。
 	if overlay == "" and held.is_empty() and id.begins_with("good"):
 		var z: Dictionary = zone(id)
@@ -224,6 +241,12 @@ func trigger(id: String) -> void:
 	super.trigger(id)
 
 func click(down: bool) -> void:
+	# 买不了的货（钱不够、没空格）点一下也算选中：右侧看它的卡，「购买」灰着写原因
+	if down and overlay == "" and held.is_empty():
+		var z: Dictionary = hit(pointer)
+		if z.get("id","").begins_with("good") and z.get("why","") != "":
+			selected = int(z.action.i)
+			inspected = selected
 	var finish_drag: bool = not down and dragged and overlay == ""
 	super.click(down)
 	# 拖到无效格也要收手，下一次点击直接作用于按钮。
@@ -244,9 +267,9 @@ func key(code: Key) -> bool:
 		return true
 	return super.key(code)
 
-func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1 and selected >= 0:
-		selected = int(z.action.i)
+## 17：鼠标停在别的货上只临时看它的卡，「购买」还是点选的那件。
+func hover(_z: Dictionary) -> void:
+	pass
 
 func take(z: Dictionary) -> void:
 	if z.id.begins_with("good"):

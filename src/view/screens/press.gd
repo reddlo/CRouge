@@ -66,6 +66,25 @@ func beam(rect: Rect2, tilt: float = 0, color: Color = INK) -> void:
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 
+const UNITS := "重秒桶格级次件倍晚天块枚%"
+var _loose: bool = false   # 行数实在不够时放开「数字和单位不拆开」，宁可拆开也不出框
+## 行尾有几个字要跟下一个字 c 一起挪到下一行：c 是数字、小数点或单位，行尾是数字（中间可隔一个空格）。
+static func _number_tail(row: String, c: String) -> int:
+	if not (c.is_valid_int() or c == "." or UNITS.contains(c)):
+		return 0
+	var i: int = row.length()
+	if i > 0 and row[i-1] == " " and UNITS.contains(c):
+		i -= 1
+	var digits: int = 0
+	while i > 0 and (row[i-1].is_valid_int() or row[i-1] == "."):
+		i -= 1
+		digits += 1
+	if digits == 0:
+		return 0
+	if i > 0 and row[i-1] in ["+","-"]:
+		i -= 1
+	return row.length()-i
+
 func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringArray:
 	var result := PackedStringArray()
 	for line: String in msg.split("\n"):
@@ -82,6 +101,11 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 					keep = 1
 					while keep < row.length() and close.contains(row.substr(row.length()-keep,1)):
 						keep += 1
+					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
+						keep = 0
+				# 17：数字和单位不拆开（「33／5 重」「1.5／秒」）：断在数字前面
+				if keep == 0 and not _loose:
+					keep = _number_tail(row,c)
 					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
 						keep = 0
 				result.append(row.left(row.length()-keep))
@@ -103,6 +127,10 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		if px <= minimum or (rows.size() <= lines and rows.size()*px*1.17 <= box.size.y and width(face,rows[0],px) <= box.size.x):
 			break
 		px -= 1
+	if lines > 1 and rows.size() > lines:
+		_loose = true
+		rows = wrap_text(face,msg,px,box.size.x)
+		_loose = false
 	var advance: float = px * 1.17
 	var y: float = box.get_center().y - (rows.size()-1) * advance / 2.0
 	for row: String in rows:
@@ -171,6 +199,20 @@ static func role_of(who: String) -> String:
 	return str(row.get("role","")) if row is Dictionary else ""
 
 ## 给玩家看的名字（data/story/roles.json 的 show，统筹 12-27）。外号（数据里的 who）不上任何画面；不在表里的原样。
+## 地名、店名照剧情线的表（data/story/opening.json 的 names）：「当中」写「中街」，店名「{who}开的店」。
+static var _names: Dictionary = {}
+static func _name_table() -> Dictionary:
+	if _names.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/opening.json"))
+		_names = data.get("names",{}) if data is Dictionary and data.get("names") is Dictionary else {"_":true}
+	return _names
+
+static func place_show(place: String) -> String:
+	return str(_name_table().get("place",{}).get(place,place))
+
+static func shop_title(show: String) -> String:
+	return str(_name_table().get("shop","{who}的商店")).replace("{who}",show)
+
 static func show_of(who: String) -> String:
 	var row: Variant = _person(who)
 	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who

@@ -363,12 +363,29 @@ static func engine_says(node: Variant) -> void:
 		for v: Variant in node:
 			engine_says(v)
 	elif node is Dictionary:
-		if node.has("id") and node.has("tier") and node.has("lines") and not node.has("says") \
+		if node.has("id") and node.has("tier") and node.has("lines") and not (node.get("says") is Array and not node.says.is_empty()) \
 				and not RunData.item(str(node.id)).is_empty():
 			var said: Dictionary = RunCards.phrase_card({"id":str(node.id),"tier":int(node.tier)})
 			node.says = said.get("says",[])
+			node.name = str(RunData.item(str(node.id)).get("name",node.get("name","")))
+			if node.get("star") is Dictionary:
+				var sl: Dictionary = PhraseStar.star_line(str(node.id),int(node.tier))
+				if str(sl.get("text","")) != "":
+					node.star.text = str(sl.text)
 		for v: Variant in node.values():
 			engine_says(v)
+
+## 架上的实算行（live）只带旧的 lines，界面会拿它盖掉卡上的 says；照同一件的 says 补上。
+static func live_says(shelf: Variant) -> void:
+	if not shelf is Dictionary or not shelf.get("live") is Array:
+		return
+	for row: Variant in shelf.live:
+		if not row is Dictionary or row.has("says"):
+			continue
+		var items: Variant = shelf.get("items",shelf.get("shelf",[]))   # 对手（foe）的物品在 shelf 里
+		for c: Variant in (items if items is Array else []):
+			if c is Dictionary and str(c.get("id","")) == str(row.get("id","")) and int(c.get("cell",-1)) == int(row.get("cell",-2)):
+				row.says = c.get("says",[])
 
 static func fixture(name: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
@@ -378,8 +395,13 @@ static func fixture(name: String) -> Dictionary:
 		view.top.erase("morning")
 		view.top.erase("news")
 	engine_says(view)
+	live_says(view.get("shelf"))
+	if view.get("body") is Dictionary:
+		live_says(view.body.get("foe"))
 	if view.get("phase") == "plank":
 		plank_words(view)
+	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("need_text"):
+		view.body.need_text = "今晚要比对方重 120 才能装水，水位上涨后会变少"   # 骨架 17 起给的那句，数是示意
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
@@ -416,6 +438,9 @@ static func variant(n: String) -> Dictionary:
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
+		"event-shelf":
+			# 事件里也能整理架子（17：骨架 event 的 can 带上整理那几样）
+			view.can = ["choose","move","arrange","bag","sell"]
 		"end-later":
 			# 架子最多九件，一排放得下；这里故意多给几件，看翻页。
 			for k: int in 5:

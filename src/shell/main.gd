@@ -307,7 +307,10 @@ func _settle_pending() -> void:
 
 
 func new_run() -> void:
-	var seed := int(args.get("seed", Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec()))
+	var seed := int(Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec())
+	if args.has("seed"):
+		# --seed 只定第一局；之后每局加上打完的局数，第二局不会跟第一局一模一样
+		seed = int(args["seed"]) + int(meta.get("runs", 0))
 	state = RunFlow.new_run(seed, "", 0, meta)
 	overlays.clear()
 	store.save_run(state)

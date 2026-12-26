@@ -45,10 +45,19 @@ func paint() -> void:
 		for i: int in 2:
 			row_button(i,2,row[i][0],row[i][1],row[i][2])
 		second_button(1,row[2][0],row[2][1],row[2][2])
+	water_need(not row.is_empty())
 	primary_button("fight","开始战斗",{"do":"fight"})
 	paint_shelf()
 	rack.plank_names = {}
 	frame_opposed(foe_cards)
+
+## 17：开始战斗上方写骨架给的一句「今晚要比对方重 N 才能装水，水位上涨以后会变少」（N 是当晚真数）。
+func water_need(has_row: bool) -> void:
+	var need: String = str(body.get("need_text",""))   # 骨架 cf9f3707 起给
+	if need == "":
+		return
+	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y
+	words(Rect2(1300,bottom-100,600,92),need,26,INK,true,0,3)
 
 func eighth_night() -> void:
 	header(false)
@@ -72,7 +81,7 @@ func eighth_night() -> void:
 		slab(Rect2(29,511+74*i,26,24),PLUM,4)
 		words(Rect2(70,494+74*i,625,72),body.warn[i],24,INK,false,0,2)
 	if held.is_empty():
-		button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
+		button("fight",Rect2(31,659,649,86),"开始战斗",{"do":"fight"},true,"",54)
 	paint_shelf()
 
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。

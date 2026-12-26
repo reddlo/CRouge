@@ -13,7 +13,7 @@ static func example(id: String) -> Dictionary:
 		"buy","move","star","nest":
 			s = Real.stall("")
 			if id == "buy":
-				return scenario(s,["@good0"],"buy",{"do":"buy","i":0})
+				return scenario(s,["good0"],"buy",{"do":"buy","i":0})   # 17：点一件才选中，停上去不算
 			if id == "move":
 				return scenario(s,["own1","@cell5"],"cell5",{"do":"move","uid":1,"cell":5})
 			return buy_second(s,id)
@@ -149,7 +149,7 @@ static func reached(s: Dictionary, id: String) -> Dictionary:
 			var action := {"do":"buy","i":i}
 			var test: Dictionary = RunFlow.act(s,action)
 			if not test.ok and test.error.contains("空格"):
-				return scenario(s,["@good%d" % i],"buy",action)
+				return scenario(s,["good%d" % i],"buy",action)
 	if id == "lay" and s.phase == "plank":
 		for i: int in s.now.options.size():
 			for seg: int in [2,1,3]:

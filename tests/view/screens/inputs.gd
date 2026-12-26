@@ -114,7 +114,8 @@ func journey() -> void:
 	await route("handle",["handle5"],{})
 	# 16 改版后：点卡片是选中，再点一次（或点「前往」）才去。
 	await route("map",["tonight","back","path1"],{})
-	await route("map",["tonight","back","path1","path1"],{"do":"go","i":1})
+	# 17：再点一次选中的卡不进去，只认「前往」（鼠标双击另测，见 playtest4.gd）
+	await route("map",["tonight","back","path1","go"],{"do":"go","i":1})
 	await route("map",["path2","go"],{"do":"go","i":2})
 	await route("shop",["good0","buy"],{"do":"buy","i":0})
 	await route("shop",["good0","leave"],{"do":"leave"})
@@ -218,7 +219,7 @@ func exchanges() -> void:
 	await route("bond",["bond","back","next"],{"do":"next"})
 	await route("dent-pick",["pick1"],{"do":"pick","i":1})
 	await route("dent-pick",["pick3"],{"do":"pick","i":3})
-	await route("quest-more",["quests","quest_next","quest_prev","back","path0"],{"do":"go","i":0})
+	await route("quest-more",["quests","quest_next","quest_prev","back","path0","go"],{"do":"go","i":0})
 	await route("flaw",["service","unflaw","accept"],{"do":"unflaw","uid":12})
 
 func services() -> void:

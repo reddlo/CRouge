@@ -402,7 +402,7 @@ func paint_overlay() -> void:
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
 	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
-	var keys: Array[String] = ["送给谁","期限","在里面","交了留"]
+	var keys: Array[String] = ["送给谁","期限","在里面","送到后得到"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
@@ -704,6 +704,8 @@ func activate(z: Dictionary) -> void:
 			news_index += 1
 		else:
 			send({"do":"news_read"})
+	elif overlay == "terms" and book.press(z.id):
+		focus_id = "word_"+book.current
 	elif z.id == "quests":
 		open_panel("quests")
 	elif z.id in ["quest_prev","quest_next"]:
@@ -794,7 +796,7 @@ func click(down: bool) -> void:
 	elif not start.is_empty() and start.id == z.get("id",""):
 		if not (_guarded and _is_primary(start.id)):
 			trigger(start.id)
-	elif z.is_empty() and (overlay != "" or not held.is_empty()):
+	elif z.is_empty() and ((overlay != "" and overlay != "terms") or not held.is_empty()):   # 名词解释整页，点空白不关
 		back()
 	queue_redraw()
 
@@ -805,8 +807,8 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
-	if overlay == "terms" and code in [KEY_PAGEUP,KEY_PAGEDOWN]:
-		focus_id = book.step(-1 if code == KEY_PAGEUP else 1)
+	if overlay == "terms" and book.key(code):   # 名词解释：上下换一条、左右翻页，不在这一屏的热区里打转
+		focus_id = "word_"+book.current
 		queue_redraw()
 		return true
 	if code == KEY_H and overlay in ["","terms"] and held.is_empty():
