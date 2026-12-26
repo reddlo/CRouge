@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="dents" data-object="shu" data-name="熟">
+<g transform="translate(4.46875 16.4766) rotate(0) scale(1.8125)" >
+<g transform="translate(23 62) rotate(-9) scale(0.48)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="evenodd" d="M19 1L80 2L82 26L71 29L74 42L97 62L94 88L75 98L23 97L4 87L5 61L28 38L30 27L19 24Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M31 12L68 12L67 18L58 20L61 49L81 67L79 82L22 82L19 66L41 45L42 17L31 17Z" />
+</g>
+</g>
+<g transform="translate(77 62) rotate(9) scale(0.48)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="evenodd" d="M19 1L80 2L82 26L71 29L74 42L97 62L94 88L75 98L23 97L4 87L5 61L28 38L30 27L19 24Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M31 12L68 12L67 18L58 20L61 49L81 67L79 82L22 82L19 66L41 45L42 17L31 17Z" />
+</g>
+</g>
+<path fill="#181926" fill-rule="evenodd" d="M9 25Q8 1 32 2L50 14L69 1Q95 2 90 27L77 33L62 24L48 33L30 21L16 34ZM21 15L27 11L37 16L23 21ZM65 15L76 9L82 17L76 22Z" />
+</g>
+</svg>

@@ -1,0 +1,156 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "order": [
+    "jian",
+    "daiqi",
+    "yan",
+    "furuan",
+    "gai",
+    "gezhe",
+    "daoliu",
+    "tiezhe",
+    "qiangsheng",
+    "busuan",
+    "ji",
+    "zhanzhu",
+    "she",
+    "daixiao",
+    "kongxiang",
+    "zhaozhe",
+    "xiaosheng",
+    "tiantou",
+    "men",
+    "aishu",
+    "duban",
+    "shu",
+    "rang",
+    "nian"
+  ],
+  "names": {
+    "尖": "jian",
+    "带气": "daiqi",
+    "沿": "yan",
+    "服软": "furuan",
+    "滑": "gai",
+    "隔着": "gezhe",
+    "倒流": "daoliu",
+    "贴着": "tiezhe",
+    "抢声": "qiangsheng",
+    "不算": "busuan",
+    "急": "ji",
+    "站住": "zhanzhu",
+    "赊": "she",
+    "带小": "daixiao",
+    "空响": "kongxiang",
+    "照着": "zhaozhe",
+    "小声": "xiaosheng",
+    "添头": "tiantou",
+    "闷": "men",
+    "挨数": "aishu",
+    "熬过": "duban",
+    "熟": "shu",
+    "让": "rang",
+    "念": "nian"
+  },
+  "items": {
+    "jian": {
+      "name": "尖",
+      "file": "jian.png"
+    },
+    "daiqi": {
+      "name": "带气",
+      "file": "daiqi.png"
+    },
+    "yan": {
+      "name": "沿",
+      "file": "yan.png"
+    },
+    "furuan": {
+      "name": "服软",
+      "file": "furuan.png"
+    },
+    "gai": {
+      "name": "滑",
+      "file": "gai.png"
+    },
+    "gezhe": {
+      "name": "隔着",
+      "file": "gezhe.png"
+    },
+    "daoliu": {
+      "name": "倒流",
+      "file": "daoliu.png"
+    },
+    "tiezhe": {
+      "name": "贴着",
+      "file": "tiezhe.png"
+    },
+    "qiangsheng": {
+      "name": "抢声",
+      "file": "qiangsheng.png"
+    },
+    "busuan": {
+      "name": "不算",
+      "file": "busuan.png"
+    },
+    "ji": {
+      "name": "急",
+      "file": "ji.png"
+    },
+    "zhanzhu": {
+      "name": "站住",
+      "file": "zhanzhu.png"
+    },
+    "she": {
+      "name": "赊",
+      "file": "she.png"
+    },
+    "daixiao": {
+      "name": "带小",
+      "file": "daixiao.png"
+    },
+    "kongxiang": {
+      "name": "空响",
+      "file": "kongxiang.png"
+    },
+    "zhaozhe": {
+      "name": "照着",
+      "file": "zhaozhe.png"
+    },
+    "xiaosheng": {
+      "name": "小声",
+      "file": "xiaosheng.png"
+    },
+    "tiantou": {
+      "name": "添头",
+      "file": "tiantou.png"
+    },
+    "men": {
+      "name": "闷",
+      "file": "men.png"
+    },
+    "aishu": {
+      "name": "挨数",
+      "file": "aishu.png"
+    },
+    "duban": {
+      "name": "熬过",
+      "file": "duban.png"
+    },
+    "shu": {
+      "name": "熟",
+      "file": "shu.png"
+    },
+    "rang": {
+      "name": "让",
+      "file": "rang.png"
+    },
+    "nian": {
+      "name": "念",
+      "file": "nian.png"
+    }
+  }
+}
