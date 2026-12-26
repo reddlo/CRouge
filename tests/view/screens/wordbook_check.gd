@@ -49,7 +49,7 @@ func _check(sample: String, entry: String, big: bool) -> int:
 				if rows[a].box != rows[b].box and rows[a].rect.grow(-1).intersects(rows[b].rect.grow(-1)):
 					print(sample," 压字 ",rows[a].text," / ",rows[b].text)
 					bad += 1
-		page.key(KEY_PAGEDOWN)
+		page.key(KEY_DOWN)   # 17：上下键一条一条走，PageDown 改成翻一页
 	for key: String in terms:
 		if not seen.has(key):
 			print(sample," 翻不到 ",key)

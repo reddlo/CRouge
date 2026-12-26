@@ -88,7 +88,7 @@ static func can(s: Dictionary) -> Array:
 	var now: Dictionary = s.get("now", {})
 	match str(s["phase"]):
 		"event":
-			out = ["next"] if bool(now.get("chosen", false)) else ["choose"]
+			out = (["next"] if bool(now.get("chosen", false)) else ["choose"]) + RunFlow.ORGANIZE
 		"pick":
 			if not bool(now.get("skip", false)):
 				out.erase("leave")

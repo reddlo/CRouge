@@ -191,7 +191,12 @@ func segments(s: Screen, carry: Dictionary) -> void:
 		if plank_names.has(j+1):
 			var full: String = label+" · "+"、".join(plank_names[j+1])
 			# 放不下就只写几块木板，名字在说明栏里看
-			label = full if s.width(s._body,full,30 if s.large else 26) <= r.size.x-8 else label+" · %d 块木板" % plank_names[j+1].size()
+			# 再放不下（这一段窄）就只写「×3 · 木板」，最窄只写段名，不顶出右边（17）
+			var px: int = 30 if s.large else 26
+			for option: String in [full,label+" · %d 块木板" % plank_names[j+1].size(),label+" · 木板",label]:
+				label = option
+				if s.width(s._body,option,px) <= r.size.x-8:
+					break
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))

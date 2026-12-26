@@ -126,7 +126,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
 	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
-	if can("merge") and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
+	if can("merge") and not g.sold and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
 		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
 		draw_rect(tag_twin,GREEN)
 		words(tag_twin,"能合成升级",24,PAPER,true,1)
@@ -207,7 +207,16 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 		return {}
 	return super.hover_action(z,card)
 
+var _buy_lock_until: int = 0
+const BUY_LOCK_MS := 600
+
 func trigger(id: String) -> void:
+	# 17：买下以后同一位置 0.6 秒内不接第二下（连点会把下一件也买了）
+	if id == "buy" and overlay == "" and held.is_empty():
+		if Time.get_ticks_msec() < _buy_lock_until:
+			return
+		if zone("buy").get("why","") == "":
+			_buy_lock_until = Time.get_ticks_msec()+BUY_LOCK_MS
 	# 货架点一次只看，真正买入只认价签旁的买键，或从货架拖到落点。
 	if overlay == "" and held.is_empty() and id.begins_with("good"):
 		var z: Dictionary = zone(id)
@@ -244,9 +253,9 @@ func key(code: Key) -> bool:
 		return true
 	return super.key(code)
 
-func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1 and selected >= 0:
-		selected = int(z.action.i)
+## 17：鼠标停在别的货上只临时看它的卡，「购买」还是点选的那件。
+func hover(_z: Dictionary) -> void:
+	pass
 
 func take(z: Dictionary) -> void:
 	if z.id.begins_with("good"):

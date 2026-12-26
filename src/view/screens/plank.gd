@@ -309,3 +309,9 @@ func reading_area() -> Rect2:
 func arm(seg: int) -> int:
 	var arms: Array = top.get("arms",[1,2,3])
 	return int(arms[seg-1]) if arms.size() >= seg else seg
+
+## 17：铺木板这一步不能挪物品（骨架 can 里只有 lay、leave）。按住架子上的物品想拖去合成时，当场说一句，不再没反应。
+func click(down: bool) -> void:
+	if down and held.is_empty() and overlay == "" and hit(pointer).get("id","").begins_with("own") and not can("move"):
+		show_error("铺木板这一步不能挪物品，铺完再整理架子")
+	super.click(down)

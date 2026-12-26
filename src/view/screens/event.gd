@@ -331,6 +331,6 @@ func paint_overlay() -> void:
 	if overlay == "shelf":
 		organize()
 		if held.is_empty():
-			button("back",Rect2(1485,554,357,102),"接着听",{},true)
+			primary_button("back","接着听",{})
 	else:
 		super.paint_overlay()

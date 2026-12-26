@@ -62,7 +62,7 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 	# 特色还没出现的那天（两片、隔代第 1 天）直接写卖几件，件数读真数
 	var n := RunEconomy.shop_goods_count(state) + RunStalls.mod_v(state, who, "goods")
 	var line := str(tr.get("text", "")) if not tr.is_empty() else "卖 %d 件物品。" % maxi(1, n)
-	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": "%s的商店" % RunWords.who_show(who),
+	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": ("%s开的店" if RunWords.who_show(who) == "包裹" else "%s的商店") % RunWords.who_show(who),
 		"line": line, "reward": "买卖", "pay": {"keeper": who, "fam": fam}}
 
 
