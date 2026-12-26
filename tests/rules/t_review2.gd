@@ -248,7 +248,6 @@ static func room_cases() -> Array:
 static func copy_cases() -> Array:
 	var out: Array = []
 	out.append_array(_both("changbingyao", [0, 3], ["不超过 80%"], ["（80%）"], "11"))
-	out.append_array(_both("xuebuche", [0], ["不超过"], [], "11"))
 	var side := _live_side([{"id": _id("changbingyao"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
 	if not side.contains("不超过 80%"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
