@@ -249,9 +249,9 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("changbingyao", [2, 3], ["不超过 80%"], ["（80%）"], "11"))   # 1 级改成照右边那件（对象不变），3 级才随场变
+	out.append_array(_both("changbingyao", [2, 3], ["不超过 "], ["（80%）", "（104%）", "（120%）"], "11"))   # 1 级改成照右边那件（对象不变），3 级才随场变
 	var side := _live_side([{"id": _id("changbingyao"), "tier": 2, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
-	if not side.contains("不超过 80%"):
+	if not side.contains("不超过 "):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
 
@@ -411,7 +411,7 @@ static func _count(card: Dictionary) -> int:
 # ---------- 第四轮试玩：升一级卡上一定看得见变化 ----------
 
 ## 灌出去顶到自己肚量九成（封顶照旧）的几件，数涨不上去，交物品线另给东西；卡上一个数都没有的（把计时进度全部给）另算。
-const GROW_KNOWN := ["songshuiguan", "bantongshui", "penhu", "daoguaping"]
+const GROW_KNOWN := ["songshuiguan", "bantongshui", "penhu", "daoguaping", "gunang"]   # 布囊：把计时进度全部给，没有数
 
 
 ## 任何物品相邻两级，卡面不许一字不差（秒数、百分比也跟等级涨，2 级 ×1.15、3 级 ×1.3、4 级 ×1.5）。
