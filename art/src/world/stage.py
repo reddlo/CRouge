@@ -82,4 +82,4 @@ def info(scene):
                 quiet=[2 * n for n in scene.quiet],
                 markers={key: [2 * n for n in point] for key, point in scene.markers.items()},
                 sky_scale_y=[0.53, 1] if scene.late else [1, round(1 / 0.53, 5)],
-                water_dy=[0, 16] if scene.late else [-16, 0])
+                water_dy=[16, 0] if scene.late else [0, -16])
