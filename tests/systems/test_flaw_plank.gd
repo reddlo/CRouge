@@ -40,14 +40,19 @@ func test_flaw_blocks_swap(t) -> void:
 
 
 func test_lay_plank(t) -> void:
-	var r := S.lay_plank([], "kanban", 3)
+	var r := S.lay_plank([], "kanban", 2)
 	t.passed(r, "铺门槛板")
-	var r2 := S.lay_plank(r["planks"], "fanban", 3)
-	t.eq(r2["planks"].size(), 1, "一段一块，换掉")
-	t.eq(r2["events"][1]["id"], "kanban", "旧的撤下")
+	var r2 := S.lay_plank(r["planks"], "fanban", 2)
+	t.eq(r2["planks"].size(), 2, "一段能铺两块")
+	t.refused(S.lay_plank(r2["planks"], "dingban", 2), "挑一块换下来", "一段满了要换")
+	var r3 := S.lay_plank(r2["planks"], "dingban", 2, {}, "kanban")
+	t.eq(r3["removed"], "kanban", "换下来的退回")
+	t.passed(S.lay_plank(r3["planks"], "kanban", 3), "换下来的挪去别段")
+	t.refused(S.lay_plank(r["planks"], "kanban", 3), "已经铺着", "同一块不铺两次")
 	t.refused(S.lay_plank([], "pingban", 1), "只能铺在中段", "平板只铺中段")
 	t.passed(S.lay_plank([], "pingban", 2), "带 segs 的板材铺得上（JSON 小数比整数）")
 	t.refused(S.lay_plank([], "kanban", 4), "近段", "没有第四段")
+	t.refused(S.lay_plank([], "jinban", 3), "只能铺在", "往外推自家的板不许铺梢段")
 
 
 func test_unlock(t) -> void:

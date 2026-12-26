@@ -6,7 +6,7 @@ const D := preload("res://src/systems/sys_data.gd")
 
 const COUNTS := {"parts": 66, "planks": 84, "dents": 24, "quests": 48, "flaws": 14, "handles": 6}
 const FX_KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "first_act",
-	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes"]
+	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes", "belly_free", "reverse", "swap_shares"]
 const TAG_CHARS := "方圆软气沿尖盖嘴招容"
 const LANDS := ["here", "near", "mid", "tip", "spread", "heavy", "inward"]
 
@@ -121,7 +121,7 @@ static func _plank(row: Dictionary, data: Dictionary) -> Array:
 	var errs: Array = []
 	if str(row.get("text", "")) == "":
 		errs.append(where + "：缺给玩家看的话")
-	if row.get("abil", []).is_empty() and str(row.get("tags", "")) == "" and row.get("side", {}).is_empty():
+	if row.get("abil", []).is_empty() and str(row.get("tags", "")) == "" and row.get("side", {}).is_empty() and row.get("eng", {}).is_empty():
 		errs.append(where + "：什么规矩都没改")
 	for ab in row.get("abil", []):
 		errs += _mouth(where, ab, data)

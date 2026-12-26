@@ -226,7 +226,9 @@
   "ev_round": 140,
   "seg_tip": 100,
   "opp_heavier": 130,
-  "front_stuck": 160
+  "front_stuck": 160,
+  "water_full": 100,
+  "front_empty": 100
  },
  "ev_cond": [
   "ev_opp",

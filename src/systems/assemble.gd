@@ -41,6 +41,8 @@ static func side(shelf: Array, planks: Array, ctx: Dictionary, data: Dictionary 
 			mods[k] = maxi(int(mods.get(k, 0)), int(b["side"][k]))
 	var PL := preload("res://src/systems/planks.gd")
 	mods.merge(PL.side_mods(planks, db), true)
+	if ctx.get("opts", {}).has("arms"):
+		mods["arms"] = ctx["opts"]["arms"]
 	var out := {"items": items, "planks": PL.lay(planks, int(ctx.get("day", 1)), db), "mods": mods}
 	if not errors.is_empty():
 		out["errors"] = errors
@@ -63,8 +65,22 @@ static func build(hand: Dictionary, ctx: Dictionary, db: Dictionary) -> Dictiona
 		return {"error": err}
 	_quest(b, hand, ctx, db)
 	_dents(b, hand, ctx, db)
+	_handle(b, hand, ctx.get("opts", {}))
 	_finish(b, hand, base, tier, db)
 	return b
+
+
+## 弯法带来的规矩（handles.json 的 rule，骨架放进 ctx.opts）。
+static func _handle(b: Dictionary, hand: Dictionary, opts: Dictionary) -> void:
+	if opts.is_empty():
+		return
+	var empty := not (hand.get("inner", null) is Dictionary) and str(hand.get("quest", "")) == ""
+	if int(opts.get("nap_empty", 0)) > 0 and empty:
+		FX.apply(b, {"add_abil": [{"on": "start", "do": [{"a": "lid", "who": "self", "v": int(opts["nap_empty"])}]}]}, {})
+	if bool(opts.get("nail_all", false)):
+		b["bi"]["nailed"] = true
+	if bool(opts.get("nest_full", false)) and hand.get("inner", null) is Dictionary:
+		b["bi"]["inner_pct"] = 100
 
 
 ## ★档：到了那一档就换成另一套效果，校准系数相乘，标签并上。结果里不再有 star。
@@ -101,7 +117,7 @@ static func _parts(b: Dictionary, hand: Dictionary, db: Dictionary) -> String:
 	return ""
 
 
-## 托付：在肚里时的效果，加上「捎着会变沉」：每捎过一晚，肚子倍率 +quest_grow。
+## 托付：在肚里时的效果，加上「捎着会变沉」（quest_grow）。
 static func _quest(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Dictionary) -> void:
 	var qid := str(hand.get("quest", ""))
 	if qid == "":
@@ -110,15 +126,29 @@ static func _quest(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Diction
 	if q.is_empty():
 		return
 	var nights := quest_nights(hand, ctx)
-	var grow: int = int(ctx.get("quest_grow", D.rule(db, "quest_grow", 8)))
-	b["bi"]["belly"] = int(b["bi"].get("belly", 100)) + grow * nights
+	b["bi"]["belly"] = int(b["bi"].get("belly", 100)) + quest_grow(hand, nights, db)
 	var env := {"partner": D.item_def(str(ctx.get("past_item", "")), db)}
 	FX.apply(b, q.get("fx", {}), env)
 	b["bi"]["ctx"] = {"nights": nights}
 
 
-## 这件托付在肚里捎过几晚：今天 − 收下那天。
+## 变沉：按上架压过的晚数，第一晚 +5，第二晚再 +10，第三晚起再 +20（11 第 7 节）。
+## 过期长死以后退回 quest_stuck_belly − 100（108 就是 +8），效果留着。
+static func quest_grow(hand: Dictionary, nights: int, db: Dictionary) -> int:
+	if bool(hand.get("stuck", false)):
+		return int(D.rule(db, "quest_stuck_belly", 108)) - 100
+	var steps: Array = D.rule(db, "quest_grow_steps", [5, 10, 20])
+	var g := 0
+	for i in range(nights):
+		g += int(steps[mini(i, steps.size() - 1)])
+	return g
+
+
+## 这件托付上架压过几晚：手里那件的 quest_nights（after_night 每晚给架上捎着托付的加一）。
+## 老存档没有这个字段时，退回「今天 − 收下那天」。
 static func quest_nights(hand: Dictionary, ctx: Dictionary) -> int:
+	if hand.has("quest_nights"):
+		return int(hand["quest_nights"])
 	for q in ctx.get("quests", []):
 		if int(q.get("uid", -1)) == int(hand.get("uid", -2)):
 			return maxi(0, int(ctx.get("day", 1)) - int(q.get("since", ctx.get("day", 1))))

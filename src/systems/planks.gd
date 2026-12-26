@@ -18,7 +18,10 @@ static func lay(planks: Array, day: int, data: Dictionary) -> Array:
 		if row.is_empty():
 			push_error("板材表里没有 %s" % p.get("id", ""))
 			continue
-		out.append({"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": def_of(row, data)})
+		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": def_of(row, data)}
+		for k in row.get("eng", {}):
+			e[k] = row["eng"][k]          # 板材自己的开关（包袱皮的 empty_belly_pct）
+		out.append(e)
 	return out
 
 
@@ -40,30 +43,47 @@ static func side_mods(planks: Array, data: Dictionary) -> Dictionary:
 	return mods
 
 
-## 铺一块：那一段原来有就换掉（旧的退回去，不给钱）。seg 不对、板材不存在，说清楚。
-static func put(laid: Array, plank_id: String, seg: int, data: Dictionary) -> Dictionary:
+## 铺一块：玩家自己挑段（11 第 5 节）。一段至多两块（plank_per_seg），满了要指定换下哪块（replace）；
+## 换下来的退到 removed，骨架可以让玩家挪去别段（再调一次 put）。同一块不铺两次。
+static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, replace: String = "") -> Dictionary:
 	var row: Dictionary = data.get("planks", {}).get(plank_id, {})
 	if row.is_empty():
 		return {"ok": false, "error": "没有这块板材"}
 	if seg < 1 or seg > 3:
 		return {"ok": false, "error": "板材只能铺在近段、中段、梢段"}
+	var why := seg_why(row, seg)
+	if why != "":
+		return {"ok": false, "error": why}
+	var cap := int(D.rule(data, "plank_per_seg", 2))
+	var out: Array = []
+	var here := 0
+	var removed := ""
+	for p in laid:
+		if str(p["id"]) == plank_id and str(p["id"]) != replace:
+			return {"ok": false, "error": "「%s」已经铺着了" % row["name"]}
+		if str(p["id"]) == replace and replace != "":
+			removed = replace
+			continue
+		if int(p["seg"]) == seg:
+			here += 1
+		out.append(p.duplicate())
+	if here >= cap:
+		return {"ok": false, "error": "这一段已经铺了 %d 块，挑一块换下来" % cap}
+	out.append({"id": plank_id, "seg": seg})
+	var ev: Array = [{"k": "铺板", "id": plank_id, "seg": seg}]
+	if removed != "":
+		ev.append({"k": "撤板", "id": removed})
+	return {"ok": true, "error": "", "planks": out, "events": ev, "removed": removed}
+
+
+## 这一段能不能铺；不能就给压暗时写的那句。
+static func seg_why(row: Dictionary, seg: int) -> String:
 	var only: Array = []
 	for x in row.get("segs", [1, 2, 3]):
 		only.append(int(x))      # JSON 读进来是小数，Array.has 拿整数比不上
 	if not only.has(seg):
-		return {"ok": false, "error": "「%s」只能铺在%s" % [row["name"], _seg_list(only)]}
-	var out: Array = []
-	var removed := ""
-	for p in laid:
-		if int(p["seg"]) == seg:
-			removed = str(p["id"])
-		else:
-			out.append(p.duplicate())
-	out.append({"id": plank_id, "seg": seg})
-	var ev: Array = [{"k": "铺板", "id": plank_id, "seg": seg}]
-	if removed != "":
-		ev.append({"k": "撤板", "id": removed, "seg": seg})
-	return {"ok": true, "error": "", "planks": out, "events": ev}
+		return "「%s」只能铺在%s" % [row["name"], _seg_list(only)]
+	return ""
 
 
 static func _seg_list(segs: Array) -> String:

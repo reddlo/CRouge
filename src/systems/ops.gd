@@ -63,6 +63,8 @@ static func merge(a: Dictionary, b: Dictionary, keep: Array = [], data: Dictiona
 
 
 static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dictionary) -> String:
+	if bool(opts.get("no_merge", false)):
+		return "两头钩的弯法不许合档"
 	if int(a.get("uid", -1)) == int(b.get("uid", -2)):
 		return "同一件合不了"
 	var da := D.item_def(str(a.get("id", "")), db)
@@ -207,5 +209,8 @@ static func after_loss(shelf: Array, info: Dictionary, data: Dictionary = {}, op
 static func after_night(shelf: Array, data: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	return DT.after_night(shelf, _db(data), opts)
 
-static func lay_plank(laid: Array, plank_id: String, seg: int, data: Dictionary = {}) -> Dictionary:
-	return PL.put(laid, plank_id, seg, _db(data))
+static func bond_options(shelf: Array, data: Dictionary = {}) -> Array:
+	return DT.bond_options(shelf, _db(data))
+
+static func lay_plank(laid: Array, plank_id: String, seg: int, data: Dictionary = {}, replace: String = "") -> Dictionary:
+	return PL.put(laid, plank_id, seg, _db(data), replace)
