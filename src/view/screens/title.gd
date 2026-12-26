@@ -72,7 +72,8 @@ func demonstration() -> void:
 	var water: float = clampf((t-1.39)*0.91,0,3)*(1-lift)
 	shape([1076,1083,1308,488,1359,489,1575,1085],INK)
 	shape([1277,1083,1333,713,1384,1085],WATER)
-	draw_set_transform(margin+PIVOT,angle)
+	# 14 第 22 条：第一屏和战斗里一样「我」在右——整套示意左右镜像（R(-a)·M = M·R(a)）。
+	draw_set_transform(margin+PIVOT,-angle,Vector2(-1,1))
 	beam(Rect2(-513,-22,1027,66),0)
 	shape([-459,-23,-445,-116,-272,-120,-263,-22],INK)
 	shape([-426,-99,-297,-99,-294,-91,-392,-88],PAPER)
@@ -80,15 +81,18 @@ func demonstration() -> void:
 	shape([-370,-119,-345,-190,-315,-194,-341,-116],GREEN)
 	standing("提手",-137,-16,159)
 	draw_set_transform(margin)
-	var mine := PIVOT+Vector2(-400,37).rotated(angle)
-	var theirs := PIVOT+Vector2(397,37).rotated(angle)
+	var mine := PIVOT+Vector2(400,37).rotated(-angle)
+	var theirs := PIVOT+Vector2(-397,37).rotated(-angle)
 	scoop(mine,water,true)
 	scoop(theirs,0,false)
 	if water >= 3.0:
 		slab(Rect2(765,183,376,105),GREEN,-9)
 		words(Rect2(783,177,339,103),"这一晚赢了",42,PAPER,true,1)
 
+var scoop_at: Dictionary = {}
+
 func scoop(at: Vector2, filled: float, mine: bool) -> void:
+	scoop_at["我" if mine else "对面"] = at
 	var p := at + Vector2(0,61)
 	var plaque: Color = GREEN if mine else PLUM
 	draw_line(at-Vector2(28,8),p-Vector2(67,-12),INK,13)
