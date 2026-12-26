@@ -94,7 +94,16 @@
         "who": "先押着",
         "text": "好。在，你看，都在呢。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "你昨天没掀。好。底下那几样，一夜没撞沿。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

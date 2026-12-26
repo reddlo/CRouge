@@ -85,7 +85,16 @@
         "who": "过堂",
         "text": "好。‘没看法。’这是原话，就这一句。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "昨天你没碰。‘别碰。’谁说的，我没看法。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

@@ -94,7 +94,16 @@
         "who": "别晃",
         "text": "那你坐会儿。别坐我。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "昨天你坐那儿，没坐我。今天还坐那儿。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

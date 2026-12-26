@@ -93,7 +93,16 @@
         "who": "掂掂",
         "text": "走吧。忌回头，回头掂得准。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "掂掂",
+            "text": "你昨天没回头。好。今天回一下，我看看。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

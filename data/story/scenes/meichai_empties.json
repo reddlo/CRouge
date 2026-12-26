@@ -111,7 +111,16 @@
         "who": "没拆",
         "text": "它走得真轻。……我是说，走得真稳。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "没拆",
+            "text": "你昨天走得那么稳，今天我也学着走。……没人停。可见稳。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {
