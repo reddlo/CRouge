@@ -174,12 +174,12 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var shape: int = act.get("shape", T.SQ)
 	if own and ringing == u:                    # 只管接满时自己的主效果
 		if u.dry and u.rings <= u.dry:
-			miss(u, "空响")
+			miss(u, "第一次不生效")
 			return
 		if u.owe_out or (u.owe and u.rings <= u.owe):
 			u.owed += weight
 			u.owe_shape = shape
-			miss(u, "先欠着")
+			miss(u, "先记着，下次补上")
 			return
 		if u.owe and u.owed:
 			weight += u.owed * (100 + u.owe_bonus) / 100
@@ -199,7 +199,7 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 ## 往引起这件事的那一堆上再加一层，形状跟着那一堆。
 func act_grow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if ev == null or ev.pile < 0 or board.w[ev.pile] <= 0:
-		miss(u, "扑空")
+		miss(u, "那一堆已经没了")
 		return
 	put(u, ev.pile / 12, (ev.pile % 12) / 4, ev.pile % 4, amount(u, act, ev, pct))
 
@@ -212,7 +212,7 @@ func act_gas(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if seg == "heavy":
 		var p := pick_pile(u, {"side": act.get("side", "opp")}, null, false)
 		if p < 0:
-			miss(u, "扑空")
+			miss(u, "那边没有块")
 			return
 		segs = PackedInt32Array([(p % 12) / 4])
 	else:
@@ -227,7 +227,7 @@ func act_gas(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_knock(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, act["pile"], ev, false)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能削的块")
 		return
 	sink(p, amount(u, act, ev, pct), "敲", u)
 
@@ -235,13 +235,13 @@ func act_knock(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_push(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能推的块")
 		return
 	var side := p / 12
 	var seg := (p % 12) / 4
 	var n := mini(amount(u, act, ev, pct), board.loose(p))
 	if n <= 0:
-		miss(u, "推不动")
+		miss(u, "块被固定，推不动")
 		return
 	if act.get("dir", "in") == "in":
 		if seg > 0:
@@ -249,7 +249,7 @@ func act_push(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		elif act.get("over", 0):
 			move(p, T.pile_id(1 - side, 0, p % 4), n, "推", u)
 		else:
-			miss(u, "顶着垫子")
+			miss(u, "推到中心，推不动了")
 	elif seg < 2:
 		move(p, p + 4, n, "推", u)
 	else:
@@ -260,7 +260,7 @@ func act_turn(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0 or p % 4 == int(act["to"]):
 		if not act.get("quiet", 0):                  # 顺带的小动作没成，不上屏
-			miss(u, "扑空")
+			miss(u, "没有能变的块")
 		return
 	turn_pile(p, act["to"], mini(amount(u, act, ev, pct), board.loose(p)), u)
 
@@ -268,7 +268,7 @@ func act_turn(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_nail(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能固定的块")
 		return
 	nail_pile(p, mini(amount(u, act, ev, pct), board.loose(p)), u)
 
@@ -277,7 +277,7 @@ func act_nail(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_crack(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能拆的块")
 		return
 	var side := p / 12
 	var seg := (p % 12) / 4
@@ -299,7 +299,7 @@ func act_gather(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	spec.merge(act.get("pile", {}), true)
 	var p := pick_pile(u, spec, ev, false)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能合并的块")
 		return
 	var side := p / 12
 	var seg := (p % 12) / 4
@@ -313,7 +313,7 @@ func act_gather(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			left -= n
 			moved = true
 	if not moved:
-		miss(u, "没得并")
+		miss(u, "别处没有同样的块")
 
 
 ## 两家同一段最重的各一堆，各搬至多 n 到对面。对面那段空着就扑空。
@@ -325,7 +325,7 @@ func act_swap(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		if theirs < 0:
 			continue
 		if pins[(1 - u.side) * 3 + segs[0]] >= t:     # 对面那段按着：两边都不动
-			miss(u, "按着")
+			miss(u, "被按住，动不了")
 			return
 		var ours := board.heaviest(u.side, segs, T.SOLID, false, true)
 		var n_theirs := mini(top, board.loose(theirs))
@@ -335,7 +335,7 @@ func act_swap(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		if n_ours:
 			move(ours, ours - shift_to, n_ours, "换", u)
 		return
-	miss(u, "扑空")
+	miss(u, "没有能交换的块")
 
 
 ## 戳气：把指定那一边的气全戳破，或至多 n。
@@ -350,14 +350,14 @@ func act_prick(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		if n > 0:
 			total += prick(side, seg, n, u)
 	if not total:
-		miss(u, "没气")
+		miss(u, "没有气泡")
 
 
 ## 震一下：指定那一边的圆块马上往低处滚一段。板子平着就没用。
 func act_rollall(u: T.Unit, act: Dictionary) -> void:
 	var side := u.side if act.get("side", "opp") == "own" else 1 - u.side
 	if not posture:
-		miss(u, "板平着")
+		miss(u, "跷跷板是平的")
 		return
 	roll(PackedInt32Array([side]), u)
 
@@ -366,7 +366,7 @@ func act_rollall(u: T.Unit, act: Dictionary) -> void:
 
 func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner:
-		miss(u, "里面装着东西")
+		miss(u, "装着物品，存不了")
 		return
 	var n := amount(u, act, ev, pct)
 	u.stash += n
@@ -378,16 +378,16 @@ func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 ## 吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。
 func act_swallow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner:
-		miss(u, "里面装着东西")
+		miss(u, "装着物品，存不了")
 		return
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0:
-		miss(u, "扑空")
+		miss(u, "没有能吃的块")
 		return
 	var bite := amount(u, act, ev, pct)
 	var n := mini(mini(bite, board.loose(p)), bite * int(act.get("times", 1)) - u.stash)
 	if n <= 0:
-		miss(u, "装不下")
+		miss(u, "已经吃饱了")
 		return
 	swallow_pile(p, n, u)
 
@@ -395,12 +395,12 @@ func act_swallow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_dump(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "self"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
 		if xu.stash <= 0:
-			miss(xu, "里面是空的")
+			miss(xu, "没有存的东西")
 			continue
 		var n := xu.stash
 		xu.stash = 0
@@ -417,13 +417,13 @@ func act_dump(u: T.Unit, act: Dictionary) -> void:
 func act_again(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var who := items_of(u, act.get("who", "out"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	var top := amount(u, act, ev, pct)
 	for x in who:
 		var xu: T.Unit = x
 		if not xu.has_fall:
-			miss(u, "它还没落过")
+			miss(u, "它还没放过块")
 			continue
 		var seat := take_seat(xu)
 		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs if seat.is_empty() else seat)
@@ -433,7 +433,7 @@ func act_again(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_boost(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, field: int) -> void:
 	var who := items_of(u, act.get("who", "self"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	var full := amount(u, act, ev, pct)
 	for x in who:
@@ -455,7 +455,7 @@ func act_boost(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, field: int) -> vo
 func act_tag(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "sides"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
@@ -467,12 +467,12 @@ func act_tag(u: T.Unit, act: Dictionary) -> void:
 func act_copy(u: T.Unit, act: Dictionary, pct: int) -> void:
 	var who := items_of(u, act.get("who", "in"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
 		if not xu.c.cap:
-			miss(u, "照做不了")
+			miss(u, "它不能被复制")
 			continue
 		var power := mini(int(act["n"]), 100 * u.c.cap / xu.c.cap)
 		var was := borrowed
@@ -486,7 +486,7 @@ func act_copy(u: T.Unit, act: Dictionary, pct: int) -> void:
 func act_pour(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var who := items_of(u, act.get("who", "out"))
 	if who.is_empty():
-		miss(u, "没人接")
+		miss(u, "没有可选的物品")
 		return
 	var n := 0
 	if act.get("use", "") == "own":            # 把自己攒的雨全倒出去
@@ -494,7 +494,7 @@ func act_pour(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		u.water = 0
 		note_water(u)
 		if n <= 0:
-			miss(u, "里面是空的")
+			miss(u, "自己的计时是空的")
 			return
 	else:
 		n = amount(u, act, ev, pct)
@@ -510,7 +510,7 @@ func act_drain(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			src = x
 			break
 	if src == null:
-		miss(u, "抽不着")
+		miss(u, "对方计时是空的")
 		return
 	var n := mini(amount(u, act, ev, pct), src.water)
 	src.water -= n
@@ -525,14 +525,14 @@ func act_mouth(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, kind: String) -> 
 	var who: Array
 	if act.get("who", "") == "actor":                  # 动了我的块的那件（hit_own 引出来的）
 		if ev == null or ev.unit == null or ev.unit.side == u.side:
-			miss(u, "扑空")
+			miss(u, "找不到动手的物品")
 			return
 		who = [ev.unit]
 	else:
 		who = items_of(u, act.get("who", "out"))
 	if who.is_empty():
 		var wname: String = act.get("who", "")
-		miss(u, "对方那边空着" if wname.begins_with("front") or wname.begins_with("opp") else "扑空")
+		miss(u, "正对面没有物品" if wname.begins_with("front") else ("对方没有物品" if wname.begins_with("opp") else "没有可选的物品"))
 		return
 	var n := amount(u, act, ev, pct)
 	for x in who:
@@ -547,7 +547,7 @@ func act_wipe(u: T.Unit, act: Dictionary) -> void:
 			unmouth(x, "糊", "抹", u)
 			any = true
 	if not any and not act.get("quiet", 0):
-		miss(u, "没糊着")
+		miss(u, "没有被减速")
 
 
 func act_arm(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, up: bool) -> void:
@@ -563,7 +563,7 @@ func act_arm(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, up: bool) -> void:
 	else:
 		segs = PackedInt32Array(SEG_MODE[name])
 	if segs.is_empty():
-		miss(u, "扑空")
+		miss(u, "那边没有块")
 		return
 	for seg in segs:
 		lever(side, seg, amount(u, act, ev, pct), int(act["ticks"]), up, u)
@@ -586,13 +586,13 @@ func act_roll_out(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			left -= n
 			moved = true
 	if not moved:
-		miss(u, "没球")
+		miss(u, "没有圆球")
 
 
 ## 拨圆块的滚动计时：reset 清零，ripe 到点（下一拍就滚）。
 func act_roll_clock(u: T.Unit, act: Dictionary) -> void:
 	if not posture:
-		miss(u, "板平着")
+		miss(u, "跷跷板是平的")
 		return
 	tilt_run = roll_ticks if act.get("set", "") == "ripe" else 0
 	note("加", u, "板", tilt_run, {"how": "滚的计时"})
@@ -602,7 +602,7 @@ func act_roll_clock(u: T.Unit, act: Dictionary) -> void:
 func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how: String) -> void:
 	var who := items_of(u, act.get("who", default_who))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
@@ -618,7 +618,7 @@ func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how
 ## 断声：把那一边正在数的往回拨。没在数就扑空。
 func cut(side: int, ticks: int, u: T.Unit) -> void:
 	if touching != side or streak <= 0:
-		miss(u, "没在数")
+		miss(u, "那边没在装水")
 		return
 	streak = maxi(0, streak - ticks)
 	called = mini(called, streak / side_ticks[side])
@@ -631,12 +631,12 @@ const RUSH_MAX := 10                # 抢声每边每场合计至多几拍（第
 ## 抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。
 func rush(side: int, ticks: int, u: T.Unit) -> void:
 	if touching != side or streak <= 0:
-		miss(u, "没在数")
+		miss(u, "那边没在装水")
 		return
 	var room := need[side] * side_ticks[side] - 1 - streak
 	var n := mini(mini(ticks, RUSH_MAX - rushed[side]), room)
 	if n <= 0:
-		miss(u, "抢到头")
+		miss(u, "多装已到上限")
 		return
 	rushed[side] += n
 	streak += n
