@@ -91,5 +91,88 @@
    },
    "why": "鼓肚瓶 第 2 个口（随机阵容难碰上）"
   }
+ },
+ "beihuangweng": {
+  "1": {
+   "cell": 4,
+   "foe": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 1,
+     "nights": 2,
+     "spent": 8
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "jieqiuluo",
+      "tier": 1
+     },
+     {
+      "cell": 4,
+      "id": "tuokuang",
+      "tier": 1
+     },
+     {
+      "cell": 5,
+      "id": "shiban",
+      "inner": {
+       "id": "chuihuotong",
+       "tier": 1
+      },
+      "tier": 1
+     },
+     {
+      "cell": 7,
+      "id": "caowo",
+      "tier": 1
+     },
+     {
+      "cell": 9,
+      "id": "famahe",
+      "tier": 1
+     }
+    ],
+    "money": 28
+   },
+   "line": 100000,
+   "me": {
+    "cells": 9,
+    "ctx": {
+     "delivered": 3,
+     "losses": 1,
+     "nights": 2,
+     "spent": 8
+    },
+    "items": [
+     {
+      "cell": 1,
+      "id": "shiniezi",
+      "tier": 0
+     },
+     {
+      "cell": 7,
+      "id": "budaoweng",
+      "inner": {
+       "id": "qiantiao",
+       "tier": 0
+      },
+      "tier": 0
+     },
+     {
+      "cell": 9,
+      "id": "poluo",
+      "tier": 0
+     },
+     {
+      "cell": 4,
+      "id": "beihuangweng",
+      "tier": 0
+     }
+    ],
+    "money": 1
+   }
+  }
  }
 }
