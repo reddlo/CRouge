@@ -13,10 +13,9 @@
   "tier_max": 3,
   "dent_cap": 3,
   "foreign_max": 2,
-  "plank_slots": 3,
-  "quest_grow": 8,
+  "plank_slots": 6,
   "belly_cap": 160,
-  "share_k_min": 25,
+  "share_k_min": 8,
   "share_k_max": 240,
   "swap_default_off_roles": [
     "改规则",
@@ -48,5 +47,15 @@
     2,
     2
   ],
-  "plank_secs": 6
+  "plank_secs": 6,
+  "share_k_max_once": 450,
+  "bottom_fall_pct": 85,
+  "bottom_other_pct": 115,
+  "quest_grow_steps": [
+    5,
+    10,
+    20
+  ],
+  "quest_stuck_belly": 108,
+  "plank_per_seg": 2
 }

@@ -1,8 +1,8 @@
 [
-{"id":"plain","name":"直提","text":"中规中矩的一道弯。什么都不改。","rule":{},"unlock":""},
-{"id":"gou","name":"勾提","text":"拆一件旧东西，口和底一起拿到手。","rule":{"scrap_both":true},"unlock":"拆过五件东西"},
-{"id":"dou","name":"兜提","text":"托付捎一晚重一成二；可每件身上只留得下两道痕。","rule":{"quest_grow":12,"dent_cap":2},"unlock":"一局交满三件货"},
-{"id":"jia","name":"夹提","text":"同族、同格数、同壁厚的两件也能合，合成你先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局合出三件沉档"},
-{"id":"tao","name":"套提","text":"套进肚里的东西不打折，一律全力；但一件也装不了衬。","rule":{"nest_full":true,"foreign_max":1},"unlock":"同时套着三件过一晚"},
-{"id":"ding","name":"钉提","text":"每件能留四道痕；输一晚压出来的那道，你挑落在谁身上。","rule":{"dent_cap":4,"loss_pick":true},"unlock":"赎回那只提手（托付 32）"}
+{"id":"plain","name":"周正","text":"弯得挺周正。什么都不改。","rule":{},"unlock":""},
+{"id":"jia","name":"并脚","text":"同族、同大小、同厚薄的两件也能合，留先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局里合出三件沉的"},
+{"id":"gou","name":"两头钩","text":"不许合档。口和底可以都换，一件至多三个外来零件；拆旧东西，口和底都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"拆过五件东西"},
+{"id":"dou","name":"塌腰","text":"肚子空着的东西，开场盖着睡三秒；肚里装着东西的不睡。","rule":{"nap_empty":30},"unlock":"一局里替人送到三样东西"},
+{"id":"tao","name":"弯里弯","text":"架子至多七格。套东西不看大小，套进去的出全力。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"同时套着三件过一晚"},
+{"id":"ding","name":"一身坑","text":"我落的块全钉死，不滚也推不走；三段一样远，都按中段算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"替隔代把那只提手赎回来"}
 ]
