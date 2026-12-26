@@ -11,7 +11,7 @@ class Unit:
         "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
         "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
         "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
-        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper",
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper", "goo_by", "ungoo_at", "goo_from",
         "no_leak", "backflow", "sieve", "pass_water", "lid_rain", "seat",
         "dry", "owe", "owe_out", "owed", "owe_shape", "leak_in", "quiet", "mute", "aloof", "bridge",
         "free_call", "guard_seg", "guard", "fixed", "fixed_w", "shape_heavy", "fade", "falls", "nb_in_x", "nb_out_x", "unlid_at",
@@ -27,6 +27,9 @@ class Unit:
         self.pidx = 0                      # 第几块板材
         self.dumped = 0                    # 这一场倒过几次
         self.tower = False                 # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
+        self.goo_by = None
+        self.goo_from = 0                              # 这一团糊从第几拍糊上的
+        self.ungoo_at = NEVER                          # 上一次糊掉下来在第几拍
         self.goo_keeper = None             # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
         # 水的性子（物品二的 trait，或功能系统的开关）：
         self.no_leak = bool(placed.get("no_leak"))        # 水从它这儿接着走的那一步不漏
