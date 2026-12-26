@@ -34,11 +34,11 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "{dianzi_n}场。歇过零场。"
+      "text": "{dianzi_n}场。一场都没歇过。"
     },
     {
       "who": "封口",
-      "text": "本户居低，第{fengkou_n}晚。里头是满的。请勿提。"
+      "text": "本户居低，第{fengkou_n}晚。里头是满的。请勿提起。"
     }
   ],
   "choices": [
@@ -106,7 +106,7 @@
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。歇过零场。"
+          "text": "{dianzi_n}场。一场都没歇过。"
         },
         {
           "who": "封口",
@@ -123,11 +123,11 @@
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。歇过零场。上回你走得快，差{dianzi_gap}还是差{dianzi_gap}。"
+          "text": "{dianzi_n}场。一场都没歇过。上回你走得快，差{dianzi_gap}还是差{dianzi_gap}。"
         },
         {
           "who": "封口",
-          "text": "本户居低，第{fengkou_n}晚。里头是满的。请勿提。"
+          "text": "本户居低，第{fengkou_n}晚。里头是满的。请勿提起。"
         }
       ]
     }

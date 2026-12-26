@@ -286,7 +286,7 @@ def t10_specific_lines():
     assert "九格" not in t(scene("dianzi_full_shelf"), ensure_ascii=False)
     assert "换一位" not in scene("oldhandle_walk")["seen_again"]["stage"], "seen_again 写成了备注"
     assert "上一局那只" not in t(scene("yidui_lastrun"), ensure_ascii=False)
-    assert "歇过零场" in t(scene("night8_eve"), ensure_ascii=False), "第 2 条：歇过零场要留着"
+    assert "一场都没歇过" in t(scene("night8_eve"), ensure_ascii=False), "第 2 条：歇过零场（现说一场都没歇过）要留着"
 
 
 # ---------- 第 11 条：又见面了 ----------
