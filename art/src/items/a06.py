@@ -42,8 +42,8 @@ canger = item(
     + p("M101 604L156 604L202 781L144 778Z", V),
 )
 
-shaizi = item(
-    "shaizi", "筛子", 2,
+zhubian = item(
+    "zhubian", "竹匾", 2,
     "M64 402Q83 253 342 197Q729 139 929 332L960 473L816 584L564 647"
     "L262 604L88 526Z",
     (277, 231), (515, 182), 411,
@@ -208,5 +208,5 @@ muzhuang = item(
         "L581 843L543 892L241 858Z", V) + rag(828, 485, 0.91, -30, U),
 )
 
-ART = (xiantuan, canger, shaizi, guntong, maoqiu, doujia, wadao, tupi,
+ART = (xiantuan, canger, zhubian, guntong, maoqiu, doujia, wadao, tupi,
        biandan, shiban, changbinggou, muzhuang)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjtqcvcamshok"
-path="res://.godot/imported/2-cuts.png-3e265f1029e81dcabf924b1e887c1afe.ctex"
+uid="uid://bwsdgmentcpbi"
+path="res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/items/shaizi/2-cuts.png"
-dest_files=["res://.godot/imported/2-cuts.png-3e265f1029e81dcabf924b1e887c1afe.ctex"]
+source_file="res://assets/art/items/zhubian/1.png"
+dest_files=["res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"]
 
 [params]
 

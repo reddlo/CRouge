@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmphlqbtoiuph"
-path="res://.godot/imported/0-belly.png-bd6e9572e5a37e1643581b3dc735c91e.ctex"
+uid="uid://bjtqcvcamshok"
+path="res://.godot/imported/2-cuts.png-3e265f1029e81dcabf924b1e887c1afe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/items/shaizi/0-belly.png"
-dest_files=["res://.godot/imported/0-belly.png-bd6e9572e5a37e1643581b3dc735c91e.ctex"]
+source_file="res://assets/art/items/zhubian/2-cuts.png"
+dest_files=["res://.godot/imported/2-cuts.png-3e265f1029e81dcabf924b1e887c1afe.ctex"]
 
 [params]
 

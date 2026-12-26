@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwsdgmentcpbi"
-path="res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"
+uid="uid://brrhealclmjfd"
+path="res://.godot/imported/3.png-0ef57478690757e9b97ef43595bbad0a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/items/shaizi/1.png"
-dest_files=["res://.godot/imported/1.png-e5acd89a3680a25d0b1a24bf0ac54e36.ctex"]
+source_file="res://assets/art/items/zhubian/3.png"
+dest_files=["res://.godot/imported/3.png-0ef57478690757e9b97ef43595bbad0a.ctex"]
 
 [params]
 

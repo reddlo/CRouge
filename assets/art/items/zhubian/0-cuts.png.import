@@ -10,7 +10,7 @@ metadata={
 
 [deps]
 
-source_file="res://assets/art/items/shaizi/0-cuts.png"
+source_file="res://assets/art/items/zhubian/0-cuts.png"
 dest_files=["res://.godot/imported/0-cuts.png-51aa7392d6411859191234e89e1f3d8d.ctex"]
 
 [params]
