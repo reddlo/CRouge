@@ -8,6 +8,11 @@ const RESIDENT_FOES := ["晒两天", "一肚子", "响得很", "隔代", "撑着
 ## 造一套阵容：[{id,tier}] 从里到外。fam 不空时七成的格子从这一族挑。
 static func genes(state: Dictionary, stream: String, cells: int, fam: String, tier_pct: int) -> Array:
 	var pool := RunPool.ids(state)
+	# 头两天对手架上也只用简单和一般的（主人 12-26「看不懂」）；剩不下就照旧
+	var cap := RunLevels.foe_max_level(state)
+	var easy: Array = pool.filter(func(i): return RunLevels.level(str(i)) <= cap)
+	if not easy.is_empty():
+		pool = easy
 	# 只从这一局开了的族加常驻入门件里出（RunPool.ids）；主族没开就不偏向它。
 	var fam_pool: Array = RunData.fam_items(fam).filter(func(i): return pool.has(i)) if fam != "" else []
 	var picked: Array = []
