@@ -96,7 +96,7 @@ static func pile_text(spec: Variant, default_side: String) -> String:
 	var seg: String = spec.get("seg", "any")
 	var where := ""
 	if seg == "here":
-		where = "下方" if side == "own" else "对方同一段"
+		where = "下方" if side == "own" else "对方正对着的那一段"
 	else:
 		where = ("我方" if side == "own" else "对方") + str(SEG_CN.get(seg, ""))
 	var shape: String = spec.get("shape", "any")
@@ -124,7 +124,7 @@ static func target(act: Dictionary) -> String:
 			if seg == "heavy":
 				return who + "最重的一堆"
 			if seg == "here":
-				return "下方" if own else "对方同一段"
+				return "下方" if own else "对方正对着的那一段"
 			if seg == "spread":
 				return who + "内侧、中间、外侧"
 			return who + str(SEG_CN.get(seg, ""))
@@ -138,7 +138,7 @@ static func target(act: Dictionary) -> String:
 			var seg: String = act.get("seg", "tip")
 			var opp: bool = kind == "arm_down"            # 当成更靠内计算动的总是对方那头
 			if seg == "here":
-				return "对方同一段" if opp else "下方这一段"
+				return "对方正对着的那一段" if opp else "下方这一段"
 			if seg == "heavy":
 				return "对方最重的一段" if opp else "我方最重的一段"
 			return ("对方" if opp else "我方") + str(SEG_CN.get(seg, seg))
@@ -148,7 +148,7 @@ static func target(act: Dictionary) -> String:
 			var seg2: String = act.get("seg", "here")
 			if act.get("side", "own") == "own":
 				return "下方那一段" if seg2 == "here" else "我方" + str(SEG_CN.get(seg2, seg2))
-			return "对方同一段" if seg2 == "here" else "对方" + str(SEG_CN.get(seg2, seg2))
+			return "对方正对着的那一段" if seg2 == "here" else "对方" + str(SEG_CN.get(seg2, seg2))
 		"drain":
 			return item_name(act.get("from", "front"))
 	return item_name(act.get("who", default_who(kind)))
@@ -212,7 +212,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("{ticks}", unit(int(act.get("ticks", 0)), "sec"))
 	text = text.replace("{shape}", SHAPE_NAME[shape])
 	text = text.replace("{to}", SHAPE_NAME[act["to"]] if act.get("to", null) is int else "")
-	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
+	text = text.replace("{dir}", "内" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", tag_name(str(act.get("tag", ""))))
 	text = text.replace("{who}", item_name(act.get("who", default_who(kind))))
 	text = text.replace("{kk}", str(live.get("kk", frac(int(act.get("k10", 0)), 10))))
@@ -238,10 +238,10 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
 			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
-			limits.append("超出的 %s 秒变成泥巴放在下方%s" % [unit(n - cap, "sec"), tail])
+			limits.append("多出的 %s 秒变成一团泥巴放下%s" % [unit(n - cap, "sec"), tail])
 			tail = ""
 		elif has_per:
-			limits.append("一次最多 %s 秒，超出的变成泥巴放在下方" % unit(cap, "sec"))
+			limits.append("一次最多减速 %s 秒，多出的变成泥巴放下" % unit(cap, "sec"))
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	for i in limits.size():
