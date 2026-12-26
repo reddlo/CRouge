@@ -330,8 +330,11 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 			RunPeople.set_state(state, str(x["who"]), str(x["key"]), x.get("v", true), int(x.get("days", 0)))
 		"stall":
 			var days := int(x.get("days", 0))
-			state["stalls"].append({"who": str(x["who"]), "mod": str(x["mod"]), "v": int(x.get("v", 1)),
-				"until": int(state["day"]) + days - 1 if days > 0 else 99, "used": 0})
+			var row := {"who": str(x["who"]), "mod": str(x["mod"]), "v": int(x.get("v", 1)),
+				"until": int(state["day"]) + days - 1 if days > 0 else 99, "used": 0}
+			# 整局有效的同一条只记一次：每进一次摊再触发也不越攒越多（审查二 骨架 7）
+			if days > 0 or not state["stalls"].any(func(m): return str(m["who"]) == row["who"] and str(m["mod"]) == row["mod"] and int(m["v"]) == row["v"] and int(m["until"]) == 99):
+				state["stalls"].append(row)
 		"step":
 			state["skip_next"] = true
 		"help":

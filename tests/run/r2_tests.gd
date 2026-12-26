@@ -10,7 +10,7 @@ func run(cb: Callable) -> void:
 	for t in [
 		"t_retry_snapshot", "t_end_fallback", "t_news",
 		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
-		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run",
+		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 	]:
 		call(t)
 
@@ -351,3 +351,79 @@ func t_tomorrow_first_run() -> void:
 			if opened != text.contains("%s开了" % names[k]):
 				bad.append("第%d晚 %s：%s" % [d, k, text])
 	ok.call(bad.is_empty(), "第一局小结预告和第二天放开的一致：%s" % [bad])
+
+
+## 骨架 7：价签写实付价（找零碗少一块），手里正好够就能买。
+func t_shop_real_price() -> void:
+	var s := _to_shop(fresh())
+	RunShelf.place_new(s, RunShelf.new_item(s, "zhaolingwan", 0))
+	s["now"]["goods"][0] = {"id": "gundan", "tier": 0, "price": 3, "sold": false}
+	s["money"] = 2
+	var g: Dictionary = RunFlow.view(s)["body"]["goods"][0]
+	ok.call(int(g["price"]) == 2 and bool(g["ok"]), "找零碗：标价写实付 2 块、能买（%s %s）" % [g["price"], g["ok"]])
+	var r := RunFlow.act(s, {"do": "buy", "i": 0})
+	ok.call(r["ok"] and int(r["state"]["money"]) == 0, "实付 2 块")
+
+
+## 骨架 7：白送的重看写 0 块；同一来源整局只记一条，第一次进摊就有。
+func t_free_reroll() -> void:
+	var s := _to_shop(fresh())
+	s["now"]["free_rerolls"] = 1
+	s["money"] = 0
+	var b: Dictionary = RunFlow.view(s)["body"]
+	ok.call(int(b["reroll"]) == 0 and bool(b["reroll_ok"]), "白送的重看写 0 块、点得了")
+	ok.call(RunFlow.act(s, {"do": "reroll"})["ok"], "白送的重看真能点")
+	var s2 := fresh()
+	RunVerbs.apply(s2, {"stall": {"who": "一堆", "mod": "free_reroll", "v": 1}}, {})
+	RunVerbs.apply(s2, {"stall": {"who": "一堆", "mod": "free_reroll", "v": 1}}, {})
+	ok.call(s2["stalls"].size() == 1, "整局的同一条 stall 只记一次")
+	var s3 := fresh()
+	RunLater.add(s3, {"after": "stall:一堆", "until": "run_end", "do": {"stall": {"who": "一堆", "mod": "free_reroll", "v": 1}}}, {}, "t")
+	var counts: Array = []
+	for k in 3:
+		RunAct._enter_shop(s3, "一堆")
+		counts.append(int(s3["now"]["free_rerolls"]))
+	ok.call(counts == [1, 1, 1], "每进一次一堆的摊白送一次：%s" % [counts])
+
+
+## 骨架 8：卖掉肚里套着东西的件，里头那件还你。
+func t_sell_inner() -> void:
+	var s := fresh()
+	s["day"] = 5
+	var big := RunShelf.new_item(s, "damenguo", 0)
+	RunShelf.place_new(s, big)
+	var r := RunFlow.act(s, {"do": "nest", "uid": 1, "into": int(big["uid"])})
+	ok.call(r["ok"], "滚蛋套进大闷锅")
+	s = r["state"]
+	var card: Dictionary = RunFlow.view(s)["shelf"]["items"][0]
+	ok.call(str(card.get("sell_note", "")).contains("滚蛋"), "卡片写明肚里那件还你")
+	s = step(s, {"do": "sell", "uid": int(big["uid"])}, "卖大闷锅")
+	var back := false
+	for h in s["shelf"] + s["bag"]:
+		if str(h["id"]) == "gundan":
+			back = true
+	ok.call(back, "肚里的滚蛋还回来了")
+
+
+## 骨架 8：典当回来没地方放、折成钱时，肚里那件另外还你。
+func t_away_inner() -> void:
+	var s := fresh()
+	s["day"] = 5
+	var big := RunShelf.new_item(s, "damenguo", 0)
+	RunShelf.place_new(s, big)
+	big["inner"] = {"id": "gundan", "tier": 2, "uid": 0}
+	RunAway.send(s, big, 1, [])
+	s["shelf"] = []
+	s["bag"] = []
+	for k in 30:
+		var f := RunShelf.new_item(s, "gundan", 0)
+		if RunShelf.place_new(s, f) != "":
+			break
+	var n0: int = s["shelf"].size() + s["bag"].size()
+	s["day"] = 7
+	RunAway.morning(s)
+	var tier2 := false
+	for h in s["shelf"] + s["bag"]:
+		if str(h["id"]) == "gundan" and int(h["tier"]) == 2:
+			tier2 = true
+	ok.call(tier2 or int(s["money"]) > RunEconomy.sell_value(big), "回来折钱时肚里那件不白丢（n0=%d）" % n0)

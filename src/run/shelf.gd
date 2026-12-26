@@ -210,6 +210,14 @@ static func sell(state: Dictionary, uid: int) -> String:
 	var got := RunEconomy.sell_value(h)
 	state["money"] = int(state["money"]) + got
 	take(state, uid)
+	if h.get("inner") is Dictionary:
+		# 肚里套着的那件还你，和拆件、换件一致；先拿走外面那件再放，总有空位（审查二 骨架 8）
+		var out: Dictionary = h["inner"].duplicate(true)
+		h["inner"] = null
+		if int(out.get("uid", 0)) <= 0:
+			out["uid"] = int(state.get("next_uid", 1))
+			state["next_uid"] = int(out["uid"]) + 1
+		RunSys.place_out(state, [out])
 	RunDay.on(state, {"k": "sell", "item": h, "price": RunEconomy.price(str(h["id"]), int(h["tier"])), "sell": got})
 	return ""
 
