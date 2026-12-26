@@ -75,6 +75,8 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func money_hint(r: Rect2) -> void:
+	if guiding():
+		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行
 	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
 	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
 	var line: String = "剩余 %d 金币：开局增加 %s 重量" % [int(top.money),str(int(pressure)) if pressure != null else "一些"]
@@ -228,7 +230,7 @@ func preview(foe: Dictionary) -> void:
 	var name_text: String = str(foe.get("name",""))
 	if name_text != "":
 		standing(str(foe.get("who",name_text)),1517,372,165,mood(foe))
-	words(Rect2(240,225,1121,96),"今晚  "+name_text,56,INK,true)
+	words(Rect2(240,225,1121,96),"今晚  "+with_role(name_text),56,INK,true)
 	var trick: String = foe.get("trick","")
 	var desc: String = str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint",""))
 	words(Rect2(240,321,1137,98),trick if trick != "" else desc,32,PLUM,false,0,3)
@@ -310,7 +312,7 @@ func reading_area() -> Rect2:
 	if overlay == "tonight":
 		return Rect2(210,679,1500,213)
 	if overlay == "shelf" or (view.phase == "map" and not held.is_empty()):
-		return Rect2(41,310,1398,369)
+		return Rect2(41,310,1219,369)   # 右侧让给「出售」「放回去」
 	if overlay != "":
 		return Rect2()
 	match view.phase:
@@ -483,8 +485,6 @@ func trigger(id: String) -> void:
 ## 右侧物品卡占满从信息栏下到本页按钮上的整块（按钮多少不一，看这一帧右侧最上面那个按钮）。
 func side_read_rect() -> Rect2:
 	var top_button: float = L.PRIMARY.position.y
-	if side_floor > 300:
-		top_button = minf(top_button,side_floor)
 	for z: Dictionary in zones:
 		var r: Rect2 = z.rect
 		if r.position.x >= L.SIDE.position.x and r.position.y > 300 and r.position.y < top_button:

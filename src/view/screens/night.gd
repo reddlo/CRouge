@@ -46,12 +46,11 @@ func paint() -> void:
 	primary_button("next","下一天",{"do":"next"})
 	paint_shelf()
 
-## 「第 1 晚：胜利」。胜负要骨架在 night 的 body 里给 won（没给就只写第几晚）。
+## 「第 1 晚：胜利」。骨架给了 won 就用；没给时看收入里有没有「胜利：N 金币」（骨架只在赢的晚上记这一笔）。
+## 平局骨架没单独写，会显示成失败——要分开得骨架在 night 的 body 里加 won。
 func title_text() -> String:
-	var t: String = "第 %d 晚" % int(top.day)
-	if body.get("won") is bool:
-		t += "：" + ("胜利" if body.won else "失败")
-	return t
+	var won: bool = body.get("won") if body.get("won") is bool else body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("胜利"))
+	return "第 %d 晚：%s" % [int(top.day),"胜利" if won else "失败"]
 
 ## 骨架的旧说法在界面这头改成主人定的：「N 块」→「N 金币」。
 static func plain(line: Variant) -> String:

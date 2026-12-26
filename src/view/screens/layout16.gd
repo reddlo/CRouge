@@ -11,4 +11,11 @@ const READ := Rect2(1296,98,608,280)        # 说明栏（读条）
 const MONEY := Rect2(250,728,1010,44)        # 剩余金币压多少重量（场景区最下面一行小字，右侧整块留给物品卡）
 const PRIMARY := Rect2(1300,676,600,90)     # 主按钮：橙色实心，每屏一个，在说明栏最下面
 const SECOND := [Rect2(1300,588,600,76),Rect2(1300,502,600,76),Rect2(1300,416,600,76)]   # 次按钮：墨色实心，在主按钮上面
+## 次按钮一排放几个（主人 12-27：右侧物品卡要高，刷新、离开这些并排放在主按钮上面一排，位置固定）。
+static func cell(row: int, i: int, n: int) -> Rect2:
+	var r: Rect2 = SECOND[row]
+	var gap := 10.0
+	var w: float = (r.size.x-gap*(n-1))/n
+	return Rect2(r.position.x+(w+gap)*i,r.position.y,w,r.size.y)
+
 const SYS_KEYS := [["seen","图鉴"],["terms","名词解释"],["settings","设置"],["pause","暂停"]]

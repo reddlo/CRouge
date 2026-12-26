@@ -280,8 +280,10 @@ func read_rows(r: Rect2, rows: Array[Dictionary]) -> void:
 ## 右侧物品卡（主人 12-27：看懂物品最要紧）。占满右侧从信息栏下到按钮上的整块：
 ## 名字和等级；一行小字「占 2 格 · 打捞 · 每 6 秒」；全部效果，一条一行自动换行，是卡上最大的字，永远全显示；
 ## 再是名词解释（放不下就少放）；「N 级解锁」那句最后。不翻页、不截断。商店、战前、路边战斗、图鉴、背包同一张卡。
-const EFFECT_POINTS := [34,32,30]          # 普通字号下逻辑像素；1280×720 下 30 合 20 像素
-const NOTE_POINT := 24                      # 1280×720 下 16 像素
+const EFFECT_POINTS := [34,32,30,28,26,24] # 字号（大字号再乘 1.25）；画出来不小于 30 逻辑像素，即 1280×720 下 20 像素
+const NOTE_POINT := 24                      # 画出来不小于 24 逻辑像素，即 1280×720 下 16 像素
+const EFFECT_FLOOR := 30
+const NOTE_FLOOR := 24
 
 var side_rows: Array[Dictionary] = []      # 给检查用：这张卡画了哪些效果行（文字、框、字号）
 
@@ -292,17 +294,33 @@ func merging() -> bool:
 
 func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	side_rows.clear()
+	_gap = 6.0
 	draw_rect(r,PAPER)
 	draw_rect(r,INK,false,3)
 	var x: float = r.position.x+16
 	var w: float = r.size.x-32
 	var y: float = r.position.y+10
 	var scale: float = 1.25 if large else 1.0
+	var bottom: float = r.end.y-8
+	# 效果：从大到小试，放得下就用；画出来最小 30（1280×720 下 20 像素）。最小字号都放不下时标题区收紧一点。
+	var effects: Array[String] = Copy.rows(card)
+	var extras: Array[String] = side_extras(card)
+	var note_pt: int = NOTE_POINT
+	var points: Array = EFFECT_POINTS.filter(func(p: int) -> bool: return roundi(p*scale) >= EFFECT_FLOOR)
+	var pt: int = points.back()
+	var head: Array = [54,40,8]
+	var need: float = _block_height(effects,pt,w,scale)+_block_height(extras,note_pt,w,scale)
+	if need > bottom-y-102:
+		head = [46,34,4]
+		_gap = 3.0
+		if large:
+			note_pt = ceili(NOTE_FLOOR/scale)   # 大字号下配件、缺陷按画出来的大小守 16 像素底线
+	var extras_h: float = _block_height(extras,note_pt,w,scale)
 	var level: String = str(TIERS[clampi(int(card.get("tier",0)),0,3)])
 	if not before.is_empty():
 		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" → "+level
-	words(Rect2(x,y,w,52),str(card.get("name",""))+"  "+level,36,INK,true)
-	y += 54
+	words(Rect2(x,y,w,head[0]-2),str(card.get("name",""))+"  "+level,36,INK,true)
+	y += head[0]
 	var meta := PackedStringArray()
 	if int(card.get("cells",1)) > 0:
 		meta.append("占 %d 格" % int(card.get("cells",1)))
@@ -310,21 +328,17 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		meta.append(Copy.family_name(str(card.fam)))
 	if float(card.get("secs",0)) > 0:
 		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
-	words(Rect2(x,y,w,34),"  ·  ".join(meta),24,PLUM,false)
-	y += 40
+	words(Rect2(x,y,w,head[1]-6),"  ·  ".join(meta),24,PLUM,false)
+	y += head[1]
 	draw_line(Vector2(x,y),Vector2(x+w,y),INK,2)
-	y += 8
-	var bottom: float = r.end.y-8
-	# 效果：从大到小试，放得下就用；最小 30（1280×720 下 20 像素）
-	var effects: Array[String] = Copy.rows(card)
-	var extras: Array[String] = side_extras(card)
-	var pt: int = EFFECT_POINTS.back()
-	var extras_h: float = _block_height(extras,NOTE_POINT,w,scale)
-	for p: int in EFFECT_POINTS:
+	y += head[2]
+	for p: int in points:
 		if _block_height(effects,p,w,scale)+extras_h <= bottom-y:
 			pt = p
 			break
-	var old_rows: Array[String] = Copy.rows(before) if not before.is_empty() else []
+	var old_rows: Array[String] = []
+	if not before.is_empty():
+		old_rows = Copy.rows(before)
 	for k: int in effects.size():
 		var text: String = effects[k]
 		var h: float = _block_height([text],pt,w,scale)
@@ -336,24 +350,24 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		y += h
 	# 配件、缺陷这些也是效果，跟在后面用小一号，同样永远全显示
 	for text: String in extras:
-		var h: float = _block_height([text],NOTE_POINT,w,scale)
-		words(Rect2(x,y,w,h),text,NOTE_POINT,PLUM,false,0,_wrap_count(text,NOTE_POINT,w,scale))
-		side_rows.append({"text":text,"box":Rect2(x,y,w,h),"point":NOTE_POINT})
+		var h: float = _block_height([text],note_pt,w,scale)
+		words(Rect2(x,y,w,h),text,note_pt,PLUM,false,0,_wrap_count(text,note_pt,w,scale))
+		side_rows.append({"text":text,"box":Rect2(x,y,w,h),"point":note_pt})
 		y += h
 	# 名词解释：放不下就少放；「N 级解锁」最后
 	var star: String = _star_line(card)
-	var star_h: float = _block_height([star],NOTE_POINT,w,scale) if star != "" else 0.0
+	var star_h: float = _block_height([star],note_pt,w,scale) if star != "" else 0.0
 	for i: int in footnotes.size():
 		var text: String = footnotes[i].replace("　","：")
-		var h: float = _block_height([text],NOTE_POINT,w,scale)
+		var h: float = _block_height([text],note_pt,w,scale)
 		if y+h+star_h > bottom:
 			break
-		words(Rect2(x,y,w,h),text,NOTE_POINT,INK.lerp(PLUM,0.5),false,0,_wrap_count(text,NOTE_POINT,w,scale))
+		words(Rect2(x,y,w,h),text,note_pt,INK.lerp(PLUM,0.5),false,0,_wrap_count(text,note_pt,w,scale))
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":Rect2(x,y,w,h)})
 		y += h+4
 	if star != "" and y+star_h <= bottom:
-		words(Rect2(x,y,w,star_h),star,NOTE_POINT,PLUM,true,0,_wrap_count(star,NOTE_POINT,w,scale))
+		words(Rect2(x,y,w,star_h),star,note_pt,PLUM,true,0,_wrap_count(star,note_pt,w,scale))
 	if not pending.is_empty():
 		Notes.mark_seen(pending)
 		pending = {}
@@ -400,10 +414,12 @@ static func _numbers(text: String) -> Array:
 func _wrap_count(text: String, pt: int, w: float, scale: float) -> int:
 	return maxi(1,wrap_text(_body,text,roundi(pt*scale),w).size())
 
+var _gap: float = 6.0   # 右侧卡上每段之间的空；挤的时候收到 3
+
 func _block_height(texts: Array, pt: int, w: float, scale: float) -> float:
 	var h := 0.0
 	for text: Variant in texts:
-		h += _wrap_count(str(text),pt,w,scale)*roundi(pt*scale)*1.17+6
+		h += _wrap_count(str(text),pt,w,scale)*roundi(pt*scale)*1.17+_gap
 	return h
 
 func _star_line(card: Dictionary) -> String:

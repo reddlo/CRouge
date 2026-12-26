@@ -298,7 +298,7 @@ func whole_talk() -> void:
 			who = ""
 		var said: String = utterance(line)
 		if not said.is_empty():
-			rows.append((who+"：" if who != "" else "")+said)
+			rows.append((with_role(who)+"：" if who != "" else "")+said)
 	var box := Rect2(729,696,1130,240)
 	var h: float = box.size.y/maxi(1,rows.size())
 	for i: int in rows.size():

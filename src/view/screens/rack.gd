@@ -31,9 +31,20 @@ func paint() -> void:
 	if not guiding():
 		default_note(foe,warnings)
 
+	# 次按钮并排放在主按钮上面一排（右侧物品卡要高）：当面交付、委托；三个以上才多占一排。
+	var row: Array = []
 	for i: int in mini(2,handover.size()):
 		var d: Dictionary = handover[i]
-		second_button(i,"deliver%d" % i,"当面交给%s：%s" % [d.get("to",""),d.get("name","")],{"do":"deliver","uid":int(d.uid)})
+		row.append(["deliver%d" % i,"交给%s：%s" % [with_role(str(d.get("to",""))),d.get("name","")],{"do":"deliver","uid":int(d.uid)}])
+	if not quests.is_empty():
+		row.append(["quests","委托  %d" % quests.size(),{}])
+	if row.size() <= 2:
+		for i: int in row.size():
+			row_button(i,row.size(),row[i][0],row[i][1],row[i][2])
+	else:
+		for i: int in 2:
+			row_button(i,2,row[i][0],row[i][1],row[i][2])
+		second_button(1,row[2][0],row[2][1],row[2][2])
 	primary_button("fight","开始战斗",{"do":"fight"})
 	paint_shelf()
 	rack.plank_names = {}

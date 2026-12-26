@@ -85,9 +85,9 @@ func buy_reason(g: Dictionary, index: int) -> String:
 	if can("buy") and (not rack.has_room(g.card) or g.price > spendable() or not g.get("ok",true)):
 		var preview: Dictionary = changes.request({"do":"buy","i":index})
 		if not preview.is_empty():
-			return "" if preview.ok else str(preview.error)
+			return "" if preview.ok else str(preview.error).replace("块不够","金币不够")
 	if g.get("why","") != "":
-		return g.why
+		return str(g.why).replace("块不够","金币不够")
 	if not can("buy") or not g.get("ok",true):
 		return "不能买"
 	if g.price > spendable():
@@ -151,7 +151,7 @@ func actions() -> void:
 	if not can("reroll"):
 		reroll = "不能刷新"
 	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
-		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "金币不够"
+		reroll = str(body.get("reroll_why","")).replace("块不够","金币不够") if str(body.get("reroll_why","")) != "" else "金币不够"
 	var cost: String = "免费" if int(body.reroll) == 0 else "%d 金币" % int(body.reroll)
 	var short: String = reroll.get_slice("（",0).strip_edges() if reroll != "" else ""
 	var services: PackedStringArray = []
@@ -167,13 +167,14 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "货卖完了"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
-	second_button(0,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	var n: int = 3 if not services.is_empty() else 2
+	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
-	second_button(1,"leave","离开",{"do":"leave"})
-	var slot: int = 2
+	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
-		second_button(slot,"service"," · ".join(services),{})
+		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
+		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:

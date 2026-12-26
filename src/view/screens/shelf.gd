@@ -270,30 +270,28 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	var msg: String = held_message(s,card)
 	# 本页原来的右侧按钮让出来：热区去掉，底色盖住
 	var top: float = L.SECOND[2].position.y-8
-	s.zones = s.zones.filter(func(z: Dictionary) -> bool: return not (z.rect.position.x >= L.SIDE.position.x and z.rect.position.y >= top))
-	s.draw_rect(Rect2(L.SIDE.position.x+2,top,L.SIDE.size.x+s.margin.x,L.SIDE.end.y-top),s.PAPER.lerp(s.INK,0.06))
+	s.zones = s.zones.filter(func(z: Dictionary) -> bool: return not (z.rect.position.x >= L.SIDE.position.x and z.rect.position.y >= top and z.rect.position.y < L.MINE_Y))
+	s.draw_rect(Rect2(L.SIDE.position.x+2,top,L.SIDE.size.x+s.margin.x,L.MINE_Y-top),s.PAPER.lerp(s.INK,0.06))
 	var good: bool = s.held.id.begins_with("good")
-	var slot: int = 0
+	var row: Array = []   # [id, 字, 不能点的原因]
 	if selling and not good:
 		s.primary_button("sell","出售，得 %d 金币" % int(card.sell),{})
-		s.second_button(slot,"put_back","放回去",{})
-		slot += 1
+		row.append(["put_back","放回去",""])
 	else:
 		s.primary_button("put_back","放回去",{})
 	if nested(card) and s.can("take_out"):
-		s.second_button(slot,"take_out","取出 "+str(card.belly.name),{})
-		slot += 1
-	if s.can("scrap") and not good and slot < 3:
+		row.append(["take_out","取出 "+str(card.belly.name),""])
+	if s.can("scrap") and not good:
 		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
 		var price: String = "  %d 金币" % svc.price if svc.has("price") else ""
-		s.second_button(slot,"scrap","拆件"+price,{},str(svc.get("why","")))
-		slot += 1
-	# 提示：落到哪、会怎样；骨架给的出售附带说明（「肚里的滚蛋还你」）跟在后面
+		row.append(["scrap","拆件"+price,str(svc.get("why",""))])
+	for i: int in row.size():
+		s.row_button(i,row.size(),row[i][0],row[i][1],{},row[i][2])
+	# 提示：落到哪、会怎样；骨架给的出售附带说明（「肚里的滚蛋还你」）跟在后面。写在场景区最下面那行（平时写剩余金币）。
 	var note: String = str(card.get("sell_note","")).strip_edges() if selling and not good else ""
-	var y: float = L.PRIMARY.position.y if slot == 0 else L.SECOND[slot-1].position.y
-	var box := Rect2(L.SIDE.position.x+20,y-82,L.SIDE.size.x-40,76)
-	s.words(box,"%s  ·  %s" % [card.name,msg]+("\n"+note if note != "" else ""),26,s.INK,false,0,2)
-	s.side_floor = box.position.y
+	var box: Rect2 = L.MONEY
+	s.draw_rect(box,s.PAPER)
+	s.words(box.grow_individual(-12,0,-12,0),"%s  ·  %s" % [card.name,msg]+("　"+note if note != "" else ""),26,s.INK,false,0)
 
 func held_message(s: Screen, card: Dictionary) -> String:
 	var dest: Dictionary = s.zone(s.focus_id)

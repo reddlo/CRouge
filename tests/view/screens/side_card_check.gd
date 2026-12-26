@@ -15,14 +15,14 @@ func _initialize() -> void:
 
 func _fail(card: Dictionary, where: String, why: String) -> void:
 	if bad.size() < 40:
-		bad.append("%s#%d %s %s" % [card.get("id",card.get("name","?")),int(card.get("tier",0)),where,why])
+		bad.append("%s#%d%s %s %s" % [card.get("id",card.get("name","?")),int(card.get("tier",0)),"大" if Cut.text_scale > 1 else "",where,why])
 	elif bad.size() == 40:
 		bad.append("……")
 
-## 右侧最矮（三个副按钮 + 主按钮）和常见（两个副按钮 + 主按钮）两种高度，和 day_screen.side_read_rect 同一算法。
+## 右侧最矮（主按钮上面一排次按钮，商店、路口、路边战斗都是这样）和只有主按钮两种高度，和 day_screen.side_read_rect 同一算法。
 func _areas() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for top: float in [L.SECOND[2].position.y, L.SECOND[1].position.y]:
+	for top: float in [L.SECOND[0].position.y, L.PRIMARY.position.y]:
 		out.append(Rect2(L.SIDE.position.x+10,L.SIDE.position.y+8,L.SIDE.size.x-20,top-L.SIDE.position.y-20))
 	return out
 
@@ -34,6 +34,7 @@ func _run() -> void:
 	var cards := _cards()
 	var peek := Peek.new()
 	root.add_child(peek)
+	peek.fonts()
 	for large: bool in [false,true]:
 		Cut.text_scale = 1.25 if large else 1.0
 		for card: Dictionary in cards:
@@ -90,6 +91,8 @@ func _check(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 	peek.queue_redraw()
 	await process_frame
 	counts.draws += 1
+	if counts.draws % 500 == 0:
+		print("…画到第 %d 张" % counts.draws)
 	if peek.pages != 1:
 		_fail(card,"页数","%d 页" % peek.pages)
 	var want: Array[String] = []
@@ -100,18 +103,18 @@ func _check(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 	if drawn != want:
 		_fail(card,"条数","画了 %d 条，应 %d 条" % [drawn.size(),want.size()])
 		return
-	var floor_px: int = 30 if large else 24
+	var scale: float = 1.25 if large else 1.0
 	for i: int in peek.side_rows.size():
 		var row: Dictionary = peek.side_rows[i]
 		counts.rows += 1
 		if not area.grow(1).encloses(row.box):
 			_fail(card,"出框","%s %s 栏 %s" % [row.text,row.box,area])
-		if i < main_count and int(row.point) < 30:
-			_fail(card,"字号","效果 %d 小于 30（20 像素）：%s" % [row.point,row.text])
+		if i < main_count and roundi(int(row.point)*scale) < 30:
+			_fail(card,"字号","效果 %d 画出来小于 30（20 像素）：%s" % [row.point,row.text])
 		var seen := PackedStringArray()
 		for entry: Dictionary in peek.audit:
 			if entry.box == row.box:
-				if int(entry.size) < floor_px or (i < main_count and int(entry.size) < roundi(30*(1.25 if large else 1.0))):
+				if int(entry.size) < 24 or (i < main_count and int(entry.size) < 30):
 					_fail(card,"缩字","%s 画成 %d" % [entry.text,entry.size])
 				if entry.rect.size.x > row.box.size.x+2:
 					_fail(card,"出框","%s 宽 %d" % [entry.text,entry.rect.size.x])

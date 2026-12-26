@@ -37,15 +37,15 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 ## 卡片标题：摊子写「……的商店」。
 static func place_title(place: Dictionary) -> String:
 	var name: String = str(place.name)
-	if str(place.kind) == KIND_SHOP and name.ends_with("的摊"):
-		name = name.trim_suffix("的摊")+"的商店"
+	if str(place.kind) == KIND_SHOP:
+		return show_of(str(place.who))+"的商店" if str(place.get("who","")) != "" else name.trim_suffix("的摊")+"的商店"
 	return name
 
 ## 去了能得到什么，按去处写成一句话。
 static func gain_line(place: Dictionary) -> String:
 	match str(place.kind):
 		KIND_SHOP:
-			return "可以购买和出售物品"
+			return ""
 		KIND_WILD:
 			var r: String = str(place.reward)
 			return r if r.begins_with("赢") else "赢了能得到："+r
@@ -65,9 +65,10 @@ func paint() -> void:
 	destination_note()
 	if chosen >= 0 and chosen < body.options.size():
 		primary_button("go","前往",{"do":"go","i":int(body.options[chosen].i)})
-	second_button(0,"tonight","看今晚的对手",{})
+	var n: int = 2 if not quests.is_empty() else 1
+	row_button(0,n,"tonight","看今晚的对手",{})
 	if not quests.is_empty():
-		second_button(1,"quests","委托  %d" % quests.size(),{})
+		row_button(1,n,"quests","委托  %d" % quests.size(),{})
 	paint_shelf()
 
 func hit(pos: Vector2) -> Dictionary:
@@ -86,10 +87,14 @@ func destination_note() -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,60),place_title(place),40,INK,true)
-	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · %s · %s" % [kind,place.place,place.who],26,PLUM,false)
-	words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
-	words(Rect2(r.position.x,r.position.y+236,r.size.x,64),gain_line(place),28,INK,true,0,2)
-	words(Rect2(r.position.x,r.position.y+300,r.size.x,40),"再点一次卡片也能直接去",22,PLUM,false)
+	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · %s · %s" % [kind,place.place,with_role(str(place.who))],26,PLUM,false)
+	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
+	var gain: String = gain_line(place)
+	if gain == "":
+		words(Rect2(r.position.x,r.position.y+108,r.size.x,r.size.y-108),str(place.line),32,INK,false,0,5)
+	else:
+		words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
+		words(Rect2(r.position.x,r.position.y+236,r.size.x,64),gain,28,INK,true,0,2)
 
 func path(i: int, place: Dictionary) -> void:
 	var cx: float = 16 + i*(CARD_W+12)
@@ -144,10 +149,12 @@ func path(i: int, place: Dictionary) -> void:
 		span = CARD_W-226
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
-	words(Rect2(cx+16,532,CARD_W-32,178),str(place.line),26,INK,false,0,5)
+	var tall: bool = gain_line(place) == ""
+	words(Rect2(cx+16,532,CARD_W-32,230 if tall else 178),str(place.line),28 if tall else 26,INK,false,0,6 if tall else 5)
 	if held.is_empty():
 		if not delivery(place,cx):
-			words(Rect2(cx+16,712,CARD_W-32,54),gain_line(place),24,INK,true,0,2)
+			if not tall:
+				words(Rect2(cx+16,712,CARD_W-32,54),gain_line(place),24,INK,true,0,2)
 
 func delivery(place: Dictionary, x: float) -> bool:
 	if not (place.get("deliver",false) or str(place.reward).contains("交出委托")):
@@ -159,7 +166,7 @@ func delivery(place: Dictionary, x: float) -> bool:
 			continue
 		var r := Rect2(x+12,700,CARD_W-24,56)
 		draw_rect(r,PLUM,false,3)
-		words(r.grow(-3),"交给%s · %s" % [place.who,q.name],26,PLUM,false,1)
+		words(r.grow(-3),"交给%s · %s" % [with_role(str(place.who)),q.name],26,PLUM,false,1)
 		return true
 	return false
 
@@ -191,6 +198,9 @@ func hanging(p: Vector2, keeper: bool = true, state: String = "idle") -> void:
 	if keeper:
 		person("倒倒",Rect2(p+Vector2(146,6),Vector2(226,226)),state)
 
+	# 路口卡片上不挂货：榔头、起子是商店里卖的，不挂在架子上，缩小后像飘在半空（主人 12-27）。
+	if _scenery_only:
+		return
 	for j: int in 2:
 		var x: int = 143+202*j
 		draw_line(p+Vector2(x,18),p+Vector2(x,123-j*52),INK,8)
