@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -751,3 +751,19 @@ func n_sell_news() -> void:
 	var gn := str(RunData.item("gundan")["name"])
 	ok(texts.has("卖了%s，得 %d 块" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
 	ok(texts.has("肚里的%s还你" % gn), "卖 肚里那件还你")
+
+
+## 画面数据里的 top.news 也带 kind：卖一件（now）加一条清早的话（later），view 里两种都在、kind 对得上。
+func n_view_news_kind() -> void:
+	var s := RunFlow.new_run(192, "plain", 0, {"runs": 2})
+	s["news"] = [{"who": "", "text": "门槛还回去了", "kind": "later"}]
+	var h := RunShelf.new_item(s, "dadutan", 0)
+	RunShelf.place_new(s, h)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(h["uid"])})
+	ok(r["ok"], "画面 news 卖得掉")
+	if not r["ok"]:
+		return
+	var news: Array = RunFlow.view(r["state"])["top"]["news"]
+	ok(not news.is_empty() and news.all(func(n): return ["now", "later"].has(str(n.get("kind", "")))), "画面 top.news 每条带 kind %s" % str(news))
+	ok(news.any(func(n): return str(n["kind"]) == "now" and str(n["text"]).begins_with("卖了")), "画面 卖了那条是 now")
+	ok(news.any(func(n): return str(n["kind"]) == "later" and str(n["text"]) == "门槛还回去了"), "画面 清早那条是 later")
