@@ -10,7 +10,7 @@
             对照：把住户里带招的件换成同大小同档白板（去招的孪生），同样量一遍。
             招的贡献 = 收益 − 孪生的收益，要 ≥ TRICK_LINE，说明逼人换摆法的是这一手招，不是强度。
   强度      住户对「为它重摆过」的替身的胜率。弱 15–28%、中 28–42%、强 42–60%。
-住户份额不受 economy.json 的 foe_tier_pct 管：按档给 tier_points 的 95%、105%、115%，记在 pts_pct。
+住户摆满当天格数（会摆的玩家也是满格），份额不受 economy.json 的 foe_fill_pct、foe_tier_pct 管：按档给 tier_points 的 95%、105%、115%，记在 pts_pct。
 """
 import argparse
 import json
@@ -191,7 +191,7 @@ def choose(lab, cands, people, day, band, top=8):
     return max(rows, key=lambda r: r[0])
 
 
-def record(lab, day, k, who, fam, band, genes, gain, win, habit_win, panel):
+def record(lab, day, k, who, fam, band, genes, gain, win, habit_win, panel, pts_pct):
     from foes import autopsy, idea_text
     catalog = lab.catalog
     _, drops = autopsy(lab, genes, panel, day)
@@ -208,7 +208,7 @@ def record(lab, day, k, who, fam, band, genes, gain, win, habit_win, panel):
             "trick": f"{an}会{word}：{it['text']}", "idea": idea_text(catalog, genes, a, b, pos),
             "line": lines[(k // 2 + k) % len(lines)].format(a=an, b=bn, pos=pos),
             "key": [genes[a][0], genes[b][0]], "win": round(100 * win), "win_habit": round(100 * habit_win),
-            "gain": round(100 * gain), "pts_pct": PTS[band],
+            "gain": round(100 * gain), "pts_pct": pts_pct,
             "items": [{"id": i, "tier": t} for i, t in genes]}
 
 
@@ -240,7 +240,7 @@ def make_day(lab, day, used, log=print):
         cands = evolve_one(lab, spec, mix, anchor, people, seed=f"t{day}-{k}")
         _, genes, gain, win, habit_win, twin = choose(lab, cands, people, day, band)
         real = next((b for b, (lo, hi) in BANDS.items() if lo <= win < hi), "弱" if win < 0.15 else "强")
-        row = record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel)
+        row = record(lab, day, k, who, fam, real, genes, gain, win, habit_win, panel, PTS[band])
         row["gain_twin"] = round(100 * twin)
         out.append(row)
         log(f"  d{day}-{k + 1:02d} {who} 想要{band}→{real} 胜率 {100 * win:.0f}% 收益 {100 * gain:+.0f} 孪生 {100 * twin:+.0f} {L.describe(genes, catalog)}")
