@@ -27,8 +27,8 @@ func paint() -> void:
 		var live: bool = selected == i and primary(id)
 		var fg: Color = INK if live else PAPER
 		slab(r,LIVE if live else PLUM,-6+i*6)
-		words(Rect2(x+27,271,504,66),"%d  %s  ·  %s" % [i+1,op.name,segment(op.seg)],38,fg,true)
-		words(Rect2(x+28,345,496,95),op.text,27,fg,false,0,2)
+		words(Rect2(x+27,267,504,63),"%d  %s  ·  %s" % [i+1,op.name,segment(op.seg)],38,fg,true)
+		words(Rect2(x+28,333,496,115),op.text,27,fg,false,0,3)
 		option(id)
 		target(id,r,{"do":"pick","i":int(op.get("i",i))})
 		if selected == i:

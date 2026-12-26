@@ -136,9 +136,13 @@ func services() -> void:
 		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
 	await route("shop-dao",["service","unflaw"],{})
 	await route("shop-dao",["service","swap"],{})
-	await route("loose",["service","part2","accept"],
-		{"do":"swap_part","uid":11,"slot":"lining","part":"chen_ruan"})
-	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"who":"qian"})
+	await route("loose",["service","part2"],{"do":"buy","part":2})
+	await route("dao",["service","part2"],{})
+	await route("dao",["service","part1"],{"do":"buy","part":1})
+	await route("dao",["service","scrap","scrap_next","scrap_bottom"],{"do":"scrap","uid":12,"slot":"bottom"})
+	await route("dao",["spares","spare_prev","accept"],{"do":"swap_part","uid":11,"slot":"lining","loose":2})
+	await route("dao",["service","unflaw","accept"],{"do":"unflaw","uid":11})
+	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"to":"浅浅"})
 
 func menus() -> void:
 	await route("pause",["resume"],{"do":"resume"})

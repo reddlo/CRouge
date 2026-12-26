@@ -56,9 +56,7 @@ def main():
     print(project, flush=True)
     if "--prepare" in sys.argv:
         return
-    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", [])]
-    if (project / "tests/view/screens/stories.gd").exists():
-        tests.append(("stories", []))
+    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", [])]
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
     for test, args in tests:

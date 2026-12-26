@@ -9,7 +9,8 @@ const SOURCE := {
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
-	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map"
+	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao",
+	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
@@ -18,7 +19,7 @@ const REST := ["title","title-save","handle","handle-open","event","event-long",
 	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -89,10 +90,12 @@ static func variant(n: String) -> Dictionary:
 			swap_preview(view)
 		"spares":
 			view.can.append("swap_part")
-			view.loose = data("shop-dao").body.parts
+			view.bag.loose = data("shop-dao").body.parts
 			var after: Dictionary = view.shelf.items[0].duplicate(true)
 			after.lines[0]["do"] = "落圆 8"
-			view.loose[0].previews = [{"uid":1,"card":after}]
+			view.bag.loose[0].previews = [{"uid":1,"card":after}]
+		"dao","dao-flaw","dao-parts","dao-lining":
+			dao(view)
 		"tonight":
 			view.top.tonight = data("rack").body.foe
 		"take":
@@ -103,6 +106,18 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func dao(view: Dictionary) -> void:
+	view.top.money = 14
+	view.body.service = {}
+	view.bag.loose = view.body.parts.duplicate(true)
+	view.bag.loose_max = 6
+	view.can.append("unflaw")
+	for key: String in ["swap","scrap","strip_flaw","lining"]:
+		view.body.service[key] = {"price":3,"ok":true,"why":""}
+	for i: int in view.body.parts.size():
+		view.body.parts[i].i = i
+		view.body.parts[i].sold = i == 2
 
 static func swap_preview(view: Dictionary) -> void:
 	view.top.money = 12
@@ -161,8 +176,14 @@ static func actions(n: String) -> Array:
 			return ["own11","scrap"]
 		"install":
 			return ["service","swap","mouth","install"]
-		"loose":
-			return ["service","part0"]
+		"loose","dao":
+			return ["service"]
+		"dao-lining":
+			return ["spares","spare_prev"]
+		"dao-flaw":
+			return ["service","unflaw"]
+		"dao-parts":
+			return ["service","scrap"]
 		"unflaw":
 			return ["service","unflaw"]
 		"merge":
