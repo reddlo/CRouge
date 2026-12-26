@@ -69,6 +69,9 @@ func _run() -> void:
 	_shop()
 	_ending()
 	_preview()
+	await process_frame
+	await process_frame
+	await create_timer(.2).timeout
 	page.free()
 	host.free()
 	battle.free()
