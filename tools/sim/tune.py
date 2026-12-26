@@ -4,7 +4,7 @@
   py -3 -X utf8 tools/sim/tune.py strong      按强阵容出现率，老出现的压下去
   py -3 -X utf8 tools/sim/tune.py family      强阵容占格越过 1.8 倍或低于 0.6 倍的族，整族挪 6%
   py -3 -X utf8 tools/sim/tune.py show        列出 tune.json 和物品文件里不一样的
-  加 --skip 粘 这一族（连带这一族的桥件）不动
+  加 --skip 粘 这一族（连带这一族的桥件）不动；加 --only a,b 只拧这几件
 
 一轮之后要重量（sim.py run marginal --changed）再拧下一轮。两把尺子轮着用，理由见原型 heavy/tune.py：
 只用边际会把条件苛刻的件抬到专精阵容里爆炸，所以不接雨的系数封顶 110，强阵容里老出现的另外压。
@@ -32,7 +32,7 @@ def base_tunes():
 
 
 def clamp(item, value):
-    top = TOP_REACT if item.get("rain") == "none" else TOP
+    top = TOP_REACT if item.get("rain") == "none" else max(TOP, item.get("tune", 100))   # 物品线自己写过更高的，许到那么高
     return int(max(LOW, min(top, round(value))))
 
 
@@ -113,6 +113,9 @@ def main():
         return 0
     changes = by_margin() if how == "margin" else by_strong() if how == "strong" else by_family()
     changes = {k: v for k, v in changes.items() if items[k]["fam"] not in skip and items[k].get("fam2") not in skip}
+    if "--only" in sys.argv:          # 例：--only jian,nipen  只拧这几件（别的件存着的边际是旧的时候用）
+        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
+        changes = {k: v for k, v in changes.items() if k in only}
     write(changes)
     print(f"{how}：改了 {len(changes)} 件")
     for k, v in sorted(changes.items(), key=lambda kv: kv[1]):
