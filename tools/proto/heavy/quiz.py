@@ -31,7 +31,10 @@ def got_lines(quiz):
 
 
 def load_quiz():
-    return load_json("quiz.json", FIXTURES)["quiz"]
+    """细则第 21 节的十道，加上收新零件时补的（tests/rules/quiz_parts.json）。"""
+    extra = FIXTURES.parent / "rules"
+    more = load_json("quiz_parts.json", extra)["quiz"] if (extra / "quiz_parts.json").exists() else []
+    return load_json("quiz.json", FIXTURES)["quiz"] + more
 
 
 def check_all():

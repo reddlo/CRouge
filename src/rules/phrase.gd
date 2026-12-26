@@ -97,7 +97,10 @@ static func _render(r: Dictionary) -> Dictionary:
 			limits.append(sg["limit"])
 	if r["bare"] and to0 == "正下方":
 		to0 = ""
-	return {"on": r["on"], "do": "，".join(dos), "to": to0, "limit": "，".join(limits)}
+	var limit := "，".join(limits)
+	if r.get("tight", false):                      # 还长：限制栏写短
+		limit = limit.replace("每场", "限").replace("加的至多", "至多")
+	return {"on": r["on"], "do": "，".join(dos), "to": to0, "limit": limit}
 
 
 ## 太长就先省掉默认的「正下方」，还长、而且行数没满，就在动作之间拆开，后一半写「随后」。
@@ -122,6 +125,9 @@ static func _fit(rows: Array) -> void:
 				rest["bare"] = true
 			rows.insert(k + 1, rest)
 		k += 1
+	for r in rows:
+		if line_len(_render(r)) > MAX_CHARS:
+			r["tight"] = true
 
 
 static func _with_segs(r: Dictionary, segs: Array) -> Dictionary:
@@ -159,6 +165,12 @@ static func _act_text(act: Dictionary) -> Dictionary:
 		tpl = pa.get("card_own", tpl)
 	if kind == "prick" and n:
 		tpl = pa.get("card_n", tpl)
+	if act.get("side", "") == "opp" and pa.has("card_opp"):
+		tpl = pa["card_opp"]
+	if act.has("set") and pa.has("card_" + str(act["set"])):
+		tpl = pa["card_" + str(act["set"])]
+	if act.has("per") and not act.has("k10") and not act.has("top") and pa.has("card_per"):
+		tpl = pa["card_per"]
 	if pa.has("limit"):
 		limits.append(str(pa["limit"]).replace("{n}", _unit(n, unit)))
 	var n_text := _unit(n, unit)
@@ -167,7 +179,8 @@ static func _act_text(act: Dictionary) -> Dictionary:
 	if act.has("per"):
 		var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": act["per"] + " +{k}", "p": act["per"] + " {p}%"})
 		if act.has("k10"):
-			tail = "，" + str(per["k"]).replace("{k}", _frac(int(act["k10"]), 10))
+			var k10 := int(act["k10"])
+			tail = "，" + str(per["k"]).replace("{k}", str(k10 / 10) if k10 >= 100 else _frac(k10, 10))
 		elif act.has("top"):
 			tail = "，+" + str(per["p"]).replace("{p}", str(act["take_pct"]))
 			limits.append("加的至多 %d" % int(act["top"]))
@@ -247,12 +260,12 @@ static func _act_target(act: Dictionary) -> String:
 			return str(tg["land"].get(seg, seg))
 		"drain":
 			return _item_name(act.get("from", "front"))
-		"stash", "cut", "rush", "tide", "prick", "rollall":
+		"stash", "cut", "rush", "tide", "prick", "rollall", "roll_out", "roll_clock":
 			return ""
 	var default_who := "self"
-	if kind in ["again", "pour", "goo", "lid", "open"]:
+	if kind in ["again", "pour", "goo", "lid", "open", "mortar"]:
 		default_who = "out"
-	elif kind in ["tag", "wipe"]:
+	elif kind in ["tag", "wipe", "stack_on"]:
 		default_who = "sides"
 	elif kind == "copy":
 		default_who = "in"

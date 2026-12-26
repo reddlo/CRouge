@@ -62,7 +62,7 @@ func pour(u: T.Unit, target: T.Unit, n: int) -> void:
 
 
 ## 给口子上状态。同一种只留更长的，不叠时间（第 9 节）。
-func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit) -> void:
+func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit, keep: bool = false) -> void:
 	var until := t + ticks
 	if kind == "糊":
 		if T.has_tag(x.tags, "盖") or x.lid_until:
@@ -74,6 +74,7 @@ func mouth(x: T.Unit, kind: String, ticks: int, u: T.Unit) -> void:
 		x.goo_until = until
 		x.goo_w = T.fdiv(goo_w_per_sec * ticks * int(tier_pct[u.c.tier]), 100 * tps)
 		x.goo_src = u.ref
+		x.goo_keeper = u if keep else null        # keep：到点那团落回糊它的那件开口底下
 	elif kind == "盖":
 		if until <= x.lid_until:
 			miss(u, "已经盖着")
@@ -109,6 +110,12 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 		x.goo_until = 0
 		var n := x.goo_w
 		x.goo_w = 0
+		var keeper := x.goo_keeper
+		x.goo_keeper = null
+		if keeper != null and how == "到点" and n > 0:
+			note_water(x)
+			_drop_goo(keeper, keeper.ref, n)
+			return
 		if how == "到点" and n > 0:
 			var ps := parts(n, x.segs)
 			for j in range(0, ps.size(), 2):
@@ -118,6 +125,16 @@ func unmouth(x: T.Unit, kind: String, how: String, u: T.Unit = null) -> void:
 					if log_on:
 						log_board("落", x.goo_src, T.pile_ref(p), ps[j + 1], {"how": "糊掉下来"})
 	note_water(x)
+
+
+func _drop_goo(at: T.Unit, src: String, n: int) -> void:
+	var ps := parts(n, at.segs)
+	for j in range(0, ps.size(), 2):
+		if ps[j + 1]:
+			var p := T.pile_id(at.side, ps[j], T.SF)
+			board.add(p, ps[j + 1])
+			if log_on:
+				log_board("落", src, T.pile_ref(p), ps[j + 1], {"how": "糊掉下来"})
 
 
 func begin_system() -> void:
@@ -205,6 +222,8 @@ func items_of(u: T.Unit, name: String) -> Array:
 			return _opp_one(u, name, theirs)
 	if name.begins_with("opp_fast"):
 		return _opp_fast(theirs, name.substr(8).to_int())
+	if name == "actor":                         # 只有糊盖敞认得，别的动作挑不到
+		return []
 	push_error("不认识的物品目标：%s" % name)
 	return []
 
@@ -309,4 +328,9 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 			return u.segs[u.segs.size() - 1] == 2
 		14:
 			return posture_of(u.side) < 0
+		15:
+			return u.front != null and (u.front.goo_until != 0 or u.front.lid_until != 0)
+		16:
+			var p := board.heaviest(u.side, PackedInt32Array([0, 1, 2]), T.SOLID, false, false)
+			return p >= 0 and board.w[p] * 2 >= line
 	return false

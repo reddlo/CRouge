@@ -31,4 +31,21 @@ static func run() -> bool:
 	if plain != snap:
 		print("  正常的阵容被改了")
 		ok = false
+	ok = _side_ticks() and ok
 	return ok
+
+
+## 第 19 节：call_ticks 写在一边，只管这边沾水时一声几拍，盖过整场的。
+static func _side_ticks() -> bool:
+	var stone := {"cells": 9, "items": [{"id": "yacangshi", "cell": 7, "start_water": "full"}]}
+	var empty := {"cells": 9, "items": []}
+	var me8 := stone.duplicate(true)
+	me8["call_ticks"] = 8
+	var foe8 := empty.duplicate(true)
+	foe8["call_ticks"] = 8
+	var got := [Battle_.run(stone, empty, {"line": 120})["ticks"], Battle_.run(me8, empty, {"line": 120})["ticks"],
+		Battle_.run(stone, foe8, {"line": 120})["ticks"], Battle_.run(me8, empty, {"line": 120, "call_ticks": 12})["ticks"],
+		Battle_.run(stone, empty, {"line": 120, "call_ticks": 12})["ticks"]]
+	var good: bool = got == [90, 84, 90, 84, 96]
+	print("  一声几拍按边写：%s %s" % [got, "对" if good else "该是 [90, 84, 90, 84, 96]"])
+	return good

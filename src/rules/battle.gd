@@ -49,6 +49,9 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 			return err
 		b.need[side] = int(data.get("calls_need", rules["calls_need"]))
 		b.money[side] = int(data.get("money", 0))
+	for side in 2:
+		var own := int(sides[side].get("call_ticks", 0))
+		b.side_ticks[side] = own if own > 0 else b.call_ticks
 	b.board = BoardT.new(me.get("arms", rules["arms"]), foe.get("arms", rules["arms"]))
 	_link_fronts(b.units[0], b.units[1])
 	_link_fronts(b.units[1], b.units[0])
