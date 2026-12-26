@@ -4,7 +4,7 @@
   "witness": 0
  },
  "dingban": {
-  "hits": 181,
+  "hits": 183,
   "witness": 0
  },
  "fenban": {
@@ -16,7 +16,7 @@
   "witness": 0
  },
  "jiaodiban": {
-  "hits": 154,
+  "hits": 157,
   "witness": 0
  },
  "kongban": {
@@ -24,23 +24,23 @@
   "witness": 17
  },
  "luoban": {
-  "hits": 114,
+  "hits": 115,
   "witness": 0
  },
  "poqiban": {
-  "hits": 7,
+  "hits": 6,
   "witness": 10
  },
  "ruanban": {
-  "hits": 149,
+  "hits": 153,
   "witness": 0
  },
  "songban": {
-  "hits": 60,
+  "hits": 59,
   "witness": 7
  },
  "tuoshuiban": {
-  "hits": 45,
+  "hits": 46,
   "witness": 10
  },
  "xiepoban": {
@@ -48,7 +48,7 @@
   "witness": 0
  },
  "zhanban": {
-  "hits": 154,
+  "hits": 159,
   "witness": 0
  }
 }

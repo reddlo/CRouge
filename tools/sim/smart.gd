@@ -1,9 +1,11 @@
 extends SceneTree
+
+const BotGood := preload("res://tools/sim/bot_good.gd")
 ## 用骨架线的会摆玩家（src/cli/play_bot_smart.gd 的 BotSmart）量预制住户。由 tools/sim/smart.py 并行调起。
 ##
 ## run 模式：整局自动打完，每晚的对手换成 data/foes 里那一天的一套（按局号轮着挑），
 ##   每晚开打前把状态存成 <snaps>/d<天>_<局>.bin，最后一行一局写进 --out（JSON 行）。
-##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0] [--bot smart|story|random|greedy]
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0] [--bot smart|good|story|random|greedy]
 ## eval 模式：读 <snaps>/d<天>_*.bin，对 --foes 文件里每一套（可带 variants），让 BotSmart 当场试摆再打，
 ##   也照存档里原样的摆法打一场（惯用摆法），每套写一行 JSON 进 --out。
 ##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24] [--habit-only] [--wild]
@@ -81,7 +83,8 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7919 + 17
 	var s := RunFlow.new_run(seed, "plain", rank, {"runs": 0})
-	var row := {"seed": seed, "nights": [], "foes": [], "problem": "", "shelves": []}
+	var row := {"seed": seed, "nights": [], "foes": [], "problem": "", "shelves": [], "fights": []}
+	var fought := 0
 	var set_day := 0
 	var snapped := 0
 	for n in MAX_ACTS:
@@ -96,6 +99,12 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 		var v := RunFlow.view(s)
 		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
 			break
+		# 每晚这一场：秒数（拍÷10）、两边最后的总重、开打前手里剩的金币（17 第二节第 4 条）
+		if str(v["phase"]) in ["battle", "result"] and fought != day and str(s.get("now", {}).get("kind", "")) == "night":
+			fought = day
+			var sm: Dictionary = s["now"].get("sum", {})
+			row["fights"].append({"day": day, "ticks": int(sm.get("ticks", 0)), "pressure": sm.get("pressure", [0, 0]),
+				"winner": int(sm.get("winner", -1)), "money": int(s["money"])})
 		if str(v["phase"]) == "rack" and snapped != day:
 			snapped = day
 			row["shelves"].append(_shelf_note(s))
@@ -121,6 +130,12 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 ## smart：会摆的（BotSmart）。story：见事就去、少逛摊——地图上先挑「事」，没有就打小板，都没有才进摊子；
 ## 进了摊子、摆架子、打仗都照会摆的来（14-playtest3 第四节「听故事的人」）。其余交给 BotBrain。
 func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if bot == "good":
+		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
+			var vg: Dictionary = v.duplicate(true)
+			vg["body"]["reroll"] = 9999
+			return BotGood.decide(vg, s, rng)
+		return BotGood.decide(v, s, rng)
 	if bot == "story" and str(v["phase"]) == "map":
 		var rank := {"事": 0, "小板": 1, "摊子": 2}
 		var best := -1
