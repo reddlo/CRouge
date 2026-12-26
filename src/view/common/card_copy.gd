@@ -9,6 +9,16 @@ const LEGACY := {
 	"开口那一段":"正下方那段", "本段":"正下方那段", "同段":"正下方那段",
 	"裂开":"劈开", "裂 ":"劈 ", "断声":"断水", "抢声":"抢水"
 }
+## 15 换词表：族写类型名，档写「N 级」。
+const FAMILY_NAMES := {"滚":"滚球","摞":"堆叠","粘":"泥巴","顶":"气泡","溢":"快进","憋":"蓄力","套":"套娃",
+	"捎":"跑腿","攒":"存钱","晃":"摇摆","捞":"打捞"}
+
+static func family_name(fam: String) -> String:
+	return str(FAMILY_NAMES.get(fam,fam))
+
+static func level_name(tier: int) -> String:
+	return "%d 级" % (clampi(tier,0,3)+1)
+
 static var _call := RegEx.create_from_string("数到第([一二三四五0-9]+)声")
 
 static func clean(value: String) -> String:

@@ -52,17 +52,23 @@ func reset_page() -> void:
 
 func paint() -> void:
 	header()
-	words(Rect2(25,108,129,72),"摊子",43,INK,true)
-	standing(body.who,202,230,139,mood(body))
-	beam(Rect2(23,225,259,17),-4)
-	words(Rect2(25,242,257,60),str(body.who),35,PLUM,true,1)
-	var pitch: float = 1566.0/maxi(body.goods.size(),1)
+	side_panel()
+	# 场景区左边：上面一排五件货（高卡），下面店主和它的话（对话框）；右边说明栏和按钮（16）。
+	var pitch: float = 1250.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
-		goods(i,body.goods[i],Rect2(301+i*pitch,102,pitch-12,201))
+		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
-	if held.is_empty() and not guiding():
-		words(Rect2(53,688,1166,70),str(body.line),29,PLUM,false,0,2)
-		money_hint(Rect2(1237,697,638,57))
+	if not guiding():
+		standing(body.who,118,736,130,mood(body))
+		words(Rect2(20,736,200,40),str(body.who),26,PLUM,true,1)
+		if held.is_empty() and str(body.line) != "":
+			var bubble := Rect2(250,540,1010,150)
+			draw_rect(bubble,PAPER)
+			draw_rect(bubble,INK,false,3)
+			shape([0,0,-34,40,24,0],PAPER,Vector2(250,640))
+			draw_line(Vector2(250,640),Vector2(216,680),INK,3)
+			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
+	money_hint(L.MONEY)
 	paint_shelf()
 
 func default_reading() -> Dictionary:
@@ -90,81 +96,88 @@ func buy_reason(g: Dictionary, index: int) -> String:
 		return "没有空格"
 	return ""
 
+## 一件货一张高卡：上面是图（左上类型图标，右上缺陷），下面依次写名字、类型和等级、价钱。
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
 	var reason: String = buy_reason(g,i)
-	if selected == i:
-		slab(r,GREEN,-4)
-	var center: float = r.get_center().x
-	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
-	var left: float = 14 if inset > 1 else 81
-	var right: float = 16
-	if inset == 1:
-		var family: String = str(g.card.get("fam",""))
-		if mark("families",family,Rect2(r.position.x+16,r.position.y+9,49,49),true):
-			var family_tag := Rect2(r.position.x+6,r.position.y+62,72,45)
-			slab(family_tag,INK,-1)
-			words(family_tag,family+"族",25,PAPER,true,1)
-		if g.card.get("flaw") is Dictionary:
-			right = 110
-			var flaw: Dictionary = g.card.flaw
-			var label := Rect2(r.end.x-108,r.position.y+6,102,134)
-			slab(label,PLUM,-1)
-			mark("flaws",flaw,Rect2(label.position+Vector2(28,5),Vector2(44,44)),true)
-			words(Rect2(label.position+Vector2(4,51),Vector2(94,81)),flaw.name,24,PAPER,false,1,2)
-	item(g.card,Rect2(r.position+Vector2(left,inset),Vector2(r.size.x-left-right,146-inset)))
-	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
-	# 价签写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
-	var price: String = "%d 块" % g.price
+	var card: Dictionary = g.card
+	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
+	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
+	var family: String = str(card.get("fam",""))
+	if card.get("flaw") is Dictionary:
+		var flaw: Dictionary = card.flaw
+		var label := Rect2(r.end.x-92,r.position.y+8,84,96)
+		draw_rect(label,PLUM)
+		mark("flaws",flaw,Rect2(label.position+Vector2(22,4),Vector2(40,40)),true)
+		words(Rect2(label.position+Vector2(2,46),Vector2(80,48)),"缺陷",22,PAPER,false,1)
+	var shown: Dictionary = card.duplicate()
+	shown["hide_tier"] = true
+	item(shown,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
-		price += " · "+(reason if reason.length() <= 4 else "买不了")
-		draw_rect(Rect2(r.position,Vector2(r.size.x,142)),Color(INK,0.2))
-	var tag := Rect2(center-r.size.x*0.46,r.position.y+147,r.size.x*0.92,52)
-	slab(tag,INK if reason == "" else PLUM,-1)
+		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
+	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
+	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
+	# 类型图标放在类型那行字前面
+	var kind: String = Copy.family_name(family)+"  ·  "+Copy.level_name(int(card.get("tier",0)))
+	var kw: float = width(_body,kind,30 if large else 24)
+	var kx: float = r.get_center().x-(kw+34)*0.5
+	mark("families",family,Rect2(kx,r.position.y+286,30,30),false)
+	words(Rect2(kx+34,r.position.y+282,kw+4,40),kind,24,PLUM,false,0)
+	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
+	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
 	var listed: int = int(g.get("list_price",g.price))
 	if listed != int(g.price):
-		var old := Rect2(tag.position+Vector2(8,0),Vector2(tag.size.x*0.3,tag.size.y))
-		words(old,str(listed),24,WATER,false,1)
+		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
+		words(old,str(listed),24,PLUM,false,1)
 		var mid: float = old.get_center().y
-		draw_line(Vector2(old.position.x+6,mid+2),Vector2(old.end.x-6,mid-2),WATER,3)
-		tag = tag.grow_individual(-tag.size.x*0.3,0,0,0)
-	words(tag,price,27,PAPER,true,1)
+		draw_line(Vector2(old.position.x+6,mid+2),Vector2(old.end.x-6,mid-2),PLUM,3)
+		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
+	words(tag,"%d 金币" % int(g.price),34,INK if reason == "" else PLUM,true,1)
+	draw_rect(r,INK,false,6 if selected == i else 2)
 	option(id)
-	target(id,r,{"do":"buy","i":i},reason,g.card,true)
+	target(id,r,{"do":"buy","i":i},reason,card,true)
 
 func actions() -> void:
 	var buyable: bool = false
+	var buy_label: String = ""
+	var reason: String = ""
 	if not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
-		var reason: String = buy_reason(g,selected)
+		reason = buy_reason(g,selected)
 		buyable = reason == ""
-		button("buy",Rect2(1471,317,404,101),"买%s  %d 块" % [g.card.name,g.price],{"do":"buy","i":selected},true,reason,41)
+		buy_label = "购买 %s  %d 金币" % [g.card.name,g.price]
 	# 重看能不能点只听骨架的 reroll_ok / reroll_why；白送的重看价是 0。
 	var reroll: String = ""
 	if not can("reroll"):
-		reroll = "不能重看"
+		reroll = "不能刷新"
 	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
-		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "块不够"
-	var cost: String = "白送" if int(body.reroll) == 0 else "%d 块" % int(body.reroll)
-	# 骨架的原因可能带括号说明（「块不够（有 1 块粘在罐底花不出去）」）：按钮上只写括号前那句，点了再说全的。
+		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "金币不够"
+	var cost: String = "免费" if int(body.reroll) == 0 else "%d 金币" % int(body.reroll)
 	var short: String = reroll.get_slice("（",0).strip_edges() if reroll != "" else ""
-	button("reroll",Rect2(1471,431,404,79),"再看一眼 "+cost,{"do":"reroll"},false,short,30)
-	if short != reroll:
-		zones[zones.size()-1].why = reroll
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
-		services.append("散件")
-	if not service("swap").is_empty():
-		services.append("换件")
-	elif not service("scrap").is_empty():
-		services.append("拆件")
+		services.append("配件")
+	if not service("swap").is_empty() or not service("scrap").is_empty():
+		services.append("改装")
 	if not service("unflaw").is_empty():
-		services.append("卸毛病")
-	if not services.is_empty():
-		button("service",Rect2(1471,520,404,74)," · ".join(services),{},false,"",27)
-		button("leave",Rect2(1471,604,404,73),"走了",{"do":"leave"},not buyable)
+		services.append("去缺陷")
+	# 16：主按钮只有一个——能买就是「购买」，不能买就是「离开」；其余是次按钮。
+	var slot: int = 0
+	if buyable:
+		primary_button("buy",buy_label,{"do":"buy","i":selected})
+		second_button(slot,"leave","离开",{"do":"leave"})
+		slot += 1
 	else:
-		button("leave",Rect2(1471,549,404,129),"走了",{"do":"leave"},not buyable)
+		primary_button("leave","离开",{"do":"leave"})
+		if buy_label != "":
+			second_button(slot,"buy",buy_label,{"do":"buy","i":selected},reason)
+			slot += 1
+	second_button(slot,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	if short != reroll:
+		zones[zones.size()-1].why = reroll
+	slot += 1
+	if not services.is_empty() and slot < 3:
+		second_button(slot,"service"," · ".join(services),{})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:

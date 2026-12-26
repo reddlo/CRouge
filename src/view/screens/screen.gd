@@ -262,7 +262,8 @@ func guided_zone() -> String:
 	var point: String = guide.get("point","")
 	match point:
 		"top","foe":
-			return "tonight"
+			# 16：信息栏不能点；傍晚前指对方的第一件，别的页指「看今晚的对手」。
+			return "foe0" if not zone("foe0").is_empty() else "tonight"
 		"options","choices.marks":
 			if view.phase == "map":
 				for i: int in body.options.size():
@@ -567,7 +568,9 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id == "morning_try":
+	if z.id == "terms" and overlay == "" and view.phase != "pause":
+		open_terms()
+	elif z.id == "morning_try":
 		for it: Dictionary in morning.get("items",[]):
 			if int(it.get("try_uid",0)) > 0:
 				_try_uid = int(it.try_uid)

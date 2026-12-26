@@ -68,17 +68,13 @@ func _stage(battle: Dictionary, result: Dictionary) -> void:
 	assert(actions.is_empty())
 	page._process(0.12)
 	assert(actions==["next"])
+	# 15 第五节：战后页拿掉。结果那一步还是这张战斗页，停在收场，画胜负和「继续」。
 	stage.show_view(result)
-	var after := stage.page() as After
-	_match_cards(after.analysis.game.cards,result.body)
-	assert(after.analysis.turns.size()==result.body.turns.size() and not after.analysis.turns.is_empty())
-	after._back()
-	assert(actions==["next","pause"])
-	stage.show_view({"phase":"pause","body":{"overlay":true}})
-	stage.show_view(result)
-	assert(stage.page()==after and actions==["next","pause"])
+	assert(stage.page()==page and page.outcome_shown())
+	page._click(page.HUD.OUTCOME_GO.get_center())
+	assert(actions==["next","next"])
 	stage.free()
-	print("STAGE_PASS 真局异步算战、暂停余时、继续一次、战后打开暂停单")
+	print("STAGE_PASS 真局异步算战、暂停余时、继续一次、收场写结果并继续")
 
 func _assert_pause(stage: ShellStage, page: Page, battle: Dictionary, actions: Array[String]) -> void:
 	var t := page.clock

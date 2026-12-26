@@ -36,6 +36,8 @@ var effective_speed: float:
 var _auto_fast := true
 var _overlay_open := false
 var _remaining := -1.0
+## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
+var outcome: Dictionary = {}
 var _continued := false
 var clock: float = 0.0
 var ready_to_play: bool = false
@@ -85,6 +87,9 @@ func _place() -> void:
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
 	ready_to_play = false
+	outcome = {}
+	if replay != null and replay.options is Dictionary:
+		replay.options.erase("_outcome")
 	_remaining = -1.0
 	_continued = false
 	_overlay_open = false
@@ -229,7 +234,7 @@ func _process(delta: float) -> void:
 		_struck += 1
 		_hit(_struck)
 	# 从胜负字第一次出现开始按实秒计时，包含收场动效。手动停帧和战后重放不抢走画面。
-	if replay.state.winner>=-1 and _remaining<0 and not replay.options.get("review",false):
+	if replay.state.winner>=-1 and _remaining<0 and outcome.is_empty() and not replay.options.get("review",false):
 		_remaining = 2.0
 	if clock >= replay.score.duration:
 		pause()
@@ -263,6 +268,8 @@ func _foreground() -> void:
 		Board.focus_pair(_overlay,frame)
 		Blocks.weights(_overlay,frame,taken())
 		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
+		if outcome_shown():
+			HUD.draw_outcome(_overlay,frame,outcome)
 
 ## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
 func taken() -> Array[Rect2]:
@@ -299,7 +306,26 @@ func _gui_input(event: InputEvent) -> void:
 				_click(event.position-_stage.position)
 				accept_event()
 
+## 外壳交来 result 那一步的 body：winner、gain{money,items}、high（已输几次）、high_max（可选）。
+func show_outcome(body: Dictionary) -> void:
+	outcome = body.duplicate(true)
+	replay.options["_outcome"] = true
+	_continued = false
+	_remaining = -1.0
+	pause()
+	_redraw()
+
+func outcome_shown() -> bool:
+	return not outcome.is_empty() and ready_to_play and clock >= replay.score.duration-0.0001
+
 func _click(p: Vector2) -> void:
+	if outcome_shown():
+		if HUD.OUTCOME_GO.has_point(p):
+			_continue_once()
+		elif HUD.OUTCOME_AGAIN.has_point(p):
+			seek_seconds(0)
+			play()
+		return
 	if _remaining>=0:
 		_continue_once()
 		return
@@ -389,7 +415,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_SPACE:
-			if _remaining>=0: _continue_once()
+			if _remaining>=0 or outcome_shown(): _continue_once()
 			elif playing: pause()
 			else: play()
 		KEY_S: step(-1 if event.shift_pressed else 1)

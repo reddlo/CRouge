@@ -73,9 +73,9 @@ func _depth() -> void:
 	if game.has_method("goal"):
 		for side: int in 2:
 			var label := str(game.call("goal",side))
-			check("斗沿板" in label and "四瓢" in label and "五瓢" not in label,"13 开场没写清四瓢的来由")
+			check("斗沿板" in label and "4 桶" in label and "5 桶" not in label,"13 开场没写清要装 4 桶的来由")
 		page.seek_event(3)
-		check("五瓢" in str(game.call("goal",1)) and "四瓢" in str(game.call("goal",0)),"13 单边加深")
+		check("5 桶" in str(game.call("goal",1)) and "4 桶" in str(game.call("goal",0)),"13 单边加深")
 	else:
 		check(false,"13 斗上没有开场的瓢数和来由")
 	page.free()

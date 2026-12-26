@@ -131,7 +131,7 @@ func _words() -> void:
 	var game := _game(b)
 	var f := Frame.new()
 	f.setup(game,{})
-	for row: Array in [["按住","1/2",20,"对面中段"],["百分比","0:8",-7,"-7%"],
+	for row: Array in [["按住","1/2",20,"对方中段"],["百分比","0:8",-7,"-7%"],
 			["滚的计时","板",20,"滚"],["滚的计时","板",0,"滚"],["加深","垫子",1,"瓢"],["撑着","垫子",15,"%"]]:
 		var e := {"k":"加","s":"0:8","o":row[1],"n":row[2],"x":{"how":row[0]}}
 		var sentence := HUD.action(f,e)

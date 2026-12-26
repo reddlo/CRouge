@@ -330,6 +330,8 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))
 		failed += 1
 		return {}
+	if phase == "map" and commands.is_empty():
+		await operate("go")   # 16：点卡片只是选中，「前往」才去
 	if phase == "plank" and commands.is_empty():
 		if not await operate(page.main_id):
 			failed += 1

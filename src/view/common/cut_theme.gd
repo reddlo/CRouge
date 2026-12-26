@@ -8,7 +8,7 @@ const WATER := Color("#60d6e6")
 const ORANGE := Color("#ff722e")
 const FOE := Color("#594469")
 const ME := Color("#748249")
-const TIERS := ["薄", "厚", "实", "沉"]
+const TIERS := ["1 级", "2 级", "3 级", "4 级"]   # 15：等级写数字
 const BASE := Vector2(1920, 1080)
 const BODY_PATHS := ["NotoSansSC.ttf"]
 
@@ -78,7 +78,7 @@ static func team(side: int) -> Color:
 	return ME if side == 0 else FOE
 
 static func who(side: int) -> String:
-	return "我" if side == 0 else "对面"
+	return "我方" if side == 0 else "对方"
 
 static func poly(c: CanvasItem, coords: Array, color: Color = INK) -> void:
 	var pts := PackedVector2Array()

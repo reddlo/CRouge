@@ -356,8 +356,8 @@ func _draw_edges() -> void:
 
 func _draw_tier() -> void:
 	var rect := tier_rect()
-	if not rect.has_area():
-		return
+	if not rect.has_area() or bool(card.get("hide_tier",false)):
+		return   # 商店的货卡下面已经写了「1 级」，图上不再挂等级牌
 	var tier := clampi(int(card.tier),0,3)
 	Cut.slab(_over,rect.grow(1),Cut.PAPER,2)
 	Cut.slab(_over,rect.grow(-1),Cut.INK,2)
@@ -365,7 +365,7 @@ func _draw_tier() -> void:
 		var p := Vector2(rect.get_center().x+7*(i-tier*0.5),rect.position.y+1)
 		Cut.poly(_over,[p.x-2,p.y, p.x+3,p.y, p.x,p.y+10, p.x-2,p.y+9],Cut.PAPER)
 	var text := Rect2(rect.position+Vector2(0,9),rect.size-Vector2(0,13))
-	Cut.text(_over,Cut.TIERS[tier],text,mini(Cut.px(26),int(text.size.y)-2),Cut.PAPER,true)
+	Cut.text(_over,str(tier+1),text,mini(Cut.px(26),int(text.size.y)-2),Cut.PAPER,true)   # 等级牌写数字
 
 func _draw_marks() -> void:
 	if _flaw:

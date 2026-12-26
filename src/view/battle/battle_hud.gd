@@ -6,8 +6,11 @@ const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
-const BUTTONS := ["暂停","逐步","慢半","一倍","两倍","四倍"]
+const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
+const OUTCOME := Rect2(560,300,800,420)
+const OUTCOME_GO := Rect2(760,560,400,100)
+const OUTCOME_AGAIN := Rect2(860,672,200,40)
 
 static func button(i: int) -> Rect2:
 	return Rect2(496+i*156,975,145,57)
@@ -27,10 +30,11 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.poly(c,[1605,0,1920,0,1920,98,1704,91,1643,58],Cut.ME)
 	Blocks.notches(c,1,Vector2(29,47),25)
 	Blocks.notches(c,0,Vector2(1893,47),25)
-	Cut.text(c,"对面",Rect2(44,6,105,82),Cut.px(49),Cut.PAPER,true)
-	Cut.text(c,"我",Rect2(1808,6,77,82),Cut.px(51),Cut.PAPER,true)
-	Cut.text(c,str(f.game.pressure(1)),Rect2(148,9,124,76),Cut.px(33),Cut.PAPER,true)
-	Cut.text(c,str(f.game.pressure(0)),Rect2(1698,10,118,76),Cut.px(33),Cut.PAPER,true)
+	# 16：左上「对方 总重」，右上「我方 总重」。
+	Cut.text(c,"对方",Rect2(44,4,100,48),Cut.px(36),Cut.PAPER,true)
+	Cut.text(c,"总重 %d" % f.game.pressure(1),Rect2(44,48,240,42),Cut.px(28),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
+	Cut.text(c,"我方",Rect2(1776,4,100,48),Cut.px(36),Cut.PAPER,true)
+	Cut.text(c,"总重 %d" % f.game.pressure(0),Rect2(1636,48,240,42),Cut.px(28),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_RIGHT)
 	var title := _detail(f) if not playing and f.hover else ""
 	if title.is_empty():
 		title = standing(f) if f.has_path() else headline(f)
@@ -38,40 +42,39 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
 	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
 	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
-	_controls(c,f,playing,speed,hovered,done,fast,waiting)
+	# 收场时控制条藏掉，只留结果那张
+	if not (done and f.game.options.get("_outcome",false)):
+		_controls(c,f,playing,speed,hovered,done,fast,waiting)
 
 static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool, fast: bool, waiting: bool) -> void:
 	if waiting:
-		Cut.text(c,"两秒后自动翻页，点画面立刻看",Rect2(580,975,535,57),Cut.px(29),Cut.INK)
+		Cut.text(c,"两秒后看结果，点画面立刻看",Rect2(580,975,535,57),Cut.px(29),Cut.INK)
 		Cut.slab(c,Rect2(1126,975,210,57),Cut.ORANGE)
-		Cut.text(c,"看战后",Rect2(1126,975,210,57),Cut.px(30),Cut.INK,true)
+		Cut.text(c,"看结果",Rect2(1126,975,210,57),Cut.px(30),Cut.INK,true)
 		return
 	if fast:
 		Cut.text(c,"空档 ×3",Rect2(322,1033,164,41),Cut.px(24),Cut.INK,true)
-	var accent := done or (not playing and f.focus.is_empty() and f.kind not in ["响","落","应","声","抢"])
+	# 16：底下一条控制是系统键——细线描边、没有实心底、字小，和场面用一道线隔开。
+	c.draw_line(Vector2(300,962),Vector2(1720,962),Cut.INK,3)
 	for i: int in BUTTONS.size():
 		var area := button(i)
 		var current: bool = i >= 2 and speed == SPEEDS[i-2]
-		var fill := Cut.INK if current or not i else Cut.PAPER
-		if i == 0 and accent:
-			fill = Cut.ORANGE
-		var ink := Cut.PAPER if fill == Cut.INK else Cut.INK
 		var label: String = BUTTONS[i]
 		if i == 0 and not playing:
-			label = "看战后" if done else "继续"
+			label = "继续"
 		if i == 1 and done:
-			label = "重演"
-		Cut.slab(c,area,fill,i)
-		Cut.text(c,label,area,Cut.px(28),ink,true)
+			label = "重看"
+		c.draw_rect(area,Cut.INK,false,5 if current else 2)
+		Cut.text(c,label,area,Cut.px(26),Cut.INK,current)
 		if i == hovered:
-			Cut.cut(c,area.end-Vector2(121,9),area.end-Vector2(21,6),5,ink)
+			c.draw_line(area.position+Vector2(14,area.size.y-8),area.end-Vector2(14,8),Cut.INK,3)
 	var t := f.tick * 0.1
 	Cut.text(c,"%.1f 秒" % t,Rect2(314,975,171,63),Cut.px(33),Cut.INK,true)
 	if f.game.options.get("review",false):
-		Cut.slab(c,BACK,Cut.INK)
-		Cut.text(c,"回战后",BACK,Cut.px(28),Cut.PAPER,true)
+		c.draw_rect(BACK,Cut.INK,false,2)
+		Cut.text(c,"返回",BACK,Cut.px(26),Cut.INK,false)
 	else:
-		Cut.text(c,"Alt 看全部分量",Rect2(1439,981,260,51),Cut.px(),Cut.INK,true)
+		Cut.text(c,"按住 Alt 看全部重量",Rect2(1439,981,280,51),Cut.px(),Cut.INK,false)
 	Cut.slab(c,SCRUB,Cut.PAPER)
 	var x := SCRUB.position.x + SCRUB.size.x*f.sec/maxf(0.01,f.score.duration)
 	if x > SCRUB.position.x+1:
@@ -116,7 +119,11 @@ static func standing(f: Frame) -> String:
 	var side := Cut.who(0 if delta > 0 else 1)
 	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
-		return "还钉着 %d 根，先把钉子崩开" % int(f.state.nails)
+		# 15：说得清的话——还有几根钉子、我方要比对方重多少才撬得开下一根（规则第 15 节：差 × 4 ≥ 线 × 第几根）。
+		var total := int(f.game.options.get("nails",int(f.state.nails)))
+		var popped := total-int(f.state.nails)
+		var need := ceili(float(int(f.state.line))*(popped+1)/4.0)
+		return "还有 %d 根钉子，我方总重比对方多 %d 才能撬开一根" % [int(f.state.nails),need]
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s的斗快离水了" % [side,Cut.who(wet)]
 	if wet >= 0 and absi(delta)<line:
@@ -133,10 +140,10 @@ static func standing(f: Frame) -> String:
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
 		if f.state.winner == -1:
-			return "雨停了，两头一样重"
+			return "时间到，两边一样重，平局"
 		var side := int(f.state.winner)
-		var cause := "舀满了" if f.state.why == "数满" else str(f.state.why)
-		return "%s，今晚的水归%s" % [cause,Cut.who(side)]
+		var cause := "先装满了水桶" if f.state.why == "数满" else str(f.state.why)
+		return "%s%s，%s" % [Cut.who(side),cause,"我方胜利" if side == 0 else "对方胜利"]
 	if f.event:
 		return action(f, f.event)
 	if f.state.wet >= 0:
@@ -164,7 +171,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 				var amount := absi(f.game.diff_changes[int(e.i)])
 				return "%s没花的 %d 块，开场压 %d" % [Cut.who(side),money,amount]
 			if e.o[4] == "气": return "%s 往板底顶气 %d" % [src,n]
-			return "%s %s" % [src,f.game.fall_text(e)]
+			return "%s：%s" % [src,f.game.fall_text(e).replace("｜","，")]
 		"移":
 			if int(e.o[0]) != int(x.to[0]):
 				return "%d 分量过了垫子，归%s" % [n,Cut.who(int(x.to[0]))]
@@ -255,4 +262,29 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 			return "%s%s，%s%s %s" % [src,e.k+"声",Cut.who(side),"还剩" if e.k == "断" else "舀到",amount]
 		"崩": return "钉子崩开，还剩 %d 根" % int(e.n) if e.n else "最后一根崩了，板子松了"
 		"没成","到头": return "%s  %s" % [src,str(e.x.why)]
-		_: return "谁先舀满，今晚的水归谁"
+		_: return "先装满 3 桶水的一方获胜"
+
+## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。
+static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
+	c.draw_rect(Rect2(-400,-400,2720,1880),Color(Cut.INK,0.45))
+	Cut.slab(c,OUTCOME,Cut.PAPER,2)
+	c.draw_rect(OUTCOME,Cut.INK,false,4)
+	var winner: int = int(body.get("winner",f.state.winner))
+	var big: String = "胜利" if winner == 0 else ("失败" if winner == 1 else "平局")
+	Cut.text(c,big,Rect2(OUTCOME.position.x,OUTCOME.position.y+20,OUTCOME.size.x,120),Cut.px(96),Cut.ME if winner == 0 else Cut.FOE,true)
+	var gain: Dictionary = body.get("gain",{}) if body.get("gain") is Dictionary else {}
+	var got := PackedStringArray()
+	if int(gain.get("money",0)) > 0:
+		got.append("%d 金币" % int(gain.money))
+	for it: Variant in gain.get("items",[]):
+		if it is Dictionary:
+			got.append(str(it.get("name","")))
+	var line1: String = "拿到：" + ("、".join(got) if not got.is_empty() else "没有")
+	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+150,OUTCOME.size.x-60,56),Cut.px(32),Cut.INK,false)
+	var lost: int = int(body.get("high",0))
+	var limit: int = int(body.get("high_max",3))
+	Cut.text(c,"还能输 %d 次" % maxi(0,limit-lost),Rect2(OUTCOME.position.x+30,OUTCOME.position.y+204,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
+	Cut.slab(c,OUTCOME_GO,Cut.ORANGE,1)
+	Cut.text(c,"继续",OUTCOME_GO,Cut.px(44),Cut.INK,true)
+	c.draw_rect(OUTCOME_AGAIN,Cut.INK,false,2)
+	Cut.text(c,"重看战斗",OUTCOME_AGAIN,Cut.px(24),Cut.INK,false)

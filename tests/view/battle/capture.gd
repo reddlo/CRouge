@@ -47,6 +47,7 @@ func _run() -> void:
 		"sweep-a": await _sweep(0,2)
 		"sweep-b": await _sweep(1,2)
 		"piles": await _piles()
+		"outcome": await _outcome()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -518,3 +519,12 @@ func _busiest(label: String, everything: bool) -> void:
 
 func _full_night() -> Dictionary:
 	return Linked.full_night(cards)
+
+## 15 第五节：收场画在战斗画面上。
+func _outcome() -> void:
+	_start("day3-1")
+	view.seek_seconds(view.replay.score.duration)
+	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"秤杆"}]},"high":1})
+	await _take("win")
+	view.show_outcome({"winner":1,"gain":{},"high":2})
+	await _take("lose")

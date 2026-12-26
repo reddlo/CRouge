@@ -1,5 +1,4 @@
 extends "res://src/view/screens/workbench.gd"
-const Copy := preload("res://src/view/common/card_copy.gd")
 
 var offset: int
 var chosen: int

@@ -7,7 +7,7 @@ const LIVE := Color("ff722e")
 const GREEN := Color("748249")
 const PLUM := Color("594469")
 const BASE := Color("f2efe7")
-const TIERS := ["薄", "厚", "实", "沉"]
+const TIERS := ["1 级", "2 级", "3 级", "4 级"]   # 15：等级写数字
 const PEOPLE := {"一堆":"heap", "倒倒":"dangling", "垫子":"wedge", "浅浅":"shallow", "封口":"sealed", "提手":"handle"}
 const PINYIN := {
 	"提手":"tishou","垫子":"dianzi","一堆":"yidui","倒倒":"daodao","浅浅":"qianqian","封口":"fengkou",
