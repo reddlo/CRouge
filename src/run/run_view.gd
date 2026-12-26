@@ -105,6 +105,8 @@ static func can(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["bag"].is_empty():
 		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
 			out.erase(k)
+	if str(s["phase"]) == "rack" and RunNight.deliver_list(s).is_empty():
+		out.erase("deliver")  # 今晚的对手不是收件人，没有能当面交的
 	if not RunRules.unlocked(s, "merge"):
 		out.erase("merge")
 	if not RunRules.unlocked(s, "nest"):
@@ -281,7 +283,8 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null}
+		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null,
+		"deliver": RunNight.deliver_list(s)}
 
 
 static func _battle(s: Dictionary) -> Dictionary:

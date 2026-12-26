@@ -153,6 +153,8 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			s["now"]["then"]["to"] = str(nxt.get("to", ""))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
+		"rack":
+			RunNight.back_to_rack(s)
 		"wild":
 			var o := RunMap._wild(s)
 			o["i"] = 0
