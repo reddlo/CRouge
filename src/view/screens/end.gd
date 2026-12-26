@@ -1,4 +1,5 @@
 extends "res://src/view/screens/screen.gd"
+const Parts := preload("res://src/view/screens/page_parts.gd")
 
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
@@ -27,9 +28,9 @@ func reset_page() -> void:
 				item_card = c
 		cards.append(item_card)
 
-func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("swallow") and not swallowing:
-		selected = int(z.id.trim_prefix("swallow"))
+
+func hover(_z: Dictionary) -> void:
+	pass
 
 func back() -> void:
 	if not swallowing:
@@ -39,99 +40,107 @@ func activate(z: Dictionary) -> void:
 	if swallowing:
 		return
 	if z.id == "flip":
-		offset = 0 if offset > 0 else 6
+		offset = 0 if offset+PER >= cards.size() else offset+PER
 		selected = offset
 	elif z.id.begins_with("swallow"):
 		selected = int(z.id.trim_prefix("swallow"))
-		swallowing = true
-		if motion > 0:
-			var tween := create_tween()
-			tween.tween_method(move_board,0.0,1.0,0.83 if motion == 2 else 0.38)
-			await tween.finished
-		else:
-			move_board(1)
-			await get_tree().process_frame
-		if swallowing:
-			send(z.action)
+	elif z.id == "eat":
+		swallow(z.action)
 	else:
 		super.activate(z)
+
+## 选中的那件飞进提手嘴里，飞完再结算。
+func swallow(action: Dictionary) -> void:
+	swallowing = true
+	if motion > 0:
+		var tween := create_tween()
+		tween.tween_method(move_board,0.0,1.0,0.83 if motion == 2 else 0.38)
+		await tween.finished
+	else:
+		move_board(1)
+		await get_tree().process_frame
+	if swallowing:
+		send(action)
 
 func move_board(t: float) -> void:
 	progress = t
 	queue_redraw()
 
+## 16：信息栏写「结局：……」和这一局的账；左边场景区是结局的画；右边说明栏写结局的话，下面是按钮。
+## 要挑一件给提手吃掉时，最下面是我的区（架子上的物品，点一件选中，再点主按钮）；
+## 不用挑的时候用不到我的区，画铺满左边，说明栏铺到底，主按钮下面写这一局的账。
 func paint() -> void:
-	if ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose")):
-		finale()
-		return
-	sky(0.28,Vector2(907,-16))
-	water(866)
-	if body.kind != "先住下":
-		far_board(Vector2(8,271))
-	var heading: String = body.kind if body.kind != "" else "最后一件"
-	words(Rect2(62,59,824,148),heading,99,INK,true)
-	words(Rect2(883,171,961,142),body.stage,34,PLUM,false,0,3)
-	var y: float = 333
-	for line: Dictionary in body.lines:
-		var label: String = (show_of(str(line.who))+"　" if line.get("who","") != "" else "")+str(line.text)
-		var rows: int = wrap_text(_body,label,35 if large else 31,944).size()
-		var h: float = rows*44+9
-		words(Rect2(884,y,944,h),label,34,INK,false,0,rows)
-		y += h+18
-	ending_board()
-	# 账刻在水线下，和对白分两块。对白变长也不会把最后一句压在账面上。
-	slab(Rect2(35,912,823,136),INK,-7)
-	words(Rect2(53,907,787,136),record(),27,PAPER,false,1,3)
-	if not cards.is_empty():
-		choose_item()
+	var still: bool = ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose"))
+	if still:
+		world.paint(self,margin,1.0)
+	else:
+		sky(0.28,Vector2(640,-16))
+		water(PIVOT.y+120)
+		if body.kind != "先住下":
+			far_board(Vector2(8,271))
+		ending_board()
+	var title: String = "结局：%s" % body.kind if str(body.kind) != "" else "这一局结束了"
+	Parts.page_bar(self,title,record() if not cards.is_empty() else "",["seen","settings","pause"])
+	if cards.is_empty():
+		Parts.side_column(self)
+	else:
+		side_panel()
 	var choices: Array = body.get("choices",[]) if can("choose") else []
+	var top_button: float = L.PRIMARY.position.y
+	var slot: int = 0
 	for i: int in choices.size():
 		var c: Dictionary = choices[i]
-		button("ending%d" % i,Rect2(893+i*471,366,430,115),str(c.text),{"do":"choose","i":int(c.i)},cards.is_empty() and i == 0)
-	if cards.is_empty() and choices.is_empty():
-		var done: bool = body.get("done",false)
-		button("next",Rect2(1255,893,569,120),"回去",{"do":"title" if done else "next"},true)
-
-func finale() -> void:
-	world.paint(self,margin,1.0)
-	words(Rect2(61,18,793,141),body.kind,98,INK,true)
-	var lines: Array[String] = [str(body.stage)]
-	var postscript: String = ""
-	for i: int in body.lines.size():
-		var part: Dictionary = body.lines[i]
-		var line: String = (show_of(str(part.who))+"　" if part.get("who","") != "" else "")+str(part.text)
-		if i == body.lines.size()-1:
-			postscript = line
+		var action := {"do":"choose","i":int(c.i)}
+		if cards.is_empty() and i == 0:
+			primary_button("ending%d" % i,choice_text(c),action)
 		else:
-			lines.append(line)
-	# 最后一声留在水线下面，前面所有旁白只占原画留出的右上净区。
-	var box := Rect2(882,172,968,312)
+			second_button(slot,"ending%d" % i,choice_text(c),action)
+			top_button = L.SECOND[slot].position.y
+			slot += 1
+	if not cards.is_empty():
+		choose_item()
+		var pick_action := {"do":"pick","i":int(body.pick[selected].i)}
+		primary_button("eat","就吃这一件",pick_action)
+	elif choices.is_empty():
+		var done: bool = body.get("done",false)
+		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
+	story(Rect2(1300,98,600,top_button-112))
+	if cards.is_empty():
+		Parts.paragraph(self,Rect2(1300,796,600,250),record(true),28,INK,6)
+
+## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
+func choice_text(c: Dictionary) -> String:
+	var by_kind := {"今晚我来":"钻到板底下去","平":"把盖子盖上"}
+	var by_text := {"板底下":"钻到板底下去","盖子":"把盖子盖上"}
+	return str(by_kind.get(str(c.get("kind","")),by_text.get(str(c.text),str(c.text))))
+
+## 说明栏：结局的场面（紫）和每一句话（墨），整段按行数分高度，放不下就一起缩。
+func story(box: Rect2) -> void:
+	var lines: Array[String] = [str(body.stage)]
+	for part: Dictionary in body.lines:
+		lines.append((show_of(str(part.who))+"　" if part.get("who","") != "" else "")+str(part.text))
 	var rows: Array[int] = []
 	var total: int = 0
 	for line: String in lines:
-		var count: int = wrap_text(_body,line,34 if large else 31,box.size.x).size()
+		var count: int = maxi(1,wrap_text(_body,line,34 if large else 28,box.size.x).size())
 		rows.append(count)
 		total += count
-	var step: float = minf(44,(box.size.y-10*(lines.size()-1))/maxi(1,total))
+	var gap: float = 12
+	var step: float = minf(42,(box.size.y-gap*(lines.size()-1))/maxi(1,total))
 	var y: float = box.position.y
 	for i: int in lines.size():
-		words(Rect2(box.position.x,y,box.size.x,step*rows[i]),lines[i],33,PLUM if i == 0 else INK,false,0,rows[i])
-		y += step*rows[i]+10
-	words(Rect2(1171,733,697,113),postscript,39,PLUM,false,0,2)
-	slab(Rect2(1026,876,493,159),INK,-6)
-	words(Rect2(1041,877,458,151),record(true),27,PAPER,false,1,4)
-	button("next",Rect2(1545,879,321,149),"回去",{"do":"title" if body.get("done",false) else "next"},true,"",50)
+		var last: bool = i == lines.size()-1 and i > 0
+		words(Rect2(box.position.x,y,box.size.x,step*rows[i]),lines[i],28,PLUM if i == 0 or last else INK,false,0,rows[i])
+		y += step*rows[i]+gap
 
 func record(balanced: bool = false) -> String:
-	var labels := {"nights_won":"低 %d 晚","nights_lost":"高 %d 晚","items_seen":"见过 %d 件",
-		"money_spent":"花了 %d 金币","rings":"响了 %d 回","delivered":"送到 %d 件"}
+	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",
+		"money_spent":"花了 %d 金币","rings":"物品触发 %d 次","delivered":"送到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
 		if body.stats.has(key):
 			values.append(labels[key] % int(body.stats[key]))
-	if balanced and values.size() == 4:
-		return "%s　%s\n%s　%s" % [values[0],values[1],values[2],values[3]]
-	return "　".join(values)
+	return ("\n" if balanced else "　").join(values)
 
 func ending_board() -> void:
 	if body.kind == "先住下":
@@ -146,7 +155,7 @@ func ending_board() -> void:
 	var angle: float = smoothstep(0.52,0.94,progress)*0.118
 	if body.kind == "本户":
 		angle = 0.26
-	draw_set_transform(margin+Vector2(480,745),angle)
+	draw_set_transform(margin+PIVOT,angle)
 	beam(Rect2(-margin.x-510,0,margin.x+902,90))
 	if not cards.is_empty():
 		person("提手",Rect2(-154,-400,505,505))
@@ -159,30 +168,38 @@ func ending_board() -> void:
 		person("提手",Rect2(-221,-415,578,578),"last")
 	draw_set_transform(margin)
 
+
 func draw_swallow(angle: float) -> void:
 	var t: float = smoothstep(0.0,0.58,progress)
-	var p: Vector2 = Vector2(488+157*(selected-offset),146).lerp(Vector2(73,-107),t)
-	var rect := Rect2(Vector2(480,745)+p.rotated(angle)-Vector2(87,71),Vector2(174,142))
+	var from: Vector2 = card_rect(selected).get_center()-PIVOT
+	var p: Vector2 = from.rotated(-angle).lerp(Vector2(73,-107),t)
+	var rect := Rect2(PIVOT+p.rotated(angle)-Vector2(87,71),Vector2(174,142))
 	var image: Control = common.place(cards[selected],rect,2)
 	if image != null:
 		image.rotation = angle
 	else:
 		item(cards[selected],Rect2(p-Vector2(87,71),Vector2(174,142)))
 
+const PER := 9
+const PIVOT := Vector2(480,650)
+
+func card_rect(i: int) -> Rect2:
+	return Rect2(250+(i-offset)*185,800,175,262)
+
+## 我的区：架子上能吃掉的物品一排（架子最多九件，一排放得下；多了翻页）。点一件选中（绿框），再点主按钮。
 func choose_item() -> void:
-	words(Rect2(894,674,737,79),"吞哪一件？",49,INK,true)
-	if cards.size() > 6:
-		button("flip",Rect2(1620,675,220,74),"换一排",{},false,"",27)
-	for i: int in range(offset,mini(cards.size(),offset+6)):
+	draw_rect(Rect2(-margin.x,L.MINE_Y,1920+margin.x*2,1080+margin.y-L.MINE_Y),PLUM)
+	mine_edge()
+	words(Rect2(20,794,216,56),"我的架子",34,PAPER,true)
+	words(Rect2(20,852,216,120),"选一件，让提手吃掉",26,PAPER,false,0,3)
+	if cards.size() > PER:
+		button("flip",Rect2(20,982,216,80),"下一排" if offset+PER < cards.size() else "第一排",{},false,"",27)
+	for i: int in range(offset,mini(cards.size(),offset+PER)):
 		var id: String = "swallow%d" % i
-		var x: float = 895+(i-offset)*157
-		var r := Rect2(x,796,145,241)
-		var live: bool = i == selected and primary(id)
-		slab(r,PAPER,-5)
-		if live:
-			slab(Rect2(x,946,145,90),LIVE,-3)
+		var r: Rect2 = card_rect(i)
+		slab(r,GREEN if i == selected else PAPER,-4)
 		if i != selected or not swallowing:
-			item(cards[i],Rect2(x+7,805,131,139))
-		words(Rect2(x+5,947,135,78),cards[i].name,26,INK,true,1,2)
+			item(cards[i],Rect2(r.position.x+8,r.position.y+10,r.size.x-16,160))
+		words(Rect2(r.position.x+6,r.position.y+178,r.size.x-12,78),str(cards[i].name),26,PAPER if i == selected else INK,true,1,2)
 		option(id)
-		target(id,r,{"do":"pick","i":int(body.pick[i].i)})
+		target(id,r)

@@ -144,7 +144,9 @@ func journey() -> void:
 	await route("rack-eight",["fight"],{"do":"fight"})
 	await route("rack-past",["fight"],{"do":"fight"})
 	await route("night-long",["next"],{"do":"next"})
-	await route("end",["swallow1"],{"do":"pick","i":1})
+	# 16 改版后：点一件是选中，再点主按钮「就吃这一件」。
+	await route("end",["swallow1"],{})
+	await route("end",["swallow1","eat"],{"do":"pick","i":1})
 	await route("end-high",["next"],{"do":"next"})
 	await route("end-choose",["ending1"],{"do":"choose","i":1})
 	await route("end-swallowed",["next"],{"do":"title"})
@@ -241,7 +243,7 @@ func menus() -> void:
 	await route("pause",["resume"],{"do":"resume"})
 	await route("seen-more",["tab1","later","earlier","back"],{"do":"back"})
 	await route("pick-later",["more","pick4"],{"do":"pick","i":4})
-	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
+	await route("end-later",["flip","swallow10","eat"],{"do":"pick","i":10})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
 	await route("seen",["family1","family0","back"],{"do":"back"})
 	for i: int in 2:
@@ -259,7 +261,9 @@ func menus() -> void:
 			screen.click(false)
 		else:
 			screen.key(KEY_RIGHT)
-		finish(volume,initial,{"do":"setting","key":volume,"value":70 if mouse else 85})
+		# 滑块拖过去的值按滑块的实际位置算（16 改版后滑块挪进了左边场景区）。
+		var dragged_to: int = clampi(roundi((screen.zone(volume).rect.get_center().x+130-screen.SLIDER_X)*100.0/screen.SLIDER_W),0,100)
+		finish(volume,initial,{"do":"setting","key":volume,"value":dragged_to if mouse else 85})
 	await route("settings",["large1"],{"do":"setting","key":"large","value":true})
 	await route("settings",["window2"],{"do":"setting","key":"window","value":2})
 	await route("settings",["tutorial"],{"do":"tutorial"})
@@ -352,10 +356,10 @@ func feedback() -> void:
 	original = await load_sample("end")
 	screen.motion = 2
 	await press("swallow1")
-	check(actions.is_empty(),"吞下去之前已结算")
+	check(actions.is_empty(),"点一件只是选中，不该结算")
 	screen.key(KEY_ENTER)
-	for i: int in 56:
-		await process_frame
+	check(actions.is_empty(),"吃掉的动画没放完就结算了")
+	await create_timer(1.2).timeout
 	finish("结局落板",original,{"do":"pick","i":1})
 
 func reentry() -> void:
@@ -374,8 +378,8 @@ func reentry() -> void:
 	screen.show()
 	screen.show_view(original.duplicate(true))
 	check(screen.turn == 1,"重用场景缺少掀板")
-	for i: int in 17:
-		await process_frame
+	# 按真时间等（无头跑时一帧不到 1/60 秒，按帧数等会等不够）。
+	await create_timer(0.5).timeout
 	check(screen.turn == 0 and not screen.front.visible,"掀板未收束")
 	finish("掀板",original,{})
 	original = await load_sample("settings")
@@ -532,8 +536,7 @@ func first_day() -> void:
 	screen.show_view(data)
 	await frame()
 	var start: float = float(screen.get("elapsed"))
-	for _step: int in 303:
-		await process_frame
+	await create_timer(5.2).timeout
 	check(start < 0.5 and float(screen.get("elapsed")) > 4.8,"开局演示没有走到舀满")
 	check(actions.is_empty(),"代替玩家点了开局")
 	screen.key(KEY_ENTER)
