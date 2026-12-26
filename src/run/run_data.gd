@@ -68,7 +68,6 @@ static func _load_all() -> Dictionary:
 	out["scenes"] = RunScenesData.load_scenes()
 	out["engine_planks"] = _load_engine_planks()
 	out["planks"] = out["engine_planks"].values() if not out["engine_planks"].is_empty() else read_json("res://data/run/planks.json", [])
-	out["handles"] = read_json("res://data/run/handles.json", [])
 	out["ranks"] = read_json("res://data/run/ranks.json", [])
 	return out
 

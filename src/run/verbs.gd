@@ -284,7 +284,7 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 
 
 ## 送到：托付拿出来，宿主留一道凹痕，做托付表里 on_deliver 的事，收件人记一次帮。
-static func deliver(state: Dictionary, uid: int, qid: String = "") -> void:
+static func deliver(state: Dictionary, uid: int, qid: String = "", replace: String = "") -> void:
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
 		return
@@ -293,7 +293,10 @@ static func deliver(state: Dictionary, uid: int, qid: String = "") -> void:
 		return
 	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]))
 	if hooked.is_empty():
-		var err := RunSys.deliver(state, uid)
+		var err := RunSys.deliver(state, uid, replace)
+		if err == RunSys.DENT_FULL:
+			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"])})
+			return
 		if err != "":
 			state["notes"].append("交不出去：%s" % err)
 			return
