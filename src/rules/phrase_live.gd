@@ -88,7 +88,7 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
 	var out := PackedStringArray()
 	if pct != 100:
-		out.append("出%s力" % _pct_text(pct))
+		out.append("%s力" % _pct_text(pct))
 	var eb := b.empty_bonus(u)
 	if eb:
 		out.append("包袱皮多%s" % _pct_text(eb))
@@ -104,9 +104,7 @@ static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
 
 
 static func _pct_text(p: int) -> String:
-	if p > 0 and p < 100 and p % 10 == 0:
-		return "%s成" % PhraseT.CN_NUM[p / 10]
-	return "%d%%" % p
+	return PhraseT.cheng(p)
 
 
 ## 卡上的主数：第一行「做什么」里头一个数（大多是落多少）。没有数是 -1。
@@ -146,7 +144,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
 				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
-					"why": "出%s力" % _pct_text(power),
+					"why": "%s力" % _pct_text(power),
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -199,4 +197,4 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 		return {}
 	if act.has("per"):
 		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
-	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "出%s力" % _pct_text(pct)}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s力" % _pct_text(pct)}
