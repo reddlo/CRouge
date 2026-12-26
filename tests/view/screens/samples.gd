@@ -47,6 +47,10 @@ static func data(n: String) -> Dictionary:
 		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
 		return v
+	if n.begins_with("way-"):
+		var v: Dictionary = data("map")
+		v.body.options[0].place = ["晒场","当中","水口","板缝","封口家"][int(n.get_slice("-",1))]
+		return v
 	if n.begins_with("place-") or n.begins_with("resident-"):
 		return landscape(n)
 	if n.begins_with("g"):
@@ -128,11 +132,7 @@ static func variant(n: String) -> Dictionary:
 		"dents":
 			add_marks(view)
 		"spares":
-			view.can.append("swap_part")
-			view.bag.loose = data("shop-dao").body.parts
-			var after: Dictionary = view.shelf.items[0].duplicate(true)
-			after.lines[0]["do"] = "落圆 8"
-			view.bag.loose[0].previews = [{"uid":1,"card":after}]
+			with_spare(view)
 		"dao","dao-flaw","dao-parts","dao-lining":
 			dao(view)
 		"tonight":
@@ -145,6 +145,13 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func with_spare(view: Dictionary) -> void:
+	view.can.append("swap_part")
+	view.bag.loose = data("shop-dao").body.parts
+	var after: Dictionary = view.shelf.items[0].duplicate(true)
+	after.lines[0]["do"] = "落圆 8"
+	view.bag.loose[0].previews = [{"uid":1,"card":after}]
 
 static func extra_choices(view: Dictionary) -> void:
 	for c: Dictionary in data("end").shelf.items.slice(4):
