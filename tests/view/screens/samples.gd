@@ -9,7 +9,7 @@ const SOURCE := {
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
-	"end-grain":"end-swallowed"
+	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
@@ -18,7 +18,7 @@ const REST := ["title","title-save","handle","handle-open","event","event-long",
 	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor"]
+	"examine","shop-lift","twin","neighbor","scrap","spares"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -87,6 +87,12 @@ static func variant(n: String) -> Dictionary:
 				view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
 		"swap","install":
 			swap_preview(view)
+		"spares":
+			view.can.append("swap_part")
+			view.loose = data("shop-dao").body.parts
+			var after: Dictionary = view.shelf.items[0].duplicate(true)
+			after.lines[0]["do"] = "落圆 8"
+			view.loose[0].previews = [{"uid":1,"card":after}]
 		"tonight":
 			view.top.tonight = data("rack").body.foe
 		"take":
@@ -149,6 +155,10 @@ static func actions(n: String) -> Array:
 			return ["service"]
 		"swap":
 			return ["service","swap"]
+		"spares":
+			return ["spares"]
+		"scrap":
+			return ["own11","scrap"]
 		"install":
 			return ["service","swap","mouth","install"]
 		"loose":

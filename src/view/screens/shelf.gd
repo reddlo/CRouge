@@ -109,6 +109,9 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 
 func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
+	var spares: Array = s.view.get("loose",[])
+	if not spares.is_empty() and s.can("swap_part") and carry.is_empty():
+		s.button("spares",Rect2(1629,772,234,59),"散件  %d" % spares.size(),{},false,"",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
@@ -161,15 +164,17 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = "收进背囊"
 	if s.message != "":
 		msg = s.message
-	s.words(Rect2(45,686,794,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
+	s.words(Rect2(45,686,660,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
 	var cancel := Rect2(1692,692,177,62)
 	s.slab(cancel,s.LIVE)
 	s.words(cancel,"放下",27,s.INK,true,1)
 	s.target("put_back",cancel)
 	if selling and not s.held.id.begins_with("good"):
 		s.button("sell",Rect2(1294,692,373,62),"折给摊主  %d 块" % card.sell,{},false,"",29)
+	if s.can("scrap") and not s.held.id.begins_with("good"):
+		s.button("scrap",Rect2(710,692,179,62),"拆件",{},false,"",26)
 	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
-		s.button("take_out",Rect2(834,692,430,62),"取出 "+str(card.belly.name),{},false,"",28)
+		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
 
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:

@@ -129,6 +129,9 @@ func organize() -> void:
 	await route("nest",["own1","own3","exchange"],{"do":"move","uid":1,"cell":3})
 
 func services() -> void:
+	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})
+	await route("spares",["spares","accept"],{"do":"swap_part","uid":1,"slot":"mouth","loose":0})
+	await route("spares",["spares","spare_next","accept"],{"do":"swap_part","uid":1,"slot":"bottom","loose":1})
 	await route("swap",["service","swap","bottom","install","accept"],
 		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
 	await route("shop-dao",["service","unflaw"],{})

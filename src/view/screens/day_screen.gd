@@ -56,7 +56,8 @@ func _process(delta: float) -> void:
 func header() -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+950,117),INK,-8)
 	words(Rect2(42,5,216,75),"第 %d 天" % top.day,43,PAPER,true)
-	words(Rect2(258,10,241,65),"第 %d / %d 步" % [top.step,top.steps],30,PAPER)
+	var step: String = "傍晚前" if view.phase == "rack" else "第 %d / %d 步" % [top.step,top.steps]
+	words(Rect2(258,10,241,65),step,30,PAPER)
 	words(Rect2(515,7,171,67),"%d 块" % top.money,38,PAPER,true)
 	words(Rect2(692,12,85,62),"高",32,PAPER,true)
 	for i: int in int(top.high_max):
