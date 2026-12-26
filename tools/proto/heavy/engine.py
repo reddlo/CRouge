@@ -328,12 +328,12 @@ class Battle(PlankOps, WaterOps):
             w1 = self.water_of(1) * self.side_ticks[0]
             diff = self.board.diff()
             self.finish(0 if w0 > w1 else 1 if w1 > w0 else (0 if diff > 0 else (1 if diff < 0 else -1)), "雨停")
+        if self.winner is not None:
+            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason)
 
     def water_of(self, side):
         """这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。"""
         return self.streak if self.touching == side else self.banked[side] * self.side_ticks[side]
-        if self.winner is not None:
-            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason)
 
     def finish(self, winner, reason):
         self.winner, self.reason = winner, reason

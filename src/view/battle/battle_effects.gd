@@ -11,6 +11,8 @@ static func draw(c: Control, f: Frame) -> void:
 	f.notes.clear()
 	if f.state.winner >= 0 and f.state.why == "数满":
 		_drain(c,f)
+	if f.state.winner >= -1 and f.state.why == "雨停":
+		_rain_stop(c,f)
 	if not f.event:
 		_notices(c,f)
 		return
@@ -55,6 +57,23 @@ static func _popped(c: Control, f: Frame, left: int) -> void:
 		Cut.cut(c,at+d*(60+u*150),at+d*(110+u*170),16*(1.05-u),Cut.ORANGE)
 	Cut.slab(c,Rect2(at-Vector2(230,56),Vector2(460,112)),Cut.ORANGE)
 	Cut.text(c,"钉子崩光了",Rect2(at-Vector2(226,56),Vector2(452,112)),Cut.px(64),Cut.INK,true)
+
+## 雨停的收场：两边桶里的水并排亮出来，先比、再判。对方在左、我方在右，和桶同向。
+const RAIN_STOP := Rect2(560,520,800,170)
+
+static func _rain_stop(c: Control, f: Frame) -> void:
+	var judged := f.kind != "完" or f.phase >= 0.5 or f.power == 0.0
+	var winner := int(f.state.winner)
+	Cut.slab(c,RAIN_STOP.grow(6),Cut.INK,2)
+	Cut.slab(c,RAIN_STOP,Cut.PAPER,2)
+	for side: int in 2:
+		var half := Rect2(RAIN_STOP.position.x+(RAIN_STOP.size.x/2 if side == 0 else 0.0)+10,RAIN_STOP.position.y+10,RAIN_STOP.size.x/2-20,RAIN_STOP.size.y-20)
+		var lit := judged and winner == side
+		Cut.slab(c,half,Cut.team(side) if lit else Cut.PAPER.lerp(Cut.INK,0.12),1)
+		var ink := Cut.PAPER if lit else Cut.INK
+		Cut.text(c,Cut.who(side),Rect2(half.position,Vector2(half.size.x,52)),Cut.px(34),ink,true)
+		var amount := ("%.1f" % f.game.bucket_at(side,f.tick)).trim_suffix(".0")
+		Cut.text(c,"%s 桶" % amount,Rect2(half.position+Vector2(0,52),Vector2(half.size.x,92)),Cut.px(64),ink,true)
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
@@ -249,14 +268,19 @@ static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 		choices.append(other.end.x+10)
 		choices.append(other.position.x-width-10)
 	var best := INF
-	for x: float in choices:
-		var test := Rect2(Vector2(x,box.position.y),box.size)
-		if x < 4 or test.end.x > 1916 or absf(test.get_center().x-p.x) >= best:
-			continue
-		if f.notes.any(func(old: Rect2) -> bool: return old.grow(7).intersects(test)):
-			continue
-		box = test
-		best = absf(test.get_center().x-p.x)
+	var top := box.position.y
+	# 同一行左右都让不开（横幅正好在这一行），往下挪一行再找
+	for dy: float in [0.0,52.0,104.0]:
+		for x: float in choices:
+			var test := Rect2(Vector2(x,top+dy),box.size)
+			if x < 4 or test.end.x > 1916 or absf(test.get_center().x-p.x) >= best:
+				continue
+			if f.notes.any(func(old: Rect2) -> bool: return old.grow(7).intersects(test)):
+				continue
+			box = test
+			best = absf(test.get_center().x-p.x)
+		if best < INF:
+			break
 	if best > 40 and not f.has_path():
 		Cut.cut(c,Vector2(p.x,p.y-25),box.get_center(),8,Cut.INK)
 	f.notes.append(box)

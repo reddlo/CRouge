@@ -46,6 +46,7 @@ func _run() -> void:
 		"sweep-b": await _sweep(1,2)
 		"piles": await _piles()
 		"outcome": await _outcome()
+		"rules4": await _rules4()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -203,6 +204,43 @@ func _common() -> void:
 	view.frame.hover = view.frame.piles.keys()[0]
 	view._redraw()
 	await _take("05-mass")
+
+## 第四轮试玩规则（真引擎现算）：锁住的桶、离水只洒没满那截、「N 秒装不进水」、雨停比水、第八晚崩钉子。
+func _rules4() -> void:
+	_start("quiz9")
+	await _moment("01-two-locked",_find("断"),0.15)
+	view.seek_seconds(view.replay.score.hits[_find("断")]+0.4)
+	await _take("02-dry")
+	await _moment("03-leave-spill",_find("离"),0.3)
+	var end: int = rec.log.size()-1
+	await _moment("04-rain-compare",end,0.2)
+	view.seek_seconds(view.replay.score.duration)
+	await _take("05-rain-judged")
+	# 第八晚：强架子对弱架子，三根钉子能一根根崩光
+	var strong := Fixtures.battle("day8-0")
+	var weak := Fixtures.battle("day1-0")
+	var night := {"me":strong.me,"foe":weak.foe,"opts":strong.opts}
+	var cfg: Dictionary = strong.opts.duplicate()
+	cfg.nails = 3
+	cfg.log = true
+	cfg.catalog = Linked.table_for(night,cards)
+	var result := Linked.Rules.run(night.me,night.foe,cfg)
+	cfg.erase("catalog")
+	cfg.autoplay = false
+	cfg.source = "第八晚三根钉"
+	rec = {"me":night.me,"foe":night.foe,"log":result.log,"opts":cfg}
+	assert(view.setup(rec.me,rec.foe,rec.log,cards,rec.opts))
+	view.set_process(false)
+	view.seek_seconds(2.0)
+	await _take("06-nails-held")
+	var first := _find("崩")
+	if first >= 0:
+		await _moment("07-nail-pop",first,0.4)
+		var last := _find("崩",first,false,0)
+		if last >= 0:
+			await _moment("08-nails-gone",last,0.3)
+			view.seek_seconds(view.replay.score.ends[last]+0.3)
+			await _take("09-board-moves")
 
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):

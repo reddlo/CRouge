@@ -340,7 +340,11 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		meta.append("占 %d 格" % int(card.get("cells",1)))
 	if str(card.get("fam","")) != "":
 		meta.append(Copy.family_name(str(card.fam)))
-	if float(card.get("secs",0)) > 0:
+	# 引擎线 12-27：卡头写多久一次用卡片的 every（真正按时触发的那个，空串就不写）；没给这个字段的旧卡才按 secs 写
+	if card.has("every"):
+		if str(card.every) != "":
+			meta.append(str(card.every))
+	elif float(card.get("secs",0)) > 0:
 		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
 	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」
 	var doing: String = captions[1] if captions.size() == 2 and before.is_empty() else ""

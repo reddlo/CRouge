@@ -138,6 +138,15 @@ static func standing(f: Frame) -> String:
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
+		# 雨停的收场先比水：两边桶并排亮出来（battle_effects._rain_stop），判之前只写这一句
+		if f.state.why == "雨停" and f.kind == "完" and f.phase < 0.5:
+			return "雨停了，比谁的水多"
+		# 收场的话一律用引擎的 LogRead.say（引擎线 12-27），它不说才用界面自己的
+		var end := f.score.events.size()-1
+		if end >= 0 and f.score.events[end].k == "完":
+			var said := said_plain(f,f.score.events[end],f.game.LogReadT.say(f.score.events,end,f.game.names))
+			if said != "":
+				return said
 		if f.state.winner == -1:
 			return "时间到，两边一样重，平局"
 		var side := int(f.state.winner)
@@ -150,6 +159,8 @@ static func headline(f: Frame) -> String:
 		if f.tick <= f.game.count_from:
 			return "水还浅，第 6 秒起才能装水"
 		return "%s在装水，还差 %d 桶" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
+	if int(f.state.nails):
+		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
 	if f.tick < 55:
 		return "物品时间到就触发。我方要比对方重出一截，桶才能装水。"
 	return "谁先装满水桶谁赢"
@@ -276,6 +287,8 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 				return "%s的桶离开了水，没装满的那截洒了，装满的 %d 桶还在" % [Cut.who(int(e.o)),kept]
 			return "%s的桶离开了水，%s" % [Cut.who(int(e.o)),"没装满的那截洒了"]
 		"声": return "%s装满第 %d 桶" % [Cut.who(int(e.o)),int(e.n)]
+		"断" when not e.get("x",{}).has("left"):
+			return "%s 让%s %s 秒装不进水" % [src,Cut.who(int(e.o)),("%.1f" % (int(e.n)*0.1)).trim_suffix(".0")]
 		"断","抢":
 			var side := int(e.o)
 			var level := int(e.x.left)
