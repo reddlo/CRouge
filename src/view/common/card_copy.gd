@@ -5,7 +5,7 @@ const Water := preload("res://src/view/common/cup_text.gd")
 const LEGACY := {
 	"己方高着":"板歪向对面时", "己方低着":"板歪向我时", "高着时":"板歪向对面时",
 	"低着时":"板歪向我时", "往你这边歪":"板歪向我时", "己方":"我", "你":"我",
-	"每数一声":"每舀满一格", "一截":"一些", "多算一臂":"按再远一段算", "少算一臂":"按近一段算",
+	"每数一声":"每舀满一瓢", "一截":"一些", "多算一臂":"按再远一段算", "少算一臂":"按近一段算",
 	"开口那一段":"正下方那段", "本段":"正下方那段", "同段":"正下方那段",
 	"裂开":"劈开", "裂 ":"劈 ", "断声":"断水", "抢声":"抢水"
 }
@@ -16,7 +16,7 @@ static func clean(value: String) -> String:
 		if word in value:
 			value = value.replace(word,LEGACY[word])
 	if "数到第" in value:
-		value = _call.sub(value,"舀满第$1格",true)
+		value = _call.sub(value,"舀满第$1瓢",true)
 	return Water.line(value)
 
 static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:

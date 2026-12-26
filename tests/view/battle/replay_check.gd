@@ -44,7 +44,7 @@ func _check(label: String) -> void:
 		if e.k == "压" and (view.pressure(0) != int(e.x.me) or view.pressure(1) != int(e.x.foe)):
 			failures.append(ref + " 压力不符")
 		if e.k == "声" and view.bucket_at(int(e.o), e.t) < int(e.n):
-			failures.append(ref + " 舀水格数不符")
+			failures.append(ref + " 舀水瓢数不符")
 		if i > 0 and timeline.starts[i] < timeline.ends[i-1]:
 			failures.append(ref + " 演出重叠")
 		_timing(timeline,i,ref)
