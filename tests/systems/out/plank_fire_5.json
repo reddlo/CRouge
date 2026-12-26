@@ -8,15 +8,15 @@
   "witness": 0
  },
  "fanpuban": {
-  "hits": 59,
+  "hits": 58,
   "witness": 3
  },
  "ganzhaban": {
-  "hits": 10,
+  "hits": 11,
   "witness": 1
  },
  "jianban": {
-  "hits": 68,
+  "hits": 69,
   "witness": 1
  },
  "lunban": {
@@ -44,7 +44,7 @@
   "witness": 9
  },
  "zaban": {
-  "hits": 120,
+  "hits": 121,
   "witness": 0
  },
  "zuban": {

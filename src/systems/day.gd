@@ -114,11 +114,11 @@ static func _after_spend(s: Dictionary, fx: Dictionary, price: int, db: Dictiona
 		if on == "spend_first" and before == 0 and not bool(fx["used"].get("spend_first", false)):
 			fx["used"]["spend_first"] = true
 			s["spent"] = int(s["spent"]) + int(e.get("n", 1))
-			lines.append("%s：头一块钱记作两块" % _name(pair[0], db))
+			lines.append("%s：花出去的第 1 金币算作 2 金币" % _name(pair[0], db))
 		elif on == "spend_total" and int(fx["spent_today"]) >= int(e.get("at", 5)) and not bool(fx["used"].get("spend_total", false)):
 			fx["used"]["spend_total"] = true
 			s["money"] = int(s["money"]) + int(e.get("n", 1))
-			lines.append("%s：今天花满 %d 块，摊主送了 %d 块" % [_name(pair[0], db), int(e.get("at", 5)), int(e.get("n", 1))])
+			lines.append("%s：今天花满 %d 金币，店主送了 %d 金币" % [_name(pair[0], db), int(e.get("at", 5)), int(e.get("n", 1))])
 	return lines
 
 
@@ -220,7 +220,7 @@ static func _deliver(s: Dictionary, ev: Dictionary, db: Dictionary) -> Array:
 				return []
 			var fx := _fx(s)
 			fx["echo"].append({"uid": int(ev["uid"]), "dent": str(ev["dent"])})
-			return ["%s：凹痕明早再给外侧邻居留一道" % _name(pair[0], db)]
+			return ["%s：明天早上再给右边的物品一次强化" % _name(pair[0], db)]
 	return []
 
 
@@ -241,7 +241,7 @@ static func _echo(s: Dictionary, e: Dictionary, db: Dictionary) -> Array:
 		for j in range(shelf.size()):
 			if int(shelf[j].get("uid", -1)) == int(outer["uid"]):
 				shelf[j] = r["item"]
-		return ["%s也沾上了一道痕" % _name(outer, db)]
+		return ["%s也得到了一次强化" % _name(outer, db)]
 	return []
 
 

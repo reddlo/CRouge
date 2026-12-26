@@ -31,7 +31,7 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 		h["tonight_only"] = true
 	if RunShelf.place_new(state, h) != "":
 		state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-		state["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
+		state["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
 	else:
 		state["notes"].append("得了一件%s·%s%s" % [RunData.item(id)["name"], RunCards.TIER_NAMES[tier], "，只借今晚" if bool(h.get("tonight_only", false)) else ""])
 
@@ -49,7 +49,7 @@ static func _redeem(state: Dictionary, who: String) -> bool:
 			var name := str(RunData.item(str(h["id"])).get("name", ""))
 			if RunShelf.place_new(state, h) != "":
 				state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-				state["notes"].append("赎回了%s，可没地方放，折成了 %d 块" % [name, RunEconomy.sell_value(h)])
+				state["notes"].append("赎回了%s，但没地方放，卖了 %d 金币" % [name, RunEconomy.sell_value(h)])
 			else:
 				state["notes"].append("赎回了%s" % name)
 			return true

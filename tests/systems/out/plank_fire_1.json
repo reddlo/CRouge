@@ -28,11 +28,11 @@
   "witness": 6
  },
  "mianban": {
-  "hits": 175,
+  "hits": 174,
   "witness": 0
  },
  "qiangban": {
-  "hits": 55,
+  "hits": 56,
   "witness": 3
  },
  "sheban": {
@@ -52,7 +52,7 @@
   "witness": 0
  },
  "zhenban": {
-  "hits": 117,
+  "hits": 116,
   "witness": 1
  }
 }

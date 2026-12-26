@@ -17,11 +17,11 @@ func test_nest_and_take_out(t) -> void:
 
 func test_nest_refusals(t) -> void:
 	t.refused(S.nest(H.hand(1, "gundan"), H.hand(2, "menkan")), "不比", "一样大的套不进")
-	t.refused(S.nest(H.hand(1, "madai"), H.hand(2, "gundan")), "攒东西", "吞东西的肚子不套")
-	t.refused(S.nest(H.hand(1, "shiniezi", 0, 1, {"quest": "man"}), H.hand(2, "gundan")), "占着", "托付占着")
-	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan", 0, 0, {"lining": "c01"})), "认生", "换过件的不套")
+	t.refused(S.nest(H.hand(1, "madai"), H.hand(2, "gundan")), "要存东西", "吞东西的肚子不套")
+	t.refused(S.nest(H.hand(1, "shiniezi", 0, 1, {"quest": "man"}), H.hand(2, "gundan")), "装着", "托付占着")
+	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan", 0, 0, {"lining": "c01"})), "装过配件", "换过件的不套")
 	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "niwanzi", 0, 0, {"inner": H.hand(3, "gundan")})), "一层", "只套一层")
-	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "luojingshi")), "白套", "不接雨的套进去白套")
+	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "luojingshi")), "也不会触发", "不接雨的套进去白套")
 	t.refused(S.take_out(H.hand(1, "shiniezi", 0, 1, {"quest": "man"})), "只能交", "托付取不出")
 
 
@@ -37,10 +37,10 @@ func test_quest_flow(t) -> void:
 
 func test_quest_refusals(t) -> void:
 	var nested: Dictionary = S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan"))["item"]
-	t.refused(S.accept_quest(nested, "man", 3), "占着", "套着东西不收托付")
+	t.refused(S.accept_quest(nested, "man", 3), "装着", "套着东西不收托付")
 	t.passed(S.accept_quest(nested, "youyudi", 3), "有余地：套着也收得下")
-	t.refused(S.accept_quest(H.hand(1, "madai"), "man", 3), "攒东西", "吞东西的肚子不收托付")
-	t.refused(S.accept_quest(H.hand(1, "gundan"), "meiyou", 3), "没有这件", "不存在的托付")
+	t.refused(S.accept_quest(H.hand(1, "madai"), "man", 3), "要存东西", "吞东西的肚子不收托付")
+	t.refused(S.accept_quest(H.hand(1, "gundan"), "meiyou", 3), "没有这个委托", "不存在的托付")
 
 
 func test_expire_sticks(t) -> void:
@@ -48,9 +48,9 @@ func test_expire_sticks(t) -> void:
 	var e := S.expire(h)
 	t.passed(e, "过期")
 	t.eq(e["item"]["stuck"], true, "长死")
-	t.refused(S.deliver(e["item"]), "长死", "长死的交不出去")
-	t.refused(S.merge(e["item"], H.hand(2, "gundan")), "长死", "长死的不升档")
-	t.refused(S.nest(H.hand(3, "shiniezi", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "长死", "长死的不再装")
+	t.refused(S.deliver(e["item"]), "过期", "长死的交不出去")
+	t.refused(S.merge(e["item"], H.hand(2, "gundan")), "过期", "长死的不升档")
+	t.refused(S.nest(H.hand(3, "shiniezi", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "过期", "长死的不再装")
 
 
 func test_deliver_full_dents(t) -> void:

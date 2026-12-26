@@ -136,7 +136,7 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 			var q := RunQuests.resolve(v["quest_in"].get("quest") if v["quest_in"] is Dictionary else v["quest_in"])
 			var ok := empty_bellies(state).any(func(u): return RunSys.can_accept(state, int(u), str(q.get("id", "")))) or not hook_slots(state).is_empty()
 			if not ok:
-				return "没有收得下它的肚子"
+				return "没有能放下它的物品"
 	return ""
 
 
@@ -144,7 +144,7 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 static func _takes_holder(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
 	for r in taken_refs(ch):
 		if ref(bind, r) > 0 and holds_quest(state, target(state, bind, r)):
-			return "肚里有别人的托付"
+			return "里面有别人的委托"
 		if ref(bind, r) > 0 and RunSys.borrowed_why(target(state, bind, r)) != "":
 			return "只借今晚的，不是你的"  # 借来的不许拿去送、去押（审查二 covered 5）
 	return ""
@@ -182,7 +182,7 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 			var d: Variant = state.get("debt")
 			if not d is Dictionary:
 				return "眼下没欠着"
-			return "块不够还" if int(state["money"]) < int(d["repay"]) else ""
+			return "金币不够还" if int(state["money"]) < int(d["repay"]) else ""
 		"has_away":
 			if str(v).begins_with("$"):
 				return "" if not RunAway.item(state, ref(bind, v)).is_empty() else "那件不在外头"
@@ -190,11 +190,11 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 		"quest_left":
 			return _quest_left(state, v, bind)
 		"money":
-			return "块不够" if int(state["money"]) < int(v) else ""
+			return "金币不够" if int(state["money"]) < int(v) else ""
 		"free_cell":
 			return "没有空格" if RunShelf.free_cells_total(state) < int(v) else ""
 		"belly_empty", "empty_belly":
-			return "没有空着的肚子" if empty_bellies(state).size() < maxi(1, int(v)) else ""
+			return "没有里面空着的物品" if empty_bellies(state).size() < maxi(1, int(v)) else ""
 		"has":
 			for h in state["shelf"]:
 				if RunScenesData.match_item(state, h, v):
@@ -222,7 +222,7 @@ static func _quest_left(state: Dictionary, v: Variant, bind: Dictionary) -> Stri
 			if int(r["due"]) <= 0 or int(r["due"]) - int(state["day"]) >= int(v.get("min", 1)):
 				return ""
 			return "日子不够了"
-	return "肚里没有托付"
+	return "里面没有委托"
 
 
 static func _wants_last_shelf(ch: Dictionary) -> bool:
@@ -432,7 +432,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			if not cands.is_empty():
 				var part: Dictionary = cands[RunRng.roll(state, "event", cands.size())]
 				RunSys.add_loose(state, {"part": part["id"]})
-				state["notes"].append("背囊里多了一件散装的%s：%s" % [{"mouth": "口", "bottom": "底", "lining": "衬"}.get(slot, "零件"), part["name"]])
+				state["notes"].append("背包里多了一个%s：%s" % [{"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}.get(slot, "配件"), part["name"]])
 		"nails":
 			state["nails"] = int(state.get("nails", 0)) + int(x)
 		"high":
@@ -530,8 +530,8 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var left := str(q.get("dent", "")) != "" and JSON.stringify(dents1) != JSON.stringify(dents0)
 	var got := int(state["money"]) - m0
 	state["last_deliver"] = {"got": got, "left": left}
-	var dent_bit := "，%s添了一道「%s」" % [RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]] if left else ""
-	state["notes"].append("%s送到了%s%s" % [q.get("name", ""), ("，%d 块" % got) if got > 0 else "", dent_bit])
+	var dent_bit := "，%s得到强化「%s」" % [RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]] if left else ""
+	state["notes"].append("%s送到了%s%s" % [q.get("name", ""), ("，%d 金币" % got) if got > 0 else "", dent_bit])
 	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
 	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))
