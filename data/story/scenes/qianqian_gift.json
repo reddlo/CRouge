@@ -71,7 +71,10 @@
           "flag": "浅浅.试着留一夜"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "浅浅",
+        "text": "留一夜？我试试。……我从来没留住过。"
+      },
       "later": [
         {
           "after": "next_morning",

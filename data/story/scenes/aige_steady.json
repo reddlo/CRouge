@@ -95,7 +95,10 @@
           "money": -1
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "挨个儿",
+        "text": "借了。两天后还你，按次序。"
+      },
       "later": [
         {
           "after": "in_days:2",
