@@ -38,7 +38,7 @@ i9-13900KS（24 核 32 线程），RTX 3060 12GB（另有核显 UHD 770），128
 
 ## 结论和建议
 
-1. **内存**：Vulkan 驱动自己就占 500 MiB 上下，在 Vulkan 上压不到 500 以内。2D 游戏用不着 Vulkan，建议 `project.godot` 改成 `renderer/rendering_method="gl_compatibility"`（统筹的文件），整局峰值降到 504 MiB，画面对过一致。
+1. **内存**（这一条已被下面「渲染器二选一」推翻，留 Mobile）：Vulkan 驱动自己就占 500 MiB 上下，在 Vulkan 上压不到 500 以内。2D 游戏用不着 Vulkan，建议 `project.godot` 改成 `renderer/rendering_method="gl_compatibility"`（统筹的文件），整局峰值降到 504 MiB，画面对过一致。
 2. **剩下的大头是物品图**：按 4K 尺寸（一格 240 像素）载入，看过的就一直留着。1080p 下载半尺寸，或者给物品图缓存加上限，还能再省 100 到 150 MiB。这要物品图线（导入设置）或战斗界面线（`src/view/common/item_art.gd`）来做。
 3. **不一次读进几千张图**：现在物品图按需载入（画到哪件读哪件），开机只读数据表，符合要求。
 4. **冷启动**：大头是引擎和驱动。兼容渲染器下空项目到首帧 1.2 秒，和 Vulkan 差不多。我们自己的部分只有读表和第一张画面，已经在 0.3 秒以内。
