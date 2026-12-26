@@ -10,7 +10,8 @@
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M257 428L696 551L620 981L515 964L539 714L444 946L357 904L402 676L302 894L162 827L267 616L110 802L37 724Z" />
-<path fill="#181926" fill-rule="evenodd" d="M566 557L722 648L809 935L700 894ZM654 586L759 644L896 870L825 863Z" />
+<path fill="#181926" fill-rule="nonzero" d="M566 557L722 648L809 935L700 894Z" />
+<path fill="#181926" fill-rule="nonzero" d="M654 586L759 644L896 870L825 863Z" />
 <path fill="#181926" fill-rule="evenodd" d="M245 489L401.3 547.6L421.9 534.8L446.6 564.5L640 637L761 169L414 58ZM469.3 174.4L367.4 434.5L575.1 512.3L647.8 231.5Z" data-wall="shell" data-intact="M414 58L245 489L640 637L761 169Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">

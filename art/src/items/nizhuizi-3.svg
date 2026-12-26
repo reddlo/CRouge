@@ -34,7 +34,8 @@
 <g transform="translate(624 858) rotate(0) scale(0.96)" >
 <path fill="#594469" fill-rule="evenodd" d="M-110 -26L88 -30L62 1Q35 8 45 83L22 108L-6 97L-18 25L-56 11L-62 49L-86 60L-101 45Z" />
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M187 488L781 712L740 785L142 567ZM249 794L734 502L766 554L309 849Z" />
+<path fill="#594469" fill-rule="nonzero" d="M187 488L781 712L740 785L142 567Z" />
+<path fill="#594469" fill-rule="nonzero" d="M249 794L734 502L766 554L309 849Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
 <path fill="#594469" fill-rule="evenodd" d="M362.75 882.1823076923076l18 -13l14 20l-14 -10Z" />
