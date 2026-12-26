@@ -81,11 +81,22 @@ static func _has_part(hand: Dictionary, slot: String) -> bool:
 	return hand.get(slot, null) is Dictionary
 
 
+## 「装满了先存着」（rain hold）却另有一条装满以后放出来的效果（条件带 water_full，例如委托「卡住的半句话」）：
+## 主效果照样会做，不算永远不触发。
+static func _releases_held(def: Dictionary) -> bool:
+	for ab in def.get("abil", []):
+		var cond: Variant = ab.get("if", [])
+		var conds: Array = cond if cond is Array else [cond]
+		if conds.has("water_full"):
+			return true
+	return false
+
+
 ## 口和底配不配：底要的口给不出来、口等的事正是底干的、倒却没处攒。
 static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Dictionary) -> String:
 	var trig: Dictionary = data.get("price", {}).get("trig", {}).get(str(mouth.get("on", "full")), {})
 	var mode := str(def.get("rain", "ring"))
-	if str(mouth.get("on", "full")) == "full" and mode != "ring":
+	if str(mouth.get("on", "full")) == "full" and mode != "ring" and not (mode == "hold" and _releases_held(def)):
 		return "它不靠装水触发（%s），这个触发配件永远不会触发" % ("不装水" if mode == "none" else "装满了先存着")
 	var uses_ev := false
 	var kinds: Array = []
