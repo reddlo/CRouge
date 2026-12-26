@@ -91,7 +91,7 @@ static func liquid(c: Control, f: Frame, e: Dictionary) -> void:
 	var b := f.anchor(dst,"mouth")
 	var route := PackedVector2Array([a])
 	if e.k == "白流":
-		b = Vector2(960+Frame.sign_side(int(src[0]))*938,f.sea)
+		b = Vector2(960+Frame.sign_side(f.game.actor_side(src))*938,f.sea)
 		route.append(Vector2(b.x,373))
 	elif src != dst:
 		# 从架下沿着吊绳走，箭头伸进接水那件。最高点留在架上，永远不越过战况。
@@ -140,13 +140,13 @@ static func message(f: Frame) -> String:
 		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
 		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
 	if e.k == "溢":
-		return "%s 溢给%s %d 滴" % [src,f.game.label(e.o),n]
+		return "%s 溢给%s %s" % [src,f.game.label(e.o),f.game.cups(n)]
 	return HUD.action(f,e)
 
 static func _label(c: Control, f: Frame, x: float) -> void:
 	var text := message(f)
 	var point := Cut.px(31)
-	var side := int(f.focus[0])
+	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
 	var span := Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
 	var dir := 1.0 if x<960 else -1.0

@@ -79,8 +79,9 @@ static func _detail(f: Frame) -> String:
 		return "%s的斗  %.1f / %d 格，每格 %.1f 秒" % [Cut.who(side),f.game.bucket_at(side,f.tick),
 			need,f.game.period(side)*0.1]
 	if f.hover in ["压","水面"]:
-		var delta := absi(f.game.pressure(0)-f.game.pressure(1))
-		return "压差 %d，沾水要 %d，还差 %d" % [delta,f.state.line,maxi(0,int(f.state.line)-delta)]
+		var delta := f.game.pressure(0)-f.game.pressure(1)
+		var line := f.game.line_for(0 if delta>=0 else 1)
+		return "压差 %d，沾水要 %d，还差 %d" % [absi(delta),line,maxi(0,line-absi(delta))]
 	if f.hover.contains("/"):
 		var key := f.hover
 		var where: String = ["","近段","中段","梢段"][int(key[2])]
@@ -108,20 +109,21 @@ static func standing(f: Frame) -> String:
 	var wet := int(f.state.wet)
 	var delta := f.game.pressure(0)-f.game.pressure(1)
 	var side := Cut.who(0 if delta > 0 else 1)
+	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
 		return "还钉着 %d 根，先把钉子崩开" % int(f.state.nails)
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s的斗快离水了" % [side,Cut.who(wet)]
-	if wet >= 0 and absi(delta)<int(f.state.line):
-		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),int(f.state.line)-absi(delta)]
+	if wet >= 0 and absi(delta)<line:
+		return "%s的斗快离水了，还缺 %d 压力" % [Cut.who(wet),line-absi(delta)]
 	if wet >= 0 and f.tick >= f.game.count_from:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
 		return "%s在舀水，还差 %d 格" % [Cut.who(wet),left] if left else "%s的斗舀满了" % Cut.who(wet)
 	if not delta:
 		return "两头一样重，谁先舀满谁赢"
-	if absi(delta) >= int(f.state.line):
+	if absi(delta) >= line:
 		return "板歪向%s，%s" % [side,"水还浅" if f.tick < f.game.count_from else "斗快沾水了"]
-	return "板歪向%s，还差 %d 压力才沾水" % [side,int(f.state.line)-absi(delta)]
+	return "板歪向%s，还差 %d 压力才沾水" % [side,line-absi(delta)]
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
@@ -175,9 +177,9 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]
 		"灌","溢":
 			if not n: return "%s 满了，水没装进去" % obj
-			return "%s %s给%s %d 滴" % [src,e.k,obj,n]
-		"抽": return "%s 从%s抽走 %d 滴" % [src,obj,n]
-		"白流": return "%s 装不下，白流了 %d 滴" % [src,n]
+			return "%s %s给%s %s" % [src,e.k,obj,f.game.cups(n)]
+		"抽": return "%s 从%s抽走 %s" % [src,obj,f.game.cups(n)]
+		"白流": return "%s 装不下，白流了 %s" % [src,f.game.cups(n)]
 		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
 		"揭": return "%s 的%s揭开了" % [obj,x.was]
 		"加": return "%s  %s  +%d" % [obj,way,n] if n else "%s  %s" % [obj,trait_name(x)]
