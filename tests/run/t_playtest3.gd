@@ -68,7 +68,7 @@ func p_quest_gain_real() -> void:
 		var m0 := int(s["money"])
 		RunVerbs.deliver(s, int(r["uid"]), str(r["id"]))
 		var got := int(s["money"]) - m0
-		if not shown.begins_with("%d 块" % got):
+		if not shown.begins_with("%d 金币" % got):
 			bad.append("%s 牌上「%s」实给 %d" % [q.get("name", ""), shown, got])
 	ok(bad.is_empty(), "托付牌写实给的总数：%s" % "；".join(bad.slice(0, 5)))
 

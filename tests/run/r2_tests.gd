@@ -218,7 +218,7 @@ func t_deliver_dent_full() -> void:
 	s = step(s, {"do": "pick", "i": skip}, "痕满：挑不留")
 	var v := RunFlow.view(s)
 	ok.call(str(s["phase"]) == "event" and v["body"]["reply"] is Dictionary, "挑完才出收的人的话")
-	ok.call(int(s["money"]) > m and str(v["body"]["gain"]).contains("拿到") and not str(v["body"]["gain"]).contains("留下"), "不留：gain 只写拿到多少：%s" % v["body"]["gain"])
+	ok.call(int(s["money"]) > m and str(v["body"]["gain"]).contains("得到") and not str(v["body"]["gain"]).contains("强化"), "不留：gain 只写拿到多少：%s" % v["body"]["gain"])
 	var said := false
 	for n in v["top"]["news"]:
 		if str(n["text"]).contains("添了"):

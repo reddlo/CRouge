@@ -7,7 +7,10 @@ class_name RunMarks
 const GAIN_LOSS := ["money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
 	"gain_plank", "debt", "repay", "recall", "away"]
 const MAX_MARKS := 2
-const NONE := "（不影响物品）"
+const NONE := "（没有奖励）"
+const STORY := "（会影响之后的剧情）"
+## 这几个动词不出字，但会改变后面的剧情：一项里只有它们时写 STORY。
+const STORY_VERBS := ["flag", "unflag", "help", "place", "later", "flag_ever"]
 
 ## switch 的 key：（{谁}{今晚/这一局}……）
 const SWITCH_CN := {"flat": "放的块重量 %s", "pct": "放的块重量 %s%%", "belly": "里面的物品效果 %s%%", "plank": "木板上的块重量 %s%%",
@@ -17,13 +20,16 @@ const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "免费
 	"first_off": "第一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "给你留着同名的物品"}
 
 
-## 一个选项的几句：先得失后影响，至多两句；全都不出时写（不影响物品）。
-static func of_choice(state: Dictionary, now: Array, bind: Dictionary) -> Array:
+## 一个选项的几句：先得失后影响，至多两句；全都不出时，会改后面剧情的写（会影响之后的剧情），否则（没有奖励）。
+static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Array = []) -> Array:
 	var gains: Array = []
 	var others: Array = []
+	var story := not later.is_empty()
 	for v in now:
 		if not v is Dictionary or v.is_empty():
 			continue
+		if STORY_VERBS.has(str(v.keys()[0])):
+			story = true
 		var m := of(state, v, bind)
 		if m == "":
 			continue
@@ -32,7 +38,9 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary) -> Array:
 		else:
 			others.append(m)
 	var out: Array = (gains + others).slice(0, MAX_MARKS)
-	return out if not out.is_empty() else [NONE]
+	if not out.is_empty():
+		return out
+	return [STORY] if story else [NONE]
 
 
 ## 一个后果一句，带括号；不出或缺数据返回空串。

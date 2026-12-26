@@ -217,7 +217,7 @@ static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) 
 		RunSys.add_dent(s, h, dent)
 	elif h.get("dents", []).size() < 3 and dent != "":
 		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
-	events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
+	events.append("委托「%s」过期了，%s里面空了，只得到强化「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(dent)["name"]])
 	for v in q.get("on_expire", []):
 		RunVerbs.apply(s, v, {})
 	for l in q.get("expire", []):

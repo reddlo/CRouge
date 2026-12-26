@@ -52,7 +52,7 @@ func p_old_retry_save() -> void:
 	ok(RunFlow.act(old, {"do": "next"})["ok"] and RunFlow.view(old)["body"].has("lives"), "旧存档带着分析字段也能看能走")
 
 
-## 选项后面那句：168 段每个选项拼一遍，没有空词、没有旧符号（← → · 肚 块 痕），至多两句，什么都不动写（不影响物品）。
+## 选项后面那句：168 段每个选项拼一遍，没有空词、没有旧符号（← → · 肚 块 痕），至多两句，什么都不动写（没有奖励），只改剧情的写（会影响之后的剧情）。
 func p_choice_marks() -> void:
 	var bad: Array = []
 	var n := 0
@@ -81,5 +81,6 @@ func p_choice_marks() -> void:
 	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["（得 2 金币）"], "得钱写（得 2 金币）")
 	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（只借今晚，明早归还）"], "借来的写只借今晚")
 	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8）"], "借钱")
-	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（不影响物品）"], "什么都不动")
+	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
+	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")
 	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（浅浅明天不开门）"], "先得失后影响，至多两句")

@@ -261,7 +261,7 @@ static func run_deferred(state: Dictionary, d: Dictionary) -> void:
 
 ## 选项后面那句「选了会怎样」：至多两句，先得失后影响；什么都不动写（不影响物品）。
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
-	return RunMarks.of_choice(state, ch.get("now", []), bind)
+	return RunMarks.of_choice(state, ch.get("now", []), bind, ch.get("later", []) if ch.get("later") is Array else [])
 
 
 ## 垫子今天报的数（审查二 剧情 2）：歇过的那天 D 之后从一数起，第 D+1 天是一；没歇过照往局接着数。
@@ -398,11 +398,14 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	# 先依次出收的人那几句，再出拿到什么（剧情线写的 gain，{money}{host} 填真数）
 	now["reply"] = lines[0]
 	now["reply_more"] = lines.slice(1)
-	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", "那件"))
+	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", ""))
+	# 剧情线的模板：「得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}」，强化的名字和效果按编号从 dents.json 取
 	var g := str(q.get("gain", ""))
-	if g == "":
-		var notes: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
-		g = str(notes[-1]) if not notes.is_empty() else "拿到 %d 块。" % got
-	if not bool(last.get("left", true)):
-		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留痕：「留下一道」那半句整个去掉
-	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host)
+	if g == "" or g.contains("块"):
+		g = "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}"
+	var dent: Dictionary = SysData.db().get("dents", {}).get(RunSys.dent_id(str(q.get("dent", ""))), {})
+	if not bool(last.get("left", true)) or dent.is_empty() or host == "":
+		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留强化：分号后半句整个去掉
+	elif not g.ends_with("。"):
+		g += "" if str(dent.get("text", "")).ends_with("。") else "。"
+	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host).replace("{dent_name}", str(dent.get("name", ""))).replace("{dent_text}", str(dent.get("text", "")).trim_suffix("。") + "。").replace("。。", "。")
