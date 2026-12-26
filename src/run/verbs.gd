@@ -114,8 +114,9 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 	var held := _takes_holder(state, ch, bind)
 	if held != "":
 		return held
-	var dim := RunScenesData.choice_dim(state, ch, bind)  # 收件人没来、收过了、手里没有（契约七第三节）
-	if dim != "":
+	# 收件人没来、收过了、手里没有（契约七第三节）；托付上门那页收的正是这一件，不算「收过了」
+	var dim := RunScenesData.choice_dim(state, ch, bind)
+	if dim != "" and not (dim == "已经收过了" and str(state.get("now", {}).get("kind", "")) == "offer"):
 		return dim
 	if _wants_last_shelf(ch) and state.get("hist", {}).get("last_shelf", []).is_empty():
 		return "晒场上没有你上一局的东西"
@@ -144,6 +145,8 @@ static func _takes_holder(state: Dictionary, ch: Dictionary, bind: Dictionary) -
 	for r in taken_refs(ch):
 		if ref(bind, r) > 0 and holds_quest(state, target(state, bind, r)):
 			return "肚里有别人的托付"
+		if ref(bind, r) > 0 and RunSys.borrowed_why(target(state, bind, r)) != "":
+			return "只借今晚的，不是你的"  # 借来的不许拿去送、去押（审查二 covered 5）
 	return ""
 
 
