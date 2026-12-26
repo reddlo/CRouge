@@ -100,11 +100,10 @@ func paint_front() -> void:
 		var r: Rect2 = zone("install").rect
 		draw_rect(r.grow(-6),LIVE,false,10)
 		var p: Vector2 = r.get_center() if keyboard else pointer
-		p = p.clamp(Vector2(75,64),Vector2(1845,1031))
-		var label := Rect2(p-Vector2(71,58),Vector2(142,96))
-		layer = 3
-		slab(label,INK)
-		words(label,SLOTS[held.action.slot],46,PAPER,true,1)
+		front.cursor = p.clamp(Vector2(75,64),Vector2(1845,1031))
+		front.label = SLOTS[held.action.slot]
+		main_id = "install"
+		_accent = main_id
 	else:
 		super.paint_front()
 
@@ -169,6 +168,8 @@ func workbench() -> void:
 	var why: String = str(sample.get("why",""))
 	if slot_name == "":
 		why = "先把口或底放到另一件上"
+	elif slot_name != "lining" and not service("swap").get("ok",true):
+		why = service("swap").why
 	elif slot_name == "lining" and not service("lining").get("ok",true):
 		why = service("lining").why
 	elif not can("swap_part"):

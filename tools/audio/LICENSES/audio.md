@@ -16,6 +16,11 @@
 | 547446 | [squelching.mp3](https://freesound.org/people/tiddles451/sounds/547446/) | tiddles451 | 0.55–4.1 | CC0 1.0 |
 | 508178 | [Water Pouring Out of Bucket](https://freesound.org/people/Breviceps/sounds/508178/) | Breviceps | 0.7–4.1 | CC0 1.0 |
 | 198473 | [wasser_03_238_08_13.wav](https://freesound.org/people/miguelstar2/sounds/198473/) | miguelstar2 | 0.24–4.24 | CC0 1.0 |
+| 269347 | [Dry Beans In Glass Bowl](https://freesound.org/people/PhilllChabbb/sounds/269347/) | PhilllChabbb | 9.54–11.5 | CC0 1.0 |
+| 559079 | [Foley_Leather_Stress_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/559079/) | Nox_Sound | 0–1.93 | CC0 1.0 |
+| 245839 | [Cloth Flapping in Wind](https://freesound.org/people/PhilllChabbb/sounds/245839/) | PhilllChabbb | 5.04–6.88 | CC0 1.0 |
+| 248036 | [Keys Jangling.wav](https://freesound.org/people/sophiehall3535/sounds/248036/) | sophiehall3535 | 0.73–3.08 | CC0 1.0 |
+| 344433 | [Wrapping Paper Rustle](https://freesound.org/people/GrayJoy/sounds/344433/) | GrayJoy | 0–2.08 | CC0 1.0 |
 
 ## 乐器单音
 
@@ -208,3 +213,111 @@
 | sfx/lose-2.ogg | 项目原创 + 506662 | 项目授权，录音 CC0 1.0 |
 | sfx/draw-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
 | sfx/draw-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/lift-1.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/lift-2.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/lift-3.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/place-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/place-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/place-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/reject-1.ogg | 项目原创 | 项目授权 |
+| sfx/reject-2.ogg | 项目原创 | 项目授权 |
+| sfx/reject-3.ogg | 项目原创 | 项目授权 |
+| sfx/buy-1.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/buy-2.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/buy-3.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/sell-1.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/sell-2.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/sell-3.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/merge-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/merge-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/merge-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/nest-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/nest-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/nest-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/swap-part-1.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/swap-part-2.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/swap-part-3.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/page-1.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/page-2.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/page-3.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/page-4.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-dianzi-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-dianzi-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-dianzi-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-dianzi-4.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-yidui-1.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-yidui-2.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-yidui-3.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-yidui-4.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-daodao-1.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-daodao-2.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-daodao-3.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-daodao-4.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-qianqian-1.ogg | 项目原创 + 508178 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-qianqian-2.ogg | 项目原创 + 508178 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-qianqian-3.ogg | 项目原创 + 508178 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-qianqian-4.ogg | 项目原创 + 508178 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-fengkou-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-fengkou-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-fengkou-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-fengkou-4.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-shailiangtian-1.ogg | 项目原创 + 245839 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-shailiangtian-2.ogg | 项目原创 + 245839 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-shailiangtian-3.ogg | 项目原创 + 245839 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-shailiangtian-4.ogg | 项目原创 + 245839 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-yiduzi-1.ogg | 项目原创 | 项目授权 |
+| sfx/talk-yiduzi-2.ogg | 项目原创 | 项目授权 |
+| sfx/talk-yiduzi-3.ogg | 项目原创 | 项目授权 |
+| sfx/talk-yiduzi-4.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xiangdehen-1.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xiangdehen-2.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xiangdehen-3.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xiangdehen-4.ogg | 项目原创 | 项目授权 |
+| sfx/talk-gedai-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-gedai-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-gedai-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-gedai-4.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-chengzhe-1.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-chengzhe-2.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-chengzhe-3.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-chengzhe-4.ogg | 项目原创 + 269347 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-nazhene-1.ogg | 项目原创 + 559079、577648 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-nazhene-2.ogg | 项目原创 + 559079、577648 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-nazhene-3.ogg | 项目原创 + 559079、577648 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-nazhene-4.ogg | 项目原创 + 559079、577648 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-zhanguang-1.ogg | 项目原创 + 547446 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-zhanguang-2.ogg | 项目原创 + 547446 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-zhanguang-3.ogg | 项目原创 + 547446 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-zhanguang-4.ogg | 项目原创 + 547446 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-louwang-1.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-louwang-2.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-louwang-3.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-louwang-4.ogg | 项目原创 + 559079 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-biehuang-1.ogg | 项目原创 + 547446、198473 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-biehuang-2.ogg | 项目原创 + 547446、198473 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-biehuang-3.ogg | 项目原创 + 547446、198473 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-biehuang-4.ogg | 项目原创 + 547446、198473 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-liangpian-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-liangpian-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-liangpian-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-liangpian-4.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-aigeer-1.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-aigeer-2.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-aigeer-3.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-aigeer-4.ogg | 项目原创 + 248036 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-xianyazhe-1.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xianyazhe-2.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xianyazhe-3.ogg | 项目原创 | 项目授权 |
+| sfx/talk-xianyazhe-4.ogg | 项目原创 | 项目授权 |
+| sfx/talk-guotang-1.ogg | 项目原创 | 项目授权 |
+| sfx/talk-guotang-2.ogg | 项目原创 | 项目授权 |
+| sfx/talk-guotang-3.ogg | 项目原创 | 项目授权 |
+| sfx/talk-guotang-4.ogg | 项目原创 | 项目授权 |
+| sfx/talk-meichai-1.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-meichai-2.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-meichai-3.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-meichai-4.ogg | 项目原创 + 344433 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-diandian-1.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-diandian-2.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-diandian-3.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |
+| sfx/talk-diandian-4.ogg | 项目原创 + 596484 | 项目授权，录音 CC0 1.0 |

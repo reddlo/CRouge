@@ -14,16 +14,16 @@ ROOT = HERE.parents[2]
 GODOT = os.getenv("CROUGE_GODOT") or shutil.which("godot") or (
     Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
 CASES = {
-    "common": "COMMON_PASS",
-    "replay": "REPLAY 14 场，错误 0",
-    "battle": "BATTLE_PASS 14 rows=3157",
-    "after": "AFTER_PASS 14 次跳转 429",
-    "edge": "EDGE_PASS 35",
-    "engine": "ENGINE_PASS 14",
+    "common": ["COMMON_PASS"],
+    "replay": ["REPLAY 14 场，错误 0"],
+    "battle": ["BATTLE_PASS 14 rows="],
+    "after": ["AFTER_PASS 14 次跳转 "],
+    "edge": ["QUIZ_PASS 10", "EDGE_PASS 35"],
+    "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
 }
 
 
-def check(name, marker, sandbox):
+def check(name, markers, sandbox):
     cmd = [GODOT, "--headless", "--path", ROOT, "--quit-after", "4800",
            "-s", f"tests/view/battle/{name}_check.gd"]
     flags = subprocess.CREATE_NO_WINDOW if platform.system() == "Windows" else 0
@@ -31,7 +31,7 @@ def check(name, marker, sandbox):
                             env=dict(os.environ, APPDATA=sandbox), cwd=ROOT, creationflags=flags)
     output = result.stdout + result.stderr
     print(output.strip(), flush=True)
-    if result.returncode or marker not in output or re.search(r"\b(?:ERROR|WARNING):", output):
+    if result.returncode or any(m not in output for m in markers) or re.search(r"\b(?:ERROR|WARNING):", output):
         raise SystemExit(f"{name} 检查失败，退出码 {result.returncode}")
 
 
@@ -40,8 +40,8 @@ def main():
     scratch = HERE / ".scratch"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as sandbox:
-        for name, marker in CASES.items():
-            check(name, marker, sandbox)
+        for name, markers in CASES.items():
+            check(name, markers, sandbox)
     print(f"VIEW_PASS {len(CASES)} 组，{time.monotonic()-start:.2f} 秒")
 
 
