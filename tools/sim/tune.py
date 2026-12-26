@@ -20,7 +20,7 @@ from bench import load, strong_of
 from pool import load_tune, raw_items
 
 TUNE = DATA / "tune.json"
-LOW, TOP, TOP_REACT = 40, 170, 110
+LOW, TOP, TOP_REACT = 40, 200, 110
 AIM, BAND = 3.0, 4.0          # 目标比白板好 3 个点，±4 以内不动
 GAIN, STEP = 1.1, 25          # 每差 1 个点改 1.1%，一轮至多改 25%
 
