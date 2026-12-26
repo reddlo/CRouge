@@ -167,4 +167,4 @@ static func _card(s: Dictionary, id: String, i: int) -> Dictionary:
 		if w == "" and in_seg(s, seg).size() >= PER_SEG:
 			w = "满了，要换下一块"
 		why[str(seg)] = w
-	return {"i": i, "id": id, "name": str(r.get("name", id)), "text": str(r.get("text", "")), "segs": segs_of(id), "seg_why": why}
+	return {"i": i, "id": id, "name": str(r.get("name", id)), "text": RunWords.plank_text(s, id), "segs": segs_of(id), "seg_why": why}

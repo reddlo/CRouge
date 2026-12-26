@@ -20,8 +20,8 @@ static func enter(s: Dictionary, w: int) -> void:
 static func _dead_quests(s: Dictionary) -> int:
 	var n := 0
 	for h in s["shelf"]:
-		if bool(h.get("quest_dead", false)):
-			n += 2 if bool(h.get("quest_double", false)) else 1
+		if bool(h.get("quest_dead", false)) or int(h.get("expired", 0)) > 0:
+			n += (2 if bool(h.get("quest_double", false)) else 1) * maxi(1, int(h.get("expired", 0)))
 	return n
 
 
@@ -49,7 +49,7 @@ static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 		id = "ending_flat_last"
 	var sc := RunScenesData.by_id(id)
 	if not sc.is_empty() and sc.get("frames") is Array and not sc["frames"].is_empty():
-		var frames: Array = sc["frames"]
+		var frames: Array = RunWords.ending_swap(s, id, sc["frames"], s.get("now", {}).get("swallowed", {})) if not s.is_empty() else sc["frames"]
 		var lines: Array = []
 		for f in frames.slice(1):
 			lines.append({"who": "", "text": str(f)})
