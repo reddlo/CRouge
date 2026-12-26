@@ -47,7 +47,8 @@ func show_result(body: Dictionary, logbook: Array, cards: Dictionary, summary: D
 
 | 信号 | 用途 |
 | --- | --- |
-| `event_started(event)`、`event_hit(event)` | 播放跨过每一行的起点与落定点时分别发出。声音层可按类型选一个时点触发，拖进度条不会补播声音 |
+| `event_started(event)`、`event_hit(event)` | 顺播跨过每一行的起点与落定点时分别发出。外壳可将 `event_hit` 直连 `HeavyAudio.battle_event`。前进一步只发该动作的落定信号，拖进度条或后退不会补播声音 |
+| `impact_frame(event_index: int, kind: String)` | 上一行落定信号的子集。序号和类型即 `event.i` 和 `event.k`。落块碰板取「落」开始后 0.18 演出秒，斗沾水取「沾」，舀水取「声」「抢」，洒水取「离」「断」。已接 `event_hit` 时只用它校对时间，不再重复发声 |
 | `rain_duck_changed(quiet)` | 舀水计数时收低雨声，暂停、隐藏、离水和收场时恢复 |
 | `finished`、`continue_requested`、`pause_requested` | 到达收场、主动继续、请求暂停菜单 |
 | `seek_requested(tick, event_index)` | 战后点击切层或曲线。默认打开内嵌暂停回放，外壳自行接管时设 `opts.external_seek=true` |

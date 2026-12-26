@@ -42,12 +42,27 @@ func _run() -> void:
 		_pointer(view)
 	Cut.motion = 2
 	await _quizzes(view)
+	await _boards(view)
 	view.hide()
 	await _other_end(view,catalog)
 	await _after(rec,catalog)
 	_coverage()
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
+
+func _boards(view: FightView) -> void:
+	var b := Linked.planks()
+	assert(view.setup(b.me,b.foe,b.log,b.cards,b.opts))
+	assert(view.replay.planks.size() == 12)
+	var reacted := {}
+	for e: Dictionary in b.log:
+		view.seek_event(int(e.i))
+		hit[e.k] = true
+		if e.k == "应" and e.s in view.replay.planks:
+			reacted[e.s] = true
+		await process_frame
+	assert(reacted.size() == 12 and "抽" in hit)
+	print("PLANK_PASS ",reacted.size()," 块，",b.log.size()," 行")
 
 func _quizzes(view: FightView) -> void:
 	var rows := 0
