@@ -396,7 +396,22 @@ def _cn(n):
 
 
 def _say(v, unit):
-    """规则里的数按单位换成词表的说法，返回几种都算对的写法。"""
+    """规则里的数按单位换成词表的说法，返回几种都算对的写法（中文数字和阿拉伯数字都认）。"""
+    out = _say_cn(v, unit)
+    if unit == "数":
+        out |= {str(v)}
+    elif unit == "倍":
+        out |= {f"×{v}", f"{v} 倍", f"{v}倍"}
+    elif unit == "秒" and v % 10 == 0:
+        out |= {f"{v // 10} 秒", f"{v // 10}秒"}
+    elif unit in ("成", "多出"):
+        out |= {f"{v}%"}
+    elif unit == "倍百":
+        out |= {f"{v / 100:g} 倍", f"×{v / 100:g}"}
+    return out
+
+
+def _say_cn(v, unit):
     if unit == "数":
         return _cn(v)
     if unit == "倍":
@@ -491,14 +506,12 @@ def check_terms(story, rep, load):
     terms = (load(p, rep) or {}).get("terms", {})
     for k, v in terms.items():
         t = v.get("text", "")
-        if not t or len(t) > 16:
-            rep.errs.append(f"terms.{k}: 要一句、16 字以内：{t}")
+        if not t or len(t) > 28:
+            rep.errs.append(f"terms.{k}: 要一句、28 字以内（15-plain-text 第二节）：{t}")
         if len(gate.sentences(t)) > 1:
             rep.errs.append(f"terms.{k}: 只许一句：{t}")
         gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
     rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
     check_term_numbers(terms, rules, rep)
-    g = load(os.path.join(story, "glossary.json"), rep) or {}
-    for k in g.get("terms", {}):
-        if k not in terms:
-            rep.errs.append(f"terms: 少了 glossary 里的“{k}”")
+    if len(terms) > 30:
+        rep.errs.append(f"terms: 关键词 {len(terms)} 个，要压到 30 个以内（15-plain-text 第三节）")
