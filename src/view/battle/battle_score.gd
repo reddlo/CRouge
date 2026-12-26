@@ -34,6 +34,7 @@ var error: String = ""
 var _spans := PackedFloat64Array()
 var _rows := PackedInt32Array()
 var _clock := PackedFloat64Array()
+var _quiet := PackedFloat64Array()
 
 func build(logbook: Array, source: String = "battle.log") -> bool:
 	events = logbook
@@ -68,7 +69,49 @@ func build(logbook: Array, source: String = "battle.log") -> bool:
 		else:
 			hi = strength
 	duration = _arrange(lo, borrow)
+	_find_gaps()
 	return true
+
+## 只给播放用。排表、落点、拍数和逐步游标都不改。响、落和推额外预留一秒给预告。
+func _find_gaps() -> void:
+	_quiet.clear()
+	var rest := 0.0
+	var next := 0
+	for j: int in steps.size():
+		var i := steps[j]
+		next = maxi(next,j)
+		while next<steps.size():
+			var e: Dictionary = events[steps[next]]
+			if e.k in ["响","落"] or (e.k in ["移","减"] and e.x.how=="推"):
+				break
+			next += 1
+		var wake := starts[i]-0.1  # 其他动作也留一拍，免得快进跨过第一帧。
+		if next<steps.size():
+			wake = minf(wake,starts[steps[next]]-1.0)
+		if wake>rest:
+			_quiet.append(rest)
+			_quiet.append(wake)
+		rest = maxf(rest,ends[i])
+		if events[i].k in ["落","声","崩"]:
+			rest = maxf(rest,hits[i]+SETTLE)
+		elif events[i].k=="响":
+			rest = maxf(rest,starts[i]+RING)
+
+func in_gap(sec: float) -> bool:
+	return _quiet.bsearch(sec,false)%2==1
+
+func advance(sec: float, delta: float, speed: float) -> float:
+	# 一帧可能越过空档边缘，边缘两侧用各自的速度。四倍由玩家选定，不降速。
+	var j := _quiet.bsearch(sec,false)
+	while j<_quiet.size():
+		var rate := maxf(3.0,speed) if j%2 else speed
+		var left := (_quiet[j]-sec)/rate
+		if delta<=left:
+			return sec+delta*rate
+		delta -= left
+		sec = _quiet[j]
+		j += 1
+	return sec+delta*speed
 
 static func validate(book: Array, source: String) -> String:
 	if book.is_empty():
