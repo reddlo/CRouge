@@ -168,7 +168,9 @@ func _need_log(me: Dictionary, foe: Dictionary, opts: Dictionary) -> void:
 	_battle = {"key": key, "me": me, "foe": foe, "opts": opts}
 	var full: Dictionary = opts.duplicate(true)
 	full["log"] = true
-	_worker.start("battle", func() -> Dictionary: return {"key": key, "run": RunBattle.run(me, foe, full)})
+	# 当场算（第三轮 2）：带日志打一场只要 3 到 5 毫秒。原来丢给后台线程，算好之前战斗页上留的是上一场的收场
+	# （第一场是一张空白页），远程的手冻住时那一帧就一直挂着。同步算完再装，第一帧就是这一场的开场。
+	_battle["run"] = RunBattle.run(me, foe, full)
 
 
 func _show_battle(data: Dictionary) -> void:

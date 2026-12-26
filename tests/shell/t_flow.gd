@@ -16,6 +16,7 @@ func all() -> void:
 	await meta_fail_keeps_run()
 	await second_instance()
 	await pause_resume_battle()
+	await new_battle_first_frame()
 	sound_glue()
 
 
@@ -133,6 +134,27 @@ func pause_resume_battle() -> void:
 	t.ok(absf(float(bv.clock) - 6.0) < 0.05, "回来停在原来那一刻（%.2f）" % float(bv.clock))
 	await tree.process_frame
 	t.ok(float(bv.speed) == 4.0, "回来还是原来的倍速")
+	await _done(m)
+
+
+## 第三轮 2：点「压」以后第一帧就是这一场：不许留上一场的收场，也不许是一张空白页。
+func new_battle_first_frame() -> void:
+	var m := await _main("fight")
+	var put := func(name: String) -> void:
+		var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/%s.json" % name))
+		var s := RunFlow.new_run(5, "plain", 0, {})
+		s["phase"] = "battle"
+		s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x"}
+		m.state = s
+		m.refresh()
+	put.call("day3-1")
+	var bv: Control = m.stage.page()
+	t.ok(bv.has_method("seek_seconds") and bool(bv.ready_to_play), "第一场：换到战斗页的同一帧就装好了，不是空白页")
+	bv.seek_seconds(float(bv.replay.score.duration))  # 上一场看完了
+	put.call("day8-1")
+	var want: Array = m.stage._battle.get("run", {}).get("log", [])
+	t.ok(not want.is_empty() and bv.replay.score.events == want, "第二场：换到战斗页的同一帧装的就是这一场，不是上一场")
+	t.ok(float(bv.clock) < 0.01, "第二场：从开场画起（%.2f）" % float(bv.clock))
 	await _done(m)
 
 
