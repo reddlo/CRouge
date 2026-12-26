@@ -5,7 +5,6 @@
   "from": "漏网",
   "to": "一堆",
   "days": 2,
-  "belly": "宿主每响一次，另外滚出一小颗圆的",
   "dent": "贴着",
   "switch": [],
   "accept": [
@@ -35,5 +34,6 @@
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 11 件（id maoming）的 fx 和 text 作准"
 }

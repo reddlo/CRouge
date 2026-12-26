@@ -5,7 +5,6 @@
   "from": "一堆",
   "to": "隔代",
   "days": 3,
-  "belly": "宿主的块散成三小份，一段一份",
   "dent": "带小",
   "switch": [],
   "accept": [
@@ -48,5 +47,6 @@
   "pair": [
     "duoyili"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准"
 }

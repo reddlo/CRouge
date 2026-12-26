@@ -5,7 +5,6 @@
   "from": "别晃",
   "to": "漏网",
   "days": 4,
-  "belly": "宿主的块一块比一块重，头一块最轻",
   "dent": "添头",
   "switch": [],
   "accept": [
@@ -42,5 +41,6 @@
     "jiuqi",
     "qingshui"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 36 件（id dini）的 fx 和 text 作准"
 }
