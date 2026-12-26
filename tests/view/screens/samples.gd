@@ -22,7 +22,7 @@ const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
-	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks"]
+	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -50,6 +50,8 @@ static func data(n: String) -> Dictionary:
 		return second(n)
 	if n.begins_with("actual") or n.begins_with("diff-"):
 		return live_data(n)
+	if n == "rack-eight":
+		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
 	if n in ["event-aside","event-line"]:
@@ -189,9 +191,19 @@ static func leverage(n: String) -> Dictionary:
 		money.top.arms = [2,2,2]
 	return money
 
+static func eighth() -> Dictionary:
+	var v: Dictionary = data("rack")
+	var foes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/foes/d8.json"))
+	with_trick(v,foes[2])
+	v.top.money_pressure = 40
+	v.top.money = 10
+	v.body.foe.origin = "住户。最低处那一家。"
+	v.body.warn = ["他第 3 秒左右头一次响","他有四件会滚的","板上钉着 4 根钉：先崩钉子，再压板"]
+	return v
+
 static func tricks() -> Array:
 	var rows: Array = []
-	for day: int in range(3,7):
+	for day: int in range(1,9):
 		var file: String = "res://data/foes/d%d.json" % day
 		var people: Array = JSON.parse_string(FileAccess.get_file_as_string(file))
 		for foe: Dictionary in people:
@@ -226,6 +238,8 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n == "rack-eight":
+		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
 	if n in ["event-aside","event-line"]:
