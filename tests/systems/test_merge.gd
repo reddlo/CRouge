@@ -21,9 +21,9 @@ func test_merge_star_event(t) -> void:
 
 
 func test_merge_refusals(t) -> void:
-	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "menkan")), "不是同一样", "不同名")
-	t.refused(S.merge(H.hand(1, "gundan", 0), H.hand(2, "gundan", 1)), "壁厚", "不同档")
-	t.refused(S.merge(H.hand(1, "gundan", 3), H.hand(2, "gundan", 3)), "最沉", "到顶")
+	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "menkan")), "不是同一种", "不同名")
+	t.refused(S.merge(H.hand(1, "gundan", 0), H.hand(2, "gundan", 1)), "等级不一样", "不同档")
+	t.refused(S.merge(H.hand(1, "gundan", 3), H.hand(2, "gundan", 3)), "最高级", "到顶")
 	t.refused(S.merge(H.hand(1, "gundan", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "过期", "长死的不升")
 	t.refused(S.merge(H.hand(1, "gundan"), H.hand(1, "gundan")), "同一件", "自己合自己")
 
@@ -44,7 +44,7 @@ func test_merge_parts(t) -> void:
 func test_merge_dents_cap(t) -> void:
 	var a := H.hand(1, "gundan", 0, 1, {"dents": [{"id": "jian"}, {"id": "yan"}]})
 	var b := H.hand(2, "gundan", 0, 0, {"dents": [{"id": "yan"}, {"id": "gai"}, {"id": "ji"}]})
-	t.refused(S.merge(a, b), "挑 3 道", "超过三道要挑")
+	t.refused(S.merge(a, b), "挑 3 个", "超过三道要挑")
 	var r := S.merge(a, b, ["jian", "gai", "ji"])
 	t.passed(r, "挑了三道")
 	t.eq(r["item"]["dents"].size(), 3, "留三道")
@@ -64,4 +64,4 @@ func test_merge_belly(t) -> void:
 func test_merge_fam_size_handle(t) -> void:
 	var opts := {"merge_fam_size": true}
 	t.passed(S.merge(H.hand(1, "gundan"), H.hand(2, "menkan"), [], {}, opts), "夹提：同族同格数也能合")
-	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "niwanzi"), [], {}, opts), "不是同一样", "夹提：格数不同不合")
+	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "niwanzi"), [], {}, opts), "不是同一种", "夹提：格数不同不合")

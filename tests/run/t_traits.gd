@@ -278,3 +278,27 @@ func p_map_need_reward() -> void:
 			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
 				bad.append("托你送：%s" % t)
 	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))
+
+
+## 合成件进背包时预览给它的 after；当晚小结带 won。
+func p_merge_bag_after_and_won() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["shelf"] = []
+	var a := RunShelf.new_item(s, "gundan", 0)
+	var b := RunShelf.new_item(s, "gundan", 0)
+	a["cell"] = 2
+	b["cell"] = 0
+	s["shelf"] = [a]
+	s["bag"] = [b]
+	var pv := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	ok(pv["ok"] and pv["cards"].any(func(c): return str(c["where"]) == "bag" and int(c["uid"]) == int(a["uid"]) and c["after"] != null), "合成件进背包时预览给 after %s" % str(pv["cards"]))
+	var n := RunFlow.new_run(52, "plain", 0, {})
+	RunNight.enter_rack(n)
+	var r := RunFlow.act(n, {"do": "fight"})
+	var st: Dictionary = r["state"]
+	for k in 3:
+		if str(st["phase"]) == "night":
+			break
+		st = RunFlow.act(st, {"do": "next"})["state"]
+	ok(str(st["phase"]) == "night" and ["win", "lose", "draw"].has(str(RunFlow.view(st)["body"].get("won", ""))), "当晚小结带 won")

@@ -60,7 +60,7 @@ func test_expire_sticks(t) -> void:
 
 func test_deliver_full_dents(t) -> void:
 	var h := H.hand(1, "gundan", 0, 1, {"quest": "menkan", "dents": [{"id": "jian"}, {"id": "gai"}, {"id": "ji"}]})
-	t.refused(S.deliver(h), "痕满了", "痕满要挑")
+	t.refused(S.deliver(h), "强化满了", "痕满要挑")
 	var r := S.deliver(h, "gai")
 	t.passed(r, "挤掉一道")
 	t.eq(r["item"]["dents"].size(), 3, "还是三道")

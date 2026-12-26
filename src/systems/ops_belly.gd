@@ -72,11 +72,11 @@ static func nest(host: Dictionary, inner: Dictionary, data: Dictionary, opts: Di
 	if bool(host.get("stuck", false)):
 		return fail("「%s」里面有过期的委托，放不了别的" % hb["name"])
 	if int(ib["cells"]) >= int(hb["cells"]) and not bool(opts.get("nest_any_size", false)):
-		return fail("「%s」不比「%s」小，套不进去" % [ib["name"], hb["name"]])
+		return fail("「%s」不比「%s」小，放不进去" % [ib["name"], hb["name"]])
 	if belly_busy(host, data):
 		return fail("「%s」里面已经装着东西，先取出来" % hb["name"])
 	if str(hb.get("rain", "ring")) != "ring" and not shakes_self(hb):
-		return fail("「%s」不靠装水触发，放进去的物品永远不会触发" % hb["name"])
+		return fail("「%s」不计时，放进去的物品永远不会触发" % hb["name"])
 	if uses_belly(host, data) and not dent_free(host, data):
 		return fail("「%s」里面要存东西，放不进去" % hb["name"])
 	var why := _inner_ok(inner, ib, data)
@@ -109,7 +109,7 @@ static func _inner_ok(inner: Dictionary, ib: Dictionary, data: Dictionary) -> St
 	if bool(inner.get("stuck", false)):
 		return "「%s」里面有过期的委托，放不进去" % ib["name"]
 	if str(ib.get("rain", "ring")) != "ring":
-		return "「%s」不靠装水触发，放进去也不会触发" % ib["name"]
+		return "「%s」不计时，放进去也不会触发" % ib["name"]
 	var has_full := false
 	var only_belly := true
 	for ab in ib.get("abil", []):
@@ -184,7 +184,7 @@ static func deliver(host: Dictionary, replace: String, data: Dictionary, opts: D
 	var DT := preload("res://src/systems/ops_dent.gd")
 	var r := DT.add_dent(out, {"id": dent, "from": qid}, replace, data, opts)
 	if not r["ok"]:
-		if str(r["error"]).begins_with("痕满了"):
+		if str(r["error"]).begins_with("强化满了"):
 			return r
 		ev.append({"k": "没留痕", "uid": int(host["uid"]), "dent": dent, "why": r["error"]})
 		return done(out, ev)

@@ -68,7 +68,7 @@ static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dicti
 	if bool(opts.get("no_merge", false)):
 		return "起始能力「两头钩」不能合成升级"
 	if int(a.get("uid", -1)) == int(b.get("uid", -2)):
-		return "同一件合不了"
+		return "同一件不能合成"
 	var da := D.item_def(str(a.get("id", "")), db)
 	var dbb := D.item_def(str(b.get("id", "")), db)
 	if da.is_empty() or dbb.is_empty():
@@ -77,11 +77,11 @@ static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dicti
 	if not same and bool(opts.get("merge_fam_size", false)):
 		same = da.get("fam", "") == dbb.get("fam", "") and int(da["cells"]) == int(dbb["cells"])
 	if not same:
-		return "不是同一样东西，合不了"
+		return "不是同一种物品，不能合成"
 	if int(a.get("tier", 0)) != int(b.get("tier", 0)):
-		return "壁厚不一样，合不了"
+		return "等级不一样，不能合成"
 	if int(a.get("tier", 0)) >= int(D.rule(db, "tier_max", 3)):
-		return "已经是最沉的一档了"
+		return "已经是最高级了"
 	if bool(a.get("stuck", false)) or bool(b.get("stuck", false)):
 		return "里面有过期委托的物品，不能再升级"
 	if OB.belly_busy(a, db) and (OB.belly_busy(b, db) or str(b.get("quest", "")) != ""):
@@ -113,7 +113,7 @@ static func _count_why(h: Dictionary, db: Dictionary, opts: Dictionary = {}) -> 
 	var n := int(m) + int(bt) + int(str(h.get("lining", "")) != "")
 	var cap := int(opts.get("foreign_max", D.rule(db, "foreign_max", 2)))
 	if n > cap:
-		return "一件最多装 %d 个外来零件" % cap
+		return "一件最多装 %d 个配件" % cap
 	if m and bt and not bool(opts.get("both_parts", false)):
 		return "触发配件和效果配件不能都换掉"
 	return ""
@@ -146,13 +146,13 @@ static func _merge_dents(a: Dictionary, b: Dictionary, keep: Array, cap: int) ->
 	if all.size() <= cap:
 		return all
 	if keep.size() != cap:
-		return "痕加起来超过 %d 道，挑 %d 道留下" % [cap, cap]
+		return "强化加起来超过 %d 个，挑 %d 个留下" % [cap, cap]
 	var out: Array = []
 	for d in all:
 		if keep.has(str(d.get("id", ""))) and out.size() < cap:
 			out.append(d)
 	if out.size() != cap:
-		return "挑的痕对不上，再挑一次"
+		return "挑的强化对不上，再挑一次"
 	return out
 
 
@@ -173,7 +173,7 @@ static func strip_flaw(hand: Dictionary, person: String, people: Dictionary, dat
 	if n == 0:
 		return OB.fail("「%s」没有能修的缺陷" % base.get("name", ""))
 	if bool(hand.get("flaw_off", false)):
-		return OB.fail("已经卸过了")
+		return OB.fail("已经修好了")
 	var f: Dictionary = db.get("flaws", {}).get(str(n), {})
 	if f.is_empty() or not bool(f.get("open", true)):
 		return OB.fail("这个缺陷修不了")
@@ -187,7 +187,7 @@ static func strip_flaw(hand: Dictionary, person: String, people: Dictionary, dat
 	if D.rule(db, "flaw_refuse", []).has(person):
 		return OB.fail(str(refuse.get(person, "%s不收" % person)))
 	if int(people.get(person, {}).get("flaw", 0)) != 0:
-		return OB.fail("%s身上已经有一条了，装不下第二条" % person)
+		return OB.fail("%s身上已经有一个缺陷了，接不下第二个" % person)
 	var out: Dictionary = hand.duplicate(true)
 	out["flaw_off"] = true
 	var ppl: Dictionary = people.duplicate(true)
