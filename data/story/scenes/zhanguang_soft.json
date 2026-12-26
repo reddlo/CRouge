@@ -1,0 +1,131 @@
+{
+  "id": "zhanguang_soft",
+  "title": "胶自己要的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "软"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光挨着你那几件软的站，站着站着就粘上了，走的时候扯下来一层。",
+  "bind": {
+    "s": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "软"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "软的好，软的跟我一样，靠上就离不开。"
+    },
+    {
+      "who": "沾光",
+      "text": "我不是要粘你。是胶的事。胶自己要的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{s}跟它粘一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$s"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "一晚。明早分开，我身上要是掉了什么，你说一声：你的掉了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$s",
+                "dent": "服软"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "把粘上的那层刮回去",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.掉了一片"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "刮下来一小片封口家的漆。沾光看着那片，没要回去。"
+      },
+      "later": [
+        {
+          "after": "meet:沾光",
+          "until": "once",
+          "say": {
+            "who": "沾光",
+            "text": "那片漆你收着。是我的。我是说，从我身上掉的。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "从它身边走开",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "沾光",
+            "mod": "price",
+            "v": 1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "走吧，我站这儿等下一位。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

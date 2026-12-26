@@ -1,0 +1,122 @@
+{
+  "id": "ti_wo_zuo_zhe",
+  "title": "替我坐着",
+  "kind": "once_per_run",
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      5,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着从坐处挪开半截，那块板面压得死平，跟她坐的那面合得上。远处封口家那边轻轻响了一声。",
+  "bind": {
+    "big": {
+      "pick": "heaviest",
+      "from": "shelf"
+    },
+    "small": {
+      "pick": "lightest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "我离开一会儿。你把最沉那件搁这儿，替我坐着，别空着，一空那边就响。"
+    },
+    {
+      "who": "撑着",
+      "text": "坐着就行，不用干什么。我那时候也没干什么。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{big}留下",
+      "need": [],
+      "now": [
+        {
+          "bench": "big"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "它坐得比我稳。你别跟人说。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "第二天早上还你，升了一档。那边一夜没响"
+          },
+          "until": "once"
+        }
+      ],
+      "help": true,
+      "note": "第二天还回来时升一档（没有升档动词）"
+    },
+    {
+      "text": "搁一件一格的充数",
+      "need": [],
+      "now": [
+        {
+          "bench": "small"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "天还没坠低，那边已经响了三声"
+      },
+      "later": [
+        {
+          "after": "night8",
+          "do": {
+            "nails": -1
+          },
+          "until": "once"
+        },
+        {
+          "after": "stall:撑着",
+          "do": {
+            "note": "撑着这一局不再卖你沉档，别的照卖：“生意是生意。”"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": false,
+      "note": "原文是挑一件一格的；bind 没有按格数挑，暂绑架上 lightest"
+    },
+    {
+      "text": "吃完就走",
+      "need": [],
+      "now": [
+        {
+          "money": 4
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "吃了这么些，一点没见你沉。"
+      },
+      "later": [],
+      "help": false
+    }
+  ],
+  "seen_again": {
+    "stage": "撑着坐着没动，往旁边让了让，拍了拍那块平的地方。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "那块板是钉平的"
+  ]
+}

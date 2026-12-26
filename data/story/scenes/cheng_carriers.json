@@ -1,0 +1,120 @@
+{
+  "id": "cheng_carriers",
+  "title": "揣着不累",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着看你架上两件肚里都揣着别人的东西，往边上挪，让出坐处的一截。",
+  "bind": {
+    "q": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "托付"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "揣着别人东西的，都来我这儿坐。我这儿低，揣着不累。"
+    },
+    {
+      "who": "撑着",
+      "text": "坐下歇歇。我那时候也是揣着，坐一会儿就平了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让{q}在这儿坐一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$q"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "坐稳了。明早它就跟我一个颜色。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "switch": {
+                "who": "$q",
+                "key": "belly",
+                "v": 8,
+                "span": "run"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "坐下歇一步",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "你坐下去，板一点没动。也好，平的。"
+      },
+      "later": []
+    },
+    {
+      "text": "朝封口家那边走",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "那头别去，去了水改道。拿着，绕着走。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "nailed_flat"
+  ]
+}

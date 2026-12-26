@@ -1,0 +1,106 @@
+{
+  "id": "biehuang_spare_sleep",
+  "title": "多出来一夜",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "别晃"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "别晃底下那层泥里埋着一团软乎乎的东西，是它攒下没睡完的觉。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "我睡得多，一晃就睡，睡完透亮。多出来一夜，你捎给垫子。"
+    },
+    {
+      "who": "别晃",
+      "text": "它两千来晚没睡了吧。……你看，我一提它，就浑了。"
+    },
+    {
+      "who": "别晃",
+      "text": "明天来。觉你先拿走。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给垫子",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "yiyejiao",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "别晃"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "别说是我的。它会数这是第几夜。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它垫子睡过没有",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "别晃",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "睡过一晚。……我什么也没说，明天来。"
+      },
+      "later": []
+    },
+    {
+      "text": "站着等它沉下去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "过了一步，它清了，不认得你了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "dianzi_rested"
+  ]
+}

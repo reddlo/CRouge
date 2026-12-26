@@ -2,20 +2,29 @@
  "phase": "event",
  "top": {
   "day": 2,
-  "step": 1,
+  "step": 3,
   "steps": 3,
-  "money": 6,
-  "high": 0,
+  "money": 2,
+  "high": 1,
   "high_max": 3,
-  "sky": 0.2,
+  "sky": 0.5,
   "tonight": {
-   "name": "晒两天",
+   "name": "撑着",
    "kind": "住户",
-   "hint": "滚"
-  }
+   "hint": "摞"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
  },
  "shelf": {
-  "cells": 7,
+  "cells": 6,
   "items": [
    {
     "uid": 1,
@@ -23,8 +32,8 @@
     "name": "滚蛋",
     "cells": 1,
     "cell": 1,
-    "tier": 1,
-    "tier_name": "厚",
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
      "圆"
     ],
@@ -33,7 +42,7 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 31",
+      "do": "落圆 13",
       "to": "正下方",
       "limit": ""
      }
@@ -53,41 +62,80 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 5,
-    "sell": 2,
-    "twin": false
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
    },
    {
     "uid": 2,
-    "id": "menkan",
-    "name": "门槛",
-    "cells": 1,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
     "cell": 2,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方",
-     "沿"
+     "尖"
     ],
-    "secs": 5,
-    "fam": "滚",
+    "secs": 12,
+    "fam": "憋",
     "lines": [
      {
-      "on": "沿",
-      "do": "本段圆块滚不出去 22",
-      "to": "自己",
-      "limit": ""
-     },
-     {
       "on": "接满",
-      "do": "落方",
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "落完以后，外侧邻居敞开",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": true,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "luojingshi",
+    "name": "落井石",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 4,
+    "fam": "捞",
+    "lines": [
+     {
+      "on": "有块掉进水里",
+      "do": "落方 20",
       "to": "正下方",
       "limit": ""
      }
     ],
     "star": {
      "tier": 2,
-     "text": "每挡住一次，自己再落方",
+     "text": "掉的是对面的块，就直接落在梢段",
      "on": false
     },
     "flavor": "",
@@ -95,85 +143,48 @@
      "kind": "空",
      "name": ""
     },
-    "dents": [],
+    "dents": [
+     {
+      "id": "高",
+      "name": "高",
+      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
+     }
+    ],
     "patched": {
      "mouth": "",
      "bottom": ""
     },
     "price": 3,
     "sell": 1,
-    "twin": false
-   },
-   {
-    "uid": 3,
-    "id": "lengbandeng",
-    "name": "冷板凳",
-    "cells": 2,
-    "cell": 3,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方"
-    ],
-    "secs": 8,
-    "fam": "晃",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 82",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "平时",
-      "do": "己方高着时，每两秒给自己下一块加重 13",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 3,
-     "text": "板子平着也算",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 6,
-    "sell": 3,
-    "twin": false
+    "twin": false,
+    "bench": false,
+    "dead": false
    },
    {
     "uid": 4,
-    "id": "bantongshui",
-    "name": "半桶水",
-    "cells": 1,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
     "cell": 5,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
-     "嘴"
+     "方",
+     "尖"
     ],
-    "secs": 3,
-    "fam": "溢",
+    "secs": 12,
+    "fam": "憋",
     "lines": [
      {
       "on": "接满",
-      "do": "灌给外侧邻居 40",
-      "to": "自己",
-      "limit": ""
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
      }
     ],
     "star": {
      "tier": 2,
-     "text": "被灌的那件，下一块再重一点",
+     "text": "落完以后，外侧邻居敞开",
      "on": false
     },
     "flavor": "",
@@ -186,88 +197,60 @@
      "mouth": "",
      "bottom": ""
     },
-    "price": 3,
-    "sell": 1,
-    "twin": false
+    "price": 5,
+    "sell": 2,
+    "twin": true,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": [
+   {
+    "id": "houban",
+    "name": "厚板",
+    "seg": 3
    }
   ]
  },
  "bag": {
   "cells": 5,
-  "items": [
-   {
-    "uid": 5,
-    "id": "danzhu",
-    "name": "一把弹珠",
-    "cells": 1,
-    "cell": 0,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "圆"
-    ],
-    "secs": 5,
-    "fam": "滚",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "三段各撒一份圆 24",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "star": {
-     "tier": 2,
-     "text": "撒完再把近段的圆块往外扫一段",
-     "on": false
-    },
-    "flavor": "",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false
-   }
-  ]
+  "items": []
  },
  "body": {
-  "who": "封口",
-  "title": "一包东西",
-  "stage": "盖子没开。一包东西从底下的缝里推出来，拿布裹着，两头都戳破了。浅浅正好路过，第二趟了。",
+  "who": "响得很",
+  "title": "别说出去",
+  "stage": "响得很把你叫到晒场最边上，躲在一块破板后头，压得很低。它一开口，整个晒场都停了。",
   "lines": [
    {
-    "who": "封口",
-    "text": "一包东西。送水口。三天。"
+    "who": "响得很",
+    "text": "我跟你说个事，你别告诉晒两天。"
    },
    {
-    "who": "浅浅",
-    "text": "我没看见，我也不认识，四根我都不认识。"
+    "who": "晒两天（隔着两块板）",
+    "text": "别告诉我什么？"
    },
    {
-    "who": "封口",
-    "text": "……请勿提。"
+    "who": "响得很",
+    "text": "没你的事！……我还没说呢。"
+   },
+   {
+    "who": "一堆（隔着一道缝，在当中）",
+    "text": "它说什么？——它说别说。——表决听不听。——四十比零。"
    }
   ],
   "choices": [
    {
     "i": 0,
-    "text": "收下，塞进一件肚里",
+    "text": "拿一件软的给它塞上",
     "marks": [
-     "挑一件·肚空着的 ← 一包长钉"
+     "心头石·今晚不挂"
     ],
     "ok": true,
     "why": ""
    },
    {
     "i": 1,
-    "text": "拆开，拿给垫子",
+    "text": "站着，等大家散",
     "marks": [
      "不动架子"
     ],
@@ -276,7 +259,7 @@
    },
    {
     "i": 2,
-    "text": "绕开走",
+    "text": "敲它一下",
     "marks": [
      "不动架子"
     ],

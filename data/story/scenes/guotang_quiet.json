@@ -1,0 +1,119 @@
+{
+  "id": "guotang_quiet",
+  "title": "静就是在憋",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "fam": "憋"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂从你架子跟前过，在那件憋着的跟前停了停，拐弯那儿咕噜一声。",
+  "bind": {
+    "q": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "fam": "憋"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "这件静。‘静就是在憋。’谁说的忘了，老话。"
+    },
+    {
+      "who": "过堂",
+      "text": "明晚那家也静。‘就看谁先憋不住。’这句也不是我的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "花一块听那家憋啥",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "flag": "今晚.明晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘一把老壶，攒了三晚没倒。’原话。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿{q}堵它拐弯",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$q"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "堵上了。……好静。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$q",
+                "dent": "小声"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "过堂",
+        "text": "‘走了。’我替你跟它们说。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

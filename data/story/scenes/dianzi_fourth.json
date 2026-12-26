@@ -1,0 +1,111 @@
+{
+  "id": "dianzi_fourth",
+  "title": "第四声",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [
+      "垫子.托第四声"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "垫子背上那道凹里，多了一道新划的印子，像是数到一半，多划了一下。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "那晚我多数了一声。第四声。不知道记在谁账上。"
+    },
+    {
+      "who": "垫子",
+      "text": "你捎着。交给谁，谁往后要数四声才算输。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下第四声",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "disisheng",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "垫子"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "四。你拿着的时候，你那头也是四。"
+      },
+      "later": []
+    },
+    {
+      "text": "请它自己留着",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "我留着，我这头就是四。两头不一样，我报不平。"
+      },
+      "later": []
+    },
+    {
+      "text": "把第四声划掉",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$small"
+        },
+        {
+          "flag": "垫子.划掉第四声"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "划掉了。三。……用的是你那件。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "垫子背上那道新划的印子还在。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "场面 1 拆开、或水口先给垫子看过以后两天来。第四声和一夜的觉只能成一件（06 第 6.4 节）。"
+}

@@ -1,0 +1,130 @@
+{
+  "id": "liangpian_paper",
+  "title": "隔着一张纸",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "两片靠在缝口。薄的推给你一个小包，厚的也推给你一个。都是捎给对面那片的。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "薄的",
+      "text": "捎给它。一天。你绕一圈再送，别显得我急。"
+    },
+    {
+      "who": "厚的",
+      "text": "捎给它。一天。它那个你先压着，等我的到了再说。"
+    },
+    {
+      "who": "薄的",
+      "text": "它说什么？"
+    },
+    {
+      "who": "厚的",
+      "text": "你跟它说，我没说。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接薄的那包",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "baode",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "两片"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "你跟它说，我不着急。"
+      },
+      "later": []
+    },
+    {
+      "text": "接厚的那包",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "houde",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "两片"
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "你问它，里头写的什么。算了别问。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到它们当中去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "两片",
+        "text": "它比原来那个轻。",
+        "aside": "原来那团东西掉下去了。"
+      },
+      "later": [
+        {
+          "after": "stall:漏网",
+          "until": "once",
+          "do": [
+            {
+              "flag": "漏网.两片的旧东西"
+            }
+          ],
+          "say": {
+            "who": "漏网",
+            "text": "两片的。是谁的，不好说。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "薄的问你：它让你带的话，你带到了没有？",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

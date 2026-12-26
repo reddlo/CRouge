@@ -1,0 +1,135 @@
+{
+  "id": "shai_wind",
+  "title": "风真好",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "晒场",
+  "cast": [
+    "晒两天",
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒场起风，晒两天整根杆子横着飘出去半块板，被一根绳拽住，片哗哗响。",
+  "bind": {
+    "big": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "风真好。我们那边没这种风，沉，风推不动。"
+    },
+    {
+      "who": "晒两天",
+      "text": "你别拽我，我这是在晾。晾到明天就下去。"
+    },
+    {
+      "who": "一肚子",
+      "text": "谁拽我绳？……是她？是她就算了。不算了！我今天还没进气！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "踩住一肚子的绳",
+      "need": [],
+      "now": [
+        {
+          "help": "一肚子"
+        },
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "好！踩得好！再踩一下！"
+      },
+      "later": []
+    },
+    {
+      "text": "把绳从一肚子身上解开",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.飘远"
+        },
+        {
+          "person": {
+            "who": "晒两天",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "晒两天飘到隔壁晒场去了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "隔壁晒场风也好。……我是说，回来了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把{big}挂她杆头",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$big"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "坠住了。今天是我离低处最近的一回。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$big",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "晒两天又横着飘出去了，绳那头有人在喊。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

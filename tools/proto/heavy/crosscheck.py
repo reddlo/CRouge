@@ -1,0 +1,164 @@
+"""和 GDScript 规则层逐行核对用的随机对局。
+
+py -3 -m heavy.crosscheck [--n 2400] [--seed 7]      生成 tests/rules/cross_cases.json（阵容 + 原型日志的 md5）
+py -3 -m heavy.crosscheck --show K                   打印第 K 场原型的规范日志，和 GDScript 那份 diff
+
+阵容是随机货，再随机拨上第 19 节的全部开关、铺板材、把几件换成现拼的 def（模拟换件），
+这样两份实现的每个分支都走得到。GDScript 那边由 tests/rules/run.gd 读这个文件逐场比 md5。
+"""
+import argparse
+import copy
+import hashlib
+import json
+import random
+import sys
+
+from . import lineups as L
+from .engine import run_battle
+from .lab import ctx, random_set
+from .log import canon_text
+from .rules import FIXTURES, ROOT
+
+OUT = ROOT / "tests" / "rules" / "cross_cases.json"
+
+# 测试用板材：不接雨的物品，覆盖开场、每两秒、姿态、滚、掉水、数数、涨水这些触发
+PLANKS = [
+    {"id": "t_caodian", "name": "草垫", "cells": 1, "secs": 6, "rain": "none", "tags": "",
+     "abil": [{"on": "start", "do": [{"a": "fall", "shape": "方", "share": 100}]}]},
+    {"id": "t_qiban", "name": "气板", "cells": 1, "secs": 3, "rain": "none", "tags": "",
+     "abil": [{"on": "tick2", "do": [{"a": "gas", "side": "opp", "seg": "tip", "share": 100}]}]},
+    {"id": "t_dimen", "name": "低门", "cells": 1, "secs": 5, "rain": "none", "tags": "",
+     "abil": [{"on": "low", "do": [{"a": "fall", "shape": "圆", "share": 100}]}]},
+    {"id": "t_gaoqiang", "name": "高墙", "cells": 1, "secs": 5, "rain": "none", "tags": "",
+     "abil": [{"on": "high", "do": [{"a": "push", "pile": {"side": "opp", "seg": "away"}, "share": 100}]}]},
+    {"id": "t_yanban", "name": "沿板", "cells": 1, "secs": 4, "rain": "none", "tags": "沿",
+     "abil": [{"on": "roll_opp", "do": [{"a": "fall", "shape": "软", "share": 100}]}]},
+    {"id": "t_luoshui", "name": "落水板", "cells": 1, "secs": 4, "rain": "none", "tags": "",
+     "abil": [{"on": "sink_own", "max": 3, "do": [{"a": "fall", "shape": "方", "share": 100}]}]},
+    {"id": "t_duanban", "name": "断板", "cells": 1, "secs": 6, "rain": "none", "tags": "",
+     "abil": [{"on": "call_opp", "nth": 2, "max": 1, "do": [{"a": "cut", "v": 10}]}]},
+    {"id": "t_zhangban", "name": "涨板", "cells": 1, "secs": 5, "rain": "none", "tags": "",
+     "abil": [{"on": "rise", "do": [{"a": "arm_up", "seg": "here", "ticks": 60, "share": 100}]}]},
+    {"id": "t_feiban", "name": "肥板", "cells": 1, "secs": 6, "rain": "none", "tags": "",
+     "abil": [{"on": "tick2", "if": "not_low", "do": [{"a": "boost_all", "who": "outs3", "share": 100}]}]},
+    {"id": "t_jianban", "name": "尖板", "cells": 1, "secs": 4, "rain": "none", "tags": "尖",
+     "abil": [{"on": "sink_any", "mod": [3, 1], "do": [{"a": "knock", "pile": {"side": "opp", "seg": "tip"},
+                                                         "share": 100}]}]},
+    {"id": "t_hukou", "name": "糊口板", "cells": 1, "secs": 6, "rain": "none", "tags": "",
+     "abil": [{"on": "flat", "max": 2, "do": [{"a": "goo", "who": "opp_fast1", "share": 100}]}]},
+    {"id": "t_huiban", "name": "回板", "cells": 1, "secs": 5, "rain": "none", "tags": "",
+     "abil": [{"on": "cross_in", "do": [{"a": "grow", "share": 60}, {"a": "nail", "pile": "ev", "share": 40}]}]},
+]
+
+TAGS = "沿尖招盖容"
+
+
+def _def_from(rng, catalog, a_id, b_id):
+    """现拼一件：A 的身子和口，B 的底（第一个口的 do 换成 B 的）。"""
+    a, b = catalog.items[a_id], catalog.items[b_id]
+    d = copy.deepcopy(a)
+    d["id"] = f"def_{a_id}_{b_id}"
+    d["name"] = a["name"][:2] + b["name"][-1]
+    first = {k: v for k, v in a["abil"][0].items() if k != "do"}
+    first["do"] = copy.deepcopy(b["abil"][0]["do"])
+    d["abil"] = [first] + copy.deepcopy(a["abil"][1:])
+    if rng.random() < 0.5:
+        d.pop("star", None)
+    return d
+
+
+def _spice_item(rng, placed, catalog, ids):
+    it = catalog.items[placed["id"]]
+    extra = {}
+    if rng.random() < 0.12:
+        b_id = rng.choice(ids)
+        extra["def"] = _def_from(rng, catalog, placed["id"], b_id)
+    if it["cells"] > 1 and rng.random() < 0.3:
+        small = [i for i in ids if catalog.items[i]["cells"] < it["cells"]]
+        inner = {"id": rng.choice(small), "tier": rng.randrange(2)}
+        if rng.random() < 0.2:
+            inner["def"] = _def_from(rng, catalog, inner["id"], rng.choice(ids))
+            inner["def"]["cells"] = catalog.items[inner["id"]]["cells"]
+        extra["inner"] = inner
+    for key, gen in (("nailed", lambda: True), ("split", lambda: True),
+                     ("start_water", lambda: rng.choice(("full", 500, 2500))),
+                     ("belly", lambda: rng.choice((108, 130, 175))), ("plank", lambda: rng.choice((110, 160))),
+                     ("pct", lambda: rng.choice((8, 15, 40))), ("speed", lambda: rng.choice((10, 20, 60))),
+                     ("flat", lambda: rng.choice((2, 5, 11))), ("tags", lambda: rng.choice(TAGS)),
+                     ("ctx", lambda: {"nights": rng.randrange(5), "delivered": rng.randrange(4)})):
+        if rng.random() < 0.08:
+            extra[key] = gen()
+    return {**placed, **extra}
+
+
+def _spice_side(rng, side, catalog, ids):
+    side = {**side, "items": [_spice_item(rng, p, catalog, ids) for p in side["items"]]}
+    if rng.random() < 0.5:
+        side["planks"] = [{"id": pl["id"], "seg": rng.randrange(1, 4), "tier": rng.randrange(4), "def": pl}
+                          for pl in rng.sample(PLANKS, rng.randrange(1, 4))]
+    if rng.random() < 0.15:
+        side["calls_need"] = 4
+    if rng.random() < 0.1:
+        side["arms"] = rng.choice(([2, 3, 4], [1, 1, 2]))
+    if rng.random() < 0.15:
+        side["money"] = rng.randrange(0, 26)
+    return side
+
+
+def make_case(k, seed):
+    rules, catalog = ctx()
+    rng = random.Random(f"x{seed}-{k}")
+    day = rng.randrange(1, 9)
+    ids = L.pool_ids(catalog)
+    a, b = (L.to_side(g, day, rules, catalog) for g in random_set(seed * 100000 + k, day, 2, catalog, rules))
+    if k % 4:                                  # 四场里三场拨开关，一场是原样的随机货
+        a, b = _spice_side(rng, a, catalog, ids), _spice_side(rng, b, catalog, ids)
+    opts = {"line": rules.water_line[day - 1]}
+    if k % 9 == 0:
+        opts["nails"] = rng.choice((2, 4, 8))
+    if k % 11 == 0:
+        opts["call_ticks"] = 12
+    return a, b, opts
+
+
+def fight(a, b, opts):
+    rules, catalog = ctx()
+    return run_battle(a, b, opts["line"], catalog, rules, nails=opts.get("nails", 0), log=True,
+                      call_ticks=opts.get("call_ticks"))
+
+
+def build(n, seed):
+    cases = []
+    for k in range(n):
+        a, b, opts = make_case(k, seed)
+        r = fight(a, b, opts)
+        text = canon_text(r.events)
+        cases.append({"me": a, "foe": b, "opts": opts, "winner": r.winner, "ticks": r.ticks,
+                      "lines": len(r.events), "md5": hashlib.md5(text.encode("utf-8")).hexdigest()})
+    OUT.write_text(json.dumps({"seed": seed, "n": n, "cases": cases}, ensure_ascii=False, separators=(",", ":")),
+                   encoding="utf-8")
+    kinds = sum(1 for c in cases if any(p.get("def") for s in (c["me"], c["foe"]) for p in s["items"]))
+    planks = sum(1 for c in cases if c["me"].get("planks") or c["foe"].get("planks"))
+    print(f"写了 {OUT}：{n} 场，其中带 def 的 {kinds} 场，带板材的 {planks} 场")
+
+
+def show(k):
+    data = json.loads(OUT.read_text(encoding="utf-8"))
+    case = data["cases"][k]
+    sys.stdout.write(canon_text(fight(case["me"], case["foe"], case["opts"]).events))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--n", type=int, default=2400)
+    parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--show", type=int, default=None)
+    args = parser.parse_args()
+    if args.show is not None:
+        show(args.show)
+    else:
+        build(args.n, args.seed)
+
+
+if __name__ == "__main__":
+    main()

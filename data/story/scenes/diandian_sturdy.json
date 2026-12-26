@@ -1,0 +1,108 @@
+{
+  "id": "diandian_sturdy",
+  "title": "写结实",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      4,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier": 3
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上沉档挂了好几件。掂掂的斗刚凑过去，就往下一坠。",
+  "bind": {
+    "h": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "你这架子沉。忌夸，忌夜里自己数，忌跟垫子打听差几块。"
+    },
+    {
+      "who": "掂掂",
+      "text": "沉是好事。写出来不好看，我写‘结实’。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让它写张结实",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "dent": {
+            "who": "$h",
+            "dent": "站住"
+          }
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "条挂在{h}上了。忌撕。"
+      },
+      "later": []
+    },
+    {
+      "text": "问最沉的是谁家",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过最沉的"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "最沉的？没掂过。够不着。"
+      },
+      "later": []
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "掂掂",
+        "text": "走吧。忌回头，回头掂得准。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "fears_lift"
+  ]
+}

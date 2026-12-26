@@ -1,0 +1,106 @@
+{
+  "id": "diandian_room",
+  "title": "有余地",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂一边写一边念，念的跟写的对不上。条子上的字很体面。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "没拆那张。空字不好听，我没写。我写的是余地。"
+    },
+    {
+      "who": "掂掂",
+      "text": "它认得余字。认得一个字的病人，最好治。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给没拆",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "youyudi",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "掂掂"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "让它别念出声。余地念出来就窄了。"
+      },
+      "later": []
+    },
+    {
+      "text": "要它写张空白的",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "掂掂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "空白也是一种写法。忌你多事。"
+      },
+      "later": []
+    },
+    {
+      "text": "替没拆付诊金",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "收了。它的病，我少写一样。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

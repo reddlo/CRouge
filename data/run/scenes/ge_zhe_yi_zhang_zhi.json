@@ -1,0 +1,128 @@
+{
+  "id": "ge_zhe_yi_zhang_zhi",
+  "title": "隔着一张纸",
+  "kind": "once_per_run",
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "两片靠在缝口。薄的推给你一个小包，厚的也推给你一个。都是捎给对面那片的，对面那片就隔着一张纸那么远。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "两片（薄）",
+      "text": "捎给它。一天。你绕一圈再送，别显得我急。"
+    },
+    {
+      "who": "两片（厚）",
+      "text": "捎给它。一天。它那个你先压着，等我的到了再说。"
+    },
+    {
+      "who": "两片（薄）",
+      "text": "它说什么？"
+    },
+    {
+      "who": "两片（厚）",
+      "text": "你跟它说，我没说。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接薄的那包",
+      "need": [
+        {
+          "empty_belly": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": 19
+        }
+      ],
+      "reply": {
+        "who": "两片（厚）",
+        "text": "你跟它说，我不着急。"
+      },
+      "later": [
+        {
+          "after": "quest_done:19",
+          "do": {
+            "note": "厚的先松了，缝口空出一块，往后隔着缝各卖各的单件；凹痕“隔着”"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true
+    },
+    {
+      "text": "接厚的那包",
+      "need": [
+        {
+          "empty_belly": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": 20
+        }
+      ],
+      "reply": {
+        "who": "两片（薄）",
+        "text": "你问它，里头写的什么。算了别问。"
+      },
+      "later": [
+        {
+          "after": "quest_done:20",
+          "do": {
+            "note": "薄的先松了，天坠下来之前又靠回去，这回夹着的是你送的那包；凹痕“贴着”"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true
+    },
+    {
+      "text": "站到它们当中去",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "",
+        "text": "原来那团东西掉下去了，它们夹着你。两边一块儿说：“它比原来那个轻。”"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "漏网摊上多一样旧东西，标着“两片的，是谁的不好说”"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false,
+      "note": "你：下一步去不成（没有“少走一步”的动词）"
+    }
+  ],
+  "seen_again": {
+    "stage": null,
+    "lines": [
+      {
+        "who": "两片（薄）",
+        "text": "它让你带的话，你带到了没有？"
+      }
+    ],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

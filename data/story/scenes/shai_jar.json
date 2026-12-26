@@ -1,0 +1,120 @@
+{
+  "id": "shai_jar",
+  "title": "不用还",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天",
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着家的一罐东西搁在晒场口上，罐上写着“不用还”。晒两天绕着它晾片，片都往外飘。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "又是撑着的？拿远点。我们那边不兴收邻居的罐子。"
+    },
+    {
+      "who": "撑着",
+      "text": "她不收我就搁那儿。搁着也是我的心意，搁久了就是她的了。"
+    },
+    {
+      "who": "晒两天",
+      "text": "搁久了是谁的我不管。我两天就走，带不了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把罐子塞进一件肚里",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "huili",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "撑着"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "替我送进去。别说是我，说是我她还退。"
+      },
+      "later": []
+    },
+    {
+      "text": "把罐子挪回水口",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "挪得好。……那罐是什么味的？"
+      },
+      "later": []
+    },
+    {
+      "text": "当着两位把它喝了",
+      "need": [],
+      "now": [
+        {
+          "flag": "撑着.罐空了"
+        },
+        {
+          "person": {
+            "who": "撑着",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "罐子空了，两边都没说话。"
+      },
+      "later": [
+        {
+          "after": "meet:撑着",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "罐子还我。空的也是我的。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "那只罐子还在晒场口上，挪了半块板的地方。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

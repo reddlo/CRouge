@@ -1,0 +1,107 @@
+{
+  "id": "meichai_wrapped",
+  "title": "包着的便宜",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆面前摆着五件包好的货，绳结一律朝你。每件只写了几格，别的什么也没写。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "包着的便宜。你看，包着的都便宜，可见包着的都好。"
+    },
+    {
+      "who": "没拆",
+      "text": "买了才拆得开。拆开不许退，拆开就不是我的了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买一件包着的",
+      "need": [
+        {
+          "money": 3
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": "today",
+            "from": "stall:没拆"
+          }
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "你拆，我不看。是什么？算了，别说。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它为什么不拆",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.被问过"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "都说‘挺好的’。挺好的为什么要拆？"
+      },
+      "later": []
+    },
+    {
+      "text": "提起一件掂一掂",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "没拆",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "那件很轻。没拆往后靠了靠，靠住了自己。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "没拆又摆了五件包好的，绳结朝你。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

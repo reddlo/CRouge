@@ -12,7 +12,7 @@ from .log import EventLog, NoLog, pile_ref
 from .plank import PlankOps
 from .rules import GS, POSTURE_NAMES, RULES
 from .triggers import CONDITIONS, TRIGGERS
-from .units import build_side, link_fronts
+from .units import build_planks, build_side, link_fronts, order_key
 from .water import WaterOps
 
 LONG = 1_000_000                               # 比任何一场都长的拍数
@@ -44,6 +44,9 @@ class Battle(PlankOps, WaterOps):
         self.log = EventLog() if log else NoLog()
         self.units = [build_side(0, me, catalog, rules), build_side(1, foe, catalog, rules)]
         link_fronts(*self.units)
+        self.planks = [build_planks(0, me, catalog, rules), build_planks(1, foe, catalog, rules)]
+        # 找「沿」用：物品和板材按格排，同格物品在前
+        self.guards = [sorted(self.units[s] + self.planks[s], key=lambda u: order_key(u, 0)) for s in (0, 1)]
         self.board = Board([list(me.get("arms", rules.arms)), list(foe.get("arms", rules.arms))])
         self.setups = (me, foe)
         self.need = [me.get("calls_need", rules.calls_need), foe.get("calls_need", rules.calls_need)]
@@ -65,9 +68,10 @@ class Battle(PlankOps, WaterOps):
         self.diffs = [] if trace else None
         self.winner, self.reason = None, ""
         self.last_press = (0, 0)
+        self.borrowed = False                  # 正在替别人做（套着的、照做的）
         # 排队次序：最里一格小的先；同一格先手方先（§2.2）
         both = self.units[0] + self.units[1]
-        self.order = [sorted(both, key=lambda u: (u.cell, u.side != f)) for f in (0, 1)]
+        self.order = [sorted(both + self.planks[0] + self.planks[1], key=lambda u: order_key(u, f)) for f in (0, 1)]
         self.rainy = [u for u in both if u.c.cap > 0]
         self.listen = [self._listeners(f) for f in (0, 1)]
 
@@ -103,7 +107,10 @@ class Battle(PlankOps, WaterOps):
         """第 0 拍：没花的钱压板，然后做「开场」的动作。"""
         if self.log.on:
             for u in self.order[0]:
-                self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
+                if u.plank_seg:
+                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg)
+                else:
+                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
                 self.note_water(u)
         for side in (0, 1):
             coins = min(self.setups[side].get("money", 0), self.rules.money_max)
@@ -312,7 +319,9 @@ class Battle(PlankOps, WaterOps):
         self.out = []
         did = self.do_full_of(u, u.c, 100)
         if u.inner:
+            self.borrowed = True               # 套着的只算基础 × 力道，不吃加值（§4）
             self.do_full_of(u, u.inner, self.inner_power(u))
+            self.borrowed = False
         if not did:
             self.miss(u, "没成")
         self._retire(u)

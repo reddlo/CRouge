@@ -1,0 +1,110 @@
+{
+  "id": "xianya_rounds",
+  "title": "听见同类",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "圆"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上圆的多。先押着肚里那团圆的忽然撞得勤了，一下接一下。",
+  "bind": {
+    "round": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "tag": "圆"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "它听见同类了。你别靠太近，一掀它跑你那边去。"
+    },
+    {
+      "who": "先押着",
+      "text": "跑过去算谁的？算你的，我认。你认不认？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "掀开让它跑",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$round",
+            "key": "pct",
+            "v": 10,
+            "span": "tonight"
+          }
+        },
+        {
+          "flag": "先押着.圆的跑了"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "跑了。……跑哪儿去了？算你的。"
+      },
+      "later": []
+    },
+    {
+      "text": "退开两步",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "先押着",
+        "text": "又安静了。安静的才押得住。"
+      },
+      "later": []
+    },
+    {
+      "text": "押一件圆的换它",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$round"
+        },
+        {
+          "money": 4
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "进来了。俩一块儿撞，我更睡不着。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

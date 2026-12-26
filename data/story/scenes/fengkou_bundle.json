@@ -1,0 +1,215 @@
+{
+  "id": "fengkou_bundle",
+  "title": "一包东西",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [
+    "撞"
+  ],
+  "place": "封口家门口",
+  "cast": [
+    "封口",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      2,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "封口.托过",
+      "封口.拆过",
+      "封口.绕过"
+    ],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "盖子没开。一包东西从底下的缝里推出来，拿布裹着，两头都戳破了。浅浅正好路过，第二趟了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "一包东西。送水口。三天。"
+    },
+    {
+      "who": "浅浅",
+      "text": "我没看见，我也不认识，四根我都不认识。"
+    },
+    {
+      "who": "封口",
+      "text": "……请勿提。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，塞进一件肚里",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "changding",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "封口"
+        },
+        {
+          "flag": "封口.托过"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "delivered:changding",
+          "until": "once",
+          "do": [
+            {
+              "money": 14
+            },
+            {
+              "switch": {
+                "who": "all",
+                "key": "nails",
+                "v": 4,
+                "span": "run"
+              }
+            },
+            {
+              "place": {
+                "where": "水口",
+                "d": -1
+              }
+            }
+          ]
+        },
+        {
+          "after": "expired:changding",
+          "until": "once",
+          "do": [
+            {
+              "flag": "撑着.空着肚子"
+            }
+          ],
+          "say": {
+            "who": "撑着",
+            "text": "我等一包东西，等空了。今晚光剩气了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "拆开，拿给垫子",
+      "need": [],
+      "now": [
+        {
+          "flag": "封口.拆过"
+        },
+        {
+          "person": {
+            "who": "封口",
+            "key": "closed"
+          }
+        },
+        {
+          "help": "垫子"
+        },
+        {
+          "place": {
+            "where": "水口",
+            "d": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "四根，一排。间隔我认识。……磨的。"
+      },
+      "later": [
+        {
+          "after": "in_days:2",
+          "until": "once",
+          "do": [
+            {
+              "flag": "垫子.托第四声"
+            },
+            {
+              "switch": {
+                "who": "all",
+                "key": "nails",
+                "v": -2,
+                "span": "run"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "绕开走",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "all",
+            "key": "nails",
+            "v": 2,
+            "span": "run"
+          }
+        },
+        {
+          "flag": "封口.绕过"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "没人叫你。"
+      },
+      "later": [
+        {
+          "after": "day:5",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "那包东西？别人捎走了。我就是别人。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nailed_flat"
+  ],
+  "repeat": {
+    "second": {
+      "by_last": {
+        "收下": "一包东西推出来，比上回那包短一截。",
+        "拆开": "一包东西推出来，这回捆了三道。",
+        "绕开": "一包东西推出来，正好推到你脚边。"
+      },
+      "lines": [
+        {
+          "who": "封口",
+          "text": "送水口。三天。"
+        }
+      ]
+    },
+    "from_4th": {
+      "stage": "一包东西搁在你门口。没人。",
+      "lines": []
+    }
+  }
+}

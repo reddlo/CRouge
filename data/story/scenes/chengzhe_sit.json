@@ -1,0 +1,144 @@
+{
+  "id": "chengzhe_sit",
+  "title": "替我坐着",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      5,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着从坐处挪开半截，那块板面压得死平。远处封口家那边轻轻响了一声。",
+  "bind": {
+    "big": {
+      "pick": "heaviest",
+      "from": "shelf"
+    },
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "我离开一会儿。你把最沉那件搁这儿，替我坐着，别空着，一空那边就响。"
+    },
+    {
+      "who": "撑着",
+      "text": "坐着就行，不用干什么。我那时候也没干什么。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{big}留下",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$big"
+        },
+        {
+          "help": "撑着"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "它坐得比我稳。你别跟人说。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "tier_up": "$big"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "搁一件一格的充数",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$small"
+        },
+        {
+          "switch": {
+            "who": "all",
+            "key": "nails",
+            "v": -1,
+            "span": "run"
+          }
+        },
+        {
+          "stall": {
+            "who": "撑着",
+            "mod": "no_heavy"
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "天还没坠低，那边已经响了三声。"
+      },
+      "later": [
+        {
+          "after": "stall:撑着",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "生意是生意。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "吃完就走",
+      "need": [],
+      "now": [
+        {
+          "money": 4
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "吃了这么些，一点没见你沉。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "撑着坐着没动，往旁边让了让，拍了拍那块平的地方。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "nailed_flat"
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "yiduzi_soft",
+  "title": "全是软的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "软"
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一肚子看见你架上挂着两件软的，往后缩了一截，皱的那面朝着你。",
+  "bind": {
+    "soft": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "软"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "软的。你架上全是软的。软的不跟人吵。"
+    },
+    {
+      "who": "一肚子",
+      "text": "你是不是来跟我说对不住的？是就快走！"
+    },
+    {
+      "who": "一肚子",
+      "text": "……不是？那你凭什么挂这么多软的！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{soft}押它身上一晚",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$soft"
+        },
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "挂我身上？粘得我漏不出气了！好！憋着！"
+      },
+      "later": []
+    },
+    {
+      "text": "当着它把{soft}拍扁",
+      "need": [],
+      "now": [
+        {
+          "switch": {
+            "who": "$soft",
+            "key": "pct",
+            "v": -10,
+            "span": "tonight"
+          }
+        },
+        {
+          "stall": {
+            "who": "一肚子",
+            "mod": "price",
+            "v": -2,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "拍！这就对了！今天你买什么都便宜！"
+      },
+      "later": []
+    },
+    {
+      "text": "转过身去",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "一肚子",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "不理我……不理我也是惹我。……算了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

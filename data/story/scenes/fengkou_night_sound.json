@@ -1,0 +1,92 @@
+{
+  "id": "fengkou_night_sound",
+  "title": "夜里有动静",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "封口家门口",
+  "cast": [
+    "封口"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "step": 3
+  },
+  "weight": 3,
+  "stage": "天坠到架子顶。封口门口没人，牌子上新贴了一行，字还湿着。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "有人说夜里有动静。没有动静。"
+    },
+    {
+      "who": "封口",
+      "text": "听见的请来登记。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "去登记",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.登记过"
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "登记了。没有动静。"
+      },
+      "later": []
+    },
+    {
+      "text": "贴着盖子听一会儿",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.听过封口"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "里头没有声。满的东西，是不响的。"
+      },
+      "later": []
+    },
+    {
+      "text": "走对面那块板过去",
+      "need": [],
+      "now": [
+        {
+          "help": "封口"
+        },
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "封口",
+        "text": "路过者，谢。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "full_of_boxes"
+  ]
+}

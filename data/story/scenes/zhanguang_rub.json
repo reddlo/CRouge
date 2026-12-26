@@ -1,0 +1,110 @@
+{
+  "id": "zhanguang_rub",
+  "title": "三家一块儿的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光看见你那件肚里揣着别人家的东西，凑上来蹭了一下，蹭下一层漆。",
+  "bind": {
+    "q": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "托付"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "你这件揣的是谁家的？我跟那家熟。你看，漆都一个色。"
+    },
+    {
+      "who": "沾光",
+      "text": "蹭一下不算什么。蹭一下，我们三家就是一块儿的了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让它蹭",
+      "need": [],
+      "now": [
+        {
+          "dent": {
+            "who": "$q",
+            "dent": "贴着"
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "蹭上了。往后谁问，你就说跟我熟。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{q}转过去",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "转过去也看得见，这里谁的肚都看得见。行，你转。"
+      },
+      "later": []
+    },
+    {
+      "text": "收它一块蹭费",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "给你给你。报我名的时候，声音大点。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}
