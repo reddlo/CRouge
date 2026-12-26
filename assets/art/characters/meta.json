@@ -39,49 +39,79 @@
       "farewell": {"facing": "back", "anchor": [882, 1342], "bounds": [173, 59, 1317, 1366]}
     },
     "shailiangtian": {
-      "idle": {"facing": "right", "anchor": [322, 364], "bounds": [57, 262, 1339, 1282]}
+      "idle": {"facing": "right", "anchor": [322, 364], "bounds": [57, 262, 1339, 1282]},
+      "eager": {"facing": "left", "anchor": [1092, 684], "bounds": [113, 301, 1288, 956]},
+      "upset": {"facing": "down", "anchor": [441, 1132], "bounds": [62, 199, 1374, 1228]}
     },
     "yiduzi": {
-      "idle": {"facing": "up", "anchor": [595, 1108], "bounds": [78, 69, 1333, 1328]}
+      "idle": {"facing": "up", "anchor": [595, 1108], "bounds": [78, 69, 1333, 1328]},
+      "eager": {"facing": "right", "anchor": [183, 1130], "bounds": [125, 85, 1225, 1235]},
+      "upset": {"facing": "down", "anchor": [418, 1003], "bounds": [78, 545, 1383, 1154]}
     },
     "xiangdehen": {
-      "idle": {"facing": "left", "anchor": [463, 965], "bounds": [112, 405, 1370, 1019]}
+      "idle": {"facing": "left", "anchor": [463, 965], "bounds": [112, 405, 1370, 1019]},
+      "eager": {"facing": "up", "anchor": [513, 1241], "bounds": [204, 66, 1228, 1314]},
+      "upset": {"facing": "right", "anchor": [942, 1005], "bounds": [48, 721, 1381, 1215]}
     },
     "gedai": {
-      "idle": {"facing": "right", "anchor": [1052, 1166], "bounds": [137, 193, 1378, 1191]}
+      "idle": {"facing": "right", "anchor": [1052, 1166], "bounds": [137, 193, 1378, 1191]},
+      "eager": {"facing": "up", "anchor": [566, 1201], "bounds": [40, 192, 1236, 1242]},
+      "upset": {"facing": "right", "anchor": [354, 1139], "bounds": [160, 90, 1339, 1330]}
     },
     "chengzhe": {
-      "idle": {"facing": "left", "anchor": [548, 1170], "bounds": [49, 206, 1383, 1184]}
+      "idle": {"facing": "left", "anchor": [548, 1170], "bounds": [49, 206, 1383, 1184]},
+      "eager": {"facing": "right", "anchor": [862, 1139], "bounds": [59, 184, 1367, 1152]},
+      "upset": {"facing": "left", "anchor": [1142, 1042], "bounds": [128, 132, 1373, 1369]}
     },
     "nazhene": {
-      "idle": {"facing": "left", "anchor": [823, 1145], "bounds": [85, 358, 1312, 1159]}
+      "idle": {"facing": "left", "anchor": [823, 1145], "bounds": [85, 358, 1312, 1159]},
+      "eager": {"facing": "up", "anchor": [575, 1201], "bounds": [94, 165, 1177, 1301]},
+      "upset": {"facing": "down", "anchor": [245, 1267], "bounds": [65, 410, 1348, 1288]}
     },
     "zhanguang": {
-      "idle": {"facing": "right", "anchor": [622, 1293], "bounds": [285, 109, 1143, 1337]}
+      "idle": {"facing": "right", "anchor": [622, 1293], "bounds": [285, 109, 1143, 1337]},
+      "eager": {"facing": "left", "anchor": [1019, 1145], "bounds": [27, 130, 1224, 1199]},
+      "upset": {"facing": "down", "anchor": [705, 1188], "bounds": [333, 169, 1277, 1372]}
     },
     "louwang": {
-      "idle": {"facing": "down", "anchor": [107, 229], "bounds": [40, 125, 1390, 1288]}
+      "idle": {"facing": "down", "anchor": [107, 229], "bounds": [40, 125, 1390, 1288]},
+      "eager": {"facing": "up", "anchor": [1322, 138], "bounds": [40, 40, 1390, 1288]},
+      "upset": {"facing": "right", "anchor": [1298, 806], "bounds": [91, 62, 1363, 1418]}
     },
     "biehuang": {
-      "idle": {"facing": "right", "anchor": [506, 1315], "bounds": [418, 46, 1167, 1341]}
+      "idle": {"facing": "right", "anchor": [506, 1315], "bounds": [418, 46, 1167, 1341]},
+      "eager": {"facing": "left", "anchor": [768, 1266], "bounds": [258, 95, 945, 1373]},
+      "upset": {"facing": "down", "anchor": [716, 895], "bounds": [82, 207, 1353, 964]}
     },
     "liangpian": {
-      "idle": {"facing": "inward", "anchor": [1097, 1284], "bounds": [223, 71, 1222, 1336]}
+      "idle": {"facing": "inward", "anchor": [1097, 1284], "bounds": [223, 71, 1222, 1336]},
+      "eager": {"facing": "up", "anchor": [419, 1144], "bounds": [252, 99, 1126, 1317]},
+      "upset": {"facing": "down", "anchor": [686, 1145], "bounds": [37, 52, 1404, 1242]}
     },
     "aigeer": {
-      "idle": {"facing": "right", "anchor": [232, 1121], "bounds": [89, 264, 1298, 1183]}
+      "idle": {"facing": "right", "anchor": [232, 1121], "bounds": [89, 264, 1298, 1183]},
+      "eager": {"facing": "up", "anchor": [574, 1314], "bounds": [335, 65, 980, 1384]},
+      "upset": {"facing": "down", "anchor": [1206, 856], "bounds": [40, 253, 1352, 1357]}
     },
     "xianyazhe": {
-      "idle": {"facing": "right", "anchor": [1205, 1104], "bounds": [52, 173, 1390, 1138]}
+      "idle": {"facing": "right", "anchor": [1205, 1104], "bounds": [52, 173, 1390, 1138]},
+      "eager": {"facing": "left", "anchor": [222, 1277], "bounds": [103, 60, 1374, 1338]},
+      "upset": {"facing": "right", "anchor": [700, 1273], "bounds": [280, 156, 1340, 1332]}
     },
     "guotang": {
-      "idle": {"facing": "left", "anchor": [673, 1265], "bounds": [74, 140, 1325, 1300]}
+      "idle": {"facing": "left", "anchor": [673, 1265], "bounds": [74, 140, 1325, 1300]},
+      "eager": {"facing": "right", "anchor": [568, 1107], "bounds": [162, 15, 1193, 1207]},
+      "upset": {"facing": "down", "anchor": [1114, 1057], "bounds": [82, 94, 1242, 1221]}
     },
     "meichai": {
-      "idle": {"facing": "up", "anchor": [717, 1346], "bounds": [116, 60, 1320, 1378]}
+      "idle": {"facing": "up", "anchor": [717, 1346], "bounds": [116, 60, 1320, 1378]},
+      "eager": {"facing": "right", "anchor": [788, 1166], "bounds": [186, 44, 1352, 1213]},
+      "upset": {"facing": "down", "anchor": [433, 1249], "bounds": [134, 261, 1414, 1376]}
     },
     "diandian": {
-      "idle": {"facing": "right", "anchor": [347, 977], "bounds": [71, 294, 1386, 1076]}
+      "idle": {"facing": "right", "anchor": [347, 977], "bounds": [71, 294, 1386, 1076]},
+      "eager": {"facing": "up", "anchor": [518, 1045], "bounds": [259, 71, 1291, 1219]},
+      "upset": {"facing": "down", "anchor": [1008, 790], "bounds": [36, 231, 1335, 1243]}
     }
   }
 }

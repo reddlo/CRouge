@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="biehuang" data-state="eager">
+<g transform="translate(512 512) rotate(-13) scale(1)" >
+<g transform="translate(-512 -512)" >
+<path fill="#181926" fill-rule="evenodd" d="M274 84L685 96L731 142L683 203L705 337L639 672L554 858L485 982L360 749L304 475L312 204L267 177Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M368 189L642 195L658 350L607 620L538 815L492 885L410 725L362 488Z" />
+<defs><clipPath id="vial"><path fill="#181926" fill-rule="evenodd" d="M368 189L642 195L658 350L607 620L538 815L492 885L410 725L362 488Z" />
+</clipPath></defs><g clip-path="url(#vial)">
+<g transform="translate(498 531) rotate(13) scale(1)" >
+<path fill="#60D6E6" fill-rule="evenodd" d="M-350 -289h700v800h-700Z" />
+<path fill="#748249" fill-rule="evenodd" d="M-350 131h700v425h-700Z" />
+<path fill="#594469" fill-rule="evenodd" d="M-350 216h700v400h-700Z" />
+</g>
+</g>
+<path fill="#748249" fill-rule="evenodd" d="M299 146L390 120L675 141L636 163L388 151Z" />
+<path fill="#594469" fill-rule="evenodd" d="M401 831L458 867L564 798L583 837L511 913L426 895Z" />
+</g>
+</g>
+</svg>

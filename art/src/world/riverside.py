@@ -4,14 +4,16 @@ from cutout import Pose
 from press import B, K, P, U, V, beam, box, clip, cuts, g, p, put, water
 
 
-def pantry():
+def pantry(spilling=False):
     # 被坐平的底一直出到两边。右上角翻开，塞了别人家的门槛。
     shape = ("M105 405L51 382L35 295L126 252L279 282L376 368L590 330L763 231L886 179"
              "L983 250L977 355L904 386L857 362L935 514L980 639L916 776L846 842H153L63 797"
              "L40 691L59 548L148 429Z")
     belly = ("M255 404L343 446L644 411L769 310L797 415L867 502L909 647L847 734L756 765"
              "L219 770L114 716L119 626L204 503Z")
-    b = p(shape) + p(belly, P) + water(belly, 586, "larder")
+    surface = put(box(-690, 0, 1380, 948, B), 357, 574, 1, 69) if spilling else ""
+    b = p(shape) + p(belly, P)
+    b += clip(surface, belly, "larder") if spilling else water(belly, 586, "larder")
     b += p("M46 315L148 282L262 329L260 404L174 350L82 369ZM777 290L885 220L946 267L925 341L885 294L813 346Z", U)
     b += p("M120 722L301 736L372 680L455 703L464 758L605 758L673 710L828 724L786 779L202 787Z", V)
     b += p("M427 720L478 693L549 710L589 753L467 755Z", P)
