@@ -94,13 +94,13 @@ static func _detail(f: Frame) -> String:
 	if f.hover in ["压","水面"]:
 		var delta := f.game.pressure(0)-f.game.pressure(1)
 		var line := f.game.line_for(0 if delta>=0 else 1)
-		return "压差 %d，沾水要 %d，还差 %d" % [absi(delta),line,maxi(0,line-absi(delta))]
+		return "两边差 %d 重，差到 %d 就能装水，还差 %d" % [absi(delta),line,maxi(0,line-absi(delta))]
 	if f.hover.contains("/"):
 		var key := f.hover
 		var where: String = ["","内侧","中间","外侧"][int(key[2])]
 		var base := "%s%s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
 		if key.length() == 5:
-			return "%s  %s %d，固定 %d" % [base,key[4],f.state.weights.get(key,0),f.state.pins.get(key,0)]
+			return "%s  %s %d，固定 %d" % [base,f.game.SHAPE_WORDS.get(key[4],key[4]),f.state.weights.get(key,0),f.state.pins.get(key,0)]
 		base += "  净重量 %d　总重 %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
 		for plank: Dictionary in f.game.planks.values():
 			if plank.key == key:
@@ -155,10 +155,19 @@ static func headline(f: Frame) -> String:
 		return "触发就响，压低板子装水"
 	return "谁先装满水桶，水就归谁"
 
+## 引擎的话界面这头再顺一遍（主人 12-27）：开场「剩余金币：…」前面写我方、对方；「放了一个重 44 的方块」统一成「放了一个 44 重的方块」。
+static func said_plain(f: Frame, e: Dictionary, said: String) -> String:
+	if said == "":
+		return said
+	if said.begins_with("剩余金币") and str(e.get("o","")).length() > 0 and str(e.o)[0] in ["0","1"]:
+		said = Cut.who(int(str(e.o)[0]))+said
+	var re := RegEx.create_from_string("(一个|一团|一块|一堆)重 ?(\\d+) ?的")
+	return re.sub(said,"$1 $2 重的",true)
+
 static func action(f: Frame, e: Dictionary) -> String:
 	# 15：先用引擎的说法（LogRead.say），它不说的再用界面自己的。
 	if e.has("i") and int(e.i) < f.score.events.size():
-		var said: String = f.game.LogReadT.say(f.score.events,int(e.i),f.game.names)
+		var said: String = said_plain(f,e,f.game.LogReadT.say(f.score.events,int(e.i),f.game.names))
 		if said != "":
 			return said
 	var src := label(f,e.s)
@@ -168,7 +177,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 	var way := str(x.get("how",""))
 	match e.k:
 		"响": return src + " 触发了"
-		"应": return src + (" 开场就动一次" if x.get("on") == "start" else " 动一次")
+		"应": return src + ("：开场触发" if x.get("on") == "start" else "：触发")
 		"落":
 			if e.s == "钱":
 				var side := int(e.o[0])
@@ -204,7 +213,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"吞","倒": return "%s %s了 %d" % [src,e.k,n]
 		"臂": return "%s　%s，至多 %d" % [src,f.game.lever_title(e.o,bool(x.up)),n] if n else "这一段恢复原样"
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
-		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
+		"涨": return "水位涨了，现在重 %d 就能装水" % int(x.line)
 		"姿态": return ("板歪向%s" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
 		_: return _water(f,e,src)
 
@@ -228,7 +237,7 @@ static func _change(f: Frame, e: Dictionary, src: String, obj: String) -> String
 			if x.need0==x.need1:
 				return "%s 两边都要装满 %d 桶" % [src,int(x.need0)]
 			return "%s 我方要装 %d 桶，对方 %d 桶" % [src,int(x.need0),int(x.need1)]
-		"撑着": return "%s 让%s沾水要多压 %d%%" % [src,Cut.who(1-f.game.actor_side(e.s)),n]
+		"撑着": return "%s 让%s要多重 %d%% 才能装水" % [src,Cut.who(1-f.game.actor_side(e.s)),n]
 		_: return obj+"  "+change_text(x,n)
 
 static func change_text(x: Dictionary, n: int) -> String:
@@ -241,7 +250,7 @@ static func change_text(x: Dictionary, n: int) -> String:
 			if x.has_all(["need0","need1"]):
 				return "我 %d 桶，对方 %d 桶" % [int(x.need0),int(x.need1)]
 			return "要多装 %d 桶" % n
-		"撑着": return "沾水要多压 %d%%" % n
+		"撑着": return "要多重 %d%% 才能装水" % n
 		"捞": return "捞回 %d" % n
 		_: return "%s %+d" % [x.how,n] if n else trait_name(x)
 
