@@ -7,14 +7,18 @@ const SOURCE := {
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
-	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long"
+	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
+	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
+	"end-grain":"end-swallowed"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
-	"end-later","end-swallowed","end-flat","end-below","end-stay","seen","seen-people","seen-more","seen-past","settings",
+	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
+	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
-const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine","shop-lift"]
+const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
+	"examine","shop-lift","twin","neighbor"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -53,6 +57,9 @@ static func data(n: String) -> Dictionary:
 				"盖着的，两件。盖着好。盖着的，不必看。","请勿当着本户揭。","有人说夜里有动静。没有动静。","听见的请来登记。"]
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
+	return variant(n)
+
+static func variant(n: String) -> Dictionary:
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -63,19 +70,21 @@ static func data(n: String) -> Dictionary:
 		"end-choose":
 			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
 			view.can = ["choose","pick"]
-		"end-flat","end-below","end-stay":
+		"end-flat","end-below","end-stay","end-moved","end-settle","end-grain":
 			ending(view,n)
 		"handle-open":
 			view.body.options[1].locked = false
 			view.body.options[1].text = "最外一格挂两件，别的格只挂一件。"
 			view.body.ranks[1].locked = false
-		"organize","fork","blocked","held","nest":
+		"organize","fork","blocked","held","nest","neighbor":
 			var full: Dictionary = data("night-first")
 			view.shelf = full.shelf
 			view.bag = full.bag
 			view.can.append_array(["nest","take_out"])
 			if n == "fork":
 				other_paths(view)
+			elif n == "neighbor":
+				view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
 		"swap","install":
 			swap_preview(view)
 		"tonight":
@@ -96,14 +105,17 @@ static func swap_preview(view: Dictionary) -> void:
 	view.body.service.swap.previews = [{"uid":12,"slot":"mouth","from":11,"card":card,"why":""}]
 
 static func ending(view: Dictionary, n: String) -> void:
-	var name: String = {"end-flat":"平","end-below":"今晚我来","end-stay":"本户"}[n]
-	var file: String = "res://data/run/endings.json"
-	for e: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(file)):
-		if e.kind == name:
-			view.body.kind = name
-			view.body.lines = e.lines
-			view.body.stage = e.stage
-			return
+	var ids := {"end-flat":"flat","end-below":"tonight","end-stay":"household","end-moved":"moved",
+		"end-settle":"settle","end-grain":"flat_last"}
+	var file: String = "res://data/story/scenes/ending_"+str(ids[n])+".json"
+	var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	view.body.kind = e.title if n != "end-grain" else "平"
+	view.body.stage = e.frames[0]
+	view.body.lines = []
+	for frame: String in e.frames.slice(1):
+		view.body.lines.append({"who":"","text":frame})
+	view.body.lines.append_array(e.get("lines",[]))
+	view.body.lines.append(e.last)
 
 static func other_paths(view: Dictionary) -> void:
 	var scene: Dictionary = data("event").body
@@ -121,6 +133,10 @@ static func actions(n: String) -> Array:
 			return ["more"]
 		"shop-lift":
 			return ["good2","@cell2"]
+		"twin":
+			return ["own21","@own22"]
+		"neighbor":
+			return ["own1","@cell6"]
 		"seen-more":
 			return ["tab1","later"]
 		"seen-people":

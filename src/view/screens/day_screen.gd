@@ -264,6 +264,8 @@ func descriptions(c: Dictionary) -> Array[String]:
 
 func paint_front() -> void:
 	super.paint_front()
+	if held.is_empty():
+		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
 	if not held.is_empty():
 		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
