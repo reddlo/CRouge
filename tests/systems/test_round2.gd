@@ -67,7 +67,7 @@ func test_deliver_dent_from(t) -> void:
 	var h: Dictionary = S.accept_quest(H.hand(1, "gundan"), "menkan", 3)["item"]
 	var d: Dictionary = S.deliver(h)["item"]
 	t.eq(d["dents"][0], {"id": "yan", "from": "menkan"}, "痕记着是哪件托付磕的")
-	t.eq(TX.dent_text(d["dents"][0]), "送过「半块旧门槛」。下方这一段，我方的圆球滚不出去。", "说明前头接来历")
+	t.eq(TX.dent_text(d["dents"][0]), "送过「半块旧门槛」。圆球滚到它下方会停下。", "说明前头接来历")
 
 
 func test_handles(t) -> void:
