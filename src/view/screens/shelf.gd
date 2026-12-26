@@ -196,7 +196,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	s.item(card,art,false,820 if hook else -1)
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
-	if not s.common.available() and not labeled and card.get("belly",{}).get("kind","空") != "空":
+	if not s.common.available() and not labeled and card.get("belly") != null:
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
 
@@ -212,6 +212,10 @@ func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	s.words(Rect2(area.position,Vector2(area.size.x,38)),name,25,s.PAPER,false,1)
 	s.words(Rect2(area.position+Vector2(0,37),Vector2(area.size.x,38)),due,24,s.WATER,false,1)
 
+func nested(card: Dictionary) -> bool:
+	var belly: Variant = card.get("belly")
+	return belly is Dictionary and belly.get("kind") == "套"
+
 func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.layer = 3
 	s.slab(Rect2(26,686,1865,76),s.INK,-1)
@@ -222,7 +226,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		msg = why_at(card,at)
 		if msg == "":
 			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
-			if card.get("belly",{}).get("kind","") != "套":
+			if not nested(card):
 				neighbors(card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
@@ -252,7 +256,7 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 			s.slab(blocked,s.PLUM)
 			s.words(blocked.grow(-4),why,25,s.PAPER,false,1)
 			s.target("scrap",blocked,{},why)
-	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
+	if nested(card) and s.can("take_out"):
 		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
 
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
@@ -264,7 +268,7 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
-	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":
+	if s.can("nest") and other.get("belly") == null:
 		return "交换或试着套进%s" % other.name if int(other.cell) > 0 else "试着套进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
 		return "和%s互换位置" % other.name

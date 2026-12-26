@@ -1,7 +1,7 @@
 extends RefCounted
 ## 主场景验收存档。起局后只用 RunFlow.act 走到需要的地方，绝不直接改钱、档、格子或托付。
 const Real := preload("res://tests/view/screens/real.gd")
-const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia","first","ding","learner","merge-shelf","merge-reverse","jia-shelf"]
+const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia","first","ding","learner","merge-shelf","merge-reverse","jia-shelf","merge-bag"]
 static var history: Array = []
 
 static func example(id: String) -> Dictionary:

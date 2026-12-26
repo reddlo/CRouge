@@ -224,9 +224,9 @@ func guided_zone() -> String:
 			continue
 		if point == "shelf.twin_result" and int(z.card.get("tier",0)) > 0:
 			return id
-		if point == "shelf.twin" and z.card.get("twin",false):
+		if point == "shelf.twin" and not z.card.get("partners",[]).is_empty():
 			return id
-		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
+		if point in ["shelf.nest","belly"] and z.card.get("belly") == null:
 			return id
 		if point == "shelf.item:"+str(z.card.id):
 			return id

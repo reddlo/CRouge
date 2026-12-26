@@ -2,7 +2,7 @@ extends RefCounted
 
 const FIXTURES := "res://tests/fixtures/views/"
 const READING := {
-	"read-loan":["loan","own1"],"read-map":["map","own1"],"read-tonight":["tonight","foe0"],"read-shop":["shop","own1"],
+	"read-parts":["parts-note","own1"],"read-foe":["terms-foe","foe0"],"read-loan":["loan","own1"],"read-map":["map","own1"],"read-tonight":["tonight","foe0"],"read-shop":["shop","own1"],
 	"read-pick":["pick","pick1"],"read-lay":["lay","own1"],"read-seen":["seen","entry0"],
 	"read-eight":["rack-eight","foe0"],"read-wild":["wild","foe0"],"read-three":["wild-three","villain0_0"],
 	"read-prize":["wild","loot0"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
@@ -24,7 +24,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
-const EXTRA := ["read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
+const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
@@ -59,6 +59,8 @@ static func data(n: String) -> Dictionary:
 		return second(n)
 	if n.begins_with("actual") or n.begins_with("diff-"):
 		return live_data(n)
+	if n in ["parts-note","terms-foe","terms-shop"]:
+		return terms_example(n)
 	if n == "loan":
 		var page: Dictionary = data("rack")
 		page.shelf.items[0].tonight_only = true
@@ -110,6 +112,18 @@ static func special(n: String) -> Dictionary:
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
+
+static func terms_example(n: String) -> Dictionary:
+	var v: Dictionary = data("shop" if n == "terms-shop" else "rack")
+	var card: Dictionary = v.body.goods[0].card if n == "terms-shop" else v.shelf.items[0]
+	if n == "terms-foe":
+		card = v.body.foe.shelf[0]
+	card.terms = ["按再远一段算","里侧邻居","壁"]
+	if n == "parts-note":
+		card.patched = {"mouth":{"name":"开盖","text":"揭开盖子，接着接雨。"},"bottom":null,
+			"lining":{"name":"隔层","text":"合档时多留一道痕。"}}
+		card.belly = {"name":"红布包","kind":"托付","left":1,"text":"每三秒灌半杯。"}
+	return v
 
 static func second(n: String) -> Dictionary:
 	if n.begins_with("bond"):
@@ -286,6 +300,14 @@ static func landscape(n: String) -> Dictionary:
 static func fixture(name: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
+		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
+			c.belly = null
+		c.partners = c.get("partners",[])
+		for k: String in ["mouth","bottom","lining"]:
+			var part: Variant = c.get("patched",{}).get(k)
+			if part is String:
+				c.patched[k] = null if part == "" else {"name":part,"text":""}
 	if name == "shop-long":
 		view.bag.items[0].partners = [22]
 		view.bag.items[1].partners = [21]
