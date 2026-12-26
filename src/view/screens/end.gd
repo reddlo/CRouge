@@ -73,7 +73,7 @@ func paint() -> void:
 	words(Rect2(883,171,961,142),body.stage,34,PLUM,false,0,3)
 	var y: float = 333
 	for line: Dictionary in body.lines:
-		var label: String = (line.who+"　" if line.get("who","") != "" else "")+str(line.text)
+		var label: String = (show_of(str(line.who))+"　" if line.get("who","") != "" else "")+str(line.text)
 		var rows: int = wrap_text(_body,label,35 if large else 31,944).size()
 		var h: float = rows*44+9
 		words(Rect2(884,y,944,h),label,34,INK,false,0,rows)
@@ -99,7 +99,7 @@ func finale() -> void:
 	var postscript: String = ""
 	for i: int in body.lines.size():
 		var part: Dictionary = body.lines[i]
-		var line: String = (part.who+"　" if part.get("who","") != "" else "")+str(part.text)
+		var line: String = (show_of(str(part.who))+"　" if part.get("who","") != "" else "")+str(part.text)
 		if i == body.lines.size()-1:
 			postscript = line
 		else:
@@ -124,7 +124,7 @@ func finale() -> void:
 
 func record(balanced: bool = false) -> String:
 	var labels := {"nights_won":"低 %d 晚","nights_lost":"高 %d 晚","items_seen":"见过 %d 件",
-		"money_spent":"花了 %d 块","rings":"响了 %d 回","delivered":"送到 %d 件"}
+		"money_spent":"花了 %d 金币","rings":"响了 %d 回","delivered":"送到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
 		if body.stats.has(key):
