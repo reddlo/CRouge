@@ -58,7 +58,8 @@ func choice(i: int, op: Dictionary) -> void:
 			draw_line(Vector2(x+offset,206),Vector2(x+offset,375),INK,8)
 	else:
 		draw_line(Vector2(x+159,206),Vector2(x+159,304),INK,8)
-	handle_shape(i,Vector2(x+23,256),ink,op.locked)
+	var form: int = ["plain","hook","loop","twist","bent","none"].find(op.id)
+	handle_shape(form if form >= 0 else i,Vector2(x+23,256),ink,op.locked)
 	words(Rect2(x+5,467,291,138),str(op.unlock) if op.locked else str(op.name),
 		25 if op.locked else 41,PAPER if selected == i else INK,true,1,3)
 	option(id)

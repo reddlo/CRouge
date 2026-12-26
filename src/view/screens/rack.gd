@@ -22,12 +22,14 @@ func planks(x: float, y: float, boards: Array, who: String, color: Color) -> voi
 	slab(Rect2(x-45,y-4,203,81))
 	words(Rect2(x-37,y,184,71),who,35,PAPER,true,1)
 	for i: int in 3:
-		var name_text: String = ["近段","中段","梢段"][i]
+		var label: String = ["近段","中段","梢段"][i]
+		var mats := PackedStringArray()
 		for b: Dictionary in boards:
 			if int(b.seg) == i+1:
-				name_text += " · "+str(b.get("name",b.id))
-		var rect := Rect2(x+174+323*i,y+8,310,56)
+				mats.append(str(b.get("name",b.id)))
+		var rect := Rect2(x+174+323*i,y,310,71)
 		slab(rect,color)
-		words(rect,name_text,26,PAPER,true,1)
+		var joiner: String = "\n" if mats.size() > 1 else " · "
+		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else ""),26,PAPER,true,1,2)
 		if i > 0:
 			draw_line(rect.position-Vector2(6,6),rect.position+Vector2(-11,59),INK,8)

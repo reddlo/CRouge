@@ -40,14 +40,14 @@ func path(i: int, place: Dictionary) -> void:
 			standing(str(place.who),x+292,y+tilt*0.5+4,275)
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
 	beam(Rect2(x,y,581,49),tilt)
-	var ticket := Rect2(x+8,468,565,260)
+	var ticket := Rect2(x+8,455,565,290)
 	slab(ticket,PAPER,-4)
-	slab(Rect2(x+8,461,565,78),LIVE if selected else INK,-1)
-	words(Rect2(x+26,464,528,70),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
-	words(Rect2(x+30,543,521,43),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
-	words(Rect2(x+30,582,522,98),str(place.line),26,INK,false,0,3)
+	slab(Rect2(x+8,453,565,63),LIVE if selected else INK,-1)
+	words(Rect2(x+26,451,528,65),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
+	words(Rect2(x+30,516,521,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
+	words(Rect2(x+30,556,522,137),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
-		words(Rect2(x+30,676,524,44),str(place.reward),29,INK,true)
+		words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)
 
 func stall(p: Vector2) -> void:
 	shape([43,251,49,69,84,72,85,257,44,258],INK,p)
