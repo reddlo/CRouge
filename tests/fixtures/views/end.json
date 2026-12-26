@@ -1,0 +1,577 @@
+{
+ "phase": "end",
+ "top": {
+  "day": 8,
+  "step": 3,
+  "steps": 3,
+  "money": 30,
+  "high": 1,
+  "high_max": 3,
+  "sky": 1.0,
+  "tonight": {
+   "name": "晒两天",
+   "kind": "住户",
+   "hint": "滚"
+  }
+ },
+ "shelf": {
+  "cells": 9,
+  "items": [
+   {
+    "uid": 11,
+    "id": "menkan",
+    "name": "门槛",
+    "cells": 1,
+    "cell": 1,
+    "tier": 2,
+    "tier_name": "实",
+    "tags": [
+     "方",
+     "沿"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "沿",
+      "do": "本段圆块滚不出去 51",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落方",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "每挡住一次，自己再落方",
+     "on": true
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "yan",
+      "name": "沿",
+      "text": "挡住过一整晚的圆块"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 7,
+    "sell": 3,
+    "twin": false
+   },
+   {
+    "uid": 12,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 2,
+    "tier": 3,
+    "tier_name": "沉",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 106",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": true
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 9,
+    "sell": 4,
+    "twin": false
+   },
+   {
+    "uid": 13,
+    "id": "yaxiangdi",
+    "name": "压箱底",
+    "cells": 2,
+    "cell": 3,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "方",
+     "盖"
+    ],
+    "secs": 5,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "不落，攒进肚里 64",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "对面数到第二声",
+      "do": "全倒在梢段 20",
+      "to": "自己",
+      "limit": "每场一次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "对面数第一声就倒，每场两次",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "托付",
+     "name": "一包长钉"
+    },
+    "dents": [
+     {
+      "id": "jian",
+      "name": "尖",
+      "text": "捎过钉子"
+     },
+     {
+      "id": "ai",
+      "name": "挨",
+      "text": "和冷板凳挨满三晚"
+     },
+     {
+      "id": "gao",
+      "name": "高",
+      "text": "输过一晚，被压出来的"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 8,
+    "sell": 4,
+    "twin": false
+   },
+   {
+    "uid": 14,
+    "id": "hulupiao",
+    "name": "葫芦瓢",
+    "cells": 2,
+    "cell": 5,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "方"
+    ],
+    "secs": 7,
+    "fam": "套",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "把里侧邻居的动作用自己的料照做一遍，再落方 48",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "改照正对面那件",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "套",
+     "name": "一把弹珠"
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 8,
+    "sell": 4,
+    "twin": false
+   },
+   {
+    "uid": 15,
+    "id": "jixingzi",
+    "name": "急性子的钟",
+    "cells": 2,
+    "cell": 7,
+    "tier": 2,
+    "tier_name": "实",
+    "tags": [
+     "方"
+    ],
+    "secs": 7,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "数我第一声",
+      "do": "往前抢半声 77",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落方 30",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "抢整一声",
+     "on": true
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "门槛的口",
+     "bottom": "半桶水的底"
+    },
+    "price": 10,
+    "sell": 5,
+    "twin": false
+   },
+   {
+    "uid": 16,
+    "id": "qiaomenzhuan",
+    "name": "敲门砖",
+    "cells": 1,
+    "cell": 9,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "开场",
+      "do": "先落一块方 58",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落方",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "开场那块落在梢段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false
+   }
+  ]
+ },
+ "bag": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 21,
+    "id": "danzhu",
+    "name": "一把弹珠",
+    "cells": 1,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "三段各撒一份圆 24",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "撒完再把近段的圆块往外扫一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   },
+   {
+    "uid": 22,
+    "id": "danzhu",
+    "name": "一把弹珠",
+    "cells": 1,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "三段各撒一份圆 24",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "撒完再把近段的圆块往外扫一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": true
+   },
+   {
+    "uid": 23,
+    "id": "zhugao",
+    "name": "竹篙",
+    "cells": 1,
+    "cell": 0,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "尖"
+    ],
+    "secs": 6,
+    "fam": "晃",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "把对面中段或梢段最重的一堆往里推一段 12",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 3,
+     "text": "近段的也推，能推过垫子",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false
+   },
+   {
+    "uid": 24,
+    "id": "youhu",
+    "name": "油壶",
+    "cells": 1,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "嘴"
+    ],
+    "secs": 6,
+    "fam": "溢",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "外侧邻居这一场快一点 30",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "两侧都抹油",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   },
+   {
+    "uid": 25,
+    "id": "guogai",
+    "name": "锅盖",
+    "cells": 1,
+    "cell": 0,
+    "tier": 2,
+    "tier_name": "实",
+    "tags": [
+     "盖"
+    ],
+    "secs": 10,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "盖住外侧邻居两秒 90",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "平时",
+      "do": "揭开时，它把上一块再落一遍，有上限",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "两侧都盖",
+     "on": true
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 7,
+    "sell": 3,
+    "twin": false
+   }
+  ]
+ },
+ "body": {
+  "kind": "动了一下",
+  "stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。",
+  "lines": [
+   {
+    "who": "垫子",
+    "text": "动了。差半块。"
+   },
+   {
+    "who": "你",
+    "text": "走路真好听。"
+   }
+  ],
+  "pick": [
+   {
+    "i": 0,
+    "uid": 11,
+    "name": "门槛"
+   },
+   {
+    "i": 1,
+    "uid": 12,
+    "name": "滚蛋"
+   },
+   {
+    "i": 2,
+    "uid": 13,
+    "name": "压箱底"
+   },
+   {
+    "i": 3,
+    "uid": 14,
+    "name": "葫芦瓢"
+   },
+   {
+    "i": 4,
+    "uid": 15,
+    "name": "急性子的钟"
+   },
+   {
+    "i": 5,
+    "uid": 16,
+    "name": "敲门砖"
+   }
+  ],
+  "stats": {
+   "nights_won": 6,
+   "nights_lost": 2,
+   "items_seen": 74,
+   "money_spent": 121,
+   "rings": 412
+  }
+ },
+ "can": [
+  "pick"
+ ]
+}

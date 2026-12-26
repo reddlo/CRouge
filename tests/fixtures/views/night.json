@@ -1,0 +1,254 @@
+{
+ "phase": "night",
+ "top": {
+  "day": 3,
+  "step": 3,
+  "steps": 3,
+  "money": 5,
+  "high": 1,
+  "high_max": 3,
+  "sky": 1.0,
+  "tonight": {
+   "name": "晒两天",
+   "kind": "住户",
+   "hint": "滚"
+  }
+ },
+ "shelf": {
+  "cells": 7,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 31",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false
+   },
+   {
+    "uid": 2,
+    "id": "menkan",
+    "name": "门槛",
+    "cells": 1,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "沿"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "沿",
+      "do": "本段圆块滚不出去 22",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落方",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "每挡住一次，自己再落方",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   },
+   {
+    "uid": 3,
+    "id": "lengbandeng",
+    "name": "冷板凳",
+    "cells": 2,
+    "cell": 3,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 8,
+    "fam": "晃",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 82",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "平时",
+      "do": "己方高着时，每两秒给自己下一块加重 13",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 3,
+     "text": "板子平着也算",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 6,
+    "sell": 3,
+    "twin": false
+   },
+   {
+    "uid": 4,
+    "id": "bantongshui",
+    "name": "半桶水",
+    "cells": 1,
+    "cell": 5,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "嘴"
+    ],
+    "secs": 3,
+    "fam": "溢",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "灌给外侧邻居 40",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "被灌的那件，下一块再重一点",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   }
+  ]
+ },
+ "bag": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 5,
+    "id": "danzhu",
+    "name": "一把弹珠",
+    "cells": 1,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "三段各撒一份圆 24",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "撒完再把近段的圆块往外扫一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   }
+  ]
+ },
+ "body": {
+  "gains": [
+   "今晚的水：2 块",
+   "每晚的进账：5 块",
+   "没花的钱：压板 1 块"
+  ],
+  "events": [
+   "门槛添了一道凹痕「高」"
+  ],
+  "tomorrow": "明天第四天，架子多一格，换件开了。"
+ },
+ "can": [
+  "next"
+ ]
+}
