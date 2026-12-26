@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind"]:
 		call(f)
 
 
@@ -707,3 +707,29 @@ func k_kept_by() -> void:
 	RunGain.gain(s, {"from": "先押着", "tier": "today"})
 	var back: Array = (s["shelf"] + s["bag"]).filter(func(x): return int(x["uid"]) == int(h["uid"]))
 	ok(back.size() == 1 and int(back[0]["tier"]) == 2 and s["kept_by"].is_empty(), "扣下的 赎回来的就是那一件原样")
+
+
+## top.news 的 kind：清早的话是 later；这次动作当场的是 now；now 的下一次 act 就丢，later 的留到 news_read。
+func n_news_kind() -> void:
+	var s := RunFlow.new_run(181, "plain", 0, {"runs": 2})
+	RunGain.gain(s, {"id": "menkan", "tier": 0, "tonight_only": true})
+	ok(s["notes"].any(func(n): return str(n).contains("只借今晚")), "news 借来的那条写着只借今晚")
+	s["notes"] = []
+	s["says"] = []
+	RunFlow._morning(s)
+	RunFlow._keep_news(s)
+	var later: Array = s["news"].filter(func(n): return str(n["text"]).contains("还回去了"))
+	ok(not later.is_empty() and str(later[0]["kind"]) == "later", "news 借的还回去是 later")
+	s["notes"] = ["得了一件门槛·薄"]
+	s["says"] = []
+	RunFlow._keep_news(s)
+	var nows: Array = s["news"].filter(func(n): return str(n["kind"]) == "now")
+	ok(nows.size() == 1 and str(nows[0]["text"]) == "得了一件门槛·薄", "news 这次动作当场得的是 now")
+	var st: Dictionary = s
+	var keep: Dictionary = st["shelf"][0]
+	var r2 := RunFlow.act(st, {"do": "move", "uid": int(keep["uid"]), "cell": int(keep["cell"])})
+	var st2: Dictionary = r2["state"]
+	ok(st2["news"].all(func(n): return str(n["kind"]) != "now" or not nows.has(n)), "news 再动一下架子，now 的没了")
+	ok(st2["news"].any(func(n): return str(n["text"]).contains("还回去了")), "news later 的还在")
+	var r3 := RunFlow.act(st2, {"do": "news_read"})
+	ok(r3["state"]["news"].is_empty(), "news 看完才清 later")

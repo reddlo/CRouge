@@ -5,7 +5,9 @@ class_name RunNight
 static func enter_rack(s: Dictionary) -> void:
 	if int(s["day"]) == 3 and str(s["fam5"]) == "":
 		s["fam5"] = RunPool.fifth_fam(s)
+		var m := RunFlow.later_begin(s)
 		s["notes"].append("第五族开了：%s" % s["fam5"])
+		RunFlow.later_end(s, m)
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
 	RunLater.fire(s, "rack")

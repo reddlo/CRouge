@@ -44,6 +44,12 @@ static func add(state: Dictionary, l: Dictionary, bind: Dictionary, scene_id: St
 
 ## 某个触发点到了：把对得上的都做掉，一次性的删掉。
 static func fire(state: Dictionary, trigger: String) -> void:
+	var m := RunFlow.later_begin(state)
+	_fire(state, trigger)
+	RunFlow.later_end(state, m)
+
+
+static func _fire(state: Dictionary, trigger: String) -> void:
 	var day := int(state["day"])
 	var keep: Array = []
 	var due: Array = []
