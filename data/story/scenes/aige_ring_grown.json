@@ -1,0 +1,92 @@
+{
+  "id": "aige_ring_grown",
+  "title": "长了一圈",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "debt": "grown"
+  },
+  "weight": 3,
+  "stage": "你最外头那件肚里长出一圈欠条，跟挨个儿杆子上的一个样，新得发亮。挨个儿就站在你架子跟前听。",
+  "bind": {
+    "owed": {
+      "pick": "outermost",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "不催。圈在你那件肚里，我这杆上空出一格。空着的那格，我天天看。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "按次序，你的事压在浅浅底下。还了就往外挪，挪出来就没了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "当场还清",
+      "need": [
+        {
+          "debt_payable": true
+        }
+      ],
+      "now": [
+        {
+          "repay": true
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "还了。圈退下来了，杆上那格又满了。……你听，不响了。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿{owed}抵账",
+      "need": [],
+      "now": [
+        {
+          "repay": "$owed"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "连圈带件，一块儿串上了。最外头，新的。"
+      },
+      "later": []
+    },
+    {
+      "text": "由它在肚里长着",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "挨个儿",
+        "text": "也行。今天的说完了，昨天的……天不早了，您回吧。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "挨个儿又站在你架子跟前听那一圈响。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "欠条长出来以后才出。拿那件抵账：整件交给挨个儿，那笔欠算还清，不再扣钱。"
+}

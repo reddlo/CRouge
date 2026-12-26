@@ -103,7 +103,22 @@
       "need": [],
       "now": [
         {
-          "off_tonight": "$big"
+          "away": {
+            "item": "$big",
+            "days": 1,
+            "to": "先押着",
+            "back": [
+              {
+                "money": -5
+              },
+              {
+                "dent": {
+                  "who": "$big",
+                  "dent": "站住"
+                }
+              }
+            ]
+          }
         },
         {
           "money": 4
@@ -116,7 +131,7 @@
       },
       "later": [
         {
-          "after": "next_morning",
+          "after": "returned:$big",
           "until": "once",
           "say": {
             "who": "先押着",

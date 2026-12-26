@@ -51,11 +51,26 @@
   ],
   "choices": [
     {
-      "text": "把{big}存它那儿一晚",
+      "text": "把{big}存它那儿三晚",
       "need": [],
       "now": [
         {
-          "off_tonight": "$big"
+          "away": {
+            "item": "$big",
+            "days": 3,
+            "to": "拿着呢",
+            "back": [
+              {
+                "dent": {
+                  "who": "$big",
+                  "dent": "站住"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "help": "拿着呢"
         }
       ],
       "reply": {
@@ -64,16 +79,8 @@
       },
       "later": [
         {
-          "after": "next_morning",
+          "after": "returned:$big",
           "until": "once",
-          "do": [
-            {
-              "dent": {
-                "who": "$big",
-                "dent": "站住"
-              }
-            }
-          ],
           "say": {
             "who": "拿着呢",
             "text": "这件？我的。……哦，你的。你再晚一晚来就不好说了。"
