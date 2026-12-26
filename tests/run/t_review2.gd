@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price"]:
 		call(f)
 
 
@@ -666,3 +666,23 @@ func d_dianzi_gap() -> void:
 	s["day"] = 1
 	var f := int(s["hist"]["fengkou_n"])
 	ok(str(RunWords.fill_value(s, "dianzi_gap")) == RunEvents.count_words(absi(f - 2021)), "垫子的数 差几按真差（封口 %d，垫子 2021）" % f)
+
+
+## 倒倒的服务价签和真付走同一个算价：瘪锅、昨晚输了，便宜一块。
+func dao_service_real_price() -> void:
+	var s := RunFlow.new_run(161, "plain", 0, {"runs": 4, "unlocked": ["plain"]})
+	s["day"] = 4
+	s["unlocked"] = ["plain"]
+	RunShelf.place_new(s, RunShelf.new_item(s, "biegguo", 0))
+	s["history"] = [{"day": 3, "winner": 1, "foe": "a", "lineup": []}]
+	s["phase"] = "shop"
+	s["now"]["keeper"] = "倒倒"
+	var sv: Variant = RunDao.service_view(s)
+	ok(sv is Dictionary and not sv.is_empty(), "倒倒 有服务")
+	if not sv is Dictionary:
+		return
+	for k in sv:
+		var q := RunView.quote(s, "service", RunDao.service_price(k))
+		ok(int(sv[k]["price"]) == int(q["price"]), "倒倒 %s 的价签和真付一样" % k)
+	var k0: String = sv.keys()[0]
+	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 瘪锅昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
