@@ -84,7 +84,7 @@ func drop(z: Dictionary) -> void:
 	if z.get("id","") == "scrap":
 		var svc: Dictionary = service("scrap")
 		if not svc.get("ok",true):
-			show_error(svc.why)
+			put_back(svc.why)
 			return
 		scrap_card = held.card
 		begin_service("scrap")

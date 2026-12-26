@@ -23,6 +23,8 @@ var links: Array[Dictionary] = []
 var twins: Array[Item] = []
 var arms: Array = []
 var lit: Array[int] = []
+## 我这边各段铺的板材名（段号 → 名字），傍晚前写在架子下的段名后面。
+var plank_names: Dictionary = {}
 
 func clear_placement() -> void:
 	if placement != null and placement.visible:
@@ -63,6 +65,42 @@ func why_at(card: Dictionary, at: int) -> String:
 		if slots.has(i) and slots[i].uid != card.uid:
 			return "这里挂了" + str(slots[i].name)
 	return ""
+
+## 拖到第 at 格：空着放得下就一步 move；占着就按先后插进去，别的让位，整排一次交给骨架（arrange）。
+## 往外拖插在那件后面，往里拖或从背囊拿来插在那件前面。架子总共挂不下才说。
+func place(card: Dictionary, at: int) -> Dictionary:
+	if why_at(card,at) == "":
+		return {"action":{"do":"move","uid":int(card.uid),"cell":at},"why":""}
+	var others: Array = shelf.get("items",[]).filter(func(c: Dictionary) -> bool: return int(c.uid) != int(card.uid))
+	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.cell) < int(b.cell))
+	var total: int = int(card.cells)
+	for o: Dictionary in others:
+		total += int(o.cells)
+	if total > count:
+		return {"action":{},"why":"架子挂不下，先收一件进背囊"}
+	var index: int = others.size()
+	for i: int in others.size():
+		var first: int = int(others[i].cell)
+		if at <= first+int(others[i].cells)-1:
+			var outward: bool = int(card.cell) > 0 and int(card.cell) < first
+			index = i+1 if outward and at >= first else i
+			break
+	var order: Array = []
+	var before: int = 0
+	for i: int in others.size():
+		if i == index:
+			order.append(int(card.uid))
+		order.append(int(others[i].uid))
+		if i < index:
+			before += int(others[i].cells)
+	if index >= others.size():
+		order.append(int(card.uid))
+	var start: int = clampi(at-before,1,count-total+1)
+	return {"action":{"do":"arrange","order":order,"start":start},"why":""}
+
+## 近、中、梢三段在架子下的分界（画面横坐标）。傍晚前对面的板材条用同一组分界，格子和段严丝合缝。
+func edges() -> Array[float]:
+	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
 
 func has_room(card: Dictionary) -> bool:
 	if bag.get("items",[]).size() < capacity:
@@ -127,6 +165,12 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 	if not slots.has(cell):
 		s.words(rect,str(cell),33,s.PLUM,true,1)
 		s.target("cell%d" % cell,rect,{"cell":cell})
+	elif not carry.is_empty() and slots[cell].uid != carry.get("uid",-1):
+		# 拿着东西时，挂了别人的格子在横杆上也能落：插进这一格，别的让位（14 第 6 条）。
+		var strip := Rect2(x,787,pitch,44)
+		if s.focus_id == "cell%d" % cell:
+			s.slab(Rect2(x+2,790,8,40),s.WATER)
+		s.target("cell%d" % cell,strip,{"cell":cell})
 
 func segments(s: Screen, carry: Dictionary) -> void:
 	lit.clear()
@@ -135,7 +179,7 @@ func segments(s: Screen, carry: Dictionary) -> void:
 	if not carry.is_empty() and at > 0 and why_at(carry,at) == "":
 		# 和物品挂点共用横坐标。正好压在分界线上的挂钩同时点亮两侧。
 		pin = FIRST+(at-1+carry.cells*0.5)*pitch
-	var split: Array[float] = [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
+	var split: Array[float] = edges()
 	for j: int in 3:
 		var r := Rect2(split[j]+2,1003,split[j+1]-split[j]-4,47)
 		var hot: bool = pin >= split[j]-0.01 and pin <= split[j+1]+0.01
@@ -145,6 +189,8 @@ func segments(s: Screen, carry: Dictionary) -> void:
 		if j:
 			s.draw_line(Vector2(split[j]-1,1003),Vector2(split[j]-5,1046),s.PLUM,6)
 		var label: String = ["近段","中段","梢段"][j]+" ×%d" % arms[j]
+		if plank_names.has(j+1):
+			label += " · "+"、".join(plank_names[j+1])
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))

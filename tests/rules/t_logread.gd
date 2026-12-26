@@ -32,6 +32,8 @@ static func run() -> bool:
 	ok = _retire_water() and ok
 	ok = _what_if() and ok
 	ok = _turn_main() and ok
+	ok = _same_tick_order() and ok
+	ok = _goo_falls() and ok
 	var turns := LR.turning_points(r["log"], 3)
 	if turns.size() != 3:
 		print("  转折点不够三个：%s" % [turns])
@@ -91,3 +93,32 @@ static func _what_if() -> bool:
 	print("  拿掉压舱石：%s（%+.1f 秒，翻了 %s）；拿掉空壳：%s" % [big["words"], big["dsec"], big["flip"], "不提" if none["words"] == "" else none["words"]])
 	return ok
 
+
+
+## 同一拍里的几个转折，按日志先后排（试玩三第 19 条）：先发生的小转折排在后发生的大转折前面。
+static func _same_tick_order() -> bool:
+	var log := [
+		{"i": 0, "t": 0, "k": "开场", "s": "0:1", "c": -1, "o": "gundan", "n": 1, "x": {"cells": 1}},
+		{"i": 1, "t": 50, "k": "落", "s": "0:1", "c": -1, "o": "0/1/方", "n": 10, "d": 10},
+		{"i": 2, "t": 50, "k": "落", "s": "1:1", "c": -1, "o": "1/1/方", "n": 100, "d": -90},
+		{"i": 3, "t": 50, "k": "落", "s": "0:2", "c": -1, "o": "0/1/方", "n": 40, "d": -50},
+	]
+	var got: Array = LR.turning_points(log, 3).map(func(tp): return int(tp["i"]))
+	if got != [1, 2, 3]:
+		print("  同一拍的转折没按日志先后排：%s" % [got])
+		return false
+	return true
+
+
+## 战后「落下」：糊掉下来的另记一笔（试玩三第 18 条）。泥盆一下糊 8 秒，多的 3 秒落成软泥 15，记在 goo 里，不进 n。
+static func _goo_falls() -> bool:
+	var pen := {"id": "t_nipen", "name": "泥盆", "cells": 1, "secs": 2,
+		"abil": [{"on": "full", "do": [{"a": "goo", "who": "opp_fast1", "v": 80}, {"a": "fall", "shape": "方", "v": 7}]}]}
+	var me := {"cells": 9, "items": [{"id": "t_nipen", "tier": 0, "cell": 1, "def": pen}]}
+	var foe := {"cells": 9, "items": [{"id": "gundan", "tier": 0, "cell": 1}]}
+	var r := Battle_.run(me, foe, {"line": 100000, "log": true, "end_tick": 25})
+	var got: Dictionary = LR.falls(r["log"]).get("0:1", {})
+	if int(got.get("n", -1)) != 7 or int(got.get("goo", -1)) != 15:
+		print("  落下没把糊掉下来的另记：%s" % [got])
+		return false
+	return true

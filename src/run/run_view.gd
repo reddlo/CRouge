@@ -6,7 +6,7 @@ static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
 	if not RunRules.unlocked(s, "merge") and _has_twins(s):
-		v["shelf"]["merge_hint"] = "合档明天才开"
+		v["shelf"]["merge_hint"] = "合档" + RunRules.lock_text(s, "merge")
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
@@ -46,6 +46,13 @@ static func build(s: Dictionary) -> Dictionary:
 		"end":
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
+	v["top"]["opens"] = RunRules.opens(s)
+	v["top"]["money_note"] = RunWords.money_cap_note(s)
+	v["top"]["morning"] = s.get("morning", null)
+	var belly_lock: Variant = RunRules.lock_text(s, "nest") if not RunRules.unlocked(s, "nest") else null
+	for where in ["shelf", "bag"]:
+		for c in v[where]["items"]:
+			c["belly_lock"] = belly_lock  # 肚子还没开时卡上那一格写「第三天开」（14 第三节）
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
@@ -99,6 +106,10 @@ static func can(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["bag"].is_empty():
 		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
 			out.erase(k)
+	if str(s["phase"]) == "shop" and bool(s["now"].get("peddler", false)):
+		out.erase("reroll")
+	if str(s["phase"]) == "rack" and RunNight.deliver_list(s).is_empty():
+		out.erase("deliver")  # 今晚的对手不是收件人，没有能当面交的
 	if not RunRules.unlocked(s, "merge"):
 		out.erase("merge")
 	if not RunRules.unlocked(s, "nest"):
@@ -221,9 +232,12 @@ static func _shop(s: Dictionary) -> Dictionary:
 		var p: Dictionary = now["parts"][i]
 		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": SysText.part_text(str(p["id"])), "price": int(p["price"]), "sold": bool(p["sold"])})
 	var reroll := {"price": 0, "ok": true, "why": ""} if int(now.get("free_rerolls", 0)) > 0 else quote(s, "reroll", RunEconomy.reroll_cost(s))
-	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": int(reroll["price"]),
-		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]), "reroll_why": str(reroll["why"]),
-		"parts": parts, "service": RunDao.service_view(s)}
+	var peddler := bool(now.get("peddler", false))
+	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods,
+		"reroll": null if peddler else int(reroll["price"]),
+		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler,
+		"reroll_why": "货郎的货就这三件，不能重看" if peddler else str(reroll["why"]),
+		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler}
 
 
 ## 这一下真要付多少、付不付得起：问 Day.pay 同一个算价，不改状态。
@@ -275,7 +289,8 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null}
+		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null,
+		"deliver": RunNight.deliver_list(s)}
 
 
 static func _battle(s: Dictionary) -> Dictionary:
@@ -330,7 +345,7 @@ static func quests(s: Dictionary) -> Array:
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
-			"want": to, "gain": "%d 块，留一道「%s」" % [3 + 2 * int(q.get("days", 2)), dent["name"]],
+			"want": to, "gain": "%d 块，留一道「%s」" % [RunVerbs.total_pay(q), dent["name"]],
 			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
 	return out
 

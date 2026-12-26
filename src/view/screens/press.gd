@@ -117,7 +117,10 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px, "cut":face == _cut})
 		y += advance
 
+## 立绘走 ItemArt 的有上限缓存（丢最久没用的）；印记这类小图照旧常驻。
 static func image_at(path: String) -> Texture2D:
+	if path.contains("/characters/"):
+		return Art.portrait(path)
 	if not _images.has(path):
 		_images[path] = Art.texture(path)
 	return _images[path]
@@ -207,14 +210,15 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 	var tex: Texture2D = portrait(who,state)
 	if tex == null:
 		return
-	if not _feet.has(tex):
+	var fk: String = "%s/%s" % [who, state]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
+	if not _feet.has(fk):
 		var img: Image = tex.get_image()
 		if img.is_compressed():
 			img.decompress()
 		var used: Rect2i = img.get_used_rect()
-		_feet[tex] = Vector2(used.get_center().x,used.end.y)
+		_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
-	var rect := Rect2(Vector2(x,y)-_feet[tex]*factor,tex.get_size()*factor)
+	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
 	draw_texture_rect(tex,rect,false)
 
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:

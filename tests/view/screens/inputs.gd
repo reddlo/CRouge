@@ -95,6 +95,10 @@ func finish(n: String, original: Dictionary, expected: Dictionary) -> void:
 func route(n: String, ids: Array, expected: Dictionary) -> void:
 	var original: Dictionary = await load_sample(n)
 	for id: String in ids:
+		if id == "~wait":
+			# 14 第 7 条：选项刚出来半秒内不接点击。
+			await create_timer(0.6).timeout
+			continue
 		await press(id)
 	finish(n,original,expected)
 
@@ -115,8 +119,9 @@ func journey() -> void:
 	await route("shop-dao",["good2"],{})
 	await route("spendable",["buy","reroll"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
-	await route("event",["rack","back","more","more","answer0"],{"do":"choose","i":0})
-	await route("event-long",["all","answer0"],{})
+	await route("event",["rack","back","more","more","answer0"],{})
+	await route("event",["rack","back","more","more","~wait","answer0"],{"do":"choose","i":0})
+	await route("event-long",["all","heard","~wait","answer1"],{"do":"choose","i":1})
 	await route("event-reply",["next"],{"do":"next"})
 	await route("event-aside",["next"],{"do":"next"})
 	await route("event-line",["next"],{"do":"next"})
@@ -146,7 +151,8 @@ func organize() -> void:
 	await route("guide",["own5","cell2"],{"do":"move","uid":5,"cell":2})
 	await route("organize",["own1","cell7"],{"do":"move","uid":1,"cell":7})
 	await route("organize",["own4","cell6"],{"do":"move","uid":4,"cell":6})
-	await route("organize",["own3","cell7","put_back"],{})
+	# 14 第 6 条：放不进第 7 格时按先后插进去，别的让位（原来是拒绝、留在手上）。
+	await route("organize",["own3","cell7"],{"do":"arrange","order":[1,2,4,3],"start":3})
 	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
 	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
 	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
@@ -523,5 +529,8 @@ func dialogue() -> void:
 		await frame()
 		check((screen.get("revealed") < screen.get("length")) == (pace < 2),"对白速度未生效")
 		await press("all")
-		check(screen.get("length") == 0 and screen.zone("answer0") != {},"一口气听完未跳过出字")
+		# 14 第 7 条：一口气听完先把几句全摆出来，点「听完了」才出选项。
+		check(screen.get("length") == 0 and screen.get("transcript") and screen.zone("answer0") == {},"一口气听完未跳过出字")
+		await press("heard")
+		check(screen.zone("answer0") != {},"听完了没出选项")
 		finish("对白速度",original,{})

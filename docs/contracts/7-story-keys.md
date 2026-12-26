@@ -7,6 +7,7 @@
 ## 一、场面条件（系统）
 
 - `when`：原有的照旧；补实现 `debt`（"grown" 欠条已长出、"any" 有欠）、`away_at`（"<谁>" 有东西存在他那儿）、`pick_lines`（白名单）。
+- `when.open`：`"merge"`、`"nest"`、`"quest"`、`"plank"`、`"lining"`，按 `RunRules.unlocked` 判断，没开的不出；场面和招呼（barks.json）都认（第三轮试玩，14 第三节）。
 - `history.last_ending`：`["is","<结局 id>"]`，比上一局的结局，id 用 settle、moved、household、tonight、flat。
 - 物品筛选（`when.shelf` 的 count、`bind` 的 filter）：`nights_min`（上过至少 n 晚架）、`expired`（1，肚里有过托付过期）。不再用「长死」。
 - `bind`：`"optional": true` 挑不到绑成 0，用到它的选项压暗，写「手里没有」；`pick:"away_item"` 加 `from:"away"` 加 `filter:{"to":"<谁>"}`。

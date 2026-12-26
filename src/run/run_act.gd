@@ -47,6 +47,7 @@ static func go(s: Dictionary, i: int) -> String:
 
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
+	s["shop_day"] = int(s["day"])  # 这天进过摊（傍晚前不来货郎，14 第四节）
 	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
@@ -74,6 +75,8 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			RunFlow.end_step(s)
 			return ""
 		"reroll":
+			if bool(s["now"].get("peddler", false)):
+				return "货郎的货就这三件，不能重看"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
@@ -153,6 +156,8 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			s["now"]["then"]["to"] = str(nxt.get("to", ""))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
+		"rack":
+			RunNight.back_to_rack(s)
 		"wild":
 			var o := RunMap._wild(s)
 			o["i"] = 0
@@ -238,7 +243,7 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"merge":
 			# 合出来的留在架上那一格：两件里有一件在架上，就以它为准（13 第 3 条）
 			if not RunRules.unlocked(s, "merge"):
-				return "合档明天才开"  # 13 第 14 条
+				return RunRules.lock_text(s, "merge")  # 13 第 14 条；14 第三节写第几天开
 			var ma := int(a.get("a", 0))
 			var mb := int(a.get("b", 0))
 			if RunShelf.find(s, ma)["where"] == "bag" and RunShelf.find(s, mb)["where"] == "shelf":

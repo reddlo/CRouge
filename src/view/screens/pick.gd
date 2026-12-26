@@ -1,4 +1,5 @@
 extends "res://src/view/screens/workbench.gd"
+const Copy := preload("res://src/view/common/card_copy.gd")
 
 var offset: int
 var chosen: int
@@ -78,6 +79,11 @@ func draw_pick(i: int, x: float) -> void:
 	var id: String = "pick%d" % i
 	var r := Rect2(x-192,255,383,253)
 	var ok: bool = op.get("ok",true)
+	var told: Dictionary = put_in(i) if body.get("kind","") == "item" else {}
+	if told.get("why","") != "":
+		ok = false
+		op = op.duplicate()
+		op.why = told.why
 	if body.get("kind","") == "dent":
 		r.size.y = 375
 		draw_dent(i,op,r,id)
@@ -94,6 +100,8 @@ func draw_pick(i: int, x: float) -> void:
 	var fg: Color = INK if live else PAPER
 	words(Rect2(x-180,389,360,53),"%d   %s" % [order.find(i)-offset+1,op.name],34,fg,true,1)
 	var desc: String = op.get("text","") if ok else str(op.why)
+	if ok and told.get("text","") != "":
+		desc = told.text
 	if desc == "" and not card.is_empty():
 		desc = "%d 格 · %s" % [card.cells,TIERS[int(card.tier)]]
 	words(Rect2(x-181,440,362,68),desc,24,fg,false,1,2)
@@ -124,3 +132,36 @@ func draw_dent(i: int, op: Dictionary, r: Rect2, id: String) -> void:
 	words(Rect2(x-181,540,362,84),label,33,INK if active else PAPER,true,1)
 	option(id)
 	target(id,r,{"do":"pick","i":int(op.i)},"" if op.get("ok",true) else str(op.why))
+
+## 14 第 13 条：塞托付时问一声预览——成不了写原因；成了写「放进去：」加这件变了的那一行。
+var _told: Dictionary = {}
+
+func put_in(i: int) -> Dictionary:
+	var op: Dictionary = body.options[i]
+	var action := {"do":"pick","i":int(op.get("i",i))}
+	var key: String = JSON.stringify([action,view.get("top",{}).get("day",0),body.ask])
+	if _told.has(key):
+		return _told[key]
+	var result: Dictionary = changes.request(action)
+	var out := {"why":"","text":""}
+	if result.is_empty():
+		pass
+	elif not result.get("ok",true):
+		out.why = str(result.get("error","塞不进去"))
+	else:
+		var card: Dictionary = option_card(i)
+		for entry: Dictionary in result.get("cards",[]):
+			if entry.get("after") == null or (not card.is_empty() and str(entry.get("id","")) != str(card.get("id",""))):
+				continue
+			var before: Array = entry.now.get("lines",[]) if entry.get("now") is Dictionary else []
+			var after: Array = entry.after.get("lines",[])
+			for k: int in after.size():
+				if k >= before.size() or after[k] != before[k]:
+					out.text = "放进去："+Copy.line(after,k).strip_edges()
+					break
+			if out.text != "":
+				break
+		if out.text == "":
+			out.text = "放进去：这件的数不变"
+	_told[key] = out
+	return out

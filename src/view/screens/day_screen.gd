@@ -83,7 +83,7 @@ func money_hint(r: Rect2) -> void:
 	words(r.grow(-4),line,26,PAPER,false,1)
 
 func full_panel() -> bool:
-	return overlay in ["shelf","swap","unflaw","scrap","service","nest","merge","replace"]
+	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace"]
 
 func header(desk: bool = true) -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
@@ -208,27 +208,47 @@ func drop(z: Dictionary) -> void:
 		elif can("bag"):
 			send({"do":"bag","uid":uid})
 		else:
-			show_error("现在不能收进背囊")
+			put_back("现在不能收进背囊")
 	elif action.has("cell"):
-		var why: String = rack.why_at(card,action.cell)
-		if why != "":
-			show_error(why)
-		elif can("move"):
-			send({"do":"move","uid":uid,"cell":int(action.cell)})
+		var spot: Dictionary = rack.place(card,int(action.cell))
+		if not can("move"):
+			put_back("现在不能挪架子")
+		elif spot.why != "":
+			put_back(spot.why)
 		else:
-			show_error("现在不能挪架子")
+			send(spot.action)
 	elif id.begins_with("own"):
 		compare(card,z.card)
 	else:
-		show_error("放到亮着的位置")
+		put_back("放到亮着的位置")
+
+## 14 第 21 条：放不成就自动放回原处，再说为什么，手上不留东西。
+func put_back(why: String) -> void:
+	held = {}
+	pressed = {}
+	dragged = false
+	show_error(why)
 
 func compare(card: Dictionary, other: Dictionary) -> void:
+	# 14 第 1 条：还没开的（top.opens）拖过去当场说第几天开，不装也不挪。
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
+			and int(card.get("tier",0)) == int(other.get("tier",0)):
+		put_back("合档"+str(opens.merge))
+		return
+	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
+		put_back("肚子"+str(opens.nest))
+		return
 	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly") != null):
 		if can("move") and int(other.cell) > 0:
-			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
+			var spot: Dictionary = rack.place(card,int(other.cell))
+			if spot.why != "":
+				put_back(spot.why)
+			else:
+				send(spot.action)
 		else:
-			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+			put_back("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks = rack.merge_action(card,other).dents
@@ -306,19 +326,23 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 		return held.action if dest.has("cell") or dest.has("bag") or id == "buy" else {}
 	if id in ["sell","take_out"]:
 		return {"do":id,"uid":int(card.uid)}
-	if dest.has("cell") and can("move") and rack.why_at(card,dest.cell) == "":
-		return {"do":"move","uid":int(card.uid),"cell":int(dest.cell)}
+	if dest.has("cell") and can("move"):
+		return rack.place(card,int(dest.cell)).action
 	if dest.has("bag") and int(card.cell) != 0 and can("bag"):
 		return {"do":"bag","uid":int(card.uid)}
 	if not id.begins_with("own"):
 		return {}
 	var other: Dictionary = z.card
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if (not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1))) \
+			or (not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) and int(card.get("tier",0)) == int(other.get("tier",0))):
+		return {}   # 没开的不预览挪动；放下时说第几天开
 	if can("merge") and rack.twin(card,other):
 		return rack.merge_action(card,other)
 	if can("nest") and other.get("belly") == null:
 		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 	if can("move") and int(other.cell) > 0:
-		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}
+		return rack.place(card,int(other.cell)).action
 	return {}
 
 ## 读条只占各页划出的空地。货价、按钮、两方架子的热区从不被它代替。
@@ -477,3 +501,18 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
+
+## 说明栏底下的词脚注能点：点一下打开词表，直接到那一条（14 第 8 条）。
+func hit(pos: Vector2) -> Dictionary:
+	if overlay == "" and peek != null and peek.visible:
+		for note: Dictionary in peek.note_boxes:
+			if note.rect.has_point(pos):
+				return {"id":"note_"+str(note.key),"rect":note.rect,"action":{},"why":"","card":{},"lift":false}
+	return super.hit(pos)
+
+func trigger(id: String) -> void:
+	if id.begins_with("note_"):
+		open_terms(id.trim_prefix("note_"))
+		queue_redraw()
+		return
+	super.trigger(id)

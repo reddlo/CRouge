@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3",
 	]:
 		call(t)
 	load("res://tests/run/r2_tests.gd").new().run(ok)
@@ -548,8 +548,8 @@ func t_round3() -> void:
 	var s1 := RunFlow.new_run(3, "plain", 0, {})
 	RunShelf.place_new(s1, RunShelf.new_item(s1, "gundan", 0))
 	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
-	ok(not r1["ok"] and r1["error"] == "合档明天才开", "第一天拖同名件：合档明天才开")
-	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档明天才开", "架上有同名同档就提示合档明天才开")
+	ok(not r1["ok"] and r1["error"] == "第二天开", "第一天拖同名件：第二天开")
+	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档第二天开", "架上有同名同档就提示合档第二天开")
 	# 门槛那场：剧情线拆成两段，架上有门槛出 tutorial_menkan，没有出 tutorial_menkan_plain
 	var s2 := RunFlow.new_run(3, "plain", 0, {})
 	s2["day"] = 3
@@ -740,3 +740,8 @@ func _scan_cards(v: Variant, bad: Array) -> void:
 ## 审查二「剧情接入与跨局」那几条，测试在 t_review2.gd。
 func t_review2() -> void:
 	preload("res://tests/run/t_review2.gd").new().run_all(self)
+
+
+## 第三轮试玩那几条，测试在 t_playtest3.gd。
+func t_playtest3() -> void:
+	preload("res://tests/run/t_playtest3.gd").new().run_all(self)

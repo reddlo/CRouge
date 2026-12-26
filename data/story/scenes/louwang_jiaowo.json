@@ -102,7 +102,16 @@
         "who": "漏网",
         "text": "借一晚，明早还。窝不认你。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那对窝收回来了。你那件没被它认，好。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

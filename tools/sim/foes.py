@@ -239,8 +239,46 @@ def make_day(lab, day, used, log=print):
     return out
 
 
+def _star_side(item_id, tier):
+    """这一档用的是不是★那套效果（剧情线的招按这个写）。"""
+    from heavy.lab import ctx
+    it = ctx()[1].items[item_id]
+    star = it.get("star") or {}
+    return bool(star.get("abil")) and tier >= int(star.get("tier", 3))
+
+
+def _same_lineup(a, b, keys=()):
+    """件和顺序一样、招里点名的件（key）用的是不是★那套也一样：招和话还对得上。别的件档次怎么改都不算变。"""
+    if [u["id"] for u in a] != [u["id"] for u in b]:
+        return False
+    return all(_star_side(u["id"], u["tier"]) == _star_side(v["id"], v["tier"]) for u, v in zip(a, b) if u["id"] in keys)
+
+
+def keep_words(day, rows):
+    """招（trick）和话（line）是剧情线手写的：阵容没变的照旧留着；变了的 trick 置空，记进 out/blank_tricks.json 等剧情线补。"""
+    path = FOES_DIR / f"d{day}.json"
+    if not path.exists():
+        return rows
+    old = {r["id"]: r for r in json.loads(path.read_text(encoding="utf-8"))}
+    log_path = boot.OUT / "blank_tricks.json"
+    blanks = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {}
+    for r in rows:
+        o = old.get(r["id"])
+        if o is None:
+            continue
+        r["line"] = o.get("line", r.get("line", ""))
+        if _same_lineup(o["items"], r["items"], r.get("key", [])):
+            r["trick"] = o.get("trick", r.get("trick", ""))
+        elif o.get("trick"):
+            r["trick"] = ""
+            blanks[r["id"]] = {"was": o["trick"], "items": r["items"]}
+    log_path.write_text(json.dumps(blanks, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rows
+
+
 def write_day(day, rows):
     FOES_DIR.mkdir(parents=True, exist_ok=True)
+    rows = keep_words(day, rows)
     body = "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
     (FOES_DIR / f"d{day}.json").write_text(body, encoding="utf-8", newline="\n")
 

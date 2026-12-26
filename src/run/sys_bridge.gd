@@ -43,7 +43,7 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	if ha.is_empty() or hb.is_empty() or a == b:
 		return "要两件"
 	if not unlocked(state, "merge"):
-		return "第二天才能升档"
+		return RunRules.lock_text(state, "merge")
 	for h in [ha, hb]:
 		if borrowed_why(h) != "":
 			return "只借今晚的，合不了"
@@ -72,7 +72,7 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 
 static func nest(state: Dictionary, uid: int, into: int, force: bool = false) -> String:
 	if not force and not unlocked(state, "nest"):
-		return "第三天才能套"
+		return RunRules.lock_text(state, "nest")
 	var host := RunShelf.get_item(state, into)
 	var inner := RunShelf.get_item(state, uid)
 	if host.is_empty() or inner.is_empty():
@@ -278,7 +278,7 @@ static func add_loose(state: Dictionary, ref: Dictionary) -> void:
 static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) -> String:
 	var what := "lining" if slot == "lining" else "swap"
 	if not unlocked(state, what):
-		return "第四天才能换件"
+		return RunRules.lock_text(state, what)
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
 		return "没有这件"

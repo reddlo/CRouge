@@ -11,6 +11,7 @@ static var table: Dictionary = {}
 static var distant := Rect2(1038,492,802,166)
 static var cache: Dictionary = {}
 static var plain_board: Texture2D
+const Art := preload("res://src/view/common/item_art.gd")
 var key: String
 var depth: float
 var start: float
@@ -77,14 +78,14 @@ static func texture(path: String) -> Texture2D:
 		return null
 	return ImageTexture.create_from_image(image)
 
+## 场景各层交给 ItemArt 的缓存（最多九层，丢最久没用的）。cache 仍是 {key: [天, 水, 前景]}，只记当前这一组，不再自己囤。
 func layer(index: int) -> Texture2D:
+	var tex: Texture2D = Art.scene(DIR+key+["-sky","-water",""][index]+".png")
 	if not cache.has(key):
-		if cache.size() >= 3:
-			cache.erase(cache.keys().front())
-		cache[key] = [null,null,null]
-	if cache[key][index] == null:
-		cache[key][index] = texture(DIR+key+["-sky","-water",""][index]+".png")
-	return cache[key][index]
+		cache.clear()
+		cache[key] = [null, null, null]
+	cache[key][index] = tex
+	return tex
 
 # 只截顶栏里的一小片天和远处那块板。水面和前景都不铺到操作面板下面。
 func desk(c: Control, bounds: Rect2) -> void:

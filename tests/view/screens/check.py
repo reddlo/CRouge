@@ -55,11 +55,12 @@ def main():
     print(project, flush=True)
     if "--prepare" in sys.argv:
         return
-    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", []), ("news", []), ("wordbook_check", [])]
+    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", []), ("news", []), ("wordbook_check", []), ("round3", [])]
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
         tests.append(("four_lines", []))
         tests.append(("news_real", []))
+        tests.append(("arrange_real", []))
         proof = OUT / "check-main"
         proof.mkdir(exist_ok=True)
         run(project, "main-flow", "--max-fps", "120", "--quit-after", "8000",

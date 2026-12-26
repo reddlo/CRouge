@@ -16,6 +16,8 @@ func all() -> void:
 	await meta_fail_keeps_run()
 	await second_instance()
 	await pause_resume_battle()
+	await new_battle_first_frame()
+	await no_after_page()
 	sound_glue()
 
 
@@ -60,7 +62,7 @@ func confirm_new() -> void:
 	t.ok(m.dialog.is_open(), "有局时点新的一局要问")
 	t.ok(m.state.is_empty(), "问的时候不开新局")
 	m.dialog._pick(1)
-	t.ok(not m.state.is_empty(), "选「收起它，开新的」才开")
+	t.ok(not m.state.is_empty(), "选「开始新游戏」才开")
 	var files := Array(DirAccess.get_files_at(m.store.dir))
 	t.ok(files.any(func(n: String) -> bool: return n.begins_with("abandoned-")), "旧的那局另存了")
 	await _done(m)
@@ -133,6 +135,58 @@ func pause_resume_battle() -> void:
 	t.ok(absf(float(bv.clock) - 6.0) < 0.05, "回来停在原来那一刻（%.2f）" % float(bv.clock))
 	await tree.process_frame
 	t.ok(float(bv.speed) == 4.0, "回来还是原来的倍速")
+	await _done(m)
+
+
+## 第三轮 2：点「压」以后第一帧就是这一场：不许留上一场的收场，也不许是一张空白页。
+func new_battle_first_frame() -> void:
+	var m := await _main("fight")
+	var put := func(name: String) -> void:
+		var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/%s.json" % name))
+		var s := RunFlow.new_run(5, "plain", 0, {})
+		s["phase"] = "battle"
+		s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x"}
+		m.state = s
+		m.refresh()
+	put.call("day3-1")
+	var bv: Control = m.stage.page()
+	t.ok(bv.has_method("seek_seconds") and bool(bv.ready_to_play), "第一场：换到战斗页的同一帧就装好了，不是空白页")
+	bv.seek_seconds(float(bv.replay.score.duration))  # 上一场看完了
+	put.call("day8-1")
+	var want: Array = m.stage._battle.get("run", {}).get("log", [])
+	t.ok(not want.is_empty() and bv.replay.score.events == want, "第二场：换到战斗页的同一帧装的就是这一场，不是上一场")
+	t.ok(float(bv.clock) < 0.01, "第二场：从开场画起（%.2f）" % float(bv.clock))
+	await _done(m)
+
+
+## 主人 12-26 意见：战后分析页撤掉。打完就停在战斗画面的收场，点「继续」往下走；接着打存档停在战后的也一样。
+func no_after_page() -> void:
+	var m := await _main("noafter")
+	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/day3-1.json"))
+	var s := RunFlow.new_run(5, "plain", 0, {})
+	s["phase"] = "battle"
+	s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x",
+		"sum": {"winner": 0, "reason": "数满", "ticks": 100, "words": [], "timeline": [], "turns": [], "shares": []}}
+	m.state = s
+	m.refresh()
+	var bv: Control = m.stage.page()
+	var r := RunFlow.act(m.state, {"do": "next"})
+	t.ok(r.ok and str(r.state.phase) == "result", "打完进到结果那一步")
+	m.state = r.state
+	m.refresh()
+	var page: Control = m.stage.page()
+	t.ok(page == bv, "结果那一步还是战斗画面，不换战后分析页")
+	t.ok(not m.stage._pages.has("result"), "战后分析页一次都没建")
+	t.ok(absf(float(page.clock) - float(page.replay.score.duration)) < 0.01, "停在这一场的收场")
+	# 正常打完点「继续」：结果那一步不再单独停一下，直接往下走
+	m.state = s
+	m.refresh()
+	m.on_action({"do": "next"})
+	for i: int in 120:
+		await tree.process_frame
+		if not m.busy() and str(m.state.get("phase", "")) not in ["battle", "result"]:
+			break
+	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "打完点继续，不停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
 	await _done(m)
 
 

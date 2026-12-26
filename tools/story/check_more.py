@@ -1,6 +1,7 @@
 """托付、招呼、引导、词条的检查。"""
 import json
 import os
+import re
 
 import gate
 from schema import RESIDENTS, SPEAKERS, LIMITS, QUOTA, QUEST_IDS, BARK_KINDS
@@ -24,6 +25,25 @@ def _check_deliver(q, where, rep):
         rep.errs.append(f"{where}: 交到时至少两句，要有一句旁白写收的人做了什么")
     if "{money}" not in q.get("gain", ""):
         rep.errs.append(f"{where}: 少 gain（交到时说清拿到什么）")
+
+
+NEXT_DAY = re.compile(r"第二天|那天夜里|那天早上|那晚")
+
+
+def _check_deliver_time(q, where, rep):
+    """交到那一下只说当下；隔天的事写进 later（next_morning），14-playtest3 第 16 条。"""
+    lines = list(q.get("deliver", [])) + [ln for e in q.get("to_else", []) for ln in e.get("deliver", [])]
+    for ln in lines:
+        if NEXT_DAY.search(ln.get("text", "")):
+            rep.errs.append(f"{where}.deliver: 隔天的事放进 later 第二天清早说：{ln.get('text')}")
+    for i, e in enumerate(q.get("later", [])):
+        if e.get("after") not in ("next_morning", "now", "next_step") or not e.get("say"):
+            rep.errs.append(f"{where}.later[{i}]: 交到以后的下文写 after next_morning 加 say")
+            continue
+        say = e["say"]
+        if len(gate.render(say.get("text", ""))) > LIMITS["quest_line"]:
+            rep.errs.append(f"{where}.later[{i}]: 超过 {LIMITS['quest_line']} 字")
+        gate.check_text(say.get("text", ""), say.get("who"), f"{where}.later[{i}]", rep.errs, rep.warns)
 
 
 def _check_to_else(q, where, rep):
@@ -88,6 +108,7 @@ def check_quests(story, verbs, rep, load):
                         if n == 0 or n >= 39:
                             rep.errs.append(f"{where}.{m}[{i}]: 全票只许场面 7 用")
         _check_deliver(q, where, rep)
+        _check_deliver_time(q, where, rep)
     if len(seen) < QUOTA["quests"]:
         miss = sorted(set(QUEST_IDS) - seen, key=lambda k: QUEST_IDS[k])
         rep.quota(f"托付 {len(seen)} 件，要 48 件；缺 {','.join(miss[:12])}{'…' if len(miss) > 12 else ''}")
@@ -197,6 +218,7 @@ def run_all(story, verbs, rep, load):
     check_endings_lines(os.path.dirname(os.path.dirname(story)), story, rep, load)
     check_opening(story, rep, load)
     check_terms(story, rep, load)
+    check_teach_handover(story, rep, load)
     import check_foes
     check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
 
@@ -422,6 +444,42 @@ def check_term_numbers(terms, rules, rep):
             if not any(s in v.get("text", "") for s in says):
                 want = "、".join(sorted(says)) or f"{val}（{unit}说不出）"
                 rep.errs.append(f"terms.{k}: 规则 {key}={val}，词表该写「{want}」：{v.get('text')}")
+
+
+def check_teach_handover(story, rep, load):
+    """清早教一样（teach.json）、傍晚当面收（handover.json），14-playtest3 第 9、17 条。"""
+    p = os.path.join(story, "teach.json")
+    for k, v in ((load(p, rep) or {}).get("topics", {}) if os.path.exists(p) else {}).items():
+        w = f"teach.{k}"
+        if v.get("who") not in SPEAKERS:
+            rep.errs.append(f"{w}: 说话的人不认得：{v.get('who')}")
+        lim = LIMITS["line_yidui"] if v.get("who") == "一堆" else LIMITS["line"]
+        if len(gate.render(v.get("text", ""))) > lim:
+            rep.errs.append(f"{w}: 超过 {lim} 字")
+        for key in ("text", "try"):
+            gate.check_text(v.get(key, ""), v.get("who") if key == "text" else None, f"{w}.{key}", rep.errs, rep.warns)
+        if not v.get("pic") or not v.get("try"):
+            rep.errs.append(f"{w}: 要有小图说明 pic 和马上能试的 try")
+    p = os.path.join(story, "handover.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/handover.json 还没有")
+        return
+    people = (load(p, rep) or {}).get("people", {})
+    for who in RESIDENTS:
+        ln = people.get(who)
+        if not ln:
+            rep.errs.append(f"handover: 少了{who}")
+            continue
+        if ln.get("who") not in SPEAKERS or SPEAKER_OWNER_OF(ln.get("who")) != who:
+            rep.errs.append(f"handover.{who}: 说话的要是它自己：{ln.get('who')}")
+        if len(gate.render(ln.get("text", ""))) > 24:
+            rep.errs.append(f"handover.{who}: 超过 24 字")
+        gate.check_text(ln.get("text", ""), ln.get("who"), f"handover.{who}", rep.errs, rep.warns)
+
+
+def SPEAKER_OWNER_OF(who):
+    from schema import SPEAKER_OWNER
+    return SPEAKER_OWNER.get(who, who)
 
 
 def check_terms(story, rep, load):

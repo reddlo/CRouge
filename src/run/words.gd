@@ -67,6 +67,8 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		var hist: Array = s["history"]
 		if hist.is_empty() or (int(hist[-1]["winner"]) == 0) != (str(w["last_night"]) == "win"):
 			return ""
+	if w.has("open") and not RunRules.unlocked(s, str(w["open"])):
+		return ""  # 没开的东西居民不提（14 第三节）
 	if w.has("sky") and not sky_ok(s, str(w["sky"])):
 		return ""
 	if w.has("day"):
@@ -236,6 +238,13 @@ static func money_note(s: Dictionary) -> String:
 	var m := mini(int(s["money"]), int(r.get("money_max", 20)))
 	var w := m * int(r.get("money_w", 4))
 	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+
+
+## 钱超过能压板的封顶时写明：「44 块只算 20 块」；没超是空串（14 第四节）。
+static func money_cap_note(s: Dictionary) -> String:
+	var cap := int(RunData.rules().get("money_max", 20))
+	var m := int(s.get("money", 0))
+	return "%d 块只算 %d 块" % [m, cap] if m > cap else ""
 
 
 ## 功能系统数据里的说明带 {n} {pct} 这类空：能算的算出来，算不出的写「一些」（11 第 1 节）。
