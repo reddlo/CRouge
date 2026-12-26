@@ -25,7 +25,8 @@ static func apply(prefs: Dictionary, lock_window: bool, only: String = "") -> vo
 ## 给界面的那一份：界面只读 large、motion、patterns、dialogue 和四条音量。
 static func for_view(prefs: Dictionary) -> Dictionary:
 	return {"large": bool(prefs.get("large", false)), "motion": int(prefs.get("motion", 2)),
-		"patterns": bool(prefs.get("patterns", false)), "dialogue": int(prefs.get("dialogue", 1))}
+		"patterns": bool(prefs.get("patterns", false)), "dialogue": int(prefs.get("dialogue", 1)),
+		"auto_fast": bool(prefs.get("auto_fast", true))}
 
 
 

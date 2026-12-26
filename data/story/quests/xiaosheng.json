@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "垫子看完那张纸，压在背上那道凹里，没再拿出来。"
+    },
+    {
       "who": "垫子",
       "text": "看完了。没数。"
+    },
+    {
+      "who": null,
+      "text": "那天早上它报数，比平时晚了一会儿。"
     }
   ],
   "expire": [
@@ -41,5 +49,7 @@
     "dangshe"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 27 件（id xiaoshengyiju）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 27 件（id xiaoshengyiju）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“小声”：对面挑最快、最满、最靠外的，都轮不到它。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

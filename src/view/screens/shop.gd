@@ -57,13 +57,16 @@ func paint() -> void:
 	var pitch: float = 1566.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
 		goods(i,body.goods[i],Rect2(301+i*pitch,102,pitch-12,201))
-	if not body.goods.is_empty():
-		detail(body.goods[selected].card,Rect2(41,316,1398,370))
 	actions()
 	if held.is_empty() and not guiding():
 		words(Rect2(53,688,1166,70),str(body.line),29,PLUM,false,0,2)
 		money_hint(Rect2(1237,697,638,57))
 	paint_shelf()
+
+func default_reading() -> Dictionary:
+	if overlay == "" and not body.goods.is_empty():
+		return body.goods[selected].card
+	return super.default_reading()
 
 func buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
@@ -116,7 +119,7 @@ func actions() -> void:
 		buyable = reason == ""
 		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
 	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"
-	button("reroll",Rect2(1471,435,404,83),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
+	button("reroll",Rect2(1471,431,404,79),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
 		services.append("散件")
@@ -127,8 +130,8 @@ func actions() -> void:
 	if not service("unflaw").is_empty():
 		services.append("卸毛病")
 	if not services.is_empty():
-		button("service",Rect2(1471,534,404,76)," · ".join(services),{},false,"",27)
-		button("leave",Rect2(1471,628,404,75),"走了",{"do":"leave"},not buyable)
+		button("service",Rect2(1471,520,404,74)," · ".join(services),{},false,"",27)
+		button("leave",Rect2(1471,604,404,73),"走了",{"do":"leave"},not buyable)
 	else:
 		button("leave",Rect2(1471,549,404,129),"走了",{"do":"leave"},not buyable)
 

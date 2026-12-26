@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "撑着把布垫在坐处，坐上去，挪了挪，又挪了挪，坐得比从前还平。"
+    },
+    {
       "who": "撑着",
-      "text": "她的布？我垫上了。垫在坐处，正好。她回来就还她。"
+      "text": "她的布？垫上了，正好。她回来就还她。……她回来吗？"
     }
   ],
   "expire": [
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“隔着”：外侧那件和它互不相干；它接满快一成五。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

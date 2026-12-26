@@ -2,6 +2,9 @@ class_name RunResult
 ## 战后：三四句话、压力差曲线、每件物品响了几次落了多少。句子都是真算出来的：「没有它」就是拿掉它重压一遍。
 
 
+static var _last_without: Dictionary = {}
+
+
 static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> Dictionary:
 	var log: Array = res.get("log", [])
 	var shares := _shares(s, me, log, 0)
@@ -9,7 +12,10 @@ static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dict
 	var sum := {"winner": int(res["winner"]), "reason": str(res.get("reason", "")), "ticks": int(res.get("ticks", 0)),
 		"pressure": res.get("pressure", [0, 0]), "timeline": _timeline(log), "shares": shares}
 	sum["turns"] = turns(log)
+	_last_without = {}
 	sum["words"] = _words(s, me, foe, opts, sum, foe_shares)
+	# 「拿掉它」那一句的前后输赢和拍数（13 第 19 条，战斗线自己组句用）
+	sum["without"] = _last_without.duplicate()
 	return sum
 
 
@@ -96,7 +102,9 @@ static func _words(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Diction
 	if not top.is_empty():
 		var me2 := me.duplicate()
 		me2["_ticks"] = int(sum["ticks"])
-		out.append(_without(me2, foe, opts, top, w))
+		var line := _without(me2, foe, opts, top, w)
+		if line != "":
+			out.append(line)
 	if w == 1:
 		var p: Array = sum.get("pressure", [0, 0])
 		out.append("差在压力上：收场时你 %d，对面 %d。可以改一处再压一次，不算数。" % [int(p[0]), int(p[1])])
@@ -124,10 +132,17 @@ static func _without(me: Dictionary, foe: Dictionary, opts: Dictionary, top: Dic
 	var r2 := RunBattle.run(me2, foe, o2)
 	var w2 := int(r2["winner"])
 	var t2 := _secs(int(r2.get("ticks", 0)))
+	_last_without = {"name": str(top["name"]), "cell": int(top["cell"]), "winner_before": w, "ticks_before": int(me.get("_ticks", 0)),
+		"winner_after": w2, "ticks_after": int(r2.get("ticks", 0))}
 	if w == 0 and w2 != 0:
 		return "没有%s，你会在第 %s 秒输。" % [top["name"], t2]
 	if w == 0:
-		return "没有%s也赢，第 %s 秒。" % [top["name"], t2]
+		var dt := int(r2.get("ticks", 0)) - int(me.get("_ticks", 0))
+		if dt == 0:
+			return ""  # 没差别就不提（13 第 19 条）
+		if dt < 0:
+			return "拿掉%s，反而早 %s 秒赢。" % [top["name"], _secs(-dt)]
+		return "没有%s，要晚 %s 秒才赢。" % [top["name"], _secs(dt)]
 	if w2 == 1 and int(r2.get("ticks", 0)) < int(me.get("_ticks", 9999)):
 		return "%s落了 %d；没有它，第 %s 秒就输。" % [top["name"], int(top["n"]), t2]
 	return "%s落了 %d。" % [top["name"], int(top["n"])]

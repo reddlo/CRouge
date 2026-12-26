@@ -150,7 +150,7 @@ class FakeBattle extends Control:
 	var clock := 3.0
 
 
-## 声音 0、1、4、7：暂停冻住不收场；逐步不算跳转；结局收场不重放；战后页淡出音乐。
+## 声音 0、4、7：暂停冻住不收场；结局收场不重放；战后页淡出音乐。（逐步那条归声音线）
 func sound_glue() -> void:
 	var S: Script = load("res://src/shell/sound.gd")
 	var snd: Node = S.new()
@@ -159,9 +159,6 @@ func sound_glue() -> void:
 	snd._battle = FakeBattle.new()
 	snd.on_view({"phase": "pause", "body": {}}, null)
 	t.ok(fake.calls.has(["paused", true]) and not fake.calls.has(["end_battle"]), "战斗中开暂停单：冻住，不收场")
-	snd._last_clock = 0.0
-	snd._send({"k": "落", "i": 0})
-	t.ok(float(snd._last_clock) == 3.0, "逐步送日志时同步时钟，不会被当成跳转")
 	snd._battle.free()
 	snd._battle = null
 	fake.calls.clear()

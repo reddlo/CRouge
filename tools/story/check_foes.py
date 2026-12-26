@@ -54,6 +54,15 @@ def _lineup(f):
     return out
 
 
+IDIOM = {"半桶水", "吹牛皮", "救命稻草", "落井石", "拖油瓶", "香蕉皮", "撑腰棍", "挡箭牌", "顶梁柱",
+         "铁公鸡", "软柿子", "压箱底", "滚蛋", "冷板凳", "墙头草", "心头石", "闷葫芦", "竹篮打水"}
+
+
+def _tricky(name):
+    """容易读错的物品名：带你我它的、四个字以上的、像俗话的。"""
+    return any(c in name for c in "的你我它") or len(name) >= 4 or name in IDIOM
+
+
 def _check_trick(f, where, names, rep):
     t = f.get("trick")
     if t is None:
@@ -69,6 +78,9 @@ def _check_trick(f, where, names, rep):
             rep.errs.append(f"{where}.trick: 提到的“{n}”不在这套阵容里")
     if not named:
         rep.errs.append(f"{where}.trick: 没点名阵容里的哪一件：{t}")
+    for n in named:
+        if _tricky(n) and f"「{n}」" not in t:
+            rep.errs.append(f"{where}.trick: “{n}”容易读错，要加「」")
     gate.check_text(t, None, where + ".trick", rep.errs, rep.warns)
 
 

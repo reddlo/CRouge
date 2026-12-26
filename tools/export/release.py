@@ -32,6 +32,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")  # 子进程（renamed.py 等）的输出按 utf-8 读
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")  # 输出被重定向到文件时不按 GBK 炸
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools/capture"))

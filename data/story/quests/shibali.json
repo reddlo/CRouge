@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "十八粒一出口袋，就往隔代断掉的那三级上爬，坐得满满的。"
+    },
+    {
       "who": "隔代",
-      "text": "三级台阶，坐满了。热闹。／这句是老的说的。"
+      "text": "三级台阶，坐满了。热闹。"
+    },
+    {
+      "who": "小的",
+      "text": "不是老二老三老四。"
     }
   ],
   "expire": [
@@ -48,5 +56,7 @@
     "duoyili"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带小”：每响一次，旁边多落一小块，落在往里一段。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

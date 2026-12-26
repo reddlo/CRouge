@@ -4,7 +4,7 @@
   "name": "一句“照旧”",
   "from": "封口",
   "to": "过堂",
-  "days": 1,
+  "days": 2,
   "dent": "盖",
   "switch": [],
   "accept": [
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "过堂把那句从高的那头吞进去，拐弯那儿咯噔一声，低的那头掉出来半截旧话。"
+    },
+    {
       "who": "过堂",
-      "text": "封口让我说：‘照旧。’新话进来，老的那半句……掉下去了。"
+      "text": "封口让我说：‘照旧。’……拐弯那儿不响了。"
     }
   ],
   "expire": [
@@ -41,5 +45,7 @@
     "banjuhua"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 34 件（id zhaojiu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 34 件（id zhaojiu）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“滑”：口沿磨滑了，糊不上。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

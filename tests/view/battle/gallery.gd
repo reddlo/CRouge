@@ -61,7 +61,8 @@ func crowded(catalog: Dictionary) -> void:
 	_labels.clear()
 	var ids := ["gundan","menhulu","poluo","fushuipiao","gupai","shaoganhu","luojingshi","yulou","maoqiu"]
 	for i: int in ids.size():
-		var data: Dictionary = catalog[ids[i]]
+		var data: Dictionary = catalog[ids[i]].duplicate()
+		data.tier = i%4
 		var flaw: Variant = _flaws[i] if i%3 != 1 else null
 		var ds := _dents.slice(i,i+1+i%3)
 		var x := 160+i*120
@@ -72,7 +73,8 @@ func crowded(catalog: Dictionary) -> void:
 		if i==5:
 			item.set_pose(1.0,0.15)
 	for i: int in 5:
-		var data: Dictionary = catalog[ids[8-i]]
+		var data: Dictionary = catalog[ids[8-i]].duplicate()
+		data.tier = (i+2)%4
 		var ds := _dents.slice(18+i,21+i)
 		_piece(data,Vector2(1288+i*104,53),Vector2(90,158),ds,_flaws[i+9])
 		_piece(data,Vector2(1288+i*104,325),Vector2(90,79),ds,_flaws[i+9])

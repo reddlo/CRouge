@@ -19,13 +19,13 @@ func paint() -> void:
 	notice(foe,warnings)
 	if warnings.is_empty():
 		words(Rect2(1298,337,536,211),"指向对面的物品，\n看看它怎么响。",32,PLUM,false,1,2)
-	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(80,298,1138,231))
-	planks(92,536,foe.get("planks",[]),"对面",PLUM)
-	planks(92,645,body.get("planks",[]),"我的",GREEN)
+	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(80,298,1138,231 if held.is_empty() else 202))
+	planks(92,536 if held.is_empty() else 511,foe.get("planks",[]),"对面",PLUM)
+	planks(92,645 if held.is_empty() else 601,body.get("planks",[]),"我的",GREEN)
 	for i: int in warnings.size():
 		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
 		words(Rect2(1339,328+81*i,535,77),warnings[i],30,INK,false,0,2)
-	button("fight",Rect2(1280,597,583,132),"压",{"do":"fight"},true,"",72)
+	button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
 
 func eighth_night() -> void:
@@ -43,13 +43,14 @@ func eighth_night() -> void:
 		slab(Rect2(727,191,1145,87),PLUM,-3)
 		words(Rect2(756,192,1085,80),tactic(trick,1085),32,PAPER,false,0,2)
 	words(Rect2(741,282,1105,64),foe.line,29,INK,false,0,2)
-	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(738,350,1120,199))
-	planks(745,562,foe.get("planks",[]),"对面",PLUM)
-	planks(745,654,body.get("planks",[]),"我的",GREEN)
+	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(738,350,1120,199 if held.is_empty() else 153))
+	planks(745,562 if held.is_empty() else 514,foe.get("planks",[]),"对面",PLUM)
+	planks(745,654 if held.is_empty() else 604,body.get("planks",[]),"我的",GREEN)
 	for i: int in body.warn.size():
 		slab(Rect2(29,511+51*i,26,24),PLUM,4)
 		words(Rect2(70,498+51*i,625,49),body.warn[i],27,INK)
-	button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
+	if held.is_empty():
+		button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
 	paint_shelf()
 
 func notice(foe: Dictionary, warnings: Array) -> void:

@@ -159,7 +159,7 @@ func draw_swallow(angle: float) -> void:
 	var t: float = smoothstep(0.0,0.58,progress)
 	var p: Vector2 = Vector2(488+157*(selected-offset),146).lerp(Vector2(73,-107),t)
 	var rect := Rect2(Vector2(480,745)+p.rotated(angle)-Vector2(87,71),Vector2(174,142))
-	var image: Control = common.place(cards[selected],rect,false,2)
+	var image: Control = common.place(cards[selected],rect,2)
 	if image != null:
 		image.rotation = angle
 	else:

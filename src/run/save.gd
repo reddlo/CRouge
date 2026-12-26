@@ -15,7 +15,7 @@ static func meta_path(dir: String) -> String:
 
 
 ## 测试用：模拟写盘失败（"store" 写不进、"reread" 写进去了但读回来不对）。正式运行时永远是空串。
-static var test_fault: String = ""
+static var test_fault: String = ""  # "store"、"reread"、"rename"
 
 
 ## 写一个 JSON 文件。返回空串是成功，否则是一句说明。
@@ -71,9 +71,11 @@ static func read_json(path: String) -> Dictionary:
 		return main
 	var why: String = main.error
 	if FileAccess.file_exists(path):
-		var keep := _backup(path, "broken")
-		DirAccess.remove_absolute(path)
-		why = "存档 %s %s，已另存为 %s" % [path, main.error, keep]
+		var moved := _move_aside(path, str(main.get("tag", "broken")))
+		if moved == "":
+			# 挪不动（磁盘满、被占着）：原档原地留着，不删，也不往下退，免得之后存盘把它盖掉
+			return {"ok": false, "data": {}, "error": "存档 %s %s，想另存一份没成，原档原地留着没动" % [path, why], "note": ""}
+		why = "存档 %s %s，已挪到 %s" % [path, why, moved]
 	for alt: String in [path + ".tmp", path + ".bak"]:
 		var r := _parse(alt)
 		if r.ok and not (r.data as Dictionary).is_empty():
@@ -81,35 +83,36 @@ static func read_json(path: String) -> Dictionary:
 			if why != "":
 				r["note"] += "。" + why
 			return r
-	if not FileAccess.file_exists(path) and why == "":
+	if why == "":
 		return {"ok": true, "data": {}, "error": "", "note": ""}
 	return {"ok": false, "data": {}, "error": why, "note": ""}
 
 
-## 读一个文件本身：不存在算「没有」（ok=false、error 为空）。
+## 读一个文件本身：不存在算「没有」（ok=false、error 为空）。坏了的回 tag，由 read_json 统一挪走一次。
 static func _parse(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {"ok": false, "data": {}, "error": "", "note": ""}
 	var j := JSON.new()
 	if j.parse(FileAccess.get_file_as_string(path)) != OK:
-		return {"ok": false, "data": {}, "error": "坏了（第 %d 行：%s）" % [j.get_error_line(), j.get_error_message()], "note": ""}
+		return {"ok": false, "data": {}, "error": "坏了（第 %d 行：%s）" % [j.get_error_line(), j.get_error_message()], "note": "", "tag": "broken"}
 	var data: Variant = RunData._ints(j.data)
 	if not data is Dictionary:
-		return {"ok": false, "data": {}, "error": "不是一个对象", "note": ""}
+		return {"ok": false, "data": {}, "error": "不是一个对象", "note": "", "tag": "broken"}
 	var v := int(data.get("v", 0))
 	if v != V:
-		var keep2 := _backup(path, "v%d" % v)
-		return {"ok": false, "data": {}, "error": "是第 %d 版，这个游戏只认第 %d 版；原文件已另存为 %s，没删" % [v, V, keep2], "note": ""}
+		return {"ok": false, "data": {}, "error": "是第 %d 版，这个游戏只认第 %d 版，原文件没删" % [v, V], "note": "", "tag": "v%d" % v}
 	return {"ok": true, "data": data, "error": "", "note": ""}
 
 
-static func _backup(path: String, tag: String) -> String:
+## 把认不得的存档改名挪开（不复制再删：磁盘满时复制会失败，原档就没了）。回挪到哪儿；挪不动回空串。
+static func _move_aside(path: String, tag: String) -> String:
 	var keep := "%s.%s.keep" % [path, tag]
 	var n := 1
 	while FileAccess.file_exists(keep):
 		n += 1
 		keep = "%s.%s.%d.keep" % [path, tag, n]
-	DirAccess.copy_absolute(path, keep)
+	if test_fault == "rename" or DirAccess.rename_absolute(path, keep) != OK:
+		return ""
 	return keep
 
 
