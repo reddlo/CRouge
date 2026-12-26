@@ -111,6 +111,8 @@ func journey() -> void:
 	await route("end-high",["next"],{"do":"next"})
 
 func organize() -> void:
+	await route("guide",["skip_guide"],{"do":"skip_guide"})
+	await route("guide",["own5","cell2"],{"do":"move","uid":5,"cell":2})
 	await route("map",["own1","cell7"],{"do":"move","uid":1,"cell":7})
 	await route("map",["own4","cell6"],{"do":"move","uid":4,"cell":6})
 	await route("map",["own3","cell7","put_back"],{})

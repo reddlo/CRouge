@@ -12,6 +12,9 @@ func reset_page() -> void:
 			cursor = i
 			break
 
+func guiding() -> bool:
+	return super.guiding() and (guide.get("point","") != "choices.marks" or spoken >= body.lines.size())
+
 func hover(z: Dictionary) -> void:
 	if z.get("id","").begins_with("answer") and z.why == "":
 		cursor = int(z.id.trim_prefix("answer"))

@@ -21,6 +21,8 @@ var pulse: float = 0
 var turn: float = 0
 var keyboard: bool = false
 var _notice: float = 0
+var guide: Dictionary = {}
+var plate := preload("res://src/view/screens/guide_plate.gd").new()
 var _first: bool = true
 var _accent: String = ""
 var _choices: Array[String] = []
@@ -28,6 +30,7 @@ var _choices: Array[String] = []
 func _ready() -> void:
 	fonts()
 	common.setup(self)
+	add_child(plate)
 	resized.connect(queue_redraw)
 	set_process(false)
 
@@ -39,11 +42,17 @@ func show_view(data: Dictionary) -> void:
 	body = data.get("body",{})
 	top = data.get("top",{})
 	allowed = data.get("can",[])
+	var hint: Variant = data.get("guide",body.get("guide"))
+	guide = hint if hint is Dictionary else {}
+	if str(guide.get("text","")).length() > 12:
+		push_error("%s: 引导超出十二字 %s" % [scene_file_path,guide.text])
+		guide = {}
 	var settings: Dictionary = data.get("settings",{})
 	large = settings.get("large",data.get("large",large))
 	motion = int(settings.get("motion",motion))
 	held = {}
 	pressed = {}
+	dragged = false
 	overlay = ""
 	message = ""
 	focus_id = ""
@@ -79,6 +88,7 @@ func can(action: String) -> bool:
 func send(action: Dictionary) -> void:
 	held = {}
 	pressed = {}
+	dragged = false
 	overlay = ""
 	queue_redraw()
 	acted.emit(action)
@@ -104,6 +114,10 @@ func _draw() -> void:
 		paint_overlay()
 	layer = 2
 	paint_front()
+	if guiding():
+		draw_guide()
+	else:
+		plate.hide()
 	if message != "" and held.is_empty():
 		slab(Rect2(364,652,1192,100),INK,-5)
 		words(Rect2(390,655,1140,90),message,32,PAPER,true,1,2)
@@ -113,6 +127,56 @@ func _draw() -> void:
 		draw_rect(Rect2(-margin.x,-margin.y-230,size.x,maxf(0,h-220)),INK)
 	common.finish()
 	draw_set_transform(Vector2.ZERO)
+
+func guiding() -> bool:
+	return overlay == "" and held.is_empty() and not guide.is_empty()
+
+func guided_zone() -> String:
+	if guide.has("uid"):
+		return "own%d" % guide.uid
+	if guide.has("cell"):
+		return "cell%d" % guide.cell
+	var point: String = guide.get("point","")
+	match point:
+		"top","foe":
+			return "tonight"
+		"options","choices.marks":
+			if view.phase == "map":
+				for i: int in body.options.size():
+					if body.options[i].kind == "摊子":
+						return "path%d" % i
+			for id: String in _choices:
+				if zone(id).get("why","") == "":
+					return id
+		"quests":
+			return "next"
+	for z: Dictionary in zones:
+		var id: String = z.id
+		if point == "goods" and id.begins_with("good") and z.why == "":
+			return id
+		if point == "shelf.empty" and id.begins_with("cell"):
+			return id
+		if not id.begins_with("own"):
+			continue
+		if point == "shelf.twin" and z.card.get("twin",false):
+			return id
+		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
+			return id
+		if point == "shelf.item:"+str(z.card.id):
+			return id
+	return guide.get("target","")
+
+func draw_guide() -> void:
+	var id: String = guided_zone()
+	var z: Dictionary = zone(id)
+	var r: Rect2 = z.get("rect",Rect2(558,776,36,28))
+	if id.begins_with("path"):
+		r = Rect2(r.position.x,449,r.size.x,43)
+	elif guide.get("point","") == "quests":
+		r = Rect2(994,571,590,32)
+	var skip: Rect2 = plate.attach(r,guide.text,margin,large)
+	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
+	_accent = id if not z.is_empty() else main_id
 
 func _reset_zones() -> void:
 	zones.clear()
@@ -155,7 +219,7 @@ func target(id: String, rect: Rect2, action: Dictionary = {}, why: String = "",
 
 func primary(id: String) -> bool:
 	main_id = id
-	if (overlay != "" and layer == 0) or not held.is_empty():
+	if (overlay != "" and layer == 0) or not held.is_empty() or guiding():
 		return false
 	_accent = id
 	return true
@@ -192,6 +256,7 @@ func open_panel(id: String) -> void:
 func back() -> void:
 	if not held.is_empty() or not pressed.is_empty():
 		pressed = {}
+		dragged = false
 		held = {}
 		queue_redraw()
 	elif overlay != "":
@@ -253,6 +318,8 @@ func point_at(pos: Vector2) -> void:
 	var z: Dictionary = hit(pointer)
 	var id: String = z.get("id","")
 	if id != focus_id:
+		if not held.is_empty():
+			message = ""
 		focus_id = id
 		hover(z)
 		mouse_default_cursor_shape = CURSOR_POINTING_HAND if id != "" else CURSOR_ARROW
@@ -265,7 +332,7 @@ func click(down: bool) -> void:
 		origin = pointer
 		dragged = false
 		pressed = hit(pointer)
-		if not held.is_empty():
+		if not held.is_empty() and not pressed.is_empty():
 			pressed = pressed.duplicate()
 			pressed["lift"] = false
 		elif pressed.get("why","") != "":
@@ -275,7 +342,7 @@ func click(down: bool) -> void:
 	var start: Dictionary = pressed
 	pressed = {}
 	var z: Dictionary = hit(pointer)
-	if dragged:
+	if dragged and not held.is_empty():
 		dragged = false
 		drop(z)
 	elif not start.is_empty() and start.id == z.get("id",""):
