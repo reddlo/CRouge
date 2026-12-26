@@ -216,8 +216,10 @@ func _read(card: Detail) -> void:
 		assert(not rect.intersects(card._info_rect()))
 		card._hover_at(rect.get_center())
 		assert(card._slot == i and card._explain.is_empty())
-	card._hover_at(card._info_rect().get_center())
-	assert(card._slot == -1 and card._explain=="★")
+	# 主人 12-27：「N 级解锁」不再只是个标签，内容写在卡上最后一行
+	var star: Variant = card.card.get("star")
+	if star is Dictionary and not bool(star.get("on",false)) and str(star.get("text","")) != "":
+		assert(card._star_row.contains("解锁：") and card._star_row.contains(str(star.text).left(4)))
 	card._hover_at(card.figure.get_rect().get_center())
 	assert(card._explain=="风味")
 	card._hover_at(Vector2.ZERO)

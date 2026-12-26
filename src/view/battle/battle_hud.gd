@@ -164,6 +164,14 @@ static func said_plain(f: Frame, e: Dictionary, said: String) -> String:
 	var re := RegEx.create_from_string("(一个|一团|一块|一堆)重 ?(\\d+) ?的")
 	return re.sub(said,"$1 $2 重的",true)
 
+## 物品身上的进度按快进秒数说（不说水、杯）：那件物品每拍攒多少，折成秒。
+static func secs(f: Frame, ref: Variant, drops: int) -> String:
+	var w: Dictionary = f.game.state.water.get(str(ref),{})
+	var per_tick := float(int(w.get("rate",0))*int(f.game.cards.get(str(ref),{}).get("cells",1)))
+	if per_tick <= 0:
+		return ""
+	return "%s 秒" % ("%.1f" % (drops/per_tick/10.0)).trim_suffix(".0")
+
 static func action(f: Frame, e: Dictionary) -> String:
 	# 15：先用引擎的说法（LogRead.say），它不说的再用界面自己的。
 	if e.has("i") and int(e.i) < f.score.events.size():
@@ -202,12 +210,12 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"钉": return "%s 固定了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]
 		"灌","溢":
-			if not n: return "%s 满了，水没装进去" % obj
-			return "%s %s给%s %s" % [src,e.k,obj,f.game.cups(n)]
-		"抽": return "%s 从%s抽走 %s" % [src,obj,f.game.cups(n)]
-		"\u767d\u6d41": return "%s 快进过头，白白浪费了 %s" % [src,f.game.cups(n)]   # 日志事件键
-		"口": return "%s 把%s的口%s了 %.1f 秒" % [src,obj,way,n*0.1]
-		"揭": return "%s 的%s揭开了" % [obj,x.was]
+			if not n: return "%s 快进过头，这次没用上" % obj
+			return "%s 让%s快进 %s" % [src,obj,secs(f,e.o,n)]
+		"抽": return "%s 让%s倒退 %s" % [src,obj,secs(f,e.o,n)]
+		"\u767d\u6d41": return "%s 快进过头，白白浪费 %s" % [src,secs(f,e.s,n)]   # 日志事件键
+		"口": return "%s 让%s%s %.1f 秒" % [src,obj,{"盖":"封住","糊":"减速","敞":"加速"}.get(way,way),n*0.1]
+		"揭": return "%s 不再%s" % [obj,{"盖":"封住","糊":"减速","敞":"加速"}.get(str(x.was),str(x.was))]
 		"加": return _change(f,e,src,obj)
 		"攒": return _stash(f,e,src,obj)
 		"吞","倒": return "%s %s了 %d" % [src,e.k,n]
@@ -244,7 +252,7 @@ static func change_text(x: Dictionary, n: int) -> String:
 	match x.how:
 		"按住": return ("%.1f" % (n*0.1)).trim_suffix(".0")+" 秒"
 		"百分比": return "重量 %+d%%" % n
-		"加快": return "接水 %+d%%" % n
+		"加快": return ("触发快了 %d%%" if n >= 0 else "触发慢了 %d%%") % absi(n)
 		"滚的计时": return "圆球马上滚" if n else "圆球暂时不滚"
 		"加深":
 			if x.has_all(["need0","need1"]):
