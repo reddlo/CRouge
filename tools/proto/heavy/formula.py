@@ -6,7 +6,7 @@
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .rules import PRICES, RULES, load_json, shape_id
+from .rules import DATA, PRICES, RULES, load_json, shape_id
 
 # 动作默认按哪一项单价算。落块看形状，推看方向，在 price_key 里单独判断。
 WEIGHT_KEYS = {
@@ -148,9 +148,17 @@ class Catalog:
 def load_items(*names):
     """读 data/ 下的物品文件，默认是样品加白板件。"""
     items = []
-    for name in names or ("items.json", "blanks.json"):
+    names = names or (*sorted(f"items/{p.name}" for p in (DATA / "items").glob("*.json")), "blanks.json")
+    for name in names:
         items += load_json(name)
-    return items
+    return apply_tune(items)
+
+
+def apply_tune(items):
+    """校准系数单独放在 data/tune.json，盖过物品文件里的 tune；物品文件只归写物品的人改。"""
+    path = DATA / "tune.json"
+    over = load_json("tune.json") if path.exists() else {}
+    return [{**it, "tune": over[it["id"]]} if it["id"] in over else it for it in items]
 
 
 def load_catalog(prices=PRICES, rules=RULES, items=None):

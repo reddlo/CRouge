@@ -1,0 +1,6 @@
+[
+{"id":"tiegongji","name":"铁公鸡","cells":2,"secs":5,"tags":"方","fam":"攒","main":"钱日","text":"接满：落方，每块没花的钱再加一点（至多算 20 块）","tune":127,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":58,"k_share":4,"per":"money","per_max":20}]}],"star":{"tier":1,"text":"每天头一次重看免费（白天的事）","tune":100}},
+{"id":"cunqianguan","name":"存钱罐","cells":1,"secs":6,"tags":"方盖","fam":"攒","main":"钱日","text":"每晚多攒一块钱。对面数到第二声：摔碎，按没花的钱落方（每场一次）。平时接满：落方","tune":82,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":70}]},{"on":"call_opp","nth":2,"max":1,"do":[{"a":"fall","shape":"方","share":60,"k_share":25,"per":"money","per_max":20}]}]},
+{"id":"jiuzhangben","name":"旧账本","cells":2,"secs":7,"tags":"方","fam":"攒","main":"钱日","text":"接满：落方，今天每花一块钱再加一点","tune":94,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":70,"k_share":3,"per":"spent","per_max":16}]}]},
+{"id":"migang","name":"米缸","cells":3,"secs":9,"tags":"方盖","fam":"攒","main":"钱日","text":"接满：落方，每块没花的钱再加一点。第二天清早多得一块钱","tune":136,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":58,"k_share":4,"per":"money","per_max":20}]}],"star":{"tier":2,"text":"己方低着时，盖住自己正对面那件","tune":88,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":58,"k_share":4,"per":"money","per_max":20}]},{"on":"low","do":[{"a":"lid","who":"front","v":20}]}]}}
+]

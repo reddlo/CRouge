@@ -3,7 +3,10 @@ import json
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parents[3]
+DATA = ROOT / "data"                   # 和 GDScript 引擎读同一份
+FIXTURES = ROOT / "tests" / "fixtures"
+PROTO = Path(__file__).resolve().parent.parent
 
 SQ, RD, SF, GS = 0, 1, 2, 3            # 方 圆 软 气
 SHAPE_NAMES = ("方", "圆", "软", "气")
@@ -57,8 +60,8 @@ class Rules:
         return replace(self, **changes)
 
 
-def load_json(name):
-    path = DATA / name
+def load_json(name, base=DATA):
+    path = base / name
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as err:

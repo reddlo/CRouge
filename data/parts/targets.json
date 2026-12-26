@@ -1,0 +1,5 @@
+{
+"items":{"self":"自己","out":"外侧邻居","in":"里侧邻居","sides":"两侧邻居","outs":"外侧全部","outs3":"外侧三件","ins":"里侧全部","fullest":"己方最满的","slowest":"己方最慢的","front":"正对面那件","opp_fast1":"对面最快的","opp_fast2":"对面最快的两件","opp_fast3":"对面最快的三件","opp_full":"对面最满的","opp_outer":"对面最靠外的"},
+"piles":{"_说明":"块堆用 {side: own|opp, seg: here|near|mid|tip|away|any, shape: any|方|圆|软, pick: heavy|light} 描述；'ev' 指引起这件事的那一堆。说法：〈己方|对面〉〈这一段|近段|中段|梢段|中段或梢段|〉最〈重|轻〉一堆〈方|圆|软〉"},
+"land":{"here":"正下方","near":"近段","mid":"中段","tip":"梢段","spread":"三段各一份","heavy":"最重一堆那一段"}
+}

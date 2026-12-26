@@ -1,0 +1,6 @@
+[
+{"id":"tuoyouping","name":"拖油瓶","cells":1,"secs":4,"tags":"方","fam":"捎","main":"钱日","text":"接满：落方，肚里的托付每捎过一晚再加一点","tune":89,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":70,"k_share":11,"per":"nights","per_max":5}]}]},
+{"id":"yancaitan","name":"腌菜坛","cells":2,"secs":9,"tags":"软盖","fam":"捎","main":"钱日","text":"接满：落软，每放过一晚更重一点","tune":84,"abil":[{"on":"full","do":[{"a":"fall","shape":"软","share":70,"k_share":10,"per":"nights","per_max":6}]}]},
+{"id":"qiantiao","name":"欠条夹","cells":1,"secs":5,"tags":"方","fam":"捎","main":"钱日","text":"接满：落方，每高过一晚再加一截","tune":97,"abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":82,"k_share":20,"per":"losses","per_max":2}]}]},
+{"id":"huililan","name":"回礼篮","cells":2,"secs":6,"tags":"软","fam":"捎","main":"钱日","text":"接满：落软，每交过一次货再加一截","tune":80,"abil":[{"on":"full","do":[{"a":"fall","shape":"软","share":74,"k_share":14,"per":"delivered","per_max":4}]}]}
+]

@@ -1,7 +1,7 @@
 """规则题：细则文末那十个局面。want 是手算的，不是引擎吐出来的；对不上就是有一边错了。"""
 from .engine import run_battle
 from .formula import Catalog
-from .rules import RULES, load_json
+from .rules import FIXTURES, RULES, load_json
 
 SKIP = {"开场", "水", "压"}
 
@@ -31,7 +31,7 @@ def got_lines(quiz):
 
 
 def load_quiz():
-    return load_json("quiz.json")["quiz"]
+    return load_json("quiz.json", FIXTURES)["quiz"]
 
 
 def check_all():

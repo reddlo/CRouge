@@ -1,4 +1,4 @@
-"""批量校准：只改 items.json 里每件的 tune 系数，别的一个字不动（总纲第 8 节）。
+"""批量校准：只改 data/tune.json 里每件的系数，别的一个字不动（总纲第 8 节）。
 
 两把尺子轮着用：
   margin  放进贪心阵容最合适的位置，和同大小白板件比，差出 2 到 4 个百分点以内算合格。
@@ -7,15 +7,15 @@
 靠别的事引动的物品（不接雨）系数封顶 110：随手放当然弱，抬上去就会在专门的阵容里炸开。
 """
 import json
-import re
 from collections import Counter
 
 from . import lineups as L
 from .experiments import exp_margin
 from .lab import Lab, evolve
+from .formula import load_items
 from .rules import DATA
 
-ITEMS = DATA / "items.json"
+TUNE = DATA / "tune.json"
 LOW, TOP, TOP_REACT = 45, 170, 110
 AIM = 0.03                    # 物品比白板件好这么多才值得买
 DAYS = (3, 5, 7)
@@ -26,31 +26,18 @@ def _clamp(item, value):
     return int(max(LOW, min(top, round(value))))
 
 
-def _set_tune(line, value):
-    """改一行物品数据里最前面那个 tune；★ 里的那个是另一回事，不碰。"""
-    head, sep, star = line.partition('"star":')
-    if re.search(r'"tune":\d+', head):
-        head = re.sub(r'"tune":\d+', f'"tune":{value}', head)
-    else:
-        head = head.replace('"abil":', f'"tune":{value},"abil":', 1)
-    return head + sep + star
-
-
 def write(changes):
-    lines = ITEMS.read_text(encoding="utf-8").split("\n")
-    out = []
-    for line in lines:
-        found = re.match(r'\{"id":"(\w+)"', line)
-        out.append(_set_tune(line, changes[found.group(1)]) if found and found.group(1) in changes else line)
-    text = "\n".join(out)
-    json.loads(text)                        # 改坏了就在写盘之前炸
-    ITEMS.write_text(text, encoding="utf-8", newline="\n")
+    """只写 data/tune.json，物品文件一个字不动。"""
+    over = json.loads(TUNE.read_text(encoding="utf-8")) if TUNE.exists() else {}
+    over.update(changes)
+    text = json.dumps(dict(sorted(over.items())), ensure_ascii=False, indent=0)
+    TUNE.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def by_margin(days):
     changes = {}
     margins = exp_margin(days)
-    items = {it["id"]: it for it in json.loads(ITEMS.read_text(encoding="utf-8"))}
+    items = {it["id"]: it for it in load_items()}
     for item_id, value in margins.items():
         off = value - AIM
         if abs(off) <= 0.02:

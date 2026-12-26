@@ -8,10 +8,10 @@ from . import units
 from .engine import run_battle
 from .lab import (Lab, ctx, evolve, job_fight, job_greedy, job_score, marginals, pair_up,
                   random_set, summarize)
-from .rules import DATA
+from .rules import PROTO
 
 DAYS = tuple(range(1, 9))
-EVOLVED = DATA / "evolved.json"
+EVOLVED = PROTO / "evolved.json"
 FAMILIES = ("滚", "摞", "憋", "溢", "晃", "捞", "粘", "套")
 # 谁都用得上的八件底子，单族专精时和本族物品一起进池子
 COMMON = ("yacangshi", "qiaomenzhuan", "menkan", "louqiqiu", "langtou", "geyezhou", "cunqianguan", "budaoweng")
@@ -165,7 +165,7 @@ def load_evolved():
 
 
 def exp_evolve(days=(1, 3, 5, 6, 8), seeds=6, pop=48, gens=20, keep=4):
-    """每天独立演化几轮，存进 data/evolved.json，别的实验接着用。"""
+    """每天独立演化几轮，存进 evolved.json，别的实验接着用。"""
     saved = load_evolved()
     with Lab() as lab:
         for day in days:

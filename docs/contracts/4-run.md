@@ -1,0 +1,73 @@
+# 契约四：一局的状态、画面数据、动作、存档
+
+```gdscript
+# src/run/run_flow.gd   class_name RunFlow     全是纯函数，状态进、新状态出，不改传进来的
+static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> Dictionary
+static func view(state: Dictionary) -> Dictionary          # 这一刻画面上该有的一切
+static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","error","state","events"}
+```
+
+界面只认 `view` 和 `act`，不直接读状态；文字版入口、自动玩家、界面三家用同一对函数。`act` 不成立时 `ok=false`，`error` 是给玩家看的一句话，状态不变。
+
+## 1. 状态
+
+```json
+{"v":1,"content":"内容版本号","seed":42,"rng":{"shop":0,"event":0,"wild":0,"foe":0,"loot":0},
+ "handle":"plain","rank":0,"day":3,"step":1,"phase":"map",
+ "money":9,"high":1,"fams":["滚","摞","溢","憋"],
+ "shelf":[物品],"bag":[物品],"planks":[{"id":"caoban","seg":2}],
+ "quests":[{"id":"changding","uid":7,"since":2,"due":5}],
+ "people":{"浅浅":{"met":1,"flaw":0}},"flags":{},"seen":[],
+ "tonight":{阵容，加 "name" "kind" "origin"},"now":{当前画面的货、选项、场面},"history":[每晚一条]}
+```
+
+一件手里的物品：
+
+```json
+{"uid":7,"id":"lengbandeng","tier":1,"cell":3,"mouth":null,"bottom":null,"lining":"",
+ "inner":null,"quest":"","dents":[],"nights":0,"beside":{"12":2},"flaw_off":false}
+```
+
+`cell` 0 表示在背囊里。`mouth` `bottom` 是外来零件：`{"from":"物品编号","abil":0,"act":0}` 或 `{"part":"散装零件编号"}`。`inner` 是套着的物品（同样的结构）；`quest` 是肚里的托付；两者只能有一个。随机一律由 `seed` 加各自的计数器算出来，读档重来结果不变。
+
+## 2. 画面数据
+
+每种 `phase` 一份，公共部分 `top` 每张都有：
+
+```json
+{"phase":"shop",
+ "top":{"day":3,"step":1,"steps":3,"money":9,"high":1,"high_max":3,"sky":0.4,"tonight":{"name":"晒两天","kind":"住户","hint":"滚"}},
+ "shelf":{"cells":7,"items":[卡片]},"bag":{"cells":5,"items":[卡片]},
+ "body":{…},"can":["buy","reroll","sell","move","leave"]}
+```
+
+`sky` 0 到 1，天坠到哪儿了。**卡片**是界面画一件物品要的全部：
+
+```json
+{"uid":7,"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方"],"secs":8,"fam":"晃",
+ "lines":[{"on":"接满","do":"落方 82","to":"正下方","limit":""},{"on":"每两秒，若己方高着","do":"下一块 +13","to":"自己","limit":""}],
+ "star":{"tier":3,"text":"板子平着也算","on":false},"flavor":"越没人理，越有话说。",
+ "belly":{"kind":"空","name":""},"dents":[{"id":"yan","name":"沿","text":"…"}],
+ "patched":{"mouth":"","bottom":"半桶水"},"price":6,"sell":3,"twin":true}
+```
+
+| phase | body |
+|---|---|
+| `handle` | 选提法：`options[{id,name,text,locked,unlock}]`、`rank`、`rank_max` |
+| `map` | `options[{i,kind:"摊子|事|小板",place,who,name,line,reward}]` 三个 |
+| `shop` | `who`、`line`（一句话）、`goods[{card,price,sold,lock}]` 五件、`reroll`、`parts[{id,name,slot,text,price}]`、`service`（换件、卸毛病，没有是 null） |
+| `event` | `who`、`stage`、`lines[{who,text}]`、`choices[{i,text,marks[],ok,why}]`、`reply` |
+| `pick` | 挑一件或挑一处：`ask`、`options[…]`、`skip` |
+| `plank` | 三选一铺板材：`options[{id,name,text,seg}]`、`laid[…]` |
+| `wild` | 小板三选一或单个：`options[{i,name,line,shelf,loot[卡片],money}]` |
+| `rack` | 傍晚前整理：`foe{name,kind,origin,shelf,line}`、`warn[]` |
+| `battle` | `me`、`foe`、`opts`（直接喂 `Battle.run`） |
+| `result` | `winner`、`words[]`（三四句）、`timeline[{t,d}]`、`shares[{uid,name,n,rings}]`、`gain{}`、`can_retry` |
+| `night` | 当天小结：`gains[]`、`events[]`、`tomorrow` |
+| `end` | `kind`（五个结局之一或高满三晚）、`stage`、`lines[]`、`pick[]`（吞哪件）、`stats{}` |
+
+动作：`{"do":"buy","i":2}`、`{"do":"move","uid":7,"cell":4}`、`{"do":"bag","uid":7}`、`{"do":"sell","uid":7}`、`{"do":"merge","a":7,"b":9,"dents":[…]}`、`{"do":"nest","uid":7,"into":9}`、`{"do":"take_out","uid":9}`、`{"do":"swap_part","uid":7,"slot":"bottom","from":9}`、`{"do":"scrap","uid":9}`、`{"do":"reroll"}`、`{"do":"go","i":1}`、`{"do":"choose","i":0}`、`{"do":"pick","i":0}`、`{"do":"leave"}`、`{"do":"fight"}`、`{"do":"next"}`。同名同档放到一起自动问要不要合。
+
+## 3. 存档
+
+`user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。
