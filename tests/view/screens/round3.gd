@@ -7,7 +7,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t13"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -243,4 +243,27 @@ func t9() -> void:
 	page.show_view(v)
 	await redraw(page)
 	check(page.focus_id == "own1" and page.message.contains("拖进大件肚里"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
+	page.free()
+
+## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
+func t13() -> void:
+	var v: Dictionary = Samples.data("pick")
+	var preview := func(action: Dictionary) -> Dictionary:
+		if int(action.get("i",-1)) == 1:
+			return {"ok":false,"error":"肚里已经套着东西","cards":[],"drops":[],"money":0}
+		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
+			"now":{"lines":[{"on":"每 3 秒","do":"落圆块 9","to":"我近段 ×1","limit":""}],"n":9},
+			"after":{"lines":[{"on":"每 3 秒","do":"落圆块 12","to":"我近段 ×1","limit":""}],"n":12}}]}
+	v["preview"] = preview
+	var page := await open(v)
+	var drawn := ""
+	for e: Dictionary in page.audit:
+		drawn += str(e.text)
+	drawn = drawn.replace(" ","")
+	check(drawn.contains("放进去：") and drawn.contains("落圆块12"),"指到能塞的那件没写放进去会怎样")
+	var z: Dictionary = page.zone("pick1")
+	check(not z.is_empty() and z.why == "肚里已经套着东西" and drawn.contains("肚里已经套着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	page.trigger("pick1")
+	await redraw(page)
+	check(sent.is_empty() and page.message.contains("肚里已经套着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
