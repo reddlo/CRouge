@@ -81,9 +81,18 @@ func _hover_at(pos: Vector2) -> void:
 		if slot_rect(i).has_point(pos):
 			inspect_slot(i)
 			return
-	if figure.get_rect().has_point(pos) and card.get("flavor"):
-		_term("风味")
-		return
+	if figure.get_rect().has_point(pos):
+		var local := pos-figure.position
+		if figure.flaw_rect().has_point(local):
+			_term("毛病")
+			return
+		for i: int in card.get("dents",[]).size():
+			if figure.dent_rect(i).has_point(local):
+				inspect_slot(4)
+				return
+		if card.get("flavor"):
+			_term("风味")
+			return
 	if _info_rect().has_point(pos) and _more:
 		_term("★")
 		return
@@ -134,11 +143,17 @@ func _draw() -> void:
 	Cut.slab(self,Rect2(x-16,12,w+28,size.y-24),Cut.PAPER)
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
-	_effects(x,w)
 	_bottom(changes)
+	if _explain == "毛病":
+		_flaw_info(x,w)
+		return
+	if _slot == 4 and not changes[4].is_empty():
+		_dent_info(x,w)
+		return
+	_effects(x,w)
 	if _slot >= 0:
 		_detail(x,w,changes[_slot] if changes[_slot] else EMPTY[_slot])
-	if not _explain.is_empty():
+	elif not _explain.is_empty():
 		var line := _more if _explain == "★" else str(WORDS.get(_explain,""))
 		if _explain == "风味":
 			line = str(card.get("flavor",""))
@@ -180,6 +195,25 @@ func _bottom(changes: Array[String]) -> void:
 		_dots(Rect2(left,rect.position.y,rect.end.x-left,rect.size.y))
 	elif card.get("flavor"):
 		_print(str(card.flavor),rect,Cut.px(),Cut.FOE)
+
+func _flaw_info(x: float, w: float) -> void:
+	var flaw: Dictionary = card.flaw
+	var mid := 86+(size.y-190)*0.5
+	var title := "毛病   "+str(flaw.get("name",""))
+	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
+	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
+	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
+
+func _dent_info(x: float, w: float) -> void:
+	var dents: Array = card.dents
+	var h := minf(70,(size.y-190)/dents.size())
+	var top := 86+(size.y-190-dents.size()*h)*0.5
+	for i: int in dents.size():
+		var rect := Rect2(x,top+i*h,w,h)
+		var tex := figure.dent_texture(i)
+		if tex:
+			draw_texture_rect(tex,Rect2(rect.position+Vector2(0,6),Vector2.ONE*(h-12)),false)
+		_print(Copy.describe(dents[i]),Rect2(rect.position.x+h,rect.position.y,w-h,h),Cut.px(26),Cut.INK)
 
 func _detail(x: float, w: float, line: String) -> void:
 	var point := Cut.px(27)
