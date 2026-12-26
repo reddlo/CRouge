@@ -61,20 +61,22 @@ class WaterOps:
             first, came, x = False, x, nxt
 
     def mouth(self, x, kind, ticks, u, keep=False):
-        """给口子上状态。同一种只留更长的，不叠时间（§9）。"""
+        """给口子上状态（§9）。盖、敞只留更长的；糊接着加，见 _goo_more。"""
         until = self.t + ticks
         if kind == "糊":
             if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
                 return self.miss(u, "糊不上")
-            if x.goo_until and self.rules.goo_stack:
-                stacked = self._goo_stack(x, ticks, u, keep)
-                if stacked is not None:
-                    return stacked
+            if not x.goo_until and self.t - x.ungoo_at < self.rules.goo_rest:
+                self._goo_spill(x, u, ticks)               # 刚掉下来糊不上：这一团当场落回去
+                return self.miss(u, "刚掉")
+            if x.goo_until:
+                if self._goo_more(x, ticks, u, keep):
+                    return None
                 until = x.goo_until
             else:
-                if until <= x.goo_until:
-                    return self.miss(u, "已经糊着")
-                x.goo_until = until
+                ticks = min(ticks, self.rules.goo_cap)
+                until = self.t + ticks
+                x.goo_until, x.goo_from = until, self.t
                 x.goo_w = self._goo_w(ticks, u)
                 x.goo_src, x.goo_by = u.ref, u
                 x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
@@ -100,8 +102,13 @@ class WaterOps:
     def _goo_w(self, ticks, u):
         return self.rules.goo_w_per_sec * ticks * PRICES["tier"][u.c.tier] // (100 * self.rules.ticks_per_sec)
 
-    def _goo_drop(self, owner, n):
-        """一团软块落到 owner 自己的开口底下，记在它名下（挤下来的、溢出来的）。"""
+    def _goo_w(self, ticks, u):
+        return self.rules.goo_w_per_sec * ticks * PRICES["tier"][u.c.tier] // (100 * self.rules.ticks_per_sec)
+
+    def _goo_spill(self, x, u, ticks):
+        """糊不上去的秒数当场变成软块，落回糊它的那件开口底下；糊的是带「招」的，落在被糊那件自己这边。"""
+        n = self.rules.goo_spill * ticks * PRICES["tier"][u.c.tier] // (100 * self.rules.ticks_per_sec)
+        owner = x if "招" in x.tags else u
         if n <= 0:
             return
         for seg, part in self.parts(n, owner.segs):
@@ -109,28 +116,19 @@ class WaterOps:
                 self.board.add(owner.side, seg, SF, part)
                 self._log_board("落", owner.ref, pile_ref(owner.side, seg, "软"), part, how="糊掉下来")
 
-    def _goo_stack(self, x, ticks, u, keep):
-        """已经糊着又来一下（试验开关 goo_stack）：1 接着加时间到顶；2 旧的挤下来、新的重计；3 加到顶，多的当场落回糊它的那边。
-        返回 None 表示照常记一条「口」，否则是 miss 的结果。"""
-        mode, cap = self.rules.goo_stack, self.t + self.rules.goo_cap
-        if mode == 2:
-            self._goo_drop(x.goo_by or u, x.goo_w)
-            x.goo_until = self.t + ticks
-            x.goo_w = self._goo_w(ticks, u)
-        else:
-            add = min(ticks, max(0, cap - x.goo_until))
-            over = ticks - add
-            if add <= 0 and mode == 1:
-                return self.miss(u, "糊到顶")
-            x.goo_until += add
-            x.goo_w += self._goo_w(add, u)
-            if mode == 3 and over > 0:
-                self._goo_drop(u, self._goo_w(over, u))
-            if add <= 0:
-                return self.note("口", u, x.ref, 0, how="糊", until=x.goo_until)
+    def _goo_more(self, x, ticks, u, keep):
+        """糊上加糊（§9）：接着加时间，一团糊从糊上那拍起至多 goo_cap 拍；加不下的秒数当场落回去。
+        一点也加不上时返回 True（已经记过账，不再记「口」）。"""
+        add = min(ticks, max(0, x.goo_from + self.rules.goo_cap - x.goo_until))
+        self._goo_spill(x, u, ticks - add)
+        if add <= 0:
+            self.note("口", u, x.ref, 0, how="糊", until=x.goo_until)
+            return True
+        x.goo_until += add
+        x.goo_w += self._goo_w(add, u)
         x.goo_src, x.goo_by = u.ref, u
         x.goo_keeper = u if keep else None
-        return None
+        return False
 
     def unmouth(self, x, kind, how, u=None):
         """状态没了。糊住的那团软块会掉到这件物品自己的板上；被抹掉的不会。"""
@@ -146,6 +144,8 @@ class WaterOps:
             x.open_until = 0
         else:
             x.goo_until = 0
+            if how == "到点":
+                x.ungoo_at = self.t
             n, x.goo_w = x.goo_w, 0
             keeper, x.goo_keeper = x.goo_keeper, None
             if keeper is not None and how == "到点" and n > 0:
