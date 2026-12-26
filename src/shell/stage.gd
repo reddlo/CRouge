@@ -95,13 +95,13 @@ func _page(name: String) -> Control:
 func _make(name: String) -> Control:
 	match name:
 		"battle":
-			if ResourceLoader.exists(BATTLE):
+			if _usable(BATTLE):
 				var b: Control = load(BATTLE).new()
 				b.continue_requested.connect(func() -> void: acted.emit({"do": "next"}))
 				b.pause_requested.connect(func() -> void: acted.emit({"do": "pause"}))
 				return b
 		"result":
-			if ResourceLoader.exists(AFTER):
+			if _usable(AFTER):
 				var a: Control = load(AFTER).new()
 				a.retry_requested.connect(func() -> void: acted.emit({"do": "retry"}))
 				a.leave_requested.connect(func() -> void: acted.emit({"do": "next"}))
@@ -110,11 +110,25 @@ func _make(name: String) -> Control:
 			var path := SCREENS % name
 			if ResourceLoader.exists(path):
 				var node: Control = load(path).instantiate()
-				node.connect("acted", acted.emit)
-				return node
+				if node.has_signal("acted"):
+					node.connect("acted", acted.emit)
+					return node
+				push_warning("外壳：%s 的脚本编译不过，先用占位面板" % path)
+				node.free()
 	var ph := Placeholder.new()
 	ph.acted.connect(acted.emit)
 	return ph
+
+
+## 别的线的脚本编译不过时 load 仍会回一个脚本，但实例化不了；这时用占位顶上，整局照常走。
+func _usable(path: String) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	var script: Script = load(path)
+	if script == null or not script.can_instantiate():
+		push_warning("外壳：%s 编译不过，先用占位面板" % path)
+		return false
+	return true
 
 
 func _key(me: Dictionary, foe: Dictionary, opts: Dictionary) -> int:

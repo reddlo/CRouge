@@ -113,6 +113,10 @@ func _audit(v: Dictionary) -> void:
 
 
 func _step(v: Dictionary) -> void:
+	if m.crash.visible:
+		problems.append("出错面板弹出：%s" % _signature(v))
+		m.crash.hide()
+		return
 	var phase := str(v.get("phase", ""))
 	var page: Control = m.stage.page()
 	match phase:
