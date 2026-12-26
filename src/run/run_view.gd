@@ -57,7 +57,7 @@ static func _news(s: Dictionary, body: Dictionary) -> Array:
 	var out: Array = []
 	for n in s.get("news", []):
 		if not here.contains(str(n["text"])):
-			out.append({"who": str(n["who"]), "text": str(n["text"])})
+			out.append({"who": str(n["who"]), "text": str(n["text"]), "kind": str(n.get("kind", "later"))})
 	return out
 
 
