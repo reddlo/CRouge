@@ -60,7 +60,8 @@ static func of(state: Dictionary, v: Dictionary, bind: Dictionary) -> String:
 		"wild":
 			return "压一场"
 		"deliver":
-			return "肚 → %s" % RunQuests.by_id(str(RunShelf.get_item(state, int(x)).get("quest", ""))).get("name", "")
+			var qid := str(x.get("quest", "")) if x is Dictionary else str(RunShelf.get_item(state, int(x)).get("quest", ""))
+			return "交出 → %s" % RunQuests.by_id(qid).get("name", "")
 	return ""
 
 

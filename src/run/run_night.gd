@@ -39,6 +39,7 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 		s["battle_errors"] = int(s.get("battle_errors", 0)) + 1
 		s["notes"].append("（战斗数据有错：%s）" % res["error"])
 	var sum := RunResult.summarize(s, me, fs, opts, res)
+	sum["day_stats"] = Day.night_stats(res.get("log", []), 0)
 	s["phase"] = "battle"
 	s["now"] = {"kind": "night" if night else "wild", "me": me, "foe": fs, "opts": opts, "foe_name": foe["name"],
 		"foe_kind": foe.get("kind", ""), "sum": sum}
@@ -85,6 +86,7 @@ static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
 			s["money"] = int(s["money"]) + RunEconomy.sell_value(h)
 			s["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
 		s["money"] = int(s["money"]) + int(now["money"])
+		RunDay.on(s, {"k": "wild_win"})
 	elif RunRules.rank_v(s, "wild_dent") > 0:
 		RunSys.add_dent(s, RunShelf.outermost(s), "men")
 	s["now"] = {"after": now.get("after", [])}
@@ -111,6 +113,11 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
 	s["history"].append({"day": day, "foe": now["foe_name"], "winner": w, "lineup": _lineup(s)})
+	var keep_notes: Array = s["notes"]
+	s["notes"] = []
+	RunDay.on(s, {"k": "night", "stats": now["sum"].get("day_stats", {"sunk_own": 0, "flips": 0, "sinks": 0})})
+	events += s["notes"]
+	s["notes"] = keep_notes
 	if int(s["high"]) >= int(RunEconomy.e("high_max")) or day >= int(RunEconomy.e("days")):
 		RunEnd.enter(s, w)
 		return
@@ -134,8 +141,11 @@ static func _age(s: Dictionary, events: Array) -> void:
 			var h := RunShelf.get_item(s, int(r["uid"]))
 			if h.is_empty():
 				continue
-			var q := RunQuests.by_id(str(h["quest"]))
-			RunSys.expire(s, int(r["uid"]))
+			var q := RunQuests.by_id(str(r["id"]))
+			if bool(r.get("hook", false)):
+				h["stuck"] = true
+			else:
+				RunSys.expire(s, int(r["uid"]))
 			events.append("%s过期了，长死在%s肚里" % [q.get("name", ""), RunData.item(str(h["id"]))["name"]])
 			for v in q.get("on_expire", []):
 				RunVerbs.apply(s, v, {})

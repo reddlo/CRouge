@@ -89,7 +89,7 @@ func play(bot: String, seed: int, rank: int) -> Dictionary:
 	row["day"] = int(s["day"])
 	row["high"] = int(s["high"])
 	row["ending"] = str(s["now"].get("ending", "")) if str(s["phase"]) == "end" else "没完"
-	row["spent"] = int(s.get("spent", 0))
+	row["spent"] = int(s.get("spent_total", 0))
 	var u: Dictionary = row.get("sys", {})
 	u["deliver"] = int(s.get("delivered", 0))
 	u["accepted"] = s["quests"].size() + int(s.get("delivered", 0))
