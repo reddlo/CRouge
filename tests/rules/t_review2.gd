@@ -24,7 +24,8 @@ static func run() -> bool:
 	bad.append_array(star_cases())
 	bad.append_array(plain2_cases())
 	bad.append_array(miss_cases())
-	for line in bad.slice(0, 20):
+	bad.append_array(live_count_cases())
+	for line in bad.slice(0, 120):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
 	return bad.is_empty()
@@ -163,12 +164,12 @@ static func unit_cases() -> Array:
 	out.append_array(_both("shuidan", [0, 3], ["快进"], ["全部"], "5"))
 	for name in ["jiacenghu", "shouyaobeng", "wailongtou"]:
 		out.append_array(_both(name, [0], [], ["全部"], "5"))
-	out.append_array(_both("youzha", [0, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
-	var oil := _static("youzha", 0)
+	out.append_array(_both("youzha", [2, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
+	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
 	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [0], ["0.2 秒"], ["加成最多 28"], "5"))
-	var jar := _static("wutan", 0)
+	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
+	var jar := _static("wutan", 2)
 	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
@@ -199,8 +200,7 @@ static func sense_cases() -> Array:
 
 static func flaw_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("chaihuoduo", [0, 3], ["第一次触发不生效"], [], "7"))
-	out.append_array(_both("qiudan", [0, 3], ["每次比上次轻 10%"], [], "7"))
+	# 柴火垛「第一次不生效」、球胆「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
 	out.append_array(_both("nidianzi", [0], ["每次比上次轻 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):
@@ -223,8 +223,8 @@ static func split_cases() -> Array:
 	var out: Array = []
 	out.append_array(_both("doujia", [0], ["共重"], ["各一份"], "8"))
 	out.append_array(_both("biandan", [0], ["共重"], [], "8"))
-	out.append_array(_both("huojie", [0, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))
-	for tier in [0, 3]:
+	out.append_array(_both("huojie", [2, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))   # 减法后左右一起放挪到 3 级
+	for tier in [2, 3]:
 		var t := _static("huojie", tier)
 		if t.count("把存的全部放下来") < 3 or not t.contains("让左边所有物品") or not t.contains("让右边所有物品"):
 			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
@@ -248,8 +248,8 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("changbingyao", [0, 3], ["不超过 80%"], ["（80%）"], "11"))
-	var side := _live_side([{"id": _id("changbingyao"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
+	out.append_array(_both("changbingyao", [2, 3], ["不超过 80%"], ["（80%）"], "11"))   # 1 级改成照右边那件（对象不变），3 级才随场变
+	var side := _live_side([{"id": _id("changbingyao"), "tier": 2, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
 	if not side.contains("不超过 80%"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
@@ -341,7 +341,7 @@ static func plain2_cases() -> Array:
 					break
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
-	out.append_array(_both("menhu", [0], ["快进同样时间"], ["按 1 格"], "12-27"))
+	out.append_array(_both("menhu", [0], ["快进同样多"], ["按 1 格"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
@@ -370,3 +370,37 @@ static func miss_cases() -> Array:
 			if why in OLD_MISS:
 				out.append("没生效的原因还是旧说法：%s（%s）" % [why, f])
 	return out
+
+
+# ---------- 统筹 12-27：实算卡（店里单件、架上）不许比成品卡少句子 ----------
+
+## 按金币、晚数、委托、花掉金币变的件，实算卡主句写现在的数，「每有 1 金币……」那句照留（现在 +N）。
+static func live_count_cases() -> Array:
+	var out: Array = []
+	var cat: RefCounted = CatalogT.default_catalog()
+	var extra := {"money": 10, "ctx": {"nights": 3, "losses": 2, "spent": 5, "delivered": 2}}
+	for id in cat.items:
+		if str(id).begins_with("blank"):
+			continue
+		for tier in 4:
+			var want := _count(PhraseT.item_card(id, tier))
+			var one := _count(Live.single_card({"id": id, "tier": tier}, extra))
+			var side := {"cells": 9, "money": extra["money"], "ctx": extra["ctx"], "items": [{"id": id, "tier": tier, "cell": 1}]}
+			var cards := Live.side_cards(side)
+			var shelf := _count(cards[0]) if not cards.is_empty() and not cards[0].has("error") else want
+			if one < want or shelf < want:
+				out.append("实算卡少了句子 %s档%d：成品 %d 句，单件 %d 句，架上 %d 句" % [id, tier, want, one, shelf])
+	var t := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, extra).get("says", []).map(func(x): return str(x["text"])))
+	if not t.contains("当天每花掉 1 金币") or not t.contains("现在 +"):
+		out.append("旧账本单件卡没留花钱那句、没写现在加了多少：" + t)
+	var z := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, {"money": 0, "ctx": {}}).get("says", []).map(func(x): return str(x["text"])))
+	if z.contains("现在 +"):
+		out.append("加成是 0 时不该写括号：" + z)
+	return out
+
+
+static func _count(card: Dictionary) -> int:
+	var n := 0
+	for x in card.get("says", []):
+		n += str(x["text"]).split("。", false).size()
+	return n

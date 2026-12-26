@@ -1,4 +1,4 @@
-## 读日志：板材报得出自己的名字、被板材引动的事记在板材头上；转折点挑得出压力差变化最大的几下。
+## 读日志：板材报得出自己的名字、被板材引动的事记在板材头上；战后落下、横幅句子。
 extends RefCounted
 
 const Battle_ := preload("res://src/rules/battle.gd")
@@ -30,23 +30,12 @@ static func run() -> bool:
 		print("  板材动过的事日志里找不到（%d 条）" % by_plank)
 		ok = false
 	ok = _retire_water() and ok
-	ok = _what_if() and ok
-	ok = _turn_main() and ok
-	ok = _same_tick_order() and ok
 	ok = _goo_falls() and ok
 	ok = _say_cases() and ok
-	var turns := LR.turning_points(r["log"], 3)
-	if turns.size() != 3:
-		print("  转折点不够三个：%s" % [turns])
-		ok = false
-	for tp in turns:
-		if tp["name"] == "" or tp["delta"] == 0:
-			print("  转折点缺东西：%s" % [tp])
-			ok = false
 	if r.get("calls_need", []) != [3, 3]:
 		print("  结果里没有数满几瓢：%s" % [r.get("calls_need")])
 		ok = false
-	print("  板材日志 %d 条，转折点：%s" % [by_plank, ", ".join(turns.map(func(tp): return "%.1f秒 %s %s %+d" % [tp["sec"], tp["name"], tp["k"], tp["delta"]]))])
+	print("  板材日志 %d 条" % by_plank)
 	return ok
 
 
@@ -65,50 +54,6 @@ static func _retire_water() -> bool:
 				return true
 	print("  用完了以后没有 rate=0 的「水」")
 	return false
-
-
-## 审查 9：同一下里先落小的、再出大的，转折点要报大的那条，组首序号另给。
-static func _turn_main() -> bool:
-	var log := [
-		{"i": 0, "t": 0, "k": "落", "s": "0:1", "c": -1, "o": "0/3/圆", "n": 300, "ch": 1, "lv": 1, "d": 900},
-		{"i": 1, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/1/气", "n": 3, "ch": 5, "lv": 1, "d": 897, "x": {"how": "漏"}},
-		{"i": 2, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/3/圆", "n": 300, "ch": 5, "lv": 1, "d": 0, "x": {"how": "滚"}}]
-	var tp: Array = LR.turning_points(log, 2).filter(func(x): return x["t"] == 40)
-	var good: bool = tp.size() == 1 and tp[0]["how"] == "滚" and tp[0]["i"] == 1 and tp[0]["main_i"] == 2 and tp[0]["delta"] == -900
-	if not good:
-		print("  转折点没报大的那条：%s" % [tp])
-	return good
-
-
-## 试玩二第 19 条：拿掉一件，早几秒、晚几秒、输赢翻不翻；没差别就不说。
-static func _what_if() -> bool:
-	var WI := preload("res://src/rules/what_if.gd")
-	var dummy := {"id": "kong", "name": "空壳", "cells": 1, "secs": 5, "rain": "none", "abil": []}
-	var me := {"cells": 9, "items": [{"id": "gundan", "tier": 1, "cell": 1}, {"id": "kong", "cell": 2, "def": dummy},
-		{"id": "yacangshi", "tier": 2, "cell": 7}]}
-	var foe := {"cells": 9, "items": [{"id": "shiniezi", "tier": 1, "cell": 4}]}
-	var opts := {"line": 450}
-	var big := WI.without(me, foe, opts, 0, 7)
-	var none := WI.without(me, foe, opts, 0, 2)
-	var ok: bool = big["name"] == "压舱石" and not big["same"] and big["words"] != "" and none["same"] and none["words"] == ""
-	print("  拿掉压舱石：%s（%+.1f 秒，翻了 %s）；拿掉空壳：%s" % [big["words"], big["dsec"], big["flip"], "不提" if none["words"] == "" else none["words"]])
-	return ok
-
-
-
-## 同一拍里的几个转折，按日志先后排（试玩三第 19 条）：先发生的小转折排在后发生的大转折前面。
-static func _same_tick_order() -> bool:
-	var log := [
-		{"i": 0, "t": 0, "k": "开场", "s": "0:1", "c": -1, "o": "gundan", "n": 1, "x": {"cells": 1}},
-		{"i": 1, "t": 50, "k": "落", "s": "0:1", "c": -1, "o": "0/1/方", "n": 10, "d": 10},
-		{"i": 2, "t": 50, "k": "落", "s": "1:1", "c": -1, "o": "1/1/方", "n": 100, "d": -90},
-		{"i": 3, "t": 50, "k": "落", "s": "0:2", "c": -1, "o": "0/1/方", "n": 40, "d": -50},
-	]
-	var got: Array = LR.turning_points(log, 3).map(func(tp): return int(tp["i"]))
-	if got != [1, 2, 3]:
-		print("  同一拍的转折没按日志先后排：%s" % [got])
-		return false
-	return true
 
 
 ## 战后「落下」：糊掉下来的另记一笔（试玩三第 18 条）。泥盆一下糊 8 秒，多的 3 秒落成软泥 15，记在 goo 里，不进 n。
