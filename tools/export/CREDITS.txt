@@ -7,5 +7,7 @@
   Godot Engine 4.8 —— MIT 许可，© Godot Engine contributors（Juan Linietsky、Ariel Manzur 及全体贡献者）
   Godot 自带的第三方组件 —— 见 LICENSES/Godot-third-party.txt
   CRougeCut 字体 —— SIL Open Font License 1.1，由 Adobe 思源黑体（Source Han Sans）改出
+  Noto Sans SC 字体（子集）—— SIL Open Font License 1.1，© 2014-2021 Adobe
+  声音里用到的外部录音 —— 全部 CC0 1.0，作者和出处见 LICENSES/audio.md
 
 谢谢试玩。

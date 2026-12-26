@@ -99,6 +99,9 @@ def add_papers(tree: Path, stage: Path, version: str, ref: str) -> None:
     print("[4] 许可和说明")
     if (tree / "LICENSES").exists():
         shutil.copytree(tree / "LICENSES", stage / "LICENSES")
+    (stage / "LICENSES").mkdir(exist_ok=True)
+    for extra in sorted((tree / "tools/audio/LICENSES").glob("*.md")):  # 声音线维护的来源表，原样带上
+        shutil.copy2(extra, stage / "LICENSES" / extra.name)
     for name in ("CREDITS.txt", "README-player.txt"):
         src = HERE / name if not (tree / "tools/export" / name).exists() else tree / "tools/export" / name
         if src.exists():
@@ -110,7 +113,7 @@ def add_papers(tree: Path, stage: Path, version: str, ref: str) -> None:
         "built": dt.datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def verify(stage: Path, stamp: str, resolution: str, timeout: int) -> dict:
+def verify(stage: Path, stamp: str, resolution: str, timeout: int, seed: int = 3) -> dict:
     print("[5] 在干净目录、换掉的用户目录、独立桌面里自动打一局")
     room = Path(tempfile.mkdtemp(prefix=f"verify-{stamp}-", dir=BUILD))
     game = room / "game"
@@ -123,7 +126,7 @@ def verify(stage: Path, stamp: str, resolution: str, timeout: int) -> dict:
     log = room / "game.log"
     # 独立桌面不可见，开着垂直同步时每帧会卡在呈现上，所以验证时关掉；玩家那边照设置来。
     args = [game / EXE, "--resolution", resolution, "--disable-vsync", "--audio-driver", "Dummy", "--log-file", log,
-            "--", "--autoplay", "--windowed", "--seed", "1", "--shots", shots]
+            "--", "--autoplay", "--windowed", "--seed", str(seed), "--shots", shots]
     try:
         info = run_isolated(game, args, env=env, timeout=timeout)
     except Exception as e:
@@ -135,6 +138,10 @@ def verify(stage: Path, stamp: str, resolution: str, timeout: int) -> dict:
     if "AUTOPLAY_DONE ok=true" not in text:
         raise RuntimeError(f"自动打一局没过，日志：{log}\n" + text[-2500:])
     report = json.loads((shots / "report.json").read_text(encoding="utf-8"))
+    sync = shots / "sync" / "sync.json"
+    if sync.exists():
+        s = json.loads(sync.read_text(encoding="utf-8"))
+        report["sync"] = {k: s[k] for k in ("falls", "worst_gap_s", "max_clock_step_s", "ok")}
     overview(shots)
     info.update({"room": str(room), "log": str(log), "report": report})
     print(f"  通过：{report['screens']} 张画面，{report['steps']} 下点击，用时 {info['seconds']} 秒，内存峰值 {info['peak_mib']} MiB")
@@ -159,6 +166,7 @@ def main() -> int:
     ap.add_argument("--ref", default="origin/feat/v2")
     ap.add_argument("--name", default="")
     ap.add_argument("--resolution", default="1280x720")
+    ap.add_argument("--seed", type=int, default=3, help="自动打一局用的种子")
     ap.add_argument("--timeout", type=int, default=1500, help="自动打一局最多等几秒")
     ap.add_argument("--skip-play", action="store_true", help="只导出验证，不放进 play/")
     ap.add_argument("--keep-tree", action="store_true")
@@ -178,7 +186,7 @@ def main() -> int:
     finally:
         if not a.keep_tree:
             drop_tree(tree)
-    info = verify(stage, stamp, a.resolution, a.timeout)
+    info = verify(stage, stamp, a.resolution, a.timeout, a.seed)
     if a.skip_play:
         print("只验证，没放进 play/。待发目录：", stage)
         return 0

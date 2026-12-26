@@ -8,6 +8,7 @@ const Probe := preload("res://src/shell/probe.gd")
 const HUD := "res://src/view/battle/battle_hud.gd"
 const MAX_STEPS := 1500
 const STUCK_LIMIT := 40
+const SYNC_FRAMES := 40
 
 var m: Node
 var rng := RandomNumberGenerator.new()
@@ -21,6 +22,7 @@ var problems: Array[String] = []
 var overflow: Dictionary = {}
 var screens: int = 0
 var tried: Dictionary = {}
+var synced: bool = false
 
 
 func start(main: Node) -> void:
@@ -162,18 +164,65 @@ func _battle(page: Control) -> void:
 		await _click_at(page, Vector2(bar.end.x - 3, bar.get_center().y) + stage_at)  # 拖进度条到最后
 	var replay: Object = page.get("replay")
 	var limit := 0
+	var sync := SYNC_FRAMES if _watch(int(m.shown.get("top", {}).get("day", 0))) and shots != "" and not synced else 0
+	m.sound.tracing = sync > 0
 	while float(page.get("clock")) < float(replay.get("score").get("duration")) and limit < 7200:
 		probe.sample()
 		await get_tree().process_frame
 		limit += 1
+		if sync > 0 and _falling(page):
+			await _sync_capture(page)
+			sync = 0
 		if not bool(page.get("playing")) and float(page.get("clock")) < float(replay.get("score").get("duration")):
 			await _click_at(page, hud.call("button", 0).get_center() + stage_at)
 	await _click_at(page, hud.call("button", 0).get_center() + stage_at)
 
 
+## 已经有落块送进声音、而且演过了 3 秒：从这一帧起连截 40 帧。
+func _falling(page: Control) -> bool:
+	if float(page.get("clock")) < 3.0:
+		return false
+	for t: Dictionary in m.sound.trace:
+		if t.k == "落":
+			return true
+	return false
+
+
+## 声画对齐：连续 40 帧，每帧截图并记下演出时钟；同时段送进声音的每条日志带着「画面上该碰板的时刻」。
+## 落块送声的时钟和该碰板的时刻之差不超过一帧的时钟步长，就算对得上。
+func _sync_capture(page: Control) -> void:
+	synced = true
+	var folder := shots.path_join("sync")
+	DirAccess.make_dir_recursive_absolute(folder)
+	m.sound.trace.clear()
+	var frames: Array = []
+	for n: int in SYNC_FRAMES:
+		await RenderingServer.frame_post_draw
+		frames.append({"f": Engine.get_process_frames(), "clock": snappedf(float(page.get("clock")), 0.0001)})
+		get_viewport().get_texture().get_image().save_png(folder.path_join("f%02d.png" % n))
+		await get_tree().process_frame
+	var worst := 0.0
+	var falls := 0
+	var step := 0.0
+	for i: int in range(1, frames.size()):
+		step = maxf(step, float(frames[i].clock) - float(frames[i - 1].clock))
+	for t: Dictionary in m.sound.trace:
+		if t.k == "落" and float(t.hit) >= 0:
+			falls += 1
+			worst = maxf(worst, absf(float(t.clock) - float(t.hit)))
+	var verdict := {"frames": frames, "sent": m.sound.trace.duplicate(), "falls": falls,
+		"worst_gap_s": snappedf(worst, 0.0001), "max_clock_step_s": snappedf(step, 0.0001),
+		"ok": falls > 0 and worst <= step + 0.0001}
+	m.sound.tracing = false
+	var f := FileAccess.open(folder.path_join("sync.json"), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(verdict, " "))
+	print("AUTOPLAY_SYNC falls=%d worst=%.4f step=%.4f ok=%s" % [falls, worst, step, verdict.ok])
+
+
 ## 哪几天的战斗从头看到尾（量帧时间用）；其余几天拖进度条到最后再点继续，省时间。
 func _watch(day: int) -> bool:
-	var spec := str(m.args.get("watch", "8"))
+	var spec := str(m.args.get("watch", "1,8"))
 	return spec == "all" or str(day) in spec.split(",")
 
 
