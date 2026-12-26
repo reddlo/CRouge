@@ -106,12 +106,16 @@ static func _apply_set(bi: Dictionary, s: Dictionary, def: Dictionary) -> void:
 			bi[k] = _water(s[k], def)
 
 
-## "full" 原样；"half" 换成半肚的滴数；数字是滴。
+## 系统给的「开场就有水」一律只算先接好几秒雨：full 是两秒（至多四成肚），half 是一秒半（至多四分之一肚）。
+## 原型实跑：真给满，九秒的大件第 1 拍就砸；给四成，第三天两件大的同时在第 6 秒前后砸下来，
+## 九成五对局 9.0 秒数满（03 第 11 节第 1 套）。头一下只许提前两秒。数字是滴，原样。
 static func _water(v: Variant, def: Dictionary) -> Variant:
+	var cells := int(def["cells"])
+	var cap := cells * int(def["secs"]) * 1000
 	if str(v) == "full":
-		return "full"
+		return mini(cap * 40 / 100, cells * 2000)
 	if str(v) == "half":
-		return int(def["cells"]) * int(def["secs"]) * 500
+		return mini(cap * 25 / 100, cells * 1500)
 	return int(v)
 
 
