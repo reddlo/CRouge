@@ -5,7 +5,6 @@
   "from": "垫子",
   "to": "掂掂",
   "days": 3,
-  "belly": "块落下时漏一小份到里侧那段",
   "dent": "带小",
   "switch": [],
   "accept": [
@@ -51,5 +50,6 @@
   ],
   "clue": [
     "nails_in_back"
-  ]
+  ],
+  "effect_from": "data/systems/quests.json 第 4 件（id dianbei）的 fx 和 text 作准"
 }

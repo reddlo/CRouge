@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -334,3 +334,22 @@ func t_systems() -> void:
 	ok(not res.has("error"), "功能系统拼出来的阵容，引擎认得")
 	var s2 := fresh()
 	ok(not RunFlow.act(s2, {"do": "nest", "uid": 1, "into": 1})["ok"], "第一局第一天不能套")
+
+
+func t_open_fams() -> void:
+	var s := fresh(9)
+	ok(s["fams"] == ["滚", "摞", "溢", "憋"], "第一局定死开滚摞溢憋")
+	var s2 := RunFlow.new_run(9, "plain", 0, {"runs": 1})
+	ok(s2["fams"].size() == 4, "第二局起随机开四族")
+	for seed in 20:
+		var st := RunFlow.new_run(seed, "plain", 0, {"runs": seed % 3})
+		var pool := RunPool.ids(st)
+		for d in [1, 4, 8]:
+			st["day"] = d
+			var t := RunFoes.tonight(st)
+			for u in t["items"]:
+				ok(pool.has(str(u["id"])), "种子 %d 第 %d 晚对手的 %s 在这局的货池里" % [seed, d, u["id"]])
+		for w in RunData.get_all()["wilds"]:
+			for u in RunFoes.wild(st, w)["items"]:
+				ok(pool.has(str(u["id"])), "小板 %s 的 %s 在货池里" % [w["id"], u["id"]])
+		ok(pool.has(str(RunPool.roll_loot(st, "套")["id"])), "战利品在货池里")

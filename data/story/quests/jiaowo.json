@@ -5,7 +5,6 @@
   "from": "漏网",
   "to": "隔代",
   "days": 3,
-  "belly": "宿主的块推不走，也敲不掉",
   "dent": "站住",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [],
   "clue": [
     "handles_off"
-  ]
+  ],
+  "effect_from": "data/systems/quests.json 第 37 件（id jiaowo）的 fx 和 text 作准"
 }

@@ -5,7 +5,6 @@
   "from": "掂掂",
   "to": "封口",
   "days": 2,
-  "belly": "灌给宿主的水它不收，直接推给外侧邻居",
   "dent": "小声",
   "switch": [],
   "accept": [
@@ -47,5 +46,6 @@
     "laosangai",
     "heli"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准"
 }

@@ -5,7 +5,6 @@
   "from": "旧提手",
   "to": "原来那位",
   "days": 3,
-  "belly": "原来那件的效果，减半",
   "dent": "原来那道",
   "switch": [],
   "accept": [
@@ -36,5 +35,6 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "note": "收件人随存档，交到时那一位说的话用他 barks 里 you_win 那一档挑一句接在后面。"
+  "note": "收件人随存档，交到时那一位说的话用他 barks 里 you_win 那一档挑一句接在后面。",
+  "effect_from": "data/systems/quests.json 第 44 件（id meishaowan）的 fx 和 text 作准"
 }

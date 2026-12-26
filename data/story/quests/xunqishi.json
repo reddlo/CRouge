@@ -5,7 +5,6 @@
   "from": "一堆",
   "to": "过堂",
   "days": 2,
-  "belly": "宿主响之前，先把自己的水分给架上每件一格的，各一小口",
   "dent": "空响",
   "switch": [],
   "accept": [
@@ -35,5 +34,6 @@
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 10 件（id xunyili）的 fx 和 text 作准"
 }

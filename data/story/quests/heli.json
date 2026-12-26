@@ -5,7 +5,6 @@
   "from": "沾光",
   "to": "封口",
   "days": 3,
-  "belly": "自己低着时落得更重，高着时更轻",
   "dent": "添头",
   "switch": [],
   "accept": [
@@ -40,5 +39,6 @@
     "laosangai",
     "wuguan"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 38 件（id heli）的 fx 和 text 作准"
 }
