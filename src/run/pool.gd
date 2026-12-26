@@ -46,10 +46,10 @@ static func goods_pool(state: Dictionary) -> Array:
 	var cap := RunLevels.max_level(state)
 	var base: Array = ids(state).filter(func(i): return RunRules.shape_ok(state, i))
 	while true:
-		var pool: Array = base.filter(func(i): return RunLevels.level(str(i)) <= cap)
+		var pool: Array = base.filter(func(i): return RunLevels.level(str(i)) <= cap and (not RunLevels.solo_only(state) or RunLevels.solo(str(i))))
 		if pool.size() < RunLevels.MIN_POOL:
 			var extra: Array = RunData.items().keys().filter(func(i): return RunData.usable(str(i)) and not pool.has(i) \
-				and RunRules.shape_ok(state, str(i)) and RunLevels.level(str(i)) <= cap)
+				and RunRules.shape_ok(state, str(i)) and RunLevels.level(str(i)) <= cap and (not RunLevels.solo_only(state) or RunLevels.solo(str(i))))
 			extra.sort()
 			while pool.size() < RunLevels.MIN_POOL and not extra.is_empty():
 				pool.append(extra.pop_at(RunRng.roll(state, "shop", extra.size())))

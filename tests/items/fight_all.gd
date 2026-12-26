@@ -10,6 +10,8 @@ const F := preload("res://tests/items/fight_cards.gd")
 
 const GAMES := 60
 const CELLS := 9
+## 要多打几场才碰得上的（自己的气泡被戳破、我方水白白流掉时对方外侧正好有块）
+const MORE := {"guduping": 300, "wagou": 300}
 ## 随机阵容碰不上、人工看过确实会发生的行：编号 → 行号（从 1 数）
 ## 随机阵容碰不上、另外核过的行：砂锅 3 级解封那行（fight_cards 里摆了瓶塞专门打过）；
 ## 备荒瓮「装水装到一半断了」、箍桶 4 级「相邻物品里面那件」要特定局面，这两件这次没改那几行。
@@ -38,7 +40,7 @@ func _initialize() -> void:
 				got.append({"fired": 0, "acts": {}})
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(str(id) + str(tier))
-			for g in GAMES:
+			for g in int(MORE.get(id, GAMES)):
 				var me := _lineup(rng, pool, db, str(id), tier, g % 3)
 				var foe := _lineup(rng, pool, db, "", 0, 0)
 				var res := Battle.run(me["side"], foe["side"], {"line": 60 + rng.randi() % 100, "log": true})
