@@ -257,6 +257,7 @@ func _foreground() -> void:
 	if ready_to_play:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
+		Board.focus_pair(_overlay,frame)
 		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
 
 func _ask_pause() -> void:
