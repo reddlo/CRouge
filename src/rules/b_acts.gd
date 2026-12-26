@@ -473,7 +473,7 @@ func cut(side: int, ticks: int, u: T.Unit) -> void:
 		miss(u, "没在数")
 		return
 	streak = maxi(0, streak - ticks)
-	called = mini(called, streak / call_ticks)
+	called = mini(called, streak / side_ticks[side])
 	note("断", u, str(side), ticks, {"left": streak})
 
 

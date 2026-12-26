@@ -100,6 +100,8 @@ def _spice_side(rng, side, catalog, ids):
         side["calls_need"] = 4
     if rng.random() < 0.1:
         side["arms"] = rng.choice(([2, 3, 4], [1, 1, 2]))
+    if rng.random() < 0.12:
+        side["call_ticks"] = rng.choice((0, 8, 12))
     if rng.random() < 0.15:
         side["money"] = rng.randrange(0, 26)
     return side

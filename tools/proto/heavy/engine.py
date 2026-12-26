@@ -51,6 +51,8 @@ class Battle(PlankOps, WaterOps):
         self.setups = (me, foe)
         self.need = [me.get("calls_need", rules.calls_need), foe.get("calls_need", rules.calls_need)]
         self.call_ticks = call_ticks or rules.call_ticks
+        # 一边阵容里写了 call_ticks 就盖过整场的，只管这边沾水时数得多快（§19）
+        self.side_ticks = [me.get("call_ticks") or self.call_ticks, foe.get("call_ticks") or self.call_ticks]
         self.t = 0
         self.next_due = LONG                   # 最早到点的状态是哪一拍
         self.rained = 0                        # 雨已经算到第几拍
@@ -266,7 +268,7 @@ class Battle(PlankOps, WaterOps):
         if side < 0 or self.t <= self.rules.count_from:
             return
         self.streak += 1
-        if self.streak // self.call_ticks > self.called:
+        if self.streak // self.side_ticks[side] > self.called:
             self.called += 1                    # 一拍最多喊一声
             self.calls_log.append((self.t, side, self.called))
             i = self.log.add(self.t, "声", "垫子", o=str(side), n=self.called)
@@ -457,7 +459,7 @@ class Battle(PlankOps, WaterOps):
         if self.touching != side or self.streak <= 0:
             return self.miss(u, "没在数")
         self.streak = max(0, self.streak - ticks)
-        self.called = min(self.called, self.streak // self.call_ticks)
+        self.called = min(self.called, self.streak // self.side_ticks[side])
         self.note("断", u, str(side), ticks, left=self.streak)
         return None
 

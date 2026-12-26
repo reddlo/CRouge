@@ -200,7 +200,7 @@ func step_count() -> void:
 	if side < 0 or t <= count_from:
 		return
 	streak += 1
-	if streak / call_ticks > called:
+	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
 		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
 		if called >= need[side]:
