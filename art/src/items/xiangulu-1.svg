@@ -5,7 +5,7 @@
 <g id="water" inkscape:groupmode="layer" inkscape:label="water">
 <defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M324 286.5L324 739.1L587.5 727.9L570.6 284.5Z" />
 </clipPath></defs><g clip-path="url(#level)">
-<path fill="#60D6E6" fill-rule="evenodd" d="M-5 558h1040v1100h-1040Z" />
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 465h1040v1100h-1040Z" />
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
@@ -31,7 +31,7 @@
 <path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
 <path fill="#748249" fill-rule="evenodd" d="M-15 -53L25 -50L35 30L-10 34Z" />
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M172 299L749 359L732 423L166 356ZM178 554L751 645L737 709L168 624Z" />
+<path fill="#594469" fill-rule="evenodd" d="M172 299L749 359L732 423L166 356ZM178 603L751 694L737 747L168 666Z" />
 <path fill="#748249" fill-rule="evenodd" d="M179 506L727 364L739 417L176 568Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
