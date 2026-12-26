@@ -1,6 +1,6 @@
 {
   "id": "cheng_carriers",
-  "title": "揣着不累",
+  "title": "坐着不累",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "坐稳了。明早它就跟我一个颜色了。"
+        "text": "坐稳了。明早你再来拿。"
       },
       "later": [
         {
