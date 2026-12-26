@@ -114,12 +114,20 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 			words(Rect2(label.position+Vector2(4,51),Vector2(94,81)),flaw.name,24,PAPER,false,1,2)
 	item(g.card,Rect2(r.position+Vector2(left,inset),Vector2(r.size.x-left-right,146-inset)))
 	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
+	# 价签写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
 	var price: String = "%d 块" % g.price
 	if reason != "":
 		price += " · "+(reason if reason.length() <= 4 else "买不了")
 		draw_rect(Rect2(r.position,Vector2(r.size.x,142)),Color(INK,0.2))
 	var tag := Rect2(center-r.size.x*0.46,r.position.y+147,r.size.x*0.92,52)
 	slab(tag,INK if reason == "" else PLUM,-1)
+	var listed: int = int(g.get("list_price",g.price))
+	if listed != int(g.price):
+		var old := Rect2(tag.position+Vector2(8,0),Vector2(tag.size.x*0.3,tag.size.y))
+		words(old,str(listed),24,WATER,false,1)
+		var mid: float = old.get_center().y
+		draw_line(Vector2(old.position.x+6,mid+2),Vector2(old.end.x-6,mid-2),WATER,3)
+		tag = tag.grow_individual(-tag.size.x*0.3,0,0,0)
 	words(tag,price,27,PAPER,true,1)
 	option(id)
 	target(id,r,{"do":"buy","i":i},reason,g.card,true)
@@ -131,8 +139,14 @@ func actions() -> void:
 		var reason: String = buy_reason(g,selected)
 		buyable = reason == ""
 		button("buy",Rect2(1471,317,404,101),"买%s  %d 块" % [g.card.name,g.price],{"do":"buy","i":selected},true,reason,41)
-	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"
-	button("reroll",Rect2(1471,431,404,79),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
+	# 重看能不能点只听骨架的 reroll_ok / reroll_why；白送的重看价是 0。
+	var reroll: String = ""
+	if not can("reroll"):
+		reroll = "不能重看"
+	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
+		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "块不够"
+	var cost: String = "白送" if int(body.reroll) == 0 else "%d 块" % int(body.reroll)
+	button("reroll",Rect2(1471,431,404,79),"再看一眼 "+cost,{"do":"reroll"},false,reroll,30)
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
 		services.append("散件")

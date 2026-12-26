@@ -218,7 +218,7 @@ func comparison(i: int, r: Rect2) -> void:
 	var span: float = r.size.x-135
 	if pages > 1 and (i == 1) == (panel.size.x > 900):
 		span -= 188
-	words(Rect2(r.position+Vector2(118,0),Vector2(span,h)),captions[i],26,PAPER,false,2)
+	words(Rect2(r.position+Vector2(118,0),Vector2(span,h)),captions[i],26,PAPER,false,2,2)
 
 func read_rows(r: Rect2, rows: Array[Dictionary]) -> void:
 	if rows.is_empty():
