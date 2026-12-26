@@ -1,0 +1,93 @@
+{
+  "id": "xiang_that_night",
+  "title": "那晚我也喊了",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "全场"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "天坠到架子顶，响得很照例要喊今晚谁对谁。它先没喊，转过来，磨亮的那个小坑朝着你。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "今晚{foe}对你！……这句是给大家的。下一句给你。"
+    },
+    {
+      "who": "响得很",
+      "text": "那晚我也喊了。喊有人在敲东西，一下一下的。"
+    },
+    {
+      "who": "全场",
+      "text": "响得很又报时了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "伸脚在板上点着数",
+      "need": [],
+      "now": [
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "多！我数到三十一！全晒场都听见我数了！……没跟你说！"
+      },
+      "later": []
+    },
+    {
+      "text": "敲一下它那个小坑",
+      "need": [],
+      "now": [
+        {
+          "flag": "今晚.对手全亮"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "铛。全场都转过来，它只好接着报今晚的事。"
+      },
+      "later": []
+    },
+    {
+      "text": "等天再坠低一点",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "低了也没用。我这儿没有小声。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "daodao_hit"
+  ]
+}

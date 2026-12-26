@@ -1,0 +1,162 @@
+[
+  {
+    "name": "垫子",
+    "body": "顶着",
+    "place": "当中",
+    "main": true,
+    "fam5": "晃",
+    "first_run": true
+  },
+  {
+    "name": "一堆",
+    "body": "堆着",
+    "place": "当中",
+    "main": true,
+    "fam5": "套",
+    "first_run": true
+  },
+  {
+    "name": "倒倒",
+    "body": "挂着",
+    "place": "当中上头",
+    "main": true,
+    "fam5": "溢",
+    "first_run": true
+  },
+  {
+    "name": "浅浅",
+    "body": "摊着",
+    "place": "当中偏高的一边",
+    "main": true,
+    "fam5": "捞",
+    "first_run": true
+  },
+  {
+    "name": "封口",
+    "body": "捂着",
+    "place": "最低处",
+    "main": true,
+    "fam5": "憋",
+    "first_run": true
+  },
+  {
+    "name": "晒两天",
+    "body": "晾着",
+    "place": "晒场",
+    "main": false,
+    "fam5": "顶",
+    "first_run": true
+  },
+  {
+    "name": "一肚子",
+    "body": "绷着",
+    "place": "晒场",
+    "main": false,
+    "fam5": "顶",
+    "first_run": false
+  },
+  {
+    "name": "响得很",
+    "body": "空着",
+    "place": "晒场",
+    "main": false,
+    "fam5": "顶",
+    "first_run": true
+  },
+  {
+    "name": "隔代",
+    "body": "套着",
+    "place": "晒场",
+    "main": false,
+    "fam5": "顶",
+    "first_run": true
+  },
+  {
+    "name": "撑着",
+    "body": "囤着",
+    "place": "水口",
+    "main": false,
+    "fam5": "攒",
+    "first_run": true
+  },
+  {
+    "name": "拿着呢",
+    "body": "扛着",
+    "place": "水口",
+    "main": false,
+    "fam5": "攒",
+    "first_run": false
+  },
+  {
+    "name": "沾光",
+    "body": "粘着",
+    "place": "水口",
+    "main": false,
+    "fam5": "攒",
+    "first_run": false
+  },
+  {
+    "name": "漏网",
+    "body": "兜着",
+    "place": "板缝",
+    "main": false,
+    "fam5": "滚",
+    "first_run": true
+  },
+  {
+    "name": "别晃",
+    "body": "澄着",
+    "place": "板缝",
+    "main": false,
+    "fam5": "滚",
+    "first_run": false
+  },
+  {
+    "name": "两片",
+    "body": "夹着",
+    "place": "板缝",
+    "main": false,
+    "fam5": "滚",
+    "first_run": false
+  },
+  {
+    "name": "挨个儿",
+    "body": "串着",
+    "place": "当中",
+    "main": false,
+    "fam5": "粘",
+    "first_run": false
+  },
+  {
+    "name": "先押着",
+    "body": "扣着",
+    "place": "当中",
+    "main": false,
+    "fam5": "粘",
+    "first_run": false
+  },
+  {
+    "name": "过堂",
+    "body": "通着",
+    "place": "当中",
+    "main": false,
+    "fam5": "粘",
+    "first_run": true
+  },
+  {
+    "name": "没拆",
+    "body": "包着",
+    "place": "当中",
+    "main": false,
+    "fam5": "粘",
+    "first_run": true
+  },
+  {
+    "name": "掂掂",
+    "body": "掂着",
+    "place": "当中",
+    "main": false,
+    "fam5": "粘",
+    "first_run": false
+  }
+]

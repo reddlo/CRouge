@@ -1,0 +1,243 @@
+class_name RunView
+## 画面数据（契约 4-run 第 2 节）：这一刻画面上该有的一切。界面只读这个，不读状态。
+
+
+static func build(s: Dictionary) -> Dictionary:
+	var phase := str(s["phase"])
+	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s)}
+	match phase:
+		"handle":
+			v["body"] = _handle(s)
+		"map":
+			v["body"] = _map(s)
+		"shop":
+			v["body"] = _shop(s)
+		"event":
+			v["body"] = RunEvents.body(s)
+		"pick":
+			v["body"] = _pick(s)
+		"plank":
+			v["body"] = {"options": s["now"]["options"], "laid": _laid(s)}
+		"wild":
+			v["body"] = _wild(s)
+		"rack":
+			v["body"] = _rack(s)
+		"battle":
+			v["body"] = _battle(s)
+		"result":
+			v["body"] = _result(s)
+		"night":
+			v["body"] = {"gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"]}
+		"end":
+			v["body"] = _end(s)
+	return v
+
+
+static func can(s: Dictionary) -> Array:
+	var out: Array = RunFlow.CAN.get(str(s["phase"]), []).duplicate()
+	var now: Dictionary = s.get("now", {})
+	match str(s["phase"]):
+		"event":
+			out = ["next"] if bool(now.get("chosen", false)) else ["choose"]
+		"result":
+			if not _can_retry(s):
+				out.erase("retry")
+		"pick":
+			if not bool(now.get("skip", false)):
+				out.erase("leave")
+		"end":
+			if bool(now.get("done", false)):
+				out = []
+			elif str(now.get("ending", "")) != "" or not bool(now.get("won", false)):
+				out = ["next"]
+			elif now.get("choices", []).is_empty():
+				out = ["pick"]
+			else:
+				out = ["pick", "choose"]
+	if s["shelf"].is_empty() and s["bag"].is_empty():
+		for k in ["move", "bag", "sell", "merge", "nest", "take_out"]:
+			out.erase(k)
+	if not RunRules.unlocked(s, "merge"):
+		out.erase("merge")
+	if not RunRules.unlocked(s, "nest"):
+		out.erase("nest")
+		out.erase("take_out")
+	return out
+
+
+static func _can_retry(s: Dictionary) -> bool:
+	return str(s["now"].get("kind", "")) == "night" and s["now"].get("orig") == null
+
+
+static func top(s: Dictionary) -> Dictionary:
+	var steps := int(RunEconomy.e("steps"))
+	var step := int(s.get("step", 0))
+	var sky := 0.0
+	var wild_fight := str(s.get("now", {}).get("kind", "")) == "wild" and ["battle", "result"].has(str(s["phase"]))
+	match str(s["phase"]) if not wild_fight else "":
+		"rack", "battle", "result":
+			sky = 0.95
+		"night", "end":
+			sky = 1.0
+		_:
+			sky = clampf(float(step - 1) / float(steps + 1), 0.0, 1.0)
+	var t: Dictionary = s.get("tonight", {})
+	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
+	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
+		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
+	return {"day": int(s["day"]), "step": step, "steps": steps, "money": int(s["money"]), "high": int(s["high"]),
+		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
+		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
+
+
+static func shelf(s: Dictionary) -> Dictionary:
+	var items: Array = []
+	for h in s["shelf"]:
+		items.append(_card(s, h))
+	return {"cells": RunRules.shelf_cells(s) if int(s["day"]) > 0 else 0, "items": items, "planks": _laid(s)}
+
+
+static func bag(s: Dictionary) -> Dictionary:
+	var items: Array = []
+	for h in s["bag"]:
+		items.append(_card(s, h))
+	return {"cells": RunRules.bag_cells(s) if int(s["day"]) > 0 else 0, "items": items}
+
+
+static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
+	var c := RunCards.card(h, {"twin": RunShelf.twin_of(s, h) != 0 and RunRules.unlocked(s, "merge")})
+	c["bench"] = bool(h.get("bench", false))
+	c["dead"] = bool(h.get("quest_dead", false))
+	return c
+
+
+static func _laid(s: Dictionary) -> Array:
+	var out: Array = []
+	for p in s["planks"]:
+		var name := str(p["id"])
+		for d in RunData.get_all()["planks"]:
+			if str(d["id"]) == str(p["id"]):
+				name = str(d["name"])
+		out.append({"id": p["id"], "name": name, "seg": int(p["seg"])})
+	return out
+
+
+static func _handle(s: Dictionary) -> Dictionary:
+	var opts: Array = []
+	var hs: Array = RunData.get_all()["handles"]
+	for i in hs.size():
+		var h: Dictionary = hs[i]
+		var locked: bool = not s["unlocked"].has(str(h["id"]))
+		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked,
+			"unlock": h.get("unlock", "") if locked else ""})
+	var ranks: Array = []
+	for r in RunData.get_all()["ranks"]:
+		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})
+	return {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+
+
+static func _map(s: Dictionary) -> Dictionary:
+	var opts: Array = []
+	for o in s["now"]["options"]:
+		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": o["line"], "reward": o["reward"]}
+		if str(o["kind"]) == RunMap.KIND_WILD:
+			v["loot"] = [RunCards.card(o["pay"]["loot"])]
+			v["money"] = int(o["pay"]["money"])
+		opts.append(v)
+	return {"options": opts}
+
+
+static func _shop(s: Dictionary) -> Dictionary:
+	var now: Dictionary = s["now"]
+	var goods: Array = []
+	var owned := RunPool.owned_names(s)
+	for g in now["goods"]:
+		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
+		var twin := false
+		for where in (["shelf", "bag"] if RunRules.unlocked(s, "merge") else []):
+			for o in s[where]:
+				if str(o["id"]) == str(g["id"]) and int(o["tier"]) == int(g["tier"]):
+					twin = true
+		goods.append({"card": RunCards.card(h, {"price": int(g["price"]), "twin": twin}), "price": int(g["price"]),
+			"sold": bool(g["sold"]), "lock": false, "ok": int(s["money"]) >= int(g["price"]) and not bool(g["sold"]),
+			"why": "" if int(s["money"]) >= int(g["price"]) else "块不够"})
+	var keeper := str(now["keeper"])
+	return {"who": keeper, "line": _shop_line(keeper), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
+		"parts": [], "service": null}
+
+
+static func _shop_line(keeper: String) -> String:
+	match keeper:
+		"倒倒":
+			return "这是您说的。"
+		"一堆":
+			return "这件谁要？——表决。"
+		"浅浅":
+			return "都是今早漂过来的。底下那几件我没看。"
+	return "随便看。"
+
+
+static func _pick(s: Dictionary) -> Dictionary:
+	var now: Dictionary = s["now"]
+	var opts: Array = []
+	var arr: Array = now["options"]
+	for i in arr.size():
+		var h := RunShelf.get_item(s, int(arr[i]))
+		opts.append({"i": i, "uid": int(arr[i]), "name": str(RunData.item(str(h.get("id", ""))).get("name", "")), "ok": true, "why": ""})
+	return {"ask": now["ask"], "kind": now.get("pick_kind", "item"), "options": opts, "skip": bool(now.get("skip", false))}
+
+
+static func _foe_cards(items: Array) -> Array:
+	var out: Array = []
+	for u in items:
+		out.append(RunCards.card({"uid": 0, "id": u["id"], "tier": int(u["tier"]), "cell": int(u["cell"])}))
+	return out
+
+
+static func _wild(s: Dictionary) -> Dictionary:
+	var opts: Array = []
+	for o in s["now"]["options"]:
+		opts.append({"i": o["i"], "name": o["name"], "line": o["line"], "shelf": _foe_cards(o["pay"]["foe"]["items"]),
+			"loot": [RunCards.card(o["pay"]["loot"])], "money": int(o["pay"]["money"])})
+	return {"options": opts}
+
+
+static func _rack(s: Dictionary) -> Dictionary:
+	var t: Dictionary = s["tonight"]
+	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
+		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "retry": s["now"].get("orig") != null}
+
+
+static func _battle(s: Dictionary) -> Dictionary:
+	var now: Dictionary = s["now"]
+	return {"me": now["me"], "foe": now["foe"], "opts": now["opts"], "kind": now["kind"], "foe_name": now["foe_name"]}
+
+
+static func _result(s: Dictionary) -> Dictionary:
+	var now: Dictionary = s["now"]
+	var sum: Dictionary = now["sum"]
+	var gain := {}
+	if str(now["kind"]) == "wild" and int(sum["winner"]) == 0:
+		gain = {"money": int(now["money"]), "items": [RunCards.card(now["loot"])]}
+	elif str(now["kind"]) == "night":
+		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
+	return {"winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
+		"words": sum["words"], "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
+		"can_retry": _can_retry(s), "retry": now.get("orig") != null, "high": int(s["high"])}
+
+
+static func _end(s: Dictionary) -> Dictionary:
+	var now: Dictionary = s["now"]
+	var kind := str(now["ending"])
+	var data := RunEnd.ending_data(kind) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
+	var pick: Array = []
+	if bool(now["won"]) and kind == "" :
+		for i in s["shelf"].size():
+			pick.append({"i": i, "uid": int(s["shelf"][i]["uid"]), "name": str(RunData.item(str(s["shelf"][i]["id"]))["name"])})
+	var won := 0
+	for r in s["history"]:
+		if int(r["winner"]) == 0:
+			won += 1
+	return {"kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
+		"done": bool(now["done"]), "stats": {"nights_won": won, "nights_lost": s["history"].size() - won,
+		"money_spent": int(s.get("spent", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}

@@ -1,0 +1,113 @@
+{
+  "id": "cheng_note",
+  "title": "哪儿空了一块",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着在口里翻，翻出一张条子又塞回去，又翻出来。坐处旁边有一只坑，空着。",
+  "bind": {
+    "e": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "我家哪儿空了一块。不是缺东西，我什么都有。就是空。"
+    },
+    {
+      "who": "撑着",
+      "text": "这张你捎给拿着呢。写的什么我也不知道，写的时候就想到它了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下催条",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "cuitiao",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "撑着"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "两天。它不回话，我就当我想多了。"
+      },
+      "later": []
+    },
+    {
+      "text": "往那个坑里放一件",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$e"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "放上了？不对，不是这个样子。明早拿回去吧。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$e",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "站进那个坑里",
+      "need": [],
+      "now": [
+        {
+          "flag": "撑着.想起坑"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "你站进去？你太空，坐不住。那坑原来是块石头，我想起一半了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

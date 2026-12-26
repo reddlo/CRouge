@@ -1,0 +1,90 @@
+{
+  "id": "daodao_rope_end",
+  "title": "一截绳头",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "倒倒的鼓包里露出一截绳头，跟他身上那根是一根，剪口很齐。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "这截绳头，您说扔，我就扔。"
+    },
+    {
+      "who": "倒倒",
+      "text": "您没说，那就请您捎给漏网。他那儿接什么都行，接了就不算谁扔的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下绳头",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "shengtou",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您接的。我记您接的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把绳头往缝里一丢",
+      "need": [],
+      "now": [
+        {
+          "flag": "漏网.捡到绳头"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您丢的。我看见了，是您丢的。"
+      },
+      "later": [
+        {
+          "after": "stall:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "倒倒的绳头。他没来问，那就是我的。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒的鼓包里还露着那截绳头。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,122 @@
+{
+  "id": "xianya_pawn",
+  "title": "押一晚",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 3
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "先押着扣在当中，沿上两道朝外的划痕。它看见你架上那件三格的，沿撇得更开了。",
+  "bind": {
+    "big": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "size": 3
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "押什么都行。押三晚，第四天清早自己回去，多一块利。"
+    },
+    {
+      "who": "先押着",
+      "text": "利钱掏不出来，它就算在我这儿长大的。长大的东西认我。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "押{big}三晚",
+      "need": [],
+      "now": [
+        {
+          "away": {
+            "item": "$big",
+            "days": 3,
+            "to": "先押着",
+            "back": [
+              {
+                "money": -6
+              }
+            ]
+          }
+        },
+        {
+          "money": 5
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "押在我这儿，看得见，拿不着。看得见就是没丢。"
+      },
+      "later": [
+        {
+          "after": "returned:$big",
+          "until": "once",
+          "say": {
+            "who": "先押着",
+            "text": "在，你看，在呢。拿走吧，掀快点。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "看它底下扣着什么",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.看过那只提手"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "那只不卖。它没问过价，我也没开过价。"
+      },
+      "later": []
+    },
+    {
+      "text": "什么都不押",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "先押着",
+        "text": "也行。利钱先欠着，什么事还没想好。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "先押着又把沿撇开了一点。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "handles_off"
+  ]
+}

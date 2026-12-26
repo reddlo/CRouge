@@ -1,0 +1,240 @@
+{
+ "phase": "battle",
+ "top": {
+  "day": 1,
+  "step": 4,
+  "steps": 3,
+  "money": 2,
+  "high": 0,
+  "high_max": 3,
+  "sky": 0.95,
+  "tonight": {
+   "name": "先押着",
+   "kind": "住户",
+   "hint": "攒"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
+ },
+ "shelf": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 13",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 12,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "落完以后，外侧邻居敞开",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "luojingshi",
+    "name": "落井石",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 4,
+    "fam": "捞",
+    "lines": [
+     {
+      "on": "有块掉进水里",
+      "do": "落方 20",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "掉的是对面的块，就直接落在梢段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": []
+ },
+ "bag": {
+  "cells": 5,
+  "items": []
+ },
+ "body": {
+  "me": {
+   "cells": 5,
+   "money": 2,
+   "arms": [
+    1,
+    2,
+    3
+   ],
+   "calls_need": 3,
+   "ctx": {
+    "nights": 0,
+    "losses": 0,
+    "delivered": 0,
+    "spent": 8
+   },
+   "items": [
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "xintoushi",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "luojingshi",
+     "tier": 0,
+     "cell": 4
+    }
+   ],
+   "planks": []
+  },
+  "foe": {
+   "cells": 5,
+   "money": 3,
+   "arms": [
+    1,
+    2,
+    3
+   ],
+   "calls_need": 3,
+   "ctx": {
+    "nights": 0,
+    "losses": 0,
+    "delivered": 0,
+    "spent": 9
+   },
+   "items": [
+    {
+     "id": "tiegongji",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "cunqianguan",
+     "tier": 0,
+     "cell": 3
+    }
+   ],
+   "planks": []
+  },
+  "opts": {
+   "line": 180,
+   "nails": 0,
+   "call_ticks": 10,
+   "log": true
+  },
+  "kind": "night",
+  "foe_name": "先押着"
+ },
+ "can": [
+  "next"
+ ]
+}

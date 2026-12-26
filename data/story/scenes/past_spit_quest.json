@@ -1,0 +1,119 @@
+{
+  "id": "past_spit_quest",
+  "title": "没捎完的",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "板缝",
+  "cast": [
+    "旧提手"
+  ],
+  "when": {
+    "day": [
+      3,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "held_quests": [
+        ">=",
+        1
+      ],
+      "runs": [
+        ">=",
+        2
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "旧提手坐在缝底下，拱里卡着一件东西，不是它吞的那件，是更早的，颜色跟它一样了。",
+  "bind": {
+    "old": {
+      "pick": "first",
+      "from": "old_handle"
+    },
+    "receiver": {
+      "pick": "first",
+      "from": "old_handle",
+      "filter": {}
+    }
+  },
+  "lines": [
+    {
+      "who": "旧提手",
+      "text": "这件是我扣下的。第{old.run}局，{old.quest_to}的。"
+    },
+    {
+      "who": "旧提手",
+      "text": "它记着呢，记得很细。我不敢上去。你替我送了吧。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下，替它送",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "meishaowan",
+            "into": "pick"
+          }
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "轻了。……轻了是这个滋味。"
+      },
+      "later": []
+    },
+    {
+      "text": "坐下陪它一会儿",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "旧提手",
+        "text": "你坐不住的。你空着，一阵风就起来了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{old.quest_to}领到缝边来",
+      "need": [
+        {
+          "here": "$receiver"
+        }
+      ],
+      "now": [
+        {
+          "flag": "旧提手.见过收件人"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "收件人在缝边站了一会儿，没下来，也没走。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "旧提手拱里那件，颜色又深了一点。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "托付 44。{old.quest_to} 是那件扣下的托付原来的收件人；第三个选项的 $receiver 由骨架按存档绑，那位这一局不在就不出这个选项。"
+}

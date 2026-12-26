@@ -1,0 +1,132 @@
+{
+  "id": "nazhe_keep",
+  "title": "拿久了嘴顺",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size_min": 3
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "拿着呢看着你那件三格的往前凑，石头跟着一歪，差点砸在你架子上。",
+  "bind": {
+    "big": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "size_min": 3
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "这件大。挂不下就搁我这儿，我替你拿着。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "过三晚不来取，我就开始跟人说是我的。不是坏心，是拿久了嘴顺。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{big}存它那儿三晚",
+      "need": [],
+      "now": [
+        {
+          "away": {
+            "item": "$big",
+            "days": 3,
+            "to": "拿着呢",
+            "back": [
+              {
+                "dent": {
+                  "who": "$big",
+                  "dent": "站住"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "help": "拿着呢"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "放心，我拿得稳。我什么都拿得稳。"
+      },
+      "later": [
+        {
+          "after": "returned:$big",
+          "until": "once",
+          "say": {
+            "who": "拿着呢",
+            "text": "这件？我的。……哦，你的。你再晚一晚来就不好说了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "拿石头跟{big}比",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "拿着呢",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "比什么，这块又不是我的。……你那件比它沉？别往外说。"
+      },
+      "later": []
+    },
+    {
+      "text": "替它把石头挪正",
+      "need": [],
+      "now": [
+        {
+          "help": "拿着呢"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "石头没挪动。桩底下那圈白又磨深了一层。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

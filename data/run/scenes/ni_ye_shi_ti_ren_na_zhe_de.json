@@ -1,0 +1,140 @@
+{
+  "id": "ni_ye_shi_ti_ren_na_zhe_de",
+  "title": "你也是替人拿着的",
+  "kind": "once_per_run",
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "quest_dead": true
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "拿着呢绕着你的架子转了一圈，停在{bottle}跟前。那里头长着一样不是你的东西，已经跟瓶子一个颜色了。",
+  "bind": {
+    "bottle": {
+      "pick": "has_quest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "你这个，也是替人拿着的？"
+    },
+    {
+      "who": "拿着呢",
+      "text": "头几晚难受，老觉得人家在后头。后来就好了。后来它就跟你一个颜色了。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "我教你一句：‘它没来要过。’说的时候要像盼着它来。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "跟它学",
+      "need": [],
+      "now": [
+        {
+          "flag": "拖油瓶.认下"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "你看，沉了吧。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "收件人不再来你架子底下坐着。算结局三的时候，这一件顶两件"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "{bottle}·肚：里头那样东西，效果翻倍"
+    },
+    {
+      "text": "带撑着来看那块石头",
+      "need": [
+        {
+          "flag": "撑着.在场"
+        }
+      ],
+      "now": [
+        {
+          "money": 6
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "我说怎么老觉得少点什么。"
+      },
+      "later": [
+        {
+          "after": "tonight",
+          "do": {
+            "note": "拿着呢当晚就飘了，拴在晒场。水口少一个代存的，你存在它那儿的东西当场还你"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": false
+    },
+    {
+      "text": "连瓶子一块儿送还",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "bottle"
+        }
+      ],
+      "reply": {
+        "who": "",
+        "text": "收件人把瓶子也收了，没说话。"
+      },
+      "later": [
+        {
+          "after": "scene_end",
+          "do": {
+            "note": "门口少一颗石子。这件不再算你扣着的"
+          },
+          "until": "once"
+        },
+        {
+          "after": "day+2",
+          "do": {
+            "note": "对面架上挂着它"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false
+    }
+  ],
+  "seen_again": {
+    "stage": "拿着呢看了看你的架子，往旁边挪了挪，给你让出一块地方。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "bind_note": "has_quest 要只挑“长死的”托付，不是还在期限里的；撑着这一局不在，第二个选项不出现（need 撑着.在场 由程序按到场名单置）"
+}

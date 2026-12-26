@@ -1,0 +1,218 @@
+"""托付、招呼、引导、词条的检查。"""
+import json
+import os
+
+import gate
+from schema import RESIDENTS, SPEAKERS, LIMITS, QUOTA, QUEST_IDS, BARK_KINDS
+
+QUEST_MOMENTS = ["accept", "carry", "deliver", "expire"]
+
+
+def _text_lines(node):
+    """一个时刻可以是一句 {who,text}，也可以是几句的数组。"""
+    if isinstance(node, dict):
+        return [node]
+    if isinstance(node, list):
+        return [x for x in node if isinstance(x, dict)]
+    return []
+
+
+def check_quests(story, verbs, rep, load):
+    d = os.path.join(story, "quests")
+    if not os.path.isdir(d):
+        rep.quota("data/story/quests 还没有")
+        return
+    seen = set()
+    for fname in sorted(os.listdir(d)):
+        if not fname.endswith(".json"):
+            continue
+        q = load(os.path.join(d, fname), rep)
+        if q is None:
+            continue
+        where = f"quests/{fname}"
+        qid = q.get("id")
+        if qid not in QUEST_IDS:
+            rep.errs.append(f"{where}: 托付编号不认得：{qid}")
+            continue
+        if q.get("no") != QUEST_IDS[qid]:
+            rep.errs.append(f"{where}: no 要是 {QUEST_IDS[qid]}")
+        seen.add(qid)
+        for k in ("name", "from", "to", "days"):
+            if k not in q:
+                rep.errs.append(f"{where}: 少字段 {k}")
+        for who in (q.get("from"), q.get("to")):
+            if who and who not in SPEAKERS and who not in ("没写", "原来那位"):
+                rep.errs.append(f"{where}: 人不认得：{who}")
+        for m in QUEST_MOMENTS:
+            lines = _text_lines(q.get(m))
+            if not lines:
+                rep.errs.append(f"{where}: 少了“{m}”这个时刻的话")
+            if len(lines) > 3:
+                rep.errs.append(f"{where}.{m}: 一小段至多三句")
+            for i, ln in enumerate(lines):
+                who, text = ln.get("who"), ln.get("text", "")
+                if who is not None and who not in SPEAKERS:
+                    rep.errs.append(f"{where}.{m}[{i}]: 人不认得：{who}")
+                if len(gate.render(text)) > LIMITS["quest_line"]:
+                    rep.errs.append(f"{where}.{m}[{i}]: {len(text)} 字，上限 {LIMITS['quest_line']}")
+                gate.check_text(text, who, f"{where}.{m}[{i}]", rep.errs, rep.warns)
+                if ln.get("who") == "一堆":
+                    for n in gate.votes(text):
+                        if n == 0 or n >= 39:
+                            rep.errs.append(f"{where}.{m}[{i}]: 全票只许场面 7 用")
+    if len(seen) < QUOTA["quests"]:
+        miss = sorted(set(QUEST_IDS) - seen, key=lambda k: QUEST_IDS[k])
+        rep.quota(f"托付 {len(seen)} 件，要 48 件；缺 {','.join(miss[:12])}{'…' if len(miss) > 12 else ''}")
+
+
+def check_barks(story, verbs, rep, load):
+    p = os.path.join(story, "barks.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/barks.json 还没有")
+        return
+    b = load(p, rep)
+    if b is None:
+        return
+    people = b.get("people", {})
+    allowed_when = set(b.get("when_keys", {}).keys())
+    seen_text = {}
+    for who in RESIDENTS:
+        entry = people.get(who)
+        if entry is None:
+            rep.quota(f"barks: {who} 没有")
+            continue
+        for kind in BARK_KINDS:
+            arr = entry.get(kind, [])
+            if len(arr) < QUOTA["barks_each"]:
+                rep.quota(f"barks: {who}.{kind} 只有 {len(arr)} 句，要 {QUOTA['barks_each']} 句")
+            lim = LIMITS["stall"] if kind == "stall" else LIMITS["bark"]
+            for i, it in enumerate(arr):
+                where = f"barks.{who}.{kind}[{i}]"
+                text = it.get("text", "") if isinstance(it, dict) else ""
+                spk = it.get("who", who) if isinstance(it, dict) else who
+                if len(gate.render(text)) > lim:
+                    rep.errs.append(f"{where}: {len(gate.render(text))} 字，上限 {lim}：{text}")
+                gate.check_text(text, spk if spk in SPEAKERS else who, where, rep.errs, rep.warns)
+                for k in (it.get("when") or {}):
+                    if k not in allowed_when:
+                        rep.errs.append(f"{where}: when 的键不认得：{k}")
+                if text in seen_text:
+                    rep.errs.append(f"{where}: 和 {seen_text[text]} 一字不差")
+                seen_text[text] = where
+    for who in people:
+        if who not in RESIDENTS:
+            rep.errs.append(f"barks: 不认得的人 {who}")
+
+
+def check_guide(story, verbs, rep, load):
+    p = os.path.join(story, "guide.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/guide.json 还没有")
+        return
+    g = load(p, rep)
+    if g is None:
+        return
+    ids = set()
+    for i, it in enumerate(g.get("steps", [])):
+        where = f"guide.steps[{i}]"
+        if it.get("id") in ids:
+            rep.errs.append(f"{where}: id 重复")
+        ids.add(it.get("id"))
+        t = it.get("text", "")
+        if len(t) > LIMITS["guide"]:
+            rep.errs.append(f"{where}: {len(t)} 字，上限 {LIMITS['guide']}：{t}")
+        if not it.get("day") in (1, 2, 3):
+            rep.errs.append(f"{where}: 只管头三天")
+        if not it.get("done"):
+            rep.errs.append(f"{where}: 要写做对了什么就不再说（done）")
+        gate.check_text(t, None, where, rep.errs, rep.warns)
+
+
+def check_glossary(story, verbs, rep, load):
+    p = os.path.join(story, "glossary.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/glossary.json 还没有")
+        return
+    g = load(p, rep)
+    if g is None:
+        return
+    for term, it in g.get("terms", {}).items():
+        where = f"glossary.{term}"
+        t = it.get("text", "") if isinstance(it, dict) else ""
+        who = it.get("who") if isinstance(it, dict) else None
+        if not t:
+            rep.errs.append(f"{where}: 空的")
+        if len(gate.sentences(t)) > 1:
+            rep.errs.append(f"{where}: 每条一句：{t}")
+        if len(t) > LIMITS["gloss"]:
+            rep.errs.append(f"{where}: {len(t)} 字，上限 {LIMITS['gloss']}")
+        if who and who not in SPEAKERS:
+            rep.errs.append(f"{where}: 人不认得：{who}")
+        gate.check_text(t, who, where, rep.errs, rep.warns)
+
+
+def run_all(story, verbs, rep, load):
+    check_quests(story, verbs, rep, load)
+    check_barks(story, verbs, rep, load)
+    check_guide(story, verbs, rep, load)
+    check_glossary(story, verbs, rep, load)
+    check_item_refs(os.path.dirname(os.path.dirname(story)), story, rep, load)
+
+
+# ---------- 写死的物品 ----------
+
+def load_items(root, rep, load):
+    """data/items/*.json 里全部物品：{编号: 名字}。物品线交新名单后这里自动跟上。"""
+    d = os.path.join(root, "data", "items")
+    items = {}
+    if not os.path.isdir(d):
+        return items
+    for fname in sorted(os.listdir(d)):
+        if not fname.endswith(".json"):
+            continue
+        data = load(os.path.join(d, fname), rep)
+        rows = data if isinstance(data, list) else (data or {}).get("items", [])
+        for it in rows:
+            if isinstance(it, dict) and it.get("id"):
+                items[it["id"]] = it.get("name", "")
+    return items
+
+
+def _ids_in(node):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "id" and isinstance(v, str):
+                yield v
+            else:
+                yield from _ids_in(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _ids_in(v)
+
+
+def check_item_refs(root, story, rep, load):
+    """看架子的场面、引导里写死的物品，要在物品表里还在。"""
+    items = load_items(root, rep, load)
+    if not items:
+        rep.warns.append("data/items 里没读到物品，写死物品的检查跳过")
+        return
+    names = {n: i for i, n in items.items() if len(n) >= 2}
+    d = os.path.join(story, "scenes")
+    for fname in sorted(os.listdir(d)):
+        s = load(os.path.join(d, fname), rep) or {}
+        where = f"scenes/{fname}"
+        refs = list(_ids_in(s.get("when", {}).get("shelf", []))) + list(_ids_in(s.get("bind", {})))
+        for ref in refs:
+            if ref not in items:
+                rep.errs.append(f"{where}: 写死的物品 {ref} 物品表里没有了")
+        if s.get("group") != "shelf":
+            continue
+        text = json.dumps({k: s.get(k) for k in ("stage", "lines", "choices", "seen_again")}, ensure_ascii=False)
+        for n, i in names.items():
+            if n in text and n not in s.get("not_items", []):
+                rep.errs.append(f"{where}: 文字里写死了物品名“{n}”（{i}）。真是写死的就在 when.shelf 里写 id；不是指物品就加进 not_items")
+    g = load(os.path.join(story, "guide.json"), rep) or {}
+    for st in g.get("steps", []):
+        pt = st.get("point", "")
+        if pt.startswith("shelf.item:") and pt.split(":", 1)[1] not in items:
+            rep.errs.append(f"guide {st.get('id')}: 指的物品 {pt.split(':', 1)[1]} 物品表里没有了")

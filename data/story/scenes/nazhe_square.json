@@ -1,0 +1,120 @@
+{
+  "id": "nazhe_square",
+  "title": "方的不滚",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "水口",
+  "cast": [
+    "拿着呢"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tag": "方"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "拿着呢在你架子前停住，看那一排方的，看得石头都往你这边偏。",
+  "bind": {
+    "sq": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "tag": "方"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "方的好。方的拿着不滚，不滚就没人问是谁的。"
+    },
+    {
+      "who": "拿着呢",
+      "text": "这块要是圆的，早滚回主人家了。……我是说，早滚丢了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{sq}给它压石头",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$sq"
+        },
+        {
+          "money": 3
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "压上了，稳。这块……也不是我的，你别说。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它把石头搁{sq}上",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$sq"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "搁上了。我站直了一回，桩都不认得我了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$sq",
+                "dent": "站住"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "绕到石头另一面看",
+      "need": [],
+      "now": [
+        {
+          "flag": "拿着呢.石头印子"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "另一面有一道旧印子，跟撑着家那只坑一个形状。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

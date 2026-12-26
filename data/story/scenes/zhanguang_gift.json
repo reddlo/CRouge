@@ -1,0 +1,111 @@
+{
+  "id": "zhanguang_gift",
+  "title": "一块板上的",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "沾光"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "沾光身上粘着一张礼单，礼单底下压着一只小包，包角上也蹭着别人家的漆。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "沾光",
+      "text": "贺礼，送封口家。礼单写的是‘一块板上的’。三天。"
+    },
+    {
+      "who": "沾光",
+      "text": "其实隔着两块。隔着两块，也是一块地方。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下贺礼",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "heli",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "沾光"
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "送到你就说沾光家的。它收了，就是认了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把礼单揭下来",
+      "need": [],
+      "now": [
+        {
+          "flag": "沾光.礼单没了"
+        },
+        {
+          "stall": {
+            "who": "沾光",
+            "mod": "price",
+            "v": 1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "沾光",
+        "text": "揭了礼单，这包就没落款了。那还是我的，还我。"
+      },
+      "later": []
+    },
+    {
+      "text": "把礼单贴到撑着家门上",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        },
+        {
+          "person": {
+            "who": "沾光",
+            "key": "shy",
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "撑着看了半天，收下了，说她跟谁都熟。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

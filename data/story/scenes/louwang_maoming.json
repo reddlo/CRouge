@@ -1,0 +1,110 @@
+{
+  "id": "louwang_maoming",
+  "title": "冒名的一粒",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "漏网从兜里拣出一颗小东西，跟一堆的粒差不多大，搁在兜沿上，不让它滚。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "漏网",
+      "text": "这粒捡的。一堆不是老说四十一吗，差的那个，凑上。"
+    },
+    {
+      "who": "漏网",
+      "text": "它不是那粒，它自己也说不是。可凑上就不打平了，对谁都好。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给一堆",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "maoming",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "漏网"
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "就说是路过的。别说是我捡的。"
+      },
+      "later": []
+    },
+    {
+      "text": "当面问那粒是不是",
+      "need": [],
+      "now": [
+        {
+          "flag": "漏网.冒名问过"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "那粒说：不是。"
+      },
+      "later": [
+        {
+          "after": "stall:一堆",
+          "until": "once",
+          "say": {
+            "who": "一堆",
+            "text": "听说有一粒想来。——冒名的。——表决让不让冒。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把这粒扔下缝",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "漏网",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "掉下去了。下头要是有谁，又多一粒。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

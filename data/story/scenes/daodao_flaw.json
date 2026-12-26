@@ -1,0 +1,128 @@
+{
+  "id": "daodao_flaw",
+  "title": "它没走",
+  "kind": "once_ever",
+  "group": "shelf",
+  "tags": [
+    "撞",
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "flaw": 1
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "flaw_takers_here": 0
+  },
+  "weight": 3,
+  "stage": "倒倒垂下来半截，鼓包正对着你那件{stone}。浅浅在底下仰着接，三条腿垫得一样高，怕接歪了。",
+  "bind": {
+    "stone": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "flaw": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "‘每场只响一次’，您想卸，我替您说了。卸完没处放，这也是您说的。"
+    },
+    {
+      "who": "浅浅",
+      "text": "放我这儿，放我这儿，我什么都留不住，明早它自己就没了，谁也不欠谁。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "卸下来，放浅浅那儿",
+      "need": [],
+      "now": [
+        {
+          "flaw_off": {
+            "who": "$stone",
+            "to": "浅浅"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "放她那儿。您说的。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "你看，它还在！过了一夜了！"
+          }
+        }
+      ]
+    },
+    {
+      "text": "卸下来，搁自己拱里",
+      "need": [
+        {
+          "arch_free": true
+        }
+      ],
+      "now": [
+        {
+          "flaw_off": {
+            "who": "$stone",
+            "to": "arch"
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您自己留着。这个我得记两遍。"
+      },
+      "later": []
+    },
+    {
+      "text": "不卸",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "没事没事，我这儿本来也没腾地方。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [],
+  "note": "对白到浅浅那句为止，谁也不许替她难过。"
+}

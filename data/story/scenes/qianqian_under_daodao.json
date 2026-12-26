@@ -1,0 +1,121 @@
+{
+  "id": "qianqian_under_daodao",
+  "title": "接着了没有",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "浅浅",
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅趴在倒倒底下接他滴下来的水。她那洼是平的，照得见上头。倒倒从不往下看。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "他滴下来的都是平的，你看。我这儿一平，就照得见他兜里。"
+    },
+    {
+      "who": "倒倒",
+      "text": "您看下面做什么？下面是浅浅。您说是浅浅，那就是。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "低头照一照",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.照过倒倒"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "水里照出那只鼓包，底下有一截东西，短，硬，头是平的。"
+      },
+      "later": []
+    },
+    {
+      "text": "也趴下来一块儿接",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "接着了没有？……接着了也留不住。"
+      },
+      "later": []
+    },
+    {
+      "text": "把她那条短腿垫平",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$small"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "平了！水不往一边跑了！……还是跑。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$small",
+                "dent": "沿"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅还趴在倒倒底下，那洼水是平的。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "daodao_dropped",
+  "title": "掉了一截",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒",
+    "漏网"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "倒倒在改别人的件，一截拆下来的口子从上头掉下来，正落在你脚边。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "那截在您脚边。在您脚边，就是您的。"
+    },
+    {
+      "who": "倒倒",
+      "text": "您要是说不要，那也是您说的，我记上。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "捡起来收着",
+      "need": [],
+      "now": [
+        {
+          "gain_part": {
+            "slot": "mouth",
+            "from": "倒倒"
+          }
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您捡的，那就是您要的。我记上。"
+      },
+      "later": []
+    },
+    {
+      "text": "拱到缝里去",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": "漏网",
+        "text": "倒倒的口子。到我这儿，是我捡的。给你一块，算路过费。"
+      },
+      "later": []
+    },
+    {
+      "text": "站着不动",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "倒倒",
+        "text": "您不捡也不拱，那就是您定的：它就在那儿。"
+      },
+      "later": [
+        {
+          "after": "next_step",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "地上那截谁的？不说我拿走了。……拿不住，又掉了。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒头顶上又掉下来一截，这回没落在你脚边。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

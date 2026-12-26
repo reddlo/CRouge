@@ -1,0 +1,109 @@
+{
+  "id": "yidui_lastrun",
+  "title": "就是这只",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      1,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "held_quests": [
+        "has",
+        "duoyili"
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "一堆看见你，全摞成一根，朝你这边歪着。歪得很整齐，像是商量过。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "上一局那只提手捎走过一粒。——不是这只。——都一样。——{vote:21}，就是这只。"
+    },
+    {
+      "who": "一堆",
+      "text": "那一粒回来了。——回来的那粒说不是它。——表决过了，是它。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "在摊前转一圈给它们看",
+      "need": [],
+      "now": [
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "弯法不一样。——上回那只弯得周正。——这只也周正。——表决。"
+      },
+      "later": []
+    },
+    {
+      "text": "买一件一格的就走",
+      "need": [
+        {
+          "money": 2
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:一堆"
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它买了就走。——上回那只也是。——就是这只。"
+      },
+      "later": []
+    },
+    {
+      "text": "绕开它们的摊",
+      "need": [],
+      "now": [],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:一堆",
+          "until": "once",
+          "say": {
+            "who": "一堆",
+            "text": "它绕开了。——那就不是这只。——{vote:20}，不好说。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又朝你这边歪着。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

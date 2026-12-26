@@ -1,0 +1,99 @@
+{
+  "id": "daodao_guotang",
+  "title": "两个不同步",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒",
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂从当中过，走到倒倒底下停住了。倒倒的绳往上收了半截。两个谁也不先动。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "倒倒让我带话：‘我不在。’"
+    },
+    {
+      "who": "倒倒",
+      "text": "过堂替我说的。我没说。您听见我说了吗？……没有，对。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "从过堂这头钻过去",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "倒倒让我带话：‘别挤。’是它说的，我没看法。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到它们正当中",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您站这儿，那就是您不让它过。您说的。"
+      },
+      "later": []
+    },
+    {
+      "text": "去别处，给它们腾地方",
+      "need": [],
+      "now": [
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:过堂",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "倒倒让我带话：‘多谢。’原话。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "过堂和倒倒又在当中僵住了，这回是倒倒先收的绳。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "06：两人从不同时出现在一步里。这段是唯一的例外，所以它们都僵住了。"
+}

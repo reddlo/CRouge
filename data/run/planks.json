@@ -1,0 +1,8 @@
+[
+ {"id": "caoban", "name": "糙板", "text": "这段的圆块往外滚得慢一些。", "stub": true},
+ {"id": "xiecha", "name": "斜茬", "text": "落在这段的方块重一点。", "stub": true},
+ {"id": "kongxin", "name": "空心板", "text": "这段的气块不漏。", "stub": true},
+ {"id": "shiban", "name": "湿板", "text": "这段的软块粘得更牢。", "stub": true},
+ {"id": "houban", "name": "厚板", "text": "这段的块推不动。", "stub": true},
+ {"id": "jieba", "name": "节疤", "text": "这段第一块落下时多落一小份。", "stub": true}
+]

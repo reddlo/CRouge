@@ -1,0 +1,99 @@
+{
+  "id": "yiduzi_aige",
+  "title": "就是它",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "一肚子",
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "挨个儿从晒场边上过，杆子上的圈叮当响。一肚子一下子鼓大一圈，又想不起为什么。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "它！就是它！……它怎么了来着？"
+    },
+    {
+      "who": "挨个儿",
+      "text": "一个一个来。你那件压在昨天底下，昨天压在浅浅底下。"
+    },
+    {
+      "who": "一肚子",
+      "text": "你看！它不说！它不说我就更气了！好得很！"
+    }
+  ],
+  "choices": [
+    {
+      "text": "去拽它最外头那个圈",
+      "need": [],
+      "now": [
+        {
+          "help": "一肚子"
+        },
+        {
+          "flag": "挨个儿.被拽"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "外头那个是浅浅的。拽了也是浅浅的。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到它俩当中",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "你挡着我气它了！……也行，隔着你气，省气。"
+      },
+      "later": []
+    },
+    {
+      "text": "陪挨个儿走远",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "挨个儿",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "一肚子在后头瘪了半截，不知道该冲谁鼓回来。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "挨个儿一过，一肚子又鼓起来一圈。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

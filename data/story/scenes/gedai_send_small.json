@@ -1,0 +1,110 @@
+{
+  "id": "gedai_send_small",
+  "title": "沾沾湿气",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "小的被倒出来，在晒场上滚了半圈停住。隔代低着口，一时没装回去。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "听说水口日子好，湿气重。这个小的送过去，沾沾湿气。"
+    },
+    {
+      "who": "小的",
+      "text": "水口远。"
+    },
+    {
+      "who": "隔代",
+      "text": "远什么，你又不用走，人家捎你。两天。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把小的收进肚里",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "xiaode",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "这里头有水声。"
+      },
+      "later": []
+    },
+    {
+      "text": "把小的装回隔代肚里",
+      "need": [],
+      "now": [
+        {
+          "flag": "隔代.留下小的"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "装回来了？好，再长两天，长到卡住就算大了。"
+      },
+      "later": []
+    },
+    {
+      "text": "去水口问拿着呢",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "拿着呢说不是它的，它就是拿着。小的听见了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "小的",
+            "text": "它说拿着。不是它的。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}
