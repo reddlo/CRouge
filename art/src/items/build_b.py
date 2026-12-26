@@ -14,8 +14,10 @@ import bie_b
 import ding
 import lao
 import bridge_items2
+import bridge_items1_b
 
-FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao, "bridge-items2": bridge_items2}
+FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao, "bridge-items2": bridge_items2,
+            "bridge-items1": bridge_items1_b}
 
 
 def catalog():
@@ -31,7 +33,10 @@ def main():
     parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()
     art = catalog()
-    batch = art[(args.batch - 1) * 12:args.batch * 12]
+    # 第八张以八件收卷。补画从第九张开始，既有总览和刻痕次序不动。
+    groups = [art[i:min(i + 12, 92)] for i in range(0, 92, 12)]
+    groups.extend(art[i:i + 12] for i in range(92, len(art), 12))
+    batch = groups[args.batch - 1] if 1 <= args.batch <= len(groups) else ()
     if not batch or args.batch < 1:
         parser.error("批号不存在")
     keys = [obj.key for obj in batch]
