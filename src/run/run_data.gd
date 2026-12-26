@@ -235,3 +235,13 @@ static func _load_engine_planks() -> Dictionary:
 					if p is Dictionary and p.has("id"):
 						out[str(p["id"])] = {"id": p["id"], "name": str(p.get("name", p["id"])), "text": str(p.get("text", ""))}
 	return out
+
+
+static var _json_cache: Dictionary = {}
+
+
+## 读一次就记住的 JSON（数据文件一局里不变）。弯法表每量一次格数都要查，原来每次读盘，一次一毫秒多。
+static func cached_json(path: String, fallback: Variant) -> Variant:
+	if not _json_cache.has(path):
+		_json_cache[path] = read_json(path, fallback) if FileAccess.file_exists(path) else fallback
+	return _json_cache[path]

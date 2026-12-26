@@ -9,26 +9,27 @@ func paint() -> void:
 	if int(top.day) == 8:
 		eighth_night()
 		return
-	world.paint(self,margin,1.0)
 	slab(Rect2(32,102,1203,628),PAPER,-7)
 	slab(Rect2(1259,307,618,426),PAPER,-5)
 	header()
 	var foe: Dictionary = body.foe
 	var who: String = foe.get("who",foe.name)
-	standing(who,155,315,202,mood(foe))
-	world.horizon(self,Vector2(895,122),294)
-	notice(foe)
-	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(99,318,1131,213))
+	standing(who,149,293,180,mood(foe))
+	var warnings: Array = body.warn.duplicate()
+	notice(foe,warnings)
+	if warnings.is_empty():
+		words(Rect2(1298,337,536,211),"指向对面的物品，\n看看它怎么响。",32,PLUM,false,1,2)
+	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(80,298,1138,231))
 	planks(92,536,foe.get("planks",[]),"对面",PLUM)
 	planks(92,645,body.get("planks",[]),"我的",GREEN)
-	for i: int in body.warn.size():
+	for i: int in warnings.size():
 		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
-		words(Rect2(1339,328+81*i,535,77),body.warn[i],30,INK,false,0,2)
+		words(Rect2(1339,328+81*i,535,77),warnings[i],30,INK,false,0,2)
 	button("fight",Rect2(1280,597,583,132),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
 
 func eighth_night() -> void:
-	header()
+	header(false)
 	var foe: Dictionary = body.foe
 	draw_set_transform(margin+Vector2(5,104),0,Vector2(0.36,0.36))
 	world.paint(self,Vector2.ZERO,1.0)
@@ -40,7 +41,7 @@ func eighth_night() -> void:
 	var trick: String = str(foe.get("trick",""))
 	if not trick.is_empty():
 		slab(Rect2(727,191,1145,87),PLUM,-3)
-		words(Rect2(756,192,1085,80),trick,32,PAPER,false,0,2)
+		words(Rect2(756,192,1085,80),tactic(trick,1085),32,PAPER,false,0,2)
 	words(Rect2(741,282,1105,64),foe.line,29,INK,false,0,2)
 	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(738,350,1120,199))
 	planks(745,562,foe.get("planks",[]),"对面",PLUM)
@@ -51,16 +52,19 @@ func eighth_night() -> void:
 	button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
 	paint_shelf()
 
-func notice(foe: Dictionary) -> void:
+func notice(foe: Dictionary, warnings: Array) -> void:
 	var move: String = foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick","")))
-	if move.is_empty():
-		words(Rect2(282,115,585,90),foe.name,56,INK,true)
-		words(Rect2(282,200,909,110),foe.origin,29,PLUM,false,0,3)
-	else:
-		words(Rect2(277,102,313,82),foe.name,48,INK,true)
-		words(Rect2(596,110,285,65),foe.origin,26,PLUM,false,0,2)
-		slab(Rect2(259,187,955,125),PLUM,-3)
-		words(Rect2(280,188,916,119),move,33,PAPER,false,0,3)
+	var origin: String = foe.get("origin","")
+	if move.is_empty() and origin.length() > 12:
+		move = origin
+		origin = ""
+	if move.is_empty() and not warnings.is_empty():
+		move = str(warnings.pop_front())
+	words(Rect2(272,100,586,76),foe.name,49,INK,true)
+	words(Rect2(870,106,332,65),origin,26,PLUM,false,2,2)
+	if not move.is_empty():
+		slab(Rect2(256,182,959,111),PLUM,-3)
+		words(Rect2(278,182,917,108),tactic(move,917),32,PAPER,false,0,3)
 	if guiding() and guide.get("point","") == "foe":
 		money_hint(Rect2(1263,220,614,61))
 	else:
@@ -68,6 +72,17 @@ func notice(foe: Dictionary) -> void:
 		if foe.line != "":
 			slab(Rect2(1263,173,614,125),PAPER,-5)
 			words(Rect2(1284,173,570,125),foe.line,28,INK,false,0,3)
+
+func tactic(line: String, span: float) -> String:
+	var pt: int = 40 if large else 32
+	if width(_body,line,pt) <= span:
+		return line
+	var mid: int = ceili(line.length()*0.5)
+	for j: int in maxi(1,mid/2):
+		for i: int in [mid-j,mid+j]:
+			if i < line.length() and "，。；、".contains(line[i]):
+				return line.left(i+1)+"\n"+line.substr(i+1)
+	return line
 
 func planks(x: float, y: float, boards: Array, who: String, color: Color) -> void:
 	beam(Rect2(x,y,1142,78),-4,color)

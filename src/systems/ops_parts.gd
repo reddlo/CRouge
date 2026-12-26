@@ -43,7 +43,12 @@ static func _old(hand: Dictionary, slot: String) -> Variant:
 		var l := str(hand.get("lining", ""))
 		return {"part": l} if l != "" else null
 	var r: Variant = hand.get(slot, null)
-	return r.duplicate() if r is Dictionary else null
+	if not r is Dictionary:
+		return null
+	var back: Dictionary = r.duplicate()
+	if not back.has("part"):
+		back["slot"] = slot
+	return back
 
 
 ## 装上以后整件拼一遍，看主效果的口和底配不配、衬用不用得上、肚子冲不冲突。
@@ -129,12 +134,15 @@ static func scrap(hand: Dictionary, slot: String, data: Dictionary, opts: Dictio
 static func _part_of(hand: Dictionary, slot: String, data: Dictionary) -> Dictionary:
 	var own: Variant = hand.get(slot, null)
 	if own is Dictionary:
-		return own.duplicate()
+		var back: Dictionary = own.duplicate()
+		if not back.has("part"):
+			back["slot"] = slot          # 拆下来的口记着是口（审查 功能系统 4）
+		return back
 	var why := SW.can_detach(hand, slot, data)
 	if why != "":
 		return {"error": why}
 	var base := D.item_def(str(hand["id"]), data)
-	var ref := {"from": str(hand["id"]), "abil": FX.main_index(base), "act": 0}
+	var ref := {"from": str(hand["id"]), "abil": FX.main_index(base), "act": 0, "slot": slot}
 	if bool(hand.get("flaw_off", false)):
 		ref["clean"] = true
 	return ref

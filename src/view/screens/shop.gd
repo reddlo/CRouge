@@ -49,7 +49,6 @@ func reset_page() -> void:
 			break
 
 func paint() -> void:
-	paper(PAPER.lerp(INK,0.082))
 	header()
 	words(Rect2(25,108,129,72),"摊子",43,INK,true)
 	standing(body.who,202,230,139,mood(body))

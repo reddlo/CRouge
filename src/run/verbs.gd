@@ -21,6 +21,35 @@ static func item_of(state: Dictionary, bind: Dictionary, r: Variant) -> Dictiona
 	return RunShelf.get_item(state, ref(bind, r))
 
 
+## $x 若是 inner_of 绑的「肚里那件」：还套着就返回宿主肚里那一份（改它就是改内件），
+## 已经拿出来了就按它自己的 uid 在架上、背囊里找。别的照旧返回绑定的那件（审查 功能系统 10）。
+static func target(state: Dictionary, bind: Dictionary, r: Variant) -> Dictionary:
+	if not is_inner(bind, r):
+		return item_of(state, bind, r)
+	var key := str(r).trim_prefix("$")
+	var own := int(bind.get(key + ".uid", 0))
+	if own > 0:
+		var found := RunShelf.get_item(state, own)
+		if not found.is_empty():
+			return found
+	var host := item_of(state, bind, r)
+	return host["inner"] if host.get("inner", null) is Dictionary else {}
+
+
+## 绑上「肚里那件」时记下它自己的 uid；内件没有 uid（往局带回来的）就补发一个。
+static func pin_inner(state: Dictionary, bind: Dictionary) -> void:
+	for k in bind.keys():
+		var key := str(k)
+		if not key.ends_with(".inner") or bind.has(key.trim_suffix(".inner") + ".uid"):
+			continue
+		var host := RunShelf.get_item(state, int(bind.get(key.trim_suffix(".inner"), 0)))
+		if host.get("inner", null) is Dictionary:
+			if int(host["inner"].get("uid", 0)) <= 0:
+				host["inner"]["uid"] = int(state.get("next_uid", 1))
+				state["next_uid"] = int(host["inner"]["uid"]) + 1
+			bind[key.trim_suffix(".inner") + ".uid"] = int(host["inner"]["uid"])
+
+
 static func empty_bellies(state: Dictionary) -> Array:
 	var out: Array = []
 	for where in ["shelf", "bag"]:
@@ -80,6 +109,7 @@ static func _into_pick(v: Variant) -> bool:
 static func apply(state: Dictionary, v: Dictionary, bind: Dictionary) -> void:
 	var k := str(v.keys()[0])
 	var x: Variant = v[k]
+	pin_inner(state, bind)
 	if not KNOWN.has(k):
 		push_error("动词不认识：%s" % k)
 		state["notes"].append("（数据里有不认识的动词 %s，跳过）" % k)
@@ -118,11 +148,17 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 		"nest":
 			RunSys.nest(state, ref(bind, x["uid"]), ref(bind, x["into"]), true)
 		"tier_up":
-			var h := item_of(state, bind, x)
+			var h := target(state, bind, x)
 			if not h.is_empty():
 				h["tier"] = mini(3, int(h["tier"]) + 1)
 		"dent":
-			RunSys.add_dent(state, item_of(state, bind, x["who"]), str(x.get("dent", x.get("id", ""))))
+			var dh := target(state, bind, x["who"])
+			if is_inner(bind, x["who"]) and RunShelf.get_item(state, int(dh.get("uid", 0))).is_empty():
+				var dr := SysOps.add_dent(dh, {"id": RunSys.dent_id(str(x.get("dent", x.get("id", ""))))}, "", {}, RunSys.opts(state))
+				if dr["ok"]:
+					dh.merge(dr["item"], true)     # 还套着：直接改宿主肚里那一份
+			else:
+				RunSys.add_dent(state, dh, str(x.get("dent", x.get("id", ""))))
 		"flaw_off":
 			_flaw_off(state, bind, x)
 		"off_tonight", "bench":
@@ -134,7 +170,7 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			if not h3.is_empty():
 				h3["inner_locked"] = true
 		"quest_double":
-			var h4 := item_of(state, bind, x)
+			var h4 := target(state, bind, x)
 			if not h4.is_empty():
 				h4["quest_double"] = true
 		"away":

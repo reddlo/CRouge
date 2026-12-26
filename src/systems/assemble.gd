@@ -55,7 +55,7 @@ static func build(hand: Dictionary, ctx: Dictionary, db: Dictionary) -> Dictiona
 	if base.is_empty():
 		return {"error": "物品表里没有 %s" % hand.get("id", "")}
 	var tier := clampi(int(hand.get("tier", 0)), 0, 3)
-	var b := {"def": resolve_star(base, tier), "bi": {"id": hand["id"], "tier": tier,
+	var b := {"_db": db, "def": resolve_star(base, tier), "bi": {"id": hand["id"], "tier": tier,
 		"cell": int(hand.get("cell", 0))}, "side": {}, "base_secs": int(base.get("secs", 5))}
 	FX.pin_main(b["def"])       # 主效果的下标一开始就记死（审查 break should 4）
 	if bool(hand.get("flaw_off", false)):
@@ -79,8 +79,16 @@ static func _handle(b: Dictionary, hand: Dictionary, opts: Dictionary) -> void:
 		FX.apply(b, {"add_abil": [{"on": "start", "do": [{"a": "lid", "who": "self", "v": int(opts["nap_empty"])}]}]}, {})
 	if bool(opts.get("nail_all", false)):
 		b["bi"]["nailed"] = true
-	if bool(opts.get("nest_full", false)) and hand.get("inner", null) is Dictionary:
-		b["bi"]["inner_pct"] = 100
+	var inner: Variant = hand.get("inner", null)
+	if not inner is Dictionary:
+		return
+	var host_cells := int(b["def"].get("cells", 1))
+	var inner_cells := int(D.item_def(str(inner.get("id", "")), b["_db"]).get("cells", 1))
+	if bool(opts.get("nest_any_size", false)):
+		b["bi"]["inner_any"] = true          # 引擎见了才跳过「内件要比宿主小」的检查（审查 规则层 0）
+	if bool(opts.get("nest_full", false)):
+		# 全力，但大的套进小的按宿主格数 ÷ 内件格数折（三格套进一格只出三成多）
+		b["bi"]["inner_pct"] = mini(100, 100 * host_cells / maxi(1, inner_cells))
 
 
 ## ★档：到了那一档就换成另一套效果，校准系数相乘，标签并上。结果里不再有 star。

@@ -135,7 +135,7 @@ func _pick(key: String, takes: int) -> String:
 	return "%s-%d" % [key, next]
 
 
-func _slot(key: String, cap: int, group: String) -> Voice:
+func _slot(key: String, cap: int, group: String, retrigger: bool) -> Voice:
 	var candidate: Voice
 	var rank: int = PRIORITY[group]
 	var active: int = 0
@@ -149,20 +149,20 @@ func _slot(key: String, cap: int, group: String) -> Voice:
 		if v.key == key:
 			active += 1
 			if active >= cap:
-				return v if group in ["ui", "resident", "result", "count", "bucket"] else null
+				return v if retrigger or group in ["ui", "resident", "result", "count", "bucket"] else null
 		if PRIORITY[v.group] < rank:
 			candidate = v
 			rank = PRIORITY[v.group]
 	return candidate
 
 
-func fire(key: String, side: int = -1, pitch: float = 1.0, gain: float = 1.0) -> bool:
+func fire(key: String, side: int = -1, pitch: float = 1.0, gain: float = 1.0, retrigger: bool = false) -> bool:
 	if not Bank.CUES.has(key):
 		push_error("声音清单缺少 %s" % key)
 		return false
 	var row: Array = Bank.CUES[key]
 	var group: String = row[2]
-	var v: Voice = _slot(key, row[1], group)
+	var v: Voice = _slot(key, row[1], group, retrigger)
 	if v == null:
 		return false
 	var path: String = SFX + _pick(key, row[0]) + ".ogg"
