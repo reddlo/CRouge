@@ -76,7 +76,7 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			return ""
 		"reroll":
 			if bool(s["now"].get("peddler", false)):
-				return "货郎的货就这三件，不能重看"
+				return "货郎的货不能刷新"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1

@@ -228,9 +228,9 @@ static func _shop(s: Dictionary) -> Dictionary:
 	var reroll := {"price": 0, "ok": true, "why": ""} if int(now.get("free_rerolls", 0)) > 0 else quote(s, "reroll", RunEconomy.reroll_cost(s))
 	var peddler := bool(now.get("peddler", false))
 	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods,
-		"reroll": null if peddler else int(reroll["price"]),
+		"reroll": 0 if peddler else int(reroll["price"]),
 		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler,
-		"reroll_why": "货郎的货就这三件，不能重看" if peddler else str(reroll["why"]),
+		"reroll_why": "货郎的货不能刷新" if peddler else str(reroll["why"]),
 		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler}
 
 

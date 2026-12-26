@@ -153,7 +153,7 @@ static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> D
 			best_i = i
 	if best_i >= 0:
 		return {"do": "buy", "i": best_i}
-	if int(v["top"]["money"]) >= int(v["body"]["reroll"]) + 8 and int(v["body"]["reroll"]) <= 3:
+	if bool(v["body"].get("reroll_ok", true)) and int(v["top"]["money"]) >= int(v["body"]["reroll"]) + 8 and int(v["body"]["reroll"]) <= 3:
 		return {"do": "reroll"}
 	return {"do": "leave"}
 
