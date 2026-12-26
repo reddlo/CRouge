@@ -25,7 +25,7 @@
   [24, 32, 32, 12]
  ],
  "twin_weight": 4,
- "twin_pity": 2,
+ "twin_pity": 1,
  "open_fams": 4,
  "starters_per_fam": 2,
  "map_kind_weights": {"摊子": 45, "事": 30, "小板": 25},

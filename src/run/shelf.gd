@@ -211,76 +211,6 @@ static func sell(state: Dictionary, uid: int) -> String:
 	return ""
 
 
-## 同名同档两件合成高一档，留在 a 的位置。凹痕两件合起来挑，至多三道。
-static func merge(state: Dictionary, a: int, b: int, keep_dents: Array) -> String:
-	if a == b:
-		return "要两件"
-	var ha := get_item(state, a)
-	var hb := get_item(state, b)
-	if ha.is_empty() or hb.is_empty():
-		return "没有这件"
-	if str(ha["id"]) != str(hb["id"]) or int(ha["tier"]) != int(hb["tier"]):
-		return "要同名同档"
-	if int(ha["tier"]) >= 3:
-		return "已经是沉档"
-	if str(hb.get("quest", "")) != "" or hb.get("inner") is Dictionary:
-		return "那件肚里占着"
-	if not RunRules.unlocked(state, "merge"):
-		return "第二天才能升档"
-	var pool: Array = []
-	for d in ha["dents"] + hb["dents"]:
-		if not pool.has(d):
-			pool.append(d)
-	var dents: Array = []
-	for d in (keep_dents if not keep_dents.is_empty() else pool):
-		if pool.has(d) and dents.size() < RunDents.MAX_DENTS:
-			dents.append(d)
-	take(state, b)
-	ha["tier"] = int(ha["tier"]) + 1
-	ha["dents"] = dents
-	if find(state, a)["where"] == "shelf" and not fits(state, int(ha["cell"]), cells_of(ha), a):
-		return to_bag(state, a)
-	return ""
-
-
-## 把 uid 套进 into 的肚里：要更小的，肚要空着。
-static func nest(state: Dictionary, uid: int, into: int, force: bool = false) -> String:
-	var h := get_item(state, uid)
-	var host := get_item(state, into)
-	if h.is_empty() or host.is_empty() or uid == into:
-		return "没有这件"
-	if not force and not RunRules.unlocked(state, "nest"):
-		return "第三天才能套"
-	if cells_of(h) >= cells_of(host):
-		return "要比它小的才套得进"
-	if host.get("inner") is Dictionary or str(host.get("quest", "")) != "":
-		return "肚里占着"
-	if h.get("inner") is Dictionary or str(h.get("quest", "")) != "":
-		return "这件自己肚里有东西"
-	take(state, uid)
-	host["inner"] = {"id": h["id"], "tier": int(h["tier"]), "uid": int(h["uid"]), "dents": h["dents"]}
-	return ""
-
-
-static func take_out(state: Dictionary, uid: int) -> String:
-	var host := get_item(state, uid)
-	if host.is_empty():
-		return "没有这件"
-	if not host.get("inner") is Dictionary:
-		return "肚里没套东西"
-	if bool(host.get("inner_locked", false)):
-		return "口系死了，拿不出来"
-	var inn: Dictionary = host["inner"]
-	var h := new_item(state, str(inn["id"]), int(inn["tier"]))
-	h["dents"] = inn.get("dents", [])
-	var why := place_new(state, h)
-	if why != "":
-		state["next_uid"] = int(state["next_uid"]) - 1
-		return why
-	host["inner"] = null
-	return ""
-
-
 ## 同名同档的另一件（给卡片的 twin 和自动问合并用）。
 static func twin_of(state: Dictionary, h: Dictionary) -> int:
 	for where in ["shelf", "bag"]:
@@ -296,13 +226,6 @@ static func outermost(state: Dictionary) -> Dictionary:
 		if best.is_empty() or int(h["cell"]) > int(best["cell"]):
 			best = h
 	return best
-
-
-static func add_dent(h: Dictionary, dent: String) -> bool:
-	if h.is_empty() or h["dents"].size() >= RunDents.MAX_DENTS:
-		return false
-	h["dents"].append(dent)
-	return true
 
 
 ## 架子格数变了以后（天数增加或提法），超出的挪进背囊。

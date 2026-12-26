@@ -127,6 +127,11 @@ static func _pity(state: Dictionary, goods: Array, owned: Array, twin_seen: bool
 ## 小板的战利品：从池里抽一件，档次比摊上高一点。
 static func roll_loot(state: Dictionary, fam: String) -> Dictionary:
 	var pool := ids(state).filter(func(i): return RunRules.shape_ok(state, i))
+	# 小板战利品优先给架上已有的同名件，同档，好合（11 第 10 节）
+	var mine: Array = state["shelf"].filter(func(h): return int(h["tier"]) < 3 and pool.has(str(h["id"])))
+	if not mine.is_empty() and RunRng.chance(state, "loot", 60):
+		var h: Dictionary = mine[RunRng.roll(state, "loot", mine.size())]
+		return {"id": str(h["id"]), "tier": int(h["tier"])}
 	var narrowed: Array = pool.filter(func(i): return str(RunData.item(i).get("fam", "")) == fam)
 	if not narrowed.is_empty() and RunRng.chance(state, "loot", 60):
 		pool = narrowed

@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -401,3 +401,23 @@ func t_planks() -> void:
 		if r2["ok"]:
 			var r3 := RunFlow.act(r2["state"], {"do": "lay", "spare": 0, "seg": 3})
 			ok(r3["ok"] and r3["state"]["planks"].size() == 3 and str(r3["state"]["phase"]) == "map", "挪到梢段以后接着走")
+
+
+func t_round2_quests() -> void:
+	var s := RunFlow.new_run(8, "plain", 0, {"runs": 1})
+	s["day"] = 4
+	ok(RunVerbs.quest_in(s, 1, 1) == "", "收下一包长钉")
+	var r: Dictionary = s["quests"][0]
+	s["day"] = int(r["due"])
+	var opts := RunMap.roll_options(s)
+	ok(opts.any(func(o): return o["pay"].has("deliver")), "期限最后一天的路口必出收件人")
+	var m0 := int(s["money"])
+	s["now"] = {"after": []}
+	RunVerbs.deliver(s, 1)
+	ok(int(s["money"]) >= m0 + 3 + 2 * 3, "交货底钱照给，另给的算额外")
+	var h := RunShelf.get_item(s, 1)
+	h["dents"] = [{"id": "men"}, {"id": "aishu"}, {"id": "duban"}]
+	RunVerbs.quest_in(s, 1, 4)
+	s["now"] = {"after": []}
+	RunVerbs.deliver(s, 1)
+	ok(not s["now"]["after"].is_empty() and str(s["now"]["after"][0]["do"]) == "dent_pick", "痕满了交货要弹出来挑")
