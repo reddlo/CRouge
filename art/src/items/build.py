@@ -4,8 +4,8 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 
 from parts import HERE, save_plate
-from carve import draw, register
-import check
+from carve import draw
+import proofs
 import engine
 import gun
 import luo
@@ -24,8 +24,9 @@ def parallel(fn, vals):
 
 
 def checks(keys, selected):
-    if check.check(HERE):
-        raise ValueError("母版检查未通过")
+    extra = [HERE / "sheets/parts"]
+    extra.extend(HERE / "sheets" / f"{i // 12 + 1:02}" / "sheet" for i in range(0, len(keys), 12))
+    proofs.inspect(keys, extra)
     sheets.verify(keys)
     parallel(verify.verify_key, selected)
     verify.collisions(keys)
@@ -38,13 +39,18 @@ def main():
     parser.add_argument("ids", nargs="*", help="只重做指定物品，省略则处理已登记全表")
     parser.add_argument("--skip-engine", action="store_true", help="已有导入配置时只更新图")
     args = parser.parse_args()
-    register(ART)
+    # 首版保留验收时的题名和登记次序，物品线后续改名仍按编号和格数对接。
+    for family in (gun, luo, yi, bie):
+        proofs.validate(family.ART, [family.__name__], allow_renamed=True)
+    proofs.order(ART)
     keys = [i.key for i in ART]
     selected = args.ids or keys
     if set(selected) - set(keys) or len(set(selected)) != len(selected):
         parser.error(f"编号未登记或重复 {selected}")
     if args.action in ("draw", "all"):
         parallel(draw, [obj for obj in ART if obj.key in selected])
+    if args.action != "pack":
+        parallel(proofs.preview, [HERE / f"{key}-{i}" for key in keys for i in range(4)])
     if args.action in ("sheets", "all", "draw"):
         save_plate()
         sheets.batches(keys)
