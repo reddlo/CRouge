@@ -315,13 +315,13 @@ func reading_area() -> Rect2:
 		return Rect2()
 	match view.phase:
 		"shop","map":
-			return L.READ
+			return side_read_rect()
 		"rack":
 			if int(top.day) == 8:
 				return Rect2(17,112,675,523)
-			return L.READ
+			return side_read_rect()
 		"wild":
-			return L.READ
+			return side_read_rect()
 		"plank","pick":
 			if view.phase == "pick" and body.get("kind","") == "dent":
 				return Rect2(52,635,1800,104)
@@ -384,6 +384,12 @@ func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
 	var hint: String = changes.resolve(action,card,pair_view)
 	ensure_panel()
 	var area: Rect2 = Rect2(117,703,1685,167) if small else reading_area()
+	# 主人 12-27：普通买、挪、收、卖只看这一件的卡，不摆「现在/之后」；只有等级变了（合成）才两张对照。
+	var tier_up: bool = not pair_view[0].is_empty() and not pair_view[1].is_empty() \
+		and int(pair_view[0].get("tier",0)) != int(pair_view[1].get("tier",0))
+	if action["do"] in ["buy","move","bag","sell"] and not tier_up and area.size.x < 900:
+		peek.present(margin,large,area,[card])
+		return
 	peek.present(margin,large,area,pair_view,text,changes.error,hint)
 
 func pair_action() -> Dictionary:
@@ -473,3 +479,14 @@ func trigger(id: String) -> void:
 		queue_redraw()
 		return
 	super.trigger(id)
+
+## 右侧物品卡占满从信息栏下到本页按钮上的整块（按钮多少不一，看这一帧右侧最上面那个按钮）。
+func side_read_rect() -> Rect2:
+	var top_button: float = L.PRIMARY.position.y
+	if side_floor > 300:
+		top_button = minf(top_button,side_floor)
+	for z: Dictionary in zones:
+		var r: Rect2 = z.rect
+		if r.position.x >= L.SIDE.position.x and r.position.y > 300 and r.position.y < top_button:
+			top_button = r.position.y
+	return Rect2(L.SIDE.position.x+10,L.SIDE.position.y+8,L.SIDE.size.x-20,top_button-L.SIDE.position.y-20)

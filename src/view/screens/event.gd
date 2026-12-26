@@ -131,7 +131,7 @@ func paint() -> void:
 	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
 	if choosing and transcript:
 		whole_talk()
-		button("heard",Rect2(1360,942,480,98),"听完了，选",{},true)
+		button("heard",Rect2(1360,942,480,98),"去选择",{},true)
 	elif choosing:
 		if not _choices_open:
 			_choices_open = true
@@ -145,13 +145,13 @@ func paint() -> void:
 		speech(speaker,txt)
 		if finished() and reply_step+1 < replies().size():
 			target("speech",Rect2(38,706,1825,225))
-			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
+			button("more",Rect2(1360,942,480,98),"下一句",{},true)
 		elif finished():
-			button("next",Rect2(1360,942,480,98),"走了",{"do":"next"},true)
+			button("next",Rect2(1360,942,480,98),"离开",{"do":"next"},true)
 		else:
 			target("speech",Rect2(38,706,1825,225))
-			button("all",Rect2(882,942,433,98),"一口气听完",{},false,"",33)
-			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
+			button("all",Rect2(882,942,433,98),"跳过对话",{},false,"",33)
+			button("more",Rect2(1360,942,480,98),"下一句",{},true)
 
 # 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
 func cast_member(who: String, state: String) -> void:
@@ -217,7 +217,7 @@ func stage_exit() -> void:
 	slab(Rect2(-margin.x-10,822,size.x+20,313),PAPER,-14)
 	words(Rect2(61,844,1289,85),body.get("title",""),54,INK,true)
 	words(Rect2(65,938,1272,109),body.stage,31,PLUM,false,0,3)
-	button("next",Rect2(1428,899,401,112),"走了",{"do":"next"},true)
+	button("next",Rect2(1428,899,401,112),"离开",{"do":"next"},true)
 
 func stage() -> void:
 	words(Rect2(58,707,568,105),body.get("title",""),59,INK,true)

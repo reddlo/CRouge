@@ -1,9 +1,10 @@
-extends "res://src/view/screens/screen.gd"
+extends "res://src/view/screens/day_screen.gd"
 
 var bond_index: int
 var candidates: Array
 
 func reset_page() -> void:
+	super.reset_page()
 	bond_index = 0
 	candidates = body.get("acquaint",[]) if can("acquaint") else []
 
@@ -16,28 +17,56 @@ func activate(z: Dictionary) -> void:
 		_:
 			super.activate(z)
 
-## 16：信息栏、系统区照旧；左边写今晚收来什么、留下什么；右边说明栏写现在有多少金币、明天会怎样，下面是按钮。
+## 16：信息栏、系统区照旧；左边写今晚收入、得到的东西（空的那栏整栏不画）；右边写现在有多少金币、明天会怎样，
+## 下面是按钮；底下和别的画面一样是我的架子和背包。
 func paint() -> void:
 	paper(PAPER)
 	header()
 	side_panel()
-	words(Rect2(24,96,1240,80),"第 %d 晚" % int(top.day),56,INK,true)
-	var gains: Array = body.gains
-	var events: Array = body.events if not body.events.is_empty() else ["没添什么。"]
-	# 收来的、留下的各占左边一半，行多时字跟着收
-	heading("收来的",180,Rect2(30,0,600,0))
-	list_lines(gains,Rect2(30,250,600,520),INK)
-	heading("留下的",180,Rect2(650,0,600,0))
-	list_lines(events,Rect2(650,250,600,520),INK)
+	mine_edge()
+	words(Rect2(24,96,1240,80),title_text(),56,INK,true)
+	var columns: Array = []
+	if not body.gains.is_empty():
+		columns.append(["今晚收入",body.gains.map(plain)])
+	if not body.events.is_empty():
+		columns.append(["得到的东西",body.events.map(plain)])
+	var w: float = 1220.0/maxi(1,columns.size())
+	for i: int in columns.size():
+		var col := Rect2(30+i*w,0,w-20,0)
+		heading(columns[i][0],180,col)
+		list_lines(columns[i][1],Rect2(col.position.x,250,col.size.x,500),INK)
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,50),"现在有",28,PLUM,false)
 	words(Rect2(r.position.x,r.position.y+48,r.size.x,96),"%d 金币" % int(top.money),64,INK,true)
-	words(Rect2(r.position.x,r.position.y+160,r.size.x,120),str(body.tomorrow),28,INK,false,0,3)
+	words(Rect2(r.position.x,r.position.y+160,r.size.x,120),tomorrow_text(str(body.tomorrow)),28,INK,false,0,3)
 	if not candidates.is_empty():
 		second_button(0,"bond","让这两件结成搭档",{})
 	if not quests.is_empty():
 		second_button(1,"quests","委托  %d" % quests.size(),{})
 	primary_button("next","下一天",{"do":"next"})
+	paint_shelf()
+
+## 「第 1 晚：胜利」。胜负要骨架在 night 的 body 里给 won（没给就只写第几晚）。
+func title_text() -> String:
+	var t: String = "第 %d 晚" % int(top.day)
+	if body.get("won") is bool:
+		t += "：" + ("胜利" if body.won else "失败")
+	return t
+
+## 骨架的旧说法在界面这头改成主人定的：「N 块」→「N 金币」。
+static func plain(line: Variant) -> String:
+	var re := RegEx.create_from_string("(\\d+) ?块")
+	return re.sub(str(line),"$1 金币",true)
+
+## 「合成升级开了」→「从明天起可以合成升级」。其余「某某开了」同样改成「从明天起可以……」。
+const OPENED := {"合成升级":"合成升级","放进去":"把物品放进去","委托":"接委托","木板":"铺木板","加成配件":"装加成配件","换配件":"换配件","升档":"合成升级","板材":"铺木板"}
+static func tomorrow_text(text: String) -> String:
+	var parts: PackedStringArray = text.trim_suffix("。").split("，")
+	for i: int in parts.size():
+		if parts[i].ends_with("开了"):
+			var what: String = parts[i].trim_suffix("开了")
+			parts[i] = "从明天起可以"+str(OPENED.get(what,what))
+	return "，".join(parts)+"。"
 
 func paint_overlay() -> void:
 	if overlay != "bond":

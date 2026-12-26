@@ -4,6 +4,7 @@ const Screen := preload("res://src/view/screens/screen.gd")
 const Placement := preload("res://src/view/common/placement_guide.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Live := preload("res://src/view/screens/live_cards.gd")
+const L := preload("res://src/view/screens/layout16.gd")
 const FIRST := 178.0
 const SPAN := 1080.0
 const BAG := 1340.0
@@ -262,9 +263,39 @@ func nested(card: Dictionary) -> bool:
 	var belly: Variant = card.get("belly")
 	return belly is Dictionary and belly.get("kind") == "套"
 
+## 拿着物品时（主人 12-27）：不再横一条黑条压住场景和店主，只把右侧按钮换成「出售，得 N 金币」「放回去」等，
+## 一句提示写在按钮上方。
 func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	s.layer = 3
-	s.slab(Rect2(26,686,1865,76),s.INK,-1)
+	var msg: String = held_message(s,card)
+	# 本页原来的右侧按钮让出来：热区去掉，底色盖住
+	var top: float = L.SECOND[2].position.y-8
+	s.zones = s.zones.filter(func(z: Dictionary) -> bool: return not (z.rect.position.x >= L.SIDE.position.x and z.rect.position.y >= top))
+	s.draw_rect(Rect2(L.SIDE.position.x+2,top,L.SIDE.size.x+s.margin.x,L.SIDE.end.y-top),s.PAPER.lerp(s.INK,0.06))
+	var good: bool = s.held.id.begins_with("good")
+	var slot: int = 0
+	if selling and not good:
+		s.primary_button("sell","出售，得 %d 金币" % int(card.sell),{})
+		s.second_button(slot,"put_back","放回去",{})
+		slot += 1
+	else:
+		s.primary_button("put_back","放回去",{})
+	if nested(card) and s.can("take_out"):
+		s.second_button(slot,"take_out","取出 "+str(card.belly.name),{})
+		slot += 1
+	if s.can("scrap") and not good and slot < 3:
+		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
+		var price: String = "  %d 金币" % svc.price if svc.has("price") else ""
+		s.second_button(slot,"scrap","拆件"+price,{},str(svc.get("why","")))
+		slot += 1
+	# 提示：落到哪、会怎样；骨架给的出售附带说明（「肚里的滚蛋还你」）跟在后面
+	var note: String = str(card.get("sell_note","")).strip_edges() if selling and not good else ""
+	var y: float = L.PRIMARY.position.y if slot == 0 else L.SECOND[slot-1].position.y
+	var box := Rect2(L.SIDE.position.x+20,y-82,L.SIDE.size.x-40,76)
+	s.words(box,"%s  ·  %s" % [card.name,msg]+("\n"+note if note != "" else ""),26,s.INK,false,0,2)
+	s.side_floor = box.position.y
+
+func held_message(s: Screen, card: Dictionary) -> String:
 	var dest: Dictionary = s.zone(s.focus_id)
 	var msg: String = "挑个亮着的空位"
 	if dest.has("action") and dest.action.has("cell"):
@@ -279,35 +310,12 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 	elif dest.get("action",{}).has("bag"):
 		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
 	elif dest.get("id","") == "sell":
-		msg = "交给店主"
+		msg = "卖给店主"
 	elif dest.get("id","") == "take_out":
 		msg = "取出里面那件"
 	if s.message != "":
 		msg = s.message
-	s.words(Rect2(45,686,660,72),"%s  ·  %s" % [card.name,msg],27,s.PAPER,false,0,2)
-	var cancel := Rect2(1692,692,177,62)
-	s.slab(cancel,s.LIVE)
-	s.words(cancel,"放下",27,s.INK,true,1)
-	s.target("put_back",cancel)
-	if selling and not s.held.id.begins_with("good"):
-		s.button("sell",Rect2(1294,692,373,62),"出售给店主  %d 块" % card.sell,{},false,"",29)
-		# 骨架给的折价附带说明（「肚里的滚蛋还你」），写在按钮左边那格空处。
-		var note: String = str(card.get("sell_note","")).strip_edges()
-		if note != "":
-			s.words(Rect2(904,692,380,62),note,24,s.WATER,false,2,2)
-	if s.can("scrap") and not s.held.id.begins_with("good"):
-		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
-		var why: String = svc.get("why","")
-		var price: String = " %d 块" % svc.price if svc.has("price") else ""
-		if why == "":
-			s.button("scrap",Rect2(680,692,216,62),"拆件"+price,{},false,"",26)
-		else:
-			var blocked := Rect2(680,692,216,62)
-			s.slab(blocked,s.PLUM)
-			s.words(blocked.grow(-4),why,25,s.PAPER,false,1)
-			s.target("scrap",blocked,{},why)
-	if nested(card) and s.can("take_out"):
-		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
+	return msg
 
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:

@@ -55,11 +55,11 @@ func how_to_win() -> void:
 	water(WATER_Y)
 	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
-	words(Rect2(80,303,679,131),"让我方这头更重，\n水桶就会浸进水里装水。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"先装满 3 桶水的一方获胜。",43,PLUM,false,0,2)
-	words(Rect2(80,642,657,129),"一共八晚，输满三晚就结束。",40,INK,false,0,2)
+	words(Rect2(80,303,679,131),"把我这边压得更重，\n桶就会沉进水里装水。",45,INK,false,0,2)
+	words(Rect2(80,480,673,123),"先装满 3 桶，就赢这一晚。",43,PLUM,false,0,2)
+	words(Rect2(80,642,657,129),"一共八晚，输满 3 晚就结束。",40,INK,false,0,2)
 	demonstration()
-	button("new",Rect2(82,874,553,132),"去第一天",{"do":"new","tutorial":true},true,"",48)
+	button("new",Rect2(82,874,553,132),"开始第一天",{"do":"new","tutorial":true},true,"",48)
 
 func demonstration() -> void:
 	var t: float = elapsed

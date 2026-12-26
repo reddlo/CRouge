@@ -16,6 +16,8 @@ var top: Dictionary = {}
 var allowed: Array = []
 var motion: int = 2
 var zones: Array[Dictionary] = []
+## 右侧物品卡的下沿不能低于这里（拿着物品时按钮上方那句提示的上沿；0 = 不限）。每次清热区时归零。
+var side_floor: float = 0.0
 var pointer := Vector2(-1,-1)
 var focus_id: String = ""
 var main_id: String = ""
@@ -311,6 +313,7 @@ func draw_guide() -> void:
 
 func _reset_zones() -> void:
 	zones.clear()
+	side_floor = 0.0
 	_choices.clear()
 	main_id = ""
 	_accent = ""

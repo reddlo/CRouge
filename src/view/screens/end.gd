@@ -124,7 +124,7 @@ func finale() -> void:
 
 func record(balanced: bool = false) -> String:
 	var labels := {"nights_won":"低 %d 晚","nights_lost":"高 %d 晚","items_seen":"见过 %d 件",
-		"money_spent":"花了 %d 块","rings":"响了 %d 回","delivered":"送到 %d 件"}
+		"money_spent":"花了 %d 金币","rings":"响了 %d 回","delivered":"送到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
 		if body.stats.has(key):
