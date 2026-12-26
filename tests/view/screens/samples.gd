@@ -33,7 +33,7 @@ const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","rea
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
-	"news-map","news-night","news-shop","event-deliver","event-now","shop-sale","end-bag","end-next","bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
+	"news-map","news-night","news-shop","event-deliver","event-now","talk-all","shop-sale","end-bag","end-next","bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -113,6 +113,8 @@ static func special(n: String) -> Dictionary:
 		if n == "end-next":
 			v.can = ["next"]
 		return v
+	if n == "talk-all":
+		return data("event-long")
 	if n == "event-now":
 		var v: Dictionary = data("event-reply")
 		v.top["news"] = [{"who":"","text":"磨刀石・薄，只借今晚","kind":"now"},{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
@@ -607,6 +609,8 @@ static func other_actions(n: String) -> Array:
 		"seen-past":
 			return ["tab2"]
 		"choices","choices-long","guide-event":
+			return ["all","heard"]
+		"talk-all":
 			return ["all"]
 	return shelf_actions(n)
 

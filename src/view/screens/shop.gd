@@ -146,7 +146,11 @@ func actions() -> void:
 	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
 		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "块不够"
 	var cost: String = "白送" if int(body.reroll) == 0 else "%d 块" % int(body.reroll)
-	button("reroll",Rect2(1471,431,404,79),"再看一眼 "+cost,{"do":"reroll"},false,reroll,30)
+	# 骨架的原因可能带括号说明（「块不够（有 1 块粘在罐底花不出去）」）：按钮上只写括号前那句，点了再说全的。
+	var short: String = reroll.get_slice("（",0).strip_edges() if reroll != "" else ""
+	button("reroll",Rect2(1471,431,404,79),"再看一眼 "+cost,{"do":"reroll"},false,short,30)
+	if short != reroll:
+		zones[zones.size()-1].why = reroll
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
 		services.append("散件")
