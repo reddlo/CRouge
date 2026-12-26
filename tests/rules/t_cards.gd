@@ -12,7 +12,7 @@ const IO := preload("res://src/rules/data_io.gd")
 const MODS := [{}, {"flat": 3, "pct": 15}, {"belly": 130, "plank": 120}, {"flat": 7, "belly": 108}]
 ## 剧情线词表还没推到这条分支时，先认 glossary 的键加上已经约好要补的这几个
 const PENDING_TERMS := ["按近一段算", "接雨", "捞", "借座", "按住", "吹", "放债", "抖", "催", "递", "捎"]
-const BAD := ["若若", "外邻", "里邻", "全部杯", "%", "次一回", "{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
+const BAD := ["若若", "外邻", "里邻", "全部杯", "%", "响", "<mod>", "次一回", "{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
 
 
 static func run() -> bool:
