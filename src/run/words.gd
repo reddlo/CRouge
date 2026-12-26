@@ -67,9 +67,8 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		var hist: Array = s["history"]
 		if hist.is_empty() or (int(hist[-1]["winner"]) == 0) != (str(w["last_night"]) == "win"):
 			return ""
-	if w.has("sky"):
-		if (str(w["sky"]) == "early") != (int(s["step"]) == 1) and (str(w["sky"]) == "late") != (int(s["step"]) == 3):
-			return ""
+	if w.has("sky") and not sky_ok(s, str(w["sky"])):
+		return ""
 	if w.has("day"):
 		var d: Array = w["day"]
 		if int(s["day"]) < int(d[0]) or int(s["day"]) > int(d[-1]):
@@ -78,6 +77,82 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		if not s["flags"].has(f):
 			return ""
 	return seen
+
+
+## 天色：early 只认第一步，late 只认第三步（审查二 剧情 10）。
+static func sky_ok(s: Dictionary, sky: String) -> bool:
+	match sky:
+		"early":
+			return int(s["step"]) == 1
+		"late":
+			return int(s["step"]) == 3
+	return true
+
+
+## 契约七第四节的占位符取值。返回 null 是缺数据：这一句整句不出，不拿「那件」顶。
+static func fill_value(s: Dictionary, key: String) -> Variant:
+	var hist: Dictionary = s.get("hist", {})
+	var day := int(s.get("day", 1))
+	if key.begins_with("vote:"):
+		var total := 39 if s.get("flags", {}).has("一堆.少一粒") else int(s.get("grains", 40))
+		var a := key.trim_prefix("vote:")
+		var yes := total if a == "all" else int(a)
+		return "%s比%s" % [RunEvents.count_words(yes), RunEvents.count_words(maxi(0, total - yes))]
+	if key.begins_with("old."):
+		return _old_value(s, key.trim_prefix("old."))
+	match key:
+		"dianzi_n":
+			return RunEvents.count_words(int(hist.get("dianzi_n", 2006)) + day - 1 + int(s.get("count_shift", 0)))
+		"fengkou_n":
+			return RunEvents.count_words(int(hist.get("fengkou_n", 2007)) + day - 1)
+		"knots":
+			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
+		"flaw_nick":
+			var nick := _flaw_nick(s)
+			return nick if nick != "毛病" else null
+		"foe":
+			var tn: Dictionary = s.get("tonight", {})
+			return str(tn["name"]) if str(tn.get("name", "")) != "" else null
+		"next_foe":
+			var nf := RunFoes.next_foe(s)
+			return str(nf["name"]) if str(nf.get("name", "")) != "" else null
+		"next_trick":
+			var nt := RunFoes.next_foe(s)
+			return str(nt["trick"]) if str(nt.get("trick", "")) != "" else null
+	# report、report_item、handle_nights：战报和提手顶板晚数还没有存，先整句不出
+	return null
+
+
+## 存档那一局（最近一局的往局记录）的 run、ate、lost_night、lost_to、quest_to、quest_dent。
+static func _old_value(s: Dictionary, k: String) -> Variant:
+	var past: Array = s.get("past", [])
+	if past.is_empty():
+		return null
+	var p: Dictionary = past[-1]
+	match k:
+		"run":
+			return RunEvents.count_words(int(p.get("run", 0))) if int(p.get("run", 0)) > 0 else null
+		"ate":
+			var nm := str(RunData.item(str(p.get("swallowed", {}).get("id", ""))).get("name", ""))
+			return nm if nm != "" else null
+		"lost_night":
+			return RunEvents.count_words(int(p["lost_night"])) if int(p.get("lost_night", 0)) > 0 else null
+	var v := str(p.get(k, ""))
+	return v if v != "" else null
+
+
+## 把一句里契约七的占位符都换掉。有一处缺数据就返回 null（整句不出）；bind 变量和别的 {…} 原样留着。
+static func fill_line(s: Dictionary, text: String) -> Variant:
+	var t := text
+	for m in RegEx.create_from_string("\\{([a-z_]+(?:[.:][a-z_0-9]+)?)\\}").search_all(text):
+		var key := m.get_string(1)
+		if not FILL.has(key) and not (key.begins_with("vote:") and FILL.has("vote:")):
+			continue
+		var v: Variant = fill_value(s, key)
+		if v == null:
+			return null
+		t = t.replace(m.get_string(0), str(v))
+	return t
 
 
 ## 结局里换掉的那一句：结局二看吞下的那件，其余看架上最沉的那件。

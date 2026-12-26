@@ -168,7 +168,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": []}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -205,6 +205,7 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 		m["endings"].append(str(end["kind"]))
 		_unlocks(m, end)
 	m["held_quests"] = d.get("held_quests", [])
+	m["last_shelf"] = d.get("last_shelf", [])  # 只留上一局的；不是结局一就空
 	for p in d.get("places", []):
 		var pl: Dictionary = m.get("places", {})
 		pl[str(p["where"])] = clampi(int(pl.get(str(p["where"]), 0)) + int(p["d"]), -2, 2)
