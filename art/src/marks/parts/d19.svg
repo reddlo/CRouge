@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d19" data-name="借水管">
+<g transform="translate(11.4916 -2.62768) rotate(0) scale(1.6611)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 7L33 7L48 41L74 34L88 40L97 70L82 75L73 51L38 57L26 28L21 70L5 69Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M11 17L20 17L18 61L11 60Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M32 13L44 44L79 40L90 66L85 67L73 47L40 53Z" />
+<g transform="translate(17 87) rotate(0) scale(0.29)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+<g transform="translate(86 94) rotate(0) scale(0.36)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+</g>
+</svg>

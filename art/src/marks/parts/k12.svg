@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="k12" data-name="漏斗">
+<g transform="translate(21.76 26.7867) rotate(0) scale(1.54667)" >
+<path fill="#181926" fill-rule="nonzero" d="M0 20L45 32L96 22L82 43L57 64L55 93L39 101L34 63L5 38Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M18 35L73 36L47 55Z" />
+<g transform="translate(30 30) rotate(0) scale(0.54)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(83.6257 80.9942) rotate(0) scale(0.584795)" >
+<path fill="#181926" fill-rule="nonzero" d="M-23 -86L-105 -129L-143 -116L-116 -42L-92 10L4 23L28 -31L-77 -39L-93 -71Z" />
+<path fill="#748249" fill-rule="nonzero" d="M-135 -106L-115 -56L-67 -43L-82 -76Z" />
+</g>
+</g>
+</g>
+<g transform="translate(59 8) rotate(0) scale(0.39)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+</g>
+</svg>

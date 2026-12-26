@@ -1,25 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="11" data-name="自己不接雨，得别人灌">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="11" data-name="等人喂">
 <g transform="translate(7.24242 12.5152) rotate(0) scale(1.75758)" >
-<path fill="#181926" fill-rule="evenodd" d="M1 38Q27 1 62 37L70 49L42 44L38 70L28 66L29 43L3 51Z" />
+<path fill="#181926" fill-rule="nonzero" d="M1 38Q27 1 62 37L70 49L42 44L38 70L28 66L29 43L3 51Z" />
 <g transform="translate(18 14) rotate(0) scale(0.29)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 <g transform="translate(52 11) rotate(0) scale(0.26)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 <g transform="translate(83 55) rotate(0) scale(0.28)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
-<path fill="#181926" fill-rule="evenodd" d="M17 60L42 60L55 78L82 75L91 64L100 71L89 97L25 97Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M34 72L48 83L85 81L78 90L38 90Z" />
+<path fill="#181926" fill-rule="nonzero" d="M17 60L42 60L55 78L82 75L91 64L100 71L89 97L25 97Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M34 72L48 83L85 81L78 90L38 90Z" />
 </g>
 </svg>

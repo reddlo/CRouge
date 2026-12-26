@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d04" data-name="撒三段">
+<g transform="translate(8.14074 13.9407) rotate(0) scale(1.71852)" >
+<path fill="#181926" fill-rule="nonzero" d="M5 8L95 5L96 23L58 27L30 44L18 38L28 29L5 32Z" />
+<g transform="translate(14 77) rotate(0) scale(0.28)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<g transform="translate(49 61) rotate(0) scale(0.29)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+<g transform="translate(86 45) rotate(0) scale(0.33)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,474 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "order": [
+    "k01",
+    "k02",
+    "k03",
+    "k04",
+    "k05",
+    "k06",
+    "k07",
+    "k08",
+    "k09",
+    "k10",
+    "k11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "k20",
+    "k21",
+    "k22",
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "d08",
+    "d09",
+    "d10",
+    "d11",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d17",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "c21",
+    "c22"
+  ],
+  "names": {
+    "歪嘴": "k01",
+    "翘嘴": "k02",
+    "平嘴": "k03",
+    "嫌挤": "k04",
+    "赶早": "k05",
+    "赶晚": "k06",
+    "馋虫": "k07",
+    "攒三回": "k08",
+    "里应": "k09",
+    "外合": "k10",
+    "顶嘴": "k11",
+    "漏斗": "k12",
+    "轱辘": "k13",
+    "看热闹": "k14",
+    "叫好": "k15",
+    "挨打": "k16",
+    "落座": "k17",
+    "应声": "k18",
+    "救急": "k19",
+    "唠叨": "k20",
+    "开场白": "k21",
+    "水来张口": "k22",
+    "敦实": "d01",
+    "滚圆": "d02",
+    "稀泥": "d03",
+    "撒三段": "d04",
+    "溜坡": "d05",
+    "吹泡": "d06",
+    "铲子": "d07",
+    "锤子": "d08",
+    "磨子": "d09",
+    "钉帽": "d10",
+    "一枚楔": "d11",
+    "搂一把": "d12",
+    "压秤": "d13",
+    "吞砖": "d14",
+    "再来一碗": "d15",
+    "塞石头": "d16",
+    "开盖": "d17",
+    "歪壶": "d18",
+    "借水管": "d19",
+    "糊嘴": "d20",
+    "塞子": "d21",
+    "挑担": "d22",
+    "夹层": "c01",
+    "三回头": "c02",
+    "翻面": "c03",
+    "花布头": "c04",
+    "旧棉袄": "c05",
+    "压底石": "c06",
+    "牵线": "c07",
+    "回头看": "c08",
+    "瓷里子": "c09",
+    "铅皮": "c10",
+    "厚毡子": "c11",
+    "随手搓": "c12",
+    "倒着来": "c13",
+    "歪竹管": "c14",
+    "泡烂的纸": "c15",
+    "粗砂纸": "c16",
+    "拉手": "c17",
+    "甩尾": "c18",
+    "一激灵": "c19",
+    "厚被子": "c20",
+    "有样学样": "c21",
+    "渗水布": "c22"
+  },
+  "items": {
+    "k01": {
+      "name": "歪嘴",
+      "slot": "mouth",
+      "file": "k01.png"
+    },
+    "k02": {
+      "name": "翘嘴",
+      "slot": "mouth",
+      "file": "k02.png"
+    },
+    "k03": {
+      "name": "平嘴",
+      "slot": "mouth",
+      "file": "k03.png"
+    },
+    "k04": {
+      "name": "嫌挤",
+      "slot": "mouth",
+      "file": "k04.png"
+    },
+    "k05": {
+      "name": "赶早",
+      "slot": "mouth",
+      "file": "k05.png"
+    },
+    "k06": {
+      "name": "赶晚",
+      "slot": "mouth",
+      "file": "k06.png"
+    },
+    "k07": {
+      "name": "馋虫",
+      "slot": "mouth",
+      "file": "k07.png"
+    },
+    "k08": {
+      "name": "攒三回",
+      "slot": "mouth",
+      "file": "k08.png"
+    },
+    "k09": {
+      "name": "里应",
+      "slot": "mouth",
+      "file": "k09.png"
+    },
+    "k10": {
+      "name": "外合",
+      "slot": "mouth",
+      "file": "k10.png"
+    },
+    "k11": {
+      "name": "顶嘴",
+      "slot": "mouth",
+      "file": "k11.png"
+    },
+    "k12": {
+      "name": "漏斗",
+      "slot": "mouth",
+      "file": "k12.png"
+    },
+    "k13": {
+      "name": "轱辘",
+      "slot": "mouth",
+      "file": "k13.png"
+    },
+    "k14": {
+      "name": "看热闹",
+      "slot": "mouth",
+      "file": "k14.png"
+    },
+    "k15": {
+      "name": "叫好",
+      "slot": "mouth",
+      "file": "k15.png"
+    },
+    "k16": {
+      "name": "挨打",
+      "slot": "mouth",
+      "file": "k16.png"
+    },
+    "k17": {
+      "name": "落座",
+      "slot": "mouth",
+      "file": "k17.png"
+    },
+    "k18": {
+      "name": "应声",
+      "slot": "mouth",
+      "file": "k18.png"
+    },
+    "k19": {
+      "name": "救急",
+      "slot": "mouth",
+      "file": "k19.png"
+    },
+    "k20": {
+      "name": "唠叨",
+      "slot": "mouth",
+      "file": "k20.png"
+    },
+    "k21": {
+      "name": "开场白",
+      "slot": "mouth",
+      "file": "k21.png"
+    },
+    "k22": {
+      "name": "水来张口",
+      "slot": "mouth",
+      "file": "k22.png"
+    },
+    "d01": {
+      "name": "敦实",
+      "slot": "bottom",
+      "file": "d01.png"
+    },
+    "d02": {
+      "name": "滚圆",
+      "slot": "bottom",
+      "file": "d02.png"
+    },
+    "d03": {
+      "name": "稀泥",
+      "slot": "bottom",
+      "file": "d03.png"
+    },
+    "d04": {
+      "name": "撒三段",
+      "slot": "bottom",
+      "file": "d04.png"
+    },
+    "d05": {
+      "name": "溜坡",
+      "slot": "bottom",
+      "file": "d05.png"
+    },
+    "d06": {
+      "name": "吹泡",
+      "slot": "bottom",
+      "file": "d06.png"
+    },
+    "d07": {
+      "name": "铲子",
+      "slot": "bottom",
+      "file": "d07.png"
+    },
+    "d08": {
+      "name": "锤子",
+      "slot": "bottom",
+      "file": "d08.png"
+    },
+    "d09": {
+      "name": "磨子",
+      "slot": "bottom",
+      "file": "d09.png"
+    },
+    "d10": {
+      "name": "钉帽",
+      "slot": "bottom",
+      "file": "d10.png"
+    },
+    "d11": {
+      "name": "一枚楔",
+      "slot": "bottom",
+      "file": "d11.png"
+    },
+    "d12": {
+      "name": "搂一把",
+      "slot": "bottom",
+      "file": "d12.png"
+    },
+    "d13": {
+      "name": "压秤",
+      "slot": "bottom",
+      "file": "d13.png"
+    },
+    "d14": {
+      "name": "吞砖",
+      "slot": "bottom",
+      "file": "d14.png"
+    },
+    "d15": {
+      "name": "再来一碗",
+      "slot": "bottom",
+      "file": "d15.png"
+    },
+    "d16": {
+      "name": "塞石头",
+      "slot": "bottom",
+      "file": "d16.png"
+    },
+    "d17": {
+      "name": "开盖",
+      "slot": "bottom",
+      "file": "d17.png"
+    },
+    "d18": {
+      "name": "歪壶",
+      "slot": "bottom",
+      "file": "d18.png"
+    },
+    "d19": {
+      "name": "借水管",
+      "slot": "bottom",
+      "file": "d19.png"
+    },
+    "d20": {
+      "name": "糊嘴",
+      "slot": "bottom",
+      "file": "d20.png"
+    },
+    "d21": {
+      "name": "塞子",
+      "slot": "bottom",
+      "file": "d21.png"
+    },
+    "d22": {
+      "name": "挑担",
+      "slot": "bottom",
+      "file": "d22.png"
+    },
+    "c01": {
+      "name": "夹层",
+      "slot": "lining",
+      "file": "c01.png"
+    },
+    "c02": {
+      "name": "三回头",
+      "slot": "lining",
+      "file": "c02.png"
+    },
+    "c03": {
+      "name": "翻面",
+      "slot": "lining",
+      "file": "c03.png"
+    },
+    "c04": {
+      "name": "花布头",
+      "slot": "lining",
+      "file": "c04.png"
+    },
+    "c05": {
+      "name": "旧棉袄",
+      "slot": "lining",
+      "file": "c05.png"
+    },
+    "c06": {
+      "name": "压底石",
+      "slot": "lining",
+      "file": "c06.png"
+    },
+    "c07": {
+      "name": "牵线",
+      "slot": "lining",
+      "file": "c07.png"
+    },
+    "c08": {
+      "name": "回头看",
+      "slot": "lining",
+      "file": "c08.png"
+    },
+    "c09": {
+      "name": "瓷里子",
+      "slot": "lining",
+      "file": "c09.png"
+    },
+    "c10": {
+      "name": "铅皮",
+      "slot": "lining",
+      "file": "c10.png"
+    },
+    "c11": {
+      "name": "厚毡子",
+      "slot": "lining",
+      "file": "c11.png"
+    },
+    "c12": {
+      "name": "随手搓",
+      "slot": "lining",
+      "file": "c12.png"
+    },
+    "c13": {
+      "name": "倒着来",
+      "slot": "lining",
+      "file": "c13.png"
+    },
+    "c14": {
+      "name": "歪竹管",
+      "slot": "lining",
+      "file": "c14.png"
+    },
+    "c15": {
+      "name": "泡烂的纸",
+      "slot": "lining",
+      "file": "c15.png"
+    },
+    "c16": {
+      "name": "粗砂纸",
+      "slot": "lining",
+      "file": "c16.png"
+    },
+    "c17": {
+      "name": "拉手",
+      "slot": "lining",
+      "file": "c17.png"
+    },
+    "c18": {
+      "name": "甩尾",
+      "slot": "lining",
+      "file": "c18.png"
+    },
+    "c19": {
+      "name": "一激灵",
+      "slot": "lining",
+      "file": "c19.png"
+    },
+    "c20": {
+      "name": "厚被子",
+      "slot": "lining",
+      "file": "c20.png"
+    },
+    "c21": {
+      "name": "有样学样",
+      "slot": "lining",
+      "file": "c21.png"
+    },
+    "c22": {
+      "name": "渗水布",
+      "slot": "lining",
+      "file": "c22.png"
+    }
+  }
+}

@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="9" data-name="只落在近段">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="9" data-name="够不着">
 <g transform="translate(18.8491 15.566) rotate(0) scale(1.64151)" >
-<path fill="#181926" fill-rule="evenodd" d="M1 54L38 53L37 69L1 71ZM45 54L69 53L68 68L46 69ZM76 52L99 50L100 66L76 68ZM7 71L29 97L-6 99Z" />
+<path fill="#181926" fill-rule="nonzero" d="M1 54L38 53L37 69L1 71Z" />
+<path fill="#181926" fill-rule="nonzero" d="M45 54L69 53L68 68L46 69Z" />
+<path fill="#181926" fill-rule="nonzero" d="M76 52L99 50L100 66L76 68Z" />
+<path fill="#181926" fill-rule="nonzero" d="M7 71L29 97L-6 99Z" />
 <g transform="translate(20 22) rotate(0) scale(0.38)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M89 11L89 24L67 24L68 36L40 17L65 -1L65 11Z" />
+<path fill="#594469" fill-rule="nonzero" d="M89 11L89 24L67 24L68 36L40 17L65 -1L65 11Z" />
 </g>
 </svg>
