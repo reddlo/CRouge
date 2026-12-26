@@ -413,6 +413,8 @@ def main():
     quota_report(stats, rep)
     import check_more
     check_more.run_all(STORY, verbs, rep, load)
+    import check_keys
+    check_keys.run_all(ROOT, STORY, rep, load)
     print(f"场面 {stats['total']} 段；分组 {stats['group']}；看架子 {stats['shelf']} 段")
     print("每位段数：" + "，".join(f"{p}{stats['people'].get(p, 0)}" for p in RESIDENTS))
     print("线索出现段数：" + json.dumps(stats["clue"], ensure_ascii=False))
