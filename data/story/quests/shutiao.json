@@ -5,7 +5,6 @@
   "from": "隔代",
   "to": "先押着",
   "days": 4,
-  "belly": "宿主被敲掉、滚丢的块，下一次响时赎回一部分",
   "dent": "站住",
   "switch": [],
   "accept": [
@@ -43,5 +42,6 @@
     "dangshe"
   ],
   "clue": [],
-  "note": "成全了：换出那只提手，第六种提法从此能选。"
+  "note": "成全了：换出那只提手，第六种弯法从此能选。",
+  "effect_from": "data/systems/quests.json 第 32 件（id shutiao）的 fx 和 text 作准"
 }

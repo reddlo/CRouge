@@ -5,7 +5,6 @@
   "from": "别晃",
   "to": "垫子",
   "days": 3,
-  "belly": "宿主头几秒不接雨，醒了敞开一阵",
   "dent": "赊",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "disisheng"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 48 件（id yiyejue）的 fx 和 text 作准"
 }

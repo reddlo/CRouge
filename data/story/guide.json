@@ -1,7 +1,17 @@
 {
-  "v": 1,
-  "about": "头三天的引导（07 第 11 节）。屏幕上同时最多一句、十二个字以内；做对一次就不再说（done 是判据，骨架按它记）。point 是界面要指的地方。老玩家一键跳过。",
+  "v": 2,
+  "about": "第一局的引导（11-round2 第 4 节：第一局一天只教一样）。屏幕上同时最多一句、十二个字以内；做对一次就不再说，done 是判据。point 是界面要指的地方。只在第一局出；第二局起全开，不再引导。老玩家一键跳过。第一天货里只出方和圆；第三天的托付固定是半块旧门槛（场面 tutorial_menkan）；第四天铺板材由玩家自己挑段。",
+  "first_run_only": true,
   "skip": "跳过引导",
+  "days": {
+    "1": "买和摆",
+    "2": "升档",
+    "3": "托付",
+    "4": "板材",
+    "5": "套",
+    "6": "衬",
+    "8": "钉子"
+  },
   "steps": [
     {
       "id": "g01",
@@ -15,25 +25,25 @@
       "id": "g02",
       "day": 1,
       "phase": "shop",
-      "point": "shelf.item:gundan",
-      "text": "把门槛拖到它外头",
-      "done": "门槛挂在滚蛋外侧一格"
-    },
-    {
-      "id": "g03",
-      "day": 1,
-      "phase": "shop",
       "point": "goods",
       "text": "点一件，买下来",
       "done": "买过一件"
     },
     {
-      "id": "g04",
+      "id": "g03",
       "day": 1,
       "phase": "shop",
       "point": "shelf.empty",
       "text": "拖到架上空着的格",
       "done": "往架上挂过一件"
+    },
+    {
+      "id": "g04",
+      "day": 1,
+      "phase": "shop",
+      "point": "shelf.item:gundan",
+      "text": "把门槛拖到它外头",
+      "done": "门槛挂在滚蛋外侧紧挨着的那格"
     },
     {
       "id": "g05",
@@ -70,53 +80,21 @@
     {
       "id": "g09",
       "day": 2,
-      "phase": "wild",
-      "point": "options",
-      "text": "小板输了只丢这一步",
-      "done": "去过一次小板"
-    },
-    {
-      "id": "g10",
-      "day": 2,
-      "phase": "result",
-      "point": "words",
-      "text": "输在哪，看头一句",
-      "done": "输过一场小板"
-    },
-    {
-      "id": "g11",
-      "day": 2,
-      "phase": "result",
-      "point": "retry",
-      "text": "改一处，再压一回",
-      "done": "再压过一回"
-    },
-    {
-      "id": "g12",
-      "day": 2,
       "phase": "shop",
       "point": "shelf.twin",
       "text": "同名同档放一起能合",
       "done": "合过一次"
     },
     {
-      "id": "g13",
+      "id": "g10",
       "day": 2,
-      "phase": "plank",
-      "point": "options",
-      "text": "板材铺在自己半边",
-      "done": "铺过一块板材"
-    },
-    {
-      "id": "g14",
-      "day": 3,
       "phase": "shop",
-      "point": "belly",
-      "text": "肚子能装东西了",
-      "done": "往肚里放过东西"
+      "point": "shelf.twin_result",
+      "text": "合完壁厚一档",
+      "done": "看过合出来的那件"
     },
     {
-      "id": "g15",
+      "id": "g11",
       "day": 3,
       "phase": "event",
       "point": "choices.marks",
@@ -124,36 +102,68 @@
       "done": "选过一个事"
     },
     {
-      "id": "g16",
+      "id": "g12",
       "day": 3,
       "phase": "pick",
       "point": "options",
       "text": "托付搁在空肚里",
-      "done": "接过一件托付"
+      "done": "把半块旧门槛放进一件空肚里"
     },
     {
-      "id": "g17",
+      "id": "g13",
       "day": 3,
+      "phase": "night",
+      "point": "quests",
+      "text": "过期就长死在肚里",
+      "done": "看过托付的期限"
+    },
+    {
+      "id": "g14",
+      "day": 4,
+      "phase": "plank",
+      "point": "options",
+      "text": "板材铺在我这半边",
+      "done": "铺过一块板材"
+    },
+    {
+      "id": "g15",
+      "day": 4,
+      "phase": "plank",
+      "point": "segs",
+      "text": "铺哪段，自己挑",
+      "done": "自己挑过一段"
+    },
+    {
+      "id": "g16",
+      "day": 5,
       "phase": "shop",
       "point": "shelf.nest",
       "text": "小的套得进大的",
       "done": "套过一次"
     },
     {
+      "id": "g17",
+      "day": 5,
+      "phase": "battle",
+      "point": "shelf.nested",
+      "text": "大的一响，小的跟着",
+      "done": "看过套着的那件动一次"
+    },
+    {
       "id": "g18",
-      "day": 3,
-      "phase": "map",
-      "point": "top",
-      "text": "今天傍晚看你帮了谁",
-      "done": "第三天傍晚到了"
+      "day": 6,
+      "phase": "shop",
+      "point": "parts.lining",
+      "text": "衬装进壁里，添一样本事",
+      "done": "装过一层衬"
     },
     {
       "id": "g19",
-      "day": 3,
-      "phase": "night",
-      "point": "quests",
-      "text": "过期就长死在肚里",
-      "done": "看过托付的期限"
+      "day": 8,
+      "phase": "battle",
+      "point": "nails",
+      "text": "先崩钉子，再压板",
+      "done": "第八晚开场看过钉子"
     }
   ]
 }

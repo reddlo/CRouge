@@ -5,7 +5,6 @@
   "from": "拿着呢",
   "to": "一肚子",
   "days": 2,
-  "belly": "宿主的块更重，接满更慢",
   "dent": "站住",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "cuitiao"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 18 件（id bierenshitou）的 fx 和 text 作准"
 }

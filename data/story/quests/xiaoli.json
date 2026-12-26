@@ -5,7 +5,6 @@
   "from": "浅浅",
   "to": "没拆",
   "days": 2,
-  "belly": "宿主的块里裹着一颗圆的，挨推挨敲就滚出来",
   "dent": "带小",
   "switch": [],
   "accept": [
@@ -37,5 +36,6 @@
   "pair": [
     "youyudi"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 22 件（id xiaoli）的 fx 和 text 作准"
 }

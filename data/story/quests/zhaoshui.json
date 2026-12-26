@@ -5,7 +5,6 @@
   "from": "浅浅",
   "to": "倒倒",
   "days": 2,
-  "belly": "宿主照里侧邻居上一次的动作做一遍，有上限",
   "dent": "照着",
   "switch": [],
   "accept": [
@@ -47,5 +46,6 @@
   ],
   "clue": [
     "daodao_hit"
-  ]
+  ],
+  "effect_from": "data/systems/quests.json 第 42 件（id yiwashui）的 fx 和 text 作准"
 }

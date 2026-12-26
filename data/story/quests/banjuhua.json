@@ -5,7 +5,6 @@
   "from": "过堂",
   "to": "倒倒",
   "days": 4,
-  "belly": "宿主接满先噎住，等正对面那件响了再响，响时盖住它一小会儿",
   "dent": "赊",
   "switch": [],
   "accept": [
@@ -55,5 +54,6 @@
   ],
   "clue": [
     "daodao_hit"
-  ]
+  ],
+  "effect_from": "data/systems/quests.json 第 33 件（id banjuhua）的 fx 和 text 作准"
 }
