@@ -18,7 +18,10 @@
     "flags_all": [],
     "flags_none": [],
     "history": null,
-    "away_at": "拿着呢"
+    "away_at": "拿着呢",
+    "people_here": [
+      "撑着"
+    ]
   },
   "weight": 3,
   "stage": "你存在拿着呢那儿的{kept}，扛在石头旁边。路过的人往低里坐，冲它点头，它也点头。",

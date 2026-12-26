@@ -20,7 +20,7 @@
     "shelf": [
       {
         "count": {
-          "flaw": 1
+          "flaw": "1"
         },
         "op": ">=",
         "value": 1
@@ -38,7 +38,7 @@
       "pick": "first",
       "from": "shelf",
       "filter": {
-        "flaw": 1
+        "flaw": "1"
       }
     }
   },

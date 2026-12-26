@@ -344,7 +344,7 @@
     "step": "只在今天第几步出现（1 到 3）",
     "free_cells_max": "架上空格至多几个（0 就是挂满）",
     "away_at": "有物品正离开架子、在这位那儿（away.to）",
-    "debt": "none 没欠、owing 欠着、grown 欠条已经长出来"
+    "debt": "grown 欠条已经长出来、any 欠着（契约七第一节）"
   },
   "clues_note": "同一条线索一局里最多给 per_run_cap 次：场面 clue、托付 clue 都算，由骨架记数，到数了这段场面照出但换成 seen_again 或不抽。",
   "history_keys_note": "last_ending 写 [\"is\", \"<结局 id>\"]，比的是 endings 最后一个，也就是上一局；id：settle moved household tonight flat。endings 写 [\"has\", ..] 是往局里走过就算"

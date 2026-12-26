@@ -107,10 +107,22 @@ static func _finish(s: Dictionary) -> void:
 		"nested_night": int(s.get("nested_night_max", 0)), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
 	if kind == "动了一下":
 		delta["past"] = past_record(s, now.get("swallowed", {}))
+	if kind == "先住下":
+		delta["last_shelf"] = last_shelf(s)
 	var held: Array = []
 	for r in s["quests"]:
 		held.append(str(r["id"]))
 	delta["held_quests"] = held
+
+
+## 结局一散在晒场的那几件：架上最沉的三件（大的先，同大的沉档先），存进 meta 给下一局「买回你上一局架上的」。
+static func last_shelf(s: Dictionary) -> Array:
+	var arr: Array = s["shelf"].duplicate(true)
+	arr.sort_custom(func(a, b): return RunShelf.cells_of(a) * 10 + int(a["tier"]) > RunShelf.cells_of(b) * 10 + int(b["tier"]))
+	var out: Array = []
+	for h in arr.slice(0, 3):
+		out.append({"id": str(h["id"]), "tier": int(h["tier"])})
+	return out
 
 
 ## 往局阵容：每晚的架子按天存，第三局起来当对手。说的话从存档拼，没数据的半句不说（06 第 5.2 节）。
@@ -134,6 +146,20 @@ static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 	if not owe.is_empty():
 		bits.append("%s我没送" % owe[0])
 	var hint := str(RunData.item(str(swallowed.get("id", "gundan"))).get("fam", ""))
+	var lost_night := 0
+	var lost_to := ""
+	for r in s["history"]:
+		if int(r["winner"]) == 1:
+			lost_night = int(r["day"])
+			lost_to = str(r["foe"])
+	var quest_to := ""
+	var quest_dent := ""
+	for h in s["shelf"]:
+		if str(h.get("quest", "")) != "" and quest_to == "":
+			var q := RunQuests.by_id(str(h["quest"]))
+			quest_to = str(q.get("to", ""))
+			quest_dent = str(q.get("dent", ""))
 	return {"id": "past_%d_%d" % [int(s["run_no"]), int(s["seed"])], "run": int(s["run_no"]), "by_day": by_day,
+		"lost_night": lost_night, "lost_to": lost_to, "quest_to": quest_to, "quest_dent": quest_dent,
 		"swallowed": swallowed, "hint": hint, "line": "，".join(bits) + "。" if not bits.is_empty() else "",
 		"origin": "你第 %d 局，%s" % [int(s["run_no"]), ("，".join(bits) if not bits.is_empty() else "走到了第八晚")]}

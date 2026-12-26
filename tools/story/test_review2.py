@@ -331,6 +331,69 @@ def t11_again_versions():
     assert not bad, "；".join(bad)
 
 
+# ---------- check.py 对着代码名单查（契约七第六节） ----------
+
+class _Rep:
+    def __init__(self):
+        self.errs, self.warns = [], []
+
+
+KEYS_FIXTURE = {
+    "v": 1, "when": {"day": None, "shelf": None, "history": None, "step": [1, 2, 3]},
+    "history": {"runs": None}, "filter": {"tag": "str", "size": "int", "belly": ["空", "托付", "套"]},
+    "bind": {"pick": ["first", "choose"], "from": ["shelf"]},
+    "need": {"money": "int"}, "do": {"money": None, "person": {"key": ["closed", "shy"]}},
+    "after": ["next_morning", "meet:"], "until": ["once"], "fill": ["dianzi_n", "vote:"]}
+
+BAD_SCENE = {
+    "id": "x", "kind": "once_per_run",
+    "when": {"day": [1, 8], "step": 4, "debt": "grown", "history": {"last_ending": ["is", "tonight"]},
+             "shelf": [{"count": {"belly": "长死", "nights_min": 1}, "op": ">=", "value": 1}]},
+    "bind": {"a": {"pick": "away_item", "from": "away", "filter": {"size": "大"}}},
+    "stage": "{dianzi_n}场。{report}。{a}", "lines": [{"who": "垫子", "text": "{vote:20}"}],
+    "choices": [{"text": "走", "need": [{"no_debt": True}],
+                 "now": [{"repay": True}, {"person": {"who": "垫子", "key": "gone"}}],
+                 "later": [{"after": "due_eve:$a", "until": "forever", "say": {"who": "垫子", "text": "嗯"}}]}]}
+
+
+@test
+def tk_check_keys_catches_unknown():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_keys
+    rep = _Rep()
+    check_keys.check_scene(BAD_SCENE, "x", KEYS_FIXTURE, rep)
+    errs, warns = "\n".join(rep.errs), "\n".join(rep.warns)
+    for want in ("when 的键代码不认得：debt", "when.step 的取值", "history 的键代码不认得：last_ending",
+                 "filter.belly 的取值", "filter 的键代码不认得：nights_min", "filter.size 的取值",
+                 "pick 代码不认得：away_item", "from 代码不认得：away", "{report}"):
+        assert want in errs, f"该报错没报：{want}\n{errs}"
+    for want in ("need 的动词代码不认得：no_debt", "do 的动词代码不认得：repay", "do.person 的取值",
+                 "after 代码不认得：due_eve:$a", "until 代码不认得：forever"):
+        assert want in warns, f"该报提醒没报：{want}\n{warns}"
+    assert "{dianzi_n}" not in errs and "{vote:20}" not in errs and "{a}" not in errs
+
+
+@test
+def tk_check_py_uses_keys():
+    with open(os.path.join(ROOT, "tools", "story", "check.py"), encoding="utf-8") as f:
+        assert "check_keys" in f.read(), "check.py 要调 check_keys.run_all"
+
+
+
+@test
+def t11_check_py_checks_again():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check
+    rep = _Rep()
+    s = {"choices": [{}, {}, {}], "again": [
+        {"last": [0], "stage": "他眼睛一亮。" + "长" * 60, "lines": [{"who": "封口", "text": "我来了。"}]},
+        {"last": [0, 5], "stage": "好。", "lines": []}]}
+    check.check_again(s, "x", rep)
+    errs = "\n".join(rep.errs)
+    for want in ("眼睛", "上限", "封口不说", "last", "1 到 3 句", "盖满"):
+        assert want in errs, f"check_again 该报没报：{want}\n{errs}"
+
+
 def main():
     only = sys.argv[1:]
     bad = 0

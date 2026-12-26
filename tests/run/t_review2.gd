@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf"]:
 		call(f)
 
 
@@ -236,3 +236,78 @@ func k1_when_new_keys() -> void:
 	var h := {"id": "menkan", "tier": 0, "cell": 1, "nights": 2, "expired": 1}
 	ok(RunScenesData.match_item(s, h, {"nights_min": 2}) and not RunScenesData.match_item(s, h, {"nights_min": 3}), "契约七 nights_min")
 	ok(RunScenesData.match_item(s, h, {"expired": 1}) and not RunScenesData.match_item(s, {"id": "menkan", "tier": 0, "cell": 1}, {"expired": 1}), "契约七 expired")
+
+
+## 契约七第七节 / 剧情 9：打听到的明晚对手第二天真来；没问过的不动随机流。
+func k7_next_foe_is_true() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	var plain: Dictionary = s.duplicate(true)
+	var f := RunFoes.next_foe(s)
+	ok(not f.is_empty() and str(f.get("name", "")) != "", "剧情9 问得到明晚的对手")
+	ok(s["rng"] == plain["rng"], "剧情9 打听不动今天的随机流")
+	ok(RunFoes.next_foe(s) == f, "剧情9 再问还是同一位")
+	RunFlow.start_day(s)
+	ok(str(s["tonight"]["name"]) == str(f["name"]) and s["tonight"]["items"] == f["items"], "剧情9 第二天真来的就是打听到的那位（%s / %s）" % [s["tonight"]["name"], f["name"]])
+	s["day"] = 7
+	ok(str(RunFoes.next_foe(s).get("name", "")) == "封口", "剧情9 第七天问明晚是封口")
+	s["day"] = 8
+	ok(RunFoes.next_foe(s).is_empty(), "剧情9 第八天没有明晚")
+
+
+## 剧情 9：清早换的对手不被 start_day 重抽盖掉；旧提手 old:$old 换成往局的你；第八晚换不掉。
+func s9_override_sticks() -> void:
+	var s := RunFlow.new_run(62, "plain", 0, {"runs": 2})
+	s["day"] = 5
+	RunLater.add(s, {"after": "next_morning", "do": {"foe": "who:没拆"}}, {}, "test")
+	RunFlow.start_day(s)
+	ok(int(s["day"]) == 6 and str(s["tonight"]["name"]) == "没拆", "剧情9 清早换的对手第六晚真是没拆（%s）" % s["tonight"]["name"])
+	var past := {"id": "past_1_9", "run": 1, "by_day": {"3": {"items": [{"id": "gundan", "tier": 0, "cell": 1}]}}, "origin": "你第 1 局", "hint": "滚", "line": ""}
+	var s2 := RunFlow.new_run(63, "plain", 0, {"runs": 3, "past": [past]})
+	s2["day"] = 3
+	RunFoes.override(s2, "old:$old")
+	ok(str(s2["tonight"].get("kind", "")) == "往局", "剧情9 旧提手「今晚跟它压」真换成往局的你")
+	var s3 := RunFlow.new_run(64, "plain", 0, {"runs": 2})
+	s3["day"] = 8
+	s3["tonight"] = RunFoes.tonight(s3)
+	var before := str(s3["tonight"]["name"])
+	RunFoes.override(s3, "who:没拆")
+	ok(str(s3["tonight"]["name"]) == before, "剧情9 第八晚的封口换不掉")
+
+
+## 剧情 10 / 契约七第四节：天色、占位符、缺数据整句不出、一堆少一粒按三十九。
+func s10_words() -> void:
+	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
+	s["step"] = 2
+	ok(not RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第二步既不是早也不是晚")
+	s["step"] = 1
+	ok(RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第一步是早")
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比二十。", "剧情10 四十粒时二十比二十")
+	s["flags"]["一堆.少一粒"] = true
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比十九。", "剧情10 少一粒以后二十比十九")
+	ok(RunWords.fill_line(s, "第{old.run}局吞下的{old.ate}。") == null, "契约七 没有往局，这句整句不出")
+	ok(str(RunWords.fill_line(s, "{x}在{foe}那儿")).begins_with("{x}在"), "契约七 bind 变量原样留着")
+	var past := {"id": "p", "run": 2, "swallowed": {"id": "gundan", "tier": 0}, "lost_night": 5, "lost_to": "撑着", "by_day": {}}
+	var s2 := RunFlow.new_run(72, "plain", 0, {"runs": 3, "past": [past]})
+	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第二局吞下的%s，第五晚输给撑着" % RunData.item("gundan")["name"], "契约七 old.* 从存档那一局填")
+	s2["day"] = 3
+	var nf := RunFoes.next_foe(s2)
+	ok(str(RunWords.fill_line(s2, "明晚是{next_foe}")) == "明晚是%s" % nf["name"], "契约七 next_foe 和打听到的一样")
+
+
+## 契约七第二节（系统那半）：结局一把架上最沉三件存进 meta，下一局 hist 里看得到；往局记下输给谁、托付给谁。
+func k2_last_shelf() -> void:
+	var s := RunFlow.new_run(81, "plain", 0, {})
+	for id in ["menkan", "dadutan", "hulupiao", "gundan"]:
+		RunShelf.place_new(s, RunShelf.new_item(s, id, 1))
+	s["history"] = [{"day": 2, "winner": 1, "foe": "撑着", "lineup": []}]
+	var st := end_with(s, "先住下")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["last_shelf"].size() == 3, "契约七 结局一存三件 %s" % str(m["last_shelf"]))
+	ok(RunFlow.new_run(82, "plain", 0, m)["hist"]["last_shelf"].size() == 3, "契约七 下一局 hist 里有 last_shelf")
+	var s2 := RunFlow.new_run(83, "plain", 0, m)
+	s2["history"] = [{"day": 4, "winner": 1, "foe": "别晃", "lineup": []}]
+	var st2 := end_with(s2, "动了一下")
+	var m2 := RunSave.merge_meta(m, st2)
+	ok(m2["last_shelf"].is_empty(), "契约七 不是结局一，last_shelf 清空")
+	ok(int(m2["past"][-1]["lost_night"]) == 4 and str(m2["past"][-1]["lost_to"]) == "别晃", "契约七 往局记下第几晚输给谁")

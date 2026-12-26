@@ -19,7 +19,10 @@
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null
+    "history": null,
+    "people_here": [
+      "漏网"
+    ]
   },
   "weight": 3,
   "stage": "倒倒在改别人的件，一截拆下来的口子从上头掉下来，正落在你脚边。",
@@ -79,8 +82,8 @@
           "after": "next_step",
           "until": "once",
           "say": {
-            "who": "浅浅",
-            "text": "地上那截谁的？不说我拿走了。……拿不住，又掉了。"
+            "who": "漏网",
+            "text": "地上那截没人捡？那就往下走。到我这儿，是我捡的。"
           }
         }
       ]
