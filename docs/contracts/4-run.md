@@ -107,6 +107,8 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary
 
 `action` 和 `act` 收的是同一种。只列数字或字句变了的那几张卡，新上架的 `now` 是 null，下架的 `after` 是 null。`act` 不成立的动作 `preview` 也返回 `ok=false` 和同一句 `error`。鼠标停上去就会问，一次要在 10 毫秒内。
 
+补充：物品卡片（架上、背囊、摊上的货、战利品）都带 `partners`（能和它合的 uid 数组，没有就空数组），界面不自己判断同名同档。`preview` 的 `cards` 每行加 `where`：`shelf` 或 `bag`；只动背囊的合档也要给出合出来那件的 `after`（按它在背囊里的静态卡算）。
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。
