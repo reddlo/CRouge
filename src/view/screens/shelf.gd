@@ -112,9 +112,8 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
 	var spares: Array = bag.get("loose",[])
-	if not spares.is_empty() and carry.is_empty():
-		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,
-			"" if s.can("swap_part") else "还没开",26)
+	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
+		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,"",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)

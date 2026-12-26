@@ -432,6 +432,7 @@ func act_boost(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, field: int) -> vo
 			note("加", u, xu.ref, n, {"how": "每一块"})
 		else:
 			xu.speed += n
+			xu.rerate(rate_cap)
 			note("加", u, xu.ref, n, {"how": "加快"})
 			note_water(xu)
 

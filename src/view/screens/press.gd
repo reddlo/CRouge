@@ -134,7 +134,9 @@ static func resident_id(who: String) -> String:
 
 static func facing(who: String, state: String = "idle") -> String:
 	var id: String = resident_id(who)
-	return _residents.get("poses",{}).get(id,{}).get(state,{}).get("facing","right")
+	state = _residents.get("states",{}).get(state,state)
+	var poses: Dictionary = _residents.get("poses",{}).get(id,{})
+	return poses.get(state,poses.get("idle",{})).get("facing","right")
 
 func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	if tex == null:
@@ -143,8 +145,15 @@ func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	var fitted: Vector2 = bounds * minf(rect.size.x/bounds.x,rect.size.y/bounds.y)
 	draw_texture_rect(tex,Rect2(rect.get_center()-fitted*0.5, fitted),false,tint)
 
+static func mood(data: Dictionary) -> String:
+	var tag: String = str(data.get("mood",data.get("pose",data.get("emotion",data.get("state","idle")))))
+	return _residents.get("states",{}).get(tag,tag)
+
 func portrait(who: String, state: String) -> Texture2D:
 	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
+	state = _residents.get("states",{}).get(state,state)
+	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
+		state = "idle"
 	var tex: Texture2D = image_at(folder+state+".png")
 	if tex == null and state != "idle":
 		tex = image_at(folder+"idle.png")

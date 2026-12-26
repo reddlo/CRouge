@@ -169,6 +169,7 @@ func act_trait(u: T.Unit, act: Dictionary) -> void:
 		"lid_rain":
 			for x in units[u.side]:
 				x.lid_rain = true
+				x.rerate(rate_cap)
 		"no_leak":
 			u.no_leak = true
 		"backflow":

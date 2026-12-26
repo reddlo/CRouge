@@ -5,7 +5,8 @@
 
 格子和升档份额照 data/run/economy.json 和 src/run/foes.gd：格子 = 当天格数 × foe_fill_pct，
 份额 = foe_tier_points × foe_tier_pct × foe_day_pct × 用到的格 ÷ 当天格数。
-强度是对「当天贪心阵容」（满格、满份额，当会玩的人）的胜率；三档是同一天里相对的。
+强度是对「玩家替身」的胜率：和住户同格同份额，随机抽 48 套、互打挑前 12 套（相当于会挑货但不会配族的人）。
+弱 15–38%、中 38–58%、强 58% 以上。
 """
 import argparse
 import json
@@ -151,16 +152,26 @@ def position_word(genes, k, catalog):
     return POS_WORDS[1 + min(2, (start + (size - 1) // 2 - 1) * 3 // total)]
 
 
+def idea_text(catalog, genes, a, b, pos):
+    """主意：最要紧的一件挂哪、干什么，谁给它搭手。"""
+    it = catalog.items[genes[a][0]]
+    twice = sum(i == genes[a][0] for i, _ in genes) == 2
+    head = f"两件{it['name']}" if twice else f"{it['name']}挂{pos}"
+    tail = "" if b == a else f"；{catalog.items[genes[b][0]]['name']}给它搭手"
+    return f"{head}：{it['text']}{tail}"
+
+
 def record(lab, day, who, band, genes, panel, fam, k_line, foe_id):
     catalog = lab.catalog
     win, drops = autopsy(lab, genes, panel, day)
+    band = next((b for b, (lo, hi) in BANDS.items() if lo <= win < hi), "弱" if win < 0.38 else "强")
     order = sorted(range(len(genes)), key=lambda k: -drops[k])
     a = order[0]
-    b = order[1] if len(order) > 1 else order[0]
+    b = next((k for k in order if genes[k][0] != genes[a][0]), a)
     an, bn = catalog.items[genes[a][0]]["name"], catalog.items[genes[b][0]]["name"]
     pos = position_word(genes, a, catalog)
     lines = RESIDENTS[who]["lines"]
-    idea = f"{an}挂在{pos}（{catalog.items[genes[a][0]]['text']}），{bn}帮衬"
+    idea = idea_text(catalog, genes, a, b, pos)
     return {"id": foe_id, "day": day, "who": who, "band": band, "hint": fam,
             "idea": idea, "line": lines[k_line % len(lines)].format(a=an, b=bn, pos=pos),
             "key": [genes[a][0], genes[b][0]], "win": round(100 * win),
@@ -185,11 +196,29 @@ def residents_of(day):
 BAND_CYCLE = ("弱", "中", "强", "中", "弱", "强", "强", "中", "弱", "中", "强", "弱", "中", "强", "弱", "中")
 
 
-def make_day(lab, day, used, log=print):
+def player_panel(lab, day, n=48, keep=12):
+    """玩家替身，存盘；物品一变就重算。"""
     import bench as B
+    name = f"panel_d{day}_{B.pool_sig()}"
+    got = B.load(name)
+    if got:
+        return [[tuple(g) for g in x] for x in got]
     catalog, rules = lab.catalog, lab.rules
     ids = L.pool_ids(catalog)
-    panel = B.greedy(lab, day, 24, seed=day * 100)[:12]
+    rng = random.Random(f"panel{day}")
+    spec = (day, foe_cells(day, rules), catalog, rules, False)
+    people = [make(rng, ids, None, spec) for _ in range(n)]
+    foes = [make(rng, ids, None, spec) for _ in range(16)]
+    scores = lab.map(job_score, [(g, foes, day) for g in people], 1)
+    top = [g for _, g in sorted(zip(scores, people), key=lambda x: -x[0])[:keep]]
+    B.save(name, top)
+    return top
+
+
+def make_day(lab, day, used, log=print):
+    catalog, rules = lab.catalog, lab.rules
+    ids = L.pool_ids(catalog)
+    panel = player_panel(lab, day)
     out = []
     for k, who in enumerate(residents_of(day)):
         fams = RESIDENTS[who]["fams"]
@@ -233,7 +262,7 @@ def check_all(catalog, rules):
             cells = sum(catalog.items[i]["cells"] for i, _ in genes)
             if cells > foe_cells(day, rules):
                 bad.append(f"{path.name} {r['id']}：{cells} 格，超过当天 {foe_cells(day, rules)} 格")
-            if cost(genes, catalog) > budget(day, cells, rules):
+            if cost(genes, catalog) > max(budget(day, cells, rules), cells * ECON["tier_cost"][0]):
                 bad.append(f"{path.name} {r['id']}：升档份额超了")
     for day in range(1, ECON["days"] + 1):
         if count.get(day, 0) < 15:

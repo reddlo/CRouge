@@ -41,6 +41,8 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n.begins_with("place-") or n.begins_with("resident-"):
+		return landscape(n)
 	if n.begins_with("g"):
 		return tutorial({"guide":"g03","guide-path":"g01","guide-shop":"g02","guide-event":"g11"}.get(n,n))
 	if n == "pause-shop":
@@ -64,6 +66,18 @@ static func data(n: String) -> Dictionary:
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
+
+static func landscape(n: String) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
+	var i: int = int(n.get_slice("-",1))
+	var view: Dictionary = data("event")
+	view.body.place = ["晒场","当中","水口","板缝","封口家"][i%5]
+	view.body.who = meta.names.keys()[i%meta.names.size()]
+	view.top.sky = 0.15 if i%10 < 5 else 0.95
+	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n.begins_with("place-"):
+		view.body.who = meta.names.keys()[i%5]
+	return view
 
 static func variant(n: String) -> Dictionary:
 	var name: String = SOURCE.get(n,n)

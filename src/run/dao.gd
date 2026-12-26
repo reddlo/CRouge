@@ -14,7 +14,7 @@ static func service_price(what: String) -> int:
 
 ## 进倒倒的摊时摆三件散装零件。
 static func roll_parts(s: Dictionary) -> Array:
-	var all: Array = SysData.db().get("parts", {}).values()
+	var all: Array = SysData.db().get("parts", {}).values().filter(func(p): return RunSys.unlocked(s, "lining" if str(p["slot"]) == "lining" else "swap"))
 	all.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
 	var out: Array = []
 	for p in RunRng.shuffled(s, "shop", all).slice(0, 3):
@@ -83,18 +83,16 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 static func service_view(s: Dictionary) -> Variant:
 	if not is_dao(s):
 		return null
-	var m := int(s["money"])
+	var m := RunDay.spendable(s)
 	var out := {}
 	for k in ["swap", "scrap", "strip_flaw", "lining"]:
 		var what: String = {"swap": "swap", "scrap": "scrap", "strip_flaw": "flaw", "lining": "lining"}[k]
-		var p := service_price(k)
-		var why := ""
 		if not RunSys.unlocked(s, what):
-			why = "第四天才开"
-		elif m < p:
-			why = "块不够"
+			continue  # 没放开的连灰格子都不露
+		var p := service_price(k)
+		var why := "块不够" if m < p else ""
 		out[k] = {"price": p, "ok": why == "", "why": why}
-	return out
+	return out if not out.is_empty() else null
 
 
 static func loose_view(s: Dictionary) -> Array:

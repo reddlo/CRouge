@@ -11,7 +11,7 @@ var length: int
 func reset_page() -> void:
 	super.reset_page()
 	spoken = body.lines.size() if body.get("reply") != null else mini(1,body.lines.size())
-	on_right = facing(body.who) == "left"
+	on_right = facing(body.who,mood(body)) == "left"
 	text_offset = -691 if on_right else 0
 	var pref: int = int(view.get("settings",{}).get("dialogue",2))
 	pace = [16.0,36.0,0.0][clampi(pref,0,2)] if motion > 0 else 0.0
@@ -57,16 +57,21 @@ func activate(z: Dictionary) -> void:
 			super.activate(z)
 
 func paint() -> void:
-	water(910)
+	world.paint(self,margin,0.56 if on_right else 0.28)
 	var dx: float = 1190 if on_right else 0
-	sky(top.sky,Vector2(667 if on_right else -700,-61))
-	if body.who in ["一堆","浅浅","垫子"]:
-		far_board(Vector2(1754 if on_right else -184,289))
-	beam(Rect2(1184 if on_right else -margin.x,813,margin.x+736,86),51)
-	shape([212,1080,364,898,397,897,565,1080],INK,Vector2(dx,0))
-	standing(body.who,dx+358,846,704)
-	slab(Rect2(dx+106,884,547,88),PLUM,-12)
-	words(Rect2(dx+122,871,515,97),body.who,43,PAPER,true,1)
+	var foot: float = 610 if on_right else 823
+	var span: float = 526 if on_right else 679
+	if not on_right:
+		beam(Rect2(-margin.x,791,margin.x+706,86),51)
+	else:
+		beam(Rect2(1158,602,690,53),-4)
+	standing(body.who,dx+358,foot,span,mood(body))
+	var title_y: float = 777 if on_right else 867
+	if guiding() and guide.get("point","") == "choices.marks":
+		title_y = 926 if guided_answer() < 2 else 751
+	slab(Rect2(dx+106,title_y+10,547,88),PLUM,-12)
+	words(Rect2(dx+122,title_y,515,97),body.who,43,PAPER,true,1)
+	slab(Rect2(text_offset+723,14,1170,1035),PAPER,-10)
 	button("rack",Rect2(dx+77,49,264,83),"看架子")
 	button("pause",Rect2(1706,43,158,69),"暂停",{"do":"pause"},false,"",29)
 	words(Rect2(text_offset+763,33,898,110),body.get("title",""),62,INK,true)
@@ -81,6 +86,12 @@ func paint() -> void:
 		button("more",Rect2(text_offset+1340,919,498,98),"再听一句",{},true)
 	else:
 		answers()
+
+func guided_answer() -> int:
+	for i: int in body.choices.size():
+		if body.choices[i].ok:
+			return i
+	return 0
 
 func utterance(line: Dictionary) -> String:
 	var who: String = str(line.who) if line.get("who") != null else ""

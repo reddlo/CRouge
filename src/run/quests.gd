@@ -49,7 +49,33 @@ static func by_id(id: String) -> Dictionary:
 	for n in all():
 		if str(all()[n].get("id", "")) == id:
 			return all()[n]
+	var other := str(_alias().get(id, ""))
+	if other != "":
+		for n in all():
+			if str(all()[n].get("id", "")) == other:
+				return all()[n]
 	return {}
+
+
+static var _alias_cache: Dictionary = {}
+
+
+## 剧情和功能系统的托付编号对照（data/story/quest_ids.json），两个方向都记。
+static func _alias() -> Dictionary:
+	if _alias_cache.is_empty() and FileAccess.file_exists("res://data/story/quest_ids.json"):
+		var d: Variant = RunData.read_json("res://data/story/quest_ids.json", {})
+		for r in (d.get("rows", []) if d is Dictionary else []):
+			_alias_cache[str(r["story_id"])] = str(r["systems_id"])
+			_alias_cache[str(r["systems_id"])] = str(r["story_id"])
+		_alias_cache["_"] = ""
+	return _alias_cache
+
+
+## 交给功能系统用的编号：它那份表里有剧情编号就用剧情的，没有就换成它自己的。
+static func sys_id(id: String) -> String:
+	if SysData.db().get("quests", {}).has(id):
+		return id
+	return str(_alias().get(id, id))
 
 
 ## 编号或拼音都认。
@@ -63,7 +89,8 @@ static func resolve(v: Variant) -> Dictionary:
 
 
 static func same(qid: String, v: Variant) -> bool:
-	return str(resolve(v).get("id", "")) == qid
+	var want := str(resolve(v).get("id", ""))
+	return want == qid or str(_alias().get(qid, "")) == want
 
 
 static func held(state: Dictionary, v: Variant) -> bool:
