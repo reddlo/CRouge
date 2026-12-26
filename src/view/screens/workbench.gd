@@ -99,6 +99,7 @@ func drop(z: Dictionary) -> void:
 
 func paint_front() -> void:
 	if overlay == "swap" and not held.is_empty():
+		hover_slot()
 		var r: Rect2 = zone("install").rect
 		draw_rect(r.grow(-6),LIVE,false,10)
 		var p: Vector2 = r.get_center() if keyboard else pointer
@@ -108,6 +109,19 @@ func paint_front() -> void:
 		_accent = main_id
 	else:
 		super.paint_front()
+		if overlay == "swap":
+			hover_slot()
+
+func hover_slot() -> void:
+	if peek != null:
+		peek.hide()
+	if not changes.query.is_valid() or slot_name != "" or not loose.is_empty() or rack.owners.size() < 2:
+		return
+	var slot: String = held.get("action",{}).get("slot",focus_id)
+	if slot in ["mouth","bottom"]:
+		var host: Dictionary = rack.owners[recipient]
+		var action := {"do":"swap_part","uid":int(host.uid),"slot":slot,"from":int(rack.owners[donor].uid)}
+		show_changes(action,host,true)
 
 func paint_overlay() -> void:
 	if overlay in ["swap","unflaw","scrap"]:

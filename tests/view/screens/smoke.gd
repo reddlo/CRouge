@@ -121,6 +121,8 @@ func inspect_layout(n: String, page: Screen) -> int:
 			print(n," 重复或越界热区 ",z.id," ",z.rect)
 			bad += 1
 		ids[z.id] = true
+	if page.get("peek") != null and page.get("peek").visible:
+		labels.append_array(page.get("peek").audit)
 	if page.front.visible:
 		labels.append_array(page.front.audit)
 	if page.plate.visible:

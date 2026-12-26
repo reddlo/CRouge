@@ -18,7 +18,7 @@ def prepare():
     project = Path(tempfile.mkdtemp(prefix="preview-", dir=OUT))
     for folder in ("src/view/screens", "src/view/common", "src/run", "src/rules", "src/systems",
                    "tests/fixtures/views", "assets/art/items", "assets/art/scenes", "assets/art/characters", "assets/art/fx/pilot",
-                   "assets/art/planks", "assets/font", "art/style/characters", "art/style/items", "data"):
+                   "assets/art/planks", "assets/art/marks", "assets/font", "art/style/characters", "art/style/items", "data"):
         if (ROOT / folder).exists():
             shutil.copytree(ROOT / folder, project / folder)
     tests = project / "tests/view/screens"

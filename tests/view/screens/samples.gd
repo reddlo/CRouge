@@ -20,7 +20,8 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
-	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next"]
+	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
+	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -85,7 +86,7 @@ static func data(n: String) -> Dictionary:
 	return variant(n)
 
 static func live_data(n: String) -> Dictionary:
-	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-lining":"dao"}.get(n,"nest")
+	var base: String = {"diff-merge":"dents","diff-swap":"swap","diff-lining":"dao","diff-mouth":"swap","diff-twin":"dents"}.get(n,"nest")
 	var v: Dictionary = data("rack" if n.begins_with("actual") else base)
 	var c: Dictionary = v.shelf.items[0]
 	v.shelf.live = [{"id":c.id,"cell":c.cell,"lines":[effect("落圆 137")],"n":137,"plank":false}]
@@ -100,6 +101,8 @@ static func effect(text: String) -> Dictionary:
 	return {"on":"接满","do":text,"to":"正下方那段","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
+	if n == "diff-good-full":
+		return {"ok":false,"error":"架子和背囊都满了。"}
 	if n == "diff-skip":
 		return {"ok":false,"error":"肚里攒着东西，装不下另一件。"}
 	var picked: Array = {"diff-merge":[0,"danzhu"],"diff-swap":[2,"gundan"],"diff-lining":[1,"menkan"]}.get(n,[3,"lengbandeng"])
@@ -108,6 +111,11 @@ static func test_preview(action: Dictionary, n: String) -> Dictionary:
 	var entries: Array = [{"id":picked[1],"cell":picked[0],"plank":false,"now":{"n":137,"lines":before},"after":{"n":182,"lines":after}}]
 	if n in ["diff-nest","diff-next"]:
 		entries.append({"cell":1,"id":"gundan","now":{"n":137,"lines":[before[0]]},"after":null})
+	if action["do"] == "buy":
+		var stock: Dictionary = data("nest").body.goods[action.i].card
+		entries = [{"cell":6,"id":stock.id,"now":null,"after":{"n":182,"lines":after}}]
+	elif action["do"] == "move":
+		entries = [{"cell":action.cell,"id":"gundan","now":null,"after":{"n":182,"lines":after}}]
 	var drops: Array = ["歪嘴"] if action.get("slot") == "mouth" else []
 	return {"ok":true,"error":"","cards":entries,"money":9 if action["do"] == "swap_part" else 10,"drops":drops}
 
@@ -345,6 +353,18 @@ static func actions(n: String) -> Array:
 			return ["@own1"]
 		"actual-foe":
 			return ["@foe0"]
+		"diff-good","diff-good-full":
+			return ["@good0"]
+		"diff-aim":
+			return ["own1","@cell7"]
+		"diff-mouth":
+			return ["service","swap","@mouth"]
+		"diff-hover":
+			return ["own1","@own3"]
+		"diff-twin":
+			return ["own21","@own22"]
+		"diff-sale":
+			return ["own1","@sell"]
 		"diff-swap":
 			return ["service","swap","mouth","install"]
 		"diff-lining":
