@@ -5,6 +5,7 @@ const Detail := preload("res://src/view/common/item_card.gd")
 var query: Callable
 var results: Dictionary = {}
 var current_key: String
+var merging: bool
 var page: int
 var shown: Array
 var error: String
@@ -12,17 +13,18 @@ var arms: Array
 
 func reset(data: Dictionary, callback: Callable) -> void:
 	query = data.get("preview",callback) if data.get("preview",callback) is Callable else callback
-	arms = data.get("top",{}).get("arms",data.get("shelf",{}).get("arms",[1,2,3]))
+	arms = data.get("top",{}).get("arms",[1,2,3])
 	results.clear()
 	current_key = ""
+	merging = false
 	page = 0
 	shown = []
 
 static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate()
-	if effect.has("lines"):
+	if effect.has("lines") and not effect.has("terms"):
 		out["original_lines"] = card.get("original_lines",card.get("lines",[]))
-	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched"]:
+	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
 		if effect.has(k):
 			out[k] = effect[k]
 	return out
@@ -73,17 +75,32 @@ func request(action: Dictionary) -> Dictionary:
 		results[key] = value
 	return results[key]
 
+# 两件的动作顺序不变。预览里仍有 after 的那一行才是合成件，另一行可能是取下。
+static func recipient(result: Dictionary, a: Dictionary, b: Dictionary) -> Dictionary:
+	for item: Dictionary in [a,b]:
+		for entry: Dictionary in result.get("cards",[]):
+			if entry.get("plank",false) or entry.get("after") == null or entry.id != item.id:
+				continue
+			if entry.get("where") == "bag" and int(item.cell) == 0:
+				return item
+			if int(entry.cell) == int(item.cell):
+				return item
+	return a if int(a.cell) > 0 or int(b.cell) == 0 else b
+
 func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 	var key: String = JSON.stringify(action)
 	if key == current_key:
 		return
 	current_key = key
+	merging = action["do"] == "merge"
 	page = 0
 	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
 	shown = result.get("cards",[]).duplicate()
 	if error != "" or result.is_empty():
 		return
 	var verb: String = action["do"]
+	if verb == "merge":
+		shown = shown.filter(func(c: Dictionary) -> bool: return c.get("after") != null)
 	var at: int = int(action.get("cell",owner.get("cell",0)))
 	# 先展示收件的一方。同名物品另有联动时，买入只认刚上架的那件。
 	for i: int in shown.size():
@@ -93,7 +110,7 @@ func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 		if verb == "buy":
 			if entry.get("now") != null or entry.get("after") == null:
 				continue
-		elif int(entry.cell) != at:
+		elif int(entry.cell) != at and not (entry.get("where") == "bag" and at == 0):
 			continue
 		if i > 0:
 			shown.push_front(shown.pop_at(i))
@@ -115,7 +132,9 @@ func captions(action: Dictionary, owner: Dictionary, money: int, after: int, tar
 	var name: String = owner.get("name","")
 	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"折给摊主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"衬"}.get(action.get("slot",""),""))}.get(action["do"],"")
-	if action["do"] == "move":
+	if action["do"] == "merge":
+		next = "合档 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合档 · 留在背囊"
+	elif action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
 		next = "买下"
@@ -160,7 +179,7 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 			if plank.get("id") == entry.id:
 				card = plank
 				break
-	elif not entry.is_empty() and not unchanged():
+	elif not entry.is_empty() and not unchanged() and entry.get("where") != "bag":
 		for c: Dictionary in owners:
 			if int(c.get("cell",0)) == int(entry.cell) and c.get("id","") == entry.id:
 				card = c
@@ -171,7 +190,9 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 	var after: Variant = entry.get("after",card)
 	var from: Dictionary = with_lines(card,before) if before is Dictionary else {}
 	var to: Dictionary = with_lines(card,after) if after is Dictionary else {}
-	var cell: int = int(entry.get("cell",card.get("cell",0)))
+	var cell: int = 0 if entry.get("where") == "bag" else int(entry.get("cell",card.get("cell",0)))
+	if not to.is_empty() and entry.get("after") is Dictionary and not entry.after.has("tier") and merging:
+		to.erase("tier")
 	return [under(from,cell,arms),under(to,cell,arms)]
 
 func paint(s: Screen, owner: Dictionary, owners: Array, y: float) -> void:
