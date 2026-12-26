@@ -1,18 +1,18 @@
 {
  "bianban": {
-  "hits": 68,
+  "hits": 70,
   "witness": 2
  },
  "chengban": {
-  "hits": 125,
+  "hits": 124,
   "witness": 0
  },
  "dingjiaoban": {
-  "hits": 79,
+  "hits": 80,
   "witness": 0
  },
  "fengban": {
-  "hits": 128,
+  "hits": 127,
   "witness": 0
  },
  "guaban": {
@@ -52,7 +52,7 @@
   "witness": 0
  },
  "zhenban": {
-  "hits": 114,
+  "hits": 113,
   "witness": 1
  }
 }

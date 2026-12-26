@@ -1,10 +1,10 @@
 {
  "caoban": {
-  "hits": 71,
+  "hits": 73,
   "witness": 0
  },
  "dangban": {
-  "hits": 56,
+  "hits": 58,
   "witness": 2
  },
  "fanban": {
@@ -12,7 +12,7 @@
   "witness": 0
  },
  "gangban": {
-  "hits": 132,
+  "hits": 131,
   "witness": 0
  },
  "hupiban": {
@@ -24,15 +24,15 @@
   "witness": 0
  },
  "louqiban": {
-  "hits": 161,
+  "hits": 160,
   "witness": 0
  },
  "pingdiban": {
-  "hits": 171,
+  "hits": 168,
   "witness": 0
  },
  "qingban": {
-  "hits": 158,
+  "hits": 159,
   "witness": 0
  },
  "shuaban": {
