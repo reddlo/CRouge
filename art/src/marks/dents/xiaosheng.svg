@@ -2,13 +2,13 @@
 <g transform="translate(7.15873 0.944444) rotate(0) scale(1.84127)" >
 <g transform="translate(44 38) rotate(-24) scale(0.62)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M15 61L22 26Q37 7 41 17L45 1L60 2L62 17Q80 17 82 47L86 59L99 69L96 82L2 84L0 69Z" />
-<path fill="#594469" fill-rule="evenodd" d="M35 79L68 75L65 92L50 100L36 93Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M32 57L36 26L46 22L43 50Z" />
+<path fill="#181926" fill-rule="nonzero" d="M15 61L22 26Q37 7 41 17L45 1L60 2L62 17Q80 17 82 47L86 59L99 69L96 82L2 84L0 69Z" />
+<path fill="#594469" fill-rule="nonzero" d="M35 79L68 75L65 92L50 100L36 93Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M32 57L36 26L46 22L43 50Z" />
 </g>
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M1 41L27 55L76 39L82 55L67 71L79 84L71 95L25 85L8 61Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M10 52L51 71L65 83L36 76Z" />
-<path fill="#181926" fill-rule="evenodd" d="M82 21Q98 27 95 45L87 40L78 28Z" />
+<path fill="#594469" fill-rule="nonzero" d="M1 41L27 55L76 39L82 55L67 71L79 84L71 95L25 85L8 61Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M10 52L51 71L65 83L36 76Z" />
+<path fill="#181926" fill-rule="nonzero" d="M82 21Q98 27 95 45L87 40L78 28Z" />
 </g>
 </svg>

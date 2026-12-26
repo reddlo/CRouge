@@ -4,7 +4,7 @@
 <path fill="#594469" fill-rule="evenodd" d="M22 23L76 21L79 74L24 78ZM33 34L66 31L68 63L36 67Z" />
 <g transform="translate(51 49) rotate(-7) scale(0.22)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
 </g>
