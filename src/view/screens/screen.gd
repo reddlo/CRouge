@@ -1,0 +1,404 @@
+extends "res://src/view/screens/press.gd"
+## 热区和版面一起生成。方向键浏览，回车走橙色操作，空格可操作任何焦点。
+signal acted(action: Dictionary)
+
+var view: Dictionary = {}
+var body: Dictionary = {}
+var top: Dictionary = {}
+var allowed: Array = []
+var motion: int = 2
+var zones: Array[Dictionary] = []
+var pointer := Vector2(-1,-1)
+var focus_id: String = ""
+var main_id: String = ""
+var overlay: String = ""
+var message: String = ""
+var pressed: Dictionary = {}
+var origin: Vector2
+var dragged: bool = false
+var held: Dictionary = {}
+var pulse: float = 0
+var turn: float = 0
+var keyboard: bool = false
+var _notice: float = 0
+var guide: Dictionary = {}
+var plate := preload("res://src/view/screens/guide_plate.gd").new()
+var _first: bool = true
+var _accent: String = ""
+var _choices: Array[String] = []
+
+func _ready() -> void:
+	fonts()
+	common.setup(self)
+	add_child(plate)
+	resized.connect(queue_redraw)
+	set_process(false)
+
+func show_view(data: Dictionary) -> void:
+	if not data.get("body",{}) is Dictionary or not data.get("top",{}) is Dictionary:
+		push_error("%s: view.body 和 view.top 必须是字典" % scene_file_path)
+		return
+	view = data
+	body = data.get("body",{})
+	top = data.get("top",{})
+	allowed = data.get("can",[])
+	var hint: Variant = data.get("guide",body.get("guide"))
+	guide = hint if hint is Dictionary else {}
+	if str(guide.get("text","")).length() > 12:
+		push_error("%s: 引导超出十二字 %s" % [scene_file_path,guide.text])
+		guide = {}
+	var settings: Dictionary = data.get("settings",{})
+	large = settings.get("large",data.get("large",large))
+	motion = int(settings.get("motion",motion))
+	held = {}
+	pressed = {}
+	dragged = false
+	overlay = ""
+	message = ""
+	focus_id = ""
+	pulse = 0
+	reset_page()
+	if _first and motion > 0 and is_inside_tree():
+		turn = 1
+		set_process(true)
+	_first = false
+	queue_redraw()
+
+func reset_page() -> void:
+	pass
+
+func _process(delta: float) -> void:
+	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
+	pulse = maxf(0,pulse-delta*4)
+	_notice = maxf(0,_notice-delta)
+	if _notice == 0:
+		message = ""
+	set_process(turn > 0 or pulse > 0 or _notice > 0)
+	queue_redraw()
+
+func show_error(why: String) -> void:
+	message = why
+	_notice = 2.2
+	set_process(true)
+	queue_redraw()
+
+func can(action: String) -> bool:
+	return allowed.is_empty() or allowed.has(action)
+
+func send(action: Dictionary) -> void:
+	held = {}
+	pressed = {}
+	dragged = false
+	overlay = ""
+	queue_redraw()
+	acted.emit(action)
+
+func _draw() -> void:
+	if view.is_empty():
+		return
+	margin = ((size-Vector2(1920,1080))*0.5).round()
+	draw_set_transform(margin)
+	audit.clear()
+	common.begin(margin,large,motion)
+	common.enabled = turn == 0 and overlay == ""
+	layer = 0
+	_reset_zones()
+	if not transparent_page():
+		paper()
+	paint()
+	if overlay != "":
+		draw_rect(Rect2(-margin,size),Color(INK,0.68))
+		layer = 1
+		common.enabled = turn == 0
+		_reset_zones()
+		paint_overlay()
+	layer = 2
+	paint_front()
+	if guiding():
+		draw_guide()
+	else:
+		plate.hide()
+	if message != "" and held.is_empty():
+		slab(Rect2(364,652,1192,100),INK,-5)
+		words(Rect2(390,655,1140,90),message,32,PAPER,true,1,2)
+	if turn > 0:
+		var h: float = (size.y+320)*turn
+		beam(Rect2(-margin.x,-margin.y-230,size.x,h),-210)
+		draw_rect(Rect2(-margin.x,-margin.y-230,size.x,maxf(0,h-220)),INK)
+	common.finish()
+	draw_set_transform(Vector2.ZERO)
+
+func guiding() -> bool:
+	return overlay == "" and held.is_empty() and not guide.is_empty()
+
+func guided_zone() -> String:
+	if guide.has("uid"):
+		return "own%d" % guide.uid
+	if guide.has("cell"):
+		return "cell%d" % guide.cell
+	var point: String = guide.get("point","")
+	match point:
+		"top","foe":
+			return "tonight"
+		"options","choices.marks":
+			if view.phase == "map":
+				for i: int in body.options.size():
+					if body.options[i].kind == "摊子":
+						return "path%d" % i
+			for id: String in _choices:
+				if zone(id).get("why","") == "":
+					return id
+		"quests":
+			return "next"
+	for z: Dictionary in zones:
+		var id: String = z.id
+		if point == "goods" and id.begins_with("good") and z.why == "":
+			return id
+		if point == "shelf.empty" and id.begins_with("cell"):
+			return id
+		if not id.begins_with("own"):
+			continue
+		if point == "shelf.twin" and z.card.get("twin",false):
+			return id
+		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
+			return id
+		if point == "shelf.item:"+str(z.card.id):
+			return id
+	return guide.get("target","")
+
+func draw_guide() -> void:
+	var id: String = guided_zone()
+	var z: Dictionary = zone(id)
+	var r: Rect2 = z.get("rect",Rect2(558,776,36,28))
+	if id.begins_with("path"):
+		r = Rect2(r.position.x,449,r.size.x,43)
+	elif guide.get("point","") == "quests":
+		r = Rect2(994,571,590,32)
+	var skip: Rect2 = plate.attach(r,guide.text,margin,large)
+	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
+	_accent = id if not z.is_empty() else main_id
+
+func _reset_zones() -> void:
+	zones.clear()
+	_choices.clear()
+	main_id = ""
+	_accent = ""
+
+func transparent_page() -> bool:
+	return false
+
+func paint() -> void:
+	pass
+
+func paint_overlay() -> void:
+	pass
+
+func paint_front() -> void:
+	if keyboard and focus_id != "" and focus_id != _accent:
+		var z: Dictionary = zone(focus_id)
+		if not z.is_empty():
+			var r: Rect2 = z.rect
+			draw_rect(r.grow(3),PAPER,false,8)
+			draw_rect(r.grow(3),INK,false,4)
+
+func zone(id: String) -> Dictionary:
+	for z: Dictionary in zones:
+		if z.id == id:
+			return z
+	return {}
+
+func hit(pos: Vector2) -> Dictionary:
+	for i: int in range(zones.size()-1,-1,-1):
+		if zones[i].rect.has_point(pos):
+			return zones[i]
+	return {}
+
+func target(id: String, rect: Rect2, action: Dictionary = {}, why: String = "",
+		card: Dictionary = {}, lift: bool = false) -> void:
+	zones.append({"id":id,"rect":rect,"action":action,"why":why,"card":card,"lift":lift})
+
+func primary(id: String) -> bool:
+	main_id = id
+	if (overlay != "" and layer == 0) or not held.is_empty() or guiding():
+		return false
+	_accent = id
+	return true
+
+func option(id: String) -> void:
+	_choices.append(id)
+
+func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
+		live: bool = false, why: String = "", point: int = 36) -> void:
+	var active: bool = live and why.is_empty() and primary(id)
+	var fill: Color = LIVE if active else INK
+	var fg: Color = INK if active else PAPER
+	if why != "":
+		fill = PLUM
+	elif focus_id == id and not active:
+		fill = GREEN
+	slab(rect,fill,-3)
+	if why == "":
+		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 else 1)
+	elif rect.size.y >= 80:
+		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,28,PAPER,true,1)
+		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,PAPER,false,1)
+	else:
+		words(rect.grow(-4),label+" · "+why,24,PAPER,false,1)
+	target(id,rect,action,why)
+
+func open_panel(id: String) -> void:
+	overlay = id
+	focus_id = ""
+	held = {}
+	message = ""
+	queue_redraw()
+
+func back() -> void:
+	if not held.is_empty() or not pressed.is_empty():
+		pressed = {}
+		dragged = false
+		held = {}
+		queue_redraw()
+	elif overlay != "":
+		open_panel("")
+	else:
+		send({"do":"pause"})
+
+func hover(_z: Dictionary) -> void:
+	pass
+
+func activate(z: Dictionary) -> void:
+	if not z.action.is_empty():
+		send(z.action)
+	elif z.id == "back":
+		back()
+
+func trigger(id: String) -> void:
+	var z: Dictionary = zone(id)
+	if z.is_empty():
+		return
+	if id == "put_back":
+		back()
+	elif not held.is_empty():
+		drop(z)
+	elif z.why != "":
+		show_error(z.why)
+	elif z.lift:
+		take(z)
+	else:
+		activate(z)
+	queue_redraw()
+
+func take(z: Dictionary) -> void:
+	held = z
+	pulse = 1 if motion > 0 else 0
+	set_process(true)
+	queue_redraw()
+
+func drop(_z: Dictionary) -> void:
+	held = {}
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		point_at(event.position-margin)
+	elif event is InputEventMouseButton:
+		point_at(event.position-margin)
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			back()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			click(event.pressed)
+		accept_event()
+
+func point_at(pos: Vector2) -> void:
+	pointer = pos
+	keyboard = false
+	if not pressed.is_empty() and pressed.lift and pointer.distance_to(origin) >= 9 and not dragged:
+		dragged = true
+		take(pressed)
+	var z: Dictionary = hit(pointer)
+	var id: String = z.get("id","")
+	if id != focus_id:
+		if not held.is_empty():
+			message = ""
+		focus_id = id
+		hover(z)
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if id != "" else CURSOR_ARROW
+		queue_redraw()
+	if not held.is_empty():
+		queue_redraw()
+
+func click(down: bool) -> void:
+	if down:
+		origin = pointer
+		dragged = false
+		pressed = hit(pointer)
+		if not held.is_empty() and not pressed.is_empty():
+			pressed = pressed.duplicate()
+			pressed["lift"] = false
+		elif pressed.get("why","") != "":
+			show_error(pressed.why)
+			pressed = {}
+		return
+	var start: Dictionary = pressed
+	pressed = {}
+	var z: Dictionary = hit(pointer)
+	if dragged and not held.is_empty():
+		dragged = false
+		drop(z)
+	elif not start.is_empty() and start.id == z.get("id",""):
+		trigger(start.id)
+	elif z.is_empty() and (overlay != "" or not held.is_empty()):
+		back()
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and is_visible_in_tree() and event.pressed and not event.echo:
+		if key(event.keycode):
+			get_viewport().set_input_as_handled()
+
+func key(code: Key) -> bool:
+	keyboard = true
+	match code:
+		KEY_ESCAPE:
+			back()
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			var id: String = focus_id if keyboard and focus_id != "" else main_id
+			if code != KEY_SPACE and not _accent.is_empty():
+				id = _accent
+			trigger(id)
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+			var i: int = code - KEY_1
+			if i < _choices.size():
+				trigger(_choices[i])
+		KEY_Q, KEY_E:
+			if not zones.is_empty():
+				var index: int = zones.find(zone(focus_id))
+				var entry: Dictionary = zones[posmod(index+(-1 if code == KEY_Q else 1),zones.size())]
+				focus_id = entry.id
+				hover(entry)
+		KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN:
+			focus_next(code)
+		_:
+			return false
+	queue_redraw()
+	return true
+
+func focus_next(code: Key) -> void:
+	if zones.is_empty():
+		return
+	var current: Dictionary = zone(focus_id)
+	var next: Dictionary = zones[0]
+	var best: float = INF
+	var dir: Vector2 = {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}[code]
+	if not current.is_empty():
+		for z: Dictionary in zones:
+			if z == current:
+				continue
+			var delta: Vector2 = z.rect.get_center()-current.rect.get_center()
+			var forward: float = delta.dot(dir)
+			var score: float = (forward if forward > 1 else 4000+forward) + absf(delta.cross(dir))*2.2
+			if score < best:
+				best = score
+				next = z
+	focus_id = next.id
+	hover(next)

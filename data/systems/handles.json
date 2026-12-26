@@ -1,0 +1,8 @@
+[
+{"id":"plain","name":"直提","text":"中规中矩的一道弯。什么都不改。","rule":{},"unlock":""},
+{"id":"gou","name":"勾提","text":"拆一件旧东西，口和底一起拿到手。","rule":{"scrap_both":true},"unlock":"拆过五件东西"},
+{"id":"dou","name":"兜提","text":"托付捎一晚重一成二；可每件身上只留得下两道痕。","rule":{"quest_grow":12,"dent_cap":2},"unlock":"一局交满三件货"},
+{"id":"jia","name":"夹提","text":"同族、同格数、同壁厚的两件也能合，合成你先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局合出三件沉档"},
+{"id":"tao","name":"套提","text":"套进肚里的东西不打折，一律全力；但一件也装不了衬。","rule":{"nest_full":true,"foreign_max":1},"unlock":"同时套着三件过一晚"},
+{"id":"ding","name":"钉提","text":"每件能留四道痕；输一晚压出来的那道，你挑落在谁身上。","rule":{"dent_cap":4,"loss_pick":true},"unlock":"赎回那只提手（托付 32）"}
+]

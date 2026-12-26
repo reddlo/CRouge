@@ -110,6 +110,16 @@ func setup_rules(r: Dictionary, prices: Dictionary) -> void:
 	tier_pct = prices["tier"]
 
 
+## 打完拆掉物品之间的互相引用（邻居、正对面），不然 RefCounted 成环，一场漏一架。
+func release() -> void:
+	for side in 2:
+		for u in units[side]:
+			u.nb_in = null
+			u.nb_out = null
+			u.front = null
+	out = []
+
+
 # ================= 日志 =================
 
 func add_ev(k: String, s: String, c: int, o: String, n: int, ch: int, lv: int, d: Variant, x: Dictionary) -> int:

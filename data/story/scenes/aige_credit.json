@@ -41,6 +41,9 @@
       "need": [
         {
           "free_cell": 1
+        },
+        {
+          "no_debt": true
         }
       ],
       "now": [
@@ -52,7 +55,11 @@
           }
         },
         {
-          "flag": "挨个儿.欠着"
+          "debt": {
+            "money": 0,
+            "repay": 6,
+            "days": 3
+          }
         }
       ],
       "reply": {
@@ -61,19 +68,11 @@
       },
       "later": [
         {
-          "after": "in_days:3",
+          "after": "debt_grown",
           "until": "once",
-          "do": [
-            {
-              "money": -6
-            },
-            {
-              "unflag": "挨个儿.欠着"
-            }
-          ],
           "say": {
             "who": "挨个儿",
-            "text": "三晚了。不催，就是挪一挪它，你听。"
+            "text": "三晚了。不催，圈我给你套在最外头那件肚里了，你听。"
           }
         }
       ]

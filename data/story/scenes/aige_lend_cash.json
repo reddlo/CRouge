@@ -1,0 +1,112 @@
+{
+  "id": "aige_lend_cash",
+  "title": "先拿块",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "挨个儿",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "挨个儿的杆子斜过来，最外头那圈是空的，像是专给你留的。浅浅在旁边，看着那圈，不吭声。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "缺块？先拿六块。三晚后给八块。我不记性，我有杆子。"
+    },
+    {
+      "who": "浅浅",
+      "text": "拿吧，我拿过好些回。……拿到手里快点花，花了就不算漏。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "先拿六块",
+      "need": [
+        {
+          "no_debt": true
+        }
+      ],
+      "now": [
+        {
+          "debt": {
+            "money": 6,
+            "repay": 8,
+            "days": 3
+          }
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "套上了。你走一步，它响一下。"
+      },
+      "later": [
+        {
+          "after": "debt_grown",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "长出来啦？我那圈也是这么长的，长着长着就跟你一个颜色。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "替浅浅还一圈",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "替我？……你快看着它，别让它从我这儿又没了。"
+      },
+      "later": []
+    },
+    {
+      "text": "站进那圈空着的",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "你不欠，站进来也不响。空的串不住。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "挨个儿杆子最外头那圈又空着。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}
