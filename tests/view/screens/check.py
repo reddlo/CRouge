@@ -60,6 +60,7 @@ def main():
         tests.append(("live", ["1", "4"]))
         tests.append(("four_lines", []))
         tests.append(("news_real", []))
+        tests.append(("arrange_real", []))
         proof = OUT / "check-main"
         proof.mkdir(exist_ok=True)
         run(project, "main-flow", "--max-fps", "120", "--quit-after", "8000",

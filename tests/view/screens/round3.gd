@@ -6,7 +6,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3"]:
+	for name: String in ["t3","t6","t21"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -64,4 +64,60 @@ func t3() -> void:
 		if int(c.cell) == 2:
 			clock = int(c.uid)
 	check(page.get("opposed") == ["own%d" % clock],"指到大木盆没框出正对面的钟 %s" % [page.get("opposed")])
+	page.free()
+
+func carry(page: Screen, from: String, to: String) -> void:
+	page.trigger(from)
+	await redraw(page)
+	page.trigger(to)
+	await redraw(page)
+
+## 6：拖到一格上，按先后插进去，别的让位；一次 arrange 交给骨架，预览给的是同一个动作。
+## 架子：滚蛋1 钟2-3 长短腿4 磨刀石5 钱垛6 油壶7，满的；背囊里有两格的心头石。
+func t6() -> void:
+	var page := await open("rack")
+	await carry(page,"own1","cell4")   # 滚蛋往外拖到长短腿那格：长短腿让到里边
+	check(sent == [{"do":"arrange","order":[2,3,1,4,6,7],"start":1}],"滚蛋拖到第 4 格 %s" % [sent])
+	page.free()
+	page = await open("rack")
+	await carry(page,"own7","cell2")   # 油壶往里拖到钟那格：钟和后面的都往外让
+	check(sent == [{"do":"arrange","order":[1,7,2,3,4,6],"start":1}],"油壶拖到第 2 格 %s" % [sent])
+	page.free()
+	page = await open("rack")
+	page.trigger("own2")               # 两格的钟拖到第 6 格：放不进 6-7 就整排往里挤
+	await redraw(page)
+	var z: Dictionary = page.zone("cell6")
+	var preview: Dictionary = page.hover_action(z,page.held.card)
+	page.trigger("cell6")
+	await redraw(page)
+	check(sent.size() == 1 and sent[0] == preview and sent[0].do == "arrange" and sent[0].order == [1,3,4,6,2,7],
+		"钟拖到第 6 格 %s 预览 %s" % [sent,preview])
+	page.free()
+	page = await open("rack")
+	await carry(page,"own5","cell3")   # 背囊里两格的心头石：架子满了，放不下才说
+	check(sent.is_empty() and page.message.contains("挂不下"),"满架拖进心头石没说放不下 %s「%s」" % [sent,page.message])
+	page.free()
+	# 空格照旧是一步 move，不让别人挪
+	var v: Dictionary = Samples.data("rack")
+	v.shelf.items = v.shelf.items.filter(func(c: Dictionary) -> bool: return int(c.uid) != 4)
+	page = await open(v)
+	await carry(page,"own1","cell5")
+	check(sent == [{"do":"move","uid":1,"cell":5}],"拖到空格应是 move %s" % [sent])
+	page.free()
+
+## 21：拖到不成的地方，自动放回原处并说为什么，手上不留东西。
+func t21() -> void:
+	var page := await open("rack")
+	await carry(page,"own5","cell3")
+	check(page.held.is_empty(),"放不下以后东西还粘在手上")
+	check(page.message != "","放不下没说为什么")
+	page.free()
+	var v: Dictionary = Samples.data("map")
+	v.can = ["go"]
+	page = await open(v)
+	page.take(page.zone("own1"))
+	await redraw(page)
+	page.trigger("cell3")
+	await redraw(page)
+	check(page.held.is_empty() and page.message != "" and sent.is_empty(),"不能挪时没放回原处 held=%s「%s」" % [page.held.get("id"),page.message])
 	page.free()
