@@ -29,6 +29,7 @@ var sea: float
 var angle: float
 var center: Vector2
 var piles: Dictionary = {}
+var notes: Array[Rect2] = []
 var items: Dictionary = {}
 var tilt: Dictionary = {}
 var waves: float
@@ -229,6 +230,8 @@ func board(local: Vector2) -> Vector2:
 	return center + local.rotated(angle)
 
 func anchor(ref: String, key: String = "center") -> Vector2:
+	if ref in game.planks:
+		return board(Vector2(segment(game.planks[ref].key),45))
 	if items.has(ref):
 		var view: Control = items[ref]
 		return view.get_transform() * view.anchor(key)
