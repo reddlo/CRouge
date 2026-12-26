@@ -38,6 +38,11 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
 	set_process(false)
 
+func _ready() -> void:
+	# setup 和容器排版都可以发生在进树之前，此时不会收到 resized。
+	_arrange()
+	set_process(_flash_left > 0.0)
+
 func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 	card = data
 	mode = display_mode
@@ -126,6 +131,9 @@ func flash() -> void:
 	set_pose(1.0, 0.05)
 
 func _process(delta: float) -> void:
+	if _flash_left <= 0.0:
+		set_process(false)
+		return
 	_flash_left = maxf(0.0, _flash_left - delta)
 	set_pose(float(_flash_left > 0.0), sin(PI * _flash_left / 0.35))
 	if _flash_left <= 0.0:

@@ -57,10 +57,10 @@ func build(logbook: Array, source: String = "battle.log") -> bool:
 			steps.append(i)
 	_clock.resize(ticks.size())
 	# 优先保留空白段的实速。密集场借用同一簇动作后的空档，仍不改变响、落、回弹的下限。
-	var cap := last_tick * 0.16
+	var cap := last_tick * 0.1595
 	var borrow := _arrange(0.0, false) > cap
 	var lo := 0.0
-	var hi := 1.0
+	var hi := 0.62
 	for iteration: int in 12:
 		var strength := (lo + hi) * 0.5
 		if _arrange(strength, borrow) <= cap:
@@ -166,9 +166,15 @@ func tick_at(sec: float) -> float:
 		return 0.0
 	if row + 1 == ticks.size():
 		return last_tick
-	var gap := _clock[row + 1] - _clock[row]
-	var fraction := clampf((sec - _clock[row]) / maxf(gap, 0.00001), 0, 1)
+	# 一拍内有多少次响都显示同一拍，空档才走到下一拍。实际播放和拖动共用逆映射。
+	var advance := _advance_at(row)
+	var gap := _clock[row + 1] - advance
+	var fraction := clampf((sec - advance) / maxf(gap, 0.00001), 0, 1)
 	return lerpf(ticks[row], ticks[row+1], fraction)
+
+func _advance_at(row: int) -> float:
+	var stop := ends[_rows[row+1]-1]
+	return minf(stop,_clock[row+1]-0.0001)
 
 func time_for_tick(tick: float) -> float:
 	if tick <= 0:
@@ -176,8 +182,10 @@ func time_for_tick(tick: float) -> float:
 	if tick >= last_tick:
 		return _clock[-1]
 	var row := maxi(0, ticks.bsearch(floori(tick), false) - 1)
+	if tick == ticks[row]:
+		return _clock[row]
 	var factor := inverse_lerp(ticks[row], ticks[row+1], tick)
-	return lerpf(_clock[row], _clock[row+1], factor)
+	return lerpf(_advance_at(row), _clock[row+1], factor)
 
 func progress(i: int, sec: float) -> float:
 	return clampf((sec - starts[i]) / maxf(0.00001, _spans[i]), 0, 1)

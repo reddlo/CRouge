@@ -75,9 +75,9 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 		var view := Item.new()
 		var cells := int(replay.sides[int(card.side)].get("cells",9))
 		var rect := Frame.item_rect(card,cells)
-		view.setup(card,"battle")
 		view.position = rect.position
 		view.size = rect.size
+		view.setup(card,"battle")
 		view.mouse_filter = MOUSE_FILTER_IGNORE
 		_stage.add_child(view)
 		_items[ref] = view

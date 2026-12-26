@@ -1,0 +1,97 @@
+extends SceneTree
+## 由 isolated_desktop.py 启动。只按日志索引取样，不发送系统输入。
+
+const View := preload("res://src/view/battle/battle_view.gd")
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Fixtures := preload("res://tests/view/battle/fixtures.gd")
+var view := View.new()
+var cards := Fixtures.items()
+var out: String
+var rec: Dictionary
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	Cut.text_scale = 1.25 if args[2] == "large" else 1.0
+	Cut.motion = 0 if args[3] == "still" else 2
+	root.add_child(view)
+	await process_frame
+	match args[1]:
+		"key": await _key()
+		"profile": await _profile()
+		_: push_error("未知截图组 " + args[1])
+	print("CAPTURE_PASS")
+	quit()
+
+func _start(label: String) -> void:
+	rec = Fixtures.battle(label)
+	rec.opts.autoplay = false
+	view.setup(rec.me,rec.foe,rec.log,cards,rec.opts)
+
+func _take(key: String) -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var picture := root.get_texture().get_image()
+	var err := picture.save_png(out.path_join(key+".png"))
+	if err != OK:
+		push_error("写图失败 %s %d" % [key,err])
+	print(key, " ",picture.get_size(), " t=",snappedf(view.frame.tick,0.1)," event=",view.frame.index)
+	if view.frame.kind == "响":
+		var active: Control = view.frame.items[view.frame.event.s]
+		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
+
+func _at(key: String, tick: int, kind: String, phase: float = 0.5, nth: int = 0) -> void:
+	for e: Dictionary in rec.log:
+		if int(e.t) < tick or e.k != kind:
+			continue
+		if nth > 0:
+			nth -= 1
+			continue
+		var i := int(e.i)
+		var table := view.replay.score
+		view.seek_seconds(lerpf(table.starts[i],table.ends[i],phase))
+		await _take(key)
+		return
+	push_error("%s 没找到第 %d 拍以后的%s" % [key,tick,kind])
+
+func _key() -> void:
+	_start("day3-1")
+	await _at("01-ring",80,"响")
+	await _at("02-fall",83,"落",0.38)
+	await _at("03-count",182,"声",0.52)
+	await _at("04-spill",186,"离",0.50)
+	view.seek_seconds(view.replay.score.duration)
+	await _take("05-full")
+	_start("strong8")
+	view.frame.alt = true
+	await _at("06-packed",244,"响",0.53)
+	view.frame.alt = false
+	_start("day8-1")
+	await _at("07-late",145,"灌",0.62)
+	_start("nails")
+	await _at("08-nails",1,"崩",0.48)
+
+func _profile() -> void:
+	_start("strong8")
+	var stats := PackedFloat64Array()
+	var logic := PackedFloat64Array()
+	var last := Time.get_ticks_usec()
+	for i: int in 480:
+		var start := Time.get_ticks_usec()
+		view.seek_seconds(view.replay.score.duration * fposmod(i*0.017,1.0))
+		var finish := Time.get_ticks_usec()
+		await process_frame
+		var now := Time.get_ticks_usec()
+		if i >= 60:
+			stats.append((now-last)*0.001)
+			logic.append((finish-start)*0.001)
+		last = now
+	stats.sort()
+	logic.sort()
+	print("PROFILE frames=", stats.size(), " frame_ms=",_quantiles(stats)," sample_ms=",_quantiles(logic))
+
+func _quantiles(sorted: PackedFloat64Array) -> String:
+	return "p50 %.3f p95 %.3f p99 %.3f max %.3f" % [sorted[210],sorted[399],sorted[415],sorted[-1]]
