@@ -99,7 +99,7 @@ static func body(state: Dictionary) -> Dictionary:
 		for i in cs.size():
 			if not gate_ok(state, sc, "choices", i, cs[i]):
 				continue  # 架上没有那件就不出这一项（13 第 9 条）
-			var why := RunVerbs.need_why(state, cs[i])
+			var why := RunVerbs.need_why(state, cs[i], bind)
 			choices.append({"i": i, "text": fill(state, str(cs[i]["text"]), bind), "marks": marks(state, cs[i], bind),
 				"ok": why == "", "why": why})
 	var reply: Variant = null
@@ -130,14 +130,20 @@ static func choose(state: Dictionary, i: int) -> String:
 	var cs: Array = sc.get("choices", [])
 	if i < 0 or i >= cs.size() or not gate_ok(state, sc, "choices", i, cs[i]):
 		return "没有这个选项"
-	var why := RunVerbs.need_why(state, cs[i])
+	var now: Dictionary = state["now"]
+	var why := RunVerbs.need_why(state, cs[i], now.get("bind", {}))
 	if why != "":
 		return why
-	var now: Dictionary = state["now"]
 	var var_name := _unbound_choose(now.get("bind", {}), cs[i])
 	if var_name != "":
 		var spec: Dictionary = sc["bind"][var_name]
-		var opts: Array = RunScenesData._candidates(state, spec, []).map(func(h): return int(h["uid"]))
+		var cands: Array = RunScenesData._candidates(state, spec, [])
+		if RunVerbs.taken_refs(cs[i]).has("$" + var_name):
+			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
+			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h))
+			if cands.is_empty():
+				return "肚里都有别人的托付"
+		var opts: Array = cands.map(func(h): return int(h["uid"]))
 		now["chosen"] = true
 		state["phase"] = "pick"
 		state["now"] = {"kind": "pick", "ask": "挑一件", "pick_kind": "item", "options": opts, "skip": false,
@@ -174,13 +180,13 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	now["chosen"] = true
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
+	if str(now.get("kind", "")) == "deliver" and i == 0:
+		_deliver_now(state, now)
+		return
 	for v in ch.get("now", []):
 		RunVerbs.apply(state, v, now.get("bind", {}))
 	for l in ch.get("later", []):
 		RunLater.add(state, l, now.get("bind", {}), str(sc.get("id", "")))
-	if str(now.get("kind", "")) == "deliver" and i == 0:
-		_deliver_reply(state, now, int(state["money"]) - m0)
-		return
 	if ch.get("reply") is Dictionary:
 		# 要先挑一件的（塞托付、挑哪件），先挑，挑完再说话（13 第 12 条）
 		var waiting: Array = now.get("after", []).filter(func(x): return str(x.get("do", "")) == "quest_in")
@@ -269,8 +275,29 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 	return true
 
 
+## 点了「交出」：交成了才出收的人的话和拿到什么；痕满了先挑一道，挑完再说（审查二 骨架 6）；没交成不说收下。
+static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
+	var res := RunVerbs.deliver(state, int(now.get("uid", 0)), str(now.get("quest", "")))
+	if res == "":
+		_deliver_reply(state, now)
+	elif res == RunVerbs.DELIVER_WAIT:
+		state["now"]["after"][0]["reply"] = true
+	else:
+		now["reply"] = {"who": null, "text": "它在门口等着，可那样东西已经不在你手上，交不成。"}
+
+
+## 挑完痕、真交了以后的那一页：只有收的人的话和拿到什么。
+static func deliver_page(state: Dictionary, uid: int, qid: String, rest: Array) -> void:
+	state["phase"] = "event"
+	state["now"] = {"kind": "reply_only", "uid": uid, "quest": qid, "chosen": true, "after": rest, "bind": {"x": uid}, "reply": null}
+	_deliver_reply(state, state["now"])
+
+
 ## 交了托付：先走一段收的人的反应（剧情线写的 deliver 那几句），再说拿到了什么（13 第 10 条）。
-static func _deliver_reply(state: Dictionary, now: Dictionary, got: int) -> void:
+static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
+	var last: Dictionary = state.get("last_deliver", {"got": 0, "left": true})
+	state.erase("last_deliver")
+	var got := int(last.get("got", 0))
 	var q := RunQuests.by_id(str(now.get("quest", "")))
 	var to := str(q.get("to", ""))
 	var lines: Array = q.get("deliver", []).duplicate()
@@ -286,4 +313,6 @@ static func _deliver_reply(state: Dictionary, now: Dictionary, got: int) -> void
 	if g == "":
 		var notes: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
 		g = str(notes[-1]) if not notes.is_empty() else "拿到 %d 块。" % got
+	if not bool(last.get("left", true)):
+		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留痕：「留下一道」那半句整个去掉
 	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host)
