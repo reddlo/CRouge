@@ -19,7 +19,7 @@
   "dunban": 199,
   "fanban": 159,
   "fanpuban": 51,
-  "fenban": 121,
+  "fenban": 123,
   "fengban": 127,
   "gaiban": 126,
   "ganban": 168,
@@ -63,7 +63,7 @@
   "taiban": 165,
   "tanban": 69,
   "tiaoban": 168,
-  "tuban": 75,
+  "tuban": 76,
   "tuoban": 122,
   "tuoshuiban": 46,
   "weiban": 61,
@@ -71,7 +71,7 @@
   "xiangban": 119,
   "xianyuban": 23,
   "xiehuban": 48,
-  "xiepoban": 93,
+  "xiepoban": 92,
   "yaban": 200,
   "yicaoban": 52,
   "youban": 132,
@@ -82,7 +82,7 @@
   "zhenyuban": 101,
   "zhuaban": 52,
   "zhuangban": 76,
-  "zuban": 43
+  "zuban": 42
  },
  "witness": {
   "bianban": 2,
