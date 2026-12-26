@@ -161,7 +161,7 @@ func p_story_round3() -> void:
 	RunFlow.start_day(s)
 	var m: Dictionary = s["morning"]
 	var teach: Dictionary = RunData.cached_json("res://data/story/teach.json", {})["topics"]
-	ok(str(m["items"][0]["line"]) == str(teach["merge"]["text"]) and str(m["items"][0]["pic"]) == str(teach["merge"]["pic"]) and str(m["items"][0]["who"]) == str(teach["merge"]["who"]), "剧情 清早一屏用 teach.json 的字")
+	ok(str(m["items"][0]["line"]) == str(teach["merge"]["text"]) and str(m["items"][0]["pic"]) == str(teach["merge"]["pic"]) and str(m["items"][0]["who"]) == str(teach["merge"].get("who", "")), "剧情 清早一屏用 teach.json 的字")
 	# 托付交到以后排上 later：门槛那句第二天清早出
 	var s2 := RunFlow.new_run(42, "plain", 0, {"runs": 2})
 	s2["day"] = 3
