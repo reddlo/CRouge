@@ -37,14 +37,16 @@ def _lured(units, count):
 def items(battle, u, name):
     """按名字挑物品，返回列表，可能是空的。"""
     mine, theirs = battle.units[u.side], battle.units[1 - u.side]
+    if name.startswith("opp_"):                # 小声的：对面挑最快、最满、最靠外的时跳过
+        theirs = [x for x in theirs if not x.quiet]
     if name == "self":
         return [u]
     if name == "out":
-        return [u.nb_out] if u.nb_out else []
+        return ([u.nb_out] if u.nb_out else []) + u.nb_out_x
     if name == "in":
-        return [u.nb_in] if u.nb_in else []
+        return ([u.nb_in] if u.nb_in else []) + u.nb_in_x
     if name == "sides":
-        return [x for x in (u.nb_in, u.nb_out) if x]
+        return [x for x in (u.nb_in, u.nb_out) if x] + u.nb_in_x + u.nb_out_x
     if name == "outs":
         return [x for x in mine if x.cell > u.cell]
     if name == "outs3":
