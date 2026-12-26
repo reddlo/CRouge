@@ -190,10 +190,16 @@ static func add_dent(state: Dictionary, h: Dictionary, dent: String) -> bool:
 	return true
 
 
+## 改名前的叫法（15 换词表：尖→尖刺、沿→挡板、滑→防减速）：剧情和托付数据里还按老名字写的照认。
+const DENT_OLD_NAMES := {"尖": "jian", "沿": "yan", "滑": "gai"}
+
+
 static func dent_id(name_or_id: String) -> String:
 	var dents: Dictionary = db().get("dents", {})
 	if dents.has(name_or_id):
 		return name_or_id
+	if DENT_OLD_NAMES.has(name_or_id):
+		return str(DENT_OLD_NAMES[name_or_id])
 	for k in dents:
 		if str(dents[k].get("name", "")) == name_or_id:
 			return str(k)

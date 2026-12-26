@@ -29,7 +29,7 @@ func step(s: Dictionary, a: Dictionary, what: String = "") -> Dictionary:
 	return r["state"] if r["ok"] else s
 
 
-## 骨架 4：重压那场不算数——整局回到重压之前，再结算原来那场。
+## 骨架 4：旧存档里点过重压的，那场不算数——整局回到重压之前，再结算原来那场。
 func t_retry_snapshot() -> void:
 	var s := fresh()
 	s["money"] = 10
@@ -38,7 +38,10 @@ func t_retry_snapshot() -> void:
 	s = step(s, {"do": "fight"}, "重压：开打")
 	s = step(s, {"do": "next"}, "重压：看结果")
 	var direct := step(s, {"do": "next"}, "重压：直接走")
-	var r := step(s, {"do": "retry"}, "重压：点重压")
+	# 重压入口撤了（15 第五节）；这里造一份旧存档：点过重压、停在傍晚前，快照是战后那一刻
+	var r: Dictionary = s.duplicate(true)
+	r["phase"] = "rack"
+	r["now"] = {"kind": "rack", "orig": s.duplicate(true)}
 	var sold_uid := int(r["shelf"][0]["uid"])
 	r = step(r, {"do": "sell", "uid": sold_uid}, "重压：重压前卖一件")
 	ok.call(int(r["money"]) > int(direct["money"]) - 999, "重压前卖掉拿了钱")
