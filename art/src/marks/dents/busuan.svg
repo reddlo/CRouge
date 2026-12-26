@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="dents" data-object="busuan" data-name="不算">
 <g transform="translate(-4.53333 -6.46667) rotate(0) scale(1.93333)" >
-<path fill="#181926" fill-rule="evenodd" d="M9 9L20 9L23 52L42 58L43 77L59 74L61 58L78 55L82 8L96 10L90 87L73 95L25 98L8 80Z" />
+<path fill="#181926" fill-rule="nonzero" d="M9 9L20 9L23 52L42 58L43 77L59 74L61 58L78 55L82 8L96 10L90 87L73 95L25 98L8 80Z" />
 <g transform="translate(48 30) rotate(-8) scale(0.34)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
-<path fill="#748249" fill-rule="evenodd" d="M34 55L49 48L64 56L63 73L43 77L30 65Z" />
+<path fill="#748249" fill-rule="nonzero" d="M34 55L49 48L64 56L63 73L43 77L30 65Z" />
 </g>
 </svg>

@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="families" data-object="ding" data-name="顶">
 <g transform="translate(5.44898 4.56122) rotate(0) scale(1.77551)" >
-<path fill="#181926" fill-rule="evenodd" d="M2 18L32 10L56 6L98 17L97 30L49 24L3 32Z" />
+<path fill="#181926" fill-rule="nonzero" d="M2 18L32 10L56 6L98 17L97 30L49 24L3 32Z" />
 <g transform="translate(51 44) rotate(0) scale(1.02)" >
 <g transform="translate(-50 -50)" >
-<path fill="#748249" fill-rule="evenodd" d="M8 55L92 53L85 70L57 78L25 74Z" />
-<path fill="#181926" fill-rule="evenodd" d="M2 44L22 35Q44 11 81 33L98 39L96 59L83 65L71 64L62 70L27 68L12 59L3 59Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M13 46L26 42Q47 23 74 40L88 46L84 55L71 54L56 61L30 59L23 51L13 52Z" />
+<path fill="#748249" fill-rule="nonzero" d="M8 55L92 53L85 70L57 78L25 74Z" />
+<path fill="#181926" fill-rule="nonzero" d="M2 44L22 35Q44 11 81 33L98 39L96 59L83 65L71 64L62 70L27 68L12 59L3 59Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M13 46L26 42Q47 23 74 40L88 46L84 55L71 54L56 61L30 59L23 51L13 52Z" />
 </g>
 </g>
-<path fill="#181926" fill-rule="evenodd" d="M13 70Q16 58 30 63Q42 67 36 79Q22 92 13 70ZM20 71Q23 65 29 70Q32 76 25 77Q19 76 20 71ZM52 77Q64 62 76 76Q84 95 64 97Q51 96 52 77ZM59 82Q59 74 67 76Q75 78 72 85Q67 92 61 88Q59 86 59 82Z" />
-<path fill="#748249" fill-rule="evenodd" d="M85 74L91 65L98 71L95 79L88 80Z" />
+<path fill="#181926" fill-rule="evenodd" d="M13 70Q16 58 30 63Q42 67 36 79Q22 92 13 70ZM20 71Q23 65 29 70Q32 76 25 77Q19 76 20 71Z" />
+<path fill="#181926" fill-rule="evenodd" d="M52 77Q64 62 76 76Q84 95 64 97Q51 96 52 77ZM59 82Q59 74 67 76Q75 78 72 85Q67 92 61 88Q59 86 59 82Z" />
+<path fill="#748249" fill-rule="nonzero" d="M85 74L91 65L98 71L95 79L88 80Z" />
 </g>
 </svg>

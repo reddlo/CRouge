@@ -2,15 +2,15 @@
 <g transform="translate(9 10.7361) rotate(0) scale(1.54324)" >
 <g transform="translate(36 43) rotate(0) scale(0.64)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
+<path fill="#181926" fill-rule="nonzero" d="M2 46L7 24Q29 -9 67 5Q101 17 97 57L89 75Q67 109 26 92Q2 80 2 46Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M17 47Q24 13 62 22Q84 30 78 57Q72 78 46 78L62 61Q75 36 49 35Q35 31 17 47Z" />
 </g>
 </g>
-<path fill="#181926" fill-rule="evenodd" d="M0 80L88 79L86 96L4 99Z" />
+<path fill="#181926" fill-rule="nonzero" d="M0 80L88 79L86 96L4 99Z" />
 <g transform="translate(80 60) rotate(0) scale(0.76)" >
 <g transform="translate(-50 -50)" >
 <g transform="translate(26.875 81.875) rotate(0) scale(0.625)" >
-<path fill="#181926" fill-rule="evenodd" d="M-19 -24L29 -55L51 -131L99 -123L106 -28L70 29L-32 27Z" />
+<path fill="#181926" fill-rule="nonzero" d="M-19 -24L29 -55L51 -131L99 -123L106 -28L70 29L-32 27Z" />
 </g>
 </g>
 </g>

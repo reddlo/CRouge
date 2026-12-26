@@ -2,31 +2,31 @@
 <g transform="translate(9.43284 15.0597) rotate(0) scale(1.73134)" >
 <g transform="translate(15 23) rotate(0) scale(0.35)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 <g transform="translate(49 14) rotate(0) scale(0.35)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 <g transform="translate(85 23) rotate(0) scale(0.35)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 <g transform="translate(50 54) rotate(0) scale(0.96)" >
 <g transform="translate(-50 -50)" >
 <g transform="translate(49.2625 54.7198) rotate(0) scale(0.294985)" >
-<path fill="#181926" fill-rule="evenodd" d="M-167 13L-155 -44L-72 -53L113 -58L168 -38L172 14L133 21L114 -9L-110 -7L-133 26Z" />
-<path fill="#594469" fill-rule="evenodd" d="M-121 -27L119 -37L130 -17L-109 -11Z" />
+<path fill="#181926" fill-rule="nonzero" d="M-167 13L-155 -44L-72 -53L113 -58L168 -38L172 14L133 21L114 -9L-110 -7L-133 26Z" />
+<path fill="#594469" fill-rule="nonzero" d="M-121 -27L119 -37L130 -17L-109 -11Z" />
 </g>
 </g>
 </g>
-<path fill="#181926" fill-rule="evenodd" d="M12 68L88 67L81 95L25 97Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M26 74L48 81L76 75L72 88L32 91Z" />
+<path fill="#181926" fill-rule="nonzero" d="M12 68L88 67L81 95L25 97Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M26 74L48 81L76 75L72 88L32 91Z" />
 </g>
 </svg>

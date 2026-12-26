@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="hupiban" data-name="裹层面糊">
+<g transform="translate(9.42647 6.65441) rotate(0) scale(1.70588)" >
+<g transform="translate(50 50) rotate(2) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 10L98 8L101 31L92 44L98 46L95 92L9 94L4 72L0 57L8 41L1 40Z" />
+<path fill="#594469" fill-rule="nonzero" d="M7 79L54 84L97 80L94 92L36 97L9 94Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M18 85L49 89L26 90Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M85 13L95 18L92 34Z" />
+<g transform="translate(11.7708 15.0234) rotate(0) scale(0.635417)" >
+<g transform="translate(38 31) rotate(12) scale(0.58)" >
+<g transform="translate(-50 -50)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+<path fill="#181926" fill-rule="nonzero" d="M8 29L60 18L81 29L70 65L-2 64Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M2 44L51 28L88 38L94 59L77 71L70 47L60 69L46 98L36 78L42 53L23 57L15 79L2 66Z" />
+</g>
+<g transform="translate(73.5 54.6667) rotate(0) scale(0.212121)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73Q2 14 58 24L58 3L99 46L56 85L58 60Q22 48 0 73Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/run/renamed.json"
 BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb"}  # play/HeavyEnd-day1、HeavyEnd-day1b
+# 名字和描述一起改了的，历史上看不出是同一件，在这里写明；优先于自动判断。
+BY_HAND = {"shaizi": "zhubian"}  # 筛子 → 竹匾
 
 
 def git(*args: str) -> str:
@@ -58,7 +60,7 @@ def compute() -> tuple[dict, list]:
     for commit in BUILDS.values():
         for old, e in effective(commit).items():
             names = by_name.get(e.get("name"), [])
-            new = old if old in names else (names[0] if len(names) == 1 else by_thing.get(e.get("thing")))
+            new = old if old in names else BY_HAND.get(old) or (names[0] if len(names) == 1 else by_thing.get(e.get("thing")))
             if new == old:
                 continue
             if old in cur:

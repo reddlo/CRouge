@@ -24,6 +24,10 @@
     "parts": {
       "meta": "parts/meta.json",
       "count": 66
+    },
+    "planks": {
+      "meta": "planks/meta.json",
+      "count": 84
     }
   }
 }

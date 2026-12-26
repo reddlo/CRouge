@@ -7,6 +7,8 @@ const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
+const Real := preload("res://src/rules/phrase_live.gd")
+const Detail := preload("res://src/view/common/item_card.gd")
 var view := View.new()
 var cards := Fixtures.items()
 var out: String
@@ -32,11 +34,14 @@ func _run() -> void:
 		"blind5": await _blind("day5-0",[56,77,124,217,287,306])
 		"blindS": await _blind("strong5",[36,97,163,174,234,242])
 		"common": await _common()
+		"cards": await _cards()
 		"profile": await _profile()
 		"events": await _events()
 		"wood": await _wood()
 		"wide": await _wide()
 		"sweep": await _sweep()
+		"sweep-a": await _sweep(0,2)
+		"sweep-b": await _sweep(1,2)
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -58,13 +63,50 @@ func _viewport(resolution: String, profile: bool) -> Viewport:
 	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
 	return viewport
 
+func _cards() -> void:
+	view.hide()
+	var board := ColorRect.new()
+	board.size = Vector2(target.size_2d_override) if target is SubViewport else target.get_visible_rect().size
+	board.color = Cut.PAPER.lerp(Cut.INK,0.10)
+	target.add_child(board)
+	var stall := Detail.new()
+	var floating := Detail.new()
+	board.add_child(stall)
+	board.add_child(floating)
+	stall.size = Vector2(1398,370)
+	stall.position = Vector2((board.size.x-1398)/2,65)
+	floating.size = Vector2(1448,494)
+	floating.position = Vector2((board.size.x-1448)/2,490)
+	var now := {"items":[{"id":"gundan","tier":0,"cell":1}]}
+	var after := {"items":[{"id":"gundan","tier":1,"cell":1}]}
+	var preview := Real.preview(now,after,1)
+	var base := Detail.with_values(cards.gundan,preview.now)
+	base["tier"] = 1
+	stall.setup(Detail.with_values(base,preview.after))
+	var changed := Gallery.SAMPLE.duplicate(true)
+	changed.patched["lining"] = "竹篾衬"
+	changed.lines[1] = {"on":"每两秒","do":"灌 1.879 杯","to":"外侧邻居"}
+	floating.setup(changed)
+	await _take("00-stall")
+	for i: int in 5:
+		floating._hover_at(floating.slot_rect(i).get_center())
+		stall._hover_at(stall.slot_rect(i).get_center())
+		await _take("0%d-slot" % (i+1))
+	stall._hover_at(stall._info_rect().get_center())
+	floating._hover_at(Vector2.ZERO)
+	await _take("06-star")
+	stall._hover_at(Vector2.ZERO)
+	floating._hover_at(floating._terms[0].box.get_center())
+	await _take("07-term")
+	board.free()
+
 func _common() -> void:
 	view.hide()
 	var page := Gallery.new()
 	target.add_child(page)
 	page.setup()
 	await _take("01-shelf")
-	page.card._term("裂")
+	page.card._term("劈")
 	await _take("02-word")
 	page.guide()
 	await _take("02b-place")
@@ -237,7 +279,7 @@ func _events() -> void:
 			await _moment("%02d-%s-%s-%03d" % [seen.size(),tag,label,i],i,phase)
 	print("动作 ",seen.keys())
 
-func _sweep() -> void:
+func _sweep(start: int = 0,stride: int = 1) -> void:
 	var drawn := 0
 	var cases := ["extra","planks"]
 	for n: int in range(1,11):
@@ -245,8 +287,8 @@ func _sweep() -> void:
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if path.ends_with(".json"):
 			cases.append(path.get_basename())
-	for label: String in cases:
-		_start(label)
+	for k: int in range(start,cases.size(),stride):
+		_start(cases[k])
 		var table := view.replay.score
 		for i: int in table.steps:
 			var e: Dictionary = table.events[i]

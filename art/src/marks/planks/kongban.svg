@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="planks" data-object="kongban" data-name="冒浆缝">
+<g transform="translate(11.0665 12.5131) rotate(0) scale(1.65321)" >
+<g transform="translate(50 50) rotate(3) scale(1)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M1 7L102 12L99 32L86 36L96 37L102 75L91 92L18 85L0 73L7 45Z" />
+<path fill="#748249" fill-rule="nonzero" d="M2 85L23 79L98 85L96 94L8 97Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M28 84L81 88L63 91Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M8 37L5 13L14 14Z" />
+<g transform="translate(10.5 15.1919) rotate(0) scale(0.616162)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 68L32 62L39 94L0 99Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M67 64L99 56L96 95L53 96Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M38 80L30 31L16 55L1 46L19 8L56 11L90 1L98 38L84 52L69 25L58 82Z" />
+</g>
+<g transform="translate(73.5 53.605) rotate(0) scale(0.21)" >
+<path fill="#FFFCF3" fill-rule="nonzero" d="M0 73L7 65L21 63Q32 62 31 39L23 35L18 51L10 53L6 44L9 28L17 19L41 16L53 24Q62 48 77 51L91 55L100 71L95 79L67 78L47 83L15 81Z" />
+<path fill="#181926" fill-rule="nonzero" d="M39 32Q52 46 46 61L29 69L37 55Z" />
+<path fill="#181926" fill-rule="nonzero" d="M53 50L72 66L55 67Z" />
+</g>
+</g>
+</g>
+</g>
+</svg>
