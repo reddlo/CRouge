@@ -220,12 +220,15 @@ static func plank_gate(data: Dictionary) -> Array:
 		var waits := false
 		for ab in row["abil"]:
 			waits = waits or pending.has(str(ab.get("on", "")))
-		if int(fire["hits"].get(id, 0)) == 0 and not waits:
+		if (int(fire["hits"].get(id, 0)) == 0 or int(fire.get("witness", {}).get(id, -1)) < 0) and not waits:
 			errs.append("planks.json %s「%s」：随机打 %d 场一次都没动" % [id, row.get("name", ""), int(fire.get("battles", 200))])
 	return errs
 
 
 static func _pending_triggers() -> Array:
+	# 引擎收完会把 req-sys.json 删掉；没有这个文件就是没有在等的触发（别拿空串去解析）
+	if not FileAccess.file_exists("res://data/parts/req-sys.json"):
+		return []
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/parts/req-sys.json"))
 	var out: Array = []
 	for r in (j.get("list", []) if j is Dictionary else []):

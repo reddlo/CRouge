@@ -34,6 +34,7 @@ func _run() -> void:
 		"common": await _common()
 		"profile": await _profile()
 		"events": await _events()
+		"wood": await _wood()
 		"wide": await _wide()
 		"sweep": await _sweep()
 		_: push_error("未知截图组 " + args[1])
@@ -247,6 +248,25 @@ func _sweep() -> void:
 				await process_frame
 				drawn += 1
 	print("SWEEP_PASS ", drawn, " 帧")
+
+func _wood() -> void:
+	_start("planks")
+	for e: Dictionary in rec.log:
+		if e.s not in view.replay.planks:
+			continue
+		if e.k == "应" and e.s == "0:板1":
+			await _moment("01-start",int(e.i),0.51)
+		if e.k == "落" and e.s in ["0:板2","1:板5"]:
+			await _moment("02-drop-"+str(e.s[0]),int(e.i),0.36)
+	view.seek_event(_find("抽"))
+	view.pause()
+	view._pointer(view.frame.anchor("1:板6"))
+	await _take("03-detail")
+	var page := After.new()
+	target.add_child(page)
+	view.hide()
+	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
+	await _take("04-after")
 
 func _profile() -> void:
 	_start("strong8")

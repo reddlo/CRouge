@@ -1,0 +1,17 @@
+{
+  "size": [
+    192,
+    192
+  ],
+  "small": 48,
+  "groups": {
+    "families": {
+      "meta": "families/meta.json",
+      "count": 11
+    },
+    "states": {
+      "meta": "states/meta.json",
+      "count": 3
+    }
+  }
+}

@@ -6,6 +6,8 @@ var view := View.new()
 var hits: Array[int] = []
 var impacts: Array[int] = []
 var count := 0
+var routes := 0
+var previews := 0
 var kinds := {}
 
 func _initialize() -> void:
@@ -25,9 +27,12 @@ func _run() -> void:
 		view.set_process(false)
 		_through(b.log)
 		_step()
+		_routes()
 		cases += 1
 		await process_frame
 	assert(cases == 14 and kinds.size() == View.IMPACTS.size(),str(kinds))
+	assert(routes > 0 and previews > 0)
+	print("TRACE_PASS ",routes," 次物品落块，",previews," 次预告")
 	print("IMPACT_PASS ",cases," 场，",count," 次，",kinds)
 	quit()
 
@@ -74,3 +79,35 @@ func _step() -> void:
 		assert(hits == [i] and impacts == [i])
 		return
 	assert(false,"没找到可逐步的落块")
+
+func _routes() -> void:
+	var f := view.frame
+	var table := view.replay.score
+	for i: int in table.steps:
+		var e: Dictionary = table.events[i]
+		if e.s not in f.items:
+			continue
+		if e.k in ["响","应"]:
+			view.seek_seconds(lerpf(table.starts[i],table.ends[i],0.68))
+			if f.action.get("k","") == "落":
+				assert(f.has_path() and f.action.c == e.i and f.action.s == e.s)
+				_one(e.s)
+				previews += 1
+		if e.k != "落" or e.o[4] == "气":
+			continue
+		view.seek_seconds(table.hits[i]-0.0001)
+		_one(e.s)
+		assert(f.has_path() and f.action.i==i)
+		var path := f.drop_path(e)
+		var foot := (path[-1]-f.center).rotated(-f.angle)
+		assert(is_equal_approx(path[1].x,path[2].x))
+		assert(absf(foot.x-f.segment(e.o))<f.SEG*0.5)
+		view.seek_event(i)
+		_one(e.s)
+		assert(is_equal_approx(foot.x,f.piles[e.o].get_center().x))
+		routes += 1
+
+func _one(source: String) -> void:
+	assert(view.frame.focus==source)
+	for ref: String in view.frame.items:
+		assert((view.frame.items[ref].emphasis>0) == (ref==source))
