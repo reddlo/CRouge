@@ -31,7 +31,11 @@ static func bag_cells(state: Dictionary) -> int:
 	return int(RunEconomy.e("bag_cells"))
 
 
+## 三段的臂：弯法写了 arms（一身坑 2、2、2）就用它（审查 功能系统 1）。
 static func arms(state: Dictionary) -> Array:
+	var a: Variant = RunSys.opts(state).get("arms", null)
+	if a is Array and a.size() == 3:
+		return [int(a[0]), int(a[1]), int(a[2])]
 	return RunData.rules()["arms"].duplicate()
 
 

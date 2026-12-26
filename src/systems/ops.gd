@@ -41,18 +41,20 @@ static func merge(a: Dictionary, b: Dictionary, keep: Array = [], data: Dictiona
 	if str(out.get("lining", "")) == "":
 		out["lining"] = str(b.get("lining", ""))
 	why = _count_why(out, db, opts)
-	if why == "":
-		why = OP.check_item(out, db)
 	if why != "":
 		return OB.fail("合了以后：" + why)
-	_merge_belly(out, b)
+	_merge_belly(out, a, b)
 	var dents: Variant = _merge_dents(a, b, keep, DT.cap_of(db, opts))
 	if dents is String:
-		return OB.fail(dents)
+		return OB.fail(dents)        # 先让玩家挑痕，再查冲突
 	out["dents"] = dents
 	out["nights"] = maxi(int(a.get("nights", 0)), int(b.get("nights", 0)))
 	out["flaw_off"] = bool(a.get("flaw_off", false)) or bool(b.get("flaw_off", false))
 	out["beside"] = _max_map(a.get("beside", {}), b.get("beside", {}))
+	# 肚子、凹痕、卸没卸毛病都并完了才复查（审查 功能系统 11）
+	why = OP.check_item(out, db)
+	if why != "":
+		return OB.fail("合了以后：" + why)
 	var base := D.item_def(str(a["id"]), db)
 	var star: Dictionary = base.get("star", {})
 	var ev := {"k": "合", "uid": int(a["uid"]), "gone": int(b["uid"]), "tier": out["tier"],
@@ -89,13 +91,20 @@ static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dicti
 	for s in ["mouth", "bottom"]:
 		var pa: Variant = a.get(s, null)
 		var pb: Variant = b.get(s, null)
-		if pa is Dictionary and pb is Dictionary and JSON.stringify(pa) != JSON.stringify(pb):
+		if pa is Dictionary and pb is Dictionary and JSON.stringify(_no_slot(pa)) != JSON.stringify(_no_slot(pb)):
 			return "两件的%s不一样，先拆掉一个" % SW.SLOT_CN[s]
 	var la := str(a.get("lining", ""))
 	var lb := str(b.get("lining", ""))
 	if la != "" and lb != "" and la != lb:
 		return "两件的衬不一样，先换成一样的"
 	return ""
+
+
+## 零件引用比较时不看 slot（旧存档的引用没有这个字段）。
+static func _no_slot(ref: Dictionary) -> Dictionary:
+	var c: Dictionary = ref.duplicate()
+	c.erase("slot")
+	return c
 
 
 static func _count_why(h: Dictionary, db: Dictionary, opts: Dictionary = {}) -> String:
@@ -110,11 +119,19 @@ static func _count_why(h: Dictionary, db: Dictionary, opts: Dictionary = {}) -> 
 	return ""
 
 
-static func _merge_belly(out: Dictionary, b: Dictionary) -> void:
-	if not out.get("inner", null) is Dictionary and b.get("inner", null) is Dictionary:
-		out["inner"] = b["inner"].duplicate(true)
-	if str(out.get("quest", "")) == "" and str(b.get("quest", "")) != "":
-		out["quest"] = str(b["quest"])
+## 肚子：托付、套着的那件，连同跟着它们的账（变沉的晚数、加倍、系死）一起搬（审查 功能系统 8）。
+static func _merge_belly(out: Dictionary, a: Dictionary, b: Dictionary) -> void:
+	var q_from: Dictionary = a if str(a.get("quest", "")) != "" else (b if str(b.get("quest", "")) != "" else {})
+	out["quest"] = str(q_from.get("quest", ""))
+	for k in ["quest_nights", "quest_double", "stuck"]:
+		out.erase(k)
+		if not q_from.is_empty() and q_from.has(k):
+			out[k] = q_from[k]
+	var i_from: Dictionary = a if a.get("inner", null) is Dictionary else (b if b.get("inner", null) is Dictionary else {})
+	out["inner"] = i_from["inner"].duplicate(true) if not i_from.is_empty() else null
+	out.erase("inner_locked")
+	if not i_from.is_empty() and i_from.has("inner_locked"):
+		out["inner_locked"] = i_from["inner_locked"]
 
 
 ## 凹痕并起来，同一道只留一道；超过上限按 keep 留，keep 不对就报错。
