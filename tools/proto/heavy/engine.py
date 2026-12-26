@@ -458,14 +458,17 @@ class Battle(PlankOps, WaterOps):
         self.cause = -1
 
     def expand(self, done, layer):
-        """§12.1：先发生的先响应。一条连锁三层，一件物品只响应一次。"""
+        """§12.1：先发生的先响应。一条连锁三层，一件物品只响应一次；
+        同一件对同一件事挂着几条口，算这一次应，按次序都做，同链和两秒只在头一条查。"""
         queue = deque()
+        took = {}                              # 件 → 它这回应的那件事；同一件事的几条口算一次应
         self._enqueue(queue, layer + 1)
         while queue:
             u, ab, ev, lv = queue.popleft()
             if not self._can_do(u, ab, ev):
                 continue
-            stop = self._stopped(u, ev, lv, done)
+            again = took.get(u) is ev
+            stop = ("盖着" if u.lid_until else "") if again else self._stopped(u, ev, lv, done)
             if stop:
                 kind = "没成" if stop == "盖着" else "到头"
                 self.log.add(self.t, kind, u.ref, ev.id, ch=self.chain, lv=lv, why=stop)
@@ -473,6 +476,7 @@ class Battle(PlankOps, WaterOps):
             if not self._my_turn(u, ab):
                 continue
             done.add(u)
+            took[u] = ev
             if ev.kind != "start":
                 u.last_react = self.t
             self.layer = lv
