@@ -270,6 +270,9 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 			state["loose"].remove_at(k)
 	if not r["ok"]:
 		return str(r["error"])
+	var why := def_known(r["item"])
+	if why != "":
+		return why  # 失败时整步撤回，钱和零件都不动
 	put_back(state, r["item"])
 	var ret: Variant = r.get("returned", null)
 	if ret is Dictionary:
@@ -302,6 +305,25 @@ static func plank_options(state: Dictionary) -> Array:
 		var segs: Array = p.get("segs", [1, 2, 3])
 		out.append({"id": p["id"], "name": p["name"], "text": str(p.get("text", "")), "seg": int(segs[RunRng.roll(state, "event", segs.size())])})
 	return out
+
+
+## 装完拼出来的定义，规则引擎认不认得（零件里的触发、条件、动作还没收编的先不让装）。
+static func def_known(hand: Dictionary) -> String:
+	var b := Assemble.build(hand, {}, db())
+	if b.has("error"):
+		return str(b["error"])
+	var parts := RunData.parts()
+	for ab in b["def"].get("abil", []):
+		if not parts["triggers"].has(str(ab.get("on", ""))):
+			return "这样装规则层还认不得（%s），换一个" % ab.get("on", "")
+		var cif: Variant = ab.get("if", [])
+		for c in (cif if cif is Array else [cif]):
+			if not parts["conditions"].has(str(c)):
+				return "这样装规则层还认不得（%s），换一个" % c
+		for a in ab.get("do", []):
+			if not parts["actions"].has(str(a.get("a", ""))):
+				return "这样装规则层还认不得（%s），换一个" % a.get("a", "")
+	return ""
 
 
 ## 规则引擎认得它用的触发和动作吗；带 needs（零件还没收编）的也先不出。

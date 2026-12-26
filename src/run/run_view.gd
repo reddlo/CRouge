@@ -10,6 +10,8 @@ static func build(s: Dictionary) -> Dictionary:
 			v["body"] = _handle(s)
 		"map":
 			v["body"] = _map(s)
+			if int(s["day"]) == 1 and int(s["step"]) == 1:
+				v["body"]["opening"] = RunWords.opening().get("first_screen", [])
 		"shop":
 			v["body"] = _shop(s)
 		"event":
@@ -95,7 +97,8 @@ static func top(s: Dictionary) -> Dictionary:
 	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
 	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
 		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
-	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
+	var op := RunWords.opening()
+	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
 
@@ -104,7 +107,8 @@ static func shelf(s: Dictionary) -> Dictionary:
 	var items: Array = []
 	for h in s["shelf"]:
 		items.append(_card(s, h))
-	return {"cells": RunRules.shelf_cells(s) if int(s["day"]) > 0 else 0, "items": items, "planks": _laid(s)}
+	return {"cells": RunRules.shelf_cells(s) if int(s["day"]) > 0 else 0, "items": items, "planks": _laid(s),
+		"segs": RunWords.opening().get("segs", ["近段 ×1", "中段 ×2", "梢段 ×3"]), "arms": RunRules.arms(s)}
 
 
 static func bag(s: Dictionary) -> Dictionary:
@@ -129,7 +133,7 @@ static func _laid(s: Dictionary) -> Array:
 	var table: Dictionary = SysData.db().get("planks", {})
 	for p in s["planks"]:
 		var row: Dictionary = table.get(str(p["id"]), {})
-		out.append({"id": p["id"], "name": str(row.get("name", p["id"])), "text": str(row.get("text", "")), "seg": int(p["seg"])})
+		out.append({"id": p["id"], "name": str(row.get("name", p["id"])), "text": RunWords.plank_text(s, str(p["id"])), "seg": int(p["seg"])})
 	return out
 
 
@@ -176,20 +180,9 @@ static func _shop(s: Dictionary) -> Dictionary:
 	var parts: Array = []
 	for i in now.get("parts", []).size():
 		var p: Dictionary = now["parts"][i]
-		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": p["text"], "price": int(p["price"]), "sold": bool(p["sold"])})
-	return {"who": keeper, "line": _shop_line(keeper), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
+		parts.append({"i": i, "id": p["id"], "name": p["name"], "slot": p["slot"], "text": RunWords.fill_text(str(p["text"])), "price": int(p["price"]), "sold": bool(p["sold"])})
+	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods, "reroll": RunEconomy.reroll_cost(s),
 		"parts": parts, "service": RunDao.service_view(s)}
-
-
-static func _shop_line(keeper: String) -> String:
-	match keeper:
-		"倒倒":
-			return "这是您说的。"
-		"一堆":
-			return "这件谁要？——表决。"
-		"浅浅":
-			return "都是今早漂过来的。底下那几件我没看。"
-	return "随便看。"
 
 
 static func _pick(s: Dictionary) -> Dictionary:
@@ -224,7 +217,7 @@ static func _wild(s: Dictionary) -> Dictionary:
 static func _rack(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
-		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "retry": s["now"].get("orig") != null}
+		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null}
 
 
 static func _battle(s: Dictionary) -> Dictionary:

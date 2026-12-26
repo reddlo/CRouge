@@ -50,6 +50,7 @@ static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
+	s["now"]["line"] = RunWords.stall_open(s, keeper)
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
 	_restock(s, "")

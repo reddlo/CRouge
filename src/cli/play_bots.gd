@@ -134,6 +134,9 @@ func _check(s: Dictionary, v: Dictionary, bot: String, seed: int) -> void:
 				problems.append("%s 物品伸出架子：第 %d 格" % [tag, c])
 	if s["bag"].size() > RunRules.bag_cells(s):
 		problems.append("%s 背囊超了" % tag)
+	var leak := leaks(v)
+	if leak != "":
+		problems.append("%s 字里漏出：%s" % [tag, leak])
 	if v["can"].is_empty() and not (str(v["phase"]) == "end"):
 		problems.append("%s 没有能做的事" % tag)
 
@@ -206,3 +209,27 @@ func _write_csv(path: String) -> void:
 		var nights := "".join(r["nights"].map(func(w): return str(w)))
 		f.store_line("%s,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%s" % [r["bot"], r["seed"], r["day"], r["high"], r["ending"], r["wins"],
 			r["bought"], r["spent"], r["rerolls"], r["wild_wins"], r["wilds"], r["items"], r["tiers"], nights])
+
+
+## 给玩家看的字里不许有占位符、<null>、程序英文（12 第 6 条）。卡片的 id、动作名这类键不算。
+const SKIP_KEYS := ["id", "kind", "phase", "can", "slot", "pick_kind", "fam", "opts", "me", "foe", "items", "quest", "options_id"]
+static var LEAK := RegEx.create_from_string("\\{[a-z_]+\\}|<null>|第声|写 opp|reset|ripe|side ")
+
+
+static func leaks(v: Variant, key: String = "") -> String:
+	if v is String:
+		var m := LEAK.search(v)
+		return "%s=「%s」" % [key, v] if m != null else ""
+	if v is Dictionary:
+		for k in v:
+			if SKIP_KEYS.has(str(k)) and not (v[k] is Dictionary and str(k) == "foe"):
+				continue
+			var r := leaks(v[k], str(k))
+			if r != "":
+				return r
+	if v is Array:
+		for x in v:
+			var r2 := leaks(x, key)
+			if r2 != "":
+				return r2
+	return ""

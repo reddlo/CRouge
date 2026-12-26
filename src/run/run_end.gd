@@ -49,7 +49,7 @@ static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 		id = "ending_flat_last"
 	var sc := RunScenesData.by_id(id)
 	if not sc.is_empty() and sc.get("frames") is Array and not sc["frames"].is_empty():
-		var frames: Array = sc["frames"]
+		var frames: Array = RunWords.ending_swap(s, id, sc["frames"], s.get("now", {}).get("swallowed", {})) if not s.is_empty() else sc["frames"]
 		var lines: Array = []
 		for f in frames.slice(1):
 			lines.append({"who": "", "text": str(f)})
