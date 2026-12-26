@@ -7,7 +7,7 @@ signal retry_requested
 signal leave_requested
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
-const Battle := preload("res://src/view/battle/battle_view.gd")
+const Replay := preload("res://src/view/battle/battle_view.gd")
 const Analysis := preload("res://src/view/battle/after_analysis.gd")
 const Section := preload("res://src/view/battle/after_cut.gd")
 const Chart := preload("res://src/view/battle/after_curve.gd")
@@ -18,7 +18,7 @@ const TABS := [Rect2(1292,201,261,60), Rect2(1565,201,260,60)]
 var analysis := Analysis.new()
 var section := Section.new()
 var curve := Chart.new()
-var preview: Battle
+var preview: Replay
 var side: int = 0
 var _row: String = ""
 var _hover: int = -1
@@ -66,7 +66,7 @@ func jump_to(i: int) -> void:
 	if _external:
 		return
 	if not is_instance_valid(preview):
-		preview = Battle.new()
+		preview = Replay.new()
 		add_child(preview)
 		preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		preview.continue_requested.connect(_close_preview)
