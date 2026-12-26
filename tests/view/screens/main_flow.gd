@@ -140,7 +140,11 @@ func verify_result(id: String, action: Dictionary, expected: Dictionary, snapsho
 		var uid: int = int(action.uid)
 		var hands: Dictionary = RunShelf.get_item(game.state,uid)
 		verify(hands.flaw_off and RunCards.card(hands).flaw == null,"卸下后毛病仍然存在")
-	if id == "star":
+	if id == "jia":
+		var old: Array = snapshot.before.shelf
+		verify(old[0].id != old[1].id and game.shown.shelf.items.size() == 1,"并脚异名合并失败")
+		verify(old[0].id == game.shown.shelf.items[0].id,"并脚没有留下先拿起的物品")
+	if id in ["star","jia"]:
 		var star: Dictionary = game.shown.shelf.items[0].star
 		verify(star.on and int(star.tier) == int(game.shown.shelf.items[0].tier),"没有真正升到★档")
 	if id == "parcel":
