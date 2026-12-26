@@ -10,6 +10,8 @@ const FIRST := ["map","shop","shop-long","shop-dao","rack","rack-past","night","
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine"]
 
 static func data(n: String) -> Dictionary:
+	if n in ["title","title-save","pause"]:
+		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))

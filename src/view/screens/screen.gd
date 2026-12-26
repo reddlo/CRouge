@@ -90,7 +90,8 @@ func _draw() -> void:
 	audit.clear()
 	layer = 0
 	_reset_zones()
-	paper()
+	if not transparent_page():
+		paper()
 	paint()
 	if overlay != "":
 		draw_rect(Rect2(-margin,size),Color(INK,0.68))
@@ -113,6 +114,9 @@ func _reset_zones() -> void:
 	_choices.clear()
 	main_id = ""
 	_accent = ""
+
+func transparent_page() -> bool:
+	return false
 
 func paint() -> void:
 	pass
