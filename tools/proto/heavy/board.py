@@ -7,7 +7,7 @@ from .rules import RD, SF
 
 
 class Board:
-    __slots__ = ("arms", "w", "nail", "plus", "minus", "_cache")
+    __slots__ = ("arms", "w", "nail", "plus", "minus", "_cache", "prot", "prot_side")
 
     def __init__(self, arms):
         self.arms = arms                                   # arms[边][段]
@@ -17,6 +17,8 @@ class Board:
         self.plus = [[[0, 0] for _ in range(3)] for _ in range(2)]
         self.minus = [[[0, 0] for _ in range(3)] for _ in range(2)]
         self._cache = None                                 # 压力算过一次就记着，板子一动就作废
+        self.prot = None                                   # 对面动手时：这一边护着的分量（当钉住的看）
+        self.prot_side = -1
 
     def net(self, side, seg):
         """一段的净分量：方圆软之和减去板底的气，不低于零。"""
@@ -50,7 +52,10 @@ class Board:
 
     def loose(self, side, seg, shape):
         """没钉住的分量：推、换形、并、裂、对换、吞都只动得了这一部分。"""
-        return self.w[side][seg][shape] - self.nail[side][seg][shape]
+        n = self.w[side][seg][shape] - self.nail[side][seg][shape]
+        if side == self.prot_side:
+            n -= self.prot[seg][shape]
+        return n if n > 0 else 0
 
     def can_roll(self, side, seg):
         """这一段的圆块有多少滚得动：扣掉钉住的，再扣掉同段软块粘住的等量（§8）。"""
@@ -91,9 +96,9 @@ class Board:
         """在给定的段和形状里挑一堆。平手取靠外的段，再按方圆软气的顺序。返回 (段, 形状) 或 None。"""
         best, best_w = None, 0
         for seg in sorted(segs, reverse=True):
-            row, nailed = self.w[side][seg], self.nail[side][seg]
+            row = self.w[side][seg]
             for shape in shapes:
-                have = row[shape] - nailed[shape] if loose else row[shape]
+                have = self.loose(side, seg, shape) if loose else row[shape]
                 if have <= 0:
                     continue
                 if best is None or (have < best_w if light else have > best_w):

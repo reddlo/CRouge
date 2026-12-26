@@ -46,6 +46,7 @@ func test_lay_plank(t) -> void:
 	t.eq(r2["planks"].size(), 1, "一段一块，换掉")
 	t.eq(r2["events"][1]["id"], "kanban", "旧的撤下")
 	t.refused(S.lay_plank([], "pingban", 1), "只能铺在中段", "平板只铺中段")
+	t.passed(S.lay_plank([], "pingban", 2), "带 segs 的板材铺得上（JSON 小数比整数）")
 	t.refused(S.lay_plank([], "kanban", 4), "近段", "没有第四段")
 
 

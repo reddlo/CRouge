@@ -207,20 +207,22 @@ static func _lured(list: Array, count: int) -> Array:
 func items_of(u: T.Unit, name: String) -> Array:
 	var mine: Array = units[u.side]
 	var theirs: Array = units[1 - u.side]
+	if name.begins_with("opp_"):                # 小声的：对面挑最快、最满、最靠外的时跳过
+		theirs = theirs.filter(func(x: T.Unit) -> bool: return not x.quiet)
 	match name:
 		"self":
 			return [u]
 		"out":
-			return [u.nb_out] if u.nb_out else []
+			return ([u.nb_out] if u.nb_out else []) + u.nb_out_x
 		"in":
-			return [u.nb_in] if u.nb_in else []
+			return ([u.nb_in] if u.nb_in else []) + u.nb_in_x
 		"sides":
 			var res: Array = []
 			if u.nb_in:
 				res.append(u.nb_in)
 			if u.nb_out:
 				res.append(u.nb_out)
-			return res
+			return res + u.nb_in_x + u.nb_out_x
 		"outs", "ins", "outs3":
 			var res: Array = []
 			for x in mine:
@@ -288,17 +290,19 @@ func pick_pile(u: T.Unit, spec: Variant, ev: T.Ev, only_loose: bool) -> int:
 # ================= 触发和条件 =================
 
 func hits(test: int, u: T.Unit, e: T.Ev) -> bool:
+	if e.kind == T.E_FALL and e.unit.mute and test >= T.T_NB_IN and test <= T.T_FRONT:
+		return false                            # 不惊动邻居和正对面
 	match test:
 		T.T_ALL:
 			return true
 		T.T_SELF:
 			return e.unit == u
 		T.T_NB_IN:
-			return e.unit != null and e.unit == u.nb_in
+			return u.is_in(e.unit)
 		T.T_NB_OUT:
-			return e.unit != null and e.unit == u.nb_out
+			return u.is_out(e.unit)
 		T.T_NB_SIDE:
-			return e.unit != null and (e.unit == u.nb_in or e.unit == u.nb_out)
+			return u.is_in(e.unit) or u.is_out(e.unit)
 		T.T_FRONT:
 			return e.unit != null and e.unit == u.front
 		T.T_OWN:
@@ -311,6 +315,13 @@ func hits(test: int, u: T.Unit, e: T.Ev) -> bool:
 			return e.n == (-1 if u.side == 0 else 1)
 		T.T_FLAT:
 			return e.n == 0
+		T.T_SEG:
+			if e.side != u.side:
+				return false
+			for s in e.segs:
+				if s in u.segs:
+					return true
+			return false
 	return false
 
 
@@ -355,4 +366,8 @@ func cond_ok(code: int, u: T.Unit, e: T.Ev) -> bool:
 			return u.front != null and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap
 		18:
 			return touching == u.side and called > 0
+		19:
+			return touching == 1 - u.side and called > 0
+		20:
+			return u.inner != null
 	return false

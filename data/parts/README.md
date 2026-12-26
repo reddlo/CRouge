@@ -43,3 +43,42 @@
 | counting_me | 条件 `counting_me` | |
 
 照做、抖、催互相引出来时一律不做（「到头：套娃」），是物品三提的限制，三样一起管。
+
+### 物品三（2026-12-26 收，17 个）
+
+| 原编号 | 收成 | 说明 |
+|---|---|---|
+| stash_side | 触发 `stash_side` | |
+| in_ring | 触发 `in_ring` | 原 experiments/ext.py 那份借用，收成正式的 |
+| dump_own | 触发 `dump_own` | 并进物品二的同名 |
+| break_me / break_opp | 触发 `break_me` `break_opp` | 没人听就不开链，免得改了别的对局的链号 |
+| belly_item | 条件 `belly_item` | |
+| carry | 动作 `carry` | 单价 70 |
+| hand | 动作 `hand` | 单价 40 |
+| puff | 动作 `puff` | seg 也认 here |
+| lend | 动作 `lend` | 单价 80 |
+| shake | 动作 `shake` | 力道上限跟第 17 节的套娃力道走 |
+| hurry | 并进物品二的 `hurry` | |
+| seat | 并进物品二的 `seat` | |
+| rush_opp | `rush` 的写法 `side: opp` | |
+| gaps | `per: gaps` | |
+| rings | 并进物品一的 `per: rings` | |
+| inners | `per: inners` | |
+| 「套娃」限制 | 照做、抖、催三样一起管 | |
+
+物品二后补：条件 `counting_opp`；`deepen` 的写法 `side: opp`。
+
+### 功能系统（2026-12-26 收，17 个）
+
+全部是阵容里物品身上的开关，名字照原编号，规则见细则第 19 节的表：`dry` `owe`（含 `owe_until`）`leak_in` `quiet` `mute` `aloof` `bridge` `backflow` `free_call` `pass_water` `no_leak` `guard_seg` `guard` `fixed_weight` `shape_heavy` `fade`；新落点 `seg: inward`；新触发 `seg_fall`。
+
+| 原编号 | 说明 |
+|---|---|
+| backflow、no_leak | 和物品二 `trait` 的同名性子是同一个标记 |
+| pass_water | 漏法和 no_leak 一样从它接着走的那一步不漏，另外一滴不装 |
+| guard | 被护着的敲不动时写「没成：护着」（细则「拦住了要出声」）；护着的数按堆记，挪走以后按堆里剩的封顶 |
+| guard_seg | 拦「对面动手送来的」和「滚过垫子来的」，对面动手的写「没成：占座」，滚的写「挡」 |
+| owe | 只管接满时自己的主效果（照做、套着、催出来的不算） |
+| seg_fall | 落块事件带上实际落到的几段（劈两半、带小的都算） |
+
+套的力道（第 17 节）同时改了：封顶 150（`rules.json` 的 `nested_max`），带「容」的按 `nested_room_pct` 75 算，内件档次高过宿主按宿主的档次。

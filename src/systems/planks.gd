@@ -47,7 +47,9 @@ static func put(laid: Array, plank_id: String, seg: int, data: Dictionary) -> Di
 		return {"ok": false, "error": "没有这块板材"}
 	if seg < 1 or seg > 3:
 		return {"ok": false, "error": "板材只能铺在近段、中段、梢段"}
-	var only: Array = row.get("segs", [1, 2, 3])
+	var only: Array = []
+	for x in row.get("segs", [1, 2, 3]):
+		only.append(int(x))      # JSON 读进来是小数，Array.has 拿整数比不上
 	if not only.has(seg):
 		return {"ok": false, "error": "「%s」只能铺在%s" % [row["name"], _seg_list(only)]}
 	var out: Array = []

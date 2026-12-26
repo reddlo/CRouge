@@ -18,6 +18,11 @@ SOURCES = {
     547446: ("tiddles451", "squelching.mp3", .55, 4.1),
     508178: ("Breviceps", "Water Pouring Out of Bucket", .7, 4.1),
     198473: ("miguelstar2", "wasser_03_238_08_13.wav", .24, 4.24),
+    269347: ("PhilllChabbb", "Dry Beans In Glass Bowl", 9.54, 11.5),
+    559079: ("Nox_Sound", "Foley_Leather_Stress_Mono.wav", 0, 1.93),
+    245839: ("PhilllChabbb", "Cloth Flapping in Wind", 5.04, 6.88),
+    248036: ("sophiehall3535", "Keys Jangling.wav", .73, 3.08),
+    344433: ("GrayJoy", "Wrapping Paper Rustle", 0, 2.08),
 }
 MATERIAL = {
     596484: "square round pin block lid roll plank join lever one two three four win draw",
@@ -29,9 +34,23 @@ MATERIAL = {
     577648: "timber stress split snap",
 }
 
+# 这些由 people.py 按句式逐个切入。登记和混合分开，避免叠加两遍。
+FOLEY = {
+    269347: "talk-yidui talk-chengzhe buy sell",
+    559079: "talk-daodao talk-louwang talk-nazhene lift",
+    245839: "talk-shailiangtian",
+    248036: "talk-aigeer swap-part",
+    344433: "talk-meichai page",
+    596484: "talk-dianzi talk-fengkou talk-gedai talk-liangpian talk-diandian place merge nest",
+    547446: "talk-zhanguang talk-biehuang",
+    508178: "talk-qianqian",
+    198473: "talk-biehuang",
+    577648: "talk-nazhene",
+}
+
 
 def sources_for(key: str) -> list[int]:
-    return [n for n, keys in MATERIAL.items() if key in keys.split()]
+    return [n for table in (MATERIAL, FOLEY) for n, keys in table.items() if key in keys.split()]
 
 
 @lru_cache

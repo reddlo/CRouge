@@ -90,7 +90,7 @@ static func top(s: Dictionary) -> Dictionary:
 	var tonight := {"name": "", "kind": "", "hint": "中午才看得见"}
 	if not t.is_empty() and (step >= 2 or ["rack", "battle", "result", "night"].has(str(s["phase"]))):
 		tonight = {"name": str(t["name"]), "kind": str(t["kind"]), "hint": str(t.get("hint", ""))}
-	return {"day": int(s["day"]), "step": step, "steps": steps, "money": int(s["money"]), "high": int(s["high"]),
+	return {"day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
 
