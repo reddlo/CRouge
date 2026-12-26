@@ -212,6 +212,8 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 		m["endings"].append(str(end["kind"]))
 		_unlocks(m, end)
 	m["held_quests"] = d.get("held_quests", [])
+	if d.has("dianzi_last"):
+		m["dianzi_last"] = int(d["dianzi_last"])  # 垫子上一局最后报的数，下一局从它往下接
 	m["report"] = d.get("report", {}) if d.get("report") is Dictionary else {}
 	# 提手撑过几晚：到过结局四（今晚我来）以后，每局打过的晚数都记上（{handle_nights}）
 	var before: Array = meta.get("endings", [])  # 这一局走到结局四的那几晚不算，从下一局起

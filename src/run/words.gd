@@ -3,7 +3,7 @@ class_name RunWords
 
 ## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
 const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
-	"next_trick", "vote:", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
 
 static var _cache: Dictionary = {}
 
@@ -105,6 +105,10 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 			return RunEvents.count_words(RunEvents.dianzi_count(s))  # 算法只留骨架那一份（歇过以后从一数起）
 		"fengkou_n":
 			return RunEvents.count_words(int(hist.get("fengkou_n", 2007)) + day - 1)
+		"dianzi_gap":
+			# 封口门口的晚数比垫子的数多几（day1_again「去数两个数差几」），按真差填
+			var gap := int(hist.get("fengkou_n", 2007)) + day - 1 - RunEvents.dianzi_count(s)
+			return RunEvents.count_words(absi(gap))
 		"knots":
 			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
 		"flaw_nick":

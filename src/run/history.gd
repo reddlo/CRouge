@@ -15,7 +15,9 @@ static func snapshot(meta: Dictionary) -> Dictionary:
 		if str(e) != "先住下":
 			knots += 1
 	var runs := int(meta.get("runs", 0))
-	return {"runs": runs, "dianzi_n": 2006 + runs * 8, "fengkou_n": 2007 + runs * 8, "places": meta.get("places", {}),
+	# 垫子的数：上一局最后报到几，这一局第一天就是几加一；老存档没记的照旧按局数推
+	var dn: int = int(meta["dianzi_last"]) + 1 if meta.has("dianzi_last") else 2006 + runs * 8
+	return {"runs": runs, "dianzi_n": dn, "fengkou_n": 2007 + runs * 8, "places": meta.get("places", {}),
 		"old_handles": meta.get("past", []).size(), "held_quests": meta.get("held_quests", []),
 		"flaws_carried": meta.get("flaws_carried", []), "fengkou_layers": 6 - meta.get("ending5", []).size(),
 		"daodao_knots": mini(6, knots), "endings": ends, "last_ending": str(ends[-1]) if not ends.is_empty() else "",

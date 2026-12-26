@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap"]:
 		call(f)
 
 
@@ -646,3 +646,23 @@ func f_override_own_lineup() -> void:
 	RunFoes.override(s2, "who:先押着")
 	var own: Array = RunData.cached_json("res://data/foes/d2.json", []).filter(func(x): return str(x["who"]) == "先押着").map(func(x): return RunFoes.lay(x["items"]))
 	ok(own.has(s2["tonight"]["items"]), "换对手 当天有自己阵容的用当天的")
+
+
+## 垫子的数跨局往下接：上一局最后报到几，下一局第一天就是几加一。
+func d_dianzi_across_runs() -> void:
+	var s := RunFlow.new_run(151, "plain", 0, {"runs": 1})
+	s["day"] = 5
+	s["meta_delta"]["dianzi_last"] = RunEvents.dianzi_count(s)
+	var last := RunEvents.dianzi_count(s)
+	var m := RunSave.merge_meta(RunSave.new_meta(), end_with(s, "先住下"))
+	ok(int(m.get("dianzi_last", -1)) == last, "垫子的数 并进跨局存档")
+	var s2 := RunFlow.new_run(152, "plain", 0, m)
+	s2["day"] = 1
+	ok(RunEvents.dianzi_count(s2) == last + 1, "垫子的数 下一局第一天接着数（%d → %d）" % [last, RunEvents.dianzi_count(s2)])
+
+
+func d_dianzi_gap() -> void:
+	var s := RunFlow.new_run(153, "plain", 0, {"runs": 2, "dianzi_last": 2020})
+	s["day"] = 1
+	var f := int(s["hist"]["fengkou_n"])
+	ok(str(RunWords.fill_value(s, "dianzi_gap")) == RunEvents.count_words(absi(f - 2021)), "垫子的数 差几按真差（封口 %d，垫子 2021）" % f)
