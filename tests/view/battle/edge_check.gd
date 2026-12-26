@@ -103,11 +103,11 @@ func _levers(view: FightView) -> void:
 	var prefix := "0/1/"
 	assert(f.gas_top(prefix+"气") == 97.0)
 	f.state.arms[prefix+"1"] = {"amount":10,"until":70}
-	assert(f.lever_top(prefix+"1") == 101.0 and f.gas_top(prefix+"气") == 141.0)
+	assert(f.lever_top(prefix+"1")==101 and f.lever_top(prefix+"1")+66 < f.gas_top(prefix+"气"))
 	f.state.arms[prefix+"0"] = {"amount":8,"until":50}
-	assert(f.lever_top(prefix+"0")+43 < f.lever_top(prefix+"1"))
-	assert(f.gas_top(prefix+"气") == 185.0)
-	assert(f.locate(f.board(Vector2(119,166))) == "0/1")
+	assert(f.lever_top(prefix+"0")+66 < f.lever_top(prefix+"1"))
+	assert(f.lever_top(prefix+"1")+66 < f.gas_top(prefix+"气"))
+	assert(f.locate(f.board(Vector2(119,225))) == "0/1")
 	f.state.arms.clear()
 
 func _period(view: FightView) -> void:

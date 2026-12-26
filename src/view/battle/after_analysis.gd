@@ -4,6 +4,7 @@ extends RefCounted
 
 const Water := preload("res://src/view/common/cup_text.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
+const Counterfactual := preload("res://src/rules/what_if.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 var game := Replay.new()
 var words: Array[String] = []
@@ -38,15 +39,25 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, resu
 
 func _summary(result: Dictionary) -> void:
 	words.clear()
+	var data: Dictionary = result.get("without",{}) if result.get("without") is Dictionary else {}
+	var comparison := _comparison(data)
 	for word: Variant in result.get("words", []):
 		var line := str(word.get("text","")) if word is Dictionary else str(word)
 		if not line or "最闲" in line or "一整场一次没响" in line or "一整场只响" in line:
 			continue
-		line = Water.line(line).replace("你会","我会").replace("你在","我在").replace("己方","我")
+		line = _clean(line)
+		if not line or "也赢，第" in line:
+			continue
+		if "没有" in line or "拿掉" in line:
+			if not data:
+				comparison = line
+			continue
 		if words.size() < 3:
 			words.append(line)
-		elif "没有" in line and not words.any(func(old: String) -> bool: return "没有" in old):
-			words[2] = line
+	if comparison:
+		words.insert(mini(1,words.size()),comparison)
+		if words.size()>3:
+			words.pop_back()
 	if words.size() < 3:
 		var provided := words.duplicate()
 		words.clear()
@@ -57,9 +68,25 @@ func _summary(result: Dictionary) -> void:
 		words = provided
 	loss_hint = ""
 	if game.state.winner == 1:
-		loss_hint = Water.line(str(result.get("loss_hint","")))
+		loss_hint = _clean(str(result.get("loss_hint","")))
 		if loss_hint.is_empty():
 			loss_hint = _loss()
+
+func _clean(line: String) -> String:
+	if not can_retry:
+		line = line.get_slice("可以改一处再压一次",0).strip_edges()
+	if "舀满三格" in line and game.state.winner>=0:
+		line = line.replace("舀满三格","舀满"+Replay.count_word(game.need[game.state.winner])+"格")
+	return Water.line(line).replace("你会","我会").replace("你在","我在").replace("己方","我")
+
+## 用骨架算好的两场结果走规则层用词，战后不再多打一局。
+func _comparison(data: Dictionary) -> String:
+	if not data.has_all(["name","winner_before","winner_after","ticks_before","ticks_after"]):
+		return ""
+	var before := {"winner":int(data.winner_before),"ticks":int(data.ticks_before)}
+	var after := {"winner":int(data.winner_after),"ticks":int(data.ticks_after)}
+	return Counterfactual.words({"base":before,"without":after,"name":data.name,
+		"flip":before.winner!=after.winner,"same":before==after,"dsec":(after.ticks-before.ticks)*0.1},0)
 
 func _loss() -> String:
 	if game.state.why == "钉子没崩完":

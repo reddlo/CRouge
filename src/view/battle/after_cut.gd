@@ -84,6 +84,14 @@ func cycle(by: int) -> void:
 func selection() -> int:
 	return int(slices[hover].layer.i) if hover >= 0 else -1
 
+func segment_label(j: int) -> String:
+	var side := 1 if j<3 else 0
+	var key := "%d/%d" % [side,3-j if j<3 else j-2]
+	var label := "%s %s" % [NAMES[j],analysis.game.factor(key)]
+	if j in [0,5] and not ("+" in label or "−" in label):
+		label = Cut.who(side)+" "+label
+	return label
+
 func draw(c: Control, origin: Vector2) -> void:
 	Cut.slab(c,Rect2(56,185,1173,420),Cut.INK,2)
 	Cut.slab(c,Rect2(66,196,1152,400),Cut.PAPER,1)
@@ -91,12 +99,9 @@ func draw(c: Control, origin: Vector2) -> void:
 	for j: int in 6:
 		var x := LEFT+j*PITCH
 		var side := 1 if j < 3 else 0
-		var arm := int(analysis.game.sides[side].get("arms",[1,2,3])[2-j if j<3 else j-3])
 		var rect := Rect2(x+1,BOARD,PITCH-1,46)
 		Cut.slab(c,rect,Cut.team(side),j)
-		var label := "%s ×%d" % [NAMES[j],arm]
-		if j in [0,5]:
-			label = Cut.who(side)+" "+label
+		var label := segment_label(j)
 		Cut.text(c,label,rect.grow(-5),Cut.px(),Cut.PAPER,true)
 	Cut.poly(c,[627,568,639,522,646,515,661,568])
 	for i: int in slices.size():
