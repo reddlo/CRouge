@@ -344,7 +344,7 @@ static func plain2_cases() -> Array:
 					break
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
-	out.append_array(_both("menhu", [0], ["右边的物品快进 1.4 秒"], ["按 1 格", "同样"], "12-27"))
+	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个 22 重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
