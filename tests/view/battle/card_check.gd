@@ -30,7 +30,7 @@ func _run() -> void:
 			card.size = dim
 			_read(card)
 			await process_frame
-	print("CARD_PASS 五处各自展开，实算预览、原数、三行和四种尺寸两档字号")
+	print("CARD_PASS 空格不画，实算预览、原因、三行和四种尺寸两档字号")
 	quit()
 
 func _marks(card: Detail) -> void:
@@ -197,11 +197,11 @@ func _preview() -> void:
 	var card := Detail.with_values(result.now,result.after)
 	assert(result.now.n != result.after.n)
 	var text := Copy.rows(card)[0]
-	assert(text.contains("%d（原%d）" % [result.after.n,result.now.n]),text)
+	assert(text.contains(str(result.after.n)) and "（原" not in text and "每 " in text and "圆块" in text,text)
 	assert(old == result)
 	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
 	assert("原" not in swapped)
-	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12（原8），敲 7（原4）")
+	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12，敲 7")
 	assert(Copy.rows({"lines":["一","二","三","四"]}) == ["一","二","三"])
 
 func _read(card: Detail) -> void:
@@ -210,9 +210,12 @@ func _read(card: Detail) -> void:
 	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
 	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
 	assert(Copy.slots({},5)[2] == "攒了 5")
-	assert(card._lines.size()==3 and "（原72）" in card._lines[0])
+	assert(card._lines.size()==3 and "每块加 10" in card._lines[0] and "（原" not in card._lines[0])
 	for i: int in 5:
 		var rect := card.slot_rect(i)
+		if not modified[i]:
+			assert(rect==Rect2())
+			continue
 		assert(Rect2(Vector2.ZERO,card.size).encloses(rect))
 		assert(not rect.intersects(card._info_rect()))
 		card._hover_at(rect.get_center())

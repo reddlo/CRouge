@@ -1,40 +1,29 @@
 class_name ItemCard
 extends Control
-## 第一层只有实算效果和五处改动。悬停后只展开眼前这一处，读完退出恢复原行。
+## 实算效果、已改动的部位及两行词脚注。悬停完整图标时，原位看清这项的完整说明。
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const PARTS := ["口","壁","肚","底","痕"]
-const EMPTY := ["原来的口","没装衬","肚里空着","原来的底","没有凹痕"]
-const WORDS := {
-	"糊":"接雨减半。糊到时候掉下来，变成软块。",
-	"盖":"停接雨，也不响。盖着的时候糊不上。",
-	"敞":"接雨加倍，盖住后仍然停接。",
-	"溢":"装不下的水往外流，每走一步漏两成。",
-	"灌":"把水倒给另一件，路上每走一步漏两成。",
-	"劈":"一半往里，一半往外。单出的那份往里。",
-	"沿":"这一段的圆块滚不出去。",
-	"断水":"斗里舀到的水洒掉一些，还要再舀回来。",
-	"抢水":"额外舀一瓢，接着往下舀。",
-	"粘":"软块粘住这一段等量的圆块，让它滚不走。",
-	"钉":"钉住的块滚不走、推不动，能被敲掉。",
-	"顶气":"气在板底顶住这一段的块，每秒漏一点。",
-	"沾水":"斗底浸到水里。离水就全洒了。",
-	"套":"里面那件不接雨，外面接满时跟着动一次。"
-}
+const Notes := preload("res://src/view/common/term_notes.gd")
 
 var card: Dictionary = {}
 var figure := Item.new()
 var live: String = ""
-var _terms: Array[Dictionary] = []
+var _notes: Array[String] = []
+var _noted := false
+var _note_key := ""
+var _slot_boxes: Array[Rect2] = []
+var _foot := 0.0
+var _line_h := 0.0
+var _body_bottom := 0.0
 var _explain: String = ""
 var _side_width: float = 0.0
 var _slot: int = -1
 var _lines: Array[String] = []
 var _more: String = ""
 var _status: PackedStringArray = []
-static var _old := RegEx.create_from_string("（原[0-9]+(?:\\.[0-9]+)?）")
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
@@ -47,8 +36,6 @@ func _init() -> void:
 ## effect 来自 shelf.live、foe.live 或 RunFlow.preview 的 after 字段。
 static func with_values(data: Dictionary, values: Dictionary) -> Dictionary:
 	var out := data.duplicate()
-	if values.has("lines"):
-		out["original_lines"] = data.get("lines",[])
 	out.merge(values,true)
 	return out
 
@@ -62,7 +49,11 @@ func setup(data: Dictionary, status: String = "") -> void:
 	_lines = Copy.rows(data)
 	_more = _star()
 	figure.setup(data,"card")
-	_terms.clear()
+	var key := str(data.get("id",data.get("name","")))+str(data.get("terms",[]))
+	if key!=_note_key:
+		_note_key = key
+		_notes = Notes.lines(card)
+		_noted = false
 	inspect_slot(-1)
 	_layout()
 
@@ -70,6 +61,7 @@ func _layout() -> void:
 	_side_width = minf(size.x*0.27,330.0)
 	figure.position = Vector2(25,30)
 	figure.size = Vector2(maxf(1,_side_width-50),maxf(1,size.y-60))
+	_measure(Copy.slots(card,figure.stored))
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -96,15 +88,11 @@ func _hover_at(pos: Vector2) -> void:
 	if _info_rect().has_point(pos) and _more:
 		_term("★")
 		return
-	for region: Dictionary in _terms:
-		if region.box.has_point(pos):
-			_term(region.word)
-			return
 	inspect_slot(-1)
 
 ## 读格只占卡内原有位置。父页面可把键盘焦点指到这五格，不吞掉页面的方向键。
 func inspect_slot(index: int) -> void:
-	var next := index if index >= 0 and index < PARTS.size() else -1
+	var next := index if slot_rect(index).has_area() else -1
 	if _slot != next or _explain:
 		_slot = next
 		_explain = ""
@@ -122,15 +110,46 @@ func slot_text(index: int) -> String:
 	var value := Copy.slots(card,figure.stored)[index]
 	if value:
 		return value
-	return "看不到" if card.get("hidden_parts",false) else EMPTY[index]
+	return "看不到" if card.get("hidden_parts",false) else ""
 
 func slot_rect(index: int) -> Rect2:
-	var pitch := minf(104.0,(size.x-_side_width-56)*0.112)
-	return Rect2(_side_width+28+pitch*index,size.y-86,pitch-9,61)
+	return _slot_boxes[index] if index>=0 and index<_slot_boxes.size() else Rect2()
 
 func _info_rect() -> Rect2:
-	var x := slot_rect(4).end.x+13
-	return Rect2(x,size.y-86,size.x-x-28,61)
+	var x := _side_width+28
+	var w := size.x-x-28
+	return Rect2(x+w*0.30,20,w*0.25,53)
+
+func _measure(changes: Array[String]) -> void:
+	var x := _side_width+28
+	var w := size.x-x-28
+	var placed: Array[int] = []
+	var used := 0.0
+	var rows := 0
+	_slot_boxes.resize(PARTS.size())
+	_slot_boxes.fill(Rect2())
+	for i: int in PARTS.size():
+		if changes[i].is_empty():
+			continue
+		var need := _width(changes[i],Cut.px(24))+62
+		var width := minf(w,need)
+		if used+width>w or not rows:
+			rows += 1
+			used = 0.0
+		var count := 2 if need>w*1.22 else 1
+		_slot_boxes[i] = Rect2(x+used,rows-1,width,count)
+		rows += count-1
+		used += width
+		placed.append(i)
+	var body := maxi(1,_lines.size()+mini(2,_status.size()))
+	_line_h = minf(44.0,(size.y-107)/maxi(1,body+rows+_notes.size()))
+	_foot = size.y-21-_line_h*_notes.size()
+	_body_bottom = _foot-_line_h*rows
+	for i: int in placed:
+		var box := _slot_boxes[i]
+		box.position.y = _body_bottom+box.position.y*_line_h
+		box.size.y *= _line_h
+		_slot_boxes[i] = box
 
 func _star() -> String:
 	var info: Variant = card.get("star")
@@ -141,7 +160,6 @@ func _star() -> String:
 	return ""
 
 func _draw() -> void:
-	_terms.clear()
 	Cut.slab(self,Rect2(Vector2.ZERO,size),Cut.INK,2)
 	Cut.slab(self,Rect2(14,15,_side_width-18,size.y-30),Cut.ME,1)
 	var x := _side_width+28.0
@@ -151,18 +169,20 @@ func _draw() -> void:
 	Cut.slab(self,Rect2(x-16,12,w+28,size.y-24),Cut.PAPER)
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
-	_bottom(changes)
+	_measure(changes)
 	if _explain == "毛病":
 		_flaw_info(x,w)
 		return
 	if _slot == 4 and not changes[4].is_empty():
 		_dent_info(x,w)
 		return
+	_bottom(changes)
 	_effects(x,w)
+	_footnotes(x,w)
 	if _slot >= 0:
 		_detail(x,w,slot_text(_slot))
 	elif not _explain.is_empty():
-		var line := _more if _explain == "★" else str(WORDS.get(_explain,""))
+		var line := _more if _explain == "★" else ""
 		if _explain == "风味":
 			line = str(card.get("flavor",""))
 		var rect := Rect2(x-5,17,w+10,60)
@@ -172,41 +192,55 @@ func _draw() -> void:
 func _heading(x: float, w: float) -> void:
 	var tags: Variant = card.get("tags",[])
 	var label := " · ".join(tags) if tags is Array else str(tags)
-	var secs := int(card.get("secs",0))
-	var speed := "%d 秒" % secs if secs else "不接雨"
-	var meta := "%d 格   %s   %s   %s" % [int(card.get("cells",1)),label.replace("盖","滑"),speed,
+	var meta := "%d 格   %s   %s" % [int(card.get("cells",1)),label.replace("盖","滑"),
 		Cut.TIERS[clampi(int(card.get("tier",0)),0,3)]]
-	Cut.text(self,str(card.get("name","")),Rect2(x,17,w*0.44,60),Cut.px(41),
+	Cut.text(self,str(card.get("name","")),Rect2(x,17,w*0.30,60),Cut.px(41),
 		Cut.INK,true,HORIZONTAL_ALIGNMENT_LEFT)
-	Cut.text(self,meta,Rect2(x+w*0.44,18,w*0.56,58),Cut.px(26),
+	Cut.text(self,meta,Rect2(x+w*0.55,18,w*0.45,58),Cut.px(26),
 		Cut.INK,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	Cut.cut(self,Vector2(x,80),Vector2(x+w,76),7,Cut.INK)
 
 func _bottom(changes: Array[String]) -> void:
 	for i: int in PARTS.size():
 		var rect := slot_rect(i)
-		var selected := _slot == i
-		var active := not changes[i].is_empty()
-		var muted := Cut.PAPER.lerp(Cut.INK,0.13)
-		Cut.slab(self,rect,Cut.ME if active else muted,i)
-		Cut.text(self,PARTS[i],rect.grow(-5),Cut.px(31),Cut.PAPER if active else Cut.INK,true)
-		if selected:
-			var p := rect.position
-			Cut.cut(self,p-Vector2(1,6),p+Vector2(rect.size.x,-9),10,Cut.INK)
-	var rect := _info_rect()
+		if not rect.has_area():
+			continue
+		var side := minf(36,_line_h-3)
+		var label := Rect2(rect.position+Vector2(0,1),Vector2.ONE*side)
+		Cut.slab(self,label,Cut.INK if _slot==i else Cut.ME,i)
+		Cut.text(self,PARTS[i],label,Cut.px(24),Cut.PAPER,true)
+		var room := rect.grow_individual(-side-7,0,-8,0)
+		var point := maxi(24,mini(Cut.px(24),floori(_line_h-3)))
+		if room.size.y>1.5*_line_h:
+			room.size.y = _line_h
+			var split := ceili(changes[i].length()*0.5)
+			var divider := changes[i].find("、",floori(split*0.75))
+			if divider>=0 and divider<split*1.3:
+				split = divider+1
+			_print(changes[i].left(split),room,point,Cut.INK)
+			room.position.y += _line_h
+			_print(changes[i].substr(split),room,point,Cut.INK)
+		else:
+			_print(changes[i],room,point,Cut.INK)
 	if _more:
+		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var active := _more.begins_with("★")
-		var label := "★ 已生效" if active else "☆ %s档才有" % Cut.TIERS[tier]
-		Cut.text(self,label,rect,Cut.px(26),Cut.FOE,false,HORIZONTAL_ALIGNMENT_RIGHT)
-		var left := rect.end.x-Cut.body().get_string_size(label,0,-1,Cut.px(26)).x
-		_dots(Rect2(left,rect.position.y,rect.end.x-left,rect.size.y))
-	elif card.get("flavor"):
-		_print(str(card.flavor),rect,Cut.px(),Cut.FOE)
+		var label := "★ 已生效" if _more.begins_with("★") else "☆ %s档才有" % Cut.TIERS[tier]
+		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
+		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
+		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
+
+func _footnotes(x: float, w: float) -> void:
+	for i: int in _notes.size():
+		var area := Rect2(x,_foot+i*_line_h,w,_line_h)
+		_print(_notes[i],area,maxi(24,mini(Cut.px(24),floori(_line_h-3))),Cut.FOE)
+	if not _noted and _notes and is_visible_in_tree():
+		Notes.mark_seen(card)
+		_noted = true
 
 func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
-	var mid := 86+(size.y-190)*0.5
+	var mid := (size.y+65)*0.5
 	var title := "毛病   "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
@@ -214,8 +248,8 @@ func _flaw_info(x: float, w: float) -> void:
 
 func _dent_info(x: float, w: float) -> void:
 	var dents: Array = card.dents
-	var h := minf(70,(size.y-190)/dents.size())
-	var top := 86+(size.y-190-dents.size()*h)*0.5
+	var h := minf(70,(size.y-107)/dents.size())
+	var top := 86+(size.y-107-dents.size()*h)*0.5
 	for i: int in dents.size():
 		var rect := Rect2(x,top+i*h,w,h)
 		var tex := figure.dent_texture(i)
@@ -240,22 +274,22 @@ func _detail(x: float, w: float, line: String) -> void:
 		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
-	var room := size.y-190
+	var room := _body_bottom-86
 	var status_count := mini(2,_status.size())
 	var n := maxi(1,_lines.size()+status_count)
 	var h := minf(65,room/n)
 	var top := 86+(room-n*h)*0.5
 	for i: int in _lines.size():
 		var r := Rect2(x,top+i*h,w,h)
-		_print(_lines[i],r,Cut.px(30),Cut.INK,true)
+		_print(_lines[i],r,mini(Cut.px(30),floori(h-2)),Cut.INK)
 	for i: int in status_count:
 		var r := Rect2(x,top+(i+_lines.size())*h,w,h)
-		_print(_status[i],r,Cut.px(25),Cut.FOE)
+		_print(_status[i],r,mini(Cut.px(25),floori(h-2)),Cut.FOE)
 
 func _width(value: String, point: int) -> float:
 	return Cut.body().get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
 
-func _print(line: String, rect: Rect2, point: int, color: Color, explain: bool = false) -> void:
+func _print(line: String, rect: Rect2, point: int, color: Color) -> void:
 	if line.is_empty() or rect.size.x < 1:
 		return
 	var width := _width(line,point)
@@ -267,20 +301,6 @@ func _print(line: String, rect: Rect2, point: int, color: Color, explain: bool =
 	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
 	draw_string(Cut.body(),baseline.round(),line,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
 	draw_set_transform(Vector2.ZERO)
-	if not explain:
-		return
-	for old: RegExMatch in _old.search_all(line):
-		var x := rect.position.x+scale_x*_width(line.left(old.get_start()+2),point)
-		var n := scale_x*_width(old.get_string().substr(2,old.get_string().length()-3),point)
-		Cut.cut(self,Vector2(x-3,rect.get_center().y+3),Vector2(x+n+3,rect.get_center().y-3),4,Cut.FOE)
-	for word: String in WORDS:
-		var start := line.find(word)
-		while start >= 0:
-			var left := _width(line.left(start),point)*scale_x
-			var box := Rect2(rect.position+Vector2(left,0),Vector2(_width(word,point)*scale_x,rect.size.y))
-			_terms.append({"word":word,"box":box})
-			_dots(box)
-			start = line.find(word,start+word.length())
 
 func _dots(box: Rect2) -> void:
 	for i: int in range(3,int(box.size.x),7):
