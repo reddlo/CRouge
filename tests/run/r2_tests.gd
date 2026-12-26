@@ -13,7 +13,7 @@ func run(cb: Callable) -> void:
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
 		"t_pick_anyone", "t_offered_once", "t_last_shelf", "t_due_eve",
-		"t_live_cache_spent", "t_offer_leave", "t_borrowed_not_given", "t_data_keys",
+		"t_live_cache_spent", "t_offer_leave", "t_borrowed_not_given", "t_data_keys", "t_old_save_orphan",
 	]:
 		call(t)
 
@@ -609,3 +609,15 @@ func t_data_keys() -> void:
 	probe._scene("假.json", {"id": "fake", "when": {"no_when": 1}, "bind": {"a": {"pick": "no_pick"}},
 		"choices": [{"need": [{"no_need": true}], "now": [{"no_verb": 1}, {"money": "很多"}], "later": [{"after": "no_after", "until": "once", "do": {"note": "给人看的"}}]}]})
 	ok.call(probe.errs.size() == 7, "总闸认得出七处不认得的：%s" % [probe.errs])
+
+
+## 剧情 6：老存档里在外头过了期、账已删的那件，回来时肚子腾空、卖得掉。
+func t_old_save_orphan() -> void:
+	var s := _with_quest()
+	var u := int(s["host"])
+	RunAway.send(s, RunShelf.get_item(s, u), 1, {})
+	s["quests"] = []
+	s["day"] = 5
+	RunAway.morning(s)
+	var h := RunShelf.get_item(s, u)
+	ok.call(not h.is_empty() and str(h["quest"]) == "" and RunShelf.sell(s, u) == "", "老存档的死账：回来肚子空了、卖得掉")
