@@ -1,0 +1,42 @@
+<svg data-open="512 840" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="niwanzi" data-name="泥丸子" data-slots="2" data-hook="421 225" data-mouth="530 169" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="3" data-width="120">
+<g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
+<path fill="#748249" fill-rule="evenodd" d="M280 378L340 264L399 234L323 429L353 572L237 539Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M411.9 466.9L426.2 551.4L467.2 614.4L489.1 616.6L506.6 619.7L523.5 625.4L620.3 666L716.6 646.4L780 602.1L817.5 509.1L822.5 430L809.3 412.1L801.7 400.4L795.5 387.9L790.8 374.8L781.8 343.8L748.3 307.6L731.6 306.9L715.4 305L699.6 301L684.5 294.9L670.4 286.8L637.3 264.8L584.5 261.5L552.8 285.2L541.8 292.4L530.2 298.5L469.2 325.8L427.8 380.7Z" data-cavity="paper"/>
+</g>
+<g id="water" inkscape:groupmode="layer" inkscape:label="water">
+<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M411.9 466.9L426.2 551.4L467.2 614.4L489.1 616.6L506.6 619.7L523.5 625.4L620.3 666L716.6 646.4L780 602.1L817.5 509.1L822.5 430L809.3 412.1L801.7 400.4L795.5 387.9L790.8 374.8L781.8 343.8L748.3 307.6L731.6 306.9L715.4 305L699.6 301L684.5 294.9L670.4 286.8L637.3 264.8L584.5 261.5L552.8 285.2L541.8 292.4L530.2 298.5L469.2 325.8L427.8 380.7Z" />
+</clipPath></defs><g clip-path="url(#level)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 489h1040v1100h-1040Z" />
+</g>
+</g>
+<g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
+<path fill="#181926" fill-rule="evenodd" d="M304 433Q233 662 499 744L624 774L793 725L706 818L596 854L435 825L294 749L215 761L126 701L158 647L120 590L62 629L43 562L103 489L190 484L244 548Z" />
+<path fill="#181926" fill-rule="evenodd" d="M104 788L137 763L198 791L171 832L114 843L93 820Z" />
+<path fill="#181926" fill-rule="evenodd" d="M770 278L838 233L930 296L912 411L877 327Z" />
+<path fill="#181926" fill-rule="evenodd" d="M312 596L398 728L477 736L591.9 784.2L611.7 771.9L624.7 787.6L765 759L878 680L936 536L945 394L906 341L889 283L803 190L737 187L677 147L548 139L481 189L392 229L315 331L290 466ZM411.9 466.9L426.2 551.4L467.2 614.4L489.1 616.6L506.6 619.7L523.5 625.4L620.3 666L716.6 646.4L780 602.1L817.5 509.1L822.5 430L809.3 412.1L801.7 400.4L795.5 387.9L790.8 374.8L781.8 343.8L748.3 307.6L731.6 306.9L715.4 305L699.6 301L684.5 294.9L670.4 286.8L637.3 264.8L584.5 261.5L552.8 285.2L541.8 292.4L530.2 298.5L469.2 325.8L427.8 380.7Z" data-wall="shell" data-intact="M290 466L312 596L398 728L477 736L608 791L765 759L878 680L936 536L945 394L906 341L889 283L803 190L737 187L677 147L548 139L481 189L392 229L315 331Z"/>
+</g>
+<g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
+<g transform="translate(346 758) rotate(22) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L60.9 -8L95.7 -5L145 0L60.9 8Z" data-knife="16"/>
+</g>
+<g transform="translate(395 756) rotate(24) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L43.3 -4L68 -2.5L103 0L43.3 4Z" data-knife="8"/>
+</g>
+
+</g>
+<g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
+<g transform="translate(528 170) rotate(-15) scale(0.94)" >
+<path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
+</g>
+<g transform="translate(201 523) rotate(-24) scale(0.89)" >
+<path fill="#594469" fill-rule="evenodd" d="M-111 13L-112 -47L-68 -39L-44 -6L51 -9L85 -54L119 -51L99 25Z" />
+<path fill="#181926" fill-rule="evenodd" d="M-63 -64L-50 -101Q-19 -133 26 -119L56 -90L53 -48Q37 -14 -13 -16L-49 -29Z" />
+</g>
+<path fill="#748249" fill-rule="evenodd" d="M387 282L398 221L455 186L490 206L432 270Z" />
+<path fill="#594469" fill-rule="evenodd" d="M918 444L964 399L976 497L935 562L906 549Z" />
+</g>
+<g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
+<path fill="#594469" fill-rule="evenodd" d="M591.675 783.9475190839695l18 -13l14 20l-14 -10Z" />
+</g>
+</svg>
