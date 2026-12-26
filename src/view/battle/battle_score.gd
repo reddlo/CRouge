@@ -1,0 +1,190 @@
+class_name BattleScore
+extends RefCounted
+## 一份日志对应一张演出表。开始、落定和结束都以演出秒数表示，规则拍数始终来自原日志。
+
+const KINDS := ["开场","水","响","应","落","移","减","变","钉","挡","粘","灌","溢","白流","抽",
+	"口","揭","加","攒","吞","倒","臂","潮","涨","姿态","沾","离","声","断","抢","崩","没成","到头","压","完"]
+const REQUIRED := {
+	"开场":["cells"], "水":["since","rate","cap"], "移":["to","how"], "减":["how"], "变":["to"],
+	"口":["how","until"], "揭":["was"], "加":["how"], "臂":["up"], "涨":["line"],
+	"断":["left"], "抢":["left"], "没成":["why"], "到头":["why"], "压":["me","foe","line"], "完":["why"]
+}
+const SETTLE := 0.25
+const FALL := 0.18
+const RING := 0.35
+const SHORT := {
+	"开场":0.0, "水":0.0, "压":0.0, "响":0.08, "应":0.10, "落":0.195, "移":0.14, "减":0.10,
+	"声":0.24, "沾":0.12, "离":0.30, "断":0.25, "抢":0.18, "完":0.72, "崩":0.25,
+	"姿态":0.085, "没成":0.04, "到头":0.04, "涨":0.06
+}
+const LONG := {
+	"开场":0.0, "水":0.0, "压":0.0, "响":0.19, "应":0.23, "落":0.43, "移":0.37, "减":0.28,
+	"声":0.44, "沾":0.32, "离":0.56, "断":0.45, "抢":0.34, "完":1.05, "崩":0.42,
+	"姿态":0.25, "没成":0.15, "到头":0.13, "涨":0.24
+}
+var events: Array = []
+var starts := PackedFloat64Array()
+var hits := PackedFloat64Array()
+var ends := PackedFloat64Array()
+var steps := PackedInt32Array()
+var ticks := PackedInt32Array()
+var duration: float = 0.0
+var last_tick: int = 0
+var error: String = ""
+var _spans := PackedFloat64Array()
+var _rows := PackedInt32Array()
+var _clock := PackedFloat64Array()
+
+func build(logbook: Array, source: String = "battle.log") -> bool:
+	events = logbook
+	error = validate(logbook, source)
+	if error:
+		return false
+	last_tick = int(events.back().t)
+	starts.resize(events.size())
+	ends.resize(events.size())
+	hits.resize(events.size())
+	_spans.resize(events.size())
+	ticks.clear()
+	steps.clear()
+	_rows.clear()
+	for i: int in events.size():
+		var e: Dictionary = events[i]
+		if ticks.is_empty() or ticks[-1] != int(e.t):
+			ticks.append(int(e.t))
+			_rows.append(i)
+		if e.k not in ["水", "压", "开场"]:
+			steps.append(i)
+	_clock.resize(ticks.size())
+	# 优先保留空白段的实速。密集场借用同一簇动作后的空档，仍不改变响、落、回弹的下限。
+	var cap := last_tick * 0.16
+	var borrow := _arrange(0.0, false) > cap
+	var lo := 0.0
+	var hi := 1.0
+	for iteration: int in 12:
+		var strength := (lo + hi) * 0.5
+		if _arrange(strength, borrow) <= cap:
+			lo = strength
+		else:
+			hi = strength
+	duration = _arrange(lo, borrow)
+	return true
+
+static func validate(book: Array, source: String) -> String:
+	if book.is_empty():
+		return source + " 没有日志"
+	var previous := 0
+	var weights := {}
+	for i: int in book.size():
+		var label := "%s 第 %d 条 " % [source, i]
+		if not book[i] is Dictionary:
+			return label + "不是事件"
+		var e: Dictionary = book[i]
+		for key: String in ["i","t","k","s","c","o","n","ch","lv"]:
+			if not e.has(key):
+				return label + "缺 " + key
+		if int(e.i) != i or int(e.t) < previous or int(e.c) >= i or int(e.c) < -1:
+			return label + "序号、时间或因果顺序错误"
+		previous = int(e.t)
+		if e.k not in KINDS:
+			return label + "未知事件 " + str(e.k)
+		for key: String in REQUIRED.get(e.k, []):
+			if not e.get("x", {}).has(key):
+				return label + str(e.k) + " 缺 x." + key
+		if e.k in ["落","移","减","变","钉","粘","挡"]:
+			if not pile_ok(str(e.o)) or int(e.n) < 0:
+				return label + "块堆或分量错误"
+			var before := int(weights.get(e.o, 0))
+			if e.k == "落":
+				weights[e.o] = before + int(e.n)
+			elif e.k in ["减","移","变"]:
+				if before < int(e.n):
+					return label + str(e.o) + " 分量不足"
+				weights[e.o] = before - int(e.n)
+				if e.k != "减":
+					var dest := destination(e)
+					if not pile_ok(dest):
+						return label + "目标块堆错误"
+					weights[dest] = int(weights.get(dest, 0)) + int(e.n)
+	return "" if book.back().k == "完" else source + " 缺结束事件"
+
+static func pile_ok(pile: String) -> bool:
+	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
+		"1","2","3"] and pile[3] == "/" and pile[4] in ["方","圆","软","气"]
+
+static func destination(e: Dictionary) -> String:
+	return str(e.o).left(4) + str(e.x.to) if e.k == "变" else str(e.x.to)
+
+func _spacings(strength: float) -> void:
+	for i: int in events.size():
+		var kind: String = events[i].k
+		_spans[i] = lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), strength)
+	# 一声包含鼓起与其直接引发的各段动作。独响与短动作要给足 0.35 秒。
+	for i: int in steps:
+		if events[i].k != "响":
+			continue
+		var effects := 0.0
+		var j := i + 1
+		while j < events.size() and int(events[j].c) == i:
+			effects += _spans[j]
+			j += 1
+		_spans[i] = maxf(_spans[i], RING - effects)
+
+func _arrange(strength: float, borrow: bool) -> float:
+	_spacings(strength)
+	var cursor := 0.0
+	var row := -1
+	for i: int in events.size():
+		var e: Dictionary = events[i]
+		if row < 0 or ticks[row] != int(e.t):
+			row += 1
+			var due := ticks[row] * 0.1
+			if row and not borrow:
+				due = _clock[row-1] + (ticks[row] - ticks[row-1]) * 0.1
+			cursor = maxf(cursor, due)
+			_clock[row] = cursor
+		starts[i] = cursor
+		var span := _spans[i]
+		var offset := 0.0
+		match e.k:
+			"落": offset = FALL
+			"移", "变", "灌", "溢", "抽", "口", "加", "钉": offset = span * 0.78
+		hits[i] = cursor + offset
+		cursor += span
+		ends[i] = cursor
+	return cursor
+
+func event_at(sec: float) -> int:
+	return starts.bsearch(sec, false) - 1
+
+func state_at(sec: float) -> int:
+	return hits.bsearch(sec, false) - 1
+
+func tick_at(sec: float) -> float:
+	var row := _clock.bsearch(sec, false) - 1
+	if row < 0:
+		return 0.0
+	if row + 1 == ticks.size():
+		return last_tick
+	var gap := _clock[row + 1] - _clock[row]
+	var fraction := clampf((sec - _clock[row]) / maxf(gap, 0.00001), 0, 1)
+	return lerpf(ticks[row], ticks[row+1], fraction)
+
+func time_for_tick(tick: float) -> float:
+	if tick <= 0:
+		return 0.0
+	if tick >= last_tick:
+		return _clock[-1]
+	var row := maxi(0, ticks.bsearch(floori(tick), false) - 1)
+	var factor := inverse_lerp(ticks[row], ticks[row+1], tick)
+	return lerpf(_clock[row], _clock[row+1], factor)
+
+func progress(i: int, sec: float) -> float:
+	return clampf((sec - starts[i]) / maxf(0.00001, _spans[i]), 0, 1)
+
+func next_step(sec: float, direction: int = 1) -> float:
+	var current := event_at(sec + 0.00001)
+	var n := steps.bsearch(current, false) if direction > 0 else steps.bsearch(current) - 1
+	if n < 0 or n >= steps.size():
+		return 0.0 if n < 0 else duration
+	return starts[steps[n]]
