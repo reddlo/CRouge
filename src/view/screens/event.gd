@@ -128,18 +128,34 @@ func cast_member(who: String, state: String) -> void:
 	draw_texture_rect_region(tex,actor_rect,src)
 
 func cut_gap(tex: Texture2D, src: Rect2) -> void:
+	const EDGE := 10
 	if _mask_of != tex:
-		var mask: Image = tex.get_image()
-		if mask.is_compressed():
-			mask.decompress()
-		var blank := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
-		blank.fill(BASE)
-		var cut := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
-		cut.blit_rect_mask(blank,mask,Rect2i(Vector2i.ZERO,mask.get_size()),Vector2i.ZERO)
-		_paper_cut = ImageTexture.create_from_image(cut)
+		var source: Image = tex.get_image()
+		if source.is_compressed():
+			source.decompress()
+		var stamp: Image = source.get_region(Rect2i(src))
+		var extent := Vector2i(actor_rect.size.ceil())
+		stamp.resize(extent.x,extent.y,Image.INTERPOLATE_BILINEAR)
+		var dim := extent+Vector2i.ONE*EDGE*2
+		var canvas := Image.create_empty(dim.x,dim.y,false,stamp.get_format())
+		canvas.blit_rect(stamp,Rect2i(Vector2i.ZERO,extent),Vector2i.ONE*EDGE)
+		var mask := BitMap.new()
+		mask.create_from_image_alpha(canvas,0.25)
+		mask.grow_mask(EDGE,Rect2i(Vector2i.ZERO,dim))
+		_paper_cut = paper_mask(mask)
 		_mask_of = tex
-	for offset: Vector2 in [Vector2(-11,0),Vector2(-7,-10),Vector2(2,-12),Vector2(11,-6),Vector2(12,3),Vector2(-8,7)]:
-		draw_texture_rect_region(_paper_cut,Rect2(actor_rect.position+offset,actor_rect.size),src)
+	draw_texture_rect(_paper_cut,actor_rect.grow(EDGE),false,BASE)
+
+func paper_mask(mask: BitMap) -> Texture2D:
+	# L8 灰度只作透明度。先让每个像素成为 [灰度,255]，再倒转像素序和字节序，
+	# 就得到 [255,灰度]。连全透明的像素也是白底，插值时不会渗进黑边。
+	var img: Image = mask.convert_to_image()
+	img.convert(Image.FORMAT_LA8)
+	img.flip_x()
+	img.flip_y()
+	var bytes: PackedByteArray = img.get_data()
+	bytes.reverse()
+	return ImageTexture.create_from_image(Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_LA8,bytes))
 
 func bounds_for(who: String, state: String, tex: Texture2D) -> Rect2:
 	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})
