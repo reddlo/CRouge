@@ -57,7 +57,7 @@ func test_shake_hosts_take_inner(t) -> void:
 			plain_none = str(id)
 			break
 	if plain_none != "":
-		t.refused(S.nest(H.hand(1, plain_none, 0, 1), H.hand(2, "gundan", 0, 4)), "轮不到", "%s 不接雨也不抖，照旧不让套" % plain_none)
+		t.refused(S.nest(H.hand(1, plain_none, 0, 1), H.hand(2, "gundan", 0, 4)), "不会触发", "%s 不接雨也不抖，照旧不让套" % plain_none)
 
 
 func test_shake_host_inner_moves_in_battle(t) -> void:

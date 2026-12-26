@@ -1,7 +1,7 @@
 class_name RunDao
 ## 倒倒的摊：散装零件、换件、拆件、卸毛病（07 第 5 节）。价钱在 data/systems/rules.json 的 service_price。
 
-const SLOT_CN := {"mouth": "口", "bottom": "底", "lining": "衬"}
+const SLOT_CN := {"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}
 
 
 static func is_dao(s: Dictionary) -> bool:

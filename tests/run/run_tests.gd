@@ -226,7 +226,7 @@ func t_quest() -> void:
 	s["day"] = 3
 	ok(RunVerbs.quest_in(s, 1, 1) == "", "托付塞进空肚")
 	ok(str(RunShelf.get_item(s, 1)["quest"]) != "" and s["quests"].size() == 1, "记下托付")
-	ok(RunVerbs.quest_in(s, 1, 2).contains("占着"), "肚里有了就塞不进")
+	ok(RunVerbs.quest_in(s, 1, 2).contains("装着"), "肚里有了就塞不进")
 	var side := RunFoes.my_side(s)
 	ok(bool(side["items"][0].get("nailed", false)), "一包长钉在肚里：块钉住")
 	var m := int(s["money"])

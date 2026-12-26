@@ -11,7 +11,7 @@ const OB := preload("res://src/systems/ops_belly.gd")
 ## 装一个零件。ref 是 {"from","abil"} 或 {"part"}。原来那处的外来零件退回来（returned）。
 static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not SW.SLOT_CN.has(slot):
-		return OB.fail("只有口、底、衬能换")
+		return OB.fail("只能换触发配件、效果配件、加成配件")
 	var why := SW.can_detach(hand, slot, data)
 	if why != "":
 		return OB.fail(why)
@@ -19,7 +19,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	if not spec["ok"]:
 		return OB.fail(spec["error"])
 	if spec.get("flaw", 0) != 0:
-		return OB.fail("这处带着毛病，拆下来也装不上；先找倒倒卸掉")
+		return OB.fail("这个配件带着缺陷，拆下来也装不上；先找倒倒修好")
 	why = SW.check_count(hand, slot, data, opts)
 	if why != "":
 		return OB.fail(why)
@@ -28,7 +28,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	if slot == "lining":
 		out["lining"] = str(ref["part"]) if ref.has("part") else ""
 		if not ref.has("part"):
-			return OB.fail("衬只有倒倒摊上买得到")
+			return OB.fail("加成配件只能在倒倒的商店买到")
 	else:
 		out[slot] = ref.duplicate()
 	why = _check_built(out, slot, spec, data)
@@ -88,12 +88,12 @@ static func _check_raw(out: Dictionary, data: Dictionary) -> String:
 	var abil: Array = def.get("abil", [])
 	var main: Dictionary = abil[FX.main_index(def)] if not abil.is_empty() else {}
 	if str(main.get("on", "")) == "block" and not str(b["bi"].get("tags", "") + def.get("tags", "")).contains("沿"):
-		return "它没有沿，挡不住东西，这张口永远张不开"
+		return "它没有挡板，挡不住东西，这个触发配件永远不会触发"
 	var why := SW.check_pair(B.mouth_of(main), main.get("do", []), def, data)
 	if why != "":
 		return why
 	if OB.belly_busy(out, data) and OB.uses_belly(out, data):
-		return "肚里占着，这个底要用肚子，用不上"
+		return "里面装着东西，这个效果配件要用到里面的空间，用不上"
 	return ""
 
 
@@ -103,17 +103,17 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 	var touches_rain := fx.has("rain") or fx.has("secs_pct") or (fx.get("set", {}) as Dictionary).has("speed") \
 		or (fx.get("set", {}) as Dictionary).has("start_water")
 	if mode == "none" and touches_rain:
-		return "它不接雨，这层衬用不上"
+		return "它不装水，这个加成配件用不上"
 	if str(fx.get("tags", "")).contains("容") and int(base.get("cells", 1)) < 2:
-		return "一格的肚子套不进别的，容衬用不上"
+		return "一格的物品里面放不了东西，这个加成配件用不上"
 	if (fx.has("seg") or fx.has("shape") or fx.has("convert")) and FX.main_shape(base) == "":
-		return "它不落块，这层衬用不上"
+		return "它不放块，这个加成配件用不上"
 	var shares := 0
 	for a in FX.main_do(base):
 		if a.has("share"):
 			shares += 1
 	if (fx.has("swap_shares") or fx.has("act_pct") or fx.has("reverse")) and shares < 2:
-		return "它的主效果只有一个动作，这层衬用不上"
+		return "它的主效果只有一个动作，这个加成配件用不上"
 	return ""
 
 
@@ -121,7 +121,7 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 ## 肚里有托付的拆不得。handle 规则 scrap_both 时口底都给。
 static func scrap(hand: Dictionary, slot: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if str(hand.get("quest", "")) != "":
-		return OB.fail("肚里有别人的东西，拆不得")
+		return OB.fail("里面有委托，不能拆")
 	if slot != "mouth" and slot != "bottom":
 		return OB.fail("拆只拆得下口或底")
 	var parts: Array = []

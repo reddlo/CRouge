@@ -71,7 +71,7 @@ func test_deliver_dent_from(t) -> void:
 
 
 func test_handles(t) -> void:
-	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "不许合档", "两头钩不许合")
+	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "不能合成升级", "两头钩不许合")
 	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
 	t.passed(S.swap_part(two, "bottom", {"part": "d02"}, {}, {"both_parts": true, "foreign_max": 3}), "两头钩口底都能换")
 	var nap := A.item(H.hand(1, "gundan"), {"opts": {"nap_empty": 30}})

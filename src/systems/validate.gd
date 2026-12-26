@@ -33,7 +33,7 @@ static func check(data: Dictionary, full: bool) -> Array:
 		var q: Dictionary = data["quests"][id]
 		errs += _fx_row("quests.json", q, data)
 		if str(q.get("dent", "")) != "" and not data.get("dents", {}).has(str(q["dent"])):
-			errs.append("quests.json %s：凹痕 %s 不存在" % [id, q["dent"]])
+			errs.append("quests.json %s：强化 %s 不存在" % [id, q["dent"]])
 	for id in data.get("planks", {}):
 		errs += _plank(data["planks"][id], data)
 	errs += plank_gate(data)
@@ -130,7 +130,7 @@ static func _plank(row: Dictionary, data: Dictionary) -> Array:
 		errs += _acts(where, ab.get("do", []), data)
 	var text := str(row.get("text", ""))
 	if text.contains("加一成") or text.contains("重一成"):
-		errs.append(where + "：板材只改规矩，不写某某加一成")
+		errs.append(where + "：木板只改规则，不写某某加一成")
 	return errs
 
 
@@ -207,7 +207,7 @@ static func plank_gate(data: Dictionary) -> Array:
 		seen[sig] = seen.get(sig, []) + [id]
 	for sig in seen:
 		if seen[sig].size() > 3:
-			errs.append("planks.json：%s 是同一个底，至多三块" % "、".join(seen[sig]))
+			errs.append("planks.json：%s 是同一个效果配件，最多三个" % "、".join(seen[sig]))
 	var fire: Variant = JSON.parse_string(FileAccess.get_file_as_string(D.SYS_DIR + "plank_fire.json")) \
 		if FileAccess.file_exists(D.SYS_DIR + "plank_fire.json") else null
 	if not fire is Dictionary:
@@ -254,7 +254,7 @@ static func name_gate(data: Dictionary, with_items: bool) -> Array:
 			owner[nm] = "%s %s" % [table, id]
 			errs += _words("%s %s" % [table, id], nm + "｜" + _texts(row))
 			if table in ["planks", "parts"] and nm.length() <= 2 and SUFFIX.has(nm.right(1)) and nm != "跷跷板":
-				errs.append("%s %s「%s」：类别写在格子上，名字里不再写板、衬、口、底" % [table, id, nm])
+				errs.append("%s %s「%s」：类别写在格子上，名字里不再写类别" % [table, id, nm])
 	if with_items:
 		for id in data.get("items", {}):
 			var it: Dictionary = data["items"][id]

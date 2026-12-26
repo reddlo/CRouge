@@ -51,10 +51,10 @@ func test_swap_refusals(t) -> void:
 	var g := H.faller1()
 	t.refused(S.swap_part(H.hand(1, g), "mouth", {"part": "d01"}), "装不到", "底装不到口上")
 	var two := H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}})
-	t.refused(S.swap_part(two, "bottom", {"part": "d01"}), "不是它了", "口底都换不行")
+	t.refused(S.swap_part(two, "bottom", {"part": "d01"}), "不能都换掉", "口底都换不行")
 	var full := H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}, "lining": "c02"})
 	t.passed(S.swap_part(full, "lining", {"part": "c04"}), "换衬不算多一件")
-	t.refused(S.swap_part(H.hand(1, "luojingshi"), "mouth", {"part": "k01"}), "张不开", "不接雨的装接满口")
+	t.refused(S.swap_part(H.hand(1, "luojingshi"), "mouth", {"part": "k01"}), "永远不会触发", "不接雨的装接满口")
 
 
 func test_type_check_pairs(t) -> void:
@@ -64,7 +64,7 @@ func test_type_check_pairs(t) -> void:
 	t.ok(SW.check_pair({"on": "full"}, [{"a": "grow", "share": 50}], def, d).contains("给不出来"), "裹要引起这件事的一堆，接满给不出")
 	t.eq(SW.check_pair({"on": "roll_own"}, [{"a": "grow", "share": 50}], def, d), "", "滚口配裹，成立")
 	t.ok(SW.check_pair({"on": "roll_own"}, [{"a": "rollall"}], def, d).contains("自己喂自己"), "等滚又震滚，不成")
-	t.ok(SW.check_pair({"on": "full"}, [{"a": "dump", "shape": "方"}], def, d).contains("什么都不进"), "倒却没处攒")
+	t.ok(SW.check_pair({"on": "full"}, [{"a": "dump", "shape": "方"}], def, d).contains("什么都存不进"), "倒却没处攒")
 	t.ok(SW.check_pair({"on": "call_opp"}, [{"a": "cut", "v": 10}], def, d).contains("自己喂自己"), "等数声又断声")
 
 
@@ -74,7 +74,7 @@ func test_roll_mouth_on_round(t) -> void:
 
 
 func test_lining_checks(t) -> void:
-	t.refused(S.swap_part(H.hand(1, "luojingshi"), "lining", {"part": "c09"}), "不接雨", "不接雨的不吃快衬")
+	t.refused(S.swap_part(H.hand(1, "luojingshi"), "lining", {"part": "c09"}), "不装水", "不接雨的不吃快衬")
 	var g := H.faller1()
 	t.refused(S.swap_part(H.hand(1, g), "lining", {"part": "c05"}), "一格", "一格的不吃容衬")
 	var r := S.swap_part(H.hand(1, g), "lining", {"part": "c01"})
@@ -106,7 +106,7 @@ func test_scrap(t) -> void:
 	t.passed(r, "拆一件没毛病的三格件")
 	t.eq(r["part"]["from"], big, "得到它的底")
 	t.eq(r["out"][0]["uid"], 2, "套着的回背囊")
-	t.refused(S.scrap(H.hand(1, g, 0, 1, {"quest": "man"}), "mouth"), "拆不得", "有托付不拆")
+	t.refused(S.scrap(H.hand(1, g, 0, 1, {"quest": "man"}), "mouth"), "不能拆", "有托付不拆")
 	var both := S.scrap(H.hand(1, g), "mouth", {}, {"scrap_both": true})
 	t.eq(both["parts"].size(), 2, "两头钩：口底都给")
 	var back := S.scrap(H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}}), "mouth")

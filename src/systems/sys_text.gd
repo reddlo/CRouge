@@ -108,5 +108,5 @@ static func flaw_off_text(n: int, item_id: String, data: Dictionary = {}, tier: 
 	cur["flaw"] = base.get("flaw", "")
 	var p := FL.power_after(cur, db)
 	if p == 0:
-		return "这条毛病长在它身上了，卸不下来。"
+		return "这个缺陷修不了。"
 	return text.replace("{pct}", pct(p))
