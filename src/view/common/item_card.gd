@@ -274,17 +274,42 @@ func _detail(x: float, w: float, line: String) -> void:
 		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
+	for row: Dictionary in _effect_layout(x,w):
+		_print(row.text,row.box,row.point,row.color)
+
+## 效果行（最多四行）和状态行的版面。行高先收，收到底再减字号；超宽的横向压窄，不截断。
+func _effect_layout(x: float,w: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var room := _body_bottom-86
 	var status_count := mini(2,_status.size())
 	var n := maxi(1,_lines.size()+status_count)
 	var h := minf(65,room/n)
 	var top := 86+(room-n*h)*0.5
-	for i: int in _lines.size():
+	for i: int in _lines.size()+status_count:
+		var status := i >= _lines.size()
+		var text: String = _status[i-_lines.size()] if status else _lines[i]
 		var r := Rect2(x,top+i*h,w,h)
-		_print(_lines[i],r,mini(Cut.px(30),floori(h-2)),Cut.INK)
-	for i: int in status_count:
-		var r := Rect2(x,top+(i+_lines.size())*h,w,h)
-		_print(_status[i],r,mini(Cut.px(25),floori(h-2)),Cut.FOE)
+		out.append({"text":text,"box":r,"point":mini(Cut.px(25 if status else 30),floori(h-2)),
+			"color":Cut.FOE if status else Cut.INK,"status":status})
+	return out
+
+## 给检查用：每行实际占的框、字号。只算效果行，不含状态行。
+func effect_boxes() -> Array[Dictionary]:
+	_measure(Copy.slots(card,figure.stored))
+	var x := _side_width+28.0
+	var w := size.x-x-28.0
+	var out: Array[Dictionary] = []
+	for row: Dictionary in _effect_layout(x,w):
+		if row.status or row.text.is_empty():
+			continue
+		var point: int = row.point
+		var width := _width(row.text,point)
+		if width > row.box.size.x:
+			point = maxi(24,floori(point*row.box.size.x/width))
+			width = minf(_width(row.text,point),row.box.size.x)
+		var used := Rect2(row.box.position.x,row.box.get_center().y-point*0.5,width,point)
+		out.append({"text":row.text,"box":row.box,"used":used,"point":point})
+	return out
 
 func _width(value: String, point: int) -> float:
 	return Cut.body().get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x

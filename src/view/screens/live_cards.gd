@@ -2,6 +2,7 @@ extends RefCounted
 ## 契约四 2.3。只认流程层给的本格实数与预览结果，同一视图中的同一动作只问一次。
 const Screen := preload("res://src/view/screens/screen.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 var query: Callable
 var results: Dictionary = {}
 var current_key: String
@@ -236,11 +237,39 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.beam(Rect2(x+30,y+138,688,11),-3)
 	var rows: Array = data.get("lines",[])
 	var previous: Array = other.get("lines",[])
-	var height: float = minf(100,265.0/maxi(1,mini(3,rows.size())))
-	for i: int in mini(3,rows.size()):
-		var line: String = Detail.effect(rows[i]) if rows[i] is Dictionary else str(rows[i])
+	_effect_rows(s,rows,previous,Rect2(x+58,y+151,657,265),bg)
+
+## 四行全画。放不下先收行间空隙，再一号一号减字，最小到正文下限，不截断。
+func _effect_rows(s: Screen, rows: Array, previous: Array, box: Rect2, bg: Color) -> void:
+	var count := mini(Copy.MAX_LINES,rows.size())
+	if count == 0:
+		return
+	var texts: Array[String] = []
+	for i: int in count:
+		texts.append(Copy.line(rows,i))
+	var scale: float = 1.25 if s.large else 1.0
+	var point := 27
+	var heights: Array[float] = []
+	while true:
+		var px := roundi(point*scale)
+		heights.clear()
+		var total := 0.0
+		for text: String in texts:
+			heights.append(s.wrap_text(s._body,text,px,box.size.x).size()*px*1.17)
+			total += heights.back()
+		if total <= box.size.y or px <= 24:
+			break
+		point -= 1
+	var used := 0.0
+	for h: float in heights:
+		used += h
+	var gap := maxf(0,minf((box.size.y-used)/count,100-float(heights.max())))
+	var top := box.position.y
+	for i: int in count:
+		var cell := Rect2(box.position.x,top,box.size.x,heights[i]+gap)
 		var changed: bool = i >= previous.size() or previous[i] != rows[i]
-		var offset: float = y+151+height*i
 		if changed:
-			s.slab(Rect2(x+29,offset+10,14,height-21),bg,-3)
-		s.words(Rect2(x+58,offset,657,height),line,27,bg if changed else s.INK,false,0,2)
+			s.slab(Rect2(box.position.x-29,cell.position.y+maxf(4,gap*0.5),14,maxf(12,heights[i]-8)),bg,-3)
+		var lines := roundi(heights[i]/(roundi(point*scale)*1.17))
+		s.words(cell,texts[i],point,bg if changed else s.INK,false,0,maxi(1,lines))
+		top = cell.end.y

@@ -46,6 +46,7 @@ func _run() -> void:
 		"sweep": await _sweep()
 		"sweep-a": await _sweep(0,2)
 		"sweep-b": await _sweep(1,2)
+		"piles": await _piles()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -476,3 +477,59 @@ func _quantiles(sorted: PackedFloat64Array) -> String:
 	var n := sorted.size()-1
 	return "p50 %.3f p95 %.3f p99 %.3f max %.3f" % [sorted[roundi(n*0.50)],
 		sorted[roundi(n*0.95)],sorted[roundi(n*0.99)],sorted[-1]]
+
+## 第 7 条验收：day1、day3、day8 各取块最多的一刻；day8 另铺两边板材、加钉，取块、气、钉、牌子同时在的一刻。
+func _piles() -> void:
+	for label: String in ["day1-1","day3-1"]:
+		_start(label)
+		await _busiest(label,false)
+	rec = _full_night()
+	assert(view.setup(rec.me,rec.foe,rec.log,rec.cards,rec.opts))
+	view.playing = true
+	view.set_process(false)
+	await _busiest("day8-full",true)
+
+func _busiest(label: String, everything: bool) -> void:
+	var best := -1.0
+	var pick := 0
+	var table := view.replay.score
+	for i: int in table.events.size():
+		view.seek_event(i)
+		var f := view.frame
+		var gas := 0
+		for key: String in f.piles:
+			gas += int(key[4]=="气")
+		var pins := 0
+		for key: String in f.state.pins:
+			pins += int(int(f.state.pins[key])>0)
+		var score := f.piles.size()*10.0+(minf(gas,1)+minf(pins,1)+minf(f.state.arms.size(),1))*(30.0 if everything else 1.0)
+		if score>best:
+			best = score
+			pick = i
+	view.seek_event(pick)
+	var f := view.frame
+	print(label," 块 ",f.piles.size()," 钉 ",f.state.pins," 臂 ",f.state.arms," 堆 ",f.piles.keys())
+	await _take(label)
+	f.alt = true
+	view._redraw()
+	await _take(label+"-alt")
+	f.alt = false
+	view._redraw()
+
+func _full_night() -> Dictionary:
+	const Planks := preload("res://src/systems/planks.gd")
+	const Data := preload("res://src/systems/sys_data.gd")
+	var b := Fixtures.battle("day8-0")
+	var db := Data.db()
+	b.me["planks"] = Planks.lay([{"id":"dingban","seg":1},{"id":"qingban","seg":2},{"id":"buban","seg":3}],8,db)
+	b.foe["planks"] = Planks.lay([{"id":"chaoban","seg":1},{"id":"gangban","seg":2},{"id":"zhuaban","seg":3}],8,db)
+	var cfg: Dictionary = b.opts.duplicate()
+	cfg.nails = 3
+	cfg.log = true
+	cfg.catalog = Linked.table_for(b,cards)
+	var result := Linked.Rules.run(b.me,b.foe,cfg)
+	assert(not result.has("error"),str(result.get("error","")))
+	cfg.erase("catalog")
+	cfg.autoplay = false
+	cfg.source = "day8-0 加板材和钉"
+	return {"me":b.me,"foe":b.foe,"log":result.log,"cards":cards,"opts":cfg}

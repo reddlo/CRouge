@@ -208,8 +208,8 @@ func comparison(i: int, r: Rect2) -> void:
 	else:
 		var lines: Array = data.get("lines",[])
 		var previous: Array = other.get("lines",[])
-		for k: int in mini(lines.size(),3):
-			var line: String = Detail.effect(lines[k]) if lines[k] is Dictionary else str(lines[k])
+		for k: int in mini(lines.size(),Copy.MAX_LINES):
+			var line: String = Copy.line(lines,k)
 			var changed: bool = k >= previous.size() or lines[k] != previous[k]
 			rows.append({"text":line,"color":accent if changed else INK,"changed":changed})
 	read_rows(body.grow_individual(-13,-4,-13,-4),rows)
