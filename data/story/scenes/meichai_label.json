@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "把签捎给漏网问问",
+      "text": "把签送给漏网问问",
       "need": [
         {
           "belly_empty": 1

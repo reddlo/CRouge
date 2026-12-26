@@ -10,19 +10,19 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "启事。捎给过堂，让它到处说。——是暂时没数到。"
+      "text": "启事。送给过堂，让它到处说。——是暂时没数到。"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "启事贴出去没有？——没有，在它肚里。——那也算贴了。"
+      "text": "启事贴出去没有？——没有，在它那儿。——那也算贴了。"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "过堂把启事从这头吞进去，从那头吐出来，一个字没少，一路念着走了。"
+      "text": "过堂把启事从这头塞进去，从那头吐出来，一个字没少，一路念着走了。"
     },
     {
       "who": "过堂",
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 10 件（id xunyili）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「空响」：头一次响不落块，改学里侧那件做一遍，出六成力。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

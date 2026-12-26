@@ -1,6 +1,6 @@
 {
   "id": "past_spit_quest",
-  "title": "没捎完的",
+  "title": "没送完的",
   "kind": "once_per_run",
   "group": "past",
   "tags": [

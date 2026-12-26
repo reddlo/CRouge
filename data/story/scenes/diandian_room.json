@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "收下，捎给没拆",
+      "text": "收下，送给没拆",
       "need": [
         {
           "belly_empty": 1
