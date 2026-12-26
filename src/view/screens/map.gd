@@ -22,6 +22,13 @@ func paint() -> void:
 	header()
 	paint_shelf()
 
+func hit(pos: Vector2) -> Dictionary:
+	var direct: Dictionary = super.hit(pos)
+	if not direct.is_empty() or overlay != "" or not held.is_empty() or pos.y < 132 or pos.y >= 397:
+		return direct
+	# 路牌上方画出的居民与摊棚也能选路。明示按钮始终在读条之外。
+	return super.hit(Vector2(pos.x,445))
+
 func path(i: int, place: Dictionary) -> void:
 	var x: float = 45 + i*619
 	var y: float = [378,404,391][i]
@@ -30,7 +37,7 @@ func path(i: int, place: Dictionary) -> void:
 	var selected: bool = i == chosen and primary(id)
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
-	target(id,Rect2(x,132,582,601),action)
+	target(id,Rect2(x,397,582,348),action)
 	var landmark: bool = i == 0 and world.landmark(self,Vector2(x+2,y+16))
 	match str(place.kind):
 		"摊子":
@@ -52,8 +59,8 @@ func path(i: int, place: Dictionary) -> void:
 	slab(ticket,PAPER,-4)
 	slab(Rect2(x+8,444,565,75),LIVE if selected else INK,-1)
 	words(Rect2(x+26,449,528,65),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
-	words(Rect2(x+30,516,521,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
-	words(Rect2(x+30,556,522,137),str(place.line),26,INK,false,0,4)
+	words(Rect2(x+30,528,521,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
+	words(Rect2(x+30,569,522,123),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
 		if not delivery(place,x):
 			words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)

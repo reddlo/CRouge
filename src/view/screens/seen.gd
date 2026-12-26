@@ -73,12 +73,19 @@ func paint() -> void:
 		resident(entries[page])
 	else:
 		old_handle(entries[page])
-	var total: int = ceili(entries.size()/15.0) if tab == 0 else entries.size()
+	var total: int = ceili(entries.size()/10.0) if tab == 0 else entries.size()
 	if page > 0:
 		button("prev",Rect2(472,930,279,96),"前一页")
 	if page+1 < total:
 		button("more",Rect2(1539,930,277,96),"后一页")
 	words(Rect2(835,921,640,103),"%d / %d" % [page+1,total],33,INK,true,1)
+
+func default_reading() -> Dictionary:
+	if overlay == "" and tab == 0:
+		for i: int in range(page*10,mini(page*10+10,entries.size())):
+			if entries[i].get("seen",true):
+				return entries[i]
+	return super.default_reading()
 
 func catalog() -> void:
 	var step: float = 1366.0/maxi(families.size(),1)
@@ -91,13 +98,13 @@ func catalog() -> void:
 		else:
 			words(r,families[i],33,PAPER,true,1)
 		target("family%d" % i,r)
-	for i: int in 3:
-		beam(Rect2(459,201+234*i,1394,20))
-	for i: int in mini(entries.size()-page*15,15):
-		var c: Dictionary = entries[i+page*15]
+	for i: int in 2:
+		beam(Rect2(459,191+222*i,1394,20))
+	for i: int in mini(entries.size()-page*10,10):
+		var c: Dictionary = entries[i+page*10]
 		var seen: bool = c.get("seen",true)
 		var x: float = 471+(i%5)*278
-		var y: float = 224+floori(i/5.0)*234
+		var y: float = 214+floori(i/5.0)*222
 		var r := Rect2(x,y,245,197)
 		draw_line(Vector2(x+123,y-7),Vector2(x+123,y+62),INK,6)
 		item(c,Rect2(x+5,y+14,235,138),not seen)
@@ -122,5 +129,5 @@ func resident(p: Dictionary) -> void:
 
 func old_handle(p: Dictionary) -> void:
 	words(Rect2(477,87,1331,127),p.name,59,INK,true)
-	words(Rect2(480,234,1314,147),p.origin,33,PLUM,false,0,3)
-	row(p.shelf,Rect2(468,448,1359,317))
+	words(Rect2(480,225,1314,142),p.origin,33,PLUM,false,0,3)
+	row(p.shelf,Rect2(468,381,1359,273))

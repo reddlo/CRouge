@@ -124,7 +124,15 @@ func inspect_layout(n: String, page: Screen) -> int:
 			bad += 1
 		ids[z.id] = true
 	if page.get("peek") != null and page.get("peek").visible:
-		labels.append_array(page.get("peek").audit)
+		var note: Variant = page.get("peek")
+		labels.append_array(note.audit)
+		if note.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			print(n," 说明栏接收指针")
+			bad += 1
+		for z: Dictionary in page.zones:
+			if note.panel.intersects(z.rect):
+				print(n," 说明栏挡住 ",z.id," ",note.panel," ",z.rect)
+				bad += 1
 	if page.front.visible:
 		labels.append_array(page.front.audit)
 	if page.plate.visible:
