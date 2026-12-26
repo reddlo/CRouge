@@ -92,7 +92,16 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 		lines.append({"on": s, "do": "", "to": "", "limit": ""})
 	for k in term_hits(lines):
 		terms.append(k)
-	return {"says": says, "lines": lines, "terms": terms}
+	return {"says": says, "lines": lines, "terms": terms, "every": _real_every(c)}
+
+
+## 卡头该写的「每 N 秒」：真正按时触发的那个。接满就做的写物品秒数；只有每 2 秒的写每 2 秒；都没有写空（第四轮试玩）。
+static func _real_every(c: T.Compiled) -> String:
+	if c.mode != T.MODE_HOLD and c.cap > 0 and c.abils.any(func(a): return a.on == "full"):
+		return str(A.cx.get("every", "每 %d 秒" % c.secs))
+	if c.abils.any(func(a): return a.on == "tick2"):
+		return "每 2 秒"
+	return ""
 
 
 static func _falls(c: T.Compiled) -> bool:
@@ -143,6 +152,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 			row["when"] = INNER_ON
 			row["trig"] = INNER_ON
 			rows.append(row)
+	_overlap_note(c, rows)
 	_merge_mod(rows)
 	_merge_same(rows)
 	while _merge_extra(rows):
@@ -158,6 +168,21 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 		var last: String = out.pop_back()
 		out[-1] = str(out[-1]) + last
 	return out
+
+
+## 「相邻的物品放块时」和「右边（左边）的物品放块时」各有一条：右边那件放块两条都做，写明加起来（圆底锅，第四轮试玩）。
+static func _overlap_note(c: T.Compiled, rows: Array) -> void:
+	var has_side := c.abils.any(func(a): return a.on == "side_fall")
+	if not has_side:
+		return
+	var k := 0
+	for ab in c.abils:
+		var a: T.Ability = ab
+		if a.on == "full" and c.mode == T.MODE_HOLD:
+			continue
+		if k < rows.size() and a.on in ["out_fall", "in_fall"]:
+			rows[k]["limits"].append("这件放块时，和「相邻的物品放块时」那条加起来算")
+		k += 1
 
 
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
