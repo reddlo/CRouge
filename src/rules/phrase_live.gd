@@ -195,6 +195,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if bonus:
 				n += u.flat_all + u.flat_next
 			var lv := {"n": T.fdiv(n * mul, 1000000), "resolved": true}
+			if act.has("per") and act.has("k10"):        # 按金币、晚数加的那句照留，写上现在加了多少（统筹 12-27）
+				lv["per_now"] = T.fdiv(_per_now(b, u, act, pct) * mul, 1000000)
 			var why := _why(b, u, pct, bonus)
 			if why != "":
 				lv["why"] = why
@@ -211,6 +213,8 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			return _copied_fall(b, u, who[0], power)
 		"pour", "drain":                               # 快进、倒退几秒要按对象的格数折（几件大小不一写 -1）
 			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
+			if act.has("per") and act.has("k10") and static_per:   # 按金币快进的：主句写现在的秒数，加成那句照留
+				lv = {"n": b.amount(u, act, null, pct), "resolved": true, "per_now": _per_now(b, u, act, pct)}
 			lv["cells"] = _cells(b.items_of(u, act.get("who", "out")))
 			if kind == "drain":
 				lv["from_cells"] = _cells(b.items_of(u, act.get("from", "front")))
@@ -231,8 +235,20 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 	if not act.has("n"):
 		return {}
 	if act.has("per"):
-		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
+		if not static_per:
+			return {}
+		var got := {"n": b.amount(u, act, null, pct), "resolved": true}
+		if act.has("k10"):
+			got["per_now"] = _per_now(b, u, act, pct)
+		return got
 	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s 效果" % _pct_text(pct)}
+
+
+## 按金币、晚数这类现在加了多少（不算加成时的差）。
+static func _per_now(b: Core, u: T.Unit, act: Dictionary, pct: int) -> int:
+	var plain := act.duplicate()
+	plain.erase("per")
+	return b.amount(u, act, null, pct) - b.amount(u, plain, null, pct)
 
 
 ## 几件物品的格数：一样大就是那个数，大小不一是 -1，没有是 0（按 1 格算）。

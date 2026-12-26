@@ -4,7 +4,7 @@
   "witness": 0
  },
  "diaoban": {
-  "hits": 120,
+  "hits": 121,
   "witness": 0
  },
  "fanpuban": {
@@ -20,7 +20,7 @@
   "witness": 1
  },
  "lunban": {
-  "hits": 60,
+  "hits": 61,
   "witness": 0
  },
  "poban": {
@@ -32,11 +32,11 @@
   "witness": 6
  },
  "shuanban": {
-  "hits": 77,
+  "hits": 76,
   "witness": 3
  },
  "tuoban": {
-  "hits": 121,
+  "hits": 123,
   "witness": 0
  },
  "xiehuban": {

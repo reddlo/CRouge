@@ -1,6 +1,6 @@
 {
  "caoban": {
-  "hits": 70,
+  "hits": 69,
   "witness": 0
  },
  "dangban": {
@@ -28,7 +28,7 @@
   "witness": 0
  },
  "pingdiban": {
-  "hits": 168,
+  "hits": 170,
   "witness": 0
  },
  "qingban": {
@@ -36,7 +36,7 @@
   "witness": 0
  },
  "shuaban": {
-  "hits": 167,
+  "hits": 168,
   "witness": 0
  },
  "tuban": {
@@ -48,7 +48,7 @@
   "witness": 5
  },
  "youniban": {
-  "hits": 71,
+  "hits": 72,
   "witness": 0
  },
  "zhuangban": {

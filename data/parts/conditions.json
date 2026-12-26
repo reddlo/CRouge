@@ -11,7 +11,7 @@
 "before_rise":{"cn":"水位上涨以前","short":"水位上涨以前"},
 "ev_opp":{"cn":"是对方的块时","short":"是对方的块时"},
 "ev_own":{"cn":"是我方的块时","short":"是我方的块时"},
-"ev_round":{"cn":"是圆球时","short":"是圆球时"},
+"ev_round":{"cn":"是圆球时","short":"那个块是圆球时"},
 "seg_tip":{"cn":"自己在外侧时","short":"自己在外侧时"},
 "opp_heavier":{"cn":"对方比我方重时","short":"对方比我方重时"},
 "front_stuck":{"cn":"正对面的物品被减速或封住时","short":"正对面的物品被减速或封住时","from":"物品一"},

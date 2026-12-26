@@ -8,7 +8,7 @@
   "witness": 1
  },
  "dunban": {
-  "hits": 200,
+  "hits": 199,
   "witness": 0
  },
  "ganban": {
@@ -32,7 +32,7 @@
   "witness": 0
  },
  "shouban": {
-  "hits": 116,
+  "hits": 117,
   "witness": 0
  },
  "tiaoban": {
@@ -40,7 +40,7 @@
   "witness": 0
  },
  "xiangban": {
-  "hits": 115,
+  "hits": 116,
   "witness": 0
  },
  "youban": {
