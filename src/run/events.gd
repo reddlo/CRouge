@@ -325,24 +325,49 @@ static func drop_unfilled(t: String) -> String:
 
 ## 整数念成汉字（到九千九百九十九）：2006 → 两千零六。
 static func count_words(n: int) -> String:
+	if n < 0:
+		return "负" + count_words(-n)
 	if n < 10:
-		return CN_DIGITS[maxi(0, n)]
+		return CN_DIGITS[n]
 	if n < 20:
 		return "十" + (CN_DIGITS[n % 10] if n % 10 != 0 else "")
-	var units := ["", "十", "百", "千"]
-	var digits: Array = []
+	# 按四位一节：亿、万、（个），任意大的数都写得对（模拟台打到重量过万时撞过越界）
+	var big := ["", "万", "亿", "万亿"]
+	var groups: Array = []
 	var x := n
 	while x > 0:
-		digits.append(x % 10)
-		x /= 10
+		groups.append(x % 10000)
+		x /= 10000
+	var s := ""
+	var need_zero := false
+	for g in range(groups.size() - 1, -1, -1):
+		var v: int = groups[g]
+		if v == 0:
+			need_zero = s != ""
+			continue
+		if s != "" and (need_zero or v < 1000):
+			s += "零"
+		need_zero = false
+		var part := _four(v)
+		if g > 0 and v == 2:
+			part = "两"
+		if s == "" and part.begins_with("一十"):
+			part = part.substr(1)  # 十万，不写一十万
+		s += part + str(big[g] if g < big.size() else "")
+	return s
+
+
+## 0 到 9999 写成汉字：两千零六、三百一十、十二。
+static func _four(n: int) -> String:
+	var units := ["", "十", "百", "千"]
 	var s := ""
 	var zero := false
-	for k in range(digits.size() - 1, -1, -1):
-		var d: int = digits[k]
+	for k in range(3, -1, -1):
+		var d: int = (n / int(pow(10, k))) % 10
 		if d == 0:
-			zero = true
+			zero = s != ""
 			continue
-		if zero and s != "":
+		if zero:
 			s += "零"
 		zero = false
 		s += ("两" if d == 2 and k >= 2 else CN_DIGITS[d]) + units[k]
