@@ -289,7 +289,7 @@ func s10_words() -> void:
 	ok(str(RunWords.fill_line(s, "{x}在{foe}那儿")).begins_with("{x}在"), "契约七 bind 变量原样留着")
 	var past := {"id": "p", "run": 2, "swallowed": {"id": "gundan", "tier": 0}, "lost_night": 5, "lost_to": "撑着", "by_day": {}}
 	var s2 := RunFlow.new_run(72, "plain", 0, {"runs": 3, "past": [past]})
-	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第二局吞下的%s，第五晚输给撑着" % RunData.item("gundan")["name"], "契约七 old.* 从存档那一局填")
+	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第二局吞下的%s，第五晚输给%s" % [RunData.item("gundan")["name"], RunWords.who_show("撑着")], "契约七 old.* 从存档那一局填")
 	s2["day"] = 3
 	var nf := RunFoes.next_foe(s2)
 	ok(str(RunWords.fill_line(s2, "明晚是{next_foe}")) == "明晚是%s" % nf["name"], "契约七 next_foe 和打听到的一样")

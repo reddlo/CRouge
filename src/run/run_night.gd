@@ -34,7 +34,7 @@ static func deliver_list(s: Dictionary) -> Array:
 	for r in s.get("quests", []):
 		if bool(r.get("dead", false)):
 			continue
-		var q := RunQuests.by_id(str(r["id"]))
+		var q := RunQuests.by_id(str(r["id"]), s)
 		if str(RunEvents.recipient(s, q, "")["to"]) == str(t.get("name", "")) and str(t.get("name", "")) != "":
 			out.append({"uid": int(r["uid"]), "quest": str(r["id"]), "name": str(q.get("name", "")), "to": str(t["name"])})
 	return out
@@ -207,7 +207,7 @@ static func _age(s: Dictionary, events: Array) -> void:
 
 
 static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) -> void:
-	var q := RunQuests.by_id(str(r["id"]))
+	var q := RunQuests.by_id(str(r["id"]), s)
 	# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
 	if not bool(r.get("hook", false)):
 		h["quest"] = ""
@@ -257,7 +257,7 @@ static func tomorrow_lines(s: Dictionary) -> Array:
 		out.append("· 晚上会开放一类新物品：谁的忙你帮得多，就开放谁那一类")
 	for r in s["quests"]:
 		if int(r["due"]) == d and not bool(r.get("dead", false)):
-			var q := RunQuests.by_id(str(r["id"]))
+			var q := RunQuests.by_id(str(r["id"]), s)
 			var to := str(q.get("to", ""))
 			if to != "":
 				out.append("· 委托「%s」最后一天，交给%s（在%s）" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])

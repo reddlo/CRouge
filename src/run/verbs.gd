@@ -201,8 +201,10 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 					return ""
 			return "架上没有合适的"
 		"here":
-			var who := str(bind.get(str(v).trim_prefix("$"), "")) if str(v).begins_with("$") else str(v)
-			return "" if who != "" and RunPeople.available(state, who) else "%s这一局没来" % (who if who != "" else "收的人")
+			var key := str(v).trim_prefix("$")
+			# 按存档绑的那位（旧提手的 receiver）：bind 里另记了 名字.who
+			var who := str(bind.get(key + ".who", bind.get(key, ""))) if str(v).begins_with("$") else str(v)
+			return "" if who != "" and RunPeople.available(state, who) else "%s这一局没来" % (RunWords.who_show(who) if who != "" and not who.is_valid_int() else "收的人")
 		"arch_free":
 			return "拱上占着" if state["flags"].has("你.拱.占着") else ""
 		"flag":
@@ -470,13 +472,13 @@ static func hook_slots(state: Dictionary) -> Array:
 static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 	var hh := RunShelf.get_item(state, uid)
 	if hook_slots(state).has(uid) and not empty_bellies(state).has(uid):
-		var q0 := RunQuests.by_n(qn)
+		var q0 := RunQuests.by_n(qn, state)
 		var days0 := int(q0.get("days", 0))
 		state["quests"].append({"id": str(q0.get("id", "")), "n": qn, "uid": uid, "since": int(state["day"]),
 			"due": int(state["day"]) + days0 if days0 > 0 else 0, "hook": true})
 		state["notes"].append("%s挂在%s身上" % [q0.get("name", ""), RunData.item(str(hh["id"]))["name"]])
 		return ""
-	var q := RunQuests.by_n(qn)
+	var q := RunQuests.by_n(qn, state)
 	var err := RunSys.accept(state, uid, str(q.get("id", "")))
 	if err != "":
 		return err
@@ -498,7 +500,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	if h.is_empty() or (str(h.get("quest", "")) == "" and hooked.is_empty()):
 		state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and (qid == "" or str(r["id"]) == qid)))
 		return "东西不在手上了"
-	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]))
+	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]), state)
 	var dents0: Array = h.get("dents", []).duplicate(true)
 	if hooked.is_empty():
 		var err := RunSys.deliver(state, uid, replace)
@@ -508,6 +510,10 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 		if err != "":
 			state["notes"].append("交不出去：%s" % err)
 			return err
+		# 功能系统表里没写强化、强化按存档那一局填的（「没送完的一件」）：交到时照填好的那个给
+		var sysq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(q.get("id", ""))), {})
+		if str(sysq.get("dent", "")) == "" and str(q.get("dent", "")) != "":
+			RunSys.add_dent(state, RunShelf.get_item(state, uid), str(q["dent"]))
 	else:
 		RunSys.add_dent(state, h, str(q.get("dent", "")))
 	h = RunShelf.get_item(state, uid)
