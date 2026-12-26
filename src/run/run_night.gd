@@ -118,7 +118,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var nested: int = s["shelf"].filter(func(h): return h.get("inner") is Dictionary).size()
 	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
-	s["history"].append({"day": day, "foe": now["foe_name"], "winner": w, "lineup": _lineup(s)})
+	s["history"].append({"day": day, "foe": now["foe_name"], "band": str(s["tonight"].get("band", "")), "winner": w, "lineup": _lineup(s)})
 	var keep_notes: Array = s["notes"]
 	s["notes"] = []
 	RunDay.on(s, {"k": "night", "stats": now["sum"].get("day_stats", {"sunk_own": 0, "flips": 0, "sinks": 0})})

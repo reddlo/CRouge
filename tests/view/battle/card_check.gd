@@ -21,6 +21,7 @@ func _run() -> void:
 	_preview()
 	var card := Detail.new()
 	root.add_child(card)
+	_marks(card)
 	for scale_factor: float in [1.0,1.25]:
 		Cut.text_scale = scale_factor
 		for dim: Vector2 in [Vector2(1398,370),Vector2(1448,494),Vector2(1190,493),Vector2(1080,406)]:
@@ -29,6 +30,42 @@ func _run() -> void:
 			await process_frame
 	print("CARD_PASS 五处各自展开，实算预览、原数、三行和四种尺寸两档字号")
 	quit()
+
+func _marks(card: Detail) -> void:
+	var dents: Array = Fixtures.read("res://data/systems/dents.json")
+	var flaws: Array = Fixtures.read("res://data/systems/flaws.json")
+	assert(dents.size()==24 and flaws.size()==14)
+	var art := {}
+	for dent: Dictionary in dents:
+		var tex := Art.mark("dents",dent.id)
+		assert(tex and tex.get_size()==Vector2(192,192) and Art.mark("dents",dent.name)==tex)
+		art[tex] = true
+	for flaw: Dictionary in flaws:
+		var tex := Art.mark("flaws",str(int(flaw.n)))
+		assert(tex and tex.get_size()==Vector2(192,192) and Art.mark("flaws",flaw.name)==tex)
+		art[tex] = true
+	assert(art.size()==38)
+	card.size = Vector2(1398,370)
+	var data := Gallery.SAMPLE.duplicate(true)
+	data.dents = dents.slice(0,3)
+	data.flaw = flaws[0]
+	card.setup(data)
+	var item := card.figure
+	card._hover_at(item.position+item.flaw_rect().get_center())
+	assert(card._explain=="毛病")
+	for i: int in 3:
+		assert(item.dent_rect(i).size.x>=48 and item.dent_texture(i)==Art.mark("dents",dents[i].id))
+		card._hover_at(item.position+item.dent_rect(i).get_center())
+		assert(card._slot==4)
+	for dim: Vector2 in [Vector2(106,166),Vector2(100,248),Vector2(90,158),Vector2(90,79)]:
+		item.size = dim
+		assert(item._fold and item.dent_rect(0)==Rect2() and item.dent_rect(1)==Rect2())
+		assert(item.dent_rect(2).size.x>=minf(48,dim.y*0.4) and item.dent_rect(2).end.x+32<=dim.x)
+		assert(not item.flaw_rect().intersects(item._mouth_rect(1)))
+	for raw: Variant in [null,"3"]:
+		item.setup({"id":"gundan","flaw":raw})
+		assert(item.flaw_rect()==Rect2() and not item.dent_texture(0))
+	print("MARKS_PASS 24 痕、14 病，单格只留最外一道和总数，悬停与卸病复用")
 
 func _water() -> void:
 	var cases := {0:"0 杯",1:"一点水",49:"一点水",99:"一点水",100:"0.1 杯",149:"0.1 杯",
@@ -47,7 +84,7 @@ func _water() -> void:
 	if report.game.state.winner == 1:
 		assert(report.loss_hint == "少了 一点水")
 	for state: String in ["糊","盖","敞"]:
-		var tex := Art.texture("res://assets/art/marks/states/%s.png" % Item.MARKS[state])
+		var tex := Art.mark("states",state)
 		assert(tex and tex.get_size()==Vector2(192,192))
 	print("WATER_PASS ",cases.size()," 杯数边界，战后与卡片，糊盖敞原图")
 

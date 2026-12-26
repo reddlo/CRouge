@@ -5,7 +5,7 @@ const SOURCE := {
 	"end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
-	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
+	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
@@ -22,7 +22,7 @@ const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
-	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight"]
+	"bond","bond-detail","bond-next","dent-pick","dent-pass","quest","quest-more","quest-map","quest-bag","flaw","marks","rack-eight","event-shelf","rack-full"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -50,6 +50,8 @@ static func data(n: String) -> Dictionary:
 		return second(n)
 	if n.begins_with("actual") or n.begins_with("diff-"):
 		return live_data(n)
+	if n == "rack-full":
+		return full_rack()
 	if n == "rack-eight":
 		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
@@ -155,6 +157,8 @@ static func effect(text: String) -> Dictionary:
 	return {"on":"接满","do":text,"to":"正下方那段","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
+	if action["do"] == "merge" and n not in ["diff-merge","diff-twin"]:
+		return {"ok":false,"error":"这两件不能合档"}
 	if n == "diff-good-full":
 		return {"ok":false,"error":"架子和背囊都满了。"}
 	if n == "diff-skip":
@@ -190,6 +194,22 @@ static func leverage(n: String) -> Dictionary:
 	if n == "arms":
 		money.top.arms = [2,2,2]
 	return money
+
+static func full_rack() -> Dictionary:
+	var v: Dictionary = data("trick")
+	v.top.arms = [2,2,2]
+	var ids := ["zhutongdaodouzi","danzhu","chuancuoxie","gundan","louqiqiu","zaopensai","jiumingdaocao","zhugong","qianxiazi"]
+	var names := ["竹筒倒豆子","一把弹珠","穿错的鞋","滚蛋","漏气皮球","澡盆塞子","救命稻草","竹弓","钱匣子"]
+	var cards: Array = []
+	for i: int in names.size():
+		var card: Dictionary = v.body.foe.shelf[1].duplicate(true)
+		card.name = names[i]
+		card.id = ids[i]
+		card.cell = i+1
+		card.cells = 1
+		cards.append(card)
+	v.body.foe.shelf = cards
+	return v
 
 static func eighth() -> Dictionary:
 	var v: Dictionary = data("rack")
@@ -238,16 +258,6 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
-	if n == "rack-eight":
-		return eighth()
-	if n in ["leverage","seam","arms","trick"]:
-		return leverage(n)
-	if n in ["event-aside","event-line"]:
-		var v: Dictionary = data("event-reply")
-		var file := "res://data/story/scenes/day1_filler.json"
-		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
-		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
-		return v
 	if n.begins_with("place-"):
 		view.body.who = meta.names.keys()[i%5]
 	return view
@@ -449,6 +459,8 @@ static func actions(n: String) -> Array:
 
 static func other_actions(n: String) -> Array:
 	match n:
+		"event-shelf":
+			return ["rack"]
 		"bond-detail":
 			return ["bond"]
 		"bond-next":

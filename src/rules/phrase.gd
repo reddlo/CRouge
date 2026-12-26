@@ -179,6 +179,9 @@ static func _trigger_text(ab: T.Ability) -> String:
 	var cn: String = tr.get("card", tr.get("cn", ab.on))
 	if cn.contains("{nth}"):
 		cn = cn.replace("舀满第{nth}格", "每舀满一格") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
+	elif ab.nth > 0:                            # 没有 {nth} 的（每次涨水）：写成「第五次涨水」
+		var nth := "第%s次" % CN_ORD[mini(ab.nth, 10)]
+		cn = nth + cn.substr(2) if cn.begins_with("每次") else nth + cn
 	return cn
 
 
@@ -220,7 +223,7 @@ static func _act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	if has_per:
 		var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": act["per"] + " +{k}", "p": act["per"] + " {p}%"})
 		if act.has("k10"):
-			var k10 := int(act["k10"])
+			var k10 := int(live.get("k10", act["k10"]))
 			var div: int = {"cup": 1000, "sec": 10, "call": 10}.get(unit, 1)
 			var k_text := str(k10 / 10) if k10 >= 100 and div == 1 else _frac(k10, 10 * div)
 			tail = "，" + str(per["k"]).replace("{k}", k_text)

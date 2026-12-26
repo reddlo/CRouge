@@ -49,7 +49,6 @@ func reset_page() -> void:
 			break
 
 func paint() -> void:
-	paper(PAPER.lerp(INK,0.082))
 	header()
 	words(Rect2(25,108,129,72),"摊子",43,INK,true)
 	standing(body.who,202,230,139,mood(body))
@@ -66,13 +65,18 @@ func paint() -> void:
 		money_hint(Rect2(1237,697,638,57))
 	paint_shelf()
 
-func buy_reason(g: Dictionary) -> String:
-	if g.get("why","") != "":
-		return g.why
+func buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
 		return "卖了"
 	if g.get("lock",false):
 		return "锁着"
+	# 同时缺钱、缺空位时，价签、悬停和提交都采用流程层选出的原因。
+	if can("buy") and (not rack.has_room(g.card) or g.price > spendable() or not g.get("ok",true)):
+		var preview: Dictionary = changes.request({"do":"buy","i":index})
+		if not preview.is_empty():
+			return "" if preview.ok else str(preview.error)
+	if g.get("why","") != "":
+		return g.why
 	if not can("buy") or not g.get("ok",true):
 		return "不能买"
 	if g.price > spendable():
@@ -83,7 +87,7 @@ func buy_reason(g: Dictionary) -> String:
 
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
-	var reason: String = buy_reason(g)
+	var reason: String = buy_reason(g,i)
 	if selected == i:
 		slab(r,GREEN,-4)
 	var center: float = r.get_center().x
@@ -96,7 +100,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
 	var price: String = "%d 块" % g.price
 	if reason != "":
-		price += " · "+reason
+		price += " · "+(reason if reason.length() <= 4 else "买不了")
 		draw_rect(Rect2(r.position,Vector2(r.size.x,142)),Color(INK,0.2))
 	var tag := Rect2(center-r.size.x*0.46,r.position.y+147,r.size.x*0.92,52)
 	slab(tag,INK if reason == "" else PLUM,-1)
@@ -108,7 +112,7 @@ func actions() -> void:
 	var buyable: bool = false
 	if not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
-		var reason: String = buy_reason(g)
+		var reason: String = buy_reason(g,selected)
 		buyable = reason == ""
 		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
 	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"

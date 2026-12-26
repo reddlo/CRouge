@@ -203,6 +203,8 @@ func _resume(which: String) -> bool:
 		var replay: Object = current.get("replay")
 		if replay != null and replay.get("options") is Dictionary:
 			(replay.get("options") as Dictionary).merge(view.get("settings", {}), true)
+		if current.has_method("set_auto_fast"):
+			current.call("set_auto_fast", bool(view.get("settings", {}).get("auto_fast", true)))
 		current.call("seek_seconds", float(current.get("clock")))
 		var duration := float(replay.get("score").get("duration")) if replay != null else 0.0
 		if _base_was_playing and float(current.get("clock")) < duration:

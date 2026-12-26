@@ -49,8 +49,32 @@ func _run() -> void:
 		print(file," 层 ",view.section.slices.size()," 转折 ",view.analysis.turns.size())
 	assert(cases == 14)
 	_wood(view)
+	_grouped(view)
 	print("AFTER_PASS ",cases," 次跳转 ",looked)
 	quit()
+
+func _grouped(view: View) -> void:
+	# 固定首轮 day1-0 26.2 秒「粘→滚」的压差和顺序，避免重出样本后行号失效。
+	var b := Fixtures.extra()
+	b.log.resize(2)
+	Fixtures._add(b.log,10,"落","0:8","0/1/方",45,{},45)
+	Fixtures._add(b.log,24,"落","1:3","1/2/圆",31,{},-17)
+	Fixtures._add(b.log,262,"粘","板","1/1/圆",93,{},-17)
+	Fixtures._add(b.log,262,"移","板","1/2/圆",31,{"how":"滚","to":"1/1/圆"},14)
+	Fixtures._add(b.log,271,"完","板","",0,{"why":"雨停"})
+	var group := {"t":262,"who":"板","k":"粘","from":-17,"to":14}
+	b.result.turns = [group]
+	assert(view.setup(b.me,b.foe,b.log,Fixtures.items(),b.result,b.opts))
+	var turn: Dictionary = view.analysis.turns.front()
+	assert(turn.i == 4 and turn.get("main_i")==5 and "圆块滚到近段" in turn.word,
+		"从组首重放，标题说清改动压力的动作，实际是 "+str(turn))
+	view._press(view.curve.card_box(0).get_center())
+	assert(is_equal_approx(view.preview.clock,view.preview.replay.score.starts[4]))
+	view._close_preview()
+	group.who = "旧名称"
+	group.ref = "板"
+	assert(view.analysis.Moments.choose(view.analysis.game,[group]) == [turn])
+	print("GROUP_PASS 粘后滚动取压力改变的那一行")
 
 func _wood(view: View) -> void:
 	var b := Linked.planks(true)

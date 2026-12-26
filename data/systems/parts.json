@@ -6,7 +6,7 @@
 {"id":"k05","name":"赶早","slot":"mouth","mouth":{"on":"full","if":"before_rise"},"price":3,"text":"头八秒里接满才出力；每次出 {pct}。开场有水的东西装不上。"},
 {"id":"k06","name":"赶晚","slot":"mouth","mouth":{"on":"full","if":"water_half"},"price":3,"text":"水涨过一半以后接满才出力；每次出 {pct}。"},
 {"id":"k07","name":"馋虫","slot":"mouth","mouth":{"on":"full","if":"opp_heavier"},"price":3,"text":"接满时，我比对面轻才出力；每次出 {pct}。"},
-{"id":"k08","name":"攒三回","slot":"mouth","mouth":{"on":"full","mod":[3,3]},"price":2,"text":"接满三回，第三回才出力；那一回出 {pct}。"},
+{"id":"k08","name":"攒三回","slot":"mouth","mouth":{"on":"full","mod":[3,0]},"price":2,"text":"接满三回，第三回才出力；那一回出 {pct}。"},
 {"id":"k09","name":"里应","slot":"mouth","mouth":{"on":"in_fall"},"price":3,"text":"不用接满：里侧那件一落块，它就动一次，出 {pct}。"},
 {"id":"k10","name":"外合","slot":"mouth","mouth":{"on":"out_fall"},"price":3,"text":"不用接满：外侧那件一落块，它就动一次，出 {pct}。"},
 {"id":"k11","name":"顶嘴","slot":"mouth","mouth":{"on":"front_fall"},"price":3,"text":"不用接满：正对面那件一落块，它就回一下，出 {pct}。"},
@@ -44,7 +44,7 @@
 {"id":"d21","name":"塞子","slot":"bottom","do":[{"a":"lid","who":"front","share":100}],"price":4,"text":"盖住正对面那件，盖着时它不接雨也不响。"},
 {"id":"d22","name":"挑担","slot":"bottom","do":[{"a":"arm_up","seg":"here","ticks":60,"share":70},{"a":"fall","shape":"方","share":50}],"price":3,"text":"六秒里，正下方那段按再远一段算；然后落方。"},
 {"id":"c01","name":"夹层","slot":"lining","fx":{"share_pct":45,"add_act":[{"a":"$main","pct":100}]},"price":3,"text":"主效果做两遍，每遍四成半力；两遍都算落块。"},
-{"id":"c02","name":"三回头","slot":"lining","fx":{"share_pct":70,"add_abil":[{"on":"full","mod":[3,3],"do":[{"a":"$main","pct":100}]}]},"price":2,"text":"平时少三成力；每第三次响，多做一遍。"},
+{"id":"c02","name":"三回头","slot":"lining","fx":{"share_pct":70,"add_abil":[{"on":"full","mod":[3,0],"do":[{"a":"$main","pct":100}]}]},"price":2,"text":"平时少三成力；每第三次响，多做一遍。"},
 {"id":"c03","name":"翻面","slot":"lining","fx":{"swap_shares":true},"price":2,"text":"主效果头两个动作的力对调。"},
 {"id":"c04","name":"花布头","slot":"lining","fx":{"tags":"招"},"price":2,"text":"对面要糊、盖、抽谁，都先冲着它来。"},
 {"id":"c05","name":"旧棉袄","slot":"lining","fx":{"tags":"容"},"price":3,"text":"肚里套的那件更出力：五成变七成半。"},
@@ -64,5 +64,5 @@
 {"id":"c19","name":"一激灵","slot":"lining","fx":{"add_abil":[{"on":"start","do":[{"a":"open","who":"self","v":30}]}]},"price":3,"text":"开场敞开一阵，接雨快一倍；越大的东西敞得越短。"},
 {"id":"c20","name":"厚被子","slot":"lining","fx":{"add_abil":[{"on":"start","do":[{"a":"lid","who":"self","v":20}]}],"set":{"pct":25}},"price":2,"text":"开场盖着睡两秒；块重两成半。"},
 {"id":"c21","name":"有样学样","slot":"lining","fx":{"share_pct":75,"add_act":[{"a":"copy","who":"out","v":40}]},"price":4,"text":"每响一次，学外侧那件做一遍，至多四成力；自己的块少两成半。"},
-{"id":"c22","name":"渗水布","slot":"lining","fx":{"share_pct":90,"add_act":[{"a":"pour","who":"in","use":"own"}]},"price":2,"text":"每响一次，把肚里剩的水全漏给里侧那件；自己少一成。"}
+{"id":"c22","name":"渗水布","slot":"lining","fx":{"share_pct":85,"add_act":[{"a":"pour","who":"in","share":15}]},"price":2,"text":"每响一次，分一成半的力往里侧那件漏一口水。"}
 ]

@@ -17,8 +17,8 @@ var tilt: float
 
 func reset_page() -> void:
 	changes.reset(view,preview_action)
-	rack.setup(view)
-	if view.phase in ["event","map","rack","wild"]:
+	rack.setup(view,changes)
+	if view.phase in ["event","map","rack","wild","pick","plank","shop"]:
 		world.setup(view,motion)
 		if world.progress < 1:
 			set_process(true)
@@ -82,7 +82,10 @@ func money_hint(r: Rect2) -> void:
 	slab(r,INK,-3)
 	words(r.grow(-4),line,26,PAPER,false,1)
 
-func header() -> void:
+func full_panel() -> bool:
+	return overlay in ["shelf","swap","unflaw","scrap","service","nest","merge","replace"]
+
+func header(desk: bool = true) -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
 	words(Rect2(36,5,190,75),"第 %d 天" % top.day,40,PAPER,true)
 	var step: String = "傍晚前" if view.phase == "rack" else "第 %d / %d 步" % [top.step,top.steps]
@@ -96,9 +99,15 @@ func header() -> void:
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
 	var r := Rect2(1063,9,673 if quests.is_empty() else 452,76)
+	if desk and (view.phase != "map" or not held.is_empty()):
+		var start: float = 1409 if quests.is_empty() else 1248
+		if who.length() > 7:
+			start = minf(start,1195)
+		world.desk(self,Rect2(1039,0,start-1054,92))
+		r = Rect2(start,9,r.end.x-start,76)
 	quest_tab(Rect2(1535,12,203,69))
 	slab(r,PAPER,-3)
-	words(r.grow(-4),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
+	words(r.grow(-2),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1,2)
 	target("tonight",r)
 	button("pause",Rect2(1763,12,131,69),"暂停",{"do":"pause"},false,"",27)
 
@@ -117,6 +126,21 @@ func life(at: Vector2, lost: bool) -> void:
 
 func paint_shelf() -> void:
 	rack.paint(self,can("sell"))
+
+func organize() -> void:
+	header()
+	words(Rect2(59,112,830,110),"整理架子",57,INK,true)
+	money_hint(Rect2(1206,128,650,75))
+	var card: Dictionary = held.get("card",zone(focus_id).get("card",{}))
+	if card.is_empty() and not rack.owners.is_empty():
+		card = rack.owners[0]
+	if not card.is_empty():
+		detail(card,Rect2(41,316,1398,370))
+		var tip: String = "亮起来的地方\n能挂这件" if not held.is_empty() else "拿起一件\n再点挂的位置"
+		words(Rect2(1485,310,357,218),tip,34,PLUM,false,1,2)
+	else:
+		words(Rect2(215,266,1490,117),"架子还是空的。",43,PLUM,false,1)
+	paint_shelf()
 
 func key(code: Key) -> bool:
 	if code == KEY_TAB:
@@ -189,7 +213,7 @@ func drop(z: Dictionary) -> void:
 		show_error("放到亮着的位置")
 
 func compare(card: Dictionary, other: Dictionary) -> void:
-	var merge: bool = rack.twin(card,other) and can("merge")
+	var merge: bool = can("merge") and rack.twin(card,other)
 	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
 		if can("move") and int(other.cell) > 0:
 			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
@@ -197,7 +221,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
-	marks = chosen_dents(card,other)
+	marks = rack.merge_action(card,other).dents
 	open_panel("merge" if merge else "nest")
 
 func paint_overlay() -> void:
@@ -245,8 +269,22 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
 		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
-		item(c,rect.grow(-8),false,area.position.y+17)
+		var art: Rect2 = rect
+		if prefix == "foe" and view.phase != "seen":
+			art = named_item(c,rect)
+		item(c,art.grow(-6),false,area.position.y+17)
 		target(prefix+str(i),rect,{},"",c)
+
+func named_item(card: Dictionary, rect: Rect2) -> Rect2:
+	var label: String = card.name
+	var two: bool = width(_cut,label,30 if large else 24) > rect.size.x-16
+	var h: float = (76 if large else 61) if two else (45 if large else 41)
+	if two:
+		var split: int = ceili(label.length()*0.5)
+		label = label.left(split)+"\n"+label.substr(split)
+	var box := Rect2(rect.position.x+8,rect.end.y-h,rect.size.x-16,h)
+	words(box,label,27,INK,true,1,2 if two else 1)
+	return Rect2(rect.position,Vector2(rect.size.x,rect.size.y-h))
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	var id: String = z.get("id","")
@@ -266,25 +304,18 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if not id.begins_with("own"):
 		return {}
 	var other: Dictionary = z.card
-	if rack.twin(card,other) and can("merge"):
-		return {"do":"merge","a":int(card.uid),"b":int(other.uid),"dents":chosen_dents(card,other)}
+	if can("merge") and rack.twin(card,other):
+		return rack.merge_action(card,other)
 	if can("nest") and other.get("belly",{}).get("kind","空") == "空":
 		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 	if can("move") and int(other.cell) > 0:
 		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}
 	return {}
 
-func chosen_dents(a: Dictionary, b: Dictionary) -> Array:
-	var kept: Array = []
-	for d: Dictionary in a.get("dents",[])+b.get("dents",[]):
-		if kept.size() < 3 and not kept.has(d.id):
-			kept.append(d.id)
-	return kept
-
 func hover_changes(z: Dictionary) -> void:
 	if peek != null:
 		peek.hide()
-	if overlay != "" or not changes.query.is_valid() or z.is_empty() or common.slot >= 0:
+	if overlay not in ["","shelf"] or not changes.query.is_valid() or z.is_empty() or common.slot >= 0:
 		return
 	var card: Dictionary = held.get("card",z.card)
 	var action: Dictionary = hover_action(z,card)
@@ -320,6 +351,8 @@ func compare_panel() -> void:
 	var action: Dictionary = pair_action()
 	var verb: String = "合起来" if merging else "套进去"
 	var label: String = "%s 和 %s 合一档？" % [pair[0].name,pair[1].name] if merging else "把%s套进%s？" % [pair[0].name,pair[1].name]
+	if merging and pair[0].id != pair[1].id:
+		label = "把%s合给%s，留下%s？" % [pair[1].name,pair[0].name,pair[0].name]
 	words(Rect2(113,73,1675,96),label,49,INK,true,1)
 	var answer: Dictionary = changes.request(action)
 	var host: Dictionary = pair[0] if merging else pair[1]
@@ -415,7 +448,7 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
-	elif message == "" and not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
+	elif overlay != "shelf" and message == "" and not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
 		var x: float = clampf(z.rect.get_center().x-724,12,460)
 		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y
 		detail(z.card,Rect2(x,clampf(y,5,580),1448,494))
