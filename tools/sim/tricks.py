@@ -265,7 +265,7 @@ def record(lab, day, k, who, fam, band, genes, gain, win, habit_win, panel, pts_
 
 
 def trick_text(genes, tricky, catalog):
-    """战前那句话：带招的件，至多两件，同名的只说一次。"""
+    """战前那句话：带招的件会干什么，至多两件，同名的只说一次。"""
     seen, parts = set(), []
     for j in tricky:
         i, t = genes[j]
@@ -273,8 +273,8 @@ def trick_text(genes, tricky, catalog):
             continue
         seen.add(i)
         it = catalog.items[i]
-        parts.append(f"{it['name']}会{attack_of(i, t, catalog)[0][1]}：{it['text']}")
-    return "；".join(parts)
+        parts.append(f"{it['name']}会{attack_of(i, t, catalog)[0][1]}")
+    return "，".join(parts)          # 剧情线的闸：28 字以内，不许数字和冒号（tools/story/check_foes.py）
 
 
 def pick_anchors(rng, own, armed, used, mode, catalog):
