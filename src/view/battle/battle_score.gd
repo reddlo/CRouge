@@ -209,6 +209,8 @@ func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
+		if kind == "崩" and int(events[i].n) == 0:
+			span = lerpf(0.7,1.1,maxf(strength,0))   # 最后一根：停够看清板子翻过来
 		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:
 			span = lerpf(0.21,0.54,maxf(strength,0))
 		# 极密连锁时，只收紧动作间的空隙及收尾。保留每次响、下落和板子的完整回弹。

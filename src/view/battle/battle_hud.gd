@@ -121,11 +121,8 @@ static func standing(f: Frame) -> String:
 	var side := Cut.who(0 if delta > 0 else 1)
 	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
-		# 15：说得清的话——还有几根钉子、我方要比对方重多少才撬得开下一根（规则第 15 节：差 × 4 ≥ 线 × 第几根）。
-		var total := int(f.game.options.get("nails",int(f.state.nails)))
-		var popped := total-int(f.state.nails)
-		var need := ceili(float(int(f.state.line))*(popped+1)/4.0)
-		return "还有 %d 根钉子，我方总重比对方多 %d 才能撬开一根" % [int(f.state.nails),need]
+		# 第八晚（17 第一节，玩家最喜欢的一场）：钉子没崩光，板子不动、桶不装水。
+		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s快要离开水面" % [side,Cut.who(wet)]
 	if wet >= 0 and absi(delta)<line:
@@ -289,7 +286,7 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 			if not level:
 				return "%s 让%s的桶洒光了" % [src,Cut.who(side)]
 			return "%s 让%s的桶%s %s" % [src,Cut.who(side),"只剩" if e.k == "断" else "装到",amount]
-		"崩": return "一根钉子被撬开，还剩 %d 根" % int(e.n) if e.n else "钉子全撬开了，板子能动了"
+		"崩": return "崩了一根钉子，还剩 %d 根" % int(e.n) if e.n else "钉子崩光了，板子动了！"
 		"没成","到头": return "%s  %s" % [src,str(e.x.why)]
 		_: return "先装满 3 桶水的一方获胜"
 
