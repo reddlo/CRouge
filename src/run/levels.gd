@@ -29,7 +29,7 @@ static func _from_file(id: String) -> int:
 	if not d is Dictionary:
 		return -1
 	var table: Dictionary = d
-	for k in ["items", "levels"]:
+	for k in ["items", "levels", "level"]:
 		if d.get(k) is Dictionary:
 			table = d[k]
 	if not table.has(id):
