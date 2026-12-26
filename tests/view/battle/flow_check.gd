@@ -2,6 +2,7 @@ extends SceneTree
 ## 从一局的真实入口走到压板，按外壳的办法取得日志和战报，两个页面都走 setup。
 const Page := preload("res://src/view/battle/battle_view.gd")
 const After := preload("res://src/view/battle/after_view.gd")
+const ShellStage := preload("res://src/shell/stage.gd")
 const Turns := preload("res://src/view/battle/after_turns.gd")
 
 func _initialize() -> void:
@@ -21,6 +22,8 @@ func _run() -> void:
 		assert(not run.has("error") and not run.log.is_empty())
 		var step := RunFlow.act(state,{"do":"next"})
 		assert(step.ok and step.state.phase == "result")
+		if seed==1:
+			await _stage(battle,RunFlow.view(step.state))
 		var result: Dictionary = RunFlow.view(step.state).body.duplicate(true)
 		result.merge(run,false)
 		result.erase("log")
@@ -32,6 +35,62 @@ func _run() -> void:
 		_after(b,run,result)
 	print("FLOW_PASS RunFlow.act 真局、战斗与战后转折")
 	quit()
+
+func _stage(battle: Dictionary, result: Dictionary) -> void:
+	var stage := ShellStage.new()
+	stage.catalog = RunData.items()
+	root.add_child(stage)
+	var actions: Array[String] = []
+	stage.acted.connect(func(action: Dictionary) -> void: actions.append(action.do))
+	stage.show_view(battle)
+	for frame: int in 240:
+		if stage.battle_ready():
+			break
+		await process_frame
+	assert(stage.battle_ready())
+	var page := stage.page() as Page
+	assert(page and page.ready_to_play)
+	_match_cards(page.replay.cards,battle.body)
+	assert(page.replay.options.calls_need==stage._battle.run.calls_need)
+	_assert_pause(stage,page,battle,actions)
+	page.set_speed(2)
+	page.seek_seconds(page.replay.score.hits[-1]-0.01)
+	page._process(0.01)
+	page._process(1.1)
+	stage.show_view({"phase":"pause","body":{"overlay":true}})
+	page._process(4.0)
+	assert(actions.is_empty() and not page.playing)
+	var resumed := battle.duplicate(true)
+	resumed.settings = {"auto_fast":false}
+	stage.show_view(resumed)
+	assert(stage.page()==page and page.speed==2 and not page.replay.options.auto_fast)
+	page._process(0.89)
+	assert(actions.is_empty())
+	page._process(0.12)
+	assert(actions==["next"])
+	stage.show_view(result)
+	var after := stage.page() as After
+	_match_cards(after.analysis.game.cards,result.body)
+	assert(after.analysis.turns.size()==result.body.turns.size() and not after.analysis.turns.is_empty())
+	after._back()
+	assert(actions==["next","pause"])
+	stage.show_view({"phase":"pause","body":{"overlay":true}})
+	stage.show_view(result)
+	assert(stage.page()==after and actions==["next","pause"])
+	stage.free()
+	print("STAGE_PASS 真局异步算战、暂停余时、继续一次、战后打开暂停单")
+
+func _assert_pause(stage: ShellStage, page: Page, battle: Dictionary, actions: Array[String]) -> void:
+	var t := page.clock
+	page._ask_pause()
+	assert(actions==["pause"])
+	page._process(4.0)
+	assert(is_equal_approx(page.clock,t))
+	stage.show_view({"phase":"pause","body":{"overlay":true}})
+	assert(not page.playing)
+	stage.show_view(battle)
+	assert(page.playing and is_equal_approx(page.clock,t))
+	actions.clear()
 
 func _both_sides() -> void:
 	var me := {"cells":9,"items":[]}

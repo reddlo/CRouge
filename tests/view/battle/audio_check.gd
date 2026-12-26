@@ -33,6 +33,9 @@ class Recorder extends Node:
 	func battle_event(e: Dictionary) -> void:
 		heard.append(int(e.i))
 
+	func set_music(_key: String) -> void:
+		pass
+
 	func set_battle_paused(value: bool) -> void:
 		paused = value
 
@@ -53,6 +56,7 @@ func _expect(ok: bool, why: String) -> void:
 func _run() -> void:
 	var b := Fixtures.battle("day3-1")
 	_steps(b)
+	_gap(Fixtures.battle("day3-0"))
 	var page := After.new()
 	root.add_child(page)
 	assert(page.setup(b.me,b.foe,b.log,Fixtures.items(),b.result,b.opts))
@@ -79,6 +83,29 @@ func _steps(b: Dictionary) -> void:
 			hit += 1
 	print("逐步 ",hit,"/24 条，重置 ",rec.seeks.size()," 次")
 	_expect(hit==24 and rec.seeks.is_empty() and rec.begins==1 and rec.paused,"声 1 逐步被误判为跳转")
+	sound._end_battle()
+	sound.free()
+	rec.free()
+	view.free()
+
+func _gap(b: Dictionary) -> void:
+	var view := Page.new()
+	root.add_child(view)
+	assert(view.setup(b.me,b.foe,b.log,Fixtures.items(),b.opts))
+	var sound := Sound.new()
+	var rec := Recorder.new()
+	sound.audio = rec
+	sound.attach_battle(view,b.opts,b.log,3,"night")
+	var fast_frames := 0
+	view.set_process(false)
+	while view.playing:
+		if view.effective_speed>view.speed:
+			fast_frames += 1
+		view._process(1.0/60.0)
+		sound._watch_battle()
+	_expect(fast_frames>0 and rec.seeks.is_empty(),"空档三倍被当成跳转")
+	_expect(rec.heard==range(b.log.size()),"空档跨帧丢失或重复声音事件")
+	print("空档快进 ",fast_frames," 帧，声音事件 ",rec.heard.size()," 条，重置 ",rec.seeks.size()," 次")
 	sound._end_battle()
 	sound.free()
 	rec.free()

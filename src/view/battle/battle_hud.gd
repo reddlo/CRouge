@@ -17,7 +17,7 @@ static func button_at(p: Vector2) -> int:
 			return i
 	return -1
 
-static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int, top: float) -> void:
+static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int, top: float, fast: bool = false, waiting: bool = false) -> void:
 	var done := f.sec >= f.score.duration
 	if top>0:
 		c.draw_rect(Rect2(0,-top-2,340,top+2),Cut.FOE)
@@ -38,9 +38,15 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	if int(f.state.nails) > 0:
 		var text := "还钉着 %d 根" % int(f.state.nails)
 		Cut.text(c,text,Rect2(324,787,275,54),Cut.px(29),Cut.INK,true)
-	_controls(c,f,playing,speed,hovered,done)
+	_controls(c,f,playing,speed,hovered,done,fast,waiting)
 
-static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool) -> void:
+static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered: int, done: bool, fast: bool, waiting: bool) -> void:
+	if waiting:
+		Cut.slab(c,Rect2(496,975,928,57),Cut.ORANGE)
+		Cut.text(c,"两秒后看战后　点一下立刻看",Rect2(496,975,928,57),Cut.px(29),Cut.INK,true)
+		return
+	if fast:
+		Cut.text(c,"空档 ×3",Rect2(322,1033,164,41),Cut.px(24),Cut.INK,true)
 	var accent := done or (not playing and f.focus.is_empty() and f.kind not in ["响","落","应","声","抢"])
 	for i: int in BUTTONS.size():
 		var area := button(i)

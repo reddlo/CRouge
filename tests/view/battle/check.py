@@ -22,6 +22,8 @@ CASES = {
     "after": ["GROUP_PASS", "AFTER_PASS 14 次跳转 "],
     "state": ["STATE_PASS"],
     "audio": ["AUDIO_PASS"],
+    "clock": ["CLOCK_PASS"],
+    "terms": ["TERMS_PASS"],
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
     "impact": ["IMPACT_PASS 14", "TRACE_PASS"],
     "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
@@ -54,12 +56,12 @@ def real_round(sandbox):
     shutil.copy2(ROOT / "project.godot", project)
     shutil.copytree(ROOT / "src", project / "src")
     launch(project, sandbox, "--editor", "--import")
-    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks"):
+    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks", "assets/art/blocks"):
         shutil.copytree(ROOT / folder, project / folder)
     script = project / "tests/view/battle/flow_check.gd"
     script.parent.mkdir(parents=True)
     shutil.copy2(HERE / script.name, script)
-    check("flow", ["FLOW_PASS", "RETIRE_PASS", "HAND_PASS"], sandbox, project)
+    check("flow", ["FLOW_PASS", "RETIRE_PASS", "HAND_PASS", "STAGE_PASS"], sandbox, project)
 
 
 def main():
