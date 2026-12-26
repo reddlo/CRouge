@@ -161,13 +161,9 @@ func _step(v: Dictionary) -> void:
 	var phase := str(v.get("phase", ""))
 	var page: Control = m.stage.page()
 	match phase:
-		"battle":
+		"battle", "result":
+			# 战后分析页撤掉了：结果那一步（接着打的存档会停在这儿）也是战斗画面的收场，点「继续」
 			await _battle(page)
-		"result":
-			if "LEAVE" in page:
-				await _click_at(page, (page.get("LEAVE") as Rect2).get_center() + page.get("_origin"))
-			else:
-				await _placeholder(page, v)
 		_:
 			if page.has_method("trigger"):
 				await _screen(page, v)

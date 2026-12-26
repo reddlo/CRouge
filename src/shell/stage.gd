@@ -47,7 +47,7 @@ func show_view(data: Dictionary) -> void:
 	view = data
 	var was := phase
 	phase = str(data.get("phase", ""))
-	var page := _page(phase)
+	var page := _page("battle" if phase == "result" else phase)  # 战后分析页撤掉：结果那一步还用战斗画面
 	var overlay := phase in OVERLAYS
 	if not overlay:
 		_back_from_overlay = was in OVERLAYS
@@ -121,14 +121,6 @@ func _make(name: String) -> Control:
 				b.continue_requested.connect(func() -> void: acted.emit({"do": "next"}))
 				b.pause_requested.connect(func() -> void: acted.emit({"do": "pause"}))
 				return b
-		"result":
-			if _usable(AFTER):
-				var a: Control = load(AFTER).new()
-				a.retry_requested.connect(func() -> void: acted.emit({"do": "retry"}))
-				a.leave_requested.connect(func() -> void: acted.emit({"do": "next"}))
-				if a.has_signal("pause_requested"):
-					a.connect("pause_requested", func() -> void: acted.emit({"do": "pause"}))
-				return a
 		_:
 			var path := SCREENS % name
 			if ResourceLoader.exists(path):
@@ -185,17 +177,25 @@ func _show_battle(data: Dictionary) -> void:
 		_setup_battle()
 
 
+## 结果那一步（主人 12-26：战后分析页撤掉、「改一处再压一次」拿掉）：停在这一场战斗的收场，
+## 胜负、拿到什么由战斗画面自己写（有 show_outcome 就把结果交给它），点「继续」往下走。
+## 接着打的存档停在这一步时，当场把这一场装好再跳到收场。
 func _show_after(data: Dictionary) -> void:
 	if current is Placeholder:
 		current.call("show_view", data)
 		return
 	var src: Dictionary = data.get("shell", {}).get("battle", {})
-	if _battle.is_empty() and not src.is_empty():
+	if not src.is_empty():
 		_need_log(src.get("me", {}), src.get("foe", {}), src.get("opts", {}))
-	if _resume("result"):
+	if not _battle.has("run"):
 		return
-	if _battle.has("run"):
-		_setup_after()
+	if int(_shown_key.get("battle", -1)) != int(_battle.key):
+		_setup_battle()
+	if current.has_method("seek_seconds") and bool(current.get("ready_to_play")):
+		current.call("pause")
+		current.call("seek_seconds", float(current.get("replay").get("score").get("duration")))
+	if current.has_method("show_outcome"):
+		current.call("show_outcome", data.get("body", {}))
 
 
 ## 从暂停、设置、见过的退回来，而且这张页装的正是这一场：不重装，停在原来那一刻、原来的倍速，
@@ -227,7 +227,7 @@ func _on_done(tag: String, result: Variant) -> void:
 	if phase == "battle":
 		_setup_battle()
 	elif phase == "result":
-		_setup_after()
+		_show_after(view)
 
 
 ## 给战斗、战后两页的选项：骨架给的双方实战卡片原名转过去（me_cards 另给一份 shelf_cards），
@@ -253,17 +253,6 @@ func _setup_battle() -> void:
 		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
 	else:
 		_fallback("战斗画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
-
-
-func _setup_after() -> void:
-	var log: Array = _battle.run.get("log", [])
-	var result: Dictionary = view.get("body", {}).duplicate(true)
-	result.merge(_battle.run, false)
-	result.erase("log")
-	if current.call("setup", _battle.me, _battle.foe, log, catalog, result, _replay_opts()):
-		_shown_key["result"] = int(_battle.key)
-	else:
-		_fallback("战后画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
 
 
 ## 正式画面放不了这一场时（比如对面有规则层还不认的物品），换成占位面板，这一局照样能往下走。

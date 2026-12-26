@@ -260,6 +260,12 @@ func _on_done(tag: String, r: Variant) -> void:
 		_settle_run()
 	else:
 		store.save_run(state)
+	if was == "battle" and str(state.get("phase", "")) == "result":
+		# 战后分析页撤掉（主人 12-26）：胜负在战斗画面上写，点「继续」直接走过结果那一步，不再停一下
+		var after: Dictionary = state
+		_pending = {"do": "next"}
+		worker.start("act", func() -> Dictionary: return RunFlow.act(after, {"do": "next"}))
+		return
 	refresh()
 
 
