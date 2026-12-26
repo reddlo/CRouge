@@ -1,22 +1,19 @@
-"""从平常态提手抽出墨版。小号仅重排原扣耳，左扣闭合、右扣开口。"""
+"""提手八档成图、混排和任务栏明暗两底的原大检查。"""
 
 from functools import lru_cache
+from io import BytesIO
 from random import Random
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
-from plates import K, OUT, P, STYLE, arch, box, press, scaled, xml
+from plates import B, K, OUT, P, STYLE, U, V
 from audit import SRC, expect, master, pair
 from shelf import PROOF, WIDTH, display
+from badge import mark
+from windows_ico import assemble, frames
 
-SIZES = (1024, 512, 256, 128, 64, 32, 16)
-# 拱宽占比、拱心纵坐标、闭扣倍率和横移、开扣倍率与横纵移。位置是母版 1024 坐标。
-OPTICS = {
-    64: (0.858, 460, 1.035, 0, 1.054, -3, 5),
-    32: (0.868, 462, 1.116, 6, 1.15, -8, 12),
-    16: (0.857, 467, 1.35, 10, 1.34, -13, 32),
-}
+SIZES = (1024, 512, 256, 128, 64, 48, 32, 16)
 OTHERS = ("items/bench-thick", "items/boat-thin", "items/ladle-thin", "items/bucket-heavy",
           "items/tap-thin", "items/rooster-thick", "items/jar-heavy", "items/chest-thick",
           "characters/shallow-idle", "characters/wedge-idle", "characters/sealed-idle",
@@ -27,34 +24,22 @@ def name(n):
     return f"handle-{n}"
 
 
-def mark(n):
-    root = ET.fromstring("<g>" + arch() + "</g>")
-    span, cy, closed, lx, opened, rx, ry = OPTICS.get(n, (0.855, 458.5, 1, 0, 1, 0, 0))
-    for part in root.iter():
-        for child in list(part):
-            if child.get("data-knife"):
-                part.remove(child)
-        if part.get("fill"):
-            part.set("fill", K)
-        lug = part.get("data-lug")
-        if lug:
-            ear = part[0]
-            if lug == "open":
-                ear.set("transform", f"translate({rx} {ry}) {ear.get('transform')} scale({opened})")
-            else:
-                ear.set("transform", f"translate({lx} 0) {ear.get('transform')} scale({closed})")
-    paper = box(-1, -1, n + 2, n + 2, P)
-    body = scaled(xml(root), n / 2, n / 2, n * span / 882, ax=484, ay=cy)
-    return press.make(paper + body, n, n, 'data-kind="promo-icon"')
-
-
 def profile(im):
-    # 以纸墨之间的中间值二分。左下方有唯一一只封闭的孔，右扣的缺口和拱腹同外界相通。
+    # 绿通道可以分开缠布与水。左下方有唯一一只封闭的孔，右扣的缺口和拱腹同外界相通。
     n = im.width
-    ink = im.getchannel("R").point(lambda red: 255 if red < 140 else 0)
+    ink = im.getchannel("G").point(lambda green: 255 if green < 140 else 0)
     left, top, right, bottom = ink.getbbox()
     expect(min(left, top, n - right, n - bottom) >= 1, "图标贴边")
-    expect(0.81 * n <= right - left <= 0.93 * n, "提手占比错误")
+    expect(0.87 * n <= right - left <= 0.93 * n, "提手占比错误")
+    if n < 64:
+        weight = sum(255 - im.getpixel((x, n // 2))[0] for x in range(n)) / 231
+        expect(0.87 * n <= bottom - top <= 0.93 * n, "小号过矮或过高")
+        expect(0.31 <= weight / n <= 0.35, "小号拱带中段太细或太粗")
+    else:
+        grip = im.crop((0, 0, n, n // 2))
+        colors = {c[:3] for _, c in grip.getcolors(n * n)}
+        expect({ImageColor.getrgb(U), ImageColor.getrgb(V)} <= colors, "握片少了一圈缠布")
+        expect(im.getpixel((n // 2, n - 2))[:3] == ImageColor.getrgb(B), "图标底部缺水")
     solid = ink.copy()
     start = next(row for row in range(top, bottom) if solid.getpixel((left, row)))
     ImageDraw.floodfill(solid, (left, start), 0)
@@ -78,13 +63,18 @@ def verify_icons():
     master([name(n) for n in SIZES], {})
     for n in SIZES:
         doc = ET.parse(SRC / (name(n) + ".svg")).getroot()
-        expect({e.get("fill") for e in doc.iter() if e.get("fill")} == {K, P}, "图标只用纸墨")
+        palette = {K, P} if n < 64 else {K, P, U, V, B}
+        expect({e.get("fill") for e in doc.iter() if e.get("fill")} == palette, f"{n} 图标用色不符")
         expect(not any(e.get("aria-label") or e.get("data-knife") for e in doc.iter()), "图标混入文字或刻痕")
         expect([e.get("data-lug") for e in doc.iter() if e.get("data-lug")] == ["closed", "open"], "扣耳不全")
         with Image.open(OUT / (name(n) + ".png")) as png:
             expect(png.size == (n, n) and png.getextrema()[3] == (255, 255), "图标尺寸或纸底不符")
             w, h = profile(png)
-        print(f"{name(n)}  墨版 {w}×{h}  左孔闭、右钩开、拱腹通")
+        print(f"{name(n)}  提手 {w}×{h}  左孔闭、右钩开、拱腹通")
+    pack = frames()
+    with Image.open(BytesIO(pack[24])) as small:
+        profile(small)
+    print("ICO 目录与实图一致", *pack)
 
 
 @lru_cache(None)
@@ -108,7 +98,7 @@ def tile(key, n):
 
 def compare_marks():
     # 每个规格独立与五个游戏内墨影混排。小于 462 的档位保留原格子，另附 1:1 横排。
-    paper = Image.new("RGB", (942, 467), P)
+    paper = Image.new("RGB", (942, 501), P)
     small = tile(None, 16)
     paper.paste(small.resize((384, 384), Image.Resampling.NEAREST), (0, 23))
     for n in SIZES:
@@ -119,18 +109,29 @@ def compare_marks():
         resample = Image.Resampling.NEAREST if n < WIDTH else Image.Resampling.LANCZOS
         display([im.resize((WIDTH, WIDTH), resample) for im in controls], name(n))
         if n <= 64:
-            y = {64: 244, 32: 341, 16: 405}[n]
+            y = {64: 227, 48: 315, 32: 387, 16: 450}[n]
             for i, im in enumerate(controls):
                 paper.paste(im, (430 + 85 * i - n // 2, y - n // 2))
-    paper.paste(tile(None, 128), (582, 35))
-    paper.paste(tile(None, 64), (748, 67))
-    paper.paste(tile(None, 32), (844, 83))
-    paper.paste(small, (908, 91))
+    for n, x in ((128, 464), (64, 642), (48, 747), (32, 833), (16, 905)):
+        paper.paste(tile(None, n), (x, 96 - n // 2))
     paper.save(PROOF / "native.png")
+    taskbars()
+
+
+def taskbars():
+    sheet = Image.new("RGB", (822, 368), K)
+    sheet.paste(P, (0, 184, 822, 368))
+    with Image.open(BytesIO(frames()[24])) as small:
+        for y in (92, 276):
+            for n, x in ((128, 115), (64, 298), (48, 436), (32, 560), (24, 668), (16, 766)):
+                im = small if n == 24 else tile(None, n)
+                sheet.paste(im, (x - n // 2, y - n // 2))
+    sheet.save(PROOF / "taskbars.png")
 
 
 def icons():
     for n in SIZES:
         pair(name(n), mark(n))
+    assemble()
     verify_icons()
     compare_marks()
