@@ -276,6 +276,8 @@ static func tomorrow_lines(s: Dictionary) -> Array:
 				out.append("· 委托「%s」最后一天，交给%s（在%s）" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
 		out.append("· 晚上的对手是%s" % RunWords.who_show("封口"))
+	if out.size() == 1:
+		out[0] = "明天是第 %d 天。" % d  # 没有新东西时不留空的冒号
 	return out
 
 

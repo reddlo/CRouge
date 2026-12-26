@@ -62,7 +62,7 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 	# 特色还没出现的那天（两片、隔代第 1 天）直接写卖几件，件数读真数
 	var n := RunEconomy.shop_goods_count(state) + RunStalls.mod_v(state, who, "goods")
 	var line := str(tr.get("text", "")) if not tr.is_empty() else "卖 %d 件物品。" % maxi(1, n)
-	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": "%s的商店" % RunWords.who_show(who),
+	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": RunWords.shop_name(who),
 		"line": line, "reward": "买卖", "pay": {"keeper": who, "fam": fam}}
 
 
@@ -76,7 +76,7 @@ static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
 	var loot_name := str(RunData.item(str(loot["id"])).get("name", ""))
 	return {"kind": KIND_WILD, "place": "板缝", "who": str(w["name"]), "name": str(w["name"]), "line": str(w.get("line", "")),
 		"reward": "赢了得到：%s、%d 金币" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money},
-		"weight": RunFoes.wild_weight(state, w)}
+		"weight": RunFoes.wild_weight(state, w, foe)}
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:

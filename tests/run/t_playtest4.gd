@@ -62,3 +62,70 @@ func p_quest_bag() -> void:
 	ok(b["choices"].any(func(c): return str(c["text"]) == "先不交，以后再送" and c["marks"] == ["（委托留在你这儿）"]), "交货页「先不交」写清楚")
 	var r := RunFlow.act(s, {"do": "choose", "i": 0})
 	ok(r["ok"] and r["state"]["quests"].is_empty(), "背包里的委托交得掉")
+
+
+## 4. 木板的数按当天涨，第 6 天的定桩板不再是 28 重；同一块铺下的每天重算。
+func p_plank_scale() -> void:
+	var nums := []
+	for d in [1, 3, 6, 8]:
+		var tx := SysText.plank_text("dingban", d)
+		var m := RegEx.create_from_string("最多 (\\d+) 重").search(tx)
+		nums.append(int(m.get_string(1)) if m else 0)
+	ok(nums[2] > 28 and nums[0] < nums[1] and nums[1] < nums[2] and nums[2] < nums[3], "定桩板的数跟着天数涨 %s" % str(nums))
+	var db := RunSys.db()
+	var PL := preload("res://src/systems/planks.gd")
+	var a: Array = PL.lay([{"id": "dingban", "seg": 2}], 3, db)
+	var b: Array = PL.lay([{"id": "dingban", "seg": 2}], 7, db)
+	ok(int(b[0]["tier"]) > int(a[0]["tier"]) and int(b[0]["def"]["cells"]) > int(a[0]["def"]["cells"]), "同一块板第 7 天比第 3 天等级高、按大物品算")
+
+
+## 6. 路边战斗的难度标签：对面平均等级比我方高的至少写普通，高一整级写困难。
+func p_wild_weight_tier() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {"runs": 2})
+	s["day"] = 7
+	var w := {"heft": {"7": "轻"}}
+	var mine := RunFoes.wild_weight(s, w, {"items": s["shelf"].map(func(h): return {"id": h["id"], "tier": int(h["tier"])})})
+	ok(mine == "简单", "跟我方一样等级的照 heft 写简单：%s" % mine)
+	var big := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 3}]}
+	ok(RunFoes.wild_weight(s, w, big) == "困难", "一排 4 级对我方 1 级写困难：%s" % RunFoes.wild_weight(s, w, big))
+	for h in s["shelf"]:
+		h["tier"] = 2
+	var mid := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 2}]}
+	ok(RunFoes.wild_weight(s, w, mid) == "普通", "对面高半级写普通：%s" % RunFoes.wild_weight(s, w, mid))
+	var opt := RunMap._wild(s)
+	ok(str(opt["weight"]) != "", "地图上的路边战斗带标签")
+
+
+## 7. 几处字。
+func p_words() -> void:
+	ok(not RunWords.shop_name("挨个儿").contains("的的"), "放账的商店不多一个的：%s" % RunWords.shop_name("挨个儿"))
+	ok(RunWords.qty(2) == "两", "二件写两件")
+	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
+	s["day"] = 5
+	for l in RunNight.tomorrow_lines(s):
+		ok(not str(l).ends_with("：") or RunNight.tomorrow_lines(s).size() > 1, "明天是第几天后面不空着：%s" % l)
+	var tx := SysText.plank_text("chenban", 3)
+	ok(not tx.contains("一些"), "吞食板写出数：%s" % tx)
+
+
+## 8. 顶板两个选项写清得失：站正是装水慢，站歪写出倍数；之后的得失也写。
+func p_arch_marks() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
+	var sc: Dictionary = RunData.cached_json("res://data/story/scenes/dianzi_rest.json", {})
+	var m0: Array = RunMarks.of_choice(s, sc["choices"][0]["now"], {}, sc["choices"][0]["later"])
+	var m1: Array = RunMarks.of_choice(s, sc["choices"][1]["now"], {}, sc["choices"][1]["later"])
+	ok(m0 != m1, "两个顶板选项写的不一样：%s / %s" % [m0, m1])
+	ok(str(m0[0]).contains("装水"), "站正写装水慢：%s" % str(m0))
+	ok(str(m1[0]).contains("2、3、4 倍"), "站歪写出倍数：%s" % str(m1))
+	ok(m1.size() == 2 and str(m1[1]).begins_with("（明天起"), "之后的得失也写：%s" % str(m1))
+	var before: int = s["switches"].size()
+	RunVerbs._arch(s, "prop_lean")
+	ok(s["switches"].size() == before + 2 and s["switches"][-2]["v"] == [2, 3, 4], "顶板照同一份开关拨")
+
+
+## 协调者 12-27：接委托的小字先写送给谁，再写路上装在哪。
+func p_quest_in_mark() -> void:
+	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
+	var q := RunQuests.by_id("changding", s)
+	var m := RunMarks.of(s, {"quest_in": {"quest": int(q["no"]), "into": "pick"}}, {})
+	ok(m.begins_with("（接下委托「%s」：" % q["name"]) and m.contains("路上先装在你的一件大物品里"), "接委托写送给谁、装在哪：%s" % m)

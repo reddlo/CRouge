@@ -53,18 +53,32 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
 	rows += _bag_rows(state, s2)
 	var out := {"ok": true, "error": "", "cards": rows, "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
 	if str(action.get("do", "")) == "merge":
-		out["lose"] = merge_loses(RunShelf.get_item(state, int(action.get("a", 0))), RunShelf.get_item(state, int(action.get("b", 0))))
+		var ma := RunShelf.get_item(state, int(action.get("a", 0)))
+		var mb := RunShelf.get_item(state, int(action.get("b", 0)))
+		out["lose"] = merge_loses(ma, mb)
+		out["lose_text"] = merge_lose_text(ma, mb)
 	return out
 
 
-## 合成会不会丢东西：任一件带配件、强化、里面装着物品，或两件缺陷修没修不一样（界面拿它决定要不要弹确认）。
+## 合成会不会丢东西（审查、试玩四 7：照 SysOps.merge 真的怎么并来判断）：
+## 配件、加成配件、强化、里面装的都会并过去，只有两件同一处都装了配件时，放上去那件（b）的那个配件没了；
+## 强化加起来超过上限要挑，挑掉的也算丢。返回空串是不丢，否则是丢了什么的那句话。
+static func merge_lose_text(a: Dictionary, b: Dictionary) -> String:
+	var bits: Array = []
+	var nm := str(RunData.item(str(b.get("id", ""))).get("name", ""))
+	for slot in ["mouth", "bottom"]:
+		if a.get(slot) is Dictionary and b.get(slot) is Dictionary and JSON.stringify(a[slot]) != JSON.stringify(b[slot]):
+			bits.append("%s的%s" % [nm, "触发配件" if slot == "mouth" else "效果配件"])
+	var seen := {}
+	for d in a.get("dents", []) + b.get("dents", []):
+		seen[str(d.get("id", "")) if d is Dictionary else str(d)] = true
+	if seen.size() > 3:
+		bits.append("多出来的强化（要挑 3 个留下）")
+	return ("合成以后会丢掉：" + "、".join(bits)) if not bits.is_empty() else ""
+
+
 static func merge_loses(a: Dictionary, b: Dictionary) -> bool:
-	for h in [a, b]:
-		if h.get("mouth") is Dictionary or h.get("bottom") is Dictionary or str(h.get("lining", "")) != "":
-			return true
-		if not h.get("dents", []).is_empty() or h.get("inner") is Dictionary:
-			return true
-	return bool(a.get("flaw_off", false)) != bool(b.get("flaw_off", false))
+	return merge_lose_text(a, b) != ""
 
 
 ## 背囊里变了的（两件都在背囊的合档）：按静态卡给「现在」和「之后」，where 是 bag（契约四 2.3 补充）。
