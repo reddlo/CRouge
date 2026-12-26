@@ -168,7 +168,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -212,6 +212,11 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 		m["endings"].append(str(end["kind"]))
 		_unlocks(m, end)
 	m["held_quests"] = d.get("held_quests", [])
+	m["report"] = d.get("report", {}) if d.get("report") is Dictionary else {}
+	# 提手撑过几晚：到过结局四（今晚我来）以后，每局打过的晚数都记上（{handle_nights}）
+	var before: Array = meta.get("endings", [])  # 这一局走到结局四的那几晚不算，从下一局起
+	if before.has("今晚我来"):
+		m["handle_nights"] = int(m.get("handle_nights", 0)) + int(d.get("nights", 0))
 	m["last_shelf"] = d.get("last_shelf", [])  # 只留上一局的；不是结局一就空
 	for p in d.get("places", []):
 		var pl: Dictionary = m.get("places", {})

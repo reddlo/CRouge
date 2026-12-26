@@ -12,6 +12,8 @@ static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dict
 	var sum := {"winner": int(res["winner"]), "reason": str(res.get("reason", "")), "ticks": int(res.get("ticks", 0)),
 		"pressure": res.get("pressure", [0, 0]), "timeline": _timeline(log), "shares": shares}
 	sum["turns"] = turns(log)
+	# 垫子数的每一声（哪一边、第几声），给垫子早上那句报数用
+	sum["calls"] = log.filter(func(e): return str(e.get("k", "")) == "声").map(func(e): return {"t": int(e["t"]), "side": int(str(e.get("o", "0"))), "n": int(e.get("n", 0))})
 	_last_without = {}
 	sum["words"] = _words(s, me, foe, opts, sum, foe_shares)
 	# 「拿掉它」那一句的前后输赢和拍数（13 第 19 条，战斗线自己组句用）

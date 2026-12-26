@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights"]:
 		call(f)
 
 
@@ -529,3 +529,61 @@ func r_dianzi_rest_gap() -> void:
 	ok(RunScenesData._ok(s5, sc), "垫子歇晚 到过结局四，第三局起能遇到")
 	var v := RunScenesData.version(s5, sc)
 	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("上回歇过"), "垫子歇晚 再提只说那一句")
+
+
+## {report}、{report_item}、{handle_nights} 存上了数据，不再整句不出。
+func w_report_handle_nights() -> void:
+	var sum := {"winner": 1, "pressure": [30, 32], "calls": [{"t": 70, "side": 1, "n": 1}, {"t": 80, "side": 1, "n": 2}, {"t": 90, "side": 1, "n": 3}],
+		"shares": [{"name": "门槛", "idle": 5}, {"name": "滚蛋", "idle": 40}]}
+	var rp := RunWords.battle_report(sum)
+	ok(str(rp["text"]) == "第二声到第三声之间，差两块" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
+	ok(RunWords.battle_report({"winner": 2}).is_empty(), "打平不报")
+	# 真打一晚：战后记下，明早的 {report} 填得出；并进跨局存档，下一局第一天也填得出
+	var s := RunFlow.new_run(131, "plain", 0, {})
+	var st := s
+	for k in 80:
+		if str(st["phase"]) == "night" or int(st["history"].size()) > 0:
+			break
+		var r := RunFlow.act(st, _first_ok(st))
+		if not r["ok"]:
+			break
+		st = r["state"]
+	ok(not st["history"].is_empty(), "报数 真打了一晚")
+	if not st["history"].is_empty():
+		var w := int(st["history"][-1]["winner"])
+		ok((RunWords.fill_line(st, "昨晚{report}。") != null) == (w == 0 or w == 1), "报数 战后记下那句，明早填得出")
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	ok(m["report"] == st.get("report", {}), "报数 并进跨局存档")
+	# 提手撑过几晚：到过结局四以后的局才记
+	var m2 := RunSave.new_meta()
+	var s4 := RunFlow.new_run(132, "plain", 0, m2)
+	s4["history"] = [{"day": 1, "winner": 0, "foe": "a", "lineup": []}, {"day": 2, "winner": 0, "foe": "a", "lineup": []}]
+	s4["flags"]["垫子.歇过"] = true
+	s4["flags"]["你.站正"] = true
+	m2 = RunSave.merge_meta(m2, end_with(s4, "今晚我来"))
+	ok(int(m2["handle_nights"]) == 0, "提手 走到结局四那一局不算")
+	var s5 := RunFlow.new_run(133, "plain", 0, m2)
+	s5["history"] = [{"day": 1, "winner": 0, "foe": "a", "lineup": []}, {"day": 2, "winner": 1, "foe": "a", "lineup": []}, {"day": 3, "winner": 0, "foe": "a", "lineup": []}]
+	m2 = RunSave.merge_meta(m2, end_with(s5, "先住下"))
+	ok(int(m2["handle_nights"]) == 3, "提手 结局四以后那局撑过三晚")
+	var s6 := RunFlow.new_run(134, "plain", 0, m2)
+	ok(str(RunWords.fill_line(s6, "有{handle_nights}场是你们提手顶的")) == "有三场是你们提手顶的", "提手 {handle_nights} 填得出")
+
+
+func _first_ok(st: Dictionary) -> Dictionary:
+	var ph := str(st["phase"])
+	match ph:
+		"map":
+			for o in st["now"]["options"]:
+				if str(o["kind"]) == RunMap.KIND_WILD:
+					return {"do": "go", "i": int(o["i"])}
+			return {"do": "go", "i": 0}
+		"shop", "pick":
+			return {"do": "leave"}
+		"event":
+			return {"do": "choose", "i": 0} if RunEvents.body(st)["choices"].size() > 0 else {"do": "next"}
+		"wild", "rack":
+			return {"do": "fight"}
+		"plank":
+			return {"do": "leave"}
+	return {"do": "next"}
