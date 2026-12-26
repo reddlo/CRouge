@@ -346,7 +346,8 @@ func paint_news() -> void:
 		words(Rect2(1630,702,208,70),"%d / %d" % [news_index+1,news.size()],27,PLUM,false,2)
 	target("news_speech",Rect2(38,706,1825,225))
 	if news_index+1 < news.size():
-		button("news_more",Rect2(1360,942,480,98),"下一句",{},true)
+		# 动作只作标记（外壳自动玩认带动作的主按钮）；点它由 activate 按 id 翻下一条，不送进流程。
+		button("news_more",Rect2(1360,942,480,98),"下一句",{"do":"news_next"},true)
 	else:
 		button("news_read",Rect2(1360,942,480,98),"知道了",{"do":"news_read"},true)
 
