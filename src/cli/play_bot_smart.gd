@@ -170,7 +170,7 @@ static func _best_with(s: Dictionary, foe: Dictionary, rng: RandomNumberGenerato
 ## 往后用得上：同名能合、档高的，多给一点分，免得只看今晚。
 static func _keep_value(g: Dictionary) -> int:
 	var c: Dictionary = g["card"]
-	return (300 if bool(c.get("twin", false)) else 0) + 150 * int(c["tier"])
+	return (300 if (not c.get("partners", []).is_empty()) else 0) + 150 * int(c["tier"])
 
 
 static func _map(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:

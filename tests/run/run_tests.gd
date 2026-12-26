@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -458,7 +458,9 @@ func t_preview() -> void:
 			continue
 		var live: Array = RunFlow.view(r["state"]).get("shelf", {}).get("live", [])
 		for c in p["cards"]:
-			if c["after"] == null:
+			if not ["shelf", "bag"].has(str(c.get("where", ""))):
+				bad += 1
+			if c["after"] == null or str(c.get("where", "")) == "bag":
 				continue
 			var hit := live.filter(func(x): return x.get("cell", 0) == c["cell"] and x.get("plank", false) == c["plank"] and x.get("id", "") == c["id"])
 			if hit.is_empty() or JSON.stringify({"lines": hit[0].get("lines", []), "n": hit[0].get("n", 0)}) != JSON.stringify(c["after"]):
@@ -657,3 +659,78 @@ func t_all_deliveries() -> void:
 			if t.strip_edges() == "" or t.contains("{") or t.contains("<null>"):
 				bad.append("%d %s：「%s」" % [int(n), q.get("name", ""), t])
 	ok(bad.is_empty(), "48 件托付各交一次都说得完整：%s" % "；".join(bad.slice(0, 8)))
+
+
+## 两件都在背囊的合档：预览给出合出来那件的 after，where 是 bag；摊上的货带 partners。
+func t_preview_bag() -> void:
+	var s := RunFlow.new_run(5, "plain", 0, {"runs": 2})
+	var a := RunShelf.new_item(s, "menkan", 0)
+	var b := RunShelf.new_item(s, "menkan", 0)
+	for h in [a, b]:
+		h["cell"] = 0
+		s["bag"].append(h)
+	var p := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	var rows: Array = p.get("cards", []).filter(func(c): return str(c.get("where", "")) == "bag" and c["after"] != null)
+	ok(p["ok"] and not rows.is_empty(), "背囊里的合档，预览给出合出来那件的 after")
+	if not rows.is_empty():
+		var r := RunFlow.act(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+		var merged := RunShelf.get_item(r["state"], int(a["uid"]))
+		ok(JSON.stringify(rows[0]["after"]["lines"]) == JSON.stringify(RunCards.card(merged)["lines"]), "after 和合完以后那件的卡一字不差")
+	var v := RunFlow.view(s)
+	ok(v["bag"]["items"].all(func(c): return c.has("partners") and not c.has("twin")), "卡片带 partners，不再有 twin")
+	ok(not v["bag"]["items"][0]["partners"].is_empty(), "同名同档的两件互为 partners")
+	var probe := RunView.partners_for(s, {"id": "menkan", "tier": 0})
+	ok(probe.size() == 2, "摊上同名同档的货 partners 列出手里能合的两件")
+
+
+## 卡面的字只出自引擎一个出口：随机走两百步，每步扫整份 view 的物品卡，句子里没有「接满」，有动作的卡 terms 不空；
+## 同一件从摊上买到架上，前后说法只差数和落点。
+func t_card_words() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {"runs": 2})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var bad: Array = []
+	for n in 200:
+		var v := RunFlow.view(s)
+		_scan_cards(v, bad)
+		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
+			break
+		var r := RunFlow.act(s, BotBrain.decide("random", v, rng))
+		if not r["ok"]:
+			r = RunFlow.act(s, BotBrain.fallback(v))
+		s = r["state"]
+	ok(bad.is_empty(), "卡面没有「接满」、有动作就有 terms：%s" % "；".join(bad.slice(0, 5)))
+	var s2 := RunFlow.new_run(42, "plain", 0, {"runs": 2})
+	s2["shelf"] = []
+	s2["money"] = 99
+	for o in s2["now"]["options"]:
+		if str(o["kind"]) == "摊子":
+			s2 = RunFlow.act(s2, {"do": "go", "i": int(o["i"])})["state"]
+			break
+	if str(s2["phase"]) == "shop":
+		var before: Dictionary = RunFlow.view(s2)["body"]["goods"][0]["card"]
+		var r2 := RunFlow.act(s2, {"do": "buy", "i": 0})
+		var after: Dictionary = RunFlow.view(r2["state"])["shelf"]["items"][0]
+		ok(_skeleton(before["lines"]) == _skeleton(after["lines"]), "买前买后说法只差数和落点：%s ／ %s" % [JSON.stringify(before["lines"]), JSON.stringify(after["lines"])])
+
+
+static func _skeleton(lines: Array) -> String:
+	var t := JSON.stringify(lines.map(func(l): return [l.get("on", ""), l.get("do", "")]))
+	t = RegEx.create_from_string("[0-9.]+").sub(t, "#", true)
+	t = RegEx.create_from_string("\\s*→[^\"]*").sub(t, "", true)
+	return RegEx.create_from_string("(近段|中段|梢段|正下方)( ×#)?").sub(t, "", true)
+
+
+func _scan_cards(v: Variant, bad: Array) -> void:
+	if v is Dictionary:
+		if v.has("lines") and v.has("terms") and v.has("id"):
+			var text := JSON.stringify(v["lines"])
+			if text.contains("接满"):
+				bad.append("%s 写了接满" % v["id"])
+			if not v["lines"].is_empty() and v["terms"].is_empty():
+				bad.append("%s 有动作没 terms" % v["id"])
+		for k in v:
+			_scan_cards(v[k], bad)
+	elif v is Array:
+		for x in v:
+			_scan_cards(x, bad)
