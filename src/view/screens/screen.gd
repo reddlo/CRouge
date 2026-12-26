@@ -68,8 +68,9 @@ func invalid(data: Dictionary) -> String:
 			return "view.body.%s 应当是数组" % k
 	if phase in ["map","wild","plank","handle"]:
 		var maximum: int = 6 if phase == "handle" else 3
-		if data.body.options.is_empty() or data.body.options.size() > maximum:
-			return "view.body.options 要有一至 %d 条记录" % maximum
+		var spare_only: bool = phase == "plank" and data.body.get("spare",[]) is Array and not data.body.get("spare",[]).is_empty()
+		if (data.body.options.is_empty() and not spare_only) or data.body.options.size() > maximum:
+			return "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum
 	if phase in ["handle","end"]:
 		return ""
 	for k: String in ["day","step","steps","money","high","high_max","sky"]:
