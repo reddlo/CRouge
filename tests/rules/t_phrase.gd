@@ -1,13 +1,13 @@
 ## 卡片句子（docs/design/15-plain-text.md 第二节）：物品表每件每档都要拼得出来，一张卡至多三句；
 ## 每句是「什么时候：做什么，多少。」的整句，以句号收尾，不用箭头、「随后」，不留占位符；
 ## 上色的位置（marks）要正好落在数字和关键词上；战斗里对方那边的卡左右对调。
-## 一句超过 28 个字（括号里的限制不算）的逐条数出来，超的不许多于两成。
+## 一句超过 28 个字（括号里的限制不算）的逐条数出来，超的不许多于 5%（统筹 12-27：九成五以内）。
 extends RefCounted
 
 const CatalogT := preload("res://src/rules/catalog.gd")
 const PhraseT := preload("res://src/rules/phrase.gd")
 
-const LIMIT_PCT := 20
+const LIMIT_PCT := 5
 const BAD := ["→", "随后", "{", "}", "<null>", "null", "  "]
 
 
@@ -17,6 +17,7 @@ static func run() -> bool:
 	var count := 0
 	var total := 0
 	var long: Array = []
+	var sentences := 0
 	for id in cat.items:
 		for tier in 4:
 			var card := PhraseT.item_card(id, tier)
@@ -31,16 +32,18 @@ static func run() -> bool:
 				var why := _check(s)
 				if why != "":
 					bad.append("%s %d级：%s：%s" % [id, tier + 1, why, s["text"]])
-				var n := PhraseT.core_len(str(s["text"]))
-				if n > PhraseT.MAX_CHARS:
-					long.append("%s %d级 %d 字：%s" % [id, tier + 1, n, s["text"]])
+				for part in str(s["text"]).split("。", false):       # 按句算：一条里并了两句的分开数
+					sentences += 1
+					var n := PhraseT.core_len(part + "。")
+					if n > PhraseT.MAX_CHARS:
+						long.append("%s %d级 %d 字：%s" % [id, tier + 1, n, part])
 	bad.append_array(_def_case())
 	bad.append_array(_mirror_case())
-	if long.size() * 100 > total * LIMIT_PCT:
-		bad.append("超 28 字的句子太多：%d / %d" % [long.size(), total])
+	if long.size() * 100 > sentences * LIMIT_PCT:
+		bad.append("超 28 字的句子太多：%d / %d" % [long.size(), sentences])
 	for line in bad.slice(0, 10):
 		print("    " + line)
-	print("  %d 件次 %d 句，超 28 字（不算括号）%d 句，问题 %d 处" % [count, total, long.size(), bad.size()])
+	print("  %d 件次 %d 条 %d 句，超 28 字（不算括号）%d 句，问题 %d 处" % [count, total, sentences, long.size(), bad.size()])
 	return bad.is_empty()
 
 
@@ -69,7 +72,7 @@ static func _def_case() -> Array:
 	var def := {"id": "x", "name": "拼的", "cells": 1, "secs": 5, "tags": "方",
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "圆", "share": 100}]}]}
 	var says: Array = PhraseT.def_card(def, 1)["says"]
-	if says.size() != 1 or not RegEx.create_from_string("^每 5 秒：在下方放一个重 [0-9]+ 的圆球。$").search(str(says[0]["text"])):
+	if says.size() != 1 or not RegEx.create_from_string("^每 5 秒：放一个重 [0-9]+ 的圆球。$").search(str(says[0]["text"])):
 		return ["现拼的 def 拼不出句子：%s" % [says]]
 	return []
 

@@ -22,6 +22,7 @@ static func run() -> bool:
 	bad.append_array(copy_cases())
 	bad.append_array(term_scan_cases())
 	bad.append_array(star_cases())
+	bad.append_array(plain2_cases())
 	for line in bad.slice(0, 20):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
@@ -224,7 +225,7 @@ static func split_cases() -> Array:
 	out.append_array(_both("huojie", [0, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))
 	for tier in [0, 3]:
 		var t := _static("huojie", tier)
-		if t.count("把存的都变成方块") < 3 or not t.contains("放到各自下方"):
+		if t.count("把存的全部放下来") < 3 or not t.contains("让左边所有物品") or not t.contains("让右边所有物品"):
 			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
 	out.append_array(_both("yihezhongli", [0, 3], ["对方内侧"], [], "8"))
 	out.append_array(_both("liqianxia", [0], ["对方内侧"], [], "8"))
@@ -235,9 +236,9 @@ static func split_cases() -> Array:
 
 static func room_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("taohe", [0, 3], ["力道多 50%"], ["七成五"], "10"))
+	out.append_array(_both("taohe", [0, 3], ["效果多 50%"], ["七成五"], "10"))
 	var bent := _live_side([{"id": "taohe", "tier": 1, "cell": 1, "inner": {"id": "gundan", "tier": 1}, "inner_pct": 100}])
-	if bent.contains("力道多 50%"):
+	if bent.contains("效果多 50%"):
 		out.append("10 力道由弯里弯给定时不该写带容：%s" % bent)
 	return out
 
@@ -246,17 +247,17 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("changbingyao", [0, 3], ["力道最多 80%"], ["（力道 80%）"], "11"))
+	out.append_array(_both("changbingyao", [0, 3], ["最多 80%"], ["（80%）"], "11"))
 	out.append_array(_both("xuebuche", [0], ["最多"], [], "11"))
 	var side := _live_side([{"id": _id("changbingyao"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
-	if not side.contains("力道最多 80%"):
+	if not side.contains("最多 80%"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
 
 
 # ---------- 10 补：卡上出现、词表里有的词，terms 一个不漏 ----------
 
-const LISTED := ["快进", "倒退", "减速", "封住", "加速", "固定", "方块", "圆球", "泥巴", "气泡", "内侧", "外侧", "存起来"]
+const LISTED := ["快进", "倒退", "减速", "封住", "加速", "固定", "方块", "圆球", "泥巴", "气泡", "内侧", "外侧", "存"]
 
 
 static func term_scan_cases() -> Array:
@@ -320,4 +321,32 @@ static func star_cases() -> Array:
 				out.append("5试 %s ★那行该有「%s」：%s" % [name, w, t])
 	if n < 100:
 		out.append("5试 带★的件才 %d 件，没读到物品表？" % n)
+	return out
+
+
+# ---------- 统筹 12-27 第二遍大白话：十处说法 ----------
+
+const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重", "重量的"]
+
+
+static func plain2_cases() -> Array:
+	var out: Array = []
+	var cat: RefCounted = CatalogT.default_catalog()
+	for id in cat.items:
+		for tier in 4:
+			var t := _text(PhraseT.item_lines(id, tier))
+			for w in GONE:
+				if t.contains(w):
+					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
+					break
+	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒", "最多减"], [], "12-27"))
+	out.append_array(_both("ruanshizi", [0], ["对方会优先选中它"], [], "12-27"))
+	out.append_array(_both("menhu", [0], ["快进同样时间"], ["按 1 格"], "12-27"))
+	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
+	var stars := 0
+	for id in cat.items:
+		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块会落在这里"):
+			stars += 1
+	if stars == 0:
+		out.append("12-27 没有一件写「……的下一个块会落在这里」")
 	return out

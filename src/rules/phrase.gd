@@ -18,17 +18,17 @@ const MAX_CHARS := 28
 const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
-const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存起来", "从", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 「按那一下算」的那一下，按触发说成具体的东西
-const EVENT_NOUN := {"sink_own": "掉进水的块", "sink_opp": "掉进水的块", "sink_any": "掉进水的块", "in_fall": "放下的块",
-	"out_fall": "放下的块", "side_fall": "放下的块", "front_fall": "放下的块", "seg_fall": "放下的块",
-	"cross_in": "滚过来的圆球", "cross_out": "滚过去的圆球", "roll_own": "滚动的圆球", "roll_opp": "滚动的圆球",
-	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动的块"}
+const EVENT_NOUN := {"sink_own": "落水的块", "sink_opp": "落水的块", "sink_any": "落水的块", "in_fall": "放下那个块",
+	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
+	"cross_in": "滚过来那颗圆球", "cross_out": "滚过去那颗圆球", "roll_own": "滚动那颗圆球", "roll_opp": "滚动那颗圆球",
+	"waste_own": "流掉的水", "spill": "溢出的水", "spill_own": "溢出的水", "wet": "流进来的水", "hit_own": "被动那堆块", "pop_own": "破掉的气泡", "pop_opp": "破掉的气泡"}
 ## 开场就定下、整场有效的：不写「战斗开始时」
 const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "weaken", "roll_clock"]
 ## 带的本事（标签）：一句话
-const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方选物品时先选它",
-	"容": "放在里面的物品力道多 50%（最多 150%）", "滑": "不会被减速"}
+const TAG_SAYS := {"沿": "圆球滚到它下方会停下", "尖": "放下的块会先戳破下面的气泡", "招": "对方会优先选中它",
+	"容": "放在里面的物品效果多 50%（最多 150%）", "滑": "不会被减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
 
@@ -162,7 +162,10 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			t += "（%s）" % said["limit"]
 		acts.append(t)
 	var conds := PackedStringArray()
+	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
+		if dumps and T.CONDITIONS[code] == "has_stash":   # 把存的放下来，「存着东西时」不用说
+			continue
 		var cd: Dictionary = A.parts()["conditions"].get(T.CONDITIONS[code], {})
 		conds.append(str(cd.get("short", cd.get("cn", ""))))
 	var limits := PackedStringArray()
@@ -206,7 +209,7 @@ static func sentence(r: Dictionary) -> String:
 			var cd: String = conds[k]
 			parts_.append(cd.trim_suffix("时") if k < conds.size() - 1 else cd)
 		var last := "、".join(parts_)
-		tail.append(last + ("才生效" if last.ends_with("时") or last.ends_with("以后") or last.ends_with("以前") else "时才生效"))
+		tail.append(last + ("才生效" if last.ends_with("时") or last.ends_with("后") or last.ends_with("以前") else "时才生效"))
 	tail.append_array(_mod_limits(r))
 	tail.append_array(r["limits"])
 	var when: String = r["when"]
@@ -288,9 +291,13 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 	return c
 
 
-## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。
+## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。一条里并了两句的，按最长那句算。
 static func core_len(t: String) -> int:
-	return RegEx.create_from_string("（[^）]*）").sub(t, "", true).replace(" ", "").length()
+	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true).replace(" ", "")
+	var most := 0
+	for part in bare.split("。", false):
+		most = maxi(most, part.length() + 1)
+	return most
 
 
 # ---------- 并行 ----------
@@ -399,6 +406,9 @@ static func _merge_whens(rows: Array) -> bool:
 static func join_on(a: String, b: String) -> String:
 	if a == b:
 		return a
+	var both := ["我方变得更重时", "对方变得更重时"]
+	if a in both and b in both:                       # 板子往哪边歪都算
+		return "跷跷板倒向一边时"
 	return "%s、%s" % [a, b]
 
 
