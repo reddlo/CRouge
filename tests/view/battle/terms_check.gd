@@ -14,7 +14,7 @@ func _initialize() -> void:
 		var row: Dictionary = terms[key]
 		var lines: Array = notes.call("lines",{"id":"example","terms":[key]})
 		assert(lines==[row.show+"　"+row.text],str(key)+" 必须来自严肃释义")
-		assert(str(row.text).length()<=28,key)   # 15：一句大白话，不超过 28 字
+		assert(str(row.text).length()<=40,key)   # 15：一句大白话；68f33cd9 起上限 40 字
 	var ks: Array = terms.keys()
 	var a: String = ks[0]
 	var b: String = ks[1]
