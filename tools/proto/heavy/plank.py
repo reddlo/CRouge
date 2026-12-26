@@ -27,17 +27,27 @@ class PlankOps:
         """落块（§5）。先戳气，再加分量。整下只算一次「落块」。"""
         if weight <= 0:
             return self.miss(u, "落了个空")
-        halves = ((weight + 1) // 2, weight // 2) if u.split else (weight,)
-        first_id = -1
-        for half in halves:
-            for seg, part in self.parts(half, segs):
-                if part <= 0:
-                    continue
-                if "尖" in u.tags:
-                    self.prick(u.side, seg, part, u)
-                i = self.put(u, u.side, seg, shape, part)
-                first_id = i if first_id < 0 else first_id
-        self.out.append(Ev("fall", u.side, weight, u, (u.side, segs[0], shape), first_id, u.side))
+        inner = weight * u.leak_in // 100      # 带小：其中几成挪到往里一段
+        rest = weight - inner
+        halves = ((rest + 1) // 2, rest // 2) if u.split else (rest,)
+        pieces = [pair for half in halves for pair in self.parts(half, segs)]
+        if inner:
+            pieces.append((max(0, segs[0] - 1), inner))
+        first_id, landed = -1, []
+        for seg, part in pieces:
+            if part <= 0:
+                continue
+            if "尖" in u.tags:
+                self.prick(u.side, seg, part, u)
+            i = self.put(u, u.side, seg, shape, part)
+            first_id = i if first_id < 0 else first_id
+            if seg not in landed:
+                landed.append(seg)
+        self.out.append(Ev("fall", u.side, weight, u, (u.side, segs[0], shape), first_id, u.side, tuple(landed)))
+        for y in self.units[u.side]:           # 赊到外侧邻居落块的，同一步里一起落下
+            if y.owe_out and y.owed > 0 and (y.nb_out is u or u in y.nb_out_x):
+                n, y.owed = y.owed, 0
+                self.land(y, y.owe_shape, n, y.segs)
         return None
 
     def put(self, u, side, seg, shape, n):
@@ -45,6 +55,8 @@ class PlankOps:
         if n <= 0:
             return -1
         self.board.add(side, seg, shape, n)
+        if u is not None and u.guard and shape != GS:      # 护着：这么多拍内对面碰不到
+            self.shields.append((side, seg, shape, n, self.t + u.guard))
         nailed = u is not None and u.nailed and shape != GS
         if nailed:
             self.board.add_nail(side, seg, shape, n)
@@ -59,9 +71,23 @@ class PlankOps:
             return True
         return False
 
+    def seat_guard(self, src, dst, u):
+        """占座：对面送过来的块（对面动手，或滚过垫子）进不了带 guard_seg 的那件的开口那段。"""
+        if not (u is None and src[0] != dst[0]) and not (u is not None and u.side != dst[0]):
+            return None
+        return next((x for x in self.units[dst[0]] if x.guard_seg and dst[1] in x.segs), None)
+
     def move(self, src, dst, n, how, u):
         """把 n 从一堆挪到另一堆，过垫子也走这里。钉住的不会被叫来挪。"""
         if self.pinned(src[0], src[1], u):
+            return
+        keeper = self.seat_guard(src, dst, u)
+        if keeper is not None:
+            if u is not None:
+                self.miss(u, "占座")
+            else:
+                i = self._log_board("挡", keeper.ref, pile_ref(*src[:2], SHAPE_NAMES[src[2]]), n)
+                self.out.append(Ev("block", dst[0], n, keeper, src, i, dst[0]))
             return
         side, seg, shape = src
         self.board.take_loose(side, seg, shape, n)
@@ -80,6 +106,8 @@ class PlankOps:
         side, seg, shape = p
         if self.pinned(side, seg, u):
             return
+        if u is not None and u.side != side and self.board.prot_side == side:
+            n = min(n, self.board.w[side][seg][shape] - self.board.prot[seg][shape])   # 护着的敲不掉
         got = self.board.remove(side, seg, shape, n)
         if got <= 0:
             return
