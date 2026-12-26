@@ -80,14 +80,14 @@ static func tonight(state: Dictionary) -> Dictionary:
 		if pin is Dictionary and int(pin["day"]) == day:
 			var by_spec := _from_spec(state, str(pin["spec"]))
 			if not by_spec.is_empty():
-				return by_spec
+				return hang_kept(state, by_spec)
 		var np: Variant = state.get("next_pin")
 		if np is Dictionary and int(np["day"]) == day:
 			var f: Dictionary = np["foe"].duplicate(true)
 			if str(f.get("kind", "")) == "往局":
 				state["past_nights"] = int(state.get("past_nights", 0)) + 1
-			return f
-	return _roll(state)
+			return hang_kept(state, f)
+	return hang_kept(state, _roll(state))
 
 
 ## 明晚的对手：头一回问起时就抽定存进状态，往后再问、第二天真来的都是这一位。最后一晚是封口，不走这里。
@@ -408,7 +408,7 @@ static func override(state: Dictionary, spec: String) -> void:
 	if t.is_empty():
 		return
 	state["foe_pin"] = {"day": day, "spec": spec}
-	state["tonight"] = t
+	state["tonight"] = hang_kept(state, t)
 
 
 static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
@@ -434,6 +434,31 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 	t["name"] = who
 	t["origin"] = "住户"
 	return t
+
+
+## 扣着你东西的那位（state.kept_by）来当对手时，把那件挂到它自己架子最外头来压你；格子不够就撤掉外头的。
+static func hang_kept(state: Dictionary, t: Dictionary) -> Dictionary:
+	var name := str(t.get("name", ""))
+	var mine: Array = state.get("kept_by", []).filter(func(k): return str(k.get("to", "")) == name)
+	if mine.is_empty() or str(t.get("kind", "")) != "住户":
+		return t
+	var out := t.duplicate(true)
+	var h: Dictionary = mine[0]["item"]
+	var need := int(RunData.item(str(h["id"])).get("cells", 1))
+	var cells := int(RunData.rules()["cells_by_day"][clampi(int(state["day"]) - 1, 0, 7)])
+	var items: Array = out.get("items", [])
+	while not items.is_empty():
+		var last: Dictionary = items[-1]
+		var end := int(last["cell"]) + int(RunData.item(str(last["id"])).get("cells", 1))
+		if end + need - 1 <= cells:
+			break
+		items.pop_back()
+	var at := 1
+	if not items.is_empty():
+		at = int(items[-1]["cell"]) + int(RunData.item(str(items[-1]["id"])).get("cells", 1))
+	items.append({"id": str(h["id"]), "tier": int(h.get("tier", 0)), "cell": at})
+	out["items"] = items
+	return out
 
 
 ## 这一位自己的预制阵容：当天有就用当天的；没有就往前找最近一天的（格子只少不多，摆得下），再没有往后找。

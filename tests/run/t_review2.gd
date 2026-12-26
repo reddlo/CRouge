@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by"]:
 		call(f)
 
 
@@ -686,3 +686,24 @@ func dao_service_real_price() -> void:
 		ok(int(sv[k]["price"]) == int(q["price"]), "倒倒 %s 的价签和真付一样" % k)
 	var k0: String = sv.keys()[0]
 	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 瘪锅昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
+
+
+## 扣不起归了先押着的那件：它来当对手时挂在它架子最外头压你；出双倍赎回来的就是那一件原样。
+func k_kept_by() -> void:
+	var s := RunFlow.new_run(171, "plain", 0, {"runs": 3})
+	s["day"] = 4
+	var h := RunShelf.new_item(s, "dadutan", 2)
+	s["kept_by"] = [{"to": "先押着", "item": h}]
+	s["flags"]["先押着.收了你的"] = true
+	RunFoes.override(s, "who:先押着")
+	var items: Array = s["tonight"]["items"]
+	ok(str(s["tonight"]["name"]) == "先押着" and str(items[-1]["id"]) == "dadutan" and int(items[-1]["tier"]) == 2, "扣下的 先押着把你那件挂在最外头")
+	var cells := int(RunData.rules()["cells_by_day"][3])
+	var end := int(items[-1]["cell"]) + int(RunData.item("dadutan")["cells"]) - 1
+	ok(end <= cells, "扣下的 挂上去也摆得下（%d ≤ %d）" % [end, cells])
+	var fs := RunFoes.foe_side(s, s["tonight"])
+	ok(not fs.has("error"), "扣下的 对面那边拼得成")
+	var n0: int = s["shelf"].size() + s["bag"].size()
+	RunGain.gain(s, {"from": "先押着", "tier": "today"})
+	var back: Array = (s["shelf"] + s["bag"]).filter(func(x): return int(x["uid"]) == int(h["uid"]))
+	ok(back.size() == 1 and int(back[0]["tier"]) == 2 and s["kept_by"].is_empty(), "扣下的 赎回来的就是那一件原样")

@@ -3,6 +3,8 @@ class_name RunGain
 
 
 static func gain(state: Dictionary, spec: Dictionary) -> void:
+	if _redeem(state, str(spec.get("from", ""))):
+		return
 	var id := str(spec.get("id", ""))
 	var tier := -1
 	if str(spec.get("from", "")) == "old_handle":
@@ -32,3 +34,23 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 		state["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
 	else:
 		state["notes"].append("得了一件%s·%s" % [RunData.item(id)["name"], RunCards.TIER_NAMES[tier]])
+
+
+## from 是扣着你东西的那位（state.kept_by）：赎回来的就是那一件原样，不另抽。
+static func _redeem(state: Dictionary, who: String) -> bool:
+	if who == "":
+		return false
+	var kept: Array = state.get("kept_by", [])
+	for k in kept.size():
+		if str(kept[k].get("to", "")) == who:
+			var h: Dictionary = kept[k]["item"].duplicate(true)
+			kept.remove_at(k)
+			state["kept_by"] = kept
+			var name := str(RunData.item(str(h["id"])).get("name", ""))
+			if RunShelf.place_new(state, h) != "":
+				state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
+				state["notes"].append("赎回了%s，可没地方放，折成了 %d 块" % [name, RunEconomy.sell_value(h)])
+			else:
+				state["notes"].append("赎回了%s" % name)
+			return true
+	return false
