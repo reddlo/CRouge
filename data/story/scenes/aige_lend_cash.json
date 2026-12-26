@@ -1,6 +1,6 @@
 {
   "id": "aige_lend_cash",
-  "title": "先拿块",
+  "title": "先借钱",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
