@@ -259,15 +259,9 @@ static func run_deferred(state: Dictionary, d: Dictionary) -> void:
 		RunLater.add(state, l, bind, str(d.get("scene", "")))
 
 
+## 选项后面那句「选了会怎样」：至多两句，先得失后影响；什么都不动写（不影响物品）。
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:
-	var out: Array = []
-	for v in ch.get("now", []):
-		var m := RunMarks.of(state, v, bind)
-		if m != "":
-			out.append(m)
-	if out.is_empty():
-		out.append("不动架子")
-	return out
+	return RunMarks.of_choice(state, ch.get("now", []), bind)
 
 
 ## 垫子今天报的数（审查二 剧情 2）：歇过的那天 D 之后从一数起，第 D+1 天是一；没歇过照往局接着数。
@@ -290,7 +284,7 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var nm := RunMarks._n(state, bind, key)
 		if bool(bind.get(str(key) + ".choose", false)) and int(bind.get(key, 0)) == 0:
 			nm = "一件"
-		elif nm == "那件" and not bool(bind.get(str(key) + ".inner", false)):
+		elif nm == "":
 			continue  # 绑的东西不在了：留着占位，整句不出
 		t = t.replace("{%s}" % key, nm)
 		var h := RunShelf.get_item(state, int(bind[key]))

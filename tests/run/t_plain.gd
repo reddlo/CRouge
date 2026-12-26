@@ -50,3 +50,36 @@ func p_old_retry_save() -> void:
 	old["now"]["sum"]["words"] = ["旧的"]
 	old["now"]["sum"]["timeline"] = []
 	ok(RunFlow.act(old, {"do": "next"})["ok"] and RunFlow.view(old)["body"].has("lives"), "旧存档带着分析字段也能看能走")
+
+
+## 选项后面那句：168 段每个选项拼一遍，没有空词、没有旧符号（← → · 肚 块 痕），至多两句，什么都不动写（不影响物品）。
+func p_choice_marks() -> void:
+	var bad: Array = []
+	var n := 0
+	var old := RegEx.create_from_string("←|→|·|肚|痕|毛病|托付|摊|\\d+\\s*块|那件|\\{|<null>")
+	for sc in RunData.get_all()["scenes"]:
+		var s := RunFlow.new_run(7, "plain", 0, {"runs": 3})
+		s["day"] = int(sc.get("when", {}).get("day", [3, 3])[0])
+		for id in ["menkan", "dadutan", "hulupiao", "gundan"]:
+			RunShelf.place_new(s, RunShelf.new_item(s, id, 1))
+		var bind := RunScenesData.bind(s, sc)
+		for ch in sc.get("choices", []):
+			var ms := RunEvents.marks(s, ch, bind)
+			n += 1
+			if ms.is_empty() or ms.size() > 2:
+				bad.append("%s：%d 句" % [sc["id"], ms.size()])
+			for m in ms:
+				var t := str(m)
+				for id in RunData.items():
+					t = t.replace(str(RunData.item(str(id))["name"]), "某物")  # 物品名是物品线的，不在这里查
+				for p in RunPeople.all():
+					t = t.replace(str(p["name"]), "某位")  # 居民的名字也不查
+				if not (t.begins_with("（") and t.ends_with("）")) or t.length() <= 2 or old.search(t) != null or t.contains("（）"):
+					bad.append("%s：%s" % [sc["id"], t])
+	ok(n > 300 and bad.is_empty(), "选项后面那句（%d 个选项）：%s" % [n, "；".join(bad.slice(0, 6))])
+	var s2 := RunFlow.new_run(8, "plain", 0, {})
+	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["（得 2 金币）"], "得钱写（得 2 金币）")
+	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（只借今晚，明早归还）"], "借来的写只借今晚")
+	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8）"], "借钱")
+	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（不影响物品）"], "什么都不动")
+	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（浅浅明天不开门）"], "先得失后影响，至多两句")

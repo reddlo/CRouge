@@ -240,6 +240,15 @@ static func money_note(s: Dictionary) -> String:
 	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
 
 
+## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
+const FAM_NAMES := {"滚": "滚球", "摞": "堆叠", "粘": "泥巴", "顶": "气泡", "溢": "快进", "憋": "蓄力", "套": "套娃",
+	"捎": "跑腿", "攒": "存钱", "晃": "摇摆", "捞": "打捞"}
+
+
+static func fam_name(fam: String) -> String:
+	return str(FAM_NAMES.get(fam, fam))
+
+
 ## 钱超过能压板的封顶时写明：「44 块只算 20 块」；没超是空串（14 第四节）。
 static func money_cap_note(s: Dictionary) -> String:
 	var cap := int(RunData.rules().get("money_max", 20))

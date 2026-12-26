@@ -21,8 +21,9 @@ static func build(s: Dictionary) -> Variant:
 	if str(s.get("fam5", "")) != "" and not bool(s.get("fam5_told", false)):
 		s["fam5_told"] = true
 		var f5: Dictionary = _topic("fam5")
-		items.append({"what": "fam5", "name": str(s["fam5"]), "who": str(f5.get("who", "")),
-			"line": str(f5.get("text", "以后摊上会多出：{fam}")).replace("{fam}", str(s["fam5"])),
+		var fn := RunWords.fam_name(str(s["fam5"]))
+		items.append({"what": "fam5", "name": fn, "who": str(f5.get("who", "")),
+			"line": str(f5.get("text", "以后商店里会多出：{fam}")).replace("{fam}", fn),
 			"pic": str(f5.get("pic", "")), "try_uid": 0, "try_text": str(f5.get("try", ""))})
 	if items.is_empty():
 		return null

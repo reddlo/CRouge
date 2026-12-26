@@ -93,7 +93,7 @@ func p_morning_screen() -> void:
 	s3["day"] = 3
 	RunFlow.start_day(s3)
 	var m4: Variant = RunFlow.view(s3)["top"]["morning"]
-	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]).begins_with("以后摊上会多出：捞")), "清早 第五族写以后摊上会多出 %s" % str(m4))
+	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]).begins_with("以后商店里会多出：打捞")), "清早 第五族写以后商店里会多出（类型名用大白话） %s" % str(m4))
 	var s2 := RunFlow.new_run(22, "plain", 0, {})
 	s2["day"] = 2
 	RunFlow.start_day(s2)

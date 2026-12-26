@@ -6,7 +6,7 @@ static func enter_rack(s: Dictionary) -> void:
 	if int(s["day"]) == 3 and str(s["fam5"]) == "":
 		s["fam5"] = RunPool.fifth_fam(s)
 		var m := RunFlow.later_begin(s)
-		s["notes"].append("以后摊上会多出：%s" % s["fam5"])  # 14 第 9 条
+		s["notes"].append("以后商店里会多出：%s" % RunWords.fam_name(str(s["fam5"])))  # 14 第 9 条
 		RunFlow.later_end(s, m)
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
