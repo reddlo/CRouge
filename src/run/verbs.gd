@@ -196,10 +196,10 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 		"belly_empty", "empty_belly":
 			return "没有里面空着的物品" if empty_bellies(state).size() < maxi(1, int(v)) else ""
 		"has":
-			for h in state["shelf"]:
+			for h in state["shelf"] + state["bag"]:  # 背包里的也算（17 第二节 5：委托背包里也能交）
 				if RunScenesData.match_item(state, h, v):
 					return ""
-			return "架上没有合适的"
+			return "身上没有合适的物品"
 		"here":
 			var key := str(v).trim_prefix("$")
 			# 按存档绑的那位（旧提手的 receiver）：bind 里另记了 名字.who
