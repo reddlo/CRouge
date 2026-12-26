@@ -11,11 +11,12 @@ import engine
 import gun
 import luo
 import yi
+import bie
 import pack
 import sheets
 import verify
 
-ART = gun.ART + luo.ART + yi.ART
+ART = gun.ART + luo.ART + yi.ART + bie.ART
 
 
 def parallel(fn, vals):
