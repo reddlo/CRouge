@@ -55,6 +55,8 @@ static func buy_second(s: Dictionary, id: String) -> Dictionary:
 		var result: Dictionary = RunFlow.act(r.state,action)
 		if result.ok:
 			history.append({"do":"buy","i":i})
+			if verb == "merge":   # 主人 12-27：一样的两件拿起来放上去就合（不丢东西时不问）；先悬停看右侧预览
+				return scenario(r.state,["own1","@own%d" % other.uid],"own%d" % other.uid,action)
 			return scenario(r.state,["own1","own%d" % other.uid],verb,action)
 	push_error("种子 1 的货换了，没找到 "+id)
 	return {}
@@ -68,7 +70,7 @@ static func bag_pair(id: String) -> Dictionary:
 		var act := {"do":"bag","uid":uid}
 		s = Real.advance(s,act)
 		history.append(act)
-	return scenario(s,["own1","own2"],"merge",{"do":"merge","a":1,"b":2,"dents":[]})
+	return scenario(s,["own1","@own2"],"own2",{"do":"merge","a":1,"b":2,"dents":[]})
 
 static func first_evening(id: String) -> Dictionary:
 	var handle: String = "ding" if id == "ding" else "plain"
@@ -229,6 +231,6 @@ static func jia_pair() -> Dictionary:
 			var action := {"do":"merge","a":int(a.uid),"b":int(b.uid),"dents":[]}
 			if RunFlow.act(bought.state,action).ok:
 				history = [{"do":"go","i":0},{"do":"buy","i":i}]
-				return scenario(bought.state,["own%d" % int(a.uid),"own%d" % int(b.uid)],"merge",action)
+				return scenario(bought.state,["own%d" % int(a.uid),"@own%d" % int(b.uid)],"own%d" % int(b.uid),action)
 	push_error("合成开局找不到能合的异名两件")
 	return {}

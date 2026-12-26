@@ -274,7 +274,7 @@ func t13() -> void:
 
 ## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。
 func t1() -> void:
-	var slots := Copy.slots({"belly":null,"belly_lock":"第三天开"},0)
+	var slots := Copy.slots({"belly":null,"belly_lock":"第三天开","cells":2},0)   # 只有大件有肚子（主人 12-27）
 	check(slots[2] == "第三天开","卡上肚那一格没写第几天开 %s" % [slots])
 	check(Copy.slots({"belly":{"kind":"空","name":""},"belly_lock":null},0)[2] == "","肚子开了还写着")
 	var v: Dictionary = Samples.data("rack")
@@ -309,13 +309,13 @@ func t10() -> void:
 	if idx < 0:
 		v.body.options[2].kind = "小板"
 		idx = 2
-	for w: String in ["轻","差不多","沉"]:
+	for w: String in ["简单","普通","困难"]:   # 骨架改成写难度（主人 12-27）
 		v.body.options[idx]["weight"] = w
 		var page := await open(v)
 		var drawn := ""
 		for e: Dictionary in page.audit:
 			drawn += str(e.text)
-		var want: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的重"}[w]
+		var want: String = "难度："+w
 		check(drawn.contains(want),"小板没写「%s」" % want)
 		for e: Dictionary in page.audit:
 			if e.text == want:

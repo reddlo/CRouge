@@ -153,13 +153,20 @@ func path(i: int, place: Dictionary) -> void:
 		words(Rect2(cx+CARD_W-196,492,180,38),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
 		span = CARD_W-226
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
-	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
-	var tall: bool = gain_line(place) == ""
-	words(Rect2(cx+16,532,CARD_W-32,230 if tall else 164),str(place.line),28 if tall else 26,INK,false,0,6 if tall else 5)
+	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
+	words(Rect2(cx+16,492,span,38),kind if weight != "" else "%s  ·  %s" % [kind,place.place],24,PLUM,true)
+	var gain: String = gain_line(place)
+	var tall: bool = gain == ""
+	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度
+	var px: int = 30 if large else 24
+	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,CARD_W-32).size()*px*1.17+6
+	if not tall and held.is_empty() and bool(place.get("deliver",false)):
+		gain_h = maxf(gain_h,70)
+	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
-				words(Rect2(cx+16,698,CARD_W-32,68),gain_line(place),24,INK,true,0,2)   # 大字号两行也放得下
+				words(Rect2(cx+16,764-gain_h,CARD_W-32,gain_h),gain,24,INK,true,0,3)
 
 func delivery(place: Dictionary, x: float) -> bool:
 	if not bool(place.get("deliver",false)):
