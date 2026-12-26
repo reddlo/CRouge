@@ -3,13 +3,13 @@
 <path fill="#FFFCF3" fill-rule="evenodd" d="M277.5 608.4L400.5 900L603.8 882.5L748.5 586.3Z" data-cavity="paper"/>
 </g>
 <g id="water" inkscape:groupmode="layer" inkscape:label="water">
-<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M277.5 608.4L400.5 900L603.8 882.5L748.5 586.3Z" />
+<defs><clipPath id="level"><path fill="#181926" fill-rule="nonzero" d="M277.5 608.4L400.5 900L603.8 882.5L748.5 586.3Z" />
 </clipPath></defs><g clip-path="url(#level)">
 <path fill="#60D6E6" fill-rule="evenodd" d="M-5 707h1040v1100h-1040Z" />
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M105 481L887 428L942 562L83 571Z" />
+<path fill="#181926" fill-rule="nonzero" d="M105 481L887 428L942 562L83 571Z" />
 <g transform="translate(449 474) rotate(0) scale(1.2)" >
 <path fill="#181926" fill-rule="evenodd" d="M-84 27L-86 -68L-55 -105L2 -126L70 -102L91 -53L79 28ZM-40 -26L-33 -65L5 -77L42 -55L41 -19L10 -7L-23 -9Z" />
 </g>
@@ -27,16 +27,12 @@
 
 </g>
 <g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
-<g transform="translate(489 526) rotate(0) scale(1)" >
-<path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
-</g>
 <g transform="translate(491 943) rotate(0) scale(0.9)" >
-<path fill="#181926" fill-rule="evenodd" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
+<path fill="#181926" fill-rule="nonzero" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M151 631L882 591L865 645L176 692Z" />
+<path fill="#594469" fill-rule="nonzero" d="M151 631L882 591L865 645L176 692Z" />
 </g>
 <g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
-<path fill="#594469" fill-rule="evenodd" d="M645.93 911.482924528302l18 -13l14 20l-14 -10Z" />
+<path fill="#594469" fill-rule="nonzero" d="M645.93 911.482924528302l18 -13l14 20l-14 -10Z" />
 </g>
 </svg>
