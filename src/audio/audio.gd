@@ -22,6 +22,7 @@ var _active: bool = false
 var _wet: bool = false
 var _paused: bool = false
 var _hold: float = 0.0
+var _water_gap: float = 0.0
 var _focus: float = 0.0
 var _speech: float = 0.0
 var _pending: Array[Dictionary] = []
@@ -107,6 +108,7 @@ func _clear() -> void:
 	_air = 0.0
 	_motion = 0.0
 	_hold = 0.0
+	_water_gap = 0.0
 	_focus = 0.0
 	_speech = 0.0
 	_pending.clear()
@@ -138,11 +140,15 @@ func set_battle_paused(paused: bool) -> void:
 
 
 ## 从战后页跳回某一刻时，静默还原板面，不能把历史事件一起放出来。
-func seek_battle(opts: Dictionary, events: Array, through: int, day: int = 1) -> void:
+func seek_battle(opts: Dictionary, events: Array, through: int, day: int = 1, kind: String = "night") -> void:
 	if through < -1 or through >= events.size():
 		push_error("战斗声音跳转越界 %d / %d" % [through, events.size()])
 		return
-	begin_battle(opts, day)
+	if through >= 0 and events[through].k == "完":
+		_clear()
+		_music.stop_now()
+		return
+	begin_battle(opts, day, kind)
 	for i: int in range(through + 1):
 		_pressure(events[i])
 	_tilt = _target
@@ -168,12 +174,14 @@ func battle_event(e: Dictionary) -> void:
 		set_music("")
 	var side: int = Events.side(e)
 	var group: String = Bank.CUES[key][2]
-	if _hold > 0.0:
-		# 同拍的「完」、断声、翻边都不能盖过最后一下。普通连锁不积压到下一拍。
-		if group in ["count", "bucket", "result"]:
-			_pending.append({"key": key, "side": side})
+	if group in ["count", "bucket", "result"]:
+		# 数声要完整，连抢两瓢也要各有一下水响。普通连锁不积压到下一拍。
+		if _hold > 0.0 or _water_gap > 0.0 or not _pending.is_empty():
+			_pending.append({"key": key, "side": side, "amount": int(e.n)})
+			return
+	elif _hold > 0.0:
 		return
-	_play(key, side, Events.weight_pitch(e))
+	_play(key, side, int(e.n))
 
 
 func _pressure(e: Dictionary) -> void:
@@ -199,25 +207,31 @@ func _pressure(e: Dictionary) -> void:
 	_target = next
 
 
-func _play(key: String, side: int, pitch: float = 1.0) -> void:
+func _play(key: String, side: int, amount: int) -> void:
 	var info: Array = Bank.CUES[key]
+	var pitch: float = Events.pitch(key, amount)
+	var gain: float = Events.spill_gain(amount) if key == "spill" else 1.0
+	var duration: float = float(info[3]) * 0.001 / pitch
 	if info[2] == "count":
-		_hold = float(info[3]) * 0.001 + 0.018
+		_hold = duration + 0.018
 	elif info[2] in ["bucket", "result"]:
-		_focus = maxf(_focus, float(info[3]) * 0.001)
+		_focus = maxf(_focus, duration)
+		if key in ["steal", "cut", "spill"]:
+			_water_gap = minf(.14, duration * .4)
 	_mix.duck(_hold > 0.0, _focus > 0.0)
 	_update_music(0.0)
 	_apply_beds()
-	_mix.fire(key, side, pitch)
+	_mix.fire(key, side, pitch, gain)
 
 
 func _process(delta: float) -> void:
 	_hold = maxf(_hold - delta, 0.0)
+	_water_gap = maxf(_water_gap - delta, 0.0)
 	_focus = maxf(_focus - delta, 0.0)
 	_speech = maxf(_speech - delta, 0.0)
-	while _hold == 0.0 and not _pending.is_empty():
+	if _hold == 0.0 and _water_gap == 0.0 and not _pending.is_empty():
 		var next: Dictionary = _pending.pop_front()
-		_play(next.key, next.side)
+		_play(next.key, next.side, next.amount)
 	_mix.duck(_hold > 0.0, _focus > 0.0)
 	_update_music(delta)
 	if _beds.is_empty() or _paused:

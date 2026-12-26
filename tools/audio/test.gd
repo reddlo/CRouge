@@ -34,6 +34,7 @@ func _test() -> void:
 	_fixtures()
 	_board()
 	_count()
+	_fast_forward()
 	_pool()
 	_music()
 	_layer_mix()
@@ -66,14 +67,17 @@ func _routing() -> void:
 	check(E.cue({"k": "声", "n": 4}) == "four", "第四声")
 	check(E.cue({"k": "完", "n": -1}) == "draw", "平局")
 	check(E.side({"k": "移", "o": "0/1/圆", "x": {"to": "1/1/圆"}}) == 1, "过板随落点")
+	check(E.side({"k": "变", "o": "0/1/圆", "s": "1:板1", "x": {"to": "方"}}) == 0, "变形留在原处")
 	check(E.cue({"k": "口", "x": {"how": "坏"}}) == "?", "拒绝未知状态")
+	for calls: int in [0, 1, 2]:
+		check(E.spill_gain(calls) < E.spill_gain(calls + 1), "水多时洒得响")
+		check(E.pitch("spill", calls) > E.pitch("spill", calls + 1), "水多时洒得久")
 	for shape: String in ["方", "圆", "软", "气"]:
 		var e: Dictionary = {"k": "落", "o": "0/1/" + shape}
 		check(E.cue(e) == E.FALL[shape], "落" + shape)
 		var last: float = 2.0
 		for n: int in [1, 8, 27, 65, 130, 200, 660]:
-			e.n = n
-			var pitch: float = E.weight_pitch(e)
+			var pitch: float = E.pitch(E.cue(e), n)
 			check(last > pitch, "%s %d 应更低" % [shape, n])
 			last = pitch
 
@@ -153,6 +157,36 @@ func _count() -> void:
 	audio.battle_event({"k": "断", "n": 10, "o": "1"})
 	audio._process(.5)
 	check(audio._mix.last_take.has("cut") and audio._beds[0].volume_linear > 0., "断声后雨回来")
+
+
+func _fast_forward() -> void:
+	var opts: Dictionary = {"line": 180}
+	var burst: Array = [
+		{"k": "声", "n": 1, "o": "1"},
+		{"k": "抢", "n": 10, "o": "1"},
+		{"k": "抢", "n": 5, "o": "1"},
+		{"k": "声", "n": 2, "o": "1"},
+		{"k": "声", "n": 3, "o": "1"},
+		{"k": "完", "n": 1},
+	]
+	audio.begin_battle(opts)
+	for e: Dictionary in burst:
+		audio.battle_event(e)
+	audio._process(.35)
+	var take: int = audio._mix.last_take.steal
+	check(audio._pending.size() == 4 and audio._water_gap > 0., "第一瓢水响独立")
+	audio._process(.12)
+	check(audio._pending.size() == 3 and audio._mix.last_take.steal != take, "第二瓢不同")
+	audio._process(.12)
+	check(audio._pending.size() == 2 and audio._hold > 0., "第二声等水响")
+	audio._process(.38)
+	check(audio._pending.size() == 1 and audio._hold > 0., "第三声等第二声")
+	audio._process(.42)
+	check(audio._pending.is_empty() and audio._mix.last_take.has("lose"), "快进仍有结果")
+	audio.seek_battle(opts, burst, 1, 8, "wild")
+	check(audio._music.current == "battle", "第八天非夜战回看不进封口")
+	audio.seek_battle(opts, burst, 5)
+	check(not audio._active and audio._beds.is_empty() and audio._music.current == "", "回看至完静默")
 
 
 func _pool() -> void:

@@ -35,10 +35,12 @@ func on_log_shown(event: Dictionary) -> void:
 - `ui_event(action, ok)` 在操作出结果时调一次，能直接传 `RunFlow.act` 使用的动作字典和结果的 `ok`。手势用 `ui_event("lift")`、`ui_event("place")`、`ui_event("reject")`、`ui_event("page")`，中文名也能用。同一次拖放已传动作就不用再送放下。
 - `speak(line.who, line.text)` 在一句首次出现时调一次，文本全出或重绘不重调。没招呼可说时 `speak(who)` 仍响。长度 6–42 字逐渐放慢，最长比短句长约 27%。「薄的」「厚的」共用两片的不同音区，「小的」用隔代的高音区。无署名、旁白、你、旧提手、全场静音。
 - `set_music("title" / "day" / "dusk" / "ending")` 按场景调用。空串淡出。白天切摊子或点对白不重起，回到白天从离开时继续。战斗由 `begin_battle` 自动选曲，第三参夜战 `"night"` 或小板 `"wild"`。每场从下一个八小节进，开头轮换六次。第八晚最后一根钉崩开才回到三层。结局最后一句开始前调 `finish_ending(moved)` 停乐，板动时传 true，只补一次板响。
-- `set_battle_paused(true/false)` 冻结持续声，短音自然结束，逐步照常送一条。`seek_battle(opts, log, through, day)` 静默还原至含该下标的一条，传 −1 回到起点。`end_battle()` 退出，已收到「完」会留出最后一声和胜负的尾音。
+- `set_battle_paused(true/false)` 冻结持续声，短音自然结束，逐步照常送一条。`seek_battle(opts, log, through, day, kind)` 静默还原至含该下标的一条，传 −1 回到起点，传「完」所在下标停声。小板也传 `"wild"`。`end_battle()` 退出，已收到「完」会留出最后一声和胜负的尾音。
 - `set_volume(track, linear)` 取 `master / music / sfx / ambient`，线性 0–1。木板传递规则信息，归音效。雨归环境。音频节点只改自己的总线，离树回收。
 - 12 条短音共用。同名超过上限丢掉重叠细响，关键提示可抢占低优先级。垫子独响时同拍的斗、崩钉、胜负顺延。变体等概率剔除上次编号。各条时长、峰值是变调前素材标称值，多变体文件从 `-1.ogg` 开始。表中“斗响”包括沾、离、抢、断、崩及胜负。
-- 验收用 Godot 4.8 和带 EBU R128 的 FFmpeg。仓库根执行 `py -3 -m pip install -r tools/audio/requirements.txt` 安装制作用依赖。运行 `py -3 -X utf8 tools/audio/check.py` 验成品和日志。只跑接入可用 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/audio/test.gd`。重建音效、音乐和清单分别用 `tools/audio/render.py`、`tools/audio/music.py`、`tools/audio/catalog.py`，可传单个音效或曲目名分批重建。
+- 一格没满先离水，只洒斗边一点。日志「离」的 `n` 越大，洒水越重越长。快进连抢时每瓢至少留 108 毫秒，之后才放下一声木敲。积压的斗响和数声按顺序收尾，不延长演出时钟。
+- 验收用 Godot 4.8 和带 EBU R128 的 FFmpeg。仓库根执行 `py -3 -m pip install -r tools/audio/requirements.txt` 安装制作用依赖。运行 `py -3 -X utf8 tools/audio/check.py` 验清单、许可、成品、日志和引擎总线。只验文件可加 `--files-only`，引擎路径可用 `--godot` 指定。重建音效、音乐和清单分别用 `tools/audio/render.py`、`tools/audio/music.py`、`tools/audio/catalog.py`，前两个可传单个音效或曲目名分批重建。
+- 试听用 `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/audio/probe.gd -- --dump`。从总线截取翻边、落块、断声和胜负，存到 `tools/audio/.scratch/battle-probe.wav`。追加 `--fixture=day8-1 --speed=4` 可听指定样例。
 - 逐个文件的来源存放在 `tools/audio/LICENSES/audio.md`，由外壳线复制到发行目录 `LICENSES/audio.md`。所有素材均可离线重建。
 
 <!-- 声音清单 -->
