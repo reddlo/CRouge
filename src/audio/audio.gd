@@ -163,7 +163,7 @@ func battle_event(e: Dictionary) -> void:
 		return
 	# 姿态由日志决定。即使新动作还没有配上短音，也要在这一帧更新木板。
 	_pressure(e)
-	var key: String = Events.cue(e)
+	var key: String = Events.cue(e, _paused)
 	if key == "?":
 		push_error("声音未识别战斗日志第 %s 条 %s" % [e.get("i", "?"), e])
 		return
@@ -175,8 +175,8 @@ func battle_event(e: Dictionary) -> void:
 		set_music("")
 	var side: int = Events.side(e)
 	var group: String = Bank.CUES[key][2]
-	if group in ["count", "bucket", "result"]:
-		# 数声要完整，连抢两瓢也要各有一下水响。普通连锁不积压到下一拍。
+	if _paused or group in ["count", "bucket", "result"]:
+		# 数声要完整。逐步时玩家刚点的动作顺延，连播时普通连锁不积压到下一拍。
 		if _hold > 0.0 or _water_gap > 0.0 or not _pending.is_empty():
 			_pending.append({"key": key, "side": side, "amount": int(e.n)})
 			return
@@ -222,7 +222,7 @@ func _play(key: String, side: int, amount: int) -> void:
 	_mix.duck(_hold > 0.0, _focus > 0.0)
 	_update_music(0.0)
 	_apply_beds()
-	_mix.fire(key, side, pitch, gain)
+	_mix.fire(key, side, pitch, gain, _paused)
 
 
 func _process(delta: float) -> void:
