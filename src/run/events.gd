@@ -296,8 +296,8 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var h := RunShelf.get_item(state, int(bind[key]))
 		if not h.is_empty() and h.get("inner") is Dictionary:
 			t = t.replace("{inner}", str(RunData.item(str(h["inner"]["id"])).get("name", "")))
-	var dn := count_words(dianzi_count(state))  # 垫子歇过以后从一数起，骨架自己算
-	t = t.replace("{count}", dn).replace("{dianzi_n}", dn).replace("{两千零九}", dn)
+	# 垫子歇过以后从一数起（RunEvents.dianzi_count）；fill_value 也改调它以后这一行可删
+	t = t.replace("{dianzi_n}", count_words(dianzi_count(state)))
 	# 其余占位统一走 RunWords.fill_line（契约七第四节）：逐句填，填不出的那一句不出
 	var out := ""
 	for sent in sentences(t):

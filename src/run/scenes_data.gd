@@ -1,9 +1,8 @@
 class_name RunScenesData
-## 场面数据：先读剧情线的 data/story/scenes/，没有就读 data/run/scenes/（06 第 8 节那十二段转写的）。
+## 场面数据：读剧情线的 data/story/scenes/；读不到当场报错，不换旧稿。
 ## 管读、挑得出哪段（when）、绑变量（bind）。动词归 RunVerbs。
 
 const STORY_DIR := "res://data/story/scenes/"
-const FALLBACK_DIR := "res://data/run/scenes/"
 const CLUE_CAP := 2
 ## 第一局专用、往后不出的场面。数据里写 "first_run_only": true 也算；这张表是数据补上之前的兜底。
 const FIRST_RUN_ONLY := ["day1_filler"]
@@ -12,7 +11,7 @@ const FIRST_RUN_ONLY := ["day1_filler"]
 static func load_scenes() -> Array:
 	var out := _read_dir(STORY_DIR)
 	if out.is_empty():
-		out = _read_dir(FALLBACK_DIR)
+		push_error("场面数据读不到：%s 里没有场面" % STORY_DIR)
 	return out
 
 

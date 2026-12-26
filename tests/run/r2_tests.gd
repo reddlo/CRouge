@@ -13,6 +13,7 @@ func run(cb: Callable) -> void:
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
 		"t_pick_anyone", "t_offered_once", "t_last_shelf", "t_due_eve",
+		"t_live_cache_spent", "t_offer_leave", "t_borrowed_not_given",
 	]:
 		call(t)
 
@@ -558,3 +559,44 @@ func t_due_eve() -> void:
 	s["day"] = 5
 	RunLater.fire(s, "morning")
 	ok.call(_says_has(s, "明天就到日子"), "到期前一天清早出")
+
+
+## covered 2：卡面缓存的键带上今天花了多少（半截墙读它）。
+func t_live_cache_spent() -> void:
+	var s := fresh()
+	s["day"] = 3
+	RunShelf.place_new(s, RunShelf.new_item(s, "banjieqiang", 0))
+	RunLive.cards(s)
+	s["spent"] = 12
+	s["spent_total"] = 12
+	var cached := JSON.stringify(RunLive.cards(s))
+	RunLive._cache = {}
+	RunLive._order = []
+	ok.call(cached == JSON.stringify(RunLive.cards(s)), "花了钱以后卡面和重算的一样")
+
+
+## covered 4：收下托付后在挑肚子那页点「走」，帮忙次数不算。
+func t_offer_leave() -> void:
+	var s := fresh()
+	s["day"] = 3
+	RunShelf.place_new(s, RunShelf.new_item(s, "damenguo", 0))
+	s["phase"] = "event"
+	var qn := int(RunQuests.by_id("changding")["n"])
+	RunEvents.start_offer(s, qn)
+	var from := str(RunQuests.by_n(qn).get("from", ""))
+	var h0 := int(s["helps"].get(from, 0))
+	s = step(s, {"do": "choose", "i": 0}, "托付上门：收下")
+	ok.call(str(s["phase"]) == "pick", "先挑肚子")
+	var left := step(s, {"do": "leave"}, "挑肚子：走")
+	ok.call(int(left["helps"].get(from, 0)) == h0, "没收下：帮忙次数不算")
+	var took := step(s, {"do": "pick", "i": 0}, "挑肚子：收下")
+	ok.call(int(took["helps"].get(from, 0)) == h0 + 1, "真收下：帮忙次数才加")
+
+
+## covered 5：只借今晚的东西不许拿去送人、押出去。
+func t_borrowed_not_given() -> void:
+	var s := fresh()
+	var h := RunShelf.new_item(s, "gundan", 0)
+	h["tonight_only"] = true
+	RunShelf.place_new(s, h)
+	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": int(h["uid"])}) != "", "借来的不许拿走")
