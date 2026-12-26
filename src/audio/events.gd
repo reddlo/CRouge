@@ -74,7 +74,9 @@ static func cue(e: Dictionary) -> String:
 
 static func side(e: Dictionary) -> int:
 	var x: Dictionary = e.get("x", {})
-	var site: String = str(x.get("to", e.get("o", "")))
+	var site: String = str(e.get("o", ""))
+	if e.k == "移":
+		site = str(x.get("to", site))
 	if e.k == "完":
 		return int(e.n)
 	if e.k == "崩":
@@ -84,9 +86,16 @@ static func side(e: Dictionary) -> int:
 	return int(site.left(1)) if site.left(1) in ["0", "1"] else -1
 
 
-static func weight_pitch(e: Dictionary) -> float:
-	if e.k != "落":
+static func spill_gain(calls: int) -> float:
+	# 没舀够一格就离水，只有斗壁上的水，不能听成洒掉了两格。
+	return 0.38 if calls == 0 else minf(1.0, 0.58 + 0.17 * calls)
+
+
+static func pitch(key: String, amount: int) -> float:
+	if key == "spill":
+		return 1.46 if amount == 0 else maxf(0.83, 1.25 - 0.15 * amount)
+	if key not in ["square", "round", "soft", "gas"]:
 		return 1.0
 	# 分量从 1 至约 200 连续下降，轻重块跨约一个八度，极大块保留瞬态。
-	var mass: float = maxf(1.0, float(e.n))
+	var mass: float = maxf(1.0, float(amount))
 	return 0.64 + 0.72 / (1.0 + pow(mass / 31.0, 0.88))

@@ -1,5 +1,6 @@
 """验收交付 Ogg，直接量解码后的声音。失败时按资源路径列出，不改成品。"""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,10 +8,19 @@ import shutil
 import subprocess
 import sys
 
+# 本地可用 pip --target 安装，避免给游戏或系统 Python 加制作依赖。
+local_deps = Path(__file__).with_name(".scratch") / "deps"
+if local_deps.is_dir():
+    sys.path.insert(0, str(local_deps))
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
+from catalog import DOC, LICENSE, license_page, score_table, table
+from cues import BATTLE, UI, RESIDENTS
 from foley import RATE
 from music import MUSIC, TRACKS, metadata, meter
 from render import ALL, ROOT, SFX
@@ -31,9 +41,11 @@ def peak_db(x: np.ndarray) -> float:
     # 每个 48 kHz 采样间补三点。分块重叠，长文件内存也有上限。
     peak = 0.
     for start in range(0, len(x), RATE * 4):
-        block = x[max(0, start - 32):start + RATE * 4 + 32]
+        left = max(0, start - 32)
+        end = min(start + RATE * 4, len(x))
+        block = x[left:end + 32]
         up = resample_poly(block, 4, 1, axis=0, window=("kaiser", 8.0))
-        peak = max(peak, np.max(abs(up)))
+        peak = max(peak, np.max(abs(up[4 * (start - left):4 * (end - left)])))
     return db(peak)
 
 
@@ -69,6 +81,7 @@ def read(path: Path, seconds: float, channels: int, loop: bool) -> np.ndarray:
 
 def effects() -> list[str]:
     expected, errors, peaks = set(), [], {}
+    rendered = {}
     for cue in ALL:
         for i in range(1, cue.takes + 1):
             path = SFX / (cue.stem(i) + ".ogg")
@@ -79,6 +92,9 @@ def effects() -> list[str]:
                 peak = peak_db(y)
                 require(peak <= -1., f"真峰值 {peak:.2f} dBTP 超过 -1")
                 require(abs(db(np.max(abs(y))) - cue.peak) <= 2, "电平与清单差距超过 2 dB")
+                digest = hashlib.sha256(y).digest()
+                require(digest not in rendered, f"内容与 {rendered.get(digest)} 完全相同")
+                rendered[digest] = path.name
                 peaks[path.name] = peak
             except (ValueError, RuntimeError, OSError) as exc:
                 errors.append(f"{path.relative_to(ROOT)} {exc}")
@@ -124,14 +140,33 @@ def music() -> list[str]:
     return errors
 
 
-def engine(godot: str) -> list[str]:
-    cmd = [godot, "--headless", "--path", str(ROOT), "--script", "res://tools/audio/test.gd",
-           "--quit-after", "90"]
-    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", timeout=55)
-    print(result.stdout.strip())
-    if result.returncode or "0 错误" not in result.stdout or "ERROR:" in result.stderr:
-        return [result.stderr or f"引擎未正常跑完，退出码 {result.returncode}"]
+def catalog() -> list[str]:
+    try:
+        require(LICENSE.read_text(encoding="utf8") == "\n".join(license_page()) + "\n",
+                f"{LICENSE} 源录音或逐个成品的许可有变化，请重建")
+        page = DOC.read_text(encoding="utf8")
+        for section in [score_table(), table(BATTLE), table(UI), table(RESIDENTS)]:
+            require("\n".join(section) in page, f"{DOC} 声音清单过期，请重建")
+        require(len(RESIDENTS) == 20 and all(c.takes in [3, 4] for c in RESIDENTS), "居民变体数量")
+        require(len(ALL) == len({c.key for c in ALL}), "清单中的声音名重复")
+        print("声音清单和逐文件许可一致")
+    except (OSError, ValueError) as exc:
+        return [str(exc)]
     return []
+
+
+def engine(godot: str) -> list[str]:
+    errors = []
+    for script, success in [("test", "0 错误"), ("probe", "总线实测通过")]:
+        cmd = [godot, "--headless", "--path", str(ROOT), "--script", f"res://tools/audio/{script}.gd"]
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", timeout=35)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return errors + [str(exc)]
+        print(result.stdout.strip())
+        if result.returncode or success not in result.stdout or "ERROR:" in result.stderr:
+            errors.append(result.stderr or f"{script} 未正常跑完，退出码 {result.returncode}")
+    return errors
 
 
 def main() -> int:
@@ -139,7 +174,8 @@ def main() -> int:
     p.add_argument("--files-only", action="store_true", help="只验收资产")
     p.add_argument("--godot", default=os.environ.get("GODOT") or shutil.which("godot") or GODOT)
     args = p.parse_args()
-    errors = effects()
+    errors = catalog()
+    errors.extend(effects())
     errors.extend(music())
     if not args.files_only:
         errors.extend(engine(args.godot))
