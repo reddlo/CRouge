@@ -1,230 +1,244 @@
 {
-  "_说明": "换口时按这张表重算数字。k 是一次响的预算倍率（百分数，接满 = 100）：越难响、越晚响，一次给得越多。新口的 k ÷ 旧口的 k，乘到那条效果每个动作的 share 上，最后整体夹在 rules.json 的 share_k_min 到 share_k_max 之间。tick2 的 k 按物品秒数算：200 ÷ 秒。ev 为真的口带着「引起这件事的那一堆」，底里写 pile:ev、grow 的只能配这些口。feeds 是这张口等的事，底里有这些动作就是自己喂自己，不许配。",
-  "trig": {
-    "full": {
-      "k": 100
-    },
-    "start": {
-      "k": 50
-    },
-    "tick2": {
-      "k": 0,
-      "per_secs": 200
-    },
-    "in_fall": {
-      "k": 75,
-      "feeds": []
-    },
-    "out_fall": {
-      "k": 75,
-      "feeds": []
-    },
-    "side_fall": {
-      "k": 45,
-      "feeds": []
-    },
-    "front_fall": {
-      "k": 80,
-      "feeds": []
-    },
-    "wet": {
-      "k": 60,
-      "feeds": [
-        "pour"
-      ]
-    },
-    "spill": {
-      "k": 85,
-      "feeds": []
-    },
-    "spill_own": {
-      "k": 50,
-      "feeds": [
-        "pour"
-      ]
-    },
-    "waste_own": {
-      "k": 70,
-      "feeds": [
-        "pour"
-      ]
-    },
-    "roll_own": {
-      "k": 55,
-      "ev": true,
-      "feeds": [
-        "rollall"
-      ]
-    },
-    "roll_opp": {
-      "k": 65,
-      "ev": true,
-      "feeds": [
-        "rollall"
-      ]
-    },
-    "cross_in": {
-      "k": 130,
-      "ev": true,
-      "feeds": [
-        "rollall",
-        "push",
-        "crack"
-      ]
-    },
-    "cross_out": {
-      "k": 130,
-      "ev": true,
-      "feeds": [
-        "rollall",
-        "push",
-        "crack"
-      ]
-    },
-    "sink_own": {
-      "k": 95,
-      "feeds": [
-        "knock",
-        "push",
-        "crack",
-        "rollall"
-      ]
-    },
-    "sink_opp": {
-      "k": 95,
-      "feeds": [
-        "knock",
-        "push",
-        "crack",
-        "rollall"
-      ]
-    },
-    "sink_any": {
-      "k": 60,
-      "feeds": [
-        "knock",
-        "push",
-        "crack",
-        "rollall"
-      ]
-    },
-    "hit_own": {
-      "k": 85,
-      "feeds": []
-    },
-    "turn_own": {
-      "k": 120,
-      "feeds": [
-        "turn"
-      ]
-    },
-    "low": {
-      "k": 150,
-      "feeds": []
-    },
-    "high": {
-      "k": 150,
-      "feeds": []
-    },
-    "flat": {
-      "k": 200,
-      "feeds": []
-    },
-    "call_me": {
-      "k": 120,
-      "nth_k": 240,
-      "feeds": [
-        "rush"
-      ]
-    },
-    "call_opp": {
-      "k": 120,
-      "nth_k": 240,
-      "feeds": [
-        "cut"
-      ]
-    },
-    "gooed": {
-      "k": 150,
-      "feeds": [
-        "goo"
-      ]
-    },
-    "unlid": {
-      "k": 150,
-      "feeds": [
-        "lid"
-      ]
-    },
-    "unlid_out": {
-      "k": 120,
-      "feeds": [
-        "lid"
-      ]
-    },
-    "unlid_side": {
-      "k": 90,
-      "feeds": [
-        "lid"
-      ]
-    },
-    "pop_own": {
-      "k": 150,
-      "feeds": [
-        "prick"
-      ]
-    },
-    "pop_opp": {
-      "k": 150,
-      "feeds": [
-        "prick"
-      ]
-    },
-    "rise": {
-      "k": 90,
-      "feeds": [
-        "tide"
-      ]
-    },
-    "block": {
-      "k": 95,
-      "ev": true,
-      "needs_tag": "沿",
-      "feeds": []
-    },
-    "seg_fall": {
-      "k": 60,
-      "feeds": [
-        "fall"
-      ]
-    }
+ "_说明": "换口时按这张表重算数字。k 是一次响的预算倍率（百分数，接满 = 100）。接满以外，等一件事的口都写 per_secs：专门搭起来时大约几秒响一次 × 100，k = per_secs ÷ 宿主秒数，和接满同一个办法（审查 break 第 1 条）。start 只在开场一次，k 固定 300。新口的 k ÷ 旧口的 k 乘到 share 上，夹在 share_k_min 到 share_k_max 之间，每场一次和开场的口上限放到 share_k_max_once。ev 为真的口带着「引起这件事的那一堆」。feeds 是这张口等的事，底里有这些动作就是自己喂自己。",
+ "trig": {
+  "full": {
+   "k": 100
   },
-  "cond": {
-    "low": 170,
-    "high": 170,
-    "flat": 200,
-    "not_low": 130,
-    "out_empty": 125,
-    "belly_empty": 110,
-    "has_stash": 100,
-    "dumped": 150,
-    "water_half": 160,
-    "before_rise": 200,
-    "ev_opp": 160,
-    "ev_own": 140,
-    "ev_round": 140,
-    "seg_tip": 100,
-    "opp_heavier": 170
+  "start": {
+   "k": 300
   },
-  "ev_cond": [
-    "ev_opp",
-    "ev_own",
-    "ev_round"
-  ],
-  "limit": {
-    "max_1": 220,
-    "max_2": 150,
-    "max_3": 125,
-    "mod_per": 100
+  "tick2": {
+   "per_secs": 200
+  },
+  "in_fall": {
+   "feeds": [],
+   "per_secs": 250
+  },
+  "out_fall": {
+   "feeds": [],
+   "per_secs": 250
+  },
+  "side_fall": {
+   "feeds": [],
+   "per_secs": 200
+  },
+  "front_fall": {
+   "feeds": [],
+   "per_secs": 300
+  },
+  "wet": {
+   "feeds": [
+    "pour"
+   ],
+   "per_secs": 250
+  },
+  "spill": {
+   "feeds": [],
+   "per_secs": 300
+  },
+  "spill_own": {
+   "feeds": [
+    "pour"
+   ],
+   "per_secs": 200
+  },
+  "waste_own": {
+   "feeds": [
+    "pour"
+   ],
+   "per_secs": 300
+  },
+  "roll_own": {
+   "ev": true,
+   "feeds": [
+    "rollall"
+   ],
+   "per_secs": 250
+  },
+  "roll_opp": {
+   "ev": true,
+   "feeds": [
+    "rollall"
+   ],
+   "per_secs": 350
+  },
+  "cross_in": {
+   "ev": true,
+   "feeds": [
+    "rollall",
+    "push",
+    "crack"
+   ],
+   "per_secs": 600
+  },
+  "cross_out": {
+   "ev": true,
+   "feeds": [
+    "rollall",
+    "push",
+    "crack"
+   ],
+   "per_secs": 600
+  },
+  "sink_own": {
+   "feeds": [
+    "knock",
+    "push",
+    "crack",
+    "rollall"
+   ],
+   "per_secs": 400
+  },
+  "sink_opp": {
+   "feeds": [
+    "knock",
+    "push",
+    "crack",
+    "rollall"
+   ],
+   "per_secs": 400
+  },
+  "sink_any": {
+   "feeds": [
+    "knock",
+    "push",
+    "crack",
+    "rollall"
+   ],
+   "per_secs": 300
+  },
+  "hit_own": {
+   "feeds": [],
+   "per_secs": 400
+  },
+  "turn_own": {
+   "feeds": [
+    "turn"
+   ],
+   "per_secs": 500
+  },
+  "low": {
+   "feeds": [],
+   "per_secs": 800
+  },
+  "high": {
+   "feeds": [],
+   "per_secs": 800
+  },
+  "flat": {
+   "feeds": [],
+   "per_secs": 1000
+  },
+  "call_me": {
+   "nth_k": 240,
+   "feeds": [
+    "rush"
+   ],
+   "per_secs": 400
+  },
+  "call_opp": {
+   "nth_k": 240,
+   "feeds": [
+    "cut"
+   ],
+   "per_secs": 400
+  },
+  "gooed": {
+   "feeds": [
+    "goo"
+   ],
+   "per_secs": 800
+  },
+  "unlid": {
+   "feeds": [
+    "lid"
+   ],
+   "per_secs": 800
+  },
+  "unlid_out": {
+   "feeds": [
+    "lid"
+   ],
+   "per_secs": 600
+  },
+  "unlid_side": {
+   "feeds": [
+    "lid"
+   ],
+   "per_secs": 500
+  },
+  "pop_own": {
+   "feeds": [
+    "prick"
+   ],
+   "per_secs": 800
+  },
+  "pop_opp": {
+   "feeds": [
+    "prick"
+   ],
+   "per_secs": 800
+  },
+  "rise": {
+   "feeds": [
+    "tide"
+   ],
+   "per_secs": 210
+  },
+  "block": {
+   "ev": true,
+   "needs_tag": "沿",
+   "feeds": [],
+   "per_secs": 400
+  },
+  "seg_fall": {
+   "feeds": [
+    "fall"
+   ],
+   "per_secs": 200
+  },
+  "goo_any": {
+   "per_secs": 500,
+   "feeds": [
+    "goo"
+   ]
+  },
+  "unlid_own": {
+   "per_secs": 500,
+   "feeds": [
+    "lid"
+   ]
   }
+ },
+ "cond": {
+  "low": 170,
+  "high": 170,
+  "flat": 200,
+  "not_low": 130,
+  "out_empty": 125,
+  "belly_empty": 110,
+  "has_stash": 100,
+  "dumped": 150,
+  "water_half": 160,
+  "before_rise": 125,
+  "ev_opp": 160,
+  "ev_own": 140,
+  "ev_round": 140,
+  "seg_tip": 100,
+  "opp_heavier": 130,
+  "front_stuck": 160,
+  "water_full": 100,
+  "front_empty": 100
+ },
+ "ev_cond": [
+  "ev_opp",
+  "ev_own",
+  "ev_round"
+ ],
+ "limit": {
+  "max_1": 220,
+  "max_2": 150,
+  "max_3": 125,
+  "mod_per": 100
+ }
 }

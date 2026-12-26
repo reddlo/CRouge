@@ -28,20 +28,22 @@ func test_after_loss_kinds(t) -> void:
 func test_after_night_bonds(t) -> void:
 	var shelf := [H.hand(1, "gundan", 0, 1), H.hand(2, "menkan", 0, 2), H.hand(3, "madai", 0, 3), H.hand(4, "shiniezi", 0, 6)]
 	var s := shelf
-	var ev: Array = []
 	for i in range(3):
-		var r := S.after_night(s)
-		s = r["shelf"]
-		ev += r["events"]
+		s = S.after_night(s)["shelf"]
 	t.eq(s[0]["nights"], 3, "过了三晚")
 	t.eq(s[0]["beside"]["2"], 3, "1 和 2 挨了三晚")
-	t.eq(s[0]["dents"][0], {"id": "shu", "with": "menkan"}, "同族：熟")
-	t.eq(s[1]["dents"].size(), 2, "门槛两边都挨满")
+	t.eq(s[0]["dents"].size(), 0, "不再自动结痕")
+	t.eq(S.bond_options(s).size(), 2, "两对可以认熟，隔一格的不算")
+	var r := S.after_night(s, {}, {"bond": [1, 2]})
+	t.eq(r["shelf"][0]["dents"][0], {"id": "shu", "with": "menkan"}, "同族：熟")
+	var r2 := S.after_night(r["shelf"], {}, {"bond": [2, 3]})
 	var kinds := {}
-	for d in s[2]["dents"]:
+	for d in r2["shelf"][1]["dents"]:
 		kinds[d["id"]] = d["with"]
-	t.eq(kinds.get("rang", ""), "menkan", "一大一小：让")
-	t.eq(s[3]["dents"].size(), 0, "隔一格的不算挨着")
+	t.eq(kinds.get("rang", ""), "madai", "一大一小：让")
+	t.eq(r2["shelf"][1]["dents"].size(), 2, "门槛一道熟一道让")
+	var r3 := S.after_night(r2["shelf"], {}, {"bond": [1, 4]})
+	t.eq(r3["events"][0]["k"], "认不了熟", "没挨着的认不了")
 
 
 func test_bond_effects(t) -> void:
