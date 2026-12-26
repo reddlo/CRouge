@@ -19,7 +19,8 @@ static func draw(c: Control, f: Frame) -> void:
 		var turn := (smoothstep(0.0,0.38,spill) - smoothstep(0.55,1.0,spill)) * 1.95
 		turn += sin(PI * back) * 0.52
 		var count: bool = f.kind in ["声","抢"] and int(f.event.o) == side
-		var stroke := _effort(f,side,wet,count)
+		# 钉子没崩光：板子钉死，桶也不晃
+		var stroke := _effort(f,side,wet,count) if not int(f.state.nails) else 0.0
 		pos.y += stroke * 12.0 * f.power
 		var rot := dir * (turn + stroke * 0.12) * f.power
 		# 绕斗腹的销翻出，斗口向外，斗底不会扫到板上的堆。

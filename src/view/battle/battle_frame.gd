@@ -182,8 +182,10 @@ func _transform_board() -> void:
 			if not state.nails:
 				angle += sign_side(int(e.o[0])) * force * 0.00093
 		elif e.k == "崩":
-			center.y -= rebound * 14
-			angle += rebound * 0.024 if not state.nails else 0.0
+			# 最后一根崩开那一下给足分量：整块板先往上一弹再砸下去，往重的那头甩
+			var last := int(e.n) == 0
+			center.y -= rebound * (38.0 if last else 14.0)
+			angle += rebound * (0.06 if last else 0.024) if not state.nails else 0.0
 		elif e.k == "声":
 			angle += sign_side(int(e.o)) * rebound * 0.013
 
