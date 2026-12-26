@@ -19,8 +19,8 @@
     "flags_all": [],
     "flags_none": [],
     "history": {
-      "endings": [
-        "has",
+      "last_ending": [
+        "is",
         "settle"
       ]
     }
@@ -55,7 +55,7 @@
         },
         {
           "gain_item": {
-            "from": "old_handle",
+            "from": "last_shelf",
             "tier": "today"
           }
         }
@@ -113,5 +113,5 @@
   },
   "cooldown_runs": 4,
   "clue": [],
-  "note": "上一局走了结局一。from old_handle 这里指上一局散在晒场的那几件。"
+  "note": "上一局走了结局一。买回的是上一局散在晒场的那几件之一（from last_shelf，局末存最沉三件）；老存档没有就这项压暗。"
 }

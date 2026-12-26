@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate  # noqa: E402
+from check_facts import check_facts  # noqa: E402
 from schema import (RESIDENTS, LEADS, SPEAKERS, PLACES, KINDS, GROUPS,  # noqa: E402
                     SPEAKER_OWNER, QUEST_IDS, LIMITS, QUOTA)
 
@@ -170,6 +171,7 @@ def check_scene(s, fname, verbs, rep, stats):
         check_ending(s, where, rep)
         return
     check_body(s, where, verbs, rep)
+    check_facts(s, where, rep, ROOT)
     count_scene(s, where, verbs, rep, stats)
 
 
@@ -411,6 +413,8 @@ def main():
     quota_report(stats, rep)
     import check_more
     check_more.run_all(STORY, verbs, rep, load)
+    import check_keys
+    check_keys.run_all(ROOT, STORY, rep, load)
     print(f"场面 {stats['total']} 段；分组 {stats['group']}；看架子 {stats['shelf']} 段")
     print("每位段数：" + "，".join(f"{p}{stats['people'].get(p, 0)}" for p in RESIDENTS))
     print("线索出现段数：" + json.dumps(stats["clue"], ensure_ascii=False))

@@ -11,12 +11,15 @@
   "when": {
     "day": [
       2,
-      8
+      7
     ],
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null
+    "history": null,
+    "people_here": [
+      "撑着"
+    ]
   },
   "weight": 3,
   "stage": "过堂斜在当中，高的那头刚有人说完话，低的那头还在往外漏。",
@@ -49,7 +52,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "‘就挂四件，都是圆的。’它家原话。"
+        "text": "明晚是{next_foe}。‘{next_trick}’它家原话。"
       },
       "later": []
     },
