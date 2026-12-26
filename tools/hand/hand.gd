@@ -46,7 +46,7 @@ func _boot(port: int) -> void:
 	await _settle()
 	var err := server.listen(port, "127.0.0.1")
 	if err != OK:
-		push_error("手：端口 %s 开不了（%d）" % [args["hand-port"], err])
+		push_error("手：端口 %d 开不了（%d）" % [port, err])
 		get_tree().quit(3)
 		return
 	last_cmd_ms = Time.get_ticks_msec()
