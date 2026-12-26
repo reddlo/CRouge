@@ -11,6 +11,8 @@ func _init(runner: Object) -> void:
 func all() -> void:
 	write_fail_keeps_old()
 	bak_fallback()
+	move_fail_keeps_original()
+	version_single_keep()
 	clear_removes_bak()
 	validate_rejects_missing()
 	old_build_run_rejected()
@@ -55,6 +57,29 @@ func bak_fallback() -> void:
 	t.ok(int(r3.data.get("runs", 0)) == 12, "坏档挪走以后再读不会每次多一份备份")
 	var keeps := Array(DirAccess.get_files_at(dir)).filter(func(n: String) -> bool: return n.contains("broken"))
 	t.ok(keeps.size() == 1, "坏档只另存一份")
+
+
+## 统筹补：坏档挪不走（磁盘满）时原档原地留着，不删。
+func move_fail_keeps_original() -> void:
+	var dir: String = t.temp_dir("mvfail")
+	var path := dir.path_join("meta.json")
+	_write(path, "{坏了")
+	RunSave.test_fault = "rename"
+	var r := RunSave.read_json(path)
+	RunSave.test_fault = ""
+	t.ok(not r.ok and str(r.error).contains("原地留着"), "挪不走要说清楚")
+	t.ok(FileAccess.file_exists(path), "挪不走时原档还在")
+
+
+## 统筹补：版本认不得的存档只留一份另存，不再一份 .v99 一份 .broken。
+func version_single_keep() -> void:
+	var dir: String = t.temp_dir("ver")
+	var path := dir.path_join("meta.json")
+	_write(path, JSON.stringify({"v": 99, "runs": 3}))
+	RunSave.read_json(path)
+	RunSave.read_json(path)
+	var keeps := Array(DirAccess.get_files_at(dir)).filter(func(n: String) -> bool: return n.ends_with(".keep"))
+	t.ok(keeps.size() == 1 and str(keeps[0]).contains(".v99."), "认不得的版本只另存一份（%s）" % [keeps])
 
 
 ## 第 2 条的配套：清掉一局、清掉存档时 .bak 和 .tmp 一起走，否则会复活。

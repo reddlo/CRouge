@@ -73,6 +73,8 @@ func show_view(data: Dictionary) -> void:
 
 ## 一局画面被外壳页盖住：战斗先停下，记住停之前在不在放。
 func _hold_base() -> void:
+	if _base != null and _base.has_method("set_overlay_open"):
+		_base.call("set_overlay_open", true)  # 打完还没翻页时，两秒倒计时冻住
 	if _base != null and _base.has_method("seek_seconds") and bool(_base.get("ready_to_play")):
 		_base_was_playing = bool(_base.get("playing"))
 		_base.call("pause")
@@ -199,6 +201,8 @@ func _show_after(data: Dictionary) -> void:
 func _resume(which: String) -> bool:
 	if not _back_from_overlay or _battle.is_empty() or int(_shown_key.get(which, -1)) != int(_battle.key):
 		return false
+	if current.has_method("set_overlay_open"):
+		current.call("set_overlay_open", false)
 	if which == "battle" and current.has_method("seek_seconds"):
 		var replay: Object = current.get("replay")
 		if replay != null and replay.get("options") is Dictionary:
