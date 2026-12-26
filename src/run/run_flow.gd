@@ -12,7 +12,7 @@ const CAN := {
 	"pick": ["pick", "leave"],
 	"plank": ["lay", "leave"],
 	"wild": ["fight", "leave"] + ORGANIZE,
-	"rack": ["fight"] + ORGANIZE,
+	"rack": ["fight", "deliver"] + ORGANIZE,
 	"battle": ["next"],
 	"result": ["next", "retry"],
 	"night": ["next", "acquaint"] + ORGANIZE,
@@ -159,7 +159,7 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 		"wild":
 			return RunNight.wild(s, what)
 		"rack":
-			return RunNight.fight(s)
+			return RunNight.deliver_here(s, int(a.get("uid", 0))) if what == "deliver" else RunNight.fight(s)
 		"battle":
 			return RunNight.to_result(s)
 		"result":

@@ -99,3 +99,53 @@ func p_morning_screen() -> void:
 	RunFlow.start_day(s2)
 	var m3: Variant = RunFlow.view(s2)["top"]["morning"]
 	ok(m3 is Dictionary and m3["items"].filter(func(x): return str(x["what"]) == "nest").size() == 1 and not m3["items"].any(func(x): return str(x["what"]) == "quest"), "清早 第三天肚子一次讲完（套和托付一条）")
+
+
+## 第 17 条：今晚的对手就是收件人时，傍晚前那页能当面交；走一遍收的人的话再回到傍晚前，战斗不变。
+func p_deliver_to_foe() -> void:
+	var s := RunFlow.new_run(31, "plain", 0, {"runs": 2})
+	s["day"] = 4
+	var q: Dictionary = {}
+	var h: Dictionary = {}
+	for n in RunQuests.all():
+		var qq := RunQuests.by_n(int(n))
+		var to := str(qq.get("to", ""))
+		if to == "" or to == "没写" or to == "任选" or not s["cast"].has(to):
+			continue
+		for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai"]:
+			var x := RunShelf.new_item(s, id, 0)
+			if RunShelf.place_new(s, x) == "" and RunVerbs.quest_in(s, int(x["uid"]), int(n)) == "":
+				q = qq
+				h = x
+				break
+		if not q.is_empty():
+			break
+	ok(not q.is_empty(), "当面交 找得到一件收件人在场的托付")
+	if q.is_empty():
+		return
+	var foe := RunFoes.prefab_of(s, 4, str(q["to"]))
+	if foe.is_empty():
+		foe = {"name": str(q["to"]), "kind": "住户", "origin": "住户", "hint": "", "items": [{"id": "gundan", "tier": 0, "cell": 1}], "line": ""}
+	s["tonight"] = foe
+	RunNight.enter_rack(s)
+	var v := RunFlow.view(s)
+	var list: Array = v["body"].get("deliver", [])
+	ok(list.size() == 1 and int(list[0]["uid"]) == int(h["uid"]) and str(list[0]["to"]) == str(q["to"]), "当面交 傍晚前那页列出能交给今晚对手的 %s" % str(list))
+	var m0 := int(s["money"])
+	var items0: Array = s["tonight"]["items"].duplicate(true)
+	var r := RunFlow.act(s, {"do": "deliver", "uid": int(h["uid"])})
+	ok(r["ok"] and str(r["state"]["phase"]) == "event", "当面交 进交货那页 %s" % str(r.get("error", "")))
+	var st: Dictionary = r["state"]
+	for k in 12:
+		if str(st["phase"]) != "event" and str(st["phase"]) != "pick":
+			break
+		var b := RunEvents.body(st) if str(st["phase"]) == "event" else {}
+		var a := {"do": "choose", "i": 0} if str(st["phase"]) == "event" and not b.get("choices", []).is_empty() else ({"do": "pick", "i": 0} if str(st["phase"]) == "pick" else {"do": "next"})
+		var r2 := RunFlow.act(st, a)
+		if not r2["ok"]:
+			break
+		st = r2["state"]
+	ok(str(st["phase"]) == "rack", "当面交 走完回到傍晚前（%s）" % st["phase"])
+	ok(st["quests"].is_empty() and int(st["money"]) > m0, "当面交 交了、拿到钱")
+	ok(st["tonight"]["items"] == items0 and str(st["tonight"]["name"]) == str(q["to"]), "当面交 战斗不变")
+	ok(RunFlow.view(st)["body"].get("deliver", []).is_empty(), "当面交 交过的不再列")

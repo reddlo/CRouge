@@ -25,6 +25,38 @@ static func wild(s: Dictionary, what: String) -> String:
 	return ""
 
 
+## 今晚的对手就是收件人：傍晚前能当面交的托付 [{uid,quest,name,to}]（14 第 17 条）。
+static func deliver_list(s: Dictionary) -> Array:
+	var t: Dictionary = s.get("tonight", {})
+	var out: Array = []
+	if str(t.get("kind", "")) != "住户":
+		return out
+	for r in s.get("quests", []):
+		if bool(r.get("dead", false)):
+			continue
+		var q := RunQuests.by_id(str(r["id"]))
+		if str(RunEvents.recipient(s, q, "")["to"]) == str(t.get("name", "")) and str(t.get("name", "")) != "":
+			out.append({"uid": int(r["uid"]), "quest": str(r["id"]), "name": str(q.get("name", "")), "to": str(t["name"])})
+	return out
+
+
+## 当面交：进交货那页，走完收的人的话回到傍晚前；他先收了东西，今晚的阵容不动。
+static func deliver_here(s: Dictionary, uid: int) -> String:
+	var hit: Array = deliver_list(s).filter(func(d): return int(d["uid"]) == uid)
+	if hit.is_empty():
+		return "今晚的对手不收这件"
+	s["phase"] = "event"
+	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]))
+	s["now"]["after"] = [{"do": "rack"}]
+	return ""
+
+
+## 回到傍晚前那页（不再跑一遍进傍晚的事）。
+static func back_to_rack(s: Dictionary) -> void:
+	s["phase"] = "rack"
+	s["now"] = {"kind": "rack"}
+
+
 static func fight(s: Dictionary) -> String:
 	var retry: Variant = s["now"].get("orig", null)
 	_battle(s, s["tonight"], true, {"orig": retry})
