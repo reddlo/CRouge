@@ -4,6 +4,7 @@ extends SceneTree
 const View := preload("res://src/view/battle/battle_view.gd")
 const After := preload("res://src/view/battle/after_view.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
+const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 var view := View.new()
@@ -122,6 +123,9 @@ func _after() -> void:
 		await _take(label)
 	page.jump_to(page.section.slices.back().layer.i)
 	await _take("preview")
+	var b := Linked.first_night()
+	page.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts)
+	await _take("first-night")
 
 func _flip() -> void:
 	_start("day5-0")

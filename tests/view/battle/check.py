@@ -19,6 +19,7 @@ CASES = {
     "battle": "BATTLE_PASS 14 rows=3157",
     "after": "AFTER_PASS 14 次跳转 429",
     "edge": "EDGE_PASS 35",
+    "engine": "ENGINE_PASS 14",
 }
 
 

@@ -20,6 +20,7 @@ func _run() -> void:
 	var catalog := Fixtures.items()
 	_validate(rec.log)
 	assert(view.setup(rec.me,rec.foe,rec.log,catalog,rec.opts))
+	_period(view)
 	var key := "0/3/圆"
 	for strength: int in [0,1,2]:
 		Cut.motion = strength
@@ -44,6 +45,14 @@ func _run() -> void:
 	_coverage()
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
+
+func _period(view: Battle) -> void:
+	var game := view.replay
+	game.sides[0].call_ticks = 7
+	game.sides[1].call_ticks = 0
+	assert(game.period(0) == 7 and game.period(1) == 10)
+	game.sides[0].erase("call_ticks")
+	game.sides[1].erase("call_ticks")
 
 func _validate(logbook: Array) -> void:
 	for field: String in ["n","x","o","i","k","t","s"]:

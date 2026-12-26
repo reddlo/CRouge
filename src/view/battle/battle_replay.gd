@@ -62,7 +62,10 @@ func _set_cards(catalog: Variant) -> void:
 		table = catalog
 	elif catalog is Array:
 		for entry: Dictionary in catalog:
-			table[entry.id] = entry
+			if entry.has("cell") and int(entry.cell) > 0:
+				table["%d:%d" % [int(entry.get("side",0)),int(entry.cell)]] = entry
+			else:
+				table[entry.id] = entry
 	var placed := {}
 	for side: int in 2:
 		for item: Dictionary in sides[side].get("items", []):
@@ -71,10 +74,12 @@ func _set_cards(catalog: Variant) -> void:
 		if e.k != "开场":
 			continue
 		var unit: Dictionary = placed.get(e.s, {})
-		var template: Dictionary = table.get(e.s, table.get(e.o, {}))
+		var template: Dictionary = table.get(e.o, {})
 		if unit.get("def") is Dictionary:
 			template = unit.def
 		var card := template.duplicate(true)
+		if table.has(e.s):
+			card.merge(table[e.s],true)
 		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
 			if unit.has(key):
 				card[key] = unit[key]
