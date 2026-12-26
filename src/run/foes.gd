@@ -426,10 +426,35 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
 				return {}
 		return {}
+	var who := spec.trim_prefix("who:")
+	var own := prefab_of(state, day, who)
+	if not own.is_empty():
+		return own
 	var t := _roll(state)
-	t["name"] = spec.trim_prefix("who:")
+	t["name"] = who
 	t["origin"] = "住户"
 	return t
+
+
+## 这一位自己的预制阵容：当天有就用当天的；没有就往前找最近一天的（格子只少不多，摆得下），再没有往后找。
+## 换对手是换人，不是只换名字（审查二 骨架 9）。
+static func prefab_of(state: Dictionary, day: int, who: String) -> Dictionary:
+	var days: Array = []
+	for d in range(day, 0, -1):
+		days.append(d)
+	for d in range(day + 1, int(RunEconomy.e("days"))):
+		days.append(d)
+	for d in days:
+		var path := "res://data/foes/d%d.json" % d
+		if not FileAccess.file_exists(path):
+			continue
+		var sets: Array = (RunData.cached_json(path, []) as Array).filter(func(x): return str(x.get("who", "")) == who and _items_known(x.get("items", [])))
+		if sets.is_empty():
+			continue
+		var x: Dictionary = RunRng.pick(state, "foe", sets)
+		return {"name": who, "kind": "住户", "origin": "住户", "hint": str(x.get("hint", "")), "items": lay(x["items"]),
+			"line": str(x.get("line", "")), "trick": str(x.get("trick", "")) if d == day else "", "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
+	return {}
 
 
 ## 只把规则引擎认得的板材交给战斗（data/planks/ 里有的）；占位板材只在画面上。

@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup"]:
 		call(f)
 
 
@@ -626,3 +626,23 @@ func m_map_variety() -> void:
 							dup += 1
 	ok(all_shop == 0, "路口 第一局头三天没有三个全是摊子（%d 次）" % all_shop)
 	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
+
+
+## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。
+func f_override_own_lineup() -> void:
+	var s := RunFlow.new_run(141, "plain", 0, {"runs": 2})
+	s["day"] = 6
+	RunFoes.override(s, "who:没拆")
+	var sets: Array = []
+	for d in [5, 4, 3, 2, 1]:
+		for x in RunData.cached_json("res://data/foes/d%d.json" % d, []):
+			if str(x["who"]) == "没拆":
+				sets.append(RunFoes.lay(x["items"]))
+		if not sets.is_empty():
+			break
+	ok(str(s["tonight"]["name"]) == "没拆" and sets.has(s["tonight"]["items"]), "换对手 第六晚的没拆用的是他自己的阵容")
+	var s2 := RunFlow.new_run(142, "plain", 0, {"runs": 2})
+	s2["day"] = 2
+	RunFoes.override(s2, "who:先押着")
+	var own: Array = RunData.cached_json("res://data/foes/d2.json", []).filter(func(x): return str(x["who"]) == "先押着").map(func(x): return RunFoes.lay(x["items"]))
+	ok(own.has(s2["tonight"]["items"]), "换对手 当天有自己阵容的用当天的")
