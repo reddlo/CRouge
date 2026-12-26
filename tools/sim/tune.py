@@ -1,6 +1,7 @@
 """批量校准：只写 data/tune.json，物品文件一个字不动（总纲第 8 节）。
 
   py -3 -X utf8 tools/sim/tune.py margin      按上次量的边际，把超出 AIM±BAND 的往回拧
+  py -3 -X utf8 tools/sim/tune.py line        单天超 ±12 或三天平均超 ±6 的往 0 拧
   py -3 -X utf8 tools/sim/tune.py strong      按强阵容出现率，老出现的压下去
   py -3 -X utf8 tools/sim/tune.py family      强阵容占格越过 1.8 倍或低于 0.6 倍的族，整族挪 6%
   py -3 -X utf8 tools/sim/tune.py show        列出 tune.json 和物品文件里不一样的
@@ -44,6 +45,35 @@ def by_margin():
         off = avg - AIM
         if abs(off) <= BAND:
             continue
+        step = max(-STEP, min(STEP, -off * GAIN))
+        new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
+        if new != tunes[item_id]:
+            changes[item_id] = new
+    return changes
+
+
+STASH = {"budou", "chenweng", "jieqiuluo", "qiudou", "yacaishi", "madai", "shijiu"}   # 统筹 12-27 点名
+DAY_LINE, AVG_LINE = 12, 6     # 统筹 12-27：单天超 ±12 或三天平均超 ±6 才拧，往 0 拧
+
+
+def by_margin_line():
+    tunes, items = base_tunes()
+    marg = A.item_margins(load("marginal") or {}, [i for i in tunes if i not in boot.EXCLUDED])
+    changes = {}
+    for item_id, (avg, per_day, _) in marg.items():
+        if item_id in STASH:          # 存了再放：前低后高，份额拉不平，以第 5 天为准，第 8 天不超 +15 就算过
+            d5, d8 = per_day.get(5, 0), per_day.get(8, 0)
+            if abs(d5) <= DAY_LINE and d8 <= 15:
+                continue
+            off = d5 if abs(d5) > DAY_LINE else (d8 - 15) / 2
+            step = max(-STEP, min(STEP, -off * GAIN))
+            new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
+            if new != tunes[item_id]:
+                changes[item_id] = new
+            continue
+        if abs(avg) <= AVG_LINE and all(abs(v) <= DAY_LINE for v in per_day.values()):
+            continue
+        off = avg if abs(avg) > 2 else max(per_day.values(), key=abs) / 3   # 平均不偏、单天偏的，按偏的那天的三分之一拧
         step = max(-STEP, min(STEP, -off * GAIN))
         new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
         if new != tunes[item_id]:
@@ -111,7 +141,7 @@ def main():
         for k, v in sorted(load_tune().items()):
             print(f"{items[k]['name'] if k in items else k}({k}) {items.get(k, {}).get('tune')} → {v}")
         return 0
-    changes = by_margin() if how == "margin" else by_strong() if how == "strong" else by_family()
+    changes = by_margin() if how == "margin" else by_margin_line() if how == "line" else by_strong() if how == "strong" else by_family()
     changes = {k: v for k, v in changes.items() if items[k]["fam"] not in skip and items[k].get("fam2") not in skip}
     if "--only" in sys.argv:          # 例：--only jian,nipen  只拧这几件（别的件存着的边际是旧的时候用）
         only = set(sys.argv[sys.argv.index("--only") + 1].split(","))

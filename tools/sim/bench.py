@@ -85,11 +85,12 @@ def job_slot(job):
     return job_score((genes[:slot] + [(item_id, tier)] + genes[slot + 1:], foes, day))
 
 
-def marginal_day(lab, day, ids, n_bases=24, per_item=12, max_slots=3, seed=0, log=print):
-    """返回 {物品: [(边际, 位置类), …]}，每套底子取它最合适的位置。"""
+def marginal_day(lab, day, ids, n_bases=24, per_item=12, max_slots=3, seed=0, log=print, base_seed=None):
+    """返回 {物品: [(边际, 位置类), …]}，每套底子取它最合适的位置。base_seed 换一批贪心底子和对手。"""
     catalog, rng = lab.catalog, random.Random(f"m{seed}-{day}")
-    bases = greedy(lab, day, n_bases, seed=day * 100)
-    foes = greedy(lab, day, 12, seed=day * 100 + 5000)
+    b0 = day * 100 if base_seed is None else base_seed
+    bases = greedy(lab, day, n_bases, seed=b0)
+    foes = greedy(lab, day, 12, seed=b0 + 5000)
     total = L.size_of(bases[0], catalog)
     blank_jobs, blank_keys = [], []
     for b, g in enumerate(bases):
