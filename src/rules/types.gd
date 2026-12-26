@@ -131,7 +131,24 @@ class Unit:
 	var is_plank: bool = false
 	var pidx: int = 0         # 第几块板材（同格同边几块板材按阵容次序排）
 	var tags: int
-	var water: int
+	## 水位按需算：wbase 是第 wsince 拍末的水，之后每拍涨 wrate，到肚量为止（和逐拍接雨一模一样，只是不用每拍去加）。
+	var water: int:
+		get:
+			var dt := clock.rained - wsince
+			if dt <= 0 or wrate == 0:
+				return wbase
+			var w := wbase + wrate * dt
+			return w if w < c.cap else c.cap
+		set(v):
+			wbase = v
+			wsince = maxi(clock.rained, starts)
+			_reschedule()
+	var wbase: int = 0
+	var wsince: int = 0
+	var wrate: int = 0
+	var clock: Clock
+	var due_tick: int = -1       # 哪一拍接满（-1 是不会）
+	var full: bool = false       # 接满就响的、此刻满着
 	var speed: int
 	var goo_until: int = 0
 	var lid_until: int = 0
@@ -203,6 +220,26 @@ class Unit:
 	func is_out(x: Unit) -> bool:
 		return x != null and (x == nb_out or x in nb_out_x)
 
+	## 速率变了（糊盖敞、加快、用完了、盖着照接雨）：先把水算到此刻，再按新速率往后算。
+	func rerate(cap_rate: int) -> void:
+		var now := water
+		wbase = now
+		wsince = maxi(clock.rained, starts)
+		wrate = 0 if done else c.cells * rate(cap_rate)
+		_reschedule()
+
+	func _reschedule() -> void:
+		var is_full := c.mode == MODE_RING and wbase >= c.cap and c.cap > 0
+		if is_full != full:
+			full = is_full
+			clock.n_full += 1 if is_full else -1
+		due_tick = -1
+		if c.mode == MODE_RING and not full and wrate > 0:
+			due_tick = wsince + (c.cap - wbase + wrate - 1) / wrate
+			var bucket: Array = clock.due.get(due_tick, [])
+			bucket.append(self)
+			clock.due[due_tick] = bucket
+
 	func rate(cap_rate: int) -> int:
 		if lid_until and not lid_rain:
 			return 0
@@ -212,6 +249,13 @@ class Unit:
 		if goo_until:
 			r /= 2
 		return r if r < cap_rate else cap_rate
+
+
+## 一场的雨钟：雨算到第几拍、哪一拍谁接满、此刻有几件满着。
+class Clock:
+	var rained: int = 0
+	var due := {}
+	var n_full: int = 0
 
 
 class Ev:
