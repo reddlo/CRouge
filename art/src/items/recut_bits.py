@@ -1,7 +1,7 @@
 """复刻时共用的通孔、方块和短线，尺寸仍按母版 1024 画布。"""
 
 from parts import HERE
-from press import K, P, U, V, beam, p, put
+from press import B, K, P, U, V, beam, p, put
 
 
 def white(path):

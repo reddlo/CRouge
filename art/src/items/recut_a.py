@@ -13,6 +13,7 @@ import build_b
 import build_c
 import carve
 import engine
+import huang_extra
 import line_a
 import pack
 import proofs
@@ -24,7 +25,8 @@ import verify
 def families():
     a = tuple(obj for i in range(1, 8) for obj in importlib.import_module(f"a{i:02}").ART)
     b = tuple(obj for module in build_b.FAMILIES.values() for obj in module.ART)
-    return ((build.ART + a, build.ART + a), (b, build.ART + b), (build_c.ART, build_c.ART))
+    return ((build.ART + a, build.ART + a), (b, build.ART + b), (build_c.ART, build_c.ART),
+            (huang_extra.ART, build.ART + a + huang_extra.ART))
 
 
 def draw(keys, rough=False):
