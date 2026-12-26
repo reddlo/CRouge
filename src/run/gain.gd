@@ -14,7 +14,7 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 			id = str(sw.get("id", ""))
 			tier = mini(int(sw.get("tier", 0)), RunPool.roll_tier(state, "event"))
 	if id == "" or RunData.item(id).is_empty():
-		var pool := RunPool.ids(state)
+		var pool := RunPool.goods_pool(state)
 		if spec.has("size"):
 			pool = pool.filter(func(i): return int(RunData.item(i)["cells"]) == int(spec["size"]))
 		if spec.has("fam"):
