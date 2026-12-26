@@ -2,7 +2,6 @@ extends SceneTree
 ## 由 isolated_desktop.py 启动。只按日志索引取样，不发送系统输入。
 
 const View := preload("res://src/view/battle/battle_view.gd")
-const After := preload("res://src/view/battle/after_view.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
@@ -28,7 +27,6 @@ func _run() -> void:
 	await process_frame
 	match args[1]:
 		"key": await _key()
-		"after": await _after()
 		"flip": await _flip()
 		"blind3": await _blind("day3-1",[53,66,121,210,281,304])
 		"blind5": await _blind("day5-0",[56,77,124,217,287,306])
@@ -94,14 +92,6 @@ func _boards() -> void:
 	assert(view.setup(b.me,b.foe,b.log,cards,b.opts))
 	view.seek(20)
 	await _take("04-sign")
-	view.hide()
-	var page := After.new()
-	target.add_child(page)
-	var result := {"can_retry":false,"retry_reason":"今晚用过了","words":["雨停了，对面赢了。","我少 25 压力。可以改一处再压一次，不算数。"],
-		"without":{"name":"滚蛋","winner_before":1,"ticks_before":50,"winner_after":1,"ticks_after":90}}
-	assert(page.setup(b.me,b.foe,b.log,cards,result,b.opts))
-	await _take("05-cut")
-	page.free()
 
 func _read() -> void:
 	_start("day2-1")
@@ -125,30 +115,6 @@ func _layout_test() -> void:
 		_probe(picture,w>>1,2,Cut.PAPER.lerp(Cut.INK,0.107),"顶部纸色")
 		_probe(picture,w-45,2,Cut.ME,"右上我方色牌")
 		_probe(picture,w>>1,h-3,Cut.WATER,"下沿水色")
-	var page := After.new()
-	target.add_child(page)
-	view.hide()
-	var b := Fixtures.extra()
-	b.log.resize(2)
-	for j: int in 3:
-		Fixtures._add(b.log,180+j*10,"落","0:8","0/2/"+["方","圆","软"][j],1183,{},2366*(j+1))
-	Fixtures._add(b.log,400,"完","板","",0,{"why":"雨停"})
-	assert(page.setup(b.me,b.foe,b.log,cards,{"winner":0},b.opts))
-	var before := await _take("02-1183")
-	# 固定柱高、位置、其余文字，只换末位。若两次的标签像素一样，就被裁成了省略号。
-	for row: Dictionary in page.section.rows:
-		row.n = 1188
-	page.queue_redraw()
-	var after := await _take("03-1188")
-	var scale := Vector2(before.get_size())/page.size
-	for row: Dictionary in page.section.rows:
-		var pos: Vector2 = page._origin+row.box.position-Vector2(0,40)
-		var region := Rect2i(Vector2i((pos*scale).round()),Vector2i(Vector2(row.box.size.x,35)*scale))
-		var changed := before.get_region(region).get_data()!=after.get_region(region).get_data()
-		print("尾数可见 ",row.key," ",changed)
-		if not changed:
-			push_error("战后重量裁掉末位 "+row.key)
-	page.free()
 
 func _probe(picture: Image, x: int, y: int, expected: Color, what: String) -> void:
 	var actual := picture.get_pixel(x,y)
@@ -297,29 +263,6 @@ func _key() -> void:
 	_start("nails")
 	await _moment("08-nails",_find("崩"),0.48)
 
-func _after() -> void:
-	var page := After.new()
-	target.add_child(page)
-	for label: String in ["day3-1","strong8","day8-1","day1-0","strong5"]:
-		_start(label)
-		view.hide()
-		page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts)
-		if label == "strong8":
-			page._press(page.TABS[1].get_center())
-			page._hover_at(page.section.slices.back().box.get_center())
-		await _take(label)
-	page._press(page.curve.card_box(0).get_center())
-	assert(page.preview.playing)
-	page.preview.set_process(false)
-	page.preview._process(0.12)
-	await _take("turn")
-	page._close_preview()
-	page.jump_to(page.section.slices.back().layer.i)
-	await _take("preview")
-	var b := Linked.first_night()
-	page.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts)
-	await _take("first-night")
-
 func _wide() -> void:
 	_start("strong8")
 	view.replay.options.patterns = true
@@ -333,12 +276,6 @@ func _wide() -> void:
 	_start("quiz9")
 	await _moment("03-cut",_find("断"),0.56)
 	_start("strong5")
-	view.hide()
-	var page := After.new()
-	target.add_child(page)
-	assert(page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts))
-	page._hover_at(page.section.slices.back().box.get_center())
-	await _take("04-cutaway")
 
 func _flip() -> void:
 	_start("day3-1")
@@ -427,14 +364,6 @@ func _wood() -> void:
 	view.pause()
 	view._pointer(view.frame.anchor("1:板6"))
 	await _take("03-detail")
-	var page := After.new()
-	target.add_child(page)
-	view.hide()
-	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
-	await _take("04-after")
-	var packed := Linked.planks(true)
-	assert(page.setup(packed.me,packed.foe,packed.log,packed.cards,packed.result,packed.opts))
-	await _take("05-max")
 
 func _profile() -> void:
 	_start("strong8")
