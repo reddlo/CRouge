@@ -149,7 +149,7 @@ static func goo_cases() -> Array:
 	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
-			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次最多减速 5 秒"):
+			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次减速不超过 5 秒"):
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
 	out.append_array(_both("nipen", [0, 3], ["泥巴放下"], [], "3"))
 	return out
@@ -164,11 +164,11 @@ static func unit_cases() -> Array:
 		out.append_array(_both(name, [0], [], ["全部"], "5"))
 	out.append_array(_both("youzha", [0, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
 	var oil := _static("youzha", 0)
-	if RegEx.create_from_string("加成最多 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
+	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
 	out.append_array(_both("wutan", [0], ["0.2 秒"], ["加成最多 28"], "5"))
 	var jar := _static("wutan", 0)
-	if RegEx.create_from_string("加成最多 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("加成不超过 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
@@ -220,8 +220,8 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("doujia", [0], ["平分"], ["各一份"], "8"))
-	out.append_array(_both("biandan", [0], ["平分"], [], "8"))
+	out.append_array(_both("doujia", [0], ["共重"], ["各一份"], "8"))
+	out.append_array(_both("biandan", [0], ["共重"], [], "8"))
 	out.append_array(_both("huojie", [0, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))
 	for tier in [0, 3]:
 		var t := _static("huojie", tier)
@@ -247,10 +247,10 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("changbingyao", [0, 3], ["最多 80%"], ["（80%）"], "11"))
-	out.append_array(_both("xuebuche", [0], ["最多"], [], "11"))
+	out.append_array(_both("changbingyao", [0, 3], ["不超过 80%"], ["（80%）"], "11"))
+	out.append_array(_both("xuebuche", [0], ["不超过"], [], "11"))
 	var side := _live_side([{"id": _id("changbingyao"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
-	if not side.contains("最多 80%"):
+	if not side.contains("不超过 80%"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
 
@@ -339,13 +339,13 @@ static func plain2_cases() -> Array:
 				if t.contains(w):
 					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
 					break
-	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒", "最多减"], [], "12-27"))
+	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["快进同样时间"], ["按 1 格"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个重"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
-		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块会落在这里"):
+		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):
 			stars += 1
 	if stars == 0:
 		out.append("12-27 没有一件写「……的下一个块会落在这里」")

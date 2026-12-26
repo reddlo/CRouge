@@ -37,7 +37,7 @@ static func star_line(id: String, tier: int) -> Dictionary:
 	for x in parts:                                     # 几条口改得一样（三种歪法各一条）只写一遍
 		if not x in uniq:
 			uniq.append(x)
-	var text := "；".join(uniq)
+	var text := "；".join(Array(uniq).map(func(x): return _one_limit(x)))
 	if text == "":                                      # 打的时候一模一样：★是白天的事，只有物品表那句
 		text = str(it["star"].get("text", "")).replace("块钱", "枚金币")
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}
@@ -189,3 +189,18 @@ static func _total(c1: T.Compiled, host: T.Ability, act: Dictionary) -> String:
 
 static func _same_target(a: Dictionary, b: Dictionary) -> bool:
 	return a.get("who", "") == b.get("who", "") and a.get("pile", {}) == b.get("pile", {}) and a.get("seg", "") == b.get("seg", "")
+
+
+## ★ 行一个括号只写一个限制，多的拆成单独一句：「减速 5 秒（多出的变成泥巴放下）。是圆球时才生效」。
+static func _one_limit(part: String) -> String:
+	var re := RegEx.create_from_string("（([^）]*)）")
+	var extra := PackedStringArray()
+	var out := part
+	for m in re.search_all(part):
+		var items := m.get_string(1).split("，")
+		if items.size() > 1:
+			out = out.replace(m.get_string(0), "（%s）" % items[0])
+			extra.append_array(items.slice(1))
+	if extra.is_empty():
+		return out
+	return out + "。" + "。".join(extra)

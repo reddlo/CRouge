@@ -521,5 +521,9 @@ def check_terms(story, rep, load):
         gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
     rules = load(os.path.join(story, "..", "rules.json"), rep) or {}
     check_term_numbers(terms, rules, rep)
-    if len(terms) > 32:
-        rep.errs.append(f"terms: 关键词 {len(terms)} 个，要压到 32 个以内（15-plain-text 第三节，统筹 12-27 放到 32）")
+    on_cards = [k for k, v in terms.items() if v.get("list", "物品说明") == "物品说明"]
+    if len(on_cards) > 32:      # 统筹 12-27：分「物品说明里的词」「其他」两组，物品说明那组 32 个以内
+        rep.errs.append(f"terms: 物品说明里的词 {len(on_cards)} 个，要压到 32 个以内（15-plain-text 第三节，统筹 12-27）")
+    for k, v in terms.items():
+        if v.get("list", "物品说明") not in ("物品说明", "其他"):
+            rep.errs.append(f"terms.{k}: list 只能是「物品说明」或「其他」")
