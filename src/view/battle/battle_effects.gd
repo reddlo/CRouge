@@ -268,14 +268,19 @@ static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 		choices.append(other.end.x+10)
 		choices.append(other.position.x-width-10)
 	var best := INF
-	for x: float in choices:
-		var test := Rect2(Vector2(x,box.position.y),box.size)
-		if x < 4 or test.end.x > 1916 or absf(test.get_center().x-p.x) >= best:
-			continue
-		if f.notes.any(func(old: Rect2) -> bool: return old.grow(7).intersects(test)):
-			continue
-		box = test
-		best = absf(test.get_center().x-p.x)
+	var top := box.position.y
+	# 同一行左右都让不开（横幅正好在这一行），往下挪一行再找
+	for dy: float in [0.0,52.0,104.0]:
+		for x: float in choices:
+			var test := Rect2(Vector2(x,top+dy),box.size)
+			if x < 4 or test.end.x > 1916 or absf(test.get_center().x-p.x) >= best:
+				continue
+			if f.notes.any(func(old: Rect2) -> bool: return old.grow(7).intersects(test)):
+				continue
+			box = test
+			best = absf(test.get_center().x-p.x)
+		if best < INF:
+			break
 	if best > 40 and not f.has_path():
 		Cut.cut(c,Vector2(p.x,p.y-25),box.get_center(),8,Cut.INK)
 	f.notes.append(box)

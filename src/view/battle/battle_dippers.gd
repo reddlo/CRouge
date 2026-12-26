@@ -38,7 +38,7 @@ static func draw(c: Control, f: Frame) -> void:
 				_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1 and floori(amount) == 0)
 		if count:
 			_count(c, f, side)
-		_dry(c,f,side,pos)
+		_dry(c,f,side,Vector2(pos.x,maxf(467,pos.y-150-turn*14)))
 		if f.game.day<=3 or f.tick<=30 or need!=3:
 			var label := f.game.goal(side)
 			var rect := Rect2(pos.x-132,maxf(467,pos.y-150-turn*14),264,44)
@@ -47,9 +47,10 @@ static func draw(c: Control, f: Frame) -> void:
 ## 「对方 N 秒装不进水」：桶口压一道墨条，上面写还剩几秒。
 static func _dry(c: Control, f: Frame, side: int, pos: Vector2) -> void:
 	var until := int(f.state.get("dry",[0,0])[side])
-	if f.tick >= until:
+	if f.tick >= until or f.state.winner >= -1:
 		return
-	var box := Rect2(pos.x-130,pos.y+8,260,46)
+	# 挂在「先装满 3 桶获胜」那行的上面（桶身刻度、「我方」牌都在下面），不压它们
+	var box := Rect2(pos.x-130,pos.y-50,260,44)
 	Cut.slab(c,box,Cut.INK,1)
 	Cut.text(c,"%s 秒装不进水" % ("%.1f" % ((until-f.tick)*0.1)),box,Cut.px(28),Cut.PAPER,true)
 

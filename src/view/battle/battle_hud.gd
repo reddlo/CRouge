@@ -159,6 +159,8 @@ static func headline(f: Frame) -> String:
 		if f.tick <= f.game.count_from:
 			return "水还浅，第 6 秒起才能装水"
 		return "%s在装水，还差 %d 桶" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
+	if int(f.state.nails):
+		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
 	if f.tick < 55:
 		return "物品时间到就触发。我方要比对方重出一截，桶才能装水。"
 	return "谁先装满水桶谁赢"

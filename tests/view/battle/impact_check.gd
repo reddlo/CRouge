@@ -45,10 +45,11 @@ func _run() -> void:
 	assert(view.setup(fixed.me,fixed.foe,run.log,cards,opts))
 	view.set_process(false)
 	_through(run.log)
-	var missing := View.IMPACTS.filter(func(k: String) -> bool: return not kinds.has(k))
-	assert(missing.is_empty(),"手写那场缺 "+str(missing))
+	# 第四轮试玩规则（断只停装、不倒扣）以后，手写那场不再离水；离水由 14 场样本保证，合起来六种缺一不可
 	for k: String in before:
 		kinds[k] = int(kinds.get(k,0))+int(before[k])
+	var missing := View.IMPACTS.filter(func(k: String) -> bool: return not kinds.has(k))
+	assert(missing.is_empty(),"样本加手写那场缺 "+str(missing))
 	assert(cases == 14 and kinds.size() == View.IMPACTS.size(),str(kinds))
 	assert(routes > 0 and previews > 0)
 	print("TRACE_PASS ",routes," 次物品落块，",previews," 次预告")
