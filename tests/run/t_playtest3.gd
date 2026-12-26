@@ -226,3 +226,24 @@ func p_peddler() -> void:
 	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 块只算 20 块", "钱 超过封顶写明只算多少")
 	s3["money"] = 12
 	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "", "钱 没超不写")
+
+
+## 第 10 条：小板写比当晚住户轻、差不多还是沉（按模拟台的胜率）；别的去处是空串。
+func p_wild_weight() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["tonight"] = {"name": "x", "kind": "住户", "band": "中", "items": []}
+	ok(RunFoes.wild_weight(s, {"win": {"3": 0}}) == "轻", "野物 胜率低得多是轻")
+	ok(RunFoes.wild_weight(s, {"win": {"3": 50}}) == "差不多", "野物 差不多")
+	ok(RunFoes.wild_weight(s, {"win": {"3": 80}}) == "沉", "野物 高得多是沉")
+	var seen_wild := false
+	for seed in 20:
+		var st := RunFlow.new_run(600 + seed, "plain", 0, {"runs": 2})
+		for o in RunMap.roll_options(st):
+			if str(o["kind"]) == RunMap.KIND_WILD:
+				seen_wild = true
+				if not ["轻", "差不多", "沉"].has(str(o["weight"])):
+					ok(false, "野物 路口小板写了轻重 %s" % str(o["weight"]))
+			elif str(o["weight"]) != "":
+				ok(false, "野物 别的去处 weight 是空串")
+	ok(seen_wild, "野物 路口出过小板")
