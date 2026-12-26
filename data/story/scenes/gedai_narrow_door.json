@@ -62,7 +62,10 @@
           "help": "隔代"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "隔代",
+        "text": "拿着吧。你去低处，替我打听打听它们过得好不好。"
+      },
       "later": [
         {
           "after": "in_days:2",

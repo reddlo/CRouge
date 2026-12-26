@@ -65,7 +65,10 @@
           }
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "别晃",
+        "text": "告诉它吧。……我再浑一会儿。明天再来。"
+      },
       "later": [
         {
           "after": "meet:垫子",

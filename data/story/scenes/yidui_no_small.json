@@ -114,7 +114,10 @@
           }
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "一堆",
+        "text": "进去了一颗。——里面怎么样？——明天它出来再说。"
+      },
       "later": [
         {
           "after": "next_morning",

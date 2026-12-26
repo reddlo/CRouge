@@ -69,7 +69,10 @@
           "flag": "响得很.小坑塞了"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "响得很",
+        "text": "塞上了！……我现在说话是不是小声了？"
+      },
       "later": [
         {
           "after": "next_morning",

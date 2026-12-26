@@ -71,7 +71,10 @@
           "help": "过堂"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "过堂",
+        "text": "「一个金币。」这句我先收着，看谁来问。"
+      },
       "later": [
         {
           "after": "meet:垫子",

@@ -76,7 +76,11 @@
       "text": "走开，让它们自己数",
       "need": [],
       "now": [],
-      "reply": null,
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你走开了。身后一堆还在数，垫子没吭声。"
+      },
       "later": [
         {
           "after": "meet:一堆",

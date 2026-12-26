@@ -101,7 +101,10 @@
           "flag": "你.站歪"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "垫子",
+        "text": "歪了。今晚你替我顶着，往对方那边歪一点。"
+      },
       "later": [
         {
           "after": "next_morning",

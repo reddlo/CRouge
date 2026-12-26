@@ -59,7 +59,10 @@
           "money": -2
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "漏网",
+        "text": "订下了。今晚你那边掉下来的，先算你的。"
+      },
       "later": [
         {
           "after": "next_morning",

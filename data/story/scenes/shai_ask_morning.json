@@ -44,7 +44,10 @@
           "help": "晒两天"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": "晒两天",
+        "text": "好。明早你第一个来，我就跟你说实话。"
+      },
       "later": [
         {
           "after": "next_morning",
