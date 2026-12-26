@@ -35,6 +35,13 @@ static func mark(group: String, id: String) -> Texture2D:
 		return null
 	return texture(root+str(meta.items[key].file))
 
+static func mark_name(group: String, id: String) -> String:
+	if not _marks.has(group):
+		mark(group,id)
+	var meta: Dictionary = _marks.get(group,{})
+	var key := str(meta.get("names",{}).get(id,id))
+	return str(meta.get("items",{}).get(key,{}).get("name",""))
+
 static func texture(path: String) -> Texture2D:
 	if _textures.has(path):
 		return _textures[path]

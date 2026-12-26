@@ -16,7 +16,7 @@ GODOT = os.getenv("CROUGE_GODOT") or shutil.which("godot") or (
     Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64_console.exe")
 CASES = {
     "common": ["COMMON_PASS"],
-    "card": ["WATER_PASS", "CARDS_DATA_PASS", "MARKS_PASS", "TIER_PASS", "CARD_PASS"],
+    "card": ["WATER_PASS", "CARDS_DATA_PASS", "MARKS_PASS", "TIER_PASS", "COVER_PASS", "CARD_PASS"],
     "replay": ["REPLAY 14 场，错误 0"],
     "battle": ["BATTLE_PASS 14 rows="],
     "after": ["GROUP_PASS", "AFTER_PASS 14 次跳转 "],
