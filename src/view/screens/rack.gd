@@ -67,9 +67,8 @@ func eighth_night() -> void:
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。
 ## 场景区左上：对手名字带身份，名字下面写它的招（字大一号，玩家最该看的）；没有招才写它说的话。
 func notice(foe: Dictionary, _warnings: Array) -> void:
-	var role: String = str(foe.get("role",""))
-	var title: String = str(foe.name)+("（%s）" % role if role != "" else "")
-	words(Rect2(272,96,990,70),title,42,INK,true)
+	# 身份小一号写在名字前面（roles.json），不加括号
+	name_with_role(Rect2(272,96,990,70),str(foe.name),42,INK)
 	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
 	if move != "":
 		words(Rect2(276,166,986,124),"它的招："+it_not_he(move),34,INK,true,0,2)

@@ -119,7 +119,7 @@ func catalog() -> void:
 			target("entry%d" % i,r,{},"",c)
 
 func resident(p: Dictionary) -> void:
-	words(Rect2(496,66,641,137),p.name,73,INK,true)
+	name_with_role(Rect2(496,66,900,137),str(p.name),66,INK)   # 身份小一号写在名字前面
 	standing(p.name,728,798,577)
 	beam(Rect2(415,762,653,68),43)
 	var total: int = ceili(p.lines.size()/4.0)

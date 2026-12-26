@@ -105,7 +105,7 @@ func header(_desk: bool = true) -> void:
 	x += 186+44*limit+20
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
-	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (who if who != "" else "还看不清"),26,PAPER,false,0,2)
+	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
 	system_keys()
 
 func system_keys() -> void:

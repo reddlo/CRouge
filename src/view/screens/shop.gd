@@ -60,7 +60,7 @@ func paint() -> void:
 	actions()
 	if not guiding():
 		standing(body.who,118,736,130,mood(body))
-		words(Rect2(20,736,200,40),str(body.who),26,PLUM,true,1)
+		words(Rect2(10,736,226,40),with_role(str(body.who)),24,PLUM,true,1)
 		if held.is_empty() and str(body.line) != "":
 			var bubble := Rect2(250,540,1010,150)
 			draw_rect(bubble,PAPER)

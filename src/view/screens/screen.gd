@@ -362,7 +362,7 @@ func paint_overlay() -> void:
 	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [sender+"  托给  "+dest,due,str(q.get("text","")),str(q.get("gain",""))]
+	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
 	var keys: Array[String] = ["送给谁","期限","在里面","交了留"]
 	for i: int in 4:
 		var y: float = 262+i*134
