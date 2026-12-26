@@ -106,7 +106,7 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 static func image_at(path: String) -> Texture2D:
 	if not _images.has(path):
 		var texture: Texture2D
-		if ResourceLoader.exists(path):
+		if Cut.can_load(path):
 			texture = load(path)
 		elif FileAccess.file_exists(path):
 			var img := Image.load_from_file(path)

@@ -11,7 +11,8 @@ class Unit:
         "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
         "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
         "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
-        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper")
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper",
+        "no_leak", "backflow", "sieve", "pass_water", "lid_rain", "seat")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -24,6 +25,13 @@ class Unit:
         self.dumped = 0                    # 这一场倒过几次
         self.tower = False                 # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
         self.goo_keeper = None             # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
+        # 水的性子（物品二的 trait，或功能系统的开关）：
+        self.no_leak = bool(placed.get("no_leak"))        # 水从它这儿接着走的那一步不漏
+        self.backflow = bool(placed.get("backflow"))      # 它装不下的水往里走
+        self.sieve = False                                # 流到它这儿的水全白流
+        self.pass_water = bool(placed.get("pass_water"))  # 一滴不装，原样往外走，这一步不漏
+        self.lid_rain = False              # 盖着照样接雨（只是不响）
+        self.seat = None                   # 借座：下一块从这几段落，用一次就没
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)
@@ -56,7 +64,7 @@ class Unit:
 
     def rate(self, cap):
         """现在每格每拍接几滴。糊住减半、敞开加倍可以同时算，盖住是零（§9）。"""
-        if self.lid_until:
+        if self.lid_until and not self.lid_rain:
             return 0
         r = 100 + self.speed
         if self.open_until:

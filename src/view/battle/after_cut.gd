@@ -114,7 +114,7 @@ func _header(c: Control) -> void:
 	if hover >= 0:
 		var layer: Dictionary = slices[hover].layer
 		var key := str(rows[slices[hover].pile].key)
-		var name := str(analysis.game.cards.get(layer.source,{}).get("name",layer.source))
+		var name := analysis.game.label(layer.source)
 		caption = "%.1f 秒  %s落%s，这层剩 %d" % [layer.t*0.1,name,key[4],layer.n]
 	if slices.is_empty():
 		caption = "板上什么都没留下"

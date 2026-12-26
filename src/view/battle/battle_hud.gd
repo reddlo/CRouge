@@ -49,6 +49,8 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		var label: String = BUTTONS[i]
 		if i == 0 and not playing:
 			label = "看战后" if done else "继续"
+		if i == 1 and done:
+			label = "重演"
 		Cut.slab(c,area,fill,i)
 		Cut.text(c,label,area,Cut.px(28),ink,true)
 		if i == hovered:
@@ -89,11 +91,14 @@ static func _detail(f: Frame) -> String:
 			var lever: Dictionary = f.state.arms.get(key+"/"+str(up),{})
 			if lever:
 				base += "  %s%d" % ["+" if up else "−",mini(maxi(0,net),int(lever.amount))]
+		for plank: Dictionary in f.game.planks.values():
+			if plank.key == key:
+				base += "  " + str(plank.name)
 		return base
 	return ""
 
 static func label(f: Frame, ref: String) -> String:
-	return str(f.game.cards.get(ref,{}).get("name",ref))
+	return f.game.label(ref)
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
@@ -136,7 +141,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if way == "吞": return "%s 吞掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "板底的气%s掉 %d" % [way,n]
 			var how := {"滚":"滚落","敲":"被敲落","裂":"裂落","推":"被推落"}
-			return "%s%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
+			return "%s的%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
 		"变": return "%s 把 %d %s削成了%s" % [src,n,e.o[4],x.to]
 		"钉": return "%s 钉住了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d，滚不走" % [e.k,n]

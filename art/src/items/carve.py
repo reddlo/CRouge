@@ -37,8 +37,9 @@ def register(drawings):
 
 
 def body(obj, tier):
+    # 抵消母版按档轮换的偏移，使只登记一组刀痕的物件也始终读第零组。
     data = items.layers(obj, tier, small=True, variant=-min(tier, 2))
-    # 陈列用三种走刀交替，四档演示锁住同一组。母版默认实档会移刀，故在此锁版。
+    # 母版在实档还会移刀。单独压回同一组原始刀痕，保留旧样的默认走刀。
     marks = cuts(*obj.marks[obj.grade % len(obj.marks)])
     data = data.replace('<g id="cuts">', '<g id="cuts">\n' + marks)
     for layer in LAYERS:

@@ -199,6 +199,7 @@ static func _act_text(act: Dictionary) -> Dictionary:
 	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", str(act.get("tag", "")))
 	text = text.replace("{who}", _item_name(act.get("who", "out")))
+	text = text.replace("{k}", str(parts()["targets"].get("traits", {}).get(act.get("k", ""), act.get("k", ""))))
 	var own_default := "own" if kind == "prick" else "opp"
 	text = text.replace("{side}", "自己" if act.get("side", own_default) == "own" else "对面")
 	return {"do": head + text + tail, "limit": "，".join(limits)}
@@ -231,7 +232,7 @@ static func _act_target(act: Dictionary) -> String:
 	var kind: String = act["a"]
 	var tg: Dictionary = parts()["targets"]
 	match kind:
-		"fall", "dump":
+		"fall", "dump", "fish", "fall_as":
 			if act.get("slip", 0):
 				return tg["land"].get("slip", "低着落外一段")
 			return tg["land"].get(act.get("seg", "here"), "")
@@ -260,15 +261,23 @@ static func _act_target(act: Dictionary) -> String:
 			return str(tg["land"].get(seg, seg))
 		"drain":
 			return _item_name(act.get("from", "front"))
-		"stash", "cut", "rush", "tide", "prick", "rollall", "roll_out", "roll_clock":
+		"stash", "cut", "rush", "tide", "prick", "rollall", "roll_out", "roll_clock", "trait", "deepen", "prop":
 			return ""
+		"gas_drift":
+			return "自己的气" if act.get("side", "opp") == "own" else "对面的气"
+		"pin":
+			var who2 := "己方" if act.get("side", "own") == "own" else "对面"
+			var seg2: String = act.get("seg", "here")
+			return who2 + ("这一段" if seg2 == "here" else str(tg["land"].get(seg2, seg2)))
 	var default_who := "self"
-	if kind in ["again", "pour", "goo", "lid", "open", "mortar"]:
+	if kind in ["again", "pour", "goo", "lid", "open", "mortar", "hurry"]:
 		default_who = "out"
 	elif kind in ["tag", "wipe", "stack_on"]:
 		default_who = "sides"
-	elif kind == "copy":
+	elif kind == "copy" or kind == "seat":
 		default_who = "in"
+	elif kind == "weaken":
+		default_who = "front"
 	return _item_name(act.get("who", default_who))
 
 

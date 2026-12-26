@@ -43,26 +43,29 @@ static func belly(h: Dictionary) -> Dictionary:
 		return {"kind": "套", "name": str(RunData.item(str(inn["id"])).get("name", "")), "id": inn["id"]}
 	if str(h.get("quest", "")) != "":
 		var q := RunQuests.by_id(str(h["quest"]))
-		return {"kind": "托付", "name": str(q.get("name", h["quest"])), "id": h["quest"]}
+		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
+		return {"kind": "长死" if bool(h.get("stuck", false)) else "托付", "name": nm, "id": h["quest"]}
 	return {"kind": "空", "name": ""}
 
 
 static func dents(h: Dictionary) -> Array:
 	var out: Array = []
 	for d in h.get("dents", []):
-		out.append({"id": str(d), "name": str(d), "text": RunDents.text(str(d))})
+		out.append(RunSys.dent_info(d))
 	return out
 
 
 static func patched(h: Dictionary) -> Dictionary:
-	var out := {"mouth": "", "bottom": ""}
+	var out := {"mouth": "", "bottom": "", "lining": ""}
 	for slot in ["mouth", "bottom"]:
 		var p: Variant = h.get(slot, null)
 		if p is Dictionary:
 			if p.has("from"):
 				out[slot] = str(RunData.item(str(p["from"])).get("name", p["from"])) + ("的口" if slot == "mouth" else "的底")
 			else:
-				out[slot] = str(p.get("part", ""))
+				out[slot] = str(SysData.db().get("parts", {}).get(str(p.get("part", "")), {}).get("name", p.get("part", "")))
+	if str(h.get("lining", "")) != "":
+		out["lining"] = str(SysData.db().get("parts", {}).get(str(h["lining"]), {}).get("name", h["lining"]))
 	return out
 
 

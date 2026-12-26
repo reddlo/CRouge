@@ -7,10 +7,11 @@ const Blocks := preload("res://src/view/battle/block_print.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 
 static func draw(c: Control, f: Frame) -> void:
-	_notices(c,f)
+	f.notes.clear()
 	if f.state.winner >= 0 and f.state.why == "数满":
 		_drain(c,f)
 	if not f.event:
+		_notices(c,f)
 		return
 	var e := f.event
 	match f.kind:
@@ -24,14 +25,15 @@ static func draw(c: Control, f: Frame) -> void:
 			if e.s in f.items and e.s != e.o:
 				_join(c, f.anchor(e.s),to, f.phase)
 			var word := _brief(e)
-			_note(c,Vector2(to.x,421),word)
+			_note(c,f,Vector2(to.x,421),word)
 		"崩":
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
 			Blocks.nail(c,p,1.3, -5*f.phase*f.power)
 		"姿态": _threshold(c,f)
 		"潮":
-			_note(c,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
+			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
+	_notices(c,f)
 
 static func _brief(e: Dictionary) -> String:
 	match e.k:
@@ -166,7 +168,7 @@ static func _reaction(c: Control, f: Frame) -> void:
 		start = Vector2(target.x,f.sea)
 	var shorten := clampf((int(e.lv)-1)*0.12,0,0.4)
 	_join(c,start.lerp(target,shorten),target,minf(1,f.phase/0.38))
-	_note(c,Vector2(target.x,422),"跟着响")
+	_note(c,f,Vector2(target.x,422),"跟着响")
 
 static func _pour(c: Control, f: Frame) -> void:
 	var e := f.event
@@ -185,19 +187,22 @@ static func _pour(c: Control, f: Frame) -> void:
 		a = f.anchor(e.o)
 		b = f.anchor(e.s,"mouth")
 	if f.kind == "白流":
-		b = Vector2(960+Frame.sign_side(int(origin[0]))*898,f.sea)
+		b = Vector2(960+Frame.sign_side(int(origin[0]))*938,f.sea)
 	var path := PackedVector2Array()
 	for i: int in 13:
 		var u := i / 12.0 * minf(1, f.phase*1.55+0.1)
 		var p := a.lerp(b,u)
 		p.y -= sin(u*PI)*minf(90,absf(a.x-b.x)*0.3)
+		if f.kind == "白流":
+			var edge := Vector2(b.x,369)
+			p = a.lerp(edge,u*3.0) if u < 1.0/3 else edge.lerp(b,(u-1.0/3)*1.5)
 		path.append(p)
 	c.draw_polyline(path,Cut.INK,17)
 	c.draw_polyline(path,Cut.WATER,11)
 	var tip := path[path.size() >> 1]
 	var drop := tip.lerp(Vector2(tip.x+13,f.sea),f.phase*f.phase)
 	Cut.poly(c,[drop.x,drop.y-19,drop.x+8,drop.y,drop.x+1,drop.y+7,drop.x-7,drop.y],Cut.WATER)
-	_note(c,Vector2(b.x,421),"白流" if f.kind == "白流" else "%s %d滴" % [f.kind,int(e.n)])
+	_note(c,f,Vector2(a.x if f.kind == "白流" else b.x,421),"白流" if f.kind == "白流" else "%s %d滴" % [f.kind,int(e.n)])
 
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)
@@ -205,11 +210,11 @@ static func _tool(c: Control, f: Frame) -> void:
 		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.2,0)
 		"挡":
 			Cut.slab(c,Rect2(p+Vector2(26,-43),Vector2(23,97)),Cut.FOE)
-			_note(c,p-Vector2(0,78),"挡")
+			_note(c,f,p-Vector2(0,78),"挡")
 		"粘":
 			for i: int in 3:
 				Cut.cut(c,p+Vector2(i*10,0), p+Vector2(57+i*9+29*f.phase,49),11,Cut.FOE)
-			_note(c,p-Vector2(0,78),"粘")
+			_note(c,f,p-Vector2(0,78),"粘")
 		"变":
 			var dir := 1 if f.phase < 0.5 else -1
 			var q := p + Vector2(dir*58, -87 + fposmod(f.phase,0.5)*181)
@@ -236,12 +241,28 @@ static func _notices(c: Control, f: Frame) -> void:
 			continue
 		shown[e.s] = true
 		var p := f.anchor(e.s)
-		_note(c,Vector2(p.x,411+34*(int(e.s.get_slice(":",1))%2)),str(e.x.why))
+		_note(c,f,Vector2(p.x,421),str(e.x.why))
 
-static func _note(c: Control, p: Vector2, line: String) -> void:
+static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 	var width := maxf(71,Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px()).x+24)
 	var at := Vector2(clampf(p.x,width/2+6,1914-width/2),p.y)
 	var box := Rect2(at-Vector2(width/2,21),Vector2(width,43))
+	var choices: Array[float] = [box.position.x]
+	for other: Rect2 in f.notes:
+		choices.append(other.end.x+10)
+		choices.append(other.position.x-width-10)
+	var best := INF
+	for x: float in choices:
+		var test := Rect2(Vector2(x,box.position.y),box.size)
+		if x < 4 or test.end.x > 1916 or absf(test.get_center().x-p.x) >= best:
+			continue
+		if f.notes.any(func(old: Rect2) -> bool: return old.grow(7).intersects(test)):
+			continue
+		box = test
+		best = absf(test.get_center().x-p.x)
+	if best > 40:
+		Cut.cut(c,Vector2(p.x,p.y-25),box.get_center(),8,Cut.INK)
+	f.notes.append(box)
 	Cut.slab(c,box,Cut.INK)
 	Cut.text(c,line,box,Cut.px(),Cut.PAPER,true)
 

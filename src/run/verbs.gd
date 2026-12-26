@@ -111,15 +111,15 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 					deliver(state, int(r["uid"]))
 					break
 		"take_out":
-			RunShelf.take_out(state, ref(bind, x))
+			RunSys.take_out(state, ref(bind, x))
 		"nest":
-			RunShelf.nest(state, ref(bind, x["uid"]), ref(bind, x["into"]), true)
+			RunSys.nest(state, ref(bind, x["uid"]), ref(bind, x["into"]), true)
 		"tier_up":
 			var h := item_of(state, bind, x)
 			if not h.is_empty():
 				h["tier"] = mini(3, int(h["tier"]) + 1)
 		"dent":
-			RunShelf.add_dent(item_of(state, bind, x["who"]), str(x.get("dent", x.get("id", ""))))
+			RunSys.add_dent(state, item_of(state, bind, x["who"]), str(x.get("dent", x.get("id", ""))))
 		"flaw_off":
 			_flaw_off(state, bind, x)
 		"off_tonight", "bench":
@@ -145,14 +145,16 @@ static func _flaw_off(state: Dictionary, bind: Dictionary, x: Dictionary) -> voi
 	var h := item_of(state, bind, x["who"])
 	if h.is_empty():
 		return
-	h["flaw_off"] = true
-	var flaw := str(RunData.item(str(h["id"])).get("flaw", "?"))
 	var to := str(x.get("to", "arch"))
 	if to == "arch":
-		state["flags"]["你.拱.毛病"] = flaw
+		h["flaw_off"] = true
+		state["flags"]["你.拱.毛病"] = str(RunData.item(str(h["id"])).get("flaw", "?"))
 		state["flags"]["你.拱.占着"] = true
-	else:
-		RunPeople.ensure(state, to)["flaw"] = flaw
+		return
+	RunPeople.ensure(state, to)
+	var err := RunSys.strip_flaw(state, int(h["uid"]), to)
+	if err != "":
+		state["notes"].append(err)
 
 
 ## 动人、动摊子、动今晚。
@@ -242,17 +244,10 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 
 ## 把一件托付放进 uid 的肚里。
 static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
-	var h := RunShelf.get_item(state, uid)
-	if h.is_empty():
-		return "没有这件"
-	if RunScenesData.belly_kind(h) != "空":
-		return "肚里占着"
 	var q := RunQuests.by_n(qn)
-	h["quest"] = str(q.get("id", "q%d" % qn))
-	h["quest_nights"] = 0
-	var days := int(q.get("days", 0))
-	state["quests"].append({"id": h["quest"], "n": qn, "uid": uid, "since": int(state["day"]),
-		"due": int(state["day"]) + days if days > 0 else 0})
+	var err := RunSys.accept(state, uid, str(q.get("id", "")))
+	if err != "":
+		return err
 	for c in q.get("clue", []):
 		RunEvents.count_clue(state, str(c))
 	return ""
@@ -264,7 +259,11 @@ static func deliver(state: Dictionary, uid: int) -> void:
 	if h.is_empty() or str(h.get("quest", "")) == "":
 		return
 	var q := RunQuests.by_id(str(h["quest"]))
-	RunShelf.add_dent(h, str(q.get("dent", "")))
+	var err := RunSys.deliver(state, uid)
+	if err != "":
+		state["notes"].append("交不出去：%s" % err)
+		return
+	h = RunShelf.get_item(state, uid)
 	var on: Array = q.get("on_deliver", [])
 	if on.is_empty():
 		on = [{"money": 3 + 2 * int(q.get("days", 2))}]
@@ -278,8 +277,6 @@ static func deliver(state: Dictionary, uid: int) -> void:
 		state["last_help"] = to
 		RunPeople.ensure(state, to)["got"].append(int(q.get("n", 0)))
 	state["quests"] = state["quests"].filter(func(r): return int(r["uid"]) != uid)
-	h["quest"] = ""
-	h["quest_dead"] = false
 	for l in q.get("deliver", []):
 		state["says"].append({"who": str(l["who"]), "text": str(l["text"])})
 	state["notes"].append("%s送到了%s，%s添了一道「%s」" % [q.get("name", ""), ("，%d 块" % (int(state["money"]) - m0)) if int(state["money"]) > m0 else "",

@@ -74,7 +74,7 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		17: act_boost(u, act, ev, pct, 1)
 		18: act_boost(u, act, ev, pct, 2)
 		19: act_tag(u, act)
-		20: act_copy(u, act, pct)
+		20: nested(u, act, ev, pct)
 		21: act_pour(u, act, ev, pct)
 		22: act_drain(u, act, ev, pct)
 		23: act_mouth(u, act, ev, pct, "糊")
@@ -90,6 +90,16 @@ func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		33: act_roll_clock(u, act)
 		34: act_mark(u, act, "stack_on", "sides", "往高处摞")
 		35: act_mark(u, act, "mortar", "out", "抹灰")
+		36: act_fish(u, act, ev, pct)
+		37: act_trait(u, act)
+		38: act_gas_drift(u, act, ev, pct)
+		39: nested(u, act, ev, pct)
+		40: act_deepen(u, act)
+		41: act_prop(u, act)
+		42: act_seat(u, act)
+		43: act_pin(u, act)
+		44: act_fall_as(u, act, ev, pct)
+		45: act_weaken(u, act)
 
 
 # ---------- 落块 ----------
@@ -100,7 +110,17 @@ func tower_seg(side: int) -> int:
 	return -1 if p < 0 else (p % 12) / 4
 
 
+## 借座：下一块从别人的开口落，用一次就没。没借过返回空的。
+static func take_seat(u: T.Unit) -> PackedInt32Array:
+	var seat := u.seat
+	u.seat = PackedInt32Array()
+	return seat
+
+
 func land_segs(u: T.Unit, act: Dictionary) -> PackedInt32Array:
+	var seat := take_seat(u)
+	if not seat.is_empty():
+		return seat
 	var mode: String = act.get("seg", "")
 	if mode == "ends":                                  # 两头各一半，余数给近段
 		return PackedInt32Array([0, 2])
@@ -339,7 +359,10 @@ func act_dump(u: T.Unit, act: Dictionary) -> void:
 		xu.stash = 0
 		xu.dumped += 1
 		note("倒", xu, xu.ref, n)
-		land(xu, act.get("shape", T.SQ), n, land_segs(xu, act))
+		var shape: int = act.get("shape", T.SQ)
+		var segs := land_segs(xu, act)
+		land(xu, shape, n, segs)
+		out.append(T.Ev.new(T.E_DUMP, xu.side, n, xu, T.pile_id(xu.side, segs[0], shape), -1, u.side))
 
 
 # ---------- 动别的物品 ----------
@@ -355,7 +378,8 @@ func act_again(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		if not xu.has_fall:
 			miss(u, "它还没落过")
 			continue
-		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs)
+		var seat := take_seat(xu)
+		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs if seat.is_empty() else seat)
 
 
 ## field：0 下一块，1 每一块，2 加快（按格分，第 9 节）
@@ -539,6 +563,167 @@ func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how
 		else:
 			xu.nailed = true
 		note("加", u, xu.ref, 0, {"how": how})
+
+
+# ---------- 物品二 ----------
+
+## 照做、抖、催引出来的动作里，再遇到这三样一律不做，写「到头：套娃」。
+func nested(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	if nest:
+		add_ev("到头", u.ref, cause, "", 0, chain, layer, null, {"why": "套娃"})
+		return
+	nest += 1
+	match str(act["a"]):
+		"copy":
+			act_copy(u, act, pct)
+		"hurry":
+			act_hurry(u, act)
+		"shake":
+			act_shake(u, act, ev, pct)
+	nest -= 1
+
+
+## 抖：物品三收，先留口子。
+func act_shake(_u: T.Unit, _act: Dictionary, _ev: T.Ev, _pct: int) -> void:
+	pass
+
+
+## 捞：从己方这一场掉进水里的总数里捞回至多 N，原数落在开口；定了 fish_any 的不够再捞对面的。
+func act_fish(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var want := amount(u, act, ev, pct)
+	var own := mini(want, drowned[u.side])
+	drowned[u.side] -= own
+	var other := 0
+	if fish_any[u.side] and own < want:
+		other = mini(want - own, drowned[1 - u.side])
+		drowned[1 - u.side] -= other
+	if own + other <= 0:
+		miss(u, "水里没有")
+		return
+	note("加", u, u.ref, own + other, {"how": "捞"})
+	land(u, act.get("shape", T.SQ), own + other, land_segs(u, act))
+
+
+func act_trait(u: T.Unit, act: Dictionary) -> void:
+	var k: String = act["k"]
+	match k:
+		"gas_keep":
+			gas_keep[u.side] = true
+		"fish_any":
+			fish_any[u.side] = true
+		"lid_rain":
+			for x in units[u.side]:
+				x.lid_rain = true
+		"no_leak":
+			u.no_leak = true
+		"backflow":
+			u.backflow = true
+		"sieve":
+			u.sieve = true
+	note("加", u, u.ref, 0, {"how": "性子", "tag": k})
+
+
+## 吹：板底的气往外挪一段，先中段再近段，合计至多 N。
+func act_gas_drift(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var side := 1 - u.side if act.get("side", "opp") == "opp" else u.side
+	var left := amount(u, act, ev, pct)
+	var moved := false
+	for seg in [1, 0]:
+		var p := T.pile_id(side, seg, T.GS)
+		var n := mini(left, board.w[p])
+		if n > 0:
+			move(p, p + 4, n, "吹", u)
+			left -= n
+			moved = true
+	if not moved:
+		miss(u, "没气")
+
+
+## 催：它现在就响，肚里几成水出几成力（满的按 99），水清零，算响过一次。在当前链里做。
+func act_hurry(u: T.Unit, act: Dictionary) -> void:
+	var who := items_of(u, act.get("who", "out"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		var gap := (xu.c.base_ticks * 100 + rate_cap - 1) / rate_cap
+		if not xu.c.cap or xu.lid_until or xu.done or xu.water <= 0 or xu.c.mode != T.MODE_RING:
+			miss(u, "催不动")
+			continue
+		if t - xu.last_ring < gap:
+			miss(u, "太快")
+			continue
+		var power := mini(99, 100 * xu.water / xu.c.cap)
+		xu.water = 0
+		xu.last_ring = t
+		xu.rings += 1
+		note_water(xu)
+		do_full_of(xu, xu.c, power, false)
+
+
+const DEEPEN_TOP := 5               # 数满几声，加深最多加到这么多
+
+
+func act_deepen(u: T.Unit, act: Dictionary) -> void:
+	var n: int = act["n"]
+	var capped := false
+	for s in 2:
+		var want := need[s] + n
+		if want > need[s]:
+			need[s] = mini(DEEPEN_TOP, want)
+		capped = capped or want > DEEPEN_TOP
+	note("加", u, "垫子", n, {"how": "加深"})
+	if capped:
+		add_ev("到头", u.ref, cause, "", 0, chain, layer, null, {"why": "加到头"})
+
+
+func act_prop(u: T.Unit, act: Dictionary) -> void:
+	lift[1 - u.side] = maxi(lift[1 - u.side], int(act["n"]))
+	note("加", u, "垫子", act["n"], {"how": "撑着"})
+
+
+func act_seat(u: T.Unit, act: Dictionary) -> void:
+	var who := items_of(u, act.get("who", "in"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		x.seat = u.segs.duplicate()
+		note("加", u, x.ref, 0, {"how": "借座"})
+
+
+func act_pin(u: T.Unit, act: Dictionary) -> void:
+	var side := u.side if act.get("side", "own") == "own" else 1 - u.side
+	var mode: String = act.get("seg", "here")
+	var segs: PackedInt32Array = PackedInt32Array(SEG_MODE[mode]) if SEG_MODE.has(mode) else u.segs
+	for seg in segs:
+		var k := side * 3 + seg
+		pins[k] = maxi(pins[k], t + int(act["ticks"]))
+		note("加", u, "%d/%d" % [side, seg + 1], act["ticks"], {"how": "按住"})
+
+
+## 跟形落：自己开口那段己方最重一堆是什么形状就落什么，空着落方。
+func act_fall_as(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := board.heaviest(u.side, u.segs, T.SOLID, false, false)
+	var copy := act.duplicate()
+	copy["shape"] = p % 4 if p >= 0 else T.SQ
+	act_fall(u, copy, ev, pct)
+
+
+func act_weaken(u: T.Unit, act: Dictionary) -> void:
+	var who := items_of(u, act.get("who", "front"))
+	if who.is_empty():
+		miss(u, "对面空着")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		var n := mini(int(act["n"]), 50 + xu.pct)
+		if n <= 0:
+			miss(u, "轻到头了")
+			continue
+		xu.pct -= n
+		note("加", u, xu.ref, -n, {"how": "百分比"})
 
 
 # ---------- 数数和水面 ----------
