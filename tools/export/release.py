@@ -19,6 +19,8 @@
             报错、脚本错误、卡死、文字溢出全为零，最后回到标题
   声画      连续四十帧的落块，送声音的时刻和画面碰板对得上
   焦点      全程没有窗口被我们抢到前台；前台换了几次、什么时候换的都记下
+  内存和帧时间（只报数，不拦） 同一个用户目录再开一次（着色器缓存热了），冷开机、第二次开机的工作集峰值和后半段各报一组，
+            再报帧时间；上线标准是「中配流畅，报实测」，不设内存门槛
   放包      play/<名字>/ 必须是新文件夹；play/ 里已有的一律不动
 """
 from __future__ import annotations
@@ -244,6 +246,13 @@ def play_once(stage: Path, stamp: str, a: argparse.Namespace) -> dict:
     info: dict = {"room": str(room), "log": str(log)}
     try:
         info.update(run_isolated(game, args, env=env, timeout=a.timeout))
+        # 第二次开机：同一个用户目录（着色器缓存已经热了），另开一份存档再打一遍，只记内存和帧时间
+        warm_args = [x if x != shots else room / "shots-warm" for x in args]
+        warm_args = [x if x != log else room / "game-warm.log" for x in warm_args]
+        warm = run_isolated(game, warm_args, env=env, timeout=a.timeout)
+        info["warm"] = {"peak_mib": warm.get("peak_mib"), "ws_log": warm.get("ws_log", [])}
+        wr = room / "shots-warm" / "report.json"
+        info["warm"]["report"] = json.loads(wr.read_text(encoding="utf-8")) if wr.exists() else {}
     except Exception as e:  # 退出码非零、超时、抢焦点：照样往下收集，交给关卡判
         info["run_error"] = str(e)[:600]
     finally:
@@ -282,6 +291,30 @@ def gate_sync(g: Gates, info: dict) -> None:
         return
     g.add("声画", bool(s.get("ok")), f"落块 {s.get('falls')} 次，最大差 {s.get('worst_gap_s')} 秒",
           f"一帧时钟步长 {s.get('max_clock_step_s')} 秒")
+
+
+def _plateau(ws_log: list) -> float:
+    w = [x[1] for x in ws_log]
+    w = w[len(w) // 4:] or w
+    return round(sorted(w)[len(w) // 2], 1) if w else 0.0
+
+
+def _frame(report: dict) -> str:
+    g = report.get("perf", {}).get("groups", {})
+    p95 = sorted(v["frame_ms"]["p95"] for v in g.values() if v.get("frame_ms", {}).get("n", 0) > 3)
+    mx = max((v["frame_ms"]["max"] for v in g.values() if v.get("frame_ms", {}).get("n", 0) > 3), default=0)
+    b8 = g.get("battle/d8", {}).get("frame_ms", {})
+    return (f"各画面 p95 中位 {p95[len(p95) // 2] if p95 else '?'} 毫秒，最长一帧 {mx} 毫秒"
+            + (f"，第八晚战斗 p95 {b8.get('p95')} 毫秒" if b8 else ""))
+
+
+## 上线标准是「中配流畅，报实测帧时间和内存」（统筹定，650 作废）：这一行只报数，不拦。
+def gate_memory(g: Gates, info: dict) -> None:
+    w = info.get("warm", {})
+    note = (f"冷开机：峰值 {info.get('peak_mib')} MiB、后半段 {_plateau(info.get('ws_log', []))} MiB；"
+            f"第二次开机：峰值 {w.get('peak_mib')} MiB、后半段 {_plateau(w.get('ws_log', []))} MiB；"
+            f"{_frame(info.get('report', {}))}")
+    g.add("内存和帧时间（只报数）", True, "", note)
 
 
 def gate_focus(g: Gates, info: dict, had_foreground: bool) -> None:
@@ -362,6 +395,7 @@ def main() -> int:
         gate_play(g, info)
         gate_sync(g, info)
         gate_focus(g, info, bool(fg))
+        gate_memory(g, info)
         if not g.failed() and built and not a.skip_play:
             publish(stage, name, info, g)
         (stage / "gates.json").write_text(json.dumps(g.rows, ensure_ascii=False, indent=1), encoding="utf-8")

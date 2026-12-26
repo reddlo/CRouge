@@ -132,6 +132,9 @@ func _boot() -> void:
 		store.clear_all()
 		meta = store.load_meta()
 	_settle_pending()
+	# 场景大图是 BC7 导入的。显卡不认 BC7 时，引擎在上传时自己解成 RGBA 再传（多占显存，不会黑图），这里只记一笔。
+	if DisplayServer.get_name() != "headless" and not RenderingServer.has_os_feature("bptc"):
+		push_warning("外壳：显卡不支持 BC7，场景大图由引擎解压后上传")
 	boot_ms = Time.get_ticks_msec()
 	print("SHELL_BOOT_MS %d items=%d" % [boot_ms, (data.get("items", {}) as Dictionary).size()])
 	if args.has("autoplay"):
