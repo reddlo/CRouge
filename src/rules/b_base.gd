@@ -202,7 +202,7 @@ static func parts(n: int, segs: PackedInt32Array) -> PackedInt32Array:
 ## 落块（第 5 节）。先戳气，再加分量。整下只算一次「落块」。带小的其中几成挪到往里一段。
 func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 	if weight <= 0:
-		miss(u, "落了个空")
+		miss(u, "放的重量是零")
 		return
 	var inner := weight * u.leak_in / 100
 	var rest := weight - inner
@@ -269,7 +269,7 @@ func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
 func pinned(p: int, u: T.Unit) -> bool:
 	if pins[p / 4] >= t:
 		if u != null:
-			miss(u, "按着")
+			miss(u, "被按住，动不了")
 		return true
 	return false
 
@@ -291,7 +291,7 @@ func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
 	var keeper := seat_guard(src, dst, u)
 	if keeper != null:
 		if u != null:
-			miss(u, "占座")
+			miss(u, "那一段被占着")
 		else:
 			var gi := log_board("挡", keeper.ref, T.pile_ref(src), n)
 			out.append(T.Ev.new(T.E_BLOCK, dst / 12, n, keeper, src, gi, dst / 12))
@@ -318,7 +318,7 @@ func sink(p: int, n: int, how: String, u: T.Unit) -> void:
 	if u != null and u.side != p / 12 and board.prot_side == p / 12:
 		n = mini(n, board.w[p] - board.prot[p % 12])   # 护着的敲不掉
 		if n <= 0:
-			miss(u, "护着")
+			miss(u, "被护着，削不动")
 			return
 	var got := board.remove(p, n)
 	if got <= 0:

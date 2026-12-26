@@ -285,7 +285,7 @@ func ring(u: T.Unit) -> void:
 		do_full_of(u, u.inner, inner_power(u), false)
 		borrowed = false
 	if not did:
-		miss(u, "没成")
+		miss(u, "没有能做的事")
 	_retire(u)
 	mark_token += 1
 	u.mark = mark_token
@@ -319,7 +319,7 @@ func do_full_of(u: T.Unit, c: T.Compiled, pct: int, copied: bool) -> bool:
 		if a.on != "full":
 			continue
 		if copied and a.has_copy:
-			miss(u, "照做不了")
+			miss(u, "不能复制复制效果")
 			continue
 		if _can_do(u, a, null) and _my_turn(u, a):
 			_perform(u, a, null, pct)
@@ -406,9 +406,9 @@ func expand(lv0: int) -> void:
 		if not _can_do(u, li.ab, ev):
 			continue
 		var again: bool = took.get(u) == ev
-		var stop := ("盖着" if u.lid_until else "") if again else _stopped(u, ev, lv)
+		var stop := ("被封住了" if u.lid_until else "") if again else _stopped(u, ev, lv)
 		if stop != "":
-			add_ev("没成" if stop == "盖着" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
+			add_ev("没成" if stop == "被封住了" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
 			continue
 		if not _my_turn(u, li.ab):
 			continue
@@ -429,7 +429,7 @@ func expand(lv0: int) -> void:
 ## 本来该响应，却被哪条上限拦住了。空串表示没拦。
 func _stopped(u: T.Unit, ev: T.Ev, lv: int) -> String:
 	if u.lid_until:
-		return "盖着"
+		return "被封住了"
 	if lv > chain_max:
 		return "三层"
 	if ev.kind == T.E_START:                    # 开场不查同链：一件可以有几条开场口

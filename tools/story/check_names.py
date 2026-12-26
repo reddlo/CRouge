@@ -67,6 +67,8 @@ def _walk(node, path, hits):
         if isinstance(v, str):
             for n in name_uses(v):
                 hits.append((p, n, v))
+            if "放账的的" in v:
+                hits.append((p, "放账的的", v))
         else:
             _walk(v, p, hits)
 

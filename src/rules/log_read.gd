@@ -143,14 +143,14 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 			var secs := "%s 秒" % _secs(n)
 			match how:
 				"糊":
-					return "%s：被%s减速 %s" % [target, actor, secs] if n > 0 else "%s：已经减速到头，多出的变成泥巴" % target
+					return "%s：被%s减速 %s" % [target, actor, secs] if n > 0 else "%s：减速已到上限，多出的变成泥巴" % target
 				"盖":
 					return "%s：被%s封住 %s" % [target, actor, secs]
 				"敞":
 					return "%s：被%s加速 %s" % [target, actor, secs]
 		"减":
-			var verb: String = {"敲": "削掉了%s %d 重量", "推": "把%s推进了水里（%d 重量）", "吞": "吃掉了%s %d 重量",
-				"戳": "戳破了%s（%d）", "裂": "拆开了%s，%d 重量掉进水里"}.get(how, "")
+			var verb: String = {"敲": "削掉了%s %d 重量", "推": "把%s推得掉水了（%d 重量）", "吞": "吃掉了%s %d 重量",
+				"戳": "戳破了%s，共 %d 重量", "裂": "拆开了%s，%d 重量掉水"}.get(how, "")
 			return "" if verb == "" else "%s：%s" % [actor, verb % [_pile(o), n]]
 		"移":
 			var to := str(x.get("to", ""))
@@ -165,7 +165,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 		"攒":
 			if how == "递":
 				return "%s：把存的 %d 重量给了%s" % [actor, n, _actor(o)]
-			return "%s：存起来 %d 重量" % [actor, n]
+			return "%s：存 %d 重量" % [actor, n]
 		"倒":
 			return "%s：把存的变成气泡" % actor if how == "吐气" else "%s：把存的 %d 重量放了下来" % [actor, n]
 		"抽":
@@ -189,13 +189,13 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 		"抢":
 			return "%s：%s多装 %s 桶水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"臂":
-			return "%s：把%s当成更靠%s计算" % [actor, _seg(o), "外" if int(x.get("up", 0)) else "内"]
+			return "%s：让%s倍数 %s" % [actor, _seg(o), "+1" if int(x.get("up", 0)) else "-1"]
 		"揭":
 			if how == "抹":
 				return "%s：清掉了%s的减速" % [actor, _actor(o)]
 		"没成":
 			var why := str(x.get("why", ""))
-			return "%s：这次什么也没做" % actor if why in ["", "没成"] else "%s：这次没做成（%s）" % [actor, why]
+			return "%s：这次没成" % actor if why == "" else "%s：没成，%s" % [actor, why]
 	return ""
 
 

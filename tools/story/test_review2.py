@@ -607,7 +607,7 @@ def p3_9_teach():
     d = load("data", "story", "teach.json")["topics"]
     assert set(d) == {"merge", "nest", "plank", "lining", "fam5"}, set(d)
     for k, v in d.items():
-        assert v["who"] in RESIDENT_NAMES and v["text"] and v["pic"] and v["try"], k
+        assert "who" not in v and v["text"] and v["pic"] and v["try"], k  # 统筹 12-27：规则直说，不写谁说的
     assert "以后商店里会多出：{fam}" in d["fam5"]["text"]
 
 

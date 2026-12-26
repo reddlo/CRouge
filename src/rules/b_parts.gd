@@ -64,7 +64,7 @@ func act_shake(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			did = do_full_of(xu, xu.inner, T.fdiv(power * pct, 100), false) or did
 			borrowed = was
 	if not did:
-		miss(u, "里面没东西")
+		miss(u, "里面没有物品")
 
 
 # ---------- 物品三 ----------
@@ -78,11 +78,11 @@ func act_carry(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var p := pick_pile(u, spec, ev, true)
 	var dst := u.segs[u.segs.size() - 1]
 	if p < 0 or p / 12 != u.side or (p % 12) / 4 == dst:
-		miss(u, "扑空")
+		miss(u, "没有能搬的块")
 		return
 	var n := mini(amount(u, act, ev, pct), board.loose(p))
 	if n <= 0:
-		miss(u, "扑空")
+		miss(u, "没有能搬的块")
 		return
 	move(p, T.pile_id(u.side, dst, p % 4), n, "推", u)
 
@@ -91,7 +91,7 @@ func act_carry(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	var who := items_of(u, act.get("who", "out"))
 	if who.is_empty():
-		miss(u, "没人接")
+		miss(u, "没有可选的物品")
 		return
 	var top := amount(u, act, ev, pct)
 	var moved := 0
@@ -100,7 +100,7 @@ func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		var src: T.Unit = x if pull else u
 		var dst: T.Unit = u if pull else x
 		if dst.inner != null:
-			miss(u, "里面装着东西")
+			miss(u, "装着物品，存不了")
 			continue
 		var n := mini(src.stash, top)
 		if n <= 0:
@@ -111,13 +111,13 @@ func act_hand(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		note("攒", u, dst.ref, n, {"total": dst.stash, "how": "递", "left": src.stash, "from": src.ref})
 		stashed(dst, n, u)
 	if not moved:
-		miss(u, "里面是空的")
+		miss(u, "没有存的东西")
 
 
 ## 吐气：肚里攒的全吐成气，顶在对面那段板底。算倒过。
 func act_puff(u: T.Unit, act: Dictionary) -> void:
 	if u.stash <= 0:
-		miss(u, "里面是空的")
+		miss(u, "没有存的东西")
 		return
 	var n := u.stash
 	u.stash = 0
@@ -140,7 +140,7 @@ func act_puff(u: T.Unit, act: Dictionary) -> void:
 ## 放债：先往对面近段落一块方（不算落块），再往自己肚里攒 N。
 func act_lend(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner != null:
-		miss(u, "里面装着东西")
+		miss(u, "装着物品，存不了")
 		return
 	var n := amount(u, act, ev, pct)
 	var give := T.fdiv(n * int(act.get("give", 50)), 100)
@@ -161,7 +161,7 @@ func act_fish(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		other = mini(want - own, drowned[1 - u.side])
 		drowned[1 - u.side] -= other
 	if own + other <= 0:
-		miss(u, "水里没有")
+		miss(u, "水里没有块")
 		return
 	note("加", u, u.ref, own + other, {"how": "捞"})
 	land(u, act.get("shape", T.SQ), own + other, land_segs(u, act))
@@ -200,23 +200,23 @@ func act_gas_drift(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			left -= n
 			moved = true
 	if not moved:
-		miss(u, "没气")
+		miss(u, "没有气泡")
 
 
 ## 催：它现在就响，肚里几成水出几成力（满的按 99），水清零，算响过一次。在当前链里做。
 func act_hurry(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "out"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
 		var gap := (xu.c.base_ticks * 100 + rate_cap - 1) / rate_cap
 		if not xu.c.cap or xu.lid_until or xu.done or xu.water <= 0 or xu.c.mode != T.MODE_RING:
-			miss(u, "催不动")
+			miss(u, "它现在触发不了")
 			continue
 		if t - xu.last_ring < gap:
-			miss(u, "太快")
+			miss(u, "它刚触发过")
 			continue
 		var power := mini(99, 100 * xu.water / xu.c.cap)
 		xu.water = 0
@@ -255,7 +255,7 @@ func act_prop(u: T.Unit, act: Dictionary) -> void:
 func act_seat(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "in"))
 	if who.is_empty():
-		miss(u, "扑空")
+		miss(u, "没有可选的物品")
 		return
 	for x in who:
 		x.seat = u.segs.duplicate()
@@ -283,13 +283,13 @@ func act_fall_as(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 func act_weaken(u: T.Unit, act: Dictionary) -> void:
 	var who := items_of(u, act.get("who", "front"))
 	if who.is_empty():
-		miss(u, "对方那边空着")
+		miss(u, "正对面没有物品")
 		return
 	for x in who:
 		var xu: T.Unit = x
 		var n := mini(int(act["n"]), 50 + xu.pct)
 		if n <= 0:
-			miss(u, "轻到头了")
+			miss(u, "已经轻到底了")
 			continue
 		xu.pct -= n
 		note("加", u, xu.ref, -n, {"how": "百分比"})
