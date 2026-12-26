@@ -153,6 +153,7 @@ static func _crest(c: CanvasItem, at: Vector2, side: int) -> void:
 static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Rect2] = []) -> Array[Dictionary]:
 	var rows := visible if visible else _rows(f)
 	var crowded := false
+	var bottom := minf(926,f.sea-46)
 	var occupied: Array[Rect2] = []
 	for i: int in rows.size():
 		var row := rows[i]
@@ -164,7 +165,8 @@ static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Re
 		row.at = f.board(rect.get_center()) if row.key[4]=="气" else top
 		var font := Cut.px(27)
 		var width := ceilf(Cut.title().get_string_size(row.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font).x)+37
-		var y := float(row.at.y)-(19 if row.key[4]=="气" else 44)
+		# 试玩四（甲 0561、0575）：气泡的数字贴着水面会被切掉，签底至少离水面 8。
+		var y := minf(float(row.at.y)-(19 if row.key[4]=="气" else 44),bottom)
 		row.box = Rect2(roundf(row.at.x-width/2),roundf(y),width,38)
 		if _occupied(occupied,row.box):
 			crowded = true
@@ -176,7 +178,7 @@ static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Re
 		if crowded and i>=3 and not f.alt and row.key!=f.hover:
 			continue
 		row.shown = true
-		var free := _free_box(occupied,row.box)
+		var free := _free_box(occupied,row.box,bottom)
 		if free.size.x <= 0.0:
 			if i>0:
 				row.dropped = true
@@ -195,11 +197,11 @@ static func _occupied(placed: Array[Rect2], box: Rect2) -> bool:
 	return false
 
 ## 先上下挪，再左右挪；都不行返回空框。
-static func _free_box(placed: Array[Rect2], box: Rect2) -> Rect2:
+static func _free_box(placed: Array[Rect2], box: Rect2, bottom: float = 926) -> Rect2:
 	var start := box.position
 	for dx: int in [0,-72,72,-144,144]:
 		for dy: int in [0,-46,46,-92,92,-138,138]:
-			box.position = Vector2(clampf(start.x+dx,4,1916-box.size.x),clampf(start.y+dy,399,926))
+			box.position = Vector2(clampf(start.x+dx,4,1916-box.size.x),clampf(start.y+dy,399,bottom))
 			if not _occupied(placed,box):
 				return box
 	return Rect2()
