@@ -1,0 +1,644 @@
+{
+ "phase": "wild",
+ "top": {
+  "day": 3,
+  "step": 2,
+  "steps": 3,
+  "money": 9,
+  "high": 1,
+  "high_max": 3,
+  "sky": 0.45,
+  "tonight": {
+   "name": "晒两天",
+   "kind": "住户",
+   "hint": "滚"
+  }
+ },
+ "shelf": {
+  "cells": 7,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 1,
+    "tier_name": "厚",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 31",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false
+   },
+   {
+    "uid": 2,
+    "id": "menkan",
+    "name": "门槛",
+    "cells": 1,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "沿"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "沿",
+      "do": "本段圆块滚不出去 22",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落方",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "每挡住一次，自己再落方",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   },
+   {
+    "uid": 3,
+    "id": "lengbandeng",
+    "name": "冷板凳",
+    "cells": 2,
+    "cell": 3,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 8,
+    "fam": "晃",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 82",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "平时",
+      "do": "己方高着时，每两秒给自己下一块加重 13",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 3,
+     "text": "板子平着也算",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 6,
+    "sell": 3,
+    "twin": false
+   },
+   {
+    "uid": 4,
+    "id": "bantongshui",
+    "name": "半桶水",
+    "cells": 1,
+    "cell": 5,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "嘴"
+    ],
+    "secs": 3,
+    "fam": "溢",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "灌给外侧邻居 40",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "被灌的那件，下一块再重一点",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   }
+  ]
+ },
+ "bag": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 5,
+    "id": "danzhu",
+    "name": "一把弹珠",
+    "cells": 1,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 5,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "三段各撒一份圆 24",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "撒完再把近段的圆块往外扫一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false
+   }
+  ]
+ },
+ "body": {
+  "options": [
+   {
+    "i": 0,
+    "name": "一窝蜗牛",
+    "line": "背着壳，谁都不让。",
+    "shelf": [
+     {
+      "uid": 910,
+      "id": "guogai",
+      "name": "锅盖",
+      "cells": 1,
+      "cell": 1,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "盖"
+      ],
+      "secs": 10,
+      "fam": "憋",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "盖住外侧邻居两秒 30",
+        "to": "自己",
+        "limit": ""
+       },
+       {
+        "on": "平时",
+        "do": "揭开时，它把上一块再落一遍，有上限",
+        "to": "正下方",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "两侧都盖",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 3,
+      "sell": 1,
+      "twin": false
+     },
+     {
+      "uid": 911,
+      "id": "pingsai",
+      "name": "瓶塞",
+      "cells": 1,
+      "cell": 2,
+      "tier": 1,
+      "tier_name": "厚",
+      "tags": [
+       "盖"
+      ],
+      "secs": 8,
+      "fam": "憋",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "盖住正对面那件 44",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "改盖对面最满的那件",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 5,
+      "sell": 2,
+      "twin": false
+     }
+    ],
+    "loot": [
+     {
+      "uid": 0,
+      "id": "louqiqiu",
+      "name": "漏气皮球",
+      "cells": 1,
+      "cell": 0,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "气"
+      ],
+      "secs": 4,
+      "fam": "顶",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "顶气到对面梢段 55",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "改成顶对面最重一堆",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 3,
+      "sell": 1,
+      "twin": false
+     }
+    ],
+    "money": 3
+   },
+   {
+    "i": 1,
+    "name": "搁浅的木筏",
+    "line": "一头翘着，等水。",
+    "shelf": [
+     {
+      "uid": 913,
+      "id": "yacangshi",
+      "name": "压舱石",
+      "cells": 3,
+      "cell": 1,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "方"
+      ],
+      "secs": 10,
+      "fam": "摞",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "落方，很大一块 30",
+        "to": "正下方",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "落地一震，对面圆块全往低处滚一段",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 9,
+      "sell": 4,
+      "twin": false
+     },
+     {
+      "uid": 914,
+      "id": "yiluowan",
+      "name": "一摞碗",
+      "cells": 1,
+      "cell": 2,
+      "tier": 1,
+      "tier_name": "厚",
+      "tags": [
+       "方"
+      ],
+      "secs": 4,
+      "fam": "摞",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "落方；本段的方堆越高，这一块越重，有上限 44",
+        "to": "正下方",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "两成的高度都算",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 5,
+      "sell": 2,
+      "twin": false
+     }
+    ],
+    "loot": [
+     {
+      "uid": 0,
+      "id": "langtou",
+      "name": "榔头",
+      "cells": 1,
+      "cell": 0,
+      "tier": 1,
+      "tier_name": "厚",
+      "tags": [
+       "尖"
+      ],
+      "secs": 7,
+      "fam": "摞",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "敲掉对面最重的一堆一截 55",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "再把那一下剩的裂开",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 5,
+      "sell": 2,
+      "twin": false
+     }
+    ],
+    "money": 2
+   },
+   {
+    "i": 2,
+    "name": "一群蚊子",
+    "line": "细，多，吵。",
+    "shelf": [
+     {
+      "uid": 916,
+      "id": "danzhu",
+      "name": "一把弹珠",
+      "cells": 1,
+      "cell": 1,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "圆"
+      ],
+      "secs": 5,
+      "fam": "滚",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "三段各撒一份圆 30",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "撒完再把近段的圆块往外扫一段",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 3,
+      "sell": 1,
+      "twin": false
+     },
+     {
+      "uid": 917,
+      "id": "xiangjiaopi",
+      "name": "香蕉皮",
+      "cells": 1,
+      "cell": 2,
+      "tier": 1,
+      "tier_name": "厚",
+      "tags": [
+       "软"
+      ],
+      "secs": 6,
+      "fam": "晃",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "对面梢段最重一堆往外滑，滑进水里 44",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "梢段空着就滑中段的",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 5,
+      "sell": 2,
+      "twin": false
+     }
+    ],
+    "loot": [
+     {
+      "uid": 0,
+      "id": "chuancuoxie",
+      "name": "穿错的鞋",
+      "cells": 1,
+      "cell": 0,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "方"
+      ],
+      "secs": 8,
+      "fam": "晃",
+      "lines": [
+       {
+        "on": "接满",
+        "do": "两家同一段最重的各一堆，各搬一截到对面 55",
+        "to": "自己",
+        "limit": ""
+       }
+      ],
+      "star": {
+       "tier": 2,
+       "text": "板子一放平也换一次",
+       "on": false
+      },
+      "flavor": "",
+      "belly": {
+       "kind": "空",
+       "name": ""
+      },
+      "dents": [],
+      "patched": {
+       "mouth": "",
+       "bottom": ""
+      },
+      "price": 3,
+      "sell": 1,
+      "twin": false
+     }
+    ],
+    "money": 6
+   }
+  ]
+ },
+ "can": [
+  "pick",
+  "leave"
+ ]
+}

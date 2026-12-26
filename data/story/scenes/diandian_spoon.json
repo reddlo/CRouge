@@ -1,0 +1,112 @@
+{
+  "id": "diandian_spoon",
+  "title": "一勺添头",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂拿小勺从斗里舀出一点东西，平平的一勺，倒进一个小包。",
+  "bind": {
+    "x": {
+      "pick": "choose",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "响得很的方子。每天一勺，添一点分量。"
+    },
+    {
+      "who": "掂掂",
+      "text": "忌一次吃饱，忌当着人吃，忌吃完到处喊吃过了。"
+    },
+    {
+      "who": "掂掂",
+      "text": "第三条它肯定忌不住。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给响得很",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "tiantou",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "掂掂"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "路上忌晃，忌偷尝。晃了，一勺变半勺。"
+      },
+      "later": []
+    },
+    {
+      "text": "往{x}里添一勺",
+      "need": [
+        {
+          "money": 3
+        }
+      ],
+      "now": [
+        {
+          "money": -3
+        },
+        {
+          "switch": {
+            "who": "$x",
+            "key": "flat",
+            "v": 2,
+            "span": "run"
+          }
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "给东西添，也行。忌说是我开的。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它几勺能不响",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "掂掂",
+        "text": "它那不叫病。……我只是没写。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

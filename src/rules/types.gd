@@ -1,0 +1,203 @@
+## 规则层用到的几个小类型：编好的物品、一个「口」、架上的物品、一件发生了的事。
+## 只有数据，没有规则。规则在 b_*.gd 里。
+extends RefCounted
+
+const SQ := 0
+const RD := 1
+const SF := 2
+const GS := 3
+const SHAPE_NAMES: Array[String] = ["方", "圆", "软", "气"]
+const SOLID: Array[int] = [0, 1, 2]
+const TAG_CHARS := "方圆软气沿尖盖嘴招容"
+
+const MODE_RING := 0
+const MODE_HOLD := 1
+const MODE_NONE := 2
+
+const NEVER := -1000000
+
+# 事件种类（别的物品可能响应的事）
+enum { E_START, E_TICK2, E_FALL, E_WET, E_SPILL, E_WASTE, E_ROLL, E_CROSS, E_SINK, E_HIT,
+	E_TURN, E_TILT, E_CALL, E_GOO, E_LID, E_UNLID, E_POP, E_RISE, E_BLOCK, E_COUNT }
+
+# 触发的「是不是说我」
+enum { T_ALL, T_SELF, T_NB_IN, T_NB_OUT, T_NB_SIDE, T_FRONT, T_OWN, T_OPP, T_LOW, T_HIGH, T_FLAT }
+
+## 触发名 → [事件种类, 判定]
+const TRIGGERS := {
+	"start": [E_START, T_ALL], "tick2": [E_TICK2, T_ALL],
+	"in_fall": [E_FALL, T_NB_IN], "out_fall": [E_FALL, T_NB_OUT],
+	"side_fall": [E_FALL, T_NB_SIDE], "front_fall": [E_FALL, T_FRONT],
+	"wet": [E_WET, T_SELF], "spill": [E_SPILL, T_SELF], "spill_own": [E_SPILL, T_OWN],
+	"waste_own": [E_WASTE, T_OWN], "roll_own": [E_ROLL, T_OWN], "roll_opp": [E_ROLL, T_OPP],
+	"cross_in": [E_CROSS, T_OWN], "cross_out": [E_CROSS, T_OPP],
+	"sink_own": [E_SINK, T_OWN], "sink_opp": [E_SINK, T_OPP], "sink_any": [E_SINK, T_ALL],
+	"hit_own": [E_HIT, T_OWN], "turn_own": [E_TURN, T_OWN],
+	"low": [E_TILT, T_LOW], "high": [E_TILT, T_HIGH], "flat": [E_TILT, T_FLAT],
+	"call_me": [E_CALL, T_OWN], "call_opp": [E_CALL, T_OPP],
+	"gooed": [E_GOO, T_SELF], "unlid": [E_UNLID, T_SELF],
+	"unlid_out": [E_UNLID, T_NB_OUT], "unlid_side": [E_UNLID, T_NB_SIDE],
+	"pop_own": [E_POP, T_OWN], "pop_opp": [E_POP, T_OPP],
+	"rise": [E_RISE, T_ALL], "block": [E_BLOCK, T_SELF],
+}
+
+const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
+	"has_stash", "dumped", "water_half", "before_rise", "ev_opp", "ev_own", "ev_round",
+	"seg_tip", "opp_heavier", "front_stuck", "tall"]
+
+const ACTIONS: Array[String] = ["fall", "grow", "gas", "knock", "push", "turn", "nail", "crack",
+	"gather", "swap", "prick", "rollall", "stash", "swallow", "dump", "again", "boost_next",
+	"boost_all", "speed", "tag", "copy", "pour", "drain", "goo", "lid", "open", "wipe", "cut",
+	"rush", "arm_up", "arm_down", "tide", "roll_out", "roll_clock", "stack_on", "mortar"]
+
+const ITEM_TARGETS: Array[String] = ["self", "out", "in", "sides", "outs", "outs3", "ins",
+	"fullest", "slowest", "front", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
+
+
+static func tag_bits(text: String) -> int:
+	var bits := 0
+	for ch in text:
+		var k := TAG_CHARS.find(ch)
+		if k >= 0:
+			bits |= 1 << k
+	return bits
+
+
+static func has_tag(bits: int, ch: String) -> bool:
+	return bits & (1 << TAG_CHARS.find(ch)) != 0
+
+
+## 块堆编号：边 × 12 + 段 × 4 + 形状
+static func pile_id(side: int, seg: int, shape: int) -> int:
+	return side * 12 + seg * 4 + shape
+
+
+static func pile_ref(p: int) -> String:
+	return "%d/%d/%s" % [p / 12, (p % 12) / 4 + 1, SHAPE_NAMES[p % 4]]
+
+
+## 向下取整的整除（Python 的 //）。GDScript 的 / 是向零取整，负数会差一。
+static func fdiv(a: int, b: int) -> int:
+	var q := a / b
+	if (a % b != 0) and ((a < 0) != (b < 0)):
+		q -= 1
+	return q
+
+
+class Ability:
+	var on: String
+	var kind: int            # 听哪类事（接满的为 -1）
+	var test: int
+	var nth: int
+	var cond: PackedInt32Array
+	var acts: Array          # 每个是编好的 Dictionary，"_op" 是动作序号
+	var max_uses: int
+	var mod_a: int           # 每几次；0 表示每次
+	var mod_b: int
+	var has_copy: bool
+
+
+class Compiled:
+	var id: String
+	var name: String
+	var tier: int
+	var cells: int
+	var secs: int
+	var base_ticks: int
+	var cap: int
+	var mode: int
+	var tags: int
+	var fam: String
+	var main: String
+	var abils: Array         # Array of Ability
+	var key: String          # 重编时用：物品表里的编号，或现拼定义的内容
+	var src: Dictionary
+
+
+class Unit:
+	var side: int
+	var c: Compiled
+	var cell: int
+	var last_cell: int
+	var segs: PackedInt32Array
+	var ref: String
+	var is_plank: bool = false
+	var pidx: int = 0         # 第几块板材（同格同边几块板材按阵容次序排）
+	var tags: int
+	var water: int
+	var speed: int
+	var goo_until: int = 0
+	var lid_until: int = 0
+	var open_until: int = 0
+	var goo_w: int = 0
+	var goo_src: String = ""
+	var flat_next: int = 0
+	var flat_all: int
+	var pct: int
+	var belly: int
+	var plank: int
+	var stash: int = 0
+	var has_fall: bool = false
+	var fall_shape: int = 0
+	var fall_w: int = 0
+	var last_ring: int
+	var last_react: int = NEVER
+	var rings: int = 0
+	var used := {}
+	var counts := {}
+	var dumped: int = 0
+	var done: bool = false
+	var nailed: bool
+	var split: bool
+	var inner: Compiled = null
+	var ctx: Dictionary
+	var fresh: bool = true
+	var nb_in: Unit = null
+	var nb_out: Unit = null
+	var front: Unit = null
+	var out_empty: bool = false
+	var warned: bool = false
+	var starts: int
+	var mark: int = 0         # 同链记号
+	var tower: bool = false   # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
+	var goo_keeper: Unit = null   # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
+
+	func rate(cap_rate: int) -> int:
+		if lid_until:
+			return 0
+		var r := 100 + speed
+		if open_until:
+			r *= 2
+		if goo_until:
+			r /= 2
+		return r if r < cap_rate else cap_rate
+
+
+class Ev:
+	var kind: int
+	var side: int
+	var n: int
+	var unit: Unit
+	var pile: int
+	var id: int
+	var actor: int
+
+	func _init(k: int, s: int, nn: int = 0, u: Unit = null, p: int = -1, i: int = -1, a: int = -1) -> void:
+		kind = k
+		side = s
+		n = nn
+		unit = u
+		pile = p
+		id = i
+		actor = a
+
+
+class Listener:
+	var u: Unit
+	var ab: Ability
+	var test: int
+
+	func _init(uu: Unit, a: Ability, t: int) -> void:
+		u = uu
+		ab = a
+		test = t

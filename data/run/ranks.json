@@ -1,0 +1,10 @@
+[
+ {"rank": 0, "text": "照常。", "key": "", "v": 0},
+ {"rank": 1, "text": "对手的家当厚一成。", "key": "foe_tier_pct", "v": 10},
+ {"rank": 2, "text": "重看一眼多贵一块。", "key": "reroll_extra", "v": 1},
+ {"rank": 3, "text": "每晚进账少一块。", "key": "income_minus", "v": 1},
+ {"rank": 4, "text": "对手的家当再厚一成半。", "key": "foe_tier_pct", "v": 15},
+ {"rank": 5, "text": "摊上只摆四件。", "key": "shop_goods_minus", "v": 1},
+ {"rank": 6, "text": "小板输了也压出一道凹痕。", "key": "wild_dent", "v": 1},
+ {"rank": 7, "text": "第八晚多钉两根。", "key": "nails_plus", "v": 2}
+]

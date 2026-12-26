@@ -1,0 +1,107 @@
+{
+  "id": "guotang_one_coin",
+  "title": "一块一句",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂斜在当中，高的那头刚有人说完话，低的那头还在往外漏。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "一块一句。撑着刚过去，‘明晚不来吃了。’这句白送。"
+    },
+    {
+      "who": "过堂",
+      "text": "明晚那家刚从我这儿过，‘别跟提手说。’我照原样跟你说。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "花一块听明晚",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "flag": "今晚.明晚对手亮"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘就挂四件，都是圆的。’它家原话。"
+      },
+      "later": []
+    },
+    {
+      "text": "往高的那头放一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "help": "过堂"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:垫子",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "过堂说你给了它一块。一块，我记下了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "凑近听它拐弯",
+      "need": [],
+      "now": [
+        {
+          "flag": "过堂.拐弯被听"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "别听。‘……本户的。’老早的，下不来。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "过堂两头又在过话，你一来，低的那头停了停。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ]
+}

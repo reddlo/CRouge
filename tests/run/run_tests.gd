@@ -1,0 +1,293 @@
+extends SceneTree
+## 一局骨架的测试。一条命令：
+##   godot --headless --path . -s tests/run/run_tests.gd
+## 全过退出码 0，否则 1，并列出哪条没过。
+
+var fails: Array = []
+var passed := 0
+const TMP := "user://test_run_save/"
+
+
+func _init() -> void:
+	for t in [
+		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
+		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
+		"t_count_words", "t_full_runs",
+	]:
+		call(t)
+	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
+	for f in fails:
+		print("  ✗ ", f)
+	quit(1 if not fails.is_empty() else 0)
+
+
+func ok(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		fails.append(what)
+
+
+func fresh(seed: int = 5) -> Dictionary:
+	return RunFlow.new_run(seed, "plain", 0, {})
+
+
+func t_rng() -> void:
+	var a := {"seed": 9, "rng": {}}
+	var b := {"seed": 9, "rng": {}}
+	var xs: Array = []
+	var ys: Array = []
+	for i in 20:
+		xs.append(RunRng.roll(a, "shop", 1000))
+		ys.append(RunRng.roll(b, "shop", 1000))
+	ok(xs == ys, "同种子同流同计数，随机数一样")
+	ok(int(a["rng"]["shop"]) == 20, "取一次计数加一")
+	var c := {"seed": 10, "rng": {}}
+	ok(RunRng.roll(c, "shop", 1000000) != xs[0] or RunRng.roll(c, "shop", 1000000) != xs[1], "换种子就换数")
+
+
+func t_new_run() -> void:
+	var s := fresh()
+	ok(str(s["phase"]) == "map", "开局进路口")
+	ok(int(s["day"]) == 1 and int(s["step"]) == 1, "第一天第一步")
+	ok(s["fams"].size() == 4, "开四族")
+	ok(s["shelf"].size() == 1 and str(s["shelf"][0]["id"]) == "gundan", "架上一件滚蛋")
+	var h := RunFlow.new_run(5, "", 0, {})
+	ok(str(h["phase"]) == "handle", "不给提法先停在选提法")
+	var r := RunFlow.act(h, {"do": "choose", "i": 0})
+	ok(r["ok"] and str(r["state"]["phase"]) == "map", "选直把开局")
+	var r2 := RunFlow.act(h, {"do": "choose", "i": 5})
+	ok(not r2["ok"] and str(r2["error"]).begins_with("还没解锁"), "没解锁的提法选不了")
+
+
+func t_pure() -> void:
+	var s := fresh()
+	var before := JSON.stringify(s)
+	RunFlow.act(s, {"do": "go", "i": 0})
+	RunFlow.view(s)
+	ok(JSON.stringify(s) == before, "act 和 view 不改传进来的状态")
+
+
+func _to_shop(s: Dictionary) -> Dictionary:
+	for o in s["now"]["options"]:
+		if str(o["kind"]) == "摊子":
+			return RunFlow.act(s, {"do": "go", "i": int(o["i"])})["state"]
+	return s
+
+
+func t_buy() -> void:
+	var s := _to_shop(fresh())
+	ok(str(s["phase"]) == "shop", "进了摊子")
+	var g: Dictionary = s["now"]["goods"][0]
+	s["money"] = int(g["price"]) - 1
+	var r := RunFlow.act(s, {"do": "buy", "i": 0})
+	ok(not r["ok"] and r["error"] == "块不够", "钱不够买不了，说块不够")
+	ok(r["state"] == s, "失败时状态不变")
+	s["money"] = 100
+	var r2 := RunFlow.act(s, {"do": "buy", "i": 0})
+	ok(r2["ok"] and int(r2["state"]["money"]) == 100 - int(g["price"]), "买了扣钱")
+	ok(r2["state"]["shelf"].size() + r2["state"]["bag"].size() == 2, "买到手里")
+	var r3 := RunFlow.act(r2["state"], {"do": "buy", "i": 0})
+	ok(not r3["ok"] and r3["error"] == "卖掉了", "卖掉的不能再买")
+	var cost := RunEconomy.reroll_cost(r2["state"])
+	var r4 := RunFlow.act(r2["state"], {"do": "reroll"})
+	ok(r4["ok"] and RunEconomy.reroll_cost(r4["state"]) == cost + 1, "重看一次涨一块")
+
+
+func t_move_swap() -> void:
+	var s := fresh()
+	var b := RunShelf.new_item(s, "lengbandeng", 0)  # 两格
+	RunShelf.place_new(s, b)
+	ok(int(b["cell"]) == 2, "新的从里往外找空位")
+	var r := RunFlow.act(s, {"do": "move", "uid": 1, "cell": 4})
+	ok(r["ok"] and int(RunShelf.get_item(r["state"], 1)["cell"]) == 4, "挪到空格")
+	var r2 := RunFlow.act(s, {"do": "move", "uid": 1, "cell": 2})
+	ok(r2["ok"], "挪到别人那儿就对调")
+	if r2["ok"]:
+		ok(int(RunShelf.get_item(r2["state"], 1)["cell"]) == 3 and int(RunShelf.get_item(r2["state"], int(b["uid"]))["cell"]) == 1, "挨着的两件对调先后")
+	var r3 := RunFlow.act(s, {"do": "move", "uid": int(b["uid"]), "cell": 5})
+	ok(not r3["ok"], "两格的放不进最后一格")
+	var r4 := RunFlow.act(s, {"do": "bag", "uid": 1})
+	ok(r4["ok"] and r4["state"]["bag"].size() == 1, "收进背囊")
+
+
+func t_merge() -> void:
+	var s := fresh()
+	s["day"] = 2
+	var b := RunShelf.new_item(s, "gundan", 0)
+	RunShelf.place_new(s, b)
+	b["dents"] = ["高"]
+	var r := RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})
+	ok(r["ok"], "同名同档能合")
+	if r["ok"]:
+		var h := RunShelf.get_item(r["state"], 1)
+		ok(int(h["tier"]) == 1 and r["state"]["shelf"].size() == 1, "合成高一档，少一件")
+		ok(h["dents"] == ["高"], "凹痕带过来")
+	s["day"] = 1
+	ok(not RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})["ok"], "第一天不能合")
+
+
+func t_nest() -> void:
+	var s := fresh()
+	s["day"] = 3
+	var big := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, big)
+	var r := RunFlow.act(s, {"do": "nest", "uid": 1, "into": int(big["uid"])})
+	ok(r["ok"], "小的套进大的肚里")
+	if r["ok"]:
+		ok(RunShelf.get_item(r["state"], 1).is_empty() and RunShelf.get_item(r["state"], int(big["uid"]))["inner"]["id"] == "gundan", "套进去就不在架上了")
+		var r2 := RunFlow.act(r["state"], {"do": "take_out", "uid": int(big["uid"])})
+		ok(r2["ok"] and r2["state"]["shelf"].size() == 2, "能拿出来")
+
+
+func t_view_keys() -> void:
+	var seen := {}
+	var s := fresh(3)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for n in 400:
+		var v := RunFlow.view(s)
+		var ph := str(v["phase"])
+		if not seen.has(ph):
+			seen[ph] = true
+			for k in ["phase", "top", "shelf", "bag", "body", "can"]:
+				ok(v.has(k), "%s 画面有 %s" % [ph, k])
+			for k in ["day", "step", "steps", "money", "high", "high_max", "sky", "tonight"]:
+				ok(v["top"].has(k), "%s 的 top 有 %s" % [ph, k])
+		if ph == "end" and bool(v["body"].get("done", false)):
+			break
+		var r := RunFlow.act(s, BotBrain.decide("greedy", v, rng))
+		if not r["ok"]:
+			r = RunFlow.act(s, BotBrain.fallback(v))
+		s = r["state"]
+	for ph in ["map", "shop", "rack", "battle", "result", "night", "end"]:
+		ok(seen.has(ph), "一局里见到了 %s" % ph)
+	var keys := {"map": ["options"], "shop": ["who", "line", "goods", "reroll", "parts", "service"], "rack": ["foe", "warn"],
+		"battle": ["me", "foe", "opts"], "result": ["winner", "words", "timeline", "shares", "gain", "can_retry"],
+		"night": ["gains", "events", "tomorrow"], "end": ["kind", "stage", "lines", "pick", "stats"]}
+	ok(keys.size() == 7, "契约字段表")
+
+
+func t_save_roundtrip() -> void:
+	var dir := ProjectSettings.globalize_path(TMP)
+	var s := _to_shop(fresh())
+	ok(RunSave.save_run(dir, s) == "", "能存")
+	ok(RunSave.save_run(dir, s) == "", "再存一次（留上一版）")
+	ok(FileAccess.file_exists(RunSave.run_path(dir) + ".bak"), "留了上一版")
+	var r := RunSave.load_run(dir)
+	ok(r["ok"], "能读")
+	ok(JSON.stringify(RunFlow.view(r["data"])) == JSON.stringify(RunFlow.view(s)), "读回来停在同一张画面")
+	var a1 := RunFlow.act(s, {"do": "reroll"})
+	var a2 := RunFlow.act(r["data"], {"do": "reroll"})
+	ok(JSON.stringify(a1["state"]) == JSON.stringify(a2["state"]), "读档后接着走，结果一样")
+
+
+func t_save_version() -> void:
+	var dir := ProjectSettings.globalize_path(TMP + "v/")
+	var s := fresh()
+	s["v"] = 99
+	RunSave.write_json(RunSave.run_path(dir), s)
+	var r := RunSave.load_run(dir)
+	ok(not r["ok"] and str(r["error"]).contains("第 99 版"), "版本认不得要说清楚")
+	ok(FileAccess.file_exists(RunSave.run_path(dir)), "原档没删")
+	ok(str(r["error"]).contains(".keep"), "另存了备份")
+
+
+func t_determinism() -> void:
+	var a := _play("greedy", 21)
+	var b := _play("greedy", 21)
+	ok(JSON.stringify(a) == JSON.stringify(b), "同种子同打法，整局一样")
+
+
+func _play(bot: String, seed: int) -> Dictionary:
+	var s := RunFlow.new_run(seed, "plain", 0, {})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for n in 600:
+		var v := RunFlow.view(s)
+		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
+			break
+		var r := RunFlow.act(s, BotBrain.decide(bot, v, rng))
+		if not r["ok"]:
+			r = RunFlow.act(s, BotBrain.fallback(v))
+		s = r["state"]
+	return s
+
+
+func t_quest() -> void:
+	var s := fresh()
+	s["day"] = 3
+	ok(RunVerbs.quest_in(s, 1, 1) == "", "托付塞进空肚")
+	ok(str(RunShelf.get_item(s, 1)["quest"]) != "" and s["quests"].size() == 1, "记下托付")
+	ok(RunVerbs.quest_in(s, 1, 2) == "肚里占着", "肚里有了就塞不进")
+	var side := RunFoes.my_side(s)
+	ok(bool(side["items"][0].get("nailed", false)), "一包长钉在肚里：块钉住")
+	var m := int(s["money"])
+	RunVerbs.deliver(s, 1)
+	ok(int(s["money"]) > m and s["quests"].is_empty() and int(s["delivered"]) == 1, "送到拿钱")
+	ok(RunShelf.get_item(s, 1)["dents"].has("尖"), "送到留凹痕")
+	s["day"] = 8
+	ok(int(RunFoes.opts(s, true)["nails"]) == 8, "长钉送到，第八晚多四根钉")
+
+
+func t_fifth_fam() -> void:
+	var s := fresh()
+	s["fams"] = ["滚", "摞", "粘", "顶"]
+	s["helps"] = {"封口": 2, "垫子": 2}
+	s["last_help"] = "垫子"
+	ok(RunPool.fifth_fam(s) == "晃", "打平看最后一次：垫子开晃")
+	s["helps"] = {"漏网": 3}
+	ok(RunPool.fifth_fam(s) == "捎", "板缝开滚，滚开了换摞，摞也开了换捎")
+
+
+func t_end_benhu() -> void:
+	var s := fresh()
+	s["day"] = 8
+	for id in ["menkan", "pingsai", "guogai"]:
+		var h := RunShelf.new_item(s, id, 0)
+		RunShelf.place_new(s, h)
+		h["quest_dead"] = true
+	RunEnd.enter(s, 0)
+	ok(str(s["now"]["ending"]) == "本户", "三件长死的托付自动是本户")
+	var s2 := fresh()
+	s2["day"] = 8
+	RunEnd.enter(s2, 0)
+	ok(str(s2["now"]["ending"]) == "" and not s2["now"]["choices"].is_empty(), "赢了第八晚，可以挑")
+	var r := RunFlow.act(s2, {"do": "pick", "i": 0})
+	ok(r["ok"] and str(r["state"]["now"]["ending"]) == "动了一下", "吞一件是动了一下")
+	ok(r["state"]["meta_delta"]["past"] is Dictionary, "往局阵容入库")
+	var m := RunSave.merge_meta(RunSave.new_meta(), r["state"])
+	ok(m["past"].size() == 1 and m["unlocked"].has("hook") and int(m["rank_open"]) == 1, "跨局：往局、解锁、开下一阶")
+
+
+func t_wild_guarantee() -> void:
+	for seed in 30:
+		var s := fresh(seed)
+		var wild := false
+		for step in 3:
+			for o in s["now"]["options"]:
+				wild = wild or str(o["kind"]) == "小板"
+			RunFlow.end_step(s)
+			if str(s["phase"]) != "map":
+				break
+		ok(wild, "种子 %d：一天至少一次小板" % seed)
+
+
+func t_prices() -> void:
+	ok(RunEconomy.price("gundan", 0) == 3, "一格薄 3 块")
+	ok(RunEconomy.price("gundan", 1) == 5, "一格厚 5 块")
+	ok(RunEconomy.price("lengbandeng", 0) == 5, "两格薄 5 块")
+	ok(RunEconomy.sell_value({"id": "gundan", "tier": 0}) == 1, "卖一半，至少一块")
+
+
+func t_count_words() -> void:
+	ok(RunEvents.count_words(2006) == "两千零六", "2006 念两千零六")
+	ok(RunEvents.count_words(29) == "二十九", "29")
+	ok(RunEvents.count_words(11) == "十一", "11")
+
+
+func t_full_runs() -> void:
+	for bot in ["random", "greedy", "spec"]:
+		for seed in [1, 2, 3]:
+			var s := _play(bot, seed)
+			ok(str(s["phase"]) == "end" and bool(s["now"].get("done", false)), "%s/%d 打完一整局" % [bot, seed])

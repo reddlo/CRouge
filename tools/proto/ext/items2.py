@@ -1,6 +1,7 @@
 """物品二（溢、憋、顶、捞）要的新零件，挂到原型的登记表上。说明见 data/parts/req-items2.json。
 
-heavy/ 一行不改：import 这个文件就生效。直接跑它 = 带上这些零件跑一遍原型自测（规则题、对局、物品入库检查）：
+heavy/ 一行不改：heavy 一加载就自动读这个文件（heavy/ext.py），零件就挂上了；别的地方不要再 import 它，
+否则会挂两遍。直接跑它 = 带上这些零件跑一遍原型自测（和 run.py 一样）：
     py -3 -X utf8 tools/proto/ext/items2.py
 
 零件一览（编号 → 干什么）：
@@ -30,7 +31,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from heavy import actions as A                       # noqa: E402
+if __name__ == "__main__":            # 直接跑：heavy 加载时会自己把这个文件挂上，这里只跑自测
+    from heavy.selftest import main
+    raise SystemExit(main())
+
+from heavy import actions as A                      # noqa: E402
 from heavy import engine as E                        # noqa: E402
 from heavy import formula as F                       # noqa: E402
 from heavy import units as U                         # noqa: E402
@@ -372,8 +377,3 @@ CONDITIONS.update({
     "counting_me": lambda b, u, e: b.touching == u.side and b.called > 0,
     "counting_opp": lambda b, u, e: b.touching == 1 - u.side and b.called > 0,
 })
-
-
-if __name__ == "__main__":
-    from heavy.selftest import main
-    raise SystemExit(main())

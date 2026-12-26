@@ -1,0 +1,120 @@
+{
+  "id": "shai_ask_morning",
+  "title": "早上问",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      5,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "天坠到架子顶，晒两天开始往上飘。她把杆子横过来，压在一块石头上。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "这会儿别问我什么时候回去。这会儿我飘着，答什么都像客气话。"
+    },
+    {
+      "who": "晒两天",
+      "text": "早上问。早上我沉，说的都算。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "明早第一步就来",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.早上来问"
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "stall": {
+                "who": "晒两天",
+                "mod": "price",
+                "v": -2,
+                "days": 1
+              }
+            }
+          ],
+          "say": {
+            "who": "晒两天",
+            "text": "回去？两天。真的两天。你记着，是我说的。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "替她压着那块石头",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "你压不住，你没分量。不过你站这儿，风就当有人。"
+      },
+      "later": []
+    },
+    {
+      "text": "把她的杆子拴到撑着家",
+      "need": [
+        {
+          "here": "撑着"
+        }
+      ],
+      "now": [
+        {
+          "flag": "晒两天.拴撑着家"
+        },
+        {
+          "money": 3
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "拴哪儿？……那就拴着吧。别告诉她。"
+      },
+      "later": [
+        {
+          "after": "meet:撑着",
+          "until": "once",
+          "say": {
+            "who": "撑着",
+            "text": "我家门口多一根杆子。我坐着没动，真没动。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "天坠低了，晒两天又把杆子压在石头上。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

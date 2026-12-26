@@ -1,0 +1,136 @@
+{
+  "id": "daodao_empty_bellies",
+  "title": "肚里空着",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "空"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上好几件肚里都空着。倒倒的鼓包往下探了探，又收回去，像是怕被比出来。",
+  "bind": {
+    "empty": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "您这几件肚里都空着。空着好，改起来顺手。"
+    },
+    {
+      "who": "倒倒",
+      "text": "我不是说空着就轻。我是说改起来。您明白我的意思，您比我明白。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "让他改一件空肚子的",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "switch": {
+            "who": "$empty",
+            "key": "speed",
+            "v": 10,
+            "span": "run"
+          }
+        },
+        {
+          "help": "倒倒"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您让改的。快了一点。快一点是您要的。"
+      },
+      "later": []
+    },
+    {
+      "text": "抬头看他的鼓包",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "倒倒",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "看得见我这兜里有东西没有？别说。您往旁边挪一步。"
+      },
+      "later": []
+    },
+    {
+      "text": "往一件空肚里塞块钱",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        },
+        {
+          "switch": {
+            "who": "$empty",
+            "key": "belly",
+            "v": 8,
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "您塞的。我只看着。看着不算我改的。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "倒倒的鼓包又往下探了探。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "daodao_hit"
+  ]
+}

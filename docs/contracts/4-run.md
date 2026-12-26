@@ -68,6 +68,22 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 
 动作：`{"do":"buy","i":2}`、`{"do":"move","uid":7,"cell":4}`、`{"do":"bag","uid":7}`、`{"do":"sell","uid":7}`、`{"do":"merge","a":7,"b":9,"dents":[…]}`、`{"do":"nest","uid":7,"into":9}`、`{"do":"take_out","uid":9}`、`{"do":"swap_part","uid":7,"slot":"bottom","from":9}`、`{"do":"scrap","uid":9}`、`{"do":"reroll"}`、`{"do":"go","i":1}`、`{"do":"choose","i":0}`、`{"do":"pick","i":0}`、`{"do":"leave"}`、`{"do":"fight"}`、`{"do":"next"}`。同名同档放到一起自动问要不要合。
 
+剧情后果的动词表在 `data/story/verbs.json`。另加两个通用动词：
+
+- `{"away":{"item":"$x","days":2,"back":{…}}}`：这件物品离开架子 2 天，第 3 天清早回来，回来时做 `back` 里的事（扣钱、升一档、添一道凹痕、肚里多一样东西）。典当、代存、借走都用它。回来时没有空位就进背囊，背囊也满就在小结里让玩家挑。局结束前没回来的不算输赢。
+- `{"debt":{"money":6,"repay":8,"days":3}}`：先拿钱，到期清早扣。扣不起就从最外面那件的肚里长出一张欠条（占着肚子，还清才没）。同时只能欠一笔。
+
+状态里对应加 `away[]` 和 `debt`。
+
+## 2.2 功能系统接进来的字段（只加）
+
+- 物品加 `stuck`：托付过期长死了，不能升档也不能再装别的。
+- 零件引用 `mouth` `bottom` `lining` 可以带 `"clean":true`：卸掉毛病以后的口。
+- 状态加 `loose[]`：拆下来还没装的口和底，最多放 6 个，摊子和整理架子时都能装；多出来的当场折钱。
+- `merge` 的事件带 `star`（这一合到了★档）和 `quest_moved`（托付跟去了哪件）。
+- 每晚之后依次调 `src/systems` 的 `after_night`、输了再调 `after_loss`，它们返回新的凹痕和要说的话。
+- 一边的 `mods`：`foe_calls_need` 写到对手那边的 `calls_need`，`arms` 写到自己这边。
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。

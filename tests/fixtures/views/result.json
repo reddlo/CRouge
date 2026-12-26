@@ -1,0 +1,314 @@
+{
+ "phase": "result",
+ "top": {
+  "day": 1,
+  "step": 4,
+  "steps": 3,
+  "money": 2,
+  "high": 0,
+  "high_max": 3,
+  "sky": 0.95,
+  "tonight": {
+   "name": "先押着",
+   "kind": "住户",
+   "hint": "攒"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
+ },
+ "shelf": {
+  "cells": 5,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 13",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 12,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "落完以后，外侧邻居敞开",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "luojingshi",
+    "name": "落井石",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 4,
+    "fam": "捞",
+    "lines": [
+     {
+      "on": "有块掉进水里",
+      "do": "落方 20",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "掉的是对面的块，就直接落在梢段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": []
+ },
+ "bag": {
+  "cells": 5,
+  "items": []
+ },
+ "body": {
+  "winner": 1,
+  "reason": "数满",
+  "ticks": 279,
+  "kind": "night",
+  "words": [
+   "对面在第 27.9 秒舀满三格。",
+   "心头石落了 161；没有它，第 15.1 秒就输。",
+   "落井石一整场一次没响。",
+   "对面落得最多的是铁公鸡，180。"
+  ],
+  "timeline": [
+   {
+    "t": 0,
+    "d": 0
+   },
+   {
+    "t": 1,
+    "d": -4
+   },
+   {
+    "t": 30,
+    "d": 9
+   },
+   {
+    "t": 50,
+    "d": -27
+   },
+   {
+    "t": 60,
+    "d": -14
+   },
+   {
+    "t": 62,
+    "d": -28
+   },
+   {
+    "t": 90,
+    "d": -15
+   },
+   {
+    "t": 100,
+    "d": -51
+   },
+   {
+    "t": 120,
+    "d": -116
+   },
+   {
+    "t": 121,
+    "d": 45
+   },
+   {
+    "t": 122,
+    "d": 31
+   },
+   {
+    "t": 150,
+    "d": 8
+   },
+   {
+    "t": 180,
+    "d": 21
+   },
+   {
+    "t": 182,
+    "d": 7
+   },
+   {
+    "t": 200,
+    "d": -29
+   },
+   {
+    "t": 210,
+    "d": -16
+   },
+   {
+    "t": 240,
+    "d": -3
+   },
+   {
+    "t": 242,
+    "d": -17
+   },
+   {
+    "t": 250,
+    "d": -53
+   },
+   {
+    "t": 270,
+    "d": -209
+   }
+  ],
+  "turns": [
+   {
+    "t": 50,
+    "text": "对面领先"
+   },
+   {
+    "t": 121,
+    "text": "你领先"
+   },
+   {
+    "t": 200,
+    "text": "对面领先"
+   }
+  ],
+  "shares": [
+   {
+    "uid": 1,
+    "cell": 1,
+    "name": "滚蛋",
+    "n": 117,
+    "rings": 9,
+    "last": 270,
+    "idle": 9,
+    "idlest": false
+   },
+   {
+    "uid": 2,
+    "cell": 2,
+    "name": "心头石",
+    "n": 161,
+    "rings": 1,
+    "last": 121,
+    "idle": 158,
+    "idlest": false
+   },
+   {
+    "uid": 3,
+    "cell": 4,
+    "name": "落井石",
+    "n": 0,
+    "rings": 0,
+    "last": 0,
+    "idle": 279,
+    "idlest": true
+   }
+  ],
+  "gain": {
+   "money": 0
+  },
+  "can_retry": true,
+  "retry": false,
+  "high": 0
+ },
+ "can": [
+  "next",
+  "retry"
+ ]
+}

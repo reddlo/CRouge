@@ -1,0 +1,100 @@
+{
+  "id": "liangpian_wind",
+  "title": "起风了",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "起风了。两片一个往缝里歪，一个往缝外歪，当中那团东西晃得厉害。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "薄的",
+      "text": "你看它，往外歪了。你跟它说回来。"
+    },
+    {
+      "who": "厚的",
+      "text": "你跟它说，是风。"
+    },
+    {
+      "who": "薄的",
+      "text": "风也是往它那边吹的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替薄的扶住厚的",
+      "need": [],
+      "now": [
+        {
+          "help": "两片"
+        },
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "谁让你扶的？……再扶一会儿。"
+      },
+      "later": []
+    },
+    {
+      "text": "接住那团东西",
+      "need": [],
+      "now": [
+        {
+          "flag": "两片.那团在你这"
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "它掉了！算谁的？"
+      },
+      "later": [
+        {
+          "after": "meet:漏网",
+          "until": "once",
+          "say": {
+            "who": "漏网",
+            "text": "那团你接住了？我在底下等了两千来晚。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "什么也不做",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "风停了。它们比原来靠得近了一点，谁也没说。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

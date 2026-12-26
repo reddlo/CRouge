@@ -1,0 +1,124 @@
+{
+  "id": "shai_threshold",
+  "title": "门槛认得路",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "托付"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒两天扯下杆头那截泡黑的旧布，裹着半块木头，木头一边磨得发亮。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "你捎着别人的东西呢？那顺路也捎我的。不沉，半块门槛。"
+    },
+    {
+      "who": "晒两天",
+      "text": "放回最低处那家门口就行，不用说是谁。"
+    },
+    {
+      "who": "晒两天",
+      "text": "它不认得也行。门槛认得路。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下门槛",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "menkan",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "四天。我两天就下去，到时候我自己也顺路。"
+      },
+      "later": []
+    },
+    {
+      "text": "接过布，不接木头",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.布"
+        },
+        {
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "杆头空了一截，风一吹，我往晒场里头偏了。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "朝最低处那边望",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "晒两天",
+        "text": "望什么。从前那头一压就翘，它也不吭声。现在不翘了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "fears_lift"
+  ],
+  "not_items": [
+    "门槛"
+  ]
+}

@@ -1,0 +1,571 @@
+## 动作：一件物品的「底」能做的事（细则第 12.2 节）。由通用解释器执行，不为任何物品写专门代码。
+## 每个动作的参数一样：u 做动作的物品，act 编好的动作，ev 引起它的事（没有是 null），pct 力道。
+extends "res://src/rules/b_water.gd"
+
+const SEG_MODE := {"near": [0], "mid": [1], "tip": [2], "spread": [0, 1, 2]}
+var ALL_SEGS := PackedInt32Array([0, 1, 2])
+
+
+## 照做要用到，主循环里实现。
+func do_full_of(_u: T.Unit, _c: T.Compiled, _pct: int, _copied: bool) -> bool:
+	return false
+
+
+func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
+	var name: String = act["per"]
+	var value := 0
+	match name:
+		"event":
+			value = ev.n if ev else 0
+		"cups":
+			value = T.fdiv(ev.n, 10) if ev else 0
+		"pile_here":
+			value = -LONG
+			for seg in u.segs:
+				value = maxi(value, board.w[T.pile_id(u.side, seg, T.SQ)])
+		"stash":
+			value = u.stash
+		"flips":                                       # 这一场姿态变过几回（开场那次不算）
+			value = flips
+		"rings":                                       # 自己响过几次，这一次也算
+			value = u.rings
+		"tower":                                       # 己方最重一堆有多重
+			var p := board.heaviest(u.side, ALL_SEGS, T.SOLID, false, false)
+			value = board.w[p] if p >= 0 else 0
+		_:
+			value = int(u.ctx.get(name, 0))
+	if act.has("per_max"):
+		value = mini(value, int(act["per_max"]))
+	return value
+
+
+func amount(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> int:
+	var n: int = act["n"]
+	if act.has("per"):
+		var value := per_value(u, act, ev)
+		if act.has("k10"):
+			n += T.fdiv(int(act["k10"]) * value, 10)
+		elif act.has("top"):
+			n += mini(int(act["top"]), T.fdiv(value * int(act["take_pct"]), 100))
+		else:
+			n = mini(n, T.fdiv(value * int(act["take_pct"]), 100))
+	return n if pct == 100 else T.fdiv(n * pct, 100)
+
+
+func run_act(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	match int(act["_op"]):
+		0: act_fall(u, act, ev, pct)
+		1: act_grow(u, act, ev, pct)
+		2: act_gas(u, act, ev, pct)
+		3: act_knock(u, act, ev, pct)
+		4: act_push(u, act, ev, pct)
+		5: act_turn(u, act, ev, pct)
+		6: act_nail(u, act, ev, pct)
+		7: act_crack(u, act, ev, pct)
+		8: act_gather(u, act, ev, pct)
+		9: act_swap(u, act, ev, pct)
+		10: act_prick(u, act, ev, pct)
+		11: act_rollall(u, act)
+		12: act_stash(u, act, ev, pct)
+		13: act_swallow(u, act, ev, pct)
+		14: act_dump(u, act)
+		15: act_again(u, act, ev, pct)
+		16: act_boost(u, act, ev, pct, 0)
+		17: act_boost(u, act, ev, pct, 1)
+		18: act_boost(u, act, ev, pct, 2)
+		19: act_tag(u, act)
+		20: act_copy(u, act, pct)
+		21: act_pour(u, act, ev, pct)
+		22: act_drain(u, act, ev, pct)
+		23: act_mouth(u, act, ev, pct, "糊")
+		24: act_mouth(u, act, ev, pct, "盖")
+		25: act_mouth(u, act, ev, pct, "敞")
+		26: act_wipe(u, act)
+		27: cut(1 - u.side, int(act["n"]), u)
+		28: rush(u.side, int(act["n"]), u)
+		29: act_arm(u, act, ev, pct, true)
+		30: act_arm(u, act, ev, pct, false)
+		31: tide(int(act["n"]), u)
+		32: act_roll_out(u, act, ev, pct)
+		33: act_roll_clock(u, act)
+		34: act_mark(u, act, "stack_on", "sides", "往高处摞")
+		35: act_mark(u, act, "mortar", "out", "抹灰")
+
+
+# ---------- 落块 ----------
+
+## 己方方圆软里最重一堆所在的段（平手靠外）；板上空着返回 -1。
+func tower_seg(side: int) -> int:
+	var p := board.heaviest(side, ALL_SEGS, T.SOLID, false, false)
+	return -1 if p < 0 else (p % 12) / 4
+
+
+func land_segs(u: T.Unit, act: Dictionary) -> PackedInt32Array:
+	var mode: String = act.get("seg", "")
+	if mode == "ends":                                  # 两头各一半，余数给近段
+		return PackedInt32Array([0, 2])
+	if mode == "tower" or (u.tower and (mode == "" or mode == "here")):
+		var top := tower_seg(u.side)
+		return PackedInt32Array([top]) if top >= 0 else u.segs
+	if mode == "":
+		mode = "here"
+	var segs: PackedInt32Array = PackedInt32Array(SEG_MODE[mode]) if SEG_MODE.has(mode) else u.segs
+	if act.get("slip", 0) and posture_of(u.side) > 0:      # 低着时落在外一段
+		var moved := PackedInt32Array()
+		for s in segs:
+			moved.append(mini(2, s + 1))
+		segs = moved
+	return segs
+
+
+func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var n := amount(u, act, ev, pct)
+	if not borrowed and u.fresh:                # 加值一下只吃一回，给第一个落块动作（第 4 节）
+		n += u.flat_all + u.flat_next
+		u.flat_next = 0
+		u.fresh = false
+	var weight := T.fdiv(n * (100 + u.pct) * u.belly * u.plank, 1000000)
+	var shape: int = act.get("shape", T.SQ)
+	land(u, shape, weight, land_segs(u, act))
+	if not borrowed and weight > 0:
+		u.has_fall = true
+		u.fall_shape = shape
+		u.fall_w = weight
+
+
+## 往引起这件事的那一堆上再加一层，形状跟着那一堆。
+func act_grow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	if ev == null or ev.pile < 0 or board.w[ev.pile] <= 0:
+		miss(u, "扑空")
+		return
+	put(u, ev.pile / 12, (ev.pile % 12) / 4, ev.pile % 4, amount(u, act, ev, pct))
+
+
+func act_gas(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var n := amount(u, act, ev, pct)
+	var side := u.side if act.get("side", "") == "own" else 1 - u.side
+	var seg: String = act.get("seg", "heavy")
+	var segs: PackedInt32Array
+	if seg == "heavy":
+		var p := pick_pile(u, {"side": act.get("side", "opp")}, null, false)
+		if p < 0:
+			miss(u, "扑空")
+			return
+		segs = PackedInt32Array([(p % 12) / 4])
+	else:
+		segs = PackedInt32Array(SEG_MODE[seg]) if SEG_MODE.has(seg) else u.segs
+	var ps := parts(n, segs)
+	for j in range(0, ps.size(), 2):
+		put(u, side, ps[j], T.GS, ps[j + 1])
+
+
+# ---------- 动已经落下的块 ----------
+
+func act_knock(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := pick_pile(u, act["pile"], ev, false)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	sink(p, amount(u, act, ev, pct), "敲", u)
+
+
+func act_push(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := pick_pile(u, act["pile"], ev, true)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	var side := p / 12
+	var seg := (p % 12) / 4
+	var n := mini(amount(u, act, ev, pct), board.loose(p))
+	if n <= 0:
+		miss(u, "推不动")
+		return
+	if act.get("dir", "in") == "in":
+		if seg > 0:
+			move(p, p - 4, n, "推", u)
+		elif act.get("over", 0):
+			move(p, T.pile_id(1 - side, 0, p % 4), n, "推", u)
+		else:
+			miss(u, "顶着垫子")
+	elif seg < 2:
+		move(p, p + 4, n, "推", u)
+	else:
+		sink(p, n, "推", u)
+
+
+func act_turn(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := pick_pile(u, act["pile"], ev, true)
+	if p < 0 or p % 4 == int(act["to"]):
+		if not act.get("quiet", 0):                  # 顺带的小动作没成，不上屏
+			miss(u, "扑空")
+		return
+	turn_pile(p, act["to"], mini(amount(u, act, ev, pct), board.loose(p)), u)
+
+
+func act_nail(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := pick_pile(u, act["pile"], ev, true)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	nail_pile(p, mini(amount(u, act, ev, pct), board.loose(p)), u)
+
+
+## 裂开：一半往里、一半往外，单数那一份往里。
+func act_crack(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var p := pick_pile(u, act["pile"], ev, true)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	var side := p / 12
+	var seg := (p % 12) / 4
+	var n := mini(amount(u, act, ev, pct), board.loose(p))
+	var inner_n := (n + 1) / 2
+	var outer_n := n / 2
+	move(p, p - 4 if seg else T.pile_id(1 - side, 0, p % 4), inner_n, "裂", u)
+	if not outer_n:
+		return
+	if seg < 2:
+		move(p, p + 4, outer_n, "裂", u)
+	else:
+		sink(p, outer_n, "裂", u)
+
+
+## 把同一形状、散在别段的块归到最重的那一堆，先搬靠里的。
+func act_gather(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var spec := {"side": "own"}
+	spec.merge(act.get("pile", {}), true)
+	var p := pick_pile(u, spec, ev, false)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	var side := p / 12
+	var seg := (p % 12) / 4
+	var left := amount(u, act, ev, pct)
+	var moved := false
+	for other in 3:
+		var q := T.pile_id(side, other, p % 4)
+		var n := mini(left, board.loose(q)) if other != seg else 0
+		if n > 0:
+			move(q, p, n, "并", u)
+			left -= n
+			moved = true
+	if not moved:
+		miss(u, "没得并")
+
+
+## 两家同一段最重的各一堆，各搬至多 n 到对面。对面那段空着就扑空。
+func act_swap(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var top := amount(u, act, ev, pct)
+	for k in range(u.segs.size() - 1, -1, -1):
+		var segs := PackedInt32Array([u.segs[k]])
+		var theirs := board.heaviest(1 - u.side, segs, T.SOLID, false, true)
+		if theirs < 0:
+			continue
+		var ours := board.heaviest(u.side, segs, T.SOLID, false, true)
+		var n_theirs := mini(top, board.loose(theirs))
+		var n_ours := mini(top, board.loose(ours)) if ours >= 0 else 0
+		var shift_to := 12 if u.side == 1 else -12
+		move(theirs, theirs + shift_to, n_theirs, "换", u)
+		if n_ours:
+			move(ours, ours - shift_to, n_ours, "换", u)
+		return
+	miss(u, "扑空")
+
+
+## 戳气：把指定那一边的气全戳破，或至多 n。
+func act_prick(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var side := u.side if act.get("side", "own") == "own" else 1 - u.side
+	var all_gas: bool = act["n"] == 0
+	var left := 0 if all_gas else amount(u, act, ev, pct)
+	var total := 0
+	for seg in 3:
+		var have := board.w[T.pile_id(side, seg, T.GS)]
+		var n := have if all_gas else mini(have, left - total)
+		if n > 0:
+			total += prick(side, seg, n, u)
+	if not total:
+		miss(u, "没气")
+
+
+## 震一下：指定那一边的圆块马上往低处滚一段。板子平着就没用。
+func act_rollall(u: T.Unit, act: Dictionary) -> void:
+	var side := u.side if act.get("side", "opp") == "own" else 1 - u.side
+	if not posture:
+		miss(u, "板平着")
+		return
+	roll(PackedInt32Array([side]), u)
+
+
+# ---------- 肚子 ----------
+
+func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	if u.inner:
+		miss(u, "肚里占着")
+		return
+	var n := amount(u, act, ev, pct)
+	u.stash += n
+	if log_on:
+		note("攒", u, u.ref, n, {"total": u.stash})
+
+
+## 吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。
+func act_swallow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	if u.inner:
+		miss(u, "肚里占着")
+		return
+	var p := pick_pile(u, act["pile"], ev, true)
+	if p < 0:
+		miss(u, "扑空")
+		return
+	var bite := amount(u, act, ev, pct)
+	var n := mini(mini(bite, board.loose(p)), bite * int(act.get("times", 1)) - u.stash)
+	if n <= 0:
+		miss(u, "装不下")
+		return
+	swallow_pile(p, n, u)
+
+
+func act_dump(u: T.Unit, act: Dictionary) -> void:
+	var who := items_of(u, act.get("who", "self"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		if xu.stash <= 0:
+			miss(xu, "肚里空的")
+			continue
+		var n := xu.stash
+		xu.stash = 0
+		xu.dumped += 1
+		note("倒", xu, xu.ref, n)
+		land(xu, act.get("shape", T.SQ), n, land_segs(xu, act))
+
+
+# ---------- 动别的物品 ----------
+
+func act_again(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var who := items_of(u, act.get("who", "out"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	var top := amount(u, act, ev, pct)
+	for x in who:
+		var xu: T.Unit = x
+		if not xu.has_fall:
+			miss(u, "它还没落过")
+			continue
+		land(xu, xu.fall_shape, mini(top, xu.fall_w), xu.segs)
+
+
+## field：0 下一块，1 每一块，2 加快（按格分，第 9 节）
+func act_boost(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, field: int) -> void:
+	var who := items_of(u, act.get("who", "self"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	var full := amount(u, act, ev, pct)
+	for x in who:
+		var xu: T.Unit = x
+		var n := maxi(1, T.fdiv(full, xu.c.cells)) if field == 2 else full
+		if field == 0:
+			xu.flat_next += n
+			note("加", u, xu.ref, n, {"how": "下一块"})
+		elif field == 1:
+			xu.flat_all += n
+			note("加", u, xu.ref, n, {"how": "每一块"})
+		else:
+			xu.speed += n
+			note("加", u, xu.ref, n, {"how": "加快"})
+			note_water(xu)
+
+
+func act_tag(u: T.Unit, act: Dictionary) -> void:
+	var who := items_of(u, act.get("who", "sides"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		xu.tags |= T.tag_bits(act["tag"])
+		note("加", u, xu.ref, 0, {"how": "标签", "tag": act["tag"]})
+
+
+## 照做：把那件接满时做的事，由自己在自己的位置做一遍。用自己的料：按自己的档次重算，按肚量比打折。
+func act_copy(u: T.Unit, act: Dictionary, pct: int) -> void:
+	var who := items_of(u, act.get("who", "in"))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		if not xu.c.cap:
+			miss(u, "照做不了")
+			continue
+		var power := mini(int(act["n"]), 100 * u.c.cap / xu.c.cap)
+		var was := borrowed
+		borrowed = true
+		do_full_of(u, catalog.recompile(xu.c, u.c.tier), T.fdiv(power * pct, 100), true)
+		borrowed = was
+
+
+# ---------- 动水 ----------
+
+func act_pour(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var who := items_of(u, act.get("who", "out"))
+	if who.is_empty():
+		miss(u, "没人接")
+		return
+	var n := 0
+	if act.get("use", "") == "own":            # 把自己攒的雨全倒出去
+		n = u.water
+		u.water = 0
+		note_water(u)
+		if n <= 0:
+			miss(u, "肚里空的")
+			return
+	else:
+		n = amount(u, act, ev, pct)
+	for x in who:
+		pour(u, x, n)
+
+
+## 从对面一件里抽水，再灌给自己这边的某一件。
+func act_drain(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var src: T.Unit = null
+	for x in items_of(u, act.get("from", "front")):
+		if x.water > 0:
+			src = x
+			break
+	if src == null:
+		miss(u, "抽不着")
+		return
+	var n := mini(amount(u, act, ev, pct), src.water)
+	src.water -= n
+	note("抽", u, src.ref, n)
+	note_water(src)
+	var dst := items_of(u, act.get("who", "out"))
+	if not dst.is_empty():
+		pour(u, dst[0], n)
+
+
+func act_mouth(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, kind: String) -> void:
+	var who: Array
+	if act.get("who", "") == "actor":                  # 动了我的块的那件（hit_own 引出来的）
+		if ev == null or ev.unit == null or ev.unit.side == u.side:
+			miss(u, "扑空")
+			return
+		who = [ev.unit]
+	else:
+		who = items_of(u, act.get("who", "out"))
+	if who.is_empty():
+		var wname: String = act.get("who", "")
+		miss(u, "对面空着" if wname.begins_with("front") or wname.begins_with("opp") else "扑空")
+		return
+	var n := amount(u, act, ev, pct)
+	for x in who:
+		var xu: T.Unit = x
+		mouth(xu, kind, maxi(1, T.fdiv(n, xu.c.cells)) if kind == "敞" else n, u, bool(act.get("keep", 0)))   # 敞开按格分（第 9 节）
+
+
+func act_wipe(u: T.Unit, act: Dictionary) -> void:
+	var any := false
+	for x in items_of(u, act.get("who", "sides")):
+		if x.goo_until:
+			unmouth(x, "糊", "抹", u)
+			any = true
+	if not any and not act.get("quiet", 0):
+		miss(u, "没糊着")
+
+
+func act_arm(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, up: bool) -> void:
+	var side := u.side if up else 1 - u.side
+	var name: String = act.get("seg", "tip")
+	var segs := PackedInt32Array()
+	if name == "here":
+		segs = u.segs
+	elif name == "heavy":
+		var p := pick_pile(u, {"side": "own" if side == u.side else "opp"}, null, false)
+		if p >= 0:
+			segs = PackedInt32Array([(p % 12) / 4])
+	else:
+		segs = PackedInt32Array(SEG_MODE[name])
+	if segs.is_empty():
+		miss(u, "扑空")
+		return
+	for seg in segs:
+		lever(side, seg, amount(u, act, ev, pct), int(act["ticks"]), up, u)
+
+
+# ---------- 板和标记（物品一） ----------
+
+## 己方圆块往外挪一段（梢段不动）；side=opp 时对面的往里挪一段（近段不动，不过垫子）。合计至多 N。
+func act_roll_out(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
+	var left := amount(u, act, ev, pct)
+	var opp: bool = act.get("side", "") == "opp"
+	var side := 1 - u.side if opp else u.side
+	var steps: Array = [[1, 0], [2, 1]] if opp else [[1, 2], [0, 1]]
+	var moved := false
+	for st in steps:
+		var src := T.pile_id(side, st[0], T.RD)
+		var n := mini(left, board.loose(src))
+		if n > 0:
+			move(src, T.pile_id(side, st[1], T.RD), n, "推", u)
+			left -= n
+			moved = true
+	if not moved:
+		miss(u, "没球")
+
+
+## 拨圆块的滚动计时：reset 清零，ripe 到点（下一拍就滚）。
+func act_roll_clock(u: T.Unit, act: Dictionary) -> void:
+	if not posture:
+		miss(u, "板平着")
+		return
+	tilt_run = roll_ticks if act.get("set", "") == "ripe" else 0
+	note("加", u, "板", tilt_run, {"how": "滚的计时"})
+
+
+## 给物品记一笔：stack_on 以后落块摞到最重那堆；mortar 以后落的块全钉住。
+func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how: String) -> void:
+	var who := items_of(u, act.get("who", default_who))
+	if who.is_empty():
+		miss(u, "扑空")
+		return
+	for x in who:
+		var xu: T.Unit = x
+		if kind == "stack_on":
+			xu.tower = true
+		else:
+			xu.nailed = true
+		note("加", u, xu.ref, 0, {"how": how})
+
+
+# ---------- 数数和水面 ----------
+
+## 断声：把那一边正在数的往回拨。没在数就扑空。
+func cut(side: int, ticks: int, u: T.Unit) -> void:
+	if touching != side or streak <= 0:
+		miss(u, "没在数")
+		return
+	streak = maxi(0, streak - ticks)
+	called = mini(called, streak / side_ticks[side])
+	note("断", u, str(side), ticks, {"left": streak})
+
+
+func rush(side: int, ticks: int, u: T.Unit) -> void:
+	if touching != side or streak <= 0:
+		miss(u, "没在数")
+		return
+	streak += ticks
+	note("抢", u, str(side), ticks, {"left": streak})
+
+
+## 拨水面的钟（第 14 节）。全场合计有上下限。
+func tide(ticks: int, u: T.Unit) -> void:
+	var want := shift + ticks
+	var old := shift
+	shift = maxi(-ebb_max, mini(flow_max, want))
+	note("潮", u, "水面", shift - old, {"shift": shift})
+	if shift != want and log_on:
+		add_ev("到头", u.ref, cause, "", 0, chain, layer, null, {"why": "拨到头"})

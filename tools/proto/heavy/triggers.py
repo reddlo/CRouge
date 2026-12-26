@@ -47,7 +47,7 @@ CONDITIONS = {
     "out_empty": lambda b, u, e: u.out_empty,
     "belly_empty": lambda b, u, e: not u.inner and not u.stash,
     "has_stash": lambda b, u, e: u.stash > 0,
-    "dumped": lambda b, u, e: u.counts.get("dumped", 0) > 0,
+    "dumped": lambda b, u, e: u.dumped > 0,
     "water_half": lambda b, u, e: b.rise * 2 >= b.rules.rise_n,
     "before_rise": lambda b, u, e: b.rise == 0,
     "ev_opp": lambda b, u, e: bool(e) and e.pile is not None and e.pile[0] != u.side,
@@ -55,4 +55,12 @@ CONDITIONS = {
     "ev_round": lambda b, u, e: bool(e) and e.pile is not None and e.pile[2] == 1,
     "seg_tip": lambda b, u, e: u.segs[-1] == 2,
     "opp_heavier": lambda b, u, e: b.posture_of(u.side) < 0,
+    "front_stuck": lambda b, u, e: u.front is not None and bool(u.front.goo_until or u.front.lid_until),
+    "tall": lambda b, u, e: _tall(b, u),
 }
+
+
+def _tall(b, u):
+    """己方方圆软里最重一堆至少是当天离水值的一半。"""
+    got = b.board.heaviest(u.side, (0, 1, 2), (0, 1, 2))
+    return bool(got) and b.board.w[u.side][got[0]][got[1]] * 2 >= b.line

@@ -1,0 +1,103 @@
+{
+  "id": "cheng_sit_still",
+  "title": "坐得住",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      1,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着的口往外翻着合不上，水从口沿漫出来，往她坐的那面底下流，流到那儿就停了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "又漫进来了，这口合不上，你说我往哪儿搁。你挑一件走。那件不行。"
+    },
+    {
+      "who": "撑着",
+      "text": "我能坐这么低，就是坐得住。有一晚我坐下去是平的，起来还是平的。"
+    },
+    {
+      "who": "撑着",
+      "text": "从那以后谁请我吃晚饭，我都先问坐哪头。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "挑她说不行的那件",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": "today",
+            "from": "stall:撑着"
+          }
+        },
+        {
+          "flag": "撑着.被拿过"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "就那件？拿去拿去，反正又漫进来了。"
+      },
+      "later": []
+    },
+    {
+      "text": "绕到她坐的那面看",
+      "need": [],
+      "now": [
+        {
+          "flag": "撑着.看过坐处"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "那块板面死平，一点水纹都不起。"
+      },
+      "later": []
+    },
+    {
+      "text": "帮她把口往里推",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "推不动的。推得动我就不低了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nailed_flat"
+  ]
+}

@@ -1,0 +1,144 @@
+## 换件：零件从哪来、能不能装（类型检查）、装上以后定义怎么变。
+## 零件引用两种写法（契约四）：{"from":物品编号,"abil":第几条} 拆旧物得来；{"part":散装编号} 倒倒摊上买的。
+extends RefCounted
+
+const D := preload("res://src/systems/sys_data.gd")
+const B := preload("res://src/systems/budget.gd")
+const FX := preload("res://src/systems/fx.gd")
+
+const SLOT_CN := {"mouth": "口", "bottom": "底", "lining": "衬"}
+const BELLY_ACTS := ["stash", "swallow"]
+
+
+## 把零件引用解析成 {"slot","mouth"|"do"|"fx","flaw","name","ok","error"}。
+## 从物品拆下来的只认它本来的口和底；★档那条是壁厚撑出来的，拆不走。
+static func resolve(ref: Dictionary, slot: String, data: Dictionary) -> Dictionary:
+	if ref.has("part"):
+		var p: Dictionary = data.get("parts", {}).get(str(ref["part"]), {})
+		if p.is_empty():
+			return {"ok": false, "error": "没有这个零件：%s" % ref["part"]}
+		if str(p.get("slot", "")) != slot:
+			return {"ok": false, "error": "「%s」是%s，装不到%s上" % [p["name"], SLOT_CN[p["slot"]], SLOT_CN[slot]]}
+		return {"ok": true, "slot": slot, "name": p["name"], "mouth": p.get("mouth", {}),
+			"do": p.get("do", []), "fx": p.get("fx", {}), "flaw": 0}
+	var base := D.item_def(str(ref.get("from", "")), data)
+	if base.is_empty():
+		return {"ok": false, "error": "没有这件物品：%s" % ref.get("from", "")}
+	if bool(ref.get("clean", false)) and int(base.get("flaw", 0)) != 0:
+		base = base.duplicate(true)
+		preload("res://src/systems/flaw.gd").strip(base, int(base["flaw"]), data)
+	var abil: Array = base.get("abil", [])
+	var i := int(ref.get("abil", FX.main_index(base)))
+	if i < 0 or i >= abil.size():
+		return {"ok": false, "error": "「%s」没有第 %d 条效果" % [base["name"], i + 1]}
+	var flaw := 0 if bool(ref.get("clean", false)) else _flaw_here(base, slot, data)
+	return {"ok": true, "slot": slot, "name": base["name"], "mouth": B.mouth_of(abil[i]),
+		"do": abil[i].get("do", []).duplicate(true), "fx": {}, "flaw": flaw}
+
+
+## 毛病住在哪一处。卸掉以前，那一处跟着毛病走。
+static func _flaw_here(base: Dictionary, slot: String, data: Dictionary) -> int:
+	var n := int(base.get("flaw", 0))
+	if n == 0:
+		return 0
+	var f: Dictionary = data.get("flaws", {}).get(str(n), {})
+	return n if str(f.get("home", "")) == slot else 0
+
+
+## 拆得下来吗：这一处要在物品的 swap 名单上，并且没带着没卸的毛病。
+static func can_detach(hand: Dictionary, slot: String, data: Dictionary) -> String:
+	var base := D.item_def(str(hand["id"]), data)
+	if slot != "lining" and not D.swappable(base, data).has(slot):
+		return "「%s」的%s是长死的，拆不下来，也换不上" % [base.get("name", "?"), SLOT_CN[slot]]
+	if slot != "lining" and not bool(hand.get("flaw_off", false)) and _flaw_here(base, slot, data) != 0:
+		var f: Dictionary = data["flaws"][str(base["flaw"])]
+		return "这处带着毛病「%s」，先找倒倒卸掉" % f.get("name", "")
+	return ""
+
+
+## 装上以后，外来零件的个数和组合是否成立。
+static func check_count(hand: Dictionary, slot: String, data: Dictionary) -> String:
+	var after := {}
+	for s in D.SLOTS:
+		after[s] = _has_part(hand, s)
+	after[slot] = true
+	var n := 0
+	for s in after:
+		n += 1 if after[s] else 0
+	var cap: int = int(D.rule(data, "foreign_max", 2))
+	if n > cap:
+		return "一件最多装 %d 个外来零件" % cap
+	if after["mouth"] and after["bottom"]:
+		return "口和底都换掉，它就不是它了"
+	return ""
+
+
+static func _has_part(hand: Dictionary, slot: String) -> bool:
+	if slot == "lining":
+		return str(hand.get("lining", "")) != ""
+	return hand.get(slot, null) is Dictionary
+
+
+## 口和底配不配：底要的口给不出来、口等的事正是底干的、倒却没处攒。
+static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Dictionary) -> String:
+	var trig: Dictionary = data.get("price", {}).get("trig", {}).get(str(mouth.get("on", "full")), {})
+	var mode := str(def.get("rain", "ring"))
+	if str(mouth.get("on", "full")) == "full" and mode != "ring":
+		return "它不接满就响（%s），「接满」这张口永远张不开" % ("不接雨" if mode == "none" else "接满攒着")
+	var uses_ev := false
+	var kinds: Array = []
+	for a in acts:
+		kinds.append(str(a.get("a", "")))
+		if a.get("a", "") == "grow" or str(a.get("pile", "")) == "ev":
+			uses_ev = true
+	for c in B.conds_of(mouth):
+		if data.get("price", {}).get("ev_cond", []).has(c):
+			uses_ev = true
+	if uses_ev and not bool(trig.get("ev", false)):
+		return "这个底要找「引起这件事的那一堆」，这张口给不出来"
+	for k in trig.get("feeds", []):
+		if kinds.has(k):
+			return "这张口等的正是这个底干的事，自己喂自己，不成"
+	if kinds.has("dump") and not _stashes(def, acts):
+		return "倒的是肚里攒的，它肚里什么都不进"
+	return ""
+
+
+static func _stashes(def: Dictionary, acts: Array) -> bool:
+	for a in acts:
+		if BELLY_ACTS.has(str(a.get("a", ""))):
+			return true
+	for ab in def.get("abil", []):
+		for a in ab.get("do", []):
+			if BELLY_ACTS.has(str(a.get("a", ""))):
+				return true
+	return false
+
+
+## 换口：主效果的触发换成新的，自己的次数限制留着（限制只跟过去，不被拆掉），数字按口价重算。
+static func put_mouth(def: Dictionary, spec: Dictionary, data: Dictionary) -> void:
+	var abil: Array = def["abil"]
+	var m := FX.main_index(def)
+	var old: Dictionary = abil[m]
+	var new_m: Dictionary = spec["mouth"].duplicate(true)
+	if old.has("max"):
+		new_m["max"] = mini(int(old["max"]), int(new_m.get("max", 99)))
+	if old.has("mod") and not new_m.has("mod"):
+		new_m["mod"] = old["mod"]
+	var r := B.mouth_ratio(B.mouth_of(old), new_m, int(def["secs"]), data)
+	var fresh := {"do": B.scale(old.get("do", []), r[0], r[1])}
+	for k in new_m:
+		fresh[k] = new_m[k]
+	abil[m] = fresh
+
+
+## 换底：主效果的动作单换成新的，share 归一到旧底的总额，所以一次响的预算不变。
+static func put_bottom(def: Dictionary, spec: Dictionary) -> void:
+	var old_do: Array = FX.main_do(def)
+	var new_do: Array = spec["do"]
+	var old_sum := B.share_sum(old_do)
+	var new_sum := B.share_sum(new_do)
+	if old_sum <= 0 or new_sum <= 0:
+		FX.set_main_do(def, new_do.duplicate(true))
+		return
+	FX.set_main_do(def, B.scale(new_do, old_sum, new_sum))

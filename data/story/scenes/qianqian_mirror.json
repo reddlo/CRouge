@@ -1,0 +1,112 @@
+{
+  "id": "qianqian_mirror",
+  "title": "照得见人",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "浅浅",
+    "倒倒"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅端着一小洼水，端得极稳，是平的。她冲上头努了努，倒倒的绳往上收了一下。",
+  "bind": {
+    "empty": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "这洼你给他捎上去。他不往下看，我就送上去给他看。"
+    },
+    {
+      "who": "浅浅",
+      "text": "跟他说，您低头看看，您里头有东西，一直有。我不说，你也不会说，那就让水说。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那洼水",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "zhaoshui",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "端平啊。歪一下就照不见了。"
+      },
+      "later": []
+    },
+    {
+      "text": "让她自己端上去",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "我够不着。他也不下来。……行，那就这么着吧。"
+      },
+      "later": []
+    },
+    {
+      "text": "把水倒进{empty}肚里",
+      "need": [
+        {
+          "has": {
+            "belly": "空"
+          }
+        }
+      ],
+      "now": [
+        {
+          "switch": {
+            "who": "$empty",
+            "key": "start_water",
+            "v": "full",
+            "span": "tonight"
+          }
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "也行。在你那儿过一夜，也算过夜了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "浅浅又端着一洼平的水，冲上头努嘴。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "一洼水和打死的结只能成一件（第 6.4 节）。"
+}

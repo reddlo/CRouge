@@ -4,7 +4,7 @@
 pct 力道（正常 100，套着的和照做的另算）。数据里的 n 已经按档次算好。
 """
 from . import targets
-from .rules import GS, SQ
+from .rules import GS, RD, SQ
 
 
 class Ev:
@@ -27,6 +27,13 @@ def per_value(b, u, act, ev):
         value = max(b.board.w[u.side][seg][SQ] for seg in u.segs)
     elif name == "stash":
         value = u.stash
+    elif name == "flips":                      # 这一场姿态变过几回（开场那次不算）
+        value = b.flips
+    elif name == "rings":                      # 自己响过几次，这一次也算
+        value = u.rings
+    elif name == "tower":                      # 己方最重一堆有多重
+        got = b.board.heaviest(u.side, (0, 1, 2), targets.SOLID)
+        value = b.board.w[u.side][got[0]][got[1]] if got else 0
     else:
         value = u.ctx.get(name, 0)
     top = act.get("per_max")
@@ -51,8 +58,20 @@ def amount(b, u, act, ev, pct):
 SEG_MODE = {"near": (0,), "mid": (1,), "tip": (2,), "spread": (0, 1, 2)}
 
 
+def tower_seg(b, side):
+    """己方方圆软里最重一堆所在的段（平手靠外）；板上空着返回 None。"""
+    got = b.board.heaviest(side, (0, 1, 2), targets.SOLID)
+    return got[0] if got else None
+
+
 def land_segs(b, u, act):
-    segs = SEG_MODE.get(act.get("seg", "here"), u.segs)
+    seg = act.get("seg")
+    if seg == "ends":                          # 两头各一半，余数给近段
+        return (0, 2)
+    if seg == "tower" or (u.tower and seg in (None, "here")):
+        top = tower_seg(b, u.side)
+        return (top,) if top is not None else u.segs
+    segs = SEG_MODE.get(seg or "here", u.segs)
     if act.get("slip") and b.posture_of(u.side) > 0:       # 低着时落在外一段
         segs = tuple(min(2, s + 1) for s in segs)
     return segs
@@ -60,7 +79,8 @@ def land_segs(b, u, act):
 
 def act_fall(b, u, act, ev, pct):
     n = amount(b, u, act, ev, pct)
-    if pct == 100 and u.fresh:                 # 加值一下只吃一回，给第一个落块动作（§4）
+    own = not b.borrowed                       # 套着的、照做的不吃加值，也不算「上一次自己落的」
+    if own and u.fresh:                        # 加值一下只吃一回，给第一个落块动作（§4）
         n += u.flat_all + u.flat_next
         u.flat_next = 0
         u.fresh = False
@@ -68,7 +88,7 @@ def act_fall(b, u, act, ev, pct):
     weight = n * (100 + u.pct) * belly * plank // 1_000_000
     shape = act.get("shape", SQ)
     b.land(u, shape, weight, land_segs(b, u, act))
-    if pct == 100 and weight > 0:
+    if own and weight > 0:
         u.last_fall = (shape, weight)
 
 
@@ -249,6 +269,7 @@ def act_dump(b, u, act, ev, pct):
             b.miss(x, "肚里空的")
             continue
         n, x.stash = x.stash, 0
+        x.dumped += 1
         b.note("倒", x, x.ref, n)
         b.land(x, act.get("shape", SQ), n, land_segs(b, x, act))
 
@@ -305,7 +326,9 @@ def act_copy(b, u, act, ev, pct):
             b.miss(u, "照做不了")
             continue
         power = min(act["n"], 100 * u.c.cap // x.c.cap)
-        b.do_full_of(u, b.catalog.get(x.c.id, u.c.tier), power * pct // 100, copied=True)
+        was, b.borrowed = b.borrowed, True
+        b.do_full_of(u, b.catalog.recompile(x.c, u.c.tier), power * pct // 100, copied=True)
+        b.borrowed = was
 
 
 # ---------- 动水 ----------
@@ -343,12 +366,18 @@ def act_drain(b, u, act, ev, pct):
 
 def _mouth(kind):
     def run(b, u, act, ev, pct):
-        who = targets.items(b, u, act.get("who", "out"))
+        if act.get("who") == "actor":          # 动了我的块的那件（hit_own 引出来的）
+            x = ev.unit if ev is not None else None
+            if x is None or x.side == u.side:
+                return b.miss(u, "扑空")
+            who = [x]
+        else:
+            who = targets.items(b, u, act.get("who", "out"))
         if not who:
             return b.miss(u, "对面空着" if act.get("who", "").startswith(("front", "opp")) else "扑空")
         n = amount(b, u, act, ev, pct)
         for x in who:
-            b.mouth(x, kind, max(1, n // x.c.cells) if kind == "敞" else n, u)   # 敞开按格分（§9）
+            b.mouth(x, kind, max(1, n // x.c.cells) if kind == "敞" else n, u, keep=bool(act.get("keep")))   # 敞开按格分（§9）
     return run
 
 
@@ -393,6 +422,51 @@ def _arm(up):
     return run
 
 
+def act_roll_out(b, u, act, ev, pct):
+    """己方圆块往外挪一段（梢段的不动）；side=opp 时对面的往里挪一段（近段的不动，不过垫子）。合计至多 N。"""
+    left = amount(b, u, act, ev, pct)
+    side = 1 - u.side if act.get("side") == "opp" else u.side
+    steps = ((1, 0), (2, 1)) if side != u.side else ((1, 2), (0, 1))
+    moved = False
+    for seg, to in steps:
+        n = min(left, b.board.loose(side, seg, RD))
+        if n > 0:
+            b.move((side, seg, RD), (side, to, RD), n, "推", u)
+            left -= n
+            moved = True
+    if not moved:
+        b.miss(u, "没球")
+
+
+def act_roll_clock(b, u, act, ev, pct):
+    """拨圆块的滚动计时：reset 清零，ripe 到点（下一拍就滚）。"""
+    if not b.posture:
+        return b.miss(u, "板平着")
+    b.tilt_run = b.rules.roll_ticks if act.get("set") == "ripe" else 0
+    b.note("加", u, "板", b.tilt_run, how="滚的计时")
+    return None
+
+
+def act_stack_on(b, u, act, ev, pct):
+    who = targets.items(b, u, act.get("who", "sides"))
+    if not who:
+        return b.miss(u, "扑空")
+    for x in who:
+        x.tower = True
+        b.note("加", u, x.ref, 0, how="往高处摞")
+    return None
+
+
+def act_mortar(b, u, act, ev, pct):
+    who = targets.items(b, u, act.get("who", "out"))
+    if not who:
+        return b.miss(u, "扑空")
+    for x in who:
+        x.nailed = True
+        b.note("加", u, x.ref, 0, how="抹灰")
+    return None
+
+
 def act_tide(b, u, act, ev, pct):
     b.tide(act["n"], u)
 
@@ -410,4 +484,5 @@ ACTIONS = {
     "goo": _mouth("糊"), "lid": _mouth("盖"), "open": _mouth("敞"), "wipe": act_wipe,
     "cut": act_cut, "rush": act_rush, "arm_up": _arm(True), "arm_down": _arm(False),
     "tide": act_tide,
+    "roll_out": act_roll_out, "roll_clock": act_roll_clock, "stack_on": act_stack_on, "mortar": act_mortar,
 }

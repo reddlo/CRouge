@@ -49,7 +49,7 @@ class WaterOps:
             steps = nxt.cell - x.last_cell
             first, x = False, nxt
 
-    def mouth(self, x, kind, ticks, u):
+    def mouth(self, x, kind, ticks, u, keep=False):
         """给口子上状态。同一种只留更长的，不叠时间（§9）。"""
         until = self.t + ticks
         if kind == "糊":
@@ -61,6 +61,7 @@ class WaterOps:
             x.goo_until = until
             x.goo_w = self.rules.goo_w_per_sec * ticks * tier_pct // (100 * self.rules.ticks_per_sec)
             x.goo_src = u.ref
+            x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
         elif kind == "盖":
             if until <= x.lid_until:
                 return self.miss(u, "已经盖着")
@@ -92,6 +93,14 @@ class WaterOps:
         else:
             x.goo_until = 0
             n, x.goo_w = x.goo_w, 0
+            keeper, x.goo_keeper = x.goo_keeper, None
+            if keeper is not None and how == "到点" and n > 0:
+                self.note_water(x)
+                for seg, part in self.parts(n, keeper.segs):
+                    if part:
+                        self.board.add(keeper.side, seg, SF, part)
+                        self._log_board("落", keeper.ref, pile_ref(keeper.side, seg, "软"), part, how="糊掉下来")
+                return
             if how == "到点" and n > 0:
                 for seg, part in self.parts(n, x.segs):
                     if part:

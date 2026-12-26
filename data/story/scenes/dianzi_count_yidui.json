@@ -1,0 +1,99 @@
+{
+  "id": "dianzi_count_yidui",
+  "title": "你再数",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆摞在垫子跟前，塔尖那个位置空着。垫子刚数完一遍。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "你数数我们。——四十一个。——你数。"
+    },
+    {
+      "who": "垫子",
+      "text": "四十。"
+    },
+    {
+      "who": "一堆",
+      "text": "你再数。——它数错了。——{vote:21}，它数错了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替它们再数一遍",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.数过一堆"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你数到四十，塔尖空着，你没往下数。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到塔尖空着那处",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "一堆",
+            "mod": "free_reroll",
+            "v": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它坐了！——它没分量。——那就是没坐。——{vote:20}。"
+      },
+      "later": []
+    },
+    {
+      "text": "走开，让它们自己数",
+      "need": [],
+      "now": [],
+      "reply": null,
+      "later": [
+        {
+          "after": "meet:一堆",
+          "until": "once",
+          "say": {
+            "who": "一堆",
+            "text": "表决过了，四十一个。——垫子那票不算。——它没投。"
+          }
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "垫子又数了一遍，一堆又说你再数。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

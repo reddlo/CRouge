@@ -1,0 +1,108 @@
+{
+  "id": "past_lost_shelf",
+  "title": "拴两天就还",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      1,
+      2
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "endings": [
+        "has",
+        "settle"
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "晒场的杆子上拴着几件熟东西，是你上一局架上的，绳头系得很紧，都不飘了。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "这几件？临时拴着的。上一局那只提手的，拴两天就还。"
+    },
+    {
+      "who": "晒两天",
+      "text": "我们那边不兴拿别人东西。晒场兴，晒场风大，不拴就飘了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买回其中一件",
+      "need": [
+        {
+          "money": 4
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -4
+        },
+        {
+          "gain_item": {
+            "from": "old_handle",
+            "tier": "today"
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "拿走吧。杆子一轻我又飘，飘两天就下去。"
+      },
+      "later": []
+    },
+    {
+      "text": "把绳头系得更紧",
+      "need": [],
+      "now": [
+        {
+          "place": {
+            "where": "晒场",
+            "d": -1
+          }
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "紧点好。我这是临时的，它们也是临时的。"
+      },
+      "later": []
+    },
+    {
+      "text": "看一眼就走",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "晒两天",
+        "text": "认得吧？认得就行。晒两天就还你。……还谁？"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "杆子上又拴着几件你认得的东西。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "上一局走了结局一。from old_handle 这里指上一局散在晒场的那几件。"
+}

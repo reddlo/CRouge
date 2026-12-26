@@ -64,6 +64,12 @@ py -3 run.py tune margin     批量校准，只改 items.json 里的 tune
 3. 常见的岔路：除法一律向下取整；速率先加后乘再除；水每走一步取整一次；同一拍灌满的下一拍才响；姿态一拍只看一次；滚在雨前面。
 4. 物品数字由 `formula.py` 从整数算出来，乘完再除，中间不取整的地方照抄，不要自己加取整。
 
+## 和 GDScript 核对
+
+`py -3 -m heavy.crosscheck` 生成 `tests/rules/cross_cases.json`（2400 场随机对局，带全部开关、板材和现拼的 def），GDScript 那边 `tests/rules/run.gd` 逐场比规范日志的 md5。`--show K` 打印第 K 场的原型日志。
+
+各线试做的新零件放 `ext/<线名>.py`，加载时自动读进来，见 `heavy/ext.py`。
+
 ## 没做的
 
-板材（细则第 19 节写了规则，这里没有）；白天的钱和日子，用 `lineups.context()` 里的估值顶着；★ 做了战斗里的部分，「每天头一次重看免费」这类只写了字。
+白天的钱和日子，用 `lineups.context()` 里的估值顶着；★ 做了战斗里的部分，「每天头一次重看免费」这类只写了字。

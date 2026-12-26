@@ -1,0 +1,133 @@
+{
+  "id": "aige_steady",
+  "title": "熬上来的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "当中",
+  "cast": [
+    "挨个儿"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "tier_min": 2
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上实档多。挨个儿看了，杆子往你那边歪了歪，圈哗啦响了一串。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "挨个儿",
+      "text": "你这几件，都是一档一档熬上来的吧。先薄后厚，按次序。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "我就爱按次序的。赊给你，不怕。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "赊一件沉档",
+      "need": [
+        {
+          "free_cell": 1
+        },
+        {
+          "no_debt": true
+        }
+      ],
+      "now": [
+        {
+          "gain_item": {
+            "size": 2,
+            "tier": 3,
+            "from": "stall:挨个儿"
+          }
+        },
+        {
+          "debt": {
+            "money": 0,
+            "repay": 10,
+            "days": 3
+          }
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "套上了。最外头，新的。"
+      },
+      "later": [
+        {
+          "after": "debt_due",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "三晚到了。先说前天，前天你赊了一件。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "借给它一块",
+      "need": [
+        {
+          "money": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -1
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "in_days:2",
+          "until": "once",
+          "do": [
+            {
+              "money": 2
+            }
+          ],
+          "say": {
+            "who": "挨个儿",
+            "text": "还你。从前天说起，前天你借我一块。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "挨个儿",
+        "text": "今天排不上，明天排在昨天后头。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,63 @@
+{
+  "id": "changding",
+  "no": 1,
+  "name": "一包长钉",
+  "from": "封口",
+  "to": "撑着",
+  "days": 3,
+  "belly": "宿主的块钉在落下的那一段，推不走也滚不动",
+  "dent": "尖",
+  "switch": [
+    {
+      "key": "nailed",
+      "v": true
+    }
+  ],
+  "accept": [
+    {
+      "who": "封口",
+      "text": "一包东西。送水口。三天。"
+    }
+  ],
+  "carry": [
+    {
+      "who": "封口",
+      "text": "送到即可。问了，就不必送了。"
+    }
+  ],
+  "deliver": [
+    {
+      "who": "撑着",
+      "text": "四根。正好一排。我今晚就把门槛钉上。"
+    }
+  ],
+  "expire": [
+    {
+      "who": "撑着",
+      "text": "我等一包东西，等空了。今晚光剩气了。"
+    }
+  ],
+  "on_deliver": [
+    {
+      "money": 14
+    },
+    {
+      "switch": {
+        "who": "all",
+        "key": "nails",
+        "v": 4,
+        "span": "run"
+      }
+    }
+  ],
+  "on_expire": [
+    {
+      "flag": "撑着.空着肚子"
+    }
+  ],
+  "pair": [],
+  "clue": [
+    "nailed_flat"
+  ],
+  "note": "撑着不在，就捎给水口在场的那位。"
+}

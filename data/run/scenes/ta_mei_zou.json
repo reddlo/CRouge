@@ -1,0 +1,117 @@
+{
+  "id": "ta_mei_zou",
+  "title": "它没走",
+  "kind": "once_ever",
+  "place": "当中",
+  "cast": [
+    "倒倒",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      4,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "part": "每场只响一次"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [
+      "当中.没人能接毛病"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "倒倒垂下来半截，鼓包正对着你那件{stone}。浅浅在底下仰着接，三条腿垫得一样高，怕接歪了。",
+  "bind": {
+    "stone": {
+      "pick": "heaviest",
+      "from": "shelf"
+    }
+  },
+  "lines": [
+    {
+      "who": "倒倒",
+      "text": "‘每场只响一次’，您想卸，我替您说了。卸完没处放，这也是您说的。"
+    },
+    {
+      "who": "浅浅",
+      "text": "放我这儿，放我这儿，我什么都留不住，明早它自己就没了，谁也不欠谁。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "卸下来，放浅浅那儿",
+      "need": [],
+      "now": [
+        {
+          "flag": "浅浅.留住了"
+        }
+      ],
+      "reply": {
+        "who": "倒倒",
+        "text": "放她那儿。您说的。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "天刚鼓起来，她已经在等你：“你看，它还在！过了一夜了！”她从此一次见面只办一件事，逢人就把它拿出来给人看"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "{stone}·口：去掉“每场只响一次”，毛病记到浅浅身上（没有换零件、转嫁毛病的动词）"
+    },
+    {
+      "text": "卸下来，搁自己拱里",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "倒倒",
+        "text": "您自己留着。这个我得记两遍。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "你从此一天只能在一个摊上花钱"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "{stone}·口：去掉“每场只响一次”；你的拱 ← 毛病"
+    },
+    {
+      "text": "不卸",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "浅浅",
+        "text": "没事没事，我这儿本来也没腾地方。"
+      },
+      "later": [
+        {
+          "after": "scene_end",
+          "do": {
+            "note": "没有以后。她把腿又放回长短不一"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false
+    }
+  ],
+  "seen_again": null,
+  "cooldown_runs": null,
+  "clue": [],
+  "bind_note": "原文 {落地石} 是“带‘每场只响一次’的那件”；bind 没有按零件挑，stone 暂绑 heaviest。出现条件“今天当中没有别人身上还空着能接毛病”写成标记 当中.没人能接毛病，由程序每天算"
+}

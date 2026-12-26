@@ -1,0 +1,105 @@
+{
+  "id": "gedai_narrow_door",
+  "title": "门开得窄",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代站在晒场口，断掉的三级台阶朝着最低处。台阶上摆着三个小石子，一级一个。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "老二老三老四，都在最低那家，出息了。临走把提手都卸了。"
+    },
+    {
+      "who": "小的",
+      "text": "卸了一地。"
+    },
+    {
+      "who": "隔代",
+      "text": "带着进不去嘛，门开得窄。好地方都窄。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "看一眼断掉的台阶",
+      "need": [],
+      "now": [
+        {
+          "flag": "隔代.看过台阶"
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "断得整齐。我们家的东西，断也断得整齐。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿走一颗石子",
+      "need": [],
+      "now": [
+        {
+          "flag": "隔代.答应打听"
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "in_days:2",
+          "until": "once",
+          "say": {
+            "who": "隔代",
+            "text": "打听到了吗？……没打听到也好，说明它们忙。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "朝最低处那边站一站",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "隔代",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "它跟地上那些一样弯。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "handles_off"
+  ]
+}

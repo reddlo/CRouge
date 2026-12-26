@@ -1,0 +1,114 @@
+{
+  "id": "er_shi_bi_er_shi",
+  "title": "二十比二十",
+  "kind": "once_per_run",
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      3,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "一堆.粒数变了"
+    ],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一堆的摊子没开。它们排成两排，当中空出一道，谁也不挨着谁。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "表决谁去浅浅家住几晚。——{vote:20}。——所以才得有人去。——去了一个，就不会二十比二十了。"
+    },
+    {
+      "who": "一堆",
+      "text": "那谁去？——表决。——{vote:20}。"
+    },
+    {
+      "who": "一堆",
+      "text": "让它挑。挑中的不许恨我们。——它已经在恨了。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "挑最外头那粒",
+      "need": [
+        {
+          "empty_belly": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": 8
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "表决！——{vote:20}！——过了！——过的是什么？"
+      },
+      "later": [
+        {
+          "after": "quest_done:8",
+          "do": {
+            "note": "这一局它们事事有准话，摊上头一次重看不要钱"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true
+    },
+    {
+      "text": "挑当中那粒",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "",
+        "text": "它是真承重。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "第二天摞回来，当中换了一粒，逢人说自己承重"
+          },
+          "until": "once"
+        }
+      ],
+      "help": false,
+      "note": "一堆塌了一地，今天散着卖，一格的全半价"
+    },
+    {
+      "text": "往两排当中一站",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "一堆",
+        "text": "它算不算一票？——它没有分量。——那算弃权。——还是{vote:20}。"
+      },
+      "later": [
+        {
+          "after": "each_tie:一堆",
+          "do": {
+            "money": 1
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "今天不开摊；往后它们每次打平都来喊你去站着，站一次给一块"
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又排成了两排，看见你，当中自动让出一道。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,316 @@
+class_name BattleView
+extends Control
+## setup 后自动播放。seek 使用规则拍，seek_seconds 使用演出秒，seek_event 精确到日志行。
+
+signal finished
+signal continue_requested
+signal event_started(event: Dictionary)
+signal event_hit(event: Dictionary)
+signal rain_duck_changed(quiet: bool)
+signal pause_requested
+
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Item := preload("res://src/view/common/item_view.gd")
+const Card := preload("res://src/view/common/item_card.gd")
+const Replay := preload("res://src/view/battle/battle_replay.gd")
+const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Board := preload("res://src/view/battle/battle_board.gd")
+const Dippers := preload("res://src/view/battle/battle_dippers.gd")
+const FX := preload("res://src/view/battle/battle_effects.gd")
+const HUD := preload("res://src/view/battle/battle_hud.gd")
+const SPEEDS := [0.5, 1.0, 2.0, 4.0]
+
+var replay := Replay.new()
+var frame := Frame.new()
+var playing: bool = false
+var speed: float = 1.0
+var clock: float = 0.0
+var ready_to_play: bool = false
+var _stage := Control.new()
+var _ink := Control.new()
+var _overlay := Control.new()
+var _tip := Card.new()
+var _items: Dictionary = {}
+var _dragging := false
+var _announced := false
+var _hover_button: int = -1
+var _audible: int = -1
+var _struck: int = -1
+var _quiet: bool = false
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_STOP
+	add_child(_stage)
+	_stage.size = Cut.BASE
+	_stage.add_child(_ink)
+	for layer: Control in [_stage,_ink,_overlay]:
+		layer.mouse_filter = MOUSE_FILTER_IGNORE
+	_ink.size = Cut.BASE
+	_overlay.size = Cut.BASE
+	_ink.draw.connect(_background)
+	_overlay.draw.connect(_foreground)
+	_stage.add_child(_overlay)
+	_stage.add_child(_tip)
+	_tip.visible = false
+	_tip.size = Vector2(1190,493)
+	resized.connect(_place)
+	mouse_exited.connect(_exit_hover)
+	visibility_changed.connect(_duck)
+	set_process(false)
+
+func _ready() -> void:
+	if size == Vector2.ZERO:
+		set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_place()
+
+func _place() -> void:
+	_stage.position = ((size-Cut.BASE)*0.5).round()
+	_ink.queue_redraw()
+
+func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
+	ready_to_play = false
+	pause()
+	_tip.hide()
+	_hover_button = -1
+	_dragging = false
+	frame.hover = ""
+	frame.alt = false
+	for old: Control in _items.values():
+		old.free()
+	_items.clear()
+	if not replay.setup(me,foe,logbook,cards,opts):
+		return false
+	for ref: String in replay.cards:
+		var card: Dictionary = replay.cards[ref]
+		var view := Item.new()
+		var cells := int(replay.sides[int(card.side)].get("cells",9))
+		var rect := Frame.item_rect(card,cells)
+		view.position = rect.position
+		view.size = rect.size
+		view.setup(card,"battle")
+		view.mouse_filter = MOUSE_FILTER_IGNORE
+		_stage.add_child(view)
+		_items[ref] = view
+	_stage.move_child(_overlay,-1)
+	_stage.move_child(_tip,-1)
+	frame.setup(replay,_items)
+	ready_to_play = true
+	_announced = false
+	clock = 0.0
+	_audible = -1
+	_struck = -1
+	_redraw()
+	set_speed(float(opts.get("speed",1.0)))
+	if bool(opts.get("autoplay",true)):
+		play()
+	return true
+
+func play() -> void:
+	if ready_to_play:
+		if clock >= replay.score.duration:
+			seek_seconds(0)
+		playing = true
+		set_process(true)
+		_tip.hide()
+		_duck()
+		_redraw()
+
+func pause() -> void:
+	playing = false
+	set_process(false)
+	_duck()
+	_redraw()
+
+func set_speed(value: float) -> void:
+	speed = value if value in SPEEDS else 1.0
+	_overlay.queue_redraw()
+
+func seek(tick: float) -> void:
+	if ready_to_play:
+		seek_seconds(replay.score.time_for_tick(tick))
+
+func seek_event(i: int) -> void:
+	if ready_to_play and i >= 0 and i < replay.score.events.size():
+		seek_seconds(replay.score.hits[i] + 0.00001)
+
+func seek_seconds(time: float) -> void:
+	if not ready_to_play:
+		return
+	_sample(time)
+	# 拖动时不连发跳过的音效。回到开头，第一帧仍把开场交给声音层。
+	_audible = frame.index if clock > 0 else -1
+	_struck = replay.cursor if clock > 0 else -1
+
+func _sample(time: float) -> void:
+	clock = clampf(time,0,replay.score.duration)
+	frame.sample(clock)
+	if clock < replay.score.duration:
+		_announced = false
+	_tip.hide()
+	_duck()
+	_redraw()
+
+func _duck() -> void:
+	var quiet: bool = playing and ready_to_play and is_visible_in_tree() and replay.state.wet >= 0 \
+			and frame.tick >= replay.count_from and replay.state.winner < -1
+	if quiet != _quiet:
+		_quiet = quiet
+		rain_duck_changed.emit(quiet)
+
+func step(direction: int = 1) -> void:
+	if ready_to_play:
+		pause()
+		var t := replay.score.next_step(clock,direction)
+		var i := replay.score.event_at(t)
+		if i >= 0 and t < replay.score.duration and (direction > 0 or t > 0):
+			t = maxf(replay.score.hits[i], lerpf(t,replay.score.ends[i],0.48))
+		seek_seconds(t)
+
+func _process(delta: float) -> void:
+	if not playing or not is_visible_in_tree():
+		return
+	_sample(clock + delta*speed)
+	while _audible < frame.index:
+		_audible += 1
+		event_started.emit(replay.score.events[_audible])
+	while _struck < replay.cursor:
+		_struck += 1
+		event_hit.emit(replay.score.events[_struck])
+	if clock >= replay.score.duration:
+		pause()
+		if not _announced:
+			_announced = true
+			finished.emit()
+
+func _redraw() -> void:
+	_ink.queue_redraw()
+	_overlay.queue_redraw()
+
+func _background() -> void:
+	if ready_to_play:
+		Board.draw(_ink,frame,maxf(0,_stage.position.x))
+		Dippers.draw(_ink,frame)
+
+func _foreground() -> void:
+	if ready_to_play:
+		FX.draw(_overlay,frame)
+		HUD.draw(_overlay,frame,playing,speed,_hover_button)
+
+func _gui_input(event: InputEvent) -> void:
+	if not ready_to_play:
+		return
+	if event is InputEventMouseMotion:
+		_pointer(event.position - _stage.position)
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if _tip.visible:
+				_tip.hide()
+			else:
+				pause()
+				pause_requested.emit()
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = false
+			if event.pressed:
+				_click(event.position-_stage.position)
+				accept_event()
+
+func _click(p: Vector2) -> void:
+	if _tip.visible and _tip.get_rect().has_point(p):
+		return
+	if replay.options.get("review",false) and HUD.BACK.has_point(p):
+		continue_requested.emit()
+		return
+	if HUD.SCRUB.grow(9).has_point(p):
+		pause()
+		_dragging = true
+		_pointer(p)
+		return
+	var i := HUD.button_at(p)
+	match i:
+		0:
+			if clock >= replay.score.duration:
+				continue_requested.emit()
+			elif playing:
+				pause()
+			else:
+				play()
+		1: step()
+		2,3,4,5: set_speed(SPEEDS[i-2])
+		_:
+			if _items.has(frame.locate(p)):
+				pause()
+				_pointer(p)
+			else:
+				_tip.hide()
+
+func _exit_hover() -> void:
+	if ready_to_play:
+		frame.hover = ""
+		_hover_button = -1
+		_tip.hide()
+		_redraw()
+
+func _pointer(p: Vector2) -> void:
+	if _dragging:
+		var ratio := clampf((p.x-HUD.SCRUB.position.x)/HUD.SCRUB.size.x,0,1)
+		seek_seconds(replay.score.duration*ratio)
+		return
+	_hover_button = HUD.button_at(p)
+	frame.hover = frame.locate(p)
+	if not playing and _items.has(frame.hover):
+		_show_item(frame.hover)
+	elif not _tip.get_rect().grow(12).has_point(p) and (p.y < 376 or p.y > 461):
+		_tip.hide()
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND if _hover_button >= 0 or frame.hover else CURSOR_ARROW
+	_redraw()
+
+func _show_item(ref: String) -> void:
+	var item: Control = _items[ref]
+	var w: Dictionary = replay.state.water.get(ref,{})
+	var live := "响 %d 次" % int(replay.state.rings.get(ref,0))
+	if w:
+		var rate := int(w.rate) * int(item.card.cells) * 10
+		live += "   水 %d / %d 滴   每秒 %d 滴" % [int(replay.water_at(ref,frame.tick)),int(w.cap),rate]
+	var extra := PackedStringArray()
+	for key: String in replay.state.mouths.get(ref,{}):
+		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
+		extra.append("%s %.1f 秒" % [key,left/10])
+	for mod: String in replay.state.mods.get(ref,{}):
+		var amount := int(replay.state.mods[ref][mod])
+		var label := "%s %+d" % [mod,amount] if amount else mod
+		extra.append(label + ("%" if mod == "加快" else ""))
+	if extra:
+		live += "\n" + "   ".join(extra)
+	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
+	_tip.setup(replay.cards[ref],live)
+	_tip.figure.set_water(item.water)
+	_tip.figure.set_mouth(item.mouth)
+	_tip.figure.set_contents(item.stored,item.marks)
+	_tip.show()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
+		return
+	if event.keycode == KEY_ALT:
+		frame.alt = event.pressed
+		_redraw()
+		return
+	if not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_SPACE:
+			if playing: pause()
+			else: play()
+		KEY_S: step(-1 if event.shift_pressed else 1)
+		KEY_F: set_speed(SPEEDS[(SPEEDS.find(speed)+1) % SPEEDS.size()])
+		KEY_ESCAPE:
+			if _tip.visible: _tip.hide()
+			else:
+				pause()
+				pause_requested.emit()
+		KEY_ENTER, KEY_KP_ENTER:
+			if clock >= replay.score.duration: continue_requested.emit()
+			elif not playing: play()
+		_: return
+	get_viewport().set_input_as_handled()

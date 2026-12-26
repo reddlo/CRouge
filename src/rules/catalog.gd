@@ -1,0 +1,304 @@
+## 物品表和预算公式：把「预算怎么分」算成四档整数（细则第 4 节、总纲第 8 节、第 20.4 节）。
+## 编好的结果有缓存，同一件同一档只算一次。现拼的定义（阵容里的 def）按内容缓存。
+extends RefCounted
+
+const T := preload("res://src/rules/types.gd")
+const IO := preload("res://src/rules/data_io.gd")
+
+const DATA := "res://data"
+const POUR_MAX_PCT := 90
+const NEUTRAL_UNITS := {"pour": 1000, "drain": 1000, "goo": 10, "lid": 10, "open": 10}
+const FALL_KEYS := {0: "fall_sq", 1: "fall_rd", 2: "fall_sf"}
+const WEIGHT_KEYS := {
+	"gas": "gas", "grow": "grow", "knock": "knock", "turn": "turn", "nail": "nail",
+	"crack": "crack", "gather": "gather", "swap": "swap", "swallow": "swallow",
+	"stash": "stash", "again": "again", "boost_next": "boost_next",
+	"boost_all": "boost_all", "arm_up": "arm_up", "arm_down": "arm_down",
+}
+const DROP_KEYS := ["share", "v", "k_share", "top_share", "odds", "split"]
+
+static var _default: RefCounted = null
+
+var items := {}            # 编号 → 物品数据
+var prices: Dictionary
+var rules: Dictionary
+var errors := PackedStringArray()
+var _cache := {}
+var _def_cache := {}         # 内容哈希 → [[定义, 编好的], …]
+var _def_seq := 0
+
+
+func _init(item_list: Array, p: Dictionary, r: Dictionary, where: String = "") -> void:
+	prices = p
+	rules = r
+	for it in item_list:
+		var bad := check_item(it, where)
+		if bad != "":
+			errors.append(bad)
+			continue
+		if items.has(it["id"]):
+			errors.append("%s：物品编号 %s 重复" % [where, it["id"]])
+		items[it["id"]] = it
+
+
+## 默认物品表：data/items/*.json、data/blanks.json、data/planks/*.json（有就读），校准系数读 data/tune.json。
+static func default_catalog() -> RefCounted:
+	if _default == null:
+		_default = load_dir(DATA)
+	return _default
+
+
+static func load_dir(root: String) -> RefCounted:
+	var r: Variant = IO.load_json(root.path_join("rules.json"))
+	var p: Variant = IO.load_json(root.path_join("prices.json"))
+	var tune: Dictionary = {}
+	if FileAccess.file_exists(root.path_join("tune.json")):
+		var tv: Variant = IO.load_json(root.path_join("tune.json"))
+		if tv is Dictionary:
+			tune = tv
+	var files := IO.list_json(root.path_join("items"))
+	files.append(root.path_join("blanks.json"))
+	files.append_array(IO.list_json(root.path_join("planks")))
+	var all: Array = []
+	var errs := PackedStringArray()
+	for f in files:
+		var got: Variant = IO.load_json(f)
+		if not got is Array:
+			errs.append("%s：不是一张物品表" % f)
+			continue
+		for it in got:
+			if it is Dictionary and tune.has(it.get("id", "")):
+				it = it.duplicate()
+				it["tune"] = int(tune[it["id"]])
+			all.append(it)
+	var cat = new(all, p if p is Dictionary else {}, r if r is Dictionary else {}, root)
+	cat.errors.append_array(errs)
+	for e in cat.errors:
+		push_error(e)
+	return cat
+
+
+# ---------- 检查 ----------
+
+static func check_item(it: Variant, where: String) -> String:
+	if not it is Dictionary:
+		return "%s：有一条不是物品" % where
+	var id: String = str(it.get("id", "?"))
+	var head := "%s 物品 %s" % [where, id]
+	for key in ["id", "name", "cells", "secs", "abil"]:
+		if not it.has(key):
+			return "%s：缺字段 %s" % [head, key]
+	if not (it["cells"] is int) or it["cells"] < 1 or it["cells"] > 3:
+		return "%s：cells 必须是 1 到 3" % head
+	if not (it["secs"] is int) or it["secs"] < 1 or it["secs"] > 59:
+		return "%s：secs 必须是 1 到 59 的整数" % head
+	if it.has("rain") and not it["rain"] in ["ring", "hold", "none"]:
+		return "%s：rain 只能是 hold 或 none" % head
+	var bad := _check_abils(it["abil"], head)
+	if bad == "" and it.has("star"):
+		var star: Variant = it["star"]
+		if not star is Dictionary or not star.has("tier"):
+			return "%s：star 缺 tier" % head
+		if star.has("abil"):
+			bad = _check_abils(star["abil"], head + " ★")
+	return bad
+
+
+static func _check_abils(abils: Variant, head: String) -> String:
+	if not abils is Array:
+		return "%s：abil 不是数组" % head
+	for k in abils.size():
+		var ab: Variant = abils[k]
+		var at := "%s 第 %d 个口" % [head, k + 1]
+		if not ab is Dictionary or not ab.has("on") or not ab.has("do"):
+			return "%s：缺 on 或 do" % at
+		if ab["on"] != "full" and not T.TRIGGERS.has(ab["on"]):
+			return "%s：不认识的触发 %s" % [at, ab["on"]]
+		for c in _conds(ab):
+			if not c in T.CONDITIONS:
+				return "%s：不认识的条件 %s" % [at, c]
+		for act in ab["do"]:
+			var why := _check_act(act)
+			if why != "":
+				return "%s：%s" % [at, why]
+	return ""
+
+
+static func _check_act(act: Variant) -> String:
+	if not act is Dictionary or not act.has("a"):
+		return "动作缺 a"
+	if not act["a"] in T.ACTIONS:
+		return "不认识的动作 %s" % act["a"]
+	for key in ["who", "from"]:
+		if act.has(key) and not act[key] in T.ITEM_TARGETS:
+			return "不认识的物品目标 %s" % act[key]
+	for key in ["shape", "to"]:
+		if act.has(key) and act[key] != "any" and not act[key] in T.SHAPE_NAMES:
+			return "不认识的形状 %s" % act[key]
+	return ""
+
+
+static func _conds(ab: Dictionary) -> Array:
+	if not ab.has("if"):
+		return []
+	return ab["if"] if ab["if"] is Array else [ab["if"]]
+
+
+# ---------- 公式 ----------
+
+func budget100(item: Dictionary, tier: int) -> int:
+	var secs: int = item["secs"]
+	var bs: int = prices["battle_secs"]
+	var slow := 100 if item.get("rain", "") == "none" else 100 * bs / (bs - secs)
+	var size: int = prices["size"][item["cells"] - 1]
+	var raw: int = 4 * size * secs * int(prices["tier"][tier]) * slow * int(item.get("cond", 100))
+	return T.fdiv(raw, 1000000) - int(prices["tax"])
+
+
+static func price_key(act: Dictionary) -> String:
+	var kind: String = act["a"]
+	if act.has("price"):
+		return act["price"]
+	if kind == "fall" or kind == "dump":
+		return FALL_KEYS[T.SHAPE_NAMES.find(act.get("shape", "方"))]
+	if kind == "push":
+		return "push" if act.get("dir", "in") == "in" else "push_out"
+	return WEIGHT_KEYS.get(kind, "")
+
+
+func amount(act: Dictionary, share: int, budget: int, tune: int, tier: int) -> int:
+	var kind: String = act["a"]
+	var pool: int = budget * share * tune * int(act.get("odds", 100))
+	if NEUTRAL_UNITS.has(kind):
+		var price: int = prices["neutral"][kind]
+		return maxi(1, T.fdiv(pool * int(NEUTRAL_UNITS[kind]), price * int(prices["tier"][tier]) * 10000))
+	var key := price_key(act)
+	if not prices["weight"].has(key):
+		errors.append("动作 %s 没有单价，不能按 share 算" % kind)
+		return 1
+	return maxi(1, T.fdiv(pool, int(prices["weight"][key]) * 1000000))
+
+
+static func _pick(value: Variant, tier: int) -> Variant:
+	return value[tier] if value is Array else value
+
+
+func _compile_act(act: Dictionary, budget: int, tune: int, tier: int, cap: int) -> Dictionary:
+	var out := {}
+	for k in act:
+		if not k in DROP_KEYS:
+			out[k] = act[k]
+	if act.has("share"):
+		var n := amount(act, act["share"], budget, tune, tier)
+		if act["a"] == "pour" and cap:
+			n = mini(n, cap * POUR_MAX_PCT / 100)
+		out["n"] = maxi(1, T.fdiv(n, int(act.get("split", 1))))
+	elif act.has("v"):
+		out["n"] = int(_pick(act["v"], tier))
+	else:
+		out["n"] = 0
+	if act.has("k_share"):
+		out["k10"] = amount(act, int(act["k_share"]) * 10, budget, tune, tier)
+	if act.has("top_share"):
+		out["top"] = amount(act, act["top_share"], budget, tune, tier)
+	if out.has("take_pct"):
+		out["take_pct"] = int(_pick(out["take_pct"], tier))
+	for key in ["shape", "to"]:
+		if out.has(key) and out[key] != "any":
+			out[key] = T.SHAPE_NAMES.find(out[key])
+	out["_op"] = T.ACTIONS.find(act["a"])
+	return out
+
+
+func compile_item(item: Dictionary, tier: int, key: String) -> T.Compiled:
+	var star: Variant = item.get("star", null)
+	var on_star: bool = star is Dictionary and tier >= int(star["tier"])
+	var abil_src: Array = star["abil"] if on_star and star.has("abil") else item["abil"]
+	var tune: int = int(item.get("tune", 100))
+	if on_star:
+		tune = tune * int(star.get("tune", 100)) / 100
+	var tags := T.tag_bits(item.get("tags", ""))
+	if on_star:
+		tags |= T.tag_bits(star.get("tags", ""))
+	var budget := budget100(item, tier)
+	var rain: String = item.get("rain", "ring")
+	var c := T.Compiled.new()
+	c.mode = T.MODE_NONE if rain == "none" else (T.MODE_HOLD if rain == "hold" else T.MODE_RING)
+	c.base_ticks = 0 if c.mode == T.MODE_NONE else int(item["secs"]) * int(rules["ticks_per_sec"])
+	c.cap = 0 if c.mode == T.MODE_NONE else int(item["cells"]) * int(item["secs"]) * int(rules["drops_per_cup"])
+	c.id = item["id"]
+	c.name = item["name"]
+	c.tier = tier
+	c.cells = item["cells"]
+	c.secs = item["secs"]
+	c.tags = tags
+	c.fam = item.get("fam", "")
+	c.main = item.get("main", "")
+	c.key = key
+	c.src = item
+	c.abils = []
+	for ab in abil_src:
+		c.abils.append(_compile_ab(ab, budget, tune, tier, c.cap))
+	return c
+
+
+func _compile_ab(ab: Dictionary, budget: int, tune: int, tier: int, cap: int) -> T.Ability:
+	var a := T.Ability.new()
+	a.on = ab["on"]
+	if a.on == "full":
+		a.kind = -1
+	else:
+		a.kind = T.TRIGGERS[a.on][0]
+		a.test = T.TRIGGERS[a.on][1]
+	a.nth = int(ab.get("nth", 0))
+	a.cond = PackedInt32Array()
+	for name in _conds(ab):
+		a.cond.append(T.CONDITIONS.find(name))
+	a.acts = []
+	for act in ab["do"]:
+		var ca := _compile_act(act, budget, tune, tier, cap)
+		a.acts.append(ca)
+		if ca["a"] == "copy":
+			a.has_copy = true
+	a.max_uses = int(ab.get("max", 0))
+	var mod: Array = ab.get("mod", [])
+	if mod.size() == 2:
+		a.mod_a = mod[0]
+		a.mod_b = mod[1]
+	return a
+
+
+# ---------- 取件 ----------
+
+func get_c(id: String, tier: int) -> T.Compiled:
+	var key := "%s#%d" % [id, tier]
+	var got: Variant = _cache.get(key)
+	if got != null:
+		return got
+	if not items.has(id):
+		return null
+	var c := compile_item(items[id], tier, id)
+	_cache[key] = c
+	return c
+
+
+## 现拼的定义：按内容缓存，内容一样就是同一件。先按内容的哈希分桶，再逐个比内容，免得每次都序列化。
+func get_def(def: Dictionary, tier: int) -> T.Compiled:
+	var h := def.hash() * 4 + tier
+	var bucket: Array = _def_cache.get(h, [])
+	for pair in bucket:
+		if pair[0] == def:
+			return pair[1]
+	var copy := def.duplicate(true)            # 存一份自己的，调用的人以后改了也不影响
+	var c := compile_item(copy, tier, "def:%d" % _def_seq)
+	_def_seq += 1
+	bucket.append([copy, c])
+	_def_cache[h] = bucket
+	return c
+
+
+## 换一个档次重编同一件（照做用）。
+func recompile(c: T.Compiled, tier: int) -> T.Compiled:
+	if c.key.begins_with("def:"):
+		return get_def(c.src, tier)          # src 是缓存里那份副本，内容不变
+	return get_c(c.id, tier)
