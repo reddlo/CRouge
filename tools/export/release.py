@@ -10,7 +10,9 @@
   编译      tests/compile_all.gd 全部脚本编译通过；旧编号对照表和 git 历史一致（renamed.py --check）
   内容      tools/export/content_check.py：编号和名字不重复、缺图、各处引用找得到、旧编号对照表
   外壳测试  tests/shell/run.gd（含两个发出去的包的真存档样例）
-  整局（编辑器引擎） 编辑器引擎 headless 打同一颗种子一整局，脚本错误和报错以这一遍为准
+  整局（编辑器引擎，多种子） 编辑器引擎 headless、会摆的玩家打至少三颗种子，要凑齐「打到第八晚结局」和
+            「输满三晚」两种收场，每颗再开第二局走到第二天确认跨局记录接得上；二十颗凑不齐算没过。
+            脚本错误和报错以这几遍为准；打到第八晚的那颗种子再交给发行 exe 那遍
   导出      按 export_presets.cfg 用自定义模板导出，版本号 = project.godot 的版本 + 提交数
   焦点前提  独立桌面之外要有一个前台窗口（最多等两分钟，不动主人的窗口）；等不到记「没验」，不拦
   整局      把待发目录拷到新的空目录、换掉用户目录、不带引擎，在独立桌面里从标题用真按钮打一整局：
@@ -120,39 +122,52 @@ def gate_compile(g: Gates, tree: Path) -> bool:
     return g.add("旧编号对照表和历史一致", rn.returncode == 0, "", rn.stdout.strip()[-200:]) and ok and not bad_imp
 
 
-def gate_editor_play(g: Gates, tree: Path, seed: int) -> bool:
-    """用编辑器引擎（调试版）headless 打同一颗种子的一整局（审查外壳 0）：发行模板遇到取缺失键、
-    对空值调方法不报脚本错误，所以脚本错误和报错以这一遍为准。"""
+def _editor_run(tree: Path, seed: int) -> dict:
+    """编辑器引擎 headless 打一颗种子：会摆的玩家打完一局，再开第二局走到第二天。回报告（打不完回空）。"""
     data = Path(tempfile.mkdtemp(prefix="editor-play-", dir=BUILD))
     log = data / "editor.log"
-    r = sh([GODOT, "--headless", "--path", tree, "--log-file", log, "--", "--autoplay", "--windowed",
-            "--seed", str(seed), "--data", data.as_posix(), "--fresh"], tree, timeout=1500, check=False)
+    r = sh([GODOT, "--headless", "--path", tree, "--log-file", log, "--", "--autoplay", "--windowed", "--bot", "smart",
+            "--watch", "none", "--runs", "2", "--stop-day", "2", "--seed", str(seed), "--data", data.as_posix(), "--fresh"],
+           tree, timeout=900, check=False)
     text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else r.stdout + r.stderr
-    m = re.search(r"AUTOPLAY_DONE ok=(\w+) steps=(\d+) screens=(\d+) script_errors=(\d+) errors=(\d+) overflow=(\d+)", text)
-    bad = [ln for ln in text.splitlines() if "SCRIPT ERROR" in ln or ln.startswith("ERROR")]
-    if not m:
-        return g.add("整局（编辑器引擎）", False, "没打完", f"退出码 {r.returncode}", bad or [text[-1500:]])
-    se, er = int(m.group(4)), int(m.group(5))
-    ok = m.group(1) == "true" and se == 0 and er == 0
-    return g.add("整局（编辑器引擎）", ok, f"脚本错误 {se}、报错 {er}", f"{m.group(3)} 张画面", bad)
+    m = re.search(r"AUTOPLAY_REPORT (.*)", text)
+    rep = json.loads(m.group(1)) if m else {}
+    rep["_bad_lines"] = [ln for ln in text.splitlines() if "SCRIPT ERROR" in ln or ln.startswith("ERROR")][:20]
+    rep["_seed"] = seed
+    shutil.rmtree(data, ignore_errors=True)
+    return rep
 
 
-def gate_content(g: Gates, tree: Path) -> bool:
-    from content_check import run as content_run
-    ok = True
-    for c in content_run(tree):
-        note = f"提醒 {len(c['warnings'])} 条" if c["warnings"] else ""
-        lines = c["errors"] + [f"（提醒）{w}" for w in c["warnings"]]
-        ok = g.add("内容：" + c["name"], c["ok"], f"查了 {c['n']}", note, lines) and ok
-    return ok
-
-
-def gate_shell_tests(g: Gates, tree: Path) -> bool:
-    r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/shell/run.gd"], tree, check=False)
-    text = r.stdout + r.stderr
-    m = re.search(r"外壳测试 (\d+) 条，失败 (\d+) 条", text)
-    bad = [ln for ln in text.splitlines() if ln.startswith("失败：") or "SCRIPT ERROR" in ln]
-    return g.add("外壳测试", r.returncode == 0 and bool(m) and not bad, m.group(0) if m else "没跑完", "", bad)
+def gate_editor_play(g: Gates, tree: Path, seed: int) -> int:
+    """编辑器引擎（调试版）打整局（审查外壳 0；统筹定）：发行模板遇到取缺失键、对空值调方法不报脚本错误，
+    所以脚本错误和报错以这几遍为准。至少三颗种子，要凑齐两种收场：打到第八晚结局的、输满三晚的；
+    每颗都要接着开第二局走到第二天、跨局记录记上一局。凑不齐就换种子，换到二十颗还不齐算没过。
+    回打到第八晚的那颗种子（给发行 exe 那遍用），没找到回原种子。"""
+    seen = {"第八晚": None, "输满三晚": None}
+    bad: list = []
+    tried = []
+    for s in range(seed, seed + 20):
+        rep = _editor_run(tree, s)
+        tried.append(s)
+        out = rep.get("outcomes", [])
+        if not out:
+            bad.append(f"种子 {s}：没打完一局（{rep.get('problems', [])[:2]}）")
+        else:
+            kind = "输满三晚" if out[0]["high"] >= 3 else ("第八晚" if out[0]["day"] >= 8 else "")
+            if kind and seen[kind] is None:
+                seen[kind] = s
+        if rep.get("script_errors") or rep.get("errors") or rep.get("problems"):
+            bad.append(f"种子 {s}：脚本错误 {rep.get('script_errors')}、报错 {rep.get('errors')}、{rep.get('problems', [])[:2]}")
+            bad += rep.get("_bad_lines", [])[:5]
+        ma = rep.get("meta_after", {})
+        if out and (ma.get("runs") != 1 or rep.get("ended_at") != "map"):
+            bad.append(f"种子 {s}：第二局没接上（跨局记录 {ma}，停在 {rep.get('ended_at')}）")
+        if len(tried) >= 3 and all(seen.values()):
+            break
+    ok = all(seen.values()) and not bad
+    note = f"试了 {len(tried)} 颗种子；第八晚收场：{seen['第八晚']}，输满三晚：{seen['输满三晚']}；第二局都接上第二天"
+    g.add("整局（编辑器引擎，多种子）", ok, f"坏 {len(bad)} 条", note, bad)
+    return seen["第八晚"] or seed
 
 
 def gate_export(g: Gates, tree: Path, stage: Path, version: str) -> bool:
@@ -282,7 +297,7 @@ def build(a: argparse.Namespace, g: Gates, stamp: str, stage: Path) -> bool:
         ok = gate_compile(g, tree)
         ok = gate_content(g, tree) and ok
         ok = gate_shell_tests(g, tree) and ok
-        ok = gate_editor_play(g, tree, a.seed) and ok
+        a.seed = gate_editor_play(g, tree, a.seed)  # 没过记在关卡表里，main 按 g.failed() 拦
         if not gate_export(g, tree, stage, version):
             return False
         add_papers(tree, stage, version, a.ref)

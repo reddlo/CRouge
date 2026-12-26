@@ -62,13 +62,13 @@ func _ready() -> void:
 	_boot()
 
 
-## 窗口左上角和任务栏的图标：提手。用多尺寸的 .ico（assets/icon/handle.ico，由 assets/promo 拷来），
+## 窗口左上角和任务栏的图标：提手。用 assets/icon/handle-window.ico（只放 16 到 64 五档，tools/export/make_window_icon.py 生成），
 ## 小图标、大图标各取合适的一档，不靠缩一张 512 的图。.ico 不是资源，先拷到用户目录再交给系统。
 ## 拿不到 .ico 时退回 512 的 PNG。
 func _window_icon() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	const ICO := "res://assets/icon/handle.ico"
+	const ICO := "res://assets/icon/handle-window.ico"
 	const PNG := "res://assets/icon/handle-512.png"
 	if FileAccess.file_exists(ICO):
 		var bytes := FileAccess.get_file_as_bytes(ICO)
