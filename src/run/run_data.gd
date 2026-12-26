@@ -99,8 +99,8 @@ static func _load_items() -> Dictionary:
 				_fail("%s 第 %d 条（%s）：%s" % [path, k + 1, it.get("id", "?"), why])
 				continue
 			if out.has(it["id"]):
-				_fail("%s 第 %d 条：编号 %s 重复" % [path, k + 1, it["id"]])
-				continue
+				# 和规则引擎的物品表一致：后读到的盖过先读到的，免得两边格数对不上
+				_fail("%s 第 %d 条：编号 %s 重复，用这一条" % [path, k + 1, it["id"]])
 			var copy := it.duplicate(true)
 			if tune.has(copy["id"]):
 				copy["tune"] = int(tune[copy["id"]])
