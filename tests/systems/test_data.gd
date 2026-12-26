@@ -11,7 +11,7 @@ func test_data_loads_without_errors(t) -> void:
 
 
 func test_validator_clean(t) -> void:
-	var errs := V.check(H.db(), false)
+	var errs := V.check(H.db(), true)
 	for e in errs:
 		t.fail_msg(str(e))
 
