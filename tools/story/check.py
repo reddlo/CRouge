@@ -16,6 +16,8 @@ import gate  # noqa: E402
 from schema import (RESIDENTS, LEADS, SPEAKERS, PLACES, KINDS, GROUPS,  # noqa: E402
                     SPEAKER_OWNER, QUEST_IDS, LIMITS, QUOTA)
 
+SENDERS = {}
+CAST = set()
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 STORY = os.path.join(ROOT, "data", "story")
 
@@ -70,8 +72,11 @@ def check_do_list(items, kind, where, verbs, binds, rep):
             continue
         if verb == "say" and kind != "later":
             rep.errs.append(f"{where}: say 只许用在 later 里")
-        if verb == "quest_in" and isinstance(arg, dict) and arg.get("quest") not in QUEST_IDS:
-            rep.errs.append(f"{where}: 托付编号不认得：{arg.get('quest')}")
+        if verb == "quest_in" and isinstance(arg, dict):
+            if arg.get("quest") not in QUEST_IDS:
+                rep.errs.append(f"{where}: 托付编号不认得：{arg.get('quest')}")
+            elif SENDERS and SENDERS.get(arg["quest"]) not in CAST and SENDERS.get(arg["quest"]) != "旧提手":
+                rep.errs.append(f"{where}: 托付 {arg['quest']} 的寄件人 {SENDERS.get(arg['quest'])} 不在这段里")
         for ref in re.findall(r"\$(\w+)", json.dumps(arg, ensure_ascii=False)):
             if ref not in binds:
                 rep.errs.append(f"{where}: ${ref} 没在 bind 里绑")
@@ -134,23 +139,41 @@ def check_vote_counts(scene, where, rep):
 
 def check_scene(s, fname, verbs, rep, stats):
     where = f"scenes/{fname}"
-    need = ["id", "title", "kind", "group", "place", "cast", "when", "stage", "lines", "choices", "clue"]
-    for k in need:
-        if k not in s:
-            rep.errs.append(f"{where}: 少字段 {k}")
-    if rep.errs and any(e.startswith(where + ": 少字段") for e in rep.errs):
+    if not check_head(s, fname, where, verbs, rep):
         return
+    if s["kind"] == "ending":
+        check_ending(s, where, rep)
+        return
+    check_body(s, where, verbs, rep)
+    count_scene(s, where, verbs, rep, stats)
+
+
+def check_head(s, fname, where, verbs, rep):
+    """字段、名单、条件。返回 False 表示缺字段，别往下查。"""
+    need = ["id", "title", "kind", "group", "place", "cast", "when", "stage", "lines", "choices", "clue"]
+    missing = [k for k in need if k not in s]
+    for k in missing:
+        rep.errs.append(f"{where}: 少字段 {k}")
+    if missing:
+        return False
     if s["id"] + ".json" != fname:
         rep.errs.append(f"{where}: 文件名要和 id 一样")
-    if s["kind"] not in KINDS:
-        rep.errs.append(f"{where}: kind 不认得：{s['kind']}")
-    if s["group"] not in GROUPS:
-        rep.errs.append(f"{where}: group 不认得：{s['group']}")
-    if s["place"] not in PLACES:
-        rep.errs.append(f"{where}: place 不认得：{s['place']}")
+    for key, table in (("kind", KINDS), ("group", GROUPS), ("place", PLACES)):
+        if s[key] not in table:
+            rep.errs.append(f"{where}: {key} 不认得：{s[key]}")
     for c in s["cast"]:
         if c not in SPEAKERS:
             rep.errs.append(f"{where}: cast 里的人不认得：{c}")
+    CAST.clear()
+    CAST.update(SPEAKER_OWNER.get(c, c) for c in s["cast"])
+    check_when(s, where, verbs, rep)
+    for name, b in s.get("bind", {}).items():
+        if b.get("pick") not in verbs["bind"]["pick"]:
+            rep.errs.append(f"{where}: bind.{name} 的 pick 不认得：{b.get('pick')}")
+    return True
+
+
+def check_when(s, where, verbs, rep):
     day = s["when"].get("day", [])
     if not (isinstance(day, list) and len(day) == 2 and 1 <= day[0] <= day[1] <= 8):
         rep.errs.append(f"{where}: when.day 要是 [起, 止]，1 到 8")
@@ -164,38 +187,29 @@ def check_scene(s, fname, verbs, rep, stats):
         for key in cond.get("count", {}):
             if key not in verbs["shelf_keys"]:
                 rep.errs.append(f"{where}: when.shelf 的键不认得：{key}")
-    hist = s["when"].get("history") or {}
-    for key in hist:
+    for key in (s["when"].get("history") or {}):
         if key not in verbs["history_keys"]:
             rep.errs.append(f"{where}: when.history 只能取 5.1 那张表：{key}")
+    known = {"day", "shelf", "flags_all", "flags_none", "history", "ending"} | set(verbs.get("when_extra", {}))
+    for key in s["when"]:
+        if key not in known:
+            rep.errs.append(f"{where}: when 的键不认得：{key}")
+
+
+def check_body(s, where, verbs, rep):
+    """字数、对白、选项。"""
     binds = s.get("bind", {})
-    for name, b in binds.items():
-        if b.get("pick") not in verbs["bind"]["pick"]:
-            rep.errs.append(f"{where}: bind.{name} 的 pick 不认得：{b.get('pick')}")
-
-    if s["kind"] == "ending":
-        check_ending(s, where, rep)
-        return
-
-    total = 0
     if clen(s["title"]) > LIMITS["title"]:
         rep.errs.append(f"{where}: 标题超过 {LIMITS['title']} 字")
-    total += clen(s["stage"])
-    if clen(s["stage"]) > LIMITS["stage"]:
-        rep.errs.append(f"{where}: 场面 {clen(s['stage'])} 字，上限 {LIMITS['stage']}")
+    total = clen(s["stage"])
+    if total > LIMITS["stage"]:
+        rep.errs.append(f"{where}: 场面 {total} 字，上限 {LIMITS['stage']}")
     gate.check_text(s["stage"], None, where + ".stage", rep.errs, rep.warns)
     if not 2 <= len(s["lines"]) <= 4:
         rep.errs.append(f"{where}: 对白要 2 到 4 句，现在 {len(s['lines'])}")
     for i, ln in enumerate(s["lines"]):
         total += check_line(ln, f"{where}.lines[{i}]", rep, LIMITS["line"])
-    pleas = s.get("pleas", [])
-    pick = s["when"].get("pick_lines", 0)
-    if pleas and len(s["lines"]) + pick > 4:
-        rep.errs.append(f"{where}: 对白加挑出来的 pleas 超过 4 句")
-    longest = 0
-    for i, ln in enumerate(pleas):
-        longest = max(longest, check_line(ln, f"{where}.pleas[{i}]", rep, LIMITS["line"]))
-    total += longest * pick
+    total += check_pleas(s, where, rep)
     if not 1 <= len(s["choices"]) <= 3:
         rep.errs.append(f"{where}: 选项 1 到 3 个")
     for i, ch in enumerate(s["choices"]):
@@ -211,6 +225,20 @@ def check_scene(s, fname, verbs, rep, stats):
             rep.errs.append(f"{where}: seen_again 没有对白")
     walk_repeat(s.get("repeat"), where, rep)
     check_vote_counts(s, where, rep)
+
+
+def check_pleas(s, where, rep):
+    pleas = s.get("pleas", [])
+    pick = s["when"].get("pick_lines", 0)
+    if pleas and len(s["lines"]) + pick > 4:
+        rep.errs.append(f"{where}: 对白加挑出来的 pleas 超过 4 句")
+    longest = 0
+    for i, ln in enumerate(pleas):
+        longest = max(longest, check_line(ln, f"{where}.pleas[{i}]", rep, LIMITS["line"]))
+    return longest * pick
+
+
+def count_scene(s, where, verbs, rep, stats):
     clues = s.get("clue", [])
     if len(set(clues)) != len(clues):
         rep.errs.append(f"{where}: 同一条线索一段里给了两次")
@@ -347,6 +375,11 @@ def main():
     if verbs is None:
         print("\n".join(rep.errs))
         return 1
+    qdir = os.path.join(STORY, "quests")
+    if os.path.isdir(qdir):
+        for fn in os.listdir(qdir):
+            q = load(os.path.join(qdir, fn), rep) or {}
+            SENDERS[q.get("id")] = q.get("from")
     stats = check_scenes(verbs, rep)
     quota_report(stats, rep)
     import check_more
