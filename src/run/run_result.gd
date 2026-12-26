@@ -1,0 +1,133 @@
+class_name RunResult
+## 战后：三四句话、压力差曲线、每件物品响了几次落了多少。句子都是真算出来的：「没有它」就是拿掉它重压一遍。
+
+
+static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> Dictionary:
+	var log: Array = res.get("log", [])
+	var shares := _shares(s, me, log, 0)
+	var foe_shares := _shares(s, foe, log, 1)
+	var sum := {"winner": int(res["winner"]), "reason": str(res.get("reason", "")), "ticks": int(res.get("ticks", 0)),
+		"pressure": res.get("pressure", [0, 0]), "timeline": _timeline(log), "shares": shares}
+	sum["turns"] = _turns(sum["timeline"])
+	sum["words"] = _words(s, me, foe, opts, sum, foe_shares)
+	return sum
+
+
+static func _uid_at(s: Dictionary, cell: int) -> int:
+	for h in s["shelf"]:
+		if int(h["cell"]) == cell:
+			return int(h["uid"])
+	return 0
+
+
+static func _shares(s: Dictionary, side: Dictionary, log: Array, who: int) -> Array:
+	var by_cell := {}
+	for u in side["items"]:
+		by_cell[int(u["cell"])] = {"uid": _uid_at(s, int(u["cell"])) if who == 0 else 0, "cell": int(u["cell"]),
+			"name": str(RunData.item(str(u["id"])).get("name", u["id"])), "n": 0, "rings": 0, "last": 0}
+	for e in log:
+		var src := str(e.get("s", ""))
+		if not src.begins_with("%d:" % who):
+			continue
+		var cell := int(src.split(":")[1])
+		if not by_cell.has(cell):
+			continue
+		var r: Dictionary = by_cell[cell]
+		match str(e["k"]):
+			"响", "应":
+				r["rings"] = int(r["rings"]) + 1
+				r["last"] = int(e["t"])
+			"落":
+				r["n"] = int(r["n"]) + int(e["n"])
+	var out: Array = by_cell.values()
+	var idlest := -1
+	var idle_max := -1
+	for k in out.size():
+		var idle: int = (log[-1]["t"] if not log.is_empty() else 0) - int(out[k]["last"]) if int(out[k]["rings"]) > 0 else (log[-1]["t"] if not log.is_empty() else 0)
+		out[k]["idle"] = idle
+		if idle > idle_max:
+			idle_max = idle
+			idlest = k
+	for k in out.size():
+		out[k]["idlest"] = k == idlest
+	return out
+
+
+## 压力差曲线：每条「压」事件一个点，d = 我 − 对面。
+static func _timeline(log: Array) -> Array:
+	var out: Array = [{"t": 0, "d": 0}]
+	for e in log:
+		if str(e["k"]) == "压":
+			var x: Dictionary = e["x"]
+			var d := int(x.get("me", 0)) - int(x.get("foe", 0))
+			if out[-1]["t"] == int(e["t"]):
+				out[-1]["d"] = d
+			else:
+				out.append({"t": int(e["t"]), "d": d})
+	return out
+
+
+## 两三个转折点：领先换人的地方。
+static func _turns(tl: Array) -> Array:
+	var out: Array = []
+	for k in range(1, tl.size()):
+		var a := int(tl[k - 1]["d"])
+		var b := int(tl[k]["d"])
+		if (a <= 0 and b > 0) or (a >= 0 and b < 0):
+			out.append({"t": int(tl[k]["t"]), "text": "你领先" if b > 0 else "对面领先"})
+	return out.slice(maxi(0, out.size() - 3))
+
+
+static func _secs(t: int) -> String:
+	return "%d.%d" % [t / 10, t % 10]
+
+
+static func _words(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, sum: Dictionary, foe_shares: Array) -> Array:
+	var w := int(sum["winner"])
+	var out: Array = []
+	match w:
+		0:
+			out.append("你在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三格" if sum["reason"] == "数满" else "读板赢了"])
+		1:
+			out.append("对面在第 %s 秒%s。" % [_secs(int(sum["ticks"])), "舀满三格" if sum["reason"] == "数满" else ("赢了：钉子没崩完" if sum["reason"] == "钉子没崩完" else "读板赢了")])
+		_:
+			out.append("雨停了，两边一样重。")
+	var top := _top(sum["shares"])
+	if not top.is_empty():
+		out.append(_without(me, foe, opts, top, w))
+	var idle := {}
+	for r in sum["shares"]:
+		if bool(r.get("idlest", false)):
+			idle = r
+	if not idle.is_empty() and idle.get("name") != top.get("name"):
+		out.append("%s一整场%s。" % [idle["name"], "一次没响" if int(idle["rings"]) == 0 else "只响了 %d 次" % int(idle["rings"])])
+	var ftop := _top(foe_shares)
+	if not ftop.is_empty() and out.size() < 4:
+		out.append("对面落得最多的是%s，%d。" % [ftop["name"], int(ftop["n"])])
+	return out
+
+
+static func _top(shares: Array) -> Dictionary:
+	var best: Dictionary = {}
+	for r in shares:
+		if best.is_empty() or int(r["n"]) > int(best["n"]):
+			best = r
+	return best if not best.is_empty() and int(best["n"]) > 0 else {}
+
+
+## 拿掉这件重压一遍，说真话。
+static func _without(me: Dictionary, foe: Dictionary, opts: Dictionary, top: Dictionary, w: int) -> String:
+	var me2 := me.duplicate(true)
+	me2["items"] = me2["items"].filter(func(u): return int(u["cell"]) != int(top["cell"]))
+	var o2 := opts.duplicate()
+	o2["log"] = false
+	var r2 := RunBattle.run(me2, foe, o2)
+	var w2 := int(r2["winner"])
+	var t2 := _secs(int(r2.get("ticks", 0)))
+	if w == 0 and w2 != 0:
+		return "没有%s，你会在第 %s 秒输。" % [top["name"], t2]
+	if w == 0:
+		return "没有%s也赢，第 %s 秒。" % [top["name"], t2]
+	if w2 == 1:
+		return "%s落了 %d；没有它，第 %s 秒就输。" % [top["name"], int(top["n"]), t2]
+	return "%s落了 %d。" % [top["name"], int(top["n"])]

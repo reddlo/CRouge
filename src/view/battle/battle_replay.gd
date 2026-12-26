@@ -1,0 +1,275 @@
+class_name BattleReplay
+extends RefCounted
+## 仅还原日志。每层保留最初落下的事件编号，移动、拆分、换形都不得抹掉来历。
+
+const Score := preload("res://src/view/battle/battle_score.gd")
+const SNAPSHOT := 24
+const SHAPES := ["方", "圆", "软", "气"]
+var score := Score.new()
+var cards: Dictionary = {}
+var sides: Array[Dictionary] = []
+var options: Dictionary = {}
+var start_line: int = 1
+var call_ticks: int = 10
+var need: Array[int] = [3, 3]
+var count_from: int = 60
+var state: Dictionary = {}
+var cursor: int = -1
+var diff_changes := PackedInt32Array()
+var _snapshots: Array[Dictionary] = []
+
+func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
+		opts: Dictionary = {}) -> bool:
+	if not score.build(logbook, str(opts.get("source", "battle.log"))):
+		push_error(score.error)
+		return false
+	sides = [me, foe]
+	options = opts
+	start_line = int(opts.get("line", _first_line()))
+	call_ticks = maxi(1, int(opts.get("call_ticks", 10)))
+	count_from = int(opts.get("count_from", 60))
+	for side: int in 2:
+		need[side] = maxi(1, int(sides[side].get("calls_need", 3)))
+	_set_cards(catalog)
+	state = {"weights":{}, "piles":{}, "pins":{}, "water":{}, "mouths":{}, "mods":{}, "belly":{},
+		"rings":{}, "arms":{}, "pressure":[0,0], "diff":0, "line":start_line, "pose":0, "wet":-1,
+		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
+		"rise":0, "shift":0, "why":"", "last":{}}
+	_snapshots.clear()
+	diff_changes.resize(score.events.size())
+	for i: int in score.events.size():
+		if i % SNAPSHOT == 0:
+			_snapshots.append(state.duplicate(true))
+		var diff := int(state.diff)
+		_apply(score.events[i])
+		diff_changes[i] = int(state.diff) - diff
+	cursor = score.events.size() - 1
+	seek(-1)
+	return true
+
+func _first_line() -> int:
+	for e: Dictionary in score.events:
+		if e.k == "压":
+			return int(e.x.line)
+	return 1
+
+func _set_cards(catalog: Variant) -> void:
+	cards.clear()
+	var table: Dictionary = {}
+	if catalog is Dictionary:
+		table = catalog
+	elif catalog is Array:
+		for entry: Dictionary in catalog:
+			table[entry.id] = entry
+	var placed := {}
+	for side: int in 2:
+		for item: Dictionary in sides[side].get("items", []):
+			placed["%d:%d" % [side, int(item.cell)]] = item
+	for e: Dictionary in score.events:
+		if e.k != "开场":
+			continue
+		var unit: Dictionary = placed.get(e.s, {})
+		var template: Dictionary = table.get(e.s, table.get(e.o, {}))
+		if unit.get("def") is Dictionary:
+			template = unit.def
+		var card := template.duplicate(true)
+		for key: String in ["uid","name","secs","dents","patched","lines","flavor","star"]:
+			if unit.has(key):
+				card[key] = unit[key]
+		if unit.get("belly") is Dictionary:
+			card.belly = unit.belly
+		if unit.get("inner") is Dictionary:
+			var inner: Dictionary = unit.inner.duplicate(true)
+			inner["kind"] = "套"
+			inner["name"] = table.get(inner.id, {}).get("name", inner.get("name", inner.id))
+			card.belly = inner
+		card.merge({"id":e.o, "tier":int(e.n), "cell":int(str(e.s).get_slice(":",1)),
+			"cells":int(e.x.cells), "side":int(str(e.s).get_slice(":",0))}, true)
+		card["name"] = str(card.get("name", e.o))
+		cards[e.s] = card
+
+func seek(index: int) -> void:
+	index = clampi(index, -1, score.events.size()-1)
+	if cursor == index:
+		return
+	if index < cursor or index - cursor > SNAPSHOT:
+		var page := floori(maxi(0,index) / float(SNAPSHOT))
+		state = _snapshots[page].duplicate(true)
+		cursor = page * SNAPSHOT - 1
+	while cursor < index:
+		cursor += 1
+		_apply(score.events[cursor])
+
+func _apply(e: Dictionary) -> void:
+	var x: Dictionary = e.get("x", {})
+	var n := int(e.n)
+	var obj := str(e.o)
+	var src := str(e.s)
+	state.last[e.k] = int(e.i)
+	match e.k:
+		"落", "减", "移", "变", "钉", "臂":
+			_board(e, obj, n, x)
+		"水":
+			state.water[src] = {"n":n, "since":int(x.since), "rate":int(x.rate), "cap":int(x.cap)}
+		"响":
+			state.rings[src] = n
+			if state.water.has(src):
+				state.water[src].n = 0
+				state.water[src].since = int(e.t)
+		"口":
+			if not state.mouths.has(obj):
+				state.mouths[obj] = {}
+			state.mouths[obj][x.how] = int(x.until)
+		"揭":
+			state.mouths.get(obj, {}).erase(x.was)
+		"加":
+			if not state.mods.has(obj):
+				state.mods[obj] = {}
+			var mod := str(x.get("tag",x.how))
+			state.mods[obj][mod] = int(state.mods[obj].get(mod,0)) + n
+		"攒", "吞": state.belly[obj] = int(x.get("total", int(state.belly.get(obj,0)) + n))
+		"倒": state.belly[obj] = 0
+		"姿态": state.pose = n
+		"涨":
+			state.line = int(x.line)
+			state.rise = n
+		"潮": state.shift = int(x.get("shift", 0))
+		"压":
+			state.pressure = [int(x.me), int(x.foe)]
+			state.diff = int(x.me) - int(x.foe)
+			state.line = int(x.line)
+		"崩": state.nails = n
+		"沾", "声", "离", "断", "抢": _bucket(e, n, x)
+		"完":
+			state.winner = n
+			state.why = str(x.why)
+	if e.has("d"):
+		state.diff = int(e.d)
+
+func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
+	match e.k:
+		"沾":
+			state.wet = int(e.o)
+			state.since = maxi(int(e.t)-1, count_from)
+			state.base = 0
+			state.called = 0
+		"声": state.called = n
+		"离":
+			state.wet = -1
+			state.called = 0
+			state.base = 0
+		"断", "抢":
+			state.base = int(x.left)
+			state.since = int(e.t)
+			if e.k == "断":
+				state.called = mini(state.called, floori(int(x.left) / float(call_ticks)))
+
+func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
+	match e.k:
+		"落":
+			var pin := int(x.get("nail",0))
+			_put(obj, [{"source":str(e.s), "n":n, "i":int(e.i), "t":int(e.t), "pin":pin}])
+			if state.mods.has(e.s):
+				state.mods[e.s].erase("下一块")
+		"移", "变":
+			_put(Score.destination(e), _take(obj,n))
+		"减":
+			_take(obj,n)
+		"钉":
+			var left := n
+			var layers: Array = state.piles.get(obj, [])
+			for i: int in range(layers.size()-1,-1,-1):
+				var layer: Dictionary = layers[i]
+				var take := mini(left, layer.n - layer.pin)
+				layer.pin += take
+				left -= take
+				if left <= 0:
+					break
+			state.pins[obj] = int(state.pins.get(obj,0)) + n - left
+		"臂":
+			var key := obj + "/" + str(int(x.up))
+			if n:
+				state.arms[key] = {"amount":n,"until":int(x.get("until",0))}
+			else:
+				state.arms.erase(key)
+
+func _put(obj: String, incoming: Array) -> void:
+	if not state.piles.has(obj):
+		state.piles[obj] = []
+	for layer: Dictionary in incoming:
+		state.piles[obj].append(layer)
+		state.weights[obj] = int(state.weights.get(obj,0)) + int(layer.n)
+		state.pins[obj] = int(state.pins.get(obj,0)) + int(layer.pin)
+
+func _take(obj: String, n: int) -> Array:
+	var layers: Array = state.piles.get(obj, [])
+	var moved: Array = []
+	# 先拿未钉住的，从顶层向下。敲得足够重时才动钉子。
+	for pinned: bool in [false, true]:
+		for i: int in range(layers.size()-1,-1,-1):
+			if n <= 0:
+				break
+			var layer: Dictionary = layers[i]
+			var amount := mini(n, layer.pin if pinned else layer.n - layer.pin)
+			if amount <= 0:
+				continue
+			var part := layer.duplicate()
+			part.n = amount
+			part.pin = amount if pinned else 0
+			moved.push_front(part)
+			layer.n -= amount
+			layer.pin -= part.pin
+			state.weights[obj] -= amount
+			state.pins[obj] -= part.pin
+			n -= amount
+			if layer.n <= 0:
+				layers.remove_at(i)
+	return moved
+
+func water_at(ref: String, tick: float) -> float:
+	if not state.water.has(ref):
+		return 0.0
+	var w: Dictionary = state.water[ref]
+	var cells := int(cards.get(ref,{}).get("cells",1))
+	return clampf(w.n + cells * w.rate * maxf(0.0, tick - w.since), 0.0, w.cap)
+
+func bucket_at(side: int, tick: float) -> float:
+	if int(state.wet) != side:
+		return 0.0
+	var progress := (int(state.base) + maxf(0, tick - state.since)) / call_ticks
+	return clampf(maxf(progress, state.called), 0.0, need[side])
+
+func mouth_at(ref: String) -> String:
+	var statuses: Dictionary = state.mouths.get(ref,{})
+	for key: String in ["盖", "糊", "敞"]:
+		if statuses.has(key):
+			return key
+	return ""
+
+func pressure(side: int) -> int:
+	var arms: Array = sides[side].get("arms", [1,2,3])
+	var total := 0
+	for segment: int in range(1,4):
+		var key := "%d/%d/" % [side,segment]
+		var net := 0
+		for shape: String in SHAPES:
+			net += int(state.weights.get(key+shape,0)) * (-1 if shape == "气" else 1)
+		net = maxi(0,net)
+		total += net * int(arms[segment-1])
+		total += mini(net, state.arms.get(key+"1",{}).get("amount",0))
+		total -= mini(net, state.arms.get(key+"0",{}).get("amount",0))
+	return total
+
+func arm_at(key: String) -> int:
+	var arms: Array = sides[int(key[0])].get("arms", [1,2,3])
+	return int(arms[int(key[2])-1])
+
+## 落、减只改一边。直接取日志差值，遇到顶气、临时臂就不写失真的乘式。
+func impact(e: Dictionary) -> String:
+	var side := int(e.o[0])
+	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
+	var arm := arm_at(e.o)
+	var n := int(e.n)
+	if arm * n == absi(signed):
+		return "%d×%d，压力%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
+	return "%d，压力%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

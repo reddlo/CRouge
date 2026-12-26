@@ -1,0 +1,141 @@
+{
+  "id": "jin_wan_ni_lai_dian",
+  "title": "今晚你来垫",
+  "kind": "mainline",
+  "place": "当中",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      4,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [
+      "垫子.歇过"
+    ],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "垫子侧着，没在数。它不数的时候，两头的人家谁也不敢先挂架子。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "{count}场。我想歇一场。"
+    },
+    {
+      "who": "垫子",
+      "text": "你是空的，压不坏。这句不是夸你。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站到板底下，站正",
+      "need": [],
+      "now": [
+        {
+          "flag": "垫子.歇过"
+        },
+        {
+          "flag_ever": "垫子.歇过"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "第二声慢了。还行。"
+      },
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "明早它报“今天第一场”"
+          },
+          "until": "once"
+        },
+        {
+          "after": "day+1",
+          "do": {
+            "note": "你的拱往后能另捎一件托付，不占肚子"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "你的拱今晚顶板：今晚照常压，数数的是你，每声长一点点，两边一样"
+    },
+    {
+      "text": "站到板底下，往对面歪",
+      "need": [],
+      "now": [
+        {
+          "flag": "垫子.歇过"
+        },
+        {
+          "flag_ever": "垫子.歇过"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "day+1",
+          "do": {
+            "note": "对面那家第二天搬去晒场"
+          },
+          "until": "once"
+        },
+        {
+          "after": "day+1",
+          "do": {
+            "note": "垫子也报“第一场”，再加一句：“你数了三声。第二声短。”"
+          },
+          "until": "once"
+        },
+        {
+          "after": "day+1",
+          "do": {
+            "note": "这一局往后，别人压你，每声都短一截"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": true,
+      "note": "你的拱今晚顶板，支点往对面挪一段：你这边的臂变成 2／3／4，对面变成 1／1／2（战斗开关 arms）"
+    },
+    {
+      "text": "不下去",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "好。{count}场。"
+      },
+      "later": [
+        {
+          "after": "tonight",
+          "do": {
+            "note": "往后每声都拖长一点，两边一样"
+          },
+          "until": "run_end"
+        }
+      ],
+      "help": false
+    }
+  ],
+  "seen_again": {
+    "stage": null,
+    "lines": [
+      {
+        "who": "垫子",
+        "text": "上回歇过。我是说，也可以不歇。"
+      }
+    ],
+    "keep_choices": true
+  },
+  "cooldown_runs": 3,
+  "clue": [
+    "垫子歇过一晚"
+  ]
+}

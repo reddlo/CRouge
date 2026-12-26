@@ -1,0 +1,12 @@
+[
+{"id":"kanban","name":"门槛板","tags":"沿","abil":[],"text":"铺在哪段，哪段己方的圆块就滚不出去，也滚不过垫子。"},
+{"id":"dingjiaoban","name":"钉脚板","abil":[{"on":"roll_own","do":[{"a":"nail","pile":{"side":"own","seg":"here","shape":"圆"},"share":100}]}],"text":"己方圆块一滚，这一段的圆块就钉住一截。"},
+{"id":"pingban","name":"平板","abil":[],"side":{"arms":[2,2,2]},"segs":[2],"text":"整块板垫平了：三段一样长，都算两臂。只能铺在中段。"},
+{"id":"qiyanban","name":"气眼板","abil":[{"on":"pop_opp","do":[{"a":"gas","side":"opp","seg":"here","share":100}]}],"text":"对面板底的气一破，这一段的板缝又冒一口气，顶对面这一段。"},
+{"id":"jinban","name":"泡胀板","abil":[{"on":"rise","do":[{"a":"push","pile":{"side":"own","seg":"here"},"dir":"out","price":"push","share":100}]}],"text":"水面每涨一截，这一段己方最重那堆往外挪一截。"},
+{"id":"poban","name":"坡板","abil":[{"on":"tick2","if":"high","do":[{"a":"push","pile":{"side":"opp","seg":"here"},"dir":"in","share":100}]}],"text":"己方高着时，每两秒，这一段对面最重那堆往里溜一截。"},
+{"id":"fanban","name":"翻板","abil":[{"on":"flat","do":[{"a":"turn","pile":{"side":"own","seg":"here","shape":"方"},"to":"圆","share":100}]}],"text":"板子一放平，这一段己方的方块翻成圆的。"},
+{"id":"lanwangban","name":"拦网板","abil":[{"on":"cross_in","do":[{"a":"nail","pile":{"side":"own","seg":"near","shape":"圆"},"share":100}]}],"segs":[1],"text":"有圆块滚过垫子归了你，近段的圆块钉住一截。只能铺在近段。"},
+{"id":"zhenban","name":"震板","abil":[{"on":"call_opp","do":[{"a":"knock","pile":{"side":"opp","seg":"here"},"share":100}]}],"text":"垫子给对面每数一声，这一段对面那堆被震掉一截。"},
+{"id":"jianban","name":"溅板","abil":[{"on":"sink_own","do":[{"a":"gas","side":"opp","seg":"here","share":100}]}],"text":"己方有块掉进水里，溅起的水花顶对面这一段一口气。"}
+]
