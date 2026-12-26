@@ -4,15 +4,15 @@
   "witness": 0
  },
  "dangban": {
-  "hits": 62,
+  "hits": 63,
   "witness": 2
  },
  "fanban": {
-  "hits": 165,
+  "hits": 166,
   "witness": 0
  },
  "gangban": {
-  "hits": 138,
+  "hits": 136,
   "witness": 0
  },
  "hupiban": {
@@ -36,7 +36,7 @@
   "witness": 0
  },
  "shuaban": {
-  "hits": 168,
+  "hits": 167,
   "witness": 0
  },
  "tuban": {
