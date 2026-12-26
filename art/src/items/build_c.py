@@ -16,8 +16,9 @@ import pack
 import sheets
 import verify
 import tao
+import shao
 
-ART = tao.ART
+ART = tao.ART + shao.ART
 TABLES = ("tao", "shao", "zan", "bridge-items3")
 
 
