@@ -62,3 +62,8 @@ py -3 -X utf8 tools/sim/sim.py report --days 3,5,8       只把存下的结果�
 | `analyze.py` | 把结果算成数，和警戒线比 |
 | `report.py` | 写中文报告 |
 | `sim.py` | 入口 |
+| `tune.py` | 按边际、强阵容、族占格拧 `data/tune.json`（`--only` 只拧几件） |
+| `nested.py` | 肚里真的套一件小件再量边际（卡壳、夹层壶这类） |
+| `ills.py` / `tune_solo.py` | 只摆一件打当天预制住户；第 3、4 晚超两成的压系数 |
+| `smart.py` | 起 Godot 用骨架线的自动玩家（会摆的 BotSmart、随手的 BotBrain）打整局、逐套量住户 |
+| `soften.py` / `retier.py` | 第 1、2 晚放软；第 3–8 晚按会摆的玩家重分住户档次（pts_pct） |
