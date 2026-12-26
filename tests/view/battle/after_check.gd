@@ -54,12 +54,19 @@ func _run() -> void:
 	quit()
 
 func _grouped(view: View) -> void:
-	var b := Fixtures.battle("day1-0")
+	# 固定首轮 day1-0 26.2 秒「粘→滚」的压差和顺序，避免重出样本后行号失效。
+	var b := Fixtures.extra()
+	b.log.resize(2)
+	Fixtures._add(b.log,10,"落","0:8","0/1/方",45,{},45)
+	Fixtures._add(b.log,24,"落","1:3","1/2/圆",31,{},-17)
+	Fixtures._add(b.log,262,"粘","板","1/1/圆",93,{},-17)
+	Fixtures._add(b.log,262,"移","板","1/2/圆",31,{"how":"滚","to":"1/1/圆"},14)
+	Fixtures._add(b.log,271,"完","板","",0,{"why":"雨停"})
 	var group := {"t":262,"who":"板","k":"粘","from":-17,"to":14}
 	b.result.turns = [group]
 	assert(view.setup(b.me,b.foe,b.log,Fixtures.items(),b.result,b.opts))
 	var turn: Dictionary = view.analysis.turns.front()
-	assert(turn.i == 200 and "圆块滚到近段" in turn.word,"同组要指向改动压力的动作，实际是 "+str(turn))
+	assert(turn.i == 5 and "圆块滚到近段" in turn.word,"同组要指向改动压力的动作，实际是 "+str(turn))
 	group.who = "旧名称"
 	group.ref = "板"
 	assert(view.analysis.Moments.choose(view.analysis.game,[group]) == [turn])
