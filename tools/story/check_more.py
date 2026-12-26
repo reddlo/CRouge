@@ -229,6 +229,8 @@ def run_all(story, verbs, rep, load):
     check_teach_handover(story, rep, load)
     import check_foes
     check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
+    import check_names
+    check_names.run(os.path.dirname(os.path.dirname(story)), rep, load)
 
 
 # ---------- 写死的物品 ----------
@@ -325,10 +327,15 @@ def check_stalls(story, rep, load):
     for who, v in d.get("people", {}).items():
         if who not in RESIDENTS:
             rep.errs.append(f"stalls: 不认得的人 {who}")
-        for kind in ("map", "open"):
+        if "map" in v:
+            rep.errs.append(f"stalls.{who}.map: 路口卡片上的店铺说明由骨架给，这里不写（统筹 12-27）")
+        for kind in ("open",):
             arr = v.get(kind, [])
             if len(arr) < 3:
-                rep.errs.append(f"stalls.{who}.{kind}: 至少三句")
+                rep.errs.append(f"stalls.{who}.open: 至少三句")
+            for it in arr:
+                if re.search(r"[一两三四五六七八九十贵便宜多]块(?!儿)|一口一块", it.get("text", "")):
+                    rep.errs.append(f"stalls.{who}.open: 钱写「金币」，不写「块」：{it.get('text')}")
             for i, it in enumerate(arr):
                 where = f"stalls.{who}.{kind}[{i}]"
                 text = it.get("text", "")
@@ -474,13 +481,15 @@ def check_teach_handover(story, rep, load):
     p = os.path.join(story, "teach.json")
     for k, v in ((load(p, rep) or {}).get("topics", {}) if os.path.exists(p) else {}).items():
         w = f"teach.{k}"
-        if v.get("who") not in SPEAKERS:
-            rep.errs.append(f"{w}: 说话的人不认得：{v.get('who')}")
-        lim = LIMITS["line_yidui"] if v.get("who") == "一堆" else LIMITS["line"]
+        if "who" in v:
+            rep.errs.append(f"{w}: 清早教学规则直说，前面不写谁说的（统筹 12-27）")
+        lim = LIMITS["line"]
         if len(gate.render(v.get("text", ""))) > lim:
             rep.errs.append(f"{w}: 超过 {lim} 字")
+        if "——" in v.get("text", "") or "您" in v.get("text", ""):
+            rep.errs.append(f"{w}: 不用角色腔调：{v.get('text')}")
         for key in ("text", "try"):
-            gate.check_text(v.get(key, ""), v.get("who") if key == "text" else None, f"{w}.{key}", rep.errs, rep.warns)
+            gate.check_text(v.get(key, ""), None, f"{w}.{key}", rep.errs, rep.warns)
         if not v.get("pic") or not v.get("try"):
             rep.errs.append(f"{w}: 要有小图说明 pic 和马上能试的 try")
     p = os.path.join(story, "handover.json")

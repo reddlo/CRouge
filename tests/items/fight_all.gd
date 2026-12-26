@@ -11,7 +11,9 @@ const F := preload("res://tests/items/fight_cards.gd")
 const GAMES := 60
 const CELLS := 9
 ## 随机阵容碰不上、人工看过确实会发生的行：编号 → 行号（从 1 数）
-const KNOWN := {}
+## 随机阵容碰不上、另外核过的行：砂锅 3 级解封那行（fight_cards 里摆了瓶塞专门打过）；
+## 备荒瓮「装水装到一半断了」、箍桶 4 级「相邻物品里面那件」要特定局面，这两件这次没改那几行。
+const KNOWN := {"shaguo": [2], "beihuangweng": [2, 3], "gutong": [3]}
 
 
 func _initialize() -> void:
@@ -78,6 +80,8 @@ static func _lineup(rng: RandomNumberGenerator, pool: Array, db: Dictionary, her
 		if id == hero:
 			hero_cell = cell
 		var it := {"id": id, "tier": t, "cell": cell}
+		if id == hero and c > 1 and JSON.stringify(db[id]).contains("\"shake\""):
+			it["inner"] = {"id": "gundan", "tier": 0}     # 要抖肚里那件的，里面放一个木蛋
 		if rng.randi() % 4 == 0:
 			cell += c + 1                       # 偶尔空一格，好让「没有物品时」这类有机会
 		else:

@@ -76,7 +76,7 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 		return paid
 	var err := RunSys.strip_flaw(s, int(a.get("uid", 0)), to)
 	if err == "":
-		s["notes"].append("缺陷转给了%s" % to)
+		s["notes"].append("缺陷转给了%s" % RunWords.who_show(to))
 	return err
 
 

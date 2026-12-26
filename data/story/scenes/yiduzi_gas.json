@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "一肚子凑到你架子跟前，盯着那件带气泡的物品，越凑越鼓。",
+  "stage": "气球凑到你架子跟前，盯着那件带气泡的物品，越凑越鼓。",
   "bind": {
     "gas": {
       "pick": "choose",
@@ -119,7 +119,7 @@
     }
   ],
   "seen_again": {
-    "stage": "一肚子又盯上你那件带气泡的物品了。",
+    "stage": "气球又盯上你那件带气泡的物品了。",
     "lines": [],
     "keep_choices": true
   },

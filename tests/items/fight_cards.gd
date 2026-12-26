@@ -43,6 +43,9 @@ const CASES := [
 		"also": [[[["chouti", 0], ["@", 0]], FOE_PLAIN], [[["@", 0]], FOE_PLAIN]]},
 	{"id": "migang", "tier": 2, "me": [["chouti", 1], ["@", 0], ["tangxitan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW],
 		"also": [[[["@", 0]], FOE_PLAIN], [[["@", 0]], FOE_SLOW], [[["@", 0]], FOE_GOO]]},
+	# 砂锅 3 级：被对方封住、解封时抖里面那件；对面正对着放瓶塞
+	{"id": "shaguo", "tier": 2, "inner": "gundan", "me": [["lengbandeng", 1], ["@", 0]],
+		"foe": [[["gundan", 0], ["gundan", 0], ["pingsai", 0]]], "also": [[[["@", 0]], [["pingsai", 0]]], [[["@", 0]], [["pingsai", 1], ["gundan", 0]]]]},
 	{"id": "qiuqian", "tier": 2, "me": [["lengbandeng", 1], ["@", 0], ["gundan", 1]], "foe": [FOE_PLAIN, FOE_LIGHT, FOE_SLOW]},
 ]
 

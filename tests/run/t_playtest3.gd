@@ -161,7 +161,7 @@ func p_story_round3() -> void:
 	RunFlow.start_day(s)
 	var m: Dictionary = s["morning"]
 	var teach: Dictionary = RunData.cached_json("res://data/story/teach.json", {})["topics"]
-	ok(str(m["items"][0]["line"]) == str(teach["merge"]["text"]) and str(m["items"][0]["pic"]) == str(teach["merge"]["pic"]) and str(m["items"][0]["who"]) == str(teach["merge"]["who"]), "剧情 清早一屏用 teach.json 的字")
+	ok(str(m["items"][0]["line"]) == str(teach["merge"]["text"]) and str(m["items"][0]["pic"]) == str(teach["merge"]["pic"]) and str(m["items"][0]["who"]) == str(teach["merge"].get("who", "")), "剧情 清早一屏用 teach.json 的字")
 	# 托付交到以后排上 later：门槛那句第二天清早出
 	var s2 := RunFlow.new_run(42, "plain", 0, {"runs": 2})
 	s2["day"] = 3
@@ -174,7 +174,7 @@ func p_story_round3() -> void:
 			s2["now"] = {"after": []}
 			RunVerbs.deliver(s2, int(h["uid"]), "menkan")
 			break
-	ok(placed and s2["later"].any(func(e): return str(e.get("after", "")) == "next_morning" and str(e.get("say", {}).get("text", "")).contains("晒两天的杆子")), "剧情 托付交到以后排上第二天清早那句")
+	ok(placed and s2["later"].any(func(e): return str(e.get("after", "")) == "next_morning" and str(e.get("say", {}).get("text", "")).contains("晾衣杆的杆子")), "剧情 托付交到以后排上第二天清早那句")
 	# 招呼 when.open
 	var s3 := RunFlow.new_run(43, "plain", 0, {})
 	s3["day"] = 2

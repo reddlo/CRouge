@@ -28,4 +28,4 @@ static func enter(s: Dictionary) -> void:
 		goods.append({"id": g["id"], "tier": int(g["tier"]), "sold": false, "price": RunStalls.price(s, keeper, str(g["id"]), int(g["tier"]))})
 	s["phase"] = "shop"
 	s["now"] = {"kind": "shop", "keeper": keeper, "peddler": true, "rerolls": 0, "free_rerolls": 0, "goods": goods, "after": [],
-		"line": "%s背着货路过，就三件，不换。" % keeper}
+		"line": "%s背着货路过，就三件，不换。" % RunWords.who_show(keeper)}

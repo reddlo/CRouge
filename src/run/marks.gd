@@ -185,6 +185,7 @@ static func _person(x: Dictionary) -> String:
 	var who := str(x.get("who", ""))
 	if who == "" or who.begins_with("$"):
 		return ""
+	who = RunWords.who_show(who)
 	match str(x.get("key", "")):
 		"closed":
 			var days := int(x.get("days", 1))
@@ -206,6 +207,7 @@ static func _stall(x: Dictionary) -> String:
 	var span := ("，接下来 %d 天" % days) if days > 0 else "，这一局"
 	if who == "" or who.begins_with("$"):
 		return ""
+	who = RunWords.who_show(who)
 	if mod == "price":
 		return "%s的店%s每件%s %d 金币" % [who, span.trim_prefix("，"), "便宜" if v < 0 else "贵", absi(v)] if v != 0 else ""
 	if not STALL_CN.has(mod):

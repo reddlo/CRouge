@@ -353,7 +353,7 @@ class Battle(PlankOps, WaterOps):
             self.do_full_of(u, u.inner, self.inner_power(u))
             self.borrowed = False
         if not did:
-            self.miss(u, "没成")
+            self.miss(u, "没有能做的事")
         self._retire(u)
         self.expand({u}, 1)
 
@@ -389,7 +389,7 @@ class Battle(PlankOps, WaterOps):
             if ab.on != "full":
                 continue
             if copied and any(a["a"] == "copy" for a in ab.acts):
-                self.miss(u, "照做不了")
+                self.miss(u, "不能复制复制效果")
                 continue
             did |= self.do_ability(u, ab, None, pct)
         return did
@@ -468,9 +468,9 @@ class Battle(PlankOps, WaterOps):
             if not self._can_do(u, ab, ev):
                 continue
             again = took.get(u) is ev
-            stop = ("盖着" if u.lid_until else "") if again else self._stopped(u, ev, lv, done)
+            stop = ("被封住了" if u.lid_until else "") if again else self._stopped(u, ev, lv, done)
             if stop:
-                kind = "没成" if stop == "盖着" else "到头"
+                kind = "没成" if stop == "被封住了" else "到头"
                 self.log.add(self.t, kind, u.ref, ev.id, ch=self.chain, lv=lv, why=stop)
                 continue
             if not self._my_turn(u, ab):
@@ -490,7 +490,7 @@ class Battle(PlankOps, WaterOps):
     def _stopped(self, u, ev, lv, done):
         """本来该响应，却被哪条上限拦住了。空串表示没拦。"""
         if u.lid_until:
-            return "盖着"
+            return "被封住了"
         if lv > self.rules.chain_max:
             return "三层"
         if ev.kind == "start":                 # 开场不查同链：一件可以有几条开场口
@@ -521,7 +521,7 @@ class Battle(PlankOps, WaterOps):
     def cut(self, side, ticks, u):
         """断声：把那一边正在数的往回拨。没在数就扑空。"""
         if self.touching != side or self.streak <= 0:
-            return self.miss(u, "没在数")
+            return self.miss(u, "那边没在装水")
         self.streak = max(0, self.streak - ticks)
         self.called = min(self.called, self.streak // self.side_ticks[side])
         self.note("断", u, str(side), ticks, left=self.streak)
@@ -532,11 +532,11 @@ class Battle(PlankOps, WaterOps):
     def rush(self, side, ticks, u):
         """抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。"""
         if self.touching != side or self.streak <= 0:
-            return self.miss(u, "没在数")
+            return self.miss(u, "那边没在装水")
         room = self.need[side] * self.side_ticks[side] - 1 - self.streak
         n = min(ticks, self.RUSH_MAX - self.rushed[side], room)
         if n <= 0:
-            return self.miss(u, "抢到头")
+            return self.miss(u, "多装已到上限")
         self.rushed[side] += n
         self.streak += n
         self.note("抢", u, str(side), n, left=self.streak)
