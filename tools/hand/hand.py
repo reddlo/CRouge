@@ -135,7 +135,10 @@ def start(name: str, seed: str) -> int:
         end = time.monotonic() + 90
         while not alive(name):
             if time.monotonic() > end:
-                log_error(name, "九十秒没开起来，见 game.log")
+                pid = state(name).get("pid")
+                if pid:
+                    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+                log_error(name, "九十秒没开起来，见 game.log；已关掉进程")
                 print("游戏没开起来，请告诉主持人。")
                 return 1
             time.sleep(0.5)
@@ -175,7 +178,7 @@ def command(name: str, cmd: dict) -> int:
         return 1
     if r.get("strip"):
         print("每秒一帧：" + strip_image(name, r["strip"]))
-    print("截图：" + r["shot"])
+    print("截图：" + str(Path(r["shot"])))
     print(f"过了 {r['seconds']} 秒")
     return 0
 

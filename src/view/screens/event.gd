@@ -84,6 +84,7 @@ func paint() -> void:
 		slab(Rect2(580,599,254,67),PLUM,-4)
 		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
 	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
+	quest_tab(Rect2(275,33,210,73))
 	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
 	var txt: String = utterance(line)
 	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()

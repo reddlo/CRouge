@@ -95,7 +95,8 @@ func header() -> void:
 		life(Vector2(828+60*i,19),i < lost)
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
-	var r := Rect2(1063,9,673,76)
+	var r := Rect2(1063,9,673 if quests.is_empty() else 452,76)
+	quest_tab(Rect2(1535,12,203,69))
 	slab(r,PAPER,-3)
 	words(r.grow(-4),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1)
 	target("tonight",r)
@@ -226,7 +227,7 @@ func preview(foe: Dictionary) -> void:
 	if cards.is_empty():
 		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
 	else:
-		row(Live.row(cards,foe.get("live",[])),Rect2(322,423,1276,242))
+		row(Live.row(cards,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(322,423,1276,242))
 	button("back",Rect2(774,718,371,92),"回去",{},true)
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
@@ -283,7 +284,7 @@ func chosen_dents(a: Dictionary, b: Dictionary) -> Array:
 func hover_changes(z: Dictionary) -> void:
 	if peek != null:
 		peek.hide()
-	if overlay != "" or not changes.query.is_valid() or z.is_empty():
+	if overlay != "" or not changes.query.is_valid() or z.is_empty() or common.slot >= 0:
 		return
 	var card: Dictionary = held.get("card",z.card)
 	var action: Dictionary = hover_action(z,card)
@@ -333,7 +334,17 @@ func compare_panel() -> void:
 		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
 		for i: int in dents.size():
 			var d: Dictionary = dents[i]
-			button("dent%d" % i,Rect2(119+282*i,713,267,72),("留 " if marks.has(d.id) else "")+d.name,{"dent":d.id},false,"",26)
+			var x: float = 119+282*i
+			var r := Rect2(x,713,267,72)
+			var id: String = "dent%d" % i
+			slab(r,GREEN if marks.has(d.id) else INK,-3)
+			mark("dents",d.id,Rect2(x+12,724,48,48),true)
+			words(Rect2(x+68,713,190,72),("留 " if marks.has(d.id) else "")+d.name,26,PAPER,true,1)
+			target(id,r,{"dent":d.id})
+	elif merging and host.get("star") is Dictionary:
+		var star: Dictionary = host.star
+		var label_text: String = "★  %s档起   %s" % [TIERS[int(star.tier)],star.text]
+		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
 	elif not answer.get("drops",[]).is_empty():
 		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)
 	if why != "":

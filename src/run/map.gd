@@ -13,6 +13,11 @@ static func roll_options(state: Dictionary) -> Array:
 	var weights: Array = [int(w[KIND_SHOP]), int(w[KIND_EVENT]), int(w[KIND_WILD])]
 	for k in 2:
 		kinds.append(keys[RunRng.weighted(state, "map", weights)])
+	# 每步至少一处不是摊子；钱连最便宜的货都买不起时至多一个摊子（12 第 8 条）
+	var broke := int(state["money"]) < int(RunEconomy.e("price_base")[0])
+	for k in [1, 2]:
+		if kinds[k] == KIND_SHOP and (broke or (k == 2 and kinds[1] == KIND_SHOP)):
+			kinds[k] = KIND_EVENT if RunRng.chance(state, "map", 50) else KIND_WILD
 	if (_mainline_due(state) or _teach_quest_due(state) or not _due_today(state).is_empty()) and not kinds.has(KIND_EVENT):
 		kinds[1] = KIND_EVENT
 	var wild_seen := bool(state.get("day_wild", false))

@@ -258,7 +258,8 @@ static func _end(s: Dictionary) -> Dictionary:
 	for r in s["history"]:
 		if int(r["winner"]) == 0:
 			won += 1
-	return {"kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
+	var order := ["先住下", "动了一下", "本户", "今晚我来", "平"]
+	return {"ending_no": order.find(kind) + 1, "ending_total": order.size(), "handles": _handle_progress(s), "kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
 		"done": bool(now["done"]), "stats": {"nights_won": won, "nights_lost": s["history"].size() - won,
 		"money_spent": int(s.get("spent_total", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}
 
@@ -276,4 +277,13 @@ static func quests(s: Dictionary) -> Array:
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
 			"want": to, "gain": "%d 块，留一道「%s」" % [3 + 2 * int(q.get("days", 2)), dent["name"]],
 			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
+	return out
+
+
+## 弯法还差什么（12 第 10 条）：每种的解锁那句话，解了的写已解。
+static func _handle_progress(s: Dictionary) -> Array:
+	var out: Array = []
+	for h in RunSys.handles():
+		var done: bool = s.get("unlocked", []).has(str(h["id"])) or str(h.get("unlock", "")) == ""
+		out.append({"id": h["id"], "name": h["name"], "done": done, "need": "" if done else str(h.get("unlock", ""))})
 	return out

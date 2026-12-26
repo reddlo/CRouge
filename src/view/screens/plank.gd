@@ -212,11 +212,26 @@ func instruction() -> void:
 		elif aiming > 0 and here(aiming).size() >= int(body.get("per_seg",2)):
 			var mats: Array[Dictionary] = here(aiming)
 			tip = "要顶掉「%s」或「%s」，点这段挑一块。" % [mats[0].name,mats[1].name]
+		elif aiming > 0 and changes.query.is_valid():
+			tip = lay_note(command(aiming),tip)
 		if message != "":
 			tip = message
 		button("put_back",Rect2(1563,661,301,71),"放下")
 	slab(Rect2(56,659,1467,75),INK,-3)
 	words(Rect2(79,660,1416,71),tip,27,PAPER,false,0,2)
+
+func lay_note(action: Dictionary, fallback: String) -> String:
+	var result: Dictionary = changes.request(action)
+	if not result.get("ok",true):
+		return str(result.error)
+	var title: String = "「%s」铺到%s" % [offers[selected].name,segment(int(action.seg))]
+	for delta: Dictionary in result.get("cards",[]):
+		if not delta.get("plank",false) or delta.id != offers[selected].id or delta.get("after") == null:
+			continue
+		var lines: Array = delta.after.get("lines",[])
+		if not lines.is_empty():
+			return title+"　"+Live.Detail.effect(lines[0])
+	return title if not result.is_empty() else fallback
 
 func paint_overlay() -> void:
 	if overlay != "replace":

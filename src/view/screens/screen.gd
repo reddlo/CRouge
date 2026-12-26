@@ -29,6 +29,8 @@ var turn: float = 0
 var keyboard: bool = false
 var _notice: float = 0
 var guide: Dictionary = {}
+var quests: Array = []
+var quest_index: int
 var plate := preload("res://src/view/screens/guide_plate.gd").new()
 var front := preload("res://src/view/screens/front_plate.gd").new()
 var _first: bool = true
@@ -95,6 +97,8 @@ func show_view(data: Dictionary) -> void:
 	body = data.get("body",{})
 	top = data.get("top",{})
 	allowed = data.get("can",[])
+	quests = data.get("quests",[])
+	quest_index = 0
 	var hint: Variant = data.get("guide",body.get("guide"))
 	guide = hint if hint is Dictionary else {}
 	if str(guide.get("text","")).length() > 12:
@@ -203,7 +207,7 @@ func guided_zone() -> String:
 				if zone(id).get("why","") == "":
 					return id
 		"quests":
-			return "next"
+			return "next" if zone("quests").is_empty() else "quests"
 		"segs":
 			return "seg2"
 		"parts.lining":
@@ -232,7 +236,7 @@ func draw_guide() -> void:
 	var r: Rect2 = z.get("rect",Rect2(558,776,36,28))
 	if id.begins_with("path"):
 		r = Rect2(r.position.x,449,r.size.x,43)
-	elif guide.get("point","") == "quests":
+	elif guide.get("point","") == "quests" and id != "quests":
 		r = Rect2(994,571,590,32)
 	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
@@ -250,8 +254,42 @@ func transparent_page() -> bool:
 func paint() -> void:
 	pass
 
+func quest_tab(r: Rect2) -> void:
+	if not quests.is_empty():
+		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
+
 func paint_overlay() -> void:
-	pass
+	if overlay != "quests":
+		return
+	var q: Dictionary = quests[quest_index]
+	var left: int = int(q.get("nights_left",-1))
+	var sender: String = str(q.get("from",""))
+	var dest: String = str(q.get("want",""))
+	var due: String = "不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left)
+	slab(Rect2(144,96,1637,884),PAPER,-12)
+	slab(Rect2(145,97,1634,144),PLUM,-8)
+	var title: String = str(q.get("name","这件托付"))
+	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
+		if int(c.uid) == int(q.uid):
+			title = c.name+"的肚里  ·  "+title
+			break
+	words(Rect2(212,100,1150,124),title,53,PAPER,true)
+	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
+	person(sender,Rect2(193,291,375,315))
+	person(dest,Rect2(169,541,374,276))
+	var rows: Array[String] = [sender+"  托给  "+dest,due,str(q.get("text","")),str(q.get("gain",""))]
+	var keys: Array[String] = ["捎给谁","期限","在肚里","交了留"]
+	for i: int in 4:
+		var y: float = 262+i*134
+		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
+		words(Rect2(552,y+18,184,83),keys[i],32,PAPER,true,1)
+		words(Rect2(766,y,935,124),rows[i],34,PLUM if i == 1 else INK,false,0,3)
+		if i < 3:
+			beam(Rect2(751,y+125,965,6),-2,PLUM)
+	if quests.size() > 1:
+		button("quest_prev",Rect2(333,830,333,98),"前一件")
+		button("quest_next",Rect2(1254,830,333,98),"后一件")
+	button("back",Rect2(757,823,409,110),"记住了",{},true)
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -329,7 +367,11 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if not z.action.is_empty():
+	if z.id == "quests":
+		open_panel("quests")
+	elif z.id in ["quest_prev","quest_next"]:
+		quest_index = posmod(quest_index+(-1 if z.id == "quest_prev" else 1),quests.size())
+	elif not z.action.is_empty():
 		send(z.action)
 	elif z.id == "back":
 		back()
@@ -371,6 +413,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func point_at(pos: Vector2) -> void:
+	if keyboard:
+		common.close_slot()
 	pointer = pos
 	keyboard = false
 	if not pressed.is_empty() and pressed.lift and pointer.distance_to(origin) >= 9 and not dragged:
@@ -419,6 +463,12 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
+	if code in [KEY_I,KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
+		if common.read_slot(-1 if code == KEY_BRACKETLEFT else 1):
+			queue_redraw()
+			return true
+		return false
+	common.close_slot()
 	match code:
 		KEY_ESCAPE:
 			back()

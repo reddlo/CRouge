@@ -19,6 +19,7 @@ func run() -> void:
 		await services()
 		await previews()
 		await hover_comparisons()
+		await exchanges()
 		await menus()
 		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
 	await drags()
@@ -186,6 +187,27 @@ func hover_comparisons() -> void:
 			await frame()
 			check(screen.get("changes").results.size() == count,id+" 重绘多查了动作")
 		finish("悬停 "+id,original,{})
+
+func exchanges() -> void:
+	await route("bond",["bond","acquaint"],{"do":"acquaint","i":0})
+	await route("bond",["bond","pair_next","acquaint"],{"do":"acquaint","i":1})
+	await route("bond",["bond","back","next"],{"do":"next"})
+	await route("dent-pick",["pick1"],{"do":"pick","i":1})
+	await route("dent-pick",["pick3"],{"do":"pick","i":3})
+	await route("quest-more",["quests","quest_next","quest_prev","back","path0"],{"do":"go","i":0})
+	await route("flaw",["service","unflaw","accept"],{"do":"unflaw","uid":12})
+	if not mouse:
+		var original: Dictionary = await load_sample("diff-good")
+		focus("good0")
+		await frame()
+		for i: int in 5:
+			screen.key(KEY_I)
+			await frame()
+			check(screen.common.slot == i and not screen.get("peek").visible,"键盘无法读第 %d 格" % i)
+		screen.key(KEY_BRACKETRIGHT)
+		await frame()
+		check(screen.common.slot == -1 and screen.get("peek").visible,"收起五格后预览没有回来")
+		finish("键盘读五格",original,{})
 
 func services() -> void:
 	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})

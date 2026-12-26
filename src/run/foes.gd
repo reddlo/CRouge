@@ -118,11 +118,35 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", ""))}
 
 
+## 跳过缺件的那套是防崩，但必须报错（tests/run 的 t_foes_complete 把全部阵容逐套查一遍）。
 static func _items_known(items: Array) -> bool:
 	for u in items:
 		if not RunData.items().has(str(u.get("id", ""))):
+			push_error("住户阵容里有物品表没有的：%s" % u.get("id", ""))
 			return false
 	return not items.is_empty()
+
+
+## 全部预制阵容逐套查：缺件的「哪套哪件」。
+static func missing_items() -> Array:
+	var out: Array = []
+	for d in range(1, 9):
+		var path := "res://data/foes/d%d.json" % d
+		if FileAccess.file_exists(path):
+			for x in RunData.read_json(path, []):
+				for u in x.get("items", []):
+					if not RunData.items().has(str(u.get("id", ""))):
+						out.append("%s：%s" % [x.get("id", "d%d" % d), u.get("id", "")])
+	if FileAccess.file_exists("res://data/foes/wild.json"):
+		for w in RunData.read_json("res://data/foes/wild.json", []):
+			for day in w.get("by_day", {}):
+				for u in w["by_day"][day]:
+					if not RunData.items().has(str(u.get("id", ""))):
+						out.append("野物 %s 第 %s 天：%s" % [w.get("id", ""), day, u.get("id", "")])
+			for u in w.get("loot", []):
+				if not RunData.items().has(str(u.get("id", ""))):
+					out.append("野物 %s 战利品：%s" % [w.get("id", ""), u.get("id", "")])
+	return out
 
 
 static func _past_for(state: Dictionary) -> Dictionary:
@@ -144,9 +168,27 @@ static func _past_for(state: Dictionary) -> Dictionary:
 
 
 ## 野物强弱的旋钮：wild_tier_plus 给每件加几档（封顶沉），量过以后调（12 第一节：野物对会摆的玩家赢 15% 到 25%）。
-static func _wild_scale(items: Array) -> Array:
-	var plus := int(RunEconomy.e("wild_tier_plus", 0))
-	return items.map(func(u): return {"id": u["id"], "tier": mini(3, int(u.get("tier", 0)) + plus)})
+## 头两天保持好打；第三天起每件加两档，并把同一套按原样轮着补到比当晚少一格（量过：会摆的玩家下野物赢两成上下）。
+static func _wild_scale(items: Array, day: int) -> Array:
+	var arr: Array = RunEconomy.e("wild_tier_plus", [0])
+	var plus := int(arr[clampi(day - 1, 0, arr.size() - 1)])
+	var out: Array = items.map(func(u): return {"id": u["id"], "tier": mini(3, int(u.get("tier", 0)) + plus)})
+	if day < int(RunEconomy.e("wild_fill_from", 99)) or out.is_empty():
+		return out
+	var target := int(RunData.rules()["cells_by_day"][day - 1]) - int(RunEconomy.e("wild_cells_minus"))
+	var cells := 0
+	for u in out:
+		cells += int(RunData.item(str(u["id"]))["cells"])
+	var base := out.duplicate()
+	var k := 0
+	while cells < target and k < 30:
+		var u2: Dictionary = base[k % base.size()]
+		var c := int(RunData.item(str(u2["id"]))["cells"])
+		if cells + c <= target:
+			out.append(u2.duplicate())
+			cells += c
+		k += 1
+	return out
 
 
 ## 预制对手这一天摆几格：前几天不摆满，跟玩家买得起的格数走（理由见 05 文档）。
@@ -173,7 +215,7 @@ static func pick_wild(state: Dictionary) -> Dictionary:
 static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	if w.get("by_day", {}).has(str(day)):
-		return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)])),
+		return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)], day)),
 			"line": str(w.get("line", "")), "trick": str(w.get("trick", ""))}
 	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
 	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))

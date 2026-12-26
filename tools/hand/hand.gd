@@ -18,6 +18,7 @@ var out_dir: String = ""
 var counter: int = 0
 var last_cmd_ms: int = 0
 var busy: bool = false
+var stopping: bool = false
 
 
 func _ready() -> void:
@@ -29,14 +30,29 @@ func _ready() -> void:
 	out_dir = str(args.get("hand-out", OS.get_user_data_dir().path_join("hand")))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	counter = DirAccess.get_files_at(out_dir).size()
-	var err := server.listen(int(args["hand-port"]), "127.0.0.1")
+	busy = true
+	_boot.call_deferred(int(args["hand-port"]))
+
+
+## 先让游戏自己开起来、第一张画面稳下来，再冻住、开端口。
+func _boot(port: int) -> void:
+	var guard := 0
+	while guard < 600:
+		await get_tree().process_frame
+		guard += 1
+		var m := _main()
+		if m != null and "boot_ms" in m and int(m.get("boot_ms")) > 0 and not (m.get("shown") as Dictionary).is_empty():
+			break
+	await _settle()
+	var err := server.listen(port, "127.0.0.1")
 	if err != OK:
-		push_error("手：端口 %s 开不了（%d）" % [args["hand-port"], err])
+		push_error("手：端口 %d 开不了（%d）" % [port, err])
 		get_tree().quit(3)
 		return
 	last_cmd_ms = Time.get_ticks_msec()
 	_freeze(true)
-	print("HAND_READY %s" % args["hand-port"])
+	busy = false
+	print("HAND_READY %d" % port)
 
 
 func _args() -> Dictionary:
@@ -64,19 +80,29 @@ func _serve(peer: StreamPeerTCP) -> void:
 	var deadline := Time.get_ticks_msec() + 3000
 	while not line.ends_with("\n") and Time.get_ticks_msec() < deadline:
 		peer.poll()
+		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+			break
 		var n := peer.get_available_bytes()
 		if n > 0:
 			line += peer.get_utf8_string(n)
 		else:
 			await get_tree().process_frame
+	if line.strip_edges() == "":
+		busy = false
+		return  # 只是来看看端口在不在
 	var cmd: Variant = JSON.parse_string(line.strip_edges())
 	var reply: Dictionary = {"error": "命令看不懂"}
 	if cmd is Dictionary:
 		last_cmd_ms = Time.get_ticks_msec()
 		reply = await _run(cmd)
 	peer.put_data((JSON.stringify(reply) + "\n").to_utf8_buffer())
+	for i: int in 3:
+		peer.poll()
+		await get_tree().process_frame
 	peer.disconnect_from_host()
 	busy = false
+	if stopping:
+		_quit_saved()
 
 
 func _run(c: Dictionary) -> Dictionary:
@@ -103,7 +129,7 @@ func _run(c: Dictionary) -> Dictionary:
 			frames = r.frames
 			strip = r.strip
 		"stop":
-			_quit_saved.call_deferred()
+			stopping = true
 		_:
 			return {"error": "没有这条命令"}
 	var shot := await _shot()

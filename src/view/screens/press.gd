@@ -19,6 +19,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 
 static var _images: Dictionary = {}
+static var _marks: Dictionary = {}
 static var _feet: Dictionary = {}
 static var _residents: Dictionary = {}
 static var _body: Font
@@ -120,6 +121,44 @@ static func image_at(path: String) -> Texture2D:
 	if not _images.has(path):
 		_images[path] = Art.texture(path)
 	return _images[path]
+
+static func mark_info(group: String, label: Variant) -> Dictionary:
+	if label == null or str(label).is_empty():
+		return {}
+	var dir: String = "res://assets/art/marks/"+group+"/"
+	if not _marks.has(group):
+		var file: String = dir+"meta.json"
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not data is Dictionary or not data.get("names") is Dictionary or not data.get("items") is Dictionary:
+			push_error(file+" 缺少 names 或 items")
+			return {}
+		for k: String in data.items:
+			var entry: Dictionary = data.items[k]
+			if not entry.has("file"):
+				push_error(file+" 缺少图标路径 "+k)
+				continue
+			entry.path = dir+entry.file
+			if entry.has("clause"):
+				data.names[entry.clause] = k
+		_marks[group] = data
+	if label is Dictionary:
+		label = label.get("n",label.get("id",label.get("name","")))
+	var key: String = str(int(label)) if label is float else str(label)
+	var bank: Dictionary = _marks[group]
+	return bank.items.get(bank.names.get(key,key),{})
+
+func mark(group: String, label: Variant, r: Rect2, backing: bool = false) -> bool:
+	var entry: Dictionary = mark_info(group,label)
+	if entry.is_empty():
+		return false
+	var tex: Texture2D = image_at(entry.path)
+	if tex == null:
+		push_error("缺图 "+str(entry.path))
+		return false
+	if backing:
+		slab(r.grow(3),PAPER,-2)
+	stamp(tex,r)
+	return true
 
 static func resident_id(who: String) -> String:
 	const FILE := "res://assets/art/characters/meta.json"
