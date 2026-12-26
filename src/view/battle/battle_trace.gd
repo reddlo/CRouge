@@ -18,6 +18,8 @@ static func draw(c: Control, f: Frame) -> void:
 			if not touches:
 				if e.o[4] == "气":
 					_line(c,PackedVector2Array([from,f.board(Vector2(Frame.segment(e.o),-6))]),Cut.ORANGE)
+				elif e.s in f.game.planks:
+					_line(c,PackedVector2Array([path[1],path[2]]),Cut.ORANGE)
 				else:
 					_line(c,path,Cut.ORANGE)
 			_segment(c,f,e.o)
@@ -45,8 +47,10 @@ static func _segment(c: Control, f: Frame, key: String) -> void:
 	var center := f.board(Vector2(seg,0))
 	c.draw_set_transform(center,f.angle)
 	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)
-	Cut.slab(c,Rect2(-95,23,190,59),Cut.ORANGE,1)
-	Cut.text(c,text,Rect2(-93,24,186,55),Cut.px(32),Cut.INK,true)
+	var inlaid: bool = key.left(3) in f.game.wood_by_segment
+	var label := Rect2(-94,9,188,35) if inlaid else Rect2(-95,23,190,59)
+	Cut.slab(c,label,Cut.ORANGE,1)
+	Cut.text(c,text,label,Cut.px(25 if inlaid else 32),Cut.INK,true)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func _line(c: Control, path: PackedVector2Array, dye: Color) -> void:
@@ -120,6 +124,8 @@ static func _target(c: Control, f: Frame, dst: String, dye: Color) -> void:
 static func message(f: Frame) -> String:
 	var e := f.action
 	var src := f.game.label(f.focus)
+	if f.focus in f.game.planks:
+		src = "板材·"+src
 	var n := int(e.n)
 	if e.k == "落":
 		if e.o[4] == "气":

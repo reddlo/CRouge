@@ -18,18 +18,19 @@ static func draw(c: Control, f: Frame, margin: float) -> void:
 	_leverage(c, f)
 
 static func _inlays(c: Control, f: Frame) -> void:
-	var slots := {}
 	for ref: String in f.game.planks:
 		var plank: Dictionary = f.game.planks[ref]
-		var seg := str(plank.key)
-		var n := int(slots.get(seg,0))
-		slots[seg] = n + 1
-		var p := f.board(Vector2(Frame.segment(seg)-62+n*36,88))
-		var hit: bool = f.kind == "应" and ref == f.event.s
-		c.draw_set_transform(p,f.angle)
-		var shade := Cut.ORANGE if hit else Cut.team(int(seg[0]))
-		Cut.poly(c,[-19,-11,-7,-24,15,-17,13,8,-11,9],shade)
-		Cut.cut(c,Vector2(-8,-12),Vector2(7,-4),7,Cut.PAPER)
+		var tile := f.inlay_rect(ref)
+		var at := f.board(tile.get_center())
+		var hit := f.focus == ref
+		var tilt := f.inlay_pulse(ref)*Frame.sign_side(int(plank.side))*0.058
+		c.draw_set_transform(at,f.angle+tilt)
+		var box := Rect2(-tile.size/2,tile.size)
+		var fill := Cut.ORANGE if hit else (Cut.PAPER if ref == f.hover else Cut.team(int(plank.side)))
+		Cut.slab(c,box.grow(3),Cut.INK)
+		Cut.slab(c,box,fill,plank.slot)
+		var ink := Cut.INK if hit or ref == f.hover else Cut.PAPER
+		Cut.text(c,plank.name,box.grow(-2),Cut.px(26),ink,true)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func _leverage(c: Control, f: Frame) -> void:
@@ -45,10 +46,12 @@ static func _leverage(c: Control, f: Frame) -> void:
 			var key := "%d/%d/" % [side,seg]
 			if not f.alt and not (focus+"/").begins_with(key):
 				continue
-			var p := f.board(Vector2(Frame.segment(key),55))
+			var has_wood: bool = key.left(3) in f.game.wood_by_segment
+			var p := f.board(Vector2(Frame.segment(key),27 if has_wood else 55))
 			c.draw_set_transform(p,f.angle)
-			Cut.slab(c,Rect2(-55,-29,110,58),Cut.INK,1)
-			Cut.text(c,"×%d" % f.game.arm_at(key),Rect2(-54,-30,108,60),Cut.px(35),Cut.PAPER,true)
+			var box := Rect2(-51,-19,102,38) if has_wood else Rect2(-55,-29,110,58)
+			Cut.slab(c,box,Cut.INK,1)
+			Cut.text(c,"×%d" % f.game.arm_at(key),box,Cut.px(25 if has_wood else 35),Cut.PAPER,true)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func _rack(c: Control, f: Frame) -> void:
@@ -132,8 +135,8 @@ static func draw_levers(c: Control, f: Frame) -> void:
 		c.draw_set_transform(pos,f.angle)
 		var color := Cut.ME if key.ends_with("1") else Cut.FOE
 		Cut.poly(c,[-95,0,95,-6,88,43,-86,43],color)
-		var label := "%s臂 %.1f秒" % ["+" if key.ends_with("1") else "−",maxf(0,lever.until-f.tick)/10]
-		Cut.text(c,label,Rect2(-85,0,170,40), Cut.px(),Cut.PAPER,true)
+		var label := "%s一段 %.1f秒" % ["远" if key.ends_with("1") else "近",maxf(0,lever.until-f.tick)/10]
+		Cut.text(c,label,Rect2(-88,0,176,40), Cut.px(),Cut.PAPER,true)
 		c.draw_set_transform(Vector2.ZERO)
 
 static func _sea(c: Control, f: Frame, margin: float) -> void:
