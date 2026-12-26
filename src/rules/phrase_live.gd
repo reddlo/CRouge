@@ -94,7 +94,7 @@ static func _card(b: Core, u: T.Unit, cx: Dictionary) -> Dictionary:
 		inner_ov = overrides(b, u, u.inner, true, b.inner_power(u))
 	var card := PhraseT.card_of(u.c, ov, u.inner, inner_ov, cx)
 	var lines: Array = card["lines"]
-	return {"lines": lines, "terms": card["terms"], "n": main_number(lines)}
+	return {"says": card["says"], "lines": lines, "terms": card["terms"], "n": main_number(lines)}
 
 
 ## 上了架的场合：多久一次按此刻的真实快慢（加快、最短间隔都算），正下方写段名和倍数。
@@ -106,13 +106,10 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 		var fill := (u.c.secs * 1000 + rate - 1) / rate
 		var gap := (u.c.base_ticks * 100 + b.rate_cap - 1) / b.rate_cap
 		cx["every"] = "每 %s 秒" % PhraseT._frac(maxi(fill, gap), 10)
-	var names := ["我近段", "我中段", "我梢段"]   # 读者二轮：写明落在我这头
 	if u.is_plank:
-		cx["here"] = "这一段 ×%d" % arms[u.segs[0]]
-	elif u.segs.size() == 1:
-		cx["here"] = "%s ×%d" % [names[u.segs[0]], arms[u.segs[0]]]
-	else:
-		cx["here"] = "%s ×%d、%s ×%d 各一半" % [names[u.segs[0]], arms[u.segs[0]], names[u.segs[1]], arms[u.segs[1]]]
+		cx["here"] = "这一段"
+	elif u.segs.size() > 1:
+		cx["here"] = "下方两段（各一半）"
 	return cx
 
 
@@ -120,18 +117,18 @@ static func context(b: Core, u: T.Unit) -> Dictionary:
 static func _why(b: Core, u: T.Unit, pct: int, bonus: bool) -> String:
 	var out := PackedStringArray()
 	if pct != 100:
-		out.append("%s力" % _pct_text(pct))
+		out.append("力道 %s" % _pct_text(pct))
 	var eb := b.empty_bonus(u)
 	if eb:
-		out.append("包袱皮多%s" % _pct_text(eb))
+		out.append("木板 +%s" % _pct_text(eb))
 	if u.plank != 100:
-		out.append("板材多%s" % _pct_text(u.plank - 100))
+		out.append("木板 +%s" % _pct_text(u.plank - 100))
 	if u.belly != 100:
-		out.append("肚里多%s" % _pct_text(u.belly - 100))
+		out.append("改装 +%s" % _pct_text(u.belly - 100))
 	if u.pct != 0:
-		out.append("%s%s" % ["多" if u.pct > 0 else "少", _pct_text(absi(u.pct))])
+		out.append("强化 %s%s" % ["+" if u.pct > 0 else "-", _pct_text(absi(u.pct))])
 	if bonus and u.flat_all + u.flat_next:
-		out.append("每块加 %d" % (u.flat_all + u.flat_next))
+		out.append("每个块 +%d" % (u.flat_all + u.flat_next))
 	return "，".join(out.slice(0, 2))
 
 
@@ -176,7 +173,7 @@ static func _copied_fall(b: Core, u: T.Unit, x: T.Unit, power: int) -> Dictionar
 			if act["a"] == "fall" and (not act.has("per") or act["per"] in STATIC_PER):
 				var n := b.amount(u, act, null, power)
 				return {"n": T.fdiv(n * (100 + u.pct + b.empty_bonus(u)) * u.belly * u.plank, 1000000), "tpl": "card_fall",
-					"why": "%s力" % _pct_text(power),
+					"why": "力道 %s" % _pct_text(power),
 					"shape": act.get("shape", T.SQ)}
 		break
 	return {"n": power}
@@ -212,6 +209,12 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 			if act.get("who", "in") in DYNAMIC_WHO:     # 对象随场上变的：写物品表的上限（审查二 卡面 11）
 				return {}
 			return _copied_fall(b, u, who[0], power)
+		"pour", "drain":                               # 快进、倒退几秒要按对象的格数折（几件大小不一写 -1）
+			var lv := {} if pct == 100 or act.has("per") else {"n": b.amount(u, act, null, pct), "why": "力道 %s" % _pct_text(pct)}
+			lv["cells"] = _cells(b.items_of(u, act.get("who", "out")))
+			if kind == "drain":
+				lv["from_cells"] = _cells(b.items_of(u, act.get("from", "front")))
+			return lv
 		"open", "speed":
 			var who := b.items_of(u, act.get("who", "out" if kind == "open" else "self"))
 			var n := b.amount(u, act, null, pct)
@@ -229,4 +232,16 @@ static func _live(b: Core, u: T.Unit, act: Dictionary, pct: int, bonus: bool) ->
 		return {}
 	if act.has("per"):
 		return {"n": b.amount(u, act, null, pct), "resolved": true} if static_per else {}
-	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "%s力" % _pct_text(pct)}
+	return {} if pct == 100 else {"n": b.amount(u, act, null, pct), "why": "力道 %s" % _pct_text(pct)}
+
+
+## 几件物品的格数：一样大就是那个数，大小不一是 -1，没有是 0（按 1 格算）。
+static func _cells(xs: Array) -> int:
+	var n := 0
+	for x in xs:
+		var c: int = x.c.cells
+		if n == 0:
+			n = c
+		elif n != c:
+			return -1
+	return n

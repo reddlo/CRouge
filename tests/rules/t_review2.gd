@@ -37,12 +37,9 @@ static func _text(lines: Array) -> String:
 	return " / ".join(out)
 
 
-static func _id(name: String) -> String:
-	var cat: RefCounted = CatalogT.default_catalog()
-	for id in cat.items:
-		if cat.items[id]["name"] == name:
-			return id
-	return name
+## 物品按编号认（名字会改）。
+static func _id(id: String) -> String:
+	return id
 
 
 static func _static(name: String, tier: int) -> String:
@@ -64,7 +61,7 @@ static func _live(name: String, tier: int) -> String:
 static func _plank(name: String) -> String:
 	var planks: Variant = IO.load_json("res://data/systems/planks.json")
 	for row in planks:
-		if row["name"] == name:
+		if row["id"] == name:
 			var def := {"id": row["id"], "name": row["name"], "cells": 1, "secs": 6, "rain": "none",
 				"tags": row.get("tags", ""), "abil": row.get("abil", [])}
 			return _text(PhraseT.def_lines(def, 1))
@@ -105,14 +102,14 @@ static func single_cases() -> Array:
 				out.append("0 %s档%d 单件卡和物品表的卡不一样：%s ≠ %s" % [c.name, tier, _text(got.get("lines", [])), _text(want)])
 			else:
 				same += 1
-	for name in ["背篓", "抄网", "千层饼"]:                     # 报告里写成「1」的几件
+	for name in ["beilou", "chaowang", "qiancengbing"]:                     # 报告里写成「1」的几件
 		var t := _text(Live.single_card({"id": _id(name), "tier": 0}).get("lines", []))
-		if RegEx.create_from_string("(捎|捞回|落[^ ]*) 1[^0-9.]").search(t + " ") != null:
+		if RegEx.create_from_string("(最多 1[^0-9.]|捞回 1 重量|重 1 的)").search(t + " ") != null:
 			out.append("0 %s 单件卡还写成 1：%s" % [name, t])
 	var fat := _text(Live.single_card({"id": "gundan", "tier": 0, "belly": 150}).get("lines", []))
 	if fat == _text(PhraseT.item_lines("gundan", 0)):
 		out.append("0 肚子多五成的滚蛋，单件卡没算进去：%s" % fat)
-	if fat.contains("近段") or fat.contains("×"):
+	if fat.contains("内侧") or fat.contains("×"):
 		out.append("0 单件卡不该写段名和倍数：%s" % fat)
 	var nest := _text(Live.single_card({"id": "taohe", "tier": 1, "inner": {"id": "gundan", "tier": 1}}).get("lines", []))
 	if not nest.contains(PhraseT.INNER_ON):
@@ -139,21 +136,21 @@ static func join_cases() -> Array:
 
 static func goo_cases() -> Array:
 	var out: Array = []
-	var re := RegEx.create_from_string("糊住[^|/]*? ([0-9]+(?:\\.[0-9])?) 秒")
+	var re := RegEx.create_from_string("减速 ([0-9]+(?:\\.[0-9])?) 秒")
 	var cat: RefCounted = CatalogT.default_catalog()
 	var texts: Array = []
 	for id in cat.items:
 		for tier in 4:
 			texts.append(["%s档%d" % [id, tier], _text(PhraseT.item_lines(id, tier))])
-	for name in ["泥盆", "糯米团", "灰斗", "泥浆"]:
+	for name in ["nipen", "nuomituan", "huidou", "nijiang"]:
 		for tier in 4:
 			texts.append(["%s档%d实" % [name, tier], _live(name, tier)])
-	texts.append(["板材糊口泥", _plank("糊口泥")])
+	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
 			if m.get_string(1).to_float() > 5.0:
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
-	out.append_array(_both("泥盆", [0, 3], ["落成软泥"], [], "3"))
+	out.append_array(_both("nipen", [0, 3], ["变成泥巴"], [], "3"))
 	return out
 
 
@@ -161,18 +158,18 @@ static func goo_cases() -> Array:
 
 static func unit_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("水担", [0, 3], ["杯"], ["全灌", "全部"], "5"))
-	for name in ["夹层壶", "手摇泵", "豁嘴罐"]:
-		out.append_array(_both(name, [0], [], ["全灌", "全部"], "5"))
-	out.append_array(_both("油榨", [0, 3], ["0.9 杯"], ["7764", "7836", "九十成"], "5"))
-	var oil := _static("油榨", 0)
-	if RegEx.create_from_string("至多 [0-9]+(\\.[0-9])? 杯").search(oil) == null:
+	out.append_array(_both("shuidan", [0, 3], ["快进"], ["全部"], "5"))
+	for name in ["jiacenghu", "shouyaobeng", "wailongtou"]:
+		out.append_array(_both(name, [0], [], ["全部"], "5"))
+	out.append_array(_both("youzha", [0, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
+	var oil := _static("youzha", 0)
+	if RegEx.create_from_string("最多再加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
-	out.append_array(_both("捂坛", [0], ["0.2 秒"], ["至多 28"], "5"))
-	var jar := _static("捂坛", 0)
-	if RegEx.create_from_string("加的至多 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	out.append_array(_both("wutan", [0], ["0.2 秒"], ["最多再加 28"], "5"))
+	var jar := _static("wutan", 0)
+	if RegEx.create_from_string("最多再加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
-	out.append_array(_both("枕木", [0, 3], ["整场"], ["400 秒"], "5"))
+	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
 
 
@@ -180,19 +177,19 @@ static func unit_cases() -> Array:
 
 static func sense_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("辘轳", [2, 3], ["灌给自己"], [], "6"))
-	out.append_array(_both("糊墙刷", [2, 3], ["灌给自己"], [], "6"))
-	var cut := _plank("锯短一截")
-	if not cut.contains("对面同一段"):
+	out.append_array(_both("lulu", [2, 3], ["自己快进"], [], "6"))
+	out.append_array(_both("huqiangshua", [2, 3], ["自己快进"], [], "6"))
+	var cut := _plank("fengban")
+	if not cut.contains("对方同一段"):
 		out.append("6 锯短一截动的是对面那段，卡上没写：%s" % cut)
-	out.append_array(_both("斗沿板", [0], ["两边都要多舀"], [], "6"))
-	var re := RegEx.create_from_string("灌给(\\||，|$| )")
+	out.append_array(_both("douyanban", [0], ["双方都要多装"], [], "6"))
+	var re := RegEx.create_from_string("(快进|倒退)(约)? 秒")
 	var cat: RefCounted = CatalogT.default_catalog()
 	for id in cat.items:
 		for tier in 4:
 			var t := _text(PhraseT.item_lines(id, tier))
 			if re.search(t) != null:
-				out.append("6 %s档%d「灌给」后面没写给谁：%s" % [id, tier, t])
+				out.append("6 %s档%d 快进、倒退没写几秒：%s" % [id, tier, t])
 	return out
 
 
@@ -200,14 +197,14 @@ static func sense_cases() -> Array:
 
 static func flaw_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("柴火垛", [0, 3], ["头一次不算"], [], "7"))
-	out.append_array(_both("球胆", [0, 3], ["每回轻一成"], [], "7"))
-	out.append_array(_both("泥点子", [0], ["每回轻一成半"], [], "7"))
+	out.append_array(_both("chaihuoduo", [0, 3], ["前一次不生效"], [], "7"))
+	out.append_array(_both("qiudan", [0, 3], ["每次轻 10%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["每次轻 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
-	if not dented.contains("头两次不算"):
+	if not dented.contains("前两次不生效"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)
-	var cured := _live_side([{"id": _id("柴火垛"), "tier": 0, "cell": 1, "dry": 0}])
-	if cured.contains("不算"):
+	var cured := _live_side([{"id": _id("chaihuoduo"), "tier": 0, "cell": 1, "dry": 0}])
+	if cured.contains("前一次不生效"):
 		out.append("7 卸了毛病的柴火垛还写头一次不算：%s" % cured)
 	var hold := {"id": "t_hold", "name": "憋着", "cells": 1, "secs": 7, "rain": "hold", "tags": "",
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]},
@@ -222,17 +219,15 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("豆荚", [0], ["平分"], ["各一份"], "8"))
-	out.append_array(_both("扁担", [0], ["平分"], [], "8"))
-	out.append_array(_both("活结", [0, 3], ["里侧", "外侧"], [], "8"))
+	out.append_array(_both("doujia", [0], ["平分"], ["各一份"], "8"))
+	out.append_array(_both("biandan", [0], ["平分"], [], "8"))
+	out.append_array(_both("huojie", [0, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))
 	for tier in [0, 3]:
-		var t := _static("活结", tier)
-		var said := t.split("把肚里攒的全倒出来").size() - 1
-		var plain := t.count("|把肚里攒的全倒出来")
-		if plain > 1 or said < 1:
-			out.append("8 活结档%d 三句倒出来写成一样：%s" % [tier, t])
-	out.append_array(_both("一盒重礼", [0, 3], ["对面近段"], [], "8"))
-	out.append_array(_both("利钱匣", [0], ["对面近段"], [], "8"))
+		var t := _static("huojie", tier)
+		if t.count("把存的都变成方块") < 3 or not t.contains("放到各自下方"):
+			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
+	out.append_array(_both("yihezhongli", [0, 3], ["对方内侧"], [], "8"))
+	out.append_array(_both("liqianxia", [0], ["对方内侧"], [], "8"))
 	return out
 
 
@@ -240,9 +235,9 @@ static func split_cases() -> Array:
 
 static func room_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("套盒", [0, 3], ["多出五成力"], ["七成五"], "10"))
+	out.append_array(_both("taohe", [0, 3], ["力道多 50%"], ["七成五"], "10"))
 	var bent := _live_side([{"id": "taohe", "tier": 1, "cell": 1, "inner": {"id": "gundan", "tier": 1}, "inner_pct": 100}])
-	if bent.contains("带容"):
+	if bent.contains("力道多 50%"):
 		out.append("10 力道由弯里弯给定时不该写带容：%s" % bent)
 	return out
 
@@ -251,17 +246,17 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("长柄舀", [0, 3], ["至多八成力"], ["（八成力）"], "11"))
-	out.append_array(_both("学步车", [0], ["至多"], [], "11"))
-	var side := _live_side([{"id": _id("长柄舀"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
-	if not side.contains("至多八成力"):
+	out.append_array(_both("changbingyao", [0, 3], ["力道最多 80%"], ["（力道 80%）"], "11"))
+	out.append_array(_both("xuebuche", [0], ["最多"], [], "11"))
+	var side := _live_side([{"id": _id("changbingyao"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
+	if not side.contains("力道最多 80%"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
 
 
 # ---------- 10 补：卡上出现、词表里有的词，terms 一个不漏 ----------
 
-const LISTED := ["臂", "邻居", "加重", "正对面", "板平", "戳气", "照做", "震", "抽", "抹", "再落一遍", "加快"]
+const LISTED := ["快进", "倒退", "减速", "封住", "加速", "固定", "方块", "圆球", "泥巴", "气泡", "内侧", "外侧", "存起来"]
 
 
 static func term_scan_cases() -> Array:
@@ -288,7 +283,7 @@ static func term_scan_cases() -> Array:
 						seen[k] = true
 	for k in LISTED:
 		if not seen.has(k):
-			out.append("10 审查列的词「%s」在 %d 张卡的 terms 里一次也没登记" % [k, cards])
+			out.append("10 名词解释的「%s」在 %d 张卡的 terms 里一次也没登记" % [k, cards])
 	return out
 
 
@@ -311,13 +306,13 @@ static func star_cases() -> Array:
 		if text.strip_edges() == "":
 			out.append("5试 %s ★那行是空的" % it["name"])
 			continue
-		for l in PhraseT.item_lines(id, maxi(0, st - 1)):
-			var plain := "%s：%s" % [l["on"], l["do"]]
-			if str(l["do"]) != "" and (text == plain or text == str(l["do"])):
+		for l in PhraseT.item_card(id, maxi(0, st - 1))["says"]:
+			var plain := str(l["text"]).trim_suffix("。")
+			if text == plain or plain.ends_with("：" + text):
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"磨盘": ["改成"], "泼水盆": ["改成", "对面梢段"], "封条": ["多一条", "一共"], "扁担": ["钉住"]}
+	var want := {"mopan": ["改成"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["多一条", "合计"], "biandan": ["固定"]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:

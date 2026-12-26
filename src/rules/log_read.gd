@@ -99,4 +99,4 @@ static func _head(log: Array, c: int) -> String:
 static func _name(names: Dictionary, who: String) -> String:
 	if names.has(who):
 		return names[who]["name"]
-	return {"板": "板子", "钱": "没花的钱", "水面": "水面", "垫子": "垫子", "": ""}.get(who, who)
+	return {"板": "板子", "钱": "剩余金币", "水面": "水面", "垫子": "垫子", "": ""}.get(who, who)

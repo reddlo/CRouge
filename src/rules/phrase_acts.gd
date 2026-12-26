@@ -1,0 +1,342 @@
+## 卡片句子的一半：一个动作说成什么、对谁（docs/design/15-plain-text.md）。整句的拼法在 phrase.gd。
+## 说法全在 data/parts/*.json，这里只按动作的参数挑写法、填数、换单位。只读数据，不碰节点。
+class_name PhraseActs
+extends RefCounted
+
+const T := preload("res://src/rules/types.gd")
+const IO := preload("res://src/rules/data_io.gd")
+const CatalogT := preload("res://src/rules/catalog.gd")
+
+const SHAPE_NAME := ["方块", "圆球", "泥巴", "气泡"]
+const SHAPE_ONE := ["一个重 %s 的方块", "一个重 %s 的圆球", "一团重 %s 的泥巴", "一个减重 %s 的气泡"]
+## 对象随场上变的物品目标：照做这类不写折好的力道（审查二 卡面 11）
+const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
+## 不知道对象多大时，快进、倒退按 1 格物品算，句末带这一句
+const ABOUT_ONE := "按 1 格物品算，物品越大越少"
+const SEG_CN := {"here": "下方", "near": "内侧", "mid": "中间", "tip": "外侧", "away": "中间或外侧", "any": ""}
+
+static var _parts: Dictionary = {}
+## 这一次拼卡的场合：every 多久一次，here 下方怎么写，tags，dry/fade，cells 这件多大，mirror 左右对调。
+static var cx: Dictionary = {}
+
+
+static func parts() -> Dictionary:
+	if _parts.is_empty():
+		for name in ["actions", "triggers", "conditions", "targets"]:
+			_parts[name] = IO.load_json("res://data/parts/%s.json" % name)
+	return _parts
+
+
+static func rule(key: String) -> int:
+	return int(CatalogT.default_catalog().rules.get(key, 0))
+
+
+# ---------- 数 ----------
+
+static func cn(n: int) -> String:
+	return ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十"][n] if n >= 0 and n <= 10 else str(n)
+
+
+static func frac(n: int, per: int) -> String:
+	if n % per == 0:
+		return str(n / per)
+	var tenth := n * 10 / per
+	if tenth % 10 == 0:
+		return str(tenth / 10)
+	return "%d.%d" % [tenth / 10, absi(tenth % 10)]
+
+
+static func pct(p: int) -> String:
+	return "%d%%" % p
+
+
+static func unit(n: int, u: String) -> String:
+	match u:
+		"pct":
+			return pct(n)
+		"cup":
+			return frac(n, 1000)
+		"sec":
+			return frac(n, 10)
+		"call":
+			return frac(n, 10)
+	return str(n)
+
+
+static func unit_word(u: String) -> String:
+	return {"cup": " 秒", "sec": " 秒", "call": " 桶"}.get(u, "")
+
+
+## 水（滴）折成秒：一格物品一秒接一杯（1000 滴），几格就几倍快。cells ≤ 0 是不知道多大，按 1 格算。
+static func water_secs(drops: int, cells: int) -> String:
+	return frac(drops, 1000 * maxi(1, cells))
+
+
+# ---------- 对谁、落在哪 ----------
+
+static func item_name(key: String) -> String:
+	return str(parts()["targets"]["items"].get(key, key))
+
+
+static func default_who(kind: String) -> String:
+	if kind in ["again", "pour", "drain", "goo", "lid", "open", "mortar", "hurry", "hand"]:
+		return "out"
+	if kind in ["tag", "wipe", "stack_on"]:
+		return "sides"
+	if kind == "copy" or kind == "seat":
+		return "in"
+	if kind == "weaken":
+		return "front"
+	return "self"
+
+
+## 块堆：〈我方|对方〉〈下方|内侧|中间|外侧|中间或外侧|〉最〈重|轻〉的一堆〈方块|圆球|泥巴〉
+static func pile_text(spec: Variant, default_side: String) -> String:
+	if spec is String:
+		return "那一堆"
+	var side: String = spec.get("side", default_side)
+	var seg: String = spec.get("seg", "any")
+	var where := ""
+	if seg == "here":
+		where = "下方" if side == "own" else "对方同一段"
+	else:
+		where = ("我方" if side == "own" else "对方") + str(SEG_CN.get(seg, ""))
+	var shape: String = spec.get("shape", "any")
+	var what: String = "" if shape == "any" else SHAPE_NAME[T.SHAPE_NAMES.find(shape)]
+	return "%s最%s的一堆%s" % [where, "轻" if spec.get("pick", "") == "light" else "重", what]
+
+
+## 放块的地方（fall 一类）。
+static func land(act: Dictionary) -> String:
+	var seg: String = act.get("seg", "here")
+	if seg == "here" or act.get("slip", 0):
+		return str(cx.get("here", "下方"))
+	return str(parts()["targets"]["land"].get(seg, "下方"))
+
+
+static func target(act: Dictionary) -> String:
+	var kind: String = act["a"]
+	match kind:
+		"fall", "dump", "fish", "fall_as", "glue_fall":
+			return land(act)
+		"gas", "puff":
+			var own: bool = act.get("side", "opp" if kind == "gas" else "opp") == "own"
+			var seg: String = act.get("seg", "heavy")
+			var who := "我方" if own else "对方"
+			if seg == "heavy":
+				return who + "最重的一堆"
+			if seg == "here":
+				return "下方" if own else "对方同一段"
+			if seg == "spread":
+				return who + "内侧、中间、外侧"
+			return who + str(SEG_CN.get(seg, ""))
+		"knock", "push", "turn", "nail", "crack", "swallow":
+			return pile_text(act.get("pile", {}), "opp")
+		"gather", "carry":
+			return pile_text(act.get("pile", {}), "own")
+		"grow":
+			return "那一堆"
+		"arm_up", "arm_down":
+			var seg: String = act.get("seg", "tip")
+			var opp: bool = kind == "arm_down"            # 当成更靠内计算动的总是对方那头
+			if seg == "here":
+				return "对方同一段" if opp else "下方那一段"
+			if seg == "heavy":
+				return "对方最重的那一段" if opp else "我方最重的那一段"
+			return ("对方" if opp else "我方") + str(SEG_CN.get(seg, seg))
+		"gas_drift":
+			return "我方的气泡" if act.get("side", "opp") == "own" else "对方的气泡"
+		"pin":
+			var seg2: String = act.get("seg", "here")
+			if act.get("side", "own") == "own":
+				return "下方那一段" if seg2 == "here" else "我方" + str(SEG_CN.get(seg2, seg2))
+			return "对方同一段" if seg2 == "here" else "对方" + str(SEG_CN.get(seg2, seg2))
+		"drain":
+			return item_name(act.get("from", "front"))
+	return item_name(act.get("who", default_who(kind)))
+
+
+# ---------- 一个动作 ----------
+
+## 动作说成什么。live 是 PhraseLive 算好的「现在真会是多少」（n、resolved、why、tpl、shape、kk、k10、cells）。
+## 返回 {text, limit}：limit 写在这个动作后面的括号里。
+static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
+	var kind: String = act["a"]
+	var pa: Dictionary = parts()["actions"].get(kind, {})
+	var tpl: String = pa.get("card", pa.get("cn", kind))
+	var n: int = live.get("n", act.get("n", 0))
+	var has_per: bool = act.has("per") and not live.get("resolved", false)
+	var u: String = pa.get("unit", "")
+	var limits := PackedStringArray()
+	if kind == "tide" and n < 0:
+		tpl = pa.get("card_neg", tpl)
+		n = -n
+	if kind == "pour" and act.get("use", "") == "own":
+		tpl = pa.get("card_own", tpl)
+	if kind == "prick" and n:
+		tpl = pa.get("card_n", tpl)
+	if act.get("side", "") == "opp" and pa.has("card_opp"):
+		tpl = pa["card_opp"]
+	if act.get("pull", 0) and pa.has("card_pull"):
+		tpl = pa["card_pull"]
+	if act.has("set") and pa.has("card_" + str(act["set"])):
+		tpl = pa["card_" + str(act["set"])]
+	if has_per and not act.has("k10") and not act.has("top") and pa.has("card_per"):
+		tpl = pa["card_per"]
+	if kind == "copy" and act.get("who", "in") in DYNAMIC_WHO and pa.has("card_dyn"):
+		tpl = pa["card_dyn"]
+	if int(act.get("ticks", 0)) >= rule("end_tick") and pa.has("card_whole"):
+		tpl = pa["card_whole"]
+	if live.has("tpl") and pa.has(live["tpl"]):
+		tpl = pa[live["tpl"]]
+		u = ""                                       # 换了说法（照它放一个重 N 的方块），N 是重量
+	if kind == "hand" and n >= 9999 and pa.has("card_all"):
+		tpl = pa["card_all"]                          # v 9999 就是全部
+	if pa.has("limit"):
+		limits.append(str(pa["limit"]).replace("{n}", unit(n, u)))
+	var n_text := unit(n, u)
+	var tail := ""
+	if kind in ["pour", "drain"] and not has_per:
+		return _water(act, live, tpl, n, limits)
+	if u == "cup":                                   # 按什么算的快进：按对象格数折秒，不知道多大按 1 格
+		var cells := _cells_of(act.get("who", default_who(kind)), live, "cells")
+		n_text = water_secs(n, cells)
+		if cells <= 0:
+			limits.append(ABOUT_ONE)
+	if has_per:
+		var got := _per(act, live, u, n)
+		n_text = got.get("n_text", n_text)
+		tail = got.get("tail", "")
+		limits.append_array(got.get("limits", PackedStringArray()))
+	if not n_text.trim_suffix("%").is_valid_float():
+		tpl = tpl.replace(" {n}", "{n}")
+	var shape: int = live.get("shape", act.get("shape", 0))
+	var text := tpl.replace("{one}", SHAPE_ONE[shape] % n_text).replace("{n}", n_text)
+	text = text.replace("{obj}", target(act)).replace("{land}", land(act))
+	text = text.replace("{ticks}", unit(int(act.get("ticks", 0)), "sec"))
+	text = text.replace("{shape}", SHAPE_NAME[shape])
+	text = text.replace("{to}", SHAPE_NAME[act["to"]] if act.get("to", null) is int else "")
+	text = text.replace("{dir}", "里" if act.get("dir", "in") == "in" else "外")
+	text = text.replace("{tag}", tag_name(str(act.get("tag", ""))))
+	text = text.replace("{who}", item_name(act.get("who", default_who(kind))))
+	text = text.replace("{kk}", str(live.get("kk", frac(int(act.get("k10", 0)), 10))))
+	text = text.replace("{k}", str(parts()["targets"].get("traits", {}).get(act.get("k", ""), act.get("k", ""))))
+	text = text.replace("{side}", "我方" if act.get("side", "own" if kind == "prick" else "opp") == "own" else "对方")
+	text = text.replace("{give}", str(T.fdiv(n * int(act.get("give", 50)), 100)))
+	if act.get("seg", "") in ["spread", "ends"] and kind in ["fall", "glue_fall", "fall_as"]:
+		text = "放下总重 %s 的%s，平分到%s" % [n_text, SHAPE_NAME[shape], land(act)]
+	elif act.get("seg", "") == "spread" and kind == "gas":
+		text = "给%s各贴一个气泡，一共减重 %s" % [target(act), n_text]
+	if act.get("slip", 0):
+		limits.append(parts()["targets"]["land"].get("slip", ""))
+	if kind == "dump" and act.get("who", "self") != "self":
+		text = "让%s%s" % [item_name(act["who"]), text.replace("放到" + land(act), "放到各自下方")]
+	if kind == "goo" and (not has_per or act.has("k10")):
+		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
+		if n > cap:
+			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
+			limits.append("超出的 %s 秒变成泥巴放在下方%s" % [unit(n - cap, "sec"), tail])
+			tail = ""
+		elif has_per:
+			limits.append("一次最多 %s 秒，超出的变成泥巴放在下方" % unit(cap, "sec"))
+	if live.has("why"):
+		limits.append(str(live["why"]))
+	return {"text": text + tail, "limit": "，".join(limits)}
+
+
+## 灌、抽：说成快进、倒退几秒。对着知道多大的物品（自己，或上了架的邻居）按它的格数折成真秒数；
+## 不知道多大的按 1 格算，句末带 ABOUT_ONE。
+static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limits: PackedStringArray) -> Dictionary:
+	var kind: String = act["a"]
+	var who_key: String = act.get("who", default_who(kind))
+	var to_cells := _cells_of(who_key, live, "cells")
+	var approx := false
+	var text := tpl
+	if kind == "pour" and act.get("use", "") != "own":
+		approx = to_cells <= 0
+		if approx:                                   # 「快进约 1.7 秒」
+			text = text.replace(" {n}", "约 {n}")
+	elif kind == "drain":
+		var from_unknown := _cells_of(act.get("from", "front"), live, "from_cells") <= 0
+		approx = to_cells <= 0 or from_unknown
+		if from_unknown:
+			text = text.replace(" {n}", "约 {n}")
+		if to_cells <= 0:
+			text = text.replace(" {m}", "约 {m}")
+	if kind == "pour":
+		if act.get("use", "") != "own":
+			text = text.replace("{n}", water_secs(n, to_cells))
+	else:
+		var from_cells := _cells_of(act.get("from", "front"), live, "from_cells")
+		var a := water_secs(n, from_cells)
+		var b := water_secs(n, to_cells)
+		text = text.replace("{n}", a)
+		if a == b:
+			text = text.replace("快进约 {m} 秒", "快进同样时间").replace("快进 {m} 秒", "快进同样时间")
+		text = text.replace("{m}", b)
+		text = text.replace("{from}", item_name(act.get("from", "front")))
+	text = text.replace("{obj}", target(act)).replace("{who}", item_name(who_key))
+	if approx:
+		limits.append(ABOUT_ONE)
+	if live.has("why"):
+		limits.append(str(live["why"]))
+	return {"text": text, "limit": "，".join(limits)}
+
+
+## 对象有几格：自己就是自己的格数；上了架的由 PhraseLive 给（live.cells / from_cells，-1 是几件大小不一）。
+static func _cells_of(key: String, live: Dictionary, field: String) -> int:
+	if live.has(field):
+		return int(live[field])
+	if key == "self":
+		return int(cx.get("cells", 0))
+	return 0
+
+
+## 按什么算（钱、晚数、那一下……）的那一段：{n_text, tail, limits}。
+static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictionary:
+	var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": "+{k}", "p": "{p}"})
+	var out := {"limits": PackedStringArray()}
+	if act.has("k10"):
+		var k10 := int(live.get("k10", act["k10"]))
+		var k_text := ""
+		if u == "cup":
+			k_text = frac(k10, 10000) + " 秒"
+		else:
+			var div: int = {"sec": 10, "call": 10}.get(u, 1)
+			k_text = str(k10 / 10) if k10 >= 100 and div == 1 else frac(k10, 10 * div)
+		out["tail"] = "，" + str(per["k"]).replace("{k}", k_text)
+	elif act.has("top"):
+		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
+		out["limits"].append("最多再加 %s%s" % [unit(int(act["top"]), u), unit_word(u)])
+	else:
+		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
+		out["limits"].append("最多 %s%s" % [unit(n, u), unit_word(u)])
+	if act.has("per_max") and not (act["per"] == "money" and int(act["per_max"]) >= 20):
+		var pm: Dictionary = parts()["targets"]["per_max"]
+		out["limits"].append(str(pm.get(act["per"], pm.get("_", "最多算 {m}"))).replace("{m}", str(act["per_max"])))
+	return out
+
+
+## 「再加几成」跨单位时（方块的重量折成秒），写成「每 100 重量 +0.9 秒」。
+static func take_text(per: Dictionary, take: int, u: String) -> String:
+	var k_tpl := str(per.get("k", ""))
+	if u in ["cup", "sec"] and k_tpl.contains("每 1 "):
+		var base := 100 if u == "cup" else 10
+		var raw := T.fdiv(take * base, 100)
+		return k_tpl.replace("每 1 ", "每 %d " % base).replace("{k}", unit(raw, u) + unit_word(u))
+	return "+" + str(per["p"]).replace("{p}", pct(take))
+
+
+const TAG_CHARS := ["沿", "尖", "招", "容", "滑"]
+const TAG_NAMES := ["挡板", "尖刺", "嘲讽", "大容量", "防减速"]
+
+
+## 标签名：几个字的写成「挡板、尖刺和防减速」。
+static func tag_name(chs: String) -> String:
+	var names := PackedStringArray()
+	for ch in chs:
+		var k := TAG_CHARS.find(ch)
+		names.append(TAG_NAMES[k] if k >= 0 else ch)
+	if names.size() <= 1:
+		return "".join(names)
+	return "、".join(names.slice(0, names.size() - 1)) + "和" + names[names.size() - 1]
