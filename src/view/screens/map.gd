@@ -50,7 +50,16 @@ static func gain_line(place: Dictionary) -> String:
 			var r: String = str(place.reward)
 			return r if r.begins_with("赢") else "赢了能得到："+r
 		_:
-			return "奖励："+str(place.reward) if str(place.reward) != "" else ""
+			# 要你拿出什么（need，骨架已写成「需要：……」）在前，奖励在后；奖励空串不画
+			var parts := PackedStringArray()
+			if str(place.get("need","")) != "":
+				parts.append(str(place.need))
+			if str(place.get("reward","")) != "":
+				var reward: String = str(place.reward)
+				# 骨架有时自己写好了开头（「可能得到：」「送到后得」），再加「奖励：」就重了
+				var own_head: bool = reward.begins_with("可能得到") or reward.begins_with("送到后得")
+				parts.append(reward if own_head else "奖励："+reward)
+			return "\n".join(parts)
 
 func paint() -> void:
 	if not held.is_empty():
@@ -143,21 +152,27 @@ func path(i: int, place: Dictionary) -> void:
 	var weight: String = str(place.get("weight",""))
 	var span: float = CARD_W-32
 	if weight != "":
-		# 14 第 10 条：路边战斗进场前写明比今晚的对手轻、差不多还是重。
-		var label: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的重"}.get(weight,weight)
-		words(Rect2(cx+CARD_W-196,492,180,38),label,24,PLUM if weight == "沉" else INK,true,2)
+		# 路边战斗写难度（骨架给 简单 / 普通 / 困难）
+		words(Rect2(cx+CARD_W-196,492,180,38),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
 		span = CARD_W-226
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
-	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
-	var tall: bool = gain_line(place) == ""
-	words(Rect2(cx+16,532,CARD_W-32,230 if tall else 164),str(place.line),28 if tall else 26,INK,false,0,6 if tall else 5)
+	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
+	words(Rect2(cx+16,492,span,38),kind if weight != "" else "%s  ·  %s" % [kind,place.place],24,PLUM,true)
+	var gain: String = gain_line(place)
+	var tall: bool = gain == ""
+	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度
+	var px: int = 30 if large else 24
+	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,CARD_W-32).size()*px*1.17+6
+	if not tall and held.is_empty() and bool(place.get("deliver",false)):
+		gain_h = maxf(gain_h,70)
+	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
-				words(Rect2(cx+16,698,CARD_W-32,68),gain_line(place),24,INK,true,0,2)   # 大字号两行也放得下
+				words(Rect2(cx+16,764-gain_h,CARD_W-32,gain_h),gain,24,INK,true,0,3)
 
 func delivery(place: Dictionary, x: float) -> bool:
-	if not (place.get("deliver",false) or str(place.reward).contains("交出委托")):
+	if not bool(place.get("deliver",false)):
 		return false
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:

@@ -31,6 +31,9 @@ func single(op: Dictionary) -> void:
 	if op.has("who"):
 		standing(op.who,1140,420,120,mood(op))
 	words(Rect2(24,168,1000,96),op.line,29,INK,false,0,2)
+	var weight: String = weight_of(op)
+	if weight != "":
+		words(Rect2(1000,104,260,50),"难度："+weight,30,PLUM if weight == "困难" else INK,true,2)
 	row(op.shelf,Rect2(40,270,1200,280))
 	# 赢了能得到什么：写在场景区下面，右边说明栏留给读条
 	words(Rect2(24,566,420,56),"赢了能得到：%d 金币" % int(op.money),32,INK,true)
@@ -45,6 +48,9 @@ func contest(i: int, op: Dictionary) -> void:
 	draw_rect(rect,PAPER.lerp(GREEN,0.18) if live else PAPER)
 	draw_rect(rect,INK,false,6 if live else 2)
 	words(Rect2(x+12,180,376,56),op.name,34,INK,true,1)
+	var weight: String = weight_of(op)
+	if weight != "":
+		words(Rect2(x+12,148,376,32),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
 	words(Rect2(x+12,236,376,80),op.line,24,INK,false,0,2)
 	row(op.shelf,Rect2(x+10,320,380,200),"villain%d_" % i)
 	words(Rect2(x+12,524,376,40),"赢了能得到：%d 金币" % int(op.money),26,INK,true)

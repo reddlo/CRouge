@@ -356,6 +356,20 @@ static func landscape(n: String) -> Dictionary:
 		view.body.who = meta.names.keys()[i%5]
 	return view
 
+## 样例是早先导出的，卡上只有旧写法的 lines。卡面现在照引擎的整句（says）排，
+## 这里按 id、等级向引擎要一份 says 补上（架子、uid 都不动，写死这些的测试照旧）。
+static func engine_says(node: Variant) -> void:
+	if node is Array:
+		for v: Variant in node:
+			engine_says(v)
+	elif node is Dictionary:
+		if node.has("id") and node.has("tier") and node.has("lines") and not node.has("says") \
+				and not RunData.item(str(node.id)).is_empty():
+			var said: Dictionary = RunCards.phrase_card({"id":str(node.id),"tier":int(node.tier)})
+			node.says = said.get("says",[])
+		for v: Variant in node.values():
+			engine_says(v)
+
 static func fixture(name: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -363,6 +377,9 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("top") is Dictionary:
 		view.top.erase("morning")
 		view.top.erase("news")
+	engine_says(view)
+	if view.get("phase") == "plank":
+		plank_words(view)
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
@@ -399,6 +416,12 @@ static func variant(n: String) -> Dictionary:
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
+		"end-later":
+			# 架子最多九件，一排放得下；这里故意多给几件，看翻页。
+			for k: int in 5:
+				var extra: Dictionary = view.body.pick[k].duplicate(true)
+				extra.i = view.body.pick.size()
+				view.body.pick.append(extra)
 		"end-choose":
 			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
 			view.can = ["choose","pick"]
@@ -438,22 +461,31 @@ static func extra_choices(view: Dictionary) -> void:
 	for c: Dictionary in data("end").shelf.items.slice(4):
 		view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
 
+## 木板的名字和说明照引擎现在的说法（样例是早先导出的，木板换过名字）。
+static func plank_words(view: Dictionary) -> void:
+	var table: Dictionary = SysData.db().get("planks",{})
+	var day: int = int(view.get("top",{}).get("day",1))
+	for k: String in ["options","spare","laid"]:
+		for p: Variant in view.body.get(k,[]):
+			if p is Dictionary and table.has(str(p.get("id",""))):
+				p.name = str(table[str(p.id)].get("name",p.id))
+				p.text = SysText.plank_text(str(p.id),day)
+
 static func manual_plank(view: Dictionary, n: String) -> void:
 	view.can = ["lay","leave"]
-	view.body.laid = [{"id":"a","name":"长钉","seg":1},{"id":"b","name":"垫脚","seg":1},
-		{"id":"c","name":"你先歇会儿","seg":3}]
+	view.body.laid = [{"id":"dingban","name":"","seg":1},{"id":"tuban","name":"","seg":1},
+		{"id":"kaimenban","name":"","seg":3}]
 	view.body.options[0].segs = [1,2,3]
 	view.body.options[1].segs = [2]
 	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"这一段铺满了"},{"seg":2,"ok":true},
-		{"seg":3,"ok":false,"why":"只能铺在中段"}]
-	view.body.options[0].seg_why = {"1":"满了，要换下一块","2":"","3":""}
-	view.body.laid[0].text = "落下的方块钉在这一段。"
-	view.body.laid[1].text = "这一段的圆块滚过去时，留一块方的。"
+		{"seg":3,"ok":false,"why":"只能铺在中间"}]
+	view.body.options[0].seg_why = {"1":"这一段铺满了，要换下一块","2":"","3":""}
 	if n == "relocate":
 		view.body.laid[0] = view.body.options[0].duplicate(true)
 		view.body.laid[0].seg = 1
-		view.body.spare = [{"i":0,"id":"a","name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+		view.body.spare = [{"i":0,"id":"dingban","name":"","text":"","segs":[2,3]}]
 		view.body.options = []
+	plank_words(view)
 
 # 首局样例已跳过弯法，按真实功能表组装第三局可见的选择页。
 static func unlocked_bends() -> Dictionary:
@@ -468,12 +500,10 @@ static func unlocked_bends() -> Dictionary:
 		"can":["pick","choose"]}
 
 static func bends(view: Dictionary, n: String) -> void:
-	var rules := ["什么都不改。","不能合档。拆件时，口和底都能拿走。","肚里空的开场盖着睡三秒，有东西的不睡。",
-		"同族、同大小、同厚薄的两件也能合。","架子最多七格。套不看大小，出十成力。","我落的块全钉死。三段都按两段算。"]
+	# 说明照 data/systems/handles.json（15 号文档改好的），不再用旧写法覆盖。
 	for i: int in view.body.options.size():
 		var choice: Dictionary = view.body.options[i]
 		choice.locked = n == "handle-open" and i >= 2
-		choice.text = rules[i]
 	view.body.ranks[1].locked = false
 	if n == "handle-no-rank":
 		view.body.erase("rank")

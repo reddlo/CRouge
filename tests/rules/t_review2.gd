@@ -313,7 +313,7 @@ static func star_cases() -> Array:
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"mopan": ["改成"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
+	var want := {"mopan": ["3 级时："], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:

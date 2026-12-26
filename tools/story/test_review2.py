@@ -401,9 +401,9 @@ def t11_check_py_checks_again():
 def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
     on_cards = [k for k, v in terms.items() if v.get("list", "物品说明") == "物品说明"]
-    assert len(on_cards) <= 32, len(on_cards)  # 统筹 12-27：只数「物品说明」那组，随 check_more
+    assert len(on_cards) <= 36, len(on_cards)  # 统筹 12-27：只数「物品说明」那组，随 check_more（第三轮审查后放宽到 36）
     assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
-    assert terms["大容量"]["text"] == "放在里面的小物品效果更强，最多 150%。", terms["大容量"]["text"]
+    assert "150%" in terms["大容量"]["text"], terms["大容量"]["text"]  # 文字归系统线改，这里只看上限数
 
 
 @test

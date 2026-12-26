@@ -100,12 +100,18 @@ func annotate(r: Rect2) -> Rect2:
 	var strip: Rect2 = r
 	var side: bool = r.size.x > 1000 and r.size.y < 230
 	var across: bool = r.size.x > 1230 and not side
+	# 宽栏一条一行；有哪条一行写不下就都给两行（名词解释变长了，不截断）
+	var wide_rows: int = 1
+	var note_w: float = (r.size.x/footnotes.size() if across else (613.0 if side else r.size.x))-200
+	for note: String in footnotes:
+		if wrap_text(_body,note,30 if large else 24,note_w).size() > 1:
+			wide_rows = 2
 	if side:
 		strip.position.x = r.end.x-613
 		strip.size.x = 613
 		r.size.x -= 619
 	else:
-		var per_note: float = (42 if large else 39)*(2 if r.size.x < 900 else 1)   # 窄栏只放一条脚注，折两行
+		var per_note: float = (42 if large else 39)*(2 if r.size.x < 900 else wide_rows)   # 窄栏只放一条脚注，折两行
 		strip.size.y = per_note*(1 if across or r.size.x < 900 else footnotes.size())
 		strip.position.y = r.end.y-strip.size.y
 		r.size.y -= strip.size.y+5
@@ -114,7 +120,7 @@ func annotate(r: Rect2) -> Rect2:
 	if across:
 		step.x /= footnotes.size()
 	else:
-		step.y = strip.size.y if r.size.x < 900 else minf(63,step.y/footnotes.size())
+		step.y = strip.size.y if r.size.x < 900 else minf(63*wide_rows,step.y/footnotes.size())
 	var shown_notes: int = 1 if r.size.x < 900 and not across else footnotes.size()
 	for i: int in shown_notes:
 		var offset := Vector2(i*step.x,0) if across else Vector2(0,i*step.y)
@@ -122,7 +128,7 @@ func annotate(r: Rect2) -> Rect2:
 		var term: String = footnotes[i].get_slice("　",0)
 		var w: float = width(_body,term,30 if large else 24)+8
 		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
-		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,2 if r.size.x < 900 else 1)
+		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,2 if r.size.x < 900 else wide_rows)
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":box})
 	if not pending.is_empty():
@@ -199,8 +205,8 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 		rows.append({"text":text,"color":INK})
 	if card.get("star") is Dictionary:
 		var star: Dictionary = card.star
-		var tag: String = "★  " if star.on else "★ "+TIERS[int(star.tier)]+"解锁  "
-		rows.append({"text":tag+str(star.text),"color":PLUM})
+		var line: String = "★  "+str(star.text) if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],str(star.text))
+		rows.append({"text":line,"color":PLUM})
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():
 		if not parts[i].is_empty():
@@ -427,7 +433,7 @@ func _block_height(texts: Array, pt: int, w: float, scale: float) -> float:
 func _star_line(card: Dictionary) -> String:
 	if not card.get("star") is Dictionary or str(card.star.get("text","")) == "" or bool(card.star.get("on",false)):
 		return ""
-	return "%s解锁：%s" % [TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text)]
+	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text))
 
 func side_extras(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []

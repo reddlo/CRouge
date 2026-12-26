@@ -380,7 +380,7 @@ func reading_area() -> Rect2:
 		"plank","pick":
 			if view.phase == "pick" and body.get("kind","") == "dent":
 				return Rect2(52,635,1800,104)
-			return Rect2(47,523,1824,125 if guiding() else (153 if not held.is_empty() else 211))
+			return Rect2(47,600,1824,88 if guiding() else (116 if not held.is_empty() else 174))   # 上面三选一的说明会长到四行
 		"seen":
 			return Rect2(455,671,1407,236)
 	return Rect2()

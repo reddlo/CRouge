@@ -12,6 +12,12 @@ static func family_name(fam: String) -> String:
 static func level_name(tier: int) -> String:
 	return "%d 级" % (clampi(tier,0,3)+1)
 
+## 「N 级解锁：……」那一句。引擎的句子自己以「3 级时：」开头时不再加前缀（不然写成「3 级解锁：3 级时：……」）。
+static func star_line(tier_label: String, text: String) -> String:
+	if RegEx.create_from_string("^\\s*\\d+\\s*级时").search(text) != null:
+		return text
+	return "%s解锁：%s" % [tier_label,text]
+
 static func clean(value: String) -> String:
 	return value
 
@@ -83,7 +89,8 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		if int(belly.get("left",-1)) >= 0:
 			content += "  还剩 %d 晚" % int(belly.left)
 	# 14 第 1 条：肚子还没开时那一格写「第三天开」（骨架的 belly_lock）。
-	if content.is_empty() and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":
+	# 只有大件才有肚子：1 格的不写「第三天开」（主人 12-27）
+	if content.is_empty() and int(data.get("cells",1)) > 1 and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":
 		content = str(data.belly_lock)
 	if stored > 0:
 		if belly is Dictionary and belly.get("kind")=="攒":

@@ -91,7 +91,8 @@ func _assert_pause(stage: ShellStage, page: Page, battle: Dictionary, actions: A
 func _both_sides() -> void:
 	var me := {"cells":9,"items":[]}
 	for item: Array in [["douyanban",1],["douyanban",2],["douyanban",3],["baofu",4],["gundan",6],["huiqianhe",7]]:
-		me.items.append({"id":item[0],"tier":0,"cell":item[1]})
+		# 零钱盒「从左右两件里各收一些」在 3 级解锁里
+		me.items.append({"id":item[0],"tier":2 if item[0] == "huiqianhe" else 0,"cell":item[1]})
 	var foe := {"cells":9,"items":[]}
 	var opts := {"line":9000,"log":true}
 	var run := RunBattle.run(me,foe,opts)
@@ -116,8 +117,7 @@ func _both_sides() -> void:
 			else:
 				sent += 1
 	print("实战斗沿板 ",depths,"，包袱递出 ",sent," 次，会钱盒收来 ",pulled," 次")
-	# 物品线改过会钱盒：现在的数据里没有「从两侧肚里收」的物品（会钱盒说明还写着收，能力表已没有），收回那半只在有时查。
-	assert(depths==[4,5,5] and sent>0)
+	assert(depths==[4,5,5] and sent>0 and pulled>0)
 	game.seek(0)
 	assert(game.need==[3,3])
 	game.seek(run.log.size()-1)

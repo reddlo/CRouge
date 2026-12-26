@@ -23,6 +23,7 @@ var _side_width: float = 0.0
 var _slot: int = -1
 var _lines: Array[String] = []
 var _more: String = ""
+var _star_row: String = ""   # 「2 级解锁：……」写成卡上最后一行（主人 12-27：只有标签没内容不行）
 var _status: PackedStringArray = []
 
 func _init() -> void:
@@ -47,7 +48,8 @@ func setup(data: Dictionary, status: String = "") -> void:
 	live = Copy.clean(status)
 	_status = live.split("\n",false)
 	_lines = Copy.rows(data)
-	_more = _star()
+	_star_row = _star()
+	_more = ""
 	figure.setup(data,"card")
 	var key := str(data.get("id",data.get("name","")))+str(data.get("terms",[]))
 	if key!=_note_key:
@@ -142,8 +144,9 @@ func _measure(changes: Array[String]) -> void:
 		used += width
 		placed.append(i)
 	var body := maxi(1,_lines.size()+mini(2,_status.size()))
-	_line_h = minf(44.0,(size.y-107)/maxi(1,body+rows+_notes.size()))
-	_foot = size.y-21-_line_h*_notes.size()
+	var foot_rows: int = _notes.size()+(1 if _star_row != "" else 0)
+	_line_h = minf(44.0,(size.y-107)/maxi(1,body+rows+foot_rows))
+	_foot = size.y-21-_line_h*foot_rows
 	_body_bottom = _foot-_line_h*rows
 	for i: int in placed:
 		var box := _slot_boxes[i]
@@ -156,7 +159,7 @@ func _star() -> String:
 	if info is Dictionary and info.get("text"):
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
-		return ("★ " if active else "☆ %s解锁  " % Cut.TIERS[tier])+Copy.clean(str(info.text))
+		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(str(info.text)))
 	return ""
 
 func _draw() -> void:
@@ -190,10 +193,12 @@ func _draw() -> void:
 		_print(line,rect.grow(-7),Cut.px(26),Cut.PAPER)
 
 func _heading(x: float, w: float) -> void:
-	var tags: Variant = card.get("tags",[])
-	var label := " · ".join(tags) if tags is Array else str(tags)
-	var meta := "%d 格   %s   %s" % [int(card.get("cells",1)),label.replace("盖","滑"),
-		Cut.TIERS[clampi(int(card.get("tier",0)),0,3)]]
+	# 跟右侧物品卡同一套：「占 1 格 · 气泡 · 1 级」
+	var meta_parts := PackedStringArray(["占 %d 格" % int(card.get("cells",1))])
+	if str(card.get("fam","")) != "":
+		meta_parts.append(Copy.family_name(str(card.fam)))
+	meta_parts.append(Cut.TIERS[clampi(int(card.get("tier",0)),0,3)])
+	var meta := " · ".join(meta_parts)
 	Cut.text(self,str(card.get("name","")),Rect2(x,17,w*0.30,60),Cut.px(41),
 		Cut.INK,true,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.text(self,meta,Rect2(x+w*0.55,18,w*0.45,58),Cut.px(26),
@@ -234,6 +239,8 @@ func _footnotes(x: float, w: float) -> void:
 	for i: int in _notes.size():
 		var area := Rect2(x,_foot+i*_line_h,w,_line_h)
 		_print(_notes[i],area,maxi(24,mini(Cut.px(24),floori(_line_h-3))),Cut.FOE)
+	if _star_row != "":
+		_print(_star_row,Rect2(x,_foot+_notes.size()*_line_h,w,_line_h),maxi(24,mini(Cut.px(24),floori(_line_h-3))),Cut.ME)
 	if not _noted and _notes and is_visible_in_tree():
 		Notes.mark_seen(card)
 		_noted = true

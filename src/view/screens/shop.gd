@@ -2,6 +2,8 @@ extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
 var inspected: int = -1
+# 这一趟进的是哪家店（第几天、第几步、店主）。头一次进来不默认选中货，免得从路口连点「前往」就买下第一件。
+var _visit: String = ""
 # 购买时没有 uid。等本次买入回传的新视图后，再用它给的 uid 完成指定落点。
 var delivery: Dictionary = {}
 
@@ -45,6 +47,11 @@ func reset_page() -> void:
 		delivery = {}
 	selected = 0
 	inspected = -1
+	var visit: String = "%d/%d/%s" % [int(top.get("day",0)),int(top.get("step",0)),str(body.get("who",""))]
+	if visit != _visit:
+		_visit = visit
+		selected = -1
+		return
 	for i: int in body.goods.size():
 		if not body.goods[i].sold:
 			selected = i
@@ -61,6 +68,8 @@ func paint() -> void:
 	if not guiding():
 		standing(body.who,118,736,130,mood(body))
 		words(Rect2(10,736,226,40),with_role(str(body.who)),24,PLUM,true,1)
+		if str(body.get("trait","")) != "":   # 这家店的特色，写在店主名字旁边
+			words(Rect2(250,694,1010,32),str(body.trait),24,GREEN,true,0)
 		if held.is_empty() and str(body.line) != "":
 			var bubble := Rect2(250,540,1010,150)
 			draw_rect(bubble,PAPER)
@@ -72,7 +81,7 @@ func paint() -> void:
 	paint_shelf()
 
 func default_reading() -> Dictionary:
-	if overlay == "" and not body.goods.is_empty():
+	if overlay == "" and not body.goods.is_empty() and selected >= 0:
 		return body.goods[selected].card
 	return super.default_reading()
 
@@ -115,6 +124,12 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	item(shown,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
 		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
+	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
+	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
+	if can("merge") and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
+		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
+		draw_rect(tag_twin,GREEN)
+		words(tag_twin,"能合成升级",24,PAPER,true,1)
 	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
 	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
 	# 类型图标放在类型那行字前面
@@ -126,6 +141,12 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
 	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
 	var listed: int = int(g.get("list_price",g.price))
+	if bool(g.get("half",false)) and listed == int(g.price):
+		listed = int(g.price)*2   # 半价：没给标价就按两倍写原价
+	if bool(g.get("half",false)):
+		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
+		draw_rect(half_tag,LIVE)
+		words(half_tag,"半价",24,INK,true,1)
 	if listed != int(g.price):
 		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
 		words(old,str(listed),24,PLUM,false,1)
@@ -141,7 +162,12 @@ func actions() -> void:
 	var buyable: bool = false
 	var buy_label: String = ""
 	var reason: String = ""
-	if not body.goods.is_empty():
+	if selected < 0:
+		buy_label = "购买"
+		reason = "先点一件物品"
+		if peek == null or not peek.visible:
+			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
+	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
 		reason = buy_reason(g,selected)
 		buyable = reason == ""
@@ -219,7 +245,7 @@ func key(code: Key) -> bool:
 	return super.key(code)
 
 func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1:
+	if z.get("id","").begins_with("good") and held.is_empty() and inspected == -1 and selected >= 0:
 		selected = int(z.action.i)
 
 func take(z: Dictionary) -> void:
