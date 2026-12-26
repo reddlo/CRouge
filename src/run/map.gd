@@ -110,13 +110,28 @@ static func _mainline_due(state: Dictionary) -> bool:
 	return false
 
 
-static func _scene_opt(state: Dictionary, scenes: Array, used: Array) -> Dictionary:
+static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary:
+	var scenes := fresh_first(state, all)
 	var weights: Array = scenes.map(func(x): return int(x.get("weight", 3)))
 	var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
 	used.append(str(sc["id"]))
 	var who := str(sc.get("cast", [""])[0])
 	return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
 		"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+
+
+## 没见过的优先；都见过了，只在最久没见的那几段里挑（审查二 剧情 11，统筹定）。
+## 老存档只有 seen 没有 seen_last 的，当作第 0 局见过，算最久。
+static func fresh_first(state: Dictionary, scenes: Array) -> Array:
+	var ever: Array = state.get("seen_ever", [])
+	var unseen := scenes.filter(func(x): return not ever.has(str(x["id"])))
+	if not unseen.is_empty():
+		return unseen
+	var last: Dictionary = state.get("hist", {}).get("seen_last", {})
+	var oldest := 1 << 30
+	for x in scenes:
+		oldest = mini(oldest, int(last.get(str(x["id"]), 0)))
+	return scenes.filter(func(x): return int(last.get(str(x["id"]), 0)) == oldest)
 
 
 ## 第一局第三天教托付：固定是半块旧门槛（托付 7），这一天第一步就摆出来。

@@ -15,7 +15,8 @@ static func snapshot(meta: Dictionary) -> Dictionary:
 	return {"runs": runs, "dianzi_n": 2006 + runs * 8, "fengkou_n": 2007 + runs * 8, "places": meta.get("places", {}),
 		"old_handles": meta.get("past", []).size(), "held_quests": meta.get("held_quests", []),
 		"flaws_carried": meta.get("flaws_carried", []), "fengkou_layers": 6 - meta.get("ending5", []).size(),
-		"daodao_knots": mini(6, knots), "endings": ends}
+		"daodao_knots": mini(6, knots), "endings": ends,
+		"seen_last": meta.get("seen_last", {}).duplicate()}
 
 
 static func ok(state: Dictionary, hist: Dictionary) -> bool:

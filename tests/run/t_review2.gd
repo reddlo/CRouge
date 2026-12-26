@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only"]:
 		call(f)
 
 
@@ -151,3 +151,53 @@ func s0_mainline_ignores_clue_cap() -> void:
 	s2["clues"] = {"nailed_flat": 2}
 	s2["day"] = 2
 	ok(RunScenesData._ok(s2, RunScenesData.by_id("fengkou_bundle")), "剧情0 第二天先看过两段钉子的非主线，封口那包仍能出")
+
+
+## 剧情 11：没见过的优先，都见过挑最久没见的；跨局存档记下每段最后出现在第几局。
+func s11_fresh_first() -> void:
+	var a := {"id": "a"}
+	var b := {"id": "b"}
+	var c := {"id": "c"}
+	var s := {"seen_ever": ["a", "b"], "hist": {"seen_last": {"a": 1, "b": 3}}}
+	ok(RunMap.fresh_first(s, [a, b, c]) == [c], "剧情11 有没见过的就只在没见过的里挑")
+	ok(RunMap.fresh_first(s, [a, b]) == [a], "剧情11 都见过了挑最久没见的")
+	var old := {"seen_ever": ["a", "b"], "hist": {"seen_last": {"b": 3}}}
+	ok(RunMap.fresh_first(old, [a, b]) == [a], "剧情11 老存档没记第几局的算最久")
+	var st := RunFlow.new_run(3, "plain", 0, {})
+	st["meta_delta"]["seen"] = ["x1"]
+	var m := RunSave.merge_meta(RunSave.new_meta(), st)
+	st["meta_delta"]["seen"] = ["x2"]
+	m = RunSave.merge_meta(m, st)
+	ok(int(m["seen_last"]["x1"]) == 1 and int(m["seen_last"]["x2"]) == 2, "剧情11 跨局存档记下最后出现在第几局 %s" % str(m["seen_last"]))
+	ok(RunFlow.new_run(4, "plain", 0, m)["hist"]["seen_last"].has("x2"), "剧情11 开局抄进 hist")
+	# 真路口：第二局起，上一局看过的非主线不会压过没见过的
+	var m2 := RunSave.new_meta()
+	m2["runs"] = 3
+	var s2 := RunFlow.new_run(21, "plain", 0, m2)
+	s2["day"] = 3
+	var cands: Array = RunScenesData.eligible(s2).filter(func(x): return str(x.get("kind", "")) != "mainline")
+	if cands.size() >= 2:
+		m2["seen"] = [str(cands[0]["id"])]
+		m2["seen_last"] = {str(cands[0]["id"]): 3}
+		var hit := 0
+		for seed in 40:
+			var s3 := RunFlow.new_run(300 + seed, "plain", 0, m2)
+			s3["day"] = 3
+			var o := RunMap._scene_opt(s3, cands, [])
+			hit += 1 if str(o["pay"]["scene"]) == str(cands[0]["id"]) else 0
+		ok(hit == 0, "剧情11 上一局看过的那段，还有没见过的时不出（出了 %d 次）" % hit)
+
+
+## 剧情 11：第一局专用的开场（凑数）第二局起不出；同一局看过的不再出。
+func s11_first_run_only() -> void:
+	var s1 := RunFlow.new_run(31, "plain", 0, {})
+	s1["seen"] = []
+	s1["day"] = 1
+	ok(_eligible_ids(s1).has("day1_filler"), "剧情11 第一局第一天有凑数")
+	var s2 := RunFlow.new_run(32, "plain", 0, {"runs": 1, "seen": ["day1_filler"]})
+	s2["seen"] = []
+	s2["day"] = 1
+	var ids := _eligible_ids(s2)
+	ok(not ids.has("day1_filler") and ids.has("day1_again"), "剧情11 第二局第一天只有又凑一回，没有凑数 %s" % str(ids.filter(func(x): return str(x).begins_with("day1"))))
+	s2["seen"] = ["day1_again"]
+	ok(not _eligible_ids(s2).has("day1_again"), "剧情11 同一局看过的不再出")

@@ -168,7 +168,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": []}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -188,9 +188,12 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	var d: Dictionary = state.get("meta_delta", {})
 	var end: Dictionary = d.get("end", {}) if d.get("end") is Dictionary else {}
 	m["runs"] = int(m["runs"]) + 1
+	var last: Dictionary = m.get("seen_last", {})
 	for x in d.get("seen", []):
 		if not m["seen"].has(x):
 			m["seen"].append(x)
+		last[str(x)] = int(m["runs"])  # 这一段最后出现在第几局，选场面时最久没见的先来
+	m["seen_last"] = last
 	for x in d.get("flags", []):
 		if not m["flags"].has(x):
 			m["flags"].append(x)

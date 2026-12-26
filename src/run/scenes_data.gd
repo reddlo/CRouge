@@ -5,6 +5,8 @@ class_name RunScenesData
 const STORY_DIR := "res://data/story/scenes/"
 const FALLBACK_DIR := "res://data/run/scenes/"
 const CLUE_CAP := 2
+## 第一局专用、往后不出的场面。数据里写 "first_run_only": true 也算；这张表是数据补上之前的兜底。
+const FIRST_RUN_ONLY := ["day1_filler"]
 
 
 static func load_scenes() -> Array:
@@ -53,6 +55,8 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 	if state["seen"].has(id):
 		return false
 	if str(sc.get("kind", "")) == "once_ever" and state.get("seen_ever", []).has(id):
+		return false
+	if (bool(sc.get("first_run_only", false)) or FIRST_RUN_ONLY.has(id)) and int(state.get("hist", {}).get("runs", 0)) > 0:
 		return false
 	var w: Dictionary = sc.get("when", {})
 	var days: Array = w.get("day", [1, 8])
