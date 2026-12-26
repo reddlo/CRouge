@@ -81,21 +81,5 @@ func _first() -> void:
 	view.seek_event(b.log.size()-1)
 	await process_frame
 	view.hide()
-	var after := Page.new()
-	root.add_child(after)
-	assert(after.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts))
-	assert(after.analysis.words == b.result.words)
-	for share: Dictionary in b.result.shares:
-		var key := "0:%d" % int(share.cell)
-		var fact: Dictionary = after.analysis.stats[key]
-		assert(share.n == fact.n and share.rings == fact.rings and share.idle == fact.idle)
-	var points := Replay.LogReadT.turning_points(b.log,3)
-	assert(after.analysis.turns.size()==points.size())
-	for j: int in points.size():
-		var marker: Dictionary = after.analysis.turns[j]
-		assert(marker.t == points[j].t and marker.before == points[j].from and marker.d == points[j].to)
-		assert(b.log[marker.i].s == points[j].who)
-		after.jump_to(marker.i)
-		assert(after.preview.frame.tick == marker.t)
-		after._close_preview()
+	# 15 第五节：战后分析页拿掉，这里不再核对它的转折和切面。
 	await process_frame

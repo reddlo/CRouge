@@ -108,7 +108,7 @@ static func count_word(n: int) -> String:
 func goal(side: int) -> String:
 	var cause := str(state.depth[side]) if state.depth[side] else _cause[side]
 	var number := count_word(goal_count(side))
-	return cause+"　要舀"+number+"瓢" if cause else "舀满"+number+"瓢就赢"
+	return cause+"　要装 "+str(goal_count(side))+" 桶" if cause else "先装满 %d 桶获胜" % goal_count(side)
 
 func _first_line() -> int:
 	for e: Dictionary in score.events:

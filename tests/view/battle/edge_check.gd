@@ -138,7 +138,7 @@ func _pointer(view: FightView) -> void:
 	view._pointer(f.anchor("0/3/圆"))
 	assert(f.hover == "0/3/圆" and "钉住 33" in HUD._detail(f))
 	view._pointer(f.bucket(0))
-	assert(f.hover == "0" and "我的斗" in HUD._detail(f))
+	assert(f.hover == "0" and "我方的斗" in HUD._detail(f))
 	view._click(HUD.button(5).get_center())
 	assert(view.speed == 4.0)
 	view._click(HUD.SCRUB.get_center())

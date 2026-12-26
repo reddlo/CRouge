@@ -76,6 +76,7 @@ func draw_pair(r: Rect2) -> void:
 	if r.size.y >= 278 and r.size.x > 900:
 		r = annotate(r)
 	if r.size.x < 900:
+		r.size.y -= 44   # 底下一行留给翻页提示
 		var h: float = (r.size.y-8)*0.5
 		for i: int in 2:
 			comparison(i,Rect2(r.position+Vector2(0,(h+8)*i),Vector2(r.size.x,h)))
@@ -96,7 +97,8 @@ func annotate(r: Rect2) -> Rect2:
 		strip.size.x = 613
 		r.size.x -= 619
 	else:
-		strip.size.y = (42 if large else 39)*(1 if across else footnotes.size())
+		var per_note: float = (42 if large else 39)*(2 if r.size.x < 900 else 1)   # 窄栏只放一条脚注，折两行
+		strip.size.y = per_note*(1 if across or r.size.x < 900 else footnotes.size())
 		strip.position.y = r.end.y-strip.size.y
 		r.size.y -= strip.size.y+5
 	slab(strip,PLUM,-1)
@@ -104,14 +106,15 @@ func annotate(r: Rect2) -> Rect2:
 	if across:
 		step.x /= footnotes.size()
 	else:
-		step.y = minf(63,step.y/footnotes.size())
-	for i: int in footnotes.size():
+		step.y = strip.size.y if r.size.x < 900 else minf(63,step.y/footnotes.size())
+	var shown_notes: int = 1 if r.size.x < 900 and not across else footnotes.size()
+	for i: int in shown_notes:
 		var offset := Vector2(i*step.x,0) if across else Vector2(0,i*step.y)
 		var box := Rect2(strip.position+offset,step).grow_individual(-10,0,-9,0)
 		var term: String = footnotes[i].get_slice("　",0)
 		var w: float = width(_body,term,30 if large else 24)+8
 		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
-		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER)
+		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,2 if r.size.x < 900 else 1)
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":box})
 	if not pending.is_empty():
@@ -121,7 +124,8 @@ func annotate(r: Rect2) -> Rect2:
 
 func page_hint(r: Rect2) -> void:
 	var single_wide: bool = columns.size() == 1 and r.size.x > 900
-	var rect := Rect2(r.end.x-184,r.position.y+5,180,39)
+	# 窄说明栏（16 的右边三分之一）里翻页提示放在底边，不压标题。
+	var rect := Rect2(r.end.x-184,r.position.y+5,180,39) if r.size.x > 900 else Rect2(r.end.x-184,r.end.y-42,180,39)
 	var text: String = "滚轮 / I  %d/%d" % [page+1,pages]
 	if single_wide:
 		rect.position.x = r.position.x+58
@@ -142,6 +146,8 @@ func single(card: Dictionary, r: Rect2) -> void:
 	else:
 		content.position.y += 92
 		content.size.y -= 92
+	if not wide:
+		content.size.y -= 44   # 窄说明栏底下留一行给翻页提示
 	content = annotate(content)
 	slab(content,PAPER,-1)
 	read_rows(content.grow_individual(-6,-5,-11,-5),effects(card))

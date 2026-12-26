@@ -9,16 +9,13 @@ func paint() -> void:
 	if int(top.day) == 8:
 		eighth_night()
 		return
-	slab(Rect2(18,102,1217,628),PAPER,-7)
-	slab(Rect2(1259,307,618,426),PAPER,-5)
 	header()
+	side_panel()
 	var foe: Dictionary = body.foe
 	var who: String = foe.get("who",foe.name)
 	standing(who,149,293,180,mood(foe))
 	var warnings: Array = body.warn.duplicate()
 	notice(foe,warnings)
-	if warnings.is_empty():
-		words(Rect2(1298,337,536,211),"指向对面的物品，\n看看它怎么响。",32,PLUM,false,1,2)
 	var foe_cards: Array = Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms))
 	align(foe_cards)
 	rack.plank_names = {}
@@ -28,22 +25,19 @@ func paint() -> void:
 			rack.plank_names[seg] = []
 		rack.plank_names[seg].append(str(b.get("name",b.get("id",""))))
 	facing_row(foe_cards,Rect2(0,298,0,306 if held.is_empty() else 254))
-	# 「我的」板材写到架子下的段名后面，不再单画一条；省出的高度给对面的架子。
 	aligned_planks(612 if held.is_empty() else 560,foe.get("planks",[]))
-	var room: int = 3-mini(2,body.get("deliver",[]).size())
-	for i: int in mini(warnings.size(),room):
-		slab(Rect2(1287,347+81*i,27,34),PLUM,7)
-		words(Rect2(1339,328+81*i,535,77),it_not_he(warnings[i]),30,INK,false,0,2)
+	# 16：右边说明栏——上面读条，中间提醒（直接写字），下面本页按钮；主按钮「开始战斗」。
 	var handover: Array = body.get("deliver",[])
-	if handover.is_empty():
-		button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
-	else:
-		# 14 第 17 条：今晚的对手就是收件人，先当面交，它收了再压。交货按钮在上，「压」照旧是最该点的。
-		for i: int in mini(2,handover.size()):
-			var d: Dictionary = handover[i]
-			button("deliver%d" % i,Rect2(1280,537-64*i,583,58),"当面交给%s · %s" % [d.get("to",""),d.get("name","")],
-				{"do":"deliver","uid":int(d.uid)},false,"",27)
-		button("fight",Rect2(1280,605,583,124 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
+	var room: int = 3-mini(2,handover.size())
+	if warnings.is_empty() and handover.is_empty() and not guiding():
+		words(Rect2(1300,416,600,150),"指向对方的物品，看看它怎么触发。",28,PLUM,false,0,2)
+	for i: int in mini(warnings.size(),room):
+		draw_rect(Rect2(1302,428+58*i,10,30),PLUM)
+		words(Rect2(1322,412+58*i,578,58),it_not_he(warnings[i]),26,INK,false,0,2)
+	for i: int in mini(2,handover.size()):
+		var d: Dictionary = handover[i]
+		second_button(i,"deliver%d" % i,"当面交给%s：%s" % [d.get("to",""),d.get("name","")],{"do":"deliver","uid":int(d.uid)})
+	primary_button("fight","开始战斗",{"do":"fight"})
 	paint_shelf()
 	rack.plank_names = {}
 	frame_opposed(foe_cards)
@@ -84,20 +78,14 @@ func notice(foe: Dictionary, warnings: Array) -> void:
 		# 没有招时把第一条提醒放在招的位置，但字小一号、不上底色，别和招长得一样。
 		move = str(warnings.pop_front())
 		plain = true
-	words(Rect2(272,100,586,76),foe.name,49,INK,true)
-	words(Rect2(870,106,332,65),origin,26,PLUM,false,2,2)
+	words(Rect2(272,96,586,76),foe.name,46,INK,true)
+	words(Rect2(870,102,400,65),origin,26,PLUM,false,2,2)
 	if plain:
 		words(Rect2(278,186,917,100),it_not_he(move),28,PLUM,false,0,3)
 	elif not move.is_empty():
 		slab(Rect2(256,182,959,111),PLUM,-3)
 		words(Rect2(278,182,917,108),tactic(move,917),32,PAPER,false,0,3)
-	if guiding() and guide.get("point","") == "foe":
-		money_hint(Rect2(1263,220,614,61))
-	else:
-		money_hint(Rect2(1263,104,614,58))
-		if foe.line != "":
-			slab(Rect2(1263,173,614,125),PAPER,-5)
-			words(Rect2(1284,173,570,125),foe.line,28,INK,false,0,3)
+	money_hint(Rect2(20,704,1240,60))
 
 func tactic(line: String, span: float) -> String:
 	var pt: int = 40 if large else 32
@@ -197,8 +185,9 @@ var plank_rects: Array[Rect2] = []
 func aligned_planks(y: float, boards: Array) -> void:
 	var split: Array[float] = rack.edges()
 	plank_rects.clear()
-	slab(Rect2(26,y,144,71))
-	words(Rect2(30,y,136,71),"对面",35,PAPER,true,1)
+	# 16：不能点的段标不画成牌子：细线分格、直接写字。
+	words(Rect2(20,y,150,71),"对方木板",28,INK,true,0)
+	draw_line(Vector2(split[0],y+70),Vector2(split[3],y+70),INK,3)
 	for i: int in 3:
 		var label: String = ["近段","中段","梢段"][i]
 		var mats := PackedStringArray()
@@ -207,9 +196,9 @@ func aligned_planks(y: float, boards: Array) -> void:
 				mats.append(str(b.get("name",b.id)))
 		var rect := Rect2(split[i]+3,y,split[i+1]-split[i]-6,71)
 		plank_rects.append(rect)
-		slab(rect,PLUM)
+		draw_line(Vector2(split[i],y+6),Vector2(split[i],y+70),INK,3)
 		var joiner: String = "\n" if mats.size() > 1 else " · "
-		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else ""),26,PAPER,true,1,2)
+		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else "：空"),26,PLUM,false,1,2)
 
 ## 住户一律称「它」（14 第 20 条）。骨架的提醒里还有「他」时界面先照改，骨架那边另报。
 static func it_not_he(line: String) -> String:

@@ -322,7 +322,7 @@ func t10() -> void:
 		var drawn := ""
 		for e: Dictionary in page.audit:
 			drawn += str(e.text)
-		var want: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的沉"}[w]
+		var want: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的重"}[w]
 		check(drawn.contains(want),"小板没写「%s」" % want)
 		for e: Dictionary in page.audit:
 			if e.text == want:

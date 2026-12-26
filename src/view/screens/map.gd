@@ -15,64 +15,74 @@ func paint() -> void:
 		organize()
 		return
 	world.paint(self,margin,1.0,false)
-	world.horizon(self,Vector2(1203,107),260)
-	water(438)
+	header()
+	side_panel()
 	for i: int in body.options.size():
 		path(i,body.options[i])
-	header()
+	second_button(0,"tonight","看今晚的对手",{})
+	if not quests.is_empty():
+		second_button(1,"quests","委托  %d" % quests.size(),{})
 	paint_shelf()
 
 func hit(pos: Vector2) -> Dictionary:
 	var direct: Dictionary = super.hit(pos)
-	if not direct.is_empty() or overlay != "" or not held.is_empty() or pos.y < 132 or pos.y >= 397:
-		return direct
-	# 路牌上方画出的居民与摊棚也能选路。明示按钮始终在读条之外。
-	return super.hit(Vector2(pos.x,445))
+	return direct
+
+## 16：三个去处排在场景区左边三分之二，一张卡一个去处：上面是那里的样子（原画按 0.7 缩），下面是牌子。
+const CARD_W := 408.0
+const ART_K := 0.7
 
 func path(i: int, place: Dictionary) -> void:
-	var x: float = 45 + i*619
-	var y: float = [378,404,391][i]
-	var tilt: float = [31,-36,22][i]
+	var cx: float = 16 + i*(CARD_W+12)
 	var id: String = "path%d" % i
 	var selected: bool = i == chosen and primary(id)
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
-	target(id,Rect2(x,397,582,348),action)
-	var landmark: bool = i == 0 and world.landmark(self,Vector2(x+2,y+16))
+	target(id,Rect2(cx,96,CARD_W,672),action)
+	# 那里的样子：原来按 582 宽画的一套，整体缩到这张卡里。
+	var x0: float = 45 + i*619
+	var y: float = [378,404,391][i]
+	var tilt: float = [31,-36,22][i]
+	var origin := Vector2(cx,96)-Vector2(x0,130)*ART_K
+	draw_set_transform(margin+origin,0,Vector2(ART_K,ART_K))
+	var landmark: bool = i == 0 and world.landmark(self,Vector2(x0+2,y+16))
 	match str(place.kind):
 		"摊子":
 			if landmark:
-				standing(place.who,x+477,y+26,221,mood(place))
+				standing(place.who,x0+477,y+26,221,mood(place))
 			else:
-				stall(Vector2(x+45,y-233),place,i)
+				stall(Vector2(x0+45,y-233),place,i)
 		"小板":
 			if not landmark:
-				weeds(Vector2(x+66,y-144))
-			for j: int in place.get("loot",[]).size():
-				var drop_card: Dictionary = place.loot[j]
-				item(drop_card,Rect2(x+258+j*127,y-111,126,124))
+				weeds(Vector2(x0+66,y-144))
 		_:
-			standing(str(place.who),x+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
-	shape([210,80,279,17,320,15,389,84],INK,Vector2(x,y))
-	beam(Rect2(x,y,581,49),tilt)
-	var ticket := Rect2(x+8,447,565,298)
-	slab(ticket,PAPER,-4)
-	slab(Rect2(x+8,444,565,75),LIVE if selected else INK,-1)
-	words(Rect2(x+26,449,528,65),"%d   %s" % [i+1,place.name],41,INK if selected else PAPER,true)
+			standing(str(place.who),x0+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
+	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))
+	beam(Rect2(x0,y,581,49),tilt)
+	draw_set_transform(margin)
+	if str(place.kind) == "小板":
+		for j: int in place.get("loot",[]).size():
+			var drop_card: Dictionary = place.loot[j]
+			item(drop_card,Rect2(origin+Vector2(x0+258+j*127,y-111)*ART_K,Vector2(126,124)*ART_K))
+	# 牌子：只有名字那一条是能点的样子，其余直接写字。
+	var ticket := Rect2(cx,420,CARD_W,348)
+	draw_rect(ticket,PAPER)
+	draw_rect(ticket,INK,false,3)
+	draw_rect(Rect2(cx,420,CARD_W,64),LIVE if selected else INK)
+	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place.name],36,INK if selected else PAPER,true)
 	var weight: String = str(place.get("weight",""))
-	var span: float = 521.0
+	var span: float = CARD_W-32
 	if weight != "":
-		# 14 第 10 条：小板野物进场前写明比今晚住户轻、差不多还是沉。
-		var label: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的沉"}.get(weight,weight)
-		var tag := Rect2(x+353,526,212,42)
-		slab(tag,PLUM if weight == "沉" else (GREEN if weight == "轻" else INK),-2)
-		words(tag,label,24,PAPER,true,1)
-		span = 318.0
-	words(Rect2(x+30,528,span,40),"%s  ·  %s  ·  %s" % [place.kind,place.place,place.who],25,PLUM,true)
-	words(Rect2(x+30,569,522,123),str(place.line),26,INK,false,0,4)
+		# 14 第 10 条：路边战斗进场前写明比今晚的对手轻、差不多还是重。
+		var label: String = {"轻":"比今晚的轻","差不多":"和今晚的差不多","沉":"比今晚的重"}.get(weight,weight)
+		words(Rect2(cx+CARD_W-196,492,180,38),label,24,PLUM if weight == "沉" else INK,true,2)
+		span = CARD_W-226
+	var kind: String = {"摊子":"商店","小板":"路边战斗","事":"事件"}.get(str(place.kind),str(place.kind))
+	words(Rect2(cx+16,492,span,38),"%s  ·  %s" % [kind,place.place],24,PLUM,true)
+	words(Rect2(cx+16,534,CARD_W-32,150),str(place.line),26,INK,false,0,4)
 	if held.is_empty():
-		if not delivery(place,x):
-			words(Rect2(x+30,694,524,44),str(place.reward),29,INK,true)
+		if not delivery(place,cx):
+			words(Rect2(cx+16,700,CARD_W-32,58),str(place.reward),26,INK,true,0,2)
 
 func delivery(place: Dictionary, x: float) -> bool:
 	if not (place.get("deliver",false) or str(place.reward).contains("交出托付")):
@@ -82,9 +92,9 @@ func delivery(place: Dictionary, x: float) -> bool:
 			continue
 		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
 			continue
-		var r := Rect2(x+21,694,540,47)
-		slab(r,PLUM,-2)
-		words(r.grow(-3),"交给%s · %s" % [place.who,q.name],26,PAPER,false,1)
+		var r := Rect2(x+12,700,CARD_W-24,56)
+		draw_rect(r,PLUM,false,3)
+		words(r.grow(-3),"交给%s · %s" % [place.who,q.name],26,PLUM,false,1)
 		return true
 	return false
 

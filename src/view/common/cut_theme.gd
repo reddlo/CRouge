@@ -78,7 +78,7 @@ static func team(side: int) -> Color:
 	return ME if side == 0 else FOE
 
 static func who(side: int) -> String:
-	return "我" if side == 0 else "对面"
+	return "我方" if side == 0 else "对方"
 
 static func poly(c: CanvasItem, coords: Array, color: Color = INK) -> void:
 	var pts := PackedVector2Array()

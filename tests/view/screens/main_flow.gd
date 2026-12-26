@@ -208,8 +208,9 @@ func verify_result(id: String, action: Dictionary, expected: Dictionary, snapsho
 	if id == "merge-bag":
 		verify(game.shown.bag.items.size() == 1 and game.shown.shelf.items.is_empty(),"背囊合档放错地方")
 	if id in ["star","jia"]:
-		var star: Dictionary = game.shown.shelf.items[0].star
-		verify(star.on and int(star.tier) == int(game.shown.shelf.items[0].tier),"没有真正升到★档")
+		# 14 第 5 条：★已生效就不单列（star 给 null）；还在就得是亮的、档对得上。
+		var star: Variant = game.shown.shelf.items[0].star
+		verify(star == null or (star.on and int(star.tier) == int(game.shown.shelf.items[0].tier)),"没有真正升到★档")
 	if id == "parcel":
 		verify(not game.shown.quests.is_empty() and game.shown.shelf.items[0].belly is Dictionary and game.shown.shelf.items[0].belly.kind == "托付","没接到托付")
 		await click_zone("quests")

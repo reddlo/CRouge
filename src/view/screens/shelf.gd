@@ -127,9 +127,11 @@ func paint(s: Screen, selling: bool) -> void:
 	fits.clear()
 	links.clear()
 	twins.clear()
-	s.slab(Rect2(-s.margin.x-5,764,s.size.x+10,350),s.PLUM,-14)
-	s.words(Rect2(18,795,145,60),"架子",40,s.PAPER,true,1)
-	s.words(Rect2(15,873,148,53),"%d 格" % count,30,s.PAPER,false,1)
+	# 16：我的区——紫色整块，上沿一道墨线，左上角写「我的架子」。
+	s.draw_rect(Rect2(-s.margin.x,780,s.size.x+10,320+s.margin.y),s.PLUM)
+	s.draw_line(Vector2(-s.margin.x,780),Vector2(1920+s.margin.x,780),s.INK,6)
+	s.words(Rect2(14,786,160,44),"我的架子",28,s.PAPER,true,0)
+	s.words(Rect2(14,873,150,53),"%d 格" % count,28,s.PAPER,false,1)
 	var cash: int = int(s.top.get("money",0))
 	var available: int = int(s.top.get("spendable",cash))
 	if cash != available:
@@ -190,13 +192,15 @@ func segments(s: Screen, carry: Dictionary) -> void:
 			s.draw_line(Vector2(split[j]-1,1003),Vector2(split[j]-5,1046),s.PLUM,6)
 		var label: String = ["近段","中段","梢段"][j]+" ×%d" % arms[j]
 		if plank_names.has(j+1):
-			label += " · "+"、".join(plank_names[j+1])
+			var full: String = label+" · "+"、".join(plank_names[j+1])
+			# 放不下就只写几块木板，名字在说明栏里看
+			label = full if s.width(s._body,full,30 if s.large else 26) <= r.size.x-8 else label+" · %d 块木板" % plank_names[j+1].size()
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))
 
 func paint_bag(s: Screen, carry: Dictionary) -> void:
-	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
+	s.words(Rect2(BAG,786,472,44),"背包  %d / %d" % [bag.get("items",[]).size(),capacity],28,s.PAPER,true)
 	var spares: Array = bag.get("loose",[])
 	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
 		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,"",26)
