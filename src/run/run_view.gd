@@ -73,7 +73,8 @@ static func top(s: Dictionary) -> Dictionary:
 	var steps := int(RunEconomy.e("steps"))
 	var step := int(s.get("step", 0))
 	var sky := 0.0
-	match str(s["phase"]):
+	var wild_fight := str(s.get("now", {}).get("kind", "")) == "wild" and ["battle", "result"].has(str(s["phase"]))
+	match str(s["phase"]) if not wild_fight else "":
 		"rack", "battle", "result":
 			sky = 0.95
 		"night", "end":
@@ -153,7 +154,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 	for g in now["goods"]:
 		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
 		var twin := false
-		for where in ["shelf", "bag"]:
+		for where in (["shelf", "bag"] if RunRules.unlocked(s, "merge") else []):
 			for o in s[where]:
 				if str(o["id"]) == str(g["id"]) and int(o["tier"]) == int(g["tier"]):
 					twin = true

@@ -132,6 +132,17 @@ static func _swap(state: Dictionary, uid: int, cell: int, other: int) -> String:
 	var from_bag: bool = find(state, uid)["where"] == "bag"
 	var h_cell := int(h["cell"])
 	var o_cell := int(o["cell"])
+	if not from_bag and _adjacent(h, o):
+		# 挨着的两件：在它俩占的那一段里对调先后
+		var start := mini(h_cell, o_cell)
+		if h_cell < o_cell:
+			o["cell"] = start
+			h["cell"] = start + cells_of(o)
+		else:
+			h["cell"] = start
+			o["cell"] = start + cells_of(h)
+		sort_shelf(state)
+		return ""
 	o["cell"] = -100  # 先把它挪开量一量
 	var ok := fits(state, cell, cells_of(h), uid)
 	if ok and not from_bag:
@@ -151,6 +162,10 @@ static func _swap(state: Dictionary, uid: int, cell: int, other: int) -> String:
 	o["cell"] = h_cell
 	sort_shelf(state)
 	return ""
+
+
+static func _adjacent(a: Dictionary, b: Dictionary) -> bool:
+	return int(a["cell"]) + cells_of(a) == int(b["cell"]) or int(b["cell"]) + cells_of(b) == int(a["cell"])
 
 
 static func _put_on_shelf(state: Dictionary, uid: int, cell: int) -> void:
