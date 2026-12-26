@@ -13,8 +13,9 @@ import yi_b
 import bie_b
 import ding
 import lao
+import bridge_items2
 
-FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao}
+FAMILIES = {"yi": yi_b, "bie": bie_b, "ding": ding, "lao": lao, "bridge-items2": bridge_items2}
 
 
 def catalog():

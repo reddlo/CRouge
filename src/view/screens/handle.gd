@@ -1,10 +1,12 @@
 extends "res://src/view/screens/screen.gd"
 
+const FORMS := ["plain","gou","dou","jia","tao","ding"]
+const NAMES := ["周正","两头钩","塌腰","并脚","弯里弯","一身坑"]
 var selected: int = -1
 var rank: int
 
 func reset_page() -> void:
-	rank = int(body.rank)
+	rank = int(body.get("rank",0))
 	if selected >= 0 and selected < body.options.size() and not body.options[selected].locked:
 		return
 	selected = 0
@@ -25,15 +27,21 @@ func activate(z: Dictionary) -> void:
 		super.activate(z)
 
 func paint() -> void:
-	words(Rect2(73,46,967,113),"怎么提？",79,INK,true)
+	words(Rect2(73,46,967,113),"挑个弯法",79,INK,true)
 	button("back",Rect2(1614,60,234,84),"回去")
 	beam(Rect2(-margin.x,184,size.x,38),-13)
 	for i: int in body.options.size():
 		choice(i,body.options[i])
 	slab(Rect2(-margin.x,643,size.x,492),PLUM,-19)
 	var op: Dictionary = body.options[selected]
-	words(Rect2(74,668,977,109),op.name,65,PAPER,true)
+	words(Rect2(74,668,977,109),form_name(op,selected),65,PAPER,true)
 	words(Rect2(75,794,984,189),op.text,36,PAPER,false,0,4)
+	if body.has("rank_max") and body.has("rank") and can("pick"):
+		difficulty()
+	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
+	button("start",Rect2(1129,893,697,121),"就这么弯",action,true,"",48)
+
+func difficulty() -> void:
 	words(Rect2(1249,662,456,92),"难度  第 %d 阶" % rank,38,PAPER,true,1)
 	button("lower",Rect2(1129,661,102,99),"‹",{},false,"到底" if rank == 0 else "",36)
 	var unavailable: String = "到顶" if rank >= body.rank_max else ""
@@ -43,8 +51,16 @@ func paint() -> void:
 		if int(opt.rank) == rank:
 			words(Rect2(1134,774,692,93),opt.text,30,PAPER,false,1,2)
 	button("higher",Rect2(1726,661,102,99),"›",{},false,unavailable,36)
-	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
-	button("start",Rect2(1129,893,697,121),"就这么提",action,true,"",48)
+
+func form_number(op: Dictionary, i: int) -> int:
+	var named: int = NAMES.find(op.name)
+	if named >= 0:
+		return named
+	var by_id: int = FORMS.find(op.id)
+	return by_id if by_id >= 0 else i
+
+func form_name(op: Dictionary, i: int) -> String:
+	return NAMES[form_number(op,i)]
 
 func choice(i: int, op: Dictionary) -> void:
 	var x: float = 27+313*i
@@ -52,36 +68,44 @@ func choice(i: int, op: Dictionary) -> void:
 	var id: String = "handle%d" % i
 	if selected == i:
 		slab(r,GREEN,-8)
-	var ink: Color = INK if op.locked else PLUM
-	if i == 5:
-		for offset: int in [91,204]:
-			draw_line(Vector2(x+offset,206),Vector2(x+offset,375),INK,8)
-	else:
-		draw_line(Vector2(x+159,206),Vector2(x+159,304),INK,8)
-	var form: int = ["plain","hook","loop","twist","bent","none"].find(op.id)
-	handle_shape(form if form >= 0 else i,Vector2(x+23,256),ink,op.locked)
-	words(Rect2(x+5,467,291,138),str(op.unlock) if op.locked else str(op.name),
+	var form: int = form_number(op,i)
+	var x_pin: float = x+150
+	var y_pin: float = 346 if form == 2 else 297
+	draw_line(Vector2(x_pin,206),Vector2(x_pin,y_pin),INK,8)
+	var anchor := Vector2(x+25,256)
+	handle_shape(form,anchor,op.locked)
+	var unlock: String = str(op.unlock).replace("（托付 32）","")
+	words(Rect2(x+5,467,291,138),unlock if op.locked else form_name(op,i),
 		25 if op.locked else 41,PAPER if selected == i else INK,not op.locked,1,3)
 	option(id)
-	target(id,r,{},str(op.unlock) if op.locked else "")
+	target(id,r,{},unlock if op.locked else "")
 
-func handle_shape(i: int, pos: Vector2, ink: Color, locked: bool) -> void:
-	var paths: Array = [
-		[5,186,26,75,71,21,170,8,230,53,246,172,207,181,191,72,154,48,84,58,59,93,48,182],
-		[2,181,21,97,57,29,172,4,219,32,241,122,221,182,162,180,149,136,191,142,202,116,180,57,84,70,52,117,45,186],
-		[0,178,4,67,43,11,179,0,238,59,249,175,192,202,134,174,126,105,164,113,174,154,208,143,194,77,169,52,74,56,44,85,45,179],
-		[9,186,15,113,161,30,190,65,49,139,56,184],
-		[3,177,57,105,39,63,102,6,190,13,241,151,194,172,156,61,112,52,94,72,115,108,52,186],
-		[9,194,25,97,83,78,105,115,65,132,57,188]
-	]
-	shape(paths[i],INK,pos)
-	if i == 3:
-		shape([247,182,222,111,67,22,43,65,184,137,205,191],INK,pos)
-	if i == 5:
-		shape([149,134,171,81,223,99,251,173,200,190,188,135],INK,pos)
-	else:
-		shape([91,22,158,3,180,39,102,54],ink,pos)
+func handle_shape(i: int, p: Vector2, locked: bool) -> void:
+	match i:
+		0:
+			shape([4,186,24,79,61,26,159,9,217,40,246,179,199,188,182,73,
+				147,51,86,62,64,93,49,189],INK,p)
+		1:
+			shape([4,186,0,121,25,69,76,15,169,4,217,37,249,122,238,189,
+				176,199,145,158,164,130,184,155,207,151,200,99,177,52,88,57,
+				54,95,39,152,64,159,84,123,108,152,77,197],INK,p)
+		2:
+			shape([1,178,24,48,57,6,94,43,126,64,156,45,189,8,228,39,248,175,
+				206,187,189,70,157,102,119,115,62,73,41,191],INK,p)
+		3:
+			shape([103,193,36,127,24,62,72,13,151,3,207,24,232,84,210,134,
+				148,195,128,162,174,102,176,58,135,46,90,55,73,85,83,115,122,170],INK,p)
+		4:
+			shape([3,188,11,85,62,21,148,1,209,19,249,108,245,181,209,187,
+				204,121,175,56,131,43,84,59,51,102,38,188],INK,p)
+			shape([65,178,73,120,107,82,160,72,188,121,184,158,157,186,
+				121,173,123,140,147,144,149,112,121,115,102,142,97,186],INK,p)
+		5:
+			shape([4,188,8,141,36,131,18,110,30,58,57,67,56,32,87,11,
+				102,31,121,6,157,3,162,30,189,13,221,39,203,65,238,68,246,106,
+				220,122,248,139,244,192,193,183,183,100,158,70,110,64,76,95,71,136,56,191],INK,p)
 	if not locked:
-		shape([120,26,154,14,145,23],PAPER,pos)
-		shape([3,164,57,161,53,201,5,197],INK,pos)
-		shape([17,175,41,174,40,189,19,188],PAPER,pos)
+		var band := Vector2(0,54 if i == 2 else 0)
+		shape([95,13,151,5,163,42,107,53],PLUM,p+band)
+		shape([105,15,145,8,148,16,111,22],GREEN,p+band)
+		shape([117,32,145,21,139,29],PAPER,p+band)

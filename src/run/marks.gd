@@ -45,6 +45,9 @@ static func of(state: Dictionary, v: Dictionary, bind: Dictionary) -> String:
 			return "今晚的对手换成它"
 		"step":
 			return "你：下一步去不成"
+		"gain_plank":
+			var nm := str(RunPlanks.row(str(x["id"])).get("name", x["id"]))
+			return ("块 −%d，" % int(x.get("price", 0)) if int(x.get("price", 0)) > 0 else "") + "板材 ← %s" % nm
 		"quest_double":
 			return "%s·肚：里头那样东西，效果翻倍" % _n(state, bind, x)
 		"gain_part":
@@ -60,7 +63,8 @@ static func of(state: Dictionary, v: Dictionary, bind: Dictionary) -> String:
 		"wild":
 			return "压一场"
 		"deliver":
-			return "肚 → %s" % RunQuests.by_id(str(RunShelf.get_item(state, int(x)).get("quest", ""))).get("name", "")
+			var qid := str(x.get("quest", "")) if x is Dictionary else str(RunShelf.get_item(state, int(x)).get("quest", ""))
+			return "交出 → %s" % RunQuests.by_id(qid).get("name", "")
 	return ""
 
 

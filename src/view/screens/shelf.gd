@@ -4,7 +4,7 @@ const Screen := preload("res://src/view/screens/screen.gd")
 const Placement := preload("res://src/view/common/placement_guide.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const FIRST := 178.0
-const PITCH := 120.0
+const SPAN := 1080.0
 const BAG := 1340.0
 const ROW := 827.0
 
@@ -13,6 +13,7 @@ var owners: Array = []
 var shelf: Dictionary
 var bag: Dictionary
 var count: int
+var pitch: float
 var capacity: int
 var placement: Placement
 var fits: Array[Rect2] = []
@@ -26,7 +27,7 @@ func clear_placement() -> void:
 func hints(s: Screen) -> void:
 	if placement == null:
 		placement = Placement.new()
-		placement.z_index = 7
+		placement.z_index = 13
 		placement.size = Vector2(1920,1080)
 		s.add_child(placement)
 	placement.position = s.margin
@@ -38,6 +39,7 @@ func setup(view: Dictionary) -> void:
 	shelf = view.get("shelf",{})
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
+	pitch = SPAN/maxi(1,count)
 	capacity = int(bag.get("cells",0))
 	slots.clear()
 	owners = shelf.get("items",[])+bag.get("items",[])
@@ -74,18 +76,18 @@ func paint(s: Screen, selling: bool) -> void:
 	s.words(Rect2(15,873,148,53),"%d 格" % count,30,s.PAPER,false,1)
 	s.words(Rect2(15,944,148,62),"%d 块" % s.top.get("money",0),34,s.PAPER,true,1)
 	var carry: Dictionary = s.held.get("card",{})
-	var w: float = count * PITCH
+	var w: float = count * pitch
 	s.slab(Rect2(FIRST-13,787,1106,263),s.PAPER,6)
 	s.beam(Rect2(FIRST,803,w,21),-2)
 	for i: int in count:
 		slot(s,i+1,carry)
 	for card: Dictionary in shelf.get("items",[]):
-		var area := Rect2(FIRST+(int(card.cell)-1)*PITCH,ROW,card.cells*PITCH,180)
+		var area := Rect2(FIRST+(int(card.cell)-1)*pitch,ROW,card.cells*pitch,180)
 		draw_card(s,card,area,carry,true)
 	# 起点可以落在原物品覆盖的后半段，举起后也要逐格命中。
 	if not carry.is_empty() and int(carry.cell) > 0:
 		for i: int in range(int(carry.cell)+1,int(carry.cell)+int(carry.cells)):
-			s.target("cell%d" % i,Rect2(FIRST+(i-1)*PITCH,ROW,PITCH,177),{"cell":i})
+			s.target("cell%d" % i,Rect2(FIRST+(i-1)*pitch,ROW,pitch,177),{"cell":i})
 	s.words(Rect2(FIRST,1007,118,40),"里",25,s.PLUM,true)
 	s.words(Rect2(FIRST+w-110,1007,110,40),"外",25,s.PLUM,true,2)
 	paint_bag(s,carry)
@@ -96,30 +98,29 @@ func paint(s: Screen, selling: bool) -> void:
 		clear_placement()
 
 func slot(s: Screen, cell: int, carry: Dictionary) -> void:
-	var x: float = FIRST+(cell-1)*PITCH
-	var rect := Rect2(x,ROW,PITCH,177)
-	s.draw_rect(Rect2(x+50,800,20,15),s.GREEN)
+	var x: float = FIRST+(cell-1)*pitch
+	var rect := Rect2(x,ROW,pitch,177)
+	s.draw_rect(Rect2(x+pitch*0.5-10,800,20,15),s.GREEN)
 	if not carry.is_empty() and why_at(carry,cell) == "":
 		fits.append(rect.grow(-6))
 	if not slots.has(cell):
 		s.words(rect,str(cell),33,s.PLUM,true,1)
 		s.target("cell%d" % cell,rect,{"cell":cell})
 	if cell % 3 == 0 and cell < count:
-		s.draw_line(Vector2(x+120,1004),Vector2(x+120,1043),s.PLUM,6)
+		s.draw_line(Vector2(x+pitch,1004),Vector2(x+pitch,1043),s.PLUM,6)
 
 func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,775,472,52),"背囊  %d / %d" % [bag.get("items",[]).size(),capacity],32,s.PAPER,true)
 	var spares: Array = bag.get("loose",[])
-	if not spares.is_empty() and carry.is_empty():
-		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,
-			"" if s.can("swap_part") else "还没开",26)
+	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
+		s.button("spares",Rect2(1583,772,280,59),"散件 %d" % spares.size(),{},false,"",26)
 	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背囊",34,s.PLUM,true,1)
 		return
-	var pitch: float = 520.0 / capacity
+	var bag_pitch: float = 520.0 / capacity
 	for i: int in capacity:
-		var rect := Rect2(BAG+i*pitch,851,pitch,172)
+		var rect := Rect2(BAG+i*bag_pitch,851,bag_pitch,172)
 		if i < bag.items.size():
 			draw_card(s,bag.items[i],rect,carry,false)
 		else:
@@ -176,7 +177,13 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		var svc: Dictionary = s.body.service.get("scrap",{}) if s.body.get("service") != null else {}
 		var why: String = svc.get("why","")
 		var price: String = " %d 块" % svc.price if svc.has("price") else ""
-		s.button("scrap",Rect2(680,692,216,62),"拆件"+(price if why == "" else ""),{},false,why,26)
+		if why == "":
+			s.button("scrap",Rect2(680,692,216,62),"拆件"+price,{},false,"",26)
+		else:
+			var blocked := Rect2(680,692,216,62)
+			s.slab(blocked,s.PLUM)
+			s.words(blocked.grow(-4),why,25,s.PAPER,false,1)
+			s.target("scrap",blocked,{},why)
 	if card.get("belly",{}).get("kind","") == "套" and s.can("take_out"):
 		s.button("take_out",Rect2(904,692,364,62),"取出 "+str(card.belly.name),{},false,"",28)
 
@@ -203,6 +210,6 @@ func neighbors(card: Dictionary, at: int) -> void:
 			if not (to.contains(side) or to in ["两侧","相邻","邻居","两侧邻居"]):
 				continue
 			var own_cell: int = at if side == "里" else at+int(card.cells)-1
-			var a := Vector2(FIRST+(own_cell-0.5)*PITCH,825)
-			var b := Vector2(FIRST+(cell-0.5)*PITCH,793)
+			var a := Vector2(FIRST+(own_cell-0.5)*pitch,825)
+			var b := Vector2(FIRST+(cell-0.5)*pitch,793)
 			links.append({"from":a,"to":b,"text":"%s → %s" % [line["do"],slots[cell].name]})

@@ -9,8 +9,8 @@
 </g>
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
-<path fill="#181926" fill-rule="evenodd" d="M55 483L189 243L657 142L861 186L966 509L709 442L98 578ZM221 336L333 295L366 375L242 411ZM407 285L598 215L740 240L711 299L449 350Z" />
-<path fill="#181926" fill-rule="evenodd" d="M871 783L969 802L923 888L853 857ZM108 731L43 821L141 869ZM362 119L441 41L712 24L810 69L623 106L510 147Z" />
+<path fill="#181926" fill-rule="evenodd" d="M55 483L189 243L657 142L861 186L966 509L709 442L98 578ZM221 336L333 295L366 375L242 411ZM429 298L604 233L766 244L805 296L703 322L589 299L469 361Z" />
+<path fill="#181926" fill-rule="evenodd" d="M871 783L969 802L923 888L853 857ZM108 731L43 821L141 869ZM362 119L372 52L493 31L525 79L519 122L432 137ZM565 112L593 54L707 39L868 90L735 127Z" />
 <g transform="translate(492 843) rotate(-5) scale(1.44)" >
 <path fill="#181926" fill-rule="evenodd" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
 </g>
@@ -20,8 +20,8 @@
 <g transform="translate(393 232) rotate(-13) scale(1)" >
 <path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L63 -8L99 -5L150 0L63 8Z" data-knife="16"/>
 </g>
-<g transform="translate(401 252) rotate(-14) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L40.3 -4L63.4 -2.5L96 0L40.3 4Z" data-knife="8"/>
+<g transform="translate(387 252) rotate(-14) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L28.6 -4L44.9 -2.5L68 0L28.6 4Z" data-knife="8"/>
 </g>
 
 </g>

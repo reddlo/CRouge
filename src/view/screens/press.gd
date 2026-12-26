@@ -20,6 +20,7 @@ const Art := preload("res://src/view/common/item_art.gd")
 
 static var _images: Dictionary = {}
 static var _feet: Dictionary = {}
+static var _residents: Dictionary = {}
 static var _body: Font
 static var _cut: Font
 var large: bool = false
@@ -89,7 +90,7 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 	return result
 
 func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
-		cut: bool = false, align: int = 0, lines: int = 1) -> void:
+		cut: bool = false, align: int = 0, lines: int = 1, reveal: int = -1) -> void:
 	if msg.is_empty():
 		return
 	var face: Font = _cut if cut and point >= 24 else _body
@@ -107,23 +108,35 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		var w: float = width(face,row,px)
 		var x: float = box.position.x + (box.size.x - w) * align / 2.0
 		var base: float = y + (face.get_ascent(px) - face.get_descent(px))/2
-		draw_string(face,Vector2(roundf(x),roundf(base)),row,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
+		var visible_row: String = row if reveal < 0 else row.left(reveal)
+		if reveal >= 0:
+			reveal = maxi(0,reveal-row.length())
+		draw_string(face,Vector2(roundf(x),roundf(base)),visible_row,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 		var used := Rect2(x, y-px*0.5, w, px)
 		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px, "cut":face == _cut})
 		y += advance
 
 static func image_at(path: String) -> Texture2D:
 	if not _images.has(path):
-		var texture: Texture2D
-		if Cut.can_load(path):
-			texture = load(path)
-		elif FileAccess.file_exists(path):
-			var img := Image.load_from_file(path)
-			if img != null:
-				img.generate_mipmaps()
-				texture = ImageTexture.create_from_image(img)
-		_images[path] = texture
+		_images[path] = Art.texture(path)
 	return _images[path]
+
+static func resident_id(who: String) -> String:
+	const FILE := "res://assets/art/characters/meta.json"
+	if _residents.is_empty() and FileAccess.file_exists(FILE):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+		if data is Dictionary and data.get("names") is Dictionary and data.get("poses") is Dictionary:
+			_residents = data
+		else:
+			push_error(FILE+" 缺少 names 或 poses")
+			_residents = {"names":{},"poses":{}}
+	return _residents.get("names",{}).get(who,PINYIN.get(who,who))
+
+static func facing(who: String, state: String = "idle") -> String:
+	var id: String = resident_id(who)
+	state = _residents.get("states",{}).get(state,state)
+	var poses: Dictionary = _residents.get("poses",{}).get(id,{})
+	return poses.get(state,poses.get("idle",{})).get("facing","right")
 
 func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	if tex == null:
@@ -132,8 +145,15 @@ func stamp(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> void:
 	var fitted: Vector2 = bounds * minf(rect.size.x/bounds.x,rect.size.y/bounds.y)
 	draw_texture_rect(tex,Rect2(rect.get_center()-fitted*0.5, fitted),false,tint)
 
+static func mood(data: Dictionary) -> String:
+	var tag: String = str(data.get("mood",data.get("pose",data.get("emotion",data.get("state","idle")))))
+	return _residents.get("states",{}).get(tag,tag)
+
 func portrait(who: String, state: String) -> Texture2D:
-	var folder: String = "res://assets/art/characters/%s/" % PINYIN.get(who,who)
+	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
+	state = _residents.get("states",{}).get(state,state)
+	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
+		state = "idle"
 	var tex: Texture2D = image_at(folder+state+".png")
 	if tex == null and state != "idle":
 		tex = image_at(folder+"idle.png")

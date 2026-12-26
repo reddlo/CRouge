@@ -5,7 +5,6 @@
   "from": "隔代",
   "to": "封口",
   "days": 3,
-  "belly": "宿主落完一块，自己盖一小会儿",
   "dent": "盖",
   "switch": [],
   "accept": [
@@ -39,5 +38,6 @@
     "menkan",
     "heli"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 12 件（id laosangai）的 fx 和 text 作准"
 }

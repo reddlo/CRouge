@@ -19,9 +19,11 @@ static func start_offer(state: Dictionary, qn: int) -> void:
 	_meet(state, [str(RunQuests.by_n(qn).get("from", ""))])
 
 
-static func start_delivery(state: Dictionary, uid: int) -> void:
-	state["now"] = {"kind": "deliver", "uid": uid, "reply": null, "after": [], "bind": {"x": uid}}
-	var q := RunQuests.by_id(str(RunShelf.get_item(state, uid).get("quest", "")))
+static func start_delivery(state: Dictionary, uid: int, qid: String = "") -> void:
+	if qid == "":
+		qid = str(RunShelf.get_item(state, uid).get("quest", ""))
+	state["now"] = {"kind": "deliver", "uid": uid, "quest": qid, "reply": null, "after": [], "bind": {"x": uid}}
+	var q := RunQuests.by_id(qid)
 	_meet(state, [str(q.get("to", ""))])
 
 
@@ -49,7 +51,7 @@ static func scene_of(state: Dictionary) -> Dictionary:
 		"offer":
 			return _offer_scene(int(now["quest"]))
 		"deliver":
-			return _deliver_scene(state, int(now["uid"]))
+			return _deliver_scene(state, int(now["uid"]), str(now.get("quest", "")))
 	return {}
 
 
@@ -67,15 +69,17 @@ static func _offer_scene(qn: int) -> Dictionary:
 			{"text": "摆摆手走开", "need": [], "now": [], "reply": null, "help": false}]}
 
 
-static func _deliver_scene(state: Dictionary, uid: int) -> Dictionary:
+static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictionary:
 	var h := RunShelf.get_item(state, uid)
-	var q := RunQuests.by_id(str(h.get("quest", "")))
+	if qid == "":
+		qid = str(h.get("quest", ""))
+	var q := RunQuests.by_id(qid)
 	var to := str(q.get("to", ""))
 	return {"id": "deliver", "title": "送到", "cast": [to],
-		"stage": "%s在门口。你肚里那件%s，它一眼就看见了。" % [to, q.get("name", "")],
+		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
 		"lines": q.get("carry", []).slice(0, 1) if not q.get("carry", []).is_empty() else [{"who": to, "text": "放下吧。"}],
 		"choices": [
-			{"text": "从{x}肚里拿出来，交给它", "need": [], "now": [{"deliver": uid}], "reply": null, "help": false},
+			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false},
 			{"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}]}
 
 

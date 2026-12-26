@@ -1,4 +1,8 @@
-"""分批制版。py -3 -B art/src/items/build_c.py 1 [draw|pack|check|all]。"""
+"""分批制版。py -3 -B art/src/items/build_c.py 1 [draw|pack|check|all]。
+
+批号 1 到 9。未整合新物品表的工作树用 --data 指向新版 data/items。
+只验收用 check，缺少的校样从 SVG 临时生成。新增或修改画稿用 all。
+"""
 
 import argparse
 import json
@@ -6,7 +10,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from parts import HERE, ROOT
+from parts import HERE, ROOT, raster
 from build import parallel
 import carve
 import check
@@ -18,17 +22,25 @@ import verify
 import tao
 import shao
 import zan
+import bridge_items3
 
-ART = tao.ART + shao.ART + zan.ART
+# 后换号的五件归回各族，保持出图次序及母版的示范凹痕不变。
+DEFERRED = [shao.songshuiguan, zan.zhaolingwan, zan.musheng, bridge_items3.nidou, bridge_items3.yaopen]
+FAMILIES = (tao.ART, shao.ART, zan.ART, bridge_items3.ART)
+ART = [obj for family in FAMILIES for obj in family if obj not in DEFERRED] + DEFERRED
 TABLES = ("tao", "shao", "zan", "bridge-items3")
 
 
 def register(folder, batch):
     # 仅登记 C 线。其他线尚在换号，不依赖整库能通过校验。
     catalog = {}
-    for filename in TABLES:
+    for filename, family in zip(TABLES, FAMILIES, strict=True):
         path = folder / (filename + ".json")
-        for num, obj in enumerate(json.loads(path.read_text("utf-8-sig")), 1):
+        rows = json.loads(path.read_text("utf-8-sig"))
+        mismatch = {obj.key for obj in family} ^ {row["id"] for row in rows}
+        if mismatch:
+            raise ValueError(f"{path} 画稿与表格编号不一致 {sorted(mismatch)}，请检查 --data")
+        for num, obj in enumerate(rows, 1):
             if obj["id"] in catalog:
                 raise ValueError(f"{path}:{num} 重号 {obj['id']}")
             catalog[obj["id"]] = obj
@@ -43,6 +55,12 @@ def register(folder, batch):
 
 
 def validate(keys, name):
+    # 1024 校样不入库，在干净检出上仅补当前批缺的校样。
+    for key in keys:
+        for tier in range(4):
+            path = HERE / f"{key}-{tier}.png"
+            if not path.exists():
+                raster(path.with_suffix(".svg").read_text("utf8")).save(path)
     with tempfile.TemporaryDirectory(dir=HERE / ".scratch") as temp:
         folder = Path(temp)
         for key in keys:
@@ -52,7 +70,10 @@ def validate(keys, name):
         shutil.copytree(HERE / "sheets" / name, folder / name)
         if check.check(folder):
             raise ValueError(f"{name} 母版检查失败")
-    sheets.verify_blind(HERE / "sheets" / name, keys)
+    sheet = HERE / "sheets" / name
+    if (sheet / "sheet.svg").read_text("utf8") != sheets.sheet(keys):
+        raise ValueError(f"{name} 总览与原图不一致")
+    sheets.verify_blind(sheet, keys)
     verify.collisions(sorted(p.parent.name for p in pack.OUT.glob("*/0.png")))
     for key in keys:
         verify.fixed_layers(key)

@@ -40,6 +40,14 @@ func _init() -> void:
 func _parse(cmd: String, rest: Array) -> Dictionary:
 	var slot_of := {"口": "mouth", "底": "bottom", "衬": "lining", "mouth": "mouth", "bottom": "bottom", "lining": "lining"}
 	var action := {"do": cmd}
+	if cmd == "lay":
+		# lay 0 2 [换第几块]：三选一的第 0 块铺中段；lay spare 0 1：换下来的第 0 块挪到近段
+		if rest.size() >= 3 and str(rest[0]) == "spare":
+			return {"do": "lay", "spare": int(rest[1]), "seg": int(rest[2])}
+		var la := {"do": "lay", "i": int(rest[0]) if rest.size() > 0 else 0, "seg": int(rest[1]) if rest.size() > 1 else 0}
+		if rest.size() > 2:
+			la["replace"] = int(rest[2])
+		return la
 	if cmd == "buy" and rest.size() >= 2 and str(rest[0]) == "part":
 		return {"do": "buy", "part": int(rest[1])}
 	if cmd == "swap_part" and rest.size() >= 3:

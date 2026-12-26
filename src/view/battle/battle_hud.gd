@@ -158,15 +158,23 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"潮": return "水面%s了 %.1f 秒" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
 		"涨": return "水线变了，压差到 %d 就沾水" % int(x.line)
 		"姿态": return ("%s这头沉下去了" % Cut.who(0 if n > 0 else 1)) if n else "板子放平了"
-		_: return _water(e,src)
+		_: return _water(f,e,src)
 
-static func _water(e: Dictionary, src: String) -> String:
+static func _water(f: Frame, e: Dictionary, src: String) -> String:
 	match e.k:
 		"沾": return "%s的斗沾水了" % Cut.who(int(e.o))
 		"离": return "%s离了水，%s" % [Cut.who(int(e.o)),("洒掉 %d 格" % int(e.n)) if e.n else "没舀住"]
 		"声": return "%s舀到了第 %d 格" % [Cut.who(int(e.o)),int(e.n)]
-		"断": return "%s 断了%s的水" % [src,Cut.who(int(e.o))]
-		"抢": return "%s 多舀了一瓢" % src
+		"断","抢":
+			var side := int(e.o)
+			var level := int(e.x.left)
+			var period := f.game.period(side)
+			var amount := "%d 格" % floori(float(level)/period)
+			if level % period:
+				amount += "又 %.1f 秒" % ((level%period)*0.1)
+			if not level:
+				return "%s断声，%s的水洒光了" % [src,Cut.who(side)]
+			return "%s%s，%s%s %s" % [src,e.k+"声",Cut.who(side),"还剩" if e.k == "断" else "舀到",amount]
 		"崩": return "钉子崩开，还剩 %d 根" % int(e.n) if e.n else "最后一根崩了，板子松了"
 		"没成","到头": return "%s  %s" % [src,str(e.x.why)]
 		_: return "谁先舀满，今晚的水归谁"
