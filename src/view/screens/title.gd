@@ -56,7 +56,7 @@ func how_to_win() -> void:
 	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
 	words(Rect2(80,303,679,131),"把我这头压沉，\n让斗浸进水里舀。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"舀满三格，就赢这一晚。",43,PLUM,false,0,2)
+	words(Rect2(80,480,673,123),"舀满三瓢，就赢这一晚。",43,PLUM,false,0,2)
 	words(Rect2(80,642,657,129),"一共八晚，输满三晚就完。",40,INK,false,0,2)
 	demonstration()
 	button("new",Rect2(82,874,553,132),"去第一天",{"do":"new","tutorial":true},true,"",48)

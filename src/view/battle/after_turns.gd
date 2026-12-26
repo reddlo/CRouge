@@ -77,6 +77,6 @@ static func _describe(game: Replay,e: Dictionary) -> String:
 		"抢": return src+"抢水"
 		"崩": return "最后一根钉子崩开" if not int(e.n) else "钉子崩开"
 		"沾": return side+"的斗沾水"
-		"离": return side+"洒掉%d格" % int(e.n) if e.n else side+"的斗离水"
-		"声": return side+"舀满第%d格" % int(e.n)
+		"离": return side+"洒掉%d瓢" % int(e.n) if e.n else side+"的斗离水"
+		"声": return side+"舀满第%d瓢" % int(e.n)
 		_: return src+str(e.k)
