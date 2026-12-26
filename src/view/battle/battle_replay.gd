@@ -8,7 +8,7 @@ const Live := preload("res://src/rules/phrase_live.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
-const SEGMENTS := ["","近段","中段","梢段"]
+const SEGMENTS := ["","内侧","中间","外侧"]
 const COUNTS := ["零","一","两","三","四","五"]
 var score := Score.new()
 var cards: Dictionary = {}
@@ -461,14 +461,14 @@ func factor(key: String) -> String:
 
 func lever_title(key: String, up: bool) -> String:
 	var seg := int(key[2])
-	var prefix := ("我的" if key[0]=="0" else "对面")+str(SEGMENTS[seg])
+	var prefix := ("我方" if key[0]=="0" else "对方")+str(SEGMENTS[seg])
 	var step := 1 if up else -1
 	var dest := seg+step
 	var multiplier := arm_at(key)+step
 	if dest in [1,2,3] and arm_at(key.left(2)+str(dest))==multiplier:
-		return prefix+"当"+str(SEGMENTS[dest])+"算"
+		return prefix+"当成"+str(SEGMENTS[dest])+"计算"
 	if multiplier==0:
-		return prefix+"不算压力"
+		return prefix+"不算总重"
 	return prefix+"按"+count_word(multiplier)+"倍算"
 
 func lever_note(key: String, tick: float) -> Dictionary:
@@ -479,7 +479,7 @@ func lever_note(key: String, tick: float) -> Dictionary:
 	var time := "整场" if left>600 or not until else "%.1f秒" % (left/10.0)
 	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time}
 
-const SHAPE_WORDS := {"方":"方块","圆":"圆块","软":"软泥","气":"气"}
+const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气"}
 
 ## 落块和卡面同一种说法：「落软泥 63 → 近段 ×1，压力+63」。倍数和压力都取日志差值。
 ## 15：「放了一团重 63 的泥巴」是主句；「内侧 ×1，总重 +63」是后面小一号的那句，用「｜」隔开。
@@ -506,8 +506,8 @@ func impact(e: Dictionary) -> String:
 		if arm == 1 and key+"0" in state.arms:
 			return "%d，%s" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
-			return "%d，气顶住了，压力不变" % n
-		return "%d，压力不变" % n
+			return "%d，气顶住了，总重不变" % n
+		return "%d，总重不变" % n
 	if arm * n == absi(signed):
-		return "%d×%d，压力%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
-	return "%d，压力%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]
+		return "%d×%d，总重%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
+	return "%d，总重%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

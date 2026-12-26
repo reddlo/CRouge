@@ -60,7 +60,7 @@ func _depth() -> void:
 	var f := Frame.new()
 	f.setup(game,{})
 	f.sample(game.score.hits[9]+0.001)
-	_expect(game.need==[4,5] and "还差 2 瓢" in HUD.standing(f),"2 第三瓢仍需两瓢 "+HUD.standing(f))
+	_expect(game.need==[4,5] and "还差 2 桶" in HUD.standing(f),"2 第三瓢仍需两瓢 "+HUD.standing(f))
 	game.seek(11)
 	_expect(is_equal_approx(game.bucket_at(1,119),5),"2 第五瓢没画全")
 	game.seek(2)
@@ -119,8 +119,8 @@ func _words() -> void:
 	var game := _game(b)
 	var f := Frame.new()
 	f.setup(game,{})
-	for row: Array in [["按住","1/2",20,"对方中段"],["百分比","0:8",-7,"-7%"],
-			["滚的计时","板",20,"滚"],["滚的计时","板",0,"滚"],["加深","垫子",1,"瓢"],["撑着","垫子",15,"%"]]:
+	for row: Array in [["按住","1/2",20,"对方中间"],["百分比","0:8",-7,"-7%"],
+			["滚的计时","板",20,"滚"],["滚的计时","板",0,"滚"],["加深","垫子",1,"桶"],["撑着","垫子",15,"%"]]:
 		var e := {"k":"加","s":"0:8","o":row[1],"n":row[2],"x":{"how":row[0]}}
 		var sentence := HUD.action(f,e)
 		if row[0]=="按住":

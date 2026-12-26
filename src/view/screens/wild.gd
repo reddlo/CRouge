@@ -12,9 +12,9 @@ func hover(z: Dictionary) -> void:
 func paint() -> void:
 	slab(Rect2(24,105,937,97),PAPER,-7)
 	header()
-	var title: String = "小板  ·  赢了就拿走"
+	var title: String = "路边战斗  ·  赢了就拿走"
 	if body.options.size() == 1:
-		title = "小板  ·  "+str(body.options[0].name)
+		title = "路边战斗  ·  "+str(body.options[0].name)
 	words(Rect2(47,111,1491,90),title,48,INK,true)
 	button("leave",Rect2(1555,119,305,80),"不压了",{"do":"leave"})
 	if body.options.size() == 1:

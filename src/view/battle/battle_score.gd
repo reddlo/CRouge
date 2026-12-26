@@ -133,13 +133,13 @@ static func validate(book: Array, source: String) -> String:
 			return label + "完之后还有日志"
 		if e.k in ["落","移","减","变","钉","粘","挡"]:
 			if not pile_ok(str(e.o)) or int(e.n) < 0:
-				return label + "块堆或分量错误"
+				return label + "块堆或重量错误"
 			var before := int(weights.get(e.o, 0))
 			if e.k == "落":
 				weights[e.o] = before + int(e.n)
 			elif e.k in ["减","移","变"]:
 				if before < int(e.n):
-					return label + str(e.o) + " 分量不足"
+					return label + str(e.o) + " 重量不足"
 				weights[e.o] = before - int(e.n)
 				if e.k != "减":
 					var dest := destination(e)
@@ -161,7 +161,7 @@ static func _fields(e: Dictionary) -> String:
 	if not e.k in KINDS:
 		return "未知事件 " + str(e.k)
 	if e.has("d") and not _integer(e.d):
-		return "压力差应为整数"
+		return "总重差应为整数"
 	if not e.get("x",{}) is Dictionary:
 		return "x 应为对象"
 	var x: Dictionary = e.get("x",{})
@@ -176,7 +176,7 @@ static func _fields(e: Dictionary) -> String:
 	if e.k == "开场" and (not _place_ok(e.s,x) or e.n < 0 or e.n > 3):
 		return "开场格位、格数或档位无效"
 	if e.k == "水" and (x.cap < 0 or x.rate < 0 or e.n < 0 or e.n > x.cap):
-		return "水量、肚量或速率无效"
+		return "水量、容量或速率无效"
 	if e.k == "臂" and not pile_ok(e.o+"/方"):
 		return "臂所在段无效"
 	if e.k in ["沾","离","声","断","抢"] and e.o not in ["0","1"]:

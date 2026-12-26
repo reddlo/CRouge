@@ -132,7 +132,7 @@ func _marks() -> void:
 	await _take("02-crowded")
 	var figure := page.card.figure
 	page.card._hover_at(figure.position+figure.flaw_rect().get_center())
-	assert(page.card._explain == "毛病")
+	assert(page.card._explain == "缺陷")
 	await _take("03-flaw")
 	page.card._hover_at(figure.position+figure.dent_rect(2).get_center())
 	assert(page.card._slot == 4)

@@ -40,7 +40,7 @@ func paint() -> void:
 		return
 	world.paint(self,margin,1.0)
 	words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
-	var labels := {"continue":"接着压","new":"新的一局","seen":"见过的","settings":"设置","quit":"走了"}
+	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"走了"}
 	var planks: Array[Rect2] = [Rect2(60,913,397,117),Rect2(480,893,427,124),
 		Rect2(931,906,345,119),Rect2(1299,924,272,104),Rect2(1592,907,264,112)]
 	var i: int = 0
@@ -55,8 +55,8 @@ func how_to_win() -> void:
 	water(WATER_Y)
 	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
-	words(Rect2(80,303,679,131),"把我这头压沉，\n让斗浸进水里舀。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"舀满三瓢，就赢这一晚。",43,PLUM,false,0,2)
+	words(Rect2(80,303,679,131),"把我这头压沉，\n让斗浸进水里装。",45,INK,false,0,2)
+	words(Rect2(80,480,673,123),"装满三桶，就赢这一晚。",43,PLUM,false,0,2)
 	words(Rect2(80,642,657,129),"一共八晚，输满三晚就完。",40,INK,false,0,2)
 	demonstration()
 	button("new",Rect2(82,874,553,132),"去第一天",{"do":"new","tutorial":true},true,"",48)
@@ -92,7 +92,7 @@ func demonstration() -> void:
 var scoop_at: Dictionary = {}
 
 func scoop(at: Vector2, filled: float, mine: bool) -> void:
-	scoop_at["我" if mine else "对面"] = at
+	scoop_at["我" if mine else "对方"] = at
 	var p := at + Vector2(0,61)
 	var plaque: Color = GREEN if mine else PLUM
 	draw_line(at-Vector2(28,8),p-Vector2(67,-12),INK,13)
@@ -108,7 +108,7 @@ func scoop(at: Vector2, filled: float, mine: bool) -> void:
 			shape([-x,top_y,x-4,top_y-3,x-8,y+39,-x+2,y+40],WATER,p)
 	var label := Rect2(at+Vector2(-82,4),Vector2(164,53))
 	slab(label,plaque,-4)
-	words(label,"我" if mine else "对面",29,PAPER,true,1)
+	words(label,"我" if mine else "对方",29,PAPER,true,1)
 	if mine and p.y+175 >= WATER_Y:
 		shape([-112,8,-156,-2,-136,8,-98,16],PAPER,Vector2(p.x,WATER_Y))
 		shape([101,10,171,2,148,14,97,19],PAPER,Vector2(p.x,WATER_Y))

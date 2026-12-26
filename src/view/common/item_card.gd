@@ -76,7 +76,7 @@ func _hover_at(pos: Vector2) -> void:
 	if figure.get_rect().has_point(pos):
 		var local := pos-figure.position
 		if figure.flaw_rect().has_point(local):
-			_term("毛病")
+			_term("缺陷")
 			return
 		for i: int in card.get("dents",[]).size():
 			if figure.dent_rect(i).has_point(local):
@@ -170,7 +170,7 @@ func _draw() -> void:
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
 	_measure(changes)
-	if _explain == "毛病":
+	if _explain == "缺陷":
 		_flaw_info(x,w)
 		return
 	if _slot == 4 and not changes[4].is_empty():
@@ -225,7 +225,7 @@ func _bottom(changes: Array[String]) -> void:
 	if _more:
 		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var label := "★ 已生效" if _more.begins_with("★") else "☆ %s解锁" % Cut.TIERS[tier]
+		var label := "%s能力已生效" % Cut.TIERS[tier] if _more.begins_with("★") else "%s解锁" % Cut.TIERS[tier]
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
@@ -241,7 +241,7 @@ func _footnotes(x: float, w: float) -> void:
 func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
 	var mid := (size.y+65)*0.5
-	var title := "毛病   "+str(flaw.get("name",""))
+	var title := "缺陷   "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
