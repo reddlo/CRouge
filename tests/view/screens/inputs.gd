@@ -112,7 +112,10 @@ func journey() -> void:
 	await route("handle-open",["higher"],{"do":"pick","i":1})
 	await route("handle",["higher"],{})
 	await route("handle",["handle5"],{})
-	await route("map",["tonight","back","path1"],{"do":"go","i":1})
+	# 16 改版后：点卡片是选中，再点一次（或点「前往」）才去。
+	await route("map",["tonight","back","path1"],{})
+	await route("map",["tonight","back","path1","path1"],{"do":"go","i":1})
+	await route("map",["path2","go"],{"do":"go","i":2})
 	await route("shop",["good0","buy"],{"do":"buy","i":0})
 	await route("shop",["good0","leave"],{"do":"leave"})
 	await route("shop",["reroll"],{"do":"reroll"})
@@ -297,7 +300,12 @@ func drags() -> void:
 
 func shortcuts() -> void:
 	mouse = false
-	for data: Array in [["map",KEY_3,{"do":"go","i":2}],["shop",KEY_R,{"do":"reroll"}],
+	var picked: Dictionary = await load_sample("map")
+	screen.key(KEY_3)
+	await frame()
+	screen.key(KEY_ENTER)
+	finish("数字键选去处、回车前往",picked,{"do":"go","i":2})
+	for data: Array in [["shop",KEY_R,{"do":"reroll"}],
 			["rack",KEY_ENTER,{"do":"fight"}],["pause",KEY_ESCAPE,{"do":"resume"}],
 			["map",KEY_ESCAPE,{"do":"pause"}],["shop",KEY_ENTER,{"do":"buy","i":0}]]:
 		var original: Dictionary = await load_sample(data[0])

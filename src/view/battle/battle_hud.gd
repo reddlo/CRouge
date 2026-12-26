@@ -117,7 +117,11 @@ static func standing(f: Frame) -> String:
 	var side := Cut.who(0 if delta > 0 else 1)
 	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
-		return "还钉着 %d 根，先把钉子崩开" % int(f.state.nails)
+		# 15：说得清的话——还有几根钉子、我方要比对方重多少才撬得开下一根（规则第 15 节：差 × 4 ≥ 线 × 第几根）。
+		var total := int(f.game.options.get("nails",int(f.state.nails)))
+		var popped := total-int(f.state.nails)
+		var need := ceili(float(int(f.state.line))*(popped+1)/4.0)
+		return "还有 %d 根钉子，我方总重比对方多 %d 才能撬开一根" % [int(f.state.nails),need]
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s的斗快离水了" % [side,Cut.who(wet)]
 	if wet >= 0 and absi(delta)<line:
@@ -165,7 +169,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 				var amount := absi(f.game.diff_changes[int(e.i)])
 				return "%s没花的 %d 块，开场压 %d" % [Cut.who(side),money,amount]
 			if e.o[4] == "气": return "%s 往板底顶气 %d" % [src,n]
-			return "%s %s" % [src,f.game.fall_text(e)]
+			return "%s：%s" % [src,f.game.fall_text(e).replace("｜","，")]
 		"移":
 			if int(e.o[0]) != int(x.to[0]):
 				return "%d 分量过了垫子，归%s" % [n,Cut.who(int(x.to[0]))]

@@ -99,6 +99,14 @@ func desk(c: Control, bounds: Rect2) -> void:
 	var width: float = minf(205,bounds.size.x*0.64)
 	horizon(c,Vector2(bounds.position.x+7,bounds.end.y-width*0.21-3),width)
 
+## 只画天（路口用：16 分区后水不从场景区中间穿过）。
+func paint_sky(c: Control, margin: Vector2, ink: float) -> void:
+	if key == "" or DisplayServer.get_name() == "headless":
+		return
+	var meta: Dictionary = table[key]
+	var sky_y: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	draw_layer(c,layer(0),Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
+
 func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return

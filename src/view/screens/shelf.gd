@@ -132,11 +132,7 @@ func paint(s: Screen, selling: bool) -> void:
 	s.draw_line(Vector2(-s.margin.x,780),Vector2(1920+s.margin.x,780),s.INK,6)
 	s.words(Rect2(14,786,160,44),"我的架子",28,s.PAPER,true,0)
 	s.words(Rect2(14,873,150,53),"%d 格" % count,28,s.PAPER,false,1)
-	var cash: int = int(s.top.get("money",0))
-	var available: int = int(s.top.get("spendable",cash))
-	if cash != available:
-		s.words(Rect2(15,932,148,45),"能花",26,s.PAPER,false,1)
-	s.words(Rect2(15,974 if cash != available else 944,148,62),"%d 块" % available,34,s.PAPER,true,1)
+	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch
 	s.slab(Rect2(FIRST-13,787,1106,263),s.PAPER,6)

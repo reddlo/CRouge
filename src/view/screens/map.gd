@@ -6,19 +6,34 @@ func reset_page() -> void:
 	super.reset_page()
 	chosen = 0
 
-func hover(z: Dictionary) -> void:
-	if z.get("action",{}).get("do") == "go":
-		chosen = int(z.id.trim_prefix("path"))
+func hover(_z: Dictionary) -> void:
+	pass   # 16：指到不算选中；点一下才选中，再点一下（或点「前往」）才去
+
+func activate(z: Dictionary) -> void:
+	if z.id.begins_with("path"):
+		var i: int = int(z.id.trim_prefix("path"))
+		if i != chosen:
+			chosen = i
+			queue_redraw()
+			return
+	super.activate(z)
+
+func default_reading() -> Dictionary:
+	return {}
 
 func paint() -> void:
 	if not held.is_empty():
 		organize()
 		return
-	world.paint(self,margin,1.0,false)
+	paper()
+	world.paint_sky(self,margin,1.0)
 	header()
 	side_panel()
 	for i: int in body.options.size():
 		path(i,body.options[i])
+	destination_note()
+	if chosen >= 0 and chosen < body.options.size():
+		primary_button("go","前往",{"do":"go","i":int(body.options[chosen].i)})
 	second_button(0,"tonight","看今晚的对手",{})
 	if not quests.is_empty():
 		second_button(1,"quests","委托  %d" % quests.size(),{})
@@ -30,12 +45,25 @@ func hit(pos: Vector2) -> Dictionary:
 
 ## 16：三个去处排在场景区左边三分之二，一张卡一个去处：上面是那里的样子（原画按 0.7 缩），下面是牌子。
 const CARD_W := 408.0
-const ART_K := 0.7
+const ART_K := 0.5
+
+## 右边说明栏：选中的去处是什么、去了能得到什么。
+func destination_note() -> void:
+	if chosen < 0 or chosen >= body.options.size():
+		return
+	var place: Dictionary = body.options[chosen]
+	var kind: String = {"摊子":"商店","小板":"路边战斗","事":"事件"}.get(str(place.kind),str(place.kind))
+	var r: Rect2 = L.READ
+	words(Rect2(r.position.x,r.position.y,r.size.x,60),str(place.name),40,INK,true)
+	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · %s · %s" % [kind,place.place,place.who],26,PLUM,false)
+	words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
+	words(Rect2(r.position.x,r.position.y+236,r.size.x,64),"去了能得到："+str(place.reward),28,INK,true,0,2)
+	words(Rect2(r.position.x,r.position.y+300,r.size.x,40),"再点一次卡片也能直接去",22,PLUM,false)
 
 func path(i: int, place: Dictionary) -> void:
 	var cx: float = 16 + i*(CARD_W+12)
 	var id: String = "path%d" % i
-	var selected: bool = i == chosen and primary(id)
+	var selected: bool = i == chosen
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
 	target(id,Rect2(cx,96,CARD_W,672),action)
@@ -43,7 +71,10 @@ func path(i: int, place: Dictionary) -> void:
 	var x0: float = 45 + i*619
 	var y: float = [378,404,391][i]
 	var tilt: float = [31,-36,22][i]
-	var origin := Vector2(cx,96)-Vector2(x0,130)*ART_K
+	# 图和卡片同宽、底边对齐：原画的 x0..x0+582 正好落进这张卡，底边（板下沿）对到卡片上沿。
+	# 第二个摊的店主挂在摊棚右边，原画往右伸得多，往左挪一点，不伸进隔壁那栏。
+	var shift: float = [0.0,-46.0,0.0][i]
+	var origin := Vector2(cx+(CARD_W-700*ART_K)*0.5+60*ART_K+shift,412)-Vector2(x0,y+56)*ART_K
 	draw_set_transform(margin+origin,0,Vector2(ART_K,ART_K))
 	var landmark: bool = i == 0 and world.landmark(self,Vector2(x0+2,y+16))
 	match str(place.kind):
@@ -66,10 +97,11 @@ func path(i: int, place: Dictionary) -> void:
 			item(drop_card,Rect2(origin+Vector2(x0+258+j*127,y-111)*ART_K,Vector2(126,124)*ART_K))
 	# 牌子：只有名字那一条是能点的样子，其余直接写字。
 	var ticket := Rect2(cx,420,CARD_W,348)
-	draw_rect(ticket,PAPER)
-	draw_rect(ticket,INK,false,3)
-	draw_rect(Rect2(cx,420,CARD_W,64),LIVE if selected else INK)
-	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place.name],36,INK if selected else PAPER,true)
+	# 选中：底色加粗描边，不用橙色（橙色只给主按钮）。
+	draw_rect(ticket,PAPER.lerp(GREEN,0.18) if selected else PAPER)
+	draw_rect(ticket,INK,false,8 if selected else 3)
+	draw_rect(Rect2(cx,420,CARD_W,64),INK)
+	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place.name],36,PAPER,true)
 	var weight: String = str(place.get("weight",""))
 	var span: float = CARD_W-32
 	if weight != "":

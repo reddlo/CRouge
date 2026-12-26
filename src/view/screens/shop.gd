@@ -53,17 +53,22 @@ func reset_page() -> void:
 func paint() -> void:
 	header()
 	side_panel()
-	# 场景区左边：店主和五件货；右边说明栏和按钮（16）。
-	words(Rect2(20,96,200,56),"商店",38,INK,true)
-	standing(body.who,118,300,118,mood(body))
-	words(Rect2(20,306,200,44),str(body.who),28,PLUM,true,1)
-	var pitch: float = 1040.0/maxi(body.goods.size(),1)
+	# 场景区左边：上面一排五件货（高卡），下面店主和它的话（对话框）；右边说明栏和按钮（16）。
+	var pitch: float = 1250.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
-		goods(i,body.goods[i],Rect2(232+i*pitch,100,pitch-12,201))
+		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
-	if held.is_empty() and not guiding():
-		words(Rect2(232,330,1030,80),str(body.line),29,PLUM,false,0,2)
-		money_hint(Rect2(24,716,1240,52))
+	if not guiding():
+		standing(body.who,118,736,130,mood(body))
+		words(Rect2(20,736,200,40),str(body.who),26,PLUM,true,1)
+		if held.is_empty() and str(body.line) != "":
+			var bubble := Rect2(250,540,1010,150)
+			draw_rect(bubble,PAPER)
+			draw_rect(bubble,INK,false,3)
+			shape([0,0,-34,40,24,0],PAPER,Vector2(250,640))
+			draw_line(Vector2(250,640),Vector2(216,680),INK,3)
+			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
+	money_hint(L.MONEY)
 	paint_shelf()
 
 func default_reading() -> Dictionary:
@@ -91,48 +96,41 @@ func buy_reason(g: Dictionary, index: int) -> String:
 		return "没有空格"
 	return ""
 
+## 一件货一张高卡：上面是图（左上类型图标，右上缺陷），下面依次写名字、类型和等级、价钱。
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
 	var reason: String = buy_reason(g,i)
-	if selected == i:
-		slab(r,GREEN,-4)
-	var center: float = r.get_center().x
-	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
-	var left: float = 14 if inset > 1 else 81
-	var right: float = 16
-	if inset == 1:
-		var family: String = str(g.card.get("fam",""))
-		if mark("families",family,Rect2(r.position.x+16,r.position.y+9,49,49),true):
-			var family_tag := Rect2(r.position.x+6,r.position.y+62,72,45)
-			words(family_tag,family+"族",22,PLUM,true,1)
-		if g.card.get("flaw") is Dictionary:
-			right = 110
-			var flaw: Dictionary = g.card.flaw
-			var label := Rect2(r.end.x-108,r.position.y+6,102,134)
-			slab(label,PLUM,-1)
-			mark("flaws",flaw,Rect2(label.position+Vector2(28,5),Vector2(44,44)),true)
-			words(Rect2(label.position+Vector2(4,51),Vector2(94,81)),flaw.name,24,PAPER,false,1,2)
-	item(g.card,Rect2(r.position+Vector2(left,inset),Vector2(r.size.x-left-right,146-inset)))
-	# 16：货是一张卡（细线卡框），价钱直接写在卡底，不画成牌子。
-	draw_rect(Rect2(r.position,Vector2(r.size.x,199)),INK,false,2)
-	# 价签写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
-	var price: String = "%d 金币" % g.price
+	var card: Dictionary = g.card
+	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
+	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
+	var family: String = str(card.get("fam",""))
+	mark("families",family,Rect2(r.position.x+8,r.position.y+8,44,44),true)
+	if card.get("flaw") is Dictionary:
+		var flaw: Dictionary = card.flaw
+		var label := Rect2(r.end.x-92,r.position.y+8,84,96)
+		draw_rect(label,PLUM)
+		mark("flaws",flaw,Rect2(label.position+Vector2(22,4),Vector2(40,40)),true)
+		words(Rect2(label.position+Vector2(2,46),Vector2(80,48)),"缺陷",22,PAPER,false,1)
+	item(card,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
-		# 买不了的原因写在货的下沿（压暗），价签只写价钱，窄的时候不出框。
-		draw_rect(Rect2(r.position,Vector2(r.size.x,142)),Color(INK,0.2))
-		# 原因写在右边的「购买」键上（压暗并写明原因），货卡上只压暗，不挤字。
-	var tag := Rect2(center-r.size.x*0.46,r.position.y+147,r.size.x*0.92,52)
-	draw_line(Vector2(r.position.x,r.position.y+147),Vector2(r.end.x,r.position.y+147),INK,2)
+		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
+	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
+	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
+	var kind: String = Copy.family_name(family)+"  ·  "+Copy.level_name(int(card.get("tier",0)))
+	words(Rect2(r.position.x+10,r.position.y+282,r.size.x-20,40),kind,24,PLUM,false,1)
+	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
+	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
 	var listed: int = int(g.get("list_price",g.price))
 	if listed != int(g.price):
-		var old := Rect2(tag.position+Vector2(8,0),Vector2(tag.size.x*0.3,tag.size.y))
+		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
 		words(old,str(listed),24,PLUM,false,1)
 		var mid: float = old.get_center().y
 		draw_line(Vector2(old.position.x+6,mid+2),Vector2(old.end.x-6,mid-2),PLUM,3)
-		tag = tag.grow_individual(-tag.size.x*0.3,0,0,0)
-	words(tag,price,27,INK if reason == "" else PLUM,true,1)
+		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
+	words(tag,"%d 金币" % int(g.price),34,INK if reason == "" else PLUM,true,1)
+	draw_rect(r,INK,false,6 if selected == i else 2)
 	option(id)
-	target(id,r,{"do":"buy","i":i},reason,g.card,true)
+	target(id,r,{"do":"buy","i":i},reason,card,true)
 
 func actions() -> void:
 	var buyable: bool = false

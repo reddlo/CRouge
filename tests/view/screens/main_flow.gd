@@ -84,8 +84,12 @@ func click_zone(command: String, news_only: bool = false) -> void:
 		return
 	screen.point_at(z.rect.get_center())
 	if not command.begins_with("@"):
+		var before := sent.size()
 		screen.click(true)
 		screen.click(false)
+		if id.begins_with("path") and sent.size() == before:
+			screen.click(true)    # 16：路口点一下是选中，再点一下才去
+			screen.click(false)
 	await frame()
 	if game.busy():
 		await game.worker.done

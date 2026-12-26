@@ -132,7 +132,7 @@ static func message(f: Frame) -> String:
 	if e.k == "落":
 		if e.o[4] == "气":
 			return "%s 顶气 %d" % [src,n]
-		return "%s %s" % [src,f.game.fall_text(e)]
+		return "%s：%s" % [src,f.game.fall_text(e)]
 	if e.k == "减" and e.x.how in ["敲","推","裂"]:
 		var whom := Cut.who(int(e.o[0]))
 		var move := "劈" if e.x.how == "裂" else str(e.x.how)
@@ -146,11 +146,16 @@ static func message(f: Frame) -> String:
 	return HUD.action(f,e)
 
 static func _label(c: Control, f: Frame, x: float) -> void:
-	var text := message(f)
+	var full := message(f)
+	var text := full.get_slice("｜",0)
+	var sub := full.get_slice("｜",1) if full.contains("｜") else ""
 	var point := Cut.px(31)
+	var small := Cut.px(24)
 	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
 	var span := Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	if sub != "":
+		span += 16+Cut.body().get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 	var dir := 1.0 if x<960 else -1.0
 	var w := minf(830,span+tag+45)
 	var dx := x+89 if dir > 0 else x-89-w
@@ -162,7 +167,13 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 	Cut.slab(c,rect,ink,1)
 	Cut.slab(c,plate,Cut.team(side),2)
 	Cut.text(c,Cut.who(side),plate,Cut.px(30),Cut.PAPER,true)
-	Cut.text(c,text,Rect2(rect.position+Vector2(tag+13,0),rect.size-Vector2(tag+25,0)),
-		point,Cut.PAPER,true)
+	var body := Rect2(rect.position+Vector2(tag+13,0),rect.size-Vector2(tag+25,0))
+	if sub == "":
+		Cut.text(c,text,body,point,Cut.PAPER,true)
+	else:
+		# 主句粗、后面那句小一号：倍数和总重变化
+		var main_w := minf(body.size.x*0.66,Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x+4)
+		Cut.text(c,text,Rect2(body.position,Vector2(main_w,body.size.y)),point,Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
+		Cut.text(c,sub,Rect2(body.position+Vector2(main_w+12,0),Vector2(body.size.x-main_w-12,body.size.y)),small,Cut.PAPER,false,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.poly(c,[at.x-dir*26,at.y+3,at.x,at.y-13,at.x,at.y+11],Cut.team(side) if dir>0 else ink)
 	f.notes.append(rect)

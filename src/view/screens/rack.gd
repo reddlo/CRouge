@@ -28,12 +28,13 @@ func paint() -> void:
 	aligned_planks(612 if held.is_empty() else 560,foe.get("planks",[]))
 	# 16：右边说明栏——上面读条，中间提醒（直接写字），下面本页按钮；主按钮「开始战斗」。
 	var handover: Array = body.get("deliver",[])
-	var room: int = 3-mini(2,handover.size())
-	if warnings.is_empty() and handover.is_empty() and not guiding():
-		words(Rect2(1300,416,600,150),"指向对方的物品，看看它怎么触发。",28,PLUM,false,0,2)
-	for i: int in mini(warnings.size(),room):
+	if not guiding():
+		default_note(foe,warnings)
+	# 其余提醒排在说明栏下半，交货按钮占掉的位置就少列
+	var room: int = 2-mini(2,handover.size())
+	for i: int in mini(warnings.size()-1,room):
 		draw_rect(Rect2(1302,428+58*i,10,30),PLUM)
-		words(Rect2(1322,412+58*i,578,58),it_not_he(warnings[i]),26,INK,false,0,2)
+		words(Rect2(1322,412+58*i,578,58),it_not_he(warnings[i+1]),26,INK,false,0,2)
 	for i: int in mini(2,handover.size()):
 		var d: Dictionary = handover[i]
 		second_button(i,"deliver%d" % i,"当面交给%s：%s" % [d.get("to",""),d.get("name","")],{"do":"deliver","uid":int(d.uid)})
@@ -67,25 +68,26 @@ func eighth_night() -> void:
 		button("fight",Rect2(31,659,649,86),"压",{"do":"fight"},true,"",54)
 	paint_shelf()
 
-func notice(foe: Dictionary, warnings: Array) -> void:
-	var move: String = foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick","")))
-	var origin: String = foe.get("origin","")
-	if move.is_empty() and origin.length() > 12:
-		move = origin
-		origin = ""
-	var plain: bool = false
-	if move.is_empty() and not warnings.is_empty():
-		# 没有招时把第一条提醒放在招的位置，但字小一号、不上底色，别和招长得一样。
-		move = str(warnings.pop_front())
-		plain = true
-	words(Rect2(272,96,586,76),foe.name,46,INK,true)
-	words(Rect2(870,102,400,65),origin,26,PLUM,false,2,2)
-	if plain:
-		words(Rect2(278,186,917,100),it_not_he(move),28,PLUM,false,0,3)
-	elif not move.is_empty():
-		slab(Rect2(256,182,959,111),PLUM,-3)
-		words(Rect2(278,182,917,108),tactic(move,917),32,PAPER,false,0,3)
-	money_hint(Rect2(20,704,1240,60))
+## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。
+func notice(foe: Dictionary, _warnings: Array) -> void:
+	var role: String = str(foe.get("role",""))
+	var title: String = str(foe.name)+("（%s）" % role if role != "" else "")
+	words(Rect2(272,96,990,76),title,44,INK,true)
+	if str(foe.get("line","")) != "":
+		words(Rect2(276,172,986,110),str(foe.line),28,PLUM,false,0,3)
+	money_hint(L.MONEY)
+
+## 右边说明栏没指东西时：写它的招和一句提醒，不空着。指到物品时读条盖在上面。
+func default_note(foe: Dictionary, warnings: Array) -> void:
+	var r: Rect2 = L.READ
+	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
+	var y: float = r.position.y
+	if move != "":
+		words(Rect2(r.position.x,y,r.size.x,44),"它的招",30,INK,true)
+		words(Rect2(r.position.x,y+46,r.size.x,130),it_not_he(move),28,INK,false,0,4)
+		y += 184
+	if not warnings.is_empty():
+		words(Rect2(r.position.x,y,r.size.x,r.end.y-y),"提醒："+it_not_he(str(warnings[0])),26,PLUM,false,0,3)
 
 func tactic(line: String, span: float) -> String:
 	var pt: int = 40 if large else 32

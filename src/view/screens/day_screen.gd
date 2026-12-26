@@ -1,6 +1,7 @@
 extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
 const L := preload("res://src/view/screens/layout16.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 
 const Live := preload("res://src/view/screens/live_cards.gd")
 const Peek := preload("res://src/view/screens/peek.gd")
@@ -75,13 +76,11 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func money_hint(r: Rect2) -> void:
-	var line: String = str(top.get("money_hint",body.get("money_hint","")))
-	if line.is_empty():
-		var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
-		line = "没花的 %d 块，开场压" % top.money
-		line += (" %d" % int(pressure)) if pressure != null else "在近段"
+	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
+	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
+	var line: String = "剩余 %d 金币：开局增加 %s 重量" % [int(top.money),str(int(pressure)) if pressure != null else "一些"]
 	# 16：不能点的字不画成牌子，直接写字。
-	words(r.grow(-4),line,26,INK,false,0)
+	words(r.grow(-2),line,24,PLUM,false,0)
 
 func full_panel() -> bool:
 	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace"]
