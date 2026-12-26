@@ -130,8 +130,8 @@ func pause_resume_battle() -> void:
 	var base_visible: bool = bv.visible
 	t.ok(base_visible, "暂停单底下垫的还是战斗，不是设置页")
 	m.on_action({"do": "resume"})
+	t.ok(absf(float(bv.clock) - 6.0) < 0.05, "回来停在原来那一刻（%.2f）" % float(bv.clock))
 	await tree.process_frame
-	t.ok(absf(float(bv.clock) - 6.0) < 0.5, "回来停在原来那一刻（%.2f）" % float(bv.clock))
 	t.ok(float(bv.speed) == 4.0, "回来还是原来的倍速")
 	await _done(m)
 
