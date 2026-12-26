@@ -196,6 +196,8 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		if err != "":
 			return err
 		_due_from_story(s, int(opts[i]), int(then["quest"]))
+		if then.get("defer") is Dictionary:
+			RunEvents.run_deferred(s, then["defer"])
 		s["notes"].append("%s收进了肚里" % RunQuests.by_n(int(then["quest"])).get("name", ""))
 		if then.get("reply") is Dictionary:
 			# 挑完了才轮到对方说话（13 第 12 条）

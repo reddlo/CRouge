@@ -155,7 +155,7 @@ static func choose(state: Dictionary, i: int) -> String:
 		var cands: Array = RunScenesData._candidates(state, spec, taken)
 		if RunVerbs.taken_refs(cs[i]).has("$" + var_name):
 			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
-			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h))
+			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
 			if cands.is_empty():
 				return "肚里都有别人的托付"
 		var opts: Array = cands.map(func(h): return int(h["uid"]))
@@ -205,6 +205,8 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	now["chosen"] = true
 	if str(now.get("kind", "")) == "scene":
 		RunScenesData.record_pick(state, str(now["id"]), i)
+	if _defer_to_pick(state, sc, ch):
+		return
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
 	var dv: Array = ch.get("now", []).filter(func(v): return v is Dictionary and v.has("deliver"))
@@ -224,6 +226,37 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 			waiting[0]["bind"] = now.get("bind", {})
 		else:
 			now["reply"] = ch["reply"]
+
+
+## 收托付要先挑肚子的：先只排挑肚子那一步，帮忙、别的动词、later 都等真收下了再算；
+## 挑肚子那页点「走」就什么都不算（审查二 covered 4）。
+static func _defer_to_pick(state: Dictionary, sc: Dictionary, ch: Dictionary) -> bool:
+	var now: Dictionary = state["now"]
+	var qs: Array = ch.get("now", []).filter(func(v): return v is Dictionary and v.has("quest_in") and RunVerbs._into_pick(v["quest_in"]))
+	if qs.is_empty():
+		return false
+	var bind: Dictionary = now.get("bind", {})
+	RunVerbs.apply(state, qs[0], bind)
+	var waiting: Array = now.get("after", []).filter(func(x): return str(x.get("do", "")) == "quest_in")
+	if waiting.is_empty():
+		return false
+	var rest: Array = ch.get("now", []).filter(func(v): return not qs.has(v))
+	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
+		rest.push_front({"help": str(sc["cast"][0])})
+	waiting[0]["defer"] = {"now": rest, "later": ch.get("later", []), "bind": bind, "scene": str(sc.get("id", ""))}
+	if ch.get("reply") is Dictionary:
+		waiting[0]["reply"] = ch["reply"]
+		waiting[0]["bind"] = bind
+	return true
+
+
+## 真收下了：补做排着的那几样。
+static func run_deferred(state: Dictionary, d: Dictionary) -> void:
+	var bind: Dictionary = d.get("bind", {})
+	for v in d.get("now", []):
+		RunVerbs.apply(state, v, bind)
+	for l in d.get("later", []):
+		RunLater.add(state, l, bind, str(d.get("scene", "")))
 
 
 static func marks(state: Dictionary, ch: Dictionary, bind: Dictionary) -> Array:

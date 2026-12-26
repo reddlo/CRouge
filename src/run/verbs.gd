@@ -144,6 +144,8 @@ static func _takes_holder(state: Dictionary, ch: Dictionary, bind: Dictionary) -
 	for r in taken_refs(ch):
 		if ref(bind, r) > 0 and holds_quest(state, target(state, bind, r)):
 			return "肚里有别人的托付"
+		if ref(bind, r) > 0 and RunSys.borrowed_why(target(state, bind, r)) != "":
+			return "只借今晚的，不是你的"  # 借来的不许拿去送、去押（审查二 covered 5）
 	return ""
 
 
