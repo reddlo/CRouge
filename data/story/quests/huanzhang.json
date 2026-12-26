@@ -4,7 +4,7 @@
   "name": "浅浅的还账",
   "from": "浅浅",
   "to": "挨个儿",
-  "days": 1,
+  "days": 2,
   "dent": "急",
   "switch": [],
   "accept": [
@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "挨个儿把最外头那个大圈退下来一半，刮掉一层，又套回去。"
+    },
+    {
       "who": "挨个儿",
       "text": "浅浅还的？……还了一圈。最大那圈，薄了一层。"
     }
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 29 件（id huanzhang）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 29 件（id huanzhang）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“急”：开场先敞开一阵，头一次接满快一倍。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

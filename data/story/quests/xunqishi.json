@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "过堂把启事从这头吞进去，从那头吐出来，一个字没少，一路念着走了。"
+    },
+    {
       "who": "过堂",
       "text": "一堆让我说：‘暂时没数到。’我说了一路。没人接。"
     }
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 10 件（id xunyili）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 10 件（id xunyili）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“空响”：头一次响不落块，改学里侧那件做一遍，出六成力。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

@@ -35,6 +35,8 @@ func _run() -> void:
 		"blindS": await _blind("strong5",[36,97,163,174,234,242])
 		"common": await _common()
 		"cards": await _cards()
+		"marks": await _marks()
+		"layout": await _layout_test()
 		"profile": await _profile()
 		"events": await _events()
 		"wood": await _wood()
@@ -55,13 +57,73 @@ func _viewport(resolution: String, profile: bool) -> Viewport:
 	# Windows 限制窗口不超过物理桌面。按项目的 canvas_items + expand 在目标像素数渲染。
 	var viewport := SubViewport.new()
 	viewport.size = pixels
-	viewport.size_2d_override = Vector2i(roundi(1080.0*pixels.x/pixels.y),1080)
+	var factor := minf(pixels.x/Cut.BASE.x,pixels.y/Cut.BASE.y)
+	viewport.size_2d_override = Vector2i((Vector2(pixels)/factor).round())
 	viewport.size_2d_override_stretch = true
 	viewport.msaa_2d = root.msaa_2d
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
 	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
 	return viewport
+
+func _layout_test() -> void:
+	_start("day8-1")
+	view.seek_event(_find("落",rec.log.size()>>1))
+	var picture := await _take("01-board")
+	var w := picture.get_width()
+	var h := picture.get_height()
+	if w*9<h*16:
+		_probe(picture,45,2,Cut.FOE,"左上对面色牌")
+		_probe(picture,w>>1,2,Cut.PAPER.lerp(Cut.INK,0.107),"顶部纸色")
+		_probe(picture,w-45,2,Cut.ME,"右上我方色牌")
+		_probe(picture,w>>1,h-3,Cut.WATER,"下沿水色")
+	var page := After.new()
+	target.add_child(page)
+	view.hide()
+	var b := Fixtures.extra()
+	b.log.resize(2)
+	for j: int in 3:
+		Fixtures._add(b.log,180+j*10,"落","0:8","0/2/"+["方","圆","软"][j],1183,{},2366*(j+1))
+	Fixtures._add(b.log,400,"完","板","",0,{"why":"雨停"})
+	assert(page.setup(b.me,b.foe,b.log,cards,{"winner":0},b.opts))
+	var before := await _take("02-1183")
+	# 固定柱高、位置、其余文字，只换末位。若两次的标签像素一样，就被裁成了省略号。
+	for row: Dictionary in page.section.rows:
+		row.n = 1188
+	page.queue_redraw()
+	var after := await _take("03-1188")
+	var scale := Vector2(before.get_size())/page.size
+	for row: Dictionary in page.section.rows:
+		var pos: Vector2 = page._origin+row.box.position-Vector2(0,40)
+		var region := Rect2i(Vector2i((pos*scale).round()),Vector2i(Vector2(row.box.size.x,35)*scale))
+		var changed := before.get_region(region).get_data()!=after.get_region(region).get_data()
+		print("尾数可见 ",row.key," ",changed)
+		if not changed:
+			push_error("战后重量裁掉末位 "+row.key)
+	page.free()
+
+func _probe(picture: Image, x: int, y: int, expected: Color, what: String) -> void:
+	var actual := picture.get_pixel(x,y)
+	print(what," ",actual.to_html(false)," 预期 ",expected.to_html(false))
+	if Vector3(actual.r-expected.r,actual.g-expected.g,actual.b-expected.b).length()>0.035:
+		push_error("战斗画面没有铺到"+what)
+
+func _marks() -> void:
+	view.hide()
+	var page := Gallery.new()
+	target.add_child(page)
+	page.marks(cards)
+	await _take("01-catalog")
+	page.crowded(cards)
+	await _take("02-crowded")
+	var figure := page.card.figure
+	page.card._hover_at(figure.position+figure.flaw_rect().get_center())
+	assert(page.card._explain == "毛病")
+	await _take("03-flaw")
+	page.card._hover_at(figure.position+figure.dent_rect(2).get_center())
+	assert(page.card._slot == 4)
+	await _take("04-dents")
+	page.free()
 
 func _cards() -> void:
 	view.hide()
@@ -140,7 +202,7 @@ func _start(label: String) -> void:
 	view.playing = true
 	view.set_process(false)
 
-func _take(key: String) -> void:
+func _take(key: String) -> Image:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var picture := target.get_texture().get_image()
@@ -151,6 +213,7 @@ func _take(key: String) -> void:
 	if view.frame.kind == "响":
 		var active: Control = view.frame.items[view.frame.event.s]
 		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
+	return picture
 
 func _find(kind: String, first: int = 0, backwards: bool = false, n: int = -1) -> int:
 	var end: int = -1 if backwards else rec.log.size()

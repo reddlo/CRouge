@@ -105,12 +105,16 @@ static func dent_text(ref: Variant, data: Dictionary = {}) -> String:
 
 
 ## 毛病：卸掉以后每次出几成力（按这件物品的秒数算 k）。
-static func flaw_off_text(n: int, item_id: String, data: Dictionary = {}) -> String:
+static func flaw_off_text(n: int, item_id: String, data: Dictionary = {}, tier: int = 0) -> String:
 	var db := _db(data)
 	var f: Dictionary = db.get("flaws", {}).get(str(n), {})
 	var text := str(f.get("text_off", ""))
-	if not text.contains("{pct}"):
-		return text
 	var FL := preload("res://src/systems/flaw.gd")
-	var secs := int(D.item_def(item_id, db).get("secs", 5))
-	return text.replace("{pct}", pct(10000 / FL.k_of(f, secs)))
+	var A := preload("res://src/systems/assemble.gd")
+	var base := D.item_def(item_id, db)
+	var cur := A.resolve_star(base, tier)
+	cur["flaw"] = base.get("flaw", "")
+	var p := FL.power_after(cur, db)
+	if p == 0:
+		return "这条毛病长在它身上了，卸不下来。"
+	return text.replace("{pct}", pct(p))

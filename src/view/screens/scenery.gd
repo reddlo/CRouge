@@ -10,6 +10,7 @@ static var table: Dictionary = {}
 # meta 给出了板沿。坐标以 1920 宽为基准，实测屋顶在板沿上方 114，桩脚在下方 52。
 static var distant := Rect2(1038,492,802,166)
 static var cache: Dictionary = {}
+static var plain_board: Texture2D
 var key: String
 var depth: float
 var start: float
@@ -46,6 +47,13 @@ func setup(view: Dictionary, motion: int) -> void:
 	progress = 1 if motion == 0 or start == goal else 0
 	depth = goal if progress == 1 else start
 
+func still(id: String) -> void:
+	setup({"phase":"still","top":{"sky":0.0},"body":{"place":id,"late":false}},0)
+	if not table.has(id):
+		push_error(DIR+"meta.json 找不到定格 "+id)
+		return
+	key = id
+
 func lookup(place: String, late: bool) -> String:
 	for k: String in table:
 		var d: Dictionary = table[k]
@@ -69,23 +77,37 @@ static func texture(path: String) -> Texture2D:
 		return null
 	return ImageTexture.create_from_image(image)
 
+func layer(index: int) -> Texture2D:
+	if not cache.has(key):
+		if cache.size() >= 3:
+			cache.erase(cache.keys().front())
+		cache[key] = [null,null,null]
+	if cache[key][index] == null:
+		cache[key][index] = texture(DIR+key+["-sky","-water",""][index]+".png")
+	return cache[key][index]
+
+# 只截顶栏里的一小片天和远处那块板。水面和前景都不铺到操作面板下面。
+func desk(c: Control, bounds: Rect2) -> void:
+	if key == "" or DisplayServer.get_name() == "headless":
+		return
+	var meta: Dictionary = table[key]
+	var k: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	var height: float = minf(bounds.size.y,74.0*k)
+	var sky := Rect2(bounds.position,Vector2(bounds.size.x,height))
+	c.draw_texture_rect_region(layer(0),sky,Rect2(1660,0,2180,1130))
+	var width: float = minf(205,bounds.size.x*0.64)
+	horizon(c,Vector2(bounds.position.x+7,bounds.end.y-width*0.21-3),width)
+
 func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return
-	if not cache.has(key):
-		if cache.size() == 2:
-			cache.erase(cache.keys().front())
-		var layers: Array[Texture2D] = []
-		for suffix: String in ["-sky","-water",""]:
-			layers.append(texture(DIR+key+suffix+".png"))
-		cache[key] = layers
 	var meta: Dictionary = table[key]
 	var sky_y: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
 	var water_y: float = lerpf(meta.water_dy[0],meta.water_dy[1],depth)*0.5
-	draw_layer(c,cache[key][0],Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
-	draw_layer(c,cache[key][1],Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
+	draw_layer(c,layer(0),Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
+	draw_layer(c,layer(1),Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
 	if fixed:
-		draw_layer(c,cache[key][2],Rect2(0,0,1920,1080),margin,ink)
+		draw_layer(c,layer(2),Rect2(0,0,1920,1080),margin,ink)
 
 # 路口把该处的岸、摊或屋子安在远处那块板上，跟近处的人错开。
 func landmark(c: Control, pos: Vector2) -> bool:
@@ -97,19 +119,22 @@ func landmark(c: Control, pos: Vector2) -> bool:
 		"banfeng":Rect2(0,0,1180,825)
 	}.get(key.trim_suffix("-late"),Rect2(0,0,1110,999))
 	var span: Vector2 = crop.size*minf(360/crop.size.x,276/crop.size.y)
-	c.draw_texture_rect_region(cache[key][2],Rect2(pos-Vector2(0,span.y),span),Rect2(crop.position*2,crop.size*2))
+	c.draw_texture_rect_region(layer(2),Rect2(pos-Vector2(0,span.y),span),Rect2(crop.position*2,crop.size*2))
 	return true
 
 func horizon(c: Control, origin: Vector2, width: float) -> void:
 	if not cache.has(key):
 		return
+	# 五个地点的板坐标一致。标题定格没有遮到板沿的岸、桶或招牌。
+	if plain_board == null:
+		plain_board = texture(DIR+"title.png")
 	var src := Rect2(distant.position*2,distant.size*2)
 	var span: Vector2 = distant.size*(width/distant.size.x)
 	var w: float = span.x
 	var h: float = span.y
 	c.shape([-7,h*0.53,w*0.59,h*0.45,w*0.65,-6,w*0.9,-3,w*0.91,h*0.42,
 		w+7,h*0.51,w+4,h*0.95,w*0.6,h*1.1,-11,h*0.95],c.BASE,origin)
-	c.draw_texture_rect_region(cache[key][2],Rect2(origin,span),src)
+	c.draw_texture_rect_region(plain_board,Rect2(origin,span),src)
 
 func draw_layer(c: Control, tex: Texture2D, r: Rect2, margin: Vector2, alpha: float) -> void:
 	if tex == null:

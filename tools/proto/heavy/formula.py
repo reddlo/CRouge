@@ -167,6 +167,8 @@ class Catalog:
     """物品表。compile 有缓存，跑大量对局时不会反复算公式。"""
 
     def __init__(self, items, prices=PRICES, rules=RULES):
+        from .schema import check_item
+        self.errors = [b for b in (check_item(it) for it in items) if b]      # 写法不认得的，入库检查报出来
         self.items = {it["id"]: it for it in items}
         self.prices, self.rules = prices, rules
         self.get = lru_cache(maxsize=None)(self._get)
@@ -188,6 +190,10 @@ class Catalog:
     def of(self, placed):
         """一件上架的物品：有 def 用 def，没有查表。"""
         if isinstance(placed.get("def"), dict):
+            from .schema import check_item
+            bad = check_item(placed["def"])
+            if bad:
+                raise ValueError(f"现拼的 def 写法不认得：{bad}")
             return self.get_def(placed["def"], placed.get("tier", 0))
         return self.get(placed["id"], placed.get("tier", 0))
 

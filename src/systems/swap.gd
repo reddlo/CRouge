@@ -21,6 +21,8 @@ static func resolve(ref: Dictionary, slot: String, data: Dictionary) -> Dictiona
 			return {"ok": false, "error": "「%s」是%s，装不到%s上" % [p["name"], SLOT_CN[p["slot"]], SLOT_CN[slot]]}
 		return {"ok": true, "slot": slot, "name": p["name"], "mouth": p.get("mouth", {}),
 			"do": p.get("do", []), "fx": p.get("fx", {}), "flaw": 0}
+	if ref.has("slot") and str(ref["slot"]) != slot and SLOT_CN.has(str(ref["slot"])):
+		return {"ok": false, "error": "这是拆下来的%s，装不到%s上" % [SLOT_CN[str(ref["slot"])], SLOT_CN[slot]]}
 	var base := D.item_def(str(ref.get("from", "")), data)
 	if base.is_empty():
 		return {"ok": false, "error": "没有这件物品：%s" % ref.get("from", "")}

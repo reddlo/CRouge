@@ -5,8 +5,8 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent / ".visual-check"
-DEFAULT = ("1280x720-final", "1920x1080-final", "3840x2160-final", "3440x1440-final",
-           "2560x1440-final", "2560x1080-final", "3840x1080-final")
+DEFAULT = ("1280x720-release", "1920x1080-release", "3840x2160-release", "3440x1440-release",
+           "2560x1440-release", "2560x1080-release", "3840x1080-release")
 
 
 def orange_regions(im):
@@ -44,7 +44,11 @@ def review(modes):
         audit = json.loads((folder / "run.json").read_text(encoding="utf8"))
         assert audit["exit"] == 0 and not audit["focus"]["stolen"], folder
         trace = (folder / "proof.log").read_text(encoding="utf8")
-        assert "PASS" in trace and "ERROR" not in trace, folder
+        assert trace.count("PASS") >= len(audit.get("batches", [audit])) and "ERROR" not in trace, folder
+        if "pages" in audit:
+            expected = sorted(x for x in audit["pages"] if not x.startswith("--"))
+            if expected:
+                assert sorted(p.stem for p in folder.glob("*.png")) == expected, folder
     names = sorted(p.stem for p in paths[0].glob("*.png"))
     assert names and all(sorted(p.stem for p in d.glob("*.png")) == names for d in paths)
     problems = []

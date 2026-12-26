@@ -97,9 +97,27 @@ def test_frozen():
     return bad == 0
 
 
+def test_schema():
+    """写法白名单（审查 1、3）：落点、多余的键、mod 写错都要拦下。"""
+    from .schema import check_item
+    bad = [{"on": "full", "do": [{"a": "fall", "shape": "方", "seg": "heavy", "v": 5}]}],
+    cases = [
+        ([{"on": "full", "do": [{"a": "fall", "shape": "方", "seg": "heavy", "v": 5}]}], "seg 不认识"),
+        ([{"on": "full", "do": [{"a": "fall", "shape": "方", "v": 5, "seat": 1}]}], "不认识的键"),
+        ([{"on": "full", "mod": [3, 4], "do": [{"a": "fall", "shape": "方", "v": 5}]}], "mod"),
+    ]
+    ok = True
+    for abil, want in cases:
+        got = check_item({"id": "x", "abil": abil})
+        print(f"  {want}：{got or '没拦住'}")
+        ok &= want in got
+    return ok and bool(bad)
+
+
 def main():
     ok = True
-    for name, fn in (("规则题", test_quiz), ("冻住的样本", test_frozen), ("对局", test_battles), ("物品", test_items)):
+    for name, fn in (("规则题", test_quiz), ("写法白名单", test_schema), ("冻住的样本", test_frozen),
+                     ("对局", test_battles), ("物品", test_items)):
         print(f"【{name}】")
         passed = fn()
         print("  通过" if passed else "  没过")

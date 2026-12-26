@@ -103,19 +103,27 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 	var path := "res://data/foes/d%d.json" % day
 	if not FileAccess.file_exists(path):
 		return {}
-	var sets: Variant = RunData.read_json(path, [])
+	var sets: Variant = RunData.cached_json(path, [])
 	if not sets is Array:
 		return {}
 	var hist: Array = state.get("history", [])
 	var recent: Array = hist.slice(maxi(0, hist.size() - 2)).map(func(h): return str(h.get("foe", "")))
 	var ok: Array = (sets as Array).filter(func(x): return _items_known(x.get("items", [])) \
 		and not (recent.size() == 2 and recent[0] == str(x.get("who", "")) and recent[1] == str(x.get("who", ""))))
+	# 头两局的头两晚只抽「弱」；第三局起，上一晚是「强」这晚就避开「强」
+	var band_ok := ok
+	if int(state.get("run_no", 1)) <= 2 and day <= 2:
+		band_ok = ok.filter(func(x): return str(x.get("band", "")) == "弱")
+	elif not hist.is_empty() and str(hist[-1].get("band", "")) == "强":
+		band_ok = ok.filter(func(x): return str(x.get("band", "")) != "强")
+	if not band_ok.is_empty():
+		ok = band_ok
 	if ok.is_empty():
 		return {}
 	var x: Dictionary = RunRng.pick(state, "foe", ok)
 	var origin := "住户。最低处那一家。" if str(x.get("who", "")) == "封口" else "住户"
 	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(x["items"]),
-		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", ""))}
+		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 
 
 ## 跳过缺件的那套是防崩，但必须报错（tests/run 的 t_foes_complete 把全部阵容逐套查一遍）。
@@ -133,12 +141,12 @@ static func missing_items() -> Array:
 	for d in range(1, 9):
 		var path := "res://data/foes/d%d.json" % d
 		if FileAccess.file_exists(path):
-			for x in RunData.read_json(path, []):
+			for x in RunData.cached_json(path, []):
 				for u in x.get("items", []):
 					if not RunData.items().has(str(u.get("id", ""))):
 						out.append("%s：%s" % [x.get("id", "d%d" % d), u.get("id", "")])
 	if FileAccess.file_exists("res://data/foes/wild.json"):
-		for w in RunData.read_json("res://data/foes/wild.json", []):
+		for w in RunData.cached_json("res://data/foes/wild.json", []):
 			for day in w.get("by_day", {}):
 				for u in w["by_day"][day]:
 					if not RunData.items().has(str(u.get("id", ""))):
@@ -160,7 +168,7 @@ static func _past_for(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	for p in past:
 		var lineup: Dictionary = p.get("by_day", {}).get(str(day), {})
-		if not lineup.is_empty():
+		if not lineup.is_empty() and _items_known(lineup.get("items", [])):
 			state["past_nights"] = int(state.get("past_nights", 0)) + 1
 			return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
 				"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", "")), "past_id": p.get("id", "")}
@@ -203,7 +211,7 @@ static func pick_wild(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	var path := "res://data/foes/wild.json"
 	if FileAccess.file_exists(path):
-		var all: Variant = RunData.read_json(path, [])
+		var all: Variant = RunData.cached_json(path, [])
 		if all is Array:
 			var ok: Array = (all as Array).filter(func(w): return w.get("by_day", {}).has(str(day)) and _items_known(w["by_day"][str(day)]))
 			if not ok.is_empty():
@@ -335,7 +343,7 @@ static func override(state: Dictionary, spec: String) -> void:
 		for p in state.get("past", []):
 			if id == "" or id == "old" or str(p.get("id", "")) == id or str(p.get("run", "")) == id:
 				var lineup: Dictionary = p.get("by_day", {}).get(str(day), p.get("by_day", {}).get(str(p.get("by_day", {}).keys().back() if not p.get("by_day", {}).is_empty() else ""), {}))
-				if not lineup.is_empty():
+				if not lineup.is_empty() and _items_known(lineup.get("items", [])):
 					state["tonight"] = {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
 						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
 				return

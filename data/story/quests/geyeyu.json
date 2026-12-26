@@ -26,8 +26,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "晒两天把整碗泼在杆头那截黑布上，布往下坠了一截，她跟着往下坠。"
+    },
+    {
       "who": "晒两天",
-      "text": "湿的！我往下坠了一晚，快搬回去了。我们那边天天这么湿。"
+      "text": "湿的！我们那边天天这么湿。你看，我离地近了。"
     }
   ],
   "expire": [
@@ -42,5 +46,7 @@
     "huili"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 6 件（id geyeyu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 6 件（id geyeyu）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“倒流”：从它这儿溢出去的水往里流。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

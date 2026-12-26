@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "掂掂的斗停在那四个洞上，没往下放，一个一个对着量。"
+    },
+    {
       "who": "掂掂",
       "text": "四个洞，一排。磨的不会这么齐。……这句我写了，你别念。"
     }
@@ -51,5 +55,7 @@
   "clue": [
     "nails_in_back"
   ],
-  "effect_from": "data/systems/quests.json 第 4 件（id dianbei）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 4 件（id dianbei）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带小”：每响一次，旁边多落一小块，落在往里一段。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

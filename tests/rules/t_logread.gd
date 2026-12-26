@@ -29,6 +29,8 @@ static func run() -> bool:
 	if by_plank < 2:
 		print("  板材动过的事日志里找不到（%d 条）" % by_plank)
 		ok = false
+	ok = _retire_water() and ok
+	ok = _turn_main() and ok
 	var turns := LR.turning_points(r["log"], 3)
 	if turns.size() != 3:
 		print("  转折点不够三个：%s" % [turns])
@@ -42,3 +44,34 @@ static func run() -> bool:
 		ok = false
 	print("  板材日志 %d 条，转折点：%s" % [by_plank, ", ".join(turns.map(func(tp): return "%.1f秒 %s %s %+d" % [tp["sec"], tp["name"], tp["k"], tp["delta"]]))])
 	return ok
+
+
+## 审查 8：用完了以后补一条「水」，rate=0，画面不再把水位画满。
+static func _retire_water() -> bool:
+	var def := {"id": "once", "name": "一次", "cells": 1, "secs": 2,
+		"abil": [{"on": "full", "max": 1, "do": [{"a": "fall", "shape": "方", "v": 5}]}]}
+	var r := Battle_.run({"cells": 9, "items": [{"id": "once", "cell": 1, "def": def}]}, {"cells": 9, "items": []},
+		{"line": 4000, "log": true})
+	var after := false
+	for ev in r["log"]:
+		if ev["k"] == "到头" and ev.get("x", {}).get("why", "") == "用完了":
+			after = true
+		elif after and ev["k"] == "水" and ev["s"] == "0:1":
+			if int(ev["x"]["rate"]) == 0:
+				return true
+	print("  用完了以后没有 rate=0 的「水」")
+	return false
+
+
+## 审查 9：同一下里先落小的、再出大的，转折点要报大的那条，组首序号另给。
+static func _turn_main() -> bool:
+	var log := [
+		{"i": 0, "t": 0, "k": "落", "s": "0:1", "c": -1, "o": "0/3/圆", "n": 300, "ch": 1, "lv": 1, "d": 900},
+		{"i": 1, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/1/气", "n": 3, "ch": 5, "lv": 1, "d": 897, "x": {"how": "漏"}},
+		{"i": 2, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/3/圆", "n": 300, "ch": 5, "lv": 1, "d": 0, "x": {"how": "滚"}}]
+	var tp: Array = LR.turning_points(log, 2).filter(func(x): return x["t"] == 40)
+	var good: bool = tp.size() == 1 and tp[0]["how"] == "滚" and tp[0]["i"] == 1 and tp[0]["main_i"] == 2 and tp[0]["delta"] == -900
+	if not good:
+		print("  转折点没报大的那条：%s" % [tp])
+	return good
+

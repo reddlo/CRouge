@@ -27,6 +27,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "收的那位把那一声揣进肚里，又拿出来比了比，像在比多出来的那一格。"
+    },
+    {
       "who": "垫子",
       "text": "交了。往后那家要数四声。这一声，有主了。"
     }
@@ -44,5 +48,7 @@
   ],
   "clue": [],
   "note": "不限天，所以没有过期；交给谁，由你挑一位在场的。",
-  "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“抢声”：我头一次沾水，斗里先有一格。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

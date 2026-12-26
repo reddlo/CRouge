@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "浅浅把清水接进那一洼，平得照见天，一转眼从低的那边漏走了。"
+    },
+    {
       "who": "浅浅",
-      "text": "清的！我收着！……漏了。我让它走的，它太清了，留不住。"
+      "text": "清的！我收着！……漏了。我让它走的，它太清了。"
     }
   ],
   "expire": [
@@ -38,5 +42,7 @@
     "dini"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 35 件（id qingshui）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 35 件（id qingshui）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“急”：开场先敞开一阵，头一次接满快一倍。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

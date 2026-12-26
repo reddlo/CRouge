@@ -3,6 +3,7 @@ extends RefCounted
 const Screen := preload("res://src/view/screens/screen.gd")
 const Placement := preload("res://src/view/common/placement_guide.gd")
 const Item := preload("res://src/view/common/item_view.gd")
+const Live := preload("res://src/view/screens/live_cards.gd")
 const FIRST := 178.0
 const SPAN := 1080.0
 const BAG := 1340.0
@@ -20,6 +21,7 @@ var fits: Array[Rect2] = []
 var links: Array[Dictionary] = []
 var twins: Array[Item] = []
 var arms: Array = []
+var changes: Live
 var lit: Array[int] = []
 
 func clear_placement() -> void:
@@ -37,10 +39,11 @@ func hints(s: Screen) -> void:
 		twins.clear()
 	placement.setup(fits,links,twins)
 
-func setup(view: Dictionary) -> void:
+func setup(view: Dictionary, live: Live) -> void:
+	changes = live
 	shelf = view.get("shelf",{}).duplicate()
 	arms = view.get("top",{}).get("arms",shelf.get("arms",[1,2,3]))
-	shelf.items = preload("res://src/view/screens/live_cards.gd").row(shelf.get("items",[]),shelf.get("live",[]),arms)
+	shelf.items = Live.row(shelf.get("items",[]),shelf.get("live",[]),arms)
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
 	# 板始终有三段。架还没接到梢段时给板的梢头留位置，不画没开放的格。
@@ -70,7 +73,20 @@ func has_room(card: Dictionary) -> bool:
 	return false
 
 func twin(a: Dictionary, b: Dictionary) -> bool:
-	return a.uid != b.uid and a.id == b.id and a.tier == b.tier
+	if a.uid == b.uid:
+		return false
+	# 已在手里的两件交给同一份动作预览判定，弯法可以改变合档条件。
+	# 未购买的货还没有 uid，只有旧式同名提示可用。
+	if int(a.uid) > 0 and int(b.uid) > 0 and changes.query.is_valid():
+		return bool(changes.request(merge_action(a,b)).get("ok",false))
+	return a.id == b.id and a.tier == b.tier
+
+func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
+	var kept: Array = []
+	for d: Dictionary in a.get("dents",[])+b.get("dents",[]):
+		if kept.size() < 3 and not kept.has(d.id):
+			kept.append(d.id)
+	return {"do":"merge","a":int(a.uid),"b":int(b.uid),"dents":kept}
 
 func paint(s: Screen, selling: bool) -> void:
 	fits.clear()
@@ -163,7 +179,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	if not carry.is_empty() and carry.uid == card.uid:
 		s.draw_rect(rect.grow(-4),s.PLUM,false,4)
 		return
-	var merge: bool = not carry.is_empty() and twin(carry,card) and s.can("merge")
+	var merge: bool = not carry.is_empty() and s.can("merge") and twin(carry,card)
 	if merge:
 		s.slab(rect.grow(-2),s.GREEN)
 	elif s.focus_id == id:
@@ -203,13 +219,13 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		var at: int = int(dest.action.cell)
 		msg = why_at(card,at)
 		if msg == "":
-			msg = "挂到第 %d 格" % at
+			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
 			if card.get("belly",{}).get("kind","") != "套":
 				neighbors(card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
-		msg = "收进背囊"
+		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
 	elif dest.get("id","") == "sell":
 		msg = "交给摊主"
 	elif dest.get("id","") == "take_out":
@@ -240,8 +256,8 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
-	if twin(card,other) and s.can("merge"):
-		return "同名同档，能合"
+	if s.can("merge") and twin(card,other):
+		return "能合，留下"+str(card.name) if card.id != other.id else "同名同档，能合"
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
 	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":

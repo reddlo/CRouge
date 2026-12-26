@@ -54,6 +54,8 @@ def check_items(root: Path, rows: list, table: dict) -> list:
     has_art = {p.name for p in art.iterdir() if (p / "0.png").exists()} if art.exists() else set()
     strict = only_art(root)
     warn = [f"图目录里有没人用的编号：{i}" for i in sorted(has_art - set(table))]
+    broken = [f"{i}：{why}" for i in sorted(has_art & set(table)) for why in [art_problem(art / i)] if why]
+    out.append(gate("有图的物品四档底图、肚子、刀痕、meta 都齐且打得开", len(has_art & set(table)), broken))
     if strict:
         # only_art 打开时出货、对手、小板只从有图的里挑，「能出货的」天然有图；
         # 真会露黑坯的是不经货池、直接塞给玩家的：开局那件滚蛋，和剧情、托付里点名给的物品。
@@ -72,6 +74,58 @@ def check_items(root: Path, rows: list, table: dict) -> list:
         label = "每件物品都有图"
     out.append(gate(label, len(must), errs2, warn))
     return out
+
+
+def art_problem(folder: Path) -> str:
+    """一件物品的图齐不齐：四档 N.png、N-belly.png、N-cuts.png，加 meta.json，都要在而且打得开。"""
+    from PIL import Image
+    need = [f"{t}{s}.png" for t in range(4) for s in ("", "-belly", "-cuts")]
+    missing = [n for n in need if not (folder / n).exists()]
+    if missing:
+        return "缺 " + "、".join(missing)
+    if not (folder / "meta.json").exists():
+        return "缺 meta.json"
+    try:
+        json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    except ValueError:
+        return "meta.json 读不了"
+    for n in need:
+        try:
+            with Image.open(folder / n) as im:
+                im.verify()
+        except Exception:
+            return f"{n} 打不开"
+    return ""
+
+
+def check_dup_ids(root: Path) -> dict:
+    """板材、托付、场面、居民的编号不许重复。同一张表里查；骨架和功能系统各有一张板材表、托付表，
+    同一个编号在两张表里是同一件东西的两面，不算重复。场面分散在许多文件里，整组一起查。"""
+    errs, n = [], 0
+    groups = {"板材": [root / "data/run/planks.json", root / "data/systems/planks.json", *(root / "data/planks").glob("*.json")],
+              "托付": [root / "data/run/quests.json", root / "data/systems/quests.json", *(root / "data/story/quests").glob("*.json")],
+              "场面": [*(root / "data/run/scenes").glob("*.json"), *(root / "data/story/scenes").glob("*.json")],
+              "居民": [root / "data/run/people.json"]}
+    for kind, files in groups.items():
+        where = defaultdict(list)
+        for f in files:
+            if kind != "场面":
+                where = defaultdict(list)
+            if not f.exists():
+                continue
+            d = load(f)
+            rows = d if isinstance(d, list) else d.get("planks", d.get("people", [d]))
+            for k, e in enumerate(rows if isinstance(rows, list) else []):
+                if isinstance(e, dict):
+                    key = e.get("id", e.get("name"))
+                    if key:
+                        where[key].append(f"{f.relative_to(root).as_posix()} 第 {k + 1} 条")
+                        n += 1
+            if kind != "场面":
+                errs += [f"{kind}编号 {k} 重复：{'、'.join(w)}" for k, w in where.items() if len(set(w)) > 1]
+        if kind == "场面":
+            errs += [f"{kind}编号 {k} 重复：{'、'.join(w)}" for k, w in where.items() if len(set(w)) > 1]
+    return gate("板材、托付、场面、居民的编号不重复", n, errs)
 
 
 def story_items(root: Path) -> set:
@@ -186,6 +240,7 @@ def run(root: Path) -> list:
     ids = known_ids(root, table)
     gates.append(check_fixtures(root, ids, renamed))
     gates.append(check_story(root, ids, renamed))
+    gates.append(check_dup_ids(root))
     return gates
 
 

@@ -20,13 +20,13 @@ REQUIRED = ("sky", "fixed-plank", "rack-heavy", "rack-light", "pivot", "water", 
             "board", "weight", "soft", "empty-arch", "title", "scooping", "third", "intake", "empty")
 
 
-def pair(name, svg):
+def pair(name, svg, png_dir=OUT):
     raw = "\n".join(s.rstrip() for s in svg.splitlines() if s.strip()) + "\n"
     expect(raw.count("\n") <= 800, f"{name} 源文件过长")
     SRC.mkdir(parents=True, exist_ok=True)
-    OUT.mkdir(parents=True, exist_ok=True)
+    png_dir.mkdir(parents=True, exist_ok=True)
     (SRC / (name + ".svg")).write_text(raw, "utf8", newline="\n")
-    press.raster(raw).save(OUT / (name + ".png"))
+    press.raster(raw).save(png_dir / (name + ".png"))
 
 
 def cue(view, w, h):
@@ -36,7 +36,7 @@ def cue(view, w, h):
             ceil((x + 139 * z) * w / view.w) + 1, ceil((y + 70 * z) * h / view.h) + 1)
 
 
-def master(names, windows):
+def master(names, windows, sidecars=None):
     # 共享脚本要求 SVG 与 PNG 同目录。只拷贝现有文件，不二次构建。
     expect((OUT / ".gdignore").is_file(), "宣传画未从游戏包隔离")
     scratch = HERE / ".scratch"
@@ -44,7 +44,8 @@ def master(names, windows):
     with TemporaryDirectory(dir=scratch) as tmp:
         for name in names:
             shutil.copyfile(SRC / (name + ".svg"), Path(tmp) / (name + ".svg"))
-            shutil.copyfile(OUT / (name + ".png"), Path(tmp) / (name + ".png"))
+            png_dir = (sidecars or {}).get(name, OUT)
+            shutil.copyfile(png_dir / (name + ".png"), Path(tmp) / (name + ".png"))
         original = check.ALLOWED_CUES
         try:
             check.ALLOWED_CUES = {**original, **windows}

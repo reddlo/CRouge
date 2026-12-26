@@ -9,6 +9,7 @@ const Item := preload("res://src/view/common/item_view.gd")
 const Card := preload("res://src/view/common/item_card.gd")
 const Guide := preload("res://src/view/common/placement_guide.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
+const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const PILOTS := ["滚蛋","冷板凳","水涨船","落井石","压箱底","拖油瓶","软柿子","墙头草",
 	"半桶水","铁公鸡","门挡","漏勺","关不严的龙头","烂摊子","大肚缸","滚蛋"]
 const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
@@ -20,6 +21,72 @@ const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier"
 	"patched":{"mouth":"半桶水的口","bottom":"落井石的底"}}
 var card := Card.new()
 var prints: bool = false
+var _labels: Array[Dictionary] = []
+var _dents: Array = []
+var _flaws: Array = []
+
+## 架子一格宽 120，除去两侧各 7，背囊一格 104。卡片给的是展示数据，未写入玩家状态。
+func marks(catalog: Dictionary) -> void:
+	size = Cut.BASE
+	position = ((get_viewport_rect().size-size)*0.5).round()
+	theme = Cut.make()
+	_dents = Fixtures.read("res://data/systems/dents.json")
+	_flaws = Fixtures.read("res://data/systems/flaws.json")
+	add_child(card)
+	card.hide()
+	for i: int in _dents.size():
+		var p := Vector2(116+(i%12)*153,51+floori(i/12.0)*249)
+		_piece(catalog.gundan,p,Vector2(106,166),[_dents[i]],null)
+		_labels.append({"text":_dents[i].name,"pos":p+Vector2(0,172)})
+	for i: int in _flaws.size():
+		var p := Vector2(112+(i%7)*280,552+floori(i/7.0)*241)
+		_piece(catalog.menhulu,p,Vector2(106,166),[],_flaws[i])
+		_labels.append({"text":_flaws[i].name,"pos":p+Vector2(0,170)})
+
+func _piece(source: Dictionary, pos: Vector2, dim: Vector2, dents: Array, flaw: Variant,
+		mode: String = "shelf") -> Item:
+	var data := source.duplicate()
+	data["dents"] = dents
+	data["flaw"] = flaw
+	var item := Item.new()
+	item.size = dim
+	item.position = pos
+	item.setup(data,mode)
+	add_child(item)
+	return item
+
+func crowded(catalog: Dictionary) -> void:
+	for child: Control in get_children():
+		child.hide()
+	_labels.clear()
+	var ids := ["gundan","menhulu","poluo","fushuipiao","gupai","shaoganhu","luojingshi","yulou","maoqiu"]
+	for i: int in ids.size():
+		var data: Dictionary = catalog[ids[i]].duplicate()
+		data.tier = i%4
+		var flaw: Variant = _flaws[i] if i%3 != 1 else null
+		var ds := _dents.slice(i,i+1+i%3)
+		var x := 160+i*120
+		_piece(data,Vector2(x,53),Vector2(106,166),ds,flaw)
+		var item := _piece(data,Vector2(x,280),Vector2(100,248),ds,flaw,"battle")
+		item.set_water(0.56)
+		item.set_mouth(["盖","敞","糊"][i%3])
+		if i==5:
+			item.set_pose(1.0,0.15)
+	for i: int in 5:
+		var data: Dictionary = catalog[ids[8-i]].duplicate()
+		data.tier = (i+2)%4
+		var ds := _dents.slice(18+i,21+i)
+		_piece(data,Vector2(1288+i*104,53),Vector2(90,158),ds,_flaws[i+9])
+		_piece(data,Vector2(1288+i*104,325),Vector2(90,79),ds,_flaws[i+9])
+	var marked := SAMPLE.duplicate(true)
+	marked.dents = [_dents[0],_dents[2],_dents[7]]
+	marked.flaw = _flaws[0].duplicate()
+	marked.flaw["off"] = "卸掉以后，接满都响，每次出六成力。"
+	card.setup(marked)
+	card.size = Vector2(1398,370)
+	card.position = Vector2(260,610)
+	card.show()
+	queue_redraw()
 
 func setup() -> void:
 	size = Cut.BASE
@@ -82,6 +149,8 @@ func guide() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-position,get_viewport_rect().size),Cut.PAPER.lerp(Cut.INK,0.10))
+	for label: Dictionary in _labels:
+		Cut.text(self,label.text,Rect2(label.pos-Vector2(71,0),Vector2(248,51)),Cut.px(),Cut.INK)
 	if not prints:
 		return
 	for i: int in 4:

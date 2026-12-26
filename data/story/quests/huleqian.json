@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "漏网把签凑到网底那块补丁旁边比了比，比完，把补丁往里掖了掖。"
+    },
+    {
       "who": "漏网",
-      "text": "收件人？掉下来过不少。名字都掉了，就剩个底。"
+      "text": "收件人？掉下来过不少。名字都掉了，就剩个底。这张我收着。"
     }
   ],
   "expire": [
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 23 件（id hulesign）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 23 件（id hulesign）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“贴着”：它落的块有一半跟着外侧那件的形状。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

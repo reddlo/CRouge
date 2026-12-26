@@ -9,7 +9,7 @@ const SIMPLE: Dictionary = {
 	"崩": "snap", "没成": "miss", "到头": "limit",
 }
 const FALL: Dictionary = {"方": "square", "圆": "round", "软": "soft", "气": "gas"}
-const MOVE: Dictionary = {"滚": "roll", "推": "push", "裂": "split", "并": "join", "换": "cross"}
+const MOVE: Dictionary = {"滚": "roll", "推": "push", "吹": "push", "裂": "split", "并": "join", "换": "cross"}
 const REDUCE: Dictionary = {
 	"滚": "sink", "推": "sink", "敲": "sink", "裂": "sink", "漏": "leak", "戳": "pop",
 	"吞": "", # 下一条「吞」才是肚子响，不能一口响两回。
@@ -20,6 +20,7 @@ const RESULT: Dictionary = {-1: "draw", 0: "win", 1: "lose"}
 const UI: Dictionary = {
 	"lift": "lift", "pick_up": "lift", "拿起": "lift", "take_out": "lift",
 	"place": "place", "move": "place", "bag": "place", "放下": "place",
+	"lay": "place", "arrange": "place", "retry": "page", "unflaw": "swap-part",
 	"reject": "reject", "放不下": "reject",
 	"buy": "buy", "买": "buy", "sell": "sell", "卖": "sell",
 	"merge": "merge", "合并": "merge", "nest": "nest", "套进去": "nest",
@@ -46,14 +47,17 @@ static func speech_pitch(who: String, text: String) -> float:
 	return lerpf(1.04, 0.82, t) * float(PITCH.get(who, 1.0))
 
 
-static func cue(e: Dictionary) -> String:
+static func cue(e: Dictionary, stepped: bool = false) -> String:
 	var kind: String = str(e.get("k", ""))
 	var x: Dictionary = e.get("x", {})
 	var how: String = str(x.get("how", ""))
 	var n: int = int(e.get("n", 0))
 	match kind:
-		"开场", "水", "压", "姿态":
+		"开场", "水", "压":
 			return ""
+		"姿态":
+			# 连播靠板的持续声。逐步时持续声冻结，另敲一下正在吃力的那头。
+			return "plank" if stepped else ""
 		"应":
 			return "plank" if ":板" in str(e.get("s", "")) else "answer"
 		"落":
@@ -61,6 +65,8 @@ static func cue(e: Dictionary) -> String:
 		"移":
 			return MOVE.get(how, "?")
 		"减":
+			if stepped and how == "吞":
+				return "push" # 单步只听见块被挪走，下一步才听见吞。
 			return REDUCE.get(how, "?")
 		"口":
 			return MOUTH.get(how, "?")
@@ -79,6 +85,9 @@ static func side(e: Dictionary) -> int:
 		site = str(x.get("to", site))
 	if e.k == "完":
 		return int(e.n)
+	if e.k == "姿态":
+		var tilt: int = int(e.n)
+		return -1 if tilt == 0 else (0 if tilt > 0 else 1)
 	if e.k == "崩":
 		return 1
 	if site not in ["0", "1"] and site.substr(1, 1) not in ["/", ":"]:

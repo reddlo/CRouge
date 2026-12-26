@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "拿着呢把小的搁在石头上头扛着，站得更歪了，桩底下那圈白又深一层。"
+    },
+    {
       "who": "拿着呢",
-      "text": "这个小的？我替人拿着。……它不是我的，你别往外说。"
+      "text": "这个小的？我替人拿着。它不是我的，你别往外说。"
     }
   ],
   "expire": [
@@ -44,5 +48,7 @@
     "shuansheng"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 46 件（id xiaodenage）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 46 件（id xiaodenage）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带小”：每响一次，旁边多落一小块，落在往里一段。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

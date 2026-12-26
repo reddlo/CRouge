@@ -6,9 +6,11 @@
 
 关卡（任何一关没过：退出码 1，play/ 里什么都不放；最后总打印一张关卡表，同时写进 gates.json）：
   签出      git fetch，在 build/ 下开临时 worktree 签出 --ref（干净，不带本地改动）
-  编译      导入资源，tests/compile_all.gd 全部脚本编译通过
+  导入      导入资源，输出里不许有 ERROR
+  编译      tests/compile_all.gd 全部脚本编译通过；旧编号对照表和 git 历史一致（renamed.py --check）
   内容      tools/export/content_check.py：编号和名字不重复、缺图、各处引用找得到、旧编号对照表
-  外壳测试  tests/shell/run.gd
+  外壳测试  tests/shell/run.gd（含两个发出去的包的真存档样例）
+  整局（编辑器引擎） 编辑器引擎 headless 打同一颗种子一整局，脚本错误和报错以这一遍为准
   导出      按 export_presets.cfg 用自定义模板导出，版本号 = project.godot 的版本 + 提交数
   焦点前提  独立桌面之外要有一个前台窗口（最多等两分钟，不动主人的窗口）；等不到记「没验」，不拦
   整局      把待发目录拷到新的空目录、换掉用户目录、不带引擎，在独立桌面里从标题用真按钮打一整局：
@@ -29,6 +31,11 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")  # 子进程（renamed.py 等）的输出按 utf-8 读
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")  # 输出被重定向到文件时不按 GBK 炸
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -73,7 +80,7 @@ class Gates:
 
 
 def sh(args: list, cwd: Path, timeout: int = 600, check: bool = True) -> subprocess.CompletedProcess:
-    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True,
+    r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS,
                        encoding="utf-8", errors="replace", timeout=timeout)
     if check and r.returncode != 0:
         raise RuntimeError(f"命令失败（{r.returncode}）：{' '.join(str(a) for a in args)}\n{(r.stdout + r.stderr)[-3000:]}")
@@ -101,12 +108,33 @@ def version_of(tree: Path) -> str:
 
 
 def gate_compile(g: Gates, tree: Path) -> bool:
-    sh([GODOT, "--headless", "--path", tree, "--import"], tree, timeout=900, check=False)
+    imp = sh([GODOT, "--headless", "--path", tree, "--import"], tree, timeout=900, check=False)
+    bad_imp = [ln for ln in (imp.stdout + imp.stderr).splitlines() if "ERROR" in ln]
+    g.add("导入", imp.returncode == 0 and not bad_imp, f"{len(bad_imp)} 条错", "资源导入", bad_imp)
     if not (tree / "tests/compile_all.gd").exists():
         return g.add("编译", False, "", "tests/compile_all.gd 不存在")
     r = sh([GODOT, "--headless", "--path", tree, "-s", "res://tests/compile_all.gd"], tree, check=False)
     bad = [ln for ln in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in ln or "Parse Error" in ln]
-    return g.add("编译", r.returncode == 0 and not bad, f"{len(bad)} 条错", "全部脚本编译检查", bad)
+    ok = g.add("编译", r.returncode == 0 and not bad, f"{len(bad)} 条错", "全部脚本编译检查", bad)
+    rn = sh([sys.executable, tree / "tools/export/renamed.py", "--check"], tree, check=False)
+    return g.add("旧编号对照表和历史一致", rn.returncode == 0, "", rn.stdout.strip()[-200:]) and ok and not bad_imp
+
+
+def gate_editor_play(g: Gates, tree: Path, seed: int) -> bool:
+    """用编辑器引擎（调试版）headless 打同一颗种子的一整局（审查外壳 0）：发行模板遇到取缺失键、
+    对空值调方法不报脚本错误，所以脚本错误和报错以这一遍为准。"""
+    data = Path(tempfile.mkdtemp(prefix="editor-play-", dir=BUILD))
+    log = data / "editor.log"
+    r = sh([GODOT, "--headless", "--path", tree, "--log-file", log, "--", "--autoplay", "--windowed",
+            "--seed", str(seed), "--data", data.as_posix(), "--fresh"], tree, timeout=1500, check=False)
+    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else r.stdout + r.stderr
+    m = re.search(r"AUTOPLAY_DONE ok=(\w+) steps=(\d+) screens=(\d+) script_errors=(\d+) errors=(\d+) overflow=(\d+)", text)
+    bad = [ln for ln in text.splitlines() if "SCRIPT ERROR" in ln or ln.startswith("ERROR")]
+    if not m:
+        return g.add("整局（编辑器引擎）", False, "没打完", f"退出码 {r.returncode}", bad or [text[-1500:]])
+    se, er = int(m.group(4)), int(m.group(5))
+    ok = m.group(1) == "true" and se == 0 and er == 0
+    return g.add("整局（编辑器引擎）", ok, f"脚本错误 {se}、报错 {er}", f"{m.group(3)} 张画面", bad)
 
 
 def gate_content(g: Gates, tree: Path) -> bool:
@@ -140,7 +168,7 @@ def gate_export(g: Gates, tree: Path, stage: Path, version: str) -> bool:
     ok = r.returncode == 0 and exe.exists()
     size = f"{exe.stat().st_size / 1048576:.0f} MiB" if exe.exists() else ""
     errs = [ln for ln in (r.stdout + r.stderr).splitlines() if "ERROR" in ln]
-    return g.add("导出", ok, size, f"版本 {version}", [] if ok else errs)
+    return g.add("导出", ok and not errs, size, f"版本 {version}，导出时报错 {len(errs)} 条", errs)
 
 
 def add_papers(tree: Path, stage: Path, version: str, ref: str) -> None:
@@ -254,6 +282,7 @@ def build(a: argparse.Namespace, g: Gates, stamp: str, stage: Path) -> bool:
         ok = gate_compile(g, tree)
         ok = gate_content(g, tree) and ok
         ok = gate_shell_tests(g, tree) and ok
+        ok = gate_editor_play(g, tree, a.seed) and ok
         if not gate_export(g, tree, stage, version):
             return False
         add_papers(tree, stage, version, a.ref)

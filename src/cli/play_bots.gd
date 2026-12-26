@@ -134,6 +134,10 @@ func _check(s: Dictionary, v: Dictionary, bot: String, seed: int) -> void:
 				problems.append("%s 物品伸出架子：第 %d 格" % [tag, c])
 	if s["bag"].size() > RunRules.bag_cells(s):
 		problems.append("%s 背囊超了" % tag)
+	if str(v["phase"]) == "event" and not v["body"]["choices"].is_empty() and v["body"]["choices"].all(func(c): return not c["ok"]):
+		problems.append("%s 事里一个选项都选不了：%s" % [tag, v["body"].get("title", "")])
+	if v["body"].is_empty() and not ["battle"].has(str(v["phase"])):
+		problems.append("%s 空页" % tag)
 	var leak := leaks(v)
 	if leak != "":
 		problems.append("%s 字里漏出：%s" % [tag, leak])

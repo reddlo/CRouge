@@ -26,8 +26,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "浅浅把那一粒放在自己最深的那头，三条腿站得一动不敢动。"
+    },
+    {
       "who": "浅浅",
-      "text": "留一粒？我？……过一夜就知道了。你明早来看。"
+      "text": "留一粒？我？……你明早来看。别太早，太早它还没想好走不走。"
     }
   ],
   "expire": [
@@ -48,5 +52,7 @@
     "shengfan"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“急”：开场先敞开一阵，头一次接满快一倍。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

@@ -204,6 +204,9 @@ static func sell(state: Dictionary, uid: int) -> String:
 		return "没有这件"
 	if str(h.get("quest", "")) != "":
 		return "肚里有别人的托付"
+	var lock := RunSys.item_lock(state, uid)  # 借来的、挂着托付的不许卖
+	if lock != "":
+		return lock
 	var got := RunEconomy.sell_value(h)
 	state["money"] = int(state["money"]) + got
 	take(state, uid)

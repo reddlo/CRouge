@@ -18,7 +18,7 @@ static func opts(state: Dictionary) -> Dictionary:
 
 
 static func handles() -> Array:
-	var arr: Variant = RunData.read_json("res://data/systems/handles.json", [])
+	var arr: Variant = RunData.cached_json("res://data/systems/handles.json", [])
 	return arr if arr is Array else []
 
 
@@ -44,6 +44,9 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 		return "要两件"
 	if not unlocked(state, "merge"):
 		return "第二天才能升档"
+	for h in [ha, hb]:
+		if borrowed_why(h) != "":
+			return "只借今晚的，合不了"
 	var r := SysOps.merge(ha, hb, keep, {}, opts(state))
 	if not r["ok"]:
 		return str(r["error"])
@@ -52,10 +55,12 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	for ev in r["events"]:
 		if bool(ev.get("star", false)):
 			state["notes"].append("%s到了★档" % RunData.item(str(ha["id"]))["name"])
-		if ev.has("quest_moved"):
-			for q in state["quests"]:
-				if int(q["uid"]) == int(ev["quest_moved"]):
-					q["uid"] = a
+	# b 没了：凡是指着 b 的托付（含挂着的）和欠条都改到 a（审查 功能系统 8）
+	for q in state["quests"]:
+		if int(q["uid"]) == b:
+			q["uid"] = a
+	if state.get("debt", null) is Dictionary and int(state["debt"].get("iou", 0)) == b:
+		state["debt"]["iou"] = a
 	state["merges"] = int(state.get("merges", 0)) + 1
 	if int(r["item"]["tier"]) >= 3:
 		state["tier3_made"] = int(state.get("tier3_made", 0)) + 1
@@ -72,6 +77,10 @@ static func nest(state: Dictionary, uid: int, into: int, force: bool = false) ->
 	var inner := RunShelf.get_item(state, uid)
 	if host.is_empty() or inner.is_empty():
 		return "没有这件"
+	for u in [uid, into]:
+		var lock := item_lock(state, u)
+		if lock != "":
+			return lock
 	var r := SysOps.nest(host, inner, {}, opts(state))
 	if not r["ok"]:
 		return str(r["error"])
@@ -103,6 +112,8 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
 		return "没有这件"
+	if borrowed_why(host) != "":
+		return "只借今晚的，收不了托付"
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	if not r["ok"] and str(r["error"]) == "没有这件托付":
 		# 功能系统那份表里没有这件（编号对不上或还没收）：收下必成，只是没有肚里效果
@@ -161,7 +172,7 @@ static func expire(state: Dictionary, uid: int) -> void:
 ## 这件收不收得下这件托付（挑肚子时只列收得下的）。
 static func can_accept(state: Dictionary, uid: int, qid: String) -> bool:
 	var host := RunShelf.get_item(state, uid)
-	if host.is_empty():
+	if host.is_empty() or borrowed_why(host) != "":
 		return false
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	return bool(r["ok"]) or str(r["error"]) == "没有这件托付"
@@ -224,19 +235,34 @@ static func scrap(state: Dictionary, uid: int, slot: String) -> String:
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
 		return "没有这件"
+	var lock := item_lock(state, uid)
+	if lock != "":
+		return lock
 	var r := SysOps.scrap(h, slot, {}, opts(state))
 	if not r["ok"]:
 		return str(r["error"])
 	RunShelf.take(state, uid)
-	for key in ["part", "parts"]:
-		var got: Variant = r.get(key, null)
-		for p in (got if got is Array else ([got] if got is Dictionary else [])):
-			add_loose(state, p)
-	for back in r.get("out", []):
-		if RunShelf.place_new(state, back) != "":
-			state["money"] = int(state["money"]) + RunEconomy.sell_value(back)
+	# parts 已经含 part（part 就是 parts[0]），只收 parts（审查 功能系统 3）
+	var got: Array = r.get("parts", [])
+	if got.is_empty() and r.get("part", null) is Dictionary:
+		got = [r["part"]]
+	for p in got:
+		add_loose(state, p)
+	place_out(state, r.get("out", []))
 	state["scraps"] = int(state.get("scraps", 0)) + 1
 	return ""
+
+
+## 拆掉的那件肚里套着的东西：放回架上或背囊，放不下就折钱，都说一句。
+static func place_out(state: Dictionary, items: Array) -> void:
+	for back in items:
+		var nm := str(RunData.item(str(back.get("id", ""))).get("name", ""))
+		if RunShelf.place_new(state, back) != "":
+			var pay := RunEconomy.sell_value(back)
+			state["money"] = int(state["money"]) + pay
+			state["notes"].append("%s没地方放，折成了 %d 块" % [nm, pay])
+		else:
+			state["notes"].append("%s从肚里拿出来了" % nm)
 
 
 static func add_loose(state: Dictionary, ref: Dictionary) -> void:
@@ -256,11 +282,16 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
 		return "没有这件"
+	if borrowed_why(h) != "":
+		return "只借今晚的，换不了件"
 	var r: Dictionary
 	if a.has("from"):
 		var donor := RunShelf.get_item(state, int(a["from"]))
 		if donor.is_empty() or int(a["from"]) == uid:
 			return "没有那件"
+		var lock := item_lock(state, int(a["from"]))
+		if lock != "":
+			return lock
 		r = SysOps.swap_from(h, slot, donor, {}, opts(state))
 		if r["ok"]:
 			RunShelf.take(state, int(a["from"]))
@@ -277,6 +308,7 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 	if why != "":
 		return why  # 失败时整步撤回，钱和零件都不动
 	put_back(state, r["item"])
+	place_out(state, r.get("out", []))  # 被拆那件肚里套着的放回来（审查 功能系统 2）
 	var ret: Variant = r.get("returned", null)
 	if ret is Dictionary:
 		add_loose(state, ret)
@@ -288,6 +320,8 @@ static func strip_flaw(state: Dictionary, uid: int, person: String) -> String:
 	if not unlocked(state, "flaw"):
 		return "第四天才能卸毛病"
 	var h := RunShelf.get_item(state, uid)
+	if borrowed_why(h) != "":
+		return "只借今晚的，卸不了毛病"
 	var r := SysOps.strip_flaw(h, person, state["people"], {})
 	if not r["ok"]:
 		return str(r["error"])
@@ -384,3 +418,37 @@ static func side(state: Dictionary, shelf: Array) -> Dictionary:
 		for e in r["errors"]:
 			push_error("拼装：%s" % e)
 	return r
+
+
+## 这件现在能不能动（合档、套、卖、拆、换件、收托付、卸毛病共用）：不能就返回一句给玩家看的话。
+## 只借今晚的（tonight_only）一样都不许；身上挂着托付的（扁担的 hook）不许卖、拆、换件、套进别人肚里。
+static func item_lock(state: Dictionary, uid: int) -> String:
+	var why := borrowed_why(RunShelf.get_item(state, uid))
+	if why != "":
+		return why
+	for q in state.get("quests", []):
+		if int(q.get("uid", -1)) == uid and bool(q.get("hook", false)) and not bool(q.get("dead", false)):
+			return "身上挂着别人的托付，先交掉"
+	return ""
+
+
+static func borrowed_why(h: Dictionary) -> String:
+	if bool(h.get("tonight_only", false)):
+		return "只借今晚的，动不了"
+	return ""
+
+
+## 这件能和哪些件合（并脚：同族、同大小、同厚薄也算）。卡片里给界面用，界面的 twin() 照它判断（审查 功能系统 1）。
+static func merge_partners(state: Dictionary, uid: int) -> Array:
+	var a := RunShelf.get_item(state, uid)
+	if a.is_empty() or borrowed_why(a) != "":
+		return []
+	var out: Array = []
+	for where in ["shelf", "bag"]:
+		for h in state[where]:
+			var u := int(h["uid"])
+			if u == uid or borrowed_why(h) != "":
+				continue
+			if SysOps._merge_why(a, h, db(), opts(state)) == "":
+				out.append(u)
+	return out

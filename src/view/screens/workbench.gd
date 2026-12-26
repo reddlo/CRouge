@@ -211,6 +211,8 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	changes.paint(self,b,rack.owners,323)
 	var why: String = "" if result.get("ok",false) else str(result.get("error","没有换后说明"))
 	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
+	if changes.unchanged() and int(b.cell) > 0:
+		note += "　"+str(b.name)+"的效果不变。"
 	if not result.get("drops",[]).is_empty():
 		note += "　换下"+"、".join(result.drops)
 	if result.has("money") and int(result.money) != int(top.money):

@@ -26,8 +26,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "撑着把那包往门槛缝里一塞，坐回去，坐得比刚才还低。"
+    },
+    {
       "who": "撑着",
-      "text": "四根。正好一排。我今晚就把门槛钉上。"
+      "text": "四根，一排。又多一样，愁死了，今晚就钉门槛。"
+    },
+    {
+      "who": null,
+      "text": "那天夜里，最低处那边轻轻响了一声，后来就不响了。"
     }
   ],
   "expire": [
@@ -59,5 +67,7 @@
     "nailed_flat"
   ],
   "note": "撑着不在，就捎给水口在场的那位。",
-  "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“尖”：落块先戳破正下方那段我板底的气。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
