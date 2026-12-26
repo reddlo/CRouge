@@ -10,7 +10,7 @@
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M268 290L226 132L769 119L705 292ZM349 186L450 273L560 274L651 176Z" />
-<path fill="#181926" fill-rule="evenodd" d="M244 440L125 169L229 109L296 135L192 192L285 365Z" />
+<path fill="#181926" fill-rule="evenodd" d="M212 468L75 282L87 65L212 33L292 152L183 127L142 158L156 262L287 380Z" />
 <g transform="translate(548 159) rotate(0) scale(0.93)" >
 <path fill="#594469" fill-rule="evenodd" d="M-111 13L-112 -47L-68 -39L-44 -6L51 -9L85 -54L119 -51L99 25Z" />
 <path fill="#181926" fill-rule="evenodd" d="M-63 -64L-50 -101Q-19 -133 26 -119L56 -90L53 -48Q37 -14 -13 -16L-49 -29Z" />
@@ -24,15 +24,15 @@
 <g transform="translate(675 862) rotate(0) scale(1.05)" >
 <path fill="#181926" fill-rule="evenodd" d="M-68 -18L-61 -56L-28 -76L13 -79Q78 -66 70 8L46 49L1 65L-41 53L-63 26Z" />
 </g>
-<path fill="#181926" fill-rule="evenodd" d="M658 180L749 53L816 106L976 21L938 172L994 262L824 205L727 254Z" />
+<path fill="#181926" fill-rule="evenodd" d="M625 214L765 91L922 27L874 153L981 226L825 234L770 180L691 272Z" />
 <path fill="#181926" fill-rule="evenodd" d="M192 485L203 719L329 860L473.1 870.8L473.8 866.2L494.8 853.2L511.9 873.8L595 880L755 774L808 541L728 393L657 276L314 277ZM338.1 318.9L234.5 495.5L244.3 702.1L349 819.4L583.8 837L717.8 748.3L763.5 547.1L691.6 413.9L633.4 318.1Z" data-wall="shell" data-intact="M314 277L192 485L203 719L329 860L595 880L755 774L808 541L728 393L657 276Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
-<g transform="translate(823 148) rotate(-27) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L41.2 -8L64.7 -5L98 0L41.2 8Z" data-knife="16"/>
+<g transform="translate(791 133) rotate(-24) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L31.1 -8L48.8 -5L74 0L31.1 8Z" data-knife="16"/>
 </g>
-<g transform="translate(852 161) rotate(26) scale(1)" >
-<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L36.5 -4L57.4 -2.5L87 0L36.5 4Z" data-knife="8"/>
+<g transform="translate(851 188) rotate(19) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L23.9 -4L37.6 -2.5L57 0L23.9 4Z" data-knife="8"/>
 </g>
 
 </g>
