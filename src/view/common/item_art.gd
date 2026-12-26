@@ -10,7 +10,7 @@ const PILOT_NAMES := {
 	"落井石":"luojingshi", "压箱底":"yaxiangdi", "拖油瓶":"tuoyouping", "软柿子":"ruanshizi",
 	"墙头草":"qiangtoucao", "半桶水":"bantongshui", "铁公鸡":"tiegongji", "门挡":"mendang",
 	"门槛":"mendang", "漏勺":"loushao", "关不严的龙头":"guanbuyandelongtou", "歪龙头":"guanbuyandelongtou",
-	"烂摊子":"lantanzi", "大肚缸":"dadugang", "大肚坛":"dadugang", "没底的缸":"dadugang"
+	"大肚缸":"dadugang", "大肚坛":"dadugang", "没底的缸":"dadugang"
 }
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}

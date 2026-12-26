@@ -117,8 +117,8 @@ func paint() -> void:
 		state = mood(line)
 	cast_member(body.who,state)
 	if body.who != "" and speaker != body.who:
-		slab(Rect2(580,599,254,67),PLUM,-4)
-		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
+		slab(Rect2(560,599,294,67),PLUM,-4)
+		words(Rect2(567,596,280,65),with_role(str(body.who)),28,PAPER,true,1)
 	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
 	quest_tab(Rect2(275,33,210,73))
 	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
@@ -257,8 +257,8 @@ func signature(who: String, at: Vector2, span: float) -> float:
 			var model: String = {"薄的":"两片","厚的":"两片","小的":"隔代","旧提手":"提手"}.get(who,who)
 			head(model,Rect2(at,Vector2(span,span)),mood(current()))
 		gap = span+21
-	slab(Rect2(at+Vector2(gap,1),Vector2(231,74)),PLUM,-4)
-	words(Rect2(at+Vector2(gap+9,0),Vector2(213,71)),who,37,PAPER,true,1)
+	slab(Rect2(at+Vector2(gap,1),Vector2(300,74)),PLUM,-4)
+	words(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),with_role(who),30,PAPER,true,1)
 	return gap
 
 func chatter(at: Vector2, span: float) -> void:

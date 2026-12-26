@@ -41,8 +41,8 @@ func paint() -> void:
 	for x: int in [1314,1712]:
 		draw_line(Vector2(x,-margin.y),Vector2(x,197),INK,21)
 	slab(Rect2(1222,132,604,167),PAPER,-19)
-	words(Rect2(1240,129,567,151),"歇一歇",76,INK,true,1)
-	var actions: Dictionary = {"resume":"接着压","terms":"词表","settings":"设置","seen":"见过的","title":"存好，回标题","quit":"存好，走了"}
+	words(Rect2(1240,129,567,151),"暂停",76,INK,true,1)
+	var actions: Dictionary = {"resume":"继续","terms":"名词解释","settings":"设置","seen":"图鉴","title":"保存并返回标题","quit":"保存并退出"}
 	var i: int = 0
 	for id: String in actions:
 		button(id,Rect2(1265,317+118*i,520,92),actions[id],{"do":id},selected == id)

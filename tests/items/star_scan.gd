@@ -85,9 +85,22 @@ func _initialize() -> void:
 		var lo := cycle_shares(cat, it, it["abil"], 100, t - 1, t - 1)
 		var hi := cycle_shares(cat, it, sa, int(st.get("tune", 100)), t, t - 1)
 		n += 1
-		if lo > 0.0 and hi < lo * 0.98:          # 差百分之二以内的零头不算：灌水一次至多肚量九成，送水罐那种两边都顶到头
+		var room := 0.95 if _pour_capped(cat, it, t - 1) else 0.98
+		if lo > 0.0 and hi < lo * room:          # 差百分之二以内的零头不算；上一档灌水已顶到肚量九成的，★一次灌的总数也不许过九成，给百分之五
 			bad.append("%s「%s」★在%s档一轮 %.0f，%s档 %.0f（按%s档的单价折成份）" % [id, it["name"], "薄厚实沉"[t], hi, "薄厚实沉"[t - 1], lo, "薄厚实沉"[t - 1]])
 	for b in bad:
 		print("  ✗ ", b)
 	print("★档比上一档：查了 %d 件，弱的 %d 件；★里有照做、催这类没单价的，不判 %d 件：%s" % [n, bad.size(), skipped.size(), "、".join(skipped)])
 	quit(1 if bad.size() > 0 else 0)
+
+
+## 上一档一次灌出去的已经顶到肚量九成（规则层按一次封顶，tools/proto 的 lint 按一次合计核）。
+static func _pour_capped(cat: RefCounted, it: Dictionary, tier: int) -> bool:
+	var c: RefCounted = cat.compile_item(_with_abil(it, it["abil"]), tier, "scan")
+	if c.cap <= 0:
+		return false
+	for ab in c.abils:
+		for act in ab.acts:
+			if str(act["a"]) == "pour" and int(act["n"]) * 100 >= c.cap * 88:
+				return true
+	return false

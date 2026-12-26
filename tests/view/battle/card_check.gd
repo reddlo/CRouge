@@ -54,7 +54,7 @@ func _marks(card: Detail) -> void:
 	card.setup(data)
 	var item := card.figure
 	card._hover_at(item.position+item.flaw_rect().get_center())
-	assert(card._explain=="毛病")
+	assert(card._explain=="缺陷")
 	for i: int in 3:
 		assert(item.dent_rect(i).size.x>=48 and item.dent_texture(i)==Art.mark("dents",dents[i].id))
 		card._hover_at(item.position+item.dent_rect(i).get_center())

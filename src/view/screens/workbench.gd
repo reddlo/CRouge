@@ -9,7 +9,7 @@ var flaw_index: int
 var spare_index: int = -1
 var scrap_card: Dictionary = {}
 var return_to: String
-const SLOTS := {"mouth":"口","lining":"衬","bottom":"底"}
+const SLOTS := {"mouth":"口","lining":"配件","bottom":"底"}
 
 func service(key: String) -> Dictionary:
 	if body.get("service") == null:
@@ -156,7 +156,7 @@ func carousel(id: String, x: float, label: String, count: int) -> void:
 		button(id+"_next",Rect2(x+653,224,96,81),"›")
 
 func workbench() -> void:
-	words(Rect2(408,66,1247,115),"架上的散件" if spare_index >= 0 else "倒倒  ·  换件",59,INK,true)
+	words(Rect2(408,66,1247,115),"架上的配件" if spare_index >= 0 else "倒倒  ·  改装",59,INK,true)
 	if rack.owners.size() < (2 if loose.is_empty() else 1):
 		words(Rect2(300,400,1320,177),"没有够用的物品",45,PLUM,true,1)
 		button("return",Rect2(731,796,451,94),"再看看",{},true)
@@ -192,7 +192,7 @@ func workbench() -> void:
 	elif slot_name == "lining" and not service("lining").get("ok",true):
 		why = service("lining").why
 	elif not can("swap_part"):
-		why = "现在不能换件"
+		why = "现在不能改装"
 	elif spendable() < price:
 		why = "块不够"
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
@@ -290,7 +290,7 @@ func preview_text(sample: Dictionary, old: Dictionary) -> String:
 		return "原来  "+before
 	if sample.has("card"):
 		return "原来  "+before+"\n换后  "+first_effect(sample.card)
-	return "原来  "+before+"\n换后分量还看不清。"
+	return "原来  "+before+"\n换后重量还看不清。"
 
 func flaws() -> Array:
 	var svc: Dictionary = service("unflaw")
@@ -301,12 +301,12 @@ func flaws() -> Array:
 	return rack.owners
 
 func people() -> Array:
-	return service("unflaw").get("people",[{"name":"倒倒","text":"让倒倒问问，谁肯接这条毛病。","auto":true}])
+	return service("unflaw").get("people",[{"name":"倒倒","text":"让倒倒问问，谁肯接这条缺陷。","auto":true}])
 
 func unflaw() -> void:
-	words(Rect2(408,66,1247,115),"倒倒  ·  卸毛病",59,INK,true)
+	words(Rect2(408,66,1247,115),"倒倒  ·  卸缺陷",59,INK,true)
 	if flaws().is_empty() or people().is_empty():
-		words(Rect2(286,420,1348,178),"没有能卸的毛病" if flaws().is_empty() else "没人能接",45,PLUM,true,1)
+		words(Rect2(286,420,1348,178),"没有能卸的缺陷" if flaws().is_empty() else "没人能接",45,PLUM,true,1)
 		button("return",Rect2(731,796,451,94),"再看看",{},true)
 		return
 	var f: Dictionary = flaws()[flaw_index]
@@ -325,7 +325,7 @@ func unflaw() -> void:
 	words(Rect2(115,729,783,94),flaw.get("off",""),28,INK,false,1,2)
 	words(Rect2(1055,662,733,151),who.get("text",""),30,INK,false,1,4)
 	var act: Dictionary = {"do":"unflaw","uid":int(f.uid)}
-	var label: String = "卸毛病"
+	var label: String = "卸缺陷"
 	if not who.get("auto",false):
 		act.to = who.name
 		label = "交给"+str(who.name)

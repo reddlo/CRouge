@@ -133,11 +133,11 @@ static func message(f: Frame) -> String:
 		return said
 	var src := f.game.label(f.focus)
 	if f.focus in f.game.planks:
-		src = "板材·"+src
+		src = "木板·"+src
 	var n := int(e.n)
 	if e.k == "落":
 		if e.o[4] == "气":
-			return "%s 顶气 %d" % [src,n]
+			return "%s 放气泡 %d" % [src,n]
 		return "%s：%s" % [src,f.game.fall_text(e)]
 	if e.k == "减" and e.x.how in ["敲","推","裂"]:
 		var whom := Cut.who(int(e.o[0]))

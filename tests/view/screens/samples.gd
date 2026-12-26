@@ -67,7 +67,7 @@ static func data(n: String) -> Dictionary:
 	if n == "terms-met":
 		var notes := preload("res://src/view/common/term_notes.gd")
 		notes.reset()
-		notes.mark_seen({"id":"a","terms":["灌","软","钉","圆","沿","臂"]})
+		notes.mark_seen({"id":"a","terms":["快进","泥巴","固定","圆球","挡板","内侧"]})
 		notes.mark_seen({"id":"b","terms":["接满","响","糊","舀满一瓢","板材"]})
 		return data("pause")
 	if n in ["pause-terms","words-long","words-far","seen-terms"]:
@@ -614,11 +614,11 @@ static func other_actions(n: String) -> Array:
 		"terms-met":
 			return ["terms"]
 		"seen-terms":
-			return ["tab3","@word_杯"]
+			return ["tab3","@word_桶"]
 		"words-long":
-			return ["terms","@word_劈"]
+			return ["terms","@word_重量"]
 		"words-far":
-			return ["terms","@word_按再远一段算"]
+			return ["terms","@word_外侧"]
 		"seen-more":
 			return ["tab1","later"]
 		"seen-people":

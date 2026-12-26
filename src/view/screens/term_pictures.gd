@@ -10,16 +10,22 @@ const CUTS := {
 	"抽":["parts","借水管"],"糊":["states","糊"],"盖":["states","盖"],"敞":["states","敞"],
 	"抹":["parts","花布头"],"溢":["families","溢"],"震":["parts","一激灵"],"动一次":["parts","牵线"],
 	"敲":["parts","锤子"],"催":["parts","锤子"],"钉":["parts","钉帽"],"钉子":["planks","绊子钉"],
-	"加重":["parts","压秤"],"捞":["families","捞"],"归堆":["planks","抱团"],"吹":["parts","吹泡"],
-	"捎":["parts","挑担"],"再落一遍":["parts","再来一碗"],"攒":["families","攒"],"倒":["parts","倒着来"],
-	"吞":["parts","吞砖"],"抖":["parts","一激灵"],"板材":["planks","铁板一块"],"没花的钱":["planks","找零"],
-	"衬":["parts","夹层"],"套":["families","套"],"照做":["parts","有样学样"],"零件":["parts","拉手"],
+	"加重":["parts","压秤"],"捞":["families","捞"],"合并":["planks","抱团"],"吹":["parts","吹泡"],
+	"送":["parts","挑担"],"再落一遍":["parts","再来一碗"],"攒":["families","攒"],"倒":["parts","倒着来"],
+	"吞":["parts","吞砖"],"抖":["parts","一激灵"],"木板":["planks","铁板一块"],"剩余钱":["planks","找零"],
+	"配件":["parts","夹层"],"套":["families","套"],"照做":["parts","有样学样"],"零件":["parts","拉手"],
 	"沿":["dents","沿"],"尖":["dents","尖"],"滑":["dents","滑"],"放债":["dents","赊"],
-	"托付":["planks","包袱皮"],"弯法":["parts","拉手"],"扑空":["dents","空响"]
+	"委托":["planks","包袱皮"],"起始能力":["parts","拉手"],"扑空":["dents","空响"]
 }
 var ink: Press
 
+## 名词解释换了新键（剧情线 30 条）：新词借用旧图意的那张小图。
+const ALIAS := {"方块":"方","圆球":"圆","泥巴":"软","气泡":"气","减速":"糊","封住":"盖","加速":"敞","快进":"灌",
+	"倒退":"抽","固定":"钉","存":"攒","挡板":"沿","尖刺":"尖","防减速":"滑","嘲讽":"招","放进去":"套","大容量":"肚",
+	"等级":"档","水位":"水面","一堆":"堆","重量":"总重","金币":"剩余的钱"}
+
 func draw(s: Press, key: String, r: Rect2) -> void:
+	key = str(ALIAS.get(key,key))
 	if CUTS.has(key):
 		var cut: Array = CUTS[key]
 		if s.mark(cut[0],cut[1],r):
@@ -55,11 +61,11 @@ func water(key: String) -> bool:
 			drop(16,12,6)
 			box(4,20,24,10)
 			box(8,22,16,4,BLUE)
-		"接满":
+		"触发":
 			box(4,7,24,23)
 			box(7,10,18,16,BLUE)
 			box(2,5,28,4)
-		"响","白响":
+		"响","空触发":
 			box(5,10,22,17)
 			box(10,14,12,8,BLUE if key == "响" else WHITE)
 			shape([11,2,15,1,14,8,11,7])
@@ -73,7 +79,7 @@ func water(key: String) -> bool:
 				box(14,23,17,7)
 			else:
 				box(1,14,16,5)
-		"加快","接雨":
+		"加快","接水":
 			drop(8,13,5)
 			drop(20,21,5)
 			if key == "加快":
@@ -118,10 +124,10 @@ func blocks(key: String) -> bool:
 			box(0,16,13,13)
 			circle(24,22,7,OLIVE)
 			arrow(true)
-		"对换","换件":
+		"交换","改装":
 			arrow(true,8)
 			arrow(false,24)
-		"落块","正下方那段":
+		"放块","下方那段":
 			box(7,1,18,9)
 			shape([13,11,18,11,18,17,24,17,16,25,8,17,13,17],OLIVE)
 			box(2,27,28,4)
@@ -131,29 +137,29 @@ func blocks(key: String) -> bool:
 
 func board(key: String) -> bool:
 	match key:
-		"近段","中段","梢段","段","臂":
+		"内侧","中间","外侧","段","臂":
 			for i: int in 3:
-				var active: bool = i == ["近段","中段","梢段"].find(key)
+				var active: bool = i == ["内侧","中间","外侧"].find(key)
 				box(i*11,17,10,9,DARK if active or key in ["段","臂"] else OLIVE)
 				if active or key == "臂":
 					for k: int in i+1:
 						box(i*11+2+k*3,8,2,7)
-		"里侧","外侧","按近一段算","按再远一段算":
-			arrow(key in ["外侧","按再远一段算"])
+		"左边","外侧","当成更靠内计算","当成更靠外计算":
+			arrow(key in ["外侧","当成更靠外计算"])
 			for i: int in 3:
 				box(i*11,20,10,6,DARK if i == 1 else OLIVE)
-		"邻居","里侧邻居","外侧邻居":
+		"邻居","左边的物品","右边的物品":
 			box(1,15,13,14)
 			box(17,15,13,14,PURPLE)
 			if key != "邻居":
-				arrow(key == "外侧邻居",8)
+				arrow(key == "右边的物品",8)
 		"正对面":
 			box(5,1,22,9)
 			box(14,7,4,17)
 			box(5,22,22,9,PURPLE)
-		"垫子","板歪向我时","板歪向对面时","板平","滚过垫子":
+		"垫子","板我方更重时","板对方更重时","板平","滚过垫子":
 			shape([6,29,14,15,18,15,27,29],OLIVE)
-			var slope: int = {"板歪向我时":5,"板歪向对面时":-5}.get(key,0)
+			var slope: int = {"板我方更重时":5,"板对方更重时":-5}.get(key,0)
 			shape([0,10+slope,32,10-slope,32,15-slope,0,15+slope])
 			if key == "滚过垫子":
 				circle(23,5,5)
@@ -171,7 +177,7 @@ func scoop(key: String) -> bool:
 			box(0,19,32,4)
 			if key == "涨水":
 				shape([7,11,16,1,25,11,19,11,18,20,13,20,13,11])
-		"斗","瓢","沾水","舀满一瓢","声","断声","断水","抢声","抢水":
+		"斗","桶","沾水","装满一桶","声","断声","断水","抢声","抢水":
 			shape([2,5,30,5,26,28,7,28])
 			for i: int in 3:
 				box(7+i,8+i*6,18-2*i,4,BLUE if i == 2 and key != "斗" else WHITE)
@@ -187,7 +193,7 @@ func scoop(key: String) -> bool:
 
 func item(key: String) -> bool:
 	match key:
-		"口","壁","底","肚","凹痕","痕","长死","容":
+		"口","壁","底","肚","强化","痕","长死","容":
 			box(4,6,24,24)
 			box(8,10,16,15,OLIVE if key in ["肚","容"] else WHITE)
 			if key == "长死":
@@ -198,7 +204,7 @@ func item(key: String) -> bool:
 				box(3,6,7,21,OLIVE)
 			elif key == "底":
 				box(3,23,26,7,OLIVE)
-			elif key in ["痕","凹痕"]:
+			elif key in ["痕","强化"]:
 				shape([9,32,17,20,15,32,23,19,21,32],BLUE)
 		"档","薄","厚","实","沉":
 			box(1,4,30,25)
@@ -206,7 +212,7 @@ func item(key: String) -> bool:
 			for i: int in n:
 				var x: int = 16-n*3+6*i
 				shape([x,2,x+5,3,x+2,23,x-1,20],WHITE)
-		"合档":
+		"合成升级":
 			box(1,2,13,11)
 			box(18,2,13,11)
 			box(8,16,16,15,OLIVE)
@@ -225,7 +231,7 @@ func misc(key: String) -> void:
 		"招":
 			box(5,1,4,30)
 			shape([9,3,28,1,24,9,29,14,9,18],OLIVE)
-		"毛病":
+		"缺陷":
 			circle(16,16,12)
 			shape([13,2,22,2,16,14,24,14,11,31,14,19,7,19],WHITE)
 		"到头":

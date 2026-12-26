@@ -229,8 +229,8 @@ func services() -> void:
 	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"to":"浅浅"})
 
 func menus() -> void:
-	await route("pause",["terms","word_劈","back","resume"],{"do":"resume"})
-	await route("seen",["tab3","word_按再远一段算","back","back"],{"do":"back"})
+	await route("pause",["terms","word_桶","back","resume"],{"do":"resume"})
+	await route("seen",["tab3","word_重量","back","back"],{"do":"back"})
 	await route("pause",["resume"],{"do":"resume"})
 	await route("seen-more",["tab1","later","earlier","back"],{"do":"back"})
 	await route("pick-later",["more","pick4"],{"do":"pick","i":4})
@@ -485,7 +485,7 @@ func reading_notes() -> void:
 	mouse = true
 	var sample: Dictionary = await load_sample("rack")
 	for c: Dictionary in sample.shelf.items:
-		c.terms = ["灌","软","钉"]
+		c.terms = ["快进","泥巴","固定"]
 	sample.shelf.live = []
 	screen.show_view(sample.duplicate(true))
 	await frame()
@@ -495,9 +495,9 @@ func reading_notes() -> void:
 		await frame()
 		var note: Variant = screen.get("peek")
 		if i == 3:
-			check(note.footnotes == ["钉　"+terms["钉"].text],"第三张不同的卡后没收起脚注")
+			check(note.footnotes == [terms["固定"].show+"　"+terms["固定"].text],"第三张不同的卡后没收起脚注")
 		else:
-			check(note.footnotes == ["灌　"+terms["灌"].text,"软泥　"+terms["软"].text],"没按词表原文显示前两词")
+			check(note.footnotes == [terms["快进"].show+"　"+terms["快进"].text,terms["泥巴"].show+"　"+terms["泥巴"].text],"没按词表原文显示前两词")
 		screen.queue_redraw()
 		await frame()
 		check(note.footnotes.size() == (1 if i == 3 else 2),"说明栏重绘改变计数")

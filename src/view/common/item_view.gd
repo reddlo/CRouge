@@ -91,7 +91,7 @@ func _read_marks() -> void:
 		var key := str(dent.get("id",dent.get("name",""))) if dent is Dictionary else str(dent)
 		_dents.append(Art.mark("dents",key) if _detail else null)
 		if _detail:
-			var fallback := str(dent.get("name","凹痕")) if dent is Dictionary else "凹痕"
+			var fallback := str(dent.get("name","强化")) if dent is Dictionary else "强化"
 			var title := Art.mark_name("dents",key)
 			_dent_names.append(title if title else fallback)
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。

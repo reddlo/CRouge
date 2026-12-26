@@ -163,6 +163,34 @@ func mark(group: String, label: Variant, r: Rect2, backing: bool = false) -> boo
 	stamp(tex,r)
 	return true
 
+## 居民的身份（data/story/roles.json）：名字读着像半句话，前面带身份，例如「晾衣杆 晒两天」。
+static var _roles: Dictionary = {}
+
+static func role_of(who: String) -> String:
+	if _roles.is_empty():
+		var path := "res://data/story/roles.json"
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_roles = data.get("people",{}) if data is Dictionary else {"_":{}}
+	var row: Variant = _roles.get(who,{})
+	return str(row.get("role","")) if row is Dictionary else ""
+
+static func with_role(who: String) -> String:
+	var role := role_of(who)
+	return (role+" "+who) if role != "" else who
+
+## 身份小一号写在名字前面，不加括号；返回占的宽度。
+func name_with_role(box: Rect2, who: String, point: int, color: Color, cut: bool = true) -> float:
+	var role := role_of(who)
+	var px: int = roundi(point*(1.25 if large else 1.0))
+	var small: int = roundi(px*0.72)
+	var x := box.position.x
+	if role != "":
+		var rw: float = width(_body,role,small)
+		words(Rect2(x,box.position.y,rw+4,box.size.y),role,roundi(point*0.72),color,false,0)
+		x += rw+10
+	words(Rect2(x,box.position.y,box.end.x-x,box.size.y),who,point,color,cut)
+	return x-box.position.x+width(_cut if cut else _body,who,px)
+
 static func resident_id(who: String) -> String:
 	const FILE := "res://assets/art/characters/meta.json"
 	if _residents.is_empty() and FileAccess.file_exists(FILE):

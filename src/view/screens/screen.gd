@@ -86,7 +86,7 @@ func invalid(data: Dictionary) -> String:
 		var maximum: int = 6 if phase == "handle" else 3
 		var spare_only: bool = phase == "plank" and data.body.get("spare",[]) is Array and not data.body.get("spare",[]).is_empty()
 		if (data.body.options.is_empty() and not spare_only) or data.body.options.size() > maximum:
-			return "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum
+			return "view.body.options 要有一至 %d 条记录，或给换下来的木板" % maximum
 	if phase in ["handle","end"]:
 		return ""
 	for k: String in ["day","step","steps","money","high","high_max","sky"]:
@@ -207,7 +207,7 @@ func can(action: String) -> bool:
 
 func send(action: Dictionary) -> void:
 	if str(action.get("do","")) == "new":
-		book.Notes.reset()   # 新开一局：词表「碰到过的」和词脚注的计数一起清零
+		preload("res://src/view/common/term_notes.gd").reset()   # 新开一局：词脚注的计数清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -267,7 +267,7 @@ func guided_zone() -> String:
 		"options","choices.marks":
 			if view.phase == "map":
 				for i: int in body.options.size():
-					if body.options[i].kind == "摊子":
+					if body.options[i].kind == "\u644a\u5b50":   # 契约四的内部编码「摊子」
 						return "path%d" % i
 			for id: String in _choices:
 				if zone(id).get("why","") == "":
@@ -325,7 +325,7 @@ func paint() -> void:
 
 func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
-		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
+		button("quests",r,"委托  %d" % quests.size(),{},false,"",29)
 
 func open_terms(key: String = "") -> void:
 	if key != "":
@@ -353,17 +353,17 @@ func paint_overlay() -> void:
 	var due: String = "不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left)
 	slab(Rect2(144,96,1637,884),PAPER,-12)
 	slab(Rect2(145,97,1634,144),PLUM,-8)
-	var title: String = str(q.get("name","这件托付"))
+	var title: String = str(q.get("name","这件委托"))
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if int(c.uid) == int(q.uid):
-			title = c.name+"的肚里  ·  "+title
+			title = c.name+"的里面  ·  "+title
 			break
 	words(Rect2(212,100,1150,124),title,53,PAPER,true)
 	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [sender+"  托给  "+dest,due,str(q.get("text","")),str(q.get("gain",""))]
-	var keys: Array[String] = ["捎给谁","期限","在肚里","交了留"]
+	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
+	var keys: Array[String] = ["送给谁","期限","在里面","交了留"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
@@ -470,7 +470,7 @@ func lesson(what: String, name: String, r: Rect2) -> void:
 			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
 			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
 			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
-				book.pictures.draw(self,"板材",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+				book.pictures.draw(self,"木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
@@ -577,9 +577,6 @@ func activate(z: Dictionary) -> void:
 				_try_text = str(it.get("try_text",""))
 				break
 		send({"do":"morning_read"})
-	elif z.id == "terms_all":
-		book.all = not book.all
-		focus_id = ""
 	elif z.id in ["news_more","news_speech"]:
 		if news_index+1 < news.size():
 			news_index += 1

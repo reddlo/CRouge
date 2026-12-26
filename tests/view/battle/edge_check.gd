@@ -123,7 +123,7 @@ func _validate(logbook: Array) -> void:
 		assert(Score.validate(sample,"bad.json").begins_with("bad.json 第 2 条"))
 	var bad := logbook.duplicate(true)
 	bad[4].n = 500
-	assert(Score.validate(bad,"bad.json").contains("分量不足"))
+	assert(Score.validate(bad,"bad.json").contains("重量不足"))
 	var solo := Score.new()
 	assert(solo.build([{"i":0,"t":400,"k":"完","s":"板","o":"","n":-1,"c":-1,"ch":0,"lv":0,
 		"x":{"why":"雨停"}}]))
@@ -134,7 +134,7 @@ func _pointer(view: FightView) -> void:
 	view._pointer(f.anchor("0:8"))
 	assert(view._tip.visible and view._tip.card.id == "gundan")
 	view._pointer(f.anchor("0/3/圆"))
-	assert(f.hover == "0/3/圆" and "钉住 33" in HUD._detail(f))
+	assert(f.hover == "0/3/圆" and "固定 33" in HUD._detail(f),HUD._detail(f))
 	view._pointer(f.bucket(0))
 	assert(f.hover == "0" and "我方的斗" in HUD._detail(f))
 	view._click(HUD.button(5).get_center())
