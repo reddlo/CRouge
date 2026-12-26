@@ -54,7 +54,7 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	RunShelf.take(state, b)
 	for ev in r["events"]:
 		if bool(ev.get("star", false)):
-			state["notes"].append("%s到了 3 级，解锁新效果" % RunData.item(str(ha["id"]))["name"])
+			state["notes"].append("%s到了 %d 级，解锁新效果" % [RunData.item(str(ha["id"]))["name"], int(r["item"]["tier"]) + 1])
 	# b 没了：凡是指着 b 的托付（含挂着的）和欠条都改到 a（审查 功能系统 8）
 	for q in state["quests"]:
 		if int(q["uid"]) == b:
