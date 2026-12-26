@@ -251,7 +251,40 @@ def check_body(s, where, verbs, rep):
         if seen.get("lines"):
             rep.errs.append(f"{where}: seen_again 没有对白")
     walk_repeat(s.get("repeat"), where, rep)
+    check_again(s, where, rep)
     check_vote_counts(s, where, rep)
+
+
+def check_again(s, where, rep):
+    """又见面了（契约七第五节）：按上回选的第几项换 stage 和 lines，last 要盖满所有选项、不许重。"""
+    ag = s.get("again")
+    if ag is None:
+        return
+    if not isinstance(ag, list) or not 1 <= len(ag) <= 2:
+        rep.errs.append(f"{where}: again 要 1 到 2 版")
+        return
+    n, covered = len(s.get("choices", [])), set()
+    for i, v in enumerate(ag):
+        w = f"{where}.again[{i}]"
+        last = v.get("last", [])
+        if not last or any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < n for x in last):
+            rep.errs.append(f"{w}: last 要写上回选的第几项（0 起，小于 {n}）")
+        if covered & set(last):
+            rep.errs.append(f"{w}: last 和前一版重了")
+        covered |= {x for x in last if isinstance(x, int)}
+        st = v.get("stage", "")
+        if not st:
+            rep.errs.append(f"{w}: 要有 stage")
+        if clen(st) > LIMITS["stage"]:
+            rep.errs.append(f"{w}: 场面 {clen(st)} 字，上限 {LIMITS['stage']}")
+        gate.check_text(st, None, w + ".stage", rep.errs, rep.warns)
+        lines = v.get("lines", [])
+        if not 1 <= len(lines) <= 3:
+            rep.errs.append(f"{w}: 对白要 1 到 3 句")
+        for j, ln in enumerate(lines):
+            check_line(ln, f"{w}.lines[{j}]", rep, LIMITS["line"])
+    if covered != set(range(n)):
+        rep.errs.append(f"{where}: again 的 last 要盖满所有选项，缺 {sorted(set(range(n)) - covered)}")
 
 
 def check_pleas(s, where, rep):

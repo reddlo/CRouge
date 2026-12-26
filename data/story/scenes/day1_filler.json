@@ -17,7 +17,12 @@
     "shelf": [],
     "flags_all": [],
     "flags_none": [],
-    "history": null
+    "history": {
+      "runs": [
+        "==",
+        0
+      ]
+    }
   },
   "weight": 10,
   "stage": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
