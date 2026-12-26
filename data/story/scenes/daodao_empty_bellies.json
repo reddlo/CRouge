@@ -1,6 +1,6 @@
 {
   "id": "daodao_empty_bellies",
-  "title": "肚里空着",
+  "title": "里头空着",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你架上好几件肚里都空着。倒倒的鼓包往下探了探，又收回去，像是怕被比出来。",
+  "stage": "你架上好几件里头都空着。倒倒的鼓包往下探了探，又收回去，像是怕被比出来。",
   "bind": {
     "empty": {
       "pick": "choose",
@@ -42,7 +42,7 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "您这几件肚里都空着。空着好，改起来顺手。"
+      "text": "您这几件里头都空着。空着好，改起来顺手。"
     },
     {
       "who": "倒倒",

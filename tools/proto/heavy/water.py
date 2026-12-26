@@ -65,7 +65,7 @@ class WaterOps:
         until = self.t + ticks
         if kind == "糊":
             if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
-                return self.miss(u, "糊不上")
+                return self.miss(u, "减速不了")
             if not x.goo_until and self.t - x.ungoo_at < self.rules.goo_rest:
                 self._goo_spill(x, u, ticks)               # 刚掉下来糊不上：这一团当场落回去
                 return self.miss(u, "刚掉")

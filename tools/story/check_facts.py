@@ -14,7 +14,7 @@ import re
 
 from schema import LEADS, RESIDENTS, SPEAKER_OWNER
 
-MORNING = ("天刚鼓起来", "一大早", "清早")
+MORNING = ("天刚鼓起来", "一大早", "清早", "天刚亮")
 EVENING = ("天坠到架子顶", "天坠下来")
 
 _cache = {}

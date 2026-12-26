@@ -16,7 +16,7 @@
   "carry": [
     {
       "who": "先押着",
-      "text": "它在你肚里撞了没有？在我这儿撞，看得见拿不着。"
+      "text": "它在你那件物品里撞了没有？在我这儿撞，看得见拿不着。"
     }
   ],
   "deliver": [
@@ -47,6 +47,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 31 件（id zizouyituan）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「带小」：每响一次，旁边多落一小块，落在往里一段。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -64,8 +64,8 @@
   ],
   "note": "撑着这一局不在，按 to_else 的次序给水口在场的那位（拿着呢、沾光）；水口一位都没有，给浅浅。各用各的 deliver。",
   "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准",
-  "gain": "拿到 {money} 块；{host}留下一道「尖」：落块先戳破正下方那段我板底的气。",
-  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
   "to_else": [
     {
       "to": "拿着呢",

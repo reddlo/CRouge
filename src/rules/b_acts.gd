@@ -366,7 +366,7 @@ func act_rollall(u: T.Unit, act: Dictionary) -> void:
 
 func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner:
-		miss(u, "肚里占着")
+		miss(u, "里面装着东西")
 		return
 	var n := amount(u, act, ev, pct)
 	u.stash += n
@@ -378,7 +378,7 @@ func act_stash(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 ## 吞进肚子：从板上拿走，暂时不算分量。肚里最多装 times 口。
 func act_swallow(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 	if u.inner:
-		miss(u, "肚里占着")
+		miss(u, "里面装着东西")
 		return
 	var p := pick_pile(u, act["pile"], ev, true)
 	if p < 0:
@@ -400,7 +400,7 @@ func act_dump(u: T.Unit, act: Dictionary) -> void:
 	for x in who:
 		var xu: T.Unit = x
 		if xu.stash <= 0:
-			miss(xu, "肚里空的")
+			miss(xu, "里面是空的")
 			continue
 		var n := xu.stash
 		xu.stash = 0
@@ -494,7 +494,7 @@ func act_pour(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 		u.water = 0
 		note_water(u)
 		if n <= 0:
-			miss(u, "肚里空的")
+			miss(u, "里面是空的")
 			return
 	else:
 		n = amount(u, act, ev, pct)
@@ -532,7 +532,7 @@ func act_mouth(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int, kind: String) -> 
 		who = items_of(u, act.get("who", "out"))
 	if who.is_empty():
 		var wname: String = act.get("who", "")
-		miss(u, "对面空着" if wname.begins_with("front") or wname.begins_with("opp") else "扑空")
+		miss(u, "对方那边空着" if wname.begins_with("front") or wname.begins_with("opp") else "扑空")
 		return
 	var n := amount(u, act, ev, pct)
 	for x in who:

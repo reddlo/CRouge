@@ -34,7 +34,7 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "{dianzi_n}场。歇过零场。"
+      "text": "{dianzi_n}场。一场都没歇过。"
     },
     {
       "who": "封口",
@@ -107,7 +107,7 @@
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。歇过零场。上回你数过差，差{dianzi_gap}。没数的那些，不归我。"
+          "text": "{dianzi_n}场。一场都没歇过。上回你数过差，差{dianzi_gap}。没数的那些，不归我。"
         },
         {
           "who": "封口",
@@ -124,7 +124,7 @@
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。歇过零场。"
+          "text": "{dianzi_n}场。一场都没歇过。"
         },
         {
           "who": "封口",

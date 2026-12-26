@@ -1,6 +1,6 @@
 {
   "id": "dianzi_report",
-  "title": "差两块",
+  "title": "差两个金币",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "一只。歇过零场。……这句是说我。"
+        "text": "一只。一场都没歇过。……这句是说我。"
       },
       "later": [
         {

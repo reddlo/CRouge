@@ -14,7 +14,7 @@ KINDS = {"once_ever", "once_per_run", "mainline", "ending"}
 # main 主线；person 居民各自的线；shelf 看架子；past 看往局；aside 打岔的、好笑的
 GROUPS = {"main", "person", "shelf", "past", "aside", "ending"}
 
-LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 30,
+LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 36,
           "scene": 240, "ending": 160, "stall": 16, "bark": 24, "guide": 12,
           "quest_line": 45, "gloss": 60}
 
