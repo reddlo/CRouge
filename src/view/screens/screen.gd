@@ -108,6 +108,7 @@ func show_view(data: Dictionary) -> void:
 		push_error("%s: %s" % [scene_file_path,problem])
 		return
 	_reset_zones()
+	_remember_weights(data)
 	view = data
 	body = data.get("body",{})
 	top = data.get("top",{})
@@ -143,6 +144,21 @@ func show_view(data: Dictionary) -> void:
 
 func reset_page() -> void:
 	pass
+
+## 路边战斗的难度：骨架只在路口的选项里给 weight，进了路边战斗页和战前页 body 里没有。
+## 界面在路口那步按名字记下来，后两页按名字取（骨架以后直接给了就用骨架的）。
+static var _wild_weights: Dictionary = {}
+
+func _remember_weights(data: Dictionary) -> void:
+	if str(data.get("phase","")) != "map":
+		return
+	for o: Variant in data.get("body",{}).get("options",[]):
+		if o is Dictionary and str(o.get("weight","")) != "":
+			_wild_weights[str(o.get("name",""))] = str(o.weight)
+
+func weight_of(entry: Dictionary) -> String:
+	var given: String = str(entry.get("weight",""))
+	return given if given != "" else str(_wild_weights.get(str(entry.get("name","")),""))
 
 ## 主人 12-27：换屏后 0.4 秒内不接主按钮的点击和键盘确认（从路口连点「前往」会误买第一件）。所有屏一样。
 ## 无界面跑的检查默认不拦（-1 = 有窗口才拦 0.4 秒），要验这条的检查自己设成 0.4。

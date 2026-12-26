@@ -80,8 +80,9 @@ func eighth_night() -> void:
 func notice(foe: Dictionary, _warnings: Array) -> void:
 	# 身份小一号写在名字前面（roles.json），不加括号
 	var drawn: float = name_with_role(Rect2(272,96,990,70),str(foe.name),42,INK)
-	if str(foe.get("weight","")) != "":   # 路边战斗的战前页写难度
-		words(Rect2(272+drawn+30,104,300,56),"难度："+str(foe.weight),30,PLUM if str(foe.weight) == "困难" else INK,true)
+	var weight: String = weight_of(foe)
+	if weight != "":   # 路边战斗的战前页写难度
+		words(Rect2(272+drawn+30,104,300,56),"难度："+weight,30,PLUM if weight == "困难" else INK,true)
 	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
 	if move != "":
 		words(Rect2(276,166,986,124),"它的招："+it_not_he(move),34,INK,true,0,2)
