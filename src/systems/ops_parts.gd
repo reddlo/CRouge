@@ -20,12 +20,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 		return OB.fail(spec["error"])
 	if spec.get("flaw", 0) != 0:
 		return OB.fail("这处带着毛病，拆下来也装不上；先找倒倒卸掉")
-	var d2 := data
-	if opts.has("foreign_max"):
-		d2 = data.duplicate()
-		d2["rules"] = data["rules"].duplicate()
-		d2["rules"]["foreign_max"] = opts["foreign_max"]
-	why = SW.check_count(hand, slot, d2)
+	why = SW.check_count(hand, slot, data, opts)
 	if why != "":
 		return OB.fail(why)
 	var out: Dictionary = hand.duplicate(true)
@@ -53,20 +48,30 @@ static func _old(hand: Dictionary, slot: String) -> Variant:
 
 ## 装上以后整件拼一遍，看主效果的口和底配不配、衬用不用得上、肚子冲不冲突。
 static func _check_built(out: Dictionary, slot: String, spec: Dictionary, data: Dictionary) -> String:
+	if slot == "lining":
+		var A := preload("res://src/systems/assemble.gd")
+		var b := A.build(out, {}, data)
+		if b.has("error"):
+			return str(b["error"])
+		var early := early_clash(b)
+		return early if early != "" else _lining_ok(spec, D.item_def(str(out["id"]), data))
+	return check_item(out, data)
+
+
+## 一件物品整件拼一遍看成不成立：开场有水撞早口、挡口没沿、口底配不配、肚子冲不冲突。
+## 换件、合档、收托付、交货留痕、加痕以后都跑它（审查 break must 2、should 3）。
+static func check_item(out: Dictionary, data: Dictionary) -> String:
 	var A := preload("res://src/systems/assemble.gd")
 	var b := A.build(out, {}, data)
 	if b.has("error"):
 		return str(b["error"])
 	var def: Dictionary = b["def"]
-	var base := D.item_def(str(out["id"]), data)
 	var early := early_clash(b)
 	if early != "":
 		return early
-	if slot == "lining":
-		return _lining_ok(spec, base)
 	var abil: Array = def.get("abil", [])
 	var main: Dictionary = abil[FX.main_index(def)] if not abil.is_empty() else {}
-	if slot == "mouth" and str(main.get("on", "")) == "block" and not str(b["bi"].get("tags", "") + def.get("tags", "")).contains("沿"):
+	if str(main.get("on", "")) == "block" and not str(b["bi"].get("tags", "") + def.get("tags", "")).contains("沿"):
 		return "它没有沿，挡不住东西，这张口永远张不开"
 	var why := SW.check_pair(B.mouth_of(main), main.get("do", []), def, data)
 	if why != "":
@@ -87,6 +92,12 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 		return "一格的肚子套不进别的，容衬用不上"
 	if (fx.has("seg") or fx.has("shape") or fx.has("convert")) and FX.main_shape(base) == "":
 		return "它不落块，这层衬用不上"
+	var shares := 0
+	for a in FX.main_do(base):
+		if a.has("share"):
+			shares += 1
+	if (fx.has("swap_shares") or fx.has("act_pct") or fx.has("reverse")) and shares < 2:
+		return "它的主效果只有一个动作，这层衬用不上"
 	return ""
 
 
@@ -145,15 +156,33 @@ static func swap_from(hand: Dictionary, slot: String, donor: Dictionary, data: D
 	return r
 
 
-## 开场就有水，主效果又是「水面还没涨才做」：慢件靠这一下在第 6 秒前白拿一记两倍的。
-## 原型实跑：第三天石碾子配满衬和早口，八成多对局 9.0 秒数满（03 第 11 节第 1 套）。
+## 开场就有水（开场水、开场敞开、肚子改小），主效果又是「涨水前才出力」或「只在开场」：
+## 慢件靠这一下在第 6 秒前白拿一记。三条绕路一起堵（审查 break must 2）。
 static func early_clash(b: Dictionary) -> String:
-	if not b["bi"].has("start_water"):
-		return ""
 	var def: Dictionary = b["def"]
 	var abil: Array = def.get("abil", [])
 	if abil.is_empty():
 		return ""
-	if B.conds_of(abil[FX.main_index(def)]).has("before_rise"):
-		return "开场就有水，又赶在涨水前加倍，这一下太便宜，不成"
+	var main: Dictionary = abil[FX.main_index(def)]
+	var early_mouth := B.conds_of(main).has("before_rise") or str(main.get("on", "")) == "start"
+	if not early_mouth:
+		return ""
+	if _wet_start(b):
+		return "开场就有水，又赶在开场或涨水前出力，这一下太便宜，不成"
 	return ""
+
+
+static func _wet_start(b: Dictionary) -> bool:
+	if b["bi"].has("start_water"):
+		return true
+	var def: Dictionary = b["def"]
+	var base_secs := int(b.get("base_secs", def.get("secs", 5)))
+	if int(def.get("secs", base_secs)) < base_secs:
+		return true
+	for ab in def.get("abil", []):
+		if str(ab.get("on", "")) != "start":
+			continue
+		for a in ab.get("do", []):
+			if str(a.get("a", "")) == "open" and str(a.get("who", "")) == "self":
+				return true
+	return false

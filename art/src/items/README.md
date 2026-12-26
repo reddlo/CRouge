@@ -25,6 +25,17 @@
 | [02](sheets/02/sheet.png) | 劈柴斧、簸箕 / 撬棍、传话筒 / 磨刀石、高脚柜 / 烧干的壶、漏雨的棚 / 半桶水、长嘴壶 / 歪龙头、水瓢 | [12 件](sheets/02/silhouettes.png) |
 | [03](sheets/03/sheet.png) | 起子、油壶 / 大木盆、压箱底 / 心头石、瓶塞 / 锅盖、破锣 / 急性子的钟、大闷锅 | [10 件](sheets/03/silhouettes.png) |
 
+## A 线续批
+
+共 75 件，含滚 12、摞 9、粘 19、晃 18、桥件 17。各批四档总览、64 像素盲图和误读记录见 [交付报告](REPORT-a.md)，实物、用法和破绽见 [逐件记录](notes-a.md)。续批用 `line_a.py`，下面的 `build.py` 只管第一天的 34 件。
+
+```powershell
+py -3 -B art/src/items/line_a.py check a-07
+py -3 -B art/src/items/line_a.py audit a-07
+```
+
+`check` 复核指定单批，包括独立导入。`audit` 只读核对从 a-01 到指定批次的登记、文件、配置和跨线剪影，无须补本地校样。
+
 ## 从源图到引擎
 
 根目录执行。依赖与 [母版](../../style/rules.md) 相同，本线不需要系统字体。用 Python 3.14、Pillow 13.0.0、fonttools 4.69.1、resvg-py 0.6.0、Shapely 2.2.0。默认使用契约指定的 Godot 4.8 控制台版，异机设置环境变量 `GODOT` 为可执行文件绝对路径。

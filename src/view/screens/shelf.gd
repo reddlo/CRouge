@@ -74,7 +74,11 @@ func paint(s: Screen, selling: bool) -> void:
 	s.slab(Rect2(-s.margin.x-5,764,s.size.x+10,350),s.PLUM,-14)
 	s.words(Rect2(18,795,145,60),"架子",40,s.PAPER,true,1)
 	s.words(Rect2(15,873,148,53),"%d 格" % count,30,s.PAPER,false,1)
-	s.words(Rect2(15,944,148,62),"%d 块" % s.top.get("money",0),34,s.PAPER,true,1)
+	var cash: int = int(s.top.get("money",0))
+	var available: int = int(s.top.get("spendable",cash))
+	if cash != available:
+		s.words(Rect2(15,932,148,45),"能花",26,s.PAPER,false,1)
+	s.words(Rect2(15,974 if cash != available else 944,148,62),"%d 块" % available,34,s.PAPER,true,1)
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch
 	s.slab(Rect2(FIRST-13,787,1106,263),s.PAPER,6)
