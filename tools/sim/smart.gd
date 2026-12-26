@@ -133,6 +133,9 @@ func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerat
 		if best >= 0:
 			return {"do": "go", "i": best}
 	if bot == "smart" or bot == "story":
+		if str(v["phase"]) == "map":
+			var a := BotSmart.decide(v, s, rng)
+			return _pick_stall(a, v, s)
 		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
 			# 路过的货郎没有「换一批」：BotSmart._shop 拿 null 当数会报错（已报系统线），这里先当换不起
 			var v2: Dictionary = v.duplicate(true)
@@ -140,6 +143,49 @@ func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerat
 			return BotSmart.decide(v2, s, rng)
 		return BotSmart.decide(v, s, rng)
 	return BotBrain.decide(bot, v, rng)
+
+
+## 路口有几家店时按特色挑（统筹 12-27）：手里有成对需求（有件只一个、合档已开）挑「总有两件一样」「总有一件和你手里的一样」；
+## 钱少（不到 8）挑「便宜 1」「半价」；缺大件（架上背囊里没有 2 格以上的）挑「只卖大件」。都不沾就照 BotSmart 原来挑的那家。
+## 只换店，不把「去店」换成别的。
+func _pick_stall(a: Dictionary, v: Dictionary, s: Dictionary) -> Dictionary:
+	if str(a.get("do", "")) != "go":
+		return a
+	var opts: Array = s["now"].get("options", [])
+	var chosen := int(a["i"])
+	if chosen < 0 or chosen >= opts.size() or str(opts[chosen].get("kind", "")) != "摊子":
+		return a
+	var want := _stall_wants(v, s)
+	var best := chosen
+	var best_r := 99
+	for k in opts.size():
+		var o: Dictionary = opts[k]
+		if str(o.get("kind", "")) != "摊子":
+			continue
+		var tr := RunTraits.of(s, str(o["pay"]["keeper"]), str(o["pay"].get("fam", "")))
+		var r := want.find(str(tr.get("kind", "")))
+		if r >= 0 and r < best_r:
+			best_r = r
+			best = k
+	return {"do": "go", "i": best}
+
+
+func _stall_wants(v: Dictionary, s: Dictionary) -> Array:
+	var out: Array = []
+	var count := {}
+	var big := false
+	for h in s["shelf"] + s["bag"]:
+		var id := str(h["id"])
+		count[id] = int(count.get(id, 0)) + 1
+		if int(RunData.item(id).get("cells", 1)) >= 2:
+			big = true
+	if RunRules.unlocked(s, "merge") and count.values().has(1):
+		out += ["twins", "match"]
+	if int(v["top"]["money"]) < 8:
+		out += ["cheap", "half"]
+	if not big:
+		out.append("big")
+	return out
 
 
 ## 开打前的架子：几件套着东西、空着几格、各族几件。给「放肚里」「留空格」这两类打法看出现没有。
