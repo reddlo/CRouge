@@ -1,0 +1,136 @@
+{
+  "id": "day1_again_long",
+  "title": "差得远了",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "封口"
+  ],
+  "when": {
+    "day": [
+      1,
+      1
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "runs": [
+        ">=",
+        1
+      ],
+      "dianzi_n": [
+        "<",
+        2000
+      ]
+    }
+  },
+  "weight": 10,
+  "stage": "又是那半块板，又空着。封口家的牌子换过了，垫子报的数短了一大截。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "{dianzi_n}场。歇过零场。"
+    },
+    {
+      "who": "封口",
+      "text": "本户居低，第{fengkou_n}晚。与本户无关。请勿数。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站上去，等它动",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.站过当中"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "没动。旁边有一位小声说：没事，是提手。"
+      },
+      "later": []
+    },
+    {
+      "text": "去数两个数差几",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.数过差"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "差{dianzi_gap}。这个数长，我没数过。",
+        "aside": "封口门口的盖子往下压了一线。"
+      },
+      "later": []
+    },
+    {
+      "text": "直接去摊子那头",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "路上捡着一块。谁掉的，没人认。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "dianzi_rested"
+  ],
+  "note": "第二局起的第一天，垫子歇过以后（它从一数起，数在两千以下），两个数差得远。谁也不说为什么（06 第 3 节）：垫子只说没数过，封口只说与本户无关。",
+  "again": [
+    {
+      "last": [
+        1
+      ],
+      "stage": "又是那半块板。垫子的数还是短，封口的牌子又往上挪了。",
+      "lines": [
+        {
+          "who": "垫子",
+          "text": "{dianzi_n}场。歇过零场。上回你数过差，差{dianzi_gap}。没数的那些，不归我。"
+        },
+        {
+          "who": "封口",
+          "text": "本户居低，第{fengkou_n}晚。上回数差的，请勿再数。"
+        }
+      ]
+    },
+    {
+      "last": [
+        0,
+        2
+      ],
+      "stage": "又是那半块板，又空着。垫子报的数还是短一大截。",
+      "lines": [
+        {
+          "who": "垫子",
+          "text": "{dianzi_n}场。歇过零场。"
+        },
+        {
+          "who": "封口",
+          "text": "本户居低，第{fengkou_n}晚。与本户无关。请勿数。"
+        }
+      ]
+    }
+  ]
+}
