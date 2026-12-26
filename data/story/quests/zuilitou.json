@@ -5,7 +5,6 @@
   "from": "挨个儿",
   "to": "一肚子",
   "days": 3,
-  "belly": "宿主头两次响不落，第三次一起落",
   "dent": "赊",
   "switch": [],
   "accept": [
@@ -42,5 +41,6 @@
     "duibuzhu",
     "xinquan"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 28 件（id zuilitoucheng）的 fx 和 text 作准"
 }

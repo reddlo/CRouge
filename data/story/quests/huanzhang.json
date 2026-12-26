@@ -5,7 +5,6 @@
   "from": "浅浅",
   "to": "挨个儿",
   "days": 1,
-  "belly": "宿主半满就响，块也只有一半",
   "dent": "急",
   "switch": [],
   "accept": [
@@ -35,5 +34,6 @@
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 29 件（id huanzhang）的 fx 和 text 作准"
 }

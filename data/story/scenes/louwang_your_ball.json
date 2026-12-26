@@ -124,5 +124,9 @@
     "keep_choices": true
   },
   "cooldown_runs": 4,
-  "clue": []
+  "clue": [],
+  "not_items": [
+    "网兜",
+    "兜底"
+  ]
 }

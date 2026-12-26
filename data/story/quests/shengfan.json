@@ -5,7 +5,6 @@
   "from": "撑着",
   "to": "浅浅",
   "days": 1,
-  "belly": "宿主每响一次，多落一小摊软的",
   "dent": "服软",
   "switch": [],
   "accept": [
@@ -42,5 +41,6 @@
     "duoyili",
     "qingshui"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 40 件（id shengfan）的 fx 和 text 作准"
 }

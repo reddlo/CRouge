@@ -5,7 +5,6 @@
   "from": "撑着",
   "to": "晒两天",
   "days": 2,
-  "belly": "水从宿主这格溢过去，一点不漏",
   "dent": "服软",
   "switch": [],
   "accept": [
@@ -45,5 +44,6 @@
   "pair": [
     "geyeyu"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 15 件（id huili）的 fx 和 text 作准"
 }

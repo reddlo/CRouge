@@ -1,0 +1,104 @@
+{
+  "id": "meichai_cloth_sale",
+  "title": "包袱皮",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [
+      "没拆.摊平"
+    ],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆摊平了，铺在当中，一块一块裁成方的。绳结还系在角上，签上那团糊的还在，压在最底下那张。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "包袱皮，一块一张。铺在哪段，哪段肚子空着的件落得更重。"
+    },
+    {
+      "who": "没拆",
+      "text": "都说我包得紧。拆开了才知道，紧的是皮。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买一张，自己挑段铺",
+      "need": [
+        {
+          "money": 3
+        }
+      ],
+      "now": [
+        {
+          "gain_plank": {
+            "id": "baofupi",
+            "price": 3
+          }
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "拿走吧。我现在里外一样了，你看，没人停。"
+      },
+      "later": []
+    },
+    {
+      "text": "买签糊了的那张",
+      "need": [
+        {
+          "money": 4
+        }
+      ],
+      "now": [
+        {
+          "gain_plank": {
+            "id": "baofupi",
+            "price": 4
+          }
+        },
+        {
+          "flag": "没拆.签给了你"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "这张写着给谁的，糊了。现在算给你的。"
+      },
+      "later": []
+    },
+    {
+      "text": "站上去试试",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "没拆",
+        "text": "你站上来也是平的。……空的站空的，不压褶。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "没拆又裁了几张，铺在当中。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "11-round2 第 5 节：板材里补「包袱皮」一块（id baofupi），只从没拆手里买，这段就是买的地方。没拆没摊平（meichai_fine 没选提起来摇）这段不出。"
+}
