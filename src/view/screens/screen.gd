@@ -170,7 +170,7 @@ func _draw() -> void:
 		paint_overlay()
 	layer = 2
 	paint_front()
-	if not zone("put_back").is_empty():
+	if not zone("put_back").is_empty() and not _accent.begins_with("seg"):
 		main_id = "put_back"
 		_accent = main_id
 	if guiding():

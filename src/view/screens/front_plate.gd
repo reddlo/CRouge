@@ -28,7 +28,8 @@ func _draw() -> void:
 	audit.clear()
 	layer = 5
 	if label != "":
-		var rect := Rect2(cursor-Vector2(71,58),Vector2(142,96))
+		var span: float = 142 if label.length() <= 1 else 291
+		var rect := Rect2(cursor-Vector2(span/2,52),Vector2(span,96))
 		slab(rect,INK)
 		words(rect,label,46,PAPER,true,1)
 	if message != "":

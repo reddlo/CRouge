@@ -10,7 +10,7 @@ const SOURCE := {
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao",
-	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao"
+	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank"
 }
 const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
@@ -19,7 +19,7 @@ const REST := ["title","title-save","handle","handle-open","handle-all","handle-
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -69,6 +69,8 @@ static func variant(n: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
+		"lay","aim","lay-block","relocate":
+			manual_plank(view,n)
 		"pick-later":
 			for c: Dictionary in data("end").shelf.items.slice(4):
 				view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
@@ -106,6 +108,18 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func manual_plank(view: Dictionary, n: String) -> void:
+	view.can = ["lay","leave"]
+	view.body.laid = [{"id":"a","name":"长钉","seg":1},{"id":"b","name":"垫脚","seg":1},
+		{"id":"c","name":"你先歇会儿","seg":3}]
+	view.body.options[0].segs = [1,2,3]
+	view.body.options[1].segs = [2]
+	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"这一段铺满了"},{"seg":2,"ok":true},
+		{"seg":3,"ok":false,"why":"只能铺在中段"}]
+	if n == "relocate":
+		view.body.displaced = view.body.laid.pop_front()
+		view.body.options = [{"i":0,"name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
 
 static func bends(view: Dictionary, n: String) -> void:
 	var rules := ["什么都不改。","不能合档。拆件时，口和底都能拿走。","肚里空的开场盖着睡三秒，有东西的不睡。",
@@ -181,6 +195,12 @@ static func other_paths(view: Dictionary) -> void:
 
 static func actions(n: String) -> Array:
 	match n:
+		"aim":
+			return ["plank0","@seg2"]
+		"lay-block":
+			return ["plank2","seg1"]
+		"relocate":
+			return ["plank0","@seg3"]
 		"handle-all":
 			return ["handle4"]
 		"end-later":

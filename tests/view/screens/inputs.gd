@@ -109,6 +109,10 @@ func journey() -> void:
 	await route("pick",["pick1"],{"do":"pick","i":1})
 	await route("pick",["skip"],{"do":"leave"})
 	await route("plank",["plank2"],{"do":"pick","i":2})
+	await route("lay",["plank0","seg2"],{"do":"lay","i":0,"seg":2})
+	await route("lay",["plank1","seg1","seg2"],{"do":"lay","i":1,"seg":2})
+	await route("lay",["plank2","seg3","put_back","skip"],{"do":"leave"})
+	await route("relocate",["plank0","seg3"],{"do":"lay","i":0,"seg":3})
 	await route("wild",["fight"],{"do":"fight"})
 	await route("wild-three",["wild1"],{"do":"pick","i":1})
 	await route("wild-full",["leave"],{"do":"leave"})
@@ -210,6 +214,7 @@ func drag(n: String, start: String, dest: String, expected: Dictionary, before: 
 
 func drags() -> void:
 	mouse = true
+	await drag("lay","plank0","seg3",{"do":"lay","i":0,"seg":3})
 	await drag("organize","own1","cell7",{"do":"move","uid":1,"cell":7})
 	await drag("shop","own1","sell",{"do":"sell","uid":1})
 	await drag("shop","good4","cell5",{"do":"buy","i":4})
@@ -223,6 +228,11 @@ func shortcuts() -> void:
 		var original: Dictionary = await load_sample(data[0])
 		screen.key(data[1])
 		finish(data[0],original,data[2])
+	var board: Dictionary = await load_sample("lay")
+	screen.key(KEY_1)
+	await frame()
+	screen.key(KEY_2)
+	finish("数字键铺段",board,{"do":"lay","i":0,"seg":2})
 	var m: Dictionary = await load_sample("tonight")
 	screen.key(KEY_TAB)
 	await frame()
