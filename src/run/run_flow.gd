@@ -88,8 +88,22 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	var events: Array = s["notes"].duplicate()
 	for x in s["says"]:
 		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))
+	_tidy_quests(s)
 	_keep_news(s)
 	return {"ok": true, "error": "", "state": s, "events": events}
+
+
+## 找不到东西的托付账（东西被拿走、老存档里的死账）当场清掉，路口、牌子不再出它（审查二 骨架 1）。
+static func _tidy_quests(s: Dictionary) -> void:
+	var here: Array = []
+	for where in ["shelf", "bag"]:
+		for h in s[where]:
+			here.append(int(h["uid"]))
+			if h.get("inner") is Dictionary:
+				here.append(int(h["inner"].get("uid", 0)))
+	for a in s.get("away", []):
+		here.append(int(a["item"].get("uid", 0)))
+	s["quests"] = s["quests"].filter(func(r): return here.has(int(r["uid"])) and not bool(r.get("dead", false)))
 
 
 ## 说话人：旁白是空串，绝不出 <null>。

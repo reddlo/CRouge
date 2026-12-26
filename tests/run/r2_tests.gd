@@ -9,6 +9,7 @@ func run(cb: Callable) -> void:
 	ok = cb
 	for t in [
 		"t_retry_snapshot", "t_end_fallback", "t_news",
+		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
 	]:
 		call(t)
 
@@ -124,3 +125,96 @@ func t_news() -> void:
 		if RegEx.create_from_string("[A-Za-z]").search(str(n["text"])) != null:
 			clean = false
 	ok.call(clean, "news 里没有命令行用语")
+
+
+## 带一件托付的局面：第 3 天，架上一件大闷锅肚里装着 qid。
+func _with_quest(qid: String = "changding") -> Dictionary:
+	var s := fresh()
+	s["day"] = 3
+	var h := RunShelf.new_item(s, "damenguo", 0)
+	RunShelf.place_new(s, h)
+	var qn := int(RunQuests.by_id(qid)["n"])
+	ok.call(RunVerbs.quest_in(s, int(h["uid"]), qn) == "", "托付收进肚里")
+	s["host"] = int(h["uid"])
+	return s
+
+
+## 骨架 1 甲、剧情 6：带托付的那件不许整件拿走、送出去。
+func t_quest_taken() -> void:
+	var s := _with_quest()
+	var u := int(s["host"])
+	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": u}) == "肚里有别人的托付", "拿走带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"away": {"item": "$x", "days": 2}}]}, {"x": u}) == "肚里有别人的托付", "送出去带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": 1}) == "", "空肚的件照常能拿走")
+
+
+## 骨架 1 甲：东西不在了，账当场清掉；交不成不说收下、不给钱。
+func t_quest_orphan() -> void:
+	var s := _with_quest()
+	var u := int(s["host"])
+	var m := int(s["money"])
+	RunShelf.take(s, u)
+	ok.call(RunVerbs.deliver(s, u) != "", "东西不在：交不成")
+	ok.call(int(s["money"]) == m and int(s.get("delivered", 0)) == 0, "交不成不给钱、不算交货")
+	var s2 := _with_quest()
+	RunShelf.take(s2, int(s2["host"]))
+	s2["phase"] = "map"
+	s2 = step(s2, {"do": "move", "uid": 1, "cell": 1}, "挪一下")
+	ok.call(s2["quests"].is_empty(), "找不到东西的账当场清掉")
+
+
+## 骨架 1 丙：过期当场删账，第二天牌子不写「不限时」。
+func t_quest_expire_now() -> void:
+	var s := _with_quest()
+	for r in s["quests"]:
+		r["due"] = 3
+	s = _night(s)
+	ok.call(s["quests"].is_empty(), "过期当晚账就删了")
+	var left_bad := false
+	for q in RunFlow.view(s)["quests"]:
+		if int(q["nights_left"]) < 0:
+			left_bad = true
+	ok.call(not left_bad, "牌子上没有过期还挂着的")
+	ok.call(str(RunShelf.get_item(s, int(s["host"]))["quest"]) == "", "过期了肚里空了")
+
+
+## 骨架 1 乙：老存档里带托付在外头的件，期限在外头过了，回来时肚里是空的。
+func t_quest_expire_away() -> void:
+	var s := _with_quest()
+	var u := int(s["host"])
+	RunAway.send(s, RunShelf.get_item(s, u), 3, {})
+	for r in s["quests"]:
+		r["due"] = 3
+	var ev: Array = []
+	RunNight._age(s, ev)
+	ok.call(s["quests"].is_empty(), "在外头过期：账删了")
+	s["day"] = 7
+	RunAway.morning(s)
+	var h := RunShelf.get_item(s, u)
+	ok.call(not h.is_empty() and str(h["quest"]) == "" and int(h.get("expired", 0)) == 1, "回来时肚里空了、记过期一次")
+	ok.call(RunShelf.sell(s, u) == "", "回来以后卖得掉")
+
+
+## 骨架 6：痕满时交货，先挑痕，挑完、真交了才出收的人的话；选「不留」不说留下。
+func t_deliver_dent_full() -> void:
+	var s := _with_quest()
+	var u := int(s["host"])
+	var h := RunShelf.get_item(s, u)
+	h["dents"] = [{"id": "yan"}, {"id": "ji"}, {"id": "she"}]
+	s["phase"] = "event"
+	RunEvents.start_delivery(s, u)
+	s["now"]["after"] = []
+	var m := int(s["money"])
+	s = step(s, {"do": "choose", "i": 0}, "痕满：点交出")
+	ok.call(str(s["phase"]) == "pick" and int(s["money"]) == m, "痕满：先挑痕，钱还没给")
+	var skip: int = s["now"]["options"].find("skip")
+	s = step(s, {"do": "pick", "i": skip}, "痕满：挑不留")
+	var v := RunFlow.view(s)
+	ok.call(str(s["phase"]) == "event" and v["body"]["reply"] is Dictionary, "挑完才出收的人的话")
+	ok.call(int(s["money"]) > m and str(v["body"]["gain"]).contains("拿到") and not str(v["body"]["gain"]).contains("留下"), "不留：gain 只写拿到多少：%s" % v["body"]["gain"])
+	var said := false
+	for n in v["top"]["news"]:
+		if str(n["text"]).contains("添了"):
+			said = true
+	ok.call(not said, "不留：不说添了一道")
+	s = step(s, {"do": "next"}, "痕满：走")
