@@ -20,6 +20,10 @@
     "flaws": {
       "meta": "flaws/meta.json",
       "count": 14
+    },
+    "parts": {
+      "meta": "parts/meta.json",
+      "count": 66
     }
   }
 }

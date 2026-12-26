@@ -15,18 +15,20 @@ func test_mouth_k(t) -> void:
 
 
 func test_swap_mouth_rescales(t) -> void:
-	var r := S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "k01"})
+	var g := H.faller1()
+	var r := S.swap_part(H.hand(1, g), "mouth", {"part": "k01"})
 	t.passed(r, "装歪嘴")
 	var bi := A.item(r["item"])
 	var ab: Dictionary = bi["def"]["abil"][0]
 	t.eq(ab["if"], "low", "口换成低着才做")
-	t.eq(ab["do"][0]["share"], 170, "数字按口价重算：100 × 170%")
+	t.eq(ab["do"][0]["share"], H.main_share(g) * 170 / 100, "数字按口价重算：原 share × 170%")
 
 
 func test_swap_mouth_clamped(t) -> void:
-	var r := S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "k19"})
+	var g := H.faller1()
+	var r := S.swap_part(H.hand(1, g), "mouth", {"part": "k19"})
 	var ab: Dictionary = A.item(r["item"])["def"]["abil"][0]
-	t.eq(ab["do"][0]["share"], 450, "每场一次的口封顶 450%")
+	t.eq(ab["do"][0]["share"], H.main_share(g) * 450 / 100, "每场一次的口封顶 450%")
 
 
 func test_swap_bottom_normalized(t) -> void:
@@ -38,18 +40,19 @@ func test_swap_bottom_normalized(t) -> void:
 
 
 func test_swap_from_item(t) -> void:
-	var r := S.swap_from(H.hand(1, "gundan"), "bottom", H.hand(2, "saozhou", 0, 0))
-	t.passed(r, "拆扫帚的底装到滚蛋上")
+	var r := S.swap_from(H.hand(1, H.faller1()), "bottom", H.hand(2, "saozhou", 0, 0))
+	t.passed(r, "拆扫帚的底装到一格落块件上")
 	t.eq(r["gone"], 2, "扫帚没了")
 	t.eq(r["item"]["bottom"]["from"], "saozhou", "记着来历")
 
 
 func test_swap_refusals(t) -> void:
 	t.refused(S.swap_part(H.hand(1, "xintoushi"), "mouth", {"part": "k01"}), "长死", "限次的口拆不下")
-	t.refused(S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "d01"}), "装不到", "底装不到口上")
-	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
+	var g := H.faller1()
+	t.refused(S.swap_part(H.hand(1, g), "mouth", {"part": "d01"}), "装不到", "底装不到口上")
+	var two := H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}})
 	t.refused(S.swap_part(two, "bottom", {"part": "d01"}), "不是它了", "口底都换不行")
-	var full := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}, "lining": "c02"})
+	var full := H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}, "lining": "c02"})
 	t.passed(S.swap_part(full, "lining", {"part": "c04"}), "换衬不算多一件")
 	t.refused(S.swap_part(H.hand(1, "luojingshi"), "mouth", {"part": "k01"}), "张不开", "不接雨的装接满口")
 
@@ -66,29 +69,47 @@ func test_type_check_pairs(t) -> void:
 
 
 func test_roll_mouth_on_round(t) -> void:
-	var r := S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "k13"})
-	t.passed(r, "滚口装到滚蛋上（落圆不是震）")
+	var r := S.swap_part(H.hand(1, H.faller1()), "mouth", {"part": "k13"})
+	t.passed(r, "轱辘口装到落块件上（落块不是震）")
 
 
 func test_lining_checks(t) -> void:
 	t.refused(S.swap_part(H.hand(1, "luojingshi"), "lining", {"part": "c09"}), "不接雨", "不接雨的不吃快衬")
-	t.refused(S.swap_part(H.hand(1, "gundan"), "lining", {"part": "c05"}), "一格", "一格的不吃容衬")
-	var r := S.swap_part(H.hand(1, "gundan"), "lining", {"part": "c01"})
+	var g := H.faller1()
+	t.refused(S.swap_part(H.hand(1, g), "lining", {"part": "c05"}), "一格", "一格的不吃容衬")
+	var r := S.swap_part(H.hand(1, g), "lining", {"part": "c01"})
 	t.passed(r, "沿衬")
 	var r2 := S.swap_part(r["item"], "lining", {"part": "c02"})
 	t.passed(r2, "换一层衬")
 	t.eq(r2["returned"], {"part": "c01"}, "旧衬退回来")
 
 
+func test_scrap_flawed_slot_refused(t) -> void:
+	# 规则：带毛病的那一处，没卸掉之前不许拆、不许换，提示去找倒倒
+	var f := H.pick(func(it: Dictionary) -> bool:
+		var FL: Dictionary = H.db()["flaws"].get(str(it.get("flaw", "")), {})
+		return not H.clean(it) and ["mouth", "bottom"].has(str(FL.get("home", ""))) \
+			and H.db()["parts"].size() > 0, "带毛病、毛病住在口或底上的件")
+	if f == "":
+		return
+	var home := str(H.db()["flaws"][str(H.db()["items"][f]["flaw"])]["home"])
+	t.refused(S.scrap(H.hand(1, f), home), "倒倒", "毛病那处拆不下")
+	t.refused(S.swap_part(H.hand(1, f), home, {"part": "k01" if home == "mouth" else "d01"}), "倒倒", "毛病那处换不掉")
+	var off: Dictionary = S.strip_flaw(H.hand(1, f), "浅浅", {})["item"]
+	t.passed(S.scrap(off, home), "卸了毛病就拆得下")
+
+
 func test_scrap(t) -> void:
-	var r := S.scrap(H.hand(1, "shiniezi", 0, 1, {"inner": H.hand(2, "gundan", 0, 0)}), "bottom")
-	t.passed(r, "拆石碾子")
-	t.eq(r["part"]["from"], "shiniezi", "得到它的底")
+	var big := H.host3()
+	var g := H.faller1()
+	var r := S.scrap(H.hand(1, big, 0, 1, {"inner": H.hand(2, g, 0, 0)}), "bottom")
+	t.passed(r, "拆一件没毛病的三格件")
+	t.eq(r["part"]["from"], big, "得到它的底")
 	t.eq(r["out"][0]["uid"], 2, "套着的回背囊")
-	t.refused(S.scrap(H.hand(1, "gundan", 0, 1, {"quest": "man"}), "mouth"), "拆不得", "有托付不拆")
-	var both := S.scrap(H.hand(1, "gundan"), "mouth", {}, {"scrap_both": true})
-	t.eq(both["parts"].size(), 2, "勾提：口底都给")
-	var back := S.scrap(H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}}), "mouth")
+	t.refused(S.scrap(H.hand(1, g, 0, 1, {"quest": "man"}), "mouth"), "拆不得", "有托付不拆")
+	var both := S.scrap(H.hand(1, g), "mouth", {}, {"scrap_both": true})
+	t.eq(both["parts"].size(), 2, "两头钩：口底都给")
+	var back := S.scrap(H.hand(1, g, 0, 1, {"mouth": {"part": "k01"}}), "mouth")
 	t.eq(back["part"], {"part": "k01"}, "换过的那处拆出来是那个外来零件")
 
 

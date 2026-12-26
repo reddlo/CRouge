@@ -77,12 +77,17 @@ static func tonight(state: Dictionary) -> Dictionary:
 	var cells := foe_cells(day)
 	var dp: Array = RunEconomy.e("foe_day_pct")
 	var pct := (int(RunEconomy.e("foe_tier_pct")) + RunRules.rank_v(state, "foe_tier_pct")) * int(dp[clampi(day - 1, 0, dp.size() - 1)]) / 100
+	var pre := _prefab(state, day)
+	if day == int(RunEconomy.e("days")) and not pre.is_empty():
+		return pre
 	if day == int(RunEconomy.e("days")):
 		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct)
 		return {"name": "封口", "kind": "住户", "origin": "住户。最低处那一家。", "hint": "憋", "items": lay(g), "line": "今晚照旧。"}
 	var past := _past_for(state)
 	if not past.is_empty():
 		return past
+	if not pre.is_empty():
+		return pre
 	var open: Array = state["fams"].duplicate()
 	if str(state.get("fam5", "")) != "":
 		open.append(state["fam5"])
@@ -90,6 +95,34 @@ static func tonight(state: Dictionary) -> Dictionary:
 	var name: String = RunRng.pick(state, "foe", RESIDENT_FOES)
 	var g2 := genes(state, "foe", cells, fam, pct)
 	return {"name": name, "kind": "住户", "origin": "住户", "hint": fam, "items": lay(g2), "line": ""}
+
+
+## 模拟台的预制住户（data/foes/d<天>.json）：上架照 items 原样从里往外摆，第 3 到 6 晚带 trick。
+## 同一位不连着三晚；阵容里有物品表没有的，那一套跳过。
+static func _prefab(state: Dictionary, day: int) -> Dictionary:
+	var path := "res://data/foes/d%d.json" % day
+	if not FileAccess.file_exists(path):
+		return {}
+	var sets: Variant = RunData.read_json(path, [])
+	if not sets is Array:
+		return {}
+	var hist: Array = state.get("history", [])
+	var recent: Array = hist.slice(maxi(0, hist.size() - 2)).map(func(h): return str(h.get("foe", "")))
+	var ok: Array = (sets as Array).filter(func(x): return _items_known(x.get("items", [])) \
+		and not (recent.size() == 2 and recent[0] == str(x.get("who", "")) and recent[1] == str(x.get("who", ""))))
+	if ok.is_empty():
+		return {}
+	var x: Dictionary = RunRng.pick(state, "foe", ok)
+	var origin := "住户。最低处那一家。" if str(x.get("who", "")) == "封口" else "住户"
+	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(x["items"]),
+		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", ""))}
+
+
+static func _items_known(items: Array) -> bool:
+	for u in items:
+		if not RunData.items().has(str(u.get("id", ""))):
+			return false
+	return not items.is_empty()
 
 
 static func _past_for(state: Dictionary) -> Dictionary:
@@ -110,6 +143,12 @@ static func _past_for(state: Dictionary) -> Dictionary:
 	return {}
 
 
+## 野物强弱的旋钮：wild_tier_plus 给每件加几档（封顶沉），量过以后调（12 第一节：野物对会摆的玩家赢 15% 到 25%）。
+static func _wild_scale(items: Array) -> Array:
+	var plus := int(RunEconomy.e("wild_tier_plus", 0))
+	return items.map(func(u): return {"id": u["id"], "tier": mini(3, int(u.get("tier", 0)) + plus)})
+
+
 ## 预制对手这一天摆几格：前几天不摆满，跟玩家买得起的格数走（理由见 05 文档）。
 static func foe_cells(day: int) -> int:
 	var cells := int(RunData.rules()["cells_by_day"][day - 1])
@@ -117,9 +156,25 @@ static func foe_cells(day: int) -> int:
 	return maxi(2, cells * int(fill[clampi(day - 1, 0, fill.size() - 1)]) / 100)
 
 
+## 小板野物：先用模拟台的 data/foes/wild.json（按天挑、阵容照 by_day 摆）；没有就用旧表现配。
+static func pick_wild(state: Dictionary) -> Dictionary:
+	var day := int(state["day"])
+	var path := "res://data/foes/wild.json"
+	if FileAccess.file_exists(path):
+		var all: Variant = RunData.read_json(path, [])
+		if all is Array:
+			var ok: Array = (all as Array).filter(func(w): return w.get("by_day", {}).has(str(day)) and _items_known(w["by_day"][str(day)]))
+			if not ok.is_empty():
+				return RunRng.pick(state, "wild", ok)
+	return RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+
+
 ## 小板野物：格子少一格，档次打七折。
 static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	var day := int(state["day"])
+	if w.get("by_day", {}).has(str(day)):
+		return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)])),
+			"line": str(w.get("line", "")), "trick": str(w.get("trick", ""))}
 	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
 	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))
 	return {"name": w["name"], "kind": "野物", "origin": "野物", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}

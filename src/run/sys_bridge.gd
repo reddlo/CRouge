@@ -142,6 +142,9 @@ static func deliver(state: Dictionary, uid: int, replace: String = "") -> String
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])
+	for ev in r.get("events", []):
+		if str(ev.get("k", "")) == "没留痕":
+			state["notes"].append("交货没留下痕：%s" % ev.get("why", "痕满了"))
 	return ""
 
 
@@ -189,7 +192,7 @@ static func dent_id(name_or_id: String) -> String:
 static func dent_info(d: Variant) -> Dictionary:
 	var id := str(d.get("id", "")) if d is Dictionary else str(d)
 	var row: Dictionary = db().get("dents", {}).get(dent_id(id), {})
-	return {"id": id, "name": str(row.get("name", id)), "text": str(row.get("text", "")),
+	return {"id": id, "name": str(row.get("name", id)), "text": SysText.dent_text(d),
 		"with": str(d.get("with", "")) if d is Dictionary else ""}
 
 
@@ -370,8 +373,13 @@ static func side(state: Dictionary, shelf: Array) -> Dictionary:
 		var q2: Dictionary = r.duplicate()
 		q2["since"] = int(state["day"]) - int(RunShelf.get_item(state, int(r["uid"])).get("quest_nights", 0))
 		qs.append(q2)
-	var ctx := {"day": int(state["day"]), "quests": qs, "shelf": shelf}
+	var ctx := {"day": int(state["day"]), "quests": qs, "shelf": shelf, "opts": opts(state)}
 	var r := Assemble.side(shelf, state["planks"], ctx)
+	# 包袱皮这类看「这件肚里有没有托付」：有托付的件写 quest: true（03 第 15 节）
+	for u in r.get("items", []):
+		for h in shelf:
+			if int(h["cell"]) == int(u.get("cell", -1)) and str(h.get("quest", "")) != "":
+				u["quest"] = true
 	if r.has("errors"):
 		for e in r["errors"]:
 			push_error("拼装：%s" % e)

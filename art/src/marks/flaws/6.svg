@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="6" data-name="水面过半才响">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="6" data-name="夜猫子">
 <g transform="translate(7.26 11.61) rotate(0) scale(1.74)" >
-<path fill="#181926" fill-rule="evenodd" d="M6 3L20 1L26 81L84 83L86 0L101 3L96 98L10 96Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M24 50L39 42L65 52L87 43L84 82L26 81Z" />
-<path fill="#181926" fill-rule="evenodd" d="M1 42L40 40L43 55L3 58ZM63 44L101 40L98 54L65 58Z" />
+<path fill="#181926" fill-rule="nonzero" d="M6 3L20 1L26 81L84 83L86 0L101 3L96 98L10 96Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M24 50L39 42L65 52L87 43L84 82L26 81Z" />
+<path fill="#181926" fill-rule="nonzero" d="M1 42L40 40L43 55L3 58Z" />
+<path fill="#181926" fill-rule="nonzero" d="M63 44L101 40L98 54L65 58Z" />
 <g transform="translate(51 16) rotate(0) scale(0.34)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
-<path fill="#60D6E6" fill-rule="evenodd" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
 </g>
 </g>
 </g>

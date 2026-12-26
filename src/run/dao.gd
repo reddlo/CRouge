@@ -106,7 +106,7 @@ static func loose_view(s: Dictionary) -> Array:
 static func part_card(ref: Dictionary, i: int) -> Dictionary:
 	if ref.has("part"):
 		var p: Dictionary = SysData.db().get("parts", {}).get(str(ref["part"]), {})
-		return {"i": i, "id": str(ref["part"]), "name": str(p.get("name", ref["part"])), "slot": str(p.get("slot", "")), "text": RunWords.fill_text(str(p.get("text", "")))}
+		return {"i": i, "id": str(ref["part"]), "name": str(p.get("name", ref["part"])), "slot": str(p.get("slot", "")), "text": SysText.part_text(str(ref["part"]))}
 	var it := RunData.item(str(ref.get("from", "")))
 	var slot := "mouth" if not ref.has("act") else "bottom"
 	return {"i": i, "id": str(ref.get("from", "")), "name": "%s的%s" % [it.get("name", ""), SLOT_CN.get(slot, "")], "slot": slot, "text": str(it.get("text", ""))}

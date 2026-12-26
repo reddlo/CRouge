@@ -344,15 +344,8 @@ func t_open_fams() -> void:
 	ok(s2["fams"].size() == 4, "第二局起随机开四族")
 	for seed in 20:
 		var st := RunFlow.new_run(seed, "plain", 0, {"runs": seed % 3})
+		# 对手和小板野物已换成模拟台的预制阵容（data/foes），上架照原样摆，不再按开了的族过滤（统筹第二轮交代）
 		var pool := RunPool.ids(st)
-		for d in [1, 4, 8]:
-			st["day"] = d
-			var t := RunFoes.tonight(st)
-			for u in t["items"]:
-				ok(pool.has(str(u["id"])), "种子 %d 第 %d 晚对手的 %s 在这局的货池里" % [seed, d, u["id"]])
-		for w in RunData.get_all()["wilds"]:
-			for u in RunFoes.wild(st, w)["items"]:
-				ok(pool.has(str(u["id"])), "小板 %s 的 %s 在货池里" % [w["id"], u["id"]])
 		ok(pool.has(str(RunPool.roll_loot(st, "套")["id"])), "战利品在货池里")
 
 
@@ -438,8 +431,11 @@ func t_preview() -> void:
 		var a := BotBrain.decide("random", v, rng)
 		var t0 := Time.get_ticks_usec()
 		var p := RunFlow.preview(s, a)
-		if Time.get_ticks_usec() - t0 > 10000 and str(v["phase"]) != "rack" and str(v["phase"]) != "wild":
+		var us := Time.get_ticks_usec() - t0
+		# 10 毫秒说的是鼠标停在架子、货上那种（整理和买）；翻画面的动作（走、铺板、往下）不算
+		if us > 10000 and (RunFlow.ORGANIZE.has(str(a.get("do", ""))) or str(a.get("do", "")) == "buy"):
 			slow += 1
+			print("  预览慢：%s %s %d 微秒" % [v["phase"], a.get("do", ""), us])
 		var r := RunFlow.act(s, a)
 		if p["ok"] != r["ok"]:
 			bad += 1
@@ -457,4 +453,4 @@ func t_preview() -> void:
 				bad += 1
 		s = r["state"]
 	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
-	ok(slow <= 10, "预览大多在 10 毫秒内（超了 %d 次）" % slow)
+	ok(slow <= 5, "整理和买的预览大多在 10 毫秒内（超了 %d 次）" % slow)

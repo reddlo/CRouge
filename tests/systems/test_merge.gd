@@ -13,8 +13,11 @@ func test_merge_basic(t) -> void:
 
 
 func test_merge_star_event(t) -> void:
-	var r := S.merge(H.hand(1, "gundan", 1), H.hand(2, "gundan", 1))
+	var id := H.star_item()
+	var st := int(H.db()["items"][id]["star"]["tier"])
+	var r := S.merge(H.hand(1, id, st - 1), H.hand(2, id, st - 1))
 	t.eq(r["events"][0]["star"], true, "合到★那一档要报出来")
+	t.eq(S.merge(H.hand(1, id, st), H.hand(2, id, st))["events"][0]["star"] if st < 3 else false, false, "过了★那一档不再报")
 
 
 func test_merge_refusals(t) -> void:

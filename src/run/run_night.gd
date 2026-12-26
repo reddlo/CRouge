@@ -135,9 +135,6 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
-	for h in s["shelf"]:
-		if str(h.get("quest", "")) != "":
-			h["quest_nights"] = int(h.get("quest_nights", 0)) + 1
 	s["quests"] = s["quests"].filter(func(r): return not bool(r.get("dead", false)))
 	for r in s["quests"]:
 		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):

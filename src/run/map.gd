@@ -53,7 +53,7 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 
 
 static func _wild(state: Dictionary) -> Dictionary:
-	var w: Dictionary = RunRng.pick(state, "wild", RunData.get_all()["wilds"])
+	var w := RunFoes.pick_wild(state)
 	var foe := RunFoes.wild(state, w)
 	var loot := RunPool.roll_loot(state, str(w.get("fam", "")))
 	var money := RunEconomy.wild_money(int(state["day"]))

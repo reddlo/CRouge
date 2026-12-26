@@ -14,13 +14,24 @@ func test_niwanzi_to_core(t) -> void:
 	a = S.accept_quest(a, "menkan", 3)["item"]
 	var quests := [{"id": "menkan", "uid": 1, "since": 3, "due": 7}]
 	a = S.after_night([a])["shelf"][0]          # 第 3 晚上架压过一晚
-	# 第 4 天：倒倒摊上买歪嘴，换掉「接满」
+	# 第 4 天：倒倒摊上买歪嘴。泥丸子带着毛病（口上那条），没卸之前口拆不下，先找倒倒卸给一个人
+	var flaw := str(H.db()["items"]["niwanzi"].get("flaw", ""))
+	var share0 := H.main_share("niwanzi")
+	if flaw not in ["", "0"]:
+		var f: Dictionary = H.db()["flaws"][flaw]
+		if str(f.get("home", "")) == "mouth":
+			t.refused(S.swap_part(a, "mouth", {"part": "k01"}), "倒倒", "毛病在口上，没卸之前换不了")
+		var sf := S.strip_flaw(a, "浅浅", {})
+		t.passed(sf, "倒倒把毛病卸给浅浅")
+		t.eq(sf["people"]["浅浅"]["flaw"], int(flaw), "浅浅从此带着这条毛病")
+		a = sf["item"]
+		share0 = share0 * 100 / preload("res://src/systems/flaw.gd").k_of(f, int(H.db()["items"]["niwanzi"]["secs"]))
 	var r := S.swap_part(a, "mouth", {"part": "k01"})
 	t.passed(r, "换歪嘴")
 	a = r["item"]
 	var bi4 := A.item(a, {"day": 4, "quests": quests})
 	t.eq(bi4["belly"], 105, "第 4 天：上架压过一晚，肚子 105")
-	t.eq(bi4["def"]["abil"][0]["do"][0]["share"], 122, "歪嘴：72 × 1.7")
+	t.eq(bi4["def"]["abil"][0]["do"][0]["share"], share0 * 170 / 100, "歪嘴：卸过毛病的 share × 1.7")
 	# 第 5 天：把门槛交给封口，留下沿；肚子空了，套进滚蛋；再合一件厚的成实档
 	r = S.deliver(a)
 	t.passed(r, "交货")
@@ -51,6 +62,12 @@ func test_niwanzi_to_core(t) -> void:
 	t.eq(bi.get("speed", 0), 12, "挨着门槛，熟")
 	t.eq(bi["inner"], {"id": "gundan", "tier": 1}, "肚里套着厚滚蛋")
 	t.eq(bi["def"]["abil"][0]["if"], "low", "歪嘴还在")
-	t.eq(bi["def"]["abil"][1]["do"][1]["a"], "nail", "★：裹过的那堆钉住")
+	var nailed := false
+	for ab in bi["def"]["abil"]:
+		if str(ab.get("on", "")) == "roll_own":
+			for x in ab["do"]:
+				nailed = nailed or str(x.get("a", "")) == "nail"
+	t.ok(nailed, "★：裹过的那堆钉住")
+	t.eq(bi.get("flaw_off", false) if bi.has("flaw_off") else a.get("flaw_off", false), true, "卸过的毛病合档也带着")
 	var side := A.side(shelf, planks, {"day": 7})
 	t.eq(side["planks"][0]["id"], "dingjiaoban", "中段铺着钉脚板")

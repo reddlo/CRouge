@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="7" data-name="越落越轻">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="7" data-name="虎头蛇尾">
 <g transform="translate(5.11811 6.25984) rotate(0) scale(1.82677)" >
 <g transform="translate(27 25) rotate(0) scale(0.49)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
 <g transform="translate(60 60) rotate(9) scale(0.31)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
 <g transform="translate(84 86) rotate(15) scale(0.19)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
 </g>
 </g>
-<path fill="#594469" fill-rule="evenodd" d="M65 5L78 23L93 20L96 52L71 41L82 35Z" />
+<path fill="#594469" fill-rule="nonzero" d="M65 5L78 23L93 20L96 52L71 41L82 35Z" />
 </g>
 </svg>
