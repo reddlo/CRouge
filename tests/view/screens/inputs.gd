@@ -22,6 +22,7 @@ func run() -> void:
 	await drags()
 	await shortcuts()
 	await feedback()
+	await reentry()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -254,3 +255,30 @@ func feedback() -> void:
 	for i: int in 56:
 		await process_frame
 	finish("结局落板",original,{"do":"pick","i":1})
+
+func reentry() -> void:
+	mouse = false
+	var original: Dictionary = await load_sample("map")
+	var broken: Dictionary = original.duplicate(true)
+	broken.shelf.items[0].erase("uid")
+	check(screen.invalid(broken).contains("shelf.items[0]"),"缺物品序号")
+	broken = original.duplicate(true)
+	broken.body.erase("options")
+	check(screen.invalid(broken).contains("body.options"),"未指明 body.options")
+	screen.motion = 2
+	screen.show_view(original.duplicate(true))
+	check(screen.turn == 0,"同页刷新不应翻板")
+	screen.hide()
+	screen.show()
+	screen.show_view(original.duplicate(true))
+	check(screen.turn == 1,"重用场景缺少掀板")
+	for i: int in 17:
+		await process_frame
+	check(screen.turn == 0 and not screen.front.visible,"掀板未收束")
+	finish("掀板",original,{})
+	original = await load_sample("settings")
+	focus("sfx")
+	screen.show_view(original.duplicate(true))
+	await frame()
+	check(screen.focus_id == "sfx","同页调音失焦")
+	finish("设置重用",original,{})

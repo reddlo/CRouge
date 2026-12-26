@@ -44,7 +44,7 @@ func flip() -> void:
 	var tilt: float = 0.185*sin(progress*PI) if motion == 2 else 0.0
 	var lip: float = (bounds.y+220)*lift-130
 	var over: float = bounds.y*0.3
-	draw_set_transform(Vector2(-margin.x,-margin.y+lip),tilt)
+	draw_set_transform(Vector2(-margin.x,-margin.y+lip),-tilt)
 	draw_rect(Rect2(-over,-bounds.y*2,bounds.x+over*2,bounds.y*2),INK)
 	beam(Rect2(-over,-24,bounds.x+over*2,78+30*sin(progress*PI)),-18,PLUM)
 	draw_set_transform(Vector2.ZERO)

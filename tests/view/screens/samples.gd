@@ -16,7 +16,7 @@ const REST := ["title","title-save","handle","handle-open","event","event-long",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
+	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held"]
@@ -42,6 +42,8 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if n.begins_with("g"):
 		return tutorial({"guide":"g02","guide-path":"g01","guide-shop":"g03","guide-event":"g15"}.get(n,n))
+	if n == "pause-shop":
+		return {"phase":"pause","body":{"overlay":true}}
 	if n == "title-first":
 		return {"phase":"title","body":{"first":true}}
 	if n in ["title","title-save","pause","settings"]:
@@ -83,14 +85,7 @@ static func variant(n: String) -> Dictionary:
 			view.body.options[1].text = "最外一格挂两件，别的格只挂一件。"
 			view.body.ranks[1].locked = false
 		"organize","fork","blocked","held","nest","neighbor":
-			var full: Dictionary = data("night-first")
-			view.shelf = full.shelf
-			view.bag = full.bag
-			view.can.append_array(["nest","take_out"])
-			if n == "fork":
-				other_paths(view)
-			elif n == "neighbor":
-				view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
+			fill_shelf(view,n)
 		"swap","install","part-held":
 			swap_preview(view)
 		"dents":
@@ -113,6 +108,16 @@ static func variant(n: String) -> Dictionary:
 				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
+
+static func fill_shelf(view: Dictionary, n: String) -> void:
+	var full: Dictionary = data("night-first")
+	view.shelf = full.shelf
+	view.bag = full.bag
+	view.can.append_array(["nest","take_out"])
+	if n == "fork":
+		other_paths(view)
+	elif n == "neighbor":
+		view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
 
 static func add_marks(view: Dictionary) -> void:
 	var marks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
