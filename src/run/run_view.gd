@@ -17,7 +17,7 @@ static func build(s: Dictionary) -> Dictionary:
 		"pick":
 			v["body"] = _pick(s)
 		"plank":
-			v["body"] = {"options": s["now"]["options"], "laid": _laid(s)}
+			v["body"] = RunPlanks.view(s)
 		"wild":
 			v["body"] = _wild(s)
 		"rack":

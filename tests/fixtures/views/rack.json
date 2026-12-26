@@ -4,7 +4,9 @@
   "day": 3,
   "step": 3,
   "steps": 3,
-  "money": 6,
+  "money": 0,
+  "spendable": 0,
+  "spent_today": 6,
   "high": 2,
   "high_max": 3,
   "sky": 0.95,
@@ -16,12 +18,12 @@
   "handle": "plain",
   "rank": 0,
   "fams": [
+   "滚",
+   "摞",
    "溢",
-   "粘",
-   "晃",
-   "攒"
+   "憋"
   ],
-  "fam5": "摞"
+  "fam5": "顶"
  },
  "shelf": {
   "cells": 7,
@@ -42,20 +44,22 @@
     "lines": [
      {
       "on": "接满",
-      "do": "落圆 13",
+      "do": "落圆 9",
       "to": "正下方",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
      "tier": 2,
      "text": "己方低着时，直接落在外一段",
      "on": false
     },
-    "flavor": "",
+    "flavor": "叫它走，它真走。",
     "belly": {
-     "kind": "空",
-     "name": ""
+     "kind": "托付",
+     "name": "一块占座的布",
+     "id": "zhanzuobu"
     },
     "dents": [
      {
@@ -78,31 +82,32 @@
    },
    {
     "uid": 2,
-    "id": "zhugao",
-    "name": "竹篙",
-    "cells": 1,
+    "id": "dingmengang",
+    "name": "顶门杠",
+    "cells": 2,
     "cell": 2,
-    "tier": 1,
-    "tier_name": "厚",
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
-     "尖"
+     "方"
     ],
     "secs": 6,
-    "fam": "晃",
+    "fam": "顶",
     "lines": [
      {
       "on": "接满",
-      "do": "往里推 81",
-      "to": "对面中段或梢段一堆",
+      "do": "往里推 271",
+      "to": "对面一堆",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
-     "tier": 3,
-     "text": "近段的也推，能推过垫子",
+     "tier": 2,
+     "text": "顶到近段还不停，顶过垫子就归我",
      "on": false
     },
-    "flavor": "",
+    "flavor": "顶住了就不让。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -121,42 +126,40 @@
    },
    {
     "uid": 3,
-    "id": "tianpeng",
-    "name": "漏雨的棚",
+    "id": "jiuzhangben",
+    "name": "旧账本",
     "cells": 2,
-    "cell": 3,
+    "cell": 4,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
      "方"
     ],
-    "secs": 6,
-    "fam": "溢",
+    "secs": 7,
+    "fam": "攒",
     "lines": [
      {
       "on": "接满",
-      "do": "落方 52",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "己方有水白流",
       "do": "落方 37",
       "to": "正下方",
       "limit": ""
      }
     ],
-    "star": {
-     "tier": 2,
-     "text": "接住的那份直接落在梢段",
-     "on": false
-    },
-    "flavor": "",
+    "day_line": "",
+    "star": null,
+    "flavor": "记着，就是有。",
     "belly": {
      "kind": "空",
      "name": ""
     },
-    "dents": [],
+    "dents": [
+     {
+      "id": "aishu",
+      "name": "挨数",
+      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
+      "with": ""
+     }
+    ],
     "patched": {
      "mouth": "",
      "bottom": "",
@@ -169,33 +172,83 @@
     "dead": false
    },
    {
-    "uid": 4,
-    "id": "ruanshizi",
-    "name": "软柿子",
+    "uid": 5,
+    "id": "haimian",
+    "name": "海绵",
     "cells": 1,
-    "cell": 5,
-    "tier": 1,
-    "tier_name": "厚",
+    "cell": 6,
+    "tier": 0,
+    "tier_name": "薄",
     "tags": [
-     "软",
-     "招"
+     "软"
+    ],
+    "secs": 5,
+    "fam": "粘",
+    "lines": [
+     {
+      "on": "有水流进来",
+      "do": "攒 9",
+      "to": "自己",
+      "limit": ""
+     },
+     {
+      "on": "接满",
+      "do": "落软 10，肚里攒的全倒出来，落成软",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "挤出来的落在梢段",
+     "on": false
+    },
+    "flavor": "多少都喝得下。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 6,
+    "id": "jianghu",
+    "name": "浆糊",
+    "cells": 1,
+    "cell": 7,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "软"
     ],
     "secs": 5,
     "fam": "粘",
     "lines": [
      {
       "on": "接满",
-      "do": "落软 17",
-      "to": "正下方",
+      "do": "糊口 4 秒",
+      "to": "正对面那件",
       "limit": ""
      }
     ],
+    "day_line": "",
     "star": {
-     "tier": 3,
-     "text": "被糊一次，下一块翻倍地重",
+     "tier": 2,
+     "text": "正对面被糊着的时候，每两秒这边落一点软",
      "on": false
     },
-    "flavor": "",
+    "flavor": "贴上就别想走。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -206,48 +259,70 @@
      "bottom": "",
      "lining": ""
     },
-    "price": 5,
-    "sell": 2,
+    "price": 3,
+    "sell": 1,
     "twin": false,
     "bench": false,
     "dead": false
    }
   ],
-  "planks": [
-   {
-    "id": "chouban",
-    "name": "抽板",
-    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
-    "seg": 1
-   }
-  ]
+  "planks": []
  },
  "bag": {
   "cells": 5,
-  "items": [],
-  "loose": [
+  "items": [
    {
-    "i": 0,
-    "id": "k10",
-    "name": "外耳",
-    "slot": "mouth",
-    "text": "不等接满：外侧邻居一落块，它就跟着做。"
-   },
-   {
-    "i": 1,
-    "id": "d12",
-    "name": "耙底",
-    "slot": "bottom",
-    "text": "把别段同形的块归到己方最重那堆，再落方。"
-   },
-   {
-    "i": 2,
-    "id": "c17",
-    "name": "随衬",
-    "slot": "lining",
-    "text": "它落的块，形状随外侧邻居。"
+    "uid": 4,
+    "id": "chaihuoduo",
+    "name": "柴火垛",
+    "cells": 3,
+    "cell": 0,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 9,
+    "fam": "摞",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 166",
+      "to": "己方最重那堆",
+      "limit": ""
+     },
+     {
+      "on": "接满，若己方最重一堆有离水值一半高",
+      "do": "裂开 181",
+      "to": "己方一堆",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 3,
+     "text": "塌下来的都钉住",
+     "on": false
+    },
+    "flavor": "再添一捆试试。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 7,
+    "sell": 3,
+    "twin": false,
+    "bench": false,
+    "dead": false
    }
   ],
+  "loose": [],
   "loose_max": 6
  },
  "body": {
@@ -258,31 +333,32 @@
    "shelf": [
     {
      "uid": 0,
-     "id": "youhu",
-     "name": "油壶",
-     "cells": 1,
+     "id": "damupen",
+     "name": "大木盆",
+     "cells": 3,
      "cell": 1,
      "tier": 0,
      "tier_name": "薄",
      "tags": [
       "嘴"
      ],
-     "secs": 6,
+     "secs": 8,
      "fam": "溢",
      "lines": [
       {
        "on": "接满",
-       "do": "这一场快 22%",
-       "to": "外侧邻居",
+       "do": "灌 7 杯，落方 75",
+       "to": "外侧三件",
        "limit": ""
       }
      ],
+     "day_line": "",
      "star": {
       "tier": 2,
-      "text": "两侧都抹油",
+      "text": "灌完让最靠近的那件敞开两秒",
       "on": false
      },
-     "flavor": "",
+     "flavor": "泼出去的，它不管。",
      "belly": {
       "kind": "空",
       "name": ""
@@ -293,37 +369,38 @@
       "bottom": "",
       "lining": ""
      },
-     "price": 3,
-     "sell": 1,
+     "price": 7,
+     "sell": 3,
      "twin": false
     },
     {
      "uid": 0,
-     "id": "shuipiao",
-     "name": "水瓢",
+     "id": "qizi",
+     "name": "起子",
      "cells": 1,
-     "cell": 2,
+     "cell": 4,
      "tier": 1,
      "tier_name": "厚",
      "tags": [
-      "嘴"
+      "尖"
      ],
-     "secs": 5,
+     "secs": 6,
      "fam": "溢",
      "lines": [
       {
        "on": "接满",
-       "do": "灌 4 杯",
-       "to": "己方最满的",
+       "do": "敞开 3 秒",
+       "to": "外侧邻居",
        "limit": ""
       }
      ],
+     "day_line": "",
      "star": {
       "tier": 2,
-      "text": "改灌最慢的那件，再给它加快",
+      "text": "两侧都撬",
       "on": false
      },
-     "flavor": "",
+     "flavor": "没有它撬不开的，除了自己。",
      "belly": {
       "kind": "空",
       "name": ""
@@ -340,90 +417,8 @@
     },
     {
      "uid": 0,
-     "id": "shuipiao",
-     "name": "水瓢",
-     "cells": 1,
-     "cell": 3,
-     "tier": 0,
-     "tier_name": "薄",
-     "tags": [
-      "嘴"
-     ],
-     "secs": 5,
-     "fam": "溢",
-     "lines": [
-      {
-       "on": "接满",
-       "do": "灌 4 杯",
-       "to": "己方最满的",
-       "limit": ""
-      }
-     ],
-     "star": {
-      "tier": 2,
-      "text": "改灌最慢的那件，再给它加快",
-      "on": false
-     },
-     "flavor": "",
-     "belly": {
-      "kind": "空",
-      "name": ""
-     },
-     "dents": [],
-     "patched": {
-      "mouth": "",
-      "bottom": "",
-      "lining": ""
-     },
-     "price": 3,
-     "sell": 1,
-     "twin": false
-    },
-    {
-     "uid": 0,
-     "id": "changzuihu",
-     "name": "长嘴壶",
-     "cells": 1,
-     "cell": 4,
-     "tier": 0,
-     "tier_name": "薄",
-     "tags": [
-      "嘴"
-     ],
-     "secs": 4,
-     "fam": "溢",
-     "lines": [
-      {
-       "on": "外侧邻居落块",
-       "do": "灌 1 杯",
-       "to": "外侧邻居",
-       "limit": ""
-      }
-     ],
-     "star": {
-      "tier": 2,
-      "text": "改灌整架最满的那件",
-      "on": false
-     },
-     "flavor": "",
-     "belly": {
-      "kind": "空",
-      "name": ""
-     },
-     "dents": [],
-     "patched": {
-      "mouth": "",
-      "bottom": "",
-      "lining": ""
-     },
-     "price": 3,
-     "sell": 1,
-     "twin": false
-    },
-    {
-     "uid": 0,
-     "id": "youhu",
-     "name": "油壶",
+     "id": "jielouwan",
+     "name": "接漏碗",
      "cells": 1,
      "cell": 5,
      "tier": 0,
@@ -435,18 +430,21 @@
      "fam": "溢",
      "lines": [
       {
-       "on": "接满",
-       "do": "这一场快 22%",
-       "to": "外侧邻居",
+       "on": "己方有水溢出",
+       "do": "攒 34",
+       "to": "自己",
+       "limit": ""
+      },
+      {
+       "on": "接满，若肚里攒着东西",
+       "do": "肚里攒的全倒出来，落成方",
+       "to": "正下方",
        "limit": ""
       }
      ],
-     "star": {
-      "tier": 2,
-      "text": "两侧都抹油",
-      "on": false
-     },
-     "flavor": "",
+     "day_line": "",
+     "star": null,
+     "flavor": "滴一滴，存一滴。",
      "belly": {
       "kind": "空",
       "name": ""
@@ -465,16 +463,9 @@
    "planks": [],
    "line": ""
   },
-  "planks": [
-   {
-    "id": "chouban",
-    "name": "抽板",
-    "text": "板刚往对面歪，抽对面最满那件的水，灌给己方最慢那件。",
-    "seg": 1
-   }
-  ],
+  "planks": [],
   "warn": [
-   "他第 4 秒左右头一次响"
+   "他第 6 秒左右头一次响"
   ],
   "retry": false
  },
@@ -483,8 +474,6 @@
   "move",
   "bag",
   "sell",
-  "merge",
-  "nest",
-  "take_out"
+  "merge"
  ]
 }

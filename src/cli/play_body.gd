@@ -6,7 +6,7 @@ const HOW := {
 	"bag": "bag <#编号> 收进背囊", "merge": "merge <#a> <#b> 合成高一档", "nest": "nest <#小的> <#大的> 套进肚里",
 	"take_out": "take_out <#编号> 把套着的拿出来", "leave": "leave 走", "choose": "choose <几号>", "pick": "pick <几号>",
 	"fight": "fight 压", "next": "next 往下", "retry": "retry 改一处再压一次（不算数）",
-	"swap_part": "swap_part <#编号> <口|底|衬> <散件几号 或 #整件>", "scrap": "scrap <#编号> [口|底] 拆件", "unflaw": "unflaw <#编号> [谁] 卸毛病",
+	"lay": "lay <几号> <段> [换第几块]", "swap_part": "swap_part <#编号> <口|底|衬> <散件几号 或 #整件>", "scrap": "scrap <#编号> [口|底] 拆件", "unflaw": "unflaw <#编号> [谁] 卸毛病",
 }
 const TITLES := {"handle": "选提法", "map": "路口", "shop": "摊子", "event": "事", "pick": "挑一件", "plank": "铺板材",
 	"wild": "小板", "rack": "傍晚前", "battle": "压一晚", "result": "战后", "night": "当天小结", "end": "结局"}
@@ -30,7 +30,7 @@ static func body(v: Dictionary) -> Array:
 		"pick":
 			return ["%s" % b["ask"]] + b["options"].map(func(o): return "  %d. #%d %s%s" % [o["i"], o["uid"], o["name"], "" if o["ok"] else "（%s）" % o["why"]])
 		"plank":
-			return b["options"].map(func(o): return "  %d. %s：%s（铺在%s）" % [o["i"] if o.has("i") else b["options"].find(o), o["name"], o["text"], PlaySay.SEG[int(o["seg"])]])
+			return _plank(b)
 		"wild":
 			return _wild(b)
 		"rack":
@@ -44,6 +44,24 @@ static func body(v: Dictionary) -> Array:
 		"end":
 			return _end(b)
 	return []
+
+
+static func _plank(b: Dictionary) -> Array:
+	var out: Array = ["铺好的：" + ("、".join(b["laid"].map(func(p): return "%s（%s）" % [p["name"], PlaySay.SEG[int(p["seg"])]])) if not b["laid"].is_empty() else "还没有")]
+	for o in b["options"]:
+		out.append("  %d. %s：%s ｜ %s" % [o["i"], o["name"], o["text"], _segs(o)])
+	for o in b["spare"]:
+		out.append("  换下来的 %d. %s ｜ %s（lay spare %d <段>）" % [o["i"], o["name"], _segs(o), o["i"]])
+	out.append("每段至多 %d 块。lay <几号> <段 1近 2中 3梢> [满了换第几块]；leave 不拿。" % int(b["per_seg"]))
+	return out
+
+
+static func _segs(o: Dictionary) -> String:
+	var bits: Array = []
+	for seg in [1, 2, 3]:
+		var w := str(o["seg_why"][str(seg)])
+		bits.append("%s%s" % [PlaySay.SEG[seg], "" if w == "" else "（%s）" % w])
+	return "，".join(bits)
 
 
 static func _handle(b: Dictionary) -> Array:

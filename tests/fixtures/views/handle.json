@@ -1,10 +1,12 @@
 {
- "phase": "handle",
+ "phase": "map",
  "top": {
-  "day": 0,
-  "step": 0,
+  "day": 1,
+  "step": 1,
   "steps": 3,
   "money": 10,
+  "spendable": 10,
+  "spent_today": 0,
   "high": 0,
   "high_max": 3,
   "sky": 0.0,
@@ -13,18 +15,68 @@
    "kind": "",
    "hint": "中午才看得见"
   },
-  "handle": "",
+  "handle": "plain",
   "rank": 0,
-  "fams": [],
+  "fams": [
+   "滚",
+   "摞",
+   "溢",
+   "憋"
+  ],
   "fam5": ""
  },
  "shelf": {
-  "cells": 0,
-  "items": [],
+  "cells": 5,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 9",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "叫它走，它真走。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   }
+  ],
   "planks": []
  },
  "bag": {
-  "cells": 0,
+  "cells": 5,
   "items": [],
   "loose": [],
   "loose_max": 6
@@ -33,100 +85,37 @@
   "options": [
    {
     "i": 0,
-    "id": "plain",
-    "name": "直提",
-    "text": "中规中矩的一道弯。什么都不改。",
-    "locked": false,
-    "unlock": ""
+    "kind": "摊子",
+    "place": "水口",
+    "who": "撑着",
+    "name": "撑着的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖"
    },
    {
     "i": 1,
-    "id": "gou",
-    "name": "勾提",
-    "text": "",
-    "locked": true,
-    "unlock": "拆过五件东西"
+    "kind": "摊子",
+    "place": "当中上头",
+    "who": "倒倒",
+    "name": "倒倒的摊",
+    "line": "零件散卖，口和底都有。",
+    "reward": "买卖"
    },
    {
     "i": 2,
-    "id": "dou",
-    "name": "兜提",
-    "text": "",
-    "locked": true,
-    "unlock": "一局交满三件货"
-   },
-   {
-    "i": 3,
-    "id": "jia",
-    "name": "夹提",
-    "text": "",
-    "locked": true,
-    "unlock": "一局合出三件沉档"
-   },
-   {
-    "i": 4,
-    "id": "tao",
-    "name": "套提",
-    "text": "",
-    "locked": true,
-    "unlock": "同时套着三件过一晚"
-   },
-   {
-    "i": 5,
-    "id": "ding",
-    "name": "钉提",
-    "text": "",
-    "locked": true,
-    "unlock": "赎回那只提手（托付 32）"
-   }
-  ],
-  "rank": 0,
-  "rank_max": 7,
-  "ranks": [
-   {
-    "rank": 0,
-    "text": "照常。",
-    "locked": false
-   },
-   {
-    "rank": 1,
-    "text": "对手的家当厚一成。",
-    "locked": true
-   },
-   {
-    "rank": 2,
-    "text": "重看一眼多贵一块。",
-    "locked": true
-   },
-   {
-    "rank": 3,
-    "text": "每晚进账少一块。",
-    "locked": true
-   },
-   {
-    "rank": 4,
-    "text": "对手的家当再厚一成半。",
-    "locked": true
-   },
-   {
-    "rank": 5,
-    "text": "摊上只摆四件。",
-    "locked": true
-   },
-   {
-    "rank": 6,
-    "text": "小板输了也压出一道凹痕。",
-    "locked": true
-   },
-   {
-    "rank": 7,
-    "text": "第八晚多钉两根。",
-    "locked": true
+    "kind": "事",
+    "place": "当中",
+    "who": "垫子",
+    "name": "凑数",
+    "line": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
+    "reward": "一件物品"
    }
   ]
  },
  "can": [
-  "choose",
-  "pick"
+  "go",
+  "move",
+  "bag",
+  "sell"
  ]
 }

@@ -106,8 +106,9 @@ const TEACH_QUEST := 7
 
 
 static func _teach_quest_due(state: Dictionary) -> bool:
+	# 剧情线写了第一局第三天的主线 tutorial_menkan 时由它来发，这里不重复。
 	return int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3 and not state["offered"].has(TEACH_QUEST) \
-		and not RunQuests.by_n(TEACH_QUEST).is_empty()
+		and not RunQuests.by_n(TEACH_QUEST).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
 
 
 static func _offer(state: Dictionary, used: Array) -> Dictionary:

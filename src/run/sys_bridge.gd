@@ -103,7 +103,7 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
 		return "没有这件"
-	var r := SysOps.accept_quest(host, qid, int(state["day"]), {})
+	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])

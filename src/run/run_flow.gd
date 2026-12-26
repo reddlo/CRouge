@@ -10,7 +10,7 @@ const CAN := {
 	"shop": ["buy", "reroll", "leave", "scrap", "unflaw"] + ORGANIZE,
 	"event": ["choose", "next"],
 	"pick": ["pick", "leave"],
-	"plank": ["pick"],
+	"plank": ["lay", "leave"],
 	"wild": ["fight", "leave"] + ORGANIZE,
 	"rack": ["fight"] + ORGANIZE,
 	"battle": ["next"],
@@ -39,7 +39,7 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"meta_ending5": meta.get("ending5", []).duplicate(),
 		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null, "places": [], "fam_open": [], "later": []},
 		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
-		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
+		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "plank_spare": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
@@ -102,7 +102,7 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 		"pick":
 			return RunAct.pick(s, what, a)
 		"plank":
-			return RunAct.plank(s, int(a.get("i", -1)))
+			return RunPlanks.lay(s, a) if what == "lay" else RunPlanks.leave(s)
 		"wild":
 			return RunNight.wild(s, what)
 		"rack":
