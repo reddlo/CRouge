@@ -133,7 +133,7 @@ static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 	for r in s["history"]:
 		by_day[str(r["day"])] = {"items": r["lineup"]}
 		if int(r["winner"]) == 1:
-			lost.append("第%s晚输给%s" % [RunEvents.count_words(int(r["day"])), r["foe"]])
+			lost.append("第%s晚输给%s" % [RunEvents.count_words(int(r["day"])), RunWords.who_show(str(r["foe"]))])
 	var sw := str(RunData.item(str(swallowed.get("id", ""))).get("name", ""))
 	var bits: Array = []
 	if sw != "":

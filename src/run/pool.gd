@@ -134,25 +134,26 @@ static func roll_goods(state: Dictionary, n: int, only_fam: String = "", tr: Dic
 			twin_seen = true
 		out.append({"id": id, "tier": roll_tier(state, "shop")})
 	out = RunTraits.post(state, tr, out)
-	return _teach_try(state, _pity(state, out, owned, twin_seen), pool)
+	var owned_fit: Array = owned.filter(func(i): return RunTraits.size_ok(tr, str(i)))
+	return _teach_try(state, _pity(state, out, owned_fit, twin_seen), pool, tr)
 
 
 ## 第一局清早教新东西的那天，商店里至少有一件能马上试的（14 第 9 条、主人 12-26）：
 ## 教合成那天有一件和手里同名同级的；教「放进去」那天有一件能装下小物品的大件。
-static func _teach_try(state: Dictionary, goods: Array, pool: Array) -> Array:
+static func _teach_try(state: Dictionary, goods: Array, pool: Array, tr: Dictionary = {}) -> Array:
 	if int(state.get("run_no", 1)) > 1 or goods.is_empty():
 		return goods
 	var day := int(state.get("day", 1))
 	if day == int(RunRules.FIRST_RUN_DAY["merge"]):
-		var mine: Array = (state["shelf"] + state["bag"]).filter(func(h): return int(h["tier"]) < 3)
+		var mine: Array = (state["shelf"] + state["bag"]).filter(func(h): return int(h["tier"]) < 3 and RunTraits.size_ok(tr, str(h["id"])))
 		if not mine.is_empty() and not goods.any(func(g): return mine.any(func(h): return str(h["id"]) == str(g["id"]) and int(h["tier"]) == int(g["tier"]))):
 			var h: Dictionary = mine[0]
 			goods[-1] = {"id": str(h["id"]), "tier": int(h["tier"])}
 	elif day == int(RunRules.FIRST_RUN_DAY["nest"]):
 		if not goods.any(func(g): return can_hold(str(g["id"]))):
-			var hosts: Array = pool.filter(func(i): return can_hold(str(i)))
+			var hosts: Array = pool.filter(func(i): return can_hold(str(i)) and RunTraits.size_ok(tr, str(i)))
 			if hosts.is_empty():
-				hosts = RunData.items().keys().filter(func(i): return RunData.usable(str(i)) and can_hold(str(i)) and RunLevels.level(str(i)) <= 1)
+				hosts = RunData.items().keys().filter(func(i): return RunData.usable(str(i)) and can_hold(str(i)) and RunLevels.level(str(i)) <= 1 and RunTraits.size_ok(tr, str(i)))
 				hosts.sort()
 			if not hosts.is_empty():
 				goods[-1] = {"id": str(hosts[RunRng.roll(state, "shop", hosts.size())]), "tier": int(goods[-1]["tier"])}
