@@ -1,7 +1,7 @@
 {
   "size": [1440, 1440],
-  "names": {"垫子": "dianzi", "一堆": "yidui", "倒倒": "daodao", "浅浅": "qianqian", "封口": "fengkou", "晒两天": "shailiangtian", "一肚子": "yiduzi", "响得很": "xiangdehen", "隔代": "gedai", "撑着": "chengzhe", "拿着呢": "nazhene", "沾光": "zhanguang", "漏网": "louwang", "别晃": "biehuang", "两片": "liangpian", "挨个儿": "aigeer", "先押着": "xianyazhe", "过堂": "guotang", "没拆": "meichai", "掂掂": "diandian"},
-  "states": {"平常": "idle", "起劲": "eager", "受挫": "upset", "说谎": "lie", "告别": "farewell"},
+  "names": {"垫子": "dianzi", "一堆": "yidui", "倒倒": "daodao", "浅浅": "qianqian", "封口": "fengkou", "晒两天": "shailiangtian", "一肚子": "yiduzi", "响得很": "xiangdehen", "隔代": "gedai", "撑着": "chengzhe", "拿着呢": "nazhene", "沾光": "zhanguang", "漏网": "louwang", "别晃": "biehuang", "两片": "liangpian", "挨个儿": "aigeer", "先押着": "xianyazhe", "过堂": "guotang", "没拆": "meichai", "掂掂": "diandian", "提手": "tishou"},
+  "states": {"平常": "idle", "起劲": "eager", "受挫": "upset", "说谎": "lie", "告别": "farewell", "携物": "carry", "离地": "aloft", "最后一件": "last", "周正": "plain", "并脚": "jia", "两头钩": "gou", "塌腰": "dou", "弯里弯": "tao", "一身坑": "ding"},
   "poses": {
     "dianzi": {
       "idle": {"facing": "left", "anchor": [703, 955], "bounds": [34, 517, 1404, 961]},
@@ -112,6 +112,18 @@
       "idle": {"facing": "right", "anchor": [347, 977], "bounds": [71, 294, 1386, 1076]},
       "eager": {"facing": "up", "anchor": [518, 1045], "bounds": [259, 71, 1291, 1219]},
       "upset": {"facing": "down", "anchor": [1008, 790], "bounds": [36, 231, 1335, 1243]}
+    },
+    "tishou": {
+      "idle": {"facing": "right", "anchor": [217, 1135], "bounds": [60, 135, 1301, 1154]},
+      "carry": {"facing": "left", "anchor": [210, 1136], "bounds": [39, 356, 1369, 1174]},
+      "aloft": {"facing": "up", "anchor": [197, 674], "bounds": [29, 123, 1378, 1366]},
+      "last": {"facing": "down", "anchor": [246, 1105], "bounds": [26, 245, 1391, 1395]},
+      "plain": {"facing": "front", "anchor": [228, 1174], "bounds": [70, 162, 1315, 1197]},
+      "jia": {"facing": "inward", "anchor": [558, 1271], "bounds": [308, 54, 1108, 1298]},
+      "gou": {"facing": "outward", "anchor": [347, 1197], "bounds": [35, 171, 1411, 1230]},
+      "dou": {"facing": "down", "anchor": [1194, 1166], "bounds": [52, 313, 1343, 1197]},
+      "tao": {"facing": "inward", "anchor": [264, 1171], "bounds": [89, 52, 1339, 1197]},
+      "ding": {"facing": "front", "anchor": [255, 1176], "bounds": [84, 164, 1332, 1197]}
     }
   }
 }
