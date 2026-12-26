@@ -84,6 +84,28 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary   # {"ok","
 - 每晚之后依次调 `src/systems` 的 `after_night`、输了再调 `after_loss`，它们返回新的凹痕和要说的话。
 - 一边的 `mods`：`foe_calls_need` 写到对手那边的 `calls_need`，`arms` 写到自己这边。
 
+## 2.3 界面要的现成结果（骨架算好，界面不算规则）
+
+界面不许从卡片还原阵容再调规则层。凡是「按当前架子算出来的数」都由骨架用 `PhraseLive` 算好放进 `view`，战斗画面除外（它拿整份日志）。
+
+| 字段 | 样子 | 说明 |
+|---|---|---|
+| `shelf.live` | `[{cell,id,plank,lines,n}]` | `PhraseLive.side_cards` 原样，板材的 cell 是 -1、另带 `plank` 序号 |
+| `rack` 的 `foe.live` | 同上 | 今晚那家的 |
+| `rack` 的 `foe.trick` | 一句话，没有就空字符串 | 来自 `data/foes` 的 `trick`，是玩家要不要重摆架子的依据 |
+| `top.money_pressure` | 整数 | 没花的钱今晚开场压多少，已含 20 块封顶 |
+| `top.arms` | `[1,2,3]` | 三段的倍数，有零件或弯法改了就跟着变 |
+| `quests` | `[{id,uid,name,from,want,gain,nights_left,ready}]` | 托付：谁托的、要什么、给什么、还剩几晚、现在能不能交 |
+
+预览是第三个纯函数，`act` 之前问一声，不改状态：
+
+```gdscript
+static func preview(state: Dictionary, action: Dictionary) -> Dictionary
+# {"ok","error","cards":[{"cell","id","plank","now":{lines,n},"after":{lines,n}}],"drops":[被顶掉的板材或口底的名字],"money":花完剩多少}
+```
+
+`action` 和 `act` 收的是同一种。只列数字或字句变了的那几张卡，新上架的 `now` 是 null，下架的 `after` 是 null。`act` 不成立的动作 `preview` 也返回 `ok=false` 和同一句 `error`。鼠标停上去就会问，一次要在 10 毫秒内。
+
 ## 3. 存档
 
 `user://heavyend/`：`run.json` 一局，`meta.json` 跨局（解锁、图鉴、五地点高低、见过的场面、战绩），`past/<编号>.json` 往局阵容，`settings.json`。先写临时文件再改名，留一份上一版。每个文件带 `v` 和 `content`；`v` 认不得就说清楚、另存备份、不删。每次 `act` 成功就存一次，退出再进来停在同一个画面。
