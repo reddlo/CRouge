@@ -47,7 +47,11 @@
           "help": "晒两天"
         }
       ],
-      "reply": null,
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "你去低处看了一眼。那边的板子是平的，水也不怎么流。"
+      },
       "later": [
         {
           "after": "next_morning",
