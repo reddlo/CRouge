@@ -51,6 +51,7 @@ func _boot(port: int) -> void:
 		return
 	last_cmd_ms = Time.get_ticks_msec()
 	_freeze(true)
+	_sleep(true)
 	busy = false
 	print("HAND_READY %d" % port)
 
@@ -94,7 +95,9 @@ func _serve(peer: StreamPeerTCP) -> void:
 	var reply: Dictionary = {"error": "命令看不懂"}
 	if cmd is Dictionary:
 		last_cmd_ms = Time.get_ticks_msec()
+		_sleep(false)
 		reply = await _run(cmd)
+		_sleep(true)
 	peer.put_data((JSON.stringify(reply) + "\n").to_utf8_buffer())
 	for i: int in 3:
 		peer.poll()
@@ -144,6 +147,12 @@ func _pt(c: Dictionary) -> Vector2:
 func _freeze(on: bool) -> void:
 	get_tree().paused = on
 	Engine.max_fps = 4 if on else 0
+
+
+## 等命令的时候几乎不占机器：低耗模式下主循环每 0.2 秒醒一次，不重画。收到命令先叫醒，截完图再睡。
+func _sleep(on: bool) -> void:
+	OS.low_processor_usage_mode = on
+	OS.low_processor_usage_mode_sleep_usec = 200000 if on else 6900
 
 
 func _send(e: InputEvent) -> void:
