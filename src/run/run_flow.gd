@@ -12,7 +12,7 @@ const CAN := {
 	"pick": ["pick", "leave"],
 	"plank": ["lay", "leave"],
 	"wild": ["fight", "leave"] + ORGANIZE,
-	"rack": ["fight"] + ORGANIZE,
+	"rack": ["fight", "deliver"] + ORGANIZE,
 	"battle": ["next"],
 	"result": ["next", "retry"],
 	"night": ["next", "acquaint"] + ORGANIZE,
@@ -77,6 +77,9 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	s["says"] = []
 	var what := str(action.get("do", ""))
 	var phase := str(s["phase"])
+	if what == "morning_read":
+		s["morning"] = null
+		return {"ok": true, "error": "", "state": s, "events": []}
 	if what == "news_read":
 		s["news"] = []  # 界面逐条看完以后发（契约四 2.3 top.news）
 		return {"ok": true, "error": "", "state": s, "events": []}
@@ -156,7 +159,7 @@ static func _dispatch(s: Dictionary, phase: String, what: String, a: Dictionary)
 		"wild":
 			return RunNight.wild(s, what)
 		"rack":
-			return RunNight.fight(s)
+			return RunNight.deliver_here(s, int(a.get("uid", 0))) if what == "deliver" else RunNight.fight(s)
 		"battle":
 			return RunNight.to_result(s)
 		"result":
@@ -179,6 +182,7 @@ static func start_day(s: Dictionary) -> void:
 	s["tonight"] = RunFoes.tonight(s)
 	_morning(s)
 	RunShelf.refit(s)
+	s["morning"] = RunMorning.build(s)  # 清早那一屏（14 第 9 条），看完 morning_read 才清
 	if RunRules.plank_morning(s):
 		RunAct.enter_plank(s)
 		return

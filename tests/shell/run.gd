@@ -27,6 +27,7 @@ func _initialize() -> void:
 	t_main_scene()
 	t_preview()
 	load("res://tests/shell/t_save.gd").new(self).all()
+	load("res://tests/shell/t_hand.gd").new(self).all()
 	_async.call_deferred()
 
 

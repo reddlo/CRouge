@@ -281,6 +281,45 @@ func _screen(page: Control, v: Dictionary) -> void:
 	if m.args.has("verbose"):
 		print("AP click %s %s want=%s" % [z.id, z.action, want])
 	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
+	if str((z.action as Dictionary).get("do", "")) == "fight" and m.args.has("trace-fight"):
+		await _trace_fight()
+
+
+## 点「压」以后逐帧看前 40 帧画的是什么（审查第三轮 2）：
+## 「旧场」= 战斗页还挂着上一场的日志；「空白」= 战斗页没装好；「这一场」= 装的正是这一场；「还在原页」= 动作还没算完。
+var _fights: int = 0
+
+
+func _trace_fight() -> void:
+	_fights += 1
+	var folder := shots.path_join("fight-%d" % _fights) if shots != "" else ""
+	if folder != "":
+		DirAccess.make_dir_recursive_absolute(folder)
+	var rows: Array = []
+	var count := {"旧场": 0, "空白": 0, "这一场": 0, "还在原页": 0}
+	for n: int in 40:
+		await RenderingServer.frame_post_draw
+		var kind := _frame_kind()
+		count[kind] += 1
+		rows.append({"f": n, "kind": kind, "phase": m.stage.phase})
+		if folder != "" and n < 12:
+			get_viewport().get_texture().get_image().save_png(folder.path_join("f%02d.png" % n))
+		await get_tree().process_frame
+	if folder != "":
+		var f := FileAccess.open(folder.path_join("trace.json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"count": count, "frames": rows}, " "))
+	print("AUTOPLAY_FIGHT %d 旧场=%d 空白=%d 这一场=%d 还在原页=%d" % [_fights, count["旧场"], count["空白"], count["这一场"], count["还在原页"]])
+
+
+func _frame_kind() -> String:
+	var page: Control = m.stage.page()
+	if m.stage.phase != "battle" or page == null or not page.has_method("seek_seconds"):
+		return "还在原页"
+	if not bool(page.get("ready_to_play")) or not page.visible:
+		return "空白"
+	var want: Variant = m.stage._battle.get("run", {}).get("log", null)
+	var shown: Array = page.get("replay").get("score").get("events")
+	return "这一场" if want is Array and shown == want else "旧场"
 
 
 ## 同一张画面只想一次：会摆的玩家每想一次要试打几十场，点不中按钮再试时不重想。

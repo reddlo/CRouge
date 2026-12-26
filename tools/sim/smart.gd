@@ -3,10 +3,10 @@ extends SceneTree
 ##
 ## run 模式：整局自动打完，每晚的对手换成 data/foes 里那一天的一套（按局号轮着挑），
 ##   每晚开打前把状态存成 <snaps>/d<天>_<局>.bin，最后一行一局写进 --out（JSON 行）。
-##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0] [--bot smart|random|greedy]
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0] [--bot smart|story|random|greedy]
 ## eval 模式：读 <snaps>/d<天>_*.bin，对 --foes 文件里每一套（可带 variants），让 BotSmart 当场试摆再打，
 ##   也照存档里原样的摆法打一场（惯用摆法），每套写一行 JSON 进 --out。
-##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24] [--habit-only]
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24] [--habit-only] [--wild]
 ##   --habit-only 只照存档原样打（随手玩家不重摆），adapt2 记 0。
 
 const MAX_ACTS := 700
@@ -102,7 +102,7 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 			if snaps != "":
 				var f := FileAccess.open("%s/d%d_%d.bin" % [snaps, day, seed], FileAccess.WRITE)
 				f.store_var(s, false)
-		var action := BotSmart.decide(v, s, rng) if bot == "smart" else BotBrain.decide(bot, v, rng)
+		var action := _decide(bot, v, s, rng)
 		var res := RunFlow.act(s, action)
 		if not res["ok"]:
 			res = RunFlow.act(s, BotBrain.fallback(v))
@@ -116,6 +116,25 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 	row["high"] = int(s["high"])
 	row["battle_errors"] = int(s.get("battle_errors", 0))
 	return row
+
+
+## smart：会摆的（BotSmart）。story：见事就去、少逛摊——地图上先挑「事」，没有就打小板，都没有才进摊子；
+## 进了摊子、摆架子、打仗都照会摆的来（14-playtest3 第四节「听故事的人」）。其余交给 BotBrain。
+func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if bot == "story" and str(v["phase"]) == "map":
+		var rank := {"事": 0, "小板": 1, "摊子": 2}
+		var best := -1
+		var best_r := 99
+		for o in v["body"]["options"]:
+			var r := int(rank.get(str(o["kind"]), 3))
+			if r < best_r:
+				best_r = r
+				best = int(o["i"])
+		if best >= 0:
+			return {"do": "go", "i": best}
+	if bot == "smart" or bot == "story":
+		return BotSmart.decide(v, s, rng)
+	return BotBrain.decide(bot, v, rng)
 
 
 ## 开打前的架子：几件套着东西、空着几格、各族几件。给「放肚里」「留空格」这两类打法看出现没有。
@@ -140,6 +159,7 @@ func _eval_mode(a: Dictionary) -> int:
 	var day := int(a["day"])
 	var max_n := int(a.get("max", 24))
 	var habit_only := a.has("habit-only")
+	var night := not a.has("wild")      # 白天小场（野物）不算夜里：第八天不上钉
 	var rows: Variant = _load_json(str(a["foes"]))
 	var states := _states(str(a["snaps"]), day, max_n)
 	var out := FileAccess.open(str(a["out"]), FileAccess.WRITE)
@@ -147,7 +167,7 @@ func _eval_mode(a: Dictionary) -> int:
 		var variants: Array = r.get("variants", [r["items"]])
 		var res: Array = []
 		for items in variants:
-			res.append(_eval_one(_foe_of(r, items), states, habit_only))
+			res.append(_eval_one(_foe_of(r, items), states, habit_only, night))
 		out.store_line(JSON.stringify({"id": r["id"], "n": states.size(), "res": res}))
 		out.flush()
 	return 0
@@ -167,21 +187,21 @@ func _states(dir: String, day: int, max_n: int) -> Array:
 
 
 ## 一套对一组存档：重摆后赢几场、照原样赢几场（都是玩家的胜负，平算半场，乘 2 存整数）。
-func _eval_one(foe: Dictionary, states: Array, habit_only := false) -> Dictionary:
+func _eval_one(foe: Dictionary, states: Array, habit_only := false, night := true) -> Dictionary:
 	var adapt := 0
 	var habit := 0
 	for s0 in states:
 		var s: Dictionary = s0.duplicate(true)
 		s["tonight"] = foe
-		habit += _points(BotSmart.score(s, foe, true))
+		habit += _points(BotSmart.score(s, foe, night))
 		if habit_only:
 			continue
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 4242
-		var best := BotSmart.score(s, foe, true)
+		var best := BotSmart.score(s, foe, night)
 		for order in BotSmart.candidates(s, rng):
 			for start in [0, 1]:
-				best = maxi(best, BotSmart.try_order(s, order, start, foe, true))
+				best = maxi(best, BotSmart.try_order(s, order, start, foe, night))
 		adapt += _points(best)
 	return {"adapt2": adapt, "habit2": habit}
 

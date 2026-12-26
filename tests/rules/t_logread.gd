@@ -32,6 +32,7 @@ static func run() -> bool:
 	ok = _retire_water() and ok
 	ok = _what_if() and ok
 	ok = _turn_main() and ok
+	ok = _same_tick_order() and ok
 	var turns := LR.turning_points(r["log"], 3)
 	if turns.size() != 3:
 		print("  转折点不够三个：%s" % [turns])
@@ -91,3 +92,18 @@ static func _what_if() -> bool:
 	print("  拿掉压舱石：%s（%+.1f 秒，翻了 %s）；拿掉空壳：%s" % [big["words"], big["dsec"], big["flip"], "不提" if none["words"] == "" else none["words"]])
 	return ok
 
+
+
+## 同一拍里的几个转折，按日志先后排（试玩三第 19 条）：先发生的小转折排在后发生的大转折前面。
+static func _same_tick_order() -> bool:
+	var log := [
+		{"i": 0, "t": 0, "k": "开场", "s": "0:1", "c": -1, "o": "gundan", "n": 1, "x": {"cells": 1}},
+		{"i": 1, "t": 50, "k": "落", "s": "0:1", "c": -1, "o": "0/1/方", "n": 10, "d": 10},
+		{"i": 2, "t": 50, "k": "落", "s": "1:1", "c": -1, "o": "1/1/方", "n": 100, "d": -90},
+		{"i": 3, "t": 50, "k": "落", "s": "0:2", "c": -1, "o": "0/1/方", "n": 40, "d": -50},
+	]
+	var got: Array = LR.turning_points(log, 3).map(func(tp): return int(tp["i"]))
+	if got != [1, 2, 3]:
+		print("  同一拍的转折没按日志先后排：%s" % [got])
+		return false
+	return true

@@ -136,6 +136,19 @@ def _hard_gap(s, where, rep):
             rep.errs.append(f"{where}: 两个数的差不许写死「{m.group(0)}」，写 {{dianzi_gap}}：{text}")
 
 
+PROMISE = re.compile(r"明早报|明早还|明天接着|今晚就|只管今晚|明早算|明早它没了|改天")
+
+
+def _promises(s, where, rep):
+    """回话里许了下文（明早报、今晚就……），这一项要有 later 把下文说出来（14-playtest3 第 15 条）。"""
+    for i, c in enumerate(s.get("choices", [])):
+        r = c.get("reply") or {}
+        text = (r.get("text") or "") + (r.get("aside") or "")
+        m = PROMISE.search(text)
+        if m and not any(e.get("say") for e in c.get("later", [])):
+            rep.errs.append(f"{where}.choices[{i}]: 许了「{m.group(0)}」没有下文，later 里补一句：{text}")
+
+
 def check_facts(s, where, rep, root):
     if s.get("kind") == "ending":
         return
@@ -145,3 +158,4 @@ def check_facts(s, where, rep, root):
     _choose_in_text(s, where, rep)
     _tags_dents(s, where, rep, root)
     _hard_gap(s, where, rep)
+    _promises(s, where, rep)

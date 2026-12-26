@@ -67,6 +67,8 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		var hist: Array = s["history"]
 		if hist.is_empty() or (int(hist[-1]["winner"]) == 0) != (str(w["last_night"]) == "win"):
 			return ""
+	if w.has("open") and not RunRules.unlocked(s, str(w["open"])):
+		return ""  # 没开的东西居民不提（14 第三节）
 	if w.has("sky") and not sky_ok(s, str(w["sky"])):
 		return ""
 	if w.has("day"):

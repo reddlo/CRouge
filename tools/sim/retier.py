@@ -1,6 +1,10 @@
 """按会摆的玩家（BotSmart）给预制住户定强弱：物品和顺序不动，只重分档次（pts_pct），挑最接近目标的那一版。
 
   py -3 -X utf8 tools/sim/retier.py --days 3,4,5,6      先要有 tools/sim/out/snaps（smart.py run 存的）
+  py -3 -X utf8 tools/sim/retier.py --scale 3=1.25,4=1.2   不量，整晚份额乘一个数，再用 smart.py run 看整局
+
+逐套量的是「这一架对这一套」打一场；整局里会摆的玩家输得少得多（第 3 晚逐套 31%、整局 13%），
+所以目标最后按整局定：先 --target 粗分，再 --scale 往整局目标推。
 
 每晚的目标是「BotSmart 当场重摆以后，住户赢的比例」。同一晚里按现在的强弱排，前三分之一当弱、中间当中、
 后三分之一当强，目标各是 TARGET−0.10、TARGET、TARGET+0.12。份额试 PCTS 里的几档，档次按原来的轻重比例重分。
@@ -19,18 +23,31 @@ from smart import eval_day, foe_rates
 
 TARGET = {1: 0.10, 2: 0.12, 3: 0.20, 4: 0.25, 5: 0.30, 6: 0.30, 7: 0.35, 8: 0.38}
 OFFSET = {"弱": -0.10, "中": 0.0, "强": 0.12}
-PCTS = (55, 65, 75, 85, 95, 105, 115, 130)
+PCTS = (35, 45, 55, 65, 75, 85, 95, 105, 115, 130, 145, 160)
 STEP = (100, 180, 324, 583)
 
 
-def retier(items, pts, catalog):
-    """档次全从薄开始，按原来的轻重依次升，升到份额用完。"""
+def star_lock(items, keys, catalog):
+    """招和话按花招件那一档的真效果写（★档换打法）：花招件只许在★线同一侧升降，招就不用重写。"""
+    lock = {}
+    for k, u in enumerate(items):
+        star = catalog.items[u["id"]].get("star") or {}
+        if u["id"] in keys and star.get("abil"):
+            line = int(star.get("tier", 3))
+            lock[k] = (line, 3) if u["tier"] >= line else (0, line - 1)
+    return lock
+
+
+def retier(items, pts, catalog, lock=None):
+    """档次全从薄开始，按原来的轻重依次升，升到份额用完。lock：{第几件: (最低档, 最高档)}。"""
+    lock = lock or {}
     orig = [u["tier"] for u in items]
     cells = [catalog.items[u["id"]]["cells"] for u in items]
-    tiers = [0] * len(items)
-    used = sum(c * STEP[0] for c in cells)
+    tiers = [lock.get(k, (0, 3))[0] for k in range(len(items))]
+    used = sum(c * STEP[t] for c, t in zip(cells, tiers))
     while True:
-        opts = [k for k, t in enumerate(tiers) if t < 3 and used + cells[k] * (STEP[t + 1] - STEP[t]) <= pts]
+        opts = [k for k, t in enumerate(tiers) if t < lock.get(k, (0, 3))[1]
+                and used + cells[k] * (STEP[t + 1] - STEP[t]) <= pts]
         if not opts:
             return [{"id": u["id"], "tier": t} for u, t in zip(items, tiers)]
         k = max(opts, key=lambda j: (orig[j] - tiers[j], orig[j], -j))
@@ -51,7 +68,8 @@ def do_day(day, max_n, rules, catalog, log=print):
     base = L.tier_points(day, rules)
     trial = []
     for r in rows:
-        variants = [retier(r["items"], base * p // 100, catalog) for p in PCTS]
+        lock = star_lock(r["items"], r.get("key", []), catalog)
+        variants = [retier(r["items"], base * p // 100, catalog, lock) for p in PCTS]
         trial.append({**r, "variants": [v for v in variants]})
     tmp = OUT / f"retier_in_d{day}.json"
     tmp.write_text(json.dumps(trial, ensure_ascii=False), encoding="utf-8")
@@ -77,12 +95,34 @@ def do_day(day, max_n, rules, catalog, log=print):
     write_day(day, rows)
 
 
+def scale_day(day, factor, rules, catalog, log=print):
+    """不量，整晚每套的份额乘同一个数（各套强弱的先后不变），档次照新份额重分。用整局结果往回推的时候用。"""
+    path = FOES_DIR / f"d{day}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    base = L.tier_points(day, rules)
+    for r in rows:
+        r["pts_pct"] = max(1, round(r["pts_pct"] * factor))
+        r["items"] = retier(r["items"], base * r["pts_pct"] // 100, catalog, star_lock(r["items"], r.get("key", []), catalog))
+    log(f"  第{day}晚 份额 ×{factor}：" + " ".join(str(r["pts_pct"]) for r in rows))
+    write_day(day, rows)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", default="3,4,5,6")
     parser.add_argument("--max", type=int, default=24)
+    parser.add_argument("--scale", default="", help="不量，整晚份额乘一个数：3=1.25,4=1.2")
+    parser.add_argument("--target", default="", help="改某几晚的目标：3=0.33,4=0.37（整局里输得比逐套量的少，要往上补）")
     args = parser.parse_args()
+    for kv in filter(None, args.target.split(",")):
+        d, v = kv.split("=")
+        TARGET[int(d)] = float(v)
     rules, catalog = ctx()
+    if args.scale:
+        for kv in args.scale.split(","):
+            d, v = kv.split("=")
+            scale_day(int(d), float(v), rules, catalog)
+        return 0
     for day in [int(x) for x in args.days.split(",")]:
         do_day(day, args.max, rules, catalog)
     return 0

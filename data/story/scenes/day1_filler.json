@@ -91,7 +91,16 @@
         "who": "浅浅",
         "text": "只管今晚啊。明早它没了，可不是我要回去的。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "浅浅",
+            "text": "昨天那件，你看，没了。不是我要回去的。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

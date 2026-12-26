@@ -153,6 +153,8 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			s["now"]["then"]["to"] = str(nxt.get("to", ""))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
+		"rack":
+			RunNight.back_to_rack(s)
 		"wild":
 			var o := RunMap._wild(s)
 			o["i"] = 0
@@ -238,7 +240,7 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"merge":
 			# 合出来的留在架上那一格：两件里有一件在架上，就以它为准（13 第 3 条）
 			if not RunRules.unlocked(s, "merge"):
-				return "合档明天才开"  # 13 第 14 条
+				return RunRules.lock_text(s, "merge")  # 13 第 14 条；14 第三节写第几天开
 			var ma := int(a.get("a", 0))
 			var mb := int(a.get("b", 0))
 			if RunShelf.find(s, ma)["where"] == "bag" and RunShelf.find(s, mb)["where"] == "shelf":

@@ -65,7 +65,16 @@
         "who": "垫子",
         "text": "撤了，差的就不是这个数。是几，明早报。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "昨晚{report}。撤下的那件，不在数里。"
+          }
+        }
+      ]
     },
     {
       "text": "让它数一数你",

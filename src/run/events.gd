@@ -77,11 +77,11 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 			if RunPeople.available(state, str(who)):
 				cs.append({"text": "从{x}那儿拿下来，交给%s" % who, "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
 		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你捎着的%s，谁都可以收。" % q.get("name", ""),
-			"lines": q.get("carry", []).slice(0, 1), "choices": cs + [keep]}
+			"lines": [], "choices": cs + [keep]}
 	var to := str(recipient(state, q, "")["to"])
 	return {"id": "deliver", "title": "送到", "cast": [to],
 		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
-		"lines": q.get("carry", []).slice(0, 1) if not q.get("carry", []).is_empty() else [{"who": to, "text": "放下吧。"}],
+		"lines": [],  # 路上说的 carry 不拿来开场：人站在收件人门口，先开口的该是收件人（剧情线第三轮）
 		"choices": [
 			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
 
