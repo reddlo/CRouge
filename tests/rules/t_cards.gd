@@ -12,7 +12,7 @@ const IO := preload("res://src/rules/data_io.gd")
 const MODS := [{}, {"flat": 3, "pct": 15}, {"belly": 130, "plank": 120}, {"flat": 7, "belly": 108}]
 ## 剧情线词表还没推到这条分支时，先认 glossary 的键加上已经约好要补的这几个
 const PENDING_TERMS := ["按近一段算", "接雨", "捞", "借座", "按住", "吹", "放债", "抖", "催", "递", "捎"]
-const BAD := ["若若", "{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
+const BAD := ["若若", "外邻", "里邻", "全部杯", "%", "次一回", "{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
 
 
 static func run() -> bool:
@@ -82,8 +82,11 @@ static func _check(side: Dictionary, re: RegEx, inner: bool) -> String:
 	if cards.is_empty() or cards[0].has("error"):
 		return "拼不出卡片 %s" % [cards]
 	var want := -1
+	var on := ""
 	for l in cards[0]["lines"]:
-		if inner != str(l["on"]).begins_with(PhraseT.INNER_ON):
+		if str(l["on"]) != "":                         # on 空着的是上一行拆下来的后半
+			on = str(l["on"])
+		if inner != on.begins_with(PhraseT.INNER_ON):
 			continue
 		var m := re.search(str(l["do"]))
 		if m != null:
@@ -161,7 +164,7 @@ static func copy_cases(cat: RefCounted, re: RegEx) -> Array:
 				"planks": [{"id": "baofupi", "seg": 1, "empty_belly_pct": 20,
 					"def": {"id": "baofupi", "name": "包袱皮", "cells": 1, "secs": 6, "rain": "none", "tags": "", "abil": []}}]}
 			var cards := Live.side_cards(side)
-			var m := re.search(str(cards[1]["lines"][0]["do"]))
+			var m := re.search(" ".join(cards[1]["lines"].map(func(l): return str(l["do"]))))
 			if m == null:
 				bad.append("%s 档%d：卡上没写照做落多少 %s" % [c.name, tier, cards[1]["lines"]])
 				continue
