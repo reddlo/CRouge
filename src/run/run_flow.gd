@@ -253,6 +253,9 @@ static func end_step(s: Dictionary) -> void:
 		s["step"] = int(s["step"]) + 1
 		s["notes"].append("这一步去不成，算走过了")
 	if int(s["step"]) > int(RunEconomy.e("steps")):
+		if RunPeddler.due(s):
+			RunPeddler.enter(s)  # 这天一次摊都没进：傍晚前货郎路过，买完（或走开）再到傍晚前
+			return
 		RunNight.enter_rack(s)
 	else:
 		enter_map(s)

@@ -47,6 +47,7 @@ static func go(s: Dictionary, i: int) -> String:
 
 static func _enter_shop(s: Dictionary, keeper: String) -> void:
 	s["phase"] = "shop"
+	s["shop_day"] = int(s["day"])  # 这天进过摊（傍晚前不来货郎，14 第四节）
 	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": []}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
@@ -74,6 +75,8 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			RunFlow.end_step(s)
 			return ""
 		"reroll":
+			if bool(s["now"].get("peddler", false)):
+				return "货郎的货就这三件，不能重看"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
