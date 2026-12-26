@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## day3 前那批（统筹 12-27 第二封）界面这半。每条一个函数，号对号。
 
 func run() -> void:
-	for name: String in ["d2","d5","d7","d8","d10","d11","d12"]:
+	for name: String in ["d2","d5","d7","d8","d8b","d10","d11","d12"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -95,3 +95,22 @@ func d12() -> void:
 	var keys: Array[String] = Notes.keys({"id":"x","terms":[],"belly":{"kind":"托付","name":"一包长钉"}})
 	check(keys.has("委托"),"装着委托的卡没带委托的解释 %s" % [keys])
 	Notes.reset()
+
+## 8 续：路口给的难度，进了路边战斗页也写（骨架那页 body 里没有 weight，界面按名字从路口带过来）。
+func d8b() -> void:
+	var w: Dictionary = Samples.data("wild")
+	var name: String = str(w.body.options[0].name)
+	var m: Dictionary = Samples.data("map")
+	m.body.options[0]["kind"] = "小板"
+	m.body.options[0]["name"] = name
+	m.body.options[0]["weight"] = "困难"
+	var page := await open(m)
+	page.free()
+	for o: Dictionary in w.body.options:
+		o.erase("weight")
+	page = await open(w)
+	var text := ""
+	for e: Dictionary in page.audit:
+		text += str(e.text)
+	check(text.contains("难度：困难"),"路边战斗页没把路口的难度带过来")
+	page.free()
