@@ -120,7 +120,16 @@
         "who": "挨个儿",
         "text": "今天排不上，明天排在昨天后头。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "挨个儿",
+            "text": "昨天你没排上。今天你排在昨天后头，正好。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

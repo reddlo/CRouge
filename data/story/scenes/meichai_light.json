@@ -108,7 +108,16 @@
         "who": "没拆",
         "text": "轻便的人走路不响。你也不响。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "没拆",
+            "text": "昨天说你走路不响，我想了一夜，是夸你吧。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

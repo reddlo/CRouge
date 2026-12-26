@@ -84,7 +84,16 @@
         "text": "",
         "aside": "过堂替你说了一句：‘路过。’"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "昨天那句‘路过’，我替你说的。拐弯那儿响了一下，没事。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {

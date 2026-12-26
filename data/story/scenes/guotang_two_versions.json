@@ -74,7 +74,16 @@
         "text": "",
         "aside": "托付从低的那头滑出来，落回你架上。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "那件滑回你架上，有人说：‘捎不过去的。’不是我说的。"
+          }
+        }
+      ]
     },
     {
       "text": "让它再去问一遍",
@@ -88,7 +97,16 @@
         "who": "过堂",
         "text": "问了。‘别老问。’原话。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "过堂",
+            "text": "又去问了。‘问三遍了。’原话。"
+          }
+        }
+      ]
     }
   ],
   "seen_again": {
