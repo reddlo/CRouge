@@ -180,16 +180,68 @@ def scan_json(p, out):
     walk_json(data, rel, "", out, keys)
 
 
+# 当键用的字符串（编号、日志键、比较、查表），不给玩家看，不报（统筹 12-27）
+KEY_FIELD = re.compile(r'"(k|kind|main|belly|slot|type|group|fam|fam2|tag|shape|id|key)"\s*:\s*$')
+KEY_CALL = re.compile(r'(\.(has|get|erase|find|begins_with|ends_with|contains)|\b(check_item|_term|compile|match_item))\(\s*([^()"]*,\s*)?$')
+KEY_CONST = re.compile(r'const\s+\w*(KIND|KEY|FAM)\w*\s*:?=\s*\[?[^=]*$')
+KEY_LINE = re.compile(r'errs\.append|errors\.append|bad\.append')
+CMP_BEFORE = re.compile(r'(==|!=|\bin)\s*$')
+CMP_AFTER = re.compile(r'^\s*(==|!=)')
+MATCH_BRANCH = re.compile(r'^\s*("[^"]*"\s*,\s*)*"[^"]*"\s*:\s*$')      # match 里一行几个分支
+IN_LIST = re.compile(r'\bin\s*\[[^\]]*$')                                  # key in ["…", "…"]
+SUBSCRIPT = re.compile(r'\w\[[^\]]*$')                                     # d["…" if x else "…"]
+REPLACE_FROM = re.compile(r'\.replace\(\s*$')                               # .replace("要找的", "换成的")
+CODE_IDENT = re.compile(r'[a-z_]+\.[a-z_]+\.[a-z_]+')                        # 给开发看的报错里带字段路径
+# 只给开发看的文件：战斗日志自检，报错不会到玩家眼前
+DEV_FILES = {"src/view/battle/battle_score.gd"}
+LIST_FIND = re.compile(r'^[^\]]*\]\s*\.(find|has)\(')                     # ["…", "…"].find(key)
+# 实在认不出来、确认是键的个别地方：(文件, 字面)
+KEY_ALLOW = {("src/run/scenes_data.gd", "托付")}
+
+
+def is_key_literal(code, m, rel=""):
+    text = m.group(1)
+    before, after = code[:m.start()], code[m.end():]
+    if (rel, text) in KEY_ALLOW:
+        return True
+    if len(text) == 1:                                   # 单字的族、标签、形状编号
+        return True
+    if MATCH_BRANCH.match(code.rstrip("\n")) or IN_LIST.search(before) or LIST_FIND.match(after):
+        return True
+    if SUBSCRIPT.search(before) or REPLACE_FROM.search(before) or CODE_IDENT.search(text):
+        return True
+    a = after.lstrip()
+    if a.startswith(":") and not a.startswith(":="):     # 字典键、match 分支
+        return True
+    if CMP_BEFORE.search(before) or CMP_AFTER.match(after):
+        return True
+    if KEY_FIELD.search(before) or KEY_CALL.search(before) or KEY_CONST.search(before):
+        return True
+    return False
+
+
+def scan_gd_line(line, rel=""):
+    """一行 gd 里给玩家看的旧词：[(词, 换成什么, 原字符串)]。"""
+    if GD_SKIP_LINE.search(line) or KEY_LINE.search(line):
+        return []
+    code = line.split("  #")[0]
+    out = []
+    for m in GD_STR.finditer(code):
+        if is_key_literal(code, m, rel):
+            continue
+        for word, say in hits(m.group(1)):
+            out.append((word, say, m.group(1)))
+    return out
+
+
 def scan_gd(p, out):
     rel = os.path.relpath(p, ROOT).replace("\\", "/")
+    if rel in DEV_FILES:
+        return
     with open(p, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
-            if GD_SKIP_LINE.search(line):
-                continue
-            code = line.split("  #")[0]
-            for m in GD_STR.finditer(code):
-                for word, say in hits(m.group(1)):
-                    out.append((f"{rel}:{n}", word, say, m.group(1)))
+            for word, say, text in scan_gd_line(line, rel):
+                out.append((f"{rel}:{n}", word, say, text))
 
 
 # 开发用的命令行（文字版、自动玩家）不给玩家看，不扫

@@ -400,7 +400,7 @@ def t11_check_py_checks_again():
 @test
 def tr_terms_gas_and_room():
     terms = load("data", "story", "terms.json")["terms"]
-    assert len(terms) <= 30, len(terms)
+    assert len(terms) <= 32, len(terms)  # 统筹 12-27 加了水位、一堆，上限随 check_more 改成 32
     assert "5%" in terms["气泡"]["text"], terms["气泡"]["text"]
     assert terms["大容量"]["text"] == "放在里面的小物品效果更强，最多 150%。", terms["大容量"]["text"]
 
@@ -632,6 +632,48 @@ def own_roles():
     assert set(d) == set(RESIDENT_NAMES), set(RESIDENT_NAMES) ^ set(d)
     for k, v in d.items():
         assert 2 <= len(v["role"]) <= 3, (k, v)
+
+
+
+# ---------- plain.py 跳过当键用的字符串（统筹 12-27） ----------
+
+@test
+def plain_skips_keys_not_display():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import plain
+    keys = [
+        '\treturn {"kind": "托付", "name": nm}',
+        '\tvar ev := {"k": "收托付", "uid": 1}',
+        '\tif str(ev.get("k", "")) == "没留痕":',
+        '\t\t"摊子":',
+        '\t"烂摊子":"lantanzi",',
+        '\tconst KIND_SHOP := "摊子"',
+        '\tconst FAMS := ["滚", "摞", "捎"]',
+        '\tif Cat.check_item(def, "板材") != "":',
+        '\t\t\t_term("毛病")',
+        '\t"main": "板材", "fam": ""}',
+        '\t\terrs.append("%s：写了「托付＋编号」" % where)',
+        '\tif body.options[i].kind == "摊子":',
+        '\tif d.has("托付"):',
+        '\t\t"近段","中段","梢段","段","臂":',
+        '\t\t\tvar active: bool = i == ["近段","中段","梢段"].find(key)',
+        '\t\t\tarrow(key in ["外侧","按再远一段算"])',
+        '\tvar unlock: String = str(op.unlock).replace("（托付 32）","")',
+        '\t\tscoop_at["我" if mine else "对面"] = at',
+        '\treturn "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum',
+    ]
+    shows = [
+        '\tlabel.text = "交出托付"',
+        '\twords(Rect2(25,108,129,72),"摊子",43,INK,true)',
+        '\tvar fallback := str(dent.get("name","凹痕")) if dent is Dictionary else "凹痕"',
+        '\tbtn("卸毛病", _on_flaw)',
+        '\t"己方高着":"板歪向对面时", "己方低着":"板歪向我时",',
+        '\t\t\tlast = ["","近段","中段","梢段"][analysis.game.planks[ref].seg]',
+    ]
+    for ln in keys:
+        assert not plain.scan_gd_line(ln), f"当键用的也报了：{ln}"
+    for ln in shows:
+        assert plain.scan_gd_line(ln), f"真要显示的漏了：{ln}"
 
 
 def main():
