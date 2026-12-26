@@ -1,0 +1,201 @@
+extends SceneTree
+## 直接调用控件的输入分支，不往系统或 Input 单例注入事件。
+const Screen := preload("res://src/view/screens/screen.gd")
+const Samples := preload("res://tests/view/screens/samples.gd")
+var screen: Screen
+var actions: Array[Dictionary] = []
+var mouse: bool
+var failed: int
+var cases: int
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	for using_mouse: bool in [true,false]:
+		mouse = using_mouse
+		await journey()
+		await organize()
+		await services()
+		await menus()
+		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
+	await drags()
+	await shortcuts()
+	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
+	quit(1 if failed else 0)
+
+func frame() -> void:
+	await process_frame
+	await process_frame
+
+func check(ok: bool, why: String) -> void:
+	if not ok:
+		printerr("FAIL ",why)
+		failed += 1
+
+func load_sample(n: String) -> Dictionary:
+	var data: Dictionary = Samples.data(n)
+	var copy: Dictionary = data.duplicate(true)
+	screen = load("res://src/view/screens/"+str(data.phase)+".tscn").instantiate()
+	root.add_child(screen)
+	actions.clear()
+	screen.acted.connect(collect)
+	screen.motion = 0
+	screen.show_view(data)
+	await frame()
+	return copy
+
+func collect(action: Dictionary) -> void:
+	actions.append(action)
+
+func focus(id: String) -> bool:
+	if screen.zone(id).is_empty():
+		check(false,"%s 缺少 %s" % [screen.scene_file_path,id])
+		return false
+	if mouse:
+		screen.point_at(screen.zone(id).rect.get_center())
+	else:
+		for i: int in screen.zones.size()+1:
+			if screen.focus_id == id:
+				break
+			screen.key(KEY_E)
+	check(screen.focus_id == id,"焦点 %s → %s" % [id,screen.focus_id])
+	return screen.focus_id == id
+
+func press(id: String) -> void:
+	if not focus(id):
+		return
+	if mouse:
+		screen.click(true)
+		screen.click(false)
+	else:
+		screen.key(KEY_SPACE)
+	await frame()
+
+func finish(n: String, original: Dictionary, expected: Dictionary) -> void:
+	cases += 1
+	var actual: Array = [expected] if not expected.is_empty() else []
+	check(actions == actual,"%s 期望 %s 实际 %s" % [n,actual,actions])
+	check(original == screen.view,"%s 界面改写了数据" % n)
+	screen.free()
+
+func route(n: String, ids: Array, expected: Dictionary) -> void:
+	var original: Dictionary = await load_sample(n)
+	for id: String in ids:
+		await press(id)
+	finish(n,original,expected)
+
+func journey() -> void:
+	await route("title",["new"],{"do":"new"})
+	await route("title-save",["continue"],{"do":"continue"})
+	await route("title",["continue"],{})
+	await route("handle-open",["handle1","start"],{"do":"choose","i":1})
+	await route("handle-open",["higher"],{"do":"pick","i":1})
+	await route("handle",["higher"],{})
+	await route("handle",["handle5"],{})
+	await route("map",["tonight","back","path1"],{"do":"go","i":1})
+	await route("shop",["good0","bag1"],{"do":"buy","i":0})
+	await route("shop",["reroll"],{"do":"reroll"})
+	await route("shop-dao",["good2"],{})
+	await route("shop-long",["leave"],{"do":"leave"})
+	await route("event",["more","more","more","answer0"],{"do":"choose","i":0})
+	await route("event-long",["all","answer0"],{})
+	await route("event-reply",["next"],{"do":"next"})
+	await route("pick",["pick1"],{"do":"pick","i":1})
+	await route("pick",["skip"],{"do":"leave"})
+	await route("plank",["plank2"],{"do":"pick","i":2})
+	await route("wild",["fight"],{"do":"fight"})
+	await route("wild-three",["wild1"],{"do":"pick","i":1})
+	await route("wild-full",["leave"],{"do":"leave"})
+	await route("rack-past",["fight"],{"do":"fight"})
+	await route("night-long",["next"],{"do":"next"})
+	await route("end",["swallow1"],{"do":"pick","i":1})
+	await route("end-high",["next"],{"do":"next"})
+	await route("end-choose",["ending1"],{"do":"choose","i":1})
+	await route("end-swallowed",["next"],{"do":"title"})
+
+func organize() -> void:
+	await route("guide",["skip_guide"],{"do":"skip_guide"})
+	await route("guide",["own5","cell2"],{"do":"move","uid":5,"cell":2})
+	await route("organize",["own1","cell7"],{"do":"move","uid":1,"cell":7})
+	await route("organize",["own4","cell6"],{"do":"move","uid":4,"cell":6})
+	await route("organize",["own3","cell7","put_back"],{})
+	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
+	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
+	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
+	await route("merge",["own21","own22","merge"],{"do":"merge","a":21,"b":22,"dents":[]})
+	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
+	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
+	await route("nest",["own1","own3","exchange"],{"do":"move","uid":1,"cell":3})
+
+func services() -> void:
+	await route("swap",["service","swap","bottom","install","accept"],
+		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
+	await route("shop-dao",["service","unflaw"],{})
+	await route("shop-dao",["service","swap"],{})
+	await route("loose",["service","part2","accept"],
+		{"do":"swap_part","uid":11,"slot":"lining","part":"chen_ruan"})
+	await route("unflaw",["service","unflaw","accept"],{"do":"unflaw","uid":11,"who":"qian"})
+
+func menus() -> void:
+	await route("pause",["resume"],{"do":"resume"})
+	await route("seen",["tab1","tab2","back"],{"do":"back"})
+	await route("settings",["large1"],{"do":"setting","key":"large","value":true})
+	await route("settings",["window2"],{"do":"setting","key":"window","value":2})
+	await route("settings",["tutorial"],{"do":"tutorial"})
+	for completed: bool in [false,true]:
+		var original: Dictionary = await load_sample("settings")
+		focus("clear")
+		if mouse:
+			screen.click(true)
+		else:
+			screen.key(KEY_SPACE)
+		screen._process(2.97)
+		check(actions.is_empty(),"三秒前触发清档")
+		if completed:
+			screen._process(0.04)
+		elif mouse:
+			screen.click(false)
+		else:
+			screen.key(KEY_ESCAPE)
+		screen._process(0.2)
+		finish("settings",original,{"do":"clear_save"} if completed else {})
+
+func drag(n: String, start: String, dest: String, expected: Dictionary, before: Array = []) -> void:
+	var original: Dictionary = await load_sample(n)
+	for id: String in before:
+		await press(id)
+	focus(start)
+	screen.click(true)
+	screen.point_at(screen.pointer+Vector2(0,-17))
+	await frame()
+	focus(dest)
+	screen.click(false)
+	await frame()
+	if n == "swap":
+		await press("accept")
+	finish(n,original,expected)
+
+func drags() -> void:
+	mouse = true
+	await drag("organize","own1","cell7",{"do":"move","uid":1,"cell":7})
+	await drag("shop","own1","sell",{"do":"sell","uid":1})
+	await drag("shop","good4","cell5",{"do":"buy","i":4})
+	await drag("swap","mouth","install",{"do":"swap_part","uid":12,"slot":"mouth","from":11},["service","swap"])
+
+func shortcuts() -> void:
+	mouse = false
+	for data: Array in [["map",KEY_3,{"do":"go","i":2}],["shop",KEY_R,{"do":"reroll"}],
+			["rack",KEY_ENTER,{"do":"fight"}],["pause",KEY_ESCAPE,{"do":"resume"}],
+			["map",KEY_ESCAPE,{"do":"pause"}],["shop",KEY_ENTER,{"do":"buy","i":0}]]:
+		var original: Dictionary = await load_sample(data[0])
+		screen.key(data[1])
+		finish(data[0],original,data[2])
+	var m: Dictionary = await load_sample("tonight")
+	screen.key(KEY_TAB)
+	await frame()
+	check(not screen.zone("foe0").is_empty(),"Tab 没展开对手")
+	screen.key(KEY_ESCAPE)
+	await frame()
+	check(screen.overlay.is_empty(),"Esc 没收起")
+	finish("tonight",m,{})

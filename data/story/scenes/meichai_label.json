@@ -1,0 +1,96 @@
+{
+  "id": "meichai_label",
+  "title": "糊了的签",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "没拆"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "没拆的签上糊了一团，收件人那栏看不清。它把签转过来，又转回去。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "没拆",
+      "text": "签糊了不要紧。我想问问板缝，有没有掉下去过一位收件人。"
+    },
+    {
+      "who": "没拆",
+      "text": "沾光说是它蹭的，掂掂说来的时候就糊。两种说法，都挺好。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把签捎给漏网问问",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "huleqian",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "没拆"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "问它见没见过一位，等东西等了很久的。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿件东西蹭一蹭签",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.签更糊"
+        }
+      ],
+      "reply": {
+        "who": "没拆",
+        "text": "又糊了一点。这样更像是急着送的。"
+      },
+      "later": []
+    },
+    {
+      "text": "念签上剩下的字",
+      "need": [],
+      "now": [
+        {
+          "flag": "没拆.剩一个收字"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "剩一个收字。没拆把签转了回去。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

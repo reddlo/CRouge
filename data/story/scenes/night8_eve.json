@@ -1,0 +1,91 @@
+{
+  "id": "night8_eve",
+  "title": "今晚照旧",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "最低处",
+  "cast": [
+    "垫子",
+    "封口"
+  ],
+  "when": {
+    "day": [
+      8,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 10,
+  "stage": "那块板还是那个角度。顶板的是一截桩，垫子趴在桩旁边，背朝着封口家。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "封口",
+      "text": "今晚照旧。"
+    },
+    {
+      "who": "垫子",
+      "text": "今天不顶，在旁边数。{dianzi_n}场。歇过零场。"
+    },
+    {
+      "who": "垫子",
+      "text": "钉子崩一根，我报一根。崩不完，我不报。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "挂好架子，上板",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "街两边的人家都没挂架子，都在看。"
+      },
+      "later": []
+    },
+    {
+      "text": "先去桩跟前站一站",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.站过桩"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "桩边一道水印，是新的。桩上一圈白，磨的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把垫子叫到板底下",
+      "need": [
+        {
+          "flag": "垫子.歇过"
+        }
+      ],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "今天不归我。……没数。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nailed_flat"
+  ],
+  "note": "第八晚压之前必出。钉子崩时谁动见 06 第 3.6 节，归战斗演出。"
+}

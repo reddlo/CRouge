@@ -1,0 +1,108 @@
+{
+  "id": "guotang_douhao",
+  "title": "都好",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "过堂高的那头卡着一句话，翻来覆去地磨，磨得很光。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "这句捎给隔代。‘都好。’原话就是这个。"
+    },
+    {
+      "who": "过堂",
+      "text": "谁的原话你别问。它天天在门口等，我都不敢从它家门口过。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给隔代",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "douhao",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "过堂"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘都好。’一个字别改。"
+      },
+      "later": []
+    },
+    {
+      "text": "把这句扔下板缝",
+      "need": [],
+      "now": [
+        {
+          "flag": "过堂.都好掉了"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "掉下去了。那我明天带什么？"
+      },
+      "later": [
+        {
+          "after": "meet:隔代",
+          "until": "once",
+          "say": {
+            "who": "隔代",
+            "text": "今天过堂没来。可见是忙，忙就是好。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "问它这话谁说的",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "‘我’说的。……原话里有个‘我’。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

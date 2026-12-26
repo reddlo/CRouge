@@ -1,0 +1,95 @@
+{
+  "id": "shai_seat_cloth",
+  "title": "替我占着",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "晒两天从杆头解下一块布，叠得方方正正。那块布是全晒场最湿的一样东西，也就潮了一角。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "替我占着。给撑着，让她先垫着。我过两天就下去。"
+    },
+    {
+      "who": "晒两天",
+      "text": "我们那边占座都用布。用石头的是外人。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "接下那块布",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "zhanzuo",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "叠着送，别抖开。抖开了，就看得出是旧的。"
+      },
+      "later": []
+    },
+    {
+      "text": "把布铺在晒场上",
+      "need": [],
+      "now": [
+        {
+          "place": {
+            "where": "晒场",
+            "d": -1
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "铺这儿？这儿占什么，这儿又不是我们那边。……铺着吧。"
+      },
+      "later": []
+    },
+    {
+      "text": "把布系回杆头",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "晒两天",
+        "text": "也是。临时的，不占也行。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "晒两天又在杆头解那块布，解了一半，又系上了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "撑着收下后垫在坐处（quests/zhanzuo.json）。"
+}

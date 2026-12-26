@@ -1,0 +1,275 @@
+{
+ "phase": "event",
+ "top": {
+  "day": 2,
+  "step": 3,
+  "steps": 3,
+  "money": 2,
+  "high": 1,
+  "high_max": 3,
+  "sky": 0.5,
+  "tonight": {
+   "name": "撑着",
+   "kind": "住户",
+   "hint": "摞"
+  },
+  "handle": "plain",
+  "rank": 0,
+  "fams": [
+   "溢",
+   "粘",
+   "晃",
+   "攒"
+  ],
+  "fam5": ""
+ },
+ "shelf": {
+  "cells": 6,
+  "items": [
+   {
+    "uid": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "cells": 1,
+    "cell": 1,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "圆"
+    ],
+    "secs": 3,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 13",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "己方低着时，直接落在外一段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 12,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "落完以后，外侧邻居敞开",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": true,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "luojingshi",
+    "name": "落井石",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 4,
+    "fam": "捞",
+    "lines": [
+     {
+      "on": "有块掉进水里",
+      "do": "落方 20",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "掉的是对面的块，就直接落在梢段",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [
+     {
+      "id": "高",
+      "name": "高",
+      "text": "输过一晚，被压出来的。落的块轻一点，接满快一点。"
+     }
+    ],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 4,
+    "id": "xintoushi",
+    "name": "心头石",
+    "cells": 2,
+    "cell": 5,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方",
+     "尖"
+    ],
+    "secs": 12,
+    "fam": "憋",
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 161",
+      "to": "正下方",
+      "limit": "每场 1 次"
+     }
+    ],
+    "star": {
+     "tier": 2,
+     "text": "落完以后，外侧邻居敞开",
+     "on": false
+    },
+    "flavor": "",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": true,
+    "bench": false,
+    "dead": false
+   }
+  ],
+  "planks": [
+   {
+    "id": "houban",
+    "name": "厚板",
+    "seg": 3
+   }
+  ]
+ },
+ "bag": {
+  "cells": 5,
+  "items": []
+ },
+ "body": {
+  "who": "响得很",
+  "title": "别说出去",
+  "stage": "响得很把你叫到晒场最边上，躲在一块破板后头，压得很低。它一开口，整个晒场都停了。",
+  "lines": [
+   {
+    "who": "响得很",
+    "text": "我跟你说个事，你别告诉晒两天。"
+   },
+   {
+    "who": "晒两天（隔着两块板）",
+    "text": "别告诉我什么？"
+   },
+   {
+    "who": "响得很",
+    "text": "没你的事！……我还没说呢。"
+   },
+   {
+    "who": "一堆（隔着一道缝，在当中）",
+    "text": "它说什么？——它说别说。——表决听不听。——四十比零。"
+   }
+  ],
+  "choices": [
+   {
+    "i": 0,
+    "text": "拿一件软的给它塞上",
+    "marks": [
+     "心头石·今晚不挂"
+    ],
+    "ok": true,
+    "why": ""
+   },
+   {
+    "i": 1,
+    "text": "站着，等大家散",
+    "marks": [
+     "不动架子"
+    ],
+    "ok": true,
+    "why": ""
+   },
+   {
+    "i": 2,
+    "text": "敲它一下",
+    "marks": [
+     "不动架子"
+    ],
+    "ok": true,
+    "why": ""
+   }
+  ],
+  "reply": null
+ },
+ "can": [
+  "choose"
+ ]
+}

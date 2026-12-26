@@ -1,0 +1,107 @@
+{
+  "id": "past_neighbor_lid",
+  "title": "隔壁一家",
+  "kind": "once_per_run",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "水口",
+  "cast": [
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      1,
+      4
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "endings": [
+        "has",
+        "household"
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "最低处隔壁多了一家，盖着盖。水先漫它家了，撑着那张口头一回差一点合上，她很慌。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size_max": 2
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "撑着",
+      "text": "愁死了，水不往我这儿来了，先往它家去。我这口差一点就合上了。"
+    },
+    {
+      "who": "撑着",
+      "text": "合上什么滋味？……不好。空落落的，像少坐了一块。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "往撑着口里塞一件",
+      "need": [
+        {
+          "has": {
+            "size_max": 2
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$small"
+        },
+        {
+          "money": 6
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "好了好了，又合不上了。踏实。"
+      },
+      "later": []
+    },
+    {
+      "text": "去敲那家的盖子",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.敲过隔壁"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "当。没人应。牌子上写着请勿提，字跟你自己写的一样。"
+      },
+      "later": []
+    },
+    {
+      "text": "什么也不给，走",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "撑着",
+        "text": "你走吧。我这口合上了，说话你也听不清了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "隔壁那家还盖着盖，撑着的口又合不上了。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [],
+  "note": "上一局走了结局三。"
+}

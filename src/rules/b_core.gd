@@ -1,0 +1,398 @@
+## 逐拍主循环、连锁、数数、水面、收场（细则第 2、7、12–16 节）。
+## 一拍九步：1 状态到点 2 水面 3 漏气 4 圆块滚 5 接雨 6 接满的响 7 看歪没歪 8 数数 9 收场
+extends "res://src/rules/b_acts.gd"
+
+var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
+
+
+func run_all() -> void:
+	opening()
+	while winner == NO_WIN:
+		t += 1
+		step_expire()
+		step_water_surface()
+		if t % tps == 0:
+			step_gas_leak()
+		step_roll()
+		var full := step_rain()
+		for u in full:
+			var uu: T.Unit = u
+			if uu.lid_until or uu.water < uu.c.cap or uu.done:   # 轮到它之前被盖住、被抽水了
+				continue
+			ring(uu)
+		step_posture()
+		step_count()
+		step_close()
+
+
+## 第 0 拍：没花的钱压板，然后做「开场」的动作，看一次板。
+func opening() -> void:
+	if log_on:
+		for u in order[0]:
+			var uu: T.Unit = u
+			var x := {"cells": 0 if uu.is_plank else uu.c.cells}
+			if uu.is_plank:
+				x["seg"] = uu.segs[0] + 1
+			add_ev("开场", uu.ref, -1, uu.c.id, uu.c.tier, 0, 0, null, x)
+			note_water(uu)
+	for side in 2:
+		var coins := mini(money[side], money_max)
+		if coins > 0:
+			var p := T.pile_id(side, 0, T.SQ)
+			board.add(p, coins * money_w)
+			log_board("落", "钱", T.pile_ref(p), coins * money_w)
+	system_chain([T.Ev.new(T.E_START, -1)])
+	step_posture()
+
+
+## 第 9 节：状态到点。先揭盖，再掉糊，再合上敞口；按排队次序一件一件来。
+func step_expire() -> void:
+	first = 1 if board.diff() > 0 else 0
+	if t <= next_due:
+		return
+	for u in order[first]:
+		var uu: T.Unit = u
+		if uu.lid_until and t > uu.lid_until:
+			unmouth(uu, "盖", "到点")
+		if uu.goo_until and t > uu.goo_until:
+			unmouth(uu, "糊", "到点")
+		if uu.open_until and t > uu.open_until:
+			unmouth(uu, "敞", "到点")
+	for side in 2:
+		for seg in 3:
+			var k := side * 3 + seg
+			if board.plus_n[k] and t > board.plus_until[k]:
+				board.set_lever(true, side, seg, 0, 0)
+				log_board("臂", "板", "%d/%d" % [side, seg + 1], 0, {"up": 1, "until": 0})
+			if board.minus_n[k] and t > board.minus_until[k]:
+				board.set_lever(false, side, seg, 0, 0)
+				log_board("臂", "板", "%d/%d" % [side, seg + 1], 0, {"up": 0, "until": 0})
+	flush()
+	next_due = LONG
+	for u in order[0]:
+		var uu: T.Unit = u
+		if uu.lid_until:
+			next_due = mini(next_due, uu.lid_until)
+		if uu.goo_until:
+			next_due = mini(next_due, uu.goo_until)
+		if uu.open_until:
+			next_due = mini(next_due, uu.open_until)
+	for k in 6:
+		if board.plus_n[k]:
+			next_due = mini(next_due, board.plus_until[k])
+		if board.minus_n[k]:
+			next_due = mini(next_due, board.minus_until[k])
+
+
+## 第 14 节：水面一截一截涨。退潮时水面会落回去。一拍最多动一截。
+func step_water_surface() -> void:
+	var wt := t + shift
+	var want := 0 if wt < rise_start else mini(rise_n, T.fdiv(wt - rise_start, rise_step) + 1)
+	if want == rise:
+		return
+	var up := want > rise
+	rise += 1 if up else -1
+	water_line = maxi(1, line * (rise_n - rise) / rise_n)
+	var i := add_ev("涨", "水面", -1, "", rise, 0, 0, null, {"line": water_line})
+	if up:
+		system_chain([T.Ev.new(T.E_RISE, -1, rise, null, -1, i)])
+
+
+## 第 10 节：每满一秒，每堆气漏 5%，向下取整，至少 1。顺带发「每两秒」。
+func step_gas_leak() -> void:
+	for k in 2:
+		var side := first if k == 0 else 1 - first
+		for seg in 3:
+			var p := T.pile_id(side, seg, T.GS)
+			var have := board.w[p]
+			if have:
+				var n := maxi(1, have * gas_leak_pct / 100)
+				board.remove(p, n)
+				if log_on:
+					log_board("减", "板", T.pile_ref(p), n, {"how": "漏"})
+	if t % (2 * tps) == 0 and not listen[0][T.E_TICK2].is_empty():
+		system_chain([T.Ev.new(T.E_TICK2, -1)])
+
+
+## 第 8 节：板子朝同一边歪满 2 秒，圆块滚一段，然后重新计时。
+func step_roll() -> void:
+	if posture and tilt_run >= roll_ticks:
+		tilt_run = 0
+		var low := 0 if posture > 0 else 1
+		begin_system()
+		roll(PackedInt32Array([low, 1 - low]), null)
+		flush()
+
+
+## 第 6 节：每件接一拍的雨。返回这一拍该响的物品，次序在这里定死。
+func step_rain() -> Array:
+	rained = t
+	var due := false
+	for u in rainy:
+		var uu: T.Unit = u
+		var cap := uu.c.cap
+		if uu.water < cap and not uu.done and t > uu.starts:
+			uu.water += uu.c.cells * uu.rate(rate_cap)
+			if uu.water > cap:
+				uu.water = cap
+		if uu.water >= cap and uu.c.mode == T.MODE_RING:
+			due = true
+	if not due:
+		return _none
+	var ready: Array = []
+	for u in order[first]:
+		var uu: T.Unit = u
+		if uu.c.mode != T.MODE_RING or uu.water < uu.c.cap or uu.done or uu.lid_until:
+			continue
+		var gap := (uu.c.base_ticks * 100 + rate_cap - 1) / rate_cap
+		if t - uu.last_ring >= gap:
+			ready.append(uu)
+		elif not uu.warned:
+			uu.warned = true
+			add_ev("到头", uu.ref, -1, "", 0, 0, 0, null, {"why": "太快"})
+	return ready
+
+
+## 第 7 节：看板子歪没歪。只在这一步更新姿态，一拍一次。
+func step_posture() -> void:
+	var d := board.diff()
+	if nails:
+		_check_nails(d)
+		return
+	var lean := maxi(1, mini(line / tilt_div, water_line))
+	var now := 1 if d >= lean else (-1 if d <= -lean else 0)
+	if now == posture:
+		tilt_run = tilt_run + 1 if now else 0
+		return
+	posture = now
+	tilt_run = 1 if now else 0
+	if t > 0:
+		flips += 1                          # 这一场姿态变过几回，开场那次不算
+	var i := add_ev("姿态", "板", -1, "", now, 0, 0, null,
+		{"me": ["高", "平", "低"][now + 1], "diff": d} if log_on else {})
+	system_chain([T.Ev.new(T.E_TILT, -1, now, null, -1, i)])
+
+
+## 第 15 节：第八晚的钉子。每一拍最多崩一根，崩了不会钉回去。
+func _check_nails(d: int) -> void:
+	if d * nail_div >= line * (popped + 1):
+		popped += 1
+		nails -= 1
+		add_ev("崩", "板", -1, "", nails, 0, 0, null, {"diff": d})
+
+
+## 第 13 节：看谁沾水，数一声。
+func step_count() -> void:
+	var d := board.diff()
+	var side := -1
+	if nails:
+		side = -1
+	elif d >= water_line:
+		side = 0
+	elif -d >= water_line:
+		side = 1
+	if side != touching:
+		if touching >= 0:
+			add_ev("离", "板", -1, str(touching), called, 0, 0, null, {"diff": d})
+		if side >= 0:
+			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line})
+		touching = side
+		streak = 0
+		called = 0
+	if side < 0 or t <= count_from:
+		return
+	streak += 1
+	if streak / side_ticks[side] > called:
+		called += 1                         # 一拍最多喊一声
+		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
+		if called >= need[side]:
+			winner = side
+			reason = "数满"
+			return
+		system_chain([T.Ev.new(T.E_CALL, side, called, null, -1, i)])
+
+
+## 第 16 节：封口钉子的期限，以及雨停。
+func step_close() -> void:
+	if log_on:
+		var p0 := board.pressure(0)
+		var p1 := board.pressure(1)
+		if p0 != last_p0 or p1 != last_p1:
+			last_p0 = p0
+			last_p1 = p1
+			add_ev("压", "板", -1, "", 0, 0, 0, null, {"me": p0, "foe": p1, "line": water_line})
+	if winner != NO_WIN:
+		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
+		return
+	if nails and t >= nail_deadline:
+		winner = 1
+		reason = "钉子没崩完"
+	elif t >= end_tick:
+		var d := board.diff()
+		winner = 0 if d > 0 else (1 if d < 0 else -1)
+		reason = "雨停"
+	if winner != NO_WIN:
+		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
+
+
+# ================= 连锁 =================
+
+## 接满响一次。这是一条新连锁的第一层。
+func ring(u: T.Unit) -> void:
+	u.water = 0
+	u.last_ring = t
+	u.rings += 1
+	u.warned = false
+	u.fresh = true
+	chain_id += 1
+	chain = chain_id
+	layer = 1
+	cause = add_ev("响", u.ref, -1, u.c.id, u.rings, chain, 1, null, {})
+	note_water(u)
+	out = []
+	var did := do_full_of(u, u.c, 100, false)
+	if u.inner:
+		var base := 100 if T.has_tag(u.tags, "容") else nested_pct
+		var power := mini(nested_max, base * u.c.secs / u.inner.secs)
+		borrowed = true
+		do_full_of(u, u.inner, power, false)
+		borrowed = false
+	if not did:
+		miss(u, "没成")
+	_retire(u)
+	mark_token += 1
+	u.mark = mark_token
+	expand(1)
+
+
+## 接满时能做的事全用完了，就不再接雨，水从它旁边流过去。
+func _retire(u: T.Unit) -> void:
+	if u.inner:
+		return
+	var any := false
+	for ab in u.c.abils:
+		var a: T.Ability = ab
+		if a.on != "full":
+			continue
+		any = true
+		if not a.max_uses or int(u.used.get(a, 0)) < a.max_uses:
+			return
+	if any:
+		u.done = true
+		add_ev("到头", u.ref, -1, "", 0, chain, layer, null, {"why": "用完了"})
+
+
+## 由 u 来做 c 接满时的那些事。照做的时候跳过「照做」本身。
+func do_full_of(u: T.Unit, c: T.Compiled, pct: int, copied: bool) -> bool:
+	var did := false
+	for ab in c.abils:
+		var a: T.Ability = ab
+		if a.on != "full":
+			continue
+		if copied and a.has_copy:
+			miss(u, "照做不了")
+			continue
+		if _can_do(u, a, null) and _my_turn(u, a):
+			_perform(u, a, null, pct)
+			did = true
+	return did
+
+
+func _can_do(u: T.Unit, a: T.Ability, ev: T.Ev) -> bool:
+	if a.max_uses and int(u.used.get(a, 0)) >= a.max_uses:
+		return false
+	for code in a.cond:
+		if not cond_ok(code, u, ev):
+			return false
+	return true
+
+
+## 「每三次一回」：条件过了才计一次数，数到了才做。
+func _my_turn(u: T.Unit, a: T.Ability) -> bool:
+	if not a.mod_a:
+		return true
+	var count: int = int(u.counts.get(a, 0)) + 1
+	u.counts[a] = count
+	return count % a.mod_a == a.mod_b
+
+
+func _perform(u: T.Unit, a: T.Ability, ev: T.Ev, pct: int) -> void:
+	u.used[a] = int(u.used.get(a, 0)) + 1
+	for act in a.acts:
+		run_act(u, act, ev, pct)
+
+
+func system_chain(evs: Array) -> void:
+	begin_system()
+	out = evs
+	mark_token += 1
+	expand(1)
+
+
+## 把一步里攒下的事放出去让大家响应。
+func flush() -> void:
+	if not out.is_empty():
+		mark_token += 1
+		expand(1)
+	chain = 0
+	layer = 0
+	cause = -1
+
+
+## 第 12.1 节：先发生的先响应。一条连锁三层，一件物品只响应一次。
+func expand(lv0: int) -> void:
+	var queue: Array = []
+	var head := 0
+	_enqueue(queue, lv0 + 1)
+	while head < queue.size():
+		var item: Array = queue[head]
+		head += 1
+		var li: T.Listener = item[0]
+		var ev: T.Ev = item[1]
+		var lv: int = item[2]
+		var u := li.u
+		if not _can_do(u, li.ab, ev):
+			continue
+		var stop := _stopped(u, ev, lv)
+		if stop != "":
+			add_ev("没成" if stop == "盖着" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
+			continue
+		if not _my_turn(u, li.ab):
+			continue
+		u.mark = mark_token
+		if ev.kind != T.E_START:
+			u.last_react = t
+		layer = lv
+		u.fresh = true
+		cause = add_ev("应", u.ref, ev.id, u.c.id, 0, chain, lv, null, {"on": li.ab.on} if log_on else {})
+		_perform(u, li.ab, ev, 100)
+		_enqueue(queue, lv + 1)
+	chain = 0
+	layer = 0
+	cause = -1
+
+
+## 本来该响应，却被哪条上限拦住了。空串表示没拦。
+func _stopped(u: T.Unit, ev: T.Ev, lv: int) -> String:
+	if u.lid_until:
+		return "盖着"
+	if lv > chain_max:
+		return "三层"
+	if u.mark == mark_token:
+		return "同链"
+	if ev.kind == T.E_START:
+		return ""
+	var wait := react_cd * (2 if u.goo_until else 1)
+	return "两秒" if t - u.last_react < wait else ""
+
+
+func _enqueue(queue: Array, lv: int) -> void:
+	var evs := out
+	out = []
+	var table: Array = listen[first]
+	for e in evs:
+		var ev: T.Ev = e
+		for l in table[ev.kind]:
+			var li: T.Listener = l
+			if hits(li.test, li.u, ev) and (not li.ab.nth or li.ab.nth == ev.n):
+				queue.append([li, ev, lv])

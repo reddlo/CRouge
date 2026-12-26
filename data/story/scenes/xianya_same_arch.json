@@ -1,0 +1,105 @@
+{
+  "id": "xianya_same_arch",
+  "title": "一样的弯",
+  "kind": "once_ever",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "先押着"
+  ],
+  "when": {
+    "day": [
+      3,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "先押着往边上挪了一点。缝里露出底下那只提手的一头，弯法跟你一模一样。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "先押着",
+      "text": "看见了？看见就行。别伸脚，一掀它跑了，算谁的？"
+    },
+    {
+      "who": "先押着",
+      "text": "隔代押的。押的时候说，日子好了就来赎。日子一直没好。"
+    },
+    {
+      "who": "先押着",
+      "text": "你别站它旁边。站一块，我分不清哪只是押的。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站到它旁边去",
+      "need": [],
+      "now": [
+        {
+          "flag": "先押着.分不清"
+        },
+        {
+          "person": {
+            "who": "先押着",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "先押着整个压低一截，扣得严严的。"
+      },
+      "later": []
+    },
+    {
+      "text": "替隔代问赎价",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过赎价"
+        }
+      ],
+      "reply": {
+        "who": "先押着",
+        "text": "不要块。要它亲口说一句，日子好了。"
+      },
+      "later": [
+        {
+          "after": "meet:隔代",
+          "until": "once",
+          "say": {
+            "who": "隔代",
+            "text": "赎？我们家好着呢，用不着赎。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它在底下，一动没动。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "handles_off"
+  ]
+}

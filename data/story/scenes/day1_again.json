@@ -1,0 +1,96 @@
+{
+  "id": "day1_again",
+  "title": "又凑一回",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "垫子",
+    "封口"
+  ],
+  "when": {
+    "day": [
+      1,
+      1
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "runs": [
+        ">=",
+        1
+      ]
+    }
+  },
+  "weight": 10,
+  "stage": "又是那半块板，又空着。远处封口家的牌子换过了，那块板的角度没换。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "{dianzi_n}场。歇过零场。"
+    },
+    {
+      "who": "封口",
+      "text": "本户居低，第{fengkou_n}晚。里头是满的。请勿提。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "站上去，等它动",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.站过当中"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "没动。旁边有一位小声说：没事，是提手。"
+      },
+      "later": []
+    },
+    {
+      "text": "去数两个数差几",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.数过差"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "差一。没数。我是说，那个一我没数。"
+      },
+      "later": []
+    },
+    {
+      "text": "直接去摊子那头",
+      "need": [],
+      "now": [
+        {
+          "money": 1
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "路上捡着一块。谁掉的，没人认。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "dianzi_rested"
+  ],
+  "note": "第二局起的第一天。两个数由系统算，差几就是几。"
+}

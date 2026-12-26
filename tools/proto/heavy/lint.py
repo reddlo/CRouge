@@ -46,6 +46,9 @@ def check(catalog):
             for act in ab["do"]:
                 if act["a"] not in ACTIONS:
                     bad.append(f"{it['name']}：不认识的动作 {act['a']}")
+        from .lineups import known
+        if not known(it):
+            continue
         for tier in range(4):
             comp = catalog.get(it["id"], tier)
             for ab in comp.abils:

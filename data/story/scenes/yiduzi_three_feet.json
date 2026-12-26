@@ -1,0 +1,132 @@
+{
+  "id": "yiduzi_three_feet",
+  "title": "底下谁接一把",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "晒场",
+  "cast": [
+    "一肚子"
+  ],
+  "when": {
+    "day": [
+      1,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "一肚子飘在离板三尺的地方，底下的绳够不着地。它在上头喊，喊一句往下落一点。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一肚子",
+      "text": "你上来！上来跟我说！……上不来是吧，你没气！"
+    },
+    {
+      "who": "一肚子",
+      "text": "那我下去。下去不是因为没气了！是我想下去！"
+    },
+    {
+      "who": "一肚子",
+      "text": "……底下谁接一把。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "在底下接住它",
+      "need": [],
+      "now": [
+        {
+          "help": "一肚子"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "谁让你接的！……接得还挺稳。"
+      },
+      "later": []
+    },
+    {
+      "text": "让它飘着",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "一肚子",
+            "key": "closed",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "它飘过两块板，挂在倒倒的绳上了。"
+      },
+      "later": [
+        {
+          "after": "meet:倒倒",
+          "until": "once",
+          "say": {
+            "who": "倒倒",
+            "text": "一肚子在我这儿挂了一夜。您让它飘的，记您账上。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "朝它扔一件一格的",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$small"
+        }
+      ],
+      "reply": {
+        "who": "一肚子",
+        "text": "砸我！好！……这下压住了，能落地了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$small",
+                "dent": "带气"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen_again": {
+    "stage": "一肚子又飘起来了，绳头在你够得着的地方晃。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

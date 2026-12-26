@@ -1,0 +1,115 @@
+{
+  "id": "biehuang_dust",
+  "title": "掉灰",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "板缝",
+  "cast": [
+    "别晃",
+    "两片"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "上头两片又较劲了，灰一层层往别晃口里落。别晃的上层已经浑了一半。",
+  "bind": {
+    "x": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "别晃",
+      "text": "上头又较劲了。你上去说一声，就说底下有人在澄东西。"
+    },
+    {
+      "who": "薄的",
+      "text": "谁在底下？"
+    },
+    {
+      "who": "厚的",
+      "text": "它说的是你。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替别晃上去传话",
+      "need": [],
+      "now": [
+        {
+          "help": "别晃"
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "你跟它说，是它先动的。"
+      },
+      "later": [
+        {
+          "after": "meet:别晃",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "昨晚它们没动。我澄了一晚，透亮。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "拿{x}挡在两片当中",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "off_tonight": "$x"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "当中多了一件。……挺好，有东西挨着了。"
+      },
+      "later": []
+    },
+    {
+      "text": "坐旁边等灰落完",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "别晃",
+        "text": "等不完的。你看，它们又动了。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

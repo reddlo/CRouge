@@ -1,0 +1,124 @@
+{
+  "id": "liangpian_nested",
+  "title": "套着不算夹着",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [
+      {
+        "count": {
+          "belly": "套"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上那件肚里套着小的。两片看见了，同时不说话了。",
+  "bind": {
+    "host": {
+      "pick": "first",
+      "from": "shelf",
+      "filter": {
+        "belly": "套"
+      }
+    },
+    "inner": {
+      "pick": "inner_of",
+      "of": "host"
+    }
+  },
+  "lines": [
+    {
+      "who": "薄的",
+      "text": "里头那个，是外头那个夹着的？你问它。"
+    },
+    {
+      "who": "厚的",
+      "text": "是套着。夹着跟套着不一样，你跟它说。"
+    },
+    {
+      "who": "薄的",
+      "text": "哪儿不一样？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{inner}拿出来",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "take_out": "$host"
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "拿出来了。……外头那个也没松。"
+      },
+      "later": []
+    },
+    {
+      "text": "把{host}挂到它们当中",
+      "need": [],
+      "now": [
+        {
+          "off_tonight": "$host"
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "它挤进来了。你跟它说，挺好。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "do": [
+            {
+              "dent": {
+                "who": "$host",
+                "dent": "贴着"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "走开",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "厚的",
+        "text": "它不知道。你跟它说，谁也不知道。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -24,7 +24,7 @@ def test_quiz():
 
 def _spice(rng, side, catalog):
     """随机拨几个留给别的系统的开关，让自测也走到这些分支。"""
-    small = [i for i, it in catalog.items.items() if it["cells"] == 1]
+    small = [i for i in L.pool_ids(catalog) if catalog.items[i]["cells"] == 1]
     items = []
     for placed in side["items"]:
         extra = {}
@@ -82,9 +82,24 @@ def test_items():
     return not bad
 
 
+def test_frozen():
+    """tests/rules/frozen/：物品定义内嵌成 def 的老样本，规则不变就该一字不差。"""
+    import json
+    from .rules import FIXTURES
+    rules, catalog = ctx()
+    bad = 0
+    for path in sorted((FIXTURES.parent / "rules" / "frozen").glob("*.json")):
+        fx = json.loads(path.read_text(encoding="utf-8"))
+        r = run_battle(fx["me"], fx["foe"], fx["line"], catalog, rules, nails=fx.get("nails", 0), log=True)
+        same = canon_text(r.events) == canon_text(fx["log"])
+        bad += not same
+        print(f"  {path.name}：{'一字不差' if same else '对不上'}")
+    return bad == 0
+
+
 def main():
     ok = True
-    for name, fn in (("规则题", test_quiz), ("对局", test_battles), ("物品", test_items)):
+    for name, fn in (("规则题", test_quiz), ("冻住的样本", test_frozen), ("对局", test_battles), ("物品", test_items)):
         print(f"【{name}】")
         passed = fn()
         print("  通过" if passed else "  没过")

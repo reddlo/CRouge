@@ -1,0 +1,108 @@
+{
+  "id": "aige_qianqian",
+  "title": "凑齐了",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "当中",
+  "cast": [
+    "挨个儿",
+    "浅浅"
+  ],
+  "when": {
+    "day": [
+      1,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "浅浅端着一小洼东西冲过来，一路在滴，跑到挨个儿跟前只剩半洼。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "浅浅",
+      "text": "还账！快拿着，再慢就不是我还的，是它自己走的了。"
+    },
+    {
+      "who": "挨个儿",
+      "text": "从昨天说起。昨天你也来还，还到这儿，没了。"
+    },
+    {
+      "who": "浅浅",
+      "text": "今天不一样，今天凑齐了，十次里头就这一次。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替她接住，捎过去",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "huanzhang",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "浅浅"
+        }
+      ],
+      "reply": {
+        "who": "浅浅",
+        "text": "你快走，别回头看它少没少。"
+      },
+      "later": []
+    },
+    {
+      "text": "让她自己交",
+      "need": [],
+      "now": [
+        {
+          "flag": "浅浅.还了一口"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "到杆子跟前还剩一口。挨个儿把它记成一圈。"
+      },
+      "later": []
+    },
+    {
+      "text": "垫两块替她凑齐",
+      "need": [
+        {
+          "money": 2
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "help": "挨个儿"
+        }
+      ],
+      "reply": {
+        "who": "挨个儿",
+        "text": "凑齐了。这一圈能下来了，排在后天。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

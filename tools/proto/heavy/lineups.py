@@ -59,7 +59,24 @@ def assign_tiers(rng, ids, day, catalog, prices, rules=RULES):
 
 
 def pool_ids(catalog, only=None):
-    return [i for i, it in catalog.items.items() if it.get("main") != "白板" and (only is None or i in only)]
+    """能上场的物品：不是白板，零件全都认得（还没收进来的新零件的物品先不上）。"""
+    return [i for i, it in catalog.items.items()
+            if it.get("main") != "白板" and (only is None or i in only) and known(it)]
+
+
+def known(item):
+    from .actions import ACTIONS
+    from .triggers import CONDITIONS, TRIGGERS
+    abils = item["abil"] + (item.get("star") or {}).get("abil", [])
+    for ab in abils:
+        if ab["on"] != "full" and ab["on"] not in TRIGGERS:
+            return False
+        conds = ab.get("if", [])
+        if any(c not in CONDITIONS for c in (conds if isinstance(conds, list) else [conds])):
+            return False
+        if any(a["a"] not in ACTIONS for a in ab["do"]):
+            return False
+    return True
 
 
 def random_genes(rng, day, catalog, ids, rules=RULES):

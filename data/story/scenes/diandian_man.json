@@ -1,0 +1,100 @@
+{
+  "id": "diandian_man",
+  "title": "一个字",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [
+    "撞"
+  ],
+  "place": "当中",
+  "cast": [
+    "掂掂"
+  ],
+  "when": {
+    "day": [
+      2,
+      5
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "掂掂案上压着一张新写的条，就一个字，墨还没干，它看都不看。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "掂掂",
+      "text": "这张送封口家。条子过一阵要换新的。"
+    },
+    {
+      "who": "掂掂",
+      "text": "写得快，写完不看。这是规矩，大夫都这样。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，捎给封口",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "man",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "掂掂"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "别打开。打开也一样，就一个字。"
+      },
+      "later": []
+    },
+    {
+      "text": "把条翻过来看",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.看过满字条"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "背面是空的。掂掂把条翻了回去。"
+      },
+      "later": []
+    },
+    {
+      "text": "问它垫子的背",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.问过垫子的背"
+        }
+      ],
+      "reply": {
+        "who": "掂掂",
+        "text": "看过。老毛病。……忌问第二遍。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "nails_in_back"
+  ]
+}

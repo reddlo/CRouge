@@ -1,0 +1,96 @@
+{
+  "id": "past_seventy",
+  "title": "七十来场",
+  "kind": "once_ever",
+  "group": "past",
+  "tags": [
+    "看往局"
+  ],
+  "place": "板底下",
+  "cast": [
+    "垫子"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "runs": [
+        ">=",
+        10
+      ],
+      "fengkou_layers": [
+        "==",
+        6
+      ]
+    }
+  },
+  "weight": 3,
+  "stage": "垫子趴在板底下，背上那道凹里积了一层灰，四个孔都填平了，看着像没有。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "垫子",
+      "text": "{dianzi_n}场。歇过零场。"
+    },
+    {
+      "who": "垫子",
+      "text": "今天这场以前，有{handle_nights}场是你们提手顶的。没说哪只。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把它背上的灰清掉",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.清过垫背"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "四个孔又露出来了。一排，间隔一样。"
+      },
+      "later": []
+    },
+    {
+      "text": "站到它旁边一起趴着",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        }
+      ],
+      "reply": {
+        "who": "垫子",
+        "text": "你趴着，不算一场。我算。"
+      },
+      "later": []
+    },
+    {
+      "text": "去问是哪几只",
+      "need": [],
+      "now": [],
+      "reply": {
+        "who": "垫子",
+        "text": "没数。……我是说，那几只没报名字。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [
+    "nails_in_back"
+  ],
+  "note": "第十局起、还没提起来过。{handle_nights} 从存档算：往局里结局四以后提手顶板的晚数合计。"
+}

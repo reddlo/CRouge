@@ -11,7 +11,7 @@ class Unit:
         "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
         "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
         "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
-        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts")
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts", "plank_seg", "pidx", "dumped", "tower", "goo_keeper")
 
     def __init__(self, side, compiled, placed, side_ctx, rules):
         self.side, self.c = side, compiled
@@ -19,6 +19,11 @@ class Unit:
         self.last_cell = self.cell + compiled.cells - 1
         self.segs = opening_segs(self.cell, compiled.cells, rules.cells_per_seg)
         self.ref = f"{side}:{self.cell}"
+        self.plank_seg = 0                 # 板材铺在第几段（1–3）；物品是 0
+        self.pidx = 0                      # 第几块板材
+        self.dumped = 0                    # 这一场倒过几次
+        self.tower = False                 # 被「往高处摞」记过：没写落点的落块都摞到己方最重那堆
+        self.goo_keeper = None             # 带 keep 的糊是谁糊的：到点那团软块落回它那儿
         self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
         self.tags = set(compiled.tags) | set(placed.get("tags", ""))
         start = placed.get("start_water", 0)
@@ -75,7 +80,7 @@ def check_side(name, data, catalog):
     if not 1 <= cells <= 9:
         raise ValueError(f"{name}：格数必须在 1 到 9 之间，现在是 {cells}")
     for placed in data["items"]:
-        comp = catalog.get(placed["id"], placed.get("tier", 0))
+        comp = catalog.of(placed)
         first, last = placed["cell"], placed["cell"] + comp.cells - 1
         if first < 1 or last > cells:
             raise ValueError(f"{name}：{comp.name} 占 {first}–{last} 格，超出了 {cells} 格的架子")
@@ -91,9 +96,9 @@ def build_side(side, data, catalog, rules=RULES):
     ctx = {"money": data.get("money", 0), **data.get("ctx", {})}
     units = []
     for placed in sorted(data["items"], key=lambda p: p["cell"]):
-        unit = Unit(side, catalog.get(placed["id"], placed.get("tier", 0)), placed, ctx, rules)
+        unit = Unit(side, catalog.of(placed), placed, ctx, rules)
         if placed.get("inner"):
-            inner = catalog.get(placed["inner"]["id"], placed["inner"].get("tier", 0))
+            inner = catalog.of(placed["inner"])
             if inner.cells >= unit.c.cells:
                 raise ValueError(f"{inner.name} 不比 {unit.c.name} 小，套不进去")
             unit.inner = inner
@@ -105,6 +110,30 @@ def build_side(side, data, catalog, rules=RULES):
     for u in units:
         u.out_empty = u.last_cell + 1 <= data["cells"] and u.last_cell + 1 not in taken
     return units
+
+
+def build_planks(side, data, catalog, rules=RULES):
+    """板材（第 19 节末段）：不占格、不接雨的物品。格号算它那段最里一格；不当邻居、不当正对面、挑物品挑不到它。
+    日志里写「边:板k」，k 是它在阵容 planks 里排第几（从 1 起）。"""
+    ctx = {"money": data.get("money", 0), **data.get("ctx", {})}
+    out = []
+    for k, pl in enumerate(data.get("planks", ())):
+        seg = pl.get("seg", 0)
+        if not 1 <= seg <= 3:
+            raise ValueError(f"板材 {pl.get('id')} 的 seg 必须是 1 到 3")
+        comp = catalog.of(pl)
+        if comp.cap:
+            raise ValueError(f"板材 {comp.name} 必须是不接雨的（rain 写 none）")
+        u = Unit(side, comp, {"cell": (seg - 1) * rules.cells_per_seg + 1, "tier": pl.get("tier", 0)}, ctx, rules)
+        u.segs, u.last_cell, u.plank_seg, u.pidx = (seg - 1,), u.cell, seg, k
+        u.ref = f"{side}:板{k + 1}"         # 第几块板材（按阵容里的次序），段在「开场」的 seg 里
+        out.append(u)
+    return out
+
+
+def order_key(u, first):
+    """排队次序：最里一格小的先；同格物品先于板材；再同格先手方先（§2.2、§19）。"""
+    return (u.cell, u.plank_seg > 0, u.side != first, u.pidx)
 
 
 def link_fronts(mine, theirs):

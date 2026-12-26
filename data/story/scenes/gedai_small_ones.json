@@ -1,0 +1,142 @@
+{
+  "id": "gedai_small_ones",
+  "title": "挂着带大的",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子"
+  ],
+  "place": "晒场",
+  "cast": [
+    "隔代",
+    "小的"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 1
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "隔代看见你架上一排一格的，往前凑了半块板，断了的台阶对着它们。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    },
+    "host": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size_min": 2,
+        "belly": "空"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "隔代",
+      "text": "这么多小的，都是你带的？带得好，一个比一个周正。"
+    },
+    {
+      "who": "小的",
+      "text": "它们不在肚里。"
+    },
+    {
+      "who": "隔代",
+      "text": "在外头挂着也是带。我们那三个，就是挂着带大的。……挂着。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把{small}送给隔代",
+      "need": [],
+      "now": [
+        {
+          "lose_item": "$small"
+        },
+        {
+          "help": "隔代"
+        }
+      ],
+      "reply": {
+        "who": "小的",
+        "text": "我有伴了。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "隔代",
+            "text": "它俩在里头滚了一夜。吵。……吵好。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "把{small}套进大件肚里",
+      "need": [
+        {
+          "has": {
+            "size_min": 2,
+            "belly": "空"
+          }
+        }
+      ],
+      "now": [
+        {
+          "nest": {
+            "uid": "$small",
+            "into": "$host"
+          }
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "对，套着长，长到卡住就大了。"
+      },
+      "later": []
+    },
+    {
+      "text": "挡在架子前头",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "隔代",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "隔代",
+        "text": "走吧。带小的，不爱让人看，我懂。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "隔代又凑过来，数你架上一格的有几件。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

@@ -1,0 +1,299 @@
+class_name RunScenesData
+## 场面数据：先读剧情线的 data/story/scenes/，没有就读 data/run/scenes/（06 第 8 节那十二段转写的）。
+## 管读、挑得出哪段（when）、绑变量（bind）。动词归 RunVerbs。
+
+const STORY_DIR := "res://data/story/scenes/"
+const FALLBACK_DIR := "res://data/run/scenes/"
+const CLUE_CAP := 2
+
+
+static func load_scenes() -> Array:
+	var out := _read_dir(STORY_DIR)
+	if out.is_empty():
+		out = _read_dir(FALLBACK_DIR)
+	return out
+
+
+static func _read_dir(path: String) -> Array:
+	var out: Array = []
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return out
+	var names := Array(dir.get_files())
+	names.sort()
+	for f in names:
+		if not str(f).ends_with(".json"):
+			continue
+		var d: Variant = RunData.read_json(path + str(f), {})
+		if d is Dictionary and d.has("id") and d.has("choices"):
+			out.append(d)
+	return out
+
+
+static func by_id(id: String) -> Dictionary:
+	for sc in RunData.get_all()["scenes"]:
+		if str(sc["id"]) == id:
+			return sc
+	return {}
+
+
+## 这一刻挑得出的场面（不含结局场面、绑变量失败的、线索给满了的）。
+static func eligible(state: Dictionary) -> Array:
+	var out: Array = []
+	for sc in RunData.get_all()["scenes"]:
+		if str(sc.get("kind", "")) == "ending":
+			continue
+		if _ok(state, sc) and not bind(state, sc).has("_fail"):
+			out.append(sc)
+	return out
+
+
+static func _ok(state: Dictionary, sc: Dictionary) -> bool:
+	var id := str(sc["id"])
+	if state["seen"].has(id):
+		return false
+	if str(sc.get("kind", "")) == "once_ever" and state.get("seen_ever", []).has(id):
+		return false
+	var w: Dictionary = sc.get("when", {})
+	var days: Array = w.get("day", [1, 8])
+	var day := int(state["day"])
+	if day < int(days[0]) or day > int(days[-1]):
+		return false
+	if not _flags_ok(state, w):
+		return false
+	if not _cast_ok(state, sc.get("cast", [])):
+		return false
+	for cond in w.get("shelf", []):
+		if not shelf_ok(state, cond):
+			return false
+	if w.get("history") is Dictionary and not RunHistory.ok(state, w["history"]):
+		return false
+	if not _extra_ok(state, w):
+		return false
+	for c in sc.get("clue", []):
+		if int(state.get("clues", {}).get(str(c), 0)) >= CLUE_CAP:
+			return false
+	return true
+
+
+static func _flags_ok(state: Dictionary, w: Dictionary) -> bool:
+	for f in w.get("flags_all", []):
+		if not state["flags"].has(f):
+			return false
+	for f in w.get("flags_none", []):
+		if state["flags"].has(f):
+			return false
+	var any: Array = w.get("flags_any", [])
+	if not any.is_empty() and not any.any(func(f): return state["flags"].has(f)):
+		return false
+	return true
+
+
+## 头一位要在场、没走、没躲着你、说话有人听。旧提手要有往局。「小的」这类不在居民表里的不查。
+static func _cast_ok(state: Dictionary, cast: Array) -> bool:
+	if cast.is_empty():
+		return true
+	var lead := str(cast[0])
+	if lead == "旧提手":
+		return not state.get("past", []).is_empty()
+	if RunPeople.get_person(lead).is_empty():
+		return true
+	return RunPeople.available(state, lead)
+
+
+static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
+	if w.has("step") and int(state["step"]) != int(w["step"]):
+		return false
+	var free: int = RunShelf.free_cells_total(state) - (RunRules.bag_cells(state) - state["bag"].size())
+	if w.has("free_cells_min") and free < int(w["free_cells_min"]):
+		return false
+	if w.has("free_cells_max") and free > int(w["free_cells_max"]):
+		return false
+	if w.has("last_night"):
+		var h: Array = state["history"]
+		if h.is_empty():
+			return false
+		var won := int(h[-1]["winner"]) == 0
+		if (str(w["last_night"]) == "win") != won:
+			return false
+	for q in w.get("quests_held", []):
+		if not RunQuests.held(state, q):
+			return false
+	for p in w.get("people_here", []):
+		if not RunPeople.available(state, str(p)):
+			return false
+	if w.has("flaw_takers_here") and int(w["flaw_takers_here"]) > 0:
+		if RunPeople.flaw_takers(state) < int(w["flaw_takers_here"]):
+			return false
+	var pf: Dictionary = w.get("people_flaw", {}) if w.get("people_flaw") is Dictionary else {}
+	for who in pf:
+		var f := str(state["people"].get(who, {}).get("flaw", ""))
+		if f == "" or (str(pf[who]) != "any" and f != str(pf[who])):
+			return false
+	return true
+
+
+static func shelf_ok(state: Dictionary, cond: Dictionary) -> bool:
+	var count: Dictionary = cond.get("count", {})
+	var n := 0
+	if count.has("free_cell"):
+		n = RunShelf.free_cells_total(state)
+	else:
+		for h in state["shelf"]:
+			if match_item(state, h, count):
+				n += 1
+	var v := int(cond.get("value", 0))
+	match str(cond.get("op", ">=")):
+		"==":
+			return n == v
+		">=":
+			return n >= v
+		"<=":
+			return n <= v
+		">":
+			return n > v
+		"<":
+			return n < v
+	return false
+
+
+## 一件物品满不满足 filter（verbs.json 的 shelf_keys）。查不了的键当不满足。
+static func match_item(state: Dictionary, h: Dictionary, f: Dictionary) -> bool:
+	var it := RunData.item(str(h["id"]))
+	var cells := int(it.get("cells", 1))
+	for k in f:
+		var v: Variant = f[k]
+		var ok := true
+		match str(k):
+			"size":
+				ok = cells == int(v)
+			"size_min":
+				ok = cells >= int(v)
+			"size_max":
+				ok = cells <= int(v)
+			"tag":
+				ok = str(it.get("tags", "")).contains(str(v))
+			"fam":
+				ok = str(it.get("fam", "")) == str(v) or str(it.get("fam2", "")) == str(v)
+			"tier":
+				ok = int(h["tier"]) == int(v)
+			"tier_min":
+				ok = int(h["tier"]) >= int(v)
+			"belly":
+				ok = belly_kind(h) == str(v)
+			"dent":
+				ok = h.get("dents", []).has(str(v))
+			"flaw":
+				var fl := str(it.get("flaw", ""))
+				ok = fl != "" and not bool(h.get("flaw_off", false)) and (str(v) == "any" or fl == str(v))
+			"seg":
+				ok = RunShelf.seg_name(state, h) == str(v)
+			"id":
+				ok = str(h["id"]) == str(v)
+			"quest":
+				ok = str(h.get("quest", "")) != "" and RunQuests.same(str(h["quest"]), v)
+			"has_inner":
+				ok = h.get("inner") is Dictionary
+			"quest_dead":
+				ok = bool(h.get("quest_dead", false))
+			_:
+				ok = false
+		if not ok:
+			return false
+	return true
+
+
+static func belly_kind(h: Dictionary) -> String:
+	if bool(h.get("quest_dead", false)):
+		return "长死"
+	if str(h.get("quest", "")) != "":
+		return "托付"
+	if h.get("inner") is Dictionary:
+		return "套"
+	return "空"
+
+
+## 绑变量：{名字: uid}；inner_of 绑的是宿主 uid，另记 名字.inner=true；choose 先记 0，选的时候再挑。绑不到写 _fail。
+static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
+	var out := {}
+	var used: Array = []
+	var spec_all: Dictionary = sc.get("bind", {}) if sc.get("bind") is Dictionary else {}
+	for key in spec_all:
+		var spec: Dictionary = spec_all[key]
+		var pick := str(spec.get("pick", "first"))
+		if pick == "choose":
+			if _candidates(state, spec, []).is_empty():
+				out["_fail"] = key
+				return out
+			out[key] = 0
+			out[key + ".choose"] = true
+			continue
+		if pick == "inner_of":
+			var host := int(out.get(str(spec.get("of", "")), 0))
+			var hh := RunShelf.get_item(state, host)
+			if hh.is_empty() or not hh.get("inner") is Dictionary:
+				out["_fail"] = key
+				return out
+			out[key] = host
+			out[key + ".inner"] = true
+			continue
+		var uid := _bind_one(state, spec, used)
+		if uid == 0:
+			out["_fail"] = key
+			return out
+		used.append(uid)
+		out[key] = uid
+	return out
+
+
+static func _candidates(state: Dictionary, spec: Dictionary, used: Array) -> Array:
+	var from := str(spec.get("from", "shelf"))
+	var arr: Array = []
+	if from == "shelf" or from == "all":
+		arr += state["shelf"]
+	if from == "bag" or from == "all":
+		arr += state["bag"]
+	var f: Dictionary = spec.get("filter", {}) if spec.get("filter") is Dictionary else {}
+	return arr.filter(func(h): return not used.has(int(h["uid"])) and match_item(state, h, f))
+
+
+static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
+	if str(spec.get("from", "")) == "old_handle":
+		return 0 if state.get("past", []).is_empty() else -1
+	var arr := _candidates(state, spec, used)
+	match str(spec.get("pick", "first")):
+		"empty_belly":
+			arr = arr.filter(func(h): return belly_kind(h) == "空")
+		"has_quest":
+			arr = arr.filter(func(h): return str(h.get("quest", "")) != "")
+	if arr.is_empty():
+		return 0
+	arr.sort_custom(func(a, b): return int(a["cell"]) > int(b["cell"]))  # 从外往里
+	var best: Dictionary = arr[0]
+	var pick := str(spec.get("pick", "first"))
+	for h in arr:
+		match pick:
+			"heaviest":
+				if _weight(h) > _weight(best):
+					best = h
+			"lightest":
+				if _weight(h) < _weight(best):
+					best = h
+			"biggest":
+				if RunShelf.cells_of(h) > RunShelf.cells_of(best):
+					best = h
+			"smallest":
+				if RunShelf.cells_of(h) < RunShelf.cells_of(best):
+					best = h
+			"innermost":
+				if int(h["cell"]) < int(best["cell"]):
+					best = h
+	if pick == "random":
+		best = arr[RunRng.roll(state, "event", arr.size())]
+	return int(best["uid"])
+
+
+## 单块分量：按这一档落块动作的数字估，没有落块的按预算。
+static func _weight(h: Dictionary) -> int:
+	var it := RunData.item(str(h["id"]))
+	return RunNumbers.power(it, int(h["tier"])) * 100 / maxi(1, 20 / maxi(2, int(it["secs"])))

@@ -1,0 +1,114 @@
+{
+  "id": "xiang_woodchip",
+  "title": "写下来就不响",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "响得很",
+    "全场"
+  ],
+  "when": {
+    "day": [
+      3,
+      6
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "响得很把一片薄木片立在小坑里，在上头刻了几道。刻一道停一下，怕出声。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "响得很",
+      "text": "那晚我喊的那句，写下来了。写下来就不响了。"
+    },
+    {
+      "who": "响得很",
+      "text": "你捎给垫子。它那晚没听见，是睡着……没跟你说！"
+    },
+    {
+      "who": "全场",
+      "text": "睡着什么？"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下木片",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "xiaosheng",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "响得很"
+        }
+      ],
+      "reply": {
+        "who": "响得很",
+        "text": "轻点。别念。你本来也不念，好。"
+      },
+      "later": []
+    },
+    {
+      "text": "把木片塞进它的小坑",
+      "need": [],
+      "now": [
+        {
+          "flag": "响得很.小坑塞了"
+        }
+      ],
+      "reply": null,
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "响得很",
+            "text": "昨晚我小声说了句梦话。没人接！好怪！"
+          }
+        }
+      ]
+    },
+    {
+      "text": "敲木片一下",
+      "need": [],
+      "now": [
+        {
+          "stall": {
+            "who": "响得很",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "木头的，铛不出来。它整个歪下去半圈。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": [
+    "dianzi_rested"
+  ]
+}

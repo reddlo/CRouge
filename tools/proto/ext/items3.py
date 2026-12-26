@@ -1,81 +1,132 @@
-"""物品三（套、捎、攒）要的新零件，说明在 data/parts/req-items3.json。
+"""物品三（套、捎、攒）试做的新零件，说明在 data/parts/req-items3.json。
 
-heavy/ 一行不改。import 这个文件就把零件挂上登记表；打一场用 run_items3。
-它站在 experiments/ext.py 的 ExtBattle 上（那里已有的 shake、hurry、dump_own、break_me、
-break_opp、out_ring、belly_item、rich、counting_opp 照原样借用），这里只补自己的：
+heavy 一加载就读这个文件（见 heavy/ext.py）。新名字全走模块里的 ACTIONS、TRIGGERS、CONDITIONS 等字典，
+不和现有的重名。另有五处得在引擎里补一点，这里先用「只加不改」的包装顶着（原有物品的日志一字不变，
+新加的事件种类只有物品三的物品在听）：
 
-  触发  stash_side  两侧邻居往肚里攒了、吞了、或被递进了东西
-  动作  hand   递：把自己肚里攒的至多 N 递进某件的肚里
-        puff   吐气：肚里攒的全吐成气，顶到对面某段板底
-        lend   放债：往对面近段落一块方，自己肚里攒更多
-        carry  捎：己方某堆没钉的至多 N，直接搬到自己开口那一段
-  数    gaps   己方架上空着几格     rings  自己响过几次     inners  己方几件肚里套着东西
+  1 Battle.ring          响的时候放出 Ev ring（给 in_ring）
+  2 ACTIONS["dump"]      倒完放出 Ev dump（给 dump_own）
+  3 Battle.step_count    数断了放出 Ev break（给 break_me、break_opp）
+  4 actions.land_segs    借座：下一块从别人的开口落（给 seat）
+  5 actions.per_value    多认两个数：gaps、inners
 
-自测：py -3 tools/proto/ext/items3.py     （入库检查 + 400 场随机对局重放，带上新零件）
+自测（入库检查 + 400 场随机对局重放，带上新零件）：py -3 -X utf8 tools/proto/ext/items3.py
 """
-import random
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+if __name__ == "__main__":                       # 直接跑就是自测；零件由 heavy 自己加载
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from experiments import ext as X                     # noqa: E402  先挂上前人留下的那批
-from heavy import actions as A                       # noqa: E402
-from heavy import formula as F                       # noqa: E402
-from heavy import targets                            # noqa: E402
-from heavy.actions import ACTIONS, Ev, amount        # noqa: E402
-from heavy.rules import GS, RULES, SQ                 # noqa: E402
-from heavy.triggers import TRIGGERS                  # noqa: E402
+from heavy import actions as A                   # noqa: E402
+from heavy import targets                        # noqa: E402
+from heavy.actions import Ev, amount             # noqa: E402
+from heavy.engine import Battle                  # noqa: E402
+from heavy.rules import GS, SQ                   # noqa: E402
 
-# ---------- 触发 ----------
+# ---------- 触发、条件 ----------
 
-TRIGGERS.update({
-    "stash_side": ("stash", lambda u, e: e.unit is not None and (e.unit is u.nb_in or e.unit is u.nb_out)),
-})
+TRIGGERS = {
+    "in_ring": ("ring", lambda u, e: e.unit is u.nb_in and e.unit is not None),
+    "dump_own": ("dump", lambda u, e: e.side == u.side),
+    "break_me": ("break", lambda u, e: e.side == u.side),
+    "break_opp": ("break", lambda u, e: e.side != u.side),
+}
 
-
-def _stashed(b, x, n, actor):
-    if n > 0:
-        b.out.append(Ev("stash", x.side, n, x, None, -1, actor.side))
-
-
-_stash = ACTIONS["stash"]
-
-
-def act_stash(b, u, act, ev, pct):
-    before = u.stash
-    _stash(b, u, act, ev, pct)
-    _stashed(b, u, u.stash - before, u)
-
-
-# ---------- 数 ----------
-
-_per_value = A.per_value
-
-
-def per_value(b, u, act, ev):
-    name = act["per"]
-    if name == "gaps":
-        value = b.gaps[u.side]
-    elif name == "rings":
-        value = u.rings
-    elif name == "inners":
-        value = sum(1 for x in b.units[u.side] if x.inner is not None)
-    else:
-        return _per_value(b, u, act, ev)
-    top = act.get("per_max")
-    return min(value, top) if top is not None else value
-
-
-A.per_value = per_value
+CONDITIONS = {
+    "belly_item": lambda b, u, e: u.inner is not None,
+}
 
 
 # ---------- 动作 ----------
 
+def _nested(b, u):
+    """照做、抖、催引出来的动作里，再遇到抖、催，一律不做，写「到头：套娃」。不然几件互相抖能抖到天亮。"""
+    if b.borrowed or getattr(b, "hurrying", 0):
+        b.log.add(b.t, "到头", u.ref, b.cause, ch=b.chain, lv=b.layer, why="套娃")
+        return True
+    return False
+
+
+def act_shake(b, u, act, ev, pct):
+    """抖：who 里每件肚里套着物品的，让套着的那件现在就做一遍，力道 = min(写的数, 它平时套着的力道)。"""
+    if _nested(b, u):
+        return None
+    did = False
+    for x in targets.items(b, u, act.get("who", "self")):
+        if x.inner is not None:
+            power = min(amount(b, u, act, ev, 100), b.inner_power(x))
+            b.borrowed = True
+            did |= b.do_full_of(x, x.inner, power * pct // 100)
+            b.borrowed = False
+    if not did:
+        b.miss(u, "肚里没东西")
+    return None
+
+
+def act_hurry(b, u, act, ev, pct):
+    """催：让那件现在就响。没盖、没用完、肚里有水、离上次响够了间隔才催得动；肚里有几成水出几成力，水清零。"""
+    if _nested(b, u):
+        return None
+    who = targets.items(b, u, act.get("who", "out"))
+    if not who:
+        return b.miss(u, "扑空")
+    for x in who:
+        gap = (x.c.base_ticks * 100 + b.rules.rate_cap - 1) // b.rules.rate_cap
+        if not x.c.cap or x.lid_until or x.done or x.water <= 0:
+            b.miss(u, "催不动")
+            continue
+        if b.t - x.last_ring < gap:
+            b.miss(u, "太快")
+            continue
+        power = min(99, 100 * x.water // x.c.cap)
+        x.water, x.last_ring = 0, b.t
+        x.rings += 1
+        b.note_water(x)
+        b.out.append(Ev("ring", x.side, x.rings, x, None, -1, u.side))
+        b.hurrying = getattr(b, "hurrying", 0) + 1
+        b.do_full_of(x, x.c, power)
+        b.hurrying -= 1
+    return None
+
+
+def act_seat(b, u, act, ev, pct):
+    """借座：who 每件的下一块改从我的开口落下，用一次就没。"""
+    who = targets.items(b, u, act.get("who", "in"))
+    if not who:
+        return b.miss(u, "扑空")
+    for x in who:
+        x.ctx["seat"] = u.segs
+        b.note("加", u, x.ref, 0, how="借座")
+    return None
+
+
+def act_carry(b, u, act, ev, pct):
+    """捎：己方某堆没钉的至多 N，直接搬到自己开口最外那一段，隔几段都一下到。只往外捎。
+    pile 写 ev 是引起这件事的那一堆；写了 seg 按 seg 挑；都没写，挑里侧各段里最重的一堆。"""
+    spec = act.get("pile", {})
+    dst = u.segs[-1]
+    if spec == "ev":
+        p = targets.pile(b, u, "ev", ev, loose=True)
+    elif "seg" in spec:
+        p = targets.pile(b, u, {**spec, "side": "own"}, ev, loose=True)
+    else:
+        shape = spec.get("shape", "any")
+        shapes = targets.SOLID if shape == "any" else (targets.SHAPE_NAMES.index(shape),)
+        inner = tuple(range(dst))
+        got = b.board.heaviest(u.side, inner, shapes, False, True) if inner else None
+        p = (u.side, *got) if got else None
+    if not p or p[0] != u.side or p[1] >= dst:
+        return b.miss(u, "扑空")
+    n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
+    if n <= 0:
+        return b.miss(u, "扑空")
+    b.move(p, (p[0], dst, p[2]), n, "推", u)
+    return None
+
+
 def act_hand(b, u, act, ev, pct):
-    """递：肚里攒的至多 N 递进别人的肚里；写 pull 就反过来，从别人肚里收到自己这儿。
-    肚里套着东西的一方递不进也收不了。who 可以是几件，挨个来，N 是每件的上限。"""
+    """递：肚里攒的至多 N 递进 who 的肚里；写 pull 反过来，从 who 肚里收到自己这儿。肚里套着物品的一方递不进。"""
     who = targets.items(b, u, act.get("who", "out"))
     if not who:
         return b.miss(u, "没人接")
@@ -92,9 +143,9 @@ def act_hand(b, u, act, ev, pct):
         dst.stash += n
         moved += n
         b.note("攒", u, dst.ref, n, total=dst.stash, how="递", left=src.stash)
-        _stashed(b, dst, n, u)
     if not moved:
         b.miss(u, "肚里空的")
+    return None
 
 
 def _opp_segs(b, u, act):
@@ -102,25 +153,24 @@ def _opp_segs(b, u, act):
     if seg == "heavy":
         p = targets.pile(b, u, {"side": "opp"})
         return (p[1],) if p else u.segs
-    if seg == "front":
-        return u.segs
-    return A.SEG_MODE[seg]
+    return A.SEG_MODE.get(seg, u.segs)
 
 
 def act_puff(b, u, act, ev, pct):
-    """吐气：肚里攒的全吐成气，顶在对面那一段板底下。算倒出来过。"""
+    """吐气：肚里攒的全吐成气，顶在对面那一段板底。算倒过一次。"""
     if u.stash <= 0:
         return b.miss(u, "肚里空的")
     n, u.stash = u.stash, 0
+    u.dumped += 1
     b.note("倒", u, u.ref, n, how="吐气")
     for seg, part in b.parts(n, _opp_segs(b, u, act)):
         b.put(u, 1 - u.side, seg, GS, part)
-    u.counts["dumped"] = u.counts.get("dumped", 0) + 1
     b.out.append(Ev("dump", u.side, n, u, None, -1, u.side))
+    return None
 
 
 def act_lend(b, u, act, ev, pct):
-    """放债：先往对面近段落一块方（给出去的），自己肚里攒进更多（要回来的）。不算落块。"""
+    """放债：先往对面近段落一块方（N × give%，不算落块），再往自己肚里攒 N。"""
     if u.inner is not None:
         return b.miss(u, "肚里占着")
     n = amount(b, u, act, ev, pct)
@@ -129,103 +179,91 @@ def act_lend(b, u, act, ev, pct):
         b.put(u, 1 - u.side, 0, SQ, give)
     u.stash += n
     b.note("攒", u, u.ref, n, total=u.stash, how="放债")
-    _stashed(b, u, n, u)
+    return None
 
 
-def act_carry(b, u, act, ev, pct):
-    """捎：己方某堆没钉的至多 N，直接搬到自己开口最外的那一段，隔几段都一下到。
-    只往外捎：那堆必须在自己开口里侧的段上，不然写「扑空」。
-    pile 写 ev 就是引起这件事的那一堆；没写段，就挑里侧各段里最重的一堆。"""
-    spec = act.get("pile", {})
-    dst = u.segs[-1]
-    if spec == "ev":
-        p = targets.pile(b, u, "ev", ev, loose=True)
-    elif "seg" in spec:
-        p = targets.pile(b, u, {**spec, "side": "own"}, ev, loose=True)
-    else:                                   # 没写哪段：挑别段里最重的一堆，本段的不算
-        shapes = targets.SOLID if spec.get("shape", "any") == "any" else (targets.SHAPE_NAMES.index(spec["shape"]),)
-        inner = tuple(g for g in range(dst))
-        got = b.board.heaviest(u.side, inner, shapes, False, True) if inner else None
-        p = (u.side, *got) if got else None
-    if not p or p[0] != u.side or p[1] >= dst:
-        return b.miss(u, "扑空")
-    n = min(amount(b, u, act, ev, pct), b.board.loose(*p))
-    if n <= 0:
-        return b.miss(u, "扑空")
-    b.move(p, (p[0], dst, p[2]), n, "推", u)
+def act_rush_opp(b, u, act, ev, pct):
+    """替对面抢声：对面正在数，计数加 N 拍。"""
+    b.rush(1 - u.side, act["n"], u)
 
 
-_dump = ACTIONS["dump"]
+ACTIONS = {"shake": act_shake, "hurry": act_hurry, "seat": act_seat, "carry": act_carry, "hand": act_hand,
+           "puff": act_puff, "lend": act_lend, "rush_opp": act_rush_opp}
+WEIGHT_KEYS = {"carry": "carry", "hand": "hand", "lend": "lend"}
+PRICE_WEIGHT = {"carry": 70, "hand": 40, "lend": 80}
 
 
-def act_dump(b, u, act, ev, pct):
-    """原版的倒从没记过「这一场倒过」，条件 dumped 永远不成立；这里补上。"""
-    who = targets.items(b, u, act.get("who", "self"))
-    had = [x.stash for x in who]
-    _dump(b, u, act, ev, pct)
-    for x, before in zip(who, had):
-        if before > 0 and x.stash == 0:
-            x.counts["dumped"] = x.counts.get("dumped", 0) + 1
+# ---------- 引擎里补的五处（只加不改） ----------
+
+def _install():
+    if getattr(Battle, "_items3", False):
+        return
+    Battle._items3 = True
+
+    ring = Battle.ring
+    do_full_of = Battle.do_full_of
+
+    def ring_hooked(self, u):
+        self._ringing = u
+        ring(self, u)
+        self._ringing = None
+
+    def do_full_hooked(self, u, compiled, pct, copied=False):
+        if getattr(self, "_ringing", None) is u and compiled is u.c:
+            self._ringing = None
+            self.out.append(Ev("ring", u.side, u.rings, u, None, -1, u.side))
+        return do_full_of(self, u, compiled, pct, copied)
+
+    Battle.ring, Battle.do_full_of = ring_hooked, do_full_hooked
+
+    step_count = Battle.step_count
+
+    def count_hooked(self):
+        was, called = self.touching, self.called
+        step_count(self)
+        if called and was >= 0 and self.touching != was and self.winner is None:
+            self.system_chain([Ev("break", was, called)])
+
+    Battle.step_count = count_hooked
+
+    dump = A.ACTIONS["dump"]
+
+    def dump_hooked(b, u, act, ev, pct):
+        who = targets.items(b, u, act.get("who", "self"))
+        had = [(x, x.stash) for x in who]
+        dump(b, u, act, ev, pct)
+        for x, before in had:
+            if before > 0 and x.stash == 0:
+                b.out.append(Ev("dump", x.side, before, x, None, -1, u.side))
+
+    A.ACTIONS["dump"] = dump_hooked
+
+    land_segs = A.land_segs
+
+    def land_hooked(b, u, act):
+        seat = u.ctx.pop("seat", None)
+        return seat if seat else land_segs(b, u, act)
+
+    A.land_segs = land_hooked
+
+    per_value = A.per_value
+
+    def per_hooked(b, u, act, ev):
+        name = act["per"]
+        if name == "gaps":
+            used = sum(x.c.cells for x in b.units[u.side])
+            value = max(0, b.setups[u.side]["cells"] - used)
+        elif name == "inners":
+            value = sum(1 for x in b.units[u.side] if x.inner is not None)
+        else:
+            return per_value(b, u, act, ev)
+        top = act.get("per_max")
+        return min(value, top) if top is not None else value
+
+    A.per_value = per_hooked
 
 
-def act_rush(b, u, act, ev, pct):
-    """抢声，写 side: opp 就是替对面抢。"""
-    b.rush(1 - u.side if act.get("side") == "opp" else u.side, act["n"], u)
-
-
-def _once(kind):
-    """照做、抖、催引出来的动作里，再遇到照做、抖、催，一律不做，写「到头：套娃」。不然几件互相抖能抖到天亮。"""
-    inner = ACTIONS[kind]
-
-    def run(b, u, act, ev, pct):
-        depth = getattr(b, "nest_depth", 0)
-        if depth:
-            return b.log.add(b.t, "到头", u.ref, b.cause, ch=b.chain, lv=b.layer, why="套娃")
-        b.nest_depth = depth + 1
-        try:
-            return inner(b, u, act, ev, pct)
-        finally:
-            b.nest_depth = depth
-    return run
-
-
-ACTIONS.update({k: _once(k) for k in ("copy", "shake", "hurry")})
-
-ACTIONS.update({"stash": act_stash, "hand": act_hand, "puff": act_puff, "lend": act_lend, "carry": act_carry,
-                "dump": act_dump, "rush": act_rush})
-F.WEIGHT_KEYS.update({"hand": "hand", "lend": "lend", "carry": "carry"})
-F.PRICES["weight"].setdefault("hand", 40)
-F.PRICES["weight"].setdefault("lend", 80)
-F.PRICES["weight"].setdefault("carry", 70)
-
-
-# ---------- 引擎 ----------
-
-class Items3Battle(X.ExtBattle):
-    def __init__(self, me, foe, line, catalog, rules=RULES, **kw):
-        super().__init__(me, foe, line, catalog, rules, **kw)
-        self.gaps = [self._gaps(d) for d in (me, foe)]
-
-    def _gaps(self, data):
-        used = sum(self.catalog.get(p["id"], p.get("tier", 0)).cells for p in data["items"])
-        return max(0, data["cells"] - used)
-
-    def swallow(self, p, n, u):
-        before = u.stash
-        super().swallow(p, n, u)
-        _stashed(self, u, u.stash - before, u)
-
-
-def run_items3(me, foe, line, catalog, rules=RULES, **kw):
-    return Items3Battle(me, foe, line, catalog, rules, **kw).run()
-
-
-def install():
-    """让实验台和自测都用这一份引擎。"""
-    from heavy import lab, selftest
-    lab.run_battle = run_items3
-    selftest.run_battle = run_items3
-
+_install()
 
 MINE = ("items/tao.json", "items/shao.json", "items/zan.json", "items/bridge-items3.json")
 
@@ -242,19 +280,16 @@ def check_mine():
 
 
 def main():
-    install()
     from heavy import selftest
     ok = True
     for name, fn in (("对局（带新零件）", selftest.test_battles), ("物品三自己的 108 件", check_mine),
-                     ("全表（别的线交货前，配额会被样品拖着）", selftest.test_items)):
+                     ("全表", selftest.test_items)):
         print(f"【{name}】")
         passed = fn()
         print("  通过" if passed else "  没过")
-        if "全表" not in name:
-            ok &= passed
+        ok &= passed
     return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    random.seed(0)
     raise SystemExit(main())

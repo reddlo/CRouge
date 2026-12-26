@@ -1,0 +1,103 @@
+{
+  "id": "liangpian_what",
+  "title": "夹的是什么",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "板缝",
+  "cast": [
+    "两片"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "厚的往你这边侧了侧，压着声音。薄的就在一张纸外头，听得清清楚楚。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "厚的",
+      "text": "你帮我问它，当中夹的那个是谁放的。"
+    },
+    {
+      "who": "薄的",
+      "text": "你跟它说，不是我先松的，是板歪。"
+    },
+    {
+      "who": "厚的",
+      "text": "我又没问它。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "把那团东西看仔细",
+      "need": [],
+      "now": [
+        {
+          "flag": "两片.看过那团"
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "干透了，看不出是什么。"
+      },
+      "later": [
+        {
+          "after": "meet:别晃",
+          "until": "once",
+          "say": {
+            "who": "别晃",
+            "text": "两片当中那个？比我底下的泥还老。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "往薄的那边推一推",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "两片",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": "薄的",
+        "text": "推什么推。……你跟它说，我没动。"
+      },
+      "later": []
+    },
+    {
+      "text": "收两块跑腿钱",
+      "need": [],
+      "now": [
+        {
+          "money": 2
+        }
+      ],
+      "reply": {
+        "who": "厚的",
+        "text": "传到了就好。传的什么不用说。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

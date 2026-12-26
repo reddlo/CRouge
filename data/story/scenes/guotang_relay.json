@@ -1,0 +1,95 @@
+{
+  "id": "guotang_relay",
+  "title": "第五趟",
+  "kind": "once_per_run",
+  "group": "aside",
+  "tags": [
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "过堂"
+  ],
+  "when": {
+    "day": [
+      2,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "撑着和晒两天隔着两块板，谁也不过去，过堂在当中来回跑。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "过堂",
+      "text": "撑着：‘来吃。’"
+    },
+    {
+      "who": "过堂",
+      "text": "晒两天：‘不饿。’这是第五趟，两头都比上一趟客气。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "替它跑一趟",
+      "need": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "过堂"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "撑着：‘那改天。’晒两天：‘改天也不饿。’"
+      },
+      "later": []
+    },
+    {
+      "text": "把它两头堵上",
+      "need": [],
+      "now": [
+        {
+          "person": {
+            "who": "过堂",
+            "key": "shy",
+            "days": 1
+          }
+        }
+      ],
+      "reply": {
+        "who": null,
+        "text": "",
+        "aside": "过堂憋了一会儿，从拐弯那儿漏出来：来吃。"
+      },
+      "later": []
+    },
+    {
+      "text": "去晒两天那头站着",
+      "need": [],
+      "now": [
+        {
+          "flag": "过堂.晒两天那头有你"
+        }
+      ],
+      "reply": {
+        "who": "过堂",
+        "text": "晒两天：‘它来干什么？’这句我带不带？"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

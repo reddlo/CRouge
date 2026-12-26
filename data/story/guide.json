@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "about": "头三天的引导（07 第 11 节）。屏幕上同时最多一句、十二个字以内；做对一次就不再说（done 是判据，骨架按它记）。point 是界面要指的地方。老玩家一键跳过。",
+  "skip": "跳过引导",
+  "steps": [
+    {
+      "id": "g01",
+      "day": 1,
+      "phase": "map",
+      "point": "options",
+      "text": "挑一处去，先去摊子",
+      "done": "选了摊子"
+    },
+    {
+      "id": "g02",
+      "day": 1,
+      "phase": "shop",
+      "point": "shelf.item:gundan",
+      "text": "把门槛拖到它外头",
+      "done": "门槛挂在滚蛋外侧一格"
+    },
+    {
+      "id": "g03",
+      "day": 1,
+      "phase": "shop",
+      "point": "goods",
+      "text": "点一件，买下来",
+      "done": "买过一件"
+    },
+    {
+      "id": "g04",
+      "day": 1,
+      "phase": "shop",
+      "point": "shelf.empty",
+      "text": "拖到架上空着的格",
+      "done": "往架上挂过一件"
+    },
+    {
+      "id": "g05",
+      "day": 1,
+      "phase": "rack",
+      "point": "foe",
+      "text": "今晚对手，中午起看得见",
+      "done": "看过对手"
+    },
+    {
+      "id": "g06",
+      "day": 1,
+      "phase": "battle",
+      "point": "bucket.me",
+      "text": "斗舀满三格就赢",
+      "done": "看完一场"
+    },
+    {
+      "id": "g07",
+      "day": 1,
+      "phase": "result",
+      "point": "words",
+      "text": "门槛挡住了滚的球",
+      "done": "点过那一句"
+    },
+    {
+      "id": "g08",
+      "day": 1,
+      "phase": "result",
+      "point": "timeline",
+      "text": "点一层，看是谁落的",
+      "done": "点过一层"
+    },
+    {
+      "id": "g09",
+      "day": 2,
+      "phase": "wild",
+      "point": "options",
+      "text": "小板输了只丢这一步",
+      "done": "去过一次小板"
+    },
+    {
+      "id": "g10",
+      "day": 2,
+      "phase": "result",
+      "point": "words",
+      "text": "输在哪，看头一句",
+      "done": "输过一场小板"
+    },
+    {
+      "id": "g11",
+      "day": 2,
+      "phase": "result",
+      "point": "retry",
+      "text": "改一处，再压一回",
+      "done": "再压过一回"
+    },
+    {
+      "id": "g12",
+      "day": 2,
+      "phase": "shop",
+      "point": "shelf.twin",
+      "text": "同名同档放一起能合",
+      "done": "合过一次"
+    },
+    {
+      "id": "g13",
+      "day": 2,
+      "phase": "plank",
+      "point": "options",
+      "text": "板材铺在自己半边",
+      "done": "铺过一块板材"
+    },
+    {
+      "id": "g14",
+      "day": 3,
+      "phase": "shop",
+      "point": "belly",
+      "text": "肚子能装东西了",
+      "done": "往肚里放过东西"
+    },
+    {
+      "id": "g15",
+      "day": 3,
+      "phase": "event",
+      "point": "choices.marks",
+      "text": "标签写着动哪一处",
+      "done": "选过一个事"
+    },
+    {
+      "id": "g16",
+      "day": 3,
+      "phase": "pick",
+      "point": "options",
+      "text": "托付搁在空肚里",
+      "done": "接过一件托付"
+    },
+    {
+      "id": "g17",
+      "day": 3,
+      "phase": "shop",
+      "point": "shelf.nest",
+      "text": "小的套得进大的",
+      "done": "套过一次"
+    },
+    {
+      "id": "g18",
+      "day": 3,
+      "phase": "map",
+      "point": "top",
+      "text": "今天傍晚看你帮了谁",
+      "done": "第三天傍晚到了"
+    },
+    {
+      "id": "g19",
+      "day": 3,
+      "phase": "night",
+      "point": "quests",
+      "text": "过期就长死在肚里",
+      "done": "看过托付的期限"
+    }
+  ]
+}

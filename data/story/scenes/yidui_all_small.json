@@ -1,0 +1,137 @@
+{
+  "id": "yidui_all_small",
+  "title": "它学我们",
+  "kind": "once_per_run",
+  "group": "shelf",
+  "tags": [
+    "看架子",
+    "好笑"
+  ],
+  "place": "当中",
+  "cast": [
+    "一堆"
+  ],
+  "when": {
+    "day": [
+      2,
+      7
+    ],
+    "shelf": [
+      {
+        "count": {
+          "size": 1
+        },
+        "op": ">=",
+        "value": 4
+      },
+      {
+        "count": {
+          "size_min": 2
+        },
+        "op": "==",
+        "value": 0
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null
+  },
+  "weight": 3,
+  "stage": "你架上挂的全是一格的。一堆看见了，散开又摞起来，摞成跟你差不多宽的一排。",
+  "bind": {
+    "small": {
+      "pick": "choose",
+      "from": "shelf",
+      "filter": {
+        "size": 1
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "一堆",
+      "text": "它架上全是一格的。——它看得起小的。——它是不是在学我们？——表决。"
+    },
+    {
+      "who": "一堆",
+      "text": "{vote:24}，它在学我们。——学得不像。——学得挺像，就是不吵。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "买一件一格的凑一对",
+      "need": [
+        {
+          "money": 2
+        },
+        {
+          "free_cell": 1
+        }
+      ],
+      "now": [
+        {
+          "money": -2
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:一堆"
+          }
+        },
+        {
+          "help": "一堆"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它跟我们买了。——它承认了。——承认什么？——表决。"
+      },
+      "later": []
+    },
+    {
+      "text": "拿走一件，挂件大的",
+      "need": [
+        {
+          "has": {
+            "size": 1
+          }
+        }
+      ],
+      "now": [
+        {
+          "lose_item": "$small"
+        },
+        {
+          "money": 3
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "它走了一件。——不是走，是卖了。——{vote:21}，是卖了。"
+      },
+      "later": []
+    },
+    {
+      "text": "把几件挂成两排",
+      "need": [],
+      "now": [
+        {
+          "flag": "一堆.见过两排"
+        }
+      ],
+      "reply": {
+        "who": "一堆",
+        "text": "两排。——它两排打平怎么办？——它没有表决。——那它怎么定？"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "一堆又摞成跟你一样宽的一排。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}
