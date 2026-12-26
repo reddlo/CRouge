@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from parts import HERE, ROOT
+from parts import HERE, ROOT, raster
 from build import parallel
 import carve
 import check
@@ -21,6 +21,7 @@ import zan
 import bridge_items3
 
 ART = tao.ART + shao.ART + zan.ART + bridge_items3.ART
+ART += [shao.songshuiguan, zan.zhaolingwan, zan.musheng, bridge_items3.nidou, bridge_items3.yaopen]
 TABLES = ("tao", "shao", "zan", "bridge-items3")
 
 
@@ -44,6 +45,12 @@ def register(folder, batch):
 
 
 def validate(keys, name):
+    # 1024 校样不入库，在干净检出上仅补当前批缺的校样。
+    for key in keys:
+        for tier in range(4):
+            path = HERE / f"{key}-{tier}.png"
+            if not path.exists():
+                raster(path.with_suffix(".svg").read_text("utf8")).save(path)
     with tempfile.TemporaryDirectory(dir=HERE / ".scratch") as temp:
         folder = Path(temp)
         for key in keys:

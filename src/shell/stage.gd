@@ -4,6 +4,7 @@ extends Control
 ## 战斗日志在后台线程算，算好之前画面上只写「在算」，不卡。
 
 signal acted(action: Dictionary)
+signal battle_shown(view_node: Control, opts: Dictionary, log: Array, day: int, kind: String)
 
 const SCREENS := "res://src/view/screens/%s.tscn"
 const BATTLE := "res://src/view/battle/battle_view.gd"
@@ -188,7 +189,9 @@ func _replay_opts() -> Dictionary:
 
 func _setup_battle() -> void:
 	var log: Array = _battle.run.get("log", [])
-	if not current.call("setup", _battle.me, _battle.foe, log, catalog, _replay_opts()):
+	if current.call("setup", _battle.me, _battle.foe, log, catalog, _replay_opts()):
+		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
+	else:
 		_fallback("战斗画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
 
 

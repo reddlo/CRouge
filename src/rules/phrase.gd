@@ -70,7 +70,7 @@ static func _ability_row(ab: T.Ability) -> Dictionary:
 		var name: String = T.CONDITIONS[code]
 		var cd: Dictionary = parts()["conditions"].get(name, {})
 		shorts.append(cd.get("short", cd.get("cn", name)))
-	var on := trig if shorts.is_empty() else "%s，若%s" % [trig, "且".join(shorts)]
+	var on := trig if shorts.is_empty() else "%s，%s" % [trig, "且".join(shorts)]
 	var segs: Array = []
 	for act in ab.acts:
 		var said := _act_text(act)
@@ -100,9 +100,30 @@ static func _render(r: Dictionary) -> Dictionary:
 	if r["bare"] and to0 == "正下方":
 		to0 = ""
 	var limit := "，".join(limits)
-	if r.get("tight", false):                      # 还长：限制栏写短
+	var on: String = r["on"]
+	var text := "，".join(dos)
+	if r.get("tight", false):                      # 还长：写短一点
 		limit = limit.replace("每场", "限").replace("加的至多", "至多")
-	return {"on": r["on"], "do": "，".join(dos), "to": to0, "limit": limit}
+		for k in TIGHT:
+			on = on.replace(k, TIGHT[k])
+			text = text.replace(k, TIGHT[k])
+			to0 = to0.replace(k, TIGHT[k])
+	return {"on": on, "do": text, "to": to0, "limit": limit}
+
+
+## 一行还超 22 字时换的短说法。
+const TIGHT := {"板歪向对面时": "歪向对面时", "板歪向我时": "歪向我时", "板没歪向我时": "没歪向我时",
+	"攒进肚里": "攒", "倒出肚里的成": "倒成", "抖肚里那件": "抖一下", "最重一堆": "最重的",
+	"那堆上再落": "那堆再落", "每舀满一格": "每满一格", "舀满第": "满第", "，是圆块": "，圆块",
+	"对面那件": "对面", "按再远一段算": "远算一段", "按近一段算": "近算一段", "下一块落我正下方": "下块落我这"}
+
+
+## 几个触发并成一行：「板刚歪向我、板刚放平」写成「板刚歪向我、放平」。
+static func join_on(a: String, b: String) -> String:
+	var k := 0
+	while k < mini(a.length(), b.length()) - 1 and a[k] == b[k]:
+		k += 1
+	return "%s、%s" % [a, b.substr(k) if k >= 2 else b]
 
 
 ## 太长就先省掉默认的「正下方」，还长、而且行数没满，就在动作之间拆开，后一半写「随后」。
@@ -144,7 +165,7 @@ static func _trigger_text(ab: T.Ability) -> String:
 	var tr: Dictionary = parts()["triggers"].get(ab.on, {})
 	var cn: String = tr.get("card", tr.get("cn", ab.on))
 	if cn.contains("{nth}"):
-		cn = cn.replace("第{nth}声", "每一声") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
+		cn = cn.replace("舀满第{nth}格", "每舀满一格") if ab.nth == 0 else cn.replace("{nth}", CN_ORD[mini(ab.nth, 10)])
 	return cn
 
 
@@ -177,14 +198,16 @@ static func _act_text(act: Dictionary) -> Dictionary:
 		tpl = pa["card_per"]
 	if pa.has("limit"):
 		limits.append(str(pa["limit"]).replace("{n}", _unit(n, unit)))
-	var n_text := _unit(n, unit)
+	var n_text := _unit(n, unit) if n < 9999 else "全部"
 	var head := ""
 	var tail := ""
 	if act.has("per"):
 		var per: Dictionary = parts()["targets"]["per"].get(act["per"], {"k": act["per"] + " +{k}", "p": act["per"] + " {p}%"})
 		if act.has("k10"):
 			var k10 := int(act["k10"])
-			tail = "，" + str(per["k"]).replace("{k}", str(k10 / 10) if k10 >= 100 else _frac(k10, 10))
+			var div: int = {"cup": 1000, "sec": 10, "call": 10}.get(unit, 1)
+			var k_text := str(k10 / 10) if k10 >= 100 and div == 1 else _frac(k10, 10 * div)
+			tail = "，" + str(per["k"]).replace("{k}", k_text)
 		elif act.has("top"):
 			tail = "，+" + str(per["p"]).replace("{p}", str(act["take_pct"]))
 			limits.append("加的至多 %d" % int(act["top"]))
@@ -196,7 +219,7 @@ static func _act_text(act: Dictionary) -> Dictionary:
 			var pm: Dictionary = parts()["targets"]["per_max"]
 			limits.append(str(pm.get(act["per"], pm.get("_", "至多算 {m}"))).replace("{m}", str(act["per_max"])))
 	if head != "" or not n_text.is_valid_int() and not n_text.is_valid_float() and n_text != "半":
-		tpl = tpl.replace(" {n}", "{n}")
+		tpl = tpl.replace(" {n} ", "{n}").replace(" {n}", "{n}")
 	var text := tpl.replace("{n}", n_text).replace("{ticks}", _unit(int(act.get("ticks", 0)), "sec"))
 	text = text.replace("{shape}", T.SHAPE_NAMES[act.get("shape", 0)])
 	text = text.replace("{to}", T.SHAPE_NAMES[act["to"]] if act.get("to", null) is int else "")
@@ -205,7 +228,7 @@ static func _act_text(act: Dictionary) -> Dictionary:
 	text = text.replace("{who}", _item_name(act.get("who", "out")))
 	text = text.replace("{k}", str(parts()["targets"].get("traits", {}).get(act.get("k", ""), act.get("k", ""))))
 	var own_default := "own" if kind == "prick" else "opp"
-	text = text.replace("{side}", "自己" if act.get("side", own_default) == "own" else "对面")
+	text = text.replace("{side}", "我" if act.get("side", own_default) == "own" else "对面")
 	return {"do": head + text + tail, "limit": "，".join(limits)}
 
 
@@ -241,13 +264,13 @@ static func _act_target(act: Dictionary) -> String:
 				return tg["land"].get("slip", "低着落外一段")
 			return tg["land"].get(act.get("seg", "here"), "")
 		"gas":
-			var who := "自己" if act.get("side", "") == "own" else "对面"
+			var own: bool = act.get("side", "") == "own"
 			var seg: String = act.get("seg", "heavy")
 			if seg == "heavy":
-				return who + "最重处"
+				return "我最重处" if own else "对面最重处"
 			if seg == "here":
-				return who + "这段"
-			return who + str(tg["land"].get(seg, ""))
+				return "正下方那段" if own else "对面同一段"
+			return ("我" if own else "对面") + str(tg["land"].get(seg, ""))
 		"knock", "push", "turn", "nail", "crack", "swallow":
 			return pile_text(act.get("pile", {}), "opp")
 		"gather":
@@ -259,9 +282,9 @@ static func _act_target(act: Dictionary) -> String:
 		"arm_up", "arm_down":
 			var seg: String = act.get("seg", "tip")
 			if seg == "here":
-				return "这一段"
+				return "正下方那段"
 			if seg == "heavy":
-				return "对面最重处" if kind == "arm_down" else "己方最重处"
+				return "对面最重处" if kind == "arm_down" else "我最重处"
 			return str(tg["land"].get(seg, seg))
 		"drain":
 			return _item_name(act.get("from", "front"))
@@ -273,11 +296,12 @@ static func _act_target(act: Dictionary) -> String:
 			var seg3: String = act.get("seg", "heavy")
 			return "对面最重处" if seg3 == "heavy" else "对面" + str(tg["land"].get(seg3, "这段"))
 		"gas_drift":
-			return "自己的气" if act.get("side", "opp") == "own" else "对面的气"
+			return "我的气" if act.get("side", "opp") == "own" else "对面的气"
 		"pin":
-			var who2 := "己方" if act.get("side", "own") == "own" else "对面"
 			var seg2: String = act.get("seg", "here")
-			return who2 + ("这一段" if seg2 == "here" else str(tg["land"].get(seg2, seg2)))
+			if act.get("side", "own") == "own":
+				return "正下方那段" if seg2 == "here" else "我" + str(tg["land"].get(seg2, seg2))
+			return "对面" + ("同一段" if seg2 == "here" else str(tg["land"].get(seg2, seg2)))
 	var default_who := "self"
 	if kind in ["again", "pour", "goo", "lid", "open", "mortar", "hurry", "hand"]:
 		default_who = "out"
@@ -304,9 +328,9 @@ static func pile_text(spec: Variant, default_side: String) -> String:
 		return "那一堆"
 	var side: String = spec.get("side", default_side)
 	var seg: String = spec.get("seg", "any")
-	var seg_cn: String = {"here": "这一段", "near": "近段", "mid": "中段", "tip": "梢段", "away": "中梢段", "any": ""}.get(seg, "")
+	var seg_cn: String = {"here": "正下方", "near": "近段", "mid": "中段", "tip": "梢段", "away": "中梢段", "any": ""}.get(seg, "")
 	var shape: String = spec.get("shape", "any")
-	return "%s%s最%s%s" % ["己方" if side == "own" else "对面", seg_cn,
+	return "%s%s最%s%s" % ["我" if side == "own" else "对面", seg_cn,
 		"轻" if spec.get("pick", "") == "light" else "重", "一堆" if shape == "any" else "的" + shape]
 
 
@@ -338,7 +362,7 @@ static func _merge_pair(rows: Array, same_trig: bool) -> bool:
 				if ra["do"] != rb["do"] or ra["to"] != rb["to"]:
 					continue
 				m = a.duplicate()
-				m["on"] = "%s、%s" % [a["on"], b["on"]]
+				m["on"] = join_on(a["on"], b["on"])
 			var n := line_len(_render(m))
 			if n < best_len:
 				best = i
@@ -372,7 +396,7 @@ static func _merge_numbers(rows: Array) -> bool:
 				if a != b:
 					text = text.substr(0, na[k].get_start()) + a + "／" + b + text.substr(na[k].get_end())
 			var m: Dictionary = rows[i].duplicate()
-			m["on"] = "%s、%s" % [rows[i]["on"], rows[j]["on"]]
+			m["on"] = join_on(rows[i]["on"], rows[j]["on"])
 			m["segs"] = [{"do": text, "to": ra["to"], "limit": ""}]
 			m["limit"] = ra["limit"]
 			rows[i] = m
