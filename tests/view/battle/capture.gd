@@ -3,6 +3,7 @@ extends SceneTree
 
 const View := preload("res://src/view/battle/battle_view.gd")
 const After := preload("res://src/view/battle/after_view.gd")
+const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 var view := View.new()
@@ -24,10 +25,37 @@ func _run() -> void:
 		"key": await _key()
 		"after": await _after()
 		"flip": await _flip()
+		"common": await _common()
 		"profile": await _profile()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
+
+func _common() -> void:
+	view.hide()
+	var page := Gallery.new()
+	root.add_child(page)
+	page.setup()
+	await _take("01-shelf")
+	page.card._term("裂")
+	await _take("02-word")
+	page.guide()
+	await _take("02b-place")
+	page.blocks()
+	await _take("03-blocks")
+	page.free()
+	view.show()
+	_start("day3-1")
+	view.seek_event(105)
+	view.pause()
+	for ref: String in view.replay.cards:
+		if view.replay.cards[ref].name == "没底的缸":
+			view._show_item(ref)
+	await _take("04-live")
+	view._tip.hide()
+	view.frame.hover = view.frame.piles.keys()[0]
+	view._redraw()
+	await _take("05-mass")
 
 func _start(label: String) -> void:
 	rec = Fixtures.battle(label)

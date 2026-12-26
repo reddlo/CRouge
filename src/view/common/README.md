@@ -10,6 +10,7 @@
 | cut_button.gd | 原生 Button，`new("买下", true)` 为橙色主操作，监听 `pressed`。`lock("块不够")` 禁用，`lock()` 解锁。 |
 | cut_panel.gd | `fill`、`rim`、`variant` 分别控制垫色、墨边宽、刀型。 |
 | price_tag.gd | `setup(6, false)`，参数是金额、已卖出。 |
+| placement_guide.gd | 在同一架子上层覆盖，`setup(可放框, 连线, 可合件)`，放下时 `clear()`。框用本地 Rect2，连线为 `{from: Vector2, to: Vector2, text: String}`，可合件为 ItemView 数组，只鼓起一回。可放、影响和合并判定均由使用方提供，拖动与点取共用。 |
 
 ## 物品成品
 

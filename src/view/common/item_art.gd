@@ -13,6 +13,7 @@ const PILOT_NAMES := {
 }
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
+const KEEP := 48
 
 static func texture(path: String) -> Texture2D:
 	if _textures.has(path):
@@ -20,12 +21,21 @@ static func texture(path: String) -> Texture2D:
 	var tex: Texture2D
 	if ResourceLoader.exists(path):
 		tex = load(path) as Texture2D
+		if tex and not tex.has_mipmaps():
+			var raw := tex.get_image()
+			if raw and not raw.is_empty():
+				if raw.is_compressed():
+					raw.decompress()
+				if raw.generate_mipmaps() == OK:
+					tex = ImageTexture.create_from_image(raw)
 	elif FileAccess.file_exists(path):
 		var image := Image.load_from_file(path)
 		if image and not image.is_empty():
 			image.generate_mipmaps()
 			tex = ImageTexture.create_from_image(image)
 	if tex:
+		if _textures.size() >= KEEP*3+1:
+			_textures.erase(_textures.keys()[0])
 		_textures[path] = tex
 	return tex
 
@@ -38,6 +48,8 @@ static func get_art(card: Dictionary) -> Dictionary:
 		var art := _read(FINAL + id + "/", tier, false)
 		if art.is_empty():
 			art = _read(PILOT + alias + "/", tier, true)
+		if _cache.size() >= KEEP:
+			_cache.erase(_cache.keys()[0])
 		_cache[key] = art
 	return _cache[key]
 
@@ -60,7 +72,9 @@ static func _read(folder: String, tier: int, preview: bool) -> Dictionary:
 	if not base or not mask:
 		return {}
 	var dims := base.get_size()
-	var edges: Variant = levels.get(grade) if levels is Dictionary else levels[tier]
+	var edges: Variant = levels.get(grade) if levels is Dictionary else null
+	if levels is Array and levels.size() > tier:
+		edges = levels[tier]
 	var center: Array = meta.get("center", {}).get(grade, [dims.x / 2.0, dims.y / 2.0])
 	if not edges is Array or edges.size() != 2 or dims != mask.get_size():
 		push_error("%s 第 %s 档肚子上下沿或遮罩尺寸有误" % [file, grade])
