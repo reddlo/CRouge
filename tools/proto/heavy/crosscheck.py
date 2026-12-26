@@ -85,6 +85,14 @@ SYNTH = [
     _syn("s_dump_own", "跟着倒", 5, [{"on": "full", "do": [{"a": "stash", "share": 100}]},
                                     {"on": "dump_own", "do": [{"a": "dump", "shape": "圆"}]},
                                     {"on": "tick2", "if": "has_stash", "mod": [3, 1], "do": [{"a": "dump"}]}]),
+ _syn("s_count_opp", "看对面", 4, [{"on": "tick2", "if": "counting_opp", "do": [{"a": "deepen", "side": "opp", "v": 1}]},
+                                   {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_rush_opp", "帮倒忙", 4, [{"on": "call_opp", "nth": 1, "do": [{"a": "rush", "side": "opp", "v": 5}]},
+                                   {"on": "full", "do": [{"a": "fall", "shape": "方", "share": 100}]}]),
+    _syn("s_hand_pull", "收账", 4, [{"on": "full", "do": [{"a": "hand", "who": "sides", "pull": 1, "share": 100},
+                                                        {"a": "puff", "seg": "tip"}]}]),
+    _syn("s_shake", "摇篮", 4, [{"on": "full", "do": [{"a": "shake", "who": "sides", "v": 60}]},
+                               {"on": "break_opp", "do": [{"a": "shake", "who": "self", "v": 40}]}], cells=2),
 ]
 SYNTH_BY_ID = {d["id"]: d for d in SYNTH}
 
