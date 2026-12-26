@@ -6,7 +6,7 @@ static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
 	if not RunRules.unlocked(s, "merge") and _has_twins(s):
-		v["shelf"]["merge_hint"] = "合档明天才开"
+		v["shelf"]["merge_hint"] = "合档" + RunRules.lock_text(s, "merge")
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
@@ -46,6 +46,11 @@ static func build(s: Dictionary) -> Dictionary:
 		"end":
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
+	v["top"]["opens"] = RunRules.opens(s)
+	var belly_lock: Variant = RunRules.lock_text(s, "nest") if not RunRules.unlocked(s, "nest") else null
+	for where in ["shelf", "bag"]:
+		for c in v[where]["items"]:
+			c["belly_lock"] = belly_lock  # 肚子还没开时卡上那一格写「第三天开」（14 第三节）
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
