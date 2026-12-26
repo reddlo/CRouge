@@ -16,14 +16,14 @@ static func start_scene(state: Dictionary, sc: Dictionary) -> void:
 static func start_offer(state: Dictionary, qn: int) -> void:
 	state["now"] = {"kind": "offer", "quest": qn, "reply": null, "after": [], "bind": {}}
 	state["offered"].append(qn)
-	_meet(state, [str(RunQuests.by_n(qn).get("from", ""))])
+	_meet(state, [str(RunQuests.by_n(qn, state).get("from", ""))])
 
 
 static func start_delivery(state: Dictionary, uid: int, qid: String = "") -> void:
 	if qid == "":
 		qid = str(RunShelf.get_item(state, uid).get("quest", ""))
 	state["now"] = {"kind": "deliver", "uid": uid, "quest": qid, "reply": null, "after": [], "bind": {"x": uid}}
-	var q := RunQuests.by_id(qid)
+	var q := RunQuests.by_id(qid, state)
 	_meet(state, [str(q.get("to", ""))])
 
 
@@ -68,7 +68,7 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	var h := RunShelf.get_item(state, uid)
 	if qid == "":
 		qid = str(h.get("quest", ""))
-	var q := RunQuests.by_id(qid)
+	var q := RunQuests.by_id(qid, state)
 	var keep := {"text": "再送几天", "need": [], "now": [], "reply": null, "help": false}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
@@ -410,7 +410,7 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	var last: Dictionary = state.get("last_deliver", {"got": 0, "left": true})
 	state.erase("last_deliver")
 	var got := int(last.get("got", 0))
-	var q := RunQuests.by_id(str(now.get("quest", "")))
+	var q := RunQuests.by_id(str(now.get("quest", "")), state)
 	var rc := recipient(state, q, str(now.get("to", "")))
 	var to := str(rc["to"])
 	var lines: Array = rc["deliver"].duplicate() if rc["deliver"] is Array else []

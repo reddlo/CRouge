@@ -100,7 +100,7 @@ static func enter_dent_pick(s: Dictionary, uid: int, qid: String, rest: Array) -
 	for d in h.get("dents", []):
 		opts.append(RunSys.dent_info(d)["id"])
 	opts.append("skip")
-	var q := RunQuests.by_id(qid)
+	var q := RunQuests.by_id(qid, s)
 	s["phase"] = "pick"
 	s["now"] = {"kind": "pick", "ask": "%s的强化满了：交出%s会得到强化「%s」，挑一个换掉，或者不要" % [RunData.item(str(h["id"]))["name"], q.get("name", ""), RunSys.dent_info(str(q.get("dent", "")))["name"]],
 		"pick_kind": "dent", "options": opts, "skip": false, "then": {"do": "deliver_dent", "uid": uid, "quest": qid}, "after": rest}

@@ -143,7 +143,7 @@ static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 	var owe: Array = []
 	for h in s["shelf"]:
 		if str(h.get("quest", "")) != "":
-			owe.append(str(RunQuests.by_id(str(h["quest"])).get("name", "")))
+			owe.append(str(RunQuests.by_id(str(h["quest"]), s).get("name", "")))
 	if not owe.is_empty():
 		bits.append("%s我没送" % owe[0])
 	var hint := str(RunData.item(str(swallowed.get("id", "gundan"))).get("fam", ""))
@@ -157,7 +157,7 @@ static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 	var quest_dent := ""
 	for h in s["shelf"]:
 		if str(h.get("quest", "")) != "" and quest_to == "":
-			var q := RunQuests.by_id(str(h["quest"]))
+			var q := RunQuests.by_id(str(h["quest"]), s)
 			quest_to = str(q.get("to", ""))
 			quest_dent = str(q.get("dent", ""))
 	return {"id": "past_%d_%d" % [int(s["run_no"]), int(s["seed"])], "run": int(s["run_no"]), "by_day": by_day,

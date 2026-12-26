@@ -165,7 +165,7 @@ static func bag(s: Dictionary) -> Dictionary:
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 	var partners: Array = RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
-	var c := RunCards.card(h, {"partners": partners, "side": RunCards.side_of(s)})
+	var c := RunCards.card(h, {"partners": partners, "side": RunCards.side_of(s), "state": s})
 	c["tonight_only"] = bool(h.get("tonight_only", false))
 	c["bench"] = bool(h.get("bench", false))
 	for r in s.get("quests", []):
@@ -204,7 +204,8 @@ static func _map(s: Dictionary) -> Dictionary:
 	for o in s["now"]["options"]:
 		# 路口卡片的字也过一遍填字：填不出的整句不出（审查二 骨架 9、剧情 5）
 		var line := RunEvents.fill(s, str(o["line"]), o.get("pay", {}).get("bind", {}))
-		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": line, "reward": o["reward"]}
+		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": line, "reward": o["reward"],
+			"weight": str(o.get("weight", "")), "need": str(o.get("need", "")), "deliver": o.get("pay", {}).has("deliver")}
 		if str(o["kind"]) == RunMap.KIND_WILD:
 			v["loot"] = [loot_card(s, o["pay"]["loot"])]
 			v["money"] = int(o["pay"]["money"])
@@ -338,15 +339,16 @@ static func _end(s: Dictionary) -> Dictionary:
 static func quests(s: Dictionary) -> Array:
 	var out: Array = []
 	for r in s.get("quests", []):
-		var q := RunQuests.by_id(str(r["id"]))
-		var to := str(q.get("to", ""))
+		var q := RunQuests.by_id(str(r["id"]), s)
+		var rc := RunMap.recipient(s, q)  # 写真会收的那位：收件人不在按 to_else 换的人；任选写「任选」
+		var to := str(rc.get("to", q.get("to", "")))
 		var dent := RunSys.dent_info(str(q.get("dent", "")))
 		var left := int(r["due"]) - int(s["day"]) if int(r["due"]) > 0 else -1
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
 			"want": to, "gain": ("%d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "%d 金币" % RunVerbs.total_pay(q),
-			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
+			"nights_left": left, "ready": to != "" and (to == "任选" or RunPeople.available(s, to)) and not bool(r.get("dead", false))})
 	return out
 
 

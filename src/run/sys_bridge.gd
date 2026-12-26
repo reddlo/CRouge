@@ -117,7 +117,7 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
 	if not r["ok"] and str(r["error"]) == "没有这个委托":
 		# 功能系统那份表里没有这件（编号对不上或还没收）：收下必成，只是没有肚里效果
-		var q := RunQuests.by_id(qid)
+		var q := RunQuests.by_id(qid, state)
 		var out: Dictionary = host.duplicate(true)
 		out["quest"] = qid
 		var days := int(q.get("days", 0))
@@ -131,7 +131,7 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 			var due := int(ev["due"])
 			if due > 0 and due - int(ev["since"]) < 2:
 				due = int(ev["since"]) + 2  # 期限只有一天的改成两天
-			state["quests"].append({"id": qid, "n": int(RunQuests.by_id(qid).get("n", 0)), "uid": uid,
+			state["quests"].append({"id": qid, "n": int(RunQuests.by_id(qid, state).get("n", 0)), "uid": uid,
 				"since": int(ev["since"]), "due": due})
 	return ""
 

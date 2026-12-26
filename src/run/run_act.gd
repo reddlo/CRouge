@@ -153,7 +153,7 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 	match str(nxt["do"]):
 		"quest_in":
-			var q := RunQuests.by_n(int(nxt["quest"]))
+			var q := RunQuests.by_n(int(nxt["quest"]), s)
 			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
 			s["now"] = {"kind": "pick", "ask": "挑一件里面空着的物品，放进%s" % q.get("name", "委托"), "pick_kind": "item",
@@ -213,7 +213,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		_due_from_story(s, int(opts[i]), int(then["quest"]))
 		if then.get("defer") is Dictionary:
 			RunEvents.run_deferred(s, then["defer"])
-		s["notes"].append("%s放进去了" % RunQuests.by_n(int(then["quest"])).get("name", ""))
+		s["notes"].append("%s放进去了" % RunQuests.by_n(int(then["quest"]), s).get("name", ""))
 		if then.get("reply") is Dictionary:
 			# 挑完了才轮到对方说话（13 第 12 条）
 			var rest: Array = now.get("after", [])
@@ -226,7 +226,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 
 ## 期限照嘴上说的天数（剧情那份），牌子和话用同一个数，每过一晚减一（13 第 11 条）；一天的按两天。
 static func _due_from_story(s: Dictionary, uid: int, qn: int) -> void:
-	var days := int(RunQuests.by_n(qn).get("days", 0))
+	var days := int(RunQuests.by_n(qn, s).get("days", 0))
 	if days <= 0:
 		return
 	days = maxi(2, days)
