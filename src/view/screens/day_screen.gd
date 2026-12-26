@@ -83,7 +83,7 @@ func money_hint(r: Rect2) -> void:
 	words(r.grow(-4),line,26,PAPER,false,1)
 
 func full_panel() -> bool:
-	return overlay in ["shelf","swap","unflaw","scrap","service","nest","merge","replace"]
+	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace"]
 
 func header(desk: bool = true) -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
@@ -488,3 +488,18 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
+
+## 说明栏底下的词脚注能点：点一下打开词表，直接到那一条（14 第 8 条）。
+func hit(pos: Vector2) -> Dictionary:
+	if overlay == "" and peek != null and peek.visible:
+		for note: Dictionary in peek.note_boxes:
+			if note.rect.has_point(pos):
+				return {"id":"note_"+str(note.key),"rect":note.rect,"action":{},"why":"","card":{},"lift":false}
+	return super.hit(pos)
+
+func trigger(id: String) -> void:
+	if id.begins_with("note_"):
+		open_terms(id.trim_prefix("note_"))
+		queue_redraw()
+		return
+	super.trigger(id)

@@ -1,12 +1,13 @@
 extends "res://tests/view/screens/smoke.gd"
 ## 第三轮试玩（14-playtest3.md 第二节）界面那几条。每条一个函数，号对号。
 const Shelf := preload("res://src/view/screens/shelf.gd")
+const Notes := preload("res://src/view/common/term_notes.gd")
 var sent: Array[Dictionary] = []
 var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7"]:
+	for name: String in ["t3","t6","t21","t7","t8"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -163,4 +164,51 @@ func t7() -> void:
 	page.click(false)
 	await process_frame
 	check(sent.is_empty(),"在「再听一句」那里多点一下选中了对话 %s" % [sent])
+	page.free()
+
+## 8：词表默认只列这一局碰到过的词（和词脚注同一份计数），字放大；「全部」另点；
+## 卡底的词点一下直接到那条；按 H 打开。
+func t8() -> void:
+	Notes.reset()
+	Notes.mark_seen({"id":"x1","terms":["灌","软"]})
+	var page := await open("pause")
+	page.trigger("terms")
+	await redraw(page)
+	check(page.overlay == "terms","暂停单进不了词表")
+	check(not page.zone("word_灌").is_empty() and not page.zone("word_软").is_empty(),"碰到过的词没列出来")
+	check(page.zone("word_杯").is_empty(),"没碰到过的词也列出来了")
+	var sizes: Array = page.audit.filter(func(e: Dictionary) -> bool: return e.box.position.y > 120).map(func(e: Dictionary) -> int: return int(e.size))
+	check(sizes.filter(func(n: int) -> bool: return n >= 32).size() >= 4,"只列碰到过的词时字没放大 %s" % [sizes])
+	check(not page.zone("terms_all").is_empty(),"没有「全部」")
+	page.trigger("terms_all")
+	await redraw(page)
+	check(not page.zone("word_杯").is_empty(),"点「全部」没列出全部词")
+	page.free()
+	# H 在白天的页面上直接打开，Esc 关回原页
+	page = await open("map")
+	page.key(KEY_H)
+	await redraw(page)
+	check(page.overlay == "terms","按 H 没打开词表")
+	page.key(KEY_ESCAPE)
+	await redraw(page)
+	check(page.overlay == "" and sent.is_empty(),"Esc 没回到路口 %s %s" % [page.overlay,sent])
+	page.free()
+	# 卡底的词点一下直接到那条
+	Notes.reset()
+	var v: Dictionary = Samples.data("rack")
+	for c: Dictionary in v.shelf.items:
+		c.terms = ["灌","软","钉"]
+	v.shelf.live = []
+	page = await open(v)
+	page.point_at(page.zone("own1").rect.get_center())
+	await redraw(page)
+	var peek: Variant = page.get("peek")
+	check(peek != null and not peek.note_boxes.is_empty(),"指到物品没出词脚注")
+	if peek != null and not peek.note_boxes.is_empty():
+		var note: Dictionary = peek.note_boxes[0]
+		page.point_at(note.rect.get_center())
+		page.click(true)
+		page.click(false)
+		await redraw(page)
+		check(page.overlay == "terms" and page.book.current == note.key,"点卡底的词没跳到那一条 %s %s" % [page.overlay,note.key])
 	page.free()

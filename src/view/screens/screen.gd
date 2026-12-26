@@ -38,6 +38,8 @@ var _accent: String = ""
 var _choices: Array[String] = []
 ## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
 const NEWS_SKIP := ["pause","settings","seen","title","handle"]
+## 词表（14 第 8 条）：哪一页都能按 H 打开，卡底的词点进来直接到那一条。
+var book := preload("res://src/view/screens/wordbook.gd").new()
 var news: Array = []
 ## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
 var news_now: Array[String] = []
@@ -179,6 +181,8 @@ func can(action: String) -> bool:
 	return not view.has("can") or allowed.has(action)
 
 func send(action: Dictionary) -> void:
+	if str(action.get("do","")) == "new":
+		book.Notes.reset()   # 新开一局：词表「碰到过的」和词脚注的计数一起清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -297,7 +301,17 @@ func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
 		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
 
+func open_terms(key: String = "") -> void:
+	if key != "":
+		book.show_word(key)
+	open_panel("terms")
+	if key != "":
+		focus_id = "word_"+book.current
+
 func paint_overlay() -> void:
+	if overlay == "terms":
+		book.paint(self)
+		return
 	if overlay == "news":
 		paint_news()
 		return
@@ -442,7 +456,10 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id in ["news_more","news_speech"]:
+	if z.id == "terms_all":
+		book.all = not book.all
+		focus_id = ""
+	elif z.id in ["news_more","news_speech"]:
 		if news_index+1 < news.size():
 			news_index += 1
 		else:
@@ -482,6 +499,12 @@ func drop(_z: Dictionary) -> void:
 	held = {}
 
 func _gui_input(event: InputEvent) -> void:
+	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		focus_id = book.step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		queue_redraw()
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		point_at(event.position-margin)
 	elif event is InputEventMouseButton:
@@ -541,6 +564,17 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
+	if overlay == "terms" and code in [KEY_PAGEUP,KEY_PAGEDOWN]:
+		focus_id = book.step(-1 if code == KEY_PAGEUP else 1)
+		queue_redraw()
+		return true
+	if code == KEY_H and overlay in ["","terms"] and held.is_empty():
+		if overlay == "terms":
+			open_panel("")
+		else:
+			open_terms()
+		queue_redraw()
+		return true
 	match code:
 		KEY_ESCAPE:
 			back()
