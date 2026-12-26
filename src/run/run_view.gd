@@ -335,7 +335,7 @@ static func quests(s: Dictionary) -> Array:
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
-			"want": to, "gain": "%d 块，留一道「%s」" % [3 + 2 * int(q.get("days", 2)), dent["name"]],
+			"want": to, "gain": "%d 块，留一道「%s」" % [RunVerbs.total_pay(q), dent["name"]],
 			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
 	return out
 

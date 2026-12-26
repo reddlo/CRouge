@@ -512,7 +512,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 		RunSys.add_dent(state, h, str(q.get("dent", "")))
 	h = RunShelf.get_item(state, uid)
 	# 交货底钱照给（11 第 7 节），托付表里另给的算额外
-	var on: Array = [{"money": 3 + 2 * int(q.get("days", 2))}] + q.get("on_deliver", [])
+	var on: Array = [{"money": base_pay(q)}] + q.get("on_deliver", [])
 	var m0 := int(state["money"])
 	for v in on:
 		apply(state, v, {})
@@ -536,3 +536,17 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))
 	return ""
+
+
+## 交到时的底钱：3 + 2 × 天数（11 第 7 节）。
+static func base_pay(q: Dictionary) -> int:
+	return 3 + 2 * int(q.get("days", 2))
+
+
+## 交到时一共给多少：底钱加托付表 on_deliver 里另给的钱（托付牌写这个数，14 第 12 条）。
+static func total_pay(q: Dictionary) -> int:
+	var n := base_pay(q)
+	for v in q.get("on_deliver", []):
+		if v is Dictionary and v.has("money") and (v["money"] is int or v["money"] is float):
+			n += int(v["money"])
+	return n

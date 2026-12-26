@@ -39,3 +39,35 @@ func p_teach_days() -> void:
 	var v3 := RunFlow.view(s3)
 	ok(not v3["top"]["opens"].has("nest") and v3["shelf"]["items"][0].get("belly_lock") == null, "第三天 肚子开了，不再写")
 	ok(RunFlow.view(RunFlow.new_run(6, "plain", 0, {"runs": 1}))["top"]["opens"].is_empty(), "第二局起 top.opens 空")
+
+
+## 第 12 条：托付牌上写的块数就是交到时真拿到的（底钱加剧情另给的）。
+func p_quest_gain_real() -> void:
+	var bad: Array = []
+	for n in RunQuests.all():
+		var q := RunQuests.by_n(int(n))
+		var s := RunFlow.new_run(int(n), "plain", 0, {"runs": 2})
+		s["day"] = 3
+		var placed := false
+		for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai", "lengbandeng", "gundan"]:
+			var h := RunShelf.new_item(s, id, 0)
+			if RunShelf.place_new(s, h) != "":
+				continue
+			if RunVerbs.quest_in(s, int(h["uid"]), int(n)) == "":
+				placed = true
+				break
+		if not placed:
+			continue
+		var r: Dictionary = s["quests"][-1]
+		var shown := ""
+		for c in RunView.quests(s):
+			if int(c["uid"]) == int(r["uid"]):
+				shown = str(c["gain"])
+		s["phase"] = "event"
+		s["now"] = {"after": []}
+		var m0 := int(s["money"])
+		RunVerbs.deliver(s, int(r["uid"]), str(r["id"]))
+		var got := int(s["money"]) - m0
+		if not shown.begins_with("%d 块" % got):
+			bad.append("%s 牌上「%s」实给 %d" % [q.get("name", ""), shown, got])
+	ok(bad.is_empty(), "托付牌写实给的总数：%s" % "；".join(bad.slice(0, 5)))
