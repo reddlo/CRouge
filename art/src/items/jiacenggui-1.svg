@@ -1,4 +1,4 @@
-<svg data-open="512 897" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="jiacenggui" data-name="夹层柜" data-slots="2" data-hook="219 116" data-mouth="431 162" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="1" data-width="68">
+<svg data-open="512 899" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="jiacenggui" data-name="夹层柜" data-slots="2" data-hook="219 116" data-mouth="431 162" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="1" data-width="68">
 <g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
 <path fill="#FFFCF3" fill-rule="evenodd" d="M189 227.2L184.1 540.9L679.1 526L684.7 206Z" data-cavity="paper"/>
 </g>
@@ -10,10 +10,10 @@
 </g>
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="evenodd" d="M58 67L819 45L832 210L66 232ZM73 536L829 500L796 640L52 676Z" />
-<path fill="#181926" fill-rule="evenodd" d="M103 613L764 577L767 884L99 916ZM188 711L609 671L595 785L190 812Z" />
-<path fill="#181926" fill-rule="evenodd" d="M427 684L972 583L965 828L500 887ZM572 729L891 671L876 763L594 807Z" />
-<path fill="#181926" fill-rule="evenodd" d="M196 727L702 647L807 728L308 786Z" />
-<path fill="#181926" fill-rule="evenodd" d="M123 864L216 874L203 979L102 965ZM624 851L728 845L758 953L651 969Z" />
+<path fill="#181926" fill-rule="evenodd" d="M103 613L827 577L852 884L99 916ZM188 681L762 644L765 803L190 845Z" />
+<path fill="#181926" fill-rule="evenodd" d="M228 725L886 666L965 818L260 863ZM413 768L754 743L742 808L421 813Z" />
+<path fill="#181926" fill-rule="evenodd" d="M196 716L902 638L949 691L244 760Z" />
+<path fill="#181926" fill-rule="evenodd" d="M123 864L216 874L203 979L102 965ZM721 851L818 845L849 961L737 969Z" />
 <path fill="#181926" fill-rule="evenodd" d="M115 611L263.2 606.5L264.1 600L285.1 587L300.5 605.4L746 592L754 135L122 162ZM189 227.2L184.1 540.9L679.1 526L684.7 206Z" data-wall="shell" data-intact="M122 162L115 611L746 592L754 135Z"/>
 </g>
 <g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">

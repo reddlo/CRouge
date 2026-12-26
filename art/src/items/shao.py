@@ -1,7 +1,7 @@
 """捎。抻紧的绳、往一头倒的负重。"""
 
 from carve import item
-from parts import BIND, CAP, CLACK, EAR, GOO, LIP, LOOP, PIN, POINT, RIM, TENON
+from parts import BIND, CAP, CLACK, EAR, GOO, LIP, LOOP, PIN, POINT, RIM, SPOUT, TENON
 from press import U, V, g, p, put
 
 # 拖油瓶。一根绳从前一件拽着空瓶。瓶塞飞了，却还绕在原绳上。
@@ -278,3 +278,18 @@ jiedou = item(
 )
 
 ART += [ganchen, yihezhongli, jiedou]
+
+# 送水罐。拎环磨得只剩半圈粗。送完还要空着晃回去，嘴先被磕瘪。
+songshuiguan = item(
+    "songshuiguan", "送水罐", 1,
+    "M192 391L566 353L717 488L807 713L680 894L306 966L115 839L64 602Z",
+    (409, 78), (332, 372), 689,
+    p("M132 453Q49 55 422 35Q696 23 697 452L606 429Q617 125 416 120Q203 127 228 404Z")
+    + p("M119 341L659 272L699 402L127 456Z")
+    + p("M647 557L776 479L842 325L957 372L932 542L740 699Z"),
+    ((304, 84, -7, 145, 16), (391, 96, -4, 87, 8)),
+    put(LIP, 332, 379, .87, -8) + put(SPOUT, 786, 448, .86, -14)
+    + p("M126 468L215 427L343 920L248 926Z", V),
+)
+
+ART += [songshuiguan]

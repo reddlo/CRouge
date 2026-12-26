@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="state" data-object="xiangdehen" data-state="upset">
+<g transform="translate(512 657) rotate(-8) scale(1)" >
+<g transform="translate(-512 -512)" >
+<path fill="#181926" fill-rule="evenodd" d="M32 494L136 423L362 399L648 390L922 424L988 502L945 572L740 607L323 606L118 568ZM220 480L410 453L715 455L832 480L733 500L366 504Z" />
+<path fill="#594469" fill-rule="evenodd" d="M57 505L299 533L593 536L893 502L950 488L914 553L689 584L283 576L142 548Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M645 497L769 492L745 517L692 525Z" />
+<path fill="#748249" fill-rule="evenodd" d="M125 554L340 567L384 622L355 653L221 631L207 678L177 646Z" />
+<g transform="translate(171 456) rotate(-8) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L55.9 -4L87.8 -2.5L133 0L55.9 4Z" data-knife="8"/>
+</g>
+</g>
+</g>
+</svg>

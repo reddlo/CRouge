@@ -29,5 +29,6 @@ static func hints(s: Dictionary, foe: Dictionary) -> Array:
 	if rounds >= 2 and not outer.is_empty() and not str(RunData.item(str(outer["id"])).get("tags", "")).contains("沿"):
 		out.append("你最外面没有沿")
 	if int(s["day"]) == int(RunEconomy.e("days")):
-		out.append("板上钉着 %d 根钉" % RunFoes.opts(s, true)["nails"])
+		out.append("板上钉着 %d 根钉：先崩钉子，再压板" % RunFoes.opts(s, true)["nails"])
+		return out.slice(out.size() - 3 if out.size() > 3 else 0)
 	return out.slice(0, 3)

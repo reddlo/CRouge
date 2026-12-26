@@ -8,7 +8,7 @@ const SF := 2
 const GS := 3
 const SHAPE_NAMES: Array[String] = ["方", "圆", "软", "气"]
 const SOLID: Array[int] = [0, 1, 2]
-const TAG_CHARS := "方圆软气沿尖盖嘴招容"
+const TAG_CHARS := "方圆软气沿尖盖嘴招容滑"
 
 const MODE_RING := 0
 const MODE_HOLD := 1
@@ -43,6 +43,7 @@ const TRIGGERS := {
 	"stash_side": [E_STASH, T_NB_SIDE], "in_ring": [E_RING, T_NB_IN],
 	"break_me": [E_BREAK, T_OWN], "break_opp": [E_BREAK, T_OPP],
 	"seg_fall": [E_FALL, T_SEG],
+	"goo_any": [E_GOO, T_ALL], "unlid_own": [E_UNLID, T_OWN],
 }
 
 const CONDITIONS: Array[String] = ["low", "high", "flat", "not_low", "out_empty", "belly_empty",
@@ -194,6 +195,7 @@ class Unit:
 	var falls: int = 0
 	var nb_in_x: Array = []       # 「两边算挨着」多出来的邻居
 	var nb_out_x: Array = []
+	var unlid_at: int = NEVER     # 上一次揭盖在第几拍
 
 	func is_in(x: Unit) -> bool:
 		return x != null and (x == nb_in or x in nb_in_x)

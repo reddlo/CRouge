@@ -5,7 +5,6 @@
   "from": "封口",
   "to": "过堂",
   "days": 1,
-  "belly": "宿主这一场每块都和头一块一样重，加不上去，也减不下来",
   "dent": "盖",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "banjuhua"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 34 件（id zhaojiu）的 fx 和 text 作准"
 }

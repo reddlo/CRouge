@@ -48,6 +48,8 @@ TRIGGERS = {
     "dump_own": ("dump", lambda u, e: e.side == u.side),
     "stash_side": ("stash", lambda u, e: _is_in(u, e.unit) or _is_out(u, e.unit)),
     "in_ring": ("ring", lambda u, e: _is_in(u, e.unit)),
+    "goo_any": ("goo", lambda u, e: True),
+    "unlid_own": ("unlid", lambda u, e: e.side == u.side),
     "seg_fall": ("fall", lambda u, e: e.side == u.side and any(s in u.segs for s in e.segs)),
     "break_me": ("break", lambda u, e: e.side == u.side),
     "break_opp": ("break", lambda u, e: e.side != u.side),
@@ -68,7 +70,7 @@ CONDITIONS = {
     "ev_own": lambda b, u, e: bool(e) and e.pile is not None and e.pile[0] == u.side,
     "ev_round": lambda b, u, e: bool(e) and e.pile is not None and e.pile[2] == 1,
     "seg_tip": lambda b, u, e: u.segs[-1] == 2,
-    "opp_heavier": lambda b, u, e: b.posture_of(u.side) < 0,
+    "opp_heavier": lambda b, u, e: b.board.pressures()[1 - u.side] > b.board.pressures()[u.side],   # 看实时压力
     "front_stuck": lambda b, u, e: u.front is not None and bool(u.front.goo_until or u.front.lid_until),
     "tall": lambda b, u, e: _tall(b, u),
     "front_light": lambda b, u, e: u.front is not None and u.front.c.cap > 0 and u.front.water * 2 < u.front.c.cap,

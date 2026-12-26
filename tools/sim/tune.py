@@ -1,0 +1,94 @@
+"""批量校准：只写 data/tune.json，物品文件一个字不动（总纲第 8 节）。
+
+  py -3 -X utf8 tools/sim/tune.py margin      按上次量的边际，把超出 AIM±BAND 的往回拧
+  py -3 -X utf8 tools/sim/tune.py strong      按强阵容出现率，老出现的压下去
+  py -3 -X utf8 tools/sim/tune.py show        列出 tune.json 和物品文件里不一样的
+
+一轮之后要重量（sim.py run marginal --changed）再拧下一轮。两把尺子轮着用，理由见原型 heavy/tune.py：
+只用边际会把条件苛刻的件抬到专精阵容里爆炸，所以不接雨的系数封顶 110，强阵容里老出现的另外压。
+"""
+import json
+import sys
+
+import boot  # noqa: F401
+from boot import DATA
+import analyze as A
+from bench import load, strong_of
+from pool import load_tune, raw_items
+
+TUNE = DATA / "tune.json"
+LOW, TOP, TOP_REACT = 40, 170, 110
+AIM, BAND = 3.0, 4.0          # 目标比白板好 3 个点，±4 以内不动
+GAIN, STEP = 1.1, 25          # 每差 1 个点改 1.1%，一轮至多改 25%
+
+
+def base_tunes():
+    """每件现在的系数：tune.json 优先，其次物品文件。"""
+    over = load_tune()
+    return {it["id"]: over.get(it["id"], it.get("tune", 100)) for _, _, it in raw_items()}, \
+        {it["id"]: it for _, _, it in raw_items()}
+
+
+def clamp(item, value):
+    top = TOP_REACT if item.get("rain") == "none" else TOP
+    return int(max(LOW, min(top, round(value))))
+
+
+def by_margin():
+    tunes, items = base_tunes()
+    marg = A.item_margins(load("marginal") or {}, [i for i in tunes if i not in boot.EXCLUDED])
+    changes = {}
+    for item_id, (avg, _, _) in marg.items():
+        off = avg - AIM
+        if abs(off) <= BAND:
+            continue
+        step = max(-STEP, min(STEP, -off * GAIN))
+        new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
+        if new != tunes[item_id]:
+            changes[item_id] = new
+    return changes
+
+
+def by_strong(days=(3, 5, 8)):
+    from heavy.lab import ctx
+    catalog = ctx()[1]
+    tunes, items = base_tunes()
+    strong = {d: strong_of(d, catalog) for d in days}
+    seen = {}
+    for got in A.item_presence(strong).values():
+        for item_id, pct in got.items():
+            seen[item_id] = max(seen.get(item_id, 0), pct)
+    changes = {}
+    for item_id, pct in seen.items():
+        step = -15 if pct > 50 else -9 if pct > 35 else -5 if pct > 25 else 0
+        new = clamp(items[item_id], tunes[item_id] * (100 + step) / 100)
+        if step and new != tunes[item_id]:
+            changes[item_id] = new
+    return changes
+
+
+def write(changes):
+    over = json.loads(TUNE.read_text(encoding="utf-8")) if TUNE.exists() else {}
+    over.update(changes)
+    body = "{\n" + ",\n".join(f'"{k}":{v}' for k, v in sorted(over.items())) + "\n}\n"
+    TUNE.write_text(body, encoding="utf-8", newline="\n")
+
+
+def main():
+    how = sys.argv[1] if len(sys.argv) > 1 else "show"
+    _, items = base_tunes()
+    if how == "show":
+        for k, v in sorted(load_tune().items()):
+            print(f"{items[k]['name'] if k in items else k}({k}) {items.get(k, {}).get('tune')} → {v}")
+        return 0
+    changes = by_margin() if how == "margin" else by_strong()
+    write(changes)
+    print(f"{how}：改了 {len(changes)} 件")
+    for k, v in sorted(changes.items(), key=lambda kv: kv[1]):
+        print(f"  {items[k]['name']} → {v}")
+    print("--items " + ",".join(sorted(changes)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

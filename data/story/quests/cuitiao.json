@@ -5,7 +5,6 @@
   "from": "撑着",
   "to": "拿着呢",
   "days": 2,
-  "belly": "宿主响之前，先匀一小口水给最慢的那件",
   "dent": "急",
   "switch": [],
   "accept": [
@@ -41,5 +40,6 @@
   "pair": [
     "shitou"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 17 件（id cuitiao）的 fx 和 text 作准"
 }

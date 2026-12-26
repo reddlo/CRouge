@@ -5,7 +5,6 @@
   "from": "隔代",
   "to": "拿着呢",
   "days": 2,
-  "belly": "宿主每块后头跟一小块，落在里侧那段",
   "dent": "带小",
   "switch": [],
   "accept": [
@@ -44,5 +43,6 @@
   "pair": [
     "shuansheng"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 46 件（id xiaodenage）的 fx 和 text 作准"
 }

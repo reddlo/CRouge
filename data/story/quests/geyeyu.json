@@ -5,7 +5,6 @@
   "from": "浅浅",
   "to": "晒两天",
   "days": 2,
-  "belly": "宿主开场就是满的",
   "dent": "倒流",
   "switch": [
     {
@@ -42,5 +41,6 @@
   "pair": [
     "huili"
   ],
-  "clue": []
+  "clue": [],
+  "effect_from": "data/systems/quests.json 第 6 件（id geyeyu）的 fx 和 text 作准"
 }

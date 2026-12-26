@@ -77,12 +77,17 @@ def margin_section(catalog, margins):
 
 def position_section(catalog, by_item):
     share = A.position_share(by_item)
-    worst = max(share.values()) if share else 0
+    fair = A.position_fair()
+    ratio = [share[n] / f for n, f in zip(share, fair)]
+    worst = max(ratio)
     out = ["## 三、最合算的位置", "",
-           "同一套贪心底子里，把这件依次挪到每个位置，胜率最高的那一类就是它最合算的位置；"
-           f"每件在几套底子里取最常见的一类（五类：最里那格、近段、中段、梢段、最外那格）。"
-           f"警戒线：任何一类不超过全池 {A.LINES['位置']}%。现在最多的一类 {worst}%，{_flag(worst > A.LINES['位置'])}。", "",
-           "| " + " | ".join(share) + " |", "|" + "---|" * len(share), "| " + " | ".join(f"{v}%" for v in share.values()) + " |", ""]
+           "同一套贪心底子里，把这件依次挪到每个位置，胜率最高的那一类就是它最合算的位置（并列随机挑）；"
+           "每件在 12 套底子里取最常见的一类。五类不等宽，乱放时应占 11/22/33/22/11%。"
+           f"警戒线：任何一类不超过应占份额的 {A.LINES['位置']} 倍。现在最高 {worst:.2f} 倍，{_flag(worst > A.LINES['位置'])}。", "",
+           "| | " + " | ".join(share) + " |", "|---|" + "---|" * len(share),
+           "| 占全池 | " + " | ".join(f"{v}%" for v in share.values()) + " |",
+           "| 应占 | " + " | ".join(f"{f:.0f}%" for f in fair) + " |",
+           "| 倍数 | " + " | ".join(f"**{r:.2f}**" if r > A.LINES['位置'] else f"{r:.2f}" for r in ratio) + " |", ""]
     by_fam = {}
     for item_id, pos in by_item.items():
         by_fam.setdefault(catalog.items[item_id]["fam"], Counter()).update(pos)
