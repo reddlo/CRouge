@@ -38,6 +38,8 @@ func run() -> void:
 	verify(why.is_empty(),why)
 	game.queue_free()
 	await frame()
+	# 给外壳的音频线程一轮混音时间，避免关机时仍有解码器在释放。
+	await create_timer(0.16).timeout
 	print("MAIN PASS" if not failures else "MAIN FAIL %d" % failures)
 	quit(1 if failures else 0)
 
@@ -120,10 +122,19 @@ func exercise(id: String) -> void:
 	check_cards(id,game.shown.shelf.live,after.shelf.live,preview.cards)
 	if id != "parcel":
 		verify(page.get("changes").results.values().has(preview),id+" 画面没有拿到同一份预览")
+		if action["do"] in ["merge","nest","swap_part"]:
+			check_recipient(page,action)
 		await capture(id)
 	await click_zone(r.commit)
 	await verify_result(id,action,expected,snapshot)
 	print("MAIN ",id," ",action," ",before.money," → ",expected.state.money," ",expected.error)
+
+func check_recipient(page: Screen, action: Dictionary) -> void:
+	var uid: int = int(action.get("a",action.get("into",action.get("uid",0))))
+	var host: Dictionary = RunShelf.get_item(game.state,uid)
+	var choices: Array = page.get("changes").shown
+	verify(not choices.is_empty() and choices[0].id == host.id and choices[0].cell == host.cell,
+		"没有先显示接收件 "+str(action))
 
 func check_opponent(id: String, page: Screen, snapshot: Dictionary) -> void:
 	var foe: Dictionary = game.shown.body.foe

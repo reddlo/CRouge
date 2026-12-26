@@ -98,11 +98,14 @@ func shop_drop(use_bag: bool) -> void:
 	page.motion = 0
 	page.acted.connect(receive)
 	commands.clear()
+	data.preview = query.bind(state)
 	page.show_view(data)
 	await render()
 	var at: int = 0 if use_bag else int(data.shelf.cells)-int(data.body.goods[0].card.cells)+1
 	await operate("good0")
-	await operate("bag0" if use_bag else "cell%d" % at)
+	var to: String = "bag0" if use_bag else "cell%d" % at
+	await preview_drop(to,use_bag)
+	await operate(to)
 	if commands.is_empty():
 		printerr("拿货失败")
 		failed += 1
@@ -125,6 +128,29 @@ func shop_drop(use_bag: bool) -> void:
 	page.free()
 	page = null
 
+func query(action: Dictionary, state: Dictionary) -> Dictionary:
+	return flow.call("preview",state,action)
+
+func preview_drop(to: String, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone(to).rect.get_center())
+	else:
+		for step: int in page.zones.size()+1:
+			if page.focus_id == to:
+				break
+			page.key(KEY_E)
+	await render()
+	var note: Variant = page.get("peek")
+	var text: String = ""
+	for row: Dictionary in page.audit:
+		text += row.text
+	if note == null or not note.visible or not str(note.captions[1]).contains("先挂"):
+		printerr("没说清自动买入的位置 ",to)
+		failed += 1
+	if not text.contains("买下后收进背囊" if use_bag else "买下后挂到第"):
+		printerr("没说清最后的放置位置 ",to)
+		failed += 1
+
 func play(seed_value: int) -> void:
 	var state: Dictionary = flow.call("new_run",seed_value,"",0,{"runs":seed_value%6})
 	by_day = 0
@@ -138,6 +164,7 @@ func play(seed_value: int) -> void:
 		previous = phase
 		var action := {"do":"next"}
 		if phase != "battle" and phase != "result":
+			data.preview = query.bind(state)
 			action = await interact(data,seed_value)
 		if action.is_empty():
 			break
