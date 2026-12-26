@@ -2,6 +2,7 @@ class_name AfterAnalysis
 extends RefCounted
 ## 战后只读回放。正式结果优先用规则层的话，不自行拼“拿掉它就会输”一类推断。
 
+const Water := preload("res://src/view/common/cup_text.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 var game := Replay.new()
@@ -37,7 +38,7 @@ func _summary(result: Dictionary) -> void:
 		var line := str(word.get("text","")) if word is Dictionary else str(word)
 		if not line or "最闲" in line or "一整场一次没响" in line or "一整场只响" in line:
 			continue
-		line = line.replace("你会","我会").replace("你在","我在").replace("己方","我")
+		line = Water.line(line).replace("你会","我会").replace("你在","我在").replace("己方","我")
 		if words.size() < 3:
 			words.append(line)
 		elif "没有" in line and not words.any(func(old: String) -> bool: return "没有" in old):
@@ -52,7 +53,7 @@ func _summary(result: Dictionary) -> void:
 		words = provided
 	loss_hint = ""
 	if game.state.winner == 1:
-		loss_hint = str(result.get("loss_hint",""))
+		loss_hint = Water.line(str(result.get("loss_hint","")))
 		if loss_hint.is_empty():
 			loss_hint = _loss()
 

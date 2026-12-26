@@ -1,0 +1,109 @@
+extends SceneTree
+## 纯数据检查加卡内命中测试。不注入操作系统输入。
+
+const Detail := preload("res://src/view/common/item_card.gd")
+const Art := preload("res://src/view/common/item_art.gd")
+const Item := preload("res://src/view/common/item_view.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
+const Water := preload("res://src/view/common/cup_text.gd")
+const Live := preload("res://src/rules/phrase_live.gd")
+const Fixtures := preload("res://tests/view/battle/fixtures.gd")
+const Gallery := preload("res://tests/view/battle/gallery.gd")
+const Cut := preload("res://src/view/common/cut_theme.gd")
+const Report := preload("res://src/view/battle/after_analysis.gd")
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	_water()
+	_data()
+	_preview()
+	var card := Detail.new()
+	root.add_child(card)
+	for scale_factor: float in [1.0,1.25]:
+		Cut.text_scale = scale_factor
+		for dim: Vector2 in [Vector2(1398,370),Vector2(1448,494),Vector2(1190,493),Vector2(1080,406)]:
+			card.size = dim
+			_read(card)
+			await process_frame
+	print("CARD_PASS 五处各自展开，实算预览、原数、三行和四种尺寸两档字号")
+	quit()
+
+func _water() -> void:
+	var cases := {0:"0 杯",1:"一点水",49:"一点水",99:"一点水",100:"0.1 杯",149:"0.1 杯",
+		150:"0.2 杯",950:"1 杯",1000:"1 杯",1179:"1.2 杯",1900:"1.9 杯",1950:"2 杯",20000:"20 杯"}
+	for n: int in cases:
+		assert(Water.amount(n) == cases[n],str(n)+" "+Water.amount(n))
+		assert(Water.line("%d 滴" % n) == cases[n])
+	assert(Water.line("抽走 1.879 杯，灌 0.054 杯，落 18") == "抽走 1.9 杯，灌 一点水，落 18")
+	assert(Water.line("每杯来水，水杯落方 42。") == "每杯来水，水杯落方 42。")
+	assert(Detail.effect({"do":"灌 1179 滴"}) == "灌 1.2 杯")
+	var data := Fixtures.battle("day1-0")
+	var report := Report.new()
+	assert(report.setup(data.me,data.foe,data.log,Fixtures.items(),
+		{"words":["抽走 1.879 杯","灌 70 滴","白流 3000 滴"],"loss_hint":"少了 0.049 杯"},data.opts))
+	assert(report.words == ["抽走 1.9 杯","灌 一点水","白流 3 杯"])
+	if report.game.state.winner == 1:
+		assert(report.loss_hint == "少了 一点水")
+	for state: String in ["糊","盖","敞"]:
+		var tex := Art.texture("res://assets/art/marks/states/%s.png" % Item.MARKS[state])
+		assert(tex and tex.get_size()==Vector2(192,192))
+	print("WATER_PASS ",cases.size()," 杯数边界，战后与卡片，糊盖敞原图")
+
+func _data() -> void:
+	var count := 0
+	var unknown := PackedStringArray()
+	var catalog := Fixtures.items()
+	for id: String in catalog:
+		if not FileAccess.file_exists("res://assets/art/items/"+id+"/meta.json"):
+			unknown.append(id)
+		for tier: int in 4:
+			var side := {"cells":9,"items":[{"id":id,"tier":tier,"cell":1}]}
+			var live: Dictionary = Live.side_cards(side)[0]
+			assert(not live.has("error"),str(live))
+			var rows := Copy.rows(live)
+			assert(rows.size()<=3)
+			for row: String in rows:
+				for stale: String in ["{","}","<null>","己方","低着","高着","第声","臂 6.0秒"," 滴","每数一声"]:
+					assert(stale not in row,id+" "+row)
+			count += 1
+	print("CARDS_DATA_PASS ",count," 件次，缺图按刻名黑坯画 ",unknown)
+
+func _preview() -> void:
+	var now := {"items":[{"id":"gundan","tier":0,"cell":1}]}
+	var after := {"items":[{"id":"gundan","tier":1,"cell":1}]}
+	var result := Live.preview(now,after,1)
+	var old := result.duplicate(true)
+	var card := Detail.with_values(result.now,result.after)
+	assert(result.now.n != result.after.n)
+	var text := Copy.rows(card)[0]
+	assert(text.contains("%d（原%d）" % [result.after.n,result.now.n]),text)
+	assert(old == result)
+	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
+	assert("原" not in swapped)
+	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12（原8），敲 7（原4）")
+	assert(Copy.rows({"lines":["一","二","三","四"]}) == ["一","二","三"])
+
+func _read(card: Detail) -> void:
+	card.setup(Gallery.SAMPLE)
+	var modified := Copy.slots(card.card,0)
+	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
+	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
+	assert(Copy.slots({},5)[2] == "攒了 5")
+	assert(card._lines.size()==3 and "（原72）" in card._lines[0])
+	for i: int in 5:
+		var rect := card.slot_rect(i)
+		assert(Rect2(Vector2.ZERO,card.size).encloses(rect))
+		assert(not rect.intersects(card._info_rect()))
+		card._hover_at(rect.get_center())
+		assert(card._slot == i and card._explain.is_empty())
+	card._hover_at(card._info_rect().get_center())
+	assert(card._slot == -1 and card._explain=="★")
+	card._hover_at(card.figure.get_rect().get_center())
+	assert(card._explain=="风味")
+	card._hover_at(Vector2.ZERO)
+	assert(card._slot == -1 and card._explain.is_empty())
+	card.inspect_slot(4)
+	card.setup({"name":"未知","id":"missing"})
+	assert(card._slot==-1 and card._lines.is_empty() and card.figure._art.is_empty())

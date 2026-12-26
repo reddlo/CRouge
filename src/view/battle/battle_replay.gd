@@ -2,8 +2,10 @@ class_name BattleReplay
 extends RefCounted
 ## 仅还原日志。每层保留最初落下的事件编号，移动、拆分、换形都不得抹掉来历。
 
+const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
+const PhraseT := preload("res://src/rules/phrase.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -131,6 +133,8 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
 		"cells":int(actor.cells), "side":int(actor.side)}, true)
 	if live:
+		var original := PhraseT.item_lines(actor.id,int(e.n)) if not options.has("catalog") else []
+		card["original_lines"] = original if original else card.get("lines",[])
 		card["lines"] = live.lines
 		card["n"] = int(live.n)
 	cards[e.s] = card
@@ -144,7 +148,7 @@ func _set_plank(ref: String, actor: Dictionary, unit: Dictionary, card: Dictiona
 		for line: Dictionary in live.lines:
 			words.append("%s %s" % [line.on,line.do])
 		detail = "，".join(words)
-	planks[ref] = {"key":board_key,"name":actor.name,"slot":slots.size(),"text":detail,
+	planks[ref] = {"key":board_key,"name":actor.name,"slot":slots.size(),"text":Water.line(detail),
 		"id":actor.id, "side":int(actor.side), "seg":int(actor.seg)}
 	slots.append(ref)
 
@@ -155,7 +159,7 @@ func actor_side(ref: String) -> int:
 	return int(names.get(ref,{}).get("side",-1))
 
 static func cups(drops: int) -> String:
-	return String.num(drops/1000.0,3)+" 杯"
+	return Water.amount(drops)
 
 func lift_for(e: Dictionary, heights: Array) -> void:
 	var side := actor_side(e.s)
