@@ -281,13 +281,13 @@ func _close_check() -> void:
 		var d := board.diff()
 		winner = 0 if w0 > w1 else (1 if w1 > w0 else (0 if d > 0 else (1 if d < 0 else -1)))
 		reason = "雨停"
+	if winner != NO_WIN:
+		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
 
 
 ## 这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。
 func water_of(side: int) -> int:
 	return streak if touching == side else banked[side] * side_ticks[side]
-	if winner != NO_WIN:
-		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
 
 
 # ================= 连锁 =================
