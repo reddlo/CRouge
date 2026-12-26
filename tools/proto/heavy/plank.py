@@ -29,13 +29,21 @@ class PlankOps:
             return self.miss(u, "落了个空")
         inner = weight * u.leak_in // 100      # 带小：其中几成挪到往里一段
         rest = weight - inner
+        out_half = rest // 2 if u.split_out else 0     # 分两半，一半往外一段
+        rest -= out_half
         halves = ((rest + 1) // 2, rest // 2) if u.split else (rest,)
         pieces = [pair for half in halves for pair in self.parts(half, segs)]
         if inner:
             pieces.append((max(0, segs[0] - 1), inner))
+        if out_half:
+            pieces.append((max(segs) + 1, out_half))
         first_id, landed = -1, []
         for seg, part in pieces:
             if part <= 0:
+                continue
+            if seg > 2:                        # 梢段再往外：落下去就掉进水里
+                self.put(u, u.side, 2, shape, part)
+                self.sink((u.side, 2, shape), part, "掉", u)
                 continue
             if "尖" in u.tags:
                 self.prick(u.side, seg, part, u)
@@ -46,7 +54,7 @@ class PlankOps:
         self.out.append(Ev("fall", u.side, weight, u, (u.side, segs[0], shape), first_id, u.side, tuple(landed)))
         for y in self.units[u.side]:           # 赊到外侧邻居落块的，同一步里一起落下
             if y.owe_out and y.owed > 0 and (y.nb_out is u or u in y.nb_out_x):
-                n, y.owed = y.owed, 0
+                n, y.owed = y.owed * (100 + y.owe_bonus) // 100, 0
                 self.land(y, y.owe_shape, n, y.segs)
         return None
 

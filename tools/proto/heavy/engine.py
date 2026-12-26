@@ -122,7 +122,7 @@ class Battle(PlankOps, WaterOps):
         if self.log.on:
             for u in self.order[0]:
                 if u.plank_seg:
-                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg)
+                    self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=0, seg=u.plank_seg, name=u.c.name)
                 else:
                     self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
                 self.note_water(u)
@@ -359,8 +359,16 @@ class Battle(PlankOps, WaterOps):
 
     def inner_power(self, u):
         """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的按 nested_room_pct。"""
+        if u.inner_pct:                        # 弯里弯：力道直接给定
+            return min(self.rules.nested_max, u.inner_pct)
         base = self.rules.nested_room_pct if "容" in u.tags else self.rules.nested_pct
         return min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
+
+    def empty_bonus(self, u):
+        """板材「包袱皮」：开口在它那段、肚里空着（没套、没托付、没攒）的，落块百分比多这么多。"""
+        if u.inner is not None or u.stash or u.quest:
+            return 0
+        return sum(p.empty_belly_pct for p in self.planks[u.side] if p.empty_belly_pct and p.segs[0] in u.segs)
 
     def _retire(self, u):
         """接满时能做的事全用完了，就不再接雨，水从它旁边流过去。"""
@@ -409,6 +417,10 @@ class Battle(PlankOps, WaterOps):
                 self._shield(1 - u.side)
             ACTIONS[act["a"]](self, u, act, ev, pct)
         self.board.prot_side = -1
+        if "water_full" in ab.cond:            # 憋满了才出手的：做完水清零，算响过一次
+            u.water, u.last_ring = 0, self.t
+            u.rings += 1
+            self.note_water(u)
 
     def _shield(self, side):
         """对面动手之前：这一边还护着多少（当钉住的看，敲也敲不掉）。"""

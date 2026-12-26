@@ -104,6 +104,7 @@ def act_fall(b, u, act, ev, pct):
             u.flat_next = 0
             u.fresh = False
         pct_sum = max(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+        pct_sum += b.empty_bonus(u)            # 包袱皮：那一段肚子空着的多几成
         belly, plank = u.scale_w
         weight = n * (100 + pct_sum) * belly * plank // 1_000_000
         if own and u.fixed and weight > 0:
@@ -119,7 +120,7 @@ def act_fall(b, u, act, ev, pct):
             u.owe_shape = shape
             return b.miss(u, "先欠着")
         if u.owe and u.owed:
-            weight, u.owed = weight + u.owed, 0
+            weight, u.owed = weight + u.owed * (100 + u.owe_bonus) // 100, 0
     segs = land_segs(b, u, act)
     if own and u.shape_heavy:                  # 并进落点那段最重的一堆
         got = b.board.heaviest(u.side, (segs[0],), targets.SOLID)

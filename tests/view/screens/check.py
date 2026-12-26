@@ -58,7 +58,7 @@ def main():
     print(project, flush=True)
     if "--prepare" in sys.argv:
         return
-    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", [])]
+    tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", [])]
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
     for test, args in tests:

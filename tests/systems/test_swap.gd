@@ -10,7 +10,7 @@ func test_mouth_k(t) -> void:
 	var d := H.db()
 	t.eq(B.mouth_k({"on": "full"}, 5, d), 100, "接满 100")
 	t.eq(B.mouth_k({"on": "full", "if": "low"}, 5, d), 170, "低着才做 170")
-	t.eq(B.mouth_k({"on": "tick2"}, 5, d), 40, "五秒件每两秒 40")
+	t.eq(B.mouth_k({"on": "tick2"}, 5, d), 32, "五秒件每两秒 32（160 ÷ 5）")
 	t.eq(B.mouth_k({"on": "call_opp", "nth": 2, "max": 1}, 5, d), 528, "第二声每场一次：240×2.2")
 
 

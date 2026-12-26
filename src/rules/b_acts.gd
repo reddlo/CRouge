@@ -16,6 +16,17 @@ func run_part(_u: T.Unit, _act: Dictionary, _ev: T.Ev, _pct: int, _op: int) -> v
 	pass
 
 
+## 板材「包袱皮」：开口在它那段、肚里空着（没套、没托付、没攒）的，落块百分比多这么多。
+func empty_bonus(u: T.Unit) -> int:
+	if u.inner != null or u.stash or u.quest:
+		return 0
+	var n := 0
+	for p in planks[u.side]:
+		if p.empty_belly_pct and p.segs[0] in u.segs:
+			n += p.empty_belly_pct
+	return n
+
+
 func per_value(u: T.Unit, act: Dictionary, ev: T.Ev) -> int:
 	var name: String = act["per"]
 	var value := 0
@@ -154,6 +165,7 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			u.flat_next = 0
 			u.fresh = false
 		var pct_sum := maxi(-60, u.pct - u.fade * u.falls) if own and u.fade else u.pct
+		pct_sum += empty_bonus(u)              # 包袱皮：那一段肚子空着的多几成
 		weight = T.fdiv(n * (100 + pct_sum) * u.belly * u.plank, 1000000)
 		if own and u.fixed and weight > 0:
 			u.fixed_w = weight
@@ -170,7 +182,7 @@ func act_fall(u: T.Unit, act: Dictionary, ev: T.Ev, pct: int) -> void:
 			miss(u, "先欠着")
 			return
 		if u.owe and u.owed:
-			weight += u.owed
+			weight += u.owed * (100 + u.owe_bonus) / 100
 			u.owed = 0
 	var segs := land_segs(u, act)
 	if own and u.shape_heavy:                   # 并进落点那段最重的一堆

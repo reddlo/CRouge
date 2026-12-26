@@ -211,6 +211,12 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))
 		failed += 1
 		return {}
+	if phase == "plank" and commands.is_empty():
+		if not await operate(page.main_id):
+			failed += 1
+			return {}
+		if commands.is_empty() and page.overlay == "replace":
+			await operate(page.main_id)
 	if copy != data or commands.size() != 1:
 		printerr("数据被改变或动作数错误 ",seed_value," ",phase," ",id," ",commands)
 		failed += 1

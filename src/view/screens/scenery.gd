@@ -7,6 +7,8 @@ const DEFAULTS := {
 	"漏网":"板缝","别晃":"板缝","两片":"板缝","封口":"封口家"
 }
 static var table: Dictionary = {}
+# meta 给出了板沿。坐标以 1920 宽为基准，实测屋顶在板沿上方 114，桩脚在下方 52。
+static var distant := Rect2(1038,492,802,166)
 static var cache: Dictionary = {}
 var key: String
 var depth: float
@@ -21,6 +23,10 @@ func setup(view: Dictionary, motion: int) -> void:
 			push_error(DIR+"meta.json 缺 scenes")
 			return
 		table = data.scenes
+		var plank: Array = data.get("fixed_plank",[])
+		if plank.size() == 4:
+			var k: float = 1920.0/data["size"][0]
+			distant = Rect2(plank[0]*k,plank[1]*k-114,(plank[2]-plank[0])*k,166)
 	var top: Dictionary = view.top
 	var b: Dictionary = view.body
 	var loc: Dictionary = b.get("foe",b)
@@ -86,13 +92,24 @@ func landmark(c: Control, pos: Vector2) -> bool:
 	if key == "" or not cache.has(key):
 		return false
 	var crop: Rect2 = {
-		"shuikou":Rect2(0,0,1179,1041), "dangzhong":Rect2(0,165,744,681),
-		"fengkoujia":Rect2(0,106,1131,965), "shaichang":Rect2(0,99,1233,953),
+		"shuikou":Rect2(12,372,830,502), "dangzhong":Rect2(0,169,731,499),
+		"fengkoujia":Rect2(0,106,1131,965), "shaichang":Rect2(155,117,870,673),
 		"banfeng":Rect2(0,0,1180,825)
 	}.get(key.trim_suffix("-late"),Rect2(0,0,1110,999))
-	var span: Vector2 = crop.size*minf(341/crop.size.x,271/crop.size.y)
+	var span: Vector2 = crop.size*minf(360/crop.size.x,276/crop.size.y)
 	c.draw_texture_rect_region(cache[key][2],Rect2(pos-Vector2(0,span.y),span),Rect2(crop.position*2,crop.size*2))
 	return true
+
+func horizon(c: Control, origin: Vector2, width: float) -> void:
+	if not cache.has(key):
+		return
+	var src := Rect2(distant.position*2,distant.size*2)
+	var span: Vector2 = distant.size*(width/distant.size.x)
+	var w: float = span.x
+	var h: float = span.y
+	c.shape([-7,h*0.53,w*0.59,h*0.45,w*0.65,-6,w*0.9,-3,w*0.91,h*0.42,
+		w+7,h*0.51,w+4,h*0.95,w*0.6,h*1.1,-11,h*0.95],c.BASE,origin)
+	c.draw_texture_rect_region(cache[key][2],Rect2(origin,span),src)
 
 func draw_layer(c: Control, tex: Texture2D, r: Rect2, margin: Vector2, alpha: float) -> void:
 	if tex == null:

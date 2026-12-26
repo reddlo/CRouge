@@ -5,6 +5,9 @@ var cursor: int = 0
 var pace: float
 var revealed: float
 var length: int
+var actor_rect: Rect2
+var _mask_of: Texture2D
+var _paper_cut: Texture2D
 
 func reset_page() -> void:
 	super.reset_page()
@@ -78,8 +81,8 @@ func paint() -> void:
 		state = mood(line)
 	cast_member(body.who,state)
 	if body.who != "" and speaker != body.who:
-		slab(Rect2(1300,597,257,63),PLUM,-4)
-		words(Rect2(1307,596,243,60),body.who,32,PAPER,true,1)
+		slab(Rect2(580,599,254,67),PLUM,-4)
+		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
 	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
 	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
 	var txt: String = utterance(line)
@@ -101,21 +104,42 @@ func paint() -> void:
 			button("all",Rect2(882,942,433,98),"一口气听完",{},false,"",33)
 			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
 
-# 原画的板沿在 y=606，右端的台子和钉子保留。按实际墨迹等比缩放，扁的仍然扁。
+# 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
 func cast_member(who: String, state: String) -> void:
+	actor_rect = Rect2()
 	if who == "":
 		return
-	var slot := Rect2(1017,94,826,512)
-	if who == "倒倒" and state == "idle":
-		slot = Rect2(1017,-3,826,558)
 	var tex: Texture2D = portrait(who,state)
 	if tex == null:
 		return
 	var src: Rect2 = bounds_for(who,state,tex)
-	var scale_to: Vector2 = slot.size/src.size
-	var span: Vector2 = src.size*minf(scale_to.x,scale_to.y)
-	var x: float = slot.get_center().x-span.x*0.5
-	draw_texture_rect_region(tex,Rect2(Vector2(x,slot.end.y-span.y),span),src)
+	var area := Vector2(791,517)
+	var foot: float = 613
+	if who == "倒倒" and state == "idle":
+		area.y = 561
+		foot = 557
+	var fit: Vector2 = area/src.size
+	var span: Vector2 = src.size*minf(fit.x,fit.y)
+	var x: float = minf(715-span.x*0.5,1011-span.x)
+	actor_rect = Rect2(Vector2(x,foot-span.y),span)
+	beam(Rect2(117,641,899,89),-49)
+	if DisplayServer.get_name() != "headless":
+		cut_gap(tex,src)
+	draw_texture_rect_region(tex,actor_rect,src)
+
+func cut_gap(tex: Texture2D, src: Rect2) -> void:
+	if _mask_of != tex:
+		var mask: Image = tex.get_image()
+		if mask.is_compressed():
+			mask.decompress()
+		var blank := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
+		blank.fill(BASE)
+		var cut := Image.create_empty(mask.get_width(),mask.get_height(),false,Image.FORMAT_RGBA8)
+		cut.blit_rect_mask(blank,mask,Rect2i(Vector2i.ZERO,mask.get_size()),Vector2i.ZERO)
+		_paper_cut = ImageTexture.create_from_image(cut)
+		_mask_of = tex
+	for offset: Vector2 in [Vector2(-11,0),Vector2(-7,-10),Vector2(2,-12),Vector2(11,-6),Vector2(12,3),Vector2(-8,7)]:
+		draw_texture_rect_region(_paper_cut,Rect2(actor_rect.position+offset,actor_rect.size),src)
 
 func bounds_for(who: String, state: String, tex: Texture2D) -> Rect2:
 	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})

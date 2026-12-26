@@ -10,7 +10,7 @@ const SOURCE := {
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
-	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank"
+	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
 const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
@@ -19,7 +19,7 @@ const REST := ["title","title-save","handle","handle-open","handle-all","handle-
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","shop-first","lining-only","spendable"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -46,6 +46,10 @@ static func data(n: String) -> Dictionary:
 		var file := "res://data/story/scenes/day1_filler.json"
 		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 		v.body.reply = scene.choices[1 if n == "event-aside" else 2].reply
+		return v
+	if n.begins_with("way-"):
+		var v: Dictionary = data("map")
+		v.body.options[0].place = ["晒场","当中","水口","板缝","封口家"][int(n.get_slice("-",1))]
 		return v
 	if n.begins_with("place-") or n.begins_with("resident-"):
 		return landscape(n)
@@ -107,7 +111,7 @@ static func variant(n: String) -> Dictionary:
 			view.body.parts = [view.body.parts[2]]
 			view.body.service = {"lining":{"price":2,"ok":true,"why":""}}
 			view.can.erase("scrap")
-		"lay","aim","lay-block","relocate":
+		"lay","aim","lay-block","relocate","topple","topple-aim":
 			manual_plank(view,n)
 		"pick-later":
 			extra_choices(view)
@@ -128,11 +132,7 @@ static func variant(n: String) -> Dictionary:
 		"dents":
 			add_marks(view)
 		"spares":
-			view.can.append("swap_part")
-			view.bag.loose = data("shop-dao").body.parts
-			var after: Dictionary = view.shelf.items[0].duplicate(true)
-			after.lines[0]["do"] = "落圆 8"
-			view.bag.loose[0].previews = [{"uid":1,"card":after}]
+			with_spare(view)
 		"dao","dao-flaw","dao-parts","dao-lining":
 			dao(view)
 		"tonight":
@@ -146,6 +146,13 @@ static func variant(n: String) -> Dictionary:
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 
+static func with_spare(view: Dictionary) -> void:
+	view.can.append("swap_part")
+	view.bag.loose = data("shop-dao").body.parts
+	var after: Dictionary = view.shelf.items[0].duplicate(true)
+	after.lines[0]["do"] = "落圆 8"
+	view.bag.loose[0].previews = [{"uid":1,"card":after}]
+
 static func extra_choices(view: Dictionary) -> void:
 	for c: Dictionary in data("end").shelf.items.slice(4):
 		view.body.options.append({"i":view.body.options.size(),"name":c.name,"card":c,"ok":true,"why":""})
@@ -158,9 +165,14 @@ static func manual_plank(view: Dictionary, n: String) -> void:
 	view.body.options[1].segs = [2]
 	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"这一段铺满了"},{"seg":2,"ok":true},
 		{"seg":3,"ok":false,"why":"只能铺在中段"}]
+	view.body.options[0].seg_why = {"1":"满了，要换下一块","2":"","3":""}
+	view.body.laid[0].text = "落下的方块钉在这一段。"
+	view.body.laid[1].text = "这一段的圆块滚过去时，留一块方的。"
 	if n == "relocate":
-		view.body.displaced = view.body.laid.pop_front()
-		view.body.options = [{"i":0,"name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+		view.body.laid[0] = view.body.options[0].duplicate(true)
+		view.body.laid[0].seg = 1
+		view.body.spare = [{"i":0,"id":"a","name":"长钉","text":"落下的方块钉在这一段。","segs":[2,3]}]
+		view.body.options = []
 
 # 首局样例已跳过弯法，按真实功能表组装第三局可见的选择页。
 static func unlocked_bends() -> Dictionary:
@@ -250,6 +262,10 @@ static func actions(n: String) -> Array:
 	match n:
 		"aim":
 			return ["plank0","@seg2"]
+		"topple":
+			return ["plank0","seg1","@replace1"]
+		"topple-aim":
+			return ["plank0","@seg1"]
 		"lay-block":
 			return ["plank2","seg1"]
 		"relocate":
