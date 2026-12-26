@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same"]:
 		call(f)
 
 
@@ -490,3 +490,12 @@ func p9_stalls() -> void:
 		if first_ok and str(sc.get("kind", "")) == "mainline" and sc.get("cast", []).has("掂掂"):
 			bad.append(str(sc["id"]))
 	ok(bad.is_empty(), "剧情9 第一局的主线不让掂掂出场 %s" % str(bad))
+
+
+## {dianzi_n} 和骨架的计数同一份：歇过以后从一数起。
+func w_dianzi_same() -> void:
+	var s := RunFlow.new_run(111, "plain", 0, {"runs": 2})
+	s["day"] = 5
+	ok(str(RunWords.fill_value(s, "dianzi_n")) == RunEvents.count_words(RunEvents.dianzi_count(s)), "垫子的数和骨架同一份")
+	s["dianzi_rest"] = 3
+	ok(str(RunWords.fill_value(s, "dianzi_n")) == "二", "垫子歇过以后从一数起")
