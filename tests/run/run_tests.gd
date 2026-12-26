@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -595,3 +595,25 @@ func t_round3_quest_flow() -> void:
 	var r3 := RunFlow.act(s3, {"do": "choose", "i": 0})
 	var b := RunEvents.body(r3["state"])
 	ok(r3["ok"] and b.get("reply") is Dictionary and str(b["gain"]) != "", "交了托付：收的人有反应，也说清拿到什么")
+
+
+func t_round3_sys() -> void:
+	var s := RunFlow.new_run(4, "plain", 0, {"runs": 2})
+	var lent := RunShelf.new_item(s, "menkan", 0)
+	lent["tonight_only"] = true
+	RunShelf.place_new(s, lent)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(lent["uid"])})
+	ok(not r["ok"] and str(r["error"]) != "", "借来的不许卖，说一句为什么")
+	var v := RunFlow.view(s)
+	ok(v["shelf"]["items"].any(func(c): return bool(c.get("tonight_only", false))), "卡片带 tonight_only")
+	ok(v["shelf"]["items"].all(func(c): return c.has("partners") and c.has("flaw") and c.has("terms") or c.has("partners") and c.has("flaw")), "卡片带 partners、flaw")
+	ok(v["shelf"]["segs"].size() == 3 and str(v["shelf"]["segs"][1]).contains("×%d" % int(v["shelf"]["arms"][1])), "段的倍数按当前的臂生成")
+	var host := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, host)
+	host["inner"] = {"uid": 99, "id": "gundan", "tier": 0, "tonight_only": true}
+	s["day"] = 2
+	RunFlow._morning(s)
+	ok(RunShelf.get_item(s, int(host["uid"]))["inner"] == null and s["notes"].any(func(n): return str(n).contains("还回去了")), "清早连肚里借来的一起收走，说一句还回去了")
+	var b := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, b)
+	ok(RunFlow.view(s)["shelf"]["items"].any(func(c): return not c["partners"].is_empty()), "能合的写进 partners")
