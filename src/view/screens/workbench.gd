@@ -174,7 +174,7 @@ func workbench() -> void:
 		why = service("lining").why
 	elif not can("swap_part"):
 		why = "现在不能换件"
-	elif top.money < price:
+	elif spendable() < price:
 		why = "块不够"
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
 	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 块" % price if price > 0 else "")

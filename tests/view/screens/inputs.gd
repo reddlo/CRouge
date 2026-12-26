@@ -103,6 +103,7 @@ func journey() -> void:
 	await route("shop",["good0","bag1"],{"do":"buy","i":0})
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
+	await route("spendable",["buy","reroll"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
 	await route("event",["more","more","answer0"],{"do":"choose","i":0})
 	await route("event-long",["all","answer0"],{})

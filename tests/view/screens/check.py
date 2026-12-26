@@ -30,7 +30,9 @@ def prepare():
         for line in settings:
             if not line.startswith("run/main_scene="):
                 print(line, file=f)
+    # 物品原画已逾千张，实局校验按开发态按需读 PNG。私有桌面另做逐像素验收。
     (project / "art/.gdignore").touch()
+    (project / "assets/art/items/.gdignore").touch()
     run(project, "import", "--import", marker="")
     (OUT / "preview.txt").write_text(project.name, encoding="utf8")
     return project

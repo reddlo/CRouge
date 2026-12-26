@@ -64,6 +64,9 @@ func _process(delta: float) -> void:
 		drift = dest
 		tilt = 0
 
+func spendable() -> int:
+	return int(top.get("spendable",top.money))
+
 func header() -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+950,117),INK,-8)
 	words(Rect2(42,5,216,75),"第 %d 天" % top.day,43,PAPER,true)
