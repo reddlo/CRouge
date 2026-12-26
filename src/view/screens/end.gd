@@ -3,7 +3,7 @@ const Parts := preload("res://src/view/screens/page_parts.gd")
 
 ## 结局页标题：先说输赢，再说发生了什么（剧情线 12-28）。
 const TITLES := {"先住下":"输了：被拴在晒场","动了一下":"赢了：板动了一下","本户":"赢了：住进最低处",
-	"今晚我来":"赢了：换你来垫","平":"赢了：两边一样重","差一粒":"赢了：差一粒"}
+	"今晚我来":"赢了：换你来垫","平":"赢了：提起封口坛","差一粒":"赢了：差一粒"}
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
 var world := preload("res://src/view/screens/scenery.gd").new()
@@ -103,7 +103,7 @@ func paint() -> void:
 	if not cards.is_empty():
 		choose_item()
 		var pick_action := {"do":"pick","i":int(body.pick[selected].i)}
-		primary_button("eat","吞下这件，让板动起来",pick_action)
+		primary_button("eat","吞下这件，让自己有重量",pick_action)
 	elif choices.is_empty():
 		var done: bool = body.get("done",false)
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
