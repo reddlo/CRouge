@@ -135,7 +135,10 @@ def start(name: str, seed: str) -> int:
         end = time.monotonic() + 90
         while not alive(name):
             if time.monotonic() > end:
-                log_error(name, "九十秒没开起来，见 game.log")
+                pid = state(name).get("pid")
+                if pid:
+                    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+                log_error(name, "九十秒没开起来，见 game.log；已关掉进程")
                 print("游戏没开起来，请告诉主持人。")
                 return 1
             time.sleep(0.5)
