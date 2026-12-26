@@ -1,0 +1,45 @@
+<svg data-open="512 868" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" data-kind="item" data-object="biegguo" data-name="瘪锅" data-slots="2" data-hook="205 367" data-mouth="494 357" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" data-tier="2" data-width="94">
+<g id="pad" inkscape:groupmode="layer" inkscape:label="pad">
+<path fill="#FFFCF3" fill-rule="evenodd" d="M238.6 428.1L258.8 582.1L283.6 583.1L296.3 584.4L308.7 587.5L320.6 592.2L331.7 598.5L341.9 606.3L350.9 615.3L358.7 625.5L364.9 636.7L388 685.3L498.8 654.4L509.8 652.1L521 651L532.3 651.4L543.4 653L645.2 674.5L678.4 589L683.6 577.8L690.2 567.4L698.1 558L707.2 549.6L717.3 542.6L728.3 536.9L739.9 532.7L752 530.1L764.3 529L776.6 529.6L778.1 529.9L802.5 444.3L775.6 410.1L480.9 460.6L465.8 462L450.6 460.9Z" data-cavity="paper"/>
+</g>
+<g id="water" inkscape:groupmode="layer" inkscape:label="water">
+<defs><clipPath id="level"><path fill="#181926" fill-rule="evenodd" d="M238.6 428.1L258.8 582.1L283.6 583.1L296.3 584.4L308.7 587.5L320.6 592.2L331.7 598.5L341.9 606.3L350.9 615.3L358.7 625.5L364.9 636.7L388 685.3L498.8 654.4L509.8 652.1L521 651L532.3 651.4L543.4 653L645.2 674.5L678.4 589L683.6 577.8L690.2 567.4L698.1 558L707.2 549.6L717.3 542.6L728.3 536.9L739.9 532.7L752 530.1L764.3 529L776.6 529.6L778.1 529.9L802.5 444.3L775.6 410.1L480.9 460.6L465.8 462L450.6 460.9Z" />
+</clipPath></defs><g clip-path="url(#level)">
+<path fill="#60D6E6" fill-rule="evenodd" d="M-5 540h1040v1100h-1040Z" />
+</g>
+</g>
+<g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
+<path fill="#181926" fill-rule="evenodd" d="M111 265L463 313L827 255L890 344L484 404L113 374Z" />
+<path fill="#181926" fill-rule="evenodd" d="M203 417L35 291L26 356L44 433L167 481L186 433L94 391L90 365Z" />
+<path fill="#181926" fill-rule="evenodd" d="M739 380L814 259L925 93L990 136L951 238L849 426ZM940 157L952 172L911 230L897 220Z" />
+<path fill="#181926" fill-rule="evenodd" d="M315 769L492 711L648 773L742 751L711 836L320 875Z" />
+<g transform="translate(512 825) rotate(0) scale(1)" >
+<path fill="#181926" fill-rule="evenodd" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
+</g>
+<path fill="#181926" fill-rule="evenodd" d="M176 673L280 677L337 797L370.6 787.6L372.3 776.5L393.3 763.5L405.4 778L524 745L704 783L766 623L838 663L906 424L815 308L465 368L129 316ZM238.6 428.1L258.8 582.1L283.6 583.1L296.3 584.4L308.7 587.5L320.6 592.2L331.7 598.5L341.9 606.3L350.9 615.3L358.7 625.5L364.9 636.7L388 685.3L498.8 654.4L509.8 652.1L521 651L532.3 651.4L543.4 653L645.2 674.5L678.4 589L683.6 577.8L690.2 567.4L698.1 558L707.2 549.6L717.3 542.6L728.3 536.9L739.9 532.7L752 530.1L764.3 529L776.6 529.6L778.1 529.9L802.5 444.3L775.6 410.1L480.9 460.6L465.8 462L450.6 460.9Z" data-wall="shell" data-intact="M129 316L176 673L280 677L337 797L524 745L704 783L766 623L838 663L906 424L815 308L465 368Z"/>
+</g>
+<g id="cuts" inkscape:groupmode="layer" inkscape:label="cuts">
+<g transform="translate(202 300) rotate(8) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L64.7 -8L101.6 -5L154 0L64.7 8Z" data-knife="16"/>
+</g>
+<g transform="translate(542 334) rotate(-9) scale(1)" >
+<path fill="#FFFCF3" fill-rule="evenodd" d="M0 0L89 -4L139.9 -2.5L212 0L89 4Z" data-knife="8"/>
+</g>
+
+</g>
+<g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
+<g transform="translate(495 351) rotate(0) scale(0.91)" >
+<path fill="#594469" fill-rule="evenodd" d="M-107 12L-99 -31L-57 -37L-42 -9L36 -13L60 -41L109 -38L99 16L16 26Z" />
+<path fill="#FFFCF3" fill-rule="evenodd" d="M-54 -21L-7 -18L49 -24L29 3L-32 8Z" />
+</g>
+<g transform="translate(326 727) rotate(46) scale(1.08)" >
+<path fill="#748249" fill-rule="evenodd" d="M-76 -25L17 -24L79 -6L52 24L-55 43L-68 23Z" />
+</g>
+<g transform="translate(740 666) rotate(-35) scale(0.79)" >
+<path fill="#594469" fill-rule="evenodd" d="M-97 -33L91 -25L107 23L-84 31Z" />
+</g>
+</g>
+<g id="dent" inkscape:groupmode="layer" inkscape:label="dent">
+<path fill="#594469" fill-rule="evenodd" d="M373.295 775.4580748663102l18 -13l14 20l-14 -10Z" />
+</g>
+</svg>
