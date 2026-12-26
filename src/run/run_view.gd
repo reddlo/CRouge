@@ -157,7 +157,7 @@ static func bag(s: Dictionary) -> Dictionary:
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
 	var partners: Array = RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
-	var c := RunCards.card(h, {"partners": partners})
+	var c := RunCards.card(h, {"partners": partners, "side": RunCards.side_of(s)})
 	c["tonight_only"] = bool(h.get("tonight_only", false))
 	c["bench"] = bool(h.get("bench", false))
 	for r in s.get("quests", []):

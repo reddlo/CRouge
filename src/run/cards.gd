@@ -2,9 +2,6 @@ class_name RunCards
 ## 把一件手里的物品（或一件货）拼成界面要的「卡片」。句子按零件表现拼，数字按预算公式现算。
 
 const TIER_NAMES := ["薄", "厚", "实", "沉"]
-const DIR_CN := {"in": "里", "out": "外"}
-const SIDE_CN := {"own": "己方", "opp": "对面"}
-const SEG_CN := {"here": "这一段", "near": "近段", "mid": "中段", "tip": "梢段", "away": "中段或梢段", "any": ""}
 
 
 ## h 是手里的物品字典（契约 4-run 第 1 节），extra 里可放 price、sell、twin。
@@ -35,7 +32,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		var pick: Dictionary = diff[0] if not diff.is_empty() else (star_l[0] if not star_l.is_empty() else {})
 		c["star"] = {"tier": st, "text": ("%s：%s" % [pick.get("on", ""), pick.get("do", "")]) if not pick.is_empty() else "", "on": tier >= st}
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）
-	var pc := phrase_card(h)
+	var pc := phrase_card(h, extra.get("side", {}))
 	c["lines"] = pc["lines"]
 	c["terms"] = pc["terms"]
 	c["belly"] = belly(h, pc["lines"])
@@ -43,28 +40,32 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	return c
 
 
-const CatalogT := preload("res://src/rules/catalog.gd")
-const IO_ := preload("res://src/rules/data_io.gd")
-
-
-## 静态卡：换过件、套着、带托付凹痕的先让功能系统拼成定义，再交给 Phrase.card_of；每次现算（卡面的字还在改）。
-static func phrase_card(h: Dictionary) -> Dictionary:
-	var cat: RefCounted = CatalogT.default_catalog()
+## 卡上的效果行走引擎的出口 PhraseLive.single_card（肚子、百分比、凹痕加的空响都算进数，审查二 卡面 0）。
+## 手里的（有 uid）先让功能系统拼成阵容里的一件；货、战利品、野物直接按 id、tier、inner。
+## side 是这一边的 money、ctx（按钱、按晚数算的件要用）。出错退回 Phrase.item_card。返回 {lines, terms, n}。
+static func phrase_card(h: Dictionary, side: Dictionary = {}) -> Dictionary:
 	var tier := int(h.get("tier", 0))
-	var comp: Variant = null
-	if h.has("uid") and (h.get("mouth") is Dictionary or h.get("bottom") is Dictionary or str(h.get("lining", "")) != ""
-			or str(h.get("quest", "")) != "" or not h.get("dents", []).is_empty() or bool(h.get("flaw_off", false))):
+	var bi: Dictionary = {}
+	if h.has("uid") and int(h.get("uid", 0)) != 0:
 		var built := Assemble.build(h, {}, SysData.db())
 		if not built.has("error"):
-			comp = cat.get_def(IO_.norm(built["def"]), tier)
-	if comp == null:
-		comp = cat.get_c(str(h["id"]), tier)
-	if comp == null:
-		return {"lines": [], "terms": []}
-	var inner: Variant = null
-	if h.get("inner") is Dictionary:
-		inner = cat.get_c(str(h["inner"]["id"]), int(h["inner"].get("tier", 0)))
-	return Phrase.card_of(comp, [], inner, [])
+			bi = built["bi"]
+	else:
+		bi = {"id": str(h["id"]), "tier": tier}
+		if h.get("inner") is Dictionary:
+			bi["inner"] = h["inner"]
+	var r: Dictionary = {"error": "拼不成"}
+	if not bi.is_empty():
+		r = PhraseLive.single_card(bi, side) if h.has("uid") and int(h.get("uid", 0)) != 0 else PhraseLive.single_card(bi)
+	if r.has("error"):
+		var old := Phrase.item_card(str(h["id"]), tier)
+		return {"lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0))}
+	return r
+
+
+## 这一边的 money、ctx，给按钱、按晚数算的件用。
+static func side_of(s: Dictionary) -> Dictionary:
+	return {"money": int(s.get("money", 0)), "ctx": RunFoes.ctx(s)}
 
 
 static func _tags(it: Dictionary, h: Dictionary) -> Array:
@@ -119,115 +120,6 @@ static func patched(h: Dictionary, lines: Array = []) -> Dictionary:
 		var lid := str(h["lining"])
 		out["lining"] = {"name": str(SysData.db().get("parts", {}).get(lid, {}).get("name", lid)), "text": SysText.part_text(lid, h)}
 	return out
-
-
-## 每条效果一行：{on, do, to, limit}，最多三行。
-## 每条效果一行：{on, do, to, limit}，最多三行。数字是装完、套完、换完以后真会落的（11 第 11 节、12 第 5 条）：
-## 有手里的物品时先让功能系统拼一遍（Assemble.build），用拼好的定义和肚子倍率算。
-static func lines(it: Dictionary, tier: int, h: Dictionary = {}) -> Array:
-	var def := it
-	var scale := 100
-	if not h.is_empty() and h.has("uid"):
-		var built := Assemble.build(h, {}, SysData.db())
-		if not built.has("error"):
-			def = built["def"]
-			var bi: Dictionary = built["bi"]
-			scale = int(bi.get("belly", 100)) * (100 + int(bi.get("pct", 0))) / 100
-	var out: Array = []
-	var abil: Array = RunNumbers.active(def, tier)["abil"]
-	for ab in abil:
-		if out.size() >= 3:
-			break
-		out.append(_line(def, tier, ab, scale))
-	return out
-
-
-static func _line(it: Dictionary, tier: int, ab: Dictionary, scale: int = 100) -> Dictionary:
-	var parts := RunData.parts()
-	var trig: Dictionary = parts["triggers"].get(str(ab["on"]), {})
-	var on := str(trig.get("card", trig.get("cn", ab["on"])))
-	var nth := int(ab.get("nth", 0))
-	on = on.replace("第{nth}瓢", "每一瓢" if nth == 0 else "第%s瓢" % _cn_num(nth)).replace("{nth}", _cn_num(nth) if nth > 0 else "")
-	var conds: Array = []
-	var cif: Variant = ab.get("if", null)
-	for c in (cif if cif is Array else ([cif] if cif != null else [])):
-		var cs: Dictionary = parts["conditions"].get(str(c), {})
-		conds.append(str(cs.get("card", cs.get("cn", c))))
-	if not conds.is_empty():
-		on += "，若" + "、".join(conds)
-	var dos: Array = []
-	var to := ""
-	for act in ab["do"]:
-		dos.append(_act_text(it, tier, act, scale))
-		if to == "":
-			to = _target(act)
-	var limit := ""
-	if ab.has("max"):
-		limit = "每场 %d 次" % int(ab["max"])
-	if ab.has("mod"):
-		limit = ("%s，" % limit if limit != "" else "") + "每 %d 次一回" % int(ab["mod"][0])
-	return {"on": _clean(on), "do": _clean("，".join(dos)), "to": _clean(to), "limit": limit}
-
-
-const K_CN := {"no_leak": "水过它不漏", "backflow": "装不下的水往里走", "sieve": "流过它的水全白流", "gas_keep": "顶过去的气不漏",
-	"lid_rain": "盖着也照接雨", "fish_any": "对面的也捞"}
-const FALL_LIKE := ["fall", "grow", "gas", "boost_next", "boost_all", "again"]
-
-
-static func _act_text(it: Dictionary, tier: int, act: Dictionary, scale: int = 100) -> String:
-	var spec: Dictionary = RunData.parts()["actions"].get(str(act["a"]), {})
-	var n := RunNumbers.act_n(it, tier, act)
-	var t := str(spec.get("card", spec.get("cn", act["a"])))
-	if str(act.get("side", "")) == "opp" and spec.has("card_opp"):
-		t = str(spec["card_opp"])
-	elif n < 0 and spec.has("card_neg"):
-		t = str(spec["card_neg"])
-	elif act.has("set") and spec.has("card_" + str(act["set"])):
-		t = str(spec["card_" + str(act["set"])])
-	var shown := n
-	match str(spec.get("unit", "")):
-		"cup":
-			shown = maxi(1, absi(n) / 1000)
-		"sec", "call":
-			shown = maxi(1, absi(n) / 10)
-		_:
-			if FALL_LIKE.has(str(act["a"])):
-				shown = n * scale / 100
-	t = t.replace("{n}", str(shown)).replace("{shape}", str(act.get("shape", "")))
-	t = t.replace("{to}", str(act.get("to", ""))).replace("{dir}", DIR_CN.get(str(act.get("dir", "in")), "里"))
-	t = t.replace("{tag}", str(act.get("tag", ""))).replace("{side}", "对面" if str(act.get("side", "")) == "opp" else "我")
-	t = t.replace("{ticks}", str(maxi(1, int(act.get("ticks", 10)) / 10))).replace("{who}", _target(act))
-	t = t.replace("{seg}", str(RunData.parts()["targets"].get("land", {}).get(str(act.get("seg", "here")), "正下方")))
-	t = t.replace("{give}", str(act.get("give", 50))).replace("{k}", str(K_CN.get(str(act.get("k", "")), "")))
-	return t
-
-
-## 没换掉的 {占位} 一律去掉，免得字里漏出程序的东西（12 第 6 条）。
-static func _clean(t: String) -> String:
-	var re := RegEx.create_from_string("\\{[a-z_]+\\}")
-	return re.sub(t, "", true).replace("  ", " ").strip_edges()
-
-
-static func _target(act: Dictionary) -> String:
-	var tg: Dictionary = RunData.parts()["targets"]
-	if act.has("who"):
-		return str(tg["items"].get(str(act["who"]), act["who"]))
-	var pile: Variant = act.get("pile", null)
-	if pile is Dictionary:
-		var s: String = SIDE_CN.get(str(pile.get("side", "own")), "") + SEG_CN.get(str(pile.get("seg", "any")), "")
-		return s + "一堆" + (str(pile["shape"]) if pile.has("shape") and str(pile["shape"]) != "any" else "")
-	if pile is String and pile == "ev":
-		return "那一堆"
-	if act.has("seg"):
-		return str(tg["land"].get(str(act["seg"]), act["seg"]))
-	if str(act["a"]) in ["fall", "gas", "dump"]:
-		return "正下方"
-	return "自己"
-
-
-static func _cn_num(n: int) -> String:
-	var cn := ["", "一", "二", "三", "四", "五", "六"]
-	return cn[n] if n < cn.size() else str(n)
 
 
 ## 毛病（契约四 2.3）：{n,name,clause,off}，卸掉了或没有是 null。
