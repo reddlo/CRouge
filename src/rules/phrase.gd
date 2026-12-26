@@ -264,7 +264,7 @@ static func _mod_limits(r: Dictionary) -> PackedStringArray:
 	for k in range(1, a + 1):
 		if not bs.any(func(x): return int(x) % a == k % a):
 			skips.append(str(k))
-	out.append("每触发 %d 次，第 %s 次不生效" % [a, "、".join(skips)])
+	out.append("每数到第 %s 次不生效（%d 次一轮）" % ["、".join(skips), a])
 	return out
 
 
@@ -408,7 +408,7 @@ static func join_on(a: String, b: String) -> String:
 		return a
 	var both := ["我方变得更重时", "对方变得更重时"]
 	if a in both and b in both:                       # 板子往哪边歪都算
-		return "跷跷板倒向一边时"
+		return "跷跷板倒向任意一边时"
 	return "%s、%s" % [a, b]
 
 

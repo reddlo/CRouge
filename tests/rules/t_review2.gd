@@ -149,9 +149,9 @@ static func goo_cases() -> Array:
 	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
-			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次最多 5 秒"):
+			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次最多减速 5 秒"):
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
-	out.append_array(_both("nipen", [0, 3], ["变成泥巴"], [], "3"))
+	out.append_array(_both("nipen", [0, 3], ["泥巴放下"], [], "3"))
 	return out
 
 
@@ -181,7 +181,7 @@ static func sense_cases() -> Array:
 	out.append_array(_both("lulu", [2, 3], ["自己快进"], [], "6"))
 	out.append_array(_both("huqiangshua", [2, 3], ["自己快进"], [], "6"))
 	var cut := _plank("fengban")
-	if not cut.contains("对方同一段"):
+	if not cut.contains("对方正对着的那一段"):
 		out.append("6 锯短一截动的是对面那段，卡上没写：%s" % cut)
 	out.append_array(_both("douyanban", [0], ["双方都要多装"], [], "6"))
 	var re := RegEx.create_from_string("(快进|倒退)(约)? 秒")
