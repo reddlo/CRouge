@@ -23,7 +23,8 @@ static func handle(state: Dictionary) -> String:
 static func shelf_cells(state: Dictionary) -> int:
 	var by_day: Array = RunData.rules()["cells_by_day"]
 	var n := int(by_day[clampi(int(state.get("day", 1)) - 1, 0, by_day.size() - 1)])
-	return n
+	var mx := int(RunSys.opts(state).get("max_cells", 0))  # 弯里弯：架子最多七格
+	return mini(n, mx) if mx > 0 else n
 
 
 static func bag_cells(state: Dictionary) -> int:
