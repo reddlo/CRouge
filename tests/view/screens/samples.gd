@@ -19,7 +19,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
-	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable"]
+	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick"]
 
 static func tutorial(id: String) -> Dictionary:
 	var path: String = "res://data/story/guide.json"
@@ -41,6 +41,8 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if n in ["leverage","seam","arms","trick"]:
+		return leverage(n)
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
@@ -77,6 +79,39 @@ static func data(n: String) -> Dictionary:
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
 
+static func leverage(n: String) -> Dictionary:
+	var money: Dictionary = data("rack-past" if n == "arms" else ("rack" if n == "trick" else "shop"))
+	if n == "trick":
+		var longest: Dictionary = {"trick":""}
+		for row: Dictionary in tricks():
+			if row.trick.length() > longest.trick.length():
+				longest = row
+		with_trick(money,longest)
+	money.top.money = 9
+	money.top.spendable = 9
+	money.top.money_pressure = 36
+	money.top.high = 2
+	if n == "arms":
+		money.top.arms = [2,2,2]
+	return money
+
+static func tricks() -> Array:
+	var rows: Array = []
+	for day: int in range(3,7):
+		var file: String = "res://data/foes/d%d.json" % day
+		var people: Array = JSON.parse_string(FileAccess.get_file_as_string(file))
+		for foe: Dictionary in people:
+			if foe.get("trick","") != "":
+				rows.append(foe)
+	return rows
+
+static func with_trick(data_view: Dictionary, foe: Dictionary) -> void:
+	data_view.top.day = foe.day
+	data_view.top.tonight.name = foe.who
+	data_view.body.foe.name = foe.who
+	data_view.body.foe.trick = foe.trick
+	data_view.body.foe.line = foe.line
+
 static func landscape(n: String) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/characters/meta.json"))
 	var i: int = int(n.get_slice("-",1))
@@ -85,6 +120,8 @@ static func landscape(n: String) -> Dictionary:
 	view.body.who = meta.names.keys()[i%meta.names.size()]
 	view.top.sky = 0.15 if i%10 < 5 else 0.95
 	view.body.pose = ["idle","eager","upset","lie","farewell"][i%5] if n.begins_with("place-") else "平常"
+	if n in ["leverage","seam","arms","trick"]:
+		return leverage(n)
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
@@ -260,6 +297,8 @@ static func other_paths(view: Dictionary) -> void:
 
 static func actions(n: String) -> Array:
 	match n:
+		"seam":
+			return ["good4","@cell3"]
 		"aim":
 			return ["plank0","@seg2"]
 		"topple":

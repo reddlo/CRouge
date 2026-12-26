@@ -67,6 +67,15 @@ func _process(delta: float) -> void:
 func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
+func money_hint(r: Rect2) -> void:
+	var line: String = str(top.get("money_hint",body.get("money_hint","")))
+	if line.is_empty():
+		var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
+		line = "没花的 %d 块，开场压" % top.money
+		line += (" %d" % int(pressure)) if pressure != null else "在近段"
+	slab(r,INK,-3)
+	words(r.grow(-4),line,26,PAPER,false,1)
+
 func header() -> void:
 	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
 	words(Rect2(36,5,190,75),"第 %d 天" % top.day,40,PAPER,true)
@@ -205,7 +214,9 @@ func preview(foe: Dictionary) -> void:
 	if name_text != "":
 		standing(str(foe.get("who",name_text)),1517,372,165,mood(foe))
 	words(Rect2(240,225,1121,96),"今晚  "+name_text,56,INK,true)
-	words(Rect2(240,325,1137,87),str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint","")),32)
+	var trick: String = foe.get("trick","")
+	var desc: String = str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint",""))
+	words(Rect2(240,321,1137,98),trick if trick != "" else desc,32,PLUM,false,0,3)
 	var cards: Variant = foe.get("shelf",[])
 	if cards is Dictionary:
 		cards = cards.get("items",[])
