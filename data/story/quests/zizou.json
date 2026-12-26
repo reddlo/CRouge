@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "那团圆的一放下就往网边滚，滚到边上停住，又滚回漏网当中。"
+    },
+    {
       "who": "漏网",
       "text": "它自己来的？……不是掉下来的？头一回有东西自己来。"
     }
@@ -42,5 +46,7 @@
     "dangshe"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 31 件（id zizouyituan）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 31 件（id zizouyituan）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带小”：每响一次，旁边多落一小块，落在往里一段。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

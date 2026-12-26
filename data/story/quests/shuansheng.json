@@ -4,7 +4,7 @@
   "name": "一根拴绳",
   "from": "一肚子",
   "to": "隔代",
-  "days": 1,
+  "days": 2,
   "dent": "站住",
   "switch": [],
   "accept": [
@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "隔代把绳子一头拴在小的身上，一头拴在最里头那级，小的不滚了。"
+    },
+    {
       "who": "小的",
       "text": "绳子。"
+    },
+    {
+      "who": "隔代",
+      "text": "拴着好，拴着就跑不远。"
     }
   ],
   "expire": [
@@ -37,5 +45,7 @@
     "xiaode"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 45 件（id shuansheng）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 45 件（id shuansheng）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“站住”：它落的块谁也推不走、滚不动，只敲得掉。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

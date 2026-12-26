@@ -26,6 +26,13 @@ func _initialize() -> void:
 	t_views()
 	t_main_scene()
 	t_preview()
+	load("res://tests/shell/t_save.gd").new(self).all()
+	_async.call_deferred()
+
+
+## 要进场景树、要等帧的测试（主入口的流程）放在这里。
+func _async() -> void:
+	await load("res://tests/shell/t_flow.gd").new(self).all()
 	for f: String in fails:
 		print("失败：", f)
 	print("外壳测试 %d 条，失败 %d 条" % [count, fails.size()])
@@ -90,14 +97,15 @@ func t_clear_all() -> void:
 
 
 func t_migrate() -> void:
-	var items := {"gundan": {}, "xin": {}, "pan": {}}
-	var table := {"jiu": "xin", "mei": null}
-	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "bag": []}
-	ok(Store.migrate(st, table, items) == "", "改过名的能换")
-	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin", "物品和补件来源都换了")
-	var bad := {"shelf": [{"id": "mei"}], "bag": [{"id": "pan", "inner": {"id": "buzhidao"}}]}
-	var why := Store.migrate(bad, table, items)
-	ok(why.contains("mei") and why.contains("buzhidao"), "删掉的和不认识的都说出来")
+	var M: Script = load("res://src/shell/migrate.gd")
+	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "tonight": {"items": [{"id": "jiu"}]}}
+	M._rename_deep(st, {"jiu": "xin"})
+	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin" and st.tonight.items[0].id == "xin", "改过名的编号在整份存档里都换掉")
+	var s := RunFlow.new_run(4, "plain", 0, {})
+	ok(M.run(s.duplicate(true), RunData.items()) == "", "这一版的新局能接")
+	var bad := s.duplicate(true)
+	bad.shelf[0]["id"] = "shalou"
+	ok(str(M.run(bad, RunData.items())).contains("shalou"), "自己架上有已删物品要说出来")
 	ok(Store.renamed().has("shalou"), "对照表读得到")
 
 

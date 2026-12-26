@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "漏网把绳头挂在网眼上，滑下去两回，第三回打了个结。"
+    },
+    {
       "who": "漏网",
       "text": "倒倒的绳头。到我这儿就是我捡的。他问起来，你说没见着。"
     }
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 3 件（id shengtou）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 3 件（id shengtou）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“赊”：头一次响不落，第二次一起落，再多五成。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "那一小颗一进去，没拆走了一步，响了；又走一步，又响。"
+    },
+    {
       "who": "没拆",
-      "text": "响了！你听！我走一步响一下，我一直是有东西的。"
+      "text": "响了！你听！我一直是有东西的。……一直是有的吧？"
     }
   ],
   "expire": [
@@ -37,5 +41,7 @@
     "youyudi"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 22 件（id xiaoli）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 22 件（id xiaoli）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带小”：每响一次，旁边多落一小块，落在往里一段。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

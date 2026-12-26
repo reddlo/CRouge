@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "隔代把那句话贴在最外头一级台阶上，退后看了半天，又往里推了推。"
+    },
+    {
       "who": "隔代",
-      "text": "都好！你听听，都好。／小的：可见是同一张。"
+      "text": "都好！你听听，都好。"
+    },
+    {
+      "who": "小的",
+      "text": "可见是同一张。"
     }
   ],
   "expire": [
@@ -37,5 +45,7 @@
     "chicun"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 13 件（id douhao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 13 件（id douhao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“空响”：头一次响不落块，改学里侧那件做一遍，出六成力。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

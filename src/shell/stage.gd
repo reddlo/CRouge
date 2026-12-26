@@ -11,7 +11,10 @@ const BATTLE := "res://src/view/battle/battle_view.gd"
 const AFTER := "res://src/view/battle/after_view.gd"
 const Placeholder := preload("res://src/shell/placeholder.gd")
 const Worker := preload("res://src/shell/worker.gd")
-const OVERLAYS := ["pause"]
+## 盖在一局画面上的外壳页：暂停单透明，底下那张留着；设置、见过的整页盖住，但底下那张也留着，
+## 回去时原样露出来（审查外壳 9）。
+const OVERLAYS := ["pause", "settings", "seen"]
+const SEE_THROUGH := ["pause"]
 
 var current: Control
 var phase: String = ""
@@ -22,6 +25,9 @@ var _base: Control
 var _worker: Worker
 var _battle: Dictionary = {}  # {"key", "me", "foe", "opts", "run"}
 var _wait: Label
+var _base_was_playing: bool = false
+var _back_from_overlay: bool = false
+var _shown_key: Dictionary = {}  # 每张页现在装的是哪一场：{"battle": key, "result": key}
 
 
 func _ready() -> void:
@@ -39,15 +45,17 @@ func _ready() -> void:
 
 func show_view(data: Dictionary) -> void:
 	view = data
+	var was := phase
 	phase = str(data.get("phase", ""))
 	var page := _page(phase)
 	var overlay := phase in OVERLAYS
 	if not overlay:
-		_base = null
+		_back_from_overlay = was in OVERLAYS
 	elif current != null and not str(current.get_meta("phase", "")) in OVERLAYS:
-		_base = current  # 暂停单盖在原画面上，底下那张留着
+		_base = current
+		_hold_base()
 	for p: Control in _pages.values():
-		p.visible = p == page or (overlay and p == _base)
+		p.visible = p == page or (phase in SEE_THROUGH and p == _base)
 	current = page
 	move_child(page, -1)
 	move_child(_wait, -1)
@@ -58,6 +66,18 @@ func show_view(data: Dictionary) -> void:
 			_show_after(data)
 		_:
 			page.call("show_view", data)
+	if not overlay:
+		_back_from_overlay = false
+		_base = null
+
+
+## 一局画面被外壳页盖住：战斗先停下，记住停之前在不在放。
+func _hold_base() -> void:
+	if _base != null and _base.has_method("set_overlay_open"):
+		_base.call("set_overlay_open", true)  # 打完还没翻页时，两秒倒计时冻住
+	if _base != null and _base.has_method("seek_seconds") and bool(_base.get("ready_to_play")):
+		_base_was_playing = bool(_base.get("playing"))
+		_base.call("pause")
 
 
 func show_error(why: String) -> void:
@@ -106,6 +126,8 @@ func _make(name: String) -> Control:
 				var a: Control = load(AFTER).new()
 				a.retry_requested.connect(func() -> void: acted.emit({"do": "retry"}))
 				a.leave_requested.connect(func() -> void: acted.emit({"do": "next"}))
+				if a.has_signal("pause_requested"):
+					a.connect("pause_requested", func() -> void: acted.emit({"do": "pause"}))
 				return a
 		_:
 			var path := SCREENS % name
@@ -155,6 +177,8 @@ func _show_battle(data: Dictionary) -> void:
 		current.call("show_view", data)
 		return
 	_need_log(body.get("me", {}), body.get("foe", {}), body.get("opts", {}))
+	if _resume("battle"):
+		return
 	if _battle.has("run"):
 		_setup_battle()
 
@@ -166,8 +190,32 @@ func _show_after(data: Dictionary) -> void:
 	var src: Dictionary = data.get("shell", {}).get("battle", {})
 	if _battle.is_empty() and not src.is_empty():
 		_need_log(src.get("me", {}), src.get("foe", {}), src.get("opts", {}))
+	if _resume("result"):
+		return
 	if _battle.has("run"):
 		_setup_after()
+
+
+## 从暂停、设置、见过的退回来，而且这张页装的正是这一场：不重装，停在原来那一刻、原来的倍速，
+## 只把刚改的设置（图案、字号）并进去重画；原来在放就接着放，放完了就停在完的那一刻。
+func _resume(which: String) -> bool:
+	if not _back_from_overlay or _battle.is_empty() or int(_shown_key.get(which, -1)) != int(_battle.key):
+		return false
+	if current.has_method("set_overlay_open"):
+		current.call("set_overlay_open", false)
+	if which == "battle" and current.has_method("seek_seconds"):
+		var replay: Object = current.get("replay")
+		if replay != null and replay.get("options") is Dictionary:
+			(replay.get("options") as Dictionary).merge(view.get("settings", {}), true)
+		if current.has_method("set_auto_fast"):
+			current.call("set_auto_fast", bool(view.get("settings", {}).get("auto_fast", true)))
+		current.call("seek_seconds", float(current.get("clock")))
+		var duration := float(replay.get("score").get("duration")) if replay != null else 0.0
+		if _base_was_playing and float(current.get("clock")) < duration:
+			current.call("play")
+	else:
+		current.queue_redraw()
+	return true
 
 
 func _on_done(tag: String, result: Variant) -> void:
@@ -180,16 +228,26 @@ func _on_done(tag: String, result: Variant) -> void:
 		_setup_after()
 
 
+## 给战斗、战后两页的选项：骨架给的双方实战卡片原名转过去（me_cards 另给一份 shelf_cards），
+## 双边要数几声（calls_need）取这一场的结果。
 func _replay_opts() -> Dictionary:
 	var o: Dictionary = _battle.opts.duplicate(true)
 	o["source"] = "%s-%s" % [view.get("top", {}).get("day", 0), phase]
 	o.merge(view.get("settings", {}), true)
+	var body: Dictionary = view.get("body", {})
+	for k: String in ["me_cards", "foe_cards"]:
+		if body.get(k) is Array:
+			o[k] = body[k]
+	if o.has("me_cards"):
+		o["shelf_cards"] = o["me_cards"]
+	o["calls_need"] = _battle.get("run", {}).get("calls_need", [])
 	return o
 
 
 func _setup_battle() -> void:
 	var log: Array = _battle.run.get("log", [])
 	if current.call("setup", _battle.me, _battle.foe, log, catalog, _replay_opts()):
+		_shown_key["battle"] = int(_battle.key)
 		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
 	else:
 		_fallback("战斗画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
@@ -200,7 +258,9 @@ func _setup_after() -> void:
 	var result: Dictionary = view.get("body", {}).duplicate(true)
 	result.merge(_battle.run, false)
 	result.erase("log")
-	if not current.call("setup", _battle.me, _battle.foe, log, catalog, result, _replay_opts()):
+	if current.call("setup", _battle.me, _battle.foe, log, catalog, result, _replay_opts()):
+		_shown_key["result"] = int(_battle.key)
+	else:
 		_fallback("战后画面放不了这一场：%s" % _battle.run.get("error", "日志对不上"))
 
 

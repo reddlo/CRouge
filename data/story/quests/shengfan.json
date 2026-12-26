@@ -4,7 +4,7 @@
   "name": "一盆剩饭",
   "from": "撑着",
   "to": "浅浅",
-  "days": 1,
+  "days": 2,
   "dent": "服软",
   "switch": [],
   "accept": [
@@ -20,6 +20,10 @@
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "浅浅一口一口吃，吃到一半，盆底漏光了，剩饭顺着板缝往下淌。"
+    },
     {
       "who": "浅浅",
       "text": "好好好，我吃。……盆是漏的。板缝那家有口福了。"
@@ -42,5 +46,7 @@
     "qingshui"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 40 件（id shengfan）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 40 件（id shengfan）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

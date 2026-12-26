@@ -4,13 +4,13 @@
   "name": "厚的那包",
   "from": "两片",
   "to": "两片",
-  "days": 1,
+  "days": 2,
   "dent": "贴着",
   "switch": [],
   "accept": [
     {
       "who": "厚的",
-      "text": "捎给它。一天。它那个你先压着，等我的到了再说。"
+      "text": "捎给它。两天。它那个你先压着，等我的到了再说。"
     }
   ],
   "carry": [
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "薄的把小包贴在自己那面，松开了一点，那团东西往下滑了一截又卡住。"
+    },
+    {
       "who": "薄的",
-      "text": "你先松。……它也是这句。那我先松，就一会儿。"
+      "text": "它也是这句。那我先松，就一会儿。你别跟它说。"
     }
   ],
   "expire": [
@@ -37,5 +41,7 @@
     "baode"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 20 件（id houdebao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 20 件（id houdebao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“贴着”：它落的块有一半跟着外侧那件的形状。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

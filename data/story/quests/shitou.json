@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "一肚子接过石头，整个往下一沉，绳头头一回贴了地，它半天没出声。"
+    },
+    {
       "who": "一肚子",
-      "text": "压着了！踏实！我都没话骂了！……你踩我绳一下，我好找回来。"
+      "text": "压着了！踏实！……我没话骂了。你踩我绳一下，我好找回来。"
     }
   ],
   "expire": [
@@ -41,5 +45,7 @@
     "cuitiao"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 18 件（id bierenshitou）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 18 件（id bierenshitou）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“站住”：它落的块谁也推不走、滚不动，只敲得掉。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

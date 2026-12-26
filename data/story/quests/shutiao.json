@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "先押着把赎条压在沿上，慢慢翘起一边，底下那只提手露出来，一动没动。"
+    },
+    {
       "who": "先押着",
-      "text": "赎条？……在，你看，在呢。掀开了，它不认识你，你别怪它。"
+      "text": "赎条？在，你看，在呢。掀开了，它不认识你，你别怪它。"
     }
   ],
   "expire": [
@@ -43,5 +47,7 @@
   ],
   "clue": [],
   "note": "成全了：换出那只提手，第六种弯法从此能选。",
-  "effect_from": "data/systems/quests.json 第 32 件（id shutiao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 32 件（id shutiao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“站住”：它落的块谁也推不走、滚不动，只敲得掉。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

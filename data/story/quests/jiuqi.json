@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "别晃把那口气吸进去，上头的清水起了一圈泡，底下泛上来一缕灰。"
+    },
+    {
       "who": "别晃",
       "text": "尝了。是一截绳。……你看，又浑了。明天来。"
     }
@@ -41,5 +45,7 @@
     "dini"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 24 件（id jiuqi）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 24 件（id jiuqi）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“带气”：每响一次，往对面正下方那段底下顶一小口气。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }
