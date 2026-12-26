@@ -223,7 +223,7 @@ func drop(z: Dictionary) -> void:
 	if dest.has("cell"):
 		var why: String = rack.why_at(held.card,dest.cell)
 		if why != "":
-			show_error(why)
+			put_back(why)
 			return
 		remember_drop(int(dest.cell))
 	elif dest.has("bag"):

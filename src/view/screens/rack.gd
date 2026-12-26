@@ -19,7 +19,9 @@ func paint() -> void:
 	notice(foe,warnings)
 	if warnings.is_empty():
 		words(Rect2(1298,337,536,211),"指向对面的物品，\n看看它怎么响。",32,PLUM,false,1,2)
-	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(80,298,1138,231 if held.is_empty() else 202))
+	var foe_cards: Array = Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms))
+	align(foe_cards)
+	facing_row(foe_cards,Rect2(0,298,0,231 if held.is_empty() else 202))
 	planks(92,536 if held.is_empty() else 511,foe.get("planks",[]),"对面",PLUM)
 	planks(92,645 if held.is_empty() else 601,body.get("planks",[]),"我的",GREEN)
 	for i: int in warnings.size():
@@ -27,6 +29,7 @@ func paint() -> void:
 		words(Rect2(1339,328+81*i,535,77),warnings[i],30,INK,false,0,2)
 	button("fight",Rect2(1280,597,583,132 if held.is_empty() else 79),"压",{"do":"fight"},true,"",72)
 	paint_shelf()
+	frame_opposed(foe_cards)
 
 func eighth_night() -> void:
 	header(false)
@@ -101,3 +104,68 @@ func planks(x: float, y: float, boards: Array, who: String, color: Color) -> voi
 		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else ""),26,PAPER,true,1,2)
 		if i > 0:
 			draw_line(rect.position-Vector2(6,6),rect.position+Vector2(-11,59),INK,8)
+
+## 14 第 3 条：对面的架子和我的架子用同一套格子，格号对格号。
+var opposed: Array[String] = []
+var foe_cells: int = 0
+
+func align(foe_cards: Array) -> void:
+	var cells: int = rack.count
+	for c: Dictionary in foe_cards:
+		cells = maxi(cells,int(c.cell)+int(c.cells)-1)
+	# 说明栏从 x=1256 起；对面一行不能伸进去，比平时的架子窄一点。
+	rack.pitch = (1070.0 if cells > 6 else 900.0)/maxi(5,cells)
+	foe_cells = cells
+
+func cell_x(cell: int) -> float:
+	return Shelf.FIRST+(cell-1)*rack.pitch
+
+func facing_row(cards: Array, area: Rect2) -> void:
+	var cells: int = foe_cells
+	var taken := {}
+	for c: Dictionary in cards:
+		for k: int in range(int(c.cell),int(c.cell)+int(c.cells)):
+			taken[k] = true
+	beam(Rect2(cell_x(1),area.position.y,cells*rack.pitch,22))
+	for cell: int in range(1,cells+1):
+		if not taken.has(cell):
+			words(Rect2(cell_x(cell),area.position.y+24,rack.pitch,area.size.y-24),str(cell),33,PLUM,true,1)
+	for i: int in cards.size():
+		var c: Dictionary = cards[i]
+		var rect := Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24)
+		var art: Rect2 = named_item(c,rect)
+		item(c,art.grow(-6),false,area.position.y+17)
+		words(Rect2(rect.position.x+4,rect.position.y,40,30),str(int(c.cell)),22,PLUM,true,0)
+		target("foe%d" % i,rect,{},"",c)
+
+## 开口正对的那一格（和战斗里「正对面」同一条规矩）：两格件先看靠里那格，空了再看另一格；三格件看中间。
+static func across(card: Dictionary, others: Array) -> int:
+	var count := int(card.cells)
+	var first := int(card.cell)+(0 if count == 2 else count >> 1)
+	for cell: int in range(first,first+(2 if count == 2 else 1)):
+		for i: int in others.size():
+			var o: Dictionary = others[i]
+			if cell >= int(o.cell) and cell < int(o.cell)+int(o.cells):
+				return i
+	return -1
+
+func frame_opposed(foe_cards: Array) -> void:
+	opposed.clear()
+	var mine: Array = rack.shelf.get("items",[])
+	var z: Dictionary = zone(focus_id)
+	var card: Dictionary = z.get("card",{})
+	if card.is_empty() or not (focus_id.begins_with("foe") or focus_id.begins_with("own")):
+		return
+	if focus_id.begins_with("own") and int(card.get("cell",0)) > 0:
+		var j := across(card,foe_cards)
+		if j >= 0:
+			opposed.append("foe%d" % j)
+	elif focus_id.begins_with("foe"):
+		var j := across(card,mine)
+		if j >= 0:
+			opposed.append("own%d" % int(mine[j].uid))
+	for id: String in opposed+[focus_id]:
+		var r: Rect2 = zone(id).get("rect",Rect2())
+		if r.has_area():
+			draw_rect(r.grow(2),PAPER,false,10)
+			draw_rect(r.grow(2),GREEN if id.begins_with("own") else PLUM,false,6)

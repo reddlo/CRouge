@@ -146,7 +146,8 @@ func organize() -> void:
 	await route("guide",["own5","cell2"],{"do":"move","uid":5,"cell":2})
 	await route("organize",["own1","cell7"],{"do":"move","uid":1,"cell":7})
 	await route("organize",["own4","cell6"],{"do":"move","uid":4,"cell":6})
-	await route("organize",["own3","cell7","put_back"],{})
+	# 14 第 6 条：放不进第 7 格时按先后插进去，别的让位（原来是拒绝、留在手上）。
+	await route("organize",["own3","cell7"],{"do":"arrange","order":[1,2,4,3],"start":3})
 	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
 	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
 	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
