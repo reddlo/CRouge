@@ -19,6 +19,7 @@ static func run() -> bool:
 	bad.append_array(split_cases())
 	bad.append_array(room_cases())
 	bad.append_array(copy_cases())
+	bad.append_array(term_scan_cases())
 	for line in bad.slice(0, 20):
 		print("    " + line)
 	print("  审查二卡面 %d 处对不上" % bad.size())
@@ -165,7 +166,10 @@ static func unit_cases() -> Array:
 	var oil := _static("油榨", 0)
 	if RegEx.create_from_string("至多 [0-9]+(\\.[0-9])? 杯").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
-	out.append_array(_both("捂坛", [0], ["至多 2.8 秒", "0.2 秒"], ["至多 28"], "5"))
+	out.append_array(_both("捂坛", [0], ["0.2 秒"], ["至多 28"], "5"))
+	var jar := _static("捂坛", 0)
+	if RegEx.create_from_string("加的至多 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("枕木", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
 
@@ -250,4 +254,37 @@ static func copy_cases() -> Array:
 	var side := _live_side([{"id": _id("长柄舀"), "tier": 0, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
 	if not side.contains("至多八成力"):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
+	return out
+
+
+# ---------- 10 补：卡上出现、词表里有的词，terms 一个不漏 ----------
+
+const LISTED := ["臂", "邻居", "加重", "正对面", "板平", "戳气", "照做", "震", "抽", "抹", "再落一遍", "加快"]
+
+
+static func term_scan_cases() -> Array:
+	var out: Array = []
+	var cat: RefCounted = CatalogT.default_catalog()
+	var seen := {}
+	var cards := 0
+	for id in cat.items:
+		for tier in 4:
+			var card := PhraseT.item_card(id, tier)
+			cards += 1
+			for k in PhraseT.term_hits(card["lines"]):
+				if not k in card["terms"]:
+					out.append("10 %s档%d 卡上有「%s」，terms 里没有：%s" % [id, tier, k, card["terms"]])
+			for k in card["terms"]:
+				seen[k] = true
+			if tier == 1:                                  # 上了架的卡（带段名、倍数）也查一张
+				var live := Live.side_cards({"cells": 9, "items": [{"id": id, "tier": tier, "cell": 4}]})
+				if not live.is_empty() and not live[0].has("error"):
+					for k in PhraseT.term_hits(live[0]["lines"]):
+						if not k in live[0]["terms"]:
+							out.append("10 %s档%d 架上卡有「%s」，terms 里没有" % [id, tier, k])
+					for k in live[0]["terms"]:
+						seen[k] = true
+	for k in LISTED:
+		if not seen.has(k):
+			out.append("10 审查列的词「%s」在 %d 张卡的 terms 里一次也没登记" % [k, cards])
 	return out

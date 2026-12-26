@@ -72,10 +72,51 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 	for k in TAG_TERMS.size():
 		if T.has_tag(int(_cx["tags"]), TAG_TERMS[k]) and (TAG_TERMS[k] != "尖" or falls):
 			_term(TAG_TERMS[k])
+			if TAG_TERMS[k] == "尖":                 # 带尖：落块先戳破底下的气
+				_term("戳气")
 	if inner != null:
 		_term("套")
 		_term("出几成力")
+	for k in term_hits(lines):                    # 卡上出现、词表里有的词，一个不漏（词脚注用）
+		_term(k)
 	return {"lines": lines, "terms": _cx["terms"]}
+
+
+const TERMS_PATH := "res://data/story/terms.json"
+## 一个字的词容易撞上别的意思，只认这些写法（「正下方」不是方块，「板底」不是物品的底，「每块钱」才是钱块）。
+const TERM_ONLY := {"块": "块钱", "方": "方(?=块|堆)", "圆": "圆(?=块|堆)", "软": "软(?=泥)",
+	"底": "(?<!板)底(?!下)", "口": "(?<!开)口", "推": "推(?!迟)", "倒": "倒(?!流)"}
+static var _term_keys: Array = []
+static var _term_re: Dictionary = {}
+
+
+## 一张卡的字里出现了词表（data/story/terms.json）的哪些词。长词先认，认过的字不再算进短词
+## （「外侧邻居」不再算「外侧」「邻居」）；一个字的词按 TERM_ONLY 的写法认。
+static func term_hits(lines: Array) -> Array:
+	if _term_keys.is_empty() and FileAccess.file_exists(TERMS_PATH):
+		var got: Variant = IO.load_json(TERMS_PATH)
+		if got is Dictionary:
+			_term_keys = got.get("terms", {}).keys()
+			_term_keys.sort_custom(func(a, b): return a.length() > b.length())
+			for k in TERM_ONLY:
+				_term_re[k] = RegEx.create_from_string(TERM_ONLY[k])
+	var text := ""
+	for l in lines:
+		text += "%s／%s／%s／%s／" % [l["on"], l["do"], l["to"], l["limit"]]
+	var out: Array = []
+	for k in _term_keys:
+		var key: String = k
+		var hit := -1
+		if _term_re.has(key):
+			var m: RegExMatch = _term_re[key].search(text)
+			hit = -1 if m == null else m.get_start()
+		else:
+			hit = text.find(key)
+		if hit < 0:
+			continue
+		out.append(key)
+		text = text.replace(key, "＿".repeat(key.length())) if not _term_re.has(key) else text
+	return out
 
 
 static func _term(key: String) -> void:

@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap"]:
 		call(f)
 
 
@@ -467,3 +467,65 @@ func c0_bag_card_is_single() -> void:
 	ok(JSON.stringify(bag_cards[0]["lines"]) == JSON.stringify(want["lines"]), "卡面 背囊里的卡和单独摆一格一字不差")
 	var good := RunCards.card({"uid": 0, "id": "menkan", "tier": 2})
 	ok(JSON.stringify(good["lines"]) == JSON.stringify(PhraseLive.single_card({"id": "menkan", "tier": 2})["lines"]), "卡面 摊上的货走同一个出口")
+
+
+## 剧情 9：剧情给了摊子的六位也摆得出摊；第一局名单没有掂掂，第一局的场面、摊子也不让他出来。
+func p9_stalls() -> void:
+	for n in ["挨个儿", "两片", "响得很", "一肚子", "没拆", "沾光"]:
+		ok(RunPeople.STALLS.has(n), "剧情9 %s 摆得出摊" % n)
+	var seen := {}
+	for seed in 30:
+		var s := RunFlow.new_run(700 + seed, "plain", 0, {"runs": 3})
+		for k in RunPeople.stall_keepers(s):
+			seen[k] = true
+	for n in ["挨个儿", "两片", "响得很", "一肚子", "没拆", "沾光"]:
+		ok(seen.has(n), "剧情9 %s 真在路口摆过摊" % n)
+	var s1 := RunFlow.new_run(731, "plain", 0, {})
+	ok(not s1["cast"].has("掂掂") and not RunPeople.stall_keepers(s1).has("掂掂"), "剧情9 第一局没有掂掂，也不摆摊")
+	var bad: Array = []
+	for sc in RunData.get_all()["scenes"]:
+		var w: Dictionary = sc.get("when", {})
+		var h: Variant = w.get("history")
+		var first_ok: bool = not (h is Dictionary and h.has("runs") and str(h["runs"][0]) == ">=" and int(h["runs"][1]) >= 1)
+		if first_ok and str(sc.get("kind", "")) == "mainline" and sc.get("cast", []).has("掂掂"):
+			bad.append(str(sc["id"]))
+	ok(bad.is_empty(), "剧情9 第一局的主线不让掂掂出场 %s" % str(bad))
+
+
+## {dianzi_n} 和骨架的计数同一份：歇过以后从一数起。
+func w_dianzi_same() -> void:
+	var s := RunFlow.new_run(111, "plain", 0, {"runs": 2})
+	s["day"] = 5
+	ok(str(RunWords.fill_value(s, "dianzi_n")) == RunEvents.count_words(RunEvents.dianzi_count(s)), "垫子的数和骨架同一份")
+	s["dianzi_rest"] = 3
+	ok(str(RunWords.fill_value(s, "dianzi_n")) == "二", "垫子歇过以后从一数起")
+
+
+func _rest_state(m: Dictionary, seed: int) -> Dictionary:
+	var s := RunFlow.new_run(seed, "plain", 0, m)
+	s["day"] = 5
+	RunShelf.place_new(s, RunShelf.new_item(s, "menkan", 2))
+	return s
+
+
+## 垫子歇晚：没到过结局四，连着两局都能遇到；到过以后，接下来两局遇不到，第三局起能遇到，只说 repeat 那一句。
+func r_dianzi_rest_gap() -> void:
+	var sc := RunScenesData.by_id("dianzi_rest")
+	if sc.is_empty():
+		return
+	var m := {"runs": 2, "seen": ["dianzi_rest"], "seen_last": {"dianzi_rest": 2}, "endings": ["先住下", "先住下"]}
+	ok(RunScenesData._ok(_rest_state(m, 121), sc), "垫子歇晚 没到过结局四，第三局能遇到")
+	m["runs"] = 3
+	m["seen_last"] = {"dianzi_rest": 3}
+	ok(RunScenesData._ok(_rest_state(m, 122), sc), "垫子歇晚 没到过结局四，第四局也能遇到")
+	var m2 := {"runs": 2, "seen": ["dianzi_rest"], "seen_last": {"dianzi_rest": 2}, "endings": ["先住下", "今晚我来"]}
+	ok(not RunScenesData._ok(_rest_state(m2, 123), sc), "垫子歇晚 到过结局四，下一局遇不到")
+	m2["runs"] = 3
+	m2["endings"] = ["先住下", "今晚我来", "先住下"]
+	ok(not RunScenesData._ok(_rest_state(m2, 124), sc), "垫子歇晚 到过结局四，再下一局也遇不到")
+	m2["runs"] = 4
+	m2["endings"] = ["先住下", "今晚我来", "先住下", "先住下"]
+	var s5 := _rest_state(m2, 125)
+	ok(RunScenesData._ok(s5, sc), "垫子歇晚 到过结局四，第三局起能遇到")
+	var v := RunScenesData.version(s5, sc)
+	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("上回歇过"), "垫子歇晚 再提只说那一句")
