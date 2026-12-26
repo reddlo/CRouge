@@ -8,7 +8,7 @@ static func summarize(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dict
 	var foe_shares := _shares(s, foe, log, 1)
 	var sum := {"winner": int(res["winner"]), "reason": str(res.get("reason", "")), "ticks": int(res.get("ticks", 0)),
 		"pressure": res.get("pressure", [0, 0]), "timeline": _timeline(log), "shares": shares}
-	sum["turns"] = _turns(sum["timeline"])
+	sum["turns"] = turns(log)
 	sum["words"] = _words(s, me, foe, opts, sum, foe_shares)
 	return sum
 
@@ -49,7 +49,7 @@ static func _shares(s: Dictionary, side: Dictionary, log: Array, who: int) -> Ar
 			idle_max = idle
 			idlest = k
 	for k in out.size():
-		out[k]["idlest"] = k == idlest
+		out[k].erase("last")
 	return out
 
 
@@ -97,12 +97,9 @@ static func _words(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Diction
 		var me2 := me.duplicate()
 		me2["_ticks"] = int(sum["ticks"])
 		out.append(_without(me2, foe, opts, top, w))
-	var idle := {}
-	for r in sum["shares"]:
-		if bool(r.get("idlest", false)):
-			idle = r
-	if not idle.is_empty() and idle.get("name") != top.get("name"):
-		out.append("%s一整场%s。" % [idle["name"], "一次没响" if int(idle["rings"]) == 0 else "只响了 %d 次" % int(idle["rings"])])
+	if w == 1:
+		var p: Array = sum.get("pressure", [0, 0])
+		out.append("差在压力上：收场时你 %d，对面 %d。可以改一处再压一次，不算数。" % [int(p[0]), int(p[1])])
 	var ftop := _top(foe_shares)
 	if not ftop.is_empty() and out.size() < 4:
 		out.append("对面落得最多的是%s，%d。" % [ftop["name"], int(ftop["n"])])
@@ -134,3 +131,33 @@ static func _without(me: Dictionary, foe: Dictionary, opts: Dictionary, top: Dic
 	if w2 == 1 and int(r2.get("ticks", 0)) < int(me.get("_ticks", 9999)):
 		return "%s落了 %d；没有它，第 %s 秒就输。" % [top["name"], int(top["n"]), t2]
 	return "%s落了 %d。" % [top["name"], int(top["n"])]
+
+
+## 转折点（12 第 7 条）：引擎的 LogRead.turning_points，压力差变化最大的两三下，写成一句人话。
+static func turns(log: Array) -> Array:
+	var out: Array = []
+	if log.is_empty():
+		return out
+	for tp in LogRead.turning_points(log, 3):
+		var who := str(tp["who"])
+		var side := "你的" if who.begins_with("0:") else ("对面的" if who.begins_with("1:") else "")
+		var head := str(tp.get("head_name", ""))
+		var by := "（%s响了）" % head if head != "" and head != str(tp["name"]) else ""
+		out.append({"t": int(tp["t"]), "sec": tp["sec"], "who": str(tp["name"]), "side": side, "k": str(tp["k"]), "how": str(tp["how"]),
+			"from": int(tp["from"]), "to": int(tp["to"]),
+			"text": "第 %.1f 秒，%s%s%s%s，压力差从 %d 到 %d" % [tp["sec"], side, tp["name"], by, _verb(tp), int(tp["from"]), int(tp["to"])]})
+	return out
+
+
+static func _verb(tp: Dictionary) -> String:
+	var how := str(tp.get("how", ""))
+	match str(tp["k"]):
+		"落":
+			return "落下一块"
+		"移":
+			return "把块%s走" % (how if how != "" else "挪")
+		"减":
+			return "让块%s进水里" % (how if how != "" else "掉")
+		"臂":
+			return "垫高了一段"
+	return str(tp["k"])

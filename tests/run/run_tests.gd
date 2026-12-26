@@ -344,15 +344,8 @@ func t_open_fams() -> void:
 	ok(s2["fams"].size() == 4, "第二局起随机开四族")
 	for seed in 20:
 		var st := RunFlow.new_run(seed, "plain", 0, {"runs": seed % 3})
+		# 对手和小板野物已换成模拟台的预制阵容（data/foes），上架照原样摆，不再按开了的族过滤（统筹第二轮交代）
 		var pool := RunPool.ids(st)
-		for d in [1, 4, 8]:
-			st["day"] = d
-			var t := RunFoes.tonight(st)
-			for u in t["items"]:
-				ok(pool.has(str(u["id"])), "种子 %d 第 %d 晚对手的 %s 在这局的货池里" % [seed, d, u["id"]])
-		for w in RunData.get_all()["wilds"]:
-			for u in RunFoes.wild(st, w)["items"]:
-				ok(pool.has(str(u["id"])), "小板 %s 的 %s 在货池里" % [w["id"], u["id"]])
 		ok(pool.has(str(RunPool.roll_loot(st, "套")["id"])), "战利品在货池里")
 
 
