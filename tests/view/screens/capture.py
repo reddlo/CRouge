@@ -1,6 +1,7 @@
 """用外壳的独立桌面和焦点审计。Godot 子视口按真像素截图，可超过用户显示器分辨率。"""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -17,10 +18,8 @@ ENGINE = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
               Path(ROOT.anchor) / "Tools/Godot/Godot_v4.8-stable_win64/Godot_v4.8-stable_win64.exe")
 
 
-def capture(mode, pages):
-    folder = OUT / mode
-    folder.mkdir(exist_ok=True, parents=True)
-    log = folder / "proof.log"
+def batch(folder, pages, index):
+    log = folder / f"proof-{index:02}.log"
     project = ROOT
     main = "--main" in pages
     if main:
@@ -41,14 +40,38 @@ def capture(mode, pages):
     finally:
         if holder:
             holder.cleanup()
-    (folder / "run.json").write_text(json.dumps(audit, ensure_ascii=False, indent=1), encoding="utf8")
-    print(mode, audit)
+    (folder / f"run-{index:02}.json").write_text(json.dumps(audit, ensure_ascii=False, indent=1), encoding="utf8")
+    print(folder.name, index, audit, flush=True)
     trace = log.read_text(encoding="utf8")
     if "ERROR" in trace or "PASS" not in trace or audit["exit"] or audit["focus"]["stolen"]:
         raise RuntimeError(f"检查未完成，见 {log}")
+    return audit, trace
+
+
+def samples():
+    text = (HERE / "samples.gd").read_text(encoding="utf8")
+    groups = re.findall(r"const (?:REST|FIRST|EXTRA) := (\[.*?\])", text, flags=re.S)
+    assert len(groups) == 3
+    names = [key for group in groups for key in json.loads(group)]
+    assert len(set(names)) == len(names)
+    return names
+
+
+def capture(mode, pages):
+    folder = OUT / mode
+    folder.mkdir(exist_ok=True, parents=True)
+    main = "--main" in pages
+    if not pages:
+        pages = samples()
+    batches = [pages.copy()] if main else [pages[i:i+32] for i in range(0, len(pages), 32)]
+    audits, traces = zip(*(batch(folder, part, i) for i, part in enumerate(batches)))
+    info = {"exit": max(a["exit"] for a in audits), "focus": {"stolen": any(a["focus"]["stolen"] for a in audits)},
+            "batches": audits, "pages": pages}
+    (folder / "run.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
+    (folder / "proof.log").write_text("\n".join(traces), encoding="utf8")
     size = tuple(map(int, mode.split("-")[0].split("x")))
     files = list(folder.glob("*.png"))
-    assert files and all((folder / (p+".png")).is_file() for p in pages)
+    assert files and all((folder / (p+".png")).is_file() for p in pages if p != "--main")
     for path in files:
         with Image.open(path) as image:
             assert image.size == size, (path, image.size)

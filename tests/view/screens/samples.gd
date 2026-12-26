@@ -155,6 +155,8 @@ static func effect(text: String) -> Dictionary:
 	return {"on":"接满","do":text,"to":"正下方那段","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
+	if action["do"] == "merge" and n not in ["diff-merge","diff-twin"]:
+		return {"ok":false,"error":"这两件不能合档"}
 	if n == "diff-good-full":
 		return {"ok":false,"error":"架子和背囊都满了。"}
 	if n == "diff-skip":

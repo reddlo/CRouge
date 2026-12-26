@@ -1,7 +1,7 @@
 extends RefCounted
 ## 主场景验收存档。起局后只用 RunFlow.act 走到需要的地方，绝不直接改钱、档、格子或托付。
 const Real := preload("res://tests/view/screens/real.gd")
-const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick"]
+const NAMES := ["buy","full","move","nest","swap","lay","star","parcel","lining","trick","full-poor","flaw","jia"]
 static var history: Array = []
 
 static func example(id: String) -> Dictionary:
@@ -22,7 +22,15 @@ static func example(id: String) -> Dictionary:
 		"trick":
 			s = Real.evening("")
 			return scenario(s,[],"",{})
-		"full","lay","parcel":
+		"jia":
+			var jia := RunFlow.new_run(3,"jia",0,{"runs":5,"unlocked":["plain","jia"]})
+			history = [{"do":"go","i":0},{"do":"buy","i":0}]
+			for action: Dictionary in history:
+				jia = Real.advance(jia,action)
+			return scenario(jia,["own1","own2"],"merge",{"do":"merge","a":1,"b":2,"dents":[]})
+		"flaw":
+			return strip()
+		"full","full-poor","lay","parcel":
 			return travel(id)
 	push_error("没有验收场景 "+id)
 	return {}
@@ -51,9 +59,34 @@ static func buy_second(s: Dictionary, id: String) -> Dictionary:
 	push_error("种子 1 的货换了，没找到 "+id)
 	return {}
 
+static func strip() -> Dictionary:
+	for seed_value: int in range(1,151):
+		var s: Dictionary = RunFlow.new_run(seed_value,"plain",0,{"runs":5})
+		for op: Dictionary in s.now.options:
+			if op.kind != "摊子" or op.who != "倒倒":
+				continue
+			var go := {"do":"go","i":op.i}
+			var stall: Dictionary = RunFlow.act(s,go).state
+			for i: int in stall.now.goods.size():
+				var buy := {"do":"buy","i":i}
+				var r: Dictionary = RunFlow.act(stall,buy)
+				if not r.ok:
+					continue
+				var view: Dictionary = RunFlow.view(r.state)
+				for c: Dictionary in view.shelf.items:
+					if c.flaw == null:
+						continue
+					var action := {"do":"unflaw","uid":int(c.uid)}
+					if RunFlow.preview(r.state,action).ok:
+						history = [go,buy]
+						return scenario(r.state,["service","unflaw"],"accept",action)
+					break
+	push_error("没找到有毛病可卸的物品")
+	return {}
+
 static func travel(id: String) -> Dictionary:
 	var seeds: Array = range(1,51)
-	var first: int = {"full":34,"lay":1,"parcel":11}[id]
+	var first: int = {"full":3,"full-poor":3,"lay":1,"parcel":11}[id]
 	seeds.erase(first)
 	seeds.push_front(first)
 	for seed_value: int in seeds:
@@ -75,10 +108,10 @@ static func travel(id: String) -> Dictionary:
 	return {}
 
 static func reached(s: Dictionary, id: String) -> Dictionary:
-	if id == "full" and s.phase == "shop" and not RunShelf.bag_free(s):
+	if id.begins_with("full") and s.phase == "shop" and RunShelf.free_cells_total(s) == 0:
 		for i: int in s.now.goods.size():
 			var g: Dictionary = s.now.goods[i]
-			if g.sold or int(g.price) > int(s.money):
+			if g.sold or (int(g.price) > int(s.money)) != (id == "full-poor"):
 				continue
 			var action := {"do":"buy","i":i}
 			var test: Dictionary = RunFlow.act(s,action)
@@ -101,16 +134,22 @@ static func reached(s: Dictionary, id: String) -> Dictionary:
 static func walk(s: Dictionary, id: String) -> Dictionary:
 	match s.phase:
 		"map":
+			if id.begins_with("full") and (s.money <= 3 or (s.step == 3 and s.day > 1)):
+				for option: Dictionary in s.now.options:
+					if option.kind == "小板":
+						return {"do":"go","i":option.i}
 			if id == "parcel":
 				for op: Dictionary in s.now.options:
 					if op.pay.has("offer") or op.pay.get("scene","") == "tutorial_menkan":
 						return {"do":"go","i":op.i}
 			return {"do":"go","i":0}
 		"shop":
-			if id == "full":
+			if id.begins_with("full"):
 				return stock(s)
 			return {"do":"leave"}
-		"plank","wild":
+		"wild":
+			return {"do":"fight" if id.begins_with("full") else "leave"}
+		"plank":
 			return {"do":"leave"}
 		"rack":
 			return {"do":"fight"}
