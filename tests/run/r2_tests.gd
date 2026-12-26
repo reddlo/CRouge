@@ -12,6 +12,7 @@ func run(cb: Callable) -> void:
 		"t_quest_taken", "t_quest_orphan", "t_quest_expire_now", "t_quest_expire_away", "t_deliver_dent_full",
 		"t_debt_need", "t_repay", "t_pawn_back", "t_pawn_forfeit", "t_keep_dent", "t_recall", "t_unknown_verb_quiet", "t_tomorrow_first_run", "t_shop_real_price", "t_free_reroll", "t_sell_inner", "t_away_inner",
 		"t_two_chooses", "t_oldhandle", "t_morning_foe", "t_fill_holes", "t_dianzi_rest",
+		"t_pick_anyone", "t_offered_once", "t_last_shelf", "t_due_eve",
 	]:
 		call(t)
 
@@ -508,3 +509,52 @@ func t_dianzi_rest() -> void:
 	ok.call(RunEvents.dianzi_count(s) == 3, "往后照加")
 	s = _night(s)
 	ok.call(int(s["meta_delta"].get("dianzi_last", 0)) == 3, "局末的数记进 meta_delta")
+
+
+## 契约七第三节：托付 to 是「任选」，交的时候挑一位在场的。
+func t_pick_anyone() -> void:
+	var s := _with_quest("disisheng")
+	var u := int(s["host"])
+	s["phase"] = "event"
+	RunEvents.start_delivery(s, u)
+	s["now"]["after"] = []
+	var b: Dictionary = RunFlow.view(s)["body"]
+	var here: Array = s["cast"].filter(func(w): return RunPeople.available(s, str(w)))
+	ok.call(b["choices"].size() == here.size() + 1, "任选：每位在场的一项加「再捎几天」（%d 项，在场 %d 位）" % [b["choices"].size(), here.size()])
+	var who := str(here[0]) if not here.is_empty() else ""
+	var m := int(s["money"])
+	s = step(s, {"do": "choose", "i": 0}, "任选：交给第一位")
+	ok.call(int(s["money"]) > m and int(s["people"].get(who, {}).get("got", []).size()) == 1, "任选：交成了、记在挑的那位身上")
+
+
+## 契约七：场面里收下的托付记进 offered。
+func t_offered_once() -> void:
+	var s := _with_quest("changding")
+	ok.call(s["offered"].has(int(RunQuests.by_id("changding")["n"])), "收下的托付记进 offered")
+
+
+## 契约七第二节：gain_item 从上一局晒场那几件里取；没有就压暗。
+func t_last_shelf() -> void:
+	var s := fresh()
+	var ch := {"need": [], "now": [{"gain_item": {"from": "last_shelf", "tier": "today"}}]}
+	ok.call(RunVerbs.need_why(s, ch) != "", "上一局没东西：压暗")
+	s["hist"]["last_shelf"] = [{"id": "damenguo", "tier": 2}]
+	ok.call(RunVerbs.need_why(s, ch) == "", "有东西：能选")
+	RunVerbs.apply(s, ch["now"][0], {})
+	ok.call((s["shelf"] + s["bag"]).any(func(h): return str(h["id"]) == "damenguo"), "取回的是上一局晒场那件")
+
+
+## 契约七第二节：due_eve:$q 在托付到期前一天清早出。
+func t_due_eve() -> void:
+	var s := _with_quest("changding")
+	var u := int(s["host"])
+	for r in s["quests"]:
+		r["due"] = 6
+	RunLater.add(s, {"after": "due_eve:$q", "until": "once", "say": {"who": "撑着", "text": "明天就到日子了。"}}, {"q": u}, "t")
+	s["day"] = 4
+	s["says"] = []
+	RunLater.fire(s, "morning")
+	ok.call(not _says_has(s, "明天就到日子"), "前两天不出")
+	s["day"] = 5
+	RunLater.fire(s, "morning")
+	ok.call(_says_has(s, "明天就到日子"), "到期前一天清早出")

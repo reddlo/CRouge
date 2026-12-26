@@ -69,13 +69,29 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid)
-	var to := str(q.get("to", ""))
+	var keep := {"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}
+	if str(q.get("to", "")) == "任选":
+		# 任选：在场的每一位都能交（契约七第三节）
+		var cs: Array = []
+		for who in state.get("cast", []):
+			if RunPeople.available(state, str(who)):
+				cs.append({"text": "从{x}那儿拿下来，交给%s" % who, "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
+		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你捎着的%s，谁都可以收。" % q.get("name", ""),
+			"lines": q.get("carry", []).slice(0, 1), "choices": cs + [keep]}
+	var to := str(recipient(state, q, "")["to"])
 	return {"id": "deliver", "title": "送到", "cast": [to],
 		"stage": "%s在门口。你捎着的%s，它一眼就看见了。" % [to, q.get("name", "")],
 		"lines": q.get("carry", []).slice(0, 1) if not q.get("carry", []).is_empty() else [{"who": to, "text": "放下吧。"}],
 		"choices": [
-			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false},
-			{"text": "再捎几天", "need": [], "now": [], "reply": null, "help": false}]}
+			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
+
+
+## 收件人：任选时用玩家挑的那位；否则 RunMap.recipient（不在场按 to_else 换人，用他那份话）。
+static func recipient(state: Dictionary, q: Dictionary, chosen: String) -> Dictionary:
+	if chosen != "":
+		return {"to": chosen, "deliver": q.get("deliver", [])}
+	var r := RunMap.recipient(state, q)
+	return r if not r.is_empty() else {"to": str(q.get("to", "")), "deliver": q.get("deliver", [])}
 
 
 ## 画面数据 body。
@@ -191,7 +207,9 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 		RunScenesData.record_pick(state, str(now["id"]), i)
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
 		RunVerbs.apply(state, {"help": str(sc["cast"][0])}, {})
-	if str(now.get("kind", "")) == "deliver" and i == 0:
+	var dv: Array = ch.get("now", []).filter(func(v): return v is Dictionary and v.has("deliver"))
+	if str(now.get("kind", "")) == "deliver" and not dv.is_empty():
+		now["to"] = str(dv[0]["deliver"].get("to", "")) if dv[0]["deliver"] is Dictionary else ""
 		_deliver_now(state, now)
 		return
 	for v in ch.get("now", []):
@@ -321,7 +339,7 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 
 ## 点了「交出」：交成了才出收的人的话和拿到什么；痕满了先挑一道，挑完再说（审查二 骨架 6）；没交成不说收下。
 static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
-	var res := RunVerbs.deliver(state, int(now.get("uid", 0)), str(now.get("quest", "")))
+	var res := RunVerbs.deliver(state, int(now.get("uid", 0)), str(now.get("quest", "")), "", str(now.get("to", "")))
 	if res == "":
 		_deliver_reply(state, now)
 	elif res == RunVerbs.DELIVER_WAIT:
@@ -331,9 +349,9 @@ static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
 
 
 ## 挑完痕、真交了以后的那一页：只有收的人的话和拿到什么。
-static func deliver_page(state: Dictionary, uid: int, qid: String, rest: Array) -> void:
+static func deliver_page(state: Dictionary, uid: int, qid: String, rest: Array, to: String = "") -> void:
 	state["phase"] = "event"
-	state["now"] = {"kind": "reply_only", "uid": uid, "quest": qid, "chosen": true, "after": rest, "bind": {"x": uid}, "reply": null}
+	state["now"] = {"kind": "reply_only", "uid": uid, "quest": qid, "chosen": true, "after": rest, "bind": {"x": uid}, "reply": null, "to": to}
 	_deliver_reply(state, state["now"])
 
 
@@ -343,8 +361,9 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	state.erase("last_deliver")
 	var got := int(last.get("got", 0))
 	var q := RunQuests.by_id(str(now.get("quest", "")))
-	var to := str(q.get("to", ""))
-	var lines: Array = q.get("deliver", []).duplicate()
+	var rc := recipient(state, q, str(now.get("to", "")))
+	var to := str(rc["to"])
+	var lines: Array = rc["deliver"].duplicate() if rc["deliver"] is Array else []
 	if lines.is_empty():
 		lines = [{"who": to, "text": "收下了。"}]
 	var texts: Array = lines.map(func(l): return str(l.get("text", "")))

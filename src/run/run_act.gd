@@ -150,6 +150,7 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 		"dent_pick":
 			RunBonds.enter_dent_pick(s, int(nxt["uid"]), str(nxt["quest"]), rest)
 			s["now"]["then"]["reply"] = bool(nxt.get("reply", false))
+			s["now"]["then"]["to"] = str(nxt.get("to", ""))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
 		"wild":
@@ -177,9 +178,9 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	if str(then["do"]) == "deliver_dent":
 		var rest: Array = now.get("after", [])
 		s["now"] = {"after": rest}
-		var res := RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]))
+		var res := RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]), str(then.get("to", "")))
 		if res == "" and bool(then.get("reply", false)):
-			RunEvents.deliver_page(s, int(then["uid"]), str(then["quest"]), rest)  # 挑完了才出收的人的话
+			RunEvents.deliver_page(s, int(then["uid"]), str(then["quest"]), rest, str(then.get("to", "")))  # 挑完了才出收的人的话
 			return ""
 		RunFlow.end_step(s)
 		return ""
