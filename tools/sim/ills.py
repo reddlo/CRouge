@@ -3,6 +3,7 @@
   py -3 -X utf8 tools/sim/ills.py families --days 5,8   单族专精循环赛
   py -3 -X utf8 tools/sim/ills.py cannon --days 3,5,8   最贵的一件占终局压力多少、挂哪、把钱摊平会怎样
   py -3 -X utf8 tools/sim/ills.py nobig --days 3,5,8    不许用三格件的种群打全开的
+  py -3 -X utf8 tools/sim/ills.py solo --days 1,2,3,4  只靠一件打当天预制住户，赢的不许超过两成
   py -3 -X utf8 tools/sim/ills.py report                写 docs/reports/<日期>-三条老毛病.md
 
 结果存 tools/sim/out/ills.json。只量，不改规则、不改单价。
@@ -76,6 +77,37 @@ def nobig(lab, day, seeds=(21, 22, 23, 24)):
             "池子大件占格": pool_big / pool_all}
 
 
+SOLO_TIER = {1: 0, 2: 0, 3: 1, 4: 1}
+SOLO_LINE = 0.20
+
+
+def job_solo(job):
+    """架上只摆一件（试遍每个位置取最好的），打当天的预制住户，返回胜率。"""
+    item_id, tier, foes, day = job
+    rules, catalog = ctx_()
+    size = catalog.items[item_id]["cells"]
+    best = 0.0
+    for k in range(rules.cells_by_day[day - 1] - size + 1):
+        best = max(best, job_score(([None] * k + [(item_id, tier)], foes, day)))
+    return best
+
+
+def ctx_():
+    from heavy.lab import ctx
+    return ctx()
+
+
+def solo(lab, day):
+    """前四天：只靠一件就能赢预制住户的场次。超过两成的列出来，三格件单列。"""
+    import json as _json
+    from foes import FOES_DIR
+    foes = [[(u["id"], u["tier"]) for u in r["items"]]
+            for r in _json.loads((FOES_DIR / f"d{day}.json").read_text(encoding="utf-8"))]
+    ids = L.pool_ids(lab.catalog)
+    got = lab.map(job_solo, [(i, SOLO_TIER[day], foes, day) for i in ids])
+    return {i: g for i, g in zip(ids, got)}
+
+
 def write_report():
     got = B.load("ills") or {}
     out = [f"# 三条老毛病重量 {datetime.date.today().isoformat()}", "",
@@ -111,7 +143,7 @@ def write_report():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("cmd", choices=("families", "cannon", "nobig", "report"))
+    parser.add_argument("cmd", choices=("families", "cannon", "nobig", "solo", "report"))
     parser.add_argument("--days", default="5,8")
     parser.add_argument("--procs", type=int, default=5)
     args = parser.parse_args()
@@ -123,6 +155,12 @@ def main():
         for day in days:
             if args.cmd == "families":
                 store(f"families_{day}", family_round(lab, day))
+            elif args.cmd == "solo":
+                got = solo(lab, day)
+                store(f"solo_{day}", got)
+                over = sorted(((v, i) for i, v in got.items() if v > SOLO_LINE), reverse=True)
+                print(f"第 {day} 天只靠一件赢过两成的：" + "、".join(
+                    f"{lab.catalog.items[i]['name']}{lab.catalog.items[i]['cells']}格 {100 * v:.0f}%" for v, i in over))
             elif args.cmd == "cannon":
                 store(f"cannon_{day}", cannon(lab, day))
             else:
