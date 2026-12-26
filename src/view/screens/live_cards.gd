@@ -25,7 +25,9 @@ static func with_lines(card: Dictionary, effect: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate()
 	if effect.has("lines") and not effect.has("terms"):
 		out["original_lines"] = card.get("original_lines",card.get("lines",[]))
-	for k: String in ["lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
+	if effect.has("lines") and not effect.has("says"):
+		out.erase("says")   # 预览只给了新的 lines：旧的整句不能留着冒充新数
+	for k: String in ["says","lines","n","name","tier","tier_name","tags","secs","star","belly","dents","patched","terms","tonight_only"]:
 		if effect.has(k):
 			out[k] = effect[k]
 	return out
