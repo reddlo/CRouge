@@ -319,7 +319,7 @@ static func _result(s: Dictionary) -> Dictionary:
 static func _end(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var kind := str(now["ending"])
-	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": "钉子崩了一板面。封口那头翘上去，翘老高，一声不吭。", "lines": []}
+	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": str(RunWords.opening().get("end_choose", "你赢了第八晚。现在选你要做的事。")), "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
 		# 架上空、又没别的可选时，从背囊里挑（和 RunNight.end_act 的兜底一致）
