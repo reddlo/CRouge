@@ -77,6 +77,7 @@ var order: Array = [[], []]
 var rainy: Array = []
 var listen: Array = [[], []]
 var mark_token := 0
+var flips := 0                        # 这一场姿态变过几回
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 
 

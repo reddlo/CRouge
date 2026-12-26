@@ -31,8 +31,10 @@ static func got_lines(quiz: Dictionary) -> PackedStringArray:
 
 static func run() -> bool:
 	var data: Dictionary = IO.load_json("res://tests/fixtures/quiz.json")
+	var more: Variant = IO.load_json("res://tests/rules/quiz_parts.json")
+	var all: Array = data["quiz"] + (more["quiz"] if more is Dictionary else [])
 	var ok := true
-	for quiz in data["quiz"]:
+	for quiz in all:
 		var want: Array = quiz["want"]
 		var got := got_lines(quiz)
 		var bad: Array = []

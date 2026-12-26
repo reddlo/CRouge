@@ -71,6 +71,7 @@ class Battle(PlankOps, WaterOps):
         self.winner, self.reason = None, ""
         self.last_press = (0, 0)
         self.borrowed = False                  # 正在替别人做（套着的、照做的）
+        self.flips = 0
         # 排队次序：最里一格小的先；同一格先手方先（§2.2）
         both = self.units[0] + self.units[1]
         self.order = [sorted(both + self.planks[0] + self.planks[1], key=lambda u: order_key(u, f)) for f in (0, 1)]
@@ -232,6 +233,8 @@ class Battle(PlankOps, WaterOps):
             self.tilt_run = self.tilt_run + 1 if now else 0
             return
         self.posture = now
+        if self.t > 0:
+            self.flips += 1                    # 这一场姿态变过几回，开场那次不算
         self.tilt_run = 1 if now else 0
         i = self.log.add(self.t, "姿态", "板", n=now, me=POSTURE_NAMES[now], diff=diff)
         self.system_chain([Ev("tilt", -1, now, id=i)])

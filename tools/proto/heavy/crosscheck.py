@@ -107,12 +107,50 @@ def _spice_side(rng, side, catalog, ids):
     return side
 
 
-def make_case(k, seed):
+SWITCHES = ()                               # 第 19 节以后加的开关，_spice_item 会随机拨
+
+
+def features(item):
+    """一件物品用到了哪些零件：动作、触发、条件、落点、按什么算、物品目标、动作开关。"""
+    out = set()
+    for ab in item["abil"] + (item.get("star") or {}).get("abil", []):
+        out.add("on:" + ab["on"])
+        conds = ab.get("if", [])
+        out.update("if:" + c for c in (conds if isinstance(conds, list) else [conds]))
+        for act in ab["do"]:
+            out.add("a:" + act["a"])
+            for key in ("seg", "per", "who", "from", "set", "k", "side"):
+                if isinstance(act.get(key), str):
+                    out.add(f"{key}:{act[key]}")
+            for key in ("keep", "pull", "over", "slip", "use"):
+                if key in act:
+                    out.add("p:" + key)
+    return out
+
+
+def _feature(genes, item_id, day, catalog):
+    """把一套货里某一格换成指定的物品（格数一样的优先，不然拿大的换、空出来的留空）。"""
+    size = catalog.items[item_id]["cells"]
+    for k, g in enumerate(genes):
+        if g and catalog.items[g[0]]["cells"] == size:
+            return genes[:k] + [(item_id, g[1])] + genes[k + 1:]
+    for k, g in enumerate(genes):
+        if g and catalog.items[g[0]]["cells"] > size:
+            pad = [None] * (catalog.items[g[0]]["cells"] - size)
+            return genes[:k] + [(item_id, g[1])] + pad + genes[k + 1:]
+    return genes
+
+
+def make_case(k, seed, featured=None):
     rules, catalog = ctx()
     rng = random.Random(f"x{seed}-{k}")
     day = rng.randrange(1, 9)
     ids = L.pool_ids(catalog)
-    a, b = (L.to_side(g, day, rules, catalog) for g in random_set(seed * 100000 + k, day, 2, catalog, rules))
+    ga, gb = random_set(seed * 100000 + k, day, 2, catalog, rules)
+    if featured:                               # 补覆盖：两边各塞一件用到冷门零件的
+        ga = _feature(ga, featured, day, catalog)
+        gb = _feature(gb, rng.choice(ids), day, catalog)
+    a, b = (L.to_side(g, day, rules, catalog) for g in (ga, gb))
     if k % 4:                                  # 四场里三场拨开关，一场是原样的随机货
         a, b = _spice_side(rng, a, catalog, ids), _spice_side(rng, b, catalog, ids)
     opts = {"line": rules.water_line[day - 1]}
@@ -129,18 +167,52 @@ def fight(a, b, opts):
                       call_ticks=opts.get("call_ticks"))
 
 
+MIN_COVER = 30
+
+
+def plan(n, seed):
+    """先 n 场随机的，再给出场不到 MIN_COVER 场的零件补场次。"""
+    _, catalog = ctx()
+    ids = L.pool_ids(catalog)
+    feats = {i: features(catalog.items[i]) for i in ids}
+    jobs = [(k, None) for k in range(n)]
+    count = {}
+    for k in range(n):
+        a, b, _ = make_case(k, seed)
+        for it in a["items"] + b["items"]:
+            for f in feats.get(it["id"], ()):
+                count[f] = count.get(f, 0) + 1
+    rng = random.Random(seed)
+    every = sorted({f for fs in feats.values() for f in fs})
+    k = n
+    for f in every:
+        users = [i for i in ids if f in feats[i]]
+        for _ in range(max(0, MIN_COVER - count.get(f, 0))):
+            jobs.append((k, rng.choice(users)))
+            k += 1
+    return jobs, every, feats
+
+
 def build(n, seed):
     cases = []
-    for k in range(n):
-        a, b, opts = make_case(k, seed)
+    jobs, every, feats = plan(n, seed)
+    seen = {}
+    for k, featured in jobs:
+        a, b, opts = make_case(k, seed, featured)
+        for it in a["items"] + b["items"]:
+            for f in feats.get(it["id"], ()):
+                seen[f] = seen.get(f, 0) + 1
         r = fight(a, b, opts)
         text = canon_text(r.events)
         cases.append({"me": a, "foe": b, "opts": opts, "winner": r.winner, "ticks": r.ticks,
                       "lines": len(r.events), "md5": hashlib.md5(text.encode("utf-8")).hexdigest()})
     OUT.write_text(json.dumps({"seed": seed, "n": n, "cases": cases}, ensure_ascii=False, separators=(",", ":")),
                    encoding="utf-8")
+    thin = [f"{f}×{seen.get(f, 0)}" for f in every if seen.get(f, 0) < MIN_COVER]
+    print(f"零件 {len(every)} 种，每种至少出场 {MIN_COVER} 场" + ("" if not thin else f"；不够的：{' '.join(thin)}"))
     kinds = sum(1 for c in cases if any(p.get("def") for s in (c["me"], c["foe"]) for p in s["items"]))
     planks = sum(1 for c in cases if c["me"].get("planks") or c["foe"].get("planks"))
+    n = len(cases)
     print(f"写了 {OUT}：{n} 场，其中带 def 的 {kinds} 场，带板材的 {planks} 场")
 
 

@@ -17,13 +17,15 @@ static func first_diff(want: Array, got: Array) -> String:
 
 static func run() -> bool:
 	var ok := true
-	for path in IO.list_json("res://tests/fixtures/battles"):
+	var paths := IO.list_json("res://tests/fixtures/battles")
+	paths.append_array(IO.list_json("res://tests/rules/frozen"))     # 物品定义内嵌成 def，不随物品表变
+	for path in paths:
 		var f: Dictionary = IO.load_json(path)
 		var r := Battle_.run(f["me"], f["foe"], {"line": f["line"], "nails": f.get("nails", 0), "log": true})
 		var diff := first_diff(f["log"], r["log"])
 		var res: Dictionary = f["result"]
 		var same: bool = diff == "" and r["winner"] == res["winner"] and r["ticks"] == res["ticks"] and r["reason"] == res["reason"]
-		print("  %s：%s（%d 条）" % [path.get_file(), "一字不差" if same else "对不上", r["log"].size()])
+		print("  %s：%s（%d 条）" % [path.get_base_dir().get_file() + "/" + path.get_file(), "一字不差" if same else "对不上", r["log"].size()])
 		if diff != "":
 			print("    " + diff)
 		ok = ok and same
