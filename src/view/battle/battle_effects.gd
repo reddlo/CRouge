@@ -27,8 +27,9 @@ static func draw(c: Control, f: Frame) -> void:
 		"挡", "粘", "变", "钉": _tool(c,f)
 		"加", "口", "揭","攒","吞","倒":
 			var to := f.anchor(e.o, "mouth" if f.kind in ["口","揭"] else "center")
-			if not f.has_path() and e.s in f.items and e.s != e.o:
-				_join(c, f.anchor(e.s),to, f.phase)
+			var giver := str(e.get("x",{}).get("from",e.s)) if f.kind=="攒" else str(e.s)
+			if not f.has_path() and giver in f.items and giver!=e.o:
+				_join(c,f.anchor(giver),to,f.phase)
 			if not f.has_path():
 				_note(c,f,Vector2(to.x,421),_brief(e))
 		"崩":
@@ -44,7 +45,11 @@ static func _brief(e: Dictionary) -> String:
 	match e.k:
 		"口": return str(e.x.how)+"住" if e.x.how != "敞" else "敞开"
 		"揭": return "揭开"
-		"加": return "+%d" % int(e.n) if int(e.n) else Trace.HUD.trait_name(e.x)
+		"加": return Trace.HUD.change_text(e.x,int(e.n))
+		"攒":
+			if e.get("x",{}).get("how")=="递":
+				return "收来 %d" % int(e.n) if e.s==e.o else "递来 %d" % int(e.n)
+			return "攒 %d" % int(e.n)
 		_: return "%s %d" % [e.k,int(e.n)]
 
 static func _fall(c: Control, f: Frame) -> void:

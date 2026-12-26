@@ -33,6 +33,9 @@ func _setup() -> void:
 	root.add_child(sound)
 	root.add_child(battle)
 	audio = sound.audio as Audio
+	# 暂停后音乐与雨仍在播放。这里只验该步的短音，单独隔离音效轨。
+	audio.set_volume("music", 0.)
+	audio.set_volume("ambient", 0.)
 	var s: Dictionary = Fixtures.battle("day1-0")
 	if not battle.setup(s.me, s.foe, s.log, Fixtures.items(), s.opts):
 		quit(1)

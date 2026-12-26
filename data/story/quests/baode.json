@@ -4,13 +4,13 @@
   "name": "薄的那包",
   "from": "两片",
   "to": "两片",
-  "days": 1,
+  "days": 2,
   "dent": "隔着",
   "switch": [],
   "accept": [
     {
       "who": "薄的",
-      "text": "捎给它。一天。你绕一圈再送，别显得我急。"
+      "text": "捎给它。两天。你绕一圈再送，别显得我急。"
     }
   ],
   "carry": [
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "厚的那片接过小包，没拆，往夹缝里一塞，身子往外松了一指。"
+    },
+    {
       "who": "厚的",
-      "text": "你先松。……它写的。它先开的口。我松了。"
+      "text": "它写的：你先松。……它先开的口。那我松一点。"
     }
   ],
   "expire": [
@@ -37,5 +41,7 @@
     "houde"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 19 件（id baodebao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 19 件（id baodebao）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“隔着”：外侧那件和它互不相干；它接满快一成五。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

@@ -1,6 +1,12 @@
 extends RefCounted
 
 const FIXTURES := "res://tests/fixtures/views/"
+const READING := {
+	"read-map":["map","own1"],"read-tonight":["tonight","foe0"],"read-shop":["shop","own1"],
+	"read-pick":["pick","pick1"],"read-lay":["lay","own1"],"read-seen":["seen","entry0"],
+	"read-eight":["rack-eight","foe0"],"read-wild":["wild","foe0"],"read-three":["wild-three","villain0_0"],
+	"read-prize":["wild","loot0"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
+}
 const SOURCE := {
 	"end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
@@ -18,7 +24,8 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
-const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
+const EXTRA := ["read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
+	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
 	"diff-good","diff-good-full","diff-aim","diff-mouth","diff-hover","diff-twin","diff-sale",
@@ -44,6 +51,8 @@ static func tutorial(id: String) -> Dictionary:
 	return {}
 
 static func data(n: String) -> Dictionary:
+	if READING.has(n):
+		return data(READING[n][0])
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").call("page",n)
 	if n.begins_with("bond") or n.begins_with("dent-") or n.begins_with("quest") or n in ["flaw","marks"]:
@@ -56,6 +65,9 @@ static func data(n: String) -> Dictionary:
 		return eighth()
 	if n in ["leverage","seam","arms","trick"]:
 		return leverage(n)
+	return special(n)
+
+static func special(n: String) -> Dictionary:
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
 		var file := "res://data/story/scenes/day1_filler.json"
@@ -426,6 +438,10 @@ static func other_paths(view: Dictionary) -> void:
 		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"压一场，%d 块" % fight.money}
 
 static func actions(n: String) -> Array:
+	if READING.has(n):
+		var base: Array = actions(READING[n][0]).duplicate()
+		base.append("@"+READING[n][1])
+		return base
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").get("steps")
 	match n:
@@ -474,7 +490,7 @@ static func other_actions(n: String) -> Array:
 		"dent-pass":
 			return ["@pick3"]
 		"seam":
-			return ["good4","@cell3"]
+			return ["~good4","@cell3"]
 		"aim":
 			return ["plank0","@seg2"]
 		"topple":
@@ -492,7 +508,7 @@ static func other_actions(n: String) -> Array:
 		"pick-later":
 			return ["more"]
 		"shop-lift":
-			return ["good2","@cell2"]
+			return ["~good2","@cell2"]
 		"twin":
 			return ["own21","@own22"]
 		"neighbor":

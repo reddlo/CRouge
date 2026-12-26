@@ -168,7 +168,7 @@ static func _past_for(state: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	for p in past:
 		var lineup: Dictionary = p.get("by_day", {}).get(str(day), {})
-		if not lineup.is_empty():
+		if not lineup.is_empty() and _items_known(lineup.get("items", [])):
 			state["past_nights"] = int(state.get("past_nights", 0)) + 1
 			return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
 				"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", "")), "past_id": p.get("id", "")}
@@ -343,7 +343,7 @@ static func override(state: Dictionary, spec: String) -> void:
 		for p in state.get("past", []):
 			if id == "" or id == "old" or str(p.get("id", "")) == id or str(p.get("run", "")) == id:
 				var lineup: Dictionary = p.get("by_day", {}).get(str(day), p.get("by_day", {}).get(str(p.get("by_day", {}).keys().back() if not p.get("by_day", {}).is_empty() else ""), {}))
-				if not lineup.is_empty():
+				if not lineup.is_empty() and _items_known(lineup.get("items", [])):
 					state["tonight"] = {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
 						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
 				return

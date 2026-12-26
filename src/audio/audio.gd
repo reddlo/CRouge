@@ -6,6 +6,7 @@ const Events = preload("res://src/audio/events.gd")
 const Mixer = preload("res://src/audio/mixer.gd")
 const Music = preload("res://src/audio/music.gd")
 const Bank = preload("res://src/audio/bank.gd")
+const PAUSE_GAIN := 0.40
 
 var _mix: Mixer = Mixer.new()
 var _music: Music = Music.new(_mix)
@@ -21,6 +22,7 @@ var _air: float = 0.0
 var _active: bool = false
 var _wet: bool = false
 var _paused: bool = false
+var _review: bool = false
 var _hold: float = 0.0
 var _water_gap: float = 0.0
 var _focus: float = 0.0
@@ -38,6 +40,13 @@ func set_volume(track: String, linear: float) -> void:
 	_mix.set_volume(track, linear)
 	_music.refresh()
 	_apply_beds()
+
+
+## 用已有的方块落地声试听，走音效轨，不向战斗日志补动作。
+func preview_sfx() -> bool:
+	if _mix.volume.master == 0.0 or _mix.volume.sfx == 0.0 or _hold > 0.0:
+		return false
+	return _mix.fire("square", -1, 1.0, 1.0, true)
 
 
 ## title / day / dusk / battle / seal / ending。空串淡出，重复调用同一首不会重播。
@@ -91,6 +100,7 @@ func begin_battle(opts: Dictionary, day: int = 1, kind: String = "night") -> voi
 	_line = line
 	_nails = nails
 	_active = true
+	_review = bool(opts.get("review", false))
 	set_music("seal" if nails > 0 or (day == 8 and kind == "night") else "battle")
 	for key: String in ["rain", "timber", "stress"]:
 		_beds.append(_mix.bed(key))
@@ -100,6 +110,8 @@ func _clear() -> void:
 	_active = false
 	_wet = false
 	_paused = false
+	_review = false
+	_mix.background_gain = 1.0
 	if _music.current in ["battle", "seal"]:
 		_music.stop_now()
 	_tilt = 0.0
@@ -133,9 +145,11 @@ func end_battle() -> void:
 
 func set_battle_paused(paused: bool) -> void:
 	_paused = paused and _active
-	_music.pause(_paused)
-	for p: AudioStreamPlayer in _beds:
-		p.stream_paused = _paused
+	# 截面回看只定位，不启动背景。通常暂停时音乐与雨继续走，木板随画面冻结。
+	var silent: bool = _paused and _review
+	_music.pause(silent)
+	for i: int in _beds.size():
+		_beds[i].stream_paused = silent if i == 0 else _paused
 	# 短音按自然长度收尾，暂停后逐步送进来的动作仍有回馈。
 
 
@@ -171,6 +185,7 @@ func battle_event(e: Dictionary) -> void:
 		return
 	if e.k == "完":
 		_active = false
+		_paused = false
 		_music.pause(false)
 		set_music("")
 	var side: int = Events.side(e)
@@ -226,6 +241,7 @@ func _play(key: String, side: int, amount: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_mix.background_gain = move_toward(_mix.background_gain, PAUSE_GAIN if _paused else 1.0, delta * 6.0)
 	_hold = maxf(_hold - delta, 0.0)
 	_water_gap = maxf(_water_gap - delta, 0.0)
 	_focus = maxf(_focus - delta, 0.0)
@@ -235,10 +251,11 @@ func _process(delta: float) -> void:
 		_play(next.key, next.side, next.amount)
 	_mix.duck(_hold > 0.0, _focus > 0.0)
 	_update_music(delta)
-	if _beds.is_empty() or _paused:
+	if _beds.is_empty():
 		return
-	_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
-	_motion *= exp(-3.6 * delta)
+	if not _paused:
+		_tilt = lerpf(_tilt, _target, 1.0 - exp(-13.0 * delta))
+		_motion *= exp(-3.6 * delta)
 	_air = move_toward(_air, 1.0 if _active else 0.0, delta * 4.0)
 	_apply_beds()
 	if not _active and _air == 0.0:
@@ -254,7 +271,7 @@ func _apply_beds() -> void:
 	if _beds.is_empty():
 		return
 	var gain: float = 0.0 if _hold > 0.0 else _air * (0.30 if _focus > 0.0 else 1.0)
-	_beds[0].volume_linear = float(_mix.volume.ambient) * gain * 0.26
+	_beds[0].volume_linear = float(_mix.volume.ambient) * gain * 0.26 * _mix.background_gain
 	# 0 在画面右侧，压力差为正时往右沉，吱呀也往低处走。单声道仍能听音高。
 	var tension: float = absf(_tilt)
 	_mix.beam_pan.pan = 0.84 * tanh(2.3 * _tilt)

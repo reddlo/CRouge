@@ -5,9 +5,16 @@ class_name RunView
 static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
+	if not RunRules.unlocked(s, "merge") and _has_twins(s):
+		v["shelf"]["merge_hint"] = "合档明天才开"
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
+		# 引擎给的词脚注 terms 带进物品卡片（13 第三节第 3 条）
+		for c in v["shelf"]["items"]:
+			for lc in v["shelf"]["live"]:
+				if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
+					c["terms"] = lc.get("terms", [])
 		v["top"]["arms"] = side.get("arms", [1, 2, 3])
 	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:
@@ -126,7 +133,7 @@ static func shelf(s: Dictionary) -> Dictionary:
 	for h in s["shelf"]:
 		items.append(_card(s, h))
 	return {"cells": RunRules.shelf_cells(s) if int(s["day"]) > 0 else 0, "items": items, "planks": _laid(s),
-		"segs": RunWords.opening().get("segs", ["近段 ×1", "中段 ×2", "梢段 ×3"]), "arms": RunRules.arms(s)}
+		"segs": _seg_labels(s), "arms": RunRules.arms(s)}
 
 
 static func bag(s: Dictionary) -> Dictionary:
@@ -137,7 +144,10 @@ static func bag(s: Dictionary) -> Dictionary:
 
 
 static func _card(s: Dictionary, h: Dictionary) -> Dictionary:
-	var c := RunCards.card(h, {"twin": RunShelf.twin_of(s, h) != 0 and RunRules.unlocked(s, "merge")})
+	var partners: Array = RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
+	var c := RunCards.card(h, {"twin": not partners.is_empty()})
+	c["partners"] = partners
+	c["tonight_only"] = bool(h.get("tonight_only", false))
 	c["bench"] = bool(h.get("bench", false))
 	for r in s.get("quests", []):
 		if int(r["uid"]) == int(h["uid"]) and int(r["due"]) > 0:
@@ -233,6 +243,16 @@ static func _wild(s: Dictionary) -> Dictionary:
 
 
 static func _rack(s: Dictionary) -> Dictionary:
+	var out := _rack_body(s)
+	var foe: Dictionary = out["foe"]
+	for c in foe["shelf"]:
+		for lc in foe.get("live", []):
+			if not bool(lc.get("plank", false)) and int(lc.get("cell", -9)) == int(c["cell"]):
+				c["terms"] = lc.get("terms", [])
+	return out
+
+
+static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
@@ -256,7 +276,7 @@ static func _result(s: Dictionary) -> Dictionary:
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if int(sum["winner"]) == 0 else 0}
 	return {"me_cards": now.get("me_cards", []), "foe_cards": now.get("foe_cards", []), "winner": int(sum["winner"]), "reason": sum["reason"], "ticks": int(sum["ticks"]), "kind": now["kind"],
-		"words": sum["words"], "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
+		"words": sum["words"], "without": sum.get("without", {}), "timeline": sum["timeline"], "turns": sum["turns"], "shares": sum["shares"], "gain": gain,
 		"can_retry": _can_retry(s), "retry": now.get("orig") != null, "high": int(s["high"])}
 
 
@@ -300,4 +320,21 @@ static func _handle_progress(s: Dictionary) -> Array:
 	for h in RunSys.handles():
 		var done: bool = s.get("unlocked", []).has(str(h["id"])) or str(h.get("unlock", "")) == ""
 		out.append({"id": h["id"], "name": h["name"], "done": done, "need": "" if done else str(h.get("unlock", ""))})
+	return out
+
+
+static func _has_twins(s: Dictionary) -> bool:
+	for h in s["shelf"] + s["bag"]:
+		if not RunSys.merge_partners(s, int(h["uid"])).is_empty():
+			return true
+	return false
+
+
+## 近段、中段、梢段的倍数按当前的臂生成（弯法、板材会改），不写死 ×1 ×2 ×3。
+static func _seg_labels(s: Dictionary) -> Array:
+	var arms: Array = RunFoes.my_side(s).get("arms", RunRules.arms(s)) if int(s.get("day", 0)) > 0 else RunRules.arms(s)
+	var names := ["近段", "中段", "梢段"]
+	var out: Array = []
+	for k in 3:
+		out.append("%s ×%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])
 	return out

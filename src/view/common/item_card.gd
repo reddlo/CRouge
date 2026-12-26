@@ -116,6 +116,14 @@ func _term(word: String) -> void:
 		_explain = word
 		queue_redraw()
 
+func slot_text(index: int) -> String:
+	if index<0 or index>=PARTS.size():
+		return ""
+	var value := Copy.slots(card,figure.stored)[index]
+	if value:
+		return value
+	return "看不到" if card.get("hidden_parts",false) else EMPTY[index]
+
 func slot_rect(index: int) -> Rect2:
 	var pitch := minf(104.0,(size.x-_side_width-56)*0.112)
 	return Rect2(_side_width+28+pitch*index,size.y-86,pitch-9,61)
@@ -152,7 +160,7 @@ func _draw() -> void:
 		return
 	_effects(x,w)
 	if _slot >= 0:
-		_detail(x,w,changes[_slot] if changes[_slot] else EMPTY[_slot])
+		_detail(x,w,slot_text(_slot))
 	elif not _explain.is_empty():
 		var line := _more if _explain == "★" else str(WORDS.get(_explain,""))
 		if _explain == "风味":

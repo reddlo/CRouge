@@ -106,6 +106,10 @@ static func _event(b: Dictionary) -> Array:
 		out.append("  %d. %s 〔%s〕%s" % [c["i"], c["text"], "〕〔".join(c["marks"]), "" if c["ok"] else "（%s）" % c["why"]])
 	if b.get("reply") is Dictionary:
 		out.append("  %s" % ((b["reply"]["who"] + "：「" + b["reply"]["text"] + "」") if str(b["reply"]["who"]) != "" else b["reply"]["text"]))
+	for l in b.get("reply_more", []):
+		out.append("  %s" % ((l["who"] + "：「" + l["text"] + "」") if str(l["who"]) != "" else l["text"]))
+	if str(b.get("gain", "")) != "":
+		out.append("  拿到：" + str(b["gain"]))
 	return out
 
 

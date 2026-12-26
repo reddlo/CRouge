@@ -11,24 +11,6 @@
 <g id="ink" inkscape:groupmode="layer" inkscape:label="ink">
 <path fill="#181926" fill-rule="nonzero" d="M271 63L506 24L543 145L576 32L615 58L643 507L348 544L320 935Z" />
 <path fill="#181926" fill-rule="nonzero" d="M287 109L347 158L435 964L335 993Z" />
-<path fill="#181926" fill-rule="nonzero" d="M557 55l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M562 104l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M567 153l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M572 202l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M577 251l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M582 300l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M587 349l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M592 398l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M597 447l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M602 496l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M607 545l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M612 594l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M617 643l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M622 692l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M627 741l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M632 790l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M637 839l74 -12l-4 31l-61 14Z" />
-<path fill="#181926" fill-rule="nonzero" d="M642 888l74 -12l-4 31l-61 14Z" />
 <path fill="#181926" fill-rule="nonzero" d="M385 921L694 887L720 951L379 997Z" />
 <path fill="#181926" fill-rule="evenodd" d="M400 969L403.6 968.3L405 958.9L426 945.9L439.1 961.6L698 913L623 287L325 324ZM371.5 360.5L436.5 919.4L651.6 879L586.3 333.9Z" data-wall="shell" data-intact="M325 324L400 969L698 913L623 287Z"/>
 </g>
@@ -42,7 +24,7 @@
 
 </g>
 <g id="patch" inkscape:groupmode="layer" inkscape:label="patch">
-<path fill="#748249" fill-rule="nonzero" d="M323 105L596 65L625 372L663 654L418 703Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M323 105L596 65L625 372L663 654L418 703Z" />
 <g transform="translate(361 124) rotate(84.9306) scale(1)" >
 <path fill="#181926" fill-rule="evenodd" d="M0 -11.5h124.4869471069156v23h-124.4869471069156Z" />
 </g>

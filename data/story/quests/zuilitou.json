@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "一肚子盯着那截绳，越盯越鼓，鼓到绳都从板上抬起来了。"
+    },
+    {
       "who": "一肚子",
       "text": "这不是我的绳吗！谁拿的！……我想起来了！好！"
     }
@@ -42,5 +46,7 @@
     "xinquan"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 28 件（id zuilitoucheng）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 28 件（id zuilitoucheng）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“赊”：头一次响不落，第二次一起落，再多五成。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

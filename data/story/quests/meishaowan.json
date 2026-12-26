@@ -21,6 +21,10 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "收的那位接过去翻了好几遍，认出是自己的，没说话，先揣进肚里。"
+    },
+    {
       "who": "旧提手",
       "text": "送到了？……那家说什么没有？没说也行。"
     }
@@ -36,5 +40,7 @@
   "pair": [],
   "clue": [],
   "note": "收件人随存档，交到时那一位说的话用他 barks 里 you_win 那一档挑一句接在后面。",
-  "effect_from": "data/systems/quests.json 第 44 件（id meishaowan）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 44 件（id meishaowan）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下的痕照原来那件。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

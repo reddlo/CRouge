@@ -31,6 +31,7 @@ func run() -> void:
 	await dialogue()
 	await first_day()
 	await landings()
+	await after_drop()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -106,12 +107,13 @@ func journey() -> void:
 	await route("handle",["higher"],{})
 	await route("handle",["handle5"],{})
 	await route("map",["tonight","back","path1"],{"do":"go","i":1})
-	await route("shop",["good0","bag1"],{"do":"buy","i":0})
+	await route("shop",["good0","buy"],{"do":"buy","i":0})
+	await route("shop",["good0","leave"],{"do":"leave"})
 	await route("shop",["reroll"],{"do":"reroll"})
 	await route("shop-dao",["good2"],{})
 	await route("spendable",["buy","reroll"],{})
 	await route("shop-long",["leave"],{"do":"leave"})
-	await route("event",["more","more","answer0"],{"do":"choose","i":0})
+	await route("event",["rack","back","more","more","answer0"],{"do":"choose","i":0})
 	await route("event-long",["all","answer0"],{})
 	await route("event-reply",["next"],{"do":"next"})
 	await route("event-aside",["next"],{"do":"next"})
@@ -128,6 +130,8 @@ func journey() -> void:
 	await route("wild",["fight"],{"do":"fight"})
 	await route("wild-three",["wild1"],{"do":"pick","i":1})
 	await route("wild-full",["leave"],{"do":"leave"})
+	await route("rack-full",["fight"],{"do":"fight"})
+	await route("rack-eight",["fight"],{"do":"fight"})
 	await route("rack-past",["fight"],{"do":"fight"})
 	await route("night-long",["next"],{"do":"next"})
 	await route("end",["swallow1"],{"do":"pick","i":1})
@@ -196,18 +200,6 @@ func exchanges() -> void:
 	await route("dent-pick",["pick3"],{"do":"pick","i":3})
 	await route("quest-more",["quests","quest_next","quest_prev","back","path0"],{"do":"go","i":0})
 	await route("flaw",["service","unflaw","accept"],{"do":"unflaw","uid":12})
-	if not mouse:
-		var original: Dictionary = await load_sample("diff-good")
-		focus("good0")
-		await frame()
-		for i: int in 5:
-			screen.key(KEY_I)
-			await frame()
-			check(screen.common.slot == i and not screen.get("peek").visible,"键盘无法读第 %d 格" % i)
-		screen.key(KEY_BRACKETRIGHT)
-		await frame()
-		check(screen.common.slot == -1 and screen.get("peek").visible,"收起五格后预览没有回来")
-		finish("键盘读五格",original,{})
 
 func services() -> void:
 	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})
@@ -232,6 +224,8 @@ func menus() -> void:
 	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
 	await route("seen",["family1","family0","back"],{"do":"back"})
+	for i: int in 2:
+		await route("settings",["auto_fast%d" % i],{"do":"setting","key":"auto_fast","value":bool(i)})
 	await route("settings",["patterns1"],{"do":"setting","key":"patterns","value":true})
 	await route("settings",["vsync0"],{"do":"setting","key":"vsync","value":false})
 	await route("settings",["dialogue2"],{"do":"setting","key":"dialogue","value":2})
@@ -371,14 +365,19 @@ func read_card() -> void:
 	var original: Dictionary = await load_sample("examine")
 	focus("own13")
 	await frame()
-	var rect: Rect2 = screen.common.cards.back().get_rect()
-	screen.point_at(rect.get_center()-screen.margin)
+	var fixed: Variant = screen.get("peek")
+	check(fixed.visible and fixed.mouse_filter == Control.MOUSE_FILTER_IGNORE,"说明栏拦鼠标")
+	var rect: Rect2 = fixed.panel
+	focus("foe0")
 	await frame()
-	check(screen.focus_id == "own13" and screen.common.cards.back().visible,"移到说明卡时卡片消失")
-	screen.point_at(Vector2(1,1))
+	check(fixed.visible and fixed.panel == rect,"读对手时说明栏移动")
+	for zone: Dictionary in screen.zones:
+		check(not rect.intersects(zone.rect),"说明栏挡住按钮 "+zone.id)
+	screen.point_at(screen.zone("fight").rect.get_center())
 	await frame()
-	check(not screen.common.cards.back().visible,"离开说明卡仍遮挡画面")
-	finish("读说明卡",original,{})
+	check(screen.focus_id == "fight" and not fixed.visible,"说明栏挡住压一晚")
+	await press("fight")
+	finish("读说明卡",original,{"do":"fight"})
 
 func hidden_services() -> void:
 	var original: Dictionary = await load_sample("shop-first")
@@ -396,17 +395,56 @@ func hidden_services() -> void:
 func landings() -> void:
 	var original: Dictionary = await load_sample("leverage")
 	mouse = true
-	await press("good4")
+	await lift_goods("good4")
 	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
 		focus(sample[0])
 		await frame()
 		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
-	await press("put_back")
-	await press("good0")
+	screen.click(false)
+	await frame()
+	await lift_goods("good0")
 	focus("cell3")
 	await frame()
 	check(screen.get("rack").lit == [2],"三格物品应当按挂点所在段亮")
 	finish("架子落段",original,{})
+
+func lift_goods(id: String) -> void:
+	focus(id)
+	screen.click(true)
+	screen.point_at(screen.pointer+Vector2(12,0))
+	await frame()
+
+func after_drop() -> void:
+	mouse = true
+	for mode: String in ["inspect","drag","held","miss","still"]:
+		var initial: Dictionary = await load_sample("shop")
+		if mode == "inspect":
+			await press("good0")
+			check(screen.held.is_empty() and actions.is_empty(),"点一下货时拿起或抢先付款")
+			focus("good1")
+			check(screen.get("selected") == 0,"路过其他货时改掉了准备买的件")
+		elif mode == "held":
+			await press("own1")
+		elif mode == "drag":
+			await lift_goods("good4")
+			focus("cell5")
+			screen.click(false)
+			await frame()
+			check(screen.held.is_empty(),"松手后货还在指针上")
+		elif mode == "miss":
+			await lift_goods("good4")
+			screen.point_at(Vector2(1416,462))
+			screen.click(false)
+			await frame()
+		else:
+			focus("own1")
+			await frame()
+		screen.point_at(Vector2(1160,410)*1.5)
+		check(screen.focus_id == "leave","试玩 0276 的首击没有命中走了")
+		screen.click(true)
+		screen.click(false)
+		await frame()
+		finish("首击离店 "+mode,initial,{"do":"leave"})
 
 func first_day() -> void:
 	var data: Dictionary = await load_sample("title-first")

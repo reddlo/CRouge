@@ -21,8 +21,16 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "一肚子听完那句，往下瘪了一圈，又瘪一圈，绳子从板上滑了下来。"
+    },
+    {
       "who": "一肚子",
       "text": "对不住？谁对不住我？……哦。哦。"
+    },
+    {
+      "who": null,
+      "text": "晒场的气摊当天没开门。"
     }
   ],
   "expire": [
@@ -44,5 +52,7 @@
     "zuilitou"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 25 件（id duibuzhu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 25 件（id duibuzhu）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

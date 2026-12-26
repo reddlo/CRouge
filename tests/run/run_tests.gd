@@ -12,7 +12,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries",
 	]:
 		call(t)
 	print("通过 %d 条，失败 %d 条" % [passed, fails.size()])
@@ -190,7 +190,12 @@ func t_save_version() -> void:
 	RunSave.write_json(RunSave.run_path(dir), s)
 	var r := RunSave.load_run(dir)
 	ok(not r["ok"] and str(r["error"]).contains("第 99 版"), "版本认不得要说清楚")
-	ok(FileAccess.file_exists(RunSave.run_path(dir)), "原档没删")
+	# 原档挪成 .keep（不占着正式档的位置，免得每次开机再说一遍），内容一字不差
+	var kept := ""
+	for f in DirAccess.get_files_at(dir):
+		if f.contains(".v99.") and f.ends_with(".keep"):
+			kept = FileAccess.get_file_as_string(dir.path_join(f))
+	ok(kept != "" and int(JSON.parse_string(kept).get("v", 0)) == 99, "认不得的原档另存着，没丢")
 	ok(str(r["error"]).contains(".keep"), "另存了备份")
 
 
@@ -524,3 +529,131 @@ func t_foe_bands() -> void:
 		s3["day"] = 5
 		s3["history"] = [{"day": 4, "foe": "x", "band": "强", "winner": 0}]
 		ok(str(RunFoes.tonight(s3).get("band", "")) != "强", "第三局起不连抽两晚强（种子 %d）" % seed)
+
+
+func t_round3() -> void:
+	# 合出来的留在架上那一格
+	var s := RunFlow.new_run(3, "plain", 0, {"runs": 2})
+	var a := RunShelf.new_item(s, "menkan", 0)
+	RunShelf.place_new(s, a)
+	var b := RunShelf.new_item(s, "menkan", 0)
+	b["cell"] = 0
+	s["bag"].append(b)
+	var r := RunFlow.act(s, {"do": "merge", "a": int(b["uid"]), "b": int(a["uid"])})
+	ok(r["ok"] and r["state"]["bag"].is_empty() and r["state"]["shelf"].any(func(h): return str(h["id"]) == "menkan" and int(h["tier"]) == 1), "合档以后留在架上那一格")
+	# 合档没教到：提示明天才开
+	var s1 := RunFlow.new_run(3, "plain", 0, {})
+	RunShelf.place_new(s1, RunShelf.new_item(s1, "gundan", 0))
+	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
+	ok(not r1["ok"] and r1["error"] == "合档明天才开", "第一天拖同名件：合档明天才开")
+	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合档明天才开", "架上有同名同档就提示合档明天才开")
+	# 门槛那场：剧情线拆成两段，架上有门槛出 tutorial_menkan，没有出 tutorial_menkan_plain
+	var s2 := RunFlow.new_run(3, "plain", 0, {})
+	s2["day"] = 3
+	var ids: Array = RunScenesData.eligible(s2).map(func(x): return str(x["id"]))
+	ok(not ids.has("tutorial_menkan") and ids.has("tutorial_menkan_plain"), "架上没有门槛：只出不提门槛的那段")
+	RunShelf.place_new(s2, RunShelf.new_item(s2, "menkan", 0))
+	ids = RunScenesData.eligible(s2).map(func(x): return str(x["id"]))
+	ok(ids.has("tutorial_menkan") and not ids.has("tutorial_menkan_plain"), "挂了门槛才出提门槛的那段")
+	# 往局对手：阵容里有已删物品就不用它
+	var s3 := RunFlow.new_run(3, "plain", 0, {"runs": 4, "past": [{"id": "p1", "run": 1, "by_day": {"3": {"items": [{"id": "yijingshanle", "tier": 0, "cell": 1}]}}}]})
+	s3["day"] = 3
+	for k in 20:
+		var t := RunFoes.tonight(s3)
+		ok(str(t.get("kind", "")) != "往局", "往局阵容里有删掉的物品就不当对手")
+	RunFoes.override(s3, "old")
+	ok(str(s3["tonight"].get("kind", "")) != "往局", "剧情换成往局对手时也滤掉删掉的物品")
+
+
+func t_round3_quest_flow() -> void:
+	var sc := RunScenesData.by_id("tutorial_menkan_plain")
+	if sc.is_empty():
+		return
+	var s := RunFlow.new_run(3, "plain", 0, {})
+	s["day"] = 3
+	s["phase"] = "event"
+	RunEvents.start_scene(s, sc)
+	var r := RunFlow.act(s, {"do": "choose", "i": 0})
+	ok(r["ok"] and str(r["state"]["phase"]) == "pick" and r["state"]["now"].get("reply") == null, "收下塞进肚里：先挑，还没说话")
+	var r2 := RunFlow.act(r["state"], {"do": "pick", "i": 0})
+	ok(r2["ok"] and str(r2["state"]["phase"]) == "event" and r2["state"]["now"].get("reply") is Dictionary, "挑完了才轮到对方说话")
+	var q: Dictionary = r2["state"]["quests"][0]
+	var days := int(RunQuests.by_n(int(q["n"])).get("days", 0))
+	ok(int(q["due"]) - int(q["since"]) == maxi(2, days), "期限和嘴上说的天数一样")
+	var v := RunFlow.view(r2["state"])
+	var left := int(v["quests"][0]["nights_left"])
+	var s2: Dictionary = r2["state"].duplicate(true)
+	s2["day"] = int(s2["day"]) + 1
+	ok(int(RunFlow.view(s2)["quests"][0]["nights_left"]) == left - 1, "过一晚，牌子上的晚数减一")
+	# 交货：先走收的人的反应，再说拿到什么
+	var s3: Dictionary = r2["state"].duplicate(true)
+	s3["phase"] = "event"
+	RunEvents.start_delivery(s3, int(q["uid"]), str(q["id"]))
+	var r3 := RunFlow.act(s3, {"do": "choose", "i": 0})
+	var b := RunEvents.body(r3["state"])
+	ok(r3["ok"] and b.get("reply") is Dictionary and str(b["gain"]) != "", "交了托付：收的人有反应，也说清拿到什么")
+
+
+func t_round3_sys() -> void:
+	var s := RunFlow.new_run(4, "plain", 0, {"runs": 2})
+	var lent := RunShelf.new_item(s, "menkan", 0)
+	lent["tonight_only"] = true
+	RunShelf.place_new(s, lent)
+	var r := RunFlow.act(s, {"do": "sell", "uid": int(lent["uid"])})
+	ok(not r["ok"] and str(r["error"]) != "", "借来的不许卖，说一句为什么")
+	var v := RunFlow.view(s)
+	ok(v["shelf"]["items"].any(func(c): return bool(c.get("tonight_only", false))), "卡片带 tonight_only")
+	ok(v["shelf"]["items"].all(func(c): return c.has("partners") and c.has("flaw") and c.has("terms") or c.has("partners") and c.has("flaw")), "卡片带 partners、flaw")
+	ok(v["shelf"]["segs"].size() == 3 and str(v["shelf"]["segs"][1]).contains("×%d" % int(v["shelf"]["arms"][1])), "段的倍数按当前的臂生成")
+	var host := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, host)
+	host["inner"] = {"uid": 99, "id": "gundan", "tier": 0, "tonight_only": true}
+	s["day"] = 2
+	RunFlow._morning(s)
+	ok(RunShelf.get_item(s, int(host["uid"]))["inner"] == null and s["notes"].any(func(n): return str(n).contains("还回去了")), "清早连肚里借来的一起收走，说一句还回去了")
+	var b := RunShelf.new_item(s, "hulupiao", 0)
+	RunShelf.place_new(s, b)
+	ok(RunFlow.view(s)["shelf"]["items"].any(func(c): return not c["partners"].is_empty()), "能合的写进 partners")
+
+
+## 48 件托付各交一次：收的人的话依次出、拿到什么填了真数，没有空词、没填的括号、<null>，也不会不说话就跳回地图。
+func t_all_deliveries() -> void:
+	var bad: Array = []
+	for n in RunQuests.all():
+		var q := RunQuests.by_n(int(n))
+		var s := RunFlow.new_run(int(n), "plain", 0, {"runs": 2})
+		s["day"] = 3
+		var placed := false
+		var why := ""
+		for id in ["menkan", "dadutan", "hulupiao", "yaxiangdi", "guogai", "lengbandeng", "gundan"] + RunData.items().keys().slice(0, 60):
+			var h := RunShelf.new_item(s, id, 0)
+			if RunShelf.place_new(s, h) != "":
+				s["shelf"] = []
+				s["bag"] = []
+				RunShelf.place_new(s, h)
+			why = RunVerbs.quest_in(s, int(h["uid"]), int(n))
+			if why == "":
+				placed = true
+				break
+		if not placed:
+			bad.append("%d %s：没有收得下它的（%s）" % [int(n), q.get("name", ""), why])
+			continue
+		var r: Dictionary = s["quests"][0]
+		s["phase"] = "event"
+		RunEvents.start_delivery(s, int(r["uid"]), str(r["id"]))
+		var res := RunFlow.act(s, {"do": "choose", "i": 0})
+		if not res["ok"]:
+			bad.append("%d：%s" % [int(n), res["error"]])
+			continue
+		var b := RunEvents.body(res["state"])
+		var texts: Array = [str(b.get("gain", ""))]
+		if b.get("reply") is Dictionary:
+			texts.append(str(b["reply"]["text"]))
+		for l in b.get("reply_more", []):
+			texts.append(str(l["text"]))
+		if str(res["state"]["phase"]) != "event" or not b.get("reply") is Dictionary or b.get("reply_more", []).is_empty():
+			bad.append("%d %s：交完没走完收的人的话" % [int(n), q.get("name", "")])
+		for t in texts:
+			if t.strip_edges() == "" or t.contains("{") or t.contains("<null>"):
+				bad.append("%d %s：「%s」" % [int(n), q.get("name", ""), t])
+	ok(bad.is_empty(), "48 件托付各交一次都说得完整：%s" % "；".join(bad.slice(0, 8)))

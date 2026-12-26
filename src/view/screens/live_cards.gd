@@ -75,41 +75,53 @@ func request(action: Dictionary) -> Dictionary:
 
 func select(result: Dictionary, owner: Dictionary, action: Dictionary) -> void:
 	var key: String = JSON.stringify(action)
-	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
-	shown = result.get("cards",[])
 	if key == current_key:
 		return
 	current_key = key
 	page = 0
+	error = "" if result.get("ok",true) else str(result.get("error","这次没换成"))
+	shown = result.get("cards",[]).duplicate()
+	if error != "" or result.is_empty():
+		return
+	var verb: String = action["do"]
+	var at: int = int(action.get("cell",owner.get("cell",0)))
+	# 先展示收件的一方。同名物品另有联动时，买入只认刚上架的那件。
 	for i: int in shown.size():
 		var entry: Dictionary = shown[i]
 		if entry.get("id","") != owner.get("id") or entry.get("plank",false):
 			continue
-		var cell: int = int(action.get("cell",owner.get("cell",0)))
-		if cell == int(entry.cell) or (cell == 0 and entry.get("after") != null):
-			page = i
-			return
-	for i: int in shown.size():
-		var change: Dictionary = shown[i]
-		if change.get("after") == null:
+		if verb == "buy":
+			if entry.get("now") != null or entry.get("after") == null:
+				continue
+		elif int(entry.cell) != at:
 			continue
-		if change.get("id","") == owner.get("id") and (int(owner.get("cell",0)) == 0 or int(change.cell) == int(owner.cell)):
-			page = i
-			break
-		if shown[page].get("after") == null:
-			page = i
+		if i > 0:
+			shown.push_front(shown.pop_at(i))
+		return
+	if verb in ["swap_part","merge","nest"]:
+		# 契约只发有变化的卡。接收件没变也要给它留第一页，不能把供件消失当作接收件的效果。
+		shown.push_front({"id":owner.id,"cell":at,"same":true})
 
-func captions(action: Dictionary, owner: Dictionary, money: int, after: int) -> Array[String]:
-	var name: String = owner.get("name","")
+func unchanged() -> bool:
+	return not shown.is_empty() and shown[page].get("same",false)
+
+func bought_at(owner: Dictionary) -> int:
 	var entry: Dictionary = shown[page] if not shown.is_empty() else {}
+	if entry.get("id","") == owner.get("id") and entry.get("now") == null and entry.get("after") != null:
+		return int(entry.cell)
+	return 0
+
+func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
+	var name: String = owner.get("name","")
 	var next: String = {"merge":"合一档","nest":"套进去","bag":"收进背囊","take_out":"取出来","sell":"折给摊主",
 		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"衬"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "move":
 		next = "挂到第 %d 格" % int(action.cell)
 	elif action["do"] == "buy":
 		next = "买下"
-		if entry.get("id","") == owner.get("id") and entry.get("after") != null:
-			next += " · 第 %d 格" % int(entry.cell)
+		var at: int = bought_at(owner)
+		if at > 0:
+			next = "先挂第 %d 格" % at if target >= 0 and target != at else "买下 · 第 %d 格" % at
 	if after != money or action["do"] in ["buy","sell"]:
 		name += "  ·  %d 块" % money
 		if error == "":
@@ -121,13 +133,17 @@ func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> S
 	var entry: Dictionary = shown[page] if not shown.is_empty() else {}
 	if verb in ["buy","move"]:
 		pair[0] = card
+		if verb == "buy" and bought_at(card) == 0:
+			return "买进背囊，今晚不上架。"
 		if entry.get("id","") != card.get("id") or entry.get("after") == null:
-			return "买进背囊，今晚不上架。" if verb == "buy" else "架上的效果不变。"
+			return "架上的效果不变。"
 	if verb == "bag":
 		return "歇在背囊里，今晚不上架。"
 	if verb == "sell":
 		return "交给摊主，今晚不上架。"
-	if shown.is_empty():
+	if unchanged() and int(card.get("cell",0)) == 0:
+		return "收在背囊里，挂上才生效。"
+	if shown.is_empty() or unchanged():
 		return "架上的效果不变。"
 	return ""
 
@@ -144,7 +160,7 @@ func cards_for(owner: Dictionary, owners: Array, planks: Array) -> Array[Diction
 			if plank.get("id") == entry.id:
 				card = plank
 				break
-	elif not entry.is_empty():
+	elif not entry.is_empty() and not unchanged():
 		for c: Dictionary in owners:
 			if int(c.get("cell",0)) == int(entry.cell) and c.get("id","") == entry.id:
 				card = c
@@ -176,6 +192,9 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.words(Rect2(x+24,y+11,163,115),"之后" if later else "现在",38,s.PAPER,true,1)
 	if why != "":
 		s.words(Rect2(x+48,y+152,650,161),"做不到",41,s.PLUM,true,1)
+		return
+	if later and unchanged() and int(data.get("cell",0)) == 0:
+		s.words(Rect2(x+48,y+152,650,161),"在背囊里，挂上才生效。",33,s.PLUM,false,1)
 		return
 	if data.is_empty():
 		s.words(Rect2(x+48,y+152,650,161),"已取下" if later else "还没挂上",41,s.PLUM,true,1)

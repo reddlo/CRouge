@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "晒两天捧着罐子转了三圈，没找到地方放，最后系在杆头，罐子往下一坠。"
+    },
+    {
       "who": "晒两天",
-      "text": "撑着送的？……收下了。谢谢她。我们那边，收了要道谢。"
+      "text": "撑着送的？……收下了。我们那边收了要道谢。你替我谢。"
     }
   ],
   "expire": [
@@ -45,5 +49,7 @@
     "geyeyu"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 15 件（id huili）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 15 件（id huili）的 fx 和 text 作准",
+  "gain": "拿到 {money} 块；{host}留下一道“服软”：每块边上带一小摊软的，粘住同段的圆块。",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是他的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字。"
 }

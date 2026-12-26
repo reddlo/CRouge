@@ -38,6 +38,8 @@ func run() -> void:
 	verify(why.is_empty(),why)
 	game.queue_free()
 	await frame()
+	# 给外壳的音频线程一轮混音时间，避免关机时仍有解码器在释放。
+	await create_timer(0.16).timeout
 	print("MAIN PASS" if not failures else "MAIN FAIL %d" % failures)
 	quit(1 if failures else 0)
 
@@ -104,8 +106,7 @@ func exercise(id: String) -> void:
 		"action":action,"before":facts(game.shown),"history":r.history}
 	report[id] = snapshot
 	if action.is_empty():
-		verify(id == "trick" and game.shown.body.foe.trick != "","缺少真动作或招法 "+id)
-		snapshot.trick = game.shown.body.get("foe",{}).get("trick","")
+		check_opponent(id,page,snapshot)
 		await capture(id)
 		return
 	var callback: Callable = game.shown.preview
@@ -121,10 +122,40 @@ func exercise(id: String) -> void:
 	check_cards(id,game.shown.shelf.live,after.shelf.live,preview.cards)
 	if id != "parcel":
 		verify(page.get("changes").results.values().has(preview),id+" 画面没有拿到同一份预览")
+		if action["do"] in ["merge","nest","swap_part"]:
+			check_recipient(page,action)
 		await capture(id)
 	await click_zone(r.commit)
 	await verify_result(id,action,expected,snapshot)
 	print("MAIN ",id," ",action," ",before.money," → ",expected.state.money," ",expected.error)
+
+func check_recipient(page: Screen, action: Dictionary) -> void:
+	var uid: int = int(action.get("a",action.get("into",action.get("uid",0))))
+	var host: Dictionary = RunShelf.get_item(game.state,uid)
+	var choices: Array = page.get("changes").shown
+	verify(not choices.is_empty() and choices[0].id == host.id and choices[0].cell == host.cell,
+		"没有先显示接收件 "+str(action))
+
+func check_opponent(id: String, page: Screen, snapshot: Dictionary) -> void:
+	var foe: Dictionary = game.shown.body.foe
+	verify(id in ["first","trick","ding","learner"] and foe.trick != "","缺少真动作或招法 "+id)
+	snapshot.trick = foe.trick
+	snapshot.opponent = foe.name
+	snapshot.goods = []
+	var copy: String = ""
+	for entry: Dictionary in page.audit:
+		copy += entry.text
+	verify(copy.contains(foe.trick),id+" 没在对手名下显示招数")
+	for item: Dictionary in foe.shelf:
+		verify(copy.contains(item.name),id+" 没写出对手的物品名 "+item.name)
+		snapshot.goods.append(item.name)
+	if id == "learner":
+		for item: Dictionary in game.shown.shelf.items+foe.shelf:
+			verify(item.get("flaw") == null,"没有教毛病时仍然给了图标 "+item.name)
+	if id == "ding":
+		verify(page.get("rack").arms == [2,2,2] and copy.contains("近段 ×2") and copy.contains("梢段 ×2"),"一身坑段签不对")
+	snapshot.passed = failures == 0
+	print("MAIN ",id," ",foe.name," ",foe.trick," ",snapshot.goods," ",page.get("rack").arms)
 
 func verify_result(id: String, action: Dictionary, expected: Dictionary, snapshot: Dictionary) -> void:
 	if expected.ok:

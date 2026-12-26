@@ -17,6 +17,15 @@ def _text_lines(node):
     return []
 
 
+def _check_deliver(q, where, rep):
+    """交到那一下：收的人做了什么（旁白）加他的话，再说清拿到什么。"""
+    dl = _text_lines(q.get("deliver"))
+    if len(dl) < 2 or not any(ln.get("who") is None for ln in dl):
+        rep.errs.append(f"{where}: 交到时至少两句，要有一句旁白写收的人做了什么")
+    if "{money}" not in q.get("gain", ""):
+        rep.errs.append(f"{where}: 少 gain（交到时说清拿到什么）")
+
+
 def check_quests(story, verbs, rep, load):
     d = os.path.join(story, "quests")
     if not os.path.isdir(d):
@@ -60,6 +69,7 @@ def check_quests(story, verbs, rep, load):
                     for n in gate.votes(text):
                         if n == 0 or n >= 39:
                             rep.errs.append(f"{where}.{m}[{i}]: 全票只许场面 7 用")
+        _check_deliver(q, where, rep)
     if len(seen) < QUOTA["quests"]:
         miss = sorted(set(QUEST_IDS) - seen, key=lambda k: QUEST_IDS[k])
         rep.quota(f"托付 {len(seen)} 件，要 48 件；缺 {','.join(miss[:12])}{'…' if len(miss) > 12 else ''}")
@@ -168,6 +178,7 @@ def run_all(story, verbs, rep, load):
     check_stalls(story, rep, load)
     check_endings_lines(os.path.dirname(os.path.dirname(story)), story, rep, load)
     check_opening(story, rep, load)
+    check_terms(story, rep, load)
     import check_foes
     check_foes.check_foes(os.path.dirname(os.path.dirname(story)), rep, load)
 
@@ -326,3 +337,23 @@ def check_opening(story, rep, load):
         rep.errs.append("opening: 第一屏要三句")
     for i, t in enumerate(lines):
         gate.check_text(t, None, f"opening[{i}]", rep.errs, rep.warns)
+
+
+def check_terms(story, rep, load):
+    """词表：一词一句，16 字以内，带数的照规则写；glossary 的键都要有。"""
+    p = os.path.join(story, "terms.json")
+    if not os.path.exists(p):
+        rep.quota("data/story/terms.json 还没有")
+        return
+    terms = (load(p, rep) or {}).get("terms", {})
+    for k, v in terms.items():
+        t = v.get("text", "")
+        if not t or len(t) > 16:
+            rep.errs.append(f"terms.{k}: 要一句、16 字以内：{t}")
+        if len(gate.sentences(t)) > 1:
+            rep.errs.append(f"terms.{k}: 只许一句：{t}")
+        gate.check_text(t, None, f"terms.{k}", rep.errs, rep.warns)
+    g = load(os.path.join(story, "glossary.json"), rep) or {}
+    for k in g.get("terms", {}):
+        if k not in terms:
+            rep.errs.append(f"terms: 少了 glossary 里的“{k}”")

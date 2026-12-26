@@ -10,12 +10,14 @@ const PhraseT := preload("res://src/rules/phrase.gd")
 const IO := preload("res://src/rules/data_io.gd")
 
 const MODS := [{}, {"flat": 3, "pct": 15}, {"belly": 130, "plank": 120}, {"flat": 7, "belly": 108}]
-const BAD := ["{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
+## 剧情线词表还没推到这条分支时，先认 glossary 的键加上已经约好要补的这几个
+const PENDING_TERMS := ["按近一段算", "接雨", "捞", "借座", "按住", "吹", "放债", "抖", "催", "递", "捎"]
+const BAD := ["若若", "{", "}", "第声", "<null>", "null", "负数", "拍", "开发"]
 
 
 static func run() -> bool:
 	var cat: RefCounted = CatalogT.default_catalog()
-	var re := RegEx.create_from_string("落[方圆软]? ([0-9]+)")
+	var re := RegEx.create_from_string("落(?:方块|圆块|软泥)? ?([0-9]+)")
 	var bad: Array = []
 	var tested := 0
 	var ids: Array = cat.items.keys()
@@ -45,6 +47,7 @@ static func run() -> bool:
 					bad.append("套着的%s 档%d：%s" % [c.name, tier, why])
 	bad.append_array(copy_cases(cat, re))
 	bad.append_array(nth_cases(cat))
+	bad.append_array(term_cases(cat))
 	var leaks := _leaks(cat)
 	for line in (leaks + bad).slice(0, 12):
 		print("    " + line)
@@ -189,4 +192,26 @@ static func nth_cases(cat: RefCounted) -> Array:
 				if not text.contains("第") or text.contains("每次涨水"):
 					bad.append("%s：第 %d 次涨水写成了 %s" % [c.name, ab.nth, text])
 	return bad
+
+
+## 卡上的词都在词表里（data/story/terms.json；没有时认 glossary.json 的键）。
+static func term_cases(cat: RefCounted) -> Array:
+	var known := {}
+	for path in ["res://data/story/terms.json", "res://data/story/glossary.json"]:
+		var got: Variant = IO.load_json(path) if FileAccess.file_exists(path) else null
+		if got is Dictionary:
+			for k in got.get("terms", {}):
+				known[k] = true
+	for k in PENDING_TERMS:
+		known[k] = true
+	var missing := {}
+	for id in cat.items:
+		for tier in 4:
+			for t in PhraseT.item_card(id, tier)["terms"]:
+				if not known.has(t):
+					missing[t] = id
+	var out: Array = []
+	for t in missing:
+		out.append("卡上用了词表里没有的词「%s」（%s）" % [t, missing[t]])
+	return out
 

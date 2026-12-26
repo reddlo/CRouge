@@ -18,6 +18,8 @@ func run() -> void:
 		quit()
 		return
 	flow = load(FLOW)
+	await lineups()
+	await early_flaws()
 	for use_bag: bool in [true,false]:
 		await shop_drop(use_bag)
 	await dao()
@@ -33,6 +35,51 @@ func run() -> void:
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
 	quit(1 if failed else 0)
+
+func lineups() -> void:
+	var rows: Array = Samples.tricks()
+	var real: Script = load("res://tests/view/screens/real.gd")
+	page = load("res://src/view/screens/rack.tscn").instantiate()
+	root.add_child(page)
+	page.motion = 0
+	page.large = true
+	var items: int = 0
+	for team: Dictionary in rows:
+		var data: Dictionary = real.call("challenge",team)
+		page.show_view(data)
+		await render()
+		var text: String = ""
+		for mark: Dictionary in page.audit:
+			text += mark.text
+		if not text.contains(team.trick):
+			printerr("对手缺招法 ",team.id)
+			failed += 1
+		for item: Dictionary in data.body.foe.shelf:
+			if not text.contains(item.name):
+				printerr("架子上缺少 ",item.name," ",team.id)
+				failed += 1
+			items += 1
+	print(rows.size()," 套真实对手，",items," 件署名")
+	page.free()
+	page = null
+
+func early_flaws() -> void:
+	for runs: int in [0,1]:
+		var state: Dictionary = flow.call("new_run",runs+1,"plain",0,{"runs":runs})
+		var entered: Dictionary = flow.call("act",state,{"do":"go","i":0})
+		var data: Dictionary = flow.call("view",entered.state)
+		if not entered.ok or data.phase != "shop" or data.can.has("unflaw"):
+			printerr("前两局的摊子异常 ",runs)
+			failed += 1
+			continue
+		for offer: Dictionary in data.body.goods:
+			if offer.card.get("flaw") != null:
+				printerr("未放开时商品显示毛病 ",runs," ",offer.card.name)
+				failed += 1
+		var bought: Dictionary = flow.call("act",entered.state,{"do":"buy","i":0})
+		if not bought.ok or flow.call("view",bought.state).shelf.items[1].get("flaw") != null:
+			printerr("前两局入手后不应显示毛病 ",runs)
+			failed += 1
 
 func shop_drop(use_bag: bool) -> void:
 	var state: Dictionary = flow.call("new_run",1,"plain",0,{})
@@ -51,11 +98,11 @@ func shop_drop(use_bag: bool) -> void:
 	page.motion = 0
 	page.acted.connect(receive)
 	commands.clear()
+	data.preview = query.bind(state)
 	page.show_view(data)
 	await render()
 	var at: int = 0 if use_bag else int(data.shelf.cells)-int(data.body.goods[0].card.cells)+1
-	await operate("good0")
-	await operate("bag0" if use_bag else "cell%d" % at)
+	await drop_at(at,use_bag)
 	if commands.is_empty():
 		printerr("拿货失败")
 		failed += 1
@@ -78,6 +125,46 @@ func shop_drop(use_bag: bool) -> void:
 	page.free()
 	page = null
 
+func drop_at(at: int, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone("good0").rect.get_center())
+		page.click(true)
+		page.point_at(page.pointer+Vector2(16,0))
+	else:
+		await operate("good0")
+		page.key(KEY_G)
+	await render()
+	var to: String = "bag0" if use_bag else "cell%d" % at
+	await preview_drop(to,use_bag)
+	if mouse:
+		page.click(false)
+		await render()
+	else:
+		await operate(to)
+
+func query(action: Dictionary, state: Dictionary) -> Dictionary:
+	return flow.call("preview",state,action)
+
+func preview_drop(to: String, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone(to).rect.get_center())
+	else:
+		for step: int in page.zones.size()+1:
+			if page.focus_id == to:
+				break
+			page.key(KEY_E)
+	await render()
+	var note: Variant = page.get("peek")
+	var text: String = ""
+	for row: Dictionary in page.audit:
+		text += row.text
+	if note == null or not note.visible or not str(note.captions[1]).contains("先挂"):
+		printerr("没说清自动买入的位置 ",to)
+		failed += 1
+	if not text.contains("买下后收进背囊" if use_bag else "买下后挂到第"):
+		printerr("没说清最后的放置位置 ",to)
+		failed += 1
+
 func play(seed_value: int) -> void:
 	var state: Dictionary = flow.call("new_run",seed_value,"",0,{"runs":seed_value%6})
 	by_day = 0
@@ -91,6 +178,7 @@ func play(seed_value: int) -> void:
 		previous = phase
 		var action := {"do":"next"}
 		if phase != "battle" and phase != "result":
+			data.preview = query.bind(state)
 			action = await interact(data,seed_value)
 		if action.is_empty():
 			break

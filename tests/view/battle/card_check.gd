@@ -22,6 +22,8 @@ func _run() -> void:
 	var card := Detail.new()
 	root.add_child(card)
 	_marks(card)
+	_tiers()
+	_cover()
 	for scale_factor: float in [1.0,1.25]:
 		Cut.text_scale = scale_factor
 		for dim: Vector2 in [Vector2(1398,370),Vector2(1448,494),Vector2(1190,493),Vector2(1080,406)]:
@@ -59,13 +61,93 @@ func _marks(card: Detail) -> void:
 		assert(card._slot==4)
 	for dim: Vector2 in [Vector2(106,166),Vector2(100,248),Vector2(90,158),Vector2(90,79)]:
 		item.size = dim
-		assert(item._fold and item.dent_rect(0)==Rect2() and item.dent_rect(1)==Rect2())
-		assert(item.dent_rect(2).size.x>=minf(48,dim.y*0.4) and item.dent_rect(2).end.x+32<=dim.x)
+		item.setup(data,"shelf")
+		assert(item.dent_rect(2)==Rect2() and not item.dent_texture(0),"小图不画整套印记")
+		assert(item.count_rect().has_area() and item.count_rect().end.x<=dim.x)
 		assert(not item.flaw_rect().intersects(item._mouth_rect(1)))
 	for raw: Variant in [null,"3"]:
 		item.setup({"id":"gundan","flaw":raw})
 		assert(item.flaw_rect()==Rect2() and not item.dent_texture(0))
-	print("MARKS_PASS 24 痕、14 病，单格只留最外一道和总数，悬停与卸病复用")
+	print("MARKS_PASS 24 痕、14 病，小图只留裂口和数量，大图显示图标和名字，悬停与卸病复用")
+
+func _tiers() -> void:
+	var item := Item.new()
+	root.add_child(item)
+	assert(item.has_method("tier_rect"),"小图缺档口")
+	var sample := Gallery.SAMPLE.duplicate(true)
+	var dents: Array = Fixtures.read("res://data/systems/dents.json")
+	sample.flaw = {"n":2}
+	for dim: Vector2 in [Vector2(106,166),Vector2(100,248),Vector2(90,158),Vector2(90,79),Vector2(230,306)]:
+		item.size = dim
+		for tier: int in 4:
+			sample.tier = tier
+			for count: int in 4:
+				sample.dents = dents.slice(0,count)
+				item.setup(sample)
+				var badge: Rect2 = item.call("tier_rect")
+				assert(badge.size.x>=32 and badge.size.y>=38 and Rect2(Vector2.ZERO,dim).encloses(badge))
+				assert(not badge.intersects(item.flaw_rect()))
+				assert(not badge.intersects(item.dent_rect(count-1)))
+				assert(not badge.intersects(item.call("count_rect")))
+	item.setup({"id":"gundan"})
+	assert(item.call("tier_rect")==Rect2())
+	item.free()
+	print("TIER_PASS 四档、五种尺寸和零到三痕")
+
+func _cover() -> void:
+	var item := Item.new()
+	root.add_child(item)
+	var peak := 0.0
+	var worst := ""
+	var mask_peak := 0.0
+	var mask_worst := ""
+	for src: Dictionary in Fixtures.items().values():
+		var sample := src.duplicate()
+		sample.tier = 3
+		sample.dents = ["yan","jian","ji"]
+		sample.flaw = {"n":1}
+		for size: Vector2 in [Vector2(90,79),Vector2(90,158),Vector2(106,166),Vector2(100,248)]:
+			var battle := size.y==248
+			item.size = size
+			item.setup(sample,"battle" if battle else "shelf")
+			var ink := [item.tier_rect().grow(1),item.flaw_rect().grow(2),item.count_rect().grow(2)]
+			var box := item._box
+			if battle:
+				item.set_mouth("盖")
+				var mouth := item._mouth_rect(1)
+				assert(mouth.end.y<=box.position.y+box.size.y*item._art.bounds.x,"口压水 "+sample.id)
+				ink.append(mouth.grow(2))
+			var fraction := _overlap(item,box,ink)
+			if fraction>mask_peak:
+				mask_peak = fraction
+				mask_worst = str([sample.id,size])
+			var area := 0.0
+			for rect: Rect2 in ink:
+				area += box.intersection(rect).get_area()
+			if area/box.get_area()>peak:
+				peak = area/box.get_area()
+				worst = str([sample.id,size])
+	item.free()
+	print("小图外接矩形遮挡上界 ",snappedf(100*peak,0.01),"% ",worst)
+	print("不透明像素抽样，最大占比 ",snappedf(100*mask_peak,0.01),"% ",mask_worst)
+	assert(maxf(peak,mask_peak)<=0.2,"小图遮挡超过两成")
+	print("COVER_PASS 324 件、四种尺寸，印记占比和口沿水位")
+
+func _overlap(item: Item, box: Rect2, ink: Array) -> float:
+	var base: Image = item._art.base.get_image()
+	var count := 0
+	var cover := 0
+	for y: int in 32:
+		for x: int in 32:
+			var uv := (Vector2(x,y)+Vector2.ONE*0.5)/32
+			if base.get_pixelv(Vector2i(uv*Vector2(base.get_size()))).a<0.5:
+				continue
+			count += 1
+			for rect: Rect2 in ink:
+				if rect.has_point(box.position+uv*box.size):
+					cover += 1
+					break
+	return float(cover)/maxi(1,count)
 
 func _water() -> void:
 	var cases := {0:"0 杯",1:"一点水",49:"一点水",99:"一点水",100:"0.1 杯",149:"0.1 杯",

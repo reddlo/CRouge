@@ -10,6 +10,7 @@ const BAG := 1340.0
 const ROW := 827.0
 
 var slots: Dictionary = {}
+var focus_uid: int = -1
 var owners: Array = []
 var shelf: Dictionary
 var bag: Dictionary
@@ -40,6 +41,7 @@ func hints(s: Screen) -> void:
 	placement.setup(fits,links,twins)
 
 func setup(view: Dictionary, live: Live) -> void:
+	focus_uid = -1
 	changes = live
 	shelf = view.get("shelf",{}).duplicate()
 	arms = view.get("top",{}).get("arms",shelf.get("arms",[1,2,3]))
@@ -182,7 +184,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 	var merge: bool = not carry.is_empty() and s.can("merge") and twin(carry,card)
 	if merge:
 		s.slab(rect.grow(-2),s.GREEN)
-	elif s.focus_id == id:
+	elif s.focus_id == id or focus_uid == int(card.uid):
 		s.slab(rect.grow(-2),s.GREEN)
 	var labeled: bool = false
 	for quest: Dictionary in s.quests:
@@ -219,13 +221,13 @@ func tools(s: Screen, card: Dictionary, selling: bool) -> void:
 		var at: int = int(dest.action.cell)
 		msg = why_at(card,at)
 		if msg == "":
-			msg = "挂到第 %d 格" % at
+			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
 			if card.get("belly",{}).get("kind","") != "套":
 				neighbors(card,at)
 	elif not dest.get("card",{}).is_empty() and dest.id.begins_with("own"):
 		msg = relation(s,card,dest.card)
 	elif dest.get("action",{}).has("bag"):
-		msg = "收进背囊"
+		msg = "买下后收进背囊" if s.held.id.begins_with("good") else "收进背囊"
 	elif dest.get("id","") == "sell":
 		msg = "交给摊主"
 	elif dest.get("id","") == "take_out":
