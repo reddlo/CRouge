@@ -18,7 +18,7 @@ static func opts(state: Dictionary) -> Dictionary:
 
 
 static func handles() -> Array:
-	var arr: Variant = RunData.read_json("res://data/systems/handles.json", [])
+	var arr: Variant = RunData.cached_json("res://data/systems/handles.json", [])
 	return arr if arr is Array else []
 
 

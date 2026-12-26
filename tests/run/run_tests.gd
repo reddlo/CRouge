@@ -423,19 +423,26 @@ func t_preview() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	var bad := 0
-	var slow := 0
+	var too_slow := 0
+	var over_built := 0
+	var times: Array = []
 	for n in 200:
 		var v := RunFlow.view(s)
 		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
 			break
 		var a := BotBrain.decide("random", v, rng)
+		var hover := RunFlow.ORGANIZE.has(str(a.get("do", ""))) or str(a.get("do", "")) == "buy"
+		var b0 := RunLive.built
 		var t0 := Time.get_ticks_usec()
 		var p := RunFlow.preview(s, a)
 		var us := Time.get_ticks_usec() - t0
-		# 10 毫秒说的是鼠标停在架子、货上那种（整理和买）；翻画面的动作（走、铺板、往下）不算
-		if us > 10000 and (RunFlow.ORGANIZE.has(str(a.get("do", ""))) or str(a.get("do", "")) == "buy"):
-			slow += 1
-			print("  预览慢：%s %s %d 微秒" % [v["phase"], a.get("do", ""), us])
+		if hover:
+			times.append(us)
+			# 鼠标停上去那种：「现在」那副刚在画面上算过，应当命中缓存，只新算「之后」那一副
+			if RunLive.built - b0 > 1:
+				over_built += 1
+			if us > 40000:
+				too_slow += 1
 		var r := RunFlow.act(s, a)
 		if p["ok"] != r["ok"]:
 			bad += 1
@@ -452,8 +459,13 @@ func t_preview() -> void:
 			if hit.is_empty() or JSON.stringify({"lines": hit[0].get("lines", []), "n": hit[0].get("n", 0)}) != JSON.stringify(c["after"]):
 				bad += 1
 		s = r["state"]
+	times.sort()
+	if not times.is_empty():
+		print("  预览（整理和买）%d 次：中位 %.1f 毫秒，九成五 %.1f 毫秒，最慢 %.1f 毫秒" % [times.size(), times[times.size() / 2] / 1000.0,
+			times[mini(times.size() - 1, times.size() * 95 / 100)] / 1000.0, times[-1] / 1000.0])
 	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
-	ok(slow <= 5, "整理和买的预览大多在 10 毫秒内（超了 %d 次）" % slow)
+	ok(over_built == 0, "整理和买的预览只新算「之后」那一副卡（多算了 %d 次）" % over_built)
+	ok(too_slow == 0, "整理和买的预览没有超过 40 毫秒的（超了 %d 次；时间只作参考）" % too_slow)
 
 
 func t_foes_complete() -> void:
