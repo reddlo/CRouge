@@ -152,9 +152,9 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 			row["when"] = INNER_ON
 			row["trig"] = INNER_ON
 			rows.append(row)
-	_overlap_note(c, rows)
 	_merge_mod(rows)
 	_merge_same(rows)
+	_merge_sub(rows)
 	while _merge_extra(rows):
 		pass
 	while rows.size() > MAX_LINES and _merge_conds(rows):
@@ -170,19 +170,38 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	return out
 
 
-## 「相邻的物品放块时」和「右边（左边）的物品放块时」各有一条：右边那件放块两条都做，写明加起来（圆底锅，第四轮试玩）。
-static func _overlap_note(c: T.Compiled, rows: Array) -> void:
-	var has_side := c.abils.any(func(a): return a.on == "side_fall")
-	if not has_side:
-		return
-	var k := 0
-	for ab in c.abils:
-		var a: T.Ability = ab
-		if a.on == "full" and c.mode == T.MODE_HOLD:
+## 大时机包含小时机的并成一句（井口石、圆底锅，第四轮试玩）：「有块掉水时」已经包含两边的块，
+## 写成「有块掉水时：放一个 65 重的方块；是我方的块，再放一个。」右边那件放块同理。
+const SUB_ON := {"sink_any": {"sink_own": "是我方的块", "sink_opp": "是对方的块"},
+	"side_fall": {"out_fall": "是右边那件放的", "in_fall": "是左边那件放的"}}
+
+
+static func _merge_sub(rows: Array) -> void:
+	for a in rows:
+		var subs: Dictionary = SUB_ON.get(str(a.get("on", "")), {})
+		if subs.is_empty() or not a["conds"].is_empty() or not a["mod"].is_empty():
 			continue
-		if k < rows.size() and a.on in ["out_fall", "in_fall"]:
-			rows[k]["limits"].append("这件放块时，和「相邻的物品放块时」那条加起来算")
-		k += 1
+		var j := 0
+		while j < rows.size():
+			var b: Dictionary = rows[j]
+			var label := str(subs.get(str(b.get("on", "")), ""))
+			if label == "" or b == a or not b["conds"].is_empty() or not b["mod"].is_empty() \
+					or not (b["limits"].is_empty() or b["limits"] == a["limits"]):
+				j += 1
+				continue
+			var first := "，".join(a["acts"])
+			var more: String = "，".join(b["acts"])
+			if more == first or (more == "，".join(a["acts"].slice(0, 1)) and more.begins_with("放一")):
+				more = "再" + more.substr(0, 3) if more.begins_with("放一") else "再做一次"   # 「再放一个」「再放一团」
+			else:
+				for noun in ["方块", "圆球", "泥巴"]:
+					if more.contains("放一") and more.ends_with("的" + noun) and first.contains(noun):
+						more = more.trim_suffix(noun)
+						break
+				var verb := VERB_HEADS.any(func(v): return more.begins_with(v)) or more.begins_with("把") or more.begins_with("让")
+				more = ("再" if verb else "再让") + more          # 「再让对方秒数最短的物品减速 3 秒」
+			a["acts"] = PackedStringArray(["%s；%s，%s" % ["，".join(a["acts"]), label, more]])
+			rows.remove_at(j)
 
 
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
@@ -224,7 +243,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		when = lead.trim_suffix("，")
 		for k in acts.size():
 			acts[k] = acts[k].substr(lead.length())
-	return {"when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
+	return {"on": ab.on, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
 		"mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 
 
