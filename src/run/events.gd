@@ -169,6 +169,7 @@ static func after_pick(state: Dictionary, uid: int) -> void:
 
 static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	var ch: Dictionary = sc["choices"][i]
+	var m0 := int(state["money"])
 	var now: Dictionary = state["now"]
 	now["chosen"] = true
 	if bool(ch.get("help", false)) and not sc.get("cast", []).is_empty():
@@ -178,7 +179,7 @@ static func apply_choice(state: Dictionary, sc: Dictionary, i: int) -> void:
 	for l in ch.get("later", []):
 		RunLater.add(state, l, now.get("bind", {}), str(sc.get("id", "")))
 	if str(now.get("kind", "")) == "deliver" and i == 0:
-		_deliver_reply(state, now)
+		_deliver_reply(state, now, int(state["money"]) - m0)
 		return
 	if ch.get("reply") is Dictionary:
 		# 要先挑一件的（塞托付、挑哪件），先挑，挑完再说话（13 第 12 条）
@@ -255,7 +256,7 @@ static func count_words(n: int) -> String:
 	return s
 
 
-## 一句话、一个选项要不要出：它自己的 when，或者 data/run/scene_gates.json 里给它补的「架上要有哪件」。
+## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（门槛那场剧情线已拆成两段，用整段的 when）。
 static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: Dictionary) -> bool:
 	var w: Variant = x.get("when", null)
 	if w is Dictionary:
@@ -265,18 +266,11 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 		for f in w.get("flags_all", []):
 			if not state["flags"].has(f):
 				return false
-	var gates: Dictionary = RunData.cached_json("res://data/run/scene_gates.json", {})
-	var g: Variant = gates.get(str(sc.get("id", "")), {}).get(part, {}).get(str(k), null)
-	if g is Dictionary:
-		for h in state["shelf"]:
-			if RunScenesData.match_item(state, h, g):
-				return true
-		return false
 	return true
 
 
 ## 交了托付：先走一段收的人的反应（剧情线写的 deliver 那几句），再说拿到了什么（13 第 10 条）。
-static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
+static func _deliver_reply(state: Dictionary, now: Dictionary, got: int) -> void:
 	var q := RunQuests.by_id(str(now.get("quest", "")))
 	var to := str(q.get("to", ""))
 	var lines: Array = q.get("deliver", []).duplicate()
@@ -284,7 +278,12 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 		lines = [{"who": to, "text": "收下了。"}]
 	var texts: Array = lines.map(func(l): return str(l.get("text", "")))
 	state["says"] = state.get("says", []).filter(func(x): return not texts.has(str(x.get("text", ""))))
+	# 先依次出收的人那几句，再出拿到什么（剧情线写的 gain，{money}{host} 填真数）
 	now["reply"] = lines[0]
 	now["reply_more"] = lines.slice(1)
-	var got: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
-	now["gain"] = str(got[-1]) if not got.is_empty() else ""
+	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", "那件"))
+	var g := str(q.get("gain", ""))
+	if g == "":
+		var notes: Array = state["notes"].filter(func(n): return str(n).contains("送到了"))
+		g = str(notes[-1]) if not notes.is_empty() else "拿到 %d 块。" % got
+	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host)
