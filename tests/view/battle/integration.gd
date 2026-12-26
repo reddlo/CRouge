@@ -41,13 +41,17 @@ static func first_night() -> Dictionary:
 	return b
 
 ## 两边各六块木头，两片并排在同一段。闷壶会从正对面抽水给外邻。
-static func planks() -> Dictionary:
+static func planks(packed: bool = false) -> Dictionary:
 	var items := Fixtures.items()
 	var data := {"me":{"items":[{"id":"menhu","tier":0,"cell":1},{"id":"xintoushi","tier":0,"cell":2}]},
 		"foe":{"items":[{"id":"xintoushi","tier":0,"cell":1}]},
 		"opts":{"line":950,"log":true,"end_tick":80,"source":"双层板材"}}
 	var names := ["青竹","老柚木","落叶松","柳木","白桦","红枫木"]
 	for side: Dictionary in [data.me,data.foe]:
+		if packed:
+			side.items = []
+			for cell: int in range(1,10):
+				side.items.append({"id":"gundan","tier":0,"cell":cell})
 		side.planks = []
 		for i: int in names.size():
 			var action := {"a":"fall","shape":"方" if i%2 == 0 else "圆","v":i+5}

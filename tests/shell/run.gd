@@ -25,6 +25,7 @@ func _initialize() -> void:
 	t_probe()
 	t_views()
 	t_main_scene()
+	t_preview()
 	for f: String in fails:
 		print("失败：", f)
 	print("外壳测试 %d 条，失败 %d 条" % [count, fails.size()])
@@ -142,6 +143,37 @@ func t_main_scene() -> void:
 	ok(path == "res://src/shell/main.tscn", "主场景指向外壳")
 	var packed: PackedScene = load(path)
 	ok(packed != null and packed.can_instantiate(), "主场景能实例化")
+
+
+## 预览：买一件以后再预览，按新状态算；买之前绑的旧 Callable 不再算。
+func t_preview() -> void:
+	var m: Node = load("res://src/shell/main.gd").new()
+	var s := RunFlow.new_run(5, "plain", 0, {})
+	var shop := -1
+	var opts: Array = RunFlow.view(s).body.get("options", [])
+	for o: Dictionary in opts:
+		if str(o.get("kind", "")) == "摊子":
+			shop = int(o.i)
+	ok(shop >= 0, "第一天路口有摊子")
+	if shop < 0:
+		m.free()
+		return
+	s = RunFlow.act(s, {"do": "go", "i": shop}).state
+	var old: Callable = m.preview_for(s)
+	var buy := {"do": "buy", "i": 0}
+	var r := RunFlow.act(s, buy)
+	ok(r.ok, "能买第一件")
+	var fresh: Callable = m.preview_for(r.state)
+	var stale: Dictionary = old.call(buy)
+	ok(not stale.get("ok", true), "旧状态绑的预览不再算")
+	var flow: Script = load("res://src/run/run_flow.gd")
+	if flow.get_script_method_list().any(func(x: Dictionary) -> bool: return x.name == "preview"):
+		var got: Dictionary = fresh.call({"do": "buy", "i": 1})
+		var want: Dictionary = flow.call("preview", r.state, {"do": "buy", "i": 1})
+		ok(got == want, "新绑的预览按买过以后的状态算")
+	else:
+		ok(not (fresh.call(buy) as Dictionary).get("ok", true), "骨架线的 preview 没到时回不成立")
+	m.free()
 
 
 class FakeMain extends Node:

@@ -1,6 +1,6 @@
 class_name AfterView
 extends Control
-## 跳转默认在本控件中打开同一份日志的暂停回放。外壳可用 opts.external_seek 接管。
+## 点层定位到落定帧，点转折或曲线从该动作开始重放。外壳可用 opts.external_seek 接管。
 
 signal seek_requested(tick: int, event_index: int)
 signal retry_requested
@@ -58,7 +58,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, resu
 	queue_redraw()
 	return true
 
-func jump_to(i: int) -> void:
+func jump_to(i: int, replay_action: bool = false) -> void:
 	if i < 0 or i >= analysis.game.score.events.size():
 		return
 	var game := analysis.game
@@ -77,7 +77,11 @@ func jump_to(i: int) -> void:
 		preview.setup(game.sides[0],game.sides[1],game.score.events,game.cards,opts)
 	preview.visible = true
 	preview.pause()
-	preview.seek_event(i)
+	if replay_action:
+		preview.seek_seconds(game.score.starts[i])
+		preview.play()
+	else:
+		preview.seek_event(i)
 
 func _close_preview() -> void:
 	if is_instance_valid(preview):
@@ -101,7 +105,7 @@ func _top() -> void:
 	var color := Cut.team(winner) if winner >= 0 else Cut.INK
 	Cut.poly(self,[0,0,627,0,590,47,622,84,552,150,0,162],color)
 	var title := "水归"+Cut.who(winner) if winner >= 0 else "两头平"
-	Cut.text(self,title,Rect2(51,3,381,139),Cut.px(69),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
+	Cut.text(self,title,Rect2(51,3,325,139),Cut.px(69),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
 	var seconds := "%.1f 秒" % (analysis.game.score.last_tick*0.1)
 	Cut.text(self,seconds,Rect2(386,40,179,69),Cut.px(30),Cut.PAPER,true)
 	var h := 150.0 / maxi(3,analysis.words.size())
@@ -117,30 +121,37 @@ func _table() -> void:
 		Cut.slab(self,TABS[i],fill,i)
 		Cut.text(self,"我的架子" if not i else "对面的架子",TABS[i],
 			Cut.px(29),Cut.PAPER if side == i else Cut.INK,true)
-	_cells(Rect2(1290,277,535,50), ["物品","响","落下","闲置"],Cut.PAPER)
-	Cut.cut(self, Vector2(1286,329),Vector2(1835,325),6,Cut.PAPER)
+	_cells(Rect2(1290,275,535,48), ["物品","动过","落下","闲置"],Cut.PAPER)
+	Cut.cut(self, Vector2(1286,326),Vector2(1835,322),6,Cut.PAPER)
 	var refs := analysis.for_side(side)
+	var wood := false
 	for i: int in refs.size():
 		var ref := refs[i]
 		var row: Dictionary = analysis.stats[ref]
 		var rect := row_rect(i)
+		if ref in analysis.game.planks and not wood:
+			wood = true
+			var band := Rect2(1284,rect.position.y-44,548,41)
+			Cut.slab(self,band,Cut.team(side),1)
+			_cells(band,["板材","动过","落下","段位"],Cut.PAPER)
 		var active := _row == ref or section.source == ref
-		var quiet := analysis.quiet[side] == ref
-		if active or quiet:
-			Cut.slab(self,rect,Cut.PAPER if active else Cut.team(side),i)
+		if active:
+			Cut.slab(self,rect,Cut.PAPER,i)
 		var shade := Cut.INK if active else Cut.PAPER
-		var label := str(row.name)
-		_cells(rect,[label,str(row.rings),str(row.n),"%.1f 秒" % (row.idle*0.1)],shade)
-		if quiet:
-			Cut.cut(self,rect.end-Vector2(136,8),rect.end-Vector2(28,8),5,shade)
+		var last := "%.1f 秒" % (row.idle*0.1)
+		if wood:
+			last = ["","近段","中段","梢段"][analysis.game.planks[ref].seg]
+		_cells(rect,[row.name,str(row.rings),str(row.n),last],shade)
 	if not refs:
 		Cut.text(self,"空架子",Rect2(1310,411,483,60),Cut.px(35),Cut.PAPER,true)
-	else:
-		var name_ := str(analysis.stats[analysis.quiet[side]].name)
-		Cut.text(self,"最闲的是" + name_,Rect2(1294,853,523,56),Cut.px(28),Cut.PAPER)
 
-static func row_rect(i: int) -> Rect2:
-	return Rect2(1280,336+i*56,554,55)
+func row_rect(i: int) -> Rect2:
+	var refs := analysis.for_side(side)
+	var wood: bool = not refs.is_empty() and refs.back() in analysis.game.planks
+	var gap := 49 if wood else 0
+	var pitch := minf(58,(576.0-gap)/maxi(1,refs.size()))
+	var start := 336.0+(gap if i<refs.size() and refs[i] in analysis.game.planks else 0)
+	return Rect2(1280,start+i*pitch,554,pitch-1)
 
 func _cells(row: Rect2, labels: Array, ink: Color) -> void:
 	var x := [1290,1491,1567,1681]
@@ -155,7 +166,8 @@ func _buttons() -> void:
 	Cut.text(self,retry,RETRY.grow(-7),Cut.px(33),Cut.PAPER,true)
 	Cut.slab(self,LEAVE,Cut.ORANGE,1)
 	Cut.text(self,"走",LEAVE,Cut.px(44),Cut.INK,true)
-	Cut.text(self,"闲置从上次响或响应算到收场",Rect2(69,982,805,57),Cut.px(),
+	var hint := analysis.loss_hint if analysis.loss_hint else "闲置从最后一次动算到收场"
+	Cut.text(self,hint,Rect2(69,975,897,71),Cut.px(28),
 		Cut.INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	if _hover in [2,3]:
 		var box := RETRY if _hover == 2 else LEAVE
@@ -194,7 +206,7 @@ func _hover_at(p: Vector2) -> void:
 		if row_rect(i).has_point(p):
 			_row = refs[i]
 			section.source = _row
-	var jump: bool = section.hover >= 0 or not curve.selected.is_empty()
+	var jump: bool = section.hover >= 0 or not curve.selected.is_empty() or (_row and analysis.stats[_row].first >= 0)
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND if _hover >= 0 or jump else CURSOR_ARROW
 	queue_redraw()
 
@@ -204,7 +216,9 @@ func _press(p: Vector2) -> void:
 	if section.hover >= 0:
 		jump_to(section.selection())
 	elif curve.selected:
-		jump_to(int(curve.selected.i))
+		jump_to(int(curve.selected.i),true)
+	elif _row:
+		jump_to(int(analysis.stats[_row].first),true)
 	elif _hover in [0,1]:
 		side = _hover
 	elif _hover == 2 and analysis.can_retry:

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d22" data-name="挑担">
+<g transform="translate(15.6923 12.5553) rotate(0) scale(1.67308)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 14Q38 -9 98 21L92 33Q49 16 31 18L15 30Z" />
+<path fill="#181926" fill-rule="nonzero" d="M10 21L22 16L24 62L9 57Z" />
+<path fill="#181926" fill-rule="nonzero" d="M83 18L91 21L92 75L81 70Z" />
+<g transform="translate(18 63) rotate(0) scale(0.38)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(49.7268 45.6284) rotate(0) scale(0.546448)" >
+<path fill="#181926" fill-rule="nonzero" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
+</g>
+</g>
+</g>
+<g transform="translate(83 79) rotate(0) scale(0.35)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M3 7L17 2L93 3L98 12L97 84L93 97L7 98L2 91L2 70L24 65L3 62Z" />
+</g>
+</g>
+<g transform="translate(52 13) rotate(17) scale(0.27)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(49.6 52) rotate(0) scale(0.4)" >
+<path fill="#594469" fill-rule="nonzero" d="M-114 -58L120 -33L105 11L-124 -13Z" />
+<path fill="#748249" fill-rule="nonzero" d="M-108 17L115 -18L126 4L-107 48Z" />
+</g>
+</g>
+</g>
+<path fill="#594469" fill-rule="nonzero" d="M3 37L26 34L33 61L-4 65Z" />
+<path fill="#594469" fill-rule="nonzero" d="M66 53L99 49L98 67L71 71Z" />
+</g>
+</svg>

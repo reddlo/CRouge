@@ -4,7 +4,12 @@ class_name RunView
 
 static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
-	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s)}
+	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
+	if int(s["day"]) > 0:
+		var side := RunFoes.my_side(s)
+		v["shelf"]["live"] = RunLive.cards(s)
+		v["top"]["arms"] = side.get("arms", [1, 2, 3])
+	v["top"]["money_pressure"] = RunLive.money_pressure(s)
 	match phase:
 		"handle":
 			v["body"] = _handle(s)
@@ -217,6 +222,7 @@ static func _wild(s: Dictionary) -> Dictionary:
 static func _rack(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	return {"foe": {"name": t["name"], "kind": t["kind"], "origin": t.get("origin", ""), "shelf": _foe_cards(t["items"]),
+		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
 		"planks": [], "line": t.get("line", "")}, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s), "retry": s["now"].get("orig") != null}
 
 
@@ -255,3 +261,17 @@ static func _end(s: Dictionary) -> Dictionary:
 	return {"kind": kind, "stage": data["stage"], "lines": data["lines"], "pick": pick, "choices": now["choices"] if kind == "" else [],
 		"done": bool(now["done"]), "stats": {"nights_won": won, "nights_lost": s["history"].size() - won,
 		"money_spent": int(s.get("spent_total", 0)), "delivered": int(s.get("delivered", 0)), "day": int(s["day"])}}
+
+
+## 托付详情（契约四 2.3）：谁托的、要交给谁、给什么、还剩几晚、现在能不能交。
+static func quests(s: Dictionary) -> Array:
+	var out: Array = []
+	for r in s.get("quests", []):
+		var q := RunQuests.by_id(str(r["id"]))
+		var to := str(q.get("to", ""))
+		var dent := RunSys.dent_info(str(q.get("dent", "")))
+		var left := int(r["due"]) - int(s["day"]) if int(r["due"]) > 0 else -1
+		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
+			"want": to, "gain": "%d 块，留一道「%s」" % [3 + 2 * int(q.get("days", 2)), dent["name"]],
+			"nights_left": left, "ready": to != "" and RunPeople.available(s, to) and not bool(r.get("dead", false))})
+	return out

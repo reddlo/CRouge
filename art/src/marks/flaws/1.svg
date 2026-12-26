@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="1" data-name="每场只响一次">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="flaws" data-object="1" data-name="一锤子买卖">
 <g transform="translate(-2.21008 -1.47899) rotate(0) scale(1.94958)" >
 <g transform="translate(40 50) rotate(-12) scale(0.76)" >
 <g transform="translate(-50 -50)" >
-<path fill="#181926" fill-rule="evenodd" d="M15 61L22 26Q37 7 41 17L45 1L60 2L62 17Q80 17 82 47L86 59L99 69L96 82L2 84L0 69Z" />
-<path fill="#594469" fill-rule="evenodd" d="M35 79L68 75L65 92L50 100L36 93Z" />
-<path fill="#FFFCF3" fill-rule="evenodd" d="M32 57L36 26L46 22L43 50Z" />
+<path fill="#181926" fill-rule="nonzero" d="M15 61L22 26Q37 7 41 17L45 1L60 2L62 17Q80 17 82 47L86 59L99 69L96 82L2 84L0 69Z" />
+<path fill="#594469" fill-rule="nonzero" d="M35 79L68 75L65 92L50 100L36 93Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M32 57L36 26L46 22L43 50Z" />
 </g>
 </g>
-<path fill="#FFFCF3" fill-rule="evenodd" d="M56 76L41 55L51 53L44 34L66 58L56 60L68 73Z" />
-<path fill="#594469" fill-rule="evenodd" d="M83 13L95 20L78 44L74 30Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M56 76L41 55L51 53L44 34L66 58L56 60L68 73Z" />
+<path fill="#594469" fill-rule="nonzero" d="M83 13L95 20L78 44L74 30Z" />
 </g>
 </svg>

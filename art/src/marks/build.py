@@ -157,7 +157,7 @@ def metadata(group, table, update):
     data = {"size": [192, 192], "order": [r["id"] for r in table],
             "names": {r["name"]: r["id"] for r in table}, "items": {}}
     for row in table:
-        entry = {k: row[k] for k in ("name", "slot", "home", "n") if k in row}
+        entry = {k: row[k] for k in ("name", "slot", "home", "n", "clause") if k in row}
         entry["file"] = row["id"] + ".png"
         data["items"][row["id"]] = entry
     if group == "states":

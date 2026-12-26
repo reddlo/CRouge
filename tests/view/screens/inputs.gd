@@ -17,6 +17,7 @@ func run() -> void:
 		await journey()
 		await organize()
 		await services()
+		await previews()
 		await menus()
 		print("仅鼠标" if mouse else "仅键盘"," 累计 ",cases," 失败 ",failed)
 	await drags()
@@ -147,6 +148,23 @@ func organize() -> void:
 	await route("nest",["own1","own3","nest"],{"do":"nest","uid":1,"into":3})
 	await route("take",["own14","take_out"],{"do":"take_out","uid":14})
 	await route("nest",["own1","own3","exchange"],{"do":"move","uid":1,"cell":3})
+
+func previews() -> void:
+	await route("diff-swap",["service","swap","mouth","install","reselect","bottom","install","accept"],
+		{"do":"swap_part","uid":12,"slot":"bottom","from":11})
+	await route("diff-lining",["spares","spare_prev","accept"],{"do":"swap_part","uid":11,"slot":"lining","loose":2})
+	await route("diff-merge",["own21","own22","dent2","merge"],{"do":"merge","a":21,"b":22,"dents":["jian","daiqi"]})
+	await route("diff-nest",["own1","own3","change_next","change_prev","nest"],{"do":"nest","uid":1,"into":3})
+	var original: Dictionary = await load_sample("diff-skip")
+	await press("own1")
+	await press("own3")
+	check(screen.zone("nest").is_empty(),"预览拒绝后还允许提交")
+	await press("back")
+	finish("预览拒绝",original,{})
+	original = await load_sample("actual")
+	check(screen.zone("own1").card.n == 137,"我的物品未取实时数")
+	check(screen.zone("foe0").card.n == 126,"对面物品未取实时数")
+	finish("实数卡",original,{})
 
 func services() -> void:
 	await route("scrap",["own11","scrap","scrap_mouth"],{"do":"scrap","uid":11,"slot":"mouth"})

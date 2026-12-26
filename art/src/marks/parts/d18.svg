@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" data-kind="mark" data-group="parts" data-object="d18" data-name="歪壶">
+<g transform="translate(1.47328 6.78626) rotate(0) scale(1.77099)" >
+<path fill="#181926" fill-rule="evenodd" d="M9 39L15 23L42 11L57 24L56 56L39 75L5 61ZM18 33L40 23L46 38L32 53L14 47Z" />
+<g transform="translate(70 38) rotate(52) scale(0.69)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(13.2 62.6) rotate(0) scale(0.4)" >
+<path fill="#181926" fill-rule="nonzero" d="M-33 -56L63 -62L129 -112L185 -93L217 -39L144 -29L73 21L-17 50Z" />
+<path fill="#748249" fill-rule="nonzero" d="M98 -79L148 -113L176 -100L191 -77L147 -82L127 -54Z" />
+<path fill="#FFFCF3" fill-rule="nonzero" d="M152 -68L203 -62L213 -42L183 -41Z" />
+</g>
+</g>
+</g>
+<g transform="translate(90 77) rotate(0) scale(0.35)" >
+<g transform="translate(-50 -50)" >
+<path fill="#181926" fill-rule="nonzero" d="M49 0L76 42Q103 91 52 99Q9 96 19 53Z" />
+<path fill="#60D6E6" fill-rule="nonzero" d="M49 23L66 49Q84 84 52 88Q23 87 31 56Z" />
+</g>
+</g>
+<g transform="translate(27 70) rotate(16) scale(0.47)" >
+<g transform="translate(-50 -50)" >
+<g transform="translate(49.7268 45.6284) rotate(0) scale(0.546448)" >
+<path fill="#181926" fill-rule="nonzero" d="M-91 -28L92 -26L77 42L-68 44L-86 26Z" />
+</g>
+</g>
+</g>
+<path fill="#60D6E6" fill-rule="nonzero" d="M12 42L25 44L46 36L43 59L15 57Z" />
+</g>
+</svg>

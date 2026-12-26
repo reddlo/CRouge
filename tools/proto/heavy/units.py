@@ -37,7 +37,7 @@ class Unit:
         self.lid_rain = False              # 盖着照样接雨（只是不响）
         self.seat = None                   # 借座：下一块从这几段落，用一次就没
         # 功能系统的开关（凹痕、托付、毛病由 Assemble 写进阵容）
-        self.dry = placed.get("dry", 0)                # 头 n 次响是空响
+        self.dry = placed.get("dry", compiled.dry)     # 头 n 次响是空响（物品自己带的，阵容里写了就盖过）
         self.owe = placed.get("owe", 0)                # 头 n 次响的落块赊着
         self.owe_out = placed.get("owe_until") == "out"   # 赊到外侧邻居下一次落块
         self.owed, self.owe_shape = 0, 0
@@ -53,7 +53,7 @@ class Unit:
         self.fixed = bool(placed.get("fixed_weight"))  # 头一块多重，以后每块都这么重
         self.fixed_w = 0
         self.shape_heavy = bool(placed.get("shape_heavy"))  # 落块形状跟落点那段最重的一堆
-        self.fade = placed.get("fade", 0)              # 第 k 次落块百分比再减 fade × k，至多减到 −60
+        self.fade = placed.get("fade", compiled.fade)  # 第 k 次落块百分比再减 fade × k，至多减到 −60
         self.falls = 0
         self.nb_in_x, self.nb_out_x = [], []           # 「两边算挨着」多出来的邻居
         self.unlid_at = NEVER                          # 上一次揭盖在第几拍
@@ -146,7 +146,7 @@ def build_side(side, data, catalog, rules=RULES):
             a.nb_out, b.nb_in = b, a
     taken = {c for u in units for c in range(u.cell, u.last_cell + 1)}
     for u in units:
-        u.out_empty = u.last_cell + 1 <= data["cells"] and u.last_cell + 1 not in taken
+        u.out_empty = u.last_cell + 1 not in taken      # 外侧没人：外侧那格空着，或它就在架子最外一格
     for u in units:                            # 不算挨着
         if u.aloof in ("out", "both") and u.nb_out:
             u.nb_out.nb_in, u.nb_out = None, None

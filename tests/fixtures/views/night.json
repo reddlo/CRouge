@@ -1,13 +1,14 @@
 {
  "phase": "night",
  "top": {
+  "lost_text": "输了 0/3 晚",
   "day": 1,
   "step": 3,
   "steps": 3,
-  "money": 15,
-  "spendable": 15,
-  "spent_today": 0,
-  "high": 1,
+  "money": 10,
+  "spendable": 10,
+  "spent_today": 8,
+  "high": 0,
   "high_max": 3,
   "sky": 1.0,
   "tonight": {
@@ -23,7 +24,13 @@
    "溢",
    "憋"
   ],
-  "fam5": ""
+  "fam5": "",
+  "arms": [
+   1,
+   2,
+   3
+  ],
+  "money_pressure": 40
  },
  "shelf": {
   "cells": 5,
@@ -60,14 +67,101 @@
      "kind": "空",
      "name": ""
     },
-    "dents": [
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 3,
+    "sell": 1,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 2,
+    "id": "jixingzi",
+    "name": "急性子的钟",
+    "cells": 2,
+    "cell": 2,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 7,
+    "fam": "憋",
+    "lines": [
      {
-      "id": "aishu",
-      "name": "挨数",
-      "text": "被数满输过。从此对面数到第二声，它立刻照自己的样子响一次，六成力，每场一次。",
-      "with": ""
+      "on": "接满",
+      "do": "落方 57",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "我舀满第一格",
+      "do": "多舀1格",
+      "to": "自己",
+      "limit": ""
      }
     ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "多舀一整格",
+     "on": false
+    },
+    "flavor": "它说已经到点了。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
+    "patched": {
+     "mouth": "",
+     "bottom": "",
+     "lining": ""
+    },
+    "price": 5,
+    "sell": 2,
+    "twin": false,
+    "bench": false,
+    "dead": false
+   },
+   {
+    "uid": 3,
+    "id": "changduantui",
+    "name": "长短腿",
+    "cells": 1,
+    "cell": 4,
+    "tier": 0,
+    "tier_name": "薄",
+    "tags": [
+     "方"
+    ],
+    "secs": 6,
+    "fam": "滚",
+    "lines": [
+     {
+      "on": "每两秒",
+      "do": "我的圆块外挪 31",
+      "to": "自己",
+      "limit": ""
+     }
+    ],
+    "day_line": "",
+    "star": {
+     "tier": 2,
+     "text": "也挪对面的：对面的圆块每两秒往里挪一段",
+     "on": false
+    },
+    "flavor": "坐上去就知道往哪边去。",
+    "belly": {
+     "kind": "空",
+     "name": ""
+    },
+    "dents": [],
     "patched": {
      "mouth": "",
      "bottom": "",
@@ -80,7 +174,70 @@
     "dead": false
    }
   ],
-  "planks": []
+  "planks": [],
+  "segs": [
+   "近段 ×1",
+   "中段 ×2",
+   "梢段 ×3"
+  ],
+  "arms": [
+   1,
+   2,
+   3
+  ],
+  "live": [
+   {
+    "cell": 1,
+    "id": "gundan",
+    "name": "滚蛋",
+    "plank": false,
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落圆 9",
+      "to": "正下方",
+      "limit": ""
+     }
+    ],
+    "n": 9
+   },
+   {
+    "cell": 2,
+    "id": "jixingzi",
+    "name": "急性子的钟",
+    "plank": false,
+    "lines": [
+     {
+      "on": "接满",
+      "do": "落方 57",
+      "to": "正下方",
+      "limit": ""
+     },
+     {
+      "on": "我舀满第一格",
+      "do": "多舀半格",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "n": 57
+   },
+   {
+    "cell": 4,
+    "id": "changduantui",
+    "name": "长短腿",
+    "plank": false,
+    "lines": [
+     {
+      "on": "每两秒",
+      "do": "我的圆块外挪 31",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "n": 31
+   }
+  ]
  },
  "bag": {
   "cells": 5,
@@ -90,17 +247,19 @@
  },
  "body": {
   "gains": [
+   "今晚的水：3 块",
    "每晚的进账：5 块"
   ],
-  "events": [
-   "滚蛋添了一道「挨数」"
-  ],
-  "tomorrow": "明天第二天，架子多一格，升档开了，板材开了。"
+  "events": [],
+  "tomorrow": "明天第二天，架子多一格，升档开了，板材开了。",
+  "acquaint": []
  },
  "can": [
   "next",
   "move",
+  "arrange",
   "bag",
   "sell"
- ]
+ ],
+ "quests": []
 }
