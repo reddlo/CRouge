@@ -22,7 +22,6 @@ var fits: Array[Rect2] = []
 var links: Array[Dictionary] = []
 var twins: Array[Item] = []
 var arms: Array = []
-var changes: Live
 var lit: Array[int] = []
 
 func clear_placement() -> void:
@@ -40,11 +39,10 @@ func hints(s: Screen) -> void:
 		twins.clear()
 	placement.setup(fits,links,twins)
 
-func setup(view: Dictionary, live: Live) -> void:
+func setup(view: Dictionary) -> void:
 	focus_uid = -1
-	changes = live
 	shelf = view.get("shelf",{}).duplicate()
-	arms = view.get("top",{}).get("arms",shelf.get("arms",[1,2,3]))
+	arms = view.get("top",{}).get("arms",[1,2,3])
 	shelf.items = Live.row(shelf.get("items",[]),shelf.get("live",[]),arms)
 	bag = view.get("bag",{})
 	count = int(shelf.get("cells",0))
@@ -75,13 +73,10 @@ func has_room(card: Dictionary) -> bool:
 	return false
 
 func twin(a: Dictionary, b: Dictionary) -> bool:
-	if a.uid == b.uid:
-		return false
-	# 已在手里的两件交给同一份动作预览判定，弯法可以改变合档条件。
-	# 未购买的货还没有 uid，只有旧式同名提示可用。
-	if int(a.uid) > 0 and int(b.uid) > 0 and changes.query.is_valid():
-		return bool(changes.request(merge_action(a,b)).get("ok",false))
-	return a.id == b.id and a.tier == b.tier
+	for uid: Variant in a.get("partners",[]):
+		if int(uid) == int(b.uid):
+			return true
+	return false
 
 func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
 	var kept: Array = []
@@ -186,9 +181,14 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		s.slab(rect.grow(-2),s.GREEN)
 	elif s.focus_id == id or focus_uid == int(card.uid):
 		s.slab(rect.grow(-2),s.GREEN)
-	var labeled: bool = false
+	var labeled: bool = card.get("tonight_only",false)
+	if labeled:
+		art.size.y -= 77
+		var stamp := Rect2(rect.position.x+3,rect.end.y-79,rect.size.x-6,75)
+		s.slab(stamp,s.INK,-2)
+		s.words(stamp,"只借\n今晚",25,s.WATER,false,1,2)
 	for quest: Dictionary in s.quests:
-		if int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
+		if not labeled and int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
 			labeled = true
 			art.size.y -= 79
 			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
@@ -259,7 +259,9 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
 	if s.can("merge") and twin(card,other):
-		return "能合，留下"+str(card.name) if card.id != other.id else "同名同档，能合"
+		return "买后能合" if s.held.id.begins_with("good") else "能合一档"
+	if shelf.get("merge_hint","") != "":
+		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
 	if s.can("nest") and other.get("belly",{}).get("kind","空") == "空":
