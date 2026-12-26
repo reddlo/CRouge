@@ -1,6 +1,6 @@
 {
  "buban": {
-  "hits": 45,
+  "hits": 46,
   "witness": 0
  },
  "chouban": {
@@ -40,11 +40,11 @@
   "witness": 0
  },
  "tanban": {
-  "hits": 71,
+  "hits": 72,
   "witness": 0
  },
  "xianban": {
-  "hits": 78,
+  "hits": 77,
   "witness": 3
  },
  "yicaoban": {
@@ -52,7 +52,7 @@
   "witness": 3
  },
  "zhenyuban": {
-  "hits": 100,
+  "hits": 101,
   "witness": 0
  }
 }
