@@ -7,13 +7,13 @@ const SOURCE := {
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","fork":"map",
-	"pick-later":"pick","end-later":"end","shop-lift":"shop"
+	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long"
 }
 const REST := ["title","title-save","handle","handle-open","event","event-long","event-reply","choices",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
-	"end-later","end-swallowed","end-flat","end-below","end-stay","seen","seen-people","seen-past","settings",
+	"end-later","end-swallowed","end-flat","end-below","end-stay","seen","seen-people","seen-more","seen-past","settings",
 	"pause","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g12","g13","g14","g16","g17","g18","g19"]
-const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long"]
+const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked","examine","shop-lift"]
 
 static func tutorial(id: String) -> Dictionary:
@@ -47,11 +47,19 @@ static func data(n: String) -> Dictionary:
 			if not unique.has(c.id):
 				unique[c.id] = c
 		cards = unique.values()
-		return {"phase":"seen","body":{"items":cards,"people":[{"name":"封口","lines":["一包东西。送水口。三天。","……请勿提。"]}],"past":[data("rack-past").body.foe]}}
+		var quotes: Array = ["一包东西。送水口。三天。","……请勿提。"]
+		if n == "seen-more":
+			quotes += ["一切照旧。","当中那只匣子，与本户无关。请勿问它从哪儿来。",
+				"盖着的，两件。盖着好。盖着的，不必看。","请勿当着本户揭。","有人说夜里有动静。没有动静。","听见的请来登记。"]
+		var people: Array = [{"name":"封口","lines":quotes}]
+		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	var name: String = SOURCE.get(n,n)
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	match n:
+		"night-crowded":
+			for i: int in 8:
+				view.body.events.append("冷板凳和门槛挨满三晚")
 		"end-choose":
 			view.body.choices = [{"i":0,"text":"板底下"},{"i":1,"text":"盖子"}]
 			view.can = ["choose","pick"]
@@ -113,6 +121,8 @@ static func actions(n: String) -> Array:
 			return ["more"]
 		"shop-lift":
 			return ["good2","@cell2"]
+		"seen-more":
+			return ["tab1","later"]
 		"seen-people":
 			return ["tab1"]
 		"seen-past":

@@ -139,6 +139,9 @@ func services() -> void:
 
 func menus() -> void:
 	await route("pause",["resume"],{"do":"resume"})
+	await route("seen-more",["tab1","later","earlier","back"],{"do":"back"})
+	await route("pick-later",["more","pick4"],{"do":"pick","i":4})
+	await route("end-later",["flip","swallow6"],{"do":"pick","i":6})
 	await route("seen",["tab1","tab2","back"],{"do":"back"})
 	await route("settings",["large1"],{"do":"setting","key":"large","value":true})
 	await route("settings",["window2"],{"do":"setting","key":"window","value":2})

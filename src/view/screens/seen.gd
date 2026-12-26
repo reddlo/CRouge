@@ -5,6 +5,7 @@ var tab: int
 var families: Array[String] = []
 var fam: int
 var page: int
+var quote_page: int
 var entries: Array = []
 
 func reset_page() -> void:
@@ -22,6 +23,7 @@ func select_tab(index: int) -> void:
 	filter_entries()
 
 func filter_entries() -> void:
+	quote_page = 0
 	page = 0
 	entries = []
 	if tab != 0:
@@ -45,6 +47,9 @@ func activate(z: Dictionary) -> void:
 		filter_entries()
 	elif z.id in ["prev","more"]:
 		page += -1 if z.id == "prev" else 1
+		quote_page = 0
+	elif z.id in ["earlier","later"]:
+		quote_page += -1 if z.id == "earlier" else 1
 	else:
 		super.activate(z)
 
@@ -97,11 +102,19 @@ func catalog() -> void:
 			target("entry%d" % i,r,{},"",c)
 
 func resident(p: Dictionary) -> void:
-	words(Rect2(496,66,1286,137),p.name,73,INK,true)
-	person(p.name,Rect2(443,208,588,656))
+	words(Rect2(496,66,641,137),p.name,73,INK,true)
+	standing(p.name,728,798,577)
 	beam(Rect2(415,762,653,68),43)
-	for i: int in p.lines.size():
-		words(Rect2(1090,235+i*155,730,148),str(p.lines[i]),30,PLUM,false,0,4)
+	var total: int = ceili(p.lines.size()/4.0)
+	if quote_page > 0:
+		button("earlier",Rect2(1146,87,307,83),"前几句",{},false,"",29)
+	if quote_page+1 < total:
+		button("later",Rect2(1493,87,307,83),"后几句",{},false,"",29)
+	var start: int = quote_page*4
+	for i: int in range(start,mini(start+4,p.lines.size())):
+		var raw: Variant = p.lines[i]
+		var text: String = str(raw.text) if raw is Dictionary else str(raw)
+		words(Rect2(1090,235+(i-start)*155,730,148),text,30,PLUM,false,0,4)
 
 func old_handle(p: Dictionary) -> void:
 	words(Rect2(477,87,1331,127),p.name,59,INK,true)
