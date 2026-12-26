@@ -27,7 +27,7 @@ func clear_placement() -> void:
 func hints(s: Screen) -> void:
 	if placement == null:
 		placement = Placement.new()
-		placement.z_index = 7
+		placement.z_index = 13
 		placement.size = Vector2(1920,1080)
 		s.add_child(placement)
 	placement.position = s.margin

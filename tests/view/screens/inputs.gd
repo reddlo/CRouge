@@ -23,6 +23,8 @@ func run() -> void:
 	await shortcuts()
 	await feedback()
 	await reentry()
+	await read_card()
+	await dialogue()
 	print("INPUT PASS " if not failed else "INPUT FAIL ",cases)
 	quit(1 if failed else 0)
 
@@ -282,3 +284,28 @@ func reentry() -> void:
 	await frame()
 	check(screen.focus_id == "sfx","同页调音失焦")
 	finish("设置重用",original,{})
+
+func read_card() -> void:
+	mouse = true
+	var original: Dictionary = await load_sample("examine")
+	focus("own13")
+	await frame()
+	var rect: Rect2 = screen.common.cards.back().get_rect()
+	screen.point_at(rect.get_center()-screen.margin)
+	await frame()
+	check(screen.focus_id == "own13" and screen.common.cards.back().visible,"移到说明卡时卡片消失")
+	screen.point_at(Vector2(1,1))
+	await frame()
+	check(not screen.common.cards.back().visible,"离开说明卡仍遮挡画面")
+	finish("读说明卡",original,{})
+
+func dialogue() -> void:
+	for pace: int in [0,1,2]:
+		var original: Dictionary = await load_sample("event")
+		original.settings = {"dialogue":pace,"motion":2}
+		screen.show_view(original.duplicate(true))
+		await frame()
+		check((screen.get("revealed") < screen.get("length")) == (pace < 2),"对白速度未生效")
+		await press("all")
+		check(screen.get("length") == 0 and screen.zone("answer0") != {},"一口气听完未跳过出字")
+		finish("对白速度",original,{})
