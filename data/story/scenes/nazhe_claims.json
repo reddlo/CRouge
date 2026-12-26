@@ -1,0 +1,99 @@
+{
+  "id": "nazhe_claims",
+  "title": "跟人说是它的",
+  "kind": "once_per_run",
+  "group": "person",
+  "tags": [],
+  "place": "水口",
+  "cast": [
+    "拿着呢",
+    "撑着"
+  ],
+  "when": {
+    "day": [
+      3,
+      8
+    ],
+    "shelf": [],
+    "flags_all": [],
+    "flags_none": [],
+    "history": null,
+    "away_at": "拿着呢"
+  },
+  "weight": 3,
+  "stage": "你存在拿着呢那儿的{kept}，扛在石头旁边。路过的人往低里坐，冲它点头，它也点头。",
+  "bind": {
+    "kept": {
+      "pick": "away_item",
+      "from": "away",
+      "filter": {
+        "to": "拿着呢"
+      }
+    }
+  },
+  "lines": [
+    {
+      "who": "拿着呢",
+      "text": "这件？我拿着。……谁的？拿久了，嘴就顺了。你别往外说。"
+    },
+    {
+      "who": "撑着",
+      "text": "它又多扛一件。愁死了，水口就它扛得多，我坐得再低也没人冲我点头。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "当场取回{kept}",
+      "need": [],
+      "now": [
+        {
+          "recall": "$kept"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "拿走吧。底下一轻，我还当板没了。"
+      },
+      "later": []
+    },
+    {
+      "text": "由它说是它的",
+      "need": [],
+      "now": [
+        {
+          "help": "拿着呢"
+        }
+      ],
+      "reply": {
+        "who": "拿着呢",
+        "text": "那我就……还是说不是我的。说是我的，夜里睡不着。"
+      },
+      "later": []
+    },
+    {
+      "text": "领撑着来认",
+      "need": [
+        {
+          "here": "撑着"
+        }
+      ],
+      "now": [
+        {
+          "flag": "撑着.认过东西"
+        }
+      ],
+      "reply": {
+        "who": "撑着",
+        "text": "这件不是我的。那块石头……也不是吧？我坐会儿想想。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "拿着呢扛着你那件，冲路过的点头。",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 4,
+  "clue": []
+}

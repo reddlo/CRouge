@@ -1,4 +1,5 @@
 """托付、招呼、引导、词条的检查。"""
+import json
 import os
 
 import gate
@@ -155,3 +156,63 @@ def run_all(story, verbs, rep, load):
     check_barks(story, verbs, rep, load)
     check_guide(story, verbs, rep, load)
     check_glossary(story, verbs, rep, load)
+    check_item_refs(os.path.dirname(os.path.dirname(story)), story, rep, load)
+
+
+# ---------- 写死的物品 ----------
+
+def load_items(root, rep, load):
+    """data/items/*.json 里全部物品：{编号: 名字}。物品线交新名单后这里自动跟上。"""
+    d = os.path.join(root, "data", "items")
+    items = {}
+    if not os.path.isdir(d):
+        return items
+    for fname in sorted(os.listdir(d)):
+        if not fname.endswith(".json"):
+            continue
+        data = load(os.path.join(d, fname), rep)
+        rows = data if isinstance(data, list) else (data or {}).get("items", [])
+        for it in rows:
+            if isinstance(it, dict) and it.get("id"):
+                items[it["id"]] = it.get("name", "")
+    return items
+
+
+def _ids_in(node):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "id" and isinstance(v, str):
+                yield v
+            else:
+                yield from _ids_in(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _ids_in(v)
+
+
+def check_item_refs(root, story, rep, load):
+    """看架子的场面、引导里写死的物品，要在物品表里还在。"""
+    items = load_items(root, rep, load)
+    if not items:
+        rep.warns.append("data/items 里没读到物品，写死物品的检查跳过")
+        return
+    names = {n: i for i, n in items.items() if len(n) >= 2}
+    d = os.path.join(story, "scenes")
+    for fname in sorted(os.listdir(d)):
+        s = load(os.path.join(d, fname), rep) or {}
+        where = f"scenes/{fname}"
+        refs = list(_ids_in(s.get("when", {}).get("shelf", []))) + list(_ids_in(s.get("bind", {})))
+        for ref in refs:
+            if ref not in items:
+                rep.errs.append(f"{where}: 写死的物品 {ref} 物品表里没有了")
+        if s.get("group") != "shelf":
+            continue
+        text = json.dumps({k: s.get(k) for k in ("stage", "lines", "choices", "seen_again")}, ensure_ascii=False)
+        for n, i in names.items():
+            if n in text and n not in s.get("not_items", []):
+                rep.errs.append(f"{where}: 文字里写死了物品名“{n}”（{i}）。真是写死的就在 when.shelf 里写 id；不是指物品就加进 not_items")
+    g = load(os.path.join(story, "guide.json"), rep) or {}
+    for st in g.get("steps", []):
+        pt = st.get("point", "")
+        if pt.startswith("shelf.item:") and pt.split(":", 1)[1] not in items:
+            rep.errs.append(f"guide {st.get('id')}: 指的物品 {pt.split(':', 1)[1]} 物品表里没有了")

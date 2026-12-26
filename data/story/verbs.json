@@ -36,6 +36,21 @@
       "args": "名字",
       "settle": "flags 里有它",
       "from": "state.flags"
+    },
+    "no_debt": {
+      "args": "true",
+      "settle": "眼下没有欠着的一笔（契约四：同时只能欠一笔）",
+      "from": "state.debt"
+    },
+    "debt_payable": {
+      "args": "true",
+      "settle": "手头块数够还清眼下这笔欠",
+      "from": "state.debt"
+    },
+    "has_away": {
+      "args": "$x 或 true",
+      "settle": "有物品正离开架子（state.away 不空）；写 $x 时指那一件",
+      "from": "state.away"
     }
   },
   "do": {
@@ -194,6 +209,30 @@
       "settle": "一件散装零件进背囊（契约四 mouth/bottom 的 {part} 写法），从今天倒倒摊上的零件池抽；from 写谁就从谁那儿来，标签上写明",
       "from": "4-run swap_part 用的零件",
       "label": "〔背囊 ← 一件散装的{slot}〕"
+    },
+    "away": {
+      "args": "{item:$x, days:N, to:居民名, back:[动词…]}",
+      "settle": "契约四的 away：这件离开架子 N 天，第 N+1 天清早回来，回来时按顺序做 back 里的动词（只许 money、tier_up、dent、gain_part，$x 指这件）。back 里扣钱扣不起，这件就不回来，归 to 那位，设 flag <to>.收了你的，并记下是哪件；先押着会把它挂到自己架上来压你。回来没空位进背囊。局结束前没回来的不算输赢",
+      "from": "4-run away",
+      "label": "〔{x}·整件：离开 N 天〕"
+    },
+    "debt": {
+      "args": "{money:n, repay:m, days:N}",
+      "settle": "契约四的 debt：当场拿 n 块（赊货时 n 写 0，货用 gain_item 另给），第 N 天清早扣 m 块。扣不起就从最外面那件的肚里长出一张欠条（占着肚子），设 flag 挨个儿.欠条长了；还清才没。同时只能欠一笔，所以 need 里要写 no_debt",
+      "from": "4-run debt",
+      "label": "〔块 +n〕〔N 天后 −m〕"
+    },
+    "repay": {
+      "args": "true 或 $x",
+      "settle": "当场还清眼下这笔欠：写 true 扣 repay 块；写 $x 是拿这件整件抵账，这件归挨个儿，不扣钱。肚里长了欠条的，欠条当场没，删 flag 挨个儿.欠条长了",
+      "from": "state.debt",
+      "label": "〔块 −m〕"
+    },
+    "recall": {
+      "args": "$x",
+      "settle": "把正离开架子的 $x 提早取回，back 里的照做（扣钱照扣全额）",
+      "from": "state.away",
+      "label": "〔{x}·整件：取回〕"
     }
   },
   "after": {
@@ -208,7 +247,10 @@
     "delivered:<托付编号>": "这件交到的那一刻",
     "expired:<托付编号>": "这件过期的第二天早上",
     "night8": "第八晚",
-    "next_run": "下一局第一天"
+    "next_run": "下一局第一天",
+    "returned:<物品>": "away 出去的那件回来的那天清早",
+    "debt_due": "欠的那笔到期那天清早",
+    "debt_grown": "欠条从肚里长出来的那天清早"
   },
   "until": [
     "run_end",
@@ -226,12 +268,14 @@
       "innermost": "最里一件",
       "first": "满足 filter 的头一件，从外往里",
       "choose": "让玩家挑，进 pick 画面",
-      "inner_of": "绑定 of 那件肚里套着的物品"
+      "inner_of": "绑定 of 那件肚里套着的物品",
+      "away_item": "正离开架子的那件；filter 里写 to 指在谁那儿"
     },
     "from": [
       "shelf",
       "bag",
-      "old_handle"
+      "old_handle",
+      "away"
     ],
     "filter": "同 when.shelf 的 count 键"
   },
@@ -282,7 +326,9 @@
     "last_night": "win 或 lose：你昨晚赢没赢",
     "people_flaw": "{居民: 毛病编号或 any}：这位身上正带着转嫁来的毛病",
     "step": "只在今天第几步出现（1 到 3）",
-    "free_cells_max": "架上空格至多几个（0 就是挂满）"
+    "free_cells_max": "架上空格至多几个（0 就是挂满）",
+    "away_at": "有物品正离开架子、在这位那儿（away.to）",
+    "debt": "none 没欠、owing 欠着没到期、grown 欠条已经长出来"
   },
   "clues_note": "同一条线索一局里最多给 per_run_cap 次：场面 clue、托付 clue 都算，由骨架记数，到数了这段场面照出但换成 seen_again 或不抽。"
 }
