@@ -344,7 +344,7 @@ func t_unknown_verb_quiet() -> void:
 
 ## 骨架 5：第一局小结预告的，和第二天真放开的一致。
 func t_tomorrow_first_run() -> void:
-	var names := {"merge": "合成升级", "plank": "木板", "nest": "放进去", "quest": "委托", "lining": "加成配件", "swap": "换配件"}
+	var names: Dictionary = RunNight.TOMORROW_OPENS
 	var bad: Array = []
 	for d in range(1, 7):
 		var s := fresh()
@@ -354,7 +354,7 @@ func t_tomorrow_first_run() -> void:
 		s2["day"] = d + 1
 		for k in names:
 			var opened := RunRules.teach_open(s2, k) and not RunRules.teach_open(s, k)
-			if opened != text.contains("%s开了" % names[k]):
+			if opened != text.contains(str(names[k])):
 				bad.append("第%d晚 %s：%s" % [d, k, text])
 	ok.call(bad.is_empty(), "第一局小结预告和第二天放开的一致：%s" % [bad])
 

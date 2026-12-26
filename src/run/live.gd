@@ -51,7 +51,20 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
 	for row in rows:
 		row["where"] = "shelf"
 	rows += _bag_rows(state, s2)
-	return {"ok": true, "error": "", "cards": rows, "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+	var out := {"ok": true, "error": "", "cards": rows, "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+	if str(action.get("do", "")) == "merge":
+		out["lose"] = merge_loses(RunShelf.get_item(state, int(action.get("a", 0))), RunShelf.get_item(state, int(action.get("b", 0))))
+	return out
+
+
+## 合成会不会丢东西：任一件带配件、强化、里面装着物品，或两件缺陷修没修不一样（界面拿它决定要不要弹确认）。
+static func merge_loses(a: Dictionary, b: Dictionary) -> bool:
+	for h in [a, b]:
+		if h.get("mouth") is Dictionary or h.get("bottom") is Dictionary or str(h.get("lining", "")) != "":
+			return true
+		if not h.get("dents", []).is_empty() or h.get("inner") is Dictionary:
+			return true
+	return bool(a.get("flaw_off", false)) != bool(b.get("flaw_off", false))
 
 
 ## 背囊里变了的（两件都在背囊的合档）：按静态卡给「现在」和「之后」，where 是 bag（契约四 2.3 补充）。

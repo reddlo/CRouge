@@ -8,7 +8,7 @@ const Detail := preload("res://src/view/common/item_card.gd")
 const Peek := preload("res://src/view/screens/peek.gd")
 const Live := preload("res://src/view/screens/live_cards.gd")
 const Probe := preload("res://tests/view/screens/four_lines_probe.gd")
-const PEEKS := [Rect2(41,316,1398,363), Rect2(117,703,1685,167), Rect2(1256,172,626,408)]
+const PEEKS := [Rect2(41,316,1398,363), Rect2(117,703,1685,167), Rect2(1290,92,620,484)]   # 第三块是右侧物品卡（主按钮上面一排次按钮时最矮）
 const TIPS := [Vector2(1448,494), Vector2(1398,370), Vector2(720,420)]
 
 var bad: Array[String] = []

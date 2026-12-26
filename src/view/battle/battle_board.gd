@@ -170,12 +170,19 @@ static func _nails(c: Control, f: Frame) -> void:
 
 ## 压牌钉在板子前沿，掉水的块从牌后过。暂停在半空时仍能读出倒计时。
 static func draw_levers(c: Control, f: Frame) -> void:
+	var placed: Array[Vector2] = []
 	for key: String in f.state.arms:
 		var note := f.game.lever_note(key,f.tick)
 		var pos := f.board(Vector2(Frame.segment(key),f.lever_top(key)))
 		# 板下正中是装水那块计数牌，压牌不放在它上面，往两边让开
+		var out: float = signf(pos.x-960 if pos.x != 960 else -1.0)
 		if absf(pos.x-960) < 280:
-			pos.x = 960+signf(pos.x-960 if pos.x != 960 else -1.0)*280
+			pos.x = 960+out*280
+		# 两块压牌让到同一处时（内侧、中间都有压牌），后一块再往外让一块牌宽
+		for other: Vector2 in placed:
+			if absf(other.x-pos.x) < 215 and absf(other.y-pos.y) < 70:
+				pos.x = other.x+out*218
+		placed.append(pos)
 		Cut.place(c,pos,f.angle)
 		var color := Cut.team(note.side)
 		Cut.poly(c,[-105,0,105,-4,102,66,-103,65],color)

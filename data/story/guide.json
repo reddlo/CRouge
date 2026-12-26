@@ -41,7 +41,7 @@
       "day": 1,
       "phase": "shop",
       "point": "shelf.item:gundan",
-      "text": "把门槛拖到它外头",
+      "text": "把门槛拖到木蛋右边",
       "done": "门槛挂在滚蛋外侧紧挨着的那格"
     },
     {
@@ -49,7 +49,7 @@
       "day": 1,
       "phase": "rack",
       "point": "foe",
-      "text": "今晚对手，中午起看得见",
+      "text": "点这里看今晚的对手",
       "done": "看过对手"
     },
     {
@@ -65,7 +65,7 @@
       "day": 1,
       "phase": "result",
       "point": "words",
-      "text": "门槛挡住了滚的球",
+      "text": "门槛挡住了滚过来的球",
       "done": "点过那一句"
     },
     {
@@ -73,7 +73,7 @@
       "day": 1,
       "phase": "result",
       "point": "timeline",
-      "text": "点一层，看是谁落的",
+      "text": "点一层，看是谁放的块",
       "done": "点过一层"
     },
     {
@@ -81,7 +81,7 @@
       "day": 2,
       "phase": "shop",
       "point": "shelf.twin",
-      "text": "同名同档放一起能合",
+      "text": "同名同级的拖到一起",
       "done": "合过一次"
     },
     {
@@ -89,7 +89,7 @@
       "day": 2,
       "phase": "shop",
       "point": "shelf.twin_result",
-      "text": "合完壁厚一档",
+      "text": "合成后等级 +1",
       "done": "看过合出来的那件"
     },
     {
@@ -97,7 +97,7 @@
       "day": 3,
       "phase": "event",
       "point": "choices.marks",
-      "text": "标签写着动哪一处",
+      "text": "右边小字写着得失",
       "done": "选过一个事"
     },
     {
@@ -113,7 +113,7 @@
       "day": 3,
       "phase": "shop",
       "point": "shelf.nest",
-      "text": "小的套得进大的",
+      "text": "小物品能放进大物品",
       "done": "套过一次"
     },
     {
@@ -161,7 +161,7 @@
       "day": 8,
       "phase": "battle",
       "point": "nails",
-      "text": "先崩钉子，再压板",
+      "text": "先崩掉钉子，板才会动",
       "done": "第八晚开场看过钉子"
     }
   ]

@@ -186,7 +186,7 @@ static func terms_example(n: String) -> Dictionary:
 
 static func second(n: String) -> Dictionary:
 	if n.begins_with("bond"):
-		var night: Dictionary = data("night")
+		var night: Dictionary = data("night-long")   # 结搭档要架上至少三件；真局导出的 night 只有两件
 		night.can.append("acquaint")
 		night.body.acquaint = []
 		var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
@@ -359,6 +359,10 @@ static func landscape(n: String) -> Dictionary:
 static func fixture(name: String) -> Dictionary:
 	var file: String = FIXTURES+name+".json"
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	# 真局导出的样例带着那一刻的清早一屏和后续台词；样例只看页面本身，要台词的样例自己加。
+	if view.get("top") is Dictionary:
+		view.top.erase("morning")
+		view.top.erase("news")
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
@@ -379,6 +383,8 @@ static func variant(n: String) -> Dictionary:
 	match n:
 		"spendable":
 			view.top.spendable = 0
+			view.body.reroll_ok = false
+			view.body.reroll_why = "金币不够"
 		"shop-first":
 			view.body.erase("parts")
 			view.body.erase("service")

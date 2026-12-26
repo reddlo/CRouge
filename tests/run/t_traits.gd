@@ -173,3 +173,108 @@ func p_who_show() -> void:
 	s["day"] = 2
 	RunPeddler.enter(s)
 	ok(str(s["now"]["line"]).begins_with(RunWords.who_show(str(s["now"]["keeper"]))), "货郎那句用显示名")
+
+
+## 数写成汉字：任意大的数都写得对（模拟台打到重量过万时 count_words 越界过）。
+func p_count_words_big() -> void:
+	var want := {0: "零", 2: "二", 10: "十", 12: "十二", 20: "二十", 105: "一百零五", 2006: "两千零六", 2020: "两千零二十",
+		10000: "一万", 10234: "一万零两百三十四", 12345: "一万两千三百四十五", 20000: "两万", 100005: "十万零五",
+		1000000: "一百万", 23456789: "两千三百四十五万六千七百八十九", 100000000: "一亿", 200010000: "两亿零一万"}
+	var bad: Array = []
+	for n in want:
+		var got := RunEvents.count_words(int(n))
+		if got != str(want[n]):
+			bad.append("%d → %s（应为 %s）" % [n, got, want[n]])
+	ok(bad.is_empty(), "数写成汉字 %s" % "；".join(bad))
+	var rp := RunWords.battle_report({"winner": 0, "pressure": [23456, 1], "calls": [], "shares": []})
+	ok(str(rp.get("text", "")).contains("两万三千四百五十五"), "战后那句重量过万也写得出 %s" % str(rp))
+
+
+## 特色还没出现的那天（两片、隔代第 1 天），路口写「卖 N 件物品。」，N 是真件数。
+func p_plain_line_day1() -> void:
+	var s := RunFlow.new_run(21, "plain", 0, {"runs": 2})
+	s["day"] = 1
+	var hit := 0
+	for k in 60:
+		var used: Array = []
+		var o := RunMap._shop(s, used)
+		if ["两片", "隔代"].has(str(o["who"])):
+			hit += 1
+			var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, str(o["who"]), "goods")
+			ok(str(o["line"]) == "卖 %d 件物品。" % n, "第 1 天 %s 写卖 %d 件物品（%s）" % [o["who"], n, o["line"]])
+	ok(hit > 0, "第 1 天碰得到两片、隔代")
+
+
+## 合成：把 a 拖到 b 上，合出来的留在 b 的位置；背包和架上之间也一样。预览带 lose。
+func p_merge_place_and_lose() -> void:
+	var s := RunFlow.new_run(31, "plain", 0, {"runs": 2})
+	s["day"] = 3
+	s["shelf"] = []
+	s["bag"] = []
+	var a := RunShelf.new_item(s, "gundan", 0)
+	var b := RunShelf.new_item(s, "gundan", 0)
+	a["cell"] = 6
+	b["cell"] = 1
+	s["shelf"] = [b, a]
+	RunShelf.sort_shelf(s)
+	var pv := RunFlow.preview(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	ok(pv["ok"] and pv.has("lose") and not bool(pv["lose"]), "两件光身子合成 lose=false")
+	var r := RunFlow.act(s, {"do": "merge", "a": int(a["uid"]), "b": int(b["uid"])})
+	ok(r["ok"], "合得成 %s" % str(r.get("error", "")))
+	var st: Dictionary = r["state"]
+	ok(st["shelf"].size() == 1 and int(st["shelf"][0]["cell"]) == 1, "第 6 格拖到第 1 格，合出来留在第 1 格")
+	ok(pv["cards"].any(func(c): return int(c["cell"]) == 1 and c["after"] != null), "预览的字在第 1 格")
+	# 背包里那件拖到架上那件：留在架上；架上那件拖进背包那件：留在背包
+	var s2 := RunFlow.new_run(32, "plain", 0, {"runs": 2})
+	s2["day"] = 3
+	s2["shelf"] = []
+	var c := RunShelf.new_item(s2, "gundan", 0)
+	var d := RunShelf.new_item(s2, "gundan", 0)
+	c["cell"] = 2
+	d["cell"] = 0
+	s2["shelf"] = [c]
+	s2["bag"] = [d]
+	var r2 := RunFlow.act(s2, {"do": "merge", "a": int(c["uid"]), "b": int(d["uid"])})
+	ok(r2["ok"] and r2["state"]["bag"].size() == 1 and r2["state"]["shelf"].is_empty(), "架上那件拖进背包那件，合出来留在背包")
+	var r3 := RunFlow.act(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])})
+	ok(r3["ok"] and r3["state"]["shelf"].size() == 1 and int(r3["state"]["shelf"][0]["cell"]) == 2, "背包那件拖到架上那件，合出来留在架上那格")
+	c["dents"] = ["jian"]
+	ok(bool(RunFlow.preview(s2, {"do": "merge", "a": int(d["uid"]), "b": int(c["uid"])}).get("lose", false)), "带强化的合成 lose=true")
+
+
+## 第一局第 1、2 天只给单独挂着也会动的（solo）；表没到时都算会动。
+func p_solo_first_days() -> void:
+	ok(RunLevels.solo("gundan"), "表没到时按都会动")
+	var s := RunFlow.new_run(33, "plain", 0, {})
+	s["day"] = 2
+	ok(RunLevels.solo_only(s), "第一局第 2 天只给 solo")
+	s["day"] = 3
+	ok(not RunLevels.solo_only(s), "第 3 天起不限")
+	var s2 := RunFlow.new_run(34, "plain", 0, {"runs": 1})
+	s2["day"] = 1
+	ok(not RunLevels.solo_only(s2), "第二局不限")
+
+
+## 小结里明天的预告一行一件：「明天是第 3 天：」下面「· 架子多 1 格」「· 可以把小物品放进大物品里」「· 可以接委托」「· 晚上会开放一类新物品……」。
+func p_tomorrow_lines() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {})
+	s["day"] = 2
+	var ls := RunNight.tomorrow_lines(s)
+	ok(str(ls[0]) == "明天是第 3 天：", "第一行写明天是第几天 %s" % str(ls))
+	ok(ls.has("· 可以把小物品放进大物品里") and ls.has("· 可以接委托") and ls.any(func(l): return str(l).begins_with("· 晚上会开放一类新物品：谁的忙你帮得多")), "一行一件、不重复「从明天起」")
+	ok(not "\n".join(ls).contains("从明天起") and not "\n".join(ls).contains("傍晚看你帮了谁"), "没有旧说法")
+
+
+## 路口事件卡：委托写 need（要你拿出什么）和 reward（真给的报酬），不再写「一件物品的肚」。
+func p_map_need_reward() -> void:
+	var bad: Array = []
+	for k in 80:
+		var s := RunFlow.new_run(600 + k, "plain", 0, {"runs": 2})
+		s["day"] = 3
+		for o in RunMap.roll_options(s):
+			var t := "%s|%s" % [o.get("need", ""), o.get("reward", "")]
+			if t.contains("肚") or t.contains("托付"):
+				bad.append(t)
+			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
+				bad.append("托你送：%s" % t)
+	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))

@@ -392,7 +392,7 @@ func paint_news() -> void:
 			slab(Rect2(18,290,424,410),BASE,-6)
 			stamp(tex,Rect2(Vector2(230-span.x*0.5,690-span.y),span))
 		slab(Rect2(73,602,254,67),PLUM,-4)
-		words(Rect2(80,599,240,65),who,32,PAPER,true,1)
+		words(Rect2(80,599,240,65),show_of(who),32,PAPER,true,1)
 		x = 380
 	words(Rect2(x,735,1850-x,190),str(row.text),36,INK,false,0,4)
 	if news.size() > 1:
@@ -427,7 +427,7 @@ func paint_morning() -> void:
 		var x: float = pic.end.x+40
 		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
 		var who: String = str(it.get("who",""))
-		var line: String = (who+"：" if who != "" else "")+str(it.get("line",""))
+		var line: String = (show_of(who)+"：" if who != "" else "")+str(it.get("line",""))
 		words(Rect2(x,y+70,1780-x,row_h-140),line,32,INK,false,0,3)
 		if str(it.get("try_text","")) != "":
 			words(Rect2(x,y+row_h-70,1780-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
@@ -545,6 +545,10 @@ func primary_button(id: String, label: String, action: Dictionary, why: String =
 func second_button(slot: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
 	button(id,L.SECOND[slot],label,action,false,why,30)
 
+## 主按钮上面那一排并排的次按钮：第 i 个，共 n 个。
+func row_button(i: int, n: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.cell(0,i,n),label,action,false,why,30 if n < 3 else 26)
+
 ## 我的区上沿：整条换底色加一道墨线。
 func mine_edge() -> void:
 	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
@@ -607,10 +611,11 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	elif focus_id == id and not active:
 		fill = GREEN
 	slab(rect,fill,-3)
+	var narrow: bool = rect.size.x < 320   # 并排的次按钮：字折两行，不缩到看不清
 	if why == "":
-		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 else 1)
-	elif rect.size.y >= 80:
-		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,28,PAPER,true,1)
+		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+	elif rect.size.y >= 80 or narrow:
+		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,24 if narrow else 28,PAPER,true,1)
 		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,PAPER,false,1)
 	else:
 		words(rect.grow(-4),label+" · "+why,24,PAPER,false,1)
