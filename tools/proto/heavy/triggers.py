@@ -1,0 +1,58 @@
+"""触发和条件：一件物品的「口」（§12）。
+
+TRIGGERS：名字 → (听哪一类事, 是不是说我)。
+CONDITIONS：名字 → 现在满不满足。
+"""
+
+TRIGGERS = {
+    "start": ("start", lambda u, e: True),
+    "tick2": ("tick2", lambda u, e: True),
+    "in_fall": ("fall", lambda u, e: e.unit is u.nb_in and e.unit is not None),
+    "out_fall": ("fall", lambda u, e: e.unit is u.nb_out and e.unit is not None),
+    "side_fall": ("fall", lambda u, e: e.unit is not None and (e.unit is u.nb_in or e.unit is u.nb_out)),
+    "front_fall": ("fall", lambda u, e: e.unit is u.front and e.unit is not None),
+    "wet": ("wet", lambda u, e: e.unit is u),
+    "spill": ("spill", lambda u, e: e.unit is u),
+    "spill_own": ("spill", lambda u, e: e.side == u.side),
+    "waste_own": ("waste", lambda u, e: e.side == u.side),
+    "roll_own": ("roll", lambda u, e: e.side == u.side),
+    "roll_opp": ("roll", lambda u, e: e.side != u.side),
+    "cross_in": ("cross", lambda u, e: e.side == u.side),
+    "cross_out": ("cross", lambda u, e: e.side != u.side),
+    "sink_own": ("sink", lambda u, e: e.side == u.side),
+    "sink_opp": ("sink", lambda u, e: e.side != u.side),
+    "sink_any": ("sink", lambda u, e: True),
+    "hit_own": ("hit", lambda u, e: e.side == u.side),
+    "turn_own": ("turn", lambda u, e: e.side == u.side),
+    "low": ("tilt", lambda u, e: e.n == (1 if u.side == 0 else -1)),
+    "high": ("tilt", lambda u, e: e.n == (-1 if u.side == 0 else 1)),
+    "flat": ("tilt", lambda u, e: e.n == 0),
+    "call_me": ("call", lambda u, e: e.side == u.side),
+    "call_opp": ("call", lambda u, e: e.side != u.side),
+    "gooed": ("goo", lambda u, e: e.unit is u),
+    "unlid": ("unlid", lambda u, e: e.unit is u),
+    "unlid_out": ("unlid", lambda u, e: e.unit is u.nb_out and e.unit is not None),
+    "unlid_side": ("unlid", lambda u, e: e.unit is not None and (e.unit is u.nb_in or e.unit is u.nb_out)),
+    "pop_own": ("pop", lambda u, e: e.side == u.side),
+    "pop_opp": ("pop", lambda u, e: e.side != u.side),
+    "rise": ("rise", lambda u, e: True),
+    "block": ("block", lambda u, e: e.unit is u),
+}
+
+CONDITIONS = {
+    "low": lambda b, u, e: b.posture_of(u.side) > 0,
+    "high": lambda b, u, e: b.posture_of(u.side) < 0,
+    "flat": lambda b, u, e: b.posture == 0,
+    "not_low": lambda b, u, e: b.posture_of(u.side) <= 0,
+    "out_empty": lambda b, u, e: u.out_empty,
+    "belly_empty": lambda b, u, e: not u.inner and not u.stash,
+    "has_stash": lambda b, u, e: u.stash > 0,
+    "dumped": lambda b, u, e: u.counts.get("dumped", 0) > 0,
+    "water_half": lambda b, u, e: b.rise * 2 >= b.rules.rise_n,
+    "before_rise": lambda b, u, e: b.rise == 0,
+    "ev_opp": lambda b, u, e: bool(e) and e.pile is not None and e.pile[0] != u.side,
+    "ev_own": lambda b, u, e: bool(e) and e.pile is not None and e.pile[0] == u.side,
+    "ev_round": lambda b, u, e: bool(e) and e.pile is not None and e.pile[2] == 1,
+    "seg_tip": lambda b, u, e: u.segs[-1] == 2,
+    "opp_heavier": lambda b, u, e: b.posture_of(u.side) < 0,
+}

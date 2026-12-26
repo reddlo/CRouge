@@ -1,0 +1,473 @@
+"""一场压板。run_battle 是唯一入口：读两边阵容，逐拍算到分出胜负。没有随机数，没有小数。
+
+板上的事在 plank.py，水和口在 water.py，这里管次序、连锁、数数和收场。
+一拍里的顺序（§2）：
+  1 状态到点  2 水面  3 漏气  4 圆块滚  5 接雨  6 接满的响  7 看歪没歪  8 数数  9 收场
+"""
+from collections import deque
+
+from .actions import ACTIONS, Ev
+from .board import Board
+from .log import EventLog, NoLog, pile_ref
+from .plank import PlankOps
+from .rules import GS, POSTURE_NAMES, RULES
+from .triggers import CONDITIONS, TRIGGERS
+from .units import build_side, link_fronts
+from .water import WaterOps
+
+LONG = 1_000_000                               # 比任何一场都长的拍数
+LEAD_FROM, LEAD_TO = 80, 120                   # 统计用：第 8 到 12 秒谁领先。不影响胜负
+
+
+class Result:
+    """一场的结果。winner：0 我，1 对面，-1 平。"""
+    __slots__ = ("winner", "reason", "ticks", "events", "breaks", "calls", "lead", "diffs",
+                 "pressure", "rings", "board")
+
+    def __init__(self, battle):
+        self.winner, self.reason, self.ticks = battle.winner, battle.reason, battle.t
+        self.events = battle.log.events
+        self.breaks = battle.breaks            # 每次数断时，已经数到第几声
+        self.calls = battle.calls_log          # (拍, 边, 第几声)
+        self.lead = battle.lead                # 第 80 到 120 拍的压力差之和，正数是我领先
+        self.diffs = battle.diffs              # 每拍末的压力差（只在 trace 时记）
+        self.pressure = battle.board.pressures()
+        self.rings = [[(u.c.id, u.rings) for u in side] for side in battle.units]
+        self.board = battle.board
+
+
+class Battle(PlankOps, WaterOps):
+    def __init__(self, me, foe, line, catalog, rules=RULES, nails=0, log=False, trace=False,
+                 call_ticks=None):
+        self.rules, self.catalog = rules, catalog
+        self.line = line                       # 离水值
+        self.log = EventLog() if log else NoLog()
+        self.units = [build_side(0, me, catalog, rules), build_side(1, foe, catalog, rules)]
+        link_fronts(*self.units)
+        self.board = Board([list(me.get("arms", rules.arms)), list(foe.get("arms", rules.arms))])
+        self.setups = (me, foe)
+        self.need = [me.get("calls_need", rules.calls_need), foe.get("calls_need", rules.calls_need)]
+        self.call_ticks = call_ticks or rules.call_ticks
+        self.t = 0
+        self.next_due = LONG                   # 最早到点的状态是哪一拍
+        self.rained = 0                        # 雨已经算到第几拍
+        self.chain_id = self.chain = self.layer = 0
+        self.cause = -1
+        self.out = []                          # 这一下里发生的事，等着别人响应
+        self.first = 0                         # 这一拍谁先手
+        self.posture = 0                       # 1 我低，-1 我高，0 平
+        self.tilt_run = 0
+        self.shift, self.rise = 0, 0
+        self.water_line = line
+        self.touching, self.streak, self.called = -1, 0, 0
+        self.nails, self.popped = nails, 0
+        self.breaks, self.calls_log, self.lead = [], [], 0
+        self.diffs = [] if trace else None
+        self.winner, self.reason = None, ""
+        self.last_press = (0, 0)
+        # 排队次序：最里一格小的先；同一格先手方先（§2.2）
+        both = self.units[0] + self.units[1]
+        self.order = [sorted(both, key=lambda u: (u.cell, u.side != f)) for f in (0, 1)]
+        self.rainy = [u for u in both if u.c.cap > 0]
+        self.listen = [self._listeners(f) for f in (0, 1)]
+
+    def _listeners(self, first):
+        table = {}
+        for u in self.order[first]:
+            for ab in u.c.abils:
+                if ab.on == "full":
+                    continue
+                kind, test = TRIGGERS[ab.on]
+                table.setdefault(kind, []).append((u, ab, test))
+        return table
+
+    # ================= 主循环 =================
+
+    def run(self):
+        self.opening()
+        while self.winner is None:
+            self.t += 1
+            self.step_expire()
+            self.step_water_surface()
+            if self.t % self.rules.ticks_per_sec == 0:
+                self.step_gas_leak()
+            self.step_roll()
+            full = self.step_rain()
+            self.step_ring(full)
+            self.step_posture()
+            self.step_count()
+            self.step_close()
+        return Result(self)
+
+    def opening(self):
+        """第 0 拍：没花的钱压板，然后做「开场」的动作。"""
+        if self.log.on:
+            for u in self.order[0]:
+                self.log.add(0, "开场", u.ref, o=u.c.id, n=u.c.tier, cells=u.c.cells)
+                self.note_water(u)
+        for side in (0, 1):
+            coins = min(self.setups[side].get("money", 0), self.rules.money_max)
+            if coins > 0:
+                self.board.add(side, 0, 0, coins * self.rules.money_w)
+                self._log_board("落", "钱", pile_ref(side, 0, "方"), coins * self.rules.money_w)
+        self.system_chain([Ev("start", -1)])
+        self.step_posture()
+
+    def step_expire(self):
+        """§9：状态到点。先揭盖，再掉糊，再合上敞口；按排队次序一件一件来。"""
+        t = self.t
+        self.first = self._who_first()
+        if t <= self.next_due:                 # 最早的一个都没到点，省得每拍都扫
+            return
+        for u in self.order[self.first]:
+            if u.lid_until and t > u.lid_until:
+                self.unmouth(u, "盖", "到点")
+            if u.goo_until and t > u.goo_until:
+                self.unmouth(u, "糊", "到点")
+            if u.open_until and t > u.open_until:
+                self.unmouth(u, "敞", "到点")
+        for side in (0, 1):
+            for seg in range(3):
+                for table, up in ((self.board.plus, 1), (self.board.minus, 0)):
+                    if table[side][seg][0] and t > table[side][seg][1]:
+                        self.board.set_lever(up, side, seg, 0, 0)
+                        self._log_board("臂", "板", f"{side}/{seg + 1}", 0, up=up, until=0)
+        self.flush()
+        self.next_due = self._next_due()
+
+    def _next_due(self):
+        """还挂着的状态和临时的臂里，最早到点的是哪一拍。"""
+        ends = [e for u in self.order[0] for e in (u.lid_until, u.goo_until, u.open_until) if e]
+        ends += [cell[1] for table in (self.board.plus, self.board.minus) for row in table for cell in row if cell[0]]
+        return min(ends, default=LONG)
+
+    def step_water_surface(self):
+        """§14：水面一截一截涨。退潮时水面会落回去。一拍最多动一截。"""
+        r, wt = self.rules, self.t + self.shift
+        want = 0 if wt < r.rise_start else min(r.rise_n, (wt - r.rise_start) // r.rise_step + 1)
+        if want == self.rise:
+            return
+        up = want > self.rise
+        self.rise += 1 if up else -1
+        self.water_line = max(1, self.line * (r.rise_n - self.rise) // r.rise_n)
+        i = self.log.add(self.t, "涨", "水面", n=self.rise, line=self.water_line)
+        if up:
+            self.system_chain([Ev("rise", -1, self.rise, id=i)])
+
+    def step_gas_leak(self):
+        """§10：每满一秒，每堆气漏掉 5%，向下取整，至少漏 1。顺带发「每两秒」的钟点。"""
+        w = self.board.w
+        for side in (self.first, 1 - self.first):
+            for seg in range(3):
+                have = w[side][seg][GS]
+                if have:
+                    n = max(1, have * self.rules.gas_leak_pct // 100)
+                    self.board.remove(side, seg, GS, n)
+                    self._log_board("减", "板", pile_ref(side, seg, "气"), n, how="漏")
+        if self.t % 20 == 0 and "tick2" in self.listen[0]:
+            self.system_chain([Ev("tick2", -1)])
+
+    def step_roll(self):
+        """§8：板子朝同一边歪满 2 秒，圆块滚一段，然后重新计时。"""
+        if self.posture and self.tilt_run >= self.rules.roll_ticks:
+            self.tilt_run = 0
+            low = 0 if self.posture > 0 else 1
+            self.begin_system()
+            self.roll((low, 1 - low), None)
+            self.flush()
+
+    def step_rain(self):
+        """§6：每件接一拍的雨。雨从正中往外下，每往外一格晚一拍。返回这一拍该响的物品，次序在这里就定死。"""
+        cap_rate = self.rules.rate_cap
+        t, due = self.t, False
+        self.rained = t
+        for u in self.rainy:
+            cap = u.c.cap
+            if u.water < cap and not u.done and t > u.starts:
+                u.water += u.c.cells * u.rate(cap_rate)
+                if u.water > cap:
+                    u.water = cap
+            if u.water >= cap and u.c.mode == "ring":
+                due = True
+        if not due:
+            return ()
+        ready = []
+        for u in self.order[self.first]:
+            if u.c.mode != "ring" or u.water < u.c.cap or u.done or u.lid_until:
+                continue
+            gap = (u.c.base_ticks * 100 + self.rules.rate_cap - 1) // self.rules.rate_cap
+            if t - u.last_ring >= gap:
+                ready.append(u)
+            elif not u.warned:
+                u.warned = True
+                self.log.add(t, "到头", u.ref, why="太快")
+        return ready
+
+    def step_ring(self, full):
+        for u in full:
+            if u.lid_until or u.water < u.c.cap or u.done:     # 轮到它之前被盖住、被抽水了
+                continue
+            self.ring(u)
+
+    def step_posture(self):
+        """§7：看板子歪没歪。只在这一步更新姿态，一拍一次。"""
+        diff = self.board.diff()
+        if self.diffs is not None:
+            self.diffs.append(diff)
+        if self.nails:
+            self._check_nails(diff)
+            return
+        lean = max(1, min(self.line // self.rules.tilt_div, self.water_line))
+        now = 1 if diff >= lean else (-1 if diff <= -lean else 0)
+        if now == self.posture:
+            self.tilt_run = self.tilt_run + 1 if now else 0
+            return
+        self.posture = now
+        self.tilt_run = 1 if now else 0
+        i = self.log.add(self.t, "姿态", "板", n=now, me=POSTURE_NAMES[now], diff=diff)
+        self.system_chain([Ev("tilt", -1, now, id=i)])
+
+    def _check_nails(self, diff):
+        """§15：第八晚的钉子。每一拍最多崩一根，崩了不会钉回去。"""
+        step = self.line * (self.popped + 1)
+        if diff * self.rules.nail_div >= step:
+            self.popped += 1
+            self.nails -= 1
+            self.log.add(self.t, "崩", "板", n=self.nails, diff=diff)
+
+    def step_count(self):
+        """§13：看谁沾水，数一声。"""
+        diff = self.board.diff()
+        if LEAD_FROM <= self.t <= LEAD_TO:
+            self.lead += diff
+        if self.nails:
+            side = -1
+        elif diff >= self.water_line:
+            side = 0
+        elif -diff >= self.water_line:
+            side = 1
+        else:
+            side = -1
+        if side != self.touching:
+            if self.touching >= 0:
+                self.log.add(self.t, "离", "板", o=str(self.touching), n=self.called, diff=diff)
+                if self.called:
+                    self.breaks.append(self.called)
+            if side >= 0:
+                self.log.add(self.t, "沾", "板", o=str(side), diff=diff, line=self.water_line)
+            self.touching, self.streak, self.called = side, 0, 0
+        if side < 0 or self.t <= self.rules.count_from:
+            return
+        self.streak += 1
+        if self.streak // self.call_ticks > self.called:
+            self.called += 1                    # 一拍最多喊一声
+            self.calls_log.append((self.t, side, self.called))
+            i = self.log.add(self.t, "声", "垫子", o=str(side), n=self.called)
+            if self.called >= self.need[side]:
+                self.finish(side, "数满")
+                return
+            self.system_chain([Ev("call", side, self.called, id=i)])
+
+    def step_close(self):
+        """§16：封口钉子的期限，以及雨停。"""
+        if self.log.on:
+            press = self.board.pressures()
+            if press != self.last_press:
+                self.last_press = press
+                self.log.add(self.t, "压", "板", me=press[0], foe=press[1], line=self.water_line)
+        if self.winner is not None:
+            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason)
+            return
+        if self.nails and self.t >= self.rules.nail_deadline:
+            self.finish(1, "钉子没崩完")
+        elif self.t >= self.rules.end_tick:
+            diff = self.board.diff()
+            self.finish(0 if diff > 0 else (1 if diff < 0 else -1), "雨停")
+        if self.winner is not None:
+            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason)
+
+    def finish(self, winner, reason):
+        self.winner, self.reason = winner, reason
+
+    def _who_first(self):
+        """§2.2：这一拍的先手。压力小的一边先；一样大就我先。"""
+        return 1 if self.board.diff() > 0 else 0
+
+    def posture_of(self, side):
+        return self.posture if side == 0 else -self.posture
+
+    # ================= 连锁 =================
+
+    def ring(self, u):
+        """接满响一次。这是一条新连锁的第一层。"""
+        u.water = 0
+        u.last_ring = self.t
+        u.rings += 1
+        u.warned = False
+        u.fresh = True
+        self.chain_id += 1
+        self.chain, self.layer = self.chain_id, 1
+        self.cause = self.log.add(self.t, "响", u.ref, o=u.c.id, n=u.rings, ch=self.chain, lv=1)
+        self.note_water(u)
+        self.out = []
+        did = self.do_full_of(u, u.c, 100)
+        if u.inner:
+            self.do_full_of(u, u.inner, self.inner_power(u))
+        if not did:
+            self.miss(u, "没成")
+        self._retire(u)
+        self.expand({u}, 1)
+
+    def inner_power(self, u):
+        """肚里那件出多少力（§17）：它把宿主这一轮的时间都攒着，再打个对折；带「容」的不打折。"""
+        base = 100 if "容" in u.tags else self.rules.nested_pct
+        return min(self.rules.nested_max, base * u.c.secs // u.inner.secs)
+
+    def _retire(self, u):
+        """接满时能做的事全用完了，就不再接雨，水从它旁边流过去。"""
+        fulls = [ab for ab in u.c.abils if ab.on == "full"]
+        if fulls and not u.inner and all(ab.max_uses and u.used.get(id(ab), 0) >= ab.max_uses for ab in fulls):
+            u.done = True
+            self.log.add(self.t, "到头", u.ref, why="用完了", ch=self.chain, lv=self.layer)
+
+    def do_full_of(self, u, compiled, pct, copied=False):
+        """由 u 来做 compiled 接满时的那些事。照做的时候跳过「照做」本身。"""
+        did = False
+        for ab in compiled.abils:
+            if ab.on != "full":
+                continue
+            if copied and any(a["a"] == "copy" for a in ab.acts):
+                self.miss(u, "照做不了")
+                continue
+            did |= self.do_ability(u, ab, None, pct)
+        return did
+
+    def do_ability(self, u, ab, ev, pct=100):
+        """条件、次数、轮次都过了就做。做了返回 True。"""
+        if not self._can_do(u, ab, ev) or not self._my_turn(u, ab):
+            return False
+        self._perform(u, ab, ev, pct)
+        return True
+
+    def _can_do(self, u, ab, ev):
+        if ab.max_uses and u.used.get(id(ab), 0) >= ab.max_uses:
+            return False
+        return all(CONDITIONS[name](self, u, ev) for name in ab.cond)
+
+    @staticmethod
+    def _my_turn(u, ab):
+        """「每三次一回」：条件过了才计一次数，数到了才做。"""
+        if not ab.mod:
+            return True
+        count = u.counts.get(id(ab), 0) + 1
+        u.counts[id(ab)] = count
+        return count % ab.mod[0] == ab.mod[1]
+
+    def _perform(self, u, ab, ev, pct):
+        u.used[id(ab)] = u.used.get(id(ab), 0) + 1
+        for act in ab.acts:
+            ACTIONS[act["a"]](self, u, act, ev, pct)
+
+    def begin_system(self):
+        """板子自己动的事（滚、姿态、数数、涨水、状态到点）也开一条新连锁，算第一层。"""
+        self.chain_id += 1
+        self.chain, self.layer, self.cause = self.chain_id, 1, -1
+        self.out = []
+
+    def system_chain(self, events):
+        self.begin_system()
+        self.out = events
+        self.expand(set(), 1)
+
+    def flush(self):
+        """把一步里攒下的事放出去让大家响应。"""
+        if self.out:
+            self.expand(set(), 1)
+        self.chain = self.layer = 0
+        self.cause = -1
+
+    def expand(self, done, layer):
+        """§12.1：先发生的先响应。一条连锁三层，一件物品只响应一次。"""
+        queue = deque()
+        self._enqueue(queue, layer + 1)
+        while queue:
+            u, ab, ev, lv = queue.popleft()
+            if not self._can_do(u, ab, ev):
+                continue
+            stop = self._stopped(u, ev, lv, done)
+            if stop:
+                kind = "没成" if stop == "盖着" else "到头"
+                self.log.add(self.t, kind, u.ref, ev.id, ch=self.chain, lv=lv, why=stop)
+                continue
+            if not self._my_turn(u, ab):
+                continue
+            done.add(u)
+            if ev.kind != "start":
+                u.last_react = self.t
+            self.layer = lv
+            u.fresh = True
+            self.cause = self.log.add(self.t, "应", u.ref, ev.id, u.c.id, ch=self.chain, lv=lv, on=ab.on)
+            self._perform(u, ab, ev, 100)
+            self._enqueue(queue, lv + 1)
+        self.chain = self.layer = 0
+        self.cause = -1
+
+    def _stopped(self, u, ev, lv, done):
+        """本来该响应，却被哪条上限拦住了。空串表示没拦。"""
+        if u.lid_until:
+            return "盖着"
+        if lv > self.rules.chain_max:
+            return "三层"
+        if u in done:
+            return "同链"
+        if ev.kind == "start":
+            return ""
+        wait = self.rules.react_cd * (2 if u.goo_until else 1)
+        return "两秒" if self.t - u.last_react < wait else ""
+
+    def _enqueue(self, queue, layer):
+        events, self.out = self.out, []
+        table = self.listen[self.first]
+        for ev in events:
+            for u, ab, test in table.get(ev.kind, ()):
+                if test(u, ev) and (not ab.nth or ab.nth == ev.n):
+                    queue.append((u, ab, ev, layer))
+
+    # ================= 记日志的小工具 =================
+
+    def note(self, k, u, o, n, **x):
+        return self.log.add(self.t, k, u.ref, self.cause, o, n, self.chain, self.layer, **x)
+
+    def miss(self, u, why):
+        self.log.add(self.t, "没成", u.ref, self.cause, ch=self.chain, lv=self.layer, why=why)
+
+    # ================= 数数和水面 =================
+
+    def cut(self, side, ticks, u):
+        """断声：把那一边正在数的往回拨。没在数就扑空。"""
+        if self.touching != side or self.streak <= 0:
+            return self.miss(u, "没在数")
+        self.streak = max(0, self.streak - ticks)
+        self.called = min(self.called, self.streak // self.call_ticks)
+        self.note("断", u, str(side), ticks, left=self.streak)
+        return None
+
+    def rush(self, side, ticks, u):
+        if self.touching != side or self.streak <= 0:
+            return self.miss(u, "没在数")
+        self.streak += ticks
+        self.note("抢", u, str(side), ticks, left=self.streak)
+        return None
+
+    def tide(self, ticks, u):
+        """拨水面的钟（§14）。全场合计有上下限，不然退潮能把一场拖到雨停。"""
+        want = self.shift + ticks
+        self.shift, old = max(-self.rules.ebb_max, min(self.rules.flow_max, want)), self.shift
+        self.note("潮", u, "水面", self.shift - old, shift=self.shift)
+        if self.shift != want:
+            self.log.add(self.t, "到头", u.ref, self.cause, ch=self.chain, lv=self.layer, why="拨到头")
+
+
+def run_battle(me, foe, line, catalog, rules=RULES, **kw):
+    return Battle(me, foe, line, catalog, rules, **kw).run()
+

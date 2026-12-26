@@ -1,0 +1,5 @@
+[
+{"id":"blank1","name":"白板小","cells":1,"secs":5,"tags":"方","fam":"","main":"白板","text":"接满：落方","abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":100}]}]},
+{"id":"blank2","name":"白板中","cells":2,"secs":6,"tags":"方","fam":"","main":"白板","text":"接满：落方","abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":100}]}]},
+{"id":"blank3","name":"白板大","cells":3,"secs":8,"tags":"方","fam":"","main":"白板","text":"接满：落方","abil":[{"on":"full","do":[{"a":"fall","shape":"方","share":100}]}]}
+]

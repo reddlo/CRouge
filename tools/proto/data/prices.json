@@ -1,0 +1,16 @@
+{
+  "_说明": "预算公式的常数。price 是单价乘 100：每 1 分量（或每秒、每杯）要花多少分量的预算。",
+  "tier": [100, 150, 225, 340],
+  "size": [100, 195, 275],
+  "battle_secs": 60,
+  "tax": 100,
+  "weight": {
+    "fall_sq": 100, "fall_rd": 75, "fall_sf": 90, "gas": 90,
+    "grow": 100, "knock": 100, "push": 45, "push_out": 80, "turn": 55, "nail": 40, "crack": 55,
+    "gather": 45, "swap": 80, "swallow": 45, "steal": 170, "stash": 125, "again": 70,
+    "boost_next": 150, "boost_all": 300, "arm_up": 18, "arm_down": 18
+  },
+  "neutral": {
+    "pour": 400, "drain": 500, "goo": 300, "lid": 700, "open": 400
+  }
+}

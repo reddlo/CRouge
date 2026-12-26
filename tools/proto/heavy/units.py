@@ -1,0 +1,119 @@
+"""上了架子的物品，以及一边阵容怎么读进来。"""
+from .rules import RULES
+
+NEVER = -1_000_000          # 「很久以前」，用来表示不受间隔限制
+
+
+class Unit:
+    """一件挂在架上的物品。编号用最里一格，整场不变。"""
+    __slots__ = (
+        "side", "c", "cell", "last_cell", "segs", "ref", "tags",
+        "water", "speed", "goo_until", "lid_until", "open_until", "goo_w", "goo_src",
+        "flat_next", "flat_all", "pct", "scale_w", "stash", "last_fall", "last_ring",
+        "last_react", "rings", "used", "counts", "done", "nailed", "split", "inner", "ctx",
+        "fresh", "nb_in", "nb_out", "front", "out_empty", "warned", "starts")
+
+    def __init__(self, side, compiled, placed, side_ctx, rules):
+        self.side, self.c = side, compiled
+        self.cell = placed["cell"]
+        self.last_cell = self.cell + compiled.cells - 1
+        self.segs = opening_segs(self.cell, compiled.cells, rules.cells_per_seg)
+        self.ref = f"{side}:{self.cell}"
+        self.starts = (self.cell - 1) * rules.rain_stagger    # 到这一拍为止还没淋到雨
+        self.tags = set(compiled.tags) | set(placed.get("tags", ""))
+        start = placed.get("start_water", 0)
+        self.water = compiled.cap if start == "full" else min(compiled.cap, start)
+        self.speed = placed.get("speed", 0)
+        self.goo_until = self.lid_until = self.open_until = 0
+        self.goo_w, self.goo_src = 0, ""
+        self.flat_next = 0
+        self.fresh = True                  # 这一下还没吃过加值
+        self.flat_all = placed.get("flat", 0)
+        self.pct = placed.get("pct", 0)
+        # 肚子和板材两层倍率各自封顶，开场就算好（§4）
+        belly = min(placed.get("belly", 100), rules.belly_cap)
+        plank = min(placed.get("plank", 100), rules.plank_cap)
+        self.scale_w = (belly, plank)
+        self.stash = 0
+        self.last_fall = None              # (形状, 分量)，给「再落一遍」用
+        self.last_ring = NEVER if start == "full" else 0
+        self.last_react = NEVER
+        self.rings = 0
+        self.used, self.counts = {}, {}
+        self.done = False
+        self.nailed = bool(placed.get("nailed"))
+        self.split = bool(placed.get("split"))
+        self.inner = None                  # 套在肚里的那件（Compiled）
+        self.ctx = {**side_ctx, **placed.get("ctx", {})}
+        self.nb_in = self.nb_out = self.front = None
+        self.out_empty = False
+        self.warned = False
+
+    def rate(self, cap):
+        """现在每格每拍接几滴。糊住减半、敞开加倍可以同时算，盖住是零（§9）。"""
+        if self.lid_until:
+            return 0
+        r = 100 + self.speed
+        if self.open_until:
+            r *= 2
+        if self.goo_until:
+            r //= 2
+        return r if r < cap else cap
+
+
+def opening_segs(cell, cells, per_seg):
+    """开口落在哪一段。一格、三格看正中那一格；二格的口在两格之间，跨段就两段都算（§3）。"""
+    if cells == 2:
+        a, b = (cell - 1) // per_seg, cell // per_seg
+        return (a,) if a == b else (a, b)
+    return ((cell - 1 + cells // 2) // per_seg,)
+
+
+def check_side(name, data, catalog):
+    """上架前的检查：越界、重叠、不认识的物品，当场报错。"""
+    cells, seen = data["cells"], {}
+    if not 1 <= cells <= 9:
+        raise ValueError(f"{name}：格数必须在 1 到 9 之间，现在是 {cells}")
+    for placed in data["items"]:
+        comp = catalog.get(placed["id"], placed.get("tier", 0))
+        first, last = placed["cell"], placed["cell"] + comp.cells - 1
+        if first < 1 or last > cells:
+            raise ValueError(f"{name}：{comp.name} 占 {first}–{last} 格，超出了 {cells} 格的架子")
+        for cell in range(first, last + 1):
+            if cell in seen:
+                raise ValueError(f"{name}：第 {cell} 格同时放了 {seen[cell]} 和 {comp.name}")
+            seen[cell] = comp.name
+
+
+def build_side(side, data, catalog, rules=RULES):
+    """读一边的阵容，按从里到外排好，并认好邻居。"""
+    check_side("我" if side == 0 else "对面", data, catalog)
+    ctx = {"money": data.get("money", 0), **data.get("ctx", {})}
+    units = []
+    for placed in sorted(data["items"], key=lambda p: p["cell"]):
+        unit = Unit(side, catalog.get(placed["id"], placed.get("tier", 0)), placed, ctx, rules)
+        if placed.get("inner"):
+            inner = catalog.get(placed["inner"]["id"], placed["inner"].get("tier", 0))
+            if inner.cells >= unit.c.cells:
+                raise ValueError(f"{inner.name} 不比 {unit.c.name} 小，套不进去")
+            unit.inner = inner
+        units.append(unit)
+    for a, b in zip(units, units[1:]):
+        if a.last_cell + 1 == b.cell:
+            a.nb_out, b.nb_in = b, a
+    taken = {c for u in units for c in range(u.cell, u.last_cell + 1)}
+    for u in units:
+        u.out_empty = u.last_cell + 1 <= data["cells"] and u.last_cell + 1 not in taken
+    return units
+
+
+def link_fronts(mine, theirs):
+    """正对面：先看开口（二格取靠里那一格）正对的那格，空着再看二格的另一格（§3）。"""
+    def at(units, cell):
+        return next((u for u in units if u.cell <= cell <= u.last_cell), None)
+    for units, others in ((mine, theirs), (theirs, mine)):
+        for u in units:
+            if u.c.cells == 2:
+                u.front = at(others, u.cell) or at(others, u.cell + 1)
+            else:
+                u.front = at(others, u.cell + u.c.cells // 2)
