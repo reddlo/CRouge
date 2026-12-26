@@ -26,7 +26,7 @@ func test_swap_mouth_rescales(t) -> void:
 func test_swap_mouth_clamped(t) -> void:
 	var r := S.swap_part(H.hand(1, "gundan"), "mouth", {"part": "k19"})
 	var ab: Dictionary = A.item(r["item"])["def"]["abil"][0]
-	t.eq(ab["do"][0]["share"], 240, "一次给多少封顶 240%")
+	t.eq(ab["do"][0]["share"], 450, "每场一次的口封顶 450%")
 
 
 func test_swap_bottom_normalized(t) -> void:
@@ -34,7 +34,7 @@ func test_swap_bottom_normalized(t) -> void:
 	t.passed(r, "泥丸子换钉底")
 	var acts: Array = A.item(r["item"])["def"]["abil"][0]["do"]
 	t.eq(acts[0]["a"], "nail", "动作换了")
-	t.eq(B.share_sum(acts), 71, "新底的总额归一到旧底（72）附近")
+	t.eq(B.share_sum(acts), 81, "新底的总额：旧底 72 × 动块类 115%")
 
 
 func test_swap_from_item(t) -> void:

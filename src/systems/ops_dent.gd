@@ -38,6 +38,9 @@ static func add_dent(hand: Dictionary, ref: Dictionary, replace: String, data: D
 	dents.append(ref.duplicate())
 	var out: Dictionary = hand.duplicate(true)
 	out["dents"] = dents
+	var why: String = preload("res://src/systems/ops_parts.gd").check_item(out, data)
+	if why != "":
+		return {"ok": false, "error": "这道痕留不下：" + why}
 	var ev := {"k": "凹痕", "uid": int(hand.get("uid", 0)), "dent": str(ref["id"])}
 	if gone != "":
 		ev["gone"] = gone

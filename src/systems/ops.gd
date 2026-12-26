@@ -40,7 +40,9 @@ static func merge(a: Dictionary, b: Dictionary, keep: Array = [], data: Dictiona
 			out[s] = b[s].duplicate()
 	if str(out.get("lining", "")) == "":
 		out["lining"] = str(b.get("lining", ""))
-	why = _count_why(out, db)
+	why = _count_why(out, db, opts)
+	if why == "":
+		why = OP.check_item(out, db)
 	if why != "":
 		return OB.fail("合了以后：" + why)
 	_merge_belly(out, b)
@@ -94,13 +96,14 @@ static func _merge_why(a: Dictionary, b: Dictionary, db: Dictionary, opts: Dicti
 	return ""
 
 
-static func _count_why(h: Dictionary, db: Dictionary) -> String:
+static func _count_why(h: Dictionary, db: Dictionary, opts: Dictionary = {}) -> String:
 	var m: bool = h.get("mouth", null) is Dictionary
 	var bt: bool = h.get("bottom", null) is Dictionary
 	var n := int(m) + int(bt) + int(str(h.get("lining", "")) != "")
-	if n > int(D.rule(db, "foreign_max", 2)):
-		return "一件最多装 %d 个外来零件" % int(D.rule(db, "foreign_max", 2))
-	if m and bt:
+	var cap := int(opts.get("foreign_max", D.rule(db, "foreign_max", 2)))
+	if n > cap:
+		return "一件最多装 %d 个外来零件" % cap
+	if m and bt and not bool(opts.get("both_parts", false)):
 		return "口和底都换掉，它就不是它了"
 	return ""
 

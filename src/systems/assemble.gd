@@ -47,14 +47,15 @@ static func side(shelf: Array, planks: Array, ctx: Dictionary, data: Dictionary 
 	return out
 
 
-## 完整的拼装过程，给 side() 和测试用：{"def","bi","side","needs"} 或 {"error"}。
+## 完整的拼装过程，给 side() 和测试用：{"def","bi","side"} 或 {"error"}。def 里带着 _main 记号。
 static func build(hand: Dictionary, ctx: Dictionary, db: Dictionary) -> Dictionary:
 	var base := D.item_def(str(hand.get("id", "")), db)
 	if base.is_empty():
 		return {"error": "物品表里没有 %s" % hand.get("id", "")}
 	var tier := clampi(int(hand.get("tier", 0)), 0, 3)
 	var b := {"def": resolve_star(base, tier), "bi": {"id": hand["id"], "tier": tier,
-		"cell": int(hand.get("cell", 0))}, "side": {}, "needs": []}
+		"cell": int(hand.get("cell", 0))}, "side": {}, "base_secs": int(base.get("secs", 5))}
+	FX.pin_main(b["def"])       # 主效果的下标一开始就记死（审查 break should 4）
 	if bool(hand.get("flaw_off", false)):
 		FL.strip(b["def"], int(base.get("flaw", 0)), db)
 	var err := _parts(b, hand, db)
@@ -90,14 +91,13 @@ static func _parts(b: Dictionary, hand: Dictionary, db: Dictionary) -> String:
 		if slot == "mouth":
 			SW.put_mouth(b["def"], spec, db)
 		else:
-			SW.put_bottom(b["def"], spec)
+			SW.put_bottom(b["def"], spec, db)
 	var lining := str(hand.get("lining", ""))
 	if lining != "":
 		var spec := SW.resolve({"part": lining}, "lining", db)
 		if not spec["ok"]:
 			return spec["error"]
 		FX.apply(b, spec["fx"], {})
-		FX.note_needs(b, db.get("parts", {}).get(lining, {}))
 	return ""
 
 
@@ -114,7 +114,6 @@ static func _quest(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Diction
 	b["bi"]["belly"] = int(b["bi"].get("belly", 100)) + grow * nights
 	var env := {"partner": D.item_def(str(ctx.get("past_item", "")), db)}
 	FX.apply(b, q.get("fx", {}), env)
-	FX.note_needs(b, q)
 	b["bi"]["ctx"] = {"nights": nights}
 
 
@@ -140,7 +139,6 @@ static func _dents(b: Dictionary, hand: Dictionary, ctx: Dictionary, db: Diction
 		var fx: Dictionary = NB.pick_fx(dent, env)
 		if not fx.is_empty():
 			FX.apply(b, fx, env)
-			FX.note_needs(b, dent)
 			done[str(ref.get("id", ""))] = true
 
 
@@ -153,10 +151,12 @@ static func _finish(b: Dictionary, hand: Dictionary, base: Dictionary, tier: int
 	if inner is Dictionary:
 		bi["inner"] = {"id": inner["id"], "tier": int(inner.get("tier", 0))}
 	var plain := resolve_star(base, tier)
-	if JSON.stringify(plain) != JSON.stringify(b["def"]):
-		bi["def"] = ints(b["def"])
-	if not b["needs"].is_empty():
-		bi["needs"] = b["needs"].duplicate()
+	var out: Dictionary = b["def"].duplicate(true)
+	out.erase("_main")
+	out.erase("_mk")
+	if JSON.stringify(plain) != JSON.stringify(out):
+		out["main_abil"] = int(b["def"]["_main"])
+		bi["def"] = ints(out)
 
 
 ## JSON 读进来的数都是小数；拼出去的定义一律换回整数（规则层全整数）。

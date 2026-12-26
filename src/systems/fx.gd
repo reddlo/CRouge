@@ -1,28 +1,45 @@
 ## 衬、托付、凹痕、毛病共用的「改一件物品」的写法。
 ## 一份 fx 只能动下面这些键，次序固定（见 03 文档第 2.3 节）。
-## build = {"def": 物品定义, "bi": 战斗里的开关, "side": 一边的开关, "needs": 要引擎加的零件}
+## build = {"def": 物品定义, "bi": 战斗里的开关, "side": 一边的开关}
 extends RefCounted
 
 const KEYS := ["tags", "set", "rain", "secs_pct", "seg", "shape", "share_pct", "convert", "first_act",
 	"add_act", "add_abil", "strip_cond", "eng", "side", "steal", "$neighbor_shapes"]
 
 
-## 一条数据（衬、托付、凹痕）要引擎新加的零件，记进 build.needs。
-static func note_needs(build: Dictionary, row: Dictionary) -> void:
-	for n in row.get("needs", []):
-		if not build["needs"].has(n):
-			build["needs"].append(n)
 const NUM_SWITCHES := ["belly", "speed", "pct", "flat", "plank"]
 const BOOL_SWITCHES := ["nailed", "split"]
 
 
-## 物品的「主效果」：第一条接满就响的；没有就第一条。换件、托付、凹痕都动它。
+## 物品的「主效果」。拼装一开始由 pin_main 记死在 def["_main"]，之后换口、加效果都不会漂。
+## 没记的时候：物品写了 main_abil 就用它；否则第一条接满就响、而且不只是「倒」的；再没有就第一条。
 static func main_index(def: Dictionary) -> int:
+	if def.has("_main"):
+		return int(def["_main"])
+	return find_main(def)
+
+
+static func find_main(def: Dictionary) -> int:
 	var abil: Array = def.get("abil", [])
+	if def.has("main_abil"):
+		return clampi(int(def["main_abil"]), 0, maxi(0, abil.size() - 1))
+	var first_full := -1
 	for i in range(abil.size()):
-		if abil[i].get("on", "") == "full":
+		if abil[i].get("on", "") != "full":
+			continue
+		if first_full < 0:
+			first_full = i
+		var only_dump := true
+		for a in abil[i].get("do", []):
+			if str(a.get("a", "")) != "dump":
+				only_dump = false
+		if not only_dump:
 			return i
-	return 0
+	return maxi(first_full, 0)
+
+
+static func pin_main(def: Dictionary) -> void:
+	def["_main"] = find_main(def)
 
 
 static func main_do(def: Dictionary) -> Array:
@@ -141,14 +158,20 @@ static func _convert(def: Dictionary, c: Dictionary) -> void:
 
 
 ## 动作单里的 {"a":"$main","pct":60} 展开成主效果那一串，share 打 pct 折。
+## 别的动作的 share 乘「换口时记下的比例」（不超过 100）：口响得越勤，痕和托付加的那一下越小。
+## shape 写 "$out" 的换成外侧邻居主效果的形状。
 static func _expand(acts: Array, def: Dictionary, env: Dictionary) -> Array:
+	var B := preload("res://src/systems/budget.gd")
+	var mk := mini(100, int(def.get("_mk", 100)))
 	var out: Array = []
 	for a in acts:
 		if a.get("a", "") == "$main":
-			var B := preload("res://src/systems/budget.gd")
 			out += B.scale(main_do(def), int(a.get("pct", 100)), 100)
-		else:
-			out.append(a.duplicate(true))
+			continue
+		var b: Dictionary = a.duplicate(true)
+		if str(b.get("shape", "")) == "$out":
+			b["shape"] = env.get("outer_shape", "") if str(env.get("outer_shape", "")) != "" else "方"
+		out += B.scale([b], mk, 100) if mk < 100 else [b]
 	return out
 
 
@@ -189,4 +212,5 @@ static func _steal(def: Dictionary, s: Dictionary, env: Dictionary) -> void:
 		return
 	var B := preload("res://src/systems/budget.gd")
 	var take: Array = src if bool(s.get("all", false)) else [src[0]]
-	set_main_do(def, main_do(def) + B.scale(take, int(s.get("pct", 15)), 100))
+	var pct := int(s.get("pct", 15)) * mini(100, int(def.get("_mk", 100))) / 100
+	set_main_do(def, main_do(def) + B.scale(take, maxi(1, pct), 100))
