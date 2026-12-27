@@ -175,3 +175,35 @@ func r_marks_losses() -> void:
 	ok(m2.any(func(x): return str(x).contains("2 根钉子")), "绕开走写钉子多 2 根：%s" % str(m2))
 	var many: Array = RunMarks.of_choice(s, [{"money": 5}, {"gain_item": {}}, {"money": -3}, {"switch": {"who": "all", "key": "nails", "v": 1, "span": "run"}}], {})
 	ok(many.size() == 2 and str(many[0]).contains("花 3 金币") and str(many[1]).contains("钉子"), "放不下时先省好处：%s" % str(many))
+
+
+## 10. 「明天起，对方装水都快一点」真生效：只拨对方那一边。
+func r_foe_call_ticks() -> void:
+	var s := RunFlow.new_run(81, "plain", 0, {"runs": 2})
+	s["switches"].append({"who": "foe", "key": "call_ticks", "v": 9, "span": "run", "day": 1})
+	var fs := RunFoes.foe_side(s, s["tonight"])
+	var ms := RunFoes.my_side(s)
+	ok(int(fs.get("call_ticks", 0)) == 9 and int(ms.get("call_ticks", 0)) == 0 and int(RunFoes.opts(s, true)["call_ticks"]) == 10, "只有对方每桶 9 拍：%s / %s" % [fs.get("call_ticks"), ms.get("call_ticks")])
+
+
+## 12. 选项字里要填的那件没绑上（没有过期的委托）：不出这一项，不留空白的灰按钮。
+func r_optional_bind_hidden() -> void:
+	var sc: Dictionary = RunScenesData.by_id("fengkou_terms_late")
+	var s := _state(sc, 5)
+	RunEvents.start_scene(s, sc)
+	var cs: Array = RunFlow.view(s)["body"]["choices"]
+	ok(not cs.is_empty() and cs.all(func(c): return str(c["text"]).strip_edges() != "" and not str(c["text"]).contains("{")), "没有空白选项：%s" % str(cs.map(func(c): return c["text"])))
+
+
+## 17 和路边战斗的 weight：得到物品写「N 级」；路边战斗页每个选项带 weight。
+func r_words_weight() -> void:
+	var s := RunFlow.new_run(91, "plain", 0, {"runs": 2})
+	s["day"] = 4
+	RunGain.gain(s, {"id": "gundan", "tier": 1})
+	ok(s["notes"].any(func(n): return str(n).begins_with("得到一件 2 级的")), "得到物品写几级：%s" % str(s["notes"]))
+	var o := RunMap._wild(s)
+	o["i"] = 0
+	s["phase"] = "wild"
+	s["now"] = {"kind": "wild", "options": [o], "after": []}
+	var b: Dictionary = RunFlow.view(s)["body"]
+	ok(["简单", "普通", "困难", ""].has(str(b["options"][0].get("weight", "x"))) and b["options"][0].has("weight"), "路边战斗页带 weight：%s" % str(b["options"][0].get("weight", "")))

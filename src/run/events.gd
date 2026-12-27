@@ -7,6 +7,7 @@ const CN_DIGITS := ["零", "一", "二", "三", "四", "五", "六", "七", "八
 
 static func start_scene(state: Dictionary, sc: Dictionary) -> void:
 	state["now"] = {"kind": "scene", "id": sc["id"], "bind": RunScenesData.bind(state, sc), "reply": null, "after": []}
+	keep_names(state, state["now"]["bind"])
 	state["seen"].append(str(sc["id"]))
 	for c in sc.get("clue", []):
 		count_clue(state, str(c))
@@ -211,6 +212,17 @@ static func pick_cands(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: 
 	return {"var": var_name, "cands": cands, "why": why}
 
 
+## 绑上的那几件记下名字：在事件里卖掉以后选项字不变成空白。
+static func keep_names(state: Dictionary, bind: Dictionary) -> void:
+	for k in bind.keys():
+		var u: Variant = bind[k]
+		if str(k).contains(".") or not (u is int or u is float) or int(u) <= 0:
+			continue
+		var nm := RunMarks._n(state, bind, k)
+		if nm != "":
+			bind[str(k) + ".name"] = nm
+
+
 ## 这一项说到的那件（架上、背包里绑定的）已经卖掉、交掉了：压暗（审查四 9）。
 static func gone_why(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
 	var text := JSON.stringify(ch.get("now", [])) + JSON.stringify(ch.get("later", [])) + str(ch.get("text", ""))
@@ -260,6 +272,7 @@ static func after_pick(state: Dictionary, uid: int) -> void:
 	var then: Dictionary = state["now"]["then"]
 	var now: Dictionary = state["now"]["scene_now"]
 	now["bind"][str(then["var"])] = uid
+	keep_names(state, now["bind"])
 	state["phase"] = "event"
 	state["now"] = now
 	var sc := scene_of(state)
@@ -364,7 +377,9 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		if bool(bind.get(str(key) + ".choose", false)) and int(bind.get(key, 0)) == 0:
 			nm = "一件"
 		elif nm == "":
-			continue  # 绑的东西不在了：留着占位，整句不出
+			nm = str(bind.get(str(key) + ".name", ""))  # 卖掉、交掉了：选项字照写原来的名字（选项另外压暗，审查四 9）
+			if nm == "":
+				continue  # 绑的东西不在了：留着占位，整句不出
 		t = t.replace("{%s}" % key, nm)
 		var h := RunShelf.get_item(state, int(bind[key]))
 		if not h.is_empty() and h.get("inner") is Dictionary:
@@ -463,6 +478,16 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 		for f in w.get("flags_all", []):
 			if not state["flags"].has(f):
 				return false
+	if part == "choices":
+		# 选项字里要填的那件（optional 绑定）没绑上：不出这一项，免得出空白的灰按钮（审查四 12）
+		var bind: Dictionary = state.get("now", {}).get("bind", {})
+		var specs: Dictionary = sc.get("bind", {}) if sc.get("bind") is Dictionary else {}
+		var text := str(x.get("text", ""))
+		for key in specs:
+			if text.contains("{%s}" % key) and not bind.has(str(key) + ".choose"):
+				var u: Variant = bind.get(str(key), 0)
+				if (u is int or u is float) and int(u) == 0:
+					return false
 	return true
 
 

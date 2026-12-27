@@ -273,7 +273,8 @@ static func _wild(s: Dictionary) -> Dictionary:
 	var opts: Array = []
 	for o in s["now"]["options"]:
 		opts.append({"i": o["i"], "name": o["name"], "line": o["line"], "shelf": _foe_cards(o["pay"]["foe"]["items"]),
-			"loot": [loot_card(s, o["pay"]["loot"])], "money": int(o["pay"]["money"])})
+			"loot": [loot_card(s, o["pay"]["loot"])], "money": int(o["pay"]["money"]),
+			"weight": str(o.get("weight", "")) if o.has("weight") else RunFoes.wild_weight(s, {"name": o["name"]}, o["pay"]["foe"])})  # 简单／普通／困难，和路口同一份
 	return {"options": opts}
 
 

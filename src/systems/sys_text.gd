@@ -50,8 +50,22 @@ static func _first_n(def: Dictionary, tier: int) -> String:
 	for ab in c.abils:
 		for a in ab.acts:
 			if int(a.get("n", 0)) > 0:
+				if str(a.get("a", "")) == "goo":
+					return _goo_text(int(a["n"]), tier, cat.rules)
 				return _unit(str(a.get("a", "")), int(a["n"]))
 	return "一些"
+
+
+## 减速写真到手的：一次至多 goo_cap 拍，多出的当场变成一团泥巴（和 b_water._goo_spill 同一个算法，审查四 3）。
+static func _goo_text(n: int, tier: int, rules: Dictionary) -> String:
+	var cap := int(rules.get("goo_cap", 50))
+	if n <= cap:
+		return _unit("goo", n)
+	var tps := int(rules.get("ticks_per_sec", 10))
+	var pct: Array = preload("res://src/rules/catalog.gd").default_catalog().prices.get("tier", [100, 150, 225, 340])
+	var w := int(rules.get("goo_spill", 5)) * (n - cap) * int(pct[clampi(tier, 0, pct.size() - 1)]) / (100 * tps)
+	var head := "%.1f 秒" % (float(cap) / 10.0)
+	return head if w <= 0 else "%s（多出的变成一团 %d 重的泥巴）" % [head, w]
 
 
 static func _unit(kind: String, n: int) -> String:

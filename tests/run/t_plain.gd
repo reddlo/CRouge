@@ -80,7 +80,7 @@ func p_choice_marks() -> void:
 	var s2 := RunFlow.new_run(8, "plain", 0, {})
 	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["（得 2 金币）"], "得钱写（得 2 金币）")
 	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（只借今晚，明早归还）"], "借来的写只借今晚")
-	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8）"], "借钱")
+	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8 金币）"], "借钱")
 	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
 	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")
 	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（%s明天不开门）" % RunWords.who_show("浅浅")], "先得失后影响，至多两句")

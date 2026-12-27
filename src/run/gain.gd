@@ -33,7 +33,7 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 		state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
 		state["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
 	else:
-		state["notes"].append("得了一件%s·%s%s" % [RunData.item(id)["name"], RunCards.TIER_NAMES[tier], "，只借今晚" if bool(h.get("tonight_only", false)) else ""])
+		state["notes"].append("得到一件 %d 级的%s%s" % [tier + 1, RunData.item(id)["name"], "，只借今晚" if bool(h.get("tonight_only", false)) else ""])
 
 
 ## from 是扣着你东西的那位（state.kept_by）：赎回来的就是那一件原样，不另抽。
