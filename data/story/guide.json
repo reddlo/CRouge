@@ -41,8 +41,8 @@
       "day": 1,
       "phase": "shop",
       "point": "shelf.item:gundan",
-      "text": "把门槛拖到木蛋右边",
-      "done": "门槛挂在滚蛋外侧紧挨着的那格"
+      "text": "把禁行牌拖到木蛋右边",
+      "done": "禁行牌挂在滚蛋外侧紧挨着的那格"
     },
     {
       "id": "g05",
@@ -65,7 +65,7 @@
       "day": 1,
       "phase": "result",
       "point": "words",
-      "text": "门槛挡住了滚过来的球",
+      "text": "禁行牌挡住了滚过来的球",
       "done": "点过那一句"
     },
     {

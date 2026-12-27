@@ -1275,7 +1275,7 @@
     "flavor": "一敲，对方就忘了数到几。",
     "belly": {
      "kind": "托付",
-     "name": "半块旧门槛",
+     "name": "禁行牌",
      "text": "下方这一段，我方的圆球滚不出去。",
      "id": "menkan",
      "to": "封口",
@@ -1379,7 +1379,7 @@
    {
     "uid": 4,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "cells": 2,
     "cell": 3,
     "tier": 0,
@@ -1416,7 +1416,7 @@
      "text": "还会：右边的物品加速 20.8 秒，每场一次",
      "on": false
     },
-    "flavor": "悬了一晚上。",
+    "flavor": "悬了一整晚。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -2151,7 +2151,7 @@
     "every": "每 12 秒",
     "cell": 3,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "plank": false
    },
    {
@@ -2541,7 +2541,7 @@
   {
    "id": "menkan",
    "uid": 3,
-   "name": "半块旧门槛",
+   "name": "禁行牌",
    "from": "晒两天",
    "text": "下方这一段，我方的圆球滚不出去。",
    "want": "封口",
