@@ -54,6 +54,18 @@ EVENT_WINDOW = (168, 1366)   # 事件页露出的 y 范围（上面状态栏、�
 SKY_DROP = 0.53   # 天坠下去时天层竖着拉 1/0.53≈1.89 倍（同现在 meta 的 sky_scale_y）
 
 
+FADE_ON = True
+FADE, FADE_FAR = 0.35, 0.55   # 往纸色混多少：背景整层、远景
+
+
+def fade(pic, k):
+    """整层颜色往纸色混 k（透明度不动）。"""
+    paper = Image.new("RGBA", pic.size, (0xFF, 0xFC, 0xF3, 255))
+    mixed = Image.blend(pic.convert("RGBA"), paper, k)
+    mixed.putalpha(pic.getchannel("A"))
+    return mixed
+
+
 class Scene(items.Tier):
     ALLOWED = set(LAYERS)
     REQUIRED = LAYERS
@@ -79,7 +91,41 @@ class Scene(items.Tier):
     def layers_png(self):
         size = (W, H)
         view = (0, 0, W, H)
-        return {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        if FADE_ON:
+            # 背景整层往纸色混，远景子组 id="far" 再淡一档；居民、主角是另画的，保持全黑（统筹 12-27）
+            far = self.far_only(view, size)
+            if far is not None:
+                ground = fade(self.render_without_far(view, size), FADE)
+                base = fade(far, FADE_FAR)
+                base.alpha_composite(ground)
+                out["ground"] = base
+            elif "ground" in out:
+                out["ground"] = fade(out["ground"], FADE)
+            if "sky" in out:
+                out["sky"] = fade(out["sky"], FADE)
+        return out
+
+    def _far(self):
+        ground = self.layers.get("ground")
+        return None if ground is None else next((el for el in ground.iter() if el.get("id") == "far"), None)
+
+    def far_only(self, view, size):
+        far = self._far()
+        if far is None:
+            return None
+        body = items.ET.tostring(far, encoding="unicode")
+        return items.raster(f'<svg xmlns="{items.SVG}" width="{size[0]}" height="{size[1]}" viewBox="0 0 {W} {H}">{body}</svg>')
+
+    def render_without_far(self, view, size):
+        far = self._far()
+        parent = next(el for el in self.layers["ground"].iter() if far in list(el))
+        i = list(parent).index(far)
+        parent.remove(far)
+        try:
+            return self.render({"ground"}, view, size)
+        finally:
+            parent.insert(i, far)
 
 
 def png_layers(name: str) -> dict:

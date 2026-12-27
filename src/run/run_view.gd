@@ -338,7 +338,8 @@ static func _result(s: Dictionary) -> Dictionary:
 	var night := str(now["kind"]) == "night"
 	return {"winner": int(sum["winner"]), "kind": now["kind"], "gain": gain,
 		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now),
-		"last": night and int(s["day"]) >= days, "next_last": night and int(s["day"]) == days - 1}
+		"last": night and int(s["day"]) >= days, "next_last": night and int(s["day"]) == days - 1,
+		"foe_say": (now.get("foe_say", {}) as Dictionary).duplicate() if now.get("foe_say") is Dictionary else {}}
 
 
 static func _end(s: Dictionary) -> Dictionary:

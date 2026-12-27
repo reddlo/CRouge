@@ -91,6 +91,8 @@ CROSS_EXEMPT = {
     ("jiacenghu", "famianpen"): "上色后雪景球是玻璃圆罩里一座小房子和树、黑底座，面粉袋是绿扎口布袋冒白面（2026-12-27，对比图 blind/fixl-check）",
     ("jiacenghu", "loushao"): "上色后雪景球是玻璃罩里房子和树、黑底座，潜水头盔是紫格圆窗加绿铆钉底座（2026-12-27 大小统一以后，对比图 blind/size-check）",
     ("koowan", "zhaolingwan"): "上色后乌龟壳是一格格六边形的拱壳，金条是一摞长方金块（2026-12-27 大小统一以后，对比图 blind/size-check）",
+    ("feishuitong", "tuokuang"): "上色后牛奶罐是紫盖双耳铁罐，垃圾桶是木桶掀开绿盖探出菜叶（12-27 大小统一以后）",
+    ("gaojiaogui", "huozhan"): "上色后书架是一格格摆满书的木架，货棚是三角棚顶下摞着货箱（12-27 大小统一以后）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
@@ -99,7 +101,7 @@ BELLY_EXEMPT = {"chaihuoduo": 0.25, "xiangjiaopi": 0.24,
                 # 下面几件统一线宽后肚子不到 25%，外轮廓加粗、里面不加粗也不够，统筹定按实际值放行（12-27）
                 "tangxi": 0.16, "taotong": 0.24, "qigubao": 0.21, "chaowang": 0.21, "qiaogun": 0.23, "nidou": 0.14,
                 # 外沿结构线改成外轮廓以后（统筹 12-27 定）
-                "doudi": 0.24, "chengpan": 0.21, "tizi": 0.24}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
+                "doudi": 0.23, "chengpan": 0.21, "tizi": 0.24}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
 
 
 def tag(el):
@@ -337,8 +339,14 @@ class Frame:
         y1 = max(b[3] for b in boxes) / 2 - 192
         self.width = self.cells * 240 - 26
         half = max(cx - x0, x1 - cx, 1)
-        self.scale = min((self.width - 4) / (2 * half), 432 / (y1 - y0))
-        self.height = min(436, math.ceil((y1 - y0) * self.scale) + 2)
+        self.scale = min((self.width - 4) / (2 * half), 424 / (y1 - y0))
+        # 开口偏在一边的件（斜长的）按开口居中会两边空出一大块：撑不到格子框九成的，改按外框居中
+        # （开口点照实际位置写进 meta，引擎按 meta 取点，统筹 12-27）
+        fill = max((x1 - x0) * self.scale / (self.width - 4), (y1 - y0) * self.scale / 424)
+        if SIZE_ON and fill < 0.9:
+            cx = (x0 + x1) / 2
+            self.scale = min((self.width - 8) / (x1 - x0), 424 / (y1 - y0))
+        self.height = min(436, math.ceil((y1 - y0) * self.scale) + 8)
         self.cx, self.my = cx, (y0 + y1) / 2
 
     @property

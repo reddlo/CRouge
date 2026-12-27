@@ -137,21 +137,19 @@ func path(i: int, place: Dictionary) -> void:
 	var origin := Vector2(cx+(CARD_W-700*ART_K)*0.5+60*ART_K+shift,412)-Vector2(x0,y+56)*ART_K
 	draw_set_transform(margin+origin,0,Vector2(ART_K,ART_K))
 	_scenery_only = true
-	var landmark: bool = i == 0 and world.landmark(self,Vector2(x0+2,y+16))
-	match str(place.kind):
-		KIND_SHOP:
-			if landmark:
-				standing(place.who,x0+477,y+26,221,mood(place))
-			else:
-				stall(Vector2(x0+45,y-233),place,i)
-		KIND_WILD:
-			if not landmark:
-				weeds(Vector2(x0+66,y-144))
-		_:
-			standing(str(place.who),x0+(467 if landmark else 292),y+tilt*0.5+4,256,mood(place))
+	# 店的牌用店主本人、事件的牌用当事居民的平常态立绘，站在牌顶那块小板上；没有居民的才用场景地标（统筹 12-27）
+	var who: String = str(place.get("who",""))
+	var has_who: bool = who != "" and who != "<null>" and str(place.kind) != KIND_WILD
+	var landmark: bool = not has_who and i == 0 and world.landmark(self,Vector2(x0+2,y+16))
+	if str(place.kind) == KIND_WILD and not landmark:
+		weeds(Vector2(x0+66,y-144))
+	elif not has_who and not landmark and str(place.kind) == KIND_SHOP:
+		stall(Vector2(x0+45,y-233),place,i)
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))
 	beam(Rect2(x0,y,581,49),tilt)
 	_scenery_only = false
+	if has_who:
+		standing(who,x0+292,y+tilt*0.5+4,300,"idle")
 	draw_set_transform(margin)
 	if str(place.kind) == KIND_WILD:
 		for j: int in place.get("loot",[]).size():
