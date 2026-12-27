@@ -2,8 +2,9 @@ extends "res://src/view/screens/workbench.gd"
 var chosen: int
 
 func reset_page() -> void:
+	var kept: int = chosen
 	super.reset_page()
-	chosen = 0
+	chosen = kept if refreshed and kept >= 0 and kept < body.options.size() else 0   # 同一页刷新不改选中（第五轮 1）
 
 func hover(z: Dictionary) -> void:
 	if z.get("id","").begins_with("wild"):
@@ -75,4 +76,4 @@ func loot(cards: Array, rect: Rect2, prefix: String) -> void:
 			words(Rect2(r.position.x,r.end.y-51,pitch,47),c.name,31,INK,true,1)
 		draw_rect(art,INK,false,2)
 		item(c,art.grow(-6))
-		target(prefix+str(i),r,{},"",c)
+		target(prefix+str(i),r,{},"",c)   # 战利品是拿到手的，照「我方」写，不换
