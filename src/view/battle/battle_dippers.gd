@@ -4,6 +4,7 @@ extends RefCounted
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Motion := preload("res://src/view/common/water_motion.gd")
 
 static func draw(c: Control, f: Frame) -> void:
 	for side: int in 2:
@@ -27,7 +28,11 @@ static func draw(c: Control, f: Frame) -> void:
 		var pin := Vector2(0,88)
 		var swing := pos + pin - pin.rotated(rot)
 		_support(c, side, pos, swing, turn*f.power)
-		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1)
+		# 20 号文档第四节：计分水桶和物品同一套水，只有正在装的那一截晃
+		var m: Dictionary = {}
+		if f.game.buckets.size() == 2:
+			m = Motion.sample(f.game.buckets[side], f.sec, amount/maxf(1.0,need), 0.1/maxf(1.0,need))
+		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1,m)
 		if wet and pos.y + 198 >= f.sea and back >= 1.0 and spill >= 1.0:
 			_scoop(c, f, dir, pos, amount/need, stroke)
 		if spill < 1 or back < 1:
@@ -88,18 +93,21 @@ static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: 
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
-static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int) -> void:
+static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int, m: Dictionary = {}) -> void:
 	var mirror := -Frame.sign_side(side)
 	Cut.place(c,p,rot,Vector2(mirror,1))
 	Cut.poly(c,[-129,-4,-97,-11,-53,-6,115,-9,130,1,123,29,114,34,103,169,89,190,
 		-64,192,-94,171,-106,125,-119,27,-136,21])
 	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
 	Cut.poly(c,[-122,20,-102,18,-86,136,-94,138,-106,112],Cut.team(side))
-	if level > 0.0:
-		_fill(c,level/need)
 	var h := 153.0 / need
-	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒。
+	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒、不晃。
 	var locked := mini(floori(level+0.0001),need)
+	if level > 0.0:
+		if m.is_empty():
+			_fill(c,level/need)
+		else:
+			_wave_fill(c,float(m.level),float(locked)/need,m)
 	if locked > 0:
 		_fill(c,float(locked)/need,LOCKED)
 		for i: int in range(1,locked+1):
@@ -133,6 +141,48 @@ static func _buckle(c: Control, y: float) -> void:
 	var mid := (e.x+e.y)*0.5
 	Cut.poly(c,[mid-13,y-9,mid+12,y-10,mid+13,y+10,mid-12,y+11],Cut.INK)
 	Cut.poly(c,[mid-7,y-4,mid+6,y-5,mid+7,y+5,mid-6,y+6],Cut.PAPER)
+
+## 正在装的那一截：水面 = 平均水位 + 起伏 + 倾斜（WaterMotion.offset），起伏不越过锁住的那条线。
+## 一条浅色水线（九成以上加粗），几个硬边小气泡往上走。
+const SURFACE_STEPS := 14
+const DEEP_SHARE := 0.12
+const DEEP := Color(0.247,0.702,0.8)
+const LINE := Color(0.89,0.98,1.0)
+
+static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictionary) -> void:
+	var y := clampf(168 - 153*ratio, 15, 167.9)
+	var e := _edges(y)
+	var room := maxf(0.0, minf(ratio-floor_ratio, 1.0-ratio)) * 0.9
+	var motion := m.duplicate()
+	var reach := float(m.amp) + absf(float(m.tilt))*0.5
+	if reach > room:
+		motion.amp = float(m.amp) * room / maxf(reach,0.0001)
+		motion.tilt = float(m.tilt) * room / maxf(reach,0.0001)
+	var top := PackedVector2Array()
+	for i: int in SURFACE_STEPS+1:
+		var u := float(i)/SURFACE_STEPS
+		top.append(Vector2(lerpf(e.x,e.y,u), y - 153.0*Motion.offset(motion,u)))
+	var points: Array = []
+	for q: Vector2 in top:
+		points.append_array([q.x,q.y])
+	points.append_array([42,168,-54,169])
+	if y < 156:
+		points.append_array([-74,156])
+	if y < 93:
+		points.append_array([-88,93])
+	# 深蓝只在桶底固定一薄层（12%），不跟水位走；锁住的几桶另用深色加扣盖在上面
+	Cut.poly(c,points,DEEP if ratio <= DEEP_SHARE else Cut.WATER)
+	if ratio > DEEP_SHARE and floor_ratio < DEEP_SHARE:
+		_fill(c,DEEP_SHARE,DEEP)
+	if y < 160:
+		c.draw_polyline(top,LINE,5.0 if ratio >= Motion.FULL_AT else 3.0)
+		if float(motion.amp) > 0.0:
+			var low := 168 - 153*floor_ratio
+			for b: Array in Motion.bubbles(motion, 1.3, 3):
+				var by := lerpf(low, y, float(b[1]) / maxf(ratio,0.001))
+				if by > y + 8 and by < low - 6:
+					var bx := lerpf(_edges(by).x+8, _edges(by).y-8, float(b[0]))
+					c.draw_circle(Vector2(bx,by), 4.0, LINE)
 
 static func _fill(c: Control, ratio: float, color: Color = Cut.WATER) -> void:
 	var y := clampf(168 - 153*ratio, 15, 167.9)

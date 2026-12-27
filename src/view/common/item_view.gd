@@ -5,6 +5,7 @@ extends Control
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Belly := preload("res://src/view/common/belly.gdshader")
+const Motion := preload("res://src/view/common/water_motion.gd")
 
 var card: Dictionary = {}
 var mode: String = "shelf"
@@ -73,6 +74,10 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("bounds", _art.bounds)
 		_shader.set_shader_parameter("show_cuts", mode in ["card", "detail", "large"] and _art.cuts != null)
 		_shader.set_shader_parameter("level", 0.0)
+		_shader.set_shader_parameter("span", span_of(_art.mask))
+		_shader.set_shader_parameter("amp", 0.0)
+		_shader.set_shader_parameter("tilt", 0.0)
+		_shader.set_shader_parameter("bubble_count", 0)
 		_shader.set_shader_parameter("solid_accent", mode == "battle")
 	var belly: Variant = card.get("belly")
 	_inner = null
@@ -170,6 +175,59 @@ func set_water(value: float) -> void:
 		queue_redraw()
 	else:
 		_shader.set_shader_parameter("level", water)
+
+## 20 号文档第四节：水面怎么动由 WaterMotion.sample 算好交来（显示水位、起伏、倾斜、相位、波数）。
+## 画出来不到 64 像素高的只留水位和一条水线；减少动态时 sample 本身就只给水位。
+const SMALL_PX := 64.0
+static var _spans: Dictionary = {}
+
+func set_motion(m: Dictionary, seed: float = 0.0) -> void:
+	water = clampf(float(m.get("level", water)), 0.0, 1.0)
+	if _art.is_empty():
+		queue_redraw()
+		return
+	apply_motion(_shader, _box.size, _art.bounds, m, seed)
+
+## 把一份水面交给肚子 shader（物品和样片共用）。box：画出来多大；bounds：肚子上下沿（UV）。
+static func apply_motion(mat: ShaderMaterial, box: Vector2, bounds: Vector2, m: Dictionary, seed: float = 0.0) -> void:
+	var level := clampf(float(m.get("level", 0.0)), 0.0, 1.0)
+	var small := box.y * float(bounds.y - bounds.x) < SMALL_PX
+	var full := level >= Motion.FULL_AT
+	mat.set_shader_parameter("level", level)
+	mat.set_shader_parameter("amp", float(m.get("amp", 0.0)))
+	mat.set_shader_parameter("tilt", float(m.get("tilt", 0.0)))
+	mat.set_shader_parameter("phase", float(m.get("phase", 0.0)))
+	mat.set_shader_parameter("waves", float(m.get("waves", 2.0)))
+	mat.set_shader_parameter("small", small)
+	var line_px := 2.0 if small else (7.0 if full else 4.0)
+	mat.set_shader_parameter("line_uv", line_px / maxf(1.0, box.y) if level > 0.0 else 0.0)
+	mat.set_shader_parameter("aspect", box.x / maxf(1.0, box.y))
+	var still := float(m.get("amp", 0.0)) <= 0.0 and float(m.get("tilt", 0.0)) == 0.0
+	var dots: Array = [] if small or still else Motion.bubbles(m, seed)
+	var packed := PackedVector3Array()
+	for d: Array in dots:
+		packed.append(Vector3(d[0], d[1], d[2]))
+	while packed.size() < 5:
+		packed.append(Vector3.ZERO)
+	mat.set_shader_parameter("bubbles", packed)
+	mat.set_shader_parameter("bubble_count", dots.size())
+
+## 肚子遮罩左右沿（UV），起伏按这段宽度平均为零。
+static func span_of(mask: Texture2D) -> Vector2:
+	if mask == null:
+		return Vector2(0, 1)
+	var key := mask.resource_path if mask.resource_path != "" else str(mask.get_rid())
+	if not _spans.has(key):
+		var img := mask.get_image()
+		if img == null or img.is_empty():
+			_spans[key] = Vector2(0, 1)
+		else:
+			if img.is_compressed():
+				img.decompress()
+			var used := img.get_used_rect()
+			var w := float(img.get_width())
+			_spans[key] = Vector2(used.position.x / w, used.end.x / w) if used.size.x > 0 else Vector2(0, 1)
+	return _spans[key]
 
 func set_mouth(state: String) -> void:
 	if mouth != state:
