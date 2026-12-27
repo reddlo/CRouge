@@ -16,7 +16,8 @@ GROUPS = {"main", "person", "shelf", "past", "aside", "ending"}
 
 LIMITS = {"title": 8, "stage": 60, "line": 45, "line_yidui": 70, "choice": 14, "reply": 36,
           "scene": 240, "ending": 160, "stall": 16, "bark": 24, "guide": 12,
-          "quest_line": 45, "gloss": 60}
+          "quest_line": 45, "gloss": 60,
+          "card": 44, "card_need": 33}  # 路口卡片：开头最多 5 行×约 11 字，带「需要：」那一行的只剩 4 行（统筹 12-27）
 
 QUOTA = {"scenes": 150, "shelf": 40, "resident": 6, "lead": 10, "quests": 48, "barks_each": 6}
 

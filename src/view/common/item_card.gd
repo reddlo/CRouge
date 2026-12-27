@@ -25,6 +25,8 @@ var _lines: Array[String] = []
 var _more: String = ""
 var _star_row: String = ""   # 「2 级解锁：……」写成卡上最后一行（主人 12-27：只有标签没内容不行）
 var _status: PackedStringArray = []
+var _badge_boxes: Array[Rect2] = []   # 卡头小标签的位置（悬停出名词解释，第五轮试玩）
+var _badge_keys: Array[String] = []
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
@@ -86,6 +88,10 @@ func _hover_at(pos: Vector2) -> void:
 				return
 		if card.get("flavor"):
 			_term("风味")
+			return
+	for i: int in _badge_boxes.size():
+		if _badge_boxes[i].has_point(pos):
+			_term("tag:"+_badge_keys[i])
 			return
 	if _info_rect().has_point(pos) and _more:
 		_term("★")
@@ -189,6 +195,8 @@ func _draw() -> void:
 		var line := _more if _explain == "★" else ""
 		if _explain == "风味":
 			line = str(card.get("flavor",""))
+		elif _explain.begins_with("tag:"):
+			line = Notes.text_of(_explain.substr(4))
 		var rect := Rect2(x-5,17,w+10,60)
 		Cut.slab(self,rect,Cut.INK,1)
 		_print(line,rect.grow(-7),Cut.px(26),Cut.PAPER)
@@ -204,7 +212,24 @@ func _heading(x: float, w: float) -> void:
 		Cut.INK,true,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.text(self,meta,Rect2(x+w*0.55,18,w*0.45,58),Cut.px(26),
 		Cut.INK,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	_badges(x+w*0.55+w*0.45-_width(meta,Cut.px(26))-14,x+w*0.30)
 	Cut.cut(self,Vector2(x,80),Vector2(x+w,76),7,Cut.INK)
+
+## 卡头小标签：从 meta 左边往左排，排到名字那块为止；悬停出名词解释（第五轮试玩：一直有的本事不占正文行）。
+func _badges(right: float, left: float) -> void:
+	_badge_boxes.clear()
+	_badge_keys.clear()
+	var point := Cut.px(22)
+	for b: Dictionary in Copy.badges(card):
+		var wide := _width(str(b.text),point)+18
+		if right-wide < left:
+			break
+		var box := Rect2(right-wide,30,wide,34)
+		Cut.slab(self,box,Cut.ME if _explain != "tag:"+str(b.key) else Cut.INK,1)
+		Cut.text(self,str(b.text),box,point,Cut.PAPER,true)
+		_badge_boxes.append(box)
+		_badge_keys.append(str(b.key))
+		right -= wide+8
 
 func _bottom(changes: Array[String]) -> void:
 	for i: int in PARTS.size():

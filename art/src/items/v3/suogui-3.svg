@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="suogui" data-name="锁柜" data-slots="2" data-tier="3" data-hook="256 65" data-mouth="256 94" data-open="256 440">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M59 100 H453 V437 H59 Z"/>
+    <path d="M35 65 H477 L464 111 H48 Z M49 422 H463 L477 470 H35 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M87 116 H425 V419 H87 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M59 100 H453 V437 H59 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88 117 V422 M424 117 V422"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M35 65 H477 L464 111 H48 Z M49 422 H463 L477 470 H35 Z"/>
+    <path d="M55 156 H102 V189 H55 Z M55 318 H102 V351 H55 Z"/>
+    <path d="M15 121 H497 V151 H15 Z"/>
+    <path fill="#594469" d="M29 130 H483 V142 H29 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M131 204 v-27 a26 26 0 0 1 52 0 v27"/>
+    <path d="M114 199 h86 v74 h-86 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M237 204 v-27 a26 26 0 0 1 52 0 v27"/>
+    <path d="M220 199 h86 v74 h-86 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M343 204 v-27 a26 26 0 0 1 52 0 v27"/>
+    <path d="M326 199 h86 v74 h-86 Z"/>
+    <path d="M95 108 H125 V145 H95 Z M381 108 H411 V145 H381 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M453 405 L433 429 L427 405 Z M100 69 L126 97 L132 71 Z"/>
+    <path d="M124 209 h42 l-34 7 -8 20 Z"/>
+    <path d="M230 209 h42 l-34 7 -8 20 Z"/>
+    <path d="M336 209 h42 l-34 7 -8 20 Z"/>
+  </g>
+</svg>

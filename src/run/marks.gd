@@ -94,11 +94,7 @@ static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> A
 		if not l is Dictionary:
 			continue
 		var after := str(l.get("after", ""))
-		var when := "之后"
-		if after == "next_morning":
-			when = "明天起"
-		elif after.begins_with("delivered:"):
-			when = "送到以后"
+		var when := _after_when(state, after)
 		for v in l.get("do", []):
 			if not v is Dictionary or v.is_empty():
 				continue
@@ -199,7 +195,8 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return ("得 %d 金币" if int(x) > 0 else "花 %d 金币") % absi(int(x)) if int(x) != 0 else ""
 		"gain_item":
 			if x is Dictionary and bool(x.get("tonight_only", false)):
-				return "只借今晚，明早归还"
+				var sz: Variant = x.get("size", null)
+				return "借到一件%s物品，只借今晚，明早归还" % (" %d 格的" % int(sz) if sz != null else "")  # 盲评：借的是什么没写
 			var size: Variant = x.get("size", null) if x is Dictionary else null
 			return "得到一件%s物品" % (" %d 格的" % int(size) if size != null else "")
 		"lose_item":
@@ -223,16 +220,25 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 		"nest":
 			var a := _n(state, bind, x.get("uid", ""))
 			var b := _n(state, bind, x.get("into", ""))
+			if a == "你挑的物品" and b == "你挑的物品":
+				return "把一件小物品放进一件大物品里"  # 盲评：「把你挑的物品放进你挑的物品里」像没填完
 			return "把%s放进%s里" % [a, b] if a != "" and b != "" else ""
 		"tier_up":
 			return _with(_n(state, bind, x), "%s升一级")
 		"dent":
 			var who := _n(state, bind, x.get("who", ""))
 			var dn := str(RunSys.dent_info(str(x.get("dent", x.get("id", "")))).get("name", ""))
-			return "%s得到强化「%s」" % [who, dn] if who != "" and dn != "" else ""
+			if who == "" or dn == "":
+				return ""
+			return "%s得到强化「%s」%s" % [who, dn, _dent_say(str(x.get("dent", x.get("id", ""))))]
 		"flaw_off":
 			var fw := _n(state, bind, x.get("who", ""))
-			return _with(fw, "去掉%s的缺陷")
+			if fw == "":
+				return ""
+			var to := str(x.get("to", "arch")) if x is Dictionary else "arch"
+			if to == "arch":
+				return "去掉%s的缺陷，缺陷挂到你自己身上" % fw  # 盲评：放浅浅那儿和自己留着写得一样
+			return "去掉%s的缺陷，缺陷交给%s" % [fw, RunWords.who_show(to)]
 		"off_tonight", "bench":
 			return _with(_n(state, bind, x), "%s今晚不上场")
 		"switch":
@@ -274,7 +280,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 				if b is Dictionary and not b.is_empty() and str(b.keys()[0]) == "dent":
 					var dn := str(RunSys.dent_info(str(b["dent"].get("dent", ""))).get("name", ""))
 					if dn != "":
-						backs.append("回来时得到强化「%s」" % dn)  # 寄存回来给的好处也写上（盲评：nazhe_keep 只写离开）
+						backs.append("回来时得到强化「%s」%s" % [dn, _dent_say(str(b["dent"].get("dent", "")))])  # 寄存回来给的好处也写上（盲评：nazhe_keep 只写离开）
 				elif b is Dictionary and not b.is_empty() and str(b.keys()[0]) == "money" and int(b["money"]) < 0:
 					backs.append("取回时要付 %d 金币" % absi(int(b["money"])))
 			return gone + ("，" + "，".join(backs) if not backs.is_empty() else "")
@@ -328,7 +334,7 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 		"pct", "belly", "plank":
 			return "%s%s放的块%s %d%%" % [whose, span, "重" if n > 0 else "轻", absi(n)] if n != 0 else ""
 		"speed":
-			return "%s%s%s %d%%" % [whose, span, "快" if n > 0 else "慢", absi(n)] if n != 0 else ""
+			return "%s%s触发%s %d%%" % [whose, span, "快" if n > 0 else "慢", absi(n)] if n != 0 else ""  # 盲评：只写「快 4%」看不懂快什么
 		"start_water":
 			return "%s%s开场就装满水" % [whose, span]
 		"tags":
@@ -342,7 +348,7 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 			var sd: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
 			if not v is Array or (v as Array).size() != 3:
 				return ""
-			return "%s%s内侧、中间、外侧的重量分别算 %d、%d、%d 倍" % [span, sd, int(v[0]), int(v[1]), int(v[2])]
+			return "%s%s外侧的重量算 %d 倍" % [span, sd, int(v[2])]  # 盲评：三段倍数一串读不懂，只写最要紧的外侧
 		"call_ticks":
 			var side: String = {"all": "双方", "foe": "对方", "me": "我方"}.get(who, "我方")
 			return "%s%s装水都%s一点" % [span, side, "慢" if n > 10 else "快"] if n != 10 else ""
@@ -436,3 +442,38 @@ static func is_good(k: String, x: Variant) -> bool:
 		"debt":
 			return x is Dictionary and int(x.get("money", 0)) > 0
 	return false
+
+
+## 强化名字后面跟一句它管什么（盲评：「跟右形」「挡板」没人看得懂）；说明太长就不跟。
+static func _dent_say(id: String) -> String:
+	var t := str(RunSys.dent_info(id).get("text", "")).trim_suffix("。")
+	return "：" + t if t != "" and t.length() <= 30 else ""
+
+
+## 下文里的得失前面写什么时候（盲评：「之后，得 1 金币」不知道是什么时候）。
+static func _after_when(state: Dictionary, after: String) -> String:
+	var arg := after.get_slice(":", 1) if after.contains(":") else ""
+	match after.get_slice(":", 0):
+		"next_morning":
+			return "明天起"
+		"delivered":
+			return "送到以后"
+		"meet":
+			return "下回碰到%s时" % RunWords.who_show(arg) if arg != "" and not arg.begins_with("$") else "下回碰到它时"
+		"stall":
+			return "下回去%s时" % _shop_of(RunWords.who_show(arg)) if arg != "" else "下回逛店时"
+		"in_days":
+			return "第 %d 天" % (int(state.get("day", 1)) + int(arg)) if arg.is_valid_int() else "过几天"
+		"day":
+			return "第 %d 天" % int(arg) if arg.is_valid_int() else "以后"
+		"returned":
+			return "东西回来那天"
+		"expired":
+			return "委托过期那天"
+		"due_eve":
+			return "委托到期前一天"
+		"debt_due", "debt_grown":
+			return "欠账到期那天"
+		"next_step":
+			return "下一处"
+	return "以后"

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yagangshi" data-name="压缸石" data-slots="1" data-tier="1" data-hook="244 63" data-mouth="248 199" data-open="256 445">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M67 203 C67 173 445 173 445 203 V241 C445 274 67 274 67 241 Z"/>
+    <path fill="#FFFCF3" d="M95 206 L114 136 L191 106 L310 95 L375 120 L409 207 L326 219 L195 217 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M128 253 C84 279 61 329 91 394 Q107 436 154 469 H358 Q405 436 421 394 C451 329 428 279 384 253 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M128 253 C84 279 61 329 91 394 Q107 436 154 469 H358 Q405 436 421 394 C451 329 428 279 384 253 Z"/>
+    <path d="M99 234 H413 V275 H99 Z M125 434 Q256 462 387 434 L366 487 H146 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="26" d="M67 203 C67 173 445 173 445 203 V241 C445 274 67 274 67 241 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M67 203 C67 234 445 234 445 203"/>
+    <path fill="#FFFCF3" stroke="#181926" stroke-width="26" d="M95 206 L114 136 L191 106 L310 95 L375 120 L409 207 L326 219 L195 217 Z"/>
+    <path d="M375 120 L409 207 L326 219 L325 150 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M114 136 L175 168 L325 150 L375 120 M175 168 L148 210"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M159 460 Q257 476 355 460 Q268 486 159 460 Z"/>
+    <path fill="#181926" d="M85 350 L125 396 L90 381 Z"/>
+  </g>
+</svg>
