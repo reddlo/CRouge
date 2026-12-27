@@ -447,7 +447,7 @@ func paint_overlay() -> void:
 	if quests.size() > 1:
 		button("quest_prev",Rect2(333,830,333,98),"前一件")
 		button("quest_next",Rect2(1254,830,333,98),"后一件")
-	button("back",Rect2(757,823,409,110),"记住了",{},true)
+	button("back",Rect2(757,823,409,110),"关闭",{},true)
 
 ## 和事那页同一种对话框：下沿一条纸，说话的人画立绘和名牌，旁白不带人。
 func paint_news() -> void:
@@ -688,12 +688,21 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	var active: bool = live and why.is_empty() and primary(id)
 	var fill: Color = LIVE if active else INK
 	var fg: Color = INK if active else PAPER
+	var hot: bool = false
 	if why != "":
 		fill = IDLE_FILL
 		fg = IDLE_INK
 	elif focus_id == id and not active:
 		fill = GREEN
-	slab(rect,fill,-3)
+		hot = true
+	slab(rect,fill)
+	# 去了颜色也分得开：主按钮一圈粗墨边，悬停里面一道纸色细线，不能点的一圈灰细边，次按钮实心墨底不描边
+	if active:
+		Cut.outline(self,rect,INK,5)
+	elif hot:
+		Cut.outline(self,rect.grow(-6),PAPER,3)
+	elif why != "":
+		Cut.outline(self,rect,IDLE_INK,2)
 	var narrow: bool = rect.size.x < 320   # 并排的次按钮：字折两行，不缩到看不清
 	if why == "":
 		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
