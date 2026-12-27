@@ -3,6 +3,7 @@ extends RefCounted
 const Screen := preload("res://src/view/screens/screen.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
+const Tags := preload("res://src/view/common/card_tags.gd")
 var query: Callable
 var results: Dictionary = {}
 var current_key: String
@@ -252,7 +253,16 @@ func note(s: Screen, data: Dictionary, other: Dictionary, x: float, y: float, la
 	s.beam(Rect2(x+30,y+138,688,11),-3)
 	var rows: Array = data.get("lines",[])
 	var previous: Array = other.get("lines",[])
-	_effect_rows(s,rows,previous,Rect2(x+58,y+151,657,265),bg)
+	var box := Rect2(x+58,y+151,657,265)
+	_effect_rows(s,rows,previous,box.grow_individual(0,box.position.y-tag_row(s,data,box,27),0,0),bg)
+
+## 本事小标签另起一行（描边小框，和正文同一档 27），放不下折行；返回正文从哪开始，没有本事不留空行。
+func tag_row(s: Screen, data: Dictionary, box: Rect2, pt: int) -> float:
+	var boxes: Array[Dictionary] = Tags.place(data,Rect2(box.position+Vector2(0,6),Vector2(box.size.x,0)),roundi(pt*(1.25 if s.large else 1.0)))
+	for b: Dictionary in boxes:
+		Tags.frame(s,b.rect,s.INK,false)
+		s.words(b.rect.grow_individual(2-Tags.PAD,0,2-Tags.PAD,0),b.text,pt,s.INK,false,1)
+	return box.position.y if boxes.is_empty() else boxes.back().rect.end.y+Tags.ROW_GAP
 
 ## 四行全画。放不下先收行间空隙，再一号一号减字，最小到正文下限，不截断。
 func _effect_rows(s: Screen, rows: Array, previous: Array, box: Rect2, bg: Color) -> void:
@@ -261,7 +271,7 @@ func _effect_rows(s: Screen, rows: Array, previous: Array, box: Rect2, bg: Color
 		return
 	var texts: Array[String] = []
 	for i: int in count:
-		texts.append(Copy.line(rows,i))
+		texts.append(Copy.line(rows,i).strip_edges(false,true))   # 句尾空白不算宽，免得一行量着放得下、画出来出框
 	var scale: float = 1.25 if s.large else 1.0
 	var point := 27
 	var heights: Array[float] = []
