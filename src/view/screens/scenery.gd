@@ -102,7 +102,8 @@ func _belly_water(c: Control, r: Rect2, path: String, drip: bool) -> void:
 	var top: float = rows[0][0]
 	var bottom: float = rows[-1][0]
 	var t: float = Time.get_ticks_msec()/1000.0
-	var fill: float = clampf(0.3 + 0.6*depth + 0.012*sin(t*1.7), 0.0, 1.0)
+	var base_fill: float = 0.6 if key == "title" else 0.3 + 0.6*depth   # 标题不分早晚，固定六成
+	var fill: float = clampf(base_fill + 0.012*sin(t*1.7), 0.0, 1.0)
 	var level: float = lerpf(bottom, top, fill)
 	var row_h: float = r.size.y/BELLY_ROWS
 	var line_drawn := false
@@ -165,6 +166,32 @@ func sky_stretch(meta: Dictionary) -> float:
 		return lerpf(1.0, NEW_SKY_STRETCH, depth)
 	return lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
 
+## 新场景下沿的水（统筹 12-27）：水面一条平线，往下整片水蓝，左右一直铺到画面外（带鱼屏），
+## 几道浅色波纹慢慢移，水面下一道略深的倒影带。旧水层不再用。水面高度按张（4K 坐标）。
+const WATERLINE := {"title": 1690, "fengkoujia": 1600, "night8_eve": 1600}
+const WATERLINE_DEFAULT := 1640
+
+func waterline() -> float:
+	return float(WATERLINE.get(key.trim_suffix("-late"), WATERLINE_DEFAULT))*0.5
+
+func new_water(c: Control, margin: Vector2, dy: float = 0.0) -> void:
+	var y: float = waterline()+dy
+	var left: float = -margin.x-4
+	var right: float = 1924+margin.x
+	c.draw_rect(Rect2(left,y,right-left,1080+margin.y-y+4),Cut.WATER)
+	c.draw_rect(Rect2(left,y+10,right-left,26),Color("#4fc2d3"))   # 倒影带，略深
+	var t: float = Time.get_ticks_msec()/1000.0 if Cut.motion > 0 else 0.0
+	for i: int in 4:
+		var wy: float = y+50+i*44
+		if wy > 1080+margin.y:
+			break
+		var shift: float = fmod(t*(18+i*6)+i*310, 560.0)
+		var x: float = left-560+shift
+		while x < right:
+			c.draw_rect(Rect2(x,wy,180-i*20,5),Color("#e3faff"))
+			x += 560
+	c.draw_rect(Rect2(left,y-3,right-left,6),Color("#e3faff"))
+
 func is_new() -> bool:
 	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
 
@@ -210,7 +237,10 @@ func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	var water_y: float = lerpf(meta.water_dy[0],meta.water_dy[1],depth)*0.5
 	draw_layer(c,layer(0),Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
 	sky_water(c,Rect2(0,0,1920,1080*sky_y))
-	draw_layer(c,layer(1),Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
+	if is_new():
+		new_water(c,margin,water_y)
+	else:
+		draw_layer(c,layer(1),Rect2(0,water_y,1920,1080),margin,maxf(ink,0.63))
 	if fixed:
 		draw_layer(c,layer(2),Rect2(0,0,1920,1080),margin,ink)
 		ground_water(c)
