@@ -60,14 +60,6 @@
       "now": [
         {
           "help": "没拆"
-        },
-        {
-          "stall": {
-            "who": "没拆",
-            "mod": "price",
-            "v": -1,
-            "days": 2
-          }
         }
       ],
       "reply": {
