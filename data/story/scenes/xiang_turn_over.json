@@ -65,11 +65,7 @@
     {
       "text": "躺倒在它旁边",
       "need": [],
-      "now": [
-        {
-          "step": "skip_next"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

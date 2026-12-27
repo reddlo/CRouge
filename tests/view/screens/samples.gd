@@ -25,7 +25,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
-	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
+	{"who":"","text":"倒倒把借走的那只军用水壶挂回你架上，背带上多了一道新补丁。"},
 	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",

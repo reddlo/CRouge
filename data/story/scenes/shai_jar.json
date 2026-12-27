@@ -1,6 +1,6 @@
 {
   "id": "shai_jar",
-  "title": "不用还",
+  "title": "不肯收的罐子",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -91,12 +91,20 @@
             "key": "shy",
             "days": 1
           }
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "罐子空了，两边都没说话。"
+        "aside": "罐子空了，你里面沉了一点。两边都没说话。"
       },
       "later": [
         {

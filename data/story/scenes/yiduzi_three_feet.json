@@ -63,15 +63,7 @@
     {
       "text": "让它飘着",
       "need": [],
-      "now": [
-        {
-          "person": {
-            "who": "一肚子",
-            "key": "closed",
-            "days": 1
-          }
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

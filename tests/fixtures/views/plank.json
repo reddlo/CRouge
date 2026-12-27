@@ -266,7 +266,7 @@
     {
      "uid": 0,
      "id": "guoba",
-     "name": "锅巴",
+     "name": "糊面包",
      "cells": 1,
      "cell": 4,
      "tier": 2,
@@ -301,7 +301,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "锅动它就动。",
+     "flavor": "糊了也是口粮。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -415,7 +415,7 @@
     {
      "uid": 0,
      "id": "zhuangmenmu",
-     "name": "撞门木",
+     "name": "攻城槌",
      "cells": 3,
      "cell": 5,
      "tier": 0,
@@ -455,7 +455,7 @@
       "text": "改成：把对方 297 重量的块推向内侧",
       "on": false
      },
-     "flavor": "退一步，再撞。",
+     "flavor": "城门在哪？",
      "belly": null,
      "dents": [],
      "patched": {
@@ -971,7 +971,7 @@
      "every": "每 8 秒",
      "cell": 4,
      "id": "guoba",
-     "name": "锅巴",
+     "name": "糊面包",
      "plank": false
     },
     {
@@ -1071,7 +1071,7 @@
      "every": "每 9 秒",
      "cell": 5,
      "id": "zhuangmenmu",
-     "name": "撞门木",
+     "name": "攻城槌",
      "plank": false
     },
     {

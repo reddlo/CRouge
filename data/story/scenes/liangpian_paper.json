@@ -1,6 +1,6 @@
 {
   "id": "liangpian_paper",
-  "title": "隔着一张纸",
+  "title": "互送小包",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -92,12 +92,15 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "help": "漏网"
         }
       ],
       "reply": {
-        "who": "两片",
-        "text": "这个比原来那个轻。",
-        "aside": "原来那团东西掉下去了。"
+        "who": "漏网",
+        "text": "掉下来了！这个归我。……你站得正好。",
+        "aside": ""
       },
       "later": [
         {

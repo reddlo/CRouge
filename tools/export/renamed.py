@@ -25,10 +25,18 @@ SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "ko
         "tiecuoqian", "tuoyouping", "wudigang", "yaozi", "yaxiangdi",
         # 12-27 为了图分得开换家什（docs/design/items/art/batches/renames.md），编号和效果都没动
         "shiziweng", "kongtanzi", "jianghu", "xuanhu", "yulou", "doudi", "zhulandashui", "kualan", "nidou", "maoxiantuan",
-        "huojie", "tiaoshuitong", "qiangxianlou", "fushuipiao", "biandan", "tiaozi", "taigang", "poluozi", "chuanlu")
+        "huojie", "tiaoshuitong", "qiangxianlou", "fushuipiao", "biandan", "tiaozi", "taigang", "poluozi", "chuanlu",
+        # 12-27 第二份改名（renames2.md，55 件）
+        "jixingzi", "zaojiao", "zhaoli", "nizhuizi", "qiaowa", "lafeng", "sifangqian", "shiqiandai", "qianpazi", "fanbenshao",
+        "huagan", "tuoan", "wutan", "fengdai", "yaopen", "yaoche", "huiqianhe", "chenggan", "chuihuotong", "chuiniupi",
+        "niwanzi", "budaoweng", "shuinang", "taojinpan", "doudiwang", "youzha", "dalian", "tuokuang", "suoyi", "beijia",
+        "liucao", "chuancaikou", "jiedou", "nimuzi", "taotong", "caowo", "gutong", "kaqiao", "yiwanshui", "dangxiang",
+        "beihuangweng", "liangdun", "mendun", "liqianxia", "duimenweng", "shangqiangni", "nidianzi", "songzhi", "jiaoni", "niandiguan",
+        "nijiang", "tangxi", "guoba",
+        "quanyanshi", "zhuangmenmu", "dingmengang")
 BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 # 删掉的旧件，名字后来被别的编号用了（旧包的沙漏 shalou 已删；12-27 卵石瓮 shiziweng 改叫沙漏，不是同一件）
-GONE = ("shalou",)
+GONE = ("shalou", "yaolan")   # yaolan：旧包的摇篮已删；12-27 摇车 yaoche 改叫摇篮，不是同一件
 
 
 def git(*args: str) -> str:

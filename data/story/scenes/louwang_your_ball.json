@@ -104,11 +104,7 @@
     {
       "text": "往网眼窟窿底下看",
       "need": [],
-      "now": [
-        {
-          "step": "skip_next"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

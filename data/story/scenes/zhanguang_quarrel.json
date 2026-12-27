@@ -59,15 +59,7 @@
     {
       "text": "把它从中间拽出来",
       "need": [],
-      "now": [
-        {
-          "person": {
-            "who": "沾光",
-            "key": "shy",
-            "days": 1
-          }
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

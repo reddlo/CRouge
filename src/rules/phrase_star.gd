@@ -78,7 +78,7 @@ static func _diff(c0: T.Compiled, c1: T.Compiled, r0: Array, r1: Array) -> Packe
 				taken[m] = true
 				var now_t := _say(ab, [act], false)
 				var was_t := _say(a, [a.acts[m]], false)
-				if _no_num(now_t) == _no_num(was_t):         # 只差数：写加强到、减到，不写改成（顶门杠、老藤）
+				if _no_num(now_t) == _no_num(was_t):         # 只差数：写加强到、减到，不写改成（路障、老藤）
 					if _num(act) != _num(a.acts[m]):
 						(louder if int(act.get("n", 0)) >= int(a.acts[m].get("n", 0)) else smaller).append([act, a.acts[m]])
 				else:
