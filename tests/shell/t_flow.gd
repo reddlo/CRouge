@@ -19,6 +19,7 @@ func all() -> void:
 	await new_battle_first_frame()
 	await no_after_page()
 	await seed_per_run()
+	await editor_never_touches_player_dir()
 	sound_glue()
 
 
@@ -52,6 +53,45 @@ func refuse_bad_state() -> void:
 	t.ok(str(RunSave.read_json(RunSave.run_path(m.store.dir)).data.get("phase", "")) == on_disk, "坏状态不存盘")
 	t.ok(m.crash.visible, "坏状态弹出错面板")
 	await _done(m)
+
+
+## 12-27 事故后补：编辑器引擎下不带 --data 启动、开新局、存盘、写错误日志，user://heavyend/ 下的文件一个都不动。
+func editor_never_touches_player_dir() -> void:
+	t.ok(OS.has_feature("editor"), "测试是用编辑器引擎跑的")
+	t.ok(RunSave.home() == "user://dev/", "编辑器引擎的用户目录是 user://dev/")
+	var before := _stamps("user://heavyend/")
+	var m: Node = load("res://src/shell/main.tscn").instantiate()
+	m.args = {"no-first": true, "windowed": true}   # 故意不给 data
+	tree.root.add_child(m)
+	m.args.erase("data")
+	for i: int in 3:
+		await tree.process_frame
+	t.ok(str(m.store.dir).begins_with("user://dev/"), "没带 --data 时存档在 user://dev/ 下：%s" % m.store.dir)
+	m.new_run()
+	m.store.save_settings(m.prefs)
+	var report: String = m.guard.write_report([{"text":"测试：编辑器引擎的日志","stack":""}] as Array[Dictionary],{})
+	t.ok(report.begins_with(ProjectSettings.globalize_path(str(m.store.dir).path_join("logs/"))), "错误日志写在存档目录的 logs/ 下：%s" % report)
+	if report != "":
+		DirAccess.remove_absolute(report)
+	await _done(m)
+	# 带 --data 的：崩溃日志写进那个目录的 logs/
+	var m2 := await _main("logs")
+	var report2: String = m2.guard.write_report([{"text":"测试：带 --data 的日志","stack":""}] as Array[Dictionary],{})
+	t.ok(report2.begins_with(ProjectSettings.globalize_path(str(m2.args["data"]).path_join("logs/"))), "带 --data 时日志没跟存档走：%s" % report2)
+	await _done(m2)
+	t.ok(_stamps("user://heavyend/") == before, "user://heavyend/ 下的文件有变动")
+
+
+static func _stamps(root: String) -> Dictionary:
+	var out := {}
+	var dir := DirAccess.open(root)
+	if dir == null:
+		return out
+	for f: String in dir.get_files():
+		out[root.path_join(f)] = FileAccess.get_modified_time(root.path_join(f))
+	for sub: String in dir.get_directories():
+		out.merge(_stamps(root.path_join(sub)))
+	return out
 
 
 ## 17 后补：--seed 只定第一局，之后每局加上打完的局数，第二局不跟第一局一样。

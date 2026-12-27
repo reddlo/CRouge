@@ -2,8 +2,19 @@ class_name RunSave
 ## 存档（契约 4-run 第 3 节）：run.json 一局，meta.json 跨局，past/<编号>.json 往局阵容。
 ## 先写临时文件再改名，留一份上一版（.bak）。版本认不得：说清楚、另存备份、不删。
 
-const DEFAULT_DIR := "user://heavyend/"
 const V := 1
+
+
+## 用户目录只认这一个函数（存档、日志、窗口图标、单开锁都从这里来）：
+## 导出的正式包用 user://heavyend/；用编辑器引擎跑的（测试、脚本、截图、自动打、审查脚本）一律在 user://dev/，
+## 没带 --data 也碰不到玩家的存档（12-27 08:53 一次审查脚本没带 --data，写到了主人的真存档）。
+static func home() -> String:
+	return "user://dev/" if OS.has_feature("editor") else "user://heavyend/"
+
+
+## 测试和脚本的临时目录：user://dev/tmp/<名字>/（只在编辑器引擎下用）。
+static func scratch(name: String) -> String:
+	return "user://dev/tmp/".path_join(name)+"/"
 
 
 static func run_path(dir: String) -> String:

@@ -28,7 +28,7 @@ func _ready() -> void:
 	if not args.has("hand-port"):
 		queue_free()
 		return
-	out_dir = str(args.get("hand-out", OS.get_user_data_dir().path_join("hand")))
+	out_dir = str(args.get("hand-out", ProjectSettings.globalize_path(RunSave.home().path_join("hand"))))   # 没给 --hand-out 时放在用户目录下的 hand/（编辑器引擎是 user://dev/）
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	counter = DirAccess.get_files_at(out_dir).size()
 	busy = true

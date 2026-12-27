@@ -72,7 +72,8 @@ func _window_icon() -> void:
 	const PNG := "res://assets/icon/handle-512.png"
 	if FileAccess.file_exists(ICO):
 		var bytes := FileAccess.get_file_as_bytes(ICO)
-		var dst := "user://handle.ico"
+		DirAccess.make_dir_recursive_absolute(RunSave.home())
+		var dst := RunSave.home().path_join("handle.ico")
 		var f := FileAccess.open(dst, FileAccess.WRITE)
 		if f != null and f.store_buffer(bytes):
 			f.close()
@@ -112,7 +113,8 @@ func _build() -> void:
 
 
 func _boot() -> void:
-	store = Store.new(str(args.get("data", Store.DIR)))
+	store = Store.new(str(args.get("data", RunSave.home())))
+	guard.data_dir = store.dir   # 崩溃日志跟存档走（带 --data 的写进那个目录的 logs/）
 	lock = Lock.new(store.dir)
 	if not lock.take():
 		_on_choice = func(_i: int) -> void: get_tree().quit()
