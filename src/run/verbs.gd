@@ -6,7 +6,7 @@ class_name RunVerbs
 ## 数据里写了这里没有的键，当场 push_error 并当不满足，不许静默跳过，不许印给玩家。
 const NEED_SPEC := {
 	"money": "int", "free_cell": "int", "belly_empty": "int", "empty_belly": "int", "has": null, "here": "str",
-	"arch_free": "bool", "flag": "str", "no_flag": "str", "no_debt": "bool", "debt_payable": "bool", "has_away": null,
+	"arch_free": "bool", "flag": "str", "flag_any": null, "no_flag": "str", "no_debt": "bool", "debt_payable": "bool", "has_away": null,
 	"quest_left": {"who": "str", "min": "int"},
 }
 const DO_SPEC := {
@@ -209,6 +209,10 @@ static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary
 			return "拱上占着" if state["flags"].has("你.拱.占着") else ""
 		"flag":
 			return "" if state["flags"].has(str(v)) else "还不行"
+		"flag_any":
+			# 几个标记有一个就行（第六天倒倒那拍：三处听来的任得一处；统筹 12-27 写作线第 4 条）
+			var fs: Array = v if v is Array else [v]
+			return "" if fs.any(func(f): return state["flags"].has(str(f))) else "还不行"
 		"no_flag":
 			return "已经办过了" if state["flags"].has(str(v)) else ""
 	return ""

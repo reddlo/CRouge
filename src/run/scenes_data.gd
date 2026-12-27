@@ -111,7 +111,24 @@ const VERB_NEEDS := {"quest_in": "quest", "quest_give": "quest", "nest": "nest",
 
 
 static func _verbs_open(state: Dictionary, sc: Dictionary) -> bool:
+	if str(sc.get("kind", "")) == "mainline":
+		# 主线不因为一个选项用了没放开的东西整段不出：那一项藏起来，剩下的还够两项就照出（统筹 12-27 写作线第 4 条）
+		var n := 0
+		var cs: Array = sc.get("choices", [])
+		for i in cs.size():
+			if choice_open(state, cs[i]) and RunEvents.gate_ok(state, sc, "when_only", i, cs[i]):
+				n += 1
+		return n >= mini(2, cs.size())
 	var text := JSON.stringify(sc.get("choices", []))
+	for v in VERB_NEEDS:
+		if text.contains("\"%s\"" % v) and not RunRules.unlocked(state, str(VERB_NEEDS[v])):
+			return false
+	return true
+
+
+## 这一项用到的东西都放开了没有（换配件第二局才开，这一项第一局不出）。
+static func choice_open(state: Dictionary, ch: Dictionary) -> bool:
+	var text := JSON.stringify(ch.get("now", [])) + JSON.stringify(ch.get("later", []))
 	for v in VERB_NEEDS:
 		if text.contains("\"%s\"" % v) and not RunRules.unlocked(state, str(VERB_NEEDS[v])):
 			return false
@@ -127,8 +144,16 @@ static func _flags_ok(state: Dictionary, w: Dictionary) -> bool:
 			return false
 	var any: Array = w.get("flags_any", [])
 	if not any.is_empty() and not any.any(func(f): return state["flags"].has(f)):
-		return false
+		# short_ok：一个标记都没有也出，出的是短版（台词、选项里写了 flags_any 的那几句不出；统筹 12-27 写作线第 4 条）
+		return bool(w.get("short_ok", false))
 	return true
+
+
+## 这一段该出短版吗：when 里写了 flags_any 和 short_ok，而一个标记都没拿到。
+static func is_short(state: Dictionary, sc: Dictionary) -> bool:
+	var w: Dictionary = sc.get("when", {}) if sc.get("when") is Dictionary else {}
+	var any: Array = w.get("flags_any", [])
+	return bool(w.get("short_ok", false)) and not any.is_empty() and not any.any(func(f): return state["flags"].has(f))
 
 
 ## 头一位要在场、没走、没躲着你、说话有人听。旧提手要有往局。「小的」这类不在居民表里的不查。
@@ -149,7 +174,7 @@ static func _cast_ok(state: Dictionary, cast: Array) -> bool:
 const WHEN_SPEC := {"day": null, "shelf": null, "flags_all": null, "flags_none": null, "flags_any": null, "history": null,
 	"step": [1, 2, 3], "free_cells_min": "int", "free_cells_max": "int", "last_night": ["win", "lose"], "quests_held": null,
 	"people_here": null, "flaw_takers_here": "int", "people_flaw": null, "debt": ["grown", "any"], "away_at": "str",
-	"pick_lines": "int", "ending": null, "open": ["merge", "nest", "quest", "plank", "lining"]}
+	"pick_lines": "int", "ending": null, "open": ["merge", "nest", "quest", "plank", "lining"], "short_ok": "bool"}
 ## 物品筛选（when.shelf 的 count、bind 的 filter）认得的键。
 const FILTER_SPEC := {"size": "int", "size_min": "int", "size_max": "int", "tag": "str", "fam": "str", "tier": "int",
 	"tier_min": "int", "belly": ["空", "托付", "套"], "dent": "str", "flaw": "str", "seg": "str", "id": "str", "quest": null,
