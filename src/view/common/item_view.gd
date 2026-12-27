@@ -100,15 +100,22 @@ func _read_marks() -> void:
 		var key := str(dent.get("id",dent.get("name",""))) if dent is Dictionary else str(dent)
 		_dents.append(Art.mark("dents",key) if _detail else null)
 		if _detail:
-			var fallback := str(dent.get("name","强化")) if dent is Dictionary else "强化"
-			var title := Art.mark_name("dents",key)
-			_dent_names.append(title if title else fallback)
+			# 卡上写玩家看到的名字（data/systems/dents.json：尖刺、挡板、跟右形……）；图标清单里的「尖」「沿」「贴着」是旧代号，只在卡片没给名字时兜底
+			var shown := str(dent.get("name","")) if dent is Dictionary else ""
+			if shown == "" or shown == key:
+				shown = Art.mark_name("dents",key)
+			_dent_names.append(shown if shown else "强化")
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。
 	var flaw: Variant = card.get("flaw")
 	_has_flaw = flaw is Dictionary and int(flaw.get("n",0))>0
 	var code := str(int(flaw.n)) if _has_flaw else ""
 	_flaw = Art.mark("flaws",code) if _detail and _has_flaw else null
-	_flaw_name = Art.mark_name("flaws",code) if _flaw else ""
+	# 缺陷同理：卡上给的名字（只触发一次……）优先，图标清单里的「一锤子买卖」这类旧叫法只兜底
+	_flaw_name = ""
+	if _flaw:
+		_flaw_name = str(flaw.get("name","")) if flaw is Dictionary else ""
+		if _flaw_name == "":
+			_flaw_name = Art.mark_name("flaws",code)
 
 func _arrange() -> void:
 	if size.x<1 or size.y<1:
