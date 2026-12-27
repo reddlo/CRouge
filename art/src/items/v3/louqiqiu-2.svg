@@ -9,12 +9,12 @@
     <path fill="none" stroke="#181926" stroke-width="16" d="M217 94 C216 -7 290 -11 296 92"/>
     <circle cx="256" cy="282" r="200" fill="none" stroke="#181926" stroke-width="26"/>
     <path fill="none" stroke="#181926" stroke-width="16" d="M99 158 C213 214 255 329 155 454 M347 104 C294 190 328 291 443 351 M58 305 C215 303 334 197 381 128"/>
-    <path fill="#FFFCF3" stroke="#181926" stroke-width="8" d="M86 199 L169 145 L218 234 L138 288 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="8" d="M154 252 L170 282 M190 225 L207 258 M179 158 L154 174"/>
-    <path d="M71 185 L154 145 L129 198 L162 188 L111 250 L120 214 L80 234 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="16" d="M97 197 L68 112 L136 121 L168 174 L122 226 Z"/>
+    <path fill="#FFFCF3" stroke="#181926" stroke-width="8" d="M323 293 L411 317 L392 360 L350 383 L299 367 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M333 283 L327 308 M373 295 L366 320 M298 320 L324 328 M289 350 L315 357"/>
+    <path d="M376 362 L393 349 L381 388 L352 406 L358 393 L326 411 L346 376 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="8" d="M348 377 L388 355 Q388 389 369 401 Z"/>
   </g>
   <g transform="translate(256 291) scale(0.89) translate(-256 -282)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path fill="#181926" d="M81 230 L108 196 L97 223 L107 226 L87 254 L95 231 Z"/>
+    <path fill="#181926" d="M339 378 L318 414 L338 404 L315 434 L350 403 L339 405 L359 378 Z"/>
   </g>
 </svg>
