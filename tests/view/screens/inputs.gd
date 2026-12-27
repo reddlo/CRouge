@@ -306,8 +306,10 @@ func drags() -> void:
 	await drag("lay","plank0","seg3",{"do":"lay","i":0,"seg":3})
 	await drag("organize","own1","cell7",{"do":"move","uid":1,"cell":7})
 	await drag("shop","own1","sell",{"do":"sell","uid":1})
-	await drag("shop","good4","cell4",{"do":"buy","i":4})
-	await drag("shop","good4","cell5",{})
+	# 按样例里当时的货挑一件两格的（样例按引擎重出后货会变，不写死第几件）
+	var two: int = shop_good("shop",2)
+	await drag("shop","good%d" % two,"cell4",{"do":"buy","i":two})
+	await drag("shop","good%d" % two,"cell5",{})
 	await drag("swap","mouth","install",{"do":"swap_part","uid":12,"slot":"mouth","from":11},["service","swap"])
 
 func shortcuts() -> void:
@@ -425,18 +427,45 @@ func hidden_services() -> void:
 func landings() -> void:
 	var original: Dictionary = await load_sample("leverage")
 	mouse = true
-	await lift_goods("good4")
+	await with_three_cell()
+	original = screen.view.duplicate(true)
+	var two: int = shop_good("leverage",2)
+	var three: int = 0
+	for i: int in screen.body.goods.size():
+		if int(screen.body.goods[i].card.cells) == 3:
+			three = i
+	await lift_goods("good%d" % two)
 	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
 		focus(sample[0])
 		await frame()
 		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
 	screen.click(false)
 	await frame()
-	await lift_goods("good0")
+	await lift_goods("good%d" % three)
 	focus("cell3")
 	await frame()
 	check(screen.get("rack").lit == [2],"三格物品应当按挂点所在段亮")
 	finish("架子落段",original,{})
+
+## 样例商店里第一件 cells 格的货（没卖、按当时的货挑）。
+static func shop_good(n: String, cells: int) -> int:
+	var goods: Array = Samples.data(n).body.goods
+	for i: int in goods.size():
+		if not goods[i].sold and int(goods[i].card.cells) == cells:
+			return i
+	return -1
+
+## 样例里没有三格的货时，换一件现在引擎的三格物品进去（滚桶），段的亮法要靠它测。
+func with_three_cell() -> void:
+	if shop_good("leverage",3) >= 0:
+		return
+	var v: Dictionary = screen.view.duplicate(true)
+	var card: Dictionary = RunCards.card({"uid":0,"id":"guntong","tier":0,"cell":0,"mouth":null,"bottom":null,"lining":"",
+		"inner":null,"quest":"","dents":[],"nights":0,"beside":{},"flaw_off":false})
+	v.body.goods[0].card = card
+	v.body.goods[0].price = 3
+	screen.show_view(v)
+	await frame()
 
 func lift_goods(id: String) -> void:
 	focus(id)
@@ -456,13 +485,13 @@ func after_drop() -> void:
 		elif mode == "held":
 			await press("own1")
 		elif mode == "drag":
-			await lift_goods("good4")
+			await lift_goods("good%d" % shop_good("shop",2))
 			focus("cell5")
 			screen.click(false)
 			await frame()
 			check(screen.held.is_empty(),"松手后货还在指针上")
 		elif mode == "miss":
-			await lift_goods("good4")
+			await lift_goods("good%d" % shop_good("shop",2))
 			screen.point_at(Vector2(1416,462))
 			screen.click(false)
 			await frame()
@@ -498,9 +527,13 @@ func partners() -> void:
 
 func reading_notes() -> void:
 	mouse = true
+	preload("res://src/view/common/term_notes.gd").reset()   # 前面的样例卡也带这几个词，先清掉计数
 	var sample: Dictionary = await load_sample("rack")
 	for c: Dictionary in sample.shelf.items:
 		c.terms = ["快进","泥巴","固定"]
+		c.says = []   # 脚注照 terms 走；肚里的委托另会带「委托」一条，这里只测「不同物品才记」
+		c.belly = null
+		c.quest = ""
 	sample.shelf.live = []
 	screen.show_view(sample.duplicate(true))
 	await frame()
@@ -512,7 +545,7 @@ func reading_notes() -> void:
 		if i == 3:
 			check(note.footnotes == [terms["固定"].show+"　"+terms["固定"].text],"第三张不同的卡后没收起脚注")
 		else:
-			check(note.footnotes == [terms["快进"].show+"　"+terms["快进"].text,terms["泥巴"].show+"　"+terms["泥巴"].text],"没按词表原文显示前两词")
+			check(note.footnotes == [terms["快进"].show+"　"+terms["快进"].text,terms["泥巴"].show+"　"+terms["泥巴"].text],"没按词表原文显示前两词 %s %s" % [i,note.footnotes])
 		screen.queue_redraw()
 		await frame()
 		check(note.footnotes.size() == (1 if i == 3 else 2),"说明栏重绘改变计数")
@@ -527,8 +560,8 @@ func reading_notes() -> void:
 			copy += line.text
 		screen.key(KEY_I)
 		await frame()
-	check("揭开盖子" in copy and "多留一道痕" in copy and "每三秒灌半杯" in copy,"非空部件没有效果")
-	check("底  ·" not in copy and "痕  ·" not in copy,"空部件还在显示")
+	check("解除封住" in copy and "多留一道强化" in copy and "快进 0.5 秒" in copy,"非空部件没有效果")
+	check("效果配件  ·" not in copy and "强化  ·" not in copy,"空部件还在显示")
 	finish("改件读条",sample,{})
 
 func first_day() -> void:

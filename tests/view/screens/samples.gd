@@ -60,15 +60,15 @@ static func data(n: String) -> Dictionary:
 	if n in ["morning-3","morning-5"]:
 		var v: Dictionary = data("map")
 		v.top["morning"] = {"title":"第三天清早" if n == "morning-3" else "第五天清早","items":[
-			{"what":"nest","name":"肚子","who":"隔代","line":"大件肚里能装东西：套个小的，大的一响它跟着响；别人托你捎的，也搁这儿。","try_uid":1,"try_text":"把一件一格的小件拖进大件肚里"}] if n == "morning-3" else [
-			{"what":"lining","name":"衬","who":"倒倒","line":"衬装进件的壁里，给它添一样本事。您装的，那就是您要的。","try_uid":0,"try_text":"摊上买一块衬，拖到件身上"},
-			{"what":"fam5","name":"捞","who":"","line":"以后摊上会多出：捞","try_uid":0,"try_text":""}]}
+			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品，大的触发时小的也触发；委托要送的东西也放在这里。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}] if n == "morning-3" else [
+			{"what":"lining","name":"加成配件","who":"倒倒","line":"加成配件装到物品上，给它多一样本事。您装的，就是您要的。","try_uid":0,"try_text":"在商店买一个加成配件，拖到物品上"},
+			{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":""}]}
 		return v
 	if n == "terms-met":
 		var notes := preload("res://src/view/common/term_notes.gd")
 		notes.reset()
 		notes.mark_seen({"id":"a","terms":["快进","泥巴","固定","圆球","挡板","内侧"]})
-		notes.mark_seen({"id":"b","terms":["接满","响","糊","舀满一瓢","板材"]})
+		notes.mark_seen({"id":"b","terms":["触发","减速","桶","木板","倍数"]})
 		return data("pause")
 	if n in ["pause-terms","words-long","words-far","seen-terms"]:
 		# 这几张看的是「全部」那一版：前面的样例画过词脚注，碰到过的词会把列表缩短。
@@ -105,7 +105,7 @@ static func special(n: String) -> Dictionary:
 		v.body.reply = {"who":"浅浅","text":"真送来了？我还当你早忘了。"}
 		v.body.reply_more = [{"who":"浅浅","text":"她把包拆开，一根一根数，数到第六根停下来，抬头看了你一眼。"},
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
-		v.body.gain = "拿到 6 块。冷板凳的肚子空出来了。"
+		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
 	if n == "shop-sale":
 		var v: Dictionary = data("shop")
@@ -116,7 +116,7 @@ static func special(n: String) -> Dictionary:
 		v.body.reroll_list = 1
 		v.body.reroll_ok = true
 		v.body.reroll_why = ""
-		v.shelf.items[0].sell_note = "肚里的滚蛋还你"
+		v.shelf.items[0].sell_note = "里面的木蛋还给你"
 		return v
 	if n in ["end-bag","end-next"]:
 		var v: Dictionary = data("end")
@@ -177,11 +177,11 @@ static func terms_example(n: String) -> Dictionary:
 	var card: Dictionary = v.body.goods[0].card if n == "terms-shop" else v.shelf.items[0]
 	if n == "terms-foe":
 		card = v.body.foe.shelf[0]
-	card.terms = ["按再远一段算","里侧邻居","壁"]
+	card.terms = ["倍数","正对面","配件"]
 	if n == "parts-note":
-		card.patched = {"mouth":{"name":"开盖","text":"揭开盖子，接着接雨。"},"bottom":null,
-			"lining":{"name":"隔层","text":"合档时多留一道痕。"}}
-		card.belly = {"name":"红布包","kind":"托付","left":1,"text":"每三秒灌半杯。"}
+		card.patched = {"mouth":{"name":"开盖","text":"解除封住，接着计时。"},"bottom":null,
+			"lining":{"name":"隔层","text":"合成升级时多留一道强化。"}}
+		card.belly = {"name":"红布包","kind":"托付","left":1,"text":"每 3 秒：右边的物品快进 0.5 秒。"}
 	return v
 
 static func second(n: String) -> Dictionary:
@@ -201,7 +201,7 @@ static func second(n: String) -> Dictionary:
 		var shop: Dictionary = data("shop-dao")
 		shop.top.money = 12
 		shop.body.service.strip_flaw = {"price":6,"ok":true,"why":""}
-		var flaw := {"n":1,"name":"一锤子买卖","clause":"每场只响一次","off":"卸掉以后，接满都响，每次出五成。"}
+		var flaw := {"n":1,"name":"一锤子买卖","clause":"每场只触发一次","off":"去掉以后，每次都触发，效果是原来的 50%。"}
 		shop.shelf.items[1].flaw = flaw
 		shop.body.goods[2].card.flaw = flaw
 		for i: int in 3:
@@ -211,10 +211,10 @@ static func second(n: String) -> Dictionary:
 	place.quests = [{"uid":1,"want":"隔代","from":"一堆","name":"十八粒的口袋","nights_left":2,
 		"text":"每块散成三份，近、中、梢各一份。","gain":"9 块，留一道「带小」","ready":true}]
 	var route: Dictionary = place.body.options[1]
-	route.merge({"kind":"事","name":"送十八粒的口袋","who":"隔代","line":"隔代在等它的十八粒的口袋。","reward":"交出托付"},true)
+	route.merge({"kind":"事","name":"送十八粒的口袋","who":"隔代","line":"隔代在等它的十八粒的口袋。","reward":"送到后得 7 金币"},true)
 	if n == "quest-more":
 		place.quests.append({"uid":3,"want":"响得很","from":"一肚子","name":"一包长钉","nights_left":0,
-			"text":"一响就惊动两边。","gain":"11 块，留一道「挨数」","ready":true})
+			"text":"一触发就惊动两边。","gain":"11 金币，留一道强化「挨数」","ready":true})
 	if n == "quest-bag":
 		place.quests[0].want = "挨个儿"
 		place.bag.items = [place.shelf.items.pop_front()]
@@ -243,8 +243,13 @@ static func live_data(n: String) -> Dictionary:
 		v.preview = test_preview.bind(n)
 	return v
 
+## 早先样例用「落圆 137」这种短写法；现在卡上是整句（15），这里照引擎的说法拼成一句，数不变。
 static func effect(text: String) -> Dictionary:
-	return {"on":"接满","do":text,"to":"正下方那段","limit":""}
+	var verb: String = text.get_slice(" ",0)
+	var n: String = text.get_slice(" ",1)
+	var said: String = {"落圆":"每 3 秒：放一个 %s 重的圆球。","落方":"每 4 秒：放一个 %s 重的方块。",
+		"灌水":"每 4 秒：右边的物品快进 %s 秒。","顶气":"每 5 秒：给对方贴一个减 %s 重的气泡。"}.get(verb,"每 3 秒：%s。") % n
+	return {"on":said,"do":"","to":"","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
 	if action["do"] == "merge" and n not in ["diff-merge","diff-twin"]:
@@ -252,7 +257,7 @@ static func test_preview(action: Dictionary, n: String) -> Dictionary:
 	if n == "diff-good-full":
 		return {"ok":false,"error":"架子和背囊都满了。"}
 	if n == "diff-skip":
-		return {"ok":false,"error":"肚里攒着东西，装不下另一件。"}
+		return {"ok":false,"error":"里面已经存着东西，放不进另一件。"}
 	var picked: Array = {"diff-merge":[0,"danzhu"],"diff-swap":[2,"gundan"],"diff-lining":[1,"menkan"]}.get(n,[3,"lengbandeng"])
 	var before: Array = [effect("落圆 137"),effect("灌水 10"),effect("顶气 13")]
 	var after: Array = [effect("落圆 182"),effect("灌水 10"),effect("顶气 16")]
@@ -312,7 +317,7 @@ static func eighth() -> Dictionary:
 	v.top.money_pressure = 40
 	v.top.money = 10
 	v.body.foe.origin = "住户。最低处那一家。"
-	v.body.warn = ["他第 3 秒左右头一次响","他有四件会滚的","板上钉着 4 根钉：先崩钉子，再压板"]
+	v.body.warn = ["它大约第 3 秒第一次触发","它有四件会放圆球","板上钉着 4 根钉子：先撬开钉子，再比重量"]
 	return v
 
 static func tricks() -> Array:
@@ -471,7 +476,7 @@ static func variant(n: String) -> Dictionary:
 		"unflaw","loose":
 			view.top.money = 12
 			view.body.service.unflaw = {"price":6,"ok":true,"why":"",
-				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只响一次"}],
+				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只触发一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 
@@ -479,7 +484,8 @@ static func with_spare(view: Dictionary) -> void:
 	view.can.append("swap_part")
 	view.bag.loose = data("shop-dao").body.parts
 	var after: Dictionary = view.shelf.items[0].duplicate(true)
-	after.lines[0]["do"] = "落圆 8"
+	after.lines[0] = effect("落圆 8")
+	after.erase("says")
 	view.bag.loose[0].previews = [{"uid":1,"card":after}]
 
 static func extra_choices(view: Dictionary) -> void:
@@ -543,7 +549,8 @@ static func fill_shelf(view: Dictionary, n: String) -> void:
 	if n == "fork":
 		other_paths(view)
 	elif n == "neighbor":
-		view.shelf.items[0].lines = [{"on":"接满","do":"灌水 2","to":"里侧邻居","limit":""}]
+		view.shelf.items[0].lines = [{"on":"每 4 秒：左边的物品快进 2 秒。","do":"","to":"","limit":""}]
+		view.shelf.items[0].erase("says")
 
 static func add_marks(view: Dictionary) -> void:
 	var marks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
@@ -566,7 +573,8 @@ static func dao(view: Dictionary) -> void:
 static func swap_preview(view: Dictionary) -> void:
 	view.top.money = 12
 	var card: Dictionary = view.shelf.items[1].duplicate(true)
-	card.lines[0]["do"] = "落圆 55"
+	card.lines[0] = effect("落圆 55")
+	card.erase("says")
 	view.body.service.swap.previews = [{"uid":12,"slot":"mouth","from":11,"card":card,"why":""}]
 
 static func ending(view: Dictionary, n: String) -> void:

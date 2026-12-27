@@ -113,12 +113,14 @@ func annotate(r: Rect2) -> Rect2:
 		var term: String = note.get_slice("　",0)
 		var note_w: float = span-(width(_body,term,30 if large else 24)+8)
 		wide_rows = maxi(wide_rows,mini(3,wrap_text(_body,note.trim_prefix(term+"　"),30 if large else 24,note_w).size()))
+	if side and wide_rows*(30 if large else 24)*1.17+4 > r.size.y:
+		return r   # 栏太矮（引导时只剩一行高），一条名词解释都放不下就不放，点卡底的词照样能查
 	if side:
 		strip.position.x = r.end.x-613
 		strip.size.x = 613
 		r.size.x -= 619
 	else:
-		var per_note: float = (42 if large else 39)*(2 if r.size.x < 900 else wide_rows)   # 窄栏只放一条脚注，折两行
+		var per_note: float = (42 if large else 39)*(maxi(2,wide_rows) if r.size.x < 900 else wide_rows)   # 窄栏只放一条脚注，至少折两行，长的折三行
 		strip.size.y = per_note*(1 if across or r.size.x < 900 else footnotes.size())
 		strip.position.y = r.end.y-strip.size.y
 		r.size.y -= strip.size.y+5
@@ -129,13 +131,17 @@ func annotate(r: Rect2) -> Rect2:
 	else:
 		step.y = strip.size.y if r.size.x < 900 else minf(63*wide_rows,step.y/footnotes.size())
 	var shown_notes: int = 1 if r.size.x < 900 and not across else footnotes.size()
+	# 右侧竖条里两条都要折三行时放不下：只放第一条，占满整条（不出框；第二个词点卡底的词能查）
+	if side and footnotes.size() > 1 and wide_rows*(30 if large else 24)*1.17+4 > step.y:
+		shown_notes = 1
+		step.y = strip.size.y
 	for i: int in shown_notes:
 		var offset := Vector2(i*step.x,0) if across else Vector2(0,i*step.y)
 		var box := Rect2(strip.position+offset,step).grow_individual(-10,0,-9,0)
 		var term: String = footnotes[i].get_slice("　",0)
 		var w: float = width(_body,term,30 if large else 24)+8
 		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
-		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,2 if r.size.x < 900 else wide_rows)
+		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,maxi(2,wide_rows) if r.size.x < 900 else wide_rows)
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":box})
 	if not pending.is_empty():

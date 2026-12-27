@@ -38,6 +38,7 @@ func underlay(vp: Viewport, large: bool) -> Screen:
 
 func run() -> void:
 	var bad: int = 0
+	Screen.guard_seconds = 0.0   # 截图时按样例的步骤连点；换屏 0.4 秒的防护另有检查，这里不拦（有窗口时也一样）
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var folder: String = ""
 	if not args.is_empty() and args[0].begins_with("@"):
@@ -67,6 +68,7 @@ func run() -> void:
 		bad += await interact_sample(page,n)
 		print(n," zones=",page.zones.size()," labels=",page.audit.size())
 		bad += inspect_layout(n,page)
+		bad += old_words(n,page)
 		if page.zones.is_empty():
 			quit(1)
 			return
@@ -106,10 +108,26 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	if n == "rejected":
-		page.show_error("「浆糊罐」的肚子要攒东西，放不下别人的")
+		page.show_error("「浆糊罐」里面要存东西，放不进别的物品")
 		await process_frame
 		await process_frame
 	return 0
+
+## 样例画面上不许再有 15 号换词表左边那些旧写法（17 之后样例按引擎和剧情重出，回退了就报）。
+const OLD_WORDS := "接满|落方|落圆|瓢|[0-9.]+ ?杯|头一次响|正下方|块不够|近段|梢段|糊住|盖住|钉住|舀|合档|背囊|板材|弯法|升档"   # 居民对白里的「表决」是剧情原话，不查
+func old_words(n: String, page: Screen) -> int:
+	var re := RegEx.create_from_string(OLD_WORDS)
+	var texts: Array = page.audit.map(func(e: Dictionary) -> String: return str(e.text))
+	var peek: Variant = page.get("peek")
+	if peek != null and peek.visible:
+		texts.append_array(peek.audit.map(func(e: Dictionary) -> String: return str(e.text)))
+	var bad: int = 0
+	for t: String in texts:
+		var m: RegExMatch = re.search(t)
+		if m != null:
+			print(n," 旧写法「",m.get_string(),"」：",t)
+			bad += 1
+	return bad
 
 func inspect_layout(n: String, page: Screen) -> int:
 	var bad: int = 0

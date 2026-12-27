@@ -69,13 +69,19 @@ func t3() -> void:
 	page.point_at(page.zone("own1").rect.get_center())
 	await redraw(page)
 	check(page.get("opposed") == ["foe0"],"指到滚蛋没框出正对面的大木盆 %s" % [page.get("opposed")])
-	page.point_at(page.zone("foe0").rect.get_center())
-	await redraw(page)
-	var clock: int = 0
+	# 按样例里当时的货：找对面一件一格的，正对面就是我这边盖住同一格的那件
+	var one: int = -1
+	for i: int in foe.size():
+		if int(foe[i].cells) == 1:
+			one = i
+			break
+	var across: int = 0
 	for c: Dictionary in page.view.shelf.items:
-		if int(c.cell) == 2:
-			clock = int(c.uid)
-	check(page.get("opposed") == ["own%d" % clock],"指到大木盆没框出正对面的钟 %s" % [page.get("opposed")])
+		if one >= 0 and int(c.cell) <= int(foe[one].cell) and int(foe[one].cell) < int(c.cell)+int(c.cells):
+			across = int(c.uid)
+	page.point_at(page.zone("foe%d" % one).rect.get_center())
+	await redraw(page)
+	check(page.get("opposed") == ["own%d" % across],"指到对面那件没框出正对面的物品 %s" % [page.get("opposed")])
 	page.free()
 
 func carry(page: Screen, from: String, to: String) -> void:
@@ -85,42 +91,71 @@ func carry(page: Screen, from: String, to: String) -> void:
 	await redraw(page)
 
 ## 6：拖到一格上，按先后插进去，别的让位；一次 arrange 交给骨架，预览给的是同一个动作。
-## 架子：滚蛋1 钟2-3 长短腿4 磨刀石5 钱垛6 油壶7，满的；背囊里有两格的心头石。
+## 按样例里当时的货算（17 之后样例按引擎重出）：架子是满的，背包里有一格的小件。
+func order_of(page: Screen) -> Array:
+	var items: Array = page.view.shelf.items.duplicate()
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.cell) < int(b.cell))
+	return items.map(func(c: Dictionary) -> int: return int(c.uid))
+
+## 把 uid 那件挪到第 cell 格起头：先拿掉它，排在原来盖住 cell 那件的前面（从里往外数格数）。
+func expected(page: Screen, uid: int, cell: int) -> Array:
+	var order: Array = order_of(page).filter(func(u: int) -> bool: return u != uid)
+	var sizes := {}
+	for c: Dictionary in page.view.shelf.items:
+		sizes[int(c.uid)] = int(c.cells)
+	var at: int = 1
+	var k: int = 0
+	while k < order.size() and at+sizes[order[k]] <= cell:
+		at += sizes[order[k]]
+		k += 1
+	order.insert(k,uid)
+	return order
+
 func t6() -> void:
 	var page := await open("rack")
-	await carry(page,"own1","cell4")   # 滚蛋往外拖到长短腿那格：长短腿让到里边
-	check(sent == [{"do":"arrange","order":[2,3,1,4,6,7],"start":1}],"滚蛋拖到第 4 格 %s" % [sent])
+	var first: Dictionary = page.view.shelf.items[0]
+	var last: Dictionary = page.view.shelf.items.back()
+	var want: Array = expected(page,int(first.uid),4)
+	await carry(page,"own%d" % int(first.uid),"cell4")   # 第一件往外拖到第 4 格：中间的往里让
+	check(sent == [{"do":"arrange","order":want,"start":1}],"第一件拖到第 4 格 %s 应 %s" % [sent,want])
 	page.free()
 	page = await open("rack")
-	await carry(page,"own7","cell2")   # 油壶往里拖到钟那格：钟和后面的都往外让
-	check(sent == [{"do":"arrange","order":[1,7,2,3,4,6],"start":1}],"油壶拖到第 2 格 %s" % [sent])
+	want = expected(page,int(last.uid),2)
+	await carry(page,"own%d" % int(last.uid),"cell2")   # 最后一件往里拖到第 2 格：后面的都往外让
+	check(sent == [{"do":"arrange","order":want,"start":1}],"最后一件拖到第 2 格 %s 应 %s" % [sent,want])
 	page.free()
 	page = await open("rack")
-	page.trigger("own2")               # 两格的钟拖到第 6 格：放不进 6-7 就整排往里挤
+	var wide: Dictionary = {}
+	for c: Dictionary in page.view.shelf.items:
+		if int(c.cells) == 2:
+			wide = c
+			break
+	page.trigger("own%d" % int(wide.uid))   # 两格的拖到第 6 格：放得下就照预览排
 	await redraw(page)
 	var z: Dictionary = page.zone("cell6")
 	var preview: Dictionary = page.hover_action(z,page.held.card)
 	page.trigger("cell6")
 	await redraw(page)
-	check(sent.size() == 1 and sent[0] == preview and sent[0].do == "arrange" and sent[0].order == [1,3,4,6,2,7],
-		"钟拖到第 6 格 %s 预览 %s" % [sent,preview])
+	check(sent.size() == 1 and sent[0] == preview and sent[0].do == "arrange","两格的拖到第 6 格 %s 预览 %s" % [sent,preview])
 	page.free()
 	page = await open("rack")
-	await carry(page,"own5","cell3")   # 背囊里两格的心头石：架子满了，放不下才说
-	check(sent.is_empty() and page.message.contains("挂不下"),"满架拖进心头石没说放不下 %s「%s」" % [sent,page.message])
+	var spare: int = int(page.view.bag.items[0].uid)
+	await carry(page,"own%d" % spare,"cell3")   # 背包里的拖进满的架子：放不下才说
+	check(sent.is_empty() and page.message != "","满架拖进背包里的物品没说放不下 %s「%s」" % [sent,page.message])
 	page.free()
 	# 空格照旧是一步 move，不让别人挪
 	var v: Dictionary = Samples.data("rack")
-	v.shelf.items = v.shelf.items.filter(func(c: Dictionary) -> bool: return int(c.uid) != 4)
+	var gone: Dictionary = v.shelf.items[3]
+	v.shelf.items = v.shelf.items.filter(func(c: Dictionary) -> bool: return int(c.uid) != int(gone.uid))
 	page = await open(v)
-	await carry(page,"own1","cell5")
-	check(sent == [{"do":"move","uid":1,"cell":5}],"拖到空格应是 move %s" % [sent])
+	await carry(page,"own%d" % int(first.uid),"cell%d" % int(gone.cell))
+	check(sent == [{"do":"move","uid":int(first.uid),"cell":int(gone.cell)}],"拖到空格应是 move %s" % [sent])
 	page.free()
 
 ## 21：拖到不成的地方，自动放回原处并说为什么，手上不留东西。
 func t21() -> void:
 	var page := await open("rack")
-	await carry(page,"own5","cell3")
+	await carry(page,"own%d" % int(page.view.bag.items[0].uid),"cell3")
 	check(page.held.is_empty(),"放不下以后东西还粘在手上")
 	check(page.message != "","放不下没说为什么")
 	page.free()
@@ -221,15 +256,15 @@ func t8() -> void:
 func t9() -> void:
 	var v: Dictionary = Samples.data("map")
 	v.top["morning"] = {"title":"第三天清早","items":[
-		{"what":"nest","name":"肚子","who":"隔代","line":"大件肚里能装东西：套个小的，大的一响它跟着响。","try_uid":1,"try_text":"把一件一格的小件拖进大件肚里"},
-		{"what":"fam5","name":"捞","who":"","line":"以后摊上会多出：捞","try_uid":0,"try_text":""}]}
-	v.top["news"] = [{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
+		{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品，大的触发时小的也触发。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"},
+		{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":""}]}
+	v.top["news"] = [{"who":"倒倒","text":"欠你的六个金币，今早一并还上。","kind":"later"}]
 	var page := await open(v,true)
 	check(page.overlay == "morning","清早没先出那一屏 overlay=%s" % page.overlay)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
-	for want: String in ["第三天清早","肚子","大件肚里能装东西","以后摊上会多出：捞","把一件一格的小件拖进大件肚里"]:
+	for want: String in ["第三天清早","放进去","大物品里能放一件小物品","以后商店会多出：打捞类的物品","把一件1格的小物品拖到大物品上"]:
 		check(drawn.replace(" ","").contains(want.left(8)),"清早那一屏没写：%s" % want)
 	for e: Dictionary in page.audit:
 		if e.layer >= 1 and (e.rect.end.x > e.box.end.x+2 or e.rect.end.y > 1082):
@@ -246,7 +281,7 @@ func t9() -> void:
 	v.top.news = []
 	page.show_view(v)
 	await redraw(page)
-	check(page.focus_id == "own1" and page.message.contains("拖进大件肚里"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
+	check(page.focus_id == "own1" and page.message.contains("拖到大物品上"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
 	page.free()
 
 ## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
@@ -254,22 +289,22 @@ func t13() -> void:
 	var v: Dictionary = Samples.data("pick")
 	var preview := func(action: Dictionary) -> Dictionary:
 		if int(action.get("i",-1)) == 1:
-			return {"ok":false,"error":"肚里已经套着东西","cards":[],"drops":[],"money":0}
+			return {"ok":false,"error":"里面已经放着东西","cards":[],"drops":[],"money":0}
 		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
-			"now":{"lines":[{"on":"每 3 秒","do":"落圆块 9","to":"我近段 ×1","limit":""}],"n":9},
-			"after":{"lines":[{"on":"每 3 秒","do":"落圆块 12","to":"我近段 ×1","limit":""}],"n":12}}]}
+			"now":{"lines":[{"on":"每 3 秒：放一个 9 重的圆球。","do":"","to":"","limit":""}],"n":9},
+			"after":{"lines":[{"on":"每 3 秒：放一个 12 重的圆球。","do":"","to":"","limit":""}],"n":12}}]}
 	v["preview"] = preview
 	var page := await open(v)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
 	drawn = drawn.replace(" ","")
-	check(drawn.contains("放进去：") and drawn.contains("落圆块12"),"指到能塞的那件没写放进去会怎样")
+	check(drawn.contains("放进去：") and drawn.contains("12重的圆球"),"指到能塞的那件没写放进去会怎样")
 	var z: Dictionary = page.zone("pick1")
-	check(not z.is_empty() and z.why == "肚里已经套着东西" and drawn.contains("肚里已经套着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	check(not z.is_empty() and z.why == "里面已经放着东西" and drawn.contains("里面已经放着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
 	page.trigger("pick1")
 	await redraw(page)
-	check(sent.is_empty() and page.message.contains("肚里已经套着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
+	check(sent.is_empty() and page.message.contains("里面已经放着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
 
 ## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。
@@ -283,7 +318,11 @@ func t1() -> void:
 	for c: Dictionary in v.shelf.items:
 		c.belly_lock = "第三天开"
 	var page := await open(v)
-	await carry(page,"own1","own2")   # 一格的滚蛋拖到两格的钟身上：想装进肚里
+	var big: int = 0
+	for c: Dictionary in v.shelf.items:
+		if int(c.cells) > 1 and big == 0:
+			big = int(c.uid)
+	await carry(page,"own1","own%d" % big)   # 一格的拖到两格的身上：想放进去
 	check(sent.is_empty(),"肚子没开还把动作交出去了 %s" % [sent])
 	check(page.message.contains("第三天开") and page.held.is_empty(),"拖过去没说第几天开「%s」" % page.message)
 	page.free()

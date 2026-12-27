@@ -5,16 +5,137 @@
   "day": 1,
   "step": 3,
   "steps": 3,
-  "money": 1,
-  "spendable": 1,
-  "spent_today": 9,
+  "money": 10,
+  "spendable": 10,
+  "spent_today": 0,
   "high": 0,
   "high_max": 3,
   "sky": 0.5,
   "tonight": {
-   "name": "先押着",
+   "name": "一肚子",
+   "who": "一肚子",
+   "show": "气球",
    "kind": "住户",
-   "hint": "滚"
+   "origin": "住户",
+   "hint": "憋",
+   "shelf": [
+    {
+     "uid": 0,
+     "id": "nifeng",
+     "name": "泥封",
+     "cells": 1,
+     "cell": 1,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "软"
+     ],
+     "secs": 7,
+     "fam": "憋",
+     "flaw": null,
+     "terms": [
+      "封住"
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "day_line": "",
+     "star": {
+      "tier": 2,
+      "text": "改成：封住对方秒数最短的两件物品 2.7 秒",
+      "on": false
+     },
+     "flavor": "干了就掰不开。",
+     "belly": null,
+     "dents": [],
+     "patched": {
+      "mouth": null,
+      "bottom": null,
+      "lining": null
+     },
+     "price": 3,
+     "sell": 1,
+     "sell_note": "",
+     "partners": [],
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "every": "每 7 秒",
+     "every_secs": 7.0
+    }
+   ],
+   "live": [
+    {
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "terms": [
+      "封住"
+     ],
+     "n": -1,
+     "every": "每 7 秒",
+     "cell": 1,
+     "id": "nifeng",
+     "name": "泥封",
+     "plank": false
+    }
+   ],
+   "trick": "泥封每次触发，都封住你秒数最短的物品。",
+   "planks": [],
+   "line": "别跟我讲理！我一肚子气没处撒！"
   },
   "handle": "plain",
   "rank": 0,
@@ -30,7 +151,17 @@
    2,
    3
   ],
-  "money_pressure": 4
+  "money_pressure": 40,
+  "news": [],
+  "opens": {
+   "merge": "第二天开",
+   "nest": "第三天开",
+   "quest": "第三天开",
+   "plank": "第四天开",
+   "lining": "第五天开"
+  },
+  "money_note": "",
+  "morning": null
  },
  "shelf": {
   "cells": 5,
@@ -38,7 +169,7 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "滚蛋",
+    "name": "木蛋",
     "cells": 1,
     "cell": 1,
     "tier": 0,
@@ -48,177 +179,79 @@
     ],
     "secs": 3,
     "fam": "滚",
+    "flaw": null,
+    "terms": [
+     "放",
+     "圆球"
+    ],
     "lines": [
      {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
     "day_line": "",
     "star": {
-     "tier": 2,
-     "text": "己方低着时，直接落在外一段",
+     "tier": 1,
+     "text": "改成：放一个 17 重的圆球（我方更重时放到更外一段）",
      "on": false
     },
     "flavor": "叫它走，它真走。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
+    "belly": null,
     "dents": [],
     "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
+     "mouth": null,
+     "bottom": null,
+     "lining": null
     },
     "price": 3,
     "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 2,
-    "id": "changduantui",
-    "name": "长短腿",
-    "cells": 1,
-    "cell": 2,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方"
-    ],
-    "secs": 6,
-    "fam": "滚",
-    "lines": [
+    "sell_note": "",
+    "partners": [],
+    "says": [
      {
-      "on": "每两秒",
-      "do": "我的圆块外挪 31",
-      "to": "自己",
-      "limit": ""
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
      }
     ],
-    "day_line": "",
-    "star": {
-     "tier": 2,
-     "text": "也挪对面的：对面的圆块每两秒往里挪一段",
-     "on": false
-    },
-    "flavor": "坐上去就知道往哪边去。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
+    "every": "每 3 秒",
+    "every_secs": 3.0,
+    "tonight_only": false,
     "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "changbingyao",
-    "name": "长柄舀",
-    "cells": 1,
-    "cell": 3,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "嘴"
-    ],
-    "secs": 5,
-    "fam": "溢",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "照做一次，出80%力",
-      "to": "我最满的",
-      "limit": ""
-     }
-    ],
-    "day_line": "",
-    "star": null,
-    "flavor": "哪缸满舀哪缸。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 4,
-    "id": "sifangqian",
-    "name": "私房钱",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "滑"
-    ],
-    "secs": 6,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "攒进肚里 18",
-      "to": "自己",
-      "limit": ""
-     },
-     {
-      "on": "板刚歪向对面",
-      "do": "倒出肚里的成方",
-      "to": "梢段",
-      "limit": "每场 1 次"
-     }
-    ],
-    "day_line": "",
-    "star": {
-     "tier": 2,
-     "text": "改成对面舀满第一瓢就倒，倒在中段，每场两次",
-     "on": false
-    },
-    "flavor": "谁都不知道。——谁都知道。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 3,
-    "sell": 1,
-    "twin": false,
-    "bench": false,
-    "dead": false
+    "dead": false,
+    "belly_lock": "第三天开"
    }
   ],
   "planks": [],
   "segs": [
-   "近段 ×1",
-   "中段 ×2",
-   "梢段 ×3"
+   "内侧 ×1",
+   "中间 ×2",
+   "外侧 ×3"
   ],
   "arms": [
    1,
@@ -227,70 +260,53 @@
   ],
   "live": [
    {
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
+    "lines": [
+     {
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "terms": [
+     "放",
+     "圆球"
+    ],
+    "n": -1,
+    "every": "每 3 秒",
     "cell": 1,
     "id": "gundan",
-    "name": "滚蛋",
-    "plank": false,
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
-      "limit": ""
-     }
-    ],
-    "n": 9
-   },
-   {
-    "cell": 2,
-    "id": "changduantui",
-    "name": "长短腿",
-    "plank": false,
-    "lines": [
-     {
-      "on": "每两秒",
-      "do": "我的圆块外挪 31",
-      "to": "",
-      "limit": ""
-     }
-    ],
-    "n": 31
-   },
-   {
-    "cell": 3,
-    "id": "changbingyao",
-    "name": "长柄舀",
-    "plank": false,
-    "lines": [
-     {
-      "on": "接满",
-      "do": "照做一次，出80%力",
-      "to": "我最满的",
-      "limit": ""
-     }
-    ],
-    "n": 80
-   },
-   {
-    "cell": 4,
-    "id": "sifangqian",
-    "name": "私房钱",
-    "plank": false,
-    "lines": [
-     {
-      "on": "接满",
-      "do": "攒进肚里 18",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "板刚歪向对面",
-      "do": "倒出肚里的成方",
-      "to": "梢段",
-      "limit": "每场一次"
-     }
-    ],
-    "n": 18
+    "name": "木蛋",
+    "plank": false
    }
   ]
  },
@@ -304,144 +320,189 @@
   "options": [
    {
     "i": 2,
-    "name": "吃撑了的鹈鹕",
-    "line": "嘴里含着一口，不咽也不吐。",
+    "name": "一串螺蛳",
+    "line": "一个咬着一个的尾巴。",
     "shelf": [
      {
       "uid": 0,
-      "id": "shaohuidai",
-      "name": "捎回袋",
-      "cells": 1,
+      "id": "fengnitan",
+      "name": "老酒坛",
+      "cells": 2,
       "cell": 1,
       "tier": 0,
       "tier_name": "薄",
       "tags": [
-       "圆"
+       "气",
+       "软"
       ],
-      "secs": 6,
-      "fam": "滚",
+      "secs": 8,
+      "fam": "顶",
+      "flaw": null,
+      "terms": [
+       "外侧",
+       "气泡",
+       "减速",
+       "正对面",
+       "泥巴",
+       "放"
+      ],
       "lines": [
        {
-        "on": "圆块滚去对面",
-        "do": "攒进肚里 34",
-        "to": "自己",
+        "on": "每 8 秒：给对方外侧贴一个减 89 重的气泡。",
+        "do": "",
+        "to": "",
         "limit": ""
        },
        {
-        "on": "接满，若肚里有货时",
-        "do": "倒出肚里的成圆",
-        "to": "正下方",
-        "limit": ""
-       },
-       {
-        "on": "接满",
-        "do": "落圆 23",
-        "to": "正下方",
-        "limit": ""
-       }
-      ],
-      "day_line": "",
-      "star": null,
-      "flavor": "滚过去的，捎回来。",
-      "belly": {
-       "kind": "空",
-       "name": ""
-      },
-      "dents": [],
-      "patched": {
-       "mouth": "",
-       "bottom": "",
-       "lining": ""
-      },
-      "price": 3,
-      "sell": 1,
-      "twin": false
-     },
-     {
-      "uid": 0,
-      "id": "shuipiao",
-      "name": "水瓢",
-      "cells": 1,
-      "cell": 2,
-      "tier": 0,
-      "tier_name": "薄",
-      "tags": [
-       "嘴"
-      ],
-      "secs": 5,
-      "fam": "溢",
-      "lines": [
-       {
-        "on": "接满",
-        "do": "灌 4 杯",
-        "to": "我最满的",
-        "limit": ""
-       }
-      ],
-      "day_line": "",
-      "star": {
-       "tier": 1,
-       "text": "改灌最慢的那件，再给它加快",
-       "on": false
-      },
-      "flavor": "舀别家的，从不问。",
-      "belly": {
-       "kind": "空",
-       "name": ""
-      },
-      "dents": [],
-      "patched": {
-       "mouth": "",
-       "bottom": "",
-       "lining": ""
-      },
-      "price": 3,
-      "sell": 1,
-      "twin": false
-     }
-    ],
-    "loot": [
-     {
-      "uid": 0,
-      "id": "changduantui",
-      "name": "长短腿",
-      "cells": 1,
-      "cell": 0,
-      "tier": 0,
-      "tier_name": "薄",
-      "tags": [
-       "方"
-      ],
-      "secs": 6,
-      "fam": "滚",
-      "lines": [
-       {
-        "on": "每两秒",
-        "do": "我的圆块外挪 31",
-        "to": "自己",
+        "on": "同时自己减速 1.5 秒。",
+        "do": "",
+        "to": "",
         "limit": ""
        }
       ],
       "day_line": "",
       "star": {
        "tier": 2,
-       "text": "也挪对面的：对面的圆块每两秒往里挪一段",
+       "text": "还会：正对面的物品减速 5 秒（多出的 0.2 秒变成一团泥巴放下）",
        "on": false
       },
-      "flavor": "坐上去就知道往哪边去。",
-      "belly": {
-       "kind": "空",
-       "name": ""
-      },
+      "flavor": "闷久了，总要出口气。",
+      "belly": null,
       "dents": [],
       "patched": {
-       "mouth": "",
-       "bottom": "",
-       "lining": ""
+       "mouth": null,
+       "bottom": null,
+       "lining": null
+      },
+      "price": 5,
+      "sell": 2,
+      "sell_note": "",
+      "partners": [],
+      "says": [
+       {
+        "text": "每 8 秒：给对方外侧贴一个减 89 重的气泡。",
+        "marks": [
+         {
+          "at": 2,
+          "len": 1,
+          "kind": "num"
+         },
+         {
+          "at": 9,
+          "len": 2,
+          "kind": "term",
+          "key": "外侧"
+         },
+         {
+          "at": 16,
+          "len": 2,
+          "kind": "num"
+         },
+         {
+          "at": 21,
+          "len": 2,
+          "kind": "term",
+          "key": "气泡"
+         }
+        ]
+       },
+       {
+        "text": "同时自己减速 1.5 秒。",
+        "marks": [
+         {
+          "at": 4,
+          "len": 2,
+          "kind": "term",
+          "key": "减速"
+         },
+         {
+          "at": 7,
+          "len": 3,
+          "kind": "num"
+         }
+        ]
+       }
+      ],
+      "every": "每 8 秒",
+      "every_secs": 8.0
+     }
+    ],
+    "loot": [
+     {
+      "uid": 0,
+      "id": "gundan",
+      "name": "木蛋",
+      "cells": 1,
+      "cell": 0,
+      "tier": 0,
+      "tier_name": "薄",
+      "tags": [
+       "圆"
+      ],
+      "secs": 3,
+      "fam": "滚",
+      "flaw": null,
+      "terms": [
+       "放",
+       "圆球"
+      ],
+      "lines": [
+       {
+        "on": "每 3 秒：放一个 12 重的圆球。",
+        "do": "",
+        "to": "",
+        "limit": ""
+       }
+      ],
+      "day_line": "",
+      "star": {
+       "tier": 1,
+       "text": "改成：放一个 17 重的圆球（我方更重时放到更外一段）",
+       "on": false
+      },
+      "flavor": "叫它走，它真走。",
+      "belly": null,
+      "dents": [],
+      "patched": {
+       "mouth": null,
+       "bottom": null,
+       "lining": null
       },
       "price": 3,
       "sell": 1,
-      "twin": false
+      "sell_note": "",
+      "partners": [],
+      "says": [
+       {
+        "text": "每 3 秒：放一个 12 重的圆球。",
+        "marks": [
+         {
+          "at": 2,
+          "len": 1,
+          "kind": "num"
+         },
+         {
+          "at": 6,
+          "len": 1,
+          "kind": "term",
+          "key": "放"
+         },
+         {
+          "at": 10,
+          "len": 2,
+          "kind": "num"
+         },
+         {
+          "at": 15,
+          "len": 2,
+          "kind": "term",
+          "key": "圆球"
+         }
+        ]
+       }
+      ],
+      "every": "每 3 秒",
+      "every_secs": 3.0
      }
     ],
     "money": 2
