@@ -418,7 +418,7 @@ static func _person(x: Dictionary) -> String:
 	return ""
 
 
-## 「某某的店」：显示名以「的」结尾的（放账的）不再多一个的。
+## 「某某的店」：显示名以「的」结尾的（记账的）不再多一个的。
 static func _shop_of(who: String) -> String:
 	return who + ("店" if who.ends_with("的") else "的店")
 
@@ -523,7 +523,7 @@ static func _after_when(state: Dictionary, after: String) -> String:
 	return "以后"
 
 
-## 收件人后面带一句它是谁（统筹 12-27：「送给郎中掂掂（拿药盘称东西的）」），从 roles.json 的 is 取。
+## 收件人后面带一句它是谁（统筹 12-27：「送给大夫掂掂（拿药盘称东西的）」），从 roles.json 的 is 取。
 static func _who_is(who: String) -> String:
 	var p: Dictionary = RunWords._json("roles").get("people", {}).get(who, {})
 	var t := str(p.get("is", ""))

@@ -118,6 +118,12 @@ func _cover() -> void:
 				var mouth := item._mouth_rect(1)
 				assert(mouth.end.y<=box.position.y+box.size.y*item._art.bounds.x,"口压水 "+sample.id)
 				ink.append(mouth.grow(2))
+			# 强化多出来的那格：写的字（「+2」或总数）要整个放得下，不许截成半截
+			for m: Dictionary in item.dent_marks():
+				if int(m.i) < 0:
+					var label := str(m.get("label",""))
+					var wide := Cut.title().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,item.MORE_PX).x
+					assert(label != "" and wide <= m.rect.size.x-2,"强化那格写不下「%s」 %s %s" % [label,sample.id,size])
 			var fraction := _overlap(item,box,ink)
 			ranks.append([fraction,"%s %dx%d" % [sample.id,int(size.x),int(size.y)]])
 			if fraction>mask_peak:
