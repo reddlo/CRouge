@@ -409,11 +409,7 @@ func _show_item(ref: String) -> void:
 	if extra:
 		live += "\n" + "，".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
-	var shown: Dictionary = replay.cards[ref]
-	if int(shown.get("side",0)) == 1:   # 点开对手的物品：卡上「对方」「我方」换成「你」「它」（第五轮 2，Copy.pov_text）
-		shown = shown.duplicate()
-		shown["foe_view"] = true
-	_tip.setup(shown,live)
+	_tip.setup(replay.cards[ref],live)
 	_tip.figure.set_water(item.water)
 	_tip.figure.set_mouth(item.mouth)
 	_tip.figure.set_contents(item.stored,item.marks)
