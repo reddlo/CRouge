@@ -73,7 +73,7 @@
 {"id":"dingtouban","name":"顶牛板","abil":[{"on":"hit_own","do":[{"a":"push","pile":{"side":"opp","seg":"here"},"dir":"in","share":100}]}],"text":"对方动了我方的块时：把对方这一段 {n} 重量的块推向内侧。只能铺在中间或外侧。","segs":[2,3]},
 {"id":"ganzhaban","name":"沉底板","abil":[{"on":"pop_own","do":[{"a":"boost_next","who":"slowest","share":100}]}],"text":"我方气泡破了时：触发最少的物品下一个块重量 +{n}。"},
 {"id":"louqiban","name":"泄气板","abil":[{"on":"high","do":[{"a":"prick","side":"own"}]}],"text":"对方变得更重时：戳破我方所有的气泡，让我方变重。"},
-{"id":"zuban","name":"路障板","abil":[{"on":"roll_opp","if":"low","do":[{"a":"nail","pile":{"side":"opp","seg":"near","shape":"圆"},"share":100}]}],"segs":[1],"text":"我方更重时，对方圆球滚动：固定对方内侧 {n} 重量的圆球，让它滚不过来。"},
+{"id":"zuban","name":"绊球板","abil":[{"on":"roll_opp","if":"low","do":[{"a":"nail","pile":{"side":"opp","seg":"near","shape":"圆"},"share":100}]}],"segs":[1],"text":"我方更重时，对方圆球滚动：固定对方内侧 {n} 重量的圆球，让它滚不过来。"},
 {"id":"fenban","name":"对调板","abil":[{"on":"seg_fall","if":"high","do":[{"a":"swap","share":100}]}],"segs":[2,3],"text":"对方更重时，有块放到这一段：和对方这一段交换 {n} 重量。只能铺在中间或外侧。"},
 {"id":"hanban","name":"晒干板","abil":[{"on":"call_me","do":[{"a":"turn","pile":{"side":"own","seg":"here","shape":"软"},"to":"方","share":100}]}],"text":"我方每装满 1 桶水：把这一段 {n} 重量的泥巴变成方块。"},
 {"id":"pingdiban","name":"平衡板","abil":[{"on":"flat","do":[{"a":"open","who":"fullest","share":100}]}],"tune":80,"text":"两边差不多重时：马上要触发的物品加速 {n}。"},
