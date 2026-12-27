@@ -79,6 +79,12 @@ func _hold_base() -> void:
 		_base.call("pause")
 
 
+## 这张画面上面没有外壳页盖着了（或者外壳没收那一下暂停）：让它重新接鼠标和按键。
+func release_overlay() -> void:
+	if current != null and not phase in OVERLAYS and current.has_method("set_overlay_open"):
+		current.call("set_overlay_open", false)
+
+
 func show_error(why: String) -> void:
 	if current != null and current.has_method("show_error"):
 		current.call("show_error", why)
@@ -205,6 +211,8 @@ func _show_after(data: Dictionary) -> void:
 		_setup_battle()
 	if stale and current.get("replay") != null:
 		current.get("replay").get("options")["stale"] = true   # 板上是重打的样子，收场只看结果那张
+	# 结果亮着时开过暂停单再回来：战斗画面还当自己被盖着，「继续」和按键全不理（深查 2）
+	release_overlay()
 	if current.has_method("seek_seconds") and bool(current.get("ready_to_play")):
 		current.call("pause")
 		current.call("seek_seconds", float(current.get("replay").get("score").get("duration")))

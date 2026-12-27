@@ -28,10 +28,7 @@ static func overlay(name: String, m: Node) -> Dictionary:
 
 ## 见过的：按族排的物品卡片。没见过的不给（界面画黑影要的是 seen=false 的卡，这里先只给见过的）。
 static func seen(m: Node) -> Dictionary:
-	var ids: Array = (m.meta.get("seen", []) as Array).duplicate()
-	for id: Variant in m.state.get("seen", []):
-		if not ids.has(id):
-			ids.append(id)
+	var ids: Array = preload("res://src/shell/seen_marks.gd").seen_items(m.meta)  # meta.seen、state.seen 记的是场面，不是物品
 	var items: Array = []
 	var table: Dictionary = RunData.items()
 	for id: Variant in ids:
