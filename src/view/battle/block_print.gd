@@ -29,7 +29,10 @@ static func source(shape: String, variant: int) -> Dictionary:
 	var path := V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
 	var tex: Texture2D = load(path)
 	var region := Rect2(Vector2.ZERO, tex.get_size())
-	var out := {"tex": tex, "region": region, "outline": _contour(tex, region), "aspect": region.size.x / region.size.y}
+	var ring := _contour(tex, region)
+	if shape != "方":
+		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	var out := {"tex": tex, "region": region, "outline": ring, "aspect": region.size.x / region.size.y}
 	_sources[key] = out
 	return out
 
@@ -45,7 +48,7 @@ static func _contour(tex: Texture2D, region: Rect2) -> PackedVector2Array:
 	bits.create_from_image_alpha(part, 0.5)
 	var best := PackedVector2Array()
 	var best_area := 0.0
-	for poly: PackedVector2Array in bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, part.get_size()), 1.5):
+	for poly: PackedVector2Array in bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, part.get_size()), maxf(2.0, part.get_height() / 160.0)):
 		var area := absf(_area(poly))
 		if area > best_area:
 			best_area = area
@@ -55,6 +58,18 @@ static func _contour(tex: Texture2D, region: Rect2) -> PackedVector2Array:
 		best[i] = best[i] / size
 	return best
 
+## 磨角（Chaikin）：每条边取四分之一、四分之三两点，台阶磨成顺滑的曲线，形状不变大小。
+static func _smooth(pts: PackedVector2Array) -> PackedVector2Array:
+	if pts.size() < 3:
+		return pts
+	var out := PackedVector2Array()
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	return out
+
 static func _area(pts: PackedVector2Array) -> float:
 	var sum := 0.0
 	for i: int in pts.size():
@@ -63,19 +78,26 @@ static func _area(pts: PackedVector2Array) -> float:
 		sum += a.x * b.y - b.x * a.y
 	return sum * 0.5
 
-## 外线：轮廓按这块的实际大小放好再往外扩 1 个单位，画一道等宽的线。线宽不随块的大小变。
+## 外线：轮廓按这块的实际大小放好，往外扩一道线宽，整块涂敌我色垫在图后面，图盖住里面，露出来的就是一道等宽的边。
+## 用填充不用粗折线：粗折线在拐角处会出尖刺。外圈再描一道 1 个单位的细线做抗锯齿。线宽不随块的大小变。
 static func outline(c: CanvasItem, shape: String, variant: int, face: Rect2, color: Color) -> void:
 	var norm: PackedVector2Array = source(shape, variant).outline
 	if norm.size() < 3:
-		c.draw_rect(face, color, false, LINE)
+		c.draw_rect(face.grow(LINE * 0.5), color, false, LINE)
 		return
 	var pts := PackedVector2Array()
 	for q: Vector2 in norm:
 		pts.append(face.position + q * face.size)
-	var grown := Geometry2D.offset_polygon(pts, 1.0, Geometry2D.JOIN_ROUND)
-	var ring: PackedVector2Array = grown[0] if not grown.is_empty() else pts
-	ring.append(ring[0])
-	c.draw_polyline(ring, color, LINE, true)
+	var grown := Geometry2D.offset_polygon(pts, LINE, Geometry2D.JOIN_ROUND)
+	if grown.is_empty():
+		return
+	var ring: PackedVector2Array = grown[0]
+	if Geometry2D.triangulate_polygon(ring).is_empty():
+		return
+	c.draw_colored_polygon(ring, color)
+	var edge := ring.duplicate()
+	edge.append(ring[0])
+	c.draw_polyline(edge, color, 1.0, true)
 
 ## 按图的宽高比放进这堆的框，不单向拉伸：气泡贴着框顶（挂在板下），其余贴着框底（压在板上）。
 static func fit(shape: String, dims: Vector2, aspect: float) -> Rect2:
@@ -92,9 +114,9 @@ static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, vari
 	var src := source(shape, variant)
 	Cut.place(c,at, angle)
 	var face := fit(shape, dims, float(src.aspect))
-	c.draw_texture_rect_region(src.tex,face,src.region)
 	if side>=0:
 		outline(c, shape, variant, face, Cut.team(side))
+	c.draw_texture_rect_region(src.tex,face,src.region)
 	if strike:
 		Cut.place(c,at, angle, dims / 100)
 		match shape:
