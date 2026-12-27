@@ -470,7 +470,7 @@ static func _split_long(rows: Array) -> bool:
 			continue
 		if not r["limits"].is_empty() or not r["mod"].is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）
 			continue
-		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 石碾子）
+		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 大滚筒）
 			var tight := PackedStringArray([acts[0]])
 			for k in range(1, acts.size()):
 				tight.append(acts[k].replace("让自己", "自己") if acts[k].begins_with("让自己") else acts[k])
@@ -627,7 +627,7 @@ static func _merge_extra(rows: Array) -> bool:
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
-			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（接漏碗）：没条件的那条当主句
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（杯子塔）：没条件的那条当主句
 				var tmp := a
 				a = b
 				b = tmp

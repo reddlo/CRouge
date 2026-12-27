@@ -30,6 +30,9 @@ var overflow: Dictionary = {}
 var screens: int = 0
 var tried: Dictionary = {}
 var synced: bool = false
+var plan: RefCounted = null    # --exits：退出重进计划（exit_plan.gd）
+var run_marks: Array = []      # 每局：开局时刻、收场时刻、报错条数、内存
+var _run_started: int = 0
 
 
 func start(main: Node) -> void:
@@ -40,6 +43,9 @@ func start(main: Node) -> void:
 	rng.seed = int(m.args.get("seed", 1)) * 7919
 	runs_wanted = maxi(1, int(m.args.get("runs", 1)))
 	stop_day = int(m.args.get("stop-day", 0))
+	if m.args.has("exits"):
+		plan = load("res://src/shell/exit_plan.gd").new(str(m.args.exits))
+	probe.guard = m.guard
 	add_child(probe)
 	_loop.call_deferred()
 
@@ -48,6 +54,12 @@ func _loop() -> void:
 	while steps < MAX_STEPS:
 		await _settle()
 		var v: Dictionary = m.shown
+		if plan != null:
+			var went: int = await _exits(v)
+			if went == 2:
+				return   # 已经保存并退出，下一次启动接着来
+			if went == 1:
+				continue
 		if _finished(v):
 			break
 		var sig := _signature(v)
@@ -95,6 +107,8 @@ func _calm() -> void:
 ## 用来确认跨局记录接得上。
 func _finished(v: Dictionary) -> bool:
 	var phase := str(v.get("phase", ""))
+	if plan != null:
+		return _finished_long(v, phase)
 	if phase in ["handle", "map"]:
 		started_run = true
 		if runs_done >= 1 and meta_after.is_empty():
@@ -183,7 +197,7 @@ func _battle(page: Control) -> void:
 	var stage_at: Vector2 = page.get("_stage").position
 	if float(page.get("speed")) < 4.0:
 		await _click_at(page, hud.call("button", 5).get_center() + stage_at)
-	if not _watch(int(m.shown.get("top", {}).get("day", 0))):
+	if not _watch(int(m.shown.get("top", {}).get("day", 0))) and not (plan != null and plan.wants("战斗中")):
 		var bar: Rect2 = hud.get("SCRUB")
 		await _click_at(page, Vector2(bar.end.x - 3, bar.get_center().y) + stage_at)  # 拖进度条到最后
 	var replay: Object = page.get("replay")
@@ -194,11 +208,22 @@ func _battle(page: Control) -> void:
 		probe.sample()
 		await get_tree().process_frame
 		limit += 1
+		if plan != null and plan.wants("战斗中") and float(page.get("clock")) > 1.5:
+			await _leave("战斗中")
+			return
 		if sync > 0 and _falling(page):
 			await _sync_capture(page)
 			sync = 0
 		if not bool(page.get("playing")) and float(page.get("clock")) < float(replay.get("score").get("duration")):
 			await _click_at(page, hud.call("button", 0).get_center() + stage_at)
+	if plan != null and plan.wants("战斗结算"):
+		await _leave("战斗结算")
+		return
+	if page.has_method("outcome_shown") and bool(page.call("outcome_shown")):
+		# 收场那张（路边战斗的结果）：「继续」是正中那块大按钮，不是底下控制条；刚亮出来 0.6 秒内不接
+		await get_tree().create_timer(0.7).timeout
+		await _click_at(page, (hud.get("OUTCOME_GO") as Rect2).get_center() + stage_at)
+		return
 	await _click_at(page, hud.call("button", 0).get_center() + stage_at)
 
 
@@ -328,7 +353,10 @@ func _want(v: Dictionary) -> Dictionary:
 	var sig := _signature(v)
 	if sig == _want_sig:
 		return _want_last
+	var t0 := Time.get_ticks_msec()
 	_want_last = _think(v)
+	if Time.get_ticks_msec() - t0 > 300:
+		print("AP_THINK %d ms %s" % [Time.get_ticks_msec() - t0, sig])   # 机器人自己想太久，算不到游戏头上
 	_want_sig = sig
 	return _want_last
 
@@ -422,12 +450,87 @@ func _key(code: Key) -> void:
 		await get_tree().process_frame
 
 
-func _finish() -> void:
+## 长跑（--exits）：局数按跨局记录里打完的局数算，进程可以中途退出再起。
+func _finished_long(v: Dictionary, phase: String) -> bool:
+	if phase in ["handle", "map"] and _run_started == 0:
+		_run_started = Time.get_ticks_msec()
+	if phase == "end" and not _end_noted:
+		_note_end()
+	if phase == "title" and int(m.meta.get("runs", 0)) >= runs_wanted:
+		return true
+	return m.args.has("max-screens") and screens >= int(m.args.get("max-screens", 0))   # 坏档那几条：接上以后走几张就收
+
+var _end_noted := false
+
+func _note_end() -> void:
+	if _end_noted:
+		return
+	_end_noted = true
+	run_marks.append({"run": int(m.meta.get("runs", 0)) + 1, "day": int(m.state.get("day", 0)), "high": int(m.state.get("high", 0)),
+		"ending": str(m.state.get("now", {}).get("ending", "")), "secs": snappedf((Time.get_ticks_msec() - _run_started) / 1000.0, 0.1),
+		"errors": m.guard.count, "static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1),
+		"video_mib": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1)})
+
+## 退出重进：0 照常玩；1 这一步做了别的（点了继续、开了一层），重新看画面；2 已经保存退出。
+func _exits(v: Dictionary) -> int:
+	var phase := str(v.get("phase", ""))
+	if phase == "title":
+		_end_noted = false
+		_run_started = 0
+		if m.store.has_run() and (not plan.pending().is_empty() or m.args.has("resume")):
+			m.on_action({"do": "continue"})
+			return 1
+		return 0
+	if not plan.pending().is_empty():
+		var r: Dictionary = plan.check(m)
+		print("EXIT_CHECK %s %s" % [str(r.get("ok")), JSON.stringify(r)])
+		if _run_started == 0:
+			_run_started = Time.get_ticks_msec()
+		return 1
+	var kind: String = plan.kind_of(m)
+	if plan.wants(kind) and not m.busy():
+		await _leave(kind)
+		return 2
+	return 1 if _open_for_plan(v) else 0
+
+## 想试的那一层（配件店、改装台、托付、图鉴）还没试过、这一页正好开得了，就先开上。
+func _open_for_plan(v: Dictionary) -> bool:
+	var page: Control = m.stage.page()
+	if page == null or not page.has_method("zone"):
+		return false
+	var phase := str(v.get("phase", ""))
+	var overlay := str(page.get("overlay")) if "overlay" in page else ""
+	var ready := func(id: String) -> bool: return not page.zone(id).is_empty() and str(page.zone(id).get("why", "")) == ""
+	if overlay == "":
+		if phase in ["map", "rack", "night"] and plan.wants("托付") and ready.call("quests"):
+			page.trigger("quests")
+			return true
+		if phase == "map" and plan.wants("图鉴"):
+			m.on_action({"do": "seen"})
+			return true
+		if phase == "shop" and (plan.wants("配件店") or plan.wants("改装台")) and ready.call("service"):
+			page.trigger("service")
+			return true
+	elif overlay == "service" and plan.wants("改装台") and not plan.wants("配件店") and ready.call("swap"):
+		page.trigger("swap")
+		return true
+	return false
+
+## 记下局面，走外壳自己的「保存并退出」。
+func _leave(kind: String) -> void:
+	plan.leave(m, kind)
+	print("EXIT_LEAVE %s %s" % [kind, _signature(m.shown)])
+	_finish(true)
+	m.quit_game()
+
+
+func _finish(leaving: bool = false) -> void:
 	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
 		"error_texts": m.guard.seen_texts, "problems": problems, "outcomes": outcomes, "meta_after": meta_after,
 		"runs_done": runs_done, "backdoor": backdoor, "mem": mem_log, "bot": str(m.args.get("bot", "greedy")),
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
-		"ended_at": str(m.shown.get("phase", ""))}
+		"ended_at": str(m.shown.get("phase", "")), "runs": run_marks, "leaving": leaving,
+		"static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)}
 	var text := JSON.stringify(report, " ")
 	print("AUTOPLAY_REPORT " + JSON.stringify(report))
 	if shots != "":
@@ -435,6 +538,9 @@ func _finish() -> void:
 		if f != null:
 			f.store_string(text)
 	var ok: bool = problems.is_empty() and m.guard.script_errors == 0
+	if leaving:
+		print("AUTOPLAY_LEAVE ok=%s" % ok)
+		return
 	print("AUTOPLAY_DONE ok=%s steps=%d screens=%d script_errors=%d errors=%d overflow=%d" % [
 		ok, steps, screens, m.guard.script_errors, m.guard.count, overflow.size()])
 	get_tree().quit(0 if ok else 1)

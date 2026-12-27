@@ -3,13 +3,15 @@
     <path d="M181 421 H331 V447 H327 V451 H185 V447 H181 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
-    <path id="cavity" transform="translate(256 264) scale(1.10) translate(-256 -264)" d="M161 161 H351 Q364 161 369 174 L422 322 Q427 336 412 336 H100 Q85 336 90 322 L143 174 Q148 161 161 161 Z"/>
+    <path id="cavity" d="M119 135H393L420 169L489 376L452 414H60L23 376L92 169Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
-    <path fill-rule="evenodd" d="M269 -41 A67 67 0 1 1 269 93 A67 67 0 1 1 269 -41 Z M269 6 A20 20 0 1 0 269 46 A20 20 0 1 0 269 6 Z"/>
-    <path d="M202 61 H326 L347 75 L358 107 L338 125 H190 L170 107 L181 75 Z"/>
-    <path fill-rule="evenodd" d="M113 122 H399 L432 163 L504 380 L457 427 H55 L8 380 L80 163 Z M161 161 H351 Q364 161 369 174 L422 322 Q427 336 412 336 H100 Q85 336 90 322 L143 174 Q148 161 161 161 Z"/>
-    <path d="M181 447 H331 L295 485 L273 552 L249 601 L230 552 L213 485 Z"/>
+    <circle cx="269" cy="26" r="54" fill="none" stroke="#181926" stroke-width="26"/>
+    <path fill="#181926" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M206 74H322L336 84L343 104L333 112H195L185 104L192 84Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M119 135H393L420 169L489 376L452 414H60L23 376L92 169Z"/>
+    <path fill="#181926" d="M37 336H475L489 376L452 414H60L23 376Z"/>
+    <path fill="#181926" d="M182 114H344L335 137H190Z M199 128H332V153H199Z"/>
+    <path fill="#181926" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M198 455H312L288 481L265 549L249 581L238 549L220 481Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
     <path d="M206 69 Q261 76 322 67 L302 77 Q257 83 206 69 Z M165 124 H355 L325 134 H205 Z"/>

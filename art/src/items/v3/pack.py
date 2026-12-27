@@ -15,6 +15,7 @@
 """
 
 import argparse
+import copy
 import itertools
 import json
 import math
@@ -62,11 +63,33 @@ CROSS_EXEMPT = {
     ("xuyuhulu", "menhulu"): "涂黑都是细颈大肚瓶；上色后花瓶是敞口加一道绿腰带、紫圈足，瓶中船是软木塞加瓶里一条船（2026-12-27，对比图 blind/fixc-check）",
     ("fupiao", "menkan"): "涂黑都是竖着的一块方板；上色后温度计是纸白板上一根紫液玻璃管，捕鼠夹是板上一副弹簧夹和一块奶酪（2026-12-27，对比图 blind/fixc-check）",
     ("jieshuidie", "menkan"): "涂黑都是竖着的一块；上色后买菜袋是紫提手的布袋、袋口冒出菜叶和萝卜，捕鼠夹是板上一副弹簧夹和一块奶酪（2026-12-27，对比图 blind/fixd-check）",
+    ("guoba", "nitong"): "涂黑都是上宽一块；上色后糊面包是一片带咬口的面包、绿边，泥桶是木桶口上淌紫泥（2026-12-27，对比图 blind/fixe-check）",
+    ("wutan", "shuipiao"): "涂黑都是带把的直筒；上色后暖水瓶是软木塞加斜格藤编，马克杯是光身杯加一道紫带（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "douyanban"): "涂黑都是一团方块；上色后零钱袋是两颗扣珠的紫边钱包，栅栏是一排尖板加绿横条（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "niguan"): "上色后零钱袋是顶上两颗扣珠的钱包，泥罐是盖口加下半截紫泥（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "dingzhen"): "上色后零钱袋是两颗扣珠的软钱包，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixe-check）",
+    ("chouti", "menban"): "涂黑都是一大块方的；上色后抽屉是柜子拉出一只白抽屉，大门是拱形双开门（2026-12-27，对比图 blind/fixe-check）",
+    ("chouti", "qianxiang"): "涂黑都是方箱；上色后抽屉是拉出一只抽屉，钱箱是带锁的横条木箱（2026-12-27，对比图 blind/fixe-check）",
+    ("daoguaping", "louqiqiu"): "涂黑都是一颗圆球；上色后椰子是切口紫圈加一根绿苇管，漏气皮球是紫色瓣加补丁和挂环（2026-12-27，对比图 blind/fixf-check）",
+    ("buding", "famahe"): "涂黑都是上窄下宽；上色后围裙是挂脖紫带加绿系带和大口袋，积木是方块圆柱三角摞起来（2026-12-27，对比图 blind/fixf-check）",
+    ("shaguo", "taomiluo"): "涂黑都是一口宽锅；上色后砂锅是盖子盖钮加紫耳，淘米箩是绿箩里冒尖的白米（2026-12-27，对比图 blind/fixf-check）",
+    ("modaoshi", "bangke"): "涂黑都是一团胖的；上色后盐罐是撒孔盖加紫箍绿腰带，蚌壳是一片片放射纹的白贝壳（2026-12-27，对比图 blind/fixf-check）",
+    ("konglibao", "nitong"): "涂黑都是上面冒一团的桶；上色后啤酒杯是绿木箍杯加白沫和把手，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixg-check）",
+    ("konglibao", "modaoshi"): "上色后啤酒杯是绿木箍杯加白沫和把手，盐罐是撒孔盖加紫箍斜放（2026-12-27，对比图 blind/fixg-check）",
+    ("dongua", "migang"): "涂黑都是半圆一大块；上色后大南瓜是一瓣瓣鼓棱加绿蒂，冰屋是砖缝加拱门洞（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "nitong"): "涂黑都是上面冒一排的方块；上色后火柴盒是推开的盒里一排紫火柴头，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "konglibao"): "上色后火柴盒是方盒加一排紫火柴头，啤酒杯是绿木箍杯加白沫和把手（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "dingzhen"): "上色后火柴盒是方盒加一排紫火柴头，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixh-check）",
+    ("tuokuang", "nitong"): "涂黑都是一只桶；上色后垃圾桶是掀开一半的绿盖加探出的紫菜叶，泥桶是桶口淌紫泥（2026-12-27，对比图 blind/fixi-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
 # 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
-BELLY_EXEMPT = {"chaihuoduo": 0.25}
+BELLY_EXEMPT = {"chaihuoduo": 0.25, "xiangjiaopi": 0.24,
+                # 下面几件统一线宽后肚子不到 25%，外轮廓加粗、里面不加粗也不够，统筹定按实际值放行（12-27）
+                "tangxi": 0.16, "taotong": 0.24, "qigubao": 0.21, "chaowang": 0.21, "qiaogun": 0.23, "nidou": 0.14,
+                # 外沿结构线改成外轮廓以后（统筹 12-27 定）
+                "doudi": 0.24, "chengpan": 0.21, "tizi": 0.24}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
 
 
 def tag(el):
@@ -86,6 +109,72 @@ def raster(svg_text, width=None):
     return Image.open(BytesIO(bytes(data))).convert("RGBA")
 
 
+# 线宽统一（统筹 12-27）：按架上 1280×720 的实际显示，外轮廓几像素；结构线、细节按比例。
+# 源稿不动，打包时把每条描边的 stroke-width 换算成这个粗细（把元素自身的缩放和成品缩放都算进去）。
+# 填色块画的轮廓不归这里管。--raw-lines 关掉，--lines 1格,2格,3格 试别的数。
+SHELF_PX = {1: 71, 2: 151, 3: 231}
+LINE_PX = {1: 4.5, 2: 6.0, 3: 7.0}
+LINE_RATIO = (1.0, 0.6, 0.35)          # 外轮廓、结构线、细节
+_env = __import__("os").environ.get("PACK_LINES", "")   # 子进程从环境变量拿命令行的设定
+LINES_ON = _env != "raw"
+# 统一过线宽的，肚子下限和四级剪影重合上限放宽（统筹 12-27 定）
+BELLY_MIN_LINES = 0.25
+TIER_IOU_LINES = 0.97
+# 外轮廓照标准加粗，里面的结构线、细节线不比源稿粗（1 格肚子小的几件，统筹 12-27 定）
+KEEP_INNER = {"wangdou", "xiantuan", "chenggan", "tangxi", "taotong", "konglibao", "qigubao", "chaowang", "qiaogun", "nidou"}
+# 外轮廓一半是填色块、一半是描边，统一以后两样对不上、露出碎边的，先照源稿，交画图线改成全描边
+RAW_LINES = set()   # 球兜原来在这里，12-27 口沿改成全描边后拿掉
+if _env and _env != "raw":
+    LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in _env.split(",")))))
+SHAPES = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
+
+
+def transform_scale(text):
+    """svg 变换串的线性缩放（行列式开方）。"""
+    a, b, c, d = 1.0, 0.0, 0.0, 1.0
+    for name, args in re.findall(r"(\w+)\s*\(([^)]*)\)", text or ""):
+        v = [float(x) for x in re.split(r"[\s,]+", args.strip()) if x]
+        if name == "scale":
+            m = (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0])
+        elif name == "matrix":
+            m = (v[0], v[1], v[2], v[3])
+        elif name == "rotate":
+            r = math.radians(v[0])
+            m = (math.cos(r), math.sin(r), -math.sin(r), math.cos(r))
+        elif name in ("skewX", "skewY"):
+            m = (1.0, 0.0, 0.0, 1.0)
+        else:
+            continue
+        a, b, c, d = a * m[0] + c * m[1], b * m[0] + d * m[1], a * m[2] + c * m[3], b * m[2] + d * m[3]
+    return math.sqrt(abs(a * d - b * c))
+
+
+def line_rank(sw):
+    return 0 if sw >= 20 else (1 if sw >= 11 else 2)
+
+
+def with_lines(layer, unit, target, keep_inner=False):
+    """layer 的副本，描边换成统一粗细。unit：512 坐标一单位在架上多少像素；target：外轮廓架上像素。
+    keep_inner：结构线、细节线不比源稿粗。"""
+    out = copy.deepcopy(layer)
+
+    def walk(el, k, sw, stroke):
+        k *= transform_scale(el.get("transform"))
+        sw = el.get("stroke-width", sw)
+        stroke = el.get("stroke", stroke)
+        if tag(el) in SHAPES and stroke not in (None, "none") and sw and float(sw) > 0:
+            rank = line_rank(float(sw))
+            new = target * LINE_RATIO[rank] / (unit * k)
+            if keep_inner and rank > 0:
+                new = min(new, float(sw))
+            el.set("stroke-width", f"{new:.3f}")
+        for child in el:
+            walk(child, k, sw, stroke)
+
+    walk(out, 1.0, None, None)
+    return out
+
+
 class Tier:
     """一级的源稿。"""
 
@@ -99,16 +188,17 @@ class Tier:
         raw = self.root.get("data-" + key)
         return tuple(float(v) for v in re.split(r"[\s,]+", raw.strip())) if raw else None
 
-    def svg(self, names, view, size):
+    def svg(self, names, view, size, lines=None):
         x, y, w, h = view
         body = "".join(ET.tostring(d, encoding="unicode") for d in self.defs)
-        body += "".join(ET.tostring(self.layers[n], encoding="unicode")
-                        for n in [el.get("id") for el in self.root if tag(el) == "g"] if n in names)
+        order = [el.get("id") for el in self.root if tag(el) == "g"]
+        body += "".join(ET.tostring(with_lines(self.layers[n], *lines) if lines else self.layers[n], encoding="unicode")
+                        for n in order if n in names)
         return (f'<svg xmlns="{SVG}" xmlns:xlink="http://www.w3.org/1999/xlink" '
                 f'width="{size[0]}" height="{size[1]}" viewBox="{x:.4f} {y:.4f} {w:.4f} {h:.4f}">{body}</svg>')
 
-    def render(self, names, view=(0, 0, 512, 512), size=(1024, 1024)):
-        return raster(self.svg(names, view, size))
+    def render(self, names, view=(0, 0, 512, 512), size=(1024, 1024), lines=None):
+        return raster(self.svg(names, view, size, lines))
 
     def problems(self):
         """源稿本身的毛病：分层、颜色、水、渐变滤镜。"""
@@ -185,13 +275,25 @@ def guess(t, name):
 class Frame:
     """四级共用的成品画布。cx 是开口横坐标，落在半宽上。"""
 
-    def __init__(self, cells, ts, cx):
-        boxes = [t.render({"pad", "belly", "ink"}).getchannel("A").getbbox() for t in ts]
-        x0 = min(b[0] for b in boxes) / 2
-        y0 = min(b[1] for b in boxes) / 2
-        x1 = max(b[2] for b in boxes) / 2
-        y1 = max(b[3] for b in boxes) / 2
-        self.width = cells * 240 - 26
+    def __init__(self, cells, ts, cx, key=""):
+        self.cells = cells
+        self.keep = key in KEEP_INNER
+        self.raw = key in RAW_LINES
+        self.fit(ts, cx, None)
+        for _ in range(2):   # 线宽跟着缩放走，缩放又看外框：统一线宽以后再量两遍外框
+            if not LINES_ON or self.raw:
+                break
+            self.fit(ts, cx, (self.unit, LINE_PX[cells], self.keep))
+
+    def fit(self, ts, cx, lines):
+        # 外框量的时候画布四边各多留 64：线加粗以后可能伸出 512 画布
+        boxes = [t.render({"pad", "belly", "ink"}, (-64, -64, 640, 640), (1280, 1280), lines).getchannel("A").getbbox()
+                 for t in ts]
+        x0 = min(b[0] for b in boxes) / 2 - 64
+        y0 = min(b[1] for b in boxes) / 2 - 64
+        x1 = max(b[2] for b in boxes) / 2 - 64
+        y1 = max(b[3] for b in boxes) / 2 - 64
+        self.width = self.cells * 240 - 26
         half = max(cx - x0, x1 - cx, 1)
         self.scale = min((self.width - 2) / (2 * half), 434 / (y1 - y0))
         self.height = min(436, math.ceil((y1 - y0) * self.scale) + 2)
@@ -206,14 +308,23 @@ class Frame:
         return [round(self.width / 2 + (pt[0] - self.cx) * self.scale),
                 round(self.height / 2 + (pt[1] - self.my) * self.scale)]
 
+    @property
+    def unit(self):
+        """512 坐标一单位在架上（1280×720）多少像素。"""
+        return self.scale * SHELF_PX[self.cells] / self.width
+
+    def lines(self):
+        return (self.unit, LINE_PX[self.cells], self.keep) if LINES_ON and not self.raw else None
+
     def images(self, t):
         size = (self.width, self.height)
-        dry = t.render({"pad", "belly", "ink"}, self.view, size)
-        belly = t.render({"belly"}, self.view, size).getchannel("A")
-        ink = t.render({"ink"}, self.view, size).getchannel("A")
+        ln = self.lines()
+        dry = t.render({"pad", "belly", "ink"}, self.view, size, ln)
+        belly = t.render({"belly"}, self.view, size, ln).getchannel("A")
+        ink = t.render({"ink"}, self.view, size, ln).getchannel("A")
         mask = Image.new("RGBA", size, "white")
         mask.putalpha(ImageChops.subtract(belly, ink))
-        cuts = t.render({"cuts"}, self.view, size)
+        cuts = t.render({"cuts"}, self.view, size, ln)
         return dry, mask, cuts
 
 
@@ -258,7 +369,7 @@ def build(key, src, cells):
         problems += [f"{i} 级：{p}" for p in t.problems()]
     pts, notes = anchors(ts, key)
     problems += notes
-    frame = Frame(cells, ts, pts["open"][0])
+    frame = Frame(cells, ts, pts["open"][0], key)
     files, sils, meta = {}, [], {"belly": [], "cells": cells, "size": [frame.width, frame.height]}
     meta.update({k: frame.convert(v) for k, v in pts.items()})
     for i, t in enumerate(ts):
@@ -272,14 +383,16 @@ def build(key, src, cells):
             meta["belly"].append([extent[1], extent[3]])
             share = mask.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
             body = dry.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
-            if share < BELLY_EXEMPT.get(key, BELLY_MIN) * body:
+            if share < BELLY_EXEMPT.get(key, BELLY_MIN_LINES if LINES_ON else BELLY_MIN) * body:
                 problems.append(f"{i} 级肚子只占 {share / max(1, body):.0%}，要三成以上")
         problems += [f"{i} 级：{p}" for p in edge_problems(dry)]
         sils.append(silhouette(dry))
     for a, b in itertools.combinations(range(4), 2):
         v = iou(sils[a], sils[b])
-        if v > TIER_IOU:
-            problems.append(f"{a} 级和 {b} 级 64 像素剪影分不开（重合 {v:.2f}）")
+        if v > (TIER_IOU_LINES if LINES_ON else TIER_IOU):
+            # 升级只许变大变厚（fix1 新规矩），64 像素剪影先缩到同一大小再比，四级本来就会很像；
+            # 四级靠盲认把关，这里只提示不退回（12-27 起）
+            print(f"提示 {key}：{a} 级和 {b} 级 64 像素剪影很像（重合 {v:.2f}），盲认过就行")
     files["meta.json"] = meta
     return files, problems, sils
 
@@ -441,7 +554,16 @@ def main():
     parser.add_argument("--src", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--engine", action="store_true")
+    parser.add_argument("--raw-lines", action="store_true", help="不统一线宽，照源稿描边")
+    parser.add_argument("--lines", help="试别的线宽：1格,2格,3格 的架上像素，如 4.5,6,7")
     args = parser.parse_args()
+    if args.raw_lines or args.lines:
+        import os
+        os.environ["PACK_LINES"] = "raw" if args.raw_lines else args.lines
+        global LINES_ON
+        LINES_ON = not args.raw_lines
+        if args.lines:
+            LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in args.lines.split(",")))))
     src = (args.src or (MARK_SRC if args.action == "marks" else SRC)).resolve()
     out = (args.out or (MARK_OUT if args.action == "marks" else OUT)).resolve()
     if args.action == "marks":

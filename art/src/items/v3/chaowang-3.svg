@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="288 79" data-mouth="283 191" data-open="131 451">
+  <g id="pad">
+    <path d="M189 149 L189 477 Q225 492 261 477 V149Z" fill="#748249" stroke="#181926" stroke-width="25" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256)"/>
+    <ellipse cx="247" cy="142" rx="180" ry="78" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+  </g>
+  <g id="belly">
+    <path d="M75 161 C97 250 206 349 326 340 Q415 330 423 155 C404 240 114 237 75 161Z" fill="#FFFCF3" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <ellipse cx="247" cy="142" rx="145" ry="49" fill="#FFFCF3" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+  </g>
+  <g id="ink">
+    <path d="M75 161 C97 250 206 349 326 340 Q415 330 423 155 C404 240 114 237 75 161Z" fill="none" stroke="#181926" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <path d="M110 222 L146 191 M161 283 Q215 250 237 217 M235 324 Q300 269 319 209 M318 339 Q381 277 411 191 M171 210 Q257 245 399 250 M157 275 Q259 300 375 303" fill="none" stroke="#181926" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <ellipse cx="247" cy="142" rx="145" ry="49" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <ellipse cx="247" cy="142" rx="180" ry="78" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <path d="M121 151 Q162 100 289 114 Q160 121 121 151Z" fill="#181926" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256) translate(246 157) scale(1 1) translate(-246 -157)"/>
+    <path d="M189 378 H261 M189 397 H261" fill="none" stroke="#181926" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256)"/>
+  </g>
+  <g id="cuts">
+    <path d="M200 416 L215 412 L199 466Z" fill="#FFFCF3" transform="translate(251 254) scale(0.92 1) translate(-251 -254) rotate(23 256 256)"/>
+  </g>
+</svg>

@@ -134,6 +134,7 @@ func _boot() -> void:
 	if args.has("fresh"):
 		store.clear_all()
 		meta = store.load_meta()
+	_check_run_file()   # 先看读不读得出来（_settle_pending 读坏档时会把它挪开，挪了就看不出来了）
 	_settle_pending()
 	# 场景大图是 BC7 导入的。显卡不认 BC7 时，引擎在上传时自己解成 RGBA 再传（多占显存，不会黑图），这里只记一笔。
 	if DisplayServer.get_name() != "headless" and not RenderingServer.has_os_feature("bptc"):
@@ -331,6 +332,18 @@ func _settle_run() -> void:
 			return
 		meta = m2
 	store.clear_run()
+
+
+## 开机时上一局的存档读不出来（截断、写坏，也没有能用的备份）：坏的那份已另存（read_json 挪开），
+## 在标题上说一句，不然玩家只看到「继续」没了、不知道为什么。读得出来或读了备份的，由「继续」时那句提示说。
+func _check_run_file() -> void:
+	var path := RunSave.run_path(store.dir)
+	if not FileAccess.file_exists(path):
+		return
+	var r: Dictionary = RunSave.read_json(path)
+	if not r.ok and str(r.get("error", "")) != "":
+		var why := str(r.error)
+		dialog.say("上一局的存档坏了，没法接着玩，可以开始新的一局。（%s）" % why.trim_suffix("。"), 10.0)
 
 
 ## 开机时看看盘上有没有打完了却没并进记录的局。
