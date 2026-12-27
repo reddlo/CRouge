@@ -87,9 +87,11 @@
           "money": -1
         },
         {
-          "place": {
-            "where": "板缝",
-            "d": -1
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
           }
         }
       ],

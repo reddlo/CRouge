@@ -58,7 +58,7 @@
           "off_tonight": "$big"
         },
         {
-          "flag": "今晚.明晚对手亮"
+          "peek": "next_trick"
         }
       ],
       "reply": {
@@ -72,7 +72,7 @@
       "need": [],
       "now": [
         {
-          "flag": "今晚.明晚对手亮"
+          "peek": "next_foe"
         }
       ],
       "reply": {
@@ -85,9 +85,6 @@
       "text": "晃它一下",
       "need": [],
       "now": [
-        {
-          "flag": "别晃.被晃"
-        },
         {
           "person": {
             "who": "别晃",

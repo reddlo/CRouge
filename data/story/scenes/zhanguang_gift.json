@@ -61,9 +61,6 @@
       "need": [],
       "now": [
         {
-          "flag": "沾光.礼单没了"
-        },
-        {
           "stall": {
             "who": "沾光",
             "mod": "price",

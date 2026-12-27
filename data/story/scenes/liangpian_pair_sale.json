@@ -92,11 +92,7 @@
     {
       "text": "把绳解开",
       "need": [],
-      "now": [
-        {
-          "flag": "两片.绳解了"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

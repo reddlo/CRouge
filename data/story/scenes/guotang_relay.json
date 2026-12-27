@@ -88,7 +88,12 @@
       "need": [],
       "now": [
         {
-          "flag": "过堂.晒两天那头有你"
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
         }
       ],
       "reply": {

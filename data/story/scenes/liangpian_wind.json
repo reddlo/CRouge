@@ -53,10 +53,18 @@
     },
     {
       "text": "接住快掉下来的那团东西",
-      "need": [],
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
       "now": [
         {
-          "flag": "两片.那团在你这"
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:两片"
+          }
         }
       ],
       "reply": {

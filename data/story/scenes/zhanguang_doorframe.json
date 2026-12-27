@@ -38,14 +38,14 @@
       "need": [],
       "now": [
         {
-          "flag": "沾光.漆还了"
-        },
-        {
           "person": {
             "who": "沾光",
             "key": "shy",
             "days": 2
           }
+        },
+        {
+          "money": 2
         }
       ],
       "reply": {
@@ -74,11 +74,7 @@
     {
       "text": "绕到门框另一面看",
       "need": [],
-      "now": [
-        {
-          "flag": "沾光.另一块"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",
