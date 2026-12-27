@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="239 121" data-mouth="195 181" data-open="256 375">
+  <g id="pad" transform="translate(24 12) scale(.95)">
+    <path d="M267 166L460 111L482 137L288 195Z" fill="#748249"/>
+    <path d="M304 256A137 137 0 1 1 30 256A137 137 0 1 1 304 256Z" fill="#748249"/>
+  </g>
+  <g id="belly" transform="translate(24 12) scale(.95)">
+    <path d="M304 256C304 233.91 298.77 213.04 289.48 194.56L482 137V226L303 277L302.59 275.73C303.52 269.29 304 262.7 304 256Z" fill="#FFFCF3"/>
+    <path d="M276 256A109 109 0 1 1 58 256A109 109 0 1 1 276 256Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(24 12) scale(.95)">
+    <path d="M267 166L460 111L482 137L288 195Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M303 277L482 226V137" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M304 256A137 137 0 1 1 30 256A137 137 0 1 1 304 256Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M276 256A109 109 0 1 1 58 256A109 109 0 1 1 276 256Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M58 256H276M112 162L222 350M112 350L222 162" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M144 233H190V279H144Z" fill="#748249"/>
+    <path d="M144 233H190V279H144Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(0 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(0 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(0 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(0 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(60 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(60 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(60 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(60 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(120 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(120 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(120 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(120 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(180 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(180 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(180 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(180 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(240 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(240 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(240 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(240 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="#FFFCF3" transform="rotate(300 167 256)"/>
+    <path d="M109 88H189L205 125L124 136Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(300 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="#748249" transform="rotate(300 167 256)"/>
+    <path d="M109 88L124 136L145 131L130 88Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(300 167 256)"/>
+  </g>
+  <g id="cuts" transform="translate(24 12) scale(.95)">
+    <path d="M42 238Q53 176 106 145Q60 180 42 238Z M349 152L457 121L436 131Z" fill="#FFFCF3"/>
+  </g>
+</svg>

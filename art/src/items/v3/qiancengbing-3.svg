@@ -1,17 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="292 91" data-mouth="255 180" data-open="256 410">
-  <g id="pad" transform="translate(4.6 16.9) scale(0.982 0.934)">
-    <path d="M74 296Q113 286 215 297Q367 315 431 325L417 355Q457 372 416 396Q440 426 410 438Q445 462 416 474Q373 489 302 464C246 443 187 468 117 432Q81 420 92 400Q66 384 85 367Q51 343 78 333Z" fill="#594469" transform="translate(0 -25.9) scale(1 1.085)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="273 44" data-mouth="256 178" data-open="256 418">
+  <g id="pad" transform="translate(20.48 53.76) scale(0.92 0.79)">
+    <path d="M69 386H445V445H69Z" fill="#594469" transform="rotate(5 256 256)"/>
+    <path d="M86 256H428Q463 272 430 309Q410 370 368 341Q326 367 293 341Q243 369 211 340Q169 365 138 339Q80 361 76 297Q46 275 86 256Z" fill="#748249" transform="rotate(5 256 256)"/>
   </g>
-  <g id="belly" transform="translate(4.6 16.9) scale(0.982 0.934)">
-    <path d="M74 296L277 44Q437 90 431 325C359 302 342 350 251 311Q170 282 74 296Z" fill="#FFFCF3"/>
+  <g id="belly" transform="translate(20.48 53.76) scale(0.92 0.79)">
+    <path d="M79 445H435V507H79Z" fill="#FFFCF3" transform="rotate(5 256 256)"/>
+    <path d="M82 345H146.42Q170.9 359.51 201.65 345H217.25Q245.14 364.51 285.35 345H298.61Q326.69 363 361.01 345H374.46Q387.88 352.31 398.85 349.62Q403.93 348.38 408.49 345H432V386H82Z" fill="#FFFCF3" transform="rotate(5 256 256)"/>
+    <path d="M79 204L301 31L435 204V266H79Z" fill="#FFFCF3" transform="rotate(5 256 256)"/>
   </g>
-  <g id="ink" transform="translate(4.6 16.9) scale(0.982 0.934)">
-    <path d="M74 296Q113 286 215 297Q367 315 431 325L417 355Q457 372 416 396Q440 426 410 438Q445 462 416 474Q373 489 302 464C246 443 187 468 117 432Q81 420 92 400Q66 384 85 367Q51 343 78 333Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(0 -25.9) scale(1 1.085)"/>
-    <path d="M82 320C126 354 151 300 241 335S352 343 419 346Q344 375 238 350C143 325 126 372 82 320Z M89 362C137 390 172 332 257 366Q329 394 423 368Q401 402 310 395C206 392 226 343 126 380Z M88 383Q134 362 193 377Q148 373 88 393Z M97 394C172 360 219 390 255 398Q190 399 112 410Z M146 425C205 386 269 432 305 409Q355 406 421 411Q356 444 292 427C222 440 192 407 146 425Z M191 441Q276 406 351 449Q288 424 191 449Z M230 442C286 424 379 463 409 442Q394 486 313 453Z" fill="#FFFCF3" transform="translate(0 -25.9) scale(1 1.085)"/>
-    <path d="M74 296L277 44Q437 90 431 325C359 302 342 350 251 311Q170 282 74 296Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
-    <path d="M339 113Q400 177 397 285Q380 179 339 113Z M214 214q14 -24 26 -19q-9 22 -26 19Z M251 211q2 -17 14 -16q-2 14 -14 16Z M309 276q-2 -21 27 -21q-8 17 -27 21Z M301 159q-4 -13 12 -23q4 13 -12 23Z" fill="#181926"/>
+  <g id="ink" transform="translate(20.48 53.76) scale(0.92 0.79)">
+    <path d="M79 445H435V507H79Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M84 494H430V505H84Z" fill="#181926" transform="rotate(5 256 256)"/>
+    <path d="M69 386H445V445H69Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M82 345H432V386H82Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M86 256H428Q463 272 430 309Q410 370 368 341Q326 367 293 341Q243 369 211 340Q169 365 138 339Q80 361 76 297Q46 275 86 256Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M79 204L301 31L435 204V266H79Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M79 204H435" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(5 256 256)"/>
+    <path d="M85 253H429V266H85Z M123 185L238 109L143 185Z" fill="#181926" transform="rotate(5 256 256)"/>
   </g>
-  <g id="cuts" transform="translate(4.6 16.9) scale(0.982 0.934)">
-    <path d="M108 262L194 161L143 227Z M287 50Q344 63 385 114Q343 76 287 50Z" fill="#FFFCF3"/>
+  <g id="cuts" transform="translate(20.48 53.76) scale(0.92 0.79)">
+    <path d="M125 502h134l-92 4Z M122 427h80l-52 4Z" fill="#FFFCF3" transform="rotate(5 256 256)"/>
   </g>
 </svg>
