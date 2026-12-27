@@ -30,7 +30,36 @@ static func collect(v: Dictionary) -> Dictionary:
 						parts.append(str(p.id))
 	if str(v.get("phase","")) != "plank":
 		planks = planks.filter(func(id: String) -> bool: return SysData.db().get("planks",{}).has(id))
-	return {"planks":planks,"parts":parts.filter(func(id: String) -> bool: return SysData.db().get("parts",{}).has(id))}
+	return {"planks":planks,"parts":parts.filter(func(id: String) -> bool: return SysData.db().get("parts",{}).has(id)),
+		"items":items(v)}
+
+
+## 这一页画面上露出来的物品（架上、背包、店里的货、对手的架子、战利品）：凡是一张物品卡就算见过。
+## 图鉴「物品」那页和结局页的「物品见过几件」读它（深查 4：原来读的 meta.seen 记的是场面，图鉴一直是空的）。
+const CARD_KEYS := ["id","name","cells","tier","lines"]
+
+static func items(v: Dictionary) -> Array:
+	var out: Array = []
+	if str(v.get("phase","")) in ["seen","title","pause","settings"]:
+		return out
+	_cards(v,out,RunData.items(),0)
+	return out
+
+static func _cards(x: Variant, out: Array, table: Dictionary, depth: int) -> void:
+	if depth > 8:
+		return
+	if x is Dictionary:
+		if x.has_all(CARD_KEYS) and table.has(str(x.id)):
+			if not out.has(str(x.id)):
+				out.append(str(x.id))
+			return
+		for k: Variant in x:
+			if x[k] is Dictionary or x[k] is Array:
+				_cards(x[k],out,table,depth+1)
+	elif x is Array:
+		for e: Variant in x:
+			if e is Dictionary or e is Array:
+				_cards(e,out,table,depth+1)
 
 static func _ids(list: Variant, out: Array) -> void:
 	if not list is Array:
@@ -43,7 +72,7 @@ static func _ids(list: Variant, out: Array) -> void:
 static func merge(meta: Dictionary, found: Dictionary) -> bool:
 	var book: Dictionary = meta.get("seen_marks",{}) if meta.get("seen_marks") is Dictionary else {}
 	var changed := false
-	for kind: String in ["planks","parts"]:
+	for kind: String in ["planks","parts","items"]:
 		var have: Array = book.get(kind,[])
 		for id: Variant in found.get(kind,[]):
 			if not have.has(str(id)):
@@ -53,6 +82,11 @@ static func merge(meta: Dictionary, found: Dictionary) -> bool:
 	if changed:
 		meta["seen_marks"] = book
 	return changed
+
+## 见过的物品编号（按见到的先后）。
+static func seen_items(meta: Dictionary) -> Array:
+	var book: Variant = meta.get("seen_marks")
+	return (book.get("items",[]) as Array).duplicate() if book is Dictionary and book.get("items") is Array else []
 
 ## 图鉴那一页要的：全部木板、全部配件，各带名字、说明、见没见过（没见过的只给底）。
 static func book(meta: Dictionary) -> Dictionary:
