@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="252 75" data-mouth="321 128" data-open="145 430">
+  <g id="pad" transform="translate(-16 0) rotate(29 256 258)">
+    <path d="M99 91 A157 36 0 0 1 413 91 L407 150 C347 194 165 194 105 150Z" fill="#748249"/>
+    <path d="M158 418 Q256 435 354 418 L341 461 Q256 477 171 461Z" fill="#594469"/>
+  </g>
+  <g id="belly" transform="translate(-16 0) rotate(29 256 258)">
+    <path d="M116 157 Q123 270 165 419 Q256 434 347 419 Q389 270 396 157 C347 194 165 194 116 157Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(-16 0) rotate(29 256 258)">
+    <path d="M116 157 Q123 270 165 419 M347 419 Q389 270 396 157" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M120 225 Q142 230 166 234 M188 238 Q256 249 344 235 M365 231 L392 225 M140 321 Q191 330 234 333 M258 333 Q314 332 372 321 M163 401 Q183 406 208 407 M230 409 Q256 411 298 408 M319 406 L349 402" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M126 274 Q181 283 228 286 M251 286 Q277 286 291 285 M312 284 L386 274 M150 364 L194 370 M217 372 Q244 375 275 374 M299 372 L362 364" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M166 173 L181 268 M186 293 L193 328 M199 349 L212 395 M216 408 L224 431 M235 242 L246 347 M249 359 L250 374 M253 396 L254 410 M311 178 L306 240 M303 260 L297 320 M293 343 L286 396 M365 168 L354 242 M351 254 L346 280 M340 302 L323 369 M318 386 L307 432" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M99 91 A157 36 0 0 1 413 91 L407 150 C347 194 165 194 105 150Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <ellipse cx="256" cy="91" rx="170" ry="49" fill="#181926"/>
+    <path d="M158 418 Q256 435 354 418 L341 461 Q256 477 171 461Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M125 161 L152 168 L142 188Z" fill="#181926"/>
+  </g>
+  <g id="cuts" transform="translate(-16 0) rotate(29 256 258)">
+    <path d="M132 93 C155 50 324 46 377 88 C302 62 190 71 132 93Z" fill="#FFFCF3"/>
+  </g>
+</svg>

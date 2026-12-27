@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 58" data-mouth="256 97" data-open="256 445">
+  <g id="pad">
+
+  </g>
+  <g id="belly">
+    <path d="M49 153 C70 225 136 264 130 377 L205 390 A61 61 0 0 1 327 390 L397 377 C382 275 445 217 463 153 C372 205 139 205 49 153Z" fill="#FFFCF3"/>
+    <ellipse cx="256" cy="115" rx="214" ry="59" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M43 118 C54 225 136 264 130 377 Q256 402 397 377 C382 275 458 217 469 118" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M116 172 L174 237 L105 299 M208 180 L174 237 L223 286 L128 371 M55 183 L119 229 L170 286 L216 337 L161 385 M116 310 L201 387 M124 174 L83 217 M208 180 L256 247 L306 180 M256 247 L223 286 M256 247 L289 286 M396 172 L338 237 L411 299 M306 180 L338 237 L289 286 L396 371 M457 183 L393 229 L342 286 L296 337 L354 385 M404 310 L320 387 M389 174 L429 217" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="266" cy="390" r="64" fill="#181926"/>
+    <ellipse cx="256" cy="115" rx="214" ry="59" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M29 115 C29 234 483 234 483 115 C483 192 29 192 29 115Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M76 151 Q124 173 207 178 Q134 180 76 151Z" fill="#FFFCF3"/>
+  </g>
+</svg>

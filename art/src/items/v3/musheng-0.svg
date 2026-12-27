@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="230 148" data-mouth="257 188" data-open="256 461">
+  <g id="pad">
+    <path d="M79 200 L186 141 L433 172 L379 410 L315 461 L135 436Z" fill="#748249"/>
+    <path d="M79 200 L186 141 L433 172 L339 242Z" fill="#594469"/>
+    <path d="M219 222.6 L105 76 L175 39 L292 234.4Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M79 200 L339 242 L315 461 L135 436Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M160 155.34 L79 200 L135 436 L315 461 L379 410 L433 172 L239 148" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M339 242 L315 461" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M201 220 L85 71 L180 21 L309 238 L276 232 L170 56 L125 80 L237 225Z" fill="#181926"/>
+    <path d="M79 200 L339 242 L433 172" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M88 233 L335 272 L426 204" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M100 297 L132 311 L105 315Z M291 423 L320 398 L316 418Z M366 231 L386 207 L386 219Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M117 73 L156 53 L134 69Z M355 231 L408 192 L386 213Z" fill="#FFFCF3"/>
+  </g>
+</svg>
