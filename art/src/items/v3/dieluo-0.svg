@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dieluo" data-name="叠箩" data-slots="3" data-tier="0" data-hook="251 153" data-mouth="251 190" data-open="256 408">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dieluo" data-name="叠箩" data-slots="3" data-tier="0" data-hook="251 170" data-mouth="251 198" data-open="256 377">
+  <g transform="translate(0 44) scale(1 0.79)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
     <path fill="#181926" d="M48 188 C48 144 181 149 186 150 L189 221 L48 218 Z"/>
     <path fill="#181926" d="M395 213 L426 153 Q464 163 464 188 L445 220 Z"/>
     <path d="M190 101 C191 68 449 103 439 143 L431 171 C418 196 182 150 186 128 Z"/>
     <path d="M48 183 C63 229 448 229 464 183 L461 213 C435 255 77 255 51 213 Z"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+  <g transform="translate(0 44) scale(1 0.79)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
     <path d="M57 217 L91 395 Q255 433 424 395 L455 217 Q257 260 57 217 Z"/>
     <path d="M191 107 L427 143 L384 235 L182 230 Z"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+  <g transform="translate(0 44) scale(1 0.79)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
     <path fill="none" stroke="#181926" stroke-width="26" d="M48 189 C48 154 150 150 186 150 M425 159 Q466 168 464 190"/>
     <path fill="none" stroke="#181926" stroke-width="26" d="M191 108 L181 220 M427 143 L389 227"/>
     <path fill="none" stroke="#181926" stroke-width="8" d="M187 158 Q288 194 407 196 M182 181 Q286 216 397 217 M184 204 Q281 236 391 237 M238 142 L231 222 M297 153 L284 229 M363 171 L350 226"/>
@@ -22,7 +22,7 @@
     <path fill="none" stroke="#594469" stroke-width="8" d="M88 231 C-4 222 16 118 88 118 C138 117 152 161 144 230 M384 232 C385 181 411 146 451 156 C511 171 493 251 443 249"/>
     <path d="M67 207 L104 214 L103 240 L71 231 Z M123 211 L162 217 L158 246 L124 241 Z M365 217 L401 213 L408 240 L373 245 Z M430 204 L467 192 L458 241 L431 246 Z"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+  <g transform="translate(0 44) scale(1 0.79)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path d="M212 100 Q322 88 409 137 Q330 111 212 100 Z"/>
   </g>
 </svg>
