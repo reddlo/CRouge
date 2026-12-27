@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 4148945622,
+ "answers": {
+  "1": {
+   "id": "jieshuidie",
+   "name": "买菜袋",
+   "cells": 1
+  },
+  "2": {
+   "id": "menkan",
+   "name": "捕鼠夹",
+   "cells": 1
+  }
+ }
+}
