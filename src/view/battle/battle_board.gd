@@ -4,6 +4,7 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
+const ItemView := preload("res://src/view/common/item_view.gd")
 
 static func draw(c: Control, f: Frame, margin: Vector2) -> void:
 	var paper := Cut.PAPER.lerp(Cut.INK, 0.107)
@@ -17,7 +18,38 @@ static func draw(c: Control, f: Frame, margin: Vector2) -> void:
 	_nails(c, f)
 	_leverage(c, f)
 
+## 木板签：木板的小图标，外面一圈敌我色；触发时再套一圈橙边（同物品）。画出来不到 48 像素就换只留主部件的简版。
+## 名字和效果放进悬停详情（plank_tip）。
+const PLANK_ICONS := "res://assets/art/marks/planks/"
+const PLANK_SMALL := "res://assets/art/marks/planks_small/"
+const INLAY := 56.0
+const INLAY_LINE := 3.0
+
+static var _icons: Dictionary = {}
+
+## 图要留住引用：画的命令到渲染时才用到贴图，局部变量一出作用域贴图就被释放，画出来是一块白。
+static func plank_icon(id: String, small: bool) -> Texture2D:
+	var key := id + ("#s" if small else "")
+	if _icons.has(key):
+		return _icons[key]
+	var path := (PLANK_SMALL if small else PLANK_ICONS) + id + ".png"
+	if not ResourceLoader.exists(path):
+		path = PLANK_ICONS + id + ".png"
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_icons[key] = tex
+	return tex
+
+static func _screen_scale(c: CanvasItem) -> float:
+	var vp := c.get_viewport()
+	var px := 1080.0
+	if vp is Window:
+		px = float((vp as Window).size.y)
+	elif vp is SubViewport:
+		px = float((vp as SubViewport).size.y)
+	return px / 1080.0
+
 static func _inlays(c: Control, f: Frame) -> void:
+	var small := INLAY * _screen_scale(c) < 48.0
 	for ref: String in f.game.planks:
 		var plank: Dictionary = f.game.planks[ref]
 		var tile := f.inlay_rect(ref)
@@ -25,15 +57,60 @@ static func _inlays(c: Control, f: Frame) -> void:
 		var hit := f.focus == ref
 		var tilt := f.inlay_pulse(ref)*Frame.sign_side(int(plank.side))*0.058
 		Cut.place(c,at,f.angle+tilt)
-		var box := Rect2(-tile.size/2,tile.size)
-		var fill := Cut.ORANGE if hit else (Cut.PAPER if ref == f.hover else Cut.team(int(plank.side)))
-		Cut.slab(c,box.grow(3),Cut.INK)
-		Cut.slab(c,box,fill,plank.slot)
-		var ink := Cut.INK if hit or ref == f.hover else Cut.PAPER
-		# 板材牌左头刻上和分量签同一组口：直口是我的，两道斜口是对面的，不靠颜色也分得出。
-		notches_at(c,int(plank.side),Vector2(box.position.x+13,0),ink)
-		Cut.text(c,plank.name,box.grow_individual(-24,-2,-2,-2),Cut.px(26),ink,true)
+		var box := Rect2(-Vector2.ONE*INLAY/2, Vector2.ONE*INLAY)
+		var tex := plank_icon(str(plank.get("id","")), small)
+		if tex == null:
+			# 没有图标的旧板：照旧写名字
+			Cut.slab(c,Rect2(-tile.size/2,tile.size),Cut.team(int(plank.side)),plank.slot)
+			Cut.text(c,plank.name,Rect2(-tile.size/2,tile.size).grow(-2),Cut.px(26),Cut.PAPER,true)
+			continue
+		# 板是墨色的，图标也是墨线：垫一块纸色方牌才看得清，外面一圈敌我色；触发时再套一圈橙边
+		if hit:
+			c.draw_rect(box.grow(INLAY_LINE + 2 + ItemView.RING), Cut.ORANGE)
+		c.draw_rect(box.grow(INLAY_LINE + 2), Cut.team(int(plank.side)) if ref != f.hover else Cut.ORANGE)
+		c.draw_rect(box.grow(2), Cut.PAPER)
+		c.draw_texture_rect(tex, box, false)
+		# 去色也分得开：左下角刻敌我口（直口我方、两道斜口对方）
+		notches_at(c,int(plank.side),Vector2(box.position.x+5,box.end.y-6),Cut.INK)
 	Cut.place(c,Vector2.ZERO)
+
+## 沿图标外形外扩一圈、整块涂色垫在图标后面（同物品的橙边、块的外线）。
+static func _ring(c: CanvasItem, tex: Texture2D, box: Rect2, width: float, color: Color) -> void:
+	for norm: PackedVector2Array in ItemView.ring_of(tex):
+		var pts := PackedVector2Array()
+		for q: Vector2 in norm:
+			pts.append(box.position + q * box.size)
+		for grown: PackedVector2Array in Geometry2D.offset_polygon(pts, width, Geometry2D.JOIN_ROUND):
+			if Geometry2D.is_polygon_clockwise(grown) != Geometry2D.is_polygon_clockwise(pts):
+				continue
+			if not Geometry2D.triangulate_polygon(grown).is_empty():
+				c.draw_colored_polygon(grown, color)
+
+## 悬停（暂停时）木板：左边放大图标，右边名字和效果。
+const TIP := Vector2(640, 168)
+
+static func plank_tip(c: Control, f: Frame, playing: bool) -> void:
+	if playing or not (f.hover in f.game.planks):
+		return
+	var plank: Dictionary = f.game.planks[f.hover]
+	var tile := f.inlay_rect(f.hover)
+	var anchor := f.board(tile.get_center())
+	var pos := Vector2(clampf(anchor.x - TIP.x/2, 20, 1900 - TIP.x), anchor.y + 70)
+	if pos.y + TIP.y > 950:
+		pos.y = anchor.y - 70 - TIP.y
+	var r := Rect2(pos, TIP)
+	c.draw_rect(r.grow(4), Cut.INK)
+	c.draw_rect(r, Cut.PAPER)
+	c.draw_rect(Rect2(r.position, Vector2(10, r.size.y)), Cut.team(int(plank.side)))
+	var tex := plank_icon(str(plank.get("id","")), false)
+	var icon := Rect2(r.position + Vector2(24, 12), Vector2(144, 144))
+	if tex:
+		c.draw_texture_rect(tex, icon, false)
+	var text_x := icon.end.x + 18
+	Cut.text(c, "%s的%s木板 · %s" % [Cut.who(int(plank.side)), Frame.SEGMENTS[int(plank.get("seg",0))], plank.name],
+		Rect2(Vector2(text_x, r.position.y + 12), Vector2(r.end.x - text_x - 16, 44)), Cut.px(32), Cut.INK, true, HORIZONTAL_ALIGNMENT_LEFT)
+	Cut.text(c, str(plank.text), Rect2(Vector2(text_x, r.position.y + 58), Vector2(r.end.x - text_x - 16, r.size.y - 66)),
+		Cut.px(26), Cut.INK, false, HORIZONTAL_ALIGNMENT_LEFT)
 
 ## 这一刻板前要亮哪几段的倍数牌（含 battle_trace 画的橙色那块）。
 static func _tabs(f: Frame) -> Dictionary:

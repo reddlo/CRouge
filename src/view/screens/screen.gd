@@ -542,19 +542,18 @@ func lesson(what: String, name: String, r: Rect2) -> void:
 			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
 			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
 			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
-			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
-				book.pictures.draw(self,"木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+			mark("words","木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
 			var hw: float = minf(w*0.3,h*1.3)
 			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
-			mark("parts","夹层",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			mark("words","配件",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
 			_arrow(Vector2(r.position.x+w*0.55,mid.y))
 			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
 			item(host,box)
 			# 衬夹在壁里：画在这件左上角，不压档签
-			mark("parts","夹层",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+			mark("words","配件",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
 		_:
 			var icon := Rect2(mid-Vector2(cell*0.5,cell*0.5),Vector2(cell,cell))
 			if not mark("families",name,icon):

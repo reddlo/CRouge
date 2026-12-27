@@ -81,7 +81,7 @@ func crowded(catalog: Dictionary) -> void:
 	var marked := SAMPLE.duplicate(true)
 	marked.dents = [_dents[0],_dents[2],_dents[7]]
 	marked.flaw = _flaws[0].duplicate()
-	marked.flaw["off"] = "卸掉以后，接满都响，每次出六成力。"
+	marked.flaw["off"] = "去掉以后：每次计时到都触发，效果是原来的六成。"
 	card.setup(marked)
 	card.size = Vector2(1398,370)
 	card.position = Vector2(260,610)

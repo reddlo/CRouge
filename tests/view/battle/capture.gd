@@ -53,6 +53,7 @@ func _run() -> void:
 		"belly": await _belly()
 		"fullwater": await _fullwater()
 		"blocks": await _blocks()
+		"icons": await _icons()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -305,6 +306,25 @@ func _play5() -> void:
 	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
 	await _take("09-wild-lose")
 	print("play5 拍到 ",shot.keys())
+
+## 木板签换成小图标：满板一张、木板触发一张、暂停悬停看木板详情一张。
+func _icons() -> void:
+	rec = Linked.full_night(cards)
+	rec.opts.autoplay = false
+	assert(view.setup(rec.me,rec.foe,rec.log,rec.cards,rec.opts))
+	view.pause()
+	view.seek_seconds(view.replay.score.duration * 0.4)
+	await _take("01-planks")
+	for i: int in rec.log.size():
+		if str(rec.log[i].s) in view.replay.planks and rec.log[i].k in ["响","应","落"]:
+			await _moment("02-plank-trigger", i, 0.4)
+			break
+	view.pause()
+	view.seek_seconds(view.replay.score.duration * 0.4)
+	view.frame.hover = str(view.replay.planks.keys()[0])
+	view._redraw()
+	await _take("03-plank-tip")
+	view.frame.hover = ""
 
 ## 21 号文档：四种块、三个变体，最小、中等、最大三个尺寸，我方、对方两种外线，铺一整屏核对。
 func _blocks() -> void:
