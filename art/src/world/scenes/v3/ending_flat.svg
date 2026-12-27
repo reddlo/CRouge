@@ -91,8 +91,14 @@
   </g>
   </g>
   <g id="hero" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1311 281 H1103 Q920 281 920 449 V581 C920 810 1234 795 1320 643 L1234 572 C1139 663 1043 654 1043 566 V455 Q1043 405 1107 405 H1308Z" fill="#FFFCF3" stroke="#181926" stroke-width="52"/>
-    <path d="M1578 281 H1882 Q2048 281 2048 449 V648 C2048 874 1710 849 1647 719 L1749 643 C1803 725 1923 712 1923 624 V458 Q1923 405 1855 405 H1578Z" fill="#FFFCF3" stroke="#181926" stroke-width="52"/>
+  <g stroke-linecap="square" transform="scale(1.53)">
+    <path d="M854.9 224.18 H724.18 Q630.07 224.18 630.07 294.12 V370.59 C630.07 475.16 739.22 484.97 815.69 415.03" fill="none" stroke="#181926" stroke-width="52"/>
+    <path d="M854.9 224.18 H724.18 Q630.07 224.18 630.07 294.12 V370.59 C630.07 475.16 739.22 484.97 815.69 415.03" fill="none" stroke="#FFFCF3" stroke-width="16"/>
+  </g>
+  <g stroke-linecap="square" transform="scale(1.53)">
+    <path d="M1034.64 224.18 H1217.65 Q1298.04 224.18 1298.04 294.12 V415.03 C1298.04 511.76 1188.89 526.14 1126.8 463.4" fill="none" stroke="#181926" stroke-width="52"/>
+    <path d="M1034.64 224.18 H1217.65 Q1298.04 224.18 1298.04 294.12 V415.03 C1298.04 511.76 1188.89 526.14 1126.8 463.4" fill="none" stroke="#FFFCF3" stroke-width="16"/>
+  </g>
   <g transform="translate(1468 355) rotate(-1) scale(-1.02 1.02)">
     <path d="M-205 -61 C-161 -61 -76 -88 0 -88 C68 -88 146 -62 205 -61 Q237 4 205 61 C146 62 75 88 0 88 Q-93 84 -205 61 Q-234 -3 -205 -61 Z" fill="#748249" stroke="#181926" stroke-width="52"/>
     <path d="M-157 -60 Q-177 -3 -156 64 M157 -60 Q177 -3 156 64" fill="none" stroke="#181926" stroke-width="16"/>

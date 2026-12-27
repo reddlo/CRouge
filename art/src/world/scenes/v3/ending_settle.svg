@@ -98,8 +98,14 @@
   </g>
   <g id="hero" stroke-linecap="round" stroke-linejoin="round">
   <g transform="translate(1194 986) rotate(-9) scale(1)">
-    <path d="M-146 -66 C-472 -117 -369 74 -307 136 Q-250 195 -276 215 Q-299 236 -350 195 L-434 274 C-374 349 -254 365 -185 305 C-86 212 -209 104 -231 70 Q-257 20 -146 51 Z" fill="#FFFCF3" stroke="#181926" stroke-width="52"/>
-    <path d="M162 -68 C285 -68 390 5 319 119 C239 237 299 254 371 195 L435 274 C292 421 89 281 179 126 L208 77 Q228 40 150 48 Z" fill="#FFFCF3" stroke="#181926" stroke-width="52"/>
+  <g stroke-linecap="square" transform="scale(1.485)">
+    <path d="M-101.68 -8.75 C-249.83 -33.67 -238.38 43.1 -184.51 97.64 C-115.82 170.37 -183.16 222.9 -243.1 169.7" fill="none" stroke="#181926" stroke-width="52"/>
+    <path d="M-101.68 -8.75 C-249.83 -33.67 -238.38 43.1 -184.51 97.64 C-115.82 170.37 -183.16 222.9 -243.1 169.7" fill="none" stroke="#FFFCF3" stroke-width="16"/>
+  </g>
+  <g stroke-linecap="square" transform="scale(1.485)">
+    <path d="M109.76 -7.41 C177.78 -8.08 214.14 29.63 173.74 90.91 C123.91 167.68 184.51 227.61 252.53 169.02" fill="none" stroke="#181926" stroke-width="52"/>
+    <path d="M109.76 -7.41 C177.78 -8.08 214.14 29.63 173.74 90.91 C123.91 167.68 184.51 227.61 252.53 169.02" fill="none" stroke="#FFFCF3" stroke-width="16"/>
+  </g>
   <g transform="translate(-12 -13) rotate(6) scale(-0.99 0.99)">
     <path d="M-205 -61 C-161 -61 -76 -88 0 -88 C68 -88 146 -62 205 -61 Q237 4 205 61 C146 62 75 88 0 88 Q-93 84 -205 61 Q-234 -3 -205 -61 Z" fill="#748249" stroke="#181926" stroke-width="52"/>
     <path d="M-157 -60 Q-177 -3 -156 64 M157 -60 Q177 -3 156 64" fill="none" stroke="#181926" stroke-width="16"/>
