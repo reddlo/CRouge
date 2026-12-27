@@ -80,7 +80,9 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("amp", 0.0)
 		_shader.set_shader_parameter("tilt", 0.0)
 		_shader.set_shader_parameter("bubble_count", 0)
-		_shader.set_shader_parameter("solid_accent", mode == "battle")
+		_shader.set_shader_parameter("solid_accent", false)
+		if mode == "battle":
+			ring_of(_art.base)   # 开打前先把橙边的轮廓取好，触发那一下不卡
 	var belly: Variant = card.get("belly")
 	_inner = null
 	if _detail and belly is Dictionary and belly.get("kind")=="套" and belly.get("id"):
@@ -172,7 +174,8 @@ func _fill_box() -> void:
 func _emphasize() -> void:
 	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
 		return
-	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 else 0.0
+	# 战斗里改由 _draw_ring 沿外形描橙边，shader 不再垫底片
+	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 and mode != "battle" else 0.0
 	_shader.set_shader_parameter("pad", pad)
 	_shader.set_shader_parameter("pad_uv", Vector2.ONE * pad / _box.size)
 
@@ -321,7 +324,7 @@ func _draw() -> void:
 		return
 	if emphasis > 0.0:
 		if mode == "battle":
-			Cut.slab(self,_shown.grow(3),Cut.ORANGE,1)
+			_draw_ring()
 		else:
 			if _art.is_empty():
 				Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
@@ -333,6 +336,76 @@ func _draw() -> void:
 			Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
+
+## 战斗里触发的那一下：沿物品外形等宽往外扩一圈橙边，垫在物品后面（做法同板上块的外线）。
+## 轮廓从底图透明边取、磨顺；每个连通的实心块各一圈，里面的镂空不填。
+## 宽 9 个单位：1280×720 下 6 像素、4K 下 18 像素（4 像素满屏时不够显眼）。
+const RING := 9.0
+static var _rings: Dictionary = {}
+
+func _draw_ring() -> void:
+	var tex: Texture2D = _art.get("base")
+	if tex == null:
+		return
+	var face := Rect2(_face.position, _face.size)
+	for norm: PackedVector2Array in ring_of(tex):
+		var pts := PackedVector2Array()
+		for q: Vector2 in norm:
+			pts.append(face.position + q * face.size)
+		# 外扩一整块涂橙、垫在物品后面，物品盖住里面，露出来的就是等宽的一圈；不用粗折线（拐角会起刺）
+		for grown: PackedVector2Array in Geometry2D.offset_polygon(pts, RING, Geometry2D.JOIN_ROUND):
+			if Geometry2D.is_polygon_clockwise(grown) != Geometry2D.is_polygon_clockwise(pts):
+				continue   # 往外扩时冒出来的内洞，不画
+			if Geometry2D.triangulate_polygon(grown).is_empty():
+				continue
+			draw_colored_polygon(grown, Cut.ORANGE)
+			var loop := grown.duplicate()
+			loop.append(grown[0])
+			draw_polyline(loop, Cut.ORANGE, 1.0, true)
+
+## 底图的外形轮廓（0..1），按图缓存；一张图第一次用时取一次。
+static func ring_of(tex: Texture2D) -> Array:
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if _rings.has(key):
+		return _rings[key]
+	var out: Array = []
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		var bits := BitMap.new()
+		bits.create_from_image_alpha(img, 0.5)
+		var size := Vector2(img.get_size())
+		var polys := bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, img.get_size()), maxf(2.0, size.y / 160.0))
+		var biggest := 0.0
+		for poly: PackedVector2Array in polys:
+			biggest = maxf(biggest, absf(_poly_area(poly)))
+		for poly: PackedVector2Array in polys:
+			if absf(_poly_area(poly)) < biggest * 0.02:
+				continue   # 零星小块不描
+			var norm := _chaikin(_chaikin(poly))
+			for i: int in norm.size():
+				norm[i] = norm[i] / size
+			out.append(norm)
+	_rings[key] = out
+	return out
+
+static func _chaikin(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	return out
+
+static func _poly_area(pts: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		sum += a.x * b.y - b.x * a.y
+	return sum * 0.5
 
 func _blank() -> void:
 	var tier := clampi(int(card.get("tier", 0)), 0, 3)
