@@ -26,7 +26,7 @@ static func meta_path(dir: String) -> String:
 
 
 ## 测试用：模拟写盘失败（"store" 写不进、"reread" 写进去了但读回来不对）。正式运行时永远是空串。
-static var test_fault: String = ""  # "store"、"reread"、"rename"
+static var test_fault: String = ""  # "store"、"reread"、"rename"、"kill_mid_remove"（删存档删到一半）
 
 
 ## 写一个 JSON 文件。返回空串是成功，否则是一句说明。
@@ -128,10 +128,13 @@ static func _move_aside(path: String, tag: String) -> String:
 
 
 ## 删掉一个存档连同它的 .bak 和 .tmp（清掉的东西不许从备份里复活）。
+## 先删备份再删正式档：删到一半进程没了，剩下的是正式档（最新的那份），不会是从 .bak 里冒出来的旧局（深查 9）。
 static func remove_all(path: String) -> void:
-	for p: String in [path, path + ".bak", path + ".tmp"]:
+	for p: String in [path + ".bak", path + ".tmp", path]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
+			if test_fault == "kill_mid_remove":
+				return
 
 
 static func save_run(dir: String, state: Dictionary) -> String:

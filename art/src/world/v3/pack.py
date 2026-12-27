@@ -17,6 +17,7 @@
 - 线宽：打包时统一。外轮廓按「立绘长边显示 180 像素时 6 像素」换算，结构线六成、细节三成五，和物品同一套
   （物品 2 格架上 151 像素宽、外轮廓 6）。源稿照 26、16、8 三档画，脚本按这位的实际大小换算。
 - 根节点 data-anchor="x y"（支点，512 坐标；同一位各状态必须一样）、data-facing（left、right、front）。
+  挂着的（吊带要贴画布上沿，比如倒倒）写 data-hang="top"，透明边检查上沿放行，下、左、右照查。
 - 只用墨、纸、垫色甲、垫色乙四色，不画水；线宽只许 26、16、8 三档。
 成品：<状态>.png 1440 见方（pad、belly、ink、cuts 全叠），有肚子的另出 <状态>-belly.png（肚子遮罩，同物品）。
 meta.json 的 poses[编号][状态] 写 facing、anchor、bounds（1440 像素），有肚子的加 belly [上沿, 下沿]。
@@ -55,6 +56,7 @@ NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer"}
 BELLY = set(STATES) - NO_BELLY
 REF_PX, OUTER_PX = 180, 6.0          # 立绘长边显示 180 像素时外轮廓 6 像素
 LINES_ON = True
+FILL_IDLE = False   # --fill-idle：没交齐的状态先用新的平常态顶上（统筹 12-27，免得新旧图混着出现）
 # 出场次序（docs/design/characters/art.md 第三节，按第一局头三天碰到的先后）
 ORDER = ["dianzi", "yidui", "daodao", "qianqian", "fengkou", "shailiangtian", "xiangdehen", "gedai", "chengzhe",
          "louwang", "guotang", "meichai", "yiduzi", "nazhene", "zhanguang", "diandian", "biehuang", "liangpian",
@@ -67,6 +69,19 @@ STATE_CN = {"idle": "平常", "eager": "起劲", "upset": "受挫", "lie": "说�
 FACINGS = {"left", "right", "front"}
 WIDTHS = {26.0, 16.0, 8.0}
 SAME_IOU, PEOPLE_IOU, ITEM_IOU = 0.80, 0.70, 0.85
+# 涂黑撞了但上色分得开、统筹定放行的（居民，居民或物品）→ 原因
+CROSS_EXEMPT = {
+    ("daodao", "gedai"): "涂黑都是一团方块；上色后倒倒是吊绳挂紫边布兜插扳手，木盒是方木盒摞小盒（12-27，对比图 art/src/world/v3/lines/gedai-check.png）",
+    ("gedai", "cunqianguan"): "上色后木盒是方木盒加绿侧面，存钱罐是玻璃罐里一摞绿金币（12-27）",
+    ("gedai", "youshua"): "上色后木盒是方木盒摞小盒，油刷是绿柄白刷毛紫毛尖（12-27）",
+}
+
+
+def exempt(a, b):
+    why = CROSS_EXEMPT.get((a, b)) or CROSS_EXEMPT.get((b, a))
+    if why:
+        print(f"放行 {a} 和 {b}：{why}")
+    return bool(why)
 BELLY_MIN = 0.25    # 统一线宽以后（同物品）
 
 
@@ -138,6 +153,17 @@ class PngPose:
         return self.pic, self.mask
 
 
+def edge_problems(pic, hang_top=False):
+    """同物品的透明边检查；根节点 data-hang="top" 的（挂着的，吊带贴画布上沿）上沿放行，别的三边照查。"""
+    if not hang_top:
+        return items.edge_problems(pic)
+    w, h = pic.size
+    probe = pic.copy()
+    clear = Image.new("RGBA", (w, 1), (0, 0, 0, 0))
+    probe.paste(clear, (0, 0))          # 只把最上一行抹掉再查，下、左、右照旧
+    return items.edge_problems(probe)
+
+
 def keys_in(src):
     return sorted({p.stem.rsplit("-", 1)[0] for p in src.glob("*-*.svg")} & set(STATES))
 
@@ -165,13 +191,16 @@ def build(key, src, out=None, from_png=False):
     problems, files, poses, sils = [], {}, {}, {}
     loaded = load_poses(key, src, out or OUT, from_png)
     missing = [s for s in STATES[key] if s not in loaded]
-    if missing:
+    if missing and not (FILL_IDLE and "idle" in loaded):
         problems.append(f"缺状态 {missing}")
+    elif missing:
+        print(f"提示 {key}：{'、'.join(missing)} 还没交，先用新的平常态顶上")
     anchors = set()
     for state, pose in loaded.items():
         problems += [f"{state}：{p}" for p in pose.problems(key)]
         full, mask = pose.images()
-        problems += [f"{state}：{p}" for p in items.edge_problems(full)]
+        hang_top = (getattr(pose, "root", {}).get("data-hang") or "") == "top"
+        problems += [f"{state}：{p}" for p in edge_problems(full, hang_top)]
         box = full.getchannel("A").getbbox()
         if not box:
             problems.append(f"{state}：空图")
@@ -196,6 +225,12 @@ def build(key, src, out=None, from_png=False):
         v = items.iou(sils[a], sils[b])
         if v > SAME_IOU:
             print(f"提示 {key}：{a} 和 {b} 64 像素涂黑很像（重合 {v:.2f}），各状态本来就该认得出是同一位，盲认看动作")
+    if FILL_IDLE and "idle" in poses:
+        for state in missing:
+            files[f"{state}.png"] = files["idle.png"]
+            if "idle-belly.png" in files:
+                files[f"{state}-belly.png"] = files["idle-belly.png"]
+            poses[state] = dict(poses["idle"])
     return files, poses, problems, sils
 
 
@@ -224,16 +259,16 @@ def cross(results, out):
     old = others_idle(out, set(idle))
     for a, b in itertools.combinations(sorted(idle), 2):
         v = items.iou(idle[a], idle[b])
-        if v > PEOPLE_IOU:
+        if v > PEOPLE_IOU and not exempt(a, b):
             problems.append(f"{a} 和 {b} 平常态涂黑分不开（重合 {v:.2f}）")
     for a in idle:
         for b, sil in old.items():
             v = items.iou(idle[a], sil)
-            if v > PEOPLE_IOU:
+            if v > PEOPLE_IOU and not exempt(a, b):
                 problems.append(f"{a} 和 {b}（旧图）平常态涂黑分不开（重合 {v:.2f}）")
         for b, sil in item_sils().items():
             v = items.iou(idle[a], sil)
-            if v > ITEM_IOU:
+            if v > ITEM_IOU and not exempt(a, b):
                 problems.append(f"{a} 平常态和物品 {b} 涂黑撞了（重合 {v:.2f}）")
     return problems
 
@@ -412,7 +447,7 @@ def wall(name, keys, src, out):
 
 # ---------- 截图 ----------
 
-SHOT_PAGES = ["map", "event", "shop", "shop-dao", "wild", "night", "end"]
+SHOT_PAGES = ["map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
 
 
 def shots(name, keys, skip_import):
@@ -451,10 +486,12 @@ def main():
     parser.add_argument("--write-to", type=Path, help="pack 写到别的目录（空跑用），默认写 --out")
     parser.add_argument("--raw-lines", action="store_true")
     parser.add_argument("--skip-import", action="store_true")
+    parser.add_argument("--fill-idle", action="store_true", help="没交齐的状态先用这位新的平常态顶上")
     args = parser.parse_args()
     src, out = args.src.resolve(), args.out.resolve()
-    global LINES_ON
+    global LINES_ON, FILL_IDLE
     LINES_ON = not args.raw_lines
+    FILL_IDLE = args.fill_idle
     if args.action in ("blind", "wall", "shots"):
         if not args.names:
             raise SystemExit(f"{args.action} 要给批名")

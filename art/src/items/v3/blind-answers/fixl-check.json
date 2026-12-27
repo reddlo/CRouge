@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 1051565427,
+ "answers": {
+  "1": {
+   "id": "famianpen",
+   "name": "面粉袋",
+   "cells": 2
+  },
+  "2": {
+   "id": "jiacenghu",
+   "name": "雪景球",
+   "cells": 2
+  }
+ }
+}

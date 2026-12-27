@@ -1,0 +1,62 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "qianpazi",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "xuanhu",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "chuiniupi",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "banjieqiang",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "jiushengquan",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "qianpazi",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "xuanhu",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "qianpazi",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "xuanhu",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "chuiniupi",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "qianpazi",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "xuanhu",
+  "tier": 4
+ }
+]

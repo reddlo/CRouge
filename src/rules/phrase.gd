@@ -65,10 +65,9 @@ static func def_card(def: Dictionary, tier: int) -> Dictionary:
 	return card_of(CatalogT.default_catalog().get_def(IO.norm(def), tier))
 
 
-## 唯一的出口：静态卡（物品表、现拼的定义）和实算卡（PhraseLive）都从这里拼，写法只有一种。
-## ov[i][k] 是第 i 个口第 k 个动作「现在真会是多少」；inner 是里面装的那件。
-## cx：every 多久一次，here 下方怎么写，tags，dry、fade，inner_fixed，mirror（战斗里对方的卡，左右对调）。
-static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = [], cx: Dictionary = {}) -> Dictionary:
+## 拼这一件的句子之前，把上下文换成它自己的（等级、格数、肚量、落在哪）。
+## PhraseLive 在 card_of 之前就要拼「复制的那句」，那时也得先调这个，不然用的是上一张卡剩下的（深查 6）。
+static func begin_cx(c: T.Compiled, cx: Dictionary) -> void:
 	A.cx = cx.duplicate()
 	A.cx["tier"] = c.tier
 	if not A.cx.has("every"):
@@ -77,6 +76,13 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 		A.cx["tags"] = c.tags
 	A.cx["cells"] = c.cells
 	A.cx["cap"] = c.cap
+
+
+## 唯一的出口：静态卡（物品表、现拼的定义）和实算卡（PhraseLive）都从这里拼，写法只有一种。
+## ov[i][k] 是第 i 个口第 k 个动作「现在真会是多少」；inner 是里面装的那件。
+## cx：every 多久一次，here 下方怎么写，tags，dry、fade，inner_fixed，mirror（战斗里对方的卡，左右对调）。
+static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = [], cx: Dictionary = {}) -> Dictionary:
+	begin_cx(c, cx)
 	var texts := sentences(c, ov, inner, inner_ov)
 	var badges: Array = []                            # 一直有的本事做成卡头小标签，不占正文行（第五轮试玩：正文最多三行）
 	for ch in TAG_SAYS:
