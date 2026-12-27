@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" data-hook="255 133" data-mouth="230 261" data-open="242 420" viewBox="0 0 512 512" stroke-linejoin="round" stroke-linecap="round">
+  <g id="pad">
+    <path d="M290.62 308.33L289.76 306.22L296.76 305.11L342.04 176.56L382.49 170.15L335.68 301.19L290.62 308.33Z" fill="#748249"/>
+    <path d="M125.3 334.51L172.12 203.47L172.84 203.36L164.22 326.1L197.68 320.8L196.83 323.18Z" fill="#748249"/>
+    <path d="M173.71 190.86L220.53 59.82L292.06 48.49L245.24 179.53L173.71 190.86Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M254.66 447.76L256.14 426.63L294.46 317.83L290.62 308.33L335.68 301.19L382.49 170.15L433.31 295.84L387.2 426.77Z" fill="#FFFCF3"/>
+    <path d="M115.81 469.75L125.3 334.51L196.83 323.18L197.68 320.8L289.76 306.22L294.46 317.83L248.35 448.76Z" fill="#FFFCF3"/>
+    <path d="M164.22 326.1L173.71 190.86L245.24 179.53L292.06 48.49L342.88 174.18L296.76 305.11Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M335.68 301.19L387.2 426.77" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M254.66 447.76L256.14 426.63M342.04 176.56L382.49 170.15L433.31 295.84L387.2 426.77L254.66 447.76" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M290.62 308.33L335.68 301.19L382.49 170.15" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M196.83 323.18L248.35 448.76" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M115.81 469.75L125.3 334.51L172.12 203.47L172.84 203.36M289.77 306.22L294.46 317.83L248.35 448.76L115.81 469.75" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M125.3 334.51L196.83 323.18L197.68 320.8" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M153.3 361.54L149.05 393.69" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M245.24 179.53L296.76 305.11" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M164.22 326.1L173.71 190.86L220.53 59.82L292.06 48.49L342.88 174.18L296.76 305.11L164.22 326.1Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M173.71 190.86L245.24 179.53L292.06 48.49" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M201.72 217.89L197.46 250.03" fill="none" stroke="#181926" stroke-width="8"/>
+  </g>
+  <g id="cuts">
+    <path d="M205.49 155.48L230.13 88.65L260.98 83.76" fill="none" stroke="#FFFCF3" stroke-width="8"/>
+  </g>
+</svg>
