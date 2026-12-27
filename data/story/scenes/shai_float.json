@@ -126,6 +126,9 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "help": "晒两天"
         }
       ],
       "reply": {

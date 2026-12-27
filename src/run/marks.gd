@@ -18,7 +18,7 @@ const TAG_CN := {"沿": "有挡板（圆球滚到这会停）", "尖": "放的�
 	"软": "放的块变成泥巴（泥巴不滚还粘球）", "圆": "放的块变成圆球（圆球会滚）", "方": "放的块变成方块（方块不动）", "气": "改成放气泡（贴哪边哪边轻）"}
 ## 商店开关写成真效果（{who}的店……）。
 const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "可以免费刷新 %d 次", "goods": "多摆 %d 件物品",
-	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "一定有你架上那件，方便你升级"}
+	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "一定摆一件你架上也有的，方便你升级"}
 
 
 ## 一个选项的几句（统筹 12-27 定）：每条前面标好坏，好处「＋」、坏处「－」，好的在前、坏的在后；
@@ -35,7 +35,8 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 			story = true
 		var sm := _story_text(state, k, v[k])
 		if sm != "":
-			rows.append({"text": (GOOD + sm) if k == "help" else sm, "side": 1 if k == "help" else 0})
+			var sd := 1 if k == "help" else side_of(k, v[k])
+			rows.append({"text": (GOOD + sm) if sd == 1 else ((BAD + sm) if sd == -1 else sm), "side": sd})
 			continue
 		var m := of(state, v, bind)
 		if m != "":
@@ -60,6 +61,9 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 	return [NONE]  # 只改剧情、说不清好坏的不再写「会影响之后的剧情」（统筹 12-27）
 
 
+## 说得清后果的标记：结局要看的那几个写出来（其余标记说不清好坏，不写）。
+const FLAG_SAY := {"封口.谈成": "这一局结局时少一条路可选"}
+
 const GOOD := "＋"
 const BAD := "－"
 
@@ -70,6 +74,8 @@ static func side_of(k: String, x: Variant) -> int:
 		return 0  # 两边一样变的（双方装水都慢一点），不算好也不算坏
 	if is_good(k, x):
 		return 1
+	if (k == "flag" or k == "flag_ever") and FLAG_SAY.has(str(x)):
+		return -1
 	if is_loss(k, x) or ["step", "off_tonight", "bench", "person", "lock_inner"].has(k):
 		return -1
 	if k == "stall" and x is Dictionary and ((str(x.get("mod", "")) == "price" and int(x.get("v", 1)) > 0) or str(x.get("mod", "")) == "no_heavy"):
@@ -172,7 +178,7 @@ static func _story_text(state: Dictionary, k: String, x: Variant) -> String:
 				return "%s到明晚为止每件便宜 1 金币" % _shop_of(RunWords.who_show(who))
 			return "%s送你一件 1 格的小物品" % RunWords.who_show(who)
 		"flag", "flag_ever":
-			return ""  # 统筹 12-27：「以后会再碰到谁」说不清好坏，不写（读它的场面照旧，见 _flag_reader）
+			return str(FLAG_SAY.get(str(x), ""))  # 统筹 12-27：「以后会再碰到谁」说不清好坏，不写（读它的场面照旧，见 _flag_reader）
 	return ""
 
 
