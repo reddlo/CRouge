@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="243 85" data-mouth="250 149" data-open="256 413">
+  <g id="pad">
+    <path d="M38 104l58 -40H486v58l-58 40H38ZM428 104l58 -40V406l-58 40Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M38 104H428L486 64V406L428 446H38Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M38 104l58 -40H486v58l-58 40H38Z" fill="#748249"/>
+    <path d="M428 104l58 -40V406l-58 40Z" fill="#748249"/>
+    <path d="M38 162H428l58 -40M38 104H428l58 -40M428 104V446" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M38 233H428l58 -40M38 304H428l58 -40M38 375H428l58 -40" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M38 104h58l-58 56ZM38 446h58l-58 -56ZM428 104h-58l58 56ZM428 104l39 -27 -39 83ZM428 446h-58l58 -56ZM428 446l39 -27 -39 -29Z" fill="#181926"/>
+    <path d="M38 104l58 -40H486V406l-58 40H38Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M209 180v-18a24 24 0 0 1 48 0v18" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M189 178h88v70h-88Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="miter"/>
+    <path d="M226 215a11 11 0 1 1 14 0l5 18h-24Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M55 101l59 -1 -40 8Z M280 444l111 1 -56 6Z" fill="#FFFCF3"/>
+  </g>
+</svg>
