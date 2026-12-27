@@ -231,28 +231,97 @@ func cover_of(box: Rect2, ink: Array[Rect2]) -> float:
 					break
 	return float(hit) / maxi(1, count)
 
+## 让位还不够时，角标整体左右换边（等级去左下、强化去右下、缺陷去左上）。不镜像图（有的图有方向）。
+## 换不换边按「这张图、这种格子」定一次（假设满配：等级、三个强化、一个缺陷），同一件物品同一种格子里位置固定。
+var _flip := false
+static var _flips: Dictionary = {}
+
+func _mirror(r: Rect2) -> Rect2:
+	return Rect2(size.x - r.end.x, r.position.y, r.size.x, r.size.y) if _flip and r.has_area() else r
+
+func flaw_rect() -> Rect2:
+	return _mirror(_flaw_rect_raw())
+
+func count_rect() -> Rect2:
+	return _mirror(_count_rect_raw())
+
+func tier_rect() -> Rect2:
+	return _mirror(_tier_rect_raw())
+
+func dent_marks() -> Array[Dictionary]:
+	var out := _dent_marks_raw()
+	if _flip:
+		for m: Dictionary in out:
+			m.rect = _mirror(m.rect)
+	return out
+
+## 图缩小时放在哪：上中、左上、右上、正中偏上，都试，取盖得最少的。
+const MARK_SPOTS := [Vector2(0.5, 0.0), Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(0.5, 0.35)]
+
+func _best_fit(base_box: Rect2, ink: Array[Rect2]) -> Array:
+	var best := base_box
+	var best_cover := cover_of(base_box, ink)
+	if best_cover <= MARK_COVER:
+		return [best, best_cover]
+	for k: float in MARK_STEPS:
+		var room := base_box.size * (1.0 - k)
+		var found := false
+		for spot: Vector2 in MARK_SPOTS:
+			var cand := Rect2(base_box.position + room * spot, base_box.size * k)
+			var c := cover_of(cand, ink)
+			if c < best_cover - 0.0001:
+				best = cand
+				best_cover = c
+			if c <= MARK_COVER:
+				found = true
+		if found:
+			break
+	return [best, best_cover]
+
+## 满配假设下哪一边好：先试原样，原样缩到底还盖得多、换边更少才换。
+func _decide_flip(base_box: Rect2) -> bool:
+	var key := "%s|%dx%d|%s|%s" % [_art.base.resource_path if _art.base.resource_path != "" else str(_art.base.get_rid()), int(size.x), int(size.y), mode, _tiny]
+	if _flips.has(key):
+		return _flips[key]
+	var keep_dents := _dents.duplicate()
+	var keep_has := _has_flaw
+	var keep_flaw := _flaw
+	var keep_names := _dent_names.duplicate()
+	while _dents.size() < 3:
+		_dents.append(null)
+		_dent_names.append("")
+	_has_flaw = true
+	if _flaw == null:
+		_flaw = Art.mark("flaws", "1")
+	_flip = false
+	var plain: float = _best_fit(base_box, _mark_rects())[1]
+	var flipped := plain
+	if plain > MARK_COVER:
+		_flip = true
+		flipped = _best_fit(base_box, _mark_rects())[1]
+	_dents = keep_dents
+	_dent_names = keep_names
+	_has_flaw = keep_has
+	_flaw = keep_flaw
+	var choice := flipped < plain - 0.01
+	_flips[key] = choice
+	_flip = false
+	return choice
+
 func _avoid_marks() -> void:
-	if _detail or _tiny or mode == "battle" or _art.is_empty() or _art.get("base") == null:
-		return
-	var ink := _mark_rects()
-	if ink.is_empty() or cover_of(_box, ink) <= MARK_COVER:
+	_flip = false
+	if _detail or mode == "battle" or _art.is_empty() or _art.get("base") == null:
 		return
 	var base_box := _box
 	var base_shown := _shown
-	var best := _box
-	var best_cover := cover_of(_box, ink)
-	for k: float in MARK_STEPS:
-		var size_k := base_box.size * k
-		# 以上沿正中为准缩：离底下两角的等级、强化，右上的缺陷都远一点
-		var top := Vector2(base_shown.get_center().x, base_shown.position.y)
-		var rel := (base_box.position - top) * k
-		var cand := Rect2(top + rel, size_k)
-		var c := cover_of(cand, ink)
-		if c < best_cover:
-			best = cand
-			best_cover = c
-		if c <= MARK_COVER:
-			break
+	_flip = _decide_flip(base_box)
+	var ink := _mark_rects()
+	if ink.is_empty():
+		return
+	var fit := _best_fit(base_box, ink)
+	var best: Rect2 = fit[0]
+	if best == base_box:
+		return
 	var k2 := best.size.x / maxf(1.0, base_box.size.x)
 	_shown = Rect2(best.position + (base_shown.position - base_box.position) * k2, base_shown.size * k2)
 	_box = best
@@ -561,7 +630,7 @@ func _draw_changes(u: float) -> void:
 		var q := _box.position + Vector2(_box.size.x-11, 11 + 10*i)
 		Cut.cut(_over, q, q + Vector2(18,-6), 8, Cut.ME)
 
-func flaw_rect() -> Rect2:
+func _flaw_rect_raw() -> Rect2:
 	if not _has_flaw:
 		return Rect2()
 	if _detail:
@@ -582,14 +651,14 @@ func marks_small() -> bool:
 const MORE_PX := 24
 
 ## 强化图标：左下角一件排一个，最多三个；排不下时最后一格写「+2」。返回 [{rect, i}]，i = -1 是那格「+N」。
-func dent_marks() -> Array[Dictionary]:
+func _dent_marks_raw() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if _detail or _dents.is_empty() or marks_small():
 		return out
 	var e := mark_edge()
 	var limit := size.x
 	if not _badge.is_zero_approx() and not bool(card.get("hide_tier",false)):
-		limit = tier_rect().position.x-2
+		limit = _tier_rect_raw().position.x-2
 	var x0 := clampf(_anchor.position.x-4,0,maxf(0,size.x-e))
 	var fit := clampi(floori((limit-x0+3)/(e+3)),1,3)
 	var y := _anchor.end.y-(e if mode == "fill" else e*0.75)
@@ -648,15 +717,15 @@ func dent_rect(i: int) -> Rect2:
 	var start := (size.x-_badge.x-(_dent_size+4)*_dents.size())*0.5
 	return Rect2(roundf(start+i*(_dent_size+4)),size.y-76,_dent_size,76)
 
-func count_rect() -> Rect2:
+func _count_rect_raw() -> Rect2:
 	if _detail or _dents.is_empty():
 		return Rect2()
 	if _tiny:
 		return Rect2(size.x-32,maxf(0,size.y-_badge.y-32),32,29)
-	var x := clampf(_anchor.position.x-5,0,maxf(0,tier_rect().position.x-36))
+	var x := clampf(_anchor.position.x-5,0,maxf(0,_tier_rect_raw().position.x-36))
 	return Rect2(roundf(x),minf(size.y-30,_anchor.end.y-2),34,30)
 
-func tier_rect() -> Rect2:
+func _tier_rect_raw() -> Rect2:
 	if _badge.is_zero_approx():
 		return Rect2()
 	var end := size
