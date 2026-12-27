@@ -401,7 +401,7 @@ static func live_count_cases() -> Array:
 				out.append("实算卡少了句子 %s档%d：成品 %d 句，单件 %d 句，架上 %d 句" % [id, tier, want, one, shelf])
 	var t := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, extra).get("says", []).map(func(x): return str(x["text"])))
 	if not t.contains("当天每花掉 1 金币") or not t.contains("现在 +"):
-		out.append("旧账本单件卡没留花钱那句、没写现在加了多少：" + t)
+		out.append("大沙发单件卡没留花钱那句、没写现在加了多少：" + t)
 	var z := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, {"money": 0, "ctx": {}}).get("says", []).map(func(x): return str(x["text"])))
 	if z.contains("现在 +"):
 		out.append("加成是 0 时不该写括号：" + z)
