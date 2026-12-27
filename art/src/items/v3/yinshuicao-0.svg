@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yinshuicao" data-name="引水槽" data-slots="1" data-tier="0" data-hook="237 28" data-mouth="203 74" data-open="256 466">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(259 256) rotate(-29) translate(-256 -256)">
-    <path fill="#748249" d="M150 385 H362 V407 Q341 478 256 474 Q171 478 150 407 Z"/>
-    <path fill="#748249" d="M142 142 L177 127 V179 H150 Z M334 127 L372 142 L362 179 H334 Z M135 260 L172 250 V304 L144 299 Z M340 250 L375 258 L368 298 L340 304 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="295 72" data-mouth="277 150" data-open="256 438">
+  <g id="pad"/>
+  <g id="belly" transform="translate(55 55) scale(0.785 0.785)">
+    <path d="M179 111C92 111 42 171 42 246C42 318 102 395 186 395C255 395 311 352 318 287H443L470 239V156H268Q228 111 179 111Z" fill="#FFFCF3" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(259 256) rotate(-29) translate(-256 -256)">
-    <path id="cavity" d="M176 65 H336 L353 375 C352 443 160 443 159 375 Z"/>
+  <g id="ink" transform="translate(55 55) scale(0.785 0.785)">
+    <path d="M96 352C32 390 -1 327 37 300L61 288" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M34 344C12 374 53 430 117 435Q171 440 190 477" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M61 289C40 155 203 114 267 200L458 200L466 157H259Q202 92 120 127Q21 159 61 289Z" fill="#FFFCF3" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M246 155H465L446 201H275Z" fill="#FFFCF3" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M69 322C26 179 200 107 276 203H449L468 156 M449 203L444 287 M265 155H469 M245 151L277 203" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M268 207L285 153H369L351 207Z M93 284Q93 212 164 207Q113 222 93 284Z M265 286Q298 288 315 264L316 298Z M58 247Q59 147 180 127Q76 153 58 247Z" fill="#181926" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
+    <path d="M179 111C92 111 42 171 42 246C42 318 102 395 186 395C255 395 311 352 318 287H443L470 239V156H268Q228 111 179 111Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(259 256) rotate(-29) translate(-256 -256)">
-    <path fill-rule="evenodd" d="M155 46 H357 L360 128 L377 139 L371 171 L362 179 L365 252 L382 263 L377 298 L367 303 L374 389 C383 517 129 517 138 389 L145 303 L135 298 L130 263 L147 252 L150 179 L141 171 L135 139 L152 128 Z M181 72 H331 L348 372 C349 432 163 432 164 372 Z M157 391 C173 449 339 449 355 391 C358 483 154 483 157 391 Z M152 142 L169 133 V166 L157 163 Z M343 133 L360 142 L355 163 L343 166 Z M147 267 L164 258 V292 L151 288 Z M348 258 L365 267 L361 288 L348 292 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M169 128 Q256 214 343 128 M164 252 Q256 344 348 252"/>
-    <path d="M158 49 L193 102 L186 68 L205 54 Z M358 321 L318 354 L349 351 Z"/>
-  </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(259 256) rotate(-29) translate(-256 -256)">
-    <path d="M150 315 L159 328 L147 364 Z M189 451 Q256 484 326 449 L305 465 Q245 484 189 451 Z"/>
+  <g id="cuts" transform="translate(55 55) scale(0.785 0.785)">
+    <path d="M88 158Q124 109 189 114Q130 119 88 158Z" fill="#FFFCF3" transform="translate(30 8) scale(.94) rotate(-57 256 256)"/>
   </g>
 </svg>

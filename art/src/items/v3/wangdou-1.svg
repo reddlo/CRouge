@@ -1,16 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="313 42" data-mouth="278 144" data-open="256 452">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="260 71" data-mouth="254 213" data-open="256 411">
   <g id="pad"/>
-  <g id="belly">
-    <path d="M202 145C197 207 105 206 105 330C105 505 407 505 407 330C407 206 315 207 310 145Z" fill="#FFFCF3" transform="rotate(19 256 256)"/>
+  <g id="belly" transform="translate(25.6 23.6) scale(0.9 0.908)">
+    <path d="M103 199C117 133 189 103 238 148C295 80 393 134 405 206Q409 254 415 280C468 373 379 492 275 449C177 503 45 404 96 298Z" fill="#FFFCF3" transform="rotate(9 256 256)"/>
   </g>
-  <g id="ink">
-    <path d="M216 119C149 12 356 10 294 122" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(19 256 256)"/>
-    <path d="M202 145C197 207 105 206 105 330C105 505 407 505 407 330C407 206 315 207 310 145Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(19 256 256)"/>
-    <path d="M213 145Q284.7 292 394.6 388M161.4 215Q226.4 356 334.4 445M110.7 288Q151.8 397 238.8 459M288.5 145Q320 238 403.2 320" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(19 256 256)"/>
-    <path d="M299 145Q227.3 292 117.4 388M350.6 215Q285.6 356 177.6 445M401.3 288Q360.2 397 273.2 459M223.5 145Q192 238 108.8 320" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(19 256 256)"/>
-    <path d="M186 106Q256 92 326 106V145Q256 162 186 145Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(19 256 256)"/>
+  <g id="ink" transform="translate(25.6 23.6) scale(0.9 0.908)">
+    <path d="M102 199Q154 76 254 40Q351 86 412 199" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M124 199Q172 93 254 40Q340 93 390 199" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M216 56Q251 21 289 58" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M216 56Q251 21 289 58" fill="none" stroke="#748249" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M103 199C117 133 189 103 238 148C295 80 393 134 405 206Z" fill="#FFFCF3" transform="rotate(9 256 256)"/>
+    <path d="M238 148Q272 175 269 234M97 283Q185 207 271 310Q299 354 275 446M249 279Q309 217 412 275" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M196 135Q179 85 233 80Q239 125 196 135Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M103 199C117 133 189 103 238 148C295 80 393 134 405 206Q409 254 415 280C468 373 379 492 275 449C177 503 45 404 96 298Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M96 199Q254 270 415 199" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M96 199Q254 270 415 199" fill="none" stroke="#748249" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M412 274Q320 412 211 459 M330 225Q251 369 109 401 M203 230Q147 318 92 348" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
+    <path d="M100 274Q192 412 301 459 M182 225Q261 369 403 401 M309 230Q365 318 420 348" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(9 256 256)"/>
   </g>
-  <g id="cuts">
-    <path d="M200 128Q241 120 283 127L226 129Z" fill="#FFFCF3" transform="rotate(19 256 256)"/>
+  <g id="cuts" transform="translate(25.6 23.6) scale(0.9 0.908)">
+    <path d="M120 202q55 14 97 17l-58 -3Z" fill="#FFFCF3" transform="rotate(9 256 256)"/>
   </g>
 </svg>

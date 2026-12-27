@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="163 49" data-mouth="345 344" data-open="256 463">
   <g id="pad"/>
   <g id="belly">
-    <path d="M57 43L81 195Q165 215 249 195L273 43Q165 17 57 43Z" fill="#FFFCF3"/>
-    <path d="M227 478L251 348Q335 328 419 348L443 478Q335 504 227 478Z" fill="#FFFCF3"/>
+    <path d="M57 43L71 207Q165 227 259 207L273 43Q165 17 57 43Z" fill="#FFFCF3"/>
+    <path d="M227 478L241 336Q335 316 429 336L443 478Q335 504 227 478Z" fill="#FFFCF3"/>
   </g>
   <g id="ink">
-    <path d="M165 205C150 411 331 138 335 338" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
-    <path d="M57 43L81 195Q165 215 249 195L273 43Q165 17 57 43Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M165 217C150 423 331 126 335 326" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M57 43L71 207Q165 227 259 207L273 43Q165 17 57 43Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M62.3 119.6Q165 133.6 267.7 119.6" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M66.5 164.8Q165 178.8 263.5 164.8" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
     <path d="M57 43a108 21 0 1 0 216 0a108 21 0 1 0 -216 0Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
-    <path d="M227 478L251 348Q335 328 419 348L443 478Q335 504 227 478Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M227 478L241 336Q335 316 429 336L443 478Q335 504 227 478Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M232.3 411.1Q335 425.1 437.7 411.1" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M236.5 371.6Q335 385.6 433.5 371.6" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
     <path d="M227 478L234 453Q335 426 436 453L443 478Q335 502 227 478Z" fill="#594469" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
   </g>
   <g id="cuts">

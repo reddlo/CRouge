@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 50" data-mouth="256 378" data-open="256 395">
+  <g id="pad"/>
+  <g id="belly" transform="translate(24.6 20) scale(0.904 0.922)">
+    <path d="M224 348V60Q224 30 256 30T288 60V348Z" fill="#FFFCF3"/>
+    <path d="M101 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M148.7 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M196.3 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M244 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M291.7 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M339.3 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M387 406v51l12 13 12 -13v-51" fill="#FFFCF3"/>
+    <path d="M95 348h322V406H95Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(24.6 20) scale(0.904 0.922)">
+    <path d="M224 348V60Q224 30 256 30T288 60V348Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M224 231h64M224 249h64" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M210 348l14 -43h64l14 43Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M101 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M148.7 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M196.3 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M244 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M291.7 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M339.3 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M387 406v51l12 13 12 -13v-51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M95 348h322V406H95Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+  </g>
+  <g id="cuts" transform="translate(24.6 20) scale(0.904 0.922)">
+    <path d="M224 74l3 87 -8 -36Z M283 348h60l-44 6Z" fill="#FFFCF3"/>
+  </g>
+</svg>

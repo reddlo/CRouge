@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="310 51" data-mouth="255 180" data-open="256 463">
-  <g id="pad">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="292 91" data-mouth="255 180" data-open="256 410">
+  <g id="pad" transform="translate(65.5 65.5) scale(0.744 0.744)">
     <path d="M74 296Q113 286 215 297Q367 315 431 325L417 355Q457 372 416 396Q440 426 410 438Q445 462 416 474Q373 489 302 464C246 443 187 468 117 432Q81 420 92 400Q66 384 85 367Q51 343 78 333Z" fill="#594469"/>
   </g>
-  <g id="belly">
+  <g id="belly" transform="translate(65.5 65.5) scale(0.744 0.744)">
     <path d="M74 296L304 44Q438 130 431 325C359 302 342 350 251 311Q170 282 74 296Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink">
+  <g id="ink" transform="translate(65.5 65.5) scale(0.744 0.744)">
     <path d="M74 296Q113 286 215 297Q367 315 431 325L417 355Q457 372 416 396Q440 426 410 438Q445 462 416 474Q373 489 302 464C246 443 187 468 117 432Q81 420 92 400Q66 384 85 367Q51 343 78 333Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M82 320C126 354 151 300 241 335S352 343 419 346Q344 375 238 350C143 325 126 372 82 320Z M89 362C137 390 172 332 257 366Q329 394 423 368Q401 402 310 395C206 392 226 343 126 380Z M97 394C172 360 219 390 255 398Q190 399 112 410Z M146 425C205 386 269 432 305 409Q355 406 421 411Q356 444 292 427C222 440 192 407 146 425Z M230 442C286 424 379 463 409 442Q394 486 313 453Z" fill="#FFFCF3"/>
     <path d="M74 296L304 44Q438 130 431 325C359 302 342 350 251 311Q170 282 74 296Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M339 113Q400 177 397 285Q380 179 339 113Z M214 214q14 -24 26 -19q-9 22 -26 19Z M251 211q2 -17 14 -16q-2 14 -14 16Z M309 276q-2 -21 27 -21q-8 17 -27 21Z M301 159q-4 -13 12 -23q4 13 -12 23Z" fill="#181926"/>
   </g>
-  <g id="cuts">
+  <g id="cuts" transform="translate(65.5 65.5) scale(0.744 0.744)">
     <path d="M108 262L194 161L143 227Z M320 52Q380 92 398 156Q371 96 320 52Z" fill="#FFFCF3"/>
   </g>
 </svg>
