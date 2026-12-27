@@ -446,7 +446,10 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 				ticks = int(w["v"])  # 两边一起的；只拨一边的在 _side_switches 里写进那一边
 	if night and day == int(RunEconomy.e("days")):
 		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + extra + RunRules.rank_v(state, "nails_plus"))
-	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "call_ticks": ticks, "log": true}
+	var o := {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "log": true}
+	if ticks != int(RunData.rules()["call_ticks"]):
+		o["call_ticks"] = ticks        # 只有开关改了一声几拍才写；不写时按规则的每桶最短时间（rules.call_ramp）
+	return o
 
 
 ## foe 动词：今晚的对手换成这位。who:<居民名> 用他的预制阵容；old:<往局编号> 用那一局那一晚的架子。
