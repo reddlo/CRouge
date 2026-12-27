@@ -15,6 +15,9 @@ func check(ok: bool, label: String) -> void:
 		failed.append(label)
 
 func _run() -> void:
+	# 这里按原速核对时钟；正式播放的「1 倍」按 pace 1.25 走，另查一下
+	check(is_equal_approx(view.pace, 1.25), "默认节奏不是 1.25")
+	view.pace = 1.0
 	root.add_child(view)
 	view.continue_requested.connect(func() -> void: turns += 1)
 	view.finished.connect(func() -> void: finished += 1)
