@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="gupai" data-name="骨牌" data-slots="1" data-tier="0" data-hook="129 31" data-mouth="145 90" data-open="256 396">
+  <g transform="matrix(0.86 0 0 1 27 0)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M50 253 L478 427 L453 482 L26 310 Z"/>
+    <path fill="#181926" d="M58 31 H192 V311 L58 258 Z"/>
+    <path fill="#181926" d="M180 303 L263 91 L380 136 L295 354 Z"/>
+    <path fill="#181926" d="M280 347 L433 226 L489 315 L380 395 Z"/>
+  </g>
+  <g transform="matrix(0.86 0 0 1 27 0)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M58 31 H192 V311 L58 258 Z"/>
+    <path d="M180 303 L263 91 L380 136 L295 354 Z"/>
+    <path d="M280 347 L433 226 L489 315 L380 395 Z"/>
+  </g>
+  <g transform="matrix(0.86 0 0 1 27 0)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M58 31 H192 V311 L58 258 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M180 303 L263 91 L380 136 L295 354 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M280 347 L433 226 L489 315 L380 395 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M57 159 H190 M221 200 L338 245 M356 284 L420 378"/>
+    <path d="M66 33 L97 32 L66 66 Z M94 95 L151 95 L151 105 L94 105 Z M153 214 H95 V225 H153 Z M273 152 L323 171 L318 182 L269 162 Z M357 178 L379 153 L345 132 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M50 253 L478 427 L453 482 L26 310 Z"/>
+  </g>
+  <g transform="matrix(0.86 0 0 1 27 0)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M57 283 L122 310 L67 293 Z"/>
+  </g>
+</svg>

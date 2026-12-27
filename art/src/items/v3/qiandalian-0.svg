@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="qiandalian" data-name="钱腰带" data-slots="1" data-tier="0" data-hook="248 45" data-mouth="181 129" data-open="256 475">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path d="M175 90 Q226 15 306 56 L425 364 L374 443 L294 409 Z"/>
+    <path d="M177 61 Q222 24 277 45 Q222 46 244 139 L230 364 L89 360 L99 148 Q98 86 177 61 Z"/>
+    <path fill="#181926" d="M76 342 L256 350 L251 482 L71 473 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M175 90 Q226 15 306 56 L425 364 L374 443 L294 409 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M211 96 L291 56 L416 361 L374 433 L299 399 Z"/>
+    <path d="M88 109 L260 119 L252 207 Q174 238 84 201 Z"/>
+    <path d="M87 227 L252 238 L243 314 Q173 346 78 314 Z"/>
+    <path d="M260 127 L352 95 L395 198 L300 240 Z"/>
+    <path d="M96 366 L233 371 L229 458 L92 452 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M177 61 Q222 24 277 45 Q222 46 244 139 L230 364 L89 360 L99 148 Q98 86 177 61 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M76 342 L256 350 L251 482 L71 473 Z"/>
+    <path d="M78 334 L260 342 L258 374 L80 365 Z M152 356 L175 357 L171 432 L150 431 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88 109 L260 119 L252 207 Q174 238 84 201 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M87 227 L252 238 L243 314 Q173 346 78 314 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M260 127 L352 95 L395 198 L300 240 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M88 137 L178 163 L257 143 M85 253 L174 281 L248 262 M268 146 L334 151 L359 114"/>
+    <circle cx="330" cy="263" r="13"/>
+    <circle cx="349" cy="313" r="13"/>
+    <circle cx="368" cy="363" r="13"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M131 89 Q147 64 182 65 Q157 75 131 89 Z"/>
+  </g>
+</svg>

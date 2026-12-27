@@ -3,19 +3,19 @@
     <path d="M217 28 H295 V480 H217 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M55 59 H457 V210 H55 Z"/>
+    <path d="M47 58 H465 V217 H47 Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
     <path fill="none" stroke="#181926" stroke-width="26" d="M217 61 V28 H295 V61 M217 218 V480 H295 V218"/>
-    <path fill="none" stroke="#181926" stroke-width="26" d="M55 59 H457 V210 H55 Z"/>
-    <path d="M42 31 H104 V238 H42 Z M408 31 H470 V238 H408 Z"/>
-    <path fill="#594469" d="M58 49 H86 V220 H58 Z M426 49 H454 V220 H426 Z"/>
-    <path d="M200 211 H312 V239 H200 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M47 58 H465 V217 H47 Z"/>
+    <path d="M36 20 H103 V253 H36 Z M409 20 H476 V253 H409 Z"/>
+    <path fill="#594469" d="M52 37 H85 V236 H52 Z M427 37 H460 V236 H427 Z"/>
+    <path d="M200 216 H312 V239 H200 Z"/>
     <path d="M188 380 L321 353 V459 L188 486 Z"/>
     <path fill="#594469" d="M201 390 L308 368 V388 L201 410 Z M201 424 L308 402 V422 L201 444 Z M201 458 L308 436 V449 L201 471 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path fill="#181926" d="M162 54 L174 86 L181 57 Z"/>
-    <path d="M73 68 L81 120 L81 68 Z"/>
+    <path d="M67 61 L79 119 L79 61 Z"/>
   </g>
 </svg>

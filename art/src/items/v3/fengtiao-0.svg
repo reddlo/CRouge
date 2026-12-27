@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fengtiao" data-name="封条" data-slots="1" data-tier="0" data-hook="244 35" data-mouth="247 64" data-open="256 463">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M93 49 L408 32 L424 455 L108 477 Z"/>
+    <path d="M82 45 L417 26 L419 83 L84 102 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M93 49 L408 32 L424 455 L108 477 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M93 49 L408 32 L424 455 L108 477 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M82 45 L417 26 L419 83 L84 102 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="8" d="M70 106 L100 81 L443 416 L416 441 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="8" d="M404 39 L432 61 L105 462 L77 437 Z"/>
+    <path d="M349 102 L396 38 L448 75 L374 132 Z"/>
+    <path fill="#FFFCF3" stroke="#181926" stroke-width="8" d="M377 114 Q414 98 447 58 L425 22 Q407 68 351 91 Z"/>
+    <path d="M407 307 L378 320 L427 332 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M91 107 L104 94 L102 114 Z M94 433 L112 439 L106 449 Z"/>
+  </g>
+</svg>
