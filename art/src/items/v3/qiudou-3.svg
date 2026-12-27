@@ -12,7 +12,7 @@
     <circle cx="266" cy="418" r="64" fill="#181926"/>
     <ellipse cx="256" cy="97" rx="233" ry="74" fill="none" stroke="#181926" stroke-width="26"/>
     <ellipse cx="256" cy="104" rx="233" ry="74" fill="none" stroke="#181926" stroke-width="26"/>
-    <path d="M10 104 V144 C10 254 502 254 502 144 V104 C502 198 10 198 10 104Z" fill="#181926"/>
+    <path d="M10 104 V144 C10 254 502 254 502 144 V104 C502 198 10 198 10 104Z" fill="#FFFCF3" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
   </g>
   <g id="cuts">
     <path d="M76 141 Q124 166 207 172 Q134 174 76 141Z" fill="#FFFCF3"/>
