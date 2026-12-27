@@ -265,7 +265,9 @@ func speech(speaker: String, txt: String) -> void:
 	var prefix: float = signature(speaker,Vector2(729,706),126)
 	var x: float = 739+prefix
 	var reveal: int = int(revealed) if revealed < length else -1
-	words(Rect2(x,793,1850-x,135),txt,36,INK,false,0,4,reveal)
+	# 旁白（没人说话）不画名牌，往上用到名牌那一块（让开右上角「几 / 几」）：三句七十来个字大字号也放得下，字号不缩
+	var top: float = 793.0 if speaker != "" else 766.0
+	words(Rect2(x,top,1850-x,928-top),txt,36,INK,false,0,4,reveal)
 	if not finished() and not body.lines.is_empty():
 		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
 	elif finished() and replies().size() > 1:
@@ -347,23 +349,71 @@ func trigger(id: String) -> void:
 		return
 	super.trigger(id)
 
+## 选项后面的小字：剧情线每条前面带「＋」（好处）或「－」（坏处，marks.gd 的 loss）。好的在前、坏的在后，
+## 不带号的（之后才知道的、只借今晚……）夹在中间。好处苔绿、坏处灰紫，每条垫一小块纸色底，深色条、橙色选中条上都读得清；
+## 去了颜色也靠加减号分得开。
+const MARK_GAP := 8.0
+static func sorted_marks(marks: Array) -> Array[Dictionary]:
+	var good: Array[Dictionary] = []
+	var plain: Array[Dictionary] = []
+	var bad: Array[Dictionary] = []
+	for m: Variant in marks:
+		var t: String = str(m).strip_edges()
+		if t.begins_with("－") or t.begins_with("-"):
+			bad.append({"text":t,"kind":"bad"})
+		elif t.begins_with("＋") or t.begins_with("+"):
+			good.append({"text":t,"kind":"good"})
+		elif t != "":
+			plain.append({"text":t,"kind":"plain"})
+	return good+plain+bad
+
+func mark_color(kind: String) -> Color:
+	return GREEN if kind == "good" else (PLUM.lerp(Color("8d8794"),0.35) if kind == "bad" else INK)
+
+## 小字一块一块往右靠着排，一行放不下就折行；返回每块相对小字区右上角的位置和一共几行。
+func mark_layout(marks: Array[Dictionary], room: float) -> Dictionary:
+	var px: int = 30 if large else 24
+	var h: float = px*1.17+6
+	var rows: Array = [[]]
+	var used: float = 0.0
+	for m: Dictionary in marks:
+		var w: float = minf(room,width(_body,m.text,px)+16)
+		if used > 0 and used+MARK_GAP+w > room:
+			rows.append([])
+			used = 0.0
+		used += (MARK_GAP if used > 0 else 0.0)+w
+		rows.back().append({"text":m.text,"kind":m.kind,"w":w})
+	var out: Array[Dictionary] = []
+	for r: int in rows.size():
+		var x: float = 0.0
+		for chip: Dictionary in rows[r]:
+			x += chip.w+MARK_GAP
+		x -= MARK_GAP
+		for chip: Dictionary in rows[r]:
+			out.append({"text":chip.text,"kind":chip.kind,"rect":Rect2(-x,r*(h+6),chip.w,h)})
+			x -= chip.w+MARK_GAP
+	return {"chips":out,"rows":rows.size() if not marks.is_empty() else 0,"h":h}
+
 func answers() -> void:
 	# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
-	# 17：选项右边的小字（接下委托、得几金币……）长的时候往左多让，还写不下就把这一项加高，整组往上挪，不出框。
+	# 17：选项右边的小字长的时候往左多让，还写不下就折行、把这一项加高，整组往上挪，不出框。
 	var px_tag: int = 30 if large else 24
 	var rows: Array[Dictionary] = []
 	var total: float = 0.0
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
-		var tags: String = "   ".join(c.marks)
-		if not c.ok:
-			tags = (str(c.why) if str(c.get("why","")) != "" else "现在选不了")+"  "+tags   # 压暗的选项一定写原因（审查四 1）
+		var marks: Array[Dictionary] = sorted_marks(c.get("marks",[]))
+		var why: String = "" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了")   # 压暗的选项一定写原因（审查四 1）
 		var label: String = "%d   %s" % [i+1,c.text]
 		var text_w: float = width(_cut,label,38 if large else 30)+30
-		var tag_w: float = clampf(width(_body,tags,px_tag)*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
-		var lines: int = maxi(2,wrap_text(_body,tags,px_tag,tag_w).size())
-		var h: float = maxf(80,lines*px_tag*1.17+10)
-		rows.append({"c":c,"tags":tags,"label":label,"tag_w":tag_w,"lines":lines,"h":h})
+		var all_w: float = 0.0
+		for m: Dictionary in marks:
+			all_w += width(_body,m.text,px_tag)+16+MARK_GAP
+		var tag_w: float = clampf(all_w*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
+		var lay: Dictionary = mark_layout(marks,tag_w-12)
+		var why_h: float = px_tag*1.17+4 if why != "" else 0.0
+		var h: float = maxf(80,why_h+lay.rows*(lay.h+6)+14)
+		rows.append({"c":c,"why":why,"label":label,"tag_w":tag_w,"lay":lay,"why_h":why_h,"h":h})
 		total += h+6
 	var y: float = maxf(150,946-total)
 	for i: int in rows.size():
@@ -375,10 +425,22 @@ func answers() -> void:
 		var fg: Color = INK if live else PAPER
 		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
 		words(Rect2(753,r.position.y,1084-e.tag_w,r.size.y),e.label,30,fg,true,0,2)
-		words(Rect2(1847-e.tag_w,r.position.y,e.tag_w,r.size.y),e.tags,24,fg,false,2,e.lines)
+		answer_marks(e,r,fg)
 		option(id)
-		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了"))
+		target(id,r,{"do":"choose","i":int(c.i)},e.why)
 		y += e.h+6
+
+func answer_marks(e: Dictionary, r: Rect2, fg: Color) -> void:
+	var block: float = e.why_h+e.lay.rows*(e.lay.h+6)-(6 if e.lay.rows > 0 else 0)
+	var top: float = r.get_center().y-block*0.5
+	if e.why != "":
+		words(Rect2(1847-e.tag_w,top,e.tag_w,e.why_h-4),e.why,24,fg,false,2)
+		top += e.why_h
+	for chip: Dictionary in e.lay.chips:
+		var box: Rect2 = chip.rect
+		box.position += Vector2(1847,top)
+		draw_rect(box,PAPER)
+		words(box.grow_individual(-6,0,-6,0),chip.text,24,mark_color(chip.kind),false,1)
 
 func paint_overlay() -> void:
 	if overlay == "shelf":
