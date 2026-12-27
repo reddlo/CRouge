@@ -1,21 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yuandiguo" data-name="圆底锅" data-slots="2" data-tier="1" data-hook="269 39" data-mouth="242 170" data-open="256 402">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="rotate(7 256 256)">
-    <path fill="#594469" d="M111 258 Q256 473 401 258 C365 442 147 442 111 258 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yuandiguo" data-name="圆底锅" data-slots="2" data-tier="1" data-hook="235 172" data-mouth="242 170" data-open="256 402">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(-9 0) rotate(7 256 256)">
+    <path fill="#594469" d="M92 258 Q256 462 420 258 Q358 394 256 398 Q154 394 92 258 Z"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="rotate(7 256 256)">
-    <path d="M102 193 H268 L294 225 L320 193 H410 L401 258 Q256 473 111 258 Z"/>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(-9 0) rotate(7 256 256)">
+    <path d="M78 193 H272 L295 225 L317 193 H434 L420 258 Q256 462 92 258 Z"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="rotate(7 256 256)">
-    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M46 202 L242 39 L462 192"/>
-    <path fill="none" stroke="#181926" stroke-width="26" d="M104 203 C-2 150 -12 333 130 306 M408 203 C514 150 524 333 382 306"/>
-    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M100 174 H268 L294 205 L320 174 H412 C412 304 345 398 256 398 C167 398 100 304 100 174 Z"/>
-    <path d="M87 162 H269 L294 195 L319 162 H425 V205 H319 L294 235 L269 205 H87 Z"/>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(-9 0) rotate(7 256 256)">
+    <path d="M81 202 C-39 68 91 -23 148 156 L111 171 C90 60 20 104 110 181 Z M431 202 C551 68 421 -23 364 156 L401 171 C422 60 492 104 402 181 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M72 174 H269 L294 205 L319 174 H440 C440 304 352 398 256 398 C160 398 72 304 72 174 Z"/>
+    <path d="M59 162 H269 L294 195 L319 162 H453 V205 H319 L294 235 L269 205 H59 Z"/>
     <circle cx="294" cy="148" r="39"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M111 258 Q256 473 401 258"/>
-    <path d="M80 186 H109 V224 H80 Z M403 186 H432 V224 H403 Z M96 295 L128 282 L145 318 L110 332 Z M416 295 L384 282 L367 318 L402 332 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M92 258 Q256 462 420 258"/>
+    <path d="M98 142 H155 V186 H98 Z M357 142 H414 V186 H357 Z"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="rotate(7 256 256)">
-    <path d="M103 176 H156 L125 185 H103 Z M185 181 L258 175 L245 184 Z"/>
-    <path fill="#181926" d="M215 197 L241 221 L251 199 Z"/>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(-9 0) rotate(7 256 256)">
+    <path d="M85 176 L141 176 L109 185 H85 Z M180 181 L258 175 L245 184 Z"/>
+    <path fill="#181926" d="M225 197 L251 221 L261 199 Z"/>
   </g>
 </svg>
