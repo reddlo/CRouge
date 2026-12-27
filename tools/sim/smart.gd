@@ -1,6 +1,7 @@
 extends SceneTree
 
 const BotGood := preload("res://tools/sim/bot_good.gd")
+const BotVet := preload("res://tools/sim/bot_vet.gd")
 ## 用骨架线的会摆玩家（src/cli/play_bot_smart.gd 的 BotSmart）量预制住户。由 tools/sim/smart.py 并行调起。
 ##
 ## run 模式：整局自动打完，每晚的对手换成 data/foes 里那一天的一套（按局号轮着挑），
@@ -12,6 +13,8 @@ const BotGood := preload("res://tools/sim/bot_good.gd")
 ##   --habit-only 只照存档原样打（随手玩家不重摆），adapt2 记 0。
 
 const MAX_ACTS := 700
+var game_foes := false    # --game-foes：每晚的对手照游戏自己挑（RunFoes），不按局号轮换预制住户
+var detail := false        # --detail：每晚那一场带日志重打一遍，记每件触发几次、落多重、两边每桶装满的时刻
 
 
 func _init() -> void:
@@ -60,6 +63,15 @@ func _foe_of(r: Dictionary, items: Array) -> Dictionary:
 # ---------- run ----------
 
 func _run_mode(a: Dictionary) -> int:
+	# 试改法（只算不落库）：--trial head=5,call=40 → Battle.trial（默认空 = 关）
+	if a.has("trial"):
+		for kv in str(a["trial"]).split(","):
+			var p := kv.split("=")
+			if p.size() == 2:
+				Battle.trial[{"head": "head_secs", "call": "min_call", "ramp": "ramp", "catch": "catch"}.get(p[0], p[0])] = p[1]
+	detail = a.has("detail")
+	game_foes = a.has("game-foes")
+	BotGood.fast = a.has("fast")
 	var seed0 := int(a.get("seed", 1))
 	var runs := int(a.get("runs", 1))
 	var rank := int(a.get("rank", 0))
@@ -89,7 +101,7 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 	var snapped := 0
 	for n in MAX_ACTS:
 		var day := int(s["day"])
-		if day != set_day and day >= 1:
+		if day != set_day and day >= 1 and not game_foes:
 			set_day = day
 			var pool: Array = foes.get(day, [])
 			if not pool.is_empty():
@@ -103,8 +115,11 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 		if str(v["phase"]) in ["battle", "result"] and fought != day and str(s.get("now", {}).get("kind", "")) == "night":
 			fought = day
 			var sm: Dictionary = s["now"].get("sum", {})
-			row["fights"].append({"day": day, "ticks": int(sm.get("ticks", 0)), "pressure": sm.get("pressure", [0, 0]),
-				"winner": int(sm.get("winner", -1)), "money": int(s["money"])})
+			var fr := {"day": day, "ticks": int(sm.get("ticks", 0)), "pressure": sm.get("pressure", [0, 0]),
+				"winner": int(sm.get("winner", -1)), "money": int(s["money"])}
+			if detail:
+				fr.merge(_detail(s["now"]))
+			row["fights"].append(fr)
 		if str(v["phase"]) == "rack" and snapped != day:
 			snapped = day
 			row["shelves"].append(_shelf_note(s))
@@ -127,9 +142,67 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 	return row
 
 
+## 这一场带日志重打：两边每件（间隔秒、触发次数、落下的总重），两边沾水和每桶装满的拍数。
+func _detail(now: Dictionary) -> Dictionary:
+	var opts: Dictionary = now["opts"].duplicate()
+	opts["log"] = true
+	var res := Battle.run(now["me"], now["foe"], opts)
+	var units := {}
+	for side in 2:
+		var data: Dictionary = now["me"] if side == 0 else now["foe"]
+		for u in data["items"]:
+			units["%d:%d" % [side, int(u["cell"])]] = {"side": side, "id": str(u["id"]),
+				"secs": int(RunData.item(str(u["id"])).get("secs", 0)), "rings": 0, "w": 0}
+	var touch := [-1, -1]
+	var calls := [[], []]
+	for e in res.get("log", []):
+		var k := str(e["k"])
+		if k == "响" and units.has(str(e["s"])):
+			units[str(e["s"])]["rings"] += 1
+		elif k == "落" and units.has(str(e["s"])):
+			units[str(e["s"])]["w"] += int(e["n"])
+		elif k == "沾" and touch[int(str(e["o"]))] < 0:
+			touch[int(str(e["o"]))] = int(e["t"])
+		elif k == "声":
+			calls[int(str(e["o"]))].append(int(e["t"]))
+	return {"units": units.values(), "touch": touch, "calls": calls, "re_winner": int(res["winner"]), "re_ticks": int(res["ticks"])}
+
+
+## heavy：只买最重最慢的——店里买得起的挑格数最多、再挑间隔最长的；别的照会摆的。
+func _heavy_shop(v: Dictionary, s: Dictionary) -> Dictionary:
+	var merge := BotSmart.safe_merge(v, s)
+	if not merge.is_empty():
+		return merge
+	var best := -1
+	var key := -1
+	var goods: Array = v["body"]["goods"]
+	for i in goods.size():
+		var g: Dictionary = goods[i]
+		if bool(g["sold"]) or not bool(g.get("ok", true)):
+			continue
+		if not bool(RunFlow.act(s, {"do": "buy", "i": i})["ok"]):
+			continue
+		var it: Dictionary = RunData.item(str(g["card"]["id"]))
+		var k := int(it.get("cells", 1)) * 100 + int(it.get("secs", 0))
+		if k > key:
+			key = k
+			best = i
+	return {"do": "buy", "i": best} if best >= 0 else {"do": "leave"}
+
+
 ## smart：会摆的（BotSmart）。story：见事就去、少逛摊——地图上先挑「事」，没有就打小板，都没有才进摊子；
 ## 进了摊子、摆架子、打仗都照会摆的来（14-playtest3 第四节「听故事的人」）。其余交给 BotBrain。
 func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if bot.begins_with("vet_"):
+		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
+			var vv: Dictionary = v.duplicate(true)
+			vv["body"]["reroll"] = 9999
+			return BotVet.decide(bot.trim_prefix("vet_"), vv, s, rng)
+		return BotVet.decide(bot.trim_prefix("vet_"), v, s, rng)
+	if bot == "heavy" and str(v["phase"]) == "shop":
+		return _heavy_shop(v, s)
+	if bot == "heavy":
+		return BotSmart.decide(v, s, rng)
 	if bot == "good":
 		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
 			var vg: Dictionary = v.duplicate(true)

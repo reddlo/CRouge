@@ -99,6 +99,8 @@ var relid_ticks: int
 var goo_cap: int
 var goo_rest: int
 var goo_spill: int
+var ramp_inc := PackedInt32Array()       # 模拟台试改法丁（Battle.trial.ramp）：空 = 关
+var catch_pct := 0                        # 模拟台试改法戊（Battle.trial.catch）：0 = 关
 var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 

@@ -226,9 +226,9 @@ func _count() -> void:
 	var side := -1
 	if nails:
 		side = -1
-	elif d >= water_line * (100 + lift[0]) / 100:
+	elif d >= water_line * (100 + lift[0] - _behind(0)) / 100:
 		side = 0
-	elif -d >= water_line * (100 + lift[1]) / 100:
+	elif -d >= water_line * (100 + lift[1] - _behind(1)) / 100:
 		side = 1
 	if side != touching:
 		if touching >= 0:
@@ -248,7 +248,7 @@ func _count() -> void:
 	if streak == 0 and not free_used[side] and free_call[side]:
 		streak = free_call[side]               # 头一回计数免掉几拍
 		free_used[side] = true
-	streak += 1
+	streak += 1 if ramp_inc.is_empty() else ramp_inc[mini(called, ramp_inc.size() - 1)]
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
 		banked[side] = maxi(banked[side], called)   # 装满就锁住
@@ -259,6 +259,13 @@ func _count() -> void:
 			reason = "数满"
 			return
 		system_chain([T.Ev.new(T.E_CALL, side, called, null, -1, i)])
+
+
+## 试改法戊：这一边比对面少锁住几桶，要压过的重量就少几个 catch_pct（关着是 0）。
+func _behind(side: int) -> int:
+	if catch_pct <= 0:
+		return 0
+	return catch_pct * maxi(0, banked[1 - side] - banked[side])
 
 
 ## 第 16 节：封口钉子的期限，以及雨停。

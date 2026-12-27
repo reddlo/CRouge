@@ -37,7 +37,7 @@ def ci(p, n):
 
 # ---------- run ----------
 
-def run_runs(runs, seed0=1, rank=0, tag="runs", procs=PROCS, bot="smart", snaps=None):
+def run_runs(runs, seed0=1, rank=0, tag="runs", procs=PROCS, bot="smart", snaps=None, extra=()):
     snaps = snaps or {"smart": SNAPS, "random": CASUAL}.get(bot, OUT / f"snaps_{bot}")
     snaps.mkdir(parents=True, exist_ok=True)
     per = math.ceil(runs / procs)
@@ -45,7 +45,7 @@ def run_runs(runs, seed0=1, rank=0, tag="runs", procs=PROCS, bot="smart", snaps=
     outs = [OUT / f"{tag}_{k}.jsonl" for k in range(len(jobs))]
     with ThreadPoolExecutor(len(jobs)) as ex:
         futs = [ex.submit(godot, ["--mode", "run", "--seed", str(s), "--runs", str(n), "--rank", str(rank),
-                                  "--snaps", str(snaps), "--out", str(o), "--bot", bot]) for (s, n), o in zip(jobs, outs)]
+                                  "--snaps", str(snaps), "--out", str(o), "--bot", bot] + list(extra)) for (s, n), o in zip(jobs, outs)]
         errs = [e for f in futs for e in f.result()[1]]
     rows = [json.loads(line) for o in outs if o.exists() for line in o.read_text(encoding="utf-8").splitlines()]
     return rows, errs
@@ -120,11 +120,18 @@ def main():
     parser.add_argument("--rank", type=int, default=0)
     parser.add_argument("--days", default="3,4,5,6")
     parser.add_argument("--max", type=int, default=24)
+    parser.add_argument("--trial", default="", help="试改法：head=5,call=40（只算不落库）")
+    parser.add_argument("--fast", action="store_true", help="BotGood 快档（少试摆法、不试两件一起）")
+    parser.add_argument("--game-foes", action="store_true", help="对手照游戏自己挑，不轮换预制住户")
+    parser.add_argument("--detail", action="store_true", help="每晚带日志重打，记每件触发和每桶时刻")
+    parser.add_argument("--tag", default="", help="结果文件名后缀，默认 runs_<bot>")
     parser.add_argument("--bot", default="smart", help="smart 会摆的；story 见事就去少逛摊；random 随手玩家")
     args = parser.parse_args()
     t = time.time()
     if args.cmd == "run":
-        rows, errs = run_runs(args.runs, args.seed, args.rank, bot=args.bot, tag=f"runs_{args.bot}")
+        extra = (["--trial", args.trial] if args.trial else []) + (["--detail"] if args.detail else []) + (["--game-foes"] if args.game_foes else []) + (["--fast"] if args.fast else [])
+        rows, errs = run_runs(args.runs, args.seed, args.rank, bot=args.bot, tag=args.tag or f"runs_{args.bot}",
+                              extra=extra, snaps=OUT / "snaps_x" if args.tag else None)
         stats = run_stats(rows)
         (OUT / "smart_run.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps(stats, ensure_ascii=False, indent=1))
