@@ -14,7 +14,7 @@ from schema import RESIDENTS, LIMITS
 TRICK_MAX = 28
 ROOT_HINT = [os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))]
 # 数目：几件、几格、几秒、第几、半格……一律不写
-COUNT = re.compile(r"(第[一二三四五六七八九十]|[两二三四五六七八九十半]+[件格秒回次声拍成]|一[件格秒回次声拍])")
+COUNT = re.compile(r"(第[一二三四五六七八九十]|[两二三四五六七八九十半]+[件格秒回次声拍成]|一[件格秒回声拍]|(?<!触发)一次)")
 PREFIX = re.compile(r"^(小的|薄的|厚的)：")
 
 
