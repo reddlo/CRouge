@@ -9,7 +9,7 @@ static func draw(c: Control, f: Frame) -> void:
 	for side: int in 2:
 		var dir := Frame.sign_side(side)
 		var pos := f.bucket(side)
-		var need := f.game.need[side]
+		var need := f.game.goal_count(side)
 		var amount := f.game.bucket_at(side,f.tick)
 		var wet: bool = f.state.wet == side
 		var time := f.age("离") if int(f.previous("离").get("o",-1)) == side else INF
@@ -19,7 +19,8 @@ static func draw(c: Control, f: Frame) -> void:
 		var turn := (smoothstep(0.0,0.38,spill) - smoothstep(0.55,1.0,spill)) * 1.95
 		turn += sin(PI * back) * 0.52
 		var count: bool = f.kind in ["声","抢"] and int(f.event.o) == side
-		var stroke := _effort(f,side,wet,count)
+		# 钉子没崩光：板子钉死，桶也不晃
+		var stroke := _effort(f,side,wet,count) if not int(f.state.nails) else 0.0
 		pos.y += stroke * 12.0 * f.power
 		var rot := dir * (turn + stroke * 0.12) * f.power
 		# 绕斗腹的销翻出，斗口向外，斗底不会扫到板上的堆。
@@ -32,13 +33,26 @@ static func draw(c: Control, f: Frame) -> void:
 		if spill < 1 or back < 1:
 			var u := spill if spill < 1 else back
 			# 即使正好采到落定时刻，水流也要在发声帧露出第一线。
-			_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1)
+			# 装满的桶锁住了：离水时只洒没满的那一截，水流细一些
+			if spill < 1 or int(f.state.get("dry",[0,0])[side]) == 0:   # 新规则的「断」不洒水，只停装
+				_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1 and floori(amount) == 0)
 		if count:
 			_count(c, f, side)
-		if f.game.day <= 3:
-			var label := "舀满三格就赢" if need == 3 else "舀满%d格就赢" % need
+		_dry(c,f,side,Vector2(pos.x,maxf(467,pos.y-150-turn*14)))
+		if f.game.day<=3 or f.tick<=30 or need!=3:
+			var label := f.game.goal(side)
 			var rect := Rect2(pos.x-132,maxf(467,pos.y-150-turn*14),264,44)
 			Cut.text(c,label,rect,Cut.px(28),Cut.INK)
+
+## 「对方 N 秒装不进水」：桶口压一道墨条，上面写还剩几秒。
+static func _dry(c: Control, f: Frame, side: int, pos: Vector2) -> void:
+	var until := int(f.state.get("dry",[0,0])[side])
+	if f.tick >= until or f.state.winner >= -1:
+		return
+	# 挂在「先装满 3 桶获胜」那行的上面（桶身刻度、「我方」牌都在下面），不压它们
+	var box := Rect2(pos.x-130,pos.y-50,260,44)
+	Cut.slab(c,box,Cut.INK,1)
+	Cut.text(c,"%s 秒装不进水" % ("%.1f" % ((until-f.tick)*0.1)),box,Cut.px(28),Cut.PAPER,true)
 
 static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
 	var effort := 0.0
@@ -55,18 +69,18 @@ static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
 static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: float) -> void:
 	var mirror := -Frame.sign_side(side)
 	var hanger := pos - Vector2(0,turn*19)
-	c.draw_set_transform(hanger,0,Vector2(mirror,1))
+	Cut.place(c,hanger,0,Vector2(mirror,1))
 	Cut.poly(c,[-111,7,-68,-56,-14,-85,41,-77,108,-22,152,-4,173,12,146,48,116,31,
 		86,-6,29,-53,-9,-62,-60,-32,-89,10])
 	Cut.poly(c,[-77,-62,-54,-96,46,-92,72,-40,-62,-35],Cut.team(side))
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 	if turn > 0.0:
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
 static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int) -> void:
 	var mirror := -Frame.sign_side(side)
-	c.draw_set_transform(p,rot,Vector2(mirror,1))
+	Cut.place(c,p,rot,Vector2(mirror,1))
 	Cut.poly(c,[-129,-4,-97,-11,-53,-6,115,-9,130,1,123,29,114,34,103,169,89,190,
 		-64,192,-94,171,-106,125,-119,27,-136,21])
 	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
@@ -74,6 +88,12 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 	if level > 0.0:
 		_fill(c,level/need)
 	var h := 153.0 / need
+	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒。
+	var locked := mini(floori(level+0.0001),need)
+	if locked > 0:
+		_fill(c,float(locked)/need,LOCKED)
+		for i: int in range(1,locked+1):
+			_buckle(c,168-i*h+5)
 	for i: int in range(1,need+1):
 		var y := 168-i*h
 		Cut.poly(c,[26,y,112,y-2,108,y+5,27,y+6])
@@ -82,24 +102,40 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 		else:
 			Cut.poly(c,[53,y+1,103,y,103,y+5,52,y+7],Cut.PAPER)
 		var at := p + Vector2(mirror*76,y+h/2+3).rotated(rot)
-		c.draw_set_transform(at,rot)
+		Cut.place(c,at,rot)
 		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),
 			Cut.INK if i == strike else Cut.PAPER,true)
-		c.draw_set_transform(p,rot,Vector2(mirror,1))
-	c.draw_set_transform(Vector2.ZERO)
+		Cut.place(c,p,rot,Vector2(mirror,1))
+	Cut.place(c,Vector2.ZERO)
 
-static func _fill(c: Control, ratio: float) -> void:
-	var y := clampf(168 - 153*ratio, 15, 167.9)
+const LOCKED := Color(0.16,0.52,0.62)
+
+## 桶肚里某一高度的左右内壁。
+static func _edges(y: float) -> Vector2:
 	var left := -98 + (y-15)*0.126 if y <= 93 else -88+(y-93)*0.222
 	left = -74 + (y-156)*1.67 if y > 156 else left
-	var right := 50 - (y-15)*0.052
+	return Vector2(left,50 - (y-15)*0.052)
+
+## 一道横过桶肚的扣带，中间一个方扣。
+static func _buckle(c: Control, y: float) -> void:
+	var e := _edges(y)
+	Cut.poly(c,[e.x+2,y-3,e.y-2,y-4,e.y-3,y+4,e.x+3,y+5],Cut.INK)
+	var mid := (e.x+e.y)*0.5
+	Cut.poly(c,[mid-13,y-9,mid+12,y-10,mid+13,y+10,mid-12,y+11],Cut.INK)
+	Cut.poly(c,[mid-7,y-4,mid+6,y-5,mid+7,y+5,mid-6,y+6],Cut.PAPER)
+
+static func _fill(c: Control, ratio: float, color: Color = Cut.WATER) -> void:
+	var y := clampf(168 - 153*ratio, 15, 167.9)
+	var e := _edges(y)
+	var left := e.x
+	var right := e.y
 	var points := [left,y,right,y,42,168,-54,169]
 	if y < 156:
 		points.append_array([-74,156])
 	if y < 93:
 		points.append_array([-88,93])
-	Cut.poly(c,points,Cut.WATER)
-	if y < 149:
+	Cut.poly(c,points,color)
+	if color == Cut.WATER and y < 149:
 		Cut.cut(c,Vector2(left+4,y+11),Vector2(right-30,y+6),7,Cut.PAPER)
 		Cut.poly(c,[left,y,right,y,right-1,y+5,left+1,y+6],Cut.INK)
 
@@ -107,7 +143,7 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 	var water := f.sea-pos.y
 	var top := 164.0-153.0*level
 	var h := clampf((1.0 + f.power*stroke*0.22),0.82,1.22)
-	c.draw_set_transform(pos,0,Vector2(-dir,1))
+	Cut.place(c,pos,0,Vector2(-dir,1))
 	Cut.poly(c,[-169,water+21,-162,water-35,-172,54*h,-148,73*h,-137,-26*h,-116,-45*h,
 		-91,-13*h,-71,14,-54,top+7,-79,top+11,-93,28,-117,9,-123,73,-110,water-17,-84,water+8],Cut.WATER)
 	Cut.poly(c,[-168,35,-175,-29*h,-155,-9,-154,33,-163,26],Cut.WATER)
@@ -115,7 +151,7 @@ static func _scoop(c: Control, f: Frame, dir: int, pos: Vector2, level: float, s
 	Cut.poly(c,[-70,-22*h,-43,-40*h,-55,-17*h,-72,-10*h],Cut.WATER)
 	Cut.cut(c,Vector2(-146,7),Vector2(-136,63),8)
 	Cut.cut(c,Vector2(-108,-21),Vector2(-77,26),7)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bool) -> void:
 	var q := sin(u*PI)
@@ -137,7 +173,7 @@ static func _spill(c: Control, f: Frame, dir: int, p: Vector2, u: float, all: bo
 
 static func _count(c: Control, f: Frame, side: int) -> void:
 	var n := int(f.state.called)
-	var label: String = ["","一","二","三","四","五"][n] if n >= 1 and n <= 5 else str(n)
+	var label: String = str(n)   # 15：数字直接写
 	if f.kind == "抢":
 		label = "抢"
 	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))

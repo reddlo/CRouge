@@ -1,4 +1,4 @@
-"""远程的手：bash play.sh <名字> start [种子] | look | hover x y | click x y | right x y | drag x1 y1 x2 y2 | key 键名 | wait 秒 | stop
+"""远程的手：bash play.sh <名字> start [种子] | look | hover x y | click x y | right x y | drag x1 y1 x2 y2 | key 键名 | wait 秒 | note '……' | stop
 
 每条命令只打印截图路径和这一步游戏里过了几秒。游戏在独立桌面里常驻，一个名字一个进程、一份存档。
 """
@@ -19,6 +19,9 @@ HERE = Path(__file__).resolve().parent
 EXE = HERE / "HeavyEnd.exe"
 PRIVATE = HERE.parent / (HERE.name + "-private")   # 存档、日志、报错：只给统筹看，不在玩家的目录里
 IDLE_MIN = 20
+ASK_AFTER = (1, 3)   # 第一场、第三场战斗一结束，先写感想才能接着玩
+ASK = "请先写下：这场怎么分胜负、你做了什么、什么没看懂。用 bash play.sh {name} note '……' 交上来（不少于 60 字），交了才能接着玩。"
+MIN_NOTE = 60
 
 
 def home(name: str) -> Path:
@@ -161,10 +164,52 @@ def strip_image(name: str, frames: list) -> str:
     return str(path)
 
 
+def notes(name: str) -> dict:
+    p = home(name) / "notes.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"battles": 0, "noted": [], "last_shot": ""}
+
+
+def save_notes(name: str, n: dict) -> None:
+    home(name).mkdir(parents=True, exist_ok=True)
+    (home(name) / "notes.json").write_text(json.dumps(n, ensure_ascii=False), encoding="utf-8")
+
+
+def pending(n: dict) -> int:
+    """该写感想却还没写的是第几场（0 表示没有）。"""
+    for k in ASK_AFTER:
+        if n["battles"] >= k and k not in n["noted"]:
+            return k
+    return 0
+
+
+def note(name: str, text: str) -> int:
+    n = notes(name)
+    k = pending(n)
+    if not k:
+        print("现在不用写，接着玩就行。")
+        return 0
+    if len(text.strip()) < MIN_NOTE:
+        print(f"还不够，写了 {len(text.strip())} 字，要不少于 {MIN_NOTE} 字。")
+        return 1
+    d = home(name) / "notes"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"battle-{k}.txt").write_text(time.strftime("%Y-%m-%d %H:%M:%S\n") + text.strip() + "\n", encoding="utf-8")
+    n["noted"].append(k)
+    save_notes(name, n)
+    print("收到，接着玩。")
+    if n.get("last_shot"):
+        print("截图：" + n["last_shot"])
+    return 0
+
+
 def command(name: str, cmd: dict) -> int:
     port = alive(name)
     if not port:
         print("游戏没开着，先 start。")
+        return 1
+    n = notes(name)
+    if pending(n):
+        print(ASK.format(name=name))
         return 1
     try:
         r = ask(port, cmd)
@@ -176,10 +221,16 @@ def command(name: str, cmd: dict) -> int:
         log_error(name, f"{cmd}：{r['error']}")
         print("这一步没做成：" + r["error"])
         return 1
+    if r.get("battle_over"):
+        n["battles"] += 1
+    n["last_shot"] = str(Path(r["shot"]))
+    save_notes(name, n)
     if r.get("strip"):
         print("每秒一帧：" + strip_image(name, r["strip"]))
     print("截图：" + str(Path(r["shot"])))
     print(f"过了 {r['seconds']} 秒")
+    if pending(n):
+        print(ASK.format(name=name))
     return 0
 
 
@@ -201,6 +252,8 @@ def main(argv: list) -> int:
         return 2
     if verb == "start":
         return start(name, rest[0] if rest else "")
+    if verb == "note":
+        return note(name, " ".join(rest))
     table = {"look": {}, "stop": {},
              "hover": {"x": nums[0], "y": nums[1]} if len(nums) == 2 else None,
              "click": {"x": nums[0], "y": nums[1]} if len(nums) == 2 else None,

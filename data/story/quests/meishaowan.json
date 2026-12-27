@@ -1,25 +1,29 @@
 {
   "id": "meishaowan",
   "no": 44,
-  "name": "没捎完的一件",
+  "name": "没送完的一件",
   "from": "旧提手",
-  "to": "原来那位",
+  "to": "$old.quest_to",
   "days": 3,
-  "dent": "原来那道",
+  "dent": "$old.quest_dent",
   "switch": [],
   "accept": [
     {
       "who": "旧提手",
-      "text": "这件我扣下的。它记着呢，记得很细。你替我送了吧。"
+      "text": "这件委托是我扣下没送的。收件人记着呢，记得很清楚。你替我送了吧。"
     }
   ],
   "carry": [
     {
       "who": "旧提手",
-      "text": "还在你那儿？我在底下都听得见它沉。"
+      "text": "还在你那儿？我在底下都觉得它重。"
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "收的那位接过去翻了好几遍，认出是自己的，没说话，先揣起来。"
+    },
     {
       "who": "旧提手",
       "text": "送到了？……那家说什么没有？没说也行。"
@@ -28,13 +32,15 @@
   "expire": [
     {
       "who": "旧提手",
-      "text": "又扣下了。那它就是两只提手扣的了。"
+      "text": "又扣下了。那它就被两只提手扣过了。"
     }
   ],
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "note": "收件人随存档，交到时那一位说的话用他 barks 里 you_win 那一档挑一句接在后面。",
-  "effect_from": "data/systems/quests.json 第 44 件（id meishaowan）的 fx 和 text 作准"
+  "note": "收件人和痕从存档那一局填（$old.quest_to、$old.quest_dent）。交到时那一位说的话用它 barks 里 you_win 那一档挑一句接在后面。",
+  "effect_from": "data/systems/quests.json 第 44 件（id meishaowan）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

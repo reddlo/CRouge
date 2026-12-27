@@ -5,12 +5,12 @@
   "from": "撑着",
   "to": "拿着呢",
   "days": 2,
-  "dent": "急",
+  "dent": "ji",
   "switch": [],
   "accept": [
     {
       "who": "撑着",
-      "text": "我想起来了。不是想起什么东西，是想起我少了点什么。你给拿着呢。"
+      "text": "我想起来了。不是想起什么东西，是想起我少了点什么。你给石桩。"
     }
   ],
   "carry": [
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "石桩把催条压在石头底下，压完又抽出来看一眼，又压回去。"
+    },
+    {
       "who": "拿着呢",
-      "text": "催条？催什么？……我手里这块，不是我的。你别往外说。"
+      "text": "催什么？……我扛着的这块，不是我的。你别往外说。"
     }
   ],
   "expire": [
@@ -41,5 +45,7 @@
     "shitou"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 17 件（id cuitiao）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 17 件（id cuitiao）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

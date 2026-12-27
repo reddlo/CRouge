@@ -1,11 +1,11 @@
 {
   "id": "wuguan",
   "no": 39,
-  "name": "“与本户无关”",
+  "name": "「与本户无关」",
   "from": "封口",
   "to": "沾光",
   "days": 2,
-  "dent": "隔着",
+  "dent": "gezhe",
   "switch": [],
   "accept": [
     {
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "胶棒把通知贴在正当中，挨家门口慢慢走过去，走得比平时还慢。"
+    },
+    {
       "who": "沾光",
-      "text": "封口家给我写的信！贴正当中！字我不认得，章是真的。"
+      "text": "封口坛家给我写的信！字我不认得，章是真的。"
     }
   ],
   "expire": [
@@ -37,5 +41,7 @@
     "heli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 39 件（id yubenhu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 39 件（id yubenhu）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -25,14 +25,14 @@ func test_strip_flaw(t) -> void:
 func test_strip_refusals(t) -> void:
 	var d := H.with_items([FLAWED])
 	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "垫子", {}, d), "我一歪", "垫子不收")
-	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "浅浅", {"浅浅": {"flaw": 4}}, d), "已经有一条", "一人一条")
-	t.refused(S.strip_flaw(H.hand(1, "gundan"), "浅浅", {}, d), "没有能卸", "没毛病的")
+	t.refused(S.strip_flaw(H.hand(1, "shixinbian"), "浅浅", {"浅浅": {"flaw": 4}}, d), "已经有一个缺陷", "一人一条")
+	t.refused(S.strip_flaw(H.hand(1, "gundan"), "浅浅", {}, d), "没有能修", "没毛病的")
 
 
 func test_flaw_blocks_swap(t) -> void:
 	var d := H.with_items([HIGH])
-	t.refused(S.swap_part(H.hand(1, "qiaoqiao"), "mouth", {"part": "k01"}, d), "毛病", "带毛病的口换不掉")
-	t.refused(S.swap_from(H.hand(2, "gundan"), "mouth", H.hand(1, "qiaoqiao"), d), "毛病", "带毛病的口拆不走")
+	t.refused(S.swap_part(H.hand(1, "qiaoqiao"), "mouth", {"part": "k01"}, d), "缺陷", "带毛病的口换不掉")
+	t.refused(S.swap_from(H.hand(2, "gundan"), "mouth", H.hand(1, "qiaoqiao"), d), "缺陷", "带毛病的口拆不走")
 	t.passed(S.swap_part(H.hand(1, "qiaoqiao"), "bottom", {"part": "d02"}, d), "毛病不在底上，底照换")
 	var clean: Dictionary = S.strip_flaw(H.hand(1, "qiaoqiao"), "撑着", {}, d)["item"]
 	var r := S.swap_from(H.hand(2, "gundan"), "mouth", clean, d)
@@ -49,9 +49,9 @@ func test_lay_plank(t) -> void:
 	t.eq(r3["removed"], "shuanban", "换下来的退回")
 	t.passed(S.lay_plank(r3["planks"], "shuanban", 3), "换下来的挪去别段")
 	t.refused(S.lay_plank(r["planks"], "shuanban", 3), "已经铺着", "同一块不铺两次")
-	t.refused(S.lay_plank([], "pingban", 1), "只能铺在中段", "平板只铺中段")
+	t.refused(S.lay_plank([], "pingban", 1), "只能铺在中间", "平板只铺中段")
 	t.passed(S.lay_plank([], "pingban", 2), "带 segs 的板材铺得上（JSON 小数比整数）")
-	t.refused(S.lay_plank([], "shuanban", 4), "近段", "没有第四段")
+	t.refused(S.lay_plank([], "shuanban", 4), "内侧", "没有第四段")
 	t.refused(S.lay_plank([], "jinban", 3), "只能铺在", "往外推自家的板不许铺梢段")
 
 

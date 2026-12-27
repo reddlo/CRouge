@@ -40,7 +40,7 @@ func paint() -> void:
 		return
 	world.paint(self,margin,1.0)
 	words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
-	var labels := {"continue":"接着压","new":"新的一局","seen":"见过的","settings":"设置","quit":"走了"}
+	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"走了"}
 	var planks: Array[Rect2] = [Rect2(60,913,397,117),Rect2(480,893,427,124),
 		Rect2(931,906,345,119),Rect2(1299,924,272,104),Rect2(1592,907,264,112)]
 	var i: int = 0
@@ -55,11 +55,12 @@ func how_to_win() -> void:
 	water(WATER_Y)
 	words(Rect2(70,59,861,160),"怎么算赢",115,INK,true)
 	beam(Rect2(69,238,666,21),-8)
-	words(Rect2(80,303,679,131),"把我这头压沉，\n让斗浸进水里舀。",45,INK,false,0,2)
-	words(Rect2(80,480,673,123),"舀满三格，就赢这一晚。",43,PLUM,false,0,2)
-	words(Rect2(80,642,657,129),"一共八晚，输满三晚就完。",40,INK,false,0,2)
+	# 试玩四（17 第二节 1）：讲清要比对方重出一截才能装水、装满的桶不会丢。
+	words(Rect2(80,303,679,131),"我这边要比对方重出一截，\n桶才会沉进水里装水。",45,INK,false,0,2)
+	words(Rect2(80,480,673,123),"先装满 3 桶，就赢这一晚。\n装满的桶不会丢。",40,PLUM,false,0,2)
+	words(Rect2(80,642,657,129),"一共八晚，输满 3 晚就结束。",40,INK,false,0,2)
 	demonstration()
-	button("new",Rect2(82,874,553,132),"去第一天",{"do":"new","tutorial":true},true,"",48)
+	button("new",Rect2(82,874,553,132),"开始第一天",{"do":"new","tutorial":true},true,"",48)
 
 func demonstration() -> void:
 	var t: float = elapsed
@@ -72,7 +73,8 @@ func demonstration() -> void:
 	var water: float = clampf((t-1.39)*0.91,0,3)*(1-lift)
 	shape([1076,1083,1308,488,1359,489,1575,1085],INK)
 	shape([1277,1083,1333,713,1384,1085],WATER)
-	draw_set_transform(margin+PIVOT,angle)
+	# 14 第 22 条：第一屏和战斗里一样「我」在右——整套示意左右镜像（R(-a)·M = M·R(a)）。
+	draw_set_transform(margin+PIVOT,-angle,Vector2(-1,1))
 	beam(Rect2(-513,-22,1027,66),0)
 	shape([-459,-23,-445,-116,-272,-120,-263,-22],INK)
 	shape([-426,-99,-297,-99,-294,-91,-392,-88],PAPER)
@@ -80,15 +82,18 @@ func demonstration() -> void:
 	shape([-370,-119,-345,-190,-315,-194,-341,-116],GREEN)
 	standing("提手",-137,-16,159)
 	draw_set_transform(margin)
-	var mine := PIVOT+Vector2(-400,37).rotated(angle)
-	var theirs := PIVOT+Vector2(397,37).rotated(angle)
+	var mine := PIVOT+Vector2(400,37).rotated(-angle)
+	var theirs := PIVOT+Vector2(-397,37).rotated(-angle)
 	scoop(mine,water,true)
 	scoop(theirs,0,false)
 	if water >= 3.0:
 		slab(Rect2(765,183,376,105),GREEN,-9)
-		words(Rect2(783,177,339,103),"这一晚赢了",42,PAPER,true,1)
+		words(Rect2(783,177,339,103),"这一晚胜利",42,PAPER,true,1)
+
+var scoop_at: Dictionary = {}
 
 func scoop(at: Vector2, filled: float, mine: bool) -> void:
+	scoop_at["我" if mine else "对方"] = at
 	var p := at + Vector2(0,61)
 	var plaque: Color = GREEN if mine else PLUM
 	draw_line(at-Vector2(28,8),p-Vector2(67,-12),INK,13)
@@ -104,7 +109,7 @@ func scoop(at: Vector2, filled: float, mine: bool) -> void:
 			shape([-x,top_y,x-4,top_y-3,x-8,y+39,-x+2,y+40],WATER,p)
 	var label := Rect2(at+Vector2(-82,4),Vector2(164,53))
 	slab(label,plaque,-4)
-	words(label,"我" if mine else "对面",29,PAPER,true,1)
+	words(label,"我方" if mine else "对方",29,PAPER,true,1)
 	if mine and p.y+175 >= WATER_Y:
 		shape([-112,8,-156,-2,-136,8,-98,16],PAPER,Vector2(p.x,WATER_Y))
 		shape([101,10,171,2,148,14,97,19],PAPER,Vector2(p.x,WATER_Y))

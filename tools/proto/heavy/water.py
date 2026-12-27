@@ -65,15 +65,16 @@ class WaterOps:
         until = self.t + ticks
         if kind == "糊":
             if "滑" in x.tags or x.lid_until:          # 口沿磨滑了的糊不上
-                return self.miss(u, "糊不上")
+                return self.miss(u, "现在减速不了它")
             if not x.goo_until and self.t - x.ungoo_at < self.rules.goo_rest:
                 self._goo_spill(x, u, ticks)               # 刚掉下来糊不上：这一团当场落回去
-                return self.miss(u, "刚掉")
+                return self.miss(u, "刚恢复，减不了速")
             if x.goo_until:
                 if self._goo_more(x, ticks, u, keep):
                     return None
                 until = x.goo_until
             else:
+                self._goo_spill(x, u, ticks - self.rules.goo_cap)   # 一团至多 goo_cap 拍，多的当场落回去
                 ticks = min(ticks, self.rules.goo_cap)
                 until = self.t + ticks
                 x.goo_until, x.goo_from = until, self.t
@@ -82,13 +83,13 @@ class WaterOps:
                 x.goo_keeper = u if keep else None      # keep：到点那团落回糊它的那件开口底下
         elif kind == "盖":
             if self.t - x.unlid_at <= self.rules.relid_ticks:     # 揭盖后 20 拍内盖不上
-                return self.miss(u, "刚揭开")
+                return self.miss(u, "刚解封，封不住")
             if until <= x.lid_until:
-                return self.miss(u, "已经盖着")
+                return self.miss(u, "已经封住了")
             x.lid_until = until
         else:
             if until <= x.open_until:
-                return self.miss(u, "已经敞着")
+                return self.miss(u, "已经加速了")
             x.open_until = until
         self.next_due = min(self.next_due, until)
         i = self.note("口", u, x.ref, ticks, how=kind, until=until)
@@ -131,7 +132,7 @@ class WaterOps:
         return False
 
     def unmouth(self, x, kind, how, u=None):
-        """状态没了。糊住的那团软块会掉到这件物品自己的板上；被抹掉的不会。"""
+        """状态没了。减速正常结束默认什么也不掉；写了 keep 的，那团软块落到施加减速那件的开口底下（统筹 12-27）。"""
         if self.chain == 0:
             self.begin_system()
         i = self.log.add(self.t, "揭", u.ref if u else "板", self.cause, x.ref, 0,
@@ -154,10 +155,5 @@ class WaterOps:
                     if part:
                         self.board.add(keeper.side, seg, SF, part)
                         self._log_board("落", keeper.ref, pile_ref(keeper.side, seg, "软"), part, how="糊掉下来")
-                return
-            if how == "到点" and n > 0:
-                for seg, part in self.parts(n, x.segs):
-                    if part:
-                        self.board.add(x.side, seg, SF, part)
-                        self._log_board("落", x.goo_src, pile_ref(x.side, seg, "软"), part, how="糊掉下来")
+                return                                  # 没写 keep 的减速正常结束什么也不掉（统筹 12-27）
         self.note_water(x)

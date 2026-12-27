@@ -1,34 +1,42 @@
 {
   "id": "man",
   "no": 5,
-  "name": "一张“满”",
+  "name": "一张「满」",
   "from": "掂掂",
   "to": "封口",
   "days": 2,
-  "dent": "小声",
+  "dent": "xiaosheng",
   "switch": [],
   "accept": [
     {
       "who": "掂掂",
-      "text": "条子到期了，新写一张。你捎去。写的是满，你看仔细，是满。"
+      "text": "封口坛家的方子到期了，新写一张。你送去。写的是「满」，你看清楚，是满。"
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "那张条子别打开。打开了，字会松。"
+      "text": "那张方子别打开。打开了，字会散。"
     }
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "封口坛家盖边底下推开一条缝，方子进去了，缝又合上，一点声音也没有。"
+    },
+    {
       "who": "封口",
-      "text": "条子收讫。满。照旧。"
+      "text": "方子收讫。满。照旧。"
+    },
+    {
+      "who": null,
+      "text": "牌子没换。牌子底下多压了一张旧方子，字迹是掂掂的。"
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "条子过期。里头照样是满的。"
+      "text": "方子过期。里面照样是满的。"
     }
   ],
   "on_deliver": [
@@ -47,5 +55,7 @@
     "heli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 5 件（id man）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

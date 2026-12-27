@@ -6,7 +6,7 @@ const D := preload("res://src/systems/sys_data.gd")
 const B := preload("res://src/systems/budget.gd")
 const FX := preload("res://src/systems/fx.gd")
 
-const SLOT_CN := {"mouth": "口", "bottom": "底", "lining": "衬"}
+const SLOT_CN := {"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}
 const BELLY_ACTS := ["stash", "swallow"]
 
 
@@ -16,7 +16,7 @@ static func resolve(ref: Dictionary, slot: String, data: Dictionary) -> Dictiona
 	if ref.has("part"):
 		var p: Dictionary = data.get("parts", {}).get(str(ref["part"]), {})
 		if p.is_empty():
-			return {"ok": false, "error": "没有这个零件：%s" % ref["part"]}
+			return {"ok": false, "error": "没有这个配件：%s" % ref["part"]}
 		if str(p.get("slot", "")) != slot:
 			return {"ok": false, "error": "「%s」是%s，装不到%s上" % [p["name"], SLOT_CN[p["slot"]], SLOT_CN[slot]]}
 		return {"ok": true, "slot": slot, "name": p["name"], "mouth": p.get("mouth", {}),
@@ -51,10 +51,10 @@ static func _flaw_here(base: Dictionary, slot: String, data: Dictionary) -> int:
 static func can_detach(hand: Dictionary, slot: String, data: Dictionary) -> String:
 	var base := D.item_def(str(hand["id"]), data)
 	if slot != "lining" and not D.swappable(base, data).has(slot):
-		return "「%s」的%s是长死的，拆不下来，也换不上" % [base.get("name", "?"), SLOT_CN[slot]]
+		return "「%s」的%s是固定的，拆不下来，也换不上" % [base.get("name", "?"), SLOT_CN[slot]]
 	if slot != "lining" and not bool(hand.get("flaw_off", false)) and _flaw_here(base, slot, data) != 0:
 		var f: Dictionary = data["flaws"][str(base["flaw"])]
-		return "这处带着毛病「%s」，先找倒倒卸掉" % f.get("name", "")
+		return "这个配件带着缺陷「%s」，先找倒倒修好" % f.get("name", "")
 	return ""
 
 
@@ -69,9 +69,9 @@ static func check_count(hand: Dictionary, slot: String, data: Dictionary, opts: 
 		n += 1 if after[s] else 0
 	var cap: int = int(opts.get("foreign_max", D.rule(data, "foreign_max", 2)))
 	if n > cap:
-		return "一件最多装 %d 个外来零件" % cap
+		return "一件最多装 %d 个配件" % cap
 	if after["mouth"] and after["bottom"] and not bool(opts.get("both_parts", false)):
-		return "口和底都换掉，它就不是它了"
+		return "触发配件和效果配件不能都换掉"
 	return ""
 
 
@@ -81,12 +81,23 @@ static func _has_part(hand: Dictionary, slot: String) -> bool:
 	return hand.get(slot, null) is Dictionary
 
 
+## 「装满了先存着」（rain hold）却另有一条装满以后放出来的效果（条件带 water_full，例如委托「卡住的半句话」）：
+## 主效果照样会做，不算永远不触发。
+static func _releases_held(def: Dictionary) -> bool:
+	for ab in def.get("abil", []):
+		var cond: Variant = ab.get("if", [])
+		var conds: Array = cond if cond is Array else [cond]
+		if conds.has("water_full"):
+			return true
+	return false
+
+
 ## 口和底配不配：底要的口给不出来、口等的事正是底干的、倒却没处攒。
 static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Dictionary) -> String:
 	var trig: Dictionary = data.get("price", {}).get("trig", {}).get(str(mouth.get("on", "full")), {})
 	var mode := str(def.get("rain", "ring"))
-	if str(mouth.get("on", "full")) == "full" and mode != "ring":
-		return "它不接满就响（%s），「接满」这张口永远张不开" % ("不接雨" if mode == "none" else "接满攒着")
+	if str(mouth.get("on", "full")) == "full" and mode != "ring" and not (mode == "hold" and _releases_held(def)):
+		return "它不按时触发（%s），这个触发配件永远不会触发" % ("不计时" if mode == "none" else "计时满了先存着")
 	var uses_ev := false
 	var kinds: Array = []
 	for a in acts:
@@ -97,12 +108,12 @@ static func check_pair(mouth: Dictionary, acts: Array, def: Dictionary, data: Di
 		if data.get("price", {}).get("ev_cond", []).has(c):
 			uses_ev = true
 	if uses_ev and not bool(trig.get("ev", false)):
-		return "这个底要找「引起这件事的那一堆」，这张口给不出来"
+		return "这个效果配件要用到「触发它的那一堆」，这个触发配件给不了"
 	for k in trig.get("feeds", []):
 		if kinds.has(k):
-			return "这张口等的正是这个底干的事，自己喂自己，不成"
+			return "这个触发配件等的正是这个效果配件做的事，自己触发自己，不能装"
 	if kinds.has("dump") and not _stashes(def, acts):
-		return "倒的是肚里攒的，它肚里什么都不进"
+		return "它放的是里面存的东西，可它里面什么都存不进"
 	return ""
 
 

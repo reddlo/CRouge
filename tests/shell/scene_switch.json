@@ -1,0 +1,1 @@
+{"scene":"res://tests/shell/scene_switch.gd","actions":[{"wait":10},{"call":"run"},{"wait":5}]}

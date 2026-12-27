@@ -5,7 +5,7 @@ const HOW := {
 	"go": "go <几号去处>", "buy": "buy <几号货>", "reroll": "reroll 重看", "sell": "sell <#编号>", "move": "move <#编号> <格>",
 	"bag": "bag <#编号> 收进背囊", "merge": "merge <#a> <#b> 合成高一档", "nest": "nest <#小的> <#大的> 套进肚里",
 	"take_out": "take_out <#编号> 把套着的拿出来", "leave": "leave 走", "choose": "choose <几号>", "pick": "pick <几号>",
-	"fight": "fight 压", "next": "next 往下", "retry": "retry 改一处再压一次（不算数）",
+	"fight": "fight 压", "next": "next 往下",
 	"lay": "lay <几号> <段> [换第几块]", "swap_part": "swap_part <#编号> <口|底|衬> <散件几号 或 #整件>", "scrap": "scrap <#编号> [口|底] 拆件", "unflaw": "unflaw <#编号> [谁] 卸毛病",
 }
 const TITLES := {"handle": "选提法", "map": "路口", "shop": "摊子", "event": "事", "pick": "挑一件", "plank": "铺板材",
@@ -106,6 +106,10 @@ static func _event(b: Dictionary) -> Array:
 		out.append("  %d. %s 〔%s〕%s" % [c["i"], c["text"], "〕〔".join(c["marks"]), "" if c["ok"] else "（%s）" % c["why"]])
 	if b.get("reply") is Dictionary:
 		out.append("  %s" % ((b["reply"]["who"] + "：「" + b["reply"]["text"] + "」") if str(b["reply"]["who"]) != "" else b["reply"]["text"]))
+	for l in b.get("reply_more", []):
+		out.append("  %s" % ((l["who"] + "：「" + l["text"] + "」") if str(l["who"]) != "" else l["text"]))
+	if str(b.get("gain", "")) != "":
+		out.append("  拿到：" + str(b["gain"]))
 	return out
 
 
@@ -125,24 +129,16 @@ static func _rack(b: Dictionary) -> Array:
 		out.append("  对面[格%d] %s" % [int(c["cell"]), PlaySay.card_line(c)])
 	for w in b["warn"]:
 		out.append("  · " + str(w))
-	if bool(b.get("retry", false)):
-		out.append("（这是重压，不算数）")
 	return out
 
 
 static func _result(b: Dictionary) -> Array:
-	var who := {0: "你赢了", 1: "你输了", -1: "平"}
-	var out: Array = ["%s%s。" % [who.get(int(b["winner"]), ""), "（重压，不算数）" if bool(b.get("retry", false)) else ""]]
-	for w in b["words"]:
-		out.append("  " + str(w))
-	for r in b["shares"]:
-		out.append("  %s：响 %d 次，落 %d" % [r["name"], int(r["rings"]), int(r["n"])])
-	for tp in b.get("turns", []):
-		out.append("  转折：" + str(tp.get("text", "")))
+	var who := {0: "胜利", 1: "失败", -1: "平局"}
+	var out: Array = ["%s。还能输 %d 次。" % [who.get(int(b["winner"]), ""), int(b.get("lives", 0))]]
 	if b["gain"].has("items"):
-		out.append("  拿到：" + "、".join(b["gain"]["items"].map(func(c): return "%s·%s" % [c["name"], c["tier_name"]])))
+		out.append("  获得：" + "、".join(b["gain"]["items"].map(func(c): return "%s %d 级" % [c["name"], int(c["tier"]) + 1])))
 	if int(b["gain"].get("money", 0)) > 0:
-		out.append("  +%d 块" % int(b["gain"]["money"]))
+		out.append("  +%d 金币" % int(b["gain"]["money"]))
 	return out
 
 
@@ -206,7 +202,7 @@ static func say_event(e: Dictionary, names: Array) -> String:
 		"沾":
 			return "%s那头沾水了，斗开始舀" % ("你" if o == "0" else "对面")
 		"声":
-			return "垫子数：%s（%s的斗满 %d 格）" % [RunEvents.count_words(n), "你" if o == "0" else "对面", n]
+			return "垫子数：%s（%s的斗满 %d 瓢）" % [RunEvents.count_words(n), "你" if o == "0" else "对面", n]
 		"离":
 			return "离水了，斗一歪，全洒"
 		"断":

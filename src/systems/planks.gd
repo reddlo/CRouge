@@ -5,7 +5,7 @@ extends RefCounted
 
 const D := preload("res://src/systems/sys_data.gd")
 
-const SEG_NAME := {1: "近段", 2: "中段", 3: "梢段"}
+const SEG_NAME := {1: "内侧", 2: "中间", 3: "外侧"}
 
 
 ## 铺好的板材 [{id, seg}] → 战斗阵容里的 [{id, seg, tier, def}]。认不得的跳过并报错。
@@ -13,16 +13,32 @@ static func lay(planks: Array, day: int, data: Dictionary) -> Array:
 	var out: Array = []
 	var tiers: Array = D.rule(data, "plank_tier_by_day", [0, 0, 0, 1, 1, 1, 2, 2])
 	var tier: int = int(tiers[clampi(day - 1, 0, tiers.size() - 1)])
+	# 木板的数跟着当天涨（17 第二节 6）：按当天的平均等级，也按当天的物品大小算（铺下的每天重算，卡上的数跟着变）
+	var sizes: Array = D.rule(data, "plank_cells_by_day", [1, 1, 1, 1, 1, 1, 1, 1])
+	var cells: int = int(sizes[clampi(day - 1, 0, sizes.size() - 1)])
 	for p in planks:
 		var row: Dictionary = data.get("planks", {}).get(str(p.get("id", "")), {})
 		if row.is_empty():
 			push_error("板材表里没有 %s" % p.get("id", ""))
 			continue
-		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": def_of(row, data)}
+		var df := def_of(row, data)
+		# 写秒数的（快进、倒退、减速、封住、加速）只按 1 格算，等级照涨（引擎乘 grow_tier 1.15/1.3/1.5），封顶照规则（审查四 3）
+		df["cells"] = 1 if secs_plank(row) else cells
+		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": df}
 		for k in row.get("eng", {}):
 			e[k] = row["eng"][k]          # 板材自己的开关（包袱皮的 empty_belly_pct）
 		out.append(e)
 	return out
+
+
+## 这块板写的是秒数（GROW_V 那几样）：不跟当天的物品大小涨。
+static func secs_plank(row: Dictionary) -> bool:
+	var Cat := preload("res://src/rules/catalog.gd")
+	for ab in row.get("abil", []):
+		for a in ab.get("do", []):
+			if Cat.GROW_V.has(str(a.get("a", ""))):
+				return true
+	return false
 
 
 ## 板材写成物品定义的样子，引擎照物品编。
@@ -36,6 +52,10 @@ static func def_of(row: Dictionary, data: Dictionary) -> Dictionary:
 		var c: Dictionary = ab.duplicate(true)
 		var pct := B.clamp_pct(B.mouth_k(B.mouth_of(c), secs, data), c, data)
 		c["do"] = B.scale(c.get("do", []), pct, 100)
+		var src: Array = ab.get("do", [])
+		for i in mini(src.size(), c["do"].size()):
+			if src[i].has("times"):
+				c["do"][i]["times"] = int(src[i]["times"])  # 次数不跟份额缩放，也得是整数（吞食板吃两次）
 		abil.append(c)
 	return {"id": row["id"], "name": row["name"], "cells": 1,
 		"secs": secs, "rain": "none",
@@ -58,9 +78,9 @@ static func side_mods(planks: Array, data: Dictionary) -> Dictionary:
 static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, replace: String = "") -> Dictionary:
 	var row: Dictionary = data.get("planks", {}).get(plank_id, {})
 	if row.is_empty():
-		return {"ok": false, "error": "没有这块板材"}
+		return {"ok": false, "error": "没有这块木板"}
 	if seg < 1 or seg > 3:
-		return {"ok": false, "error": "板材只能铺在近段、中段、梢段"}
+		return {"ok": false, "error": "木板只能铺在内侧、中间、外侧"}
 	var why := seg_why(row, seg)
 	if why != "":
 		return {"ok": false, "error": why}

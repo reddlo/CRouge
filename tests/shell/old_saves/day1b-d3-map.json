@@ -1,0 +1,561 @@
+{
+ "v": 1,
+ "content": "0.2.0+314",
+ "seed": 11,
+ "rng": {
+  "shop": 30,
+  "event": 86,
+  "wild": 18,
+  "foe": 24,
+  "loot": 12,
+  "map": 32
+ },
+ "handle": "plain",
+ "rank": 0,
+ "day": 3,
+ "step": 1,
+ "phase": "map",
+ "money": 8,
+ "high": 1,
+ "fams": [
+  "滚",
+  "摞",
+  "溢",
+  "憋"
+ ],
+ "fam5": "",
+ "shelf": [
+  {
+   "uid": 1,
+   "id": "gundan",
+   "tier": 0,
+   "cell": 1,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "changding",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "2": 1,
+    "3": 1
+   },
+   "flaw_off": false,
+   "quest_nights": 1
+  },
+  {
+   "uid": 3,
+   "id": "shaoganhu",
+   "tier": 0,
+   "cell": 2,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "2": 1,
+    "4": 2,
+    "1": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 4,
+   "id": "beilou",
+   "tier": 0,
+   "cell": 3,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "3": 2,
+    "5": 2
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 5,
+   "id": "yiwanshui",
+   "tier": 0,
+   "cell": 4,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "4": 2,
+    "8": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 8,
+   "id": "naogou",
+   "tier": 0,
+   "cell": 5,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "5": 1,
+    "2": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 2,
+   "id": "chengganzi",
+   "tier": 1,
+   "cell": 6,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [
+    {
+     "id": "aishu"
+    }
+   ],
+   "nights": 2,
+   "beside": {
+    "1": 1,
+    "3": 1,
+    "8": 1
+   },
+   "flaw_off": false
+  }
+ ],
+ "bag": [
+  {
+   "uid": 6,
+   "id": "xiangjiaopi",
+   "tier": 0,
+   "cell": 0,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  }
+ ],
+ "planks": [
+  {
+   "id": "lanwangban",
+   "seg": 1
+  }
+ ],
+ "quests": [
+  {
+   "id": "changding",
+   "n": 1,
+   "uid": 1,
+   "since": 2,
+   "due": 5
+  }
+ ],
+ "people": {
+  "垫子": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "一堆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "倒倒": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "浅浅": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "封口": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "晒两天": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "响得很": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "隔代": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "撑着": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "漏网": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "过堂": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "没拆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  }
+ },
+ "flags": {
+  "封口.托过": true
+ },
+ "seen": [
+  "fengkou_bundle"
+ ],
+ "tonight": {
+  "name": "挨个儿",
+  "kind": "住户",
+  "origin": "住户",
+  "hint": "憋",
+  "items": [
+   {
+    "id": "damenguo",
+    "tier": 0,
+    "cell": 1
+   },
+   {
+    "id": "dagetan",
+    "tier": 0,
+    "cell": 4
+   }
+  ],
+  "line": ""
+ },
+ "now": {
+  "options": [
+   {
+    "kind": "摊子",
+    "place": "晒场",
+    "who": "晒两天",
+    "name": "晒两天的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "晒两天"
+    },
+    "i": 0
+   },
+   {
+    "kind": "事",
+    "place": "水口",
+    "who": "撑着",
+    "name": "水口收货",
+    "line": "撑着那张口还是合不上，门槛边上缺着一块，像是专等着什么塞进来。",
+    "reward": "说几句话",
+    "pay": {
+     "scene": "shuikou_deliver"
+    },
+    "i": 1
+   },
+   {
+    "kind": "摊子",
+    "place": "当中上头",
+    "who": "倒倒",
+    "name": "倒倒的摊",
+    "line": "零件散卖，口和底都有。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "倒倒"
+    },
+    "i": 2
+   }
+  ]
+ },
+ "history": [
+  {
+   "day": 1,
+   "foe": "漏网",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "chengganzi",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "shaoganhu",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "beilou",
+     "tier": 0,
+     "cell": 4
+    },
+    {
+     "id": "yiwanshui",
+     "tier": 0,
+     "cell": 5
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "foe": "别晃",
+   "winner": 1,
+   "lineup": [
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "shaoganhu",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "beilou",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "yiwanshui",
+     "tier": 0,
+     "cell": 4
+    },
+    {
+     "id": "naogou",
+     "tier": 0,
+     "cell": 5
+    },
+    {
+     "id": "chengganzi",
+     "tier": 1,
+     "cell": 6
+    }
+   ]
+  }
+ ],
+ "run_no": 1,
+ "next_uid": 9,
+ "helps": {
+  "封口": 1
+ },
+ "last_help": "封口",
+ "pity": 0,
+ "offered": [],
+ "given": [],
+ "later": [
+  {
+   "after": "delivered:changding",
+   "until": "once",
+   "bind": {},
+   "scene": "fengkou_bundle",
+   "day": 2,
+   "do": [
+    {
+     "money": 14
+    },
+    {
+     "switch": {
+      "who": "all",
+      "key": "nails",
+      "v": 4,
+      "span": "run"
+     }
+    },
+    {
+     "place": {
+      "where": "水口",
+      "d": -1
+     }
+    }
+   ]
+  },
+  {
+   "after": "expired:changding",
+   "until": "once",
+   "bind": {},
+   "scene": "fengkou_bundle",
+   "day": 2,
+   "do": [
+    {
+     "flag": "撑着.空着肚子"
+    }
+   ],
+   "say": {
+    "who": "撑着",
+    "text": "我等一包东西，等空了。今晚光剩气了。"
+   }
+  }
+ ],
+ "notes": [],
+ "nails": 0,
+ "delivered": 0,
+ "spent": 18,
+ "past": [],
+ "seen_ever": [],
+ "unlocked": [
+  "plain"
+ ],
+ "rank_open": 0,
+ "meta_ending5": [],
+ "meta_delta": {
+  "flags": [],
+  "seen": [],
+  "past": null,
+  "end": null,
+  "places": [],
+  "fam_open": [],
+  "later": []
+ },
+ "switches": [],
+ "stalls": [],
+ "says": [],
+ "loose_parts": [],
+ "away": [],
+ "debt": null,
+ "skip_next": false,
+ "clues": {
+  "nailed_flat": 2
+ },
+ "hist": {
+  "runs": 0,
+  "dianzi_n": 2006,
+  "fengkou_n": 2007,
+  "places": {},
+  "old_handles": 0,
+  "held_quests": [],
+  "flaws_carried": [],
+  "fengkou_layers": 6,
+  "daodao_knots": 0,
+  "endings": []
+ },
+ "loose": [],
+ "fam_force": [],
+ "cast": [
+  "垫子",
+  "一堆",
+  "倒倒",
+  "浅浅",
+  "封口",
+  "晒两天",
+  "响得很",
+  "隔代",
+  "撑着",
+  "漏网",
+  "过堂",
+  "没拆"
+ ],
+ "day_wild": false,
+ "nested_night_max": 0,
+ "planks_laid": 1,
+ "merges": 1
+}

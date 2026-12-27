@@ -1,7 +1,9 @@
 extends "res://src/view/screens/screen.gd"
-
+const Parts := preload("res://src/view/screens/page_parts.gd")
+## 16：信息栏写「新的一局」；左边场景区两排六种起始能力；右边说明栏写选中那种的说明和难度，
+## 下面次按钮「回到标题」、主按钮「开始这一局」。
+## 还没开局，架子和背包都是空的，所以这一页不画我的区：场景区和说明栏铺到底，主按钮下面写解锁了几种。
 const FORMS := ["plain","gou","dou","jia","tao","ding"]
-const NAMES := ["周正","两头钩","塌腰","并脚","弯里弯","一身坑"]
 var selected: int = -1
 var rank: int
 
@@ -27,58 +29,79 @@ func activate(z: Dictionary) -> void:
 		super.activate(z)
 
 func paint() -> void:
-	words(Rect2(73,46,967,113),"挑个弯法",79,INK,true)
-	button("back",Rect2(1614,60,234,84),"回去")
-	beam(Rect2(-margin.x,184,size.x,38),-13)
+	Parts.page_bar(self,"新的一局","先挑一个起始能力，再开始这一局")
+	Parts.side_column(self)
 	for i: int in body.options.size():
 		choice(i,body.options[i])
-	slab(Rect2(-margin.x,643,size.x,492),PLUM,-19)
 	var op: Dictionary = body.options[selected]
-	words(Rect2(74,668,977,109),form_name(op,selected),65,PAPER,true)
-	words(Rect2(75,794,984,189),op.text,36,PAPER,false,0,4)
+	var r: Rect2 = L.READ
+	words(Rect2(r.position.x,r.position.y,r.size.x,70),form_name(op,selected),48,INK,true)
+	draw_line(Vector2(r.position.x,r.position.y+76),Vector2(r.end.x,r.position.y+76),INK,3)
+	var text: String = str(op.text)
+	if op.get("locked",false):
+		text += "\n解锁：" + str(op.unlock)
+	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,200),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
+	button("title",L.SECOND[0],"回到标题",{"do":"title"},false,"",30)
 	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
-	button("start",Rect2(1129,893,697,121),"就这么弯",action,true,"",48)
+	primary_button("start","开始这一局",action,"还没解锁" if op.get("locked",false) else "")
+	Parts.paragraph(self,Rect2(1300,796,600,250),progress_text(),26,PLUM,4)
 
+func progress_text() -> String:
+	var open: int = 0
+	for op: Dictionary in body.options:
+		if not op.get("locked",false):
+			open += 1
+	var tip: String = "已解锁 %d / %d 种起始能力。" % [open,body.options.size()]
+	if open < body.options.size():
+		tip += "没解锁的，左边写着怎样解锁，做到了就能选。"
+	return tip
+
+## 难度在说明下面：‹ 难度 N › 一行，下面写这一级多了什么。
 func difficulty() -> void:
-	words(Rect2(1249,662,456,92),"难度  第 %d 阶" % rank,38,PAPER,true,1)
-	button("lower",Rect2(1129,661,102,99),"‹",{},false,"到底" if rank == 0 else "",36)
-	var unavailable: String = "到顶" if rank >= body.rank_max else ""
+	var y: float = 396
+	if rank == 0:
+		Parts.idle_key(self,"lower",Rect2(1300,y,96,76),"‹","已是最低难度")
+	else:
+		button("lower",Rect2(1300,y,96,76),"‹",{},false,"",36)
+	var unavailable: String = "已是最高难度" if rank >= int(body.rank_max) else ""
+	var note: String = ""
 	for opt: Dictionary in body.get("ranks",[]):
 		if int(opt.rank) == rank+1 and opt.get("locked",false):
-			unavailable = "未开"
+			unavailable = "更高的难度还没解锁"
 		if int(opt.rank) == rank:
-			words(Rect2(1134,774,692,93),opt.text,30,PAPER,false,1,2)
-	button("higher",Rect2(1726,661,102,99),"›",{},false,unavailable,36)
+			note = "没有额外限制。" if rank == 0 else str(opt.text)
+	words(Rect2(1406,y,388,76),"难度 %d" % rank,36,INK,true,1)
+	if unavailable != "":
+		Parts.idle_key(self,"higher",Rect2(1804,y,96,76),"›",unavailable)
+	else:
+		button("higher",Rect2(1804,y,96,76),"›",{},false,"",36)
+	Parts.paragraph(self,Rect2(1300,y+86,600,96),note,28,PLUM,2)
 
 func form_number(op: Dictionary, i: int) -> int:
-	var named: int = NAMES.find(op.name)
-	if named >= 0:
-		return named
-	var by_id: int = FORMS.find(op.id)
+	var by_id: int = FORMS.find(str(op.get("id","")))
 	return by_id if by_id >= 0 else i
 
-func form_name(op: Dictionary, i: int) -> String:
-	return NAMES[form_number(op,i)]
+## 名字照数据（普通开局、合成开局……），不再用旧的造型名。
+func form_name(op: Dictionary, _i: int) -> String:
+	return str(op.get("name",""))
 
+## 场景区两排，每排三种。选中的整格绿底；没解锁的是剪影，下面写怎样解锁。
 func choice(i: int, op: Dictionary) -> void:
-	var x: float = 27+313*i
-	var r := Rect2(x,231,301,385)
+	var r := Rect2(24+(i%3)*416,104+(i/3)*486,400,466)
 	var id: String = "handle%d" % i
 	if selected == i:
-		slab(r,GREEN,-8)
+		slab(r,GREEN,-6)
 	var form: int = form_number(op,i)
-	var x_pin: float = x+150
-	var y_pin: float = 320 if form == 2 else 271
-	draw_line(Vector2(x_pin,206),Vector2(x_pin,y_pin),INK,8)
-	if not draw_form(form,Rect2(x+18,236,264,221),op.locked):
-		handle_shape(form,Vector2(x+25,256),op.locked)
-	var unlock: String = str(op.unlock).replace("（托付 32）","")
-	words(Rect2(x+5,467,291,138),unlock if op.locked else form_name(op,i),
-		25 if op.locked else 41,PAPER if selected == i else INK,not op.locked,1,3)
+	if not draw_form(form,Rect2(r.position.x+50,r.position.y+24,300,270),op.locked):
+		handle_shape(form,Vector2(r.position.x+75,r.position.y+60),op.locked)
+	var fg: Color = PAPER if selected == i else INK
+	words(Rect2(r.position.x+10,r.position.y+306,r.size.x-20,64),form_name(op,i),38,fg,true,1)
+	if op.locked:
+		words(Rect2(r.position.x+16,r.position.y+372,r.size.x-32,86),"解锁："+str(op.unlock),24,fg,false,1,2)
 	option(id)
-	target(id,r,{},unlock if op.locked else "")
+	target(id,r)
 
 func draw_form(i: int, dest: Rect2, locked: bool) -> bool:
 	var who: String = resident_id("提手")

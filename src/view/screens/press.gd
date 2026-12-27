@@ -7,7 +7,7 @@ const LIVE := Color("ff722e")
 const GREEN := Color("748249")
 const PLUM := Color("594469")
 const BASE := Color("f2efe7")
-const TIERS := ["薄", "厚", "实", "沉"]
+const TIERS := ["1 级", "2 级", "3 级", "4 级"]   # 15：等级写数字
 const PEOPLE := {"一堆":"heap", "倒倒":"dangling", "垫子":"wedge", "浅浅":"shallow", "封口":"sealed", "提手":"handle"}
 const PINYIN := {
 	"提手":"tishou","垫子":"dianzi","一堆":"yidui","倒倒":"daodao","浅浅":"qianqian","封口":"fengkou",
@@ -66,6 +66,25 @@ func beam(rect: Rect2, tilt: float = 0, color: Color = INK) -> void:
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 
+const UNITS := "重秒桶格级次件倍晚天块枚%"
+var _loose: bool = false   # 行数实在不够时放开「数字和单位不拆开」，宁可拆开也不出框
+## 行尾有几个字要跟下一个字 c 一起挪到下一行：c 是数字、小数点或单位，行尾是数字（中间可隔一个空格）。
+static func _number_tail(row: String, c: String) -> int:
+	if not (c.is_valid_int() or c == "." or UNITS.contains(c)):
+		return 0
+	var i: int = row.length()
+	if i > 0 and row[i-1] == " " and UNITS.contains(c):
+		i -= 1
+	var digits: int = 0
+	while i > 0 and (row[i-1].is_valid_int() or row[i-1] == "."):
+		i -= 1
+		digits += 1
+	if digits == 0:
+		return 0
+	if i > 0 and row[i-1] in ["+","-"]:
+		i -= 1
+	return row.length()-i
+
 func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringArray:
 	var result := PackedStringArray()
 	for line: String in msg.split("\n"):
@@ -82,6 +101,11 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 					keep = 1
 					while keep < row.length() and close.contains(row.substr(row.length()-keep,1)):
 						keep += 1
+					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
+						keep = 0
+				# 17：数字和单位不拆开（「33／5 重」「1.5／秒」）：断在数字前面
+				if keep == 0 and not _loose:
+					keep = _number_tail(row,c)
 					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
 						keep = 0
 				result.append(row.left(row.length()-keep))
@@ -103,6 +127,10 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		if px <= minimum or (rows.size() <= lines and rows.size()*px*1.17 <= box.size.y and width(face,rows[0],px) <= box.size.x):
 			break
 		px -= 1
+	if lines > 1 and rows.size() > lines:
+		_loose = true
+		rows = wrap_text(face,msg,px,box.size.x)
+		_loose = false
 	var advance: float = px * 1.17
 	var y: float = box.get_center().y - (rows.size()-1) * advance / 2.0
 	for row: String in rows:
@@ -117,7 +145,10 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		audit.append({"layer":layer, "text":row, "rect":used, "box":box, "size":px, "cut":face == _cut})
 		y += advance
 
+## 立绘走 ItemArt 的有上限缓存（丢最久没用的）；印记这类小图照旧常驻。
 static func image_at(path: String) -> Texture2D:
+	if path.contains("/characters/"):
+		return Art.portrait(path)
 	if not _images.has(path):
 		_images[path] = Art.texture(path)
 	return _images[path]
@@ -159,6 +190,58 @@ func mark(group: String, label: Variant, r: Rect2, backing: bool = false) -> boo
 		slab(r.grow(3),PAPER,-2)
 	stamp(tex,r)
 	return true
+
+## 居民的身份（data/story/roles.json）：名字读着像半句话，前面带身份，例如「晾衣杆 晒两天」。
+static var _roles: Dictionary = {}
+
+static func role_of(who: String) -> String:
+	var row: Variant = _person(who)
+	return str(row.get("role","")) if row is Dictionary else ""
+
+## 给玩家看的名字（data/story/roles.json 的 show，统筹 12-27）。外号（数据里的 who）不上任何画面；不在表里的原样。
+## 地名、店名照剧情线的表（data/story/opening.json 的 names）：「当中」写「中街」，店名「{who}开的店」。
+static var _names: Dictionary = {}
+static func _name_table() -> Dictionary:
+	if _names.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/opening.json"))
+		_names = data.get("names",{}) if data is Dictionary and data.get("names") is Dictionary else {"_":true}
+	return _names
+
+static func place_show(place: String) -> String:
+	return str(_name_table().get("place",{}).get(place,place))
+
+static func shop_title(show: String) -> String:
+	return str(_name_table().get("shop","{who}的商店")).replace("{who}",show)
+
+static func show_of(who: String) -> String:
+	var row: Variant = _person(who)
+	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who
+
+static func _person(who: String) -> Variant:
+	if _roles.is_empty():
+		var path := "res://data/story/roles.json"
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_roles = data.get("people",{}) if data is Dictionary else {"_":{}}
+	return _roles.get(who,{})
+
+## 有身份写「身份 名字」（修理匠 倒倒），没有只写名字（铃铛）。
+static func with_role(who: String) -> String:
+	var role := role_of(who)
+	return (role+" "+show_of(who)) if role != "" else show_of(who)
+
+## 身份小一号写在名字前面，不加括号；返回占的宽度。
+func name_with_role(box: Rect2, who: String, point: int, color: Color, cut: bool = true) -> float:
+	var role := role_of(who)
+	var shown := show_of(who)
+	var px: int = roundi(point*(1.25 if large else 1.0))
+	var small: int = roundi(px*0.72)
+	var x := box.position.x
+	if role != "":
+		var rw: float = width(_body,role,small)
+		words(Rect2(x,box.position.y,rw+4,box.size.y),role,roundi(point*0.72),color,false,0)
+		x += rw+10
+	words(Rect2(x,box.position.y,box.end.x-x,box.size.y),shown,point,color,cut)
+	return x-box.position.x+width(_cut if cut else _body,shown,px)
 
 static func resident_id(who: String) -> String:
 	const FILE := "res://assets/art/characters/meta.json"
@@ -207,18 +290,19 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 	var tex: Texture2D = portrait(who,state)
 	if tex == null:
 		return
-	if not _feet.has(tex):
+	var fk: String = "%s/%s" % [who, state]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
+	if not _feet.has(fk):
 		var img: Image = tex.get_image()
 		if img.is_compressed():
 			img.decompress()
 		var used: Rect2i = img.get_used_rect()
-		_feet[tex] = Vector2(used.get_center().x,used.end.y)
+		_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
-	var rect := Rect2(Vector2(x,y)-_feet[tex]*factor,tex.get_size()*factor)
+	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
 	draw_texture_rect(tex,rect,false)
 
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
-	var figure: Control = common.place(card,rect,false,layer)
+	var figure: Control = common.place(card,rect,layer)
 	if figure != null:
 		if hidden:
 			figure.modulate = Color.BLACK

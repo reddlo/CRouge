@@ -19,6 +19,7 @@ var counter: int = 0
 var last_cmd_ms: int = 0
 var busy: bool = false
 var stopping: bool = false
+var _mem: Dictionary = {}  # judge() 的记性
 
 
 func _ready() -> void:
@@ -27,7 +28,7 @@ func _ready() -> void:
 	if not args.has("hand-port"):
 		queue_free()
 		return
-	out_dir = str(args.get("hand-out", OS.get_user_data_dir().path_join("hand")))
+	out_dir = str(args.get("hand-out", ProjectSettings.globalize_path(RunSave.home().path_join("hand"))))   # 没给 --hand-out 时放在用户目录下的 hand/（编辑器引擎是 user://dev/）
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	counter = DirAccess.get_files_at(out_dir).size()
 	busy = true
@@ -136,7 +137,43 @@ func _run(c: Dictionary) -> Dictionary:
 		_:
 			return {"error": "没有这条命令"}
 	var shot := await _shot()
-	return {"shot": shot, "seconds": snappedf(frames / float(FPS), 0.01), "strip": strip}
+	return {"shot": shot, "seconds": snappedf(frames / float(FPS), 0.01), "strip": strip, "battle_over": _battle_over()}
+
+
+## 这一步里有没有一场战斗打完：画面上演完了（时钟走到头），或者没演完就离开了战斗。每场只报一次。
+func _battle_over() -> bool:
+	var ph := _phase()
+	var id := 0
+	var clock := 0.0
+	var dur := 0.0
+	if ph == "battle":
+		var page: Control = _main().stage.page() if _main() != null else null
+		if page != null and page.has_method("seek_seconds") and bool(page.get("ready_to_play")):
+			var score: Object = page.get("replay").get("score")
+			id = hash(score.get("events"))
+			clock = float(page.get("clock"))
+			dur = float(score.get("duration"))
+	return judge(_mem, ph, id, clock, dur)
+
+
+## 这一步之后是不是「一场刚打完」（第三轮第六节）。只认亲眼见它放过的那一场（同一份日志、时钟还没到头）：
+## 开打那一帧要是画的还是上一场的收场，日志对不上，不算。演到头报一次；没演完就离开战斗也报一次。
+static func judge(mem: Dictionary, ph: String, id: int, clock: float, dur: float) -> bool:
+	var over := false
+	if ph == "battle" and id != 0:
+		if clock < dur - 0.001:
+			mem["running"] = id
+			mem["done"] = false
+		elif id == int(mem.get("running", -1)) and not bool(mem.get("done", false)):
+			mem["done"] = true
+			over = true
+	elif str(mem.get("last", "")) == "battle" and mem.has("running") and not bool(mem.get("done", false)):
+		over = true
+	if ph != "battle":
+		mem.erase("running")
+		mem["done"] = false
+	mem["last"] = ph
+	return over
 
 
 func _pt(c: Dictionary) -> Vector2:

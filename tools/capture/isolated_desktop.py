@@ -87,16 +87,25 @@ class FocusAudit:
                 "log": self.changes, "stolen": sorted(self.stolen)}
 
 
+WS_LOG: list = []  # 每半秒一条（第几秒, 工作集 MiB, 提交 MiB），run_isolated 结束时放进返回值
+
+
 def _monitor(proc, audit: FocusAudit, timeout: float) -> tuple[float, int]:
     deadline = time.monotonic() + timeout
+    start = time.monotonic()
     count = 0
     peak = 0
+    WS_LOG.clear()
     while True:
         audit.observe()
         count += 1
         if count % 8 == 0:
             try:
-                peak = max(peak, win32process.GetProcessMemoryInfo(proc)["PeakWorkingSetSize"])
+                info = win32process.GetProcessMemoryInfo(proc)
+                peak = max(peak, info["PeakWorkingSetSize"])
+                if count % 64 == 0:
+                    WS_LOG.append((round(time.monotonic() - start, 1), round(info["WorkingSetSize"] / 1048576, 1),
+                                   round(info["PagefileUsage"] / 1048576, 1)))
             except Exception:  # 进程刚退出时拿不到，下面再取一次
                 pass
         if win32event.WaitForSingleObject(proc, 2) == 0:
@@ -147,7 +156,7 @@ def run_isolated(cwd: Path, args: list, env: dict | None = None, timeout: float 
             proc.Close()
     finally:
         desktop.CloseDesktop()
-    info = {"exit": code, "peak_mib": round(peak, 1), "samples": samples,
+    info = {"exit": code, "peak_mib": round(peak, 1), "samples": samples, "ws_log": list(WS_LOG),
             "focus": audit.report(after), "seconds": round(time.monotonic() - started, 2)}
     if not audit.before:
         # 没有前台窗口（锁屏、远程会话断开、服务里跑）：没法比「前后是否一样」，

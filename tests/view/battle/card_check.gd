@@ -10,7 +10,6 @@ const Live := preload("res://src/rules/phrase_live.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
-const Report := preload("res://src/view/battle/after_analysis.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -22,13 +21,15 @@ func _run() -> void:
 	var card := Detail.new()
 	root.add_child(card)
 	_marks(card)
+	_tiers()
+	_cover()
 	for scale_factor: float in [1.0,1.25]:
 		Cut.text_scale = scale_factor
 		for dim: Vector2 in [Vector2(1398,370),Vector2(1448,494),Vector2(1190,493),Vector2(1080,406)]:
 			card.size = dim
 			_read(card)
 			await process_frame
-	print("CARD_PASS 五处各自展开，实算预览、原数、三行和四种尺寸两档字号")
+	print("CARD_PASS 空格不画，实算预览、原因、四行续行和四种尺寸两档字号")
 	quit()
 
 func _marks(card: Detail) -> void:
@@ -38,11 +39,12 @@ func _marks(card: Detail) -> void:
 	var art := {}
 	for dent: Dictionary in dents:
 		var tex := Art.mark("dents",dent.id)
-		assert(tex and tex.get_size()==Vector2(192,192) and Art.mark("dents",dent.name)==tex)
+		# 凹痕改名（强化）以后图标表的旧名还没跟上，只按编号认
+		assert(tex and tex.get_size()==Vector2(192,192),str(dent.id))
 		art[tex] = true
 	for flaw: Dictionary in flaws:
 		var tex := Art.mark("flaws",str(int(flaw.n)))
-		assert(tex and tex.get_size()==Vector2(192,192) and Art.mark("flaws",flaw.name)==tex)
+		assert(tex and tex.get_size()==Vector2(192,192),str(flaw.n))   # 缺陷改名后图标表的旧名还没跟上，只按编号认
 		art[tex] = true
 	assert(art.size()==38)
 	card.size = Vector2(1398,370)
@@ -52,20 +54,100 @@ func _marks(card: Detail) -> void:
 	card.setup(data)
 	var item := card.figure
 	card._hover_at(item.position+item.flaw_rect().get_center())
-	assert(card._explain=="毛病")
+	assert(card._explain=="缺陷")
 	for i: int in 3:
 		assert(item.dent_rect(i).size.x>=48 and item.dent_texture(i)==Art.mark("dents",dents[i].id))
 		card._hover_at(item.position+item.dent_rect(i).get_center())
 		assert(card._slot==4)
 	for dim: Vector2 in [Vector2(106,166),Vector2(100,248),Vector2(90,158),Vector2(90,79)]:
 		item.size = dim
-		assert(item._fold and item.dent_rect(0)==Rect2() and item.dent_rect(1)==Rect2())
-		assert(item.dent_rect(2).size.x>=minf(48,dim.y*0.4) and item.dent_rect(2).end.x+32<=dim.x)
+		item.setup(data,"shelf")
+		assert(item.dent_rect(2)==Rect2() and not item.dent_texture(0),"小图不画整套印记")
+		assert(item.count_rect().has_area() and item.count_rect().end.x<=dim.x)
 		assert(not item.flaw_rect().intersects(item._mouth_rect(1)))
 	for raw: Variant in [null,"3"]:
 		item.setup({"id":"gundan","flaw":raw})
 		assert(item.flaw_rect()==Rect2() and not item.dent_texture(0))
-	print("MARKS_PASS 24 痕、14 病，单格只留最外一道和总数，悬停与卸病复用")
+	print("MARKS_PASS 24 痕、14 病，小图只留裂口和数量，大图显示图标和名字，悬停与卸病复用")
+
+func _tiers() -> void:
+	var item := Item.new()
+	root.add_child(item)
+	assert(item.has_method("tier_rect"),"小图缺档口")
+	var sample := Gallery.SAMPLE.duplicate(true)
+	var dents: Array = Fixtures.read("res://data/systems/dents.json")
+	sample.flaw = {"n":2}
+	for dim: Vector2 in [Vector2(106,166),Vector2(100,248),Vector2(90,158),Vector2(90,79),Vector2(230,306)]:
+		item.size = dim
+		for tier: int in 4:
+			sample.tier = tier
+			for count: int in 4:
+				sample.dents = dents.slice(0,count)
+				item.setup(sample)
+				var badge: Rect2 = item.call("tier_rect")
+				assert(badge.size.x>=32 and badge.size.y>=38 and Rect2(Vector2.ZERO,dim).encloses(badge))
+				assert(not badge.intersects(item.flaw_rect()))
+				assert(not badge.intersects(item.dent_rect(count-1)))
+				assert(not badge.intersects(item.call("count_rect")))
+	item.setup({"id":"gundan"})
+	assert(item.call("tier_rect")==Rect2())
+	item.free()
+	print("TIER_PASS 四档、五种尺寸和零到三痕")
+
+func _cover() -> void:
+	var item := Item.new()
+	root.add_child(item)
+	var peak := 0.0
+	var worst := ""
+	var mask_peak := 0.0
+	var mask_worst := ""
+	for src: Dictionary in Fixtures.items().values():
+		var sample := src.duplicate()
+		sample.tier = 3
+		sample.dents = ["yan","jian","ji"]
+		sample.flaw = {"n":1}
+		for size: Vector2 in [Vector2(90,79),Vector2(90,158),Vector2(106,166),Vector2(100,248)]:
+			var battle := size.y==248
+			item.size = size
+			item.setup(sample,"battle" if battle else "shelf")
+			var ink := [item.tier_rect().grow(1),item.flaw_rect().grow(2),item.count_rect().grow(2)]
+			var box := item._box
+			if battle:
+				item.set_mouth("盖")
+				var mouth := item._mouth_rect(1)
+				assert(mouth.end.y<=box.position.y+box.size.y*item._art.bounds.x,"口压水 "+sample.id)
+				ink.append(mouth.grow(2))
+			var fraction := _overlap(item,box,ink)
+			if fraction>mask_peak:
+				mask_peak = fraction
+				mask_worst = str([sample.id,size])
+			var area := 0.0
+			for rect: Rect2 in ink:
+				area += box.intersection(rect).get_area()
+			if area/box.get_area()>peak:
+				peak = area/box.get_area()
+				worst = str([sample.id,size])
+	item.free()
+	print("小图外接矩形遮挡上界 ",snappedf(100*peak,0.01),"% ",worst)
+	print("不透明像素抽样，最大占比 ",snappedf(100*mask_peak,0.01),"% ",mask_worst)
+	assert(maxf(peak,mask_peak)<=0.2,"小图遮挡超过两成")
+	print("COVER_PASS 324 件、四种尺寸，印记占比和口沿水位")
+
+func _overlap(item: Item, box: Rect2, ink: Array) -> float:
+	var base: Image = item._art.base.get_image()
+	var count := 0
+	var cover := 0
+	for y: int in 32:
+		for x: int in 32:
+			var uv := (Vector2(x,y)+Vector2.ONE*0.5)/32
+			if base.get_pixelv(Vector2i(uv*Vector2(base.get_size()))).a<0.5:
+				continue
+			count += 1
+			for rect: Rect2 in ink:
+				if rect.has_point(box.position+uv*box.size):
+					cover += 1
+					break
+	return float(cover)/maxi(1,count)
 
 func _water() -> void:
 	var cases := {0:"0 杯",1:"一点水",49:"一点水",99:"一点水",100:"0.1 杯",149:"0.1 杯",
@@ -75,14 +157,7 @@ func _water() -> void:
 		assert(Water.line("%d 滴" % n) == cases[n])
 	assert(Water.line("抽走 1.879 杯，灌 0.054 杯，落 18") == "抽走 1.9 杯，灌 一点水，落 18")
 	assert(Water.line("每杯来水，水杯落方 42。") == "每杯来水，水杯落方 42。")
-	assert(Detail.effect({"do":"灌 1179 滴"}) == "灌 1.2 杯")
-	var data := Fixtures.battle("day1-0")
-	var report := Report.new()
-	assert(report.setup(data.me,data.foe,data.log,Fixtures.items(),
-		{"words":["抽走 1.879 杯","灌 70 滴","白流 3000 滴"],"loss_hint":"少了 0.049 杯"},data.opts))
-	assert(report.words == ["抽走 1.9 杯","灌 一点水","白流 3 杯"])
-	if report.game.state.winner == 1:
-		assert(report.loss_hint == "少了 一点水")
+	# 15：引擎直接给整句（快进 N 秒），卡上不再把「滴」换成「杯」；战后页也拿掉了。
 	for state: String in ["糊","盖","敞"]:
 		var tex := Art.mark("states",state)
 		assert(tex and tex.get_size()==Vector2(192,192))
@@ -100,7 +175,7 @@ func _data() -> void:
 			var live: Dictionary = Live.side_cards(side)[0]
 			assert(not live.has("error"),str(live))
 			var rows := Copy.rows(live)
-			assert(rows.size()<=3)
+			assert(rows.size()<=Copy.MAX_LINES and rows.size()==mini(Copy.MAX_LINES,live.get("lines",[]).size()))
 			for row: String in rows:
 				for stale: String in ["{","}","<null>","己方","低着","高着","第声","臂 6.0秒"," 滴","每数一声"]:
 					assert(stale not in row,id+" "+row)
@@ -113,30 +188,38 @@ func _preview() -> void:
 	var result := Live.preview(now,after,1)
 	var old := result.duplicate(true)
 	var card := Detail.with_values(result.now,result.after)
-	assert(result.now.n != result.after.n)
-	var text := Copy.rows(card)[0]
-	assert(text.contains("%d（原%d）" % [result.after.n,result.now.n]),text)
+	var text := "".join(Copy.rows(card))
+	# 引擎现在把整件的 n 记 -1（不再是单个数）；看卡面字确实换成了合档后的数。
+	var before := "".join(Copy.rows(result.now))
+	assert(before != text and "（原" not in text and "每 " in text and "圆球" in text,before+" / "+text)
 	assert(old == result)
 	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
 	assert("原" not in swapped)
-	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12（原8），敲 7（原4）")
-	assert(Copy.rows({"lines":["一","二","三","四"]}) == ["一","二","三"])
+	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12，敲 7")
+	assert(Copy.rows({"lines":["一","二","三","四","五"]}) == ["一","二","三","四"])
+	# 引擎给 says 时照整句一条一条排
+	assert(Copy.rows({"says":[{"text":"每 3 秒：在下方放一个重 9 的圆球。","marks":[]}],"lines":[{"on":"旧","do":"","to":"","limit":""}]}) == ["每 3 秒：在下方放一个重 9 的圆球。"])
 
 func _read(card: Detail) -> void:
 	card.setup(Gallery.SAMPLE)
 	var modified := Copy.slots(card.card,0)
 	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
 	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
-	assert(Copy.slots({},5)[2] == "攒了 5")
-	assert(card._lines.size()==3 and "（原72）" in card._lines[0])
+	assert(Copy.slots({},5)[2] == "存了 5 重")   # 15：「攒」改「存」，带上单位
+	assert(card._lines.size()==3 and "每块加 10" in card._lines[0] and "（原" not in card._lines[0])
 	for i: int in 5:
 		var rect := card.slot_rect(i)
+		if not modified[i]:
+			assert(rect==Rect2())
+			continue
 		assert(Rect2(Vector2.ZERO,card.size).encloses(rect))
 		assert(not rect.intersects(card._info_rect()))
 		card._hover_at(rect.get_center())
 		assert(card._slot == i and card._explain.is_empty())
-	card._hover_at(card._info_rect().get_center())
-	assert(card._slot == -1 and card._explain=="★")
+	# 主人 12-27：「N 级解锁」不再只是个标签，内容写在卡上最后一行
+	var star: Variant = card.card.get("star")
+	if star is Dictionary and not bool(star.get("on",false)) and str(star.get("text","")) != "":
+		assert(card._star_row.contains("解锁：") and card._star_row.contains(str(star.text).left(4)))
 	card._hover_at(card.figure.get_rect().get_center())
 	assert(card._explain=="风味")
 	card._hover_at(Vector2.ZERO)

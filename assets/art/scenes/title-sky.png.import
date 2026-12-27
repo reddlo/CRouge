@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgnafectilbke"
-path="res://.godot/imported/title-sky.png-6599127f635fc19b60767376aee46a99.ctex"
+path.bptc="res://.godot/imported/title-sky.png-6599127f635fc19b60767376aee46a99.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/art/scenes/title-sky.png"
-dest_files=["res://.godot/imported/title-sky.png-6599127f635fc19b60767376aee46a99.ctex"]
+dest_files=["res://.godot/imported/title-sky.png-6599127f635fc19b60767376aee46a99.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

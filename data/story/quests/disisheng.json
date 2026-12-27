@@ -3,9 +3,9 @@
   "no": 2,
   "name": "第四声",
   "from": "垫子",
-  "to": "没写",
+  "to": "任选",
   "days": 0,
-  "dent": "抢声",
+  "dent": "qiangsheng",
   "switch": [
     {
       "key": "calls_need",
@@ -16,16 +16,20 @@
   "accept": [
     {
       "who": "垫子",
-      "text": "那晚我多数了一声。不知道记在谁账上。你捎着。"
+      "text": "那晚我多数了一声。不知道记在谁账上。你带着。"
     }
   ],
   "carry": [
     {
       "who": "垫子",
-      "text": "你捎着它，你那头也是四声。别人压你，多数一声。"
+      "text": "你带着它，你那头也是四声。别人压你，多数一声。"
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "收下的那位把那一声揣起来，又拿出来比了比，像在比多出来的那一下。"
+    },
     {
       "who": "垫子",
       "text": "交了。往后那家要数四声。这一声，有主了。"
@@ -34,7 +38,7 @@
   "expire": [
     {
       "who": "垫子",
-      "text": "不限天。……没数。"
+      "text": "不限天数。……没数。"
     }
   ],
   "on_deliver": [],
@@ -43,6 +47,8 @@
     "yiyejiao"
   ],
   "clue": [],
-  "note": "不限天，所以没有过期；交给谁，由你挑一位在场的。",
-  "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准"
+  "note": "不限天，所以没有过期；to 为「任选」：交的时候让玩家挑一位在场的。",
+  "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

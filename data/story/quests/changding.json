@@ -5,7 +5,7 @@
   "from": "封口",
   "to": "撑着",
   "days": 3,
-  "dent": "尖",
+  "dent": "jian",
   "switch": [
     {
       "key": "nailed",
@@ -26,8 +26,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "大口袋把那包往门槛缝里一塞，坐回去，坐得比刚才还低。"
+    },
+    {
       "who": "撑着",
-      "text": "四根。正好一排。我今晚就把门槛钉上。"
+      "text": "四根，一排。又多一样，愁死了，今晚就钉门槛。"
     }
   ],
   "expire": [
@@ -58,6 +62,59 @@
   "clue": [
     "nailed_flat"
   ],
-  "note": "撑着不在，就捎给水口在场的那位。",
-  "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准"
+  "note": "撑着这一局不在，按 to_else 的次序给水口在场的那位（拿着呢、沾光）；水口一位都没有，给浅浅。各用各的 deliver。",
+  "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
+  "to_else": [
+    {
+      "to": "拿着呢",
+      "deliver": [
+        {
+          "who": null,
+          "text": "石桩把那包压到石头底下，压完又挪了挪，石头倒正了一点。"
+        },
+        {
+          "who": "拿着呢",
+          "text": "四根？我拿着。……不是我的，你别往外说。大口袋回来我给它。"
+        }
+      ]
+    },
+    {
+      "to": "沾光",
+      "deliver": [
+        {
+          "who": null,
+          "text": "胶棒把那包贴在身上，贴正当中，钉头朝外。"
+        },
+        {
+          "who": "沾光",
+          "text": "封口坛家托的？给我的？那我跟封口坛家就是一块儿的了。"
+        }
+      ]
+    },
+    {
+      "to": "浅浅",
+      "deliver": [
+        {
+          "who": null,
+          "text": "浅浅接过那包，底朝下压着，压得比平时严。"
+        },
+        {
+          "who": "浅浅",
+          "text": "四根？我不认识。……放我这儿吧，这回我留得住。"
+        }
+      ]
+    }
+  ],
+  "later": [
+    {
+      "after": "next_morning",
+      "until": "once",
+      "say": {
+        "who": null,
+        "text": "昨晚最低处那边轻轻响了一声，后来就不响了。"
+      }
+    }
+  ]
 }

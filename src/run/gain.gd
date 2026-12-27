@@ -3,6 +3,8 @@ class_name RunGain
 
 
 static func gain(state: Dictionary, spec: Dictionary) -> void:
+	if _redeem(state, str(spec.get("from", ""))):
+		return
 	var id := str(spec.get("id", ""))
 	var tier := -1
 	if str(spec.get("from", "")) == "old_handle":
@@ -12,7 +14,7 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 			id = str(sw.get("id", ""))
 			tier = mini(int(sw.get("tier", 0)), RunPool.roll_tier(state, "event"))
 	if id == "" or RunData.item(id).is_empty():
-		var pool := RunPool.ids(state)
+		var pool := RunPool.goods_pool(state)
 		if spec.has("size"):
 			pool = pool.filter(func(i): return int(RunData.item(i)["cells"]) == int(spec["size"]))
 		if spec.has("fam"):
@@ -29,6 +31,26 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 		h["tonight_only"] = true
 	if RunShelf.place_new(state, h) != "":
 		state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-		state["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
+		state["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
 	else:
-		state["notes"].append("得了一件%s·%s" % [RunData.item(id)["name"], RunCards.TIER_NAMES[tier]])
+		state["notes"].append("得到一件 %d 级的%s%s" % [tier + 1, RunData.item(id)["name"], "，只借今晚" if bool(h.get("tonight_only", false)) else ""])
+
+
+## from 是扣着你东西的那位（state.kept_by）：赎回来的就是那一件原样，不另抽。
+static func _redeem(state: Dictionary, who: String) -> bool:
+	if who == "":
+		return false
+	var kept: Array = state.get("kept_by", [])
+	for k in kept.size():
+		if str(kept[k].get("to", "")) == who:
+			var h: Dictionary = kept[k]["item"].duplicate(true)
+			kept.remove_at(k)
+			state["kept_by"] = kept
+			var name := str(RunData.item(str(h["id"])).get("name", ""))
+			if RunShelf.place_new(state, h) != "":
+				state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
+				state["notes"].append("赎回了%s，但没地方放，卖了 %d 金币" % [name, RunEconomy.sell_value(h)])
+			else:
+				state["notes"].append("赎回了%s" % name)
+			return true
+	return false

@@ -1,8 +1,8 @@
 [
-{"id":"plain","name":"周正","text":"弯得挺周正。什么都不改。","rule":{},"unlock":""},
-{"id":"jia","name":"并脚","text":"同族、同大小、同厚薄的两件也能合，留先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局里合出三件沉的"},
-{"id":"gou","name":"两头钩","text":"不许合档。口和底可以都换，一件至多三个外来零件；拆旧东西，口和底都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"拆过五件东西"},
-{"id":"dou","name":"塌腰","text":"肚子空着的东西，开场盖着睡三秒；肚里装着东西的不睡。","rule":{"nap_empty":30},"unlock":"一局里替人送到三样东西"},
-{"id":"tao","name":"弯里弯","text":"架子至多七格。套东西不看大小，套进去的出全力。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"同时套着三件过一晚"},
-{"id":"ding","name":"一身坑","text":"我落的块全钉死，不滚也推不走；三段一样远，都按中段算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"替隔代把那只提手赎回来"}
+{"id":"plain","name":"普通开局","text":"什么都不改。","rule":{},"unlock":""},
+{"id":"jia","name":"合成开局","text":"同类型、同大小、同等级的两件也能合成，留下先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"一局里合成三件 4 级物品"},
+{"id":"gou","name":"双配件开局","text":"不能合成升级。触发和效果两种配件都能换，一件最多装三个配件；拆旧物品时两种配件都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"拆过五件物品"},
+{"id":"dou","name":"满载开局","text":"里面没装东西的物品，战斗开始时先停 3 秒；装了东西的不停。","rule":{"nap_empty":30},"unlock":"一局里完成三个委托"},
+{"id":"tao","name":"随便装开局","text":"架子最多 7 格。放进去不看大小，大物品也能放进小物品里。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"同时有三件物品里面装着东西，过了一晚"},
+{"id":"ding","name":"不滚开局","text":"我方放的块全部固定，不会滚也推不走；三段都按中间（×2）计算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"替木斗把那只提手赎回来"}
 ]

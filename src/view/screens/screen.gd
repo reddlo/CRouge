@@ -2,6 +2,7 @@ extends "res://src/view/screens/press.gd"
 ## 热区和版面一起生成。方向键浏览，回车走橙色操作，空格可操作任何焦点。
 signal acted(action: Dictionary)
 
+const L := preload("res://src/view/screens/layout16.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -36,6 +37,20 @@ var front := preload("res://src/view/screens/front_plate.gd").new()
 var _first: bool = true
 var _accent: String = ""
 var _choices: Array[String] = []
+## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
+const NEWS_SKIP := ["pause","settings","seen","title","handle"]
+## 词表（14 第 8 条）：哪一页都能按 H 打开，卡底的词点进来直接到那一条。
+var book := preload("res://src/view/screens/wordbook.gd").new()
+var news: Array = []
+## 14 第 9 条：清早那一屏（top.morning）。看完发 morning_read；「去试」以后回到这页时停在要试的那件上。
+var morning: Dictionary = {}
+static var _try_uid: int = 0
+static var _try_text: String = ""
+
+## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
+var news_now: Array[String] = []
+var news_index: int = 0
+var _news_key: String = ""
 
 func _ready() -> void:
 	fonts()
@@ -72,7 +87,7 @@ func invalid(data: Dictionary) -> String:
 		var maximum: int = 6 if phase == "handle" else 3
 		var spare_only: bool = phase == "plank" and data.body.get("spare",[]) is Array and not data.body.get("spare",[]).is_empty()
 		if (data.body.options.is_empty() and not spare_only) or data.body.options.size() > maximum:
-			return "view.body.options 要有一至 %d 条记录，或给换下来的板材" % maximum
+			return "view.body.options 要有一至 %d 条记录，或给换下来的木板" % maximum
 	if phase in ["handle","end"]:
 		return ""
 	for k: String in ["day","step","steps","money","high","high_max","sky"]:
@@ -93,6 +108,7 @@ func show_view(data: Dictionary) -> void:
 		push_error("%s: %s" % [scene_file_path,problem])
 		return
 	_reset_zones()
+	_remember_weights(data)
 	view = data
 	body = data.get("body",{})
 	top = data.get("top",{})
@@ -112,10 +128,13 @@ func show_view(data: Dictionary) -> void:
 	dragged = false
 	overlay = ""
 	message = ""
+	_take_news(data)
 	if _first or data.phase != "settings":
 		focus_id = ""
 	pulse = 0
 	reset_page()
+	_start_guard()
+	_apply_try()
 	turn = 0
 	if _first and motion > 0 and not transparent_page():
 		turn = 1
@@ -125,6 +144,87 @@ func show_view(data: Dictionary) -> void:
 
 func reset_page() -> void:
 	pass
+
+## 路边战斗的难度：骨架只在路口的选项里给 weight，进了路边战斗页和战前页 body 里没有。
+## 界面在路口那步按名字记下来，后两页按名字取（骨架以后直接给了就用骨架的）。
+static var _wild_weights: Dictionary = {}
+
+func _remember_weights(data: Dictionary) -> void:
+	if str(data.get("phase","")) != "map":
+		return
+	for o: Variant in data.get("body",{}).get("options",[]):
+		if o is Dictionary and str(o.get("weight","")) != "":
+			_wild_weights[str(o.get("name",""))] = str(o.weight)
+
+func weight_of(entry: Dictionary) -> String:
+	var given: String = str(entry.get("weight",""))
+	return given if given != "" else str(_wild_weights.get(str(entry.get("name","")),""))
+
+## 主人 12-27：换屏后 0.4 秒内不接主按钮的点击和键盘确认（从路口连点「前往」会误买第一件）。所有屏一样。
+## 无界面跑的检查默认不拦（-1 = 有窗口才拦 0.4 秒），要验这条的检查自己设成 0.4。
+static var guard_seconds: float = -1.0
+var _guard_token: int = 0
+var _guarded: bool = false
+
+func _start_guard() -> void:
+	var seconds: float = guard_seconds if guard_seconds >= 0 else (0.0 if DisplayServer.get_name() == "headless" else 0.4)
+	_guard_token += 1
+	_guarded = seconds > 0 and is_inside_tree()
+	if _guarded:
+		var token: int = _guard_token
+		get_tree().create_timer(seconds).timeout.connect(func() -> void:
+			if token == _guard_token:
+				_guarded = false)
+
+## 这一下是不是落在主按钮上（按位置认：各屏主按钮都在 L.PRIMARY）。
+func _is_primary(id: String) -> bool:
+	var z: Dictionary = zone(id)
+	return not z.is_empty() and (id == main_id or z.rect == L.PRIMARY)
+
+func _take_news(data: Dictionary) -> void:
+	news = []
+	news_now = []
+	if str(data.get("phase","")) in NEWS_SKIP:
+		return
+	for row: Variant in data.get("top",{}).get("news",[]):
+		if not row is Dictionary or str(row.get("text","")).strip_edges() == "":
+			continue
+		if str(row.get("kind","")) == "now":
+			news_now.append(str(row.text).strip_edges())
+		else:
+			news.append(row)
+	morning = data.get("top",{}).get("morning",{}) if data.get("top",{}).get("morning") is Dictionary else {}
+	if not news_now.is_empty() and not inline_news():
+		message = "　".join(news_now)
+		_notice = 6.0
+		set_process(true)
+	if not morning.is_empty() and not morning.get("items",[]).is_empty():
+		overlay = "morning"   # 清早那一屏在台词前头
+	if news.is_empty():
+		_news_key = ""
+		return
+	var key: String = JSON.stringify(news)
+	if key != _news_key:
+		_news_key = key
+		news_index = 0
+	news_index = clampi(news_index,0,news.size()-1)
+	if overlay == "":
+		overlay = "news"
+
+## 清早那一屏点了「去试」：清早和台词都看完以后，停在要试的那件上，提示条写怎么试。
+func _apply_try() -> void:
+	if overlay != "" or _try_uid <= 0 or zones_hint_missing():
+		return
+	focus_id = "own%d" % _try_uid
+	keyboard = true
+	message = _try_text
+	_notice = 8.0
+	_try_uid = 0
+	_try_text = ""
+	set_process(true)
+
+func zones_hint_missing() -> bool:
+	return not view.has("shelf")
 
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
@@ -145,6 +245,8 @@ func can(action: String) -> bool:
 	return not view.has("can") or allowed.has(action)
 
 func send(action: Dictionary) -> void:
+	if str(action.get("do","")) == "new":
+		preload("res://src/view/common/term_notes.gd").reset()   # 新开一局：词脚注的计数清零
 	held = {}
 	pressed = {}
 	dragged = false
@@ -199,11 +301,12 @@ func guided_zone() -> String:
 	var point: String = guide.get("point","")
 	match point:
 		"top","foe":
-			return "tonight"
+			# 16：信息栏不能点；傍晚前指对方的第一件，别的页指「看今晚的对手」。
+			return "foe0" if not zone("foe0").is_empty() else "tonight"
 		"options","choices.marks":
 			if view.phase == "map":
 				for i: int in body.options.size():
-					if body.options[i].kind == "摊子":
+					if body.options[i].kind == "\u644a\u5b50":   # 契约四的内部编码「摊子」
 						return "path%d" % i
 			for id: String in _choices:
 				if zone(id).get("why","") == "":
@@ -224,9 +327,9 @@ func guided_zone() -> String:
 			continue
 		if point == "shelf.twin_result" and int(z.card.get("tier",0)) > 0:
 			return id
-		if point == "shelf.twin" and z.card.get("twin",false):
+		if point == "shelf.twin" and not z.card.get("partners",[]).is_empty():
 			return id
-		if point in ["shelf.nest","belly"] and z.card.get("belly",{}).get("kind","") == "空":
+		if point in ["shelf.nest","belly"] and z.card.get("belly") == null:
 			return id
 		if point == "shelf.item:"+str(z.card.id):
 			return id
@@ -261,29 +364,46 @@ func paint() -> void:
 
 func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
-		button("quests",r,"托付  %d" % quests.size(),{},false,"",29)
+		button("quests",r,"委托  %d" % quests.size(),{},false,"",29)
+
+func open_terms(key: String = "") -> void:
+	if key != "":
+		book.show_word(key)
+	open_panel("terms")
+	if key != "":
+		focus_id = "word_"+book.current
 
 func paint_overlay() -> void:
+	if overlay == "terms":
+		book.paint(self)
+		return
+	if overlay == "morning":
+		paint_morning()
+		return
+	if overlay == "news":
+		paint_news()
+		return
 	if overlay != "quests":
 		return
 	var q: Dictionary = quests[quest_index]
 	var left: int = int(q.get("nights_left",-1))
 	var sender: String = str(q.get("from",""))
 	var dest: String = str(q.get("want",""))
-	var due: String = "不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left)
+	# 骨架给的「明晚前送到」「送到后得……」（审查四 15）；老存档没有时才自己写
+	var due: String = str(q.get("due_text","")) if str(q.get("due_text","")) != "" else ("不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left))
 	slab(Rect2(144,96,1637,884),PAPER,-12)
 	slab(Rect2(145,97,1634,144),PLUM,-8)
-	var title: String = str(q.get("name","这件托付"))
+	var title: String = str(q.get("name","这件委托"))
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if int(c.uid) == int(q.uid):
-			title = c.name+"的肚里  ·  "+title
+			title = c.name+"的里面  ·  "+title
 			break
 	words(Rect2(212,100,1150,124),title,53,PAPER,true)
 	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [sender+"  托给  "+dest,due,str(q.get("text","")),str(q.get("gain",""))]
-	var keys: Array[String] = ["捎给谁","期限","在肚里","交了留"]
+	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain_text","")).trim_prefix("送到后得").strip_edges() if str(q.get("gain_text","")) != "" else str(q.get("gain",""))]
+	var keys: Array[String] = ["送给谁","期限","在里面","送到后得到"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
@@ -295,6 +415,202 @@ func paint_overlay() -> void:
 		button("quest_prev",Rect2(333,830,333,98),"前一件")
 		button("quest_next",Rect2(1254,830,333,98),"后一件")
 	button("back",Rect2(757,823,409,110),"记住了",{},true)
+
+## 和事那页同一种对话框：下沿一条纸，说话的人画立绘和名牌，旁白不带人。
+func paint_news() -> void:
+	var row: Dictionary = news[news_index]
+	var who: String = str(row.get("who","")).strip_edges()
+	if who == "<null>":
+		who = ""
+	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
+	var x: float = 61
+	if who != "":
+		var tex: Texture2D = portrait(who,str(row.get("mood","idle")))
+		if tex != null:
+			var span: Vector2 = tex.get_size()*minf(400.0/tex.get_size().x,380.0/tex.get_size().y)
+			slab(Rect2(18,290,424,410),BASE,-6)
+			stamp(tex,Rect2(Vector2(230-span.x*0.5,690-span.y),span))
+		slab(Rect2(73,602,254,67),PLUM,-4)
+		words(Rect2(80,599,240,65),show_of(who),32,PAPER,true,1)
+		x = 380
+	words(Rect2(x,735,1850-x,190),str(row.text),36,INK,false,0,4)
+	if news.size() > 1:
+		words(Rect2(1630,702,208,70),"%d / %d" % [news_index+1,news.size()],27,PLUM,false,2)
+	target("news_speech",Rect2(38,706,1825,225))
+	if news_index+1 < news.size():
+		# 动作只作标记（外壳自动玩认带动作的主按钮）；点它由 activate 按 id 翻下一条，不送进流程。
+		button("news_more",Rect2(1360,942,480,98),"下一句",{"do":"news_next"},true)
+	else:
+		button("news_read",Rect2(1360,942,480,98),"知道了",{"do":"news_read"},true)
+
+## 当场得失由本页自己画（事那页写在回话下面）；不画的页面在顶上的提示条里出六秒。
+func inline_news() -> bool:
+	return false
+
+## 清早一屏：每样新开的东西一块——左边用现成的物品图拼「之前 → 之后」，右边名字、谁说的话、
+## 底下一句「现在就能试」。板子按内容收高，居中。
+func paint_morning() -> void:
+	var items: Array = morning.get("items",[])
+	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var panel_h: float = 120+row_h*items.size()+130
+	var top_y: float = maxf(40,(1080-panel_h)*0.5)
+	slab(Rect2(100,top_y,1720,panel_h),PAPER,-6)
+	words(Rect2(150,top_y+16,1200,96),str(morning.get("title","清早")),60,INK,true)
+	var trying: Dictionary = {}
+	for i: int in items.size():
+		var it: Dictionary = items[i]
+		var y: float = top_y+120+row_h*i
+		var pic := Rect2(130,y,760,row_h-24)
+		slab(pic,BASE,-3)
+		lesson(str(it.get("what","")),str(it.get("name","")),pic.grow(-12))
+		var x: float = pic.end.x+40
+		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
+		var who: String = str(it.get("who",""))
+		var line: String = (show_of(who)+"：" if who != "" else "")+str(it.get("line",""))
+		words(Rect2(x,y+70,1780-x,row_h-140),line,32,INK,false,0,3)
+		if str(it.get("try_text","")) != "":
+			words(Rect2(x,y+row_h-70,1780-x,50),"现在就能试："+str(it.try_text),28,PLUM,false,0,1)
+		if int(it.get("try_uid",0)) > 0 and trying.is_empty():
+			trying = it
+	var by: float = top_y+panel_h-118
+	if not trying.is_empty():
+		button("morning_try",Rect2(1320,by,460,100),"去试试",{"do":"morning_read"},true)
+		button("morning_read",Rect2(830,by,440,100),"知道了",{"do":"morning_read"},false)
+	else:
+		button("morning_read",Rect2(1320,by,460,100),"知道了",{"do":"morning_read"},true)
+
+## 用现成的物品图、零件图和族图标拼一课：之前 → 之后。
+func lesson(what: String, name: String, r: Rect2) -> void:
+	var h: float = r.size.y
+	var cell: float = minf(h*0.85,r.size.x*0.22)
+	var mid := Vector2(r.get_center().x,r.position.y+h*0.5)
+	var small := {"id":"gundan","name":"滚蛋","tier":0,"cells":1}
+	var big := {"id":"taohe","name":"套盒","tier":0,"cells":2}
+	match what:
+		"merge":
+			item(small,Rect2(r.position.x,mid.y-cell*0.5,cell,cell))
+			words(Rect2(r.position.x+cell-10,mid.y-30,50,60),"+",48,INK,true,1)
+			item(small,Rect2(r.position.x+cell+30,mid.y-cell*0.5,cell,cell))
+			_arrow(Vector2(r.position.x+2*cell+50,mid.y))
+			var after := small.duplicate()
+			after.tier = 1
+			item(after,Rect2(r.end.x-cell*1.1,mid.y-cell*0.55,cell*1.1,cell*1.1))
+		"nest":
+			# 之前：大的空着、小的在旁边；之后：小的套在大的肚里。宽度按画框分三份。
+			var w: float = r.size.x
+			var bw: float = minf(w*0.36,h*1.4)
+			item(big,Rect2(r.position.x,mid.y-bw*0.4,bw,bw*0.8))
+			item(small,Rect2(r.position.x+bw+6,mid.y-bw*0.1,bw*0.32,bw*0.32))
+			_arrow(Vector2(r.position.x+w*0.52,mid.y))
+			var box := Rect2(r.end.x-bw*1.15,mid.y-bw*0.46,bw*1.15,bw*0.92)
+			item(big,box)
+			item(small,Rect2(box.get_center()-Vector2(bw*0.16,bw*0.08),Vector2(bw*0.32,bw*0.32)))
+		"plank":
+			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
+			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
+			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
+			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
+				book.pictures.draw(self,"木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+		"lining":
+			var w: float = r.size.x
+			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
+			var hw: float = minf(w*0.3,h*1.3)
+			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
+			mark("parts","夹层",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			_arrow(Vector2(r.position.x+w*0.55,mid.y))
+			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
+			item(host,box)
+			# 衬夹在壁里：画在这件左上角，不压档签
+			mark("parts","夹层",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+		_:
+			var icon := Rect2(mid-Vector2(cell*0.5,cell*0.5),Vector2(cell,cell))
+			if not mark("families",name,icon):
+				book.pictures.draw(self,name,icon)
+
+func _arrow(at: Vector2) -> void:
+	shape([-34,-8,6,-8,6,-22,36,0,6,22,6,8,-34,8],INK,at)
+
+## 16：信息栏（墨色整条、白字、只能看）加系统区（浅一档、细线小键）。desk 参数留着兼容旧调用。
+func header(_desk: bool = true) -> void:
+	var info: Rect2 = L.INFO
+	draw_rect(Rect2(-margin.x,-margin.y,info.end.x+margin.x,info.size.y+margin.y),INK)
+	var x: float = 28
+	words(Rect2(x,4,190,76),"第 %d 天" % int(top.day),38,PAPER,true)
+	x += 196
+	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
+	words(Rect2(x,4,170,76),step,26,PAPER)
+	x += 176
+	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
+	x += 206
+	var lost: int = int(top.high)
+	var limit: int = int(top.high_max)
+	words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
+	for k: int in limit:
+		life(Vector2(x+186+44*k,20),k < lost)
+	x += 186+44*limit+20
+	var tonight: Dictionary = top.get("tonight",{})
+	var who: String = str(tonight.get("name",""))
+	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
+	system_keys()
+
+func system_keys() -> void:
+	var area: Rect2 = L.SYS
+	draw_rect(Rect2(area.position.x,-margin.y,area.size.x+margin.x,area.size.y+margin.y),INK.lerp(PAPER,0.22))
+	var w: float = area.size.x/L.SYS_KEYS.size()
+	for k: int in L.SYS_KEYS.size():
+		var id: String = L.SYS_KEYS[k][0]
+		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
+		if k > 0:
+			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
+		sys_key(id,r,L.SYS_KEYS[k][1])
+
+## 系统键：细线描边、没有实心底、字小。
+func sys_key(id: String, r: Rect2, label: String) -> void:
+	var hot: bool = focus_id == id
+	draw_rect(r,PAPER if hot else Color(PAPER,0.7),false,2)
+	words(r.grow(-4),label,24,PAPER,false,1)
+	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
+	target(id,r,action)
+
+## 场景区右边三分之一：说明栏底板。
+func side_panel() -> void:
+	draw_rect(Rect2(L.SIDE.position.x,L.SIDE.position.y,L.SIDE.size.x+margin.x,L.SIDE.size.y),PAPER.lerp(INK,0.06))
+	draw_line(Vector2(L.SIDE.position.x,L.SIDE.position.y),Vector2(L.SIDE.position.x,L.SIDE.end.y),INK,4)
+
+## 主按钮（橙色实心，每屏一个）和次按钮（墨色实心，在主按钮上面）。
+func primary_button(id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.PRIMARY,label,action,true,why,40)
+
+func second_button(slot: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.SECOND[slot],label,action,false,why,30)
+
+## 主按钮上面那一排并排的次按钮：第 i 个，共 n 个。
+## 把这一块原来画的按钮、字收掉，换上底色（拿着物品、右侧在问时换右侧按钮用）：热区和字框登记一起去掉。
+func clear_area(r: Rect2, color: Color) -> void:
+	zones = zones.filter(func(z: Dictionary) -> bool: return not r.encloses(z.rect))
+	audit = audit.filter(func(e: Dictionary) -> bool: return not r.encloses(e.box) and not r.encloses(e.rect))
+	draw_rect(r,color)
+
+func row_button(i: int, n: int, id: String, label: String, action: Dictionary, why: String = "") -> void:
+	button(id,L.cell(0,i,n),label,action,false,why,30 if n < 3 else 26)
+
+## 我的区上沿：整条换底色加一道墨线。
+func mine_edge() -> void:
+	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
+
+func life(at: Vector2, lost: bool) -> void:
+	if lost:
+		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
+		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
+		shape([-3,44,51,41,49,51,-3,53],PAPER,at)
+		shape([5,3,12,1,45,41,37,44],INK,at)
+	else:
+		shape([1,5,48,3,43,44,36,50,13,51,6,43],PAPER,at)
+		shape([7,13,41,12,37,39,32,43,15,43,12,40],INK,at)
+		shape([10,23,41,19,37,39,33,43,14,43,12,39],WATER,at)
+		shape([-2,1,51,-1,51,9,-1,10],PAPER,at)
+		shape([15,26,33,22,21,28],PAPER,at)
+
 
 func paint_front() -> void:
 	if keyboard and focus_id != "" and focus_id != _accent:
@@ -340,10 +656,11 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	elif focus_id == id and not active:
 		fill = GREEN
 	slab(rect,fill,-3)
+	var narrow: bool = rect.size.x < 320   # 并排的次按钮：字折两行，不缩到看不清
 	if why == "":
-		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 else 1)
-	elif rect.size.y >= 80:
-		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,28,PAPER,true,1)
+		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+	elif rect.size.y >= 80 or narrow:
+		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,24 if narrow else 28,PAPER,true,1)
 		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,PAPER,false,1)
 	else:
 		words(rect.grow(-4),label+" · "+why,24,PAPER,false,1)
@@ -363,6 +680,8 @@ func back() -> void:
 		dragged = false
 		held = {}
 		queue_redraw()
+	elif overlay in ["news","morning"]:
+		acted.emit({"do":"pause"})
 	elif overlay != "":
 		open_panel("")
 	else:
@@ -372,7 +691,23 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id == "quests":
+	if z.id == "terms" and overlay == "" and view.phase != "pause":
+		open_terms()
+	elif z.id == "morning_try":
+		for it: Dictionary in morning.get("items",[]):
+			if int(it.get("try_uid",0)) > 0:
+				_try_uid = int(it.try_uid)
+				_try_text = str(it.get("try_text",""))
+				break
+		send({"do":"morning_read"})
+	elif z.id in ["news_more","news_speech"]:
+		if news_index+1 < news.size():
+			news_index += 1
+		else:
+			send({"do":"news_read"})
+	elif overlay == "terms" and book.press(z.id):
+		focus_id = "word_"+book.current
+	elif z.id == "quests":
 		open_panel("quests")
 	elif z.id in ["quest_prev","quest_next"]:
 		quest_index = posmod(quest_index+(-1 if z.id == "quest_prev" else 1),quests.size())
@@ -407,6 +742,12 @@ func drop(_z: Dictionary) -> void:
 	held = {}
 
 func _gui_input(event: InputEvent) -> void:
+	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		focus_id = book.step(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		queue_redraw()
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		point_at(event.position-margin)
 	elif event is InputEventMouseButton:
@@ -418,8 +759,6 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func point_at(pos: Vector2) -> void:
-	if keyboard:
-		common.close_slot()
 	pointer = pos
 	keyboard = false
 	if not pressed.is_empty() and pressed.lift and pointer.distance_to(origin) >= 9 and not dragged:
@@ -456,8 +795,9 @@ func click(down: bool) -> void:
 		dragged = false
 		drop(z)
 	elif not start.is_empty() and start.id == z.get("id",""):
-		trigger(start.id)
-	elif z.is_empty() and (overlay != "" or not held.is_empty()):
+		if not (_guarded and _is_primary(start.id)):
+			trigger(start.id)
+	elif z.is_empty() and ((overlay != "" and overlay != "terms") or not held.is_empty()):   # 名词解释整页，点空白不关
 		back()
 	queue_redraw()
 
@@ -468,12 +808,17 @@ func _input(event: InputEvent) -> void:
 
 func key(code: Key) -> bool:
 	keyboard = true
-	if code in [KEY_I,KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
-		if common.read_slot(-1 if code == KEY_BRACKETLEFT else 1):
-			queue_redraw()
-			return true
-		return false
-	common.close_slot()
+	if overlay == "terms" and book.key(code):   # 名词解释：上下换一条、左右翻页，不在这一屏的热区里打转
+		focus_id = "word_"+book.current
+		queue_redraw()
+		return true
+	if code == KEY_H and overlay in ["","terms"] and held.is_empty():
+		if overlay == "terms":
+			open_panel("")
+		else:
+			open_terms()
+		queue_redraw()
+		return true
 	match code:
 		KEY_ESCAPE:
 			back()
@@ -481,7 +826,8 @@ func key(code: Key) -> bool:
 			var id: String = focus_id if keyboard and focus_id != "" else main_id
 			if code != KEY_SPACE and not _accent.is_empty():
 				id = _accent
-			trigger(id)
+			if not (_guarded and _is_primary(id)):
+				trigger(id)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			var i: int = code - KEY_1
 			if i < _choices.size():

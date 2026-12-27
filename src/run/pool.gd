@@ -40,6 +40,25 @@ static func ids(state: Dictionary) -> Array:
 	return out
 
 
+## 给玩家的货池（商店、事件、路边战斗共用）：这一局开了的族里、这一天允许的难度档（RunLevels）以内的；
+## 不够 MIN_POOL 件就从别的族补同档的；再不够才放宽一档。不出空店，也不至于三天都是同几件。
+static func goods_pool(state: Dictionary) -> Array:
+	var cap := RunLevels.max_level(state)
+	var base: Array = ids(state).filter(func(i): return RunRules.shape_ok(state, i))
+	while true:
+		var pool: Array = base.filter(func(i): return RunLevels.level(str(i)) <= cap and (not RunLevels.solo_only(state) or RunLevels.solo(str(i))))
+		if pool.size() < RunLevels.MIN_POOL:
+			var extra: Array = RunData.items().keys().filter(func(i): return RunData.usable(str(i)) and not pool.has(i) \
+				and RunRules.shape_ok(state, str(i)) and RunLevels.level(str(i)) <= cap and (not RunLevels.solo_only(state) or RunLevels.solo(str(i))))
+			extra.sort()
+			while pool.size() < RunLevels.MIN_POOL and not extra.is_empty():
+				pool.append(extra.pop_at(RunRng.roll(state, "shop", extra.size())))
+		if pool.size() >= RunLevels.MIN_POOL or cap >= 2:
+			return pool if not pool.is_empty() else base
+		cap += 1
+	return base
+
+
 ## 第三天傍晚前帮得最多的那位定第五族；打平看最后一次。已经开了就换成摞，再开了换捎。
 static func fifth_fam(state: Dictionary) -> String:
 	var helps: Dictionary = state.get("helps", {})
@@ -80,8 +99,8 @@ static func owned_names(state: Dictionary) -> Array:
 
 
 ## 摊上 n 件货。手里有的名字权重乘 twin_weight；连续 twin_pity 个摊子没见到同名件，这次必有一件。
-static func roll_goods(state: Dictionary, n: int, only_fam: String = "") -> Array:
-	var pool := ids(state).filter(func(i): return RunRules.shape_ok(state, i))
+static func roll_goods(state: Dictionary, n: int, only_fam: String = "", tr: Dictionary = {}) -> Array:
+	var pool := goods_pool(state)
 	n = mini(n, pool.size())
 	if only_fam != "":
 		var narrowed: Array = pool.filter(func(i): return str(RunData.item(i).get("fam", "")) == only_fam)
@@ -93,14 +112,61 @@ static func roll_goods(state: Dictionary, n: int, only_fam: String = "") -> Arra
 		weights.append(int(RunEconomy.e("twin_weight")) if owned.has(id) else 1)
 	var out: Array = []
 	var twin_seen := false
+	# 店的特色：先从偏好的那一小撮里挑几件（只卖小件、大件、多卖某类），够不着就照常挑
+	var pref: Array = RunTraits.prefer(tr, pool, n)
+	var pref_left := int(pref[1])
 	for k in n:
-		var i := RunRng.weighted(state, "shop", weights)
+		var w: Array = weights.duplicate()
+		if pref_left > 0:
+			for j in pool.size():
+				if not pref[0].has(pool[j]):
+					w[j] = 0
+			if w.all(func(x): return int(x) == 0):
+				w = weights.duplicate()
+				pref_left = 0
+		if w.all(func(x): return int(x) == 0):
+			break
+		var i := RunRng.weighted(state, "shop", w)
 		var id: String = pool[i]
 		weights[i] = 0  # 一个摊上不重样
+		pref_left -= 1
 		if owned.has(id):
 			twin_seen = true
 		out.append({"id": id, "tier": roll_tier(state, "shop")})
-	return _pity(state, out, owned, twin_seen)
+	out = RunTraits.post(state, tr, out)
+	var owned_fit: Array = owned.filter(func(i): return RunTraits.size_ok(tr, str(i)))
+	return _teach_try(state, _pity(state, out, owned_fit, twin_seen), pool, tr)
+
+
+## 第一局清早教新东西的那天，商店里至少有一件能马上试的（14 第 9 条、主人 12-26）：
+## 教合成那天有一件和手里同名同级的；教「放进去」那天有一件能装下小物品的大件。
+static func _teach_try(state: Dictionary, goods: Array, pool: Array, tr: Dictionary = {}) -> Array:
+	if int(state.get("run_no", 1)) > 1 or goods.is_empty():
+		return goods
+	var day := int(state.get("day", 1))
+	if day == int(RunRules.FIRST_RUN_DAY["merge"]):
+		var mine: Array = (state["shelf"] + state["bag"]).filter(func(h): return int(h["tier"]) < 3 and RunTraits.size_ok(tr, str(h["id"])))
+		if not mine.is_empty() and not goods.any(func(g): return mine.any(func(h): return str(h["id"]) == str(g["id"]) and int(h["tier"]) == int(g["tier"]))):
+			var h: Dictionary = mine[0]
+			goods[-1] = {"id": str(h["id"]), "tier": int(h["tier"])}
+	elif day == int(RunRules.FIRST_RUN_DAY["nest"]):
+		if not goods.any(func(g): return can_hold(str(g["id"]))):
+			var hosts: Array = pool.filter(func(i): return can_hold(str(i)) and RunTraits.size_ok(tr, str(i)))
+			if hosts.is_empty():
+				hosts = RunData.items().keys().filter(func(i): return RunData.usable(str(i)) and can_hold(str(i)) and RunLevels.level(str(i)) <= 1 and RunTraits.size_ok(tr, str(i)))
+				hosts.sort()
+			if not hosts.is_empty():
+				goods[-1] = {"id": str(hosts[RunRng.roll(state, "shop", hosts.size())]), "tier": int(goods[-1]["tier"])}
+	return goods
+
+
+## 这件能不能装下一件一格的小物品（拿入门的滚蛋试）。
+static func can_hold(id: String) -> bool:
+	if int(RunData.item(id).get("cells", 1)) < 2:
+		return false
+	var host := {"uid": 1, "id": id, "tier": 0, "cell": 1, "mouth": null, "bottom": null, "lining": "", "inner": null, "quest": "", "dents": [], "nights": 0, "beside": {}, "flaw_off": false}
+	var inner := {"uid": 2, "id": "gundan", "tier": 0, "cell": 0, "mouth": null, "bottom": null, "lining": "", "inner": null, "quest": "", "dents": [], "nights": 0, "beside": {}, "flaw_off": false}
+	return bool(SysOps.nest(host, inner)["ok"])
 
 
 static func _pity(state: Dictionary, goods: Array, owned: Array, twin_seen: bool) -> Array:
@@ -126,7 +192,7 @@ static func _pity(state: Dictionary, goods: Array, owned: Array, twin_seen: bool
 
 ## 小板的战利品：从池里抽一件，档次比摊上高一点。
 static func roll_loot(state: Dictionary, fam: String) -> Dictionary:
-	var pool := ids(state).filter(func(i): return RunRules.shape_ok(state, i))
+	var pool := goods_pool(state)
 	# 小板战利品优先给架上已有的同名件，同档，好合（11 第 10 节）
 	var mine: Array = state["shelf"].filter(func(h): return int(h["tier"]) < 3 and pool.has(str(h["id"])))
 	if not mine.is_empty() and RunRng.chance(state, "loot", 60):

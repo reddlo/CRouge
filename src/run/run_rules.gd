@@ -43,8 +43,30 @@ static func unlocked(state: Dictionary, what: String) -> bool:
 	return teach_open(state, what)
 
 
-## 放开次序（11 第 4 节）：第一局一天只教一样；换口换底拆件第二局起；毛病、认熟、弯法、难度阶第三局起。
-const FIRST_RUN_DAY := {"merge": 2, "quest": 3, "plank": 4, "nest": 5, "lining": 6}
+## 放开次序（11 第 4 节，14 第三节改）：第一局合档第二天，肚子（套和托付）第三天，板材第四天，衬第五天；
+## 换口换底拆件第二局起；毛病、认熟、弯法、难度阶第三局起。
+const FIRST_RUN_DAY := {"merge": 2, "nest": 3, "quest": 3, "plank": 4, "lining": 5}
+
+
+## 还没放开的那样写「第几天开」（第一局）或「第几局开」，开了是空串。卡上、拖动报错、top.opens 都用它。
+static func lock_text(state: Dictionary, what: String) -> String:
+	if teach_open(state, what):
+		return ""
+	if FROM_RUN.has(what):
+		return "第%s局开" % RunEvents.count_words(int(FROM_RUN[what]))
+	return "第%s天开" % RunEvents.count_words(int(FIRST_RUN_DAY.get(what, 1)))
+
+
+## 第一局还没放开的东西：{what: "第几天开"}。第二局起空。
+static func opens(state: Dictionary) -> Dictionary:
+	var out := {}
+	if int(state.get("run_no", 1)) > 1:
+		return out
+	for k in FIRST_RUN_DAY:
+		var t := lock_text(state, k)
+		if t != "":
+			out[k] = t
+	return out
 const FROM_RUN := {"swap": 2, "scrap": 2, "flaw": 3, "acquaint": 3, "handle": 3, "rank": 3}
 
 

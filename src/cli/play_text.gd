@@ -8,8 +8,8 @@ extends SceneTree
 ##   look                        再看一眼现在的画面
 ##   help                        列命令
 ##   其余都是动作：go 1 / buy 2 / reroll / sell 7 / move 7 4 / bag 7 / merge 7 9 / nest 7 9 / take_out 9
-##                 choose 0 / pick 1 / leave / fight / next / retry
-## 存档默认在 user://heavyend/（项目设置里的自定义目录），--dir 可以换成任意目录，方便几个人各玩各的。
+##                 choose 0 / pick 1 / leave / fight / next
+## 存档默认在 RunSave.home()（正式包 user://heavyend/，编辑器引擎 user://dev/），--dir 可以换成任意目录，方便几个人各玩各的。
 
 const POS := {
 	"go": ["i"], "buy": ["i"], "choose": ["i"], "pick": ["i"], "sell": ["uid"], "bag": ["uid"], "take_out": ["uid"],
@@ -19,7 +19,7 @@ const POS := {
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
-	var dir := RunSave.DEFAULT_DIR
+	var dir := RunSave.home()
 	if args.size() >= 2 and args[0] == "--dir":
 		dir = str(args[1])
 		args = args.slice(2)

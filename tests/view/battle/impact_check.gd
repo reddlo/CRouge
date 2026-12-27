@@ -2,6 +2,7 @@ extends SceneTree
 ## 声音只接 event_hit 一次。impact_frame 的序号必须正好是触板、舀水或开始洒水的那一行。
 const View := preload("res://src/view/battle/battle_view.gd")
 const Samples := preload("res://tests/view/battle/fixtures.gd")
+const Linked := preload("res://tests/view/battle/integration.gd")
 var view := View.new()
 var hits: Array[int] = []
 var impacts: Array[int] = []
@@ -30,10 +31,29 @@ func _run() -> void:
 		_routes()
 		cases += 1
 		await process_frame
+	# 模拟台重出的样本里哪几种出现会随数值变。另放一场手写固定阵容（all_impacts.json），
+	# 日志由正式引擎现算，六种冲击缺一种就算没过。
+	var fixed: Dictionary = Linked.Rules.IO.load_json("res://tests/view/battle/all_impacts.json")
+	var opts: Dictionary = fixed.opts.duplicate()
+	opts.log = true
+	opts.catalog = Linked.table_for(fixed,cards)
+	var run := Linked.Rules.run(fixed.me,fixed.foe,opts)
+	assert(not run.has("error"),str(run.get("error","")))
+	opts.erase("catalog")
+	var before := kinds.duplicate()
+	kinds.clear()
+	assert(view.setup(fixed.me,fixed.foe,run.log,cards,opts))
+	view.set_process(false)
+	_through(run.log)
+	# 第四轮试玩规则（断只停装、不倒扣）以后，手写那场不再离水；离水由 14 场样本保证，合起来六种缺一不可
+	for k: String in before:
+		kinds[k] = int(kinds.get(k,0))+int(before[k])
+	var missing := View.IMPACTS.filter(func(k: String) -> bool: return not kinds.has(k))
+	assert(missing.is_empty(),"样本加手写那场缺 "+str(missing))
 	assert(cases == 14 and kinds.size() == View.IMPACTS.size(),str(kinds))
 	assert(routes > 0 and previews > 0)
 	print("TRACE_PASS ",routes," 次物品落块，",previews," 次预告")
-	print("IMPACT_PASS ",cases," 场，",count," 次，",kinds)
+	print("IMPACT_PASS ",cases," 场加手写一场，",count," 次，",kinds)
 	quit()
 
 func _impact(i: int, kind: String) -> void:
@@ -48,7 +68,7 @@ func _through(logbook: Array) -> void:
 			continue
 		var t := table.hits[int(e.i)]
 		var offset := 0.18 if e.k == "落" else 0.0
-		assert(is_equal_approx(t - table.starts[int(e.i)],offset))
+		assert(is_equal_approx(t - table.starts[int(e.i)],offset),"%s #%d 触点比起点晚 %.3f，应 %.2f" % [e.k,int(e.i),t - table.starts[int(e.i)],offset])
 		impacts.clear()
 		hits.clear()
 		view.seek_seconds(maxf(0,t - 0.001))

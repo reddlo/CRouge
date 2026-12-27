@@ -10,45 +10,56 @@ func hover(z: Dictionary) -> void:
 		chosen = int(z.id.trim_prefix("wild"))
 
 func paint() -> void:
-	slab(Rect2(24,105,937,97),PAPER,-7)
 	header()
-	words(Rect2(47,111,851,90),"小板  ·  赢了就拿走",48,INK,true)
-	button("leave",Rect2(1555,119,305,80),"不压了",{"do":"leave"})
+	side_panel()
+	var title: String = "路边战斗"
+	if body.options.size() == 1:
+		title = "路边战斗  ·  "+str(body.options[0].name)
+	words(Rect2(24,96,1240,70),title,42,INK,true)
 	if body.options.size() == 1:
 		single(body.options[0])
+		primary_button("fight","开始战斗",{"do":"fight"})
+		option("fight")
 	else:
 		for i: int in body.options.size():
 			contest(i,body.options[i])
+	second_button(0,"leave","离开",{"do":"leave"})
 	paint_shelf()
 
+## 16：左边是对方和它的架子；右边说明栏写赢了能得到什么，下面是按钮。
 func single(op: Dictionary) -> void:
-	slab(Rect2(35,218,1061,510),PAPER,-8)
 	if op.has("who"):
-		standing(op.who,967,327,136,mood(op))
-	words(Rect2(57,237,841,85),op.name,49,PLUM,true)
-	words(Rect2(57,335,1059,91),op.line,29,INK,false,0,2)
-	row(op.shelf,Rect2(68,454,1020,252))
-	slab(Rect2(1132,231,737,482),PAPER,-11)
-	words(Rect2(1180,245,624,78),"这一场  ·  %d 块" % op.money,38,INK,true,1)
-	loot(op.loot,Rect2(1170,336,647,214),"loot")
-	button("fight",Rect2(1173,571,661,105),"压一场",{"do":"fight"},true,"",51)
-	option("fight")
+		standing(op.who,1140,420,120,mood(op))
+	words(Rect2(24,168,1000,96),op.line,29,INK,false,0,2)
+	var weight: String = weight_of(op)
+	if weight != "":
+		words(Rect2(1000,104,260,50),"难度："+weight,30,PLUM if weight == "困难" else INK,true,2)
+	row(op.shelf,Rect2(40,270,1200,280))
+	# 赢了能得到什么：写在场景区下面，右边说明栏留给读条
+	words(Rect2(24,566,420,56),"赢了能得到：%d 金币" % int(op.money),32,INK,true)
+	loot(op.loot,Rect2(450,560,800,110),"loot")
 
+## 几个路边战斗并排（左边三分之二里一张卡一个），点下面那条就去打。
 func contest(i: int, op: Dictionary) -> void:
-	var x: float = 45+i*624
+	var x: float = 20+i*420
 	var id: String = "wild%d" % i
-	var live: bool = chosen == i and primary(id)
-	var fg: Color = INK if live else PAPER
-	var rect := Rect2(x,216,567,507)
-	slab(rect,PAPER,-3)
-	words(Rect2(x+15,219,535,60),op.name,38,PLUM,true,1)
-	words(Rect2(x+16,284,533,49),op.line,27,INK,false,1)
-	row(op.shelf,Rect2(x+22,344,523,139),"villain%d_" % i)
-	loot(op.loot,Rect2(x+23,497,512,105),"loot%d_" % i)
-	slab(Rect2(x+10,616,547,95),LIVE if live else INK,-7)
-	words(Rect2(x+15,611,535,98),"%d   压一场  ·  %d 块" % [i+1,op.money],34,fg,true,1)
+	var live: bool = chosen == i
+	var rect := Rect2(x,176,400,590)
+	draw_rect(rect,PAPER.lerp(GREEN,0.18) if live else PAPER)
+	draw_rect(rect,INK,false,6 if live else 2)
+	words(Rect2(x+12,180,376,56),op.name,34,INK,true,1)
+	var weight: String = weight_of(op)
+	if weight != "":
+		words(Rect2(x+12,148,376,32),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
+	words(Rect2(x+12,236,376,80),op.line,24,INK,false,0,2)
+	row(op.shelf,Rect2(x+10,320,380,200),"villain%d_" % i)
+	words(Rect2(x+12,524,376,40),"赢了能得到：%d 金币" % int(op.money),26,INK,true)
+	loot(op.loot,Rect2(x+12,566,376,90),"loot%d_" % i)
+	var go := Rect2(x+12,670,376,84)
+	slab(go,INK,-3)
+	words(go,"%d   开始这一场" % (i+1),30,PAPER,true,1)
 	option(id)
-	target(id,Rect2(x+10,616,547,95),{"do":"pick","i":int(op.i)})
+	target(id,go,{"do":"pick","i":int(op.i)})
 
 func loot(cards: Array, rect: Rect2, prefix: String) -> void:
 	var pitch: float = rect.size.x/maxi(1,cards.size())
@@ -62,6 +73,6 @@ func loot(cards: Array, rect: Rect2, prefix: String) -> void:
 		else:
 			art.size.y -= 53
 			words(Rect2(r.position.x,r.end.y-51,pitch,47),c.name,31,INK,true,1)
-		slab(art,GREEN,2)
+		draw_rect(art,INK,false,2)
 		item(c,art.grow(-6))
 		target(prefix+str(i),r,{},"",c)

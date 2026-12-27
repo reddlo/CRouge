@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsjexxrxaxuqm"
-path="res://.godot/imported/shuikou-late.png-440b7f6633f69f92c86217f99013fe0c.ctex"
+path.bptc="res://.godot/imported/shuikou-late.png-440b7f6633f69f92c86217f99013fe0c.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/art/scenes/shuikou-late.png"
-dest_files=["res://.godot/imported/shuikou-late.png-440b7f6633f69f92c86217f99013fe0c.ctex"]
+dest_files=["res://.godot/imported/shuikou-late.png-440b7f6633f69f92c86217f99013fe0c.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

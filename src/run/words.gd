@@ -1,6 +1,10 @@
 class_name RunWords
 ## 剧情线写的字：摊主开口（stalls.json、barks.json）、结局换句（ending_lines.json）、第一屏和顶栏（opening.json）。
 
+## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
+const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
+	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+
 static var _cache: Dictionary = {}
 
 
@@ -26,12 +30,17 @@ static func stall_map(s: Dictionary, who: String) -> String:
 ## 走进摊子第一句：barks 的 stall 里带条件、条件满足的先挑；挑不到用 stalls 的 open，没读过的先。
 static func stall_open(s: Dictionary, who: String) -> String:
 	for b in _json("barks").get("people", {}).get(who, {}).get("stall", []):
-		if b.get("when") is Dictionary and not _read(s, str(b["text"])):
+		if b.get("when") is Dictionary:
 			var seen := _when(s, b["when"])
 			if seen != "":
-				var t := str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s))
-				return _mark(s, fill_text(t))
-	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", [])
+				var t := fill_text(str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷"))
+				# 记下的是填好的整句，查也按整句查（按原模板查永远查不到，同一句会一直说）
+				if not _read(s, t):
+					return _mark(s, t)
+	# 带 trait 的句子说的是特色（「有一件跟你已有的一样」）：特色那天没生效就跳过，免得说没有的事
+	var quiet := RunTraits.of(s, who, "*").is_empty()
+	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", []).filter(
+		func(o): return not (quiet and bool(o.get("trait", false))))
 	for o in arr:
 		if not _read(s, str(o["text"])):
 			return _mark(s, str(o["text"]))
@@ -63,9 +72,10 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		var hist: Array = s["history"]
 		if hist.is_empty() or (int(hist[-1]["winner"]) == 0) != (str(w["last_night"]) == "win"):
 			return ""
-	if w.has("sky"):
-		if (str(w["sky"]) == "early") != (int(s["step"]) == 1) and (str(w["sky"]) == "late") != (int(s["step"]) == 3):
-			return ""
+	if w.has("open") and not RunRules.unlocked(s, str(w["open"])):
+		return ""  # 没开的东西居民不提（14 第三节）
+	if w.has("sky") and not sky_ok(s, str(w["sky"])):
+		return ""
 	if w.has("day"):
 		var d: Array = w["day"]
 		if int(s["day"]) < int(d[0]) or int(s["day"]) > int(d[-1]):
@@ -74,6 +84,127 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 		if not s["flags"].has(f):
 			return ""
 	return seen
+
+
+## 天色：early 只认第一步，late 只认第三步（审查二 剧情 10）。
+static func sky_ok(s: Dictionary, sky: String) -> bool:
+	match sky:
+		"early":
+			return int(s["step"]) == 1
+		"late":
+			return int(s["step"]) == 3
+	return true
+
+
+## 契约七第四节的占位符取值。返回 null 是缺数据：这一句整句不出，不拿「那件」顶。
+static func fill_value(s: Dictionary, key: String) -> Variant:
+	var hist: Dictionary = s.get("hist", {})
+	var day := int(s.get("day", 1))
+	if key.begins_with("vote:"):
+		var total := 39 if s.get("flags", {}).has("一堆.少一粒") else int(s.get("grains", 40))
+		var a := key.trim_prefix("vote:")
+		var yes := total if a == "all" else int(a)
+		return "%s比%s" % [RunEvents.count_words(yes), RunEvents.count_words(maxi(0, total - yes))]
+	if key.begins_with("old."):
+		var ov: Variant = _old_value(s, key.trim_prefix("old."))
+		if ov != null and key in ["old.quest_to", "old.lost_to"]:
+			return who_show(str(ov))  # 给玩家看用显示名；要原名（数据里的 who）的地方直接调 _old_value
+		return ov
+	match key:
+		"dianzi_n":
+			return RunEvents.count_words(RunEvents.dianzi_count(s))  # 算法只留骨架那一份（歇过以后从一数起）
+		"fengkou_n":
+			return RunEvents.count_words(int(hist.get("fengkou_n", 2007)) + day - 1)
+		"dianzi_gap":
+			# 封口门口的晚数比垫子的数多几（day1_again「去数两个数差几」），按真差填
+			var gap := int(hist.get("fengkou_n", 2007)) + day - 1 - RunEvents.dianzi_count(s)
+			return RunEvents.count_words(absi(gap))
+		"knots":
+			return RunEvents.count_words(int(hist["daodao_knots"])) if int(hist.get("daodao_knots", 0)) > 0 else null
+		"flaw_nick":
+			var nick := _flaw_nick(s)
+			return nick if nick != "" else null
+		"foe":
+			var tn: Dictionary = s.get("tonight", {})
+			return RunWords.who_show(str(tn["name"])) if str(tn.get("name", "")) != "" else null
+		"next_foe":
+			var nf := RunFoes.next_foe(s)
+			return RunWords.who_show(str(nf["name"])) if str(nf.get("name", "")) != "" else null
+		"next_trick":
+			var nt := RunFoes.next_foe(s)
+			return str(nt["trick"]) if str(nt.get("trick", "")) != "" else null
+		"report", "report_item":
+			var rp: Variant = s.get("report", hist.get("report", {}))
+			var v := str(rp.get("text" if key == "report" else "item", "")) if rp is Dictionary else ""
+			return v if v != "" else null
+		"handle_nights":
+			var hn := int(hist.get("handle_nights", 0))
+			return qty(hn) if hn > 0 else null
+	return null
+
+
+## 数量念法：2 念「两」（两块、两场），其余同 count_words。
+static func qty(n: int) -> String:
+	return "两" if n == 2 else RunEvents.count_words(n)
+
+
+## 昨晚那场垫子报的那句：赢的一边最后两声之间、收场时差几块；那一下晚了的是我这边最久没响的那件。
+## 打平或没有记录返回空（这句整句不出）。
+static func battle_report(sum: Dictionary) -> Dictionary:
+	var w := int(sum.get("winner", -1))
+	if w != 0 and w != 1:
+		return {}
+	var y := 0
+	for c in sum.get("calls", []):
+		if int(c["side"]) == w:
+			y = maxi(y, int(c["n"]))
+	var between := "一声也没喊满"
+	if y == 1:
+		between = "开场到第一声之间"
+	elif y > 1:
+		between = "第%s声到第%s声之间" % [RunEvents.count_words(y - 1), RunEvents.count_words(y)]
+	var p: Array = sum.get("pressure", [0, 0])
+	var diff := absi(int(p[0]) - int(p[1])) if p.size() >= 2 else 0
+	var text := between + ("，差%s块" % qty(diff) if diff > 0 else "，一块不差")
+	var late := ""
+	var idle := -1
+	for r in sum.get("shares", []):
+		if int(r.get("idle", 0)) > idle:
+			idle = int(r.get("idle", 0))
+			late = str(r.get("name", ""))
+	return {"text": text, "item": late}
+
+
+## 存档那一局（最近一局的往局记录）的 run、ate、lost_night、lost_to、quest_to、quest_dent。
+static func _old_value(s: Dictionary, k: String) -> Variant:
+	var past: Array = s.get("past", [])
+	if past.is_empty():
+		return null
+	var p: Dictionary = past[-1]
+	match k:
+		"run":
+			return RunEvents.count_words(int(p.get("run", 0))) if int(p.get("run", 0)) > 0 else null
+		"ate":
+			var nm := str(RunData.item(str(p.get("swallowed", {}).get("id", ""))).get("name", ""))
+			return nm if nm != "" else null
+		"lost_night":
+			return RunEvents.count_words(int(p["lost_night"])) if int(p.get("lost_night", 0)) > 0 else null
+	var v := str(p.get(k, ""))
+	return v if v != "" else null
+
+
+## 把一句里契约七的占位符都换掉。有一处缺数据就返回 null（整句不出）；bind 变量和别的 {…} 原样留着。
+static func fill_line(s: Dictionary, text: String) -> Variant:
+	var t := text
+	for m in RegEx.create_from_string("\\{([a-z_]+(?:[.:][a-z_0-9]+)?)\\}").search_all(text):
+		var key := m.get_string(1)
+		if not FILL.has(key) and not (key.begins_with("vote:") and FILL.has("vote:")):
+			continue
+		var v: Variant = fill_value(s, key)
+		if v == null:
+			return null
+		t = t.replace(m.get_string(0), str(v))
+	return t
 
 
 ## 结局里换掉的那一句：结局二看吞下的那件，其余看架上最沉的那件。
@@ -114,7 +245,39 @@ static func money_note(s: Dictionary) -> String:
 	var r := RunData.rules()
 	var m := mini(int(s["money"]), int(r.get("money_max", 20)))
 	var w := m * int(r.get("money_w", 4))
-	return str(opening().get("money_note", "没花的 {money} 块，开场压 {weight}")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+	return str(opening().get("money_note", "剩余 {money} 金币：开局增加 {weight} 重量")).replace("{money}", str(int(s["money"]))).replace("{weight}", str(w))
+
+
+## 居民给玩家看的名字（data/story/roles.json，统筹 12-27）：键是数据里的 who；有 role 写「role show」，没有只写 show。
+## 不在表里的（「小的」这类）原样。
+static func who_show(who: String) -> String:
+	var p: Dictionary = _json("roles").get("people", {}).get(who, {})
+	if p.is_empty():
+		return who
+	var show := str(p.get("show", who))
+	return "%s %s" % [p["role"], show] if str(p.get("role", "")) != "" else show
+
+
+## 「某某的商店」：显示名本来就以「的」结尾的（放账的）不再多一个的。
+static func shop_name(who: String) -> String:
+	var show := who_show(who)
+	return show + ("商店" if show.ends_with("的") else "的商店")
+
+
+## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
+const FAM_NAMES := {"滚": "滚球", "摞": "堆叠", "粘": "泥巴", "顶": "气泡", "溢": "快进", "憋": "蓄力", "套": "套娃",
+	"捎": "跑腿", "攒": "存钱", "晃": "摇摆", "捞": "打捞"}
+
+
+static func fam_name(fam: String) -> String:
+	return str(FAM_NAMES.get(fam, fam))
+
+
+## 钱超过能压板的封顶时写明：「44 块只算 20 块」；没超是空串（14 第四节）。
+static func money_cap_note(s: Dictionary) -> String:
+	var cap := int(RunData.rules().get("money_max", 20))
+	var m := int(s.get("money", 0))
+	return "%d 金币只算 %d 金币" % [m, cap] if m > cap else ""
 
 
 ## 功能系统数据里的说明带 {n} {pct} 这类空：能算的算出来，算不出的写「一些」（11 第 1 节）。
@@ -156,5 +319,5 @@ static func _flaw_nick(s: Dictionary) -> String:
 		if n > 0 and not bool(h.get("flaw_off", false)):
 			for f in table:
 				if int(f["n"]) == n:
-					return str(f.get("nick", f.get("name", "毛病")))
-	return "毛病"
+					return str(f.get("nick", f.get("name", "")))
+	return ""

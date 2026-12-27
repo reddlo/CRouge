@@ -1,5 +1,6 @@
 extends "res://src/view/screens/screen.gd"
 const Shelf := preload("res://src/view/screens/shelf.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 
 const Live := preload("res://src/view/screens/live_cards.gd")
 const Peek := preload("res://src/view/screens/peek.gd")
@@ -9,22 +10,29 @@ var preview_action: Callable
 var rack := Shelf.new()
 var world := preload("res://src/view/screens/scenery.gd").new()
 var pair: Array[Dictionary] = []
+## 主人 12-27：拖到另一件上不弹整屏。要问的时候（放进去、会丢东西的合成）场景和架子照常，只把右侧换成「现在／之后」和按钮。
+var pending: String = ""   # "merge" / "nest" / ""
 var marks: Array = []
-var info: Dictionary = {}
+var last_read: Dictionary = {}
 var drift: Vector2
 var speed: Vector2
 var tilt: float
 
 func reset_page() -> void:
 	changes.reset(view,preview_action)
-	rack.setup(view,changes)
+	rack.setup(view)
 	if view.phase in ["event","map","rack","wild","pick","plank","shop"]:
 		world.setup(view,motion)
 		if world.progress < 1:
 			set_process(true)
-	info = {}
+	last_read = {}
+	if peek != null:
+		peek.hide()
+		peek.source = ""
+		peek.foot_id = ""
 	speed = Vector2.ZERO
 	tilt = 0.0
+	pending = ""
 	pair.clear()
 	marks.clear()
 
@@ -42,10 +50,6 @@ func carry_target() -> Vector2:
 	return pos.clamp(Vector2(95,139),Vector2(1825,1053))
 
 func point_at(pos: Vector2) -> void:
-	# 从挂件移进卡片读点线词。拖动已经开始时，命中仍完全交给架子。
-	if pressed.is_empty() and held.is_empty() and common.reading(pos):
-		pointer = pos
-		return
 	super.point_at(pos)
 	if motion == 2 and not held.is_empty():
 		set_process(true)
@@ -74,75 +78,49 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func money_hint(r: Rect2) -> void:
-	var line: String = str(top.get("money_hint",body.get("money_hint","")))
-	if line.is_empty():
-		var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
-		line = "没花的 %d 块，开场压" % top.money
-		line += (" %d" % int(pressure)) if pressure != null else "在近段"
-	slab(r,INK,-3)
-	words(r.grow(-4),line,26,PAPER,false,1)
+	if guiding():
+		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行
+	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
+	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
+	var line: String = "剩余 %d 金币：开局增加 %s 重量" % [int(top.money),str(int(pressure)) if pressure != null else "一些"]
+	# 16：不能点的字不画成牌子，直接写字。
+	words(r.grow(-2),line,24,PLUM,false,0)
 
 func full_panel() -> bool:
-	return overlay in ["shelf","swap","unflaw","scrap","service","nest","merge","replace"]
-
-func header(desk: bool = true) -> void:
-	slab(Rect2(-margin.x-3,-20,margin.x+1031,117),INK,-8)
-	words(Rect2(36,5,190,75),"第 %d 天" % top.day,40,PAPER,true)
-	var step: String = "傍晚前" if view.phase == "rack" else "第 %d / %d 步" % [top.step,top.steps]
-	words(Rect2(230,10,185,65),step,29,PAPER)
-	words(Rect2(430,7,158,67),"%d 块" % top.money,36,PAPER,true)
-	var lost: int = int(top.high)
-	var limit: int = int(top.high_max)
-	words(Rect2(597,10,221,65),"输了 %d/%d 晚" % [lost,limit],28,PAPER,false,1)
-	for i: int in limit:
-		life(Vector2(828+60*i,19),i < lost)
-	var tonight: Dictionary = top.get("tonight",{})
-	var who: String = str(tonight.get("name",""))
-	var r := Rect2(1063,9,673 if quests.is_empty() else 452,76)
-	if desk and (view.phase != "map" or not held.is_empty()):
-		var start: float = 1409 if quests.is_empty() else 1248
-		if who.length() > 7:
-			start = minf(start,1195)
-		world.desk(self,Rect2(1039,0,start-1054,92))
-		r = Rect2(start,9,r.end.x-start,76)
-	quest_tab(Rect2(1535,12,203,69))
-	slab(r,PAPER,-3)
-	words(r.grow(-2),"今晚  "+(who if who != "" else "还看不清"),29,INK,true,1,2)
-	target("tonight",r)
-	button("pause",Rect2(1763,12,131,69),"暂停",{"do":"pause"},false,"",27)
-
-func life(at: Vector2, lost: bool) -> void:
-	if lost:
-		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
-		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
-		shape([-3,44,51,41,49,51,-3,53],PAPER,at)
-		shape([5,3,12,1,45,41,37,44],INK,at)
-	else:
-		shape([1,5,48,3,43,44,36,50,13,51,6,43],PAPER,at)
-		shape([7,13,41,12,37,39,32,43,15,43,12,40],INK,at)
-		shape([10,23,41,19,37,39,33,43,14,43,12,39],WATER,at)
-		shape([-2,1,51,-1,51,9,-1,10],PAPER,at)
-		shape([15,26,33,22,21,28],PAPER,at)
+	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace","tonight"]
 
 func paint_shelf() -> void:
 	rack.paint(self,can("sell"))
+	if pending != "" and pair.size() == 2 and held.is_empty():
+		pending_buttons()
 
+## 整理架子（事件里点「看架子」、路口拿起一件时）：跟商店、战前一样分区——左边场景区写怎么整理，
+## 右边说明栏是统一的物品卡，下面是我的区；按钮由各页自己放在右下（拿着物品时换成出售、放回去）。
 func organize() -> void:
 	header()
-	words(Rect2(59,112,830,110),"整理架子",57,INK,true)
-	money_hint(Rect2(1206,128,650,75))
-	var card: Dictionary = held.get("card",zone(focus_id).get("card",{}))
-	if card.is_empty() and not rack.owners.is_empty():
-		card = rack.owners[0]
-	if not card.is_empty():
-		detail(card,Rect2(41,316,1398,370))
-		var tip: String = "亮起来的地方\n能挂这件" if not held.is_empty() else "拿起一件\n再点挂的位置"
-		words(Rect2(1485,310,357,218),tip,34,PLUM,false,1,2)
-	else:
-		words(Rect2(215,266,1490,117),"架子还是空的。",43,PLUM,false,1)
+	side_panel()
+	mine_edge()
+	words(Rect2(24,96,1232,80),"整理架子",52,INK,true)
+	var tip: String = "点一件拿起来，再点要挂的位置；拖过去也行。\n停在一件上，右边看它的说明。"
+	if not held.is_empty():
+		tip = "亮起来的地方能挂这件。点它或者拖过去；点右边「放回去」就不动。"
+	elif rack.owners.is_empty():
+		tip = "架子还是空的。"
+	words(Rect2(24,190,1232,150),tip,32,PLUM,false,0,3)
+	money_hint(L.MONEY)
 	paint_shelf()
 
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and peek != null:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			if peek.turn(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1):
+				accept_event()
+				return
+	super._gui_input(event)
+
 func key(code: Key) -> bool:
+	if code in [KEY_I,KEY_BRACKETLEFT,KEY_BRACKETRIGHT] and peek != null:
+		return peek.turn(-1 if code == KEY_BRACKETLEFT else 1)
 	if code == KEY_TAB:
 		if overlay == "tonight":
 			back()
@@ -169,12 +147,13 @@ func activate(z: Dictionary) -> void:
 				elif marks.size() < 3:
 					marks.append(dent)
 				else:
-					show_error("只能留三道痕")
+					show_error("只能留三道强化")
 			elif z.action.has("cell") or z.action.has("bag"):
 				show_error("先拿起一件")
-			elif not z.card.is_empty():
-				info = z.card
-				open_panel("info")
+			elif not z.card.is_empty() and z.action.is_empty():
+				last_read = z.card
+				if peek != null:
+					peek.turn(1)
 			else:
 				super.activate(z)
 
@@ -198,61 +177,147 @@ func drop(z: Dictionary) -> void:
 		elif can("bag"):
 			send({"do":"bag","uid":uid})
 		else:
-			show_error("现在不能收进背囊")
+			put_back("现在不能收进背包")
 	elif action.has("cell"):
-		var why: String = rack.why_at(card,action.cell)
-		if why != "":
-			show_error(why)
-		elif can("move"):
-			send({"do":"move","uid":uid,"cell":int(action.cell)})
+		var spot: Dictionary = rack.place(card,int(action.cell))
+		if not can("move"):
+			put_back("现在不能挪架子")
+		elif spot.why != "":
+			put_back(spot.why)
 		else:
-			show_error("现在不能挪架子")
+			send(spot.action)
 	elif id.begins_with("own"):
 		compare(card,z.card)
 	else:
-		show_error("放到亮着的位置")
+		put_back("放到亮着的位置")
+
+## 14 第 21 条：放不成就自动放回原处，再说为什么，手上不留东西。
+func put_back(why: String) -> void:
+	held = {}
+	pressed = {}
+	dragged = false
+	show_error(why)
 
 func compare(card: Dictionary, other: Dictionary) -> void:
+	# 14 第 1 条：还没开的（top.opens）拖过去当场说第几天开，不装也不挪。
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
+			and int(card.get("tier",0)) == int(other.get("tier",0)):
+		put_back("合成升级"+str(opens.merge))
+		return
+	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
+		put_back("里面"+str(opens.nest))
+		return
 	var merge: bool = can("merge") and rack.twin(card,other)
-	if not merge and (not can("nest") or other.get("belly",{}).get("kind","空") != "空"):
+	if not merge and (not can("nest") or other.get("belly") != null):
 		if can("move") and int(other.cell) > 0:
-			send({"do":"move","uid":int(card.uid),"cell":int(other.cell)})
+			var spot: Dictionary = rack.place(card,int(other.cell))
+			if spot.why != "":
+				put_back(spot.why)
+			else:
+				send(spot.action)
 		else:
-			show_error("肚里占着" if can("nest") else "这里挂了"+str(other.name))
+			put_back("里面占着" if can("nest") else "这里挂了"+str(other.name))
 		return
 	pair = [card,other]
 	marks = rack.merge_action(card,other).dents
-	open_panel("merge" if merge else "nest")
+	pending = "merge" if merge else "nest"
+	# 一样的两件直接合：右侧悬停时的「现在／之后」已经看过了；只有会丢配件、强化、里面的物品（lose）才问
+	if merge:
+		var answer: Dictionary = changes.request(pair_action()) if changes.query.is_valid() else {}
+		if not answer.is_empty() and answer.get("ok",true) and not answer.get("lose",false):
+			send(pair_action())
+			return
+	held = {}
+	pressed = {}
+	dragged = false
+	queue_redraw()
+
+func send(action: Dictionary) -> void:
+	pending = ""
+	super.send(action)
+
+func back() -> void:
+	if pending != "" and held.is_empty():
+		pending = ""
+		pair.clear()
+		queue_redraw()
+		return
+	super.back()
+
+## 右侧在问的时候：按钮换成「放进去／合成升级」「互换位置」「取消」，提示写在场景区最下一行。
+func pending_buttons() -> void:
+	var top_y: float = L.SECOND[2].position.y-8
+	clear_area(Rect2(L.SIDE.position.x+2,top_y,L.SIDE.size.x+margin.x,L.MINE_Y-top_y),PAPER.lerp(INK,0.06))
+	var action: Dictionary = pair_action()
+	var answer: Dictionary = changes.request(action) if changes.query.is_valid() else {}
+	var why: String = "" if answer.get("ok",true) else str(answer.get("error",""))
+	if not answer.is_empty():
+		changes.select(answer,Live.recipient(answer,pair[0],pair[1]) if pending == "merge" else pair[1],action)
+	var label: String = "合成升级" if pending == "merge" else "放进去"
+	if why == "":
+		primary_button(pending,label,action)
+	else:
+		# 17：做不成时按钮只写「合成升级」，原因写在右侧卡的最下面（按钮上方），不往按钮里塞长句
+		slab(L.PRIMARY,PLUM,-3)
+		words(L.PRIMARY.grow(-7),label,40,PAPER,true,1)
+		target(pending,L.PRIMARY,action,why)
+	var row: Array = []
+	if can("move") and int(pair[1].cell) > 0:
+		row.append(["exchange","互换位置"])
+	if changes.shown.size() > 1:   # 不止一件跟着变：一件一件翻着看
+		row.append(["change_next","下一件 %d/%d" % [changes.page+1,changes.shown.size()]])
+	row.append(["back","取消"])
+	for i: int in row.size():
+		row_button(i,row.size(),row[i][0],row[i][1],{})
+	var note: String = "%s放进%s" % [pair[0].name,pair[1].name]
+	if pending == "merge":
+		note = "%s和%s合成升级" % [pair[0].name,pair[1].name]
+		if answer.get("lose",false):
+			# 审查四 14：照骨架算的那句写（「合成以后会丢掉：……」），不再一律说会丢配件、强化或里面的物品
+			var lose: String = str(answer.get("lose_text",""))
+			note += "。"+lose if lose != "" else "：会丢掉一些东西"
+	if not answer.get("drops",[]).is_empty():
+		note += "，换下"+"、".join(answer.drops)
+	# 17：路口的去处卡一直伸到我的区上沿，这一行会盖住卡上的「需要」；路口上只在合成会丢东西时写
+	if view.phase == "map" and not answer.get("lose",false):
+		return
+	clear_area(L.MONEY.grow(2),PAPER)
+	words(L.MONEY.grow_individual(-12,0,-12,0),note,26,INK,false,0)
 
 func paint_overlay() -> void:
 	match overlay:
 		"tonight":
 			preview(body.get("foe",top.get("tonight",{})))
-		"merge","nest":
-			compare_panel()
-		"info":
-			detail(info,Rect2(238,198,1440,565))
-			button("back",Rect2(801,797,318,96),"放回",{},true)
 		_:
 			super.paint_overlay()
 
+## 17：「看今晚的对手」不再整屏弹窗，照战前页的分区画：左边场景区是对手、它的招和整排架子，
+## 右边说明栏停在对方物品上看卡，主按钮回到本页；下面照旧是我的区。
 func preview(foe: Dictionary) -> void:
-	slab(Rect2(168,193,1590,677),PAPER,-9)
+	header()
+	side_panel()
 	var name_text: String = str(foe.get("name",""))
 	if name_text != "":
-		standing(str(foe.get("who",name_text)),1517,372,165,mood(foe))
-	words(Rect2(240,225,1121,96),"今晚  "+name_text,56,INK,true)
-	var trick: String = foe.get("trick","")
-	var desc: String = str(foe.get("origin",foe.get("kind","")))+"  "+str(foe.get("hint",""))
-	words(Rect2(240,321,1137,98),trick if trick != "" else desc,32,PLUM,false,0,3)
+		standing(str(foe.get("who",name_text)),149,293,180,mood(foe))
+	name_with_role(Rect2(272,96,990,70),name_text if name_text != "" else "今晚的对手还没露面",42,INK)
+	var trick: String = str(foe.get("trick",""))
+	var hint: String = str(foe.get("hint",""))
+	if hint.length() == 1:
+		hint = "常用%s类的物品。" % Copy.family_name(hint)
+	var desc: String = ("它的招："+trick) if trick != "" else (str(foe.get("line","")) if str(foe.get("line","")) != "" else hint)
+	words(Rect2(276,166,986,124),desc,32 if trick != "" else 28,INK if trick != "" else PLUM,trick != "",0,3)
 	var cards: Variant = foe.get("shelf",[])
 	if cards is Dictionary:
 		cards = cards.get("items",[])
 	if cards.is_empty():
-		words(Rect2(265,435,1360,185),"架子还看不清",42,PLUM,true,1)
+		words(Rect2(16,380,1248,120),"它的架子还看不清。",40,PLUM,true,1)
 	else:
-		row(Live.row(cards,foe.get("live",[]),foe.get("arms",[1,2,3])),Rect2(322,423,1276,242))
-	button("back",Rect2(774,718,371,92),"回去",{},true)
+		row(Live.row(cards,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(16,330,1248,300))
+	var r: Rect2 = L.READ
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"把鼠标放到对方的物品上看说明",28,INK,true)
+	primary_button("back","回到"+{"map":"路口","shop":"商店","wild":"这里"}.get(str(view.phase),"这一页"),{})
+	paint_shelf()
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	beam(Rect2(area.position,Vector2(area.size.x,22)))
@@ -294,146 +359,132 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() or card.is_empty() or id == held.id:
 		return {}
 	if held.id.begins_with("good"):
+		if dest.has("cell") and rack.why_at(card,dest.cell) != "":
+			return {}
 		return held.action if dest.has("cell") or dest.has("bag") or id == "buy" else {}
 	if id in ["sell","take_out"]:
 		return {"do":id,"uid":int(card.uid)}
-	if dest.has("cell") and can("move") and rack.why_at(card,dest.cell) == "":
-		return {"do":"move","uid":int(card.uid),"cell":int(dest.cell)}
+	if dest.has("cell") and can("move"):
+		return rack.place(card,int(dest.cell)).action
 	if dest.has("bag") and int(card.cell) != 0 and can("bag"):
 		return {"do":"bag","uid":int(card.uid)}
 	if not id.begins_with("own"):
 		return {}
 	var other: Dictionary = z.card
+	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
+	if (not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1))) \
+			or (not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) and int(card.get("tier",0)) == int(other.get("tier",0))):
+		return {}   # 没开的不预览挪动；放下时说第几天开
 	if can("merge") and rack.twin(card,other):
 		return rack.merge_action(card,other)
-	if can("nest") and other.get("belly",{}).get("kind","空") == "空":
+	if can("nest") and other.get("belly") == null:
 		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
 	if can("move") and int(other.cell) > 0:
-		return {"do":"move","uid":int(card.uid),"cell":int(other.cell)}
+		return rack.place(card,int(other.cell)).action
+	return {}
+
+## 读条只占各页划出的空地。货价、按钮、两方架子的热区从不被它代替。
+func reading_area() -> Rect2:
+	if overlay == "tonight":
+		return side_read_rect()
+	if overlay == "shelf" or (view.phase == "map" and not held.is_empty()):
+		return side_read_rect()
+	if overlay != "":
+		return Rect2()
+	match view.phase:
+		"shop","map":
+			return side_read_rect()
+		"rack":
+			if int(top.day) == 8:
+				return Rect2(17,112,675,410)   # 第八晚左栏下面是要比多重、当面交、委托（审查四 5），读条停在它们上面
+			return side_read_rect()
+		"wild":
+			return side_read_rect()
+		"plank","pick":
+			if view.phase == "pick" and body.get("kind","") == "dent":
+				return Rect2(52,635,1800,104)
+			return Rect2(47,600,1824,88 if guiding() else (116 if not held.is_empty() else 174))   # 上面三选一的说明会长到四行
+		"seen":
+			return Rect2(455,671,1407,236)
+	return Rect2()
+
+func default_reading() -> Dictionary:
+	if overlay == "shelf" and not rack.owners.is_empty():
+		return rack.owners[0]
 	return {}
 
 func hover_changes(z: Dictionary) -> void:
 	if peek != null:
 		peek.hide()
-	if overlay not in ["","shelf"] or not changes.query.is_valid() or z.is_empty() or common.slot >= 0:
+	var area: Rect2 = reading_area()
+	if not area.has_area():
+		last_read = {}
 		return
-	var card: Dictionary = held.get("card",z.card)
-	var action: Dictionary = hover_action(z,card)
-	if action.is_empty():
-		return
-	if action["do"] == "buy":
-		card = body.goods[int(action.i)].card
-	elif action["do"] == "nest":
-		card = z.card
-	show_changes(action,card,false)
+	if pending != "" and pair.size() == 2 and held.is_empty() and changes.query.is_valid():
+		var host: Dictionary = pair[1] if pending == "nest" else pair[0]
+		show_changes(pair_action(),host if pending == "nest" else pair[0],false)
+		if peek != null and peek.visible:
+			return
+	var card: Dictionary = held.get("card",z.get("card",{}))
+	var action: Dictionary = hover_action(z,card) if changes.query.is_valid() and not z.is_empty() else {}
+	if not action.is_empty():
+		if action["do"] == "buy":
+			card = body.goods[int(action.i)].card
+		elif action["do"] == "nest":
+			card = z.card
+		show_changes(action,card,false)
+		if peek != null and peek.visible:
+			last_read = {}
+			return
+	if not card.is_empty():
+		last_read = card
+	elif z.is_empty() and area.has_point(pointer) and not keyboard:
+		card = last_read
+	else:
+		last_read = {}
+	if card.is_empty():
+		card = default_reading()
+	if not card.is_empty():
+		ensure_panel()
+		peek.present(margin,large,area,[card])
+
+func ensure_panel() -> void:
+	if peek == null:
+		peek = Peek.new()
+		add_child(peek)
 
 func show_changes(action: Dictionary, card: Dictionary, small: bool) -> void:
 	var result: Dictionary = changes.request(action)
 	if result.is_empty():
 		return
+	if action["do"] == "merge":
+		card = Live.recipient(result,card,zone(focus_id).card)
 	changes.select(result,card,action)
 	var pair_view: Array[Dictionary] = changes.cards_for(card,rack.owners,rack.shelf.get("planks",[]))
-	var text: Array[String] = changes.captions(action,card,top.money,result.get("money",top.money))
+	var dest: Dictionary = zone(focus_id).get("action",{})
+	var target_cell: int = 0 if dest.has("bag") else int(dest.get("cell",-1))
+	var text: Array[String] = changes.captions(action,card,top.money,result.get("money",top.money),target_cell)
 	var hint: String = changes.resolve(action,card,pair_view)
-	if peek == null:
-		peek = Peek.new()
-		add_child(peek)
-	peek.present(margin,large,small,pair_view,text,changes.error,hint)
+	ensure_panel()
+	var area: Rect2 = Rect2(117,703,1685,167) if small else reading_area()
+	# 主人 12-27：普通买、挪、收、卖只看这一件的卡，不摆「现在/之后」；只有等级变了（合成）才两张对照。
+	var tier_up: bool = not pair_view[0].is_empty() and not pair_view[1].is_empty() \
+		and int(pair_view[0].get("tier",0)) != int(pair_view[1].get("tier",0))
+	if action["do"] in ["buy","move","bag","sell"] and not tier_up and area.size.x < 900:
+		peek.present(margin,large,area,[card],text)
+		return
+	peek.present(margin,large,area,pair_view,text,changes.error,hint)
 
 func pair_action() -> Dictionary:
-	if overlay == "merge":
+	if overlay == "merge" or pending == "merge":
 		return {"do":"merge","a":int(pair[0].uid),"b":int(pair[1].uid),"dents":marks.duplicate()}
 	return {"do":"nest","uid":int(pair[0].uid),"into":int(pair[1].uid)}
 
-func compare_panel() -> void:
-	slab(Rect2(55,42,1810,1000),PAPER,-9)
-	var merging: bool = overlay == "merge"
-	var action: Dictionary = pair_action()
-	var verb: String = "合起来" if merging else "套进去"
-	var label: String = "%s 和 %s 合一档？" % [pair[0].name,pair[1].name] if merging else "把%s套进%s？" % [pair[0].name,pair[1].name]
-	if merging and pair[0].id != pair[1].id:
-		label = "把%s合给%s，留下%s？" % [pair[1].name,pair[0].name,pair[0].name]
-	words(Rect2(113,73,1675,96),label,49,INK,true,1)
-	var answer: Dictionary = changes.request(action)
-	var host: Dictionary = pair[0] if merging else pair[1]
-	changes.select(answer,host,action)
-	var why: String = "" if answer.get("ok",true) else str(answer.error)
-	if answer.is_empty():
-		pair_images()
-	else:
-		changes.paint(self,host,rack.owners,182)
-	var dents: Array = pair[0].get("dents",[])+pair[1].get("dents",[])
-	if merging and not dents.is_empty():
-		words(Rect2(139,638,1620,65),"留下的凹痕，至多三道",28,PLUM,false,1)
-		for i: int in dents.size():
-			var d: Dictionary = dents[i]
-			var x: float = 119+282*i
-			var r := Rect2(x,713,267,72)
-			var id: String = "dent%d" % i
-			slab(r,GREEN if marks.has(d.id) else INK,-3)
-			mark("dents",d.id,Rect2(x+12,724,48,48),true)
-			words(Rect2(x+68,713,190,72),("留 " if marks.has(d.id) else "")+d.name,26,PAPER,true,1)
-			target(id,r,{"dent":d.id})
-	elif merging and host.get("star") is Dictionary:
-		var star: Dictionary = host.star
-		var label_text: String = "★  %s档起   %s" % [TIERS[int(star.tier)],star.text]
-		words(Rect2(181,654,1558,121),label_text,33,PLUM,false,1,3)
-	elif not answer.get("drops",[]).is_empty():
-		words(Rect2(130,676,1651,94),"换下"+"、".join(answer.drops),31,PLUM,false,1,2)
-	if why != "":
-		words(Rect2(130,787,1655,79),why,28,PLUM,false,1,2)
-	button("back",Rect2(135,874,460,100),"算了",{},why != "")
-	if can("move") and int(pair[1].cell) > 0:
-		button("exchange",Rect2(736,874,453,100),"互换位置")
-	if why == "":
-		button(overlay,Rect2(1310,874,471,100),verb,action,true)
-
-func pair_images() -> void:
-	for i: int in 2:
-		item(pair[i],Rect2(456+602*i,228,405,294))
-		words(Rect2(427+602*i,532,461,68),pair[i].name,35,INK,true,1)
-	words(Rect2(882,311,156,132),"＋" if overlay == "merge" else "→",88,PLUM,true,1)
-
-func detail(c: Dictionary, area: Rect2) -> void:
-	if common.place(c,area,true,layer) != null:
-		return
-	slab(area)
-	var r: Rect2 = area.grow(-14)
-	slab(r,PAPER)
-	var w: float = r.size.x*0.255
-	slab(Rect2(r.position,Vector2(w,r.size.y)),GREEN,-2)
-	item(c,Rect2(r.position,Vector2(w,r.size.y)).grow(-19))
-	var x: float = r.position.x+w+27
-	var y: float = r.position.y+12
-	var span: float = r.end.x-x-25
-	words(Rect2(x,y,span*0.43,79),c.name,54,INK,true)
-	var tags: String = "、".join(c.tags) if c.tags is Array else str(c.tags)
-	var info_text: String = "%d 格 · %s · %d 秒 · %s" % [c.cells,tags,c.secs,TIERS[int(c.tier)]]
-	words(Rect2(x+span*0.43,y,span*0.57,79),info_text,29,INK,true,2)
-	slab(Rect2(x,y+82,span,6))
-	var lines: Array[String] = descriptions(c)
-	var step: float = (r.size.y-119)/maxi(4,lines.size())
-	for i: int in lines.size():
-		words(Rect2(x,y+98+i*step,span,step),lines[i],31,INK if i < c.lines.size() else PLUM,false,0,2)
-
-func descriptions(c: Dictionary) -> Array[String]:
-	var out: Array[String] = []
-	for l: Dictionary in c.lines:
-		var limit: String = str(l.get("limit",""))
-		out.append("%s：%s → %s%s" % [l.on,l.do,l.to,("（"+limit+"）") if limit != "" else ""])
-	if c.get("star") != null:
-		out.append(("◆ " if c.star.on else "◇ "+TIERS[int(c.star.tier)]+"档  ")+str(c.star.text))
-	var belly: Dictionary = c.get("belly",{})
-	var text: String = "肚里  "+str(belly.get("kind","空"))+"  "+str(belly.get("name",""))
-	for d: Dictionary in c.get("dents",[]):
-		text += "   痕 · "+str(d.name)
-	out.append(text)
-	if c.get("flavor","") != "":
-		out.append(c.flavor)
-	return out
-
 func paint_front() -> void:
 	super.paint_front()
+	# 右侧是物品卡时，提示条（「去试试」、放不成的原因）写在场景区最下面，不盖物品卡（主人 12-27）
+	var area: Rect2 = reading_area()
+	front.notice_area = Rect2(L.MONEY.position.x,L.MINE_Y-96,L.MONEY.size.x,90) if area.position.x >= L.SIDE.position.x else area
 	if held.is_empty():
 		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
@@ -442,13 +493,33 @@ func paint_front() -> void:
 		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
 		var h: float = 140+sin(pulse*PI)*18
 		var r := Rect2(p-Vector2(86,h*0.85),Vector2(172,h))
-		var figure: Control = common.place(held.card,r,false,layer)
+		var figure: Control = common.place(held.card,r,layer)
 		if figure != null:
 			figure.pivot_offset = Vector2(86,h*0.85)
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
-	elif overlay != "shelf" and message == "" and not z.get("card",{}).is_empty() and not focus_id.begins_with("good"):
-		var x: float = clampf(z.rect.get_center().x-724,12,460)
-		var y: float = z.rect.position.y-494 if z.rect.get_center().y > 565 else z.rect.end.y
-		detail(z.card,Rect2(x,clampf(y,5,580),1448,494))
+
+## 说明栏底下的词脚注能点：点一下打开词表，直接到那一条（14 第 8 条）。
+func hit(pos: Vector2) -> Dictionary:
+	if overlay == "" and peek != null and peek.visible:
+		for note: Dictionary in peek.note_boxes:
+			if note.rect.has_point(pos):
+				return {"id":"note_"+str(note.key),"rect":note.rect,"action":{},"why":"","card":{},"lift":false}
+	return super.hit(pos)
+
+func trigger(id: String) -> void:
+	if id.begins_with("note_"):
+		open_terms(id.trim_prefix("note_"))
+		queue_redraw()
+		return
+	super.trigger(id)
+
+## 右侧物品卡占满从信息栏下到本页按钮上的整块（按钮多少不一，看这一帧右侧最上面那个按钮）。
+func side_read_rect() -> Rect2:
+	var top_button: float = L.PRIMARY.position.y
+	for z: Dictionary in zones:
+		var r: Rect2 = z.rect
+		if r.position.x >= L.SIDE.position.x and r.position.y > 300 and r.position.y < top_button:
+			top_button = r.position.y
+	return Rect2(L.SIDE.position.x+10,L.SIDE.position.y+8,L.SIDE.size.x-20,top_button-L.SIDE.position.y-20)

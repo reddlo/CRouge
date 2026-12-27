@@ -97,7 +97,7 @@ static func _compiled(cat: RefCounted, placed: Dictionary) -> T.Compiled:
 
 
 static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -> String:
-	var who := "我" if side == 0 else "对面"
+	var who := "我方" if side == 0 else "对方"
 	var cells := int(data.get("cells", 9))
 	if cells < 1 or cells > 9:
 		return "%s：格数必须在 1 到 9 之间，现在是 %d" % [who, cells]
@@ -148,7 +148,7 @@ static func _build_side(b: Core, side: int, data: Dictionary, cat: RefCounted) -
 ## 上架一件：查表或用 def，查越界、重叠、套不套得进。返回物品，出错返回说明。
 static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dictionary, ctx: Dictionary,
 		cat: RefCounted) -> Variant:
-	var who := "我" if side == 0 else "对面"
+	var who := "我方" if side == 0 else "对方"
 	if placed.has("def") and placed["def"] is Dictionary:
 		var bad: String = cat.def_error(placed["def"], "%s 第 %s 格的 def" % [who, placed.get("cell")])
 		if bad != "":
@@ -170,7 +170,7 @@ static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dic
 		inner_placed["tier"] = mini(int(inner_placed.get("tier", 0)), int(placed.get("tier", 0)))   # 不高过宿主
 		var inner := _compiled(cat, inner_placed)
 		if inner == null:
-			return "%s：肚里套的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
+			return "%s：里面装的 %s 物品表里没有" % [who, placed["inner"].get("id", "")]
 		if inner.cells >= c.cells and not placed.get("inner_any", false):   # 弯里弯放行，力道另折
 			return "%s：%s 不比 %s 小，套不进去" % [who, inner.name, c.name]
 		u.inner = inner
@@ -179,23 +179,23 @@ static func _place(b: Core, side: int, placed: Dictionary, cells: int, seen: Dic
 
 ## 板材：不占格、不接雨的物品。格号算它那段最里一格，只认 1–3 段（第 19 节末段）。
 static func _build_planks(b: Core, side: int, data: Dictionary, cat: RefCounted, ctx: Dictionary) -> String:
-	var who := "我" if side == 0 else "对面"
+	var who := "我方" if side == 0 else "对方"
 	var list: Array = []
 	var planks_in: Array = data.get("planks", [])
 	for pk in planks_in.size():
 		var pl: Dictionary = planks_in[pk]
 		var seg := int(pl.get("seg", 0))
 		if seg < 1 or seg > 3:
-			return "%s：板材 %s 的 seg 必须是 1 到 3" % [who, pl.get("id", "")]
+			return "%s：木板 %s 的 seg 必须是 1 到 3" % [who, pl.get("id", "")]
 		if pl.has("def") and pl["def"] is Dictionary:
-			var bad: String = cat.def_error(pl["def"], "%s 板材 %s 的 def" % [who, pl.get("id", "")])
+			var bad: String = cat.def_error(pl["def"], "%s 木板 %s 的 def" % [who, pl.get("id", "")])
 			if bad != "":
 				return bad
 		var c := _compiled(cat, pl)
 		if c == null:
-			return "%s：板材 %s 物品表里没有" % [who, pl.get("id", "")]
+			return "%s：木板 %s 物品表里没有" % [who, pl.get("id", "")]
 		if c.cap > 0:
-			return "%s：板材 %s 必须是不接雨的（rain 写 none）" % [who, c.name]
+			return "%s：木板 %s 必须是不计时的（rain 写 none）" % [who, c.name]
 		var placed := {"tier": pl.get("tier", 0), "empty_belly_pct": pl.get("empty_belly_pct", 0)}
 		var u := _make_unit(b, side, c, placed, ctx, (seg - 1) * b.per_seg + 1)
 		u.is_plank = true

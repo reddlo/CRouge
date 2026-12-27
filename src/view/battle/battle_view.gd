@@ -20,6 +20,7 @@ const Board := preload("res://src/view/battle/battle_board.gd")
 const Dippers := preload("res://src/view/battle/battle_dippers.gd")
 const FX := preload("res://src/view/battle/battle_effects.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
+const Blocks := preload("res://src/view/battle/block_print.gd")
 const SPEEDS := [0.5, 1.0, 2.0, 4.0]
 const IMPACTS := ["落", "沾", "声", "抢", "断", "离"]
 
@@ -27,6 +28,17 @@ var replay := Replay.new()
 var frame := Frame.new()
 var playing: bool = false
 var speed: float = 1.0
+var effective_speed: float:
+	get:
+		if playing and _auto_fast and replay.score.in_gap(clock):
+			return maxf(3.0,speed)
+		return speed
+var _auto_fast := true
+var _overlay_open := false
+var _remaining := -1.0
+## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
+var outcome: Dictionary = {}
+var _continued := false
 var clock: float = 0.0
 var ready_to_play: bool = false
 var _stage := Control.new()
@@ -71,9 +83,17 @@ func _ready() -> void:
 func _place() -> void:
 	_stage.position = ((size-Cut.BASE)*0.5).round()
 	_ink.queue_redraw()
+	_overlay.queue_redraw()
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
 	ready_to_play = false
+	outcome = {}
+	if replay != null and replay.options is Dictionary:
+		replay.options.erase("_outcome")
+	_remaining = -1.0
+	_continued = false
+	_overlay_open = false
+	_auto_fast = bool(opts.get("auto_fast",true))
 	pause()
 	_tip.hide()
 	_hover_button = -1
@@ -83,7 +103,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 	for old: Control in _items.values():
 		old.free()
 	_items.clear()
-	if not replay.setup(me,foe,logbook,cards,opts):
+	if not replay.setup(me,foe,logbook,cards,opts.duplicate()):
 		return false
 	frame.measure_rack(replay)
 	for ref: String in replay.cards:
@@ -120,9 +140,18 @@ func play() -> void:
 		_duck()
 		_redraw()
 
+func set_auto_fast(enabled: bool) -> void:
+	_auto_fast = enabled
+	replay.options.auto_fast = enabled
+	_overlay.queue_redraw()
+
+func set_overlay_open(open: bool) -> void:
+	_overlay_open = open
+	set_process(not open and (playing or _remaining>=0))
+
 func pause() -> void:
 	playing = false
-	set_process(false)
+	set_process(not _overlay_open and _remaining>=0)
 	_duck()
 	_redraw()
 
@@ -141,6 +170,10 @@ func seek_event(i: int) -> void:
 func seek_seconds(time: float) -> void:
 	if not ready_to_play:
 		return
+	if not is_equal_approx(clock,time):
+		_remaining = -1.0
+		_continued = false
+		set_process(playing and not _overlay_open)
 	_sample(time)
 	if clock >= replay.score.duration:
 		pause()
@@ -183,38 +216,80 @@ func _hit(index: int) -> void:
 		impact_frame.emit(index,event.k)
 
 func _process(delta: float) -> void:
-	if not playing or not is_visible_in_tree():
+	if _overlay_open or not is_visible_in_tree():
 		return
-	_sample(clock + delta*speed)
+	if _remaining>=0:
+		_remaining -= delta
+		if _remaining<=0.000001:
+			_continue_once()
+			return
+	if not playing:
+		return
+	var time := replay.score.advance(clock,delta,speed) if _auto_fast else clock+delta*speed
+	_sample(time)
 	while _audible < frame.index:
 		_audible += 1
 		event_started.emit(replay.score.events[_audible])
 	while _struck < replay.cursor:
 		_struck += 1
 		_hit(_struck)
+	# 从胜负字第一次出现开始按实秒计时，包含收场动效。手动停帧和战后重放不抢走画面。
+	if replay.state.winner>=-1 and _remaining<0 and outcome.is_empty() and not replay.options.get("review",false):
+		_remaining = 2.0
 	if clock >= replay.score.duration:
 		pause()
 		if not _announced:
 			_announced = true
 			finished.emit()
 
+func _continue_once() -> void:
+	if _continued and not replay.options.get("review",false):
+		return
+	_continued = true
+	_remaining = -1.0
+	pause()
+	continue_requested.emit()
+
 func _redraw() -> void:
 	_ink.queue_redraw()
 	_overlay.queue_redraw()
 
 func _background() -> void:
+	Cut.track(_ink)
 	if ready_to_play:
-		Board.draw(_ink,frame,maxf(0,_stage.position.x))
+		Board.draw(_ink,frame,_stage.position.max(Vector2.ZERO))
 		Dippers.draw(_ink,frame)
 
 func _foreground() -> void:
+	Cut.track(_overlay)
 	if ready_to_play:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
-		HUD.draw(_overlay,frame,playing,speed,_hover_button)
+		Board.focus_pair(_overlay,frame)
+		Blocks.weights(_overlay,frame,taken())
+		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
+		if outcome_shown():
+			HUD.draw_outcome(_overlay,frame,outcome)
+
+## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
+func taken() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for canvas: CanvasItem in [_ink,_overlay]:
+		for entry: Dictionary in Cut.tracked(canvas):
+			out.append(entry.rect)
+	out.append_array(frame.notes)
+	return out
+
+func _ask_pause() -> void:
+	# 外壳记录的是盖住前的播放状态，先停演出时钟，再由外壳调 pause()。
+	if replay.options.get("review",false) or not pause_requested.has_connections():
+		pause()
+	else:
+		set_overlay_open(true)
+	pause_requested.emit()
 
 func _gui_input(event: InputEvent) -> void:
-	if not ready_to_play:
+	if _overlay_open or not ready_to_play:
 		return
 	if event is InputEventMouseMotion:
 		_pointer(event.position - _stage.position)
@@ -223,8 +298,7 @@ func _gui_input(event: InputEvent) -> void:
 			if _tip.visible:
 				_tip.hide()
 			else:
-				pause()
-				pause_requested.emit()
+				_ask_pause()
 			accept_event()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = false
@@ -232,7 +306,34 @@ func _gui_input(event: InputEvent) -> void:
 				_click(event.position-_stage.position)
 				accept_event()
 
+## 外壳交来 result 那一步的 body：winner、gain{money,items}、high（已输几次）、high_max（可选）。
+func show_outcome(body: Dictionary) -> void:
+	outcome = body.duplicate(true)
+	replay.options["_outcome"] = true
+	_continued = false
+	_remaining = -1.0
+	pause()
+	# 试玩四（甲 0099）：路边战斗的结果停两秒自己往下走，点「继续」立刻走
+	if str(body.get("kind","")) == "wild" and not replay.options.get("review",false):
+		_remaining = 2.0
+		set_process(not _overlay_open)
+	_redraw()
+
+func outcome_shown() -> bool:
+	return not outcome.is_empty() and ready_to_play and clock >= replay.score.duration-0.0001
+
 func _click(p: Vector2) -> void:
+	if outcome_shown():
+		if HUD.OUTCOME_GO.has_point(p):
+			_continue_once()
+		elif HUD.OUTCOME_AGAIN.has_point(p):
+			_remaining = -1.0
+			seek_seconds(0)
+			play()
+		return
+	if _remaining>=0:
+		_continue_once()
+		return
 	if _tip.visible and _tip.get_rect().has_point(p):
 		return
 	if replay.options.get("review",false) and HUD.BACK.has_point(p):
@@ -247,7 +348,7 @@ func _click(p: Vector2) -> void:
 	match i:
 		0:
 			if clock >= replay.score.duration:
-				continue_requested.emit()
+				_continue_once()
 			elif playing:
 				pause()
 			else:
@@ -287,21 +388,26 @@ func _pointer(p: Vector2) -> void:
 func _show_item(ref: String) -> void:
 	var item: Control = _items[ref]
 	var w: Dictionary = replay.state.water.get(ref,{})
-	var live := "响 %d 次" % int(replay.state.rings.get(ref,0))
+	# 主人 12-27：「已触发 3 次，还差 4 秒」；被封住、减速时写出来。
+	var live := "已触发 %d 次" % int(replay.state.rings.get(ref,0))
 	if w:
-		var rate := int(w.rate) * int(item.card.cells) * 10
-		live += "   水 %s / %s   每秒 %s" % [replay.cups(int(replay.water_at(ref,frame.tick))),
-			replay.cups(int(w.cap)),replay.cups(rate)]
+		var per_tick := float(int(w.rate) * int(item.card.cells))
+		if per_tick > 0:
+			var left := maxf(0.0,(float(w.cap)-replay.water_at(ref,frame.tick))/per_tick)/10.0
+			live += "，还差 %s 秒" % ("%.1f" % left).trim_suffix(".0")
 	var extra := PackedStringArray()
 	for key: String in replay.state.mouths.get(ref,{}):
 		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
-		extra.append("%s %.1f 秒" % [key,left/10])
+		extra.append("%s，还有 %.1f 秒" % [{"盖":"封住","糊":"减速","敞":"加速"}.get(key,key),left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
-		var label := "%s %+d" % [mod,amount] if amount else HUD.trait_name({"tag":mod,"how":mod})
-		extra.append(label + ("%" if mod == "加快" else ""))
+		if mod == "加快":
+			if amount != 0:
+				extra.append("减速中" if amount < 0 else "加速中")
+		else:
+			extra.append(HUD.change_text({"tag":mod,"how":mod},amount))
 	if extra:
-		live += "\n" + "   ".join(extra)
+		live += "\n" + "，".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
 	_tip.setup(replay.cards[ref],live)
 	_tip.figure.set_water(item.water)
@@ -310,7 +416,7 @@ func _show_item(ref: String) -> void:
 	_tip.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
+	if _overlay_open or not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
 		return
 	if event.keycode == KEY_ALT:
 		frame.alt = event.pressed
@@ -320,17 +426,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_SPACE:
-			if playing: pause()
+			if _remaining>=0 or outcome_shown(): _continue_once()
+			elif playing: pause()
 			else: play()
 		KEY_S: step(-1 if event.shift_pressed else 1)
 		KEY_F: set_speed(SPEEDS[(SPEEDS.find(speed)+1) % SPEEDS.size()])
 		KEY_ESCAPE:
 			if _tip.visible: _tip.hide()
 			else:
-				pause()
-				pause_requested.emit()
+				_ask_pause()
 		KEY_ENTER, KEY_KP_ENTER:
-			if clock >= replay.score.duration: continue_requested.emit()
+			if _remaining>=0 or clock >= replay.score.duration: _continue_once()
 			elif not playing: play()
 		_: return
 	get_viewport().set_input_as_handled()

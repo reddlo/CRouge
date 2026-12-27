@@ -66,13 +66,13 @@ func _watch(st: Dictionary, v: Dictionary) -> void:
 			for o in v["body"]["options"]:
 				for c in o.get("loot", []):
 					st["seen"][str(c["id"])] = true
-	if str(v["phase"]) == "rack" and not bool(v["body"].get("retry", false)):
+	if str(v["phase"]) == "rack":
 		var d := str(int(v["top"]["day"]))
 		if not st.has("pts"):
 			st["pts"] = {}
 		st["pts"][d] = [_points(v["shelf"]["items"]), _points(v["body"]["foe"]["shelf"]), _cells(v["shelf"]["items"]), _cells(v["body"]["foe"]["shelf"])]
 	for c in v["shelf"]["items"] + v["bag"]["items"]:
-		if bool(c["twin"]):
+		if (not c.get("partners", []).is_empty()):
 			st["twin"] = true
 		if int(c["tier"]) >= 2:
 			st["tier2"] = true

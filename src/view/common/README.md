@@ -7,7 +7,7 @@
 | cut_theme.gd | `CutTheme.make()` 返回 Theme。正文 `body()`，标题 `title()`。全局 `text_scale = 1.0 / 1.25`，`motion = 0 / 1 / 2`（关、少、全）。 |
 | item_view.gd | `setup(card, "shelf")` 接契约四的单张卡，`"battle"` 与货架关刀痕，`"card"` 开刀痕。设置 `size` 后等比居中。可调 `set_water(0.5)`、`set_mouth("糊")`、`set_contents(分量, 刻痕条数)`、`flash()`。`anchor("hook" / "mouth" / "open")` 是本地坐标。 |
 | item_card.gd | `setup(card, 实时状态文本)`。视图负责悬停时贴近物品放置说明卡，卡片自行处理带点词的解释。效果可用 `original` 传原值。 |
-| cut_button.gd | 原生 Button，`new("买下", true)` 为橙色主操作，监听 `pressed`。`lock("块不够")` 禁用，`lock()` 解锁。 |
+| cut_button.gd | 原生 Button，`new("买下", true)` 为橙色主操作，监听 `pressed`。`lock("金币不够")` 禁用，`lock()` 解锁。 |
 | cut_panel.gd | `fill`、`rim`、`variant` 分别控制垫色、墨边宽、刀型。 |
 | price_tag.gd | `setup(6, false)`，参数是金额、已卖出。 |
 | placement_guide.gd | 在同一架子上层覆盖，`setup(可放框, 连线, 可合件)`，放下时 `clear()`。框用本地 Rect2，连线为 `{from: Vector2, to: Vector2, text: String}`，可合件为 ItemView 数组，只鼓起一回。可放、影响和合并判定均由使用方提供，拖动与点取共用。 |

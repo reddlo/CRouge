@@ -5,7 +5,9 @@ class_name RunNight
 static func enter_rack(s: Dictionary) -> void:
 	if int(s["day"]) == 3 and str(s["fam5"]) == "":
 		s["fam5"] = RunPool.fifth_fam(s)
-		s["notes"].append("第五族开了：%s" % s["fam5"])
+		var m := RunFlow.later_begin(s)
+		s["notes"].append("以后商店里会多出：%s" % RunWords.fam_name(str(s["fam5"])))  # 14 第 9 条
+		RunFlow.later_end(s, m)
 	s["phase"] = "rack"
 	s["now"] = {"kind": "rack"}
 	RunLater.fire(s, "rack")
@@ -21,6 +23,50 @@ static func wild(s: Dictionary, what: String) -> String:
 	var foe: Dictionary = o["pay"]["foe"]
 	_battle(s, foe, false, {"loot": o["pay"]["loot"], "money": int(o["pay"]["money"]), "after": s["now"].get("after", [])})
 	return ""
+
+
+## 今晚的对手就是收件人：傍晚前能当面交的托付 [{uid,quest,name,to}]（14 第 17 条）。
+static func deliver_list(s: Dictionary) -> Array:
+	var t: Dictionary = s.get("tonight", {})
+	var out: Array = []
+	if str(t.get("kind", "")) != "住户":
+		return out
+	for r in s.get("quests", []):
+		if bool(r.get("dead", false)):
+			continue
+		var q := RunQuests.by_id(str(r["id"]), s)
+		if str(RunEvents.recipient(s, q, "")["to"]) == str(t.get("name", "")) and str(t.get("name", "")) != "":
+			out.append({"uid": int(r["uid"]), "quest": str(r["id"]), "name": str(q.get("name", "")), "to": str(t["name"])})
+	return out
+
+
+## 当面交：进交货那页，走完收的人的话回到傍晚前；他先收了东西，今晚的阵容不动。
+static func deliver_here(s: Dictionary, uid: int) -> String:
+	var hit: Array = deliver_list(s).filter(func(d): return int(d["uid"]) == uid)
+	if hit.is_empty():
+		return "今晚的对手不收这件"
+	s["phase"] = "event"
+	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]))
+	s["now"]["after"] = [{"do": "rack"}]
+	# 回到傍晚前时，真交成了它才当面说收下那一句（data/story/handover.json）；选「再送几天」就不说（审查三 10）
+	s["handover"] = {"to": str(hit[0]["to"]), "uid": uid, "quest": str(hit[0]["quest"])}
+	return ""
+
+
+## 回到傍晚前那页（不再跑一遍进傍晚的事）。
+static func back_to_rack(s: Dictionary) -> void:
+	s["phase"] = "rack"
+	s["now"] = {"kind": "rack"}
+	var ho: Variant = s.get("handover", "")
+	s.erase("handover")
+	var who := str(ho.get("to", "")) if ho is Dictionary else str(ho)
+	if ho is Dictionary and s["quests"].any(func(r): return int(r["uid"]) == int(ho["uid"]) and str(r["id"]) == str(ho["quest"])):
+		who = ""  # 委托还在手里：没交成
+	var path := "res://data/story/handover.json"
+	if who != "" and FileAccess.file_exists(path):
+		var line: Dictionary = RunData.cached_json(path, {}).get("people", {}).get(who, {})
+		if str(line.get("text", "")) != "":
+			s["says"].append({"who": str(line.get("who", who)), "text": str(line["text"])})
 
 
 static func fight(s: Dictionary) -> String:
@@ -48,7 +94,7 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 		"foe_kind": foe.get("kind", ""), "sum": sum}
 	s["now"].merge(extra)
 	# 开战那刻冻结双方卡片，战后重放一直用它（战斗审查 3）
-	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h))
+	s["now"]["me_cards"] = s["shelf"].map(func(h): return RunCards.card(h, {"side": RunCards.side_of(s)}))
 	s["now"]["foe_cards"] = RunView._foe_cards(foe["items"])
 
 
@@ -67,20 +113,30 @@ static func to_result(s: Dictionary) -> String:
 static func after_result(s: Dictionary, what: String) -> String:
 	var now: Dictionary = s["now"]
 	var night := str(now["kind"]) == "night"
-	if what == "retry":
-		if not night or now.get("orig") != null:
-			return "这一场不能重压"
-		s["phase"] = "rack"
-		s["now"] = {"kind": "rack", "orig": now.duplicate(true)}
-		return ""
+	# 重压撤了；旧存档里重压那场（now.orig）照旧不算数，回到重压之前再结算
 	if now.get("orig") is Dictionary:
-		now = now["orig"]  # 重压的那场不算数，回到原来那场结算
-		s["now"] = now
+		var orig: Dictionary = now["orig"]
+		if orig.has("seed") and orig.has("now"):
+			_restore(s, orig)  # 重压的那场不算数：整局回到重压之前
+		else:
+			s["now"] = orig  # 老存档只存了那场本身
+		now = s["now"]
 	if night:
 		_settle_night(s, now)
 	else:
 		_settle_wild(s, now)
 	return ""
+
+
+static func _restore(s: Dictionary, snap: Dictionary) -> void:
+	var keep_notes: Array = s["notes"]
+	var keep_says: Array = s["says"]
+	var keep_news: Array = s.get("news", [])
+	s.clear()
+	s.merge(snap.duplicate(true))
+	s["notes"] = keep_notes
+	s["says"] = keep_says
+	s["news"] = keep_news
 
 
 static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
@@ -90,7 +146,7 @@ static func _settle_wild(s: Dictionary, now: Dictionary) -> void:
 		var h := RunShelf.new_item(s, str(loot["id"]), int(loot["tier"]))
 		if RunShelf.place_new(s, h) != "":
 			s["money"] = int(s["money"]) + RunEconomy.sell_value(h)
-			s["notes"].append("没地方放%s，折成了 %d 块" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
+			s["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(str(loot["id"]))["name"], RunEconomy.sell_value(h)])
 		s["money"] = int(s["money"]) + int(now["money"])
 		RunDay.on(s, {"k": "wild_win"})
 	elif RunRules.rank_v(s, "wild_dent") > 0:
@@ -107,7 +163,7 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var day := int(s["day"])
 	if w == 0:
 		s["money"] = int(s["money"]) + int(RunEconomy.e("water_win"))
-		gains.append("今晚的水：%d 块" % int(RunEconomy.e("water_win")))
+		gains.append("胜利：%d 金币" % int(RunEconomy.e("water_win")))
 	elif w == 1:
 		s["high"] = int(s["high"]) + 1
 	var rang: Array = []
@@ -118,6 +174,9 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 	var nested: int = s["shelf"].filter(func(h): return h.get("inner") is Dictionary).size()
 	s["nested_night_max"] = maxi(int(s.get("nested_night_max", 0)), nested)
 	_age(s, events)
+	s["meta_delta"]["dianzi_last"] = RunEvents.dianzi_count(s)  # 下一局垫子从这个数往下接（审查二 剧情 2）
+	s["report"] = RunWords.battle_report(now["sum"])  # 垫子明早报的那句（{report}、{report_item}）
+	s["meta_delta"]["report"] = s["report"]
 	s["history"].append({"day": day, "foe": now["foe_name"], "band": str(s["tonight"].get("band", "")), "winner": w, "lineup": _lineup(s)})
 	var keep_notes: Array = s["notes"]
 	s["notes"] = []
@@ -129,34 +188,52 @@ static func _settle_night(s: Dictionary, now: Dictionary) -> void:
 		return
 	var inc := RunEconomy.income(s)
 	s["money"] = int(s["money"]) + inc
-	gains.append("每晚的进账：%d 块" % inc)
+	gains.append("每晚收入：%d 金币" % inc)
 	for h in s["shelf"]:
 		h.erase("bench")
 	s["phase"] = "night"
 	s["now"] = {"kind": "night", "gains": gains, "events": events + s["notes"], "tomorrow": _tomorrow(s), "acquaint": RunBonds.candidates(s)}
 
 
+## 过期的账当场删掉，不留 dead 行（牌子、路口、卡片都不会再出它，审查二 骨架 1）。
 static func _age(s: Dictionary, events: Array) -> void:
 	var day := int(s["day"])
-	s["quests"] = s["quests"].filter(func(r): return not bool(r.get("dead", false)))
-	for r in s["quests"]:
-		if int(r["due"]) > 0 and day >= int(r["due"]) and not bool(r.get("dead", false)):
-			r["dead"] = true
-			var h := RunShelf.get_item(s, int(r["uid"]))
-			if h.is_empty():
-				continue
-			var q := RunQuests.by_id(str(r["id"]))
-			# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
-			if not bool(r.get("hook", false)):
-				h["quest"] = ""
-			h["expired"] = int(h.get("expired", 0)) + 1
-			RunSys.add_dent(s, h, str(q.get("dent", "")))
-			events.append("%s过期了，%s肚里空了，只留下一道「%s」" % [q.get("name", ""), RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]])
-			for v in q.get("on_expire", []):
-				RunVerbs.apply(s, v, {})
-			for l in q.get("expire", []):
-				events.append("%s：「%s」" % [l["who"], l["text"]])
-			RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
+	var due: Array = s["quests"].filter(func(r): return bool(r.get("dead", false)) or (int(r["due"]) > 0 and day >= int(r["due"])))
+	s["quests"] = s["quests"].filter(func(r): return not due.has(r))
+	for r in due:
+		if bool(r.get("dead", false)):
+			continue  # 老存档里已经过过期的
+		var h := RunShelf.get_item(s, int(r["uid"]))
+		if h.is_empty():
+			h = RunAway.item(s, int(r["uid"]))  # 典当、代存在外头的那件照样过期
+		if not h.is_empty():
+			_expire(s, r, h, events)
+
+
+static func _expire(s: Dictionary, r: Dictionary, h: Dictionary, events: Array) -> void:
+	var q := RunQuests.by_id(str(r["id"]), s)
+	# 过期只留一道痕，不再永久废掉那件（12 第 4 条）；记一笔，结局三照算
+	if not bool(r.get("hook", false)):
+		h["quest"] = ""
+	h["expired"] = int(h.get("expired", 0)) + 1
+	var dent := str(q.get("dent", ""))
+	var added := false
+	if not RunShelf.get_item(s, int(h["uid"])).is_empty():
+		added = RunSys.add_dent(s, h, dent)
+	elif h.get("dents", []).size() < 3 and dent != "":
+		h["dents"] = h.get("dents", []) + [RunSys.dent_id(dent)]
+		added = true
+	var nm := str(RunData.item(str(h["id"]))["name"])
+	# 强化满了加不上就不说「得到强化」（审查三 7）
+	events.append(("委托「%s」过期了，%s里面空了，只得到强化「%s」" % [q.get("name", ""), nm, RunSys.dent_info(dent)["name"]]) if added else ("委托「%s」过期了，%s里面空了" % [q.get("name", ""), nm]))
+	for v in q.get("on_expire", []):
+		RunVerbs.apply(s, v, {})
+	for l in q.get("expire", []):
+		var t := RunEvents.fill(s, str(l.get("text", "")), {})  # {vote:22} 这类占位填好，填不出的整句不出
+		if t == "":
+			continue
+		events.append("%s：「%s」" % [RunWords.who_show(str(l["who"])), t] if l.get("who") != null and str(l["who"]) != "" else t)
+	RunLater.fire(s, "expired:%d" % int(q.get("n", 0)))
 
 
 static func _lineup(s: Dictionary) -> Array:
@@ -166,29 +243,42 @@ static func _lineup(s: Dictionary) -> Array:
 	return out
 
 
+## 第一局小结里预告第二天放开什么，一样一句（和真正放开的次序同一张表，审查二 骨架 5）。
+const TOMORROW_OPENS := {"merge": "可以把两件一样的物品合成升级", "nest": "可以把小物品放进大物品里", "quest": "可以接委托",
+	"plank": "早上可以挑一块木板铺上", "lining": "可以给物品装加成配件"}
+
+
+## 小结里明天的预告：一行一件（统筹 12-27）。第一行「明天是第 3 天：」，下面每件一行「· ……」，用换行连起来。
 static func _tomorrow(s: Dictionary) -> String:
+	return "\n".join(tomorrow_lines(s))
+
+
+static func tomorrow_lines(s: Dictionary) -> Array:
 	var d := int(s["day"]) + 1
-	var bits: Array = ["明天第%s天" % RunEvents.count_words(d)]
+	var out: Array = ["明天是第 %d 天：" % d]
 	var by_day: Array = RunData.rules()["cells_by_day"]
-	if int(by_day[d - 1]) > int(by_day[d - 2]):
-		bits.append("架子多一格")
+	var more := int(by_day[d - 1]) - int(by_day[d - 2])
+	if more > 0:
+		out.append("· 架子多 %d 格" % more)
 	if int(s.get("run_no", 1)) == 1:
-		var unlock: Dictionary = RunEconomy.e("unlock")
-		var names := {"merge": "升档", "plank": "板材", "nest": "套", "quest": "托付", "swap": "换件"}
-		for k in unlock:
-			if int(unlock[k]) == d:
-				bits.append("%s开了" % names.get(k, k))
+		for k in RunRules.FIRST_RUN_DAY:
+			if int(RunRules.FIRST_RUN_DAY[k]) == d and TOMORROW_OPENS.has(k):
+				out.append("· " + str(TOMORROW_OPENS[k]))
 	if d == 3:
-		bits.append("傍晚看你帮了谁")
+		out.append("· 晚上会开放一类新物品：谁的忙你帮得多，就开放谁那一类")
 	for r in s["quests"]:
 		if int(r["due"]) == d and not bool(r.get("dead", false)):
-			var q := RunQuests.by_id(str(r["id"]))
-			var to := str(q.get("to", ""))
-			if to != "":
-				bits.append("明天是%s的最后一天，%s在%s" % [q.get("name", ""), to, RunPeople.place_of(to)])
+			var q := RunQuests.by_id(str(r["id"]), s)
+			var to := str(RunMap.recipient(s, q).get("to", ""))
+			if to == "任选":
+				out.append("· 委托「%s」最后一天，交给在场的哪一位都行" % q.get("name", ""))
+			elif to != "":
+				out.append("· 委托「%s」最后一天，交给%s（在%s）" % [q.get("name", ""), RunWords.who_show(to), RunPeople.place_of(to)])
 	if d == int(RunEconomy.e("days")):
-		bits.append("晚上压封口")
-	return "，".join(bits) + "。"
+		out.append("· 晚上的对手是%s" % RunWords.who_show("封口"))
+	if out.size() == 1:
+		out[0] = "明天是第 %d 天。" % d  # 没有新东西时不留空的冒号
+	return out
 
 
 static func next_day(s: Dictionary) -> String:
@@ -197,4 +287,22 @@ static func next_day(s: Dictionary) -> String:
 
 
 static func end_act(s: Dictionary, what: String, a: Dictionary) -> String:
-	return RunEnd.act(s, what, a)
+	var now: Dictionary = s["now"]
+	var stuck: bool = bool(now.get("won", false)) and str(now.get("ending", "")) == "" and s["shelf"].is_empty() \
+		and now.get("choices", []).is_empty() and not bool(now.get("done", false))
+	if not stuck:
+		return RunEnd.act(s, what, a)
+	# 兜底（审查二 骨架 4）：赢了而架上空、又没别的可选，从背囊里挑；背囊也空就让它先住下
+	if what == "pick" and not s["bag"].is_empty():
+		var i := int(a.get("i", -1))
+		if i < 0 or i >= s["bag"].size():
+			return "背囊里没有这一件"
+		var h: Dictionary = s["bag"][i]
+		s["bag"].remove_at(i)
+		h["cell"] = 1
+		s["shelf"].append(h)
+		return RunEnd.act(s, "pick", {"i": 0})
+	if what == "next" and s["bag"].is_empty():
+		now["ending"] = "先住下"
+		return RunEnd.act(s, "next", {})
+	return "先挑一样" if not s["bag"].is_empty() else "现在不能这样"

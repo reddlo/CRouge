@@ -2,7 +2,6 @@ extends SceneTree
 ## 由 isolated_desktop.py 启动。只按日志索引取样，不发送系统输入。
 
 const View := preload("res://src/view/battle/battle_view.gd")
-const After := preload("res://src/view/battle/after_view.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
@@ -28,7 +27,6 @@ func _run() -> void:
 	await process_frame
 	match args[1]:
 		"key": await _key()
-		"after": await _after()
 		"flip": await _flip()
 		"blind3": await _blind("day3-1",[53,66,121,210,281,304])
 		"blind5": await _blind("day5-0",[56,77,124,217,287,306])
@@ -36,6 +34,9 @@ func _run() -> void:
 		"common": await _common()
 		"cards": await _cards()
 		"marks": await _marks()
+		"layout": await _layout_test()
+		"boards": await _boards()
+		"read": await _read()
 		"profile": await _profile()
 		"events": await _events()
 		"wood": await _wood()
@@ -43,6 +44,9 @@ func _run() -> void:
 		"sweep": await _sweep()
 		"sweep-a": await _sweep(0,2)
 		"sweep-b": await _sweep(1,2)
+		"piles": await _piles()
+		"outcome": await _outcome()
+		"rules4": await _rules4()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -56,13 +60,68 @@ func _viewport(resolution: String, profile: bool) -> Viewport:
 	# Windows 限制窗口不超过物理桌面。按项目的 canvas_items + expand 在目标像素数渲染。
 	var viewport := SubViewport.new()
 	viewport.size = pixels
-	viewport.size_2d_override = Vector2i(roundi(1080.0*pixels.x/pixels.y),1080)
+	var factor := minf(pixels.x/Cut.BASE.x,pixels.y/Cut.BASE.y)
+	viewport.size_2d_override = Vector2i((Vector2(pixels)/factor).round())
 	viewport.size_2d_override_stretch = true
 	viewport.msaa_2d = root.msaa_2d
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
 	print("独立视口 ",viewport.size," 逻辑尺寸 ",viewport.size_2d_override)
 	return viewport
+
+func _boards() -> void:
+	var me := {"cells":9,"items":[{"id":"douyanban","cell":1,"tier":0},{"id":"gundan","cell":5,"tier":0}]}
+	var foe := {"cells":9,"items":[{"id":"gundan","cell":2,"tier":1}]}
+	var opts := {"line":900,"log":true,"day":4,"autoplay":false}
+	var battle := Linked.Rules.run(me,foe,opts)
+	assert(view.setup(me,foe,battle.log,cards,opts))
+	await _take("01-depth")
+	_start("day3-0")
+	view.seek_seconds(view.replay.score.starts[view.replay.score.steps[2]]-1.7)
+	await _take("02-fast")
+	view.seek_seconds(view.replay.score.hits[-1]-0.001)
+	view._process(0.1)
+	await _take("03-win")
+	var b := Fixtures.extra()
+	b.log.resize(2)
+	b.foe.items[0] = {"id":"ganchen","cell":3,"tier":0}
+	b.log[1].o = "ganchen"
+	Fixtures._add(b.log,1,"落","1:3","1/1/方",80,{},-80)
+	Fixtures._add(b.log,3,"臂","1:3","1/1",100,{"up":1,"until":3868},-160)
+	Fixtures._add(b.log,4,"落","0:8","0/3/圆",45,{},-25)
+	Fixtures._add(b.log,50,"完","板","",1,{"why":"雨停"})
+	assert(view.setup(b.me,b.foe,b.log,cards,b.opts))
+	view.seek(20)
+	await _take("04-sign")
+
+func _read() -> void:
+	_start("day2-1")
+	var i := _find("臂")
+	while int(rec.log[i].n)==0 or int(rec.log[i].t)<200:
+		i = _find("臂",i+1)
+	var j := _find("臂",i+1)
+	var table := view.replay.score
+	for n: int in 7:
+		view.seek_seconds(lerpf(table.hits[i]+0.02,table.starts[j]-0.02,n/6.0))
+		await _take("%02d" % (n+1))
+
+func _layout_test() -> void:
+	_start("day8-1")
+	view.seek_event(_find("落",rec.log.size()>>1))
+	var picture := await _take("01-board")
+	var w := picture.get_width()
+	var h := picture.get_height()
+	if w*9<h*16:
+		_probe(picture,45,2,Cut.FOE,"左上对面色牌")
+		_probe(picture,w>>1,2,Cut.PAPER.lerp(Cut.INK,0.107),"顶部纸色")
+		_probe(picture,w-45,2,Cut.ME,"右上我方色牌")
+		_probe(picture,w>>1,h-3,Cut.WATER,"下沿水色")
+
+func _probe(picture: Image, x: int, y: int, expected: Color, what: String) -> void:
+	var actual := picture.get_pixel(x,y)
+	print(what," ",actual.to_html(false)," 预期 ",expected.to_html(false))
+	if Vector3(actual.r-expected.r,actual.g-expected.g,actual.b-expected.b).length()>0.035:
+		push_error("战斗画面没有铺到"+what)
 
 func _marks() -> void:
 	view.hide()
@@ -74,7 +133,7 @@ func _marks() -> void:
 	await _take("02-crowded")
 	var figure := page.card.figure
 	page.card._hover_at(figure.position+figure.flaw_rect().get_center())
-	assert(page.card._explain == "毛病")
+	assert(page.card._explain == "缺陷")
 	await _take("03-flaw")
 	page.card._hover_at(figure.position+figure.dent_rect(2).get_center())
 	assert(page.card._slot == 4)
@@ -146,6 +205,43 @@ func _common() -> void:
 	view._redraw()
 	await _take("05-mass")
 
+## 第四轮试玩规则（真引擎现算）：锁住的桶、离水只洒没满那截、「N 秒装不进水」、雨停比水、第八晚崩钉子。
+func _rules4() -> void:
+	_start("quiz9")
+	await _moment("01-two-locked",_find("断"),0.15)
+	view.seek_seconds(view.replay.score.hits[_find("断")]+0.4)
+	await _take("02-dry")
+	await _moment("03-leave-spill",_find("离"),0.3)
+	var end: int = rec.log.size()-1
+	await _moment("04-rain-compare",end,0.2)
+	view.seek_seconds(view.replay.score.duration)
+	await _take("05-rain-judged")
+	# 第八晚：强架子对弱架子，三根钉子能一根根崩光
+	var strong := Fixtures.battle("day8-0")
+	var weak := Fixtures.battle("day1-0")
+	var night := {"me":strong.me,"foe":weak.foe,"opts":strong.opts}
+	var cfg: Dictionary = strong.opts.duplicate()
+	cfg.nails = 3
+	cfg.log = true
+	cfg.catalog = Linked.table_for(night,cards)
+	var result := Linked.Rules.run(night.me,night.foe,cfg)
+	cfg.erase("catalog")
+	cfg.autoplay = false
+	cfg.source = "第八晚三根钉"
+	rec = {"me":night.me,"foe":night.foe,"log":result.log,"opts":cfg}
+	assert(view.setup(rec.me,rec.foe,rec.log,cards,rec.opts))
+	view.set_process(false)
+	view.seek_seconds(2.0)
+	await _take("06-nails-held")
+	var first := _find("崩")
+	if first >= 0:
+		await _moment("07-nail-pop",first,0.4)
+		var last := _find("崩",first,false,0)
+		if last >= 0:
+			await _moment("08-nails-gone",last,0.3)
+			view.seek_seconds(view.replay.score.ends[last]+0.3)
+			await _take("09-board-moves")
+
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
@@ -158,7 +254,7 @@ func _start(label: String) -> void:
 	view.playing = true
 	view.set_process(false)
 
-func _take(key: String) -> void:
+func _take(key: String) -> Image:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var picture := target.get_texture().get_image()
@@ -169,6 +265,7 @@ func _take(key: String) -> void:
 	if view.frame.kind == "响":
 		var active: Control = view.frame.items[view.frame.event.s]
 		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
+	return picture
 
 func _find(kind: String, first: int = 0, backwards: bool = false, n: int = -1) -> int:
 	var end: int = -1 if backwards else rec.log.size()
@@ -204,29 +301,6 @@ func _key() -> void:
 	_start("nails")
 	await _moment("08-nails",_find("崩"),0.48)
 
-func _after() -> void:
-	var page := After.new()
-	target.add_child(page)
-	for label: String in ["day3-1","strong8","day8-1","day1-0","strong5"]:
-		_start(label)
-		view.hide()
-		page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts)
-		if label == "strong8":
-			page._press(page.TABS[1].get_center())
-			page._hover_at(page.section.slices.back().box.get_center())
-		await _take(label)
-	page._press(page.curve.card_box(0).get_center())
-	assert(page.preview.playing)
-	page.preview.set_process(false)
-	page.preview._process(0.12)
-	await _take("turn")
-	page._close_preview()
-	page.jump_to(page.section.slices.back().layer.i)
-	await _take("preview")
-	var b := Linked.first_night()
-	page.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts)
-	await _take("first-night")
-
 func _wide() -> void:
 	_start("strong8")
 	view.replay.options.patterns = true
@@ -240,12 +314,6 @@ func _wide() -> void:
 	_start("quiz9")
 	await _moment("03-cut",_find("断"),0.56)
 	_start("strong5")
-	view.hide()
-	var page := After.new()
-	target.add_child(page)
-	assert(page.setup(rec.me,rec.foe,rec.log,cards,rec.result,rec.opts))
-	page._hover_at(page.section.slices.back().box.get_center())
-	await _take("04-cutaway")
 
 func _flip() -> void:
 	_start("day3-1")
@@ -334,14 +402,6 @@ func _wood() -> void:
 	view.pause()
 	view._pointer(view.frame.anchor("1:板6"))
 	await _take("03-detail")
-	var page := After.new()
-	target.add_child(page)
-	view.hide()
-	assert(page.setup(rec.me,rec.foe,rec.log,rec.cards,rec.result,rec.opts))
-	await _take("04-after")
-	var packed := Linked.planks(true)
-	assert(page.setup(packed.me,packed.foe,packed.log,packed.cards,packed.result,packed.opts))
-	await _take("05-max")
 
 func _profile() -> void:
 	_start("strong8")
@@ -385,3 +445,53 @@ func _quantiles(sorted: PackedFloat64Array) -> String:
 	var n := sorted.size()-1
 	return "p50 %.3f p95 %.3f p99 %.3f max %.3f" % [sorted[roundi(n*0.50)],
 		sorted[roundi(n*0.95)],sorted[roundi(n*0.99)],sorted[-1]]
+
+## 第 7 条验收：day1、day3、day8 各取块最多的一刻；day8 另铺两边板材、加钉，取块、气、钉、牌子同时在的一刻。
+func _piles() -> void:
+	for label: String in ["day1-1","day3-1"]:
+		_start(label)
+		await _busiest(label,false)
+	rec = _full_night()
+	assert(view.setup(rec.me,rec.foe,rec.log,rec.cards,rec.opts))
+	view.playing = true
+	view.set_process(false)
+	await _busiest("day8-full",true)
+
+func _busiest(label: String, everything: bool) -> void:
+	var best := -1.0
+	var pick := 0
+	var table := view.replay.score
+	for i: int in table.events.size():
+		view.seek_event(i)
+		var f := view.frame
+		var gas := 0
+		for key: String in f.piles:
+			gas += int(key[4]=="气")
+		var pins := 0
+		for key: String in f.state.pins:
+			pins += int(int(f.state.pins[key])>0)
+		var score := f.piles.size()*10.0+(minf(gas,1)+minf(pins,1)+minf(f.state.arms.size(),1))*(30.0 if everything else 1.0)
+		if score>best:
+			best = score
+			pick = i
+	view.seek_event(pick)
+	var f := view.frame
+	print(label," 块 ",f.piles.size()," 钉 ",f.state.pins," 臂 ",f.state.arms," 堆 ",f.piles.keys())
+	await _take(label)
+	f.alt = true
+	view._redraw()
+	await _take(label+"-alt")
+	f.alt = false
+	view._redraw()
+
+func _full_night() -> Dictionary:
+	return Linked.full_night(cards)
+
+## 15 第五节：收场画在战斗画面上。
+func _outcome() -> void:
+	_start("day3-1")
+	view.seek_seconds(view.replay.score.duration)
+	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"秤杆"}]},"high":1})
+	await _take("win")
+	view.show_outcome({"winner":1,"gain":{},"high":2})
+	await _take("lose")

@@ -1,6 +1,6 @@
 {
   "id": "dianzi_report",
-  "title": "差两块",
+  "title": "差两个金币",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -17,10 +17,11 @@
     "flags_all": [],
     "flags_none": [],
     "history": null,
-    "last_night": "lose"
+    "last_night": "lose",
+    "step": 1
   },
   "weight": 3,
-  "stage": "天刚鼓起来。垫子趴在当中，等你走近了才开口，像是一直在等。",
+  "stage": "天刚亮。垫子趴在中街，等你走近了才开口，像是一直在等你。",
   "bind": {
     "outer": {
       "pick": "outermost",
@@ -34,12 +35,12 @@
     },
     {
       "who": "垫子",
-      "text": "我只报数。差在哪一件，没数。"
+      "text": "我只报数。差在你哪一件物品上，我没数。"
     }
   ],
   "choices": [
     {
-      "text": "请它报到是哪一件",
+      "text": "请它报出是哪一件",
       "need": [],
       "now": [
         {
@@ -48,12 +49,12 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "{report_item}。那一下晚了。晚多少，报过了。"
+        "text": "是{report_item}。那一下晚了。晚了多少，刚才报过了。"
       },
       "later": []
     },
     {
-      "text": "把{outer}今晚撤下",
+      "text": "今晚先把{outer}从架上拿下来",
       "need": [],
       "now": [
         {
@@ -62,9 +63,18 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "撤了，差的就不是这个数。是几，明早报。"
+        "text": "撤了它，差的就不是这个数了。差多少，明早再报。"
       },
-      "later": []
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "垫子",
+            "text": "昨晚{report}。撤下的那件，不在数里。"
+          }
+        }
+      ]
     },
     {
       "text": "让它数一数你",
@@ -76,7 +86,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "一只。歇过零场。……这句是说我。"
+        "text": "一个。一场都没歇过。……这句是说我自己。"
       },
       "later": [
         {
@@ -84,7 +94,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "昨天数了你一回，一只。今天也是一只。"
+            "text": "昨天数了你一回，一个。今天还是一个。"
           }
         }
       ]

@@ -1,12 +1,18 @@
 extends "res://src/view/screens/day_screen.gd"
+const Parts := preload("res://src/view/screens/page_parts.gd")
 ## 图鉴只展示外壳交来的内容，未见过的条目不注册详情热区。
-const TABS := ["物品","居民","旧提手"]
+## 16：信息栏写「图鉴」；左边场景区上面一排分页（物品、居民、以前的架子、名词解释），下面是这一页的东西；
+## 右边说明栏是统一的物品卡（和商店那张一样，效果全显示），点一件就固定显示那一件；主按钮「回去」。
+## 图鉴和这一局的架子无关，不画我的区：左边铺到底放更多物品，说明栏主按钮下面写一共见过多少。
+const TABS := ["物品","居民","以前的架子","名词解释"]
+const PER_PAGE := 15
 var tab: int
 var families: Array[String] = []
 var fam: int
 var page: int
 var quote_page: int
 var entries: Array = []
+var picked: Dictionary = {}
 
 func reset_page() -> void:
 	super.reset_page()
@@ -25,6 +31,7 @@ func select_tab(index: int) -> void:
 func filter_entries() -> void:
 	quote_page = 0
 	page = 0
+	picked = {}
 	entries = []
 	if tab != 0:
 		entries = body.get("people" if tab == 1 else "past",[])
@@ -39,8 +46,13 @@ func back() -> void:
 	else:
 		send({"do":"back"})
 
+func full_panel() -> bool:
+	return overlay == "terms" or super.full_panel()
+
 func activate(z: Dictionary) -> void:
-	if z.id.begins_with("tab"):
+	if z.id == "tab3":
+		open_terms()
+	elif z.id.begins_with("tab"):
 		select_tab(int(z.id.trim_prefix("tab")))
 	elif z.id.begins_with("family"):
 		fam = int(z.id.trim_prefix("family"))
@@ -48,79 +60,122 @@ func activate(z: Dictionary) -> void:
 	elif z.id in ["prev","more"]:
 		page += -1 if z.id == "prev" else 1
 		quote_page = 0
+		picked = {}
 	elif z.id in ["earlier","later"]:
 		quote_page += -1 if z.id == "earlier" else 1
+	elif not z.card.is_empty() and z.action.is_empty():
+		picked = z.card
+		last_read = {}
 	else:
 		super.activate(z)
 
+## 物品卡放在右边说明栏，占满信息栏下到本页按钮上的整块。
+func reading_area() -> Rect2:
+	if overlay != "":
+		return super.reading_area()
+	return side_read_rect()
+
 func paint() -> void:
-	slab(Rect2(-margin.x,-margin.y,margin.x+395,size.y+15),PLUM,3)
-	words(Rect2(43,48,331,110),"见过的",69,PAPER,true)
-	for i: int in 3:
-		var id: String = "tab%d" % i
-		var r := Rect2(53,267+i*159,307,106)
-		slab(r,PAPER if tab == i else INK,-7)
-		words(r,TABS[i],40,INK if tab == i else PAPER,true,1)
-		target(id,r)
-		option(id)
-	button("back",Rect2(57,891,292,104),"回去",{},true)
+	Parts.page_bar(self,"图鉴",page_note())
+	Parts.side_column(self)
+	tabs()
 	if entries.is_empty():
-		words(Rect2(526,392,1237,202),"还没碰见过。",50,PLUM,true,1)
-		return
-	if tab == 0:
+		words(Rect2(40,400,1200,200),"还没碰见过。",50,PLUM,true,1)
+	elif tab == 0:
 		catalog()
 	elif tab == 1:
 		resident(entries[page])
 	else:
-		old_handle(entries[page])
-	var total: int = ceili(entries.size()/15.0) if tab == 0 else entries.size()
-	if page > 0:
-		button("prev",Rect2(472,930,279,96),"前一页")
-	if page+1 < total:
-		button("more",Rect2(1539,930,277,96),"后一页")
-	words(Rect2(835,921,640,103),"%d / %d" % [page+1,total],33,INK,true,1)
+		old_shelf(entries[page])
+	var total: int = page_count()
+	if total > 1:
+		var unit: String = "页" if tab == 0 else ("位" if tab == 1 else "个")
+		button("prev",L.cell(0,0,2),"前一"+unit,{},false,"已是第一"+unit if page == 0 else "",30)
+		button("more",L.cell(0,1,2),"后一"+unit,{},false,"已是最后一"+unit if page+1 >= total else "",30)
+	primary_button("back","回去",{})
+	words(Rect2(1300,792,600,250),count_text(),26,PLUM,false,0,4)
 
+func page_count() -> int:
+	return ceili(entries.size()/float(PER_PAGE)) if tab == 0 else entries.size()
+
+func page_note() -> String:
+	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子",""][tab]
+	if page_count() > 1:
+		note += "　第 %d / %d %s" % [page+1,page_count(),"页" if tab == 0 else "个"]
+	return note
+
+func count_text() -> String:
+	var seen: int = 0
+	for c: Dictionary in body.get("items",[]):
+		if c.get("seen",true):
+			seen += 1
+	return "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+
+## 分页：选中的那页绿底，其余墨色。
+func tabs() -> void:
+	var w: float = 1232.0/TABS.size()
+	for i: int in TABS.size():
+		var id: String = "tab%d" % i
+		var r := Rect2(24+i*w,100,w-12,72)
+		slab(r,GREEN if tab == i else INK,-3)
+		words(r.grow(-6),TABS[i],32,PAPER,true,1)
+		target(id,r)
+		option(id)
+	draw_line(Vector2(24,184),Vector2(1256,184),INK,4)
+
+func default_reading() -> Dictionary:
+	if overlay != "":
+		return super.default_reading()
+	if not picked.is_empty():
+		return picked
+	if tab == 0:
+		for i: int in range(page*PER_PAGE,mini(page*PER_PAGE+PER_PAGE,entries.size())):
+			if entries[i].get("seen",true):
+				return entries[i]
+	elif tab == 2 and not entries.is_empty():
+		var shelf: Array = entries[page].get("shelf",[])
+		if not shelf.is_empty():
+			return shelf[0]
+	return {}
+
+## 物品页：一排类型（滚球、堆叠……），下面三排五列。
 func catalog() -> void:
-	var step: float = 1366.0/maxi(families.size(),1)
+	var step: float = 1232.0/maxi(families.size(),1)
 	for i: int in families.size():
-		var r := Rect2(463+i*step,80,step-11,82)
-		slab(r,GREEN if i == fam else INK,-4)
-		var start: float = r.get_center().x
-		if mark("families",families[i],Rect2(start-51,95,48,48),true):
-			words(Rect2(start-1,80,55,82),families[i],32,PAPER,true,1)
-		else:
-			words(r,families[i],33,PAPER,true,1)
+		var r := Rect2(24+i*step,198,step-10,64)
+		var label: String = Copy.family_name(families[i])
+		if i == fam:
+			draw_rect(r,INK,false,4)
+		mark("families",families[i],Rect2(r.position.x+6,r.position.y+10,44,44),true)
+		words(Rect2(r.position.x+50,r.position.y,r.size.x-54,r.size.y),label,26,INK,i == fam,1)
 		target("family%d" % i,r)
-	for i: int in 3:
-		beam(Rect2(459,201+234*i,1394,20))
-	for i: int in mini(entries.size()-page*15,15):
-		var c: Dictionary = entries[i+page*15]
+	for i: int in mini(entries.size()-page*PER_PAGE,PER_PAGE):
+		var c: Dictionary = entries[i+page*PER_PAGE]
 		var seen: bool = c.get("seen",true)
-		var x: float = 471+(i%5)*278
-		var y: float = 224+floori(i/5.0)*234
-		var r := Rect2(x,y,245,197)
-		draw_line(Vector2(x+123,y-7),Vector2(x+123,y+62),INK,6)
-		item(c,Rect2(x+5,y+14,235,138),not seen)
-		words(Rect2(x,y+152,245,50),c.name if seen else "？",27,INK,true,1)
+		var r := Rect2(30+(i%5)*246,280+floori(i/5.0)*262,230,248)
+		if seen and str(picked.get("id","")) == str(c.id):
+			draw_rect(r,GREEN,false,6)
+		item(c,Rect2(r.position.x+8,r.position.y+10,r.size.x-16,170),not seen)
+		words(Rect2(r.position.x,r.position.y+186,r.size.x,56),c.name if seen else "？",27,INK,true,1,2)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
 
+## 居民页：左边站着的人，右边说过的话，一页四句。
 func resident(p: Dictionary) -> void:
-	words(Rect2(496,66,641,137),p.name,73,INK,true)
-	standing(p.name,728,798,577)
-	beam(Rect2(415,762,653,68),43)
+	name_with_role(Rect2(40,200,1200,90),str(p.name),56,INK)   # 身份小一号写在名字前面
+	standing(p.name,330,1020,640)
 	var total: int = ceili(p.lines.size()/4.0)
-	if quote_page > 0:
-		button("earlier",Rect2(1146,87,307,83),"前几句",{},false,"",29)
-	if quote_page+1 < total:
-		button("later",Rect2(1493,87,307,83),"后几句",{},false,"",29)
 	var start: int = quote_page*4
 	for i: int in range(start,mini(start+4,p.lines.size())):
 		var raw: Variant = p.lines[i]
 		var text: String = str(raw.text) if raw is Dictionary else str(raw)
-		words(Rect2(1090,235+(i-start)*155,730,148),text,30,PLUM,false,0,4)
+		Parts.paragraph(self,Rect2(660,310+(i-start)*170,590,160),text,30,PLUM,4)
+	if total > 1:
+		button("earlier",Rect2(660,990,290,72),"前几句",{},false,"没有了" if quote_page == 0 else "",28)
+		button("later",Rect2(960,990,290,72),"后几句",{},false,"没有了" if quote_page+1 >= total else "",28)
 
-func old_handle(p: Dictionary) -> void:
-	words(Rect2(477,87,1331,127),p.name,59,INK,true)
-	words(Rect2(480,234,1314,147),p.origin,33,PLUM,false,0,3)
-	row(p.shelf,Rect2(468,448,1359,317))
+## 以前的架子：那一局的名字、怎么结束的，下面整排物品；停在一件上，右边看说明。
+func old_shelf(p: Dictionary) -> void:
+	words(Rect2(40,200,1200,90),str(p.name),52,INK,true)
+	Parts.paragraph(self,Rect2(40,296,1200,130),str(p.get("origin","")),30,PLUM,3)
+	row(p.get("shelf",[]),Rect2(40,470,1200,300))

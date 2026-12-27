@@ -295,7 +295,8 @@ def residents_of(day):
     return [w for w in ten for _ in range(2)]          # 多排几位，凑不出合格的就往后顺，凑满 PER_DAY 为止
 
 
-def make_day(lab, day, used, log=print):
+def make_day(lab, day, used, log=print, only=None, salt=""):
+    """only 给了就只做这几个位置（[(序号, 居民)]），salt 换随机种子，重做时用。"""
     from foes import player_panel
     catalog, rules = lab.catalog, lab.rules
     ids = L.pool_ids(catalog)
@@ -308,8 +309,9 @@ def make_day(lab, day, used, log=print):
     if conf["mode"] == "one":
         armed = [i for i in armed if all(attack_of(i, t, catalog) == [] or
                                          {k for k, _ in attack_of(i, t, catalog)} <= SIMPLE for t in range(4))]
-    for k, who in enumerate(residents_of(day)):
-        if len(out) >= PER_DAY:
+    slots = only if only is not None else list(enumerate(residents_of(day)))
+    for k, who in slots:
+        if only is None and len(out) >= PER_DAY:
             break
         fams = RESIDENTS[who]["fams"]
         fam = fams[k % len(fams)]
@@ -317,14 +319,14 @@ def make_day(lab, day, used, log=print):
         if conf["mode"] == "one":            # 只许一手：别的件里不能再带招
             pool = [i for i in pool if i not in attack_items([i], catalog)]
         own = [i for i in armed if fam in (catalog.items[i]["fam"], catalog.items[i].get("fam2"))] or armed
-        rng = random.Random(f"t{day}-{k}")
+        rng = random.Random(f"t{day}-{k}{salt}")
         band = BAND_CYCLE[k % len(BAND_CYCLE)]
         spec = foe_spec(day, band, catalog, rules)
         mix = pool if conf["mode"] == "one" else list(dict.fromkeys(pool + armed))
         cands = []
         for attempt in range(5):             # 主招凑不出合格的阵容就换一件再试
             anchors = pick_anchors(rng, own, armed, used, conf["mode"], catalog)
-            cands = evolve_one(lab, spec, mix, anchors, people, seed=f"t{day}-{k}-{attempt}",
+            cands = evolve_one(lab, spec, mix, anchors, people, seed=f"t{day}-{k}-{attempt}{salt}",
                                mode=conf["mode"], nails=conf["nails"])
             if cands:
                 used.update(anchors)
@@ -341,9 +343,25 @@ def make_day(lab, day, used, log=print):
         row["gain_twin"] = round(100 * twin)
         out.append(row)
         log(f"  d{day}-{k + 1:02d} {who} 想要{band}→{real} 胜率 {100 * win:.0f}% 收益 {100 * gain:+.0f} 孪生 {100 * twin:+.0f} {L.describe(genes, catalog)}")
-    for n, row in enumerate(out):            # 跳过的不占号
-        row["id"] = f"d{day}-{n + 1:02d}"
+    if only is None:
+        for n, row in enumerate(out):        # 跳过的不占号
+            row["id"] = f"d{day}-{n + 1:02d}"
     return out
+
+
+def redo(lab, day, ids, log=print):
+    """重做这几套：同一位居民、同一档，换主招再来，编号不变。其余各套的主招都不再用。"""
+    path = FOES_DIR / f"d{day}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    used = {r["key"][0] for p in FOES_DIR.glob("d*.json") for r in json.loads(p.read_text(encoding="utf-8"))}
+    for fid in ids:
+        n = next(k for k, r in enumerate(rows) if r["id"] == fid)
+        got = make_day(lab, day, used, log, only=[(n, rows[n]["who"])], salt="r")
+        if got:
+            got[0]["id"] = fid
+            rows[n] = got[0]
+            log(f"  {fid} 重做好了")
+    write_day(day, rows)
 
 
 def audit(lab, days):
@@ -361,9 +379,10 @@ def audit(lab, days):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("cmd", choices=("make", "audit"))
+    parser.add_argument("cmd", choices=("make", "audit", "redo"))
+    parser.add_argument("--ids", default="", help="redo 用：d6-01,d6-07")
     parser.add_argument("--days", default="3,4,5,6")
-    parser.add_argument("--procs", type=int, default=8)
+    parser.add_argument("--procs", type=int, default=5)
     args = parser.parse_args()
     days = [int(x) for x in args.days.split(",")]
     with B.open_lab(args.procs) as lab:
@@ -374,6 +393,13 @@ def main():
             bad = [r for r in rows if not r[2] or r[3] < 100 * CONF[r[6]]["gain"] or r[3] - r[4] < 100 * CONF[r[6]]["trick"]]
             print(f"{len(rows)} 套，没招或换摆法收益不够的 {len(bad)} 套")
             return 1 if bad else 0
+        if args.cmd == "redo":
+            by_day = {}
+            for fid in args.ids.split(","):
+                by_day.setdefault(int(fid[1:fid.index("-")]), []).append(fid)
+            for day, ids in by_day.items():
+                redo(lab, day, ids)
+            return 0
         used = set()
         for path in FOES_DIR.glob("d*.json"):
             if int(path.stem[1:]) not in days:

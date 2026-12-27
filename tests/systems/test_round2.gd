@@ -57,21 +57,21 @@ func test_main_index_pinned(t) -> void:
 func test_early_clash_three_paths(t) -> void:
 	var a: Dictionary = S.swap_part(H.hand(1, "shiniezi", 1, 1), "mouth", {"part": "k05"})["item"]
 	var b: Dictionary = S.swap_part(H.hand(2, "shiniezi", 1, 0), "lining", {"part": "c19"})["item"]
-	t.refused(S.merge(a, b), "太便宜", "合档带进开场敞开和赶早")
-	t.refused(S.add_dent(a, {"id": "men"}), "太便宜", "后来压出闷也不行")
+	t.refused(S.merge(a, b), "太占便宜", "合档带进开场敞开和赶早")
+	t.refused(S.add_dent(a, {"id": "men"}), "太占便宜", "后来压出闷也不行")
 	var q: Dictionary = S.accept_quest(H.hand(3, "shiniezi", 1, 1), "douhao", 3)["item"]
-	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "太便宜", "开场白撞开场水")
+	t.refused(S.swap_part(q, "mouth", {"part": "k21"}), "太占便宜", "开场白撞开场水")
 
 
 func test_deliver_dent_from(t) -> void:
 	var h: Dictionary = S.accept_quest(H.hand(1, "gundan"), "menkan", 3)["item"]
 	var d: Dictionary = S.deliver(h)["item"]
 	t.eq(d["dents"][0], {"id": "yan", "from": "menkan"}, "痕记着是哪件托付磕的")
-	t.eq(TX.dent_text(d["dents"][0]), "捎过「半块旧门槛」。正下方那段，我的圆块滚不出去。", "说明前头接来历")
+	t.eq(TX.dent_text(d["dents"][0]), "送过「半块旧门槛」。我方圆球滚到它下方会停下，不会滚走。", "说明前头接来历")
 
 
 func test_handles(t) -> void:
-	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "不许合档", "两头钩不许合")
+	t.refused(S.merge(H.hand(1, "gundan"), H.hand(2, "gundan"), [], {}, {"no_merge": true}), "不能合成升级", "两头钩不许合")
 	var two := H.hand(1, "gundan", 0, 1, {"mouth": {"part": "k01"}})
 	t.passed(S.swap_part(two, "bottom", {"part": "d02"}, {}, {"both_parts": true, "foreign_max": 3}), "两头钩口底都能换")
 	var nap := A.item(H.hand(1, "gundan"), {"opts": {"nap_empty": 30}})
@@ -87,18 +87,18 @@ func test_belly_free_dent(t) -> void:
 
 
 func test_pct_words(t) -> void:
-	t.eq(TX.pct(100), "十成力", "十成")
-	t.eq(TX.pct(55), "五成半力", "五成半")
-	t.eq(TX.pct(60), "六成力", "六成")
-	t.eq(TX.pct(170), "1.7 倍力", "倍")
+	t.eq(TX.pct(100), "100%", "原样")
+	t.eq(TX.pct(55), "55%", "五十五")
+	t.eq(TX.pct(61), "60%", "按五取整")
+	t.eq(TX.pct(170), "170%", "超过一倍")
 
 
 func test_texts_have_numbers(t) -> void:
 	var s := TX.plank_text("dingban", 5)
 	t.ok(not s.contains("{n}") and s != "", "板材的数填上了：%s" % s)
 	var p := TX.part_text("k09", H.hand(1, "yacangshi", 1, 1))
-	t.ok(p.contains("成") and not p.contains("{pct}"), "里应装在压舱石上写明几成力：%s" % p)
-	t.ok(TX.flaw_off_text(1, "xintoushi").contains("成"), "卸毛病写明剩几成力")
+	t.ok(p.contains("%") and not p.contains("{pct}"), "里应装在压舱石上写明效果是原来的百分之几：%s" % p)
+	t.ok(TX.flaw_off_text(1, "xintoushi").contains("%"), "修好缺陷写明效果是原来的百分之几")
 
 
 func test_no_placeholder_left(t) -> void:

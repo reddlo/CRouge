@@ -5,30 +5,38 @@
   "from": "一堆",
   "to": "隔代",
   "days": 3,
-  "dent": "带小",
+  "dent": "daixiao",
   "switch": [],
   "accept": [
     {
       "who": "一堆",
-      "text": "输了表决的十八个想出去住。——听说隔代家空着三级台阶。"
+      "text": "表决输了的十八颗想出去住。——听说木斗家空着三级台阶。"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "那十八个还好吗？——它们不跟我们说话。——它们在你肚里表决。"
+      "text": "那十八颗还好吗？——它们不跟我们说话。——它们在你那件物品里表决。"
     }
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "十八颗一出口袋，就往木斗断掉的那三级台阶上爬，坐得满满的。"
+    },
+    {
       "who": "隔代",
-      "text": "三级台阶，坐满了。热闹。／这句是老的说的。"
+      "text": "三级台阶，坐满了。热闹。"
+    },
+    {
+      "who": "小的",
+      "text": "不是老二老三老四。"
     }
   ],
   "expire": [
     {
       "who": "一堆",
-      "text": "十八个回来了。——不是回来，是没走成。——{vote:22}，没走成。"
+      "text": "十八颗回来了。——不是回来，是没走成。——{vote:22}，没走成。"
     }
   ],
   "on_deliver": [
@@ -48,5 +56,7 @@
     "duoyili"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

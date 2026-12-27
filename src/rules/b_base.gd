@@ -67,6 +67,10 @@ var water_line := 0
 var touching := -1
 var streak := 0
 var called := 0
+var banked := PackedInt32Array([0, 0])   # 每边已经装满、锁住的桶数（第四轮试玩：装满的桶不会丢）
+var counted := false                     # 这一拍的 step_count 数过没有（装水日志的 done，给回放用）
+var announced := PackedInt32Array([0, 0])   # 每边已经喊过几声（多装补满的桶先锁住，声等下一拍再喊）
+var dry_until := PackedInt32Array([0, 0])   # 每边到第几拍以前装不进水（「对方 N 秒装不进水」）
 var nails := 0
 var popped := 0
 var winner := NO_WIN
@@ -175,6 +179,18 @@ func note(k: String, u: T.Unit, o: String, n: int, x: Dictionary = {}) -> int:
 	return add_ev(k, u.ref, cause, o, n, chain, layer, null, x)
 
 
+## 这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。
+func water_of(side: int) -> int:
+	return streak if touching == side else banked[side] * side_ticks[side]
+
+
+## 装水日志带的两边桶里水（拍），给回放用：w0 我方、w1 对方。
+func water_x(x: Dictionary) -> Dictionary:
+	x["w0"] = water_of(0)
+	x["w1"] = water_of(1)
+	return x
+
+
 func miss(u: T.Unit, why: String) -> void:
 	if log_on:
 		add_ev("没成", u.ref, cause, "", 0, chain, layer, null, {"why": why})
@@ -202,7 +218,7 @@ static func parts(n: int, segs: PackedInt32Array) -> PackedInt32Array:
 ## 落块（第 5 节）。先戳气，再加分量。整下只算一次「落块」。带小的其中几成挪到往里一段。
 func land(u: T.Unit, shape: int, weight: int, segs: PackedInt32Array) -> void:
 	if weight <= 0:
-		miss(u, "落了个空")
+		miss(u, "放的重量是零")
 		return
 	var inner := weight * u.leak_in / 100
 	var rest := weight - inner
@@ -269,7 +285,7 @@ func put(u: T.Unit, side: int, seg: int, shape: int, n: int) -> int:
 func pinned(p: int, u: T.Unit) -> bool:
 	if pins[p / 4] >= t:
 		if u != null:
-			miss(u, "按着")
+			miss(u, "被按住，动不了")
 		return true
 	return false
 
@@ -291,7 +307,7 @@ func move(src: int, dst: int, n: int, how: String, u: T.Unit) -> void:
 	var keeper := seat_guard(src, dst, u)
 	if keeper != null:
 		if u != null:
-			miss(u, "占座")
+			miss(u, "那一段被占着")
 		else:
 			var gi := log_board("挡", keeper.ref, T.pile_ref(src), n)
 			out.append(T.Ev.new(T.E_BLOCK, dst / 12, n, keeper, src, gi, dst / 12))
@@ -318,7 +334,7 @@ func sink(p: int, n: int, how: String, u: T.Unit) -> void:
 	if u != null and u.side != p / 12 and board.prot_side == p / 12:
 		n = mini(n, board.w[p] - board.prot[p % 12])   # 护着的敲不掉
 		if n <= 0:
-			miss(u, "护着")
+			miss(u, "被护着，削不动")
 			return
 	var got := board.remove(p, n)
 	if got <= 0:

@@ -26,6 +26,15 @@ func _initialize() -> void:
 	t_views()
 	t_main_scene()
 	t_preview()
+	load("res://tests/shell/t_save.gd").new(self).all()
+	load("res://tests/shell/t_hand.gd").new(self).all()
+	_async.call_deferred()
+
+
+## 要进场景树、要等帧的测试（主入口的流程）放在这里。
+func _async() -> void:
+	await load("res://tests/shell/t_flow.gd").new(self).all()
+	_wipe(ProjectSettings.globalize_path(TMP_ROOT))   # 跑完把这一次的临时目录删掉
 	for f: String in fails:
 		print("失败：", f)
 	print("外壳测试 %d 条，失败 %d 条" % [count, fails.size()])
@@ -38,10 +47,25 @@ func ok(cond: bool, what: String) -> void:
 		fails.append(what)
 
 
+## 临时存档目录都放在 user://dev/tmp/shell-test/ 下（编辑器引擎的用户目录），跑完整个删掉；
+## 以前直接放 user:// 根，在 %APPDATA%\HeavyEnd\ 下攒了六千多个 shell-test-* 目录。
+const TMP_ROOT := "user://dev/tmp/shell-test/"
+
 func temp_dir(tag: String) -> String:
-	var d := "user://shell-test-%s-%d/" % [tag, Time.get_ticks_usec()]
+	var d := TMP_ROOT.path_join("%s-%d" % [tag, Time.get_ticks_usec()])+"/"
 	DirAccess.make_dir_recursive_absolute(d)
 	return d
+
+
+static func _wipe(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for sub: String in dir.get_directories():
+		_wipe(path.path_join(sub))
+	for f: String in dir.get_files():
+		DirAccess.remove_absolute(path.path_join(f))
+	DirAccess.remove_absolute(path)
 
 
 func t_args() -> void:
@@ -90,14 +114,15 @@ func t_clear_all() -> void:
 
 
 func t_migrate() -> void:
-	var items := {"gundan": {}, "xin": {}, "pan": {}}
-	var table := {"jiu": "xin", "mei": null}
-	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "bag": []}
-	ok(Store.migrate(st, table, items) == "", "改过名的能换")
-	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin", "物品和补件来源都换了")
-	var bad := {"shelf": [{"id": "mei"}], "bag": [{"id": "pan", "inner": {"id": "buzhidao"}}]}
-	var why := Store.migrate(bad, table, items)
-	ok(why.contains("mei") and why.contains("buzhidao"), "删掉的和不认识的都说出来")
+	var M: Script = load("res://src/shell/migrate.gd")
+	var st := {"shelf": [{"id": "jiu", "inner": {"id": "gundan"}, "mouth": {"from": "jiu"}}], "tonight": {"items": [{"id": "jiu"}]}}
+	M._rename_deep(st, {"jiu": "xin"})
+	ok(st.shelf[0].id == "xin" and st.shelf[0].mouth.from == "xin" and st.tonight.items[0].id == "xin", "改过名的编号在整份存档里都换掉")
+	var s := RunFlow.new_run(4, "plain", 0, {})
+	ok(M.run(s.duplicate(true), RunData.items()) == "", "这一版的新局能接")
+	var bad := s.duplicate(true)
+	bad.shelf[0]["id"] = "shalou"
+	ok(str(M.run(bad, RunData.items())).contains("shalou"), "自己架上有已删物品要说出来")
 	ok(Store.renamed().has("shalou"), "对照表读得到")
 
 
@@ -177,7 +202,7 @@ func t_preview() -> void:
 
 
 class FakeMain extends Node:
-	var store := Store.new("user://shell-test-none/")
+	var store := Store.new("user://dev/tmp/shell-test/none/")
 	var meta := {"runs": 0}
 	var prefs := Store.DEFAULTS.duplicate()
 	var args := {}

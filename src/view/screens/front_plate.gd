@@ -6,6 +6,7 @@ var message: String
 var label: String
 var cursor: Vector2
 var bounds: Vector2
+var notice_area: Rect2
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,8 +34,12 @@ func _draw() -> void:
 		slab(rect,INK)
 		words(rect,label,46,PAPER,true,1)
 	if message != "":
-		slab(Rect2(250,634,1420,133),INK,-5)
-		words(Rect2(281,637,1358,121),message,32,PAPER,false,1,3)
+		var r := Rect2(250,634,1420,133)
+		if notice_area.has_area():
+			r.size = notice_area.size.min(Vector2(1420,178))
+			r.position = notice_area.get_center()-r.size*0.5
+		slab(r,INK,-4)
+		words(r.grow(-9),message,32,PAPER,false,1,4)
 	if turn > 0:
 		flip()
 

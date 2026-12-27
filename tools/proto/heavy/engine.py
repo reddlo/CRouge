@@ -60,6 +60,7 @@ class Battle(PlankOps, WaterOps):
         self.cause = -1
         self.out = []                          # 这一下里发生的事，等着别人响应
         self.first = 0                         # 这一拍谁先手
+        self._tie = None                       # 压力一样大时谁先手（按两边架子算一次）
         self.posture = 0                       # 1 我低，-1 我高，0 平
         self.tilt_run = 0
         self.shift, self.rise = 0, 0
@@ -79,6 +80,11 @@ class Battle(PlankOps, WaterOps):
         self.nest = 0                          # 照做、抖、催套了几层
         self.ringing = None
         self.rushed = [0, 0]                   # 每边这一场被抢了几拍
+        self.banked = [0, 0]                   # 每边已经装满、锁住的桶数（第四轮试玩：装满的桶不会丢）
+        self.dry_until = [0, 0]                # 每边到第几拍以前装不进水
+        self.counted = False                   # 这一拍的 step_count 数过没有（装水日志的 done）
+        self.announced = [0, 0]                # 每边已经喊过几声（多装补满的桶先锁住，声等下一拍再喊）
+        self.rain_by = ""                      # 雨停时水一样多、看重量判的写「重」
         self.shields = []                      # 护着的块：(边, 段, 形状, 多少, 到第几拍)
         self.free_call = [max((x.free_call for x in us), default=0) for us in self.units]
         self.free_used = [False, False]
@@ -105,6 +111,7 @@ class Battle(PlankOps, WaterOps):
         self.opening()
         while self.winner is None:
             self.t += 1
+            self.counted = False
             self.step_expire()
             self.step_water_surface()
             if self.t % self.rules.ticks_per_sec == 0:
@@ -262,6 +269,7 @@ class Battle(PlankOps, WaterOps):
 
     def step_count(self):
         """§13：看谁沾水，数一声。被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」。"""
+        self.counted = True
         was, before = self.touching, self.called
         self._count()
         if before and was >= 0 and self.touching != was and self.winner is None and "break" in self.listen[0]:
@@ -281,14 +289,22 @@ class Battle(PlankOps, WaterOps):
             side = -1
         if side != self.touching:
             if self.touching >= 0:
-                self.log.add(self.t, "离", "板", o=str(self.touching), n=self.called, diff=diff)
+                self.log.add(self.t, "离", "板", o=str(self.touching), n=self.called, diff=diff,
+                             w=self.banked[self.touching] * self.side_ticks[self.touching], done=1,
+                             w0=self.banked[0] * self.side_ticks[0], w1=self.banked[1] * self.side_ticks[1])
                 if self.called:
                     self.breaks.append(self.called)
             if side >= 0:
                 self.log.add(self.t, "沾", "板", o=str(side), diff=diff,
-                             line=self.water_line * (100 + self.lift[side]) // 100)
-            self.touching, self.streak, self.called = side, 0, 0
+                             line=self.water_line * (100 + self.lift[side]) // 100,
+                             w=self.banked[side] * self.side_ticks[side], done=1,
+                             w0=self.banked[0] * self.side_ticks[0], w1=self.banked[1] * self.side_ticks[1])
+            self.touching = side
+            self.called = self.announced[side] if side >= 0 else 0  # 从锁住的桶数接着装，没满的那一截丢了；喊过几声照记
+            self.streak = self.banked[side] * self.side_ticks[side] if side >= 0 else 0
         if side < 0 or self.t <= self.rules.count_from:
+            return
+        if self.t < self.dry_until[side]:              # 装不进水：沾着也不涨
             return
         if self.streak == 0 and not self.free_used[side] and self.free_call[side]:
             self.streak = self.free_call[side]          # 头一回计数免掉几拍
@@ -296,8 +312,11 @@ class Battle(PlankOps, WaterOps):
         self.streak += 1
         if self.streak // self.side_ticks[side] > self.called:
             self.called += 1                    # 一拍最多喊一声
+            self.banked[side] = max(self.banked[side], self.called)   # 装满就锁住
+            self.announced[side] = self.called
             self.calls_log.append((self.t, side, self.called))
-            i = self.log.add(self.t, "声", "垫子", o=str(side), n=self.called)
+            i = self.log.add(self.t, "声", "垫子", o=str(side), n=self.called, w=self.streak, done=1,
+                              w0=self.water_of(0), w1=self.water_of(1))
             if self.called >= self.need[side]:
                 self.finish(side, "数满")
                 return
@@ -315,18 +334,36 @@ class Battle(PlankOps, WaterOps):
             return
         if self.nails and self.t >= self.rules.nail_deadline:
             self.finish(1, "钉子没崩完")
-        elif self.t >= self.rules.end_tick:
+        elif self.t >= self.rules.end_tick:          # 雨停：水多的一方赢，一样多看板子
+            w0 = self.water_of(0) * self.side_ticks[1]
+            w1 = self.water_of(1) * self.side_ticks[0]
             diff = self.board.diff()
-            self.finish(0 if diff > 0 else (1 if diff < 0 else -1), "雨停")
+            self.finish(0 if w0 > w1 else 1 if w1 > w0 else (0 if diff > 0 else (1 if diff < 0 else -1)), "雨停")
+            if w0 == w1 and self.winner != -1:
+                self.rain_by = "重"                    # 水一样多，看谁更重（横幅要写）
         if self.winner is not None:
-            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason)
+            extra = {"w0": self.water_of(0), "w1": self.water_of(1)} if self.reason == "雨停" else {}
+            if self.rain_by:
+                extra["by"] = self.rain_by
+            self.log.add(self.t, "完", "板", n=self.winner, why=self.reason, **extra)
+
+    def water_of(self, side):
+        """这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。"""
+        return self.streak if self.touching == side else self.banked[side] * self.side_ticks[side]
 
     def finish(self, winner, reason):
         self.winner, self.reason = winner, reason
 
     def _who_first(self):
-        """§2.2：这一拍的先手。压力小的一边先；一样大就我先。"""
-        return 1 if self.board.diff() > 0 else 0
+        """§2.2：这一拍的先手。压力小的一边先；一样大比两边架子排成的字，小的先（左右对调结果一样）。"""
+        d = self.board.diff()
+        return 1 if d > 0 else (0 if d < 0 else self._tie_first())
+
+    def _tie_first(self):
+        if self._tie is None:
+            keys = [",".join(f"{u.c.name}/{u.c.tier}/{u.cell}" for u in self.units[side]) for side in (0, 1)]
+            self._tie = 1 if keys[1] < keys[0] else 0
+        return self._tie
 
     def posture_of(self, side):
         return self.posture if side == 0 else -self.posture
@@ -353,7 +390,7 @@ class Battle(PlankOps, WaterOps):
             self.do_full_of(u, u.inner, self.inner_power(u))
             self.borrowed = False
         if not did:
-            self.miss(u, "没成")
+            self.miss(u, "没有能做的事")
         self._retire(u)
         self.expand({u}, 1)
 
@@ -389,7 +426,7 @@ class Battle(PlankOps, WaterOps):
             if ab.on != "full":
                 continue
             if copied and any(a["a"] == "copy" for a in ab.acts):
-                self.miss(u, "照做不了")
+                self.miss(u, "不能复制复制效果")
                 continue
             did |= self.do_ability(u, ab, None, pct)
         return did
@@ -458,21 +495,25 @@ class Battle(PlankOps, WaterOps):
         self.cause = -1
 
     def expand(self, done, layer):
-        """§12.1：先发生的先响应。一条连锁三层，一件物品只响应一次。"""
+        """§12.1：先发生的先响应。一条连锁三层，一件物品只响应一次；
+        同一件对同一件事挂着几条口，算这一次应，按次序都做，同链和两秒只在头一条查。"""
         queue = deque()
+        took = {}                              # 件 → 它这回应的那件事；同一件事的几条口算一次应
         self._enqueue(queue, layer + 1)
         while queue:
             u, ab, ev, lv = queue.popleft()
             if not self._can_do(u, ab, ev):
                 continue
-            stop = self._stopped(u, ev, lv, done)
+            again = took.get(u) is ev
+            stop = ("被封住了" if u.lid_until and ev.kind != "start" else "") if again else self._stopped(u, ev, lv, done)
             if stop:
-                kind = "没成" if stop == "盖着" else "到头"
+                kind = "没成" if stop == "被封住了" else "到头"
                 self.log.add(self.t, kind, u.ref, ev.id, ch=self.chain, lv=lv, why=stop)
                 continue
             if not self._my_turn(u, ab):
                 continue
             done.add(u)
+            took[u] = ev
             if ev.kind != "start":
                 u.last_react = self.t
             self.layer = lv
@@ -484,9 +525,9 @@ class Battle(PlankOps, WaterOps):
         self.cause = -1
 
     def _stopped(self, u, ev, lv, done):
-        """本来该响应，却被哪条上限拦住了。空串表示没拦。"""
-        if u.lid_until:
-            return "盖着"
+        """本来该响应，却被哪条上限拦住了。空串表示没拦。开场那一下不看封住：两边同一拍做，左右对调要一样。"""
+        if u.lid_until and ev.kind != "start":
+            return "被封住了"
         if lv > self.rules.chain_max:
             return "三层"
         if ev.kind == "start":                 # 开场不查同链：一件可以有几条开场口
@@ -515,12 +556,11 @@ class Battle(PlankOps, WaterOps):
     # ================= 数数和水面 =================
 
     def cut(self, side, ticks, u):
-        """断声：把那一边正在数的往回拨。没在数就扑空。"""
-        if self.touching != side or self.streak <= 0:
-            return self.miss(u, "没在数")
-        self.streak = max(0, self.streak - ticks)
-        self.called = min(self.called, self.streak // self.side_ticks[side])
-        self.note("断", u, str(side), ticks, left=self.streak)
+        """让那一边 N 拍装不进水（一桶的拍数按那边装一桶要几拍折，第四轮试玩：不再倒扣）。沾着也不涨。"""
+        n = ticks * self.side_ticks[side] // 10        # ticks 按一桶 10 份记，折成这一边装一桶的拍数
+        self.dry_until[side] = max(self.dry_until[side], self.t + n)
+        self.note("断", u, str(side), n, until=self.dry_until[side], w=self.water_of(side), done=1 if self.counted else 0,
+                  w0=self.water_of(0), w1=self.water_of(1))
         return None
 
     RUSH_MAX = 10                              # 抢声每边每场合计至多几拍（第二轮）
@@ -528,14 +568,18 @@ class Battle(PlankOps, WaterOps):
     def rush(self, side, ticks, u):
         """抢声：每边每场合计至多 10 拍；最后一格不许靠抢声补满（至多抢到差一拍）。"""
         if self.touching != side or self.streak <= 0:
-            return self.miss(u, "没在数")
+            return self.miss(u, "那边没在装水")
+        if self.t < self.dry_until[side]:              # 装不进水的时候多装也不算（第四轮审查 8）
+            return self.miss(u, "装不进水，没装上")
         room = self.need[side] * self.side_ticks[side] - 1 - self.streak
         n = min(ticks, self.RUSH_MAX - self.rushed[side], room)
         if n <= 0:
-            return self.miss(u, "抢到头")
+            return self.miss(u, "多装已到上限")
         self.rushed[side] += n
         self.streak += n
-        self.note("抢", u, str(side), n, left=self.streak)
+        self.banked[side] = max(self.banked[side], self.streak // self.side_ticks[side])   # 补满的那桶当拍锁住，喊声照旧等下一拍
+        self.note("抢", u, str(side), n, left=self.streak, w=self.streak, done=1 if self.counted else 0,
+                  w0=self.water_of(0), w1=self.water_of(1))
         return None
 
     def tide(self, ticks, u):

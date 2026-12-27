@@ -41,20 +41,35 @@ static func _norm(q: Dictionary) -> Dictionary:
 	return out
 
 
-static func by_n(n: int) -> Dictionary:
-	return all().get(n, {})
+## 给了 state 时，收件人、强化写成「$old.quest_to」「$old.quest_dent」的（「没送完的一件」）按存档那一局填成真值。
+static func by_n(n: int, state: Dictionary = {}) -> Dictionary:
+	return _old(all().get(n, {}), state)
 
 
-static func by_id(id: String) -> Dictionary:
+static func by_id(id: String, state: Dictionary = {}) -> Dictionary:
 	for n in all():
 		if str(all()[n].get("id", "")) == id:
-			return all()[n]
+			return _old(all()[n], state)
 	var other := str(_alias().get(id, ""))
 	if other != "":
 		for n in all():
 			if str(all()[n].get("id", "")) == other:
-				return all()[n]
+				return _old(all()[n], state)
 	return {}
+
+
+static func _old(q: Dictionary, state: Dictionary) -> Dictionary:
+	if state.is_empty() or q.is_empty():
+		return q
+	if not str(q.get("to", "")).begins_with("$old.") and not str(q.get("dent", "")).begins_with("$old."):
+		return q
+	var out := q.duplicate()
+	for k in ["to", "dent"]:
+		var v := str(q.get(k, ""))
+		if v.begins_with("$old."):
+			var got: Variant = RunWords._old_value(state, v.trim_prefix("$old."))
+			out[k] = str(got) if got != null else ""
+	return out
 
 
 static var _alias_cache: Dictionary = {}
@@ -79,13 +94,14 @@ static func sys_id(id: String) -> String:
 
 
 ## 编号或拼音都认。
-static func resolve(v: Variant) -> Dictionary:
-	if v is int:
-		return by_n(v)
+## state 给了时 $old.quest_to 这类按往局记录填好（审查四 6）。
+static func resolve(v: Variant, state: Dictionary = {}) -> Dictionary:
+	if v is int or v is float:
+		return by_n(int(v), state)
 	var s := str(v)
 	if s.is_valid_int():
-		return by_n(int(s))
-	return by_id(s)
+		return by_n(int(s), state)
+	return by_id(s, state)
 
 
 static func same(qid: String, v: Variant) -> bool:

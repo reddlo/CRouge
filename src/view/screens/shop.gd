@@ -1,6 +1,9 @@
 extends "res://src/view/screens/workbench.gd"
 
 var selected: int = 0
+var inspected: int = -1
+# 这一趟进的是哪家店（第几天、第几步、店主）。头一次进来不默认选中货，免得从路口连点「前往」就买下第一件。
+var _visit: String = ""
 # 购买时没有 uid。等本次买入回传的新视图后，再用它给的 uid 完成指定落点。
 var delivery: Dictionary = {}
 
@@ -42,28 +45,55 @@ func reset_page() -> void:
 	if not delivery.is_empty():
 		deliver.call_deferred(delivery,view)
 		delivery = {}
-	selected = 0
-	for i: int in body.goods.size():
-		if not body.goods[i].sold:
-			selected = i
-			break
+	# 审查四 13：任何时候回到商店都不默认选中；只留玩家自己刚点过、还没卖掉的那件。
+	# 「哪一趟」带上这一局的种子和货，换一局、刷新过都算新的一趟。
+	var kept: int = selected
+	selected = -1
+	inspected = -1
+	var visit: String = "%s/%d/%d/%s/%s" % [str(top.get("seed",top.get("run",""))),int(top.get("day",0)),int(top.get("step",0)),
+		str(body.get("who","")),",".join(body.goods.map(func(g: Dictionary) -> String: return str(g.card.get("id",""))))]
+	if visit != _visit:
+		_visit = visit
+		_picked = ""
+		return
+	if kept >= 0 and kept < body.goods.size() and not body.goods[kept].sold and str(body.goods[kept].card.get("id","")) == _picked:
+		selected = kept
+		inspected = kept
+
+## 玩家点过的那件（货的 id）：只有它能在回到商店时留着选中。
+var _picked: String = ""
+func pick_good(i: int) -> void:
+	selected = i
+	inspected = i
+	_picked = str(body.goods[i].card.get("id",""))
 
 func paint() -> void:
 	header()
-	words(Rect2(25,108,129,72),"摊子",43,INK,true)
-	standing(body.who,202,230,139,mood(body))
-	beam(Rect2(23,225,259,17),-4)
-	words(Rect2(25,242,257,60),str(body.who),35,PLUM,true,1)
-	var pitch: float = 1566.0/maxi(body.goods.size(),1)
+	side_panel()
+	# 场景区左边：上面一排五件货（高卡），下面店主和它的话（对话框）；右边说明栏和按钮（16）。
+	var pitch: float = 1250.0/maxi(body.goods.size(),1)
 	for i: int in body.goods.size():
-		goods(i,body.goods[i],Rect2(301+i*pitch,102,pitch-12,201))
-	if not body.goods.is_empty():
-		detail(body.goods[selected].card,Rect2(41,316,1398,370))
+		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
-	if held.is_empty() and not guiding():
-		words(Rect2(53,688,1166,70),str(body.line),29,PLUM,false,0,2)
-		money_hint(Rect2(1237,697,638,57))
+	if not guiding():
+		standing(body.who,118,736,130,mood(body))
+		words(Rect2(10,736,226,40),with_role(str(body.who)),24,PLUM,true,1)
+		if str(body.get("trait","")) != "":   # 这家店的特色，写在店主名字旁边
+			words(Rect2(250,694,1010,32),str(body.trait),24,GREEN,true,0)
+		if held.is_empty() and str(body.line) != "":
+			var bubble := Rect2(250,540,1010,150)
+			draw_rect(bubble,PAPER)
+			draw_rect(bubble,INK,false,3)
+			shape([0,0,-34,40,24,0],PAPER,Vector2(250,640))
+			draw_line(Vector2(250,640),Vector2(216,680),INK,3)
+			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
+	money_hint(L.MONEY)
 	paint_shelf()
+
+func default_reading() -> Dictionary:
+	if overlay == "" and not body.goods.is_empty() and selected >= 0:
+		return body.goods[selected].card
+	return super.default_reading()
 
 func buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
@@ -74,77 +104,187 @@ func buy_reason(g: Dictionary, index: int) -> String:
 	if can("buy") and (not rack.has_room(g.card) or g.price > spendable() or not g.get("ok",true)):
 		var preview: Dictionary = changes.request({"do":"buy","i":index})
 		if not preview.is_empty():
-			return "" if preview.ok else str(preview.error)
+			return "" if preview.ok else str(preview.error).replace("块不够","金币不够")
 	if g.get("why","") != "":
-		return g.why
+		return str(g.why).replace("块不够","金币不够")
 	if not can("buy") or not g.get("ok",true):
 		return "不能买"
 	if g.price > spendable():
-		return "块不够"
+		return "金币不够"
 	if not rack.has_room(g.card):
 		return "没有空格"
 	return ""
 
+## 一件货一张高卡：上面是图（左上类型图标，右上缺陷），下面依次写名字、类型和等级、价钱。
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
 	var reason: String = buy_reason(g,i)
-	if selected == i:
-		slab(r,GREEN,-4)
-	var center: float = r.get_center().x
-	var inset: float = 84 if guiding() and guide.get("point","") == "goods" else 1
-	var pad: float = 18 if inset > 1 else 58
-	if inset == 1:
-		mark("families",g.card.get("fam",""),Rect2(r.position.x+9,r.position.y+10,48,48),true)
-		mark("flaws",g.card.get("flaw",""),Rect2(r.end.x-57,r.position.y+10,48,48),true)
-	item(g.card,Rect2(r.position+Vector2(pad,inset),Vector2(r.size.x-pad*2,146-inset)))
-	beam(Rect2(r.position.x,r.position.y+147,r.size.x,17),-4)
-	var price: String = "%d 块" % g.price
+	var card: Dictionary = g.card
+	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
+	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
+	var family: String = str(card.get("fam",""))
+	if card.get("flaw") is Dictionary:
+		var flaw: Dictionary = card.flaw
+		var label := Rect2(r.end.x-92,r.position.y+8,84,96)
+		draw_rect(label,PLUM)
+		mark("flaws",flaw,Rect2(label.position+Vector2(22,4),Vector2(40,40)),true)
+		words(Rect2(label.position+Vector2(2,46),Vector2(80,48)),"缺陷",22,PAPER,false,1)
+	var shown: Dictionary = card.duplicate()
+	shown["hide_tier"] = true
+	item(shown,art.grow_individual(-30,-20,-30,0))
 	if reason != "":
-		price += " · "+(reason if reason.length() <= 4 else "买不了")
-		draw_rect(Rect2(r.position,Vector2(r.size.x,142)),Color(INK,0.2))
-	var tag := Rect2(center-r.size.x*0.46,r.position.y+147,r.size.x*0.92,52)
-	slab(tag,INK if reason == "" else PLUM,-1)
-	words(tag,price,27,PAPER,true,1)
+		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
+	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
+	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
+	if can("merge") and not g.sold and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
+		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
+		draw_rect(tag_twin,GREEN)
+		words(tag_twin,"能合成升级",24,PAPER,true,1)
+	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
+	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
+	# 类型图标放在类型那行字前面
+	var kind: String = Copy.family_name(family)+"  ·  "+Copy.level_name(int(card.get("tier",0)))
+	var kw: float = width(_body,kind,30 if large else 24)
+	var kx: float = r.get_center().x-(kw+34)*0.5
+	mark("families",family,Rect2(kx,r.position.y+286,30,30),false)
+	words(Rect2(kx+34,r.position.y+282,kw+4,40),kind,24,PLUM,false,0)
+	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
+	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
+	var listed: int = int(g.get("list_price",g.price))
+	if bool(g.get("half",false)) and listed == int(g.price):
+		listed = int(g.price)*2   # 半价：没给标价就按两倍写原价
+	if bool(g.get("half",false)):
+		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
+		draw_rect(half_tag,LIVE)
+		words(half_tag,"半价",24,INK,true,1)
+	if listed != int(g.price):
+		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
+		words(old,str(listed),28,PLUM,false,1)
+		# 划线细一点、淡一点，原价几个金币要看得清（17 之后）
+		var mid: float = old.get_center().y
+		var w: float = width(_body,str(listed),35 if large else 28)
+		draw_line(Vector2(old.get_center().x-w*0.5-4,mid+1),Vector2(old.get_center().x+w*0.5+4,mid-1),Color(PLUM,0.5),1.5)
+		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
+	words(tag,"%d 金币" % int(g.price),34,INK if reason == "" else PLUM,true,1)
+	draw_rect(r,INK,false,6 if selected == i else 2)
 	option(id)
-	target(id,r,{"do":"buy","i":i},reason,g.card,true)
+	target(id,r,{"do":"buy","i":i},reason,card,true)
 
 func actions() -> void:
 	var buyable: bool = false
-	if not body.goods.is_empty():
+	var buy_label: String = ""
+	var reason: String = ""
+	if selected < 0:
+		buy_label = "购买"
+		reason = "先点一件物品"
+		if peek == null or not peek.visible:
+			words(Rect2(L.READ.position.x,L.READ.position.y+20,L.READ.size.x,60),"点一件物品看说明",32,PLUM,false,1)
+	elif not body.goods.is_empty():
 		var g: Dictionary = body.goods[selected]
-		var reason: String = buy_reason(g,selected)
+		if changes.query.is_valid() and not g.sold:
+			changes.request({"do":"buy","i":selected})   # 点选了一件就先算好买下会怎样，右侧卡和主按钮用同一份
+		reason = buy_reason(g,selected)
 		buyable = reason == ""
-		button("buy",Rect2(1471,317,404,101),"买下 %d 块" % g.price,{"do":"buy","i":selected},true,reason,41)
-	var reroll: String = "" if spendable() >= body.reroll and can("reroll") else "块不够"
-	button("reroll",Rect2(1471,435,404,83),"再看一眼 %d 块" % body.reroll,{"do":"reroll"},false,reroll,30)
+		buy_label = "购买 %s  %d 金币" % [g.card.name,g.price]
+	# 重看能不能点只听骨架的 reroll_ok / reroll_why；白送的重看价是 0。
+	var reroll: String = ""
+	if not can("reroll"):
+		reroll = "不能刷新"
+	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
+		reroll = str(body.get("reroll_why","")).replace("块不够","金币不够") if str(body.get("reroll_why","")) != "" else "金币不够"
+	var cost: String = "免费" if int(body.reroll) == 0 else "%d 金币" % int(body.reroll)
+	var short: String = reroll.get_slice("（",0).strip_edges() if reroll != "" else ""
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
-		services.append("散件")
-	if not service("swap").is_empty():
-		services.append("换件")
-	elif not service("scrap").is_empty():
-		services.append("拆件")
+		services.append("配件")
+	if not service("swap").is_empty() or not service("scrap").is_empty():
+		services.append("改装")
 	if not service("unflaw").is_empty():
-		services.append("卸毛病")
+		services.append("去缺陷")
+	# 主人 12-27：按钮位置固定，买不起也不让「离开」挪到「购买」的位置上（连点会误走）。
+	# 主按钮永远是「购买」，买不了就灰掉写原因；副按钮依次是刷新、离开、服务。
+	if buy_label == "":
+		buy_label = "购买"
+		reason = "货卖完了"
+	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
+	var n: int = 3 if not services.is_empty() else 2
+	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	if short != reroll:
+		zones[zones.size()-1].why = reroll
+	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
-		button("service",Rect2(1471,534,404,76)," · ".join(services),{},false,"",27)
-		button("leave",Rect2(1471,628,404,75),"走了",{"do":"leave"},not buyable)
-	else:
-		button("leave",Rect2(1471,549,404,129),"走了",{"do":"leave"},not buyable)
+		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
+		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
+
+func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
+	if held.is_empty() and z.get("id","") == "good%d" % inspected:
+		return {}
+	return super.hover_action(z,card)
+
+var _buy_locked: bool = false
+var _buy_token: int = 0
+const BUY_LOCK := 0.6
+
+func trigger(id: String) -> void:
+	# 17：买下以后同一位置 0.6 秒内不接第二下（连点会把下一件也买了）。按场景树的计时，跟换屏那 0.4 秒一样。
+	if id == "buy" and overlay == "" and held.is_empty():
+		if _buy_locked:
+			return
+		if zone("buy").get("why","") == "" and is_inside_tree():
+			_buy_locked = true
+			_buy_token += 1
+			var token: int = _buy_token
+			get_tree().create_timer(BUY_LOCK).timeout.connect(func() -> void:
+				if token == _buy_token:
+					_buy_locked = false)
+	# 货架点一次只看，真正买入只认价签旁的买键，或从货架拖到落点。
+	if overlay == "" and held.is_empty() and id.begins_with("good"):
+		var z: Dictionary = zone(id)
+		if not z.is_empty():
+			pick_good(int(z.action.i))
+			queue_redraw()
+		return
+	if overlay == "" and id in ["leave","pause","reroll","service","tonight","quests","buy"]:
+		held = {}
+		pressed = {}
+		dragged = false
+		message = ""
+	super.trigger(id)
+
+func click(down: bool) -> void:
+	# 买不了的货（钱不够、没空格）点一下也算选中：右侧看它的卡，「购买」灰着写原因
+	if down and overlay == "" and held.is_empty():
+		var z: Dictionary = hit(pointer)
+		if z.get("id","").begins_with("good") and z.get("why","") != "":
+			pick_good(int(z.action.i))
+	var finish_drag: bool = not down and dragged and overlay == ""
+	super.click(down)
+	# 拖到无效格也要收手，下一次点击直接作用于按钮。
+	if finish_drag and not held.is_empty():
+		held = {}
+		queue_redraw()
 
 func key(code: Key) -> bool:
+	if code == KEY_G and overlay == "" and held.is_empty() and focus_id.begins_with("good"):
+		var z: Dictionary = zone(focus_id)
+		if not z.is_empty() and z.why == "":
+			take(z)
+		elif not z.is_empty():
+			show_error(z.why)
+		return true
 	if code == KEY_R and overlay == "" and held.is_empty():
 		trigger("reroll")
 		return true
 	return super.key(code)
 
-func hover(z: Dictionary) -> void:
-	if z.get("id","").begins_with("good") and held.is_empty():
-		selected = int(z.action.i)
+## 17：鼠标停在别的货上只临时看它的卡，「购买」还是点选的那件。
+func hover(_z: Dictionary) -> void:
+	pass
 
 func take(z: Dictionary) -> void:
 	if z.id.begins_with("good"):
-		selected = int(z.action.i)
+		pick_good(int(z.action.i))
+		inspected = -1
 	super.take(z)
 
 func drop(z: Dictionary) -> void:
@@ -156,7 +296,7 @@ func drop(z: Dictionary) -> void:
 	if dest.has("cell"):
 		var why: String = rack.why_at(held.card,dest.cell)
 		if why != "":
-			show_error(why)
+			put_back(why)
 			return
 		remember_drop(int(dest.cell))
 	elif dest.has("bag"):
@@ -184,7 +324,7 @@ func paint_overlay() -> void:
 
 func service_menu() -> void:
 	slab(Rect2(125,95,1670,890),PAPER,-7)
-	words(Rect2(179,136,1343,108),"倒倒的散件",61,INK,true)
+	words(Rect2(179,136,1343,108),"倒倒的配件",61,INK,true)
 	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
@@ -192,20 +332,20 @@ func service_menu() -> void:
 		if part.get("sold",false):
 			why = "卖了"
 		elif view.bag.get("loose",[]).size() >= view.bag.get("loose_max",6):
-			why = "散件满了"
+			why = "配件满了"
 		elif why == "" and spendable() < part.price:
-			why = "块不够"
+			why = "金币不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
 		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
 		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
-		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 块" % part.price,
+		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 金币" % part.price,
 			{"do":"buy","part":int(part.get("i",i))},false,why,30)
 	if body.get("service") != null:
 		service_buttons()
-	button("back",Rect2(698,844,506,88),"回摊上",{},true)
+	button("back",Rect2(698,844,506,88),"回商店里",{},true)
 
 func service_buttons() -> void:
-	var labels := {"swap":"换件","scrap":"拆件","unflaw":"卸毛病"}
+	var labels := {"swap":"改装","scrap":"拆件","unflaw":"卸缺陷"}
 	var ids: Array[String] = []
 	for key: String in labels:
 		if not service(key).is_empty():
@@ -220,8 +360,8 @@ func service_buttons() -> void:
 			continue
 		var why: String = "" if svc.ok else str(svc.why)
 		if why == "" and spendable() < svc.price:
-			why = "块不够"
+			why = "金币不够"
 		if why == "" and rack.owners.size() < (2 if id == "swap" else 1):
 			why = "没有够用的物品"
-		var label: String = "%s  %d 块" % [labels[id],svc.price]
+		var label: String = "%s  %d 金币" % [labels[id],svc.price]
 		button(id,Rect2(195+pitch*i,677,pitch-31,114),label,{},false,why)

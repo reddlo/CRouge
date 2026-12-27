@@ -2,8 +2,8 @@ extends SceneTree
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Replay := preload("res://src/view/battle/battle_replay.gd")
-const Page := preload("res://src/view/battle/after_view.gd")
 const View := preload("res://src/view/battle/battle_view.gd")
+const Live := preload("res://src/rules/phrase_live.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -68,25 +68,17 @@ func _first() -> void:
 	var view := View.new()
 	root.add_child(view)
 	assert(view.setup(b.me,b.foe,b.log,b.cards,b.opts))
-	assert(view.frame.game.cards["0:1"].lines[0].do == b.cards["0:1"].lines[0].do)
+	# 战斗页的卡面走引擎实算（PhraseLive），和样本存档时的字比会随引擎措辞漂；直接和引擎此刻给的比。
+	var live: Array = Live.side_cards(b.me,Linked.table_for(b,b.cards))
+	var first: Dictionary = live.filter(func(c: Dictionary) -> bool: return int(c.get("cell",0)) == 1)[0]
+	# 数字由整场阵容实算（单边算会差几），这里只比说法：几行、每行的字去掉数字后一致。
+	var digits := RegEx.create_from_string("[0-9.]+")
+	var shown: Array = view.frame.game.cards["0:1"].lines
+	assert(shown.size() == first.lines.size())
+	for k: int in shown.size():
+		assert(digits.sub(str(shown[k]),"#",true) == digits.sub(str(first.lines[k]),"#",true),str(shown[k])+" / "+str(first.lines[k]))
 	view.seek_event(b.log.size()-1)
 	await process_frame
 	view.hide()
-	var after := Page.new()
-	root.add_child(after)
-	assert(after.setup(b.me,b.foe,b.log,b.cards,b.result,b.opts))
-	assert(after.analysis.words == b.result.words)
-	for share: Dictionary in b.result.shares:
-		var key := "0:%d" % int(share.cell)
-		var fact: Dictionary = after.analysis.stats[key]
-		assert(share.n == fact.n and share.rings == fact.rings and share.idle == fact.idle)
-	var points := Replay.LogReadT.turning_points(b.log,3)
-	assert(after.analysis.turns.size()==points.size())
-	for j: int in points.size():
-		var marker: Dictionary = after.analysis.turns[j]
-		assert(marker.t == points[j].t and marker.before == points[j].from and marker.d == points[j].to)
-		assert(b.log[marker.i].s == points[j].who)
-		after.jump_to(marker.i)
-		assert(after.preview.frame.tick == marker.t)
-		after._close_preview()
+	# 15 第五节：战后分析页拿掉，这里不再核对它的转折和切面。
 	await process_frame

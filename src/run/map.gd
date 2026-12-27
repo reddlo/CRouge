@@ -29,20 +29,24 @@ static func roll_options(state: Dictionary) -> Array:
 	for kind in kinds:
 		var opt := _make(state, kind, used_scenes, used_keepers)
 		opt["i"] = out.size()
+		if not opt.has("weight"):
+			opt["weight"] = ""  # 只有小板写轻重（契约四第三轮补充）
 		out.append(opt)
 		if str(opt["kind"]) == KIND_WILD:
 			state["day_wild"] = true
 	return out
 
 
+## 「事」凑不出来（第一局还没教托付、没有该出的场面）时，这一步还没有小板就补小板，有了才补摊子：
+## 不会三个全是摊子（12 第 8 条）。
 static func _make(state: Dictionary, kind: String, used_scenes: Array, used_keepers: Array) -> Dictionary:
 	if kind == KIND_EVENT:
 		var ev := _event(state, used_scenes)
 		if not ev.is_empty():
 			return ev
-		kind = KIND_SHOP
+		kind = KIND_SHOP if used_scenes.any(func(x): return str(x).begins_with("wild:")) else KIND_WILD
 	if kind == KIND_WILD:
-		return _wild(state)
+		return _wild(state, used_scenes)
 	return _shop(state, used_keepers)
 
 
@@ -52,19 +56,27 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 		keepers = RunPeople.stall_keepers(state)
 	var who: String = RunRng.pick(state, "map", keepers)
 	used.append(who)
-	var line := RunWords.stall_map(state, who)
-	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": "%s的摊" % who,
-		"line": line, "reward": "买卖", "pay": {"keeper": who}}
+	# 每家店一条特色（stall_traits.json），路口直接写这句；「今天多卖某类」同一个路口两家不抽同一类
+	var fam := RunTraits.pick_fam(state, used) if str(RunTraits.row(who).get("kind", "")) == "fam" else ""
+	var tr := RunTraits.of(state, who, fam)
+	# 特色还没出现的那天（两片、隔代第 1 天）直接写卖几件，件数读真数
+	var n := RunEconomy.shop_goods_count(state) + RunStalls.mod_v(state, who, "goods")
+	var line := str(tr.get("text", "")) if not tr.is_empty() else "卖 %d 件物品。" % maxi(1, n)
+	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": RunWords.shop_name(who),
+		"line": line, "reward": "买卖", "pay": {"keeper": who, "fam": fam}}
 
 
-static func _wild(state: Dictionary) -> Dictionary:
-	var w := RunFoes.pick_wild(state)
+static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
+	var taken: Array = used.filter(func(x): return str(x).begins_with("wild:")).map(func(x): return str(x).trim_prefix("wild:"))
+	var w := RunFoes.pick_wild(state, taken)
+	used.append("wild:%s" % str(w.get("name", "")))
 	var foe := RunFoes.wild(state, w)
 	var loot := RunPool.roll_loot(state, str(w.get("fam", "")))
 	var money := RunEconomy.wild_money(int(state["day"]))
 	var loot_name := str(RunData.item(str(loot["id"])).get("name", ""))
 	return {"kind": KIND_WILD, "place": "板缝", "who": str(w["name"]), "name": str(w["name"]), "line": str(w.get("line", "")),
-		"reward": "压一场：%s、%d 块" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money}}
+		"reward": "赢了得到：%s、%d 金币" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money},
+		"weight": RunFoes.wild_weight(state, w, foe)}
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:
@@ -74,10 +86,10 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 	for r in _due_today(state):
 		if not used.has("deliver_%d" % int(r["uid"])):
 			used.append("deliver_%d" % int(r["uid"]))
-			var qd := RunQuests.by_id(str(r["id"]))
-			var tod := str(qd.get("to", ""))
-			return {"kind": KIND_EVENT, "place": RunPeople.place_of(tod), "who": tod, "name": "送%s" % qd.get("name", ""),
-				"line": "今天是最后一天。%s在等它的%s。" % [tod, qd.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			var qd := RunQuests.by_id(str(r["id"]), state)
+			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
+			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "送%s" % qd.get("name", ""),
+				"line": "今天是最后一天。%s" % _deliver_line(tod, str(qd.get("name", ""))), "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():
@@ -86,20 +98,46 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		return _scene_opt(state, main, used)
 	# 先看要不要送托付：收件人这一局在场，就有机会遇上。
 	for r in state["quests"]:
-		var q := RunQuests.by_n(int(r["n"]))
-		var to := str(q.get("to", ""))
-		if to != "" and state.get("cast", []).has(to) and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
+		var q := RunQuests.by_n(int(r["n"]), state)
+		var to := str(recipient(state, q).get("to", ""))
+		if to != "" and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
-			return {"kind": KIND_EVENT, "place": RunPeople.place_of(to), "who": to, "name": "送%s" % q.get("name", ""),
-				"line": "%s在等它的%s。" % [to, q.get("name", "")], "reward": "交出托付", "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			return {"kind": KIND_EVENT, "place": _deliver_place(to), "who": "" if to == "任选" else to, "name": "送%s" % q.get("name", ""),
+				"line": _deliver_line(to, str(q.get("name", ""))), "need": "需要：交出委托「%s」" % q.get("name", ""), "reward": _quest_pay(q), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
 
 
+## 托付这一局交给谁（契约七第三节）：to 在场就是他；不在就按 to_else 的次序取第一位在场的，用他那份 deliver。
+## 都不在返回空。to 写「没写」「任选」的不在这里定。
+static func recipient(state: Dictionary, q: Dictionary) -> Dictionary:
+	var cast: Array = state.get("cast", [])
+	var to := str(q.get("to", ""))
+	if to == "任选":
+		# 第四声这类「交给谁由你挑一位在场的」：路口照样出，交货页再挑人（events.gd 任选那一支）
+		return {"to": "任选", "deliver": q.get("deliver", [])} if not cast.is_empty() else {}
+	if to != "" and cast.has(to):
+		return {"to": to, "deliver": q.get("deliver", [])}
+	for e in q.get("to_else", []):
+		if e is Dictionary and cast.has(str(e.get("to", ""))):
+			return {"to": str(e["to"]), "deliver": e.get("deliver", q.get("deliver", []))}
+	return {}
+
+
+static func _deliver_place(to: String) -> String:
+	return "当中" if to == "任选" else RunPeople.place_of(to)
+
+
+static func _deliver_line(to: String, name: String) -> String:
+	if to == "任选":
+		return "你带着的%s，交给在场的哪一位都行。" % name
+	return "%s在等它的%s。" % [RunWords.who_show(to), name]
+
+
 static func _due_today(state: Dictionary) -> Array:
 	return state["quests"].filter(func(r): return int(r["due"]) == int(state["day"]) and not bool(r.get("dead", false)) \
-		and str(RunQuests.by_id(str(r["id"])).get("to", "")) != "")
+		and str(RunQuests.by_id(str(r["id"]), state).get("to", "")) != "")
 
 
 ## 今天有该出的主线、这一天还没出过：这一步必有一个「事」。
@@ -110,13 +148,28 @@ static func _mainline_due(state: Dictionary) -> bool:
 	return false
 
 
-static func _scene_opt(state: Dictionary, scenes: Array, used: Array) -> Dictionary:
+static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary:
+	var scenes := fresh_first(state, all)
 	var weights: Array = scenes.map(func(x): return int(x.get("weight", 3)))
 	var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
 	used.append(str(sc["id"]))
 	var who := str(sc.get("cast", [""])[0])
 	return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
-		"line": str(sc.get("stage", "")), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+		"line": str(sc.get("stage", "")), "need": _need_hint(sc), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+
+
+## 没见过的优先；都见过了，只在最久没见的那几段里挑（审查二 剧情 11，统筹定）。
+## 老存档只有 seen 没有 seen_last 的，当作第 0 局见过，算最久。
+static func fresh_first(state: Dictionary, scenes: Array) -> Array:
+	var ever: Array = state.get("seen_ever", [])
+	var unseen := scenes.filter(func(x): return not ever.has(str(x["id"])))
+	if not unseen.is_empty():
+		return unseen
+	var last: Dictionary = state.get("hist", {}).get("seen_last", {})
+	var oldest := 1 << 30
+	for x in scenes:
+		oldest = mini(oldest, int(last.get(str(x["id"]), 0)))
+	return scenes.filter(func(x): return int(last.get(str(x["id"]), 0)) == oldest)
 
 
 ## 第一局第三天教托付：固定是半块旧门槛（托付 7），这一天第一步就摆出来。
@@ -126,7 +179,7 @@ const TEACH_QUEST := 7
 static func _teach_quest_due(state: Dictionary) -> bool:
 	# 剧情线写了第一局第三天的主线 tutorial_menkan 时由它来发，这里不重复。
 	return int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3 and not state["offered"].has(TEACH_QUEST) \
-		and not RunQuests.by_n(TEACH_QUEST).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
+		and not RunQuests.by_n(TEACH_QUEST, state).is_empty() and RunScenesData.by_id("tutorial_menkan").is_empty()
 
 
 static func _offer(state: Dictionary, used: Array) -> Dictionary:
@@ -134,33 +187,57 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 		return {}
 	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
 		used.append("offer_%d" % TEACH_QUEST)
-		var q7 := RunQuests.by_n(TEACH_QUEST)
-		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你捎一样",
-			"line": "%s手里拿着一样东西。" % q7["from"], "reward": "一件物品的肚", "pay": {"offer": TEACH_QUEST}}
+		var q7 := RunQuests.by_n(TEACH_QUEST, state)
+		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你送一样东西",
+			"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q7["from"])), "need": OFFER_NEED, "reward": _quest_pay(q7, true), "pay": {"offer": TEACH_QUEST}}
 	if int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3:
 		return {}
 	var cands: Array = []
 	for n in RunQuests.all():
-		var q := RunQuests.by_n(int(n))
+		var q := RunQuests.by_n(int(n), state)
 		var from := str(q.get("from", ""))
 		var to := str(q.get("to", ""))
-		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)):
+		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)) or used.has("offer_from_%s" % from):
 			continue
 		if not state.get("cast", []).has(from):
 			continue
-		if to != "" and to != "没写" and not state.get("cast", []).has(to) and int(n) != 1:
+		if to != "" and to != "没写" and to != "任选" and recipient(state, q).is_empty() and int(n) != 1:
 			continue
 		cands.append(int(n))
 	if cands.is_empty():
 		return {}
 	var qn: int = RunRng.pick(state, "map", cands)
 	used.append("offer_%d" % qn)
-	var q2 := RunQuests.by_n(qn)
-	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你捎一样",
-		"line": "%s手里拿着一样东西。" % q2["from"], "reward": "一件物品的肚", "pay": {"offer": qn}}
+	var q2 := RunQuests.by_n(qn, state)
+	used.append("offer_from_%s" % str(q2.get("from", "")))  # 同一步不出两个一样的「托你捎一样」
+	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你送一样东西",
+		"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q2["from"])), "need": OFFER_NEED, "reward": _quest_pay(q2, true), "pay": {"offer": qn}}
 
 
-## 去处上写「会动到你什么」，只看后果的种类。
+## 去处卡上写清楚：need 是要你拿出什么（没有是空串），reward 是真给的报酬（没有是空串，界面就不写「奖励」）。
+const OFFER_NEED := "需要：一件里面空着的物品，用来装这件委托"
+
+
+## 委托的报酬：交到时一共几枚金币，加一个强化。offer 为真时前面写「送到后」。
+static func _quest_pay(q: Dictionary, offer: bool = false) -> String:
+	var dn := str(RunSys.dent_info(str(q.get("dent", ""))).get("name", "")) if str(q.get("dent", "")) != "" else ""
+	var t := "%d 金币" % RunVerbs.total_pay(q) + ("，强化「%s」" % dn if dn != "" else "")
+	return ("送到后得 " if offer else "得 ") + t
+
+
+## 场面卡上的 need：选项里要你拿出来的东西（装委托、交出物品、花金币），挑最常见的一样写。
+static func _need_hint(sc: Dictionary) -> String:
+	for ch in sc.get("choices", []):
+		for v in ch.get("now", []):
+			match str(v.keys()[0]):
+				"quest_in":
+					return OFFER_NEED
+				"lose_item":
+					return "需要：交出一件物品"
+	return ""
+
+
+## 场面卡上的 reward：选项里真给的东西，只看种类（金币、物品、强化、木板、配件、升级），没有是空串。
 static func _reward_hint(sc: Dictionary) -> String:
 	var kinds: Array = []
 	for ch in sc.get("choices", []):
@@ -169,11 +246,17 @@ static func _reward_hint(sc: Dictionary) -> String:
 			var word := ""
 			match k:
 				"money":
-					word = "块"
-				"gain_item", "lose_item", "bench", "dent":
+					word = "金币" if int(v[k]) > 0 else ""
+				"gain_item":
 					word = "一件物品"
-				"quest_in":
-					word = "一件物品的肚"
+				"dent":
+					word = "一个强化"
+				"tier_up":
+					word = "物品升一级"
+				"gain_plank":
+					word = "一块木板"
+				"gain_part":
+					word = "一个配件"
 			if word != "" and not kinds.has(word):
 				kinds.append(word)
-	return "、".join(kinds) if not kinds.is_empty() else "说几句话"
+	return ("可能得到：" + "、".join(kinds)) if not kinds.is_empty() else ""

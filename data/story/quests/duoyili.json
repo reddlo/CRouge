@@ -5,7 +5,7 @@
   "from": "一堆",
   "to": "浅浅",
   "days": 4,
-  "dent": "急",
+  "dent": "ji",
   "switch": [
     {
       "key": "split",
@@ -21,13 +21,17 @@
   "carry": [
     {
       "who": "一堆",
-      "text": "它还在你肚里吗？——在。——它想我们吗？——表决。"
+      "text": "它还在你那件物品里吗？——在。——它想我们吗？——表决。"
     }
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "浅浅把那一粒放在自己最深的那头，三条腿站得一动不敢动。"
+    },
+    {
       "who": "浅浅",
-      "text": "留一粒？我？……过一夜就知道了。你明早来看。"
+      "text": "留一粒？我？……你明早来看。别太早，太早它还没想好走不走。"
     }
   ],
   "expire": [
@@ -48,5 +52,17 @@
     "shengfan"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
+  "later": [
+    {
+      "after": "next_morning",
+      "until": "once",
+      "say": {
+        "who": "浅浅",
+        "text": "还在！它想好了，没走。……别看太久，看久了它又想。"
+      }
+    }
+  ]
 }

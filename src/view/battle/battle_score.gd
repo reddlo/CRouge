@@ -7,7 +7,7 @@ const KINDS := ["开场","水","响","应","落","移","减","变","钉","挡","
 const REQUIRED := {
 	"开场":["cells"], "水":["since","rate","cap"], "移":["to","how"], "减":["how"], "变":["to"],
 	"口":["how","until"], "揭":["was"], "加":["how"], "臂":["up"], "涨":["line"],
-	"断":["left"], "抢":["left"], "没成":["why"], "到头":["why"], "压":["me","foe","line"], "完":["why"]
+	"断":[], "抢":["left"], "没成":["why"], "到头":["why"], "压":["me","foe","line"], "完":["why"]
 }
 const SETTLE := 0.25
 const FALL := 0.18
@@ -34,6 +34,7 @@ var error: String = ""
 var _spans := PackedFloat64Array()
 var _rows := PackedInt32Array()
 var _clock := PackedFloat64Array()
+var _quiet := PackedFloat64Array()
 
 func build(logbook: Array, source: String = "battle.log") -> bool:
 	events = logbook
@@ -68,7 +69,49 @@ func build(logbook: Array, source: String = "battle.log") -> bool:
 		else:
 			hi = strength
 	duration = _arrange(lo, borrow)
+	_find_gaps()
 	return true
+
+## 只给播放用。排表、落点、拍数和逐步游标都不改。响、落和推额外预留一秒给预告。
+func _find_gaps() -> void:
+	_quiet.clear()
+	var rest := 0.0
+	var next := 0
+	for j: int in steps.size():
+		var i := steps[j]
+		next = maxi(next,j)
+		while next<steps.size():
+			var e: Dictionary = events[steps[next]]
+			if e.k in ["响","落"] or (e.k in ["移","减"] and e.x.how=="推"):
+				break
+			next += 1
+		var wake := starts[i]-0.1  # 其他动作也留一拍，免得快进跨过第一帧。
+		if next<steps.size():
+			wake = minf(wake,starts[steps[next]]-1.0)
+		if wake>rest:
+			_quiet.append(rest)
+			_quiet.append(wake)
+		rest = maxf(rest,ends[i])
+		if events[i].k in ["落","声","崩"]:
+			rest = maxf(rest,hits[i]+SETTLE)
+		elif events[i].k=="响":
+			rest = maxf(rest,starts[i]+RING)
+
+func in_gap(sec: float) -> bool:
+	return _quiet.bsearch(sec,false)%2==1
+
+func advance(sec: float, delta: float, speed: float) -> float:
+	# 一帧可能越过空档边缘，边缘两侧用各自的速度。四倍由玩家选定，不降速。
+	var j := _quiet.bsearch(sec,false)
+	while j<_quiet.size():
+		var rate := maxf(3.0,speed) if j%2 else speed
+		var left := (_quiet[j]-sec)/rate
+		if delta<=left:
+			return sec+delta*rate
+		delta -= left
+		sec = _quiet[j]
+		j += 1
+	return sec+delta*speed
 
 static func validate(book: Array, source: String) -> String:
 	if book.is_empty():
@@ -90,13 +133,13 @@ static func validate(book: Array, source: String) -> String:
 			return label + "完之后还有日志"
 		if e.k in ["落","移","减","变","钉","粘","挡"]:
 			if not pile_ok(str(e.o)) or int(e.n) < 0:
-				return label + "块堆或分量错误"
+				return label + "块堆或重量错误"
 			var before := int(weights.get(e.o, 0))
 			if e.k == "落":
 				weights[e.o] = before + int(e.n)
 			elif e.k in ["减","移","变"]:
 				if before < int(e.n):
-					return label + str(e.o) + " 分量不足"
+					return label + str(e.o) + " 重量不足"
 				weights[e.o] = before - int(e.n)
 				if e.k != "减":
 					var dest := destination(e)
@@ -118,7 +161,7 @@ static func _fields(e: Dictionary) -> String:
 	if not e.k in KINDS:
 		return "未知事件 " + str(e.k)
 	if e.has("d") and not _integer(e.d):
-		return "压力差应为整数"
+		return "总重差应为整数"
 	if not e.get("x",{}) is Dictionary:
 		return "x 应为对象"
 	var x: Dictionary = e.get("x",{})
@@ -133,7 +176,7 @@ static func _fields(e: Dictionary) -> String:
 	if e.k == "开场" and (not _place_ok(e.s,x) or e.n < 0 or e.n > 3):
 		return "开场格位、格数或档位无效"
 	if e.k == "水" and (x.cap < 0 or x.rate < 0 or e.n < 0 or e.n > x.cap):
-		return "水量、肚量或速率无效"
+		return "水量、容量或速率无效"
 	if e.k == "臂" and not pile_ok(e.o+"/方"):
 		return "臂所在段无效"
 	if e.k in ["沾","离","声","断","抢"] and e.o not in ["0","1"]:
@@ -149,6 +192,12 @@ static func _place_ok(ref: String, x: Dictionary) -> bool:
 		return ref[2] == "板" and ref.substr(3).is_valid_int() and int(x.get("seg",0)) in [1,2,3]
 	return ref.length() == 3 and int(ref[2]) > 0 and int(x.cells) in [1,2,3] and int(ref[2])+int(x.cells)<=10
 
+## 试玩四（乙 0810）：规则内部的「没生效」原因，玩家用不上，画面上不说。
+const QUIET_WHY := ["两秒","同链","找不到动手的物品","没有能做的事"]
+
+static func quiet_miss(e: Dictionary) -> bool:
+	return e.k == "没成" and str(e.get("x",{}).get("why","")) in QUIET_WHY
+
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
 		"1","2","3"] and pile[3] == "/" and pile[4] in ["方","圆","软","气"]
@@ -160,6 +209,10 @@ func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
+		if kind == "完" and str(events[i].get("x",{}).get("why","")) == "雨停":
+			span = lerpf(1.2,1.8,maxf(strength,0))   # 雨停：先并排比水，再判
+		if kind == "崩" and int(events[i].n) == 0:
+			span = lerpf(0.7,1.1,maxf(strength,0))   # 最后一根：停够看清板子翻过来
 		if kind == "减" and events[i].x.how in ["滚","推","裂","敲"]:
 			span = lerpf(0.21,0.54,maxf(strength,0))
 		# 极密连锁时，只收紧动作间的空隙及收尾。保留每次响、下落和板子的完整回弹。

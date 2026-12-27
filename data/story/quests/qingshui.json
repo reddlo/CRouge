@@ -5,7 +5,7 @@
   "from": "别晃",
   "to": "浅浅",
   "days": 2,
-  "dent": "急",
+  "dent": "ji",
   "switch": [],
   "accept": [
     {
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "浅浅把清水倒进盘里，平得照见天，一转眼就从低的那边漏走了。"
+    },
+    {
       "who": "浅浅",
-      "text": "清的！我收着！……漏了。我让它走的，它太清了，留不住。"
+      "text": "清的！我收着！……漏了。我让它走的，它太清了。"
     }
   ],
   "expire": [
@@ -38,5 +42,7 @@
     "dini"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 35 件（id qingshui）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 35 件（id qingshui）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

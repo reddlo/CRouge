@@ -68,7 +68,21 @@ def _patch_pool():
     heavy.lab.L.pool_ids = pool_ids       # 同一个模块对象，保险起见
 
 
+def low_priority():
+    """主人在这台机器上干活：模拟台的进程一律低优先级，子进程跟着继承。"""
+    import os
+    if os.name != "nt":
+        return
+    import ctypes
+    BELOW_NORMAL = 0x4000
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL)
+
+
+MAX_PROCS = 5          # 这条线同时至多几个进程（统筹 12-26 定）
+
+
 def boot():
+    low_priority()
     if str(PROTO) not in sys.path:
         sys.path.insert(0, str(PROTO))
     if "heavy.ext" in sys.modules and getattr(sys.modules["heavy.ext"], "_sim_booted", False):

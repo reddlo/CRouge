@@ -24,7 +24,7 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 	elif id.begins_with("own") or id.begins_with("cell"):
 		pos = Vector2(clampf(pos.x,171,621),732)
 		if center.x >= 1300:
-			pos = Vector2(1193,677)
+			pos = Vector2(560,690)   # 16：右下是说明栏的按钮，引导条让到左边
 	elif id.begins_with("path"):
 		pos.y = 103
 		below = false
@@ -35,8 +35,11 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 		pos.y = 658
 		below = true
 	elif id in ["service","spares"]:
-		pos = Vector2(1190,671)
-		below = id == "service"
+		pos = Vector2(560,560)
+		below = false
+	elif id.begins_with("foe"):
+		pos = Vector2(1222,420)   # 傍晚前指对方的物品：引导条放在右边说明栏，不压对方的架子
+		below = false
 	elif id == "fight":
 		pos = Vector2(758,112)
 		below = false

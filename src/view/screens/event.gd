@@ -6,15 +6,59 @@ var pace: float
 var revealed: float
 var length: int
 var actor_rect: Rect2
+## 交托付以后：收的人第一句是 reply，其余在 reply_more，最后一条是拿到什么（gain），逐条点。
+var reply_step: int = 0
+## 14 第 7 条：「一口气听完」把几句全摆出来（transcript），点「听完了」才出选项；选项刚出来半秒内不接点击。
+var transcript: bool = false
+var _choices_open: bool = false
+var _choices_ready: bool = false
+const CHOICE_GUARD := 0.5
+var _reply_key: String = ""
 var _mask_of: Texture2D
 var _paper_cut: Texture2D
 
+## 审查四 11：在架子里整理一下，骨架回一个新画面；同一场事件就接着刚才那一句，架子也照样开着，不从头播。
+var _scene_key: String = ""
+var _shelf_open: bool = false
+
+func open_panel(id: String) -> void:
+	_shelf_open = id == "shelf"
+	super.open_panel(id)
+
+## 在架子里挪了一下（send 会先把弹层关掉）：记着架子开着，新画面回来照样开。
+func send(action: Dictionary) -> void:
+	var keep: bool = overlay == "shelf"
+	super.send(action)
+	_shelf_open = keep
+
 func reset_page() -> void:
+	var heard: int = spoken
+	var was_shelf: bool = _shelf_open
+	var scene: String = JSON.stringify([body.get("who"),body.lines.map(func(l: Variant) -> String: return str(l.get("text",l.get("aside","")) if l is Dictionary else l)),
+		body.choices.map(func(c: Dictionary) -> String: return str(c.get("text","")))])
+	# 只有「在架子里整理了一下、同一场事件的新画面」才接着听；别的刷新照常从头播
+	var same: bool = scene == _scene_key and was_shelf
+	_scene_key = scene
 	super.reset_page()
+	transcript = false
+	_choices_open = false
+	_choices_ready = false
+	var key: String = JSON.stringify([body.get("reply"),body.get("reply_more",[]),body.get("gain","")])
+	if key != _reply_key:
+		_reply_key = key
+		reply_step = 0
 	spoken = body.lines.size() if finished() else mini(1,body.lines.size())
+	if same and not finished():
+		spoken = clampi(heard,mini(1,body.lines.size()),body.lines.size())
+	_shelf_open = false
+	if same and was_shelf:
+		overlay = "shelf"
+		_shelf_open = true
 	var pref: int = int(view.get("settings",{}).get("dialogue",2))
 	pace = [16.0,36.0,0.0][clampi(pref,0,2)] if motion > 0 else 0.0
 	start_line()
+	if same:
+		revealed = length   # 接着听的那句直接整句摆出来，不再一个字一个字打
 	cursor = 0
 	for i: int in body.choices.size():
 		if body.choices[i].ok:
@@ -24,9 +68,24 @@ func reset_page() -> void:
 func finished() -> bool:
 	return body.get("reply") != null or (body.choices.is_empty() and can("next") and not can("choose"))
 
+func inline_news() -> bool:
+	return true
+
+func replies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if body.get("reply") is Dictionary:
+		out.append(body.reply)
+	for row: Variant in body.get("reply_more",[]):
+		if row is Dictionary:
+			out.append(row)
+	if str(body.get("gain","")).strip_edges() != "":
+		out.append({"who":"","aside":str(body.gain)})
+	return out
+
 func current() -> Dictionary:
 	if finished():
-		return body.reply if body.get("reply") is Dictionary else {}
+		var seq := replies()
+		return seq[clampi(reply_step,0,seq.size()-1)] if not seq.is_empty() else {}
 	return body.lines[spoken-1] if spoken > 0 else {}
 
 func utterance(line: Dictionary) -> String:
@@ -60,11 +119,17 @@ func hover(z: Dictionary) -> void:
 func activate(z: Dictionary) -> void:
 	match z.id:
 		"more","speech":
-			spoken = mini(body.lines.size(),spoken+1)
+			if finished():
+				reply_step = mini(replies().size()-1,reply_step+1)
+			else:
+				spoken = mini(body.lines.size(),spoken+1)
 			start_line()
 		"all":
 			spoken = body.lines.size()
 			length = 0
+			transcript = true
+		"heard":
+			transcript = false
 		"rack":
 			open_panel("shelf")
 		_:
@@ -81,29 +146,41 @@ func paint() -> void:
 		state = mood(line)
 	cast_member(body.who,state)
 	if body.who != "" and speaker != body.who:
-		slab(Rect2(580,599,254,67),PLUM,-4)
-		words(Rect2(587,596,240,65),body.who,32,PAPER,true,1)
-	button("rack",Rect2(43,33,212,73),"看架子",{},false,"",30)
-	quest_tab(Rect2(275,33,210,73))
-	button("pause",Rect2(1712,34,157,71),"暂停",{"do":"pause"},false,"",29)
+		slab(Rect2(560,599,294,67),PLUM,-4)
+		words(Rect2(567,596,280,65),with_role(str(body.who)),28,PAPER,true,1)
+	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
+	header()
+	button("rack",Rect2(24,100,212,64),"看架子",{},false,"",28)
+	quest_tab(Rect2(250,100,210,64))
 	var txt: String = utterance(line)
 	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()
 	if finished() and txt.is_empty():
 		stage_exit()
 		return
 	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
-	if choosing:
+	if choosing and transcript:
+		whole_talk()
+		button("heard",Rect2(1360,942,480,98),"去选择",{},true)
+	elif choosing:
+		if not _choices_open:
+			_choices_open = true
+			_choices_ready = false
+			if is_inside_tree():
+				get_tree().create_timer(CHOICE_GUARD).timeout.connect(func() -> void: _choices_ready = true)
 		last_words(speaker,txt)
 		answers()
 	else:
 		stage()
 		speech(speaker,txt)
-		if finished():
-			button("next",Rect2(1360,942,480,98),"走了",{"do":"next"},true)
+		if finished() and reply_step+1 < replies().size():
+			target("speech",Rect2(38,706,1825,225))
+			button("more",Rect2(1360,942,480,98),"下一句",{},true)
+		elif finished():
+			button("next",Rect2(1360,942,480,98),"离开",{"do":"next"},true)
 		else:
 			target("speech",Rect2(38,706,1825,225))
-			button("all",Rect2(882,942,433,98),"一口气听完",{},false,"",33)
-			button("more",Rect2(1360,942,480,98),"再听一句",{},true)
+			button("all",Rect2(882,942,433,98),"跳过对话",{},false,"",33)
+			button("more",Rect2(1360,942,480,98),"下一句",{},true)
 
 # 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
 func cast_member(who: String, state: String) -> void:
@@ -169,7 +246,7 @@ func stage_exit() -> void:
 	slab(Rect2(-margin.x-10,822,size.x+20,313),PAPER,-14)
 	words(Rect2(61,844,1289,85),body.get("title",""),54,INK,true)
 	words(Rect2(65,938,1272,109),body.stage,31,PLUM,false,0,3)
-	button("next",Rect2(1428,899,401,112),"走了",{"do":"next"},true)
+	button("next",Rect2(1428,899,401,112),"离开",{"do":"next"},true)
 
 func stage() -> void:
 	words(Rect2(58,707,568,105),body.get("title",""),59,INK,true)
@@ -183,6 +260,12 @@ func speech(speaker: String, txt: String) -> void:
 	words(Rect2(x,793,1850-x,135),txt,36,INK,false,0,4,reveal)
 	if not finished() and not body.lines.is_empty():
 		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
+	elif finished() and replies().size() > 1:
+		words(Rect2(1630,702,208,70),"%d / %d" % [reply_step+1,replies().size()],27,PLUM,false,2)
+	# 当场的得失跟在最后一句回话下面，小字，不另弹一层。
+	if finished() and reply_step+1 >= replies().size() and not news_now.is_empty():
+		# 骨架的句子自带动词（「得了一件……」「……送到了」），照原句写，不另加前缀；放不下折两行。
+		words(Rect2(x,928,1340-x,104),"；".join(news_now),24,PLUM,false,0,2)
 
 func last_words(speaker: String, txt: String) -> void:
 	var y: float = 706
@@ -204,8 +287,8 @@ func signature(who: String, at: Vector2, span: float) -> float:
 			var model: String = {"薄的":"两片","厚的":"两片","小的":"隔代","旧提手":"提手"}.get(who,who)
 			head(model,Rect2(at,Vector2(span,span)),mood(current()))
 		gap = span+21
-	slab(Rect2(at+Vector2(gap,1),Vector2(231,74)),PLUM,-4)
-	words(Rect2(at+Vector2(gap+9,0),Vector2(213,71)),who,37,PAPER,true,1)
+	slab(Rect2(at+Vector2(gap,1),Vector2(300,74)),PLUM,-4)
+	words(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),with_role(who),30,PAPER,true,1)
 	return gap
 
 func chatter(at: Vector2, span: float) -> void:
@@ -235,26 +318,64 @@ func head(who: String, area: Rect2, state: String) -> void:
 	var span: Vector2 = src.size*minf(ratio.x,ratio.y)
 	draw_texture_rect_region(tex,Rect2(area.get_center()-span*0.5,span),src)
 
+## 一口气听完：这一场的几句话从头到尾摆在对白区，谁说的写在前头。
+func whole_talk() -> void:
+	var rows: Array[String] = []
+	for line: Dictionary in body.lines:
+		var who: String = "" if line.get("who") == null else str(line.who)
+		if who == "<null>":
+			who = ""
+		var said: String = utterance(line)
+		if not said.is_empty():
+			rows.append((with_role(who)+"：" if who != "" else "")+said)
+	var box := Rect2(729,696,1130,240)
+	var h: float = box.size.y/maxi(1,rows.size())
+	for i: int in rows.size():
+		var lines: int = maxi(1,floori(h/(28*(1.25 if large else 1.0)*1.17)))
+		words(Rect2(box.position.x,box.position.y+h*i,box.size.x,h),rows[i],28,INK,false,0,lines)
+
+func trigger(id: String) -> void:
+	if id.begins_with("answer") and not _choices_ready:
+		return
+	super.trigger(id)
+
 func answers() -> void:
+	# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
+	# 17：选项右边的小字（接下委托、得几金币……）长的时候往左多让，还写不下就把这一项加高，整组往上挪，不出框。
+	var px_tag: int = 30 if large else 24
+	var rows: Array[Dictionary] = []
+	var total: float = 0.0
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
+		var tags: String = "   ".join(c.marks)
+		if not c.ok:
+			tags = (str(c.why) if str(c.get("why","")) != "" else "现在选不了")+"  "+tags   # 压暗的选项一定写原因（审查四 1）
+		var label: String = "%d   %s" % [i+1,c.text]
+		var text_w: float = width(_cut,label,38 if large else 30)+30
+		var tag_w: float = clampf(width(_body,tags,px_tag)*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
+		var lines: int = maxi(2,wrap_text(_body,tags,px_tag,tag_w).size())
+		var h: float = maxf(80,lines*px_tag*1.17+10)
+		rows.append({"c":c,"tags":tags,"label":label,"tag_w":tag_w,"lines":lines,"h":h})
+		total += h+6
+	var y: float = maxf(150,946-total)
+	for i: int in rows.size():
+		var e: Dictionary = rows[i]
+		var c: Dictionary = e.c
 		var id: String = "answer%d" % i
-		var r := Rect2(731,690+126*i,1143,112)
+		var r := Rect2(731,y,1143,e.h)
 		var live: bool = c.ok and cursor == i and primary(id)
 		var fg: Color = INK if live else PAPER
 		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
-		var tags: String = "   ".join(c.marks)
-		if not c.ok:
-			tags = c.why+"  "+tags
-		words(Rect2(753,r.position.y,513,109),"%d   %s" % [i+1,c.text],32,fg,true,0,2)
-		words(Rect2(1292,r.position.y,555,109),tags,25,fg,false,2,3)
+		words(Rect2(753,r.position.y,1084-e.tag_w,r.size.y),e.label,30,fg,true,0,2)
+		words(Rect2(1847-e.tag_w,r.position.y,e.tag_w,r.size.y),e.tags,24,fg,false,2,e.lines)
 		option(id)
-		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else c.why)
+		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了"))
+		y += e.h+6
 
 func paint_overlay() -> void:
 	if overlay == "shelf":
 		organize()
 		if held.is_empty():
-			button("back",Rect2(1485,554,357,102),"接着听",{},true)
+			primary_button("back","接着听",{})
 	else:
 		super.paint_overlay()

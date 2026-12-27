@@ -20,7 +20,9 @@ static func cards(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["planks"].is_empty():
 		return []
 	# 先拿影响阵容的那几样做键，命中就不必再拼阵容（预览一次要在 10 毫秒内）
-	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []).size()])
+	# 阵容上下文读的也要进键：今天花了多少、交了几件（半截墙、旧账本读它们，审查二 covered 2）
+	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []),
+		s.get("spent", 0), s.get("spent_total", 0), s.get("delivered", 0), s.get("rank", 0), s.get("flags", {})])
 	if _cache.has(key):
 		hits += 1
 		return _cache[key].duplicate(true)
@@ -45,7 +47,79 @@ static func preview(state: Dictionary, action: Dictionary) -> Dictionary:
 	var s2: Dictionary = r["state"]
 	var now := cards(state) if int(state.get("day", 0)) > 0 else []
 	var after := cards(s2) if int(s2.get("day", 0)) > 0 else []
-	return {"ok": true, "error": "", "cards": _diff(now, after), "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+	var rows := _diff(now, after)
+	for row in rows:
+		row["where"] = "shelf"
+	rows += _bag_rows(state, s2)
+	var out := {"ok": true, "error": "", "cards": rows, "drops": _drops(state, s2), "money": int(s2.get("money", 0))}
+	if str(action.get("do", "")) == "merge":
+		var ma := RunShelf.get_item(state, int(action.get("a", 0)))
+		var mb := RunShelf.get_item(state, int(action.get("b", 0)))
+		out["lose"] = merge_loses(ma, mb)
+		out["lose_text"] = merge_lose_text(ma, mb)
+	return out
+
+
+## 合成会不会丢东西（审查、试玩四 7：照 SysOps.merge 真的怎么并来判断）：
+## 配件、加成配件、强化、里面装的都会并过去，只有两件同一处都装了配件时，放上去那件（b）的那个配件没了；
+## 强化加起来超过上限要挑，挑掉的也算丢。返回空串是不丢，否则是丢了什么的那句话。
+static func merge_lose_text(a: Dictionary, b: Dictionary) -> String:
+	var bits: Array = []
+	var nm := str(RunData.item(str(b.get("id", ""))).get("name", ""))
+	for slot in ["mouth", "bottom"]:
+		if a.get(slot) is Dictionary and b.get(slot) is Dictionary and JSON.stringify(a[slot]) != JSON.stringify(b[slot]):
+			bits.append("%s的%s" % [nm, "触发配件" if slot == "mouth" else "效果配件"])
+	var seen := {}
+	for d in a.get("dents", []) + b.get("dents", []):
+		seen[str(d.get("id", "")) if d is Dictionary else str(d)] = true
+	if seen.size() > 3:
+		bits.append("多出来的强化（要挑 3 个留下）")
+	return ("合成以后会丢掉：" + "、".join(bits)) if not bits.is_empty() else ""
+
+
+static func merge_loses(a: Dictionary, b: Dictionary) -> bool:
+	return merge_lose_text(a, b) != ""
+
+
+## 背囊里变了的（两件都在背囊的合档）：按静态卡给「现在」和「之后」，where 是 bag（契约四 2.3 补充）。
+static func _bag_rows(a: Dictionary, b: Dictionary) -> Array:
+	var out: Array = []
+	var after := {}
+	for h in b.get("bag", []):
+		after[int(h["uid"])] = h
+	for h in a.get("bag", []):
+		var uid := int(h["uid"])
+		if after.has(uid):
+			var x := static_card(h)
+			var y := static_card(after[uid])
+			if JSON.stringify(x) != JSON.stringify(y):
+				out.append({"cell": 0, "id": str(after[uid]["id"]), "plank": false, "where": "bag", "uid": uid, "now": x, "after": y})
+		elif RunShelf.find(b, uid)["where"] == "":
+			out.append({"cell": 0, "id": str(h["id"]), "plank": false, "where": "bag", "uid": uid, "now": static_card(h), "after": null})
+	# 新进背包的（合成以后进了背包的那件、从架上挪进来的）：给它的 after；原来在架上的 now 写架上那张
+	var before := {}
+	for h in a.get("bag", []):
+		before[int(h["uid"])] = true
+	for uid in after:
+		if before.has(uid):
+			continue
+		var old := RunShelf.get_item(a, uid)
+		out.append({"cell": 0, "id": str(after[uid]["id"]), "plank": false, "where": "bag", "uid": uid,
+			"now": static_card(old) if not old.is_empty() else null, "after": static_card(after[uid])})
+	return out
+
+
+## 不在架上的那件，按它自己的静态卡（物品表拼好的句子）给 {lines, n}；每次现算，不存常量（卡面的字还在改）。
+static func static_card(h: Dictionary) -> Dictionary:
+	var lines: Array = RunCards.card(h).get("lines", [])
+	var n := 0
+	var re := RegEx.create_from_string("\\d+")
+	for l in lines:
+		var m := re.search(str(l.get("do", "")))
+		if m != null:
+			n = int(m.get_string())
+			break
+	return {"lines": lines, "n": n}
 
 
 static func _diff(now: Array, after: Array) -> Array:

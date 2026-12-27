@@ -1,4 +1,5 @@
 extends "res://src/view/screens/workbench.gd"
+const Parts := preload("res://src/view/screens/page_parts.gd")
 ## 旧的三选一只发 pick。收到 lay 时，同一块板展开三段，每段各画两个铺位。
 var selected: int
 var aiming: int
@@ -7,6 +8,7 @@ var offers: Array
 var replace_seg: int
 var spare: bool
 var replacing: int
+var hover_seg: int = 0
 
 func reset_page() -> void:
 	super.reset_page()
@@ -25,10 +27,13 @@ func hover(z: Dictionary) -> void:
 	var id: String = z.get("id","")
 	if id.begins_with("replace") and overlay == "replace":
 		replacing = int(id.trim_prefix("replace"))
-	if id.begins_with("plank") and not paving():
+	# 鼠标路过不改选中（去点右下主按钮会路过别的木板、别的段）；键盘挪焦点才跟着换。
+	if id.begins_with("plank") and not paving() and keyboard:
 		selected = int(id.trim_prefix("plank"))
-	if id.begins_with("seg") and paving():
-		aiming = int(id.trim_prefix("seg"))
+	hover_seg = 0
+	if id.begins_with("seg") and id != "seg_here" and paving():
+		# 停在一段上（鼠标或方向键）只预览这一段；要铺哪段就点那段，主按钮照旧铺到第一个空段
+		hover_seg = int(id.trim_prefix("seg"))
 
 func take(z: Dictionary) -> void:
 	if not z.id.begins_with("plank"):
@@ -43,21 +48,23 @@ func drop(z: Dictionary) -> void:
 		super.drop(z)
 		return
 	var id: String = z.get("id","")
-	if id.begins_with("seg"):
+	if id == "seg_here":
+		lay(aiming if aiming > 0 and blocked(aiming) == "" else first_open())
+	elif id.begins_with("seg"):
 		lay(int(id.trim_prefix("seg")))
 	elif id.begins_with("plank") and id != held.id:
 		take(z)
 	else:
 		back()
 
-func activate(z: Dictionary) -> void:
+func _activate(z: Dictionary) -> void:
 	if z.id == "switch":
 		spare = not spare
 		offers = body.spare if spare else body.options
 		aiming = 0
 		selected = 0
 	elif z.id.begins_with("seg"):
-		show_error("先拿起一块板材")
+		show_error("先拿起一块木板")
 	else:
 		super.activate(z)
 
@@ -84,6 +91,12 @@ func here(seg: int) -> Array[Dictionary]:
 		if int(b.seg) == seg:
 			mats.append(b)
 	return mats
+
+func has_room() -> bool:
+	for seg: int in range(1,4):
+		if blocked(seg) == "" and here(seg).size() < int(body.get("per_seg",2)):
+			return true
+	return false
 
 func first_open() -> int:
 	var full: int = 0
@@ -113,42 +126,101 @@ func blocked(seg: int) -> String:
 	return ""
 
 func segment(n: int) -> String:
-	return ["近段","中段","梢段"][n-1]
+	return ["内侧","中间","外侧"][n-1]
 
+## 16：信息栏、系统区照旧；左边场景区上面是可拿的木板，下面是跷跷板的三段；
+## 右边说明栏写选中那块木板的说明和铺下去会怎样，下面次按钮（换着看、不拿、放下），主按钮拿起或铺下；
+## 最下面是我的区（架子和背包），停在一件上，右边换成那件的物品卡。
 func paint() -> void:
 	header()
-	var title: String = "给板铺一层"
+	side_panel()
+	mine_edge()
+	var title: String = "选一块木板"
 	if manual:
-		title = "铺到哪一段？" if paving() else "挑一块板材"
+		title = "铺到哪一段？" if paving() else "拿起一块木板"
 		if spare or body.get("displaced") != null:
-			title = "换下来的，挪去哪？"
-	words(Rect2(53,112,1098,105),title,61,INK,true)
-	if manual and can("leave") and not paving():
-		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
-			button("switch",Rect2(1158,126,350,80),"看新板" if spare else "看换下的")
-		button("skip",Rect2(1545,126,318,80),"不拿",{"do":"leave"})
+			title = "换下来的木板，挪去哪一段？"
+	words(Rect2(24,94,1232,80),title,52,INK,true)
 	for i: int in offers.size():
 		candidate(i)
-	beam(Rect2(50,505,1810,143),-4)
+	beam(Rect2(16,460,1248,150),-2)
 	for seg: int in range(1,4):
 		surface(seg)
 	instruction()
+	detail()
+	buttons()
 	paint_shelf()
+
+## 说明栏：选中那块木板叫什么、做什么；铺的时候再写这一段铺下去会怎样。
+func detail() -> void:
+	var r: Rect2 = L.READ
+	var op: Dictionary = offers[selected]
+	words(Rect2(r.position.x,r.position.y,r.size.x,64),str(op.name),44,INK,true)
+	draw_line(Vector2(r.position.x,r.position.y+70),Vector2(r.end.x,r.position.y+70),INK,3)
+	var used: float = Parts.paragraph(self,Rect2(r.position.x,r.position.y+84,r.size.x,170),str(op.text),28,INK,5)
+	var note: String = ""
+	var look: int = hover_seg if hover_seg > 0 else aiming
+	if paving() and look > 0:
+		note = blocked(look)
+		if note == "" and changes.query.is_valid():
+			note = lay_note(command(look),"")
+	elif not manual:
+		note = "铺在" + segment(int(op.seg))
+	Parts.paragraph(self,Rect2(r.position.x,r.position.y+100+used,r.size.x,150),note,26,PLUM,4)
+
+## 次按钮一排在主按钮上面；主按钮：没拿起时「拿起这块」，拿起后「铺到某一段」。
+func buttons() -> void:
+	var row: Array = []
+	# 换下来的木板，三段都铺满了：主按钮是「不要了」，硬要铺就点「拿起这块」去换掉别的（不再来回顶）
+	var spare_full: bool = manual and spare and can("leave") and not paving() and not has_room()
+	if manual and can("leave") and not paving():
+		if not body.options.is_empty() and not body.get("spare",[]).is_empty():
+			row.append(["switch","看新木板" if spare else "看换下来的",{}])
+		if spare_full:
+			row.append(["take_plank","拿起这块",{}])
+		else:
+			row.append(["skip","不拿",{"do":"leave"}])
+	if paving():
+		row.append(["put_back","放下",{}])
+	for i: int in row.size():
+		row_button(i,row.size(),row[i][0],row[i][1],row[i][2])
+	if not manual:
+		primary_button("take_plank","就要这块",{"do":"pick","i":int(offers[selected].get("i",selected))})
+	elif spare_full:
+		primary_button("skip","不要了",{"do":"leave"})
+	elif not paving():
+		primary_button("take_plank","拿起这块",{})
+	else:
+		var dest: int = aiming if aiming > 0 and blocked(aiming) == "" else first_open()
+		var why: String = blocked(dest) if dest > 0 else "没有能铺的地方"
+		primary_button("seg_here","铺到"+segment(maxi(dest,1)),{},why)
+		if why == "":
+			# 拿着木板时 primary() 不点亮；这里照旧把回车、自动玩家的「主操作」指到铺下去，不让「放下」抢走
+			main_id = "seg_here"
+			_accent = main_id
+
+func activate(z: Dictionary) -> void:
+	if z.id == "take_plank" and manual:
+		take(zone("plank%d" % selected))
+	elif z.id == "seg_here":
+		lay(aiming if aiming > 0 and blocked(aiming) == "" else first_open())
+	else:
+		_activate(z)
 
 func candidate(i: int) -> void:
 	var op: Dictionary = offers[i]
-	var x: float = 960+(i-(offers.size()-1)*0.5)*610-274
-	var r := Rect2(x,225,548,207)
+	var x: float = 24+i*416
+	var r := Rect2(x,186,400,240)
 	var id: String = "plank%d" % i
-	var live: bool = selected == i and primary(id)
-	var fg: Color = INK if live else PAPER
-	var fill: Color = LIVE if live else (GREEN if i == selected else PLUM)
-	slab(r,fill,-6+i*6)
+	var fg: Color = PAPER if i == selected else INK
+	slab(r,GREEN if i == selected else PAPER,-4+i*4)
+	if i != selected:
+		draw_rect(r,INK,false,3)
 	var info: String = str(op.name)
 	if not manual:
 		info += "  ·  "+segment(int(op.seg))
-	words(Rect2(x+27,234,504,67),"%d  %s" % [i+1,info],38,fg,true)
-	words(Rect2(x+28,302,496,121),op.text,27,fg,false,0,3)
+	words(Rect2(x+18,190,364,56),info,34,fg,true)
+	Parts.paragraph(self,Rect2(x+18,250,364,170),str(op.text),24,fg,6)
 	if not paving():
 		option(id)
 	var act: Dictionary = {} if manual else {"do":"pick","i":int(op.get("i",i))}
@@ -156,66 +228,56 @@ func candidate(i: int) -> void:
 	if selected == i:
 		var dest: int = aiming if paving() else (0 if manual else int(op.seg))
 		if dest > 0:
-			var a := Vector2(x+274,427)
-			var b := Vector2(354+(dest-1)*600,501)
-			draw_polyline(PackedVector2Array([a,a+Vector2(0,19),b-Vector2(0,18),b]),INK,7)
-			shape([-21,-15,23,-17,0,10],INK,b)
+			var a := Vector2(x+200,426)
+			var b := Vector2(24+(dest-1)*416+60,462)
+			draw_polyline(PackedVector2Array([a,a+Vector2(0,12),b-Vector2(0,12),b]),INK,6)
+			shape([-18,-13,20,-15,0,9],INK,b)
 
 func surface(seg: int) -> void:
-	var x: float = 61+(seg-1)*600
-	var rect := Rect2(x,516,589,120)
+	var x: float = 24+(seg-1)*416
+	var rect := Rect2(x,470,400,130)
 	var mats: Array[Dictionary] = here(seg)
 	var why: String = blocked(seg) if manual else ""
 	var active: bool = aiming == seg if paving() else (not manual and int(offers[selected].get("seg",0)) == seg)
-	var primary_seg: bool = paving() and (aiming if aiming > 0 and blocked(aiming) == "" else first_open()) == seg
-	var fill: Color = PLUM if why != "" else (GREEN if active or paving() else PAPER)
+	var fill: Color = PLUM if why != "" else (GREEN if active else PAPER)
 	var fg: Color = PAPER if fill != PAPER else INK
-	slab(rect,fill,-4)
-	if primary_seg:
-		main_id = "seg%d" % seg
-		_accent = main_id
-		slab(Rect2(x+5,518,148,112),LIVE,-3)
-	words(Rect2(x+7,518,142,110),segment(seg),35,INK if primary_seg else fg,true,1)
+	slab(rect,fill,-3)
+	words(Rect2(x+6,474,112,122),segment(seg)+"\n×%d" % arm(seg),30,fg,true,1,2)
 	if why != "":
-		words(Rect2(x+163,524,406,100),why,29,PAPER,false,1,2)
+		words(Rect2(x+124,476,268,118),why,24,PAPER,false,1,3)
 	else:
 		for j: int in 2:
-			grain(Rect2(x+159+j*211,525,201,98),mats[j] if j < mats.size() else {},fill)
+			grain(Rect2(x+124+j*136,478,128,114),mats[j] if j < mats.size() else {},fg)
 	if manual:
 		var id: String = "seg%d" % seg
 		target(id,rect,command(seg) if paving() else {},why if paving() else "")
 		if paving():
 			option(id)
 
-func grain(area: Rect2, material: Dictionary, fill: Color) -> void:
-	var p: Vector2 = area.position
+## 铺好的木板是墨色牌子写名字；空位是虚线框。
+func grain(area: Rect2, material: Dictionary, ink: Color) -> void:
 	if not material.is_empty():
-		slab(area,INK,-4)
-		words(area.grow(-5),str(material.get("name",material.id)),28,PAPER,true,1,2)
-	else:
-		var ink: Color = PLUM if fill == PAPER else PAPER
-		shape([0,9,190,2,200,9,99,12],ink,p)
-		shape([0,94,22,83,195,90,133,94],ink,p)
-		shape([19,57,81,42,157,41,106,48],ink,p)
+		slab(area,INK,-3)
+		words(area.grow(-5),str(material.get("name",material.id)),24,PAPER,true,1,3)
+		return
+	for side: Array in [[area.position,Vector2(area.end.x,area.position.y)],[Vector2(area.end.x,area.position.y),area.end],
+			[area.end,Vector2(area.position.x,area.end.y)],[Vector2(area.position.x,area.end.y),area.position]]:
+		draw_dashed_line(side[0],side[1],ink,3,10)
+	words(area,"空",24,ink,false,1)
 
+## 场景区最下面一行提示，直接写字，不画成牌子。
 func instruction() -> void:
 	if not manual or guiding() or (not held.is_empty() and not paving()):
 		return
-	var tip: String = "拿起一块，拖到板上。也可以点一下拿起，再点要铺的段。"
+	var tip: String = "点一块木板拿起来，再点要铺的那一段。也可以直接拖过去。"
 	if paving():
-		tip = str(offers[selected].name)+"　选一段铺上"
-		if aiming > 0 and blocked(aiming) != "":
-			tip = blocked(aiming)
-		elif aiming > 0 and here(aiming).size() >= int(body.get("per_seg",2)):
+		tip = "「%s」选一段铺上。" % offers[selected].name
+		if aiming > 0 and here(aiming).size() >= int(body.get("per_seg",2)):
 			var mats: Array[Dictionary] = here(aiming)
-			tip = "要顶掉「%s」或「%s」，点这段挑一块。" % [mats[0].name,mats[1].name]
-		elif aiming > 0 and changes.query.is_valid():
-			tip = lay_note(command(aiming),tip)
+			tip = "这一段铺满了，铺上去要换掉「%s」或「%s」，点这一段挑换哪块。" % [mats[0].name,mats[1].name]
 		if message != "":
 			tip = message
-		button("put_back",Rect2(1563,661,301,71),"放下")
-	slab(Rect2(56,659,1467,75),INK,-3)
-	words(Rect2(79,660,1416,71),tip,27,PAPER,false,0,2)
+	Parts.paragraph(self,Rect2(24,632,1232,130),tip,28,PLUM,3)
 
 func lay_note(action: Dictionary, fallback: String) -> String:
 	var result: Dictionary = changes.request(action)
@@ -258,3 +320,19 @@ func paint_front() -> void:
 	if not keyboard:
 		front.cursor = (pointer-Vector2(0,74)).clamp(Vector2(160,65),Vector2(1760,995))
 		front.label = str(offers[selected].name)
+
+## 说明栏在右边：停在架子上的一件，右边换成那件的物品卡。
+func reading_area() -> Rect2:
+	if overlay != "":
+		return super.reading_area()
+	return side_read_rect()
+
+func arm(seg: int) -> int:
+	var arms: Array = top.get("arms",[1,2,3])
+	return int(arms[seg-1]) if arms.size() >= seg else seg
+
+## 17：铺木板这一步不能挪物品（骨架 can 里只有 lay、leave）。按住架子上的物品想拖去合成时，当场说一句，不再没反应。
+func click(down: bool) -> void:
+	if down and held.is_empty() and overlay == "" and hit(pointer).get("id","").begins_with("own") and not can("move"):
+		show_error("铺木板这一步不能挪物品，铺完再整理架子")
+	super.click(down)

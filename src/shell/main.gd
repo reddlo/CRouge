@@ -18,6 +18,8 @@ const Crash := preload("res://src/shell/crash_panel.gd")
 const Views := preload("res://src/shell/shell_views.gd")
 const Args := preload("res://src/shell/args.gd")
 const Sound := preload("res://src/shell/sound.gd")
+const Dialog := preload("res://src/shell/dialog.gd")
+const Lock := preload("res://src/shell/lock.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
 const FIRST_FAMS := ["滚", "摞", "溢", "憋"]
@@ -38,6 +40,9 @@ var stage: Stage
 var worker: Worker
 var crash: Crash
 var sound: Sound
+var dialog: Dialog
+var lock: Lock
+var _on_choice: Callable
 var _pending: Dictionary = {}
 var _gen: int = 0  # 每换一次 state 加一；旧的预览 Callable 一看对不上就不算
 
@@ -48,12 +53,36 @@ func _init() -> void:
 
 func _ready() -> void:
 	boot["ready"] = Time.get_ticks_msec()
+	_window_icon()
 	args = Args.parse(OS.get_cmdline_user_args())
 	RunData.only_art = bool(ProjectSettings.get_setting("heavyend/only_art", false))
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
 	await get_tree().process_frame
 	_boot()
+
+
+## 窗口左上角和任务栏的图标：提手。用 assets/icon/handle-window.ico（只放 16 到 64 五档，tools/export/make_window_icon.py 生成），
+## 小图标、大图标各取合适的一档，不靠缩一张 512 的图。.ico 不是资源，先拷到用户目录再交给系统。
+## 拿不到 .ico 时退回 512 的 PNG。
+func _window_icon() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	const ICO := "res://assets/icon/handle-window.ico"
+	const PNG := "res://assets/icon/handle-512.png"
+	if FileAccess.file_exists(ICO):
+		var bytes := FileAccess.get_file_as_bytes(ICO)
+		DirAccess.make_dir_recursive_absolute(RunSave.home())
+		var dst := RunSave.home().path_join("handle.ico")
+		var f := FileAccess.open(dst, FileAccess.WRITE)
+		if f != null and f.store_buffer(bytes):
+			f.close()
+			DisplayServer.set_native_icon(ProjectSettings.globalize_path(dst))
+			return
+	if ResourceLoader.exists(PNG):
+		var tex: Texture2D = load(PNG)
+		if tex != null:
+			DisplayServer.set_icon(tex.get_image())
 
 
 func _build() -> void:
@@ -70,6 +99,13 @@ func _build() -> void:
 	worker = Worker.new()
 	worker.done.connect(_on_done)
 	add_child(worker)
+	dialog = Dialog.new()
+	dialog.chosen.connect(func(i: int) -> void:
+		var f := _on_choice
+		_on_choice = Callable()
+		if f.is_valid():
+			f.call(i))
+	add_child(dialog)
 	crash = Crash.new()
 	crash.to_title.connect(_crash_title)
 	crash.dismissed.connect(func() -> void: crash.hide())
@@ -77,7 +113,13 @@ func _build() -> void:
 
 
 func _boot() -> void:
-	store = Store.new(str(args.get("data", Store.DIR)))
+	store = Store.new(str(args.get("data", RunSave.home())))
+	guard.data_dir = store.dir   # 崩溃日志跟存档走（带 --data 的写进那个目录的 logs/）
+	lock = Lock.new(store.dir)
+	if not lock.take():
+		_on_choice = func(_i: int) -> void: get_tree().quit()
+		dialog.ask("游戏已经在运行。同一份存档同时只能打开一个窗口，否则进度会互相覆盖。这个窗口将会关闭。", ["确定"])
+		return
 	boot["frame1"] = Time.get_ticks_msec()
 	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
 	stage.catalog = RunData.items()
@@ -91,6 +133,10 @@ func _boot() -> void:
 	if args.has("fresh"):
 		store.clear_all()
 		meta = store.load_meta()
+	_settle_pending()
+	# 场景大图是 BC7 导入的。显卡不认 BC7 时，引擎在上传时自己解成 RGBA 再传（多占显存，不会黑图），这里只记一笔。
+	if DisplayServer.get_name() != "headless" and not RenderingServer.has_os_feature("bptc"):
+		push_warning("外壳：显卡不支持 BC7，场景大图由引擎解压后上传")
 	boot_ms = Time.get_ticks_msec()
 	print("SHELL_BOOT_MS %d items=%d" % [boot_ms, (data.get("items", {}) as Dictionary).size()])
 	if args.has("autoplay"):
@@ -137,9 +183,12 @@ func current_view() -> Dictionary:
 		return Views.title(self)
 	var v: Dictionary = RunFlow.view(state)
 	v["preview"] = preview_for(state)
-	if str(v.get("phase", "")) == "result":
+	var phase := str(v.get("phase", ""))
+	if phase in ["battle", "result"]:
 		var now: Dictionary = state.get("now", {})
-		v["shell"] = {"battle": {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}}
+		v["shell"] = {"winner": int(now.get("sum", {}).get("winner", -9))}
+		if phase == "result":
+			v["shell"]["battle"] = {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}
 	return v
 
 
@@ -152,9 +201,9 @@ func preview_for(snap: Dictionary) -> Callable:
 	var has := flow.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "preview")
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
-			return {"ok": false, "error": "画面已经变了，重新看一眼"}
+			return {"ok": false, "error": "画面已更新，请重新查看"}
 		if not has:
-			return {"ok": false, "error": "还不能预览"}
+			return {"ok": false, "error": "暂时无法预览"}
 		return flow.call("preview", snap, action)
 
 
@@ -167,6 +216,7 @@ func refresh() -> void:
 	sound.on_view(v, stage.page())
 	for err: String in store.take_errors():
 		stage.show_error(err)
+		dialog.say(err, 6.0)
 	view_shown.emit(v)
 
 
@@ -200,7 +250,11 @@ func _on_done(tag: String, r: Variant) -> void:
 		return
 	sound.on_act(_pending, bool(r.get("ok", false)))
 	if not bool(r.get("ok", false)):
-		stage.show_error(str(r.get("error", "做不成")))
+		stage.show_error(str(r.get("error", "无法执行这个操作")))
+		return
+	var bad := RunSave.validate_run(r.state if r.get("state") is Dictionary else {})
+	if bad != "":
+		_refuse(bad)  # 审查外壳 0：发行包里脚本出错不报，坏状态不许换上去、不许存
 		return
 	var was := str(state.get("phase", ""))
 	state = r.state
@@ -208,24 +262,80 @@ func _on_done(tag: String, r: Variant) -> void:
 		state["fams"] = FIRST_FAMS.duplicate()
 	if _run_over():
 		sound.run_over(str(state.get("now", {}).get("ending", "")) == "动了一下")
-		meta = RunSave.merge_meta(meta, state)
-		store.save_meta(meta)
-		store.clear_run()
+		_settle_run()
 	else:
 		store.save_run(state)
+	# 路边战斗（试玩四 甲 0099）：结果那一步要停下来，战斗画面写一句结果和得到的东西，两秒后自己往下走。
+	if was == "battle" and str(state.get("phase", "")) == "result" and str(state.get("now", {}).get("kind", "")) != "wild":
+		# 战后分析页撤掉（主人 12-26）：胜负在战斗画面上写，点「继续」直接走过结果那一步，不再停一下
+		var after: Dictionary = state
+		_pending = {"do": "next"}
+		worker.start("act", func() -> Dictionary: return RunFlow.act(after, {"do": "next"}))
+		return
 	refresh()
+
+
+func _refuse(why: String) -> void:
+	push_warning("外壳：动作算出来的状态不对（%s），没换上、没存" % why)
+	var path := guard.write_report([{"text": "动作结果不合格：" + why, "stack": ""}],
+		{"phase": shown.get("phase", ""), "action": _pending})
+	crash.open(path, true)
 
 
 func _run_over() -> bool:
 	return str(state.get("phase", "")) == "end" and bool(state.get("now", {}).get("done", false))
 
 
+## 一局打完并进跨局记录（审查外壳 7）：记录存成了才删这一局；没存成就把打完的局留在盘上，
+## 下次开机（_settle_pending）再并一次。用「种子-第几局」做记号，不会并两遍。
+func _settle_run() -> void:
+	var key := "%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]
+	var merged: Array = meta.get("merged", [])
+	if not merged.has(key):
+		var m2: Dictionary = RunSave.merge_meta(meta, state)
+		m2["merged"] = (merged + [key]).slice(-50)
+		if not store.save_meta(m2):
+			store.save_run(state)
+			dialog.say("本局结果保存失败。本局存档已保留，下次启动游戏时会自动补存。", 8.0)
+			return
+		meta = m2
+	store.clear_run()
+
+
+## 开机时看看盘上有没有打完了却没并进记录的局。
+func _settle_pending() -> void:
+	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
+	if str(peek.get("phase", "")) == "end" and bool(peek.get("now", {}).get("done", false)):
+		state = peek
+		_settle_run()
+		state = {}
+
+
 func new_run() -> void:
-	var seed := int(args.get("seed", Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec()))
+	var seed := int(Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec())
+	if args.has("seed"):
+		# --seed 只定第一局；之后每局加上打完的局数，第二局不会跟第一局一模一样
+		seed = int(args["seed"]) + int(meta.get("runs", 0))
 	state = RunFlow.new_run(seed, "", 0, meta)
 	overlays.clear()
 	store.save_run(state)
 	refresh()
+
+
+## 有局在打时点「新的一局」先问一句（审查外壳 6，统筹定）。
+func ask_new() -> void:
+	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
+	if peek.is_empty():
+		new_run()
+		return
+	_on_choice = func(i: int) -> void:
+		if i == 0:
+			continue_run()
+		else:
+			store.archive_run()
+			new_run()
+	dialog.ask("还有一局没有完成（第 %d 天，已输 %d 次）。开始新游戏后，这一局将无法继续，存档会另外保存。" % [
+		int(peek.get("day", 0)), int(peek.get("high", 0))], ["继续这一局", "开始新游戏"])
 
 
 func continue_run() -> void:
@@ -234,25 +344,49 @@ func continue_run() -> void:
 	refresh()
 
 
+## 存好回标题；没存成就留在原地问（审查外壳 7）。
 func to_title() -> void:
-	if not _run_over():
-		store.save_run(state)
+	if not _run_over() and not store.save_run(state):
+		_ask_unsaved(func() -> void:
+			state = {}
+			overlays.clear()
+			refresh(), to_title)
+		return
 	state = {}
 	overlays.clear()
 	refresh()
 
 
 func quit_game() -> void:
-	if not state.is_empty() and not _run_over():
-		store.save_run(state)
+	if not state.is_empty() and not _run_over() and not store.save_run(state):
+		_ask_unsaved(_really_quit, quit_game)
+		return
+	_really_quit()
+
+
+func _really_quit() -> void:
 	store.save_settings(prefs)
+	if lock != null:
+		lock.release()
 	get_tree().quit()
+
+
+func _ask_unsaved(give_up: Callable, retry: Callable) -> void:
+	var errs: Array = store.take_errors()
+	_on_choice = func(i: int) -> void:
+		if i == 0:
+			retry.call()
+		else:
+			give_up.call()
+	dialog.ask("保存失败：%s" % ("；".join(errs) if not errs.is_empty() else "原因不明"), ["重试", "不保存"])
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and store != null:
 		if not state.is_empty() and not _run_over():
 			store.save_run(state)
+		if lock != null:
+			lock.release()
 
 
 func _crash_title() -> void:

@@ -5,12 +5,12 @@
   "from": "隔代",
   "to": "掂掂",
   "days": 3,
-  "dent": "贴着",
+  "dent": "tiezhe",
   "switch": [],
   "accept": [
     {
       "who": "隔代",
-      "text": "三个孩子走时的尺寸。你给掂掂，让它算算现在该多沉。"
+      "text": "这是三个孩子走时的尺寸。你送给掂掂，让它算算它们现在该多重。"
     }
   ],
   "carry": [
@@ -20,6 +20,10 @@
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "掂掂把尺寸摊在药盘里一处一处掂，掂到最小那处，药盘底没往下沉。"
+    },
     {
       "who": "掂掂",
       "text": "算完了。不该这么轻。……这句我没写，你也没听见。"
@@ -45,5 +49,7 @@
     "douhao"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 14 件（id chicun）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 14 件（id chicun）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

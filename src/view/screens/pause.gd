@@ -7,10 +7,23 @@ func reset_page() -> void:
 	selected = "resume"
 
 func back() -> void:
-	send({"do":"resume"})
+	if overlay == "terms":
+		open_panel("")
+	else:
+		send({"do":"resume"})
+
+func activate(z: Dictionary) -> void:
+	if z.id == "terms":
+		open_terms()
+	else:
+		super.activate(z)
+
+func full_panel() -> bool:
+	return overlay == "terms"
+
 
 func hover(z: Dictionary) -> void:
-	if not z.is_empty():
+	if overlay == "" and not z.is_empty():
 		selected = z.id
 
 func transparent_page() -> bool:
@@ -28,9 +41,10 @@ func paint() -> void:
 	for x: int in [1314,1712]:
 		draw_line(Vector2(x,-margin.y),Vector2(x,197),INK,21)
 	slab(Rect2(1222,132,604,167),PAPER,-19)
-	words(Rect2(1240,129,567,151),"歇一歇",76,INK,true,1)
-	var actions: Dictionary = {"resume":"接着压","settings":"设置","seen":"见过的","title":"存好，回标题","quit":"存好，走了"}
+	words(Rect2(1240,129,567,151),"暂停",76,INK,true,1)
+	var actions: Dictionary = {"resume":"继续","terms":"名词解释","settings":"设置","seen":"图鉴","title":"保存并返回标题","quit":"保存并退出"}
 	var i: int = 0
 	for id: String in actions:
-		button(id,Rect2(1265,336+126*i,520,98),actions[id],{"do":id},selected == id)
+		button(id,Rect2(1265,317+118*i,520,92),actions[id],{"do":id},selected == id)
 		i += 1
+

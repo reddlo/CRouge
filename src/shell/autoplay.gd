@@ -18,6 +18,13 @@ var steps: int = 0
 var same: int = 0
 var last_sig: String = ""
 var started_run: bool = false
+var runs_wanted: int = 1
+var runs_done: int = 0
+var stop_day: int = 0
+var outcomes: Array = []      # 每局收场：{day, high, ending}
+var meta_after: Dictionary = {}  # 第二局开局时的跨局记录
+var mem_log: Array = []      # --mem：每换一张画面记一次纹理账本
+var backdoor: int = 0         # --bot smart 的「整理」界面上没有对应按钮，直接交给外壳的次数
 var problems: Array[String] = []
 var overflow: Dictionary = {}
 var screens: int = 0
@@ -31,6 +38,8 @@ func start(main: Node) -> void:
 	if shots != "":
 		DirAccess.make_dir_recursive_absolute(shots)
 	rng.seed = int(m.args.get("seed", 1)) * 7919
+	runs_wanted = maxi(1, int(m.args.get("runs", 1)))
+	stop_day = int(m.args.get("stop-day", 0))
 	add_child(probe)
 	_loop.call_deferred()
 
@@ -82,11 +91,26 @@ func _calm() -> void:
 			break
 
 
+## 一局打完回到标题算一局；要打几局（--runs）就接着点「新的一局」。最后一局到 --stop-day 那天的路口就停，
+## 用来确认跨局记录接得上。
 func _finished(v: Dictionary) -> bool:
 	var phase := str(v.get("phase", ""))
 	if phase in ["handle", "map"]:
 		started_run = true
-	return started_run and phase == "title"
+		if runs_done >= 1 and meta_after.is_empty():
+			meta_after = {"runs": int(m.meta.get("runs", 0)), "past": (m.meta.get("past", []) as Array).size(),
+				"merged": (m.meta.get("merged", []) as Array).size(), "unlocked": m.meta.get("unlocked", [])}
+	if phase == "end" and outcomes.size() == runs_done and not m.state.is_empty():
+		outcomes.append({"day": int(m.state.get("day", 0)), "high": int(m.state.get("high", 0)),
+			"ending": str(m.state.get("now", {}).get("ending", ""))})
+	if stop_day > 0 and runs_done == runs_wanted - 1 and runs_done > 0 and phase == "map" \
+			and int(v.get("top", {}).get("day", 0)) >= stop_day:
+		return true
+	if started_run and phase == "title":
+		runs_done += 1
+		started_run = false
+		return runs_done >= runs_wanted
+	return false
 
 
 func _signature(v: Dictionary) -> String:
@@ -96,6 +120,10 @@ func _signature(v: Dictionary) -> String:
 
 func _record(v: Dictionary) -> void:
 	screens += 1
+	if m.args.has("mem"):
+		var inv: Dictionary = probe.inventory()
+		inv["at"] = _signature(v).get_slice("/", 0) + "/" + _signature(v).get_slice("/", 1)
+		mem_log.append(inv)
 	probe.mark(str(v.get("phase", "")), int(v.get("top", {}).get("day", 0)))
 	await get_tree().process_frame
 	var headless := DisplayServer.get_name() == "headless"
@@ -133,13 +161,9 @@ func _step(v: Dictionary) -> void:
 	var phase := str(v.get("phase", ""))
 	var page: Control = m.stage.page()
 	match phase:
-		"battle":
+		"battle", "result":
+			# 战后分析页撤掉了：结果那一步（接着打的存档会停在这儿）也是战斗画面的收场，点「继续」
 			await _battle(page)
-		"result":
-			if "LEAVE" in page:
-				await _click_at(page, (page.get("LEAVE") as Rect2).get_center() + page.get("_origin"))
-			else:
-				await _placeholder(page, v)
 		_:
 			if page.has_method("trigger"):
 				await _screen(page, v)
@@ -233,6 +257,17 @@ func _screen(page: Control, v: Dictionary) -> void:
 	var z := _find(zones, want, false)
 	if z.is_empty():
 		z = _find(zones, want, true)  # 先点货、点物件，把它拿起来或选中，下一轮再点按钮
+	if z.is_empty() and not want.is_empty() and m.args.has("bot"):
+		# 会摆的玩家想做的这一下界面上没有现成按钮（整架摆法、合并、套这类要拖或要过对话框的），
+		# 同一张画面只交一次给外壳（和界面发 acted 走的是同一条路），记次数；交过还没变就照常往下点。
+		if _direct_sig != _signature(v):
+			_direct_sig = _signature(v)
+			backdoor += 1
+			_want_sig = ""
+			m.on_action(want)
+			return
+		want = BotBrain.decide("greedy", v, rng)
+		z = _find(zones, want, false)
 	if z.is_empty() or tried.get(z.id, 0) > 2:
 		z = _fallback(page, zones, v)
 	if z.is_empty():
@@ -242,9 +277,63 @@ func _screen(page: Control, v: Dictionary) -> void:
 	if m.args.has("verbose"):
 		print("AP click %s %s want=%s" % [z.id, z.action, want])
 	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
+	if str((z.action as Dictionary).get("do", "")) == "fight" and m.args.has("trace-fight"):
+		await _trace_fight()
+
+
+## 点「压」以后逐帧看前 40 帧画的是什么（审查第三轮 2）：
+## 「旧场」= 战斗页还挂着上一场的日志；「空白」= 战斗页没装好；「这一场」= 装的正是这一场；「还在原页」= 动作还没算完。
+var _fights: int = 0
+
+
+func _trace_fight() -> void:
+	_fights += 1
+	var folder := shots.path_join("fight-%d" % _fights) if shots != "" else ""
+	if folder != "":
+		DirAccess.make_dir_recursive_absolute(folder)
+	var rows: Array = []
+	var count := {"旧场": 0, "空白": 0, "这一场": 0, "还在原页": 0}
+	for n: int in 40:
+		await RenderingServer.frame_post_draw
+		var kind := _frame_kind()
+		count[kind] += 1
+		rows.append({"f": n, "kind": kind, "phase": m.stage.phase})
+		if folder != "" and n < 12:
+			get_viewport().get_texture().get_image().save_png(folder.path_join("f%02d.png" % n))
+		await get_tree().process_frame
+	if folder != "":
+		var f := FileAccess.open(folder.path_join("trace.json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"count": count, "frames": rows}, " "))
+	print("AUTOPLAY_FIGHT %d 旧场=%d 空白=%d 这一场=%d 还在原页=%d" % [_fights, count["旧场"], count["空白"], count["这一场"], count["还在原页"]])
+
+
+func _frame_kind() -> String:
+	var page: Control = m.stage.page()
+	if m.stage.phase != "battle" or page == null or not page.has_method("seek_seconds"):
+		return "还在原页"
+	if not bool(page.get("ready_to_play")) or not page.visible:
+		return "空白"
+	var want: Variant = m.stage._battle.get("run", {}).get("log", null)
+	var shown: Array = page.get("replay").get("score").get("events")
+	return "这一场" if want is Array and shown == want else "旧场"
+
+
+## 同一张画面只想一次：会摆的玩家每想一次要试打几十场，点不中按钮再试时不重想。
+var _want_sig: String = ""
+var _direct_sig: String = ""
+var _want_last: Dictionary = {}
 
 
 func _want(v: Dictionary) -> Dictionary:
+	var sig := _signature(v)
+	if sig == _want_sig:
+		return _want_last
+	_want_last = _think(v)
+	_want_sig = sig
+	return _want_last
+
+
+func _think(v: Dictionary) -> Dictionary:
 	var phase := str(v.get("phase", ""))
 	match phase:
 		"title":
@@ -253,6 +342,8 @@ func _want(v: Dictionary) -> Dictionary:
 			return {"do": "resume"} if phase == "pause" else {"do": "back"}
 	if not v.has("can") or not v.has("body"):
 		return {}
+	if str(m.args.get("bot", "greedy")) == "smart" and not m.state.is_empty():
+		return BotSmart.decide(v, m.state, rng)
 	return BotBrain.decide("greedy", v, rng)
 
 
@@ -333,9 +424,10 @@ func _key(code: Key) -> void:
 
 func _finish() -> void:
 	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
-		"error_texts": m.guard.seen_texts, "problems": problems,
+		"error_texts": m.guard.seen_texts, "problems": problems, "outcomes": outcomes, "meta_after": meta_after,
+		"runs_done": runs_done, "backdoor": backdoor, "mem": mem_log, "bot": str(m.args.get("bot", "greedy")),
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
-		"ended_at": "title" if started_run else str(m.shown.get("phase", ""))}
+		"ended_at": str(m.shown.get("phase", ""))}
 	var text := JSON.stringify(report, " ")
 	print("AUTOPLAY_REPORT " + JSON.stringify(report))
 	if shots != "":

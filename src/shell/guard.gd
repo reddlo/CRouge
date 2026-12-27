@@ -1,9 +1,14 @@
 extends RefCounted
 ## 错误兜底：挂一个 Logger，接住脚本错误和引擎错误。
-## 出错时把最近的动作、画面、错误原文写进 user://heavyend/logs/，给玩家一句人话，能回标题。
+## 出错时把最近的动作、画面、错误原文写进 <用户目录>/logs/（正式包 user://heavyend/logs/，编辑器引擎 user://dev/logs/），给玩家一句人话，能回标题。
 ## Logger 的回调可能来自别的线程，所以只往带锁的队列里塞，主线程每帧来取。
 
-const LOG_DIR := "user://heavyend/logs/"
+## 日志永远跟存档目录走：外壳定下存档目录（带 --data 就是它）后设 data_dir，日志写在它下面的 logs/。
+## 还没定下时（开机最早那一刻）用 RunSave.home()。
+var data_dir: String = ""
+
+func log_dir() -> String:
+	return (data_dir if data_dir != "" else RunSave.home()).path_join("logs/")
 const KEEP_LOGS := 20
 
 
@@ -83,10 +88,10 @@ static func fatal(e: Dictionary) -> bool:
 
 ## 写日志文件，回它在磁盘上的真实路径。
 func write_report(errors: Array[Dictionary], context: Dictionary) -> String:
-	DirAccess.make_dir_recursive_absolute(LOG_DIR)
+	DirAccess.make_dir_recursive_absolute(log_dir())
 	_trim()
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
-	var path := LOG_DIR.path_join("error-%s.txt" % stamp)
+	var path := log_dir().path_join("error-%s.txt" % stamp)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return ""
@@ -105,10 +110,10 @@ func write_report(errors: Array[Dictionary], context: Dictionary) -> String:
 
 
 func _trim() -> void:
-	var files := DirAccess.get_files_at(LOG_DIR)
+	var files := DirAccess.get_files_at(log_dir())
 	if files.size() < KEEP_LOGS:
 		return
 	var sorted := Array(files)
 	sorted.sort()
 	for i: int in sorted.size() - KEEP_LOGS + 1:
-		DirAccess.remove_absolute(LOG_DIR.path_join(sorted[i]))
+		DirAccess.remove_absolute(log_dir().path_join(sorted[i]))

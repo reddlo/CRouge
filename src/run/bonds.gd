@@ -69,6 +69,8 @@ static func acquaint(s: Dictionary, i: int) -> String:
 	var c: Dictionary = cs[i]
 	var a := RunShelf.get_item(s, int(c["a"]))
 	var b := RunShelf.get_item(s, int(c["b"]))
+	if a.is_empty() or b.is_empty():
+		return "这两件已经不在架上了"  # 小结里卖掉了其中一件
 	var ra := SysOps.add_dent(a, {"id": c["kind"], "with": str(b["id"])}, "", {}, RunSys.opts(s))
 	var rb := SysOps.add_dent(b, {"id": c["kind"], "with": str(a["id"])}, "", {}, RunSys.opts(s))
 	if not ra["ok"] and not rb["ok"]:
@@ -88,6 +90,8 @@ static func view(s: Dictionary) -> Array:
 	for i in cs.size():
 		var a := RunShelf.get_item(s, int(cs[i]["a"]))
 		var b := RunShelf.get_item(s, int(cs[i]["b"]))
+		if a.is_empty() or b.is_empty():
+			continue  # 卖掉了其中一件，这一对不再列
 		out.append({"i": i, "a": int(cs[i]["a"]), "b": int(cs[i]["b"]), "names": [RunData.item(str(a.get("id", ""))).get("name", ""), RunData.item(str(b.get("id", ""))).get("name", "")],
 			"dent": RunSys.dent_info(cs[i]["kind"])})
 	return out
@@ -100,7 +104,7 @@ static func enter_dent_pick(s: Dictionary, uid: int, qid: String, rest: Array) -
 	for d in h.get("dents", []):
 		opts.append(RunSys.dent_info(d)["id"])
 	opts.append("skip")
-	var q := RunQuests.by_id(qid)
+	var q := RunQuests.by_id(qid, s)
 	s["phase"] = "pick"
-	s["now"] = {"kind": "pick", "ask": "%s的痕满了：交出%s要留一道「%s」，挑一道换掉，或者不留" % [RunData.item(str(h["id"]))["name"], q.get("name", ""), RunSys.dent_info(str(q.get("dent", "")))["name"]],
+	s["now"] = {"kind": "pick", "ask": "%s的强化满了：交出%s会得到强化「%s」，挑一个换掉，或者不要" % [RunData.item(str(h["id"]))["name"], q.get("name", ""), RunSys.dent_info(str(q.get("dent", "")))["name"]],
 		"pick_kind": "dent", "options": opts, "skip": false, "then": {"do": "deliver_dent", "uid": uid, "quest": qid}, "after": rest}

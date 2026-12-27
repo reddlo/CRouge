@@ -1,9 +1,10 @@
-extends "res://src/view/screens/screen.gd"
+extends "res://src/view/screens/day_screen.gd"
 
 var bond_index: int
 var candidates: Array
 
 func reset_page() -> void:
+	super.reset_page()
 	bond_index = 0
 	candidates = body.get("acquaint",[]) if can("acquaint") else []
 
@@ -16,37 +17,68 @@ func activate(z: Dictionary) -> void:
 		_:
 			super.activate(z)
 
+## 16：信息栏、系统区照旧；左边写今晚收入、得到的东西（空的那栏整栏不画）；右边写现在有多少金币、明天会怎样，
+## 下面是按钮；底下和别的画面一样是我的架子和背包。
 func paint() -> void:
 	paper(PAPER)
-	water(889)
-	slab(Rect2(-margin.x-1,-28,margin.x+703,894),PLUM,-79)
-	words(Rect2(60,47,561,135),"第 %d 晚" % top.day,95,PAPER,true)
-	words(Rect2(75,198,525,67),"手里还攥着",34,PAPER)
-	words(Rect2(58,248,540,227),"%d 块" % top.money,127,PAPER,true)
-	var gains: Array = body.gains
-	var events: Array = body.events if not body.events.is_empty() else ["没添什么。"]
-	var a: int = max_rows(gains,1005)
-	var b: int = max_rows(events,1005)
-	if a+b <= 13:
-		standing("提手",339,842,482,"carry")
-		heading("收来的",46)
-		var step: float = minf(63,513.0/maxi(a+b,1))
-		var split: float = clampf(157+step*a+19,328,665-step*b)
-		list_lines(gains,Rect2(788,154,1070,split-158),INK)
-		heading("留下的",split)
-		list_lines(events,Rect2(788,split+108,1070,683-split),INK)
-	else:
-		words(Rect2(74,451,532,69),"收来的",38,PAPER,true)
-		list_lines(gains,Rect2(63,525,577,275),PAPER)
-		heading("留下的",46)
-		list_lines(events,Rect2(788,154,1070,637),INK)
-	beam(Rect2(-margin.x,858,margin.x+735,71),-52)
-	shape([224,1080,376,899,435,896,560,1080],INK)
-	words(Rect2(787,804,1071,75),body.tomorrow,29,INK,false,0,2)
-	quest_tab(Rect2(97,943,225,85))
+	header()
+	side_panel()
+	mine_edge()
+	words(Rect2(24,96,1240,80),title_text(),56,INK,true)
+	var columns: Array = []
+	if not body.gains.is_empty():
+		columns.append(["今晚收入",body.gains.map(plain)])
+	if not body.events.is_empty():
+		columns.append(["得到的东西",body.events.map(plain)])
+	var w: float = 1220.0/maxi(1,columns.size())
+	for i: int in columns.size():
+		var col := Rect2(30+i*w,0,w-20,0)
+		heading(columns[i][0],180,col)
+		list_lines(columns[i][1],Rect2(col.position.x,250,col.size.x,500),INK)
+	var r: Rect2 = L.READ
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"现在有",28,PLUM,false)
+	words(Rect2(r.position.x,r.position.y+48,r.size.x,96),"%d 金币" % int(top.money),64,INK,true)
+	# 明天的预告一行一件（骨架 tomorrow_lines）；旧样例只有 tomorrow 一句时照旧拆
+	var lines: Array = body.get("tomorrow_lines",[]) if body.get("tomorrow_lines") is Array else [tomorrow_text(str(body.get("tomorrow","")))]
+	var y: float = r.position.y+150
+	for line: Variant in lines:
+		var text: String = str(line)
+		if text.strip_edges() == "":
+			continue
+		var rows: int = maxi(1,wrap_text(_body,text,30 if large else 24,r.size.x).size())
+		var h: float = rows*(30 if large else 24)*1.25+6
+		if y+h > L.SECOND[1].position.y-6:
+			break
+		words(Rect2(r.position.x,y,r.size.x,h),text,24,INK,false,0,rows)
+		y += h
 	if not candidates.is_empty():
-		button("bond",Rect2(733,930,508,102),"让这两件认个熟",{},false,"",33)
-	button("next",Rect2(1277,921,545,118),"去明天",{"do":"next"},true,"",46)
+		second_button(0,"bond","让这两件结成搭档",{})
+	if not quests.is_empty():
+		second_button(1,"quests","委托  %d" % quests.size(),{})
+	primary_button("next","下一天",{"do":"next"})
+	paint_shelf()
+
+## 「第 1 晚：胜利」。胜负读骨架的 body.won（win / lose / draw）；旧样例没有时看收入里有没有「胜利：」。
+func title_text() -> String:
+	var won: String = str(body.get("won",""))
+	if won == "":
+		won = "win" if body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("胜利")) else "lose"
+	return "第 %d 晚：%s" % [int(top.day),{"win":"胜利","lose":"失败","draw":"平局"}.get(won,"失败")]
+
+## 骨架的旧说法在界面这头改成主人定的：「N 块」→「N 金币」。
+static func plain(line: Variant) -> String:
+	var re := RegEx.create_from_string("(\\d+) ?块")
+	return re.sub(str(line),"$1 金币",true)
+
+## 「合成升级开了」→「从明天起可以合成升级」。其余「某某开了」同样改成「从明天起可以……」。
+const OPENED := {"合成升级":"合成升级","放进去":"把物品放进去","委托":"接委托","木板":"铺木板","加成配件":"装加成配件","换配件":"换配件","升档":"合成升级","板材":"铺木板"}
+static func tomorrow_text(text: String) -> String:
+	var parts: PackedStringArray = text.trim_suffix("。").split("，")
+	for i: int in parts.size():
+		if parts[i].ends_with("开了"):
+			var what: String = parts[i].trim_suffix("开了")
+			parts[i] = "从明天起可以"+str(OPENED.get(what,what))
+	return "，".join(parts)+"。"
 
 func paint_overlay() -> void:
 	if overlay != "bond":
@@ -54,7 +86,7 @@ func paint_overlay() -> void:
 		return
 	var pair: Dictionary = candidates[bond_index]
 	slab(Rect2(97,69,1730,937),PAPER,-5)
-	words(Rect2(264,82,1394,117),"让这两件认个熟",58,INK,true,1)
+	words(Rect2(264,82,1394,117),"让这两件结成搭档",58,INK,true,1)
 	beam(Rect2(206,207,1511,43),-6)
 	for i: int in 2:
 		var uid: int = int(pair.a if i == 0 else pair.b)
@@ -74,11 +106,11 @@ func paint_overlay() -> void:
 		button("pair_next",Rect2(1652,368,113,108),"›")
 		words(Rect2(762,764,396,65),"%d / %d" % [bond_index+1,candidates.size()],28,PLUM,false,1)
 	button("back",Rect2(281,848,612,105),"先放着")
-	button("acquaint",Rect2(1027,847,612,105),"认个熟",{"do":"acquaint","i":int(pair.i)},true)
+	button("acquaint",Rect2(1027,847,612,105),"结成搭档",{"do":"acquaint","i":int(pair.i)},true)
 
-func heading(title: String, y: float) -> void:
-	words(Rect2(788,y,1049,76),title,46,INK,true)
-	beam(Rect2(786,y+85,1050,17),-4)
+func heading(title: String, y: float, col: Rect2 = Rect2(40,0,1210,0)) -> void:
+	words(Rect2(col.position.x,y,col.size.x,60),title,38,INK,true)
+	draw_line(Vector2(col.position.x,y+62),Vector2(col.end.x,y+62),INK,3)
 
 func max_rows(lines: Array, w: float) -> int:
 	var rows: int = 0
@@ -89,10 +121,11 @@ func max_rows(lines: Array, w: float) -> int:
 func list_lines(lines: Array, area: Rect2, ink: Color) -> void:
 	var x: float = area.position.x
 	var y: float = area.position.y
-	var w: float = area.size.x-65
-	var step: float = minf(63,area.size.y/maxi(max_rows(lines,w),1))
+	var w: float = area.size.x-50
+	var px: int = 30 if large else 24
+	var step: float = minf(52,area.size.y/maxi(max_rows(lines,w),1))
 	for text: String in lines:
-		var rows: int = wrap_text(_body,text,30 if large else 24,w).size()
+		var rows: int = wrap_text(_body,text,px,w).size()
 		shape([0,17,24,0,41,4,12,23],GREEN if ink == INK else PAPER,Vector2(x,y+(step-23)/2))
-		words(Rect2(x+65,y,w,step*rows),text,30,ink,false,0,rows)
+		words(Rect2(x+50,y,w,step*rows),text,24,ink,false,0,rows)
 		y += step*rows

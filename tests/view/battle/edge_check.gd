@@ -3,7 +3,6 @@ extends SceneTree
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const FightView := preload("res://src/view/battle/battle_view.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
-const After := preload("res://src/view/battle/after_view.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
@@ -30,7 +29,10 @@ func _run() -> void:
 			view.seek_event(i)
 			hit[rec.log[i].k] = true
 			await process_frame
-		assert(HUD.headline(view.frame) == "雨停了，两头一样重")
+		# 收场那句用引擎 LogRead.say（引擎线 12-27）；雨停先写「比谁的水多」，判完才写胜负
+		assert(HUD.headline(view.frame) == "雨停了，比谁的水多" or HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
+		view.seek_seconds(view.replay.score.duration)
+		assert(HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
 		view.seek_event(3)
 		assert(view.replay.state.pins[key] == 33)
 		view.step()
@@ -45,7 +47,6 @@ func _run() -> void:
 	await _boards(view)
 	view.hide()
 	await _other_end(view,catalog)
-	await _after(rec,catalog)
 	_coverage()
 	print("EDGE_PASS ",hit.size()," 种，补钉和推出梢段，三档动效，空架平局，钉子超时，说明卡和重压锁")
 	quit()
@@ -87,12 +88,13 @@ func _quizzes(view: FightView) -> void:
 			if e.has("d"):
 				assert(view.replay.pressure(0)-view.replay.pressure(1) == int(e.d))
 			if number == 9 and e.k in ["抢","断","离"]:
-				var expected := float({"抢":1.5,"断":1.0,"离":0.0}[e.k])
-				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected))
+				# 17 第二节 1：断只让人装不进水，装满的两桶锁住不退，离水也还在
+				var expected := float({"抢":1.5,"断":2.0,"离":2.0}[e.k])
+				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected),"%s %s" % [e.k,view.replay.bucket_at(0,e.t)])
 				if e.k == "断":
-					assert("还剩 1 格" in HUD.headline(view.frame))
+					assert("装不进水" in HUD.headline(view.frame),HUD.headline(view.frame))
 				elif e.k == "抢":
-					assert("1 格又 0.5 秒" in HUD.headline(view.frame))
+					assert("多装" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
 			rows += 1
 			await process_frame
 		assert(view.replay.state.winner == q.result.winner)
@@ -102,12 +104,17 @@ func _levers(view: FightView) -> void:
 	var f := view.frame
 	var prefix := "0/1/"
 	assert(f.gas_top(prefix+"气") == 97.0)
+	# 试玩四：内侧和同一段两块都是小签（高 36），中间、外侧一块是整牌（高 66）；气泡挂在它们下面。
+	var chip := 36.0
 	f.state.arms[prefix+"1"] = {"amount":10,"until":70}
-	assert(f.lever_top(prefix+"1") == 101.0 and f.gas_top(prefix+"气") == 141.0)
+	assert(f.lever_top(prefix+"1")==101 and f.lever_top(prefix+"1")+chip < f.gas_top(prefix+"气"))
 	f.state.arms[prefix+"0"] = {"amount":8,"until":50}
-	assert(f.lever_top(prefix+"0")+43 < f.lever_top(prefix+"1"))
-	assert(f.gas_top(prefix+"气") == 185.0)
-	assert(f.locate(f.board(Vector2(119,166))) == "0/1")
+	assert(f.lever_top(prefix+"0")+chip < f.lever_top(prefix+"1"))
+	assert(f.lever_top(prefix+"1")+chip < f.gas_top(prefix+"气"))
+	assert(f.locate(f.board(Vector2(119,175))) == "0/1")
+	f.state.arms.clear()
+	f.state.arms["0/2/1"] = {"amount":10,"until":70}
+	assert(f.lever_top("0/2/1")+66 < f.gas_top("0/2/气"))
 	f.state.arms.clear()
 
 func _period(view: FightView) -> void:
@@ -125,7 +132,7 @@ func _validate(logbook: Array) -> void:
 		assert(Score.validate(sample,"bad.json").begins_with("bad.json 第 2 条"))
 	var bad := logbook.duplicate(true)
 	bad[4].n = 500
-	assert(Score.validate(bad,"bad.json").contains("分量不足"))
+	assert(Score.validate(bad,"bad.json").contains("重量不足"))
 	var solo := Score.new()
 	assert(solo.build([{"i":0,"t":400,"k":"完","s":"板","o":"","n":-1,"c":-1,"ch":0,"lv":0,
 		"x":{"why":"雨停"}}]))
@@ -136,9 +143,9 @@ func _pointer(view: FightView) -> void:
 	view._pointer(f.anchor("0:8"))
 	assert(view._tip.visible and view._tip.card.id == "gundan")
 	view._pointer(f.anchor("0/3/圆"))
-	assert(f.hover == "0/3/圆" and "钉住 33" in HUD._detail(f))
+	assert(f.hover == "0/3/圆" and "固定 33" in HUD._detail(f),HUD._detail(f))
 	view._pointer(f.bucket(0))
-	assert(f.hover == "0" and "我的斗" in HUD._detail(f))
+	assert(f.hover == "0" and "我方装了" in HUD._detail(f))
 	view._click(HUD.button(5).get_center())
 	assert(view.speed == 4.0)
 	view._click(HUD.SCRUB.get_center())
@@ -155,25 +162,17 @@ func _other_end(view: FightView,catalog: Dictionary) -> void:
 	await process_frame
 	view.hide()
 
-func _after(rec: Dictionary, catalog: Dictionary) -> void:
-	var page := After.new()
-	root.add_child(page)
-	page.retry_requested.connect(func() -> void: retry += 1)
-	page.leave_requested.connect(func() -> void: leave += 1)
-	rec.result.words = ["两头一样重。","雨停了。","今晚平。"]
-	rec.result.timeline = [{"t":14,"d":270},{"t":30,"d":99},{"t":40,"d":0}]
-	rec.result.shares = [{"uid":42,"name":"滚蛋","rings":2,"n":90}]
-	assert(page.setup(rec.me,rec.foe,rec.log,catalog,rec.result,rec.opts))
-	assert(page.analysis.words == rec.result.words and page.analysis.stats["0:8"].rings == 2)
-	page._press(page.RETRY.get_center())
-	page._press(page.LEAVE.get_center())
-	assert(retry == 0 and leave == 1)
-	await process_frame
-
 func _coverage() -> void:
 	for file: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if file.ends_with(".json"):
 			for e: Dictionary in Fixtures.battle(file.get_basename()).log:
 				hit[e.k] = true
+	# 模拟台重出的样本未必每种都有；断、抢等由 all_impacts.json 那一场（impact_check）兜底
+	var fixed: Dictionary = Linked.Rules.IO.load_json("res://tests/view/battle/all_impacts.json")
+	var opts: Dictionary = fixed.opts.duplicate()
+	opts.log = true
+	opts.catalog = Linked.table_for(fixed,Fixtures.items())
+	for e: Dictionary in Linked.Rules.run(fixed.me,fixed.foe,opts).log:
+		hit[e.k] = true
 	for k: String in Score.KINDS:
 		assert(k in hit,k)

@@ -127,11 +127,11 @@ func test_deliver_echo(t) -> void:
 
 
 func test_card_line(t) -> void:
-	t.eq(DY.card_line("cunqianguan", 0), "白天：每晚多攒 1 块，清早到手", "固定的")
-	t.eq(DY.card_line("jishugun", 0), "白天：这一晚板子每晃 2 回，明早多给一块钱，至多 3 块", "按数算的")
+	t.eq(DY.card_line("cunqianguan", 0), "白天：每晚多得 1 金币，第二天早上到手", "固定的")
+	t.eq(DY.card_line("jishugun", 0), "白天：这一晚板子每摇摆 2 次，第二天早上多得 1 金币（最多 3 金币）", "按数算的")
 	t.eq(DY.card_line("taojinpan", 0), "", "没到★不写")
 	t.eq(DY.card_line("gundan", 0), "", "没有白天的事")
-	t.ok(DY.card_line("tiegongji", 3).contains("重看免费"), "★那条")
+	t.ok(DY.card_line("tiegongji", 3).contains("刷新商店免费"), "★那条")
 
 
 func test_every_day_entry_has_phrase(t) -> void:

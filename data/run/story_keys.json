@@ -1,0 +1,268 @@
+{
+  "v": 1,
+  "when": {
+    "day": null,
+    "shelf": null,
+    "flags_all": null,
+    "flags_none": null,
+    "flags_any": null,
+    "history": null,
+    "step": [
+      1,
+      2,
+      3
+    ],
+    "free_cells_min": "int",
+    "free_cells_max": "int",
+    "last_night": [
+      "win",
+      "lose"
+    ],
+    "quests_held": null,
+    "people_here": null,
+    "flaw_takers_here": "int",
+    "people_flaw": null,
+    "debt": [
+      "grown",
+      "any"
+    ],
+    "away_at": "str",
+    "pick_lines": "int",
+    "ending": null,
+    "open": [
+      "merge",
+      "nest",
+      "quest",
+      "plank",
+      "lining"
+    ]
+  },
+  "history": {
+    "runs": null,
+    "dianzi_n": null,
+    "fengkou_n": null,
+    "places": null,
+    "old_handles": null,
+    "held_quests": null,
+    "flaws_carried": null,
+    "fengkou_layers": null,
+    "daodao_knots": null,
+    "endings": null,
+    "last_ending": null
+  },
+  "filter": {
+    "size": "int",
+    "size_min": "int",
+    "size_max": "int",
+    "tag": "str",
+    "fam": "str",
+    "tier": "int",
+    "tier_min": "int",
+    "belly": [
+      "空",
+      "托付",
+      "套"
+    ],
+    "dent": "str",
+    "flaw": "str",
+    "seg": "str",
+    "id": "str",
+    "quest": null,
+    "has_inner": "bool",
+    "nights_min": "int",
+    "expired": "int",
+    "free_cell": null,
+    "to": "str"
+  },
+  "bind": {
+    "pick": [
+      "first",
+      "choose",
+      "inner_of",
+      "empty_belly",
+      "has_quest",
+      "heaviest",
+      "lightest",
+      "biggest",
+      "smallest",
+      "innermost",
+      "outermost",
+      "random",
+      "away_item"
+    ],
+    "from": [
+      "shelf",
+      "bag",
+      "all",
+      "old_handle",
+      "away"
+    ]
+  },
+  "need": {
+    "money": "int",
+    "free_cell": "int",
+    "belly_empty": "int",
+    "empty_belly": "int",
+    "has": null,
+    "here": "str",
+    "arch_free": "bool",
+    "flag": "str",
+    "no_flag": "str",
+    "no_debt": "bool",
+    "debt_payable": "bool",
+    "has_away": null,
+    "quest_left": {
+      "who": "str",
+      "min": "int"
+    }
+  },
+  "do": {
+    "gain_plank": {
+      "id": "str",
+      "price": "int"
+    },
+    "money": "int",
+    "gain_item": {
+      "size": "int",
+      "tier": null,
+      "fam": "str",
+      "from": "str",
+      "tonight_only": "bool",
+      "id": "str"
+    },
+    "lose_item": "str",
+    "quest_in": null,
+    "quest_give": null,
+    "take_out": "str",
+    "nest": {
+      "uid": "str",
+      "into": "str"
+    },
+    "tier_up": "str",
+    "dent": {
+      "who": "str",
+      "dent": "str",
+      "id": "str"
+    },
+    "flaw_off": {
+      "who": "str",
+      "to": "str"
+    },
+    "off_tonight": "str",
+    "switch": {
+      "who": null,
+      "key": "str",
+      "v": null,
+      "span": "str"
+    },
+    "lock_inner": "str",
+    "arch": [
+      "prop",
+      "prop_lean",
+      "carry"
+    ],
+    "foe": "str",
+    "flag": "str",
+    "unflag": "str",
+    "person": {
+      "who": "str",
+      "key": "str",
+      "v": null,
+      "days": "int"
+    },
+    "stall": {
+      "who": "str",
+      "mod": "str",
+      "v": "int",
+      "days": "int"
+    },
+    "step": null,
+    "help": "str",
+    "place": {
+      "where": "str",
+      "d": "int"
+    },
+    "fam_open": {
+      "fam": "str",
+      "runs": "int"
+    },
+    "say": {
+      "who": null,
+      "text": "str",
+      "aside": "str"
+    },
+    "quest_double": "str",
+    "gain_part": {
+      "slot": "str",
+      "from": "str"
+    },
+    "away": {
+      "item": "str",
+      "days": "int",
+      "to": "str",
+      "back": null
+    },
+    "debt": {
+      "money": "int",
+      "repay": "int",
+      "days": "int"
+    },
+    "repay": null,
+    "recall": "str",
+    "bench": "str",
+    "flag_ever": "str",
+    "nails": "int",
+    "high": "int",
+    "plank": null,
+    "wild": null,
+    "heal_quest": null,
+    "fam5": "str",
+    "deliver": null
+  },
+  "after": [
+    "now",
+    "next_step",
+    "next_morning",
+    "in_days:",
+    "day:",
+    "night:",
+    "stall:",
+    "meet:",
+    "delivered:",
+    "expired:",
+    "night8",
+    "next_run",
+    "returned:",
+    "debt_due",
+    "debt_grown",
+    "due_eve:",
+    "rack",
+    "morning"
+  ],
+  "until": [
+    "once",
+    "run_end",
+    "next_run",
+    "day:",
+    ""
+  ],
+  "fill": [
+    "dianzi_n",
+    "fengkou_n",
+    "report",
+    "report_item",
+    "knots",
+    "handle_nights",
+    "flaw_nick",
+    "foe",
+    "next_foe",
+    "next_trick",
+    "vote:",
+    "dianzi_gap",
+    "old.run",
+    "old.ate",
+    "old.lost_night",
+    "old.lost_to",
+    "old.quest_to"
+  ]
+}

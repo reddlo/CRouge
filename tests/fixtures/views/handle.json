@@ -12,9 +12,130 @@
   "high_max": 3,
   "sky": 0.0,
   "tonight": {
-   "name": "",
-   "kind": "",
-   "hint": "中午才看得见"
+   "name": "一肚子",
+   "who": "一肚子",
+   "show": "气球",
+   "kind": "住户",
+   "origin": "住户",
+   "hint": "憋",
+   "shelf": [
+    {
+     "uid": 0,
+     "id": "nifeng",
+     "name": "泥封",
+     "cells": 1,
+     "cell": 1,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "软"
+     ],
+     "secs": 7,
+     "fam": "憋",
+     "flaw": null,
+     "terms": [
+      "封住"
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "day_line": "",
+     "star": {
+      "tier": 2,
+      "text": "改成：封住对方秒数最短的两件物品 2.7 秒",
+      "on": false
+     },
+     "flavor": "干了就掰不开。",
+     "belly": null,
+     "dents": [],
+     "patched": {
+      "mouth": null,
+      "bottom": null,
+      "lining": null
+     },
+     "price": 3,
+     "sell": 1,
+     "sell_note": "",
+     "partners": [],
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "every": "每 7 秒",
+     "every_secs": 7.0
+    }
+   ],
+   "live": [
+    {
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "terms": [
+      "封住"
+     ],
+     "n": -1,
+     "every": "每 7 秒",
+     "cell": 1,
+     "id": "nifeng",
+     "name": "泥封",
+     "plank": false
+    }
+   ],
+   "trick": "泥封每次触发，都封住你秒数最短的物品。",
+   "planks": [],
+   "line": "别跟我讲理！我一肚子气没处撒！"
   },
   "handle": "plain",
   "rank": 0,
@@ -30,7 +151,17 @@
    2,
    3
   ],
-  "money_pressure": 40
+  "money_pressure": 40,
+  "news": [],
+  "opens": {
+   "merge": "第二天开",
+   "nest": "第三天开",
+   "quest": "第三天开",
+   "plank": "第四天开",
+   "lining": "第五天开"
+  },
+  "money_note": "",
+  "morning": null
  },
  "shelf": {
   "cells": 5,
@@ -38,7 +169,7 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "滚蛋",
+    "name": "木蛋",
     "cells": 1,
     "cell": 1,
     "tier": 0,
@@ -48,43 +179,79 @@
     ],
     "secs": 3,
     "fam": "滚",
+    "flaw": null,
+    "terms": [
+     "放",
+     "圆球"
+    ],
     "lines": [
      {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
     "day_line": "",
     "star": {
-     "tier": 2,
-     "text": "己方低着时，直接落在外一段",
+     "tier": 1,
+     "text": "改成：放一个 17 重的圆球（我方更重时放到更外一段）",
      "on": false
     },
     "flavor": "叫它走，它真走。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
+    "belly": null,
     "dents": [],
     "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
+     "mouth": null,
+     "bottom": null,
+     "lining": null
     },
     "price": 3,
     "sell": 1,
-    "twin": false,
+    "sell_note": "",
+    "partners": [],
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
+    "every": "每 3 秒",
+    "every_secs": 3.0,
+    "tonight_only": false,
     "bench": false,
-    "dead": false
+    "dead": false,
+    "belly_lock": "第三天开"
    }
   ],
   "planks": [],
   "segs": [
-   "近段 ×1",
-   "中段 ×2",
-   "梢段 ×3"
+   "内侧 ×1",
+   "中间 ×2",
+   "外侧 ×3"
   ],
   "arms": [
    1,
@@ -93,19 +260,53 @@
   ],
   "live": [
    {
-    "cell": 1,
-    "id": "gundan",
-    "name": "滚蛋",
-    "plank": false,
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
     "lines": [
      {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
-    "n": 9
+    "terms": [
+     "放",
+     "圆球"
+    ],
+    "n": -1,
+    "every": "每 3 秒",
+    "cell": 1,
+    "id": "gundan",
+    "name": "木蛋",
+    "plank": false
    }
   ]
  },
@@ -120,20 +321,26 @@
    {
     "i": 0,
     "kind": "摊子",
-    "place": "水口",
-    "who": "撑着",
-    "name": "撑着的摊",
-    "line": "撑着的摊，什么都有",
-    "reward": "买卖"
+    "place": "板缝",
+    "who": "漏网",
+    "name": "渔网的商店",
+    "line": "总有一件半价。",
+    "reward": "买卖",
+    "weight": "",
+    "need": "",
+    "deliver": false
    },
    {
     "i": 1,
     "kind": "摊子",
-    "place": "晒场",
-    "who": "隔代",
-    "name": "隔代的摊",
-    "line": "晒场的套货，老的看摊",
-    "reward": "买卖"
+    "place": "当中",
+    "who": "没拆",
+    "name": "包裹的商店",
+    "line": "今天多卖蓄力类的物品。",
+    "reward": "买卖",
+    "weight": "",
+    "need": "",
+    "deliver": false
    },
    {
     "i": 2,
@@ -141,14 +348,17 @@
     "place": "当中",
     "who": "垫子",
     "name": "凑数",
-    "line": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
-    "reward": "一件物品"
+    "line": "你是一只提手，就是篮子上那个弯把手，自己没有重量。跷跷板当中空着半块，你被拉来凑数，站上去，板子一点没动。",
+    "reward": "可能得到：一件物品",
+    "weight": "",
+    "need": "",
+    "deliver": false
    }
   ],
   "opening": [
-   "把自己这头压沉，斗浸进水里舀，舀满三格就赢这一晚。",
-   "一共八晚。",
-   "输满三晚，这一局就完。"
+   "让自己这边更重，桶就浸进水里装水，先装满 3 桶的赢这一晚。",
+   "装满的桶不会丢；桶离开水面，只丢没装满的那一截。",
+   "一共八晚，输满三晚，这一局就完。"
   ]
  },
  "can": [

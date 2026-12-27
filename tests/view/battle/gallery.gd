@@ -13,12 +13,12 @@ const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const PILOTS := ["滚蛋","冷板凳","水涨船","落井石","压箱底","拖油瓶","软柿子","墙头草",
 	"半桶水","铁公鸡","门挡","漏勺","关不严的龙头","烂摊子","大肚缸","滚蛋"]
 const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
-	"lines":[{"on":"接满","do":"落方 82","to":"正下方","original":72},
+	"terms":["方","糊","劈"],"lines":[{"on":"每 8 秒","do":"落方块 82（每块加 10）","to":"近段 ×1"},
 		{"on":"每两秒，板歪向对面时","do":"下一块 +13","to":"自己"},
 		{"on":"被糊住","do":"劈 8","to":"对面最重一堆","limit":"每场一次"}],
 	"star":{"tier":3,"text":"板子平着时，每两秒也给下一块 +13","on":false},"flavor":"越没人理，越有话说。",
-	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1},"dents":[{"name":"沿","text":"正下方那段的圆块滚不出去"}],
-	"patched":{"mouth":"半桶水的口","bottom":"落井石的底"}}
+	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1,"text":"跟着落圆块 7"},"dents":[{"name":"沿","text":"正下方那段的圆块滚不出去"}],
+	"patched":{"mouth":{"name":"半桶水的口","text":"每 8 秒"},"lining":null,"bottom":{"name":"落井石的底","text":"落方块 82"}}}
 var card := Card.new()
 var prints: bool = false
 var _labels: Array[Dictionary] = []
@@ -61,7 +61,8 @@ func crowded(catalog: Dictionary) -> void:
 	_labels.clear()
 	var ids := ["gundan","menhulu","poluo","fushuipiao","gupai","shaoganhu","luojingshi","yulou","maoqiu"]
 	for i: int in ids.size():
-		var data: Dictionary = catalog[ids[i]]
+		var data: Dictionary = catalog[ids[i]].duplicate()
+		data.tier = i%4
 		var flaw: Variant = _flaws[i] if i%3 != 1 else null
 		var ds := _dents.slice(i,i+1+i%3)
 		var x := 160+i*120
@@ -72,7 +73,8 @@ func crowded(catalog: Dictionary) -> void:
 		if i==5:
 			item.set_pose(1.0,0.15)
 	for i: int in 5:
-		var data: Dictionary = catalog[ids[8-i]]
+		var data: Dictionary = catalog[ids[8-i]].duplicate()
+		data.tier = (i+2)%4
 		var ds := _dents.slice(18+i,21+i)
 		_piece(data,Vector2(1288+i*104,53),Vector2(90,158),ds,_flaws[i+9])
 		_piece(data,Vector2(1288+i*104,325),Vector2(90,79),ds,_flaws[i+9])

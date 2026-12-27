@@ -5,6 +5,16 @@ const PAGES := ["real-shop","real-buy","real-shift","real-sale","real-merge","re
 	"real-lining","real-rack","real-foe","real-quest","real-bag","real-deliver","real-quest-card"]
 static var steps: Array = []
 
+# 专项排版。用阵容表原样摆上架，再让 RunFlow 出卡，不给界面补算数字。
+static func challenge(team: Dictionary) -> Dictionary:
+	var s := RunFlow.new_run(1,"plain",0,{"runs":5})
+	s.day = int(team.day)
+	s.phase = "rack"
+	s.now = {"kind":"rack"}
+	s.tonight = {"name":team.who,"kind":"住户","origin":"住户。最低处那一家。" if team.day == 8 else "住户",
+		"line":team.line,"trick":team.trick,"items":RunFoes.lay(team.items),"hint":team.get("hint","")}
+	return RunFlow.view(s)
+
 static func preview(action: Dictionary, state: Dictionary) -> Dictionary:
 	var copy: Dictionary = state.duplicate(true)
 	var result: Dictionary = RunFlow.preview(state,action)

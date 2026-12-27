@@ -32,7 +32,7 @@
   },
   {
    "no": 5,
-   "name": "一张“满”",
+   "name": "一张「满」",
    "story_id": "man",
    "systems_id": "man",
    "same": true
@@ -88,7 +88,7 @@
   },
   {
    "no": 13,
-   "name": "一句“都好”",
+   "name": "一句「都好」",
    "story_id": "douhao",
    "systems_id": "douhao",
    "same": true
@@ -144,7 +144,7 @@
   },
   {
    "no": 21,
-   "name": "一张“有余地”",
+   "name": "一张「有余地」",
    "story_id": "youyudi",
    "systems_id": "youyudi",
    "same": true
@@ -172,14 +172,14 @@
   },
   {
    "no": 25,
-   "name": "一句“对不住”",
+   "name": "一句「对不住」",
    "story_id": "duibuzhu",
    "systems_id": "duibuzhu",
    "same": true
   },
   {
    "no": 26,
-   "name": "一截铛舌",
+   "name": "一截铃舌",
    "story_id": "dangshe",
    "systems_id": "dangshe",
    "same": true
@@ -235,7 +235,7 @@
   },
   {
    "no": 34,
-   "name": "一句“照旧”",
+   "name": "一句「照旧」",
    "story_id": "zhaojiu",
    "systems_id": "zhaojiu",
    "same": true
@@ -270,7 +270,7 @@
   },
   {
    "no": 39,
-   "name": "“与本户无关”",
+   "name": "「与本户无关」",
    "story_id": "wuguan",
    "systems_id": "yubenhu",
    "same": false

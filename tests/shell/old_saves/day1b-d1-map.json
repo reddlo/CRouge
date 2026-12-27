@@ -1,0 +1,308 @@
+{
+ "v": 1,
+ "content": "0.2.0+314",
+ "seed": 11,
+ "rng": {
+  "shop": 0,
+  "event": 0,
+  "wild": 0,
+  "foe": 7,
+  "loot": 0,
+  "map": 5
+ },
+ "handle": "plain",
+ "rank": 0,
+ "day": 1,
+ "step": 1,
+ "phase": "map",
+ "money": 10,
+ "high": 0,
+ "fams": [
+  "滚",
+  "摞",
+  "溢",
+  "憋"
+ ],
+ "fam5": "",
+ "shelf": [
+  {
+   "uid": 1,
+   "id": "gundan",
+   "tier": 0,
+   "cell": 1,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  }
+ ],
+ "bag": [],
+ "planks": [],
+ "quests": [],
+ "people": {
+  "垫子": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "一堆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "倒倒": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "浅浅": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "封口": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "晒两天": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "响得很": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "隔代": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "撑着": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "漏网": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "过堂": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "没拆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  }
+ },
+ "flags": {},
+ "seen": [],
+ "tonight": {
+  "name": "漏网",
+  "kind": "住户",
+  "origin": "住户",
+  "hint": "憋",
+  "items": [
+   {
+    "id": "lafeng",
+    "tier": 0,
+    "cell": 1
+   },
+   {
+    "id": "yuandiguo",
+    "tier": 0,
+    "cell": 2
+   }
+  ],
+  "line": ""
+ },
+ "now": {
+  "options": [
+   {
+    "kind": "摊子",
+    "place": "水口",
+    "who": "撑着",
+    "name": "撑着的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "撑着"
+    },
+    "i": 0
+   },
+   {
+    "kind": "摊子",
+    "place": "板缝",
+    "who": "漏网",
+    "name": "漏网的摊",
+    "line": "今早漂过来的几样。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "漏网"
+    },
+    "i": 1
+   },
+   {
+    "kind": "事",
+    "place": "当中",
+    "who": "垫子",
+    "name": "凑数",
+    "line": "当中有半块板空着，对头那家等人凑数。你站上去，板没动。旁边三位都看着别处。",
+    "reward": "一件物品",
+    "pay": {
+     "scene": "day1_filler"
+    },
+    "i": 2
+   }
+  ]
+ },
+ "history": [],
+ "run_no": 1,
+ "next_uid": 2,
+ "helps": {},
+ "last_help": "",
+ "pity": 0,
+ "offered": [],
+ "given": [],
+ "later": [],
+ "notes": [],
+ "nails": 0,
+ "delivered": 0,
+ "spent": 0,
+ "past": [],
+ "seen_ever": [],
+ "unlocked": [
+  "plain"
+ ],
+ "rank_open": 0,
+ "meta_ending5": [],
+ "meta_delta": {
+  "flags": [],
+  "seen": [],
+  "past": null,
+  "end": null,
+  "places": [],
+  "fam_open": [],
+  "later": []
+ },
+ "switches": [],
+ "stalls": [],
+ "says": [],
+ "loose_parts": [],
+ "away": [],
+ "debt": null,
+ "skip_next": false,
+ "clues": {},
+ "hist": {
+  "runs": 0,
+  "dianzi_n": 2006,
+  "fengkou_n": 2007,
+  "places": {},
+  "old_handles": 0,
+  "held_quests": [],
+  "flaws_carried": [],
+  "fengkou_layers": 6,
+  "daodao_knots": 0,
+  "endings": []
+ },
+ "loose": [],
+ "fam_force": [],
+ "cast": [
+  "垫子",
+  "一堆",
+  "倒倒",
+  "浅浅",
+  "封口",
+  "晒两天",
+  "响得很",
+  "隔代",
+  "撑着",
+  "漏网",
+  "过堂",
+  "没拆"
+ ],
+ "day_wild": false
+}

@@ -1,0 +1,1 @@
+{"scene":"res://tests/shell/window_check.gd","actions":[{"call":"run"},{"wait":5},{"shot":"end"}]}

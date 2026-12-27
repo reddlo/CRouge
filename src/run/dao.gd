@@ -1,11 +1,12 @@
 class_name RunDao
 ## 倒倒的摊：散装零件、换件、拆件、卸毛病（07 第 5 节）。价钱在 data/systems/rules.json 的 service_price。
 
-const SLOT_CN := {"mouth": "口", "bottom": "底", "lining": "衬"}
+const SLOT_CN := {"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}
 
 
 static func is_dao(s: Dictionary) -> bool:
-	return str(s["phase"]) == "shop" and str(s["now"].get("keeper", "")) == "倒倒"
+	# 货郎是倒倒时只背着三件货路过，不带改装、拆件、修缺陷（审查三 没验证成的怀疑）
+	return str(s["phase"]) == "shop" and str(s["now"].get("keeper", "")) == "倒倒" and not bool(s["now"].get("peddler", false))
 
 
 static func service_price(what: String) -> int:
@@ -44,7 +45,7 @@ static func swap(s: Dictionary, a: Dictionary) -> String:
 	var slot := str(a.get("slot", "bottom"))
 	if a.has("from"):
 		if not is_dao(s):
-			return "拿整件换只在倒倒的摊上办"
+			return "用整件物品换配件，只能在倒倒的商店"
 		var err := RunDay.pay(s, "service", service_price("swap"))
 		return err if err != "" else RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
 	if slot == "lining" and is_dao(s):
@@ -62,7 +63,7 @@ static func scrap(s: Dictionary, a: Dictionary) -> String:
 
 static func unflaw(s: Dictionary, a: Dictionary) -> String:
 	if not is_dao(s):
-		return "卸毛病找倒倒"
+		return "修缺陷要找倒倒"
 	var to := str(a.get("to", ""))
 	if to == "":
 		for name in s["people"]:
@@ -70,28 +71,27 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 				to = name
 				break
 	if to == "":
-		return "没人肯接这条毛病"
+		return "没人愿意接这个缺陷"
 	var paid := RunDay.pay(s, "service", service_price("strip_flaw"))
 	if paid != "":
 		return paid
 	var err := RunSys.strip_flaw(s, int(a.get("uid", 0)), to)
 	if err == "":
-		s["notes"].append("毛病卸给了%s" % to)
+		s["notes"].append("缺陷转给了%s" % RunWords.who_show(to))
 	return err
 
 
 static func service_view(s: Dictionary) -> Variant:
 	if not is_dao(s):
 		return null
-	var m := RunDay.spendable(s)
 	var out := {}
 	for k in ["swap", "scrap", "strip_flaw", "lining"]:
 		var what: String = {"swap": "swap", "scrap": "scrap", "strip_flaw": "flaw", "lining": "lining"}[k]
 		if not RunSys.unlocked(s, what):
 			continue  # 没放开的连灰格子都不露
-		var p := service_price(k)
-		var why := "块不够" if m < p else ""
-		out[k] = {"price": p, "ok": why == "", "why": why}
+		# 价签和真付走同一个算价（Day.pay，瘪锅输了一晚便宜之类都算上），原价另给
+		var q := RunView.quote(s, "service", service_price(k))
+		out[k] = {"price": int(q["price"]), "list_price": service_price(k), "ok": bool(q["ok"]), "why": str(q["why"])}
 	return out if not out.is_empty() else null
 
 

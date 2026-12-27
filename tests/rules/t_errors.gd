@@ -16,7 +16,7 @@ const CASES := [
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "v": 5, "seat": 1}]}]}}]}, "不认识的键 seat"],
 	["mod 第几次超出（审查 1）", {"cells": 5, "items": [{"id": "x", "cell": 1, "def": {"id": "x", "name": "坏", "cells": 1, "secs": 5,
 		"abil": [{"on": "full", "mod": [3, 4], "do": [{"a": "fall", "shape": "方", "v": 5}]}]}}]}, "mod"],
-	["板材接雨", {"cells": 5, "items": [], "planks": [{"id": "gundan", "seg": 1}]}, "不接雨"],
+	["板材接雨", {"cells": 5, "items": [], "planks": [{"id": "gundan", "seg": 1}]}, "不计时"],
 	["板材段号", {"cells": 5, "items": [], "planks": [{"id": "luojingshi", "seg": 4}]}, "seg"],
 ]
 

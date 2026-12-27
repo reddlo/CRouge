@@ -1,0 +1,126 @@
+{
+  "id": "tutorial_menkan_plain",
+  "title": "顺路送半块",
+  "kind": "mainline",
+  "group": "main",
+  "tags": [],
+  "place": "晒场",
+  "cast": [
+    "晒两天"
+  ],
+  "when": {
+    "day": [
+      3,
+      3
+    ],
+    "shelf": [
+      {
+        "count": {
+          "id": "menkan"
+        },
+        "op": "==",
+        "value": 0
+      }
+    ],
+    "flags_all": [],
+    "flags_none": [],
+    "history": {
+      "runs": [
+        "==",
+        0
+      ]
+    }
+  },
+  "weight": 20,
+  "stage": "晾衣杆从杆头解下一块泡黑的旧布，里面裹着半块木门槛，一边磨得发亮，是从哪家门口拆下来的。",
+  "bind": {},
+  "lines": [
+    {
+      "who": "晒两天",
+      "text": "这是半块门槛，我老房子门口的。我们那边家家门口都有，圆球滚不出去。"
+    },
+    {
+      "who": "晒两天",
+      "text": "帮我送到最低处那家，放门口就行，不用说是谁。四天内送到，不急。"
+    }
+  ],
+  "choices": [
+    {
+      "text": "收下，放进一件空物品",
+      "need": [
+        {
+          "belly_empty": 1
+        }
+      ],
+      "now": [
+        {
+          "quest_in": {
+            "quest": "menkan",
+            "into": "pick"
+          }
+        },
+        {
+          "help": "晒两天"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "放在物品里，它下面那段的圆球就滚不出去。我们那边都知道。"
+      },
+      "later": []
+    },
+    {
+      "text": "掂一掂那半块木头",
+      "need": [],
+      "now": [
+        {
+          "flag": "你.掂过门槛"
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "重吧？我们那边的东西都重。晒了两千来晚，还是重。"
+      },
+      "later": [
+        {
+          "after": "next_morning",
+          "until": "once",
+          "say": {
+            "who": "晒两天",
+            "text": "昨天你掂过那半块门槛。还帮不帮我送？不送我就再拴两天。"
+          }
+        }
+      ]
+    },
+    {
+      "text": "接过布，不接木头",
+      "need": [],
+      "now": [
+        {
+          "flag": "晒两天.布"
+        },
+        {
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
+        }
+      ],
+      "reply": {
+        "who": "晒两天",
+        "text": "布你拿着。木头……我再拴两天。"
+      },
+      "later": []
+    }
+  ],
+  "seen_again": {
+    "stage": "",
+    "lines": [],
+    "keep_choices": true
+  },
+  "cooldown_runs": 0,
+  "clue": [],
+  "note": "第一局第三天、架上没有门槛时出，代替 tutorial_menkan。教托付（11-round2 第 4 节）。"
+}

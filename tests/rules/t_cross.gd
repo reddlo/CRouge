@@ -14,6 +14,7 @@ static func run() -> bool:
 		print("  没有 cross_cases.json，先在 tools/proto 下跑 py -3 -m heavy.crosscheck")
 		return false
 	var bad: Array = []
+	var no_end: Array = []   # 日志最后一条不是「完」的：两份实现一起漏，逐行比看不出来（2026-12-27 雨停收场漏过一次）
 	var cases: Array = data["cases"]
 	var t0 := Time.get_ticks_msec()
 	for k in cases.size():
@@ -22,6 +23,9 @@ static func run() -> bool:
 		opts["log"] = true
 		var r := Battle_.run(c["me"], c["foe"], opts)
 		var text := LT.canon_text(r["log"])
+		var log: Array = r["log"]
+		if log.is_empty() or str(log[-1]["k"]) != "完":
+			no_end.append(k)
 		if text.md5_text() != c["md5"] or r["winner"] != c["winner"] or r["ticks"] != c["ticks"]:
 			if bad.is_empty():
 				DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.scratch"))
@@ -31,4 +35,6 @@ static func run() -> bool:
 	var secs := (Time.get_ticks_msec() - t0) / 1000.0
 	print("  %d 场（带日志，%.1f 秒）：差错 %d 场%s" % [cases.size(), secs, bad.size(),
 		"" if bad.is_empty() else "，第一场是 %d，日志在 .scratch/cross_%d.txt" % [bad[0], bad[0]]])
-	return bad.is_empty()
+	if not no_end.is_empty():
+		print("  日志没有收场「完」的 %d 场，第一场是 %d" % [no_end.size(), no_end[0]])
+	return bad.is_empty() and no_end.is_empty()

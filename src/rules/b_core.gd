@@ -5,11 +5,30 @@ extends "res://src/rules/b_parts.gd"
 var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
 
 
+## 两边压力一样大时谁先手：比两边架子（名字、等级、格号）排成的字，小的先。只看架子不看哪一边，左右对调结果一样。
+var _tie := -1
+
+
+func _tie_first() -> int:
+	if _tie < 0:
+		var keys: Array = []
+		for side in 2:
+			var parts := PackedStringArray()
+			for u in units[side]:
+				var uu: T.Unit = u
+				parts.append("%s/%d/%d" % [uu.c.name, uu.c.tier, uu.cell])
+			keys.append(",".join(parts))
+		_tie = 1 if str(keys[1]) < str(keys[0]) else 0
+	return _tie
+
+
 func run_all() -> void:
 	opening()
 	while winner == NO_WIN:
 		t += 1
-		first = 1 if board.diff() > 0 else 0
+		counted = false
+		var d0 := board.diff()
+		first = 1 if d0 > 0 else (0 if d0 < 0 else _tie_first())
 		if t > next_due:                           # 有状态到点才走第 1 步
 			step_expire()
 		if t + shift >= rise_start or rise != 0:
@@ -194,6 +213,7 @@ func _check_nails(d: int) -> void:
 ## 第 13 节：看谁沾水，数一声。
 ## 被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」；没人听就不开，链号不动。
 func step_count() -> void:
+	counted = true
 	var was := touching
 	var before := called
 	_count()
@@ -212,13 +232,18 @@ func _count() -> void:
 		side = 1
 	if side != touching:
 		if touching >= 0:
-			add_ev("离", "板", -1, str(touching), called, 0, 0, null, {"diff": d})
+			add_ev("离", "板", -1, str(touching), called, 0, 0, null,
+				{"diff": d, "w": banked[touching] * side_ticks[touching], "done": 1,
+				"w0": banked[0] * side_ticks[0], "w1": banked[1] * side_ticks[1]})
 		if side >= 0:
-			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100})
+			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100,
+				"w": banked[side] * side_ticks[side], "done": 1, "w0": banked[0] * side_ticks[0], "w1": banked[1] * side_ticks[1]})
 		touching = side
-		streak = 0
-		called = 0
+		called = announced[side] if side >= 0 else 0   # 从锁住的桶数接着装，没满的那一截丢了；喊过几声照记
+		streak = banked[side] * side_ticks[side] if side >= 0 else 0
 	if side < 0 or t <= count_from:
+		return
+	if t < dry_until[side]:                          # 装不进水：沾着也不涨
 		return
 	if streak == 0 and not free_used[side] and free_call[side]:
 		streak = free_call[side]               # 头一回计数免掉几拍
@@ -226,7 +251,9 @@ func _count() -> void:
 	streak += 1
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
-		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
+		banked[side] = maxi(banked[side], called)   # 装满就锁住
+		announced[side] = called
+		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, water_x({"w": streak, "done": 1}))
 		if called >= need[side]:
 			winner = side
 			reason = "数满"
@@ -251,15 +278,25 @@ func step_close() -> void:
 
 ## 钉子到期、雨停。
 func _close_check() -> void:
+	var x := {}
 	if nails and t >= nail_deadline:
 		winner = 1
 		reason = "钉子没崩完"
-	elif t >= end_tick:
+	elif t >= end_tick:                              # 雨停：水多的一方赢，一样多看板子
+		var w0 := water_of(0) * side_ticks[1]
+		var w1 := water_of(1) * side_ticks[0]
 		var d := board.diff()
-		winner = 0 if d > 0 else (1 if d < 0 else -1)
+		winner = 0 if w0 > w1 else (1 if w1 > w0 else (0 if d > 0 else (1 if d < 0 else -1)))
 		reason = "雨停"
+		water_x(x)
+		if w0 == w1 and winner != -1:
+			x["by"] = "重"                               # 水一样多，看谁更重（横幅要写）
 	if winner != NO_WIN:
-		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
+		x["why"] = reason
+		add_ev("完", "板", -1, "", winner, 0, 0, null, x)
+
+
+
 
 
 # ================= 连锁 =================
@@ -285,7 +322,7 @@ func ring(u: T.Unit) -> void:
 		do_full_of(u, u.inner, inner_power(u), false)
 		borrowed = false
 	if not did:
-		miss(u, "没成")
+		miss(u, "没有能做的事")
 	_retire(u)
 	mark_token += 1
 	u.mark = mark_token
@@ -319,7 +356,7 @@ func do_full_of(u: T.Unit, c: T.Compiled, pct: int, copied: bool) -> bool:
 		if a.on != "full":
 			continue
 		if copied and a.has_copy:
-			miss(u, "照做不了")
+			miss(u, "不能复制复制效果")
 			continue
 		if _can_do(u, a, null) and _my_turn(u, a):
 			_perform(u, a, null, pct)
@@ -389,10 +426,12 @@ func flush() -> void:
 	cause = -1
 
 
-## 第 12.1 节：先发生的先响应。一条连锁三层，一件物品只响应一次。
+## 第 12.1 节：先发生的先响应。一条连锁三层，一件物品只响应一次；
+## 同一件对同一件事挂着几条口，算这一次应，按次序都做，同链和两秒只在头一条查。
 func expand(lv0: int) -> void:
 	var queue: Array = []
 	var head := 0
+	var took: Dictionary = {}                   # 件 → 它这回应的那件事；同一件事的几条口算一次应
 	_enqueue(queue, lv0 + 1)
 	while head < queue.size():
 		var item: Array = queue[head]
@@ -403,13 +442,15 @@ func expand(lv0: int) -> void:
 		var u := li.u
 		if not _can_do(u, li.ab, ev):
 			continue
-		var stop := _stopped(u, ev, lv)
+		var again: bool = took.get(u) == ev
+		var stop := ("被封住了" if u.lid_until and ev.kind != T.E_START else "") if again else _stopped(u, ev, lv)
 		if stop != "":
-			add_ev("没成" if stop == "盖着" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
+			add_ev("没成" if stop == "被封住了" else "到头", u.ref, ev.id, "", 0, chain, lv, null, {"why": stop})
 			continue
 		if not _my_turn(u, li.ab):
 			continue
 		u.mark = mark_token
+		took[u] = ev
 		if ev.kind != T.E_START:
 			u.last_react = t
 		layer = lv
@@ -423,9 +464,10 @@ func expand(lv0: int) -> void:
 
 
 ## 本来该响应，却被哪条上限拦住了。空串表示没拦。
+## 开场那一下不看封住：两边的开场口同一拍做，不能因为哪边先算就被对面封掉（左右对调要一样）。
 func _stopped(u: T.Unit, ev: T.Ev, lv: int) -> String:
-	if u.lid_until:
-		return "盖着"
+	if u.lid_until and ev.kind != T.E_START:
+		return "被封住了"
 	if lv > chain_max:
 		return "三层"
 	if ev.kind == T.E_START:                    # 开场不查同链：一件可以有几条开场口

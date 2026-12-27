@@ -5,12 +5,12 @@
   "from": "晒两天",
   "to": "撑着",
   "days": 3,
-  "dent": "隔着",
+  "dent": "gezhe",
   "switch": [],
   "accept": [
     {
       "who": "晒两天",
-      "text": "替我占着。我过两天就下去。给撑着，让她先垫着。"
+      "text": "替我占着。我过两天就下去。给大口袋，让它先垫着。"
     }
   ],
   "carry": [
@@ -21,19 +21,25 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "大口袋把布垫在坐处，坐上去，挪了挪，又挪了挪，坐得比从前还平。"
+    },
+    {
       "who": "撑着",
-      "text": "她的布？我垫上了。垫在坐处，正好。她回来就还她。"
+      "text": "它的布？垫上了，正好。它回来就还它。……它回来吗？"
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "没占上啊。那我先坐着，替她坐。"
+      "text": "没占上啊。那我先坐着，替它坐。"
     }
   ],
   "on_deliver": [],
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

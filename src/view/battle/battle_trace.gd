@@ -4,7 +4,7 @@ extends RefCounted
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
-const SEGMENTS := ["","近段","中段","梢段"]
+const SEGMENTS := Frame.SEGMENTS
 
 static func draw(c: Control, f: Frame) -> void:
 	var e := f.action
@@ -45,15 +45,15 @@ static func draw(c: Control, f: Frame) -> void:
 
 static func _segment(c: Control, f: Frame, key: String) -> void:
 	var seg := Frame.segment(key)
-	var text := "%s ×%d" % [SEGMENTS[int(key[2])],f.game.arm_at(key)]
+	var text := "%s %s" % [SEGMENTS[int(key[2])],f.game.factor(key)]
 	var center := f.board(Vector2(seg,0))
-	c.draw_set_transform(center,f.angle)
+	Cut.place(c,center,f.angle)
 	Cut.poly(c,[-103,-3,102,-7,98,8,-98,13],Cut.ORANGE)
 	var inlaid: bool = key.left(3) in f.game.wood_by_segment
 	var label := Rect2(-94,9,188,35) if inlaid else Rect2(-95,23,190,59)
 	Cut.slab(c,label,Cut.ORANGE,1)
 	Cut.text(c,text,label,Cut.px(25 if inlaid else 32),Cut.INK,true)
-	c.draw_set_transform(Vector2.ZERO)
+	Cut.place(c,Vector2.ZERO)
 
 static func _line(c: Control, path: PackedVector2Array, dye: Color) -> void:
 	var end := path[-1]
@@ -125,14 +125,20 @@ static func _target(c: Control, f: Frame, dst: String, dye: Color) -> void:
 
 static func message(f: Frame) -> String:
 	var e := f.action
+	# 15：横幅用引擎同一个出口（LogRead.say）说刚才发生了什么；落块后面小一号补段和总重变化。
+	var said: String = HUD.said_plain(f,e,f.game.LogReadT.say(f.score.events,int(e.i),f.game.names)) if e.has("i") else ""
+	if said != "":
+		if e.k == "落":
+			return said+"｜"+f.game.fall_text(e).get_slice("｜",1)
+		return said
 	var src := f.game.label(f.focus)
 	if f.focus in f.game.planks:
-		src = "板材·"+src
+		src = "木板·"+src
 	var n := int(e.n)
 	if e.k == "落":
 		if e.o[4] == "气":
-			return "%s 顶气 %d" % [src,n]
-		return "%s 落%s %s" % [src,e.o[4],f.game.impact(e)]
+			return "%s 放气泡 %d" % [src,n]
+		return "%s：%s" % [src,f.game.fall_text(e)]
 	if e.k == "减" and e.x.how in ["敲","推","裂"]:
 		var whom := Cut.who(int(e.o[0]))
 		var move := "劈" if e.x.how == "裂" else str(e.x.how)
@@ -142,15 +148,20 @@ static func message(f: Frame) -> String:
 		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
 		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
 	if e.k == "溢":
-		return "%s 溢给%s %s" % [src,f.game.label(e.o),f.game.cups(n)]
+		return "%s 让%s快进 %s" % [src,f.game.label(e.o),HUD.secs(f,e.o,n)]
 	return HUD.action(f,e)
 
 static func _label(c: Control, f: Frame, x: float) -> void:
-	var text := message(f)
+	var full := message(f)
+	var text := full.get_slice("｜",0)
+	var sub := full.get_slice("｜",1) if full.contains("｜") else ""
 	var point := Cut.px(31)
+	var small := Cut.px(24)
 	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
 	var span := Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+	if sub != "":
+		span += 16+Cut.body().get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 	var dir := 1.0 if x<960 else -1.0
 	var w := minf(830,span+tag+45)
 	var dx := x+89 if dir > 0 else x-89-w
@@ -162,7 +173,13 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 	Cut.slab(c,rect,ink,1)
 	Cut.slab(c,plate,Cut.team(side),2)
 	Cut.text(c,Cut.who(side),plate,Cut.px(30),Cut.PAPER,true)
-	Cut.text(c,text,Rect2(rect.position+Vector2(tag+13,0),rect.size-Vector2(tag+25,0)),
-		point,Cut.PAPER,true)
+	var body := Rect2(rect.position+Vector2(tag+13,0),rect.size-Vector2(tag+25,0))
+	if sub == "":
+		Cut.text(c,text,body,point,Cut.PAPER,true)
+	else:
+		# 主句粗、后面那句小一号：倍数和总重变化
+		var main_w := minf(body.size.x*0.66,Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x+4)
+		Cut.text(c,text,Rect2(body.position,Vector2(main_w,body.size.y)),point,Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
+		Cut.text(c,sub,Rect2(body.position+Vector2(main_w+12,0),Vector2(body.size.x-main_w-12,body.size.y)),small,Cut.PAPER,false,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.poly(c,[at.x-dir*26,at.y+3,at.x,at.y-13,at.x,at.y+11],Cut.team(side) if dir>0 else ink)
 	f.notes.append(rect)

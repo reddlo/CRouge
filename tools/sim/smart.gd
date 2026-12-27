@@ -1,12 +1,15 @@
 extends SceneTree
+
+const BotGood := preload("res://tools/sim/bot_good.gd")
 ## 用骨架线的会摆玩家（src/cli/play_bot_smart.gd 的 BotSmart）量预制住户。由 tools/sim/smart.py 并行调起。
 ##
 ## run 模式：整局自动打完，每晚的对手换成 data/foes 里那一天的一套（按局号轮着挑），
 ##   每晚开打前把状态存成 <snaps>/d<天>_<局>.bin，最后一行一局写进 --out（JSON 行）。
-##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0]
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode run --seed 1 --runs 5 --snaps 目录 --out 文件 [--rank 0] [--bot smart|good|story|random|greedy]
 ## eval 模式：读 <snaps>/d<天>_*.bin，对 --foes 文件里每一套（可带 variants），让 BotSmart 当场试摆再打，
 ##   也照存档里原样的摆法打一场（惯用摆法），每套写一行 JSON 进 --out。
-##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24]
+##   godot --headless --path . -s tools/sim/smart.gd -- --mode eval --day 3 --foes 文件 --snaps 目录 --out 文件 [--max 24] [--habit-only] [--wild]
+##   --habit-only 只照存档原样打（随手玩家不重摆），adapt2 记 0。
 
 const MAX_ACTS := 700
 
@@ -61,6 +64,7 @@ func _run_mode(a: Dictionary) -> int:
 	var runs := int(a.get("runs", 1))
 	var rank := int(a.get("rank", 0))
 	var snaps := str(a.get("snaps", ""))
+	var bot := str(a.get("bot", "smart"))
 	var foes := {}
 	for d in range(1, 9):
 		var got: Variant = _load_json("res://data/foes/d%d.json" % d)
@@ -68,18 +72,19 @@ func _run_mode(a: Dictionary) -> int:
 	var out := FileAccess.open(str(a["out"]), FileAccess.WRITE)
 	var bad := 0
 	for k in runs:
-		var row := _play(seed0 + k, rank, foes, snaps)
+		var row := _play(seed0 + k, rank, foes, snaps, bot)
 		bad += int(row.get("problem", "") != "")
 		out.store_line(JSON.stringify(row))
 		out.flush()
 	return 1 if bad > 0 else 0
 
 
-func _play(seed: int, rank: int, foes: Dictionary, snaps: String) -> Dictionary:
+func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7919 + 17
 	var s := RunFlow.new_run(seed, "plain", rank, {"runs": 0})
-	var row := {"seed": seed, "nights": [], "foes": [], "problem": ""}
+	var row := {"seed": seed, "nights": [], "foes": [], "problem": "", "shelves": [], "fights": []}
+	var fought := 0
 	var set_day := 0
 	var snapped := 0
 	for n in MAX_ACTS:
@@ -94,11 +99,19 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String) -> Dictionary:
 		var v := RunFlow.view(s)
 		if str(v["phase"]) == "end" and bool(v["body"].get("done", false)):
 			break
-		if str(v["phase"]) == "rack" and snapped != day and snaps != "":
+		# 每晚这一场：秒数（拍÷10）、两边最后的总重、开打前手里剩的金币（17 第二节第 4 条）
+		if str(v["phase"]) in ["battle", "result"] and fought != day and str(s.get("now", {}).get("kind", "")) == "night":
+			fought = day
+			var sm: Dictionary = s["now"].get("sum", {})
+			row["fights"].append({"day": day, "ticks": int(sm.get("ticks", 0)), "pressure": sm.get("pressure", [0, 0]),
+				"winner": int(sm.get("winner", -1)), "money": int(s["money"])})
+		if str(v["phase"]) == "rack" and snapped != day:
 			snapped = day
-			var f := FileAccess.open("%s/d%d_%d.bin" % [snaps, day, seed], FileAccess.WRITE)
-			f.store_var(s, false)
-		var action := BotSmart.decide(v, s, rng)
+			row["shelves"].append(_shelf_note(s))
+			if snaps != "":
+				var f := FileAccess.open("%s/d%d_%d.bin" % [snaps, day, seed], FileAccess.WRITE)
+				f.store_var(s, false)
+		var action := _decide(bot, v, s, rng)
 		var res := RunFlow.act(s, action)
 		if not res["ok"]:
 			res = RunFlow.act(s, BotBrain.fallback(v))
@@ -114,11 +127,105 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String) -> Dictionary:
 	return row
 
 
+## smart：会摆的（BotSmart）。story：见事就去、少逛摊——地图上先挑「事」，没有就打小板，都没有才进摊子；
+## 进了摊子、摆架子、打仗都照会摆的来（14-playtest3 第四节「听故事的人」）。其余交给 BotBrain。
+func _decide(bot: String, v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if bot == "good":
+		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
+			var vg: Dictionary = v.duplicate(true)
+			vg["body"]["reroll"] = 9999
+			return BotGood.decide(vg, s, rng)
+		return BotGood.decide(v, s, rng)
+	if bot == "story" and str(v["phase"]) == "map":
+		var rank := {"事": 0, "小板": 1, "摊子": 2}
+		var best := -1
+		var best_r := 99
+		for o in v["body"]["options"]:
+			var r := int(rank.get(str(o["kind"]), 3))
+			if r < best_r:
+				best_r = r
+				best = int(o["i"])
+		if best >= 0:
+			return {"do": "go", "i": best}
+	if bot == "smart" or bot == "story":
+		if str(v["phase"]) == "map":
+			var a := BotSmart.decide(v, s, rng)
+			return _pick_stall(a, v, s)
+		if str(v["phase"]) == "shop" and v["body"].get("reroll") == null:
+			# 路过的货郎没有「换一批」：BotSmart._shop 拿 null 当数会报错（已报系统线），这里先当换不起
+			var v2: Dictionary = v.duplicate(true)
+			v2["body"]["reroll"] = 9999
+			return BotSmart.decide(v2, s, rng)
+		return BotSmart.decide(v, s, rng)
+	return BotBrain.decide(bot, v, rng)
+
+
+## 路口有几家店时按特色挑（统筹 12-27）：手里有成对需求（有件只一个、合档已开）挑「总有两件一样」「总有一件和你手里的一样」；
+## 钱少（不到 8）挑「便宜 1」「半价」；缺大件（架上背囊里没有 2 格以上的）挑「只卖大件」。都不沾就照 BotSmart 原来挑的那家。
+## 只换店，不把「去店」换成别的。
+func _pick_stall(a: Dictionary, v: Dictionary, s: Dictionary) -> Dictionary:
+	if str(a.get("do", "")) != "go":
+		return a
+	var opts: Array = s["now"].get("options", [])
+	var chosen := int(a["i"])
+	if chosen < 0 or chosen >= opts.size() or str(opts[chosen].get("kind", "")) != "摊子":
+		return a
+	var want := _stall_wants(v, s)
+	var best := chosen
+	var best_r := 99
+	for k in opts.size():
+		var o: Dictionary = opts[k]
+		if str(o.get("kind", "")) != "摊子":
+			continue
+		var tr := RunTraits.of(s, str(o["pay"]["keeper"]), str(o["pay"].get("fam", "")))
+		var r := want.find(str(tr.get("kind", "")))
+		if r >= 0 and r < best_r:
+			best_r = r
+			best = k
+	return {"do": "go", "i": best}
+
+
+func _stall_wants(v: Dictionary, s: Dictionary) -> Array:
+	var out: Array = []
+	var count := {}
+	var big := false
+	for h in s["shelf"] + s["bag"]:
+		var id := str(h["id"])
+		count[id] = int(count.get(id, 0)) + 1
+		if int(RunData.item(id).get("cells", 1)) >= 2:
+			big = true
+	if RunRules.unlocked(s, "merge") and count.values().has(1):
+		out += ["twins", "match"]
+	if int(v["top"]["money"]) < 8:
+		out += ["cheap", "half"]
+	if not big:
+		out.append("big")
+	return out
+
+
+## 开打前的架子：几件套着东西、空着几格、各族几件。给「放肚里」「留空格」这两类打法看出现没有。
+func _shelf_note(s: Dictionary) -> Dictionary:
+	var used := 0
+	var nested := 0
+	var fams := {}
+	for h in s["shelf"]:
+		var it: Dictionary = RunData.item(str(h["id"]))
+		used += int(it.get("cells", 1))
+		if h.get("inner") is Dictionary:
+			nested += 1
+		var fam := str(it.get("fam", ""))
+		fams[fam] = int(fams.get(fam, 0)) + 1
+	return {"day": int(s["day"]), "nested": nested, "gaps": RunRules.shelf_cells(s) - used, "fams": fams,
+		"ids": s["shelf"].map(func(h): return str(h["id"]))}
+
+
 # ---------- eval ----------
 
 func _eval_mode(a: Dictionary) -> int:
 	var day := int(a["day"])
 	var max_n := int(a.get("max", 24))
+	var habit_only := a.has("habit-only")
+	var night := not a.has("wild")      # 白天小场（野物）不算夜里：第八天不上钉
 	var rows: Variant = _load_json(str(a["foes"]))
 	var states := _states(str(a["snaps"]), day, max_n)
 	var out := FileAccess.open(str(a["out"]), FileAccess.WRITE)
@@ -126,7 +233,7 @@ func _eval_mode(a: Dictionary) -> int:
 		var variants: Array = r.get("variants", [r["items"]])
 		var res: Array = []
 		for items in variants:
-			res.append(_eval_one(_foe_of(r, items), states))
+			res.append(_eval_one(_foe_of(r, items), states, habit_only, night))
 		out.store_line(JSON.stringify({"id": r["id"], "n": states.size(), "res": res}))
 		out.flush()
 	return 0
@@ -146,19 +253,21 @@ func _states(dir: String, day: int, max_n: int) -> Array:
 
 
 ## 一套对一组存档：重摆后赢几场、照原样赢几场（都是玩家的胜负，平算半场，乘 2 存整数）。
-func _eval_one(foe: Dictionary, states: Array) -> Dictionary:
+func _eval_one(foe: Dictionary, states: Array, habit_only := false, night := true) -> Dictionary:
 	var adapt := 0
 	var habit := 0
 	for s0 in states:
 		var s: Dictionary = s0.duplicate(true)
 		s["tonight"] = foe
-		habit += _points(BotSmart.score(s, foe, true))
+		habit += _points(BotSmart.score(s, foe, night))
+		if habit_only:
+			continue
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 4242
-		var best := BotSmart.score(s, foe, true)
+		var best := BotSmart.score(s, foe, night)
 		for order in BotSmart.candidates(s, rng):
 			for start in [0, 1]:
-				best = maxi(best, BotSmart.try_order(s, order, start, foe, true))
+				best = maxi(best, BotSmart.try_order(s, order, start, foe, night))
 		adapt += _points(best)
 	return {"adapt2": adapt, "habit2": habit}
 

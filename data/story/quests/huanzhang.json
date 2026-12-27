@@ -4,8 +4,8 @@
   "name": "浅浅的还账",
   "from": "浅浅",
   "to": "挨个儿",
-  "days": 1,
-  "dent": "急",
+  "days": 2,
+  "dent": "ji",
   "switch": [],
   "accept": [
     {
@@ -21,8 +21,12 @@
   ],
   "deliver": [
     {
+      "who": null,
+      "text": "放账的把最外面那个大圈摘下一半，刮掉一层，又套了回去。"
+    },
+    {
       "who": "挨个儿",
-      "text": "浅浅还的？……还了一圈。最大那圈，薄了一层。"
+      "text": "浅浅还的？……还了一点。最大那个圈，薄了一层。"
     }
   ],
   "expire": [
@@ -35,5 +39,7 @@
   "on_expire": [],
   "pair": [],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 29 件（id huanzhang）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 29 件（id huanzhang）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

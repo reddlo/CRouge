@@ -66,8 +66,9 @@ def isolated(args):
             env = dict(os.environ, APPDATA=sandbox, NoDefaultCurrentDirectoryInExePath="1")
             startup = win32process.STARTUPINFO()
             startup.lpDesktop = name
+            flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
             proc, thread, pid, _ = win32process.CreateProcess(
-                None, subprocess.list2cmdline(args), None, None, False, 0x08000000, env, str(ROOT), startup)
+                None, subprocess.list2cmdline(args), None, None, False, flags, env, str(ROOT), startup)
             try:
                 watch(proc, pid, name)
             finally:

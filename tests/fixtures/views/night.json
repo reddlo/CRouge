@@ -5,16 +5,137 @@
   "day": 1,
   "step": 3,
   "steps": 3,
-  "money": 10,
-  "spendable": 10,
-  "spent_today": 8,
+  "money": 20,
+  "spendable": 20,
+  "spent_today": 0,
   "high": 0,
   "high_max": 3,
   "sky": 1.0,
   "tonight": {
-   "name": "先押着",
+   "name": "一肚子",
+   "who": "一肚子",
+   "show": "气球",
    "kind": "住户",
-   "hint": "滚"
+   "origin": "住户",
+   "hint": "憋",
+   "shelf": [
+    {
+     "uid": 0,
+     "id": "nifeng",
+     "name": "泥封",
+     "cells": 1,
+     "cell": 1,
+     "tier": 0,
+     "tier_name": "薄",
+     "tags": [
+      "软"
+     ],
+     "secs": 7,
+     "fam": "憋",
+     "flaw": null,
+     "terms": [
+      "封住"
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "day_line": "",
+     "star": {
+      "tier": 2,
+      "text": "改成：封住对方秒数最短的两件物品 2.7 秒",
+      "on": false
+     },
+     "flavor": "干了就掰不开。",
+     "belly": null,
+     "dents": [],
+     "patched": {
+      "mouth": null,
+      "bottom": null,
+      "lining": null
+     },
+     "price": 3,
+     "sell": 1,
+     "sell_note": "",
+     "partners": [],
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "every": "每 7 秒",
+     "every_secs": 7.0
+    }
+   ],
+   "live": [
+    {
+     "says": [
+      {
+       "text": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "marks": [
+        {
+         "at": 2,
+         "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "term",
+         "key": "封住"
+        },
+        {
+         "at": 18,
+         "len": 3,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "on": "每 7 秒：封住对方秒数最短的物品 3.8 秒。",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "terms": [
+      "封住"
+     ],
+     "n": -1,
+     "every": "每 7 秒",
+     "cell": 1,
+     "id": "nifeng",
+     "name": "泥封",
+     "plank": false
+    }
+   ],
+   "trick": "泥封每次触发，都封住你秒数最短的物品。",
+   "planks": [],
+   "line": "别跟我讲理！我一肚子气没处撒！"
   },
   "handle": "plain",
   "rank": 0,
@@ -30,7 +151,17 @@
    2,
    3
   ],
-  "money_pressure": 40
+  "money_pressure": 80,
+  "news": [],
+  "opens": {
+   "merge": "第二天开",
+   "nest": "第三天开",
+   "quest": "第三天开",
+   "plank": "第四天开",
+   "lining": "第五天开"
+  },
+  "money_note": "",
+  "morning": null
  },
  "shelf": {
   "cells": 5,
@@ -38,7 +169,7 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "滚蛋",
+    "name": "木蛋",
     "cells": 1,
     "cell": 1,
     "tier": 0,
@@ -48,194 +179,264 @@
     ],
     "secs": 3,
     "fam": "滚",
+    "flaw": null,
+    "terms": [
+     "放",
+     "圆球"
+    ],
     "lines": [
      {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
     "day_line": "",
     "star": {
-     "tier": 2,
-     "text": "己方低着时，直接落在外一段",
+     "tier": 1,
+     "text": "改成：放一个 17 重的圆球（我方更重时放到更外一段）",
      "on": false
     },
     "flavor": "叫它走，它真走。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
+    "belly": null,
     "dents": [],
     "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
+     "mouth": null,
+     "bottom": null,
+     "lining": null
     },
     "price": 3,
     "sell": 1,
-    "twin": false,
+    "sell_note": "",
+    "partners": [],
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
+    "every": "每 3 秒",
+    "every_secs": 3.0,
+    "tonight_only": false,
     "bench": false,
-    "dead": false
+    "dead": false,
+    "belly_lock": "第三天开"
    },
    {
     "uid": 2,
-    "id": "jixingzi",
-    "name": "急性子的钟",
-    "cells": 2,
+    "id": "gundan",
+    "name": "木蛋",
+    "cells": 1,
     "cell": 2,
     "tier": 0,
     "tier_name": "薄",
     "tags": [
-     "方"
+     "圆"
     ],
-    "secs": 7,
-    "fam": "憋",
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 57",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "我舀满第一格",
-      "do": "多舀1格",
-      "to": "自己",
-      "limit": ""
-     }
-    ],
-    "day_line": "",
-    "star": {
-     "tier": 2,
-     "text": "多舀一整格",
-     "on": false
-    },
-    "flavor": "它说已经到点了。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
-    "dents": [],
-    "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
-    },
-    "price": 5,
-    "sell": 2,
-    "twin": false,
-    "bench": false,
-    "dead": false
-   },
-   {
-    "uid": 3,
-    "id": "changduantui",
-    "name": "长短腿",
-    "cells": 1,
-    "cell": 4,
-    "tier": 0,
-    "tier_name": "薄",
-    "tags": [
-     "方"
-    ],
-    "secs": 6,
+    "secs": 3,
     "fam": "滚",
+    "flaw": null,
+    "terms": [
+     "放",
+     "圆球"
+    ],
     "lines": [
      {
-      "on": "每两秒",
-      "do": "我的圆块外挪 31",
-      "to": "自己",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
     "day_line": "",
     "star": {
-     "tier": 2,
-     "text": "也挪对面的：对面的圆块每两秒往里挪一段",
+     "tier": 1,
+     "text": "改成：放一个 17 重的圆球（我方更重时放到更外一段）",
      "on": false
     },
-    "flavor": "坐上去就知道往哪边去。",
-    "belly": {
-     "kind": "空",
-     "name": ""
-    },
+    "flavor": "叫它走，它真走。",
+    "belly": null,
     "dents": [],
     "patched": {
-     "mouth": "",
-     "bottom": "",
-     "lining": ""
+     "mouth": null,
+     "bottom": null,
+     "lining": null
     },
     "price": 3,
     "sell": 1,
-    "twin": false,
+    "sell_note": "",
+    "partners": [],
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
+    "every": "每 3 秒",
+    "every_secs": 3.0,
+    "tonight_only": false,
     "bench": false,
-    "dead": false
+    "dead": false,
+    "belly_lock": "第三天开"
    }
   ],
   "planks": [],
   "segs": [
-   "近段 ×1",
-   "中段 ×2",
-   "梢段 ×3"
+   "内侧 ×1",
+   "中间 ×2",
+   "外侧 ×3"
   ],
   "arms": [
    1,
    2,
    3
   ],
+  "merge_hint": "合成升级第二天开",
   "live": [
    {
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
+    "lines": [
+     {
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
+      "limit": ""
+     }
+    ],
+    "terms": [
+     "放",
+     "圆球"
+    ],
+    "n": -1,
+    "every": "每 3 秒",
     "cell": 1,
     "id": "gundan",
-    "name": "滚蛋",
-    "plank": false,
+    "name": "木蛋",
+    "plank": false
+   },
+   {
+    "says": [
+     {
+      "text": "每 3 秒：放一个 12 重的圆球。",
+      "marks": [
+       {
+        "at": 2,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 6,
+        "len": 1,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 10,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 15,
+        "len": 2,
+        "kind": "term",
+        "key": "圆球"
+       }
+      ]
+     }
+    ],
     "lines": [
      {
-      "on": "接满",
-      "do": "落圆 9",
-      "to": "正下方",
+      "on": "每 3 秒：放一个 12 重的圆球。",
+      "do": "",
+      "to": "",
       "limit": ""
      }
     ],
-    "n": 9
-   },
-   {
+    "terms": [
+     "放",
+     "圆球"
+    ],
+    "n": -1,
+    "every": "每 3 秒",
     "cell": 2,
-    "id": "jixingzi",
-    "name": "急性子的钟",
-    "plank": false,
-    "lines": [
-     {
-      "on": "接满",
-      "do": "落方 57",
-      "to": "正下方",
-      "limit": ""
-     },
-     {
-      "on": "我舀满第一格",
-      "do": "多舀半格",
-      "to": "",
-      "limit": ""
-     }
-    ],
-    "n": 57
-   },
-   {
-    "cell": 4,
-    "id": "changduantui",
-    "name": "长短腿",
-    "plank": false,
-    "lines": [
-     {
-      "on": "每两秒",
-      "do": "我的圆块外挪 31",
-      "to": "",
-      "limit": ""
-     }
-    ],
-    "n": 31
+    "id": "gundan",
+    "name": "木蛋",
+    "plank": false
    }
   ]
  },
@@ -246,12 +447,18 @@
   "loose_max": 6
  },
  "body": {
+  "won": "win",
   "gains": [
-   "今晚的水：3 块",
-   "每晚的进账：5 块"
+   "胜利：3 金币",
+   "每晚收入：5 金币"
   ],
   "events": [],
-  "tomorrow": "明天第二天，架子多一格，升档开了，板材开了。",
+  "tomorrow": "明天是第 2 天：\n· 架子多 1 格\n· 可以把两件一样的物品合成升级",
+  "tomorrow_lines": [
+   "明天是第 2 天：",
+   "· 架子多 1 格",
+   "· 可以把两件一样的物品合成升级"
+  ],
   "acquaint": []
  },
  "can": [

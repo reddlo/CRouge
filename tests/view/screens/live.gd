@@ -11,6 +11,8 @@ var mouse: bool
 var by_day: int
 var visits: int
 var large: bool
+var news_seen: int = 0
+var morning_seen: int = 0
 
 func run() -> void:
 	if not ResourceLoader.exists(FLOW):
@@ -18,6 +20,8 @@ func run() -> void:
 		quit()
 		return
 	flow = load(FLOW)
+	await lineups()
+	await early_flaws()
 	for use_bag: bool in [true,false]:
 		await shop_drop(use_bag)
 	await dao()
@@ -28,11 +32,56 @@ func run() -> void:
 		mouse = seed_value%2 == 0
 		large = seed_value%4 >= 2
 		await play(seed_value)
-	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed)
+	print("LIVE ",seen," 可操作项被拒绝 ",refusals," 失败 ",failed," 台词 ",news_seen," 批，清早 ",morning_seen," 屏")
 	if not seen.has("night") or not seen.has("shop") or not seen.has("rack"):
 		failed += 1
 	print("LIVE PASS" if failed == 0 else "LIVE FAIL")
 	quit(1 if failed else 0)
+
+func lineups() -> void:
+	var rows: Array = Samples.tricks()
+	var real: Script = load("res://tests/view/screens/real.gd")
+	page = load("res://src/view/screens/rack.tscn").instantiate()
+	root.add_child(page)
+	page.motion = 0
+	page.large = true
+	var items: int = 0
+	for team: Dictionary in rows:
+		var data: Dictionary = real.call("challenge",team)
+		page.show_view(data)
+		await render()
+		var text: String = ""
+		for mark: Dictionary in page.audit:
+			text += mark.text
+		if not text.contains(team.trick):
+			printerr("对手缺招法 ",team.id)
+			failed += 1
+		for item: Dictionary in data.body.foe.shelf:
+			if not text.contains(item.name):
+				printerr("架子上缺少 ",item.name," ",team.id)
+				failed += 1
+			items += 1
+	print(rows.size()," 套真实对手，",items," 件署名")
+	page.free()
+	page = null
+
+func early_flaws() -> void:
+	for runs: int in [0,1]:
+		var state: Dictionary = flow.call("new_run",runs+1,"plain",0,{"runs":runs})
+		var entered: Dictionary = flow.call("act",state,{"do":"go","i":0})
+		var data: Dictionary = flow.call("view",entered.state)
+		if not entered.ok or data.phase != "shop" or data.can.has("unflaw"):
+			printerr("前两局的摊子异常 ",runs)
+			failed += 1
+			continue
+		for offer: Dictionary in data.body.goods:
+			if offer.card.get("flaw") != null:
+				printerr("未放开时商品显示毛病 ",runs," ",offer.card.name)
+				failed += 1
+		var bought: Dictionary = flow.call("act",entered.state,{"do":"buy","i":0})
+		if not bought.ok or flow.call("view",bought.state).shelf.items[1].get("flaw") != null:
+			printerr("前两局入手后不应显示毛病 ",runs)
+			failed += 1
 
 func shop_drop(use_bag: bool) -> void:
 	var state: Dictionary = flow.call("new_run",1,"plain",0,{})
@@ -51,11 +100,11 @@ func shop_drop(use_bag: bool) -> void:
 	page.motion = 0
 	page.acted.connect(receive)
 	commands.clear()
+	data.preview = query.bind(state)
 	page.show_view(data)
 	await render()
 	var at: int = 0 if use_bag else int(data.shelf.cells)-int(data.body.goods[0].card.cells)+1
-	await operate("good0")
-	await operate("bag0" if use_bag else "cell%d" % at)
+	await drop_at(at,use_bag)
 	if commands.is_empty():
 		printerr("拿货失败")
 		failed += 1
@@ -78,6 +127,46 @@ func shop_drop(use_bag: bool) -> void:
 	page.free()
 	page = null
 
+func drop_at(at: int, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone("good0").rect.get_center())
+		page.click(true)
+		page.point_at(page.pointer+Vector2(16,0))
+	else:
+		await operate("good0")
+		page.key(KEY_G)
+	await render()
+	var to: String = "bag0" if use_bag else "cell%d" % at
+	await preview_drop(to,use_bag)
+	if mouse:
+		page.click(false)
+		await render()
+	else:
+		await operate(to)
+
+func query(action: Dictionary, state: Dictionary) -> Dictionary:
+	return flow.call("preview",state,action)
+
+func preview_drop(to: String, use_bag: bool) -> void:
+	if mouse:
+		page.point_at(page.zone(to).rect.get_center())
+	else:
+		for step: int in page.zones.size()+1:
+			if page.focus_id == to:
+				break
+			page.key(KEY_E)
+	await render()
+	var note: Variant = page.get("peek")
+	var text: String = ""
+	for row: Dictionary in page.audit:
+		text += row.text
+	if note == null or not note.visible or not str(note.captions[1]).contains("先挂"):
+		printerr("没说清自动买入的位置 ",to)
+		failed += 1
+	if not text.contains("买下后收进背包" if use_bag else "买下后挂到第"):
+		printerr("没说清最后的放置位置 ",to)
+		failed += 1
+
 func play(seed_value: int) -> void:
 	var state: Dictionary = flow.call("new_run",seed_value,"",0,{"runs":seed_value%6})
 	by_day = 0
@@ -91,6 +180,7 @@ func play(seed_value: int) -> void:
 		previous = phase
 		var action := {"do":"next"}
 		if phase != "battle" and phase != "result":
+			data.preview = query.bind(state)
 			action = await interact(data,seed_value)
 		if action.is_empty():
 			break
@@ -204,13 +294,50 @@ func interact(data: Dictionary, seed_value: int) -> Dictionary:
 	commands.clear()
 	page.show_view(data)
 	await render()
+	# 剧情后续台词：逐条点过去，最后一条发 news_read，由流程清掉再出这一页。
+	if page.overlay == "morning":
+		morning_seen += 1
+		if not await operate("morning_read") or commands.size() != 1 or commands[0].do != "morning_read":
+			printerr("清早那一屏点不掉 ",seed_value," ",phase," ",commands)
+			failed += 1
+			return {}
+		return commands[0]
+	if page.overlay == "news":
+		news_seen += 1
+		for i: int in 20:
+			if not page.zone("news_read").is_empty():
+				break
+			await operate("news_more")
+		if not await operate("news_read") or commands.size() != 1 or commands[0].do != "news_read":
+			printerr("台词点不完 ",seed_value," ",phase," ",commands)
+			failed += 1
+			return {}
+		return commands[0]
 	if phase == "event" and page.zone("all") != {}:
 		await operate("all")
+		if page.zone("heard") != {}:
+			await operate("heard")
+	# 交托付以后收的人还有几句、最后说拿到什么，一条条点完才「走了」。
+	for i: int in 10:
+		if phase != "event" or page.main_id != "more":
+			break
+		await operate("more")
 	var id: String = destination(data,seed_value)
+	if id.begins_with("answer"):
+		await create_timer(0.6).timeout   # 14 第 7 条：选项刚出来半秒内不接点击
+		await render()
+	if phase == "shop" and id == "buy":
+		await create_timer(0.65).timeout   # 17：买下以后同一位置 0.6 秒内不接第二下
+		await render()
 	if id.is_empty() or not await operate(id):
 		printerr("缺少操作 ",seed_value," ",phase," ",id," ",page.zones.map(func(z: Dictionary) -> String: return z.id))
 		failed += 1
 		return {}
+	if phase == "map" and commands.is_empty():
+		await operate("go")   # 16：点卡片只是选中，「前往」才去
+	if phase == "shop" and commands.is_empty() and id.begins_with("good"):
+		await create_timer(0.65).timeout   # 换屏后 0.4 秒内主按钮不接点击
+		await operate("buy")   # 17：头一次进店先点一件，再点「购买」
 	if phase == "plank" and commands.is_empty():
 		if not await operate(page.main_id):
 			failed += 1
@@ -262,6 +389,11 @@ func destination(data: Dictionary, seed_value: int) -> String:
 					return "path%d" % i
 			return "path%d" % ((seed_value+int(data.top.day))%data.body.options.size())
 		"shop":
+			if visits <= 2 and int(page.get("selected")) < 0:
+				for i: int in data.body.goods.size():   # 17：头一次进店不默认选中，先点一件买得起的
+					if not data.body.goods[i].sold and page.zone("good%d" % i).get("why","") == "":
+						return "good%d" % i
+				return "leave"
 			if visits <= 2 and page.zone("buy").get("why","") == "":
 				return "buy"
 			return "leave"

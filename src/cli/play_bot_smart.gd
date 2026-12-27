@@ -105,7 +105,7 @@ static func try_order(s: Dictionary, order: Array, start: int, foe: Dictionary, 
 static func _arrange(s: Dictionary, v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	if not v["can"].has("arrange") or bool(s.get("now", {}).get("smart_done", false)):
 		return {}
-	var merge := BotBrain._merge(v)
+	var merge := safe_merge(v, s)
 	if not merge.is_empty():
 		return merge
 	var night := str(v["phase"]) == "rack"
@@ -129,7 +129,7 @@ static func _wild_ok(s: Dictionary) -> bool:
 
 ## 买货：每件能买的先在副本上买下、摆好，打一场今晚的对手，比现在好就买最好的那件。
 static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	var merge := BotBrain._merge(v)
+	var merge := safe_merge(v, s)
 	if not merge.is_empty():
 		return merge
 	var inst := BotBrain._install(v)
@@ -153,9 +153,34 @@ static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> D
 			best_i = i
 	if best_i >= 0:
 		return {"do": "buy", "i": best_i}
-	if int(v["top"]["money"]) >= int(v["body"]["reroll"]) + 8 and int(v["body"]["reroll"]) <= 3:
+	var swap := _sell_for_room(s, goods, foe, base, rng)
+	if not swap.is_empty():
+		return swap
+	if bool(v["body"].get("reroll_ok", true)) and int(v["top"]["money"]) >= int(v["body"]["reroll"]) + 8 and int(v["body"]["reroll"]) <= 3:
 		return {"do": "reroll"}
 	return {"do": "leave"}
+
+
+## 没地方放才买不下时，会摆的人会先卖掉最不值钱的一件再买（试玩四：后几天剩的钱要看会换货的玩家）。
+static func _sell_for_room(s: Dictionary, goods: Array, foe: Dictionary, base: int, rng: RandomNumberGenerator) -> Dictionary:
+	var all: Array = (s["shelf"] + s["bag"]).filter(func(h): return str(h.get("quest", "")) == "" and not h.get("inner") is Dictionary)
+	if all.is_empty():
+		return {}
+	all.sort_custom(func(a, b): return _value(a) < _value(b))
+	var cheap: Dictionary = all[0]
+	var r0 := RunFlow.act(s, {"do": "sell", "uid": int(cheap["uid"])})
+	if not r0["ok"]:
+		return {}
+	for i in goods.size():
+		var g: Dictionary = goods[i]
+		if bool(g["sold"]) or int(g["price"]) <= RunEconomy.price(str(cheap["id"]), int(cheap["tier"])):
+			continue
+		if RunFlow.act(s, {"do": "buy", "i": i})["ok"]:
+			continue  # 本来就买得下，上面已经算过了
+		var r := RunFlow.act(r0["state"], {"do": "buy", "i": i})
+		if r["ok"] and _best_with(r["state"], foe, rng) + _keep_value(g) > base:
+			return {"do": "sell", "uid": int(cheap["uid"])}
+	return {}
 
 
 ## 摆好以后最好的分（少试几种，省时间）。
@@ -170,7 +195,7 @@ static func _best_with(s: Dictionary, foe: Dictionary, rng: RandomNumberGenerato
 ## 往后用得上：同名能合、档高的，多给一点分，免得只看今晚。
 static func _keep_value(g: Dictionary) -> int:
 	var c: Dictionary = g["card"]
-	return (300 if bool(c.get("twin", false)) else 0) + 150 * int(c["tier"])
+	return (300 if (not c.get("partners", []).is_empty()) else 0) + 150 * int(c["tier"])
 
 
 static func _map(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -196,3 +221,12 @@ static func _map(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Di
 static func _wild_win_hint(s: Dictionary, i: int) -> bool:
 	var o: Dictionary = s["now"]["options"][i]
 	return score(s, o["pay"]["foe"], false) > 0
+
+
+## 合档动作先在副本上试一下：被退回（合了以后口底冲突之类）就当没有可合的，接着买和摆（审查二 骨架 11）。
+static func safe_merge(v: Dictionary, s: Dictionary) -> Dictionary:
+	var m := BotBrain._merge(v)
+	if m.is_empty():
+		return {}
+	var r := RunFlow.act(s, m)
+	return m if bool(r.get("ok", false)) else {}

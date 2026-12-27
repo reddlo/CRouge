@@ -1,0 +1,424 @@
+{
+ "note": "手写固定的一场，保证六种冲击（落、沾、声、抢、断、离）都出现；日志每次由正式引擎现算，不随模拟台重出。阵容取自 tests/rules/cross_cases.json 第 5 题。",
+ "me": {
+  "cells": 9,
+  "money": 6,
+  "ctx": {
+   "nights": 4,
+   "losses": 1,
+   "delivered": 3,
+   "spent": 15
+  },
+  "items": [
+   {
+    "id": "yayunxiang",
+    "tier": 3,
+    "cell": 1,
+    "def": {
+     "id": "def_yayunxiang_nitong",
+     "name": "押运桶",
+     "cells": 2,
+     "secs": 7,
+     "tags": "方",
+     "fam": "摞",
+     "fam2": "捎",
+     "role": "桥",
+     "main": "动块",
+     "thing": "一只箍了三道铁皮的木箱，押着走一路，到了地方就钉在那儿",
+     "flavor": "到了就不挪窝。",
+     "text": "接满：把我近段最重一堆捎一些过来，落方，正下方那段钉住一些",
+     "tune": 163,
+     "abil": [
+      {
+       "on": "full",
+       "do": [
+        {
+         "a": "stash",
+         "share": 70,
+         "per": "pile_here",
+         "take_pct": 20,
+         "top_share": 40
+        }
+       ]
+      }
+     ],
+     "swap": [
+      "mouth",
+      "bottom"
+     ],
+     "flaw": ""
+    },
+    "inner": {
+     "id": "qianxiazi",
+     "tier": 0
+    },
+    "plank": 110
+   },
+   {
+    "id": "fengtanni",
+    "tier": 3,
+    "cell": 3,
+    "def": {
+     "id": "def_fengtanni_yinshuicao",
+     "name": "封坛槽",
+     "cells": 1,
+     "secs": 5,
+     "tags": "软",
+     "fam": "憋",
+     "fam2": "",
+     "role": "改规则",
+     "main": "动块",
+     "thing": "一碗和好的封坛泥，谁家开坛它就扑上去，把倒出来的抹严",
+     "flavor": "倒出来就别想再动。",
+     "text": "接满：落软。我这边谁把肚里攒的倒出来：倒下来的那堆当场钉住",
+     "tune": 106,
+     "abil": [
+      {
+       "on": "full",
+       "do": [
+        {
+         "a": "fall",
+         "shape": "方",
+         "share": 60
+        },
+        {
+         "a": "hurry",
+         "who": "out"
+        }
+       ]
+      },
+      {
+       "on": "dump_own",
+       "do": [
+        {
+         "a": "nail",
+         "pile": "ev",
+         "share": 100
+        }
+       ]
+      }
+     ],
+     "star": {
+      "tier": 2,
+      "text": "钉住之外，倒下来的那堆再裹一层泥",
+      "abil": [
+       {
+        "on": "full",
+        "do": [
+         {
+          "a": "fall",
+          "shape": "软",
+          "share": 60
+         }
+        ]
+       },
+       {
+        "on": "dump_own",
+        "do": [
+         {
+          "a": "nail",
+          "pile": "ev",
+          "share": 70
+         },
+         {
+          "a": "grow",
+          "share": 30
+         }
+        ]
+       }
+      ]
+     },
+     "swap": [
+      "mouth"
+     ],
+     "flaw": ""
+    },
+    "nailed": true,
+    "plank": 110,
+    "free_call": 5
+   },
+   {
+    "id": "dianjiaoshi",
+    "tier": 2,
+    "cell": 4,
+    "def": {
+     "id": "def_dianjiaoshi_gaojiaogui",
+     "name": "垫脚柜",
+     "cells": 1,
+     "secs": 5,
+     "tags": "方",
+     "fam": "顶",
+     "fam2": "",
+     "role": "主力",
+     "main": "肚邻",
+     "thing": "一块中空的垫脚石，上面一个脚印凹——里头那件踩着它，把东西放到更远的一段",
+     "flavor": "踩一下就过去了。",
+     "text": "接满：落方；里侧邻居的下一块踩着它，落在它正下方那段",
+     "tune": 71,
+     "abil": [
+      {
+       "on": "full",
+       "do": [
+        {
+         "a": "arm_up",
+         "share": 62,
+         "seg": "heavy",
+         "ticks": 60
+        },
+        {
+         "a": "fall",
+         "shape": "方",
+         "share": 40,
+         "seg": "tower"
+        }
+       ]
+      }
+     ],
+     "swap": [
+      "mouth",
+      "bottom"
+     ],
+     "flaw": ""
+    },
+    "ctx": {
+     "nights": 0,
+     "delivered": 2
+    },
+    "free_call": 10
+   },
+   {
+    "id": "gunang",
+    "tier": 1,
+    "cell": 5
+   },
+   {
+    "id": "cunqianguan",
+    "tier": 1,
+    "cell": 6,
+    "dry": 1,
+    "leak_in": 20,
+    "free_call": 5
+   },
+   {
+    "id": "konglibao",
+    "tier": 1,
+    "cell": 7
+   },
+   {
+    "id": "zhugao",
+    "tier": 1,
+    "cell": 8
+   },
+   {
+    "id": "fanbenshao",
+    "tier": 1,
+    "cell": 9,
+    "split": true,
+    "no_leak": true,
+    "fixed_weight": true
+   }
+  ],
+  "planks": [
+   {
+    "id": "t_qiban",
+    "seg": 3,
+    "tier": 2,
+    "def": {
+     "id": "t_qiban",
+     "name": "气板",
+     "cells": 1,
+     "secs": 3,
+     "rain": "none",
+     "tags": "",
+     "abil": [
+      {
+       "on": "tick2",
+       "do": [
+        {
+         "a": "gas",
+         "side": "opp",
+         "seg": "tip",
+         "share": 100
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "t_duanban",
+    "seg": 1,
+    "tier": 1,
+    "def": {
+     "id": "t_duanban",
+     "name": "断板",
+     "cells": 1,
+     "secs": 6,
+     "rain": "none",
+     "tags": "",
+     "abil": [
+      {
+       "on": "call_opp",
+       "nth": 2,
+       "max": 1,
+       "do": [
+        {
+         "a": "cut",
+         "v": 10
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "foe": {
+  "cells": 9,
+  "money": 6,
+  "ctx": {
+   "nights": 4,
+   "losses": 1,
+   "delivered": 3,
+   "spent": 15
+  },
+  "items": [
+   {
+    "id": "damupen",
+    "tier": 2,
+    "cell": 1,
+    "inner": {
+     "id": "danzhu",
+     "tier": 1
+    },
+    "nailed": true,
+    "fixed_weight": true
+   },
+   {
+    "id": "dingzihe",
+    "tier": 1,
+    "cell": 4,
+    "nailed": true,
+    "split_out": true
+   },
+   {
+    "id": "zhugao",
+    "tier": 3,
+    "cell": 5
+   },
+   {
+    "id": "louqiqiu",
+    "tier": 2,
+    "cell": 6,
+    "mute": true,
+    "aloof": "out",
+    "backflow": true,
+    "guard": "always"
+   },
+   {
+    "id": "jiaoni",
+    "tier": 3,
+    "cell": 7,
+    "split": true,
+    "owe": 2,
+    "leak_in": 50,
+    "shape_heavy": true
+   },
+   {
+    "id": "wailongtou",
+    "tier": 1,
+    "cell": 8,
+    "inner": {
+     "id": "tuoyouping",
+     "tier": 0,
+     "def": {
+      "id": "def_tuoyouping_tiecuoqian",
+      "name": "拖油签",
+      "cells": 1,
+      "secs": 4,
+      "tags": "方",
+      "fam": "捎",
+      "fam2": "",
+      "role": "入门",
+      "main": "钱日",
+      "thing": "一只拴在别人罐子后头的小油瓶，装的是人家托付的油，捎得越久越沉",
+      "flavor": "不是它的，它也抱着。",
+      "text": "接满：落方，肚里的托付每捎过一晚再重一些",
+      "tune": 69,
+      "abil": [
+       {
+        "on": "full",
+        "do": [
+         {
+          "a": "tag",
+          "who": "sides",
+          "tag": "沿"
+         }
+        ]
+       }
+      ],
+      "day": [
+       {
+        "v": "deliver_echo",
+        "star": true
+       }
+      ],
+      "swap": [
+       "mouth",
+       "bottom"
+      ],
+      "flaw": ""
+     }
+    },
+    "speed": 60,
+    "no_leak": true
+   }
+  ],
+  "planks": [
+   {
+    "id": "t_yanban",
+    "seg": 3,
+    "tier": 1,
+    "def": {
+     "id": "t_yanban",
+     "name": "沿板",
+     "cells": 1,
+     "secs": 4,
+     "rain": "none",
+     "tags": "沿",
+     "abil": [
+      {
+       "on": "roll_opp",
+       "do": [
+        {
+         "a": "fall",
+         "shape": "软",
+         "share": 100
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "baofupi",
+    "seg": 3,
+    "tier": 1,
+    "empty_belly_pct": 20,
+    "def": {
+     "id": "baofupi",
+     "name": "包袱皮",
+     "cells": 1,
+     "secs": 6,
+     "rain": "none",
+     "tags": "",
+     "abil": []
+    }
+   }
+  ],
+  "calls_need": 4
+ },
+ "opts": {
+  "line": 1400
+ }
+}

@@ -20,15 +20,15 @@ static func hints(s: Dictionary, foe: Dictionary) -> Array:
 		if tags.contains("软"):
 			soft += 1
 	if first < 99:
-		out.append("他第 %d 秒左右头一次响" % first)
+		out.append("它大约第 %d 秒第一次触发" % first)
 	if rounds >= 2:
-		out.append("他有%s件会滚的" % RunEvents.count_words(rounds))
+		out.append("它有%s件会放圆球" % RunWords.qty(rounds))
 	elif soft >= 2:
-		out.append("他有%s件会粘的" % RunEvents.count_words(soft))
+		out.append("它有%s件会放泥巴" % RunWords.qty(soft))
 	var outer := RunShelf.outermost(s)
 	if rounds >= 2 and not outer.is_empty() and not str(RunData.item(str(outer["id"])).get("tags", "")).contains("沿"):
-		out.append("你最外面没有沿")
+		out.append("你最外面的物品没有挡板")
 	if int(s["day"]) == int(RunEconomy.e("days")):
-		out.append("板上钉着 %d 根钉：先崩钉子，再压板" % RunFoes.opts(s, true)["nails"])
+		out.append("板上钉着 %d 根钉子：要先把钉子压断，跷跷板才会动" % RunFoes.opts(s, true)["nails"])
 		return out.slice(out.size() - 3 if out.size() > 3 else 0)
 	return out.slice(0, 3)

@@ -1,4 +1,4 @@
-## 读日志：板材报得出自己的名字、被板材引动的事记在板材头上；转折点挑得出压力差变化最大的几下。
+## 读日志：板材报得出自己的名字、被板材引动的事记在板材头上；战后落下、横幅句子。
 extends RefCounted
 
 const Battle_ := preload("res://src/rules/battle.gd")
@@ -30,19 +30,12 @@ static func run() -> bool:
 		print("  板材动过的事日志里找不到（%d 条）" % by_plank)
 		ok = false
 	ok = _retire_water() and ok
-	ok = _turn_main() and ok
-	var turns := LR.turning_points(r["log"], 3)
-	if turns.size() != 3:
-		print("  转折点不够三个：%s" % [turns])
-		ok = false
-	for tp in turns:
-		if tp["name"] == "" or tp["delta"] == 0:
-			print("  转折点缺东西：%s" % [tp])
-			ok = false
+	ok = _goo_falls() and ok
+	ok = _say_cases() and ok
 	if r.get("calls_need", []) != [3, 3]:
-		print("  结果里没有数满几格：%s" % [r.get("calls_need")])
+		print("  结果里没有数满几瓢：%s" % [r.get("calls_need")])
 		ok = false
-	print("  板材日志 %d 条，转折点：%s" % [by_plank, ", ".join(turns.map(func(tp): return "%.1f秒 %s %s %+d" % [tp["sec"], tp["name"], tp["k"], tp["delta"]]))])
+	print("  板材日志 %d 条" % by_plank)
 	return ok
 
 
@@ -63,15 +56,38 @@ static func _retire_water() -> bool:
 	return false
 
 
-## 审查 9：同一下里先落小的、再出大的，转折点要报大的那条，组首序号另给。
-static func _turn_main() -> bool:
-	var log := [
-		{"i": 0, "t": 0, "k": "落", "s": "0:1", "c": -1, "o": "0/3/圆", "n": 300, "ch": 1, "lv": 1, "d": 900},
-		{"i": 1, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/1/气", "n": 3, "ch": 5, "lv": 1, "d": 897, "x": {"how": "漏"}},
-		{"i": 2, "t": 40, "k": "减", "s": "板", "c": -1, "o": "0/3/圆", "n": 300, "ch": 5, "lv": 1, "d": 0, "x": {"how": "滚"}}]
-	var tp: Array = LR.turning_points(log, 2).filter(func(x): return x["t"] == 40)
-	var good: bool = tp.size() == 1 and tp[0]["how"] == "滚" and tp[0]["i"] == 1 and tp[0]["main_i"] == 2 and tp[0]["delta"] == -900
-	if not good:
-		print("  转折点没报大的那条：%s" % [tp])
-	return good
+## 战后「落下」：糊掉下来的另记一笔（试玩三第 18 条）。泥盆一下糊 8 秒，多的 3 秒落成软泥 15，记在 goo 里，不进 n。
+static func _goo_falls() -> bool:
+	var pen := {"id": "t_nipen", "name": "泥盆", "cells": 1, "secs": 2,
+		"abil": [{"on": "full", "do": [{"a": "goo", "who": "opp_fast1", "v": 80}, {"a": "fall", "shape": "方", "v": 7}]}]}
+	var me := {"cells": 9, "items": [{"id": "t_nipen", "tier": 0, "cell": 1, "def": pen}]}
+	var foe := {"cells": 9, "items": [{"id": "gundan", "tier": 0, "cell": 1}]}
+	var r := Battle_.run(me, foe, {"line": 100000, "log": true, "end_tick": 25})
+	var got: Dictionary = LR.falls(r["log"]).get("0:1", {})
+	if int(got.get("n", -1)) != 7 or int(got.get("goo", -1)) != 15:
+		print("  落下没把糊掉下来的另记：%s" % [got])
+		return false
+	return true
 
+
+## 战斗横幅：日志里一次动作出一句整句（主人 12-26 意见，15-plain-text），界面直接显示。
+static func _say_cases() -> bool:
+	var box := {"id": "t_box", "name": "方盒", "cells": 1, "secs": 2, "abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "v": 9}]}]}
+	var lid := {"id": "t_lid", "name": "盖板", "cells": 1, "secs": 2, "abil": [{"on": "full", "do": [{"a": "lid", "who": "front", "v": 20}]}]}
+	var me := {"cells": 9, "items": [{"id": "t_box", "tier": 0, "cell": 1, "def": box}]}
+	var foe := {"cells": 9, "items": [{"id": "t_lid", "tier": 0, "cell": 1, "def": lid}]}
+	var r := Battle_.run(me, foe, {"line": 100000, "log": true, "end_tick": 60})
+	var said := {}
+	var names := LR.names_of(r["log"])                 # 现拼的件日志里没名字，按阵容补上
+	names["0:1"]["name"] = "方盒"
+	names["1:1"]["name"] = "盖板"
+	for i in r["log"].size():
+		var t := LR.say(r["log"], i, names)
+		if t != "":
+			said[t] = true
+	var ok := true
+	for want in ["方盒：放了一个重 9 的方块", "方盒：被盖板封住 2 秒"]:
+		if not said.has(want):
+			print("  横幅句子里没有「%s」：%s" % [want, said.keys()])
+			ok = false
+	return ok

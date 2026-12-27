@@ -1,16 +1,17 @@
 class_name RunScenesData
-## 场面数据：先读剧情线的 data/story/scenes/，没有就读 data/run/scenes/（06 第 8 节那十二段转写的）。
+## 场面数据：读剧情线的 data/story/scenes/；读不到当场报错，不换旧稿。
 ## 管读、挑得出哪段（when）、绑变量（bind）。动词归 RunVerbs。
 
 const STORY_DIR := "res://data/story/scenes/"
-const FALLBACK_DIR := "res://data/run/scenes/"
 const CLUE_CAP := 2
+## 第一局专用、往后不出的场面。数据里写 "first_run_only": true 也算；这张表是数据补上之前的兜底。
+const FIRST_RUN_ONLY := ["day1_filler"]
 
 
 static func load_scenes() -> Array:
 	var out := _read_dir(STORY_DIR)
 	if out.is_empty():
-		out = _read_dir(FALLBACK_DIR)
+		push_error("场面数据读不到：%s 里没有场面" % STORY_DIR)
 	return out
 
 
@@ -54,6 +55,8 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 		return false
 	if str(sc.get("kind", "")) == "once_ever" and state.get("seen_ever", []).has(id):
 		return false
+	if (bool(sc.get("first_run_only", false)) or FIRST_RUN_ONLY.has(id)) and int(state.get("hist", {}).get("runs", 0)) > 0:
+		return false
 	var w: Dictionary = sc.get("when", {})
 	var days: Array = w.get("day", [1, 8])
 	var day := int(state["day"])
@@ -70,10 +73,36 @@ static func _ok(state: Dictionary, sc: Dictionary) -> bool:
 		return false
 	if not _extra_ok(state, w):
 		return false
+	if not _rest_enough(state, sc):
+		return false
+	if not _clue_room(state, sc):
+		return false
+	return _verbs_open(state, sc)
+
+
+## repeat.after_runs（垫子歇晚那段）：到过结局四以后，隔 N 局才再提；没到过之前每局照常（设计 06，2026-12-26 改）。
+static func _rest_enough(state: Dictionary, sc: Dictionary) -> bool:
+	var rep: Variant = sc.get("repeat")
+	if not rep is Dictionary or int(rep.get("after_runs", 0)) <= 0 or not _reached_tonight(state):
+		return true
+	var last: Variant = state.get("hist", {}).get("seen_last", {}).get(str(sc["id"]), null)
+	if last == null:
+		return true
+	return int(state.get("run_no", 1)) - int(last) >= int(rep["after_runs"])
+
+
+static func _reached_tonight(state: Dictionary) -> bool:
+	return state.get("hist", {}).get("endings", []).has("tonight")
+
+
+## 同一条线索一局至多两次，只管非主线；主线照样记数，但不受它挡（审查二 剧情 0）。
+static func _clue_room(state: Dictionary, sc: Dictionary) -> bool:
+	if str(sc.get("kind", "")) == "mainline":
+		return true
 	for c in sc.get("clue", []):
 		if int(state.get("clues", {}).get(str(c), 0)) >= CLUE_CAP:
 			return false
-	return _verbs_open(state, sc)
+	return true
 
 
 ## 没放开的东西连灰格子都不露（11 第 4 节）：场面里用到还没教的动词，这段先不出。
@@ -114,7 +143,33 @@ static func _cast_ok(state: Dictionary, cast: Array) -> bool:
 	return RunPeople.available(state, lead)
 
 
+## when 里认得的键和取值（契约七第六节的写法：null 不查，数组是允许值，"int" "bool" "str" 查类型）。
+## pick_lines 是挑台词的（不是条件），ending 只给结局场面用。
+## 不认得的一律当不满足并报错，免得写错的条件被当成「满足」（审查二 剧情 4）。
+const WHEN_SPEC := {"day": null, "shelf": null, "flags_all": null, "flags_none": null, "flags_any": null, "history": null,
+	"step": [1, 2, 3], "free_cells_min": "int", "free_cells_max": "int", "last_night": ["win", "lose"], "quests_held": null,
+	"people_here": null, "flaw_takers_here": "int", "people_flaw": null, "debt": ["grown", "any"], "away_at": "str",
+	"pick_lines": "int", "ending": null, "open": ["merge", "nest", "quest", "plank", "lining"]}
+## 物品筛选（when.shelf 的 count、bind 的 filter）认得的键。
+const FILTER_SPEC := {"size": "int", "size_min": "int", "size_max": "int", "tag": "str", "fam": "str", "tier": "int",
+	"tier_min": "int", "belly": ["空", "托付", "套"], "dent": "str", "flaw": "str", "seg": "str", "id": "str", "quest": null,
+	"has_inner": "bool", "nights_min": "int", "expired": "int", "free_cell": null, "to": "str"}
+const BIND_PICK := ["first", "choose", "inner_of", "empty_belly", "has_quest", "heaviest", "lightest", "biggest", "smallest",
+	"innermost", "outermost", "random", "away_item"]
+const BIND_FROM := ["shelf", "bag", "all", "old_handle", "away"]
+
+
 static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
+	for k in w:
+		if not WHEN_SPEC.has(str(k)):
+			push_error("场面条件里有不认得的键：%s" % k)
+			return false
+	if w.has("open") and not RunRules.unlocked(state, str(w["open"])):
+		return false
+	if w.has("debt") and not debt_ok(state, w["debt"]):
+		return false
+	if w.has("away_at") and not away_at(state, str(w["away_at"])):
+		return false
 	if w.has("step") and int(state["step"]) != int(w["step"]):
 		return false
 	var free: int = RunShelf.free_cells_total(state) - (RunRules.bag_cells(state) - state["bag"].size())
@@ -144,6 +199,34 @@ static func _extra_ok(state: Dictionary, w: Dictionary) -> bool:
 		if f == "" or (str(pf[who]) != "any" and f != str(pf[who])):
 			return false
 	return true
+
+
+## debt：grown 欠着且肚里已长出欠条；any 或 true 欠着；none 或 false 没欠。
+static func debt_ok(state: Dictionary, want: Variant) -> bool:
+	var d: Variant = state.get("debt")
+	var owing := d is Dictionary
+	match str(want):
+		"grown":
+			return owing and int(d.get("iou", 0)) != 0
+		"none", "false":
+			return not owing
+	return owing
+
+
+## away_at：有一件正离开架子、在这位手里（away 记录里写了 to 的才算）。
+static func away_at(state: Dictionary, who: String) -> bool:
+	for a in state.get("away", []):
+		if away_to(a) == who:
+			return true
+	return false
+
+
+## 离开架子的那件在谁手里：先看 to；没有时 back 若是老写法的字典再看它的 to（现在 back 是动词数组）。
+static func away_to(a: Dictionary) -> String:
+	if str(a.get("to", "")) != "":
+		return str(a["to"])
+	var back: Variant = a.get("back", {})
+	return str(back.get("to", "")) if back is Dictionary else ""
 
 
 static func shelf_ok(state: Dictionary, cond: Dictionary) -> bool:
@@ -207,13 +290,52 @@ static func match_item(state: Dictionary, h: Dictionary, f: Dictionary) -> bool:
 				ok = str(h.get("quest", "")) != "" and RunQuests.same(str(h["quest"]), v)
 			"has_inner":
 				ok = h.get("inner") is Dictionary
+			"nights_min":
+				ok = int(h.get("nights", 0)) >= int(v)
+			"expired":
+				ok = int(h.get("expired", 0)) >= int(v)
 			"quest_dead":
-				ok = bool(h.get("quest_dead", false))
+				ok = bool(h.get("quest_dead", false))  # 旧写法，契约七起不再用；剧情线改完可删
 			_:
+				push_error("物品筛选里有不认得的键：%s" % k)
 				ok = false
 		if not ok:
 			return false
 	return true
+
+
+## 「身上没有……物品」里缺的那几样，按筛选条件写（审查四 1）。认不出的条件不写，至少写「合适的」。
+static func want_text(f: Dictionary) -> String:
+	var bits: Array = []
+	for k in f:
+		var v: Variant = f[k]
+		match str(k):
+			"size":
+				bits.append("%d 格的" % int(v))
+			"size_min":
+				bits.append("%d 格以上的" % int(v))
+			"size_max":
+				bits.append("%d 格以下的" % int(v))
+			"fam":
+				bits.append("%s类的" % RunWords.fam_name(str(v)))
+			"tag":
+				bits.append({"软": "会放泥巴的", "圆": "会放圆球的", "方": "会放方块的", "气": "会放气泡的", "沿": "有挡板的", "尖": "带尖的", "滑": "不会被减速的"}.get(str(v), ""))
+			"tier":
+				bits.append("%d 级的" % (int(v) + 1))
+			"tier_min":
+				bits.append("%d 级以上的" % (int(v) + 1))
+			"belly":
+				bits.append({"空": "里面空着的", "托付": "装着委托的", "套": "里面套着东西的"}.get(str(v), ""))
+			"has_inner":
+				bits.append("里面套着东西的")
+			"flaw":
+				bits.append("有缺陷的")
+			"quest":
+				bits.append("装着这份委托的")
+			"id":
+				bits.append("「%s」这样的" % str(RunData.item(str(v)).get("name", "")))
+	var t := "".join(bits.filter(func(b): return str(b) != ""))
+	return t if t != "" else "合适的"
 
 
 static func belly_kind(h: Dictionary) -> String:
@@ -251,6 +373,14 @@ static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
 			out[key + ".inner"] = true
 			continue
 		var uid := _bind_one(state, spec, used)
+		if str(spec.get("from", "")) == "old_handle" and uid != 0:
+			# 存档那一局扣下的委托原来要交给谁（「把某某领到缝边来」的 $receiver）
+			var who: Variant = RunWords._old_value(state, "quest_to")
+			if who != null:
+				out[key + ".who"] = str(who)
+		if uid == 0 and bool(spec.get("optional", false)):
+			out[key] = 0  # 挑不到绑成 0，用到它的选项压暗（契约七第一节）
+			continue
 		if uid == 0:
 			out["_fail"] = key
 			return out
@@ -261,6 +391,9 @@ static func bind(state: Dictionary, sc: Dictionary) -> Dictionary:
 
 static func _candidates(state: Dictionary, spec: Dictionary, used: Array) -> Array:
 	var from := str(spec.get("from", "shelf"))
+	var f0: Variant = spec.get("filter", {})
+	if from == "shelf" and f0 is Dictionary and (f0.has("quest") or str(f0.get("belly", "")) == "托付"):
+		from = "all"  # 找带委托的那件：背包里的也算（17 第二节 5）
 	var arr: Array = []
 	if from == "shelf" or from == "all":
 		arr += state["shelf"]
@@ -273,6 +406,13 @@ static func _candidates(state: Dictionary, spec: Dictionary, used: Array) -> Arr
 static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
 	if str(spec.get("from", "")) == "old_handle":
 		return 0 if state.get("past", []).is_empty() else -1
+	if str(spec.get("pick", "")) == "away_item" or str(spec.get("from", "")) == "away":
+		var to := str(spec.get("filter", {}).get("to", "")) if spec.get("filter") is Dictionary else ""
+		for a in state.get("away", []):
+			var who := away_to(a)
+			if (to == "" or who == to) and not used.has(int(a["item"]["uid"])):
+				return int(a["item"]["uid"])
+		return 0
 	var arr := _candidates(state, spec, used)
 	match str(spec.get("pick", "first")):
 		"empty_belly":
@@ -310,3 +450,65 @@ static func _bind_one(state: Dictionary, spec: Dictionary, used: Array) -> int:
 static func _weight(h: Dictionary) -> int:
 	var it := RunData.item(str(h["id"]))
 	return RunNumbers.power(it, int(h["tier"])) * 100 / maxi(1, 20 / maxi(2, int(it["secs"])))
+
+
+## 选项压暗的理由（契约七第一、三节），空串是不压暗。骨架在拼选项时和 need 一起问它。
+## - 用到的 bind 变量挑不到（optional 绑成 0）：「手里没有」。
+## - 收下的托付收件人这一局没来、也没有 to_else 能顶：「某某这一局没来」。
+## - 这一局已经收过同一件托付：「已经收过了」。
+static func choice_dim(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
+	var text := JSON.stringify(ch)
+	for key in bind:
+		if not str(key).contains(".") and int(bind[key]) == 0 and not bool(bind.get(str(key) + ".choose", false)) \
+				and (text.contains("\"$%s\"" % key) or text.contains("{%s}" % key)):
+			return "手里没有"
+	for v in ch.get("now", []):
+		if not v is Dictionary or not v.has("quest_in"):
+			continue
+		var x: Variant = v["quest_in"]
+		var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
+		if q.is_empty():
+			continue
+		if state.get("offered", []).has(int(q.get("n", 0))) or state.get("quests", []).any(func(r): return str(r["id"]) == str(q.get("id", ""))):
+			return "已经收过了"
+		var to := str(q.get("to", ""))
+		if RunMap.recipient(state, q).is_empty() and not ["", "没写", "任选"].has(to) and not to.begins_with("$"):
+			return "%s这一局没来" % RunWords.who_show(to)
+	return ""
+
+
+## 又见面了（契约七第五节）：见过的场面按上回选的第几项换掉 stage 和 lines，选项照旧。
+## 没记录的走 seen_again；fengkou_bundle 这类写了 repeat.from_4th 的，第四次起用它。
+static func version(state: Dictionary, sc: Dictionary) -> Dictionary:
+	var id := str(sc.get("id", ""))
+	if not state.get("seen_ever", []).has(id):
+		return sc
+	var hist: Dictionary = state.get("hist", {})
+	var out := sc.duplicate()
+	var rep: Variant = sc.get("repeat")
+	if rep is Dictionary and rep.get("from_4th") is Dictionary and int(hist.get("seen_n", {}).get(id, 0)) >= 3:
+		out["stage"] = str(rep["from_4th"].get("stage", sc.get("stage", "")))
+		out["lines"] = rep["from_4th"].get("lines", [])
+		return out
+	if rep is Dictionary and int(rep.get("after_runs", 0)) > 0 and _reached_tonight(state) and rep.get("lines") is Array:
+		out["lines"] = rep["lines"]  # 到过结局四以后再提，只说 repeat 那一句
+		return out
+	var last: Variant = hist.get("picks", {}).get(id, null)
+	if last != null and sc.get("again") is Array:
+		for a in sc["again"]:
+			if a is Dictionary and a.get("last", []).has(int(last)):
+				out["stage"] = str(a.get("stage", sc.get("stage", "")))
+				out["lines"] = a.get("lines", [])
+				return out
+	var sa: Variant = sc.get("seen_again")
+	if sa is Dictionary and str(sa.get("stage", "")) != "":
+		out["stage"] = str(sa["stage"])
+		out["lines"] = sa.get("lines", [])
+	return out
+
+
+## 选完一段场面时骨架调它：记下这次选的第几项（0 起），并进 meta 给下回 version 用。
+static func record_pick(state: Dictionary, scene_id: String, i: int) -> void:
+	var picks: Dictionary = state["meta_delta"].get("picks", {})
+	picks[scene_id] = i
+	state["meta_delta"]["picks"] = picks

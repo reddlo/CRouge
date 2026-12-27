@@ -5,7 +5,7 @@
   "from": "晒两天",
   "to": "封口",
   "days": 4,
-  "dent": "沿",
+  "dent": "yan",
   "switch": [],
   "accept": [
     {
@@ -16,10 +16,14 @@
   "carry": [
     {
       "who": "晒两天",
-      "text": "那块门槛你还捎着？不急。我也不急，我这是临时的。"
+      "text": "那块门槛你还带着？不急。我也不急，我这是临时的。"
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "门口那块平板边上多了半块门槛。"
+    },
     {
       "who": "封口",
       "text": "旧门槛一块，已收。来路不问。"
@@ -39,5 +43,17 @@
     "heli"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 7 件（id menkanban）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 7 件（id menkanban）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
+  "later": [
+    {
+      "after": "next_morning",
+      "until": "once",
+      "say": {
+        "who": null,
+        "text": "那半块门槛已经不在门口了。晒场那头，晾衣杆的杆子朝这边偏了偏。"
+      }
+    }
+  ]
 }

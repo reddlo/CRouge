@@ -28,7 +28,7 @@ static func go(s: Dictionary, i: int) -> String:
 	var pay: Dictionary = o["pay"]
 	match str(o["kind"]):
 		RunMap.KIND_SHOP:
-			_enter_shop(s, str(pay["keeper"]))
+			_enter_shop(s, str(pay["keeper"]), str(pay.get("fam", "")))
 		RunMap.KIND_WILD:
 			s["phase"] = "wild"
 			s["now"] = {"kind": "wild", "options": [o], "after": []}
@@ -45,14 +45,20 @@ static func go(s: Dictionary, i: int) -> String:
 	return ""
 
 
-static func _enter_shop(s: Dictionary, keeper: String) -> void:
+static func _enter_shop(s: Dictionary, keeper: String, fam: String = "") -> void:
 	s["phase"] = "shop"
-	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": RunStalls.mod_v(s, keeper, "free_reroll"), "goods": [], "after": []}
+	s["shop_day"] = int(s["day"])  # 这天进过摊（傍晚前不来货郎，14 第四节）
+	if fam == "" and str(RunTraits.row(keeper).get("kind", "")) == "fam":
+		fam = RunTraits.pick_fam(s, [])
+	s["now"] = {"kind": "shop", "keeper": keeper, "rerolls": 0, "free_rerolls": 0, "goods": [], "after": [],
+		"trait": RunTraits.of(s, keeper, fam)}
 	if keeper == "倒倒":
 		s["now"]["parts"] = RunDao.roll_parts(s)
 	s["now"]["line"] = RunWords.stall_open(s, keeper)
+	# 先触发这个摊子排着的后续，再算白送几次重看（审查二 骨架 7）
 	RunLater.fire(s, "stall:%s" % keeper)
 	RunLater.fire(s, "meet:%s" % keeper)
+	s["now"]["free_rerolls"] = RunStalls.mod_v(s, keeper, "free_reroll")
 	_restock(s, "")
 
 
@@ -60,8 +66,13 @@ static func _restock(s: Dictionary, fam: String) -> void:
 	var keeper := str(s["now"]["keeper"])
 	var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, keeper, "goods")
 	var goods: Array = []
-	for g in RunStalls.filter_goods(s, keeper, RunPool.roll_goods(s, maxi(1, n), fam)):
-		goods.append({"id": g["id"], "tier": int(g["tier"]), "sold": false, "price": RunStalls.price(s, keeper, str(g["id"]), int(g["tier"]))})
+	var tr: Dictionary = s["now"].get("trait", {})
+	for g in RunStalls.filter_goods(s, keeper, RunPool.roll_goods(s, maxi(1, n), fam, tr)):
+		var row := {"id": g["id"], "tier": int(g["tier"]), "sold": false,
+			"price": RunTraits.price(tr, g, RunStalls.price(s, keeper, str(g["id"]), int(g["tier"])))}
+		if bool(g.get("half", false)):
+			row["half"] = true
+		goods.append(row)
 	RunStalls.first_off(s, keeper, goods)
 	s["now"]["goods"] = goods
 
@@ -72,6 +83,10 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			RunFlow.end_step(s)
 			return ""
 		"reroll":
+			if bool(s["now"].get("peddler", false)):
+				return "货郎的货不能刷新"
+			if RunTraits.no_reroll(s):
+				return "这家店不能刷新"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
@@ -109,9 +124,9 @@ static func _buy(s: Dictionary, i: int) -> String:
 	var h := RunShelf.new_item(s, str(g["id"]), int(g["tier"]))
 	RunShelf.place_new(s, h)
 	g["sold"] = true
-	var twin := RunShelf.twin_of(s, h)
-	if twin != 0 and RunRules.unlocked(s, "merge"):
-		s["notes"].append("可以合：%s 两件同档（merge %d %d）" % [RunData.item(str(h["id"]))["name"], twin, int(h["uid"])])
+	var partners := RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
+	if not partners.is_empty():
+		s["notes"].append("可以合：%s（merge %d %d）" % [RunData.item(str(h["id"]))["name"], int(partners[0]), int(h["uid"])])
 	return ""
 
 
@@ -138,17 +153,21 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 	match str(nxt["do"]):
 		"quest_in":
-			var q := RunQuests.by_n(int(nxt["quest"]))
+			var q := RunQuests.by_n(int(nxt["quest"]), s)
 			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
-			s["now"] = {"kind": "pick", "ask": "挑一件肚空着的，塞进%s" % q.get("name", "托付"), "pick_kind": "item",
+			s["now"] = {"kind": "pick", "ask": "挑一件里面空着的物品，放进%s" % q.get("name", "委托"), "pick_kind": "item",
 				"options": opts, "skip": true, "then": nxt, "after": rest}
 		"plank":
 			enter_plank(s, false, rest)
 		"dent_pick":
 			RunBonds.enter_dent_pick(s, int(nxt["uid"]), str(nxt["quest"]), rest)
+			s["now"]["then"]["reply"] = bool(nxt.get("reply", false))
+			s["now"]["then"]["to"] = str(nxt.get("to", ""))
 		"plank_one":
 			RunPlanks.enter(s, [{"id": str(nxt["id"]), "price": 0}], false, rest)
+		"rack":
+			RunNight.back_to_rack(s)
 		"wild":
 			var o := RunMap._wild(s)
 			o["i"] = 0
@@ -162,9 +181,11 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	var now: Dictionary = s["now"]
 	if what == "leave":
-		if not bool(now.get("skip", false)):
+		if RunEvents.back_from_pick(s):
+			return ""  # 事件里挑一件：算了，回到选项（审查四 1）
+		if not bool(now.get("skip", false)) and not now.get("options", []).is_empty():
 			return "这一步跳不过去"
-		RunFlow.end_step(s)
+		RunFlow.end_step(s)  # 候选空了的挑选页总能退出去，不卡死一局
 		return ""
 	var opts: Array = now["options"]
 	var i := int(a.get("i", -1))
@@ -174,11 +195,16 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	if str(then["do"]) == "deliver_dent":
 		var rest: Array = now.get("after", [])
 		s["now"] = {"after": rest}
-		RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]))
+		var res := RunVerbs.deliver(s, int(then["uid"]), str(then["quest"]), str(opts[i]), str(then.get("to", "")))
+		if res == "" and bool(then.get("reply", false)):
+			RunEvents.deliver_page(s, int(then["uid"]), str(then["quest"]), rest, str(then.get("to", "")))  # 挑完了才出收的人的话
+			return ""
 		RunFlow.end_step(s)
 		return ""
 	if str(then["do"]) == "bind":
 		RunEvents.after_pick(s, int(opts[i]))
+		if str(s["phase"]) == "pick":
+			return ""  # 还有一件要挑
 		if s["now"].get("reply") == null:
 			RunFlow.end_step(s)
 		return ""
@@ -186,9 +212,29 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		var err := RunVerbs.quest_in(s, int(opts[i]), int(then["quest"]))
 		if err != "":
 			return err
-		s["notes"].append("%s收进了肚里" % RunQuests.by_n(int(then["quest"])).get("name", ""))
+		_due_from_story(s, int(opts[i]), int(then["quest"]))
+		if then.get("defer") is Dictionary:
+			RunEvents.run_deferred(s, then["defer"])
+		s["notes"].append("%s放进去了" % RunQuests.by_n(int(then["quest"]), s).get("name", ""))
+		if then.get("reply") is Dictionary:
+			# 挑完了才轮到对方说话（13 第 12 条）
+			var rest: Array = now.get("after", [])
+			s["phase"] = "event"
+			s["now"] = {"kind": "reply_only", "reply": then["reply"], "chosen": true, "after": rest, "bind": then.get("bind", {})}
+			return ""
 	RunFlow.end_step(s)
 	return ""
+
+
+## 期限照嘴上说的天数（剧情那份），牌子和话用同一个数，每过一晚减一（13 第 11 条）；一天的按两天。
+static func _due_from_story(s: Dictionary, uid: int, qn: int) -> void:
+	var days := int(RunQuests.by_n(qn, s).get("days", 0))
+	if days <= 0:
+		return
+	days = maxi(2, days)
+	for r in s["quests"]:
+		if int(r["uid"]) == uid and int(r.get("n", 0)) == qn:
+			r["due"] = int(r["since"]) + days
 
 
 ## 板材三选一。正式的 84 块归功能系统；没到之前用 data/run/planks.json 的几块占位（战斗里还不生效）。
@@ -207,13 +253,35 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 		"sell":
 			return RunShelf.sell(s, int(a.get("uid", 0)))
 		"merge":
-			return RunSys.merge(s, int(a.get("a", 0)), int(a.get("b", 0)), a.get("dents", []))
+			# a 是拿起来的，b 是放上去的那件：合出来的留在玩家放下的地方（b 的位置，架上或背包），统筹 12-27
+			if not RunRules.unlocked(s, "merge"):
+				return RunRules.lock_text(s, "merge")  # 13 第 14 条；14 第三节写第几天开
+			var ma := int(a.get("a", 0))
+			var mb := int(a.get("b", 0))
+			var at: String = RunShelf.find(s, mb)["where"]
+			var cell_b := int(RunShelf.get_item(s, mb).get("cell", 0))
+			var err := RunSys.merge(s, ma, mb, a.get("dents", []))
+			if err != "":
+				return err
+			return _place_merged(s, ma, at, cell_b)
 		"nest":
 			return RunSys.nest(s, int(a.get("uid", 0)), int(a.get("into", 0)))
 		"take_out":
 			return RunSys.take_out(s, int(a.get("uid", 0)))
 		"swap_part":
 			if a.has("from") and str(s["phase"]) != "shop":
-				return "拿整件换只在倒倒的摊上办"
+				return "用整件物品换配件，只能在倒倒的商店"
 			return RunDao.swap(s, a)
 	return "现在不能这样"
+
+
+## 合出来的那件挪到 b 原来的位置：b 在架上就放回那一格（放不下就留在原处或进背包），b 在背包就进背包。
+static func _place_merged(s: Dictionary, uid: int, at: String, cell: int) -> String:
+	var h := RunShelf.get_item(s, uid)
+	if h.is_empty():
+		return ""
+	if at == "bag":
+		return RunShelf.to_bag(s, uid) if RunShelf.find(s, uid)["where"] == "shelf" else ""
+	if at == "shelf" and RunShelf.fits(s, cell, RunShelf.cells_of(h), uid):
+		RunShelf._put_on_shelf(s, uid, cell)
+	return ""

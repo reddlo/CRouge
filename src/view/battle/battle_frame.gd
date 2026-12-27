@@ -14,6 +14,9 @@ const RACK_INSET := 28.0
 const ITEM_Y := 263.0
 const ITEM_HEIGHT := 248.0
 const SEG := 214.0
+const SIGN_HEIGHT := 66.0
+const SIGN_STEP := SIGN_HEIGHT+4.0
+const SEGMENTS := ["","内侧","中间","外侧"]
 const OFF := -999.0
 
 var game: Replay
@@ -179,8 +182,10 @@ func _transform_board() -> void:
 			if not state.nails:
 				angle += sign_side(int(e.o[0])) * force * 0.00093
 		elif e.k == "崩":
-			center.y -= rebound * 14
-			angle += rebound * 0.024 if not state.nails else 0.0
+			# 最后一根崩开那一下给足分量：整块板先往上一弹再砸下去，往重的那头甩
+			var last := int(e.n) == 0
+			center.y -= rebound * (38.0 if last else 14.0)
+			angle += rebound * (0.06 if last else 0.024) if not state.nails else 0.0
 		elif e.k == "声":
 			angle += sign_side(int(e.o)) * rebound * 0.013
 
@@ -218,12 +223,15 @@ func _segment_piles(prefix: String, out: Dictionary, landing: String = "", added
 		dx += width+8*fit
 
 func lever_top(key: String) -> float:
-	return 145.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
+	return 101.0+40.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
 
+## 气泡挂在压牌下面：两块压牌、内侧一块都是小签（高 36），其余一块整牌（高 66）。
 func gas_top(key: String) -> float:
 	var seg := key.left(4)
 	var count := int(seg+"0" in state.arms) + int(seg+"1" in state.arms)
-	return 97.0 + 44.0 * count
+	if not count:
+		return 97.0
+	return 101.0 + (40.0*count if count > 1 or seg[2] == "1" else SIGN_STEP)
 
 static func gas_height(width: float) -> float:
 	return maxf(54.0, width*0.49)
@@ -249,7 +257,11 @@ func _anticipate() -> void:
 			break
 		if left > 0:
 			var e: Dictionary = score.events[i]
-			tilt[e.o] = smoothstep(0.5,0.0,left) * power * signf(angle) * 0.45
+			# 预告是下一步的线索。关动效保留固定歪角，少动效缩小摆幅。
+			var lean := smoothstep(0.5,0.0,left)*0.45
+			if power<1.0:
+				lean = 0.25 if power==0.0 else 0.17+lean*power
+			tilt[e.o] = lean*signf(angle)
 
 func _focus_action() -> void:
 	focus = ""
@@ -280,7 +292,7 @@ func _focus_action() -> void:
 
 func has_path() -> bool:
 	return not focus.is_empty() and (kind != "应" or phase>=0.38) and action.get("k","") in [
-		"落","移","减","变","钉","口","灌","溢","抽","白流"]
+		"落","移","减","变","钉","口","灌","溢","抽","\u767d\u6d41"]   # 日志里的事件键，原样
 
 func drop_path(e: Dictionary) -> PackedVector2Array:
 	var key: String = e.o
@@ -375,6 +387,20 @@ func age(key: String) -> float:
 func previous(key: String) -> Dictionary:
 	return score.events[int(state.last[key])] if state.last.has(key) else {}
 
+## 只有开口正对的格子算。两格件从靠里的格子查起，空了才查另一格。
+func opposite(ref: String) -> String:
+	if not game.cards.has(ref):
+		return ""
+	var here: Dictionary = game.cards[ref]
+	var count := int(here.cells)
+	var first := int(here.cell)+(0 if count==2 else count>>1)
+	for cell: int in range(first,first+(2 if count==2 else 1)):
+		for other: String in game.cards:
+			var there: Dictionary = game.cards[other]
+			if here.side!=there.side and cell>=int(there.cell) and cell<int(there.cell)+int(there.cells):
+				return other
+	return ""
+
 func locate(pos: Vector2) -> String:
 	for ref: String in items:
 		var item: Control = items[ref]
@@ -392,7 +418,7 @@ func locate(pos: Vector2) -> String:
 			return str(side)
 	if pos.y < 98 and (pos.x < 308 or pos.x > 1612):
 		return "压"
-	if absf(local.x) < 650 and local.y >= 0 and local.y < 189:
+	if absf(local.x) < 650 and local.y >= 0 and local.y < 105+2*SIGN_STEP:
 		var segment_id := clampi(1+floori((absf(local.x)-8)/SEG),1,3)
 		var segment_key := "%d/%d" % [0 if local.x >= 0 else 1,segment_id]
 		if local.y < maxf(114,gas_top(segment_key+"/")+4):

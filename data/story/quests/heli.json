@@ -5,12 +5,12 @@
   "from": "沾光",
   "to": "封口",
   "days": 3,
-  "dent": "添头",
+  "dent": "tiantou",
   "switch": [],
   "accept": [
     {
       "who": "沾光",
-      "text": "礼单上写一块板上的。其实隔着两块。你给封口，就说我们熟。"
+      "text": "礼单上写一块板上的。其实隔着两块板。你给封口坛，就说我们熟。"
     }
   ],
   "carry": [
@@ -20,6 +20,10 @@
     }
   ],
   "deliver": [
+    {
+      "who": null,
+      "text": "贺礼搁在封口坛家门口，到傍晚还在。天黑以后不见了，牌子上多了一行字。"
+    },
     {
       "who": "封口",
       "text": "贺礼一份，已收。落款与本户无关。"
@@ -40,5 +44,7 @@
     "wuguan"
   ],
   "clue": [],
-  "effect_from": "data/systems/quests.json 第 38 件（id heli）的 fx 和 text 作准"
+  "effect_from": "data/systems/quests.json 第 38 件（id heli）的 fx 和 text 作准",
+  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
