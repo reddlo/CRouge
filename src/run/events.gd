@@ -27,6 +27,28 @@ static func start_delivery(state: Dictionary, uid: int, qid: String = "") -> voi
 	_meet(state, [str(q.get("to", ""))])
 
 
+## 交货页记的那件换了（合成、套进去、挪进背包换了 uid）：按委托编号找现在装着它的那件，uid 和 bind.x 跟着改。
+static func rebind_delivery(state: Dictionary) -> void:
+	var now: Dictionary = state.get("now", {})
+	if str(now.get("kind", "")) != "deliver" or str(now.get("quest", "")) == "":
+		return
+	var uid := holder_of(state, str(now["quest"]))
+	if uid > 0 and uid != int(now.get("uid", 0)):
+		now["uid"] = uid
+		now.get("bind", {})["x"] = uid
+
+
+## 现在装着这份委托的那件的 uid；找不到是 0。
+static func holder_of(state: Dictionary, qid: String) -> int:
+	for r in state.get("quests", []):
+		if RunQuests.same(str(r["id"]), qid) and not RunShelf.get_item(state, int(r["uid"])).is_empty():
+			return int(r["uid"])
+	for h in state["shelf"] + state["bag"]:
+		if str(h.get("quest", "")) != "" and RunQuests.same(str(h["quest"]), qid):
+			return int(h["uid"])
+	return 0
+
+
 static func _meet(state: Dictionary, cast: Array) -> void:
 	for who in cast:
 		if state["people"].has(str(who)):
@@ -111,6 +133,8 @@ static func body(state: Dictionary) -> Dictionary:
 			if not gate_ok(state, sc, "choices", i, cs[i]):
 				continue  # 架上没有那件就不出这一项（13 第 9 条）
 			var why := RunVerbs.need_why(state, cs[i], bind)
+			if why == "":
+				why = str(pick_cands(state, sc, cs[i], bind)["why"])
 			choices.append({"i": i, "text": fill(state, str(cs[i]["text"]), bind), "marks": marks(state, cs[i], bind),
 				"ok": why == "", "why": why})
 	var reply: Variant = null
@@ -145,27 +169,80 @@ static func choose(state: Dictionary, i: int) -> String:
 	var why := RunVerbs.need_why(state, cs[i], now.get("bind", {}))
 	if why != "":
 		return why
-	var var_name := _unbound_choose(now.get("bind", {}), cs[i])
+	var pc := pick_cands(state, sc, cs[i], now.get("bind", {}))
+	if str(pc["why"]) != "":
+		return str(pc["why"])  # 候选是空的：不进挑选页（审查四 1）
+	var var_name := str(pc["var"])
 	if var_name != "":
-		var spec: Dictionary = sc["bind"][var_name]
-		var taken: Array = []
-		for k in now.get("bind", {}):
-			if not str(k).contains(".") and int(now["bind"][k]) > 0:
-				taken.append(int(now["bind"][k]))
-		var cands: Array = RunScenesData._candidates(state, spec, taken)
-		if RunVerbs.taken_refs(cs[i]).has("$" + var_name):
-			# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
-			cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
-			if cands.is_empty():
-				return "里面都装着别人的委托"
-		var opts: Array = cands.map(func(h): return int(h["uid"]))
+		var opts: Array = pc["cands"].map(func(h): return int(h["uid"]))
 		now["chosen"] = true
 		state["phase"] = "pick"
-		state["now"] = {"kind": "pick", "ask": "挑一件", "pick_kind": "item", "options": opts, "skip": false,
+		state["now"] = {"kind": "pick", "ask": "挑一件", "pick_kind": "item", "options": opts, "skip": true,
 			"then": {"do": "bind", "var": var_name, "choice": i}, "scene_now": now, "after": []}
 		return ""
 	apply_choice(state, sc, i)
 	return ""
+
+
+## 这一项要自己挑一件时，挑哪几件：{var, cands, why}。没得挑时 why 写缺什么，选项压暗、不进挑选页（审查四 1）。
+static func pick_cands(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: Dictionary) -> Dictionary:
+	var gone := gone_why(state, sc, ch, bind)
+	if gone != "":
+		return {"var": "", "cands": [], "why": gone}
+	var var_name := _unbound_choose(bind, ch)
+	if var_name == "" or not sc.get("bind", {}).has(var_name):
+		return {"var": "", "cands": [], "why": ""}
+	var spec: Dictionary = sc["bind"][var_name]
+	var taken: Array = []
+	for k in bind:
+		if not str(k).contains(".") and int(bind[k]) > 0:
+			taken.append(int(bind[k]))
+	var cands: Array = RunScenesData._candidates(state, spec, taken)
+	var why := ""
+	if cands.is_empty():
+		var f: Dictionary = spec.get("filter", {}) if spec.get("filter") is Dictionary else {}
+		var other := not taken.is_empty() and not RunScenesData._candidates(state, spec, []).is_empty()
+		why = "身上没有%s%s物品" % ["别的" if other else "", RunScenesData.want_text(f)]
+	elif RunVerbs.taken_refs(ch).has("$" + var_name):
+		# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
+		cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
+		if cands.is_empty():
+			why = "里面都装着别人的委托"
+	return {"var": var_name, "cands": cands, "why": why}
+
+
+## 这一项说到的那件（架上、背包里绑定的）已经卖掉、交掉了：压暗（审查四 9）。
+static func gone_why(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
+	var text := JSON.stringify(ch.get("now", [])) + JSON.stringify(ch.get("later", [])) + str(ch.get("text", ""))
+	var specs: Dictionary = sc.get("bind", {}) if sc.get("bind") is Dictionary else {}
+	for k in specs:
+		var key := str(k)
+		var spec: Dictionary = specs[k] if specs[k] is Dictionary else {}
+		if not ["shelf", "bag", "all"].has(str(spec.get("from", "shelf"))) or str(spec.get("pick", "")) == "away_item":
+			continue
+		if not (RegEx.create_from_string("\\$" + key + "(?![A-Za-z0-9_])").search(text) != null or text.contains("{" + key + "}")):
+			continue
+		var uid: Variant = bind.get(key, 0)
+		if not (uid is int or uid is float) or int(uid) <= 0:
+			continue
+		if RunVerbs.target(state, bind, "$" + key).is_empty():
+			return "那件已经不在了"
+	return ""
+
+
+## 挑选页点「算了」：回到这个事件的选项，接着选（审查四 1；读档落在空挑选页的局也从这里出来）。
+static func back_from_pick(state: Dictionary) -> bool:
+	var now: Dictionary = state["now"]
+	if str(now.get("then", {}).get("do", "")) != "bind" or not now.get("scene_now") is Dictionary:
+		return false
+	var sn: Dictionary = now["scene_now"]
+	sn["chosen"] = false
+	for k in sn.get("bind", {}).keys():
+		if str(k).ends_with(".choose"):
+			sn["bind"][str(k).trim_suffix(".choose")] = 0  # 挑了一半的也放回去
+	state["phase"] = "event"
+	state["now"] = sn
+	return true
 
 
 static func _unbound_choose(bind: Dictionary, ch: Dictionary) -> String:

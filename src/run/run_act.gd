@@ -181,9 +181,11 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 	var now: Dictionary = s["now"]
 	if what == "leave":
-		if not bool(now.get("skip", false)):
+		if RunEvents.back_from_pick(s):
+			return ""  # 事件里挑一件：算了，回到选项（审查四 1）
+		if not bool(now.get("skip", false)) and not now.get("options", []).is_empty():
 			return "这一步跳不过去"
-		RunFlow.end_step(s)
+		RunFlow.end_step(s)  # 候选空了的挑选页总能退出去，不卡死一局
 		return ""
 	var opts: Array = now["options"]
 	var i := int(a.get("i", -1))
