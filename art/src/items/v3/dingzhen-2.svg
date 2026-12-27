@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzhen" data-name="顶针" data-slots="1" data-tier="2" data-hook="256 38" data-mouth="256 184" data-open="256 472">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M126 214 Q252 243 386 214 L420 400 Q255 450 92 400 Z M50 372 Q256 412 462 372 V460 Q256 511 50 460 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M85 346 L143 106 C166 -22 346 -22 369 106 L427 346 Q475 355 475 388 V465 C430 513 82 513 37 465 V388 Q37 355 85 346 Z M60 381 Q256 422 452 381 V452 Q256 496 60 452 Z M113 353 Q256 390 399 353 L374 235 Q255 267 138 235 Z"/>
+    <path fill="#FFFCF3" d="M142 210 L166 115 C187 7 325 7 346 115 L370 210 Q255 236 142 210 Z"/>
+    <circle cx="221.14" cy="63" r="11"/>
+    <circle cx="256" cy="60" r="11"/>
+    <circle cx="290.86" cy="63" r="11"/>
+    <circle cx="192.92000000000002" cy="104" r="11"/>
+    <circle cx="235.25" cy="103" r="11"/>
+    <circle cx="276.75" cy="103" r="11"/>
+    <circle cx="319.08" cy="104" r="11"/>
+    <circle cx="175.49" cy="144" r="11"/>
+    <circle cx="216.16" cy="147" r="11"/>
+    <circle cx="256" cy="149" r="11"/>
+    <circle cx="295.84" cy="147" r="11"/>
+    <circle cx="336.51" cy="144" r="11"/>
+    <circle cx="163.87" cy="182" r="11"/>
+    <circle cx="200.39" cy="186" r="11"/>
+    <circle cx="237.74" cy="188" r="11"/>
+    <circle cx="274.26" cy="188" r="11"/>
+    <circle cx="311.61" cy="186" r="11"/>
+    <circle cx="348.13" cy="182" r="11"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M64 363 Q190 382 231 376 L159 382 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzihe" data-name="钉子盒" data-slots="1" data-tier="3" data-hook="225 173" data-mouth="243 195" data-open="256 463">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M66 162 L343 142 L441 165 L420 438 L337 480 L93 478 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M69 216 L355 197 L341 481 L91 480 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M49 147 L343 123 L465 156 L443 451 L344 501 L80 490 Z M77 227 L326 209 L318 474 L103 465 Z M353 206 L434 179 L418 434 L345 469 Z"/>
+    <path d="M49 147 L344 122 L465 156 L347 189 L57 208 Z"/>
+    <path transform="translate(76 103) rotate(-12)" d="M-28 0 H28 V25 H13 V70 H-13 V25 H-28 Z"/>
+    <path transform="translate(133 122) rotate(-6)" d="M-28 0 H28 V25 H13 V51 H-13 V25 H-28 Z"/>
+    <path transform="translate(239 111) rotate(6)" d="M-28 0 H28 V25 H13 V62 H-13 V25 H-28 Z"/>
+    <path transform="translate(293 101) rotate(12)" d="M-28 0 H28 V25 H13 V72 H-13 V25 H-28 Z"/>
+    <path transform="translate(327 51) rotate(6)" d="M-28 0 H28 V25 H13 V122 H-13 V25 H-28 Z"/>
+    <path transform="translate(374 103) rotate(10)" d="M-28 0 H28 V25 H13 V70 H-13 V25 H-28 Z"/>
+    <path transform="translate(419 69) rotate(13)" d="M-28 0 H28 V25 H13 V104 H-13 V25 H-28 Z"/>
+    <path d="M63 13 H129 V26 L207 19 Q280 14 301 85 L273 71 L288 96 L224 73 L211 180 H158 L168 72 H131 V87 H63 Z"/>
+    <path fill="#748249" d="M183 69 L205 68 L195 171 H174 Z"/>
+    <path fill="#748249" d="M79 196 L324 175 L324 193 L79 213 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M369 197 L431 169 L416 183 Z"/>
+    <path d="M80 25 H114 L91 33 Z M218 34 Q257 34 278 66 L250 47 Z"/>
+  </g>
+</svg>
