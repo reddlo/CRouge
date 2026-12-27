@@ -1472,6 +1472,554 @@
     ],
     "v3": true
    }
+  },
+  "wild": {
+   "chengzi": {
+    "facing": "left",
+    "anchor": [
+     672,
+     1232
+    ],
+    "bounds": [
+     61,
+     134,
+     1348,
+     1256
+    ],
+    "v3": true
+   },
+   "gezi": {
+    "facing": "left",
+    "anchor": [
+     399,
+     1280
+    ],
+    "bounds": [
+     59,
+     81,
+     1365,
+     1299
+    ],
+    "v3": true
+   },
+   "gongji": {
+    "facing": "left",
+    "anchor": [
+     630,
+     1291
+    ],
+    "bounds": [
+     48,
+     56,
+     1377,
+     1312
+    ],
+    "v3": true
+   },
+   "gouweicao": {
+    "facing": "left",
+    "anchor": [
+     1038,
+     1277
+    ],
+    "bounds": [
+     18,
+     88,
+     1376,
+     1298
+    ],
+    "v3": true
+   },
+   "haikui": {
+    "facing": "left",
+    "anchor": [
+     762,
+     1246
+    ],
+    "bounds": [
+     50,
+     76,
+     1381,
+     1299
+    ],
+    "v3": true
+   },
+   "hailuo": {
+    "facing": "left",
+    "anchor": [
+     560,
+     1201
+    ],
+    "bounds": [
+     54,
+     92,
+     1354,
+     1320
+    ],
+    "v3": true
+   },
+   "huangfeng": {
+    "facing": "left",
+    "anchor": [
+     658,
+     292
+    ],
+    "bounds": [
+     72,
+     89,
+     1366,
+     1265
+    ],
+    "v3": true
+   },
+   "jiyu": {
+    "facing": "left",
+    "anchor": [
+     723,
+     1266
+    ],
+    "bounds": [
+     64,
+     122,
+     1356,
+     1298
+    ],
+    "v3": true
+   },
+   "laogua": {
+    "facing": "left",
+    "anchor": [
+     667,
+     1266
+    ],
+    "bounds": [
+     67,
+     103,
+     1393,
+     1292
+    ],
+    "v3": true
+   },
+   "laogui": {
+    "facing": "left",
+    "anchor": [
+     914,
+     1159
+    ],
+    "bounds": [
+     44,
+     242,
+     1380,
+     1188
+    ],
+    "v3": true
+   },
+   "laolu": {
+    "facing": "left",
+    "anchor": [
+     669,
+     1297
+    ],
+    "bounds": [
+     56,
+     109,
+     1346,
+     1311
+    ],
+    "v3": true
+   },
+   "luosi": {
+    "facing": "left",
+    "anchor": [
+     259,
+     1212
+    ],
+    "bounds": [
+     71,
+     115,
+     1333,
+     1257
+    ],
+    "v3": true
+   },
+   "maque": {
+    "facing": "left",
+    "anchor": [
+     613,
+     1266
+    ],
+    "bounds": [
+     153,
+     108,
+     1379,
+     1283
+    ],
+    "v3": true
+   },
+   "mayi": {
+    "facing": "left",
+    "anchor": [
+     343,
+     1122
+    ],
+    "bounds": [
+     48,
+     207,
+     1374,
+     1142
+    ],
+    "v3": true
+   },
+   "mufa": {
+    "facing": "left",
+    "anchor": [
+     698,
+     1086
+    ],
+    "bounds": [
+     50,
+     198,
+     1399,
+     1229
+    ],
+    "v3": true
+   },
+   "nianyu": {
+    "facing": "left",
+    "anchor": [
+     579,
+     1139
+    ],
+    "bounds": [
+     64,
+     137,
+     1337,
+     1280
+    ],
+    "v3": true
+   },
+   "niumeng": {
+    "facing": "left",
+    "anchor": [
+     498,
+     1282
+    ],
+    "bounds": [
+     59,
+     51,
+     1365,
+     1303
+    ],
+    "v3": true
+   },
+   "niuwa": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1282
+    ],
+    "bounds": [
+     64,
+     68,
+     1368,
+     1303
+    ],
+    "v3": true
+   },
+   "pangxie": {
+    "facing": "left",
+    "anchor": [
+     416,
+     1148
+    ],
+    "bounds": [
+     129,
+     213,
+     1374,
+     1171
+    ],
+    "v3": true
+   },
+   "pengcao": {
+    "facing": "left",
+    "anchor": [
+     700,
+     1167
+    ],
+    "bounds": [
+     67,
+     171,
+     1353,
+     1241
+    ],
+    "v3": true
+   },
+   "piaochong": {
+    "facing": "left",
+    "anchor": [
+     652,
+     1125
+    ],
+    "bounds": [
+     132,
+     321,
+     1354,
+     1139
+    ],
+    "v3": true
+   },
+   "piaofu": {
+    "facing": "left",
+    "anchor": [
+     720,
+     768
+    ],
+    "bounds": [
+     95,
+     110,
+     1294,
+     1235
+    ],
+    "v3": true
+   },
+   "qingwa": {
+    "facing": "left",
+    "anchor": [
+     675,
+     1181
+    ],
+    "bounds": [
+     126,
+     216,
+     1320,
+     1202
+    ],
+    "v3": true
+   },
+   "shuimu": {
+    "facing": "left",
+    "anchor": [
+     692,
+     1364
+    ],
+    "bounds": [
+     77,
+     70,
+     1323,
+     1374
+    ],
+    "v3": true
+   },
+   "shuiniao": {
+    "facing": "left",
+    "anchor": [
+     475,
+     1282
+    ],
+    "bounds": [
+     104,
+     182,
+     1371,
+     1292
+    ],
+    "v3": true
+   },
+   "shuita": {
+    "facing": "left",
+    "anchor": [
+     650,
+     1119
+    ],
+    "bounds": [
+     48,
+     125,
+     1382,
+     1232
+    ],
+    "v3": true
+   },
+   "songshu": {
+    "facing": "left",
+    "anchor": [
+     669,
+     1280
+    ],
+    "bounds": [
+     120,
+     72,
+     1360,
+     1289
+    ],
+    "v3": true
+   },
+   "tihu": {
+    "facing": "left",
+    "anchor": [
+     813,
+     1243
+    ],
+    "bounds": [
+     84,
+     126,
+     1360,
+     1267
+    ],
+    "v3": true
+   },
+   "wenzi": {
+    "facing": "left",
+    "anchor": [
+     577,
+     1268
+    ],
+    "bounds": [
+     101,
+     148,
+     1293,
+     1281
+    ],
+    "v3": true
+   },
+   "woniu": {
+    "facing": "left",
+    "anchor": [
+     709,
+     1246
+    ],
+    "bounds": [
+     52,
+     187,
+     1379,
+     1253
+    ],
+    "v3": true
+   },
+   "wugui": {
+    "facing": "left",
+    "anchor": [
+     619,
+     1111
+    ],
+    "bounds": [
+     78,
+     319,
+     1357,
+     1140
+    ],
+    "v3": true
+   },
+   "xiezi": {
+    "facing": "left",
+    "anchor": [
+     557,
+     1221
+    ],
+    "bounds": [
+     53,
+     110,
+     1375,
+     1250
+    ],
+    "v3": true
+   },
+   "yeyazi": {
+    "facing": "left",
+    "anchor": [
+     709,
+     908
+    ],
+    "bounds": [
+     74,
+     117,
+     1347,
+     1309
+    ],
+    "v3": true
+   },
+   "yuanyang": {
+    "facing": "left",
+    "anchor": [
+     897,
+     1238
+    ],
+    "bounds": [
+     78,
+     186,
+     1333,
+     1275
+    ],
+    "v3": true
+   },
+   "zhizhu": {
+    "facing": "left",
+    "anchor": [
+     278,
+     1240
+    ],
+    "bounds": [
+     47,
+     148,
+     1388,
+     1295
+    ],
+    "v3": true
+   },
+   "cangerzi": {
+    "facing": "left",
+    "anchor": [
+     728,
+     1299
+    ],
+    "bounds": [
+     47,
+     51,
+     1373,
+     1322
+    ],
+    "v3": true
+   },
+   "dashe": {
+    "facing": "left",
+    "anchor": [
+     619,
+     1229
+    ],
+    "bounds": [
+     51,
+     69,
+     1343,
+     1271
+    ],
+    "v3": true
+   },
+   "hema": {
+    "facing": "left",
+    "anchor": [
+     695,
+     1207
+    ],
+    "bounds": [
+     33,
+     328,
+     1405,
+     1258
+    ],
+    "v3": true
+   },
+   "tubolu": {
+    "facing": "left",
+    "anchor": [
+     456,
+     1249
+    ],
+    "bounds": [
+     45,
+     106,
+     1392,
+     1300
+    ],
+    "v3": true
+   }
   }
  }
 }
