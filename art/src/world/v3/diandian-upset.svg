@@ -3,7 +3,7 @@
     <path stroke-linecap="round" stroke-linejoin="round" fill="#748249" stroke="#181926" stroke-width="26" d="M67.68 34.01 L339.41 153.9 L329.65 175.82 L58.73 54.11 Z"/>
     <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M83.62 40.01 L105.54 49.77 L95.78 71.7 L73.85 61.94 Z M312 141.7 L333.93 151.46 L324.17 173.38 L302.24 163.62 Z M234.76 106.21 L265.82 120.04 L255.24 143.79 L224.18 129.96 Z"/>
     <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M129.7 59.43 L124.41 71.31 M148.88 67.98 L144.82 77.11 M168.07 76.52 L164 85.65 M187.25 85.06 L181.97 96.94"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="16" d="M217 -12 L217 14 L226.21 87.37 L238.21 103.37 L265.62 115.57 L277.62 99.57 L273 14 L273 -12 L259 -12 L256 61 L234 61 L231 -12 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="16" fill-rule="evenodd" d="M216 88 L206 44 C199 -2 283 -2 286 39 L288 97 L265 116 L238 104 Z M231 47 C228 21 260 20 261 43 L262 78 L237 68 Z"/>
     <path fill="#594469" d="M84.61 67.26 L96.61 67.26 L96.61 153.26 L84.61 153.26 Z"/>
     <path fill="#FFFCF3" d="M71.61 151.26 L109.61 151.26 L108.61 173.26 L121.61 181.26 L139.61 240.26 L41.61 240.26 L59.61 181.26 L72.61 173.26 Z"/>
     <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="8" d="M313.08 170.54 L194.21 261.09 L202.21 261.09 L323.08 170.54 Z"/>

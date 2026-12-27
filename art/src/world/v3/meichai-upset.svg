@@ -15,7 +15,7 @@
     <path d="M-16 -9 L18 -9 L38 15 L38 104 L-39 104 L-39 14 Z" fill="#FFFCF3" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="26" transform="translate(119 376) rotate(78)"/>
     <path d="M-9 16 L7 16" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16" transform="translate(119 376) rotate(78)"/>
     <path stroke-linecap="round" stroke-linejoin="round" d="M-22 45 L21 45" fill="none" stroke="#181926" stroke-width="8" transform="translate(119 376) rotate(78)"/>
-    <path stroke-linecap="round" stroke-linejoin="round" d="M-18 73 Q-14 66 -5 68 Q-1 56 10 62 L13 70 Q27 72 19 80 Q13 85 -4 81 Q-23 84 -18 73 Z" fill="#181926" stroke="#181926" stroke-width="8" transform="translate(119 376) rotate(78)"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M-15 73 h1 M13 73 h1" fill="none" stroke="#181926" stroke-width="16" transform="translate(119 376) rotate(78)"/>
     <path stroke-linecap="round" stroke-linejoin="round" d="M319 169 L349 173 C289 242 225 215 219 289 C214 376 151 456 285 433 Q364 410 439 427 L413 443 L433 461 Q365 447 296 463 C108 502 192 367 187 289 C181 212 277 214 319 169 Z" fill="#594469" stroke="#181926" stroke-width="16"/>
   </g>
   <g id="cuts">

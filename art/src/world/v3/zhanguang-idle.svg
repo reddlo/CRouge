@@ -1,26 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="150 451" data-facing="left" stroke-linejoin="round" stroke-linecap="round">
   <g id="pad">
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#748249" stroke="#181926" stroke-width="26" d="M125.1 307.24 C126.14 346.24 168.66 336 163.98 380.31 L159.65 431.6 Q156.18 460.82 184.19 460.36 L238.12 457.53 Q264.08 456.17 256.47 425.53 L246.76 373.96 C239.67 334.28 280.88 337.13 277.89 299.23 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="26" d="M122.69 261.3 Q110.98 209.84 44.62 109.18 L85.62 89.01 L116.41 122.44 L97.77 72.35 L156.01 56.28 L171.98 93.49 L171.67 49.45 Q206.2 39.63 245.57 45.58 L252.34 98.29 L271.37 60.25 L321.09 72.66 L307.25 133.47 L330.96 108.19 L350.98 127.17 L277.48 253.19 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="16" d="M44.62 109.18 L85.62 89.01 L116.41 122.44 L97.77 72.35 L156.01 56.28 L171.98 93.49 L171.67 49.45 Q206.2 39.63 245.57 45.58 L252.34 98.29 L271.37 60.25 L321.09 72.66 L307.25 133.47 L330.96 108.19 L350.98 127.17 L328.01 166.43 C307.36 135.47 261.84 164.89 242.92 128.83 Q234.15 114.27 216.38 119.2 Q198.72 126.14 198.19 154.2 C197.92 187.26 171.69 183.63 169.23 155.72 Q167.71 126.76 146.53 142.89 Q132.12 154.66 114.78 148.56 Q98.49 143.41 84.08 174.2 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M122.69 261.3 Q110.98 209.84 44.62 109.18 L85.62 89.01 L116.41 122.44 L97.77 72.35 L156.01 56.28 L171.98 93.49 L171.67 49.45 Q206.2 39.63 245.57 45.58 L252.34 98.29 L271.37 60.25 L321.09 72.66 L307.25 133.47 L330.96 108.19 L350.98 127.17 L277.48 253.19 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M114.78 148.56 Q139.74 185.31 147.61 220.94 M146.53 142.89 L162.02 190.15 "/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="26" d="M116.12 250.63 Q102.67 261.35 114.33 273.76 Q105.08 288.26 117.48 295.62 Q111.22 309.97 125.62 317.23 Q191.42 330.8 280.41 309.11 Q295.18 304.33 286.35 288.77 Q296.81 278.21 286.1 264.76 Q298.4 251.09 281.9 241.94 Q201.69 259.17 116.12 250.63 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M114.33 273.76 Q182.97 284.18 286.1 264.76 M117.48 295.62 Q183.18 307.2 286.35 288.77"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="26" d="M185.27 117.83 L174.98 74.31 L231.38 42.31 L252.97 91.25 L232.83 127.35 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M190.09 190.68 L157.02 209.43 L177.09 248.44 L231.39 233.58 L218.78 203.19 Z"/>
-    <path fill="#748249" d="M224.17 94.52 L263.97 95.5 L447.15 137.79 L404.63 321.95 L264.32 289.56 L245.44 278.01 L206.39 278.23 L222.51 217.3 L201.3 198.03 L223.26 165.13 L215.62 144.89 Z"/>
+    <path d="M183 277 Q181 323 216 341 C239 362 202 428 221 457 Q253 477 284 456 C300 428 269 362 290 342 Q326 317 324 277 Z" fill="#748249" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="26" transform="rotate(-5 250 452)"/>
+    <path d="M239 433 L243 404 M250 445 L259 445" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFCF3" stroke-width="8" transform="rotate(-5 250 452)"/>
   </g>
   <g id="belly">
-    <path fill="#FFFCF3" d="M224.17 94.52 L263.97 95.5 L428.64 133.52 L390.39 299.16 L279.32 273.52 L259.98 263.92 L211.63 259.94 L222.51 217.3 L201.3 198.03 L223.26 165.13 L215.62 144.89 Z"/>
+    <path d="M176 261 Q158 196 98 146 Q126 137 153 143 Q119 100 76 94 Q133 43 219 67 L222 91 L242 59 Q282 52 323 60 L320 97 L341 60 Q383 67 406 91 Q334 169 329 260 Z" fill="#FFFCF3" transform="rotate(-5 250 452)"/>
   </g>
   <g id="ink">
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M428.64 133.52 L390.39 299.16 L279.32 273.52 L259.98 263.92 L211.63 259.94 M390.39 299.16 L404.63 321.95"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M224.17 94.52 L263.97 95.5 L447.15 137.79 L404.63 321.95 L264.32 289.56 L245.44 278.01 L206.39 278.23 L222.51 217.3 L201.3 198.03 L223.26 165.13 L215.62 144.89 Z"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M420.38 253.74 L383.28 241.07 L370.76 246.39 M267.49 102.47 L270.86 127.88 L281.65 134.48"/>
+    <path d="M176 261 Q158 196 98 146 Q126 137 153 143 Q119 100 76 94 Q133 43 219 67 L222 91 L242 59 Q282 52 323 60 L320 97 L341 60 Q383 67 406 91 Q334 169 329 260 Z" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="26" transform="rotate(-5 250 452)"/>
+    <path d="M153 143 Q191 180 203 231 M222 91 Q249 150 245 202 M320 97 Q298 143 295 174 M346 114 Q326 154 318 215 M170 105 Q191 129 199 160" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="8" transform="rotate(-5 250 452)"/>
+    <path d="M0 0 H55 V42 L35 36 L19 44 L10 33 L0 36 Z" fill="#FFFCF3" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="8" transform="rotate(-5 250 452) translate(114 55) rotate(-15)"/>
+    <path d="M0 0 L12 -10 H64 L55 0 L55 42 L64 31 V-10" fill="#748249" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="8" transform="rotate(-5 250 452) translate(114 55) rotate(-15)"/>
+    <path d="M167 252 Q243 272 337 248 L330 306 Q263 336 175 310 Z" fill="#594469" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="26" transform="rotate(-5 250 452)"/>
+    <path d="M172 281 Q251 303 332 276 M200 262 L215 315" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#181926" stroke-width="16" transform="rotate(-5 250 452)"/>
+    <path d="M245 275 L284 273" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFCF3" stroke-width="8" transform="rotate(-5 250 452)"/>
   </g>
   <g id="cuts">
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#FFFCF3" stroke-width="8" d="M178.43 388.56 L176.26 423.72 M176.79 433.71 L176.89 435.7"/>
-    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#FFFCF3" stroke-width="8" d="M132.93 284.8 L161.05 286.33"/>
   </g>
 </svg>
