@@ -7,11 +7,9 @@ INK, PAPER, PAD_A, PAD_B, WATER = "#181926", "#FFFCF3", "#594469", "#748249", "#
 # ---------- 底：画在 0..100 的画布上 ----------
 
 BASES = {
-    # 横板：一条木板，高约图高两成、靠底，两道刻缝分三段；seg 指定只能铺的段（一段或两段，垫绿）
+    # 横板：一条木板，高约图高两成、靠底，两道刻缝分三段；「只能铺某段」的垫绿由 compose.py 画（SEG_RECTS），底稿里不画
     "plank": lambda seg=None: (
-        "".join(f'<rect x="{[10, 37, 64][i]}" y="80" width="26" height="12" fill="{PAD_B}"/>'
-                for i in ([] if seg is None else [seg] if isinstance(seg, int) else seg))
-        + f'<path d="M8 78 H92 V94 H8 Z" fill="none" stroke="{INK}" stroke-width="5"/>'
+        f'<path d="M8 78 H92 V94 H8 Z" fill="none" stroke="{INK}" stroke-width="5"/>'
         + f'<path d="M36 78 V94 M64 78 V94" stroke="{INK}" stroke-width="4"/>'),
     # 配件·口：倒 U 罐口沿，断口（锯齿）朝下
     "mouth": lambda seg=None: (
@@ -32,6 +30,9 @@ BASES = {
         + f'<path d="M14 18 Q14 12 20 12 H62 L86 36 V80 Q86 86 80 86 H20 Q14 86 14 80 Z" fill="{PAPER}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
         + f'<path d="M74 24 L68 36 L76 42 L86 50" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'),
 }
+
+# 横板「只能铺某段」垫绿的三段（x, y, 宽, 高），正式底也照这个位置画刻缝
+SEG_RECTS = [(10, 80, 26, 12), (37, 80, 26, 12), (64, 80, 26, 12)]
 
 # 每种底上部件的槽位：名字 → (中心 x, 中心 y, 大小)；auxl 是 aux 的左右镜像，朝左的箭头放这里
 SLOTS = {
