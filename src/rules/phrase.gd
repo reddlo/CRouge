@@ -19,6 +19,8 @@ const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
 const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+## 带金币那截的动作后面接别的事时，用「；」隔开（拼句时换掉）
+const SEMI := "\u0001"
 ## 金币那一截的开头：拆成下一句时不加「同时」
 const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "每打过 1 晚", "每完成 1 次委托", "架上每空", "我方每有 1 件物品", "自己每触发", "跷跷板每换"]
 ## 「那一堆」按触发说清是哪一堆
@@ -206,7 +208,6 @@ static func _merge_sub(rows: Array) -> void:
 
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
-	var money_parts := PackedStringArray()
 	var prev := ""
 	A.cx["ev"] = EVENT_NOUN.get(ab.on, "那一下")
 	A.cx["on"] = ab.on
@@ -218,14 +219,19 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
 			t = t.replace(prev, "它们" if many else "它")
 		prev = A.target(ab.acts[k])
-		if said.has("money"):                           # 「每有 1 金币，方块再重 0.7」另算一段，放在这一口最后（第三轮审查 18）
-			acts.append(t + ("（%s）" % said["limit"] if said["limit"] != "" else ""))
-			money_parts.append(str(said["money"]) + ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else ""))
+		if said.has("money"):                           # 金币那截接在它管的那个动作后面，和后面的事用「；」隔开（第四轮试玩）
+			var m := str(said["money"])
+			for sh in ["方块", "圆球", "泥巴"]:
+				m = m.replace("，%s再重" % sh, "再重").replace("，这个%s再重" % sh, "再重")
+			m = m.replace("，气泡再减", "再减")
+			acts.append(t + ("（%s）" % said["limit"] if said["limit"] != "" else "") + "，" + m
+				+ ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else "") + SEMI)
 			continue
 		elif said["limit"] != "":
 			t += "（%s）" % said["limit"]
 		acts.append(t)
-	acts.append_array(money_parts)
+	if not acts.is_empty():
+		acts[-1] = acts[-1].trim_suffix(SEMI)
 	var conds := PackedStringArray()
 	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
@@ -243,8 +249,30 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		when = lead.trim_suffix("，")
 		for k in acts.size():
 			acts[k] = acts[k].substr(lead.length())
+	when = _fold_block_conds(ab, when, conds)
 	return {"on": ab.on, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
 		"mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
+
+
+## 「我方的块掉水时，那个块是圆球时」→「我方的圆球掉水时」；「有块掉水时，是我方的块时」→「我方的块掉水时」。
+## 时机里说到「块」、条件又只是说那个块是什么的，并进时机，条件不再单写（第四轮试玩）。
+static func _fold_block_conds(ab: T.Ability, when: String, conds: PackedStringArray) -> String:
+	for code in ab.cond:
+		var name: String = T.CONDITIONS[code]
+		var cd: Dictionary = A.parts()["conditions"].get(name, {})
+		var said := str(cd.get("short", cd.get("cn", "")))
+		var w := when
+		match name:
+			"ev_round":
+				w = when.replace("的块", "的圆球") if when.contains("的块") else when.replace("有块", "有圆球")
+			"ev_own":
+				w = when.replace("有块", "我方的块")
+			"ev_opp":
+				w = when.replace("有块", "对方的块")
+		if w != when and conds.has(said):
+			when = w
+			conds.remove_at(conds.find(said))
+	return when
 
 
 static func trigger_text(ab: T.Ability) -> String:
@@ -262,7 +290,7 @@ static func trigger_text(ab: T.Ability) -> String:
 ## 一行拼成一句：「什么时候，条件：做什么，做什么（限制），每场一次。」开场就整场有效的不写什么时候。
 ## 统筹 12-27：条件放前面不放括号；两件事用逗号连着写；「不超过 38 重量」写成句尾「，最高 38 重」，「每场一次」也放句尾。
 static func sentence(r: Dictionary) -> String:
-	var body := "，".join(r["acts"])
+	var body := "，".join(r["acts"]).replace(SEMI + "，", "；").replace(SEMI, "")
 	var conds: PackedStringArray = r["conds"]
 	var cond_text := ""
 	if not conds.is_empty():
@@ -419,6 +447,8 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 static func core_len(t: String) -> int:
 	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true)
 	bare = RegEx.create_from_string("，(最高(多算|少算)? [0-9.]+%?( 重| 秒| 桶)?|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
+	var heads := "|".join(MONEY_HEADS.map(func(h): return str(h).replace(" ", " ?")))
+	bare = RegEx.create_from_string("，(%s)[^。；]*" % heads).sub(bare, "", true)   # 金币那截跟括号一样算附带的，不算进主句字数
 	bare = bare.replace(" ", "")
 	var most := 0
 	for part in bare.split("。", false):

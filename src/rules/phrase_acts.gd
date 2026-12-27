@@ -303,7 +303,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var tp: int = int(pcts[clampi(int(cx.get("tier", 0)), 0, pcts.size() - 1)])
 		var w := T.fdiv(rule("goo_w_per_sec") * mini(n, rule("goo_cap")) * tp, 100 * 10)
 		if w > 0:
-			text += "，减速结束时在我方放一团 %d 重的泥巴" % w
+			text += "。减速结束时：放一团 %d 重的泥巴" % w   # 另起一句（第四轮试玩：并在一句里被算成复杂）
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	for i in limits.size():
