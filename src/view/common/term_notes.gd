@@ -15,6 +15,15 @@ static func lines(card: Dictionary) -> Array[String]:
 		out.append(str(row.show)+"　"+str(row.text))
 	return out
 
+## 一个词的整句解释「挡板　圆球滚到这里会停下」，没有这个词给空串（卡头小标签悬停用）。
+static func text_of(key: String) -> String:
+	if _terms.is_empty():
+		_load()
+	if not _terms.has(key):
+		return ""
+	var row: Dictionary = _terms[key]
+	return str(row.show)+"　"+str(row.text)
+
 ## 这一局碰到过的词（词表默认只列这些，14 第 8 条），和词脚注同一份计数。
 static func met() -> Array[String]:
 	var out: Array[String] = []
