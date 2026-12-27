@@ -270,8 +270,8 @@ func _foreground() -> void:
 		FX.draw(_overlay,frame)
 		Board.draw_levers(_overlay,frame)
 		Board.focus_pair(_overlay,frame)
-		Board.plank_tip(_overlay,frame,playing)
 		Blocks.weights(_overlay,frame,taken())
+		Board.plank_tip(_overlay,frame,playing)   # 木板详情盖在所有签和块的上面
 		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
 		if outcome_shown():
 			HUD.draw_outcome(_overlay,frame,outcome)
