@@ -4,7 +4,7 @@ class_name RunMarks
 ## 什么都不动的写（没有奖励），只改剧情的写（会影响之后的剧情）；不写「有变化」这类空话。用词照 docs/design/15-plain-text.md。
 
 ## 得失类：钱和东西进出。排在前面。
-const GAIN_LOSS := ["peek", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
+const GAIN_LOSS := ["peek", "money", "gain_item", "lose_item", "pawn", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
 	"gain_plank", "debt", "repay", "recall", "away"]
 const MAX_MARKS := 2
 const NONE := "没有得失"
@@ -88,7 +88,7 @@ static func is_loss(k: String, x: Variant) -> bool:
 	match k:
 		"money":
 			return int(x) < 0
-		"lose_item", "debt", "away", "quest_give":
+		"lose_item", "pawn", "debt", "away", "quest_give":
 			return true
 		"switch":
 			if not x is Dictionary:
@@ -238,6 +238,10 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return "得到一件%s物品" % (" %d 格的" % int(size) if size != null else "")
 		"lose_item":
 			return _with(_n(state, bind, x), "交出%s")
+		"pawn":
+			if not x is Dictionary:
+				return ""
+			return _with(_n(state, bind, x.get("item", "")), "%s押给" + RunWords.who_show(str(x.get("to", ""))) + "（以后能花钱赎回）")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x, state)
 			var into := "你的一件大物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])

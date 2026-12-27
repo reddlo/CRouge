@@ -501,8 +501,36 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 	return t
 
 
+## 空着肚子来的那位（「<who>.空着肚子」，托付没送到就立）：架子上少最小、级最低的那一件（统筹 12-27 写作线第 5 条；
+## 06「收件人空着肚子来找你」）。只少一件，只少不是你押给它的那件。
+const HUNGRY := ["撑着"]
+
+
+static func hungry(state: Dictionary, t: Dictionary) -> Dictionary:
+	var name := str(t.get("name", ""))
+	if bool(t.get("hungry", false)) or not HUNGRY.has(name) or str(t.get("kind", "")) != "住户" or not state["flags"].has("%s.空着肚子" % name):
+		return t
+	var items: Array = t.get("items", [])
+	if items.size() <= 1:
+		return t
+	var at := 0
+	for i in items.size():
+		var a: Dictionary = items[i]
+		var b: Dictionary = items[at]
+		var ka := [int(RunData.item(str(a["id"])).get("cells", 1)), int(a.get("tier", 0))]
+		var kb := [int(RunData.item(str(b["id"])).get("cells", 1)), int(b.get("tier", 0))]
+		if ka[0] < kb[0] or (ka[0] == kb[0] and ka[1] < kb[1]):
+			at = i
+	var out := t.duplicate(true)
+	out["items"].remove_at(at)
+	out["hungry"] = true
+	return out
+
+
 ## 扣着你东西的那位（state.kept_by）来当对手时，把那件挂到它自己架子最外头来压你；格子不够就撤掉外头的。
+## 空着肚子的先少一件，再挂扣着的那件。
 static func hang_kept(state: Dictionary, t: Dictionary) -> Dictionary:
+	t = hungry(state, t)
 	var name := str(t.get("name", ""))
 	var mine: Array = state.get("kept_by", []).filter(func(k): return str(k.get("to", "")) == name)
 	if mine.is_empty() or str(t.get("kind", "")) != "住户":
