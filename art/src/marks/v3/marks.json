@@ -1,0 +1,4469 @@
+[
+ {
+  "id": "kanban",
+  "group": "planks",
+  "name": "内重板",
+  "text": "三段的倍数反过来：内侧 ×3，外侧 ×1。只能铺在内侧。",
+  "base": "plank",
+  "seg": 0,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 16,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "dingjiaoban",
+  "group": "planks",
+  "name": "防滚板",
+  "text": "我方圆球滚动时：固定这一段 23 重量的圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "pingban",
+  "group": "planks",
+  "name": "居中板",
+  "text": "三段都按中间（×2）计算。只能铺在中间。",
+  "base": "plank",
+  "seg": 1,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qiyanban",
+  "group": "planks",
+  "name": "气泡板",
+  "text": "对方气泡破了时：给对方这一段再贴一个减重 33 的气泡，让对方变轻。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bubble",
+    "slot": "under",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "burst",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jinban",
+  "group": "planks",
+  "name": "浪推板",
+  "text": "水位上涨时：把这一段 17 重量的块推向外侧。只能铺在内侧或中间。",
+  "base": "plank",
+  "seg": [
+   0,
+   1
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "poban",
+  "group": "planks",
+  "name": "回推板",
+  "text": "对方更重时，每 2 秒：把对方这一段 22 重量的块推向内侧。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "fanban",
+  "group": "planks",
+  "name": "磨圆板",
+  "text": "两边差不多重时：把这一段 41 重量的方块变成圆球，再往外推一段。只能铺在内侧或中间。",
+  "base": "plank",
+  "seg": [
+   0,
+   1
+  ],
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "baofupi",
+  "group": "planks",
+  "name": "空心板",
+  "text": "这一段里面没装东西的物品，放的块重量 +20%。只能从包裹那里买到。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhenban",
+  "group": "planks",
+  "name": "削重板",
+  "text": "对方每装满 1 桶水：削掉对方这一段 15 重量。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jianban",
+  "group": "planks",
+  "name": "扑通板",
+  "text": "我方的块掉水时：触发最少的物品快进 3.8 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "shuanban",
+  "group": "planks",
+  "name": "挡球板",
+  "text": "这一段有挡板。挡住圆球时：固定那一堆的 37 重量。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "wall",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "caoban",
+  "group": "planks",
+  "name": "定型板",
+  "text": "我方圆球滚动时：把这一段 17 重量的圆球变成方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xianban",
+  "group": "planks",
+  "name": "削球板",
+  "text": "对方圆球滚动时：削掉对方这一段 13 重量的圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tanban",
+  "group": "planks",
+  "name": "弹球板",
+  "text": "有块从对方那边过来时：把内侧 51 重量的圆球推到中间。只能铺在内侧。",
+  "base": "plank",
+  "seg": 0,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "buban",
+  "group": "planks",
+  "name": "补偿板",
+  "text": "我方的块到了对方那边时：在这一段放一个重 23 的方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "shiban",
+  "group": "planks",
+  "name": "加固板",
+  "text": "我方的块掉水时：固定这一段 37 重量的块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "langban",
+  "group": "planks",
+  "name": "回浪板",
+  "text": "对方的块掉水时：把对方这一段 33 重量的块推向内侧。只能铺在中间或外侧。",
+  "base": "plank",
+  "seg": [
+   1,
+   2
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhuangban",
+  "group": "planks",
+  "name": "开裂板",
+  "text": "对方动了我方的块时：把对方这一段 8 重量的块拆成两半，分到两边。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "split",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "clamp",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "niuban",
+  "group": "planks",
+  "name": "变重板",
+  "text": "我方的块变了形状时：触发最少的物品下一个块重量 +12。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "morph",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qingban",
+  "group": "planks",
+  "name": "延长板",
+  "text": "我方变得更重时：这一段倍数 +1，持续 4 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": -16,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "taiban",
+  "group": "planks",
+  "name": "外推板",
+  "text": "对方变得更重时：把这一段 67 重量的块推向外侧。只能铺在内侧或中间。",
+  "base": "plank",
+  "seg": [
+   0,
+   1
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tiaoban",
+  "group": "planks",
+  "name": "气垫板",
+  "text": "两边差不多重时：给对方这一段贴一个减重 8 的气泡，让对方变轻。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bubble",
+    "slot": "under",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xiangban",
+  "group": "planks",
+  "name": "加急板",
+  "text": "我方每装满 1 桶水：触发最少的物品快进 3.8 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "chuiban",
+  "group": "planks",
+  "name": "锤击板",
+  "text": "对方装满第 2 桶时：把对方这一段 47 重量的块拆成两半，分到两边，每场一次。只能铺在内侧或外侧。",
+  "base": "plank",
+  "seg": [
+   0,
+   2
+  ],
+  "parts": [
+   {
+    "p": "split",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "poqiban",
+  "group": "planks",
+  "name": "填坑板",
+  "text": "我方气泡破了时：在这一段放一个重 30 的方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "burst",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "chaoban",
+  "group": "planks",
+  "name": "锚定板",
+  "text": "水位上涨时：固定这一段 20 重量的块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "yaban",
+  "group": "planks",
+  "name": "揉泥板",
+  "text": "每 2 秒：把对方内侧 10 重量的方块变成泥巴。只能铺在内侧。",
+  "base": "plank",
+  "seg": 0,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "kaimenban",
+  "group": "planks",
+  "name": "先手板",
+  "text": "战斗开始时：给对方这一段贴一个减重 53 的气泡，让对方变轻。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bubble",
+    "slot": "under",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jieshuiban",
+  "group": "planks",
+  "name": "接水板",
+  "text": "快进白白浪费时：触发最少的物品快进 2.9 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "spill",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "yicaoban",
+  "group": "planks",
+  "name": "溢水板",
+  "text": "我方物品快进过头时：触发最少的物品加速 约 1.8 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "spill",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "dingban",
+  "group": "planks",
+  "name": "定桩板",
+  "text": "有块放到这一段时：固定这一段我方最重的一堆（最多 18 重量）。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "hupiban",
+  "group": "planks",
+  "name": "和泥板",
+  "text": "有块放到这一段时：把这一段 13 重量的方块变成泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "chengban",
+  "group": "planks",
+  "name": "换位板",
+  "text": "对方更重时，有块放到这一段：和对方这一段交换 12 重量。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "swap",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xiepoban",
+  "group": "planks",
+  "name": "滑梯板",
+  "text": "我方更重时，有块放到这一段：把这一段最重的一堆往外推（最多 28 重量）。只能铺在内侧或中间。",
+  "base": "plank",
+  "seg": [
+   0,
+   1
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "shouban",
+  "group": "planks",
+  "name": "聚拢板",
+  "text": "对方更重时，有块放到这一段：从别处同一种块里，合并 28 重量到最重的一堆。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "clamp",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "luoban",
+  "group": "planks",
+  "name": "水磨板",
+  "text": "有块掉水时：把这一段 20 重量的方块变成圆球。只能铺在内侧或中间。",
+  "base": "plank",
+  "seg": [
+   0,
+   1
+  ],
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "dangban",
+  "group": "planks",
+  "name": "推球板",
+  "text": "对方更重时，对方圆球滚动：把对方外侧 28 重量的圆球推向外侧。只能铺在外侧。",
+  "base": "plank",
+  "seg": 2,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhuaban",
+  "group": "planks",
+  "name": "接球板",
+  "text": "有块从对方那边过来时：在这一段再放一个重 30 的圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "songban",
+  "group": "planks",
+  "name": "震裂板",
+  "text": "我方更重时，我方圆球滚动：把对方这一段 28 重量的块拆成两半，分到两边。只能铺在内侧或外侧。",
+  "base": "plank",
+  "seg": [
+   0,
+   2
+  ],
+  "parts": [
+   {
+    "p": "split",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "liuban",
+  "group": "planks",
+  "name": "拦网板",
+  "text": "我方更重时，每 2 秒：把这一段 22 重量的圆球推向内侧，免得滚进水里。只能铺在中间或外侧。",
+  "base": "plank",
+  "seg": [
+   1,
+   2
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": -14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "guaban",
+  "group": "planks",
+  "name": "刮泥板",
+  "text": "每 2 秒：削掉对方这一段 5 重量的泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "dunban",
+  "group": "planks",
+  "name": "夯土板",
+  "text": "两边差不多重时，每 2 秒：把这一段 21 重量的泥巴变成方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "youban",
+  "group": "planks",
+  "name": "抹油板",
+  "text": "我方更重时，每 2 秒：把对方这一段 18 重量的方块变成圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": -14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "ganban",
+  "group": "planks",
+  "name": "放气板",
+  "text": "水位过半后，每 2 秒：戳破我方的气泡，让我方重一点。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "spike",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bubble",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "gauge",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "chenban",
+  "group": "planks",
+  "name": "吞食板",
+  "text": "水位前两次上涨时：吃掉对方这一段 7 重量的块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "huichaoban",
+  "group": "planks",
+  "name": "泡软板",
+  "text": "水位上涨时：把这一段 14 重量的圆球变成泥巴，不会再滚走。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "fengban",
+  "group": "planks",
+  "name": "缩短板",
+  "text": "对方每装满 1 桶水：对方这一段倍数 -1，持续 4 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 16,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhenyuban",
+  "group": "planks",
+  "name": "追击板",
+  "text": "水位过半后，我方每装满 1 桶水：削掉对方这一段 24 重量。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "gauge",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "diaoban",
+  "group": "planks",
+  "name": "堵水板",
+  "text": "对方装满第 1 桶时：水位推迟 1.5 秒上涨，每场一次。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tuoban",
+  "group": "planks",
+  "name": "开闸板",
+  "text": "我方装满第 1 桶时：水位提前 1.5 秒上涨，每场一次。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "tide",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": -90,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "kongban",
+  "group": "planks",
+  "name": "爆浆板",
+  "text": "对方气泡破了时：在这一段放一团重 33 的泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "burst",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qiaoban",
+  "group": "planks",
+  "name": "掸子板",
+  "text": "任何一方有物品被减速时：削掉对方这一段 19 重量的泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "mud",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xiehuban",
+  "group": "planks",
+  "name": "解封板",
+  "text": "我方有物品解除封住时：触发最少的物品加速 约 4.7 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lid_open",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jiban",
+  "group": "planks",
+  "name": "抱团板",
+  "text": "我方更重时，对方动了我方的块：从别处同一种块里，合并 57 重量到最重的一堆。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "clamp",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "clamp",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "lunban",
+  "group": "planks",
+  "name": "连滚板",
+  "text": "我方更重时，我方圆球滚动：对方的圆球也跟着滚一段，每场三次。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "roll",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   },
+   {
+    "p": "three",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "weiban",
+  "group": "planks",
+  "name": "补牢板",
+  "text": "我方更重时，我方的块掉水：把这一段 57 重量的块推向内侧。只能铺在中间或外侧。",
+  "base": "plank",
+  "seg": [
+   1,
+   2
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "fanpuban",
+  "group": "planks",
+  "name": "臭蛋板",
+  "text": "我方的块到了对方那边时：把对方内侧 41 重量的圆球变成泥巴。只能铺在内侧。",
+  "base": "plank",
+  "seg": 0,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jiaodiban",
+  "group": "planks",
+  "name": "楔子板",
+  "text": "我方变得更重时：固定这一段 76 重量的圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "chouban",
+  "group": "planks",
+  "name": "抽水板",
+  "text": "对方变得更重时：对方马上要触发的物品倒退 3.1 秒，我方触发最少的物品快进 2.4 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   },
+   {
+    "p": "pour",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "mianban",
+  "group": "planks",
+  "name": "拖慢板",
+  "text": "两边差不多重时：对方触发最勤的物品减速 约 2.5 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "mud",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "gaiban",
+  "group": "planks",
+  "name": "扣盖板",
+  "text": "对方装满第 1 桶时：封住对方最靠外侧的物品 约 14.7 秒，每场一次。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lid",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qiaoqiban",
+  "group": "planks",
+  "name": "热身板",
+  "text": "战斗开始时：触发最少的物品加速 约 17.2 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "gangban",
+  "group": "planks",
+  "name": "杠杆板",
+  "text": "水位过半后，有块放到这一段：这一段倍数 +1，持续 3 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": -16,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "gauge",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "sheban",
+  "group": "planks",
+  "name": "储物板",
+  "text": "水位上涨以前，有块放到这一段：再攒 7 重量。水位第一次上涨时：把攒的全部放下来，变成方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhanban",
+  "group": "planks",
+  "name": "粘球板",
+  "text": "两边差不多重时，有块放到这一段：把这一段 27 重量的圆球变成泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zaban",
+  "group": "planks",
+  "name": "反击板",
+  "text": "对方更重时，有块放到这一段：削掉对方这一段 9 重量。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "liegeban",
+  "group": "planks",
+  "name": "碎球板",
+  "text": "我方更重时，对方圆球滚动：把对方这一段 40 重量的圆球拆成两半，分到两边。只能铺在内侧或外侧。",
+  "base": "plank",
+  "seg": [
+   0,
+   2
+  ],
+  "parts": [
+   {
+    "p": "split",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qiangban",
+  "group": "planks",
+  "name": "撞墙板",
+  "text": "有块从对方那边过来时：把内侧 41 重量的圆球变成方块。只能铺在内侧。",
+  "base": "plank",
+  "seg": 0,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "bianban",
+  "group": "planks",
+  "name": "外挡板",
+  "text": "外侧有挡板。挡住圆球时：把那一堆的 27 重量变成方块。只能铺在外侧。",
+  "base": "plank",
+  "seg": 2,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "wall",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tuban",
+  "group": "planks",
+  "name": "垫脚板",
+  "text": "我方的块掉水时：在这一段放一个重 6 的方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "youniban",
+  "group": "planks",
+  "name": "泥潭板",
+  "text": "对方的块掉水时：把对方这一段 27 重量的圆球变成泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "dingtouban",
+  "group": "planks",
+  "name": "顶牛板",
+  "text": "对方动了我方的块时：把对方这一段 33 重量的块推向内侧。只能铺在中间或外侧。",
+  "base": "plank",
+  "seg": [
+   1,
+   2
+  ],
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "clamp",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "ganzhaban",
+  "group": "planks",
+  "name": "沉底板",
+  "text": "我方气泡破了时：触发最少的物品下一个块重量 +20。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "burst",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "louqiban",
+  "group": "planks",
+  "name": "泄气板",
+  "text": "对方变得更重时：戳破我方所有的气泡，让我方变重。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "spike",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bubble",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zuban",
+  "group": "planks",
+  "name": "路障板",
+  "text": "我方更重时，对方圆球滚动：固定对方内侧 56 重量的圆球，让它滚不过来。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "roll",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "fenban",
+  "group": "planks",
+  "name": "对调板",
+  "text": "对方更重时，有块放到这一段：和对方这一段交换 16 重量。只能铺在中间或外侧。",
+  "base": "plank",
+  "seg": [
+   1,
+   2
+  ],
+  "parts": [
+   {
+    "p": "swap",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "landing",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "hanban",
+  "group": "planks",
+  "name": "晒干板",
+  "text": "我方每装满 1 桶水：把这一段 27 重量的泥巴变成方块。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bucket",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "pingdiban",
+  "group": "planks",
+  "name": "平衡板",
+  "text": "两边差不多重时：马上要触发的物品加速 约 7.6 秒。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "lever",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "ruanban",
+  "group": "planks",
+  "name": "烂泥板",
+  "text": "我方变得更重时：把这一段 55 重量的方块变成泥巴，好粘住圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "shuaban",
+  "group": "planks",
+  "name": "搓圆板",
+  "text": "对方变得更重时：把对方这一段 55 重量的泥巴变成圆球。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "weight",
+    "slot": "corner",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "geban",
+  "group": "planks",
+  "name": "清场板",
+  "text": "水位上涨以前，每 2 秒：把对方外侧 9 重量的块推下水。只能铺在外侧。",
+  "base": "plank",
+  "seg": 2,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 20,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "tide",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xianyuban",
+  "group": "planks",
+  "name": "冒泥板",
+  "text": "快进白白浪费时：在这一段放一团重 12 的泥巴。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "spill",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "caban",
+  "group": "planks",
+  "name": "抹布板",
+  "text": "任何一方有物品被减速时：马上清掉我方马上要触发的那件身上的减速。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "mud",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "mud",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tuoshuiban",
+  "group": "planks",
+  "name": "吸水板",
+  "text": "我方物品快进过头时：触发最少的物品下一个块重量 +7，每场两次。",
+  "base": "plank",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "spill",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k01",
+  "group": "parts",
+  "name": "偏沉口",
+  "text": "改成我方更重时才触发。每次效果是原来的 170%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": -14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k02",
+  "group": "parts",
+  "name": "翘起口",
+  "text": "改成对方更重时才触发。每次效果是原来的 170%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k03",
+  "group": "parts",
+  "name": "平口",
+  "text": "改成两边差不多重时才触发。每次效果是原来的 200%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k04",
+  "group": "parts",
+  "name": "独占口",
+  "text": "改成右边没有物品时才触发。每次效果是原来的 125%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "x",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k05",
+  "group": "parts",
+  "name": "早口",
+  "text": "改成只在战斗前 8 秒触发。每次效果是原来的 125%。开场就能触发的物品装不上。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   }
+  ]
+ },
+ {
+  "id": "k06",
+  "group": "parts",
+  "name": "晚口",
+  "text": "改成水位过半后才触发。每次效果是原来的 160%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "gauge",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k07",
+  "group": "parts",
+  "name": "轻口",
+  "text": "改成我方比对方轻时才触发。每次效果是原来的 130%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "feather",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k08",
+  "group": "parts",
+  "name": "隔三口",
+  "text": "改成每 3 次只在第 3 次触发。那一次效果是原来的 240%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "three",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k09",
+  "group": "parts",
+  "name": "左应口",
+  "text": "改成左边的物品放块时触发。每次效果是原来的 50%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "auxl",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k10",
+  "group": "parts",
+  "name": "右应口",
+  "text": "改成右边的物品放块时触发。每次效果是原来的 50%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k11",
+  "group": "parts",
+  "name": "对口",
+  "text": "改成正对面的物品放块时触发。每次效果是原来的 60%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": -90,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k12",
+  "group": "parts",
+  "name": "进水口",
+  "text": "改成被快进时触发。每次效果是原来的 50%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k13",
+  "group": "parts",
+  "name": "滚轮口",
+  "text": "改成我方圆球滚动时触发。每次效果是原来的 50%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "roll",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k14",
+  "group": "parts",
+  "name": "看球口",
+  "text": "改成对方圆球滚动时触发。每次效果是原来的 70%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "roll",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k15",
+  "group": "parts",
+  "name": "扑通口",
+  "text": "改成对方的块掉水时触发。每次效果是原来的 80%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "sink",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k16",
+  "group": "parts",
+  "name": "挨打口",
+  "text": "改成对方动了我方的块时触发。每次效果是原来的 80%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "clamp",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k17",
+  "group": "parts",
+  "name": "下沉口",
+  "text": "改成我方变得更重时触发。每次效果是原来的 160%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k18",
+  "group": "parts",
+  "name": "应声口",
+  "text": "改成对方每装满 1 桶水时触发。每次效果是原来的 80%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bucket",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k19",
+  "group": "parts",
+  "name": "救急口",
+  "text": "改成对方装满第 2 桶时马上触发，每场一次。效果是原来的 450%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bucket",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "two",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k20",
+  "group": "parts",
+  "name": "定时口",
+  "text": "改成每 2 秒触发一次。每次效果是原来的 32%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "one",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k21",
+  "group": "parts",
+  "name": "开场口",
+  "text": "改成只在战斗开始时触发一次。效果是原来的 300%。开场就能触发的物品装不上。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "flag",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "k22",
+  "group": "parts",
+  "name": "涨潮口",
+  "text": "改成水位上涨时触发。每次效果是原来的 42%。",
+  "base": "mouth",
+  "seg": null,
+  "parts": [
+   {
+    "p": "tide",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d01",
+  "group": "parts",
+  "name": "方底",
+  "text": "放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d02",
+  "group": "parts",
+  "name": "圆底",
+  "text": "放一个圆球。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d03",
+  "group": "parts",
+  "name": "泥底",
+  "text": "放一团泥巴。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d04",
+  "group": "parts",
+  "name": "三分底",
+  "text": "我方内侧、中间、外侧各放一个圆球。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "three",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d05",
+  "group": "parts",
+  "name": "溜坡底",
+  "text": "放一个方块；我方更重时，放到更外的一段。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d06",
+  "group": "parts",
+  "name": "气泡底",
+  "text": "给对方最重的一堆贴一个气泡。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bubble",
+    "slot": "under",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d07",
+  "group": "parts",
+  "name": "铲子底",
+  "text": "把对方外侧最重的一堆推向外侧，推出去就掉水。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 20,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "sink",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d08",
+  "group": "parts",
+  "name": "锤子底",
+  "text": "削掉对方最重的一堆的一些重量。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "blade",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d09",
+  "group": "parts",
+  "name": "磨石底",
+  "text": "把对方外侧最重的一堆方块的一部分变成圆球。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d10",
+  "group": "parts",
+  "name": "固定底",
+  "text": "固定我方最重的一堆，再放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "on",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d11",
+  "group": "parts",
+  "name": "楔子底",
+  "text": "把对方最重的一堆拆成两半，分到两边。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "split",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d12",
+  "group": "parts",
+  "name": "耙子底",
+  "text": "从别处同一种块里合并一部分到我方最重的一堆，再放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "clamp",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d13",
+  "group": "parts",
+  "name": "夹子底",
+  "text": "把下方这一段最重的一堆，和对方同一段的交换一部分。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "swap",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d14",
+  "group": "parts",
+  "name": "吞砖底",
+  "text": "吃掉对方最重的一堆的一部分，再放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d15",
+  "group": "parts",
+  "name": "回锅底",
+  "text": "让左边的物品再放一次刚放的块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "auxl",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d16",
+  "group": "parts",
+  "name": "加料底",
+  "text": "右边的物品下一个块重量增加。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d17",
+  "group": "parts",
+  "name": "助推底",
+  "text": "让右边的物品加速一阵。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d18",
+  "group": "parts",
+  "name": "水壶底",
+  "text": "让右边的物品快进，再放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d19",
+  "group": "parts",
+  "name": "水管底",
+  "text": "对方马上要触发的物品倒退几秒，我方右边的物品快进几秒（隔一格到手八成）。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   },
+   {
+    "p": "pour",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.8
+   }
+  ]
+ },
+ {
+  "id": "d20",
+  "group": "parts",
+  "name": "减速底",
+  "text": "让对方触发最勤的物品减速，再放一团泥巴。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "mud",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d21",
+  "group": "parts",
+  "name": "塞子底",
+  "text": "封住正对面的物品一阵。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lid",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "d22",
+  "group": "parts",
+  "name": "加长底",
+  "text": "让下方这一段倍数 +1，持续 6 秒；再放一个方块。",
+  "base": "bottom",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": -16,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c01",
+  "group": "parts",
+  "name": "双层垫",
+  "text": "主效果做两次，每次是原来的 45%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c02",
+  "group": "parts",
+  "name": "三拍垫",
+  "text": "平时效果少 30%；每触发 3 次，第 3 次多做一次。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "three",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c03",
+  "group": "parts",
+  "name": "互换垫",
+  "text": "主效果前两个动作的效果大小对调。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "swap",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c04",
+  "group": "parts",
+  "name": "靶子垫",
+  "text": "对方要减速、封住、倒退我方物品时，都先选中它。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 90,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "shield",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c05",
+  "group": "parts",
+  "name": "护内垫",
+  "text": "里面装着的物品效果更强：从 50% 提到 75%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "shield",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c06",
+  "group": "parts",
+  "name": "首发垫",
+  "text": "第一次触发效果翻倍，之后每次少 10%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "flag",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c07",
+  "group": "parts",
+  "name": "右牵垫",
+  "text": "右边的物品放块时，它也触发一次（效果 40%）；平时效果少 15%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "auxl",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c08",
+  "group": "parts",
+  "name": "左学垫",
+  "text": "每次触发时，再复制左边物品的效果（40%）；自己的效果少 25%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "auxl",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c09",
+  "group": "parts",
+  "name": "轻快垫",
+  "text": "触发快 20%，放的块轻 17%。总量一样，只是来得早。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "feather",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c10",
+  "group": "parts",
+  "name": "铅块垫",
+  "text": "触发慢 20%，放的块重 32%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c11",
+  "group": "parts",
+  "name": "小号垫",
+  "text": "计时变短，触发得更勤；每次的效果是原来的 57%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 0.6
+   },
+   {
+    "p": "three",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c12",
+  "group": "parts",
+  "name": "搓团垫",
+  "text": "放完后，再照右边物品的形状放一小块；自己的效果少 15%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c13",
+  "group": "parts",
+  "name": "倒序垫",
+  "text": "主效果的动作倒过来做：最后一个先做。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c14",
+  "group": "parts",
+  "name": "外甩垫",
+  "text": "主效果放的块全部放在外侧，重量少 30%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c15",
+  "group": "parts",
+  "name": "泥浆垫",
+  "text": "主效果放的块全部变成泥巴。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c16",
+  "group": "parts",
+  "name": "圆滑垫",
+  "text": "主效果放的块全部变成圆球。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "ball",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c17",
+  "group": "parts",
+  "name": "左牵垫",
+  "text": "左边的物品放块时，它也触发一次（效果 40%）；平时效果少 15%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c18",
+  "group": "parts",
+  "name": "甩尾垫",
+  "text": "主效果最后一个动作效果翻倍，前面的少 30%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": -30,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "one",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c19",
+  "group": "parts",
+  "name": "提神垫",
+  "text": "战斗开始时加速一阵，速度加倍；物品越大，加速越短。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c20",
+  "group": "parts",
+  "name": "晚起垫",
+  "text": "战斗开始时停止工作 2 秒；放的块重 25%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "mud",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c21",
+  "group": "parts",
+  "name": "右学垫",
+  "text": "每次触发时，再复制右边物品的效果（40%）；自己放的块少 25%。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "c22",
+  "group": "parts",
+  "name": "渗水垫",
+  "text": "每次触发时，分出 15% 的效果，让左边的物品快进一点。",
+  "base": "pad",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "jian",
+  "group": "dents",
+  "name": "尖刺",
+  "text": "放下的块会先戳破我方下面的气泡，让我方变重。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "spike",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "daiqi",
+  "group": "dents",
+  "name": "带气泡",
+  "text": "每次触发时：给对方正对着的那一段贴一个小气泡，让对方变轻。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bubble",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "yan",
+  "group": "dents",
+  "name": "挡板",
+  "text": "我方圆球滚到它下方会停下，不会滚走。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "wall",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "ball",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "furuan",
+  "group": "dents",
+  "name": "带泥",
+  "text": "每次触发时多放一小团泥巴。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "goo",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "gai",
+  "group": "dents",
+  "name": "防减速",
+  "text": "不会被减速。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lid",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "mud",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "gezhe",
+  "group": "dents",
+  "name": "独立",
+  "text": "右边的物品和它互不影响；它触发快 15%。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "wall",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "raincup",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "daoliu",
+  "group": "dents",
+  "name": "倒流",
+  "text": "它快进过头多出来的秒数，改转给左边的物品。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": true,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tiezhe",
+  "group": "dents",
+  "name": "跟右形",
+  "text": "它放的块有一半变成右边物品的形状。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "morph",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "qiangsheng",
+  "group": "dents",
+  "name": "先装水",
+  "text": "我方第一次碰到水时，水桶里先有 1 桶水。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bucket",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "busuan",
+  "group": "dents",
+  "name": "能多装",
+  "text": "里面装着委托时，也能再放进一件小物品，也能攒东西、吃东西。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "ji",
+  "group": "dents",
+  "name": "开场加速",
+  "text": "战斗开始时加速一阵，第一次触发来得更早。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "raincup",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhanzhu",
+  "group": "dents",
+  "name": "站稳",
+  "text": "它放下的块都会被固定。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "nail",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "she",
+  "group": "dents",
+  "name": "存一次",
+  "text": "第一次触发不放块，第二次一起放，再多 50%。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "daixiao",
+  "group": "dents",
+  "name": "带小块",
+  "text": "每次触发时，在左边一段多放一个小块。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "square",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "arrow",
+    "slot": "auxl",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "kongxiang",
+  "group": "dents",
+  "name": "学左边",
+  "text": "第一次触发不放块，改成复制左边物品的效果（60%）。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "x",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "zhaozhe",
+  "group": "dents",
+  "name": "再学一次",
+  "text": "每场第一次触发时，再复制左边物品的效果（60%）。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "one",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "xiaosheng",
+  "group": "dents",
+  "name": "不被选中",
+  "text": "对方选秒数最短、马上要触发、最靠外侧的物品时，都不会选中它。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "shield",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "tiantou",
+  "group": "dents",
+  "name": "越来越重",
+  "text": "每次触发后，以后的块都重一些（算到 4 次为止）。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "weight",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "men",
+  "group": "dents",
+  "name": "先下雨",
+  "text": "输的那晚它一次没触发。从此战斗开始时，它先快进一点（物品越大快进得越多）。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "flag",
+    "slot": "corner",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "aishu",
+  "group": "dents",
+  "name": "第二桶反击",
+  "text": "输给过装满 3 桶的对手。从此对方装满第 2 桶时，它马上触发一次，效果 60%，每场一次。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bucket",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "bell",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "duban",
+  "group": "dents",
+  "name": "涨潮触发",
+  "text": "撑到最后还是输了。从此水位每上涨 3 次，它触发一次，效果 40%。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "tide",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "three",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "shu",
+  "group": "dents",
+  "name": "搭档加速",
+  "text": "挨着那位老搭档时，触发快 12%。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "link",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "raincup",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "rang",
+  "group": "dents",
+  "name": "护着小的",
+  "text": "挨着的时候，对方会先选中大的，小的不会被减速（一大一小挨着打满三晚才有）。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "link",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "shield",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "nian",
+  "group": "dents",
+  "name": "学搭档",
+  "text": "和老搭档分开后，学会它的第一个效果，效果 20%。",
+  "base": "plate",
+  "seg": null,
+  "parts": [
+   {
+    "p": "copy",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "link",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "1",
+  "group": "flaws",
+  "name": "只触发一次",
+  "text": "每场只触发一次",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "one",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "2",
+  "group": "flaws",
+  "name": "自己减速",
+  "text": "触发后自己被减速",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "mud",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "3",
+  "group": "flaws",
+  "name": "第一次无效",
+  "text": "第一次触发不生效",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "x",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "4",
+  "group": "flaws",
+  "name": "怕挤",
+  "text": "右边没有物品才触发",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "wall",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "x",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "5",
+  "group": "flaws",
+  "name": "落后才动",
+  "text": "我方更轻时才触发",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lever",
+    "slot": "main",
+    "rot": 14,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "6",
+  "group": "flaws",
+  "name": "后半才动",
+  "text": "水位过半才触发",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "gauge",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "7",
+  "group": "flaws",
+  "name": "越来越轻",
+  "text": "放的块越来越轻",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "feather",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "8",
+  "group": "flaws",
+  "name": "掉块",
+  "text": "每次触发，自己掉一块进水里",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "sink",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "9",
+  "group": "flaws",
+  "name": "只放内侧",
+  "text": "只放在内侧",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "arrow",
+    "slot": "main",
+    "rot": 180,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "square",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "10",
+  "group": "flaws",
+  "name": "惊动左右",
+  "text": "触发时封住左右两边",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "lid",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "link",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "11",
+  "group": "flaws",
+  "name": "不计时",
+  "text": "自己不计时，要别人帮它快进",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "pour",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "x",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "12",
+  "group": "flaws",
+  "name": "跟着对方",
+  "text": "对方触发一次，它才触发一次",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "bell",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "cross",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "13",
+  "group": "flaws",
+  "name": "存了放不下",
+  "text": "攒的放不下来",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "jar",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "nail",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ },
+ {
+  "id": "14",
+  "group": "flaws",
+  "name": "三次歇一次",
+  "text": "每触发 3 次歇一次",
+  "base": "tile",
+  "seg": null,
+  "parts": [
+   {
+    "p": "three",
+    "slot": "main",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   },
+   {
+    "p": "x",
+    "slot": "aux",
+    "rot": 0,
+    "flip": false,
+    "scale": 1.0
+   }
+  ]
+ }
+]
