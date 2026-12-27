@@ -470,7 +470,7 @@ static func _split_long(rows: Array) -> bool:
 			continue
 		if not r["limits"].is_empty() or not r["mod"].is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）
 			continue
-		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 石碾子）
+		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 大滚筒）
 			var tight := PackedStringArray([acts[0]])
 			for k in range(1, acts.size()):
 				tight.append(acts[k].replace("让自己", "自己") if acts[k].begins_with("让自己") else acts[k])
