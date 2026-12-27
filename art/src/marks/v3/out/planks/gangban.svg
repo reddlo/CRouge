@@ -8,13 +8,15 @@
   <rect x="-44" y="-25" width="88" height="21" rx="4" fill="#181926"/>
   <path fill="#181926" d="M0 -4L24 38H-24Z"/>
 </g><g id="part2-gauge" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
-  <path fill="#FFFCF3" d="M-33 -44H34V-28H30V26H40V44H-40V26H-29V-28H-33Z"/>
-  <path fill="#FFFCF3" d="M-15 -28H16V26H-15Z"/>
-  <path fill="#FFFCF3" d="M-15 -2H16V26H-15Z"/>
-  <path fill="#FFFCF3" d="M-15 -18H3V-6H-15Z M-15 7H-2V19H-15Z"/>
+  <path fill="#FFFCF3" d="M-38 -33C-38 -47 17 -47 17 -33V30H-38Z"/>
+  <path fill="#FFFCF3" d="M-24 -27Q-10 -33 3 -27V26H-24Z"/>
+  <path fill="#FFFCF3" d="M-24 -2H3V26H-24Z"/>
+  <path fill="#FFFCF3" d="M24 -24H44V-9H24Z M24 1H41V16H24Z"/>
+  <path fill="#FFFCF3" d="M-44 26H24V44H-44Z"/>
 </g>
-  <path fill="#181926" d="M-33 -44H34V-28H30V26H40V44H-40V26H-29V-28H-33Z"/>
-  <path fill="#FFFCF3" d="M-15 -28H16V26H-15Z"/>
-  <path fill="#60D6E6" d="M-15 -2H16V26H-15Z"/>
-  <path fill="#181926" d="M-15 -18H3V-6H-15Z M-15 7H-2V19H-15Z"/>
+  <path fill="#181926" d="M-38 -33C-38 -47 17 -47 17 -33V30H-38Z"/>
+  <path fill="#FFFCF3" d="M-24 -27Q-10 -33 3 -27V26H-24Z"/>
+  <path fill="#60D6E6" d="M-24 -2H3V26H-24Z"/>
+  <path fill="#181926" d="M24 -24H44V-9H24Z M24 1H41V16H24Z"/>
+  <path fill="#594469" d="M-44 26H24V44H-44Z"/>
 </g></svg>

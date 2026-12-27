@@ -12,9 +12,11 @@
   <path fill="#181926" d="M-35.2 -38.1 H35.4 Q38.1 -38.1 38.1 -35.2 V35 Q38.1 38.1 35 38.1 H-35.4 Q-38.1 38.1 -38.1 35.2 V-35.4 Q-38.1 -38.1 -35.2 -38.1 Z"/>
   <path fill="#FFFCF3" d="M-30.9 -28.4 L4.9 -26.7 L-23.8 -22.4 L-30.9 -22.6 Z"/>
 </g><g id="part3-landing" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
-  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#FFFCF3"/>
-  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#FFFCF3"/>
+  <rect fill="#FFFCF3" x="-17" y="-44" width="34" height="34" rx="2"/>
+  <path fill="#FFFCF3" d="M-10 -4H10V6H23L0 24L-23 6H-10Z"/>
+  <rect fill="#FFFCF3" x="-44" y="29" width="88" height="15" rx="2"/>
 </g>
-  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#181926"/>
-  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#594469"/>
+  <rect fill="#181926" x="-17" y="-44" width="34" height="34" rx="2"/>
+  <path fill="#181926" d="M-10 -4H10V6H23L0 24L-23 6H-10Z"/>
+  <rect fill="#594469" x="-44" y="29" width="88" height="15" rx="2"/>
 </g></svg>

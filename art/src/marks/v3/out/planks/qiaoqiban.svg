@@ -2,13 +2,13 @@
   <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
   <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
 </g><g id="part1-raincup" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
-  <path fill="#FFFCF3" d="M-44 -1H44L34 35Q32 40 24 42H-24Q-32 40 -34 35Z"/>
-  <path fill="#FFFCF3" d="M-23 -1H23L13 20H-13Z"/>
-  <path fill="#FFFCF3" d="M-19 -44C-17 -37 -6 -28 -6 -22A13 13 0 0 1 -32 -22C-32 -29 -22 -36 -19 -44Z M18 -41C21 -33 30 -27 30 -21A12 12 0 0 1 6 -21C6 -27 15 -34 18 -41Z"/>
+  <path fill="#FFFCF3" d="M0 -44C4 -34 18 -23 18 -13A18 18 0 0 1 -18 -13C-18 -23 -4 -34 0 -44Z"/>
+  <path fill="#FFFCF3" d="M-44 9H44L17 44H-17Z"/>
+  <path fill="#FFFCF3" d="M-23 9H23L10 26H-10Z"/>
 </g>
-  <path fill="#181926" d="M-44 -1H44L34 35Q32 40 24 42H-24Q-32 40 -34 35Z"/>
-  <path fill="#FFFCF3" d="M-23 -1H23L13 20H-13Z"/>
-  <path fill="#60D6E6" d="M-19 -44C-17 -37 -6 -28 -6 -22A13 13 0 0 1 -32 -22C-32 -29 -22 -36 -19 -44Z M18 -41C21 -33 30 -27 30 -21A12 12 0 0 1 6 -21C6 -27 15 -34 18 -41Z"/>
+  <path fill="#60D6E6" d="M0 -44C4 -34 18 -23 18 -13A18 18 0 0 1 -18 -13C-18 -23 -4 -34 0 -44Z"/>
+  <path fill="#181926" d="M-44 9H44L17 44H-17Z"/>
+  <path fill="#FFFCF3" d="M-23 9H23L10 26H-10Z"/>
 </g><g id="part2-flag" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
   <path fill="#FFFCF3" d="M-39 -44H-5V44H-39Z"/>
   <path fill="#FFFCF3" d="M-9 -44L44 -15L-9 11Z"/>

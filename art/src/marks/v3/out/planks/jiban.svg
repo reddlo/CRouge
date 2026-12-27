@@ -2,11 +2,11 @@
   <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
   <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
 </g><g id="part1-clamp" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
-  <path fill="#FFFCF3" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#FFFCF3" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#FFFCF3" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#FFFCF3" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g>
-  <path fill="#181926" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#594469" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#181926" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#594469" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g><g id="part2-square" transform="translate(26 56) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3">
   <path fill="#FFFCF3" d="M-35.2 -38.1 H35.4 Q38.1 -38.1 38.1 -35.2 V35 Q38.1 38.1 35 38.1 H-35.4 Q-38.1 38.1 -38.1 35.2 V-35.4 Q-38.1 -38.1 -35.2 -38.1 Z"/>
   <path fill="#FFFCF3" d="M-30.9 -28.4 L4.9 -26.7 L-23.8 -22.4 L-30.9 -22.6 Z"/>
@@ -14,9 +14,9 @@
   <path fill="#181926" d="M-35.2 -38.1 H35.4 Q38.1 -38.1 38.1 -35.2 V35 Q38.1 38.1 35 38.1 H-35.4 Q-38.1 38.1 -38.1 35.2 V-35.4 Q-38.1 -38.1 -35.2 -38.1 Z"/>
   <path fill="#FFFCF3" d="M-30.9 -28.4 L4.9 -26.7 L-23.8 -22.4 L-30.9 -22.6 Z"/>
 </g><g id="part3-clamp" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
-  <path fill="#FFFCF3" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#FFFCF3" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#FFFCF3" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#FFFCF3" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g>
-  <path fill="#181926" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#594469" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#181926" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#594469" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g></svg>

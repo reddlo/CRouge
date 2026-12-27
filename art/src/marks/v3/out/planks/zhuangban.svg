@@ -6,9 +6,9 @@
 </g>
   <path fill="#181926" d="M-44 -37Q-44 -41 -40 -41H-3L-15 -9L-2 3L-21 41H-40Q-44 41 -44 37Z M13 -41H40Q44 -41 44 -37V37Q44 41 40 41H-3L16 0L3 -13Z"/>
 </g><g id="part2-clamp" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
-  <path fill="#FFFCF3" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#FFFCF3" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#FFFCF3" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#FFFCF3" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g>
-  <path fill="#181926" d="M35 -44V-16H12V-24H-6C-30 -24 -30 7 -6 7H35V27H-7C-56 27 -56 -44 -7 -44Z"/>
-  <path fill="#594469" d="M13 2H32V27H43V44H2V27H13Z"/>
+  <path fill="#181926" d="M-44 -11H-32V-25L-15 0L-32 25V11H-44Z M44 -11H32V-25L15 0L32 25V11H44Z"/>
+  <rect fill="#594469" x="-12" y="-12" width="24" height="24" rx="1"/>
 </g></svg>

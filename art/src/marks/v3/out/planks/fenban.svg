@@ -8,9 +8,11 @@
   <path fill="#181926" d="M-39 -2Q-38 -32 -8 -32H11V-44L44 -22L11 0V-13H-7Q-18 -13 -20 -2Z"/>
   <path fill="#594469" d="M39 2Q38 32 8 32H-11V44L-44 22L-11 0V13H7Q18 13 20 2Z"/>
 </g><g id="part2-landing" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
-  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#FFFCF3"/>
-  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#FFFCF3"/>
+  <rect fill="#FFFCF3" x="-17" y="-44" width="34" height="34" rx="2"/>
+  <path fill="#FFFCF3" d="M-10 -4H10V6H23L0 24L-23 6H-10Z"/>
+  <rect fill="#FFFCF3" x="-44" y="29" width="88" height="15" rx="2"/>
 </g>
-  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#181926"/>
-  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#594469"/>
+  <rect fill="#181926" x="-17" y="-44" width="34" height="34" rx="2"/>
+  <path fill="#181926" d="M-10 -4H10V6H23L0 24L-23 6H-10Z"/>
+  <rect fill="#594469" x="-44" y="29" width="88" height="15" rx="2"/>
 </g></svg>
