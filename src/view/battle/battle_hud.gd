@@ -131,7 +131,7 @@ static func standing(f: Frame) -> String:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
 		return "%s在装水，还差 %d 桶" % [Cut.who(wet),left] if left else "%s的桶装满了" % Cut.who(wet)
 	if not delta:
-		return "两头一样重，谁先装满谁赢"
+		return "两边差不多重，谁先装满谁赢"
 	if absi(delta) >= line:
 		return "%s更重，%s" % [side,"水还浅" if f.tick < f.game.count_from else "马上就能装水"]
 	return "%s更重，再重 %d 就能装水" % [side,line-absi(delta)]
@@ -148,7 +148,7 @@ static func headline(f: Frame) -> String:
 			if said != "":
 				return said
 		if f.state.winner == -1:
-			return "时间到，两边一样重，平局"
+			return "时间到，两边差不多重，平局"
 		var side := int(f.state.winner)
 		var cause := "先装满了水桶" if f.state.why == "数满" else str(f.state.why)
 		return "%s%s，%s" % [Cut.who(side),cause,"我方胜利" if side == 0 else "对方胜利"]
@@ -165,14 +165,14 @@ static func headline(f: Frame) -> String:
 		return "物品时间到就触发。我方要比对方重出一截，桶才能装水。"
 	return "谁先装满水桶谁赢"
 
-## 引擎的话界面这头再顺一遍（主人 12-27）：开场「剩余金币：…」前面写我方、对方；「放了一个重 44 的方块」统一成「放了一个 44 重的方块」。
+## 引擎的话界面这头再顺一遍：开场「剩余金币：…」前面写我方、对方。
+## 块的写法照引擎（e6cce16b 起「放一个重 16 的方块」），界面不再改成「16 重的」。
 static func said_plain(f: Frame, e: Dictionary, said: String) -> String:
 	if said == "":
 		return said
 	if said.begins_with("剩余金币") and str(e.get("o","")).length() > 0 and str(e.o)[0] in ["0","1"]:
 		said = Cut.who(int(str(e.o)[0]))+said
-	var re := RegEx.create_from_string("(一个|一团|一块|一堆)重 ?(\\d+) ?的")
-	return re.sub(said,"$1 $2 重的",true)
+	return said
 
 ## 物品身上的进度按快进秒数说（不说水、杯）：那件物品每拍攒多少，折成秒。
 static func secs(f: Frame, ref: Variant, drops: int) -> String:
@@ -202,7 +202,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 				var money := int(f.game.sides[side].get("money",0))
 				var amount := absi(f.game.diff_changes[int(e.i)])
 				return "%s剩余 %d 金币：开局增加 %d 重量" % [Cut.who(side),money,amount]
-			if e.o[4] == "气": return "%s：贴一个减 %d 重的气泡" % [src,n]
+			if e.o[4] == "气": return "%s：贴一个减重 %d 的气泡" % [src,n]
 			return "%s：%s" % [src,f.game.fall_text(e).replace("｜","，")]
 		"移":
 			if int(e.o[0]) != int(x.to[0]):
@@ -216,7 +216,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if way in ["漏","戳"]: return "气泡破了，少了 %d 重" % n
 			var how := {"滚":"滚落","敲":"被削落","裂":"拆开后掉落","推":"被推落"}
 			return "%s的%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
-		"变": return "%s 把 %d 重的%s变成了%s" % [src,n,e.o[4],x.to]
+		"变": return "%s 把 %d 重量的%s变成了%s" % [src,n,e.o[4],x.to]
 		"钉": return "%s 固定了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d 重，滚不走" % [e.k,n]
 		"灌","溢":
@@ -229,16 +229,16 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"加": return _change(f,e,src,obj)
 		"攒": return _stash(f,e,src,obj)
 		"吞": return "%s 吃掉了 %d 重" % [src,n]
-		"倒": return "%s 把存的 %d 重全放下来了" % [src,n]
+		"倒": return "%s 把攒的 %d 重量全部放下来了" % [src,n]
 		"臂": return "%s　%s，至多 %d" % [src,f.game.lever_title(e.o,bool(x.up)),n] if n else "这一段恢复原样"
 		"潮": return "水位%s %.1f 秒上涨" % ["提前" if n > 0 else "推迟",absf(n)*0.1]
 		"涨": return "水位涨了，现在重 %d 就能装水" % int(x.line)
-		"姿态": return ("%s变得更重" % Cut.who(0 if n > 0 else 1)) if n else "两边一样重了"
+		"姿态": return ("%s变得更重" % Cut.who(0 if n > 0 else 1)) if n else "两边差不多重了"
 		_: return _water(f,e,src)
 
 static func _stash(f: Frame, e: Dictionary, src: String, obj: String) -> String:
 	if e.get("x",{}).get("how")!="递":
-		return "%s 存了 %d 重" % [src,int(e.n)]
+		return "%s 攒了 %d 重量" % [src,int(e.n)]
 	if e.s!=e.o:
 		return "%s 交给%s %d 重" % [src,obj,int(e.n)]
 	var giver := label(f,str(e.x.get("from","")))

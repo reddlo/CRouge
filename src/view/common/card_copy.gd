@@ -94,9 +94,9 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		content = str(data.belly_lock)
 	if stored > 0:
 		if belly is Dictionary and belly.get("kind")=="攒":
-			content = "存了 %d 重，放出来时一起放下" % stored
+			content = "攒了 %d 重量，放出来时一起放下" % stored
 		else:
-			content += ("，" if content else "")+"存了 %d 重" % stored
+			content += ("，" if content else "")+"攒了 %d 重量" % stored
 	var dents := PackedStringArray()
 	for entry: Variant in data.get("dents",[]):
 		var name := describe(entry)
