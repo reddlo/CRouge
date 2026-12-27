@@ -32,7 +32,7 @@
   },
   {
    "no": 5,
-   "name": "一张「满」",
+   "name": "一块「满了」的木牌",
    "story_id": "man",
    "systems_id": "man",
    "same": true
@@ -46,7 +46,7 @@
   },
   {
    "no": 7,
-   "name": "半块旧门槛",
+   "name": "半截旧挡板",
    "story_id": "menkan",
    "systems_id": "menkanban",
    "same": false
@@ -158,7 +158,7 @@
   },
   {
    "no": 23,
-   "name": "糊了的签",
+   "name": "糊了的标签",
    "story_id": "huleqian",
    "systems_id": "hulesign",
    "same": false
@@ -270,7 +270,7 @@
   },
   {
    "no": 39,
-   "name": "与本户无关的通知",
+   "name": "送错门的信",
    "story_id": "wuguan",
    "systems_id": "yubenhu",
    "same": false
