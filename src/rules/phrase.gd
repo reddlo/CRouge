@@ -627,7 +627,7 @@ static func _merge_extra(rows: Array) -> bool:
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
-			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（接漏碗）：没条件的那条当主句
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（杯子塔）：没条件的那条当主句
 				var tmp := a
 				a = b
 				b = tmp

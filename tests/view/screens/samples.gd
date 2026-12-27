@@ -836,11 +836,11 @@ static func mixed_art(n: String) -> Dictionary:
 ## 事件选项小字分好坏（假数据）：剧情线会在每条前面带「＋」或「－」，好的苔绿、坏的灰紫，好的在前。
 ## -two：一项好坏各几条，一行放不下折成两行，选项条跟着加高；再压暗一项看原因和小字一起放。
 static func signed_marks(view: Dictionary, n: String) -> void:
-	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（浅浅以后会记得）"],["－丢掉背包里的漏勺"]]
+	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（浅浅以后会记得）"],["－丢掉背包里的潜水头盔"]]
 	if n == "choices-marks-two":
-		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
+		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的潜水头盔","＋多得 4 金币"]]
 		view.body.choices[2].ok = false
-		view.body.choices[2].why = "背包里没有漏勺"
+		view.body.choices[2].why = "背包里没有潜水头盔"
 	for i: int in mini(sets.size(),view.body.choices.size()):
 		view.body.choices[i].marks = sets[i]
 
