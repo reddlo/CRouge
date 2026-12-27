@@ -1,0 +1,14 @@
+{
+ "scene": "res://tests/deep/window_real.gd",
+ "actions": [
+  {"call": "preview_setup"}, {"wait": 3},
+  {"call": "preview_drag", "args": ["shelf"]}, {"shot": "02-架上合成预览"},
+  {"call": "preview_release"},
+  {"call": "preview_drag", "args": ["bag"]}, {"shot": "03-背包合成预览"},
+  {"call": "preview_release"},
+  {"call": "workbench_setup"}, {"shot": "04-倒倒的店"},
+  {"call": "click_zone", "args": ["spares"]}, {"shot": "05-改装台"},
+  {"call": "workbench_numbers"},
+  {"call": "done"}
+ ]
+}

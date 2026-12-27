@@ -470,7 +470,7 @@ static func _four(n: int) -> String:
 	return s
 
 
-## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（shelf、flags_all、flags_none；挡板那场剧情线已拆成两段，用整段的 when）。
+## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（shelf、flags_all、flags_none、flags_any；挡板那场剧情线已拆成两段，用整段的 when）。
 static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: Dictionary) -> bool:
 	var w: Variant = x.get("when", null)
 	if w is Dictionary:
@@ -483,6 +483,11 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 		for f in w.get("flags_none", []):  # 有这个标记就不说（统筹 12-27 写作线第 1 条：送走了小的，小的不再接话）
 			if state["flags"].has(f):
 				return false
+		var any: Array = w.get("flags_any", [])  # 有其中一个才说：短版（一个都没有）里这几句不出（写作线第 4 条）
+		if not any.is_empty() and not any.any(func(f): return state["flags"].has(f)):
+			return false
+	if part == "choices" and str(sc.get("kind", "")) == "mainline" and not RunScenesData.choice_open(state, x):
+		return false  # 主线里用了没放开的东西的那一项不出（写作线第 4 条）
 	if part == "choices":
 		# 选项字里要填的那件（optional 绑定）没绑上：不出这一项，免得出空白的灰按钮（审查四 12）
 		var bind: Dictionary = state.get("now", {}).get("bind", {})

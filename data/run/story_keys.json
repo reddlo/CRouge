@@ -35,7 +35,8 @@
       "quest",
       "plank",
       "lining"
-    ]
+    ],
+    "short_ok": "bool"
   },
   "history": {
     "runs": null,
@@ -107,6 +108,7 @@
     "here": "str",
     "arch_free": "bool",
     "flag": "str",
+    "flag_any": null,
     "no_flag": "str",
     "no_debt": "bool",
     "debt_payable": "bool",

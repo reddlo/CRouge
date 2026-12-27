@@ -1,5 +1,6 @@
 class_name BattleEffects
 extends RefCounted
+const MissWords := preload("res://src/view/battle/miss_words.gd")
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
@@ -256,11 +257,12 @@ static func _notices(c: Control, f: Frame) -> void:
 		var e: Dictionary = f.score.events[i]
 		if f.sec-f.score.starts[i] > 1.0:
 			break
-		if not notice_shown(e) or shown.has(e.s):
+		if not notice_shown(e) or shown.has(e.s) or not f.score.first_notice(i):
 			continue
 		shown[e.s] = true
 		var p := f.anchor(e.s)
-		_note(c,f,Vector2(p.x,446),str(e.x.why))
+		# 写出是哪件的效果、换成人话（第六轮试玩二 5）：「冰屋：没有能封的」；同一件同一句一晚只冒一次
+		_note(c,f,Vector2(p.x,446),"%s：%s" % [f.game.label(e.s),MissWords.plain(str(e.x.why),f.game.actor_side(e.s))])
 
 static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 	var width := maxf(71,Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px()).x+24)

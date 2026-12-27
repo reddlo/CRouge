@@ -18,11 +18,13 @@ static func roll_options(state: Dictionary) -> Array:
 	for k in [1, 2]:
 		if kinds[k] == KIND_SHOP and (broke or (k == 2 and kinds[1] == KIND_SHOP)):
 			kinds[k] = KIND_EVENT if RunRng.chance(state, "map", 50) else KIND_WILD
-	if (_mainline_due(state) or _teach_quest_due(state) or not _due_today(state).is_empty()) and not kinds.has(KIND_EVENT):
-		kinds[1] = KIND_EVENT
 	var wild_seen := bool(state.get("day_wild", false))
 	if int(state["step"]) == int(RunEconomy.e("steps")) and not wild_seen and not kinds.has(KIND_WILD):
 		kinds[2] = KIND_WILD
+	# 补小板在前、补「事」在后：最后一步第三格换成小板时，该出的主线不会跟着被挤掉
+	if (_mainline_due(state) or _teach_quest_due(state) or not _due_today(state).is_empty()) and not kinds.has(KIND_EVENT):
+		var last_wild: bool = int(state["step"]) == int(RunEconomy.e("steps")) and not wild_seen and kinds.count(KIND_WILD) == 1
+		kinds[2 if last_wild and kinds[1] == KIND_WILD else 1] = KIND_EVENT
 	var out: Array = []
 	var used_scenes: Array = []
 	var used_keepers: Array = []
@@ -175,9 +177,21 @@ static func _mainline_due(state: Dictionary) -> bool:
 	return false
 
 
-## 今天还能摆的场面：这一天摆过的不算。
+## 今天还能摆的场面：这一天摆过的不算。只开到今天的主线（凑数、顺路送、今晚照旧）例外：
+## 第一步摆一次，没选第二步不摆，最后一步再摆一次（牌上写「今天过了就没了」，统筹 12-27）。
 static func _today_scenes(state: Dictionary) -> Array:
-	return RunScenesData.eligible(state).filter(func(s): return not _shown_today(state, str(s["id"])))
+	var last_step := int(state.get("step", 1)) >= int(RunEconomy.e("steps"))
+	return RunScenesData.eligible(state).filter(func(s): return not _shown_today(state, str(s["id"])) \
+		or (last_step and str(s.get("kind", "")) == "mainline" and _ends_today(state, s)))
+
+
+## 这个场面开到今天为止（过了今天就不再能出）。
+static func _ends_today(state: Dictionary, sc: Dictionary) -> bool:
+	var days: Array = sc.get("when", {}).get("day", [1, 8])
+	return int(days[-1]) <= int(state["day"])
+
+
+const LAST_CHANCE := "今天过了就没了"
 
 
 static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary:
@@ -189,8 +203,12 @@ static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary
 	var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
 	used.append(str(sc["id"]))
 	var who := str(sc.get("cast", [""])[0])
-	return {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
+	var out := {"kind": KIND_EVENT, "place": str(sc.get("place", "当中")), "who": who, "name": str(sc.get("title", "")),
 		"line": str(sc.get("stage", "")), "need": _need_hint(sc), "reward": _reward_hint(sc), "pay": {"scene": sc["id"]}}
+	# 最后一步还摆着只开到今天的场面：牌上写一句（第六轮试玩二 9）
+	if int(state.get("step", 1)) >= int(RunEconomy.e("steps")) and _ends_today(state, sc):
+		out["last"] = LAST_CHANCE
+	return out
 
 
 ## 没见过的优先；都见过了，只在最久没见的那几段里挑（审查二 剧情 11，统筹定）。

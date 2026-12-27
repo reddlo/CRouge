@@ -100,23 +100,36 @@ func seed_per_run() -> void:
 	m.args["seed"] = 77
 	m.meta["runs"] = 0
 	m.new_run()
+	await _idle(m)
 	var first := int(m.state.seed)
 	m.meta["runs"] = 1
 	m.new_run()
+	await _idle(m)
 	t.ok(first == 77, "第一局用 --seed")
 	t.ok(int(m.state.seed) != first, "第二局的种子跟第一局不同")
 	await _done(m)
+
+
+## 开局、继续在后台线程算（换页不卡），等它算完。
+func _idle(m: Node) -> void:
+	var guard := 0
+	while m.busy() and guard < 600:
+		await tree.process_frame
+		guard += 1
+	await tree.process_frame
 
 
 ## 第 6 条：有局在打时点「新的一局」先问；选「收起它」才开新的，旧的另存。
 func confirm_new() -> void:
 	var m := await _main("new")
 	m.new_run()
+	await _idle(m)
 	m.state = {}
 	m.on_action({"do": "new"})
 	t.ok(m.dialog.is_open(), "有局时点新的一局要问")
 	t.ok(m.state.is_empty(), "问的时候不开新局")
 	m.dialog._pick(1)
+	await _idle(m)
 	t.ok(not m.state.is_empty(), "选「开始新游戏」才开")
 	var files := Array(DirAccess.get_files_at(m.store.dir))
 	t.ok(files.any(func(n: String) -> bool: return n.begins_with("abandoned-")), "旧的那局另存了")
@@ -233,15 +246,25 @@ func no_after_page() -> void:
 	t.ok(page == bv, "结果那一步还是战斗画面，不换战后分析页")
 	t.ok(not m.stage._pages.has("result"), "战后分析页一次都没建")
 	t.ok(absf(float(page.clock) - float(page.replay.score.duration)) < 0.01, "停在这一场的收场")
-	# 正常打完点「继续」：结果那一步不再单独停一下，直接往下走
+	# 正常打完（第六轮试玩一 3）：结果那一步停住、盖上胜负，等点「继续」才往下走，几倍速都一样
 	m.state = s
 	m.refresh()
 	m.on_action({"do": "next"})
 	for i: int in 120:
 		await tree.process_frame
+		if not m.busy() and str(m.state.get("phase", "")) == "result":
+			break
+	for i: int in 30:
+		await tree.process_frame
+	t.ok(str(m.state.get("phase", "")) == "result", "打完停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	var shown: Control = m.stage.page()
+	t.ok(shown.has_method("outcome_shown") and bool(shown.call("outcome_shown")), "结果那一步盖着胜负，等点继续")
+	m.on_action({"do": "next"})
+	for i: int in 120:
+		await tree.process_frame
 		if not m.busy() and str(m.state.get("phase", "")) not in ["battle", "result"]:
 			break
-	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "打完点继续，不停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "点了继续才往下走（现在是 %s）" % m.state.get("phase", ""))
 	await _done(m)
 
 

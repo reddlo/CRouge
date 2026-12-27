@@ -290,6 +290,12 @@ func send(action: Dictionary) -> void:
 	acted.emit(action)
 
 func _draw() -> void:
+	var _c := FrameCost.begin()
+	__draw_raw()
+	FrameCost.add("画页面", _c)
+	
+
+func __draw_raw() -> void:
 	if view.is_empty():
 		return
 	margin = ((size-Vector2(1920,1080))*0.5).round()
@@ -553,10 +559,7 @@ func lesson(it: Dictionary, r: Rect2) -> void:
 			item(big,box)
 			item(small,Rect2(box.get_center()-Vector2(bw*0.16,bw*0.08),Vector2(bw*0.32,bw*0.32)))
 		"plank":
-			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
-			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
-			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
-			mark("words","木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+			_plank_lesson(r)
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
@@ -630,6 +633,42 @@ func _seesaw(r: Rect2, tipped: bool) -> void:
 func _weight(p: Vector2, size: float) -> void:
 	slab(Rect2(p.x-size*0.5,p.y-size-3,size,size),INK)
 	slab(Rect2(p.x-size*0.5+5,p.y-size+2,size-10,size-10),PAPER)
+
+## 木板（统筹 12-27：原来一条黑杠上一个小图标太抽象）：跷跷板你这半边，中间那段铺一块带图标的和泥板，
+## 一个方块正落上去，板上冒出它的效果「和泥板：方块变泥巴」。
+func _plank_lesson(r: Rect2) -> void:
+	var h: float = r.size.y
+	var y: float = r.position.y+h*0.62
+	var x0: float = r.position.x+r.size.x*0.04
+	var x1: float = r.position.x+r.size.x*0.86
+	draw_rect(Rect2(r.position.x,r.position.y+h*0.84,r.size.x,h*0.16),WATER)
+	shape([x1,y,x1+h*0.14,r.position.y+h*0.84,x1-h*0.14,r.position.y+h*0.84],INK)   # 支点在右头：这是你那半边
+	draw_rect(Rect2(x0,y,x1-x0,h*0.07),INK)
+	var seg: float = (x1-x0)/3.0
+	for k: int in [1,2]:
+		draw_rect(Rect2(x0+seg*k-2,y-h*0.02,4,h*0.11),PAPER)
+	var names: Array = ["外侧","中间","内侧"]
+	for k: int in 3:
+		words(Rect2(x0+seg*k,y+h*0.08,seg,h*0.12),names[k],maxi(20,int(h*0.08)),PLUM,false,1)
+	# 中间那段铺的板：苔绿一条，上面贴板的图标
+	var board := Rect2(x0+seg+6,y-h*0.13,seg-12,h*0.13)
+	slab(board,GREEN)
+	var icon: float = h*0.26
+	mark("planks","hupiban",Rect2(board.end.x-icon-6,board.position.y-icon-4,icon,icon),true)
+	# 刚落到板上的方块，上面几道下落的线
+	var bx: float = board.position.x+board.size.x*0.3
+	_weight(Vector2(bx,board.position.y+3),h*0.15)
+	for k: int in 3:
+		draw_line(Vector2(bx-h*0.05+k*h*0.05,board.position.y-h*0.3),Vector2(bx-h*0.05+k*h*0.05,board.position.y-h*0.21),INK,3)
+	# 冒出来的效果
+	var tag := Rect2(x0+seg*1.1,r.position.y+2,minf(r.size.x*0.62,h*1.9),h*0.2)
+	slab(tag,LIVE)
+	words(tag.grow(-4),"和泥板：方块变泥巴",maxi(22,int(h*0.09)),INK,true,1)
+	for side: float in [-1.0,1.0]:
+		for a: float in [-0.5,-0.15]:
+			var d := Vector2(cos(a)*side,sin(a))
+			var c := Vector2(bx+side*h*0.09,board.position.y-h*0.01)
+			_bar(c+d*h*0.01,c+d*h*0.07,4,LIVE)
 
 ## 帮人：开店的居民，旁边它店里的价签从 3 金币划掉，改成 2 金币。
 func _helped(r: Rect2) -> void:
@@ -743,9 +782,13 @@ func header(_desk: bool = true) -> void:
 	x += 206
 	var lost: int = int(top.high)
 	var limit: int = int(top.high_max)
-	words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
-	for k: int in limit:
-		life(Vector2(x+186+44*k,20),k < lost)
+	if bool(top.get("last_night",false)):
+		# 第八晚只打一次，输了就结束：不再写「还能输 3 次」（第六轮试玩一 1）
+		words(Rect2(x,4,186+44*limit,76),"最后一晚，只打一次",26,PAPER,true)
+	else:
+		words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
+		for k: int in limit:
+			life(Vector2(x+186+44*k,20),k < lost)
 	x += 186+44*limit+20
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
@@ -826,13 +869,14 @@ var icon_tip := IconTip.new()
 
 func tip(rect: Rect2, title: String, effect: String) -> void:
 	if rect.has_area() and (title != "" or effect != ""):
-		tips.append({"rect":rect,"title":title,"text":effect})
+		tips.append({"rect":rect,"title":title,"text":effect,"layer":layer})
 
 func more_tips() -> Array[Dictionary]:
 	return []
 
+## 有弹层（清早、对白、名词解释、确认框……）时只认弹层里的图标；下面那页的悬浮说明一律不出，免得浮在弹层正文上。
 func tip_at(pos: Vector2) -> Dictionary:
-	var all: Array[Dictionary] = tips+more_tips()
+	var all: Array[Dictionary] = tips+more_tips() if overlay == "" else tips.filter(func(t: Dictionary) -> bool: return int(t.get("layer",0)) >= 1)
 	for i: int in range(all.size()-1,-1,-1):
 		if all[i].rect.has_point(pos):
 			return all[i]
@@ -982,6 +1026,17 @@ func take(z: Dictionary) -> void:
 
 func drop(_z: Dictionary) -> void:
 	held = {}
+
+## 鼠标按着（正拖着一件）的时候窗口失去焦点：松手那一下收不到，回来以后东西还粘在指针上，下一次点哪儿就放到哪儿。
+## 失焦当场放回去。键盘拿起的不算（那是不按着键的）。
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT) and not pressed.is_empty():
+		pressed = {}
+		if dragged:
+			held = {}
+		dragged = false
+		queue_redraw()
+
 
 func _gui_input(event: InputEvent) -> void:
 	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
