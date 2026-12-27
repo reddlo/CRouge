@@ -76,6 +76,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "stall": {
+            "who": "没拆",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {

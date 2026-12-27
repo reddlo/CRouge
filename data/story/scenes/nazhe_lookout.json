@@ -67,6 +67,9 @@
         },
         {
           "help": "拿着呢"
+        },
+        {
+          "peek": "next_foe"
         }
       ],
       "reply": {
@@ -88,6 +91,14 @@
         },
         {
           "help": "拿着呢"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 5,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

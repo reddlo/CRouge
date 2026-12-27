@@ -48,6 +48,14 @@
       "now": [
         {
           "repay": true
+        },
+        {
+          "stall": {
+            "who": "挨个儿",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {

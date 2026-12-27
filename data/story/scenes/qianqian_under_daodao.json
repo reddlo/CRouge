@@ -63,6 +63,14 @@
         },
         {
           "help": "浅浅"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
