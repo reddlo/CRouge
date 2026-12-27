@@ -21,7 +21,7 @@
       <circle cx="397" cy="117" r="31"/>
       <circle cx="82" cy="397" r="15"/>
       <circle cx="127" cy="182" r="15"/>
-      <circle cx="342" cy="291" r="18"/>
+      <circle cx="345" cy="291" r="14"/>
     </g>
     <path d="M464 72L424 99L440 56Z M41 372L66 389L43 387Z"/>
   </g>
@@ -29,7 +29,7 @@
     <path d="M272 60L193 216L157 458L131 457L168 208L248 49Z"/>
     <path d="M389 192L399 324L334 456L304 461L372 320L363 184Z"/>
     <path fill="#748249" d="M57 267L224 171L242 192L71 291L70 277L63 281Z"/>
-    <path d="M143 200L181 178L207 222L169 244Z"/>
+    <path d="M143 200L184 176L209 220L169 244Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path d="M182 429L214 366L271 427Q232 432 182 429Z"/>
