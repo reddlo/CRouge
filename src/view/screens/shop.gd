@@ -76,16 +76,17 @@ func paint() -> void:
 		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
 	if not guiding():
-		standing(body.who,118,736,130,mood(body))
-		words(Rect2(10,736,226,40),with_role(str(body.who)),24,PLUM,true,1)
+		# 店主放大到约两倍（统筹 12-27），站在话框左边，名字贴脚下
+		standing(body.who,150,728,230,mood(body))
+		words(Rect2(10,730,280,40),with_role(str(body.who)),24,PLUM,true,1)
 		if str(body.get("trait","")) != "":   # 这家店的特色，写在店主名字旁边
-			words(Rect2(250,694,1010,32),str(body.trait),24,GREEN,true,0)
+			words(Rect2(320,694,940,32),str(body.trait),24,GREEN,true,0)
 		if held.is_empty() and str(body.line) != "":
-			var bubble := Rect2(250,540,1010,150)
+			var bubble := Rect2(320,540,940,150)
 			draw_rect(bubble,PAPER)
 			draw_rect(bubble,INK,false,3)
-			shape([0,0,-34,40,24,0],PAPER,Vector2(250,640))
-			draw_line(Vector2(250,640),Vector2(216,680),INK,3)
+			shape([0,0,-34,40,24,0],PAPER,Vector2(320,640))
+			draw_line(Vector2(320,640),Vector2(286,680),INK,3)
 			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
 	money_hint(L.MONEY)
 	paint_shelf()

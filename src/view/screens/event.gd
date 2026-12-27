@@ -222,7 +222,8 @@ func cast_member(who: String, state: String) -> void:
 	var span: Vector2 = src.size*minf(fit.x,fit.y)
 	var x: float = (STAND_X-span.x*0.5) if fresh else minf(715-span.x*0.5,1011-span.x)
 	actor_rect = Rect2(Vector2(x,foot-span.y),span)
-	beam(Rect2(117,641,899,89),-49)
+	if not world.is_new():
+		beam(Rect2(117,641,899,89),-49)   # 旧场景没有近处板面，补一块；新场景自己画了板
 	if not fresh and DisplayServer.get_name() != "headless":
 		cut_gap(tex,src)   # 旧刀刻图才垫剪纸白边；新图自带粗轮廓
 	draw_texture_rect_region(tex,actor_rect,src)
