@@ -208,7 +208,7 @@ static func sense_cases() -> Array:
 
 static func flaw_cases() -> Array:
 	var out: Array = []
-	# 柴火垛「第一次不生效」、足球「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
+	# 柴火垛「第一次不生效」、洋葱「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
 	out.append_array(_both("nidianzi", [0], ["每次少 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):

@@ -590,7 +590,7 @@ static func _stash_order(acts: PackedStringArray) -> PackedStringArray:
 			for i in acts.size():
 				if i != at:
 					out.append(acts[i])
-			# 「下次触发时」那半句放在最后（第五轮试玩：破缸「放下，放一个重 89 的方块」读不出是一块还是两块）
+			# 「下次触发时」那半句放在最后（第五轮试玩：投石机「放下，放一个重 89 的方块」读不出是一块还是两块）
 			var shape := acts[at].get_slice("变成", 1)
 			var tail := "，下次触发时变成%s放下" % shape
 			if core_len("，".join(out) + tail + "。") + 6 > MAX_CHARS:   # 连着说太长（前面还有「每 6 秒：」）：另起一句
