@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="266 40" data-mouth="252 274" data-open="256 465">
+  <g id="pad">
+    <path d="M125 279L59 165L109 143L177 260Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M108 293L166 259H402V424L343 465H108Z" fill="#FFFCF3"/>
+    <path d="M239.4 79C208.6 0.9 319.6 1 288.7 79L288.7 79C353.4 25.7 387.7 131.3 303.9 126L303.9 126C374.7 171.1 284.8 236.3 264 155L264 155C243 236.2 153.2 170.9 224 126L224 125.9C140.3 131.1 174.7 25.5 239.3 79Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M125 279L59 165L109 143L177 260Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M83 158L150 267" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M108 293L166 259H402V424L343 465H108Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M108 293L166 259H402L343 293Z" fill="#594469" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M343 293L402 259V424L343 465Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M112 294H344" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M116 328H342M117 425H342" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M211 270C188 252 332 244 326 228C321 216 178 245 182 222C184 206 321 204 310 181" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M239.4 79C208.6 0.9 319.6 1 288.7 79L288.7 79C353.4 25.7 387.7 131.3 303.9 126L303.9 126C374.7 171.1 284.8 236.3 264 155L264 155C243 236.2 153.2 170.9 224 126L224 125.9C140.3 131.1 174.7 25.5 239.3 79Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M238 113a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+  <g id="cuts">
+    <path d="M157 458L291 465L216 469Z M372 444L390 428L377 434Z" fill="#FFFCF3"/>
+  </g>
+</svg>
