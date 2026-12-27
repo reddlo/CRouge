@@ -40,11 +40,14 @@ CASES = {
     "block": ["BLOCK_PASS"],
     "card_tags": ["CARDTAG_PASS"],
 }
-# 两千场逐拍核对桶数（审查四 8）要跑五十多秒，这一项放宽到 90 秒
-SLOW = {"water": 90}
+# 时限只防卡死，不当性能检查：两千场逐拍核对（water）空闲时要七十秒，battle 三十多秒；
+# 几条线同时跑、机器忙时会慢一倍多（12-27 因此误报过两次），所以都放宽。
+SLOW = {"water": 240, "battle": 180}
+LIMIT = 120
+WORKERS = 3   # 同时跑几组；每组各用自己的用户目录
 
 
-def launch(root, sandbox, *args, limit=55):
+def launch(root, sandbox, *args, limit=LIMIT):
     cmd = [GODOT, "--headless", "--path", root, *args]
     flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS if platform.system() == "Windows" else 0
     result = subprocess.run(cmd, timeout=limit, capture_output=True, text=True, encoding="utf8",
@@ -57,7 +60,7 @@ def launch(root, sandbox, *args, limit=55):
 
 
 def check(name, markers, sandbox, root=ROOT):
-    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd", limit=SLOW.get(name, 55))
+    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd", limit=SLOW.get(name, LIMIT))
     print(output.strip(), flush=True)
     if any(m not in output for m in markers):
         raise SystemExit(f"{name} 未完成")
@@ -83,14 +86,25 @@ def main():
     scratch = HERE / ".scratch"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as sandbox:
-        # 两条线用不同的用户目录，避免同时改 Godot 日志。
-        rounds = Path(sandbox) / "simulation"
-        rounds.mkdir()
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            simulation = pool.submit(real_round, rounds)
+        # 每组用不同的用户目录，避免同时改 Godot 日志。一组不过也接着跑完，最后一起报。
+        failed = []
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            jobs = {}
+            rounds = Path(sandbox) / "simulation"
+            rounds.mkdir()
+            jobs["flow"] = pool.submit(real_round, rounds)
             for name, markers in CASES.items():
-                check(name, markers, sandbox)
-            simulation.result()
+                home = Path(sandbox) / f"home-{name}"
+                home.mkdir()
+                jobs[name] = pool.submit(check, name, markers, home)
+            for name, job in jobs.items():
+                try:
+                    job.result()
+                except (Exception, SystemExit) as why:
+                    failed.append(name)
+                    print(f"[{name}] 未通过：{str(why)[-300:]}", flush=True)
+        if failed:
+            raise SystemExit("没过的组：" + "、".join(failed))
     print(f"VIEW_PASS {len(CASES)+1} 组，{time.monotonic()-start:.2f} 秒")
 
 
