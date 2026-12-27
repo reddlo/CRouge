@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="jieqiuluo" data-name="接球箩" data-slots="2" data-tier="3" data-hook="179 92" data-mouth="231 195" data-open="256 432">
+  <g transform="rotate(-6 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#181926" d="M24 169 C24 84 480 84 480 169 C480 242 24 242 24 169 Z"/>
+    <path d="M24 169 C24 235 480 235 480 169 L435 246 C400 304 101 304 68 246 Z"/>
+    <path d="M62 220 L91 431 L414 431 L443 220 Z"/>
+  </g>
+  <g transform="rotate(-6 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M62 220 L91 431 L414 431 L443 220 Z"/>
+    <path d="M24 169 C24 84 480 84 480 169 C480 242 24 242 24 169 Z"/>
+  </g>
+  <g transform="rotate(-6 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M62 220 L91 431 L414 431 L443 220 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M24 169 C24 84 480 84 480 169 C480 242 24 242 24 169 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M24 169 C24 235 480 235 480 169 L435 246 C400 304 101 304 68 246 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M43 212 C76 261 427 261 462 212"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M77 312 Q252 345 427 312 M84 361 Q252 385 420 361 M150 280 L161 406 M252 287 V406 M353 280 L342 406"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M67 406 H438 V450 H67 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M94 233 C93 -21 407 -21 411 233"/>
+    <path fill="none" stroke="#748249" stroke-width="8" d="M94 233 C93 -21 407 -21 411 233"/>
+    <path d="M58 187 L100 198 L119 270 L87 261 Z M404 198 L445 187 L416 261 L384 270 Z"/>
+  </g>
+  <g transform="rotate(-6 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M320 237 L300 232 L305 252 Z"/>
+  </g>
+</svg>

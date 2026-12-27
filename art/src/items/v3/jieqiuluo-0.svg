@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="jieqiuluo" data-name="接球箩" data-slots="2" data-tier="0" data-hook="179 92" data-mouth="231 195" data-open="256 432">
+  <g transform="rotate(-24 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#181926" d="M55 198 C55 127 450 127 450 198 C450 259 55 259 55 198 Z"/>
+    <path d="M55 198 C55 251 450 251 450 198 L446 239 C415 292 89 292 59 239 Z"/>
+    <path d="M63 228 L109 407 Q250 454 393 407 L440 228 Z"/>
+  </g>
+  <g transform="rotate(-24 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M63 228 L109 407 Q250 454 393 407 L440 228 Z"/>
+    <path d="M55 198 C55 127 450 127 450 198 C450 259 55 259 55 198 Z"/>
+  </g>
+  <g transform="rotate(-24 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M63 228 L109 407 Q250 454 393 407 L440 228 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M55 198 C55 127 450 127 450 198 C450 259 55 259 55 198 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M55 198 C55 251 450 251 450 198 L446 239 C415 292 89 292 59 239 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M81 281 Q254 331 426 281 M87 328 Q252 374 415 328 M102 374 Q249 412 402 374 M150 260 L169 406 M252 278 V429 M352 265 L333 416"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M93 256 C72 7 427 7 409 261"/>
+    <path fill="none" stroke="#748249" stroke-width="8" d="M93 256 C72 7 427 7 409 261"/>
+    <path d="M74 201 L116 216 L114 257 L77 245 Z M389 214 L429 201 L426 246 L386 256 Z M293 241 L311 263 L325 238 Z"/>
+  </g>
+  <g transform="rotate(-24 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M154 177 L186 154 L166 174 Z"/>
+  </g>
+</svg>
