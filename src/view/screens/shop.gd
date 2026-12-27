@@ -45,17 +45,27 @@ func reset_page() -> void:
 	if not delivery.is_empty():
 		deliver.call_deferred(delivery,view)
 		delivery = {}
-	selected = 0
+	# 审查四 13：任何时候回到商店都不默认选中；只留玩家自己刚点过、还没卖掉的那件。
+	# 「哪一趟」带上这一局的种子和货，换一局、刷新过都算新的一趟。
+	var kept: int = selected
+	selected = -1
 	inspected = -1
-	var visit: String = "%d/%d/%s" % [int(top.get("day",0)),int(top.get("step",0)),str(body.get("who",""))]
+	var visit: String = "%s/%d/%d/%s/%s" % [str(top.get("seed",top.get("run",""))),int(top.get("day",0)),int(top.get("step",0)),
+		str(body.get("who","")),",".join(body.goods.map(func(g: Dictionary) -> String: return str(g.card.get("id",""))))]
 	if visit != _visit:
 		_visit = visit
-		selected = -1
+		_picked = ""
 		return
-	for i: int in body.goods.size():
-		if not body.goods[i].sold:
-			selected = i
-			break
+	if kept >= 0 and kept < body.goods.size() and not body.goods[kept].sold and str(body.goods[kept].card.get("id","")) == _picked:
+		selected = kept
+		inspected = kept
+
+## 玩家点过的那件（货的 id）：只有它能在回到商店时留着选中。
+var _picked: String = ""
+func pick_good(i: int) -> void:
+	selected = i
+	inspected = i
+	_picked = str(body.goods[i].card.get("id",""))
 
 func paint() -> void:
 	header()
@@ -231,8 +241,7 @@ func trigger(id: String) -> void:
 	if overlay == "" and held.is_empty() and id.begins_with("good"):
 		var z: Dictionary = zone(id)
 		if not z.is_empty():
-			selected = int(z.action.i)
-			inspected = selected
+			pick_good(int(z.action.i))
 			queue_redraw()
 		return
 	if overlay == "" and id in ["leave","pause","reroll","service","tonight","quests","buy"]:
@@ -247,8 +256,7 @@ func click(down: bool) -> void:
 	if down and overlay == "" and held.is_empty():
 		var z: Dictionary = hit(pointer)
 		if z.get("id","").begins_with("good") and z.get("why","") != "":
-			selected = int(z.action.i)
-			inspected = selected
+			pick_good(int(z.action.i))
 	var finish_drag: bool = not down and dragged and overlay == ""
 	super.click(down)
 	# 拖到无效格也要收手，下一次点击直接作用于按钮。
@@ -275,8 +283,8 @@ func hover(_z: Dictionary) -> void:
 
 func take(z: Dictionary) -> void:
 	if z.id.begins_with("good"):
+		pick_good(int(z.action.i))
 		inspected = -1
-		selected = int(z.action.i)
 	super.take(z)
 
 func drop(z: Dictionary) -> void:
