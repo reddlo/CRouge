@@ -187,7 +187,7 @@ func buttons() -> void:
 	if not manual:
 		primary_button("take_plank","就要这块",{"do":"pick","i":int(offers[selected].get("i",selected))})
 	elif spare_full:
-		primary_button("skip","不要了",{"do":"leave"})
+		primary_button("skip","不拿，离开",{"do":"leave"})
 	elif not paving():
 		primary_button("take_plank","拿起这块",{})
 	else:
@@ -311,7 +311,7 @@ func paint_overlay() -> void:
 		button(id,Rect2(x,666,681,109),"顶掉「%s」" % mats[i].name,z,replacing == i)
 		option(id)
 	words(Rect2(243,819,889,87),"换下来的还能挪到别段。",31,PLUM)
-	button("back",Rect2(1278,819,382,87),"再想想")
+	button("back",Rect2(1278,819,382,87),"返回")
 
 func paint_front() -> void:
 	if not paving():

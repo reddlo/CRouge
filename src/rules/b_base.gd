@@ -99,6 +99,27 @@ var relid_ticks: int
 var goo_cap: int
 var goo_rest: int
 var goo_spill: int
+var ramp_ticks := PackedInt32Array()     # 每桶最短时间（rules.call_ramp，第 13 节）：第 1、2、3… 桶至少几拍；空 = 照 call_ticks
+var ramp_side := [false, false]           # 这一边用不用逐桶的最短时间
+var ramp_pct := PackedInt32Array([100, 100])   # 开关或阵容改了一声几拍的，逐桶秒数按这个比例
+const RAMP_UNIT := 600
+var ramp_late := 0                        # 这一拍起每桶最短时间至多 ramp_late_ticks（rules.call_ramp_late，0 = 不换）
+var ramp_late_ticks := 0
+
+
+## 这一边眼下装一桶要几拍（按正在装的那一桶算，后半场按缩短后的算）。停装、多装都按它折。
+func bucket_ticks(side: int) -> int:
+	if not ramp_side[side]:
+		return side_ticks[side]
+	var tk := ramp_ticks[mini(announced[side], ramp_ticks.size() - 1)]
+	if ramp_late > 0 and t >= ramp_late:
+		tk = mini(tk, ramp_late_ticks)
+	return maxi(1, tk * ramp_pct[side] / 100)
+
+
+## 一拍装进多少份（逐桶最短时间时是 RAMP_UNIT ÷ 这一桶的拍数，平常是 1）。
+func bucket_inc(side: int) -> int:
+	return side_ticks[side] / bucket_ticks(side) if ramp_side[side] else 1
 var rushed := PackedInt32Array([0, 0])   # 每边这一场被抢了几拍
 var borrowed := false                 # 正在替别人做（套着的、照做的）：不吃加值
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="geban"><g id="base"><rect x="64" y="80" width="26" height="12" fill="#748249"/>
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-arrow" transform="translate(66 44) scale(0.5000) rotate(20)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g>
+  <path fill="#181926" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g><g id="part2-sink" transform="translate(26 56) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3">
+  <rect fill="#FFFCF3" x="-36" y="-34" width="52" height="52" rx="3" transform="rotate(-23 -10 -8)"/>
+  <path fill="#FFFCF3" d="M-44 2C-13 -13 -8 19 23 5Q34 0 44 4V37H-44Z"/>
+</g>
+  <rect fill="#181926" x="-36" y="-34" width="52" height="52" rx="3" transform="rotate(-23 -10 -8)"/>
+  <path fill="#60D6E6" d="M-44 2C-13 -13 -8 19 23 5Q34 0 44 4V37H-44Z"/>
+</g><g id="part3-tide" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -9L-17 -44L10 -9H-5V42H-30V-9Z"/>
+  <path fill="#FFFCF3" d="M6 6C22 -7 28 19 44 5V42H6Z"/>
+</g>
+  <path fill="#181926" d="M-44 -9L-17 -44L10 -9H-5V42H-30V-9Z"/>
+  <path fill="#60D6E6" d="M6 6C22 -7 28 19 44 5V42H6Z"/>
+</g></svg>

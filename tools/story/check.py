@@ -232,6 +232,11 @@ def check_body(s, where, verbs, rep):
     if total > LIMITS["stage"]:
         rep.errs.append(f"{where}: 场面 {total} 字，上限 {LIMITS['stage']}")
     gate.check_text(s["stage"], None, where + ".stage", rep.errs, rep.warns)
+    # 路口卡片只放得下这么多：带「需要：」那一行（选项里有装委托、交出物品的）的只剩 4 行
+    need = any(isinstance(v, dict) and next(iter(v), "") in ("quest_in", "lose_item") for c in s["choices"] for v in c.get("now", []))
+    card = LIMITS["card_need"] if need else LIMITS["card"]
+    if clen(s["stage"]) > card:
+        rep.errs.append(f"{where}.stage: 路口卡片装不下：{clen(s['stage'])} 字，上限 {card}" + ("（带「需要」那一行）" if need else ""))
     if not 2 <= len(s["lines"]) <= 4:
         rep.errs.append(f"{where}: 对白要 2 到 4 句，现在 {len(s['lines'])}")
     for i, ln in enumerate(s["lines"]):
@@ -450,6 +455,8 @@ def main():
     check_keys.run_all(ROOT, STORY, rep, load)
     import check_quotes
     check_quotes.run_all(ROOT, rep)
+    import check_looks
+    check_looks.run_all(ROOT, STORY, rep, load)
     print(f"场面 {stats['total']} 段；分组 {stats['group']}；看架子 {stats['shelf']} 段")
     print("每位段数：" + "，".join(f"{p}{stats['people'].get(p, 0)}" for p in RESIDENTS))
     print("线索出现段数：" + json.dumps(stats["clue"], ensure_ascii=False))

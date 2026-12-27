@@ -3,7 +3,8 @@
     py -3 -B art/src/items/v3/pack.py pack [编号 ...]      导成 assets/art/items/<编号>/，省略编号打包 v3 里全部
     py -3 -B art/src/items/v3/pack.py check [编号 ...]     只检查，不写
     py -3 -B art/src/items/v3/pack.py sheet 批名 [编号 ...] 拼一张整图到 art/src/items/v3/sheets/批名.png
-    py -3 -B art/src/items/v3/pack.py marks                小图标 art/samples/flat/marks/v3/ 进 assets/art/marks
+    py -3 -B art/src/items/v3/pack.py marks                族标和状态图标（只有 families、states 两组）art/samples/flat/marks/v3/ 进 assets/art/marks；
+                                                           木板、配件、强化、缺陷四组不归这里，用 art/src/marks/v3/compose.py
     可加 --src 目录 --out 目录（试通用），--engine 打包后用 Godot 无界面导入验一遍。
 
 源稿：art/src/items/v3/<编号>-<0..3>.svg，512 见方，分层 pad（垫色）、belly（肚子）、ink（墨）、cuts（刀口），
@@ -54,6 +55,7 @@ CROSS_EXEMPT = {
     ("qiudan", "yaopen"): "旧图药盆以后重画（2026-12-27 统筹定）",
     ("qiudan", "yancaitan"): "旧图腌菜坛以后重画（2026-12-27 统筹定）",
     ("dingzhen", "leishi"): "顶针带小坑、垒石分层，盲认分得开（2026-12-27 统筹定）",
+    ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
 # 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
 BELLY_EXEMPT = {"chaihuoduo": 0.25}
@@ -397,14 +399,17 @@ def sheet(name, keys, out):
 
 # ---------- 小图标 ----------
 
+MARK_GROUPS = ("families", "states")   # 只有这两组正式稿在游戏里；planks、parts、dents、flaws 由 art/src/marks/v3/compose.py 拼
+
+
 def marks(src, out):
-    groups = {g: json.loads((out / g / "meta.json").read_text("utf8")) for g in ("families", "states")}
+    groups = {g: json.loads((out / g / "meta.json").read_text("utf8")) for g in MARK_GROUPS}
     done = []
     for path in sorted(src.glob("*.svg")):
         key = path.stem
         group = next((g for g, m in groups.items() if key in m["items"]), None)
         if not group:
-            print("不认识的小图标", path.name, "（要用 families 或 states 里的编号）")
+            print("不认识的小图标", path.name, "（这里只收 families、states 的编号，木板、配件、强化、缺陷走 compose.py）")
             continue
         root = ET.parse(path).getroot()
         first = next((el for el in root if tag(el) == "rect"), None)

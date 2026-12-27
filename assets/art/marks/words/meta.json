@@ -1,0 +1,389 @@
+{
+ "names": {
+  "桶": "桶",
+  "重量": "重量",
+  "金币": "金币",
+  "内侧": "内侧",
+  "中间": "中间",
+  "外侧": "外侧",
+  "方块": "方块",
+  "圆球": "圆球",
+  "泥巴": "泥巴",
+  "气泡": "气泡",
+  "触发": "触发",
+  "减速": "减速",
+  "封住": "封住",
+  "加速": "加速",
+  "快进": "快进",
+  "快进过头": "快进过头",
+  "白白浪费": "白白浪费",
+  "委托": "委托",
+  "提前触发": "提前触发",
+  "差不多重": "差不多重",
+  "倒退": "倒退",
+  "固定": "固定",
+  "攒": "攒",
+  "挡板": "挡板",
+  "尖刺": "尖刺",
+  "防减速": "防减速",
+  "嘲讽": "嘲讽",
+  "放进去": "放进去",
+  "大容量": "大容量",
+  "等级": "等级",
+  "合成升级": "合成升级",
+  "配件": "配件",
+  "强化": "强化",
+  "缺陷": "缺陷",
+  "木板": "木板",
+  "水位": "水位",
+  "一堆": "一堆",
+  "倍数": "倍数",
+  "推": "推",
+  "削掉": "削掉",
+  "复制": "复制",
+  "吃掉": "吃掉",
+  "正对面": "正对面",
+  "掉水": "掉水",
+  "放": "放",
+  "帮人": "帮人"
+ },
+ "items": {
+  "桶": {
+   "file": "w01.png",
+   "name": "桶",
+   "parts": [
+    "bucket"
+   ]
+  },
+  "重量": {
+   "file": "w02.png",
+   "name": "重量",
+   "parts": [
+    "weight"
+   ]
+  },
+  "金币": {
+   "file": "w03.png",
+   "name": "金币",
+   "parts": [
+    "weight",
+    "dots3"
+   ]
+  },
+  "内侧": {
+   "file": "w04.png",
+   "name": "内侧",
+   "parts": [
+    "lever",
+    "dots1"
+   ]
+  },
+  "中间": {
+   "file": "w05.png",
+   "name": "中间",
+   "parts": [
+    "lever",
+    "dots2"
+   ]
+  },
+  "外侧": {
+   "file": "w06.png",
+   "name": "外侧",
+   "parts": [
+    "lever",
+    "dots3"
+   ]
+  },
+  "方块": {
+   "file": "w07.png",
+   "name": "方块",
+   "parts": [
+    "square"
+   ]
+  },
+  "圆球": {
+   "file": "w08.png",
+   "name": "圆球",
+   "parts": [
+    "ball"
+   ]
+  },
+  "泥巴": {
+   "file": "w09.png",
+   "name": "泥巴",
+   "parts": [
+    "goo"
+   ]
+  },
+  "气泡": {
+   "file": "w10.png",
+   "name": "气泡",
+   "parts": [
+    "bubble"
+   ]
+  },
+  "触发": {
+   "file": "w11.png",
+   "name": "触发",
+   "parts": [
+    "burst"
+   ]
+  },
+  "减速": {
+   "file": "w12.png",
+   "name": "减速",
+   "parts": [
+    "mud"
+   ]
+  },
+  "封住": {
+   "file": "w13.png",
+   "name": "封住",
+   "parts": [
+    "lid"
+   ]
+  },
+  "加速": {
+   "file": "w14.png",
+   "name": "加速",
+   "parts": [
+    "lid_open"
+   ]
+  },
+  "快进": {
+   "file": "w15.png",
+   "name": "快进",
+   "parts": [
+    "pour"
+   ]
+  },
+  "快进过头": {
+   "file": "w16.png",
+   "name": "快进过头",
+   "parts": [
+    "pour",
+    "spill"
+   ]
+  },
+  "白白浪费": {
+   "file": "w17.png",
+   "name": "白白浪费",
+   "parts": [
+    "spill",
+    "x"
+   ]
+  },
+  "委托": {
+   "file": "w18.png",
+   "name": "委托",
+   "parts": [
+    "jar",
+    "arrow"
+   ]
+  },
+  "提前触发": {
+   "file": "w19.png",
+   "name": "提前触发",
+   "parts": [
+    "burst",
+    "arrow"
+   ]
+  },
+  "差不多重": {
+   "file": "w20.png",
+   "name": "差不多重",
+   "parts": [
+    "lever"
+   ]
+  },
+  "倒退": {
+   "file": "w21.png",
+   "name": "倒退",
+   "parts": [
+    "pour",
+    "arrow"
+   ]
+  },
+  "固定": {
+   "file": "w22.png",
+   "name": "固定",
+   "parts": [
+    "nail"
+   ]
+  },
+  "攒": {
+   "file": "w23.png",
+   "name": "攒",
+   "parts": [
+    "jar",
+    "landing"
+   ]
+  },
+  "挡板": {
+   "file": "w24.png",
+   "name": "挡板",
+   "parts": [
+    "wall"
+   ]
+  },
+  "尖刺": {
+   "file": "w25.png",
+   "name": "尖刺",
+   "parts": [
+    "spike"
+   ]
+  },
+  "防减速": {
+   "file": "w26.png",
+   "name": "防减速",
+   "parts": [
+    "shield"
+   ]
+  },
+  "嘲讽": {
+   "file": "w27.png",
+   "name": "嘲讽",
+   "parts": [
+    "flag"
+   ]
+  },
+  "放进去": {
+   "file": "w28.png",
+   "name": "放进去",
+   "parts": [
+    "jar"
+   ]
+  },
+  "大容量": {
+   "file": "w29.png",
+   "name": "大容量",
+   "parts": [
+    "jar",
+    "dots3"
+   ]
+  },
+  "等级": {
+   "file": "w30.png",
+   "name": "等级",
+   "parts": [
+    "dots3"
+   ]
+  },
+  "合成升级": {
+   "file": "w31.png",
+   "name": "合成升级",
+   "parts": [
+    "clamp"
+   ]
+  },
+  "配件": {
+   "file": "w32.png",
+   "name": "配件",
+   "parts": [
+    "cross"
+   ]
+  },
+  "强化": {
+   "file": "w33.png",
+   "name": "强化",
+   "parts": [
+    "square",
+    "dots3"
+   ]
+  },
+  "缺陷": {
+   "file": "w34.png",
+   "name": "缺陷",
+   "parts": [
+    "split"
+   ]
+  },
+  "木板": {
+   "file": "w35.png",
+   "name": "木板",
+   "parts": [
+    "lever",
+    "square"
+   ]
+  },
+  "水位": {
+   "file": "w36.png",
+   "name": "水位",
+   "parts": [
+    "tide"
+   ]
+  },
+  "一堆": {
+   "file": "w37.png",
+   "name": "一堆",
+   "parts": [
+    "dots2"
+   ]
+  },
+  "倍数": {
+   "file": "w38.png",
+   "name": "倍数",
+   "parts": [
+    "lever",
+    "x"
+   ]
+  },
+  "推": {
+   "file": "w39.png",
+   "name": "推",
+   "parts": [
+    "arrow"
+   ]
+  },
+  "削掉": {
+   "file": "w40.png",
+   "name": "削掉",
+   "parts": [
+    "blade"
+   ]
+  },
+  "复制": {
+   "file": "w41.png",
+   "name": "复制",
+   "parts": [
+    "copy"
+   ]
+  },
+  "吃掉": {
+   "file": "w42.png",
+   "name": "吃掉",
+   "parts": [
+    "jar",
+    "x"
+   ]
+  },
+  "正对面": {
+   "file": "w43.png",
+   "name": "正对面",
+   "parts": [
+    "link"
+   ]
+  },
+  "掉水": {
+   "file": "w44.png",
+   "name": "掉水",
+   "parts": [
+    "sink"
+   ]
+  },
+  "放": {
+   "file": "w45.png",
+   "name": "放",
+   "parts": [
+    "landing"
+   ]
+  },
+  "帮人": {
+   "file": "w46.png",
+   "name": "帮人",
+   "parts": [
+    "feather"
+   ]
+  }
+ }
+}

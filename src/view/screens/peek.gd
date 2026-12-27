@@ -4,6 +4,7 @@ const Detail := preload("res://src/view/common/item_card.gd")
 const Shelf := preload("res://src/view/screens/shelf.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Notes := preload("res://src/view/common/term_notes.gd")
+const Tags := preload("res://src/view/common/card_tags.gd")
 const PARTS := ["触发配件","加成配件","里面装着","效果配件","强化"]   # 15 换词：口、壁、肚、底、痕
 
 var panel: Rect2
@@ -18,6 +19,13 @@ var footnotes: Array[String] = []
 var note_keys: Array[String] = []
 ## 画出来的词脚注占的框（画面坐标）和词的键：点一下直接到词表那一条（14 第 8 条）。
 var note_boxes: Array[Dictionary] = []
+## 卡头本事小标签画在哪（画面坐标）和词的键：悬停出名词解释，点一下到词表那一条。
+var tag_boxes: Array[Dictionary] = []
+var hot_tag: String = "":
+	set(value):
+		if value != hot_tag:
+			hot_tag = value
+			queue_redraw()
 var pending: Dictionary = {}
 var foot_id: String
 
@@ -59,8 +67,13 @@ func turn(direction: int) -> bool:
 	return true
 
 func _draw() -> void:
+	_draw_card()
+	tag_tip()
+
+func _draw_card() -> void:
 	audit.clear()
 	note_boxes.clear()
+	tag_boxes.clear()
 	common.begin(Vector2.ZERO,large,Cut.motion)
 	layer = 6
 	pages = 1
@@ -85,6 +98,38 @@ func _draw() -> void:
 	common.finish()
 	if pages > 1:
 		page_hint(r)
+
+const BODY_POINT := 29   # 窄栏、宽栏读条正文的字号（read_rows 起手那一号），本事小标签跟它同一档
+
+## 本事小标签（描边小框），从 area 左上角排，放不下折行；返回下面正文从哪开始（没有本事就原地，不留空行）。
+func tag_row(card: Dictionary, area: Rect2, pt: int) -> float:
+	var boxes: Array[Dictionary] = Tags.place(card,area,roundi(pt*(1.25 if large else 1.0)),_body)
+	for b: Dictionary in boxes:
+		var hot: bool = hot_tag == b.key
+		Tags.frame(self,b.rect,INK,hot)
+		words(b.rect.grow_individual(2-Tags.PAD,0,2-Tags.PAD,0),b.text,pt,PAPER if hot else INK,false,1)
+		tag_boxes.append({"key":b.key,"rect":b.rect})
+	return area.position.y if boxes.is_empty() else boxes.back().rect.end.y+Tags.ROW_GAP
+
+## 悬停在标签上：标签下面压一条墨底的名词解释（放不下就摆到标签上面），不挤动正文。
+func tag_tip() -> void:
+	if hot_tag == "":
+		return
+	for b: Dictionary in tag_boxes:
+		if b.key != hot_tag:
+			continue
+		var text: String = Tags.explain(hot_tag).replace("　","：")
+		if text == "":
+			return
+		var w: float = panel.size.x-24
+		var lines: int = wrap_text(_body,text,30 if large else 24,w-20).size()
+		var h: float = lines*(30 if large else 24)*1.17+16
+		var at := Rect2(panel.position.x+12,b.rect.end.y+4,w,h)
+		if at.end.y > panel.end.y-4:
+			at.position.y = b.rect.position.y-4-h
+		draw_rect(at,INK)
+		words(at.grow(-8),text,24,PAPER,false,0,lines)
+		return
 
 func draw_pair(r: Rect2) -> void:
 	if r.size.y >= 278 and r.size.x > 900:
@@ -178,15 +223,12 @@ func single(card: Dictionary, r: Rect2) -> void:
 		content.size.y -= 44   # 窄说明栏底下留一行给翻页提示
 	content = annotate(content)
 	slab(content,PAPER,-1)
-	read_rows(content.grow_individual(-6,-5,-11,-5),effects(card))
+	var body: Rect2 = content.grow_individual(-6,-5,-11,-5)
+	var below: float = tag_row(card,Rect2(body.position,Vector2(body.size.x-21,0)),BODY_POINT)
+	read_rows(body.grow_individual(0,body.position.y-below,0,0),effects(card))
 	slab(title,PLUM,-2)
 	var heading: String = str(card.name)+"  ·  "+str(TIERS[int(card.get("tier",0))])
-	var meta: String = "占 %d 格" % int(card.get("cells",1))
-	if card.get("fam","") != "":
-		meta += " · "+Copy.family_name(str(card.fam))
-	# 单字标签（方、尖……）不上这行：效果句里已经写了放什么块、有没有尖刺（17：旧卡上的「方」看不懂）
-	if float(card.get("secs",0)) > 0 and (card.get("lines",[]).is_empty() or not str(card.lines[0]).contains(" 秒")):
-		meta += " · 每 "+str(float(card.secs)).trim_suffix(".0")+" 秒"
+	var meta: String = Tags.head(card)   # 本事小标签不上这行，另起一行画在效果上面
 	if card.get("tonight_only",false):
 		meta += "  只借今晚"
 	if wide:
@@ -249,6 +291,8 @@ func comparison(i: int, r: Rect2) -> void:
 	else:
 		var lines: Array = data.get("lines",[])
 		var previous: Array = other.get("lines",[])
+		var top: float = tag_row(data,Rect2(body.position+Vector2(13,4),Vector2(body.size.x-47,0)),BODY_POINT)
+		body = body.grow_individual(0,body.position.y+4-top,0,0)
 		for k: int in mini(lines.size(),Copy.MAX_LINES):
 			var line: String = Copy.line(lines,k)
 			var changed: bool = k >= previous.size() or lines[k] != previous[k]
@@ -331,7 +375,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var points: Array = EFFECT_POINTS.filter(func(p: int) -> bool: return roundi(p*scale) >= EFFECT_FLOOR)
 	var pt: int = points.back()
 	var head: Array = [54,40,8]
-	var need: float = _block_height(effects,pt,w,scale)+_block_height(extras,note_pt,w,scale)
+	var need: float = _block_height(effects,pt,w,scale)+_block_height(extras,note_pt,w,scale)+Tags.block_height(card,w,roundi(pt*scale),_body)
 	if need > bottom-y-102:
 		head = [46,34,4]
 		_gap = 3.0
@@ -343,27 +387,18 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" → "+level
 	words(Rect2(x,y,w,head[0]-2),str(card.get("name",""))+"  "+level,36,INK,true)
 	y += head[0]
-	var meta := PackedStringArray()
-	if int(card.get("cells",1)) > 0:
-		meta.append("占 %d 格" % int(card.get("cells",1)))
-	if str(card.get("fam","")) != "":
-		meta.append(Copy.family_name(str(card.fam)))
-	# 引擎线 12-27：卡头写多久一次用卡片的 every（真正按时触发的那个，空串就不写）；没给这个字段的旧卡才按 secs 写
-	if card.has("every"):
-		if str(card.every) != "":
-			meta.append(str(card.every))
-	elif float(card.get("secs",0)) > 0:
-		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
 	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」
 	var doing: String = captions[1] if captions.size() == 2 and before.is_empty() else ""
-	words(Rect2(x,y,w,head[1]-6),doing if doing != "" else "  ·  ".join(meta),24,GREEN if doing != "" else PLUM,doing != "")
+	words(Rect2(x,y,w,head[1]-6),doing if doing != "" else Tags.head(card).replace(" · ","  ·  "),24,GREEN if doing != "" else PLUM,doing != "")
 	y += head[1]
 	draw_line(Vector2(x,y),Vector2(x+w,y),INK,2)
 	y += head[2]
+	# 本事小标签另起一行，字和效果同一档：字号连同标签一起试
 	for p: int in points:
-		if _block_height(effects,p,w,scale)+extras_h <= bottom-y:
+		if Tags.block_height(card,w,roundi(p*scale),_body)+_block_height(effects,p,w,scale)+extras_h <= bottom-y:
 			pt = p
 			break
+	y = tag_row(card,Rect2(x,y,w,0),pt)
 	var old_rows: Array[String] = []
 	if not before.is_empty():
 		old_rows = Copy.rows(before)

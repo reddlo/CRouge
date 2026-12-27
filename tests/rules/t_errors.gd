@@ -52,6 +52,7 @@ static func _side_ticks() -> bool:
 	var got := [Battle_.run(stone, empty, {"line": 120})["ticks"], Battle_.run(me8, empty, {"line": 120})["ticks"],
 		Battle_.run(stone, foe8, {"line": 120})["ticks"], Battle_.run(me8, empty, {"line": 120, "call_ticks": 12})["ticks"],
 		Battle_.run(stone, empty, {"line": 120, "call_ticks": 12})["ticks"]]
-	var good: bool = got == [90, 84, 90, 84, 96]
-	print("  一声几拍按边写：%s %s" % [got, "对" if good else "该是 [90, 84, 90, 84, 96]"])
+	# 每桶最短时间（rules.call_ramp 3、4、5 秒）：第 6 秒起沾水，18 秒满三桶；一声 8 拍的一边按八成（24、34、40 拍），12 拍按一成二
+	var good: bool = got == [180, 158, 180, 158, 208]
+	print("  一声几拍按边写：%s %s" % [got, "对" if good else "该是 [180, 158, 180, 158, 208]"])
 	return good

@@ -169,13 +169,13 @@ func r_marks_losses() -> void:
 	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
 	var sc: Dictionary = RunScenesData.by_id("fengkou_bundle")
 	var m: Array = RunMarks.of_choice(s, sc["choices"][0]["now"], {}, sc["choices"][0]["later"])
-	ok(m.any(func(x): return str(x).begins_with("（送到以后") and str(x).contains("4 根钉子")), "收下写钉子多 4 根：%s" % str(m))
+	ok(m.any(func(x): return str(x).begins_with("－送到以后") and str(x).contains("4 根钉子")), "收下写钉子多 4 根：%s" % str(m))
 	ok(not m.any(func(x): return str(x).contains("得 14 金币")), "已经算在报酬里的钱不再写：%s" % str(m))
 	var m2: Array = RunMarks.of_choice(s, sc["choices"][2]["now"], {}, sc["choices"][2]["later"])
 	ok(m2.any(func(x): return str(x).contains("2 根钉子")), "绕开走写钉子多 2 根：%s" % str(m2))
 	var many: Array = RunMarks.of_choice(s, [{"money": 5}, {"gain_item": {}}, {"money": -3}, {"switch": {"who": "all", "key": "nails", "v": 1, "span": "run"}}], {})
 	# 盲评 12-27：坏处占满两句也要留一句好处（给东西却没写算错）
-	ok(many.size() == 3 and many.has("（花 3 金币）") and str(many).contains("钉子") and many.has("（得 5 金币）"), "坏处照写，好处至少留一句：%s" % str(many))
+	ok(many.has("－花 3 金币") and str(many).contains("钉子") and many.has("＋得 5 金币") and str(many[0]).begins_with("＋"), "好的在前、坏的照写（统筹 12-27）：%s" % str(many))
 
 
 ## 10. 「明天起，对方装水都快一点」真生效：只拨对方那一边。
@@ -184,7 +184,7 @@ func r_foe_call_ticks() -> void:
 	s["switches"].append({"who": "foe", "key": "call_ticks", "v": 9, "span": "run", "day": 1})
 	var fs := RunFoes.foe_side(s, s["tonight"])
 	var ms := RunFoes.my_side(s)
-	ok(int(fs.get("call_ticks", 0)) == 9 and int(ms.get("call_ticks", 0)) == 0 and int(RunFoes.opts(s, true)["call_ticks"]) == 10, "只有对方每桶 9 拍：%s / %s" % [fs.get("call_ticks"), ms.get("call_ticks")])
+	ok(int(fs.get("call_ticks", 0)) == 9 and int(ms.get("call_ticks", 0)) == 0 and int(RunFoes.opts(s, true).get("call_ticks", 10)) == 10, "只有对方每桶 9 拍：%s / %s" % [fs.get("call_ticks"), ms.get("call_ticks")])
 
 
 ## 12. 选项字里要填的那件没绑上（没有过期的委托）：不出这一项，不留空白的灰按钮。

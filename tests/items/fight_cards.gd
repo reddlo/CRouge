@@ -193,8 +193,9 @@ static func _probes(db: Dictionary) -> Array:
 	var mid := [["lengbandeng", 1], ["@", 0], ["menban", 1]]
 	# 香蕉皮厚档：对面中段的只往里推（到近段），一次也不往梢段推
 	var inward := 0
-	for line in LINES:
-		for f in [FOE_PLAIN, FOE_SLOW]:
+	# 1 格小件涨法以后（9413ec32）这几种对面 12 秒上下就数满，香蕉皮只响一两下：加长水线、加一种轻的对面（第五轮）
+	for line in LINES + [200, 300]:
+		for f in [FOE_PLAIN, FOE_SLOW, FOE_LIGHT]:
 			for e in _by_hero(_log_of(db, mid, f, {"id": "xiangjiaopi", "tier": 1}, line), "移"):
 				var src := str(e["o"])
 				var dst := str(e["x"].get("to", ""))

@@ -139,7 +139,7 @@ static func put_mouth(def: Dictionary, spec: Dictionary, data: Dictionary) -> vo
 	if old.has("mod") and not new_m.has("mod"):
 		new_m["mod"] = old["mod"]
 	var r := B.mouth_ratio(B.mouth_of(old), new_m, int(def["secs"]), data)
-	var fresh := {"do": B.scale(old.get("do", []), r[0], r[1])}
+	var fresh := {"do": B.scale(old.get("do", []), r[0], r[1], true)}
 	for k in new_m:
 		fresh[k] = new_m[k]
 	abil[m] = fresh

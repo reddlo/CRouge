@@ -5,30 +5,30 @@ const READING := {
 	"read-parts":["parts-note","own1"],"read-foe":["terms-foe","foe0"],"read-loan":["loan","own1"],"read-map":["map","own1"],"read-tonight":["tonight","foe0"],"read-shop":["shop","own1"],
 	"read-pick":["pick","pick1"],"read-lay":["lay","own1"],"read-seen":["seen","entry0"],
 	"read-eight":["rack-eight","foe0"],"read-wild":["wild","foe0"],"read-three":["wild-three","villain0_0"],
-	"read-prize":["wild","loot0"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
+	"read-prize":["wild","loot0"],"read-tags":["shop-tags","good0"],"read-tags-foe":["shop-tags","good1"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
 }
 const SOURCE := {
 	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
-	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
+	"examine":"rack-past","choices":"event","choices-long":"event-long","choices-marks":"event","choices-marks-two":"event","event-narration":"event-reply","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
-const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
+const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two","choices-real1","choices-real2",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
 	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
-const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
+const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
@@ -107,7 +107,9 @@ static func special(n: String) -> Dictionary:
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
-	if n in ["shop-mixed","seen-full"]:
+	if n in ["choices-real1","choices-real2"]:
+		return real_choices(n)
+	if n in ["shop-mixed","seen-full","shop-tags"]:
 		return mixed_art(n)
 	if n == "shop-sold":
 		# 第五轮 4：一件买走了、几件买不起
@@ -454,6 +456,12 @@ static func variant(n: String) -> Dictionary:
 			manual_plank(view,n)
 		"pick-later":
 			extra_choices(view)
+		"choices-marks","choices-marks-two","choices","event":
+			signed_marks(view,n)   # 样张也用新写法（每条带＋／－），免得拿旧的「会影响之后的剧情」看走眼
+		"event-narration":
+			# 旁白以后会长到三句（七十来个字）：对白区放得下，字号不缩（假数据，等剧情线的到了对上）
+			var said := "雨点子打在板上，一下一下，像有人在底下数数。你蹲下去看了看，板缝里的水已经漫过了第二道刻线。远处有人喊了一声，没人应。"
+			view.body.reply = {"who":"","text":said,"aside":said}
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
@@ -716,7 +724,7 @@ static func other_actions(n: String) -> Array:
 			return ["tab1"]
 		"seen-past":
 			return ["tab2"]
-		"choices","choices-long","guide-event":
+		"choices","choices-long","choices-marks","choices-marks-two","choices-real1","choices-real2","guide-event":
 			return ["all","heard"]
 		"talk-all":
 			return ["all"]
@@ -782,8 +790,51 @@ static func mixed_art(n: String) -> Dictionary:
 				cards.append(c)
 		return {"phase":"seen","body":{"items":cards.slice(0,18),"people":[],"past":[]}}
 	var v: Dictionary = data("shop-long")
+	if n == "shop-tags":
+		# 卡头本事小标签：大肚坛 4 级三个本事（放不下一行要折）、乌坛 4 级一个、一件没有本事的
+		v.body.goods[0].card = real_card("dadutan",3)
+		v.body.goods[1].card = real_card("wutan",3)
+		v.body.goods[2].card = real_card("menhu",0)
+		return v
 	for i: int in NEW_ART.size():
 		v.body.goods[i].card = real_card(NEW_ART[i][0],NEW_ART[i][1])
 	v.bag.items[1] = real_card("menhu",2,int(v.bag.items[1].uid))
 	v.bag.items[3] = real_card("chengtuo",1,int(v.bag.items[3].uid))
 	return v
+
+## 事件选项小字分好坏（假数据）：剧情线会在每条前面带「＋」或「－」，好的苔绿、坏的灰紫，好的在前。
+## -two：一项好坏各几条，一行放不下折成两行，选项条跟着加高；再压暗一项看原因和小字一起放。
+static func signed_marks(view: Dictionary, n: String) -> void:
+	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（浅浅以后会记得）"],["－丢掉背包里的漏勺"]]
+	if n == "choices-marks-two":
+		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
+		view.body.choices[2].ok = false
+		view.body.choices[2].why = "背包里没有漏勺"
+	for i: int in mini(sets.size(),view.body.choices.size()):
+		view.body.choices[i].marks = sets[i]
+
+## 真局开出来的事件选项（剧情线带＋－的真小字），长小字要挪到选项文字下面一行。
+const REAL_CHOICES := {"choices-real1":["daodao_rope_end",2,"随手二"],"choices-real2":["",3,"按需"]}
+static func real_choices(n: String) -> Dictionary:
+	var want: Array = REAL_CHOICES[n]
+	var census := preload("res://src/run/choice_census.gd")
+	var best: Dictionary = {}
+	var most := -1
+	for sc: Dictionary in RunData.get_all()["scenes"]:
+		if want[0] != "" and str(sc.id) != want[0]:
+			continue
+		if str(sc.id).begins_with("ending_"):
+			continue
+		var s: Dictionary = census._open(sc,int(want[1]),str(want[2]))
+		if s.is_empty():
+			continue
+		var v: Dictionary = RunFlow.view(s)
+		if str(v.get("phase","")) != "event":
+			continue
+		var length: int = str(v.body.get("choices",[]).map(func(c: Dictionary) -> Array: return c.get("marks",[]))).length()
+		if length > most:
+			most = length
+			best = v
+		if want[0] != "":
+			break
+	return best

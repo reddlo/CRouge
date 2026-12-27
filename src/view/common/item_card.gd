@@ -7,6 +7,7 @@ const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
+const Tags := preload("res://src/view/common/card_tags.gd")
 
 var card: Dictionary = {}
 var figure := Item.new()
@@ -25,6 +26,10 @@ var _lines: Array[String] = []
 var _more: String = ""
 var _star_row: String = ""   # 「2 级解锁：……」写成卡上最后一行（主人 12-27：只有标签没内容不行）
 var _status: PackedStringArray = []
+var _badge_boxes: Array[Rect2] = []   # 卡头小标签的位置（悬停出名词解释，第五轮试玩）
+var _badge_keys: Array[String] = []
+var _tag_h := 0.0   # 本事小标签那一块（含下面空隙）多高；没有本事是 0
+const HEAD := 86.0  # 卡头（名字、占几格那行和下面那道刻线）的高度
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
@@ -87,6 +92,10 @@ func _hover_at(pos: Vector2) -> void:
 		if card.get("flavor"):
 			_term("风味")
 			return
+	for i: int in _badge_boxes.size():
+		if _badge_boxes[i].has_point(pos):
+			_term("tag:"+_badge_keys[i])
+			return
 	if _info_rect().has_point(pos) and _more:
 		_term("★")
 		return
@@ -145,7 +154,8 @@ func _measure(changes: Array[String]) -> void:
 		placed.append(i)
 	var body := maxi(1,_lines.size()+mini(2,_status.size()))
 	var foot_rows: int = _notes.size()+(1 if _star_row != "" else 0)
-	_line_h = minf(44.0,(size.y-107)/maxi(1,body+rows+foot_rows))
+	_tag_h = Tags.block_height(card,w,_tag_px())
+	_line_h = minf(44.0,(size.y-107-_tag_h)/maxi(1,body+rows+foot_rows))
 	_foot = size.y-21-_line_h*foot_rows
 	_body_bottom = _foot-_line_h*rows
 	for i: int in placed:
@@ -189,22 +199,35 @@ func _draw() -> void:
 		var line := _more if _explain == "★" else ""
 		if _explain == "风味":
 			line = str(card.get("flavor",""))
+		elif _explain.begins_with("tag:"):
+			line = Notes.text_of(_explain.substr(4))
 		var rect := Rect2(x-5,17,w+10,60)
 		Cut.slab(self,rect,Cut.INK,1)
 		_print(line,rect.grow(-7),Cut.px(26),Cut.PAPER)
 
 func _heading(x: float, w: float) -> void:
-	# 跟右侧物品卡同一套：「占 1 格 · 气泡 · 1 级」
-	var meta_parts := PackedStringArray(["占 %d 格" % int(card.get("cells",1))])
-	if str(card.get("fam","")) != "":
-		meta_parts.append(Copy.family_name(str(card.fam)))
-	meta_parts.append(Cut.TIERS[clampi(int(card.get("tier",0)),0,3)])
-	var meta := " · ".join(meta_parts)
+	# 跟右侧物品卡同一个入口：「占 1 格 · 气泡 · 每 6 秒」，名字旁没写等级，等级跟在末尾；本事另起一行
+	var meta := Tags.head(card,true)
 	Cut.text(self,str(card.get("name","")),Rect2(x,17,w*0.30,60),Cut.px(41),
 		Cut.INK,true,HORIZONTAL_ALIGNMENT_LEFT)
-	Cut.text(self,meta,Rect2(x+w*0.55,18,w*0.45,58),Cut.px(26),
+	Cut.text(self,meta,Rect2(x+w*0.32,18,w*0.68,58),Cut.px(26),
 		Cut.INK,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	Cut.cut(self,Vector2(x,80),Vector2(x+w,76),7,Cut.INK)
+	_badges(x,w)
+
+## 本事小标签：刻线下面另起一行，描边小框，字和正文同一档，放不下折行；悬停出名词解释。
+func _tag_px() -> int:
+	return Cut.px(30)
+
+func _badges(x: float, w: float) -> void:
+	_badge_boxes.clear()
+	_badge_keys.clear()
+	for b: Dictionary in Tags.place(card,Rect2(x,HEAD+2,w,0),_tag_px()):
+		var hot: bool = _explain == "tag:"+str(b.key)
+		Tags.frame(self,b.rect,Cut.INK,hot)
+		_print(str(b.text),b.rect.grow_individual(2-Tags.PAD,0,2-Tags.PAD,0),_tag_px(),Cut.PAPER if hot else Cut.INK)
+		_badge_boxes.append(b.rect)
+		_badge_keys.append(str(b.key))
 
 func _bottom(changes: Array[String]) -> void:
 	for i: int in PARTS.size():
@@ -248,18 +271,33 @@ func _footnotes(x: float, w: float) -> void:
 
 func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
-	var mid := (size.y+65)*0.5
+	# 卡头下面的本事小标签（不会被减速……）占了几行，就从它们下面算起，大字号时不压字
+	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
 	var title := "缺陷   "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
 
+## 强化说明一条一行：从本事小标签下面算起（大字号时标签折行变高，原来按卡头 86 算会压住第一行强化说明）。
+func dent_rects(x: float, w: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var dents: Array = card.get("dents",[])
+	if dents.is_empty():
+		return out
+	var start := HEAD+_tag_h
+	var room := size.y-21-start
+	var h := minf(70,room/dents.size())
+	var top := start+(room-dents.size()*h)*0.5
+	for i: int in dents.size():
+		out.append(Rect2(x,top+i*h,w,h))
+	return out
+
 func _dent_info(x: float, w: float) -> void:
 	var dents: Array = card.dents
-	var h := minf(70,(size.y-107)/dents.size())
-	var top := 86+(size.y-107-dents.size()*h)*0.5
+	var rects := dent_rects(x,w)
 	for i: int in dents.size():
-		var rect := Rect2(x,top+i*h,w,h)
+		var rect := rects[i]
+		var h := rect.size.y
 		var tex := figure.dent_texture(i)
 		if tex:
 			draw_texture_rect(tex,Rect2(rect.position+Vector2(0,6),Vector2.ONE*(h-12)),false)
@@ -332,17 +370,27 @@ func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
 ## 效果行（最多四行）和状态行的版面。行高先收，收到底再减字号；超宽的横向压窄，不截断。
 func _effect_layout(x: float,w: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var room := _body_bottom-86
+	var start := HEAD+_tag_h
+	var room := _body_bottom-start
 	var status_count := mini(2,_status.size())
 	var n := maxi(1,_lines.size()+status_count)
 	var h := minf(65,room/n)
-	var top := 86+(room-n*h)*0.5
+	var top := start+(room-n*h)*0.5
 	for i: int in _lines.size()+status_count:
 		var status := i >= _lines.size()
 		var text: String = _status[i-_lines.size()] if status else _lines[i]
 		var r := Rect2(x,top+i*h,w,h)
 		out.append({"text":text,"box":r,"point":mini(Cut.px(25 if status else 30),floori(h-2)),
 			"color":Cut.FOE if status else Cut.INK,"status":status})
+	return out
+
+## 给检查用：本事小标签的框（卡内坐标）。
+func tag_boxes() -> Array[Rect2]:
+	_measure(Copy.slots(card,figure.stored))
+	var x := _side_width+28.0
+	var out: Array[Rect2] = []
+	for b: Dictionary in Tags.place(card,Rect2(x,HEAD+2,size.x-x-28.0,0),_tag_px()):
+		out.append(b.rect)
 	return out
 
 ## 给检查用：每行实际占的框、字号。只算效果行，不含状态行。

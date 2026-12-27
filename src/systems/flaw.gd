@@ -25,7 +25,7 @@ static func strip(def: Dictionary, n: int, data: Dictionary) -> Dictionary:
 	var k := int(r.get("k", k_of(f, int(def.get("secs", 5)))))
 	var abil: Array = def["abil"]
 	if t >= 0 and t < abil.size() and k > 100:
-		abil[t]["do"] = B.scale(abil[t].get("do", []), 100, k)
+		abil[t]["do"] = B.scale(abil[t].get("do", []), 100, k, true)
 	r["k"] = k
 	return r
 

@@ -63,11 +63,30 @@ static func share_sum(acts: Array) -> int:
 ## 每个 share 和 k_share 乘 num ÷ den，至少 1。v 写死的数不动。
 ## share 是整数，小的 share 乘完取整会差好几个点（23 × 85% = 19.55 → 19，少了 2.6 个点）：
 ## 取整丢掉的那点补进 odds（算数时整份乘上去的百分数），乘出来的数和 num ÷ den 对得上（第五轮试玩：配件说明和实际差超过 2 个点算错）。
-static func scale(acts: Array, num: int, den: int) -> Array:
+## with_v：写死的秒数、百分比（GROW_V 那几样的 v）也一起缩放。配件、强化、换口、修缺陷都要（第五轮试玩：卡上不许有假数，
+## 说明写「效果少 15%」，封住秒数、复制百分比也得少 15%）；木板、换底时的份额归一不缩 v。
+## 只缩写死的数（计时变短的小号垫：份额那部分随预算自己变少，写死的秒数、百分比按同一比例缩）。
+static func scale_v(acts: Array, num: int, den: int) -> Array:
+	var d := maxi(den, 1)
+	var out: Array = []
+	for a in acts:
+		var b: Dictionary = a.duplicate(true)
+		if b.has("v") and str(b.get("a", "")) != "hand":
+			b["v"] = b["v"].map(func(x): return maxi(1, (int(x) * num + d / 2) / d)) if b["v"] is Array else maxi(1, (int(b["v"]) * num + d / 2) / d)
+		out.append(b)
+	return out
+
+
+static func scale(acts: Array, num: int, den: int, with_v: bool = false) -> Array:
 	var out: Array = []
 	var d := maxi(den, 1)
 	for a in acts:
 		var b: Dictionary = a.duplicate(true)
+		if with_v and b.has("v") and str(b.get("a", "")) != "hand":   # 「全部收过来」（9999）不缩
+			if b["v"] is Array:
+				b["v"] = b["v"].map(func(x): return maxi(1, (int(x) * num + d / 2) / d))
+			else:
+				b["v"] = maxi(1, (int(b["v"]) * num + d / 2) / d)
 		if b.has("share"):
 			var want := int(b["share"]) * num                 # 真想要的 share × den
 			var got := maxi(1, want / d)

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="k19"><g id="base">
+  <path fill="#181926" d="M14 58V27Q14 14 27 14H73Q86 14 86 27V58L79 51L73 58L67 52L61 57V33Q61 30 58 30H42Q39 30 39 33V58L31 51L24 58L20 53Z"/>
+  <path fill="#FFFCF3" d="M22 19H58L31 25H22Z"/>
+</g><g id="part1-bucket" transform="translate(50 70) scale(0.3800) rotate(0)"><g stroke="#FFFCF3" stroke-width="18.42" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-39 -6V-13C-39 -55 39 -55 39 -13V-6H44L33 39Q32 44 27 44H-27Q-32 44 -33 39L-44 -6Z"/>
+  <path fill="#FFFCF3" d="M-23 -6V-13C-23 -33 23 -33 23 -13V-6Z"/>
+  <path fill="#FFFCF3" d="M-25 6H25L19 30H-19Z"/>
+</g>
+  <path fill="#181926" d="M-39 -6V-13C-39 -55 39 -55 39 -13V-6H44L33 39Q32 44 27 44H-27Q-32 44 -33 39L-44 -6Z"/>
+  <path fill="#FFFCF3" d="M-23 -6V-13C-23 -33 23 -33 23 -13V-6Z"/>
+  <path fill="#60D6E6" d="M-25 6H25L19 30H-19Z"/>
+</g><g id="part2-dots2" transform="translate(76 76) scale(0.2400) rotate(0)"><g stroke="#FFFCF3" stroke-width="29.17" stroke-linejoin="round" fill="#FFFCF3">
+  <rect x="-16" y="-38" width="32" height="30" rx="2" fill="#FFFCF3"/>
+  <rect x="-16" y="8" width="32" height="30" rx="2" fill="#FFFCF3"/>
+</g>
+  <rect x="-16" y="-38" width="32" height="30" rx="2" fill="#181926"/>
+  <rect x="-16" y="8" width="32" height="30" rx="2" fill="#181926"/>
+</g></svg>
