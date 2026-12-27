@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="d07"><g id="base"><path d="M12 58 V82 Q12 94 24 94 H76 Q88 94 88 82 V58 L84 62 L80 58 V82 Q80 86 76 86 H24 Q20 86 20 82 V58 L16 62 Z" fill="#181926"/></g><g id="part1-arrow" transform="translate(50 50) scale(0.4600) rotate(20)"><g stroke="#FFFCF3" stroke-width="15.22" stroke-linejoin="round" fill="#FFFCF3"><path d="M-42 -12 H10 V-30 L44 0 L10 30 V12 H-42 Z" fill="#FFFCF3"/></g><path d="M-42 -12 H10 V-30 L44 0 L10 30 V12 H-42 Z" fill="#181926"/></g><g id="part2-sink" transform="translate(82 28) scale(0.2600) rotate(0)"><g stroke="#FFFCF3" stroke-width="26.92" stroke-linejoin="round" fill="#FFFCF3"><rect x="-38" y="-38" width="42" height="42" transform="rotate(-14 -17 -17)" fill="#FFFCF3"/><path d="M-46 10 Q-30 0 -14 10 Q2 20 18 10 Q34 0 46 10 V40 H-46 Z" fill="#FFFCF3"/></g><rect x="-38" y="-38" width="42" height="42" transform="rotate(-14 -17 -17)" fill="#181926"/><path d="M-46 10 Q-30 0 -14 10 Q2 20 18 10 Q34 0 46 10 V40 H-46 Z" fill="#60D6E6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="d07"><g id="base">
+  <path fill="#181926" d="M12 58L16 64L20 58V80Q20 86 26 86H74Q80 86 80 80V60L84 65L88 58V81Q88 94 75 94H25Q12 94 12 81Z"/>
+</g><g id="part1-arrow" transform="translate(50 50) scale(0.4600) rotate(20)"><g stroke="#FFFCF3" stroke-width="15.22" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g>
+  <path fill="#181926" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g><g id="part2-sink" transform="translate(82 28) scale(0.2600) rotate(0)"><g stroke="#FFFCF3" stroke-width="26.92" stroke-linejoin="round" fill="#FFFCF3">
+  <rect fill="#FFFCF3" x="-36" y="-34" width="52" height="52" rx="3" transform="rotate(-23 -10 -8)"/>
+  <path fill="#FFFCF3" d="M-44 2C-13 -13 -8 19 23 5Q34 0 44 4V37H-44Z"/>
+</g>
+  <rect fill="#181926" x="-36" y="-34" width="52" height="52" rx="3" transform="rotate(-23 -10 -8)"/>
+  <path fill="#60D6E6" d="M-44 2C-13 -13 -8 19 23 5Q34 0 44 4V37H-44Z"/>
+</g></svg>

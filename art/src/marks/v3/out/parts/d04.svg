@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="d04"><g id="base"><path d="M12 58 V82 Q12 94 24 94 H76 Q88 94 88 82 V58 L84 62 L80 58 V82 Q80 86 76 86 H24 Q20 86 20 82 V58 L16 62 Z" fill="#181926"/></g><g id="part1-ball" transform="translate(50 50) scale(0.4600) rotate(0)"><g stroke="#FFFCF3" stroke-width="15.22" stroke-linejoin="round" fill="#FFFCF3"><circle r="38" fill="#FFFCF3"/><path d="M-18 -22 A28 28 0 0 1 20 -24" fill="#FFFCF3" stroke="#FFFCF3" stroke-width="7"/></g><circle r="38" fill="#181926"/><path d="M-18 -22 A28 28 0 0 1 20 -24" fill="none" stroke="#FFFCF3" stroke-width="7"/></g><g id="part2-dots3" transform="translate(82 28) scale(0.2600) rotate(0)"><g stroke="#FFFCF3" stroke-width="26.92" stroke-linejoin="round" fill="#FFFCF3"><rect x="-13" y="-44" width="26" height="24" fill="#FFFCF3"/><rect x="-13" y="-12" width="26" height="24" fill="#FFFCF3"/><rect x="-13" y="20" width="26" height="24" fill="#FFFCF3"/></g><rect x="-13" y="-44" width="26" height="24" fill="#181926"/><rect x="-13" y="-12" width="26" height="24" fill="#181926"/><rect x="-13" y="20" width="26" height="24" fill="#181926"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="d04"><g id="base">
+  <path fill="#181926" d="M12 58L16 64L20 58V80Q20 86 26 86H74Q80 86 80 80V60L84 65L88 58V81Q88 94 75 94H25Q12 94 12 81Z"/>
+</g><g id="part1-ball" transform="translate(50 50) scale(0.4600) rotate(0)"><g stroke="#FFFCF3" stroke-width="15.22" stroke-linejoin="round" fill="#FFFCF3">
+  <circle r="41" fill="#FFFCF3"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g>
+  <circle r="41" fill="#181926"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g><g id="part2-dots3" transform="translate(82 28) scale(0.2600) rotate(0)"><g stroke="#FFFCF3" stroke-width="26.92" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-14 -44H14V-21H-14Z M-14 -11.5H14V11.5H-14Z M-14 21H14V44H-14Z"/>
+</g>
+  <path fill="#181926" d="M-14 -44H14V-21H-14Z M-14 -11.5H14V11.5H-14Z M-14 21H14V44H-14Z"/>
+</g></svg>
