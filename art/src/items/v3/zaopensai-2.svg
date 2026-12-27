@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="zaopensai" data-name="澡盆塞子" data-slots="1" data-tier="2" data-hook="296 42" data-mouth="253 242" data-open="254 463">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M75 240 C72 181 438 181 437 240 L407 438 C396 502 115 502 105 438 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M75 240 C72 181 438 181 437 240 L407 438 C396 502 115 502 105 438 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M75 240 C72 181 438 181 437 240 L407 438 C396 502 115 502 105 438 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M49 230 C49 168 463 168 463 230 V266 C463 324 49 324 49 266 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M49 230 C49 168 463 168 463 230 C463 286 49 286 49 230 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M208 246 C198 130 306 136 301 246"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M252 168 L226 130 C206 95 246 73 268 103 L290 140 C311 178 269 199 252 168 ZM297 63 L323 34 C347 11 380 46 355 73 L332 97 Q283 133 297 63 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linecap="round" d="M318 77 L251 124"/>
+    <path fill="#181926" d="M172 342 Q182 388 205 416 Q176 399 172 342 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M128 245 Q144 214 214 218 Q159 223 128 245 Z"/>
+  </g>
+</svg>

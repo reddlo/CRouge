@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="nuomituan" data-name="糯米团" data-slots="2" data-tier="0" data-hook="238 86" data-mouth="261 150" data-open="256 438">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M76 340 Q51 316 74 270 Q61 230 101 206 Q99 158 146 148 Q152 111 198 106 Q226 65 263 90 Q303 78 324 119 Q367 122 373 167 Q416 187 401 227 Q436 251 423 286 Q456 315 415 362 C357 420 126 412 76 340 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M76 340 Q51 316 74 270 Q61 230 101 206 Q99 158 146 148 Q152 111 198 106 Q226 65 263 90 Q303 78 324 119 Q367 122 373 167 Q416 187 401 227 Q436 251 423 286 Q456 315 415 362 C357 420 126 412 76 340 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M76 340 Q51 316 74 270 Q61 230 101 206 Q99 158 146 148 Q152 111 198 106 Q226 65 263 90 Q303 78 324 119 Q367 122 373 167 Q416 187 401 227 Q436 251 423 286 Q456 315 415 362 C357 420 126 412 76 340 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="26" stroke-miterlimit="2" d="M45 287 Q110 353 215 350 Q359 352 478 231 Q448 404 297 434 L276 447 L265 435 Q81 442 45 287 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88 347 Q291 453 441 288"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M130 197 C121 190 149 164 156 172 C165 182 139 204 130 197 Z M160 215 C156 204 194 196 196 207 C198 219 164 226 160 215 Z M231 127 C234 116 271 124 268 136 C265 147 229 138 231 127 Z M316 214 C325 206 348 236 339 244 C329 251 306 222 316 214 Z M312 250 C318 259 289 279 283 270 C276 260 304 239 312 250 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M132 391 Q183 405 249 407 Q188 418 132 391 Z"/>
+  </g>
+</svg>
