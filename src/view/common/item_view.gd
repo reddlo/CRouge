@@ -579,6 +579,8 @@ func mark_edge() -> float:
 func marks_small() -> bool:
 	return _tiny or mark_edge() < 22 or mode == "battle"   # 战斗里怎么标归战斗线，这里只管白天的架子、背包、货卡、图鉴
 
+const MORE_PX := 24
+
 ## 强化图标：左下角一件排一个，最多三个；排不下时最后一格写「+2」。返回 [{rect, i}]，i = -1 是那格「+N」。
 func dent_marks() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -597,7 +599,11 @@ func dent_marks() -> Array[Dictionary]:
 	for i: int in icons:
 		out.append({"rect":Rect2(Vector2(x0+i*(e+3),y).round(),Vector2.ONE*e),"i":i})
 	if icons < n:
-		out.append({"rect":Rect2(Vector2(x0+icons*(e+3),y).round(),Vector2.ONE*e),"i":-1,"more":n-icons})
+		# 那一格写「+2」；格子太小写不下时只写总数「3」（配前面那一枚图标），不留半截
+		var label := "+%d" % (n-icons)
+		if Cut.title().get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,MORE_PX).x > e-2:
+			label = str(n)
+		out.append({"rect":Rect2(Vector2(x0+icons*(e+3),y).round(),Vector2.ONE*e),"i":-1,"more":n-icons,"label":label})
 	return out
 
 ## 悬停说明：图标的框（控件里的坐标）、名字、效果。
@@ -689,7 +695,7 @@ func _draw_mark_icons() -> void:
 			Cut.text(_over,_dent_names[m.i].left(1),r,24,Cut.PAPER,true)
 		else:
 			Cut.slab(_over,r,Cut.INK)
-			Cut.text(_over,"+%d" % int(m.more),r,24,Cut.PAPER,true)
+			Cut.text(_over,str(m.get("label","+%d" % int(m.more))),r,MORE_PX,Cut.PAPER,true)
 
 func _draw_tier() -> void:
 	var rect := tier_rect()
