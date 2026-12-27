@@ -4,24 +4,6 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
-const PATH := "res://assets/art/blocks/press.png"
-const ROW := {"方":0,"圆":1,"软":2,"气":3}
-static var _mask: Texture2D
-
-## 沿原画透明边做一张白版。整场共用，不给每堆生成新图，也不改色版上的刀痕。
-static func _outline(plate: Texture2D) -> Texture2D:
-	if not _mask:
-		var ink := plate.get_image()
-		if ink.is_compressed():
-			ink.decompress()
-		var dim := ink.get_size()
-		var face := Image.create_empty(dim.x,dim.y,false,Image.FORMAT_RGBA8)
-		var white := Image.create_empty(dim.x,dim.y,false,Image.FORMAT_RGBA8)
-		white.fill(Color.WHITE)
-		face.blit_rect_mask(white,ink,Rect2i(Vector2i.ZERO,dim),Vector2i.ZERO)
-		face.generate_mipmaps()
-		_mask = ImageTexture.create_from_image(face)
-	return _mask
 
 ## 绿边一条直口、紫边两道斜口。分量签和板头用同一组刻法。
 static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
@@ -33,19 +15,108 @@ static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
 		Cut.poly(c,[8,-10,14,-10,3,10,-4,10],Cut.PAPER)
 	Cut.place(c,Vector2.ZERO)
 
+## 21 号文档：块的图源，assets/art/blocks/v2/<名>-<1..3>.png，每张一块。方块、圆球 1:1，泥巴、气泡 2:1。
+## 外形轮廓从图的透明边自动取（只留最大的一块），按 0..1 存，画外线用。
+const V2 := "res://assets/art/blocks/v2/"
+const V2_NAME := {"方":"fang","圆":"yuan","软":"ni","气":"qi"}
+const LINE := 3.0        # 外线宽：1920×1080 坐标里 3 个单位 = 1280×720 下 2 像素、4K 下 6 像素，块多大都不变
+static var _sources: Dictionary = {}
+
+static func source(shape: String, variant: int) -> Dictionary:
+	var key := "%s%d" % [shape, posmod(variant, 3)]
+	if _sources.has(key):
+		return _sources[key]
+	var path := V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
+	var tex: Texture2D = load(path)
+	var region := Rect2(Vector2.ZERO, tex.get_size())
+	var ring := _contour(tex, region)
+	if shape != "方":
+		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	var out := {"tex": tex, "region": region, "outline": ring, "aspect": region.size.x / region.size.y}
+	_sources[key] = out
+	return out
+
+## 透明边的轮廓：阈值 0.5 取实心，最大的一块，按区域归一到 0..1。
+static func _contour(tex: Texture2D, region: Rect2) -> PackedVector2Array:
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return PackedVector2Array()
+	if img.is_compressed():
+		img.decompress()
+	var part := img.get_region(Rect2i(region))
+	var bits := BitMap.new()
+	bits.create_from_image_alpha(part, 0.5)
+	var best := PackedVector2Array()
+	var best_area := 0.0
+	for poly: PackedVector2Array in bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, part.get_size()), maxf(2.0, part.get_height() / 160.0)):
+		var area := absf(_area(poly))
+		if area > best_area:
+			best_area = area
+			best = poly
+	var size := Vector2(part.get_size())
+	for i: int in best.size():
+		best[i] = best[i] / size
+	return best
+
+## 磨角（Chaikin）：每条边取四分之一、四分之三两点，台阶磨成顺滑的曲线，形状不变大小。
+static func _smooth(pts: PackedVector2Array) -> PackedVector2Array:
+	if pts.size() < 3:
+		return pts
+	var out := PackedVector2Array()
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	return out
+
+static func _area(pts: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		sum += a.x * b.y - b.x * a.y
+	return sum * 0.5
+
+## 外线：轮廓按这块的实际大小放好，往外扩一道线宽，整块涂敌我色垫在图后面，图盖住里面，露出来的就是一道等宽的边。
+## 用填充不用粗折线：粗折线在拐角处会出尖刺。外圈再描一道 1 个单位的细线做抗锯齿。线宽不随块的大小变。
+static func outline(c: CanvasItem, shape: String, variant: int, face: Rect2, color: Color) -> void:
+	var norm: PackedVector2Array = source(shape, variant).outline
+	if norm.size() < 3:
+		c.draw_rect(face.grow(LINE * 0.5), color, false, LINE)
+		return
+	var pts := PackedVector2Array()
+	for q: Vector2 in norm:
+		pts.append(face.position + q * face.size)
+	var grown := Geometry2D.offset_polygon(pts, LINE, Geometry2D.JOIN_ROUND)
+	if grown.is_empty():
+		return
+	var ring: PackedVector2Array = grown[0]
+	if Geometry2D.triangulate_polygon(ring).is_empty():
+		return
+	c.draw_colored_polygon(ring, color)
+	var edge := ring.duplicate()
+	edge.append(ring[0])
+	c.draw_polyline(edge, color, 1.0, true)
+
+## 按图的宽高比放进这堆的框，不单向拉伸：气泡贴着框顶（挂在板下），其余贴着框底（压在板上）。
+static func fit(shape: String, dims: Vector2, aspect: float) -> Rect2:
+	var size := dims
+	if dims.x / maxf(dims.y, 0.001) > aspect:
+		size.x = dims.y * aspect
+	else:
+		size.y = dims.x / aspect
+	var top := -dims.y/2 if shape == "气" else dims.y/2 - size.y
+	return Rect2(Vector2(-size.x/2, top), size)
+
 static func stamp(c: CanvasItem, shape: String, at: Vector2, dims: Vector2, variant: int,
 		angle: float = 0.0, strike: bool = false, pattern: bool = false, side: int = -1) -> void:
-	var plate := Art.texture(PATH)
-	var uv := Rect2(posmod(variant, 3)*416+8, int(ROW[shape])*416+8, 400,400)
+	var src := source(shape, variant)
 	Cut.place(c,at, angle)
-	var face := Rect2(-dims/2,dims)
+	var face := fit(shape, dims, float(src.aspect))
 	if side>=0:
-		var inset := minf(4.5,minf(dims.x,dims.y)*0.095)
-		var stencil := _outline(plate)
-		c.draw_texture_rect_region(stencil,face.grow(2.7),uv,Cut.team(side))
-		face = face.grow(-inset)
-		c.draw_texture_rect_region(stencil,face.grow(1.4),uv,Cut.PAPER)
-	c.draw_texture_rect_region(plate,face,uv)
+		outline(c, shape, variant, face, Cut.team(side))
+	c.draw_texture_rect_region(src.tex,face,src.region)
 	if strike:
 		Cut.place(c,at, angle, dims / 100)
 		match shape:

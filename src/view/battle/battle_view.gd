@@ -63,6 +63,8 @@ func _init() -> void:
 	for layer: Control in [_stage,_ink,_overlay]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_ink.size = Cut.BASE
+	# 21 号文档：块的图缩到 30 像素也不起锯齿
+	_ink.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_overlay.size = Cut.BASE
 	_overlay.z_index = 2
 	_tip.z_index = 3
