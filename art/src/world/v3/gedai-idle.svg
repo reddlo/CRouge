@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="315 445" data-facing="right">
+  <g id="pad" transform="rotate(12 256 256)">
+    <path fill="#748249" d="M52 205 L151 82 H453 V308 L354 431 H52Z"/>
+    <path fill="#FFFCF3" d="M92 184 L164 104 H414 L342 184Z"/>
+    <path fill="#FFFCF3" d="M108 181 L121 96 L193 45 L296 101 L274 181Z"/>
+  </g>
+  <g id="belly" transform="rotate(12 256 256)">
+    <path fill="#FFFCF3" d="M52 205 H354 V246 H327 V281 H354 V355 H327 V390 H354 V431 H52 V390 H79 V355 H52 V282 H79 V247 H52Z"/>
+  </g>
+  <g id="ink" transform="rotate(12 256 256)" fill="none" stroke="#181926" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="26" d="M116 126 L52 205 V431 H354 L453 308 V82 H261 M108 181 L121 96 L193 45 L296 101 L274 181"/>
+    <path stroke-width="16" d="M52 205 H354 L453 82 M354 205 V431 M109 165 L92 184 H342 L414 104 H296 M121 96 L222 153 L296 101 M222 153 L216 184 M290 125 H394 M286 146 H376 M279 166 H357 M52 247 H79 V282 H52 M52 355 H79 V390 H52 M354 246 H327 V281 H354 M354 355 H327 V390 H354 M432 108 V148 L453 122 M432 334 V294 L453 268"/>
+    <path stroke-width="8" d="M149 96 L194 64 L267 103 L221 135Z M194 64 L188 117"/>
+  </g>
+  <g id="cuts"/>
+</svg>
