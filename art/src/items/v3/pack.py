@@ -89,6 +89,8 @@ CROSS_EXEMPT = {
     ("huqiangshua", "qiudan"): "上色后奶油派是绿边派皮上一团白奶油，洋葱是紫白相间的瓣（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
     ("yulou", "dingzhen"): "上色后刨丝器是带提把的梯形、一面黑刨孔加绿侧面，顶针是满顶小坑加黑底圈（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
     ("jiacenghu", "famianpen"): "上色后雪景球是玻璃圆罩里一座小房子和树、黑底座，面粉袋是绿扎口布袋冒白面（2026-12-27，对比图 blind/fixl-check）",
+    ("jiacenghu", "loushao"): "上色后雪景球是玻璃罩里房子和树、黑底座，潜水头盔是紫格圆窗加绿铆钉底座（2026-12-27 大小统一以后，对比图 blind/size-check）",
+    ("koowan", "zhaolingwan"): "上色后乌龟壳是一格格六边形的拱壳，金条是一摞长方金块（2026-12-27 大小统一以后，对比图 blind/size-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
@@ -217,12 +219,22 @@ class Tier:
         raw = self.root.get("data-" + key)
         return tuple(float(v) for v in re.split(r"[\s,]+", raw.strip())) if raw else None
 
+    zoom = None   # (倍数, 中心 x, 中心 y)：打包时把这一级整体等比放大，见 size_zooms
+
+    def layer(self, n, lines):
+        el = self.layers[n]
+        if self.zoom and self.zoom[0] != 1:
+            k, cx, cy = self.zoom
+            el = copy.deepcopy(el)
+            el.set("transform", f"translate({cx:.3f} {cy:.3f}) scale({k:.5f}) translate({-cx:.3f} {-cy:.3f}) "
+                   + (el.get("transform") or ""))
+        return with_lines(el, *lines) if lines else el
+
     def svg(self, names, view, size, lines=None):
         x, y, w, h = view
         body = "".join(ET.tostring(d, encoding="unicode") for d in self.defs)
         order = [el.get("id") for el in self.root if tag(el) == "g"]
-        body += "".join(ET.tostring(with_lines(self.layers[n], *lines) if lines else self.layers[n], encoding="unicode")
-                        for n in order if n in names)
+        body += "".join(ET.tostring(self.layer(n, lines), encoding="unicode") for n in order if n in names)
         return (f'<svg xmlns="{SVG}" xmlns:xlink="http://www.w3.org/1999/xlink" '
                 f'width="{size[0]}" height="{size[1]}" viewBox="{x:.4f} {y:.4f} {w:.4f} {h:.4f}">{body}</svg>')
 
@@ -316,15 +328,16 @@ class Frame:
 
     def fit(self, ts, cx, lines):
         # 外框量的时候画布四边各多留 64：线加粗以后可能伸出 512 画布
-        boxes = [t.render({"pad", "belly", "ink"}, (-64, -64, 640, 640), (1280, 1280), lines).getchannel("A").getbbox()
+        # 外框量的时候画布四边各多留 192：线加粗、大小统一放大以后可能伸出 512 画布
+        boxes = [t.render({"pad", "belly", "ink"}, (-192, -192, 896, 896), (1792, 1792), lines).getchannel("A").getbbox()
                  for t in ts]
-        x0 = min(b[0] for b in boxes) / 2 - 64
-        y0 = min(b[1] for b in boxes) / 2 - 64
-        x1 = max(b[2] for b in boxes) / 2 - 64
-        y1 = max(b[3] for b in boxes) / 2 - 64
+        x0 = min(b[0] for b in boxes) / 2 - 192
+        y0 = min(b[1] for b in boxes) / 2 - 192
+        x1 = max(b[2] for b in boxes) / 2 - 192
+        y1 = max(b[3] for b in boxes) / 2 - 192
         self.width = self.cells * 240 - 26
         half = max(cx - x0, x1 - cx, 1)
-        self.scale = min((self.width - 2) / (2 * half), 434 / (y1 - y0))
+        self.scale = min((self.width - 4) / (2 * half), 432 / (y1 - y0))
         self.height = min(436, math.ceil((y1 - y0) * self.scale) + 2)
         self.cx, self.my = cx, (y0 + y1) / 2
 
@@ -390,6 +403,60 @@ def edge_problems(pic):
     return out
 
 
+# 大小统一（统筹 12-27）：一级长边至少占格子框 85%（斜长的看面积），四级撑满，二三级按原稿比例落在中间。
+# 每一级整体等比放大，中心是吊点（吊点不动）；四级不动，线宽照统一标准重新换算。--raw-size 关掉。
+SIZE_ON = __import__("os").environ.get("PACK_SIZE", "") != "raw"
+SIZE_MIN = 0.85
+SIZE_KEEP = set()          # 个别不放大的件
+
+
+def tier_size(t, frame):
+    """这一级在成品格子框里的 (长边占比, 面积开方)；面积开方用来比斜长的件。"""
+    ln = frame.lines()
+    pic = t.render({"pad", "belly", "ink"}, (-192, -192, 896, 896), (1792, 1792), ln)
+    a = pic.getchannel("A")
+    box = a.getbbox()
+    if not box:
+        return 0.0, 0.0
+    bw, bh = (box[2] - box[0]) / 2, (box[3] - box[1]) / 2
+    fw, fh = (frame.width - 2) / frame.scale, 434 / frame.scale
+    area = a.point(lambda v: 255 if v >= 128 else 0).histogram()[255] / 4
+    return max(bw / fw, bh / fh), math.sqrt(area)
+
+
+def rel_sizes(ts, frame):
+    """各级相对四级的大小：「长边/四级长边」和「面积开方/四级面积开方」里小的那个（斜长的件靠面积）。"""
+    s = [tier_size(t, frame) for t in ts]
+    r4, q4 = max(s[3][0], 1e-6), max(s[3][1], 1e-6)
+    return [max(min(x[0] / r4, x[1] / q4), 1e-3) for x in s]
+
+
+def fit_sizes(ts, cells, cx, hook, key):
+    """一级相对四级不到 SIZE_MIN 的，一二三级各自等比放大（中心是吊点，四级不动）：
+    一级到 SIZE_MIN，二三级按原来在一级和四级之间的位置等比落在中间，一级比一级大。返回 (frame, 倍数)。"""
+    frame = Frame(cells, ts, cx, key)
+    m = rel_sizes(ts, frame)
+    if m[0] >= SIZE_MIN:
+        return frame, [1.0] * 4
+    want = []
+    for i in range(4):
+        pos = 1.0 if i == 3 else max(0.0, min(1.0, (m[i] - m[0]) / max(1 - m[0], 1e-6)))
+        want.append(SIZE_MIN + pos * (1 - SIZE_MIN))
+    for i in (1, 2):
+        want[i] = max(want[i], want[i - 1] + 0.02)
+    k = [1.0] * 4
+    cur = m
+    for _ in range(3):
+        for i in range(3):
+            k[i] = max(1.0, min(2.5, k[i] * want[i] / cur[i]))
+        for t, z in zip(ts, k):
+            t.zoom = (z, hook[0], hook[1])
+        cur = rel_sizes(ts, frame)
+        if all(abs(w - x) < 0.015 for w, x in zip(want[:3], cur[:3])):
+            break
+    return Frame(cells, ts, cx, key), k
+
+
 def build(key, src, cells):
     """读四级、出成品，返回 (文件表, 问题表, 64 像素剪影)。"""
     ts = tiers(key, src)
@@ -398,7 +465,10 @@ def build(key, src, cells):
         problems += [f"{i} 级：{p}" for p in t.problems()]
     pts, notes = anchors(ts, key)
     problems += notes
-    frame = Frame(cells, ts, pts["open"][0], key)
+    if SIZE_ON and key not in SIZE_KEEP:
+        frame, _ = fit_sizes(ts, cells, pts["open"][0], pts["hook"], key)
+    else:
+        frame = Frame(cells, ts, pts["open"][0], key)
     files, sils, meta = {}, [], {"belly": [], "cells": cells, "size": [frame.width, frame.height]}
     meta.update({k: frame.convert(v) for k, v in pts.items()})
     for i, t in enumerate(ts):
@@ -584,8 +654,14 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--engine", action="store_true")
     parser.add_argument("--raw-lines", action="store_true", help="不统一线宽，照源稿描边")
+    parser.add_argument("--raw-size", action="store_true", help="不统一大小，照源稿")
     parser.add_argument("--lines", help="试别的线宽：1格,2格,3格 的架上像素，如 4.5,6,7")
     args = parser.parse_args()
+    if args.raw_size:
+        import os
+        os.environ["PACK_SIZE"] = "raw"
+        global SIZE_ON
+        SIZE_ON = False
     if args.raw_lines or args.lines:
         import os
         os.environ["PACK_LINES"] = "raw" if args.raw_lines else args.lines
