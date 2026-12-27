@@ -143,7 +143,8 @@ func meta_past_migrated() -> void:
 func renamed_items_show_new_names() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
 	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "翻斗", "shiziweng": "沙漏", "huojie": "船锚",
-		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "路灯", "hulupiao": "照相机", "jiedou": "水龙头"}   # 第二份改名（renames2.md）
+		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "路灯", "hulupiao": "照相机", "jiedou": "水龙头",   # 第二份改名（renames2.md）
+		"diaolan": "热气球", "wagou": "排水管", "menkan": "禁行牌", "xiantuan": "毛线团", "taigang": "弹簧", "menban": "大门"}   # 追加四件、第三份
 	var dir: String = t.temp_dir("renamed")
 	var state := RunFlow.new_run(5, "plain", 0, {})
 	var uid := 900

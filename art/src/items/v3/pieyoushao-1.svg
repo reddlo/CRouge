@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pieyoushao" data-name="撇油勺" data-slots="1" data-tier="1" data-hook="378 83" data-mouth="218 344" data-open="230 475">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M359 352 L427 172 C462 67 284 46 260 137 L254 158 L307 173 L313 152 C322 120 376 126 365 164 L296 339 Z"/>
+    <path fill="#748249" d="M46 345 C54 521 359 521 367 345 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M359 352 L427 172 C462 67 284 46 260 137 L254 158 L307 173 L313 152 C322 120 376 126 365 164 L296 339 Z"/>
+    <path fill="#FFFCF3" d="M46 345 C54 521 359 521 367 345 Z"/>
+    <path fill="#FFFCF3" d="M46 345 a160.5 36 0 1 1 321 0 a160.5 36 0 1 1 -321 0 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M359 335 L427 172 C462 67 284 46 260 137 L254 158 L307 173 L313 152 C322 120 376 126 365 164 L302 315"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M46 345 C54 521 359 521 367 345"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M46 345 a160.5 36 0 1 1 321 0 a160.5 36 0 1 1 -321 0 Z"/>
+    <path fill="#181926" d="M55 353 C94 307 327 310 358 353 C290 347 125 347 55 353 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M63 348 Q206.5 312 332 341 Q206.5 322 63 348 Z"/>
+  </g>
+</svg>
