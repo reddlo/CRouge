@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="poluo" data-name="破锣" data-slots="1" data-tier="2" data-hook="256 35" data-mouth="246 143" data-open="256 445">
+  <g transform="translate(48.63 25.14) scale(0.8862 0.8862)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#594469" d="M106 159 L204 26 Q228 -5 253 26 L350 158 L327 170 L228 47 L129 172 Z"/>
+    <path fill="#748249" d="M174 341 L204 371 L64 510 L33 479 Z"/>
+  </g>
+  <g transform="translate(48.63 25.14) scale(0.8862 0.8862)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M97 191 A164 164 0 1 1 70 248 L128 266 L101 226 Z"/>
+  </g>
+  <g transform="translate(48.63 25.14) scale(0.8862 0.8862)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M81.05 179.27 A184 184 0 1 1 50.27 242.38 L75.38 249.11 A158 158 0 1 0 101.82 194.91 Z"/>
+    <path d="M84 176 L179 250 L157 254 L208 273 L120 254 L139 278 L50 242 L74 228 L106 239 L95 216 L70 199 Z"/>
+    <path d="M129 317 Q157 288 185 289 Q245 308 262 365 Q250 402 212 417 Q146 397 129 342 Z"/>
+    <path d="M82 429 L146 360 L185 395 L120 467 Z M21 486 L43 463 L81 501 L60 524 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M332 385 Q366 349 366 299"/>
+    <path d="M62 134 L130 178 L107 213 L33 179 Z M29 220 L97 251 L77 286 L9 255 Z"/>
+  </g>
+  <g transform="translate(48.63 25.14) scale(0.8862 0.8862)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M53 171 L73 152 L68 166 Z M26 250 L39 234 L38 247 Z M178 303 Q223 310 238 361 L213 326 Z"/>
+    <path d="M321 422 Q374 388 394 341 L381 382 Q362 410 321 422 Z"/>
+  </g>
+</svg>
