@@ -14,9 +14,11 @@
     <path d="M153 64 H193 L177 137 H141 Z M363 64 H403 L391 137 H351 Z M132 136 H161 L154 183 H121 Z M321 136 H353 L345 183 H312 Z"/>
     <path transform="translate(0 28) scale(.88 1)" d="M132 144 H155 L78 422 H55 Z M404 144 H427 L356 422 H333 Z"/>
     <path transform="translate(0 28) scale(.88 1)" d="M40 186 H95 L76 260 H20 Z M22 315 H61 L44 389 H7 Z M56 207 L185 207 L227 223 L178 239 H48 Z M18 336 H147 L192 352 L140 368 H13 Z"/>
-    <path transform="translate(0 28) scale(.88 1)" d="M290 237 H394 L381 277 H280 Z"/>
     <path transform="translate(0 28) scale(.88 1)" d="M237 155 L258 198 L254 155 Z M426 248 L396 266 L419 271 Z M198 414 L219 389 L215 414 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" transform="translate(0 28) scale(.88 1)" d="M297 262 C198 340 367 397 336 262"/>
+    <g transform="translate(0 28) scale(.88 1) translate(339 214) skewX(-14)">
+      <path fill="#748249" stroke="#181926" stroke-width="16" d="M-20 0H20V130H-20Z"/>
+      <circle cx="0" cy="20" r="8"/><circle cx="0" cy="110" r="8"/>
+    </g>
     <path d="M131 110 H502 L431 397 H349 L356 374 H413 L475 138 H126 Z M456 132 L394 388 H373 L435 132 Z"/>
     <path d="M17 431 H371 L363 482 H10 Z"/>
     <path fill="#594469" d="M30 449 H353 L349 470 H27 Z"/>
@@ -24,7 +26,6 @@
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path d="M153 76 L162 111 L170 77 Z M365 76 L375 111 L382 77 Z"/>
     <circle cx="141" cy="251" r="7"/><circle cx="112" cy="380" r="7"/>
-    <path transform="translate(0 28) scale(.88 1)" d="M302 248 H337 L334 260 H296 Z"/>
     <path transform="translate(0 28) scale(.88 1)" d="M46 200 L63 200 L39 240 Z M26 330 L40 330 L20 367 Z"/>
     <path d="M46 454 L92 464 H41 Z"/>
   </g>

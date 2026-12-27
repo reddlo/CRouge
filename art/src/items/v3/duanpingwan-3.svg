@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 40" data-mouth="256 125" data-open="256 473">
+  <g id="pad">
+    <path d="M55 164C81 253 431 253 457 164L442 228C408 303 104 303 70 228Z" fill="#594469"/>
+  </g>
+  <g id="belly">
+    <path d="M42 112C62 393 95 437 256 437C417 437 450 393 470 112Z" fill="#FFFCF3"/>
+    <path d="M120 405L86 474Q256 493 426 474L392 405Z" fill="#FFFCF3"/>
+    <path d="M42 112C56 16 456 16 470 112C456 208 56 208 42 112Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M120 405L86 474Q256 493 426 474L392 405Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M55 164C81 253 431 253 457 164L442 228C408 303 104 303 70 228Z" fill="#594469" stroke="#181926" stroke-width="16"/>
+    <path d="M42 112C62 393 95 437 256 437C417 437 450 393 470 112" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M42 112C56 16 456 16 470 112C456 208 56 208 42 112Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M89 124C128 61 342 49 420 121C333 80 150 89 89 124Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M101 56Q153 30 244 36Q161 40 101 56ZM100 374Q122 422 191 433Q123 430 100 374Z" fill="#FFFCF3"/>
+  </g>
+</svg>

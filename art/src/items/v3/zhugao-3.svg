@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="309 39" data-mouth="274 208" data-open="256 490">
+  <g id="pad">
+    <path d="M214 115Q133 -55 31 69Q116 129 214 115ZM213 115Q86 89 54 259Q148 223 213 115Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M226 18L429 63L353 401L125 468Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M214 115Q133 -55 31 69Q116 129 214 115ZM213 115Q86 89 54 259Q148 223 213 115Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M90 58L205 106L196 117ZM105 200L192 116L201 125Z" fill="#181926"/>
+    <path d="M226 18L429 63L353 401L125 468Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M198 102L418 151L413 174L193 125Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+    <path d="M176 199L396 248L391 271L171 222Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+    <path d="M154 296L374 345L369 368L149 319Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+  </g>
+  <g id="cuts">
+    <path d="M135 449L202 412L163 439ZM220 165L209 204L211 178Z" fill="#FFFCF3"/>
+  </g>
+</svg>

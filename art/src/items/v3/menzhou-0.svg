@@ -16,8 +16,10 @@
     <path d="M102 112 L266 92 L289 109 L267 130 L102 149 Z M107 312 L264 319 L285 340 L260 357 L107 349 Z"/>
     <path fill="#594469" d="M112 116 L184 108 V134 L112 142 Z M112 318 L183 321 V344 L112 341 Z"/>
     <path fill="none" stroke="#181926" stroke-width="8" d="M254 92 V356 M296 84 V366"/>
-    <circle cx="332" cy="226" r="28" fill="none" stroke="#181926" stroke-width="16"/>
-    <path d="M320 174 H344 V206 H320 Z"/>
+    <g transform="translate(337 162)">
+      <path fill="#748249" stroke="#181926" stroke-width="8" d="M-15 10H15V106H-15Z"/>
+      <circle cx="0" cy="28" r="7"/><circle cx="0" cy="88" r="7"/>
+    </g>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path fill="#181926" d="M243 371 L261 347 L260 379 Z M341 62 L355 98 L359 56 Z"/>
