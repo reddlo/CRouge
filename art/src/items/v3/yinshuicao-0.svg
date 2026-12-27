@@ -1,16 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yinshuicao" data-name="引水槽" data-slots="1" data-tier="0" data-hook="256 42" data-mouth="281 128" data-open="256 466">
-  <g transform="translate(15.88 15.41) scale(0.9325 0.9325) rotate(17 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path fill="#748249" d="M53 154 L308 382 L331 453 L295 451 L270 404 L198 330 L163 307 L57 199 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yinshuicao" data-name="引水槽" data-slots="1" data-tier="0" data-hook="242 80" data-mouth="163 84" data-open="256 418">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(4 0) scale(.96 1)">
+    <path fill="#748249" d="M80 123 Q104 37 178 46 L220 62 L199 109 L102 129 Z"/>
+    <path fill="#748249" d="M206 294 L373 231 L404 262 L420 319 L376 383 L268 410 L217 344 Z"/>
+    <path fill="#748249" d="M302 394 L351 371 L387 431 L454 431 L447 465 L340 463 Z"/>
   </g>
-  <g transform="translate(15.88 15.41) scale(0.9325 0.9325) rotate(17 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path id="cavity" d="M53 126 Q144 193 187 60 L421 266 Q450 292 463 342 Q375 355 338 424 L296 353 Z"/>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(4 0) scale(.96 1)">
+    <path id="cavity" d="M93 120 Q139 56 213 73 L373 256 C396 312 294 384 261 334 Z"/>
   </g>
-  <g transform="translate(15.88 15.41) scale(0.9325 0.9325) rotate(17 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill-rule="evenodd" d="M28 124 L69 95 Q139 203 182 33 L423 241 Q477 288 482 354 L445 363 Q397 368 364 430 L348 477 L280 461 L260 409 L197 347 L201 329 L179 333 L44 207 Z M72 141 Q146 206 193 77 L406 262 Q441 293 451 337 Q380 348 338 410 Q329 377 305 354 Z M61 167 L289 375 Q314 397 321 445 L300 440 L281 395 L218 337 L217 322 L188 318 L68 197 Z"/>
-    <path d="M163 118 L390 321 Q402 333 405 342 L381 334 L152 130 Z"/>
-    <path d="M276 339 L284 314 L302 361 Z"/>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(4 0) scale(.96 1)">
+    <path fill-rule="evenodd" d="M62 128 Q72 47 161 33 Q204 25 230 61 L416 264 Q448 350 372 396 L388 418 L463 424 L450 477 L347 473 L304 423 Q242 427 206 364 L66 180 Z M101 123 Q139 67 209 81 L371 261 C394 307 297 378 264 332 Z M216 310 L235 308 C270 424 429 305 384 245 L400 262 C449 362 257 475 216 310 Z M95 97 Q123 49 194 54 L202 61 Q139 56 94 111 Z M328 409 L350 397 L379 436 L439 442 L435 456 L357 453 Z"/>
+    <path d="M125 161 L158 171 L140 190 Z"/>
   </g>
-  <g transform="translate(15.88 15.41) scale(0.9325 0.9325) rotate(17 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M86 126 Q134 162 158 107 L150 132 Q124 160 86 126 Z M357 413 Q389 365 448 354 L413 368 Q388 379 357 413 Z"/>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(4 0) scale(.96 1)">
+    <path d="M85 166 L212 341 L167 293 Z M273 402 Q363 411 407 324 L388 365 Q343 418 273 402 Z"/>
   </g>
 </svg>

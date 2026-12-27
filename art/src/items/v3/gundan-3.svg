@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="gundan" data-name="木蛋" data-slots="1" data-tier="3" data-hook="256 39" data-mouth="268 69" data-open="256 473">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M228 66 Q102 141 98 298 L114 386 L183 470 H321 V344 H211 L210 218 Z"/>
+    <path fill="#FFFCF3" d="M330 338 L404 326 L366 416 L323 437 Z"/>
+    <path fill="#594469" d="M79 291 Q256 324 433 285 L433 319 Q260 363 79 325 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M209 64 L260 49 C340 45 404 198 410 282 Q310 306 154 296 Q143 158 209 64 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M266 16 Q352 14 371 84 L405 83 L413 138 L385 150 Q426 228 426 297 C426 370 383 439 346 440 L325 496 L277 495 L268 467 H232 L221 495 H175 L157 438 Q86 394 86 304 Q86 236 130 151 L102 144 L111 88 L151 89 Q178 22 266 16 Z M214 74 Q240 62 266 62 C332 62 397 206 399 276 Q306 299 162 288 Q159 164 214 74 Z M186 98 Q145 198 145 286 L112 282 Q119 177 186 98 Z M117 338 Q158 347 203 349 L179 378 L186 420 Q129 395 117 338 Z M333 349 L393 332 Q380 382 331 413 L338 387 Z M196 408 A61 61 0 0 1 318 408 Q315 455 257 455 Q198 454 196 408 Z M87 296 Q256 329 426 290 L426 316 Q263 359 86 322 Z"/>
+    <path d="M162 238 L175 271 L197 294 L161 291 Z"/>
+    <path d="M60 239 L116 253 L103 361 L67 368 Z M401 252 L452 235 L446 368 L407 356 Z M144 293 L194 298 L192 343 L141 338 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M120 105 L157 106 L140 113 Z M336 104 L397 99 L381 108 Z M72 261 L100 267 L82 272 Z M167 429 L199 465 L187 466 Z M221 396 Q226 371 252 369 L238 378 Z"/>
+  </g>
+</svg>
