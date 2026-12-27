@@ -71,6 +71,7 @@ def main():
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
         tests.append(("four_lines", []))
+        tests.append(("choice_marks_check", []))
         tests.append(("side_card_check", []))
         tests.append(("news_real", []))
         tests.append(("arrange_real", []))
