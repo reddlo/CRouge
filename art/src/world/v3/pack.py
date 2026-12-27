@@ -17,6 +17,7 @@
 - 线宽：打包时统一。外轮廓按「立绘长边显示 180 像素时 6 像素」换算，结构线六成、细节三成五，和物品同一套
   （物品 2 格架上 151 像素宽、外轮廓 6）。源稿照 26、16、8 三档画，脚本按这位的实际大小换算。
 - 根节点 data-anchor="x y"（支点，512 坐标；同一位各状态必须一样）、data-facing（left、right、front）。
+  挂着的（吊带要贴画布上沿，比如倒倒）写 data-hang="top"，透明边检查上沿放行，下、左、右照查。
 - 只用墨、纸、垫色甲、垫色乙四色，不画水；线宽只许 26、16、8 三档。
 成品：<状态>.png 1440 见方（pad、belly、ink、cuts 全叠），有肚子的另出 <状态>-belly.png（肚子遮罩，同物品）。
 meta.json 的 poses[编号][状态] 写 facing、anchor、bounds（1440 像素），有肚子的加 belly [上沿, 下沿]。
@@ -138,6 +139,17 @@ class PngPose:
         return self.pic, self.mask
 
 
+def edge_problems(pic, hang_top=False):
+    """同物品的透明边检查；根节点 data-hang="top" 的（挂着的，吊带贴画布上沿）上沿放行，别的三边照查。"""
+    if not hang_top:
+        return items.edge_problems(pic)
+    w, h = pic.size
+    probe = pic.copy()
+    clear = Image.new("RGBA", (w, 1), (0, 0, 0, 0))
+    probe.paste(clear, (0, 0))          # 只把最上一行抹掉再查，下、左、右照旧
+    return items.edge_problems(probe)
+
+
 def keys_in(src):
     return sorted({p.stem.rsplit("-", 1)[0] for p in src.glob("*-*.svg")} & set(STATES))
 
@@ -171,7 +183,8 @@ def build(key, src, out=None, from_png=False):
     for state, pose in loaded.items():
         problems += [f"{state}：{p}" for p in pose.problems(key)]
         full, mask = pose.images()
-        problems += [f"{state}：{p}" for p in items.edge_problems(full)]
+        hang_top = (getattr(pose, "root", {}).get("data-hang") or "") == "top"
+        problems += [f"{state}：{p}" for p in edge_problems(full, hang_top)]
         box = full.getchannel("A").getbbox()
         if not box:
             problems.append(f"{state}：空图")
