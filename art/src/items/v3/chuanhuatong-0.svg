@@ -10,14 +10,15 @@
     <path d="M197 308 Q327 236 451 293 L430 456 Q349 493 230 467 Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill="none" stroke="#181926" stroke-width="26" d="M60 179 L91 39 L249 29 L287 167 M197 308 L230 467 Q349 493 430 456 L451 293"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M60 179 L91 39 L249 29 L287 167"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M197 308 L230 467 Q349 493 430 456 L451 293"/>
     <path fill="#748249" stroke="#181926" stroke-width="16" d="M60 179 C57 143 286 124 287 166 C290 213 61 223 60 179 Z"/>
     <path fill="#748249" stroke="#181926" stroke-width="16" d="M197 308 C196 256 446 239 451 293 C456 352 202 365 197 308 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M166 175 L330 318"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M166 175 L330 318"/>
     <path fill="#594469" stroke="#181926" stroke-width="8" d="M231 447 Q333 474 431 434 L432 455 Q338 495 230 467 Z"/>
     <path fill="#594469" stroke="#181926" stroke-width="8" d="M91 39 L249 29 L252 54 L85 64 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M97 175 Q150 146 239 164 Q155 160 97 175 Z M353 279 Q398 275 418 296 Q397 285 353 279 Z"/>
+    <path d="M97 175 Q150 146 239 164 Q155 160 97 175 Z M330 279 Q372 275 383 286 Q370 281 330 279 Z"/>
   </g>
 </svg>

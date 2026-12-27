@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="huijiangtong" data-name="灰浆桶" data-slots="2" data-tier="1" data-hook="433 26" data-mouth="226 227" data-open="239 462">
+  <g transform="matrix(1 0 0 0.93 0 14)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M62 207 Q255 263 453 207 L440 458 Q253 493 69 458 Z"/>
+    <path d="M215 232 L422 24 Q466 18 478 60 L298 233 Z"/>
+    <path fill="#594469" d="M62 207 C62 128 453 128 453 207 C453 272 62 272 62 207 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.93 0 14)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M62 207 Q255 263 453 207 L440 458 Q253 493 69 458 Z"/>
+    <path d="M215 232 L422 24 Q466 18 478 60 L298 233 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.93 0 14)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M62 207 Q255 263 453 207 L440 458 Q253 493 69 458 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M62 207 C62 157 190 137 299 151 M371 157 Q452 177 453 207"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M215 232 L422 24 Q466 18 478 60 L298 233"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M397 54 L450 92 L478 60 Q466 18 422 24 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M125 230 L145 434 M222 230 L225 427 M375 231 L361 419"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M55 398 Q247 437 454 398 L451 448 Q237 491 57 448 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M60 205 Q94 179 141 215 Q230 238 339 216 Q404 189 453 210 Q467 244 358 249 C349 319 297 319 294 256 Q181 255 167 248 C151 282 116 274 117 246 Q50 238 60 205 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.93 0 14)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M84 202 Q114 173 227 187 Q128 178 84 202 Z M319 263 L342 258 L318 293 Z"/>
+  </g>
+</svg>

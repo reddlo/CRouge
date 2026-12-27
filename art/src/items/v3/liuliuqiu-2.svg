@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="liuliuqiu" data-name="溜溜球" data-slots="1" data-tier="2" data-hook="282 40" data-mouth="256 229" data-open="291 469">
+  <g transform="translate(25 50) scale(.895 .89) rotate(6 256 320)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M169 195 C7 195 7 466 169 466 H206 C330 466 330 195 206 195 Z"/>
+    <path fill="#594469" d="M184 294 H243 L236 370 H178 Q158 331 184 294 Z"/>
+    <path d="M328 195 C193 195 193 466 328 466 H365 C515 466 515 195 365 195 Z"/>
+  </g>
+  <g transform="translate(25 50) scale(.895 .89) rotate(6 256 320)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M169 195 C7 195 7 466 169 466 H206 C330 466 330 195 206 195 Z"/>
+    <path d="M328 195 C193 195 193 466 328 466 H365 C515 466 515 195 365 195 Z"/>
+  </g>
+  <g transform="translate(25 50) scale(.895 .89) rotate(6 256 320)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M255 219 Q231 195 206 195 H169 C7 195 7 466 169 466 H206 Q232 466 262 438"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M206 195 C48 195 48 466 206 466"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M184 294 H243 L236 370 H178 Q158 331 184 294 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M212 305 L212 88 C144 49 164 -18 208 -23 C257 -28 259 45 212 88"/>
+    <path d="M194 74 H230 V104 H194 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M328 195 C193 195 193 466 328 466 H365 C236 466 236 195 365 195 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M328 195 C193 195 193 466 328 466 H365 C515 466 515 195 365 195 Z"/>
+    <path fill="#594469" d="M381 239 C441 277 433 400 356 421 Q427 340 381 239 Z"/>
+  </g>
+  <g transform="translate(25 50) scale(.895 .89) rotate(6 256 320)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M191 317 L205 315 L186 339 Z"/>
+  </g>
+</svg>
