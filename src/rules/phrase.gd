@@ -168,44 +168,52 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	while rows.size() < MAX_LINES and _split_long(rows):
 		pass
 	var out: Array = rows.map(func(r): return sentence(r))
+	out = _one_per_line(out, MAX_LINES)
 	while out.size() > MAX_LINES:                    # 还多：最后两句并成一条
 		var last: String = out.pop_back()
 		out[-1] = str(out[-1]) + last
 	return out
 
 
-## 大时机包含小时机的并成一句（井口石、圆底锅，第四轮试玩）：「有块掉水时」已经包含两边的块，
-## 写成「有块掉水时：放一个 65 重的方块；是我方的块，再放一个。」右边那件放块同理。
-const SUB_ON := {"sink_any": {"sink_own": "是我方的块", "sink_opp": "是对方的块"},
-	"side_fall": {"out_fall": "是右边那件放的", "in_fall": "是左边那件放的"}}
+## 一行只说一件事（第五轮试玩）：一行里有两句的（「……。减速结束时：……」「……。下次触发时，……」），卡上有空就拆成两行。
+static func _one_per_line(out: Array, room: int) -> Array:
+	var res: Array = []
+	for k in out.size():
+		var t: String = out[k]
+		var cut := t.find("。")
+		while cut >= 0 and cut < t.length() - 1 and res.size() + (out.size() - k) < room:
+			res.append(t.substr(0, cut + 1))
+			t = t.substr(cut + 1).strip_edges()
+			cut = t.find("。")
+		res.append(t)
+	return res
+
+
+## 大时机包含小时机的（井口石、圆底锅）：小时机那条不并进大时机，另起一行、紧跟在后面，句首写「再」（第五轮试玩：一句两个条件读三遍才懂）。
+## 「有块掉水时：放一个重 56 的方块。」「我方的块掉水时：再放一个重 56 的方块。」
+const SUB_ON := {"sink_any": ["sink_own", "sink_opp"], "side_fall": ["out_fall", "in_fall"]}
 
 
 static func _merge_sub(rows: Array) -> void:
-	for a in rows:
-		var subs: Dictionary = SUB_ON.get(str(a.get("on", "")), {})
+	var i := 0
+	while i < rows.size():
+		var a: Dictionary = rows[i]
+		var subs: Array = SUB_ON.get(str(a.get("on", "")), [])
+		i += 1
 		if subs.is_empty() or not a["conds"].is_empty() or not a["mod"].is_empty():
 			continue
-		var j := 0
-		while j < rows.size():
-			var b: Dictionary = rows[j]
-			var label := str(subs.get(str(b.get("on", "")), ""))
-			if label == "" or b == a or not b["conds"].is_empty() or not b["mod"].is_empty() \
-					or not (b["limits"].is_empty() or b["limits"] == a["limits"]):
-				j += 1
-				continue
-			var first := "，".join(a["acts"])
+		var picked: Array = rows.filter(func(b): return b != a and str(b.get("on", "")) in subs and not b.get("again", false))
+		for b in picked:
 			var more: String = "，".join(b["acts"])
-			if more == first or (more == "，".join(a["acts"].slice(0, 1)) and more.begins_with("放一")):
-				more = "再" + more.substr(0, 3) if more.begins_with("放一") else "再做一次"   # 「再放一个」「再放一团」
-			else:
-				for noun in ["方块", "圆球", "泥巴"]:
-					if more.contains("放一") and more.ends_with("的" + noun) and first.contains(noun):
-						more = more.trim_suffix(noun)
-						break
-				var verb := VERB_HEADS.any(func(v): return more.begins_with(v)) or more.begins_with("把") or more.begins_with("让")
-				more = ("再" if verb else "再让") + more          # 「再让对方秒数最短的物品减速 3 秒」
-			a["acts"] = PackedStringArray(["%s；%s，%s" % ["，".join(a["acts"]), label, more]])
-			rows.remove_at(j)
+			var verb := VERB_HEADS.any(func(v): return more.begins_with(v)) or more.begins_with("把") or more.begins_with("让")
+			b["acts"] = PackedStringArray([("再" if verb else "再让") + more])   # 「再让对方触发最勤的物品减速 3 秒」
+			b["again"] = true
+			rows.erase(b)
+		var at := rows.find(a) + 1
+		for b in picked:
+			rows.insert(at, b)
+			at += 1
+		i = at
 
 
 ## 几件一起把攒的放下来、变成同一种块的，主语并成一个（绳结，统筹 12-27）：
@@ -468,7 +476,7 @@ static func _split_long(rows: Array) -> bool:
 		while keep > 1 and core_len(sentence(_with_acts(r, acts.slice(0, keep)))) > MAX_CHARS:
 			keep -= 1
 		rows[i] = _with_acts(r, acts.slice(0, keep))
-		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) else "同时"
+		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) or str(r["when"]) == "" else "同时"   # 开场就整场有效的拆开不写「同时」（第五轮试玩：倒挂瓶的「同时」读成时机）
 		if lead == "" and keep == acts.size() - 1 and _shape_said_before(rows, i, acts[keep]):
 			# 前面几句也放这种块：金币那截放进这一句的括号，说清只加在这一块上（念读：存钱罐「这个方块」指哪个拿不准）
 			var inner := acts[keep]
@@ -574,13 +582,14 @@ static func _stash_order(acts: PackedStringArray) -> PackedStringArray:
 		if acts[j].begins_with("吃掉") or acts[j].begins_with("攒 "):
 			var out := PackedStringArray()
 			for i in acts.size():
-				if i == j:
-					var whole: String = acts[j] + "，下次触发时变成%s放下" % acts[at].get_slice("变成", 1)
-					if core_len(whole + "。") + 6 > MAX_CHARS:   # 连着说太长（前面还有「每 6 秒：」）：拆成紧挨着的两句，顺序不变
-						whole = acts[j] + "。下次触发时，把这些变成%s放下" % acts[at].get_slice("变成", 1)
-					out.append(whole)
-				elif i != at:
+				if i != at:
 					out.append(acts[i])
+			# 「下次触发时」那半句放在最后（第五轮试玩：破缸「放下，放一个重 89 的方块」读不出是一块还是两块）
+			var shape := acts[at].get_slice("变成", 1)
+			var tail := "，下次触发时变成%s放下" % shape
+			if core_len("，".join(out) + tail + "。") + 6 > MAX_CHARS:   # 连着说太长（前面还有「每 6 秒：」）：另起一句
+				tail = "。下次触发时，把吃掉的变成%s放下" % shape
+			out[out.size() - 1] = out[out.size() - 1] + tail
 			return out
 	return acts
 
@@ -604,38 +613,38 @@ static func _count_same(acts: PackedStringArray) -> PackedStringArray:
 	return out
 
 
-## 同一个时候，后一条只多一个条件的并成一句（统筹 12-27）：
-## 「正对面的物品放块时：放一团重 43 的泥巴；它被减速或封住时，再放一团重 28 的。」
+## 同一个时候，后一条只多一个条件的：一个条件一行（第五轮试玩），不并进前一句。
+## 多条件那条另起一行紧跟在后面，句首写「再」，名词写全：
+## 「每 6 秒：放一个重 59 的圆球。」「每 6 秒，攒着东西时：再放一个重 68 的圆球。」
 static func _merge_extra(rows: Array) -> bool:
 	for i in rows.size():
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
-			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也并（接漏碗）：没条件的那条当主句
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（接漏碗）：没条件的那条当主句
 				var tmp := a
 				a = b
 				b = tmp
-			if a["when"] == "" or a["when"] != b["when"] or not a["conds"].is_empty() or b["conds"].is_empty() \
+			if a.get("again", false) or b.get("again", false) or a["when"] == "" or a["when"] != b["when"] \
+					or not a["conds"].is_empty() or b["conds"].is_empty() \
 					or not a["mod"].is_empty() or not b["mod"].is_empty() or not (b["limits"].is_empty() or b["limits"] == a["limits"]):
 				continue
-			var first := "，".join(a["acts"])
 			var more: String = "，".join(b["acts"])
-			for noun in ["方块", "圆球", "泥巴", "块"]:       # 「再放一团重 28 的」：跟前半句同一种东西，名词省掉
-				if more.begins_with("放") and more.ends_with("的" + noun) and first.contains(noun):
-					more = more.trim_suffix(noun)
-					break
-			if not VERB_HEADS.any(func(v): return more.begins_with(v)) and not more.begins_with("让") and not more.begins_with("把"):
-				more = "让" + more                       # 「再让正对面倒退约 5.2 秒」
-			var m := a.duplicate(true)
-			var conds := "、".join(b["conds"])
-			for obj in ["正对面的物品", "右边的物品", "左边的物品", "相邻的物品"]:   # 时候里说过的那件，条件里写「它」
-				if conds.begins_with(obj) and str(a["when"]).begins_with(obj.trim_suffix("的物品")):
-					pass                                    # 不写「它」：念读里被读成自己（统筹 12-27），照写「正对面的物品」
-			m["acts"] = PackedStringArray(["%s；%s，再%s" % [first, conds, more]])
-			if core_len(sentence(m)) > MAX_CHARS:        # 并成一句太长：拆成紧挨着的两句（「……泥巴。它被减速或封住时，再放一团重 28 的。」）
-				m["acts"] = PackedStringArray(["%s。%s，再%s" % [first, conds, more]])
-			rows[i] = m
-			rows.remove_at(j)
+			var verb := VERB_HEADS.any(func(v): return more.begins_with(v)) or more.begins_with("把") or more.begins_with("让")
+			var nb: Dictionary = b.duplicate(true)
+			var cond := "、".join(b["conds"])               # 时候跟上一行一样，不再写；条件写在句首：「攒着东西时，再放一个重 68 的圆球。」
+			if not (cond.ends_with("时") or cond.ends_with("后") or cond.ends_with("以前")):
+				cond += "时"
+			nb["acts"] = PackedStringArray(["%s，%s%s" % [cond, "再" if verb else "再让", more]])   # 「再让正对面的物品倒退 6.8 秒」
+			nb["when"] = ""
+			nb["trig"] = ""
+			nb["conds"] = PackedStringArray()
+			nb["again"] = true
+			rows.erase(b)
+			var at := rows.find(a) + 1
+			while at < rows.size() and rows[at].get("again", false):
+				at += 1
+			rows.insert(at, nb)
 			return true
 	return false
 
