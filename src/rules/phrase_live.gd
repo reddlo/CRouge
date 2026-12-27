@@ -88,6 +88,7 @@ static func unit_card(b: Core, u: T.Unit) -> Dictionary:
 
 
 static func _card(b: Core, u: T.Unit, cx: Dictionary) -> Dictionary:
+	PhraseT.begin_cx(u.c, cx)
 	var ov := overrides(b, u, u.c, false, 100)
 	var inner_ov: Array = []
 	if u.inner != null:
@@ -141,7 +142,14 @@ static func _pct_text(p: int) -> String:
 static func main_number(lines: Array) -> int:
 	if lines.is_empty():
 		return -1
-	var m := RegEx.create_from_string("[0-9]+").search(str(lines[0]["do"]))
+	# 句子现在整句写在 on 里（「每 3 秒：放一个重 30 的圆球」），do 是空的：原来只看 do，主数永远是 -1，
+	# 预览里「现在／之后」两张卡右上角的数就一直不出，背包那张还印成 0（深查 3）。冒号后面才是做什么。
+	var text := str(lines[0].get("do", ""))
+	if text == "":
+		var on := str(lines[0].get("on", ""))
+		var at := on.find("：")
+		text = on.substr(at + 1) if at >= 0 else on
+	var m := RegEx.create_from_string("[0-9]+").search(text)
 	return -1 if m == null else m.get_string().to_int()
 
 
