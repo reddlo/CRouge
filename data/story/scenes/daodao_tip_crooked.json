@@ -55,7 +55,7 @@
   ],
   "choices": [
     {
-      "text": "付歪的钱",
+      "text": "照付这一个金币",
       "need": [
         {
           "money": 1
@@ -122,7 +122,7 @@
     }
   ],
   "seen_again": {
-    "stage": "倒倒又垂到你外侧那件物品旁边，这回没比。",
+    "stage": "倒倒又垂到你外侧那件物品旁边，这回没量。",
     "lines": [],
     "keep_choices": true
   },
