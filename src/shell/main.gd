@@ -204,7 +204,7 @@ func preview_for(snap: Dictionary) -> Callable:
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
 			return {"ok": false, "error": "画面已更新，请重新查看"}
-		if worker.busy():
+		if worker != null and worker.busy():
 			# 后台线程正在算上一下（会打战斗、编物品表的缓存）；这时在主线程再算预览，两边同时写同一批缓存（深查 8）
 			return {"ok": false, "error": "正在计算，请稍等"}
 		if not has:
