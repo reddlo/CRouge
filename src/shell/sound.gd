@@ -148,6 +148,12 @@ func run_over(moved: bool) -> void:
 
 ## 战斗画面准备好了（日志已经交给它）。
 func attach_battle(view_node: Control, opts: Dictionary, log: Array, day: int, kind: String) -> void:
+	var _c := FrameCost.begin()
+	_attach_battle_raw(view_node, opts, log, day, kind)
+	FrameCost.add("声音挂战斗", _c)
+	
+
+func _attach_battle_raw(view_node: Control, opts: Dictionary, log: Array, day: int, kind: String) -> void:
 	_connect_battle(view_node, opts, log, day, kind, false)
 
 
