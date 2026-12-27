@@ -147,7 +147,7 @@
     {
      "uid": 0,
      "id": "chenggan",
-     "name": "撑竿",
+     "name": "弹弓",
      "cells": 2,
      "cell": 2,
      "tier": 1,
@@ -183,7 +183,7 @@
       "text": "还会：最重的一段倍数 +1，持续 4 秒，最高多算 454 重",
       "on": false
      },
-     "flavor": "撑一会儿是一会儿。",
+     "flavor": "瞄准了。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -256,7 +256,7 @@
     {
      "uid": 0,
      "id": "chenggan",
-     "name": "撑竿",
+     "name": "弹弓",
      "cells": 2,
      "cell": 4,
      "tier": 1,
@@ -292,7 +292,7 @@
       "text": "还会：最重的一段倍数 +1，持续 4 秒，最高多算 454 重",
       "on": false
      },
-     "flavor": "撑一会儿是一会儿。",
+     "flavor": "瞄准了。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -636,7 +636,7 @@
      "every": "每 7 秒",
      "cell": 2,
      "id": "chenggan",
-     "name": "撑竿",
+     "name": "弹弓",
      "plank": false
     },
     {
@@ -718,7 +718,7 @@
      "every": "每 7 秒",
      "cell": 4,
      "id": "chenggan",
-     "name": "撑竿",
+     "name": "弹弓",
      "plank": false
     },
     {

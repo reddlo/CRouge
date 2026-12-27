@@ -372,7 +372,7 @@
    {
     "uid": 14.0,
     "id": "hulupiao",
-    "name": "葫芦勺",
+    "name": "照相机",
     "cells": 2,
     "cell": 5.0,
     "tier": 1,
@@ -395,7 +395,7 @@
      "text": "改成：复制正对面物品的效果（130%）",
      "on": false
     },
-    "flavor": "盛过谁的水，就像谁。",
+    "flavor": "别动，咔嚓。",
     "belly": {
      "kind": "套",
      "name": "一把弹珠"
@@ -461,7 +461,7 @@
    {
     "uid": 15.0,
     "id": "jixingzi",
-    "name": "闹钟",
+    "name": "铜钟",
     "cells": 2,
     "cell": 7.0,
     "tier": 2,
@@ -486,7 +486,7 @@
      }
     ],
     "star": null,
-    "flavor": "它说已经到点了。",
+    "flavor": "嗓门大，耳朵短。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -1441,7 +1441,7 @@
     "card": {
      "uid": 202.0,
      "id": "zhuangmenmu",
-     "name": "撞门木",
+     "name": "攻城槌",
      "cells": 3,
      "cell": 0.0,
      "tier": 3,
@@ -1466,7 +1466,7 @@
       }
      ],
      "star": null,
-     "flavor": "退一步，再撞。",
+     "flavor": "城门在哪？",
      "belly": {
       "kind": "空",
       "name": ""
