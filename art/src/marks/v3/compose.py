@@ -4,6 +4,11 @@
     py -3 -B art/src/marks/v3/compose.py write            检查并把分层 SVG 和 192 PNG 出到 art/src/marks/v3/out/<组>/
     py -3 -B art/src/marks/v3/compose.py write --assets   底和部件全是正式稿时才放行，写进 assets/art/marks/<组>/（文件名不变）；有占位稿就报出来、不写
     py -3 -B art/src/marks/v3/compose.py sheets           拼四张总图到 art/src/marks/v3/sheets/
+    py -3 -B art/src/marks/v3/compose.py selftest         正式稿分支自检：占位形状原样存成正式稿再拼，188 枚要逐像素一致
+    以上都可加 --parts 目录，换正式稿目录（默认 art/src/marks/v3/parts/）
+
+横板「只能铺某段」的垫绿由脚本画，正式底稿里不画：底稿有 <g id="fill">（填色层）就插在它后面、刻缝和外轮廓下面；
+没有就垫在整张底下面，这时段里要留透明。检查会在每个垫绿段中心取色，看不见垫绿就退回。
 
 部件先找正式稿 art/src/marks/v3/parts/<名字>.svg（100 见方、中心原点，只要 <svg> 里面的图形），
 没有就用 shapes.py 的占位形状。底同理：art/src/marks/v3/parts/base-<名字>.svg（100 见方、左上原点）。
@@ -27,7 +32,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
-from shapes import BASES, INK, PAD_A, PAD_B, PAPER, PARTS, SLOTS, WATER  # noqa: E402
+from shapes import BASES, INK, PAD_A, PAD_B, PAPER, PARTS, SEG_RECTS, SLOTS, WATER  # noqa: E402
 
 SIZE = 192
 GAP = 7          # 纸色空隙，100 单位里的描边宽（约 192 画布 6 像素的一半两侧各算）
@@ -35,20 +40,39 @@ WATER_PARTS = {"pour", "raincup", "bucket", "tide", "gauge", "sink", "spill"}
 COLORS = {INK, PAPER, PAD_A, PAD_B, WATER}
 SAME_IOU, SAME_COLOR = 0.90, 0.06   # 48 像素下剪影重合超过 0.90 且颜色差小于 0.06 算分不开
 GROUP_DIR = {"planks": "planks", "parts": "parts", "dents": "dents", "flaws": "flaws"}
+PARTS_DIR = HERE / "parts"   # 正式稿目录；--parts 目录 可换（selftest 用）
+
+
+def inner(text):
+    return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", text, flags=re.S)
 
 
 def part_svg(name):
-    f = HERE / "parts" / f"{name}.svg"
+    f = PARTS_DIR / f"{name}.svg"
     if f.exists():
         return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", f.read_text("utf8"), flags=re.S)
     return PARTS[name][0]
 
 
+def seg_svg(seg):
+    """横板只能铺的段（一段或两段）铺垫绿。占位底、正式底都由这里画。"""
+    segs = [] if seg is None else [seg] if isinstance(seg, int) else seg
+    return "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{PAD_B}"/>'
+                   for x, y, w, h in (SEG_RECTS[i] for i in segs))
+
+
 def base_svg(name, seg):
-    f = HERE / "parts" / f"base-{name}.svg"
-    if f.exists():
-        return re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", f.read_text("utf8"), flags=re.S)
-    return BASES[name](seg)
+    """底 + 垫绿段。垫绿压在底的填色上面、刻缝和外轮廓下面：
+    底稿里有 <g id="fill">…</g>（填色层）就插在它后面，没有就垫在整张底下面（底的段里得是透明的）。"""
+    f = PARTS_DIR / f"base-{name}.svg"
+    body = inner(f.read_text("utf8")) if f.exists() else BASES[name]()
+    green = seg_svg(seg) if name == "plank" else ""
+    if not green:
+        return body
+    m = re.search(r'<g\s+id="fill"[^>]*>.*?</g>', body, flags=re.S)
+    if m:
+        return body[:m.end()] + green + body[m.end():]
+    return green + body
 
 
 def halo(body, width):
@@ -87,8 +111,14 @@ def problems(row, svg, pic):
     if WATER.upper() in svg.upper() and not any(p["p"] in WATER_PARTS for p in row["parts"]):
         out.append("水蓝出现在不带水的部件里")
     for p in row["parts"]:
-        if p["p"] not in PARTS and not (HERE / "parts" / f"{p['p']}.svg").exists():
+        if p["p"] not in PARTS and not (PARTS_DIR / f"{p['p']}.svg").exists():
             out.append(f"没有这个部件 {p['p']}")
+    seg = row.get("seg")
+    for i in ([] if seg is None else [seg] if isinstance(seg, int) else seg):
+        x, y, w, h = SEG_RECTS[i]
+        px = pic.getpixel((round((x + w / 2) * SIZE / 100), round((y + h / 2) * SIZE / 100)))
+        if "#%02X%02X%02X" % px[:3] != PAD_B.upper():
+            out.append(f"只能铺的第 {i + 1} 段没看见垫绿（底稿要把填色放进 <g id=\"fill\">，或段里留透明）")
     box = pic.getchannel("A").getbbox()
     if box and (box[0] < 4 or box[1] < 4 or box[2] > SIZE - 4 or box[3] > SIZE - 4):
         out.append(f"出框 {box}")
@@ -166,7 +196,7 @@ def placeholders(out):
     for row, _, _ in out.values():
         need.add(f"base-{row['base']}")
         need.update(p["p"] for p in row["parts"])
-    return sorted(n for n in need if not (HERE / "parts" / f"{n}.svg").exists())
+    return sorted(n for n in need if not (PARTS_DIR / f"{n}.svg").exists())
 
 
 def write(out, assets=False):
@@ -225,11 +255,48 @@ def sheets(out):
         print("总图", p)
 
 
+def selftest():
+    """正式稿分支自检：把 6 个底和全部部件的占位形状原样存成 SVG 放进临时 parts 目录，
+    走正式稿分支拼一遍，188 枚要和占位版逐像素一致（含横板垫绿段）。"""
+    import tempfile
+    global PARTS_DIR
+    rows = load()
+    keep = PARTS_DIR
+    PARTS_DIR = Path(tempfile.mkdtemp(prefix="marks-parts-"))   # 先用空目录拼占位版
+    placeholder = {r["id"]: raster(mark_svg(r)) for r in rows}
+    for name in BASES:
+        (PARTS_DIR / f"base-{name}.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{BASES[name]()}</svg>', "utf8")
+    for name, (body, _) in PARTS.items():
+        (PARTS_DIR / f"{name}.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">{body}</svg>', "utf8")
+    bad = []
+    for r in rows:
+        pic = raster(mark_svg(r))
+        if ImageChops.difference(pic, placeholder[r["id"]]).getbbox() is not None:
+            bad.append(r["id"])
+        elif problems(r, mark_svg(r), pic):
+            bad.append(r["id"] + "（检查不过）")
+    missing = placeholders({r["id"]: (r, None, None) for r in rows})
+    PARTS_DIR = keep
+    print(f"正式稿分支自检：{len(rows)} 枚，和占位版不一致 {len(bad)} 枚" + (f"：{'、'.join(bad)}" if bad else "")
+          + (f"；临时目录里还缺 {missing}" if missing else ""))
+    return 1 if bad or missing else 0
+
+
 def main():
-    action = sys.argv[1] if len(sys.argv) > 1 else "check"
+    global PARTS_DIR
+    args = sys.argv[1:]
+    if "--parts" in args:
+        i = args.index("--parts")
+        PARTS_DIR = Path(args[i + 1]).resolve()
+        del args[i:i + 2]
+    action = args[0] if args else "check"
+    if action == "selftest":
+        sys.exit(selftest())
     out, bad, clashes = build(load())
     if action == "write":
-        write(out, assets="--assets" in sys.argv)
+        write(out, assets="--assets" in args)
     if action in ("write", "sheets"):
         sheets(out)
     sys.exit(1 if bad else 0)
