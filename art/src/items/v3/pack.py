@@ -49,6 +49,12 @@ BANNED_ATTRS = ("filter", "opacity", "fill-opacity", "stroke-opacity", "mask")
 TIER_IOU = 0.95      # 同一件四级两两的 64 像素剪影重合度上限
 CROSS_IOU = 0.85     # 和同格数别的物品比（老线验收用的同一个数）
 BELLY_MIN = 0.30
+# 剪影相撞单独放行：(新图, 旧图) → 原因。旧图以后重画，届时删掉这一行。
+CROSS_EXEMPT = {
+    ("qiudan", "yaopen"): "旧图药盆以后重画（2026-12-27 统筹定）",
+    ("qiudan", "yancaitan"): "旧图腌菜坛以后重画（2026-12-27 统筹定）",
+    ("dingzhen", "leishi"): "顶针带小坑、垒石分层，盲认分得开（2026-12-27 统筹定）",
+}
 # 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
 BELLY_EXEMPT = {"chaihuoduo": 0.25}
 
@@ -310,7 +316,10 @@ def cross_check(results, table):
                 with Image.open(path) as pic:
                     theirs = silhouette(pic.convert("RGBA"))
             v = iou(sil, theirs)
-            if v > CROSS_IOU:
+            why = CROSS_EXEMPT.get((key, other)) or CROSS_EXEMPT.get((other, key))
+            if v > CROSS_IOU and why:
+                print(f"放行 {key} 和 {other} 剪影相撞（重合 {v:.2f}）：{why}")
+            elif v > CROSS_IOU:
                 problems.append(f"{key} 和 {other}（同 {cells} 格）剪影撞了（重合 {v:.2f}）")
     return problems
 
@@ -342,6 +351,11 @@ def engine_check(keys, out):
         print("--engine 只验 assets/art/items，试通目录跳过")
         return
     engine.verify(keys, update=False)
+    # 工程本身也要重新导入，不然游戏和截图拿的还是 .godot/imported 里的旧缓存。
+    import subprocess
+    subprocess.run([engine.GODOT, "--headless", "--path", str(ROOT), "--import"], cwd=ROOT,
+                   capture_output=True, timeout=900)
+    print("已重新导入工程；截图前再跑 tex_check（shots.py 会自动跑）")
 
 
 # ---------- 拼图 ----------

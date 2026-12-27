@@ -187,6 +187,8 @@ func single(card: Dictionary, r: Rect2) -> void:
 	# 单字标签（方、尖……）不上这行：效果句里已经写了放什么块、有没有尖刺（17：旧卡上的「方」看不懂）
 	if float(card.get("secs",0)) > 0 and (card.get("lines",[]).is_empty() or not str(card.lines[0]).contains(" 秒")):
 		meta += " · 每 "+str(float(card.secs)).trim_suffix(".0")+" 秒"
+	for b: Dictionary in Copy.badges(card):   # 卡头小标签：一直有的本事，不占正文行；解释在下面的名词脚注（第五轮试玩）
+		meta += " · "+str(b.text)
 	if card.get("tonight_only",false):
 		meta += "  只借今晚"
 	if wide:
@@ -354,6 +356,8 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 			meta.append(str(card.every))
 	elif float(card.get("secs",0)) > 0:
 		meta.append("每 %s 秒" % str(float(card.secs)).trim_suffix(".0"))
+	for b: Dictionary in Copy.badges(card):
+		meta.append(str(b.text))
 	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」
 	var doing: String = captions[1] if captions.size() == 2 and before.is_empty() else ""
 	words(Rect2(x,y,w,head[1]-6),doing if doing != "" else "  ·  ".join(meta),24,GREEN if doing != "" else PLUM,doing != "")

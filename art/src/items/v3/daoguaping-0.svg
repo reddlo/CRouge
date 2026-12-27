@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="daoguaping" data-name="倒挂瓶" data-slots="1" data-tier="0" data-hook="258 31" data-mouth="258 114" data-open="256 485">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M118 118 H396 V267 Q390 303 291 327 H222 Q121 291 121 265 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M99 115 Q99 94 126 94 H386 Q413 94 413 115 V254 C413 332 310 314 310 354 V430 H328 V491 H184 V430 H202 V354 C202 314 99 332 99 254 Z M125 140 H387 V251 C387 289 345 286 292 311 H220 C167 286 125 289 125 251 Z"/>
+    <path fill="#FFFCF3" d="M228 337 H284 V430 H228 Z"/>
+    <path d="M118 233 L158 219 L140 242 L161 256 L119 250 Z"/>
+    <path fill="none" stroke="#594469" stroke-width="20" d="M106 123 L256 28 L406 123"/>
+    <path fill="#594469" d="M89 116 L421 109 L422 136 L89 143 Z M132 115 L158 158 L179 151 L159 110 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M204 449 H308 L297 460 H216 Z M401 150 L397 218 L393 166 Z"/>
+  </g>
+</svg>

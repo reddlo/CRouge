@@ -513,7 +513,7 @@ def p3_16_no_next_day_in_deliver():
                 bad.append(f"{q['id']}:{ln['text']}")
     assert not bad, bad
     r = scene("dianzi_rest")["choices"][0]
-    assert "第二声" not in r["reply"]["text"] and "第二声" in json.dumps(r["later"], ensure_ascii=False)
+    assert "第二桶" not in r["reply"]["text"] and "第二桶" in json.dumps(r["later"], ensure_ascii=False)  # 盲评 12-27：不写「第几声」
 
 
 PROMISE = [("aige_innermost", 0), ("day1_filler", 2), ("dianzi_report", 1), ("guotang_relay", 0),

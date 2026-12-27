@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menhulu" data-name="封口葫芦" data-slots="1" data-tier="1" data-hook="252 81" data-mouth="240 106" data-open="256 476">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M165 167 L210 118 L269 110 L323 171 L298 219 L217 220 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M214 239 L281 234 C361 260 392 311 392 359 C392 501 119 498 119 358 Q119 284 214 239 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M162 112 L145 40 L303 20 L325 87 L272 96 L265 113 L205 122 L202 105 Z"/>
+    <path fill-rule="evenodd" d="M196 114 L278 98 L280 109 C337 132 349 192 304 225 C353 247 407 289 407 359 C407 439 340 477 252 477 C165 477 105 433 105 358 C105 297 146 257 202 225 C146 192 148 141 201 114 Z M225 248 L280 243 C342 268 381 304 381 359 C381 421 324 451 252 451 C183 451 131 419 131 358 Q131 290 225 248 Z M182 173 C178 155 198 133 219 126 L267 118 Q312 143 304 177 Q299 200 258 210 L227 212 Q188 198 182 173 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M167 54 L290 37 L264 48 L179 61 Z M201 221 Q256 237 302 212 L290 226 Q244 242 201 221 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="xiangulu" data-name="线轱辘" data-slots="1" data-tier="0" data-hook="237 46" data-mouth="228 90" data-open="256 421">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="rotate(-4 256 256)">
+    <path d="M100 44 Q239 22 378 44 V94 Q237 76 100 94 Z M77 364 Q220 382 377 364 V410 Q227 431 77 410 Z"/>
+    <path fill="#594469" d="M150 90 H319 Q375 235 319 380 H150 Q94 235 150 90 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="rotate(-4 256 256)">
+    <path d="M153 91 Q238 80 316 91 Q370 237 316 371 H153 Q101 236 153 91 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="rotate(-4 256 256)">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M100 44 Q239 22 378 44 V94 Q237 76 100 94 Z M77 364 Q220 382 377 364 V410 Q227 431 77 410 Z M150 90 Q94 235 150 371 M319 90 Q375 235 319 370"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M125 180 Q179 142 335 122 M126 310 Q225 296 346 256"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M148 355 Q241 349 342 303"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M334 148 Q438 186 448 330 L456 450 A40 40 0 0 1 376 456"/>
+    <path d="M368 440 L397 462 L371 468 Z"/>
+    <path fill="#594469" d="M136 316 Q240 301 339 269 L337 280 Q223 318 139 326 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="rotate(-4 256 256)">
+    <path fill="#181926" d="M157 30 L189 68 L200 30 Z M270 402 L286 370 L263 370 Z"/>
+  </g>
+</svg>

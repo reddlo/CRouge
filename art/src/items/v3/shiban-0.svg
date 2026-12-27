@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="shiban" data-name="石板" data-slots="2" data-tier="0" data-hook="249 69" data-mouth="233 95" data-open="256 452">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(256 256) rotate(-13) scale(.917) translate(-260 -254)">
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(256 256) rotate(-13) scale(.917) translate(-260 -254)">
+    <path id="cavity" d="M65 66 H329 L405 137 L418 414 H79 L61 362 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(256 256) rotate(-13) scale(.917) translate(-260 -254)">
+    <path fill-rule="evenodd" d="M48 52 L331 52 L365 94 L353 108 L395 113 L421 157 L434 429 L70 429 L48 376 Z M75 78 H318 L335 98 L316 126 L380 138 L396 166 L407 403 H88 L74 371 Z"/>
+    <path d="M417 153 L459 190 L473 441 L436 462 L70 462 L70 424 L430 424 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M234 182 C144 183 133 309 228 321 C329 329 343 189 249 182"/>
+    <path d="M207 138 H267 L271 180 L262 210 L206 205 Z M121 414 L139 380 L146 406 L169 395 L161 417 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(256 256) rotate(-13) scale(.917) translate(-260 -254)">
+    <path d="M85 436 L411 434 L390 443 L122 446 Z M432 197 L446 332 L435 298 Z M221 153 H254 L235 160 Z"/>
+  </g>
+</svg>

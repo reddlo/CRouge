@@ -79,7 +79,7 @@ func p_choice_marks() -> void:
 	ok(n > 300 and bad.is_empty(), "选项后面那句（%d 个选项）：%s" % [n, "；".join(bad.slice(0, 6))])
 	var s2 := RunFlow.new_run(8, "plain", 0, {})
 	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["（得 2 金币）"], "得钱写（得 2 金币）")
-	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（只借今晚，明早归还）"], "借来的写只借今晚")
+	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（借到一件物品，只借今晚，明早归还）"], "借来的写借到什么、只借今晚")
 	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8 金币）"], "借钱")
 	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
 	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")

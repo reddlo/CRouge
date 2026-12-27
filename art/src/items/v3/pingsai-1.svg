@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pingsai" data-name="瓶塞" data-slots="1" data-tier="1" data-hook="256 47" data-mouth="256 168" data-open="256 472">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M199 157 Q68 163 80 245 L170 448 Q256 479 342 448 L432 245 Q444 163 310 157 Z"/>
+    <path fill="#594469" d="M192 126 L309 112 L321 139 L200 156 Z M185 163 L318 148 L321 167 L200 182 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M93 240 Q256 268 419 240 L340 423 Q256 449 172 423 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M204 149 A59 59 0 1 1 304 142"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M199 157 Q68 163 80 245 L170 448 Q256 479 342 448 L432 245 Q444 163 310 157"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M93 240 Q256 268 419 240 L340 423 Q256 449 172 423 Z"/>
+    <path d="M181 152 L320 135 L321 148 L184 165 Z M193 179 L323 164 L322 176 L192 192 Z"/>
+    <path d="M139 214 L166 192 L176 213 Z M306 186 L324 207 L342 194 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M238 142 L254 123 L263 139 Z M98 271 L148 263 L125 299 Z"/>
+    <path d="M195 443 Q256 460 297 445 L271 456 Q218 460 195 443 Z"/>
+  </g>
+</svg>

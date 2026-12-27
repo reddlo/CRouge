@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="qiudan" data-name="球胆" data-slots="2" data-tier="1" data-hook="242 64" data-mouth="243 104" data-open="256 451">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <circle fill="#594469" cx="238" cy="257" r="195"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M195 67 Q278 47 349 97 C285 196 285 317 349 417 Q278 467 195 447 C100 350 100 164 195 67 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <circle fill="none" stroke="#181926" stroke-width="26" cx="238" cy="257" r="195"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M195 67 C100 164 100 350 195 447 M349 97 C285 196 285 317 349 417"/>
+    <path d="M380 129 L449 34 L499 77 L419 163 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="none" stroke="#181926" stroke-width="8" d="M118 155 L162 172 M102 220 L146 225 M102 292 L146 287 M118 359 L162 342 M294 157 L338 172 M279 220 L323 225 M279 292 L323 287 M294 355 L338 340"/>
+    <path d="M409 124 L454 61 L471 75 L422 135 Z"/>
+  </g>
+</svg>
