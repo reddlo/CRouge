@@ -74,6 +74,13 @@ static func data(n: String) -> Dictionary:
 		# 这几张看的是「全部」那一版：前面的样例画过词脚注，碰到过的词会把列表缩短。
 		preload("res://src/view/common/term_notes.gd").reset()
 		return data("pause") if n != "seen-terms" else data("seen")
+	if n == "bag-marks":
+		# 细线条的新图（弹弓）在背包小格里带三个强化、一个缺陷：角标不许压住两成以上
+		var v: Dictionary = data("shop")
+		var c: Dictionary = RunCards.card({"uid":91,"id":"chenggan","tier":3,"cell":0,"dents":["yan","jian","ji"]})
+		c["flaw"] = {"n":1,"name":"只触发一次","clause":"每场只触发一次","off":""}
+		v.bag.items = [c]
+		return v
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").call("page",n)
 	if n.begins_with("bond") or n.begins_with("dent-") or n.begins_with("quest") or n in ["flaw","marks"]:
