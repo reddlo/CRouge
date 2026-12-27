@@ -35,6 +35,7 @@ CASES = {
     "water": ["WATER_PASS"],
     "shape": ["SHAPE_PASS"],
     "pov": ["POV_PASS"],
+    "belly": ["BELLY_PASS"],
 }
 # 两千场逐拍核对桶数（审查四 8）要跑五十多秒，这一项放宽到 90 秒
 SLOW = {"water": 90}
