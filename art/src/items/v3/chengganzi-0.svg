@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="192 75" data-mouth="192 142" data-open="409 435">
+  <g id="pad">
+    <path d="M225 330 L221 492 Q256 510 291 492 L287 330Z" fill="#748249" stroke="#181926" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+    <path d="M220 290 V368 H292 V290Z" fill="#FFFCF3" stroke="#181926" stroke-width="17" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+    <path d="M225 392 H287 M225 448 H287" fill="none" stroke="#181926" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+    <ellipse cx="256" cy="192" rx="139" ry="139" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+  </g>
+  <g id="belly">
+    <ellipse cx="256" cy="192" rx="114" ry="114" fill="#FFFCF3" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+  </g>
+  <g id="ink">
+    <ellipse cx="256" cy="192" rx="114" ry="114" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+    <path d="M163 240 Q131 137 247 95 Q157 103 150 198 Q150 222 163 240Z" fill="#181926" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256) translate(256 192) scale(0.8702290076335878 0.8702290076335878) translate(-256 -192) translate(0 -9)"/>
+  </g>
+  <g id="cuts">
+    <path d="M239 404 l8 0 l-8 33Z" fill="#FFFCF3" transform="translate(256 256) scale(0.93 0.93) translate(-256 -256) translate(13 0) rotate(-30 256 256)"/>
+  </g>
+</svg>

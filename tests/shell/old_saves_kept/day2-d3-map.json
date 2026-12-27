@@ -1,0 +1,571 @@
+{
+ "v": 1,
+ "content": "0.2.0+324",
+ "seed": 11,
+ "rng": {
+  "shop": 31,
+  "event": 0,
+  "wild": 3,
+  "foe": 3,
+  "loot": 9,
+  "map": 45
+ },
+ "handle": "plain",
+ "rank": 0,
+ "day": 3,
+ "step": 1,
+ "phase": "map",
+ "money": 11,
+ "high": 0,
+ "fams": [
+  "滚",
+  "摞",
+  "溢",
+  "憋"
+ ],
+ "fam5": "",
+ "shelf": [
+  {
+   "uid": 2,
+   "id": "xuyuhulu",
+   "tier": 0,
+   "cell": 1,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "1": 1,
+    "3": 1,
+    "4": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 4,
+   "id": "chengtuo",
+   "tier": 0,
+   "cell": 2,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "3": 1,
+    "5": 1,
+    "2": 1,
+    "8": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 8,
+   "id": "qiantiao",
+   "tier": 0,
+   "cell": 3,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "4": 1,
+    "6": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 6,
+   "id": "menhulu",
+   "tier": 0,
+   "cell": 4,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "8": 1,
+    "1": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 1,
+   "id": "gundan",
+   "tier": 1,
+   "cell": 5,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "2": 1,
+    "4": 1,
+    "6": 1,
+    "3": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 3,
+   "id": "chuanhuatong",
+   "tier": 1,
+   "cell": 6,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "2": 1,
+    "4": 1,
+    "1": 1
+   },
+   "flaw_off": false
+  }
+ ],
+ "bag": [],
+ "planks": [],
+ "quests": [],
+ "people": {
+  "垫子": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "一堆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "倒倒": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "浅浅": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "封口": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "晒两天": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "响得很": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "隔代": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "撑着": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "漏网": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "过堂": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "没拆": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  }
+ },
+ "flags": {
+  "没拆.被提过": true
+ },
+ "seen": [
+  "meichai_fine",
+  "daodao_guotang"
+ ],
+ "tonight": {
+  "name": "掂掂",
+  "kind": "住户",
+  "origin": "住户",
+  "hint": "晃",
+  "items": [
+   {
+    "id": "menhu",
+    "tier": 1,
+    "cell": 1
+   },
+   {
+    "id": "chenggan",
+    "tier": 1,
+    "cell": 2
+   },
+   {
+    "id": "chenggan",
+    "tier": 1,
+    "cell": 4
+   },
+   {
+    "id": "dinggang",
+    "tier": 0,
+    "cell": 6
+   }
+  ],
+  "line": "站上来，我拿你对个零。零。好，压吧。",
+  "trick": "闷壶专盖你正对面那件，盖住就抽它的水。",
+  "set": "d3-01",
+  "band": "弱"
+ },
+ "now": {
+  "options": [
+   {
+    "kind": "摊子",
+    "place": "晒场",
+    "who": "响得很",
+    "name": "响得很的摊",
+    "line": "今晚的对手，问它",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "响得很"
+    },
+    "i": 0
+   },
+   {
+    "kind": "事",
+    "place": "晒场",
+    "who": "晒两天",
+    "name": "顺路捎半块",
+    "line": "晒两天从杆头解下泡黑的旧布，裹着半块木头。木头一边磨得发亮，是从哪家门口拆下来的。",
+    "reward": "一件物品的肚",
+    "pay": {
+     "scene": "tutorial_menkan_plain"
+    },
+    "i": 1
+   },
+   {
+    "kind": "事",
+    "place": "封口家门口",
+    "who": "封口",
+    "name": "一包东西",
+    "line": "盖子没开。一包东西从底下的缝里推出来，拿布裹着，两头都戳破了。浅浅正好路过，第二趟了。",
+    "reward": "一件物品的肚",
+    "pay": {
+     "scene": "fengkou_bundle"
+    },
+    "i": 2
+   }
+  ]
+ },
+ "history": [
+  {
+   "day": 1,
+   "foe": "响得很",
+   "band": "弱",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "xuyuhulu",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "chuanhuatong",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "chengtuo",
+     "tier": 0,
+     "cell": 4
+    },
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 5
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "foe": "没拆",
+   "band": "弱",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "xuyuhulu",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "chengtuo",
+     "tier": 0,
+     "cell": 2
+    },
+    {
+     "id": "qiantiao",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "menhulu",
+     "tier": 0,
+     "cell": 4
+    },
+    {
+     "id": "gundan",
+     "tier": 1,
+     "cell": 5
+    },
+    {
+     "id": "chuanhuatong",
+     "tier": 1,
+     "cell": 6
+    }
+   ]
+  }
+ ],
+ "run_no": 1,
+ "next_uid": 9,
+ "helps": {},
+ "last_help": "",
+ "pity": 0,
+ "offered": [],
+ "given": [],
+ "later": [
+  {
+   "after": "in_days:2",
+   "until": "once",
+   "bind": {
+    "small": 0,
+    "small.choose": true
+   },
+   "scene": "meichai_fine",
+   "day": 2,
+   "do": [
+    {
+     "flag": "没拆.摊平"
+    }
+   ],
+   "say": {
+    "who": "没拆",
+    "text": "包袱皮，一块一张。铺哪段你自己挑，那段的空肚子落得重。"
+   }
+  }
+ ],
+ "notes": [],
+ "nails": 0,
+ "delivered": 0,
+ "spent": 0,
+ "past": [],
+ "seen_ever": [],
+ "unlocked": [
+  "plain"
+ ],
+ "rank_open": 0,
+ "meta_ending5": [],
+ "meta_delta": {
+  "flags": [],
+  "seen": [],
+  "past": null,
+  "end": null,
+  "places": [],
+  "fam_open": [],
+  "later": [],
+  "dianzi_last": 2007,
+  "report": {
+   "text": "第二声到第三声之间，差两百七十三块",
+   "item": "闷葫芦"
+  },
+  "picks": {
+   "meichai_fine": 0,
+   "daodao_guotang": 0
+  }
+ },
+ "switches": [],
+ "stalls": [],
+ "says": [],
+ "loose_parts": [],
+ "away": [],
+ "debt": null,
+ "skip_next": false,
+ "clues": {
+  "full_of_boxes": 1
+ },
+ "hist": {
+  "runs": 0,
+  "dianzi_n": 2006,
+  "fengkou_n": 2007,
+  "places": {},
+  "old_handles": 0,
+  "held_quests": [],
+  "flaws_carried": [],
+  "fengkou_layers": 6,
+  "daodao_knots": 0,
+  "endings": [],
+  "last_ending": "",
+  "seen_last": {},
+  "last_shelf": [],
+  "seen_n": {},
+  "picks": {},
+  "report": {},
+  "handle_nights": 0
+ },
+ "loose": [],
+ "plank_spare": [],
+ "fam_force": [],
+ "cast": [
+  "垫子",
+  "一堆",
+  "倒倒",
+  "浅浅",
+  "封口",
+  "晒两天",
+  "响得很",
+  "隔代",
+  "撑着",
+  "漏网",
+  "过堂",
+  "没拆"
+ ],
+ "day_wild": false,
+ "morning": {
+  "title": "第三天清早",
+  "items": [
+   {
+    "what": "nest",
+    "name": "肚子",
+    "who": "隔代",
+    "line": "大件肚里能装东西：套个小的，大的一响它跟着响；别人托你捎的，也搁这儿。",
+    "pic": "大件肚里套着一件小的",
+    "try_uid": 0,
+    "try_text": "把一件一格的小件拖进大件肚里"
+   }
+  ]
+ },
+ "news": [],
+ "read_lines": [
+  "愁死了，又进了一屋。你拿点走。",
+  "滚蛋是空的！我听出来了！",
+  "赢了！快，这个也给你，再晚就漏"
+ ],
+ "day_fx": {
+  "day": 3,
+  "used": {},
+  "spent_today": 0,
+  "pending": [],
+  "echo": []
+ },
+ "spent_total": 18,
+ "last_paid": 3,
+ "nested_night_max": 0,
+ "report": {
+  "text": "第二声到第三声之间，差两百七十三块",
+  "item": "闷葫芦"
+ },
+ "merges": 2
+}

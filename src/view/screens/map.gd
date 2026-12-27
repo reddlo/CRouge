@@ -231,13 +231,13 @@ func hanging(p: Vector2, keeper: bool = true, state: String = "idle") -> void:
 	if keeper:
 		person("倒倒",Rect2(p+Vector2(146,6),Vector2(226,226)),state)
 
-	# 路口卡片上不挂货：榔头、起子是商店里卖的，不挂在架子上，缩小后像飘在半空（主人 12-27）。
+	# 路口卡片上不挂货：榔头、发条钥匙是商店里卖的，不挂在架子上，缩小后像飘在半空（主人 12-27）。
 	if _scenery_only:
 		return
 	for j: int in 2:
 		var x: int = 143+202*j
 		draw_line(p+Vector2(x,18),p+Vector2(x,123-j*52),INK,8)
-		item({"id":["langtou","qizi"][j],"name":["榔头","起子"][j]},
+		item({"id":["langtou","qizi"][j],"name":["榔头","发条钥匙"][j]},
 			Rect2(p+Vector2(x-57,112-j*52),Vector2(121,110)))
 
 func fishing(p: Vector2) -> void:

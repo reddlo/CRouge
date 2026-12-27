@@ -1,0 +1,42 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "shijiu",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "qiaogun",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "shijiu",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "qiaogun",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "shijiu",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "qiaogun",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "shijiu",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "qiaogun",
+  "tier": 4
+ }
+]

@@ -10,7 +10,8 @@ import os
 import re
 
 OLD = ["一堆", "晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光", "漏网", "别晃",
-       "两片", "挨个儿", "先押着", "过堂", "没拆", "封口"]
+       "两片", "挨个儿", "先押着", "过堂", "没拆", "封口",
+       "胶棒", "木斗", "澄水瓶", "放账的", "郎中"]  # 统筹 12-27：沾光的叫法胶棒改刷子、隔代的木斗改木盒，旧叫法也不许再出
 
 # 这些写法里的旧外号不是名字
 NOT_NAME = re.compile("|".join([
@@ -67,8 +68,8 @@ def _walk(node, path, hits):
         if isinstance(v, str):
             for n in name_uses(v):
                 hits.append((p, n, v))
-            if "放账的的" in v:
-                hits.append((p, "放账的的", v))
+            if "记账的的" in v:
+                hits.append((p, "记账的的", v))
         else:
             _walk(v, p, hits)
 

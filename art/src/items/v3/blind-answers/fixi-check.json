@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 4127575930,
+ "answers": {
+  "1": {
+   "id": "nitong",
+   "name": "泥桶",
+   "cells": 1
+  },
+  "2": {
+   "id": "tuokuang",
+   "name": "垃圾桶",
+   "cells": 1
+  }
+ }
+}

@@ -22,7 +22,7 @@
     {
      "uid": 0,
      "id": "shuizhaban",
-     "name": "水闸板",
+     "name": "螃蟹钳",
      "cells": 1,
      "cell": 1,
      "tier": 0,
@@ -957,7 +957,7 @@
      "every": "每 6 秒",
      "cell": 1,
      "id": "shuizhaban",
-     "name": "水闸板",
+     "name": "螃蟹钳",
      "plank": false
     },
     {
@@ -1593,7 +1593,7 @@
    {
     "uid": 12,
     "id": "longti",
-    "name": "笼屉",
+    "name": "辣椒",
     "cells": 1,
     "cell": 1,
     "tier": 3,
@@ -2646,7 +2646,7 @@
     "every": "每 5 秒",
     "cell": 1,
     "id": "longti",
-    "name": "笼屉",
+    "name": "辣椒",
     "plank": false
    },
    {
@@ -3654,7 +3654,7 @@
    },
    {
     "id": "dou",
-    "name": "满载开局",
+    "name": "别空着开局",
     "done": false,
     "need": "一局里完成三个委托"
    },
@@ -3668,7 +3668,7 @@
     "id": "ding",
     "name": "不滚开局",
     "done": false,
-    "need": "替木斗把那只提手赎回来"
+    "need": "替木盒把那只提手赎回来"
    }
   ],
   "kind": "先住下",

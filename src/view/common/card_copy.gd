@@ -4,7 +4,7 @@ extends RefCounted
 ## 引擎（3fec2ca8 起）直接给整句（says），界面只排版上色，不再把新说法换回旧词。
 ## 15 换词表：族写类型名，档写「N 级」。
 const FAMILY_NAMES := {"滚":"滚球","摞":"堆叠","粘":"泥巴","顶":"气泡","溢":"快进","憋":"蓄力","套":"套娃",
-	"\u634e":"跑腿","攒":"存钱","晃":"摇摆","捞":"打捞"}
+	"\u634e":"跑腿","攒":"囤货","晃":"摇摆","捞":"打捞"}
 
 static func family_name(fam: String) -> String:
 	return str(FAMILY_NAMES.get(fam,fam))

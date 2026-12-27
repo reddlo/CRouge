@@ -567,7 +567,7 @@
    {
     "uid": 16.0,
     "id": "qiaomenzhuan",
-    "name": "青砖",
+    "name": "砖头",
     "cells": 1,
     "cell": 9.0,
     "tier": 1,
@@ -1597,7 +1597,7 @@
     {
      "uid": 804.0,
      "id": "shiniezi",
-     "name": "石碾子",
+     "name": "大滚筒",
      "cells": 3,
      "cell": 7.0,
      "tier": 1,

@@ -168,7 +168,7 @@ func p_map_line() -> void:
 
 ## 居民的名字给玩家看时走 roles.json：有 role 写「role show」，没有只写 show；货郎那句也是。
 func p_who_show() -> void:
-	ok(RunWords.who_show("撑着") == "大口袋" and RunWords.who_show("掂掂") == "郎中掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
+	ok(RunWords.who_show("撑着") == "大口袋" and RunWords.who_show("掂掂") == "大夫掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
 	var s := RunFlow.new_run(11, "plain", 0, {"runs": 2})
 	s["day"] = 2
 	RunPeddler.enter(s)

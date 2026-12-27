@@ -256,7 +256,7 @@ static func who_show(who: String) -> String:
 	return "%s%s" % [p["role"], show] if str(p.get("role", "")) != "" else show  # 中间不空格（盲评 12-27）
 
 
-## 「某某的商店」：显示名本来就以「的」结尾的（放账的）不再多一个的。
+## 「某某的商店」：显示名本来就以「的」结尾的（记账的）不再多一个的。
 static func shop_name(who: String) -> String:
 	var show := who_show(who)
 	return show + ("商店" if show.ends_with("的") else "的商店")
@@ -264,7 +264,7 @@ static func shop_name(who: String) -> String:
 
 ## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
 const FAM_NAMES := {"滚": "滚球", "摞": "堆叠", "粘": "泥巴", "顶": "气泡", "溢": "快进", "憋": "蓄力", "套": "套娃",
-	"捎": "跑腿", "攒": "存钱", "晃": "摇摆", "捞": "打捞"}
+	"捎": "跑腿", "攒": "囤货", "晃": "摇摆", "捞": "打捞"}
 
 
 static func fam_name(fam: String) -> String:

@@ -1382,7 +1382,7 @@
    {
     "uid": 23,
     "id": "maoxiantuan",
-    "name": "纺锤",
+    "name": "棉花糖",
     "cells": 1,
     "cell": 2,
     "tier": 2,
@@ -1748,7 +1748,7 @@
    {
     "uid": 20,
     "id": "louzi",
-    "name": "篓子",
+    "name": "魔术帽",
     "cells": 1,
     "cell": 5,
     "tier": 2,
@@ -2869,7 +2869,7 @@
     "every": "每 5 秒",
     "cell": 2,
     "id": "maoxiantuan",
-    "name": "纺锤",
+    "name": "棉花糖",
     "plank": false
    },
    {
@@ -3196,7 +3196,7 @@
     "every": "每 5 秒",
     "cell": 5,
     "id": "louzi",
-    "name": "篓子",
+    "name": "魔术帽",
     "plank": false
    },
    {
@@ -4078,7 +4078,7 @@
    {
     "uid": 29,
     "id": "maoxiantuan",
-    "name": "纺锤",
+    "name": "棉花糖",
     "cells": 1,
     "cell": 0,
     "tier": 1,
@@ -4322,7 +4322,7 @@
    },
    {
     "id": "dou",
-    "name": "满载开局",
+    "name": "别空着开局",
     "done": false,
     "need": "一局里完成三个委托"
    },
@@ -4336,7 +4336,7 @@
     "id": "ding",
     "name": "不滚开局",
     "done": false,
-    "need": "替木斗把那只提手赎回来"
+    "need": "替木盒把那只提手赎回来"
    }
   ],
   "kind": "",
@@ -4351,7 +4351,7 @@
    {
     "i": 1,
     "uid": 23,
-    "name": "纺锤"
+    "name": "棉花糖"
    },
    {
     "i": 2,
@@ -4366,7 +4366,7 @@
    {
     "i": 4,
     "uid": 20,
-    "name": "篓子"
+    "name": "魔术帽"
    },
    {
     "i": 5,
