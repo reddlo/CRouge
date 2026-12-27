@@ -61,9 +61,11 @@
       "need": [],
       "now": [
         {
-          "place": {
-            "where": "晒场",
-            "d": -1
+          "stall": {
+            "who": "晒两天",
+            "mod": "price",
+            "v": -1,
+            "days": 2
           }
         }
       ],

@@ -45,6 +45,14 @@
       "now": [
         {
           "help": "垫子"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

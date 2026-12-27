@@ -76,6 +76,14 @@
       "now": [
         {
           "help": "倒倒"
+        },
+        {
+          "stall": {
+            "who": "倒倒",
+            "mod": "price",
+            "v": -1,
+            "days": 1
+          }
         }
       ],
       "reply": {

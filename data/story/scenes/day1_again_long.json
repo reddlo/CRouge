@@ -47,7 +47,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.站过当中"
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -60,11 +65,7 @@
     {
       "text": "去算垫子和牌子差多少",
       "need": [],
-      "now": [
-        {
-          "flag": "你.数过差"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": "垫子",
         "text": "差{dianzi_gap}。差这么多，我自己都没想到。",

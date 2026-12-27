@@ -53,9 +53,9 @@ static var _pov: Array = []
 static func pov_pairs() -> Array:
 	if _pov.is_empty():
 		_pov = [["我方的","它的"],["对方的","你的"]]
-		for seg: String in ["内侧","中间","外侧"]:   # 「对方外侧」→「你那边外侧」，比「你外侧」顺
-			_pov.append(["对方"+seg,"你那边"+seg])
-			_pov.append(["我方"+seg,"它那边"+seg])
+		for seg: String in ["内侧","中间","外侧"]:   # 「对方外侧」→「你的外侧」（统筹定的叫法）
+			_pov.append(["对方"+seg,"你的"+seg])
+			_pov.append(["我方"+seg,"它的"+seg])
 		for n: String in POV_NOUNS:
 			_pov.append(["我方"+n,"它的"+n])
 			_pov.append(["对方"+n,"你的"+n])

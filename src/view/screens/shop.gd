@@ -185,8 +185,8 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
 	var short: int = short_of(g)
 	if short > 0 and can("buy"):
-		var need := Rect2(tag.position.x,tag.position.y+40,tag.size.x,26)
-		tag = tag.grow_individual(0,-4,0,-22)
+		var need := Rect2(tag.position.x,tag.position.y+33,tag.size.x,34)
+		tag = Rect2(tag.position.x,tag.position.y-2,tag.size.x,36)
 		words(need,"差 %d 金币" % short,24,PLUM,true,1)
 	words(tag,"%d 金币" % int(g.price),34,INK,true,1)
 	draw_rect(r,INK,false,6 if selected == i else 2)
@@ -317,11 +317,12 @@ func drop(z: Dictionary) -> void:
 	var action: Dictionary = held.action.duplicate()
 	var dest: Dictionary = z.get("action",{})
 	if dest.has("cell"):
-		var why: String = rack.why_at(held.card,dest.cell)
+		var at: int = rack.fit_at(held.card,int(dest.cell))   # 拖到能容下它的几格里任何一格都算（第五轮 15）
+		var why: String = rack.why_at(held.card,at)
 		if why != "":
 			put_back(why)
 			return
-		remember_drop(int(dest.cell))
+		remember_drop(at)
 	elif dest.has("bag"):
 		remember_drop(0)
 	elif z.get("id","").begins_with("own") and can("merge") and rack.twin(held.card,z.card):

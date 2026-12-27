@@ -27,6 +27,18 @@ static func of(state: Dictionary, who: String, fam: String = "") -> Dictionary:
 	if kind == "fam" and fam == "":
 		return {}
 	var text := str(r.get("text", "")).replace("{fam}", RunWords.fam_name(fam))
+	if kind == "dao":
+		# 第五轮 9：配件店只写已经放开的几样（衬第一局第五天，换配件和拆第二局，去缺陷第三局）；一样都没开就当普通店
+		var bits: Array = []
+		if RunRules.unlocked(state, "lining") or RunRules.unlocked(state, "swap"):
+			bits.append("卖配件")
+		if RunRules.unlocked(state, "swap"):
+			bits.append("能改装物品")
+		if RunRules.unlocked(state, "flaw"):
+			bits.append("能去掉缺陷")
+		if bits.is_empty():
+			return {}
+		text = "，".join(bits) + "。"
 	return {"kind": kind, "text": text, "fam": fam}
 
 

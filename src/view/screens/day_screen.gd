@@ -149,7 +149,8 @@ func activate(z: Dictionary) -> void:
 				else:
 					show_error("只能留三道强化")
 			elif z.action.has("cell") or z.action.has("bag"):
-				show_error("先拿起一件")
+				if can("move") or can("bag"):   # 第五轮 13：这一步本来就不能挪（挑委托容器、铺木板）时不出这句
+					show_error("先拿起一件")
 			elif not z.card.is_empty() and z.action.is_empty():
 				last_read = z.card
 				if peek != null:
@@ -211,15 +212,21 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var merge: bool = can("merge") and rack.twin(card,other)
 	# 第五轮 3：放得进去（骨架预览说成）才问「放进去」；放不进去就直接互换，两个方向一个样，按钮亮着就一定有用
 	var nest_ok: bool = false
-	if not merge and can("nest") and other.get("belly") == null:
-		var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
-		var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
-		nest_ok = answer.is_empty() or bool(answer.get("ok",true))
+	var nest_why: String = ""   # 第五轮 14：放不进去的真原因（里面已经装了东西、太大……），挪也挪不成时说它
+	if not merge and can("nest"):
+		var belly: Variant = other.get("belly")
+		if belly is Dictionary and str(belly.get("name","")) != "":
+			nest_why = "%s里已经装了%s" % [other.name,belly.name]
+		else:
+			var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+			var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
+			nest_ok = answer.is_empty() or bool(answer.get("ok",true))
+			nest_why = "" if nest_ok else str(answer.get("error",""))
 	if not merge and not nest_ok:
 		if can("move") and int(other.cell) > 0:
 			var spot: Dictionary = rack.place(card,int(other.cell))
 			if spot.why != "":
-				put_back(spot.why)
+				put_back(nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else spot.why)
 			else:
 				send(spot.action)
 		else:
@@ -371,7 +378,7 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() or card.is_empty() or id == held.id:
 		return {}
 	if held.id.begins_with("good"):
-		if dest.has("cell") and rack.why_at(card,dest.cell) != "":
+		if dest.has("cell") and rack.why_at(card,rack.fit_at(card,int(dest.cell))) != "":
 			return {}
 		return held.action if dest.has("cell") or dest.has("bag") or id == "buy" else {}
 	if id in ["sell","take_out"]:
@@ -499,7 +506,9 @@ func paint_front() -> void:
 	super.paint_front()
 	# 右侧是物品卡时，提示条（「去试试」、放不成的原因）写在场景区最下面，不盖物品卡（主人 12-27）
 	var area: Rect2 = reading_area()
-	front.notice_area = Rect2(L.MONEY.position.x,L.MINE_Y-96,L.MONEY.size.x,90) if area.position.x >= L.SIDE.position.x else area
+	# 第五轮 13：提示条有固定的空位，不盖说明：说明在右侧时放场景区最下一行；说明在场景区下面时放到说明的上面
+	front.notice_area = Rect2(L.MONEY.position.x,L.MINE_Y-96,L.MONEY.size.x,90) if area.position.x >= L.SIDE.position.x or not area.has_area() \
+		else Rect2(area.position.x,maxf(100,area.position.y-84),area.size.x,78)
 	if held.is_empty():
 		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)

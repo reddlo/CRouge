@@ -17,7 +17,7 @@ const DO_SPEC := {
 	"off_tonight": "str", "switch": {"who": null, "key": "str", "v": null, "span": "str"}, "lock_inner": "str",
 	"arch": ["prop", "prop_lean", "carry"], "foe": "str", "flag": "str", "unflag": "str",
 	"person": {"who": "str", "key": "str", "v": null, "days": "int"}, "stall": {"who": "str", "mod": "str", "v": "int", "days": "int"},
-	"step": null, "help": "str", "place": {"where": "str", "d": "int"}, "fam_open": {"fam": "str", "runs": "int"},
+	"step": null, "peek": "str", "help": "str", "place": {"where": "str", "d": "int"}, "fam_open": {"fam": "str", "runs": "int"},
 	"say": {"who": null, "text": "str", "aside": "str"}, "quest_double": "str", "gain_part": {"slot": "str", "from": "str"},
 	"away": {"item": "str", "days": "int", "to": "str", "back": null}, "debt": {"money": "int", "repay": "int", "days": "int"},
 	"repay": null, "recall": "str",
@@ -28,7 +28,7 @@ const DO_SPEC := {
 const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
 	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt", "repay", "recall",
-	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver"]
+	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver", "peek"]
 ## back 里只许这几样（verbs.json 的 away）。
 const BACK := ["money", "tier_up", "dent", "gain_part", "inner"]
 
@@ -370,6 +370,8 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 				state["stalls"].append(row)
 		"step":
 			state["skip_next"] = true
+		"peek":
+			pass  # 回话里直接说出明晚的对手和它的招；动词只为小字写清买到了什么
 		"help":
 			state["helps"][str(x)] = int(state["helps"].get(str(x), 0)) + 1
 			state["last_help"] = str(x)

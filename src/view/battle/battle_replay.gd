@@ -6,6 +6,7 @@ const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
 const Phrase := preload("res://src/rules/phrase.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -30,6 +31,9 @@ var day: int = 1
 var state: Dictionary = {}
 var cursor: int = -1
 var diff_changes := PackedInt32Array()
+var totals := PackedInt32Array()
+## 出横条的那几条（日志序号）
+var banner_ok: Dictionary = {}
 ## 提前触发放下的块：日志序号 → 只有几成力（试玩五 0428）
 var hurried: Dictionary = {}
 var _hurry_src: Dictionary = {}
@@ -65,15 +69,53 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	_hurry_src.clear()
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
+	totals.resize(score.events.size())
 	for i: int in score.events.size():
 		if i % SNAPSHOT == 0:
 			_snapshots.append(state.duplicate(true))
 		var diff := int(state.diff)
 		_apply(score.events[i])
 		diff_changes[i] = int(state.diff) - diff
+		totals[i] = int(state.pressure[0]) + int(state.pressure[1])
+	_pick_banners()
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true
+
+## 统筹（第五轮）：小动静不占横条——快进、倒退不到 0.5 秒，加减不到总重 2% 的，只留物品自己的动画；
+## 横条一秒内最多一条，挤在一起时加减最大的那条赢（换边那一击总在）。
+const BANNER_KINDS := ["落","移","减","变","钉","口","灌","溢","抽","\u767d\u6d41"]
+const BANNER_GAP := 1.0
+const SMALL_SECS := 0.5
+const SMALL_SHARE := 0.02
+
+func _pick_banners() -> void:
+	banner_ok.clear()
+	var wanted: Array = []
+	for i: int in score.events.size():
+		var e: Dictionary = score.events[i]
+		if e.k not in BANNER_KINDS:
+			continue
+		var size := float(absi(diff_changes[i]))
+		if e.k in ["灌","溢","抽","\u767d\u6d41"]:
+			var ref := str(e.s) if e.k == "\u767d\u6d41" else str(e.o)
+			var cells := maxi(1, int(cards.get(ref,{}).get("cells",1)))
+			if int(e.n) / (100.0*cells) / 10.0 < SMALL_SECS:
+				continue
+			size = 0.0
+		elif size > 0.0 and size < SMALL_SHARE * maxi(1, totals[i]):
+			continue
+		if score.decisive.has(i):
+			size = INF
+		wanted.append([size,i])
+	wanted.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var shown: Array[float] = []
+	for w: Array in wanted:
+		var at: float = score.starts[int(w[1])]
+		if shown.any(func(t: float) -> bool: return absf(t-at) < BANNER_GAP):
+			continue
+		shown.append(at)
+		banner_ok[int(w[1])] = true
 
 func _initial_need() -> Array[int]:
 	var start: Array[int] = [3,3]
@@ -241,8 +283,10 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 
 ## 试玩四（甲 0129、0149、0961）：对方卡上的「我方」「对方」是站在它那边说的，玩家全看反。
 ## 战斗里对方的卡一律换成「它那边」「你这边」，上色的位置按新句重算。
+## 对手卡口气全游戏只一个入口：外壳线的 Copy.pov_text / pov_row（对方→你、我方→它，「你的外侧」「它的圆球」），
+## 这里只负责把战斗卡的每一处字都交给它。
 static func foe_words(s: String) -> String:
-	return s.replace("我方","\u0001").replace("对方","你这边").replace("\u0001","它那边")
+	return Copy.pov_text(s)
 
 static func foe_voice(card: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate(true)
@@ -250,17 +294,17 @@ static func foe_voice(card: Dictionary) -> Dictionary:
 		var says: Array = []
 		for row: Variant in out.says:
 			if row is Dictionary and row.has("text"):
-				var text := foe_words(str(row.text))
-				var copy: Dictionary = row.duplicate(true)
-				copy["text"] = text
-				copy["marks"] = Phrase.marks_of(text)
-				says.append(copy)
+				says.append(Copy.pov_row(row))
 			else:
 				says.append(foe_words(str(row)) if row is String else row)
 		out["says"] = says
 	if out.get("lines") is Array:
-		for line: Variant in out.lines:
-			if line is Dictionary:
+		var lines: Array = out.lines
+		for j: int in lines.size():
+			var line: Variant = lines[j]
+			if line is String:
+				lines[j] = foe_words(line)
+			elif line is Dictionary:
 				for k: String in ["on","do","to","limit"]:
 					if line.has(k):
 						line[k] = foe_words(str(line[k]))
@@ -621,7 +665,7 @@ const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球
 const SIDE_WORDS := ["","内侧","中间","外侧"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一个 %d 重的"+str(SHAPE_WORDS.get(str(e.o[4]),"块")))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一个重 %d 的"+str(SHAPE_WORDS.get(str(e.o[4]),"块")))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
