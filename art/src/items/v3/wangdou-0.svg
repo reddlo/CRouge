@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="wangdou" data-name="网兜" data-slots="1" data-tier="0" data-hook="256 44" data-mouth="254 108" data-open="256 476">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M155 103 L319 87 L360 66 L351 92 L378 101 L350 124 L163 139 Z"/>
+    <path fill="#594469" d="M189 136 L319 119 L356 190 Q253 140 153 190 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M165 187 Q256 143 347 187 Q391 260 357 324 L256 399 L155 324 Q121 260 165 187 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M170 104 C172 12 316 4 325 89 L299 92 C292 39 202 45 196 104 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M197 128 Q187 169 140 190 C88 214 71 251 88 291 C55 361 112 427 199 405 M313 405 C400 427 457 361 424 291 C441 251 424 214 372 190 Q325 169 315 115"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M165 187 Q256 143 347 187 Q391 260 357 324 L256 399 L155 324 Q121 260 165 187 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88 291 L212 408 M424 291 L300 408 M146 229 L97 308 M366 229 L415 308 M111 386 L166 336 M401 386 L346 336"/>
+    <path fill="#FFFCF3" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M192 404 Q256 422 320 404 C312 483 200 483 192 404 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M199 130 L160 190 M313 117 L352 190 M181 99 L192 135 M302 88 L313 120"/>
+    <path d="M185 386 Q256 408 327 386 L317 406 Q256 423 195 406 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M201 103 L217 126 L223 101 Z M328 92 L349 106 L346 87 Z"/>
+    <path d="M226 140 L249 155 L267 136 Z"/>
+    <path fill="#181926" d="M230 451 L267 457 L240 462 Z"/>
+  </g>
+</svg>
