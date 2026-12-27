@@ -8,7 +8,7 @@ const READING := {
 	"read-prize":["wild","loot0"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
 }
 const SOURCE := {
-	"end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
+	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -107,6 +107,13 @@ static func special(n: String) -> Dictionary:
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
+	if n == "shop-sold":
+		# 第五轮 4：一件买走了、几件买不起
+		var sold: Dictionary = data("shop")
+		sold.top.money = 4
+		sold.top.spendable = 4
+		sold.body.goods[1].sold = true
+		return sold
 	if n == "shop-sale":
 		var v: Dictionary = data("shop")
 		v.top.money = 0
@@ -691,6 +698,8 @@ static func other_actions(n: String) -> Array:
 			return ["tab3","@word_桶"]
 		"words-long":
 			return ["terms","@word_重量"]
+		"map-third":
+			return ["path2"]   # 第五轮 1：选着 3 号
 		"words-new1":
 			return ["terms","wgroup_块","wpage_next","@word_削掉"]   # 引擎 e6cce16b 以后补画的小图：块那一页（差不多重、削掉、吃掉、掉水）
 		"words-new2":

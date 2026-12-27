@@ -257,8 +257,9 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 			art.size.y -= 79
 			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
 			break
+	art.size.y -= 34   # 第五轮 10：物品下面留一行写第一次什么时候动（物品图是浮在画布上的控件，签不能压在图上）
 	s.item(card,art,false,820 if hook else -1)
-	first_beat(s,card,rect)
+	first_beat(s,card,Rect2(rect.position.x,art.end.y+1,rect.size.x,34))
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
 	if not s.common.available() and not labeled and card.get("belly") != null:
@@ -281,10 +282,10 @@ static func first_text(card: Dictionary) -> String:
 func first_beat(s: Screen, card: Dictionary, rect: Rect2) -> void:
 	var n: String = first_secs(card)
 	var label: String = "%s秒" % n if n != "" else "不计时"
-	var tag := Rect2(rect.position.x+4,rect.position.y+30,74 if n != "" else 92,30)
+	var tag := Rect2(rect.position.x+4,rect.position.y,minf(rect.size.x-8,74 if n != "" else 92),32)
 	s.draw_rect(tag,s.PAPER)
 	s.draw_rect(tag,s.INK,false,2)
-	s.words(tag.grow(-2),label,22,s.INK,true,1)
+	s.words(tag.grow_individual(-2,0,-2,0),label,22,s.INK,true,1)
 
 func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	var name: String = s.show_of(str(quest.want))   # want 是数据里的外号键，牌上写显示名
