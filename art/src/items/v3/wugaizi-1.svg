@@ -10,8 +10,8 @@
     <path d="M125 279L59 165L109 143L177 260Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-19 0) scale(1 1)"/>
     <path d="M83 158L150 267" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(-19 0) scale(1 1)"/>
     <path d="M108 293L166 259H402V424L343 465H108Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
-    <path d="M108 293L166 259H402L343 293Z" fill="#594469" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
-    <path d="M343 293L402 259V424L343 465Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
+    <path d="M108 293L166 259H402L343 293Z" fill="#594469" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
+    <path d="M343 293L402 259V424L343 465Z" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
     <path d="M112 294H344" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
     <path d="M116 328H342M117 425H342" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(-38.4 -23.3) scale(1.15 1.09)"/>
     <path d="M211 270C188 252 332 244 326 228C321 216 178 245 182 222C184 206 321 204 310 181" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>

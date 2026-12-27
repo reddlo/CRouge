@@ -134,6 +134,7 @@ func _boot() -> void:
 	if args.has("fresh"):
 		store.clear_all()
 		meta = store.load_meta()
+	_check_run_file()   # 先看读不读得出来（_settle_pending 读坏档时会把它挪开，挪了就看不出来了）
 	_settle_pending()
 	# 场景大图是 BC7 导入的。显卡不认 BC7 时，引擎在上传时自己解成 RGBA 再传（多占显存，不会黑图），这里只记一笔。
 	if DisplayServer.get_name() != "headless" and not RenderingServer.has_os_feature("bptc"):
@@ -203,6 +204,9 @@ func preview_for(snap: Dictionary) -> Callable:
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
 			return {"ok": false, "error": "画面已更新，请重新查看"}
+		if worker != null and worker.busy():
+			# 后台线程正在算上一下（会打战斗、编物品表的缓存）；这时在主线程再算预览，两边同时写同一批缓存（深查 8）
+			return {"ok": false, "error": "正在计算，请稍等"}
 		if not has:
 			return {"ok": false, "error": "暂时无法预览"}
 		return flow.call("preview", snap, action)
@@ -239,16 +243,18 @@ func _end_next(v: Dictionary) -> void:
 	var kind := str(now.get("ending", ""))
 	if kind != "" and not endings.has(kind):
 		endings.append(kind)
-	var seen := {}
-	for id in meta.get("seen", []) + state.get("seen", []):
-		seen[str(id)] = true
 	var next := {"endings_seen": endings.size(), "endings_all": RunEnd.SCENE_OF.size(),
-		"items_seen": seen.size(), "items_all": RunData.items().size()}
+		"items_seen": seen_items(), "items_all": RunData.items().size()}
 	if open_after > open_before and open_after < ranks.size():
 		next["rank"] = open_after
 		next["rank_text"] = str(ranks[open_after].get("text", ""))
 		next["rank_max"] = RunRules.rank_max()
 	v["body"]["next"] = next
+
+
+## 见过几件物品（图鉴和结局页同一个数）。
+func seen_items() -> int:
+	return SeenMarks.seen_items(meta).size()
 
 
 func busy() -> bool:
@@ -260,6 +266,8 @@ func on_action(a: Dictionary) -> void:
 	if args.has("verbose"):
 		print("SHELL act %s busy=%s" % [JSON.stringify(a), worker.busy()])
 	if worker.busy():
+		if str(a.get("do", "")) == "pause":
+			stage.release_overlay()  # 战斗画面按 Esc 时自己先当成被盖住了；这一下没收，得告诉它没盖（深查 2）
 		return  # 上一下还在算，这一下不收
 	var what := str(a.get("do", ""))
 	if Views.handles(what, self):
@@ -333,6 +341,18 @@ func _settle_run() -> void:
 	store.clear_run()
 
 
+## 开机时上一局的存档读不出来（截断、写坏，也没有能用的备份）：坏的那份已另存（read_json 挪开），
+## 在标题上说一句，不然玩家只看到「继续」没了、不知道为什么。读得出来或读了备份的，由「继续」时那句提示说。
+func _check_run_file() -> void:
+	var path := RunSave.run_path(store.dir)
+	if not FileAccess.file_exists(path):
+		return
+	var r: Dictionary = RunSave.read_json(path)
+	if not r.ok and str(r.get("error", "")) != "":
+		var why := str(r.error)
+		dialog.say("上一局的存档坏了，没法接着玩，可以开始新的一局。（%s）" % why.trim_suffix("。"), 10.0)
+
+
 ## 开机时看看盘上有没有打完了却没并进记录的局。
 func _settle_pending() -> void:
 	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
@@ -355,6 +375,7 @@ func new_run() -> void:
 
 ## 有局在打时点「新的一局」先问一句（审查外壳 6，统筹定）。
 func ask_new() -> void:
+	_settle_pending()  # 打完了、记录当时没存上的那一局先补并，别当成没打完的局收走（深查 7）
 	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
 	if peek.is_empty():
 		new_run()
@@ -370,6 +391,7 @@ func ask_new() -> void:
 
 
 func continue_run() -> void:
+	_settle_pending()
 	state = store.load_run()
 	overlays.clear()
 	refresh()

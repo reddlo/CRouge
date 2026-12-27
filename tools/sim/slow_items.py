@@ -13,8 +13,8 @@ from boot import OUT
 
 CFGS = ("base", "A", "B", "C")
 BOTS = ("good", "random", "heavy")
-CFG_NAME = {"base": "现状", "A": "甲", "B": "乙", "C": "丙"}
-BOT_NAME = {"good": "会摆的", "random": "随手的", "heavy": "只买最重最慢的"}
+CFG_NAME = {"base": "现状", "A": "甲", "B": "乙", "C": "丙", "v0": "新规则＋坡度"}
+BOT_NAME = {"good": "会摆的", "random": "随手的", "heavy": "只买最重最慢的", "vet": "老手（滚球连锁）"}
 BANDS = ((0, 3, "3 秒以下"), (3, 5, "3–5 秒"), (5, 8, "5–8 秒"), (8, 99, "8 秒以上"))
 
 
@@ -22,9 +22,12 @@ def band_of(secs):
     return next(name for lo, hi, name in BANDS if lo <= secs < hi)
 
 
+SRC = {"dir": OUT, "prefix": "slow"}
+
+
 def rows(cfg, bot):
     out = []
-    for f in glob.glob(str(OUT / f"slow_{cfg}_{bot}_*.jsonl")):
+    for f in glob.glob(str(SRC["dir"] / f"{SRC['prefix']}_{cfg}_{bot}_*.jsonl")):
         for line in open(f, encoding="utf-8"):
             if line.strip():
                 out.append(json.loads(line))
@@ -65,7 +68,7 @@ def table_idle(out):
             "「没触发」= 这一场一次都没接满响过。间隔是物品自己写的秒数。",
             "", "| 玩家 | 晚 | 输局数 | 我方没触发占比 | 我方没触发的间隔中位 | 对方没触发占比 | 对方没触发的间隔中位 |", "|---|---|---|---|---|---|---|"]
     for bot in BOTS:
-        fs = fights(rows("base", bot))
+        fs = fights(rows(CFGS[0], bot))
         for d in range(1, 9):
             lost = [f for f in fs if f["day"] == d and f["winner"] == 1]
             if not lost:
@@ -83,7 +86,7 @@ def table_idle(out):
 def table_bands(out, catalog_secs):
     out += ["### 按间隔分档（现状，三种玩家合起来，我方）", "",
             "| 档 | 324 件里几件 | 胜局每件平均触发 | 败局每件平均触发 | 胜局落下总重占比 | 败局落下总重占比 |", "|---|---|---|---|---|---|"]
-    fs = [f for bot in BOTS for f in fights(rows("base", bot))]
+    fs = [f for bot in BOTS for f in fights(rows(CFGS[0], bot))]
     tot = {0: 0, 1: 0}
     per = {}
     for f in fs:
@@ -111,7 +114,7 @@ def table_bands(out, catalog_secs):
 def table_buckets(out):
     out += ["### 对方装满第一桶的时刻、从沾水到满三桶（现状，三种玩家合起来）", "",
             "| 晚 | 场数 | 第一桶 中位秒 | 第一桶 最早一成 | 沾水→三桶 中位 | 最短 |", "|---|---|---|---|---|---|"]
-    fs = [f for bot in BOTS for f in fights(rows("base", bot))]
+    fs = [f for bot in BOTS for f in fights(rows(CFGS[0], bot))]
     for d in range(1, 9):
         ds = [f for f in fs if f["day"] == d]
         first = [f["calls"][1][0] / 10 for f in ds if f["calls"][1]]
@@ -140,13 +143,21 @@ def table_trials(out):
 
 
 def main():
+    """可选参数：目录 前缀 改法列表 玩家列表，例：out/pre slow base,A,B,C good,random,heavy"""
+    global CFGS, BOTS
+    from pathlib import Path
+    if len(sys.argv) > 1:
+        SRC["dir"] = Path(sys.argv[1]) if Path(sys.argv[1]).is_absolute() else OUT.parent / sys.argv[1]
+        SRC["prefix"] = sys.argv[2]
+        CFGS = tuple(sys.argv[3].split(","))
+        BOTS = tuple(sys.argv[4].split(","))
     from heavy.lab import ctx
     from heavy import lineups as L
     cat = ctx()[1]
     secs = {i: cat.items[i].get("secs", 0) for i in L.pool_ids(cat)}
     out = []
     table_trials(out)
-    table_time(out, "base")
+    table_time(out, CFGS[0])
     table_idle(out)
     table_bands(out, secs)
     table_buckets(out)

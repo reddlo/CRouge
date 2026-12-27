@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/run/renamed.json"
-BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a5983180", "0.2.0.1362": "ae0c1247", "0.2.0.1506": "02723660"}  # play/HeavyEnd-day1、day1b、day2、day3、day4
+BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a5983180", "0.2.0.1362": "ae0c1247", "0.2.0.1506": "02723660", "0.2.0.1885": "6dc7959c"}  # play/HeavyEnd-day1、day1b、day2、day3、day4、day5
 # 名字和描述一起改了的，历史上看不出是同一件，在这里写明；优先于自动判断。
 # 编号没变、只改了名字和描述的（12-26 换大白话那次），写成指向自己。
 SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "koubei", "menhulu", "nidexie", "qiangtoucao", "qigubao", "ruanshizi",
@@ -44,7 +44,10 @@ SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "ko
         # 第五份又加四件（12-27）
         "dagetan", "muzhuang", "bantongshui", "jiutishou", "maoqiu", "futong", "fushuipiao",
         # 第五份最后九件（12-27）
-        "qiaomenzhuan", "daoguaping", "fengtiao", "xiecheng", "louzi", "shaohuidai", "buding", "tianpeng", "modaoshi")
+        "qiaomenzhuan", "daoguaping", "fengtiao", "xiecheng", "louzi", "shaohuidai", "buding", "tianpeng", "modaoshi",
+        # 12-27 第六份改名（renames6.md）
+        "zhakoudai", "budou", "koowan", "nixie", "qianxiazi", "roumianpen", "nipen", "jielouwan", "qidou", "guduping", "zhenglong", "longti", "famianpen", "xiezi", "biaqiandai", "dongua", "diaotong", "shiziguan", "loushao", "shuizhaban", "gaojiaogui", "huililan", "songshuiguan", "madai", "zhutong", "jian", "qizi", "feishuitong", "zhaolingwan", "qiangui", "mabu", "miantuan", "huqiangshua",
+        "biegguo", "shiniezi", "jiuzhangben", "tiehuan", "tuopan")
 BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 # 删掉的旧件，名字后来被别的编号用了（旧包的沙漏 shalou 已删；12-27 卵石瓮 shiziweng 改叫沙漏，不是同一件）
 GONE = ("shalou", "yaolan")   # yaolan：旧包的摇篮已删；12-27 摇车 yaoche 改叫摇篮，不是同一件

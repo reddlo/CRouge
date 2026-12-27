@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="260 103" data-mouth="257 135" data-open="255 408">
+  <g id="pad">
+    <path d="M153 361 L127 445 L168 445 L201 369Z M317 365 L357 451 L398 446 L365 356Z M229 387 V474 H277 V387Z" fill="#181926" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="belly">
+    <path d="M146 210 L359 210 L387 392 Q259 433 123 391Z" fill="#FFFCF3"/>
+    <path d="M231 385 C199 368 207 340 229 316 Q226 345 238 345 Q270 315 249 285 Q293 310 280 351 L297 332 Q302 381 269 388 Q250 393 231 385Z" fill="#FFFCF3"/>
+    <path d="M99 133 Q96 247 203 249 H306 Q411 244 410 133Z" fill="#FFFCF3"/>
+    <path d="M277 136 L385 39 Q407 21 424 42 Q438 57 411 76 L306 149 Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <g>
+      <defs>
+        <clipPath id="occlusion8">
+          <path d="M-3000 -3000 H3000 V3000 H-3000 Z M277 136 L385 39 Q407 21 424 42 Q438 57 411 76 L306 149 Z" clip-rule="evenodd"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#occlusion8)">
+        <g>
+          <defs>
+            <clipPath id="occlusion5">
+              <path d="M-3000 -3000 H3000 V3000 H-3000 Z M99 133 Q96 247 203 249 H306 Q411 244 410 133Z" clip-rule="evenodd"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#occlusion5)">
+            <g>
+              <defs>
+                <clipPath id="occlusion3">
+                  <path d="M-3000 -3000 H3000 V3000 H-3000 Z M231 385 C199 368 207 340 229 316 Q226 345 238 345 Q270 315 249 285 Q293 310 280 351 L297 332 Q302 381 269 388 Q250 393 231 385Z" clip-rule="evenodd"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#occlusion3)">
+                <path d="M146 210 L359 210 L387 392 Q259 433 123 391Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M185 402 L185 325 C185 233 318 231 318 322 L318 406Z" fill="#181926"/>
+              </g>
+            </g>
+            <path d="M141 253 L126 378 M365 251 L382 377" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+        </g>
+        <path d="M99 133 Q96 247 203 249 H306 Q411 244 410 133Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+        <ellipse cx="254" cy="131" rx="156" ry="31" fill="#181926" stroke="#181926" stroke-width="16"/>
+        <path d="M125 166 Q132 205 175 223 L150 193Z" fill="#181926"/>
+      </g>
+    </g>
+    <path d="M277 136 L385 39 Q407 21 424 42 Q438 57 411 76 L306 149 Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="cuts">
+    <path d="M245 145 Q336 157 403 123 Q399 156 320 157Z" fill="#181926"/>
+  </g>
+</svg>

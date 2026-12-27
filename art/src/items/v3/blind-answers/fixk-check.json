@@ -1,0 +1,61 @@
+{
+ "tier": 1,
+ "seed": 2655867603,
+ "answers": {
+  "1": {
+   "id": "famianpen",
+   "name": "面粉袋",
+   "cells": 2
+  },
+  "2": {
+   "id": "suogui",
+   "name": "锁柜",
+   "cells": 2
+  },
+  "3": {
+   "id": "huqiangshua",
+   "name": "奶油派",
+   "cells": 2
+  },
+  "4": {
+   "id": "loushao",
+   "name": "潜水头盔",
+   "cells": 2
+  },
+  "5": {
+   "id": "nitong",
+   "name": "泥桶",
+   "cells": 1
+  },
+  "6": {
+   "id": "baofu",
+   "name": "包袱",
+   "cells": 2
+  },
+  "7": {
+   "id": "yulou",
+   "name": "刨丝器",
+   "cells": 1
+  },
+  "8": {
+   "id": "qiudan",
+   "name": "洋葱",
+   "cells": 2
+  },
+  "9": {
+   "id": "feishuitong",
+   "name": "牛奶罐",
+   "cells": 1
+  },
+  "10": {
+   "id": "dingzhen",
+   "name": "顶针",
+   "cells": 1
+  },
+  "11": {
+   "id": "menban",
+   "name": "大门",
+   "cells": 2
+  }
+ }
+}

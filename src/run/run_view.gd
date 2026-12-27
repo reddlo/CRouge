@@ -57,6 +57,8 @@ static func build(s: Dictionary) -> Dictionary:
 	for where in ["shelf", "bag"]:
 		for c in v[where]["items"]:
 			c["belly_lock"] = belly_lock  # 肚子还没开时卡上那一格写「第三天开」（14 第三节）
+	# 画面数据是自己的一份：战斗页、傍晚页的 body 原来直接拿状态里的字典，下面藏缺陷、界面往卡片里添字都会改到存档上（深查 1）
+	v = v.duplicate(true)
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v

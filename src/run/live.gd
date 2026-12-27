@@ -20,7 +20,7 @@ static func cards(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["planks"].is_empty():
 		return []
 	# 先拿影响阵容的那几样做键，命中就不必再拼阵容（预览一次要在 10 毫秒内）
-	# 阵容上下文读的也要进键：今天花了多少、交了几件（半截墙、旧账本读它们，审查二 covered 2）
+	# 阵容上下文读的也要进键：今天花了多少、交了几件（半截墙、大沙发读它们，审查二 covered 2）
 	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []),
 		s.get("spent", 0), s.get("spent_total", 0), s.get("delivered", 0), s.get("rank", 0), s.get("flags", {})])
 	if _cache.has(key):
@@ -112,14 +112,7 @@ static func _bag_rows(a: Dictionary, b: Dictionary) -> Array:
 ## 不在架上的那件，按它自己的静态卡（物品表拼好的句子）给 {lines, n}；每次现算，不存常量（卡面的字还在改）。
 static func static_card(h: Dictionary) -> Dictionary:
 	var lines: Array = RunCards.card(h).get("lines", [])
-	var n := 0
-	var re := RegEx.create_from_string("\\d+")
-	for l in lines:
-		var m := re.search(str(l.get("do", "")))
-		if m != null:
-			n = int(m.get_string())
-			break
-	return {"lines": lines, "n": n}
+	return {"lines": lines, "n": PhraseLive.main_number(lines)}  # 和架上那张同一个取法；没有数是 -1，界面不画
 
 
 static func _diff(now: Array, after: Array) -> Array:

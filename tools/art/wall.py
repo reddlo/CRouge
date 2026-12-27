@@ -11,6 +11,7 @@
   --tiers 1|4|both   只出一级 / 一排四级 / 两种都出（默认 both）
   --name <名字>      输出文件名前缀（默认 first3、all 或 list）
   --out <目录>       输出目录（默认 art/src/items/v3/wall）
+  --art <目录>       换一套贴图目录，新旧对比用
 输出：<out>/<名字>-1级-<页>.png、<out>/<名字>-4级-<页>.png，宽 1900，一张放不下就分张。
 """
 from __future__ import annotations
@@ -240,7 +241,11 @@ def main() -> None:
     ap.add_argument("--tiers", choices=["1", "4", "both"], default="both")
     ap.add_argument("--name")
     ap.add_argument("--out", default=str(ROOT / "art/src/items/v3/wall"))
+    ap.add_argument("--art", help="换一套贴图目录（默认 assets/art/items），新旧对比用")
     a = ap.parse_args()
+    if a.art:
+        global ART
+        ART = Path(a.art).resolve()
 
     chosen, default_name = pick(a.what, load_order())
     items = make_items(chosen, load_names())

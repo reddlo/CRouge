@@ -542,7 +542,7 @@
     {
      "uid": 0,
      "id": "shuizhaban",
-     "name": "水闸板",
+     "name": "螃蟹钳",
      "cells": 1,
      "cell": 8,
      "tier": 2,
@@ -1164,7 +1164,7 @@
      "every": "每 6 秒",
      "cell": 8,
      "id": "shuizhaban",
-     "name": "水闸板",
+     "name": "螃蟹钳",
      "plank": false
     }
    ],
