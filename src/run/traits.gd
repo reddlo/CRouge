@@ -21,7 +21,7 @@ static func of(state: Dictionary, who: String, fam: String = "") -> Dictionary:
 	if kind == "twins" and not RunRules.unlocked(state, "merge"):
 		return {}
 	if (kind == "twins" or kind == "match") and bool(RunSys.opts(state).get("no_merge", false)):
-		return {}  # 起始能力「两头钩」不能合成：夹板、木斗不出这句
+		return {}  # 起始能力「两头钩」不能合成：夹板、木盒不出这句
 	if kind == "better" and top_tier(state) >= 3:
 		return {}
 	if kind == "fam" and fam == "":
