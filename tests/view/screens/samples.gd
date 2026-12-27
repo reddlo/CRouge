@@ -805,7 +805,7 @@ static func mixed_art(n: String) -> Dictionary:
 static func signed_marks(view: Dictionary, n: String) -> void:
 	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（会影响之后的剧情）"],["－丢掉背包里的漏勺"]]
 	if n == "choices-marks-two":
-		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
+		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
 		view.body.choices[2].ok = false
 		view.body.choices[2].why = "背包里没有漏勺"
 	for i: int in mini(sets.size(),view.body.choices.size()):

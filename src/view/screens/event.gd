@@ -370,29 +370,39 @@ static func sorted_marks(marks: Array) -> Array[Dictionary]:
 func mark_color(kind: String) -> Color:
 	return GREEN if kind == "good" else (PLUM.lerp(Color("8d8794"),0.35) if kind == "bad" else INK)
 
-## 小字一块一块往右靠着排，一行放不下就折行；返回每块相对小字区右上角的位置和一共几行。
+## 小字一块一块往右靠着排，一行放不下就折行；一条本身比整行还长就在块里折成几行。
+## 返回每块相对小字区右上角的位置（rect）、块里几行字（lines）和整块多高（height）。
 func mark_layout(marks: Array[Dictionary], room: float) -> Dictionary:
 	var px: int = 30 if large else 24
-	var h: float = px*1.17+6
+	var line_h: float = px*1.17
 	var rows: Array = [[]]
 	var used: float = 0.0
 	for m: Dictionary in marks:
-		var w: float = minf(room,width(_body,m.text,px)+16)
+		var w: float = width(_body,m.text,px)+16
+		var lines: int = 1
+		if w > room:
+			w = room
+			lines = wrap_text(_body,m.text,px,room-16).size()
 		if used > 0 and used+MARK_GAP+w > room:
 			rows.append([])
 			used = 0.0
 		used += (MARK_GAP if used > 0 else 0.0)+w
-		rows.back().append({"text":m.text,"kind":m.kind,"w":w})
+		rows.back().append({"text":m.text,"kind":m.kind,"w":w,"lines":lines})
 	var out: Array[Dictionary] = []
-	for r: int in rows.size():
-		var x: float = 0.0
-		for chip: Dictionary in rows[r]:
+	var y: float = 0.0
+	for row: Array in rows:
+		if row.is_empty():
+			continue
+		var x: float = -MARK_GAP
+		var tall: int = 1
+		for chip: Dictionary in row:
 			x += chip.w+MARK_GAP
-		x -= MARK_GAP
-		for chip: Dictionary in rows[r]:
-			out.append({"text":chip.text,"kind":chip.kind,"rect":Rect2(-x,r*(h+6),chip.w,h)})
+			tall = maxi(tall,chip.lines)
+		for chip: Dictionary in row:
+			out.append({"text":chip.text,"kind":chip.kind,"lines":chip.lines,"rect":Rect2(-x,y,chip.w,chip.lines*line_h+6)})
 			x -= chip.w+MARK_GAP
-	return {"chips":out,"rows":rows.size() if not marks.is_empty() else 0,"h":h}
+		y += tall*line_h+6+6
+	return {"chips":out,"height":maxf(0.0,y-6)}
 
 func answers() -> void:
 	# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
@@ -412,7 +422,7 @@ func answers() -> void:
 		var tag_w: float = clampf(all_w*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
 		var lay: Dictionary = mark_layout(marks,tag_w-12)
 		var why_h: float = px_tag*1.17+4 if why != "" else 0.0
-		var h: float = maxf(80,why_h+lay.rows*(lay.h+6)+14)
+		var h: float = maxf(80,why_h+lay.height+14)
 		rows.append({"c":c,"why":why,"label":label,"tag_w":tag_w,"lay":lay,"why_h":why_h,"h":h})
 		total += h+6
 	var y: float = maxf(150,946-total)
@@ -431,7 +441,7 @@ func answers() -> void:
 		y += e.h+6
 
 func answer_marks(e: Dictionary, r: Rect2, fg: Color) -> void:
-	var block: float = e.why_h+e.lay.rows*(e.lay.h+6)-(6 if e.lay.rows > 0 else 0)
+	var block: float = e.why_h+e.lay.height
 	var top: float = r.get_center().y-block*0.5
 	if e.why != "":
 		words(Rect2(1847-e.tag_w,top,e.tag_w,e.why_h-4),e.why,24,fg,false,2)
@@ -440,7 +450,7 @@ func answer_marks(e: Dictionary, r: Rect2, fg: Color) -> void:
 		var box: Rect2 = chip.rect
 		box.position += Vector2(1847,top)
 		draw_rect(box,PAPER)
-		words(box.grow_individual(-6,0,-6,0),chip.text,24,mark_color(chip.kind),false,1)
+		words(box.grow_individual(-8,0,-8,0),chip.text,24,mark_color(chip.kind),false,2 if chip.lines > 1 else 1,chip.lines)
 
 func paint_overlay() -> void:
 	if overlay == "shelf":
