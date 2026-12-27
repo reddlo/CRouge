@@ -157,7 +157,7 @@ static func target(act: Dictionary) -> String:
 			if seg == "here":
 				return "对方正对着的那一段" if opp else "下方这一段"
 			if seg == "heavy":
-				return "对方最重的一段" if opp else "最重的一段"
+				return "对方最重的一段" if opp else "我方最重的一段"   # 写明是谁的（卡面盲读 12-27：「最重的一段」读不出是哪边）
 			return ("对方" if opp else "") + str(SEG_CN.get(seg, seg))
 		"gas_drift":
 			return "我方气泡" if act.get("side", "opp") == "own" else "对方气泡"
