@@ -81,6 +81,13 @@ CROSS_EXEMPT = {
     ("songshuiguan", "konglibao"): "上色后火柴盒是方盒加一排紫火柴头，啤酒杯是绿木箍杯加白沫和把手（2026-12-27，对比图 blind/fixh-check）",
     ("songshuiguan", "dingzhen"): "上色后火柴盒是方盒加一排紫火柴头，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixh-check）",
     ("tuokuang", "nitong"): "涂黑都是一只桶；上色后垃圾桶是掀开一半的绿盖加探出的紫菜叶，泥桶是桶口淌紫泥（2026-12-27，对比图 blind/fixi-check）",
+    ("feishuitong", "nitong"): "上色后牛奶罐是紫盖双耳加绿箍的铁罐，泥桶是木桶口淌紫泥（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("famianpen", "suogui"): "上色后面粉袋是绿扎口布袋冒白面，锁柜是绿框黑挂锁（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("famianpen", "loushao"): "上色后面粉袋是布袋冒白面，潜水头盔是紫格圆窗加绿铆钉底座（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("loushao", "menban"): "上色后潜水头盔是圆盔加紫格圆窗，大门是拱形双开门（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("loushao", "baofu"): "上色后潜水头盔是圆盔加紫格圆窗，包袱是白包裹顶上紫布结（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("huqiangshua", "qiudan"): "上色后奶油派是绿边派皮上一团白奶油，洋葱是紫白相间的瓣（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("yulou", "dingzhen"): "上色后刨丝器是带提把的梯形、一面黑刨孔加绿侧面，顶针是满顶小坑加黑底圈（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }

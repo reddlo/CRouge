@@ -1,0 +1,167 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "nipen",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "shuizhaban",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "kualan",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "zhaolingwan",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "maoxiantuan",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 1 格",
+  "id": "shuizhaban",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "nipen",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 5 格",
+  "id": "zhaolingwan",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 6 格",
+  "id": "maoxiantuan",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 2 格",
+  "id": "diaotong",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 7 格",
+  "id": "feishuitong",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "kualan",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 1.0 格",
+  "id": "shuizhaban",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 2.0 格",
+  "id": "zhaolingwan",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "nipen",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "kualan",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "huililan",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 9.0 格",
+  "id": "maoxiantuan",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "diaotong",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "feishuitong",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "koowan",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "qianxiazi",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "koubei",
+  "tier": 3
+ },
+ {
+  "where": "战斗 我方 第 1 格",
+  "id": "shuizhaban",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "nipen",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 4 格",
+  "id": "maoxiantuan",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 5 格",
+  "id": "feishuitong",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 6 格",
+  "id": "koowan",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 7 格",
+  "id": "qianxiazi",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 1 格",
+  "id": "zhaolingwan",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "kualan",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 4 格",
+  "id": "diaotong",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "zhenglong",
+  "tier": 3
+ }
+]

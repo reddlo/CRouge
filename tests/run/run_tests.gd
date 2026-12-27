@@ -451,7 +451,19 @@ func t_round2_quests() -> void:
 
 
 ## 预览（契约四 2.3）：随机走两百步，每步 preview 的 after 必须和真 act 之后的 shelf.live 一字不差。
+## 时间那条怕系统抢走处理器：同一串操作是定死的，活一样多，慢了就整串重跑，三遍都慢才算真慢。
 func t_preview() -> void:
+	var last := {}
+	for k in 3:
+		last = _preview_pass()
+		if last.too_slow == 0:
+			break
+	ok(last.bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % last.bad)
+	ok(last.over_built == 0, "整理和买的预览只新算「之后」那一副卡（多算了 %d 次）" % last.over_built)
+	ok(last.too_slow == 0, "整理和买的预览没有超过 40 毫秒的（连跑三遍都有，最后一遍超了 %d 次）" % last.too_slow)
+
+
+func _preview_pass() -> Dictionary:
 	var s := RunFlow.new_run(31, "plain", 0, {"runs": 2})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
@@ -498,11 +510,7 @@ func t_preview() -> void:
 	if not times.is_empty():
 		print("  预览（整理和买）%d 次：中位 %.1f 毫秒，九成五 %.1f 毫秒，最慢 %.1f 毫秒" % [times.size(), times[times.size() / 2] / 1000.0,
 			times[mini(times.size() - 1, times.size() * 95 / 100)] / 1000.0, times[-1] / 1000.0])
-	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
-	ok(over_built == 0, "整理和买的预览只新算「之后」那一副卡（多算了 %d 次）" % over_built)
-	# 计时怕机器忙：只许一次超过 40 毫秒，而且那一次也不能超过 150 毫秒
-	var worst: float = 0.0 if times.is_empty() else times[-1] / 1000.0
-	ok(too_slow <= 1 and worst < 150.0, "整理和买的预览至多一次超过 40 毫秒、最慢不过 150（超了 %d 次，最慢 %.1f）" % [too_slow, worst])
+	return {"bad": bad, "over_built": over_built, "too_slow": too_slow}
 
 
 func t_foes_complete() -> void:
