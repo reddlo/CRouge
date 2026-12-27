@@ -138,6 +138,16 @@ static func _roll(state: Dictionary) -> Dictionary:
 	return {"name": name, "kind": "住户", "origin": "住户", "hint": fam, "items": lay(g2), "line": ""}
 
 
+## 难度档的对手：这一局的难度档在 1–3 时用那一套的 by_rank[档].items；第 4 档起是换规则的，对手照第 3 档；
+## 第 0 档和没写 by_rank 的照 items（模拟台 2026-12-27 的坡度，第 3 档 = 改坡度前的旧阵容）。
+static func rank_items(state: Dictionary, x: Dictionary) -> Array:
+	var r := mini(int(state.get("rank", 0)), 3)
+	var by: Variant = x.get("by_rank", {})
+	if r > 0 and by is Dictionary and (by as Dictionary).has(str(r)):
+		return by[str(r)]["items"]
+	return x["items"]
+
+
 ## 模拟台的预制住户（data/foes/d<天>.json）：上架照 items 原样从里往外摆，第 3 到 6 晚带 trick。
 ## 同一位不连着三晚；阵容里有物品表没有的，那一套跳过。
 static func _prefab(state: Dictionary, day: int) -> Dictionary:
@@ -163,7 +173,7 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 		return {}
 	var x: Dictionary = RunRng.pick(state, "foe", ok)
 	var origin := "住户。最低处那一家。" if str(x.get("who", "")) == "封口" else "住户"
-	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(x["items"]),
+	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(rank_items(state, x)),
 		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 
 
@@ -532,7 +542,7 @@ static func prefab_of(state: Dictionary, day: int, who: String) -> Dictionary:
 		if sets.is_empty():
 			continue
 		var x: Dictionary = RunRng.pick(state, "foe", sets)
-		return {"name": who, "kind": "住户", "origin": "住户", "hint": str(x.get("hint", "")), "items": lay(x["items"]),
+		return {"name": who, "kind": "住户", "origin": "住户", "hint": str(x.get("hint", "")), "items": lay(rank_items(state, x)),
 			"line": str(x.get("line", "")), "trick": str(x.get("trick", "")) if d == day else "", "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 	return {}
 

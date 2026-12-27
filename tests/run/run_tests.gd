@@ -28,7 +28,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits", "t_playtest4", "t_review4", "t_choice_marks", "t_badges",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits", "t_playtest4", "t_review4", "t_choice_marks", "t_badges", "t_rank_foes",
 	]:
 		n += 1
 		if n % parts != part:
@@ -782,6 +782,11 @@ func t_plain() -> void:
 ## 头几天只给简单的，测试在 t_levels.gd。
 func t_levels() -> void:
 	preload("res://tests/run/t_levels.gd").new().run_all(self)
+
+
+## 难度档的对手（by_rank），测试在 t_rank_foes.gd。
+func t_rank_foes() -> void:
+	preload("res://tests/run/t_rank_foes.gd").new().run_all(self)
 
 
 ## 每家店一条特色，测试在 t_traits.gd。
