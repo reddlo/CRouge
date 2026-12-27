@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 65" data-mouth="256 138" data-open="256 447">
+  <g id="pad">
+
+  </g>
+  <g id="belly">
+    <path d="M96 451 V154 L140 91 L185 154 V451Z" fill="#FFFCF3"/>
+    <path d="M194 471 V103 L256 40 L318 103 V471Z" fill="#FFFCF3"/>
+    <path d="M327 451 V154 L371 91 L416 154 V451Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M96 451 V154 L140 91 L185 154 V451Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M194 471 V103 L256 40 L318 103 V471Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M327 451 V154 L371 91 L416 154 V451Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M70 164 H442 V209 H70Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="137" cy="186" r="8" fill="#181926"/>
+    <circle cx="257" cy="186" r="8" fill="#181926"/>
+    <circle cx="371" cy="186" r="8" fill="#181926"/>
+    <path d="M70 349 H442 V394 H70Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="137" cy="371" r="8" fill="#181926"/>
+    <circle cx="257" cy="371" r="8" fill="#181926"/>
+    <circle cx="371" cy="371" r="8" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M85 163 H162 L119 169Z" fill="#FFFCF3"/>
+  </g>
+</svg>
