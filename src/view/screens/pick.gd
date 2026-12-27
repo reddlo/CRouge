@@ -111,7 +111,7 @@ func draw_pick(i: int, x: float) -> void:
 	var px: int = 30 if large else 24
 	var rows: int = clampi(wrap_text(_body,desc,px,362).size(),1,6)
 	var desc_h: float = maxf(68,rows*px*1.17+6)
-	slab(Rect2(x-189,389,378,52+desc_h),LIVE if live else (INK if ok else PLUM),-6)
+	slab(Rect2(x-189,389,378,52+desc_h+20),LIVE if live else (INK if ok else PLUM),-6)   # 底下留 20 的边，第二行不贴底（第五轮 7）
 	var fg: Color = INK if live else PAPER
 	words(Rect2(x-180,389,360,53),"%d   %s" % [order.find(i)-offset+1,op.name],34,fg,true,1)
 	words(Rect2(x-181,440,362,desc_h),desc,24,fg,false,1,rows)

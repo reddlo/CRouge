@@ -158,7 +158,8 @@ func organize() -> void:
 	await route("organize",["own1","cell7"],{"do":"move","uid":1,"cell":7})
 	await route("organize",["own4","cell6"],{"do":"move","uid":4,"cell":6})
 	# 14 第 6 条：放不进第 7 格时按先后插进去，别的让位（原来是拒绝、留在手上）。
-	await route("organize",["own3","cell7"],{"do":"arrange","order":[1,2,4,3],"start":3})
+	# 第五轮 15：两格的拖到能容下它的那两格里任一格都算，自动靠齐（6–7 空着就直接挪过去，不再插队）
+	await route("organize",["own3","cell7"],{"do":"move","uid":3,"cell":6})
 	await route("organize",["own5","cell7"],{"do":"move","uid":5,"cell":7})
 	await route("organize",["own1","bag1"],{"do":"bag","uid":1})
 	await route("blocked",["own4","sell"],{"do":"sell","uid":4})
@@ -310,7 +311,7 @@ func drags() -> void:
 	# 按样例里当时的货挑一件两格的（样例按引擎重出后货会变，不写死第几件）
 	var two: int = shop_good("shop",2)
 	await drag("shop","good%d" % two,"cell4",{"do":"buy","i":two})
-	await drag("shop","good%d" % two,"cell5",{})
+	await drag("shop","good%d" % two,"cell5",{"do":"buy","i":two})   # 拖到第 5 格：自动靠齐到 4–5（第五轮 15）
 	await drag("swap","mouth","install",{"do":"swap_part","uid":12,"slot":"mouth","from":11},["service","swap"])
 
 func shortcuts() -> void:
@@ -436,10 +437,11 @@ func landings() -> void:
 		if int(screen.body.goods[i].card.cells) == 3:
 			three = i
 	await lift_goods("good%d" % two)
-	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[]]]:
+	for sample: Array in [["cell2",[1]],["cell3",[1,2]],["cell4",[2]],["cell5",[2]]]:
 		focus(sample[0])
 		await frame()
 		check(screen.get("rack").lit == sample[1],"两格物品落段错误 "+str(sample))
+	focus("cell1")   # 在挂了东西的第 1 格松手：不买（第 5 格现在靠齐得下了）
 	screen.click(false)
 	await frame()
 	await lift_goods("good%d" % three)
@@ -487,7 +489,7 @@ func after_drop() -> void:
 			await press("own1")
 		elif mode == "drag":
 			await lift_goods("good%d" % shop_good("shop",2))
-			focus("cell5")
+			focus("cell1")   # 拖到挂了东西、靠齐也放不下的格子：不买
 			screen.click(false)
 			await frame()
 			check(screen.held.is_empty(),"松手后货还在指针上")

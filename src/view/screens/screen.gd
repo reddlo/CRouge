@@ -105,6 +105,7 @@ func invalid(data: Dictionary) -> String:
 ## 第五轮 1：在一页上挪、换、合、收东西，骨架回一个新画面；这只是「同一页刷新」，选中项、翻页、看对手那层都要留着。
 ## refreshed 由 show_view 按 page_key 判断，各页的 reset_page 看它决定保留还是从头来。
 var refreshed: bool = false
+var _terms_from: String = ""
 var _page_key: String = ""
 var _sent_overlay: String = ""
 const KEEP_OVERLAYS := ["tonight","shelf"]   # 在这两层里整理架子，刷新后照样开着
@@ -719,6 +720,10 @@ func back() -> void:
 		queue_redraw()
 	elif overlay in ["news","morning"]:
 		acted.emit({"do":"pause"})
+	elif overlay == "terms" and _terms_from != "":
+		var back_to: String = _terms_from
+		_terms_from = ""
+		open_panel(back_to)
 	elif overlay != "":
 		open_panel("")
 	else:
@@ -728,7 +733,8 @@ func hover(_z: Dictionary) -> void:
 	pass
 
 func activate(z: Dictionary) -> void:
-	if z.id == "terms" and overlay == "" and view.phase != "pause":
+	if z.id == "terms" and overlay != "terms" and view.phase != "pause":
+		_terms_from = overlay if overlay in KEEP_OVERLAYS else ""   # 第五轮 11：在看对手那一层里点名词解释，关上回到那一层
 		open_terms()
 	elif z.id == "morning_try":
 		for it: Dictionary in morning.get("items",[]):
@@ -789,8 +795,8 @@ func _gui_input(event: InputEvent) -> void:
 		point_at(event.position-margin)
 	elif event is InputEventMouseButton:
 		point_at(event.position-margin)
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			back()
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and overlay not in ["news","morning"]:
+			back()   # 右键也只关弹窗；清早、台词那一屏不弹暂停（第五轮 12，Esc 照旧能暂停）
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			click(event.pressed)
 		accept_event()
@@ -834,7 +840,7 @@ func click(down: bool) -> void:
 	elif not start.is_empty() and start.id == z.get("id",""):
 		if not (_guarded and _is_primary(start.id)):
 			trigger(start.id)
-	elif z.is_empty() and ((overlay != "" and overlay != "terms") or not held.is_empty()):   # 名词解释整页，点空白不关
+	elif z.is_empty() and ((overlay != "" and overlay not in ["terms","news","morning"]) or not held.is_empty()):   # 第五轮 12：点弹窗外面只关弹窗；清早、台词那一屏点外面什么都不做，不弹暂停   # 名词解释整页，点空白不关
 		back()
 	queue_redraw()
 

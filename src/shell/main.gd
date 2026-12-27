@@ -210,6 +210,7 @@ func preview_for(snap: Dictionary) -> Callable:
 func refresh() -> void:
 	var v := current_view()
 	v["settings"] = Prefs.for_view(prefs)
+	_end_next(v)
 	shown = v
 	guard.note("show %s" % v.get("phase", ""))
 	stage.show_view(v)
@@ -218,6 +219,32 @@ func refresh() -> void:
 		stage.show_error(err)
 		dialog.say(err, 6.0)
 	view_shown.emit(v)
+
+
+## 第五轮 17：结局页写清下一局有什么新东西——开了哪一档难度、那一档加了什么规则，还有几个结局、几件物品没见过。
+func _end_next(v: Dictionary) -> void:
+	if str(v.get("phase", "")) != "end" or not (v.get("body") is Dictionary) or state.is_empty():
+		return
+	var now: Dictionary = state.get("now", {})
+	var won := bool(now.get("won", false))
+	var ranks: Array = RunData.get_all().get("ranks", [])
+	var open_before := int(meta.get("rank_open", 0))
+	var open_after := maxi(open_before, int(state.get("rank", 0)) + 1) if won else open_before
+	open_after = mini(open_after, RunRules.rank_max())
+	var endings: Array = (meta.get("endings", []) as Array).duplicate()
+	var kind := str(now.get("ending", ""))
+	if kind != "" and not endings.has(kind):
+		endings.append(kind)
+	var seen := {}
+	for id in meta.get("seen", []) + state.get("seen", []):
+		seen[str(id)] = true
+	var next := {"endings_seen": endings.size(), "endings_all": RunEnd.SCENE_OF.size(),
+		"items_seen": seen.size(), "items_all": RunData.items().size()}
+	if open_after > open_before and open_after < ranks.size():
+		next["rank"] = open_after
+		next["rank_text"] = str(ranks[open_after].get("text", ""))
+		next["rank_max"] = RunRules.rank_max()
+	v["body"]["next"] = next
 
 
 func busy() -> bool:
