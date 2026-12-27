@@ -130,7 +130,7 @@ class Scene(items.Tier):
 
     DETACH = ("plank", "logo")   # 标题：ground 里这两组单独出图，程序让 plank 绕 pivot 一沉一浮、logo 叠在最上（统筹 12-27）
     # 结局各给一处慢动作（统筹 12-27）：这一组单独出图，程序让它动，其余不动
-    MOVE = {"ending_settle": "hero", "ending_moved": "hero", "ending_flat": "sealed"}
+    MOVE = {"ending_settle": "hero", "ending_moved": "hero", "ending_flat": "sealed", "ending_household": "splash"}
 
     def _group(self, gid):
         ground = self.layers.get("ground")

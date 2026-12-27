@@ -87,6 +87,10 @@ func new_title() -> void:
 		for j: int in 5:
 			var a: float = PI+j*PI/4
 			draw_circle(tip+Vector2(cos(a),sin(a))*(14+30*k),5.0*(1.0-k*0.5),WATER)
+	# 沉的那头真的浸进水里：水面以下再盖一层半透明的水
+	var wl: float = world.waterline()
+	draw_rect(Rect2(-margin.x-4,wl,1928+margin.x*2,1080+margin.y-wl+4),Color(WATER,0.72))
+	draw_rect(Rect2(-margin.x-4,wl-3,1928+margin.x*2,6),Color("#e3faff"))
 	var logo: Texture2D = Art.scene(V3+"title-logo.png")
 	if logo != null:
 		draw_texture_rect(logo,Rect2(0,0,1920,1080),false)

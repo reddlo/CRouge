@@ -1,5 +1,6 @@
 extends "res://src/view/screens/screen.gd"
 var selected: String = "resume"
+var world := preload("res://src/view/screens/scenery.gd").new()
 
 func reset_page() -> void:
 	# 外壳保留底下那张画面，说明卡和指引也必须压在暂停单下方。
@@ -33,10 +34,17 @@ func paint() -> void:
 	if body.get("overlay",true):
 		paper(Color(INK,0.42))
 	else:
-		water(890)
-		sky(0.71)
-		beam(Rect2(-margin.x,696,margin.x+1468,106),-121)
-		person("提手",Rect2(369,231,493,489),"idle")
+		if ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+			# 最低处整张，提手站在大板上，天里有水（统筹 12-27）
+			if world.key != "fengkoujia":
+				world.still("fengkoujia")
+			world.paint(self,margin,1.0)
+			standing("提手",520,620,330,"idle")
+		else:
+			water(890)
+			sky(0.71)
+			beam(Rect2(-margin.x,696,margin.x+1468,106),-121)
+			person("提手",Rect2(369,231,493,489),"idle")
 	slab(Rect2(1110,-margin.y-34,864+margin.x,size.y+69),PLUM)
 	for x: int in [1314,1712]:
 		draw_line(Vector2(x,-margin.y),Vector2(x,197),INK,21)
