@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pianshi" data-name="片石" data-slots="1" data-tier="0" data-hook="239 56" data-mouth="253 150" data-open="256 465">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249"></g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path stroke="#FFFCF3" stroke-width="8" d="M108 173 L161 118 H331 L377 156 V350 L355 376 H330 V330 H184 V381 H156 L102 332 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M73 107 L134 47 H356 L377 71 L370 89 L407 80 L431 118 L423 338 L395 384 L367 413 H307 V402 H204 V425 H143 L61 357 Z M108 173 L161 118 H331 L377 156 V350 L355 376 H330 V330 H184 V381 H156 L102 332 Z"/>
+    <path d="M194 346 H318 V470 H194 Z"/>
+    <path fill="#594469" d="M144 37 H191 L97 131 L74 107 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M180 85 L314 67 L346 83 Z M393 153 L407 128 L396 323 Z M106 360 L158 397 L142 398 Z M187 340 H312 L319 349 H187 Z"/>
+    <path fill="#181926" d="M278 114 L239 155 L253 110 Z M102 230 L143 257 L97 252 Z"/>
+  </g>
+</svg>

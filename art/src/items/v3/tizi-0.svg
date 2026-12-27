@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="tizi" data-name="梯子" data-slots="2" data-tier="0" data-hook="222 67" data-mouth="183 133" data-open="256 434">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="matrix(1 0 -.36 1 73 0)">
+    <path d="M114 66 H214 V448 H114 Z M307 111 Q307 35 382 35 Q447 35 447 96 H439 Q433 57 390 62 V448 H307 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="matrix(1 0 -.36 1 73 0)">
+    <path d="M115 138 H214 V444 H115 Z M307 138 H397 V444 H307 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="matrix(1 0 -.36 1 73 0)">
+    <path d="M211 95 H312 V121 H211 Z M211 156 H312 V182 H211 Z M211 217 H249 L237 243 H211 Z M301 278 H274 L285 304 H301 Z M211 339 H312 V365 H211 Z M211 401 H312 V427 H211 Z"/>
+    <path d="M104 55 H221 V458 H104 Z M130 81 V432 H205 V81 Z" fill-rule="evenodd"/>
+    <path d="M294 97 Q294 20 382 20 Q459 20 459 110 H428 V94 Q428 74 404 74 V458 H294 Z M310 138 V432 H378 V138 Z" fill-rule="evenodd"/>
+    <path fill="#748249" d="M130 81 H205 V134 H130 Z M317 97 Q317 43 382 43 Q441 43 441 82 Q427 55 383 59 L378 134 H317 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M99 139 H226 M289 139 H409 M99 321 H226 M289 321 H409"/>
+    <path fill="#594469" d="M101 98 L224 88 V113 L101 123 Z M291 103 L407 93 V118 L291 128 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="matrix(1 0 -.36 1 73 0)">
+    <path fill="#181926" d="M146 78 L169 99 L176 78 Z M332 440 L350 405 L357 439 Z"/>
+  </g>
+</svg>
