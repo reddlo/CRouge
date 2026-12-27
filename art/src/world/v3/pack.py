@@ -459,7 +459,8 @@ def wall(name, keys, src, out):
 
 # ---------- 截图 ----------
 
-SHOT_PAGES = ["map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
+SHOT_RES = ["1280x720", "3840x2160", "3440x1440"]   # 带鱼屏也截一套（统筹 12-27）
+SHOT_PAGES = ["pause", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
 
 
 def shots(name, keys, skip_import):
@@ -473,7 +474,7 @@ def shots(name, keys, skip_import):
     r = item_shots.run([item_shots.GODOT, "--headless", "--path", str(ROOT), "-s", "res://art/src/items/v3/tex_check.gd",
                         "--", *[f"dir:res://assets/art/characters/{k}" for k in keys]], timeout=1200)
     print("\n".join(x for x in r.stdout.splitlines() if x.startswith("TEX_"))[-300:])
-    for res in item_shots.RES:
+    for res in SHOT_RES:
         r = item_shots.run([sys.executable, "tests/view/screens/capture.py", res, *SHOT_PAGES], timeout=900)
         if "通过" not in r.stdout:
             raise SystemExit(r.stdout[-2000:] + r.stderr[-2000:])
