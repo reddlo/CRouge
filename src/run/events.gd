@@ -20,12 +20,14 @@ static func start_offer(state: Dictionary, qn: int) -> void:
 	_meet(state, [str(RunQuests.by_n(qn, state).get("from", ""))])
 
 
-static func start_delivery(state: Dictionary, uid: int, qid: String = "") -> void:
+## meet：算不算「见了收件人一面」。傍晚当面交能来回点，同一晚只算头一回（深查 5）。
+static func start_delivery(state: Dictionary, uid: int, qid: String = "", meet: bool = true) -> void:
 	if qid == "":
 		qid = str(RunShelf.get_item(state, uid).get("quest", ""))
 	state["now"] = {"kind": "deliver", "uid": uid, "quest": qid, "reply": null, "after": [], "bind": {"x": uid}}
 	var q := RunQuests.by_id(qid, state)
-	_meet(state, [str(q.get("to", ""))])
+	if meet:
+		_meet(state, [str(q.get("to", ""))])
 
 
 ## 交货页记的那件换了（合成、套进去、挪进背包换了 uid）：按委托编号找现在装着它的那件，uid 和 bind.x 跟着改。

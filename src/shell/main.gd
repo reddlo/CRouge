@@ -239,16 +239,18 @@ func _end_next(v: Dictionary) -> void:
 	var kind := str(now.get("ending", ""))
 	if kind != "" and not endings.has(kind):
 		endings.append(kind)
-	var seen := {}
-	for id in meta.get("seen", []) + state.get("seen", []):
-		seen[str(id)] = true
 	var next := {"endings_seen": endings.size(), "endings_all": RunEnd.SCENE_OF.size(),
-		"items_seen": seen.size(), "items_all": RunData.items().size()}
+		"items_seen": seen_items(), "items_all": RunData.items().size()}
 	if open_after > open_before and open_after < ranks.size():
 		next["rank"] = open_after
 		next["rank_text"] = str(ranks[open_after].get("text", ""))
 		next["rank_max"] = RunRules.rank_max()
 	v["body"]["next"] = next
+
+
+## 见过几件物品（图鉴和结局页同一个数）。
+func seen_items() -> int:
+	return SeenMarks.seen_items(meta).size()
 
 
 func busy() -> bool:
@@ -260,6 +262,8 @@ func on_action(a: Dictionary) -> void:
 	if args.has("verbose"):
 		print("SHELL act %s busy=%s" % [JSON.stringify(a), worker.busy()])
 	if worker.busy():
+		if str(a.get("do", "")) == "pause":
+			stage.release_overlay()  # 战斗画面按 Esc 时自己先当成被盖住了；这一下没收，得告诉它没盖（深查 2）
 		return  # 上一下还在算，这一下不收
 	var what := str(a.get("do", ""))
 	if Views.handles(what, self):
