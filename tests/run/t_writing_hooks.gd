@@ -11,6 +11,7 @@ func run_all(tester: Object) -> void:
 	_after_fight()
 	_bark_when()
 	_day6_dao()
+	_no_repeat()
 
 
 ## 1. 事件台词、选项带「没有某标记才说」（flags_none）；shelf、flags_all 照旧。
@@ -140,3 +141,43 @@ func _day6_dao() -> void:
 	t.ok(RunVerbs.need_why(s0, {"need": [{"flag_any": ["a.x", "a.y"]}]}, {}) != "", "flag_any：一个都没有不行")
 	s0["flags"]["a.y"] = true
 	t.ok(RunVerbs.need_why(s0, {"need": [{"flag_any": ["a.x", "a.y"]}]}, {}) == "", "flag_any：有一个就行")
+
+
+## 统筹 12-27「店主招呼老重复同一句」：带条件的一局只说一次（换了填进去的物品名也算同一句）；
+## 说过就落回平常那几句轮着说，同一家连着两次不重复。胜负页对手那句同样。
+func _no_repeat() -> void:
+	var people: Dictionary = RunData.cached_json("res://data/story/barks.json", {})["people"]
+	for who in ["响得很", "撑着", "一堆"]:
+		var s := RunFlow.new_run(31, "plain", 0, {})
+		s["day"] = 4
+		for id in ["hulupiao", "dadutan", "menkan", "gundan"]:
+			RunShelf.place_new(s, RunShelf.new_item(s, id, 2))
+		var said: Array = []
+		for k in 10:
+			said.append(RunWords.stall_open(s, who))
+		var tmpl: Array = people[who]["stall"].filter(func(b): return b.get("when") is Dictionary)
+		var cond_hits := 0
+		for t0 in said:
+			for b in tmpl:
+				var pre := str(b["text"]).split("{")[0]
+				var post := str(b["text"]).split("}")[-1] if str(b["text"]).contains("}") else ""
+				if (pre != "" and str(t0).begins_with(pre) and (post == "" or str(t0).ends_with(post))) or str(t0) == str(b["text"]):
+					cond_hits += 1
+		var twice := false
+		for k in range(1, said.size()):
+			if said[k] == said[k - 1]:
+				twice = true
+		t.ok(not twice, "%s：连着两次招呼不重样 %s" % [who, str(said)])
+		t.ok(cond_hits <= tmpl.size(), "%s：带条件的每句一局至多说一次（%d 次，%d 句）" % [who, cond_hits, tmpl.size()])
+	var s2 := RunFlow.new_run(32, "plain", 0, {})
+	s2["history"].append({"winner": 0})
+	var fights: Array = []
+	for k in 9:
+		fights.append(str(RunWords.after_fight(s2, "撑着", true)["text"]))
+	var dup := false
+	for k in range(1, fights.size()):
+		if fights[k] == fights[k - 1]:
+			dup = true
+	t.ok(not dup, "胜负页：同一位连着两次不说同一句 %s" % str(fights))
+	var lastwin: Array = people["撑着"]["you_win"].filter(func(b): return b.get("when") is Dictionary and str(b["when"].get("last_night", "")) == "win")
+	t.ok(fights.filter(func(x): return lastwin.any(func(b): return str(b["text"]) == x)).size() <= lastwin.size(), "胜负页：带条件那句一局只说一次")
