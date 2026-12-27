@@ -186,10 +186,19 @@ func _collect(side: int, placed: Dictionary, values: Dictionary) -> void:
 
 static func _mirrored(live: Dictionary) -> Dictionary:
 	var out: Dictionary = live.duplicate(true)
-	for line: Dictionary in out.get("lines",[]):
+	var lines: Array = out.get("lines",[]) if out.get("lines") is Array else []
+	for j: int in lines.size():
+		var line: Variant = lines[j]
+		if line is String:
+			lines[j] = Phrase.mirror_lr(line)
+			continue
+		if not line is Dictionary:
+			continue
 		for k: String in ["on","do","to","limit"]:
 			if line.has(k):
 				line[k] = Phrase.mirror_lr(str(line[k]))
+	if out.get("text") is String:
+		out["text"] = Phrase.mirror_lr(out.text)
 	for row: Variant in out.get("says",[]):
 		if row is Dictionary:
 			row["text"] = Phrase.mirror_lr(str(row.get("text","")))
@@ -221,6 +230,12 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)
 	if int(actor.side) == 1:
+		# 试玩五（乙）：对方架子画成镜像，卡上的左右按玩家看到的写。实算的 says 已在 _mirrored 对调过，
+		# 没有实算卡（旧回放）时这里对调；★那行实算卡不带，总在这里对调。
+		if not live:
+			card = _mirrored(card)
+		if card.get("star") is Dictionary and card.star.has("text"):
+			card.star["text"] = Phrase.mirror_lr(str(card.star.text))
 		card = foe_voice(card)
 	cards[e.s] = card
 
@@ -606,7 +621,7 @@ const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球
 const SIDE_WORDS := ["","内侧","中间","外侧"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块重 %d 的"+str(e.o[4]))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一个 %d 重的"+str(SHAPE_WORDS.get(str(e.o[4]),"块")))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)

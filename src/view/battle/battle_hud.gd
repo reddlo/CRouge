@@ -176,6 +176,10 @@ static func said_plain(f: Frame, e: Dictionary, said: String) -> String:
 	return said
 
 ## 物品身上的进度按快进秒数说（不说水、杯）：那件物品每拍攒多少，折成秒。
+## 试玩五（乙 0837）：块只叫方块、圆球、泥巴、气泡四个词，别的叫法不留。
+static func shape(code: String) -> String:
+	return str({"方":"方块","圆":"圆球","软":"泥巴","气":"气泡"}.get(code,code))
+
 static func secs(f: Frame, ref: Variant, drops: int) -> String:
 	var w: Dictionary = f.game.state.water.get(str(ref),{})
 	var per_tick := float(int(w.get("rate",0))*int(f.game.cards.get(str(ref),{}).get("cells",1)))
@@ -216,8 +220,8 @@ static func action(f: Frame, e: Dictionary) -> String:
 			if way == "吞": return "%s 吃掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "气泡破了，少了 %d 重" % n
 			var how := {"滚":"滚落","敲":"被削落","裂":"拆开后掉落","推":"被推落"}
-			return "%s的%s块%s  %s" % [Cut.who(int(e.o[0])),e.o[4],how.get(way,"落水"),f.game.impact(e)]
-		"变": return "%s 把 %d 重量的%s变成了%s" % [src,n,e.o[4],x.to]
+			return "%s的%s%s  %s" % [Cut.who(int(e.o[0])),shape(e.o[4]),how.get(way,"落水"),f.game.impact(e)]
+		"变": return "%s 把 %d 重量的%s变成了%s" % [src,n,shape(e.o[4]),shape(str(x.to))]
 		"钉": return "%s 固定了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d 重，滚不走" % [e.k,n]
 		"灌","溢":
