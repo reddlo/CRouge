@@ -136,11 +136,14 @@ func activate(z: Dictionary) -> void:
 		"tonight":
 			open_panel("tonight")
 		"merge","nest":
-			send(pair_action())
+			# 确认钮是上一帧画的：同一帧里先按了取消（配对已清掉）、又点到它，不能拿空的配对去取（深查猴子撞出来的，弹出错面板）
+			if pair.size() == 2:
+				send(pair_action())
 		"change_prev","change_next":
 			changes.turn(-1 if z.id == "change_prev" else 1)
 		"exchange":
-			send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
+			if pair.size() == 2:
+				send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
 		_:
 			if z.id.begins_with("dent"):
 				var dent: String = z.action.dent
