@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 3178347490,
+ "answers": {
+  "1": {
+   "id": "menban",
+   "name": "大门",
+   "cells": 2
+  },
+  "2": {
+   "id": "tupi",
+   "name": "面包炉",
+   "cells": 2
+  }
+ }
+}

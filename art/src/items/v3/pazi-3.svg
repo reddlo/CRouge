@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 50" data-mouth="256 378" data-open="256 395">
+  <g id="pad"/>
+  <g id="belly" transform="translate(0 1.5) scale(1 0.994)">
+    <path d="M219 322V60Q219 30 256 30T293 60V322Z" fill="#FFFCF3"/>
+    <path d="M78 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M125.4 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M172.9 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M220.3 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M267.7 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M315.1 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M362.6 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M410 403v66l12 13 12 -13v-66" fill="#FFFCF3"/>
+    <path d="M72 322h368V403H72Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(0 1.5) scale(1 0.994)">
+    <path d="M219 322V60Q219 30 256 30T293 60V322Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M219 231h74M219 249h74" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M205 322l14 -43h74l14 43Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M78 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M125.4 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M172.9 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M220.3 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M267.7 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M315.1 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M362.6 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M410 403v66l12 13 12 -13v-66" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M72 322h368V403H72Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+  </g>
+  <g id="cuts" transform="translate(0 1.5) scale(1 0.994)">
+    <path d="M219 74l3 87 -8 -36Z M283 322h60l-44 6Z" fill="#FFFCF3"/>
+  </g>
+</svg>
