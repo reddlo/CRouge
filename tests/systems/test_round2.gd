@@ -89,7 +89,7 @@ func test_belly_free_dent(t) -> void:
 func test_pct_words(t) -> void:
 	t.eq(TX.pct(100), "100%", "原样")
 	t.eq(TX.pct(55), "55%", "五十五")
-	t.eq(TX.pct(61), "60%", "按五取整")
+	t.eq(TX.pct(61), "61%", "写真数，不凑整（第五轮试玩）")
 	t.eq(TX.pct(170), "170%", "超过一倍")
 
 

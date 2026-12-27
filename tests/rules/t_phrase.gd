@@ -39,6 +39,7 @@ static func run() -> bool:
 						long.append("%s %d级 %d 字：%s" % [id, tier + 1, n, part])
 	bad.append_array(_def_case())
 	bad.append_array(_mirror_case())
+	bad.append_array(_round5_case())
 	if long.size() * 100 > sentences * LIMIT_PCT:
 		bad.append("超 28 字的句子太多：%d / %d" % [long.size(), sentences])
 	for line in bad.slice(0, 10):
@@ -89,3 +90,25 @@ static func _mirror_case() -> Array:
 	if not mine.contains("右边") or theirs != mine.replace("右边", "左边"):
 		return ["对方的卡没有左右对调：%s ／ %s" % [mine, theirs]]
 	return []
+
+
+## 第五轮试玩点名的写法：一个条件一行、减速封顶写成放多重的泥巴、升到★只是数字变大写「更强」。
+static func _round5_case() -> Array:
+	var out: Array = []
+	var says := func(id: String, tier: int) -> Array: return PhraseT.item_card(id, tier)["says"].map(func(x): return str(x["text"]))
+	var pan: Array = says.call("yuandiguo", 3)
+	if pan.size() < 2 or not str(pan[1]).begins_with("右边的物品放块时：再"):
+		out.append("圆底锅 4 级：右边那条要单独一行、写「再」：%s" % str(pan))
+	if "".join(pan).contains("是右边那件放的"):
+		out.append("圆底锅 4 级：还有「是右边那件放的」")
+	var well: Array = says.call("luojingshi", 2)
+	if not "".join(well).contains("我方的块掉水时：再") or not "".join(well).contains("对方的块掉水时：再"):
+		out.append("井口石 3 级：两个条件要各一行：%s" % str(well))
+	var jar := "".join(says.call("fengnitan", 2))
+	if jar.contains("多出的") or not jar.contains("并放一团重"):
+		out.append("老酒坛 3 级：减速封顶要写成放多重的泥巴：%s" % jar)
+	if not PhraseStar.star_note("guntong", 2).begins_with("更强：圆球 "):
+		out.append("滚桶升 3 级只是数字变大，要写「更强：圆球 A → B 重」：%s" % PhraseStar.star_note("guntong", 2))
+	if not PhraseStar.star_note("lulu", 2).begins_with("解锁新效果。"):
+		out.append("辘轳升 3 级真多了效果，要写「解锁新效果。」加新的那一行：%s" % PhraseStar.star_note("lulu", 2))
+	return out
