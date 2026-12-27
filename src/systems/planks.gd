@@ -22,12 +22,23 @@ static func lay(planks: Array, day: int, data: Dictionary) -> Array:
 			push_error("板材表里没有 %s" % p.get("id", ""))
 			continue
 		var df := def_of(row, data)
-		df["cells"] = cells
+		# 写秒数的（快进、倒退、减速、封住、加速）只按 1 格算，等级照涨（引擎乘 grow_tier 1.15/1.3/1.5），封顶照规则（审查四 3）
+		df["cells"] = 1 if secs_plank(row) else cells
 		var e := {"id": row["id"], "seg": int(p.get("seg", 1)), "tier": tier, "def": df}
 		for k in row.get("eng", {}):
 			e[k] = row["eng"][k]          # 板材自己的开关（包袱皮的 empty_belly_pct）
 		out.append(e)
 	return out
+
+
+## 这块板写的是秒数（GROW_V 那几样）：不跟当天的物品大小涨。
+static func secs_plank(row: Dictionary) -> bool:
+	var Cat := preload("res://src/rules/catalog.gd")
+	for ab in row.get("abil", []):
+		for a in ab.get("do", []):
+			if Cat.GROW_V.has(str(a.get("a", ""))):
+				return true
+	return false
 
 
 ## 板材写成物品定义的样子，引擎照物品编。

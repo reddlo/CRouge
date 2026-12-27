@@ -23,30 +23,32 @@ const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "可以
 ## 一个选项的几句：坏处一定写（审查四 4），放不下先省好处；好处先得失后影响，连坏处至多两句（坏处多了照写）。
 ## 全都不出时，会改后面剧情的写（会影响之后的剧情），否则（没有奖励）。
 static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Array = []) -> Array:
-	var losses: Array = []
-	var gains: Array = []
-	var others: Array = []
+	var rows: Array = []  # [{text, loss, rank}]：rank 0 得失、1 影响、2 之后
 	var story := not later.is_empty()
 	for v in now:
 		if not v is Dictionary or v.is_empty():
 			continue
-		if STORY_VERBS.has(str(v.keys()[0])):
+		var k := str(v.keys()[0])
+		if STORY_VERBS.has(k):
 			story = true
 		var m := of(state, v, bind)
 		if m == "":
 			continue
-		if is_loss(str(v.keys()[0]), v[v.keys()[0]]):
-			losses.append(m)
-		elif GAIN_LOSS.has(str(v.keys()[0])):
-			gains.append(m)
-		else:
-			others.append(m)
+		rows.append({"text": m, "loss": is_loss(k, v[k]), "rank": 0 if GAIN_LOSS.has(k) else 1})
 	for lm in _later_marks(state, later, bind):
-		if bool(lm["loss"]):
-			losses.append(lm["text"])
-		else:
-			others.append(lm["text"])
-	var out: Array = (gains + others).slice(0, maxi(0, MAX_MARKS - losses.size())) + losses
+		rows.append({"text": lm["text"], "loss": lm["loss"], "rank": 2})
+	var n_loss := rows.filter(func(r): return bool(r["loss"])).size()
+	var room := maxi(0, MAX_MARKS - n_loss)
+	var out: Array = []
+	for rank in 3:
+		for r in rows:
+			if int(r["rank"]) != rank:
+				continue
+			if bool(r["loss"]):
+				out.append(r["text"])
+			elif room > 0:
+				out.append(r["text"])
+				room -= 1
 	if not out.is_empty():
 		return out
 	return [STORY] if story else [NONE]
@@ -116,7 +118,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			if x is Dictionary and bool(x.get("tonight_only", false)):
 				return "只借今晚，明早归还"
 			var size: Variant = x.get("size", null) if x is Dictionary else null
-			return "得到一件%s物品" % ("%d 格的" % int(size) if size != null else "")
+			return "得到一件%s物品" % (" %d 格的" % int(size) if size != null else "")
 		"lose_item":
 			return _with(_n(state, bind, x), "交出%s")
 		"quest_in":
@@ -181,7 +183,11 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 		"away":
 			return "%s离开 %d 天" % [_n(state, bind, x["item"]), int(x.get("days", 1))] if x is Dictionary and _n(state, bind, x["item"]) != "" else ""
 		"debt":
-			return "借 %d 金币，%d 天后还 %d" % [int(x["money"]), int(x["days"]), int(x["repay"])] if x is Dictionary else ""
+			if not x is Dictionary:
+				return ""
+			if int(x["money"]) <= 0:
+				return "%d 天后要还 %d 金币" % [int(x["days"]), int(x["repay"])]  # 赊东西的：不写「借 0 金币」
+			return "借 %d 金币，%d 天后还 %d 金币" % [int(x["money"]), int(x["days"]), int(x["repay"])]
 		"repay":
 			var d: Variant = state.get("debt")
 			if not d is Dictionary:
@@ -272,6 +278,11 @@ static func _person(x: Dictionary) -> String:
 	return ""
 
 
+## 「某某的店」：显示名以「的」结尾的（放账的）不再多一个的。
+static func _shop_of(who: String) -> String:
+	return who + ("店" if who.ends_with("的") else "的店")
+
+
 static func _stall(x: Dictionary) -> String:
 	var who := str(x.get("who", ""))
 	var mod := str(x.get("mod", ""))
@@ -282,11 +293,11 @@ static func _stall(x: Dictionary) -> String:
 		return ""
 	who = RunWords.who_show(who)
 	if mod == "price":
-		return "%s的店%s每件%s %d 金币" % [who, span.trim_prefix("，"), "便宜" if v < 0 else "贵", absi(v)] if v != 0 else ""
+		return "%s%s每件%s %d 金币" % [_shop_of(who), span.trim_prefix("，"), "便宜" if v < 0 else "贵", absi(v)] if v != 0 else ""
 	if not STALL_CN.has(mod):
 		return ""
 	var fmt := str(STALL_CN[mod])
-	return "%s的店%s%s" % [who, span.trim_prefix("，"), fmt % absi(v) if fmt.contains("%d") else fmt]
+	return "%s%s%s" % [_shop_of(who), span.trim_prefix("，"), fmt % absi(v) if fmt.contains("%d") else fmt]
 
 
 ## 物品名：还没挑的 choose 变量写「你挑的物品」；绑不到返回空串（这一句不出）。

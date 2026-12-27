@@ -351,7 +351,10 @@ static func _side_switches(state: Dictionary, side: Dictionary, who: String) -> 
 				side["arms"] = w["v"]
 			"money":
 				side["money"] = maxi(0, int(side["money"]) + int(w["v"]))
-			"call_ticks", "nails":
+			"call_ticks":
+				if str(w["who"]) == who:
+					side["call_ticks"] = int(w["v"])  # 只拨一边的（「对方装水都快一点」）：这一边自己的拍数；all 走 opts（审查四 10）
+			"nails":
 				pass
 			_:
 				for u in side["items"]:
@@ -439,8 +442,8 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 		if str(w["who"]) == "all" or str(w["who"]) == "me":
 			if str(w["key"]) == "nails":
 				extra += int(w["v"])
-			elif str(w["key"]) == "call_ticks":
-				ticks = int(w["v"])
+			elif str(w["key"]) == "call_ticks" and str(w["who"]) == "all":
+				ticks = int(w["v"])  # 两边一起的；只拨一边的在 _side_switches 里写进那一边
 	if night and day == int(RunEconomy.e("days")):
 		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + extra + RunRules.rank_v(state, "nails_plus"))
 	return {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "call_ticks": ticks, "log": true}
