@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "接下那块布",
+      "text": "接下那块布，送给大口袋占座",
       "need": [
         {
           "belly_empty": 1

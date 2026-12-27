@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "收下五个圈",
+      "text": "收下五个圈，送给放账的",
       "need": [
         {
           "belly_empty": 1

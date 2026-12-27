@@ -37,7 +37,7 @@
   ],
   "choices": [
     {
-      "text": "接下那句照旧",
+      "text": "接下这句话，送给传话管",
       "need": [
         {
           "belly_empty": 1

@@ -54,7 +54,7 @@
   ],
   "choices": [
     {
-      "text": "接下，替它送",
+      "text": "接下这件委托，替旧提手送",
       "need": [
         {
           "belly_empty": 1

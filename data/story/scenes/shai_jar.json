@@ -41,7 +41,7 @@
   ],
   "choices": [
     {
-      "text": "把罐子放进一件物品里",
+      "text": "收下罐子，送给晾衣杆",
       "need": [
         {
           "belly_empty": 1
