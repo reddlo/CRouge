@@ -513,6 +513,8 @@ func paint_front() -> void:
 		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
 	hover_changes(z)
+	if peek != null:
+		peek.hot_tag = focus_id.trim_prefix("tag_") if focus_id.begins_with("tag_") else ""
 	if not held.is_empty():
 		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
 		var h: float = 140+sin(pulse*PI)*18
@@ -530,11 +532,15 @@ func hit(pos: Vector2) -> Dictionary:
 		for note: Dictionary in peek.note_boxes:
 			if note.rect.has_point(pos):
 				return {"id":"note_"+str(note.key),"rect":note.rect,"action":{},"why":"","card":{},"lift":false}
+		# 卡头本事小标签：悬停出名词解释，点一下到词表那一条
+		for tag: Dictionary in peek.tag_boxes:
+			if tag.rect.has_point(pos):
+				return {"id":"tag_"+str(tag.key),"rect":tag.rect,"action":{},"why":"","card":{},"lift":false}
 	return super.hit(pos)
 
 func trigger(id: String) -> void:
-	if id.begins_with("note_"):
-		open_terms(id.trim_prefix("note_"))
+	if id.begins_with("note_") or id.begins_with("tag_"):
+		open_terms(id.trim_prefix("note_").trim_prefix("tag_"))
 		queue_redraw()
 		return
 	super.trigger(id)

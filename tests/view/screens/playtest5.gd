@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
 
 func run() -> void:
-	for name: String in ["k1","k2","k3"]:
+	for name: String in ["k1","k2","k3","k4","k5","k6"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -138,3 +138,64 @@ func k3() -> void:
 		check(sent.size() == 1 and str(sent[0].get("do","")) in ["move","arrange"],"%s 拖到 %s：放不进去时没直接互换 %s" % [pair[0],pair[1],sent])
 		check(page.zone("nest").is_empty(),"%s 拖到 %s：放不进去还亮着「放进去」" % pair)
 		page.free()
+
+## 货卡、背包、图鉴的物品图撑满自己的图框（留一成边），不按格数；架子上照旧按格数。第二行写「类型 · N 格 · N 级」。
+func k4() -> void:
+	check(Copy.kind_text({"fam":"滚","cells":1,"tier":0}) == "滚球 · 1 格 · 1 级","第二行不是「滚球 · 1 格 · 1 级」：%s" % Copy.kind_text({"fam":"滚","cells":1,"tier":0}))
+	for sample: String in ["shop-mixed","seen-full"]:
+		var page: Screen = await open(sample)
+		var fills: Array = []
+		for view: ItemView in page.common.items:
+			if not view.visible:
+				continue
+			if view.mode == "fill":
+				fills.append(view)
+				var inner := Rect2(Vector2.ZERO,view.size).grow_individual(-view.size.x*0.1+1,-view.size.y*0.1+1,-view.size.x*0.1+1,-view.size.y*0.1+1)
+				var shown: Rect2 = view.get("_shown")
+				check(inner.encloses(shown),"%s %s 的图出了留边 %s ⊄ %s" % [sample,view.card.get("name"),shown,inner])
+				check(shown.size.x >= view.size.x*0.8-2 or shown.size.y >= view.size.y*0.8-2,"%s %s 没撑满图框 %s / %s" % [sample,view.card.get("name"),shown.size,view.size])
+			elif sample == "shop-mixed":
+				check(view.mode == "shelf","%s 架子上的 %s 不该撑满（%s）" % [sample,view.card.get("name"),view.mode])
+		check(fills.size() >= (10 if sample == "shop-mixed" else 15),"%s 撑满的图只有 %d 件" % [sample,fills.size()])
+		page.free()
+
+## 新图没有刀痕层时不报错、不开刀痕，照样撑满。
+func k5() -> void:
+	var src := "res://assets/art/items/menhu/"
+	var art: Dictionary = ItemArt._read(src,0,false)
+	art.cuts = null
+	ItemArt._cache["nocuts/nocuts/0"] = art
+	for mode: String in ["card","fill","shelf","battle"]:
+		var view := ItemView.new()
+		view.size = Vector2(200,200)
+		view.setup({"id":"nocuts","name":"没刀痕","tier":0,"cells":1},mode)
+		get_root().add_child(view)
+		await process_frame
+		var mat: ShaderMaterial = view.get("_face").material
+		check(not bool(mat.get_shader_parameter("show_cuts")),"%s：没有刀痕层还开了刀痕" % mode)
+		check((view.get("_shown") as Rect2).has_area(),"%s：没有刀痕层时没画出图" % mode)
+		view.free()
+	ItemArt._cache.erase("nocuts/nocuts/0")
+
+## 卡头本事另起一行做成小标签：右侧说明栏里标签都画出来、不出栏；悬停出名词解释，点一下到词表那一条。
+func k6() -> void:
+	var page: Screen = await open("read-tags")
+	page.point_at(page.zone("good0").rect.get_center())
+	await redraw(page)
+	var peek: Variant = page.get("peek")
+	var card: Dictionary = page.zone("good0").card
+	check(peek != null and peek.tag_boxes.size() == Copy.badges(card).size(),"右侧说明栏没画全本事标签 %s" % [peek.tag_boxes if peek != null else null])
+	if peek == null or peek.tag_boxes.is_empty():
+		page.free()
+		return
+	var tag: Dictionary = peek.tag_boxes[0]
+	check(peek.panel.encloses(tag.rect),"本事标签出了说明栏 %s" % tag.rect)
+	var z: Dictionary = page.hit(tag.rect.get_center())
+	check(str(z.get("id","")) == "tag_"+str(tag.key),"本事标签不能悬停 %s" % z)
+	page.point_at(tag.rect.get_center())
+	await redraw(page)
+	check(peek.hot_tag == str(tag.key),"悬停标签没出名词解释（hot_tag=%s）" % peek.hot_tag)
+	page.trigger("tag_"+str(tag.key))
+	await redraw(page)
+	check(page.overlay == "terms","点本事标签没打开名词解释")
+	page.free()

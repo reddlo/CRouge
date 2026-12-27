@@ -31,7 +31,7 @@ static func star_line(id: String, tier: int) -> Dictionary:
 	var c0: T.Compiled = cat.get_c(id, maxi(0, st - 1))
 	if c1 == null or c0 == null:
 		return {}
-	A.cx = {"every": "每 %d 秒" % c1.secs, "tags": c1.tags, "cells": c1.cells, "tier": st}
+	A.cx = {"every": "每 %d 秒" % c1.secs, "tags": c1.tags, "cells": c1.cells, "tier": st, "cap": c1.cap}
 	var parts := _diff(c0, c1, it.get("abil", []), it["star"].get("abil", []))
 	var uniq := PackedStringArray()
 	for x in parts:                                     # 几条口改得一样（三种歪法各一条）只写一遍

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="tuowang" data-name="拖网" data-slots="2" data-tier="0" data-hook="256 126" data-mouth="256 135" data-open="256 455">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M46 104 Q242 180 466 80 C445 248 405 442 251 442 C101 442 77 260 46 104 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M46 104 Q242 180 466 80 C445 248 405 442 251 442 C101 442 77 260 46 104 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M46 104 C77 260 101 442 251 442 C405 442 445 248 466 80"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M26 96 Q242 189 486 71"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M69 218 Q157 286 248.5 351 M92 124 Q218 248 328.6 328.25 M196 136 Q307 201 417 274 M318 128 Q394 154 446 194"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M446 194 Q336 266 248.5 351 M402 105 Q280 205 171.6 342.25 M318 128 Q187 205 96 300 M196 136 Q128 187 69 218 M96 300 Q242 414 417 271"/>
+    <circle cx="98" cy="122" r="39" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="196" cy="137" r="36" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="382" cy="114" r="43" fill="#748249" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M78 120 Q75 98 105 97 Z M264 443 Q326 428 356 390 Q333 437 264 443 Z"/>
+  </g>
+</svg>

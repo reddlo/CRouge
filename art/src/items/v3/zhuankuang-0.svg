@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="zhuankuang" data-name="砖筐" data-slots="1" data-tier="0" data-hook="256 27" data-mouth="256 260" data-open="256 478">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#FFFCF3" d="M92 208 V120 H420 V208 Z"/>
+    <path fill="#748249" d="M74 209 Q256 222 437 209 L429 237 Q256 258 81 238 Z M116 428 Q256 440 397 428 V459 Q256 475 116 459 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M105 245 Q256 255 407 245 L395 426 Q256 436 118 426 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M90 148 C101 -25 411 -25 422 148 H395 C362 21 150 21 117 148 Z"/>
+    <path d="M89 207 V120 H176 V207 Z M196 207 V87 H316 V207 Z M336 207 V120 H423 V207 Z"/>
+    <path fill-rule="evenodd" d="M59 195 Q256 211 453 195 L444 245 L426 249 L411 472 Q256 488 101 472 L86 249 L68 245 Z M86 215 Q256 231 426 215 L422 232 Q256 248 90 232 Z M121 438 Q256 448 391 438 L390 455 Q256 465 122 455 Z M110 251 Q256 265 402 251 L390 421 Q256 432 122 421 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M110 331 Q247 349 400 331"/>
+    <path d="M111 210 L138 211 L140 245 L114 242 Z M373 216 L401 211 L399 243 L370 242 Z M233 251 L255 280 L259 253 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M119 111 Q148 65 210 52 L172 67 Q151 74 119 111 Z M95 267 L102 323 L94 309 Z"/>
+  </g>
+</svg>

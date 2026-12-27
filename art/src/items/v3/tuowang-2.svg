@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="tuowang" data-name="拖网" data-slots="2" data-tier="2" data-hook="256 126" data-mouth="256 135" data-open="256 455">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M46 104 C102 303.8 107 479.18 251 479.18 C408 479.18 405 284.93 466 77.36 Q242 188.36 46 104 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M46 104 C102 303.8 107 479.18 251 479.18 C408 479.18 405 284.93 466 77.36 Q242 188.36 46 104 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M46 104 C102 303.8 107 479.18 251 479.18 C408 479.18 405 284.93 466 77.36"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M26 95.12 Q242 198.35 486 67.37"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M77 230.54 Q157 306.02 248.5 378.17 M92 126.2 Q218 263.84 328.6 352.918 M196 139.52 Q307 211.67 414 292.7 M318 130.64 Q394 159.5 436 203.9 M436 203.9 Q336 283.82 248.5 378.17 M402 105.11 Q280 216.11 171.6 368.458 M318 130.64 Q187 216.11 107 321.56 M196 139.52 Q128 196.13 77 230.54 M107 321.56 Q242 448.1 414 289.37"/>
+    <circle cx="66" cy="112" r="30" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="147" cy="131" r="32" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="228" cy="137" r="31" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="335" cy="126" r="33" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="431" cy="94" r="35" fill="#748249" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M264 480.29 Q326 463.64 356 421.46 Q333 473.63 264 480.29 Z"/>
+    <path d="M50 112 Q49 94 71 95 Z"/>
+  </g>
+</svg>

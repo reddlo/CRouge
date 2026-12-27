@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pianshi" data-name="片石" data-slots="1" data-tier="0" data-hook="266 40" data-mouth="251 166" data-open="256 469">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#FFFCF3" d="M272.02 49 L318.3 87 L350.34 203 L342.33 234 L367.25 246 L408.19 384 L373.48 425 L352.12 431 L335.21 398 L307.62 446 L223.07 467 L191.92 435 L165.22 453 L110.93 414 L102.03 351 L157.21 198 L180.35 150 Z"/>
+    <path fill="#181926" d="M272.02 49 L189.25 192 L136.74 350 L176.79 401 L191.92 435 L165.22 453 L110.93 414 L102.03 351 L157.21 198 L180.35 150 Z"/>
+    <path fill="#594469" d="M301.39 124 L318.3 87 L350.34 203 L342.33 234 L367.25 246 L408.19 384 L343.22 298 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M189.25 192 L301.39 124 L343.22 298 L293.38 373 L176.79 401 L136.74 350 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M272.02 49 L318.3 87 L350.34 203 L342.33 234 L367.25 246 L408.19 384 L373.48 425 L352.12 431 L335.21 398 L307.62 446 L223.07 467 L191.92 435 L165.22 453 L110.93 414 L102.03 351 L157.21 198 L180.35 150 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M189.25 192 L301.39 124 L343.22 298 L293.38 373 L176.79 401 L136.74 350 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M272.02 49 L189.25 192 M301.39 124 L318.3 87 M343.22 298 L408.19 384 M293.38 373 L335.21 398 M176.79 401 L191.92 435"/>
+    <path d="M328.98 221 L301.39 198 L331.65 239 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M128.73 316 L155.43 235 L163.44 229 Z M129.62 416 L162.55 434 L153.65 435 Z"/>
+  </g>
+</svg>

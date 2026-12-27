@@ -116,8 +116,8 @@ func p_arch_marks() -> void:
 	var m1: Array = RunMarks.of_choice(s, sc["choices"][1]["now"], {}, sc["choices"][1]["later"])
 	ok(m0 != m1, "两个顶板选项写的不一样：%s / %s" % [m0, m1])
 	ok(str(m0[0]).contains("装水"), "站正写装水慢：%s" % str(m0))
-	ok(str(m1[0]).contains("2、3、4 倍"), "站歪写出倍数：%s" % str(m1))
-	ok(m1.size() == 2 and str(m1[1]).begins_with("（明天起"), "之后的得失也写：%s" % str(m1))
+	ok(str(m1[0]).contains("外侧的重量算 4 倍"), "站歪写出外侧倍数（盲评 12-27 只写外侧）：%s" % str(m1))
+	ok(m1.any(func(x): return str(x).begins_with("－明天起")), "之后的得失也写：%s" % str(m1))
 	var before: int = s["switches"].size()
 	RunVerbs._arch(s, "prop_lean")
 	ok(s["switches"].size() == before + 2 and s["switches"][-2]["v"] == [2, 3, 4], "顶板照同一份开关拨")
@@ -128,7 +128,7 @@ func p_quest_in_mark() -> void:
 	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
 	var q := RunQuests.by_id("changding", s)
 	var m := RunMarks.of(s, {"quest_in": {"quest": int(q["no"]), "into": "pick"}}, {})
-	ok(m.begins_with("（接下委托「%s」：" % q["name"]) and m.contains("路上先装在你的一件大物品里"), "接委托写送给谁、装在哪：%s" % m)
+	ok(m.begins_with("＋接下委托「%s」：" % q["name"]) and m.contains("路上先装在你的一件大物品里"), "接委托写送给谁、装在哪：%s" % m)
 
 
 ## 协调者 12-27：「今天多卖某类」只抽当天能出的货里至少 5 件的类；第一局第 1 天快进只剩 1 件，不许抽到。

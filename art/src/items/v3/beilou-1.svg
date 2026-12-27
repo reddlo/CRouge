@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="beilou" data-name="背篓" data-slots="1" data-tier="1" data-hook="256 62" data-mouth="256 125" data-open="256 477">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#FFFCF3" d="M87 105 H425 L357 450 Q256 479 155 450 Z"/>
+    <path fill="#594469" d="M87 105 H142 Q147 317 210 458 L155 450 Z M425 105 H370 Q365 317 302 458 L357 450 Z"/>
+    <path d="M81 61 H431 V105 H81 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M142 105 H370 Q365 317 302 458 Q256 474 210 458 Q147 317 142 105 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M87 105 H425 L357 450 Q256 479 155 450 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M142 105 Q147 317 210 458 M370 105 Q365 317 302 458"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M148.125 191.25 Q256 215.25 363.875 191.25 M199 105 Q201.5 317 233 464 M161.5 277.5 Q256 301.5 350.5 277.5 M256 105 Q256 317 256 464 M182.125 363.75 Q256 387.75 329.875 363.75 M313 105 Q310.5 317 279 464"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M81 61 H431 V105 H81 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M169 61 h94 l-56 6 Z"/>
+  </g>
+</svg>

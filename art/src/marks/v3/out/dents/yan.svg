@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="yan"><g id="base">
+  <path fill="#FFFCF3" stroke="#181926" stroke-width="8" stroke-linejoin="round" d="M50 9.5L88 28V77L50 92.5L12 77V28Z"/>
+  <rect x="45" y="18" width="10" height="10" rx="1" fill="#181926"/>
+</g><g id="part1-wall" transform="translate(50 54) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-39 -44H-3V20H44V44H-39Z"/>
+  <path fill="#FFFCF3" d="M-30 -35H-15L-30 12Z"/>
+  <path fill="#FFFCF3" d="M-44 20H2V44H-44Z"/>
+</g>
+  <path fill="#181926" d="M-39 -44H-3V20H44V44H-39Z"/>
+  <path fill="#FFFCF3" d="M-30 -35H-15L-30 12Z"/>
+  <path fill="#594469" d="M-44 20H2V44H-44Z"/>
+</g><g id="part2-ball" transform="translate(66 70) scale(0.2200) rotate(0)"><g stroke="#FFFCF3" stroke-width="31.82" stroke-linejoin="round" fill="#FFFCF3">
+  <circle r="41" fill="#FFFCF3"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g>
+  <circle r="41" fill="#181926"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g></svg>

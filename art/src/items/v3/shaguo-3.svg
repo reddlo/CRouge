@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="shaguo" data-name="砂锅" data-slots="2" data-tier="3" data-hook="256 80" data-mouth="245 131" data-open="256 430">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#594469" d="M110 142 C140 88 285 75 330 93 L349 111 L369 102 Q388 112 402 144 Q256 189 110 142 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M125 174 C126 223 68 222 88 317 Q105 404 256 404 Q407 404 424 317 C444 222 386 223 387 174 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M114 156 C13 30 2 149 115 196 M398 156 C499 30 510 149 397 196"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M125 174 C126 223 68 222 88 317 Q105 404 256 404 Q407 404 424 317 C444 222 386 223 387 174 Z"/>
+    <path fill-rule="evenodd" d="M92 142 C92 64 281 45 335 75 L348 99 L369 87 Q420 110 420 142 L413 188 Q256 222 99 188 Z M118 140 C141 91 285 81 321 99 L349 125 L369 110 Q388 121 394 140 Q256 182 118 140 Z"/>
+    <path d="M144 377 Q256 408 368 377 L365 420 Q256 444 147 420 Z"/>
+    <path d="M133 189 L164 218 L189 192 Z"/>
+    <path d="M43 167 L25 72 L102 36 L118 66 L64 92 L78 181 Z"/>
+    <path d="M80 91 Q115 33 223 46 L223 15 H289 V46 Q397 33 432 91 L439 118 Q256 154 73 118 Z"/>
+    <path d="M66 142 Q256 162 446 142 L442 179 Q256 230 70 179 Z"/>
+    <path fill="#594469" d="M77 108 Q256 141 435 108 L436 143 Q256 182 76 143 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M167 399 Q260 422 332 400 L303 415 Q220 419 167 399 Z"/>
+    <path d="M108 93 Q256 113 404 93 Q256 133 108 93 Z M92 166 Q256 202 420 166 Q294 216 114 180 Z"/>
+  </g>
+</svg>

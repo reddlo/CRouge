@@ -1,6 +1,7 @@
 class_name ItemView
 extends Control
 ## 小图用 shelf / battle，说明卡用 card。所有锚点都返回控件局部坐标。
+## fill：商店货卡、背包、图鉴里按看得见的那块撑满控件（留一成边），不按格数；左下角用小方格标占几格。
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
@@ -24,6 +25,7 @@ var _tension: float = 0.0
 var _pulse: float = 0.0
 var _inner: Texture2D
 var _box := Rect2()
+var _shown := Rect2()   # 图上看得见的那块（新图四级共用画布，四周有空）
 var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
@@ -78,7 +80,9 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("amp", 0.0)
 		_shader.set_shader_parameter("tilt", 0.0)
 		_shader.set_shader_parameter("bubble_count", 0)
-		_shader.set_shader_parameter("solid_accent", mode == "battle")
+		_shader.set_shader_parameter("solid_accent", false)
+		if mode == "battle":
+			ring_of(_art.base)   # 开打前先把橙边的轮廓取好，触发那一下不卡
 	var belly: Variant = card.get("belly")
 	_inner = null
 	if _detail and belly is Dictionary and belly.get("kind")=="套" and belly.get("id"):
@@ -113,6 +117,10 @@ func _arrange() -> void:
 	if card.has("tier") and size.x>=34 and size.y>=40:
 		_badge = Vector2(clampf(floorf(size.x*0.34),34,44),clampf(floorf(size.y*0.29),40,52))
 	_tiny = not _detail and size.y<112
+	if mode == "fill":
+		_fill_box()
+		_finish_arrange()
+		return
 	var span := size
 	var top := 0.0
 	if _detail:
@@ -136,16 +144,38 @@ func _arrange() -> void:
 		_box.size.y = minf(span.y,fitted.y*squeeze)
 		_box.position.y = (span.y-_box.size.y)*0.65
 	_box.position.y += top
+	_shown = _box
+	_finish_arrange()
+
+func _finish_arrange() -> void:
 	_face.position = _box.position
 	_face.size = _box.size
 	pivot_offset = size * 0.5
 	_emphasize()
 	_redraw()
 
+## 撑满：看得见的那块等比放进控件、四边各留一成；画布上的空白可以伸到控件外面（透明）。
+const FILL_PAD := 0.1
+func _fill_box() -> void:
+	var room := size * (1.0 - FILL_PAD * 2)
+	if _art.is_empty():
+		var blank := Vector2(room.x, minf(room.y, 150.0))
+		_box = Rect2((size - blank) * 0.5, blank)
+		_shown = _box
+		return
+	var dims: Vector2 = _art.size
+	var used := used_of(_art.base)
+	var body := used.size * dims
+	var k := minf(room.x / maxf(1.0, body.x), room.y / maxf(1.0, body.y))
+	var at := (size - body * k) * 0.5
+	_shown = Rect2(at, body * k)
+	_box = Rect2(at - used.position * dims * k, dims * k)
+
 func _emphasize() -> void:
 	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
 		return
-	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 else 0.0
+	# 战斗里改由 _draw_ring 沿外形描橙边，shader 不再垫底片
+	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 and mode != "battle" else 0.0
 	_shader.set_shader_parameter("pad", pad)
 	_shader.set_shader_parameter("pad_uv", Vector2.ONE * pad / _box.size)
 
@@ -180,6 +210,25 @@ func set_water(value: float) -> void:
 ## 画出来不到 64 像素高的只留水位和一条水线；减少动态时 sample 本身就只给水位。
 const SMALL_PX := 64.0
 static var _spans: Dictionary = {}
+static var _used: Dictionary = {}
+
+## 图上不透明像素的外框（UV）。读不到图就当整张。
+static func used_of(tex: Texture2D) -> Rect2:
+	if tex == null:
+		return Rect2(0, 0, 1, 1)
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if not _used.has(key):
+		var img := tex.get_image()
+		var whole := Rect2(0, 0, 1, 1)
+		if img != null and not img.is_empty():
+			if img.is_compressed():
+				img.decompress()
+			var r := img.get_used_rect()
+			var dims := Vector2(img.get_size())
+			if r.size.x > 0 and r.size.y > 0:
+				whole = Rect2(Vector2(r.position) / dims, Vector2(r.size) / dims)
+		_used[key] = whole
+	return _used[key]
 
 func set_motion(m: Dictionary, seed: float = 0.0) -> void:
 	water = clampf(float(m.get("level", water)), 0.0, 1.0)
@@ -275,18 +324,88 @@ func _draw() -> void:
 		return
 	if emphasis > 0.0:
 		if mode == "battle":
-			Cut.slab(self,_box.grow(3),Cut.ORANGE,1)
+			_draw_ring()
 		else:
 			if _art.is_empty():
 				Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
-			var p := _box.end
-			var dx := _box.size.x * 0.35
+			var p := _shown.end
+			var dx := _shown.size.x * 0.35
 			Cut.poly(self, [p.x-dx-13,p.y+12, p.x-dx+6,p.y+10, p.x-dx-8,p.y+37], Cut.ORANGE)
 			Cut.poly(self, [p.x-dx+12,p.y+14, p.x-dx+32,p.y+9, p.x-dx+28,p.y+28], Cut.ORANGE)
-			var a := _box.position
+			var a := _shown.position
 			Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
+
+## 战斗里触发的那一下：沿物品外形等宽往外扩一圈橙边，垫在物品后面（做法同板上块的外线）。
+## 轮廓从底图透明边取、磨顺；每个连通的实心块各一圈，里面的镂空不填。
+## 宽 9 个单位：1280×720 下 6 像素、4K 下 18 像素（4 像素满屏时不够显眼）。
+const RING := 9.0
+static var _rings: Dictionary = {}
+
+func _draw_ring() -> void:
+	var tex: Texture2D = _art.get("base")
+	if tex == null:
+		return
+	var face := Rect2(_face.position, _face.size)
+	for norm: PackedVector2Array in ring_of(tex):
+		var pts := PackedVector2Array()
+		for q: Vector2 in norm:
+			pts.append(face.position + q * face.size)
+		# 外扩一整块涂橙、垫在物品后面，物品盖住里面，露出来的就是等宽的一圈；不用粗折线（拐角会起刺）
+		for grown: PackedVector2Array in Geometry2D.offset_polygon(pts, RING, Geometry2D.JOIN_ROUND):
+			if Geometry2D.is_polygon_clockwise(grown) != Geometry2D.is_polygon_clockwise(pts):
+				continue   # 往外扩时冒出来的内洞，不画
+			if Geometry2D.triangulate_polygon(grown).is_empty():
+				continue
+			draw_colored_polygon(grown, Cut.ORANGE)
+			var loop := grown.duplicate()
+			loop.append(grown[0])
+			draw_polyline(loop, Cut.ORANGE, 1.0, true)
+
+## 底图的外形轮廓（0..1），按图缓存；一张图第一次用时取一次。
+static func ring_of(tex: Texture2D) -> Array:
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if _rings.has(key):
+		return _rings[key]
+	var out: Array = []
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		var bits := BitMap.new()
+		bits.create_from_image_alpha(img, 0.5)
+		var size := Vector2(img.get_size())
+		var polys := bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, img.get_size()), maxf(2.0, size.y / 160.0))
+		var biggest := 0.0
+		for poly: PackedVector2Array in polys:
+			biggest = maxf(biggest, absf(_poly_area(poly)))
+		for poly: PackedVector2Array in polys:
+			if absf(_poly_area(poly)) < biggest * 0.02:
+				continue   # 零星小块不描
+			var norm := _chaikin(_chaikin(poly))
+			for i: int in norm.size():
+				norm[i] = norm[i] / size
+			out.append(norm)
+	_rings[key] = out
+	return out
+
+static func _chaikin(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	return out
+
+static func _poly_area(pts: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		sum += a.x * b.y - b.x * a.y
+	return sum * 0.5
 
 func _blank() -> void:
 	var tier := clampi(int(card.get("tier", 0)), 0, 3)
@@ -334,6 +453,8 @@ func _paint_details() -> void:
 			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
 			_over.draw_texture_rect(mark,rect,false)
 	_draw_tier()
+	if mode == "fill":
+		draw_cells(_over,Rect2(Vector2.ZERO,size),int(card.get("cells",1)))
 
 func _draw_changes(u: float) -> void:
 	var patched: Dictionary = card.patched if card.get("patched") is Dictionary else {}
@@ -358,7 +479,7 @@ func flaw_rect() -> Rect2:
 	if _detail:
 		return Rect2(0,0,size.x,44)
 	var edge := 15.0 if _tiny else clampf(minf(size.x,size.y)*0.23,15,25)
-	return Rect2((_box.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
+	return Rect2((_shown.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
 
 func _mouth_rect(u: float) -> Rect2:
 	var p := anchor("mouth")
@@ -366,7 +487,7 @@ func _mouth_rect(u: float) -> Rect2:
 	var water_top := _box.position.y+float(_art.get("bounds",Vector2(0.56,1)).x)*_box.size.y
 	var bottom := minf(floorf(water_top)-2,maxf(p.y+4,top+30))
 	if not _detail:
-		bottom = minf(bottom,_box.position.y+_box.size.y*0.075)
+		bottom = minf(bottom,_shown.position.y+_shown.size.y*0.075)
 	var left := flaw_rect().end.x+2 if _has_flaw and not _detail else 0.0
 	var edge := floorf(minf(clampf(41*u,30,48),minf(bottom-top,size.x-left)))
 	edge = maxf(1,edge)
@@ -387,16 +508,16 @@ func count_rect() -> Rect2:
 		return Rect2()
 	if _tiny:
 		return Rect2(size.x-32,maxf(0,size.y-_badge.y-32),32,29)
-	var x := clampf(_box.position.x-5,0,maxf(0,tier_rect().position.x-36))
-	return Rect2(roundf(x),minf(size.y-30,_box.end.y-2),34,30)
+	var x := clampf(_shown.position.x-5,0,maxf(0,tier_rect().position.x-36))
+	return Rect2(roundf(x),minf(size.y-30,_shown.end.y-2),34,30)
 
 func tier_rect() -> Rect2:
 	if _badge.is_zero_approx():
 		return Rect2()
 	var end := size
 	if not _tiny and not _detail:
-		end.x = minf(size.x,_box.end.x+_badge.x*0.52)
-		end.y = minf(size.y,_box.end.y+_badge.y-minf(7,_box.size.y*0.06))
+		end.x = minf(size.x,_shown.end.x+_badge.x*0.52)
+		end.y = minf(size.y,_shown.end.y+_badge.y-minf(7,_shown.size.y*0.06))
 	return Rect2((end-_badge).max(Vector2.ZERO).round(),_badge)
 
 func _draw_edges() -> void:
@@ -417,13 +538,14 @@ func _draw_tier() -> void:
 	if not rect.has_area() or bool(card.get("hide_tier",false)):
 		return   # 商店的货卡下面已经写了「1 级」，图上不再挂等级牌
 	var tier := clampi(int(card.tier),0,3)
-	Cut.slab(_over,rect.grow(1),Cut.PAPER,2)
-	Cut.slab(_over,rect.grow(-1),Cut.INK,2)
+	# 等级牌：纸色细边的墨色方牌，顶上几道等宽短竖是几级，数字放大到 1280×720 下一眼读得出
+	_over.draw_rect(rect.grow(1),Cut.PAPER)
+	_over.draw_rect(rect.grow(-1),Cut.INK)
 	for i: int in tier+1:
 		var p := Vector2(rect.get_center().x+7*(i-tier*0.5),rect.position.y+1)
-		Cut.poly(_over,[p.x-2,p.y, p.x+3,p.y, p.x,p.y+10, p.x-2,p.y+9],Cut.PAPER)
-	var text := Rect2(rect.position+Vector2(0,9),rect.size-Vector2(0,13))
-	Cut.text(_over,str(tier+1),text,mini(Cut.px(26),int(text.size.y)-2),Cut.PAPER,true)   # 等级牌写数字
+		_over.draw_rect(Rect2(p.x-1.5,p.y,3,8),Cut.PAPER)
+	var text := Rect2(rect.position+Vector2(0,8),rect.size-Vector2(0,9))
+	Cut.text(_over,str(tier+1),text,mini(Cut.px(32),int(text.size.y)),Cut.PAPER,true)   # 等级牌写数字
 
 func _draw_marks() -> void:
 	if _flaw:
@@ -454,3 +576,18 @@ func _draw_contents(u: float) -> void:
 	elif belly is Dictionary and str(belly.get("kind", "空")) not in ["空", "", "空着"]:
 		Cut.slab(_over, Rect2(p - Vector2(21,14)*u, Vector2(42,28)*u), Cut.FOE)
 		Cut.cut(_over, p - Vector2(19,9)*u, p + Vector2(17,9)*u, 7 * u)
+
+## 占几格：图框左下角一到三个小方格，和架子横杆上的格子一个样式（墨色横杆、绿方块），落在留边里不压图。
+static func draw_cells(c: CanvasItem, frame: Rect2, cells: int) -> void:
+	var n := clampi(cells, 1, 3)
+	var pad := frame.size * FILL_PAD
+	var e := clampf(floorf(minf(frame.size.x, frame.size.y) * 0.09), 10.0, 18.0)
+	var gap := floorf(e * 0.35)
+	var x := frame.position.x + maxf(4.0, pad.x * 0.35)
+	var y := frame.end.y - e - maxf(2.0, (pad.y - e) * 0.5)
+	var bar := Rect2(x - 2, y + e * 0.3, n * e + (n - 1) * gap + 4, e * 0.55)
+	c.draw_rect(bar, Cut.INK)
+	for i: int in n:
+		var sq := Rect2(x + i * (e + gap), y, e, e * 0.75)
+		c.draw_rect(sq, Cut.ME)
+		c.draw_rect(sq, Cut.INK, false, 1.5)

@@ -120,6 +120,14 @@ func _tip(tip: Control, card: Dictionary, dims: Vector2, large: bool) -> void:
 	for row: Dictionary in drawn:
 		if not Rect2(Vector2.ZERO,dims).encloses(row.used.grow(-1)) or row.used.size.x > row.box.size.x+1 or row.point < 16:
 			_fail(card,"说明卡","出框或字太小 %s %s 字号 %d" % [row.text,row.used,row.point])
+	# 本事小标签另起一行：在卡里、在第一行效果上面、跟效果不压
+	tip.queue_redraw()
+	var tags: Array = tip.call("tag_boxes")
+	if tags.size() != Copy.badges(card).size():
+		_fail(card,"说明卡","本事标签画了 %d 个，应 %d 个" % [tags.size(),Copy.badges(card).size()])
+	for t: Rect2 in tags:
+		if not Rect2(Vector2.ZERO,dims).encloses(t) or (not drawn.is_empty() and t.end.y > drawn[0].used.position.y):
+			_fail(card,"说明卡","本事标签出框或压着效果 %s" % t)
 
 func _peek(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 	var before: Dictionary = card.duplicate()
@@ -141,6 +149,9 @@ func _peek(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 			await process_frame
 			pages = peek.pages
 			counts.draws += 1
+			for tag: Dictionary in peek.tag_boxes:
+				if not area.grow(2).encloses(tag.rect):
+					_fail(card,"说明栏","本事标签出框 %s %s 栏 %s" % [tag.key,tag.rect,area])
 			for entry: Dictionary in peek.audit:
 				var used: Rect2 = entry.rect
 				if not area.grow(2).encloses(used) or used.size.x > entry.box.size.x+2:

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="muhang" data-name="木夯" data-slots="2" data-tier="3" data-hook="256 66" data-mouth="256 253" data-open="256 460">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M221 102 H291 V221 H221 Z"/>
+    <path d="M87 53 H425 V102 H87 Z"/>
+    <path fill="#FFFCF3" d="M36 221 H476 V447 H36 Z"/>
+    <path fill="#594469" d="M36 383 H476 V447 H36 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M36 221 H476 V383 H36 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M221 102 H291 V221 H221 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M87 53 H425 V102 H87 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M36 221 H476 V447 H36 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M36 383 H476"/>
+    <path d="M83 221 h26 l-5 41 Z M476 349 v20 l-34 -4 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M87 42 H150 V113 H87 Z M362 42 H425 V113 H362 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M94 43 L115 113 M118 43 L139 113 M371 43 L392 113 M395 43 L416 113"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M60 446 h103 l-61 7 Z M164 53 h77 l-46 7 Z"/>
+  </g>
+</svg>

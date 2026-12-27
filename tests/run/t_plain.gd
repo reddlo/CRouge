@@ -66,7 +66,7 @@ func p_choice_marks() -> void:
 		for ch in sc.get("choices", []):
 			var ms := RunEvents.marks(s, ch, bind)
 			n += 1
-			if ms.is_empty() or ms.size() > 2:
+			if ms.is_empty() or ms.size() > 4:  # 好处至多两句，坏处照写（统筹 12-27）
 				bad.append("%s：%d 句" % [sc["id"], ms.size()])
 			for m in ms:
 				var t := str(m)
@@ -74,19 +74,19 @@ func p_choice_marks() -> void:
 					t = t.replace(str(RunData.item(str(id))["name"]), "某物")  # 物品名是物品线的，不在这里查
 				for p in RunPeople.all():
 					t = t.replace(str(p["name"]), "某位")  # 居民的名字也不查
-				if not (t.begins_with("（") and t.ends_with("）")) or t.length() <= 2 or (old.search(t) != null and t != RunMarks.STORY) or t.contains("（）"):
+				if t.begins_with("（") or t.length() <= 2 or (old.search(t) != null and t != RunMarks.STORY) or t.contains("（）"):
 					bad.append("%s：%s" % [sc["id"], t])
 	ok(n > 300 and bad.is_empty(), "选项后面那句（%d 个选项）：%s" % [n, "；".join(bad.slice(0, 6))])
 	var s2 := RunFlow.new_run(8, "plain", 0, {})
-	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["（得 2 金币）"], "得钱写（得 2 金币）")
-	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["（只借今晚，明早归还）"], "借来的写只借今晚")
-	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8 金币）"], "借钱")
-	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
-	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")
-	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（%s明天不开门）" % RunWords.who_show("浅浅")], "先得失后影响，至多两句")
-	ok(RunEvents.marks(s2, {"now": [{"step": true}]}, {}) == ["（这一步就用完了，今天少逛一处）"], "step 写这一步就用完了")
-	ok(RunEvents.marks(s2, {"now": [{"stall": {"who": "沾光", "mod": "first_off", "v": 1, "days": 0}}]}, {}) == ["（%s的店这一局下一件便宜 1 金币）" % RunWords.who_show("沾光")], "stall 写实")
-	ok(RunEvents.marks(s2, {"now": [{"switch": {"who": "foe", "key": "call_ticks", "v": 9, "span": "run"}}]}, {}) == ["（这一局对方装水都快一点）"], "switch 写真效果")
+	ok(RunEvents.marks(s2, {"now": [{"money": 2}]}, {}) == ["＋得 2 金币"], "得钱写＋得 2 金币（好处标＋，统筹 12-27）")
+	ok(RunEvents.marks(s2, {"now": [{"gain_item": {"tonight_only": true}}]}, {}) == ["＋借到一件物品，只借今晚，明早归还"], "借来的写借到什么、只借今晚")
+	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["＋借 6 金币，3 天后还 8 金币"], "借钱")
+	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == [RunMarks.STORY], "只改剧情的写会影响之后的剧情")
+	ok(RunEvents.marks(s2, {"now": []}, {}) == [RunMarks.NONE], "什么都不动写没有奖励")
+	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["＋%s的店接下来 2 天每件便宜 1 金币" % RunWords.who_show("倒倒"), "－%s明天不开门" % RunWords.who_show("浅浅"), "－花 3 金币"], "好的在前，坏的在后（统筹 12-27）")
+	ok(RunEvents.marks(s2, {"now": [{"step": true}]}, {}) == ["－今天少逛一处"], "step 写今天少逛一处")
+	ok(RunEvents.marks(s2, {"now": [{"stall": {"who": "沾光", "mod": "first_off", "v": 1, "days": 0}}]}, {}) == ["＋%s的店这一局下一件便宜 1 金币" % RunWords.who_show("沾光")], "stall 写实")
+	ok(RunEvents.marks(s2, {"now": [{"switch": {"who": "foe", "key": "call_ticks", "v": 9, "span": "run"}}]}, {}) == ["－这一局对方装水都快一点"], "switch 写真效果")
 
 
 ## 卡片带上引擎给的整句说明 says：架上的用实算那一份，背包、商店的用单独摆一格的。

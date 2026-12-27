@@ -11,6 +11,7 @@
     "boost_next": 150, "boost_all": 300, "arm_up": 18, "arm_down": 18
   },
   "grow_tier": [100, 115, 130, 150],
+  "grow_tier_small": [100, 125, 155, 195],
   "neutral": {
     "pour": 400, "drain": 500, "goo": 300, "lid": 700, "open": 400
   }

@@ -339,6 +339,8 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 		if live.has("says"):
 			card["says"] = live.says   # 卡面先读 says：不换的话战斗里写的是静态数，不是实算的
 		card["terms"] = live.get("terms",card.get("terms",[]))
+		if live.has("badges"):
+			card["badges"] = live.badges   # 卡头小标签跟实算卡走（防减速可能是配件给的）
 		card["n"] = int(live.n)
 	if int(actor.side) == 1:
 		# 试玩五（乙）：对方架子画成镜像，卡上的左右按玩家看到的写。实算的 says 已在 _mirrored 对调过，

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="huichaoban"><g id="base">
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-ball" transform="translate(26 56) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3">
+  <circle r="41" fill="#FFFCF3"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g>
+  <circle r="41" fill="#181926"/>
+  <path fill="#FFFCF3" d="M-29.1 -1.3 C-21 -26.2 14.3 -33.5 26.5 -11.9 C36.4 5.9 18.8 24.5 -4.2 25.6 C13.9 16.3 20.1 0.9 11.5 -7.9 C1.6 -17.9 -15.2 -13.2 -29.1 -1.3 Z"/>
+</g><g id="part2-goo" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 16.96 C-44 9.53 -37.13 13.47 -34.1 -1.01 C-31.99 -11.09 -24.93 -14.48 -17.32 -13.75 C-10.18 -13.02 -9.63 -20.53 5.13 -20.53 C22.46 -20.53 26.86 -12.1 29.79 1.01 C31.9 10.45 44 8.34 44 17.14 Q44 20.53 40.06 20.53 H-39.97 Q-44 20.53 -44 16.96 Z"/>
+  <path fill="#FFFCF3" d="M-28.69 1.65 C-26.22 -6.05 -22.64 -9.9 -13.38 -8.89 Q-19.62 -7.52 -23.93 4.13 Z"/>
+</g>
+  <path fill="#594469" d="M-44 16.96 C-44 9.53 -37.13 13.47 -34.1 -1.01 C-31.99 -11.09 -24.93 -14.48 -17.32 -13.75 C-10.18 -13.02 -9.63 -20.53 5.13 -20.53 C22.46 -20.53 26.86 -12.1 29.79 1.01 C31.9 10.45 44 8.34 44 17.14 Q44 20.53 40.06 20.53 H-39.97 Q-44 20.53 -44 16.96 Z"/>
+  <path fill="#FFFCF3" d="M-28.69 1.65 C-26.22 -6.05 -22.64 -9.9 -13.38 -8.89 Q-19.62 -7.52 -23.93 4.13 Z"/>
+</g><g id="part3-tide" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -9L-17 -44L10 -9H-5V42H-30V-9Z"/>
+  <path fill="#FFFCF3" d="M6 6C22 -7 28 19 44 5V42H6Z"/>
+</g>
+  <path fill="#181926" d="M-44 -9L-17 -44L10 -9H-5V42H-30V-9Z"/>
+  <path fill="#60D6E6" d="M6 6C22 -7 28 19 44 5V42H6Z"/>
+</g></svg>

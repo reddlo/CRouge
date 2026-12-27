@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="c02"><g id="base">
+  <path fill="#181926" d="M14 70H86Q90 70 90 74V82Q90 86 86 86H14L24 81L15 78L24 75Z"/>
+  <path fill="#FFFCF3" d="M86 75V81H79L61 77Z"/>
+</g><g id="part1-dots3" transform="translate(50 40) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-14 -44H14V-21H-14Z M-14 -11.5H14V11.5H-14Z M-14 21H14V44H-14Z"/>
+</g>
+  <path fill="#181926" d="M-14 -44H14V-21H-14Z M-14 -11.5H14V11.5H-14Z M-14 21H14V44H-14Z"/>
+</g></svg>

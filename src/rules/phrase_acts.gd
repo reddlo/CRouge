@@ -290,10 +290,16 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("的物品的", "物品的")
 	if per_pre != "":
 		text = per_pre + "，" + text
-	if kind == "goo" and (not has_per or act.has("k10")):
+	if kind == "goo" and has_per and n >= rule("goo_cap") and text.contains(n_text + " 秒"):
+		# 底数已经到顶：再按攒的、按金币加也不会更久，写封顶后的真数（第五轮试玩：卡上不许有假数）
+		text = text.replace(n_text + " 秒", unit(rule("goo_cap"), "sec") + " 秒")
+		limits.clear()
+		limits.append("已到上限")
+		tail = ""
+	elif kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
-			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
+			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒（已到上限）")   # 一次减速最多 5 秒（第五轮试玩：写封顶后的真数）
 			var tps: Array = CatalogT.default_catalog().prices.get("tier", [100, 100, 100, 100])
 			var spill := T.fdiv(rule("goo_spill") * (n - cap) * int(tps[clampi(int(cx.get("tier", 0)), 0, tps.size() - 1)]), 100 * rule("ticks_per_sec"))
 			if spill > 0:                                 # 多出的秒数当场变成泥巴放下：直接写放多重的一团（第五轮试玩：括号里的秒数像公式）
@@ -339,6 +345,8 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 	if kind == "drain" and not (who_text.begins_with("我方") or who_text.begins_with("自己") or who_text.begins_with("对方")):
 		who_text = "我方" + who_text                  # 倒退的是对方的，快进的是我方的，写明
 	text = text.replace("{obj}", target(act)).replace("{who}", who_text)
+	if kind == "pour" and int(cx.get("cap", 0)) > 0 and int(act.get("n", 0)) >= int(cx["cap"]) * CatalogT.POUR_MAX_PCT / 100:
+		limits.append("已到上限")                       # 一次快进不超过自己容量的九成：再升级、装配件也不会多（第五轮试玩）
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	return {"text": text, "limit": "，".join(limits)}
@@ -447,7 +455,7 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 			out["inline"] = true
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
-		out["limits"].append("加成不超过 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])
+		out["limits"].append("这样最多多加 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])   # 第五轮盲读：「加成最高」读成总数
 	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把攒的变成气泡，最高 33 重」（攒的不用掉，第三轮审查 3）
 		out["n_text"] = "攒的"
 		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])

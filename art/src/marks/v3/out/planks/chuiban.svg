@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="chuiban"><g id="base"><rect x="10" y="80" width="26" height="12" fill="#748249"/><rect x="64" y="80" width="26" height="12" fill="#748249"/>
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-split" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -37Q-44 -41 -40 -41H-3L-15 -9L-2 3L-21 41H-40Q-44 41 -44 37Z M13 -41H40Q44 -41 44 -37V37Q44 41 40 41H-3L16 0L3 -13Z"/>
+</g>
+  <path fill="#181926" d="M-44 -37Q-44 -41 -40 -41H-3L-15 -9L-2 3L-21 41H-40Q-44 41 -44 37Z M13 -41H40Q44 -41 44 -37V37Q44 41 40 41H-3L16 0L3 -13Z"/>
+</g><g id="part2-bucket" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-39 -6V-13C-39 -55 39 -55 39 -13V-6H44L33 39Q32 44 27 44H-27Q-32 44 -33 39L-44 -6Z"/>
+  <path fill="#FFFCF3" d="M-23 -6V-13C-23 -33 23 -33 23 -13V-6Z"/>
+  <path fill="#FFFCF3" d="M-25 6H25L19 30H-19Z"/>
+</g>
+  <path fill="#181926" d="M-39 -6V-13C-39 -55 39 -55 39 -13V-6H44L33 39Q32 44 27 44H-27Q-32 44 -33 39L-44 -6Z"/>
+  <path fill="#FFFCF3" d="M-23 -6V-13C-23 -33 23 -33 23 -13V-6Z"/>
+  <path fill="#60D6E6" d="M-25 6H25L19 30H-19Z"/>
+</g></svg>

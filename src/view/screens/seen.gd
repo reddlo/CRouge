@@ -155,8 +155,14 @@ func catalog() -> void:
 		var r := Rect2(30+(i%5)*246,280+floori(i/5.0)*262,230,248)
 		if seen and str(picked.get("id","")) == str(c.id):
 			draw_rect(r,GREEN,false,6)
-		item(c,Rect2(r.position.x+8,r.position.y+10,r.size.x-16,170),not seen)
-		words(Rect2(r.position.x,r.position.y+186,r.size.x,56),c.name if seen else "？",27,INK,true,1,2)
+		# 图撑满图框（留一成边），左下角小方格标占几格；下面名字，再下面「滚球 · 1 格 · 1 级」，和货卡一句
+		var shown: Dictionary = c.duplicate()
+		shown["hide_tier"] = true
+		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,150),not seen,-1,true)
+		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "？",27,INK,true,1)
+		if seen:
+			var kind := Rect2(r.position.x+4,r.position.y+204,r.size.x-8,38)
+			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
 

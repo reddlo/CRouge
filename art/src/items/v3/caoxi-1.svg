@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="caoxi" data-name="草席" data-slots="2" data-tier="1" data-hook="226 81" data-mouth="210 98" data-open="256 425">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M77 255 L106 213 L427 255 L218 404 L30 386 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M68 210 Q55 79 128 77 L372 55 C478 48 492 256 403 256 L110 269 Q80 255 68 210 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M71 256 C27 203 43 69 125 64 L380 42 C489 32 530 244 435 269 L226 413 L13 395 Z M79 204 Q66 94 128 91 L325 73 Q273 144 326 247 L116 255 Q86 252 79 204 Z M337 110 C369 20 486 80 454 206 C428 302 300 232 337 110 Z M93 274 L117 281 L401 273 L207 398 L47 380 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M322 157 C346 50 469 100 430 192 C404 240 346 177 380 148 Q403 127 408 169"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M76 294 L152 295 M164 295 L380 300 M62 327 L235 339 M247 340 L315 346 M48 349 L132 359 M144 361 L262 382"/>
+    <path fill="#748249" d="M127 59 L151 56 Q98 145 150 278 L126 274 Q78 162 127 59 Z"/>
+    <path d="M14 364 L247 395 L238 446 L10 414 Z"/>
+    <path fill="#594469" d="M35 384 L223 411 L220 424 L32 398 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M42 375 L139 390 L74 386 Z"/>
+  </g>
+</svg>

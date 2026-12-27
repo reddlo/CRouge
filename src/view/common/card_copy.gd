@@ -9,6 +9,10 @@ const FAMILY_NAMES := {"滚":"滚球","摞":"堆叠","粘":"泥巴","顶":"气�
 static func family_name(fam: String) -> String:
 	return str(FAMILY_NAMES.get(fam,fam))
 
+## 货卡、图鉴第二行：「滚球 · 1 格 · 1 级」。图都撑满图框，占几格靠这句和左下的小方格说。
+static func kind_text(card: Dictionary) -> String:
+	return "%s · %d 格 · %s" % [family_name(str(card.get("fam",""))),int(card.get("cells",1)),level_name(int(card.get("tier",0)))]
+
 static func level_name(tier: int) -> String:
 	return "%d 级" % (clampi(tier,0,3)+1)
 
@@ -121,6 +125,21 @@ static func _rows(data: Dictionary) -> Array[String]:
 	if out.is_empty() and data.get("text"):
 		for sentence: String in str(data.text).split("。",false,2):
 			out.append(clean(sentence))
+	return out
+
+## 卡头小标签：一直有的本事（不会被减速、有挡板……），引擎给 badges [{text,key}]；老卡没这个字段时按单字标签补。
+const BADGE_OF_TAG := {"沿": ["有挡板","挡板"], "尖": ["先戳破气泡","尖刺"], "招": ["对方先选它","嘲讽"], "容": ["大容量","大容量"], "滑": ["不会被减速","防减速"]}
+
+static func badges(card: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if card.get("badges") is Array:
+		for b: Variant in card.badges:
+			if b is Dictionary:
+				out.append({"text":str(b.get("text","")),"key":str(b.get("key",""))})
+		return out
+	for ch: Variant in card.get("tags",[]):
+		if BADGE_OF_TAG.has(str(ch)):
+			out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
 	return out
 
 static func describe(value: Variant) -> String:

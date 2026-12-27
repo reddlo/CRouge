@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yuandiguo" data-name="圆底锅" data-slots="2" data-tier="2" data-hook="232 179" data-mouth="207 247" data-open="256 438">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M39 192 H334 V238 H39 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M39 232 C47 366 114 439 186 439 C259 439 326 366 334 232 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M300 213 L431 68 A30 30 0 0 1 477 108 L327 246 Z M442 89 a12 12 0 1 1 24 0 a12 12 0 1 1 -24 0 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M39 232 C47 366 114 439 186 439 C259 439 326 366 334 232 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M39 192 H334 V238 H39 Z"/>
+    <path d="M103 239 L131 239 L120 273 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M75 371 Q186 421 297 371 L297 454 Q186 477 75 454 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M356 179 L427 100 L413 126 Z"/>
+  </g>
+</svg>
