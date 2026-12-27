@@ -161,7 +161,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				"百分比":
 					return "" if n >= 0 else "%s：%s这场放的块轻 %d%%" % [actor, _who(o, who), -n]
 		"潮":
-			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "早" if n > 0 else "晚", _secs(absi(n))]
+			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "提前" if n > 0 else "推迟", _secs(absi(n))]
 		"断":
 			return "%s：让%s %s 秒装不进水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"抢":

@@ -36,7 +36,20 @@ static func plank_text(id: String, day: int, data: Dictionary = {}) -> String:
 	var laid := PL.lay([{"id": id, "seg": 2}], day, db)
 	if laid.is_empty():
 		return text
-	return text.replace("{n}", _first_n(laid[0]["def"], int(laid[0]["tier"])))
+	text = text.replace("{n}", _first_n(laid[0]["def"], int(laid[0]["tier"])))
+	if text.contains("{m}"):                         # 倒退之后我方快进几秒：抽来的灌过去隔一格漏两成（统筹 12-27：两件事、两个真数）
+		text = text.replace("{m}", _drain_to(laid[0]["def"], int(laid[0]["tier"])))
+	return text
+
+
+static func _drain_to(def: Dictionary, tier: int) -> String:
+	var c: Variant = preload("res://src/rules/catalog.gd").default_catalog().call("get_def", def, tier)
+	if c != null:
+		for ab in c.abils:
+			for a in ab.acts:
+				if str(a.get("a", "")) == "drain":
+					return "%.1f 秒" % (float(preload("res://src/rules/phrase_acts.gd").arrive(int(a["n"]), 1)) / 1000.0)
+	return "一些"
 
 
 static func _first_n(def: Dictionary, tier: int) -> String:
@@ -70,7 +83,7 @@ static func _goo_text(n: int, tier: int, rules: Dictionary) -> String:
 
 static func _unit(kind: String, n: int) -> String:
 	if CUP_ACTS.has(kind):
-		return "约 %.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）；选木板那页按 1 格估，写「约」
+		return "%.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）；按 1 格算，不写「约」（统筹 12-27）
 	if SECS_ACTS.has(kind):
 		return "约 %.1f 秒" % (float(n) / 10.0)
 	return str(n)

@@ -8,6 +8,7 @@ const IO := preload("res://src/rules/data_io.gd")
 const CatalogT := preload("res://src/rules/catalog.gd")
 
 const SHAPE_NAME := ["方块", "圆球", "泥巴", "气泡"]
+const SHAPE_Q := ["一个方块", "一个圆球", "一团泥巴", "一个气泡"]   # 带量词：泥巴论「团」
 const SHAPE_ONE := ["一个 %s 重的方块", "一个 %s 重的圆球", "一团 %s 重的泥巴", "一个减 %s 重的气泡"]
 ## 对象随场上变的物品目标：照做这类不写折好的力道（审查二 卡面 11）
 const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
@@ -95,7 +96,7 @@ static func pile_text(spec: Variant, default_side: String) -> String:
 	var where := _pile_where(spec, default_side)
 	var shape: String = spec.get("shape", "any")
 	var what: String = "" if shape == "any" else SHAPE_NAME[T.SHAPE_NAMES.find(shape)]
-	return "%s最%s一堆%s" % [where, "轻" if spec.get("pick", "") == "light" else "重", what]
+	return "%s最%s的一堆%s" % [where, "轻" if spec.get("pick", "") == "light" else "重", what]
 
 
 ## 在哪：对方加「对方」，我方不写；下方、对方正对着的那一段、内侧、中间、外侧。
@@ -137,8 +138,8 @@ static func target(act: Dictionary) -> String:
 			var own: bool = act.get("side", "opp" if kind == "gas" else "opp") == "own"
 			var seg: String = act.get("seg", "heavy")
 			var who := "我方" if own else "对方"
-			if seg == "heavy":                         # 气泡照写「最重一堆」：念读里「给对方贴」被读成贴在正对的那段
-				return who + "最重一堆"
+			if seg == "heavy":                         # 气泡照写「最重的一堆」：念读里「给对方贴」被读成贴在正对的那段
+				return who + "最重的一堆"
 			if seg == "here":
 				return "下方" if own else "对方正对着的那一段"
 			if seg == "spread":
@@ -257,7 +258,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		text = text.replace("{pn}", pile_np(act.get("pile", {}), "own" if kind in ["gather", "carry"] else "opp", n_text, kind))
 	text = text.replace("{obj}", target(act)).replace("{land}", land(act))
 	text = text.replace("{ticks}", unit(int(act.get("ticks", 0)), "sec"))
-	text = text.replace("{shape}", SHAPE_NAME[shape])
+	text = text.replace("{qshape}", SHAPE_Q[shape]).replace("{shape}", SHAPE_NAME[shape])
 	text = text.replace("{to}", SHAPE_NAME[act["to"]] if act.get("to", null) is int else "")
 	text = text.replace("{dir}", "内" if act.get("dir", "in") == "in" else "外")
 	text = text.replace("{tag}", tag_name(str(act.get("tag", ""))))
@@ -268,7 +269,7 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("{give}", str(T.fdiv(n * int(act.get("give", 50)), 100)))
 	if act.get("seg", "") in ["spread", "ends"] and kind in ["fall", "glue_fall", "fall_as"]:
 		var segs := "内侧、中间、外侧" if act["seg"] == "spread" else "内侧、外侧"
-		text = "%s各放一个%s，共 %s 重" % [segs, SHAPE_NAME[shape], n_text]
+		text = "%s各放%s，共 %s 重" % [segs, SHAPE_Q[shape], n_text]
 	elif act.get("seg", "") == "spread" and kind == "gas":
 		if n_text.trim_suffix("%").is_valid_float():
 			text = "给%s各贴一个气泡，共减 %s 重" % [target(act), n_text]
@@ -332,7 +333,7 @@ static func _water(act: Dictionary, live: Dictionary, tpl: String, n: int, limit
 		text = text.replace("{n}", water_secs(n, from_cells))
 		text = text.replace("{m}", _arrive_text(n, who_key, live))
 		var from_key: String = act.get("from", "front")
-		text = text.replace("{from}", "正对面" if from_key == "front" else item_name(from_key))   # 「正对面倒退约 1.9 秒」，跟「正对面放块时」一个说法
+		text = text.replace("{from}", item_name(from_key))   # 「正对面的物品倒退 1.9 秒」   # 「正对面倒退约 1.9 秒」，跟「正对面放块时」一个说法
 	var who_text := item_name(who_key)
 	if kind == "drain" and not (who_text.begins_with("我方") or who_text.begins_with("自己") or who_text.begins_with("对方")):
 		who_text = "我方" + who_text                  # 倒退的是对方的，快进的是我方的，写明
@@ -385,12 +386,12 @@ const MONEY_PER := {"money": "每有 1 金币", "spent": "当天每花掉 1 金�
 static func _more(act: Dictionary, live: Dictionary, k_text: String) -> String:
 	var kind: String = act["a"]
 	var num := k_text.trim_suffix(" 重量")
-	if kind in ["fall", "glue_fall", "fall_as"]:
-		return "%s再重 %s" % [SHAPE_NAME[int(live.get("shape", act.get("shape", 0)))], num]
+	if kind in ["fall", "glue_fall", "fall_as"]:      # 括号里「每有 1 金币，重量 +0.7」（Gemini 小样，统筹 12-27）
+		return "重量 +%s" % num
 	if kind == "gas":
-		return "气泡再减 %s 重" % num
+		return "减重 +%s" % num
 	if kind == "pour":
-		return "再多快进 " + k_text
+		return "快进 +" + k_text
 	var verb: String = {"grow": "那一堆再重 %s", "nail": "多固定 %s 重量", "stash": "多存 %s 重量", "knock": "多削掉 %s 重量",
 		"swallow": "多吃掉 %s 重量", "push": "多推 %s 重量", "carry": "多搬 %s 重量", "turn": "多变 %s 重量",
 		"boost_next": "下一个块再重 %s", "boost_all": "以后的块再重 %s"}.get(kind, "")
