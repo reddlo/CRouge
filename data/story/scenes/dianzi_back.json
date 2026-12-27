@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 10,
-  "stage": "垫子今天趴着，背朝着你。它自己看不见自己的背。",
+  "stage": "垫子趴着，背朝着你。它看不见自己的背，想托你送样东西给大夫。",
   "bind": {
     "small": {
       "pick": "choose",
