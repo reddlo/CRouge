@@ -45,6 +45,10 @@
 - batch-fix-h、h2（72fa2607 十九件，统一线宽）：check 通过，Godot 验证 228 张；大南瓜对冰屋、火柴对泥桶/啤酒杯/顶针按颜色放行（blind/fixh-check/）。商店、战斗打开看过，盛水正常。头三天 112 件从这一趟起全是新图。
 - batch-fix-i、i2（970c0743 十四件，统一线宽）：check 通过，Godot 验证 264 张；垃圾桶对泥桶按颜色放行（blind/fixi-check/）。同一趟把外沿用结构线画的七件（惊喜盒、鱼竿、小帆船、秤盘、梯子、船舵、铁公鸡）外沿改成 26（tools/art/outer_fix.py 和手挑，改前改后 lines/outer-fix.png；砖头外沿本来就是 26，没改），球兜口沿的填色块改成描边（lines/qiudou-fix.png），一起重打。商店、战斗打开看过，盛水正常。
 
+- batch-fix-j、j2、j3（33e76e93 二十四件，统一线宽）：check 通过，Godot 验证 288 张；商店、战斗打开看过，盛水正常。同一封信里 v2-itemart 的二十三件（c5e42d69 之后）源稿根节点没写 data-hook、data-mouth、data-open，四级推算出来的吊点也对不上，这次没打包，退回画图线补。
+- batch-fix-k、k2、k3（v2-itemart b775a1bd 补好吊点的二十三件，统一线宽）：check 通过，Godot 验证 276 张；七对剪影撞（牛奶罐对泥桶，面粉袋对锁柜和潜水头盔，潜水头盔对大门和包袱，奶油派对洋葱，刨丝器对顶针）按颜色放行（blind/fixk-check/）。商店、战斗打开看过，盛水正常。
+
+- batch-fix-l～l4（09c6aa3a 八件、710c62c4 二十四件，统一线宽）：check 通过，Godot 验证 384 张；雪景球对面粉袋按颜色放行（blind/fixl-check/）。大木槌槌头那滩紫色（像血）按统筹定从源稿里去掉：紫色块改成纸色，它自己那圈细边删掉。商店、战斗打开看过，盛水正常。
 ## 盲认拼图
 
 `py -3 -B art/src/items/v3/blind.py <批名> <编号…> [--tier N] [--black]`：打乱顺序、只标数字，大图加 64 像素小图；SVG 草稿（art/src/items/v3/<编号>-<N>.svg）直接能拼，没有 SVG 才用打包好的 png。图在 `blind/<批名>/`，答案在 `blind-answers/<批名>.json`，只发图。
