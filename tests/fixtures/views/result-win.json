@@ -525,7 +525,7 @@
     {
      "uid": 0.0,
      "id": "niwanzi",
-     "name": "泥丸子",
+     "name": "西瓜",
      "cells": 2,
      "cell": 0.0,
      "tier": 0,
@@ -554,7 +554,7 @@
       "text": "还会：固定滚动那一堆的 143 重量",
       "on": false
      },
-     "flavor": "越滚越觉得自己有道理。",
+     "flavor": "熟透了，别拍。",
      "belly": {
       "kind": "空",
       "name": ""
