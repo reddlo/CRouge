@@ -159,6 +159,9 @@ static func headline(f: Frame) -> String:
 	if f.state.wet >= 0:
 		var side := int(f.state.wet)
 		if f.tick <= f.game.count_from:
+			# 每桶最短时间（模拟台 00d5e6b2）：头一晚顺带说一句一桶最快几秒
+			if f.game.day <= 1 and f.game.first_bucket_secs() > 0:
+				return "水还浅，第 6 秒起才能装水，一桶水最快也要 %d 秒" % f.game.first_bucket_secs()
 			return "水还浅，第 6 秒起才能装水"
 		return "%s在装水，还差 %d 桶" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
 	if int(f.state.nails):

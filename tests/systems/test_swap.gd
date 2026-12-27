@@ -33,7 +33,7 @@ func test_swap_mouth_clamped(t) -> void:
 
 func test_swap_bottom_normalized(t) -> void:
 	var r := S.swap_part(H.hand(1, "niwanzi"), "bottom", {"part": "d10"})
-	t.passed(r, "泥丸子换钉底")
+	t.passed(r, "西瓜换钉底")
 	var acts: Array = A.item(r["item"])["def"]["abil"][0]["do"]
 	t.eq(acts[0]["a"], "nail", "动作换了")
 	t.eq(B.share_sum(acts), 81, "新底的总额：旧底 72 × 动块类 115%")

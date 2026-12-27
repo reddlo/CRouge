@@ -1,4 +1,4 @@
-## 03 第 10 节那个例子，一步一步照真规则走一遍：一件薄泥丸子到第七天的沉档核心。
+## 03 第 10 节那个例子，一步一步照真规则走一遍：一件薄西瓜到第七天的沉档核心。
 extends RefCounted
 
 const H := preload("res://tests/systems/h.gd")
@@ -14,7 +14,7 @@ func test_niwanzi_to_core(t) -> void:
 	a = S.accept_quest(a, "menkan", 3)["item"]
 	var quests := [{"id": "menkan", "uid": 1, "since": 3, "due": 7}]
 	a = S.after_night([a])["shelf"][0]          # 第 3 晚上架压过一晚
-	# 第 4 天：倒倒摊上买歪嘴。泥丸子带着毛病（口上那条），没卸之前口拆不下，先找倒倒卸给一个人
+	# 第 4 天：倒倒摊上买歪嘴。西瓜带着毛病（口上那条），没卸之前口拆不下，先找倒倒卸给一个人
 	var flaw := str(H.db()["items"]["niwanzi"].get("flaw", ""))
 	var share0 := H.main_share("niwanzi")
 	if flaw not in ["", "0"]:

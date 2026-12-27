@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 343045423,
+ "answers": {
+  "1": {
+   "id": "menkan",
+   "name": "门槛",
+   "cells": 1
+  },
+  "2": {
+   "id": "fengtiao",
+   "name": "封条",
+   "cells": 1
+  }
+ }
+}

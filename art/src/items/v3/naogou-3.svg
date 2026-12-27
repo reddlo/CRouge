@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="175 33" data-mouth="175 87" data-open="256 466">
+  <g id="pad">
+
+  </g>
+  <g id="belly">
+    <path d="M109 33 H241 V344 H109Z" fill="#FFFCF3"/>
+    <path d="M141 339 H207 C209 424 279 466 339 438 C249 500 145 448 141 339Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M123 324 H227 C212 475 383 479 386 326 L327 344 L421 198 C509 555 112 564 123 324Z M141 339 H207 C209 424 279 466 339 438 C249 500 145 448 141 339Z" fill="#181926" fill-rule="evenodd"/>
+    <path d="M109 33 H241 V344 H109Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M102 114 q73 6 146 0 v20 q-73 6 -146 0Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+    <path d="M102 223 q73 6 146 0 v20 q-73 6 -146 0Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+    <path d="M100 310 H250 V342 H100Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts">
+    <path d="M118 29 h63 l-39 8Z M396 293 L418 236 L409 274Z" fill="#FFFCF3"/>
+  </g>
+</svg>

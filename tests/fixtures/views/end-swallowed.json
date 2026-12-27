@@ -327,7 +327,7 @@
     {
      "uid": 0,
      "id": "zaojiao",
-     "name": "皂角",
+     "name": "肥皂",
      "cells": 1,
      "cell": 7,
      "tier": 2,
@@ -360,7 +360,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "一搓，就冒。",
+     "flavor": "滑溜溜的，抓不住。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -429,7 +429,7 @@
     {
      "uid": 0,
      "id": "jiedou",
-     "name": "米斗",
+     "name": "水龙头",
      "cells": 1,
      "cell": 8,
      "tier": 2,
@@ -466,7 +466,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "借你的，迟早要还。",
+     "flavor": "关上了，一滴不给。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -959,7 +959,7 @@
      "every": "每 6 秒",
      "cell": 7,
      "id": "zaojiao",
-     "name": "皂角",
+     "name": "肥皂",
      "plank": false
     },
     {
@@ -1070,7 +1070,7 @@
      "every": "每 6 秒",
      "cell": 8,
      "id": "jiedou",
-     "name": "米斗",
+     "name": "水龙头",
      "plank": false
     },
     {
@@ -1181,7 +1181,7 @@
    {
     "uid": 28,
     "id": "sifangqian",
-    "name": "砖缝罐",
+    "name": "饼干桶",
     "cells": 1,
     "cell": 1,
     "tier": 2,
@@ -1223,7 +1223,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "藏得好，谁都不知道。",
+    "flavor": "存着，留着过年。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1382,7 +1382,7 @@
    {
     "uid": 23,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "cells": 1,
     "cell": 2,
     "tier": 2,
@@ -1415,7 +1415,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "绕着绕着就大了。",
+    "flavor": "转一圈，粗一圈。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -2766,7 +2766,7 @@
     "every": "每 6 秒",
     "cell": 1,
     "id": "sifangqian",
-    "name": "砖缝罐",
+    "name": "饼干桶",
     "plank": false
    },
    {
@@ -2869,7 +2869,7 @@
     "every": "每 5 秒",
     "cell": 2,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "plank": false
    },
    {
@@ -4078,7 +4078,7 @@
    {
     "uid": 29,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "cells": 1,
     "cell": 0,
     "tier": 1,
@@ -4115,7 +4115,7 @@
      "text": "多一条：每 5 秒，放一个重 50 的圆球",
      "on": false
     },
-    "flavor": "绕着绕着就大了。",
+    "flavor": "转一圈，粗一圈。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -4195,7 +4195,7 @@
    {
     "uid": 30,
     "id": "chuancaikou",
-    "name": "传菜盘",
+    "name": "邮筒",
     "cells": 1,
     "cell": 0,
     "tier": 2,
@@ -4228,7 +4228,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "里头好了，外头接。",
+    "flavor": "信到了，快拆。",
     "belly": null,
     "dents": [],
     "patched": {

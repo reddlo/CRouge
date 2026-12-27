@@ -87,22 +87,23 @@ static func poly(c: CanvasItem, coords: Array, color: Color = INK) -> void:
 		pts[i] = Vector2(coords[2 * i], coords[2 * i + 1])
 	c.draw_colored_polygon(pts, color)
 
-static func slab(c: CanvasItem, r: Rect2, color: Color, variant: int = 0) -> void:
-	var x := r.position.x
-	var y := r.position.y
-	var w := r.size.x
-	var h := r.size.y
-	var k := minf(15.0, minf(w, h) * 0.12)
-	match posmod(variant, 3):
-		0:
-			poly(c, [x,y+k, x+k*2,y, x+w,y+k*0.35, x+w-k*0.4,y+h*0.46, x+w,y+h*0.58,
-				x+w-k*0.3,y+h, x+w*0.21,y+h-k*0.25, x,y+h], color)
-		1:
-			poly(c, [x+k,y+k*0.42, x+w-k,y, x+w,y+h*0.65, x+w-k,y+h-k*0.35,
-				x+w*0.6,y+h, x,y+h-k*0.4, x+k*0.4,y+h*0.32], color)
-		_:
-			poly(c, [x,y, x+w*0.63,y+k*0.4, x+w-k,y, x+w,y+k*1.7, x+w-k*0.4,y+h,
-				x+w*0.38,y+h-k*0.25, x+k,y+h, x,y+h-k], color)
+## 块面：直边、四角方正，只在右下角一道规整的斜切（跟战斗画面收干净以后的名牌同一个样子）。
+## variant 留着给老调用，不再变形状；整套界面边线都从这里出，改样子只改这一处。
+static func chamfer(r: Rect2) -> PackedVector2Array:
+	var k := floorf(minf(14.0, minf(r.size.x, r.size.y) * 0.2))
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - k),
+		Vector2(r.end.x - k, r.end.y), Vector2(r.position.x, r.end.y)])
+
+static func slab(c: CanvasItem, r: Rect2, color: Color, _variant: int = 0) -> void:
+	if r.size.x < 1.0 or r.size.y < 1.0:
+		return
+	c.draw_colored_polygon(chamfer(r), color)
+
+## 块面的边线：等宽一圈，沿着同一个斜切。
+static func outline(c: CanvasItem, r: Rect2, color: Color, width: float = 3.0) -> void:
+	var pts := chamfer(r.grow(-width * 0.5))
+	pts.append(pts[0])
+	c.draw_polyline(pts, color, width, true)
 
 static func cut(c: CanvasItem, a: Vector2, b: Vector2, width: float, color: Color = PAPER) -> void:
 	if width < 0.05 or a.distance_squared_to(b) < 0.01:
