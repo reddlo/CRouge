@@ -526,6 +526,10 @@ func paint_front() -> void:
 		else:
 			item(held.card,r)
 
+## 说明栏里的图标（强化、缺陷、配件）也能悬停看名字和效果。
+func more_tips() -> Array[Dictionary]:
+	return peek.tips if peek != null and peek.visible else ([] as Array[Dictionary])
+
 ## 说明栏底下的词脚注能点：点一下打开词表，直接到那一条（14 第 8 条）。
 func hit(pos: Vector2) -> Dictionary:
 	if overlay == "" and peek != null and peek.visible:

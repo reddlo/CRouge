@@ -39,7 +39,7 @@ static func seen(m: Node) -> Dictionary:
 			var card: Dictionary = RunCards.card(holder(str(id)))
 			card["seen"] = true
 			items.append(card)
-	return {"items": items, "people": [], "past": []}
+	return {"items": items, "people": [], "past": [], "marks": preload("res://src/shell/seen_marks.gd").book(m.meta)}
 
 
 static func holder(id: String) -> Dictionary:

@@ -33,6 +33,8 @@ var _badge := Vector2.ZERO
 var _detail: bool = false
 var _has_flaw: bool = false
 var _dent_names := PackedStringArray()
+var _dent_texts := PackedStringArray()
+var _flaw_text := ""
 var _flaw_name := ""
 var _tiny := false
 
@@ -96,20 +98,22 @@ func _read_marks() -> void:
 	_detail = mode in ["card","detail","large"]
 	_dents.clear()
 	_dent_names.clear()
+	_dent_texts.clear()
 	for dent: Variant in card.get("dents",[]):
 		var key := str(dent.get("id",dent.get("name",""))) if dent is Dictionary else str(dent)
-		_dents.append(Art.mark("dents",key) if _detail else null)
-		if _detail:
-			# 卡上写玩家看到的名字（data/systems/dents.json：尖刺、挡板、跟右形……）；图标清单里的「尖」「沿」「贴着」是旧代号，只在卡片没给名字时兜底
-			var shown := str(dent.get("name","")) if dent is Dictionary else ""
-			if shown == "" or shown == key:
-				shown = Art.mark_name("dents",key)
-			_dent_names.append(shown if shown else "强化")
+		_dents.append(Art.mark("dents",key))   # 架上、背包、货卡也画强化图标（六边牌），不只说明卡
+		# 卡上写玩家看到的名字（data/systems/dents.json：尖刺、挡板、跟右形……）；图标清单里的「尖」「沿」「贴着」是旧代号，只在卡片没给名字时兜底
+		var shown := str(dent.get("name","")) if dent is Dictionary else ""
+		if shown == "" or shown == key:
+			shown = Art.mark_name("dents",key)
+		_dent_names.append(shown if shown else "强化")
+		_dent_texts.append(str(dent.get("text","")) if dent is Dictionary else "")
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。
 	var flaw: Variant = card.get("flaw")
 	_has_flaw = flaw is Dictionary and int(flaw.get("n",0))>0
 	var code := str(int(flaw.n)) if _has_flaw else ""
-	_flaw = Art.mark("flaws",code) if _detail and _has_flaw else null
+	_flaw = Art.mark("flaws",code) if _has_flaw else null
+	_flaw_text = str(flaw.get("clause","")) if _has_flaw else ""
 	# 缺陷同理：卡上给的名字（只触发一次……）优先，图标清单里的「一锤子买卖」这类旧叫法只兜底
 	_flaw_name = ""
 	if _flaw:
@@ -485,8 +489,56 @@ func flaw_rect() -> Rect2:
 		return Rect2()
 	if _detail:
 		return Rect2(0,0,size.x,44)
+	if not marks_small() and _flaw:
+		var e := mark_edge()   # 缺陷放裂瓦图标，在右上角
+		return Rect2(Vector2(clampf(_shown.end.x-e*0.75,0,size.x-e),clampf(_shown.position.y-e*0.25,0,size.y-e)).round(),Vector2.ONE*e)
 	var edge := 15.0 if _tiny else clampf(minf(size.x,size.y)*0.23,15,25)
 	return Rect2((_shown.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
+
+## 小图标多大：控件短边的两成多，最大 40。小到认不出（不到 22）或者是挤小的那种，退回旧的数字和裂纹。
+func mark_edge() -> float:
+	return clampf(floorf(minf(size.x,size.y)*0.26),0,40)
+
+func marks_small() -> bool:
+	return _tiny or mark_edge() < 22 or mode == "battle"   # 战斗里怎么标归战斗线，这里只管白天的架子、背包、货卡、图鉴
+
+## 强化图标：左下角一件排一个，最多三个；排不下时最后一格写「+2」。返回 [{rect, i}]，i = -1 是那格「+N」。
+func dent_marks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _detail or _dents.is_empty() or marks_small():
+		return out
+	var e := mark_edge()
+	var limit := size.x
+	if not _badge.is_zero_approx() and not bool(card.get("hide_tier",false)):
+		limit = tier_rect().position.x-2
+	var x0 := clampf(_shown.position.x-4,0,maxf(0,size.x-e))
+	var fit := clampi(floori((limit-x0+3)/(e+3)),1,3)
+	var y := _shown.end.y-(e if mode == "fill" else e*0.75)
+	y = clampf(y,0,size.y-e)
+	var n := _dents.size()
+	var icons := n if n <= fit else fit-1
+	for i: int in icons:
+		out.append({"rect":Rect2(Vector2(x0+i*(e+3),y).round(),Vector2.ONE*e),"i":i})
+	if icons < n:
+		out.append({"rect":Rect2(Vector2(x0+icons*(e+3),y).round(),Vector2.ONE*e),"i":-1,"more":n-icons})
+	return out
+
+## 悬停说明：图标的框（控件里的坐标）、名字、效果。
+func icon_tips() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _detail or marks_small():
+		return out
+	for m: Dictionary in dent_marks():
+		if m.i >= 0:
+			out.append({"rect":m.rect,"title":"强化 · "+_dent_names[m.i],"text":_dent_texts[m.i]})
+		else:
+			var rest := PackedStringArray()
+			for j: int in range(_dents.size()-int(m.more),_dents.size()):
+				rest.append(_dent_names[j])
+			out.append({"rect":m.rect,"title":"还有 %d 个强化" % int(m.more),"text":"、".join(rest)})
+	if _has_flaw and _flaw and not bool(card.get("hide_flaw",false)):
+		out.append({"rect":flaw_rect(),"title":"缺陷 · "+_flaw_name,"text":_flaw_text})
+	return out
 
 func _mouth_rect(u: float) -> Rect2:
 	var p := anchor("mouth")
@@ -495,14 +547,17 @@ func _mouth_rect(u: float) -> Rect2:
 	var bottom := minf(floorf(water_top)-2,maxf(p.y+4,top+30))
 	if not _detail:
 		bottom = minf(bottom,_shown.position.y+_shown.size.y*0.075)
-	var left := flaw_rect().end.x+2 if _has_flaw and not _detail else 0.0
-	var edge := floorf(minf(clampf(41*u,30,48),minf(bottom-top,size.x-left)))
+	var corner := _has_flaw and not _detail
+	var right_side := corner and not marks_small() and _flaw != null   # 缺陷图标在右上角时，口上的记号别压它
+	var left := flaw_rect().end.x+2 if corner and not right_side else 0.0
+	var right := flaw_rect().position.x-2 if right_side else size.x
+	var edge := floorf(minf(clampf(41*u,30,48),minf(bottom-top,right-left)))
 	edge = maxf(1,edge)
-	var x := clampf(p.x-edge/2,left,size.x-edge)
+	var x := clampf(p.x-edge/2,left,maxf(left,right-edge))
 	return Rect2(Vector2(roundf(x),bottom-edge),Vector2.ONE*edge)
 
 func dent_texture(i: int) -> Texture2D:
-	return _dents[i] if i>=0 and i<_dents.size() else null
+	return _dents[i] if _detail and i>=0 and i<_dents.size() else null   # 说明卡那一排强化格用；小图自己画
 
 func dent_rect(i: int) -> Rect2:
 	if not _detail or i<0 or i>=_dents.size():
@@ -528,6 +583,9 @@ func tier_rect() -> Rect2:
 	return Rect2((end-_badge).max(Vector2.ZERO).round(),_badge)
 
 func _draw_edges() -> void:
+	if not marks_small():
+		_draw_mark_icons()
+		return
 	if _has_flaw:
 		var crack := flaw_rect()
 		_over.draw_set_transform(crack.position,0,crack.size/24)
@@ -539,6 +597,22 @@ func _draw_edges() -> void:
 		var p := rect.position
 		Cut.poly(_over,[p.x,p.y+1,p.x+6,p.y,p.x+9,p.y+14,p.x+14,p.y+1,p.x+16,p.y+19,p.x+2,p.y+20],Cut.INK)
 		Cut.text(_over,str(_dents.size()),Rect2(p+Vector2(15,-3),rect.size-Vector2(15,0)),24,Cut.INK,true)
+
+func _draw_mark_icons() -> void:
+	if _has_flaw and not bool(card.get("hide_flaw",false)):   # 货卡右上角自己有「缺陷」牌，图上不再挂
+		var r := flaw_rect()
+		if _flaw:
+			_over.draw_texture_rect(_flaw,r,false)
+	for m: Dictionary in dent_marks():
+		var r: Rect2 = m.rect
+		if m.i >= 0 and _dents[m.i]:
+			_over.draw_texture_rect(_dents[m.i],r,false)
+		elif m.i >= 0:
+			Cut.slab(_over,r,Cut.INK)   # 清单里没有这枚图标：墨牌写名字头一个字
+			Cut.text(_over,_dent_names[m.i].left(1),r,24,Cut.PAPER,true)
+		else:
+			Cut.slab(_over,r,Cut.INK)
+			Cut.text(_over,"+%d" % int(m.more),r,24,Cut.PAPER,true)
 
 func _draw_tier() -> void:
 	var rect := tier_rect()
