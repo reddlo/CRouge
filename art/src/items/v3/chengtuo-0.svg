@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chengtuo" data-name="秤砣" data-slots="1" data-tier="0" data-hook="256 99" data-mouth="252 178" data-open="256 486">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
+    <path d="M181 400 H331 V426 H327 V430 H185 V426 H181 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
+    <path id="cavity" transform="translate(256 264) scale(1.10) translate(-256 -264)" d="M178 165 H334 Q345 165 349 176 L400 318 Q405 332 390 332 H122 Q107 332 112 318 L163 176 Q167 165 178 165 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
+    <path fill-rule="evenodd" d="M265 36.4 A61 61 0 1 1 265 158.4 A61 61 0 1 1 265 36.4 Z M265 73.4 A24 24 0 1 0 265 121.4 A24 24 0 1 0 265 73.4 Z"/>
+    <path fill-rule="evenodd" d="M143 128 H369 Q388 128 395 147 L479 380 Q490 406 461 406 H121 L104 392 L84 406 H51 Q22 406 33 380 L117 147 Q124 128 143 128 Z M178 165 H334 Q345 165 349 176 L400 318 Q405 332 390 332 H122 Q107 332 112 318 L163 176 Q167 165 178 165 Z"/>
+    <path d="M181 426 h150 v12 l-54 68 -96 -68 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
+    <path d="M202 138 Q258 145 326 135 L310 145 Q248 151 202 138 Z"/>
+  </g>
+</svg>

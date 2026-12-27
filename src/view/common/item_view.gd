@@ -1,10 +1,12 @@
 class_name ItemView
 extends Control
 ## 小图用 shelf / battle，说明卡用 card。所有锚点都返回控件局部坐标。
+## fill：商店货卡、背包、图鉴里按看得见的那块撑满控件（留一成边），不按格数；左下角用小方格标占几格。
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Belly := preload("res://src/view/common/belly.gdshader")
+const Motion := preload("res://src/view/common/water_motion.gd")
 
 var card: Dictionary = {}
 var mode: String = "shelf"
@@ -23,6 +25,7 @@ var _tension: float = 0.0
 var _pulse: float = 0.0
 var _inner: Texture2D
 var _box := Rect2()
+var _shown := Rect2()   # 图上看得见的那块（新图四级共用画布，四周有空）
 var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
@@ -73,6 +76,10 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("bounds", _art.bounds)
 		_shader.set_shader_parameter("show_cuts", mode in ["card", "detail", "large"] and _art.cuts != null)
 		_shader.set_shader_parameter("level", 0.0)
+		_shader.set_shader_parameter("span", span_of(_art.mask))
+		_shader.set_shader_parameter("amp", 0.0)
+		_shader.set_shader_parameter("tilt", 0.0)
+		_shader.set_shader_parameter("bubble_count", 0)
 		_shader.set_shader_parameter("solid_accent", mode == "battle")
 	var belly: Variant = card.get("belly")
 	_inner = null
@@ -108,6 +115,10 @@ func _arrange() -> void:
 	if card.has("tier") and size.x>=34 and size.y>=40:
 		_badge = Vector2(clampf(floorf(size.x*0.34),34,44),clampf(floorf(size.y*0.29),40,52))
 	_tiny = not _detail and size.y<112
+	if mode == "fill":
+		_fill_box()
+		_finish_arrange()
+		return
 	var span := size
 	var top := 0.0
 	if _detail:
@@ -131,11 +142,32 @@ func _arrange() -> void:
 		_box.size.y = minf(span.y,fitted.y*squeeze)
 		_box.position.y = (span.y-_box.size.y)*0.65
 	_box.position.y += top
+	_shown = _box
+	_finish_arrange()
+
+func _finish_arrange() -> void:
 	_face.position = _box.position
 	_face.size = _box.size
 	pivot_offset = size * 0.5
 	_emphasize()
 	_redraw()
+
+## 撑满：看得见的那块等比放进控件、四边各留一成；画布上的空白可以伸到控件外面（透明）。
+const FILL_PAD := 0.1
+func _fill_box() -> void:
+	var room := size * (1.0 - FILL_PAD * 2)
+	if _art.is_empty():
+		var blank := Vector2(room.x, minf(room.y, 150.0))
+		_box = Rect2((size - blank) * 0.5, blank)
+		_shown = _box
+		return
+	var dims: Vector2 = _art.size
+	var used := used_of(_art.base)
+	var body := used.size * dims
+	var k := minf(room.x / maxf(1.0, body.x), room.y / maxf(1.0, body.y))
+	var at := (size - body * k) * 0.5
+	_shown = Rect2(at, body * k)
+	_box = Rect2(at - used.position * dims * k, dims * k)
 
 func _emphasize() -> void:
 	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
@@ -170,6 +202,78 @@ func set_water(value: float) -> void:
 		queue_redraw()
 	else:
 		_shader.set_shader_parameter("level", water)
+
+## 20 号文档第四节：水面怎么动由 WaterMotion.sample 算好交来（显示水位、起伏、倾斜、相位、波数）。
+## 画出来不到 64 像素高的只留水位和一条水线；减少动态时 sample 本身就只给水位。
+const SMALL_PX := 64.0
+static var _spans: Dictionary = {}
+static var _used: Dictionary = {}
+
+## 图上不透明像素的外框（UV）。读不到图就当整张。
+static func used_of(tex: Texture2D) -> Rect2:
+	if tex == null:
+		return Rect2(0, 0, 1, 1)
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if not _used.has(key):
+		var img := tex.get_image()
+		var whole := Rect2(0, 0, 1, 1)
+		if img != null and not img.is_empty():
+			if img.is_compressed():
+				img.decompress()
+			var r := img.get_used_rect()
+			var dims := Vector2(img.get_size())
+			if r.size.x > 0 and r.size.y > 0:
+				whole = Rect2(Vector2(r.position) / dims, Vector2(r.size) / dims)
+		_used[key] = whole
+	return _used[key]
+
+func set_motion(m: Dictionary, seed: float = 0.0) -> void:
+	water = clampf(float(m.get("level", water)), 0.0, 1.0)
+	if _art.is_empty():
+		queue_redraw()
+		return
+	apply_motion(_shader, _box.size, _art.bounds, m, seed)
+
+## 把一份水面交给肚子 shader（物品和样片共用）。box：画出来多大；bounds：肚子上下沿（UV）。
+static func apply_motion(mat: ShaderMaterial, box: Vector2, bounds: Vector2, m: Dictionary, seed: float = 0.0) -> void:
+	var level := clampf(float(m.get("level", 0.0)), 0.0, 1.0)
+	var small := box.y * float(bounds.y - bounds.x) < SMALL_PX
+	var full := level >= Motion.FULL_AT
+	mat.set_shader_parameter("level", level)
+	mat.set_shader_parameter("amp", float(m.get("amp", 0.0)))
+	mat.set_shader_parameter("tilt", float(m.get("tilt", 0.0)))
+	mat.set_shader_parameter("phase", float(m.get("phase", 0.0)))
+	mat.set_shader_parameter("waves", float(m.get("waves", 2.0)))
+	mat.set_shader_parameter("small", small)
+	var line_px := 2.0 if small else (7.0 if full else 4.0)
+	mat.set_shader_parameter("line_uv", line_px / maxf(1.0, box.y) if level > 0.0 else 0.0)
+	mat.set_shader_parameter("aspect", box.x / maxf(1.0, box.y))
+	var still := float(m.get("amp", 0.0)) <= 0.0 and float(m.get("tilt", 0.0)) == 0.0
+	var dots: Array = [] if small or still else Motion.bubbles(m, seed)
+	var packed := PackedVector3Array()
+	for d: Array in dots:
+		packed.append(Vector3(d[0], d[1], d[2]))
+	while packed.size() < 5:
+		packed.append(Vector3.ZERO)
+	mat.set_shader_parameter("bubbles", packed)
+	mat.set_shader_parameter("bubble_count", dots.size())
+
+## 肚子遮罩左右沿（UV），起伏按这段宽度平均为零。
+static func span_of(mask: Texture2D) -> Vector2:
+	if mask == null:
+		return Vector2(0, 1)
+	var key := mask.resource_path if mask.resource_path != "" else str(mask.get_rid())
+	if not _spans.has(key):
+		var img := mask.get_image()
+		if img == null or img.is_empty():
+			_spans[key] = Vector2(0, 1)
+		else:
+			if img.is_compressed():
+				img.decompress()
+			var used := img.get_used_rect()
+			var w := float(img.get_width())
+			_spans[key] = Vector2(used.position.x / w, used.end.x / w) if used.size.x > 0 else Vector2(0, 1)
+	return _spans[key]
 
 func set_mouth(state: String) -> void:
 	if mouth != state:
@@ -217,15 +321,15 @@ func _draw() -> void:
 		return
 	if emphasis > 0.0:
 		if mode == "battle":
-			Cut.slab(self,_box.grow(3),Cut.ORANGE,1)
+			Cut.slab(self,_shown.grow(3),Cut.ORANGE,1)
 		else:
 			if _art.is_empty():
 				Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
-			var p := _box.end
-			var dx := _box.size.x * 0.35
+			var p := _shown.end
+			var dx := _shown.size.x * 0.35
 			Cut.poly(self, [p.x-dx-13,p.y+12, p.x-dx+6,p.y+10, p.x-dx-8,p.y+37], Cut.ORANGE)
 			Cut.poly(self, [p.x-dx+12,p.y+14, p.x-dx+32,p.y+9, p.x-dx+28,p.y+28], Cut.ORANGE)
-			var a := _box.position
+			var a := _shown.position
 			Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
@@ -276,6 +380,8 @@ func _paint_details() -> void:
 			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
 			_over.draw_texture_rect(mark,rect,false)
 	_draw_tier()
+	if mode == "fill":
+		draw_cells(_over,Rect2(Vector2.ZERO,size),int(card.get("cells",1)))
 
 func _draw_changes(u: float) -> void:
 	var patched: Dictionary = card.patched if card.get("patched") is Dictionary else {}
@@ -300,7 +406,7 @@ func flaw_rect() -> Rect2:
 	if _detail:
 		return Rect2(0,0,size.x,44)
 	var edge := 15.0 if _tiny else clampf(minf(size.x,size.y)*0.23,15,25)
-	return Rect2((_box.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
+	return Rect2((_shown.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
 
 func _mouth_rect(u: float) -> Rect2:
 	var p := anchor("mouth")
@@ -308,7 +414,7 @@ func _mouth_rect(u: float) -> Rect2:
 	var water_top := _box.position.y+float(_art.get("bounds",Vector2(0.56,1)).x)*_box.size.y
 	var bottom := minf(floorf(water_top)-2,maxf(p.y+4,top+30))
 	if not _detail:
-		bottom = minf(bottom,_box.position.y+_box.size.y*0.075)
+		bottom = minf(bottom,_shown.position.y+_shown.size.y*0.075)
 	var left := flaw_rect().end.x+2 if _has_flaw and not _detail else 0.0
 	var edge := floorf(minf(clampf(41*u,30,48),minf(bottom-top,size.x-left)))
 	edge = maxf(1,edge)
@@ -329,16 +435,16 @@ func count_rect() -> Rect2:
 		return Rect2()
 	if _tiny:
 		return Rect2(size.x-32,maxf(0,size.y-_badge.y-32),32,29)
-	var x := clampf(_box.position.x-5,0,maxf(0,tier_rect().position.x-36))
-	return Rect2(roundf(x),minf(size.y-30,_box.end.y-2),34,30)
+	var x := clampf(_shown.position.x-5,0,maxf(0,tier_rect().position.x-36))
+	return Rect2(roundf(x),minf(size.y-30,_shown.end.y-2),34,30)
 
 func tier_rect() -> Rect2:
 	if _badge.is_zero_approx():
 		return Rect2()
 	var end := size
 	if not _tiny and not _detail:
-		end.x = minf(size.x,_box.end.x+_badge.x*0.52)
-		end.y = minf(size.y,_box.end.y+_badge.y-minf(7,_box.size.y*0.06))
+		end.x = minf(size.x,_shown.end.x+_badge.x*0.52)
+		end.y = minf(size.y,_shown.end.y+_badge.y-minf(7,_shown.size.y*0.06))
 	return Rect2((end-_badge).max(Vector2.ZERO).round(),_badge)
 
 func _draw_edges() -> void:
@@ -396,3 +502,18 @@ func _draw_contents(u: float) -> void:
 	elif belly is Dictionary and str(belly.get("kind", "空")) not in ["空", "", "空着"]:
 		Cut.slab(_over, Rect2(p - Vector2(21,14)*u, Vector2(42,28)*u), Cut.FOE)
 		Cut.cut(_over, p - Vector2(19,9)*u, p + Vector2(17,9)*u, 7 * u)
+
+## 占几格：图框左下角一到三个小方格，和架子横杆上的格子一个样式（墨色横杆、绿方块），落在留边里不压图。
+static func draw_cells(c: CanvasItem, frame: Rect2, cells: int) -> void:
+	var n := clampi(cells, 1, 3)
+	var pad := frame.size * FILL_PAD
+	var e := clampf(floorf(minf(frame.size.x, frame.size.y) * 0.09), 10.0, 18.0)
+	var gap := floorf(e * 0.35)
+	var x := frame.position.x + maxf(4.0, pad.x * 0.35)
+	var y := frame.end.y - e - maxf(2.0, (pad.y - e) * 0.5)
+	var bar := Rect2(x - 2, y + e * 0.3, n * e + (n - 1) * gap + 4, e * 0.55)
+	c.draw_rect(bar, Cut.INK)
+	for i: int in n:
+		var sq := Rect2(x + i * (e + gap), y, e, e * 0.75)
+		c.draw_rect(sq, Cut.ME)
+		c.draw_rect(sq, Cut.INK, false, 1.5)

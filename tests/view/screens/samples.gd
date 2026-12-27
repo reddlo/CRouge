@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -107,6 +107,8 @@ static func special(n: String) -> Dictionary:
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
+	if n in ["shop-mixed","seen-full"]:
+		return mixed_art(n)
 	if n == "shop-sold":
 		# 第五轮 4：一件买走了、几件买不起
 		var sold: Dictionary = data("shop")
@@ -759,3 +761,29 @@ static func shelf_actions(n: String) -> Array:
 		"examine":
 			return ["@own13"]
 	return []
+
+## 新旧图混着：闷壶、秤砣、柴火垛是新图（四级共用画布，四周有空），其余旧图。货卡、背包、图鉴都撑满图框。
+const NEW_ART := [["menhu",0],["chengtuo",3],["chaihuoduo",1]]
+static func real_card(id: String, tier: int, uid: int = 0, cell: int = 0) -> Dictionary:
+	var h: Dictionary = preload("res://src/shell/shell_views.gd").holder(id)
+	h.tier = tier
+	h.uid = uid
+	h.cell = cell
+	return RunCards.card(h)
+
+static func mixed_art(n: String) -> Dictionary:
+	if n == "seen-full":
+		var cards: Array = []
+		var fam: String = str(real_card("menhu",0).get("fam",""))
+		for id: String in ["menhu","chengtuo"]+RunData.items().keys():
+			var c: Dictionary = real_card(id,0)
+			if str(c.get("fam","")) == fam and not cards.any(func(x: Dictionary) -> bool: return x.id == c.id):
+				c.seen = cards.size() != 7
+				cards.append(c)
+		return {"phase":"seen","body":{"items":cards.slice(0,18),"people":[],"past":[]}}
+	var v: Dictionary = data("shop-long")
+	for i: int in NEW_ART.size():
+		v.body.goods[i].card = real_card(NEW_ART[i][0],NEW_ART[i][1])
+	v.bag.items[1] = real_card("menhu",2,int(v.bag.items[1].uid))
+	v.bag.items[3] = real_card("chengtuo",1,int(v.bag.items[3].uid))
+	return v
