@@ -14,7 +14,7 @@
 | budou | 布兜 | 大围巾 | 一裹全带走。 |
 | longti | 笼屉 | 辣椒 | 来一口，劲就上来了。 |
 | shiziguan | 石子罐 | 骰子 | 再掷一把。 |
-| zhakoudai | 扎口袋 | 麦垛 | 攒够了，一车拉走。 |
+| zhakoudai | 扎口袋 | 大奶酪 | 再放放，更香。 |
 | jianghu | 喷筒 | 墨水瓶 | 泼你一身黑。 |
 | koowan | 扣碗 | 乌龟壳 | 缩着也不耽误。 |
 | songshuiguan | 送水罐 | 火柴 | 还有谁没点着？ |
@@ -22,7 +22,7 @@
 | jielouwan | 接漏碗 | 杯子塔 | 满了就往下流。 |
 | qiangtoucao | 墙头草 | 风向标 | 往哪边吹，往哪边转。 |
 | xiezi | 楔子 | 剪刀 | 一刀两半。 |
-| yulou | 鱼罩 | 绳套 | 套住了。 |
+| yulou | 鱼罩 | 刨丝器 | 滚一圈，薄一层。 |
 | zhaolingwan | 找零碗 | 金条 | 沉，是真的沉。 |
 | huililan | 回礼篮 | 奖杯 | 办成一件，重一分。 |
 | miantuan | 面团 | 布丁 | 晃啊晃，粘一嘴。 |
@@ -62,3 +62,16 @@
 - 木板「楔子板」、配件「楔子底」、木板「抹布板」不是物品，名字不动。
 - `tests/rules/reading_test.md`、`tests/view/battle/BLIND.md`、`tests/rules/text_mismatch.md`、`tests/systems/break_lab/` 是当时的记录；`tests/rules/frozen/`、`tests/fixtures/quiz.json`、`tests/rules/quiz_parts.json` 是冻结题；`src/view/common/item_art.gd` 和 `tests/view/battle/gallery.gd` 里是老名字对照，留着。
 - `tools/audio/cues.py` 里的「楔子」说的是垫子身上的纹，不是物品。
+
+## 再换两件（12-27）
+
+麦垛改大奶酪，绳套改刨丝器（绳圈容易让人想到上吊）。库里除了物品本身，没有别处用这两个名字；两件已在 `renamed.py` 登记过，表里上面两行已改成新名。
+
+## 再加四件（12-27）
+
+| 编号 | 原名 | 新名 | 闲话 | 别处跟着改的 |
+|---|---|---|---|---|
+| gutong | 水塔 | 大篷车 | 装得下，都上来。 | 测试注释 |
+| jiuzhangben | 旧账本 | 大沙发 | 花了钱，就得坐稳。 | 界面样例两处（含「大沙发：利息 4 块」）、代码注释、测试说明；`renamed.py` 补登记 |
+| huagan | 担架 | 独木舟 | 坐稳，开划了。 | 野物的招 |
+| nizhuizi | 水枪 | 烟花 | 嗖——砰！ | 对手搭手说明 |

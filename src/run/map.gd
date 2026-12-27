@@ -172,7 +172,7 @@ static func fresh_first(state: Dictionary, scenes: Array) -> Array:
 	return scenes.filter(func(x): return int(last.get(str(x["id"]), 0)) == oldest)
 
 
-## 第一局第三天教托付：固定是半块旧门槛（托付 7），这一天第一步就摆出来。
+## 第一局第三天教托付：固定是半截旧挡板（托付 7），这一天第一步就摆出来。
 const TEACH_QUEST := 7
 
 
