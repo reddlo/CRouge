@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yayunxiang" data-name="押运箱" data-slots="2" data-tier="1" data-hook="254 72" data-mouth="256 107" data-open="256 423">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M108 235 V190 Q108 92 179 79 L359 66 Q478 58 478 188 V366 L391 439 L108 400 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M108 190 L391 208 V439 L108 400 Z"/>
+    <path d="M391 208 L478 177 V366 L391 439 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M108 235 V190 Q108 92 179 79 L359 66 Q478 58 478 188 V366 L391 439 L108 400 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M108 190 L391 208 L478 177 M391 439 V168 Q391 79 423 81"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M144 308 L337 327 M391 333 L478 274 M108 144 L194 147 M302 151 L390 154"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M131 200 V159 Q131 99 201 78 L241 75 Q164 105 164 157 V201 Z M321 205 V158 Q321 98 370 67 L410 70 Q356 89 356 158 V207 Z"/>
+    <path d="M132 186 L145 186 V408 L132 404 Z M335 196 L348 198 V433 L335 430 Z M111 105 Q151 46 237 45 V78 Q169 74 136 115 Z M295 91 Q342 20 416 35 V77 Q365 60 335 105 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M218 214 V188 C218 142 278 142 278 188 V217"/>
+    <path fill="#181926" stroke="#181926" stroke-width="8" d="M207 210 H286 L282 281 L201 274 Z"/>
+    <path d="M365 321 L390 301 L393 330 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M409 159 Q409 95 446 104 Q422 110 409 159 Z M213 220 L240 220 L219 228 L210 244 Z"/>
+    <circle cx="246" cy="244" r="12"/>
+    <path d="M241 244 L237 265 L254 265 L251 244 Z"/>
+  </g>
+</svg>

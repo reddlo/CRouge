@@ -15,8 +15,8 @@ func run_all(tester: Object) -> void:
 	# 生成的句子本身：帮人第三天前写清牵动什么，下文写清什么时候
 	var s := RunFlow.new_run(77, "plain", 0, {})
 	var m := RunMarks.of_choice(s, [{"help": "倒倒"}], {})
-	t.ok(str(m).contains("帮了修理匠倒倒一次") or str(m).contains("帮了倒倒一次") or m == [RunMarks.NONE], "帮人写帮了谁：%s" % str(m))
+	t.ok(m == ["＋%s的店到明晚为止每件便宜 1 金币" % RunWords.who_show("倒倒")], "帮人写当场给的好处（统筹 12-27）：%s" % str(m))
 	var m2 := RunMarks.of_choice(s, [], {}, [{"after": "next_morning", "until": "once", "say": {"who": "垫子", "text": "x"}}])
-	t.ok(m2 == ["（明早垫子会来找你）"], "只说一句话的下文写明早谁来：%s" % str(m2))
+	t.ok(m2 == ["明早垫子会来找你"], "只说一句话的下文写明早谁来：%s" % str(m2))
 	var m3 := RunMarks.of_choice(s, [{"flag": "封口.谈成"}], {})
-	t.ok(m3 == ["（结局会有下文）"], "结局读的标记写结局会有下文：%s" % str(m3))
+	t.ok(m3 == ["结局会有下文"], "结局读的标记写结局会有下文：%s" % str(m3))

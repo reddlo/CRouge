@@ -375,6 +375,7 @@ static func _apply_world(state: Dictionary, k: String, x: Variant, bind: Diction
 		"help":
 			state["helps"][str(x)] = int(state["helps"].get(str(x), 0)) + 1
 			state["last_help"] = str(x)
+			apply(state, help_reward(str(x)), bind)  # 统筹 12-27：帮了谁马上看得见，它的店到明晚便宜 1 金币，没店的送一件小东西
 		"place":
 			state["meta_delta"]["places"].append({"where": str(x["where"]), "d": int(x["d"])})
 		"fam_open":
@@ -569,3 +570,11 @@ static func total_pay(q: Dictionary) -> int:
 		if v is Dictionary and v.has("money") and (v["money"] is int or v["money"] is float):
 			n += int(v["money"])
 	return n
+
+
+## 帮了谁当场给的好处（统筹 12-27「帮了某某一次」改成马上看得见的）：开店的，它的店到明晚为止每件便宜 1 金币；
+## 不开店的，它送一件 1 格的小物品。第三天按帮的次数定新开哪类物品的规则照旧（RunPool.fifth_fam）。
+static func help_reward(who: String) -> Dictionary:
+	if RunPeople.STALLS.has(who):
+		return {"stall": {"who": who, "mod": "price", "v": -1, "days": 2}}
+	return {"gain_item": {"size": 1, "tier": "today"}}
