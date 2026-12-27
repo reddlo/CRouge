@@ -60,6 +60,14 @@
       "now": [
         {
           "money": -2
+        },
+        {
+          "switch": {
+            "who": "$f",
+            "key": "pct",
+            "v": 10,
+            "span": "run"
+          }
         }
       ],
       "reply": {

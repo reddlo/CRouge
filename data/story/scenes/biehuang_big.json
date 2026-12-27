@@ -56,6 +56,9 @@
       "now": [
         {
           "off_tonight": "$big"
+        },
+        {
+          "peek": "next_trick"
         }
       ],
       "reply": {
@@ -67,7 +70,11 @@
     {
       "text": "只问明晚",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "peek": "next_foe"
+        }
+      ],
       "reply": {
         "who": "别晃",
         "text": "明晚是{next_foe}，看得清。再往后就浑了，明天再来。"

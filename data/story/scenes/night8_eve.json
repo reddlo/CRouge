@@ -40,7 +40,16 @@
     {
       "text": "挂好架子，开打第八晚",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 6,
+            "span": "tonight"
+          }
+        }
+      ],
       "reply": {
         "who": null,
         "text": "",
@@ -56,7 +65,7 @@
           "switch": {
             "who": "foe",
             "key": "speed",
-            "v": -4,
+            "v": -6,
             "span": "tonight"
           }
         }

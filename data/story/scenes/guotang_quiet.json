@@ -60,6 +60,9 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "peek": "next_trick"
         }
       ],
       "reply": {

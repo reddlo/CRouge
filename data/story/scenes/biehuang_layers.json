@@ -35,7 +35,11 @@
     {
       "text": "问上层：明晚对谁",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "peek": "next_foe"
+        }
+      ],
       "reply": {
         "who": "别晃",
         "text": "明晚是{next_foe}。说完了。你看，一点没浑。"
@@ -52,6 +56,9 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "peek": "next_trick"
         }
       ],
       "reply": {

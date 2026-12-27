@@ -4,7 +4,7 @@ class_name RunMarks
 ## 什么都不动的写（没有奖励），只改剧情的写（会影响之后的剧情）；不写「有变化」这类空话。用词照 docs/design/15-plain-text.md。
 
 ## 得失类：钱和东西进出。排在前面。
-const GAIN_LOSS := ["money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
+const GAIN_LOSS := ["peek", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "deliver", "gain_part",
 	"gain_plank", "debt", "repay", "recall", "away"]
 const MAX_MARKS := 2
 const NONE := "（没有奖励）"
@@ -158,22 +158,31 @@ static func _story_text(state: Dictionary, k: String, x: Variant) -> String:
 	return ""
 
 
-## 这个标记以后谁会读：别的场面（写「以后会再碰到谁」）、结局（写「结局会有下文」）。只有自己读的不写。
+## 这个标记以后谁会读：别的场面要它才出（写「以后会再碰到谁」）、结局要它（写「结局会有下文」）、
+## 别的场面有它就不出（写「以后不会再碰到谁的这件事」）。写它的场面自己读（读了就不再出）不算。
 static func _flag_reader(f: String) -> String:
 	var key := "\"%s\"" % f
 	var who := ""
+	var gone := ""
 	var ending := false
 	for sc in RunData.get_all()["scenes"]:
-		var t := JSON.stringify(sc.get("when", {})) + JSON.stringify(sc.get("choices", []).map(func(c): return c.get("need", [])))
-		if not t.contains(key) or JSON.stringify(sc.get("choices", []).map(func(c): return c.get("now", []))).contains(key):
-			continue  # 写它的场面自己读（读了就不再出）不算下文
+		if JSON.stringify(sc.get("choices", []).map(func(c): return c.get("now", []))).contains(key):
+			continue
+		var w: Dictionary = sc.get("when", {})
+		var pos := JSON.stringify([w.get("flags_all", []), w.get("flags_any", []), sc.get("choices", []).map(func(c): return c.get("need", []))]).contains(key)
+		var neg := JSON.stringify(w.get("flags_none", [])).contains(key)
+		var cast: Array = sc.get("cast", [])
 		if str(sc["id"]).begins_with("ending_"):
-			ending = true
-		elif who == "" and not sc.get("cast", []).is_empty():
-			who = str(sc["cast"][0])
+			ending = ending or JSON.stringify(w).contains(key)  # 结局按标记分走哪条，有它没它都算下文
+		elif pos and who == "" and not cast.is_empty():
+			who = str(cast[0])
+		elif neg and gone == "" and not cast.is_empty():
+			gone = str(cast[0])
 	if who != "":
 		return "以后会再碰到%s" % RunWords.who_show(who)
-	return "结局会有下文" if ending else ""
+	if ending:
+		return "结局会有下文"
+	return "以后不会再碰到%s的这件事" % RunWords.who_show(gone) if gone != "" else ""
 
 
 ## 一个后果一句，带括号；不出或缺数据返回空串。
@@ -241,6 +250,8 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return _stall(x) if x is Dictionary else ""
 		"step":
 			return "这一步就用完了，今天少逛一处"
+		"peek":
+			return "得知明晚的对手和它的招" if str(x) == "next_trick" else "得知明晚的对手是谁"
 		"fam_open":
 			return "商店里会多出新的一类物品"
 		"gain_plank":

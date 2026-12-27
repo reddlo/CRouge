@@ -74,6 +74,14 @@
         },
         {
           "help": "漏网"
+        },
+        {
+          "stall": {
+            "who": "漏网",
+            "mod": "first_off",
+            "v": 3,
+            "days": 2
+          }
         }
       ],
       "reply": {

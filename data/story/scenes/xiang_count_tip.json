@@ -75,6 +75,14 @@
       "now": [
         {
           "money": -2
+        },
+        {
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -5,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

@@ -57,6 +57,14 @@
       "now": [
         {
           "money": -2
+        },
+        {
+          "switch": {
+            "who": "$x",
+            "key": "pct",
+            "v": 8,
+            "span": "run"
+          }
         }
       ],
       "reply": {
@@ -71,6 +79,14 @@
       "now": [
         {
           "money": 1
+        },
+        {
+          "stall": {
+            "who": "掂掂",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {

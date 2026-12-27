@@ -83,6 +83,14 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "stall": {
+            "who": "隔代",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {
