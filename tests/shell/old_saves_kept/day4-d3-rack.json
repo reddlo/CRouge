@@ -1,0 +1,527 @@
+{
+ "v": 1,
+ "content": "0.2.0+324",
+ "seed": 11,
+ "rng": {
+  "shop": 30,
+  "event": 2,
+  "wild": 5,
+  "foe": 3,
+  "loot": 12,
+  "map": 53
+ },
+ "handle": "plain",
+ "rank": 0,
+ "day": 3,
+ "step": 4,
+ "phase": "rack",
+ "money": 6,
+ "high": 0,
+ "fams": [
+  "滚",
+  "摞",
+  "溢",
+  "憋"
+ ],
+ "fam5": "捞",
+ "shelf": [
+  {
+   "uid": 3,
+   "id": "doujia",
+   "tier": 2,
+   "cell": 1,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": {
+    "uid": 10,
+    "id": "wutan",
+    "tier": 0,
+    "cell": 0,
+    "mouth": null,
+    "bottom": null,
+    "lining": "",
+    "inner": null,
+    "quest": "",
+    "dents": [],
+    "nights": 0,
+    "beside": {},
+    "flaw_off": false
+   },
+   "quest": "",
+   "dents": [],
+   "nights": 2,
+   "beside": {
+    "2": 1,
+    "1": 1,
+    "7": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 7,
+   "id": "chenweng",
+   "tier": 0,
+   "cell": 3,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": {
+    "uid": 1,
+    "id": "gundan",
+    "tier": 1,
+    "cell": 0,
+    "mouth": null,
+    "bottom": null,
+    "lining": "",
+    "inner": null,
+    "quest": "",
+    "dents": [],
+    "nights": 1,
+    "beside": {
+     "3": 1
+    },
+    "flaw_off": false
+   },
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "6": 1,
+    "3": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 6,
+   "id": "yacaishi",
+   "tier": 1,
+   "cell": 5,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "7": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 9,
+   "id": "nimuzi",
+   "tier": 0,
+   "cell": 7,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  }
+ ],
+ "bag": [
+  {
+   "uid": 2,
+   "id": "zhubian",
+   "tier": 0,
+   "cell": 0,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "3": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 13,
+   "id": "yacaishi",
+   "tier": 1,
+   "cell": 0,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  }
+ ],
+ "planks": [],
+ "quests": [],
+ "people": {
+  "垫子": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "一堆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "倒倒": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "浅浅": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "封口": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "晒两天": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "响得很": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "隔代": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "撑着": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "漏网": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "过堂": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "没拆": {
+   "met": 1,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  }
+ },
+ "flags": {
+  "没拆.被问过": true
+ },
+ "seen": [
+  "qianqian_gift",
+  "meichai_wrapped"
+ ],
+ "tonight": {
+  "name": "掂掂",
+  "kind": "住户",
+  "origin": "住户",
+  "hint": "晃",
+  "items": [
+   {
+    "id": "menhu",
+    "tier": 3,
+    "cell": 1
+   },
+   {
+    "id": "chenggan",
+    "tier": 1,
+    "cell": 2
+   },
+   {
+    "id": "chenggan",
+    "tier": 1,
+    "cell": 4
+   },
+   {
+    "id": "dinggang",
+    "tier": 2,
+    "cell": 6
+   }
+  ],
+  "line": "站上来，我先给你称称。……挺轻。好，开始吧。",
+  "trick": "闷壶每次触发，都封住你正对面的物品。",
+  "set": "d3-01",
+  "band": "弱"
+ },
+ "now": {
+  "kind": "rack"
+ },
+ "history": [
+  {
+   "day": 1,
+   "foe": "响得很",
+   "band": "弱",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "zhubian",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "doujia",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 5
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "foe": "没拆",
+   "band": "弱",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "yacaishi",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "chenweng",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "doujia",
+     "tier": 1,
+     "cell": 5
+    }
+   ]
+  }
+ ],
+ "run_no": 1,
+ "next_uid": 14,
+ "helps": {
+  "浅浅": 1
+ },
+ "last_help": "浅浅",
+ "pity": 0,
+ "offered": [],
+ "given": [],
+ "later": [],
+ "notes": [
+  "以后商店里会多出：打捞"
+ ],
+ "nails": 0,
+ "delivered": 0,
+ "spent": 11,
+ "past": [],
+ "seen_ever": [],
+ "unlocked": [
+  "plain"
+ ],
+ "rank_open": 0,
+ "meta_ending5": [],
+ "meta_delta": {
+  "flags": [],
+  "seen": [],
+  "past": null,
+  "end": null,
+  "places": [],
+  "fam_open": [],
+  "later": [],
+  "dianzi_last": 2007,
+  "report": {
+   "text": "第二声到第三声之间，差一百七十八块",
+   "item": "鹅卵石"
+  },
+  "picks": {
+   "qianqian_gift": 0,
+   "meichai_wrapped": 1
+  }
+ },
+ "switches": [],
+ "stalls": [],
+ "says": [],
+ "loose_parts": [],
+ "away": [],
+ "debt": null,
+ "skip_next": false,
+ "clues": {},
+ "hist": {
+  "runs": 0,
+  "dianzi_n": 2006,
+  "fengkou_n": 2007,
+  "places": {},
+  "old_handles": 0,
+  "held_quests": [],
+  "flaws_carried": [],
+  "fengkou_layers": 6,
+  "daodao_knots": 0,
+  "endings": [],
+  "last_ending": "",
+  "seen_last": {},
+  "last_shelf": [],
+  "seen_n": {},
+  "picks": {},
+  "report": {},
+  "handle_nights": 0
+ },
+ "loose": [],
+ "plank_spare": [],
+ "fam_force": [],
+ "cast": [
+  "垫子",
+  "一堆",
+  "倒倒",
+  "浅浅",
+  "封口",
+  "晒两天",
+  "响得很",
+  "隔代",
+  "撑着",
+  "漏网",
+  "过堂",
+  "没拆"
+ ],
+ "day_wild": true,
+ "morning": {
+  "title": "第三天清早",
+  "items": [
+   {
+    "what": "nest",
+    "name": "放进去",
+    "who": "",
+    "line": "大物品里能放一件小物品，大的触发时，里面那件也跟着触发。",
+    "pic": "大件肚里套着一件小的",
+    "try_uid": 6,
+    "try_text": "把一件 1 格的小物品拖进一件大物品里。"
+   }
+  ]
+ },
+ "news": [
+  {
+   "who": "",
+   "text": "引水槽还回去了",
+   "kind": "later"
+  },
+  {
+   "who": "浅浅",
+   "text": "今早那件没了。你看，我说只管一晚。",
+   "kind": "later"
+  },
+  {
+   "who": "",
+   "text": "以后商店里会多出：打捞",
+   "kind": "later"
+  }
+ ],
+ "shop_day": 3,
+ "read_lines": [
+  "愁死了，又堆了一屋大件，拿点走。",
+  "赢了？吃了再走。",
+  "小一号的，放得进别的物品里。"
+ ],
+ "day_fx": {
+  "day": 3,
+  "used": {},
+  "spent_today": 11,
+  "pending": [],
+  "echo": []
+ },
+ "spent_total": 31,
+ "last_paid": 5,
+ "nested_night_max": 0,
+ "report": {
+  "text": "第二声到第三声之间，差一百七十八块",
+  "item": "鹅卵石"
+ },
+ "merges": 4,
+ "nests": 2
+}

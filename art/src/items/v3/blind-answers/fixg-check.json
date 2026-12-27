@@ -1,0 +1,21 @@
+{
+ "tier": 1,
+ "seed": 4015345418,
+ "answers": {
+  "1": {
+   "id": "nitong",
+   "name": "泥桶",
+   "cells": 1
+  },
+  "2": {
+   "id": "konglibao",
+   "name": "啤酒杯",
+   "cells": 1
+  },
+  "3": {
+   "id": "modaoshi",
+   "name": "盐罐",
+   "cells": 1
+  }
+ }
+}

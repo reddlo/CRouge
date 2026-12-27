@@ -470,7 +470,7 @@ static func _four(n: int) -> String:
 	return s
 
 
-## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（门槛那场剧情线已拆成两段，用整段的 when）。
+## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（挡板那场剧情线已拆成两段，用整段的 when）。
 static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: Dictionary) -> bool:
 	var w: Variant = x.get("when", null)
 	if w is Dictionary:

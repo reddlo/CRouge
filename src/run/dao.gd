@@ -89,7 +89,7 @@ static func service_view(s: Dictionary) -> Variant:
 		var what: String = {"swap": "swap", "scrap": "scrap", "strip_flaw": "flaw", "lining": "lining"}[k]
 		if not RunSys.unlocked(s, what):
 			continue  # 没放开的连灰格子都不露
-		# 价签和真付走同一个算价（Day.pay，瘪锅输了一晚便宜之类都算上），原价另给
+		# 价签和真付走同一个算价（Day.pay，煎蛋输了一晚便宜之类都算上），原价另给
 		var q := RunView.quote(s, "service", service_price(k))
 		out[k] = {"price": int(q["price"]), "list_price": service_price(k), "ok": bool(q["ok"]), "why": str(q["why"])}
 	return out if not out.is_empty() else null

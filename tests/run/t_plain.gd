@@ -74,6 +74,7 @@ func p_choice_marks() -> void:
 					t = t.replace(str(RunData.item(str(id))["name"]), "某物")  # 物品名是物品线的，不在这里查
 				for p in RunPeople.all():
 					t = t.replace(str(p["name"]), "某位")  # 居民的名字也不查
+				t = RegEx.create_from_string("委托「[^」]*」").sub(t, "委托「某件」", true)  # 委托名是剧情起的（糊了的标签），不查
 				if t.begins_with("（") or t.length() <= 2 or (old.search(t) != null and t != RunMarks.STORY) or t.contains("（）"):
 					bad.append("%s：%s" % [sc["id"], t])
 	ok(n > 300 and bad.is_empty(), "选项后面那句（%d 个选项）：%s" % [n, "；".join(bad.slice(0, 6))])

@@ -1,0 +1,46 @@
+{
+ "tier": 1,
+ "seed": 3411945747,
+ "answers": {
+  "1": {
+   "id": "famahe",
+   "name": "积木",
+   "cells": 1
+  },
+  "2": {
+   "id": "modaoshi",
+   "name": "盐罐",
+   "cells": 1
+  },
+  "3": {
+   "id": "taomiluo",
+   "name": "淘米箩",
+   "cells": 2
+  },
+  "4": {
+   "id": "bangke",
+   "name": "蚌壳",
+   "cells": 1
+  },
+  "5": {
+   "id": "daoguaping",
+   "name": "椰子",
+   "cells": 1
+  },
+  "6": {
+   "id": "louqiqiu",
+   "name": "漏气皮球",
+   "cells": 1
+  },
+  "7": {
+   "id": "shaguo",
+   "name": "砂锅",
+   "cells": 2
+  },
+  "8": {
+   "id": "buding",
+   "name": "围裙",
+   "cells": 1
+  }
+ }
+}

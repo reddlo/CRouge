@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="314 56" data-mouth="209 151" data-open="256 437">
+  <g id="pad">
+    <path d="M72 422L163 441L152 479L61 460Z" fill="#748249" />
+  </g>
+  <g id="belly">
+    <path d="M99 332Q149 210 225 104Q280 16 444 35C298 100 218 217 176 343Z" fill="#FFFCF3" />
+    <path d="M99 328 190 347 162.94 440.99 72 422 61 460Z" fill="#FFFCF3" />
+    <path d="M319 309A65 65 0 1 1 189 309A65 65 0 1 1 319 309Z" fill="#FFFCF3" transform="translate(30 0) translate(-97.79 -118.97) scale(1.385 1.385)" />
+  </g>
+  <g id="ink">
+    <path d="M99 332Q149 210 225 104Q280 16 444 35C298 100 218 217 176 343Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" />
+    <path d="M99 328L190 347L152 479L61 460Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" />
+    <path d="M72 422L163 441L152 479L61 460Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" />
+    <path d="M443 35V355" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" />
+    <path d="M441 35L300 138L284 213M177 174L246 198" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" />
+    <path d="M319 309A65 65 0 1 1 189 309A65 65 0 1 1 319 309Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(30 0) translate(-97.79 -118.97) scale(1.385 1.385)" />
+    <path d="M254 309L302 356H332" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(30 0) translate(-97.79 -118.97) scale(1.385 1.385)" />
+    <path d="M312 343H334V369H312Z" fill="#181926" transform="translate(30 0) translate(-97.79 -118.97) scale(1.385 1.385)" />
+    <path d="M393 214Q444 247 393 316Q339 247 393 214Z" fill="#FFFCF3" transform="translate(50 133)" />
+    <path d="M393 214Q444 247 393 316Q339 247 393 214Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(50 133)" />
+    <path d="M393 214Q425 237 416 260H369Q361 235 393 214Z" fill="#748249" transform="translate(50 133)" />
+    <path d="M393 214Q425 237 416 260H369Q361 235 393 214Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(50 133)" />
+    <path d="M393 316V342" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(50 133)" />
+  </g>
+  <g id="cuts">
+    <path d="M125 348L100 423L118 354Z" fill="#FFFCF3" />
+  </g>
+</svg>

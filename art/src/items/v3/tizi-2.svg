@@ -13,9 +13,9 @@
     <path d="M122 70H363V108H122Z" fill="#FFFCF3"/>
   </g>
   <g id="ink" transform="translate(18.2 24.1) scale(0.929 0.906)">
-    <path d="M324 105H359L462 423H421L335 148Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M324 105H359L462 423H421L335 148Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M317 110H366L344 185H297Z" fill="#FFFCF3"/>
-    <path d="M122 108H174L78 444H21Z M315 108H372L276 444H219Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M122 108H174L78 444H21Z M315 108H372L276 444H219Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M165.4 138h141l-15 52h-141Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
     <path d="M160.4 156h141" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
     <path d="M143.4 215h141l-15 52h-141Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
@@ -24,8 +24,8 @@
     <path d="M116.4 310h141" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
     <path d="M99.4 369h141l-15 52h-141Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
     <path d="M94.4 387h141" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M122 70L151 47H392L363 70V108H122Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
-    <path d="M363 70L392 47V85L363 108Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M122 70L151 47H392L363 70V108H122Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M363 70L392 47V85L363 108Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M122 70H363" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
   </g>
   <g id="cuts" transform="translate(18.2 24.1) scale(0.929 0.906)">

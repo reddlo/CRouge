@@ -1,0 +1,152 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "taotong",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "qigubao",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "chaowang",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "tuoan",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "ganchen",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 1 格",
+  "id": "qigubao",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "taotong",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 5 格",
+  "id": "chaowang",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 6 格",
+  "id": "menqibao",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 2 格",
+  "id": "chuihuotong",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 7 格",
+  "id": "zhaoli",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "tuoan",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 1.0 格",
+  "id": "qigubao",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 2.0 格",
+  "id": "chaowang",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "taotong",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "tuoan",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "ganchen",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 9.0 格",
+  "id": "menqibao",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "chuihuotong",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "zhaoli",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "nidou",
+  "tier": 1
+ },
+ {
+  "where": "战斗 我方 第 1 格",
+  "id": "qigubao",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "taotong",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 4 格",
+  "id": "menqibao",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 5 格",
+  "id": "zhaoli",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 6 格",
+  "id": "nidou",
+  "tier": 2
+ },
+ {
+  "where": "战斗 对方 第 1 格",
+  "id": "chaowang",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "tuoan",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 4 格",
+  "id": "chuihuotong",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "zhuangmenmu",
+  "tier": 1
+ }
+]

@@ -248,10 +248,10 @@ def _star_side(item_id, tier):
 
 
 def _same_lineup(a, b, keys=()):
-    """件和顺序一样、招里点名的件（key）用的是不是★那套也一样：招和话还对得上。别的件档次怎么改都不算变。"""
-    if [u["id"] for u in a] != [u["id"] for u in b]:
-        return False
-    return all(_star_side(u["id"], u["tier"]) == _star_side(v["id"], v["tier"]) for u, v in zip(a, b) if u["id"] in keys)
+    """招里点名的件（key）都还在、用的是不是★那套也一样：招还对得上。陪衬换档、拿掉都不算变（话里提到陪衬的另由 check_foes 查）。"""
+    sa = {u["id"]: _star_side(u["id"], u["tier"]) for u in a if u["id"] in keys}
+    sb = {u["id"]: _star_side(u["id"], u["tier"]) for u in b if u["id"] in keys}
+    return sa == sb            # 招里点名的件都还在、★那一侧没变；陪衬拿掉几件不算变
 
 
 def keep_words(day, rows):

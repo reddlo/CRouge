@@ -3,11 +3,13 @@
     <path fill="#594469" d="M178 63 L193 41 L310 29 L333 60 L314 93 L203 99 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(256 256) scale(1.075 .92) translate(-256 -256)">
-    <path id="cavity" d="M203 105 L307 99 L313 140 C515 156 496 397 350 458 Q250 494 153 458 C18 398 1 156 199 138 Z"/>
+    <path id="cavity" d="M202 104L307 98L310 145C507 157 505 406 361 456L364 493Q257 516 145 493L149 456C8 411 -7 158 199 147Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(256 256) scale(1.075 .92) translate(-256 -256)">
-    <path fill-rule="evenodd" d="M190 91 L319 85 L323 133 C529 145 513 421 375 465 L378 503 Q260 531 131 503 L135 465 C-1 422 -24 145 186 135 Z M216 111 L293 107 L297 155 C493 170 485 389 351 448 Q258 477 161 448 C27 389 19 170 212 157 Z"/>
-    <path fill-rule="evenodd" d="M166 104 L185 35 L306 19 L342 88 L323 105 L196 116 Z M190 85 L200 55 L302 42 L320 80 L276 88 L257 69 L252 91 L209 94 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M202 104L307 98L310 145C507 157 505 406 361 456L364 493Q257 516 145 493L149 456C8 411 -7 158 199 147Z"/>
+    <path fill="#181926" d="M142 442Q258 485 369 442L364 493Q261 518 145 493Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M182 94L195 47L299 33L326 85L317 93L198 103Z"/>
+    <path fill="#181926" d="M249 99L257 69L283 98Z"/>
     <path fill="#594469" d="M163 56 L322 38 L327 54 L163 73 L142 93 L129 80 L150 64 L126 55 L136 36 Z"/>
     <path fill="none" stroke="#594469" stroke-width="26" d="M34 253 Q250 305 473 253 M29 311 Q256 372 480 311 M56 375 Q253 448 457 375"/>
     <path fill="#594469" d="M26 298 L88 336 L69 378 L117 452 L89 466 L55 407 L62 491 L24 478 L29 368 Z"/>

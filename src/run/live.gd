@@ -20,7 +20,7 @@ static func cards(s: Dictionary) -> Array:
 	if s["shelf"].is_empty() and s["planks"].is_empty():
 		return []
 	# 先拿影响阵容的那几样做键，命中就不必再拼阵容（预览一次要在 10 毫秒内）
-	# 阵容上下文读的也要进键：今天花了多少、交了几件（半截墙、旧账本读它们，审查二 covered 2）
+	# 阵容上下文读的也要进键：今天花了多少、交了几件（半截墙、大沙发读它们，审查二 covered 2）
 	var key := JSON.stringify([s["shelf"], s["planks"], s["quests"], s["day"], s.get("switches", []), s["money"], s.get("handle", ""), s.get("history", []),
 		s.get("spent", 0), s.get("spent_total", 0), s.get("delivered", 0), s.get("rank", 0), s.get("flags", {})])
 	if _cache.has(key):
