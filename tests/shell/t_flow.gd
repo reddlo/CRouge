@@ -100,23 +100,36 @@ func seed_per_run() -> void:
 	m.args["seed"] = 77
 	m.meta["runs"] = 0
 	m.new_run()
+	await _idle(m)
 	var first := int(m.state.seed)
 	m.meta["runs"] = 1
 	m.new_run()
+	await _idle(m)
 	t.ok(first == 77, "第一局用 --seed")
 	t.ok(int(m.state.seed) != first, "第二局的种子跟第一局不同")
 	await _done(m)
+
+
+## 开局、继续在后台线程算（换页不卡），等它算完。
+func _idle(m: Node) -> void:
+	var guard := 0
+	while m.busy() and guard < 600:
+		await tree.process_frame
+		guard += 1
+	await tree.process_frame
 
 
 ## 第 6 条：有局在打时点「新的一局」先问；选「收起它」才开新的，旧的另存。
 func confirm_new() -> void:
 	var m := await _main("new")
 	m.new_run()
+	await _idle(m)
 	m.state = {}
 	m.on_action({"do": "new"})
 	t.ok(m.dialog.is_open(), "有局时点新的一局要问")
 	t.ok(m.state.is_empty(), "问的时候不开新局")
 	m.dialog._pick(1)
+	await _idle(m)
 	t.ok(not m.state.is_empty(), "选「开始新游戏」才开")
 	var files := Array(DirAccess.get_files_at(m.store.dir))
 	t.ok(files.any(func(n: String) -> bool: return n.begins_with("abandoned-")), "旧的那局另存了")

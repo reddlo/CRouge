@@ -20,6 +20,7 @@ const Args := preload("res://src/shell/args.gd")
 const Sound := preload("res://src/shell/sound.gd")
 const Dialog := preload("res://src/shell/dialog.gd")
 const SeenMarks := preload("res://src/shell/seen_marks.gd")
+const Warm := preload("res://src/shell/warm.gd")
 const Lock := preload("res://src/shell/lock.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
@@ -122,6 +123,7 @@ func _boot() -> void:
 		dialog.ask("游戏已经在运行。同一份存档同时只能打开一个窗口，否则进度会互相覆盖。这个窗口将会关闭。", ["确定"])
 		return
 	boot["frame1"] = Time.get_ticks_msec()
+	WorkerThreadPool.add_task(ArtDerived.load_now, false, "shell:derived")   # 图上的外框、轮廓（打包前算好的）后台读进来
 	var data: Dictionary = RunData.get_all()  # 数据表在主线程读一次，后台线程只读不写
 	stage.catalog = RunData.items()
 	boot["data"] = Time.get_ticks_msec()
@@ -158,6 +160,11 @@ func _title_drawn() -> void:
 	boot["video_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1)
 	boot["texture_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1)
 	print("SHELL_BOOT " + JSON.stringify(boot))
+	Warm.enabled = not args.has("no-warm")
+	Warm.scenes = not args.has("no-warm-scenes")
+	Warm.people = not args.has("no-warm-people")
+	if not args.has("no-prebuild"):
+		stage.warm()   # 标题画出来以后再在空闲里备各页，不拖慢开机
 	if args.has("quit-at-title"):
 		for i: int in 3:
 			await get_tree().process_frame
@@ -179,11 +186,19 @@ func _process(_delta: float) -> void:
 
 ## 现在该给玩家看的那一张。
 func current_view() -> Dictionary:
+	var _c := FrameCost.begin()
+	var _r = _current_view_raw()
+	FrameCost.add("算画面", _c)
+	return _r
+
+func _current_view_raw() -> Dictionary:
 	if not overlays.is_empty():
 		return Views.overlay(overlays.back(), self)
 	if state.is_empty():
 		return Views.title(self)
-	var v: Dictionary = RunFlow.view(state)
+	# 动作在后台线程算完时顺手把下一页的画面也算好了（_act_and_view）：主线程不再当场算
+	var v: Dictionary = _prepared.view if is_same(_prepared.get("state"), state) and not (_prepared.view as Dictionary).is_empty() else RunFlow.view(state)
+	_prepared = {}
 	v["preview"] = preview_for(state)
 	var phase := str(v.get("phase", ""))
 	if phase in ["battle", "result"]:
@@ -207,6 +222,68 @@ func preview_for(snap: Dictionary) -> Callable:
 		if not has:
 			return {"ok": false, "error": "暂时无法预览"}
 		return flow.call("preview", snap, action)
+
+
+## 后台线程里：算动作，成了就接着算下一页的画面、读好那一页要用的图（主线程拿来就画）。
+var _prepared: Dictionary = {}
+var _warm_hold: Array = []
+var _title_hold: Array = []
+
+## 下一页要用、还没读过的图（后台线程列好的路径），主线程分几帧读好再换页：每帧最多读 8 毫秒，
+## 读的时候上一页照常画，换页那一帧不再当场读图。读过的（引擎缓存里有）一下就拿到。
+var _loading := false
+
+func _load_then_refresh(paths: Array) -> void:
+	_loading = true
+	var list: Array = []
+	var t0 := Time.get_ticks_msec()
+	for p: Variant in paths:
+		if not p is String:
+			continue
+		if Time.get_ticks_msec() - t0 > 8:
+			await get_tree().process_frame
+			t0 = Time.get_ticks_msec()
+		# 走界面自己的读图入口：物品图那边还要补 mipmap、进它的缓存，这些也放在这几帧里做完
+		var t: Resource = ItemArt.portrait(p) if p.contains("/characters/") else (ItemArt.scene(p) if p.contains("/scenes/") else ItemArt.texture(p))
+		if t != null:
+			list.append(t)
+	_hold_warm(list)
+	_loading = false
+	refresh()
+
+## 读好的图：画出来以后界面自己的缓存就接手了，过两帧放掉（没画到的不白占显存）。
+## 结局页顺带读好的标题三层另外收着，回到标题、开了新局再放。
+func _hold_warm(list: Array) -> void:
+	_warm_hold = list
+	for t: Variant in list:
+		if t is Texture2D and (t as Texture2D).resource_path.contains("/scenes/title"):
+			_title_hold.append(t)
+	if str(state.get("phase", "")) != "end" and not state.is_empty():
+		_title_hold.clear()
+	_drop_warm.call_deferred(list)
+
+func _drop_warm(list: Array) -> void:
+	for i: int in 2:
+		await get_tree().process_frame
+	if _warm_hold == list:
+		if args.has("warm-audit"):
+			# 先读了却没人用的图（只剩这里拿着）：长跑时看先读得准不准
+			for t: Variant in list:
+				if t is Resource and (t as Resource).get_reference_count() <= 3:
+					print("WARM_UNUSED %s" % (t as Resource).resource_path)
+		_warm_hold = []
+
+static func _act_and_view(before: Dictionary, a: Dictionary, settings: Dictionary = {}, catalog: Variant = null) -> Dictionary:
+	var r: Dictionary = RunFlow.act(before, a)
+	if bool(r.get("ok", false)) and r.get("state") is Dictionary:
+		var v: Dictionary = RunFlow.view(r.state)
+		r["view"] = v
+		r["warm"] = Warm.textures(v)
+		if str(v.get("phase", "")) == "battle" and catalog != null:
+			var seen: Dictionary = v.duplicate()
+			seen["settings"] = settings
+			r["battle_prep"] = Stage.prepare(seen, catalog)   # 战斗日志和谱也在后台排好
+	return r
 
 
 func refresh() -> void:
@@ -253,15 +330,15 @@ func _end_next(v: Dictionary) -> void:
 
 
 func busy() -> bool:
-	return worker.busy()
+	return worker.busy() or _loading
 
 
 func on_action(a: Dictionary) -> void:
 	guard.note("act %s" % JSON.stringify(a))
 	if args.has("verbose"):
 		print("SHELL act %s busy=%s" % [JSON.stringify(a), worker.busy()])
-	if worker.busy():
-		return  # 上一下还在算，这一下不收
+	if busy():
+		return  # 上一下还在算（或下一页的图还在读），这一下不收
 	var what := str(a.get("do", ""))
 	if Views.handles(what, self):
 		sound.on_page_turn()
@@ -274,10 +351,19 @@ func on_action(a: Dictionary) -> void:
 		return
 	var before: Dictionary = state
 	_pending = a
-	worker.start("act", func() -> Dictionary: return RunFlow.act(before, a))
+	var settings: Dictionary = Prefs.for_view(prefs)
+	var catalog: Variant = stage.catalog
+	worker.start("act", func() -> Dictionary: return _act_and_view(before, a, settings, catalog))
 
 
 func _on_done(tag: String, r: Variant) -> void:
+	if tag == "open" and r is Dictionary:
+		state = r.state
+		_prepared = {"state": state, "view": r.view}
+		if bool(r.get("save", false)):
+			store.save_run(state)
+		_load_then_refresh(r.get("warm", []))
+		return
 	if tag != "act" or not r is Dictionary:
 		return
 	sound.on_act(_pending, bool(r.get("ok", false)))
@@ -290,6 +376,9 @@ func _on_done(tag: String, r: Variant) -> void:
 		return
 	var was := str(state.get("phase", ""))
 	state = r.state
+	_prepared = {"state": state, "view": r.get("view", {})}
+	if r.get("battle_prep") is Dictionary:
+		stage.prime(r.battle_prep)
 	if was == "handle" and str(state.phase) != "handle" and int(meta.get("runs", 0)) == 0:
 		state["fams"] = FIRST_FAMS.duplicate()
 	if _run_over():
@@ -302,9 +391,9 @@ func _on_done(tag: String, r: Variant) -> void:
 		# 战后分析页撤掉（主人 12-26）：胜负在战斗画面上写，点「继续」直接走过结果那一步，不再停一下
 		var after: Dictionary = state
 		_pending = {"do": "next"}
-		worker.start("act", func() -> Dictionary: return RunFlow.act(after, {"do": "next"}))
+		worker.start("act", func() -> Dictionary: return _act_and_view(after, {"do": "next"}))
 		return
-	refresh()
+	_load_then_refresh(r.get("warm", []))
 
 
 func _refuse(why: String) -> void:
@@ -360,10 +449,13 @@ func new_run() -> void:
 	if args.has("seed"):
 		# --seed 只定第一局；之后每局加上打完的局数，第二局不会跟第一局一模一样
 		seed = int(args["seed"]) + int(meta.get("runs", 0))
-	state = RunFlow.new_run(seed, "", 0, meta)
+	# 开局和头一页的画面在后台线程算（主线程点下去那一帧不卡），算完在 _on_done 换上、存盘、画
+	var m0: Dictionary = meta
 	overlays.clear()
-	store.save_run(state)
-	refresh()
+	worker.start("open", func() -> Dictionary:
+		var s := RunFlow.new_run(seed, "", 0, m0)
+		var v := RunFlow.view(s)
+		return {"state": s, "view": v, "warm": Warm.textures(v), "save": true})
 
 
 ## 有局在打时点「新的一局」先问一句（审查外壳 6，统筹定）。
@@ -383,9 +475,15 @@ func ask_new() -> void:
 
 
 func continue_run() -> void:
-	state = store.load_run()
+	var loaded: Dictionary = store.load_run()
 	overlays.clear()
-	refresh()
+	if loaded.is_empty():
+		state = {}
+		refresh()
+		return
+	worker.start("open", func() -> Dictionary:
+		var v := RunFlow.view(loaded)
+		return {"state": loaded, "view": v, "warm": Warm.textures(v), "save": false})
 
 
 ## 存好回标题；没存成就留在原地问（审查外壳 7）。

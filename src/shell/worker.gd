@@ -36,7 +36,9 @@ func _process(_delta: float) -> void:
 		WorkerThreadPool.wait_for_task_completion(id)
 		var j: Dictionary = _jobs[id]
 		_jobs.erase(id)
+		var c := FrameCost.begin()
 		done.emit(j.tag, j.box.r)
+		FrameCost.add("收结果", c)   # 算完回到主线程以后做的全部（校验、存档、算画面、换页）
 	if _jobs.is_empty():
 		set_process(false)
 
