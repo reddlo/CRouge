@@ -224,6 +224,8 @@ static func _parts(s: Dictionary, ch: Dictionary, bind: Dictionary) -> Dictionar
 			continue
 		var k := str(v.keys()[0])
 		var t := RunMarks.of(s, v, bind)
+		if k == "help":
+			t = RunMarks.GOOD + RunMarks._story_text(s, k, v[k]) if RunMarks._story_text(s, k, v[k]) != "" else ""
 		if t == "":
 			continue
 		if RunMarks.is_good(k, v[k]):
