@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="tuowang" data-name="拖网" data-slots="2" data-tier="0" data-hook="255 73" data-mouth="246 130" data-open="256 280">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#594469" d="M44 53 Q216 126 449 53 L456 138 Q209 206 49 136 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M51 90 Q235 151 445 89 L456 209 Q416 210 378 231 Q226 301 94 227 L56 215 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M25 31 Q216 115 466 34 L477 230 Q427 213 390 240 Q240 315 89 233 L34 224 Z M58 95 Q235 161 439 95 L448 199 Q406 196 373 224 Q223 287 101 218 L62 211 Z M52 65 Q236 133 439 64 L439 81 Q238 150 55 81 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M44 212 L59 342 M464 221 L462 355 M49 216 L182 322 L338 394 M162 261 L322 321 L462 352 M318 254 L464 299 M51 279 L198 392 M178 256 L51 279 M339 258 L182 322 L59 342 M461 218 L322 321 L198 392 M463 299 L338 394"/>
+    <path d="M49 334 L66 328 L75 346 C108 373 86 407 57 400 C23 393 20 365 49 344 Z M188 383 L208 383 V397 C233 422 219 450 196 450 C169 450 161 419 188 396 Z M327 392 L350 385 V407 C394 436 368 480 337 480 C298 480 283 437 327 406 Z M452 345 H473 V366 C504 397 479 428 451 417 C425 408 432 378 452 367 Z"/>
+    <path d="M76 57 L100 234 L151 254 L136 234 L112 184 L132 195 L91 57 Z M447 84 L391 140 L450 120 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M84 78 L109 168 L104 131 Z M314 442 Q323 427 345 423 L332 432 Z M51 357 L69 353 L58 361 Z"/>
+  </g>
+</svg>
