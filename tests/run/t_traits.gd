@@ -168,7 +168,7 @@ func p_map_line() -> void:
 
 ## 居民的名字给玩家看时走 roles.json：有 role 写「role show」，没有只写 show；货郎那句也是。
 func p_who_show() -> void:
-	ok(RunWords.who_show("撑着") == "大口袋" and RunWords.who_show("掂掂") == "郎中 掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
+	ok(RunWords.who_show("撑着") == "大口袋" and RunWords.who_show("掂掂") == "郎中掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
 	var s := RunFlow.new_run(11, "plain", 0, {"runs": 2})
 	s["day"] = 2
 	RunPeddler.enter(s)
@@ -187,7 +187,7 @@ func p_count_words_big() -> void:
 			bad.append("%d → %s（应为 %s）" % [n, got, want[n]])
 	ok(bad.is_empty(), "数写成汉字 %s" % "；".join(bad))
 	var rp := RunWords.battle_report({"winner": 0, "pressure": [23456, 1], "calls": [], "shares": []})
-	ok(str(rp.get("text", "")).contains("两万三千四百五十五"), "战后那句重量过万也写得出 %s" % str(rp))
+	ok(str(rp.get("text", "")).contains("你这边重了 23455"), "垫子报的那句重量过万也写得出（盲评 12-27 改数字） %s" % str(rp))
 
 
 ## 特色还没出现的那天（两片、隔代第 1 天），路口写「卖 N 件物品。」，N 是真件数。

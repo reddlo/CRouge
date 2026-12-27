@@ -42,7 +42,10 @@ static func _one(sc: Dictionary) -> Dictionary:
 			if not errs.has(e):
 				errs.append(e)
 	var first: Array = runs[0]["choices"] if not runs.is_empty() else []
-	return {"id": str(sc["id"]), "day": sc.get("when", {}).get("day", []), "opened": not runs.is_empty(),
+	var body: Dictionary = runs[0]["body"] if not runs.is_empty() else {}
+	var names: Dictionary = runs[0]["names"] if not runs.is_empty() else {}
+	var replies: Array = runs[0]["replies"] if not runs.is_empty() else []
+	return {"id": str(sc["id"]), "day": sc.get("when", {}).get("day", []), "opened": not runs.is_empty(), "body": body, "names": names, "replies": replies,
 		"runs": runs.size(), "choices": first, "errs": errs}
 
 
@@ -199,7 +202,17 @@ static func _read(sc: Dictionary, s: Dictionary, day: int, how: String) -> Dicti
 				continue
 			if rest == b["list"] or (rest.is_empty() and ((b["list"] as Array) == [RunMarks.NONE] or (b["list"] as Array) == [RunMarks.STORY])):
 				errs.append("%s：「%s」花了代价，换来的和不花的「%s」一样" % [where, a["text"], b["text"]])
-	return {"day": day, "how": how, "where": where, "choices": rows, "errs": errs}
+	var replies: Array = []
+	for c in cs:
+		var rp: Variant = c.get("reply")
+		replies.append({"who": str(rp.get("who", "")) if rp is Dictionary and rp.get("who") != null else "",
+			"text": RunEvents.fill(s, str(rp.get("text", "")), bind) if rp is Dictionary else "",
+			"aside": RunEvents.fill(s, str(rp.get("aside", "")), bind) if rp is Dictionary else ""})
+	var names := {}
+	for key in bind:
+		if not str(key).contains("."):
+			names[key] = RunMarks._n(s, bind, "$" + str(key))
+	return {"day": day, "how": how, "where": where, "choices": rows, "errs": errs, "body": v["body"], "names": names, "replies": replies}
 
 
 ## 一个选项的好处、代价各会写成哪几句（和小字同一套生成）。
