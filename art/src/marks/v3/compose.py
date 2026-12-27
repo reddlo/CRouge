@@ -1,7 +1,8 @@
 """小图标拼图：按 marks.json 每枚一行（底 + 一到三个部件），拼出分层 SVG 和 192 见方 PNG。
 
     py -3 -B art/src/marks/v3/compose.py check            只检查
-    py -3 -B art/src/marks/v3/compose.py write            检查并写进 assets/art/marks/<组>/（文件名不变）
+    py -3 -B art/src/marks/v3/compose.py write            检查并把分层 SVG 和 192 PNG 出到 art/src/marks/v3/out/<组>/
+    py -3 -B art/src/marks/v3/compose.py write --assets   底和部件全是正式稿时才放行，写进 assets/art/marks/<组>/（文件名不变）；有占位稿就报出来、不写
     py -3 -B art/src/marks/v3/compose.py sheets           拼四张总图到 art/src/marks/v3/sheets/
 
 部件先找正式稿 art/src/marks/v3/parts/<名字>.svg（100 见方、中心原点，只要 <svg> 里面的图形），
@@ -159,19 +160,39 @@ def build(rows):
     return out, bad, clashes
 
 
-def write(out):
+def placeholders(out):
+    """还没有正式稿（art/src/marks/v3/parts/ 里没有）的底和部件。"""
+    need = set()
+    for row, _, _ in out.values():
+        need.add(f"base-{row['base']}")
+        need.update(p["p"] for p in row["parts"])
+    return sorted(n for n in need if not (HERE / "parts" / f"{n}.svg").exists())
+
+
+def write(out, assets=False):
+    """拼好的 SVG 和 PNG 出到 art/src/marks/v3/out/；正式稿齐了，加 --assets 才写进 assets/art/marks。"""
+    for g in GROUP_DIR:
+        d = HERE / "out" / g
+        d.mkdir(parents=True, exist_ok=True)
+        for k, (row, svg, pic) in out.items():
+            if row["group"] == g:
+                (d / f"{k}.svg").write_text(svg, "utf8")
+                pic.save(d / f"{k}.png")
+    print("拼图写到", HERE / "out")
+    if not assets:
+        return
+    missing = placeholders(out)
+    if missing:
+        raise SystemExit(f"还有 {len(missing)} 个底或部件是占位稿，不写进 assets：{'、'.join(missing)}")
     n = 0
     for g, d in GROUP_DIR.items():
         meta = json.loads((ROOT / f"assets/art/marks/{d}/meta.json").read_text("utf8"))
-        svg_dir = HERE / "out" / d
-        svg_dir.mkdir(parents=True, exist_ok=True)
         for k, item in meta["items"].items():
             if k not in out:
                 print("meta 里有、数据里没有：", d, k)
                 continue
             row, svg, pic = out[k]
             pic.save(ROOT / f"assets/art/marks/{d}/{item['file']}")
-            (svg_dir / f"{k}.svg").write_text(svg, "utf8")
             n += 1
     print("写入", n, "张")
 
@@ -208,7 +229,7 @@ def main():
     action = sys.argv[1] if len(sys.argv) > 1 else "check"
     out, bad, clashes = build(load())
     if action == "write":
-        write(out)
+        write(out, assets="--assets" in sys.argv)
     if action in ("write", "sheets"):
         sheets(out)
     sys.exit(1 if bad else 0)

@@ -1,7 +1,7 @@
 # 派工单：小图标的底和部件（188 枚拼图用）
 
 188 枚不逐张画，只画 6 个底和下面这些部件，`art/src/marks/v3/compose.py` 按 `marks.json` 拼出全部 188 张（分层 SVG + 192 见方 PNG）。
-现在用的是占位的简单形状（`art/src/marks/v3/shapes.py`），布局和分得开已经按占位调过。正式稿到了直接放进 `art/src/marks/v3/parts/`，重跑 `compose.py write` 就换上，不用再调位置。
+现在用的是占位的简单形状（`art/src/marks/v3/shapes.py`），布局和分得开已经按占位调过。正式稿到了直接放进 `art/src/marks/v3/parts/`，重跑 `compose.py write` 就换上，不用再调位置；6 个底和全部部件都是正式稿以后，`compose.py write --assets` 才会写进游戏资源（有占位稿会拒绝）。
 
 ## 交稿格式
 
@@ -84,5 +84,5 @@
 ## 交稿以后
 
 1. 放进 `art/src/marks/v3/parts/`，跑 `py -3 -B -X utf8 art/src/marks/v3/compose.py check`：出框、多色、水蓝、同组 48 像素分不开都会报。
-2. 过了跑 `compose.py write`，PNG 直接进 `assets/art/marks/planks|parts|dents|flaws`，文件名不变，游戏那边不用改；四张总图进 `art/src/marks/v3/sheets/`。
+2. 过了跑 `compose.py write`，拼图出到 `art/src/marks/v3/out/`，四张总图进 `art/src/marks/v3/sheets/`；全部正式稿到齐后跑 `compose.py write --assets`，PNG 进 `assets/art/marks/planks|parts|dents|flaws`，文件名不变，游戏那边不用改。
 3. 有一枚要单独调（换部件、挪位置），改 `rows.py` 的 OVERRIDE，不改正式部件。
