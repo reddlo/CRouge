@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 53" data-mouth="256 273" data-open="256 456">
+  <g id="pad">
+    <ellipse cx="256" cy="337" rx="189" ry="108" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M226 44 H286 V249 H226Z" fill="#FFFCF3"/>
+    <path d="M67 337 A189 108 0 0 0 445 337 Q256 268 67 337Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M226 44 H286 V249 H226Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M218 39 H294 v45 H218Z" fill="#181926"/>
+    <path d="M218 125 H294 v45 H218Z" fill="#181926"/>
+    <path d="M218 211 H294 v45 H218Z" fill="#181926"/>
+    <path d="M230 435 H282 L256 490Z" fill="#181926"/>
+    <ellipse cx="256" cy="337" rx="189" ry="108" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M67 337 Q256 268 445 337" fill="none" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts">
+    <path d="M106 310 Q122 257 218 251 Q135 268 106 310Z" fill="#FFFCF3"/>
+  </g>
+</svg>

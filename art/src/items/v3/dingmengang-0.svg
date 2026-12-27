@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="376 83" data-mouth="305 201" data-open="256 331">
+  <g id="pad">
+    <path d="M299 53 L467 79 V441 H299Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M355 62 L467 79 V441 H355Z" fill="#FFFCF3"/>
+    <path d="M54 326 L299 148 L299 301 L155 438Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M299 53 L467 79 V441 H299Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M355 68 V436 M307 84 L462 107 M311 409 H461" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M462 323 L427 342 L464 337Z" fill="#181926"/>
+    <path d="M54 326 L299 148 L299 301 L155 438Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M299 144 L299 309" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M62 306 L164 436 L128 465 L25 338Z" fill="#594469" stroke="#181926" stroke-width="16"/>
+    <circle cx="427" cy="231" r="19" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M326 55 L430 73 L355 66Z M209 210 L287 154 L253 184Z" fill="#FFFCF3"/>
+  </g>
+</svg>
