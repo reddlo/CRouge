@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="daixiao"><g id="base"><path d="M50 8 L88 28 V74 L50 94 L12 74 V28 Z" fill="#FFFCF3" stroke="#181926" stroke-width="6" stroke-linejoin="round"/><rect x="45" y="13" width="10" height="10" fill="#181926"/></g><g id="part1-square" transform="translate(50 54) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3"><rect x="-34" y="-34" width="68" height="68" fill="#FFFCF3"/></g><rect x="-34" y="-34" width="68" height="68" fill="#181926"/></g><g id="part2-arrow" transform="translate(34 70) scale(0.2200) rotate(180)"><g stroke="#FFFCF3" stroke-width="31.82" stroke-linejoin="round" fill="#FFFCF3"><path d="M-42 -12 H10 V-30 L44 0 L10 30 V12 H-42 Z" fill="#FFFCF3"/></g><path d="M-42 -12 H10 V-30 L44 0 L10 30 V12 H-42 Z" fill="#181926"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="daixiao"><g id="base">
+  <path fill="#FFFCF3" stroke="#181926" stroke-width="8" stroke-linejoin="round" d="M50 9.5L88 28V77L50 92.5L12 77V28Z"/>
+  <rect x="45" y="18" width="10" height="10" rx="1" fill="#181926"/>
+</g><g id="part1-square" transform="translate(50 54) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-35.2 -38.1 H35.4 Q38.1 -38.1 38.1 -35.2 V35 Q38.1 38.1 35 38.1 H-35.4 Q-38.1 38.1 -38.1 35.2 V-35.4 Q-38.1 -38.1 -35.2 -38.1 Z"/>
+  <path fill="#FFFCF3" d="M-30.9 -28.4 L4.9 -26.7 L-23.8 -22.4 L-30.9 -22.6 Z"/>
+</g>
+  <path fill="#181926" d="M-35.2 -38.1 H35.4 Q38.1 -38.1 38.1 -35.2 V35 Q38.1 38.1 35 38.1 H-35.4 Q-38.1 38.1 -38.1 35.2 V-35.4 Q-38.1 -38.1 -35.2 -38.1 Z"/>
+  <path fill="#FFFCF3" d="M-30.9 -28.4 L4.9 -26.7 L-23.8 -22.4 L-30.9 -22.6 Z"/>
+</g><g id="part2-arrow" transform="translate(34 70) scale(0.2200) rotate(180)"><g stroke="#FFFCF3" stroke-width="31.82" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g>
+  <path fill="#181926" d="M-44 -14H3V-35L44 0L3 35V14H-44Z"/>
+</g></svg>
