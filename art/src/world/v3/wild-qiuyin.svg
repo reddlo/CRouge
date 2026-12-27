@@ -1,23 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="245 426" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
-  <g id="pad" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M26 342L113 251L476 264L487 362L481 419L38 435Z" fill="#748249"/>
-    <path d="M133 297C141 234 145 189 87 182C3 171 4 65 92 65C214 64 276 193 211 298Q174 312 133 297Z" fill="#594469"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="94 469" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke-linejoin="round" stroke-linecap="round" id="pad">
+    <path d="M40 45L128 35L167 59L153 457L116 477L34 466Z" fill="#748249" />
+    <path d="M325 271L303 345L185 454L210 408L173 422L271 272Z" fill="#594469" />
+    <path d="M234 117Q269 63 344 61L410 31L394 69L466 53L411 111Q396 138 341 148Z" fill="#594469" />
   </g>
-  <g id="belly"/>
-  <g id="ink" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M26 342L113 251L476 264L487 362L481 419L38 435Z" fill="#748249" stroke="#181926" stroke-width="26"/>
-    <path d="M33 342L485 356" fill="none" stroke="#181926" stroke-width="16"/>
-    <path d="M59 391L178 387M338 381L434 380" fill="none" stroke="#181926" stroke-width="8"/>
-    <ellipse cx="172" cy="297" rx="77" ry="28" fill="#181926"/>
-    <ellipse cx="298" cy="303" rx="26" ry="17" fill="#181926"/>
-    <ellipse cx="369" cy="305" rx="26" ry="17" fill="#181926"/>
-    <ellipse cx="439" cy="307" rx="23" ry="17" fill="#181926"/>
-    <path d="M133 297C141 234 145 189 87 182C3 171 4 65 92 65C214 64 276 193 211 298Q174 312 133 297Z" fill="#594469" stroke="#181926" stroke-width="26"/>
-    <path d="M151 80Q149 147 111 193Q139 198 141 232Q197 217 224 144Q192 97 151 80Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
-    <path d="M103 69Q126 141 78 179M143 264L224 241" fill="none" stroke="#181926" stroke-width="8"/>
-    <ellipse cx="59" cy="119" rx="11" ry="11" fill="#181926"/>
+  <g stroke-linejoin="round" stroke-linecap="round" id="belly" />
+  <g stroke-linejoin="round" stroke-linecap="round" id="ink">
+    <path d="M40 45L128 35L167 59L153 457L116 477L34 466Z" fill="#748249" stroke="#181926" stroke-width="26" />
+    <path d="M128 37L116 472" fill="none" stroke="#181926" stroke-width="16" />
+    <path d="M68 407L66 445M82 57L81 84M61 331L60 354" fill="none" stroke="#181926" stroke-width="8" />
+    <ellipse cx="89" cy="144" rx="19" ry="20" fill="#181926" />
+    <ellipse cx="87" cy="213" rx="19" ry="20" fill="#181926" />
+    <ellipse cx="85" cy="282" rx="19" ry="20" fill="#181926" />
+    <path d="M289 265L194 285L147 256M194 285L140 302 M289 308L186 350L139 335M186 350L137 375" fill="none" stroke="#181926" stroke-width="26" />
+    <path d="M162 265L184 282L150 299M157 342L175 350L146 366" fill="none" stroke="#FFFCF3" stroke-width="8" />
+    <path d="M325 271L303 345L185 454L210 408L173 422L271 272Z" fill="#594469" stroke="#181926" stroke-width="26" />
+    <path d="M234 126Q271 84 333 88Q395 94 392 169C426 207 449 279 409 322Q366 373 284 353Q208 335 227 251Q233 221 271 187Q234 173 234 126Z" fill="#FFFCF3" stroke="#181926" stroke-width="26" />
+    <path d="M234 117Q269 63 344 61L410 31L394 69L466 53L411 111Q396 138 341 148Z" fill="#594469" stroke="#181926" stroke-width="26" />
+    <path d="M235 113Q301 75 368 130L392 169Q355 147 323 170Q282 200 236 157Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" />
+    <path d="M228 108L101 143L237 158L247 134Z" fill="#FFFCF3" stroke="#181926" stroke-width="26" />
+    <ellipse cx="293" cy="133" rx="13" ry="13" fill="#181926" />
+    <path d="M361 198Q446 221 428 311L404 388L373 364L351 393Q283 320 311 247Q330 200 361 198Z" fill="#181926" stroke="#181926" stroke-width="16" />
+    <path d="M335 248Q354 280 394 278M328 290Q341 310 364 314" fill="none" stroke="#FFFCF3" stroke-width="16" />
   </g>
-  <g id="cuts" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M67 89Q78 83 89 86" fill="none" stroke="#FFFCF3" stroke-width="8"/>
+  <g stroke-linejoin="round" stroke-linecap="round" id="cuts">
+    <path d="M313 87Q333 80 359 84M232 389L248 373" fill="none" stroke="#FFFCF3" stroke-width="8" />
   </g>
 </svg>
