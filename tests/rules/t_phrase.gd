@@ -78,12 +78,12 @@ static func _def_case() -> Array:
 	return []
 
 
-## 战斗里对方的卡左右对调：瓦刀「右边的物品」在对方那边写成「左边的物品」。
+## 战斗里对方的卡左右对调：抹泥刀「右边的物品」在对方那边写成「左边的物品」。
 static func _mirror_case() -> Array:
 	var id := ""
 	var cat: RefCounted = CatalogT.default_catalog()
 	for k in cat.items:
-		if cat.items[k]["name"] == "瓦刀":
+		if cat.items[k]["name"] == "抹泥刀":
 			id = k
 	var mine := str(PhraseT.item_card(id, 0)["says"][0]["text"])
 	var theirs := str(PhraseT.item_card(id, 0, true)["says"][0]["text"])
@@ -103,12 +103,12 @@ static func _round5_case() -> Array:
 		out.append("圆底锅 4 级：还有「是右边那件放的」")
 	var well: Array = says.call("luojingshi", 2)
 	if not "".join(well).contains("我方的块掉水时：再") or not "".join(well).contains("对方的块掉水时：再"):
-		out.append("井口石 3 级：两个条件要各一行：%s" % str(well))
+		out.append("水井 3 级：两个条件要各一行：%s" % str(well))
 	var jar := "".join(says.call("fengnitan", 2))
 	if jar.contains("多出的") or not jar.contains("并放一团重"):
 		out.append("老酒坛 3 级：减速封顶要写成放多重的泥巴：%s" % jar)
 	if not PhraseStar.star_note("guntong", 2).begins_with("更强：圆球 "):
 		out.append("滚桶升 3 级只是数字变大，要写「更强：圆球 A → B 重」：%s" % PhraseStar.star_note("guntong", 2))
 	if not PhraseStar.star_note("lulu", 2).begins_with("解锁新效果。"):
-		out.append("辘轳升 3 级真多了效果，要写「解锁新效果。」加新的那一行：%s" % PhraseStar.star_note("lulu", 2))
+		out.append("纺车升 3 级真多了效果，要写「解锁新效果。」加新的那一行：%s" % PhraseStar.star_note("lulu", 2))
 	return out

@@ -1,6 +1,6 @@
 {
   "id": "past_dianzi_back",
-  "title": "躺着数雨",
+  "title": "垫子回来了",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -57,7 +57,7 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "回来了。板底下顺了，你今晚的物品触发快一点。"
+        "text": "回来了。板底下顺了，你也顺。"
       },
       "later": []
     },

@@ -98,7 +98,7 @@
    {
     "uid": 2.0,
     "id": "menkan",
-    "name": "门槛",
+    "name": "捕鼠夹",
     "cells": 1,
     "cell": 2.0,
     "tier": 0,
@@ -128,7 +128,7 @@
      "text": "多一条：自己挡住圆球时，放一个重 8 的方块",
      "on": false
     },
-    "flavor": "过不去的，就别过了。",
+    "flavor": "滚过来试试。",
     "belly": {
      "kind": "空",
      "name": ""

@@ -125,6 +125,13 @@ func blocked(seg: int) -> String:
 		return why if why != "" else "只能铺在"+"、".join(names)
 	return ""
 
+## 木板卡第二行：能铺哪几段，照骨架给的 segs 写（「只能铺在内侧」的木板写「能铺：内侧」）。怎么拿、怎么铺写在下面那行提示里。
+static func seg_line(op: Dictionary) -> String:
+	var names: PackedStringArray = []
+	for k: Variant in op.get("segs",[1,2,3]):
+		names.append(["内侧","中间","外侧"][clampi(int(k),1,3)-1])
+	return "能铺："+"、".join(names)
+
 func segment(n: int) -> String:
 	return ["内侧","中间","外侧"][n-1]
 
@@ -216,11 +223,13 @@ func candidate(i: int) -> void:
 	slab(r,GREEN if i == selected else PAPER,-4+i*4)
 	if i != selected:
 		draw_rect(r,INK,false,3)
-	var info: String = str(op.name)
-	if not manual:
-		info += "  ·  "+segment(int(op.seg))
-	words(Rect2(x+18,190,364,56),info,34,fg,true)
-	Parts.paragraph(self,Rect2(x+18,250,364,170),str(op.text),24,fg,6)
+	# 跟物品货卡一个样子：图在上、字在下（名字，下面一行铺哪一段）；整句说明在右边说明栏
+	var icon := Rect2(x+200-78,192,156,118)   # 约卡片高度的一半，裁掉图标上方的空白
+	if mark_tight("planks",op.get("id",op.name),icon,i == selected):
+		tip(icon,"木板 · "+str(op.name),str(op.get("text","")))
+	words(Rect2(x+12,314,376,52),str(op.name),34,fg,true,1)
+	var where: String = "铺在"+segment(int(op.get("seg",1))) if not manual else seg_line(op)
+	words(Rect2(x+12,368,376,50),where,24,fg,false,1)
 	if not paving():
 		option(id)
 	var act: Dictionary = {} if manual else {"do":"pick","i":int(op.get("i",i))}
@@ -239,12 +248,13 @@ func surface(seg: int) -> void:
 	var mats: Array[Dictionary] = here(seg)
 	var why: String = blocked(seg) if manual else ""
 	var active: bool = aiming == seg if paving() else (not manual and int(offers[selected].get("seg",0)) == seg)
-	var fill: Color = PLUM if why != "" else (GREEN if active else PAPER)
-	var fg: Color = PAPER if fill != PAPER else INK
+	# 不能铺的段变灰（跟木板图标下面那排三格里的空格同一个意思），能铺、正对着的那段绿
+	var fill: Color = IDLE_FILL if why != "" else (GREEN if active else PAPER)
+	var fg: Color = IDLE_INK if why != "" else (PAPER if fill != PAPER else INK)
 	slab(rect,fill,-3)
 	words(Rect2(x+6,474,112,122),segment(seg)+"\n×%d" % arm(seg),30,fg,true,1,2)
 	if why != "":
-		words(Rect2(x+124,476,268,118),why,24,PAPER,false,1,3)
+		words(Rect2(x+124,476,268,118),why,24,IDLE_INK,false,1,3)
 	else:
 		for j: int in 2:
 			grain(Rect2(x+124+j*136,478,128,114),mats[j] if j < mats.size() else {},fg)
@@ -254,11 +264,17 @@ func surface(seg: int) -> void:
 		if paving():
 			option(id)
 
-## 铺好的木板是墨色牌子写名字；空位是虚线框。
+## 铺好的木板：图标，下面写名字（悬停看说明）；空位是虚线框。
 func grain(area: Rect2, material: Dictionary, ink: Color) -> void:
 	if not material.is_empty():
-		slab(area,INK,-3)
-		words(area.grow(-5),str(material.get("name",material.id)),24,PAPER,true,1,3)
+		var name: String = str(material.get("name",material.get("id","")))
+		var icon := Rect2(area.get_center().x-32,area.position.y+2,64,64)
+		if mark("planks",material.get("id",name),icon,true):
+			tip(icon,"木板 · "+name,str(material.get("text","")))
+			words(Rect2(area.position.x,area.position.y+68,area.size.x,area.size.y-68),name,24,ink,true,1,1)
+		else:
+			slab(area,INK)
+			words(area.grow(-5),name,24,PAPER,true,1,3)
 		return
 	for side: Array in [[area.position,Vector2(area.end.x,area.position.y)],[Vector2(area.end.x,area.position.y),area.end],
 			[area.end,Vector2(area.position.x,area.end.y)],[Vector2(area.position.x,area.end.y),area.position]]:

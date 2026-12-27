@@ -106,7 +106,7 @@ func _assert_pause(stage: ShellStage, page: Page, battle: Dictionary, actions: A
 func _both_sides() -> void:
 	var me := {"cells":9,"items":[]}
 	for item: Array in [["douyanban",1],["douyanban",2],["douyanban",3],["baofu",4],["gundan",6],["huiqianhe",7]]:
-		# 收银机「从左右两件里各收一些」在 3 级解锁里
+		# 宝石戒指「从左右两件里各收一些」在 3 级解锁里
 		me.items.append({"id":item[0],"tier":2 if item[0] == "huiqianhe" else 0,"cell":item[1]})
 	var foe := {"cells":9,"items":[]}
 	var opts := {"line":9000,"log":true}

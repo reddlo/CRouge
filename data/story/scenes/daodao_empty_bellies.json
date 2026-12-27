@@ -86,14 +86,20 @@
         {
           "person": {
             "who": "倒倒",
-            "key": "closed",
+            "key": "shy",
             "days": 1
+          }
+        },
+        {
+          "gain_part": {
+            "slot": "lining",
+            "from": "倒倒"
           }
         }
       ],
       "reply": {
         "who": "倒倒",
-        "text": "看我这兜做什么？里头没什么，您往旁边挪一步。"
+        "text": "看我这兜做什么？……掉了一块，您捡着，往旁边挪一步。"
       },
       "later": []
     },

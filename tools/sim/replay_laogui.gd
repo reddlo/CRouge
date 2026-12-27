@@ -1,4 +1,4 @@
-## 乙（滚球流）第 5、7 晚复盘：他存档里的木板 + 当晚架子（history 的 lineup）打当晚那位住户，数门轴加快了几回、最后速度多少、谁洒了谁。
+## 乙（滚球流）第 5、7 晚复盘：他存档里的木板 + 当晚架子（history 的 lineup）打当晚那位住户，数门把手加快了几回、最后速度多少、谁洒了谁。
 ##   godot --headless --path . -s tools/sim/replay_laogui.gd -- <last_run.json> [--swap blank1]
 ## 只读那份存档，不写任何东西。
 extends SceneTree

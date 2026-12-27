@@ -194,7 +194,7 @@ static func _one_per_line(out: Array, room: int) -> Array:
 	return res
 
 
-## 大时机包含小时机的（井口石、圆底锅）：小时机那条不并进大时机，另起一行、紧跟在后面，句首写「再」（第五轮试玩：一句两个条件读三遍才懂）。
+## 大时机包含小时机的（水井、圆底锅）：小时机那条不并进大时机，另起一行、紧跟在后面，句首写「再」（第五轮试玩：一句两个条件读三遍才懂）。
 ## 「有块掉水时：放一个重 56 的方块。」「我方的块掉水时：再放一个重 56 的方块。」
 const SUB_ON := {"sink_any": ["sink_own", "sink_opp"], "side_fall": ["out_fall", "in_fall"]}
 
@@ -223,7 +223,7 @@ static func _merge_sub(rows: Array) -> void:
 
 ## 几件一起把攒的放下来、变成同一种块的，主语并成一个（船锚，统筹 12-27）：
 ## 「左边所有物品、自己和右边所有物品，都把攒的重量全部放下来，变成方块」。
-## 同一个时候两条，只有一条限次数：并成一句，说清限的是哪条（门轴，统筹 12-27）：
+## 同一个时候两条，只有一条限次数：并成一句，说清限的是哪条（门把手，统筹 12-27）：
 ## 「我方的圆球滚动时：相邻的物品加速 3.5 秒；另外整场速度 +10%，只有这条每场最多五次。」
 static func _merge_capped(rows: Array) -> void:
 	for a in rows:
@@ -590,7 +590,7 @@ static func _stash_order(acts: PackedStringArray) -> PackedStringArray:
 			for i in acts.size():
 				if i != at:
 					out.append(acts[i])
-			# 「下次触发时」那半句放在最后（第五轮试玩：破缸「放下，放一个重 89 的方块」读不出是一块还是两块）
+			# 「下次触发时」那半句放在最后（第五轮试玩：投石机「放下，放一个重 89 的方块」读不出是一块还是两块）
 			var shape := acts[at].get_slice("变成", 1)
 			var tail := "，下次触发时变成%s放下" % shape
 			if core_len("，".join(out) + tail + "。") + 6 > MAX_CHARS:   # 连着说太长（前面还有「每 6 秒：」）：另起一句

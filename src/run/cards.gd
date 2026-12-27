@@ -123,10 +123,10 @@ static func patched(h: Dictionary, lines: Array = []) -> Dictionary:
 		else:
 			nm = str(SysData.db().get("parts", {}).get(str(p.get("part", "")), {}).get("name", p.get("part", "")))
 		var t := str(main.get("on", "")) if slot == "mouth" else str(main.get("do", ""))
-		out[slot] = {"name": nm, "text": t if t != "" else SysText.part_text(str(p.get("part", "")), h)}
+		out[slot] = {"name": nm, "text": t if t != "" else SysText.part_text(str(p.get("part", "")), h), "id": str(p.get("part", ""))}   # id：界面画配件图标
 	if str(h.get("lining", "")) != "":
 		var lid := str(h["lining"])
-		out["lining"] = {"name": str(SysData.db().get("parts", {}).get(lid, {}).get("name", lid)), "text": SysText.part_text(lid, h)}
+		out["lining"] = {"name": str(SysData.db().get("parts", {}).get(lid, {}).get("name", lid)), "text": SysText.part_text(lid, h), "id": lid}
 	return out
 
 

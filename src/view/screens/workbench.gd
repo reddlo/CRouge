@@ -244,8 +244,13 @@ func draw_parts(a: Dictionary, b: Dictionary) -> void:
 			if slot == "mouth" and slot_name == "":
 				primary(slot)
 	else:
-		part_shape(loose.slot,Vector2(304,376))
-		words(Rect2(231,566,493,101),"散装"+SLOTS[loose.slot],41,PAPER,true,1)
+		# 散装的配件：它自己的图标加名字（悬停看效果）；没有图标的旧配件照旧画口、底、垫的样子
+		var icon := Rect2(398,362,190,190)
+		if mark("parts",loose.get("id",loose.get("name","")),icon,true):
+			tip(icon,"配件 · "+str(loose.get("name","")),str(loose.get("text","")))
+		else:
+			part_shape(loose.slot,Vector2(304,376))
+		words(Rect2(231,566,493,101),str(loose.get("name","散装"+SLOTS[loose.slot])),41,PAPER,true,1)
 	cross_section(b,Rect2(1090,354,420,309))
 	target("install",Rect2(1041,334,751,356))
 	shape([891,493,945,490,945,466,1018,505,944,542,944,520,891,521],INK)

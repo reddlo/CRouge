@@ -143,7 +143,9 @@ func meta_past_migrated() -> void:
 func renamed_items_show_new_names() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
 	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "翻斗", "shiziweng": "沙漏", "huojie": "船锚",
-		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "路灯", "hulupiao": "照相机", "jiedou": "水龙头"}   # 第二份改名（renames2.md）
+		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "灯塔", "hulupiao": "画架", "jiedou": "水龙头",   # 第二份改名（renames2.md）
+		"diaolan": "热气球", "wagou": "排水管", "menkan": "捕鼠夹", "xiantuan": "毛线团", "taigang": "弹簧", "menban": "大门",
+		"kongtanzi": "泡泡水", "wudigang": "投石机", "migang": "冰屋"}   # 第四份   # 追加四件、第三份
 	var dir: String = t.temp_dir("renamed")
 	var state := RunFlow.new_run(5, "plain", 0, {})
 	var uid := 900
@@ -164,5 +166,5 @@ func renamed_items_show_new_names() -> void:
 	var past: Array = m.past[0].by_day["3"].items
 	t.ok(past.size() == 2 and RunCards.card(past[0]).get("name", "") == "鱼竿", "往局阵容里的装球袋读回来叫鱼竿")
 	t.ok(past.size() == 2 and RunCards.card(past[1]).get("name", "") == "摇篮", "往局阵容里的摇车读回来叫摇篮，不当成旧包删掉的那只摇篮")
-	t.ok((m.seen as Array).has("mendun") and RunData.item("mendun").get("name", "") == "路灯", "图鉴里见过的门墩读回来叫路灯")
+	t.ok((m.seen as Array).has("mendun") and RunData.item("mendun").get("name", "") == "灯塔", "图鉴里见过的门墩读回来叫灯塔")
 	t.ok((m.seen as Array).has("douyanban") and RunData.item("douyanban").get("name", "") == "栅栏", "图鉴里见过的斗边板读回来叫栅栏")
