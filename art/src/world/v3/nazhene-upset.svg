@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="239 439" data-facing="right" stroke-linejoin="round" stroke-linecap="round">
+  <g id="pad">
+    <path fill="#FFFCF3" d="M71 260 L197 251 L256 286 L248 427 L230 446 L96 441 L49 406 L54 347 L65 335 L57 321 Z"/>
+    <path fill="#FFFCF3" d="M185 174 L187.08 116.61 L257.28 68.64 L284.19 67.85 L327.26 130.5 L329.85 145.51 L342.26 151.76 L445.53 305.28 L451.39 325.32 L461.03 330.99 L479.8 361.72 L474.22 388.01 L390.6 444.69 L361.8 440.74 L302.64 355.15 L298.96 338.47 L286.01 331.38 L202.09 205.83 Z"/>
+  </g>
+  <g id="belly">
+    <path fill="#FFFCF3" d="M185 174 L265.81 120.33 L284.33 124.99 L355.18 230.41 L357.48 246.81 L371.27 253.35 L449.45 371.9 L474.22 388.01 L390.6 444.69 L361.8 440.74 L302.64 355.15 L298.96 338.47 L286.01 331.38 L202.09 205.83 Z"/>
+  </g>
+  <g id="ink">
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M71 260 L197 251 L256 286 L248 427 L230 446 L96 441 L49 406 L54 347 L65 335 L57 321 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M71 260 L104 302 L256 286 M104 302 L96 441"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M114 410 L117 346 M118 332 L118 325 M247 397 L224 403 L215 418"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M90 265 L194 260 L229 281 L114 291 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M185 174 L187.08 116.61 L257.28 68.64 L284.19 67.85 L327.26 130.5 L329.85 145.51 L342.26 151.76 L445.53 305.28 L451.39 325.32 L461.03 330.99 L479.8 361.72 L474.22 388.01 L390.6 444.69 L361.8 440.74 L302.64 355.15 L298.96 338.47 L286.01 331.38 L202.09 205.83 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M185 174 L265.81 120.33 L284.33 124.99 L355.18 230.41 L357.48 246.81 L371.27 253.35 L449.45 371.9 L474.22 388.01 M257.28 68.64 L265.81 120.33 M284.19 67.85 L284.33 124.99"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M240.64 160.52 L267.47 143.1 L304.8 198.74 M312.43 210.48 L318.42 219.71 M460.49 330.15 L435.59 324.86 L427.42 312.28 M417.44 427.26 L391.08 405.04 L391.25 390.61 L374.65 387.09 M391.08 405.04 L372.71 409.81"/>
+  </g>
+  <g id="cuts">
+
+  </g>
+</svg>
