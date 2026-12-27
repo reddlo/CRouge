@@ -16,6 +16,7 @@ uniform bool small = false;                // 画出来不到 64 像素高：只
 uniform float aspect = 1.0;                // 画面宽 ÷ 高，气泡画圆用
 uniform vec3 bubbles[5];                   // u、离水底多高（按肚子高度）、半径（按肚子高度）
 uniform int bubble_count = 0;
+uniform float deep_share = 0.12;
 uniform vec4 deep : source_color = vec4(0.247, 0.702, 0.8, 1.0);
 uniform vec4 line_color : source_color = vec4(0.89, 0.98, 1.0, 1.0);
 uniform bool show_cuts = false;
@@ -47,9 +48,10 @@ void fragment() {
 	// 只换肚子里纸色的地方：墨线、刀口压在肚子上的部分照旧
 	float paper = step(0.55, min(base.r, min(base.g, base.b))) * step(0.5, base.a);
 	float fill = inside * paper * step(top, UV.y) * float(level > 0.0);
-	// 两种蓝硬边分界：水面往下三成以内是浅蓝，再往下是深蓝；最上面一条浅色水线
+	// 两种蓝硬边分界：主体是水蓝，深蓝只留在整个肚子最底下固定的一薄层（肚子高度的 12%），
+	// 不跟水位走、分界线不起伏，免得看成第二条水位；水位比它还低时整个是深蓝。最上面一条浅色水线
 	vec3 color = water.rgb;
-	if (!small && UV.y > top + (bounds.y - top) * 0.45) {
+	if (!small && UV.y > bounds.y - height * deep_share) {
 		color = deep.rgb;
 	}
 	if (line_uv > 0.0 && UV.y < top + line_uv) {

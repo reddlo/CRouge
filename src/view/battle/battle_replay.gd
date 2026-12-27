@@ -85,6 +85,10 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		diff_changes[i] = int(state.diff) - diff
 		totals[i] = int(state.pressure[0]) + int(state.pressure[1])
 	_pick_banners()
+	# 每件上了架的物品都有水账，没受过力的也照样轻轻起伏
+	for ref: String in cards:
+		if not ref in planks:
+			_track(ref)
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true

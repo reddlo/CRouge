@@ -51,6 +51,7 @@ func _run() -> void:
 		"rules4": await _rules4()
 		"play5": await _play5()
 		"belly": await _belly()
+		"fullwater": await _fullwater()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -303,6 +304,28 @@ func _play5() -> void:
 	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
 	await _take("09-wild-lose")
 	print("play5 拍到 ",shot.keys())
+
+## 旧遮罩的物品在战斗里的样子：第 2 天样本一场、第 7 天两家真住户对打一场，各取两刻。
+func _fullwater() -> void:
+	_start("day2-0")
+	view.pause()
+	for u: float in [0.45, 0.7]:
+		view.seek_seconds(view.replay.score.duration * u)
+		await _take("day2-%02d" % roundi(u * 100))
+	var sets: Array = RunData.cached_json("res://data/foes/d7.json", [])
+	var me := {"cells": 9, "money": 5, "items": RunFoes.lay(sets[0]["items"])}
+	var foe := {"cells": 9, "money": 5, "items": RunFoes.lay(sets[1]["items"])}
+	var opts := {"line": int(RunData.rules()["water_line"][6]), "log": true, "day": 7, "autoplay": false}
+	opts.catalog = Linked.table_for({"me": me, "foe": foe, "opts": opts}, cards)
+	var r := Linked.Rules.run(me, foe, opts)
+	opts.erase("catalog")
+	opts.source = "第 7 天"
+	rec = {"me": me, "foe": foe, "log": r.log, "opts": opts}
+	assert(view.setup(me, foe, r.log, cards, opts))
+	view.pause()
+	for u: float in [0.45, 0.7]:
+		view.seek_seconds(view.replay.score.duration * u)
+		await _take("day7-%02d" % roundi(u * 100))
 
 ## 肚里的水样片：十秒逐帧（15 帧每秒），再做两项像素检查。
 func _belly() -> void:

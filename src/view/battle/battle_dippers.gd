@@ -145,6 +145,8 @@ static func _buckle(c: Control, y: float) -> void:
 ## 正在装的那一截：水面 = 平均水位 + 起伏 + 倾斜（WaterMotion.offset），起伏不越过锁住的那条线。
 ## 一条浅色水线（九成以上加粗），几个硬边小气泡往上走。
 const SURFACE_STEPS := 14
+const DEEP_SHARE := 0.12
+const DEEP := Color(0.247,0.702,0.8)
 const LINE := Color(0.89,0.98,1.0)
 
 static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictionary) -> void:
@@ -168,7 +170,10 @@ static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictiona
 		points.append_array([-74,156])
 	if y < 93:
 		points.append_array([-88,93])
-	Cut.poly(c,points,Cut.WATER)
+	# 深蓝只在桶底固定一薄层（12%），不跟水位走；锁住的几桶另用深色加扣盖在上面
+	Cut.poly(c,points,DEEP if ratio <= DEEP_SHARE else Cut.WATER)
+	if ratio > DEEP_SHARE and floor_ratio < DEEP_SHARE:
+		_fill(c,DEEP_SHARE,DEEP)
 	if y < 160:
 		c.draw_polyline(top,LINE,5.0 if ratio >= Motion.FULL_AT else 3.0)
 		if float(motion.amp) > 0.0:
