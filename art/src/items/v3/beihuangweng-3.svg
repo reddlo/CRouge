@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="233 66" data-mouth="232 169" data-open="256 430">
+  <g id="pad" transform="translate(3.58 -5.12) scale(0.986 1.02)">
+    <path d="M48 101C56 28 372 10 403 73C372 142 91 154 48 101Z M403 208L454 135L490 189L394 293Q356 293 345 313Z" fill="#748249"/>
+  </g>
+  <g id="belly" transform="translate(3.58 -5.12) scale(0.986 1.02)">
+    <path d="M403 208 345.06 312.9Q356.1 293 394 293Q382 359 457 398L389 402L350 449L242 430L122 468L131 412L39 424Q42 369 48 101C91 154 372 142 403 73Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(3.58 -5.12) scale(0.986 1.02)">
+    <path d="M48 101C56 28 372 10 403 73L403 208L454 135L490 189L394 293Q382 359 457 398L389 402L350 449L242 430L122 468L131 412L39 424Q42 369 48 101Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M48 101C91 154 372 142 403 73M431 159Q445 191 472 209" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M98 407Q148 338 139 243Q156 335 131 412Z M340 434Q310 407 300 362L357 428Z M177 435Q223 402 219 372L243 414Z M342 322L388 196L399 211Z M342 322Q354 299 384 279L387 298Z" fill="#181926"/>
+    <path d="M219 370C155 372 131 230 191 206L222 175Q242 194 280 203C353 218 333 359 284 365L260 350Z" fill="#181926"/>
+    <path d="M114 85Q189 52 323 73Q316 97 203 96Q171 80 263 80" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+  <g id="cuts" transform="translate(3.58 -5.12) scale(0.986 1.02)">
+    <path d="M174 261Q183 223 222 210Q193 230 174 261Z M88 122Q163 147 278 135Q172 139 88 122Z" fill="#FFFCF3"/>
+  </g>
+</svg>
