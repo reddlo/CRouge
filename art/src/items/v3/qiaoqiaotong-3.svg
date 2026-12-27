@@ -1,31 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="255 23" data-mouth="147 345" data-open="149 456">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="251 44" data-mouth="243 111" data-open="256 446">
   <g id="pad">
-    <g transform="translate(256 110) scale(1.46 1.04) translate(-256 -110)">
-    <path d="M302 45 C292 9 212 14 217 62 Q218 88 256 90 V153" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
-    </g>
+    <path d="M35 225 L200 369 M108 225 L207 368 M180 224 L226 366 M330 224 L286 366 M403 228 L305 369 M477 224 L312 369" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="butt" transform="translate(0 14) scale(1 .972)"/>
+    <path d="M40 229 L207 364 M106 225 L200 368 M187 224 L233 366 M322 224 L280 366 M411 228 L309 369 M472 224 L304 369" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="butt" transform="translate(0 14) scale(1 .972)"/>
   </g>
   <g id="belly">
-    <path d="M113 309 V221 A141 141 0 0 1 395 221 V298 H357 V221 A103 103 0 0 0 151 221 V309Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
-    <ellipse cx="254" cy="219" rx="77" ry="77" fill="#FFFCF3" stroke="none" stroke-width="0"/>
-    <g transform="translate(-12 5) translate(146 303) scale(1.11 1.08) translate(-146 -303)">
-    <path d="M49 350 Q148 324 243 350 L224 452 Q149 484 69 452Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(17 57) translate(366 242) scale(1.21 1.21) translate(-366 -242)">
-    <path d="M330 251 L399 234 L451 274 L427 339 L318 329 L296 282Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
-    </g>
+    <path d="M35 229 C36 118 124 48 248 48 C373 48 468 120 477 229 Q441 196 403 230 Q365 184 330 230 Q298 187 256 230 Q213 187 181 230 Q145 187 108 230 Q72 190 35 229Z" fill="#FFFCF3" transform="translate(0 14) scale(1 .972) translate(252 228) scale(1.04 1.2) translate(-252 -228)"/>
+    <path d="M186 358 H326 V463 H186Z" fill="#FFFCF3" transform="translate(0 14) scale(1 .972) translate(256 409) scale(1.36 1.2) translate(-256 -409)"/>
   </g>
   <g id="ink">
-    <ellipse cx="254" cy="219" rx="77" ry="77" fill="none" stroke="#181926" stroke-width="26"/>
-    <path d="M197 227 C184 167 264 134 296 185 C262 157 216 171 197 227Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
-    <g transform="translate(-12 5) translate(146 303) scale(1.11 1.08) translate(-146 -303)">
-    <path d="M65 355 Q80 303 146 303 Q213 303 227 355" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M49 350 Q148 324 243 350 L224 452 Q149 484 69 452Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M52 350 Q144 389 240 350 M67 432 Q146 455 226 432" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <g>
+      <defs>
+        <clipPath id="occlusion4">
+          <path d="M-3000 -3000 H3000 V3000 H-3000 Z M186 358 H326 V463 H186Z" clip-rule="evenodd" transform="translate(0 14) scale(1 .972) translate(256 409) scale(1.36 1.2) translate(-256 -409)"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#occlusion4)">
+        <path d="M35 229 C36 118 124 48 248 48 C373 48 468 120 477 229 Q441 196 403 230 Q365 184 330 230 Q298 187 256 230 Q213 187 181 230 Q145 187 108 230 Q72 190 35 229Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 14) scale(1 .972) translate(252 228) scale(1.04 1.2) translate(-252 -228)"/>
+        <path d="M109 222 Q118 86 244 51 M181 220 Q189 92 246 51 M256 221 L250 55 M330 222 Q328 93 253 51 M403 222 Q386 85 254 51" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 14) scale(1 .972) translate(252 228) scale(1.04 1.2) translate(-252 -228)"/>
+      </g>
     </g>
-    <g transform="translate(17 57) translate(366 242) scale(1.21 1.21) translate(-366 -242)">
-    <path d="M330 251 L399 234 L451 274 L427 339 L318 329 L296 282Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M330 251 L361 283 L448 274 M361 283 L341 329" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-    </g>
+    <path d="M186 358 H326 V463 H186Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" stroke-linecap="round" transform="translate(0 14) scale(1 .972) translate(256 409) scale(1.36 1.2) translate(-256 -409)"/>
+    <path d="M188 438 L294 360 H323 V383 L216 462 H188Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="miter" stroke-linecap="round" transform="translate(0 14) scale(1 .972) translate(256 409) scale(1.36 1.2) translate(-256 -409)"/>
   </g>
   <g id="cuts">
   </g>

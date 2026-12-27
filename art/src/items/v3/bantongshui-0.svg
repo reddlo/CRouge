@@ -6,14 +6,13 @@
     <path d="M103 182 Q207 126 407 176 L361 443 Q265 480 152 443Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
   <g id="ink" transform="translate(256 256) scale(0.78 0.89) translate(-256 -256)">
-    <path d="M157 195 L193 447 M216 246 L232 454 M335 193 L307 448" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M107 180 Q245 123 406 176 Q355 200 269 197 L260 247 L238 226 L218 260 L195 211 L175 227 L158 192Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M107 183 L158 192 L176 221 L193 210 L216 259 L239 221 L260 246 L269 197 Q349 202 406 176" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M157 195 L193 447 M216 246 L232 454 M335 193 L307 448 M271 200 L264 452 M191 166 L192 222 M235 161 L233 239" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M107 183 L157 198 L164 233 L180 222 L193 239 L212 230 L216 266 L241 251 L264 269 L270 203 Q343 203 406 176" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M103 182 Q207 126 407 176 L361 443 Q265 480 152 443Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M118 282 Q256 333 394 282 l-3 14 Q256 347 121 296Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M131 389 Q256 440 381 389 l-3 14 Q256 454 134 403Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
   <g id="cuts" transform="translate(256 256) scale(0.78 0.89) translate(-256 -256)">
-    <path d="M137 178 Q242 138 367 173 Q215 169 155 189Z M182 191 L208 197 L201 213Z M218 199 L241 201 L219 230Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M123 180 L151 176 L148 185Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
 </svg>

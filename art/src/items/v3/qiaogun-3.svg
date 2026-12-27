@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="184 81" data-mouth="157 133" data-open="169 337">
+  <g id="pad">
+  </g>
+  <g id="belly">
+    <path d="M38 211 L76 121 L187 72 L253 114 L265 191 L237 264 L56 388 Z" fill="#FFFCF3" transform="translate(0 15) scale(1 1.07) translate(157 281) scale(1.13 1.2) translate(-157 -281)"/>
+    <path d="M215 398 L247 325 L290 295 L361 394 L233 407Z" fill="#FFFCF3" transform="translate(0 15) scale(1 1.07)"/>
+    <path d="M99 390 L142 326 L237 271 L365 53 Q426 -15 470 67 L494 150 L427 169 L404 98 L276 324 L161 384Z" fill="#FFFCF3" transform="translate(0 15) scale(1 1.07)"/>
+  </g>
+  <g id="ink">
+    <g>
+      <defs>
+        <clipPath id="occlusion4">
+          <path d="M-3000 -3000 H3000 V3000 H-3000 Z M99 390 L142 326 L237 271 L365 53 Q426 -15 470 67 L494 150 L427 169 L404 98 L276 324 L161 384Z" clip-rule="evenodd" transform="translate(0 15) scale(1 1.07)"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#occlusion4)">
+        <g>
+          <defs>
+            <clipPath id="occlusion3">
+              <path d="M-3000 -3000 H3000 V3000 H-3000 Z M215 398 L247 325 L290 295 L361 394 L233 407Z" clip-rule="evenodd" transform="translate(0 15) scale(1 1.07)"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#occlusion3)">
+            <path d="M38 211 L76 121 L187 72 L253 114 L265 191 L237 264 L56 388 Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 15) scale(1 1.07) translate(157 281) scale(1.13 1.2) translate(-157 -281)"/>
+            <path d="M76 121 L152 158 L245 119 M152 158 L107 354" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 15) scale(1 1.07) translate(157 281) scale(1.13 1.2) translate(-157 -281)"/>
+            <path d="M237 170 L204 231 L156 293 L219 237Z M61 208 L79 148 L89 160Z" fill="#181926" transform="translate(0 15) scale(1 1.07) translate(157 281) scale(1.13 1.2) translate(-157 -281)"/>
+          </g>
+        </g>
+        <path d="M215 398 L247 325 L290 295 L361 394 L233 407Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" stroke-linecap="round" transform="translate(0 15) scale(1 1.07)"/>
+      </g>
+    </g>
+    <path d="M99 390 L142 326 L237 271 L365 53 Q426 -15 470 67 L494 150 L427 169 L404 98 L276 324 L161 384Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 15) scale(1 1.07)"/>
+  </g>
+  <g id="cuts">
+    <path d="M283 279 L378 144 L365 173Z" fill="#181926" transform="translate(0 15) scale(1 1.07)"/>
+  </g>
+</svg>
