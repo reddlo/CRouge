@@ -53,8 +53,10 @@ OTHERS = ("shailiangtian", "xiangdehen", "gedai", "chengzhe", "louwang", "guotan
           "nazhene", "zhanguang", "diandian", "biehuang", "liangpian", "aigeer", "xianyazhe")
 STATES.update({k: ["idle", "eager", "upset"] for k in OTHERS})
 # 主角提手（12-27 定稿 6de241bb6）：平常、被抛起、搬东西、踩板、输了、「动了一下」结局，加选提手的六种弯法
+# 路边野物（12-27 起）：wild-<编号>.svg 一种一张，当成「wild」这一位的各个状态出图，成品 assets/art/characters/wild/<编号>.png
+STATES["wild"] = ['chengzi', 'gezi', 'gongji', 'gouweicao', 'haikui', 'hailuo', 'huangfeng', 'jiyu', 'laogua', 'laogui', 'laolu', 'luosi', 'maque', 'mayi', 'mufa', 'nianyu', 'niumeng', 'niuwa', 'pangxie', 'pengcao', 'piaochong', 'piaofu', 'qingwa', 'shuimu', 'shuiniao', 'shuita', 'songshu', 'tihu', 'wenzi', 'woniu', 'wugui', 'xiezi', 'yeyazi', 'yuanyang', 'zhizhu']
 STATES["tishou"] = ["idle", "aloft", "carry", "stomp", "down", "last", "plain", "jia", "gou", "tao", "dou", "ding"]
-NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer", "tishou"}
+NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer", "tishou", "wild"}
 BELLY = set(STATES) - NO_BELLY
 REF_PX, OUTER_PX = 180, 6.0          # 小版：立绘长边显示 180 像素时外轮廓 6 像素（路口、商店、战前、图鉴）
 BIG_PX, BIG_OUTER = 340, 8.0         # 大版 <状态>-big.png：长边显示 340 像素（1280 宽）时外轮廓 8（事件、结局，统筹 12-27）
@@ -232,7 +234,7 @@ def build(key, src, out=None, from_png=False):
             files[f"{state}-belly.png"] = mask
         poses[state] = meta
         sils[state] = items.silhouette(full)
-    if len(anchors) > 1:
+    if len(anchors) > 1 and key != "wild":   # 野物每种一张，各自的支点
         problems.append(f"各状态支点不一样：{sorted(anchors)}")
     for a, b in itertools.combinations(sils, 2):
         v = items.iou(sils[a], sils[b])

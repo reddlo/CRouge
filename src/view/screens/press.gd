@@ -395,6 +395,33 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		slab(r.grow(-7-tier*2),PAPER)
 		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
 
+## 路边野物的图（12-27）：按名字在 data/foes/wild.json 里找编号，assets/art/characters/wild/<编号>.png；没画好的返回 null。
+static var _wild_ids: Dictionary = {}
+func wild_art(name: String) -> Texture2D:
+	if _wild_ids.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/foes/wild.json"))
+		if data is Array:
+			for w: Variant in data:
+				if w is Dictionary:
+					_wild_ids[str(w.get("name",""))] = str(w.get("id",""))
+	var id: String = str(_wild_ids.get(name,""))
+	var path: String = "res://assets/art/characters/wild/%s.png" % id
+	return image_at(path) if id != "" and ResourceLoader.exists(path) else null
+
+## 野物站着画：脚底落在 foot，长边 span
+func wild_standing(name: String, foot: Vector2, span: float) -> bool:
+	var tex: Texture2D = wild_art(name)
+	if tex == null:
+		return false
+	var img: Image = tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var used: Rect2i = img.get_used_rect()
+	var k: float = span/maxf(used.size.x,used.size.y)
+	var size := Vector2(used.size)*k
+	draw_texture_rect_region(tex,Rect2(foot-Vector2(size.x*0.5,size.y),size),Rect2(used))
+	return true
+
 ## 新画风的天兜和远跷跷板（extra03 的贴图画好之前，先从中街那张新场景里取，统筹 12-27）
 const NEW_SKY := "res://assets/art/scenes/v3/dangzhong-sky.png"
 const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
