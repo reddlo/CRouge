@@ -68,6 +68,8 @@ var touching := -1
 var streak := 0
 var called := 0
 var banked := PackedInt32Array([0, 0])   # 每边已经装满、锁住的桶数（第四轮试玩：装满的桶不会丢）
+var counted := false                     # 这一拍的 step_count 数过没有（装水日志的 done，给回放用）
+var announced := PackedInt32Array([0, 0])   # 每边已经喊过几声（多装补满的桶先锁住，声等下一拍再喊）
 var dry_until := PackedInt32Array([0, 0])   # 每边到第几拍以前装不进水（「对方 N 秒装不进水」）
 var nails := 0
 var popped := 0
@@ -175,6 +177,18 @@ func note(k: String, u: T.Unit, o: String, n: int, x: Dictionary = {}) -> int:
 	if not log_on:
 		return -1
 	return add_ev(k, u.ref, cause, o, n, chain, layer, null, x)
+
+
+## 这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。
+func water_of(side: int) -> int:
+	return streak if touching == side else banked[side] * side_ticks[side]
+
+
+## 装水日志带的两边桶里水（拍），给回放用：w0 我方、w1 对方。
+func water_x(x: Dictionary) -> Dictionary:
+	x["w0"] = water_of(0)
+	x["w1"] = water_of(1)
+	return x
 
 
 func miss(u: T.Unit, why: String) -> void:

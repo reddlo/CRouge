@@ -91,6 +91,8 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	var err := _dispatch(s, phase, what, action)
 	if err != "":
 		return _fail(state, err)
+	if phase == "event" and ORGANIZE.has(what):
+		RunEvents.rebind_delivery(s)  # 交货页里合成、套进去以后，按委托找现在装着它的那件（审查四 2）
 	var events: Array = s["notes"].duplicate()
 	for x in s["says"]:
 		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))

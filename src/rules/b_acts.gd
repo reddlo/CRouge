@@ -627,7 +627,7 @@ func act_mark(u: T.Unit, act: Dictionary, kind: String, default_who: String, how
 func cut(side: int, ticks: int, u: T.Unit) -> void:
 	var n := T.fdiv(ticks * side_ticks[side], 10)              # ticks 按一桶 10 份记，折成这一边装一桶的拍数
 	dry_until[side] = maxi(dry_until[side], t + n)
-	note("断", u, str(side), n, {"until": dry_until[side]})
+	note("断", u, str(side), n, water_x({"until": dry_until[side], "w": water_of(side), "done": 1 if counted else 0}))
 
 
 const RUSH_MAX := 10                # 抢声每边每场合计至多几拍（第二轮）
@@ -638,6 +638,9 @@ func rush(side: int, ticks: int, u: T.Unit) -> void:
 	if touching != side or streak <= 0:
 		miss(u, "那边没在装水")
 		return
+	if t < dry_until[side]:                          # 装不进水的时候多装也不算（第四轮审查 8）
+		miss(u, "装不进水，没装上")
+		return
 	var room := need[side] * side_ticks[side] - 1 - streak
 	var n := mini(mini(ticks, RUSH_MAX - rushed[side]), room)
 	if n <= 0:
@@ -645,7 +648,8 @@ func rush(side: int, ticks: int, u: T.Unit) -> void:
 		return
 	rushed[side] += n
 	streak += n
-	note("抢", u, str(side), n, {"left": streak})
+	banked[side] = maxi(banked[side], streak / side_ticks[side])   # 补满的那桶当拍锁住，喊声照旧等下一拍（第四轮审查 7）
+	note("抢", u, str(side), n, water_x({"left": streak, "w": streak, "done": 1 if counted else 0}))
 
 
 ## 拨水面的钟（第 14 节）。全场合计有上下限。

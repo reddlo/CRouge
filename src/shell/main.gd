@@ -181,9 +181,12 @@ func current_view() -> Dictionary:
 		return Views.title(self)
 	var v: Dictionary = RunFlow.view(state)
 	v["preview"] = preview_for(state)
-	if str(v.get("phase", "")) == "result":
+	var phase := str(v.get("phase", ""))
+	if phase in ["battle", "result"]:
 		var now: Dictionary = state.get("now", {})
-		v["shell"] = {"battle": {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}}
+		v["shell"] = {"winner": int(now.get("sum", {}).get("winner", -9))}
+		if phase == "result":
+			v["shell"]["battle"] = {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}
 	return v
 
 

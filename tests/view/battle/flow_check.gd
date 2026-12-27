@@ -73,8 +73,22 @@ func _stage(battle: Dictionary, result: Dictionary) -> void:
 	assert(stage.page()==page and page.outcome_shown())
 	page._click(page.HUD.OUTCOME_GO.get_center())
 	assert(actions==["next","next"])
+	# 审查四 16：旧版存档记的胜负和现在重打的相反——战斗那步不重放直接往下走，结果页整个盖住只看存的胜负
+	var flipped := 1-int(stage._battle.run.winner)
+	var old_battle := battle.duplicate(true)
+	old_battle["shell"] = {"winner":flipped}
+	stage.show_view(old_battle)
+	assert(actions==["next","next","next"],str(actions))
+	var old_result := result.duplicate(true)
+	old_result["shell"] = {"winner":flipped,"battle":{"me":battle.body.me,"foe":battle.body.foe,"opts":battle.body.opts}}
+	old_result.body.winner = flipped
+	stage.show_view(old_result)
+	assert(page.outcome_shown() and page.replay.options.get("stale",false))
+	var same := battle.duplicate(true)
+	same["shell"] = {"winner":int(stage._battle.run.winner)}
+	assert(not stage._stale(same))
 	stage.free()
-	print("STAGE_PASS 真局异步算战、暂停余时、继续一次、收场写结果并继续")
+	print("STAGE_PASS 真局异步算战、暂停余时、继续一次、收场写结果并继续、旧存档按存的胜负")
 
 func _assert_pause(stage: ShellStage, page: Page, battle: Dictionary, actions: Array[String]) -> void:
 	var t := page.clock

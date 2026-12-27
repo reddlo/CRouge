@@ -26,6 +26,7 @@ func run_all() -> void:
 	opening()
 	while winner == NO_WIN:
 		t += 1
+		counted = false
 		var d0 := board.diff()
 		first = 1 if d0 > 0 else (0 if d0 < 0 else _tie_first())
 		if t > next_due:                           # 有状态到点才走第 1 步
@@ -212,6 +213,7 @@ func _check_nails(d: int) -> void:
 ## 第 13 节：看谁沾水，数一声。
 ## 被数着的一边断了（换人或没人沾，之前喊过声），开一条链放出「断了」；没人听就不开，链号不动。
 func step_count() -> void:
+	counted = true
 	var was := touching
 	var before := called
 	_count()
@@ -230,12 +232,15 @@ func _count() -> void:
 		side = 1
 	if side != touching:
 		if touching >= 0:
-			add_ev("离", "板", -1, str(touching), called, 0, 0, null, {"diff": d})
+			add_ev("离", "板", -1, str(touching), called, 0, 0, null,
+				{"diff": d, "w": banked[touching] * side_ticks[touching], "done": 1,
+				"w0": banked[0] * side_ticks[0], "w1": banked[1] * side_ticks[1]})
 		if side >= 0:
-			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100})
+			add_ev("沾", "板", -1, str(side), 0, 0, 0, null, {"diff": d, "line": water_line * (100 + lift[side]) / 100,
+				"w": banked[side] * side_ticks[side], "done": 1, "w0": banked[0] * side_ticks[0], "w1": banked[1] * side_ticks[1]})
 		touching = side
-		called = banked[side] if side >= 0 else 0      # 从锁住的桶数接着装，没满的那一截丢了
-		streak = called * side_ticks[side] if side >= 0 else 0
+		called = announced[side] if side >= 0 else 0   # 从锁住的桶数接着装，没满的那一截丢了；喊过几声照记
+		streak = banked[side] * side_ticks[side] if side >= 0 else 0
 	if side < 0 or t <= count_from:
 		return
 	if t < dry_until[side]:                          # 装不进水：沾着也不涨
@@ -246,8 +251,9 @@ func _count() -> void:
 	streak += 1
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
-		banked[side] = called               # 装满就锁住
-		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, {})
+		banked[side] = maxi(banked[side], called)   # 装满就锁住
+		announced[side] = called
+		var i := add_ev("声", "垫子", -1, str(side), called, 0, 0, null, water_x({"w": streak, "done": 1}))
 		if called >= need[side]:
 			winner = side
 			reason = "数满"
@@ -272,6 +278,7 @@ func step_close() -> void:
 
 ## 钉子到期、雨停。
 func _close_check() -> void:
+	var x := {}
 	if nails and t >= nail_deadline:
 		winner = 1
 		reason = "钉子没崩完"
@@ -281,13 +288,15 @@ func _close_check() -> void:
 		var d := board.diff()
 		winner = 0 if w0 > w1 else (1 if w1 > w0 else (0 if d > 0 else (1 if d < 0 else -1)))
 		reason = "雨停"
+		water_x(x)
+		if w0 == w1 and winner != -1:
+			x["by"] = "重"                               # 水一样多，看谁更重（横幅要写）
 	if winner != NO_WIN:
-		add_ev("完", "板", -1, "", winner, 0, 0, null, {"why": reason})
+		x["why"] = reason
+		add_ev("完", "板", -1, "", winner, 0, 0, null, x)
 
 
-## 这一边桶里一共多少水（拍）：锁住的桶加上正在装的那一截。
-func water_of(side: int) -> int:
-	return streak if touching == side else banked[side] * side_ticks[side]
+
 
 
 # ================= 连锁 =================

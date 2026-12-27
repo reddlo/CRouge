@@ -305,7 +305,9 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 
 ## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。
 static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
-	c.draw_rect(Rect2(-400,-400,2720,1880),Color(Cut.INK,0.45))
+	# 旧存档（审查四 16）：板上是新规则重打的样子，胜负可能和存的相反，整个盖住只看结果
+	var stale := bool(f.game.options.get("stale",false))
+	c.draw_rect(Rect2(-400,-400,2720,1880),Color(Cut.INK,0.92 if stale else 0.45))
 	Cut.slab(c,OUTCOME,Cut.PAPER,2)
 	c.draw_rect(OUTCOME,Cut.INK,false,4)
 	var winner: int = int(body.get("winner",f.state.winner))

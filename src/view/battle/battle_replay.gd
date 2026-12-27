@@ -363,6 +363,9 @@ func _claim_free() -> void:
 		state.base += _free_call[side]
 
 func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
+	if x.has("w"):
+		_bucket_logged(e, n, x)
+		return
 	match e.k:
 		# 规则（17 第二节 1）：装满一桶就锁住（banked），离水只丢没满的那截，再沾水从锁住的桶数接着装。
 		"沾":
@@ -398,7 +401,38 @@ func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 		"抢":
 			_claim_free()
 			state.base = int(x.left)
-			state.since = int(e.t)
+			# 审查四 8：多装发生在「装不进水」期间时，到期前一拍之前都不再涨
+			state.since = maxi(int(e.t), int(state.dry[int(e.o)])-1)
+
+## 审查四 8：日志自己带桶里的水（引擎 29cfc0ab：w 这件事之后 o 那边多少拍，done 这一拍数过没有），回放不再猜。
+## 之后每拍涨一拍：done 为真从下一拍起，为假这一拍就算；装不进水（断的 until）和第 6 秒之前不涨。
+func _bucket_logged(e: Dictionary, n: int, x: Dictionary) -> void:
+	var side := int(e.o)
+	var t := int(e.t)
+	var w := int(x.w)
+	if e.k == "断" and x.has("until"):
+		state.dry[side] = int(x.until)
+	match e.k:
+		"沾": state.wet = side
+		"离":
+			state.wet = -1
+			state.banked[side] = maxi(int(state.banked[side]), floori(w / float(period(side))))
+		"声": state.banked[side] = n
+	if w > 0 and int(x.get("done",0)):
+		state.free_used[side] = true   # 头一回计数的赠送只在空桶时给，桶里有水就不会再给
+	var wet := int(state.wet)
+	if wet < 0:
+		state.base = 0
+		return
+	# 正在装的那一边：w0 / w1 是这件事之后两边各多少拍（旧一点的日志只有 o 那边的 w）
+	var key := "w%d" % wet
+	if not x.has(key) and wet != side:
+		return
+	state.base = int(x.get(key, w))
+	state.called = maxi(int(state.banked[wet]), floori(int(state.base) / float(period(wet))))
+	# 「沾」是数水那一步里先记的，这一拍随后还会数：和 done 为假一样从这一拍算
+	var counted: bool = int(x.get("done",0)) != 0 and e.k != "沾"
+	state.since = maxi(maxi(t if counted else t-1, count_from), int(state.dry[wet])-1)
 
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:

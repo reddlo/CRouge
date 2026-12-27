@@ -76,7 +76,11 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 			var w := "我方" if n == 0 else ("对方" if n == 1 else "")
 			match str(x.get("why", "")):
 				"雨停":
-					return "雨停了，两边水一样多，平局" if w == "" else "雨停了，%s水更多，%s胜利" % [w, w]
+					if w == "":
+						return "雨停了，两边水一样多，平局"
+					if str(x.get("by", "")) == "重":              # 水一样多，看重量判的
+						return "雨停了，水一样多，%s更重，%s胜利" % [w, w]
+					return "雨停了，%s水更多，%s胜利" % [w, w]
 				"数满":
 					return "%s装满了桶，%s胜利" % [w, w]
 				"钉子没崩完":

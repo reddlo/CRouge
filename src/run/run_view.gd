@@ -90,7 +90,8 @@ static func can(s: Dictionary) -> Array:
 		"event":
 			out = (["next"] if bool(now.get("chosen", false)) else ["choose"]) + RunFlow.ORGANIZE
 		"pick":
-			if not bool(now.get("skip", false)):
+			var back: bool = str(now.get("then", {}).get("do", "")) == "bind" or now.get("options", []).is_empty()
+			if not bool(now.get("skip", false)) and not back:
 				out.erase("leave")
 		"night":
 			if now.get("acquaint", []).is_empty():
@@ -258,7 +259,7 @@ static func _pick(s: Dictionary) -> Dictionary:
 			continue
 		var h := RunShelf.get_item(s, int(arr[i]))
 		opts.append({"i": i, "uid": int(arr[i]), "name": str(RunData.item(str(h.get("id", ""))).get("name", "")), "ok": true, "why": ""})
-	return {"ask": now["ask"], "kind": now.get("pick_kind", "item"), "options": opts, "skip": bool(now.get("skip", false))}
+	return {"ask": now["ask"], "kind": now.get("pick_kind", "item"), "options": opts, "skip": bool(now.get("skip", false)) or str(now.get("then", {}).get("do", "")) == "bind" or now.get("options", []).is_empty()}
 
 
 static func _foe_cards(items: Array) -> Array:
