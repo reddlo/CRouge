@@ -54,7 +54,8 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 		Cut.text(c,"看结果",Rect2(1126,975,210,57),Cut.px(30),Cut.INK,true)
 		return
 	if fast:
-		Cut.text(c,"空档 ×3",Rect2(322,1033,164,41),Cut.px(24),Cut.INK,true)
+		# 试玩五 0038：「空档 ×3」没人懂
+		Cut.text(c,"没动静，快进",Rect2(300,1033,190,41),Cut.px(22),Cut.INK,true)
 	# 16：底下一条控制是系统键——细线描边、没有实心底、字小，和场面用一道线隔开。
 	c.draw_line(Vector2(300,962),Vector2(1720,962),Cut.INK,3)
 	for i: int in BUTTONS.size():

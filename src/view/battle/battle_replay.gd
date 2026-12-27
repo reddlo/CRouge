@@ -30,6 +30,9 @@ var day: int = 1
 var state: Dictionary = {}
 var cursor: int = -1
 var diff_changes := PackedInt32Array()
+## 提前触发放下的块：日志序号 → 只有几成力（试玩五 0428）
+var hurried: Dictionary = {}
+var _hurry_src: Dictionary = {}
 var _snapshots: Array[Dictionary] = []
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
@@ -58,6 +61,8 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
 		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0], "banked":[0,0], "dry":[0,0]}
 	_opening_depth()
+	hurried.clear()
+	_hurry_src.clear()
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
 	for i: int in score.events.size():
@@ -308,6 +313,12 @@ func _apply(e: Dictionary) -> void:
 		"落", "减", "移", "变", "钉", "臂":
 			_board(e, obj, n, x)
 		"水":
+			# 试玩五 0428：没响就把水清零的是「提前触发」，这一下的力气按清掉前攒了几成算
+			if n == 0 and state.water.has(src):
+				var had := water_at(src, float(e.t))
+				var cap := float(state.water[src].cap)
+				if had > 0.0 and cap > 0.0:
+					_hurry_src[src] = {"t":int(e.t), "pct":mini(99, floori(100.0*had/cap))}
 			state.water[src] = {"n":n, "since":int(x.since), "rate":int(x.rate), "cap":int(x.cap)}
 		"响":
 			state.rings[src] = n
@@ -437,6 +448,9 @@ func _bucket_logged(e: Dictionary, n: int, x: Dictionary) -> void:
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:
 		"落":
+			var hurry: Dictionary = _hurry_src.get(str(e.s), {})
+			if not hurry.is_empty() and int(hurry.t) == int(e.t):
+				hurried[int(e.i)] = int(hurry.pct)
 			var pin := int(x.get("nail",0))
 			_put(obj, [{"source":str(e.s), "n":n, "i":int(e.i), "t":int(e.t), "pin":pin}])
 			if state.mods.has(e.s):
@@ -459,7 +473,7 @@ func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 		"臂":
 			var key := obj + "/" + str(int(x.up))
 			if n:
-				state.arms[key] = {"amount":n,"until":int(x.get("until",0))}
+				state.arms[key] = {"amount":n,"until":int(x.get("until",0)),"from":str(e.s),"at":int(e.t)}
 			else:
 				state.arms.erase(key)
 
@@ -567,13 +581,22 @@ func lever_title(key: String, up: bool) -> String:
 		return prefix+"不算总重"
 	return "%s倍数 %+d" % [prefix,step]
 
+## 试玩五（0119、0282）：写生效后的真倍数和哪一段，「内侧重量 ×2」「中间这段不算重量」，第二行「还剩 0.5 秒」。
 func lever_note(key: String, tick: float) -> Dictionary:
 	var up := key.ends_with("1")
 	var player := int(key[0])
-	var until := int(state.arms[key].until)
+	var arm: Dictionary = state.arms[key]
+	var until := int(arm.until)
 	var left := maxf(0,until-tick)
 	var time := "整场" if left>600 or not until else "%.1f 秒" % (left/10.0)
-	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time}
+	var seg := key.left(4)
+	var now := arm_at(key) + int(seg+"1" in state.arms) - int(seg+"0" in state.arms)
+	var where := str(SEGMENTS[int(key[2])])
+	var head := ("%s这段不算重量" % where) if now <= 0 else ("%s重量 ×%d" % [where,now])
+	var short := ("%s不算" % where) if now <= 0 else ("%s ×%d" % [where,now])
+	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time,
+		"head":head,"short":short,"left":"整场" if time == "整场" else "还剩 "+time,
+		"from":str(arm.get("from","")),"age":tick-float(arm.get("at",-999))}
 
 const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气泡"}
 

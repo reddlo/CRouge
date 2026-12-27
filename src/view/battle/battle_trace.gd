@@ -129,7 +129,10 @@ static func message(f: Frame) -> String:
 	var said: String = HUD.said_plain(f,e,f.game.LogReadT.say(f.score.events,int(e.i),f.game.names)) if e.has("i") else ""
 	if said != "":
 		if e.k == "落":
-			return said+"｜"+f.game.fall_text(e).get_slice("｜",1)
+			var tail: String = f.game.fall_text(e).get_slice("｜",1)
+			if f.game.hurried.has(int(e.i)):
+				tail = "提前触发，只有 %d%%，%s" % [int(f.game.hurried[int(e.i)]),tail]
+			return said+"｜"+tail
 		return said
 	var src := f.game.label(f.focus)
 	if f.focus in f.game.planks:
@@ -151,11 +154,22 @@ static func message(f: Frame) -> String:
 		return "%s 让%s快进 %s" % [src,f.game.label(e.o),HUD.secs(f,e.o,n)]
 	return HUD.action(f,e)
 
+## 换边的那一击写成一句：「石桩：外侧 ×3，一下加了 1092」。
+static func decisive_text(f: Frame, e: Dictionary) -> String:
+	var src := f.game.label(str(e.s))
+	var change := absi(f.game.diff_changes[int(e.i)])
+	if e.k == "落":
+		var where: String = f.game.fall_text(e).get_slice("｜",1).get_slice("，",0)
+		return "%s：%s，一下加了 %d" % [src,where,change]
+	var verb := "削掉" if e.k == "减" else "挪走"
+	return "%s：一下%s %d" % [src,verb,change]
+
 static func _label(c: Control, f: Frame, x: float) -> void:
-	var full := message(f)
+	var big: bool = f.score.decisive.has(int(f.action.get("i",-1)))
+	var full := decisive_text(f,f.action) if big else message(f)
 	var text := full.get_slice("｜",0)
 	var sub := full.get_slice("｜",1) if full.contains("｜") else ""
-	var point := Cut.px(31)
+	var point := Cut.px(42 if big else 31)
 	var small := Cut.px(24)
 	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
@@ -163,9 +177,9 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 	if sub != "":
 		span += 16+Cut.body().get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 	var dir := 1.0 if x<960 else -1.0
-	var w := minf(830,span+tag+45)
+	var w := minf(1150.0 if big else 830.0,span+tag+45)
 	var dx := x+89 if dir > 0 else x-89-w
-	var rect := Rect2(clampf(dx,18,1902-w),404,w,55)
+	var rect := Rect2(clampf(dx,18,1902-w),404 if not big else 392,w,55 if not big else 78)
 	var at := Vector2(rect.position.x if dir>0 else rect.end.x,rect.get_center().y)
 	var ink := Cut.INK
 	var plate := Rect2(rect.position,Vector2(tag+5,rect.size.y))

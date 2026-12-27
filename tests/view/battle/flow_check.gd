@@ -71,6 +71,7 @@ func _stage(battle: Dictionary, result: Dictionary) -> void:
 	# 15 第五节：战后页拿掉。结果那一步还是这张战斗页，停在收场，画胜负和「继续」。
 	stage.show_view(result)
 	assert(stage.page()==page and page.outcome_shown())
+	page._outcome_since -= 1000   # 收场刚亮出的 0.6 秒不接点击
 	page._click(page.HUD.OUTCOME_GO.get_center())
 	assert(actions==["next","next"])
 	# 审查四 16：旧版存档记的胜负和现在重打的相反——战斗那步不重放直接往下走，结果页整个盖住只看存的胜负
