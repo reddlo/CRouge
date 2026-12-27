@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="changbinggou" data-name="长柄钩" data-slots="2" data-tier="3" data-hook="174 101" data-mouth="177 148" data-open="256 454">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M26 58 L108 21 L196 136 L118 168 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path stroke="#FFFCF3" stroke-width="8" d="M76 206 L200 158 L257 301 C283 389 392 384 443 247 C435 504 143 502 95 312 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M117 176 L26 58 L108 21 L196 136"/>
+    <path fill-rule="evenodd" d="M39 183 L216 107 L279 287 C283 350 353 356 379 308 L401 248 L337 266 L399 172 L335 190 L465 66 L494 268 C505 410 400 486 293 486 C148 486 81 385 60 286 Z M76 206 L200 158 L257 301 C283 389 392 384 443 247 C435 504 143 502 95 312 Z"/>
+    <path fill="#594469" d="M45 172 L218 101 L230 126 L53 198 Z"/>
+    <path fill="#594469" d="M34 92 L133 36 L150 61 L51 113 Z M63 125 L156 74 L173 95 L79 147 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M395 151 L450 98 L449 121 Z"/>
+    <path fill="#181926" d="M66 38 L102 72 L93 34 Z"/>
+  </g>
+</svg>

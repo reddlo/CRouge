@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="bantongshui" data-name="半截桶" data-slots="1" data-tier="3" data-hook="241 125" data-mouth="242 169" data-open="256 457">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(9 0) scale(.925 1)">
+    <path d="M107 148 L388 195 L361 421 Q264 478 139 427 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(9 0) scale(.925 1)">
+    <path d="M99 106 H391 L362 419 Q254 457 140 409 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(9 0) scale(.925 1)">
+    <path d="M71 61 Q252 3 425 61 L382 450 Q266 500 118 450 Z M111 112 L389 112 L359 414 Q253 450 143 406 Z" fill-rule="evenodd"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M69 85 Q232 123 430 85 L425 121 Q245 156 73 121 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M104 396 Q263 437 397 396 L393 427 Q265 474 108 427 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M66 47 Q225 83 433 45 L430 73 Q231 114 69 76 Z"/>
+    <path d="M375 93 Q436 88 463 31 L486 43 L473 124 L398 175 L366 155 Z"/>
+    <path fill="#748249" d="M401 108 L459 78 L454 113 L398 147 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(9 0) scale(.925 1)">
+    <path fill="#181926" d="M154 76 L167 90 L180 79 Z"/>
+  </g>
+</svg>
