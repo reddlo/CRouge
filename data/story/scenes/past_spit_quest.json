@@ -80,6 +80,12 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "gain_part": {
+            "slot": "lining",
+            "from": "旧提手"
+          }
         }
       ],
       "reply": {

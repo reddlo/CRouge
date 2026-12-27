@@ -45,6 +45,9 @@
         },
         {
           "help": "过堂"
+        },
+        {
+          "peek": "next_foe"
         }
       ],
       "reply": {

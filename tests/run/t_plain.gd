@@ -66,7 +66,7 @@ func p_choice_marks() -> void:
 		for ch in sc.get("choices", []):
 			var ms := RunEvents.marks(s, ch, bind)
 			n += 1
-			if ms.is_empty() or ms.size() > 2:
+			if ms.is_empty() or ms.size() > 3:  # 两句坏处加一句好处（盲评 12-27）
 				bad.append("%s：%d 句" % [sc["id"], ms.size()])
 			for m in ms:
 				var t := str(m)
@@ -83,7 +83,7 @@ func p_choice_marks() -> void:
 	ok(RunEvents.marks(s2, {"now": [{"debt": {"money": 6, "repay": 8, "days": 3}}]}, {}) == ["（借 6 金币，3 天后还 8 金币）"], "借钱")
 	ok(RunEvents.marks(s2, {"now": [{"flag": "x"}]}, {}) == ["（会影响之后的剧情）"], "只改剧情的写会影响之后的剧情")
 	ok(RunEvents.marks(s2, {"now": []}, {}) == ["（没有奖励）"], "什么都不动写没有奖励")
-	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（%s明天不开门）" % RunWords.who_show("浅浅")], "先得失后影响，至多两句")
+	ok(RunEvents.marks(s2, {"now": [{"person": {"who": "浅浅", "key": "closed"}}, {"money": -3}, {"stall": {"who": "倒倒", "mod": "price", "v": -1, "days": 2}}]}, {}) == ["（花 3 金币）", "（%s的店接下来 2 天每件便宜 1 金币）" % RunWords.who_show("倒倒")], "坏处照写，好处排在「谁明天不开门」这类前面，至多两句")
 	ok(RunEvents.marks(s2, {"now": [{"step": true}]}, {}) == ["（这一步就用完了，今天少逛一处）"], "step 写这一步就用完了")
 	ok(RunEvents.marks(s2, {"now": [{"stall": {"who": "沾光", "mod": "first_off", "v": 1, "days": 0}}]}, {}) == ["（%s的店这一局下一件便宜 1 金币）" % RunWords.who_show("沾光")], "stall 写实")
 	ok(RunEvents.marks(s2, {"now": [{"switch": {"who": "foe", "key": "call_ticks", "v": 9, "span": "run"}}]}, {}) == ["（这一局对方装水都快一点）"], "switch 写真效果")

@@ -47,6 +47,14 @@
         },
         {
           "help": "掂掂"
+        },
+        {
+          "stall": {
+            "who": "掂掂",
+            "mod": "first_off",
+            "v": 2,
+            "days": 2
+          }
         }
       ],
       "reply": {
