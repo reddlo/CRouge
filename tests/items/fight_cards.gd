@@ -214,13 +214,13 @@ static func _probes(db: Dictionary) -> Array:
 		for e in _by_hero(got, "落"):
 			if not str(e["o"]).begins_with("0/1/"):
 				bad.append("拖网实档兜回来的没落在我近段：%s" % [e])
-	# 铁环沉档：钉的数随晚数涨
+	# 雪球沉档：钉的数随晚数涨
 	var nail := []
 	for nights in [0, 3]:
 		var nails := _by_hero(_log_of(db, mid, FOE_SLOW, {"id": "tiehuan", "tier": 3, "nights": nights}, 120), "钉")
 		nail.append(int(nails[0]["n"]) if nails.size() > 0 else 0)   # 头一次钉：后面几次跟着局面走，不好比
 	if nail[1] <= nail[0]:
-		bad.append("铁环沉档捎了三晚钉的 %d 不比没捎的 %d 多" % [nail[1], nail[0]])
+		bad.append("雪球沉档捎了三晚钉的 %d 不比没捎的 %d 多" % [nail[1], nail[0]])
 	# 抽屉：我这边套着的越多攒得越多
 	var plain := [["lengbandeng", 0], ["@", 0], ["menban", 0]]
 	var nested := [["kaqiao", 0, "gundan"], ["@", 0], ["xuanhu", 0, "gundan"]]
@@ -240,5 +240,5 @@ static func _probes(db: Dictionary) -> Array:
 					round += 1
 		if round == 0:
 			bad.append("%s 肚里的滚蛋一次也没落圆" % db[id]["name"])
-	print("量数：香蕉皮往里推 %d 次，铁环钉 %s，抽屉攒 %s" % [inward, nail, st])
+	print("量数：香蕉皮往里推 %d 次，雪球钉 %s，抽屉攒 %s" % [inward, nail, st])
 	return bad
