@@ -76,13 +76,20 @@ CROSS_EXEMPT = {
     ("modaoshi", "bangke"): "涂黑都是一团胖的；上色后盐罐是撒孔盖加紫箍绿腰带，蚌壳是一片片放射纹的白贝壳（2026-12-27，对比图 blind/fixf-check）",
     ("konglibao", "nitong"): "涂黑都是上面冒一团的桶；上色后啤酒杯是绿木箍杯加白沫和把手，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixg-check）",
     ("konglibao", "modaoshi"): "上色后啤酒杯是绿木箍杯加白沫和把手，盐罐是撒孔盖加紫箍斜放（2026-12-27，对比图 blind/fixg-check）",
+    ("dongua", "migang"): "涂黑都是半圆一大块；上色后大南瓜是一瓣瓣鼓棱加绿蒂，冰屋是砖缝加拱门洞（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "nitong"): "涂黑都是上面冒一排的方块；上色后火柴盒是推开的盒里一排紫火柴头，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "konglibao"): "上色后火柴盒是方盒加一排紫火柴头，啤酒杯是绿木箍杯加白沫和把手（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "dingzhen"): "上色后火柴盒是方盒加一排紫火柴头，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixh-check）",
+    ("tuokuang", "nitong"): "涂黑都是一只桶；上色后垃圾桶是掀开一半的绿盖加探出的紫菜叶，泥桶是桶口淌紫泥（2026-12-27，对比图 blind/fixi-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
 # 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
 BELLY_EXEMPT = {"chaihuoduo": 0.25, "xiangjiaopi": 0.24,
                 # 下面几件统一线宽后肚子不到 25%，外轮廓加粗、里面不加粗也不够，统筹定按实际值放行（12-27）
-                "tangxi": 0.16, "taotong": 0.24, "qigubao": 0.21, "chaowang": 0.21, "qiaogun": 0.23, "nidou": 0.14}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
+                "tangxi": 0.16, "taotong": 0.24, "qigubao": 0.21, "chaowang": 0.21, "qiaogun": 0.23, "nidou": 0.14,
+                # 外沿结构线改成外轮廓以后（统筹 12-27 定）
+                "doudi": 0.24, "chengpan": 0.21, "tizi": 0.24}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
 
 
 def tag(el):
@@ -116,7 +123,7 @@ TIER_IOU_LINES = 0.97
 # 外轮廓照标准加粗，里面的结构线、细节线不比源稿粗（1 格肚子小的几件，统筹 12-27 定）
 KEEP_INNER = {"wangdou", "xiantuan", "chenggan", "tangxi", "taotong", "konglibao", "qigubao", "chaowang", "qiaogun", "nidou"}
 # 外轮廓一半是填色块、一半是描边，统一以后两样对不上、露出碎边的，先照源稿，交画图线改成全描边
-RAW_LINES = {"qiudou"}
+RAW_LINES = set()   # 球兜原来在这里，12-27 口沿改成全描边后拿掉
 if _env and _env != "raw":
     LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in _env.split(",")))))
 SHAPES = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
