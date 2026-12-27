@@ -3,7 +3,7 @@
     <path d="M181 400 H331 V426 H327 V430 H185 V426 H181 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path id="cavity" transform="translate(13 2.1) scale(.938) rotate(-2.5 256 286)" d="M178 163 H334 Q347 163 351 175 L402 317 Q408 334 390 334 H122 Q104 334 110 317 L161 175 Q165 163 178 163 Z"/>
+    <path id="cavity" transform="translate(13 2.1) scale(.938) rotate(-2.5 256 286) translate(256 248) scale(1.1) translate(-256 -248)" d="M178 163 H334 Q347 163 351 175 L402 317 Q408 334 390 334 H122 Q104 334 110 317 L161 175 Q165 163 178 163 Z"/>
   </g>
   <defs>
     <clipPath id="inside"><use xlink:href="#cavity"/></clipPath>
