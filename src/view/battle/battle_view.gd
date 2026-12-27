@@ -28,6 +28,8 @@ var replay := Replay.new()
 var frame := Frame.new()
 var playing: bool = false
 var speed: float = 1.0
+## 播放节奏：所有倍速都乘它。检查里设成 1 按原速核对。
+var pace := 1.25
 var effective_speed: float:
 	get:
 		if playing and _auto_fast and replay.score.in_gap(clock):
@@ -229,7 +231,9 @@ func _process(delta: float) -> void:
 			return
 	if not playing:
 		return
-	var time := replay.score.advance(clock,delta,speed) if _auto_fast else clock+delta*speed
+	# 每桶最短时间以后一晚变长（第 3 天起 1 倍速真看中位 42 到 48 秒）：「1 倍」实际按 1.25 倍走，按钮照写 1 倍
+	var step := delta * pace
+	var time := replay.score.advance(clock,step,speed) if _auto_fast else clock+step*speed
 	_sample(time)
 	while _audible < frame.index:
 		_audible += 1

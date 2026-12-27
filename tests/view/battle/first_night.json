@@ -264,10 +264,10 @@
  "result": {
   "winner": 1,
   "reason": "数满",
-  "ticks": 199,
+  "ticks": 265,
   "pressure": [
    40,
-   273
+   293
   ],
   "timeline": [
    {
