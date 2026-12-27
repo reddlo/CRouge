@@ -15,7 +15,7 @@ const CELLS := 9
 const MORE := {"guduping": 300, "wagou": 300, "jiacenghu": 300, "maoqiu": 300, "pianshi": 300, "banjieqiang": 300, "pochelun": 300, "beihuangweng": 300}
 ## 随机阵容碰不上、人工看过确实会发生的行：编号 → 行号（从 1 数）
 ## 随机阵容碰不上、另外核过的行：砂锅 3 级解封那行（fight_cards 里摆了瓶塞专门打过）；
-## 树洞「装水装到一半断了」、水塔 4 级「相邻物品里面那件」要特定局面，这两件这次没改那几行。
+## 树洞「装水装到一半断了」、大篷车 4 级「相邻物品里面那件」要特定局面，这两件这次没改那几行。
 const KNOWN := {"shaguo": [2], "beihuangweng": [2, 3], "gutong": [3]}
 
 
