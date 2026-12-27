@@ -5,7 +5,7 @@
 | 东西 | 文件 | 在哪个画面 | 张数 | 多久碰到一次 | 派工单 |
 |---|---|---|---|---|---|
 | 主角提手 | `assets/art/characters/tishou/*.png`（aloft、carry、ding、dou、gou、idle、jia、last、plain、tao），回退 `art/style/characters/handle-*.png` | 标题、结局五张、事件（提手开口说话时）、暂停页、选提手（handle 页六种弯法） | 10 | 每局开头、每次暂停、结局；事件里偶尔 | extra01 |
-| 路边战斗的野物 | 没有自己的图：野地页画的是它的招牌物品（`wild.gd` 的 `standing(op.who…)` 退回物品图） | 野地选战、野地战斗的对手名牌 | 12 种（`data/run/wilds.json`） | 每局头三天每天一两次 | extra02 |
+| 路边战斗的野物 | 没有自己的图：野地页画的是它的招牌物品（`wild.gd` 的 `standing(op.who…)` 退回物品图） | 野地选战、野地战斗的对手名牌 | 41 种（`data/foes/wild.json`） | 每天一两次 | extra02a、extra02b |
 | 远处的跷跷板和封口坛 | 程序画：`press.gd` 的 `far_board`；场景旧图里也各画了一架 | 路口、事件、标题、结局 | 程序 1 处 + 场景内 | 每一步 | extra03（场景新图里画；程序那处改成贴图） |
 | 天兜布边 | 程序画：`press.gd` 的 `sky`（一道紫带加水蓝），场景旧图 `-sky.png` | 路口顶上、暂停页、标题、结局 | 程序 1 处 + 场景 17 张旧天层 | 每一步 | extra03（场景新图 sky、sky_belly 两层；程序那处改成贴图） |
 | 战斗画面：水桶、跷跷板、支架、横杆 | 程序画：`src/view/battle/battle_board.gd`、`battle_frame.gd` | 每场战斗 | 程序 | 每晚一场 | extra03（照新线宽重描参数，不出图） |
