@@ -16,7 +16,10 @@ static func got_lines(quiz: Dictionary) -> PackedStringArray:
 		var full := {"tags": "", "secs": 1}
 		full.merge(it, true)
 		items.append(full)
-	var cat = CatalogT.new(items, base.prices, base.rules, "quiz.json")
+	var qrules: Dictionary = base.rules.duplicate()
+	qrules["call_ramp"] = []                    # 题是按一桶一秒手算的：不开每桶最短时间
+	qrules["call_ramp_late"] = []
+	var cat = CatalogT.new(items, base.prices, qrules, "quiz.json")
 	var end_tick: int = mini(int(quiz["until"]), int(base.rules["end_tick"]))
 	var r := Battle_.run(quiz["me"], quiz["foe"], {"line": quiz["line"], "nails": quiz.get("nails", 0),
 		"log": true, "catalog": cat, "end_tick": end_tick})

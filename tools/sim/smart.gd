@@ -63,12 +63,6 @@ func _foe_of(r: Dictionary, items: Array) -> Dictionary:
 # ---------- run ----------
 
 func _run_mode(a: Dictionary) -> int:
-	# 试改法（只算不落库）：--trial head=5,call=40 → Battle.trial（默认空 = 关）
-	if a.has("trial"):
-		for kv in str(a["trial"]).split(","):
-			var p := kv.split("=")
-			if p.size() == 2:
-				Battle.trial[{"head": "head_secs", "call": "min_call", "ramp": "ramp", "catch": "catch"}.get(p[0], p[0])] = p[1]
 	detail = a.has("detail")
 	game_foes = a.has("game-foes")
 	BotGood.fast = a.has("fast")
@@ -165,7 +159,7 @@ func _detail(now: Dictionary) -> Dictionary:
 			touch[int(str(e["o"]))] = int(e["t"])
 		elif k == "声":
 			calls[int(str(e["o"]))].append(int(e["t"]))
-	return {"units": units.values(), "touch": touch, "calls": calls, "re_winner": int(res["winner"]), "re_ticks": int(res["ticks"])}
+	return {"units": units.values(), "touch": touch, "calls": calls, "re_winner": int(res["winner"]), "re_ticks": int(res["ticks"]), "reason": str(res.get("reason", ""))}
 
 
 ## heavy：只买最重最慢的——店里买得起的挑格数最多、再挑间隔最长的；别的照会摆的。

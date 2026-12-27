@@ -183,7 +183,7 @@ func r_foe_call_ticks() -> void:
 	s["switches"].append({"who": "foe", "key": "call_ticks", "v": 9, "span": "run", "day": 1})
 	var fs := RunFoes.foe_side(s, s["tonight"])
 	var ms := RunFoes.my_side(s)
-	ok(int(fs.get("call_ticks", 0)) == 9 and int(ms.get("call_ticks", 0)) == 0 and int(RunFoes.opts(s, true)["call_ticks"]) == 10, "只有对方每桶 9 拍：%s / %s" % [fs.get("call_ticks"), ms.get("call_ticks")])
+	ok(int(fs.get("call_ticks", 0)) == 9 and int(ms.get("call_ticks", 0)) == 0 and int(RunFoes.opts(s, true).get("call_ticks", 10)) == 10, "只有对方每桶 9 拍：%s / %s" % [fs.get("call_ticks"), ms.get("call_ticks")])
 
 
 ## 12. 选项字里要填的那件没绑上（没有过期的委托）：不出这一项，不留空白的灰按钮。

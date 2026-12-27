@@ -9,14 +9,6 @@ const BoardT := preload("res://src/rules/board.gd")
 const IO := preload("res://src/rules/data_io.gd")
 
 
-## 模拟台试改法用的开关（2026-12-27 slow-items，只算不落库），默认空 = 全关。整场每一仗都吃它，模拟台的脚本自己设：
-##   head_secs：间隔不少于这么多秒的物品，开场先有一半水（第一次快一倍，之后照旧）；0 或没写 = 关。
-##   min_call：每装满一桶至少几拍；0 或没写 = 关。
-##   ramp：「30/40/50」第 1、2、3 桶各要几拍（逐桶更慢，最后一个数管以后各桶）。
-##   catch：每落后一桶，这一边要压过的重量少百分之几（离水线按落后的桶数打折）。
-static var trial: Dictionary = {}
-
-
 ## opts：line 离水值，nails 钉子，call_ticks 一声几拍，log 要不要日志。
 ## 另外认得（给自测和模拟台用）：catalog 换一张物品表，end_tick 提前收场。
 ## 结果：{winner, reason, ticks, pressure, log}；阵容有错时多一个 error，winner 是 -1，不开打。
@@ -61,15 +53,20 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 			used += u.c.cells
 		b.gaps[side] = maxi(0, int(data.get("cells", 9)) - used)
 		b.money[side] = int(data.get("money", 0))
+	var ramp: Array = rules.get("call_ramp", [])
 	for side in 2:
 		var own := int(sides[side].get("call_ticks", 0))
 		b.side_ticks[side] = own if own > 0 else b.call_ticks
-		if int(str(trial.get("min_call", 0))) > 0:
-			b.side_ticks[side] = maxi(b.side_ticks[side], int(str(trial["min_call"])))
-		if str(trial.get("ramp", "")) != "":
-			b.side_ticks[side] = 600                   # 一桶按 600 份记，第 k 桶每拍加 600 ÷ 那一桶的拍数
-			b.ramp_inc = PackedInt32Array(Array(str(trial["ramp"]).split("/")).map(func(x): return 600 / maxi(1, int(x))))
-		b.catch_pct = int(str(trial.get("catch", 0)))
+		if not ramp.is_empty():
+			# 每桶最短时间：一桶按 RAMP_UNIT 份记；开关或阵容改了一声几拍的，逐桶的秒数按同样比例放慢或加快
+			b.ramp_side[side] = true
+			b.ramp_pct[side] = b.side_ticks[side] * 100 / maxi(1, int(rules["call_ticks"]))
+			b.side_ticks[side] = b.RAMP_UNIT
+	b.ramp_ticks = PackedInt32Array(ramp.map(func(x): return int(x)))
+	var late: Array = rules.get("call_ramp_late", [])
+	if late.size() == 2:
+		b.ramp_late = int(late[0])
+		b.ramp_late_ticks = int(late[1])
 	b.board = BoardT.new(me.get("arms", rules["arms"]), foe.get("arms", rules["arms"]))
 	_link_fronts(b.units[0], b.units[1])
 	_link_fronts(b.units[1], b.units[0])
@@ -87,12 +84,9 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 				if ab.on != "full":
 					table[ab.kind].append(T.Listener.new(u, ab, ab.test))
 		b.listen[f] = table
-	var head := int(str(trial.get("head_secs", 0)))
 	for u in b.units[0] + b.units[1]:
 		if u.c.cap > 0:
 			b.rainy.append(u)
-			if head > 0 and u.c.secs >= head:
-				u.wbase = maxi(u.wbase, u.c.cap / 2)   # 试改法甲：慢件开场先有一半
 		u.rerate(b.rate_cap)                     # 开场的速率和哪一拍接满
 	for side in 2:
 		for u in b.planks[side]:
