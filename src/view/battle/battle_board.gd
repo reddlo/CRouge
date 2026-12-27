@@ -251,6 +251,7 @@ static func _plank(c: Control, f: Frame) -> void:
 ## 钉子旁只标个数；「先把钉子崩开」由顶上横幅说。
 static func _nails(c: Control, f: Frame) -> void:
 	var count := int(f.state.nails)
+	_nail_meter(c,f)
 	for i: int in count:
 		var p := f.board(Vector2(-604+56*i,32))
 		Cut.slab(c,Rect2(p-Vector2(16,11),Vector2(33,37)),Cut.FOE)
@@ -263,6 +264,19 @@ static func _nails(c: Control, f: Frame) -> void:
 		var tag := f.board(Vector2(-604+56*count-6,32))
 		Cut.slab(c,Rect2(tag-Vector2(0,13),Vector2(46,40)),Cut.INK)
 		Cut.text(c,"×%d" % count,Rect2(tag-Vector2(0,13),Vector2(46,40)),Cut.px(26),Cut.PAPER,true)
+
+## 支点旁的钉子读数（第六轮试玩二 2）：「钉子 3/4  再重 120 崩一根」，对方领先时写「先得比它重」。
+static func _nail_meter(c: Control, f: Frame) -> void:
+	var n: Dictionary = f.game.nail_info() if f.game.has_method("nail_info") else {}
+	if n.is_empty() or f.kind == "崩":   # 崩钉那一下由大字「还剩 N 根」说，读数让开
+		return
+	var line := "钉子 %d/%d　%s" % [int(n.left),int(n.total),"再重 %d 崩一根" % int(n.more) if bool(n.ahead) else "先得比它重"]
+	var size := Cut.px(26)
+	var w := Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+36
+	var at := Vector2(f.center.x,f.center.y+150)
+	var box := Rect2(at-Vector2(w*0.5,24),Vector2(w,48))
+	Cut.slab(c,box,Cut.INK)
+	Cut.text(c,line,box,size,Cut.ORANGE if bool(n.ahead) else Cut.PAPER,true)
 
 ## 压牌钉在板子前沿，掉水的块从牌后过。暂停在半空时仍能读出倒计时。
 ## 试玩四（甲 0594、乙 0810）：牌子各占自己那一段的正下方，不左右让位，不越过别段的木板名、桶的刻度；

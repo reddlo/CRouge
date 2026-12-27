@@ -30,7 +30,7 @@ def prepare():
     # 物品原画已逾千张，实局校验按开发态按需读 PNG。私有桌面另做逐像素验收。
     (project / "art/.gdignore").touch()
     (project / "assets/art/items/.gdignore").touch()
-    run(project, "import", "--import", marker="")
+    run(project, "import", "--import", marker="", timeout=1200)   # 导入整份副本：机器忙时四五分钟，不算检查
     (OUT / "preview.txt").write_text(project.name, encoding="utf8")
     return project
 
@@ -38,7 +38,7 @@ def prepare():
 FAILED = []
 
 
-def run(project, name, *args, marker="PASS"):
+def run(project, name, *args, marker="PASS", timeout=240):
     """跑一项；不过就记下来接着跑后面的，最后统一汇总（导入失败另说，后面没法跑）。"""
     target = project if project != ROOT else OUT
     log = target / (name + ".log")
@@ -46,7 +46,7 @@ def run(project, name, *args, marker="PASS"):
     try:
         with log.open("wb") as dest:
             result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
-                                    stderr=subprocess.STDOUT, timeout=240)   # 机器忙时 arrange_real 这类整局检查要一分多钟
+                                    stderr=subprocess.STDOUT, timeout=timeout)   # 机器忙时 arrange_real 这类整局检查要一分多钟
         code = result.returncode
     except subprocess.TimeoutExpired:
         code = "超时"
@@ -68,6 +68,8 @@ def main():
     if "--prepare" in sys.argv:
         return
     tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", []), ("news", []), ("wordbook_check", []), ("round3", []), ("day3", []), ("day3_fixes", []), ("playtest4", []), ("playtest5", [])]
+    # 打包前算好的图上数据跟图对得上（换了图没重跑 tools/art/derive_art.gd 就过不了）
+    run(ROOT, "derived", "-s", "res://tests/shell/derived_check.gd", marker="DERIVED_PASS")
     if "--live" in sys.argv:
         tests.append(("live", ["1", "4"]))
         tests.append(("four_lines", []))

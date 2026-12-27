@@ -35,6 +35,12 @@ static func mark_name(group: String, id: String) -> String:
 	return str(meta.get("items",{}).get(key,{}).get("name",""))
 
 static func texture(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _texture_raw(path)
+	FrameCost.add("取物品图", _c)
+	return _r
+
+static func _texture_raw(path: String) -> Texture2D:
 	if _textures.has(path):
 		_touch(_textures, path)
 		return _textures[path].tex
@@ -113,6 +119,12 @@ static func _load_any(path: String) -> Texture2D:
 
 ## 立绘：有上限，丢最久没用的（原来看过的全留着，打到第五天就有十六张、一百多 MiB 显存）。
 static func portrait(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _portrait_raw(path)
+	FrameCost.add("取立绘", _c)
+	return _r
+
+static func _portrait_raw(path: String) -> Texture2D:
 	if _portraits.has(path):
 		_touch(_portraits, path)
 		return _portraits[path].tex
@@ -124,6 +136,12 @@ static func portrait(path: String) -> Texture2D:
 
 ## 场景大图的一层：最多留 SCENE_LAYERS 层，丢最久没用的。
 static func scene(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _scene_raw(path)
+	FrameCost.add("取场景层", _c)
+	return _r
+
+static func _scene_raw(path: String) -> Texture2D:
 	if _big.has(path):
 		_touch(_big, path)
 		return _big[path].tex

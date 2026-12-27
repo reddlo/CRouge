@@ -134,6 +134,12 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 
 func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 		cut: bool = false, align: int = 0, lines: int = 1, reveal: int = -1) -> void:
+	var _c := FrameCost.begin()
+	_words_raw(box,msg,point,color,cut,align,lines,reveal)
+	FrameCost.add("写字", _c)
+
+func _words_raw(box: Rect2, msg: String, point: int, color: Color,
+		cut: bool, align: int, lines: int, reveal: int) -> void:
 	if msg.is_empty():
 		return
 	var face: Font = _cut if cut and point >= 24 else _body
@@ -165,6 +171,12 @@ func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,
 
 ## 立绘走 ItemArt 的有上限缓存（丢最久没用的）；印记这类小图照旧常驻。
 static func image_at(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _image_at_raw(path)
+	FrameCost.add("取小图标", _c)
+	return _r
+
+static func _image_at_raw(path: String) -> Texture2D:
 	if path.contains("/characters/"):
 		return Art.portrait(path)
 	if not _images.has(path):
@@ -335,17 +347,27 @@ func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Colo
 	stamp(portrait(who,state,maxf(rect.size.x,rect.size.y) > BIG_FROM),rect,tint)
 
 func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
+	var _c := FrameCost.begin()
+	_standing_raw(who, x, y, span, state)
+	FrameCost.add("站人", _c)
+
+func _standing_raw(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
 	var big: bool = span > BIG_FROM
 	var tex: Texture2D = portrait(who,state,big)
 	if tex == null:
 		return
 	var fk: String = "%s/%s%s" % [who, state, "/big" if big else ""]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
 	if not _feet.has(fk):
-		var img: Image = tex.get_image()
-		if img.is_compressed():
-			img.decompress()
-		var used: Rect2i = img.get_used_rect()
-		_feet[fk] = Vector2(used.get_center().x,used.end.y)
+		var pre: Variant = ArtDerived.used_px(tex.resource_path)   # 打包前算好的外框，不从显卡读回立绘
+		if pre != null:
+			var used_px: Rect2i = pre
+			_feet[fk] = Vector2(used_px.get_center().x,used_px.end.y)
+		else:
+			var img: Image = tex.get_image()
+			if img.is_compressed():
+				img.decompress()
+			var used: Rect2i = img.get_used_rect()
+			_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
 	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
 	if who == "提手":
