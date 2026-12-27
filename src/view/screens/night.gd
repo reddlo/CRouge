@@ -106,7 +106,7 @@ func paint_overlay() -> void:
 		button("pair_prev",Rect2(155,368,113,108),"‹")
 		button("pair_next",Rect2(1652,368,113,108),"›")
 		words(Rect2(762,764,396,65),"%d / %d" % [bond_index+1,candidates.size()],28,PLUM,false,1)
-	button("back",Rect2(281,848,612,105),"先放着")
+	button("back",Rect2(281,848,612,105),"暂不结搭档")
 	button("acquaint",Rect2(1027,847,612,105),"结成搭档",{"do":"acquaint","i":int(pair.i)},true)
 
 func heading(title: String, y: float, col: Rect2 = Rect2(40,0,1210,0)) -> void:

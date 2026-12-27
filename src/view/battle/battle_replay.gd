@@ -9,6 +9,7 @@ const Phrase := preload("res://src/rules/phrase.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Motion := preload("res://src/view/common/water_motion.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
+const CatalogT := preload("res://src/rules/catalog.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
 const SEGMENTS := ["","内侧","中间","外侧"]
@@ -50,6 +51,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		return false
 	sides = [me, foe]
 	options = opts
+	_setup_ramp(logbook)
 	var source_day := str(opts.get("source","")).get_slice("-",0)
 	var fallback := int(source_day) if source_day.is_valid_int() else 1
 	day = int(opts.get("day",int(me.get("ctx",{}).get("nights",fallback-1))+1))
@@ -557,7 +559,7 @@ func _bucket_logged(e: Dictionary, n: int, x: Dictionary) -> void:
 		"沾": state.wet = side
 		"离":
 			state.wet = -1
-			state.banked[side] = maxi(int(state.banked[side]), floori(w / float(period(side))))
+			state.banked[side] = maxi(int(state.banked[side]), floori(w / float(unit(side))))
 		"声": state.banked[side] = n
 	if w > 0 and int(x.get("done",0)):
 		state.free_used[side] = true   # 头一回计数的赠送只在空桶时给，桶里有水就不会再给
@@ -570,7 +572,7 @@ func _bucket_logged(e: Dictionary, n: int, x: Dictionary) -> void:
 	if not x.has(key) and wet != side:
 		return
 	state.base = int(x.get(key, w))
-	state.called = maxi(int(state.banked[wet]), floori(int(state.base) / float(period(wet))))
+	state.called = maxi(int(state.banked[wet]), floori(int(state.base) / float(unit(wet))))
 	# 「沾」是数水那一步里先记的，这一拍随后还会数：和 done 为假一样从这一拍算
 	var counted: bool = int(x.get("done",0)) != 0 and e.k != "沾"
 	state.since = maxi(maxi(t if counted else t-1, count_from), int(state.dry[wet])-1)
@@ -651,9 +653,79 @@ func bucket_at(side: int, tick: float) -> float:
 	if int(state.wet) != side:
 		return float(state.get("banked",[0,0])[side])   # 不在水里：锁住的那几桶还在
 	# 跨过起数拍而中途没有日志时，纯采样也要呈现赠送的水位，不能写回快照。
-	var bonus := _free_call[side] if tick>=count_from+1 and not state.free_used[side] else 0
-	var progress := (int(state.base)+bonus+maxf(0,tick-state.since)) / period(side)
-	return clampf(maxf(progress, state.called), 0.0, need[side])
+	if not _ramp_on:
+		var bonus := _free_call[side] if tick>=count_from+1 and not state.free_used[side] else 0
+		var progress := (int(state.base)+bonus+maxf(0,tick-state.since)) / period(side)
+		return clampf(maxf(progress, state.called), 0.0, need[side])
+	var u := unit(side)
+	var w := float(int(state.base))
+	if tick>=count_from+1 and not state.free_used[side] and int(state.base) == 0:
+		w += _free_call[side] * (u / bucket_ticks(side, 0, count_from+1))
+	w = water_after(side, w, int(state.since), tick)
+	return clampf(maxf(w / u, state.called), 0.0, need[side])
+
+## 每桶最短时间（模拟台 00d5e6b2，rules.call_ramp）：一桶按 RAMP_UNIT 份记，第 k 桶每拍装 份数 ÷ 那一桶的拍数；
+## 25 秒以后每桶至多 call_ramp_late 拍；一声几拍改过的一边按同样比例。照引擎 b_base.bucket_ticks / bucket_inc。
+const RAMP_UNIT := 600
+var _ramp_on := false
+var _ramp := PackedInt32Array()
+var _ramp_late := 0
+var _ramp_late_ticks := 0
+var _rules_call := 10
+
+func _setup_ramp(logbook: Array) -> void:
+	var rules: Dictionary = CatalogT.default_catalog().rules
+	_ramp = PackedInt32Array(Array(options.get("call_ramp", rules.get("call_ramp", []))).map(func(v): return int(v)))
+	var late: Array = options.get("call_ramp_late", rules.get("call_ramp_late", []))
+	_ramp_late = int(late[0]) if late.size() == 2 else 0
+	_ramp_late_ticks = int(late[1]) if late.size() == 2 else 0
+	_rules_call = int(rules.get("call_ticks", 10))
+	# 旧日志没有桶数字段（w），照旧按一桶 call_ticks 拍画
+	_ramp_on = not _ramp.is_empty() and logbook.any(func(e: Dictionary) -> bool: return e.get("x",{}).has("w"))
+
+## 第一桶最快几秒（我方）；没开每桶最短时间时是 0。
+func first_bucket_secs() -> int:
+	return roundi(bucket_ticks(0, 0, 0) / 10.0) if _ramp_on else 0
+
+func unit(side: int) -> int:
+	return RAMP_UNIT if _ramp_on else period(side)
+
+func bucket_ticks(side: int, k: int, t: int) -> int:
+	if not _ramp_on:
+		return period(side)
+	var tk := _ramp[mini(k, _ramp.size()-1)]
+	if _ramp_late > 0 and t >= _ramp_late:
+		tk = mini(tk, _ramp_late_ticks)
+	return maxi(1, tk * (period(side) * 100 / maxi(1, _rules_call)) / 100)
+
+## 从 since 那一拍的 w 份往后数到 tick：第 6 秒前不数、装不进水时不数，每拍按眼下这一桶的快慢加；分段跳着算。
+func water_after(side: int, w: float, since: int, tick: float) -> float:
+	var u := unit(side)
+	var cap := float(need[side] * u)
+	var dry := int(state.dry[side])
+	var end := floori(tick)
+	var t := since
+	while t < end and w < cap:
+		var nt := t + 1
+		if nt <= count_from:
+			t = mini(end, count_from)
+			continue
+		if nt < dry:
+			t = mini(end, dry - 1)
+			continue
+		var k := floori(w / u)
+		var inc := u / bucket_ticks(side, k, nt)
+		var n := end - t
+		n = mini(n, maxi(1, ceili((float(u) * (k + 1) - w) / inc)))
+		if _ramp_late > 0 and nt < _ramp_late:
+			n = mini(n, _ramp_late - nt)
+		n = maxi(1, n)
+		w += float(n * inc)
+		t += n
+	var part := tick - float(end)
+	if part > 0.0 and end + 1 > count_from and end + 1 >= dry and w < cap:
+		w += part * float(u / bucket_ticks(side, floori(w / u), end + 1))
+	return minf(w, cap)
 
 func period(side: int) -> int:
 	var specific := int(sides[side].get("call_ticks",0))

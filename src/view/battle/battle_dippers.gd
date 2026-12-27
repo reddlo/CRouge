@@ -32,7 +32,7 @@ static func draw(c: Control, f: Frame) -> void:
 		var m: Dictionary = {}
 		if f.game.buckets.size() == 2:
 			m = Motion.sample(f.game.buckets[side], f.sec, amount/maxf(1.0,need), 0.1/maxf(1.0,need))
-		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1,m)
+		_well(c,side,swing,rot,amount,need,int(f.state.called) if count else -1,m,wet)
 		if wet and pos.y + 198 >= f.sea and back >= 1.0 and spill >= 1.0:
 			_scoop(c, f, dir, pos, amount/need, stroke)
 		if spill < 1 or back < 1:
@@ -97,7 +97,7 @@ static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: 
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
-static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int, m: Dictionary = {}) -> void:
+static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int, m: Dictionary = {}, filling: bool = false) -> void:
 	var mirror := -Frame.sign_side(side)
 	Cut.place(c,p,rot,Vector2(mirror,1))
 	# 桶身：桶沿一条直的厚边，两侧直壁往下收，底是一道圆角。边线干净
@@ -123,6 +123,11 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 			Cut.poly(c,[-32,y-2,133,y-3,119,y+h-3,49,y+h,41,y+10,-33,y+8],Cut.ORANGE)
 		else:
 			Cut.poly(c,[53,y+1,103,y,103,y+5,52,y+7],Cut.PAPER)
+		# 正在装的那一桶：刻度格里从下往上涨一截水色，满了就是这一格装满（每桶最短时间以后一桶要几秒，看得出在走）
+		var part := level - float(i - 1)
+		if filling and part > 0.0 and part < 1.0:
+			var tall := (h - 9.0) * part
+			c.draw_rect(Rect2(55, y + h - 1 - tall, 46, tall), Cut.WATER)
 		var at := p + Vector2(mirror*76,y+h/2+3).rotated(rot)
 		Cut.place(c,at,rot)
 		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),

@@ -44,24 +44,13 @@ func shape(points: Array, color: Color = INK, offset: Vector2 = Vector2.ZERO) ->
 		poly.append(Vector2(points[i], points[i+1]) + offset)
 	draw_colored_polygon(poly, color)
 
-func slab(rect: Rect2, color: Color = INK, tilt: float = 0.0) -> void:
-	var w: float = rect.size.x
-	var h: float = rect.size.y
-	var d: float = minf(minf(w, h) * 0.16, 16)
-	shape([0,d, w*0.08,0, w*0.62,d*0.26+tilt*0.62, w,tilt,
-		w-d*0.3,h*0.42+tilt, w,h*0.6+tilt, w-2,h+tilt,
-		w*0.35,h+0.35*tilt-d*0.2, d,h, 0,h-d], color, rect.position)
+## 块面和横杆都走 cut_theme 的同一个形状：直边、右下一道规整斜切。tilt 是老调用留下的，不再歪。
+func slab(rect: Rect2, color: Color = INK, _tilt: float = 0.0) -> void:
+	Cut.slab(self,rect,color)
 
-func beam(rect: Rect2, tilt: float = 0, color: Color = INK) -> void:
-	slab(rect, color, tilt)
-	var w: float = rect.size.x
-	var h: float = rect.size.y
-	var x: float = 0.08 + fmod(absf(rect.position.x), 3.0) * 0.08
-	for i: int in 2:
-		var length: float = w * (0.27 if i == 0 else 0.16)
-		var y: float = h * (0.38 if i == 0 else 0.7) + tilt * x
-		shape([x*w,y, x*w+length*0.42,y-h*0.11, x*w+length,y+tilt*length/w, x*w+length*0.38,y+h*0.07], PAPER, rect.position)
-		x += 0.5
+## 横杆：一根直的，上下沿平行，没有刮痕。
+func beam(rect: Rect2, _tilt: float = 0, color: Color = INK) -> void:
+	draw_rect(rect,color)
 
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
