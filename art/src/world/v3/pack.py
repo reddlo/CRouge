@@ -54,7 +54,8 @@ OTHERS = ("shailiangtian", "xiangdehen", "gedai", "chengzhe", "louwang", "guotan
 STATES.update({k: ["idle", "eager", "upset"] for k in OTHERS})
 NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer"}
 BELLY = set(STATES) - NO_BELLY
-REF_PX, OUTER_PX = 180, 6.0          # 立绘长边显示 180 像素时外轮廓 6 像素
+REF_PX, OUTER_PX = 180, 6.0          # 小版：立绘长边显示 180 像素时外轮廓 6 像素（路口、商店、战前、图鉴）
+BIG_PX, BIG_OUTER = 340, 8.0         # 大版 <状态>-big.png：长边显示 340 像素（1280 宽）时外轮廓 8（事件、结局，统筹 12-27）
 LINES_ON = True
 FILL_IDLE = False   # --fill-idle：没交齐的状态先用新的平常态顶上（统筹 12-27，免得新旧图混着出现）
 # 出场次序（docs/design/characters/art.md 第三节，按第一局头三天碰到的先后）
@@ -73,6 +74,8 @@ SAME_IOU, PEOPLE_IOU, ITEM_IOU = 0.80, 0.70, 0.85
 CROSS_EXEMPT = {
     ("daodao", "gedai"): "涂黑都是一团方块；上色后倒倒是吊绳挂紫边布兜插扳手，木盒是方木盒摞小盒（12-27，对比图 art/src/world/v3/lines/gedai-check.png）",
     ("gedai", "cunqianguan"): "上色后木盒是方木盒加绿侧面，存钱罐是玻璃罐里一摞绿金币（12-27）",
+    ("meichai", "fengkou"): "涂黑都是竖着的方块；上色后包裹是十字麻绳加吊牌，封口坛是高直坛身加蒙布压盖（12-27）",
+    ("meichai", "chengzhe"): "上色后包裹是十字麻绳捆的方盒，大口袋是翻口的软布袋支出一截门槛（12-27）",
     ("gedai", "youshua"): "上色后木盒是方木盒摞小盒，油刷是绿柄白刷毛紫毛尖（12-27）",
 }
 
@@ -181,8 +184,10 @@ def load_poses(key, src, out, from_png):
     if LINES_ON and res and not from_png:
         side = max(p.long_side() for p in res.values())
         ln = (REF_PX / side, OUTER_PX, False)
+        big = (BIG_PX / side, BIG_OUTER, False)
         for p in res.values():
             p.lines = ln
+            p.big_lines = big
     return res
 
 
@@ -210,6 +215,11 @@ def build(key, src, out=None, from_png=False):
         meta = {"facing": pose.root.get("data-facing") or "", "anchor": [round(v * SCALE) for v in anchor],
                 "bounds": list(box)}
         files[f"{state}.png"] = full
+        if getattr(pose, "big_lines", None):
+            keep, pose.lines = pose.lines, pose.big_lines
+            files[f"{state}-big.png"] = pose.images()[0]
+            pose.lines = keep
+        meta["v3"] = True
         if key in BELLY:
             extent = mask.getbbox()
             share = solid(mask) / max(1, solid(full))
@@ -228,6 +238,8 @@ def build(key, src, out=None, from_png=False):
     if FILL_IDLE and "idle" in poses:
         for state in missing:
             files[f"{state}.png"] = files["idle.png"]
+            if "idle-big.png" in files:
+                files[f"{state}-big.png"] = files["idle-big.png"]
             if "idle-belly.png" in files:
                 files[f"{state}-belly.png"] = files["idle-belly.png"]
             poses[state] = dict(poses["idle"])

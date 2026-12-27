@@ -26,6 +26,24 @@ const ALIAS := {"方块":"方","圆球":"圆","泥巴":"软","气泡":"气","减
 	# 引擎 e6cce16b 之后的新词：意思跟旧图一样的借旧图，没有的在 misc 里补画
 	"快进过头":"溢","白白浪费":"浪费","差不多重":"板平","倍数":"臂","吃掉":"吞","放":"放块"}
 
+var missed: bool = false
+static var _told: Dictionary = {}
+
+## 这个键有没有自己的图（词条图、借来的旧图标、或下面现画的一种）。不画，只走一遍分支。
+func known(key: String) -> bool:
+	if not Press.mark_info("words",key).is_empty():
+		return true
+	key = str(ALIAS.get(key,key))
+	if CUTS.has(key) and not Press.mark_info(CUTS[key][0],CUTS[key][1]).is_empty():
+		return true
+	var keep: Press = ink
+	ink = null
+	missed = false
+	if not water(key) and not blocks(key) and not board(key) and not scoop(key) and not item(key):
+		misc(key)
+	ink = keep
+	return not missed
+
 func draw(s: Press, key: String, r: Rect2) -> void:
 	# 46 个词条各有一张按意思用部件拼的配图（assets/art/marks/words，对照表 docs/design/items/art/words-map.md），
 	# 先用它；下面借旧图标、现画的只给词条以外的键兜底。
@@ -37,29 +55,38 @@ func draw(s: Press, key: String, r: Rect2) -> void:
 		if s.mark(cut[0],cut[1],r):
 			return
 	ink = s
+	missed = false
 	s.draw_set_transform(s.margin+r.position,0,r.size/32.0)
 	if not water(key) and not blocks(key) and not board(key) and not scoop(key) and not item(key):
 		misc(key)
+	if missed and not _told.has(key):
+		_told[key] = true
+		push_error("名词小图缺图："+key)
 	s.draw_set_transform(s.margin)
 	ink = null
 
 func shape(points: Array, color: Color = DARK) -> void:
-	ink.shape(points,color)
+	if ink != null:
+		ink.shape(points,color)
 
 func box(x: int, y: int, w: int, h: int, color: Color = DARK) -> void:
-	ink.slab(Rect2(x,y,w,h),color,-1)
+	if ink != null:
+		ink.slab(Rect2(x,y,w,h),color,-1)
 
 func circle(x: int, y: int, radius: float, color: Color = DARK) -> void:
-	ink.draw_circle(Vector2(x,y),radius,color)
+	if ink != null:
+		ink.draw_circle(Vector2(x,y),radius,color)
 
 func drop(x: int, y: int, radius: int) -> void:
-	ink.shape([0,-radius*2,radius,0,0,radius,-radius,0],DARK,Vector2(x,y))
+	if ink != null:
+		ink.shape([0,-radius*2,radius,0,0,radius,-radius,0],DARK,Vector2(x,y))
 	circle(x,y,radius)
 	circle(x,y,radius-2,BLUE)
 
 func arrow(right: bool, y: int = 10) -> void:
 	var f: int = 1 if right else -1
-	ink.shape([-14*f,-2,3*f,-3,3*f,-8,14*f,0,4*f,7,4*f,2,-14*f,3],DARK,Vector2(16,y))
+	if ink != null:
+		ink.shape([-14*f,-2,3*f,-3,3*f,-8,14*f,0,4*f,7,4*f,2,-14*f,3],DARK,Vector2(16,y))
 
 func water(key: String) -> bool:
 	match key:
@@ -278,6 +305,5 @@ func misc(key: String) -> void:
 				box(4+i*10,9,3,6)
 			box(13,15,8,12,OLIVE)
 		_:
-			box(3,5,26,24)
-			box(7,10,18,4,BLUE)
-			box(7,17,13,4,WHITE)
+			# 没有图的键不画占位方块（原来的黑底两道杠看着像没做完），留空；known() 查得出来，检查会报。
+			missed = true
