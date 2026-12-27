@@ -73,6 +73,7 @@ def main():
         tests.append(("four_lines", []))
         tests.append(("choice_marks_check", []))
         tests.append(("side_card_check", []))
+        tests.append(("outcome_say_check", []))
         tests.append(("news_real", []))
         tests.append(("arrange_real", []))
         proof = OUT / "check-main"
