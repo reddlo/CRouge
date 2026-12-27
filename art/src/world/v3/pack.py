@@ -465,7 +465,7 @@ def wall(name, keys, src, out):
 # ---------- 截图 ----------
 
 SHOT_RES = ["1280x720", "3840x2160", "3440x1440"]   # 带鱼屏也截一套（统筹 12-27）
-SHOT_PAGES = ["pause", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
+SHOT_PAGES = ["title", "pause", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
 
 
 def shots(name, keys, skip_import):
