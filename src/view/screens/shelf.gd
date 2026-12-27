@@ -250,12 +250,15 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		twins.append(s.common.items[s.common.item_index-1])
 	if not s.common.available() and not labeled and card.get("belly") != null:
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
-		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"肚",24,s.PAPER,true,1)
+		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"装",24,s.PAPER,true,1)   # 里面装着东西（15：不说「肚」）
 
 func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	var name: String = s.show_of(str(quest.want))   # want 是数据里的外号键，牌上写显示名
 	var left: int = int(quest.get("nights_left",-1))
 	var due: String = "不限时" if left < 0 else ("今交" if left == 0 else "剩%d晚" % left)
+	# 跟委托页同一句（审查四 15）：「今晚前」「明晚前」；再远的牌子上放不下，照旧写「剩 N 晚」，委托页里写全
+	if str(quest.get("due_text","")) in ["今晚前送到","明晚前送到"]:
+		due = str(quest.due_text).trim_suffix("送到")
 	s.slab(area,s.INK,-2)
 	if (name.length()+1)*(30 if s.large else 24) <= area.size.x:
 		name = "给"+name

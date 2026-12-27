@@ -194,7 +194,10 @@ func delivery(place: Dictionary, x: float) -> bool:
 			continue
 		var r := Rect2(x+12,700,CARD_W-24,56)
 		draw_rect(r,PLUM,false,3)
-		words(r.grow(-3),"交给%s · %s" % [with_role(str(place.who)),q.name],26,PLUM,false,1)
+		var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
+		if width(_body,label,30 if large else 26) > r.size.x-10:
+			label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
+		words(r.grow(-3),label,26,PLUM,false,1)
 		return true
 	return false
 

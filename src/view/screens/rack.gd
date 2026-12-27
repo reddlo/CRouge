@@ -32,12 +32,7 @@ func paint() -> void:
 		default_note(foe,warnings)
 
 	# 次按钮并排放在主按钮上面一排（右侧物品卡要高）：当面交付、委托；三个以上才多占一排。
-	var row: Array = []
-	for i: int in mini(2,handover.size()):
-		var d: Dictionary = handover[i]
-		row.append(["deliver%d" % i,"交给%s：%s" % [with_role(str(d.get("to",""))),d.get("name","")],{"do":"deliver","uid":int(d.uid)}])
-	if not quests.is_empty():
-		row.append(["quests","委托  %d" % quests.size(),{}])
+	var row: Array = handover_row()
 	if row.size() <= 2:
 		for i: int in row.size():
 			row_button(i,row.size(),row[i][0],row[i][1],row[i][2])
@@ -59,10 +54,28 @@ func water_need(has_row: bool) -> void:
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y
 	words(Rect2(1300,bottom-100,600,92),need,26,INK,true,0,3)
 
+## 当面交给今晚对手的几件、委托：[id, 字, 动作]。
+func handover_row() -> Array:
+	var handover: Array = body.get("deliver",[])
+	var row: Array = []
+	for i: int in mini(2,handover.size()):
+		var d: Dictionary = handover[i]
+		row.append(["deliver%d" % i,"交给%s：%s" % [with_role(str(d.get("to",""))),d.get("name","")],{"do":"deliver","uid":int(d.uid)}])
+	if not quests.is_empty():
+		row.append(["quests","委托  %d" % quests.size(),{}])
+	return row
+
+## 第八晚要先把钉子撬光，再比重量（审查四 5）：「先把钉子全撬开，再比对方重 N 才能装水」。
+func eighth_need() -> String:
+	var n: int = int(body.get("need_diff",0))
+	if n > 0:
+		return "先把钉子全撬开，再比对方重 %d 才能装水。" % n
+	return str(body.get("need_text",""))
+
 func eighth_night() -> void:
 	header(false)
 	var foe: Dictionary = body.foe
-	draw_set_transform(margin+Vector2(5,104),0,Vector2(0.36,0.36))
+	draw_set_transform(margin+Vector2(5,104),0,Vector2(0.30,0.30))
 	world.paint(self,Vector2.ZERO,1.0)
 	draw_set_transform(margin)
 	slab(Rect2(709,103,1186,642),PAPER,-4)
@@ -77,10 +90,18 @@ func eighth_night() -> void:
 	row(Live.row(foe.shelf,foe.get("live",[]),foe.get("arms",rack.arms)),Rect2(738,350,1120,199 if held.is_empty() else 153))
 	planks(745,562 if held.is_empty() else 514,foe.get("planks",[]),"对方",PLUM)
 	planks(745,654 if held.is_empty() else 604,body.get("planks",[]),"我的",GREEN)
-	for i: int in mini(2,body.warn.size()):
-		slab(Rect2(29,511+74*i,26,24),PLUM,4)
-		words(Rect2(70,494+74*i,625,72),body.warn[i],24,INK,false,0,2)
+	# 左栏从上往下：画（缩小一点）、提醒两句、要比对方重多少、当面交和委托、开始战斗（审查四 5）
+	# 钉子那句下面「先把钉子全撬开……」已经写了，这里不重复；一句一行，太长的不上
+	var shown: Array = body.warn.filter(func(w: Variant) -> bool: return not str(w).contains("钉") and width(_body,str(w),30 if large else 24) <= 631)
+	for i: int in mini(2,shown.size()):
+		slab(Rect2(29,446+46*i,22,20),PLUM,4)
+		words(Rect2(64,434+46*i,631,44),shown[i],24,INK,false,0,1)
+	words(Rect2(31,526,649,66),eighth_need(),26,INK,true,0,2)
 	if held.is_empty():
+		var row: Array = handover_row()
+		for i: int in row.size():
+			var w: float = (649.0-10*(row.size()-1))/row.size()
+			button(row[i][0],Rect2(31+i*(w+10),596,w,56),row[i][1],row[i][2],false,"",24)
 		button("fight",Rect2(31,659,649,86),"开始战斗",{"do":"fight"},true,"",54)
 	paint_shelf()
 

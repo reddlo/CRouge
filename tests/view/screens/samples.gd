@@ -318,6 +318,11 @@ static func eighth() -> Dictionary:
 	v.top.money = 10
 	v.body.foe.origin = "住户。最低处那一家。"
 	v.body.warn = ["它大约第 3 秒第一次触发","它有四件会放圆球","板上钉着 4 根钉子：先撬开钉子，再比重量"]
+	v.body.need_diff = 1150
+	v.body.deliver = [{"uid":int(v.shelf.items[0].uid),"quest":"heli","name":"一份贺礼","to":"封口"}]
+	v.can.append("deliver")
+	v.quests = [{"id":"heli","uid":int(v.shelf.items[0].uid),"name":"一份贺礼","from":"隔代","want":"封口",
+		"due_text":"今晚前送到","gain_text":"送到后得 12 金币","text":"贺封口坛","nights_left":0,"ready":true}]
 	return v
 
 static func tricks() -> Array:

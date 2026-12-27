@@ -274,11 +274,13 @@ func pending_buttons() -> void:
 	if pending == "merge":
 		note = "%s和%s合成升级" % [pair[0].name,pair[1].name]
 		if answer.get("lose",false):
-			note += "：会丢掉身上的配件、强化或里面的物品"
+			# 审查四 14：照骨架算的那句写（「合成以后会丢掉：……」），不再一律说会丢配件、强化或里面的物品
+			var lose: String = str(answer.get("lose_text",""))
+			note += "。"+lose if lose != "" else "：会丢掉一些东西"
 	if not answer.get("drops",[]).is_empty():
 		note += "，换下"+"、".join(answer.drops)
-	# 17：路口的去处卡一直伸到我的区上沿，这一行会盖住卡上的「需要」；路口上不写（右侧卡已经写了是哪件放进哪件）
-	if view.phase == "map":
+	# 17：路口的去处卡一直伸到我的区上沿，这一行会盖住卡上的「需要」；路口上只在合成会丢东西时写
+	if view.phase == "map" and not answer.get("lose",false):
 		return
 	clear_area(L.MONEY.grow(2),PAPER)
 	words(L.MONEY.grow_individual(-12,0,-12,0),note,26,INK,false,0)
@@ -394,7 +396,7 @@ func reading_area() -> Rect2:
 			return side_read_rect()
 		"rack":
 			if int(top.day) == 8:
-				return Rect2(17,112,675,523)
+				return Rect2(17,112,675,410)   # 第八晚左栏下面是要比多重、当面交、委托（审查四 5），读条停在它们上面
 			return side_read_rect()
 		"wild":
 			return side_read_rect()

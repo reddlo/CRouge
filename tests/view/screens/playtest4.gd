@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第四轮陌生玩家（17-playtest4.md）界面那半，派工信八条，号对号。
 
 func run() -> void:
-	for name: String in ["p1","p3","p4","p5","p6","p7","p8"]:
+	for name: String in ["p1","p3","p4","p5","p6","p7","p8","r5","r11","r13"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -107,3 +107,44 @@ func p8() -> void:
 	const Press := preload("res://src/view/screens/press.gd")
 	check(Press.shop_title("包裹") == "包裹开的店","店名不是「包裹开的店」")
 	check(Press.place_show("当中") == "中街","地名「当中」没换成「中街」")
+
+## 审查四 5：第八晚战前页有当面交、委托、要比对方重多少。
+func r5() -> void:
+	var page: Screen = await open("rack-eight")
+	check(not page.zone("deliver0").is_empty() and not page.zone("quests").is_empty(),"第八晚没有当面交或委托")
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("先把钉子全撬开")),"第八晚没写要比对方重多少")
+	page.free()
+
+## 审查四 11：在架子里整理一下，新画面回来架子照样开着，关上以后接着刚才那一句。
+func r11() -> void:
+	var v: Dictionary = Samples.data("event-shelf")
+	var page: Screen = await open(v)
+	page.spoken = v.body.lines.size()
+	page.trigger("rack")
+	await redraw(page)
+	page.send({"do":"bag","uid":1})
+	page.show_view(v.duplicate(true))
+	await redraw(page)
+	check(page.overlay == "shelf","整理以后架子关上了")
+	page.trigger("back")
+	await redraw(page)
+	check(page.spoken == v.body.lines.size(),"关上架子后对话从头播了 %d" % page.spoken)
+	page.free()
+
+## 审查四 13：回到商店（暂停回来、买下以后）都不默认选中，除非是玩家刚点过、还没卖掉的那件。
+func r13() -> void:
+	var v: Dictionary = Samples.data("shop")
+	var page: Screen = await open(v)
+	page.show_view(v.duplicate(true))
+	await redraw(page)
+	check(page.selected == -1,"回到商店默认选中了")
+	page.trigger("good1")
+	page.show_view(v.duplicate(true))
+	await redraw(page)
+	check(page.selected == 1,"玩家点过的那件回来没留着")
+	var sold: Dictionary = v.duplicate(true)
+	sold.body.goods[1].sold = true
+	page.show_view(sold)
+	await redraw(page)
+	check(page.selected == -1,"买下以后又默认选中了 %d" % page.selected)
+	page.free()

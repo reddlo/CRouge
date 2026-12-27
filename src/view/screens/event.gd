@@ -17,7 +17,28 @@ var _reply_key: String = ""
 var _mask_of: Texture2D
 var _paper_cut: Texture2D
 
+## 审查四 11：在架子里整理一下，骨架回一个新画面；同一场事件就接着刚才那一句，架子也照样开着，不从头播。
+var _scene_key: String = ""
+var _shelf_open: bool = false
+
+func open_panel(id: String) -> void:
+	_shelf_open = id == "shelf"
+	super.open_panel(id)
+
+## 在架子里挪了一下（send 会先把弹层关掉）：记着架子开着，新画面回来照样开。
+func send(action: Dictionary) -> void:
+	var keep: bool = overlay == "shelf"
+	super.send(action)
+	_shelf_open = keep
+
 func reset_page() -> void:
+	var heard: int = spoken
+	var was_shelf: bool = _shelf_open
+	var scene: String = JSON.stringify([body.get("who"),body.lines.map(func(l: Variant) -> String: return str(l.get("text",l.get("aside","")) if l is Dictionary else l)),
+		body.choices.map(func(c: Dictionary) -> String: return str(c.get("text","")))])
+	# 只有「在架子里整理了一下、同一场事件的新画面」才接着听；别的刷新照常从头播
+	var same: bool = scene == _scene_key and was_shelf
+	_scene_key = scene
 	super.reset_page()
 	transcript = false
 	_choices_open = false
@@ -27,9 +48,17 @@ func reset_page() -> void:
 		_reply_key = key
 		reply_step = 0
 	spoken = body.lines.size() if finished() else mini(1,body.lines.size())
+	if same and not finished():
+		spoken = clampi(heard,mini(1,body.lines.size()),body.lines.size())
+	_shelf_open = false
+	if same and was_shelf:
+		overlay = "shelf"
+		_shelf_open = true
 	var pref: int = int(view.get("settings",{}).get("dialogue",2))
 	pace = [16.0,36.0,0.0][clampi(pref,0,2)] if motion > 0 else 0.0
 	start_line()
+	if same:
+		revealed = length   # 接着听的那句直接整句摆出来，不再一个字一个字打
 	cursor = 0
 	for i: int in body.choices.size():
 		if body.choices[i].ok:
@@ -320,7 +349,7 @@ func answers() -> void:
 		var c: Dictionary = body.choices[i]
 		var tags: String = "   ".join(c.marks)
 		if not c.ok:
-			tags = c.why+"  "+tags
+			tags = (str(c.why) if str(c.get("why","")) != "" else "现在选不了")+"  "+tags   # 压暗的选项一定写原因（审查四 1）
 		var label: String = "%d   %s" % [i+1,c.text]
 		var text_w: float = width(_cut,label,38 if large else 30)+30
 		var tag_w: float = clampf(width(_body,tags,px_tag)*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
@@ -340,7 +369,7 @@ func answers() -> void:
 		words(Rect2(753,r.position.y,1084-e.tag_w,r.size.y),e.label,30,fg,true,0,2)
 		words(Rect2(1847-e.tag_w,r.position.y,e.tag_w,r.size.y),e.tags,24,fg,false,2,e.lines)
 		option(id)
-		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else c.why)
+		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了"))
 		y += e.h+6
 
 func paint_overlay() -> void:

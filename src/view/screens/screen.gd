@@ -389,7 +389,8 @@ func paint_overlay() -> void:
 	var left: int = int(q.get("nights_left",-1))
 	var sender: String = str(q.get("from",""))
 	var dest: String = str(q.get("want",""))
-	var due: String = "不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left)
+	# 骨架给的「明晚前送到」「送到后得……」（审查四 15）；老存档没有时才自己写
+	var due: String = str(q.get("due_text","")) if str(q.get("due_text","")) != "" else ("不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left))
 	slab(Rect2(144,96,1637,884),PAPER,-12)
 	slab(Rect2(145,97,1634,144),PLUM,-8)
 	var title: String = str(q.get("name","这件委托"))
@@ -401,7 +402,7 @@ func paint_overlay() -> void:
 	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain",""))]
+	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain_text","")).trim_prefix("送到后得").strip_edges() if str(q.get("gain_text","")) != "" else str(q.get("gain",""))]
 	var keys: Array[String] = ["送给谁","期限","在里面","送到后得到"]
 	for i: int in 4:
 		var y: float = 262+i*134
