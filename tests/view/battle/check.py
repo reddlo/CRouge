@@ -32,13 +32,16 @@ CASES = {
     "edge": ["QUIZ_PASS 10", "PLANK_PASS 12", "EDGE_PASS 35"],
     "impact": ["IMPACT_PASS 14", "TRACE_PASS"],
     "engine": ["FROZEN_PASS", "ENGINE_PASS 14"],
+    "water": ["WATER_PASS"],
 }
+# 两千场逐拍核对桶数（审查四 8）要跑五十多秒，这一项放宽到 90 秒
+SLOW = {"water": 90}
 
 
-def launch(root, sandbox, *args):
+def launch(root, sandbox, *args, limit=55):
     cmd = [GODOT, "--headless", "--path", root, *args]
     flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS if platform.system() == "Windows" else 0
-    result = subprocess.run(cmd, timeout=55, capture_output=True, text=True, encoding="utf8",
+    result = subprocess.run(cmd, timeout=limit, capture_output=True, text=True, encoding="utf8",
                             env=dict(os.environ, APPDATA=str(sandbox)), cwd=root, creationflags=flags)
     output = result.stdout + result.stderr
     if result.returncode or re.search(r"\b(?:ERROR|WARNING):", output):
@@ -48,7 +51,7 @@ def launch(root, sandbox, *args):
 
 
 def check(name, markers, sandbox, root=ROOT):
-    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd")
+    output = launch(root, sandbox, "--quit-after", "4800", "-s", f"tests/view/battle/{name}_check.gd", limit=SLOW.get(name, 55))
     print(output.strip(), flush=True)
     if any(m not in output for m in markers):
         raise SystemExit(f"{name} 未完成")
