@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yacangshi" data-name="压舱石" data-slots="3" data-tier="2" data-hook="254 92" data-mouth="253 154" data-open="256 341">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path fill="#594469" d="M221 130 H285 L273 169 L200 173 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M55 245 L103 150 L333 138 L407 161 L457 222 L431 288 L255 348 L85 292 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M55 245 L103 150 L333 138 L407 161 L457 222 L431 288 L255 348 L85 292 Z"/>
+    <path d="M96 143 L177 204 L314 185 L175 219 L102 164 Z M398 158 L465 215 L438 292 L366 316 L412 234 Z M68 265 L239 309 L442 259 L431 296 L255 356 L76 295 Z"/>
+    <circle cx="253" cy="116" r="52" fill="none" stroke="#181926" stroke-width="26"/>
+    <path fill="#181926" stroke="#181926" stroke-width="8" d="M221 130 H285 L273 169 L200 173 Z"/>
+    <path fill="#594469" d="M227 144 H282 L263 157 L211 159 Z"/>
+    <path d="M158 168 L327 150 L183 186 Z"/>
+    <path d="M157 287 L202 274 L184 299 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M262 324 L374 294 L269 337 Z M420 205 L443 225 L422 256 Z"/>
+  </g>
+</svg>

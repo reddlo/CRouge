@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="zhugong" data-name="竹弓" data-slots="1" data-tier="0" data-hook="368 37" data-mouth="146 201" data-open="256 433">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M353 26 L385 41 C358 128 299 124 241 173 Q213 206 213 256 Q213 306 241 339 C299 388 358 384 385 471 L353 486 C306 415 96 445 96 256 C96 67 306 97 353 26 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M304 67 C226 99 96 104 96 256 C96 408 226 413 304 445 L336 400 C274 366 213 344 213 256 C213 168 274 146 336 112 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M365 68 V240 L370 256 L365 272 V444"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M353 26 L385 41 C358 128 299 124 241 173 Q213 206 213 256 Q213 306 241 339 C299 388 358 384 385 471 L353 486 C306 415 96 445 96 256 C96 67 306 97 353 26 Z"/>
+    <path d="M283 82 L316 57 L360 106 L333 134 Z M283 430 L316 455 L360 406 L333 378 Z"/>
+    <path fill="none" stroke="#594469" stroke-width="16" d="M286 88 L332 123 M310 73 L352 105 M286 424 L332 389 M310 439 L352 407"/>
+    <path d="M81 201 L230 215 L227 243 L77 230 Z M77 282 L227 269 L230 297 L81 311 Z"/>
+    <path fill="#594469" d="M93 210 L221 222 L218 235 L90 222 Z M90 290 L218 277 L221 290 L93 302 Z"/>
+    <path d="M132 179 Q162 117 237 114 Q168 135 132 179 Z M119 330 L155 339 L125 350 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M347 50 L370 40 L353 60 Z M347 462 L370 472 L353 452 Z"/>
+  </g>
+</svg>

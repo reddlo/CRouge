@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 1784862038,
+ "answers": {
+  "1": {
+   "id": "qiangxianlou",
+   "name": "抢险篓",
+   "cells": 1
+  },
+  "2": {
+   "id": "beilou",
+   "name": "背篓",
+   "cells": 1
+  }
+ }
+}

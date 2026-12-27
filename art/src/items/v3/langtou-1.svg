@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="langtou" data-name="榔头" data-slots="1" data-tier="1" data-hook="256 28" data-mouth="256 69" data-open="256 480">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M226 28 H286 V480 H226 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M55 66 H457 V189 H55 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M226 67 V28 H286 V67 M226 195 V480 H286 V195"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M55 66 H457 V189 H55 Z"/>
+    <path d="M42 53 H86 V202 H42 Z M426 53 H470 V202 H426 Z"/>
+    <path fill="#594469" d="M56 75 H70 V182 H56 Z M442 75 H456 V182 H442 Z"/>
+    <path d="M211 192 H301 V218 H211 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M162 57 L174 91 L181 63 Z M258 475 L279 436 L272 482 Z"/>
+  </g>
+</svg>
