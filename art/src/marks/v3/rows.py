@@ -13,6 +13,10 @@ ROOT = HERE.parents[3]
 GROUP = {"木板": "planks", "配件": "parts", "强化": "dents", "缺陷": "flaws"}
 
 
+# 次数：小方点竖排，几次几个点。试过「三」字刻痕加箭头（sheets/count-try.png 下排），48 像素下像菜单图标，不用
+COUNT = {1: "dots1", 2: "dots2", 3: "dots3"}
+
+
 def P(p, slot="main", rot=0, flip=False, scale=1.0):
     return {"p": p, "slot": slot, "rot": rot, "flip": flip, "scale": scale}
 
@@ -47,7 +51,7 @@ def condition(c):
         if key in c:
             # 同一个记号，对方的那一侧就左右翻过来
             mine = key in ("圆球滚动", "掉水") and "对方" in c[max(0, c.find(key) - 6):c.find(key)]
-            return P(part, "corner", flip=mine)
+            return P(part, "corner", flip=mine, scale=0.85 if part == "lid_open" else 1.0)
     if "更重" in c or "更轻" in c or "差不多重" in c or "不比" in c:
         rot = 0 if "差不多" in c else (-14 if "我方" in c else 14)
         return P("lever", "corner", rot=rot)
@@ -64,7 +68,7 @@ def action(a):
     if "拆成两半" in a:
         return [P("split")]
     if "固定" in a:
-        return [P("nail", "on", scale=0.8), P(blk, "aux")]
+        return [P(blk), P("nail", "on", scale=0.8)]
     if "推下水" in a or "掉水" in a and "推" in a:
         return [P("arrow", "main", rot=20), P("sink", "aux")]
     if "推" in a or "往外" in a or "推到" in a:
@@ -105,7 +109,7 @@ def action(a):
     if "清掉" in a:
         return [P("brush"), P("mud", "aux")]
     if "各放一个" in a:
-        return [P(blk), P("three", "aux")]
+        return [P(blk), P(COUNT[3], "aux")]
     if "更重时，放到更外" in a:
         return [P(blk), P("arrow", "aux")]
     if "再放一次" in a:
@@ -150,7 +154,7 @@ def part_row(r):
             c = P("x")
             extra = [P("arrow", "aux")]
         elif "第 2 桶" in text:
-            extra = [P("two", "aux")]
+            extra = [P(COUNT[2], "aux")]
         elif "右边" in text:
             extra = [P("arrow", "aux", rot=0)]
         elif "左边" in text:
@@ -161,10 +165,10 @@ def part_row(r):
             extra = [P("flag", "aux", scale=0.8)]
         elif "每 3 次" in text:
             extra = []
-            c = P("three")
+            c = P(COUNT[3])
         elif "每 2 秒" in text:
             c = P("bell")
-            extra = [P("one", "aux")]
+            extra = [P(COUNT[1], "aux")]
         return {"base": "mouth", "seg": None, "parts": [c] + extra}
     if k.startswith("d"):
         return {"base": "bottom", "seg": None, "parts": action(text)[:2]}
@@ -172,12 +176,12 @@ def part_row(r):
 
 
 PAD = {
-    "c01": [P("copy")], "c02": [P("three")], "c03": [P("swap")], "c04": [P("arrow", rot=90), P("shield", "aux")],
+    "c01": [P("copy")], "c02": [P(COUNT[3])], "c03": [P("swap")], "c04": [P("arrow", rot=90), P("shield", "aux")],
     "c05": [P("shield")], "c06": [P("flag")], "c07": [P("bell"), P("arrow", "aux", rot=180)],
     "c08": [P("copy"), P("arrow", "aux", rot=180)], "c09": [P("feather")], "c10": [P("weight")],
-    "c11": [P("bell", scale=0.6), P("three", "aux")], "c12": [P("square"), P("ball", "aux")],
+    "c11": [P("bell", scale=0.6), P(COUNT[3], "aux")], "c12": [P("square"), P("ball", "aux")],
     "c13": [P("arrow", rot=180)], "c14": [P("arrow"), P("square", "aux")], "c15": [P("goo")],
-    "c16": [P("ball")], "c17": [P("bell"), P("arrow", "aux", rot=0)], "c18": [P("arrow", rot=-30), P("one", "aux")],
+    "c16": [P("ball")], "c17": [P("bell"), P("arrow", "aux", rot=0)], "c18": [P("arrow", rot=-30), P(COUNT[1], "aux")],
     "c19": [P("raincup"), P("flag", "aux")], "c20": [P("mud"), P("flag", "aux")],
     "c21": [P("copy"), P("arrow", "aux", rot=0)], "c22": [P("pour", flip=True)],
 }
@@ -188,24 +192,24 @@ DENTS = {
     "daoliu": [P("pour", flip=True)], "tiezhe": [P("morph")], "qiangsheng": [P("bucket")],
     "busuan": [P("jar"), P("square", "aux")], "ji": [P("raincup"), P("flag", "corner")], "zhanzhu": [P("nail"), P("square", "aux")],
     "she": [P("jar")], "daixiao": [P("square", ), P("arrow", "aux", rot=180)],
-    "kongxiang": [P("copy"), P("x", "aux")], "zhaozhe": [P("copy"), P("one", "aux")],
+    "kongxiang": [P("copy"), P("x", "aux")], "zhaozhe": [P("copy"), P(COUNT[1], "aux")],
     "xiaosheng": [P("shield")], "tiantou": [P("weight")], "men": [P("pour"), P("flag", "corner")],
-    "aishu": [P("bucket"), P("bell", "aux")], "duban": [P("tide"), P("three", "aux")],
+    "aishu": [P("bucket"), P("bell", "aux")], "duban": [P("tide"), P(COUNT[3], "aux")],
     "shu": [P("link"), P("raincup", "aux")], "rang": [P("link"), P("shield", "aux")], "nian": [P("copy"), P("link", "aux")],
 }
 
 FLAWS = {
-    "1": [P("bell"), P("one", "aux")], "2": [P("bell"), P("mud", "aux")], "3": [P("bell"), P("x", "aux")],
+    "1": [P("bell"), P(COUNT[1], "aux")], "2": [P("bell"), P("mud", "aux")], "3": [P("bell"), P("x", "aux")],
     "4": [P("wall"), P("x", "aux")], "5": [P("lever", rot=14)], "6": [P("gauge")],
     "7": [P("feather")], "8": [P("sink")], "9": [P("arrow", rot=180), P("square", "aux")],
     "10": [P("lid"), P("link", "aux")], "11": [P("pour"), P("x", "aux")], "12": [P("bell"), P("cross", "aux")],
-    "13": [P("jar"), P("nail", "aux")], "14": [P("three"), P("x", "aux")],
+    "13": [P("jar"), P("nail", "aux")], "14": [P(COUNT[3]), P("x", "aux")],
 }
 
 # 自动规则不合适、手改过的行：编号 → 整行（base 不写就用组的底）
 OVERRIDE = {
     # 我方圆球滚，对方的也跟着滚（每场三次）：角上我方滚球，正中翻过来的滚球是对方的
-    "lunban": {"base": "plank", "seg": None, "parts": [P("roll", flip=True), P("three", "aux"), P("roll", "corner")]},
+    "lunban": {"base": "plank", "seg": None, "parts": [P("roll", flip=True), P(COUNT[3], "aux"), P("roll", "corner")]},
     # 挡住圆球时把那一堆变成方块：圆球变方块，角上挡板
     "bianban": {"base": "plank", "seg": 2, "parts": [P("ball", "aux"), P("square"), P("wall", "corner")]},
 }
@@ -224,6 +228,10 @@ def main():
             d = {"base": "plate", "seg": None, "parts": DENTS[r["id"]]}
         else:
             d = {"base": "tile", "seg": None, "parts": FLAWS[r["id"]]}
+        if d["base"] == "plank" and not any(x["slot"] == "corner" for x in d["parts"]):
+            for part in d["parts"]:   # 木板没有条件记号时，旁边那个部件放大占满左边
+                if part["slot"] == "aux":
+                    part["slot"] = "side"
         for part in d["parts"]:   # 朝左的箭头放到左边，左右一眼分开
             if part["p"] == "arrow" and part["slot"] == "aux" and part["rot"] == 180:
                 part["slot"] = "auxl"

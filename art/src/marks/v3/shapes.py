@@ -7,19 +7,18 @@ INK, PAPER, PAD_A, PAD_B, WATER = "#181926", "#FFFCF3", "#594469", "#748249", "#
 # ---------- 底：画在 0..100 的画布上 ----------
 
 BASES = {
-    # 横板：一条厚木板，两道刻缝分三段；seg 指定只能铺的段（一段或两段，垫绿）
+    # 横板：一条木板，高约图高两成、靠底，两道刻缝分三段；seg 指定只能铺的段（一段或两段，垫绿）
     "plank": lambda seg=None: (
-        "".join(f'<rect x="{[10, 37, 64][i]}" y="64" width="26" height="16" fill="{PAD_B}"/>'
+        "".join(f'<rect x="{[10, 37, 64][i]}" y="80" width="26" height="12" fill="{PAD_B}"/>'
                 for i in ([] if seg is None else [seg] if isinstance(seg, int) else seg))
-        + f'<path d="M8 62 H92 V82 H8 Z" fill="none" stroke="{INK}" stroke-width="5"/>'
-        + f'<path d="M36 62 V82 M64 62 V82" stroke="{INK}" stroke-width="4"/>'
-        + f'<path d="M12 66 Q15 72 12 78 M88 66 Q85 72 88 78" fill="none" stroke="{INK}" stroke-width="3"/>'),
+        + f'<path d="M8 78 H92 V94 H8 Z" fill="none" stroke="{INK}" stroke-width="5"/>'
+        + f'<path d="M36 78 V94 M64 78 V94" stroke="{INK}" stroke-width="4"/>'),
     # 配件·口：倒 U 罐口沿，断口（锯齿）朝下
     "mouth": lambda seg=None: (
         f'<path d="M14 58 V28 Q14 14 28 14 H72 Q86 14 86 28 V58 L80 52 L74 58 L68 52 L62 58 V30 H38 V58 L32 52 L26 58 L20 52 Z" fill="{INK}"/>'),
-    # 配件·底：U 罐底，断口朝上
+    # 配件·底：U 罐底，壁薄口大，断口朝上；部件压在口上，露出一半以上
     "bottom": lambda seg=None: (
-        f'<path d="M14 44 V74 Q14 88 28 88 H72 Q86 88 86 74 V44 L80 50 L74 44 L68 50 L62 44 V72 H38 V44 L32 50 L26 44 L20 50 Z" fill="{INK}"/>'),
+        f'<path d="M12 58 V82 Q12 94 24 94 H76 Q88 94 88 82 V58 L84 62 L80 58 V82 Q80 86 76 86 H24 Q20 86 20 82 V58 L16 62 Z" fill="{INK}"/>'),
     # 配件·垫：扁平垫片，断口在左
     "pad": lambda seg=None: (
         f'<path d="M14 70 L20 74 L14 78 L20 82 L14 86 H86 Q90 86 90 82 V74 Q90 70 86 70 Z" fill="{INK}"/>'),
@@ -27,21 +26,21 @@ BASES = {
     "plate": lambda seg=None: (
         f'<path d="M50 8 L88 28 V74 L50 94 L12 74 V28 Z" fill="{PAPER}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
         + f'<rect x="45" y="13" width="10" height="10" fill="{INK}"/>'),
-    # 缺陷：圆角方瓦，右上缺角，一道裂，底下垫紫
+    # 缺陷：圆角方瓦，右上缺角，缺角那里裂下一小角（不穿过部件），底下垫紫
     "tile": lambda seg=None: (
         f'<path d="M16 22 H66 L88 44 V84 Q88 90 82 90 H22 Q16 90 16 84 Z" transform="translate(4 4)" fill="{PAD_A}"/>'
         + f'<path d="M14 18 Q14 12 20 12 H62 L86 36 V80 Q86 86 80 86 H20 Q14 86 14 80 Z" fill="{PAPER}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
-        + f'<path d="M64 14 L50 40 L56 48 L22 84" fill="none" stroke="{INK}" stroke-width="4"/>'),
+        + f'<path d="M74 24 L68 36 L76 42 L86 50" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'),
 }
 
 # 每种底上部件的槽位：名字 → (中心 x, 中心 y, 大小)；auxl 是 aux 的左右镜像，朝左的箭头放这里
 SLOTS = {
-    "plank": {"main": (60, 34, 36), "aux": (84, 40, 22), "corner": (22, 32, 30), "under": (50, 88, 16), "on": (60, 40, 28), "auxl": (16, 40, 22)},
+    "plank": {"main": (66, 44, 50), "aux": (26, 56, 30), "side": (26, 44, 44), "corner": (22, 22, 32), "under": (62, 52, 48), "on": (64, 26, 36), "auxl": (26, 52, 34)},
     "mouth": {"main": (50, 70, 38), "aux": (76, 76, 24), "corner": (18, 82, 18), "under": (50, 92, 20), "on": (50, 70, 38), "auxl": (24, 76, 24)},
-    "bottom": {"main": (50, 30, 38), "aux": (78, 22, 24), "corner": (18, 16, 18), "under": (50, 30, 32), "on": (50, 30, 38), "auxl": (22, 22, 24)},
+    "bottom": {"main": (50, 50, 46), "aux": (82, 28, 26), "corner": (16, 18, 22), "under": (50, 50, 42), "on": (50, 36, 34), "auxl": (18, 28, 26)},
     "pad": {"main": (50, 40, 40), "aux": (78, 40, 26), "corner": (18, 18, 18), "under": (52, 78, 16), "on": (50, 40, 40), "auxl": (22, 40, 26)},
     "plate": {"main": (50, 54, 40), "aux": (66, 70, 22), "corner": (30, 34, 18), "under": (50, 90, 22), "on": (50, 54, 40), "auxl": (34, 70, 22)},
-    "tile": {"main": (44, 52, 38), "aux": (66, 68, 24), "corner": (28, 30, 18), "under": (50, 86, 20), "on": (44, 52, 38), "auxl": (34, 68, 24)},
+    "tile": {"main": (42, 52, 40), "aux": (64, 70, 24), "corner": (28, 30, 18), "under": (50, 86, 20), "on": (42, 52, 40), "auxl": (24, 70, 24)},
 }
 
 # ---------- 部件：-50..50 ----------
@@ -71,7 +70,7 @@ PARTS = {
     "flag": (f'<rect x="-30" y="-44" width="9" height="88" fill="{INK}"/><path d="M-22 -42 L40 -24 L-22 -6 Z" fill="{PAD_B}" stroke="{INK}" stroke-width="5"/>', "三角旗：一根杆上一面三角旗（开场）"),
     "purse": (f'<path d="M-14 -36 H14 L8 -22 Q40 -10 38 18 Q36 42 0 42 Q-36 42 -38 18 Q-40 -10 -8 -22 Z" fill="{PAD_A}" stroke="{INK}" stroke-width="6"/><rect x="-18" y="-26" width="36" height="8" fill="{INK}"/>', "钱袋：一只扎口的小布袋（和钱有关）"),
     "swap": (f'<path d="M-36 -8 Q-36 -36 0 -36 H14 V-46 L38 -28 L14 -10 V-20 H0 Q-20 -20 -20 -8 Z M36 8 Q36 36 0 36 H-14 V46 L-38 28 L-14 10 V20 H0 Q20 20 20 8 Z" fill="{INK}"/>', "交换：一对首尾相接的弯箭头"),
-    "tide": (f'<path d="M-46 10 Q-30 0 -14 10 Q2 20 18 10 Q34 0 46 10 V40 H-46 Z" fill="{WATER}"/><path d="M0 -44 L20 -16 H6 V2 H-6 V-16 H-20 Z" fill="{INK}"/>', "涨水：一道水，上面一只往上的小箭头（水位）"),
+    "tide": (f'<path d="M-4 -2 Q8 -10 20 -2 Q32 6 46 -2 V40 H-4 Z" fill="{WATER}"/><path d="M-30 -46 L-8 -18 H-22 V40 H-38 V-18 H-52 Z" transform="translate(4 0)" fill="{INK}"/>', "涨水：左边一只竖着往上的粗箭头，右边一截水（水位上涨）"),
     "gauge": (f'<rect x="-18" y="-44" width="36" height="88" fill="{PAPER}" stroke="{INK}" stroke-width="7"/><rect x="-11" y="0" width="22" height="37" fill="{WATER}"/>', "水尺：一根竖着的量筒，水到一半（水位过半）"),
     "sink": (f'<rect x="-38" y="-38" width="42" height="42" transform="rotate(-14 -17 -17)" fill="{INK}"/><path d="M-46 10 Q-30 0 -14 10 Q2 20 18 10 Q34 0 46 10 V40 H-46 Z" fill="{WATER}"/>', "掉水：一块歪着的方块半截泡进一道水里，偏左（翻转＝对方的块掉水）"),
     "burst": (f'<path d="M-40 0 L-20 -10 L-30 -36 L-4 -22 L6 -44 L14 -18 L40 -30 L26 -4 L44 12 L18 16 L22 42 L2 22 L-16 40 L-14 14 Z" fill="{PAPER}" stroke="{INK}" stroke-width="6"/>', "破泡：一团炸开的白泡碎片（气泡破了）"),
@@ -86,9 +85,9 @@ PARTS = {
     "cross": (f'<rect x="-6" y="-44" width="12" height="88" fill="{PAD_A}"/>' + _arrow().replace('d="M', 'transform="scale(0.9)" d="M'), "过界：一只箭头穿过一道紫色界线（块到了对面、从对面过来）"),
     "spill": (f'<path d="M-36 -20 H36 L28 36 H-28 Z" fill="{INK}"/><path d="M-26 -10 H26 L22 26 H-22 Z" fill="{WATER}"/><path d="M-30 -24 Q-44 -14 -42 20 M30 -24 Q44 -14 42 20" fill="none" stroke="{WATER}" stroke-width="8"/>', "溢出：一只满得往外流的杯子（快进过头、白白浪费）"),
     "morph": (f'<rect x="-44" y="-16" width="32" height="32" fill="{INK}"/><circle cx="26" cy="0" r="18" fill="{INK}"/><path d="M-6 -6 H8 V-12 L16 0 L8 12 V6 H-6 Z" fill="{INK}"/>', "变形：一块方块旁边一颗球（块变了形状）"),
-    "two": (f'<rect x="-24" y="-40" width="16" height="80" fill="{INK}"/><rect x="8" y="-40" width="16" height="80" fill="{INK}"/>', "两道：两根竖杠（第二次、第 2 桶）"),
-    "one": (f'<rect x="-8" y="-40" width="16" height="80" fill="{INK}"/>', "一道：一根竖杠（一次）"),
-    "three": (f'<rect x="-36" y="-40" width="16" height="80" fill="{INK}"/><rect x="-8" y="-40" width="16" height="80" fill="{INK}"/><rect x="20" y="-40" width="16" height="80" fill="{INK}"/>', "三道：三根竖杠（每三次）"),
+    "dots1": (f'<rect x="-13" y="-13" width="26" height="26" fill="{INK}"/>', "一点：一个小方点（一次）"),
+    "dots2": (f'<rect x="-13" y="-34" width="26" height="26" fill="{INK}"/><rect x="-13" y="8" width="26" height="26" fill="{INK}"/>', "两点：两个小方点竖排（第二次、第 2 桶）"),
+    "dots3": (f'<rect x="-13" y="-44" width="26" height="24" fill="{INK}"/><rect x="-13" y="-12" width="26" height="24" fill="{INK}"/><rect x="-13" y="20" width="26" height="24" fill="{INK}"/>', "三点：三个小方点竖排（三次、每三次）"),
     "x": (f'<path d="M-40 -28 L-28 -40 L0 -12 L28 -40 L40 -28 L12 0 L40 28 L28 40 L0 12 L-28 40 L-40 28 L-12 0 Z" fill="{INK}"/>', "叉：一个粗叉（不、没有、不生效）"),
     "link": (f'<path d="M-46 0 L-24 -20 V-8 H24 V-20 L46 0 L24 20 V8 H-24 V20 Z" fill="{INK}"/>', "两头箭头：一根两头都有尖的横箭头（左右两边、相邻）"),
     "shield": (f'<path d="M0 -44 L38 -30 Q38 20 0 44 Q-38 20 -38 -30 Z" fill="{PAD_B}" stroke="{INK}" stroke-width="7"/>', "护盾：一块绿色护盾（护着、不被选中）"),
