@@ -33,5 +33,27 @@ func _initialize() -> void:
 	notes.call("mark_seen",card)
 	assert(notes.call("lines",card)==[terms[c].show+"　"+terms[c].text],"没画到的第三项不能被计次")
 	assert(notes.call("lines",{}).is_empty())
-	print("TERMS_PASS ",terms.size()," 条逐字一致，标记前三张不同物品，第三个词未被误计")
+	# 名词解释每一条都有自己的小图，不落到占位方块（day5 包截图里那种黑底两道杠）
+	var pictures: RefCounted = load("res://src/view/screens/term_pictures.gd").new()
+	var blank: Array = []
+	for key: String in terms:
+		if not pictures.call("known",key):
+			blank.append(key)
+	if not blank.is_empty():
+		print("TERMS_FAIL 这些词没有小图：",blank)
+		quit(1)
+		return
+	if pictures.call("known","没有这个词"):
+		print("TERMS_FAIL known 对不认识的键也说有图")
+		quit(1)
+		return
+	# 清早每一课都有自己的示意图：teach.json 里排了天数的题目、第五族，都得在 screen.gd 的 LESSONS 里
+	var lessons: Array = load("res://src/view/screens/screen.gd").get_script_constant_map()["LESSONS"]
+	var topics: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/teach.json")).topics
+	for k: String in topics:
+		if (topics[k].has("day") or k == "fam5") and not lessons.has(k):
+			print("TERMS_FAIL 清早这一课没有示意图：",k)
+			quit(1)
+			return
+	print("TERMS_PASS ",terms.size()," 条逐字一致且都有小图，标记前三张不同物品，第三个词未被误计；清早 ",lessons.size()," 课都有示意图")
 	quit()
