@@ -10,14 +10,13 @@
     <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M44 130 L313 92 L461 362 L58 420 Z"/>
     <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M58 420 L53 214 L313 176 L461 362 M53 214 L44 130 M313 176 L313 92"/>
     <path fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M33 417 L477 351 L486 398 L46 464 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M86 335 L125 350 L94 381 M117 330 L156 345 L125 376 M331 292 L301 321 L336 337 M361 288 L331 317 L367 333"/>
     <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M49 169 L312 132"/>
-    <path d="M399 74 L428 99 L265.92 257.75 L243.88 238 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M237.8 216.67 L280.36 249.85 Q253.76 283.03 242.36 336.75 L159.52 279.08 Q205.88 257.75 237.8 216.67 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M221.84 234.05 L265.16 268.81"/>
-    <path d="M178.52 296.46 L212.72 271.18 L192.96 307.52 Z M218.04 323.32 L234 285.4 L230.2 331.22 Z"/>
+    <path d="M294 66 Q287 45 309 37 Q329 29 336 50 L391 223 L352 237Z" fill="#181926"/>
+    <path d="M328 212 L402 189 L412 221 Q425 274 480 306 L346 348 Q365 292 338 244Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <path d="M338 244 L412 221" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M365 345 L384 279 L382 340 Z M437 322 L405 269 L420 327Z" fill="#181926"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M405 90 L415 97 L364 147 Z M83 444 L155 434 L103 446 Z"/>
+    <path d="M307 58 L319 54 L331 118Z M92 441 L176 428 L108 447Z" fill="#FFFCF3"/>
   </g>
 </svg>

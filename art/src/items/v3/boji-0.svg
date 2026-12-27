@@ -9,12 +9,12 @@
     <path d="M166 184 L137 55 Q135 43 153 39 Q173 35 175 47 L207 178 Z"/>
     <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M39 193 L322 153 L477 394 L89 451 Z"/>
     <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M90 450 L68 262 L309 227 L477 394 M68 262 L39 193 M309 227 L322 153"/>
-    <path d="M399 74 L428 99 L282 275 L253 250 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M245 223 L301 265 Q266 307 251 375 L142 302 Q203 275 245 223 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M224 245 L281 289"/>
-    <path d="M167 324 L212 292 L186 338 Z M219 358 L240 310 L235 368 Z M371 410 L387 371 L390 410 Z"/>
+    <path d="M294 66 Q287 45 309 37 Q329 29 336 50 L391 223 L352 237Z" fill="#181926"/>
+    <path d="M328 212 L402 189 L412 221 Q425 274 480 306 L346 348 Q365 292 338 244Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <path d="M338 244 L412 221" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M365 345 L384 279 L382 340 Z M437 322 L405 269 L420 327Z" fill="#181926"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M405 90 L415 97 L364 147 Z"/>
+    <path d="M307 58 L319 54 L331 118Z" fill="#FFFCF3"/>
   </g>
 </svg>
