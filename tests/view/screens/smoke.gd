@@ -107,6 +107,15 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	for command: String in Samples.actions(n):
+		if command.begins_with("^"):
+			# 停在第 N 个登记了悬停说明的小图标上（截图看悬停说明）
+			var all: Array = page.tips+page.more_tips()
+			var k: int = int(command.substr(1))
+			if k < all.size():
+				page.point_at(all[k].rect.get_center())
+			await process_frame
+			await process_frame
+			continue
 		if command.begins_with("?"):
 			# 名词解释里的词：从当前页往后翻，翻遍所有页去找，不写死在第几页
 			command = "@"+command.substr(1)

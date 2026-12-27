@@ -1,21 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menhu" data-name="闷壶" data-slots="1" data-tier="3" data-hook="239 132" data-mouth="191 129" data-open="256 481">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="translate(28 0) scale(.925 1)">
-    <path fill="#594469" d="M312 199 Q371 196 455 169 L460 209 Q382 237 318 239 Z"/>
-    <path fill="#748249" d="M318 151 Q380 151 445 130 L454 161 Q364 194 313 186 Z"/>
+    <path fill="#594469" d="M322 189 Q401 181 459 161 L468 210 Q410 231 330 234 Z"/>
+    <path fill="#748249" d="M125 150 L143 134 L158 136 L241 120 L247 152 L165 165 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(28 0) scale(.925 1)">
-    <path id="cavity" d="M142 204 H249 Q313 235 295 289 Q286 310 260 320 C319 333 349 346 349 385 Q349 440 260 453 Q194 467 128 453 Q64 435 64 386 Q64 345 126 317 C74 290 74 241 142 204 Z"/>
+    <path id="cavity" d="M133 196 H255 C272 245 382 255 382 362 Q382 427 273 453 Q197 468 108 453 Q37 415 37 350 C37 265 123 239 133 196 Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(28 0) scale(.925 1)">
-    <path d="M111 240 C13 193 17 357 72 382 L94 349 C49 321 55 242 100 278 Z"/>
-    <path d="M257 213 C283 151 245 24 343 24 Q411 24 405 144 L358 155 Q369 72 341 72 C299 72 316 194 298 251 Z"/>
-    <path d="M252 451 Q351 425 341 366 L423 220 L460 211 L364 414 L277 477 Z"/>
-    <path d="M319 157 Q349 101 395 112 Q422 114 447 135 Q361 161 314 157 Z M313 180 Q366 182 453 153 L458 180 Q395 210 311 210 Z M316 230 Q404 222 459 195 L462 213 Q389 246 320 247 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="26" d="M142 204 H249 Q313 235 295 289 Q286 310 260 320 C319 333 349 346 349 385 Q349 440 260 453 Q194 467 128 453 Q64 435 64 386 Q64 345 126 317 C74 290 74 241 142 204 Z"/>
-    <path d="M154 159 L154 129 L123 123 Q121 80 188 76 Q255 73 255 115 L220 126 L220 158 Z M103 189 Q119 149 186 148 Q243 147 260 173 L264 210 Q192 228 105 212 Z"/>
-    <path d="M120 445 Q189 461 266 446 L278 477 Q211 500 119 480 Z"/>
+    <path d="M116 221 C-8 147 -10 333 44 365 L44 322 C20 297 35 211 90 258 Z"/>
+    <path d="M230 215 C264 161 220 16 342 16 Q429 16 418 154 L348 155 Q355 82 338 82 C302 82 339 198 287 228 Z"/>
+    <path d="M319 167 Q367 88 457 151 L461 175 Q398 202 323 204 Z M327 219 Q398 218 466 190 L470 218 Q408 251 331 247 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M133 196 H255 C272 245 382 255 382 362 Q382 427 273 453 Q197 468 108 453 Q37 415 37 350 C37 265 123 239 133 196 Z"/>
+    <path d="M157 140 L143 115 L155 92 L199 92 L212 106 L218 92 H238 L242 128 Z M89 184 Q119 139 186 140 Q255 138 274 169 L278 210 Q192 236 91 212 Z"/>
+    <path d="M98 441 Q189 458 280 443 L295 477 Q211 505 93 480 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(28 0) scale(.925 1)">
-    <path d="M117 193 Q193 206 251 183 Q233 203 129 202 Z M142 467 Q196 478 242 468 L221 477 Q175 480 142 467 Z M336 143 Q366 115 414 129 L375 129 Z"/>
+    <path d="M117 193 Q193 206 251 183 Q233 203 129 202 Z M142 467 Q196 478 242 468 L221 477 Q175 480 142 467 Z M348 170 Q369 143 410 148 L384 153 Z"/>
   </g>
 </svg>

@@ -52,7 +52,7 @@ static var _say_names: Dictionary = {}
 static var _say_log: Array = []
 
 
-## 日志第 i 条说成一句话给战斗横幅：「胶带：放了一团重 63 的泥巴」「木盾：被封住 2 秒」。
+## 日志第 i 条说成一句话给战斗横幅：「太妃糖：放了一团重 63 的泥巴」「木盾：被封住 2 秒」。
 ## 不值得说的（水位、压力、连锁记账）返回空串。names 不给就从日志的「开场」认。
 static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 	if log != _say_log or not names.is_empty():

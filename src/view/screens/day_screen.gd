@@ -82,7 +82,9 @@ func money_hint(r: Rect2) -> void:
 		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行
 	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
 	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
-	var line: String = "剩余 %d 金币：开局增加 %s 重量" % [int(top.money),str(int(pressure)) if pressure != null else "一些"]
+	if pressure == null:
+		return   # 骨架每页都给数（RunLive.money_pressure）；万一没给，整行不写，不写「一些」
+	var line: String = "剩余 %d 金币：开局增加 %d 重量" % [int(top.money),int(pressure)]
 	# 16：不能点的字不画成牌子，直接写字。
 	words(r.grow(-2),line,24,PLUM,false,0)
 
@@ -525,6 +527,10 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
+
+## 说明栏里的图标（强化、缺陷、配件）也能悬停看名字和效果。
+func more_tips() -> Array[Dictionary]:
+	return peek.tips if peek != null and peek.visible else ([] as Array[Dictionary])
 
 ## 说明栏底下的词脚注能点：点一下打开词表，直接到那一条（14 第 8 条）。
 func hit(pos: Vector2) -> Dictionary:

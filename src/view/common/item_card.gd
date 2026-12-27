@@ -5,6 +5,7 @@ extends Control
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
+const Art := preload("res://src/view/common/item_art.gd")
 const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
 const Tags := preload("res://src/view/common/card_tags.gd")
@@ -236,8 +237,14 @@ func _bottom(changes: Array[String]) -> void:
 			continue
 		var side := minf(36,_line_h-3)
 		var label := Rect2(rect.position+Vector2(0,1),Vector2.ONE*side)
-		Cut.slab(self,label,Cut.INK if _slot==i else Cut.ME,i)
-		Cut.text(self,PARTS[i],label,Cut.px(24),Cut.PAPER,true)
+		var icon := _slot_icon(i)
+		if icon:
+			# 装上的配件（口、垫、底）、强化：格子里放它的图标；选中的那格垫一道墨底
+			Cut.slab(self,label.grow(2),Cut.INK if _slot==i else Cut.PAPER)
+			draw_texture_rect(icon,label,false)
+		else:
+			Cut.slab(self,label,Cut.INK if _slot==i else Cut.ME,i)
+			Cut.text(self,PARTS[i],label,Cut.px(24),Cut.PAPER,true)
 		var room := rect.grow_individual(-side-7,0,-8,0)
 		var point := maxi(24,mini(Cut.px(24),floori(_line_h-3)))
 		if room.size.y>1.5*_line_h:
@@ -258,6 +265,20 @@ func _bottom(changes: Array[String]) -> void:
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
+
+## 这一格的图标：口、垫、底是装上的配件，强化是第一枚强化；没有就用字。
+const SLOT_KEYS := ["mouth","lining","","bottom",""]
+func _slot_icon(i: int) -> Texture2D:
+	if i == 4:
+		var dents: Array = card.get("dents",[])
+		if not dents.is_empty() and dents[0] is Dictionary:
+			return Art.mark("dents",str(dents[0].get("id",dents[0].get("name",""))))
+		return null
+	if SLOT_KEYS[i] == "":
+		return null
+	var patch: Dictionary = card.patched if card.get("patched") is Dictionary else {}
+	var p: Variant = patch.get(SLOT_KEYS[i])
+	return Art.mark("parts",str(p.id)) if p is Dictionary and str(p.get("id","")) != "" else null
 
 func _footnotes(x: float, w: float) -> void:
 	for i: int in _notes.size():

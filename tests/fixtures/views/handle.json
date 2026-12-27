@@ -22,7 +22,7 @@
     {
      "uid": 0,
      "id": "nifeng",
-     "name": "胶水",
+     "name": "信封",
      "cells": 1,
      "cell": 1,
      "tier": 0,
@@ -51,7 +51,7 @@
       "text": "改成：封住对方触发最勤的两件物品 2.7 秒",
       "on": false
      },
-     "flavor": "干了就掰不开。",
+     "flavor": "封好了，不许偷看。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -143,11 +143,11 @@
      "every": "每 7 秒",
      "cell": 1,
      "id": "nifeng",
-     "name": "胶水",
+     "name": "信封",
      "plank": false
     }
    ],
-   "trick": "胶水每次触发，都封住你秒数最短的物品。",
+   "trick": "信封每次触发，都封住你秒数最短的物品。",
    "planks": [],
    "line": "别跟我讲理！我一肚子气没处撒！"
   },

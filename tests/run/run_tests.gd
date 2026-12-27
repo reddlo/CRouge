@@ -1,11 +1,12 @@
 extends SceneTree
 ## 一局骨架的测试。一条命令：
 ##   godot --headless --path . -s tests/run/run_tests.gd
+## 分几份并行跑（t.sh 这么用）：-- --part=0/4，每一项只归一份，四份合起来就是全部；r2_tests 归最后一份。
 ## 全过退出码 0，否则 1，并列出哪条没过。
 
 var fails: Array = []
 var passed := 0
-const TMP := "user://dev/tmp/test_run_save/"   # 编辑器引擎的临时目录，不碰玩家的用户目录
+var TMP := "user://dev/tmp/test_run_save/"   # 编辑器引擎的临时目录，不碰玩家的用户目录
 
 
 var guard: Logger
@@ -15,13 +16,30 @@ func _init() -> void:
 	# 脚本错误会让一组测试后面的断言全被跳过：数出来，有一条就算失败
 	guard = preload("res://tests/run/err_guard.gd").new()
 	OS.add_logger(guard)
+	var part := 0
+	var parts := 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--part="):
+			part = int(a.trim_prefix("--part=").get_slice("/", 0))
+			parts = int(a.get_slice("/", 1))
+			TMP = "user://dev/tmp/test_run_save_%d/" % part
+	assert(parts >= 1 and part >= 0 and part < parts)
+	var n := -1
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
 		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits", "t_playtest4", "t_review4", "t_choice_marks", "t_badges",
 	]:
+		n += 1
+		if n % parts != part:
+			continue
+		var t0 := Time.get_ticks_msec()
 		call(t)
-	load("res://tests/run/r2_tests.gd").new().run(ok)
+		print("用时 %s %.1f 秒" % [t, (Time.get_ticks_msec() - t0) / 1000.0])
+	if part == parts - 1:
+		var t0 := Time.get_ticks_msec()
+		load("res://tests/run/r2_tests.gd").new().run(ok)
+		print("用时 r2_tests %.1f 秒" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	OS.remove_logger(guard)
 	for h in guard.hits:
 		fails.append("脚本报错，这一组后面的断言没跑到：%s" % h)

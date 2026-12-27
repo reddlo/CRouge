@@ -1,6 +1,6 @@
 ## BotVet「老手」（19-playtest5 第二节）：第 2 天起认准一族，只买这一族（主族或副族是它）里能连起来的，
 ## 每晚照今晚的对手当场换位置（BotSmart 的摆法）。smart.gd 用 --bot vet_<族>，比如 vet_滚；
-## 滚族另有一套「滚球连锁」优先买：木蛋、滚桶、门把手、圆底锅、辘轳，木板挑定型板。
+## 滚族另有一套「滚球连锁」优先买：木蛋、滚桶、门把手、圆底锅、纺车，木板挑定型板。
 extends RefCounted
 
 const CHAIN := {"滚": ["gundan", "guntong", "menzhou", "yuandiguo", "lulu"]}

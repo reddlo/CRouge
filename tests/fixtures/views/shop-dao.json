@@ -20,7 +20,7 @@
    {
     "uid": 11.0,
     "id": "menkan",
-    "name": "禁行牌",
+    "name": "捕鼠夹",
     "cells": 1,
     "cell": 1.0,
     "tier": 2,
@@ -52,7 +52,7 @@
      }
     ],
     "star": null,
-    "flavor": "圆的也不行。",
+    "flavor": "滚过来试试。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -372,7 +372,7 @@
    {
     "uid": 14.0,
     "id": "hulupiao",
-    "name": "照相机",
+    "name": "画架",
     "cells": 2,
     "cell": 5.0,
     "tier": 1,
@@ -395,7 +395,7 @@
      "text": "改成：复制正对面物品的效果（130%）",
      "on": false
     },
-    "flavor": "别动，咔嚓。",
+    "flavor": "别动，画歪了不管。",
     "belly": {
      "kind": "套",
      "name": "一把弹珠"
@@ -493,7 +493,7 @@
     },
     "dents": [],
     "patched": {
-     "mouth": "禁行牌的口",
+     "mouth": "捕鼠夹的口",
      "bottom": "半桶水的底"
     },
     "price": 10.0,
@@ -1387,7 +1387,7 @@
     "card": {
      "uid": 302.0,
      "id": "wailongtou",
-     "name": "豁嘴罐",
+     "name": "大炮",
      "cells": 2,
      "cell": 0.0,
      "tier": 1,
@@ -1411,7 +1411,7 @@
       "text": "3 级时，每 6 秒：右边的物品快进 8.4 秒，放一个重 36 的方块。每 2 秒：触发最少的另一件物品快进 1.6 秒。",
       "on": false
      },
-     "flavor": "三个豁，三家都沾点。",
+     "flavor": "捂好耳朵。",
      "belly": {
       "kind": "空",
       "name": ""

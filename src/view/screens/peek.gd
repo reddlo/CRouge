@@ -21,6 +21,12 @@ var note_keys: Array[String] = []
 var note_boxes: Array[Dictionary] = []
 ## 卡头本事小标签画在哪（画面坐标）和词的键：悬停出名词解释，点一下到词表那一条。
 var tag_boxes: Array[Dictionary] = []
+## 说明栏里的小图标（强化、缺陷、配件）：框、名字、效果，交给画面去出悬停说明。
+var tips: Array[Dictionary] = []
+
+func tip(rect: Rect2, title: String, effect: String) -> void:
+	if rect.has_area() and (title != "" or effect != ""):
+		tips.append({"rect":rect,"title":title,"text":effect})
 var hot_tag: String = "":
 	set(value):
 		if value != hot_tag:
@@ -74,6 +80,7 @@ func _draw_card() -> void:
 	audit.clear()
 	note_boxes.clear()
 	tag_boxes.clear()
+	tips.clear()
 	common.begin(Vector2.ZERO,large,Cut.motion)
 	layer = 6
 	pages = 1
@@ -375,13 +382,15 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var points: Array = EFFECT_POINTS.filter(func(p: int) -> bool: return roundi(p*scale) >= EFFECT_FLOOR)
 	var pt: int = points.back()
 	var head: Array = [54,40,8]
-	var need: float = _block_height(effects,pt,w,scale)+_block_height(extras,note_pt,w,scale)+Tags.block_height(card,w,roundi(pt*scale),_body)
+	var extra_info: Array[Dictionary] = extra_rows(card)
+	var ew: float = w-(EXTRA_ICON+8 if extra_info.any(func(e: Dictionary) -> bool: return e.group != "") else 0.0)   # 带图标的几行让出图标那一截
+	var need: float = _block_height(effects,pt,w,scale)+_block_height(extras,note_pt,ew,scale)+Tags.block_height(card,w,roundi(pt*scale),_body)
 	if need > bottom-y-102:
 		head = [46,34,4]
 		_gap = 3.0
 		if large:
 			note_pt = ceili(NOTE_FLOOR/scale)   # 大字号下配件、缺陷按画出来的大小守 16 像素底线
-	var extras_h: float = _block_height(extras,note_pt,w,scale)
+	var extras_h: float = _block_height(extras,note_pt,ew,scale)
 	var level: String = str(TIERS[clampi(int(card.get("tier",0)),0,3)])
 	if not before.is_empty():
 		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" → "+level
@@ -412,10 +421,19 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 		side_rows.append({"text":text,"box":Rect2(x,y,w,h),"point":pt})
 		y += h
 	# 配件、缺陷这些也是效果，跟在后面用小一号，同样永远全显示
-	for text: String in extras:
-		var h: float = _block_height([text],note_pt,w,scale)
-		words(Rect2(x,y,w,h),text,note_pt,PLUM,false,0,_wrap_count(text,note_pt,w,scale))
-		side_rows.append({"text":text,"box":Rect2(x,y,w,h),"point":note_pt})
+	# 强化、缺陷、配件这几行前面带它们的图标，悬停看名字和效果
+	for k: int in extras.size():
+		var text: String = extras[k]
+		var h: float = _block_height([text],note_pt,ew,scale)
+		var tx: float = x+w-ew
+		var info: Dictionary = extra_info[k] if k < extra_info.size() else {}
+		if str(info.get("group","")) != "":
+			var edge: float = minf(EXTRA_ICON,h-2)
+			var icon := Rect2(x,y+(h-edge)*0.5,edge,edge)
+			if mark(info.group,info.id,icon):
+				tip(icon,info.title,info.effect)
+		words(Rect2(tx,y,ew,h),text,note_pt,PLUM,false,0,_wrap_count(text,note_pt,ew,scale))
+		side_rows.append({"text":text,"box":Rect2(tx,y,ew,h),"point":note_pt})
 		y += h
 	# 名词解释：放不下就少放；「N 级解锁」最后
 	var star: String = _star_line(card)
@@ -569,14 +587,46 @@ static func diff_rows(old_rows: Array[String], new_rows: Array[String], done: bo
 
 func side_extras(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
+	for e: Dictionary in extra_rows(card):
+		out.append(e.text)
+	return out
+
+const EXTRA_ICON := 34.0
+const SLOT_KEYS := ["mouth","lining","","bottom"]
+
+## 说明栏效果后面那几行：第一次什么时候动、配件（口、垫、底）、里面装着、每个强化一行、缺陷、当天那句。
+## 带图标的给 group 和 id（配件、强化、缺陷），悬停说明用 title 和 effect。
+func extra_rows(card: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var plain := func(text: String) -> Dictionary: return {"text":text,"group":"","id":"","title":"","effect":""}
 	if Shelf.first_secs(card) != "":
-		out.append(Shelf.first_text(card))   # 第五轮 10：第一次什么时候动（架上那件左上角也写着）
+		out.append(plain.call(Shelf.first_text(card)))   # 第五轮 10：第一次什么时候动（架上那件左上角也写着）
 	var parts: Array[String] = Copy.slots(card,0)
-	for i: int in parts.size():
-		if not parts[i].is_empty():
-			out.append(["配件","配件","里面装着","配件","强化"][i]+"：" + parts[i])
+	var patch: Dictionary = card.patched if card.get("patched") is Dictionary else {}
+	for i: int in 4:
+		if parts[i].is_empty():
+			continue
+		var text: String = ["配件","配件","里面装着","配件"][i]+"：" + parts[i]
+		var p: Variant = patch.get(SLOT_KEYS[i]) if SLOT_KEYS[i] != "" else null
+		if p is Dictionary and str(p.get("id","")) != "":
+			out.append({"text":text,"group":"parts","id":str(p.id),"title":"配件 · "+str(p.get("name","")),"effect":str(p.get("text",""))})
+		else:
+			out.append(plain.call(text))
+	for d: Variant in card.get("dents",[]):
+		var name: String = Copy.describe(d)
+		if name == "":
+			continue
+		if d is Dictionary:
+			# 一个强化一行：名字后面接一句效果（跟配件一样，用悬停说明里那句），放不下就这一行折行，字号不缩
+			var said: String = str(d.get("name",""))+("  "+str(d.text) if str(d.get("text","")) != "" else "")
+			out.append({"text":"强化："+(said if said.strip_edges() != "" else name),"group":"dents","id":str(d.get("id",d.get("name",""))),
+				"title":"强化 · "+str(d.get("name","")),"effect":str(d.get("text",""))})
+		else:
+			out.append(plain.call("强化："+name))
 	if card.get("flaw") is Dictionary:
-		out.append("缺陷：%s" % str(card.flaw.get("clause",card.flaw.get("name",""))))
+		var f: Dictionary = card.flaw
+		out.append({"text":"缺陷：%s" % str(f.get("clause",f.get("name",""))),"group":"flaws","id":str(int(f.get("n",0))),
+			"title":"缺陷 · "+str(f.get("name","")),"effect":str(f.get("clause",""))})
 	if not str(card.get("day_line","")).is_empty():
-		out.append(str(card.day_line))
+		out.append(plain.call(str(card.day_line)))
 	return out
