@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzihe" data-name="钉子盒" data-slots="1" data-tier="1" data-hook="225 173" data-mouth="243 195" data-open="256 463">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M67 200 L343 180 L441 203 L420 433 L337 469 L93 465 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M68 250 L355 235 L341 477 L85 470 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M49 185 L343 161 L465 194 L443 441 L344 491 L80 480 Z M75 261 L331 243 L323 466 L101 457 Z M353 244 L434 217 L418 424 L345 459 Z"/>
+    <path d="M49 185 L344 160 L465 194 L347 227 L57 246 Z"/>
+    <path transform="translate(81 56) rotate(-12)" d="M-28 0 H28 V25 H13 V156 H-13 V25 H-28 Z"/>
+    <path transform="translate(137 92) rotate(-7)" d="M-28 0 H28 V25 H13 V120 H-13 V25 H-28 Z"/>
+    <path transform="translate(195 24) rotate(-5)" d="M-28 0 H28 V25 H13 V188 H-13 V25 H-28 Z"/>
+    <path transform="translate(251 79) rotate(3)" d="M-28 0 H28 V25 H13 V133 H-13 V25 H-28 Z"/>
+    <path transform="translate(305 40) rotate(6)" d="M-28 0 H28 V25 H13 V172 H-13 V25 H-28 Z"/>
+    <path transform="translate(360 91) rotate(10)" d="M-28 0 H28 V25 H13 V121 H-13 V25 H-28 Z"/>
+    <path transform="translate(418 29) rotate(16)" d="M-28 0 H28 V25 H13 V183 H-13 V25 H-28 Z"/>
+    <path fill="#748249" d="M79 234 L324 213 L324 231 L79 251 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M369 235 L431 207 L416 221 Z"/>
+    <path d="M63 72 L102 61 L90 69 Z"/>
+  </g>
+</svg>
