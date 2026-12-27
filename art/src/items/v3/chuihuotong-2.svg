@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="316 94" data-mouth="292 148" data-open="253 443">
+  <g id="pad">
+    <path d="M91 158 L307 219 L288 273 L76 208Z" fill="#FFFCF3" stroke="#181926" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+    <path d="M85 140 l35 17 -17 58 -45 1Z" fill="#FFFCF3" stroke="#181926" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+  </g>
+  <g id="belly">
+    <path d="M218 75 C226 218 104 225 104 342 C104 509 393 515 401 354 C405 266 328 224 252 204 L219 255 C285 271 346 292 341 351 C334 437 161 438 161 342 C161 274 297 194 437 215Z" fill="#FFFCF3" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+    <ellipse cx="325" cy="139" rx="158" ry="68" fill="#FFFCF3" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256) rotate(31 325 139) translate(325 139) scale(0.87 0.9) translate(-325 -139)"/>
+  </g>
+  <g id="ink">
+    <path d="M214 117 C210 218 104 225 104 342 C104 509 393 515 401 354 C405 289 364 252 311 226 M224 255 C285 271 346 292 341 351 C334 437 161 438 161 342 C161 274 289 214 368 226" fill="none" stroke="#181926" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+    <path d="M210 195 L234 152 L246 163Z" fill="#181926" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+    <path d="M158 233 Q196 246 203 273" fill="none" stroke="#181926" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256)"/>
+    <ellipse cx="325" cy="139" rx="158" ry="68" fill="none" stroke="#181926" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256) rotate(31 325 139) translate(325 139) scale(0.87 0.9) translate(-325 -139)"/>
+    <path d="M195 151 Q258 82 443 127 Q297 102 195 151Z" fill="#181926" transform="translate(256 256) scale(0.88 0.95) translate(-256 -256) rotate(31 325 139) translate(325 139) scale(0.87 0.9) translate(-325 -139)"/>
+  </g>
+  <g id="cuts">
+  </g>
+</svg>
