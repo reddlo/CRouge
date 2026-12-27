@@ -703,13 +703,13 @@ static func other_actions(n: String) -> Array:
 		"map-third":
 			return ["path2"]   # 第五轮 1：选着 3 号
 		"words-new1":
-			return ["terms","wgroup_块","wpage_next","@word_削掉"]   # 引擎 e6cce16b 以后补画的小图：块那一页（差不多重、削掉、吃掉、掉水）
+			return ["terms","wgroup_块","?word_削掉"]   # 引擎 e6cce16b 以后补画的小图：块那一组往后翻到为止（差不多重、削掉、吃掉、掉水）
 		"words-new2":
-			return ["terms","wgroup_动作","@word_快进过头"]   # 动作那一页（快进过头、白白浪费、提前触发、复制）
+			return ["terms","wgroup_动作","?word_快进过头"]   # 动作那一组往后翻到为止（快进过头、白白浪费、提前触发、复制）
 		"words-new3":
-			return ["terms","wgroup_位置","@word_倍数"]   # 位置那一页（倍数、放）
+			return ["terms","wgroup_位置","?word_倍数"]   # 位置那一组往后翻到为止（倍数、放）
 		"words-far":
-			return ["terms","@word_外侧"]
+			return ["terms","?word_外侧"]
 		"seen-more":
 			return ["tab1","later"]
 		"seen-people":

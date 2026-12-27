@@ -98,6 +98,9 @@
       "now": [
         {
           "help": "响得很"
+        },
+        {
+          "peek": "next_foe"
         }
       ],
       "reply": {

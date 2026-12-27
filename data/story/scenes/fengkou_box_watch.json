@@ -70,6 +70,12 @@
       "now": [
         {
           "lose_item": "$small"
+        },
+        {
+          "gain_part": {
+            "slot": "bottom",
+            "from": "封口"
+          }
         }
       ],
       "reply": {

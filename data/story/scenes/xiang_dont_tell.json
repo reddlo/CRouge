@@ -119,6 +119,14 @@
             "key": "shy",
             "days": 2
           }
+        },
+        {
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

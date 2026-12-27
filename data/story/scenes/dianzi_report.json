@@ -42,7 +42,16 @@
     {
       "text": "请它报出是哪一件",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 5,
+            "span": "tonight"
+          }
+        }
+      ],
       "reply": {
         "who": "垫子",
         "text": "是{report_item}。那一下晚了。"
@@ -55,6 +64,14 @@
       "now": [
         {
           "off_tonight": "$outer"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 3,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
