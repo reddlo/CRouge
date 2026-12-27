@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="247 439" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="247 429" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
   <g id="pad" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M20 350L174 374L307 378L491 349L491 408L315 439L174 437L20 409Z" fill="#748249"/>
     <path d="M114 264L85 322L42 337Q23 363 81 363L161 359L191 290Z" fill="#748249"/>
     <path d="M38 251Q39 201 112 185Q115 122 165 125Q198 126 216 165Q262 121 300 152Q351 136 362 175Q432 169 451 254C473 349 368 385 278 373Q182 373 148 312Q95 312 38 282Z" fill="#748249"/>
     <path d="M301 344Q298 222 383 228C473 229 491 316 420 340L463 355L373 376H302Q265 365 301 344Z" fill="#748249"/>
     <path d="M186 253Q234 279 210 346L135 366Q124 395 248 386L283 307" fill="#748249"/>
-    <ellipse cx="267" cy="205" rx="17" ry="11" fill="#594469" transform="rotate(-20 267 205)"/>
-    <ellipse cx="321" cy="185" rx="12" ry="8" fill="#594469"/>
-    <ellipse cx="232" cy="220" rx="8" ry="8" fill="#594469"/>
-    <ellipse cx="396" cy="268" rx="14" ry="10" fill="#594469"/>
-    <ellipse cx="358" cy="286" rx="8" ry="8" fill="#594469"/>
+    <ellipse cx="265" cy="204" rx="24" ry="17" fill="#594469" transform="rotate(-10 265 204)"/>
+    <ellipse cx="321" cy="181" rx="19" ry="12" fill="#594469"/>
+    <ellipse cx="220" cy="225" rx="10" ry="11" fill="#594469"/>
+    <ellipse cx="392" cy="266" rx="21" ry="16" fill="#594469"/>
+    <ellipse cx="355" cy="290" rx="10" ry="9" fill="#594469"/>
   </g>
   <g id="belly"/>
   <g id="ink" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M22 329C139 400 370 405 489 329L485 389C342 457 169 458 28 385Z" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
+    <path d="M20 350L174 374L307 378L491 349L491 408L315 439L174 437L20 409Z" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <path d="M24 367L171 394L308 398L489 369M70 375L70 413M441 379L441 412" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M113 407L184 418M321 418L385 404" fill="none" stroke="#181926" stroke-width="8"/>
     <path d="M114 264L85 322L42 337Q23 363 81 363L161 359L191 290Z" fill="#748249" stroke="#181926" stroke-width="26"/>
     <path d="M38 251Q39 201 112 185Q115 122 165 125Q198 126 216 165Q262 121 300 152Q351 136 362 175Q432 169 451 254C473 349 368 385 278 373Q182 373 148 312Q95 312 38 282Z" fill="#748249" stroke="#181926" stroke-width="26"/>
     <path d="M40 258L127 254" fill="none" stroke="#181926" stroke-width="16"/>
@@ -20,11 +23,11 @@
     <path d="M301 344Q298 222 383 228C473 229 491 316 420 340L463 355L373 376H302Q265 365 301 344Z" fill="#748249" stroke="#181926" stroke-width="26"/>
     <path d="M303 344Q366 337 387 306" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M186 253Q234 279 210 346L135 366Q124 395 248 386L283 307" fill="#748249" stroke="#181926" stroke-width="16"/>
-    <ellipse cx="267" cy="205" rx="17" ry="11" fill="#594469" stroke="#181926" stroke-width="8" transform="rotate(-20 267 205)"/>
-    <ellipse cx="321" cy="185" rx="12" ry="8" fill="#594469"/>
-    <ellipse cx="232" cy="220" rx="8" ry="8" fill="#594469"/>
-    <ellipse cx="396" cy="268" rx="14" ry="10" fill="#594469" stroke="#181926" stroke-width="8"/>
-    <ellipse cx="358" cy="286" rx="8" ry="8" fill="#594469"/>
+    <ellipse cx="265" cy="204" rx="24" ry="17" fill="#594469" stroke="#181926" stroke-width="8" transform="rotate(-10 265 204)"/>
+    <ellipse cx="321" cy="181" rx="19" ry="12" fill="#594469" stroke="#181926" stroke-width="8"/>
+    <ellipse cx="220" cy="225" rx="10" ry="11" fill="#594469"/>
+    <ellipse cx="392" cy="266" rx="21" ry="16" fill="#594469" stroke="#181926" stroke-width="8"/>
+    <ellipse cx="355" cy="290" rx="10" ry="9" fill="#594469"/>
   </g>
   <g id="cuts" stroke-linejoin="round" stroke-linecap="round">
     <path d="M74 221Q98 204 127 205" fill="none" stroke="#FFFCF3" stroke-width="8"/>
