@@ -81,6 +81,84 @@
     1900,
     1212
    ]
+  },
+  "night8_eve": {
+   "name": "第八晚",
+   "layout": "特例",
+   "sky_belly": [
+    426,
+    0,
+    1969,
+    564
+   ]
+  },
+  "ending_settle": {
+   "name": "先住下",
+   "layout": "特例",
+   "sky_belly": [
+    2637,
+    0,
+    3453,
+    195
+   ],
+   "hero": [
+    823,
+    817,
+    1658,
+    1352
+   ]
+  },
+  "ending_moved": {
+   "name": "动了一下",
+   "layout": "特例",
+   "sky_belly": [
+    2663,
+    0,
+    3430,
+    192
+   ],
+   "hero": [
+    747,
+    245,
+    1940,
+    1296
+   ]
+  },
+  "ending_household": {
+   "name": "本户",
+   "layout": "特例",
+   "sky_belly": [
+    2609,
+    0,
+    3374,
+    302
+   ]
+  },
+  "ending_tonight": {
+   "name": "今晚我来",
+   "layout": "特例",
+   "sky_belly": [
+    1303,
+    0,
+    2783,
+    216
+   ]
+  },
+  "ending_flat": {
+   "name": "平",
+   "layout": "特例",
+   "sky_belly": [
+    2596,
+    0,
+    3438,
+    326
+   ],
+   "sealed": [
+    984,
+    505,
+    1814,
+    1273
+   ]
   }
  },
  "size": [
