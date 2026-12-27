@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="jiaohu" data-name="胶壶" data-slots="1" data-tier="0" data-hook="218 62" data-mouth="202 94" data-open="225 460">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#594469" d="M119 121 L285 121 L284 175 Q306 192 319 223 L383 115 L435 152 L378 309 Q389 420 314 470 Q231 494 153 471 C52 420 54 278 122 187 Z"/>
+    <path fill="#594469" d="M88 93 C88 37 314 37 314 93 L312 131 C292 171 108 171 90 132 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M119 121 L285 121 L284 175 Q306 192 319 223 L383 115 L435 152 L378 309 Q389 420 314 470 Q231 494 153 471 C52 420 54 278 122 187 Z"/>
+    <path fill="#FFFCF3" d="M88 93 C88 37 314 37 314 93 L312 131 C292 171 108 171 90 132 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M119 121 L285 121 L284 175 Q306 192 319 223 L383 115 L435 152 L378 309 Q389 420 314 470 Q231 494 153 471 C52 420 54 278 122 187"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M88 93 C88 37 314 37 314 93 L312 131 C292 171 108 171 90 132 Z"/>
+    <path fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M377 106 Q417 115 448 155 L433 181 L362 134 Z"/>
+    <path fill="#181926" d="M383 122 Q411 135 433 157 Q406 140 384 134 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M92 92 C108 53 278 61 309 96 Q256 116 216 114 C186 118 201 184 178 184 C148 184 173 132 142 140 C115 148 114 235 121 274 C132 334 65 353 58 297 Q56 279 68 246 Q84 206 78 158 Q74 115 92 92 Z"/>
+    <path fill="#181926" d="M305 210 L329 229 L291 272 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M96 161 Q92 89 170 94 Q110 104 96 161 Z M75 301 Q65 285 90 251 Z"/>
+  </g>
+</svg>
