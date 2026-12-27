@@ -3,18 +3,19 @@
     <path d="M67 200 L343 180 L441 203 L420 433 L337 469 L93 465 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path id="cavity" d="M68 250 L355 235 L341 477 L85 470 Z"/>
+    <path id="cavity" d="M69 245L338 226L333 478L92 468Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill-rule="evenodd" d="M49 185 L343 161 L465 194 L443 441 L344 491 L80 480 Z M75 261 L331 243 L323 466 L101 457 Z M353 244 L434 217 L418 424 L345 459 Z"/>
-    <path d="M49 185 L344 160 L465 194 L347 227 L57 246 Z"/>
-    <path transform="translate(81 56) rotate(-12)" d="M-28 0 H28 V25 H13 V156 H-13 V25 H-28 Z"/>
-    <path transform="translate(137 92) rotate(-7)" d="M-28 0 H28 V25 H13 V120 H-13 V25 H-28 Z"/>
-    <path transform="translate(195 24) rotate(-5)" d="M-28 0 H28 V25 H13 V188 H-13 V25 H-28 Z"/>
-    <path transform="translate(251 79) rotate(3)" d="M-28 0 H28 V25 H13 V133 H-13 V25 H-28 Z"/>
-    <path transform="translate(305 40) rotate(6)" d="M-28 0 H28 V25 H13 V172 H-13 V25 H-28 Z"/>
-    <path transform="translate(360 91) rotate(10)" d="M-28 0 H28 V25 H13 V121 H-13 V25 H-28 Z"/>
-    <path transform="translate(418 29) rotate(16)" d="M-28 0 H28 V25 H13 V183 H-13 V25 H-28 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M63 197L342 174L451 204L431 433L341 478L92 468Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M338 226L333 478M69 252L338 231L451 204"/>
+    <path fill="#181926" d="M63 197L342 174L451 204L341 232L69 251Z"/>
+    <path transform="translate(81 56) rotate(-12)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V156"/>
+    <path transform="translate(137 92) rotate(-7)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V120"/>
+    <path transform="translate(195 24) rotate(-5)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V188"/>
+    <path transform="translate(251 79) rotate(3)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V133"/>
+    <path transform="translate(305 40) rotate(6)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V172"/>
+    <path transform="translate(360 91) rotate(10)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V121"/>
+    <path transform="translate(418 29) rotate(16)" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M-28 13H28M0 13V183"/>
     <path fill="#748249" d="M79 234 L324 213 L324 231 L79 251 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">

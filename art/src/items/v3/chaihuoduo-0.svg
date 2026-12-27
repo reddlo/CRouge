@@ -5,10 +5,14 @@
     <path id="belly-top" transform="rotate(-5 140 122)" d="M146 76H366A47.6 56 0 0 0 366 168H146L134 137L137 110Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" stroke-linejoin="round">
-    <path fill-rule="evenodd" d="M89 283L377 267L381 357L91 371Q61 332 89 283Z M97 301L351 289L353 339L111 351L167 320L96 330Z"/>
-    <path fill-rule="evenodd" d="M64 181H339V271H64Q30 219 64 181Z M116 200Q100 200 100 216V239Q100 255 116 255H345V200Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M379 280L97 296Q78 327 98 358L380 344"/>
+    <path fill="#181926" d="M94 306L167 320L97 358Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M339 189H71Q51 221 71 263H339"/>
+    <path fill="#181926" d="M67 190H115Q97 190 97 218V256H67Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M72 195Q56 221 73 260"/>
     <g transform="rotate(-5 140 122)">
-      <path fill-rule="evenodd" d="M140 53H393V191H140Q96 125 140 53Z M148 79H365V165H148L138 137L188 117L140 111Z"/>
+      <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M393 66H147Q117 124 147 178H393"/>
+    <path fill="#181926" d="M131 109L188 117L133 139Z"/>
       <ellipse cx="393" cy="122" rx="47.6" ry="56" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
       <path d="M415 69L389 116L434 91Z"/>
     </g>
@@ -17,9 +21,9 @@
       <ellipse cx="339" cy="226" rx="31.45" ry="37"/>
     </g>
     <path d="M306 240L342 222L314 250Z M389 274L377 311L404 283Z"/>
-    <path d="M75 342L121 375L85 457H49Z M437 342L391 375L427 457H463Z"/>
-    <path d="M26 238Q256 541 486 238L469 335Q256 579 43 335Z"/>
-    <path d="M45 155L76 162L103 337L71 333Z"/>
+    <path fill="#181926" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M84 365L105 381L77 444H65Z M428 365L407 381L435 444H447Z"/>
+    <path fill="#181926" stroke="#181926" stroke-width="26" stroke-linejoin="miter" stroke-miterlimit="8" d="M47 282Q256 522 465 282L457 329Q256 559 55 329Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M60 158L87 335"/>
   </g>
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
     <path d="M31.26 268Q256 552 480.74 268L473.03 312Q256 564 38.97 312Z"/>

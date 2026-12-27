@@ -1,22 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="qiaomenzhuan" data-name="青砖" data-slots="1" data-tier="1" data-hook="224 29" data-mouth="256 289" data-open="256 478">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path fill="#FFFCF3" d="M124 180 H399 V484 H124 Z"/>
-    <path fill="#FFFCF3" d="M268 90 H394 V185 H268 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="250 99" data-mouth="230 161" data-open="258 430">
+  <g id="pad" transform="matrix(0.738197 -0.05162 0.067664 0.967637 49.699539 32.499561)">
+    <path d="M361.65 339.9 445.1 295.2 439.29 406.05 355.84 450.75 361.65 339.9Z" fill="#594469"/>
+    <path d="M296.65 202.1 374.97 148.93 380.78 259.78 302.46 312.95 296.65 202.1Z" fill="#748249"/>
+    <path d="M374.65 117.9 458.1 73.2 452.29 184.05 368.84 228.75 374.65 117.9Z" fill="#594469"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M114 400 H398 V482 H114 Z"/>
-    <path d="M202 289 H398 V371 H202 Z"/>
-    <path d="M140 178 H294 V260 H140 Z"/>
+  <g id="belly" transform="matrix(0.738197 -0.05162 0.067664 0.967637 49.699539 32.499561)">
+    <path d="M106 326.5 112.74 322.89 302.46 312.95 336.95 289.54 445.1 295.2 361.65 339.9 355.84 450.75 100.19 437.35Z" fill="#FFFCF3"/>
+    <path d="M41 215.5 115.85 164.69 113.19 215.35 297.85 225.03 302.46 312.95 46.81 326.35Z" fill="#FFFCF3"/>
+    <path d="M119 104.5 202.45 59.81 458.1 73.2 374.65 117.9 368.84 228.75 113.19 215.35Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill="none" stroke="#181926" stroke-width="16" d="M114 400 H398 V482 H114 Z"/>
-    <path d="M106 281 H181 V379 H106 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M202 289 H398 V371 H202 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M140 178 H294 V260 H140 Z"/>
-    <path d="M315 170 H406 V268 H315 Z"/>
-    <path d="M198 157 v-33 l48 -14 l15 -51 H406 V157 Z"/>
+  <g id="ink" transform="matrix(0.738197 -0.05162 0.067664 0.967637 49.699539 32.499561)">
+    <path d="M336.45 289.51 445.1 295.2 439.29 406.05 355.84 450.75 100.19 437.35 106 326.5 113.36 322.56" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M106 326.5 361.65 339.9 445.1 295.2M361.65 339.9 355.84 450.75" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M100.19 437.35 106.6 410.65 121.74 427.46 257.97 445.62 100.19 437.35ZM355.84 450.75 439.76 397.06 439.29 406.05 355.84 450.75Z" fill="#181926"/>
+    <path d="M295.74 336.44 306.68 357.04 315.71 337.49 295.74 336.44Z" fill="#181926"/>
+    <path d="M378.86 223.04 380.78 259.78 302.46 312.95 46.81 326.35 41 215.5 116.16 164.48" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M41 215.5 113.68 211.69M297.83 224.73 302.46 312.95" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M46.81 326.35 50.39 299.12 67.2 314.26 204.59 318.08 46.81 326.35ZM302.46 312.95 380.31 250.79 380.78 259.78 302.46 312.95Z" fill="#181926"/>
+    <path d="M90.93 212.88 113.38 211.71 113.19 215.35 127.61 216.1 110.27 237.91Z" fill="#181926"/>
+    <path d="M119 104.5 202.45 59.81 458.1 73.2 452.29 184.05 368.84 228.75 113.19 215.35 119 104.5Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M119 104.5 374.65 117.9 458.1 73.2M374.65 117.9 368.84 228.75" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M113.19 215.35 119.6 188.65 134.74 205.46 270.97 223.62 113.19 215.35ZM368.84 228.75 452.76 175.06 452.29 184.05 368.84 228.75Z" fill="#181926"/>
+    <path d="M308.74 114.44 319.68 135.04 328.71 115.49 308.74 114.44Z" fill="#181926"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M224 132 l35 -13 l31 -45 l-18 56 Z"/>
+  <g id="cuts" transform="matrix(0.738197 -0.05162 0.067664 0.967637 49.699539 32.499561)">
+    <path d="M376.17 425.78 422.84 395.18 409.18 407.48 376.17 425.78Z" fill="#FFFCF3"/>
+    <path d="M320.07 285.99 363.28 250.68 350.98 264.34 320.07 285.99Z" fill="#FFFCF3"/>
+    <path d="M389.17 203.78 435.84 173.18 422.18 185.48 389.17 203.78Z" fill="#FFFCF3"/>
   </g>
 </svg>
