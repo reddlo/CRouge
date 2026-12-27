@@ -10,6 +10,7 @@
   "spent_today": 0,
   "high": 0,
   "high_max": 3,
+  "last_night": false,
   "sky": 0.5,
   "tonight": {
    "name": "一肚子",
@@ -151,7 +152,8 @@
    ],
    "trick": "信封每次触发，都封住你触发最勤的物品。",
    "planks": [],
-   "line": "别跟我讲理！我一肚子气没处撒！"
+   "line": "别跟我讲理！一讲理我就漏气！",
+   "money": 3
   },
   "handle": "plain",
   "rank": 0,
@@ -419,7 +421,10 @@
     }
    ]
   },
-  "lives": 3
+  "lives": 3,
+  "last": false,
+  "next_last": false,
+  "foe_say": {}
  },
  "can": [
   "next"

@@ -1,5 +1,6 @@
 class_name BattleHUD
 extends RefCounted
+const MissWords := preload("res://src/view/battle/miss_words.gd")
 
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
@@ -225,8 +226,7 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"减":
 			if way == "吞": return "%s 吃掉了 %d" % [src,n]
 			if way in ["漏","戳"]: return "气泡破了，少了 %d 重" % n
-			var how := {"滚":"滚落","敲":"被削落","裂":"拆开后掉落","推":"被推落"}
-			return "%s的%s%s  %s" % [Cut.who(int(e.o[0])),shape(e.o[4]),how.get(way,"落水"),f.game.impact(e)]
+			return _dropped(f,e,src,way)
 		"变": return "%s 把 %d 重量的%s变成了%s" % [src,n,shape(e.o[4]),shape(str(x.to))]
 		"钉": return "%s 固定了 %d" % [src,n]
 		"挡","粘": return "%s住了 %d 重，滚不走" % [e.k,n]
@@ -246,6 +246,19 @@ static func action(f: Frame, e: Dictionary) -> String:
 		"涨": return "水位涨了，现在重 %d 就能装水" % int(x.line)
 		"姿态": return ("%s变得更重" % Cut.who(0 if n > 0 else 1)) if n else "两边差不多重了"
 		_: return _water(f,e,src)
+
+## 块掉下板（第六轮试玩一 4）：写谁的块、怎么掉的、这一边丢了多少重，不写「滚落 130×3，总重−390」这种算式。
+static func _dropped(f: Frame, e: Dictionary, src: String, way: String) -> String:
+	var who := Cut.who(int(e.o[0]))
+	var what := shape(e.o[4])
+	var gone: Dictionary = f.game.lost(e)
+	var tail := "丢了 %d" % int(gone.n) if int(gone.n) > 0 else ("气泡顶着，这块本来就不算重" if gone.buoyed else "这块本来就不算重")
+	match way:
+		"滚": return "%s的%s滚出板外，%s" % [who,what,tail]
+		"敲": return "%s 削掉%s的%s，%s" % [src,who,what,tail]
+		"推": return "%s 把%s的%s推下板，%s" % [src,who,what,tail]
+		"裂": return "%s的%s拆开后掉进水里，%s" % [who,what,tail]
+	return "%s的%s掉进水里，%s" % [who,what,tail]
 
 static func _stash(f: Frame, e: Dictionary, src: String, obj: String) -> String:
 	if e.get("x",{}).get("how")!="递":
@@ -311,7 +324,7 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 				return "%s 让%s的桶洒光了" % [src,Cut.who(side)]
 			return "%s 让%s的桶%s %s" % [src,Cut.who(side),"只剩" if e.k == "断" else "装到",amount]
 		"崩": return "崩了一根钉子，还剩 %d 根" % int(e.n) if e.n else "钉子崩光了，板子动了！"
-		"没成","到头": return "%s  %s" % [src,str(e.x.why)]
+		"没成","到头": return "%s：%s" % [src,MissWords.plain(str(e.x.why),f.game.actor_side(e.s))]
 		_: return "先装满 3 桶水的一方获胜"
 
 ## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。
@@ -345,6 +358,10 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
 	var line2 := "还能输 %d 次" % lives
+	if bool(body.get("last",false)):
+		line2 = "第八晚拿下了" if winner == 0 else "第八晚没拿下，这一局到这里"
+	elif bool(body.get("next_last",false)) and lives > 0:
+		line2 = "还能输 %d 次。明晚是最后一晚，只打一次" % lives
 	if str(body.get("kind","")) == "wild":
 		# 试玩四（甲 0099）：路边战斗也写一句结果，不算输的次数
 		line2 = "路边战斗赢了，东西已经拿到" if winner == 0 else "路边战斗输了，不算输的次数"
