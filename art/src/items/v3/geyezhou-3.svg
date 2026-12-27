@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 117" data-mouth="256 161" data-open="256 425">
+  <g id="pad" transform="translate(-5.9 -1) scale(1.023 1.004)">
+    <path d="M46 194Q52 153 108 143Q154 104 237 123Q319 91 408 144Q456 145 466 194C428 279 92 284 46 194Z" fill="#594469"/>
+  </g>
+  <g id="belly" transform="translate(-5.9 -1) scale(1.023 1.004)">
+    <path d="M159 393L152 445Q256 483 360 445L353 395Z" fill="#FFFCF3" transform="translate(-64 -91.5) scale(1.25 1.23)"/>
+    <path d="M34 184C42 334 136 423 256 423S470 334 478 184Z" fill="#FFFCF3"/>
+    <path d="M34 184C34 61 478 61 478 184C478 309 34 309 34 184Z" fill="#FFFCF3"/>
+    <path d="M69 201Q103 117 193 129Q220 78 258 108Q304 79 350 128Q429 126 426 206Q377 242 362 207L327 222L337 198Q298 233 247 218Q215 209 183 230Q120 235 69 201Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(-5.9 -1) scale(1.023 1.004)">
+    <path d="M159 398L152 445Q256 483 360 445L353 398" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-64 -91.5) scale(1.25 1.23)"/>
+    <path d="M34 184C42 334 136 423 256 423S470 334 478 184" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M34 184C34 61 478 61 478 184C478 309 34 309 34 184Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path fill-rule="evenodd" d="M46 194Q52 153 108 143Q154 82 227 86Q319 62 408 144Q456 145 466 194C428 279 92 284 46 194ZM69 201Q103 117 193 129Q220 78 258 108Q304 79 350 128Q429 126 426 206Q377 242 362 207L327 222L337 198Q298 233 247 218Q215 209 183 230Q120 235 69 201Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M235 138q3 -23 22 -17q2 17 -22 17Z M310 147q7 -23 24 -11q-6 17 -24 11Z M163 206q4 -22 21 -13q-5 17 -21 13Z M266 192q-8 -16 18 -17q3 16 -18 17Z M107 286Q140 353 205 371Q127 368 107 286Z M89 186Q165 138 199 165Q148 156 89 186Z" fill="#181926"/>
+  </g>
+  <g id="cuts" transform="translate(-5.9 -1) scale(1.023 1.004)">
+    <path d="M72 134Q106 108 191 96Q120 112 72 134Z M164 467L251 478L222 481Z" fill="#FFFCF3"/>
+  </g>
+</svg>
