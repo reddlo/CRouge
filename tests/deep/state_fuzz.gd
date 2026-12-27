@@ -27,6 +27,7 @@ func _init() -> void:
 			var t0 := Time.get_ticks_msec()
 			var day := play(str(b), seed0 + k, int(a.get("rank", 0)), int(a.get("run", 1)), str(a.get("handle", "plain")))
 			print("%s 种子 %d 到第 %d 天，%.1f 秒，问题累计 %d" % [b, seed0 + k, day, (Time.get_ticks_msec() - t0) / 1000.0, problems.size()])
+	print("真存真读 %d 回" % stored)
 	print("共 %d 步，核过价 %d 笔，问题 %d 条，动作 %s" % [steps, checked, problems.size(), JSON.stringify(acts_seen)])
 	for k in floats:
 		print("小数写法：", floats[k])
@@ -126,6 +127,8 @@ func play(bot: String, seed: int, rank: int, run_no: int, handle: String) -> int
 			s = RunData._ints(JSON.parse_string(before))
 		# 乙、丙
 		var back := disk(s)
+		if n % 7 == 0:
+			_real_store(s, back, tag)
 		if text(RunFlow.view(back)) != text(v):
 			var d0 := first_diff(JSON.parse_string(text(v)), JSON.parse_string(text(RunFlow.view(back))))
 			if d0 != "":
@@ -193,6 +196,24 @@ func _prices(v: Dictionary, s: Dictionary, action: Dictionary, res: Dictionary, 
 
 
 var checked := 0
+
+
+## 走真的存取那条路（写临时文件、改名、读回、迁移和验收）：哪一步的状态都得存得下、读得回、读回来一字不差。
+const Store := preload("res://src/shell/store.gd")
+var stored := 0
+
+
+func _real_store(s: Dictionary, back: Dictionary, tag: String) -> void:
+	var st: Object = Store.new("user://dev/tmp/deep-fuzz-%d/" % OS.get_process_id())
+	if not st.save_run(s):
+		problems.append("%s 存不下：%s" % [tag, st.take_errors()])
+		return
+	var got: Dictionary = st.load_run()
+	stored += 1
+	if got.is_empty():
+		problems.append("%s 存下的这一步读不回来：%s" % [tag, st.take_errors()])
+	elif text(got) != text(back):
+		problems.append("%s 真存真读以后不一样：%s" % [tag, first_diff(JSON.parse_string(text(back)), JSON.parse_string(text(got)))])
 
 
 ## 每一步都该成立的事：钱不为负、格子不叠、编号不重、每天只压一晚、委托指着的东西还在。
