@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 30" data-mouth="256 235" data-open="256 476">
-  <g id="pad">
+  <g transform="matrix(0.91 0 0 1 23.04 0.00)" id="pad">
     <path d="M67 210 C91 -40 421 -40 445 210 L390 199 C367 45 145 45 122 199Z" fill="#748249"/>
     <path d="M37 236C37 174 475 174 475 236V269C475 327 37 327 37 269Z" fill="#748249"/>
   </g>
-  <g id="belly">
+  <g transform="matrix(0.91 0 0 1 23.04 0.00)" id="belly">
     <path d="M37 245C28 480 63 479 256 479C449 479 484 480 475 245Z" fill="#FFFCF3"/>
     <path d="M37 236C37 174 475 174 475 236V269C475 327 37 327 37 269Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink">
+  <g transform="matrix(0.91 0 0 1 23.04 0.00)" id="ink">
     <path d="M67 210 C91 -40 421 -40 445 210 M122 199 C145 45 367 45 390 199" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M37 245C28 480 63 479 256 479C449 479 484 480 475 245" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M183 301L77 437M304 312L161 478M411 296L256 477M103 297L258 479M223 308L372 478M338 308L445 436" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
@@ -15,7 +15,7 @@
     <path d="M37 269V236C37 174 475 174 475 236V269" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M83 246Q169 191 430 238Q205 213 83 246Z" fill="#181926"/>
   </g>
-  <g id="cuts">
+  <g transform="matrix(0.91 0 0 1 23.04 0.00)" id="cuts">
     <path d="M90 154 Q115 49 211 35 Q129 55 90 154Z M107 212 Q147 190 234 191 Q155 198 107 212Z" fill="#FFFCF3"/>
   </g>
 </svg>
