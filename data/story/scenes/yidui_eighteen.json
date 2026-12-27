@@ -35,7 +35,7 @@
   ],
   "choices": [
     {
-      "text": "接下装十八颗的口袋",
+      "text": "接下这袋豆子，送去木斗家",
       "need": [
         {
           "belly_empty": 1

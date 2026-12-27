@@ -43,7 +43,7 @@
   ],
   "choices": [
     {
-      "text": "接薄的那包",
+      "text": "接下薄的那片要送的包",
       "need": [
         {
           "belly_empty": 1

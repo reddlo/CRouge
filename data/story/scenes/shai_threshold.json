@@ -47,7 +47,7 @@
   ],
   "choices": [
     {
-      "text": "收下门槛",
+      "text": "收下这半块门槛，送去最低处",
       "need": [
         {
           "belly_empty": 1

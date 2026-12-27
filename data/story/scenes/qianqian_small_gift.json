@@ -37,7 +37,7 @@
   ],
   "choices": [
     {
-      "text": "接下那一小颗",
+      "text": "接下这一小颗，塞进包裹里",
       "need": [
         {
           "belly_empty": 1

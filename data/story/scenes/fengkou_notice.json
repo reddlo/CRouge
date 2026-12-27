@@ -41,7 +41,7 @@
   ],
   "choices": [
     {
-      "text": "接下那张通知",
+      "text": "接下通知，送去给胶棒",
       "need": [
         {
           "belly_empty": 1

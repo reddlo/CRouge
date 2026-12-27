@@ -38,7 +38,7 @@
   ],
   "choices": [
     {
-      "text": "把小的放进物品里",
+      "text": "把小的放进物品里，送去水口",
       "need": [
         {
           "belly_empty": 1

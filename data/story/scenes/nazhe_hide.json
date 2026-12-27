@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "收下石头",
+      "text": "收下石头，送去气球那儿",
       "need": [
         {
           "belly_empty": 1

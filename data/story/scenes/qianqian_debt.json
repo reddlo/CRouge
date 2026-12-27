@@ -37,7 +37,7 @@
   ],
   "choices": [
     {
-      "text": "接下，马上走",
+      "text": "接下钱，马上送去放账的那儿",
       "need": [
         {
           "belly_empty": 1

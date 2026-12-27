@@ -45,7 +45,7 @@
   ],
   "choices": [
     {
-      "text": "接下那碗雨",
+      "text": "接下这碗雨水，送给晾衣杆",
       "need": [
         {
           "belly_empty": 1
