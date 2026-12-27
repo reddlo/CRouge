@@ -5,6 +5,7 @@ extends RefCounted
 const Replay := preload("res://src/view/battle/battle_replay.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
+const Motion := preload("res://src/view/common/water_motion.gd")
 const PIVOT := Vector2(960, 673)
 const RADIUS := 782.0
 const SEA := 966.0
@@ -335,7 +336,12 @@ func _update_items() -> void:
 		var active := ref == focus
 		var force := 1.2 if kind in ["响","应"] else 0.37
 		view.set_pose(float(active), sin(PI*pulse)*force if active else 0.0, taut)
-		view.set_water(amount / maxf(1.0,cap))
+		# 20 号文档第四节：水面按演出时钟算（暂停就停，跳着看直接到位）
+		var track: Variant = game.tracks.get(ref)
+		if track != null:
+			view.set_motion(Motion.sample(track, sec, amount / maxf(1.0,cap)), track.seed)
+		else:
+			view.set_water(amount / maxf(1.0,cap))
 		view.set_mouth(game.mouth_at(ref))
 		view.set_contents(int(state.belly.get(ref,0)),state.mods.get(ref,{}).size())
 		var side := int(game.cards[ref].side)

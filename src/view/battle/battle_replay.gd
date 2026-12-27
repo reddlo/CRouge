@@ -7,6 +7,7 @@ const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
 const Phrase := preload("res://src/rules/phrase.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
+const Motion := preload("res://src/view/common/water_motion.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -34,6 +35,9 @@ var diff_changes := PackedInt32Array()
 var totals := PackedInt32Array()
 ## 出横条的那几条（日志序号）
 var banner_ok: Dictionary = {}
+## 每件物品、两只计分水桶的「水账」：受力、倒空、涨水、减速、封住（20 号文档第四节）。
+var tracks: Dictionary = {}
+var buckets: Array = []
 ## 提前触发放下的块：日志序号 → 只有几成力（试玩五 0428）
 var hurried: Dictionary = {}
 var _hurry_src: Dictionary = {}
@@ -67,6 +71,8 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	_opening_depth()
 	hurried.clear()
 	_hurry_src.clear()
+	tracks.clear()
+	buckets = [Motion.track("bucket0"), Motion.track("bucket1")]
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
 	totals.resize(score.events.size())
@@ -74,13 +80,76 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		if i % SNAPSHOT == 0:
 			_snapshots.append(state.duplicate(true))
 		var diff := int(state.diff)
+		_note_water(score.events[i], i)
 		_apply(score.events[i])
 		diff_changes[i] = int(state.diff) - diff
 		totals[i] = int(state.pressure[0]) + int(state.pressure[1])
 	_pick_banners()
+	# 每件上了架的物品都有水账，没受过力的也照样轻轻起伏
+	for ref: String in cards:
+		if not ref in planks:
+			_track(ref)
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true
+
+## 记水账：在这条事件生效前看一眼（倒空前的水位要在清零前取）。
+func _note_water(e: Dictionary, i: int) -> void:
+	var at: float = score.hits[i]
+	var src := str(e.s)
+	var obj := str(e.o)
+	match e.k:
+		"响":
+			var t := _track(src)
+			if state.water.has(src) and float(state.water[src].cap) > 0:
+				t.drains.append([at, water_at(src, float(e.t)) / float(state.water[src].cap)])
+			t.kicks.append([at, 0.03, 0.0])
+		"应":
+			_track(src).kicks.append([at, 0.02, 0.0])
+		"水":
+			# 没响就清零的是提前触发：也是倒空
+			if int(e.n) == 0 and state.water.has(src) and float(state.water[src].cap) > 0:
+				var had := water_at(src, float(e.t))
+				if had > 0.0:
+					_track(src).drains.append([at, had / float(state.water[src].cap)])
+		"灌", "溢":
+			var t := _track(obj)
+			t.kicks.append([at, 0.025, 0.03])
+			t.fills.append([at, 0.01])
+		"抽":
+			_track(obj).kicks.append([at, 0.02, -0.03])
+		"姿态":
+			for ref: String in cards:
+				if not (cards[ref] is Dictionary) or ref in planks:
+					continue
+				_track(ref).kicks.append([at, 0.012, 0.05 * signf(float(int(e.n)) * (1.0 if int(cards[ref].get("side",0)) == 0 else -1.0))])
+			for side: int in 2:
+				(buckets[side] as Motion.Track).kicks.append([at, 0.02, 0.06 * float(int(e.n))])
+		"声", "沾":
+			var b: Motion.Track = buckets[clampi(int(obj),0,1)]
+			b.kicks.append([at, 0.025, 0.0])
+			if e.k == "声":
+				b.fills.append([at, 1.0])
+		"离":
+			(buckets[clampi(int(obj),0,1)] as Motion.Track).kicks.append([at, 0.03, 0.04])
+		"口":
+			var how := str(e.get("x",{}).get("how",""))
+			var until := score.time_for_tick(float(e.get("x",{}).get("until", e.t)))
+			if how == "糊":
+				_track(obj).slow.append([at, until])
+			elif how == "盖":
+				_track(obj).stop.append([at, until])
+		"揭":
+			var t := _track(obj)
+			var was := str(e.get("x",{}).get("was",""))
+			var spans: Array = t.slow if was == "糊" else (t.stop if was == "盖" else [])
+			if not spans.is_empty() and float(spans[-1][1]) > at:
+				spans[-1][1] = at
+
+func _track(ref: String) -> Motion.Track:
+	if not tracks.has(ref):
+		tracks[ref] = Motion.track(ref)
+	return tracks[ref]
 
 ## 统筹（第五轮）：小动静不占横条——快进、倒退不到 0.5 秒，加减不到总重 2% 的，只留物品自己的动画；
 ## 横条一秒内最多一条，挤在一起时加减最大的那条赢（换边那一击总在）。
