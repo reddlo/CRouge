@@ -92,6 +92,21 @@ class Scene(items.Tier):
         size = (W, H)
         view = (0, 0, W, H)
         out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        for line, hole in (("sky", "sky_belly"), ("ground", "belly")):
+            if line in out and hole in out:
+                ink = out[line]
+                r, g, b, a = ink.split()
+                dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+                dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+                out[hole].putalpha(ImageChops.subtract(out[hole].getchannel("A"), dark))
+        if False:
+            # 天肚子遮罩扣掉天兜自己的墨线：程序在遮罩里画雨水，线照旧压在水上面（统筹 12-27）
+            ink = self.render({"sky"}, view, size)
+            r, g, b, a = ink.split()
+            dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+            dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+            mask = out["sky_belly"]
+            mask.putalpha(ImageChops.subtract(mask.getchannel("A"), dark))
         if FADE_ON:
             # 背景整层往纸色混，远景子组 id="far" 再淡一档；居民、主角是另画的，保持全黑（统筹 12-27）
             far = self.far_only(view, size)

@@ -377,7 +377,20 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		slab(r.grow(-7-tier*2),PAPER)
 		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
 
+## 新画风的天兜和远跷跷板（extra03 的贴图画好之前，先从中街那张新场景里取，统筹 12-27）
+const NEW_SKY := "res://assets/art/scenes/v3/dangzhong-sky.png"
+const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
+const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板面 y 830）
+
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
+	if ResourceLoader.exists(NEW_SKY):
+		var tex: Texture2D = Art.scene(NEW_SKY)
+		if tex != null:
+			draw_texture_rect(tex,Rect2(-margin.x,0,1920+margin.x*2,1080*lerpf(1.0,1.89,depth)),false)
+			return
+	_old_sky(depth,anchor)
+
+func _old_sky(depth: float, anchor: Vector2) -> void:
 	var low: float = 86 + 152 * depth
 	var edge: float = 1920+margin.x-anchor.x
 	shape([0,-200,edge,-200,edge,4,958,low*0.43,823,low*0.84,655,low,
@@ -397,6 +410,15 @@ func water(y: float) -> void:
 		shape([0,0,181,-4,239,5,93,8],PAPER,p)
 
 func far_board(pos: Vector2) -> void:
+	if ResourceLoader.exists(NEW_GROUND):
+		var tex: Texture2D = Art.scene(NEW_GROUND)
+		if tex != null:
+			var k: float = 347.0/FAR_SRC.size.x
+			draw_texture_rect_region(tex,Rect2(pos-Vector2(0,(830-FAR_SRC.position.y)*k),FAR_SRC.size*k),FAR_SRC)
+			return
+	_old_far_board(pos)
+
+func _old_far_board(pos: Vector2) -> void:
 	beam(Rect2(pos,Vector2(347,13)))
 	shape([81,26,117,10,139,10,163,26,81,26],INK,pos)
 	shape([232,0,232,-16,245,-21,245,-50,284,-50,284,-21,299,-15,299,0],INK,pos)
