@@ -769,7 +769,7 @@
     {
      "uid": 0,
      "id": "douyanban",
-     "name": "斗边板",
+     "name": "栅栏",
      "cells": 1,
      "cell": 9,
      "tier": 0,
@@ -805,7 +805,7 @@
       "text": "改成：对方要多装 1 桶水才算赢",
       "on": false
      },
-     "flavor": "慢慢来。",
+     "flavor": "围高一截，谁都别想快。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -1543,7 +1543,7 @@
      "every": "每 6 秒",
      "cell": 9,
      "id": "douyanban",
-     "name": "斗边板",
+     "name": "栅栏",
      "plank": false
     }
    ],

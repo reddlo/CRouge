@@ -111,7 +111,7 @@ func test_round_trip_never_profits(t) -> void:
 func test_wild_win_and_hooks(t) -> void:
 	var s := _state([H.hand(1, "tiehuan", 0, 1), H.hand(2, "biandan", 0, 2)])
 	t.eq(DY.on(s, {"k": "wild_win"})["state"]["money"], 11, "小板赢了多一块")
-	t.eq(DY.hooks(s), 1, "扁担多挂一件托付")
+	t.eq(DY.hooks(s), 1, "竹筏多挂一件托付")
 	t.eq(DY.hooks(_state([H.hand(2, "biandan", 0, 0)])), 0, "背囊里的不算")
 
 
