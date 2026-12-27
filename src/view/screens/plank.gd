@@ -125,6 +125,13 @@ func blocked(seg: int) -> String:
 		return why if why != "" else "只能铺在"+"、".join(names)
 	return ""
 
+## 木板卡第二行：能铺哪几段，照骨架给的 segs 写（「只能铺在内侧」的木板写「能铺：内侧」）。怎么拿、怎么铺写在下面那行提示里。
+static func seg_line(op: Dictionary) -> String:
+	var names: PackedStringArray = []
+	for k: Variant in op.get("segs",[1,2,3]):
+		names.append(["内侧","中间","外侧"][clampi(int(k),1,3)-1])
+	return "能铺："+"、".join(names)
+
 func segment(n: int) -> String:
 	return ["内侧","中间","外侧"][n-1]
 
@@ -217,16 +224,11 @@ func candidate(i: int) -> void:
 	if i != selected:
 		draw_rect(r,INK,false,3)
 	# 跟物品货卡一个样子：图在上、字在下（名字，下面一行铺哪一段）；整句说明在右边说明栏
-	var icon := Rect2(x+200-58,194,116,116)
-	if mark("planks",op.get("id",op.name),icon,i == selected):
+	var icon := Rect2(x+200-78,192,156,118)   # 约卡片高度的一半，裁掉图标上方的空白
+	if mark_tight("planks",op.get("id",op.name),icon,i == selected):
 		tip(icon,"木板 · "+str(op.name),str(op.get("text","")))
 	words(Rect2(x+12,314,376,52),str(op.name),34,fg,true,1)
-	var where: String = "铺在"+segment(int(op.get("seg",1)))
-	if manual:
-		var segs: PackedStringArray = []
-		for k: Variant in op.get("segs",[1,2,3]):
-			segs.append(segment(int(k)))
-		where = "能铺："+"、".join(segs)   # 怎么拿、怎么铺写在下面那行提示里
+	var where: String = "铺在"+segment(int(op.get("seg",1))) if not manual else seg_line(op)
 	words(Rect2(x+12,368,376,50),where,24,fg,false,1)
 	if not paving():
 		option(id)

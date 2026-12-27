@@ -381,7 +381,7 @@ func service_menu() -> void:
 			why = "配件满了"
 		elif why == "" and spendable() < part.price:
 			why = "金币不够"
-		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
+		slab(Rect2(191,y,1220,99),INK)   # 原来绿紫隔行没有含义，统一墨底
 		# 每个配件：图标加名字（悬停看名字和效果）
 		var icon := Rect2(205,y+10,79,79)
 		if mark("parts",part.get("id",part.name),icon,true):

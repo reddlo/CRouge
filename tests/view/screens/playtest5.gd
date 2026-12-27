@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
 
 func run() -> void:
-	for name: String in ["k1","k2","k3","k4","k5","k6","k7"]:
+	for name: String in ["k1","k2","k3","k4","k5","k6","k7","k8"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -221,3 +221,19 @@ func k7() -> void:
 	check(side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("配件")) and side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("强化")),
 		"说明栏里配件、强化没带图标 %s" % [side.map(func(t: Dictionary) -> String: return t.title)])
 	page.free()
+
+## 木板店卡上「能铺：……」照骨架给的 segs 写：84 块木板逐块走真局的木板页（RunPlanks.view），跟数据里的 segs 对。
+func k8() -> void:
+	var Plank := preload("res://src/view/screens/plank.gd")
+	var s: Dictionary = RunFlow.new_run(7,"plain",0,{})
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/planks.json"))
+	var wrong: Array = []
+	for row: Dictionary in rows:
+		s["now"] = {"options":[{"id":row.id}]}
+		var op: Dictionary = RunPlanks.view(s).options[0]
+		var want: PackedStringArray = []
+		for k: Variant in row.get("segs",[1,2,3]):
+			want.append(["内侧","中间","外侧"][int(k)-1])
+		if Plank.seg_line(op) != "能铺："+"、".join(want):
+			wrong.append("%s：%s / 数据 %s" % [row.name,Plank.seg_line(op),want])
+	check(rows.size() == 84 and wrong.is_empty(),"木板卡能铺哪几段跟数据不符（%d 块）%s" % [rows.size(),wrong.slice(0,5)])
