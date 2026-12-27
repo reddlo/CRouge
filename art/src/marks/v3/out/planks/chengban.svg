@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="chengban"><g id="base"><path d="M8 78 H92 V94 H8 Z" fill="none" stroke="#181926" stroke-width="5"/><path d="M36 78 V94 M64 78 V94" stroke="#181926" stroke-width="4"/></g><g id="part1-swap" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3"><path d="M-36 -8 Q-36 -36 0 -36 H14 V-46 L38 -28 L14 -10 V-20 H0 Q-20 -20 -20 -8 Z M36 8 Q36 36 0 36 H-14 V46 L-38 28 L-14 10 V20 H0 Q20 20 20 8 Z" fill="#FFFCF3"/></g><path d="M-36 -8 Q-36 -36 0 -36 H14 V-46 L38 -28 L14 -10 V-20 H0 Q-20 -20 -20 -8 Z M36 8 Q36 36 0 36 H-14 V46 L-38 28 L-14 10 V20 H0 Q20 20 20 8 Z" fill="#181926"/></g><g id="part2-landing" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3"><rect x="-22" y="-44" width="44" height="44" fill="#FFFCF3"/><rect x="-44" y="22" width="88" height="12" fill="#FFFCF3"/><path d="M-10 6 H10 L0 18 Z" fill="#FFFCF3"/></g><rect x="-22" y="-44" width="44" height="44" fill="#181926"/><rect x="-44" y="22" width="88" height="12" fill="#181926"/><path d="M-10 6 H10 L0 18 Z" fill="#181926"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="chengban"><g id="base">
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-swap" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-39 -2Q-38 -32 -8 -32H11V-44L44 -22L11 0V-13H-7Q-18 -13 -20 -2Z"/>
+  <path fill="#FFFCF3" d="M39 2Q38 32 8 32H-11V44L-44 22L-11 0V13H7Q18 13 20 2Z"/>
+</g>
+  <path fill="#181926" d="M-39 -2Q-38 -32 -8 -32H11V-44L44 -22L11 0V-13H-7Q-18 -13 -20 -2Z"/>
+  <path fill="#594469" d="M39 2Q38 32 8 32H-11V44L-44 22L-11 0V13H7Q18 13 20 2Z"/>
+</g><g id="part2-landing" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#FFFCF3"/>
+  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#FFFCF3"/>
+</g>
+  <rect x="-25" y="-44" width="56" height="56" rx="3" fill="#181926"/>
+  <rect x="-44" y="25" width="88" height="19" rx="3" fill="#594469"/>
+</g></svg>

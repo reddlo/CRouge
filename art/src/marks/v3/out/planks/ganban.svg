@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="ganban"><g id="base"><path d="M8 78 H92 V94 H8 Z" fill="none" stroke="#181926" stroke-width="5"/><path d="M36 78 V94 M64 78 V94" stroke="#181926" stroke-width="4"/></g><g id="part1-spike" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3"><rect x="-30" y="-40" width="60" height="12" fill="#FFFCF3"/><path d="M-16 -28 H16 L0 44 Z" fill="#FFFCF3"/></g><rect x="-30" y="-40" width="60" height="12" fill="#181926"/><path d="M-16 -28 H16 L0 44 Z" fill="#181926"/></g><g id="part2-bubble" transform="translate(26 56) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3"><path d="M-40 10 Q-46 -14 -24 -18 Q-20 -40 2 -34 Q18 -44 30 -26 Q48 -22 42 2 Q50 22 28 26 Q14 40 -6 30 Q-30 36 -40 10 Z" fill="#FFFCF3" stroke="#FFFCF3" stroke-width="6"/></g><path d="M-40 10 Q-46 -14 -24 -18 Q-20 -40 2 -34 Q18 -44 30 -26 Q48 -22 42 2 Q50 22 28 26 Q14 40 -6 30 Q-30 36 -40 10 Z" fill="#FFFCF3" stroke="#181926" stroke-width="6"/></g><g id="part3-gauge" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3"><rect x="-18" y="-44" width="36" height="88" fill="#FFFCF3" stroke="#FFFCF3" stroke-width="7"/><rect x="-11" y="0" width="22" height="37" fill="#FFFCF3"/></g><rect x="-18" y="-44" width="36" height="88" fill="#FFFCF3" stroke="#181926" stroke-width="7"/><rect x="-11" y="0" width="22" height="37" fill="#60D6E6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="ganban"><g id="base">
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-spike" transform="translate(66 44) scale(0.5000) rotate(0)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-41 -42H41V-24H29L0 44L-29 -24H-41Z"/>
+</g>
+  <path fill="#181926" d="M-41 -42H41V-24H29L0 44L-29 -24H-41Z"/>
+</g><g id="part2-bubble" transform="translate(26 56) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" stroke="#FFFCF3" stroke-width="12" stroke-linejoin="round" d="M-21.4 -20.4 C-16.9 -20.4 -14 -16.4 -12.5 -13.3 C-10.1 -24.2 -3.7 -29.7 3 -29.7 Q11.9 -29.7 15.7 -18.4 C26.4 -29.5 37.5 -12.7 31.9 3.8 Q36.9 8.2 36.9 15.5 C36.9 27.3 28 33.8 19.4 22.1 C15.1 28.6 9.4 29.7 3.5 29.7 Q-6.9 29.7 -13.3 24 C-19.1 34 -30.7 26.9 -28.8 13.4 Q-36.9 10.3 -36.9 -1 Q-36.9 -8.6 -33.2 -14.4 Q-29.4 -20.4 -21.4 -20.4 Z"/>
+</g>
+  <path fill="#FFFCF3" stroke="#181926" stroke-width="12" stroke-linejoin="round" d="M-21.4 -20.4 C-16.9 -20.4 -14 -16.4 -12.5 -13.3 C-10.1 -24.2 -3.7 -29.7 3 -29.7 Q11.9 -29.7 15.7 -18.4 C26.4 -29.5 37.5 -12.7 31.9 3.8 Q36.9 8.2 36.9 15.5 C36.9 27.3 28 33.8 19.4 22.1 C15.1 28.6 9.4 29.7 3.5 29.7 Q-6.9 29.7 -13.3 24 C-19.1 34 -30.7 26.9 -28.8 13.4 Q-36.9 10.3 -36.9 -1 Q-36.9 -8.6 -33.2 -14.4 Q-29.4 -20.4 -21.4 -20.4 Z"/>
+</g><g id="part3-gauge" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-33 -44H34V-28H30V26H40V44H-40V26H-29V-28H-33Z"/>
+  <path fill="#FFFCF3" d="M-15 -28H16V26H-15Z"/>
+  <path fill="#FFFCF3" d="M-15 -2H16V26H-15Z"/>
+  <path fill="#FFFCF3" d="M-15 -18H3V-6H-15Z M-15 7H-2V19H-15Z"/>
+</g>
+  <path fill="#181926" d="M-33 -44H34V-28H30V26H40V44H-40V26H-29V-28H-33Z"/>
+  <path fill="#FFFCF3" d="M-15 -28H16V26H-15Z"/>
+  <path fill="#60D6E6" d="M-15 -2H16V26H-15Z"/>
+  <path fill="#181926" d="M-15 -18H3V-6H-15Z M-15 7H-2V19H-15Z"/>
+</g></svg>

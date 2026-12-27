@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="10"><g id="base"><path d="M16 22 H66 L88 44 V84 Q88 90 82 90 H22 Q16 90 16 84 Z" transform="translate(4 4)" fill="#594469"/><path d="M14 18 Q14 12 20 12 H62 L86 36 V80 Q86 86 80 86 H20 Q14 86 14 80 Z" fill="#FFFCF3" stroke="#181926" stroke-width="6" stroke-linejoin="round"/><path d="M74 24 L68 36 L76 42 L86 50" fill="none" stroke="#181926" stroke-width="5" stroke-linejoin="round"/></g><g id="part1-lid" transform="translate(42 52) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3"><path d="M-44 20 Q-44 -22 0 -24 Q44 -22 44 20 Z" fill="#FFFCF3"/><rect x="-10" y="-38" width="20" height="16" fill="#FFFCF3"/><rect x="-48" y="18" width="96" height="10" fill="#FFFCF3"/></g><path d="M-44 20 Q-44 -22 0 -24 Q44 -22 44 20 Z" fill="#181926"/><rect x="-10" y="-38" width="20" height="16" fill="#181926"/><rect x="-48" y="18" width="96" height="10" fill="#181926"/></g><g id="part2-link" transform="translate(64 70) scale(0.2400) rotate(0)"><g stroke="#FFFCF3" stroke-width="29.17" stroke-linejoin="round" fill="#FFFCF3"><path d="M-46 0 L-24 -20 V-8 H24 V-20 L46 0 L24 20 V8 H-24 V20 Z" fill="#FFFCF3"/></g><path d="M-46 0 L-24 -20 V-8 H24 V-20 L46 0 L24 20 V8 H-24 V20 Z" fill="#181926"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="10"><g id="base">
+  <path fill="#594469" d="M21 25H64L92 43V87Q92 94 85 94H28Q21 94 21 87Z"/>
+  <path fill="#FFFCF3" stroke="#181926" stroke-width="8" stroke-linejoin="round" d="M14 20Q14 12 22 12H61L86 37V79Q86 86 79 86H21Q14 86 14 79Z"/>
+  <path fill="#181926" d="M68 19L74 25L67 35L78 36L86 49V57L74 42L58 41Z"/>
+</g><g id="part1-lid" transform="translate(42 52) scale(0.4000) rotate(0)"><g stroke="#FFFCF3" stroke-width="17.50" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" fill-rule="evenodd" d="M-22 -10A22 22 0 0 1 22 -10Q44 -7 44 11V31H28V23H-28V31H-44V11Q-44 -7 -22 -10Z M-8 -10H8A8 8 0 0 0 -8 -10Z"/>
+  <path fill="#FFFCF3" d="M-30 10Q-28 -1 0 -1Q28 -1 30 10Z"/>
+</g>
+  <path fill="#181926" fill-rule="evenodd" d="M-22 -10A22 22 0 0 1 22 -10Q44 -7 44 11V31H28V23H-28V31H-44V11Q-44 -7 -22 -10Z M-8 -10H8A8 8 0 0 0 -8 -10Z"/>
+  <path fill="#594469" d="M-30 10Q-28 -1 0 -1Q28 -1 30 10Z"/>
+</g><g id="part2-link" transform="translate(64 70) scale(0.2400) rotate(0)"><g stroke="#FFFCF3" stroke-width="29.17" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" d="M-44 0L-16 -32V-14H16V-32L44 0L16 32V14H-16V32Z"/>
+</g>
+  <path fill="#181926" d="M-44 0L-16 -32V-14H16V-32L44 0L16 32V14H-16V32Z"/>
+</g></svg>
