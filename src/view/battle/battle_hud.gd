@@ -9,9 +9,11 @@ const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
-const OUTCOME := Rect2(560,300,800,420)
-const OUTCOME_GO := Rect2(760,560,400,100)
-const OUTCOME_AGAIN := Rect2(860,672,200,40)
+const OUTCOME := Rect2(560,220,800,540)
+const OUTCOME_GO := Rect2(760,590,400,100)
+const OUTCOME_AGAIN := Rect2(860,702,200,40)
+## 胜负字样下面对手那一句的框（统筹 12-27 写作线第 2 条）：最多两行，大字号也放得下，不压「继续」。
+const OUTCOME_SAY := Rect2(590,362,740,84)
 
 static func button(i: int) -> Rect2:
 	return Rect2(496+i*156,975,145,57)
@@ -315,13 +317,22 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 ## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。
 static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	# 旧存档（审查四 16）：板上是新规则重打的样子，胜负可能和存的相反，整个盖住只看结果
-	var stale := bool(f.game.options.get("stale",false))
+	var stale := f != null and f.game != null and bool(f.game.options.get("stale",false))
 	c.draw_rect(Rect2(-400,-400,2720,1880),Color(Cut.INK,0.92 if stale else 0.45))
 	Cut.slab(c,OUTCOME,Cut.PAPER,2)
 	c.draw_rect(OUTCOME,Cut.INK,false,4)
-	var winner: int = int(body.get("winner",f.state.winner))
+	var winner: int = int(body.get("winner",f.state.get("winner",-1) if f != null and f.state is Dictionary else -1))
 	var big: String = "胜利" if winner == 0 else ("失败" if winner == 1 else "平局")
-	Cut.text(c,big,Rect2(OUTCOME.position.x,OUTCOME.position.y+20,OUTCOME.size.x,120),Cut.px(96),Cut.ME if winner == 0 else Cut.FOE,true)
+	Cut.text(c,big,Rect2(OUTCOME.position.x,OUTCOME.position.y+10,OUTCOME.size.x,110),Cut.px(96),Cut.ME if winner == 0 else Cut.FOE,true)
+	var say: Dictionary = body.get("foe_say",{}) if body.get("foe_say") is Dictionary else {}
+	if str(say.get("text","")) != "":
+		var said := "%s：「%s」" % [str(say.get("show",say.get("who",""))),str(say.text)]
+		var size := Cut.px(28)
+		var rows := say_lines(said,OUTCOME_SAY.size.x,size)
+		var h := OUTCOME_SAY.size.y/2.0
+		var top := OUTCOME_SAY.position.y + (h*0.5 if rows.size() == 1 else 0.0)
+		for i in rows.size():
+			Cut.text(c,rows[i],Rect2(OUTCOME_SAY.position.x,top+h*i,OUTCOME_SAY.size.x,h),size,Cut.INK,false)
 	var gain: Dictionary = body.get("gain",{}) if body.get("gain") is Dictionary else {}
 	var got := PackedStringArray()
 	if int(gain.get("money",0)) > 0:
@@ -330,15 +341,33 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 		if it is Dictionary:
 			got.append(str(it.get("name","")))
 	var line1: String = "拿到：" + ("、".join(got) if not got.is_empty() else "没有")
-	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+150,OUTCOME.size.x-60,56),Cut.px(32),Cut.INK,false)
+	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+236,OUTCOME.size.x-60,52),Cut.px(32),Cut.INK,false)
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
 	var line2 := "还能输 %d 次" % lives
 	if str(body.get("kind","")) == "wild":
 		# 试玩四（甲 0099）：路边战斗也写一句结果，不算输的次数
 		line2 = "路边战斗赢了，东西已经拿到" if winner == 0 else "路边战斗输了，不算输的次数"
-	Cut.text(c,line2,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+204,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
+	Cut.text(c,line2,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+288,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
 	Cut.slab(c,OUTCOME_GO,Cut.ORANGE,1)
 	Cut.text(c,"继续",OUTCOME_GO,Cut.px(44),Cut.INK,true)
 	c.draw_rect(OUTCOME_AGAIN,Cut.INK,false,2)
 	Cut.text(c,"重看战斗",OUTCOME_AGAIN,Cut.px(24),Cut.INK,false)
+
+
+## 对手那句按框宽折成至多两行：按字累加，第三行起并进第二行（Cut.text 会再收紧字距，不低于 24 px）。
+static func say_lines(line: String, width: float, size: int) -> PackedStringArray:
+	var font := Cut.body()
+	var rows := PackedStringArray()
+	var cur := ""
+	for ch in line:
+		if cur != "" and font.get_string_size(cur + ch,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > width:
+			rows.append(cur)
+			cur = ""
+		cur += ch
+	if cur != "":
+		rows.append(cur)
+	if rows.size() > 2:
+		var rest := "".join(rows.slice(1))
+		rows = PackedStringArray([rows[0],rest])
+	return rows

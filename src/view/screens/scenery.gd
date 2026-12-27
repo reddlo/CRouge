@@ -79,8 +79,16 @@ static func texture(path: String) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 ## 场景各层交给 ItemArt 的缓存（最多九层，丢最久没用的）。cache 仍是 {key: [天, 水, 前景]}，只记当前这一组，不再自己囤。
+func is_new() -> bool:
+	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
+
 func layer(index: int) -> Texture2D:
-	var tex: Texture2D = Art.scene(DIR+key+["-sky","-water",""][index]+".png")
+	var path: String = DIR+key+["-sky","-water",""][index]+".png"
+	# 新画的场景（assets/art/scenes/v3，背景已调淡）先用；水层照旧用老的（新图水由程序画，还没接）
+	var fresh: String = DIR+"v3/"+key.trim_suffix("-late")+["-sky","",""][index]+".png"
+	if index != 1 and ResourceLoader.exists(fresh):
+		path = fresh
+	var tex: Texture2D = Art.scene(path)
 	if not cache.has(key):
 		cache.clear()
 		cache[key] = [null, null, null]
