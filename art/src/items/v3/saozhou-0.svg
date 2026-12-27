@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="saozhou" data-name="扫帚" data-slots="1" data-tier="0" data-hook="234 247" data-mouth="245 232" data-open="256 464">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M331 26 L373 41 L274 296 L231 271 Z"/>
+    <path d="M207 219 L292 251 C284 343 266 430 230 482 L202 466 L221 414 L181 452 L145 432 L166 388 L122 418 L86 397 L106 369 L69 386 L39 369 C112 306 162 259 207 219 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M207 219 L292 251 C284 343 266 430 230 482 L202 466 L221 414 L181 452 L145 432 L166 388 L122 418 L86 397 L106 369 L69 386 L39 369 C112 306 162 259 207 219 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M331 26 L373 41 L274 296 L231 271 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M37 371 C112 306 162 259 207 219 M292 251 C284 343 266 430 230 484"/>
+    <path fill="none" stroke="#594469" stroke-width="16" d="M299 83 L348 101 M286 114 L335 132"/>
+    <path d="M22 369 L70 397 L115 352 L69 374 L50 355 Z M76 401 L123 428 L181 346 L117 404 L99 391 L109 365 Z M132 434 L183 464 L229 367 L177 436 L161 428 L177 363 Z M191 469 L236 493 L243 443 L225 466 L214 459 L226 416 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M180 236 L291 286 L307 243 L208 197 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M192 215 L300 264"/>
+    <path d="M191 230 L209 271 L239 250 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M225 215 L256 231 L237 225 Z"/>
+  </g>
+</svg>
