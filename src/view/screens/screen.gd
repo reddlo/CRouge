@@ -290,6 +290,12 @@ func send(action: Dictionary) -> void:
 	acted.emit(action)
 
 func _draw() -> void:
+	var _c := FrameCost.begin()
+	__draw_raw()
+	FrameCost.add("画页面", _c)
+	
+
+func __draw_raw() -> void:
 	if view.is_empty():
 		return
 	margin = ((size-Vector2(1920,1080))*0.5).round()

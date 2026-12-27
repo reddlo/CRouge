@@ -15,7 +15,7 @@ func reset_page() -> void:
 	selected = "continue" if saved else "new"
 	first = body.get("first",false) and not saved
 	elapsed = 4.9 if motion == 0 else 0.0
-	if first and motion > 0:
+	if (first or fresh()) and motion > 0:
 		set_process(true)
 
 func _process(delta: float) -> void:
@@ -23,6 +23,9 @@ func _process(delta: float) -> void:
 	if first and motion > 0:
 		elapsed = fmod(elapsed+delta,LOOP)
 		set_process(true)
+	elif fresh() and motion > 0:
+		rock += delta
+		queue_redraw()
 
 func hover(z: Dictionary) -> void:
 	if not z.is_empty() and z.why == "":
@@ -39,7 +42,10 @@ func paint() -> void:
 		how_to_win()
 		return
 	world.paint(self,margin,1.0)
-	words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
+	if fresh():
+		new_title()
+	else:
+		words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
 	# 按钮上只写它做什么（「走了」看不懂）。边线直了以后高低错落像没对齐：底边对齐，「新的一局」大一号，其余四个一样大。
 	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"退出游戏"}
 	var planks: Array[Rect2] = [Rect2(60,913,315,117),Rect2(399,890,440,140),
@@ -50,6 +56,40 @@ func paint() -> void:
 		slab(planks[i].grow(6),BASE,-3)
 		button(id,planks[i],labels[id],{"do":id},selected == id,why,48 if id == "new" else 40)
 		i += 1
+
+## 新标题（v3，统筹 12-27）：板连同家当和提手绕支点极慢地一沉一浮（约 1 度，6.5 秒一个来回），
+## 沉到底时右边板头碰水，冒一小圈水花；四个字用 logo 那层。关掉动效全部静止。
+const V3 := "res://assets/art/scenes/v3/"
+var rock: float = 0.0
+var _title_meta: Dictionary = {}
+
+func fresh() -> bool:
+	return ResourceLoader.exists(V3+"title-plank.png")
+
+func new_title() -> void:
+	if _title_meta.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(V3+"meta.json"))
+		_title_meta = d.get("scenes",{}).get("title",{}) if d is Dictionary else {}
+	var piv: Array = _title_meta.get("pivot",[1900,1212])
+	var pivot := Vector2(piv[0],piv[1])*0.5
+	var phase: float = sin(rock*TAU/6.5) if motion > 0 else 0.0
+	var angle: float = deg_to_rad(1.0)*phase
+	var plank: Texture2D = Art.scene(V3+"title-plank.png")
+	if plank != null:
+		draw_set_transform(margin+pivot,angle)
+		draw_texture_rect(plank,Rect2(-pivot,Vector2(1920,1080)),false)
+		draw_set_transform(margin)
+	if motion > 0 and phase > 0.92:
+		# 右边板头碰水：一小圈水花
+		var box: Array = _title_meta.get("plank",[211,488,3573,1831])
+		var tip := pivot+(Vector2(box[2],box[3])*0.5-pivot).rotated(angle)
+		var k: float = (phase-0.92)/0.08
+		for j: int in 5:
+			var a: float = PI+j*PI/4
+			draw_circle(tip+Vector2(cos(a),sin(a))*(14+30*k),5.0*(1.0-k*0.5),WATER)
+	var logo: Texture2D = Art.scene(V3+"title-logo.png")
+	if logo != null:
+		draw_texture_rect(logo,Rect2(0,0,1920,1080),false)
 
 func how_to_win() -> void:
 	sky(0.63,Vector2(776,15))

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="252 323" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pad" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M127 215Q105 228 96 259Q83 315 164 332L232 333Q187 284 217 229Z" fill="#594469"/>
+    <path d="M99 129C92 43 189 27 227 82Q250 113 221 171L228 195Q197 218 130 189L133 174Q104 170 99 129Z" fill="#748249"/>
+    <path d="M308 274Q349 271 393 235L435 246Q385 297 302 299Z" fill="#594469"/>
+  </g>
+  <g id="belly"/>
+  <g id="ink" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M246 300L271 381L226 446Q256 430 273 457Q309 426 336 441L301 368L287 302Z" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
+    <path d="M271 381L300 368M284 401L281 433M296 396L313 422" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M346 401L390 386M369 421L383 417" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M140 187C150 246 85 224 99 292C117 353 302 357 401 314Q445 294 466 219L400 239C344 187 277 198 223 205L214 164Z" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
+    <path d="M127 215Q105 228 96 259Q83 315 164 332L232 333Q187 284 217 229Z" fill="#594469" stroke="#181926" stroke-width="16"/>
+    <path d="M99 129C92 43 189 27 227 82Q250 113 221 171L228 195Q197 218 130 189L133 174Q104 170 99 129Z" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <path d="M103 121Q84 135 32 136Q25 173 91 175L134 161Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
+    <path d="M44 153L90 151" fill="none" stroke="#181926" stroke-width="8"/>
+    <ellipse cx="148" cy="118" rx="13" ry="13" fill="#181926"/>
+    <path d="M238 243Q302 200 386 240L432 249Q374 304 280 300Q217 292 238 243Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
+    <path d="M308 274Q349 271 393 235L435 246Q385 297 302 299Z" fill="#594469" stroke="#181926" stroke-width="16"/>
+    <path d="M257 253L302 239" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M42 324Q98 315 156 326T266 325Q326 316 377 324T474 317" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M68 351L132 353M400 349L447 344" fill="none" stroke="#181926" stroke-width="8"/>
+  </g>
+  <g id="cuts" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 92Q137 70 161 72" fill="none" stroke="#FFFCF3" stroke-width="8"/>
+  </g>
+</svg>

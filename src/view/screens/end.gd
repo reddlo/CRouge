@@ -76,6 +76,8 @@ func paint() -> void:
 	var still: bool = ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose"))
 	if still:
 		world.paint(self,margin,1.0)
+	elif str(body.kind) in ["","<null>"] and ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		low_board()
 	else:
 		sky(0.28,Vector2(640,-16))
 		water(PIVOT.y+120)
@@ -165,6 +167,17 @@ func record(balanced: bool = false) -> String:
 		if body.stats.has(key):
 			values.append(labels[key] % int(body.stats[key]))
 	return ("\n" if balanced else "　").join(values)
+
+## 赢下第八晚（选结局那页）、输光了那页：背景用「最低处」整张（天里有水、远景淡），
+## 提手站在那块大板上，板另一头是封口坛：赢了它受挫歪着，输了提手 down、坛子平常（统筹 12-27）。
+## 崩出来的钉子等新结局图来了再换，先只画提手和坛子。
+func low_board() -> void:
+	if world.key != "fengkoujia":
+		world.still("fengkoujia")
+	world.paint(self,margin,1.0)
+	var won: bool = body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0
+	standing("提手",420,620,300,"idle" if won else "down")
+	standing("封口",1060,620,360,"upset" if won else "idle")
 
 func ending_board() -> void:
 	if body.kind == "先住下":
