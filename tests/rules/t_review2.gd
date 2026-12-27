@@ -203,7 +203,7 @@ static func sense_cases() -> Array:
 static func flaw_cases() -> Array:
 	var out: Array = []
 	# 柴火垛「第一次不生效」、球胆「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
-	out.append_array(_both("nidianzi", [0], ["以后的块少原来的 15%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["之后的块减少原来的 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)
@@ -225,10 +225,10 @@ static func split_cases() -> Array:
 	var out: Array = []
 	out.append_array(_both("doujia", [0], ["共 "], ["各一份"], "8"))
 	out.append_array(_both("biandan", [0], ["共 "], [], "8"))
-	out.append_array(_both("huojie", [2, 3], ["让左边所有物品", "让右边所有物品"], [], "8"))   # 减法后左右一起放挪到 3 级
+	out.append_array(_both("huojie", [2, 3], ["左边所有物品、自己和右边所有物品，都把存的重量全部放下来"], [], "8"))   # 减法后左右一起放挪到 3 级
 	for tier in [2, 3]:
 		var t := _static("huojie", tier)
-		if t.count("把存的全部放下来") < 3 or not t.contains("让左边所有物品") or not t.contains("让右边所有物品"):
+		if not t.contains("左边所有物品、自己和右边所有物品，都把存的重量全部放下来"):   # 三处并成一个主语（统筹 12-27）
 			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
 	out.append_array(_both("yihezhongli", [0, 3], ["对方内侧"], [], "8"))
 	out.append_array(_both("liqianxia", [0], ["对方内侧"], [], "8"))
@@ -315,7 +315,7 @@ static func star_cases() -> Array:
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"mopan": ["3 级时："], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
+	var want := {"mopan": ["3 级时，"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:
@@ -328,7 +328,7 @@ static func star_cases() -> Array:
 
 # ---------- 统筹 12-27 第二遍大白话：十处说法 ----------
 
-const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重", "重量的",
+const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重", " 重量的",
 	"有水溢出", "溢出的水", "有水流掉", "流掉的水", "流进来的水", "流过它的水", "水装不下"]   # 后一行：物品身上不说「水」（统筹 12-27）
 
 
