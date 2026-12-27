@@ -1,0 +1,26 @@
+{
+ "tier": 1,
+ "seed": 3842690739,
+ "answers": {
+  "1": {
+   "id": "zhaolingwan",
+   "name": "金条",
+   "cells": 1
+  },
+  "2": {
+   "id": "loushao",
+   "name": "潜水头盔",
+   "cells": 2
+  },
+  "3": {
+   "id": "jiacenghu",
+   "name": "雪景球",
+   "cells": 2
+  },
+  "4": {
+   "id": "koowan",
+   "name": "乌龟壳",
+   "cells": 1
+  }
+ }
+}
