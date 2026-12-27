@@ -31,7 +31,8 @@ func setup(view: Dictionary, motion: int) -> void:
 			distant = Rect2(plank[0]*k,plank[1]*k-114,(plank[2]-plank[0])*k,166)
 	var top: Dictionary = view.top
 	var b: Dictionary = view.body
-	var loc: Dictionary = b.get("foe",b)
+	var foe: Variant = b.get("foe")   # 结算页的 foe 只是名字，别的页是整份对手资料
+	var loc: Dictionary = foe if foe is Dictionary else b
 	var place: String = b.get("place",view.get("place",top.get("place",loc.get("place",""))))
 	if place == "" and view.phase == "map":
 		place = b.options[0].get("place","")

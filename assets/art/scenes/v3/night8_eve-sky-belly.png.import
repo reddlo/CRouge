@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq1k7dqqggfg7"
-path="res://.godot/imported/paper-carry-791x487.png-2661d36668e588250d52ace785b58de1.ctex"
+uid="uid://bi1ghipxot0rx"
+path="res://.godot/imported/night8_eve-sky-belly.png-a036f34f30ef49b7f7e1cd7b39b69bd0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/tishou/paper-carry-791x487.png"
-dest_files=["res://.godot/imported/paper-carry-791x487.png-2661d36668e588250d52ace785b58de1.ctex"]
+source_file="res://assets/art/scenes/v3/night8_eve-sky-belly.png"
+dest_files=["res://.godot/imported/night8_eve-sky-belly.png-a036f34f30ef49b7f7e1cd7b39b69bd0.ctex"]
 
 [params]
 

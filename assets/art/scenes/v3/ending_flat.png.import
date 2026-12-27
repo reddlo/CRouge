@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bypvythgape4w"
-path="res://.godot/imported/paper-last-614x517.png-1fb729bee629e75149b28335bcd72361.ctex"
+uid="uid://c60rfmurcpwvl"
+path="res://.godot/imported/ending_flat.png-1c6d2cbbde22fde1687d51f2273e9adf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/tishou/paper-last-614x517.png"
-dest_files=["res://.godot/imported/paper-last-614x517.png-1fb729bee629e75149b28335bcd72361.ctex"]
+source_file="res://assets/art/scenes/v3/ending_flat.png"
+dest_files=["res://.godot/imported/ending_flat.png-1c6d2cbbde22fde1687d51f2273e9adf.ctex"]
 
 [params]
 

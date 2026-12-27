@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btgyrcxnh6h8f"
-path="res://.godot/imported/paper-jia-333x517.png-a0c892d79a123539c0bdf0d20a738611.ctex"
+uid="uid://wx026radgtrq"
+path="res://.godot/imported/ending_household.png-94cdfed6a323b163240433602a33a680.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/tishou/paper-jia-333x517.png"
-dest_files=["res://.godot/imported/paper-jia-333x517.png-a0c892d79a123539c0bdf0d20a738611.ctex"]
+source_file="res://assets/art/scenes/v3/ending_household.png"
+dest_files=["res://.godot/imported/ending_household.png-94cdfed6a323b163240433602a33a680.ctex"]
 
 [params]
 

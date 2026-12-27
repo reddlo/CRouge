@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl4aoj10gaev6"
-path="res://.godot/imported/paper-dou-756x517.png-ba442fd9915ee7c6d922038edf8eff97.ctex"
+uid="uid://wdsr6eeqy4gg"
+path="res://.godot/imported/ending_settle.png-7f219206432fdc6d34268ae556baaaaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/tishou/paper-dou-756x517.png"
-dest_files=["res://.godot/imported/paper-dou-756x517.png-ba442fd9915ee7c6d922038edf8eff97.ctex"]
+source_file="res://assets/art/scenes/v3/ending_settle.png"
+dest_files=["res://.godot/imported/ending_settle.png-7f219206432fdc6d34268ae556baaaaa.ctex"]
 
 [params]
 
