@@ -1,6 +1,6 @@
 {
   "id": "shai_ask_morning",
-  "title": "早上问",
+  "title": "晾衣杆哪天回老家",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -73,11 +73,7 @@
     {
       "text": "替它按住压杆的那块石头",
       "need": [],
-      "now": [
-        {
-          "step": "skip_next"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": "晒两天",
         "text": "你压不住，你没有重量。不过你站这儿，风就当这儿有人。"

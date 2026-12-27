@@ -79,15 +79,7 @@
     {
       "text": "替它敲一敲盖子",
       "need": [],
-      "now": [
-        {
-          "person": {
-            "who": "封口",
-            "key": "shy",
-            "days": 1
-          }
-        }
-      ],
+      "now": [],
       "reply": {
         "who": "封口",
         "text": "请勿敲。"
