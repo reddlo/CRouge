@@ -159,7 +159,8 @@ func _star() -> String:
 	if info is Dictionary and info.get("text"):
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
-		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(str(info.text)))
+		var said: String = Copy.pov_text(str(info.text)) if Copy.foe_view(card) else str(info.text)
+		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(said))
 	return ""
 
 func _draw() -> void:

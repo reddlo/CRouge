@@ -186,7 +186,7 @@ func facing_row(cards: Array, area: Rect2) -> void:
 		var rect := Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24)
 		var art: Rect2 = named_item(c,rect)
 		item(c,art.grow(-6),false,area.position.y+17)
-		target("foe%d" % i,rect,{},"",c)
+		target("foe%d" % i,rect,{},"",foe_card(c))   # 对手的卡：对方→你，我方→它（第五轮 2）
 
 ## 开口正对的那一格（和战斗里「正对面」同一条规矩）：两格件先看靠里那格，空了再看另一格；三格件看中间。
 static func across(card: Dictionary, others: Array) -> int:

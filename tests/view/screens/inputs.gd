@@ -180,8 +180,9 @@ func previews() -> void:
 	await press("own1")
 	await press("own3")
 	check(screen.zone("nest").is_empty() or str(screen.zone("nest").get("why","")) != "","预览拒绝后还允许提交")
-	await press("back")
-	finish("预览拒绝",original,{})
+	# 第五轮 3：放不进去就直接互换，不再停在「放进去」那一步
+	check(actions.size() == 1 and str(actions[0].get("do","")) in ["move","arrange"],"放不进去时没直接互换 %s" % [actions])
+	finish("预览拒绝",original,actions[0] if actions.size() == 1 else {})
 	original = await load_sample("actual")
 	check(screen.zone("own%d" % int(original.shelf.items[0].uid)).card.n == 137,"我的物品未取实时数")   # 样例改的是架上第一件
 	check(screen.zone("foe0").card.n == 126,"对面物品未取实时数")

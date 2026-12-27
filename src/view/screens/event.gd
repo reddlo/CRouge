@@ -33,6 +33,7 @@ func send(action: Dictionary) -> void:
 
 func reset_page() -> void:
 	var heard: int = spoken
+	var kept_cursor: int = cursor
 	var was_shelf: bool = _shelf_open
 	var scene: String = JSON.stringify([body.get("who"),body.lines.map(func(l: Variant) -> String: return str(l.get("text",l.get("aside","")) if l is Dictionary else l)),
 		body.choices.map(func(c: Dictionary) -> String: return str(c.get("text","")))])
@@ -59,6 +60,9 @@ func reset_page() -> void:
 	start_line()
 	if same:
 		revealed = length   # 接着听的那句直接整句摆出来，不再一个字一个字打
+	if refreshed and kept_cursor < body.choices.size() and body.choices[kept_cursor].ok:
+		cursor = kept_cursor   # 同一页刷新不改选中的那项（第五轮 1）
+		return
 	cursor = 0
 	for i: int in body.choices.size():
 		if body.choices[i].ok:
@@ -150,6 +154,10 @@ func paint() -> void:
 		words(Rect2(567,596,280,65),with_role(str(body.who)),28,PAPER,true,1)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
+	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
+	var strip_w: float = 460.0 if not quests.is_empty() else 236.0
+	draw_rect(Rect2(12,90,strip_w,84),PAPER)
+	draw_rect(Rect2(12,90,strip_w,84),INK,false,2)
 	button("rack",Rect2(24,100,212,64),"看架子",{},false,"",28)
 	quest_tab(Rect2(250,100,210,64))
 	var txt: String = utterance(line)

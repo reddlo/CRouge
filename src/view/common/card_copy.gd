@@ -45,18 +45,70 @@ static func line(lines: Array, i: int) -> String:
 		return clean(str(value))
 	return (INDENT if is_follow(lines,i) else "")+effect(value)
 
+## 第五轮 2：画在对手架子上的卡（看今晚的对手、路边战斗、战前、战斗里点开对手的物品），句子是照那件物品主人写的，
+## 「对方」其实是玩家、「我方」是对手。统一在这里换：对方→你，我方→它。卡片数据带 foe_view 就换，数据本身不改。
+const POV_NOUNS := ["物品","圆球","方块","泥巴","气泡","块","桶"]
+static var _pov: Array = []
+## 先换「我方圆球」「对方的」这种带名词的（写成「它的圆球」「你的」），剩下的「对方」「我方」再换成「你」「它」。
+static func pov_pairs() -> Array:
+	if _pov.is_empty():
+		_pov = [["我方的","它的"],["对方的","你的"]]
+		for seg: String in ["内侧","中间","外侧"]:   # 「对方外侧」→「你那边外侧」，比「你外侧」顺
+			_pov.append(["对方"+seg,"你那边"+seg])
+			_pov.append(["我方"+seg,"它那边"+seg])
+		for n: String in POV_NOUNS:
+			_pov.append(["我方"+n,"它的"+n])
+			_pov.append(["对方"+n,"你的"+n])
+		_pov.append_array([["对方","你"],["我方","它"]])
+	return _pov
+
+static func pov_text(text: String) -> String:
+	for pair: Array in pov_pairs():
+		text = text.replace(pair[0],pair[1])
+	return text
+
+## 一整句连标色的位置一起换（「对方」两个字换成「你」一个字，后面的标色往前挪）。
+static func pov_row(row: Dictionary) -> Dictionary:
+	var text: String = str(row.get("text",""))
+	var marks: Array = []
+	for m: Variant in row.get("marks",[]):
+		marks.append((m as Dictionary).duplicate() if m is Dictionary else m)
+	for pair: Array in pov_pairs():
+		var at: int = text.find(pair[0])
+		while at >= 0:
+			var cut: int = pair[0].length()-pair[1].length()
+			text = text.substr(0,at)+pair[1]+text.substr(at+pair[0].length())
+			for m: Variant in marks:
+				if m is Dictionary and int(m.get("at",0)) > at:
+					m.at = int(m.at)-cut
+			at = text.find(pair[0],at+pair[1].length())
+	var out: Dictionary = row.duplicate()
+	out.text = text
+	out.marks = marks
+	return out
+
+static func foe_view(data: Dictionary) -> bool:
+	return bool(data.get("foe_view",false))
+
 ## 卡上的句子：有 says（引擎整句）就照它，一句一条；没有再退回旧的 lines。
 static func says(data: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row: Variant in data.get("says",[]):
 		if row is Dictionary and str(row.get("text","")) != "":
-			out.append(row)
+			out.append(pov_row(row) if foe_view(data) else row)
 	if out.is_empty():
 		for text: String in rows(data):
 			out.append({"text":text,"marks":[]})
 	return out
 
 static func rows(data: Dictionary) -> Array[String]:
+	var out: Array[String] = _rows(data)
+	if foe_view(data):
+		for i: int in out.size():
+			out[i] = pov_text(out[i])
+	return out
+
+static func _rows(data: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var said: Array = data.get("says",[])
 	if not said.is_empty():
