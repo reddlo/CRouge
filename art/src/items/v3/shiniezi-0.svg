@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="shiniezi" data-name="石碾子" data-slots="3" data-tier="0" data-hook="266 126" data-mouth="197 153" data-open="256 395">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M82 146 C24 146 16 341 80 341 L310 334 Q245 229 303 135 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M80 130 L332 117 C425 113 445 345 346 349 L76 359 C-5 359 -6 139 80 130 Z M82 156 C35 160 27 332 80 333 L295 325 Q233 229 293 145 Z"/>
+    <path fill="#FFFCF3" d="M307 166 C351 86 417 228 367 303 C324 366 263 231 307 166 Z"/>
+    <path d="M82 145 L125 185 L114 146 Z M231 336 L250 298 L253 330 Z M43 288 L80 308 L66 308 L84 323 L50 320 Z"/>
+    <ellipse cx="199" cy="353" rx="97" ry="50"/>
+    <path d="M309 214 L451 65 L497 107 L355 258 L318 254 Z"/>
+    <path fill="#748249" d="M337 219 L453 97 L466 109 L350 231 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M133 362 Q156 389 231 386 L194 394 Q146 391 133 362 Z M320 225 L336 245 L326 244 Z"/>
+  </g>
+</svg>

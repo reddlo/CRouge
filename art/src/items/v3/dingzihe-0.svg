@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzihe" data-name="钉子盒" data-slots="1" data-tier="0" data-hook="242 62" data-mouth="233 91" data-open="256 407">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M90 89 L141 46 L394 78 L425 107 L413 343 L359 377 L76 356 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M87 92 L354 122 L352 353 L86 346 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M70 77 L136 23 L400 58 L441 97 L431 347 L374 378 L68 367 Z M95 103 L346 135 L344 342 L94 335 Z M122 74 L151 52 L393 81 L365 106 Z M369 130 L417 101 L405 305 L365 335 Z"/>
+    <path d="M202 150 L288 190 L277 214 L248 200 L168 316 L222 188 L192 174 Z M286 325 L147 241 L133 260 L113 247 L153 181 L173 194 L161 216 Z"/>
+    <path fill="#594469" d="M228 196 L240 201 L199 261 Z M157 224 L208 261 L151 234 Z"/>
+    <path fill-rule="evenodd" d="M46 342 L353 311 L432 278 L451 339 L366 383 L57 406 Z "/>
+    <path d="M87 393 L147 385 L109 469 Z M166 388 L215 384 L192 496 Z M248 380 L289 376 L273 457 Z M319 375 L367 366 L351 485 Z"/>
+    <path fill="#748249" d="M76 363 L343 338 L348 359 L81 380 Z M370 335 L415 315 L420 329 L374 352 Z"/>
+    <path fill="#594469" d="M109 399 L125 396 L111 433 Z M185 392 L199 391 L192 444 Z M264 386 L278 386 L272 418 Z M338 384 L352 382 L350 430 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M91 86 L174 95 L128 96 Z M382 164 L395 136 L384 255 Z M174 333 L265 327 L234 332 Z"/>
+  </g>
+</svg>

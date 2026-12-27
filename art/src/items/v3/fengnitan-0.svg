@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fengnitan" data-name="老酒坛" data-slots="2" data-tier="0" data-hook="252 108" data-mouth="311 95" data-open="256 438">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#594469" d="M49 196 Q94 81 267 48 L317 65 L293 97 L144 174 L78 200 Z M47 219 Q260 147 461 219 L463 261 Q264 172 48 261 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M65 254 Q235 200 440 251 C437 339 365 438 260 438 C143 438 79 342 65 254 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M317 68 L375 78 L371 128 L352 132 L357 151 C540 185 476 352 376 422 L381 449 Q264 481 132 449 L135 423 C24 347 12 256 43 213 L109 177 L192 125 L254 103 L313 67 Z M79 260 Q208 217 356 245 L339 270 L381 250 L431 259 C408 346 339 413 251 413 C167 413 96 331 79 260 Z M53 230 Q259 161 456 230 L459 244 Q248 181 50 246 Z"/>
+    <path fill-rule="evenodd" d="M29 213 C26 121 168 27 282 36 L337 59 Q326 91 287 111 L258 111 L243 139 Q188 143 155 179 Q129 200 103 188 Q71 217 29 213 Z M63 184 Q120 81 264 60 L301 72 L280 89 L244 87 L229 116 Q183 120 141 156 Q122 174 100 161 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M177 432 Q253 450 335 431 L316 443 Q233 456 177 432 Z M92 128 Q122 86 178 76 L143 94 Z"/>
+    <path d="M68 217 Q253 158 435 216 Q409 182 338 173 L324 132 L249 129 L241 142 Q189 146 156 180 Q130 201 103 189 Z M286 105 L306 94 L349 98 L348 107 Z"/>
+  </g>
+</svg>
