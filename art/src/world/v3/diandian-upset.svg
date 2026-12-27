@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="245 0" data-facing="right" data-hang="top" stroke-linejoin="round" stroke-linecap="round">
+  <g id="pad">
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#748249" stroke="#181926" stroke-width="26" d="M67.68 34.01 L339.41 153.9 L329.65 175.82 L58.73 54.11 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M83.62 40.01 L105.54 49.77 L95.78 71.7 L73.85 61.94 Z M312 141.7 L333.93 151.46 L324.17 173.38 L302.24 163.62 Z M234.76 106.21 L265.82 120.04 L255.24 143.79 L224.18 129.96 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M129.7 59.43 L124.41 71.31 M148.88 67.98 L144.82 77.11 M168.07 76.52 L164 85.65 M187.25 85.06 L181.97 96.94"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="16" fill-rule="evenodd" d="M216 88 L206 44 C199 -2 283 -2 286 39 L288 97 L265 116 L238 104 Z M231 47 C228 21 260 20 261 43 L262 78 L237 68 Z"/>
+    <path fill="#594469" d="M84.61 67.26 L96.61 67.26 L96.61 153.26 L84.61 153.26 Z"/>
+    <path fill="#FFFCF3" d="M71.61 151.26 L109.61 151.26 L108.61 173.26 L121.61 181.26 L139.61 240.26 L41.61 240.26 L59.61 181.26 L72.61 173.26 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="8" d="M313.08 170.54 L194.21 261.09 L202.21 261.09 L323.08 170.54 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="8" d="M313.08 170.54 L340.48 342.87 L348.48 342.87 L323.08 170.54 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#594469" stroke="#181926" stroke-width="8" d="M313.08 170.54 L432.43 419.36 L440.43 419.36 L323.08 170.54 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="26" d="M186.58 256.87 C209.2 228.7 461.22 398.69 443.58 430.21 C379.53 478.68 318.04 462.54 260.84 423.96 C204.46 385.93 165.64 334.41 186.58 256.87 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M200.44 361.5 Q172.8 393.53 244.1 441.62 Q316.23 490.27 341.37 456.57 Q256.36 430.59 200.44 361.5 Z"/>
+  </g>
+  <g id="belly">
+    <path fill="#FFFCF3" d="M186.58 256.87 C209.2 228.7 461.22 398.69 443.58 430.21 C407.35 462.47 364.08 462.24 341.37 456.57 Q316.23 490.27 244.1 441.62 Q172.8 393.53 200.44 361.5 C183.64 338.11 172.77 297.01 186.58 256.87 Z"/>
+  </g>
+  <g id="ink">
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M84.61 67.26 L96.61 67.26 L96.61 153.26 L84.61 153.26 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M71.61 151.26 L109.61 151.26 L108.61 173.26 L121.61 181.26 L139.61 240.26 L41.61 240.26 L59.61 181.26 L72.61 173.26 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M72.61 173.26 L108.61 173.26"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M64.61 220.26 L71.61 195.26 L83.61 195.26"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M186.58 256.87 C209.2 228.7 461.22 398.69 443.58 430.21"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#748249" stroke="#181926" stroke-width="16" d="M342.69 376.41 L371.75 319.39 L405.32 315.17 L459.22 343.76 L429.71 401.67 L396.59 405 Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="#FFFCF3" stroke="#181926" stroke-width="16" d="M371.75 319.39 L426.1 347.08 L459.22 343.76 M426.1 347.08 L396.59 405"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M200.44 361.5 Q172.8 393.53 244.1 441.62 Q316.23 490.27 341.37 456.57"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="16" d="M186.58 256.87 C217.97 299.75 392.06 417.18 443.58 430.21"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="26" d="M186.58 256.87 C165.64 334.41 204.46 385.93 260.84 423.96 C318.04 462.54 379.53 478.68 443.58 430.21"/>
+    <path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#181926" stroke-width="8" d="M213.45 313.59 Q216.34 343.28 240.06 368.93 M249.16 378.68 L253.57 382.87"/>
+  </g>
+  <g id="cuts">
+
+  </g>
+</svg>

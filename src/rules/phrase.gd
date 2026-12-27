@@ -41,7 +41,7 @@ const TAG_SAYS := {"沿": "我方圆球滚到它下方会停下，不会滚走",
 const TAG_BADGE := {"沿": "有挡板", "尖": "先戳破气泡", "招": "对方先选它", "容": "大容量", "滑": "不会被减速"}
 const TAG_TERM := {"沿": "挡板", "尖": "尖刺", "招": "嘲讽", "容": "大容量", "滑": "防减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
-const TERM_ALIAS := {"里面装": "放进去"}
+const TERM_ALIAS := {"里面装": "放进去", "多算一次": "倍数", "少算一次": "倍数"}
 
 
 # ---------- 出口 ----------
@@ -65,10 +65,9 @@ static func def_card(def: Dictionary, tier: int) -> Dictionary:
 	return card_of(CatalogT.default_catalog().get_def(IO.norm(def), tier))
 
 
-## 唯一的出口：静态卡（物品表、现拼的定义）和实算卡（PhraseLive）都从这里拼，写法只有一种。
-## ov[i][k] 是第 i 个口第 k 个动作「现在真会是多少」；inner 是里面装的那件。
-## cx：every 多久一次，here 下方怎么写，tags，dry、fade，inner_fixed，mirror（战斗里对方的卡，左右对调）。
-static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = [], cx: Dictionary = {}) -> Dictionary:
+## 拼这一件的句子之前，把上下文换成它自己的（等级、格数、肚量、落在哪）。
+## PhraseLive 在 card_of 之前就要拼「复制的那句」，那时也得先调这个，不然用的是上一张卡剩下的（深查 6）。
+static func begin_cx(c: T.Compiled, cx: Dictionary) -> void:
 	A.cx = cx.duplicate()
 	A.cx["tier"] = c.tier
 	if not A.cx.has("every"):
@@ -77,6 +76,13 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 		A.cx["tags"] = c.tags
 	A.cx["cells"] = c.cells
 	A.cx["cap"] = c.cap
+
+
+## 唯一的出口：静态卡（物品表、现拼的定义）和实算卡（PhraseLive）都从这里拼，写法只有一种。
+## ov[i][k] 是第 i 个口第 k 个动作「现在真会是多少」；inner 是里面装的那件。
+## cx：every 多久一次，here 下方怎么写，tags，dry、fade，inner_fixed，mirror（战斗里对方的卡，左右对调）。
+static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inner_ov: Array = [], cx: Dictionary = {}) -> Dictionary:
+	begin_cx(c, cx)
 	var texts := sentences(c, ov, inner, inner_ov)
 	var badges: Array = []                            # 一直有的本事做成卡头小标签，不占正文行（第五轮试玩：正文最多三行）
 	for ch in TAG_SAYS:
@@ -285,7 +291,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		var t: String = said["text"]
 		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」；几件的写「它们」
 			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
-			t = t.replace(prev, "它们" if many else "它")
+			t = t.replace(prev, "那几件" if many else "那件")   # 「它」只指这件物品自己（统筹 12-27）
 		prev = A.target(ab.acts[k])
 		if said.has("money"):                           # 金币那截接在它管的那个动作后面，和后面的事用「；」隔开（第四轮试玩）
 			var inside := PackedStringArray()           # 每有多少就加多少，统一放括号：「（每有 1 金币，重量 +0.7）」（统筹 12-27）
@@ -470,7 +476,7 @@ static func _split_long(rows: Array) -> bool:
 			continue
 		if not r["limits"].is_empty() or not r["mod"].is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）
 			continue
-		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 石碾子）
+		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 大滚筒）
 			var tight := PackedStringArray([acts[0]])
 			for k in range(1, acts.size()):
 				tight.append(acts[k].replace("让自己", "自己") if acts[k].begins_with("让自己") else acts[k])
@@ -627,7 +633,7 @@ static func _merge_extra(rows: Array) -> bool:
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
-			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（接漏碗）：没条件的那条当主句
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也算（杯子塔）：没条件的那条当主句
 				var tmp := a
 				a = b
 				b = tmp

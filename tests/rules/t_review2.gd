@@ -348,7 +348,7 @@ static func plain2_cases() -> Array:
 				if t.contains(w):
 					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
 					break
-	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
+	out.append_array(_both("chenggan", [0], ["少算一次重量，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个重 22"], [], "12-27"))
@@ -401,7 +401,7 @@ static func live_count_cases() -> Array:
 				out.append("实算卡少了句子 %s档%d：成品 %d 句，单件 %d 句，架上 %d 句" % [id, tier, want, one, shelf])
 	var t := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, extra).get("says", []).map(func(x): return str(x["text"])))
 	if not t.contains("当天每花掉 1 金币") or not t.contains("现在 +"):
-		out.append("旧账本单件卡没留花钱那句、没写现在加了多少：" + t)
+		out.append("大沙发单件卡没留花钱那句、没写现在加了多少：" + t)
 	var z := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, {"money": 0, "ctx": {}}).get("says", []).map(func(x): return str(x["text"])))
 	if z.contains("现在 +"):
 		out.append("加成是 0 时不该写括号：" + z)
@@ -418,7 +418,7 @@ static func _count(card: Dictionary) -> int:
 # ---------- 第四轮试玩：升一级卡上一定看得见变化 ----------
 
 ## 灌出去顶到自己肚量九成（封顶照旧）的几件，数涨不上去，交物品线另给东西；卡上一个数都没有的（把计时进度全部给）另算。
-const GROW_KNOWN := []   # 送水罐、破木桶、喷壶、椰子、布囊、长嘴壶、海螺 已各加一块随等级涨的方块（物品线）
+const GROW_KNOWN := []   # 火柴、破木桶、喷壶、椰子、布囊、长嘴壶、海螺 已各加一块随等级涨的方块（物品线）
 
 
 ## 任何物品相邻两级，卡面不许一字不差（秒数、百分比也跟等级涨，2 级 ×1.15、3 级 ×1.3、4 级 ×1.5）。

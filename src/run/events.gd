@@ -20,12 +20,14 @@ static func start_offer(state: Dictionary, qn: int) -> void:
 	_meet(state, [str(RunQuests.by_n(qn, state).get("from", ""))])
 
 
-static func start_delivery(state: Dictionary, uid: int, qid: String = "") -> void:
+## meet：算不算「见了收件人一面」。傍晚当面交能来回点，同一晚只算头一回（深查 5）。
+static func start_delivery(state: Dictionary, uid: int, qid: String = "", meet: bool = true) -> void:
 	if qid == "":
 		qid = str(RunShelf.get_item(state, uid).get("quest", ""))
 	state["now"] = {"kind": "deliver", "uid": uid, "quest": qid, "reply": null, "after": [], "bind": {"x": uid}}
 	var q := RunQuests.by_id(qid, state)
-	_meet(state, [str(q.get("to", ""))])
+	if meet:
+		_meet(state, [str(q.get("to", ""))])
 
 
 ## 交货页记的那件换了（合成、套进去、挪进背包换了 uid）：按委托编号找现在装着它的那件，uid 和 bind.x 跟着改。
@@ -468,7 +470,7 @@ static func _four(n: int) -> String:
 	return s
 
 
-## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（门槛那场剧情线已拆成两段，用整段的 when）。
+## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（shelf、flags_all、flags_none；挡板那场剧情线已拆成两段，用整段的 when）。
 static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: Dictionary) -> bool:
 	var w: Variant = x.get("when", null)
 	if w is Dictionary:
@@ -477,6 +479,9 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 				return false
 		for f in w.get("flags_all", []):
 			if not state["flags"].has(f):
+				return false
+		for f in w.get("flags_none", []):  # 有这个标记就不说（统筹 12-27 写作线第 1 条：送走了小的，小的不再接话）
+			if state["flags"].has(f):
 				return false
 	if part == "choices":
 		# 选项字里要填的那件（optional 绑定）没绑上：不出这一项，免得出空白的灰按钮（审查四 12）

@@ -80,9 +80,23 @@ def sheet(pics, dark=False):
 
 
 def main():
-    args = sys.argv[1:]
-    opts = {a.split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else True) for a in args if a.startswith("--")}
-    names = [a for a in args if not a.startswith("--")]
+    args, opts, names = sys.argv[1:], {}, []
+    valued = {"--tier", "--src", "--seed"}       # 这几个后面跟值，写成「--src 目录」或「--src=目录」都行
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a.startswith("--"):
+            if "=" in a:
+                k, v = a.split("=", 1)
+            elif a in valued and i + 1 < len(args):
+                k, v = a, args[i + 1]
+                i += 1
+            else:
+                k, v = a, True
+            opts[k] = v
+        else:
+            names.append(a)
+        i += 1
     if len(names) < 2:
         raise SystemExit(__doc__)
     batch, keys = names[0], names[1:]

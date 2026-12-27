@@ -301,6 +301,11 @@ static func resident_id(who: String) -> String:
 			_residents = {"names":{},"poses":{}}
 	return _residents.get("names",{}).get(who,PINYIN.get(who,"tishou"))
 
+## 新画法（v3）的立绘：自带粗轮廓，不用再垫剪纸白边。
+static func is_new_art(who: String, state: String = "idle") -> bool:
+	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})
+	return bool(poses.get(state,poses.get("idle",{})).get("v3",false))
+
 static func facing(who: String, state: String = "idle") -> String:
 	var id: String = resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
@@ -318,32 +323,38 @@ static func mood(data: Dictionary) -> String:
 	var tag: String = str(data.get("mood",data.get("pose",data.get("emotion",data.get("state","idle")))))
 	return _residents.get("states",{}).get(tag,tag)
 
-func portrait(who: String, state: String) -> Texture2D:
+## big：事件、结局用的大版（线按长边 340 像素换算，新图才有 <状态>-big.png，旧图退回小版）。
+func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
 	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
 		state = "idle"
-	var tex: Texture2D = image_at(folder+state+".png")
+	var tex: Texture2D = image_at(folder+state+"-big.png") if big and ResourceLoader.exists(folder+state+"-big.png") else null
+	if tex == null:
+		tex = image_at(folder+state+".png")
 	if tex == null and state != "idle":
 		tex = image_at(folder+"idle.png")
 	if tex == null:
 		tex = image_at("res://art/style/characters/%s-%s.png" % [PEOPLE.get(who,"handle"),state])
 	return tex
 
+## 显示长边超过 BIG_FROM 的（事件、结局、图鉴），新图用大版，线不会被拉得太粗。
+const BIG_FROM := 300.0
+
 func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
-	stamp(portrait(who,state),rect,tint)
+	stamp(portrait(who,state,maxf(rect.size.x,rect.size.y) > BIG_FROM),rect,tint)
 
 func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
 	var _c := FrameCost.begin()
 	_standing_raw(who, x, y, span, state)
 	FrameCost.add("站人", _c)
-	
 
 func _standing_raw(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
-	var tex: Texture2D = portrait(who,state)
+	var big: bool = span > BIG_FROM
+	var tex: Texture2D = portrait(who,state,big)
 	if tex == null:
 		return
-	var fk: String = "%s/%s" % [who, state]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
+	var fk: String = "%s/%s%s" % [who, state, "/big" if big else ""]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
 	if not _feet.has(fk):
 		var pre: Variant = ArtDerived.used_px(tex.resource_path)   # 打包前算好的外框，不从显卡读回立绘
 		if pre != null:

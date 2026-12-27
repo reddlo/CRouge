@@ -57,6 +57,8 @@ static func build(s: Dictionary) -> Dictionary:
 	for where in ["shelf", "bag"]:
 		for c in v[where]["items"]:
 			c["belly_lock"] = belly_lock  # 肚子还没开时卡上那一格写「第三天开」（14 第三节）
+	# 画面数据是自己的一份：战斗页、傍晚页的 body 原来直接拿状态里的字典，下面藏缺陷、界面往卡片里添字都会改到存档上（深查 1）
+	v = v.duplicate(true)
 	if not RunRules.unlocked(s, "flaw"):
 		_hide_flaw(v)  # 没教到毛病：卡片不亮毛病（原话照旧在说明里）
 	return v
@@ -332,7 +334,8 @@ static func _result(s: Dictionary) -> Dictionary:
 		gain = {"money": int(RunEconomy.e("water_win")) if won else 0}
 	var lost_now := 1 if str(now["kind"]) == "night" and int(sum["winner"]) == 1 and now.get("orig") == null else 0
 	return {"winner": int(sum["winner"]), "kind": now["kind"], "gain": gain,
-		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now)}
+		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now),
+		"foe_say": (now.get("foe_say", {}) as Dictionary).duplicate() if now.get("foe_say") is Dictionary else {}}
 
 
 static func _end(s: Dictionary) -> Dictionary:

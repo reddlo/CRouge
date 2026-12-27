@@ -2,21 +2,21 @@
   <g id="pad" transform="translate(256 256) scale(0.91 0.91) translate(-256 -256)">
   </g>
   <g id="belly" transform="translate(256 256) scale(0.91 0.91) translate(-256 -256)">
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(10 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(55 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(100 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(145 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(190 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(235 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(280 256 256)"/>
-    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(325 256 256)"/>
-    <path d="M256 99 A157 157 0 1 1 256 413 A157 157 0 1 1 256 99Z M256 137 A119 119 0 1 0 256 375 A119 119 0 1 0 256 137Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(10 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(55 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(100 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(145 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(190 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(235 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(280 256 256)" />
+    <path d="M241 242 V96 C241 66 227 24 256 24 C285 24 271 66 271 96 V242Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="rotate(325 256 256)" />
+    <path d="M256 99 A157 157 0 1 1 256 413 A157 157 0 1 1 256 99Z M256 137 A119 119 0 1 0 256 375 A119 119 0 1 0 256 137Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g id="ink" transform="translate(256 256) scale(0.91 0.91) translate(-256 -256)">
-    <path d="M256 99 A157 157 0 1 1 256 413 A157 157 0 1 1 256 99Z M256 137 A119 119 0 1 0 256 375 A119 119 0 1 0 256 137Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
-    <ellipse cx="256" cy="256" rx="33" ry="33" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <path d="M256 99 A157 157 0 1 1 256 413 A157 157 0 1 1 256 99Z M256 137 A119 119 0 1 0 256 375 A119 119 0 1 0 256 137Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="256" cy="256" rx="33" ry="33" fill="#748249" stroke="#181926" stroke-width="16" />
   </g>
   <g id="cuts" transform="translate(256 256) scale(0.91 0.91) translate(-256 -256)">
-    <path d="M145 204 Q168 146 237 136 Q183 151 145 204Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M145 204 Q168 146 237 136 Q183 151 145 204Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
   </g>
 </svg>

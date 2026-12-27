@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -628,6 +628,43 @@ func m_map_variety() -> void:
 	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
 
 
+## 路口不重摆（day5 包截图：第一局第一天三步都摆着「凑数」）：同一天摆过没选的「事」后面几步不再摆；
+## 第一局头三天，场面种类够就不跨天重摆。这里每步都不选「事」，看下一步摆什么。
+func m_map_no_repeat() -> void:
+	var same_day := 0
+	var cross_day := 0
+	var filler := 0
+	for seed in 60:
+		var s := RunFlow.new_run(700 + seed, "plain", 0, {"runs": 0})
+		var by_day := {}
+		for day in [1, 2, 3]:
+			s["day"] = day
+			s["day_shown"] = []
+			s["day_wild"] = false
+			var today: Array = []
+			for step in [1, 2, 3]:
+				s["step"] = step
+				var fresh: int = RunScenesData.eligible(s).filter(func(x): return not (s.get("run_shown", []) as Array).has(str(x["id"]))).size()
+				for o in RunMap.roll_options(s):
+					var pay: Dictionary = o["pay"]
+					var key := str(pay["scene"]) if pay.has("scene") else ("offer_%d" % int(pay["offer"]) if pay.has("offer") else "")
+					if key == "":
+						continue
+					if today.has(key):
+						same_day += 1
+					today.append(key)
+					if key == "day1_filler":
+						filler += 1
+					if pay.has("scene"):
+						for d in by_day:
+							if int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
+								cross_day += 1
+			by_day[day] = today
+	ok(same_day == 0, "路口 同一天摆过没选的「事」不再摆（%d 次）" % same_day)
+	ok(cross_day == 0, "路口 第一局头三天场面够就不跨天重摆（%d 次）" % cross_day)
+	ok(filler == 60, "路口 第一天的「凑数」只摆一次（60 局共 %d 次）" % filler)
+
+
 ## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。
 func f_override_own_lineup() -> void:
 	var s := RunFlow.new_run(141, "plain", 0, {"runs": 2})
@@ -668,7 +705,7 @@ func d_dianzi_gap() -> void:
 	ok(str(RunWords.fill_value(s, "dianzi_gap")) == RunEvents.count_words(absi(f - 2021)), "垫子的数 差几按真差（封口 %d，垫子 2021）" % f)
 
 
-## 倒倒的服务价签和真付走同一个算价：瘪锅、昨晚输了，便宜一块。
+## 倒倒的服务价签和真付走同一个算价：煎蛋、昨晚输了，便宜一块。
 func dao_service_real_price() -> void:
 	var s := RunFlow.new_run(161, "plain", 0, {"runs": 4, "unlocked": ["plain"]})
 	s["day"] = 4
@@ -685,7 +722,7 @@ func dao_service_real_price() -> void:
 		var q := RunView.quote(s, "service", RunDao.service_price(k))
 		ok(int(sv[k]["price"]) == int(q["price"]), "倒倒 %s 的价签和真付一样" % k)
 	var k0: String = sv.keys()[0]
-	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 瘪锅昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
+	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 煎蛋昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
 
 
 ## 扣不起归了先押着的那件：它来当对手时挂在它架子最外头压你；出双倍赎回来的就是那一件原样。

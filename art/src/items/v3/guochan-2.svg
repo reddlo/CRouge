@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" data-hook="360 27" data-mouth="161 301" data-open="256 485" viewBox="0 0 512 512" stroke-linejoin="round" stroke-linecap="round">
+  <g id="pad" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-9 -4)">
+
+  </g></g>
+  <g id="belly" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-9 -4)">
+    <path fill="#FFFCF3" d="M361.09 34.96Q402.37 32.14 421.86 68.65L353.68 176.91L336.72 188.54L284.4 282.92Q277.08 278.16 268.61 273.47Q260.14 268.77 252.22 265.09L304.54 170.7L305.41 150.16Z"/>
+    <path fill="#FFFCF3" d="M88.35 371.01 157.84 275.16Q188.17 228.88 268.61 273.47Q349.05 318.06 325.87 368.31L281.41 478.03Q174.38 445.57 88.35 371.01Z"/>
+  </g></g>
+  <g id="ink" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-9 -4)">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M361.09 34.96Q402.37 32.14 421.86 68.65L353.68 176.91L336.72 188.54L284.4 282.92Q277.08 278.16 268.61 273.47Q260.14 268.77 252.22 265.09L304.54 170.7L305.41 150.16Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88.35 371.01 157.84 275.16Q188.17 228.88 268.61 273.47Q349.05 318.06 325.87 368.31L281.41 478.03Q174.38 445.57 88.35 371.01Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M305.41 150.16 353.68 176.91"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M380.08 72.37 373.64 83.98"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M106.79 346.18Q187.65 413.2 292.7 449.23"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M211.66 300.32 181.44 354.84"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M243.83 318.16 213.61 372.68"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M276.01 335.99 245.79 390.52"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M361.09 34.96Q402.37 32.14 421.86 68.65L353.68 176.91L336.72 188.54L284.4 282.92Q346.61 323.35 325.87 368.31L281.41 478.03Q174.38 445.57 88.35 371.01L157.84 275.16Q184.97 233.75 252.22 265.09L304.54 170.7L305.41 150.16Z"/>
+  </g></g>
+  <g id="cuts" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-9 -4)">
+
+  </g></g>
+</svg>

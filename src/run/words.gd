@@ -31,7 +31,7 @@ static func stall_map(s: Dictionary, who: String) -> String:
 static func stall_open(s: Dictionary, who: String) -> String:
 	for b in _json("barks").get("people", {}).get(who, {}).get("stall", []):
 		if b.get("when") is Dictionary:
-			var seen := _when(s, b["when"])
+			var seen := _when(s, b["when"], who)
 			if seen != "":
 				var t := fill_text(str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷"))
 				# 记下的是填好的整句，查也按整句查（按原模板查永远查不到，同一句会一直说）
@@ -47,6 +47,30 @@ static func stall_open(s: Dictionary, who: String) -> String:
 	return str(arr[0]["text"]) if not arr.is_empty() else "看吧。"
 
 
+## 夜战打完，对手说的一句（统筹 12-27 写作线第 2 条）：barks.json 里那位的 you_win（你赢了它）或 you_lose。
+## 条件满足的带条件句先挑，同一档里没说过的先；全说过了照样说一句（带条件的先）。占位符缺数据的整句跳过。
+## 没写这一位（路边野物、往局的旧提手）返回空字典，画面就不显示。挑中的记进 read_lines，下回先挑别的。
+static func after_fight(s: Dictionary, who: String, won: bool) -> Dictionary:
+	var arr: Array = _json("barks").get("people", {}).get(who, {}).get("you_win" if won else "you_lose", [])
+	var tiers := [[], [], [], []]  # 带条件没说过、不带条件没说过、带条件说过、不带条件说过
+	for b in arr:
+		if not b is Dictionary:
+			continue
+		var cond: bool = b.get("when") is Dictionary and not (b["when"] as Dictionary).is_empty()
+		var seen := _when(s, b["when"], who) if cond else "*"
+		if seen == "":
+			continue
+		var filled: Variant = fill_line(s, str(b["text"]).replace("{seen}", seen if seen != "*" else "那件"))
+		if filled == null or str(filled).contains("{"):
+			continue
+		var t := str(filled)
+		tiers[(0 if cond else 1) + (2 if _read(s, t) else 0)].append(t)
+	for tier in tiers:
+		if not tier.is_empty():
+			return {"who": who, "show": who_show(who), "text": _mark(s, str(tier[0]))}
+	return {}
+
+
 static func _read(s: Dictionary, t: String) -> bool:
 	return s.get("read_lines", []).has(t)
 
@@ -58,8 +82,16 @@ static func _mark(s: Dictionary, t: String) -> String:
 	return t
 
 
-## 条件满足返回「看见的那件」的名字（没有就 *），不满足返回空串。
-static func _when(s: Dictionary, w: Dictionary) -> String:
+## 招呼、战后那句认的条件（barks.json 的 when_keys）。写了这张表以外的键报错、这句不出，不当成立（统筹 12-27 写作线第 3 条）。
+const BARK_WHEN := ["shelf", "last_night", "sky", "day", "flags_all", "flags_none", "got", "flaw", "runs_min", "open"]
+
+
+## 条件满足返回「看见的那件」的名字（没有就 *），不满足返回空串。who 是开口的那位（got、flaw 看它自己）。
+static func _when(s: Dictionary, w: Dictionary, who: String = "") -> String:
+	for k in w:
+		if not BARK_WHEN.has(str(k)):
+			push_error("招呼的条件不认得：%s（%s）" % [str(k), who])
+			return ""
 	var seen := "*"
 	for cond in w.get("shelf", []):
 		if not RunScenesData.shelf_ok(s, cond):
@@ -83,6 +115,22 @@ static func _when(s: Dictionary, w: Dictionary) -> String:
 	for f in w.get("flags_all", []):
 		if not s["flags"].has(f):
 			return ""
+	for f in w.get("flags_none", []):
+		if s["flags"].has(f):
+			return ""
+	if w.has("runs_min") and int(s.get("run_no", 1)) < int(w["runs_min"]):
+		return ""
+	var me: Dictionary = s.get("people", {}).get(who, {})
+	if w.has("flaw"):
+		var f := str(me.get("flaw", ""))
+		if (f != "" and f != "0") != bool(w["flaw"]):
+			return ""  # true：它身上正带着你转给它的缺陷；false：没带
+	if w.has("got"):
+		var got: Array = me.get("got", [])
+		for q in (w["got"] if w["got"] is Array else [w["got"]]):
+			var n: int = int(q) if (q is int or q is float) else int(RunQuests.by_id(str(q), s).get("n", -1))
+			if not got.has(n):
+				return ""  # 编号或托付 id 都认；要它收到过你送的这一件
 	return seen
 
 
@@ -264,7 +312,7 @@ static func shop_name(who: String) -> String:
 
 ## 类型（族）给玩家看的名字（15 换词表）：族的编号仍是一个字，界面和字里写这个。
 const FAM_NAMES := {"滚": "滚球", "摞": "堆叠", "粘": "泥巴", "顶": "气泡", "溢": "快进", "憋": "蓄力", "套": "套娃",
-	"捎": "跑腿", "攒": "存钱", "晃": "摇摆", "捞": "打捞"}
+	"捎": "跑腿", "攒": "囤货", "晃": "摇摆", "捞": "打捞"}
 
 
 static func fam_name(fam: String) -> String:

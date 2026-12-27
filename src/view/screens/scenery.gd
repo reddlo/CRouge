@@ -79,8 +79,16 @@ static func texture(path: String) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 ## 场景各层交给 ItemArt 的缓存（最多九层，丢最久没用的）。cache 仍是 {key: [天, 水, 前景]}，只记当前这一组，不再自己囤。
+func is_new() -> bool:
+	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
+
 func layer(index: int) -> Texture2D:
-	var tex: Texture2D = Art.scene(DIR+key+["-sky","-water",""][index]+".png")
+	var path: String = DIR+key+["-sky","-water",""][index]+".png"
+	# 新画的场景（assets/art/scenes/v3，背景已调淡）先用；水层照旧用老的（新图水由程序画，还没接）
+	var fresh: String = DIR+"v3/"+key.trim_suffix("-late")+["-sky","",""][index]+".png"
+	if index != 1 and ResourceLoader.exists(fresh):
+		path = fresh
+	var tex: Texture2D = Art.scene(path)
 	if not cache.has(key):
 		cache.clear()
 		cache[key] = [null, null, null]
@@ -118,10 +126,19 @@ func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	if fixed:
 		draw_layer(c,layer(2),Rect2(0,0,1920,1080),margin,ink)
 
+const NEW_CROPS := {"甲": Rect2(740,100,620,560), "乙": Rect2(560,100,620,560)}
+
 # 路口把该处的岸、摊或屋子安在远处那块板上，跟近处的人错开。
 func landmark(c: Control, pos: Vector2) -> bool:
 	if key == "" or not cache.has(key):
 		return false
+	# 新分层场景（meta 里写了 layout）：裁主要地标那一块（docs/design/scenes/art.md 第二节「路口裁剪」）
+	var layout: String = str(table.get(key,{}).get("layout",""))
+	if layout in NEW_CROPS:
+		var r: Rect2 = NEW_CROPS[layout]
+		var s: Vector2 = r.size*minf(360/r.size.x,276/r.size.y)
+		c.draw_texture_rect_region(layer(2),Rect2(pos-Vector2(0,s.y),s),Rect2(r.position*2,r.size*2))
+		return true
 	var crop: Rect2 = {
 		"shuikou":Rect2(12,372,830,502), "dangzhong":Rect2(0,169,731,499),
 		"fengkoujia":Rect2(0,106,1131,965), "shaichang":Rect2(155,117,870,673),

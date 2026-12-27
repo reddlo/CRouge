@@ -34,7 +34,34 @@ static func roll_options(state: Dictionary) -> Array:
 		out.append(opt)
 		if str(opt["kind"]) == KIND_WILD:
 			state["day_wild"] = true
+		_mark_shown(state, opt)
 	return out
+
+
+## 摆上路口的「事」记下来：这一天没选的不再摆（day5 包截图里第一天三步都摆着「凑数」）；
+## 这一局摆过的场面往后先让给没摆过的。送委托（是你自己接的、有期限）不算，照旧每步都摆。
+static func _mark_shown(state: Dictionary, opt: Dictionary) -> void:
+	var pay: Dictionary = opt.get("pay", {})
+	var key := ""
+	if pay.has("scene"):
+		key = str(pay["scene"])
+		var run: Array = state.get("run_shown", [])
+		if not run.has(key):
+			run.append(key)
+		state["run_shown"] = run
+	elif pay.has("offer"):
+		key = "offer_%d" % int(pay["offer"])
+	if key == "":
+		return
+	var day: Array = state.get("day_shown", [])
+	if not day.has(key):
+		day.append(key)
+	state["day_shown"] = day
+
+
+## 今天已经摆过、没被选的：同一天不再摆。
+static func _shown_today(state: Dictionary, key: String) -> bool:
+	return (state.get("day_shown", []) as Array).has(key)
 
 
 ## 「事」凑不出来（第一局还没教托付、没有该出的场面）时，这一步还没有小板就补小板，有了才补摊子：
@@ -80,7 +107,7 @@ static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
 
 
 static func _event(state: Dictionary, used: Array) -> Dictionary:
-	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
+	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST) and not _shown_today(state, "offer_%d" % TEACH_QUEST):
 		return _offer(state, used)
 	# 期限最后一天的路口必出收件人（11 第 7 节）。
 	for r in _due_today(state):
@@ -90,7 +117,7 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
 			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "送%s" % qd.get("name", ""),
 				"line": "今天是最后一天。%s" % _deliver_line(tod, str(qd.get("name", ""))), "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
-	var scenes: Array = RunScenesData.eligible(state).filter(func(s): return not used.has(str(s["id"])))
+	var scenes: Array = _today_scenes(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():
 		scenes = main
@@ -142,14 +169,22 @@ static func _due_today(state: Dictionary) -> Array:
 
 ## 今天有该出的主线、这一天还没出过：这一步必有一个「事」。
 static func _mainline_due(state: Dictionary) -> bool:
-	for sc in RunScenesData.eligible(state):
+	for sc in _today_scenes(state):
 		if str(sc.get("kind", "")) == "mainline":
 			return true
 	return false
 
 
+## 今天还能摆的场面：这一天摆过的不算。
+static func _today_scenes(state: Dictionary) -> Array:
+	return RunScenesData.eligible(state).filter(func(s): return not _shown_today(state, str(s["id"])))
+
+
 static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary:
-	var scenes := fresh_first(state, all)
+	# 这一局还没摆过的先上；都摆过了才轮回来（第一局头几天种类够就不重）
+	var run: Array = state.get("run_shown", [])
+	var not_yet: Array = all.filter(func(x): return not run.has(str(x["id"])))
+	var scenes := fresh_first(state, not_yet if not not_yet.is_empty() else all)
 	var weights: Array = scenes.map(func(x): return int(x.get("weight", 3)))
 	var sc: Dictionary = scenes[RunRng.weighted(state, "map", weights)]
 	used.append(str(sc["id"]))
@@ -172,7 +207,7 @@ static func fresh_first(state: Dictionary, scenes: Array) -> Array:
 	return scenes.filter(func(x): return int(last.get(str(x["id"]), 0)) == oldest)
 
 
-## 第一局第三天教托付：固定是半块旧门槛（托付 7），这一天第一步就摆出来。
+## 第一局第三天教托付：固定是半截旧挡板（托付 7），这一天第一步就摆出来。
 const TEACH_QUEST := 7
 
 
@@ -185,7 +220,7 @@ static func _teach_quest_due(state: Dictionary) -> bool:
 static func _offer(state: Dictionary, used: Array) -> Dictionary:
 	if not RunRules.unlocked(state, "quest"):
 		return {}
-	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST):
+	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST) and not _shown_today(state, "offer_%d" % TEACH_QUEST):
 		used.append("offer_%d" % TEACH_QUEST)
 		var q7 := RunQuests.by_n(TEACH_QUEST, state)
 		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你送一样东西",
@@ -197,7 +232,8 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 		var q := RunQuests.by_n(int(n), state)
 		var from := str(q.get("from", ""))
 		var to := str(q.get("to", ""))
-		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)) or used.has("offer_from_%s" % from):
+		if state["offered"].has(int(n)) or used.has("offer_%d" % int(n)) or used.has("offer_from_%s" % from) \
+				or _shown_today(state, "offer_%d" % int(n)):
 			continue
 		if not state.get("cast", []).has(from):
 			continue

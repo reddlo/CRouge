@@ -180,6 +180,7 @@ static func start_day(s: Dictionary) -> void:
 	s["day"] = int(s["day"]) + 1
 	s["step"] = 1
 	s["day_wild"] = false
+	s["day_shown"] = []  # 路口这一天摆过的「事」（RunMap._mark_shown）
 	# 先抽今晚的对手，再跑清早排着的后续：剧情在清早换的对手不会被盖掉（审查二 骨架 9）
 	s["tonight"] = RunFoes.tonight(s)
 	_morning(s)
@@ -230,7 +231,7 @@ static func _morning_body(s: Dictionary) -> void:
 	for h in s["shelf"] + s["bag"]:
 		h.erase("bench")
 	RunAway.morning(s)
-	s["spent"] = 0  # 「今天花的」：按天清零（半截墙、旧账本读它）；整局的在 spent_total
+	s["spent"] = 0  # 「今天花的」：按天清零（半截墙、大沙发读它）；整局的在 spent_total
 	if int(s["day"]) > 1:
 		RunDay.on(s, {"k": "morning"})
 	RunLater.fire(s, "morning")

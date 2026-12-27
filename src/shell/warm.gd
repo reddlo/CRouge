@@ -40,7 +40,7 @@ static func textures(v: Dictionary) -> Array:
 			_person(str(body.foe.get("who", "")), paths)
 		for key: String in ["who", "keeper", "shopkeeper"]:
 			if body.get(key) is String:
-				_person(str(body[key]), paths)
+				_person(str(body[key]), paths, str(v.get("phase", "")) in ["event", "end"])
 	# 这一页的场景三层（天、水、前景）：跟画面同一套挑法（scenery.setup），场景层缓存只留九层，回到去过的地方常要重读
 	if scenes and v.get("top") is Dictionary and v.get("body") is Dictionary and str(v.get("phase", "")) in ["map", "shop", "event", "pick", "rack", "night", "wild", "plank", "end"]:
 		var sc: RefCounted = load("res://src/view/screens/scenery.gd").new()
@@ -55,7 +55,12 @@ static func textures(v: Dictionary) -> Array:
 		if key != "":
 			# 水那一层只有睡前、地图、路边、过夜这几页画（商店、事件、木板店不画，读了白占）
 			for tail: String in (["-sky", "-water", ""] if phase in ["rack", "map", "wild", "night"] else ["-sky", ""]):
-				paths["res://assets/art/scenes/" + key + tail + ".png"] = true
+				var path := "res://assets/art/scenes/" + key + tail + ".png"
+				# 新画的场景（scenes/v3）天和前景先用，跟 scenery.layer 同一个挑法
+				var fresh := "res://assets/art/scenes/v3/" + key.trim_suffix("-late") + tail + ".png"
+				if tail != "-water" and ResourceLoader.exists(fresh):
+					path = fresh
+				paths[path] = true
 	# 结局页：回标题那三层也先读好（外壳收着，回标题不用当场读）
 	if str(v.get("phase", "")) == "end":
 		for tail: String in ["-sky", "-water", ""]:
@@ -80,7 +85,7 @@ static func _cards(x: Variant, paths: Dictionary, depth: int) -> void:
 		for e: Variant in x:
 			_cards(e, paths, depth + 1)
 
-static func _person(who: String, paths: Dictionary) -> void:
+static func _person(who: String, paths: Dictionary, big: bool = false) -> void:
 	if who == "" or not people:
 		return
 	if _names.is_empty():
@@ -88,3 +93,5 @@ static func _person(who: String, paths: Dictionary) -> void:
 		_names = data.get("names", {}) if data is Dictionary else {"_": ""}
 	var id := str(_names.get(who, who))
 	paths[PEOPLE + id + "/idle.png"] = true
+	if big and FileAccess.file_exists(PEOPLE + id + "/idle-big.png.import"):
+		paths[PEOPLE + id + "/idle-big.png"] = true   # 事件、结局里画得大的用大版

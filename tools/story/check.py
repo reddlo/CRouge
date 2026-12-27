@@ -128,10 +128,32 @@ def check_later(items, where, verbs, binds, rep):
 
 # ---------- 对白 ----------
 
+# 一句对白、一个选项自己的 when：只认这三种（src/run/events.gd 的 gate_ok）
+PART_WHEN = {"shelf", "flags_all", "flags_none"}
+
+
+def check_part_when(x, where, rep):
+    w = x.get("when")
+    if w is None:
+        return
+    if not isinstance(w, dict):
+        rep.errs.append(f"{where}.when: 要是 {{shelf, flags_all, flags_none}}")
+        return
+    for k, v in w.items():
+        if k not in PART_WHEN:
+            rep.errs.append(f"{where}.when: 一句话、一个选项的条件只认 shelf、flags_all、flags_none，不认得：{k}")
+        elif k != "shelf" and (not isinstance(v, list) or any(not isinstance(f, str) or not f for f in v)):
+            rep.errs.append(f"{where}.when.{k}: 要是标记名的列表")
+    both = set(w.get("flags_all", []) or []) & set(w.get("flags_none", []) or [])
+    if both:
+        rep.errs.append(f"{where}.when: 同一个标记既要有又要没有，这句永远不出：{sorted(both)}")
+
+
 def check_line(line, where, rep, limit):
     if not isinstance(line, dict):
         rep.errs.append(f"{where}: 对白要是 {{who,text}}")
         return 0
+    check_part_when(line, where, rep)
     who, text = line.get("who"), line.get("text", "")
     if who is not None and who not in SPEAKERS:
         rep.errs.append(f"{where}: 说话的人不认得：{who}")
@@ -342,6 +364,7 @@ def walk_repeat(rep_block, where, rep):
 
 
 def check_choice(ch, where, verbs, binds, rep):
+    check_part_when(ch, where, rep)
     text = ch.get("text", "")
     n = clen(text)
     if n > LIMITS["choice"]:

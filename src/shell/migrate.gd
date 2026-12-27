@@ -77,17 +77,28 @@ static func _rename_deep(v: Variant, table: Dictionary) -> void:
 			_rename_deep(x, table)
 
 
+static func _renamed_list(ids: Array, table: Dictionary, drop: Callable) -> Array:
+	var out: Array = []
+	for id: Variant in ids:
+		var s := str(table.get(id, id)) if table.get(id) != null else str(id)
+		if not drop.call(str(id)) and not out.has(s):
+			out.append(s)
+	return out
+
+
 ## 跨局：往局阵容里删掉的物品剔掉、改名的换掉；见过的同样处理。
 static func meta(m: Dictionary, items: Dictionary) -> void:
 	var table := renamed()
 	var gone := func(id: String) -> bool:
 		return (table.has(id) and table[id] == null) or (not table.has(id) and not items.is_empty() and not items.has(id))
-	var seen: Array = []
-	for id: Variant in m.get("seen", []):
-		var s := str(table.get(id, id)) if table.get(id) != null else str(id)
-		if not gone.call(str(id)) and not seen.has(s):
-			seen.append(s)
-	m["seen"] = seen
+	# meta.seen 是一局骨架记的「见过哪些场面」，不是物品（深查 4）：原来按物品表筛，每次开机都把场面编号全剔光，
+	# 一辈子只出一次的场面会再出、「又见面了」的说法永远轮不到。这里只管改名表里写明删掉、改名的，别的原样留着。
+	var listed := func(id: String) -> bool:
+		return table.has(id) and table[id] == null
+	m["seen"] = _renamed_list(m.get("seen", []), table, listed)
+	# 见过的物品另记在 seen_marks.items（外壳从画面上收的）：删掉的、不认识的剔掉，改名的换掉
+	if m.get("seen_marks") is Dictionary and m["seen_marks"].get("items") is Array:
+		m["seen_marks"]["items"] = _renamed_list(m["seen_marks"]["items"], table, gone)
 	for p: Variant in m.get("past", []):
 		if not p is Dictionary:
 			continue

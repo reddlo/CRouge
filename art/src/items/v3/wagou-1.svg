@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="152 100" data-mouth="152 119" data-open="256 341">
+  <g id="pad">
+  </g>
+  <g id="belly">
+    <path fill="#FFFCF3" d="M 35.9 110.4 L 219.2 126.5 L 215.6 167.3 L 201.6 166.1 L 195.2 239.8 Q 193.8 255.8 241.6 259.9 L 371.1 271.3 L 372.2 258.3 L 427 263.1 C 478.8 267.6 463 449 411.2 444.4 L 356.4 439.6 L 357.5 426.7 L 228 415.3 Q 24.8 397.6 39.8 226.2 L 46.2 152.5 L 32.3 151.3 Z"/>
+  </g>
+  <g id="ink">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" d="M 35.9 110.4 L 219.2 126.5 L 215.6 167.3 L 201.6 166.1 L 195.2 239.8 Q 193.8 255.8 241.6 259.9 L 371.1 271.3 L 372.2 258.3 L 427 263.1 C 478.8 267.6 463 449 411.2 444.4 L 356.4 439.6 L 357.5 426.7 L 228 415.3 Q 24.8 397.6 39.8 226.2 L 46.2 152.5 L 32.3 151.3 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" d="M 46.2 152.5 Q 122.7 173.2 201.6 166.1 M 371.1 271.3 Q 316.5 344.8 357.5 426.7 M 427 263.1 C 382.2 259.2 366.3 440.5 411.2 444.4"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" d="M 427.9 287.3 Q 454 356.8 416.3 420.8"/>
+  </g>
+  <g id="cuts">
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M 72 190.9 L 68.6 229.7 Q 64 282.5 102.4 314 M 236.3 390 L 315.9 396.9"/>
+  </g>
+</svg>

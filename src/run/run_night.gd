@@ -46,7 +46,10 @@ static func deliver_here(s: Dictionary, uid: int) -> String:
 	if hit.is_empty():
 		return "今晚的对手不收这件"
 	s["phase"] = "event"
-	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]))
+	# 当面交了又选「先不交」可以来回点：每回都算见一面的话，「每见一面给 1 金币」的后续就能刷钱。一晚只算头一回。
+	var first := int(s.get("rack_met_day", 0)) != int(s["day"])
+	s["rack_met_day"] = int(s["day"])
+	RunEvents.start_delivery(s, uid, str(hit[0]["quest"]), first)
 	s["now"]["after"] = [{"do": "rack"}]
 	# 回到傍晚前时，真交成了它才当面说收下那一句（data/story/handover.json）；选「再送几天」就不说（审查三 10）
 	s["handover"] = {"to": str(hit[0]["to"]), "uid": uid, "quest": str(hit[0]["quest"])}
@@ -107,6 +110,11 @@ static func _benched(s: Dictionary, u: Dictionary) -> bool:
 
 static func to_result(s: Dictionary) -> String:
 	s["phase"] = "result"
+	# 对手的一句话在这一刻挑定存进 now，画面重画不再换句（统筹 12-27 写作线第 2 条）
+	var now: Dictionary = s["now"]
+	if str(now.get("kind", "")) == "night" and str(now.get("foe_kind", "")) == "住户" and not now.has("foe_say"):
+		var w := int(now.get("sum", {}).get("winner", -1))
+		now["foe_say"] = RunWords.after_fight(s, str(now.get("foe_name", "")), w == 0) if w == 0 or w == 1 else {}
 	return ""
 
 

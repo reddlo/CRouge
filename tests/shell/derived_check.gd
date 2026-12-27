@@ -64,6 +64,8 @@ func _papers() -> int:
 			if not f.ends_with(".png") or f.contains("-"):
 				continue
 			var state := f.get_basename()
+			if bool(poses.get(state, poses.get("idle", {})).get("v3", false)):
+				continue   # 新画风立绘自带粗轮廓，事件里不垫剪纸白边（event.cast_member 的 fresh）
 			var img := Image.load_from_file(ProjectSettings.globalize_path(root + id + "/" + f))
 			var b: Array = poses.get(state, poses.get("idle", {})).get("bounds", [])
 			var src := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]) if b.size() == 4 else Rect2(Vector2.ZERO, img.get_size())

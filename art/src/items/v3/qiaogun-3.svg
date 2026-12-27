@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="181 95" data-mouth="230 174" data-open="377 420">
+  <g id="pad">
+  </g>
+  <g id="belly">
+    <path d="M38 199 C25 76 138 24 230 102 L373 369 Q407 425 464 444 L452 469 L338 433 L166 160 Q127 116 126 192 L144 251 L111 241 L78 186 L76 249 L33 265Z" fill="#FFFCF3" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(227 199) scale(1.09 1) translate(-227 -199)"/>
+  </g>
+  <g id="ink">
+    <path d="M38 199 C25 76 138 24 230 102 L373 369 Q407 425 464 444 L452 469 L338 433 L166 160 Q127 116 126 192 L144 251 L111 241 L78 186 L76 249 L33 265Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(227 199) scale(1.09 1) translate(-227 -199)"/>
+    <path d="M63 149 Q88 70 164 94 Q104 92 66 154Z M179 141 L330 397 L318 390Z" fill="#181926" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(227 199) scale(1.09 1) translate(-227 -199)"/>
+    <path d="M327 415 L379 378" fill="none" stroke="#181926" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(227 199) scale(1.09 1) translate(-227 -199)"/>
+    <path d="M391 372 L455 293 L497 322 L434 402Z" fill="#FFFCF3" stroke="#181926" stroke-width="19" stroke-linejoin="round" stroke-linecap="round" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(-4 27) translate(446 394) scale(1.04 1.12) translate(-446 -394)"/>
+    <path d="M434 402 L497 322 L497 363 L434 433Z" fill="#748249" stroke="#181926" stroke-width="19" stroke-linejoin="round" stroke-linecap="round" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(-4 27) translate(446 394) scale(1.04 1.12) translate(-446 -394)"/>
+    <path d="M391 372 L393 406 L434 433 L434 402Z" fill="#748249" stroke="#181926" stroke-width="17" stroke-linejoin="round" stroke-linecap="round" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(-4 27) translate(446 394) scale(1.04 1.12) translate(-446 -394)"/>
+    <path d="M419 370 L458 326 L439 358Z" fill="#181926" transform="translate(-5 -15) translate(254 255) scale(0.95 0.945) translate(-254 -255) translate(-4 27) translate(446 394) scale(1.04 1.12) translate(-446 -394)"/>
+  </g>
+  <g id="cuts">
+  </g>
+</svg>

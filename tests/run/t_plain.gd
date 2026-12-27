@@ -30,7 +30,7 @@ func p_result_slim() -> void:
 	var v := RunFlow.view(st)
 	var keys: Array = v["body"].keys()
 	keys.sort()
-	ok(keys == ["gain", "kind", "lives", "winner"], "战后只留胜负、拿到什么、还能输几次 %s" % str(keys))
+	ok(keys == ["foe_say", "gain", "kind", "lives", "winner"], "战后只留胜负、拿到什么、还能输几次，加对手一句（统筹 12-27 写作线第 2 条） %s" % str(keys))
 	var won := int(v["body"]["winner"]) == 0
 	ok(int(v["body"]["lives"]) == int(RunEconomy.e("high_max")) - int(st["high"]) - (0 if won else 1), "还能输几次算上这一场")
 	ok(not v["can"].has("retry") and not RunFlow.act(st, {"do": "retry"})["ok"], "没有重压")
@@ -74,6 +74,7 @@ func p_choice_marks() -> void:
 					t = t.replace(str(RunData.item(str(id))["name"]), "某物")  # 物品名是物品线的，不在这里查
 				for p in RunPeople.all():
 					t = t.replace(str(p["name"]), "某位")  # 居民的名字也不查
+				t = RegEx.create_from_string("委托「[^」]*」").sub(t, "委托「某件」", true)  # 委托名是剧情起的（糊了的标签），不查
 				if t.begins_with("（") or t.length() <= 2 or (old.search(t) != null and t != RunMarks.STORY) or t.contains("（）"):
 					bad.append("%s：%s" % [sc["id"], t])
 	ok(n > 300 and bad.is_empty(), "选项后面那句（%d 个选项）：%s" % [n, "；".join(bad.slice(0, 6))])
