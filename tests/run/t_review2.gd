@@ -630,7 +630,7 @@ func m_map_variety() -> void:
 
 ## 路口不重摆（day5 包截图：第一局第一天三步都摆着「凑数」）：同一天摆过没选的「事」后面几步不再摆，
 ## 只开到今天的主线例外：第一步、最后一步各摆一次（统筹 12-27）；
-## 第一局头三天，场面种类够就不跨天重摆。这里每步都不选「事」，看下一步摆什么。
+## 第一局头三天，场面种类够就不跨天重摆（开好几天的主线例外：没选隔天再来）。这里每步都不选「事」，看下一步摆什么。
 func m_map_no_repeat() -> void:
 	var same_day := 0
 	var cross_day := 0
@@ -663,8 +663,10 @@ func m_map_no_repeat() -> void:
 						if step == 3 and not again_ok:
 							no_tag += 1
 					if pay.has("scene"):
+						# 开好几天的主线没选就隔天再来一次（封口坛那包东西开在第 2 到 4 天），不算重摆
+						var main: bool = str(RunScenesData.by_id(key).get("kind", "")) == "mainline"
 						for d in by_day:
-							if int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
+							if not main and int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
 								cross_day += 1
 			by_day[day] = today
 	ok(same_day == 0, "路口 同一天摆过没选的「事」不再摆（%d 次）" % same_day)
