@@ -155,8 +155,13 @@ func paint() -> void:
 	var paper: float = paper_top()
 	if body.who != "" and speaker != body.who:
 		var plate_y: float = minf(599,paper-84)
-		slab(Rect2(560,plate_y,294,67),PLUM)
-		words(Rect2(567,plate_y-3,280,65),with_role(str(body.who)),28,PAPER,true,1)
+		var plate_x: float = 560
+		if is_new_art(str(body.who),state) and actor_rect.size.x > 0:
+			# 新图：名牌贴在它脚下
+			plate_y = minf(actor_rect.end.y-8,paper-72)
+			plate_x = clampf(actor_rect.get_center().x-147,20,700)
+		slab(Rect2(plate_x,plate_y,294,67),PLUM)
+		words(Rect2(plate_x+7,plate_y-3,280,65),with_role(str(body.who)),28,PAPER,true,1)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
 	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
@@ -193,12 +198,15 @@ func paint() -> void:
 			button("all",Rect2(882,942,433,98),"跳过对话",{},false,"",33)
 			button("more",Rect2(1360,942,480,98),"下一句",{},true)
 
+const STAND_X := 380.0   # 新立绘在事件里站的横向中心（1920 坐标）
+
 # 居民只上前景斜板。墨迹以外留窄纸缝，避免人和身后的摊印成同一块黑。
 func cast_member(who: String, state: String) -> void:
 	actor_rect = Rect2()
 	if who == "":
 		return
-	var tex: Texture2D = portrait(who,state)
+	var fresh: bool = is_new_art(who,state)
+	var tex: Texture2D = portrait(who,state,fresh)
 	if tex == null:
 		return
 	var src: Rect2 = bounds_for(who,state,tex)
@@ -207,13 +215,17 @@ func cast_member(who: String, state: String) -> void:
 	if who == "倒倒" and state == "idle":
 		area.y = 561
 		foot = 557
+	if fresh:
+		# 新图：长边收到 510（1280 宽下 340 像素），站在场景左下的留白里（docs/design/scenes/batches 布局甲 x 0–640），不挡场景
+		area = Vector2(510,510).min(area)
 	var fit: Vector2 = area/src.size
 	var span: Vector2 = src.size*minf(fit.x,fit.y)
-	var x: float = minf(715-span.x*0.5,1011-span.x)
+	var x: float = (STAND_X-span.x*0.5) if fresh else minf(715-span.x*0.5,1011-span.x)
 	actor_rect = Rect2(Vector2(x,foot-span.y),span)
-	beam(Rect2(117,641,899,89),-49)
-	if DisplayServer.get_name() != "headless":
-		cut_gap(tex,src)
+	if not world.is_new():
+		beam(Rect2(117,641,899,89),-49)   # 旧场景没有近处板面，补一块；新场景自己画了板
+	if not fresh and DisplayServer.get_name() != "headless":
+		cut_gap(tex,src)   # 旧刀刻图才垫剪纸白边；新图自带粗轮廓
 	draw_texture_rect_region(tex,actor_rect,src)
 
 func cut_gap(tex: Texture2D, src: Rect2) -> void:
@@ -342,10 +354,19 @@ func whole_talk() -> void:
 		if not said.is_empty():
 			rows.append((with_role(who)+"：" if who != "" else "")+said)
 	var box := Rect2(729,696,1130,240)
-	var h: float = box.size.y/maxi(1,rows.size())
+	# 按每句要几行分高度（长句多分一点）：均分时四句以上每句只剩一行，大字号下长句出框
+	var px: int = roundi(28*(1.25 if large else 1.0))
+	var need: Array[int] = []
+	var total: int = 0
+	for row: String in rows:
+		need.append(maxi(1,ceili(width(_body,row,px)/box.size.x)))
+		total += need[-1]
+	var y: float = box.position.y
 	for i: int in rows.size():
-		var lines: int = maxi(1,floori(h/(28*(1.25 if large else 1.0)*1.17)))
-		words(Rect2(box.position.x,box.position.y+h*i,box.size.x,h),rows[i],28,INK,false,0,lines)
+		var h: float = box.size.y*need[i]/maxi(1,total)
+		var lines: int = maxi(need[i],floori(h/(px*1.17)))
+		words(Rect2(box.position.x,y,box.size.x,h),rows[i],28,INK,false,0,lines)
+		y += h
 
 func trigger(id: String) -> void:
 	if id.begins_with("answer") and not _choices_ready:

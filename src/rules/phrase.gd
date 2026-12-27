@@ -41,7 +41,7 @@ const TAG_SAYS := {"沿": "我方圆球滚到它下方会停下，不会滚走",
 const TAG_BADGE := {"沿": "有挡板", "尖": "先戳破气泡", "招": "对方先选它", "容": "大容量", "滑": "不会被减速"}
 const TAG_TERM := {"沿": "挡板", "尖": "尖刺", "招": "嘲讽", "容": "大容量", "滑": "防减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
-const TERM_ALIAS := {"里面装": "放进去"}
+const TERM_ALIAS := {"里面装": "放进去", "多算一次": "倍数", "少算一次": "倍数"}
 
 
 # ---------- 出口 ----------
@@ -291,7 +291,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		var t: String = said["text"]
 		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」；几件的写「它们」
 			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
-			t = t.replace(prev, "它们" if many else "它")
+			t = t.replace(prev, "那几件" if many else "那件")   # 「它」只指这件物品自己（统筹 12-27）
 		prev = A.target(ab.acts[k])
 		if said.has("money"):                           # 金币那截接在它管的那个动作后面，和后面的事用「；」隔开（第四轮试玩）
 			var inside := PackedStringArray()           # 每有多少就加多少，统一放括号：「（每有 1 金币，重量 +0.7）」（统筹 12-27）

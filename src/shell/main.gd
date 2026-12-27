@@ -304,13 +304,8 @@ func _on_done(tag: String, r: Variant) -> void:
 		_settle_run()
 	else:
 		store.save_run(state)
-	# 路边战斗（试玩四 甲 0099）：结果那一步要停下来，战斗画面写一句结果和得到的东西，两秒后自己往下走。
-	if was == "battle" and str(state.get("phase", "")) == "result" and str(state.get("now", {}).get("kind", "")) != "wild":
-		# 战后分析页撤掉（主人 12-26）：胜负在战斗画面上写，点「继续」直接走过结果那一步，不再停一下
-		var after: Dictionary = state
-		_pending = {"do": "next"}
-		worker.start("act", func() -> Dictionary: return RunFlow.act(after, {"do": "next"}))
-		return
+	# 结果那一步一律停下来（第六轮试玩一 3：晚上那场原来直接走过结果那一步，4 倍速时胜负一闪就到收入页）：
+	# 战斗画面盖上胜负、拿到什么、还能输几次，等玩家点「继续」才往下走，几倍速都一样。
 	refresh()
 
 

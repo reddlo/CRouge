@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -626,6 +626,65 @@ func m_map_variety() -> void:
 							dup += 1
 	ok(all_shop == 0, "路口 第一局头三天没有三个全是摊子（%d 次）" % all_shop)
 	ok(dup == 0, "路口 同一步没有两个一样的小板或托付（%d 次）" % dup)
+
+
+## 路口不重摆（day5 包截图：第一局第一天三步都摆着「凑数」）：同一天摆过没选的「事」后面几步不再摆，
+## 只开到今天的主线例外：第一步、最后一步各摆一次（统筹 12-27）；
+## 第一局头三天，场面种类够就不跨天重摆。这里每步都不选「事」，看下一步摆什么。
+func m_map_no_repeat() -> void:
+	var same_day := 0
+	var cross_day := 0
+	var filler := 0
+	var no_tag := 0
+	for seed in 60:
+		var s := RunFlow.new_run(700 + seed, "plain", 0, {"runs": 0})
+		var by_day := {}
+		for day in [1, 2, 3]:
+			s["day"] = day
+			s["day_shown"] = []
+			s["day_wild"] = false
+			var today: Array = []
+			for step in [1, 2, 3]:
+				s["step"] = step
+				var fresh: int = RunScenesData.eligible(s).filter(func(x): return not (s.get("run_shown", []) as Array).has(str(x["id"]))).size()
+				for o in RunMap.roll_options(s):
+					var pay: Dictionary = o["pay"]
+					var key := str(pay["scene"]) if pay.has("scene") else ("offer_%d" % int(pay["offer"]) if pay.has("offer") else "")
+					if key == "":
+						continue
+					var again_ok: bool = step == 3 and str(o.get("last", "")) == RunMap.LAST_CHANCE
+					if today.has(key) and not again_ok:
+						same_day += 1
+					if step == 2 and key == "day1_filler":
+						same_day += 1
+					today.append(key)
+					if key == "day1_filler":
+						filler += 1
+						if step == 3 and not again_ok:
+							no_tag += 1
+					if pay.has("scene"):
+						for d in by_day:
+							if int(d) != day and (by_day[d] as Array).has(key) and fresh > 0:
+								cross_day += 1
+			by_day[day] = today
+	ok(same_day == 0, "路口 同一天摆过没选的「事」不再摆（%d 次）" % same_day)
+	ok(cross_day == 0, "路口 第一局头三天场面够就不跨天重摆（%d 次）" % cross_day)
+	ok(filler == 120 and no_tag == 0, "路口 第一天的「凑数」第一步、最后一步各摆一次，最后那次写「今天过了就没了」（60 局共 %d 次，没写 %d 次）" % [filler, no_tag])
+
+
+## 结局开头按真实原因（第六轮试玩一 1）：输满三晚照原文；第八晚没拿下、还没输满的，头一句换成第八晚那句。
+func e_ending_cause() -> void:
+	var s := RunFlow.new_run(77, "plain", 0, {"runs": 1})
+	s["day"] = 8
+	s["high"] = 1
+	var last := str(RunEnd.ending_data("先住下", s)["stage"])
+	ok(not last.contains("输满") and last.begins_with("第八晚"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
+	s["high"] = 3
+	var full := str(RunEnd.ending_data("先住下", s)["stage"])
+	ok(full.contains("输满"), "结局 输满三晚照原文（%s）" % full.left(24))
+	ok(bool(RunView.top(s).get("last_night", false)), "顶栏 第八天标最后一晚")
+	s["day"] = 7
+	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
 
 
 ## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。

@@ -816,6 +816,13 @@ func fall_text(e: Dictionary) -> String:
 	tail += "，总重 %s%d" % ["+" if signed >= 0 else "−",absi(signed)] if signed else "，总重不变"
 	return "放了%s｜%s" % [what,tail]
 
+## 掉下去的块：这一边真少了多少重（倍数都算进去），没少就是 0；buoyed 为真是气泡顶着、这块本来不算重。
+func lost(e: Dictionary) -> Dictionary:
+	var side := int(e.o[0])
+	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
+	var key := str(e.o).left(4)
+	return {"n": absi(signed), "buoyed": not signed and int(state.weights.get(key+"气",0)) > 0 and not str(e.o).ends_with("气")}
+
 ## 落、减只改一边。直接取日志差值，遇到顶气、临时臂就不写失真的乘式。
 func impact(e: Dictionary) -> String:
 	var side := int(e.o[0])
@@ -827,7 +834,7 @@ func impact(e: Dictionary) -> String:
 		if arm == 1 and key+"0" in state.arms:
 			return "%d，%s，总重不变" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
-			return "%d，气顶住了，总重不变" % n
+			return "%d，气泡顶着，这块不算重" % n
 		return "%d，总重不变" % n
 	if arm * n == absi(signed):
 		return "%d×%d，总重%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]

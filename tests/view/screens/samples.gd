@@ -11,7 +11,7 @@ const SOURCE := {
 	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
-	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
+	"nest":"shop","take":"shop-long","held":"map","drop-swap":"map","bench":"map","last-night":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","choices-marks":"event","choices-marks-two":"event","event-narration":"event-reply","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只行军壶挂回你架上，背带上多了一道新补丁。"},
@@ -57,12 +57,31 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if READING.has(n):
 		return data(READING[n][0])
+	if n in ["morning-2","morning-4","morning-7"]:
+		# 第一局的清早（day5 包截图里换掉占位图的那几张）：装水、帮人、套娃、明晚的钉子
+		var v: Dictionary = data("map")
+		var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/teach.json")).topics
+		var rule := func(k: String) -> Dictionary:
+			return {"what":k,"name":str(t[k].name),"who":"","line":str(t[k].text),"try_uid":0,"try_text":str(t[k].get("try",""))}
+		var rows: Array = []
+		match n:
+			"morning-2":
+				rows = [{"what":"merge","name":"合成升级","who":"","line":"两件一样的物品（同名、同等级）能合成一件，等级 +1。","try_uid":1,"try_text":str(t.merge.try)},rule.call("margin"),rule.call("help")]
+			"morning-4":
+				rows = [{"what":"plank","name":"木板","who":"","line":"木板铺在你这半边跷跷板上，整局都有效。","try_uid":0,"try_text":str(t.plank.try)},
+					{"what":"fam5","name":"套娃","who":"","line":"以后商店里会多出：套娃。","try_uid":0,"try_text":str(t.fam5.try),"fam":"套",
+						"show":[{"id":"taohe","name":"套盒","cells":2,"tier":0},{"id":"nimuzi","name":"印章","cells":1,"tier":0}]}]
+			_:
+				rows = [rule.call("nails")]
+		v.top["morning"] = {"title":{"morning-2":"第二天清早","morning-4":"第四天清早"}.get(n,"第七天清早"),"items":rows}
+		return v
 	if n in ["morning-3","morning-5"]:
 		var v: Dictionary = data("map")
 		v.top["morning"] = {"title":"第三天清早" if n == "morning-3" else "第五天清早","items":[
 			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品，大的触发时小的也触发；委托要送的东西也放在这里。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}] if n == "morning-3" else [
 			{"what":"lining","name":"加成配件","who":"倒倒","line":"加成配件装到物品上，给它多一样本事。您装的，就是您要的。","try_uid":0,"try_text":"在商店买一个加成配件，拖到物品上"},
-			{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":""}]}
+			{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":"","fam":"捞",
+				"show":[{"id":"loushao","name":"潜水头盔","cells":2,"tier":0},{"id":"chaowang","name":"抄网","cells":1,"tier":0}]}]}
 		return v
 	if n == "terms-met":
 		var notes := preload("res://src/view/common/term_notes.gd")
@@ -499,8 +518,16 @@ static func variant(n: String) -> Dictionary:
 			ending(view,n)
 		"handle-all","handle-no-rank","handle-open":
 			bends(view,n)
-		"organize","fork","blocked","held","nest","neighbor":
+		"organize","fork","blocked","held","nest","neighbor","drop-swap":
 			fill_shelf(view,n)
+		"bench":
+			# 第六轮试玩一 6：挑了「今晚不上场」的那件，架上变灰、写「今晚歇着」
+			fill_shelf(view,n)
+			view.shelf.items[1].bench = true
+		"last-night":
+			# 第六轮试玩一 1：第八天顶栏不再写「还能输 3 次」
+			view.top.day = 8
+			view.top.last_night = true
 		"swap","install","part-held":
 			swap_preview(view)
 		"dents":
@@ -662,6 +689,8 @@ static func actions(n: String) -> Array:
 			return ["service","swap","@mouth"]
 		"diff-hover":
 			return ["own1","@own3"]
+		"drop-swap":
+			return ["own5","@own2"]   # 背包里的弹珠拖到架上的捕鼠夹上：一样大，松手直接换位置
 		"diff-twin":
 			return ["own21","@own22"]
 		"diff-sale":

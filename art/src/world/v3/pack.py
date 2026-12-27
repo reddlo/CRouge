@@ -52,22 +52,42 @@ STATES["dianzi"] = STATES["dianzi"] + ["rest"]          # 歇着，结局用（�
 OTHERS = ("shailiangtian", "xiangdehen", "gedai", "chengzhe", "louwang", "guotang", "meichai", "yiduzi",
           "nazhene", "zhanguang", "diandian", "biehuang", "liangpian", "aigeer", "xianyazhe")
 STATES.update({k: ["idle", "eager", "upset"] for k in OTHERS})
-NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer"}
+# 主角提手（12-27 定稿 6de241bb6）：平常、被抛起、搬东西、踩板、输了、「动了一下」结局，加选提手的六种弯法
+STATES["tishou"] = ["idle", "aloft", "carry", "stomp", "down", "last", "plain", "jia", "gou", "tao", "dou", "ding"]
+NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer", "tishou"}
 BELLY = set(STATES) - NO_BELLY
-REF_PX, OUTER_PX = 180, 6.0          # 立绘长边显示 180 像素时外轮廓 6 像素
+REF_PX, OUTER_PX = 180, 6.0          # 小版：立绘长边显示 180 像素时外轮廓 6 像素（路口、商店、战前、图鉴）
+BIG_PX, BIG_OUTER = 340, 8.0         # 大版 <状态>-big.png：长边显示 340 像素（1280 宽）时外轮廓 8（事件、结局，统筹 12-27）
 LINES_ON = True
+FILL_IDLE = False   # --fill-idle：没交齐的状态先用新的平常态顶上（统筹 12-27，免得新旧图混着出现）
 # 出场次序（docs/design/characters/art.md 第三节，按第一局头三天碰到的先后）
 ORDER = ["dianzi", "yidui", "daodao", "qianqian", "fengkou", "shailiangtian", "xiangdehen", "gedai", "chengzhe",
          "louwang", "guotang", "meichai", "yiduzi", "nazhene", "zhanguang", "diandian", "biehuang", "liangpian",
          "aigeer", "xianyazhe"]
-SHOWN = {"dianzi": "垫子", "yidui": "豆子", "daodao": "修理匠 倒倒", "qianqian": "浅盘 浅浅", "fengkou": "封口坛",
+SHOWN = {"tishou": "提手", "dianzi": "垫子", "yidui": "豆子", "daodao": "修理匠 倒倒", "qianqian": "浅盘 浅浅", "fengkou": "封口坛",
          "shailiangtian": "晾衣杆", "xiangdehen": "铃铛", "gedai": "木盒", "chengzhe": "大口袋", "louwang": "渔网",
          "guotang": "传话管", "meichai": "包裹", "yiduzi": "气球", "nazhene": "石桩", "zhanguang": "刷子",
          "diandian": "大夫 掂掂", "biehuang": "清水瓶", "liangpian": "夹板", "aigeer": "记账的", "xianyazhe": "当铺"}
-STATE_CN = {"idle": "平常", "eager": "起劲", "upset": "受挫", "lie": "说谎", "farewell": "告别", "rest": "歇着"}
+STATE_CN = {"aloft": "抛起", "carry": "搬", "stomp": "踩", "down": "输了", "last": "动了一下", "plain": "周正",
+            "jia": "并脚", "gou": "两头钩", "tao": "弯里弯", "dou": "塌腰", "ding": "一身坑", "idle": "平常", "eager": "起劲", "upset": "受挫", "lie": "说谎", "farewell": "告别", "rest": "歇着"}
 FACINGS = {"left", "right", "front"}
 WIDTHS = {26.0, 16.0, 8.0}
 SAME_IOU, PEOPLE_IOU, ITEM_IOU = 0.80, 0.70, 0.85
+# 涂黑撞了但上色分得开、统筹定放行的（居民，居民或物品）→ 原因
+CROSS_EXEMPT = {
+    ("daodao", "gedai"): "涂黑都是一团方块；上色后倒倒是吊绳挂紫边布兜插扳手，木盒是方木盒摞小盒（12-27，对比图 art/src/world/v3/lines/gedai-check.png）",
+    ("gedai", "cunqianguan"): "上色后木盒是方木盒加绿侧面，存钱罐是玻璃罐里一摞绿金币（12-27）",
+    ("meichai", "fengkou"): "涂黑都是竖着的方块；上色后包裹是十字麻绳加吊牌，封口坛是高直坛身加蒙布压盖（12-27）",
+    ("meichai", "chengzhe"): "上色后包裹是十字麻绳捆的方盒，大口袋是翻口的软布袋支出一截门槛（12-27）",
+    ("gedai", "youshua"): "上色后木盒是方木盒摞小盒，油刷是绿柄白刷毛紫毛尖（12-27）",
+}
+
+
+def exempt(a, b):
+    why = CROSS_EXEMPT.get((a, b)) or CROSS_EXEMPT.get((b, a))
+    if why:
+        print(f"放行 {a} 和 {b}：{why}")
+    return bool(why)
 BELLY_MIN = 0.25    # 统一线宽以后（同物品）
 
 
@@ -167,8 +187,10 @@ def load_poses(key, src, out, from_png):
     if LINES_ON and res and not from_png:
         side = max(p.long_side() for p in res.values())
         ln = (REF_PX / side, OUTER_PX, False)
+        big = (BIG_PX / side, BIG_OUTER, False)
         for p in res.values():
             p.lines = ln
+            p.big_lines = big
     return res
 
 
@@ -177,8 +199,10 @@ def build(key, src, out=None, from_png=False):
     problems, files, poses, sils = [], {}, {}, {}
     loaded = load_poses(key, src, out or OUT, from_png)
     missing = [s for s in STATES[key] if s not in loaded]
-    if missing:
+    if missing and not (FILL_IDLE and "idle" in loaded):
         problems.append(f"缺状态 {missing}")
+    elif missing:
+        print(f"提示 {key}：{'、'.join(missing)} 还没交，先用新的平常态顶上")
     anchors = set()
     for state, pose in loaded.items():
         problems += [f"{state}：{p}" for p in pose.problems(key)]
@@ -194,6 +218,11 @@ def build(key, src, out=None, from_png=False):
         meta = {"facing": pose.root.get("data-facing") or "", "anchor": [round(v * SCALE) for v in anchor],
                 "bounds": list(box)}
         files[f"{state}.png"] = full
+        if getattr(pose, "big_lines", None):
+            keep, pose.lines = pose.lines, pose.big_lines
+            files[f"{state}-big.png"] = pose.images()[0]
+            pose.lines = keep
+        meta["v3"] = True
         if key in BELLY:
             extent = mask.getbbox()
             share = solid(mask) / max(1, solid(full))
@@ -209,6 +238,14 @@ def build(key, src, out=None, from_png=False):
         v = items.iou(sils[a], sils[b])
         if v > SAME_IOU:
             print(f"提示 {key}：{a} 和 {b} 64 像素涂黑很像（重合 {v:.2f}），各状态本来就该认得出是同一位，盲认看动作")
+    if FILL_IDLE and "idle" in poses:
+        for state in missing:
+            files[f"{state}.png"] = files["idle.png"]
+            if "idle-big.png" in files:
+                files[f"{state}-big.png"] = files["idle-big.png"]
+            if "idle-belly.png" in files:
+                files[f"{state}-belly.png"] = files["idle-belly.png"]
+            poses[state] = dict(poses["idle"])
     return files, poses, problems, sils
 
 
@@ -237,16 +274,16 @@ def cross(results, out):
     old = others_idle(out, set(idle))
     for a, b in itertools.combinations(sorted(idle), 2):
         v = items.iou(idle[a], idle[b])
-        if v > PEOPLE_IOU:
+        if v > PEOPLE_IOU and not exempt(a, b):
             problems.append(f"{a} 和 {b} 平常态涂黑分不开（重合 {v:.2f}）")
     for a in idle:
         for b, sil in old.items():
             v = items.iou(idle[a], sil)
-            if v > PEOPLE_IOU:
+            if v > PEOPLE_IOU and not exempt(a, b):
                 problems.append(f"{a} 和 {b}（旧图）平常态涂黑分不开（重合 {v:.2f}）")
         for b, sil in item_sils().items():
             v = items.iou(idle[a], sil)
-            if v > ITEM_IOU:
+            if v > ITEM_IOU and not exempt(a, b):
                 problems.append(f"{a} 平常态和物品 {b} 涂黑撞了（重合 {v:.2f}）")
     return problems
 
@@ -425,7 +462,8 @@ def wall(name, keys, src, out):
 
 # ---------- 截图 ----------
 
-SHOT_PAGES = ["map", "event", "shop", "shop-dao", "wild", "night", "end"]
+SHOT_RES = ["1280x720", "3840x2160", "3440x1440"]   # 带鱼屏也截一套（统筹 12-27）
+SHOT_PAGES = ["pause", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
 
 
 def shots(name, keys, skip_import):
@@ -439,7 +477,7 @@ def shots(name, keys, skip_import):
     r = item_shots.run([item_shots.GODOT, "--headless", "--path", str(ROOT), "-s", "res://art/src/items/v3/tex_check.gd",
                         "--", *[f"dir:res://assets/art/characters/{k}" for k in keys]], timeout=1200)
     print("\n".join(x for x in r.stdout.splitlines() if x.startswith("TEX_"))[-300:])
-    for res in item_shots.RES:
+    for res in SHOT_RES:
         r = item_shots.run([sys.executable, "tests/view/screens/capture.py", res, *SHOT_PAGES], timeout=900)
         if "通过" not in r.stdout:
             raise SystemExit(r.stdout[-2000:] + r.stderr[-2000:])
@@ -464,10 +502,12 @@ def main():
     parser.add_argument("--write-to", type=Path, help="pack 写到别的目录（空跑用），默认写 --out")
     parser.add_argument("--raw-lines", action="store_true")
     parser.add_argument("--skip-import", action="store_true")
+    parser.add_argument("--fill-idle", action="store_true", help="没交齐的状态先用这位新的平常态顶上")
     args = parser.parse_args()
     src, out = args.src.resolve(), args.out.resolve()
-    global LINES_ON
+    global LINES_ON, FILL_IDLE
     LINES_ON = not args.raw_lines
+    FILL_IDLE = args.fill_idle
     if args.action in ("blind", "wall", "shots"):
         if not args.names:
             raise SystemExit(f"{args.action} 要给批名")

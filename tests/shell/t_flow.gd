@@ -233,15 +233,25 @@ func no_after_page() -> void:
 	t.ok(page == bv, "结果那一步还是战斗画面，不换战后分析页")
 	t.ok(not m.stage._pages.has("result"), "战后分析页一次都没建")
 	t.ok(absf(float(page.clock) - float(page.replay.score.duration)) < 0.01, "停在这一场的收场")
-	# 正常打完点「继续」：结果那一步不再单独停一下，直接往下走
+	# 正常打完（第六轮试玩一 3）：结果那一步停住、盖上胜负，等点「继续」才往下走，几倍速都一样
 	m.state = s
 	m.refresh()
 	m.on_action({"do": "next"})
 	for i: int in 120:
 		await tree.process_frame
+		if not m.busy() and str(m.state.get("phase", "")) == "result":
+			break
+	for i: int in 30:
+		await tree.process_frame
+	t.ok(str(m.state.get("phase", "")) == "result", "打完停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	var shown: Control = m.stage.page()
+	t.ok(shown.has_method("outcome_shown") and bool(shown.call("outcome_shown")), "结果那一步盖着胜负，等点继续")
+	m.on_action({"do": "next"})
+	for i: int in 120:
+		await tree.process_frame
 		if not m.busy() and str(m.state.get("phase", "")) not in ["battle", "result"]:
 			break
-	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "打完点继续，不停在结果那一步（现在是 %s）" % m.state.get("phase", ""))
+	t.ok(str(m.state.get("phase", "")) not in ["battle", "result"], "点了继续才往下走（现在是 %s）" % m.state.get("phase", ""))
 	await _done(m)
 
 

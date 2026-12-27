@@ -51,8 +51,8 @@
 {"id":"c06","name":"起手垫","slot":"lining","fx":{"share_pct":90,"add_abil":[{"on":"full","max":1,"do":[{"a":"$main","pct":100}]}]},"price":3,"text":"第一次触发效果翻倍，之后每次少 10%。"},
 {"id":"c07","name":"右牵垫","slot":"lining","fx":{"share_pct":85,"add_abil":[{"on":"out_fall","do":[{"a":"$main","pct":40}]}]},"price":2,"text":"右边的物品放块时，它也触发一次（效果 40%）；平时效果少 15%。"},
 {"id":"c08","name":"左学垫","slot":"lining","fx":{"share_pct":75,"add_act":[{"a":"copy","who":"in","v":40}]},"price":3,"text":"每次触发时，再复制左边物品的效果（1 级时 40%，等级越高复制得越多）；自己的效果少 25%。"},
-{"id":"c09","name":"轻快垫","slot":"lining","fx":{"set":{"speed":20,"pct":-17}},"price":2,"text":"触发快 20%，放的块轻 17%。总量一样，只是来得早。"},
-{"id":"c10","name":"铅块垫","slot":"lining","fx":{"set":{"speed":-20,"pct":32}},"price":2,"text":"触发慢 20%，放的块重 32%。"},
+{"id":"c09","name":"轻快垫","slot":"lining","fx":{"set":{"speed":20,"pct":-17}},"price":2,"text":"触发快 20%，放的块重量 −17%。总量一样，只是来得早。"},
+{"id":"c10","name":"铅块垫","slot":"lining","fx":{"set":{"speed":-20,"pct":32}},"price":2,"text":"触发慢 20%，放的块重量 +32%。"},
 {"id":"c11","name":"勤快垫","slot":"lining","fx":{"secs_pct":70},"price":2,"text":"计时变短，触发得更勤；每次的效果是原来的 {pct}。"},
 {"id":"c12","name":"搓团垫","slot":"lining","fx":{"share_pct":85,"add_act":[{"a":"fall","shape":"$out","share":20}]},"price":2,"text":"放完后，再照右边物品的形状放一小块；自己的效果少 15%。"},
 {"id":"c13","name":"倒序垫","slot":"lining","fx":{"reverse":true},"price":3,"text":"主效果的动作倒过来做：最后一个先做。"},
@@ -62,7 +62,7 @@
 {"id":"c17","name":"左牵垫","slot":"lining","fx":{"share_pct":85,"add_abil":[{"on":"in_fall","do":[{"a":"$main","pct":40}]}]},"price":2,"text":"左边的物品放块时，它也触发一次（效果 40%）；平时效果少 15%。"},
 {"id":"c18","name":"甩尾垫","slot":"lining","fx":{"act_pct":{"last":200,"rest":70}},"price":2,"text":"主效果最后一个动作效果翻倍，前面的少 30%。"},
 {"id":"c19","name":"提神垫","slot":"lining","fx":{"add_abil":[{"on":"start","do":[{"a":"open","who":"self","v":30}]}]},"price":3,"text":"战斗开始时加速一阵，速度加倍；物品越大，加速越短。"},
-{"id":"c20","name":"晚起垫","slot":"lining","fx":{"add_abil":[{"on":"start","do":[{"a":"lid","who":"self","v":20}]}],"set":{"pct":25}},"price":2,"text":"战斗开始时停止工作一阵（1 级时 2 秒，等级越高停得越久）；放的块重 25%。"},
+{"id":"c20","name":"晚起垫","slot":"lining","fx":{"add_abil":[{"on":"start","do":[{"a":"lid","who":"self","v":20}]}],"set":{"pct":25}},"price":2,"text":"战斗开始时停止工作一阵（1 级时 2 秒，等级越高停得越久）；放的块重量 +25%。"},
 {"id":"c21","name":"右学垫","slot":"lining","fx":{"share_pct":75,"add_act":[{"a":"copy","who":"out","v":40}]},"price":4,"text":"每次触发时，再复制右边物品的效果（1 级时 40%，等级越高复制得越多）；自己放的块少 25%。"},
 {"id":"c22","name":"渗水垫","slot":"lining","fx":{"share_pct":85,"add_act":[{"a":"pour","who":"in","share":15}]},"price":2,"text":"每次触发时，分出 15% 的效果，让左边的物品快进一点。"}
 ]

@@ -76,16 +76,17 @@ func paint() -> void:
 		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
 	if not guiding():
-		standing(body.who,118,736,130,mood(body))
-		words(Rect2(10,736,226,40),with_role(str(body.who)),24,PLUM,true,1)
+		# 店主放大到约两倍（统筹 12-27），站在话框左边，名字贴脚下
+		standing(body.who,150,728,230,mood(body))
+		words(Rect2(10,730,280,40),with_role(str(body.who)),24,PLUM,true,1)
 		if str(body.get("trait","")) != "":   # 这家店的特色，写在店主名字旁边
-			words(Rect2(250,694,1010,32),str(body.trait),24,GREEN,true,0)
+			words(Rect2(320,694,940,32),str(body.trait),24,GREEN,true,0)
 		if held.is_empty() and str(body.line) != "":
-			var bubble := Rect2(250,540,1010,150)
+			var bubble := Rect2(320,540,940,150)
 			draw_rect(bubble,PAPER)
 			draw_rect(bubble,INK,false,3)
-			shape([0,0,-34,40,24,0],PAPER,Vector2(250,640))
-			draw_line(Vector2(250,640),Vector2(216,680),INK,3)
+			shape([0,0,-34,40,24,0],PAPER,Vector2(320,640))
+			draw_line(Vector2(320,640),Vector2(286,680),INK,3)
 			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
 	money_hint(L.MONEY)
 	paint_shelf()
@@ -252,14 +253,14 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "货卖完了"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
-	var n: int = 3 if not services.is_empty() else 2
-	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
+	row_button(0,3,"reroll","刷新  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
-	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
 		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
+		row_button(1,3,"service",services[0] if services.size() == 1 else "改装和修理",{})
+	row_button(2,3,"leave","离开",{"do":"leave"})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:

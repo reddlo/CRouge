@@ -280,6 +280,10 @@ static func readers_text() -> String:
 			parts.append(JSON.stringify(a.get("if", {})))
 		for ch in sc.get("choices", []):
 			parts.append(JSON.stringify(ch.get("need", [])))
+			parts.append(JSON.stringify(ch.get("when", {})))
+		for ln in sc.get("lines", []):
+			if ln is Dictionary:
+				parts.append(JSON.stringify(ln.get("when", {})))
 	for dir in ["res://data/story/quests/", "res://data/run/", "res://data/systems/"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".json"):

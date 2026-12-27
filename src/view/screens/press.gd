@@ -289,6 +289,11 @@ static func resident_id(who: String) -> String:
 			_residents = {"names":{},"poses":{}}
 	return _residents.get("names",{}).get(who,PINYIN.get(who,"tishou"))
 
+## 新画法（v3）的立绘：自带粗轮廓，不用再垫剪纸白边。
+static func is_new_art(who: String, state: String = "idle") -> bool:
+	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})
+	return bool(poses.get(state,poses.get("idle",{})).get("v3",false))
+
 static func facing(who: String, state: String = "idle") -> String:
 	var id: String = resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
@@ -306,26 +311,35 @@ static func mood(data: Dictionary) -> String:
 	var tag: String = str(data.get("mood",data.get("pose",data.get("emotion",data.get("state","idle")))))
 	return _residents.get("states",{}).get(tag,tag)
 
-func portrait(who: String, state: String) -> Texture2D:
+## big：事件、结局用的大版（线按长边 340 像素换算，新图才有 <状态>-big.png，旧图退回小版）。
+func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
-	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
+	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest","stomp","down","plain","jia","gou","tao","dou","ding"]:
 		state = "idle"
-	var tex: Texture2D = image_at(folder+state+".png")
+	var tex: Texture2D = image_at(folder+state+"-big.png") if big and ResourceLoader.exists(folder+state+"-big.png") else null
+	if tex == null:
+		tex = image_at(folder+state+".png")
 	if tex == null and state != "idle":
 		tex = image_at(folder+"idle.png")
 	if tex == null:
 		tex = image_at("res://art/style/characters/%s-%s.png" % [PEOPLE.get(who,"handle"),state])
 	return tex
 
+## 显示长边超过 BIG_FROM 的（事件、结局、图鉴），新图用大版，线不会被拉得太粗。
+const BIG_FROM := 300.0
+
 func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
-	stamp(portrait(who,state),rect,tint)
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(rect.get_center().x,rect.end.y))
+	stamp(portrait(who,state,maxf(rect.size.x,rect.size.y) > BIG_FROM),rect,tint)
 
 func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
-	var tex: Texture2D = portrait(who,state)
+	var big: bool = span > BIG_FROM
+	var tex: Texture2D = portrait(who,state,big)
 	if tex == null:
 		return
-	var fk: String = "%s/%s" % [who, state]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
+	var fk: String = "%s/%s%s" % [who, state, "/big" if big else ""]  # 按人和姿态记脚底，不拿纹理当键（缓存丢掉的图不会被这里拽住）
 	if not _feet.has(fk):
 		var img: Image = tex.get_image()
 		if img.is_compressed():
@@ -334,7 +348,23 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 		_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
 	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(x,y))
 	draw_texture_rect(tex,rect,false)
+
+## 提手一点点动（统筹 12-27）：每 3.2 秒落地压一下（竖着扁 4%、横着宽 2%，0.3 秒回来），脚底不动；关掉动效就不动。
+## 画面要持续重画才看得见；不重画的页停在原样。
+func hero_squash(rect: Rect2, foot: Vector2) -> Rect2:
+	if Cut.motion <= 0:
+		return rect
+	var t: float = fmod(Time.get_ticks_msec()/1000.0, 3.2)
+	if t > 0.3:
+		return rect
+	var k: float = sin(t/0.3*PI)
+	var s := Vector2(1.0+0.02*k, 1.0-0.04*k)
+	var size: Vector2 = rect.size*s
+	var pos := Vector2(foot.x-(foot.x-rect.position.x)*s.x, foot.y-(foot.y-rect.position.y)*s.y)
+	return Rect2(pos,size)
 
 ## fill：货卡、背包、图鉴里撑满图框（留一成边）并在左下角标格数；架子和战斗照旧按格数画。
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1, fill: bool = false) -> void:
@@ -365,7 +395,20 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		slab(r.grow(-7-tier*2),PAPER)
 		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
 
+## 新画风的天兜和远跷跷板（extra03 的贴图画好之前，先从中街那张新场景里取，统筹 12-27）
+const NEW_SKY := "res://assets/art/scenes/v3/dangzhong-sky.png"
+const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
+const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板面 y 830）
+
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
+	if ResourceLoader.exists(NEW_SKY):
+		var tex: Texture2D = Art.scene(NEW_SKY)
+		if tex != null:
+			draw_texture_rect(tex,Rect2(-margin.x,0,1920+margin.x*2,1080*lerpf(1.0,1.89,depth)),false)
+			return
+	_old_sky(depth,anchor)
+
+func _old_sky(depth: float, anchor: Vector2) -> void:
 	var low: float = 86 + 152 * depth
 	var edge: float = 1920+margin.x-anchor.x
 	shape([0,-200,edge,-200,edge,4,958,low*0.43,823,low*0.84,655,low,
@@ -385,6 +428,15 @@ func water(y: float) -> void:
 		shape([0,0,181,-4,239,5,93,8],PAPER,p)
 
 func far_board(pos: Vector2) -> void:
+	if ResourceLoader.exists(NEW_GROUND):
+		var tex: Texture2D = Art.scene(NEW_GROUND)
+		if tex != null:
+			var k: float = 347.0/FAR_SRC.size.x
+			draw_texture_rect_region(tex,Rect2(pos-Vector2(0,(830-FAR_SRC.position.y)*k),FAR_SRC.size*k),FAR_SRC)
+			return
+	_old_far_board(pos)
+
+func _old_far_board(pos: Vector2) -> void:
 	beam(Rect2(pos,Vector2(347,13)))
 	shape([81,26,117,10,139,10,163,26,81,26],INK,pos)
 	shape([232,0,232,-16,245,-21,245,-50,284,-50,284,-21,299,-15,299,0],INK,pos)
