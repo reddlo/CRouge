@@ -170,10 +170,22 @@ func _show_battle(data: Dictionary) -> void:
 		current.call("show_view", data)
 		return
 	_need_log(body.get("me", {}), body.get("foe", {}), body.get("opts", {}))
+	# 审查四 16：旧版本存下的战斗，用现在的规则重打胜负可能相反。这种局不重放，按存档里记的胜负直接到结果。
+	if _stale(data):
+		acted.emit({"do": "next"})
+		return
 	if _resume("battle"):
 		return
 	if _battle.has("run"):
 		_setup_battle()
+
+
+## 存档里记的胜负和现在重打的不一样（旧规则打的那一场）。
+func _stale(data: Dictionary) -> bool:
+	var saved := int(data.get("shell", {}).get("winner", -9))
+	if saved == -9 or not _battle.has("run") or _battle.run.has("error"):
+		return false
+	return int(_battle.run.get("winner", saved)) != saved
 
 
 ## 结果那一步（主人 12-26：战后分析页撤掉、「改一处再压一次」拿掉）：停在这一场战斗的收场，
@@ -188,8 +200,11 @@ func _show_after(data: Dictionary) -> void:
 		_need_log(src.get("me", {}), src.get("foe", {}), src.get("opts", {}))
 	if not _battle.has("run"):
 		return
-	if int(_shown_key.get("battle", -1)) != int(_battle.key):
+	var stale := _stale(data)
+	if int(_shown_key.get("battle", -1)) != int(_battle.key) or stale:
 		_setup_battle()
+	if stale and current.get("replay") != null:
+		current.get("replay").get("options")["stale"] = true   # 板上是重打的样子，收场只看结果那张
 	if current.has_method("seek_seconds") and bool(current.get("ready_to_play")):
 		current.call("pause")
 		current.call("seek_seconds", float(current.get("replay").get("score").get("duration")))

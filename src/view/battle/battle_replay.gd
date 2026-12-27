@@ -398,7 +398,8 @@ func _bucket(e: Dictionary, n: int, x: Dictionary) -> void:
 		"抢":
 			_claim_free()
 			state.base = int(x.left)
-			state.since = int(e.t)
+			# 审查四 8：多装发生在「装不进水」期间时，到期前一拍之前都不再涨
+			state.since = maxi(int(e.t), int(state.dry[int(e.o)])-1)
 
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:
