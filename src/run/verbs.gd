@@ -12,7 +12,7 @@ const NEED_SPEC := {
 const DO_SPEC := {
 	"gain_plank": {"id": "str", "price": "int"}, "money": "int",
 	"gain_item": {"size": "int", "tier": null, "fam": "str", "from": "str", "tonight_only": "bool", "id": "str"},
-	"lose_item": "str", "quest_in": null, "quest_give": null, "take_out": "str", "nest": {"uid": "str", "into": "str"},
+	"lose_item": "str", "pawn": {"item": "str", "to": "str"}, "quest_in": null, "quest_give": null, "take_out": "str", "nest": {"uid": "str", "into": "str"},
 	"tier_up": "str", "dent": {"who": "str", "dent": "str", "id": "str"}, "flaw_off": {"who": "str", "to": "str"},
 	"off_tonight": "str", "switch": {"who": null, "key": "str", "v": null, "span": "str"}, "lock_inner": "str",
 	"arch": ["prop", "prop_lean", "carry"], "foe": "str", "flag": "str", "unflag": "str",
@@ -25,7 +25,7 @@ const DO_SPEC := {
 	"fam5": "str", "deliver": null,
 }
 ## 动词名单（老调用方用；和 DO_SPEC 的键一致，测试查）。
-const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
+const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "pawn", "quest_in", "quest_give", "take_out", "nest", "tier_up", "dent",
 	"flaw_off", "off_tonight", "switch", "lock_inner", "arch", "foe", "flag", "unflag", "person", "stall", "step",
 	"help", "place", "fam_open", "say", "quest_double", "gain_part", "away", "debt", "repay", "recall",
 	"bench", "flag_ever", "nails", "high", "plank", "wild", "heal_quest", "fam5", "deliver", "peek"]
@@ -158,6 +158,8 @@ static func taken_refs(ch: Dictionary) -> Array:
 			continue
 		if v.has("lose_item"):
 			out.append(str(v["lose_item"]))
+		if v.has("pawn") and v["pawn"] is Dictionary:
+			out.append(str(v["pawn"].get("item", "")))
 		elif v.has("away") and v["away"] is Dictionary:
 			out.append(str(v["away"].get("item", "")))
 	return out
@@ -278,6 +280,26 @@ static func _apply_item(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				item_of(state, bind, x)["inner"] = null
 			else:
 				RunShelf.take(state, ref(bind, x))
+		"pawn":
+			# 押给某位：东西从你这儿拿走，记在 kept_by 里，立「<to>.收了你的」；以后花钱能原样赎回（gain_item from 它），
+			# 它来当对手时挂在它架子最外头（统筹 12-27 写作线第 5 条：「在我这儿长大的」那场要有路可走）
+			var it := target(state, bind, x.get("item", ""))
+			var to := str(x.get("to", ""))
+			if it.is_empty() or to == "":
+				return true
+			var taken: Dictionary
+			if is_inner(bind, x.get("item", "")):
+				taken = (it as Dictionary).duplicate(true)
+				item_of(state, bind, x.get("item", ""))["inner"] = null
+			else:
+				taken = RunShelf.take(state, ref(bind, x.get("item", "")))
+			if taken.is_empty():
+				return true
+			taken["cell"] = 0
+			var kept: Array = state.get("kept_by", [])
+			kept.append({"to": to, "item": taken})
+			state["kept_by"] = kept
+			state["flags"]["%s.收了你的" % to] = true
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
 			if _into_pick(x):

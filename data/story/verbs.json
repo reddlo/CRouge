@@ -82,6 +82,12 @@
       "from": "4-run scrap",
       "label": "（交出{x}）"
     },
+    "pawn": {
+      "args": "{item:'$x', to:'居民'}",
+      "settle": "把这件押给它：从你这儿拿走，记在 kept_by，立「<to>.收了你的」；以后 gain_item 写 from:<to> 就是原样赎回；它当对手时挂在它架子最外头",
+      "from": "state.kept_by",
+      "label": "（把这件押给它，以后能花钱赎回）"
+    },
     "quest_in": {
       "args": "{quest:编号, into:$x|pick}",
       "settle": "托付进肚：state.quests 加一条 {id, uid, since:今天, due:今天+托付天数}，物品 quest 写上编号。into 为 pick 时只列肚空着的",

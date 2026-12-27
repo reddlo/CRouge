@@ -133,6 +133,10 @@
       "id": "str"
     },
     "lose_item": "str",
+    "pawn": {
+      "item": "str",
+      "to": "str"
+    },
     "quest_in": null,
     "quest_give": null,
     "take_out": "str",
