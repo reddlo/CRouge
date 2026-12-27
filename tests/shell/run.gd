@@ -34,6 +34,7 @@ func _initialize() -> void:
 ## 要进场景树、要等帧的测试（主入口的流程）放在这里。
 func _async() -> void:
 	await load("res://tests/shell/t_flow.gd").new(self).all()
+	_wipe(ProjectSettings.globalize_path(TMP_ROOT))   # 跑完把这一次的临时目录删掉
 	for f: String in fails:
 		print("失败：", f)
 	print("外壳测试 %d 条，失败 %d 条" % [count, fails.size()])
@@ -46,10 +47,25 @@ func ok(cond: bool, what: String) -> void:
 		fails.append(what)
 
 
+## 临时存档目录都放在 user://dev/tmp/shell-test/ 下（编辑器引擎的用户目录），跑完整个删掉；
+## 以前直接放 user:// 根，在 %APPDATA%\HeavyEnd\ 下攒了六千多个 shell-test-* 目录。
+const TMP_ROOT := "user://dev/tmp/shell-test/"
+
 func temp_dir(tag: String) -> String:
-	var d := "user://shell-test-%s-%d/" % [tag, Time.get_ticks_usec()]
+	var d := TMP_ROOT.path_join("%s-%d" % [tag, Time.get_ticks_usec()])+"/"
 	DirAccess.make_dir_recursive_absolute(d)
 	return d
+
+
+static func _wipe(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for sub: String in dir.get_directories():
+		_wipe(path.path_join(sub))
+	for f: String in dir.get_files():
+		DirAccess.remove_absolute(path.path_join(f))
+	DirAccess.remove_absolute(path)
 
 
 func t_args() -> void:
@@ -186,7 +202,7 @@ func t_preview() -> void:
 
 
 class FakeMain extends Node:
-	var store := Store.new("user://shell-test-none/")
+	var store := Store.new("user://dev/tmp/shell-test/none/")
 	var meta := {"runs": 0}
 	var prefs := Store.DEFAULTS.duplicate()
 	var args := {}

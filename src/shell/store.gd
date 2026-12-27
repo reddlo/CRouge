@@ -2,7 +2,6 @@ extends RefCounted
 ## 读写存档的胶水：run.json、meta.json 走一局骨架的 RunSave（先写临时文件再改名、留上一版、认不得版本另存不删）；
 ## settings.json 由外壳自己管。所有函数出错都回一句人话，不吞。
 
-const DIR := "user://heavyend/"
 const Migrate := preload("res://src/shell/migrate.gd")
 const SETTINGS_V := 1
 const DEFAULTS := {
@@ -12,12 +11,12 @@ const DEFAULTS := {
 	"auto_fast": true,
 }
 
-var dir: String = DIR
+var dir: String = RunSave.home()
 var errors: Array[String] = []
 
 
-func _init(folder: String = DIR) -> void:
-	dir = folder
+func _init(folder: String = "") -> void:
+	dir = folder if folder != "" else RunSave.home()
 
 
 func settings_path() -> String:

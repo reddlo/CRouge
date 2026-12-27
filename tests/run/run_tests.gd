@@ -5,7 +5,7 @@ extends SceneTree
 
 var fails: Array = []
 var passed := 0
-const TMP := "user://test_run_save/"
+const TMP := "user://dev/tmp/test_run_save/"   # 编辑器引擎的临时目录，不碰玩家的用户目录
 
 
 var guard: Logger
