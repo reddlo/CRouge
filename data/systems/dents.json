@@ -8,7 +8,7 @@
 {"id":"daoliu","name":"倒流","src":"交货","fx":{"eng":{"backflow":true}},"text":"它快进过头多出来的秒数，改转给左边的物品。"},
 {"id":"tiezhe","name":"跟右形","src":"交货","fx":{"share_pct":55,"add_act":[{"a":"fall","shape":"$out","share":45}]},"text":"它放的块有一半变成右边物品的形状。"},
 {"id":"qiangsheng","name":"先装水","src":"交货","fx":{"eng":{"free_call":10}},"text":"我方第一次碰到水时，水桶里先有 1 桶水。"},
-{"id":"busuan","name":"能多装","src":"交货","fx":{"belly_free":true},"text":"里面装着委托时，也能再放进一件小物品，也能存东西、吃东西。"},
+{"id":"busuan","name":"能多装","src":"交货","fx":{"belly_free":true},"text":"里面装着委托时，也能再放进一件小物品，也能攒东西、吃东西。"},
 {"id":"ji","name":"开场加速","src":"交货","fx":{"add_abil":[{"on":"start","do":[{"a":"open","who":"self","v":30}]}]},"text":"战斗开始时加速一阵，第一次触发来得更早。"},
 {"id":"zhanzhu","name":"站稳","src":"交货","fx":{"set":{"nailed":true}},"text":"它放下的块都会被固定。"},
 {"id":"she","name":"存一次","src":"交货","fx":{"eng":{"owe":1,"owe_bonus":50}},"text":"第一次触发不放块，第二次一起放，再多 50%。"},

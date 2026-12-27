@@ -223,12 +223,12 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("doujia", [0], ["共 "], ["各一份"], "8"))
-	out.append_array(_both("biandan", [0], ["共 "], [], "8"))
-	out.append_array(_both("huojie", [2, 3], ["左边所有物品、自己和右边所有物品，都把存的重量全部放下来"], [], "8"))   # 减法后左右一起放挪到 3 级
+	out.append_array(_both("doujia", [0], ["共重 "], ["各一份"], "8"))
+	out.append_array(_both("biandan", [0], ["共重 "], [], "8"))
+	out.append_array(_both("huojie", [2, 3], ["左边所有物品、自己和右边所有物品，都把攒的重量全部放下来"], [], "8"))   # 减法后左右一起放挪到 3 级
 	for tier in [2, 3]:
 		var t := _static("huojie", tier)
-		if not t.contains("左边所有物品、自己和右边所有物品，都把存的重量全部放下来"):   # 三处并成一个主语（统筹 12-27）
+		if not t.contains("左边所有物品、自己和右边所有物品，都把攒的重量全部放下来"):   # 三处并成一个主语（统筹 12-27）
 			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
 	out.append_array(_both("yihezhongli", [0, 3], ["对方内侧"], [], "8"))
 	out.append_array(_both("liqianxia", [0], ["对方内侧"], [], "8"))
@@ -259,7 +259,7 @@ static func copy_cases() -> Array:
 
 # ---------- 10 补：卡上出现、词表里有的词，terms 一个不漏 ----------
 
-const LISTED := ["快进", "倒退", "减速", "封住", "加速", "固定", "方块", "圆球", "泥巴", "气泡", "内侧", "外侧", "存"]
+const LISTED := ["快进", "倒退", "减速", "封住", "加速", "固定", "方块", "圆球", "泥巴", "气泡", "内侧", "外侧", "攒"]
 
 
 static func term_scan_cases() -> Array:
@@ -328,7 +328,7 @@ static func star_cases() -> Array:
 
 # ---------- 统筹 12-27 第二遍大白话：十处说法 ----------
 
-const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重", " 重量的",
+const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重",
 	"有水溢出", "溢出的水", "有水流掉", "流掉的水", "流进来的水", "流过它的水", "水装不下"]   # 后一行：物品身上不说「水」（统筹 12-27）
 
 
@@ -345,7 +345,7 @@ static func plain2_cases() -> Array:
 	out.append_array(_both("chenggan", [0], ["倍数 -1，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
-	out.append_array(_both("douyanban", [0], ["放一个 22 重"], [], "12-27"))
+	out.append_array(_both("douyanban", [0], ["放一个重 22"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
 		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):
