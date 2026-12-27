@@ -18,14 +18,14 @@ func _run() -> void:
 	var went := [0]
 	view.continue_requested.connect(func() -> void: went[0] += 1)
 	view.seek_seconds(view.replay.score.duration)
-	view.show_outcome({"winner":0,"gain":{"money":5,"items":[{"name":"秤杆"}]},"high":1})
+	view.show_outcome({"winner":0,"gain":{"money":5,"items":[{"name":"放大镜"}]},"high":1})
 	view._redraw()
 	await process_frame
 	await process_frame
 	var texts := ""
 	for e: Dictionary in Cut.tracked(view._overlay):
 		texts += str(e.text)+"|"
-	for want: String in ["胜利|","拿到：5 金币、秤杆|","还能输 2 次|","继续|","重看战斗|"]:
+	for want: String in ["胜利|","拿到：5 金币、放大镜|","还能输 2 次|","继续|","重看战斗|"]:
 		if not texts.contains(want):
 			bad.append("收场没写「%s」" % want.trim_suffix("|"))
 	view._click(HUD.OUTCOME_AGAIN.get_center())

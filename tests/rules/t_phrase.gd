@@ -110,5 +110,5 @@ static func _round5_case() -> Array:
 	if not PhraseStar.star_note("guntong", 2).begins_with("更强：圆球 "):
 		out.append("滚桶升 3 级只是数字变大，要写「更强：圆球 A → B 重」：%s" % PhraseStar.star_note("guntong", 2))
 	if not PhraseStar.star_note("lulu", 2).begins_with("解锁新效果。"):
-		out.append("辘轳升 3 级真多了效果，要写「解锁新效果。」加新的那一行：%s" % PhraseStar.star_note("lulu", 2))
+		out.append("纺车升 3 级真多了效果，要写「解锁新效果。」加新的那一行：%s" % PhraseStar.star_note("lulu", 2))
 	return out

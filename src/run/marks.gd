@@ -124,11 +124,18 @@ static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> A
 			if k == "money" and after.begins_with("delivered:") and int(v[k]) > 0:
 				continue
 			var t := _text(state, k, v[k], bind).trim_prefix("这一局")
+			var w := when
+			if k == "stall":
+				# 下文里的期限从那天算起：「明天起……今天」会打架，改成「明天」「连着两天」
+				var days := int(v[k].get("days", 0)) if v[k] is Dictionary else 0
+				t = t.replace("今天", "").replace("到明晚为止", "连着两天")
+				if days == 1 and w == "明天起":
+					w = "明天"
 			if after.begins_with("stall:") and k == "stall":
 				t = t.trim_prefix(_shop_of(RunWords.who_show(after.get_slice(":", 1))))  # 别念两遍店名
 			if t != "":
 				var sd := side_of(k, v[k])
-				out.append({"text": (GOOD if sd == 1 else (BAD if sd == -1 else "")) + "%s，%s" % [when, t], "loss": sd == -1, "good": sd == 1})
+				out.append({"text": (GOOD if sd == 1 else (BAD if sd == -1 else "")) + "%s，%s" % [w, t], "loss": sd == -1, "good": sd == 1})
 	return out  # 只说一句话的下文（明早谁来找你）说不清好坏，不写（统筹 12-27）
 
 

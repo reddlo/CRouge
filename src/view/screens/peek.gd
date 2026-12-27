@@ -617,8 +617,9 @@ func extra_rows(card: Dictionary) -> Array[Dictionary]:
 		if name == "":
 			continue
 		if d is Dictionary:
-			# 一个强化一行，只写名字（一行放得下），效果停在图标上看
-			out.append({"text":"强化："+str(d.get("name",name)),"group":"dents","id":str(d.get("id",d.get("name",""))),
+			# 一个强化一行：名字后面接一句效果（跟配件一样，用悬停说明里那句），放不下就这一行折行，字号不缩
+			var said: String = str(d.get("name",""))+("  "+str(d.text) if str(d.get("text","")) != "" else "")
+			out.append({"text":"强化："+(said if said.strip_edges() != "" else name),"group":"dents","id":str(d.get("id",d.get("name",""))),
 				"title":"强化 · "+str(d.get("name","")),"effect":str(d.get("text",""))})
 		else:
 			out.append(plain.call("强化："+name))

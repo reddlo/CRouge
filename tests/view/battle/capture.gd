@@ -744,7 +744,7 @@ func _full_night() -> Dictionary:
 func _outcome() -> void:
 	_start("day3-1")
 	view.seek_seconds(view.replay.score.duration)
-	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"秤杆"}]},"high":1})
+	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"放大镜"}]},"high":1})
 	await _take("win")
 	view.show_outcome({"winner":1,"gain":{},"high":2})
 	await _take("lose")

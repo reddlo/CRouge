@@ -88,4 +88,4 @@ func test_held_quest_accepted(t) -> void:
 		if S.accept_quest(H.hand(1, str(id)), "banjuhua", 3)["ok"]:
 			n += 1
 	t.ok(n * 2 > ids.size(), "卡住的半句话：大多数物品收得下（%d / %d）" % [n, ids.size()])
-	t.passed(S.accept_quest(H.hand(1, "menkan"), "banjuhua", 3), "禁行牌收得下卡住的半句话")
+	t.passed(S.accept_quest(H.hand(1, "menkan"), "banjuhua", 3), "捕鼠夹收得下卡住的半句话")
