@@ -31,7 +31,11 @@ func paint() -> void:
 		columns.append(["今晚收入",body.gains.map(plain)])
 	if not body.events.is_empty():
 		columns.append(["得到的东西",body.events.map(plain)])
-	var w: float = 1220.0/maxi(1,columns.size())
+	var foe: String = str(body.get("foe",""))
+	var width: float = 700.0 if foe != "" else 1220.0
+	if foe != "":
+		foe_corner(foe)
+	var w: float = width/maxi(1,columns.size())
 	for i: int in columns.size():
 		var col := Rect2(30+i*w,0,w-20,0)
 		heading(columns[i][0],180,col)
@@ -80,6 +84,23 @@ static func tomorrow_text(text: String) -> String:
 			var what: String = parts[i].trim_suffix("开了")
 			parts[i] = "从明天起可以"+str(OPENED.get(what,what))
 	return "，".join(parts)+"。"
+
+## 右边：今晚对手的大立绘（你赢了它受挫，你输了它起劲），上面一个话框放它那一句（body.foe_say，和胜负页同一句）。
+func foe_corner(who: String) -> void:
+	var won: String = str(body.get("won",""))
+	var state: String = "upset" if won == "win" else ("eager" if won == "lose" else "idle")
+	standing(who,1010,760,430,state)
+	var say: Dictionary = body.get("foe_say",{}) if body.get("foe_say") is Dictionary else {}
+	var text: String = str(say.get("text",""))
+	var bubble := Rect2(760,190,500,120)
+	draw_rect(bubble,PAPER)
+	draw_rect(bubble,INK,false,3)
+	shape([0,0,30,0,10,34],PAPER,Vector2(960,bubble.end.y-2))
+	draw_line(Vector2(960,bubble.end.y),Vector2(970,bubble.end.y+34),INK,3)
+	draw_line(Vector2(990,bubble.end.y),Vector2(970,bubble.end.y+34),INK,3)
+	if text != "":
+		words(bubble.grow(-16),text,28,INK,false,0,2)
+	words(Rect2(760,768,500,40),with_role(who),26,PLUM,true,1)
 
 func paint_overlay() -> void:
 	if overlay != "bond":
