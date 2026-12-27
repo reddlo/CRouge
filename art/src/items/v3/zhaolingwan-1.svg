@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
-  <g id="base">
+  <g id="pad">
     <path d="M 72.59 283.25L 130.14 289.83L 109.48 297.84L 72.59 283.25ZM 43.38 271.7L 66.8 262.7L 64.83 280.18Z" fill="#594469"/>
     <path d="M 129.63 313.19L 347.2 229.65L 410.24 256.12L 195.73 339.34Z" fill="#594469"/>
     <path d="M 74.99 190.23L 141.09 216.38L 355.6 133.16L 292.56 106.69Z" fill="#594469"/>
@@ -19,7 +19,7 @@
     <path d="M 74.99 190.23L 141.09 216.38L 355.6 133.16L 292.56 106.69Z" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M 141.09 216.38L 169.36 294.31" fill="none" stroke="#181926" stroke-width="16"/>
   </g>
-  <g id="cut">
+  <g id="cuts">
     <path d="M 237.66 348.72L 292.57 327.32M 306.71 322.16L 315.59 318.47" fill="none" stroke="#181926" stroke-width="8"/>
     <path d="M 183.02 225.76L 237.93 204.36M 252.07 199.2L 260.95 195.51" fill="none" stroke="#181926" stroke-width="8"/>
   </g>

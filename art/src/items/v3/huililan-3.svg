@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
-  <g id="base">
+  <g id="pad">
     <path d="M 180.36 395.06L 358.61 385.72L 374.9 459.42L 172.82 470.01Z" fill="#594469"/>
     <path d="M 180.36 395.06L 358.61 385.72L 374.9 459.42L 172.82 470.01Z" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M 232.31 291.97Q 261.59 358.3 202.84 386.24L 203.24 393.86L 336.69 386.87L 336.29 379.24Q 275.14 361.42 297.13 288.58Z" fill="#748249"/>
@@ -17,7 +17,7 @@
     <path d="M 106.28 57.7Q 252.68 42.38 397.97 42.42L 397.06 79.74Q 250.87 80.71 111.09 94.73Z" fill="#748249" stroke="#181926" stroke-width="16"/>
     <path d="M 106.28 57.7Q 252.68 42.38 397.97 42.42" fill="none" stroke="#181926" stroke-width="26"/>
   </g>
-  <g id="cut">
+  <g id="cuts">
     <path d="M 151.92 126.04Q 160.78 203.96 190.23 236.83M 207.53 256.95L 217.51 265.03" fill="none" stroke="#181926" stroke-width="8"/>
     <path d="M 151.88 70.61L 233.76 64.4" fill="none" stroke="#fffcf3" stroke-width="8"/>
     <path d="M 209.35 419.35L 275.12 415.9" fill="none" stroke="#fffcf3" stroke-width="8"/>
