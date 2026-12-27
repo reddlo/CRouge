@@ -63,7 +63,11 @@
     },
     {
       "text": "替它们解开绳子",
-      "need": [],
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
       "now": [
         {
           "person": {
@@ -71,12 +75,19 @@
             "key": "closed",
             "days": 1
           }
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:晒两天"
+          }
         }
       ],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "晾衣杆飘到隔壁晒场去了。"
+        "aside": "晾衣杆飘到隔壁晒场去了，杆上晾的一件小东西掉在你脚边。"
       },
       "later": [
         {

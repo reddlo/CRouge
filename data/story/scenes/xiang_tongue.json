@@ -1,6 +1,6 @@
 {
   "id": "xiang_tongue",
-  "title": "在里头撞沿",
+  "title": "押在当铺的铃舌",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -86,12 +86,15 @@
             "v": 1,
             "days": 2
           }
+        },
+        {
+          "help": "响得很"
         }
       ],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "柜里铛了一声。铃铛往后一缩，又凑了回来。"
+        "aside": "柜里铛了一声。当铺不吭声了，铃铛却乐得直晃。"
       },
       "later": []
     },

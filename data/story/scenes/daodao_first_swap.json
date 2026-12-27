@@ -82,10 +82,17 @@
           }
         }
       ],
-      "now": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "peek": "next_trick"
+        }
+      ],
       "reply": {
         "who": "倒倒",
-        "text": "{fl}的缺陷「{flaw_nick}」我卸得下来，可卸下来放谁那儿？"
+        "text": "{fl}的缺陷「{flaw_nick}」我认得。明晚那家也带着一样的：{next_trick}"
       },
       "later": []
     }

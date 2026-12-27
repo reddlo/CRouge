@@ -1,6 +1,6 @@
 {
   "id": "xiang_count_tip",
-  "title": "外侧两件",
+  "title": "铃铛在数你的物品",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [

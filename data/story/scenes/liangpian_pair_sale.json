@@ -75,9 +75,26 @@
       "later": []
     },
     {
-      "text": "只要其中一件",
-      "need": [],
+      "text": "花三个金币只买一件",
+      "need": [
+        {
+          "money": 3
+        },
+        {
+          "free_cell": 1
+        }
+      ],
       "now": [
+        {
+          "money": -3
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:两片"
+          }
+        },
         {
           "stall": {
             "who": "两片",
@@ -89,18 +106,18 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "你跟厚的说，这位要拆。"
+        "text": "你跟厚的说，这位要拆。……卖是卖了，下回贵点。"
       },
       "later": []
     },
     {
-      "text": "把绳解开",
+      "text": "不买，走开",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "两件货往两边倒。夹板同时往中间靠了一点。"
+        "aside": "两件货晃了晃，挨得更紧了。"
       },
       "later": []
     }
