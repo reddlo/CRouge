@@ -353,10 +353,19 @@ func whole_talk() -> void:
 		if not said.is_empty():
 			rows.append((with_role(who)+"：" if who != "" else "")+said)
 	var box := Rect2(729,696,1130,240)
-	var h: float = box.size.y/maxi(1,rows.size())
+	# 按每句要几行分高度（长句多分一点）：均分时四句以上每句只剩一行，大字号下长句出框
+	var px: int = roundi(28*(1.25 if large else 1.0))
+	var need: Array[int] = []
+	var total: int = 0
+	for row: String in rows:
+		need.append(maxi(1,ceili(width(_body,row,px)/box.size.x)))
+		total += need[-1]
+	var y: float = box.position.y
 	for i: int in rows.size():
-		var lines: int = maxi(1,floori(h/(28*(1.25 if large else 1.0)*1.17)))
-		words(Rect2(box.position.x,box.position.y+h*i,box.size.x,h),rows[i],28,INK,false,0,lines)
+		var h: float = box.size.y*need[i]/maxi(1,total)
+		var lines: int = maxi(need[i],floori(h/(px*1.17)))
+		words(Rect2(box.position.x,y,box.size.x,h),rows[i],28,INK,false,0,lines)
+		y += h
 
 func trigger(id: String) -> void:
 	if id.begins_with("answer") and not _choices_ready:
