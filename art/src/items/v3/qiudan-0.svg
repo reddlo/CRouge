@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="qiudan" data-name="球胆" data-slots="2" data-tier="0" data-hook="242 64" data-mouth="243 104" data-open="256 451">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <circle fill="#594469" cx="238" cy="257" r="195"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="273 90" data-mouth="238 126" data-open="256 401">
+  <g id="pad"/>
+  <g id="belly" transform="translate(51.2 51.2) scale(0.8 0.8)">
+    <path d="M208 65L250 78L286 55L275 111C276 164 455 134 455 288C455 384 368 429 246 429C122 429 43 377 43 283C43 145 226 157 226 112Z" fill="#FFFCF3"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M195 67 Q278 47 349 97 C285 196 285 317 349 417 Q278 467 195 447 C100 350 100 164 195 67 Z"/>
+  <g id="ink" transform="translate(51.2 51.2) scale(0.8 0.8)">
+    <path d="M227 418L203 457M244 414L237 470M259 416L275 467M272 419L304 457" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M208 65L250 78L286 55L275 111C276 164 455 134 455 288C455 384 368 429 246 429C122 429 43 377 43 283C43 145 226 157 226 112Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M208 65L250 78L286 55L275 113L255 128Q196 172 176 251Q144 355 224 427Q55 409 45 296Q35 189 165 152Q224 129 226 112Z" fill="#594469"/>
+    <path d="M208 65L250 78L286 55L275 111C276 164 455 134 455 288C455 384 368 429 246 429C122 429 43 377 43 283C43 145 226 157 226 112Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M226 116Q-11 300 192 419 M255 128Q101 316 224 427 M272 116Q467 301 271 427" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M286 417Q412 378 422 253Q428 217 465 199Q431 241 472 303Q484 405 286 417Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M353 190Q408 214 401 267Q394 223 353 190Z" fill="#181926"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <circle fill="none" stroke="#181926" stroke-width="26" cx="238" cy="257" r="195"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M195 67 C100 164 100 350 195 447 M349 97 C285 196 285 317 349 417"/>
-    <path d="M395 132 L438 91 L479 137 L431 179 Z"/>
-  </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path fill="none" stroke="#181926" stroke-width="8" d="M118 155 L162 172 M102 220 L146 225 M102 292 L146 287 M118 359 L162 342 M294 157 L338 172 M279 220 L323 225 M279 292 L323 287 M294 355 L338 340"/>
-    <path d="M420 131 L440 115 L450 128 L427 143 Z"/>
+  <g id="cuts" transform="translate(51.2 51.2) scale(0.8 0.8)">
+    <path d="M76 219Q105 172 185 150Q122 178 76 219Z M117 343Q129 383 176 406Q140 375 117 343Z" fill="#FFFCF3"/>
   </g>
 </svg>

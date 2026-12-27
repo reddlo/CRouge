@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="263 105" data-mouth="218 204" data-open="256 389">
+  <g transform="translate(-4.4 51.5) scale(1.017 0.799) matrix(1.035 -0.215 0 0.915 -9 72)" id="pad">
+    <path d="M41 214Q41 50 142 50H364Q471 50 471 213L390 249H41Z" fill="#748249"/>
+    <path d="M390 249Q389 95 297 50H364Q471 50 471 213V389L390 450Z" fill="#748249"/>
+  </g>
+  <g transform="translate(-4.4 51.5) scale(1.017 0.799) matrix(1.035 -0.215 0 0.915 -9 72)" id="belly">
+    <path d="M41 183H390V450H41Z" fill="#FFFCF3"/>
+  </g>
+  <g transform="translate(-4.4 51.5) scale(1.017 0.799) matrix(1.035 -0.215 0 0.915 -9 72)" id="ink">
+    <path d="M41 249H390L471 213M390 249V450" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M41 183H380M69 111H354" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M390 249Q389 95 297 50H364Q471 50 471 213V389L390 450Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M390 249L471 213" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M41 249h71l-71 75Z M390 249h-74l74 75Z M41 450v-78l61 78Z M390 450v-78l-61 78Z M390 450v-78l81 -61v35l-49 36v29Z M390 249l81 -36v45l-81 38Z" fill="#181926"/>
+    <path d="M41 214Q41 50 142 50H364Q471 50 471 213V389L390 450H41Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter"/>
+    <path d="M185 209H246V282L215 308L185 282Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="miter" transform="translate(-103.2 -57.5) scale(1.48 1.23)"/>
+    <path d="M179 232H250" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(-103.2 -57.5) scale(1.48 1.23)"/>
+    <path d="M206 269 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0Z" fill="#181926" transform="translate(-103.2 -57.5) scale(1.48 1.23)"/>
+  </g>
+  <g transform="translate(-4.4 51.5) scale(1.017 0.799) matrix(1.035 -0.215 0 0.915 -9 72)" id="cuts">
+    <path d="M45 186Q50 86 133 61Q66 91 45 186Z M269 447L350 450L302 454Z" fill="#FFFCF3"/>
+  </g>
+</svg>

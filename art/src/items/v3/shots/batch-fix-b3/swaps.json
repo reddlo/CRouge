@@ -1,0 +1,57 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "baofu",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "qiuqian",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "geyezhou",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "yaxiangdi",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "taomiluo",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "baofu",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "qiuqian",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "baofu",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "qiuqian",
+  "tier": 1
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "baofu",
+  "tier": 2
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "qiuqian",
+  "tier": 3
+ }
+]
