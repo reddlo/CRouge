@@ -5,6 +5,7 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Motion := preload("res://src/view/common/water_motion.gd")
+const Parts := preload("res://src/view/battle/battle_parts.gd")
 
 static func draw(c: Control, f: Frame) -> void:
 	for side: int in 2:
@@ -84,26 +85,23 @@ static func _effort(f: Frame, side: int, wet: bool, count: bool) -> float:
 static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: float) -> void:
 	var mirror := -Frame.sign_side(side)
 	var hanger := pos - Vector2(0,turn*19)
-	Cut.place(c,hanger,0,Vector2(mirror,1))
-	# 提梁：一道等粗的弧，两头落在桶沿上；名牌是一块规整的平行四边形
-	var bail := PackedVector2Array()
-	for i: int in 25:
-		var a := PI + PI * float(i) / 24.0
-		bail.append(Vector2(28, 14) + Vector2(cos(a) * 128, sin(a) * 82))
-	c.draw_polyline(bail, Cut.INK, 18.0, true)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(-68,-98),Vector2(76,-98),Vector2(68,-36),Vector2(-76,-36)]), Cut.team(side))
-	Cut.place(c,Vector2.ZERO)
+	# 提梁和归属牌（零件 bucket-*.svg 的 bail、sign），不随桶身翻转；牌字程序排
+	Parts.put(c, Parts.bucket_name(side,"bail"), hanger - Parts.BUCKET_HANG)
 	if turn > 0.0:
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
 	Cut.text(c,Cut.who(side),Rect2(hanger-Vector2(66,94),Vector2(132,58)),Cut.px(36),Cut.PAPER,true)
 
+## 箍桶（零件 bucket-*.svg）：桶身和板缝 → 程序水（只在桶肚里）→ 桶沿、底箍 → 白底刻度牌。
+## 刻度牌按要装几桶分格，装满的那一格整格变水蓝，正在装的那一格从下往上涨。
+const PLATE := Rect2(47,10,58,163)   # 刻度牌（对方那张的朝向；我方左右镜像）
+const PLATE_LINE := 6.9
+const TICK_FROM := 27.0
+
 static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int, m: Dictionary = {}, filling: bool = false) -> void:
 	var mirror := -Frame.sign_side(side)
+	Cut.place(c,p,rot)
+	Parts.put(c, Parts.bucket_name(side,"body"), -Parts.BUCKET_HANG)
 	Cut.place(c,p,rot,Vector2(mirror,1))
-	# 桶身：桶沿一条直的厚边，两侧直壁往下收，底是一道圆角。边线干净
-	Cut.poly(c,[-136,-8,132,-8,132,28,118,30,104,168,90,190,-64,192,-94,174,-106,128,-120,30,-136,28])
-	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
-	Cut.poly(c,[-120,22,-104,22,-90,134,-100,134],Cut.team(side))
 	var h := 153.0 / need
 	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒、不晃。
 	var locked := mini(floori(level+0.0001),need)
@@ -116,32 +114,84 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 		_fill(c,float(locked)/need,LOCKED)
 		for i: int in range(1,locked+1):
 			_buckle(c,168-i*h+5)
+	Cut.place(c,p,rot)
+	Parts.put(c, Parts.bucket_name(side,"hoop"), -Parts.BUCKET_HANG)
+	Cut.place(c,p,rot,Vector2(mirror,1))
+	_plate(c,level,need,strike,filling)
 	for i: int in range(1,need+1):
 		var y := 168-i*h
-		Cut.poly(c,[26,y,112,y-2,108,y+5,27,y+6])
-		if i == strike:
-			Cut.poly(c,[-32,y-2,133,y-3,119,y+h-3,49,y+h,41,y+10,-33,y+8],Cut.ORANGE)
-		else:
-			Cut.poly(c,[53,y+1,103,y,103,y+5,52,y+7],Cut.PAPER)
-		# 正在装的那一桶：刻度格里从下往上涨一截水色，满了就是这一格装满（每桶最短时间以后一桶要几秒，看得出在走）
-		var part := level - float(i - 1)
-		if filling and part > 0.0 and part < 1.0:
-			var tall := (h - 9.0) * part
-			c.draw_rect(Rect2(55, y + h - 1 - tall, 46, tall), Cut.WATER)
 		var at := p + Vector2(mirror*76,y+h/2+3).rotated(rot)
 		Cut.place(c,at,rot)
-		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),
-			Cut.INK if i == strike else Cut.PAPER,true)
-		Cut.place(c,p,rot,Vector2(mirror,1))
+		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),Cut.INK,true)
 	Cut.place(c,Vector2.ZERO)
+
+static var _box: StyleBoxFlat = null
+
+static func _plate_box() -> StyleBoxFlat:
+	if _box == null:
+		_box = StyleBoxFlat.new()
+		_box.bg_color = Cut.PAPER
+		_box.border_color = Cut.INK
+		_box.set_border_width_all(roundi(PLATE_LINE))
+		_box.set_corner_radius_all(9)
+		_box.anti_aliasing = true
+	return _box
+
+## 刻度牌：白底墨框，格线从桶肚伸进牌里。
+static func _plate(c: Control, level: float, need: int, strike: int, filling: bool) -> void:
+	var h := 153.0 / need
+	var inner := PLATE.grow(-PLATE_LINE*0.5)
+	c.draw_style_box(_plate_box(), PLATE.grow(PLATE_LINE*0.5))
+	for i: int in range(1,need+1):
+		var top := inner.position.y if i == need else 168-i*h
+		var bottom := 168-(i-1)*h
+		if i == 1:
+			bottom = inner.end.y
+		var cell := Rect2(inner.position.x, top, inner.size.x, bottom-top)
+		var part := clampf(level - float(i - 1), 0.0, 1.0)
+		if i == strike:
+			c.draw_rect(cell, Cut.ORANGE)
+		elif part >= 1.0:
+			c.draw_rect(cell, Cut.WATER)
+		elif filling and part > 0.0:
+			var tall := cell.size.y * part
+			c.draw_rect(Rect2(cell.position.x, cell.end.y - tall, cell.size.x, tall), Cut.WATER)
+	for i: int in range(1,need+1):
+		var y := 168-i*h
+		c.draw_line(Vector2(TICK_FROM,y), Vector2(PLATE.end.x-1,y), Cut.INK, 5.85)
 
 const LOCKED := Color(0.16,0.52,0.62)
 
+## 桶肚（零件的 belly 层，对方那张的朝向）：上沿 y 15，底 y 168，左壁是一道二次曲线。
+## 程序水只画在这里面，盖过水面以下的板缝；桶沿、底箍后画，压在水上。
+const BELLY_TOP := 15.0
+const BELLY_BOTTOM := 168.0
+const BELLY_STEPS := 12
+
+static func _belly() -> PackedVector2Array:
+	var pts := PackedVector2Array([Vector2(-95,15),Vector2(44,15),Vector2(43,168),Vector2(-72,168)])
+	for i: int in range(1,BELLY_STEPS):
+		pts.append(_curve(float(i)/BELLY_STEPS))
+	return pts
+
+## 左壁：(-72,168) 经控制点 (-87,114) 到 (-95,15)。
+static func _curve(t: float) -> Vector2:
+	var u := 1.0 - t
+	return u*u*Vector2(-72,168) + 2.0*u*t*Vector2(-87,114) + t*t*Vector2(-95,15)
+
 ## 桶肚里某一高度的左右内壁。
 static func _edges(y: float) -> Vector2:
-	var left := -98 + (y-15)*0.126 if y <= 93 else -88+(y-93)*0.222
-	left = -74 + (y-156)*1.67 if y > 156 else left
-	return Vector2(left,50 - (y-15)*0.052)
+	var right := lerpf(44.0, 43.0, (y-BELLY_TOP)/(BELLY_BOTTOM-BELLY_TOP))
+	# 左壁 y 随 t 单调变小，二分找 t
+	var lo := 0.0
+	var hi := 1.0
+	for _i: int in 14:
+		var mid := (lo+hi)*0.5
+		if _curve(mid).y > y:
+			lo = mid
+		else:
+			hi = mid
+	return Vector2(_curve((lo+hi)*0.5).x, right)
 
 ## 一道横过桶肚的扣带，中间一个方扣。
 static func _buckle(c: Control, y: float) -> void:
@@ -192,7 +242,7 @@ static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictiona
 
 ## 桶肚（纸色那块）的轮廓。水 = 桶肚和「水面以下」的交：先拼一块水面以下的大区域再求交，
 ## 水面怎么起伏、多低多高都不会拼出自相交或重点的多边形（ee4db6b1 上 battle_check 撞到过）。
-static var INNER := PackedVector2Array([Vector2(-98,15),Vector2(50,15),Vector2(42,168),Vector2(-54,169),Vector2(-74,156),Vector2(-88,93)])
+static var INNER := _belly()
 static var probe: Object = null   # 检查用：每个要画的多边形先交给它三角化
 
 static func _below(c: Control, surface: PackedVector2Array, color: Color) -> void:

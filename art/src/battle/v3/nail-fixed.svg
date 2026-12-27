@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="82" viewBox="0 0 68 82" stroke-linejoin="round" stroke-linecap="round" data-anchor="34 32">
+  <g id="plate">
+    <rect x="20" y="22.5" width="28" height="31.3" rx="3.5" fill="#594469" />
+  </g>
+  <g id="nail">
+    <path d="M26 20L27.6 55L32.7 68Q34 71 35.3 68L40.4 55L42 20Z" fill="#FFFCF3" stroke="#181926" stroke-width="5" />
+    <path d="M18.5 14Q18.5 10 24 10H47Q50.5 10 50.5 14L49.5 20Q49.5 23 46 23H21Q17.5 23 18.5 14Z" fill="#FFFCF3" stroke="#181926" stroke-width="5.4" />
+    <path d="M30 52V37" fill="none" stroke="#594469" stroke-width="2" />
+  </g>
+</svg>

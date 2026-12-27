@@ -3,6 +3,7 @@ extends RefCounted
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Parts := preload("res://src/view/battle/battle_parts.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const ItemView := preload("res://src/view/common/item_view.gd")
 
@@ -198,54 +199,19 @@ static func _rain(c: Control, p: Vector2, tick: float, count: int, rate: int, po
 		var x := p.x+dx
 		Cut.poly(c, [x-3,y-length,x+1,y-length-5,x+6,y-6,x+3,y+2,x-5,y-1], Cut.WATER)
 
-## 底座：一块规整的梯形，三道水平色带（紫、纸、紫），顶上四颗圆钉。边线全是直线。
-const SUPPORT := [596.0, 1244.0, 862.0, 1058.0, 756.0, 978.0]   # 底左、底右、顶左、顶右、顶 y、底 y
-
-static func _support_x(y: float) -> Vector2:
-	var u := (y - SUPPORT[4]) / (SUPPORT[5] - SUPPORT[4])
-	return Vector2(lerpf(SUPPORT[2], SUPPORT[0], u), lerpf(SUPPORT[3], SUPPORT[1], u))
-
-static func _support_band(c: Control, y0: float, y1: float, color: Color) -> void:
-	var a := _support_x(y0)
-	var b := _support_x(y1)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(a.x+14,y0),Vector2(a.y-14,y0),Vector2(b.y-14,y1),Vector2(b.x+14,y1)]), color)
-
+## 底座：两条撑开的木腿和支点（零件 support.svg），在板后；脚底由后画的水面盖住。
 static func _support(c: Control) -> void:
-	c.draw_colored_polygon(PackedVector2Array([Vector2(SUPPORT[0],SUPPORT[5]),Vector2(SUPPORT[2],SUPPORT[4]),
-		Vector2(SUPPORT[3],SUPPORT[4]),Vector2(SUPPORT[1],SUPPORT[5])]), Cut.INK)
-	_support_band(c, 838, 860, Cut.FOE)
-	_support_band(c, 884, 902, Cut.PAPER)
-	_support_band(c, 926, 948, Cut.FOE)
-	for i: int in 4:
-		c.draw_circle(Vector2(900.0 + i * 40, 800), 9.0, Cut.PAPER)
+	Parts.put(c, "support", Parts.SUPPORT_AT)
 
-## 板：上下沿是直线，板厚处处一样；几道等宽的木板接缝，正好落在内侧、中间、外侧的分界上（还有正中一道）。
-## 两头是敌我色的端头，中间一颗圆钉。
+## 板：纸白整板（零件 plank.svg，1500×104），上沿中心是板轴。每侧三段的刻线、两头敌我色端箍都在图里，
+## 整张一起跟板转，木纹和刻线不抖、缝里不漏底色。左梢钉着钉子时换掉那一小段木纹的版本。
 const PLANK_TOP := 0.0
 const PLANK_BOTTOM := 104.0
 const PLANK_END := 750.0
 
 static func _plank(c: Control, f: Frame) -> void:
 	Cut.place(c,f.center,f.angle)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(-PLANK_END,PLANK_TOP),Vector2(PLANK_END,PLANK_TOP),
-		Vector2(PLANK_END,PLANK_BOTTOM),Vector2(-PLANK_END,PLANK_BOTTOM)]), Cut.INK)
-	var seam := Cut.FOE.darkened(0.15)
-	c.draw_line(Vector2(0, PLANK_TOP+10), Vector2(0, PLANK_BOTTOM-10), seam, 4.0)
-	for dir: int in [-1, 1]:
-		for j: int in [1, 2, 3]:
-			var x := dir * (8.0 + j*Frame.SEG)
-			c.draw_line(Vector2(x, PLANK_TOP+10), Vector2(x, PLANK_BOTTOM-10), seam, 4.0)
-	for side: int in 2:
-		var dir := Frame.sign_side(side)
-		Cut.place(c,f.center,f.angle,Vector2(dir,1))
-		var x0 := 8.0 + 3*Frame.SEG + 6
-		c.draw_rect(Rect2(x0, PLANK_TOP+6, PLANK_END-x0-6, PLANK_BOTTOM-PLANK_TOP-12), Cut.team(side))
-		var bolt := Vector2((x0+PLANK_END)*0.5, (PLANK_TOP+PLANK_BOTTOM)*0.5)
-		c.draw_circle(bolt, 24.0, Cut.INK)
-		c.draw_circle(bolt, 13.0, Cut.team(side))
-		for j: int in [1,2]:
-			var x := 8 + j*Frame.SEG
-			c.draw_colored_polygon(PackedVector2Array([Vector2(x-9,PLANK_TOP),Vector2(x+9,PLANK_TOP),Vector2(x,PLANK_TOP+14)]), Cut.PAPER)
+	Parts.put(c, "plank-bare" if int(f.state.nails) > 0 else "plank", -Parts.PLANK_AXIS)
 	Cut.place(c,Vector2.ZERO)
 
 ## 钉子旁只标个数；「先把钉子崩开」由顶上横幅说。
