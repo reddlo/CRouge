@@ -109,6 +109,27 @@ func place(card: Dictionary, at: int) -> Dictionary:
 	var start: int = clampi(at-before,1,count-total+1)
 	return {"action":{"do":"arrange","order":order,"start":start},"why":""}
 
+## 背包里的一件和架上的一件对调（第六轮试玩二 7：背包满时把钥匙拖到长嘴壶上，直接换）：
+## 架上那件进背包，背包那件挂到它的位置上；架子挂不下才说。两件都在架上、都在背包里的不归这里管。
+func swap_with(card: Dictionary, other: Dictionary) -> Dictionary:
+	var up: Dictionary = card if int(card.cell) == 0 else other	  # 从背包上架的
+	var down: Dictionary = other if int(card.cell) == 0 else card	# 从架上进背包的
+	if int(up.cell) != 0 or int(down.cell) == 0:
+		return {"action":{},"why":""}
+	var others: Array = shelf.get("items",[]).duplicate()
+	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.cell) < int(b.cell))
+	var order: Array = []
+	var total: int = 0
+	var start: int = count+1
+	for o: Dictionary in others:
+		var c: Dictionary = up if int(o.uid) == int(down.uid) else o
+		order.append(int(c.uid))
+		total += int(c.cells)
+		start = mini(start,int(o.cell))
+	if total > count:
+		return {"action":{},"why":"%s比%s大，架子挂不下" % [up.name,down.name]}
+	return {"action":{"do":"arrange","order":order,"start":clampi(start,1,count-total+1)},"why":""}
+
 ## 近、中、梢三段在架子下的分界（画面横坐标）。傍晚前对面的板材条用同一组分界，格子和段严丝合缝。
 func edges() -> Array[float]:
 	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
@@ -245,20 +266,29 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 		s.slab(rect.grow(-2),s.GREEN)
 	elif s.focus_id == id or focus_uid == int(card.uid):
 		s.slab(rect.grow(-2),s.GREEN)
-	var labeled: bool = card.get("tonight_only",false)
+	var benched: bool = bool(card.get("bench",false))
+	var labeled: bool = card.get("tonight_only",false) or benched
 	if labeled:
 		art.size.y -= 77
 		var stamp := Rect2(rect.position.x+3,rect.end.y-79,rect.size.x-6,75)
 		s.slab(stamp,s.INK,-2)
-		s.words(stamp,"只借\n今晚",25,s.WATER,false,1,2)
+		# 第六轮试玩一 6：挑了「今晚不上场」的那件，架上变灰、底下写「今晚歇着」
+		s.words(stamp,"今晚\n歇着" if benched else "只借\n今晚",25,s.PAPER if benched else s.WATER,false,1,2)
 	for quest: Dictionary in s.quests:
 		if not labeled and int(quest.get("uid",-1)) == int(card.uid) and quest.get("want","") != "":
 			labeled = true
-			art.size.y -= 79
-			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
+			if hook:
+				art.size.y -= 79
+				parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
+			else:
+				# 第六轮试玩一 9：背包格矮，两行的签把等级、秒数挤没了；背包里收成一行窄条，只写期限
+				art.size.y -= 40
+				parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-42,rect.size.x-6,39),true)
 			break
 	art.size.y -= 34   # 第五轮 10：物品下面留一行写第一次什么时候动（物品图是浮在画布上的控件，签不能压在图上）
 	s.item(card,art,false,820 if hook else -1,not hook)   # 背包里撑满格子、左下标占几格；架上照旧按格数
+	if benched and s.common.available():
+		s.common.items[s.common.item_index-1].modulate = Color(0.55,0.55,0.55,0.55)
 	first_beat(s,card,Rect2(rect.position.x,art.end.y+1,rect.size.x,34))
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
@@ -287,7 +317,7 @@ func first_beat(s: Screen, card: Dictionary, rect: Rect2) -> void:
 	s.draw_rect(tag,s.INK,false,2)
 	s.words(tag.grow_individual(-2,0,-2,0),label,22,s.INK,true,1)
 
-func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
+func parcel(s: Screen, quest: Dictionary, area: Rect2, one_line: bool = false) -> void:
 	var name: String = s.show_of(str(quest.want))   # want 是数据里的外号键，牌上写显示名
 	var left: int = int(quest.get("nights_left",-1))
 	var due: String = "不限时" if left < 0 else ("今交" if left == 0 else "剩%d晚" % left)
@@ -295,6 +325,9 @@ func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	if str(quest.get("due_text","")) in ["今晚前送到","明晚前送到"]:
 		due = str(quest.due_text).trim_suffix("送到")
 	s.slab(area,s.INK,-2)
+	if one_line:
+		s.words(area.grow_individual(-3,0,-3,0),due,22,s.WATER,false,1)   # 格子太窄，只写期限；给谁在委托页、悬停卡里
+		return
 	if (name.length()+1)*(30 if s.large else 24) <= area.size.x:
 		name = "给"+name
 	else:

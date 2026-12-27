@@ -353,7 +353,7 @@ static func _with(name: String, fmt: String) -> String:
 ## 开关写真效果：「这件今晚快 10%」「今晚对方的物品都慢一点」。
 static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> String:
 	var who := str(x.get("who", "me"))
-	var whose := "你"  # 从玩家这边说（统筹 12-27）：「今晚你放的块重 4%」
+	var whose := "你"  # 从玩家这边说（统筹 12-27）：「今晚你放的块重量 +4%」
 	if who.begins_with("$"):
 		whose = _n(state, bind, who)
 		if whose == "":
@@ -370,7 +370,7 @@ static func _switch(state: Dictionary, x: Dictionary, bind: Dictionary) -> Strin
 		"flat":
 			return "%s放的每块%s %d" % [sub, "重量 +" if n > 0 else "重量 −", absi(n)] if n != 0 else ""
 		"pct", "belly", "plank":
-			return "%s放的块%s %d%%" % [sub, "重" if n > 0 else "轻", absi(n)] if n != 0 else ""
+			return "%s放的块重量 %s%d%%" % [sub, "+" if n > 0 else "−", absi(n)] if n != 0 else ""  # 第六轮试玩一 5：「重 25%」少字
 		"speed":
 			return "%s触发%s %d%%" % [sub, "快" if n > 0 else "慢", absi(n)] if n != 0 else ""  # 盲评：只写「快 4%」看不懂快什么
 		"start_water":

@@ -11,7 +11,7 @@ const SOURCE := {
 	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
-	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
+	"nest":"shop","take":"shop-long","held":"map","drop-swap":"map","bench":"map","last-night":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","choices-marks":"event","choices-marks-two":"event","event-narration":"event-reply","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只行军壶挂回你架上，背带上多了一道新补丁。"},
@@ -518,8 +518,16 @@ static func variant(n: String) -> Dictionary:
 			ending(view,n)
 		"handle-all","handle-no-rank","handle-open":
 			bends(view,n)
-		"organize","fork","blocked","held","nest","neighbor":
+		"organize","fork","blocked","held","nest","neighbor","drop-swap":
 			fill_shelf(view,n)
+		"bench":
+			# 第六轮试玩一 6：挑了「今晚不上场」的那件，架上变灰、写「今晚歇着」
+			fill_shelf(view,n)
+			view.shelf.items[1].bench = true
+		"last-night":
+			# 第六轮试玩一 1：第八天顶栏不再写「还能输 3 次」
+			view.top.day = 8
+			view.top.last_night = true
 		"swap","install","part-held":
 			swap_preview(view)
 		"dents":
@@ -681,6 +689,8 @@ static func actions(n: String) -> Array:
 			return ["service","swap","@mouth"]
 		"diff-hover":
 			return ["own1","@own3"]
+		"drop-swap":
+			return ["own5","@own2"]   # 背包里的弹珠拖到架上的捕鼠夹上：一样大，松手直接换位置
 		"diff-twin":
 			return ["own21","@own22"]
 		"diff-sale":
