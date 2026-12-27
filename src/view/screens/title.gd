@@ -40,14 +40,15 @@ func paint() -> void:
 		return
 	world.paint(self,margin,1.0)
 	words(Rect2(68,26,1098,245),"沉的那头",205,INK,true)
-	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"走了"}
-	var planks: Array[Rect2] = [Rect2(60,913,397,117),Rect2(480,893,427,124),
-		Rect2(931,906,345,119),Rect2(1299,924,272,104),Rect2(1592,907,264,112)]
+	# 按钮上只写它做什么（「走了」看不懂）。边线直了以后高低错落像没对齐：底边对齐，「新的一局」大一号，其余四个一样大。
+	var labels := {"continue":"继续","new":"新的一局","seen":"图鉴","settings":"设置","quit":"退出游戏"}
+	var planks: Array[Rect2] = [Rect2(60,913,315,117),Rect2(399,890,440,140),
+		Rect2(863,913,315,117),Rect2(1202,913,315,117),Rect2(1541,913,315,117)]
 	var i: int = 0
 	for id: String in labels:
 		var why: String = "还没有存档" if id == "continue" and not saved else ""
 		slab(planks[i].grow(6),BASE,-3)
-		button(id,planks[i],labels[id],{"do":id},selected == id,why,48 if i < 2 else 40)
+		button(id,planks[i],labels[id],{"do":id},selected == id,why,48 if id == "new" else 40)
 		i += 1
 
 func how_to_win() -> void:

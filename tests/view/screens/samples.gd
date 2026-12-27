@@ -18,7 +18,7 @@ const SOURCE := {
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
-const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two",
+const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two","choices-real1","choices-real2",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
@@ -107,6 +107,8 @@ static func special(n: String) -> Dictionary:
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
+	if n in ["choices-real1","choices-real2"]:
+		return real_choices(n)
 	if n in ["shop-mixed","seen-full","shop-tags"]:
 		return mixed_art(n)
 	if n == "shop-sold":
@@ -454,8 +456,8 @@ static func variant(n: String) -> Dictionary:
 			manual_plank(view,n)
 		"pick-later":
 			extra_choices(view)
-		"choices-marks","choices-marks-two":
-			signed_marks(view,n)
+		"choices-marks","choices-marks-two","choices","event":
+			signed_marks(view,n)   # 样张也用新写法（每条带＋／－），免得拿旧的「会影响之后的剧情」看走眼
 		"event-narration":
 			# 旁白以后会长到三句（七十来个字）：对白区放得下，字号不缩（假数据，等剧情线的到了对上）
 			var said := "雨点子打在板上，一下一下，像有人在底下数数。你蹲下去看了看，板缝里的水已经漫过了第二道刻线。远处有人喊了一声，没人应。"
@@ -722,7 +724,7 @@ static func other_actions(n: String) -> Array:
 			return ["tab1"]
 		"seen-past":
 			return ["tab2"]
-		"choices","choices-long","choices-marks","choices-marks-two","guide-event":
+		"choices","choices-long","choices-marks","choices-marks-two","choices-real1","choices-real2","guide-event":
 			return ["all","heard"]
 		"talk-all":
 			return ["all"]
@@ -803,10 +805,36 @@ static func mixed_art(n: String) -> Dictionary:
 ## 事件选项小字分好坏（假数据）：剧情线会在每条前面带「＋」或「－」，好的苔绿、坏的灰紫，好的在前。
 ## -two：一项好坏各几条，一行放不下折成两行，选项条跟着加高；再压暗一项看原因和小字一起放。
 static func signed_marks(view: Dictionary, n: String) -> void:
-	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（会影响之后的剧情）"],["－丢掉背包里的漏勺"]]
+	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（浅浅以后会记得）"],["－丢掉背包里的漏勺"]]
 	if n == "choices-marks-two":
-		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
+		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
 		view.body.choices[2].ok = false
 		view.body.choices[2].why = "背包里没有漏勺"
 	for i: int in mini(sets.size(),view.body.choices.size()):
 		view.body.choices[i].marks = sets[i]
+
+## 真局开出来的事件选项（剧情线带＋－的真小字），长小字要挪到选项文字下面一行。
+const REAL_CHOICES := {"choices-real1":["daodao_rope_end",2,"随手二"],"choices-real2":["",3,"按需"]}
+static func real_choices(n: String) -> Dictionary:
+	var want: Array = REAL_CHOICES[n]
+	var census := preload("res://src/run/choice_census.gd")
+	var best: Dictionary = {}
+	var most := -1
+	for sc: Dictionary in RunData.get_all()["scenes"]:
+		if want[0] != "" and str(sc.id) != want[0]:
+			continue
+		if str(sc.id).begins_with("ending_"):
+			continue
+		var s: Dictionary = census._open(sc,int(want[1]),str(want[2]))
+		if s.is_empty():
+			continue
+		var v: Dictionary = RunFlow.view(s)
+		if str(v.get("phase","")) != "event":
+			continue
+		var length: int = str(v.body.get("choices",[]).map(func(c: Dictionary) -> Array: return c.get("marks",[]))).length()
+		if length > most:
+			most = length
+			best = v
+		if want[0] != "":
+			break
+	return best

@@ -159,7 +159,7 @@ func workbench() -> void:
 	words(Rect2(408,66,1247,115),"架上的配件" if spare_index >= 0 else "倒倒  ·  改装",59,INK,true)
 	if rack.owners.size() < (2 if loose.is_empty() else 1):
 		words(Rect2(300,400,1320,177),"没有够用的物品",45,PLUM,true,1)
-		button("return",Rect2(731,796,451,94),"再看看",{},true)
+		button("return",Rect2(731,796,451,94),"返回",{},true)
 		return
 	var a: Dictionary = rack.owners[donor] if loose.is_empty() else loose
 	var b: Dictionary = rack.owners[recipient]
@@ -199,7 +199,7 @@ func workbench() -> void:
 	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
 	if why != "" and slot_name != "":
 		button("accept",Rect2(1033,887,758,108),label,action,false,why,38)
-		button("return",Rect2(183,887,581,108),"再看看",{},true)
+		button("return",Rect2(183,887,581,108),"返回",{},true)
 		return
 	button("accept",Rect2(1033,887,758,108),label,action,true,why,38)
 	if loose.is_empty():
@@ -222,9 +222,9 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	if why == "":
 		button("accept",Rect2(1033,887,758,108),label,action,true,"",38)
 	if loose.is_empty():
-		button("reselect",Rect2(126,887,735,108),"再挑一处",{},why != "")
+		button("reselect",Rect2(126,887,735,108),"重选位置",{},why != "")
 	else:
-		button("return",Rect2(126,887,735,108),"再看看",{},why != "")
+		button("return",Rect2(126,887,735,108),"返回",{},why != "")
 
 func cross_section(card: Dictionary, area: Rect2) -> void:
 	if common.place(card,area,layer,"card") == null:
@@ -307,7 +307,7 @@ func unflaw() -> void:
 	words(Rect2(408,66,1247,115),"倒倒  ·  卸缺陷",59,INK,true)
 	if flaws().is_empty() or people().is_empty():
 		words(Rect2(286,420,1348,178),"没有能卸的缺陷" if flaws().is_empty() else "没人能接",45,PLUM,true,1)
-		button("return",Rect2(731,796,451,94),"再看看",{},true)
+		button("return",Rect2(731,796,451,94),"返回",{},true)
 		return
 	var f: Dictionary = flaws()[flaw_index]
 	var who: Dictionary = people()[person_index]

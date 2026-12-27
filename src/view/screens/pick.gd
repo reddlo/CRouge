@@ -68,7 +68,7 @@ func paint() -> void:
 	header()
 	words(Rect2(62,114,1484,108),body.ask,53,INK,true,0,2)
 	if body.skip:
-		button("skip",Rect2(1592,129,271,86),"算了",{"do":"leave"},chosen == -1)
+		button("skip",Rect2(1592,129,271,86),"不拿，离开",{"do":"leave"},chosen == -1)
 	beam(Rect2(-margin.x,233,size.x,21),-12)
 	var count: int = mini(body.options.size()-offset,4)
 	for i: int in count:

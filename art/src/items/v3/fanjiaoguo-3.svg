@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fanjiaoguo" data-name="胶锅" data-slots="3" data-tier="3" data-hook="256 112" data-mouth="228 166" data-open="256 403">
+  <g transform="matrix(1 0 0 0.89 0 22)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M84 236 Q19 201 19 266 Q19 369 107 349 M428 236 Q493 201 493 266 Q493 369 405 349"/>
+    <path d="M70 168 Q54 385 126 425 Q256 467 386 425 Q458 385 442 168 Z"/>
+    <path fill="#594469" d="M53 128 C53 56 459 56 459 128 C459 196 53 196 53 128 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.89 0 22)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M70 168 Q54 385 126 425 Q256 467 386 425 Q458 385 442 168 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.89 0 22)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M70 168 Q54 385 126 425 Q256 467 386 425 Q458 385 442 168 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M53 128 Q37 217 257 219 Q475 217 459 128 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M53 128 C53 56 459 56 459 128 C459 196 53 196 53 128 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M62 126 C98 75 415 75 450 126 Q458 175 268 173 C197 174 265 330 172 330 C102 330 151 182 99 159 Q59 148 62 126 Z"/>
+  </g>
+  <g transform="matrix(1 0 0 0.89 0 22)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M120 135 Q164 94 299 114 Q192 110 120 135 Z"/>
+    <path d="M145 259 Q137 316 176 313 Q152 306 145 259 Z"/>
+  </g>
+</svg>
