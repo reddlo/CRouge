@@ -61,7 +61,10 @@
       "need": [],
       "now": [
         {
-          "flag": "你.看过空匣子"
+          "gain_part": {
+            "slot": "lining",
+            "from": "隔代"
+          }
         }
       ],
       "reply": {

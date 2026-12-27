@@ -46,9 +46,6 @@
             "tier": "today",
             "from": "stall:撑着"
           }
-        },
-        {
-          "flag": "撑着.被拿过"
         }
       ],
       "reply": {
@@ -60,11 +57,7 @@
     {
       "text": "绕到它坐的那面看",
       "need": [],
-      "now": [
-        {
-          "flag": "撑着.看过坐处"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

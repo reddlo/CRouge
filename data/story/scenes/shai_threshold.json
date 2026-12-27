@@ -71,9 +71,6 @@
       "need": [],
       "now": [
         {
-          "flag": "晒两天.布"
-        },
-        {
           "stall": {
             "who": "晒两天",
             "mod": "price",

@@ -61,7 +61,12 @@
       "need": [],
       "now": [
         {
-          "flag": "没拆.签更糊"
+          "stall": {
+            "who": "没拆",
+            "mod": "price",
+            "v": 1,
+            "days": 1
+          }
         }
       ],
       "reply": {
@@ -73,11 +78,7 @@
     {
       "text": "念签上剩下的字",
       "need": [],
-      "now": [
-        {
-          "flag": "没拆.剩一个收字"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",
