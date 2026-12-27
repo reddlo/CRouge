@@ -149,9 +149,11 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		words(half_tag,"半价",24,INK,true,1)
 	if listed != int(g.price):
 		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
-		words(old,str(listed),24,PLUM,false,1)
+		words(old,str(listed),28,PLUM,false,1)
+		# 划线细一点、淡一点，原价几个金币要看得清（17 之后）
 		var mid: float = old.get_center().y
-		draw_line(Vector2(old.position.x+6,mid+2),Vector2(old.end.x-6,mid-2),PLUM,3)
+		var w: float = width(_body,str(listed),35 if large else 28)
+		draw_line(Vector2(old.get_center().x-w*0.5-4,mid+1),Vector2(old.get_center().x+w*0.5+4,mid-1),Color(PLUM,0.5),1.5)
 		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
 	words(tag,"%d 金币" % int(g.price),34,INK if reason == "" else PLUM,true,1)
 	draw_rect(r,INK,false,6 if selected == i else 2)

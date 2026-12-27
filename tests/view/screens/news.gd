@@ -140,13 +140,15 @@ func now_inline(big: bool) -> int:
 func leftovers() -> int:
 	var bad := 0
 	var shop := _page("shop",false)
-	shop.show_view(Samples.data("shop-sale"))
+	var sale: Dictionary = Samples.data("shop-sale")
+	var listed: String = str(int(sale.body.goods[0].list_price))   # 按样例里当时那件货的标价查
+	shop.show_view(sale)
 	await _draw_once(shop)
 	var reroll: Dictionary = shop.zone("reroll")
 	if reroll.is_empty() or reroll.why != "":
 		print("白送的重看点不了 ",reroll)
 		bad += 1
-	if not _texts(shop).contains("10块") and not _texts(shop).contains("10"):
+	if not _texts(shop).contains(listed):
 		print("原价没画")
 		bad += 1
 	shop.free()

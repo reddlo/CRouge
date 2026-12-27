@@ -96,7 +96,8 @@ func p7() -> void:
 	v.can.append("merge")
 	v.body.goods[0].sold = true
 	var page: Screen = await open(v)
-	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级"),"卖掉的货还挂着能合成升级")
+	var sold_rect: Rect2 = page.zone("good0").rect   # 只看卖掉的那件；别的货跟架上一样时照样该标
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级" and sold_rect.intersects(e.rect)),"卖掉的货还挂着能合成升级")
 	var rows: Array = Array(page.wrap_text(page._body,"把刚放下那一堆的 335 重变成圆球。",24,24*8.5))
 	check(not rows.any(func(r: String) -> bool: return r.begins_with("重") or r.ends_with("33")),"数字和单位拆开了 %s" % [rows])
 	page.free()
