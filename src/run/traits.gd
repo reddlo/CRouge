@@ -4,6 +4,7 @@ class_name RunTraits
 
 const PATH := "res://data/run/stall_traits.json"
 const FAM_SHARE := 3          # 「今天多卖某类」：五件里至少三件
+const FAM_MIN_POOL := 5       # 当天能出的货里这类不足 5 件的不许抽（第一局头两天 solo 判严后快进只剩 1 件）
 
 
 static func row(who: String) -> Dictionary:
@@ -45,6 +46,10 @@ static func pick_fam(state: Dictionary, used: Array) -> String:
 	var open: Array = state.get("fams", []).duplicate()
 	if str(state.get("fam5", "")) != "":
 		open.append(state["fam5"])
+	var rng_was: Variant = state.get("rng", {}).duplicate()
+	var pool := RunPool.goods_pool(state)  # 池子不够时会补几件、动 shop 流；这里只是数一数，用完还原
+	state["rng"] = rng_was
+	open = open.filter(func(f): return fam_count(pool, str(f)) >= FAM_MIN_POOL)
 	var left: Array = open.filter(func(f): return not used.has("fam:" + str(f)))
 	if left.is_empty():
 		left = open
@@ -53,6 +58,10 @@ static func pick_fam(state: Dictionary, used: Array) -> String:
 	var f: String = RunRng.pick(state, "map", left)
 	used.append("fam:" + f)
 	return f
+
+
+static func fam_count(pool: Array, f: String) -> int:
+	return pool.filter(func(i): var it := RunData.item(str(i)); return str(it.get("fam", "")) == f or str(it.get("fam2", "")) == f).size()
 
 
 ## 选货时先从哪一小撮里挑、挑几件：[子池, 件数]。没有偏好返回 [[], 0]。
