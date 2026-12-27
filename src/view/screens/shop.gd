@@ -252,14 +252,14 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "货卖完了"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
-	var n: int = 3 if not services.is_empty() else 2
-	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
+	row_button(0,3,"reroll","刷新  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
-	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
 		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
+		row_button(1,3,"service",services[0] if services.size() == 1 else "改装和修理",{})
+	row_button(2,3,"leave","离开",{"do":"leave"})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:
