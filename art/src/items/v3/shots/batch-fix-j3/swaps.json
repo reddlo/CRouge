@@ -1,0 +1,52 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "niwanzi",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "yihezhongli",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "yaoyi",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "niwanzi",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "yihezhongli",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "niwanzi",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "yihezhongli",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "yaoyi",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "niwanzi",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "yihezhongli",
+  "tier": 2
+ }
+]

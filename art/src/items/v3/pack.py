@@ -178,11 +178,32 @@ def with_lines(layer, unit, target, keep_inner=False):
 class Tier:
     """一级的源稿。"""
 
+    ALLOWED = {"pad", "belly", "ink", "cuts", "water"}   # 认得的顶层图层
+    REQUIRED = ("pad", "belly", "ink")                    # 缺一层就退出
+
     def __init__(self, path):
         self.path = path
         self.root = ET.parse(path).getroot()
         self.layers = {el.get("id"): el for el in self.root if tag(el) == "g"}
         self.defs = [el for el in self.root if tag(el) == "defs"]
+        self.validate()
+
+    def validate(self):
+        """不认识的顶层图层、图层外的图形、缺 pad/belly/ink：直接报错退出，不悄悄丢（统筹 12-27）。"""
+        name = Path(self.path).name
+        for el in self.root:
+            kind = tag(el)
+            if kind in ("defs", "title", "desc", "metadata", "namedview") or kind.endswith("namedview"):
+                continue
+            if kind != "g":
+                raise SystemExit(f"{name}：顶层有不在图层里的 <{kind}>，要放进 {sorted(self.ALLOWED)} 里的一层")
+            lid = el.get("id")
+            if lid not in self.ALLOWED:
+                raise SystemExit(f"{name}：不认识的图层 id={lid!r}（只认 {'、'.join(sorted(self.ALLOWED))}），"
+                                 f"改名或并进认得的层再交")
+        missing = [n for n in self.REQUIRED if n not in self.layers]
+        if missing:
+            raise SystemExit(f"{name}：缺图层 {'、'.join(missing)}（没有内容也要留一个空的 <g id=\"…\"/>）")
 
     def point(self, key):
         raw = self.root.get("data-" + key)
