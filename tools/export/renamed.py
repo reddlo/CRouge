@@ -34,7 +34,9 @@ SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "ko
         "beihuangweng", "liangdun", "mendun", "liqianxia", "duimenweng", "shangqiangni", "nidianzi", "songzhi", "jiaoni", "niandiguan",
         "nijiang", "tangxi", "guoba",
         "quanyanshi", "zhuangmenmu", "dingmengang",
-        "diaolan", "xuebuche", "shuidan", "wagou")
+        "diaolan", "xuebuche", "shuidan", "wagou",
+        # 12-27 第三份改名（renames3.md）
+        "xintoushi", "nifeng", "muhang", "xiantuan", "canger", "dashuipiao", "fuzi", "wadao", "dingliangzhu", "shiban", "changbinggou", "menban", "qianzhui", "xiangulu", "pianshi", "chengyaogun", "qiancengbing", "tangxitan", "wugaizi", "qiudan", "xuyuhulu", "banjiadan", "menkan", "caoxi", "menzhou", "luojingshi", "naogou", "fupiao", "shuipiao", "dajiuhulu", "yinshuicao", "musheng", "geyezhou", "zhangan")
 BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 # 删掉的旧件，名字后来被别的编号用了（旧包的沙漏 shalou 已删；12-27 卵石瓮 shiziweng 改叫沙漏，不是同一件）
 GONE = ("shalou", "yaolan")   # yaolan：旧包的摇篮已删；12-27 摇车 yaoche 改叫摇篮，不是同一件
