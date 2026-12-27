@@ -158,6 +158,13 @@ static func _v3_meta() -> Dictionary:
 		_v3 = d.get("scenes",{}) if d is Dictionary else {}
 	return _v3
 
+## 天坠的幅度：新场景只拉到 1.25 倍（事件页坠到最低时水面、居民头顶、地标都还看得清，统筹 12-27）；旧图照 meta。
+const NEW_SKY_STRETCH := 1.25
+func sky_stretch(meta: Dictionary) -> float:
+	if is_new():
+		return lerpf(1.0, NEW_SKY_STRETCH, depth)
+	return lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+
 func is_new() -> bool:
 	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
 
@@ -179,7 +186,7 @@ func desk(c: Control, bounds: Rect2) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return
 	var meta: Dictionary = table[key]
-	var k: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	var k: float = sky_stretch(meta)
 	var height: float = minf(bounds.size.y,74.0*k)
 	var sky := Rect2(bounds.position,Vector2(bounds.size.x,height))
 	c.draw_texture_rect_region(layer(0),sky,Rect2(1660,0,2180,1130))
@@ -191,7 +198,7 @@ func paint_sky(c: Control, margin: Vector2, ink: float) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return
 	var meta: Dictionary = table[key]
-	var sky_y: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	var sky_y: float = sky_stretch(meta)
 	draw_layer(c,layer(0),Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
 	sky_water(c,Rect2(0,0,1920,1080*sky_y))
 
@@ -199,7 +206,7 @@ func paint(c: Control, margin: Vector2, ink: float, fixed: bool = true) -> void:
 	if key == "" or DisplayServer.get_name() == "headless":
 		return
 	var meta: Dictionary = table[key]
-	var sky_y: float = lerpf(meta.sky_scale_y[0],meta.sky_scale_y[1],depth)
+	var sky_y: float = sky_stretch(meta)
 	var water_y: float = lerpf(meta.water_dy[0],meta.water_dy[1],depth)*0.5
 	draw_layer(c,layer(0),Rect2(0,0,1920,1080*sky_y),margin,maxf(ink,0.72))
 	sky_water(c,Rect2(0,0,1920,1080*sky_y))
