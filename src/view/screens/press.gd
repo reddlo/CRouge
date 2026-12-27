@@ -69,21 +69,42 @@ func width(face: Font, s: String, px: int) -> float:
 const UNITS := "重秒桶格级次件倍晚天块枚%"
 var _loose: bool = false   # 行数实在不够时放开「数字和单位不拆开」，宁可拆开也不出框
 ## 行尾有几个字要跟下一个字 c 一起挪到下一行：c 是数字、小数点或单位，行尾是数字（中间可隔一个空格）。
-static func _number_tail(row: String, c: String) -> int:
-	if not (c.is_valid_int() or c == "." or UNITS.contains(c)):
-		return 0
-	var i: int = row.length()
-	if i > 0 and row[i-1] == " " and UNITS.contains(c):
-		i -= 1
-	var digits: int = 0
-	while i > 0 and (row[i-1].is_valid_int() or row[i-1] == "."):
-		i -= 1
-		digits += 1
-	if digits == 0:
-		return 0
-	if i > 0 and row[i-1] in ["+","-"]:
-		i -= 1
-	return row.length()-i
+## 第五轮 6：哪些地方不许断行。数字、小数点、百分号、单位跟它前面的数不拆；正负号、乘号跟后面的数不拆；
+## 「倍数 +1」「重量 +20」这种，符号前面隔一个空格的那个词（两到四个字）也跟着，整段一起挪到下一行。
+## 句末标点不放行首，左括号、左引号不留行尾。行实在不够时（_loose）只守标点这一条。
+const CLOSE := "，。！？：；、…」》）】”’%"
+const OPEN := "「《（【“‘"
+
+static func _digit(c: String) -> bool:
+	return c.is_valid_int()
+
+static func _signed_number_at(line: String, k: int) -> bool:
+	return k+1 < line.length() and line[k] in ["+","-","×"] and _digit(line[k+1])
+
+func _glued(line: String, k: int) -> bool:
+	var a: String = line[k-1]
+	var b: String = line[k]
+	if CLOSE.contains(b) or OPEN.contains(a):
+		return true
+	if _loose:
+		return false
+	if (_digit(b) or b == "." or UNITS.contains(b)) and (_digit(a) or a == "." or a in ["+","-","×"]):
+		return true
+	if UNITS.contains(b) and a == " " and k >= 2 and _digit(line[k-2]):
+		return true
+	if _signed_number_at(line,k) and a == " ":
+		return true
+	# 「重 16 的」（e6cce16b 起的写法）：「重」和后面的数不拆
+	if a == " " and _digit(b) and k >= 2 and line[k-2] == "重":
+		return true
+	if b == " " and a == "重" and k+1 < line.length() and _digit(line[k+1]):
+		return true
+	if b == " " and _signed_number_at(line,k+1):
+		return true
+	# 符号数前面那个词（中文分不出词，取紧挨着的两个字：「倍数 +1」的「倍数」）不在中间断
+	if k+1 < line.length() and line[k+1] == " " and _signed_number_at(line,k+2) and not " ，。：；、（）「」".contains(a):
+		return true
+	return false
 
 func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringArray:
 	var result := PackedStringArray()
@@ -91,27 +112,27 @@ func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringAr
 		if width(face, line, px) <= limit:
 			result.append(line)
 			continue
-		var row := ""
-		for c: String in line:
-			if not row.is_empty() and width(face,row+c,px) > limit:
-				# 避免把句末标点和右引号留到下一行的行首。
-				var keep: int = 0
-				var close := "，。！？：；、…」》）】”’"
-				if close.contains(c) or "「《（【“‘".contains(row.right(1)):
-					keep = 1
-					while keep < row.length() and close.contains(row.substr(row.length()-keep,1)):
-						keep += 1
-					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
-						keep = 0
-				# 17：数字和单位不拆开（「33／5 重」「1.5／秒」）：断在数字前面
-				if keep == 0 and not _loose:
-					keep = _number_tail(row,c)
-					if keep >= row.length() or width(face,row.right(keep)+c,px) > limit:
-						keep = 0
-				result.append(row.left(row.length()-keep))
-				row = row.right(keep)
-			row += c
-		result.append(row)
+		var start: int = 0
+		var k: int = 1
+		while k <= line.length():
+			if k < line.length() and width(face,line.substr(start,k+1-start),px) <= limit:
+				k += 1
+				continue
+			if k >= line.length():
+				break
+			# 第 k 个字放不下：从 k 往回找一个许断的地方；找不到（整段都连着）就硬断在 k
+			var cut: int = k
+			while cut > start+1 and _glued(line,cut):
+				cut -= 1
+			if cut <= start+1 or width(face,line.substr(cut,k+1-cut),px) > limit:
+				cut = k
+			result.append(line.substr(start,cut-start))
+			start = cut
+			while start < line.length() and line[start] == " ":
+				start += 1
+			k = start+1
+		if start < line.length():
+			result.append(line.substr(start))
 	return result
 
 func words(box: Rect2, msg: String, point: int = 30, color: Color = INK,

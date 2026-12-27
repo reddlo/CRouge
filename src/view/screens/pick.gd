@@ -30,8 +30,15 @@ func default_reading() -> Dictionary:
 	return super.default_reading()
 
 func reset_page() -> void:
+	var kept: int = chosen
+	var kept_offset: int = offset
 	super.reset_page()
 	ordered()
+	# 同一页刷新（整理了架子）：翻到哪页、选的哪件都留着；那件没了或不能选了才重选（第五轮 1）
+	if refreshed and kept >= 0 and kept < body.options.size() and body.options[kept].get("ok",true):
+		offset = clampi(kept_offset,0,maxi(0,body.options.size()-1))
+		chosen = kept
+		return
 	offset = 0
 	select_first()
 

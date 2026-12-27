@@ -11,8 +11,10 @@ var _last_at: int = 0
 const DOUBLE_MS := 450
 
 func reset_page() -> void:
+	var kept: int = chosen
 	super.reset_page()
-	chosen = 0
+	# 第五轮 1：同一页刷新（整理了架子）不改选中；换了一页才从第 1 个开始
+	chosen = kept if refreshed and kept >= 0 and kept < body.options.size() else 0
 
 func hover(_z: Dictionary) -> void:
 	pass   # 16：指到不算选中；点一下选中
