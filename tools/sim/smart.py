@@ -121,6 +121,7 @@ def main():
     parser.add_argument("--days", default="3,4,5,6")
     parser.add_argument("--max", type=int, default=24)
     parser.add_argument("--trial", default="", help="试改法：head=5,call=40（只算不落库）")
+    parser.add_argument("--foe-rank", default="", help="对手用 by_rank 的这一档")
     parser.add_argument("--fast", action="store_true", help="BotGood 快档（少试摆法、不试两件一起）")
     parser.add_argument("--game-foes", action="store_true", help="对手照游戏自己挑，不轮换预制住户")
     parser.add_argument("--detail", action="store_true", help="每晚带日志重打，记每件触发和每桶时刻")
@@ -129,7 +130,7 @@ def main():
     args = parser.parse_args()
     t = time.time()
     if args.cmd == "run":
-        extra = (["--trial", args.trial] if args.trial else []) + (["--detail"] if args.detail else []) + (["--game-foes"] if args.game_foes else []) + (["--fast"] if args.fast else [])
+        extra = (["--trial", args.trial] if args.trial else []) + (["--detail"] if args.detail else []) + (["--game-foes"] if args.game_foes else []) + (["--fast"] if args.fast else []) + (["--foe-rank", args.foe_rank] if args.foe_rank else [])
         rows, errs = run_runs(args.runs, args.seed, args.rank, bot=args.bot, tag=args.tag or f"runs_{args.bot}",
                               extra=extra, snaps=OUT / "snaps_x" if args.tag else None)
         stats = run_stats(rows)

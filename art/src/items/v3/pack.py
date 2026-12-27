@@ -81,6 +81,14 @@ CROSS_EXEMPT = {
     ("songshuiguan", "konglibao"): "上色后火柴盒是方盒加一排紫火柴头，啤酒杯是绿木箍杯加白沫和把手（2026-12-27，对比图 blind/fixh-check）",
     ("songshuiguan", "dingzhen"): "上色后火柴盒是方盒加一排紫火柴头，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixh-check）",
     ("tuokuang", "nitong"): "涂黑都是一只桶；上色后垃圾桶是掀开一半的绿盖加探出的紫菜叶，泥桶是桶口淌紫泥（2026-12-27，对比图 blind/fixi-check）",
+    ("feishuitong", "nitong"): "上色后牛奶罐是紫盖双耳加绿箍的铁罐，泥桶是木桶口淌紫泥（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("famianpen", "suogui"): "上色后面粉袋是绿扎口布袋冒白面，锁柜是绿框黑挂锁（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("famianpen", "loushao"): "上色后面粉袋是布袋冒白面，潜水头盔是紫格圆窗加绿铆钉底座（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("loushao", "menban"): "上色后潜水头盔是圆盔加紫格圆窗，大门是拱形双开门（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("loushao", "baofu"): "上色后潜水头盔是圆盔加紫格圆窗，包袱是白包裹顶上紫布结（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("huqiangshua", "qiudan"): "上色后奶油派是绿边派皮上一团白奶油，洋葱是紫白相间的瓣（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("yulou", "dingzhen"): "上色后刨丝器是带提把的梯形、一面黑刨孔加绿侧面，顶针是满顶小坑加黑底圈（2026-12-27 统筹定看颜色放行，对比图 blind/fixk-check）",
+    ("jiacenghu", "famianpen"): "上色后雪景球是玻璃圆罩里一座小房子和树、黑底座，面粉袋是绿扎口布袋冒白面（2026-12-27，对比图 blind/fixl-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
@@ -178,11 +186,32 @@ def with_lines(layer, unit, target, keep_inner=False):
 class Tier:
     """一级的源稿。"""
 
+    ALLOWED = {"pad", "belly", "ink", "cuts", "water"}   # 认得的顶层图层
+    REQUIRED = ("pad", "belly", "ink")                    # 缺一层就退出
+
     def __init__(self, path):
         self.path = path
         self.root = ET.parse(path).getroot()
         self.layers = {el.get("id"): el for el in self.root if tag(el) == "g"}
         self.defs = [el for el in self.root if tag(el) == "defs"]
+        self.validate()
+
+    def validate(self):
+        """不认识的顶层图层、图层外的图形、缺 pad/belly/ink：直接报错退出，不悄悄丢（统筹 12-27）。"""
+        name = Path(self.path).name
+        for el in self.root:
+            kind = tag(el)
+            if kind in ("defs", "title", "desc", "metadata", "namedview") or kind.endswith("namedview"):
+                continue
+            if kind != "g":
+                raise SystemExit(f"{name}：顶层有不在图层里的 <{kind}>，要放进 {sorted(self.ALLOWED)} 里的一层")
+            lid = el.get("id")
+            if lid not in self.ALLOWED:
+                raise SystemExit(f"{name}：不认识的图层 id={lid!r}（只认 {'、'.join(sorted(self.ALLOWED))}），"
+                                 f"改名或并进认得的层再交")
+        missing = [n for n in self.REQUIRED if n not in self.layers]
+        if missing:
+            raise SystemExit(f"{name}：缺图层 {'、'.join(missing)}（没有内容也要留一个空的 <g id=\"…\"/>）")
 
     def point(self, key):
         raw = self.root.get("data-" + key)

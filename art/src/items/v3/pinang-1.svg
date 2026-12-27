@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 29" data-mouth="256 38" data-open="256 483">
+  <g id="pad" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#748249" d="M166.24 372.68 174.32 376.28 212.59 375.55 196.91 416.21 169.83 386.38 162.41 383.09 121.45 382.61 141.17 343.76Z"/>
+    <path fill="#748249" d="M227.61 300.28 235.87 303.46 274.05 300.73 260.52 342.15 231.91 313.78 224.33 310.88 183.4 312.54 201.06 272.72Z"/>
+  </g>
+  <g id="belly" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#FFFCF3" d="M305.13 54.68 401.69 184 229.46 262.58 148.04 91.68Z"/>
+  </g>
+  <g id="ink" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M305.13 54.68 401.69 184 229.46 262.58 148.04 91.68Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M305.13 54.68 229.46 262.58M148.04 91.68Q286.22 106.65 401.69 184"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M278.65 127.44C202.01 208.64 167.92 209.58 127.5 296.89"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M229.46 262.58C264.53 345.2 143.81 323.24 162.12 413.09"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M305.13 54.68 401.69 184 229.46 262.58 148.04 91.68ZM227.61 300.28 235.87 303.46 274.05 300.73 260.52 342.15 231.91 313.78 224.33 310.88 183.4 312.54 201.06 272.72ZM166.24 372.68 174.32 376.28 212.59 375.55 196.91 416.21 169.83 386.38 162.41 383.09 121.45 382.61 141.17 343.76Z"/>
+  </g>
+  <g id="cuts" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" stroke="#FFFCF3" stroke-width="8" d="M207.11 294 204.47 300.88M255.31 312.5 252.67 319.38"/>
+    <path fill="none" stroke="#FFFCF3" stroke-width="8" d="M146.1 365.33 143.1 372.06M193.26 386.33 190.26 393.06"/>
+  </g>
+</svg>

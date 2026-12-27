@@ -23,6 +23,7 @@ func _run() -> void:
 	_marks(card)
 	_tiers()
 	_cover()
+	_slanted()
 	for scale_factor: float in [1.0,1.25]:
 		Cut.text_scale = scale_factor
 		for dim: Vector2 in [Vector2(1398,370),Vector2(1448,494),Vector2(1190,493),Vector2(1080,406)]:
@@ -240,3 +241,76 @@ func _read(card: Detail) -> void:
 	card.inspect_slot(4)
 	card.setup({"name":"未知","id":"missing"})
 	assert(card._slot==-1 and card._lines.is_empty() and card.figure._art.is_empty())
+
+
+## 斜长的图（撬棍、望远镜、弹弓、鱼钩、镰刀，加三张自造的极端斜图）：四种格子、满配角标，被盖都不超过两成；
+## 同一件、同一种格子里角标换不换边不随强化多少变。
+func _slanted() -> void:
+	var item := Item.new()
+	root.add_child(item)
+	var bad := PackedStringArray()
+	var lines := PackedStringArray()
+	var catalog := Fixtures.items()
+	var shapes := {"斜杠↘": _bar(Vector2(0.08,0.08),Vector2(0.92,0.92)), "斜杠↙": _bar(Vector2(0.92,0.08),Vector2(0.08,0.92)),
+		"贴底和右边": _corner()}
+	var cases: Array = []
+	for id: String in ["qiaogun","taotong","chenggan","changbinggou","naogou"]:
+		if catalog.has(id):
+			cases.append([id, catalog[id], null])
+	for name: String in shapes:
+		cases.append([name, catalog["gundan"], shapes[name]])
+	for c: Array in cases:
+		var sample: Dictionary = c[1].duplicate()
+		sample.tier = 3
+		var worst := 0.0
+		for size: Vector2 in [Vector2(90,79),Vector2(90,158),Vector2(106,166)]:
+			item.size = size
+			var flips := []
+			for full: bool in [false, true]:
+				sample.dents = ["yan","jian","ji"] if full else []
+				sample.flaw = {"n":1} if full else null
+				item.setup(sample,"shelf")
+				if c[2] != null:
+					item._art = {"base":c[2],"mask":c[2],"size":Vector2(c[2].get_size()),"bounds":Vector2(0.5,0.95),"center":Vector2(0.5,0.6)}
+					item._arrange()
+				flips.append(item._flip)
+				if full:
+					var ink := [item.tier_rect().grow(1),item.flaw_rect().grow(2),item.count_rect().grow(2)]
+					for m: Dictionary in item.dent_marks():
+						ink.append(m.rect)
+					var f := _overlap(item,item._box,ink)
+					worst = maxf(worst,f)
+					if f > 0.2:
+						bad.append("%s %s 被盖 %.1f%%" % [c[0],size,100*f])
+			if flips[0] != flips[1]:
+				bad.append("%s %s 角标换边随强化多少变了" % [c[0],size])
+		lines.append("%s %.1f%%" % [c[0],100*worst])
+	item.free()
+	print("斜长图被盖最多：","；".join(lines))
+	for line: String in bad:
+		printerr(line)
+	assert(bad.is_empty(),"斜长图让不开角标")
+	print("SLANT_PASS 斜长图 %d 件（含自造 3 张）" % cases.size())
+
+## 自造的斜图：一根粗杠从 a 到 b（按 0..1 画在 200×200 上）。
+func _bar(a: Vector2, b: Vector2) -> ImageTexture:
+	var img := Image.create(200,200,false,Image.FORMAT_RGBA8)
+	img.fill(Color(0,0,0,0))
+	for y: int in 200:
+		for x: int in 200:
+			var p := Vector2(x,y)/200.0
+			var ab := b-a
+			var t := clampf((p-a).dot(ab)/ab.length_squared(),0,1)
+			if (a+ab*t).distance_to(p) < 0.09:
+				img.set_pixel(x,y,Color(0.1,0.1,0.15,1))
+	return ImageTexture.create_from_image(img)
+
+## 自造的极端图：沿底边和右边各一条粗边（正好压在等级、强化底下）。
+func _corner() -> ImageTexture:
+	var img := Image.create(200,200,false,Image.FORMAT_RGBA8)
+	img.fill(Color(0,0,0,0))
+	for y: int in 200:
+		for x: int in 200:
+			if y > 150 or x > 150:
+				img.set_pixel(x,y,Color(0.1,0.1,0.15,1))
+	return ImageTexture.create_from_image(img)
