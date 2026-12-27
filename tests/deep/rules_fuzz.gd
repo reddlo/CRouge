@@ -376,6 +376,9 @@ func _buckets(tag: String, log: Array, r: Dictionary) -> void:
 		if str(e["k"]) != "声":
 			continue
 		var side := int(str(e["o"]))
+		if int(e["t"]) <= int(RunData.rules().get("count_from", 60)):
+			problems.append("%s 第 %d 拍就报了桶（前 6 秒不该装得上水）" % [tag, int(e["t"])])
+			return
 		if int(e["n"]) < top[side]:
 			problems.append("%s 第 %d 拍 %s 的桶数从 %d 掉到 %d" % [tag, int(e["t"]), "我方" if side == 0 else "对方", top[side], int(e["n"])])
 			return
