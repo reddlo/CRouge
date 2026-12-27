@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="danzhu" data-name="弹珠" data-slots="1" data-tier="0" data-hook="256 16" data-mouth="256 281" data-open="256 477">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249"></g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M89 269 Q112 331 199 285 Q256 304 313 285 Q395 329 423 269 C418 350 384 419 319 455 L321 477 H191 L193 455 C128 419 86 341 83 229 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M83 229 C86 341 128 419 193 455 L191 477 H321 L319 455 C384 419 426 341 429 229"/>
+    <path d="M70 229 H91 Q91 286 148 286 Q185 286 201 250 L211 274 Q256 291 301 274 L311 250 Q327 286 364 286 Q421 286 421 229 H442 L435 269 Q400 334 313 299 Q256 316 199 299 Q112 334 77 269 Z"/>
+    <circle cx="256" cy="61" r="45"/>
+    <circle cx="202" cy="151" r="45"/>
+    <circle cx="310" cy="151" r="45"/>
+    <circle cx="148" cy="230" r="45"/>
+    <circle cx="256" cy="230" r="45"/>
+    <circle cx="364" cy="230" r="45"/>
+    <path d="M176 444 H336 L329 472 H182 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M332 301 L349 300 L337 331 L322 336 L316 369 L313 329 L328 323 Z"/>
+  </g>
+</svg>
