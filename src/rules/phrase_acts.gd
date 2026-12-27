@@ -290,7 +290,13 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("的物品的", "物品的")
 	if per_pre != "":
 		text = per_pre + "，" + text
-	if kind == "goo" and (not has_per or act.has("k10")):
+	if kind == "goo" and has_per and n >= rule("goo_cap") and text.contains(n_text + " 秒"):
+		# 底数已经到顶：再按攒的、按金币加也不会更久，写封顶后的真数（第五轮试玩：卡上不许有假数）
+		text = text.replace(n_text + " 秒", unit(rule("goo_cap"), "sec") + " 秒")
+		limits.clear()
+		limits.append("已到上限")
+		tail = ""
+	elif kind == "goo" and (not has_per or act.has("k10")):
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
 			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
