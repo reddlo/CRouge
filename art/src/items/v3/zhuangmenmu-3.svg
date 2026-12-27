@@ -11,10 +11,6 @@
   <g id="ink" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
     <circle cx="342" cy="241" r="177" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M206 241 Q219 100 354 102 Q252 126 206 241Z" fill="#181926"/>
-    <path d="M167 231 Q349 144 512 269 L501 310 Q343 206 170 284Z" fill="#594469" stroke="#181926" stroke-width="16"/>
-    <circle cx="373" cy="368" r="9" fill="#181926"/>
-    <circle cx="418" cy="348" r="9" fill="#181926"/>
-    <circle cx="451" cy="317" r="9" fill="#181926"/>
   </g>
   <g id="cuts" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
   </g>

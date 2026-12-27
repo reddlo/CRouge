@@ -8,7 +8,7 @@
   <g id="ink">
     <path d="M103 60 l26 -26 H263 l26 26 V452 l-26 26 H129 l-26 -26Z" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M137 130 H204 V229 H137Z" fill="#594469" stroke="#181926" stroke-width="16"/>
-    <path d="M156 124 Q170 105 205 117 C268 137 290 201 415 184 Q460 178 449 243 L440 267 Q250 304 154 183Z" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M164 151 H422 q42 0 42 42 v39 h-38 v-34 q0 -9 -9 -9 H164Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="miter" stroke-linecap="round"/>
     <path d="M221 334 A22 22 0 1 1 245 334 L253 367 H213Z" fill="#181926"/>
     <circle cx="139" cy="71" r="9" fill="#181926"/>
     <circle cx="139" cy="441" r="9" fill="#181926"/>
@@ -16,6 +16,6 @@
     <circle cx="253" cy="441" r="9" fill="#181926"/>
   </g>
   <g id="cuts">
-    <path d="M178 142 Q214 142 255 197 L183 160Z M328 221 L393 213 L387 225Z" fill="#FFFCF3"/>
+    <path d="M183 161 H318 L185 171Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
 </svg>

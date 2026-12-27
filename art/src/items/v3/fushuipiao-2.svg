@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fushuipiao" data-name="荷叶" data-slots="1" data-tier="2" data-hook="302 73" data-mouth="239 216" data-open="262 421">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
     <path d="M233 222 C229 321 355 369 282 529 L207 514 C287 379 142 358 164 225Z" fill="#748249" stroke="#181926" stroke-width="26"/>
-    <path fill="#748249" d="M237.01 211.66 L394.64 307.44 Q344.31 356.83 282.26 348.6 C239.3 385 144.5 387 119.38 355.66 Q42 341.54 45.14 254.52 C28 163.29 122.8 68.99 205.03 54.48 C275.24 1 386.45 15 407.52 53.27 Q458 83.5 454 169.34 Q461 217.7 421.56 238.06 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
-    <path fill="#FFFCF3" d="M237.01 211.66 L394.64 307.44 Q344.31 356.83 282.26 348.6 C239.3 385 144.5 387 119.38 355.66 Q42 341.54 45.14 254.52 C28 163.29 122.8 68.99 205.03 54.48 C275.24 1 386.45 15 407.52 53.27 Q458 83.5 454 169.34 Q461 217.7 421.56 238.06 Z"/>
+    <g transform="translate(247 210) scale(1 1.04) translate(-247 -210)">
+    <path d="M391 290 Q317 351 272 342 Q194 383 129 337 Q63 325 56 242 Q54 161 139 111 Q169 80 206 85 C268 42 373 53 396 91 Q469 127 433 230 Q416 272 396 285 L248 215Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
-    <path fill="none" stroke="#181926" stroke-width="26" d="M237.01 211.66 L394.64 307.44 Q344.31 356.83 282.26 348.6 C239.3 385 144.5 387 119.38 355.66 Q42 341.54 45.14 254.52 C28 163.29 122.8 68.99 205.03 54.48 C275.24 1 386.45 15 407.52 53.27 Q458 83.5 454 169.34 Q461 217.7 421.56 238.06 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="8" d="M235.87 210.45 L421.56 238.06 Q455 231 454 169.34 Q453 136.69 408.69 131.86 Q437.95 189.89 235.87 210.45 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="8" d="M45.14 254.52 Q58.85 326.26 128.51 328.61 Q175.34 386 282.26 348.6 C234.73 386 144.5 387 119.38 355.66 C62.27 358.01 26 300.38 45.14 254.52 Z"/>
-    <path fill="#181926" d="M226.73 218.91 Q126.23 198.36 74.84 233.35 Q123.95 171.76 214.17 200.77 Q153.64 151.2 138.79 117.35 Q173.05 157.25 227.87 193.52 Q222.16 112.51 254.17 76.24 Q237.01 134.28 243.86 186.27 Q288.12 106.47 367.72 77.45 Q279.92 130.65 247.29 205.61 Q251.86 249.82 316.21 310.97 Q248.43 274.51 230.16 232.18 Q168.49 275.69 143.36 312.14 Q152.5 263.93 226.73 218.91 Z"/>
+    <g transform="translate(247 210) scale(1 1.04) translate(-247 -210)">
+    <path d="M243 217 Q160 204 58 242 Q143 193 236 203 Q173 150 143 115 Q194 158 237 189 Q214 125 206 85 Q230 150 247 192 Q272 101 323 65 Q279 118 258 197 Q305 151 403 95 Q320 155 259 213 Q389 153 427 172 Q347 179 248 222 Q232 277 272 338 Q214 293 232 230 Q168 271 129 337 Q150 264 243 217Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M391 290 Q317 351 272 342 Q194 383 129 337 Q63 325 56 242 Q54 161 139 111 Q169 80 206 85 C268 42 373 53 396 91 Q469 127 433 230 Q416 272 396 285 L396 285" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M396 285 L248 215 L391 290" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M75 259 Q89 313 141 314 Q184 349 237 349 Q164 361 126 336 Q72 314 75 259Z" fill="#748249" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
     <path d="M228 382 Q281 428 239 493 L246 447Z" fill="#FFFCF3"/>

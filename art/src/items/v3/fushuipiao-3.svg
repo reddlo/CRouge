@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fushuipiao" data-name="荷叶" data-slots="1" data-tier="3" data-hook="302 73" data-mouth="239 216" data-open="262 421">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
     <path d="M230.18 221.6 C225.52 338.06 368.12 394.21 286 529 L199.87 516.36 C291.62 402.64 124.09 382.75 149.74 224.67 Z" fill="#748249" stroke="#181926" stroke-width="26"/>
-    <path fill="#748249" d="M234.86 211.02 L412.72 321.68 Q356.1 381.34 286.29 371.4 C237.53 407.69 127 409.38 97.72 379.93 Q8 362.87 11.16 257.75 C-6 161.52 101.7 65.02 197.57 50.17 C278.39 -4 403.51 10 427.21 48.93 Q482 79.87 478 167.71 Q485 217.2 443 238.04 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
-    <path fill="#FFFCF3" d="M234.86 211.02 L412.72 321.68 Q356.1 381.34 286.29 371.4 C237.53 407.69 127 409.38 97.72 379.93 Q8 362.87 11.16 257.75 C-6 161.52 101.7 65.02 197.57 50.17 C278.39 -4 403.51 10 427.21 48.93 Q482 79.87 478 167.71 Q485 217.2 443 238.04 Z"/>
+    <g transform="translate(247 210) scale(1.13 1.14) translate(-247 -210)">
+    <path d="M391 290 Q317 351 272 342 Q194 383 129 337 Q63 325 56 242 Q54 161 139 111 Q169 80 206 85 C268 42 373 53 396 91 Q469 127 433 230 Q416 272 396 285 L248 215Z" fill="#FFFCF3" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
-    <path fill="none" stroke="#181926" stroke-width="26" d="M234.86 211.02 L412.72 321.68 Q356.1 381.34 286.29 371.4 C237.53 407.69 127 409.38 97.72 379.93 Q8 362.87 11.16 257.75 C-6 161.52 101.7 65.02 197.57 50.17 C278.39 -4 403.51 10 427.21 48.93 Q482 79.87 478 167.71 Q485 217.2 443 238.04 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="8" d="M233.53 209.78 L443 238.04 Q479 230.81 478 167.71 Q477 134.3 428.53 129.36 Q461.44 188.74 233.53 209.78 Z"/>
-    <path fill="#748249" stroke="#181926" stroke-width="8" d="M11.16 257.75 Q27.15 344.41 108.36 347.25 Q162.96 408.53 286.29 371.4 C232.2 408.53 127 409.38 97.72 379.93 C31.13 382.76 -8 313.15 11.16 257.75 Z"/>
-    <path fill="#181926" d="M222.87 218.44 Q105.7 197.41 45.79 233.22 Q103.04 170.19 208.23 199.88 Q137.66 149.15 120.35 114.51 Q160.29 155.34 224.2 192.46 Q217.54 109.55 254.69 72.44 Q234.86 131.83 242.84 185.04 Q292.88 103.37 382.44 73.68 Q283.66 128.12 246.84 204.83 Q252.09 252.07 324.49 325.94 Q248.17 281.9 226.87 232.02 Q154.97 283.32 125.67 327.35 Q136.33 269.12 222.87 218.44 Z"/>
+    <g transform="translate(247 210) scale(1.13 1.14) translate(-247 -210)">
+    <path d="M243 217 Q160 204 58 242 Q143 193 236 203 Q173 150 143 115 Q194 158 237 189 Q214 125 206 85 Q230 150 247 192 Q272 101 323 65 Q279 118 258 197 Q305 151 403 95 Q320 155 259 213 Q389 153 427 172 Q347 179 248 222 Q232 277 272 338 Q214 293 232 230 Q168 271 129 337 Q150 264 243 217Z" fill="#181926" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M391 290 Q317 351 272 342 Q194 383 129 337 Q63 325 56 242 Q54 161 139 111 Q169 80 206 85 C268 42 373 53 396 91 Q469 127 433 230 Q416 272 396 285 L396 285" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M396 285 L248 215 L391 290" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M75 259 Q89 313 141 314 Q184 349 237 349 Q164 361 126 336 Q72 314 75 259Z" fill="#748249" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="matrix(0.8803 0 0 0.8803 40.77 16.12) matrix(0.98 0 0 1 5.12 0)">
     <path d="M224.35 405.16 Q284.88 443.92 237.18 498.67 L245.34 459.92 Z" fill="#FFFCF3"/>
