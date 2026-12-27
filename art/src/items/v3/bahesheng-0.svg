@@ -1,27 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="bahesheng" data-name="拔河绳" data-slots="2" data-tier="0" data-hook="250 213" data-mouth="261 276" data-open="245 414">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path fill="#594469" d="M123 133 L81 62 L46 39 L34 65 L68 106 L25 86 L19 119 L57 139 L25 137 L24 171 L79 175 Z"/>
-    <path fill="#594469" d="M374 130 L417 83 L475 64 L481 92 L451 111 L488 103 L493 134 L457 145 L483 152 L480 183 L426 185 Z"/>
-    <path fill="#594469" d="M114 92 Q139 82 168 113 Q204 99 228 131 Q272 114 300 136 Q343 109 365 121 Q377 96 408 108 L439 204 Q409 244 384 239 Q355 279 322 273 Q293 307 240 289 Q198 301 166 263 Q126 266 110 223 Q83 218 64 180 Z"/>
-    <path fill="#594469" d="M161 309 L340 307 L279 450 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="389 89" data-mouth="225 287" data-open="256 420">
+  <g id="pad">
+    <path d="M67 279 C98 210 26 149 47 105 Q55 86 83 100 C180 136 197 229 156 279Z" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <path d="M240 297 L359 74 L428 102 L316 308Z" fill="#594469" stroke="#181926" stroke-width="26"/>
+    <path d="M315 277 C341 246 354 132 424 128 C501 124 508 233 446 242 L430 211 C471 207 471 158 435 159 Q404 159 393 216 L374 277Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path fill="#FFFCF3" d="M123 133 L81 62 L46 39 L34 65 L68 106 L25 86 L19 119 L57 139 L25 137 L24 171 L79 175 Z"/>
-    <path fill="#FFFCF3" d="M374 130 L417 83 L475 64 L481 92 L451 111 L488 103 L493 134 L457 145 L483 152 L480 183 L426 185 Z"/>
-    <path fill="#FFFCF3" d="M114 92 Q139 82 168 113 Q204 99 228 131 Q272 114 300 136 Q343 109 365 121 Q377 96 408 108 L439 204 Q409 244 384 239 Q355 279 322 273 Q293 307 240 289 Q198 301 166 263 Q126 266 110 223 Q83 218 64 180 Z"/>
-    <path fill="#FFFCF3" d="M161 309 L340 307 L279 450 Z"/>
+  <g id="belly">
+    <path d="M35 277 H477 V414 Q477 444 449 444 H66 Q35 444 35 411Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill="none" stroke="#181926" stroke-width="16" d="M123 133 L81 62 L46 39 L34 65 L68 106 L25 86 L19 119 L57 139 L25 137 L24 171 L79 175 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M374 130 L417 83 L475 64 L481 92 L451 111 L488 103 L493 134 L457 145 L483 152 L480 183 L426 185 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="26" d="M114 92 Q139 82 168 113 Q204 99 228 131 Q272 114 300 136 Q343 109 365 121 Q377 96 408 108 L439 204 Q409 244 384 239 Q355 279 322 273 Q293 307 240 289 Q198 301 166 263 Q126 266 110 223 Q83 218 64 180 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M168 113 Q162 189 110 223 M228 131 Q224 231 166 263 M300 136 Q315 227 257 288 M365 121 Q389 213 322 273 M407 108 Q434 183 384 239"/>
-    <path fill="#594469" stroke="#181926" stroke-width="16" d="M94 79 L129 102 L75 201 L41 180 Z M380 123 L411 94 L467 192 L437 214 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M161 309 L340 307 L279 450 Z"/>
-    <path fill="#594469" stroke="#181926" stroke-width="16" d="M227 117 L269 120 L277 313 L219 314 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="8" d="M226 158 L274 239"/>
+  <g id="ink">
+    <path d="M35 277 H477 V414 Q477 444 449 444 H66 Q35 444 35 411Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M35 400 H477" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M118 281 L81 349 L89 281Z M222 277 L263 313 L361 277Z" fill="#181926"/>
+    <path d="M296 195 L351 218" fill="none" stroke="#181926" stroke-width="8"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path fill="#FFFCF3" d="M235 136 L264 146 L235 150 Z"/>
+  <g id="cuts">
+    <path d="M69 112 Q122 141 135 220 Q112 146 69 112Z M365 103 L392 112 L336 183Z" fill="#FFFCF3"/>
   </g>
 </svg>
