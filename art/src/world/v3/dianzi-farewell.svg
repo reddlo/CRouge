@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="247 461" data-facing="right" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pad">
+    <path d="M71 282 L127 199 Q144 203 155 189 L186 140 Q194 128 190 114 L245 39 L443 73 L291 292Z" fill="#748249"/>
+    <path d="M291 292 L443 73 L451 82 L340 452Z" fill="#FFFCF3"/>
+  </g>
+  <g id="belly">
+    <path d="M71 282 L291 292 L340 452 L114 443 Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M71 282 L127 199 Q144 203 155 189 L186 140 Q194 128 190 114 L245 39 L443 73 L451 82 L340 452 L114 443Z" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="26"/>
+    <path d="M71 282 L291 292 L443 73 M291 292 L340 452" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts">
+    <path d="M112 323 L198 327 M235 380 L260 382 L272 380 L319 383 M354 290 L370 226 L376 216" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="8"/>
+    <path d="M183 184 l18 1 l-10 17 l-18 -1Z" fill="#181926"/>
+    <path d="M220 186 l18 1 l-10 17 l-18 -1Z" fill="#181926"/>
+    <path d="M257 188 l18 1 l-10 17 l-18 -1Z" fill="#181926"/>
+    <path d="M294 190 l18 1 l-10 17 l-18 -1Z" fill="#181926"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="247 461" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pad" transform="translate(0 123)">
+    <path d="M21 306 L173 186 L214 182 Q221 202 246 198 L346 186 Q359 185 366 168 L491 167 L247 240 Z" fill="#748249"/>
+    <path d="M21 306 L247 240 V330 L21 309 Z" fill="#FFFCF3"/>
+  </g>
+  <g id="belly" transform="translate(0 123)">
+    <path d="M247 240 L491 167 V258 L247 330 Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" transform="translate(0 123)">
+    <path d="M21 306 L173 186 L214 182 Q221 202 246 198 L346 186 Q359 185 366 168 L491 167 V258 L247 330 L21 309 Z" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="26"/>
+    <path d="M21 306 L247 240 L491 167 M247 240 V330" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
+    <path d="M188 215 Q206 182 228 161 L371 145 L395 163 Q410 174 391 185 L281 231 Q272 244 267 269 L197 278 L172 261 Q171 242 188 215Z" fill="#594469" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
+    <path d="M174 248 Q237 236 281 231 M228 161 L245 188" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
+  </g>
+  <g id="cuts" transform="translate(0 123)">
+    <path d="M281 259 L369 231 M418 241 L460 229 L468 230 L488 224 M247 298 L222 299 L206 294 L178 293" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="8"/>
+    <path d="M213 193 L198 216 M230 258 L252 255" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#FFFCF3" stroke-width="8"/>
+  </g>
+</svg>

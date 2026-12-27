@@ -1,21 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="282 330" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
-  <g id="pad">
-    <path d="M22 302 L144 204 L164 201 Q170 212 185 210 L290 193 Q305 191 312 182 L490 178 L282 217 Z" fill="#748249"/>
-    <path d="M22 302 L282 217 V322 L22 313 Z" fill="#FFFCF3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="247 461" data-facing="left" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pad" transform="translate(0 123)">
+    <path d="M21 306 L173 186 L214 182 Q221 202 246 198 L346 186 Q359 185 366 168 L491 167 L247 240 Z" fill="#748249"/>
+    <path d="M21 306 L247 240 V330 L21 309 Z" fill="#FFFCF3"/>
   </g>
-  <g id="belly">
-    <path d="M282 217 L490 178 V283 L282 322 Z" fill="#FFFCF3"/>
+  <g id="belly" transform="translate(0 123)">
+    <path d="M247 240 L491 167 V258 L247 330 Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink">
-    <path d="M22 302 L144 204 L164 201 Q170 212 185 210 L290 193 Q305 191 312 182 L490 178 V283 L282 322 L22 313 Z" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="26"/>
-    <path d="M22 302 L282 217 L490 178 M282 217 V322" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
+  <g id="ink" transform="translate(0 123)">
+    <path d="M21 306 L173 186 L214 182 Q221 202 246 198 L346 186 Q359 185 366 168 L491 167 V258 L247 330 L21 309 Z" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="26"/>
+    <path d="M21 306 L247 240 L491 167 M247 240 V330" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="16"/>
   </g>
-  <g id="cuts">
-    <path d="M320 239 L398 223 M452 236 L488 229 M282 273 L338 265 L349 266 L370 262" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="8"/>
-    <path d="M136 287 L197 268 M211 264 L219 261 M282 289 L268 291 L259 287 L238 289" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="8"/>
-    <path d="M115 244 l15 -2 l-7 11 l-15 2 Z" fill="#181926"/>
-    <path d="M147 236 l15 -2 l-7 11 l-15 2 Z" fill="#181926"/>
-    <path d="M179 228 l15 -2 l-7 11 l-15 2 Z" fill="#181926"/>
-    <path d="M211 220 l15 -2 l-7 11 l-15 2 Z" fill="#181926"/>
+  <g id="cuts" transform="translate(0 123)">
+    <path d="M281 259 L369 231 M418 241 L460 229 L468 230 L488 224 M247 298 L222 299 L206 294 L178 293" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#181926" stroke-width="8"/>
+    <path d="M230 215 l13 -2 l-7 10 l-13 2Z" fill="#181926"/>
+    <path d="M259 211 l13 -2 l-7 10 l-13 2Z" fill="#181926"/>
+    <path d="M288 207 l13 -2 l-7 10 l-13 2Z" fill="#181926"/>
+    <path d="M317 203 l13 -2 l-7 10 l-13 2Z" fill="#181926"/>
   </g>
 </svg>
