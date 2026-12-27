@@ -28,8 +28,8 @@ func _run() -> void:
 			assert(Cut.title().has_char(text.unicode_at(i)),text)
 	var item := Item.new()
 	pane.add_child(item)
-	for key: String in Art.PILOT_NAMES:
-		var card := {"id":"preview", "name":key, "tier":2}
+	for key: String in ["gundan","lengbandeng","menhu","chengtuo"]:
+		var card := {"id":key, "name":key, "tier":2}
 		item.setup(card, "battle")
 		assert(Art.get_art(card).has("mask"), key)
 		for state: String in ["糊", "盖", "敞", ""]:
@@ -50,5 +50,5 @@ func _run() -> void:
 	pane.add_child(Tag.new())
 	await process_frame
 	await process_frame
-	print("COMMON_PASS ", Art.PILOT_NAMES.size(), " names=",catalog.size()," glyphs=", Cut.body().has_char("水".unicode_at(0)))
+	print("COMMON_PASS ", 4, " names=",catalog.size()," glyphs=", Cut.body().has_char("水".unicode_at(0)))
 	quit()

@@ -108,7 +108,7 @@ def pack_one(file, pilot, output, catalog):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="?", default=STYLE / "items")
-    parser.add_argument("--out", type=Path, default=ROOT / "assets/art/fx/pilot")
+    parser.add_argument("--out", type=Path, default=ROOT / ".scratch/pilot")   # 旧样张目录 assets/art/fx/pilot 12-27 删了
     args = parser.parse_args()
     files = sorted(args.source.glob("*.svg"))
     if not files:
