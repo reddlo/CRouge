@@ -5,6 +5,6 @@
  {"rank": 3, "text": "每晚收入少 1 金币。", "key": "income_minus", "v": 1},
  {"rank": 4, "text": "对手的物品等级再高 15%。", "key": "foe_tier_pct", "v": 15},
  {"rank": 5, "text": "商店只摆四件物品。", "key": "shop_goods_minus", "v": 1},
- {"rank": 6, "text": "路边战斗输了，最外面的物品也得到强化「闷」。", "key": "wild_dent", "v": 1},
+ {"rank": 6, "text": "路边战斗输了，最外面的物品也得到强化「先下雨」。", "key": "wild_dent", "v": 1},
  {"rank": 7, "text": "第八晚的钉子多两根。", "key": "nails_plus", "v": 2}
 ]

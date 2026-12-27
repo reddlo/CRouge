@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menban" data-name="门板" data-slots="2" data-tier="0" data-hook="245 75" data-mouth="269 151" data-open="256 419">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path d="M61 63 H465 L485 76 V113 H61 Z"/>
-    <path d="M100 144 H464 L393 422 H323 L309 405 L294 422 H158 L154 437 H98 L102 422 H26 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 104" data-mouth="256 112" data-open="256 390">
+  <g id="pad" transform="translate(55.3 55.3) scale(0.784 0.784)">
+    <path d="M40 440V247C40 -19 472 -19 472 247V440Z" fill="#748249" transform="translate(0 28.16) scale(1 .89)"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M169 164 H396 L336 402 H103 Z"/>
+  <g id="belly" transform="translate(55.3 55.3) scale(0.784 0.784)">
+    <path d="M84 440V247C84 40 428 40 428 247V440Z" fill="#FFFCF3" transform="translate(0 28.16) scale(1 .89)"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill-rule="evenodd" d="M61 63 H465 L485 76 V113 H61 Z M85 78 H453 L468 99 H85 Z"/>
-    <path fill-rule="evenodd" d="M100 144 H464 L393 422 H323 L309 405 L294 422 H158 L154 437 H98 L102 422 H26 Z M116 164 H441 L378 402 H51 Z"/>
-    <path d="M153 64 H193 L175 164 H143 Z M363 64 H403 L389 164 H349 Z"/>
-    <path d="M149 144 H175 L98 422 H72 Z M383 144 H409 L338 422 H312 Z"/>
-    <path d="M75 208 L180 208 L225 223 L173 238 H67 Z M42 337 H147 L192 352 L140 367 H34 Z"/>
-    <path d="M304 237 H382 L368 277 H294 Z"/>
-    <path d="M237 155 L258 198 L254 155 Z M426 248 L390 266 L419 271 Z M198 414 L219 389 L215 414 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M315 262 C216 340 385 397 354 262"/>
+  <g id="ink" transform="translate(55.3 55.3) scale(0.784 0.784)">
+    <path d="M40 440V247C40 -19 472 -19 472 247V440Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M84 440V247C84 40 428 40 428 247V440Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M256 89V440" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M144 128V440M200 100V440M312 100V440M368 128V440" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M83 193h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) "/>
+    <path d="M83 193h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) translate(512 0) scale(-1 1)"/>
+    <path d="M83 367h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) "/>
+    <path d="M83 367h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) translate(512 0) scale(-1 1)"/>
+    <path d="M210 243h20v86h-20Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M282 243h20v86h-20Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M42 246H84M428 246H470M43 357H84M428 357H469M130 84L158 118M382 84L354 118M256 46V89" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M153 76 L162 111 L170 77 Z M365 76 L375 111 L382 77 Z"/>
-    <circle cx="160" cy="223" r="7"/><circle cx="127" cy="352" r="7"/>
-    <path d="M318 248 H353 L350 260 H312 Z"/>
+  <g id="cuts" transform="translate(55.3 55.3) scale(0.784 0.784)">
+    <path d="M58 188Q69 119 143 80Q88 119 58 188Z M305 440H397L361 445Z" fill="#FFFCF3" transform="translate(0 28.16) scale(1 .89)"/>
   </g>
 </svg>
