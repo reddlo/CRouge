@@ -1,10 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 512 512" data-object="menhu" data-tier="0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 512 512" data-object="menhu" data-tier="0">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
     <path d="M330 221 Q422 210 488 180 L496 216 Q421 247 338 257 Z"/>
     <path fill="#748249" d="M127 99 L200 93 L204 128 L140 132 L101 119 L112 105 L129 111 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M124 173 H222 C239 227 315 259 315 342 Q315 407 253 439 Q187 452 121 439 Q68 402 68 342 C68 262 119 235 124 173 Z"/>
+    <path id="cavity" d="M124 173 H222 C239 227 315 259 315 342 Q315 407 253 439 Q187 452 121 439 Q68 402 68 342 C68 262 119 235 124 173 Z"/>
+  </g>
+  <defs>
+    <clipPath id="inside"><use xlink:href="#cavity"/></clipPath>
+  </defs>
+  <g id="water" inkscape:groupmode="layer" inkscape:label="水" clip-path="url(#inside)" fill="#60D6E6">
+    <rect width="512" height="512" y="512"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
     <path d="M119 218 C-11 148 -22 337 66 379 L69 335 C29 301 33 210 97 252 Z"/>
