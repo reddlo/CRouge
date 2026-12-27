@@ -129,3 +129,25 @@ func p_quest_in_mark() -> void:
 	var q := RunQuests.by_id("changding", s)
 	var m := RunMarks.of(s, {"quest_in": {"quest": int(q["no"]), "into": "pick"}}, {})
 	ok(m.begins_with("（接下委托「%s」：" % q["name"]) and m.contains("路上先装在你的一件大物品里"), "接委托写送给谁、装在哪：%s" % m)
+
+
+## 协调者 12-27：「今天多卖某类」只抽当天能出的货里至少 5 件的类；第一局第 1 天快进只剩 1 件，不许抽到。
+func p_fam_trait_pool() -> void:
+	var bad := 0
+	var miss := 0
+	for k in 30:
+		var s := RunFlow.new_run(200 + k, "plain", 0, {"runs": 0})
+		if k % 2 == 1:
+			RunFlow.start_day(s)  # 第 1 天和第 2 天各一半
+		var pool := RunPool.goods_pool(s)
+		var rng0: Dictionary = s["rng"].duplicate()
+		var f := RunTraits.pick_fam(s, [])
+		ok(s["rng"].get("shop") == rng0.get("shop"), "抽类不动出货的随机流")
+		if f != "" and RunTraits.fam_count(pool, f) < RunTraits.FAM_MIN_POOL:
+			bad += 1
+		var t: Dictionary = s.duplicate(true)
+		RunAct._enter_shop(t, "晒两天", "")
+		var tr: Dictionary = t["now"]["trait"]
+		if not tr.is_empty() and t["now"]["goods"].filter(func(g): return RunTraits.fam_count([g["id"]], str(tr["fam"])) == 1).size() < RunTraits.FAM_SHARE:
+			miss += 1
+	ok(bad == 0 and miss == 0, "第一局头两天抽到的类都凑得出（抽到不足 5 件的 %d 次，没凑出三件 %d 次）" % [bad, miss])
