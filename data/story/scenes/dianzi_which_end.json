@@ -68,8 +68,8 @@
         {
           "stall": {
             "who": "两片",
-            "mod": "price",
-            "v": -1,
+            "mod": "goods",
+            "v": 1,
             "days": 1
           }
         }

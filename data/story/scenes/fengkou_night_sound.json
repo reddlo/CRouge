@@ -36,11 +36,7 @@
     {
       "text": "去登记",
       "need": [],
-      "now": [
-        {
-          "flag": "你.登记过"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": "封口",
         "text": "登记了。没有动静。"
@@ -52,7 +48,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.听过封口"
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

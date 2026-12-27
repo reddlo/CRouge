@@ -5,6 +5,8 @@ const View := preload("res://src/view/battle/battle_view.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
+const Trace := preload("res://src/view/battle/battle_trace.gd")
+const WaterDemo := preload("res://tests/view/battle/water_demo.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Real := preload("res://src/rules/phrase_live.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
@@ -47,6 +49,9 @@ func _run() -> void:
 		"piles": await _piles()
 		"outcome": await _outcome()
 		"rules4": await _rules4()
+		"play5": await _play5()
+		"belly": await _belly()
+		"fullwater": await _fullwater()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -247,6 +252,168 @@ func _rules4() -> void:
 			view.seek_seconds(view.replay.score.ends[last]+0.3)
 			await _take("09-board-moves")
 
+## 第五轮陌生玩家：压牌两行、平的板、目标字不压牌子、路边战斗输了的收场、提前触发几成、换边那一击、快进少了的原因。
+func _play5() -> void:
+	var shot := {}
+	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0","day5-1","day8-0","day8-1","strong3","strong5","strong8"]:
+		_start(label)
+		view.pause()
+		var score = view.replay.score
+		for i: int in rec.log.size():
+			var e: Dictionary = rec.log[i]
+			if not shot.has("lever") and e.k == "臂" and int(e.n) != 0:
+				view.seek_seconds(score.hits[i]+0.4)
+				await _take("01-lever-pointer")
+				view.seek_seconds(score.hits[i]+1.6)
+				await _take("02-lever-later")
+				shot["lever"] = true
+			if not shot.has("flat") and e.k == "姿态" and int(e.n) == 0 and int(e.t) > 30:
+				view.seek_seconds(score.ends[i]+0.3)
+				await _take("03-flat")
+				shot["flat"] = true
+			if not shot.has("decisive") and score.decisive.has(i):
+				await _moment("04-decisive",i,0.5)
+				shot["decisive"] = true
+			if not shot.has("pour") and e.k == "灌":
+				view.seek_event(i)
+				if view.frame.has_path() and Trace.pour_reason(view.frame,e) != "":
+					await _moment("05-pour-reason",i,0.5)
+					shot["pour"] = true
+			if not shot.has("goal") and e.k == "沾" and int(e.o) == 0 and int(e.t) > 60:
+				view.seek_seconds(score.ends[i]+0.6)
+				await _take("06-goal-tilted")
+				shot["goal"] = true
+	# 提前触发：引水槽右边挂一件会攒水的，开场后它被提前触发
+	var me := {"cells":9,"items":[{"id":"yinshuicao","cell":1,"tier":1},{"id":"lulu","cell":2,"tier":1},{"id":"gundan","cell":4,"tier":1}]}
+	var foe := {"cells":9,"items":[{"id":"gundan","cell":1,"tier":0}]}
+	var opts := {"line":600,"log":true,"day":5,"autoplay":false}
+	opts.catalog = Linked.table_for({"me":me,"foe":foe,"opts":opts},cards)
+	var r := Linked.Rules.run(me,foe,opts)
+	opts.erase("catalog")
+	rec = {"me":me,"foe":foe,"log":r.log,"opts":opts}
+	assert(view.setup(me,foe,r.log,cards,opts))
+	view.set_process(false)
+	for i: int in view.replay.hurried:
+		await _moment("07-hurry",i,0.6)
+		view.seek_seconds(view.replay.score.ends[i]-0.02)
+		await _take("08-hurry-banner")
+		break
+	# 路边战斗输了：和赢一样停在收场
+	_start("day1-1")
+	view.seek_seconds(view.replay.score.duration)
+	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
+	await _take("09-wild-lose")
+	print("play5 拍到 ",shot.keys())
+
+## 旧遮罩的物品在战斗里的样子：第 2 天样本一场、第 7 天两家真住户对打一场，各取两刻。
+func _fullwater() -> void:
+	_start("day2-0")
+	view.pause()
+	for u: float in [0.45, 0.7]:
+		view.seek_seconds(view.replay.score.duration * u)
+		await _take("day2-%02d" % roundi(u * 100))
+	var sets: Array = RunData.cached_json("res://data/foes/d7.json", [])
+	var me := {"cells": 9, "money": 5, "items": RunFoes.lay(sets[0]["items"])}
+	var foe := {"cells": 9, "money": 5, "items": RunFoes.lay(sets[1]["items"])}
+	var opts := {"line": int(RunData.rules()["water_line"][6]), "log": true, "day": 7, "autoplay": false}
+	opts.catalog = Linked.table_for({"me": me, "foe": foe, "opts": opts}, cards)
+	var r := Linked.Rules.run(me, foe, opts)
+	opts.erase("catalog")
+	opts.source = "第 7 天"
+	rec = {"me": me, "foe": foe, "log": r.log, "opts": opts}
+	assert(view.setup(me, foe, r.log, cards, opts))
+	view.pause()
+	for u: float in [0.45, 0.7]:
+		view.seek_seconds(view.replay.score.duration * u)
+		await _take("day7-%02d" % roundi(u * 100))
+
+## 肚里的水样片：十秒逐帧（15 帧每秒），再做两项像素检查。
+func _belly() -> void:
+	view.visible = false
+	var demo := WaterDemo.new()
+	target.add_child(demo)
+	demo.build(Vector2(target.get_visible_rect().size))
+	var frames := int(WaterDemo.LENGTH * WaterDemo.FPS)
+	for n: int in frames + 1:
+		demo.show_at(float(n) / WaterDemo.FPS)
+		await _take("frame-%03d" % n)
+	demo.queue_free()
+	await process_frame
+	await _water_pixels()
+
+## 平均水位：长方形肚子、带起伏和倾斜，0、0.5、1 三个水位，逐列找水面，平均和真水位差不超过 1 像素。
+## 减少动态：动效关时，隔开 0.7 秒的两帧逐像素相同。
+func _water_pixels() -> void:
+	const Belly := preload("res://src/view/common/belly.gdshader")
+	const Motion := preload("res://src/view/common/water_motion.gd")
+	const ItemV := preload("res://src/view/common/item_view.gd")
+	var bad := PackedStringArray()
+	var white := Image.create(200, 300, false, Image.FORMAT_RGBA8)
+	white.fill(Color.WHITE)
+	var tex := TextureRect.new()
+	tex.texture = ImageTexture.create_from_image(white)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.size = Vector2(200, 300)
+	tex.position = Vector2(10, 10)
+	var mat := ShaderMaterial.new()
+	mat.shader = Belly
+	mat.set_shader_parameter("belly", tex.texture)
+	mat.set_shader_parameter("bounds", Vector2(0.1, 0.9))
+	mat.set_shader_parameter("span", Vector2(0.0, 1.0))
+	tex.material = mat
+	var back := ColorRect.new()
+	back.color = Color.WHITE
+	back.size = Vector2(target.get_visible_rect().size)
+	target.add_child(back)
+	target.add_child(tex)
+	for level: float in [0.0, 0.5, 1.0]:
+		var m := {"level": level, "amp": 0.05 if level == 0.5 else 0.0, "tilt": 0.04 if level == 0.5 else 0.0, "phase": 0.6, "waves": 2.0}
+		ItemV.apply_motion(mat, tex.size, Vector2(0.1, 0.9), m)
+		mat.set_shader_parameter("bubble_count", 0)
+		var img := await _grab()
+		var k := float(img.get_width()) / target.get_visible_rect().size.x   # 逻辑坐标 → 像素
+		var tops: Array[float] = []
+		for x: int in range(ceili(12 * k), floori(208 * k)):
+			for y: int in range(floori(10 * k), ceili(310 * k)):
+				var px := img.get_pixel(x, y)
+				if px.b > px.r + 0.1:
+					tops.append(float(y) / k - 10.0)
+					break
+		var want := lerpf(0.9, 0.1, level) * 300.0
+		if level == 0.0:
+			if not tops.is_empty():
+				bad.append("水位 0 却画了水（%d 列）" % tops.size())
+		else:
+			var mean := 0.0
+			for t: float in tops:
+				mean += t
+			mean /= maxf(1, tops.size())
+			if tops.size() < floori(180 * k) or absf(mean - want) > 1.0:
+				bad.append("水位 %.1f：平均水面 %.2f，应为 %.2f（%d 列）" % [level, mean, want, tops.size()])
+	# 减少动态：两帧逐像素相同
+	var keep := Cut.motion
+	Cut.motion = 0
+	var track := Motion.track("still")
+	track.kicks.append([0.2, 0.04, 0.05])
+	ItemV.apply_motion(mat, tex.size, Vector2(0.1, 0.9), Motion.sample(track, 0.5, 0.5), track.seed)
+	var one := await _grab()
+	ItemV.apply_motion(mat, tex.size, Vector2(0.1, 0.9), Motion.sample(track, 1.2, 0.5), track.seed)
+	var two := await _grab()
+	Cut.motion = keep
+	if one.get_data() != two.get_data():
+		bad.append("减少动态打开后两帧不同")
+	tex.queue_free()
+	back.queue_free()
+	for line: String in bad:
+		printerr(line)
+	print("WATERPIX_PASS 平均水位误差不超过 1 像素，减少动态两帧相同" if bad.is_empty() else "WATERPIX_FAIL %d" % bad.size())
+
+func _grab() -> Image:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	return target.get_texture().get_image()
+
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
@@ -272,6 +439,13 @@ func _take(key: String) -> Image:
 		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
 	return picture
 
+## 不报错的找法：从后往前找第一条这种事件，没有回 -1。
+func _seek_kind(kind: String) -> int:
+	for i: int in range(rec.log.size()-1,-1,-1):
+		if rec.log[i].k == kind:
+			return i
+	return -1
+
 func _find(kind: String, first: int = 0, backwards: bool = false, n: int = -1) -> int:
 	var end: int = -1 if backwards else rec.log.size()
 	for i: int in range(first,end,-1 if backwards else 1):
@@ -295,8 +469,11 @@ func _key() -> void:
 	await _moment("02-fall",_find("落",ring),0.38)
 	await _moment("03-count",_find("声"),0.52)
 	await _moment("05-full",rec.log.size()-1,1.0)
+	# 原来按「离水洒 2 桶」找，规则改成装满的桶锁住以后样本里没有了：找任一次离水，没有就跳过
 	_start("day3-1")
-	await _moment("04-spill",_find("离",rec.log.size()-1,true,2))
+	var leave := _seek_kind("离")
+	if leave >= 0:
+		await _moment("04-spill",leave)
 	_start("strong8")
 	view.frame.alt = true
 	await _moment("06-packed",_find("响",rec.log.size()-1,true),0.53)

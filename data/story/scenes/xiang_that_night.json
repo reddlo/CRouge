@@ -53,7 +53,12 @@
       "need": [],
       "now": [
         {
-          "flag": "今晚.对手全亮"
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

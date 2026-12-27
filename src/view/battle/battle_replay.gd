@@ -6,6 +6,8 @@ const Water := preload("res://src/view/common/cup_text.gd")
 const Score := preload("res://src/view/battle/battle_score.gd")
 const Live := preload("res://src/rules/phrase_live.gd")
 const Phrase := preload("res://src/rules/phrase.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
+const Motion := preload("res://src/view/common/water_motion.gd")
 const LogReadT := preload("res://src/rules/log_read.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
@@ -30,6 +32,15 @@ var day: int = 1
 var state: Dictionary = {}
 var cursor: int = -1
 var diff_changes := PackedInt32Array()
+var totals := PackedInt32Array()
+## 出横条的那几条（日志序号）
+var banner_ok: Dictionary = {}
+## 每件物品、两只计分水桶的「水账」：受力、倒空、涨水、减速、封住（20 号文档第四节）。
+var tracks: Dictionary = {}
+var buckets: Array = []
+## 提前触发放下的块：日志序号 → 只有几成力（试玩五 0428）
+var hurried: Dictionary = {}
+var _hurry_src: Dictionary = {}
 var _snapshots: Array[Dictionary] = []
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
@@ -58,17 +69,122 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		"since":0, "base":0, "called":0, "nails":int(opts.get("nails",0)), "winner":-2,
 		"rise":0, "shift":0, "why":"", "last":{}, "lift":[0,0], "banked":[0,0], "dry":[0,0]}
 	_opening_depth()
+	hurried.clear()
+	_hurry_src.clear()
+	tracks.clear()
+	buckets = [Motion.track("bucket0"), Motion.track("bucket1")]
 	_snapshots.clear()
 	diff_changes.resize(score.events.size())
+	totals.resize(score.events.size())
 	for i: int in score.events.size():
 		if i % SNAPSHOT == 0:
 			_snapshots.append(state.duplicate(true))
 		var diff := int(state.diff)
+		_note_water(score.events[i], i)
 		_apply(score.events[i])
 		diff_changes[i] = int(state.diff) - diff
+		totals[i] = int(state.pressure[0]) + int(state.pressure[1])
+	_pick_banners()
+	# 每件上了架的物品都有水账，没受过力的也照样轻轻起伏
+	for ref: String in cards:
+		if not ref in planks:
+			_track(ref)
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true
+
+## 记水账：在这条事件生效前看一眼（倒空前的水位要在清零前取）。
+func _note_water(e: Dictionary, i: int) -> void:
+	var at: float = score.hits[i]
+	var src := str(e.s)
+	var obj := str(e.o)
+	match e.k:
+		"响":
+			var t := _track(src)
+			if state.water.has(src) and float(state.water[src].cap) > 0:
+				t.drains.append([at, water_at(src, float(e.t)) / float(state.water[src].cap)])
+			t.kicks.append([at, 0.03, 0.0])
+		"应":
+			_track(src).kicks.append([at, 0.02, 0.0])
+		"水":
+			# 没响就清零的是提前触发：也是倒空
+			if int(e.n) == 0 and state.water.has(src) and float(state.water[src].cap) > 0:
+				var had := water_at(src, float(e.t))
+				if had > 0.0:
+					_track(src).drains.append([at, had / float(state.water[src].cap)])
+		"灌", "溢":
+			var t := _track(obj)
+			t.kicks.append([at, 0.025, 0.03])
+			t.fills.append([at, 0.01])
+		"抽":
+			_track(obj).kicks.append([at, 0.02, -0.03])
+		"姿态":
+			for ref: String in cards:
+				if not (cards[ref] is Dictionary) or ref in planks:
+					continue
+				_track(ref).kicks.append([at, 0.012, 0.05 * signf(float(int(e.n)) * (1.0 if int(cards[ref].get("side",0)) == 0 else -1.0))])
+			for side: int in 2:
+				(buckets[side] as Motion.Track).kicks.append([at, 0.02, 0.06 * float(int(e.n))])
+		"声", "沾":
+			var b: Motion.Track = buckets[clampi(int(obj),0,1)]
+			b.kicks.append([at, 0.025, 0.0])
+			if e.k == "声":
+				b.fills.append([at, 1.0])
+		"离":
+			(buckets[clampi(int(obj),0,1)] as Motion.Track).kicks.append([at, 0.03, 0.04])
+		"口":
+			var how := str(e.get("x",{}).get("how",""))
+			var until := score.time_for_tick(float(e.get("x",{}).get("until", e.t)))
+			if how == "糊":
+				_track(obj).slow.append([at, until])
+			elif how == "盖":
+				_track(obj).stop.append([at, until])
+		"揭":
+			var t := _track(obj)
+			var was := str(e.get("x",{}).get("was",""))
+			var spans: Array = t.slow if was == "糊" else (t.stop if was == "盖" else [])
+			if not spans.is_empty() and float(spans[-1][1]) > at:
+				spans[-1][1] = at
+
+func _track(ref: String) -> Motion.Track:
+	if not tracks.has(ref):
+		tracks[ref] = Motion.track(ref)
+	return tracks[ref]
+
+## 统筹（第五轮）：小动静不占横条——快进、倒退不到 0.5 秒，加减不到总重 2% 的，只留物品自己的动画；
+## 横条一秒内最多一条，挤在一起时加减最大的那条赢（换边那一击总在）。
+const BANNER_KINDS := ["落","移","减","变","钉","口","灌","溢","抽","\u767d\u6d41"]
+const BANNER_GAP := 1.0
+const SMALL_SECS := 0.5
+const SMALL_SHARE := 0.02
+
+func _pick_banners() -> void:
+	banner_ok.clear()
+	var wanted: Array = []
+	for i: int in score.events.size():
+		var e: Dictionary = score.events[i]
+		if e.k not in BANNER_KINDS:
+			continue
+		var size := float(absi(diff_changes[i]))
+		if e.k in ["灌","溢","抽","\u767d\u6d41"]:
+			var ref := str(e.s) if e.k == "\u767d\u6d41" else str(e.o)
+			var cells := maxi(1, int(cards.get(ref,{}).get("cells",1)))
+			if int(e.n) / (100.0*cells) / 10.0 < SMALL_SECS:
+				continue
+			size = 0.0
+		elif size > 0.0 and size < SMALL_SHARE * maxi(1, totals[i]):
+			continue
+		if score.decisive.has(i):
+			size = INF
+		wanted.append([size,i])
+	wanted.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var shown: Array[float] = []
+	for w: Array in wanted:
+		var at: float = score.starts[int(w[1])]
+		if shown.any(func(t: float) -> bool: return absf(t-at) < BANNER_GAP):
+			continue
+		shown.append(at)
+		banner_ok[int(w[1])] = true
 
 func _initial_need() -> Array[int]:
 	var start: Array[int] = [3,3]
@@ -181,10 +297,19 @@ func _collect(side: int, placed: Dictionary, values: Dictionary) -> void:
 
 static func _mirrored(live: Dictionary) -> Dictionary:
 	var out: Dictionary = live.duplicate(true)
-	for line: Dictionary in out.get("lines",[]):
+	var lines: Array = out.get("lines",[]) if out.get("lines") is Array else []
+	for j: int in lines.size():
+		var line: Variant = lines[j]
+		if line is String:
+			lines[j] = Phrase.mirror_lr(line)
+			continue
+		if not line is Dictionary:
+			continue
 		for k: String in ["on","do","to","limit"]:
 			if line.has(k):
 				line[k] = Phrase.mirror_lr(str(line[k]))
+	if out.get("text") is String:
+		out["text"] = Phrase.mirror_lr(out.text)
 	for row: Variant in out.get("says",[]):
 		if row is Dictionary:
 			row["text"] = Phrase.mirror_lr(str(row.get("text","")))
@@ -216,13 +341,21 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 		card["terms"] = live.get("terms",card.get("terms",[]))
 		card["n"] = int(live.n)
 	if int(actor.side) == 1:
+		# 试玩五（乙）：对方架子画成镜像，卡上的左右按玩家看到的写。实算的 says 已在 _mirrored 对调过，
+		# 没有实算卡（旧回放）时这里对调；★那行实算卡不带，总在这里对调。
+		if not live:
+			card = _mirrored(card)
+		if card.get("star") is Dictionary and card.star.has("text"):
+			card.star["text"] = Phrase.mirror_lr(str(card.star.text))
 		card = foe_voice(card)
 	cards[e.s] = card
 
 ## 试玩四（甲 0129、0149、0961）：对方卡上的「我方」「对方」是站在它那边说的，玩家全看反。
 ## 战斗里对方的卡一律换成「它那边」「你这边」，上色的位置按新句重算。
+## 对手卡口气全游戏只一个入口：外壳线的 Copy.pov_text / pov_row（对方→你、我方→它，「你的外侧」「它的圆球」），
+## 这里只负责把战斗卡的每一处字都交给它。
 static func foe_words(s: String) -> String:
-	return s.replace("我方","\u0001").replace("对方","你这边").replace("\u0001","它那边")
+	return Copy.pov_text(s)
 
 static func foe_voice(card: Dictionary) -> Dictionary:
 	var out: Dictionary = card.duplicate(true)
@@ -230,17 +363,17 @@ static func foe_voice(card: Dictionary) -> Dictionary:
 		var says: Array = []
 		for row: Variant in out.says:
 			if row is Dictionary and row.has("text"):
-				var text := foe_words(str(row.text))
-				var copy: Dictionary = row.duplicate(true)
-				copy["text"] = text
-				copy["marks"] = Phrase.marks_of(text)
-				says.append(copy)
+				says.append(Copy.pov_row(row))
 			else:
 				says.append(foe_words(str(row)) if row is String else row)
 		out["says"] = says
 	if out.get("lines") is Array:
-		for line: Variant in out.lines:
-			if line is Dictionary:
+		var lines: Array = out.lines
+		for j: int in lines.size():
+			var line: Variant = lines[j]
+			if line is String:
+				lines[j] = foe_words(line)
+			elif line is Dictionary:
 				for k: String in ["on","do","to","limit"]:
 					if line.has(k):
 						line[k] = foe_words(str(line[k]))
@@ -308,6 +441,12 @@ func _apply(e: Dictionary) -> void:
 		"落", "减", "移", "变", "钉", "臂":
 			_board(e, obj, n, x)
 		"水":
+			# 试玩五 0428：没响就把水清零的是「提前触发」，这一下的力气按清掉前攒了几成算
+			if n == 0 and state.water.has(src):
+				var had := water_at(src, float(e.t))
+				var cap := float(state.water[src].cap)
+				if had > 0.0 and cap > 0.0:
+					_hurry_src[src] = {"t":int(e.t), "pct":mini(99, floori(100.0*had/cap))}
 			state.water[src] = {"n":n, "since":int(x.since), "rate":int(x.rate), "cap":int(x.cap)}
 		"响":
 			state.rings[src] = n
@@ -437,6 +576,9 @@ func _bucket_logged(e: Dictionary, n: int, x: Dictionary) -> void:
 func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 	match e.k:
 		"落":
+			var hurry: Dictionary = _hurry_src.get(str(e.s), {})
+			if not hurry.is_empty() and int(hurry.t) == int(e.t):
+				hurried[int(e.i)] = int(hurry.pct)
 			var pin := int(x.get("nail",0))
 			_put(obj, [{"source":str(e.s), "n":n, "i":int(e.i), "t":int(e.t), "pin":pin}])
 			if state.mods.has(e.s):
@@ -459,7 +601,7 @@ func _board(e: Dictionary, obj: String, n: int, x: Dictionary) -> void:
 		"臂":
 			var key := obj + "/" + str(int(x.up))
 			if n:
-				state.arms[key] = {"amount":n,"until":int(x.get("until",0))}
+				state.arms[key] = {"amount":n,"until":int(x.get("until",0)),"from":str(e.s),"at":int(e.t)}
 			else:
 				state.arms.erase(key)
 
@@ -567,13 +709,22 @@ func lever_title(key: String, up: bool) -> String:
 		return prefix+"不算总重"
 	return "%s倍数 %+d" % [prefix,step]
 
+## 试玩五（0119、0282）：写生效后的真倍数和哪一段，「内侧重量 ×2」「中间这段不算重量」，第二行「还剩 0.5 秒」。
 func lever_note(key: String, tick: float) -> Dictionary:
 	var up := key.ends_with("1")
 	var player := int(key[0])
-	var until := int(state.arms[key].until)
+	var arm: Dictionary = state.arms[key]
+	var until := int(arm.until)
 	var left := maxf(0,until-tick)
 	var time := "整场" if left>600 or not until else "%.1f 秒" % (left/10.0)
-	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time}
+	var seg := key.left(4)
+	var now := arm_at(key) + int(seg+"1" in state.arms) - int(seg+"0" in state.arms)
+	var where := str(SEGMENTS[int(key[2])])
+	var head := ("%s这段不算重量" % where) if now <= 0 else ("%s重量 ×%d" % [where,now])
+	var short := ("%s不算" % where) if now <= 0 else ("%s ×%d" % [where,now])
+	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time,
+		"head":head,"short":short,"left":"整场" if time == "整场" else "还剩 "+time,
+		"from":str(arm.get("from","")),"age":tick-float(arm.get("at",-999))}
 
 const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气泡"}
 
@@ -583,7 +734,7 @@ const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球
 const SIDE_WORDS := ["","内侧","中间","外侧"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块重 %d 的"+str(e.o[4]))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一个重 %d 的"+str(SHAPE_WORDS.get(str(e.o[4]),"块")))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)

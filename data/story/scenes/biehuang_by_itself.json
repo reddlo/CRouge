@@ -38,6 +38,14 @@
       "now": [
         {
           "help": "别晃"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -50,9 +58,6 @@
       "text": "把那个数告诉垫子",
       "need": [],
       "now": [
-        {
-          "flag": "垫子.听说三十一"
-        },
         {
           "person": {
             "who": "别晃",

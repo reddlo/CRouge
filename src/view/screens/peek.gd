@@ -1,6 +1,7 @@
 extends "res://src/view/screens/press.gd"
 ## 每张画面只有一块读条。指针只决定读什么，位置由版面分配，整块不设热区。
 const Detail := preload("res://src/view/common/item_card.gd")
+const Shelf := preload("res://src/view/screens/shelf.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Notes := preload("res://src/view/common/term_notes.gd")
 const PARTS := ["触发配件","加成配件","里面装着","效果配件","强化"]   # 15 换词：口、壁、肚、底、痕
@@ -217,7 +218,8 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 		rows.append({"text":text,"color":INK})
 	if card.get("star") is Dictionary:
 		var star: Dictionary = card.star
-		var line: String = "★  "+str(star.text) if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],str(star.text))
+		var star_text: String = Copy.pov_text(str(star.text)) if Copy.foe_view(card) else str(star.text)
+		var line: String = "★  "+star_text if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],star_text)
 		rows.append({"text":line,"color":PLUM})
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():
@@ -451,7 +453,8 @@ func _block_height(texts: Array, pt: int, w: float, scale: float) -> float:
 func _star_line(card: Dictionary) -> String:
 	if not card.get("star") is Dictionary or str(card.star.get("text","")) == "" or bool(card.star.get("on",false)):
 		return ""
-	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text))
+	var text: String = Copy.pov_text(str(card.star.text)) if Copy.foe_view(card) else str(card.star.text)
+	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],text)
 
 ## 17：现在／之后不再上下两张卡翻页（第一屏一模一样，差别要滚下去才看得到）。
 ## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「不再：」；做不成时原因写在最下面（按钮上方）。
@@ -497,21 +500,42 @@ func diff_card(r: Rect2) -> void:
 		var h: float = reason_h-8
 		words(Rect2(x,r.end.y-8-h,w,h),reason,NOTE_POINT,PLUM,true,0,_wrap_count(reason,NOTE_POINT,w,scale))
 
+## 第五轮 18：按效果比，不按整句比。整句拆成一个个分句（按「。」），数字抹掉当「样子」：
+## 样子在两边都有就是同一个效果（数变了写新的那句），只在之前有的才是「不再」，只在之后有的是新的。
+static func clauses(rows: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for row: String in rows:
+		for part: String in row.split("。",false):
+			var t: String = part.strip_edges()
+			if t != "":
+				out.append(t+"。")
+	return out
+
+static func shape_of(text: String) -> String:
+	return RegEx.create_from_string("[0-9.]+").sub(text,"#",true)
+
 static func diff_rows(old_rows: Array[String], new_rows: Array[String], done: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for text: String in new_rows:
-		if not old_rows.has(text):
-			out.append({"text":text,"color":INK})
+	var olds: Array[String] = clauses(old_rows)
+	var news: Array[String] = clauses(new_rows)
+	var old_shapes: Array = olds.map(func(t: String) -> String: return shape_of(t))
+	var new_shapes: Array = news.map(func(t: String) -> String: return shape_of(t))
+	for t: String in news:
+		if olds.has(t):
+			continue
+		out.append({"text":t,"color":INK})   # 新的效果，或者数变了的那句
 	if done:
-		for text: String in old_rows:
-			if not new_rows.has(text):
-				out.append({"text":"不再："+text,"color":PLUM})
+		for i: int in olds.size():
+			if not news.has(olds[i]) and not new_shapes.has(old_shapes[i]):
+				out.append({"text":"不再："+olds[i],"color":PLUM})
 	if out.is_empty():
 		out.append({"text":"效果不变。" if done else "做不成，效果不变。","color":PLUM})
 	return out
 
 func side_extras(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
+	if Shelf.first_secs(card) != "":
+		out.append(Shelf.first_text(card))   # 第五轮 10：第一次什么时候动（架上那件左上角也写着）
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():
 		if not parts[i].is_empty():

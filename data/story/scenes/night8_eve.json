@@ -40,7 +40,16 @@
     {
       "text": "挂好架子，开打第八晚",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 6,
+            "span": "tonight"
+          }
+        }
+      ],
       "reply": {
         "who": null,
         "text": "",
@@ -53,7 +62,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.站过桩"
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -6,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -70,7 +84,16 @@
           "flag": "垫子.歇过"
         }
       ],
-      "now": [],
+      "now": [
+        {
+          "switch": {
+            "who": "all",
+            "key": "nails",
+            "v": -1,
+            "span": "run"
+          }
+        }
+      ],
       "reply": {
         "who": "垫子",
         "text": "今天板底下不归我。……我只数数。"

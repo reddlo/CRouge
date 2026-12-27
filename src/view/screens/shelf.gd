@@ -67,9 +67,19 @@ func why_at(card: Dictionary, at: int) -> String:
 			return "这里挂了" + str(slots[i].name)
 	return ""
 
+## 第五轮 15：两格、三格的物品拖到能容下它的几格里任何一格都算，自动靠齐到放得下的那个起头格。
+func fit_at(card: Dictionary, at: int) -> int:
+	if why_at(card,at) == "":
+		return at
+	for back: int in range(1,int(card.get("cells",1))):
+		if why_at(card,at-back) == "":
+			return at-back
+	return at
+
 ## 拖到第 at 格：空着放得下就一步 move；占着就按先后插进去，别的让位，整排一次交给骨架（arrange）。
 ## 往外拖插在那件后面，往里拖或从背囊拿来插在那件前面。架子总共挂不下才说。
 func place(card: Dictionary, at: int) -> Dictionary:
+	at = fit_at(card,at)
 	if why_at(card,at) == "":
 		return {"action":{"do":"move","uid":int(card.uid),"cell":at},"why":""}
 	var others: Array = shelf.get("items",[]).filter(func(c: Dictionary) -> bool: return int(c.uid) != int(card.uid))
@@ -159,7 +169,7 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 	var x: float = FIRST+(cell-1)*pitch
 	var rect := Rect2(x,ROW,pitch,177)
 	s.draw_rect(Rect2(x+pitch*0.5-10,800,20,15),s.GREEN)
-	if not carry.is_empty() and why_at(carry,cell) == "":
+	if not carry.is_empty() and why_at(carry,fit_at(carry,cell)) == "":
 		fits.append(rect.grow(-6))
 	if not slots.has(cell):
 		s.words(rect,str(cell),33,s.PLUM,true,1)
@@ -175,6 +185,8 @@ func segments(s: Screen, carry: Dictionary) -> void:
 	lit.clear()
 	var at: int = int(s.zone(s.focus_id).get("action",{}).get("cell",carry.get("cell",0)))
 	var pin: float = -1
+	if not carry.is_empty() and at > 0:
+		at = fit_at(carry,at)
 	if not carry.is_empty() and at > 0 and why_at(carry,at) == "":
 		# 和物品挂点共用横坐标。正好压在分界线上的挂钩同时点亮两侧。
 		pin = FIRST+(at-1+carry.cells*0.5)*pitch
@@ -245,12 +257,35 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 			art.size.y -= 79
 			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
 			break
+	art.size.y -= 34   # 第五轮 10：物品下面留一行写第一次什么时候动（物品图是浮在画布上的控件，签不能压在图上）
 	s.item(card,art,false,820 if hook else -1)
+	first_beat(s,card,Rect2(rect.position.x,art.end.y+1,rect.size.x,34))
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
 	if not s.common.available() and not labeled and card.get("belly") != null:
 		s.slab(Rect2(rect.end.x-46,rect.end.y-42,42,42),s.INK)
 		s.words(Rect2(rect.end.x-46,rect.end.y-42,42,42),"装",24,s.PAPER,true,1)   # 里面装着东西（15：不说「肚」）
+
+## 第五轮 10：第一次什么时候动。按卡上真正按时触发的那个间隔（引擎给的 every，「每 10 秒」）算；没有按时触发的写「不计时」。
+## 战斗里被减速、快进以后的真数在战斗悬停卡上（「还差 N 秒」）。
+static func first_secs(card: Dictionary) -> String:
+	if card.has("every"):
+		var m := RegEx.create_from_string("每 ?([0-9.]+) ?秒").search(str(card.every))
+		return m.get_string(1) if m != null else ""
+	return str(float(card.get("secs",0))).trim_suffix(".0") if float(card.get("secs",0)) > 0 else ""
+
+static func first_text(card: Dictionary) -> String:
+	var n: String = first_secs(card)
+	return "第一次：%s 秒后" % n if n != "" else "不计时"
+
+## 架上每件左上角一个小签：「10秒」，慢的一眼看得出来。
+func first_beat(s: Screen, card: Dictionary, rect: Rect2) -> void:
+	var n: String = first_secs(card)
+	var label: String = "%s秒" % n if n != "" else "不计时"
+	var tag := Rect2(rect.position.x+4,rect.position.y,minf(rect.size.x-8,74 if n != "" else 92),32)
+	s.draw_rect(tag,s.PAPER)
+	s.draw_rect(tag,s.INK,false,2)
+	s.words(tag.grow_individual(-2,0,-2,0),label,22,s.INK,true,1)
 
 func parcel(s: Screen, quest: Dictionary, area: Rect2) -> void:
 	var name: String = s.show_of(str(quest.want))   # want 是数据里的外号键，牌上写显示名
@@ -304,7 +339,7 @@ func held_message(s: Screen, card: Dictionary) -> String:
 	var dest: Dictionary = s.zone(s.focus_id)
 	var msg: String = "挑个亮着的空位"
 	if dest.has("action") and dest.action.has("cell"):
-		var at: int = int(dest.action.cell)
+		var at: int = fit_at(card,int(dest.action.cell))   # 自动靠齐（第五轮 15）
 		msg = why_at(card,at)
 		if msg == "":
 			msg = ("买下后" if s.held.id.begins_with("good") else "")+"挂到第 %d 格" % at
@@ -322,6 +357,14 @@ func held_message(s: Screen, card: Dictionary) -> String:
 		msg = s.message
 	return msg
 
+## 第五轮 3：放不放得进去照骨架预览；放不进去就说互换，跟松手以后真做的一样。
+static func nest_fits(s: Screen, card: Dictionary, other: Dictionary) -> bool:
+	var changes: Variant = s.get("changes")
+	if changes == null or not changes.query.is_valid():
+		return int(card.get("cells",1)) < int(other.get("cells",1))
+	var answer: Dictionary = changes.request({"do":"nest","uid":int(card.uid),"into":int(other.uid)})
+	return answer.is_empty() or bool(answer.get("ok",true))
+
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
@@ -331,8 +374,8 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
-	if s.can("nest") and other.get("belly") == null:
-		return "放进%s，或互换位置" % other.name if int(other.cell) > 0 else "放进%s" % other.name
+	if s.can("nest") and other.get("belly") == null and nest_fits(s,card,other):
+		return "放进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
 		return "和%s互换位置" % other.name
 	return "这里挂了"+str(other.name)

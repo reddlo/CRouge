@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menhu" data-name="闷壶" data-slots="1" data-tier="1" data-hook="247 128" data-mouth="141 91" data-open="169 450">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469" transform="translate(4 31) scale(.88)">
+    <path d="M320 210 Q425 203 519 173 L529 219 Q437 254 331 263 Z"/>
+    <path fill="#748249" d="M127 99 L200 93 L204 128 L140 132 L101 119 L112 105 L129 111 Z"/>
+    <path fill="#748249" d="M316 164 Q410 166 502 132 L513 159 Q425 196 322 192 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(4 31) scale(.88)">
+    <path id="cavity" d="M124 173 H222 C239 227 315 259 315 342 Q315 407 253 439 Q187 452 121 439 Q68 402 68 342 C68 262 119 235 124 173 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(4 31) scale(.88)">
+    <path d="M119 218 C-11 148 -22 337 66 379 L69 335 C29 301 33 210 97 252 Z"/>
+    <path d="M238 214 C266 133 278 36 353 36 C412 36 441 76 435 140 L379 151 C384 113 377 89 350 89 C316 89 307 165 274 248 Z"/>
+    <path fill-rule="evenodd" d="M337 169 Q360 132 391 122 Q446 107 490 141 Q417 171 337 169 Z M315 211 L325 189 Q424 191 507 157 L519 170 L523 185 Q424 222 317 227 Z"/>
+    <path d="M325 251 Q435 244 529 210 L533 226 Q432 260 329 267 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M124 173 H222 C239 227 315 259 315 342 Q315 407 253 439 Q187 452 121 439 Q68 402 68 342 C68 262 119 235 124 173 Z"/>
+    <path d="M125 105 L114 85 L125 67 L165 66 L173 77 L185 66 L205 66 L212 98 Z M74 157 Q105 122 161 119 Q205 116 230 144 L237 178 Q162 191 78 184 Z"/>
+    <path d="M108 433 Q186 447 266 433 L272 465 Q190 487 103 465 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(4 31) scale(.88)">
+    <path d="M85 162 Q160 167 218 153 Q195 171 93 171 Z M120 451 Q171 462 220 458 L194 466 Q147 464 120 451 Z M361 157 Q393 126 444 134 L410 139 Z"/>
+  </g>
+</svg>

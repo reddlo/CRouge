@@ -96,8 +96,14 @@ func default_reading() -> Dictionary:
 	return super.default_reading()
 
 func buy_reason(g: Dictionary, index: int) -> String:
+	var why: String = _buy_reason(g,index)
+	if why.contains("金币不够") and short_of(g) > 0:
+		return "还差 %d 金币" % short_of(g)   # 第五轮 4：写明差几个
+	return why
+
+func _buy_reason(g: Dictionary, index: int) -> String:
 	if g.sold:
-		return "卖了"
+		return "已买走"
 	if g.get("lock",false):
 		return "锁着"
 	# 同时缺钱、缺空位时，价签、悬停和提交都采用流程层选出的原因。
@@ -116,10 +122,23 @@ func buy_reason(g: Dictionary, index: int) -> String:
 	return ""
 
 ## 一件货一张高卡：上面是图（左上类型图标，右上缺陷），下面依次写名字、类型和等级、价钱。
+## 还差几个金币（买不起时写在价钱旁边、「购买」上）；够了是 0。
+func short_of(g: Dictionary) -> int:
+	return maxi(0,int(g.price)-spendable())
+
 func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var id: String = "good%d" % i
 	var reason: String = buy_reason(g,i)
 	var card: Dictionary = g.card
+	if g.sold:
+		# 第五轮 4：买走的留一个空位写「已买走」，跟买不起的分得开
+		draw_rect(r,PAPER)
+		for side: Array in [[r.position,Vector2(r.end.x,r.position.y)],[Vector2(r.end.x,r.position.y),r.end],
+				[r.end,Vector2(r.position.x,r.end.y)],[Vector2(r.position.x,r.end.y),r.position]]:
+			draw_dashed_line(side[0],side[1],IDLE_INK,3,12)
+		words(Rect2(r.position.x,r.get_center().y-30,r.size.x,60),"已买走",32,IDLE_INK,true,1)
+		target(id,r,{"do":"buy","i":i},"已买走",card,false)
+		return
 	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
 	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
 	var family: String = str(card.get("fam",""))
@@ -132,8 +151,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var shown: Dictionary = card.duplicate()
 	shown["hide_tier"] = true
 	item(shown,art.grow_individual(-30,-20,-30,0))
-	if reason != "":
-		draw_rect(art,Color(INK,0.18))   # 买不了：压暗，原因写在右边「购买」键上
+	# 买不起的图照常画（第五轮 4），价钱旁写差几个金币
 	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
 	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
 	if can("merge") and not g.sold and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
@@ -165,7 +183,12 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		var w: float = width(_body,str(listed),35 if large else 28)
 		draw_line(Vector2(old.get_center().x-w*0.5-4,mid+1),Vector2(old.get_center().x+w*0.5+4,mid-1),Color(PLUM,0.5),1.5)
 		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
-	words(tag,"%d 金币" % int(g.price),34,INK if reason == "" else PLUM,true,1)
+	var short: int = short_of(g)
+	if short > 0 and can("buy"):
+		var need := Rect2(tag.position.x,tag.position.y+33,tag.size.x,34)
+		tag = Rect2(tag.position.x,tag.position.y-2,tag.size.x,36)
+		words(need,"差 %d 金币" % short,24,PLUM,true,1)
+	words(tag,"%d 金币" % int(g.price),34,INK,true,1)
 	draw_rect(r,INK,false,6 if selected == i else 2)
 	option(id)
 	target(id,r,{"do":"buy","i":i},reason,card,true)
@@ -294,11 +317,12 @@ func drop(z: Dictionary) -> void:
 	var action: Dictionary = held.action.duplicate()
 	var dest: Dictionary = z.get("action",{})
 	if dest.has("cell"):
-		var why: String = rack.why_at(held.card,dest.cell)
+		var at: int = rack.fit_at(held.card,int(dest.cell))   # 拖到能容下它的几格里任何一格都算（第五轮 15）
+		var why: String = rack.why_at(held.card,at)
 		if why != "":
 			put_back(why)
 			return
-		remember_drop(int(dest.cell))
+		remember_drop(at)
 	elif dest.has("bag"):
 		remember_drop(0)
 	elif z.get("id","").begins_with("own") and can("merge") and rack.twin(held.card,z.card):

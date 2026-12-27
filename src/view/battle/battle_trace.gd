@@ -41,7 +41,8 @@ static func draw(c: Control, f: Frame) -> void:
 				_between(c,f,f.focus,e.o,Cut.ORANGE)
 		"灌","溢","抽","白流":
 			liquid(c,f,e)
-	_label(c,f,near.x)
+	if f.game.banner_ok.has(int(e.get("i",-1))):
+		_label(c,f,near.x)
 
 static func _segment(c: Control, f: Frame, key: String) -> void:
 	var seg := Frame.segment(key)
@@ -129,7 +130,14 @@ static func message(f: Frame) -> String:
 	var said: String = HUD.said_plain(f,e,f.game.LogReadT.say(f.score.events,int(e.i),f.game.names)) if e.has("i") else ""
 	if said != "":
 		if e.k == "落":
-			return said+"｜"+f.game.fall_text(e).get_slice("｜",1)
+			var tail: String = f.game.fall_text(e).get_slice("｜",1)
+			if f.game.hurried.has(int(e.i)):
+				tail = "提前触发，只有 %d%%" % int(f.game.hurried[int(e.i)])   # 段和总重让位：横条放不下两截
+			return said+"｜"+tail
+		if e.k == "灌":
+			var why := pour_reason(f,e)
+			if why != "":
+				return said+"｜"+why
 		return said
 	var src := f.game.label(f.focus)
 	if f.focus in f.game.planks:
@@ -142,20 +150,52 @@ static func message(f: Frame) -> String:
 	if e.k == "减" and e.x.how in ["敲","推","裂"]:
 		var whom := Cut.who(int(e.o[0]))
 		var move := "劈" if e.x.how == "裂" else str(e.x.how)
-		return "%s %s落%s的%s %s" % [src,move,whom,e.o[4],f.game.impact(e)]
+		return "%s %s落%s的%s %s" % [src,move,whom,HUD.shape(e.o[4]),f.game.impact(e)]
 	if e.k == "移":
 		var move := "劈" if e.x.how == "裂" else str(e.x.how)
 		var dest := "%s%s" % [Cut.who(int(e.x.to[0])),SEGMENTS[int(e.x.to[2])]]
-		return "%s %s%s %d 到%s" % [src,move,e.o[4],n,dest]
+		return "%s %s%s %d 到%s" % [src,move,HUD.shape(e.o[4]),n,dest]
 	if e.k == "溢":
 		return "%s 让%s快进 %s" % [src,f.game.label(e.o),HUD.secs(f,e.o,n)]
+	if e.k == "灌" and pour_reason(f,e) != "":
+		return HUD.action(f,e)+"｜"+pour_reason(f,e)
 	return HUD.action(f,e)
 
+## 试玩五（乙 0843）：快进的秒数比卡上写的少时，在横条上写原因。
+## 卡上写的是能抽满时的数；从正对面抽来再灌的，正对面计时里只有这么多就只灌这么多；灌过头的转给下一件或白白浪费。
+static func pour_reason(f: Frame, e: Dictionary) -> String:
+	var events: Array = f.score.events
+	var i := int(e.i)
+	var j := i-1
+	while j >= 0 and int(events[j].t) == int(e.t) and int(events[j].get("ch",0)) == int(e.get("ch",0)):
+		var x: Dictionary = events[j]
+		if x.k == "抽" and str(x.s) == str(e.s):
+			return "正对面的物品计时里只剩这么多"
+		j -= 1
+	j = i+1
+	while j < events.size() and int(events[j].t) == int(e.t) and int(events[j].get("ch",0)) == int(e.get("ch",0)):
+		var x: Dictionary = events[j]
+		if x.k in ["溢","\u767d\u6d41"] and str(x.s) == str(e.o):
+			return "快进过头，多出来的没算进它的计时"
+		j += 1
+	return ""
+
+## 换边的那一击写成一句：「石桩：外侧 ×3，一下加了 1092」。
+static func decisive_text(f: Frame, e: Dictionary) -> String:
+	var src := f.game.label(str(e.s))
+	var change := absi(f.game.diff_changes[int(e.i)])
+	if e.k == "落":
+		var where: String = f.game.fall_text(e).get_slice("｜",1).get_slice("，",0)
+		return "%s：%s，一下加了 %d" % [src,where,change]
+	var verb := "削掉" if e.k == "减" else "挪走"
+	return "%s：一下%s %d" % [src,verb,change]
+
 static func _label(c: Control, f: Frame, x: float) -> void:
-	var full := message(f)
+	var big: bool = f.score.decisive.has(int(f.action.get("i",-1)))
+	var full := decisive_text(f,f.action) if big else message(f)
 	var text := full.get_slice("｜",0)
 	var sub := full.get_slice("｜",1) if full.contains("｜") else ""
-	var point := Cut.px(31)
+	var point := Cut.px(42 if big else 31)
 	var small := Cut.px(24)
 	var side := f.game.actor_side(f.focus)
 	var tag := 92.0 if side else 65.0
@@ -163,9 +203,9 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 	if sub != "":
 		span += 16+Cut.body().get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 	var dir := 1.0 if x<960 else -1.0
-	var w := minf(830,span+tag+45)
+	var w := minf(1150.0 if big else 830.0,span+tag+45)
 	var dx := x+89 if dir > 0 else x-89-w
-	var rect := Rect2(clampf(dx,18,1902-w),404,w,55)
+	var rect := Rect2(clampf(dx,18,1902-w),404 if not big else 392,w,55 if not big else 78)
 	var at := Vector2(rect.position.x if dir>0 else rect.end.x,rect.get_center().y)
 	var ink := Cut.INK
 	var plate := Rect2(rect.position,Vector2(tag+5,rect.size.y))

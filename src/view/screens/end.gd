@@ -109,7 +109,7 @@ func paint() -> void:
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
-		Parts.paragraph(self,Rect2(1300,796,600,250),record(true),28,INK,6)
+		Parts.paragraph(self,Rect2(1300,796,600,250),record(true)+next_text(),26,INK,8)
 
 ## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
 func choice_text(c: Dictionary) -> String:
@@ -121,7 +121,7 @@ func choice_text(c: Dictionary) -> String:
 func story(box: Rect2) -> void:
 	var lines: Array[String] = [str(body.stage)]
 	for part: Dictionary in body.lines:
-		lines.append((show_of(str(part.who))+"　" if part.get("who","") != "" else "")+str(part.text))
+		lines.append(said_line(part))
 	var rows: Array[int] = []
 	var total: int = 0
 	for line: String in lines:
@@ -135,6 +135,27 @@ func story(box: Rect2) -> void:
 		var last: bool = i == lines.size()-1 and i > 0
 		words(Rect2(box.position.x,y,box.size.x,step*rows[i]),lines[i],28,PLUM if i == 0 or last else INK,false,0,rows[i])
 		y += step*rows[i]+gap
+
+## 第五轮 16：谁说的一句写成「你：「一。」」，不再「你　一。」（像缺字）；旁白照原样。
+static func said_line(part: Dictionary) -> String:
+	var text: String = str(part.get("text",""))
+	var who: String = str(part.get("who",""))
+	if who == "" or who == "<null>":
+		return text
+	if not text.begins_with("「"):
+		text = "「%s」" % text
+	return show_of(who)+"："+text
+
+## 第五轮 17：下一局有什么新东西（外壳按存档算好放在 body.next）。
+func next_text() -> String:
+	var n: Variant = body.get("next")
+	if not n is Dictionary:
+		return ""
+	var out := PackedStringArray()
+	if n.has("rank"):
+		out.append("下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)])
+	out.append("结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)])
+	return "\n"+"\n".join(out)
 
 func record(balanced: bool = false) -> String:
 	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",

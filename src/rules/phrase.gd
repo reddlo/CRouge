@@ -519,7 +519,7 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 ## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。一条里并了两句的，按最长那句算。
 static func core_len(t: String) -> int:
 	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true)
-	bare = RegEx.create_from_string("，(最高(多算|少算)? [0-9.]+%?( 重| 秒| 桶)?|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
+	bare = RegEx.create_from_string("，(最高 [0-9.]+%?( 重| 秒| 桶)?|(多出|少掉)的重量到 [0-9.]+ 为止|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
 	var heads := "|".join(MONEY_HEADS.map(func(h): return str(h).replace(" ", " ?")))
 	bare = RegEx.create_from_string("，(%s)[^。；]*" % heads).sub(bare, "", true)   # 金币那截跟括号一样算附带的，不算进主句字数
 	bare = bare.replace(" ", "")

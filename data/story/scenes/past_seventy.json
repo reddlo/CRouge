@@ -48,7 +48,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.清过垫背"
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

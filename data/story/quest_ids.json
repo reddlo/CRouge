@@ -53,7 +53,7 @@
   },
   {
    "no": 8,
-   "name": "多出来的一粒",
+   "name": "多出来的一颗",
    "story_id": "duoyili",
    "systems_id": "duoyili",
    "same": true
@@ -67,14 +67,14 @@
   },
   {
    "no": 10,
-   "name": "寻一粒的启事",
+   "name": "寻一颗的启事",
    "story_id": "xunqishi",
    "systems_id": "xunyili",
    "same": false
   },
   {
    "no": 11,
-   "name": "冒名的一粒",
+   "name": "冒名的一颗",
    "story_id": "maoming",
    "systems_id": "maoming",
    "same": true
@@ -95,7 +95,7 @@
   },
   {
    "no": 14,
-   "name": "一张尺寸",
+   "name": "一截量尺绳",
    "story_id": "chicun",
    "systems_id": "chicun",
    "same": true
@@ -312,7 +312,7 @@
   },
   {
    "no": 45,
-   "name": "一根拴绳",
+   "name": "一截拴绳",
    "story_id": "shuansheng",
    "systems_id": "shuansheng",
    "same": true
