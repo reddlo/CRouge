@@ -157,6 +157,10 @@ func _count(d: Dictionary, k: String) -> void:
 func _one(n: int) -> void:
 	var before_text := JSON.stringify([m.state.get("phase", ""), m.state.get("day", 0), m.state.get("step", 0), m.overlays, m.state.get("money", 0), m.state.get("shelf", []).size(), m.state.get("bag", []).size()])
 	var page: Control = m.stage.page()
+	if not m.busy():
+		# 新开一局、接着打、回标题都不经过动作：闲着的时候把「动作之前」的那份对齐到眼前这份
+		last_state = m.state
+		last_shown = m.shown
 	_count(phases, str(m.shown.get("phase", "")))
 	if m.crash.visible:
 		problems.append("第 %d 下：弹了出错面板（%s）" % [n, m.shown.get("phase", "")])

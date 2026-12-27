@@ -819,6 +819,17 @@ func take(z: Dictionary) -> void:
 func drop(_z: Dictionary) -> void:
 	held = {}
 
+## 鼠标按着（正拖着一件）的时候窗口失去焦点：松手那一下收不到，回来以后东西还粘在指针上，下一次点哪儿就放到哪儿。
+## 失焦当场放回去。键盘拿起的不算（那是不按着键的）。
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT) and not pressed.is_empty():
+		pressed = {}
+		if dragged:
+			held = {}
+		dragged = false
+		queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if overlay == "terms" and event is InputEventMouseButton and event.pressed \
 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:

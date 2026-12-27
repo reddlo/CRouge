@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -137,3 +137,29 @@ func copy_text_no_leftover() -> void:
 					bad.append("%s %d 级配%s" % [it["name"], tier + 1, RunData.item(mate)["name"]])
 	ok(tried >= 12, "试了 %d 副带复制的架子" % tried)
 	ok(bad.is_empty(), "同一副架子，之前拼过别的卡，字就不一样：%d 副（%s）" % [bad.size(), "、".join(bad.slice(0, 8))])
+
+
+## 配件和强化的说明里写死的数（复制 40%、60%，停 2 秒）在规则里是跟物品等级涨的：2 级的右学垫真复制 50%。
+## 说明要么不写死数，要么写明是 1 级时的数；这里拿实算的卡对：1 级对得上说明里的数，4 级的比它大。
+func fixed_numbers_say_level() -> void:
+	var db := RunSys.db()
+	for id in ["c08", "c21", "c20"]:
+		ok(str(db["parts"][id]["text"]).contains("1 级时"), "配件 %s 的说明写明那是 1 级时的数：%s" % [id, db["parts"][id]["text"]])
+	for id in ["kongxiang", "zhaozhe"]:
+		ok(str(db["dents"][id]["text"]).contains("1 级时"), "强化 %s 的说明写明那是 1 级时的数：%s" % [id, db["dents"][id]["text"]])
+	var pct := {}
+	for tier in [0, 3]:
+		var s := _state(6)
+		var a := RunShelf.new_item(s, "gundan", tier)
+		a["cell"] = 1
+		a["lining"] = "c21"
+		var b := RunShelf.new_item(s, "gundan", 0)
+		b["cell"] = 2
+		s["shelf"] = [a, b]
+		var text := ""
+		for l in RunLive.cards(s)[0]["says"]:
+			text += str(l["text"])
+		var m := RegEx.create_from_string("（([0-9]+)% 效果").search(text)
+		pct[tier] = int(m.get_string(1)) if m != null else -1
+	ok(pct[0] == 40, "1 级木蛋装右学垫，卡上实算复制 %d%%（说明写 1 级时 40%%）" % pct[0])
+	ok(pct[3] > pct[0], "4 级的复制得更多（%d%%）" % pct[3])

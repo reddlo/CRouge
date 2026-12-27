@@ -289,6 +289,12 @@ func taken() -> Array[Rect2]:
 	out.append_array(frame.notes)
 	return out
 
+## 拖着进度条时窗口失去焦点：松手收不到，回来以后鼠标一动进度就跟着跑。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_dragging = false
+
+
 func _ask_pause() -> void:
 	# 外壳记录的是盖住前的播放状态，先停演出时钟，再由外壳调 pause()。
 	if replay.options.get("review",false) or not pause_requested.has_connections():
