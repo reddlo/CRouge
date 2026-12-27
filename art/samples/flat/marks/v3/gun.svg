@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="gun" data-name="滚球">
+  <title>滚球</title>
+  <rect x="5" y="46.6" width="54" height="6.4" rx="1.8" fill="#594469" transform="rotate(16 32 49.8)"/>
+  <circle cx="30" cy="25.5" r="19.6" fill="#181926"/>
+  <path fill="#FFFCF3" d="M16 25C21 13 37 10 43 21C48 31 37 39 28 38C38 32 41 25 35 21C29 17 22 20 16 25Z"/>
+</svg>

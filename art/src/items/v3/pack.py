@@ -49,6 +49,8 @@ BANNED_ATTRS = ("filter", "opacity", "fill-opacity", "stroke-opacity", "mask")
 TIER_IOU = 0.95      # 同一件四级两两的 64 像素剪影重合度上限
 CROSS_IOU = 0.85     # 和同格数别的物品比（老线验收用的同一个数）
 BELLY_MIN = 0.30
+# 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
+BELLY_EXEMPT = {"chaihuoduo": 0.25}
 
 
 def tag(el):
@@ -224,7 +226,7 @@ def edge_problems(pic):
     border += [a.getpixel((0, y)) for y in range(h)] + [a.getpixel((w - 1, y)) for y in range(h)]
     if max(border):
         out.append("贴边了，透明边不干净")
-    solid = a.point(lambda v: 255 if v == 255 else 0).filter(__import__("PIL.ImageFilter", fromlist=["x"]).MaxFilter(3))
+    solid = a.point(lambda v: 255 if v == 255 else 0).filter(__import__("PIL.ImageFilter", fromlist=["x"]).MaxFilter(7))  # 3 像素内有实心的算尖角抗锯齿，不算碎渣
     semi = a.point(lambda v: 255 if 0 < v < 255 else 0)
     stray = ImageChops.subtract(semi, solid).histogram()[255]
     if stray > 8:
@@ -254,7 +256,7 @@ def build(key, src, cells):
             meta["belly"].append([extent[1], extent[3]])
             share = mask.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
             body = dry.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
-            if share < BELLY_MIN * body:
+            if share < BELLY_EXEMPT.get(key, BELLY_MIN) * body:
                 problems.append(f"{i} 级肚子只占 {share / max(1, body):.0%}，要三成以上")
         problems += [f"{i} 级：{p}" for p in edge_problems(dry)]
         sils.append(silhouette(dry))
