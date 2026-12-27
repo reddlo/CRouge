@@ -209,6 +209,23 @@ func mark(group: String, label: Variant, r: Rect2, backing: bool = false) -> boo
 	stamp(tex,r)
 	return true
 
+## 跟 mark 一样，但先裁掉图标四周的透明边，再等比撑满 r（图标画布上方常空着一截）。
+func mark_tight(group: String, label: Variant, r: Rect2, backing: bool = false) -> bool:
+	var entry: Dictionary = mark_info(group,label)
+	if entry.is_empty():
+		return false
+	var tex: Texture2D = image_at(entry.path)
+	if tex == null:
+		return false
+	if backing:
+		slab(r.grow(3),PAPER)
+	var used: Rect2 = ItemView.used_of(tex)
+	var src := Rect2(used.position*tex.get_size(),used.size*tex.get_size())
+	var k: float = minf(r.size.x/maxf(1,src.size.x),r.size.y/maxf(1,src.size.y))
+	var dst := Rect2(r.get_center()-src.size*k*0.5,src.size*k)
+	draw_texture_rect_region(tex,dst,src)
+	return true
+
 ## 居民的身份（data/story/roles.json）：名字读着像半句话，前面带身份，例如「晾衣杆 晒两天」。
 static var _roles: Dictionary = {}
 

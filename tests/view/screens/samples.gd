@@ -25,7 +25,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
-	{"who":"","text":"倒倒把借走的那只军用水壶挂回你架上，背带上多了一道新补丁。"},
+	{"who":"","text":"倒倒把借走的那只行军壶挂回你架上，背带上多了一道新补丁。"},
 	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
@@ -421,6 +421,10 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("top") is Dictionary:
 		view.top.erase("morning")
 		view.top.erase("news")
+		# 真局每一页都给「剩余金币开局加多少重量」（RunLive.money_pressure），手写的样例照同一条规则补上
+		if not view.top.has("money_pressure") and view.top.has("money"):
+			var r: Dictionary = RunData.rules()
+			view.top["money_pressure"] = mini(int(view.top.money),int(r.get("money_max",20)))*int(r.get("money_w",4))
 	engine_says(view)
 	live_says(view.get("shelf"))
 	if view.get("body") is Dictionary:
@@ -470,7 +474,7 @@ static func variant(n: String) -> Dictionary:
 			view.body.reply = {"who":"","text":said,"aside":said}
 		"night-crowded":
 			for i: int in 8:
-				view.body.events.append("冷板凳和禁行牌挨满三晚")
+				view.body.events.append("冷板凳和捕鼠夹挨满三晚")
 		"event-shelf":
 			# 事件里也能整理架子（17：骨架 event 的 can 带上整理那几样）
 			view.can = ["choose","move","arrange","bag","sell"]
@@ -504,7 +508,7 @@ static func variant(n: String) -> Dictionary:
 		"unflaw","loose":
 			view.top.money = 12
 			view.body.service.unflaw = {"price":6,"ok":true,"why":"",
-				"options":[{"uid":11,"name":"禁行牌","card":view.shelf.items[0],"text":"每场只触发一次"}],
+				"options":[{"uid":11,"name":"捕鼠夹","card":view.shelf.items[0],"text":"每场只触发一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 
@@ -811,7 +815,7 @@ static func mixed_art(n: String) -> Dictionary:
 		return {"phase":"seen","body":{"items":cards.slice(0,18),"people":[],"past":[]}}
 	var v: Dictionary = data("shop-long")
 	if n == "shop-tags":
-		# 卡头本事小标签：大肚坛 4 级三个本事（放不下一行要折）、乌坛 4 级一个、一件没有本事的
+		# 卡头本事小标签：玻璃柜 4 级三个本事（放不下一行要折）、乌坛 4 级一个、一件没有本事的
 		v.body.goods[0].card = real_card("dadutan",3)
 		v.body.goods[1].card = real_card("wutan",3)
 		v.body.goods[2].card = real_card("menhu",0)
@@ -877,6 +881,7 @@ static func icon_sample(n: String) -> Dictionary:
 			v.body.options[i].id = id
 			v.body.options[i].name = str(db.planks[id].get("name",id))
 			v.body.options[i].text = SysText.plank_text(id,2)
+			v.body.options[i].segs = RunPlanks.segs_of(id)   # 跟真局一样：能铺哪几段照 segs
 		v.body.laid = [{"id":ids[3],"name":str(db.planks[ids[3]].name),"seg":1,"text":SysText.plank_text(ids[3],2)}]
 		v.can = ["lay","leave"]
 		return v

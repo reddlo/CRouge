@@ -415,7 +415,7 @@
     {
      "uid": 0,
      "id": "zhuangmenmu",
-     "name": "攻城槌",
+     "name": "大铁球",
      "cells": 3,
      "cell": 5,
      "tier": 0,
@@ -455,7 +455,7 @@
       "text": "改成：把对方 297 重量的块推向内侧",
       "on": false
      },
-     "flavor": "城门在哪？",
+     "flavor": "让开，刹不住了。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -1071,7 +1071,7 @@
      "every": "每 9 秒",
      "cell": 5,
      "id": "zhuangmenmu",
-     "name": "攻城槌",
+     "name": "大铁球",
      "plank": false
     },
     {
@@ -1275,7 +1275,7 @@
     "flavor": "一敲，对方就忘了数到几。",
     "belly": {
      "kind": "托付",
-     "name": "禁行牌",
+     "name": "捕鼠夹",
      "text": "下方这一段，我方的圆球滚不出去。",
      "id": "menkan",
      "to": "封口",
@@ -2541,7 +2541,7 @@
   {
    "id": "menkan",
    "uid": 3,
-   "name": "禁行牌",
+   "name": "捕鼠夹",
    "from": "晒两天",
    "text": "下方这一段，我方的圆球滚不出去。",
    "want": "封口",

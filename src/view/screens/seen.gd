@@ -107,7 +107,7 @@ func page_count() -> int:
 	return ceili(entries.size()/float(PER_PAGE)) if tab == 0 else entries.size()
 
 func page_note() -> String:
-	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子","","见过的木板和配件，停在图标上看说明"][tab]
+	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子","","碰到过的木板和配件，停在图标上看说明"][tab]
 	if page_count() > 1:
 		note += "　第 %d / %d %s" % [page+1,page_count(),"页" if tab in [0,4] else "个"]
 	return note
