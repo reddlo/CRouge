@@ -59,6 +59,8 @@ class Rules:
     water_line: tuple
     cells_by_day: tuple
     tier_avg_by_day: tuple
+    call_ramp: tuple = ()          # 每桶最短时间：第 1、2、3… 桶至少几拍（最后一个数管以后各桶）；空 = 照 call_ticks
+    call_ramp_late: tuple = ()     # (从第几拍起, 每桶至少几拍)：后半场每桶最短时间缩短；空 = 不换
 
     def but(self, **changes):
         """返回改了几个常数的新副本，做实验用。"""

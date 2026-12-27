@@ -12,7 +12,7 @@ def _full_item(item):
 
 def battle_of(quiz, log=True):
     catalog = Catalog([_full_item(i) for i in quiz["items"]])
-    rules = RULES.but(end_tick=min(quiz["until"], RULES.end_tick))
+    rules = RULES.but(end_tick=min(quiz["until"], RULES.end_tick), call_ramp=(), call_ramp_late=())   # 题是按一桶一秒手算的
     return run_battle(quiz["me"], quiz["foe"], quiz["line"], catalog, rules,
                       nails=quiz.get("nails", 0), log=log)
 

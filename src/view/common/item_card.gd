@@ -271,18 +271,33 @@ func _footnotes(x: float, w: float) -> void:
 
 func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
-	var mid := (size.y+65)*0.5
+	# 卡头下面的本事小标签（不会被减速……）占了几行，就从它们下面算起，大字号时不压字
+	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
 	var title := "缺陷   "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
 
+## 强化说明一条一行：从本事小标签下面算起（大字号时标签折行变高，原来按卡头 86 算会压住第一行强化说明）。
+func dent_rects(x: float, w: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var dents: Array = card.get("dents",[])
+	if dents.is_empty():
+		return out
+	var start := HEAD+_tag_h
+	var room := size.y-21-start
+	var h := minf(70,room/dents.size())
+	var top := start+(room-dents.size()*h)*0.5
+	for i: int in dents.size():
+		out.append(Rect2(x,top+i*h,w,h))
+	return out
+
 func _dent_info(x: float, w: float) -> void:
 	var dents: Array = card.dents
-	var h := minf(70,(size.y-107)/dents.size())
-	var top := 86+(size.y-107-dents.size()*h)*0.5
+	var rects := dent_rects(x,w)
 	for i: int in dents.size():
-		var rect := Rect2(x,top+i*h,w,h)
+		var rect := rects[i]
+		var h := rect.size.y
 		var tex := figure.dent_texture(i)
 		if tex:
 			draw_texture_rect(tex,Rect2(rect.position+Vector2(0,6),Vector2.ONE*(h-12)),false)
