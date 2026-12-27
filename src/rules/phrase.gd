@@ -625,7 +625,7 @@ static func _merge_extra(rows: Array) -> bool:
 			var conds := "、".join(b["conds"])
 			for obj in ["正对面的物品", "右边的物品", "左边的物品", "相邻的物品"]:   # 时候里说过的那件，条件里写「它」
 				if conds.begins_with(obj) and str(a["when"]).begins_with(obj.trim_suffix("的物品")):
-					conds = "它" + conds.substr(obj.length())
+					pass                                    # 不写「它」：念读里被读成自己（统筹 12-27），照写「正对面的物品」
 			m["acts"] = PackedStringArray(["%s；%s，再%s" % [first, conds, more]])
 			if core_len(sentence(m)) > MAX_CHARS:        # 并成一句太长：拆成紧挨着的两句（「……泥巴。它被减速或封住时，再放一团重 28 的。」）
 				m["acts"] = PackedStringArray(["%s。%s，再%s" % [first, conds, more]])
