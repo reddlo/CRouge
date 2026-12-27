@@ -1,25 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="fengtiao" data-name="封条" data-slots="1" data-tier="2" data-hook="256 44" data-mouth="256 86" data-open="256 465">
-  <g transform="matrix(0.91 0 0 1 23 0)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path d="M78 44 H434 V427 H78 Z"/>
-    <path d="M51 178 H461 V277 H51 Z"/>
-    <path d="M201 42 H315 V468 L258 437 L201 468 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="230 72" data-mouth="223 115" data-open="244 439">
+  <g id="pad" transform="matrix(0.9735 0 0 0.9735 -4.9 -6.36) matrix(0.79 0 0 1 53.76 0) matrix(1 .25 -.247 1 63 -64)">
+    <path d="M384 93 L459 60 V423 L384 462Z" fill="#748249"/>
   </g>
-  <g transform="matrix(0.91 0 0 1 23 0)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path d="M78 44 H434 V427 H78 Z"/>
-    <path d="M201 42 H315 V468 L258 437 L201 468 Z"/>
-    <path d="M51 178 H461 V277 H51 Z"/>
+  <g id="belly" transform="matrix(0.9735 0 0 0.9735 -4.9 -6.36) matrix(0.79 0 0 1 53.76 0) matrix(1 .25 -.247 1 63 -64)">
+    <path d="M90 93 H384 V462 H90Z" fill="#FFFCF3"/>
+    <path d="M90 93 L165 60 H459 L384 93Z" fill="#FFFCF3"/>
   </g>
-  <g transform="matrix(0.91 0 0 1 23 0)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill="none" stroke="#181926" stroke-width="26" d="M78 44 H434 V427 H78 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M78 427 L211 255 M434 427 L300 255"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M201 42 H315 V468 L258 437 L201 468 Z"/>
-    <path fill="#748249" d="M60 185 H452 V206 H60 Z M60 247 H452 V268 H60 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M51 178 H461 V277 H51 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="16" d="M78 51 L256 222 L434 51"/>
-    <path fill="#594469" stroke="#181926" stroke-width="16" d="M255 159 C289 158 306 171 317 202 Q335 229 311 258 C293 294 232 310 198 263 Q172 241 192 200 Q199 165 255 159 Z"/>
-    <path d="M274 158 L234 232 L263 225 L243 296 L290 200 L259 206 L295 164 Z"/>
+  <g id="ink" transform="matrix(0.9735 0 0 0.9735 -4.9 -6.36) matrix(0.79 0 0 1 53.76 0) matrix(1 .25 -.247 1 63 -64)">
+    <path d="M90 93 H384 V462 H90Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M384 93 L459 60 V423 L384 462Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M90 93 L165 60 H459 L384 93Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M90 151 H384 l75 -37 M90 235 H384 l75 -37 M90 317 H384 l75 -37 M90 395 H384 l75 -37" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M84 150 H384 l75 -34" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M102 94 l75 -33 h38 l-75 33 L372 419 L334 441Z" fill="#594469" stroke="#181926" stroke-width="8"/>
+    <path d="M334 94 l75 -33 h38 l-75 33 L140 441 L102 419Z" fill="#748249" stroke="#181926" stroke-width="8"/>
+    <path d="M102 94 h38 M334 94 h38" fill="none" stroke="#181926" stroke-width="8"/>
   </g>
-  <g transform="matrix(0.91 0 0 1 23 0)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M206 220 Q209 182 253 176 Q221 191 206 220 Z"/>
+  <g id="cuts" transform="matrix(0.9735 0 0 0.9735 -4.9 -6.36) matrix(0.79 0 0 1 53.76 0) matrix(1 .25 -.247 1 63 -64)">
+    <path d="M357 111 l-38 61 l28 -68Z" fill="#FFFCF3"/>
   </g>
 </svg>

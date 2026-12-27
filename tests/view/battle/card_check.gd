@@ -101,6 +101,7 @@ func _cover() -> void:
 	var worst := ""
 	var mask_peak := 0.0
 	var mask_worst := ""
+	var ranks: Array = []
 	for src: Dictionary in Fixtures.items().values():
 		var sample := src.duplicate()
 		sample.tier = 3
@@ -118,6 +119,7 @@ func _cover() -> void:
 				assert(mouth.end.y<=box.position.y+box.size.y*item._art.bounds.x,"口压水 "+sample.id)
 				ink.append(mouth.grow(2))
 			var fraction := _overlap(item,box,ink)
+			ranks.append([fraction,"%s %dx%d" % [sample.id,int(size.x),int(size.y)]])
 			if fraction>mask_peak:
 				mask_peak = fraction
 				mask_worst = str([sample.id,size])
@@ -130,6 +132,11 @@ func _cover() -> void:
 	item.free()
 	print("小图外接矩形遮挡上界 ",snappedf(100*peak,0.01),"% ",worst)
 	print("不透明像素抽样，最大占比 ",snappedf(100*mask_peak,0.01),"% ",mask_worst)
+	ranks.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var top := PackedStringArray()
+	for r: Array in ranks.slice(0, 5):
+		top.append("%s %.2f%%" % [r[1], 100.0 * float(r[0])])
+	print("遮挡最大的五件：", "；".join(top))
 	assert(maxf(peak,mask_peak)<=0.2,"小图遮挡超过两成")
 	print("COVER_PASS 324 件、四种尺寸，印记占比和口沿水位")
 

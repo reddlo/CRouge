@@ -26,6 +26,7 @@ var _pulse: float = 0.0
 var _inner: Texture2D
 var _box := Rect2()
 var _shown := Rect2()   # 图上看得见的那块（新图四级共用画布，四周有空）
+var _anchor := Rect2()  # 角标（等级、缺陷、强化、几个）挂靠的那块：按图原来的位置算，图为了让开角标缩小时它不动
 var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
@@ -159,6 +160,8 @@ func _arrange() -> void:
 	_finish_arrange()
 
 func _finish_arrange() -> void:
+	_anchor = _shown
+	_avoid_marks()
 	_face.position = _box.position
 	_face.size = _box.size
 	pivot_offset = size * 0.5
@@ -181,6 +184,80 @@ func _fill_box() -> void:
 	var at := (size - body * k) * 0.5
 	_shown = Rect2(at, body * k)
 	_box = Rect2(at - used.position * dims * k, dims * k)
+
+## 角标压图：细线条、占地散的图（弹弓、苍蝇拍、鱼钩……）在小格里同时带等级、强化、缺陷时，角标会压住一大块。
+## 角标位置不动，按图的不透明像素量一下被盖了多少；超过 MARK_COVER 就把图以上沿正中为准一步步缩小，
+## 缩到盖得少于它为止（最多缩到七成）。量法和 card_check 的遮挡检查一样，图的透明度按 24×24 取样、按图缓存。
+const MARK_COVER := 0.15
+const MARK_STEPS := [0.94, 0.88, 0.82, 0.76, 0.7]
+static var _alpha: Dictionary = {}
+
+func _mark_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = [tier_rect().grow(1), flaw_rect().grow(2), count_rect().grow(2)]
+	for m: Dictionary in dent_marks():
+		out.append(m.rect)
+	return out.filter(func(r: Rect2) -> bool: return r.has_area())
+
+static func _alpha_of(tex: Texture2D) -> PackedByteArray:
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if _alpha.has(key):
+		return _alpha[key]
+	var out := PackedByteArray()
+	out.resize(24 * 24)
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		for y: int in 24:
+			for x: int in 24:
+				var at := Vector2i(((Vector2(x, y) + Vector2.ONE * 0.5) / 24.0 * Vector2(img.get_size())).floor())
+				out[y * 24 + x] = 1 if img.get_pixelv(at).a >= 0.5 else 0
+	_alpha[key] = out
+	return out
+
+func cover_of(box: Rect2, ink: Array[Rect2]) -> float:
+	var bits := _alpha_of(_art.base)
+	var count := 0
+	var hit := 0
+	for y: int in 24:
+		for x: int in 24:
+			if bits[y * 24 + x] == 0:
+				continue
+			count += 1
+			var at := box.position + (Vector2(x, y) + Vector2.ONE * 0.5) / 24.0 * box.size
+			for r: Rect2 in ink:
+				if r.has_point(at):
+					hit += 1
+					break
+	return float(hit) / maxi(1, count)
+
+func _avoid_marks() -> void:
+	if _detail or _tiny or mode == "battle" or _art.is_empty() or _art.get("base") == null:
+		return
+	var ink := _mark_rects()
+	if ink.is_empty() or cover_of(_box, ink) <= MARK_COVER:
+		return
+	var base_box := _box
+	var base_shown := _shown
+	var best := _box
+	var best_cover := cover_of(_box, ink)
+	for k: float in MARK_STEPS:
+		var size_k := base_box.size * k
+		# 以上沿正中为准缩：离底下两角的等级、强化，右上的缺陷都远一点
+		var top := Vector2(base_shown.get_center().x, base_shown.position.y)
+		var rel := (base_box.position - top) * k
+		var cand := Rect2(top + rel, size_k)
+		var c := cover_of(cand, ink)
+		if c < best_cover:
+			best = cand
+			best_cover = c
+		if c <= MARK_COVER:
+			break
+	var k2 := best.size.x / maxf(1.0, base_box.size.x)
+	_shown = Rect2(best.position + (base_shown.position - base_box.position) * k2, base_shown.size * k2)
+	_box = best
+	_face.position = _box.position
+	_face.size = _box.size
 
 func _emphasize() -> void:
 	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
@@ -491,9 +568,9 @@ func flaw_rect() -> Rect2:
 		return Rect2(0,0,size.x,44)
 	if not marks_small() and _flaw:
 		var e := mark_edge()   # 缺陷放裂瓦图标，在右上角
-		return Rect2(Vector2(clampf(_shown.end.x-e*0.75,0,size.x-e),clampf(_shown.position.y-e*0.25,0,size.y-e)).round(),Vector2.ONE*e)
+		return Rect2(Vector2(clampf(_anchor.end.x-e*0.75,0,size.x-e),clampf(_anchor.position.y-e*0.25,0,size.y-e)).round(),Vector2.ONE*e)
 	var edge := 15.0 if _tiny else clampf(minf(size.x,size.y)*0.23,15,25)
-	return Rect2((_shown.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
+	return Rect2((_anchor.position-Vector2(edge*0.56,edge*0.4)).max(Vector2.ZERO).round(),Vector2.ONE*edge)
 
 ## 小图标多大：控件短边的两成多，最大 40。小到认不出（不到 22）或者是挤小的那种，退回旧的数字和裂纹。
 func mark_edge() -> float:
@@ -511,9 +588,9 @@ func dent_marks() -> Array[Dictionary]:
 	var limit := size.x
 	if not _badge.is_zero_approx() and not bool(card.get("hide_tier",false)):
 		limit = tier_rect().position.x-2
-	var x0 := clampf(_shown.position.x-4,0,maxf(0,size.x-e))
+	var x0 := clampf(_anchor.position.x-4,0,maxf(0,size.x-e))
 	var fit := clampi(floori((limit-x0+3)/(e+3)),1,3)
-	var y := _shown.end.y-(e if mode == "fill" else e*0.75)
+	var y := _anchor.end.y-(e if mode == "fill" else e*0.75)
 	y = clampf(y,0,size.y-e)
 	var n := _dents.size()
 	var icons := n if n <= fit else fit-1
@@ -570,16 +647,16 @@ func count_rect() -> Rect2:
 		return Rect2()
 	if _tiny:
 		return Rect2(size.x-32,maxf(0,size.y-_badge.y-32),32,29)
-	var x := clampf(_shown.position.x-5,0,maxf(0,tier_rect().position.x-36))
-	return Rect2(roundf(x),minf(size.y-30,_shown.end.y-2),34,30)
+	var x := clampf(_anchor.position.x-5,0,maxf(0,tier_rect().position.x-36))
+	return Rect2(roundf(x),minf(size.y-30,_anchor.end.y-2),34,30)
 
 func tier_rect() -> Rect2:
 	if _badge.is_zero_approx():
 		return Rect2()
 	var end := size
 	if not _tiny and not _detail:
-		end.x = minf(size.x,_shown.end.x+_badge.x*0.52)
-		end.y = minf(size.y,_shown.end.y+_badge.y-minf(7,_shown.size.y*0.06))
+		end.x = minf(size.x,_anchor.end.x+_badge.x*0.52)
+		end.y = minf(size.y,_anchor.end.y+_badge.y-minf(7,_anchor.size.y*0.06))
 	return Rect2((end-_badge).max(Vector2.ZERO).round(),_badge)
 
 func _draw_edges() -> void:
