@@ -10,15 +10,14 @@
     <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M110 266 C110 217 402 217 402 266 L383 439 C379 481 134 481 129 439 Z"/>
     <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M110 266 C116 308 396 308 402 266"/>
     <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M112 51 Q256 63 400 51 V112 Q256 101 112 112 Z"/>
-    <path d="M240 104 H272 V116 H240 Z"/>
-    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M256 111 C322 111 312 133 256 137 C196 141 195 161 256 164 C318 167 317 188 256 192 C190 196 197 215 256 219 Q308 222 267 247"/>
-    <path d="M268 242 L272 249 L234 285 L251 248 Z"/>
+    <path d="M236 101 H276 V124 L236 124 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M258 114 C338 120 313 141 254 145 C177 150 194 169 253 171 C328 173 314 193 257 197 C184 202 190 219 255 222 C324 225 297 240 252 252 L241 265"/>
     <circle cx="178" cy="342" r="10" fill="#181926"/>
     <circle cx="203" cy="364" r="7" fill="#181926"/>
     <circle cx="174" cy="404" r="8" fill="#181926"/>
     <circle cx="338" cy="425" r="9" fill="#181926"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M154 53 L267 59 L183 62 Z"/>
+    <path d="M154 53 L267 59 L183 62 Z M242 142 L271 140 L255 144 Z"/>
   </g>
 </svg>
