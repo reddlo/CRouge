@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="bie" data-name="蓄力">
+  <title>蓄力</title>
+  <path fill="#181926" d="M14 18Q14 16 16 16H22V25C22 31 13 32 13 41C13 48 21 51 32 51S51 48 51 41C51 32 42 31 42 25V16H48Q50 16 50 18V21H48V23C48 27 58 29 58 41C58 52 47 58 32 58S6 52 6 41C6 29 16 27 16 23V21H14Z"/>
+  <path fill="#594469" d="M17 41L26 38L34 41L47 35C49 42 44 47 32 47Q19 47 17 41Z"/>
+  <path fill="#748249" transform="rotate(-9 32 14)" d="M24 7H40Q42 7 42 9V12Q42 14 40 14H38L37 22Q37 24 35 24H29Q27 24 27 22L26 14H24Q22 14 22 12V9Q22 7 24 7Z"/>
+</svg>

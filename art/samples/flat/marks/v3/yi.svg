@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="yi" data-name="快进">
+  <title>快进</title>
+  <path fill="#181926" d="M7 13H28C42 2 57 9 59 31H54C49 29 46 24 42 22L37.8 53Q37.5 55 35.5 55H14Q12 55 11.7 53L5.1 15Q4.8 13 7 13Z"/>
+  <path fill="#FFFCF3" d="M12 19H33L29 31H14.4Z"/>
+  <path fill="#60D6E6" d="M13.2 25H20C28 25 29 14 40 14C48 14 52 21 54 31C49 29 46 24 42 22Q41 21 40 21C34 21 34 37 32 49H18Z"/>
+  <path fill="#181926" d="M51 34C53 38 59 43 59 48A8 8 0 0 1 43 48C43 43 49 38 51 34Z"/>
+  <path fill="#60D6E6" d="M51 41C52 43 55 46 55 48A4 4 0 0 1 47 48C47 46 50 43 51 41Z"/>
+</svg>

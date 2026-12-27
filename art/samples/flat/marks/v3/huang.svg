@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="huang" data-name="摇摆">
+  <title>摇摆</title>
+  <rect x="5" y="27" width="54" height="8" rx="1.5" transform="rotate(-17 32 31)" fill="#181926"/>
+  <path fill="#181926" d="M18 57L30 34L40 57Z"/>
+  <path fill="#594469" d="M7 28L9 12L14 16L22 5L27 9L19 20L24 24Z M58 33L56 49L51 45L45 54L40 50L46 41L41 37Z"/>
+</svg>
