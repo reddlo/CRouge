@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menkan" data-name="门槛" data-slots="1" data-tier="0" data-hook="256 50" data-mouth="256 121" data-open="256 460">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M93 63 H405 V114 H385 V348 H411 V447 H87 V348 H113 V114 H93 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M146 109 H352 V353 H333 Q237 391 148 353 H146 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M93 63 H405 V114 H385 V348 H411 V447 H87 V348 H113 V114 H93 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M101 109 H395 M146 109 V348 M352 109 V350"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M87 353 H148 Q237 391 333 353 H411"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M87 382 H148 Q237 420 333 382 H411"/>
+    <circle cx="393" cy="432" r="47" fill="#181926"/>
+    <path d="M162 117 L184 117 L184 145 Z M288 366 L308 331 L309 364 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M112 149 L118 221 L108 198 Z M110 453 L157 447 L212 453 Z"/>
+  </g>
+</svg>
