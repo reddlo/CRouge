@@ -41,7 +41,8 @@ static func draw(c: Control, f: Frame) -> void:
 				_between(c,f,f.focus,e.o,Cut.ORANGE)
 		"灌","溢","抽","白流":
 			liquid(c,f,e)
-	_label(c,f,near.x)
+	if f.game.banner_ok.has(int(e.get("i",-1))):
+		_label(c,f,near.x)
 
 static func _segment(c: Control, f: Frame, key: String) -> void:
 	var seg := Frame.segment(key)

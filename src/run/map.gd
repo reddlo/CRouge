@@ -240,13 +240,18 @@ static func _need_hint(sc: Dictionary) -> String:
 ## 场面卡上的 reward：选项里真给的东西，只看种类（金币、物品、强化、木板、配件、升级），没有是空串。
 static func _reward_hint(sc: Dictionary) -> String:
 	var kinds: Array = []
+	var coins := 0
+	for ch in sc.get("choices", []):
+		for v in ch.get("now", []):
+			if str(v.keys()[0]) == "money":
+				coins = maxi(coins, int(v["money"]))
 	for ch in sc.get("choices", []):
 		for v in ch.get("now", []):
 			var k := str(v.keys()[0])
 			var word := ""
 			match k:
 				"money":
-					word = "金币" if int(v[k]) > 0 else ""
+					word = "%d 金币" % coins if int(v[k]) > 0 else ""  # 写真数（qiwen/1013：只有 1 枚却写「金币」）
 				"gain_item":
 					word = "一件物品"
 				"dent":

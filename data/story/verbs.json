@@ -179,6 +179,12 @@
       "from": "state.step",
       "label": "（这一步就用完了，今天少逛一处）"
     },
+    "peek": {
+      "args": "'next_foe' 或 'next_trick'",
+      "settle": "不改状态：回话里直接说出明晚的对手（next_foe）或连它的招一起（next_trick），这一句只为小字",
+      "from": "无",
+      "label": "next_foe 写（得知明晚的对手是谁），next_trick 写（得知明晚的对手和它的招）"
+    },
     "help": {
       "args": "居民名",
       "settle": "这一局帮过这位的次数 +1，第三天傍晚按它定第五族（06 第 3.4 节）",

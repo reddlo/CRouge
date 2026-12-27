@@ -37,9 +37,6 @@
       "need": [],
       "now": [
         {
-          "flag": "先押着.分不清"
-        },
-        {
           "person": {
             "who": "先押着",
             "key": "shy",
@@ -59,7 +56,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.问过赎价"
+          "stall": {
+            "who": "先押着",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {

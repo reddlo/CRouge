@@ -95,11 +95,7 @@
           "here": "$receiver"
         }
       ],
-      "now": [
-        {
-          "flag": "旧提手.见过收件人"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",
