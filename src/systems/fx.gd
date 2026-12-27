@@ -76,7 +76,13 @@ static func apply(build: Dictionary, fx: Dictionary, env: Dictionary) -> void:
 	if fx.has("rain"):
 		def["rain"] = fx["rain"]
 	if fx.has("secs_pct"):
-		def["secs"] = clampi(int(def["secs"]) * int(fx["secs_pct"]) / 100, 2, 14)
+		var s0 := int(def["secs"])
+		def["secs"] = clampi(s0 * int(fx["secs_pct"]) / 100, 2, 14)
+		# 份额那部分跟着预算变少；写死的秒数、百分比按同一比例缩（第五轮试玩：卡上不许有假数）
+		var r := preload("res://src/systems/sys_text.gd")._secs_ratio(s0, int(fx["secs_pct"]), {})
+		var B := preload("res://src/systems/budget.gd")
+		for ab in def.get("abil", []):
+			ab["do"] = B.scale_v(ab.get("do", []), r, 100)
 	if fx.has("seg"):
 		_each_fall(def, func(a: Dictionary) -> void: a["seg"] = fx["seg"])
 	if fx.has("shape"):
@@ -85,7 +91,7 @@ static func apply(build: Dictionary, fx: Dictionary, env: Dictionary) -> void:
 			_each_fall(def, func(a: Dictionary) -> void: a["shape"] = shp)
 	if fx.has("share_pct"):
 		var B := preload("res://src/systems/budget.gd")
-		set_main_do(def, B.scale(main_do(def), int(fx["share_pct"]), 100))
+		set_main_do(def, B.scale(main_do(def), int(fx["share_pct"]), 100, true))
 	if fx.has("convert"):
 		_convert(def, fx["convert"])
 	if bool(fx.get("swap_shares", false)):
@@ -175,12 +181,12 @@ static func _expand(acts: Array, def: Dictionary, env: Dictionary) -> Array:
 	var out: Array = []
 	for a in acts:
 		if a.get("a", "") == "$main":
-			out += B.scale(main_do(def), int(a.get("pct", 100)), 100)
+			out += B.scale(main_do(def), int(a.get("pct", 100)), 100, true)
 			continue
 		var b: Dictionary = a.duplicate(true)
 		if str(b.get("shape", "")) == "$out":
 			b["shape"] = env.get("outer_shape", "") if str(env.get("outer_shape", "")) != "" else "方"
-		out += B.scale([b], mk, 100) if mk < 100 else [b]
+		out += B.scale([b], mk, 100, true) if mk < 100 else [b]
 	return out
 
 
@@ -222,7 +228,7 @@ static func _steal(def: Dictionary, s: Dictionary, env: Dictionary) -> void:
 	var B := preload("res://src/systems/budget.gd")
 	var take: Array = src if bool(s.get("all", false)) else [src[0]]
 	var pct := int(s.get("pct", 15)) * mini(100, int(def.get("_mk", 100))) / 100
-	set_main_do(def, main_do(def) + B.scale(take, maxi(1, pct), 100))
+	set_main_do(def, main_do(def) + B.scale(take, maxi(1, pct), 100, true))
 
 
 ## 「翻面」：主效果头两个带 share 的动作，份额对调。

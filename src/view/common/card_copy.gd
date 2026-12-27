@@ -123,6 +123,21 @@ static func _rows(data: Dictionary) -> Array[String]:
 			out.append(clean(sentence))
 	return out
 
+## 卡头小标签：一直有的本事（不会被减速、有挡板……），引擎给 badges [{text,key}]；老卡没这个字段时按单字标签补。
+const BADGE_OF_TAG := {"沿": ["有挡板","挡板"], "尖": ["先戳破气泡","尖刺"], "招": ["对方先选它","嘲讽"], "容": ["大容量","大容量"], "滑": ["不会被减速","防减速"]}
+
+static func badges(card: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if card.get("badges") is Array:
+		for b: Variant in card.badges:
+			if b is Dictionary:
+				out.append({"text":str(b.get("text","")),"key":str(b.get("key",""))})
+		return out
+	for ch: Variant in card.get("tags",[]):
+		if BADGE_OF_TAG.has(str(ch)):
+			out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
+	return out
+
 static func describe(value: Variant) -> String:
 	if value is Dictionary:
 		var title := str(value.get("name",""))
