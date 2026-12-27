@@ -40,6 +40,7 @@ func _init() -> void:
 		rng.seed = (seed0 * 1000003 + g) * 2654435761
 		one(rng, "%d#%d" % [seed0, g], a.has("hot"))
 	print(JSON.stringify(stats))
+	print("上限：", JSON.stringify(cap_seen), " 回放核了 %d 场" % replay_seen)
 	var ek: Array = err_kinds.keys()
 	ek.sort_custom(func(x, y): return int(err_kinds[x]) > int(err_kinds[y]))
 	for k in ek.slice(0, 12):
@@ -260,6 +261,9 @@ func one(rng: RandomNumberGenerator, tag: String, only_hot: bool) -> void:
 	for p in r1["pressure"]:
 		if int(p) < 0:
 			problems.append("%s 收场重量是负的：%s" % [tag, r1["pressure"]])
+	_caps(tag, log)
+	_replay(tag, me, foe, log, r1, opts)
+	_buckets(tag, log, r1)
 	# 己
 	_cards(tag, me, log)
 	if dump:
@@ -321,3 +325,100 @@ func _card_report() -> void:
 		print("卡面对不上 %s：%d 回（对上 %d 回）" % [id, int(card_miss[id]["n"]), int(card_ok.get(id, 0))])
 		for eg in card_miss[id]["eg"]:
 			print("    ", eg)
+
+
+## 三条上限从日志里核：一件最快 2.5 倍；一条连锁最多三层；不靠接水的响应两秒一次（被减速时四秒）。
+var cap_seen := {"rings": 0, "reacts": 0, "fast": 0, "deep": 0, "often": 0}
+
+
+func _caps(tag: String, log: Array) -> void:
+	var base := {}          # 件 → 本来几拍响一次
+	var cells := {}
+	var last_ring := {}
+	var last_react := {}
+	var rate_cap := int(RunData.rules().get("rate_cap", 250))
+	var react_cd := int(RunData.rules().get("react_cd", 20))
+	for e in log:
+		var who := str(e["s"])
+		match str(e["k"]):
+			"开场":
+				cells[who] = int(e.get("x", {}).get("cells", 0))
+			"水":
+				if not base.has(who) and int(cells.get(who, 0)) > 0 and int(e.get("x", {}).get("cap", 0)) > 0:
+					base[who] = int(e["x"]["cap"]) / (int(cells[who]) * 100)
+			"响":
+				cap_seen["rings"] += 1
+				if last_ring.has(who) and base.has(who):
+					var gap := (int(base[who]) * 100 + rate_cap - 1) / rate_cap
+					if int(e["t"]) - int(last_ring[who]) < gap:
+						cap_seen["fast"] += 1
+						if cap_seen["fast"] <= 5:
+							problems.append("%s %s 两次触发只隔 %d 拍，2.5 倍上限该是 %d 拍（%s）" % [tag, who, int(e["t"]) - int(last_ring[who]), gap, e["o"]])
+				last_ring[who] = int(e["t"])
+			"应":
+				cap_seen["reacts"] += 1
+				if int(e["lv"]) > 3 + 1:
+					cap_seen["deep"] += 1
+					if cap_seen["deep"] <= 5:
+						problems.append("%s %s 在第 %d 层响应" % [tag, who, int(e["lv"])])
+				if str(e.get("x", {}).get("on", "")) != "start":
+					if last_react.has(who) and int(e["t"]) - int(last_react[who]) < react_cd and int(e["t"]) != int(last_react[who]):
+						cap_seen["often"] += 1
+						if cap_seen["often"] <= 5:
+							problems.append("%s %s 两次响应只隔 %d 拍（%s）" % [tag, who, int(e["t"]) - int(last_react[who]), e["o"]])
+					last_react[who] = int(e["t"])
+
+
+## 装满的桶不会丢：每一边报的桶数只增不减；数满赢的那边，最后报的桶数够数。
+func _buckets(tag: String, log: Array, r: Dictionary) -> void:
+	var top := [0, 0]
+	for e in log:
+		if str(e["k"]) != "声":
+			continue
+		var side := int(str(e["o"]))
+		if int(e["t"]) <= int(RunData.rules().get("count_from", 60)):
+			problems.append("%s 第 %d 拍就报了桶（前 6 秒不该装得上水）" % [tag, int(e["t"])])
+			return
+		if int(e["n"]) < top[side]:
+			problems.append("%s 第 %d 拍 %s 的桶数从 %d 掉到 %d" % [tag, int(e["t"]), "我方" if side == 0 else "对方", top[side], int(e["n"])])
+			return
+		top[side] = int(e["n"])
+	if str(r.get("reason", "")) == "数满":
+		var w := int(r["winner"])
+		if w < 0 or top[w] < int(r["calls_need"][w]):
+			problems.append("%s 数满赢的是 %d，可它只报到 %d 桶，要 %d 桶" % [tag, w, top[maxi(w, 0)], int(r["calls_need"][maxi(w, 0)])])
+		if top[1 - w] >= int(r["calls_need"][1 - w]):
+			problems.append("%s 输的那边也报满了桶" % tag)
+
+
+## 画面那一头：这一场的日志，回放装得上（装不上玩家看到的是占位页），放到头的胜负、两边重量、桶数和规则算的一样，
+## 板上没有负的堆。
+const Replay := preload("res://src/view/battle/battle_replay.gd")
+var replay_seen := 0
+
+
+func _replay(tag: String, me: Dictionary, foe: Dictionary, log: Array, r: Dictionary, opts: Dictionary) -> void:
+	var rp := Replay.new()
+	var o: Dictionary = opts.duplicate(true)
+	o["calls_need"] = r.get("calls_need", [])
+	if not rp.setup(me, foe, log, RunData.items(), o):
+		problems.append("%s 画面装不上这一场：%s" % [tag, rp.score.error])
+		return
+	replay_seen += 1
+	rp.seek(log.size() - 1)
+	var st: Dictionary = rp.state
+	if int(st["winner"]) != int(r["winner"]):
+		problems.append("%s 画面放到头的胜负 %d，规则算的 %d" % [tag, int(st["winner"]), int(r["winner"])])
+	if int(st["pressure"][0]) != int(r["pressure"][0]) or int(st["pressure"][1]) != int(r["pressure"][1]):
+		problems.append("%s 画面放到头两边重量 %s，规则算的 %s" % [tag, st["pressure"], r["pressure"]])
+	var top := [0, 0]
+	for e in log:
+		if str(e["k"]) == "声":
+			top[int(str(e["o"]))] = int(e["n"])
+	for side in 2:
+		if int(st["banked"][side]) != top[side]:
+			problems.append("%s 画面放到头%s有 %d 桶，规则报的 %d 桶" % [tag, "我方" if side == 0 else "对方", int(st["banked"][side]), top[side]])
+	for k in st["weights"]:
+		if int(st["weights"][k]) < 0:
+			problems.append("%s 画面上 %s 这一堆是负的：%d" % [tag, k, int(st["weights"][k])])
+			break
