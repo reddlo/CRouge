@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="states" data-object="goo" data-name="减速">
+  <title>减速</title>
+  <path fill="#181926" d="M11 34H53L49 51Q48.5 53 46.5 54L39 57V43H25V57L17.5 54Q15.5 53 15 51Z"/>
+  <path fill="#594469" d="M6 32C6 18 54 20 56 31Q56 34 52 34H20C16 34 21 47 12 47C7 47 9 39 7 36Q6 34 6 32Z"/>
+  <path fill="#60D6E6" d="M39 5C41 10 46 13 46 17A7 7 0 0 1 32 17C32 13 37 10 39 5Z"/>
+</svg>
