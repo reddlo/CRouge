@@ -1,0 +1,52 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "muhang",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "yacaishi",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "dieluo",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "muhang",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "yacaishi",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "muhang",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "yacaishi",
+  "tier": 3
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "muhang",
+  "tier": 4
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "yacaishi",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "dieluo",
+  "tier": 2
+ }
+]

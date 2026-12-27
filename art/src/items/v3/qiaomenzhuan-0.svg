@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="qiaomenzhuan" data-name="青砖" data-slots="1" data-tier="0" data-hook="224 29" data-mouth="256 289" data-open="256 478">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#FFFCF3" d="M124 290 H399 V484 H124 Z"/>
+    <path fill="#FFFCF3" d="M268 195 H394 V295 H268 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M114 400 H398 V482 H114 Z"/>
+    <path d="M202 289 H398 V371 H202 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M114 400 H398 V482 H114 Z"/>
+    <path d="M106 281 H181 V379 H106 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M202 289 H398 V371 H202 Z"/>
+    <path d="M198 268 v-33 l48 -14 l15 -51 H406 V268 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M224 243 l35 -13 l31 -45 l-18 56 Z"/>
+  </g>
+</svg>
