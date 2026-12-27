@@ -4,7 +4,7 @@ const Parts := preload("res://src/view/screens/page_parts.gd")
 ## 16：信息栏写「图鉴」；左边场景区上面一排分页（物品、居民、以前的架子、名词解释），下面是这一页的东西；
 ## 右边说明栏是统一的物品卡（和商店那张一样，效果全显示），点一件就固定显示那一件；主按钮「回去」。
 ## 图鉴和这一局的架子无关，不画我的区：左边铺到底放更多物品，说明栏主按钮下面写一共见过多少。
-const TABS := ["物品","居民","以前的架子","名词解释"]
+const TABS := ["物品","居民","以前的架子","名词解释","木板和配件"]   # 名词解释还在第四个（点了去词表），新的一页排最后
 const PER_PAGE := 15
 var tab: int
 var families: Array[String] = []
@@ -33,7 +33,9 @@ func filter_entries() -> void:
 	page = 0
 	picked = {}
 	entries = []
-	if tab != 0:
+	if tab == 4:
+		entries = body.get("marks",{}).get(MARK_KINDS[fam],[])
+	elif tab != 0:
 		entries = body.get("people" if tab == 1 else "past",[])
 	elif not families.is_empty():
 		for c: Dictionary in body.items:
@@ -79,29 +81,35 @@ func paint() -> void:
 	Parts.page_bar(self,"图鉴",page_note())
 	Parts.side_column(self)
 	tabs()
+	if tab == 4:
+		mark_kinds()
 	if entries.is_empty():
 		words(Rect2(40,400,1200,200),"还没碰见过。",50,PLUM,true,1)
 	elif tab == 0:
 		catalog()
+	elif tab == 4:
+		mark_page()
 	elif tab == 1:
 		resident(entries[page])
 	else:
 		old_shelf(entries[page])
 	var total: int = page_count()
 	if total > 1:
-		var unit: String = "页" if tab == 0 else ("位" if tab == 1 else "个")
+		var unit: String = "页" if tab in [0,4] else ("位" if tab == 1 else "个")
 		button("prev",L.cell(0,0,2),"前一"+unit,{},false,"已是第一"+unit if page == 0 else "",30)
 		button("more",L.cell(0,1,2),"后一"+unit,{},false,"已是最后一"+unit if page+1 >= total else "",30)
 	primary_button("back","回去",{})
 	words(Rect2(1300,792,600,250),count_text(),26,PLUM,false,0,4)
 
 func page_count() -> int:
+	if tab == 4:
+		return ceili(entries.size()/float(MARKS_PER_PAGE))
 	return ceili(entries.size()/float(PER_PAGE)) if tab == 0 else entries.size()
 
 func page_note() -> String:
-	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子",""][tab]
+	var note: String = ["点一件物品，右边看它的说明","居民说过的话","以前几局留下的架子","","见过的木板和配件，停在图标上看说明"][tab]
 	if page_count() > 1:
-		note += "　第 %d / %d %s" % [page+1,page_count(),"页" if tab == 0 else "个"]
+		note += "　第 %d / %d %s" % [page+1,page_count(),"页" if tab in [0,4] else "个"]
 	return note
 
 func count_text() -> String:
@@ -165,6 +173,35 @@ func catalog() -> void:
 			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
+
+## 木板和配件页：上面两个开关（木板、配件），下面一页四行六列的图标；没见过的只给底，见过的停上去看名字和说明。
+const MARK_KINDS := ["planks","parts"]
+const MARKS_PER_PAGE := 24
+
+func mark_kinds() -> void:
+	var book: Dictionary = body.get("marks",{})
+	for i: int in MARK_KINDS.size():
+		var list: Array = book.get(MARK_KINDS[i],[])
+		var known: int = list.filter(func(e: Dictionary) -> bool: return e.get("seen",false)).size()
+		var r := Rect2(24+i*616,198,604,64)
+		if i == fam:
+			draw_rect(r,INK,false,4)
+		words(r,"%s　见过 %d / %d" % [["木板","配件"][i],known,list.size()],28,INK,i == fam,1)
+		target("family%d" % i,r)
+
+func mark_page() -> void:
+	var group: String = MARK_KINDS[fam]
+	for i: int in mini(entries.size()-page*MARKS_PER_PAGE,MARKS_PER_PAGE):
+		var e: Dictionary = entries[i+page*MARKS_PER_PAGE]
+		var r := Rect2(30+(i%6)*205,278+floori(i/6.0)*196,190,184)
+		var icon := Rect2(r.get_center().x-62,r.position.y+6,124,124)
+		slab(icon.grow(4),PAPER)
+		if e.get("seen",false):
+			mark(group,e.id,icon)
+			tip(icon,["木板","配件"][fam]+" · "+str(e.name),str(e.get("text","")))
+		else:
+			draw_rect(icon.grow(-10),PAPER.lerp(INK,0.12))   # 没见过：只给底
+		words(Rect2(r.position.x,r.position.y+134,r.size.x,48),str(e.name),26,INK if e.get("seen",false) else PLUM,true,1)
 
 ## 居民页：左边站着的人，右边说过的话，一页四句。
 func resident(p: Dictionary) -> void:
