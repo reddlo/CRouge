@@ -35,7 +35,7 @@
   ],
   "choices": [
     {
-      "text": "收下这盆",
+      "text": "收下这盆剩饭，送给浅浅",
       "need": [
         {
           "belly_empty": 1

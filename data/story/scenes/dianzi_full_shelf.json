@@ -49,7 +49,7 @@
   ],
   "choices": [
     {
-      "text": "让{heavy}给它压一夜",
+      "text": "把{heavy}放在它背上压一夜",
       "need": [],
       "now": [
         {

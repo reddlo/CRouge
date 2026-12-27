@@ -38,7 +38,7 @@
   ],
   "choices": [
     {
-      "text": "收下盖子",
+      "text": "收下盖子，送去最低处那家",
       "need": [
         {
           "belly_empty": 1

@@ -44,7 +44,7 @@ static func falls(log: Array) -> Dictionary:
 
 # ---------- 战斗横幅：一次动作一句话（15-plain-text） ----------
 
-const SHAPE_ONE := {"方": "一个 %d 重的方块", "圆": "一个 %d 重的圆球", "软": "一团 %d 重的泥巴", "气": "一个减 %d 重的气泡"}
+const SHAPE_ONE := {"方": "一个重 %d 的方块", "圆": "一个重 %d 的圆球", "软": "一团重 %d 的泥巴", "气": "一个减重 %d 的气泡"}
 const SHAPE_NAME := {"方": "方块", "圆": "圆球", "软": "泥巴", "气": "气泡"}
 const SEG := ["", "内侧", "中间", "外侧"]
 
@@ -52,7 +52,7 @@ static var _say_names: Dictionary = {}
 static var _say_log: Array = []
 
 
-## 日志第 i 条说成一句话给战斗横幅：「胶泥：放了一团 63 重的泥巴」「木盾：被封住 2 秒」。
+## 日志第 i 条说成一句话给战斗横幅：「胶泥：放了一团重 63 的泥巴」「木盾：被封住 2 秒」。
 ## 不值得说的（水位、压力、连锁记账）返回空串。names 不给就从日志的「开场」认。
 static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 	if log != _say_log or not names.is_empty():
@@ -92,7 +92,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 	match k:
 		"落":
 			var sh := o.get_slice("/", 2)
-			var one: String = SHAPE_ONE.get(sh, "%d 重") % n
+			var one: String = SHAPE_ONE.get(sh, "%d 重量") % n
 			if how == "糊掉下来":                        # 两种：减速结束掉下来（前一条是「揭」），超出的部分当场落下（第三轮审查 27）
 				var where_side := "我方" if int(o.get_slice("/", 0)) == 0 else "对方"
 				var j := i - 1                             # 往前跳过记水位和同一团劈开的另一半
@@ -117,25 +117,25 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				"敞":
 					return "%s：被%s加速 %s" % [target, actor, secs]
 		"减":
-			var verb: String = {"敲": "削掉了%s %d 重", "推": "把%s推得掉水了（%d 重）", "吞": "吃掉了%s %d 重",
-				"戳": "戳破了%s，共 %d 重", "裂": "拆开了%s，%d 重掉水"}.get(how, "")
+			var verb: String = {"敲": "削掉了%s %d 重量", "推": "把%s推得掉水了（%d 重量）", "吞": "吃掉了%s %d 重量",
+				"戳": "戳破了%s，共 %d 重量", "裂": "拆开了%s，%d 重量掉水"}.get(how, "")
 			return "" if verb == "" else "%s：%s" % [actor, verb % [_pile(o), n]]
 		"移":
 			var to := str(x.get("to", ""))
 			match how:
 				"推", "吹", "滚", "裂", "并", "换":
 					var w: String = {"推": "推到", "吹": "吹到", "滚": "滚到", "裂": "拆开一半到", "并": "合并到", "换": "换到"}[how]
-					return "%s：把%s%s%s（%d 重）" % [actor, _pile(o), w, _seg(to), n]
+					return "%s：把%s%s%s（%d 重量）" % [actor, _pile(o), w, _seg(to), n]
 		"变":
-			return "%s：把%s变成了%s（%d 重）" % [actor, _pile(o), SHAPE_NAME.get(str(x.get("to", "")), ""), n]
+			return "%s：把%s变成了%s（%d 重量）" % [actor, _pile(o), SHAPE_NAME.get(str(x.get("to", "")), ""), n]
 		"钉":
-			return "%s：固定了%s %d 重" % [actor, _pile(o), n]
+			return "%s：固定了%s %d 重量" % [actor, _pile(o), n]
 		"攒":
 			if how == "递":
-				return "%s：把存的 %d 重给了%s" % [actor, n, _actor(o)]
-			return "%s：存 %d 重" % [actor, n]
+				return "%s：把攒的 %d 重量给了%s" % [actor, n, _actor(o)]
+			return "%s：攒 %d 重量" % [actor, n]
 		"倒":
-			return "%s：把存的变成气泡" % actor if how == "吐气" else "%s：把存的 %d 重放了下来" % [actor, n]
+			return "%s：把攒的变成气泡" % actor if how == "吐气" else "%s：把攒的 %d 重量放了下来" % [actor, n]
 		"抽":
 			return "" if _water(n, o) == "0" else "%s：%s倒退 %s 秒" % [actor, _who(o, who), _water(n, o)]
 		"灌":
@@ -153,7 +153,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				"加快":
 					return "%s：%s整场速度 +%d%%" % [actor, _who(o, who), n]
 				"捞":
-					return "%s：从水里捞回 %d 重" % [actor, n]
+					return "%s：从水里捞回 %d 重量" % [actor, n]
 				"按住":
 					return "%s：%s的块 %s 秒内推不走" % [actor, _seg(o), _secs(n)]
 				"借座":                                   # 第三轮审查 47：下一个块换位置、放的块变轻
@@ -161,7 +161,7 @@ static func say(log: Array, i: int, names: Dictionary = {}) -> String:
 				"百分比":
 					return "" if n >= 0 else "%s：%s这场放的块轻 %d%%" % [actor, _who(o, who), -n]
 		"潮":
-			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "早" if n > 0 else "晚", _secs(absi(n))]
+			return "" if n == 0 else "%s：水位%s %s 秒上涨" % [actor, "提前" if n > 0 else "推迟", _secs(absi(n))]
 		"断":
 			return "%s：让%s %s 秒装不进水" % [actor, "我方" if o == "0" else "对方", _secs(n)]
 		"抢":

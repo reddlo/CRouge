@@ -38,7 +38,7 @@
   ],
   "choices": [
     {
-      "text": "收下这截绳",
+      "text": "收下这截量尺绳，送给掂掂",
       "need": [
         {
           "belly_empty": 1

@@ -17,7 +17,7 @@ const BAD := ["→", "随后", "<mod>", "{", "}", "<null>", "null", "负数", "�
 
 static func run() -> bool:
 	var cat: RefCounted = CatalogT.default_catalog()
-	var re := RegEx.create_from_string("([0-9]+) 重的")
+	var re := RegEx.create_from_string("重 ([0-9]+) 的")
 	var bad: Array = []
 	var tested := 0
 	var ids: Array = cat.items.keys()

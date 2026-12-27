@@ -33,7 +33,7 @@
   ],
   "choices": [
     {
-      "text": "接下绳头",
+      "text": "接下绳头，送给渔网",
       "need": [
         {
           "belly_empty": 1

@@ -38,7 +38,7 @@
   ],
   "choices": [
     {
-      "text": "收下木片",
+      "text": "收下木片，送给垫子",
       "need": [
         {
           "belly_empty": 1

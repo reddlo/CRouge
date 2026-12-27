@@ -18,7 +18,7 @@ const MAX_CHARS := 28
 const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
-const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "攒", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 带金币那截的动作后面接别的事时，用「；」隔开（拼句时换掉）
 const SEMI := "\u0001"
 ## 金币那一截的开头：拆成下一句时不加「同时」
@@ -157,6 +157,8 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	_merge_mod(rows)
 	_merge_same(rows)
 	_merge_sub(rows)
+	_merge_capped(rows)
+	_order_nth(rows)
 	while _merge_extra(rows):
 		pass
 	while rows.size() > MAX_LINES and _merge_conds(rows):
@@ -206,6 +208,59 @@ static func _merge_sub(rows: Array) -> void:
 			rows.remove_at(j)
 
 
+## 几件一起把攒的放下来、变成同一种块的，主语并成一个（绳结，统筹 12-27）：
+## 「左边所有物品、自己和右边所有物品，都把攒的重量全部放下来，变成方块」。
+## 同一个时候两条，只有一条限次数：并成一句，说清限的是哪条（门轴，统筹 12-27）：
+## 「我方的圆球滚动时：相邻的物品加速 3.5 秒；另外整场速度 +10%，只有这条每场最多五次。」
+static func _merge_capped(rows: Array) -> void:
+	for a in rows:
+		if a["when"] == "" or not a["limits"].is_empty() or not a["mod"].is_empty():
+			continue
+		for j in rows.size():
+			var b: Dictionary = rows[j]
+			if b == a or b["when"] != a["when"] or b["conds"] != a["conds"] or not b["mod"].is_empty() or b["limits"].is_empty():
+				continue
+			if not Array(b["limits"]).all(func(x): return str(x).begins_with("每场") and str(x).ends_with("次")):
+				continue
+			var first := "，".join(a["acts"])
+			var more: String = "，".join(b["acts"])
+			var cut := first.find("物品")
+			if cut > 0 and more.begins_with(first.substr(0, cut + 2)):
+				more = more.substr(cut + 2)              # 同一个主语不重复说
+			var cap := "、".join(b["limits"]).replace("每场", "每场最多")
+			a["acts"] = PackedStringArray(["%s；另外%s，只有这条%s" % [first, more, cap]])
+			rows.remove_at(j)
+			return
+
+
+static func _join_dumps(acts: PackedStringArray) -> PackedStringArray:
+	var rx := RegEx.create_from_string("^(?:让(.+?))?把攒的全部放下来，变成(\\S+)$")
+	var out := PackedStringArray()
+	var k := 0
+	while k < acts.size():
+		var m := rx.search(acts[k])
+		if m == null:
+			out.append(acts[k])
+			k += 1
+			continue
+		var shape := m.get_string(2)
+		var who := PackedStringArray([m.get_string(1) if m.get_string(1) != "" else "自己"])
+		var j := k + 1
+		while j < acts.size():
+			var m2 := rx.search(acts[j])
+			if m2 == null or m2.get_string(2) != shape:
+				break
+			who.append(m2.get_string(1) if m2.get_string(1) != "" else "自己")
+			j += 1
+		if who.size() == 1:
+			out.append(acts[k])
+		else:
+			var names := "、".join(who.slice(0, who.size() - 1)) + "和" + who[-1]
+			out.append("%s，都把攒的重量全部放下来，变成%s" % [names, shape])
+		k = j
+	return out
+
+
 static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var acts := PackedStringArray()
 	var prev := ""
@@ -220,22 +275,24 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			t = t.replace(prev, "它们" if many else "它")
 		prev = A.target(ab.acts[k])
 		if said.has("money"):                           # 金币那截接在它管的那个动作后面，和后面的事用「；」隔开（第四轮试玩）
-			var m := str(said["money"])
-			for sh in ["方块", "圆球", "泥巴"]:
-				m = m.replace("，%s再重" % sh, "再重").replace("，这个%s再重" % sh, "再重")
-			m = m.replace("，气泡再减", "再减")
-			acts.append(t + ("（%s）" % said["limit"] if said["limit"] != "" else "") + "，" + m
-				+ ("（%s）" % said["money_limit"] if str(said["money_limit"]) != "" else "") + SEMI)
+			var inside := PackedStringArray()           # 每有多少就加多少，统一放括号：「（每有 1 金币，重量 +0.7）」（统筹 12-27）
+			if said["limit"] != "":
+				inside.append(str(said["limit"]))
+			inside.append(str(said["money"]))
+			if str(said["money_limit"]) != "":
+				inside.append(str(said["money_limit"]))
+			acts.append(t + "（%s）" % "，".join(inside))
 			continue
 		elif said["limit"] != "":
 			t += "（%s）" % said["limit"]
 		acts.append(t)
 	if not acts.is_empty():
 		acts[-1] = acts[-1].trim_suffix(SEMI)
+	acts = _join_dumps(acts)
 	var conds := PackedStringArray()
 	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
-		if dumps and T.CONDITIONS[code] == "has_stash":   # 把存的放下来，「存着东西时」不用说
+		if dumps and T.CONDITIONS[code] == "has_stash":   # 把攒的放下来，「攒着东西时」不用说
 			continue
 		var cd: Dictionary = A.parts()["conditions"].get(T.CONDITIONS[code], {})
 		conds.append(str(cd.get("short", cd.get("cn", ""))))
@@ -250,7 +307,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		for k in acts.size():
 			acts[k] = acts[k].substr(lead.length())
 	when = _fold_block_conds(ab, when, conds)
-	return {"on": ab.on, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
+	return {"on": ab.on, "nth": ab.nth, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
 		"mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 
 
@@ -307,10 +364,16 @@ static func sentence(r: Dictionary) -> String:
 	var when: String = r["when"]
 	var head := str(r.get("lead", ""))
 	if when != "":
-		head = (_mod_when(r, when) if not r["mod"].is_empty() else when) + ("，" + cond_text if cond_text != "" else "") + "："
+		var w := _mod_when(r, when) if not r["mod"].is_empty() else when
+		if cond_text != "" and w.begins_with("每 ") and cond_text.ends_with("时"):
+			head = cond_text.trim_suffix("时") + "的时候，" + w + "："   # 状态在前：「正对面的物品被减速或封住的时候，每 2 秒：」
+		else:
+			head = w + ("，" + cond_text if cond_text != "" else "") + "："
 	elif cond_text != "":
 		head = (head + "，" if head != "" else "") + cond_text + "："
 	var out := ""
+	if not tail.is_empty() and r["acts"].size() >= 2 and not body.ends_with("）") and not tail[0].contains("放一次块"):
+		tail[0] = "以上" + tail[0]                       # 几件事共用一个限制：「（以上每 4 次一轮，第 4 次不生效）」
 	if not tail.is_empty() and body.ends_with("）"):        # 动作的括号和句末的括号并成一个
 		out = "%s%s，%s）。" % [head, body.trim_suffix("）"), "，".join(tail)]
 	else:
@@ -346,7 +409,7 @@ static func _flaw_text(c: T.Compiled) -> String:
 	if dry > 0:
 		out.append("第一次触发不生效" if dry == 1 else "前%s次触发不生效" % A.cn(dry))
 	if fade > 0:
-		out.append("每放一次块，以后的块少原来的 %s，最低到四成" % A.pct(fade))   # 按次数线性减、算开场那块（第三轮审查 36）
+		out.append("每放一次块，之后的块减少原来的 %s，最低降到 40%%" % A.pct(fade))   # 按次数线性减、算开场那块（第三轮审查 36）
 	return "，".join(out)
 
 
@@ -391,6 +454,8 @@ static func _split_long(rows: Array) -> bool:
 		var r: Dictionary = rows[i]
 		var acts: PackedStringArray = r["acts"]
 		if acts.size() < 2 or core_len(sentence(r)) <= MAX_CHARS:
+			continue
+		if not r["limits"].is_empty() or not r["mod"].is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）
 			continue
 		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 石碾子）
 			var tight := PackedStringArray([acts[0]])
@@ -497,16 +562,16 @@ static func _merge_same(rows: Array) -> void:
 		k += 1
 
 
-## 同一下先放下存的、再吃新的：按人想的顺序说「吃掉……，下次触发时变成方块放下」（统筹 12-27）
+## 同一下先放下攒的、再吃新的：按人想的顺序说「吃掉……，下次触发时变成方块放下」（统筹 12-27）
 static func _stash_order(acts: PackedStringArray) -> PackedStringArray:
 	var at := -1
 	for i in acts.size():
-		if acts[i].begins_with("把存的全部放下来，变成") and not acts[i].contains("（"):
+		if acts[i].begins_with("把攒的全部放下来，变成") and not acts[i].contains("（"):
 			at = i
 	if at < 0:
 		return acts
 	for j in range(at + 1, acts.size()):
-		if acts[j].begins_with("吃掉") or acts[j].begins_with("存 "):
+		if acts[j].begins_with("吃掉") or acts[j].begins_with("攒 "):
 			var out := PackedStringArray()
 			for i in acts.size():
 				if i == j:
@@ -546,6 +611,10 @@ static func _merge_extra(rows: Array) -> bool:
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也并（接漏碗）：没条件的那条当主句
+				var tmp := a
+				a = b
+				b = tmp
 			if a["when"] == "" or a["when"] != b["when"] or not a["conds"].is_empty() or b["conds"].is_empty() \
 					or not a["mod"].is_empty() or not b["mod"].is_empty() or not (b["limits"].is_empty() or b["limits"] == a["limits"]):
 				continue
@@ -561,7 +630,7 @@ static func _merge_extra(rows: Array) -> bool:
 			var conds := "、".join(b["conds"])
 			for obj in ["正对面的物品", "右边的物品", "左边的物品", "相邻的物品"]:   # 时候里说过的那件，条件里写「它」
 				if conds.begins_with(obj) and str(a["when"]).begins_with(obj.trim_suffix("的物品")):
-					conds = "它" + conds.substr(obj.length())
+					pass                                    # 不写「它」：念读里被读成自己（统筹 12-27），照写「正对面的物品」
 			m["acts"] = PackedStringArray(["%s；%s，再%s" % [first, conds, more]])
 			if core_len(sentence(m)) > MAX_CHARS:        # 并成一句太长：拆成紧挨着的两句（「……泥巴。它被减速或封住时，再放一团重 28 的。」）
 				m["acts"] = PackedStringArray(["%s。%s，再%s" % [first, conds, more]])
@@ -596,7 +665,7 @@ static func _cond_head(r: Dictionary) -> String:
 	return "、".join(r["conds"]) + "，"
 
 
-## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得一样重时：……」
+## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得差不多重时：……」
 static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 	for i in rows.size():
 		for j in range(i + 1, rows.size()):
@@ -607,7 +676,7 @@ static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
-			if short_only and str(m["when"]).length() > 12:
+			if short_only and str(m["when"]).length() > 12 and not str(m["when"]).contains("和第 "):
 				continue
 			rows[i] = m
 			rows.remove_at(j)
@@ -622,10 +691,32 @@ static func join_on(a: String, b: String) -> String:
 	var both := ["我方变得更重时", "对方变得更重时"]
 	if a in both and b in both:                       # 板子往哪边歪都算
 		return "跷跷板倒向任意一边时"
-	var tilt := ["跷跷板倒向任意一边时", "两边变得一样重时"]
+	var tilt := ["跷跷板倒向任意一边时", "两边变得差不多重时"]
 	if a in tilt and b in tilt:
 		return "跷跷板倒向一边或放平时"
+	var rx := RegEx.create_from_string("^(.*第 )([0-9]+) (\\S)(.*)$")   # 「对方装满第 1 桶和第 2 桶时」「第 1 次和第 3 次水位上涨时」
+	var ma := rx.search(a)
+	var mb := rx.search(b)
+	if ma and mb and ma.get_string(1) == mb.get_string(1) and ma.get_string(3) == mb.get_string(3) and ma.get_string(4) == mb.get_string(4):
+		var n1 := mini(ma.get_string(2).to_int(), mb.get_string(2).to_int())
+		var n2 := maxi(ma.get_string(2).to_int(), mb.get_string(2).to_int())
+		var u := ma.get_string(3)
+		return "%s%d %s和第 %d %s%s" % [ma.get_string(1), n1, u, n2, u, ma.get_string(4)]
 	return "%s、%s" % [a, b]
+
+
+## 同一种「第几桶」「第几次」的几条按先后排，小的在前（统筹 12-27）。
+static func _order_nth(rows: Array) -> void:
+	var idx: Array = []
+	for k in rows.size():
+		if str(rows[k].get("on", "")) in ["call_me", "call_opp", "rise"] and int(rows[k].get("nth", 0)) > 0:
+			idx.append(k)
+	for on in ["call_me", "call_opp", "rise"]:
+		var mine: Array = idx.filter(func(k): return rows[k]["on"] == on)
+		var sorted_rows: Array = mine.map(func(k): return rows[k])
+		sorted_rows.sort_custom(func(x, y): return int(x["nth"]) < int(y["nth"]))
+		for q in mine.size():
+			rows[mine[q]] = sorted_rows[q]
 
 
 # ---------- 兼容和小工具 ----------
