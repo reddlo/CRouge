@@ -1,7 +1,7 @@
 [
 {"id":"k01","name":"偏沉口","slot":"mouth","mouth":{"on":"full","if":"low"},"price":3,"text":"改成我方更重时才触发。每次效果是原来的 {pct}。"},
 {"id":"k02","name":"翘起口","slot":"mouth","mouth":{"on":"full","if":"high"},"price":3,"text":"改成对方更重时才触发。每次效果是原来的 {pct}。"},
-{"id":"k03","name":"平口","slot":"mouth","mouth":{"on":"full","if":"flat"},"price":3,"text":"改成两边一样重时才触发。每次效果是原来的 {pct}。"},
+{"id":"k03","name":"平口","slot":"mouth","mouth":{"on":"full","if":"flat"},"price":3,"text":"改成两边差不多重时才触发。每次效果是原来的 {pct}。"},
 {"id":"k04","name":"独占口","slot":"mouth","mouth":{"on":"full","if":"out_empty"},"price":2,"text":"改成右边没有物品时才触发。每次效果是原来的 {pct}。"},
 {"id":"k05","name":"早口","slot":"mouth","mouth":{"on":"full","if":"before_rise"},"price":3,"text":"改成只在战斗前 8 秒触发。每次效果是原来的 {pct}。开场就能触发的物品装不上。"},
 {"id":"k06","name":"晚口","slot":"mouth","mouth":{"on":"full","if":"water_half"},"price":3,"text":"改成水位过半后才触发。每次效果是原来的 {pct}。"},
@@ -40,7 +40,7 @@
 {"id":"d17","name":"助推底","slot":"bottom","do":[{"a":"open","who":"out","share":100}],"price":3,"text":"让右边的物品加速一阵。"},
 {"id":"d18","name":"水壶底","slot":"bottom","do":[{"a":"pour","who":"out","share":75},{"a":"fall","shape":"方","share":30}],"price":3,"text":"让右边的物品快进，再放一个方块。"},
 {"id":"d19","name":"水管底","slot":"bottom","do":[{"a":"drain","from":"opp_full","who":"out","share":100}],"price":4,"text":"对方马上要触发的物品倒退几秒，我方右边的物品快进几秒（隔一格到手八成）。"},
-{"id":"d20","name":"减速底","slot":"bottom","do":[{"a":"goo","who":"opp_fast1","share":45},{"a":"fall","shape":"软","share":55}],"price":3,"text":"让对方秒数最短的物品减速，再放一团泥巴。"},
+{"id":"d20","name":"减速底","slot":"bottom","do":[{"a":"goo","who":"opp_fast1","share":45},{"a":"fall","shape":"软","share":55}],"price":3,"text":"让对方触发最勤的物品减速，再放一团泥巴。"},
 {"id":"d21","name":"塞子底","slot":"bottom","do":[{"a":"lid","who":"front","share":100}],"price":4,"text":"封住正对面的物品一阵。"},
 {"id":"d22","name":"加长底","slot":"bottom","do":[{"a":"arm_up","seg":"here","ticks":60,"share":70},{"a":"fall","shape":"方","share":50}],"price":3,"text":"让下方这一段倍数 +1，持续 6 秒；再放一个方块。"},
 {"id":"c01","name":"双层垫","slot":"lining","fx":{"share_pct":45,"add_act":[{"a":"$main","pct":100}]},"price":3,"text":"主效果做两次，每次是原来的 45%。"},

@@ -9,7 +9,7 @@ const CatalogT := preload("res://src/rules/catalog.gd")
 
 const SHAPE_NAME := ["方块", "圆球", "泥巴", "气泡"]
 const SHAPE_Q := ["一个方块", "一个圆球", "一团泥巴", "一个气泡"]   # 带量词：泥巴论「团」
-const SHAPE_ONE := ["一个 %s 重的方块", "一个 %s 重的圆球", "一团 %s 重的泥巴", "一个减 %s 重的气泡"]
+const SHAPE_ONE := ["一个重 %s 的方块", "一个重 %s 的圆球", "一团重 %s 的泥巴", "一个减重 %s 的气泡"]   # 放下的新块写「重 N」（统筹 12-27 换词）
 ## 对象随场上变的物品目标：照做这类不写折好的力道（审查二 卡面 11）
 const DYNAMIC_WHO := ["fullest", "slowest", "opp_fast1", "opp_fast2", "opp_fast3", "opp_full", "opp_outer", "actor"]
 const SEG_CN := {"here": "下方", "near": "内侧", "mid": "中间", "tip": "外侧", "away": "中间或外侧", "any": ""}
@@ -113,12 +113,12 @@ static func _pile_where(spec: Dictionary, default_side: String) -> String:
 static func pile_np(spec: Variant, default_side: String, n_text: String, kind: String) -> String:
 	var num := n_text.trim_suffix("%").is_valid_float() and not n_text.ends_with("%")
 	if spec is String or spec.get("pick", "") == "light" or not num:
-		return "%s的 %s 重" % [pile_text(spec, default_side), n_text] if num else "%s的%s 重量" % [pile_text(spec, default_side), n_text]
+		return "%s的 %s 重量" % [pile_text(spec, default_side), n_text] if num else "%s的%s 重量" % [pile_text(spec, default_side), n_text]
 	var where := _pile_where(spec, default_side)
 	var shape: String = spec.get("shape", "any")
 	var what: String = "块" if shape == "any" else SHAPE_NAME[T.SHAPE_NAMES.find(shape)]
 	var tail := "" if kind == "knock" and what == "块" else "的" + what
-	return "%s %s 重%s" % [where, n_text, tail]          # 前面没字时留一个空格：「固定 129 重的块」
+	return "%s %s 重量%s" % [where, n_text, tail]        # 动块写「最多动这么多」：「把对方 27 重量的块推向内侧」「削掉对方 6 重量」（统筹 12-27）
 
 
 ## 放块的地方（fall 一类）。
@@ -269,11 +269,11 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	text = text.replace("{give}", str(T.fdiv(n * int(act.get("give", 50)), 100)))
 	if act.get("seg", "") in ["spread", "ends"] and kind in ["fall", "glue_fall", "fall_as"]:
 		var segs := "内侧、中间、外侧" if act["seg"] == "spread" else "内侧、外侧"
-		text = "%s各放%s，共 %s 重" % [segs, SHAPE_Q[shape], n_text]
+		text = "%s各放%s，共重 %s" % [segs, SHAPE_Q[shape], n_text]
 	elif act.get("seg", "") == "spread" and kind == "gas":
 		if n_text.trim_suffix("%").is_valid_float():
-			text = "给%s各贴一个气泡，共减 %s 重" % [target(act), n_text]
-		else:                                        # 「把存的全部变成气泡，分开贴在对方内侧、中间、外侧下面」
+			text = "给%s各贴一个气泡，共减重 %s" % [target(act), n_text]
+		else:                                        # 「把攒的全部变成气泡，分开贴在对方内侧、中间、外侧下面」
 			text = "把%s变成气泡，分开贴在%s下面" % [n_text, target(act)]
 	if act.get("slip", 0):
 		limits.append(parts()["targets"]["land"].get("slip", ""))
@@ -304,12 +304,12 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var tp: int = int(pcts[clampi(int(cx.get("tier", 0)), 0, pcts.size() - 1)])
 		var w := T.fdiv(rule("goo_w_per_sec") * mini(n, rule("goo_cap")) * tp, 100 * 10)
 		if w > 0:
-			text += "。减速结束时：放一团 %d 重的泥巴" % w   # 另起一句（第四轮试玩：并在一句里被算成复杂）
+			text += "。减速结束时：放一团重 %d 的泥巴" % w   # 另起一句（第四轮试玩：并在一句里被算成复杂）
 	if live.has("why"):
 		limits.append(str(live["why"]))
 	for i in limits.size():
 		limits[i] = limits[i].replace("{kk}", str(live.get("kk", frac(int(act.get("k10", 0)), 10))))
-	if tail.begins_with("，") and not inline:        # 按存的、按晚数加多少，放进括号（句子主干短一点）；金币类留在句子里
+	if tail.begins_with("，") and not inline:        # 按攒的、按晚数加多少，放进括号（句子主干短一点）；金币类留在句子里
 		limits.insert(0, tail.substr(1))
 		tail = ""
 	if inline and live.has("per_now"):               # 实算卡：主句的括号归主句，金币那句只带自己的
@@ -392,7 +392,7 @@ static func _more(act: Dictionary, live: Dictionary, k_text: String) -> String:
 		return "减重 +%s" % num
 	if kind == "pour":
 		return "快进 +" + k_text
-	var verb: String = {"grow": "那一堆再重 %s", "nail": "多固定 %s 重量", "stash": "多存 %s 重量", "knock": "多削掉 %s 重量",
+	var verb: String = {"grow": "那一堆再重 %s", "nail": "多固定 %s 重量", "stash": "多攒 %s 重量", "knock": "多削掉 %s 重量",
 		"swallow": "多吃掉 %s 重量", "push": "多推 %s 重量", "carry": "多搬 %s 重量", "turn": "多变 %s 重量",
 		"boost_next": "下一个块再重 %s", "boost_all": "以后的块再重 %s"}.get(kind, "")
 	if verb != "":
@@ -425,7 +425,7 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	if act["per"] == "event":                        # 「那一下」说成触发它的那样东西：「掉进水的块重量的 50%」
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
-		var stash: bool = act["a"] == "stash"            # 「存下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
+		var stash: bool = act["a"] == "stash"            # 「攒下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
 		per["p"] = (noun + " {p} 的重量") if stash and not noun.ends_with("水") else (noun + "的 {p}")
 		if act["a"] == "boost_next" and noun.ends_with("块"):   # 「下一个块加重，加掉水块重量的 50%」
 			per["p"] = noun + "重量的 {p}"
@@ -447,8 +447,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	elif act.has("top"):
 		out["tail"] = "，" + take_text(per, int(act["take_pct"]), u)
 		out["limits"].append("加成不超过 %s%s" % [unit(int(act["top"]), u), unit_word(u) if u != "" else " 重量"])
-	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把存的变成气泡，最高 33 重」（存的不用掉，第三轮审查 3）
-		out["n_text"] = "存的"
+	elif int(act["take_pct"]) == 100 and act["per"] == "stash":   # 「把攒的变成气泡，最高 33 重」（攒的不用掉，第三轮审查 3）
+		out["n_text"] = "攒的"
 		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
 	elif int(act["take_pct"]) == 100 and act["per"] == "event" and str(per["p"]).ends_with("的 {p}"):
 		out["n_text"] = str(per["p"]).trim_suffix("的 {p}")       # 「削掉对方最重一堆同样多的重量，最高 13 重」
@@ -457,8 +457,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 	else:
 		out["n_text"] = str(per["p"]).replace("{p}", pct(int(act["take_pct"])))
 		out["limits"].append("不超过 %s%s" % [unit(n, u), unit_word(u) if u != "" else " 重量"])
-	if act["per"] == "stash" and not act["a"] in ["dump", "puff", "hand"]:   # 按存的算、又不是放存的：存的不会用掉
-		out["limits"].append("存的不会用掉")
+	if act["per"] == "stash" and not act["a"] in ["dump", "puff", "hand"]:   # 按攒的算、又不是放攒的：攒的不会用掉
+		out["limits"].append("攒的不会用掉")
 	if act.has("per_max") and not (act["per"] == "money" and int(act["per_max"]) >= 20):
 		var pm: Dictionary = parts()["targets"]["per_max"]
 		out["limits"].append(str(pm.get(act["per"], pm.get("_", "算到 {m} 为止"))).replace("{m}", str(act["per_max"])))

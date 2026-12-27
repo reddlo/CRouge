@@ -18,7 +18,7 @@ const MAX_CHARS := 28
 const INNER_ON := "里面装的物品也会触发"
 const DYNAMIC_WHO := A.DYNAMIC_WHO
 ## 后一个动作以这些字打头时前面加「并」（「，并固定……」）；以物品、我方打头的不加
-const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
+const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "攒", "存", "从", "放", "复制", "触发", "戳破", "震", "给", "清掉", "合并", "交换", "放下", "照", "捞"]
 ## 带金币那截的动作后面接别的事时，用「；」隔开（拼句时换掉）
 const SEMI := "\u0001"
 ## 金币那一截的开头：拆成下一句时不加「同时」
@@ -208,8 +208,8 @@ static func _merge_sub(rows: Array) -> void:
 			rows.remove_at(j)
 
 
-## 几件一起把存的放下来、变成同一种块的，主语并成一个（绳结，统筹 12-27）：
-## 「左边所有物品、自己和右边所有物品，都把存的重量全部放下来，变成方块」。
+## 几件一起把攒的放下来、变成同一种块的，主语并成一个（绳结，统筹 12-27）：
+## 「左边所有物品、自己和右边所有物品，都把攒的重量全部放下来，变成方块」。
 ## 同一个时候两条，只有一条限次数：并成一句，说清限的是哪条（门轴，统筹 12-27）：
 ## 「我方的圆球滚动时：相邻的物品加速 3.5 秒；另外整场速度 +10%，只有这条每场最多五次。」
 static func _merge_capped(rows: Array) -> void:
@@ -234,7 +234,7 @@ static func _merge_capped(rows: Array) -> void:
 
 
 static func _join_dumps(acts: PackedStringArray) -> PackedStringArray:
-	var rx := RegEx.create_from_string("^(?:让(.+?))?把存的全部放下来，变成(\\S+)$")
+	var rx := RegEx.create_from_string("^(?:让(.+?))?把攒的全部放下来，变成(\\S+)$")
 	var out := PackedStringArray()
 	var k := 0
 	while k < acts.size():
@@ -256,7 +256,7 @@ static func _join_dumps(acts: PackedStringArray) -> PackedStringArray:
 			out.append(acts[k])
 		else:
 			var names := "、".join(who.slice(0, who.size() - 1)) + "和" + who[-1]
-			out.append("%s，都把存的重量全部放下来，变成%s" % [names, shape])
+			out.append("%s，都把攒的重量全部放下来，变成%s" % [names, shape])
 		k = j
 	return out
 
@@ -292,7 +292,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	var conds := PackedStringArray()
 	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
-		if dumps and T.CONDITIONS[code] == "has_stash":   # 把存的放下来，「存着东西时」不用说
+		if dumps and T.CONDITIONS[code] == "has_stash":   # 把攒的放下来，「攒着东西时」不用说
 			continue
 		var cd: Dictionary = A.parts()["conditions"].get(T.CONDITIONS[code], {})
 		conds.append(str(cd.get("short", cd.get("cn", ""))))
@@ -562,16 +562,16 @@ static func _merge_same(rows: Array) -> void:
 		k += 1
 
 
-## 同一下先放下存的、再吃新的：按人想的顺序说「吃掉……，下次触发时变成方块放下」（统筹 12-27）
+## 同一下先放下攒的、再吃新的：按人想的顺序说「吃掉……，下次触发时变成方块放下」（统筹 12-27）
 static func _stash_order(acts: PackedStringArray) -> PackedStringArray:
 	var at := -1
 	for i in acts.size():
-		if acts[i].begins_with("把存的全部放下来，变成") and not acts[i].contains("（"):
+		if acts[i].begins_with("把攒的全部放下来，变成") and not acts[i].contains("（"):
 			at = i
 	if at < 0:
 		return acts
 	for j in range(at + 1, acts.size()):
-		if acts[j].begins_with("吃掉") or acts[j].begins_with("存 "):
+		if acts[j].begins_with("吃掉") or acts[j].begins_with("攒 "):
 			var out := PackedStringArray()
 			for i in acts.size():
 				if i == j:
@@ -665,7 +665,7 @@ static func _cond_head(r: Dictionary) -> String:
 	return "、".join(r["conds"]) + "，"
 
 
-## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得一样重时：……」
+## 做的事一样、时候不同的并成一句：「我方变得更重时、两边变得差不多重时：……」
 static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 	for i in rows.size():
 		for j in range(i + 1, rows.size()):
@@ -691,7 +691,7 @@ static func join_on(a: String, b: String) -> String:
 	var both := ["我方变得更重时", "对方变得更重时"]
 	if a in both and b in both:                       # 板子往哪边歪都算
 		return "跷跷板倒向任意一边时"
-	var tilt := ["跷跷板倒向任意一边时", "两边变得一样重时"]
+	var tilt := ["跷跷板倒向任意一边时", "两边变得差不多重时"]
 	if a in tilt and b in tilt:
 		return "跷跷板倒向一边或放平时"
 	var rx := RegEx.create_from_string("^(.*第 )([0-9]+) (\\S)(.*)$")   # 「对方装满第 1 桶和第 2 桶时」「第 1 次和第 3 次水位上涨时」
