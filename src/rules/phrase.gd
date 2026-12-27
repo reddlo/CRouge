@@ -291,7 +291,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		var t: String = said["text"]
 		if prev.ends_with("物品") and t.contains(prev):   # 同一句里第二次说到同一件，写「它」；几件的写「它们」
 			var many := prev.contains("所有") or prev.contains("三件") or prev.contains("两件") or prev.contains("相邻")
-			t = t.replace(prev, "它们" if many else "它")
+			t = t.replace(prev, "那几件" if many else "那件")   # 「它」只指这件物品自己（统筹 12-27）
 		prev = A.target(ab.acts[k])
 		if said.has("money"):                           # 金币那截接在它管的那个动作后面，和后面的事用「；」隔开（第四轮试玩）
 			var inside := PackedStringArray()           # 每有多少就加多少，统一放括号：「（每有 1 金币，重量 +0.7）」（统筹 12-27）
