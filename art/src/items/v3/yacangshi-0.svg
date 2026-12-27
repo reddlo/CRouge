@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yacangshi" data-name="压舱石" data-slots="3" data-tier="0" data-hook="251 78" data-mouth="244 157" data-open="256 401">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path fill="#181926" d="M24 272 L169 310 L252 319 L395 299 L488 252 L472 312 L347 379 L253 403 L141 375 L40 325 Z"/>
+    <path d="M113 157 L148 139 L122 211 L104 325 L73 303 L90 212 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M31 288 L51 202 L108 166 L164 137 L194 156 L258 154 L320 120 L387 155 L400 190 L449 194 L478 268 L455 306 L275 376 L80 328 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M31 288 L51 202 L108 166 L164 137 L194 156 L258 154 L320 120 L387 155 L400 190 L449 194 L478 268 L455 306 L275 376 L80 328 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M220 155 A39 39 0 1 1 282 146"/>
+    <path d="M202 132 L278 129 L293 154 L206 170 Z M104 213 L181 176 L227 185 L346 138 L230 202 L181 194 Z M369 154 L403 182 L457 189 L486 258 L452 319 L393 343 L417 271 L400 220 L365 221 L382 199 Z M294 311 L331 285 L321 318 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M113 157 L148 139 L122 211 L104 325 L73 303 L90 212 Z"/>
+    <path fill="#181926" d="M24 272 L169 310 L252 319 L395 299 L488 252 L472 312 L347 379 L253 403 L141 375 L40 325 Z"/>
+    <path fill="#594469" d="M58 303 L166 334 L253 344 L394 317 L457 288 L441 313 L340 351 L248 364 L139 346 L70 324 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M419 207 L445 211 L457 257 Z M224 150 L271 141 L275 147 Z M155 362 L242 380 L248 395 Z M266 381 L363 359 L271 392 Z"/>
+  </g>
+</svg>
