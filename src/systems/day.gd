@@ -3,7 +3,7 @@
 ##   Day.pay(state, what, base)   付钱：buy / reroll / service / part，按 cut_price、lock_coin 改价并记账
 ##   Day.on(state, ev)            事情发生之后：morning / night / sell / wild_win / deliver
 ##   Day.night_stats(log, side)   从一场的日志数出 sunk_own、flips、sinks
-##   Day.hooks(state)             扁担这类能多挂几件托付
+##   Day.hooks(state)             竹筏这类能多挂几件托付
 ##   Day.card_line(id, tier)      卡片上白天那一行
 class_name Day
 extends RefCounted

@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="qingban"><g id="base"><path d="M8 62 H92 V82 H8 Z" fill="none" stroke="#181926" stroke-width="5"/><path d="M36 62 V82 M64 62 V82" stroke="#181926" stroke-width="4"/><path d="M12 66 Q15 72 12 78 M88 66 Q85 72 88 78" fill="none" stroke="#181926" stroke-width="3"/></g><g id="part1-lever" transform="translate(60 34) scale(0.3600) rotate(-16)"><g stroke="#FFFCF3" stroke-width="19.44" stroke-linejoin="round" fill="#FFFCF3"><rect x="-46" y="-8" width="92" height="12" fill="#FFFCF3"/><path d="M0 4 L18 36 H-18 Z" fill="#FFFCF3"/></g><rect x="-46" y="-8" width="92" height="12" fill="#181926"/><path d="M0 4 L18 36 H-18 Z" fill="#181926"/></g><g id="part2-weight" transform="translate(22 32) scale(0.3000) rotate(0)"><g stroke="#FFFCF3" stroke-width="23.33" stroke-linejoin="round" fill="#FFFCF3"><path d="M-14 -40 H14 V-30 H-14 Z" fill="#FFFCF3"/><path d="M-22 -28 H22 L40 40 H-40 Z" fill="#FFFCF3"/></g><path d="M-14 -40 H14 V-30 H-14 Z" fill="#181926"/><path d="M-22 -28 H22 L40 40 H-40 Z" fill="#181926"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100" data-mark="qingban"><g id="base">
+  <path d="M8 78 H92 V92.5 H8 Z" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M36 78 V92.5 M64 78 V92.5" stroke="#181926" stroke-width="6"/>
+</g><g id="part1-lever" transform="translate(66 44) scale(0.5000) rotate(-16)"><g stroke="#FFFCF3" stroke-width="14.00" stroke-linejoin="round" fill="#FFFCF3">
+  <rect x="-44" y="-25" width="88" height="21" rx="4" fill="#FFFCF3"/>
+  <path fill="#FFFCF3" d="M0 -4L24 38H-24Z"/>
+</g>
+  <rect x="-44" y="-25" width="88" height="21" rx="4" fill="#181926"/>
+  <path fill="#181926" d="M0 -4L24 38H-24Z"/>
+</g><g id="part2-weight" transform="translate(22 22) scale(0.3200) rotate(0)"><g stroke="#FFFCF3" stroke-width="21.88" stroke-linejoin="round" fill="#FFFCF3">
+  <path fill="#FFFCF3" fill-rule="evenodd" d="M-16 -15C-29 -54 29 -54 16 -15H21Q25 -15 26 -10L44 36Q45 40 40 40H-40Q-45 40 -44 36L-26 -10Q-25 -15 -21 -15Z M-7 -15H7V-22A7 7 0 0 0 -7 -22Z"/>
+  <path fill="#FFFCF3" d="M-16 -3H15L-22 13Z"/>
+</g>
+  <path fill="#181926" fill-rule="evenodd" d="M-16 -15C-29 -54 29 -54 16 -15H21Q25 -15 26 -10L44 36Q45 40 40 40H-40Q-45 40 -44 36L-26 -10Q-25 -15 -21 -15Z M-7 -15H7V-22A7 7 0 0 0 -7 -22Z"/>
+  <path fill="#FFFCF3" d="M-16 -3H15L-22 13Z"/>
+</g></svg>

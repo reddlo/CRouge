@@ -175,11 +175,11 @@ static func unit_cases() -> Array:
 	out.append_array(_both("youzha", [2, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
 	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
-		out.append("5 油榨的「至多」没写杯：%s" % oil)
+		out.append("5 大衣夹的「至多」没写杯：%s" % oil)
 	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
 	var jar := _static("wutan", 2)
 	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
-		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
+		out.append("5 暖水瓶的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
 
@@ -208,7 +208,7 @@ static func sense_cases() -> Array:
 
 static func flaw_cases() -> Array:
 	var out: Array = []
-	# 柴火垛「第一次不生效」、球胆「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
+	# 柴火垛「第一次不生效」、足球「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
 	out.append_array(_both("nidianzi", [0], ["每次少 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):

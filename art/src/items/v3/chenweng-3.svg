@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chenweng" data-name="沉瓮" data-slots="2" data-tier="3" data-hook="256 64" data-mouth="256 91" data-open="256 464">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path fill="#181926" d="M73 71 C73 27 439 27 439 71 L353 142 Q256 170 159 142 Z"/>
+    <path d="M54 359 Q192 410 321 372 L313 386 Q386 375 461 354 Q436 410 377 471 Q256 506 135 471 Z"/>
+    <path fill="#181926" d="M123 462 H389 L376 492 Q256 508 136 492 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M174 129 C170 182 29 167 29 285 Q29 372 135 471 Q256 506 377 471 Q483 372 483 285 C483 167 342 182 338 129 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="#594469" d="M54 359 Q192 410 321 372 L313 386 Q386 375 461 354 Q436 410 377 471 Q256 506 135 471 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M51 359 Q192 410 321 372 L313 386 Q386 375 464 354"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M174 129 C170 182 29 167 29 285 Q29 372 135 471 Q256 506 377 471 Q483 372 483 285 C483 167 342 182 338 129"/>
+    <path fill="#181926" stroke="#181926" stroke-width="16" d="M73 71 C73 27 439 27 439 71 L353 142 Q256 170 159 142 Z"/>
+    <path d="M50 287 Q62 211 164 185 Q82 219 50 287 Z M212 143 L239 148 L227 168 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M86 71 Q256 25 426 71 Q256 61 86 71 Z M95 81 Q256 109 417 81 Q256 130 95 81 Z M157 472 Q256 489 355 472 Q256 500 157 472 Z"/>
+  </g>
+</svg>

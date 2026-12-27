@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="jieqiuluo" data-name="接球箩" data-slots="2" data-tier="1" data-hook="179 92" data-mouth="231 195" data-open="256 432">
+  <g transform="rotate(-16 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#181926" d="M55 198 C55 101 450 101 450 198 C450 259 55 259 55 198 Z"/>
+    <path d="M55 198 C55 252 450 252 450 198 L444 248 C412 302 94 302 61 248 Z"/>
+    <path d="M62 220 L109 407 Q250 454 393 407 L443 220 Z"/>
+  </g>
+  <g transform="rotate(-16 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M62 220 L109 407 Q250 454 393 407 L443 220 Z"/>
+    <path d="M55 198 C55 101 450 101 450 198 C450 259 55 259 55 198 Z"/>
+  </g>
+  <g transform="rotate(-16 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M62 220 L109 407 Q250 454 393 407 L443 220 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M55 198 C55 101 450 101 450 198 C450 259 55 259 55 198 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M55 198 C55 252 450 252 450 198 L444 248 C412 302 94 302 61 248 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M59 224 C82 276 420 276 447 224"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M88 326 Q253 371 414 326 M102 374 Q249 412 402 374 M150 277 L169 416 M252 289 V429 M352 277 L333 416"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M93 249 C72 7 427 7 409 249"/>
+    <path fill="none" stroke="#748249" stroke-width="8" d="M93 249 C72 7 427 7 409 249"/>
+    <path d="M76 208 L114 217 L119 269 L82 260 Z M389 219 L428 206 L423 260 L386 269 Z"/>
+  </g>
+  <g transform="rotate(-16 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M320 237 L300 232 L305 252 Z"/>
+  </g>
+</svg>

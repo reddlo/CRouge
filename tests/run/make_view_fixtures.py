@@ -72,7 +72,7 @@ def shelf_full():
              dents=[{"id": "jian", "name": "尖", "text": "捎过钉子"}, {"id": "ai", "name": "挨", "text": "和冷板凳挨满三晚"},
                     {"id": "gao", "name": "高", "text": "输过一晚，被压出来的"}]),
         card("hulupiao", 14, 5, 1, (48,), belly={"kind": "套", "name": "一把弹珠"}),
-        card("jixingzi", 15, 7, 2, (77, 30), patched={"mouth": "门槛的口", "bottom": "半桶水的底"}),
+        card("jixingzi", 15, 7, 2, (77, 30), patched={"mouth": "禁行牌的口", "bottom": "半桶水的底"}),
         card("qiaomenzhuan", 16, 9, 1, (58,)),
     ]
     bag = [card("danzhu", 21, 0, 0, (24,)), card("danzhu", 22, 0, 0, (24,), twin=True),
@@ -112,7 +112,7 @@ def main():
     write("map", base("map", top(), {"options": [
         {"i": 0, "kind": "摊子", "place": "当中", "who": "倒倒", "name": "倒倒的摊", "line": "零件散卖，口和底都有。", "reward": "买卖"},
         {"i": 1, "kind": "事", "place": "封口家门口", "who": "封口", "name": "一包东西", "line": "盖子没开。一包东西从底下的缝里推出来，拿布裹着，两头都戳破了。", "reward": "一件物品的肚"},
-        {"i": 2, "kind": "小板", "place": "板缝", "who": "野狗尾巴草", "name": "一丛狗尾巴草", "line": "占着一块小板，风一吹就往外倒。", "reward": "压一场：泥丸子、4 块",
+        {"i": 2, "kind": "小板", "place": "板缝", "who": "野狗尾巴草", "name": "一丛狗尾巴草", "line": "占着一块小板，风一吹就往外倒。", "reward": "压一场：西瓜、4 块",
          "loot": [card("niwanzi", 0, 0, 0, (55, 18))], "money": 4},
     ]}, ["go", "move", "bag", "sell"]))
     # shop ×3：普通、最长文字、最挤 + 倒倒的零件摊
@@ -221,12 +221,12 @@ def main():
         "timeline": [{"t": 0, "d": 0}, {"t": 60, "d": -40}, {"t": 120, "d": 85}, {"t": 180, "d": -210}, {"t": 222, "d": -338}],
         "turns": [{"t": 120, "text": "你领先"}, {"t": 160, "text": "对面圆块滚过来"}],
         "shares": [{"uid": 1, "name": "滚蛋", "n": 5, "rings": 3, "idle": 0}, {"uid": 3, "name": "冷板凳", "n": 0, "rings": 0, "idle": 222, "idlest": True}],
-        "gain": {"money": 2, "dents": [{"uid": 2, "name": "门槛", "dent": "高"}]}, "can_retry": True, "high": 2}, ["next", "retry"]))
+        "gain": {"money": 2, "dents": [{"uid": 2, "name": "禁行牌", "dent": "高"}]}, "can_retry": True, "high": 2}, ["next", "retry"]))
     write("result-win", base("result", top(day=5, step=2, money=18, high=1, sky=0.6, name="一肚子", kind="住户", hint="攒"), {
         "winner": 0, "reason": "数满", "ticks": 189, "kind": "wild",
-        "words": ["你在第 18.9 秒舀满三瓢。", "没有门槛，对面的圆块会滚过来三堆。", "压箱底一直没响。"],
+        "words": ["你在第 18.9 秒舀满三瓢。", "没有禁行牌，对面的圆块会滚过来三堆。", "压箱底一直没响。"],
         "timeline": [{"t": 0, "d": 0}, {"t": 189, "d": 412}], "turns": [],
-        "shares": [{"uid": 11, "name": "门槛", "n": 4, "rings": 4, "idle": 0}],
+        "shares": [{"uid": 11, "name": "禁行牌", "n": 4, "rings": 4, "idle": 0}],
         "gain": {"money": 4, "items": [card("niwanzi", 0, 0, 0, (55, 18))]}, "can_retry": False, "high": 1}, ["next"]))
     write("result-rain", base("result", top(day=8, step=3, money=30, high=2, sky=1.0, name="封口", kind="住户", hint="满"), {
         "winner": -1, "reason": "钉子没崩完", "ticks": 400, "kind": "night",
@@ -235,11 +235,11 @@ def main():
         "shares": [], "gain": {}, "can_retry": True, "high": 3}, ["next", "retry"], full_shelf, full_bag))
     # night ×3
     write("night", base("night", top(day=3, step=3, money=5, high=1, sky=1.0), {
-        "gains": ["今晚的水：2 块", "每晚的进账：5 块", "没花的钱：压板 1 块"], "events": ["门槛添了一道凹痕「高」"],
+        "gains": ["今晚的水：2 块", "每晚的进账：5 块", "没花的钱：压板 1 块"], "events": ["禁行牌添了一道凹痕「高」"],
         "tomorrow": "明天第四天，架子多一格，换件开了。"}, ["next"]))
     write("night-long", base("night", top(day=6, step=3, money=41, high=2, sky=1.0), {
         "gains": ["今晚的水：0 块", "每晚的进账：7 块", "存钱罐：+2 块", "铁公鸡：+3 块", "旧账本：利息 4 块"],
-        "events": ["一包长钉过期了，长死在压箱底肚里", "冷板凳和门槛挨满三晚，各添一道「挨」", "回礼篮送到了，隔代回了一件锅盖", "垫子明早报“今天第一场”"],
+        "events": ["一包长钉过期了，长死在压箱底肚里", "冷板凳和禁行牌挨满三晚，各添一道「挨」", "回礼篮送到了，隔代回了一件锅盖", "垫子明早报“今天第一场”"],
         "tomorrow": "明天第七天。封口要来谈条件。今天傍晚看你帮了谁这条已经过了。"}, ["next"], full_shelf, full_bag))
     write("night-first", base("night", top(day=1, step=3, money=3, high=0, sky=1.0), {
         "gains": ["今晚的水：3 块", "每晚的进账：4 块"], "events": [], "tomorrow": "明天第二天，可以升档了，也会遇到板材。"}, ["next"]))

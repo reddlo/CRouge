@@ -246,9 +246,9 @@ func _count() -> void:
 	if t < dry_until[side]:                          # 装不进水：沾着也不涨
 		return
 	if streak == 0 and not free_used[side] and free_call[side]:
-		streak = free_call[side]               # 头一回计数免掉几拍
+		streak = free_call[side] * bucket_inc(side)   # 头一回计数免掉几拍
 		free_used[side] = true
-	streak += 1
+	streak += bucket_inc(side)                 # 逐桶最短时间：后半场每桶缩短，免得两边来回换着沾水耗满四十秒
 	if streak / side_ticks[side] > called:
 		called += 1                         # 一拍最多喊一声
 		banked[side] = maxi(banked[side], called)   # 装满就锁住

@@ -80,7 +80,9 @@ func setup(data: Dictionary, display_mode: String = "shelf") -> void:
 		_shader.set_shader_parameter("amp", 0.0)
 		_shader.set_shader_parameter("tilt", 0.0)
 		_shader.set_shader_parameter("bubble_count", 0)
-		_shader.set_shader_parameter("solid_accent", mode == "battle")
+		_shader.set_shader_parameter("solid_accent", false)
+		if mode == "battle":
+			ring_of(_art.base)   # 开打前先把橙边的轮廓取好，触发那一下不卡
 	var belly: Variant = card.get("belly")
 	_inner = null
 	if _detail and belly is Dictionary and belly.get("kind")=="套" and belly.get("id"):
@@ -98,15 +100,22 @@ func _read_marks() -> void:
 		var key := str(dent.get("id",dent.get("name",""))) if dent is Dictionary else str(dent)
 		_dents.append(Art.mark("dents",key) if _detail else null)
 		if _detail:
-			var fallback := str(dent.get("name","强化")) if dent is Dictionary else "强化"
-			var title := Art.mark_name("dents",key)
-			_dent_names.append(title if title else fallback)
+			# 卡上写玩家看到的名字（data/systems/dents.json：尖刺、挡板、跟右形……）；图标清单里的「尖」「沿」「贴着」是旧代号，只在卡片没给名字时兜底
+			var shown := str(dent.get("name","")) if dent is Dictionary else ""
+			if shown == "" or shown == key:
+				shown = Art.mark_name("dents",key)
+			_dent_names.append(shown if shown else "强化")
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。
 	var flaw: Variant = card.get("flaw")
 	_has_flaw = flaw is Dictionary and int(flaw.get("n",0))>0
 	var code := str(int(flaw.n)) if _has_flaw else ""
 	_flaw = Art.mark("flaws",code) if _detail and _has_flaw else null
-	_flaw_name = Art.mark_name("flaws",code) if _flaw else ""
+	# 缺陷同理：卡上给的名字（只触发一次……）优先，图标清单里的「一锤子买卖」这类旧叫法只兜底
+	_flaw_name = ""
+	if _flaw:
+		_flaw_name = str(flaw.get("name","")) if flaw is Dictionary else ""
+		if _flaw_name == "":
+			_flaw_name = Art.mark_name("flaws",code)
 
 func _arrange() -> void:
 	if size.x<1 or size.y<1:
@@ -172,7 +181,8 @@ func _fill_box() -> void:
 func _emphasize() -> void:
 	if _art.is_empty() or _box.size.x < 1.0 or _box.size.y < 1.0:
 		return
-	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 else 0.0
+	# 战斗里改由 _draw_ring 沿外形描橙边，shader 不再垫底片
+	var pad := minf(11.0, _box.size.x * 0.08) if emphasis > 0.0 and mode != "battle" else 0.0
 	_shader.set_shader_parameter("pad", pad)
 	_shader.set_shader_parameter("pad_uv", Vector2.ONE * pad / _box.size)
 
@@ -321,7 +331,7 @@ func _draw() -> void:
 		return
 	if emphasis > 0.0:
 		if mode == "battle":
-			Cut.slab(self,_shown.grow(3),Cut.ORANGE,1)
+			_draw_ring()
 		else:
 			if _art.is_empty():
 				Cut.slab(self, _box.grow(7.0), Cut.ORANGE, 2)
@@ -333,6 +343,76 @@ func _draw() -> void:
 			Cut.poly(self, [a.x+20,a.y-12, a.x-1,a.y-31, a.x+17,a.y-35], Cut.ORANGE)
 	if _art.is_empty():
 		_blank()
+
+## 战斗里触发的那一下：沿物品外形等宽往外扩一圈橙边，垫在物品后面（做法同板上块的外线）。
+## 轮廓从底图透明边取、磨顺；每个连通的实心块各一圈，里面的镂空不填。
+## 宽 9 个单位：1280×720 下 6 像素、4K 下 18 像素（4 像素满屏时不够显眼）。
+const RING := 9.0
+static var _rings: Dictionary = {}
+
+func _draw_ring() -> void:
+	var tex: Texture2D = _art.get("base")
+	if tex == null:
+		return
+	var face := Rect2(_face.position, _face.size)
+	for norm: PackedVector2Array in ring_of(tex):
+		var pts := PackedVector2Array()
+		for q: Vector2 in norm:
+			pts.append(face.position + q * face.size)
+		# 外扩一整块涂橙、垫在物品后面，物品盖住里面，露出来的就是等宽的一圈；不用粗折线（拐角会起刺）
+		for grown: PackedVector2Array in Geometry2D.offset_polygon(pts, RING, Geometry2D.JOIN_ROUND):
+			if Geometry2D.is_polygon_clockwise(grown) != Geometry2D.is_polygon_clockwise(pts):
+				continue   # 往外扩时冒出来的内洞，不画
+			if Geometry2D.triangulate_polygon(grown).is_empty():
+				continue
+			draw_colored_polygon(grown, Cut.ORANGE)
+			var loop := grown.duplicate()
+			loop.append(grown[0])
+			draw_polyline(loop, Cut.ORANGE, 1.0, true)
+
+## 底图的外形轮廓（0..1），按图缓存；一张图第一次用时取一次。
+static func ring_of(tex: Texture2D) -> Array:
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_rid())
+	if _rings.has(key):
+		return _rings[key]
+	var out: Array = []
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		var bits := BitMap.new()
+		bits.create_from_image_alpha(img, 0.5)
+		var size := Vector2(img.get_size())
+		var polys := bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, img.get_size()), maxf(2.0, size.y / 160.0))
+		var biggest := 0.0
+		for poly: PackedVector2Array in polys:
+			biggest = maxf(biggest, absf(_poly_area(poly)))
+		for poly: PackedVector2Array in polys:
+			if absf(_poly_area(poly)) < biggest * 0.02:
+				continue   # 零星小块不描
+			var norm := _chaikin(_chaikin(poly))
+			for i: int in norm.size():
+				norm[i] = norm[i] / size
+			out.append(norm)
+	_rings[key] = out
+	return out
+
+static func _chaikin(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	return out
+
+static func _poly_area(pts: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i + 1) % pts.size()]
+		sum += a.x * b.y - b.x * a.y
+	return sum * 0.5
 
 func _blank() -> void:
 	var tier := clampi(int(card.get("tier", 0)), 0, 3)
@@ -465,13 +545,14 @@ func _draw_tier() -> void:
 	if not rect.has_area() or bool(card.get("hide_tier",false)):
 		return   # 商店的货卡下面已经写了「1 级」，图上不再挂等级牌
 	var tier := clampi(int(card.tier),0,3)
-	Cut.slab(_over,rect.grow(1),Cut.PAPER,2)
-	Cut.slab(_over,rect.grow(-1),Cut.INK,2)
+	# 等级牌：纸色细边的墨色方牌，顶上几道等宽短竖是几级，数字放大到 1280×720 下一眼读得出
+	_over.draw_rect(rect.grow(1),Cut.PAPER)
+	_over.draw_rect(rect.grow(-1),Cut.INK)
 	for i: int in tier+1:
 		var p := Vector2(rect.get_center().x+7*(i-tier*0.5),rect.position.y+1)
-		Cut.poly(_over,[p.x-2,p.y, p.x+3,p.y, p.x,p.y+10, p.x-2,p.y+9],Cut.PAPER)
-	var text := Rect2(rect.position+Vector2(0,9),rect.size-Vector2(0,13))
-	Cut.text(_over,str(tier+1),text,mini(Cut.px(26),int(text.size.y)-2),Cut.PAPER,true)   # 等级牌写数字
+		_over.draw_rect(Rect2(p.x-1.5,p.y,3,8),Cut.PAPER)
+	var text := Rect2(rect.position+Vector2(0,8),rect.size-Vector2(0,9))
+	Cut.text(_over,str(tier+1),text,mini(Cut.px(32),int(text.size.y)),Cut.PAPER,true)   # 等级牌写数字
 
 func _draw_marks() -> void:
 	if _flaw:

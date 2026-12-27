@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chengpan" data-name="秤盘" data-slots="1" data-tier="2" data-hook="245 40" data-mouth="256 312" data-open="256 466">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path d="M112 34 H410 V75 H112 Z"/>
+    <path fill="#181926" d="M82 340 C82 279 430 279 430 340 C430 401 82 401 82 340 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M82 340 C91 435 173 465 256 465 C339 465 421 435 430 340 Z"/>
+    <path d="M82 340 C82 279 430 279 430 340 C430 401 82 401 82 340 Z"/>
+    <path d="M140 293 C140 239 382 239 382 293 Q384 382 264 383 Q147 384 140 293 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M112 34 H410 V75 H112 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M307 34 V63 M335 34 V55 M363 34 V63"/>
+    <path d="M217 23 H268 V99 H217 Z"/>
+    <path fill="#594469" d="M226 31 H258 V82 H226 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M82 340 C91 435 173 465 256 465 C339 465 421 435 430 340"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M82 340 C82 401 430 401 430 340 Q430 312 382 301 M82 340 Q82 312 140 301"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M140 293 C140 239 382 239 382 293 Q384 382 264 383 Q147 384 140 293 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M140 293 C140 341 382 341 382 293"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M243 91 L86 345 M243 91 L425 344 M243 91 L284 386"/>
+    <path d="M264 370 h41 v31 h-41 Z M71 329 h31 v31 h-31 Z M410 329 h31 v31 h-31 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M185 458 Q250 471 327 458 Q257 480 185 458 Z"/>
+  </g>
+</svg>

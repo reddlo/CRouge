@@ -425,7 +425,7 @@
     {
      "uid": 0,
      "id": "wutan",
-     "name": "捂坛",
+     "name": "暖水瓶",
      "cells": 1,
      "cell": 5,
      "tier": 0,
@@ -464,7 +464,7 @@
       "text": "3 级时，每 6 秒：放一个重 40 的方块，攒 19 重量。对方装满第 1 桶时：封住对方触发最勤的物品 3.3 秒（攒的每 10 重量 +0.2 秒，加成最高 3.9 秒，攒的不会用掉）。不会被减速。",
       "on": false
      },
-     "flavor": "捂久了，盖得住。",
+     "flavor": "闷着呢，别催。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -769,7 +769,7 @@
     {
      "uid": 0,
      "id": "douyanban",
-     "name": "斗边板",
+     "name": "栅栏",
      "cells": 1,
      "cell": 9,
      "tier": 0,
@@ -805,7 +805,7 @@
       "text": "改成：对方要多装 1 桶水才算赢",
       "on": false
      },
-     "flavor": "慢慢来。",
+     "flavor": "围高一截，谁都别想快。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -1303,7 +1303,7 @@
      "every": "每 6 秒",
      "cell": 5,
      "id": "wutan",
-     "name": "捂坛",
+     "name": "暖水瓶",
      "plank": false
     },
     {
@@ -1543,7 +1543,7 @@
      "every": "每 6 秒",
      "cell": 9,
      "id": "douyanban",
-     "name": "斗边板",
+     "name": "栅栏",
      "plank": false
     }
    ],
@@ -1792,7 +1792,7 @@
    {
     "uid": 4,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "cells": 2,
     "cell": 3,
     "tier": 0,
@@ -1829,7 +1829,7 @@
      "text": "还会：右边的物品加速 20.8 秒，每场一次",
      "on": false
     },
-    "flavor": "悬了一晚上。",
+    "flavor": "悬了一整晚。",
     "belly": {
      "kind": "托付",
      "name": "一句「照旧」",
@@ -2794,7 +2794,7 @@
     "every": "每 12 秒",
     "cell": 3,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "plank": false
    },
    {

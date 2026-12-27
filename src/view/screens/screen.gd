@@ -447,7 +447,7 @@ func paint_overlay() -> void:
 	if quests.size() > 1:
 		button("quest_prev",Rect2(333,830,333,98),"前一件")
 		button("quest_next",Rect2(1254,830,333,98),"后一件")
-	button("back",Rect2(757,823,409,110),"记住了",{},true)
+	button("back",Rect2(757,823,409,110),"关闭",{},true)
 
 ## 和事那页同一种对话框：下沿一条纸，说话的人画立绘和名牌，旁白不带人。
 func paint_news() -> void:
@@ -542,19 +542,18 @@ func lesson(what: String, name: String, r: Rect2) -> void:
 			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
 			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
 			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
-			if not mark("planks","铁板一块",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6)):
-				book.pictures.draw(self,"木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+			mark("words","木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
 			var hw: float = minf(w*0.3,h*1.3)
 			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
-			mark("parts","夹层",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			mark("words","配件",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
 			_arrow(Vector2(r.position.x+w*0.55,mid.y))
 			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
 			item(host,box)
 			# 衬夹在壁里：画在这件左上角，不压档签
-			mark("parts","夹层",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+			mark("words","配件",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
 		_:
 			var icon := Rect2(mid-Vector2(cell*0.5,cell*0.5),Vector2(cell,cell))
 			if not mark("families",name,icon):
@@ -688,12 +687,21 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	var active: bool = live and why.is_empty() and primary(id)
 	var fill: Color = LIVE if active else INK
 	var fg: Color = INK if active else PAPER
+	var hot: bool = false
 	if why != "":
 		fill = IDLE_FILL
 		fg = IDLE_INK
 	elif focus_id == id and not active:
 		fill = GREEN
-	slab(rect,fill,-3)
+		hot = true
+	slab(rect,fill)
+	# 去了颜色也分得开：主按钮一圈粗墨边，悬停里面一道纸色细线，不能点的一圈灰细边，次按钮实心墨底不描边
+	if active:
+		Cut.outline(self,rect,INK,5)
+	elif hot:
+		Cut.outline(self,rect.grow(-6),PAPER,3)
+	elif why != "":
+		Cut.outline(self,rect,IDLE_INK,2)
 	var narrow: bool = rect.size.x < 320   # 并排的次按钮：字折两行，不缩到看不清
 	if why == "":
 		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)

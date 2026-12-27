@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
 
 func run() -> void:
-	for name: String in ["k1","k2","k3","k4","k5"]:
+	for name: String in ["k1","k2","k3","k4","k5","k6"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -176,3 +176,26 @@ func k5() -> void:
 		check((view.get("_shown") as Rect2).has_area(),"%s：没有刀痕层时没画出图" % mode)
 		view.free()
 	ItemArt._cache.erase("nocuts/nocuts/0")
+
+## 卡头本事另起一行做成小标签：右侧说明栏里标签都画出来、不出栏；悬停出名词解释，点一下到词表那一条。
+func k6() -> void:
+	var page: Screen = await open("read-tags")
+	page.point_at(page.zone("good0").rect.get_center())
+	await redraw(page)
+	var peek: Variant = page.get("peek")
+	var card: Dictionary = page.zone("good0").card
+	check(peek != null and peek.tag_boxes.size() == Copy.badges(card).size(),"右侧说明栏没画全本事标签 %s" % [peek.tag_boxes if peek != null else null])
+	if peek == null or peek.tag_boxes.is_empty():
+		page.free()
+		return
+	var tag: Dictionary = peek.tag_boxes[0]
+	check(peek.panel.encloses(tag.rect),"本事标签出了说明栏 %s" % tag.rect)
+	var z: Dictionary = page.hit(tag.rect.get_center())
+	check(str(z.get("id","")) == "tag_"+str(tag.key),"本事标签不能悬停 %s" % z)
+	page.point_at(tag.rect.get_center())
+	await redraw(page)
+	check(peek.hot_tag == str(tag.key),"悬停标签没出名词解释（hot_tag=%s）" % peek.hot_tag)
+	page.trigger("tag_"+str(tag.key))
+	await redraw(page)
+	check(page.overlay == "terms","点本事标签没打开名词解释")
+	page.free()

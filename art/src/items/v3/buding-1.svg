@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="buding" data-name="补丁" data-slots="1" data-tier="1" data-hook="179 73" data-mouth="212 149" data-open="257 472">
+  <g transform="matrix(0.932 0 0 1 17 0)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path d="M157 161 Q65 174 56 324 C32 462 113 480 189 478 L370 475 Q469 461 445 329 Q400 189 258 146 L280 48 L186 74 L116 30 L71 93 Z"/>
+  </g>
+  <g transform="matrix(0.932 0 0 1 17 0)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M157 161 Q65 174 56 324 C32 462 113 480 189 478 L370 475 Q469 461 445 329 Q400 189 258 146 L280 48 L186 74 L116 30 L71 93 Z"/>
+  </g>
+  <g transform="matrix(0.932 0 0 1 17 0)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M157 161 Q65 174 56 324 C32 462 113 480 189 478 L370 475 Q469 461 445 329 Q400 189 258 146 L280 48 L186 74 L116 30 L71 93 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M190 85 L194 132 M210 159 L235 191 M185 162 L150 195"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M121 137 L272 109 L275 152 L135 176 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="8" d="M175 201 L350 235 L321 402 L141 368 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="8" d="M161 218 L336 252 L307 419 L127 385 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M145 238 L320 272 L291 439 L111 405 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M174 225 L169 260 M230 234 L222 274 M290 247 L282 285 M301 302 L338 309 M290 358 L327 366 M278 410 L315 419 M262 414 L254 452 M205 403 L197 443 M147 391 L140 431 M102 368 L138 376 M113 312 L149 320 M124 258 L160 266"/>
+  </g>
+  <g transform="matrix(0.932 0 0 1 17 0)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M173 276 L204 283 L177 297 Z M251 402 L264 387 L263 408 Z"/>
+  </g>
+</svg>

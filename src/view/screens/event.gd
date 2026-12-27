@@ -149,9 +149,14 @@ func paint() -> void:
 	if speaker == body.who and (line.has("mood") or line.has("pose") or line.has("emotion") or line.has("state")):
 		state = mood(line)
 	cast_member(body.who,state)
+	var txt: String = utterance(line)
+	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()
+	_rows = answer_rows() if choosing and not transcript else ([] as Array[Dictionary])
+	var paper: float = paper_top()
 	if body.who != "" and speaker != body.who:
-		slab(Rect2(560,599,294,67),PLUM,-4)
-		words(Rect2(567,596,280,65),with_role(str(body.who)),28,PAPER,true,1)
+		var plate_y: float = minf(599,paper-84)
+		slab(Rect2(560,plate_y,294,67),PLUM)
+		words(Rect2(567,plate_y-3,280,65),with_role(str(body.who)),28,PAPER,true,1)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
 	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
@@ -160,12 +165,10 @@ func paint() -> void:
 	draw_rect(Rect2(12,90,strip_w,84),INK,false,2)
 	button("rack",Rect2(24,100,212,64),"看架子",{},false,"",28)
 	quest_tab(Rect2(250,100,210,64))
-	var txt: String = utterance(line)
-	var choosing: bool = not finished() and spoken >= body.lines.size() and not body.choices.is_empty()
 	if finished() and txt.is_empty():
 		stage_exit()
 		return
-	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
+	slab(Rect2(-margin.x-12,paper,size.x+24,1138-paper),PAPER)
 	if choosing and transcript:
 		whole_talk()
 		button("heard",Rect2(1360,942,480,98),"去选择",{},true)
@@ -265,7 +268,9 @@ func speech(speaker: String, txt: String) -> void:
 	var prefix: float = signature(speaker,Vector2(729,706),126)
 	var x: float = 739+prefix
 	var reveal: int = int(revealed) if revealed < length else -1
-	words(Rect2(x,793,1850-x,135),txt,36,INK,false,0,4,reveal)
+	# 旁白（没人说话）不画名牌，往上用到名牌那一块（让开右上角「几 / 几」）：三句七十来个字大字号也放得下，字号不缩
+	var top: float = 793.0 if speaker != "" else 766.0
+	words(Rect2(x,top,1850-x,928-top),txt,36,INK,false,0,4,reveal)
 	if not finished() and not body.lines.is_empty():
 		words(Rect2(1630,702,208,70),"%d / %d" % [spoken,body.lines.size()],27,PLUM,false,2)
 	elif finished() and replies().size() > 1:
@@ -347,38 +352,142 @@ func trigger(id: String) -> void:
 		return
 	super.trigger(id)
 
-func answers() -> void:
-	# 三项都排在「再听一句」那块（y≥942）上面，连点不会落到选项上。
-	# 17：选项右边的小字（接下委托、得几金币……）长的时候往左多让，还写不下就把这一项加高，整组往上挪，不出框。
+## 选项后面的小字：剧情线每条前面带「＋」（好处）或「－」（坏处，marks.gd 的 loss）。好的在前、坏的在后，
+## 不带号的（之后才知道的、只借今晚……）夹在中间。好处苔绿、坏处灰紫，每条垫一小块纸色底，深色条、橙色选中条上都读得清；
+## 去了颜色也靠加减号分得开。
+const MARK_GAP := 8.0
+static func sorted_marks(marks: Array) -> Array[Dictionary]:
+	var good: Array[Dictionary] = []
+	var plain: Array[Dictionary] = []
+	var bad: Array[Dictionary] = []
+	for m: Variant in marks:
+		var t: String = str(m).strip_edges()
+		if t.begins_with("－") or t.begins_with("-"):
+			bad.append({"text":t,"kind":"bad"})
+		elif t.begins_with("＋") or t.begins_with("+"):
+			good.append({"text":t,"kind":"good"})
+		elif t != "":
+			plain.append({"text":t,"kind":"plain"})
+	return good+plain+bad
+
+func mark_color(kind: String) -> Color:
+	return GREEN if kind == "good" else (PLUM.lerp(Color("8d8794"),0.35) if kind == "bad" else INK)
+
+## 小字一块一块往右靠着排，一行放不下就折行；一条本身比整行还长就在块里折成几行。
+## 返回每块相对小字区右上角的位置（rect）、块里几行字（lines）和整块多高（height）。
+func mark_layout(marks: Array[Dictionary], room: float) -> Dictionary:
+	var px: int = 30 if large else 24
+	var line_h: float = px*1.17
+	var rows: Array = [[]]
+	var used: float = 0.0
+	for m: Dictionary in marks:
+		var w: float = width(_body,m.text,px)+16
+		var lines: int = 1
+		if w > room:
+			w = room
+			lines = wrap_text(_body,m.text,px,room-16).size()
+		if used > 0 and used+MARK_GAP+w > room:
+			rows.append([])
+			used = 0.0
+		used += (MARK_GAP if used > 0 else 0.0)+w
+		rows.back().append({"text":m.text,"kind":m.kind,"w":w,"lines":lines})
+	var out: Array[Dictionary] = []
+	var y: float = 0.0
+	for row: Array in rows:
+		if row.is_empty():
+			continue
+		var x: float = -MARK_GAP
+		var tall: int = 1
+		for chip: Dictionary in row:
+			x += chip.w+MARK_GAP
+			tall = maxi(tall,chip.lines)
+		for chip: Dictionary in row:
+			out.append({"text":chip.text,"kind":chip.kind,"lines":chip.lines,"rect":Rect2(-x,y,chip.w,chip.lines*line_h+2)})
+			x -= chip.w+MARK_GAP
+		y += tall*line_h+2+3
+	return {"chips":out,"height":maxf(0.0,y-3)}
+
+## 选项条：选项文字和小字各占各的宽度。小字整块放得进右边（一两行、每条不折）就并排；
+## 放不下就整块挪到选项文字下面一行，用满整条宽，选项条跟着加高。字号都不缩。
+const BAR_X := 731.0
+const BAR_W := 1143.0
+const TEXT_X := 753.0
+const RIGHT := 1847.0
+const BARS_BOTTOM := 946.0   # 三项都排在「下一句」那块（y≥942）上面，连点不会落到选项上
+const PAPER_TOP := 683.0
+var _rows: Array[Dictionary] = []
+
+func answer_rows() -> Array[Dictionary]:
 	var px_tag: int = 30 if large else 24
-	var rows: Array[Dictionary] = []
-	var total: float = 0.0
+	var px_label: int = 38 if large else 30
+	var full: float = RIGHT-TEXT_X
+	var out: Array[Dictionary] = []
 	for i: int in body.choices.size():
 		var c: Dictionary = body.choices[i]
-		var tags: String = "   ".join(c.marks)
-		if not c.ok:
-			tags = (str(c.why) if str(c.get("why","")) != "" else "现在选不了")+"  "+tags   # 压暗的选项一定写原因（审查四 1）
+		var marks: Array[Dictionary] = sorted_marks(c.get("marks",[]))
+		var why: String = "" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了")   # 压暗的选项一定写原因（审查四 1）
 		var label: String = "%d   %s" % [i+1,c.text]
-		var text_w: float = width(_cut,label,38 if large else 30)+30
-		var tag_w: float = clampf(width(_body,tags,px_tag)*0.5+60,555,maxf(555,1084-(text_w*0.5+40)))
-		var lines: int = maxi(2,wrap_text(_body,tags,px_tag,tag_w).size())
-		var h: float = maxf(80,lines*px_tag*1.17+10)
-		rows.append({"c":c,"tags":tags,"label":label,"tag_w":tag_w,"lines":lines,"h":h})
-		total += h+6
-	var y: float = maxf(150,946-total)
-	for i: int in rows.size():
-		var e: Dictionary = rows[i]
+		var label_w: float = width(_cut,label,px_label)+24
+		var why_h: float = px_tag*1.17+4 if why != "" else 0.0
+		var side_room: float = full-label_w-24
+		var lay: Dictionary = mark_layout(marks,side_room) if side_room > 160 else {}
+		var side: bool = not lay.is_empty() and lay.height <= 2*(px_tag*1.17+2)+3 \
+			and lay.chips.all(func(chip: Dictionary) -> bool: return chip.lines == 1) \
+			and (why == "" or width(_body,why,px_tag) <= side_room)
+		var e := {"c":c,"why":why,"label":label,"label_w":label_w,"why_h":why_h,"side":side}
+		if side:
+			e.lay = lay
+			e.label_lines = 1
+			e.label_h = px_label*1.17
+			e.h = maxf(80,maxf(e.label_h,why_h+lay.height)+16)
+		else:
+			e.lay = mark_layout(marks,full)
+			e.label_lines = wrap_text(_cut,label,px_label,full).size()
+			e.label_h = e.label_lines*px_label*1.17
+			var below: float = why_h+e.lay.height
+			e.h = maxf(80,10+e.label_h+(6+below if below > 0 else 0.0)+10)
+		out.append(e)
+	return out
+
+## 选项组从「下一句」那块往上排；排高了，对白区（纸底）跟着往上让，居民名牌挪到纸底上面，不压选项。
+func answers_top() -> float:
+	var total: float = 0.0
+	for e: Dictionary in _rows:
+		total += e.h+6
+	return maxf(110,BARS_BOTTOM-total)
+
+func paper_top() -> float:
+	return minf(PAPER_TOP,answers_top()-14) if not _rows.is_empty() else PAPER_TOP
+
+func answers() -> void:
+	var y: float = answers_top()
+	for i: int in _rows.size():
+		var e: Dictionary = _rows[i]
 		var c: Dictionary = e.c
 		var id: String = "answer%d" % i
-		var r := Rect2(731,y,1143,e.h)
+		var r := Rect2(BAR_X,y,BAR_W,e.h)
 		var live: bool = c.ok and cursor == i and primary(id)
 		var fg: Color = INK if live else PAPER
-		slab(r,LIVE if live else (INK if c.ok else PLUM),-4)
-		words(Rect2(753,r.position.y,1084-e.tag_w,r.size.y),e.label,30,fg,true,0,2)
-		words(Rect2(1847-e.tag_w,r.position.y,e.tag_w,r.size.y),e.tags,24,fg,false,2,e.lines)
+		slab(r,LIVE if live else (INK if c.ok else PLUM))
+		if e.side:
+			words(Rect2(TEXT_X,r.position.y,e.label_w,r.size.y),e.label,30,fg,true,0,1)
+			answer_marks(e,r.get_center().y-(e.why_h+e.lay.height)*0.5,RIGHT-TEXT_X-e.label_w-24,fg)
+		else:
+			words(Rect2(TEXT_X,r.position.y+10,RIGHT-TEXT_X,e.label_h),e.label,30,fg,true,0,e.label_lines)
+			answer_marks(e,r.position.y+10+e.label_h+6,RIGHT-TEXT_X,fg)
 		option(id)
-		target(id,r,{"do":"choose","i":int(c.i)},"" if c.ok else (str(c.why) if str(c.get("why","")) != "" else "现在选不了"))
+		target(id,r,{"do":"choose","i":int(c.i)},e.why)
 		y += e.h+6
+
+func answer_marks(e: Dictionary, top: float, room: float, fg: Color) -> void:
+	if e.why != "":
+		words(Rect2(RIGHT-room,top,room,e.why_h-4),e.why,24,fg,false,2)
+		top += e.why_h
+	for chip: Dictionary in e.lay.chips:
+		var box: Rect2 = chip.rect
+		box.position += Vector2(RIGHT,top)
+		draw_rect(box,PAPER)
+		words(box.grow_individual(-8,0,-8,0),chip.text,24,mark_color(chip.kind),false,2 if chip.lines > 1 else 1,chip.lines)
 
 func paint_overlay() -> void:
 	if overlay == "shelf":

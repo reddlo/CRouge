@@ -52,6 +52,9 @@ func _run() -> void:
 		"play5": await _play5()
 		"belly": await _belly()
 		"fullwater": await _fullwater()
+		"blocks": await _blocks()
+		"icons": await _icons()
+		"ramp": await _ramp_shots()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -283,7 +286,7 @@ func _play5() -> void:
 				view.seek_seconds(score.ends[i]+0.6)
 				await _take("06-goal-tilted")
 				shot["goal"] = true
-	# 提前触发：引水槽右边挂一件会攒水的，开场后它被提前触发
+	# 提前触发：哨子右边挂一件会攒水的，开场后它被提前触发
 	var me := {"cells":9,"items":[{"id":"yinshuicao","cell":1,"tier":1},{"id":"lulu","cell":2,"tier":1},{"id":"gundan","cell":4,"tier":1}]}
 	var foe := {"cells":9,"items":[{"id":"gundan","cell":1,"tier":0}]}
 	var opts := {"line":600,"log":true,"day":5,"autoplay":false}
@@ -304,6 +307,74 @@ func _play5() -> void:
 	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
 	await _take("09-wild-lose")
 	print("play5 拍到 ",shot.keys())
+
+## 每桶最短时间：正在装的那一桶装到三成、七成时各一张，看刻度格里的进度。
+func _ramp_shots() -> void:
+	_start("day5-0")
+	view.pause()
+	var game = view.replay
+	var shots := 0
+	var t := 0.0
+	while t < game.score.duration and shots < 3:
+		view.seek_seconds(t)
+		var side := int(game.state.wet)
+		if side >= 0:
+			var part: float = game.bucket_at(side, view.frame.tick) - floorf(game.bucket_at(side, view.frame.tick))
+			if (shots == 0 and part > 0.25 and part < 0.4) or (shots == 1 and part > 0.65 and part < 0.8) or (shots == 2 and game.bucket_at(side, view.frame.tick) > 1.3 and part > 0.4 and part < 0.6):
+				await _take("%02d-filling" % (shots + 1))
+				shots += 1
+		t += 0.1
+
+## 木板签换成小图标：满板一张、木板触发一张、暂停悬停看木板详情一张。
+func _icons() -> void:
+	rec = Linked.full_night(cards)
+	rec.opts.autoplay = false
+	assert(view.setup(rec.me,rec.foe,rec.log,rec.cards,rec.opts))
+	view.pause()
+	view.seek_seconds(view.replay.score.duration * 0.4)
+	await _take("01-planks")
+	for i: int in rec.log.size():
+		if str(rec.log[i].s) in view.replay.planks and rec.log[i].k in ["响","应","落"]:
+			await _moment("02-plank-trigger", i, 0.4)
+			break
+	view.pause()
+	view.seek_seconds(view.replay.score.duration * 0.4)
+	view.frame.hover = str(view.replay.planks.keys()[0])
+	view._redraw()
+	await _take("03-plank-tip")
+	view.frame.hover = ""
+
+## 21 号文档：四种块、三个变体，最小、中等、最大三个尺寸，我方、对方两种外线，铺一整屏核对。
+func _blocks() -> void:
+	view.visible = false
+	var sheet := BlockSheet.new()
+	sheet.size = Vector2(target.get_visible_rect().size)
+	target.add_child(sheet)
+	await _take("blocks")
+	sheet.queue_free()
+
+class BlockSheet extends Control:
+	const B := preload("res://src/view/battle/block_print.gd")
+	const F := preload("res://src/view/battle/battle_frame.gd")
+	const C := preload("res://src/view/common/cut_theme.gd")
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), C.PAPER.lerp(C.INK, 0.107))
+		var shapes := ["方","圆","软","气"]
+		var y := 30.0
+		for shape: String in shapes:
+			var x := 40.0
+			var tallest := 0.0
+			for side: int in 2:
+				# 最小三个变体，再中等、最大各一个
+				for spec: Array in [[1,0],[1,1],[1,2],[120,0],[1600,1]]:
+					var width := F.block_width(int(spec[0]), shape)
+					var height := F.gas_height(width) if shape == "气" else width * (0.49 if shape == "软" else 0.99)
+					B.stamp(self, shape, Vector2(x + width / 2, y + height / 2), Vector2(width, height), int(spec[1]), 0.0, false, false, side)
+					x += width + 14
+					tallest = maxf(tallest, height)
+				x += 80
+			y += tallest + 40
+		C.place(self, Vector2.ZERO)
 
 ## 旧遮罩的物品在战斗里的样子：第 2 天样本一场、第 7 天两家真住户对打一场，各取两刻。
 func _fullwater() -> void:

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="diaolan" data-name="热气球" data-slots="1" data-tier="0" data-hook="256 37" data-mouth="256 62" data-open="256 464">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M216 351 L208 412 M296 351 L304 412"/>
+    <path fill="#748249" d="M256 54 C152 54 99 125 109 210 C116 271 174 310 216 353 H296 C338 310 396 271 403 210 C413 125 360 54 256 54 Z"/>
+    <path fill="#748249" d="M202 418 H310 L304 475 H208 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M256 54 C152 54 99 125 109 210 C116 271 174 310 216 353 H296 C338 310 396 271 403 210 C413 125 360 54 256 54 Z"/>
+    <path fill="#FFFCF3" d="M202 418 H310 L304 475 H208 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M256 54 C152 54 99 125 109 210 C116 271 174 310 216 353 H296 C338 310 396 271 403 210 C413 125 360 54 256 54 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M256 54 C211 54 193 209 244 353 H268 C319 209 301 54 256 54 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M202 418 H310 L304 475 H208 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M204 441 H308"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M136 203 Q132 115 218 84 Q151 128 136 203 Z"/>
+  </g>
+</svg>

@@ -20,7 +20,7 @@
    {
     "uid": 11.0,
     "id": "menkan",
-    "name": "门槛",
+    "name": "禁行牌",
     "cells": 1,
     "cell": 1.0,
     "tier": 2,
@@ -52,7 +52,7 @@
      }
     ],
     "star": null,
-    "flavor": "过不去的，就别过了。",
+    "flavor": "圆的也不行。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -229,7 +229,7 @@
    {
     "uid": 13.0,
     "id": "yaxiangdi",
-    "name": "樟木箱",
+    "name": "百宝箱",
     "cells": 2,
     "cell": 3.0,
     "tier": 1,
@@ -258,7 +258,7 @@
      "text": "3 级时，每 5 秒：攒 68 重量。对方装满第 1 桶时：把攒的全部放到外侧，变成方块。不会被减速。",
      "on": false
     },
-    "flavor": "不到要命的时候不拿。",
+    "flavor": "不到要命不开。",
     "belly": {
      "kind": "托付",
      "name": "一包长钉"
@@ -372,7 +372,7 @@
    {
     "uid": 14.0,
     "id": "hulupiao",
-    "name": "葫芦勺",
+    "name": "照相机",
     "cells": 2,
     "cell": 5.0,
     "tier": 1,
@@ -395,7 +395,7 @@
      "text": "改成：复制正对面物品的效果（130%）",
      "on": false
     },
-    "flavor": "盛过谁的水，就像谁。",
+    "flavor": "别动，咔嚓。",
     "belly": {
      "kind": "套",
      "name": "一把弹珠"
@@ -461,7 +461,7 @@
    {
     "uid": 15.0,
     "id": "jixingzi",
-    "name": "闹钟",
+    "name": "铜钟",
     "cells": 2,
     "cell": 7.0,
     "tier": 2,
@@ -486,14 +486,14 @@
      }
     ],
     "star": null,
-    "flavor": "它说已经到点了。",
+    "flavor": "嗓门大，耳朵短。",
     "belly": {
      "kind": "空",
      "name": ""
     },
     "dents": [],
     "patched": {
-     "mouth": "门槛的口",
+     "mouth": "禁行牌的口",
      "bottom": "半桶水的底"
     },
     "price": 10.0,
@@ -1487,7 +1487,7 @@
      {
       "uid": 922.0,
       "id": "zhuangmenmu",
-      "name": "撞门木",
+      "name": "攻城槌",
       "cells": 3,
       "cell": 7.0,
       "tier": 3,
@@ -1512,7 +1512,7 @@
        }
       ],
       "star": null,
-      "flavor": "退一步，再撞。",
+      "flavor": "城门在哪？",
       "belly": {
        "kind": "空",
        "name": ""

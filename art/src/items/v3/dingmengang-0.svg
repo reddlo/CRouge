@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="251 111" data-mouth="251 155" data-open="256 439">
+  <g id="pad">
+    <path d="M98 84h38l61 355h-36l-44 -210 -44 210h-36ZM366 84h38l61 355h-36l-44 -210 -44 210h-36Z" fill="#748249" stroke="#181926" stroke-width="16" stroke-linejoin="miter"/>
+  </g>
+  <g id="belly">
+    <path d="M98 84h38l61 355h-36l-44 -210 -44 210h-36ZM366 84h38l61 355h-36l-44 -210 -44 210h-36Z" fill="#FFFCF3"/>
+    <path d="M52 110h398v108h-398Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M52 110h398v108h-398Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter"/>
+    <path d="M77 218l61 -108h42l-61 108ZM196 218l61 -108h42l-61 108ZM315 218l61 -108h42l-61 108Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M77 110l93 -4 -63 8Z M314 108l65 2 -35 4Z" fill="#FFFCF3"/>
+  </g>
+</svg>

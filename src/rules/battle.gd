@@ -53,9 +53,20 @@ static func setup(b: Core, me: Dictionary, foe: Dictionary, opts: Dictionary, ca
 			used += u.c.cells
 		b.gaps[side] = maxi(0, int(data.get("cells", 9)) - used)
 		b.money[side] = int(data.get("money", 0))
+	var ramp: Array = rules.get("call_ramp", [])
 	for side in 2:
 		var own := int(sides[side].get("call_ticks", 0))
 		b.side_ticks[side] = own if own > 0 else b.call_ticks
+		if not ramp.is_empty():
+			# 每桶最短时间：一桶按 RAMP_UNIT 份记；开关或阵容改了一声几拍的，逐桶的秒数按同样比例放慢或加快
+			b.ramp_side[side] = true
+			b.ramp_pct[side] = b.side_ticks[side] * 100 / maxi(1, int(rules["call_ticks"]))
+			b.side_ticks[side] = b.RAMP_UNIT
+	b.ramp_ticks = PackedInt32Array(ramp.map(func(x): return int(x)))
+	var late: Array = rules.get("call_ramp_late", [])
+	if late.size() == 2:
+		b.ramp_late = int(late[0])
+		b.ramp_late_ticks = int(late[1])
 	b.board = BoardT.new(me.get("arms", rules["arms"]), foe.get("arms", rules["arms"]))
 	_link_fronts(b.units[0], b.units[1])
 	_link_fronts(b.units[1], b.units[0])

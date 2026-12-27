@@ -9,7 +9,10 @@ extends RefCounted
 
 const LOOK_STEPS := 40        # 路口往前看：副本上最多走几步回到路口或傍晚
 const CLIMB_PASSES := 2       # 摆法爬山：逐对换位走几遍
-const SAFE := 12000           # 分数高过这个算「今晚赢得稳」（BotSmart.score：赢在 1 万以上，越早越高）
+const SAFE := 12000
+## 快档（smart.py --fast）：路口往前看时店里用 BotSmart 的买法；摆架子只试前 12 种、爬山一遍；买货不试两件一起。
+## 一局从约 85 秒降到二十来秒，用来先选方向。
+static var fast := false           # 分数高过这个算「今晚赢得稳」（BotSmart.score：赢在 1 万以上，越早越高）
 
 
 static func decide(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -57,7 +60,7 @@ static func _look(s: Dictionary, i: int, foe: Dictionary, rng: RandomNumberGener
 		var ph := str(w["phase"])
 		if ph in ["map", "rack", "night", "end", "result"] or int(t["day"]) != day:
 			break
-		var a: Dictionary = _shop(w, t, lrng) if ph == "shop" else BotSmart.decide(w, t, lrng)
+		var a: Dictionary = (_shop(w, t, lrng) if not fast else BotSmart.decide(w, t, lrng)) if ph == "shop" else BotSmart.decide(w, t, lrng)
 		var rr := RunFlow.act(t, a)
 		if not rr["ok"]:
 			rr = RunFlow.act(t, BotBrain.fallback(w))
@@ -88,7 +91,10 @@ static func _arrange(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -
 	var best := cur
 	var best_o: Array = []
 	var best_st := 0
-	for order in BotSmart.candidates(s, rng):
+	var cands: Array = BotSmart.candidates(s, rng)
+	if fast:
+		cands = cands.slice(0, 12)
+	for order in cands:
 		for start in [0, 1]:
 			var sc := BotSmart.try_order(s, order, start, foe, night)
 			if sc > best:
@@ -98,7 +104,7 @@ static func _arrange(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -
 	if best_o.is_empty():
 		best_o = s["shelf"].map(func(h): return int(h["uid"]))
 	# 爬山：逐对换位，变好就留下
-	for p in CLIMB_PASSES:
+	for p in (1 if fast else CLIMB_PASSES):
 		var improved := false
 		for a in best_o.size():
 			for b in range(a + 1, best_o.size()):
@@ -147,7 +153,7 @@ static func _shop(v: Dictionary, s: Dictionary, rng: RandomNumberGenerator) -> D
 			best = sc
 			best_i = i
 	# 两件一起：头一件单买不划算、和第二件配起来才划算的
-	for i in singles:
+	for i in ({} if fast else singles):
 		var t: Dictionary = singles[i][1]
 		var w := RunFlow.view(t)
 		var g2s: Array = w["body"].get("goods", [])

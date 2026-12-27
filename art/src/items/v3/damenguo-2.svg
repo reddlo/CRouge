@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="232 101" data-mouth="256 237" data-open="256 387">
+  <g id="pad">
+    <path d="M97 149 C139 62 363 98 419 197 L415 234 L92 188Z" fill="#594469"/>
+  </g>
+  <g id="belly">
+    <path d="M65 231 H447 Q435 419 349 419 H163 Q77 419 65 231Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M67 259 L25 249 Q24 323 77 323 M445 259 L487 249 Q488 323 435 323" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M65 231 H447 Q435 419 349 419 H163 Q77 419 65 231Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M68 262 Q256 273 444 262" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M97 149 C139 62 363 98 419 197 L415 234 L92 188Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M97 149 L419 197" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M226 108 L230 98 C174 87 207 45 262 55 C320 64 329 108 275 105 L272 114Z" fill="#181926"/>
+    <path d="M54 219 H458 V244 H54Z M141 263 L169 265 L158 291Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M131 402 Q159 415 239 415 L158 420Z" fill="#FFFCF3"/>
+    <path d="M213 73 Q228 54 260 63 Q229 62 213 73Z M105 159 L194 172 L142 168Z" fill="#FFFCF3"/>
+  </g>
+</svg>
