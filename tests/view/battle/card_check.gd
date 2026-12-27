@@ -205,7 +205,7 @@ func _read(card: Detail) -> void:
 	var modified := Copy.slots(card.card,0)
 	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
 	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
-	assert(Copy.slots({},5)[2] == "存了 5 重")   # 15：「攒」改「存」，带上单位
+	assert(Copy.slots({},5)[2] == "攒了 5 重量")   # 换词（e6cce16b）：名词「存」改回「攒」，带上单位
 	assert(card._lines.size()==3 and "每块加 10" in card._lines[0] and "（原" not in card._lines[0])
 	for i: int in 5:
 		var rect := card.slot_rect(i)

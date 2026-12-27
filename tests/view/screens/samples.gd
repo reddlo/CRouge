@@ -22,7 +22,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
@@ -70,7 +70,7 @@ static func data(n: String) -> Dictionary:
 		notes.mark_seen({"id":"a","terms":["快进","泥巴","固定","圆球","挡板","内侧"]})
 		notes.mark_seen({"id":"b","terms":["触发","减速","桶","木板","倍数"]})
 		return data("pause")
-	if n in ["pause-terms","words-long","words-far","seen-terms"]:
+	if n in ["pause-terms","words-long","words-far","seen-terms","words-new1","words-new2","words-new3"]:
 		# 这几张看的是「全部」那一版：前面的样例画过词脚注，碰到过的词会把列表缩短。
 		preload("res://src/view/common/term_notes.gd").reset()
 		return data("pause") if n != "seen-terms" else data("seen")
@@ -247,8 +247,8 @@ static func live_data(n: String) -> Dictionary:
 static func effect(text: String) -> Dictionary:
 	var verb: String = text.get_slice(" ",0)
 	var n: String = text.get_slice(" ",1)
-	var said: String = {"落圆":"每 3 秒：放一个 %s 重的圆球。","落方":"每 4 秒：放一个 %s 重的方块。",
-		"灌水":"每 4 秒：右边的物品快进 %s 秒。","顶气":"每 5 秒：给对方贴一个减 %s 重的气泡。"}.get(verb,"每 3 秒：%s。") % n
+	var said: String = {"落圆":"每 3 秒：放一个重 %s 的圆球。","落方":"每 4 秒：放一个重 %s 的方块。",
+		"灌水":"每 4 秒：右边的物品快进 %s 秒。","顶气":"每 5 秒：给对方贴一个减重 %s 的气泡。"}.get(verb,"每 3 秒：%s。") % n
 	return {"on":said,"do":"","to":"","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
@@ -691,6 +691,12 @@ static func other_actions(n: String) -> Array:
 			return ["tab3","@word_桶"]
 		"words-long":
 			return ["terms","@word_重量"]
+		"words-new1":
+			return ["terms","wgroup_块","wpage_next","@word_削掉"]   # 引擎 e6cce16b 以后补画的小图：块那一页（差不多重、削掉、吃掉、掉水）
+		"words-new2":
+			return ["terms","wgroup_动作","@word_快进过头"]   # 动作那一页（快进过头、白白浪费、提前触发、复制）
+		"words-new3":
+			return ["terms","wgroup_位置","@word_倍数"]   # 位置那一页（倍数、放）
 		"words-far":
 			return ["terms","@word_外侧"]
 		"seen-more":

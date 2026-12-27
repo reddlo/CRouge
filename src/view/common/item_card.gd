@@ -5,7 +5,7 @@ extends Control
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
-const PARTS := ["口","壁","肚","底","痕"]
+const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
 
 var card: Dictionary = {}
