@@ -19,14 +19,14 @@
     "{foe}": "今晚对手的名字",
     "{dianzi_n}": "垫子今天的数",
     "{fengkou_n}": "封口坛门口的晚数",
-    "{report}": "垫子早上报的那一句里的数，从昨晚战报来，例：第二声到第三声之间，差两块",
+    "{report}": "垫子早上报的那一句里的数，从昨晚战报来，接在「昨晚」后面，例：对方装满第三桶水的时候，你这边轻了 2",
     "{flaw_nick}": "when.shelf 绑到那件所带毛病的诨名，见 data/story/flaws.json"
   },
   "people": {
     "垫子": {
       "stall": [
         {
-          "text": "{report}。"
+          "text": "昨晚{report}。"
         },
         {
           "text": "{dianzi_n}场。一场都没歇过。"
@@ -35,13 +35,13 @@
           "text": "昨晚{report}。没别的。"
         },
         {
-          "text": "昨晚你赢。{report}。",
+          "text": "你赢了。昨晚{report}。",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "昨晚你输。{report}。",
+          "text": "你输了。昨晚{report}。",
           "when": {
             "last_night": "lose"
           }
@@ -2071,7 +2071,7 @@
           "text": "比完你就说跟我比过，不吃亏。"
         },
         {
-          "text": "我从不一个人上板。今晚这块板陪我。"
+          "text": "我从不一个人上场。今晚这块板陪我。"
         },
         {
           "text": "昨晚你输给谁了？我跟那家熟。",
