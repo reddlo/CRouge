@@ -1,0 +1,67 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "biandan",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "wagou",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "doudiwang",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "lanhewang",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "beijia",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "wagou",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "doudiwang",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "wagou",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "doudiwang",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "lanhewang",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "wagou",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "doudiwang",
+  "tier": 4
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "biandan",
+  "tier": 1
+ }
+]

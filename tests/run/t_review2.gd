@@ -668,7 +668,7 @@ func d_dianzi_gap() -> void:
 	ok(str(RunWords.fill_value(s, "dianzi_gap")) == RunEvents.count_words(absi(f - 2021)), "垫子的数 差几按真差（封口 %d，垫子 2021）" % f)
 
 
-## 倒倒的服务价签和真付走同一个算价：瘪锅、昨晚输了，便宜一块。
+## 倒倒的服务价签和真付走同一个算价：煎蛋、昨晚输了，便宜一块。
 func dao_service_real_price() -> void:
 	var s := RunFlow.new_run(161, "plain", 0, {"runs": 4, "unlocked": ["plain"]})
 	s["day"] = 4
@@ -685,7 +685,7 @@ func dao_service_real_price() -> void:
 		var q := RunView.quote(s, "service", RunDao.service_price(k))
 		ok(int(sv[k]["price"]) == int(q["price"]), "倒倒 %s 的价签和真付一样" % k)
 	var k0: String = sv.keys()[0]
-	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 瘪锅昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
+	ok(int(sv[k0]["price"]) < int(sv[k0]["list_price"]), "倒倒 煎蛋昨晚输了便宜（%d < %d）" % [int(sv[k0]["price"]), int(sv[k0]["list_price"])])
 
 
 ## 扣不起归了先押着的那件：它来当对手时挂在它架子最外头压你；出双倍赎回来的就是那一件原样。

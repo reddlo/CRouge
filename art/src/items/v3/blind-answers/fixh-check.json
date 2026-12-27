@@ -1,0 +1,36 @@
+{
+ "tier": 1,
+ "seed": 2842389883,
+ "answers": {
+  "1": {
+   "id": "konglibao",
+   "name": "啤酒杯",
+   "cells": 1
+  },
+  "2": {
+   "id": "migang",
+   "name": "冰屋",
+   "cells": 3
+  },
+  "3": {
+   "id": "nitong",
+   "name": "泥桶",
+   "cells": 1
+  },
+  "4": {
+   "id": "dingzhen",
+   "name": "顶针",
+   "cells": 1
+  },
+  "5": {
+   "id": "dongua",
+   "name": "冬瓜",
+   "cells": 3
+  },
+  "6": {
+   "id": "songshuiguan",
+   "name": "送水罐",
+   "cells": 1
+  }
+ }
+}

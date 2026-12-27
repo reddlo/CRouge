@@ -121,7 +121,7 @@ static func part_text(id: String, host: Dictionary = {}, data: Dictionary = {}) 
 	return text.replace("{pct}", pct(real if real > 0 else int(r[0])))
 
 
-## 计时变短以后每次的力道（百分数）：一次的预算 ∝ 秒数 × 整场秒数 ÷（整场秒数 − 秒数），不是跟秒数同比例（小号垫，第五轮试玩）。
+## 计时变短以后每次的力道（百分数）：一次的预算 ∝ 秒数 × 整场秒数 ÷（整场秒数 − 秒数），不是跟秒数同比例（勤快垫，第五轮试玩）。
 static func _secs_ratio(secs: int, secs_pct: int, db: Dictionary) -> int:
 	var bs := int(preload("res://src/rules/catalog.gd").default_catalog().prices.get("battle_secs", 60))
 	var s2 := clampi(secs * secs_pct / 100, 2, 14)
