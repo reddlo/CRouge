@@ -1,6 +1,6 @@
 """排队跑 drive.py 的活，可断点续跑：结果行数够了的跳过。脱离终端起（见文末），不受两小时上限管。
 
-  py -3 -X utf8 tools/sim/balance/queue.py jobs.txt        每行：<base|pro> <tag> <runs> [别的参数…]，# 开头是注释
+  py -3 -X utf8 tools/sim/balance/batch.py jobs.txt        每行：<base|pro> <tag> <runs> [别的参数…]，# 开头是注释
 日志写 tools/sim/out/bal/queue.log，全部跑完写一行 ALLDONE。
 """
 import subprocess
@@ -25,7 +25,7 @@ def main():
         got = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "drive.py"), cmd, "--tag", tag, "--runs", runs] + rest,
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         with log.open("a", encoding="utf-8") as f:
-            f.write(got.stdout.strip() + f"  ({time.time() - t:.0f} 秒)\n")
+            f.write((got.stdout.strip() or "失败：" + got.stderr.strip()[-400:]) + f"  ({time.time() - t:.0f} 秒)\n")
     with log.open("a", encoding="utf-8") as f:
         f.write("ALLDONE\n")
 
