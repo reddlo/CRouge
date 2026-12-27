@@ -66,6 +66,14 @@ func beam(rect: Rect2, tilt: float = 0, color: Color = INK) -> void:
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 
+## 「滚球 · 1 格 · 1 级」这类短句放不下时先收紧点号两边，再去掉全部空格；字号不缩。
+func fit_line(msg: String, point: int, room: float) -> String:
+	var px: int = roundi(point*(1.25 if large else 1.0))
+	for shape: String in [msg,msg.replace(" · ","·"),msg.replace(" ","")]:
+		if width(_body,shape,px) <= room:
+			return shape
+	return msg.replace(" ","")
+
 const UNITS := "重秒桶格级次件倍晚天块枚%"
 var _loose: bool = false   # 行数实在不够时放开「数字和单位不拆开」，宁可拆开也不出框
 ## 行尾有几个字要跟下一个字 c 一起挪到下一行：c 是数字、小数点或单位，行尾是数字（中间可隔一个空格）。
@@ -322,8 +330,9 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
 	draw_texture_rect(tex,rect,false)
 
-func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1) -> void:
-	var figure: Control = common.place(card,rect,layer)
+## fill：货卡、背包、图鉴里撑满图框（留一成边）并在左下角标格数；架子和战斗照旧按格数画。
+func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1, fill: bool = false) -> void:
+	var figure: Control = common.place(card,rect,layer,"fill" if fill else "shelf")
 	if figure != null:
 		if hidden:
 			figure.modulate = Color.BLACK
@@ -333,6 +342,8 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		return
 	if hook_y >= 0:
 		draw_line(Vector2(rect.get_center().x,hook_y),rect.get_center(),INK,7)
+	if fill:
+		ItemView.draw_cells(self,rect,int(card.get("cells",1)))
 	var tier: int = int(card.get("tier",0))
 	var tex: Texture2D = Art.get_art(card).get("base")
 	if tex != null:

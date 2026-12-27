@@ -258,7 +258,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 			parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-81,rect.size.x-6,78))
 			break
 	art.size.y -= 34   # 第五轮 10：物品下面留一行写第一次什么时候动（物品图是浮在画布上的控件，签不能压在图上）
-	s.item(card,art,false,820 if hook else -1)
+	s.item(card,art,false,820 if hook else -1,not hook)   # 背包里撑满格子、左下标占几格；架上照旧按格数
 	first_beat(s,card,Rect2(rect.position.x,art.end.y+1,rect.size.x,34))
 	if merge and s.common.available():
 		twins.append(s.common.items[s.common.item_index-1])
