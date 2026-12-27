@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="104" viewBox="0 0 1500 104" stroke-linejoin="round" stroke-linecap="round" data-anchor="750 0" data-slices="0 100 314 528 750 972 1186 1400 1500">
+  <g id="plank">
+    <path d="M15 5H303L314 16L325 5H517L528 16L539 5H961L972 16L983 5H1175L1186 16L1197 5H1485Q1495 5 1495 15V89Q1495 99 1485 99H15Q5 99 5 89V15Q5 5 15 5Z" fill="#FFFCF3" stroke="#181926" stroke-width="10" />
+    <path d="M11 78H1489V94H11Z" fill="#D4D0C3" />
+    <path d="M10 77.5H1490" fill="none" stroke="#181926" stroke-width="5" />
+  </g>
+  <g id="grain-tip">
+    <path d="M138 40L197 39M209 39L218 39 M266 66H276" fill="none" stroke="#181926" stroke-width="4.2" />
+  </g>
+  <g id="grain">
+    <path d="M434 29L475 30M489 30H496 M565 50Q602 46 638 50 M653 50H666 M791 27L831 28M846 28H857 M1005 51L1048 50 M1146 30H1125 M1216 37L1299 36M1313 36H1326M1377 63H1353" fill="none" stroke="#181926" stroke-width="4.2" />
+    <path d="M697 25H718M1232 47H1263" fill="none" stroke="#181926" stroke-width="2.9" />
+  </g>
+  <g id="seams">
+    <path d="M314 15V98M528 15V98M972 15V98M1186 15V98" fill="none" stroke="#181926" stroke-width="5.1" />
+    <path d="M750 5V99" fill="none" stroke="#181926" stroke-width="6.6" />
+  </g>
+  <g id="band-foe">
+    <path d="M100 5V99H15Q5 99 5 89V15Q5 5 15 5Z" fill="#594469" stroke="#181926" stroke-width="10" />
+    <circle cx="47" cy="52" r="21.5" fill="#181926" />
+    <circle cx="47" cy="52" r="12.4" fill="#FFFCF3" />
+  </g>
+  <g id="band-me" transform="translate(1500 0) scale(-1 1)">
+    <path d="M100 5V99H15Q5 99 5 89V15Q5 5 15 5Z" fill="#748249" stroke="#181926" stroke-width="10" />
+    <circle cx="47" cy="52" r="21.5" fill="#181926" />
+    <circle cx="47" cy="52" r="12.4" fill="#FFFCF3" />
+  </g>
+</svg>
