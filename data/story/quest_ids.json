@@ -60,7 +60,7 @@
   },
   {
    "no": 9,
-   "name": "十八粒的口袋",
+   "name": "十八颗的口袋",
    "story_id": "shibali",
    "systems_id": "shibali",
    "same": true
@@ -270,7 +270,7 @@
   },
   {
    "no": 39,
-   "name": "「与本户无关」",
+   "name": "与本户无关的通知",
    "story_id": "wuguan",
    "systems_id": "yubenhu",
    "same": false
