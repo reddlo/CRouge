@@ -52,6 +52,7 @@ func _run() -> void:
 		"play5": await _play5()
 		"belly": await _belly()
 		"fullwater": await _fullwater()
+		"blocks": await _blocks()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -304,6 +305,38 @@ func _play5() -> void:
 	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
 	await _take("09-wild-lose")
 	print("play5 拍到 ",shot.keys())
+
+## 21 号文档：四种块、三个变体，最小、中等、最大三个尺寸，我方、对方两种外线，铺一整屏核对。
+func _blocks() -> void:
+	view.visible = false
+	var sheet := BlockSheet.new()
+	sheet.size = Vector2(target.get_visible_rect().size)
+	target.add_child(sheet)
+	await _take("blocks")
+	sheet.queue_free()
+
+class BlockSheet extends Control:
+	const B := preload("res://src/view/battle/block_print.gd")
+	const F := preload("res://src/view/battle/battle_frame.gd")
+	const C := preload("res://src/view/common/cut_theme.gd")
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), C.PAPER.lerp(C.INK, 0.107))
+		var shapes := ["方","圆","软","气"]
+		var y := 30.0
+		for shape: String in shapes:
+			var x := 40.0
+			var tallest := 0.0
+			for side: int in 2:
+				# 最小三个变体，再中等、最大各一个
+				for spec: Array in [[1,0],[1,1],[1,2],[120,0],[1600,1]]:
+					var width := F.block_width(int(spec[0]), shape)
+					var height := F.gas_height(width) if shape == "气" else width * (0.49 if shape == "软" else 0.99)
+					B.stamp(self, shape, Vector2(x + width / 2, y + height / 2), Vector2(width, height), int(spec[1]), 0.0, false, false, side)
+					x += width + 14
+					tallest = maxf(tallest, height)
+				x += 80
+			y += tallest + 40
+		C.place(self, Vector2.ZERO)
 
 ## 旧遮罩的物品在战斗里的样子：第 2 天样本一场、第 7 天两家真住户对打一场，各取两刻。
 func _fullwater() -> void:
