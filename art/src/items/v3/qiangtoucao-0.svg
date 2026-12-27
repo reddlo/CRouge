@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
-  <g id="pad">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" data-hook="256 148" data-mouth="256 159" data-open="256 479" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pad"><g transform="translate(0 -16)">
     <path d="M 228.89 398.31L 237.34 156.45L 252.63 156.98L 244.05 402.72Z" fill="#748249"/>
     <path d="M 228.89 398.31L 237.34 156.45L 252.63 156.98L 244.05 402.72Z" fill="none" stroke="#181926" stroke-width="8"/>
     <path d="M 153.07 289.24L 339 253.94M 188.3 255.78L 285.69 290.04" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M 131.54 191.37L 321.93 147.89" fill="none" stroke="#181926" stroke-width="16"/>
-  </g>
-  <g id="belly">
+  </g></g>
+  <g id="belly"><g transform="translate(0 -16)">
     <path d="M 95.23 198.96L 156.37 152.55L 152.85 185.1L 165.67 209.68Z" fill="#fffcf3"/>
     <path d="M 273.83 159.58L 293.19 93.08L 389.02 71.2L 373.87 138.85L 412.47 186.46L 315.37 208.64Z" fill="#fffcf3"/>
     <path d="M 101.75 427.28L 239 359.42L 377.04 435.68L 349.32 457.11L 123.57 449.83Z" fill="#fffcf3"/>
-  </g>
-  <g id="ink">
+  </g></g>
+  <g id="ink"><g transform="translate(0 -16)">
     <path d="M 95.23 198.96L 156.37 152.55L 152.85 185.1L 165.67 209.68Z" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M 273.83 159.58L 293.19 93.08L 389.02 71.2L 373.87 138.85L 412.47 186.46L 315.37 208.64Z" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M 101.75 427.28L 239 359.42L 377.04 435.68L 349.32 457.11L 123.57 449.83Z" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M 123.57 449.83L 239.14 396.96L 349.32 457.11Z" fill="none" stroke="#181926" stroke-width="16"/>
-  </g>
-  <g id="cuts">
+  </g></g>
+  <g id="cuts"><g transform="translate(0 -16)">
     <path d="M 324.72 118.33L 378.03 106.16M 321.17 147.36L 369.4 136.34M 338.83 172.95L 388.96 161.5" fill="none" stroke="#181926" stroke-width="8"/>
-  </g>
+  </g></g>
 </svg>
