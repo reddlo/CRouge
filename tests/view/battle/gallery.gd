@@ -10,8 +10,9 @@ const Card := preload("res://src/view/common/item_card.gd")
 const Guide := preload("res://src/view/common/placement_guide.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
-const PILOTS := ["滚蛋","冷板凳","水涨船","落井石","压箱底","拖油瓶","软柿子","墙头草",
-	"半桶水","铁公鸡","门挡","漏勺","关不严的龙头","烂摊子","大肚缸","滚蛋"]
+## 16 件新图（assets/art/fx/pilot 旧样张 12-27 删了，改用正式物品）
+const PILOTS := ["gundan","lengbandeng","shiban","luojingshi","yaxiangdi","tuoyouping","ruanshizi","qiangtoucao",
+	"bantongshui","tiegongji","menkan","loushao","jiedou","menhu","chenweng","gundan"]
 const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
 	"terms":["方","糊","劈"],"lines":[{"on":"每 8 秒","do":"落方块 82（每块加 10）","to":"近段 ×1"},
 		{"on":"每两秒，板歪向对面时","do":"下一块 +13","to":"自己"},
@@ -96,7 +97,7 @@ func setup() -> void:
 		var view := Item.new()
 		view.size = Vector2(203,177)
 		view.position = Vector2(53+(i%8)*230,28+floori(i/8.0)*216)
-		view.setup({"id":"proof","name":PILOTS[i],"tier":i%4},"shelf")
+		view.setup({"id":PILOTS[i],"name":PILOTS[i],"tier":i%4},"shelf")
 		view.set_water((i%8)/7.0)
 		if i in [0,4,10]:
 			view.set_mouth({0:"敞",4:"盖",10:"糊"}[i])

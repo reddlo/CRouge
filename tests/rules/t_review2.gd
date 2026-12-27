@@ -348,7 +348,7 @@ static func plain2_cases() -> Array:
 				if t.contains(w):
 					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
 					break
-	out.append_array(_both("chenggan", [0], ["少算一次重量，持续 4 秒"], ["最多"], "12-27"))
+	out.append_array(_both("chenggan", [0], ["少算一次，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
 	out.append_array(_both("douyanban", [0], ["放一个重 22"], [], "12-27"))

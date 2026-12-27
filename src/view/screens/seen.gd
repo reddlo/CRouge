@@ -33,6 +33,8 @@ func filter_entries() -> void:
 	page = 0
 	picked = {}
 	entries = []
+	# 分页和分类的热区是上一帧画的：同一帧里先换了分页、又点到旧分类上，下标会超出这一页的分类数（深查猴子撞出来的，弹出错面板）
+	fam = clampi(fam, 0, maxi(0, (MARK_KINDS.size() if tab == 4 else families.size()) - 1))
 	if tab == 4:
 		entries = body.get("marks",{}).get(MARK_KINDS[fam],[])
 	elif tab != 0:

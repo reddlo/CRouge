@@ -163,7 +163,7 @@ static func inventory() -> Dictionary:
 			g = "场景大图"
 		elif path.contains("/characters/"):
 			g = "立绘"
-		elif path.contains("/items/") or path.contains("/fx/pilot/"):
+		elif path.contains("/items/"):
 			g = "物品图"
 		elif path.contains("/marks/"):
 			g = "印记"

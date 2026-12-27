@@ -46,7 +46,10 @@ static func build(s: Dictionary) -> Dictionary:
 			var hist: Array = s.get("history", [])
 			var w := int(hist[-1]["winner"]) if not hist.is_empty() else -1
 			v["body"] = {"won": "win" if w == 0 else ("lose" if w == 1 else "draw"), "gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"],
-				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s)}
+				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s),
+				# 结算页右边放今晚对手的大立绘和它一句话（话和胜负页同一句：now.foe_say，剧情线 v2-story 结算时挑定）
+				"foe": str(s["now"].get("foe_name", "")) if str(s["now"].get("foe_kind", "")) == "住户" else "",
+				"foe_say": (s["now"].get("foe_say", {}) as Dictionary).duplicate() if s["now"].get("foe_say") is Dictionary else {}}
 		"end":
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
@@ -148,7 +151,7 @@ static func top(s: Dictionary) -> Dictionary:
 		tonight = foe_card(s)
 	var op := RunWords.opening()
 	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
-		"high_max": int(RunEconomy.e("high_max")), "sky": snappedf(sky, 0.01), "tonight": tonight,
+		"high_max": int(RunEconomy.e("high_max")), "last_night": int(s["day"]) >= int(RunEconomy.e("days")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
 
 
@@ -306,7 +309,7 @@ static func foe_card(s: Dictionary) -> Dictionary:
 	return {"name": t["name"], "who": t["name"], "show": RunWords.who_show(str(t["name"])), "kind": t["kind"],
 		"origin": t.get("origin", ""), "hint": str(t.get("hint", "")), "shelf": _foe_cards(t["items"]),
 		"live": PhraseLive.side_cards(RunFoes.foe_side(s, t)), "trick": str(t.get("trick", "")),
-		"planks": [], "line": t.get("line", "")}
+		"planks": [], "line": t.get("line", ""), "money": int(RunFoes.foe_side(s, t).get("money", 0))}   # 对手自己的钱（卡上「它每有 1 金币」）
 
 
 ## 今晚一开场要比对方重多少才能装水：当晚的离水线（第 8 天、难度阶、开关改过的都算进 RunFoes.opts）。
@@ -333,8 +336,12 @@ static func _result(s: Dictionary) -> Dictionary:
 	elif str(now["kind"]) == "night":
 		gain = {"money": int(RunEconomy.e("water_win")) if won else 0}
 	var lost_now := 1 if str(now["kind"]) == "night" and int(sum["winner"]) == 1 and now.get("orig") == null else 0
+	# 第八晚只打一次（输了直接结局，跟输满三晚是两回事）：last 标这一晚；第七晚 next_last 预告明晚
+	var days := int(RunEconomy.e("days"))
+	var night := str(now["kind"]) == "night"
 	return {"winner": int(sum["winner"]), "kind": now["kind"], "gain": gain,
 		"lives": maxi(0, int(RunEconomy.e("high_max")) - int(s["high"]) - lost_now),
+		"last": night and int(s["day"]) >= days, "next_last": night and int(s["day"]) == days - 1,
 		"foe_say": (now.get("foe_say", {}) as Dictionary).duplicate() if now.get("foe_say") is Dictionary else {}}
 
 
