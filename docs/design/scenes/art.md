@@ -347,5 +347,6 @@
 ## 十五、交稿和次序
 
 - 交稿：`art/src/world/scenes/v3/<名>.svg`，3840×2160，分层 `sky`（天兜布边）、`sky_belly`（天肚子遮罩）、`water`（空的，水由程序画）、`ground`（前景）、`belly`（前景里要装水的缸，水口那张有），根节点写 `data-layout`（甲、乙或「特例」）。
+- 派工单在 `docs/design/scenes/batches/batch01.md` 到 `batch03.md`；脚本 `art/src/world/scenes/v3/pack.py`（check、pack、wall，没源稿时 `--from-png` 拿旧图空跑），出到 `assets/art/scenes/v3/`，不碰旧图。
 - 交稿脚本照物品和居民的写：查颜色（四色加水蓝只许出现在 water 层，而且 water 层交空的）、留白区里不许有墨、远跷跷板位置和布局对得上、天肚子不压远跷跷板，出 4K 各层 PNG 和 meta.json。
 - 画的次序排在居民后面。先画中街、水口、晒场三张（事件里最常见），再画板缝底下、最低处、标题，最后第八晚和五个结局。

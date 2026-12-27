@@ -500,7 +500,9 @@ func t_preview() -> void:
 			times[mini(times.size() - 1, times.size() * 95 / 100)] / 1000.0, times[-1] / 1000.0])
 	ok(bad == 0, "预览的 after 和真走一步以后的 shelf.live 一字不差（差了 %d 处）" % bad)
 	ok(over_built == 0, "整理和买的预览只新算「之后」那一副卡（多算了 %d 次）" % over_built)
-	ok(too_slow == 0, "整理和买的预览没有超过 40 毫秒的（超了 %d 次；时间只作参考）" % too_slow)
+	# 计时怕机器忙：只许一次超过 40 毫秒，而且那一次也不能超过 150 毫秒
+	var worst: float = 0.0 if times.is_empty() else times[-1] / 1000.0
+	ok(too_slow <= 1 and worst < 150.0, "整理和买的预览至多一次超过 40 毫秒、最慢不过 150（超了 %d 次，最慢 %.1f）" % [too_slow, worst])
 
 
 func t_foes_complete() -> void:

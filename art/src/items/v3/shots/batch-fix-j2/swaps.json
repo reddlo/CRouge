@@ -1,0 +1,142 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "dangxiang",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "zhenmu",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "liucao",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "dalian",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "huagan",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 1 格",
+  "id": "guogai",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "dangxiang",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 5 格",
+  "id": "niandiguan",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 6 格",
+  "id": "pinang",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 2 格",
+  "id": "jishugun",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 7 格",
+  "id": "xiguan",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "zhenmu",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 1.0 格",
+  "id": "guogai",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 2.0 格",
+  "id": "niandiguan",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "dangxiang",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "zhenmu",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "liucao",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 9.0 格",
+  "id": "pinang",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "jishugun",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 0.0 格",
+  "id": "xiguan",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 1 格",
+  "id": "guogai",
+  "tier": 1
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "dangxiang",
+  "tier": 3
+ },
+ {
+  "where": "战斗 我方 第 4 格",
+  "id": "pinang",
+  "tier": 1
+ },
+ {
+  "where": "战斗 我方 第 5 格",
+  "id": "xiguan",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 1 格",
+  "id": "niandiguan",
+  "tier": 2
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "zhenmu",
+  "tier": 4
+ },
+ {
+  "where": "战斗 对方 第 4 格",
+  "id": "jishugun",
+  "tier": 2
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "huagan",
+  "tier": 4
+ }
+]
