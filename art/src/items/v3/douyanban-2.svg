@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 65" data-mouth="256 138" data-open="256 447">
+  <g id="pad">
+
+  </g>
+  <g id="belly">
+    <path d="M65 471 V103 L97 40 L129 103 V471Z" fill="#FFFCF3"/>
+    <path d="M171 471 V103 L203 40 L235 103 V471Z" fill="#FFFCF3"/>
+    <path d="M277 471 V103 L309 40 L341 103 V471Z" fill="#FFFCF3"/>
+    <path d="M383 471 V103 L415 40 L447 103 V471Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M65 471 V103 L97 40 L129 103 V471Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M171 471 V103 L203 40 L235 103 V471Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M277 471 V103 L309 40 L341 103 V471Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M383 471 V103 L415 40 L447 103 V471Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M53 101 L97 22 L65 103 V479 H53Z M459 101 L415 22 L447 103 V479 H459Z" fill="#181926"/>
+    <path d="M58 164 H454 v45 H58Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <path d="M58 349 H454 v45 H58Z" fill="#748249" stroke="#181926" stroke-width="16"/>
+    <circle cx="97" cy="186" r="8" fill="#181926"/>
+    <circle cx="203" cy="186" r="8" fill="#181926"/>
+    <circle cx="309" cy="186" r="8" fill="#181926"/>
+    <circle cx="415" cy="186" r="8" fill="#181926"/>
+    <circle cx="97" cy="371" r="8" fill="#181926"/>
+    <circle cx="203" cy="371" r="8" fill="#181926"/>
+    <circle cx="309" cy="371" r="8" fill="#181926"/>
+    <circle cx="415" cy="371" r="8" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M85 163 H162 L119 169Z" fill="#FFFCF3"/>
+  </g>
+</svg>
