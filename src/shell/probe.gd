@@ -15,6 +15,7 @@ var peak_static: int = 0
 var peak_video: float = 0
 var peak_texture: float = 0
 var peak_objects: int = 0
+var guard: Object = null   # 外壳的 guard：卡顿时取最近几笔动作
 
 
 func _ready() -> void:
@@ -34,6 +35,10 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var ms := (now - _last) / 1000.0
 	_last = now
+	if ms > 500.0 and guard != null:
+		# 卡了半秒以上：记下在哪组、刚做过什么（长跑验收找卡顿用）
+		var trail: Array = guard.get("trail")
+		print("PROBE_HITCH %.0f %s %s" % [ms, group, " | ".join(trail.slice(maxi(0, trail.size() - 3)))])
 	var rid := get_viewport().get_viewport_rid()
 	_push(_frames, ms)
 	_push(_cpu, RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())

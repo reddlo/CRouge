@@ -203,7 +203,7 @@ static func _say(ab: T.Ability, acts: Array, with_on: bool) -> String:
 	part.mod_a = ab.mod_a
 	part.mod_b = ab.mod_b
 	var row := PhraseT.ability_row(part)
-	row["acts"] = PhraseT._count_same(row["acts"])     # 三个一样的圆球写「放三个」（蚕茧）
+	row["acts"] = PhraseT._count_same(row["acts"])     # 三个一样的圆球写「放三个」（小树苗）
 	var when: String = row["when"]
 	if not row["mod"].is_empty():                      # 每几次一回：时机照正文折（第三轮审查 10）
 		when = PhraseT._mod_when(row, when)

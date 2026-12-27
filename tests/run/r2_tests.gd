@@ -359,14 +359,14 @@ func t_tomorrow_first_run() -> void:
 	ok.call(bad.is_empty(), "第一局小结预告和第二天放开的一致：%s" % [bad])
 
 
-## 骨架 7：价签写实付价（找零碗少一块），手里正好够就能买。
+## 骨架 7：价签写实付价（金条少一块），手里正好够就能买。
 func t_shop_real_price() -> void:
 	var s := _to_shop(fresh())
 	RunShelf.place_new(s, RunShelf.new_item(s, "zhaolingwan", 0))
 	s["now"]["goods"][0] = {"id": "gundan", "tier": 0, "price": 3, "sold": false}
 	s["money"] = 2
 	var g: Dictionary = RunFlow.view(s)["body"]["goods"][0]
-	ok.call(int(g["price"]) == 2 and bool(g["ok"]), "找零碗：标价写实付 2 块、能买（%s %s）" % [g["price"], g["ok"]])
+	ok.call(int(g["price"]) == 2 and bool(g["ok"]), "金条：标价写实付 2 块、能买（%s %s）" % [g["price"], g["ok"]])
 	var r := RunFlow.act(s, {"do": "buy", "i": 0})
 	ok.call(r["ok"] and int(r["state"]["money"]) == 0, "实付 2 块")
 

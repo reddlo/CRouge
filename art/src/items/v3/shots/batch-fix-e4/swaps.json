@@ -1,0 +1,22 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "jiacenggui",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "jiacenggui",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "jiacenggui",
+  "tier": 3
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "jiacenggui",
+  "tier": 4
+ }
+]

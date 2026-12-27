@@ -3,12 +3,14 @@
     <path d="M181 421 H331 V447 H327 V451 H185 V447 H181 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
-    <path id="cavity" transform="translate(256 264) scale(1.10) translate(-256 -264)" d="M161 161 H351 Q364 161 369 174 L422 322 Q427 336 412 336 H100 Q85 336 90 322 L143 174 Q148 161 161 161 Z"/>
+    <path id="cavity" d="M119 135H393L420 169L489 376L452 414H60L23 376L92 169Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
-    <path fill-rule="evenodd" d="M265 36.4 A61 61 0 1 1 265 158.4 A61 61 0 1 1 265 36.4 Z M265 73.4 A24 24 0 1 0 265 121.4 A24 24 0 1 0 265 73.4 Z"/>
-    <path fill-rule="evenodd" d="M113 122 H399 L432 163 L504 380 L457 427 H55 L8 380 L80 163 Z M161 161 H351 Q364 161 369 174 L422 322 Q427 336 412 336 H100 Q85 336 90 322 L143 174 Q148 161 161 161 Z"/>
-    <path d="M181 447 H331 L295 485 L273 552 L249 601 L230 552 L213 485 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M231 131A48 48 0 1 1 299 131"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M119 135H393L420 169L489 376L452 414H60L23 376L92 169Z"/>
+    <path fill="#181926" d="M37 336H475L489 376L452 414H60L23 376Z"/>
+    <path fill="#181926" d="M199 128H332V153H199Z"/>
+    <path fill="#181926" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M198 455H312L288 481L265 549L249 581L238 549L220 481Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="translate(74 61) scale(.71) rotate(-2.5 256 286)">
     <path d="M202 138 Q258 145 326 135 L310 145 Q248 151 202 138 Z"/>

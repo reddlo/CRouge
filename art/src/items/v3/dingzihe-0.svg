@@ -3,12 +3,13 @@
     <path d="M67 200 L343 180 L441 203 L420 433 L337 469 L93 465 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path id="cavity" d="M69 254 L355 235 L341 470 L91 469 Z"/>
+    <path id="cavity" d="M69 245L338 226L333 478L92 468Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill-rule="evenodd" d="M49 185 L343 161 L465 194 L443 441 L344 491 L80 480 Z M78 265 L326 247 L318 464 L103 455 Z M353 244 L434 217 L418 424 L345 459 Z M106 206 L336 187 L394 202 L340 220 L152 232 Z"/>
-    <path d="M49 185 L344 160 L465 194 L347 227 L57 246 Z"/>
-    <path d="M104 220 L76 101 L53 107 L46 77 L129 56 L136 86 L109 93 L139 213 Z M151 209 L144 153 L126 155 L123 126 L188 119 L191 148 L174 150 L182 212 Z M218 209 L201 56 L177 59 L174 27 L262 18 L265 50 L237 53 L254 205 Z M257 211 L297 125 L273 114 L287 85 L364 120 L351 149 L328 139 L295 218 Z M337 200 L386 78 L363 68 L376 37 L459 71 L447 102 L421 92 L378 214 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M63 197L342 174L451 204L431 433L341 478L92 468Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M338 226L333 478M69 252L338 231L451 204"/>
+    <path fill="#181926" d="M63 197L342 174L451 204L341 232L69 251Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M49 92L132 71M92 81L122 217M124 141L190 134M157 138L167 212M175 40L264 31M219 39L236 207M280 100L357 135M319 117L275 216M370 52L453 86M411 69L358 211"/>
     <path fill="#748249" d="M79 234 L324 213 L324 231 L79 251 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
