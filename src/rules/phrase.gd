@@ -158,6 +158,7 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 	_merge_same(rows)
 	_merge_sub(rows)
 	_merge_capped(rows)
+	_order_nth(rows)
 	while _merge_extra(rows):
 		pass
 	while rows.size() > MAX_LINES and _merge_conds(rows):
@@ -306,7 +307,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 		for k in acts.size():
 			acts[k] = acts[k].substr(lead.length())
 	when = _fold_block_conds(ab, when, conds)
-	return {"on": ab.on, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
+	return {"on": ab.on, "nth": ab.nth, "when": when, "trig": when, "conds": conds, "acts": acts, "limits": limits,
 		"mod": [ab.mod_a, ab.on == "full", ab.mod_b] if ab.mod_a else []}
 
 
@@ -610,6 +611,10 @@ static func _merge_extra(rows: Array) -> bool:
 		for j in range(i + 1, rows.size()):
 			var a: Dictionary = rows[i]
 			var b: Dictionary = rows[j]
+			if not a["conds"].is_empty() and b["conds"].is_empty():   # 带条件的写在前面也并（接漏碗）：没条件的那条当主句
+				var tmp := a
+				a = b
+				b = tmp
 			if a["when"] == "" or a["when"] != b["when"] or not a["conds"].is_empty() or b["conds"].is_empty() \
 					or not a["mod"].is_empty() or not b["mod"].is_empty() or not (b["limits"].is_empty() or b["limits"] == a["limits"]):
 				continue
@@ -671,7 +676,7 @@ static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
-			if short_only and str(m["when"]).length() > 12:
+			if short_only and str(m["when"]).length() > 12 and not str(m["when"]).contains("和第 "):
 				continue
 			rows[i] = m
 			rows.remove_at(j)
@@ -689,7 +694,29 @@ static func join_on(a: String, b: String) -> String:
 	var tilt := ["跷跷板倒向任意一边时", "两边变得一样重时"]
 	if a in tilt and b in tilt:
 		return "跷跷板倒向一边或放平时"
+	var rx := RegEx.create_from_string("^(.*第 )([0-9]+) (\\S)(.*)$")   # 「对方装满第 1 桶和第 2 桶时」「第 1 次和第 3 次水位上涨时」
+	var ma := rx.search(a)
+	var mb := rx.search(b)
+	if ma and mb and ma.get_string(1) == mb.get_string(1) and ma.get_string(3) == mb.get_string(3) and ma.get_string(4) == mb.get_string(4):
+		var n1 := mini(ma.get_string(2).to_int(), mb.get_string(2).to_int())
+		var n2 := maxi(ma.get_string(2).to_int(), mb.get_string(2).to_int())
+		var u := ma.get_string(3)
+		return "%s%d %s和第 %d %s%s" % [ma.get_string(1), n1, u, n2, u, ma.get_string(4)]
 	return "%s、%s" % [a, b]
+
+
+## 同一种「第几桶」「第几次」的几条按先后排，小的在前（统筹 12-27）。
+static func _order_nth(rows: Array) -> void:
+	var idx: Array = []
+	for k in rows.size():
+		if str(rows[k].get("on", "")) in ["call_me", "call_opp", "rise"] and int(rows[k].get("nth", 0)) > 0:
+			idx.append(k)
+	for on in ["call_me", "call_opp", "rise"]:
+		var mine: Array = idx.filter(func(k): return rows[k]["on"] == on)
+		var sorted_rows: Array = mine.map(func(k): return rows[k])
+		sorted_rows.sort_custom(func(x, y): return int(x["nth"]) < int(y["nth"]))
+		for q in mine.size():
+			rows[mine[q]] = sorted_rows[q]
 
 
 # ---------- 兼容和小工具 ----------

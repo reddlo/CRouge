@@ -16,7 +16,7 @@
 "prick":{"class":"动块","terms":["尖","气","戳气"],"cn":"戳破气泡","card":"戳破{side}的气泡","card_n":"戳破{side}的气泡，共 {n} 重"},
 "rollall":{"class":"动块","terms":["圆"],"cn":"震一下，圆球马上滚一段","card":"震一下，{side}的圆球都滚一段"},
 "again":{"class":"肚邻","terms":["再落一遍"],"cn":"让它把刚放的块再放一个，重量不超过 {n}","card":"{who}再放一次刚放的块","limit":"不超过 {n} 重量"},
-"boost_next":{"class":"肚邻","terms":["加重"],"cn":"下一个块重量 +{n}","card":"{who}下一个块重量 +{n}"},
+"boost_next":{"class":"肚邻","terms":["加重"],"cn":"下一个块重量 +{n}","card":"{who}下一个块重量 +{n}","card_per":"{who}下一个块加重，加{n}"},
 "boost_all":{"class":"肚邻","terms":["加重"],"cn":"以后放的块重量 +{n}","card":"{who}以后放的块重量 +{n}"},
 "speed":{"class":"动水","terms":["接雨","加快"],"unit":"pct","cn":"整场速度 +{n}","card":"{who}整场速度 +{n}"},
 "tag":{"class":"肚邻","terms":[],"cn":"也有{tag}","card":"{who}也有{tag}"},

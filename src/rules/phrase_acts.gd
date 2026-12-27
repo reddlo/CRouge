@@ -427,6 +427,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		per["k"] = str(per["k"]).replace("那一下", noun)
 		var stash: bool = act["a"] == "stash"            # 「存下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
 		per["p"] = (noun + " {p} 的重量") if stash and not noun.ends_with("水") else (noun + "的 {p}")
+		if act["a"] == "boost_next" and noun.ends_with("块"):   # 「下一个块加重，加掉水块重量的 50%」
+			per["p"] = noun + "重量的 {p}"
 	var out := {"limits": PackedStringArray()}
 	if act.has("k10"):
 		var k10 := int(live.get("k10", act["k10"]))
