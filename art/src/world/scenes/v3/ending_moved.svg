@@ -52,8 +52,10 @@
     <path d="M-64 0 H64 L78 1300 H-90 Z" fill="#748249" stroke="#181926" stroke-width="32"/>
     <path d="M-22 105 L-20 219 M-19 265 V286" fill="none" stroke="#181926" stroke-width="16"/>
   </g>
+  <g id="board" stroke-linecap="round" stroke-linejoin="round">
     <path d="M-100 1448 H3970 V1658 H-100 Z" fill="#748249" stroke="#181926" stroke-width="52"/>
     <path d="M720 1512 H1062 M1134 1512 H1181 M1593 1492 L1562 1569 L1580 1622 M2835 1583 H3265" fill="none" stroke="#181926" stroke-width="16"/>
+  </g>
   <g id="lookers" stroke-linecap="round" stroke-linejoin="round">
   <g transform="translate(545 1196) rotate(-20) scale(-0.5137 0.5137) translate(-512 -512)">
   <g>

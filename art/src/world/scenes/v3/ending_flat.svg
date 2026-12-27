@@ -29,10 +29,12 @@
     <path d="M0 0 H517 v29 H0Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
   </g>
   </g>
+  <g id="board" stroke-linecap="round" stroke-linejoin="round">
     <path d="M-120 1394 H3998 V1764 H-120 Z" fill="#748249" stroke="#181926" stroke-width="52"/>
     <path d="M-120 1394 H3998 V1609 H-120 Z" fill="#FFFCF3" stroke="#181926" stroke-width="32"/>
     <path d="M510 1652 H1651 M1756 1652 H1855 M2550 1676 H3155" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M1084 1512 C874 1432 1651 1412 1729 1462 Q1812 1541 1268 1539 M1186 1468 Q1409 1422 1631 1468 M1274 1501 Q1449 1522 1560 1496" fill="none" stroke="#748249" stroke-width="16"/>
+  </g>
   <g transform="translate(381 1474) rotate(7) scale(-1 1)">
     <path d="M-90 -30 L76 -22 L138 5 L74 26 L-90 22 Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
     <path d="M-135 -55 L-82 -53 L-76 54 L-129 55 Z" fill="#594469" stroke="#181926" stroke-width="16"/>
