@@ -156,6 +156,7 @@ func _boot() -> void:
 func _title_drawn() -> void:
 	await RenderingServer.frame_post_draw
 	boot["drawn"] = Time.get_ticks_msec()
+	boot["unix_ms"] = int(Time.get_unix_time_from_system() * 1000.0)   # 跟外面量的「双击那一刻」对得上（tests/shell 的冷启动测量用）
 	boot["static_mib"] = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)
 	boot["video_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1)
 	boot["texture_mib"] = snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1)

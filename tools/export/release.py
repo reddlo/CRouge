@@ -207,6 +207,11 @@ def gate_export(g: Gates, tree: Path, stage: Path, version: str) -> bool:
     text = re.sub(r'application/(file|product)_version="[^"]*"', lambda m: f'application/{m.group(1)}_version="{version}"', text)
     path.write_text(text.replace("F:/Tools/Godot/export_templates_4.8/x", TEMPLATES.as_posix()), encoding="utf-8")
     stage.mkdir(parents=True)
+    # 场景大图打成 .bc7z（导入的 BC7 数据原样 + zstd），包里不带场景 PNG 的导入结果（见 tools/art/pack_art.gd）
+    pack = sh([GODOT, "--headless", "--path", tree, "-s", "res://tools/art/pack_art.gd"], tree, timeout=600, check=False)
+    packed = [ln for ln in (pack.stdout + pack.stderr).splitlines() if ln.startswith("PACK_")]
+    if pack.returncode != 0:
+        return g.add("导出", False, "", "场景大图打包没过", packed)
     r = sh([GODOT, "--headless", "--path", tree, "--export-release", "Windows", stage / EXE], tree, timeout=900, check=False)
     exe = stage / EXE
     ok = r.returncode == 0 and exe.exists()

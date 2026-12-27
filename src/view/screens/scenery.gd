@@ -70,6 +70,10 @@ func advance(delta: float, motion: int) -> bool:
 	return progress < 1
 
 static func texture(path: String) -> Texture2D:
+	if PackedArt.has(path):
+		var packed := PackedArt.load_texture(path)
+		if packed:
+			return packed
 	if Cut.can_load(path):
 		return load(path) as Texture2D
 	var image := Image.new()
@@ -80,13 +84,13 @@ static func texture(path: String) -> Texture2D:
 
 ## 场景各层交给 ItemArt 的缓存（最多九层，丢最久没用的）。cache 仍是 {key: [天, 水, 前景]}，只记当前这一组，不再自己囤。
 func is_new() -> bool:
-	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
+	return key != "" and PackedArt.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
 
 func layer(index: int) -> Texture2D:
 	var path: String = DIR+key+["-sky","-water",""][index]+".png"
 	# 新画的场景（assets/art/scenes/v3，背景已调淡）先用；水层照旧用老的（新图水由程序画，还没接）
 	var fresh: String = DIR+"v3/"+key.trim_suffix("-late")+["-sky","",""][index]+".png"
-	if index != 1 and ResourceLoader.exists(fresh):
+	if index != 1 and PackedArt.exists(fresh):
 		path = fresh
 	var tex: Texture2D = Art.scene(path)
 	if not cache.has(key):
