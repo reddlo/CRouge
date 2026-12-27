@@ -1,17 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
      width="1024" height="1024" viewBox="0 0 512 512"
      data-object="chaihuoduo" data-level="1" data-slots="3" data-hook="245 48">
   <title>柴火垛 · 乙「压弯了架」</title>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <rect x="95" y="196" width="254" height="62" rx="15"/>
+    <path id="belly-bottom" d="M94 298L358 285A32 38 0 0 0 362 342L110 354L94 333Z"/>
+    <path id="belly-middle" d="M113 197H319A31.45 37 0 0 0 323 258H113Q97 258 97 242V213Q97 197 113 197Z"/>
+    <path id="belly-top" transform="rotate(-5 140 122)" d="M146 76H366A47.6 56 0 0 0 366 168H146L134 137L137 110Z"/>
+  </g>
+  <defs>
+    <clipPath id="log-faces" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#belly-bottom"/>
+      <use xlink:href="#belly-middle"/>
+      <use xlink:href="#belly-top"/>
+    </clipPath>
+  </defs>
+  <g id="water" inkscape:groupmode="layer" inkscape:label="水" clip-path="url(#log-faces)">
+    <!-- 只调水面 y，空 512，半桶 227.5，满 0。 -->
+    <rect id="waterline" y="512" width="512" height="512" fill="#60D6E6"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" stroke-linejoin="round">
-    <path d="M89 283L377 267L381 357L91 371Q61 332 89 283Z"/>
-    <path fill="#FFFCF3" d="M97 301L351 289L353 339L111 351L167 320L96 330Z"/>
+    <path fill-rule="evenodd" d="M89 283L377 267L381 357L91 371Q61 332 89 283Z M97 301L351 289L353 339L111 351L167 320L96 330Z"/>
     <path fill-rule="evenodd" d="M64 181H339V271H64Q30 219 64 181Z M116 200Q100 200 100 216V239Q100 255 116 255H345V200Z"/>
     <g transform="rotate(-5 140 122)">
-      <path d="M140 53H393V191H140Q96 125 140 53Z"/>
-      <path fill="#FFFCF3" d="M148 79H400V165H148L138 137L188 117L140 111Z"/>
+      <path fill-rule="evenodd" d="M140 53H393V191H140Q96 125 140 53Z M148 79H365V165H148L138 137L188 117L140 111Z"/>
       <ellipse cx="393" cy="122" rx="47.6" ry="56" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
       <path d="M415 69L389 116L434 91Z"/>
     </g>
