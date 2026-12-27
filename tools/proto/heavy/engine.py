@@ -36,6 +36,9 @@ class Result:
         self.board = battle.board
 
 
+RAMP_UNIT = 600
+
+
 class Battle(PlankOps, WaterOps):
     def __init__(self, me, foe, line, catalog, rules=RULES, nails=0, log=False, trace=False,
                  call_ticks=None):
@@ -53,6 +56,12 @@ class Battle(PlankOps, WaterOps):
         self.call_ticks = call_ticks or rules.call_ticks
         # 一边阵容里写了 call_ticks 就盖过整场的，只管这边沾水时数得多快（§19）
         self.side_ticks = [me.get("call_ticks") or self.call_ticks, foe.get("call_ticks") or self.call_ticks]
+        # 每桶最短时间（§13）：一桶按 RAMP_UNIT 份记；开关或阵容改了一声几拍的，逐桶秒数按同样比例放慢或加快
+        self.ramp_side = [bool(rules.call_ramp)] * 2
+        self.ramp_pct = [t * 100 // max(1, rules.call_ticks) for t in self.side_ticks]
+        for side in (0, 1):
+            if self.ramp_side[side]:
+                self.side_ticks[side] = RAMP_UNIT
         self.t = 0
         self.next_due = LONG                   # 最早到点的状态是哪一拍
         self.rained = 0                        # 雨已经算到第几拍
@@ -307,9 +316,9 @@ class Battle(PlankOps, WaterOps):
         if self.t < self.dry_until[side]:              # 装不进水：沾着也不涨
             return
         if self.streak == 0 and not self.free_used[side] and self.free_call[side]:
-            self.streak = self.free_call[side]          # 头一回计数免掉几拍
+            self.streak = self.free_call[side] * self.bucket_inc(side)   # 头一回计数免掉几拍
             self.free_used[side] = True
-        self.streak += 1
+        self.streak += self.bucket_inc(side)          # 逐桶最短时间：后半场每桶缩短，免得来回换着沾水耗满四十秒
         if self.streak // self.side_ticks[side] > self.called:
             self.called += 1                    # 一拍最多喊一声
             self.banked[side] = max(self.banked[side], self.called)   # 装满就锁住
@@ -555,9 +564,24 @@ class Battle(PlankOps, WaterOps):
 
     # ================= 数数和水面 =================
 
+    def bucket_ticks(self, side):
+        """这一边眼下装一桶要几拍（按正在装的那一桶算，后半场按缩短后的算）。停装、多装都按它折。"""
+        if not self.ramp_side[side]:
+            return self.side_ticks[side]
+        ramp = self.rules.call_ramp
+        tk = ramp[min(self.announced[side], len(ramp) - 1)]
+        late = self.rules.call_ramp_late
+        if len(late) == 2 and self.t >= late[0]:
+            tk = min(tk, late[1])
+        return max(1, tk * self.ramp_pct[side] // 100)
+
+    def bucket_inc(self, side):
+        """一拍装进多少份（逐桶最短时间时是 RAMP_UNIT ÷ 这一桶的拍数，平常是 1）。"""
+        return self.side_ticks[side] // self.bucket_ticks(side) if self.ramp_side[side] else 1
+
     def cut(self, side, ticks, u):
         """让那一边 N 拍装不进水（一桶的拍数按那边装一桶要几拍折，第四轮试玩：不再倒扣）。沾着也不涨。"""
-        n = ticks * self.side_ticks[side] // 10        # ticks 按一桶 10 份记，折成这一边装一桶的拍数
+        n = ticks * self.bucket_ticks(side) // 10      # ticks 按一桶 10 份记，折成这一边眼下装一桶的拍数
         self.dry_until[side] = max(self.dry_until[side], self.t + n)
         self.note("断", u, str(side), n, until=self.dry_until[side], w=self.water_of(side), done=1 if self.counted else 0,
                   w0=self.water_of(0), w1=self.water_of(1))
@@ -571,12 +595,13 @@ class Battle(PlankOps, WaterOps):
             return self.miss(u, "那边没在装水")
         if self.t < self.dry_until[side]:              # 装不进水的时候多装也不算（第四轮审查 8）
             return self.miss(u, "装不进水，没装上")
-        room = self.need[side] * self.side_ticks[side] - 1 - self.streak
+        per = self.bucket_inc(side)                    # 一拍折几份（逐桶最短时间时不止 1）
+        room = (self.need[side] * self.side_ticks[side] - 1 - self.streak) // per
         n = min(ticks, self.RUSH_MAX - self.rushed[side], room)
         if n <= 0:
             return self.miss(u, "多装已到上限")
         self.rushed[side] += n
-        self.streak += n
+        self.streak += n * per
         self.banked[side] = max(self.banked[side], self.streak // self.side_ticks[side])   # 补满的那桶当拍锁住，喊声照旧等下一拍
         self.note("抢", u, str(side), n, left=self.streak, w=self.streak, done=1 if self.counted else 0,
                   w0=self.water_of(0), w1=self.water_of(1))
