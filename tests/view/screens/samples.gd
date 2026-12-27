@@ -156,7 +156,7 @@ static func special(n: String) -> Dictionary:
 		return data("event-long")
 	if n == "event-now":
 		var v: Dictionary = data("event-reply")
-		v.top["news"] = [{"who":"","text":"磨刀石・薄，只借今晚","kind":"now"},{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
+		v.top["news"] = [{"who":"","text":"盐罐・薄，只借今晚","kind":"now"},{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
 		return v
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
