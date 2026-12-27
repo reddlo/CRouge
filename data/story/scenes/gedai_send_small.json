@@ -16,7 +16,9 @@
     ],
     "shelf": [],
     "flags_all": [],
-    "flags_none": [],
+    "flags_none": [
+      "隔代.送走小的"
+    ],
     "history": null
   },
   "weight": 3,
@@ -29,11 +31,25 @@
     },
     {
       "who": "小的",
-      "text": "水口远。"
+      "text": "水口远。",
+      "when": {
+        "flags_none": [
+          "隔代.送走小的"
+        ]
+      }
     },
     {
       "who": "隔代",
       "text": "远才有出息。老二老三老四，一个比一个远。"
+    },
+    {
+      "who": null,
+      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "when": {
+        "flags_all": [
+          "隔代.送走小的"
+        ]
+      }
     }
   ],
   "choices": [
