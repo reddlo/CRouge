@@ -38,6 +38,8 @@ var _overlay_open := false
 var _remaining := -1.0
 ## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
 var outcome: Dictionary = {}
+var _outcome_since := 0
+const OUTCOME_GUARD_MS := 600
 var _continued := false
 var clock: float = 0.0
 var ready_to_play: bool = false
@@ -313,11 +315,13 @@ func show_outcome(body: Dictionary) -> void:
 	_continued = false
 	_remaining = -1.0
 	pause()
-	# 试玩四（甲 0099）：路边战斗的结果停两秒自己往下走，点「继续」立刻走
-	if str(body.get("kind","")) == "wild" and not replay.options.get("review",false):
-		_remaining = 2.0
-		set_process(not _overlay_open)
+	# 试玩五 0468：赢和输都停在收场，等玩家点「继续」才走（不再两秒自己走）。
+	# 刚亮出来的 0.6 秒里不接继续，免得「看结果」那一下连点把结果跳过去。
+	_outcome_since = Time.get_ticks_msec()
 	_redraw()
+
+func _outcome_ready() -> bool:
+	return outcome_shown() and Time.get_ticks_msec()-_outcome_since >= OUTCOME_GUARD_MS
 
 func outcome_shown() -> bool:
 	return not outcome.is_empty() and ready_to_play and clock >= replay.score.duration-0.0001
@@ -325,7 +329,8 @@ func outcome_shown() -> bool:
 func _click(p: Vector2) -> void:
 	if outcome_shown():
 		if HUD.OUTCOME_GO.has_point(p):
-			_continue_once()
+			if _outcome_ready():
+				_continue_once()
 		elif HUD.OUTCOME_AGAIN.has_point(p):
 			_remaining = -1.0
 			seek_seconds(0)
@@ -409,7 +414,11 @@ func _show_item(ref: String) -> void:
 	if extra:
 		live += "\n" + "，".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
-	_tip.setup(replay.cards[ref],live)
+	var shown: Dictionary = replay.cards[ref]
+	if int(shown.get("side",0)) == 1:   # 点开对手的物品：卡上「对方」「我方」换成「你」「它」（第五轮 2，Copy.pov_text）
+		shown = shown.duplicate()
+		shown["foe_view"] = true
+	_tip.setup(shown,live)
 	_tip.figure.set_water(item.water)
 	_tip.figure.set_mouth(item.mouth)
 	_tip.figure.set_contents(item.stored,item.marks)
@@ -426,7 +435,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_SPACE:
-			if _remaining>=0 or outcome_shown(): _continue_once()
+			if _remaining>=0: _continue_once()
+			elif outcome_shown():
+				if _outcome_ready(): _continue_once()
 			elif playing: pause()
 			else: play()
 		KEY_S: step(-1 if event.shift_pressed else 1)
@@ -436,7 +447,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			else:
 				_ask_pause()
 		KEY_ENTER, KEY_KP_ENTER:
-			if _remaining>=0 or clock >= replay.score.duration: _continue_once()
+			if outcome_shown():
+				if _outcome_ready(): _continue_once()
+			elif _remaining>=0 or clock >= replay.score.duration: _continue_once()
 			elif not playing: play()
 		_: return
 	get_viewport().set_input_as_handled()
