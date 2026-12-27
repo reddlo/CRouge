@@ -98,7 +98,7 @@ func p_wild_weight_tier() -> void:
 
 ## 7. 几处字。
 func p_words() -> void:
-	ok(not RunWords.shop_name("挨个儿").contains("的的"), "放账的商店不多一个的：%s" % RunWords.shop_name("挨个儿"))
+	ok(not RunWords.shop_name("挨个儿").contains("的的"), "记账的商店不多一个的：%s" % RunWords.shop_name("挨个儿"))
 	ok(RunWords.qty(2) == "两", "二件写两件")
 	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
 	s["day"] = 5
