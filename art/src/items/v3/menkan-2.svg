@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="menkan" data-name="门槛" data-slots="1" data-tier="2" data-hook="256 346" data-mouth="256 368" data-open="256 478">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M91 29 H128 V339 H89 Z M382 28 H423 V339 H382 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M76 270 H435 V446 L414 463 H91 L76 448 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M80 17 H141 V266 H80 Z M371 17 H432 V266 H371 Z M97 38 H124 V253 H97 Z M389 38 H415 V253 H389 Z"/>
+    <path d="M380 237 L401 197 L388 204 L380 199 Z"/>
+    <path fill-rule="evenodd" d="M61 315 H451 V454 L429 466 L421 479 H83 L61 458 Z M87 331 H425 V444 L411 455 H96 L87 444 Z"/>
+    <path d="M50 253 H462 V337 H50 Z M77 276 V317 H435 V276 Z"/>
+    <circle cx="317" cy="199" r="54"/>
+    <path d="M64 389 L111 374 L91 392 L111 405 L64 401 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M282 186 Q291 158 322 161 L304 167 Z"/>
+    <path d="M286 262 H404 L385 268 Z"/>
+  </g>
+</svg>
