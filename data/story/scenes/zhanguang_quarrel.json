@@ -48,6 +48,14 @@
         },
         {
           "help": "沾光"
+        },
+        {
+          "stall": {
+            "who": "沾光",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {
@@ -81,6 +89,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

@@ -174,7 +174,8 @@ func r_marks_losses() -> void:
 	var m2: Array = RunMarks.of_choice(s, sc["choices"][2]["now"], {}, sc["choices"][2]["later"])
 	ok(m2.any(func(x): return str(x).contains("2 根钉子")), "绕开走写钉子多 2 根：%s" % str(m2))
 	var many: Array = RunMarks.of_choice(s, [{"money": 5}, {"gain_item": {}}, {"money": -3}, {"switch": {"who": "all", "key": "nails", "v": 1, "span": "run"}}], {})
-	ok(many.size() == 2 and str(many[0]).contains("花 3 金币") and str(many[1]).contains("钉子"), "放不下时先省好处：%s" % str(many))
+	# 盲评 12-27：坏处占满两句也要留一句好处（给东西却没写算错）
+	ok(many.size() == 3 and many.has("（花 3 金币）") and str(many).contains("钉子") and many.has("（得 5 金币）"), "坏处照写，好处至少留一句：%s" % str(many))
 
 
 ## 10. 「明天起，对方装水都快一点」真生效：只拨对方那一边。

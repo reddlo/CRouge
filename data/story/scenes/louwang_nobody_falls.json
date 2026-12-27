@@ -51,9 +51,9 @@
         {
           "stall": {
             "who": "漏网",
-            "mod": "goods",
-            "v": 1,
-            "days": 1
+            "mod": "first_off",
+            "v": 2,
+            "days": 2
           }
         }
       ],

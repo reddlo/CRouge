@@ -69,6 +69,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

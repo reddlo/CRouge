@@ -67,7 +67,14 @@
     {
       "text": "站到它正底下",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "gain_part": {
+            "slot": "mouth",
+            "from": "倒倒"
+          }
+        }
+      ],
       "reply": {
         "who": "倒倒",
         "text": "您站那儿，我就当您要接东西。"

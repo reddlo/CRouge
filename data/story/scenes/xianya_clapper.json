@@ -49,6 +49,14 @@
         },
         {
           "help": "响得很"
+        },
+        {
+          "stall": {
+            "who": "响得很",
+            "mod": "first_off",
+            "v": 3,
+            "days": 2
+          }
         }
       ],
       "reply": {
@@ -85,6 +93,14 @@
         },
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

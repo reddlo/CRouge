@@ -82,6 +82,19 @@ func run() -> void:
 	print("PASS" if not bad else "FAIL %d" % bad)
 	quit(1 if bad else 0)
 
+## 名词解释一页一页往后翻，直到这个词的热区出现；翻满一圈还没有就停（调用处会报「缺少」）。
+func turn_to(page: Screen, id: String) -> void:
+	var book: Variant = page.get("book")
+	var total: int = int(book.pages()) if book != null else 0
+	for i: int in total:
+		if not page.zone(id).is_empty() or page.zone("wpage_next").is_empty():
+			return
+		page.point_at(page.zone("wpage_next").rect.get_center())
+		page.click(true)
+		page.click(false)
+		await process_frame
+		await process_frame
+
 func interact_sample(page: Screen, n: String) -> int:
 	# 真局画面可能先摆着前一步的剧情后续台词（top.news）；这里查的是底下那页，台词由 news.gd 查。
 	if page.overlay in ["news","morning"] and not n.begins_with("news-") and not n.begins_with("morning") and not Samples.actions(n).is_empty():
@@ -94,6 +107,10 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	for command: String in Samples.actions(n):
+		if command.begins_with("?"):
+			# 名词解释里的词：从当前页往后翻，翻遍所有页去找，不写死在第几页
+			command = "@"+command.substr(1)
+			await turn_to(page,command.substr(1))
 		var id: String = command.trim_prefix("@").trim_prefix("~")
 		if page.zone(id).is_empty():
 			print(n," 缺少 ",id)
