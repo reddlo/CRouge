@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yagangshi" data-name="压缸石" data-slots="1" data-tier="1" data-hook="244 63" data-mouth="248 199" data-open="256 445">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249"></g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M127 226 H387 C483 289 413 411 358 439 H157 C101 411 29 289 127 226 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M63 195 L67 57 L159 17 L251 33 L288 18 L414 47 L444 165 L425 214 L251 203 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M127 226 H387 C483 289 413 411 358 439 H157 C101 411 29 289 127 226 Z"/>
+    <path d="M100 189 H407 L394 247 H111 Z M119 170 L393 182 L395 204 L128 208 Z M131 412 H383 L366 468 H148 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M74 159 L94 87 L163 46 Z M256 46 L397 80 L351 57 Z M126 205 L347 219 L173 220 Z M167 435 Q249 447 334 435 Q253 458 167 435 Z"/>
+  </g>
+</svg>
