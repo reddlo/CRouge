@@ -1,0 +1,16 @@
+{
+ "tier": 1,
+ "seed": 3219262490,
+ "answers": {
+  "1": {
+   "id": "chenweng",
+   "name": "沉瓮",
+   "cells": 2
+  },
+  "2": {
+   "id": "dinggang",
+   "name": "水缸",
+   "cells": 2
+  }
+ }
+}
