@@ -61,11 +61,7 @@
     {
       "text": "把方子翻过来看",
       "need": [],
-      "now": [
-        {
-          "flag": "你.看过满字条"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",
@@ -78,7 +74,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.问过垫子的背"
+          "stall": {
+            "who": "掂掂",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {

@@ -177,6 +177,7 @@
       "days": "int"
     },
     "step": null,
+    "peek": "str",
     "help": "str",
     "place": {
       "where": "str",

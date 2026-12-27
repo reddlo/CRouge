@@ -37,7 +37,7 @@
       "need": [],
       "now": [
         {
-          "flag": "今晚.明晚对手亮"
+          "peek": "next_foe"
         }
       ],
       "reply": {
@@ -58,7 +58,7 @@
           "money": -1
         },
         {
-          "flag": "今晚.明晚对手亮"
+          "peek": "next_trick"
         }
       ],
       "reply": {

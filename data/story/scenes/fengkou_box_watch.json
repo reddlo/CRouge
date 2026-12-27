@@ -50,11 +50,7 @@
     {
       "text": "去那只匣子跟前站着",
       "need": [],
-      "now": [
-        {
-          "flag": "你.站过匣子跟前"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",
@@ -86,7 +82,16 @@
     {
       "text": "站上封口坛那块板",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
+        }
+      ],
       "reply": {
         "who": null,
         "text": "",

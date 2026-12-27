@@ -30,8 +30,15 @@ func default_reading() -> Dictionary:
 	return super.default_reading()
 
 func reset_page() -> void:
+	var kept: int = chosen
+	var kept_offset: int = offset
 	super.reset_page()
 	ordered()
+	# 同一页刷新（整理了架子）：翻到哪页、选的哪件都留着；那件没了或不能选了才重选（第五轮 1）
+	if refreshed and kept >= 0 and kept < body.options.size() and body.options[kept].get("ok",true):
+		offset = clampi(kept_offset,0,maxi(0,body.options.size()-1))
+		chosen = kept
+		return
 	offset = 0
 	select_first()
 
@@ -104,7 +111,7 @@ func draw_pick(i: int, x: float) -> void:
 	var px: int = 30 if large else 24
 	var rows: int = clampi(wrap_text(_body,desc,px,362).size(),1,6)
 	var desc_h: float = maxf(68,rows*px*1.17+6)
-	slab(Rect2(x-189,389,378,52+desc_h),LIVE if live else (INK if ok else PLUM),-6)
+	slab(Rect2(x-189,389,378,52+desc_h+20),LIVE if live else (INK if ok else PLUM),-6)   # 底下留 20 的边，第二行不贴底（第五轮 7）
 	var fg: Color = INK if live else PAPER
 	words(Rect2(x-180,389,360,53),"%d   %s" % [order.find(i)-offset+1,op.name],34,fg,true,1)
 	words(Rect2(x-181,440,362,desc_h),desc,24,fg,false,1,rows)

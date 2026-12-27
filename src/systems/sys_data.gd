@@ -78,6 +78,9 @@ static func _index(list: Variant, file: String, errors: Array, key: String = "id
 
 static func _load_items(errors: Array) -> Dictionary:
 	var out := {}
+	# 校准系数读 data/tune.json，和物品表（rules/catalog.gd）一样盖在物品上。
+	# 不盖的话，装了配件、强化的那件按物品表原始系数重算，数字整个跳一截（第五轮试玩：搓团垫写少 15%，瘸腿凳反而变重）
+	var tune: Variant = _read("res://data/tune.json", errors) if FileAccess.file_exists("res://data/tune.json") else {}
 	var dir := DirAccess.open(ITEM_DIR)
 	if dir == null:
 		errors.append("%s 打不开" % ITEM_DIR)
@@ -92,6 +95,8 @@ static func _load_items(errors: Array) -> Dictionary:
 			continue
 		for row in list:
 			if row is Dictionary and row.has("id"):
+				if tune is Dictionary and tune.has(row["id"]):
+					row["tune"] = int(tune[row["id"]])
 				out[row["id"]] = row
 	return out
 

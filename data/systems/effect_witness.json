@@ -3,7 +3,7 @@
  "w": {
   "dent/aishu": {
    "host": "bahesheng",
-   "n": 0.0,
+   "n": 4.0,
    "tier": 1.0
   },
   "dent/busuan": {
@@ -147,7 +147,7 @@
    "tier": 1.0
   },
   "part/c03": {
-   "host": "baofu",
+   "host": "bantongshui",
    "n": 0.0,
    "tier": 1.0
   },
@@ -197,7 +197,7 @@
    "tier": 1.0
   },
   "part/c13": {
-   "host": "baofu",
+   "host": "bantongshui",
    "n": 0.0,
    "tier": 1.0
   },
@@ -222,7 +222,7 @@
    "tier": 1.0
   },
   "part/c18": {
-   "host": "baofu",
+   "host": "bantongshui",
    "n": 0.0,
    "tier": 1.0
   },
@@ -467,7 +467,7 @@
    "tier": 1.0
   },
   "quest/banjuhua": {
-   "host": "changduantui",
+   "host": "bahesheng",
    "n": 0.0,
    "tier": 1.0
   },

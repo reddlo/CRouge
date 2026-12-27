@@ -35,9 +35,13 @@ func _run() -> void:
 		bad.append("重看战斗就走了")
 	view.seek_seconds(view.replay.score.duration)
 	view._click(HUD.OUTCOME_GO.get_center())
+	if went[0] != 0:
+		bad.append("收场刚亮出来就被点走了")
+	view._outcome_since -= 1000
+	view._click(HUD.OUTCOME_GO.get_center())
 	if went[0] != 1:
 		bad.append("点「继续」没走 %d" % went[0])
-	# 试玩四（甲 0099）：路边战斗写一句结果，两秒后自己往下走
+	# 试玩五 0468：路边战斗赢、输都停在收场，玩家点了才走
 	view.seek_seconds(view.replay.score.duration)
 	view.show_outcome({"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"竹匾"}]},"lives":3})
 	view._redraw()
@@ -48,10 +52,24 @@ func _run() -> void:
 	for want: String in ["胜利|","拿到：2 金币、竹匾|","路边战斗赢了"]:
 		if not texts.contains(want):
 			bad.append("路边战斗收场没写「%s」" % want.trim_suffix("|"))
-	view._process(2.1)
+	view._process(3.0)
+	if went[0] != 1:
+		bad.append("路边战斗收场自己走了 %d" % went[0])
+	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":3})
+	view._redraw()
+	await process_frame
+	texts = ""
+	for e: Dictionary in Cut.tracked(view._overlay):
+		texts += str(e.text)+"|"
+	for want: String in ["失败|","路边战斗输了"]:
+		if not texts.contains(want):
+			bad.append("路边战斗输了没写「%s」" % want.trim_suffix("|"))
+	view._outcome_since -= 1000
+	view._click(HUD.OUTCOME_GO.get_center())
 	if went[0] != 2:
-		bad.append("路边战斗结果没在两秒后往下走 %d" % went[0])
+		bad.append("路边战斗输了点「继续」没走 %d" % went[0])
 	_playtest4(view,bad)
+	_banners(bad)
 	view.free()
 	for line: String in bad:
 		printerr(line)
@@ -69,12 +87,42 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 			bad.append("「%s」还会画出来" % why)
 	if Score.quiet_miss({"k":"没成","x":{"why":"没有能吃的块"}}):
 		bad.append("对玩家有用的原因被藏了")
-	var card := Replay.foe_voice({"says":[{"text":"我方变得更重时：在对方外侧放一个 9 重的方块","marks":[]}]})
+	var raw := "我方变得更重时：在对方外侧放一个重 9 的方块"
+	var card := Replay.foe_voice({"says":[{"text":raw,"marks":Replay.Phrase.marks_of(raw)}]})
 	var said: Dictionary = card.says[0]
-	if said.text != "它那边变得更重时：在你这边外侧放一个 9 重的方块":
+	if said.text != "它变得更重时：在你的外侧放一个重 9 的方块":
 		bad.append("对方的卡没换口气：" + str(said.text))
 	if not said.marks.any(func(m: Dictionary) -> bool: return m.kind == "num" and int(m.at) == said.text.find("9")):
 		bad.append("换口气后上色位置没重算")
-	var chip := Board.lever_chip({"time":"3.8 秒"},"外侧倍数 -1")
-	if chip != "×-1 3.8 秒" or Board.lever_chip({"time":"整场"},"内侧不算总重") != "×0 整场":
-		bad.append("压牌小签写成「%s」" % chip)
+	# 试玩五：两行写开，写真倍数和哪一段
+	var note := {"head":"内侧重量 ×2","short":"内侧 ×2","left":"还剩 0.5 秒"}
+	var full := Board.lever_lines(note,false)
+	if full[0] != "内侧重量 ×2" or full[1] != "还剩 0.5 秒" or Board.lever_lines(note,true)[0] != "内侧 ×2":
+		bad.append("压牌写成「%s」" % "／".join(full))
+
+
+## 统筹（第五轮）：横条一秒最多一条；快进不到 0.5 秒、加减不到总重 2% 的不出。
+func _banners(bad: PackedStringArray) -> void:
+	const View2 := preload("res://src/view/battle/battle_view.gd")
+	var checked := 0
+	for name: String in ["day3-1","day5-0","day8-1"]:
+		var b := F.battle(name)
+		b.opts.autoplay = false
+		var v := View2.new()
+		root.add_child(v)
+		assert(v.setup(b.me,b.foe,b.log,F.items(),b.opts))
+		var game = v.replay
+		var at: Array[float] = []
+		for i: int in game.banner_ok:
+			checked += 1
+			var e: Dictionary = b.log[i]
+			var t: float = game.score.starts[i]
+			if at.any(func(x: float) -> bool: return absf(x-t) < 1.0):
+				bad.append("%s 一秒内出了两条横条（第 %d 条）" % [name,i])
+			at.append(t)
+			var change := absi(game.diff_changes[i])
+			if change > 0 and change < 0.02*maxi(1,game.totals[i]) and not game.score.decisive.has(i):
+				bad.append("%s 第 %d 条只加减 %d 也出了横条" % [name,i,change])
+		v.free()
+	if checked == 0:
+		bad.append("样本里一条横条都没出")

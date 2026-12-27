@@ -61,13 +61,28 @@ static func share_sum(acts: Array) -> int:
 
 
 ## 每个 share 和 k_share 乘 num ÷ den，至少 1。v 写死的数不动。
+## share 是整数，小的 share 乘完取整会差好几个点（23 × 85% = 19.55 → 19，少了 2.6 个点）：
+## 取整丢掉的那点补进 odds（算数时整份乘上去的百分数），乘出来的数和 num ÷ den 对得上（第五轮试玩：配件说明和实际差超过 2 个点算错）。
 static func scale(acts: Array, num: int, den: int) -> Array:
 	var out: Array = []
+	var d := maxi(den, 1)
 	for a in acts:
 		var b: Dictionary = a.duplicate(true)
-		for key in ["share", "k_share", "top_share"]:
-			if b.has(key):
-				b[key] = maxi(1, int(b[key]) * num / maxi(den, 1))
+		if b.has("share"):
+			var want := int(b["share"]) * num                 # 真想要的 share × den
+			var got := maxi(1, want / d)
+			b["share"] = got
+			var odds := int(b.get("odds", 100))
+			var fixed := maxi(1, (odds * want + got * d / 2) / (got * d))   # 四舍五入
+			if fixed != odds:
+				b["odds"] = fixed
+			for key in ["k_share", "top_share"]:            # odds 整个动作一起乘：这两样按 odds 的变化折回去
+				if b.has(key):
+					b[key] = maxi(1, (int(b[key]) * num * odds + d * fixed / 2) / (d * fixed))
+		else:
+			for key in ["k_share", "top_share"]:
+				if b.has(key):
+					b[key] = maxi(1, int(b[key]) * num / d)
 		out.append(b)
 	return out
 

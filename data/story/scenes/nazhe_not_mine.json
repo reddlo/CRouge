@@ -56,6 +56,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -71,11 +79,7 @@
           "here": "撑着"
         }
       ],
-      "now": [
-        {
-          "flag": "撑着.被问过石头"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

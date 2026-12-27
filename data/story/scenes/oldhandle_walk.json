@@ -61,9 +61,6 @@
             "from": "old_handle",
             "tier": "today"
           }
-        },
-        {
-          "flag": "旧提手.吐了"
         }
       ],
       "reply": {
@@ -93,12 +90,6 @@
       "now": [
         {
           "lose_item": "$gift"
-        },
-        {
-          "place": {
-            "where": "板缝",
-            "d": -1
-          }
         },
         {
           "fam_open": {

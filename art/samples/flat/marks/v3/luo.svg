@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="luo" data-name="堆叠">
+  <title>堆叠</title>
+  <path fill="#181926" d="M12 42H52Q54 42 54 44V56Q54 58 52 58H12Q10 58 10 56V52L19 49L10 48V44Q10 42 12 42Z"/>
+  <rect x="14" y="24" width="29" height="14" rx="2" fill="#181926"/>
+  <rect x="25" y="5.8" width="14" height="14" rx="2" fill="#181926" transform="rotate(9 32 12.8)"/>
+  <path fill="#594469" d="M43 26L31 30L43 34Z"/>
+</svg>

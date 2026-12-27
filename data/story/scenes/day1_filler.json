@@ -47,7 +47,12 @@
       "need": [],
       "now": [
         {
-          "flag": "你.站过当中"
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -59,11 +64,7 @@
     {
       "text": "去看远处那块平板",
       "need": [],
-      "now": [
-        {
-          "flag": "你.看过平板"
-        }
-      ],
+      "now": [],
       "reply": {
         "who": null,
         "text": "",

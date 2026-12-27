@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="states" data-object="open" data-name="加速">
+  <title>加速</title>
+  <path fill="#181926" d="M11 34H53L49 51Q48.5 53 46.5 54L39 57V43H25V57L17.5 54Q15.5 53 15 51Z"/>
+  <path fill="#181926" d="M5 21H59V25L55 25L42 35H22L9 25H5Z"/>
+  <path fill="#FFFCF3" d="M16 21H48L36 32H28Z"/>
+  <path fill="#60D6E6" d="M15 5C16 8 19.5 11 19.5 14A4.5 4.5 0 0 1 10.5 14C10.5 11 14 8 15 5Z M32 5C34 10 39 14 39 18A7 7 0 0 1 25 18C25 14 30 10 32 5Z M49 5C50 8 53.5 11 53.5 14A4.5 4.5 0 0 1 44.5 14C44.5 11 48 8 49 5Z"/>
+</svg>

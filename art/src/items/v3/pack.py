@@ -1,0 +1,436 @@
+"""平涂新稿（v3）打包、检查、拼图。仓库根目录运行：
+
+    py -3 -B art/src/items/v3/pack.py pack [编号 ...]      导成 assets/art/items/<编号>/，省略编号打包 v3 里全部
+    py -3 -B art/src/items/v3/pack.py check [编号 ...]     只检查，不写
+    py -3 -B art/src/items/v3/pack.py sheet 批名 [编号 ...] 拼一张整图到 art/src/items/v3/sheets/批名.png
+    py -3 -B art/src/items/v3/pack.py marks                小图标 art/samples/flat/marks/v3/ 进 assets/art/marks
+    可加 --src 目录 --out 目录（试通用），--engine 打包后用 Godot 无界面导入验一遍。
+
+源稿：art/src/items/v3/<编号>-<0..3>.svg，512 见方，分层 pad（垫色）、belly（肚子）、ink（墨）、cuts（刀口），
+水层 water 可有可无但必须是空的。根节点 data-hook、data-mouth、data-open 各为 "x y"（512 坐标），四级相同。
+成品和老图同一套规矩：宽 240×格数−26，高至多 436，四级共用画布；meta.json 里 hook/mouth/open 换算到成品像素，
+开口横坐标是半宽，belly 是四级肚子遮罩的 [上沿, 下沿]。没有新稿的物品不动，照旧用老图。
+依赖：Pillow、resvg-py（见 art/src/items/README.md 的安装行）。
+"""
+
+import argparse
+import itertools
+import json
+import math
+import re
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from io import BytesIO
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import resvg_py
+from PIL import Image, ImageChops, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+SRC = HERE
+OUT = ROOT / "assets/art/items"
+SHEETS = HERE / "sheets"
+MARK_SRC = ROOT / "art/samples/flat/marks/v3"
+MARK_OUT = ROOT / "assets/art/marks"
+SAMPLES = ("menhu", "chaihuoduo", "chengtuo")
+
+SVG = "http://www.w3.org/2000/svg"
+ET.register_namespace("", SVG)
+ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+ET.register_namespace("inkscape", "http://www.inkscape.org/namespaces/inkscape")
+
+INK, PAPER, PAD_A, PAD_B, WATER = "#181926", "#FFFCF3", "#594469", "#748249", "#60D6E6"
+COLORS = {INK, PAPER, PAD_A, PAD_B}
+LAYERS = ("pad", "belly", "ink", "cuts")
+BANNED_TAGS = {"linearGradient", "radialGradient", "filter", "pattern", "mask", "image", "text", "feGaussianBlur"}
+BANNED_ATTRS = ("filter", "opacity", "fill-opacity", "stroke-opacity", "mask")
+TIER_IOU = 0.95      # 同一件四级两两的 64 像素剪影重合度上限
+CROSS_IOU = 0.85     # 和同格数别的物品比（老线验收用的同一个数）
+BELLY_MIN = 0.30
+# 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
+BELLY_EXEMPT = {"chaihuoduo": 0.25}
+
+
+def tag(el):
+    return el.tag.rsplit("}", 1)[-1]
+
+
+def cells_table():
+    table = {}
+    for path in (ROOT / "data/items").glob("*.json"):
+        for it in json.loads(path.read_text("utf8")):
+            table[it["id"]] = int(it["cells"])
+    return table
+
+
+def raster(svg_text, width=None):
+    data = resvg_py.svg_to_bytes(svg_string=svg_text, width=width, skip_system_fonts=True)
+    return Image.open(BytesIO(bytes(data))).convert("RGBA")
+
+
+class Tier:
+    """一级的源稿。"""
+
+    def __init__(self, path):
+        self.path = path
+        self.root = ET.parse(path).getroot()
+        self.layers = {el.get("id"): el for el in self.root if tag(el) == "g"}
+        self.defs = [el for el in self.root if tag(el) == "defs"]
+
+    def point(self, key):
+        raw = self.root.get("data-" + key)
+        return tuple(float(v) for v in re.split(r"[\s,]+", raw.strip())) if raw else None
+
+    def svg(self, names, view, size):
+        x, y, w, h = view
+        body = "".join(ET.tostring(d, encoding="unicode") for d in self.defs)
+        body += "".join(ET.tostring(self.layers[n], encoding="unicode")
+                        for n in [el.get("id") for el in self.root if tag(el) == "g"] if n in names)
+        return (f'<svg xmlns="{SVG}" xmlns:xlink="http://www.w3.org/1999/xlink" '
+                f'width="{size[0]}" height="{size[1]}" viewBox="{x:.4f} {y:.4f} {w:.4f} {h:.4f}">{body}</svg>')
+
+    def render(self, names, view=(0, 0, 512, 512), size=(1024, 1024)):
+        return raster(self.svg(names, view, size))
+
+    def problems(self):
+        """源稿本身的毛病：分层、颜色、水、渐变滤镜。"""
+        out = []
+        missing = [n for n in LAYERS if n not in self.layers]
+        if missing:
+            out.append(f"缺层 {missing}")
+        for el in self.root.iter():
+            name = tag(el)
+            if name in BANNED_TAGS:
+                out.append(f"有 {name}")
+            for attr in BANNED_ATTRS:
+                if el.get(attr) not in (None, "1", "1.0"):
+                    out.append(f"有 {attr}={el.get(attr)}")
+            style = el.get("style") or ""
+            if re.search(r"opacity|filter|gradient|url\(#(?!inside)", style):
+                out.append(f"style 里有 {style}")
+            for attr in ("fill", "stroke"):
+                v = (el.get(attr) or "").strip()
+                for m in re.findall(rf"{attr}\s*:\s*([^;]+)", style):
+                    v = m.strip()
+                if not v or v == "none" or v.startswith("url("):
+                    continue
+                if v.upper() == WATER.upper():
+                    if not self.in_water(el):
+                        out.append("水蓝出现在水层以外")
+                elif v.upper() not in {c.upper() for c in COLORS}:
+                    out.append(f"颜色 {v} 不在四色里")
+        if "water" in self.layers:
+            pic = self.render({"water"})
+            if pic.getchannel("A").getbbox():
+                out.append("水层画了水（交稿只交空肚子）")
+        return sorted(set(out))
+
+    def in_water(self, el):
+        water = self.layers.get("water")
+        return water is not None and any(x is el for x in water.iter())
+
+
+def tiers(key, src):
+    paths = [src / f"{key}-{i}.svg" for i in range(4)]
+    missing = [p.name for p in paths if not p.exists()]
+    if missing:
+        raise SystemExit(f"{key} 缺 {missing}")
+    return [Tier(p) for p in paths]
+
+
+def anchors(ts, key):
+    """四级吊点、接雨口、开口必须一样。缺的从图上推一个并报出来。"""
+    notes = []
+    pts = {}
+    for name in ("hook", "mouth", "open"):
+        vals = [t.point(name) for t in ts]
+        if any(v is None for v in vals):
+            notes.append(f"缺 data-{name}，用推算值")
+            vals = [guess(t, name) for t in ts]
+        if len(set(vals)) != 1:
+            notes.append(f"四级 data-{name} 不一样 {vals}")
+        pts[name] = vals[0]
+    return pts, notes
+
+
+def guess(t, name):
+    dry = t.render({"pad", "belly", "ink"}).getchannel("A").getbbox()
+    belly = t.render({"belly"}).getchannel("A").getbbox() or dry
+    x0, y0, x1, y1 = (v / 2 for v in dry)
+    if name == "hook":
+        return ((x0 + x1) / 2, y0)
+    if name == "mouth":
+        return ((belly[0] + belly[2]) / 4, belly[1] / 2)
+    return ((x0 + x1) / 2, y1)
+
+
+class Frame:
+    """四级共用的成品画布。cx 是开口横坐标，落在半宽上。"""
+
+    def __init__(self, cells, ts, cx):
+        boxes = [t.render({"pad", "belly", "ink"}).getchannel("A").getbbox() for t in ts]
+        x0 = min(b[0] for b in boxes) / 2
+        y0 = min(b[1] for b in boxes) / 2
+        x1 = max(b[2] for b in boxes) / 2
+        y1 = max(b[3] for b in boxes) / 2
+        self.width = cells * 240 - 26
+        half = max(cx - x0, x1 - cx, 1)
+        self.scale = min((self.width - 2) / (2 * half), 434 / (y1 - y0))
+        self.height = min(436, math.ceil((y1 - y0) * self.scale) + 2)
+        self.cx, self.my = cx, (y0 + y1) / 2
+
+    @property
+    def view(self):
+        w, h = self.width / self.scale, self.height / self.scale
+        return (self.cx - w / 2, self.my - h / 2, w, h)
+
+    def convert(self, pt):
+        return [round(self.width / 2 + (pt[0] - self.cx) * self.scale),
+                round(self.height / 2 + (pt[1] - self.my) * self.scale)]
+
+    def images(self, t):
+        size = (self.width, self.height)
+        dry = t.render({"pad", "belly", "ink"}, self.view, size)
+        belly = t.render({"belly"}, self.view, size).getchannel("A")
+        ink = t.render({"ink"}, self.view, size).getchannel("A")
+        mask = Image.new("RGBA", size, "white")
+        mask.putalpha(ImageChops.subtract(belly, ink))
+        cuts = t.render({"cuts"}, self.view, size)
+        return dry, mask, cuts
+
+
+def silhouette(pic, side=64):
+    alpha = pic.getchannel("A")
+    box = alpha.getbbox()
+    crop = alpha.crop(box)
+    k = side / max(crop.size)
+    small = crop.resize((max(1, round(crop.width * k)), max(1, round(crop.height * k))), Image.LANCZOS)
+    out = Image.new("L", (side, side), 0)
+    out.paste(small, ((side - small.width) // 2, (side - small.height) // 2))
+    return out.point(lambda v: 255 if v >= 128 else 0)
+
+
+def iou(a, b):
+    inter = ImageChops.darker(a, b).histogram()[255]
+    union = ImageChops.lighter(a, b).histogram()[255]
+    return inter / max(1, union)
+
+
+def edge_problems(pic):
+    out = []
+    a = pic.getchannel("A")
+    w, h = a.size
+    border = [a.getpixel((x, 0)) for x in range(w)] + [a.getpixel((x, h - 1)) for x in range(w)]
+    border += [a.getpixel((0, y)) for y in range(h)] + [a.getpixel((w - 1, y)) for y in range(h)]
+    if max(border):
+        out.append("贴边了，透明边不干净")
+    solid = a.point(lambda v: 255 if v == 255 else 0).filter(__import__("PIL.ImageFilter", fromlist=["x"]).MaxFilter(7))  # 3 像素内有实心的算尖角抗锯齿，不算碎渣
+    semi = a.point(lambda v: 255 if 0 < v < 255 else 0)
+    stray = ImageChops.subtract(semi, solid).histogram()[255]
+    if stray > 8:
+        out.append(f"有 {stray} 个孤立的半透明像素（毛边、碎渣）")
+    return out
+
+
+def build(key, src, cells):
+    """读四级、出成品，返回 (文件表, 问题表, 64 像素剪影)。"""
+    ts = tiers(key, src)
+    problems = []
+    for i, t in enumerate(ts):
+        problems += [f"{i} 级：{p}" for p in t.problems()]
+    pts, notes = anchors(ts, key)
+    problems += notes
+    frame = Frame(cells, ts, pts["open"][0])
+    files, sils, meta = {}, [], {"belly": [], "cells": cells, "size": [frame.width, frame.height]}
+    meta.update({k: frame.convert(v) for k, v in pts.items()})
+    for i, t in enumerate(ts):
+        dry, mask, cuts = frame.images(t)
+        files[f"{i}.png"], files[f"{i}-belly.png"], files[f"{i}-cuts.png"] = dry, mask, cuts
+        extent = mask.getbbox()
+        if not extent:
+            problems.append(f"{i} 级没有肚子")
+            meta["belly"].append([0, 0])
+        else:
+            meta["belly"].append([extent[1], extent[3]])
+            share = mask.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
+            body = dry.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
+            if share < BELLY_EXEMPT.get(key, BELLY_MIN) * body:
+                problems.append(f"{i} 级肚子只占 {share / max(1, body):.0%}，要三成以上")
+        problems += [f"{i} 级：{p}" for p in edge_problems(dry)]
+        sils.append(silhouette(dry))
+    for a, b in itertools.combinations(range(4), 2):
+        v = iou(sils[a], sils[b])
+        if v > TIER_IOU:
+            problems.append(f"{a} 级和 {b} 级 64 像素剪影分不开（重合 {v:.2f}）")
+    files["meta.json"] = meta
+    return files, problems, sils
+
+
+def write(key, files, out):
+    folder = out / key
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, value in files.items():
+        if name.endswith(".json"):
+            text = json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
+            (folder / name).write_text(text, encoding="utf8", newline="\n")
+        else:
+            value.save(folder / name)
+
+
+def keys_in(src):
+    return sorted({p.name.rsplit("-", 1)[0] for p in src.glob("*-[0-3].svg")})
+
+
+def job(args):
+    key, src, out, cells, do_write = args
+    files, problems, sils = build(key, src, cells)
+    if do_write:
+        write(key, files, out)
+    return key, problems, [s.tobytes() for s in sils]
+
+
+def cross_check(results, table):
+    """新图 0 级和同格数的别的物品比剪影：新图之间、新图和老图（assets 里的 0.png）。"""
+    problems = []
+    new = {k: Image.frombytes("L", (64, 64), sils[0]) for k, _, sils in results}
+    for key, sil in new.items():
+        for other, cells in table.items():
+            if other == key or cells != table[key]:
+                continue
+            if other in new:
+                if other < key:
+                    continue
+                theirs = new[other]
+            else:
+                path = OUT / other / "0.png"
+                if not path.exists():
+                    continue
+                with Image.open(path) as pic:
+                    theirs = silhouette(pic.convert("RGBA"))
+            v = iou(sil, theirs)
+            if v > CROSS_IOU:
+                problems.append(f"{key} 和 {other}（同 {cells} 格）剪影撞了（重合 {v:.2f}）")
+    return problems
+
+
+def run(keys, src, out, do_write):
+    table = cells_table()
+    unknown = [k for k in keys if k not in table]
+    if unknown:
+        raise SystemExit(f"data/items 里没有 {unknown}")
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(job, [(k, src, out, table[k], do_write) for k in keys]))
+    bad = 0
+    for key, problems, _ in results:
+        print(("通过 " if not problems else "退回 ") + key)
+        for p in problems:
+            print("   ", p)
+        bad += bool(problems)
+    cross = cross_check(results, table)
+    for p in cross:
+        print("退回", p)
+    print(f"{len(keys)} 件，{bad} 件有问题，剪影相撞 {len(cross)} 处" + ("，已写入 " + str(out) if do_write else ""))
+    return not bad and not cross
+
+
+def engine_check(keys, out):
+    sys.path[:0] = [str(HERE.parent), str(ROOT / "art/style")]
+    import engine  # noqa: E402  老线的 Godot 导入验证，按原样复用
+    if out != OUT:
+        print("--engine 只验 assets/art/items，试通目录跳过")
+        return
+    engine.verify(keys, update=False)
+
+
+# ---------- 拼图 ----------
+
+def tile(pic, side):
+    k = min(side / pic.width, side / pic.height)
+    return pic.resize((max(1, round(pic.width * k)), max(1, round(pic.height * k))), Image.LANCZOS)
+
+
+def sheet(name, keys, out):
+    rows = [k for k in SAMPLES if (out / k / "0.png").exists()] + [k for k in keys if k not in SAMPLES]
+    big, small, pad = 300, 64, 24
+    width = pad + 4 * (big + pad) + 4 * (small + 12) + pad
+    height = pad + len(rows) * (big + pad + 20)
+    canvas = Image.new("RGBA", (width, height), (233, 230, 222, 255))  # 比纸深一点，肚子的纸白看得出
+    draw = ImageDraw.Draw(canvas)
+    for r, key in enumerate(rows):
+        y = pad + r * (big + pad + 20)
+        draw.text((pad, y), key + ("  (sample)" if key in SAMPLES else ""), fill=INK)
+        for i in range(4):
+            path = out / key / f"{i}.png"
+            if not path.exists():
+                continue
+            with Image.open(path) as raw:
+                pic = raw.convert("RGBA")
+            t = tile(pic, big)
+            x = pad + i * (big + pad)
+            canvas.alpha_composite(t, (x + (big - t.width) // 2, y + 16 + big - t.height))
+            s = tile(pic, small)
+            sx = pad + 4 * (big + pad) + i * (small + 12)
+            canvas.alpha_composite(s, (sx + (small - s.width) // 2, y + 16 + big - s.height))
+        if r == len([k for k in SAMPLES if k in rows]) - 1:
+            draw.line((pad, y + big + pad + 8, width - pad, y + big + pad + 8), fill=INK, width=2)
+    SHEETS.mkdir(exist_ok=True)
+    path = SHEETS / f"{name}.png"
+    canvas.convert("RGB").save(path)
+    print("拼图", path, len(rows), "件")
+
+
+# ---------- 小图标 ----------
+
+def marks(src, out):
+    groups = {g: json.loads((out / g / "meta.json").read_text("utf8")) for g in ("families", "states")}
+    done = []
+    for path in sorted(src.glob("*.svg")):
+        key = path.stem
+        group = next((g for g, m in groups.items() if key in m["items"]), None)
+        if not group:
+            print("不认识的小图标", path.name, "（要用 families 或 states 里的编号）")
+            continue
+        root = ET.parse(path).getroot()
+        first = next((el for el in root if tag(el) == "rect"), None)
+        view = (root.get("viewBox") or "0 0 64 64").split()
+        if first is not None and first.get("x") in (None, "0") and first.get("y") in (None, "0") \
+                and first.get("width") == view[2] and first.get("height") == view[3]:
+            root.remove(first)  # 整张纸底去掉，游戏里要透明底
+        size = groups[group]["size"]
+        root.set("width", str(size[0]))
+        root.set("height", str(size[1]))
+        pic = raster(ET.tostring(root, encoding="unicode"))
+        pic.save(out / group / groups[group]["items"][key]["file"])
+        done.append(f"{group}/{key}")
+    print("小图标", len(done), "张：", " ".join(done))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=["pack", "check", "sheet", "marks"])
+    parser.add_argument("names", nargs="*")
+    parser.add_argument("--src", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--engine", action="store_true")
+    args = parser.parse_args()
+    src = (args.src or (MARK_SRC if args.action == "marks" else SRC)).resolve()
+    out = (args.out or (MARK_OUT if args.action == "marks" else OUT)).resolve()
+    if args.action == "marks":
+        marks(src, out)
+        return
+    if args.action == "sheet":
+        if not args.names:
+            parser.error("sheet 要一个批名")
+        sheet(args.names[0], args.names[1:] or keys_in(src), out)
+        return
+    keys = args.names or keys_in(src)
+    ok = run(keys, src, out, args.action == "pack")
+    if args.action == "pack" and args.engine:
+        engine_check(keys, out)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

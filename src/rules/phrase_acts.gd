@@ -294,9 +294,10 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 		var cap := rule("goo_cap")                   # 一次最多减速 5 秒，多的当场变成泥巴放下
 		if n > cap and not has_per:
 			text = text.replace(n_text + " 秒", unit(cap, "sec") + " 秒")
-			limits.append("多出的 %s 秒变成一团泥巴放下%s" % [unit(n - cap, "sec"), "" if inline else tail])
-			if not inline:
-				tail = ""
+			var tps: Array = CatalogT.default_catalog().prices.get("tier", [100, 100, 100, 100])
+			var spill := T.fdiv(rule("goo_spill") * (n - cap) * int(tps[clampi(int(cx.get("tier", 0)), 0, tps.size() - 1)]), 100 * rule("ticks_per_sec"))
+			if spill > 0:                                 # 多出的秒数当场变成泥巴放下：直接写放多重的一团（第五轮试玩：括号里的秒数像公式）
+				text += "，并放一团重 %d 的泥巴" % spill
 		elif has_per:
 			limits.append("一次减速不超过 %s 秒，多出的变成泥巴放下" % unit(cap, "sec"))
 	if kind == "goo" and act.get("keep", 0) and not has_per:   # 写了 keep 的：减速结束时在我方放一团（统筹 12-27）

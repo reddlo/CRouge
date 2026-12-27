@@ -77,7 +77,12 @@
           "money": -2
         },
         {
-          "flag": "今晚.对手全亮"
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -5,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

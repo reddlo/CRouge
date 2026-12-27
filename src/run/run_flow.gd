@@ -43,8 +43,8 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0
-	if int(s["run_no"]) < int(RunRules.FROM_RUN["handle"]):
-		s["handle"] = "plain"  # 弯法、难度阶第三局起才给挑
+	if int(s["run_no"]) < int(RunRules.FROM_RUN["handle"]) and int(s["rank_open"]) == 0:
+		s["handle"] = "plain"  # 弯法、难度阶第三局起才给挑；通关一次（开了难度）就从下一局起给挑（第五轮 17）
 		s["rank"] = 0
 	if str(s["handle"]) != "":
 		_begin(s)

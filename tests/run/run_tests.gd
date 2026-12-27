@@ -18,7 +18,7 @@ func _init() -> void:
 	for t in [
 		"t_rng", "t_new_run", "t_pure", "t_buy", "t_move_swap", "t_merge", "t_nest", "t_view_keys", "t_save_roundtrip",
 		"t_save_version", "t_determinism", "t_quest", "t_fifth_fam", "t_end_benhu", "t_wild_guarantee", "t_prices",
-		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits", "t_playtest4", "t_review4",
+		"t_count_words", "t_full_runs", "t_away_debt", "t_systems", "t_open_fams", "t_teach", "t_planks", "t_round2_quests", "t_preview", "t_foes_complete", "t_card_flaw", "t_flaw_hidden", "t_foe_bands", "t_round3", "t_round3_quest_flow", "t_round3_sys", "t_all_deliveries", "t_preview_bag", "t_card_words", "t_review2", "t_playtest3", "t_plain", "t_levels", "t_traits", "t_playtest4", "t_review4", "t_choice_marks",
 	]:
 		call(t)
 	load("res://tests/run/r2_tests.gd").new().run(ok)
@@ -777,5 +777,9 @@ func t_review4() -> void:
 
 
 ## 第四轮试玩，测试在 t_playtest4.gd。
+func t_choice_marks() -> void:
+	preload("res://tests/run/t_choice_marks.gd").new().run_all(self)
+
+
 func t_playtest4() -> void:
 	preload("res://tests/run/t_playtest4.gd").new().run_all(self)
