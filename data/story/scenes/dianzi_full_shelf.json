@@ -96,6 +96,14 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 5,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

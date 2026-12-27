@@ -57,6 +57,14 @@
       "now": [
         {
           "off_tonight": "$far"
+        },
+        {
+          "switch": {
+            "who": "foe",
+            "key": "speed",
+            "v": -3,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

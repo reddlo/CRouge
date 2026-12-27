@@ -53,6 +53,14 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -87,6 +95,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

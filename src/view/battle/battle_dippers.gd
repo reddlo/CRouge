@@ -150,33 +150,30 @@ const DEEP := Color(0.247,0.702,0.8)
 const LINE := Color(0.89,0.98,1.0)
 
 static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictionary) -> void:
-	var y := clampf(168 - 153*ratio, 15, 167.9)
-	var e := _edges(y)
+	if ratio*153.0 < 0.5:
+		return   # 不到半像素：没水可画
+	var y := clampf(168 - 153*ratio, 15, 168)
+	var e := _edges(clampf(y,15,167.9))
 	var room := maxf(0.0, minf(ratio-floor_ratio, 1.0-ratio)) * 0.9
 	var motion := m.duplicate()
 	var reach := float(m.amp) + absf(float(m.tilt))*0.5
 	if reach > room:
 		motion.amp = float(m.amp) * room / maxf(reach,0.0001)
 		motion.tilt = float(m.tilt) * room / maxf(reach,0.0001)
+	# 起伏不到半像素、或水面左右不到半像素宽：画平的
+	var wavy := (float(motion.amp) + absf(float(motion.tilt))*0.5) * 153.0 >= 0.5 and e.y - e.x >= 0.5
 	var top := PackedVector2Array()
 	for i: int in SURFACE_STEPS+1:
 		var u := float(i)/SURFACE_STEPS
-		top.append(Vector2(lerpf(e.x,e.y,u), y - 153.0*Motion.offset(motion,u)))
-	var points: Array = []
-	for q: Vector2 in top:
-		points.append_array([q.x,q.y])
-	points.append_array([42,168,-54,169])
-	if y < 156:
-		points.append_array([-74,156])
-	if y < 93:
-		points.append_array([-88,93])
+		var dy := 153.0*Motion.offset(motion,u) if wavy else 0.0
+		top.append(Vector2(lerpf(e.x,e.y,u), clampf(y - dy, 15, 168)))
 	# 深蓝只在桶底固定一薄层（12%），不跟水位走；锁住的几桶另用深色加扣盖在上面
-	Cut.poly(c,points,DEEP if ratio <= DEEP_SHARE else Cut.WATER)
+	_below(c, top, DEEP if ratio <= DEEP_SHARE else Cut.WATER)
 	if ratio > DEEP_SHARE and floor_ratio < DEEP_SHARE:
 		_fill(c,DEEP_SHARE,DEEP)
 	if y < 160:
 		c.draw_polyline(top,LINE,5.0 if ratio >= Motion.FULL_AT else 3.0)
-		if float(motion.amp) > 0.0:
+		if wavy:
 			var low := 168 - 153*floor_ratio
 			for b: Array in Motion.bubbles(motion, 1.3, 3):
 				var by := lerpf(low, y, float(b[1]) / maxf(ratio,0.001))
@@ -184,18 +181,55 @@ static func _wave_fill(c: Control, ratio: float, floor_ratio: float, m: Dictiona
 					var bx := lerpf(_edges(by).x+8, _edges(by).y-8, float(b[0]))
 					c.draw_circle(Vector2(bx,by), 4.0, LINE)
 
+## 桶肚（纸色那块）的轮廓。水 = 桶肚和「水面以下」的交：先拼一块水面以下的大区域再求交，
+## 水面怎么起伏、多低多高都不会拼出自相交或重点的多边形（ee4db6b1 上 battle_check 撞到过）。
+static var INNER := PackedVector2Array([Vector2(-98,15),Vector2(50,15),Vector2(42,168),Vector2(-54,169),Vector2(-74,156),Vector2(-88,93)])
+static var probe: Object = null   # 检查用：每个要画的多边形先交给它三角化
+
+static func _below(c: Control, surface: PackedVector2Array, color: Color) -> void:
+	var region := PackedVector2Array([Vector2(-400, surface[0].y)])
+	for q: Vector2 in surface:
+		if region[-1].distance_squared_to(q) > 0.0001:
+			region.append(q)
+	region.append_array([Vector2(400, surface[-1].y), Vector2(400, 400), Vector2(-400, 400)])
+	for piece: PackedVector2Array in Geometry2D.intersect_polygons(INNER, region):
+		_area(c, piece, color)
+
+## 画一块：重合的点先去掉，面积不到半个像素不画；三角化不了的交给检查记下（正常不会有）。
+static func _area(c: Control, pts: PackedVector2Array, color: Color) -> void:
+	var clean := PackedVector2Array()
+	for q: Vector2 in pts:
+		if clean.is_empty() or clean[-1].distance_squared_to(q) > 0.0001:
+			clean.append(q)
+	if clean.size() > 2 and clean[0].distance_squared_to(clean[-1]) <= 0.0001:
+		clean.remove_at(clean.size()-1)
+	if clean.size() < 3 or absf(_signed_area(clean)) < 0.5:
+		return
+	if probe != null:
+		probe.check(clean, str(color))
+		return
+	if Geometry2D.triangulate_polygon(clean).is_empty():
+		push_warning("水桶的水多边形三角化不了，这一块不画：%s" % clean)
+		return
+	c.draw_colored_polygon(clean, color)
+
+static func _signed_area(pts: PackedVector2Array) -> float:
+	var sum := 0.0
+	for i: int in pts.size():
+		var a := pts[i]
+		var b := pts[(i+1) % pts.size()]
+		sum += a.x*b.y - b.x*a.y
+	return sum * 0.5
+
 static func _fill(c: Control, ratio: float, color: Color = Cut.WATER) -> void:
-	var y := clampf(168 - 153*ratio, 15, 167.9)
-	var e := _edges(y)
+	if ratio*153.0 < 0.5:
+		return
+	var y := clampf(168 - 153*ratio, 15, 168)
+	var e := _edges(clampf(y,15,167.9))
+	_below(c, PackedVector2Array([Vector2(e.x,y),Vector2(e.y,y)]), color)
 	var left := e.x
 	var right := e.y
-	var points := [left,y,right,y,42,168,-54,169]
-	if y < 156:
-		points.append_array([-74,156])
-	if y < 93:
-		points.append_array([-88,93])
-	Cut.poly(c,points,color)
-	if color == Cut.WATER and y < 149:
+	if probe == null and color == Cut.WATER and y < 149:
 		Cut.cut(c,Vector2(left+4,y+11),Vector2(right-30,y+6),7,Cut.PAPER)
 		Cut.poly(c,[left,y,right,y,right-1,y+5,left+1,y+6],Cut.INK)
 

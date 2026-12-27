@@ -49,6 +49,14 @@
         },
         {
           "help": "漏网"
+        },
+        {
+          "stall": {
+            "who": "漏网",
+            "mod": "goods",
+            "v": 1,
+            "days": 2
+          }
         }
       ],
       "reply": {
@@ -63,6 +71,14 @@
       "now": [
         {
           "help": "两片"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

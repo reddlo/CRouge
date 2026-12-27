@@ -49,6 +49,14 @@
         },
         {
           "help": "响得很"
+        },
+        {
+          "stall": {
+            "who": "响得很",
+            "mod": "price",
+            "v": -1,
+            "days": 3
+          }
         }
       ],
       "reply": {
@@ -97,6 +105,14 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "speed",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {

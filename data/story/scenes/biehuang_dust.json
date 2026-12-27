@@ -52,6 +52,14 @@
       "now": [
         {
           "help": "别晃"
+        },
+        {
+          "switch": {
+            "who": "me",
+            "key": "pct",
+            "v": 4,
+            "span": "tonight"
+          }
         }
       ],
       "reply": {
@@ -95,6 +103,9 @@
       "now": [
         {
           "step": "skip_next"
+        },
+        {
+          "peek": "next_foe"
         }
       ],
       "reply": {

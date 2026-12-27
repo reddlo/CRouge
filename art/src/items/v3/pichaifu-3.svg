@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pichaifu" data-name="劈柴斧" data-slots="2" data-tier="3" data-hook="208 143" data-mouth="150 171" data-open="256 427">
+  <g transform="translate(-5.86 -13.26) scale(1.058 1.058) rotate(-13 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M211 136 Q331 171 454 135 L476 187 Q346 235 207 189 Z"/>
+    <path fill="#594469" d="M236 145 L295 151 L283 206 L226 191 Z"/>
+  </g>
+  <g transform="translate(-5.86 -13.26) scale(1.058 1.058) rotate(-13 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M75 123 L105 101 L116 49 Q194 33 244 77 L226 132 L228 154 L213 218 Q200 289 263 362 Q153 395 46 317 Q112 275 92 196 L71 160 Z"/>
+  </g>
+  <g transform="translate(-5.86 -13.26) scale(1.058 1.058) rotate(-13 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M233 140 Q351 158 453 122 L487 174 L476 202 Q347 241 218 199 Z M246 154 Q345 180 448 145 L465 187 Q364 224 235 183 Z"/>
+    <path fill-rule="evenodd" d="M63 100 Q106 66 85 7 Q214 -9 299 64 Q249 89 249 143 L231 221 Q217 302 317 372 Q146 489 8 311 Q91 277 73 192 L50 158 Z M84 132 L111 108 L122 58 Q192 49 230 86 L218 118 L217 163 L205 217 Q190 290 250 357 Q151 383 59 317 Q118 277 100 192 L82 158 Z"/>
+    <path d="M288 149 L296 151 L285 206 L277 204 Z M260 147 L268 148 L258 199 L250 198 Z"/>
+  </g>
+  <g transform="translate(-5.86 -13.26) scale(1.058 1.058) rotate(-13 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M40 324 Q142 423 292 370 Q161 443 40 324 Z M107 18 Q195 16 262 56 L206 37 Z"/>
+  </g>
+</svg>

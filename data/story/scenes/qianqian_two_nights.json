@@ -92,6 +92,14 @@
       "now": [
         {
           "money": -1
+        },
+        {
+          "stall": {
+            "who": "浅浅",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {
