@@ -52,7 +52,9 @@ STATES["dianzi"] = STATES["dianzi"] + ["rest"]          # 歇着，结局用（�
 OTHERS = ("shailiangtian", "xiangdehen", "gedai", "chengzhe", "louwang", "guotang", "meichai", "yiduzi",
           "nazhene", "zhanguang", "diandian", "biehuang", "liangpian", "aigeer", "xianyazhe")
 STATES.update({k: ["idle", "eager", "upset"] for k in OTHERS})
-NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer"}
+# 主角提手（12-27 定稿 6de241bb6）：平常、被抛起、搬东西、踩板、输了、「动了一下」结局，加选提手的六种弯法
+STATES["tishou"] = ["idle", "aloft", "carry", "stomp", "down", "last", "plain", "jia", "gou", "tao", "dou", "ding"]
+NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer", "tishou"}
 BELLY = set(STATES) - NO_BELLY
 REF_PX, OUTER_PX = 180, 6.0          # 小版：立绘长边显示 180 像素时外轮廓 6 像素（路口、商店、战前、图鉴）
 BIG_PX, BIG_OUTER = 340, 8.0         # 大版 <状态>-big.png：长边显示 340 像素（1280 宽）时外轮廓 8（事件、结局，统筹 12-27）
@@ -62,11 +64,12 @@ FILL_IDLE = False   # --fill-idle：没交齐的状态先用新的平常态顶�
 ORDER = ["dianzi", "yidui", "daodao", "qianqian", "fengkou", "shailiangtian", "xiangdehen", "gedai", "chengzhe",
          "louwang", "guotang", "meichai", "yiduzi", "nazhene", "zhanguang", "diandian", "biehuang", "liangpian",
          "aigeer", "xianyazhe"]
-SHOWN = {"dianzi": "垫子", "yidui": "豆子", "daodao": "修理匠 倒倒", "qianqian": "浅盘 浅浅", "fengkou": "封口坛",
+SHOWN = {"tishou": "提手", "dianzi": "垫子", "yidui": "豆子", "daodao": "修理匠 倒倒", "qianqian": "浅盘 浅浅", "fengkou": "封口坛",
          "shailiangtian": "晾衣杆", "xiangdehen": "铃铛", "gedai": "木盒", "chengzhe": "大口袋", "louwang": "渔网",
          "guotang": "传话管", "meichai": "包裹", "yiduzi": "气球", "nazhene": "石桩", "zhanguang": "刷子",
          "diandian": "大夫 掂掂", "biehuang": "清水瓶", "liangpian": "夹板", "aigeer": "记账的", "xianyazhe": "当铺"}
-STATE_CN = {"idle": "平常", "eager": "起劲", "upset": "受挫", "lie": "说谎", "farewell": "告别", "rest": "歇着"}
+STATE_CN = {"aloft": "抛起", "carry": "搬", "stomp": "踩", "down": "输了", "last": "动了一下", "plain": "周正",
+            "jia": "并脚", "gou": "两头钩", "tao": "弯里弯", "dou": "塌腰", "ding": "一身坑", "idle": "平常", "eager": "起劲", "upset": "受挫", "lie": "说谎", "farewell": "告别", "rest": "歇着"}
 FACINGS = {"left", "right", "front"}
 WIDTHS = {26.0, 16.0, 8.0}
 SAME_IOU, PEOPLE_IOU, ITEM_IOU = 0.80, 0.70, 0.85

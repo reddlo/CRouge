@@ -315,7 +315,7 @@ static func mood(data: Dictionary) -> String:
 func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 	var folder: String = "res://assets/art/characters/%s/" % resident_id(who)
 	state = _residents.get("states",{}).get(state,state)
-	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest"]:
+	if not state in ["idle","eager","upset","lie","farewell","last","aloft","carry","rest","stomp","down","plain","jia","gou","tao","dou","ding"]:
 		state = "idle"
 	var tex: Texture2D = image_at(folder+state+"-big.png") if big and ResourceLoader.exists(folder+state+"-big.png") else null
 	if tex == null:
@@ -330,6 +330,8 @@ func portrait(who: String, state: String, big: bool = false) -> Texture2D:
 const BIG_FROM := 300.0
 
 func person(who: String, rect: Rect2, state: String = "idle", tint: Color = Color.WHITE) -> void:
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(rect.get_center().x,rect.end.y))
 	stamp(portrait(who,state,maxf(rect.size.x,rect.size.y) > BIG_FROM),rect,tint)
 
 func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
@@ -346,7 +348,23 @@ func standing(who: String, x: float, y: float, span: float, state: String = "idl
 		_feet[fk] = Vector2(used.get_center().x,used.end.y)
 	var factor: float = span/maxf(tex.get_width(),tex.get_height())
 	var rect := Rect2(Vector2(x,y)-_feet[fk]*factor,tex.get_size()*factor)
+	if who == "提手":
+		rect = hero_squash(rect,Vector2(x,y))
 	draw_texture_rect(tex,rect,false)
+
+## 提手一点点动（统筹 12-27）：每 3.2 秒落地压一下（竖着扁 4%、横着宽 2%，0.3 秒回来），脚底不动；关掉动效就不动。
+## 画面要持续重画才看得见；不重画的页停在原样。
+func hero_squash(rect: Rect2, foot: Vector2) -> Rect2:
+	if Cut.motion <= 0:
+		return rect
+	var t: float = fmod(Time.get_ticks_msec()/1000.0, 3.2)
+	if t > 0.3:
+		return rect
+	var k: float = sin(t/0.3*PI)
+	var s := Vector2(1.0+0.02*k, 1.0-0.04*k)
+	var size: Vector2 = rect.size*s
+	var pos := Vector2(foot.x-(foot.x-rect.position.x)*s.x, foot.y-(foot.y-rect.position.y)*s.y)
+	return Rect2(pos,size)
 
 ## fill：货卡、背包、图鉴里撑满图框（留一成边）并在左下角标格数；架子和战斗照旧按格数画。
 func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -1, fill: bool = false) -> void:
