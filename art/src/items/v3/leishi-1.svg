@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="leishi" data-name="垒石" data-slots="1" data-tier="1" data-hook="247 62" data-mouth="256 281" data-open="256 468">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="cavity" d="M90 342 L115 308 L357 294 L419 347 L409 434 L372 463 H126 L90 423 Z"/>
+    <path d="M116 220 L154 169 L324 163 L380 198 L370 231 L319 246 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M73 333 L109 294 L368 282 L436 339 L420 446 L385 483 H112 L72 427 Z M99 346 L120 319 L358 309 L409 349 L395 434 L375 457 H125 L98 418 Z"/>
+    <path d="M83 274 L125 211 L341 215 L418 254 L402 301 L166 315 L96 303 Z"/>
+    <path fill-rule="evenodd" d="M100 227 L147 154 L328 147 L396 192 L382 245 L324 258 Z M135 208 L162 179 L320 173 L367 202 L363 222 L319 232 Z"/>
+    <path d="M132 146 L151 95 L310 78 L367 113 L351 163 L185 184 Z"/>
+    <path d="M196 94 L212 44 L253 12 L319 18 L354 68 L338 112 L231 122 Z"/>
+    <path d="M85 375 L127 402 L84 393 Z M318 298 L359 339 L342 296 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M215 58 L252 28 L292 33 L255 39 Z M208 99 L282 106 L324 99 L294 113 Z"/>
+    <path d="M112 270 L136 237 L185 241 L145 248 Z"/>
+    <path d="M311 469 L380 465 L403 443 L388 469 Z"/>
+  </g>
+</svg>

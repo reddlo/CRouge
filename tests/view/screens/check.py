@@ -35,17 +35,29 @@ def prepare():
     return project
 
 
+FAILED = []
+
+
 def run(project, name, *args, marker="PASS"):
+    """跑一项；不过就记下来接着跑后面的，最后统一汇总（导入失败另说，后面没法跑）。"""
     target = project if project != ROOT else OUT
     log = target / (name + ".log")
     env = dict(os.environ, APPDATA=str(target / ".appdata"))
-    with log.open("wb") as dest:
-        result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
-                                stderr=subprocess.STDOUT, timeout=240)   # 机器忙时 arrange_real 这类整局检查要一分多钟
+    try:
+        with log.open("wb") as dest:
+            result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
+                                    stderr=subprocess.STDOUT, timeout=240)   # 机器忙时 arrange_real 这类整局检查要一分多钟
+        code = result.returncode
+    except subprocess.TimeoutExpired:
+        code = "超时"
     trace = log.read_text(encoding="utf8", errors="replace")
-    if result.returncode or "ERROR" in trace or marker not in trace:
+    if code or "ERROR" in trace or marker not in trace:
         print(trace[-3200:])
-        raise RuntimeError(f"{name} 未通过，见 {log}")
+        print(f"{name} 未通过（退出码 {code}），见 {log}", flush=True)
+        if not marker:
+            raise RuntimeError(f"{name} 未通过，见 {log}")
+        FAILED.append(name)
+        return
     print(name, "导入完成" if not marker else trace.strip().splitlines()[-1], flush=True)
 
 
@@ -74,6 +86,10 @@ def main():
         run(project, test + ("-large" if "--large" in args else ""),
             "--fixed-fps", "60", "--quit-after", "20000", "-s", f"res://tests/view/screens/{test}.gd",
             "--", *args)
+    if FAILED:
+        print(f"没过 {len(FAILED)} 项：{'、'.join(FAILED)}", flush=True)
+        sys.exit(1)
+    print("全部通过", flush=True)
 
 
 if __name__ == "__main__":

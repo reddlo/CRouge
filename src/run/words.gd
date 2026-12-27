@@ -148,8 +148,9 @@ static func qty(n: int) -> String:
 	return "两" if n == 2 else RunEvents.count_words(n)
 
 
-## 昨晚那场垫子报的那句：赢的一边最后两声之间、收场时差几块；那一下晚了的是我这边最久没响的那件。
-## 打平或没有记录返回空（这句整句不出）。
+## 昨晚那场垫子报的那句（盲评 12-27 改成人话）：接在「昨晚」后面，
+## 「对方装满第三桶水的时候，你这边轻了 2」；赢的一边装满最后一桶那一刻，你这边比对方轻（重）多少。
+## 那一下晚了的是我这边最久没触发的那件。打平或没有记录返回空（这句整句不出）。
 static func battle_report(sum: Dictionary) -> Dictionary:
 	var w := int(sum.get("winner", -1))
 	if w != 0 and w != 1:
@@ -158,14 +159,11 @@ static func battle_report(sum: Dictionary) -> Dictionary:
 	for c in sum.get("calls", []):
 		if int(c["side"]) == w:
 			y = maxi(y, int(c["n"]))
-	var between := "一声也没喊满"
-	if y == 1:
-		between = "开场到第一声之间"
-	elif y > 1:
-		between = "第%s声到第%s声之间" % [RunEvents.count_words(y - 1), RunEvents.count_words(y)]
+	var who := "你" if w == 0 else "对方"
+	var when := "谁都还没装满一桶水的时候" if y <= 0 else "%s装满第%s桶水的时候" % [who, RunEvents.count_words(y)]
 	var p: Array = sum.get("pressure", [0, 0])
-	var diff := absi(int(p[0]) - int(p[1])) if p.size() >= 2 else 0
-	var text := between + ("，差%s块" % qty(diff) if diff > 0 else "，一块不差")
+	var diff := int(p[0]) - int(p[1]) if p.size() >= 2 else 0
+	var text := when + ("，你这边%s了 %d" % ["轻" if diff < 0 else "重", absi(diff)] if diff != 0 else "，两边一样重")
 	var late := ""
 	var idle := -1
 	for r in sum.get("shares", []):
@@ -255,7 +253,7 @@ static func who_show(who: String) -> String:
 	if p.is_empty():
 		return who
 	var show := str(p.get("show", who))
-	return "%s %s" % [p["role"], show] if str(p.get("role", "")) != "" else show
+	return "%s%s" % [p["role"], show] if str(p.get("role", "")) != "" else show  # 中间不空格（盲评 12-27）
 
 
 ## 「某某的商店」：显示名本来就以「的」结尾的（放账的）不再多一个的。

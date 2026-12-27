@@ -1,0 +1,112 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "tizi",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "changbinggou",
+  "tier": 2
+ },
+ {
+  "where": "商店货卡 3",
+  "id": "xiangulu",
+  "tier": 3
+ },
+ {
+  "where": "商店货卡 4",
+  "id": "qiudan",
+  "tier": 4
+ },
+ {
+  "where": "商店货卡 5",
+  "id": "pianshi",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 1 格",
+  "id": "xiangulu",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 3 格",
+  "id": "tizi",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 5 格",
+  "id": "pianshi",
+  "tier": 4
+ },
+ {
+  "where": "rack.json 架子或背包 第 6 格",
+  "id": "bantongshui",
+  "tier": 1
+ },
+ {
+  "where": "rack.json 架子或背包 第 0 格",
+  "id": "changbinggou",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 1.0 格",
+  "id": "xiangulu",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 2.0 格",
+  "id": "pianshi",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 3.0 格",
+  "id": "tizi",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 5.0 格",
+  "id": "changbinggou",
+  "tier": 2
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 7.0 格",
+  "id": "qiudan",
+  "tier": 3
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 9.0 格",
+  "id": "bantongshui",
+  "tier": 4
+ },
+ {
+  "where": "战斗 我方 第 1 格",
+  "id": "xiangulu",
+  "tier": 1
+ },
+ {
+  "where": "战斗 我方 第 2 格",
+  "id": "tizi",
+  "tier": 3
+ },
+ {
+  "where": "战斗 我方 第 4 格",
+  "id": "bantongshui",
+  "tier": 1
+ },
+ {
+  "where": "战斗 对方 第 1 格",
+  "id": "pianshi",
+  "tier": 2
+ },
+ {
+  "where": "战斗 对方 第 2 格",
+  "id": "changbinggou",
+  "tier": 4
+ },
+ {
+  "where": "战斗 对方 第 5 格",
+  "id": "guntong",
+  "tier": 2
+ }
+]

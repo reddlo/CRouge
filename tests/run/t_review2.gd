@@ -536,7 +536,7 @@ func w_report_handle_nights() -> void:
 	var sum := {"winner": 1, "pressure": [30, 32], "calls": [{"t": 70, "side": 1, "n": 1}, {"t": 80, "side": 1, "n": 2}, {"t": 90, "side": 1, "n": 3}],
 		"shares": [{"name": "门槛", "idle": 5}, {"name": "滚蛋", "idle": 40}]}
 	var rp := RunWords.battle_report(sum)
-	ok(str(rp["text"]) == "第二声到第三声之间，差两块" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
+	ok(str(rp["text"]) == "对方装满第三桶水的时候，你这边轻了 2" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
 	ok(RunWords.battle_report({"winner": 2}).is_empty(), "打平不报")
 	# 真打一晚：战后记下，明早的 {report} 填得出；并进跨局存档，下一局第一天也填得出
 	var s := RunFlow.new_run(131, "plain", 0, {})

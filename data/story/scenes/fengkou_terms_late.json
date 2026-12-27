@@ -92,11 +92,15 @@
     {
       "text": "凑近量一量它的盖子",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "peek": "next_trick"
+        }
+      ],
       "reply": {
         "who": "封口",
-        "text": "请勿提起。请勿量。",
-        "aside": "盖上两个浅印，正好一步宽。"
+        "text": "请勿量。",
+        "aside": "盖沿压着一张条：「{next_trick}」"
       },
       "later": []
     }
