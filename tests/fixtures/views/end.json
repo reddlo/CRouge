@@ -119,7 +119,7 @@
     {
      "uid": 0,
      "id": "chengganzi",
-     "name": "秤杆",
+     "name": "放大镜",
      "cells": 1,
      "cell": 4,
      "tier": 3,
@@ -149,7 +149,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "最沉的那头说了算。",
+     "flavor": "凑近看清楚。",
      "belly": null,
      "dents": [],
      "patched": {
@@ -803,7 +803,7 @@
      "every": "每 2 秒",
      "cell": 4,
      "id": "chengganzi",
-     "name": "秤杆",
+     "name": "放大镜",
      "plank": false
     },
     {
@@ -1181,7 +1181,7 @@
    {
     "uid": 28,
     "id": "sifangqian",
-    "name": "饼干桶",
+    "name": "蜂巢",
     "cells": 1,
     "cell": 1,
     "tier": 2,
@@ -1223,7 +1223,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "存着，留着过年。",
+    "flavor": "别捅。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -2398,7 +2398,7 @@
    {
     "uid": 18,
     "id": "qiantiao",
-    "name": "欠条筒",
+    "name": "白旗",
     "cells": 1,
     "cell": 9,
     "tier": 2,
@@ -2431,7 +2431,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "欠着的，都压秤。",
+    "flavor": "又举起来了。",
     "belly": null,
     "dents": [
      {
@@ -2766,7 +2766,7 @@
     "every": "每 6 秒",
     "cell": 1,
     "id": "sifangqian",
-    "name": "饼干桶",
+    "name": "蜂巢",
     "plank": false
    },
    {
@@ -3715,7 +3715,7 @@
     "every": "每 5 秒",
     "cell": 9,
     "id": "qiantiao",
-    "name": "欠条筒",
+    "name": "白旗",
     "plank": false
    },
    {
@@ -4195,7 +4195,7 @@
    {
     "uid": 30,
     "id": "chuancaikou",
-    "name": "邮筒",
+    "name": "信箱",
     "cells": 1,
     "cell": 0,
     "tier": 2,
@@ -4346,7 +4346,7 @@
    {
     "i": 0,
     "uid": 28,
-    "name": "饼干桶"
+    "name": "蜂巢"
    },
    {
     "i": 1,
@@ -4386,7 +4386,7 @@
    {
     "i": 8,
     "uid": 18,
-    "name": "欠条筒"
+    "name": "白旗"
    }
   ],
   "choices": [
