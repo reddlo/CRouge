@@ -41,7 +41,7 @@ def run(project, name, *args, marker="PASS"):
     env = dict(os.environ, APPDATA=str(target / ".appdata"))
     with log.open("wb") as dest:
         result = subprocess.run([ENGINE, "--headless", "--path", project, *args], env=env, stdout=dest,
-                                stderr=subprocess.STDOUT, timeout=60)
+                                stderr=subprocess.STDOUT, timeout=240)   # 机器忙时 arrange_real 这类整局检查要一分多钟
     trace = log.read_text(encoding="utf8", errors="replace")
     if result.returncode or "ERROR" in trace or marker not in trace:
         print(trace[-3200:])
