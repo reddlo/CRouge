@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="1024" height="1024" viewBox="0 0 512 512"
+     data-object="chaihuoduo" data-level="1" data-slots="3" data-hook="245 48">
+  <title>柴火垛 · 乙「压弯了架」</title>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <rect x="95" y="196" width="254" height="62" rx="15"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" stroke-linejoin="round">
+    <path d="M89 283L377 267L381 357L91 371Q61 332 89 283Z"/>
+    <path fill="#FFFCF3" d="M97 301L351 289L353 339L111 351L167 320L96 330Z"/>
+    <path fill-rule="evenodd" d="M64 181H339V271H64Q30 219 64 181Z M116 200Q100 200 100 216V239Q100 255 116 255H345V200Z"/>
+    <g transform="rotate(-5 140 122)">
+      <path d="M140 53H393V191H140Q96 125 140 53Z"/>
+      <path fill="#FFFCF3" d="M148 79H400V165H148L138 137L188 117L140 111Z"/>
+      <ellipse cx="393" cy="122" rx="47.6" ry="56" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
+      <path d="M415 69L389 116L434 91Z"/>
+    </g>
+    <g fill="#FFFCF3" stroke="#181926" stroke-width="16">
+      <ellipse cx="379" cy="312" rx="31.45" ry="37"/>
+      <ellipse cx="339" cy="226" rx="31.45" ry="37"/>
+    </g>
+    <path d="M306 240L342 222L314 250Z M389 274L377 311L404 283Z"/>
+    <path d="M75 342L121 375L85 457H49Z M437 342L391 375L427 457H463Z"/>
+    <path d="M26 238Q256 541 486 238L469 335Q256 579 43 335Z"/>
+    <path d="M45 155L76 162L103 337L71 333Z"/>
+  </g>
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M31.26 268Q256 552 480.74 268L473.03 312Q256 564 38.97 312Z"/>
+    <path d="M62 91L92 111L85 82L147 181H76Z"/>
+    <path fill="#594469" d="M231 44.7L257 42.5L211 365.2L184 366.5Z M205 98L256 108L250 133L199 122Z M251 118L279 136L266 149L235 128Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="none" stroke="#181926" stroke-width="8">
+    <path fill="#181926" stroke="none" d="M224 101.7L244 105.6L225 91Z M219.5 126.1L238 130L218 136Z"/>
+    <path d="M379 81A21 25 0 0 0 395 125"/>
+  </g>
+</svg>
