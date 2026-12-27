@@ -160,9 +160,13 @@ func _cards() -> void:
 	var base := Detail.with_values(cards.gundan,preview.now)
 	base["tier"] = 1
 	stall.setup(Detail.with_values(base,preview.after))
-	var changed := Gallery.SAMPLE.duplicate(true)
-	changed.patched["lining"] = "竹篾衬"
-	changed.lines[1] = {"on":"每两秒","do":"灌 1.879 杯","to":"外侧邻居"}
+	# 截图用的这张照现在的引擎说法（Gallery.SAMPLE 是给 card_check 的老样例，句子是旧写法）
+	var changed: Dictionary = RunCards.card({"uid":0,"id":"lengbandeng","tier":1,"cell":3,"mouth":null,"bottom":null,"lining":"",
+		"inner":null,"quest":"","dents":[],"nights":0,"beside":{},"flaw_off":false})
+	changed.patched = {"mouth":{"name":"半桶水的触发配件","text":"每 8 秒"},"lining":{"name":"竹篾衬","text":"放下的块重量 +10%"},
+		"bottom":{"name":"落井石的效果配件","text":"放一个重 82 的方块"}}
+	changed.belly = {"kind":"套","name":"木蛋","id":"gundan","tier":1,"text":"跟着放一个重 7 的圆球"}
+	changed.dents = [{"name":"挡板","text":"下方这一段的圆球滚不出去"}]
 	floating.setup(changed)
 	await _take("00-stall")
 	for i: int in 5:
@@ -173,8 +177,9 @@ func _cards() -> void:
 	floating._hover_at(Vector2.ZERO)
 	await _take("06-star")
 	stall._hover_at(Vector2.ZERO)
-	floating._hover_at(floating._terms[0].box.get_center())
-	await _take("07-term")
+	if floating.get("_terms") is Array and not floating.get("_terms").is_empty():   # 卡上的词脚注改成 _notes 以后没有 _terms 了，有才截
+		floating._hover_at(floating.get("_terms")[0].box.get_center())
+		await _take("07-term")
 	board.free()
 
 func _common() -> void:

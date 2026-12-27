@@ -183,7 +183,7 @@ func previews() -> void:
 	await press("back")
 	finish("预览拒绝",original,{})
 	original = await load_sample("actual")
-	check(screen.zone("own1").card.n == 137,"我的物品未取实时数")
+	check(screen.zone("own%d" % int(original.shelf.items[0].uid)).card.n == 137,"我的物品未取实时数")   # 样例改的是架上第一件
 	check(screen.zone("foe0").card.n == 126,"对面物品未取实时数")
 	finish("实数卡",original,{})
 
@@ -551,7 +551,7 @@ func reading_notes() -> void:
 		check(note.footnotes.size() == (1 if i == 3 else 2),"说明栏重绘改变计数")
 	finish("只记不同物品",sample,{})
 	sample = await load_sample("parts-note")
-	focus("own1")
+	focus("own%d" % int(sample.shelf.items[0].uid))   # 样例改的是架上第一件（按当时的货，不写死 uid）
 	await frame()
 	var peek: Variant = screen.get("peek")
 	var copy: String = ""

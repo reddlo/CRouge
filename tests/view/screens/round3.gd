@@ -66,9 +66,15 @@ func t3() -> void:
 		check(absf(bars[i].position.x-(split[i]+3)) < 1 and absf(bars[i].end.x-(split[i+1]-3)) < 1,"第 %d 段板材条和格子分界对不上 %s %s" % [i+1,bars[i],split])
 	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "我的" and e.rect.position.y < 760),"「我的」板材条还在")
 	# 指到我的第 1 格滚蛋，框出对面第 1 格的大木盆；指到大木盆（三格，开口在中间第 2 格），框出我第 2 格的钟。
-	page.point_at(page.zone("own1").rect.get_center())
+	# 按样例里当时的货：指到我第一件，框出对面盖住同一格的那件
+	var mine: Dictionary = page.view.shelf.items[0]
+	var facing: String = ""
+	for i: int in foe.size():
+		if int(foe[i].cell) <= int(mine.cell) and int(mine.cell) < int(foe[i].cell)+int(foe[i].cells):
+			facing = "foe%d" % i
+	page.point_at(page.zone("own%d" % int(mine.uid)).rect.get_center())
 	await redraw(page)
-	check(page.get("opposed") == ["foe0"],"指到滚蛋没框出正对面的大木盆 %s" % [page.get("opposed")])
+	check(page.get("opposed") == ([facing] if facing != "" else []),"指到我第一件没框出正对面的物品 %s 应 %s" % [page.get("opposed"),facing])
 	# 按样例里当时的货：找对面一件一格的，正对面就是我这边盖住同一格的那件
 	var one: int = -1
 	for i: int in foe.size():
@@ -291,15 +297,15 @@ func t13() -> void:
 		if int(action.get("i",-1)) == 1:
 			return {"ok":false,"error":"里面已经放着东西","cards":[],"drops":[],"money":0}
 		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
-			"now":{"lines":[{"on":"每 3 秒：放一个 9 重的圆球。","do":"","to":"","limit":""}],"n":9},
-			"after":{"lines":[{"on":"每 3 秒：放一个 12 重的圆球。","do":"","to":"","limit":""}],"n":12}}]}
+			"now":{"lines":[{"on":"每 3 秒：放一个重 9 的圆球。","do":"","to":"","limit":""}],"n":9},
+			"after":{"lines":[{"on":"每 3 秒：放一个重 12 的圆球。","do":"","to":"","limit":""}],"n":12}}]}
 	v["preview"] = preview
 	var page := await open(v)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
 	drawn = drawn.replace(" ","")
-	check(drawn.contains("放进去：") and drawn.contains("12重的圆球"),"指到能塞的那件没写放进去会怎样")
+	check(drawn.contains("放进去：") and drawn.contains("重12的圆球"),"指到能塞的那件没写放进去会怎样")
 	var z: Dictionary = page.zone("pick1")
 	check(not z.is_empty() and z.why == "里面已经放着东西" and drawn.contains("里面已经放着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
 	page.trigger("pick1")

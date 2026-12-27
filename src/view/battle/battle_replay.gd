@@ -579,11 +579,11 @@ const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气泡
 
 ## 落块和卡面同一种说法：「落软泥 63 → 近段 ×1，压力+63」。倍数和压力都取日志差值。
 ## 15：「放了一团重 63 的泥巴」是主句；「内侧 ×1，总重 +63」是后面小一号的那句，用「｜」隔开。
-const PUT_WORDS := {"方":"一个 %d 重的方块","圆":"一个 %d 重的圆球","软":"一团 %d 重的泥巴","气":"一个 %d 重的气泡"}
+const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球","软":"一团重 %d 的泥巴","气":"一个减重 %d 的气泡"}   # 照引擎 e6cce16b 的写法
 const SIDE_WORDS := ["","内侧","中间","外侧"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块 %d 重的"+str(e.o[4]))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一块重 %d 的"+str(e.o[4]))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
