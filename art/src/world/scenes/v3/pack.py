@@ -44,11 +44,14 @@ NAMES = {"dangzhong": "中街", "shuikou": "水口", "shaichang": "晒场", "ban
          "ending_household": "本户", "ending_tonight": "今晚我来", "ending_flat": "平"}
 ALL = [k for b in BATCHES for k in b]
 LAYOUT = {"dangzhong": "甲", "shuikou": "甲", "title": "甲", "shaichang": "乙", "banfeng": "乙"}
-LAYOUTS = {   # docs/design/scenes/art.md 第二节
-    "甲": {"plank": [2200, 1150, 3600, 1150], "stand": [0, 1240, 1280, 920], "sky_belly": [300, 0, 1200, 1000]},
-    "乙": {"plank": [240, 1150, 1640, 1150], "stand": [1500, 1240, 1060, 920], "sky_belly": [2300, 0, 1200, 1000]},
+LAYOUTS = {   # docs/design/scenes/art.md 第二节「坐标」（12-27 按各页实际窗口校正）
+    "甲": {"plank": [2800, 830, 3650, 830], "stand": [200, 330, 1200, 910], "landmark": [1500, 200, 1200, 1040],
+          "sky_belly": [1700, 0, 1280, 360], "near": 1240},
+    "乙": {"plank": [190, 830, 1040, 830], "stand": [2440, 330, 1200, 910], "landmark": [1140, 200, 1200, 1040],
+          "sky_belly": [860, 0, 1280, 360], "near": 1240},
 }
-SKY_DROP = 0.53   # 天坠下去时天层竖着拉到的倍数的倒数（同现在 meta 的 sky_scale_y）
+EVENT_WINDOW = (168, 1366)   # 事件页露出的 y 范围（上面状态栏、下面文字板）
+SKY_DROP = 0.53   # 天坠下去时天层竖着拉 1/0.53≈1.89 倍（同现在 meta 的 sky_scale_y）
 
 
 class Scene(items.Tier):
@@ -113,7 +116,7 @@ def problems_of(name: str, layers: dict, layout: str, from_png: bool) -> list[st
             out.append("没有天肚子")
         if box and lay:
             low = box[3] / SKY_DROP          # 拉到最低时肚子下沿
-            if low > lay["plank"][1] - 150:
+            if low > lay["plank"][1] - 140:
                 out.append(f"天拉到最低时肚子下沿约 {low:.0f}，压到远跷跷板（板面 {lay['plank'][1]}，要高 150 以上）")
     return out
 

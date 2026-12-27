@@ -17,6 +17,7 @@ from heavy.lab import ctx
 from retier import retier, star_lock
 
 STEP_68 = 0.12
+FRAC = {1: 0.5, 2: 0.8, 3: 1.0}   # 第 3–5 晚往旧阵容插的比例：会摆的在旧阵容上第 3–5 晚才开始输，线性插第 1、2 档太松（12-27 量）
 
 
 def shrink(items, keys, keep):
@@ -43,8 +44,8 @@ def main():
             r["by_rank"] = {}
             for k in (1, 2, 3):
                 if day <= 5:
-                    n = round(len(r["items"]) + (len(o["items"]) - len(r["items"])) * k / 3)
-                    pts = round(r["pts_pct"] + (o["pts_pct"] - r["pts_pct"]) * k / 3)
+                    n = round(len(r["items"]) + (len(o["items"]) - len(r["items"])) * FRAC[k])
+                    pts = round(r["pts_pct"] + (o["pts_pct"] - r["pts_pct"]) * FRAC[k])
                     src = shrink(o["items"], keys, n)
                 else:
                     pts = round(r["pts_pct"] * (1 + STEP_68 * k))
