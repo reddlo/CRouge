@@ -262,6 +262,7 @@ func one(rng: RandomNumberGenerator, tag: String, only_hot: bool) -> void:
 		if int(p) < 0:
 			problems.append("%s 收场重量是负的：%s" % [tag, r1["pressure"]])
 	_caps(tag, log)
+	_audio(tag, log)
 	_replay(tag, me, foe, log, r1, opts)
 	_buckets(tag, log, r1)
 	# 己
@@ -422,3 +423,18 @@ func _replay(tag: String, me: Dictionary, foe: Dictionary, log: Array, r: Dictio
 		if int(st["weights"][k]) < 0:
 			problems.append("%s 画面上 %s 这一堆是负的：%d" % [tag, k, int(st["weights"][k])])
 			break
+
+
+## 声音那一头：日志里每一条，声音都得认得（认不得会当场报错），连播和逐步两种都问。
+const AudioEvents := preload("res://src/audio/events.gd")
+var audio_unknown := {}
+
+
+func _audio(tag: String, log: Array) -> void:
+	for e in log:
+		for stepped in [false, true]:
+			if AudioEvents.cue(e, stepped) == "?":
+				var key := "%s/%s/%s" % [e["k"], str(e.get("x", {}).get("how", "")), int(e["n"]) if str(e["k"]) in ["声", "完"] else 0]
+				if not audio_unknown.has(key):
+					audio_unknown[key] = true
+					problems.append("%s 声音不认得这条日志：%s" % [tag, JSON.stringify(e).left(220)])
