@@ -27,8 +27,9 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	if top>0:
 		c.draw_rect(Rect2(0,-top-2,340,top+2),Cut.FOE)
 		c.draw_rect(Rect2(1605,-top-2,315,top+2),Cut.ME)
-	Cut.poly(c,[0,0,340,0,298,24,311,51,257,89,0,99],Cut.FOE)
-	Cut.poly(c,[1605,0,1920,0,1920,98,1704,91,1643,58],Cut.ME)
+	# 两块名牌：直边、一道斜切，边线干净
+	Cut.poly(c,[0,0,340,0,284,99,0,99],Cut.FOE)
+	Cut.poly(c,[1605,0,1920,0,1920,99,1661,99],Cut.ME)
 	Blocks.notches(c,1,Vector2(29,47),25)
 	Blocks.notches(c,0,Vector2(1893,47),25)
 	# 16：左上「对方 总重」，右上「我方 总重」。
@@ -41,8 +42,8 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 		title = standing(f) if f.has_path() else headline(f)
 	var is_title := not f.hover or playing
 	Cut.text(c,title,Rect2(389,6,1142,83),Cut.px(44),Cut.INK,is_title)
-	Cut.cut(c,Vector2(332,49),Vector2(385,47),9,Cut.INK)
-	Cut.cut(c,Vector2(1535,49),Vector2(1588,52),9,Cut.INK)
+	c.draw_line(Vector2(340,49),Vector2(385,49),Cut.INK,6)
+	c.draw_line(Vector2(1535,49),Vector2(1580,49),Cut.INK,6)
 	# 收场时控制条藏掉，只留结果那张
 	if not (done and f.game.options.get("_outcome",false)):
 		_controls(c,f,playing,speed,hovered,done,fast,waiting)
