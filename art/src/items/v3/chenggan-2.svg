@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chenggan" data-name="弹弓" data-slots="2" data-tier="2" data-hook="256 105" data-mouth="252 90" data-open="254 434">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#748249" d="M33 54 L125 30 Q166 157 250 204 Q330 154 380 28 L479 48 Q446 186 328 273 L336 414 Q256 441 175 423 L185 279 Q75 200 33 54 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path fill="#FFFCF3" d="M33 54 L125 30 Q166 157 250 204 Q330 154 380 28 L479 48 Q446 186 328 273 L336 414 Q256 441 175 423 L185 279 Q75 200 33 54 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M33 54 L125 30 Q166 157 250 204 Q330 154 380 28 L479 48 Q446 186 328 273 L336 414 Q256 441 175 423 L185 279 Q75 200 33 54 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M177 356 L329 320 L333 380 L173 415 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M175 386 L331 350"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M37 93 L133 67 L143 99 L46 129 Z M372 67 L466 88 L454 125 L361 100 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M95 96 L217 108 M299 108 L420 92"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M88 66 L232 49 M284 49 L429 62"/>
+    <path fill="#181926" d="M219 58 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M198 76 Q254 95 314 76 L308 119 Q256 140 204 119 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path fill="#181926" d="M107 144 Q136 201 210 248 Q156 211 107 144 Z M308 230 L366 168 L348 203 Z"/>
+  </g>
+</svg>
