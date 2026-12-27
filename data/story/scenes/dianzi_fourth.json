@@ -90,7 +90,10 @@
           "lose_item": "$small"
         },
         {
-          "flag": "垫子.划掉第四声"
+          "gain_part": {
+            "slot": "bottom",
+            "from": "垫子"
+          }
         }
       ],
       "reply": {

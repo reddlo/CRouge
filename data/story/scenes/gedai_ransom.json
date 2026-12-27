@@ -85,7 +85,12 @@
           "money": -1
         },
         {
-          "flag": "隔代.付过利"
+          "stall": {
+            "who": "隔代",
+            "mod": "price",
+            "v": -1,
+            "days": 2
+          }
         }
       ],
       "reply": {
