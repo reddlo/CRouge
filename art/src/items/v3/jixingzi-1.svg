@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="287 118" data-mouth="256 194" data-open="256 412">
+  <g id="pad">
+    <ellipse cx="256" cy="379" rx="58" ry="65" fill="#181926" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254)"/>
+    <ellipse cx="256" cy="122" rx="45" ry="49" fill="none" stroke="#181926" stroke-width="29" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254)"/>
+  </g>
+  <g id="belly">
+    <path d="M61 357 C141 300 66 161 224 143 Q388 121 398 273 Q405 328 451 357 L452 378 Q253 405 60 378Z" fill="#FFFCF3" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374)"/>
+  </g>
+  <g id="ink">
+    <path d="M61 357 C141 300 66 161 224 143 Q388 121 398 273 Q405 328 451 357 L452 378 Q253 405 60 378Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374)"/>
+    <path d="M148 193 Q230 212 362 192 M94 323 Q261 349 418 323" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374)"/>
+    <path d="M62 352 Q248 378 452 352 L452 385 Q249 420 60 385Z" fill="#181926" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374) translate(256 384) scale(1 0.65) translate(-256 -384)"/>
+    <path d="M151 295 Q143 239 182 221 Q165 248 151 295Z" fill="#181926" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374)"/>
+  </g>
+  <g id="cuts">
+    <path d="M93 373 Q188 385 331 377 Q246 394 93 373Z" fill="#FFFCF3" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254) translate(256 374) scale(1 1) translate(-256 -374)"/>
+    <path d="M220 403 Q222 423 251 432 Q237 424 232 404Z" fill="#FFFCF3" transform="translate(256 254) scale(0.9 0.95) translate(-256 -254)"/>
+  </g>
+</svg>
