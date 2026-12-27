@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="zhan" data-name="泥巴">
+  <title>泥巴</title>
+  <rect x="8" y="8.5" width="42" height="10" rx="2" fill="#181926" transform="rotate(-10 29 13.5)"/>
+  <path fill="#594469" d="M6 23Q5 17 10 16L45 10Q52 9 52 15C52 22 50 31 47 31C42 31 46 21 41 21C36 21 41 40 49 44C55 47 58 50 58 53Q58 58 51 57L36 55Q24 58 12 57Q5 57 6 53C7 49 14 50 19 46C25 41 23 24 18 24C13 24 16 37 10 37C7 37 8 31 6 23Z"/>
+  <path fill="#FFFCF3" d="M26 23Q28 39 24 48L32 47Q28 36 26 23Z M32 22Q33 38 38 46L46 47Q36 39 32 22Z"/>
+</svg>
