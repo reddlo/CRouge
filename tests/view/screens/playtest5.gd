@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
 
 func run() -> void:
-	for name: String in ["k1","k2","k3","k4","k5","k6"]:
+	for name: String in ["k1","k2","k3","k4","k5","k6","k7"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -198,4 +198,26 @@ func k6() -> void:
 	page.trigger("tag_"+str(tag.key))
 	await redraw(page)
 	check(page.overlay == "terms","点本事标签没打开名词解释")
+	page.free()
+
+## 小图标在白天：架子、货卡上的强化和缺陷是图标，说明栏里强化、缺陷、配件带图标；停在图标上出名字和效果。
+func k7() -> void:
+	var page: Screen = await open("shop-icons")
+	var kinds := {}
+	for t: Dictionary in page.tips:
+		kinds[str(t.title).get_slice(" · ",0)] = true
+	check(kinds.has("强化") and kinds.has("缺陷"),"架子、货卡上没登记强化、缺陷图标的悬停 %s" % [kinds.keys()])
+	if not page.tips.is_empty():
+		var t: Dictionary = page.tips[0]
+		page.point_at(t.rect.get_center())
+		await redraw(page)
+		check(page.icon_tip.visible and page.icon_tip.title == t.title,"停在图标上没出名字和效果")
+		page.point_at(Vector2(5,1075))
+		await redraw(page)
+		check(not page.icon_tip.visible,"指针挪开了说明还在")
+	page.point_at(page.zone("good1").rect.get_center())
+	await redraw(page)
+	var side: Array = page.more_tips()
+	check(side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("配件")) and side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("强化")),
+		"说明栏里配件、强化没带图标 %s" % [side.map(func(t: Dictionary) -> String: return t.title)])
 	page.free()
