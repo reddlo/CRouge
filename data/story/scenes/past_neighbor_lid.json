@@ -1,6 +1,6 @@
 {
   "id": "past_neighbor_lid",
-  "title": "隔壁一家",
+  "title": "水被隔壁截走了",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -77,7 +77,14 @@
     {
       "text": "去敲那家的盖子",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "撑着"
+        }
+      ],
       "reply": {
         "who": null,
         "text": "",

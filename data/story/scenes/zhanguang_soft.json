@@ -84,7 +84,14 @@
     {
       "text": "把粘上的那层刮回去",
       "need": [],
-      "now": [],
+      "now": [
+        {
+          "step": "skip_next"
+        },
+        {
+          "help": "沾光"
+        }
+      ],
       "reply": {
         "who": null,
         "text": "",
@@ -104,16 +111,7 @@
     {
       "text": "从它身边走开",
       "need": [],
-      "now": [
-        {
-          "stall": {
-            "who": "沾光",
-            "mod": "price",
-            "v": 1,
-            "days": 1
-          }
-        }
-      ],
+      "now": [],
       "reply": {
         "who": "沾光",
         "text": "走吧，我站在这儿等下一位。"

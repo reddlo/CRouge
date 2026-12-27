@@ -37,7 +37,7 @@
   ],
   "choices": [
     {
-      "text": "把那团东西看仔细",
+      "text": "看一眼就走",
       "need": [],
       "now": [],
       "reply": {
@@ -57,8 +57,12 @@
       ]
     },
     {
-      "text": "往薄的那边推一推",
-      "need": [],
+      "text": "把那团东西掏出来",
+      "need": [
+        {
+          "free_cell": 1
+        }
+      ],
       "now": [
         {
           "person": {
@@ -66,11 +70,18 @@
             "key": "shy",
             "days": 1
           }
+        },
+        {
+          "gain_item": {
+            "size": 1,
+            "tier": "today",
+            "from": "stall:两片"
+          }
         }
       ],
       "reply": {
         "who": "薄的",
-        "text": "推什么推。……你跟厚的说，我没动。"
+        "text": "掏什么掏！……你跟厚的说，是它先松的。"
       },
       "later": []
     },

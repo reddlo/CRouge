@@ -142,7 +142,8 @@ func meta_past_migrated() -> void:
 ## 12-27 为了图分得开换家什：只改名字、实物、闲话，编号不动。存档和跨局记录里只有编号，读回来以后卡上、图鉴、往局阵容都是新名字。
 func renamed_items_show_new_names() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
-	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "翻斗", "shiziweng": "沙漏", "huojie": "船锚"}
+	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "翻斗", "shiziweng": "沙漏", "huojie": "船锚",
+		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "路灯", "hulupiao": "照相机", "jiedou": "水龙头"}   # 第二份改名（renames2.md）
 	var dir: String = t.temp_dir("renamed")
 	var state := RunFlow.new_run(5, "plain", 0, {})
 	var uid := 900
@@ -156,10 +157,12 @@ func renamed_items_show_new_names() -> void:
 		if want.has(str(h["id"])):
 			t.ok(RunCards.card(h).get("name", "") == want[h["id"]], "读档以后 %s 叫「%s」：%s" % [h["id"], want[h["id"]], RunCards.card(h).get("name", "")])
 	var meta := RunSave.new_meta()
-	meta["past"] = [{"run": 1, "by_day": {"3": {"items": [{"id": "doudi", "tier": 0, "cell": 1}]}}}]
-	meta["seen"] = ["douyanban", "tiaoshuitong"]
+	meta["past"] = [{"run": 1, "by_day": {"3": {"items": [{"id": "doudi", "tier": 0, "cell": 1}, {"id": "yaoche", "tier": 0, "cell": 2}]}}}]
+	meta["seen"] = ["douyanban", "tiaoshuitong", "mendun"]
 	RunSave.write_json(RunSave.meta_path(dir), meta)
 	var m: Dictionary = Store.new(dir).load_meta()
 	var past: Array = m.past[0].by_day["3"].items
-	t.ok(past.size() == 1 and RunCards.card(past[0]).get("name", "") == "鱼竿", "往局阵容里的装球袋读回来叫鱼竿")
+	t.ok(past.size() == 2 and RunCards.card(past[0]).get("name", "") == "鱼竿", "往局阵容里的装球袋读回来叫鱼竿")
+	t.ok(past.size() == 2 and RunCards.card(past[1]).get("name", "") == "摇篮", "往局阵容里的摇车读回来叫摇篮，不当成旧包删掉的那只摇篮")
+	t.ok((m.seen as Array).has("mendun") and RunData.item("mendun").get("name", "") == "路灯", "图鉴里见过的门墩读回来叫路灯")
 	t.ok((m.seen as Array).has("douyanban") and RunData.item("douyanban").get("name", "") == "栅栏", "图鉴里见过的斗边板读回来叫栅栏")
