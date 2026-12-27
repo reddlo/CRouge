@@ -34,7 +34,7 @@ Items trigger by themselves. They drop blocks and balls, slip air bubbles under 
 
 Each day you get three steps: buy something, deal with a neighbour, or take on the creatures by the road for their loot.
 
-Twenty neighbours live around here — the Clothes Pole, the Balloon, the Bell, the Old Measure, the Big Sack, the Fishing Net, the Pawnshop, the doctor 掂掂 and more. Fifteen of them keep shops, and every shop has its own rule: the Beans only sell one-slot items, the Big Sack only sells big two- and three-slot pieces, and 倒倒 the fixer sells parts and can remove an item's flaw.
+Twenty neighbours live around here — the Clothes Pole, the Balloon, the Bell, the Box Stack, the Big Sack, the Fishing Net, the Pawnshop, the doctor 掂掂 and more. Fifteen of them keep shops, and every shop has its own rule: the Beans only sell one-slot items, the Big Sack only sells big two- and three-slot pieces, and 倒倒 the fixer sells parts and can remove an item's flaw.
 
 Neighbours will ask you to carry things. There are 48 errands. You carry each one inside one of your big items, and when it's delivered, that item keeps a mark from the trip.
 
