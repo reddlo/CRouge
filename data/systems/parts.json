@@ -39,7 +39,7 @@
 {"id":"d16","name":"加料底","slot":"bottom","do":[{"a":"boost_next","who":"out","share":100}],"price":3,"text":"右边的物品下一个块重量增加。"},
 {"id":"d17","name":"助推底","slot":"bottom","do":[{"a":"open","who":"out","share":100}],"price":3,"text":"让右边的物品加速一阵。"},
 {"id":"d18","name":"水壶底","slot":"bottom","do":[{"a":"pour","who":"out","share":75},{"a":"fall","shape":"方","share":30}],"price":3,"text":"让右边的物品快进，再放一个方块。"},
-{"id":"d19","name":"水管底","slot":"bottom","do":[{"a":"drain","from":"opp_full","who":"out","share":100}],"price":4,"text":"对方马上要触发的物品倒退几秒，我方右边的物品快进几秒（隔一格到手八成）。"},
+{"id":"d19","name":"水管底","slot":"bottom","do":[{"a":"drain","from":"opp_full","who":"out","share":100}],"price":4,"text":"对方马上要触发的物品倒退几秒，我方右边的物品快进几秒（隔一格只有八成效果）。"},
 {"id":"d20","name":"减速底","slot":"bottom","do":[{"a":"goo","who":"opp_fast1","share":45},{"a":"fall","shape":"软","share":55}],"price":3,"text":"让对方触发最勤的物品减速，再放一团泥巴。"},
 {"id":"d21","name":"塞子底","slot":"bottom","do":[{"a":"lid","who":"front","share":100}],"price":4,"text":"封住正对面的物品一阵。"},
 {"id":"d22","name":"加长底","slot":"bottom","do":[{"a":"arm_up","seg":"here","ticks":60,"share":70},{"a":"fall","shape":"方","share":50}],"price":3,"text":"让下方这一段倍数 +1，持续 6 秒；再放一个方块。"},

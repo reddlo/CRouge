@@ -421,6 +421,10 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("top") is Dictionary:
 		view.top.erase("morning")
 		view.top.erase("news")
+		# 真局每一页都给「剩余金币开局加多少重量」（RunLive.money_pressure），手写的样例照同一条规则补上
+		if not view.top.has("money_pressure") and view.top.has("money"):
+			var r: Dictionary = RunData.rules()
+			view.top["money_pressure"] = mini(int(view.top.money),int(r.get("money_max",20)))*int(r.get("money_w",4))
 	engine_says(view)
 	live_says(view.get("shelf"))
 	if view.get("body") is Dictionary:
@@ -877,6 +881,7 @@ static func icon_sample(n: String) -> Dictionary:
 			v.body.options[i].id = id
 			v.body.options[i].name = str(db.planks[id].get("name",id))
 			v.body.options[i].text = SysText.plank_text(id,2)
+			v.body.options[i].segs = RunPlanks.segs_of(id)   # 跟真局一样：能铺哪几段照 segs
 		v.body.laid = [{"id":ids[3],"name":str(db.planks[ids[3]].name),"seg":1,"text":SysText.plank_text(ids[3],2)}]
 		v.can = ["lay","leave"]
 		return v
