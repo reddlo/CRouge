@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 10,
-  "stage": "垫子想托你把背上揭下的一张垫背，送给郎中掂掂看看。",
+  "stage": "垫子想托你把背上揭下的一张垫背，送给大夫掂掂看看。",
   "bind": {
     "small": {
       "pick": "choose",

@@ -256,7 +256,7 @@ static func who_show(who: String) -> String:
 	return "%s%s" % [p["role"], show] if str(p.get("role", "")) != "" else show  # 中间不空格（盲评 12-27）
 
 
-## 「某某的商店」：显示名本来就以「的」结尾的（放账的）不再多一个的。
+## 「某某的商店」：显示名本来就以「的」结尾的（记账的）不再多一个的。
 static func shop_name(who: String) -> String:
 	var show := who_show(who)
 	return show + ("商店" if show.ends_with("的") else "的商店")
