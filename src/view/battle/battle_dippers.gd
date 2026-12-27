@@ -85,9 +85,13 @@ static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: 
 	var mirror := -Frame.sign_side(side)
 	var hanger := pos - Vector2(0,turn*19)
 	Cut.place(c,hanger,0,Vector2(mirror,1))
-	Cut.poly(c,[-111,7,-68,-56,-14,-85,41,-77,108,-22,152,-4,173,12,146,48,116,31,
-		86,-6,29,-53,-9,-62,-60,-32,-89,10])
-	Cut.poly(c,[-77,-62,-54,-96,46,-92,72,-40,-62,-35],Cut.team(side))
+	# 提梁：一道等粗的弧，两头落在桶沿上；名牌是一块规整的平行四边形
+	var bail := PackedVector2Array()
+	for i: int in 25:
+		var a := PI + PI * float(i) / 24.0
+		bail.append(Vector2(28, 14) + Vector2(cos(a) * 128, sin(a) * 82))
+	c.draw_polyline(bail, Cut.INK, 18.0, true)
+	c.draw_colored_polygon(PackedVector2Array([Vector2(-68,-98),Vector2(76,-98),Vector2(68,-36),Vector2(-76,-36)]), Cut.team(side))
 	Cut.place(c,Vector2.ZERO)
 	if turn > 0.0:
 		c.draw_line(hanger+Vector2(61*mirror,-31),pos+Vector2(mirror*93,75),Cut.INK,16)
@@ -96,10 +100,10 @@ static func _support(c: Control, side: int, pos: Vector2, swing: Vector2, turn: 
 static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, need: int, strike: int, m: Dictionary = {}) -> void:
 	var mirror := -Frame.sign_side(side)
 	Cut.place(c,p,rot,Vector2(mirror,1))
-	Cut.poly(c,[-129,-4,-97,-11,-53,-6,115,-9,130,1,123,29,114,34,103,169,89,190,
-		-64,192,-94,171,-106,125,-119,27,-136,21])
+	# 桶身：桶沿一条直的厚边，两侧直壁往下收，底是一道圆角。边线干净
+	Cut.poly(c,[-136,-8,132,-8,132,28,118,30,104,168,90,190,-64,192,-94,174,-106,128,-120,30,-136,28])
 	Cut.poly(c,[-98,15,50,15,42,168,-54,169,-74,156,-88,93],Cut.PAPER)
-	Cut.poly(c,[-122,20,-102,18,-86,136,-94,138,-106,112],Cut.team(side))
+	Cut.poly(c,[-120,22,-104,22,-90,134,-100,134],Cut.team(side))
 	var h := 153.0 / need
 	# 规则（17 第二节 1）：每装满一桶就锁住。锁住的那几格画成实心、打一道扣，离水也不洒、不晃。
 	var locked := mini(floori(level+0.0001),need)
