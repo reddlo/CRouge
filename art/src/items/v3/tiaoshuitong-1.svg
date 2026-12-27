@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="314 89" data-mouth="317 148" data-open="155 427">
+  <g id="pad">
+  </g>
+  <g id="belly">
+    <path d="M151 418 Q254 396 361 418 L377 445 Q258 482 135 445Z" fill="#FFFCF3" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+    <path d="M216 257 Q251 342 219 400 L162 422 Q257 452 352 422 L295 400 Q265 341 296 257Z" fill="#FFFCF3" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+    <path d="M90 86 H422 C415 217 346 271 256 271 C165 271 99 213 90 86Z" fill="#FFFCF3" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+    <ellipse cx="256" cy="86" rx="166" ry="34" fill="#FFFCF3" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+  </g>
+  <g id="ink">
+    <g>
+      <defs>
+        <clipPath id="occlusion3">
+          <path d="M-3000 -3000 H3000 V3000 H-3000 Z M90.0 86.0 a166.0 34.0 0 1 1 332.0 0 a166.0 34.0 0 1 1 -332.0 0Z" clip-rule="evenodd" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#occlusion3)">
+        <g>
+          <defs>
+            <clipPath id="occlusion2">
+              <path d="M-3000 -3000 H3000 V3000 H-3000 Z M90 86 H422 C415 217 346 271 256 271 C165 271 99 213 90 86Z" clip-rule="evenodd" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#occlusion2)">
+            <g>
+              <defs>
+                <clipPath id="occlusion1">
+                  <path d="M-3000 -3000 H3000 V3000 H-3000 Z M216 257 Q251 342 219 400 L162 422 Q257 452 352 422 L295 400 Q265 341 296 257Z" clip-rule="evenodd" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#occlusion1)">
+                <path d="M151 418 Q254 396 361 418 L377 445 Q258 482 135 445Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+              </g>
+            </g>
+            <path d="M216 257 Q251 342 219 400 L162 422 Q257 452 352 422 L295 400 Q265 341 296 257Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+          </g>
+        </g>
+        <path d="M90 86 H422 C415 217 346 271 256 271 C165 271 99 213 90 86Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+      </g>
+    </g>
+    <ellipse cx="256" cy="86" rx="166" ry="34" fill="none" stroke="#181926" stroke-width="16" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+  </g>
+  <g id="cuts">
+    <path d="M134 132 Q149 213 231 240 Q174 200 170 139Z" fill="#181926" transform="translate(15 44) scale(.903 .86) rotate(32 256 260) translate(256 233) scale(1.12 1.11) translate(-256 -233)"/>
+    <path d="M153 431 Q256 458 358 432 L361 440 Q257 465 153 438Z" fill="#748249" transform="translate(15 44) scale(.903 .86) rotate(32 256 260)"/>
+  </g>
+</svg>

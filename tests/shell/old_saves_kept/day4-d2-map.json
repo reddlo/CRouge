@@ -1,0 +1,487 @@
+{
+ "v": 1,
+ "content": "0.2.0+324",
+ "seed": 11,
+ "rng": {
+  "shop": 10,
+  "event": 0,
+  "wild": 3,
+  "foe": 2,
+  "loot": 8,
+  "map": 23
+ },
+ "handle": "plain",
+ "rank": 0,
+ "day": 2,
+ "step": 1,
+ "phase": "map",
+ "money": 12,
+ "high": 0,
+ "fams": [
+  "滚",
+  "摞",
+  "溢",
+  "憋"
+ ],
+ "fam5": "",
+ "shelf": [
+  {
+   "uid": 2,
+   "id": "zhubian",
+   "tier": 0,
+   "cell": 1,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "3": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 3,
+   "id": "doujia",
+   "tier": 0,
+   "cell": 3,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "2": 1,
+    "1": 1
+   },
+   "flaw_off": false
+  },
+  {
+   "uid": 1,
+   "id": "gundan",
+   "tier": 0,
+   "cell": 5,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 1,
+   "beside": {
+    "3": 1
+   },
+   "flaw_off": false
+  }
+ ],
+ "bag": [
+  {
+   "uid": 4,
+   "id": "doujia",
+   "tier": 0,
+   "cell": 0,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  },
+  {
+   "uid": 5,
+   "id": "gundan",
+   "tier": 0,
+   "cell": 0,
+   "mouth": null,
+   "bottom": null,
+   "lining": "",
+   "inner": null,
+   "quest": "",
+   "dents": [],
+   "nights": 0,
+   "beside": {},
+   "flaw_off": false
+  }
+ ],
+ "planks": [],
+ "quests": [],
+ "people": {
+  "垫子": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "一堆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "倒倒": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "浅浅": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "封口": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "晒两天": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "响得很": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "隔代": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "撑着": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "漏网": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "过堂": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  },
+  "没拆": {
+   "met": 0,
+   "flaw": "",
+   "help": 0,
+   "got": [],
+   "away": false,
+   "hollow": false,
+   "closed": 0,
+   "shy": 0,
+   "here": true
+  }
+ },
+ "flags": {},
+ "seen": [],
+ "tonight": {
+  "name": "没拆",
+  "kind": "住户",
+  "origin": "住户",
+  "hint": "攒",
+  "items": [
+   {
+    "id": "tiegongji",
+    "tier": 0,
+    "cell": 1
+   },
+   {
+    "id": "jianghuguan",
+    "tier": 0,
+    "cell": 3
+   }
+  ],
+  "line": "拆开就知道了。里头的东西，都是好的。",
+  "trick": "你装满一桶时，浆糊罐就让你触发最勤的几件物品减速。",
+  "set": "d2-14",
+  "band": "弱"
+ },
+ "now": {
+  "options": [
+   {
+    "kind": "摊子",
+    "place": "水口",
+    "who": "撑着",
+    "name": "大口袋的商店",
+    "line": "只卖 2 格、3 格的大件。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "撑着",
+     "fam": ""
+    },
+    "i": 0,
+    "weight": ""
+   },
+   {
+    "kind": "摊子",
+    "place": "晒场",
+    "who": "晒两天",
+    "name": "晾衣杆的商店",
+    "line": "今天多卖蓄力类的物品。",
+    "reward": "买卖",
+    "pay": {
+     "keeper": "晒两天",
+     "fam": "憋"
+    },
+    "i": 1,
+    "weight": ""
+   },
+   {
+    "kind": "小板",
+    "place": "板缝",
+    "who": "囤粮的松鼠",
+    "name": "囤粮的松鼠",
+    "line": "腮帮子是满的，爪子也是满的。",
+    "reward": "赢了得到：长柄钩、2 金币",
+    "pay": {
+     "foe": {
+      "name": "囤粮的松鼠",
+      "kind": "野物",
+      "origin": "路边战斗",
+      "hint": "攒",
+      "items": [
+       {
+        "id": "musheng",
+        "tier": 0,
+        "cell": 1
+       },
+       {
+        "id": "musheng",
+        "tier": 0,
+        "cell": 2
+       }
+      ],
+      "line": "腮帮子是满的，爪子也是满的。",
+      "trick": "木升每次触发，都在它的内侧、中间、外侧各放一个方块。"
+     },
+     "loot": {
+      "id": "changbinggou",
+      "tier": 0
+     },
+     "money": 2
+    },
+    "weight": "简单",
+    "i": 2
+   }
+  ]
+ },
+ "history": [
+  {
+   "day": 1,
+   "foe": "响得很",
+   "band": "弱",
+   "winner": 0,
+   "lineup": [
+    {
+     "id": "zhubian",
+     "tier": 0,
+     "cell": 1
+    },
+    {
+     "id": "doujia",
+     "tier": 0,
+     "cell": 3
+    },
+    {
+     "id": "gundan",
+     "tier": 0,
+     "cell": 5
+    }
+   ]
+  }
+ ],
+ "run_no": 1,
+ "next_uid": 6,
+ "helps": {},
+ "last_help": "",
+ "pity": 0,
+ "offered": [],
+ "given": [],
+ "later": [],
+ "notes": [],
+ "nails": 0,
+ "delivered": 0,
+ "spent": 0,
+ "past": [],
+ "seen_ever": [],
+ "unlocked": [
+  "plain"
+ ],
+ "rank_open": 0,
+ "meta_ending5": [],
+ "meta_delta": {
+  "flags": [],
+  "seen": [],
+  "past": null,
+  "end": null,
+  "places": [],
+  "fam_open": [],
+  "later": [],
+  "dianzi_last": 2006,
+  "report": {
+   "text": "第二声到第三声之间，差一百四十六块",
+   "item": "竹匾"
+  }
+ },
+ "switches": [],
+ "stalls": [],
+ "says": [],
+ "loose_parts": [],
+ "away": [],
+ "debt": null,
+ "skip_next": false,
+ "clues": {},
+ "hist": {
+  "runs": 0,
+  "dianzi_n": 2006,
+  "fengkou_n": 2007,
+  "places": {},
+  "old_handles": 0,
+  "held_quests": [],
+  "flaws_carried": [],
+  "fengkou_layers": 6,
+  "daodao_knots": 0,
+  "endings": [],
+  "last_ending": "",
+  "seen_last": {},
+  "last_shelf": [],
+  "seen_n": {},
+  "picks": {},
+  "report": {},
+  "handle_nights": 0
+ },
+ "loose": [],
+ "plank_spare": [],
+ "fam_force": [],
+ "cast": [
+  "垫子",
+  "一堆",
+  "倒倒",
+  "浅浅",
+  "封口",
+  "晒两天",
+  "响得很",
+  "隔代",
+  "撑着",
+  "漏网",
+  "过堂",
+  "没拆"
+ ],
+ "day_wild": true,
+ "morning": {
+  "title": "第二天清早",
+  "items": [
+   {
+    "what": "merge",
+    "name": "合成升级",
+    "who": "",
+    "line": "两件一样的物品（同名、同等级）能合成一件，等级 +1。",
+    "pic": "两件同样的叠成一件，壁上多一道刻口",
+    "try_uid": 3,
+    "try_text": "买一件和架上一样的物品，把它拖到那件身上。"
+   },
+   {
+    "what": "margin",
+    "name": "装水",
+    "who": "",
+    "line": "要比对方重出一截，桶才碰得到水。水位上涨以后，这一截会变小。",
+    "pic": "跷跷板一头压下去，桶尖刚碰到水面",
+    "try_uid": 0,
+    "try_text": "今晚开战前，看一眼要比对方重多少。"
+   }
+  ]
+ },
+ "news": [],
+ "shop_day": 1,
+ "read_lines": [
+  "愁死了，又堆了一屋大件，拿点走。"
+ ],
+ "day_fx": {
+  "day": 2,
+  "used": {},
+  "spent_today": 0,
+  "pending": [],
+  "echo": []
+ },
+ "spent_total": 10,
+ "last_paid": 5,
+ "nested_night_max": 0,
+ "report": {
+  "text": "第二声到第三声之间，差一百四十六块",
+  "item": "竹匾"
+ }
+}

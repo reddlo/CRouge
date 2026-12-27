@@ -61,6 +61,7 @@ func is_open() -> bool:
 
 ## 问一句。按钮从左到右编号 0、1……；选了发 chosen(编号)。
 func ask(text: String, buttons: Array) -> void:
+	print("SHELL_ASK " + text)
 	_text.text = text
 	for b: Node in _row.get_children():
 		b.queue_free()
@@ -85,6 +86,7 @@ func _pick(i: int) -> void:
 
 ## 一条提示，停几秒自己没掉。
 func say(text: String, seconds: float = 4.0) -> void:
+	print("SHELL_SAY " + text)   # 日志里留一行：长跑验收查坏档时「给了一句人话」
 	_toast.text = text
 	_toast.show()
 	_toast_left = seconds

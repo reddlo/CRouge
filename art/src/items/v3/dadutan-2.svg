@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="241 116" data-mouth="244 151" data-open="254 360">
+  <g id="pad">
+    <path d="M54 340 H109 L97 426 H55Z M121 344 H154 L151 394 H116Z M363 340 H397 L400 394 H365Z M408 345 H463 L454 420 H418Z" fill="#181926" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M42 120 H470 V356 H42Z" fill="#748249" stroke="#181926" stroke-width="26" stroke-linejoin="miter" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+  </g>
+  <g id="belly">
+    <path d="M59 140 H453 V337 H59Z" fill="#FFFCF3" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+  </g>
+  <g id="ink">
+    <path d="M59 140 H453 V337 H59Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M59 237 H453" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="butt" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M239 140 H271 V337 H239Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="miter" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M93 189 H190 Q183 231 141 231 Q104 227 93 189Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M364 321 V292 Q364 282 383 272 V251 H408 V272 Q427 280 427 292 V321Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M145 320 L202 252 L178 317Z M299 218 L350 156 L330 215Z" fill="#181926" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+    <path d="M290 297 H344 Q336 322 315 322 Q296 320 290 297Z M112 321 V285 H119 V266 H135 V286 L143 294 V321Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+  </g>
+  <g id="cuts">
+    <path d="M79 133 H244 L84 139Z M452 332 V248 L462 330Z" fill="#FFFCF3" transform="translate(256 255) scale(1 1.04) translate(-256 -255)"/>
+  </g>
+</svg>

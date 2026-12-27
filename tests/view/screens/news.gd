@@ -123,13 +123,13 @@ func now_inline(big: bool) -> int:
 	page.show_view(Samples.data("event-now"))
 	await _draw_once(page)
 	var bad := 0
-	if page.news.size() != 1 or page.news_now != ["磨刀石・薄，只借今晚"]:
+	if page.news.size() != 1 or page.news_now != ["盐罐・薄，只借今晚"]:
 		print("当场得失没分出来 ",page.news," ",page.news_now)
 		bad += 1
 	page.news_index = 0
 	page.open_panel("")
 	await _draw_once(page)
-	if not _texts(page).contains("磨刀石・薄"):
+	if not _texts(page).contains("盐罐・薄"):
 		print("当场得失没写在回话下面")
 		bad += 1
 	bad += _overflow(page,"当场得失")
