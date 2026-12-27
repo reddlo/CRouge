@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="wadao" data-name="瓦刀" data-slots="1" data-tier="1" data-hook="384 37" data-mouth="256 205" data-open="256 475">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M350 28 Q403 40 413 68 L332 184 L278 149 Z"/>
+    <path d="M247 204 C359 204 410 231 392 296 Q368 372 247 480 Q126 372 102 296 C84 231 135 204 247 204 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M247 204 C359 204 410 231 392 296 Q368 372 247 480 Q126 372 102 296 C84 231 135 204 247 204 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M247 204 C359 204 410 231 392 296 Q368 372 247 480 Q126 372 102 296 C84 231 135 204 247 204 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M350 28 Q403 40 413 68 L332 184 L278 149 Z"/>
+    <path d="M288 119 L358 159 L335 196 L260 149 Z"/>
+    <path fill="#594469" d="M279 135 L345 172 L336 187 L267 147 Z"/>
+    <path fill="#181926" d="M300 133 Q147 40 139 156 Q135 194 167 245 L205 298 L238 276 L193 212 Q118 91 283 173 Z"/>
+    <path fill="none" stroke="#594469" stroke-width="8" d="M260 133 Q125 64 169 191"/>
+    <path d="M167 237 L199 215 L246 285 L210 309 Z M370 216 L351 257 L392 235 Z"/>
+    <path d="M102 279 Q129 346 274 463 L250 482 Q117 363 102 279 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M373 54 L385 62 L334 110 Z"/>
+  </g>
+</svg>

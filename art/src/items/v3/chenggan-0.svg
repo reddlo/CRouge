@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chenggan" data-name="撑竿" data-slots="2" data-tier="0" data-hook="304 40" data-mouth="370 123" data-open="82 473">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M49 403 L283 175 L274 42 L327 37 L349 140 L476 111 L486 165 L359 207 L110 455 Z"/>
+    <path d="M24 423 L82 394 L144 447 L129 481 H24 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M49 403 L283 175 L274 42 L327 37 L349 140 L476 111 L486 165 L359 207 L110 455 Z"/>
+    <path d="M24 423 L82 394 L144 447 L129 481 H24 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M49 411 L283 175 L274 42 L327 37 L349 140 L476 111 L486 165 L359 207 L116 448"/>
+    <path fill="#748249" d="M283 175 L289 57 L300 55 L303 182 L75 405 L67 398 Z M356 183 L466 146 L474 156 L362 193 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M153 312 L176 335 M177 288 L192 303"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M24 423 L82 394 L144 447 L129 481 H24 Z"/>
+    <path fill="#594469" d="M37 430 L81 406 L110 434 L59 468 H37 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M48 438 L76 425 L62 440 Z"/>
+  </g>
+</svg>

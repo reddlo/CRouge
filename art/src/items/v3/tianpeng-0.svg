@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="tianpeng" data-name="檐下缸" data-slots="2" data-tier="0" data-hook="225 126" data-mouth="290 184" data-open="248 465">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M82 223 C23 281 36 371 125 438 L129 458 Q241 489 353 458 L359 437 C447 385 466 280 401 218 Z"/>
+    <path fill="#594469" d="M65 186 C65 107 418 107 418 186 L409 226 C351 289 114 289 74 226 Z"/>
+    <path d="M445 61 H478 V272 H445 Z"/>
+    <path d="M458 38 L223 90 L248 144 L486 82 L485 50 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M82 223 C23 281 36 371 125 438 L129 458 Q241 489 353 458 L359 437 C447 385 466 280 401 218 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="16" d="M445 103 V272 H478 V74"/>
+    <path fill="none" stroke="#181926" stroke-width="26" d="M82 223 C23 281 36 371 125 438 L129 458 Q241 489 353 458 L359 437 C447 385 466 280 401 218 Z"/>
+    <path fill="#594469" stroke="#181926" stroke-width="16" d="M65 186 C65 107 418 107 418 186 L409 226 C351 289 114 289 74 226 Z"/>
+    <path fill="#181926" stroke="#181926" stroke-width="26" d="M65 179 C65 103 418 103 418 179 C418 240 65 240 65 179 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="16" d="M458 38 L223 90 L248 144 L486 82 L485 50 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="8" d="M223 90 L275 105 L486 50 M275 105 L279 136"/>
+    <path fill="#594469" stroke="#181926" stroke-width="8" d="M223 90 L275 105 L279 136 L248 144 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" d="M125 430 Q244 459 359 429"/>
+    <path d="M382 233 L342 282 L369 294 L314 371 L347 301 L319 292 L347 241 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M92 182 C117 153 169 146 218 146 Q135 163 92 182 Z M243 101 L263 111 L265 123 Z"/>
+  </g>
+</svg>
