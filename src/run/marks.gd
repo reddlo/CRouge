@@ -20,8 +20,10 @@ const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "可以
 	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "会给你留着同名的物品"}
 
 
-## 一个选项的几句：先得失后影响，至多两句；全都不出时，会改后面剧情的写（会影响之后的剧情），否则（没有奖励）。
+## 一个选项的几句：坏处一定写（审查四 4），放不下先省好处；好处先得失后影响，连坏处至多两句（坏处多了照写）。
+## 全都不出时，会改后面剧情的写（会影响之后的剧情），否则（没有奖励）。
 static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Array = []) -> Array:
+	var losses: Array = []
 	var gains: Array = []
 	var others: Array = []
 	var story := not later.is_empty()
@@ -33,30 +35,70 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 		var m := of(state, v, bind)
 		if m == "":
 			continue
-		if GAIN_LOSS.has(str(v.keys()[0])):
+		if is_loss(str(v.keys()[0]), v[v.keys()[0]]):
+			losses.append(m)
+		elif GAIN_LOSS.has(str(v.keys()[0])):
 			gains.append(m)
 		else:
 			others.append(m)
-	var out: Array = (gains + others + _later_marks(state, later, bind)).slice(0, MAX_MARKS)
+	for lm in _later_marks(state, later, bind):
+		if bool(lm["loss"]):
+			losses.append(lm["text"])
+		else:
+			others.append(lm["text"])
+	var out: Array = (gains + others).slice(0, maxi(0, MAX_MARKS - losses.size())) + losses
 	if not out.is_empty():
 		return out
 	return [STORY] if story else [NONE]
 
 
-## 之后才发生的得失也写出来（17 第二节 6：能写真结果就写真结果），前面带什么时候。
+## 对玩家是坏处的：花钱、丢东西、欠债、送走、第八晚钉子多、对方变强、我方变弱。
+static func is_loss(k: String, x: Variant) -> bool:
+	match k:
+		"money":
+			return int(x) < 0
+		"lose_item", "debt", "away", "quest_give":
+			return true
+		"switch":
+			if not x is Dictionary:
+				return false
+			var who := str(x.get("who", "me"))
+			var v: Variant = x.get("v", 0)
+			var n := int(v) if (v is int or v is float) else 0
+			match str(x.get("key", "")):
+				"nails":
+					return n > 0
+				"call_ticks":
+					return (who == "foe" and n < 10) or (who == "me" and n > 10)
+				"flat", "pct", "speed", "belly", "plank":
+					return (who == "foe" and n > 0) or (who == "me" and n < 0)
+				"calls_need":
+					return who == "me" or who == "all"
+	return false
+
+
+## 之后才发生的得失也写出来（17 第二节 6：能写真结果就写真结果），前面带什么时候：[{text, loss}]。
+## 送到以后给的钱已经算在委托的报酬里（委托栏写的就是总数），这里不再写一遍（审查四 4）。
 static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> Array:
 	var out: Array = []
 	for l in later:
 		if not l is Dictionary:
 			continue
 		var after := str(l.get("after", ""))
-		var when := "明天起" if after == "next_morning" else "之后"
+		var when := "之后"
+		if after == "next_morning":
+			when = "明天起"
+		elif after.begins_with("delivered:"):
+			when = "送到以后"
 		for v in l.get("do", []):
 			if not v is Dictionary or v.is_empty():
 				continue
-			var t := _text(state, str(v.keys()[0]), v[v.keys()[0]], bind).trim_prefix("这一局")
+			var k := str(v.keys()[0])
+			if k == "money" and after.begins_with("delivered:") and int(v[k]) > 0:
+				continue
+			var t := _text(state, k, v[k], bind).trim_prefix("这一局")
 			if t != "":
-				out.append("（%s，%s）" % [when, t])
+				out.append({"text": "（%s，%s）" % [when, t], "loss": is_loss(k, v[k])})
 	return out
 
 
@@ -78,13 +120,13 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 		"lose_item":
 			return _with(_n(state, bind, x), "交出%s")
 		"quest_in":
-			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x)
+			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x, state)
 			var into := "你的一件大物品" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
 			if str(q.get("name", "")) == "" or into == "":
 				return ""
 			# 念读时读者分不清是送人还是塞自己的东西（协调者 12-27）：先写送给谁，再写路上装在哪
 			var to := str(RunMap.recipient(state, q).get("to", q.get("to", "")))
-			var whom := "你挑的一位" if to == "任选" else RunWords.who_show(to) if to != "" else ""
+			var whom := "你挑的一位" if to == "任选" else RunWords.who_show(to) if to != "" and not to.begins_with("$") else ""
 			var send := "送给%s，" % whom if whom != "" else ""
 			return "接下委托「%s」：%s路上先装在%s里" % [q.get("name", ""), send, into]
 		"quest_give":

@@ -94,13 +94,14 @@ static func sys_id(id: String) -> String:
 
 
 ## 编号或拼音都认。
-static func resolve(v: Variant) -> Dictionary:
-	if v is int:
-		return by_n(v)
+## state 给了时 $old.quest_to 这类按往局记录填好（审查四 6）。
+static func resolve(v: Variant, state: Dictionary = {}) -> Dictionary:
+	if v is int or v is float:
+		return by_n(int(v), state)
 	var s := str(v)
 	if s.is_valid_int():
-		return by_n(int(s))
-	return by_id(s)
+		return by_n(int(s), state)
+	return by_id(s, state)
 
 
 static func same(qid: String, v: Variant) -> bool:

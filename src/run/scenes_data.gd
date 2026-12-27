@@ -304,6 +304,40 @@ static func match_item(state: Dictionary, h: Dictionary, f: Dictionary) -> bool:
 	return true
 
 
+## 「身上没有……物品」里缺的那几样，按筛选条件写（审查四 1）。认不出的条件不写，至少写「合适的」。
+static func want_text(f: Dictionary) -> String:
+	var bits: Array = []
+	for k in f:
+		var v: Variant = f[k]
+		match str(k):
+			"size":
+				bits.append("%d 格的" % int(v))
+			"size_min":
+				bits.append("%d 格以上的" % int(v))
+			"size_max":
+				bits.append("%d 格以下的" % int(v))
+			"fam":
+				bits.append("%s类的" % RunWords.fam_name(str(v)))
+			"tag":
+				bits.append({"软": "会放泥巴的", "圆": "会放圆球的", "方": "会放方块的", "气": "会放气泡的", "沿": "有挡板的", "尖": "带尖的", "滑": "不会被减速的"}.get(str(v), ""))
+			"tier":
+				bits.append("%d 级的" % (int(v) + 1))
+			"tier_min":
+				bits.append("%d 级以上的" % (int(v) + 1))
+			"belly":
+				bits.append({"空": "里面空着的", "托付": "装着委托的", "套": "里面套着东西的"}.get(str(v), ""))
+			"has_inner":
+				bits.append("里面套着东西的")
+			"flaw":
+				bits.append("有缺陷的")
+			"quest":
+				bits.append("装着这份委托的")
+			"id":
+				bits.append("「%s」这样的" % str(RunData.item(str(v)).get("name", "")))
+	var t := "".join(bits.filter(func(b): return str(b) != ""))
+	return t if t != "" else "合适的"
+
+
 static func belly_kind(h: Dictionary) -> String:
 	if bool(h.get("quest_dead", false)):
 		return "长死"
