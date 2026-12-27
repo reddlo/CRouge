@@ -57,6 +57,7 @@ func _ready() -> void:
 	common.setup(self)
 	add_child(plate)
 	add_child(front)
+	add_child(icon_tip)
 	resized.connect(queue_redraw)
 	visibility_changed.connect(_visibility)
 	set_process(turn > 0)
@@ -294,6 +295,7 @@ func _draw() -> void:
 	margin = ((size-Vector2(1920,1080))*0.5).round()
 	draw_set_transform(margin)
 	audit.clear()
+	tips.clear()
 	common.begin(margin,large,motion)
 	common.enabled = overlay == ""
 	front.label = ""
@@ -322,6 +324,7 @@ func _draw() -> void:
 	front.refresh(margin,size,large,motion,turn,message if held.is_empty() else "")
 	common.finish()
 	draw_set_transform(Vector2.ZERO)
+	update_tip()
 
 func guiding() -> bool:
 	return overlay == "" and held.is_empty() and not guide.is_empty()
@@ -652,6 +655,30 @@ func paint_front() -> void:
 			draw_rect(r.grow(3),PAPER,false,8)
 			draw_rect(r.grow(3),INK,false,4)
 
+## 小图标悬停（强化、缺陷、配件、木板……）：画的时候登记图标的框、名字和效果，指针停上去就在旁边出一块说明。
+## 不占热区、不改点哪儿做什么。说明栏（peek）里的图标由 more_tips 交上来。
+var tips: Array[Dictionary] = []
+var icon_tip := IconTip.new()
+
+func tip(rect: Rect2, title: String, effect: String) -> void:
+	if rect.has_area() and (title != "" or effect != ""):
+		tips.append({"rect":rect,"title":title,"text":effect})
+
+func more_tips() -> Array[Dictionary]:
+	return []
+
+func tip_at(pos: Vector2) -> Dictionary:
+	var all: Array[Dictionary] = tips+more_tips()
+	for i: int in range(all.size()-1,-1,-1):
+		if all[i].rect.has_point(pos):
+			return all[i]
+	return {}
+
+func update_tip() -> void:
+	icon_tip.position = margin
+	var t: Dictionary = {} if keyboard or not held.is_empty() or dragged else tip_at(pointer)
+	icon_tip.show_tip(t.get("rect",Rect2()),str(t.get("title","")),str(t.get("text","")),large)
+
 func zone(id: String) -> Dictionary:
 	for z: Dictionary in zones:
 		if z.id == id:
@@ -812,6 +839,7 @@ func _gui_input(event: InputEvent) -> void:
 func point_at(pos: Vector2) -> void:
 	pointer = pos
 	keyboard = false
+	update_tip()
 	if not pressed.is_empty() and pressed.lift and pointer.distance_to(origin) >= 9 and not dragged:
 		dragged = true
 		take(pressed)

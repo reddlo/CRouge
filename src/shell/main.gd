@@ -19,6 +19,7 @@ const Views := preload("res://src/shell/shell_views.gd")
 const Args := preload("res://src/shell/args.gd")
 const Sound := preload("res://src/shell/sound.gd")
 const Dialog := preload("res://src/shell/dialog.gd")
+const SeenMarks := preload("res://src/shell/seen_marks.gd")
 const Lock := preload("res://src/shell/lock.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
@@ -211,6 +212,9 @@ func refresh() -> void:
 	var v := current_view()
 	v["settings"] = Prefs.for_view(prefs)
 	_end_next(v)
+	# 图鉴「木板和配件」：见过的记进跨局记录（存不成不碍事，下回见到再记）
+	if SeenMarks.merge(meta,SeenMarks.collect(v)):
+		store.save_meta(meta)
 	shown = v
 	guard.note("show %s" % v.get("phase", ""))
 	stage.show_view(v)

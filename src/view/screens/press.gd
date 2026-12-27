@@ -325,6 +325,10 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 	if figure != null:
 		if hidden:
 			figure.modulate = Color.BLACK
+		elif has_method("tip"):
+			# 物品上的强化、缺陷图标：悬停出名字和效果
+			for t: Dictionary in figure.call("icon_tips"):
+				call("tip",Rect2(rect.position+t.rect.position,t.rect.size),t.title,t.text)
 		if hook_y >= 0:
 			var pin: Vector2 = figure.call("anchor","hook")
 			draw_line(Vector2(rect.position.x+pin.x,hook_y),rect.position+pin,INK,7)

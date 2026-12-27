@@ -1,0 +1,72 @@
+extends RefCounted
+## 图鉴「木板和配件」那一页：这几局见过哪些木板、哪些配件（跨局记在 meta.seen_marks）。
+## 每次换画面看一眼：木板店摆出来的、铺下的、架子下面的，店里卖的配件、背包里的散装配件、物品上装着的。
+
+## 这一页画面上露出来的木板和配件编号：{"planks":[id…], "parts":[id…]}
+static func collect(v: Dictionary) -> Dictionary:
+	var planks: Array = []
+	var parts: Array = []
+	var body: Variant = v.get("body")
+	if body is Dictionary:
+		for k: String in ["options","spare","laid"]:
+			_ids(body.get(k),planks)
+		if str(v.get("phase","")) in ["shop"]:
+			_ids(body.get("parts"),parts)
+	var shelf: Variant = v.get("shelf")
+	if shelf is Dictionary:
+		_ids(shelf.get("planks"),planks)
+	var bag: Variant = v.get("bag")
+	if bag is Dictionary:
+		_ids(bag.get("loose"),parts)
+	for side: String in ["shelf","bag"]:
+		var holder: Variant = v.get(side)
+		if not holder is Dictionary:
+			continue
+		for card: Variant in holder.get("items",[]):
+			if card is Dictionary and card.get("patched") is Dictionary:
+				for slot: String in ["mouth","bottom","lining"]:
+					var p: Variant = card.patched.get(slot)
+					if p is Dictionary and str(p.get("id","")) != "":
+						parts.append(str(p.id))
+	if str(v.get("phase","")) != "plank":
+		planks = planks.filter(func(id: String) -> bool: return SysData.db().get("planks",{}).has(id))
+	return {"planks":planks,"parts":parts.filter(func(id: String) -> bool: return SysData.db().get("parts",{}).has(id))}
+
+static func _ids(list: Variant, out: Array) -> void:
+	if not list is Array:
+		return
+	for e: Variant in list:
+		if e is Dictionary and str(e.get("id","")) != "" and not out.has(str(e.id)):
+			out.append(str(e.id))
+
+## 并进 meta；有新见到的返回 true（外壳就存一次 meta）。
+static func merge(meta: Dictionary, found: Dictionary) -> bool:
+	var book: Dictionary = meta.get("seen_marks",{}) if meta.get("seen_marks") is Dictionary else {}
+	var changed := false
+	for kind: String in ["planks","parts"]:
+		var have: Array = book.get(kind,[])
+		for id: Variant in found.get(kind,[]):
+			if not have.has(str(id)):
+				have.append(str(id))
+				changed = true
+		book[kind] = have
+	if changed:
+		meta["seen_marks"] = book
+	return changed
+
+## 图鉴那一页要的：全部木板、全部配件，各带名字、说明、见没见过（没见过的只给底）。
+static func book(meta: Dictionary) -> Dictionary:
+	var seen: Dictionary = meta.get("seen_marks",{}) if meta.get("seen_marks") is Dictionary else {}
+	var out := {"planks":[],"parts":[]}
+	var db: Dictionary = SysData.db()
+	for id: String in db.get("planks",{}):
+		var row: Dictionary = db.planks[id]
+		var known: bool = (seen.get("planks",[]) as Array).has(id)
+		out.planks.append({"id":id,"name":str(row.get("name",id)) if known else "？",
+			"text":SysText.plank_text(id,1) if known else "","seen":known})
+	for id: String in db.get("parts",{}):
+		var row: Dictionary = db.parts[id]
+		var known: bool = (seen.get("parts",[]) as Array).has(id)
+		out.parts.append({"id":id,"name":str(row.get("name",id)) if known else "？",
+			"text":SysText.part_text(id) if known else "","seen":known})
+	return out

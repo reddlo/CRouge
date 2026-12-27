@@ -146,6 +146,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var twin: bool = can_merge_with_owned(card)
 	var shown: Dictionary = card.duplicate()
 	shown["hide_tier"] = true
+	shown["hide_flaw"] = true
 	# 图撑满自己的图框（留一成边），左上「半价」、右上「缺陷」、下面「能合成升级」各让一条，不压图
 	item(shown,art.grow_individual(0,-44 if top_tags else 0,0,-40 if twin else 0),false,-1,true)
 	goods_tags(g,card,art,r,twin)
@@ -188,6 +189,7 @@ func goods_tags(g: Dictionary, card: Dictionary, art: Rect2, r: Rect2, twin: boo
 		var label := Rect2(r.end.x-120,r.position.y+8,112,40)
 		draw_rect(label,PLUM)
 		mark("flaws",card.flaw,Rect2(label.position+Vector2(4,3),Vector2(34,34)),true)
+		tip(label,"缺陷 · "+str(card.flaw.get("name","")),str(card.flaw.get("clause","")))
 		words(Rect2(label.position+Vector2(40,0),Vector2(70,40)),"缺陷",22,PAPER,false,1)
 	if bool(g.get("half",false)):
 		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
@@ -380,8 +382,12 @@ func service_menu() -> void:
 		elif why == "" and spendable() < part.price:
 			why = "金币不够"
 		slab(Rect2(191,y,1220,99),GREEN if i%2 == 0 else PLUM,-2)
-		words(Rect2(223,y,293,99),part.name,39,PAPER,true)
-		words(Rect2(524,y,845,99),part.text,28,PAPER,false,0,2)
+		# 每个配件：图标加名字（悬停看名字和效果）
+		var icon := Rect2(205,y+10,79,79)
+		if mark("parts",part.get("id",part.name),icon,true):
+			tip(icon,"配件 · "+str(part.name),str(part.text))
+		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
+		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)
 		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 金币" % part.price,
 			{"do":"buy","part":int(part.get("i",i))},false,why,30)
 	if body.get("service") != null:
