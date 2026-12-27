@@ -286,7 +286,7 @@ func _play5() -> void:
 				view.seek_seconds(score.ends[i]+0.6)
 				await _take("06-goal-tilted")
 				shot["goal"] = true
-	# 提前触发：引水槽右边挂一件会攒水的，开场后它被提前触发
+	# 提前触发：哨子右边挂一件会攒水的，开场后它被提前触发
 	var me := {"cells":9,"items":[{"id":"yinshuicao","cell":1,"tier":1},{"id":"lulu","cell":2,"tier":1},{"id":"gundan","cell":4,"tier":1}]}
 	var foe := {"cells":9,"items":[{"id":"gundan","cell":1,"tier":0}]}
 	var opts := {"line":600,"log":true,"day":5,"autoplay":false}
