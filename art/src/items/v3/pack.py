@@ -15,6 +15,7 @@
 """
 
 import argparse
+import copy
 import itertools
 import json
 import math
@@ -86,6 +87,61 @@ def raster(svg_text, width=None):
     return Image.open(BytesIO(bytes(data))).convert("RGBA")
 
 
+# 线宽统一（统筹 12-27）：按架上 1280×720 的实际显示，外轮廓几像素；结构线、细节按比例。
+# 源稿不动，打包时把每条描边的 stroke-width 换算成这个粗细（把元素自身的缩放和成品缩放都算进去）。
+# 填色块画的轮廓不归这里管。--raw-lines 关掉，--lines 1格,2格,3格 试别的数。
+SHELF_PX = {1: 71, 2: 151, 3: 231}
+LINE_PX = {1: 4.5, 2: 6.0, 3: 7.0}
+LINE_RATIO = (1.0, 0.6, 0.35)          # 外轮廓、结构线、细节
+_env = __import__("os").environ.get("PACK_LINES", "")   # 子进程从环境变量拿命令行的设定
+LINES_ON = _env != "raw"
+if _env and _env != "raw":
+    LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in _env.split(",")))))
+SHAPES = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
+
+
+def transform_scale(text):
+    """svg 变换串的线性缩放（行列式开方）。"""
+    a, b, c, d = 1.0, 0.0, 0.0, 1.0
+    for name, args in re.findall(r"(\w+)\s*\(([^)]*)\)", text or ""):
+        v = [float(x) for x in re.split(r"[\s,]+", args.strip()) if x]
+        if name == "scale":
+            m = (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0])
+        elif name == "matrix":
+            m = (v[0], v[1], v[2], v[3])
+        elif name == "rotate":
+            r = math.radians(v[0])
+            m = (math.cos(r), math.sin(r), -math.sin(r), math.cos(r))
+        elif name in ("skewX", "skewY"):
+            m = (1.0, 0.0, 0.0, 1.0)
+        else:
+            continue
+        a, b, c, d = a * m[0] + c * m[1], b * m[0] + d * m[1], a * m[2] + c * m[3], b * m[2] + d * m[3]
+    return math.sqrt(abs(a * d - b * c))
+
+
+def line_rank(sw):
+    return 0 if sw >= 20 else (1 if sw >= 11 else 2)
+
+
+def with_lines(layer, unit, target):
+    """layer 的副本，描边换成统一粗细。unit：512 坐标一单位在架上多少像素；target：外轮廓架上像素。"""
+    out = copy.deepcopy(layer)
+
+    def walk(el, k, sw, stroke):
+        k *= transform_scale(el.get("transform"))
+        sw = el.get("stroke-width", sw)
+        stroke = el.get("stroke", stroke)
+        if tag(el) in SHAPES and stroke not in (None, "none") and sw and float(sw) > 0:
+            px = target * LINE_RATIO[line_rank(float(sw))]
+            el.set("stroke-width", f"{px / (unit * k):.3f}")
+        for child in el:
+            walk(child, k, sw, stroke)
+
+    walk(out, 1.0, None, None)
+    return out
+
+
 class Tier:
     """一级的源稿。"""
 
@@ -99,16 +155,17 @@ class Tier:
         raw = self.root.get("data-" + key)
         return tuple(float(v) for v in re.split(r"[\s,]+", raw.strip())) if raw else None
 
-    def svg(self, names, view, size):
+    def svg(self, names, view, size, lines=None):
         x, y, w, h = view
         body = "".join(ET.tostring(d, encoding="unicode") for d in self.defs)
-        body += "".join(ET.tostring(self.layers[n], encoding="unicode")
-                        for n in [el.get("id") for el in self.root if tag(el) == "g"] if n in names)
+        order = [el.get("id") for el in self.root if tag(el) == "g"]
+        body += "".join(ET.tostring(with_lines(self.layers[n], *lines) if lines else self.layers[n], encoding="unicode")
+                        for n in order if n in names)
         return (f'<svg xmlns="{SVG}" xmlns:xlink="http://www.w3.org/1999/xlink" '
                 f'width="{size[0]}" height="{size[1]}" viewBox="{x:.4f} {y:.4f} {w:.4f} {h:.4f}">{body}</svg>')
 
-    def render(self, names, view=(0, 0, 512, 512), size=(1024, 1024)):
-        return raster(self.svg(names, view, size))
+    def render(self, names, view=(0, 0, 512, 512), size=(1024, 1024), lines=None):
+        return raster(self.svg(names, view, size, lines))
 
     def problems(self):
         """源稿本身的毛病：分层、颜色、水、渐变滤镜。"""
@@ -186,12 +243,20 @@ class Frame:
     """四级共用的成品画布。cx 是开口横坐标，落在半宽上。"""
 
     def __init__(self, cells, ts, cx):
-        boxes = [t.render({"pad", "belly", "ink"}).getchannel("A").getbbox() for t in ts]
+        self.cells = cells
+        self.fit(ts, cx, None)
+        for _ in range(2):   # 线宽跟着缩放走，缩放又看外框：统一线宽以后再量两遍外框
+            if not LINES_ON:
+                break
+            self.fit(ts, cx, (self.unit, LINE_PX[cells]))
+
+    def fit(self, ts, cx, lines):
+        boxes = [t.render({"pad", "belly", "ink"}, lines=lines).getchannel("A").getbbox() for t in ts]
         x0 = min(b[0] for b in boxes) / 2
         y0 = min(b[1] for b in boxes) / 2
         x1 = max(b[2] for b in boxes) / 2
         y1 = max(b[3] for b in boxes) / 2
-        self.width = cells * 240 - 26
+        self.width = self.cells * 240 - 26
         half = max(cx - x0, x1 - cx, 1)
         self.scale = min((self.width - 2) / (2 * half), 434 / (y1 - y0))
         self.height = min(436, math.ceil((y1 - y0) * self.scale) + 2)
@@ -206,14 +271,23 @@ class Frame:
         return [round(self.width / 2 + (pt[0] - self.cx) * self.scale),
                 round(self.height / 2 + (pt[1] - self.my) * self.scale)]
 
+    @property
+    def unit(self):
+        """512 坐标一单位在架上（1280×720）多少像素。"""
+        return self.scale * SHELF_PX[self.cells] / self.width
+
+    def lines(self):
+        return (self.unit, LINE_PX[self.cells]) if LINES_ON else None
+
     def images(self, t):
         size = (self.width, self.height)
-        dry = t.render({"pad", "belly", "ink"}, self.view, size)
-        belly = t.render({"belly"}, self.view, size).getchannel("A")
-        ink = t.render({"ink"}, self.view, size).getchannel("A")
+        ln = self.lines()
+        dry = t.render({"pad", "belly", "ink"}, self.view, size, ln)
+        belly = t.render({"belly"}, self.view, size, ln).getchannel("A")
+        ink = t.render({"ink"}, self.view, size, ln).getchannel("A")
         mask = Image.new("RGBA", size, "white")
         mask.putalpha(ImageChops.subtract(belly, ink))
-        cuts = t.render({"cuts"}, self.view, size)
+        cuts = t.render({"cuts"}, self.view, size, ln)
         return dry, mask, cuts
 
 
@@ -441,7 +515,16 @@ def main():
     parser.add_argument("--src", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--engine", action="store_true")
+    parser.add_argument("--raw-lines", action="store_true", help="不统一线宽，照源稿描边")
+    parser.add_argument("--lines", help="试别的线宽：1格,2格,3格 的架上像素，如 4.5,6,7")
     args = parser.parse_args()
+    if args.raw_lines or args.lines:
+        import os
+        os.environ["PACK_LINES"] = "raw" if args.raw_lines else args.lines
+        global LINES_ON
+        LINES_ON = not args.raw_lines
+        if args.lines:
+            LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in args.lines.split(",")))))
     src = (args.src or (MARK_SRC if args.action == "marks" else SRC)).resolve()
     out = (args.out or (MARK_OUT if args.action == "marks" else OUT)).resolve()
     if args.action == "marks":
