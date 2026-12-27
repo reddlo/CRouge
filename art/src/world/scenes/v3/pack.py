@@ -51,7 +51,8 @@ LAYOUTS = {   # docs/design/scenes/art.md 第二节「坐标」（12-27 按各�
           "sky_belly": [860, 0, 1280, 360], "near": 1240},
 }
 EVENT_WINDOW = (168, 1366)   # 事件页露出的 y 范围（上面状态栏、下面文字板）
-SKY_DROP = 0.53   # 天坠下去时天层竖着拉 1/0.53≈1.89 倍（同现在 meta 的 sky_scale_y）
+SKY_STRETCH = 1.25   # 新场景天坠到最低时天层竖着拉 1.25 倍（scenery.gd 的 NEW_SKY_STRETCH，12-27 从 1.89 收小）
+SKY_GAP = 100        # 肚子和远跷跷板左右重叠时，坠到最低也要离板面这么多
 
 
 FADE_ON = True
@@ -92,6 +93,21 @@ class Scene(items.Tier):
         size = (W, H)
         view = (0, 0, W, H)
         out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        for line, hole in (("sky", "sky_belly"), ("ground", "belly")):
+            if line in out and hole in out:
+                ink = out[line]
+                r, g, b, a = ink.split()
+                dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+                dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+                out[hole].putalpha(ImageChops.subtract(out[hole].getchannel("A"), dark))
+        if False:
+            # 天肚子遮罩扣掉天兜自己的墨线：程序在遮罩里画雨水，线照旧压在水上面（统筹 12-27）
+            ink = self.render({"sky"}, view, size)
+            r, g, b, a = ink.split()
+            dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+            dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+            mask = out["sky_belly"]
+            mask.putalpha(ImageChops.subtract(mask.getchannel("A"), dark))
         if FADE_ON:
             # 背景整层往纸色混，远景子组 id="far" 再淡一档；居民、主角是另画的，保持全黑（统筹 12-27）
             far = self.far_only(view, size)
@@ -161,9 +177,12 @@ def problems_of(name: str, layers: dict, layout: str, from_png: bool) -> list[st
         if not box and not from_png:
             out.append("没有天肚子")
         if box and lay:
-            low = box[3] / SKY_DROP          # 拉到最低时肚子下沿
-            if low > lay["plank"][1] - 140:
-                out.append(f"天拉到最低时肚子下沿约 {low:.0f}，压到远跷跷板（板面 {lay['plank'][1]}，要高 150 以上）")
+            # 按水平位置查（统筹 12-27）：肚子和远跷跷板左右不重叠就放行；重叠时坠到最低也要离板面 SKY_GAP 以上
+            px0, py, px1 = lay["plank"][0], lay["plank"][1], lay["plank"][2]
+            overlap = box[0] < px1 and box[2] > px0
+            low = box[3] * SKY_STRETCH
+            if overlap and low > py - SKY_GAP:
+                out.append(f"天肚子和远跷跷板左右重叠，坠到最低时下沿约 {low:.0f}，离板面（y {py}）不到 {SKY_GAP}")
     return out
 
 

@@ -46,7 +46,10 @@ static func build(s: Dictionary) -> Dictionary:
 			var hist: Array = s.get("history", [])
 			var w := int(hist[-1]["winner"]) if not hist.is_empty() else -1
 			v["body"] = {"won": "win" if w == 0 else ("lose" if w == 1 else "draw"), "gains": s["now"]["gains"], "events": s["now"]["events"], "tomorrow": s["now"]["tomorrow"],
-				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s)}
+				"tomorrow_lines": str(s["now"]["tomorrow"]).split("\n"), "acquaint": RunBonds.view(s),
+				# 结算页右边放今晚对手的大立绘和它一句话（话和胜负页同一句：now.foe_say，剧情线 v2-story 结算时挑定）
+				"foe": str(s["now"].get("foe_name", "")) if str(s["now"].get("foe_kind", "")) == "住户" else "",
+				"foe_say": (s["now"].get("foe_say", {}) as Dictionary).duplicate() if s["now"].get("foe_say") is Dictionary else {}}
 		"end":
 			v["body"] = _end(s)
 	v["top"]["news"] = _news(s, v["body"])
