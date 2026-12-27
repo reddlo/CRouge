@@ -1,0 +1,5366 @@
+[
+ {
+  "id": "bahesheng",
+  "cells": 2,
+  "unit": 0.31450795347722704,
+  "frame_scale": 0.9456066945606695,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.69,
+    "outer75": 7.73,
+    "stroke_max": 7.76,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 7.69,
+    "outer75": 7.69,
+    "stroke_max": 7.76,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 7.69,
+    "outer75": 7.69,
+    "stroke_max": 7.76,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 7.69,
+    "outer75": 7.69,
+    "stroke_max": 7.76,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "banjiadan",
+  "cells": 2,
+  "unit": 0.30006946459503897,
+  "frame_scale": 0.9021956087824351,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.95,
+    "outer75": 6.03,
+    "stroke_max": 6.01,
+    "n_strokes": 13
+   },
+   {
+    "tier": 1,
+    "outer": 6.57,
+    "outer75": 6.61,
+    "stroke_max": 6.6,
+    "n_strokes": 11
+   },
+   {
+    "tier": 2,
+    "outer": 6.65,
+    "outer75": 6.82,
+    "stroke_max": 6.79,
+    "n_strokes": 11
+   },
+   {
+    "tier": 3,
+    "outer": 6.28,
+    "outer75": 6.44,
+    "stroke_max": 6.42,
+    "n_strokes": 16
+   }
+  ]
+ },
+ {
+  "id": "bantongshui",
+  "cells": 1,
+  "unit": 0.16667404881073658,
+  "frame_scale": 0.5023696682464455,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.52,
+    "outer75": 7.63,
+    "stroke_max": 2.67,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.98,
+    "outer75": 5.27,
+    "stroke_max": 2.6,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.89,
+    "outer75": 5.18,
+    "stroke_max": 2.6,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.81,
+    "outer75": 5.06,
+    "stroke_max": 2.56,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "baofu",
+  "cells": 2,
+  "unit": 0.31620595316789785,
+  "frame_scale": 0.9507119386637459,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.4,
+    "outer75": 6.4,
+    "stroke_max": 6.41,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 6.98,
+    "outer75": 7.15,
+    "stroke_max": 6.87,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 7.48,
+    "outer75": 7.73,
+    "stroke_max": 7.62,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 8.36,
+    "outer75": 8.48,
+    "stroke_max": 8.29,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "beilou",
+  "cells": 1,
+  "unit": 0.18221877875163428,
+  "frame_scale": 0.5492227979274611,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.73,
+    "outer75": 4.77,
+    "stroke_max": 4.74,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.73,
+    "outer75": 4.73,
+    "stroke_max": 4.74,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.73,
+    "outer75": 4.73,
+    "stroke_max": 4.74,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.73,
+    "outer75": 4.73,
+    "stroke_max": 4.74,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "boji",
+  "cells": 2,
+  "unit": 0.3106090945498234,
+  "frame_scale": 0.9338842975206612,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.74,
+    "outer75": 6.78,
+    "stroke_max": 6.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 6.74,
+    "outer75": 6.78,
+    "stroke_max": 6.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 6.74,
+    "outer75": 6.78,
+    "stroke_max": 6.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 6.74,
+    "outer75": 6.78,
+    "stroke_max": 6.76,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "buding",
+  "cells": 1,
+  "unit": 0.16746773475745436,
+  "frame_scale": 0.5047619047619047,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.35,
+    "outer75": 4.35,
+    "stroke_max": 4.35,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.31,
+    "stroke_max": 4.2,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 4.19,
+    "outer75": 4.27,
+    "stroke_max": 4.19,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 4.35,
+    "stroke_max": 4.02,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "canger",
+  "cells": 1,
+  "unit": 0.1758411214953271,
+  "frame_scale": 0.53,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.73,
+    "outer75": 5.15,
+    "stroke_max": 3.75,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.94,
+    "outer75": 5.6,
+    "stroke_max": 4.02,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.19,
+    "outer75": 5.06,
+    "stroke_max": 4.29,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.31,
+    "outer75": 5.39,
+    "stroke_max": 5.66,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "caoxi",
+  "cells": 2,
+  "unit": 0.3125463654098015,
+  "frame_scale": 0.9397089397089398,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.44,
+    "outer75": 6.49,
+    "stroke_max": 6.49,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 6.53,
+    "outer75": 6.78,
+    "stroke_max": 6.68,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 6.65,
+    "outer75": 7.15,
+    "stroke_max": 6.96,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 6.61,
+    "outer75": 7.32,
+    "stroke_max": 7.23,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "chaihuoduo",
+  "cells": 3,
+  "unit": 0.3217332143796975,
+  "frame_scale": 0.9665924276169265,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.2,
+    "outer75": 8.32,
+    "stroke_max": 8.37,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 6.16,
+    "outer75": 8.2,
+    "stroke_max": 5.15,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 6.16,
+    "outer75": 8.28,
+    "stroke_max": 5.15,
+    "n_strokes": 1
+   },
+   {
+    "tier": 3,
+    "outer": 6.24,
+    "outer75": 8.11,
+    "stroke_max": 5.15,
+    "n_strokes": 1
+   }
+  ]
+ },
+ {
+  "id": "changbinggou",
+  "cells": 2,
+  "unit": 0.29978819859012534,
+  "frame_scale": 0.90134994807892,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.77,
+    "outer75": 8.31,
+    "stroke_max": 7.79,
+    "n_strokes": 1
+   },
+   {
+    "tier": 1,
+    "outer": 7.77,
+    "outer75": 8.27,
+    "stroke_max": 7.79,
+    "n_strokes": 1
+   },
+   {
+    "tier": 2,
+    "outer": 7.77,
+    "outer75": 8.4,
+    "stroke_max": 7.79,
+    "n_strokes": 1
+   },
+   {
+    "tier": 3,
+    "outer": 7.82,
+    "outer75": 8.81,
+    "stroke_max": 7.79,
+    "n_strokes": 1
+   }
+  ]
+ },
+ {
+  "id": "changbingyao",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.4,
+    "outer75": 4.44,
+    "stroke_max": 4.42,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.4,
+    "outer75": 4.44,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.4,
+    "outer75": 4.44,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.4,
+    "outer75": 4.48,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "changduantui",
+  "cells": 1,
+  "unit": 0.17851890507139806,
+  "frame_scale": 0.5380710659898477,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.52,
+    "outer75": 8.0,
+    "stroke_max": 4.33,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.44,
+    "outer75": 4.6,
+    "stroke_max": 4.33,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.56,
+    "outer75": 4.64,
+    "stroke_max": 4.33,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.56,
+    "outer75": 4.64,
+    "stroke_max": 4.33,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "chenggan",
+  "cells": 2,
+  "unit": 0.18862584913690655,
+  "frame_scale": 0.5671267252195734,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.91,
+    "outer75": 4.95,
+    "stroke_max": 4.9,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 4.91,
+    "outer75": 4.95,
+    "stroke_max": 4.9,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 4.91,
+    "outer75": 4.95,
+    "stroke_max": 4.9,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.91,
+    "outer75": 4.91,
+    "stroke_max": 4.9,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "chengpan",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.74,
+    "outer75": 4.35,
+    "stroke_max": 4.42,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 2.74,
+    "outer75": 4.35,
+    "stroke_max": 4.42,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 2.74,
+    "outer75": 4.4,
+    "stroke_max": 4.42,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 2.74,
+    "outer75": 4.35,
+    "stroke_max": 4.42,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "chengtuo",
+  "cells": 1,
+  "unit": 0.19647052681042135,
+  "frame_scale": 0.5921787709497207,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.55,
+    "outer75": 7.42,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 6.35,
+    "outer75": 8.5,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 6.01,
+    "outer75": 8.46,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 6.59,
+    "outer75": 8.46,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "chengyaogun",
+  "cells": 2,
+  "unit": 0.29947171665759864,
+  "frame_scale": 0.900398406374502,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 9.02,
+    "outer75": 9.31,
+    "stroke_max": 3.88,
+    "n_strokes": 13
+   },
+   {
+    "tier": 1,
+    "outer": 4.03,
+    "outer75": 4.07,
+    "stroke_max": 4.02,
+    "n_strokes": 13
+   },
+   {
+    "tier": 2,
+    "outer": 4.2,
+    "outer75": 4.24,
+    "stroke_max": 4.39,
+    "n_strokes": 13
+   },
+   {
+    "tier": 3,
+    "outer": 6.07,
+    "outer75": 6.07,
+    "stroke_max": 5.08,
+    "n_strokes": 13
+   }
+  ]
+ },
+ {
+  "id": "chenweng",
+  "cells": 2,
+  "unit": 0.30614637883593926,
+  "frame_scale": 0.9204665959703076,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.96,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.96,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.96,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.96,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "chuanhuatong",
+  "cells": 1,
+  "unit": 0.15561161194276735,
+  "frame_scale": 0.4690265486725664,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 5.65,
+    "stroke_max": 4.05,
+    "n_strokes": 9
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 5.64,
+    "stroke_max": 4.05,
+    "n_strokes": 9
+   },
+   {
+    "tier": 2,
+    "outer": 4.06,
+    "outer75": 5.89,
+    "stroke_max": 4.05,
+    "n_strokes": 9
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 5.31,
+    "stroke_max": 4.05,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "chuizhou",
+  "cells": 1,
+  "unit": 0.14472520287681243,
+  "frame_scale": 0.43621399176954734,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.77,
+    "outer75": 5.13,
+    "stroke_max": 3.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 3.77,
+    "outer75": 4.73,
+    "stroke_max": 3.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 3.77,
+    "outer75": 4.32,
+    "stroke_max": 3.76,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 3.77,
+    "outer75": 5.02,
+    "stroke_max": 3.76,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "dagetan",
+  "cells": 2,
+  "unit": 0.3030943583913599,
+  "frame_scale": 0.9112903225806451,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.82,
+    "outer75": 7.73,
+    "stroke_max": 7.24,
+    "n_strokes": 9
+   },
+   {
+    "tier": 1,
+    "outer": 7.65,
+    "outer75": 7.82,
+    "stroke_max": 7.72,
+    "n_strokes": 9
+   },
+   {
+    "tier": 2,
+    "outer": 7.65,
+    "outer75": 7.86,
+    "stroke_max": 7.72,
+    "n_strokes": 9
+   },
+   {
+    "tier": 3,
+    "outer": 7.61,
+    "outer75": 7.86,
+    "stroke_max": 7.72,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "dajiuhulu",
+  "cells": 1,
+  "unit": 0.1647223620565125,
+  "frame_scale": 0.4964871194379391,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 3.98,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 3.98,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 3.98,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 3.98,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "damenguo",
+  "cells": 3,
+  "unit": 0.370405675016626,
+  "frame_scale": 1.1128205128205129,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 9.61,
+    "outer75": 9.65,
+    "stroke_max": 9.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 9.61,
+    "outer75": 9.65,
+    "stroke_max": 9.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 9.61,
+    "outer75": 9.65,
+    "stroke_max": 9.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 9.61,
+    "outer75": 9.65,
+    "stroke_max": 9.63,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "dangjianpai",
+  "cells": 1,
+  "unit": 0.17496629004510159,
+  "frame_scale": 0.527363184079602,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.56,
+    "outer75": 4.56,
+    "stroke_max": 4.55,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 6.76,
+    "outer75": 6.76,
+    "stroke_max": 4.32,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 6.8,
+    "outer75": 7.01,
+    "stroke_max": 4.19,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 7.42,
+    "outer75": 7.76,
+    "stroke_max": 4.27,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "danzhu",
+  "cells": 1,
+  "unit": 0.15257364121069594,
+  "frame_scale": 0.4598698481561822,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.94,
+    "outer75": 3.98,
+    "stroke_max": 3.97,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.98,
+    "outer75": 3.98,
+    "stroke_max": 3.97,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 3.94,
+    "outer75": 3.98,
+    "stroke_max": 3.97,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 3.94,
+    "outer75": 3.98,
+    "stroke_max": 3.97,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "daoguaping",
+  "cells": 1,
+  "unit": 0.1758411214953271,
+  "frame_scale": 0.53,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.6,
+    "outer75": 6.3,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 5.1,
+    "outer75": 5.14,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 4.94,
+    "outer75": 5.1,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 5.06,
+    "outer75": 5.18,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "dashuipiao",
+  "cells": 1,
+  "unit": 0.15913223664735485,
+  "frame_scale": 0.4796380090497738,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.53,
+    "outer75": 3.53,
+    "stroke_max": 3.52,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 3.86,
+    "outer75": 3.94,
+    "stroke_max": 3.8,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 3.98,
+    "outer75": 4.02,
+    "stroke_max": 3.97,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 4.31,
+    "stroke_max": 4.17,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "dianjiaoshi",
+  "cells": 1,
+  "unit": 0.1658878504672897,
+  "frame_scale": 0.5,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.31,
+    "outer75": 4.31,
+    "stroke_max": 4.31,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.23,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.35,
+    "stroke_max": 4.23,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.81,
+    "stroke_max": 4.23,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "diaochuang",
+  "cells": 2,
+  "unit": 0.3030943583913599,
+  "frame_scale": 0.9112903225806451,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.91,
+    "outer75": 7.86,
+    "stroke_max": 7.88,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.91,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 7.9,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 7.9,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "diaolan",
+  "cells": 1,
+  "unit": 0.16746773475745436,
+  "frame_scale": 0.5047619047619047,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.35,
+    "outer75": 4.35,
+    "stroke_max": 4.35,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.35,
+    "outer75": 4.35,
+    "stroke_max": 4.35,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.35,
+    "outer75": 4.35,
+    "stroke_max": 4.35,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.35,
+    "outer75": 4.35,
+    "stroke_max": 4.35,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "dieluo",
+  "cells": 3,
+  "unit": 0.41750928686845135,
+  "frame_scale": 1.254335260115607,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.61,
+    "outer75": 8.7,
+    "stroke_max": 9.65,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 7.86,
+    "outer75": 7.99,
+    "stroke_max": 9.22,
+    "n_strokes": 11
+   },
+   {
+    "tier": 2,
+    "outer": 7.99,
+    "outer75": 8.45,
+    "stroke_max": 9.22,
+    "n_strokes": 12
+   },
+   {
+    "tier": 3,
+    "outer": 7.99,
+    "outer75": 8.45,
+    "stroke_max": 9.22,
+    "n_strokes": 12
+   }
+  ]
+ },
+ {
+  "id": "dinggang",
+  "cells": 2,
+  "unit": 0.30009982873418994,
+  "frame_scale": 0.9022869022869023,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "dingliangzhu",
+  "cells": 3,
+  "unit": 0.4593265922304743,
+  "frame_scale": 1.3799682034976153,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 9.78,
+    "outer75": 9.82,
+    "stroke_max": 9.81,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 9.78,
+    "outer75": 9.82,
+    "stroke_max": 9.81,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 9.78,
+    "outer75": 9.82,
+    "stroke_max": 9.81,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 9.78,
+    "outer75": 9.82,
+    "stroke_max": 9.81,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "dingmengang",
+  "cells": 2,
+  "unit": 0.29279516758853014,
+  "frame_scale": 0.8803245436105477,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.87,
+    "outer75": 3.91,
+    "stroke_max": 3.89,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.24,
+    "outer75": 4.28,
+    "stroke_max": 4.26,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.24,
+    "outer75": 4.28,
+    "stroke_max": 4.26,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.61,
+    "outer75": 4.66,
+    "stroke_max": 4.64,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "dingzhen",
+  "cells": 1,
+  "unit": 0.16058549908249048,
+  "frame_scale": 0.4840182648401826,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.9,
+    "outer75": 3.98,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 4.6,
+    "outer75": 4.98,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 4.4,
+    "outer75": 4.52,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 4.52,
+    "outer75": 5.68,
+    "stroke_max": 2.57,
+    "n_strokes": 1
+   }
+  ]
+ },
+ {
+  "id": "dingzihe",
+  "cells": 1,
+  "unit": 0.16746773475745436,
+  "frame_scale": 0.5047619047619047,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.31,
+    "outer75": 6.0,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 4.35,
+    "outer75": 4.56,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 4.4,
+    "outer75": 4.73,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 4.4,
+    "outer75": 7.22,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "doujia",
+  "cells": 2,
+  "unit": 0.30996866342704027,
+  "frame_scale": 0.931958762886598,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 8.07,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 8.07,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 8.23,
+    "outer75": 9.23,
+    "stroke_max": 8.06,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "douyanban",
+  "cells": 1,
+  "unit": 0.1707195354323564,
+  "frame_scale": 0.5145631067961165,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.44,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.48,
+    "outer75": 4.48,
+    "stroke_max": 4.44,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 2.78,
+    "outer75": 3.19,
+    "stroke_max": 2.73,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 2.74,
+    "outer75": 2.94,
+    "stroke_max": 2.73,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "duanpingwan",
+  "cells": 1,
+  "unit": 0.14653426791277258,
+  "frame_scale": 0.44166666666666665,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.9,
+    "outer75": 2.94,
+    "stroke_max": 2.9,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 2.99,
+    "outer75": 3.07,
+    "stroke_max": 2.99,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 2.86,
+    "outer75": 2.94,
+    "stroke_max": 2.9,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 2.9,
+    "outer75": 3.11,
+    "stroke_max": 2.97,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "fanjiaoguo",
+  "cells": 3,
+  "unit": 0.4074984859139187,
+  "frame_scale": 1.22425952045134,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 10.59,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 10.43,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 9.74,
+    "outer75": 9.78,
+    "stroke_max": 10.16,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 9.44,
+    "outer75": 9.49,
+    "stroke_max": 10.0,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "fengnitan",
+  "cells": 2,
+  "unit": 0.3012721478198688,
+  "frame_scale": 0.905811623246493,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.81,
+    "outer75": 9.31,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 9.02,
+    "outer75": 9.73,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 8.86,
+    "outer75": 9.69,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 8.98,
+    "outer75": 9.73,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "fengtanni",
+  "cells": 1,
+  "unit": 0.1707195354323564,
+  "frame_scale": 0.5145631067961165,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.44,
+    "outer75": 4.44,
+    "stroke_max": 4.44,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 4.44,
+    "outer75": 4.44,
+    "stroke_max": 4.44,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.44,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.44,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "fengtiao",
+  "cells": 1,
+  "unit": 0.15700100133511347,
+  "frame_scale": 0.4732142857142857,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.44,
+    "outer75": 4.02,
+    "stroke_max": 3.78,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 3.53,
+    "outer75": 4.02,
+    "stroke_max": 3.82,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 3.28,
+    "outer75": 3.98,
+    "stroke_max": 3.64,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 3.36,
+    "outer75": 3.98,
+    "stroke_max": 3.71,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "fengxiang",
+  "cells": 2,
+  "unit": 0.30555854016689943,
+  "frame_scale": 0.9186991869918699,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.9,
+    "outer75": 7.07,
+    "stroke_max": 7.21,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 6.9,
+    "outer75": 7.11,
+    "stroke_max": 7.28,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 6.65,
+    "outer75": 6.69,
+    "stroke_max": 6.67,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 6.65,
+    "outer75": 6.69,
+    "stroke_max": 6.67,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "fupiao",
+  "cells": 1,
+  "unit": 0.19702086442053457,
+  "frame_scale": 0.5938375350140056,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.81,
+    "outer75": 4.81,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   },
+   {
+    "tier": 1,
+    "outer": 4.81,
+    "outer75": 4.81,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   },
+   {
+    "tier": 2,
+    "outer": 4.81,
+    "outer75": 4.81,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   },
+   {
+    "tier": 3,
+    "outer": 4.81,
+    "outer75": 4.81,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   }
+  ]
+ },
+ {
+  "id": "fuzi",
+  "cells": 1,
+  "unit": 0.2044664203434036,
+  "frame_scale": 0.6162790697674418,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.6,
+    "outer75": 4.64,
+    "stroke_max": 4.6,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.6,
+    "outer75": 4.64,
+    "stroke_max": 4.6,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.6,
+    "outer75": 4.64,
+    "stroke_max": 4.6,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.6,
+    "outer75": 4.64,
+    "stroke_max": 4.6,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "geyezhou",
+  "cells": 2,
+  "unit": 0.3125463654098015,
+  "frame_scale": 0.9397089397089398,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.49,
+    "outer75": 6.49,
+    "stroke_max": 6.5,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 6.82,
+    "outer75": 7.15,
+    "stroke_max": 7.08,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 7.69,
+    "outer75": 8.02,
+    "stroke_max": 7.88,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 8.19,
+    "outer75": 8.27,
+    "stroke_max": 8.24,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "gunang",
+  "cells": 1,
+  "unit": 0.16395442563666862,
+  "frame_scale": 0.49417249417249415,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.27,
+    "outer75": 4.44,
+    "stroke_max": 4.26,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.26,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.44,
+    "stroke_max": 4.26,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.26,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "gundan",
+  "cells": 1,
+  "unit": 0.17239325636796776,
+  "frame_scale": 0.5196078431372549,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.48,
+    "outer75": 4.52,
+    "stroke_max": 4.48,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.48,
+    "outer75": 4.52,
+    "stroke_max": 4.48,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.48,
+    "outer75": 4.52,
+    "stroke_max": 4.48,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.48,
+    "outer75": 4.52,
+    "stroke_max": 4.48,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "guntong",
+  "cells": 3,
+  "unit": 0.34851197408078205,
+  "frame_scale": 1.0470446320868516,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 9.07,
+    "outer75": 9.07,
+    "stroke_max": 9.06,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 9.07,
+    "outer75": 9.07,
+    "stroke_max": 9.06,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 9.03,
+    "outer75": 9.07,
+    "stroke_max": 9.06,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 9.03,
+    "outer75": 9.07,
+    "stroke_max": 9.06,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "gupai",
+  "cells": 1,
+  "unit": 0.17113491143097528,
+  "frame_scale": 0.5158150851581509,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.57,
+    "outer75": 6.68,
+    "stroke_max": 3.48,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 3.48,
+    "outer75": 6.64,
+    "stroke_max": 3.44,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 3.44,
+    "outer75": 6.76,
+    "stroke_max": 3.38,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 2.94,
+    "outer75": 6.51,
+    "stroke_max": 2.92,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "huijiangtong",
+  "cells": 2,
+  "unit": 0.2959346491380207,
+  "frame_scale": 0.889763779527559,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.69,
+    "outer75": 7.73,
+    "stroke_max": 7.69,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 7.4,
+    "outer75": 7.69,
+    "stroke_max": 7.42,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 7.4,
+    "outer75": 7.69,
+    "stroke_max": 7.42,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 7.36,
+    "outer75": 7.69,
+    "stroke_max": 7.42,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "huodipiao",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.44,
+    "outer75": 4.52,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.44,
+    "outer75": 4.52,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.44,
+    "outer75": 4.56,
+    "stroke_max": 4.42,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "jianghuguan",
+  "cells": 1,
+  "unit": 0.15561161194276735,
+  "frame_scale": 0.4690265486725664,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 4.06,
+    "stroke_max": 4.05,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 4.06,
+    "stroke_max": 4.05,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 4.06,
+    "outer75": 4.06,
+    "stroke_max": 4.05,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.02,
+    "outer75": 4.06,
+    "stroke_max": 4.05,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "jiaohu",
+  "cells": 1,
+  "unit": 0.15458560131457327,
+  "frame_scale": 0.46593406593406594,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.02,
+    "outer75": 4.06,
+    "stroke_max": 4.02,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.02,
+    "outer75": 4.06,
+    "stroke_max": 4.02,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.02,
+    "outer75": 4.06,
+    "stroke_max": 4.02,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.02,
+    "outer75": 4.06,
+    "stroke_max": 4.02,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "jieqiuluo",
+  "cells": 2,
+  "unit": 0.2971043513085267,
+  "frame_scale": 0.8932806324110671,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.73,
+    "outer75": 7.73,
+    "stroke_max": 7.72,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 7.73,
+    "outer75": 7.73,
+    "stroke_max": 7.72,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 7.73,
+    "outer75": 7.73,
+    "stroke_max": 7.72,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 7.73,
+    "outer75": 7.73,
+    "stroke_max": 7.72,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "jieshuidie",
+  "cells": 1,
+  "unit": 0.1598555649957519,
+  "frame_scale": 0.4818181818181818,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.32,
+    "outer75": 3.36,
+    "stroke_max": 3.33,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 3.32,
+    "outer75": 3.36,
+    "stroke_max": 3.33,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 3.32,
+    "outer75": 3.36,
+    "stroke_max": 3.33,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 3.32,
+    "outer75": 3.36,
+    "stroke_max": 3.33,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "jiumingdaocao",
+  "cells": 1,
+  "unit": 0.1635731362747229,
+  "frame_scale": 0.4930232558139535,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.27,
+    "outer75": 6.68,
+    "stroke_max": 4.25,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 6.88,
+    "stroke_max": 4.25,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.31,
+    "outer75": 6.59,
+    "stroke_max": 4.25,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.25,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "juzi",
+  "cells": 2,
+  "unit": 0.2970123819365131,
+  "frame_scale": 0.8930041152263375,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.73,
+    "outer75": 8.56,
+    "stroke_max": 7.72,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 7.73,
+    "outer75": 7.82,
+    "stroke_max": 7.72,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 7.69,
+    "outer75": 7.73,
+    "stroke_max": 7.72,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.78,
+    "outer75": 7.69,
+    "stroke_max": 7.72,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "kongtanzi",
+  "cells": 1,
+  "unit": 0.1745321305164537,
+  "frame_scale": 0.5260545905707196,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 4.12,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.11,
+    "outer75": 4.11,
+    "stroke_max": 4.12,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.11,
+    "outer75": 4.11,
+    "stroke_max": 4.12,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.11,
+    "outer75": 4.11,
+    "stroke_max": 4.12,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "langtou",
+  "cells": 1,
+  "unit": 0.15841542477056494,
+  "frame_scale": 0.4774774774774775,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 4.12,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.11,
+    "outer75": 4.15,
+    "stroke_max": 4.12,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.11,
+    "outer75": 9.66,
+    "stroke_max": 4.12,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 4.15,
+    "stroke_max": 4.12,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "laoteng",
+  "cells": 2,
+  "unit": 0.25351568593948487,
+  "frame_scale": 0.7622259696458684,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.57,
+    "outer75": 6.61,
+    "stroke_max": 6.59,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 6.57,
+    "outer75": 6.61,
+    "stroke_max": 6.59,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 6.57,
+    "outer75": 6.57,
+    "stroke_max": 6.59,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 6.57,
+    "outer75": 6.61,
+    "stroke_max": 6.59,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "leishi",
+  "cells": 1,
+  "unit": 0.19113165379926858,
+  "frame_scale": 0.5760869565217391,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.9,
+    "outer75": 7.31,
+    "stroke_max": 3.86,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.9,
+    "outer75": 8.09,
+    "stroke_max": 3.86,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 3.9,
+    "outer75": 8.21,
+    "stroke_max": 3.86,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 3.9,
+    "outer75": 8.09,
+    "stroke_max": 3.86,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "liuliuqiu",
+  "cells": 1,
+  "unit": 0.14592624190483575,
+  "frame_scale": 0.43983402489626555,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.77,
+    "outer75": 3.82,
+    "stroke_max": 3.79,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 3.57,
+    "outer75": 3.82,
+    "stroke_max": 3.63,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 3.36,
+    "outer75": 3.4,
+    "stroke_max": 3.39,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 3.32,
+    "outer75": 3.44,
+    "stroke_max": 3.38,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "louqiqiu",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.32,
+    "outer75": 3.32,
+    "stroke_max": 3.34,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 3.73,
+    "outer75": 3.73,
+    "stroke_max": 3.73,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 3.9,
+    "outer75": 3.94,
+    "stroke_max": 3.93,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.28,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "louzi",
+  "cells": 1,
+  "unit": 0.18706502286736923,
+  "frame_scale": 0.5638297872340425,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.85,
+    "outer75": 4.89,
+    "stroke_max": 4.86,
+    "n_strokes": 10
+   },
+   {
+    "tier": 1,
+    "outer": 4.85,
+    "outer75": 4.89,
+    "stroke_max": 4.86,
+    "n_strokes": 10
+   },
+   {
+    "tier": 2,
+    "outer": 4.85,
+    "outer75": 4.89,
+    "stroke_max": 4.86,
+    "n_strokes": 10
+   },
+   {
+    "tier": 3,
+    "outer": 4.85,
+    "outer75": 4.89,
+    "stroke_max": 4.86,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "luojingshi",
+  "cells": 1,
+  "unit": 0.16786741908861774,
+  "frame_scale": 0.5059665871121718,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.4,
+    "outer75": 4.69,
+    "stroke_max": 4.36,
+    "n_strokes": 9
+   },
+   {
+    "tier": 1,
+    "outer": 4.31,
+    "outer75": 4.4,
+    "stroke_max": 4.31,
+    "n_strokes": 9
+   },
+   {
+    "tier": 2,
+    "outer": 4.15,
+    "outer75": 4.35,
+    "stroke_max": 3.98,
+    "n_strokes": 10
+   },
+   {
+    "tier": 3,
+    "outer": 4.11,
+    "outer75": 4.35,
+    "stroke_max": 4.05,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "menban",
+  "cells": 2,
+  "unit": 0.35509967434476103,
+  "frame_scale": 1.067650676506765,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.69,
+    "outer75": 7.19,
+    "stroke_max": 6.83,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 7.15,
+    "outer75": 8.02,
+    "stroke_max": 7.45,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 8.23,
+    "outer75": 8.27,
+    "stroke_max": 8.23,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 8.61,
+    "outer75": 8.86,
+    "stroke_max": 8.62,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "menhu",
+  "cells": 1,
+  "unit": 0.1609529716204367,
+  "frame_scale": 0.4851258581235698,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.26,
+    "outer75": 6.84,
+    "stroke_max": 4.02,
+    "n_strokes": 1
+   },
+   {
+    "tier": 1,
+    "outer": 6.35,
+    "outer75": 6.8,
+    "stroke_max": 4.02,
+    "n_strokes": 1
+   },
+   {
+    "tier": 2,
+    "outer": 4.81,
+    "outer75": 6.51,
+    "stroke_max": 4.02,
+    "n_strokes": 1
+   },
+   {
+    "tier": 3,
+    "outer": 4.48,
+    "outer75": 6.8,
+    "stroke_max": 4.02,
+    "n_strokes": 1
+   }
+  ]
+ },
+ {
+  "id": "menhulu",
+  "cells": 1,
+  "unit": 0.18221877875163428,
+  "frame_scale": 0.5492227979274611,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.73,
+    "outer75": 4.11,
+    "stroke_max": 3.9,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 4.27,
+    "stroke_max": 4.17,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.46,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 4.69,
+    "outer75": 4.81,
+    "stroke_max": 4.73,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "menkan",
+  "cells": 1,
+  "unit": 0.16510903426791276,
+  "frame_scale": 0.49765258215962443,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.36,
+    "outer75": 6.22,
+    "stroke_max": 3.32,
+    "n_strokes": 12
+   },
+   {
+    "tier": 1,
+    "outer": 3.65,
+    "outer75": 9.37,
+    "stroke_max": 3.56,
+    "n_strokes": 12
+   },
+   {
+    "tier": 2,
+    "outer": 4.06,
+    "outer75": 9.62,
+    "stroke_max": 3.81,
+    "n_strokes": 12
+   },
+   {
+    "tier": 3,
+    "outer": 4.15,
+    "outer75": 4.4,
+    "stroke_max": 4.24,
+    "n_strokes": 14
+   }
+  ]
+ },
+ {
+  "id": "menzhou",
+  "cells": 1,
+  "unit": 0.16281585323641398,
+  "frame_scale": 0.49074074074074076,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.85,
+    "stroke_max": 4.23,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.52,
+    "stroke_max": 4.23,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 5.09,
+    "stroke_max": 4.23,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 4.52,
+    "stroke_max": 4.23,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "mopan",
+  "cells": 2,
+  "unit": 0.29947171665759864,
+  "frame_scale": 0.900398406374502,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.79,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.79,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.79,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 7.77,
+    "outer75": 7.77,
+    "stroke_max": 7.79,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "muhang",
+  "cells": 2,
+  "unit": 0.32256540250535276,
+  "frame_scale": 0.9698324022346368,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.61,
+    "outer75": 7.73,
+    "stroke_max": 7.63,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 8.23,
+    "outer75": 8.31,
+    "stroke_max": 8.0,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 8.23,
+    "outer75": 8.27,
+    "stroke_max": 8.3,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 8.73,
+    "outer75": 8.73,
+    "stroke_max": 8.55,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "musheng",
+  "cells": 1,
+  "unit": 0.15561161194276735,
+  "frame_scale": 0.4690265486725664,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.94,
+    "outer75": 4.11,
+    "stroke_max": 3.8,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.73,
+    "outer75": 4.11,
+    "stroke_max": 3.8,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 3.82,
+    "outer75": 4.11,
+    "stroke_max": 3.8,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.02,
+    "outer75": 4.11,
+    "stroke_max": 3.8,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "musuo",
+  "cells": 1,
+  "unit": 0.14011244740663514,
+  "frame_scale": 0.42231075697211157,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.4,
+    "outer75": 5.43,
+    "stroke_max": 3.4,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 3.4,
+    "outer75": 4.9,
+    "stroke_max": 3.31,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 3.4,
+    "outer75": 5.14,
+    "stroke_max": 3.4,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 3.4,
+    "outer75": 4.85,
+    "stroke_max": 3.28,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "muzhuang",
+  "cells": 1,
+  "unit": 0.16243983509960933,
+  "frame_scale": 0.4896073903002309,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.9,
+    "outer75": 5.43,
+    "stroke_max": 3.73,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.15,
+    "outer75": 5.6,
+    "stroke_max": 4.0,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.15,
+    "outer75": 5.56,
+    "stroke_max": 4.0,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.15,
+    "outer75": 5.64,
+    "stroke_max": 4.69,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "naogou",
+  "cells": 1,
+  "unit": 0.19757429381497427,
+  "frame_scale": 0.5955056179775281,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.1,
+    "outer75": 5.18,
+    "stroke_max": 5.14,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 5.02,
+    "outer75": 5.18,
+    "stroke_max": 5.14,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 5.06,
+    "outer75": 5.14,
+    "stroke_max": 5.14,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 5.14,
+    "outer75": 5.81,
+    "stroke_max": 5.14,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "nidexie",
+  "cells": 1,
+  "unit": 0.18907647472615818,
+  "frame_scale": 0.5698924731182796,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.82,
+    "outer75": 4.02,
+    "stroke_max": 3.83,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 3.82,
+    "outer75": 3.9,
+    "stroke_max": 3.83,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 3.77,
+    "outer75": 3.86,
+    "stroke_max": 3.83,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 3.77,
+    "outer75": 3.86,
+    "stroke_max": 3.83,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "nifeng",
+  "cells": 1,
+  "unit": 0.1780669584762806,
+  "frame_scale": 0.5367088607594936,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.73,
+    "outer75": 3.73,
+    "stroke_max": 3.71,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 3.53,
+    "outer75": 3.65,
+    "stroke_max": 3.59,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 3.73,
+    "outer75": 3.73,
+    "stroke_max": 3.71,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 3.53,
+    "outer75": 4.11,
+    "stroke_max": 3.8,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "niguan",
+  "cells": 1,
+  "unit": 0.16243983509960933,
+  "frame_scale": 0.4896073903002309,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.23,
+    "stroke_max": 4.22,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.23,
+    "stroke_max": 4.22,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 4.23,
+    "stroke_max": 4.22,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 4.11,
+    "stroke_max": 4.13,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "nuomituan",
+  "cells": 2,
+  "unit": 0.30187711197211753,
+  "frame_scale": 0.9076305220883534,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.08,
+    "outer75": 6.78,
+    "stroke_max": 6.57,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 2.08,
+    "outer75": 6.57,
+    "stroke_max": 6.57,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 2.08,
+    "outer75": 5.16,
+    "stroke_max": 6.7,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 2.25,
+    "outer75": 4.49,
+    "stroke_max": 7.08,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "pazi",
+  "cells": 1,
+  "unit": 0.17851890507139806,
+  "frame_scale": 0.5380710659898477,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 4.11,
+    "stroke_max": 4.07,
+    "n_strokes": 10
+   },
+   {
+    "tier": 1,
+    "outer": 4.19,
+    "outer75": 4.23,
+    "stroke_max": 4.24,
+    "n_strokes": 11
+   },
+   {
+    "tier": 2,
+    "outer": 4.4,
+    "outer75": 4.44,
+    "stroke_max": 4.43,
+    "n_strokes": 11
+   },
+   {
+    "tier": 3,
+    "outer": 4.56,
+    "outer75": 4.64,
+    "stroke_max": 4.63,
+    "n_strokes": 12
+   }
+  ]
+ },
+ {
+  "id": "pianshi",
+  "cells": 1,
+  "unit": 0.1635731362747229,
+  "frame_scale": 0.4930232558139535,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.27,
+    "outer75": 4.48,
+    "stroke_max": 4.25,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.25,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.25,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.25,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "pichaifu",
+  "cells": 2,
+  "unit": 0.3212282088934071,
+  "frame_scale": 0.9658119658119658,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.07,
+    "outer75": 8.69,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 6.9,
+    "outer75": 9.06,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 6.74,
+    "outer75": 8.63,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 6.78,
+    "outer75": 8.69,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "pieyoushao",
+  "cells": 1,
+  "unit": 0.16395442563666862,
+  "frame_scale": 0.49417249417249415,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.26,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.26,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.26,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.27,
+    "stroke_max": 4.26,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "pingsai",
+  "cells": 1,
+  "unit": 0.1758411214953271,
+  "frame_scale": 0.53,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.35,
+    "stroke_max": 4.23,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.64,
+    "outer75": 4.89,
+    "stroke_max": 4.77,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.73,
+    "outer75": 5.43,
+    "stroke_max": 5.07,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 5.89,
+    "outer75": 6.43,
+    "stroke_max": 5.93,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "poluo",
+  "cells": 1,
+  "unit": 0.1762818260604783,
+  "frame_scale": 0.531328320802005,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 4.11,
+    "stroke_max": 2.5,
+    "n_strokes": 1
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 4.11,
+    "stroke_max": 2.5,
+    "n_strokes": 1
+   },
+   {
+    "tier": 2,
+    "outer": 4.06,
+    "outer75": 5.48,
+    "stroke_max": 2.5,
+    "n_strokes": 1
+   },
+   {
+    "tier": 3,
+    "outer": 4.11,
+    "outer75": 7.63,
+    "stroke_max": 2.5,
+    "n_strokes": 1
+   }
+  ]
+ },
+ {
+  "id": "poluozi",
+  "cells": 2,
+  "unit": 0.30135285515896737,
+  "frame_scale": 0.906054279749478,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.84,
+    "n_strokes": 12
+   },
+   {
+    "tier": 1,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.84,
+    "n_strokes": 12
+   },
+   {
+    "tier": 2,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.84,
+    "n_strokes": 12
+   },
+   {
+    "tier": 3,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.84,
+    "n_strokes": 12
+   }
+  ]
+ },
+ {
+  "id": "qiancengbing",
+  "cells": 1,
+  "unit": 0.18081349254018209,
+  "frame_scale": 0.5449871465295629,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.48,
+    "outer75": 3.65,
+    "stroke_max": 3.52,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 3.44,
+    "outer75": 3.65,
+    "stroke_max": 3.52,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 3.44,
+    "outer75": 3.65,
+    "stroke_max": 3.52,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 3.82,
+    "outer75": 4.11,
+    "stroke_max": 4.01,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "qiancengdi",
+  "cells": 1,
+  "unit": 0.1319633181953674,
+  "frame_scale": 0.3977485928705441,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.4,
+    "outer75": 7.51,
+    "stroke_max": 3.25,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.36,
+    "outer75": 7.51,
+    "stroke_max": 3.25,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 3.48,
+    "outer75": 7.51,
+    "stroke_max": 3.45,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 3.44,
+    "outer75": 5.85,
+    "stroke_max": 3.45,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "qiandalian",
+  "cells": 1,
+  "unit": 0.15841542477056494,
+  "frame_scale": 0.4774774774774775,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.98,
+    "outer75": 4.11,
+    "stroke_max": 3.77,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 3.94,
+    "outer75": 4.11,
+    "stroke_max": 3.76,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 3.94,
+    "outer75": 4.06,
+    "stroke_max": 3.73,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 3.9,
+    "outer75": 4.11,
+    "stroke_max": 3.71,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "qiangxianlou",
+  "cells": 1,
+  "unit": 0.17761729443972435,
+  "frame_scale": 0.5353535353535354,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.64,
+    "outer75": 5.68,
+    "stroke_max": 4.62,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 4.6,
+    "outer75": 5.4,
+    "stroke_max": 4.62,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 4.6,
+    "outer75": 5.27,
+    "stroke_max": 4.62,
+    "n_strokes": 10
+   },
+   {
+    "tier": 3,
+    "outer": 4.64,
+    "outer75": 5.23,
+    "stroke_max": 4.62,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "qianxiang",
+  "cells": 2,
+  "unit": 0.3093308678232809,
+  "frame_scale": 0.9300411522633745,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.02,
+    "outer75": 8.02,
+    "stroke_max": 8.04,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 8.02,
+    "outer75": 8.02,
+    "stroke_max": 8.04,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 8.02,
+    "outer75": 8.02,
+    "stroke_max": 8.04,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 8.02,
+    "outer75": 8.02,
+    "stroke_max": 8.04,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "qianzhui",
+  "cells": 1,
+  "unit": 0.17942971581155828,
+  "frame_scale": 0.5408163265306123,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.82,
+    "outer75": 5.39,
+    "stroke_max": 3.76,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 3.77,
+    "outer75": 5.1,
+    "stroke_max": 3.7,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 3.73,
+    "outer75": 4.23,
+    "stroke_max": 3.7,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 3.73,
+    "outer75": 4.15,
+    "stroke_max": 3.7,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "qiaomenzhuan",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.74,
+    "outer75": 2.74,
+    "stroke_max": 2.72,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 2.74,
+    "outer75": 2.74,
+    "stroke_max": 2.72,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 2.74,
+    "outer75": 4.73,
+    "stroke_max": 2.72,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 2.74,
+    "outer75": 4.73,
+    "stroke_max": 2.72,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "qiudan",
+  "cells": 2,
+  "unit": 0.3106090945498234,
+  "frame_scale": 0.9338842975206612,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.44,
+    "outer75": 6.53,
+    "stroke_max": 6.46,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 6.82,
+    "outer75": 6.98,
+    "stroke_max": 7.04,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 7.34,
+    "outer75": 7.94,
+    "stroke_max": 7.77,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 7.61,
+    "outer75": 7.73,
+    "stroke_max": 7.86,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "qiudou",
+  "cells": 2,
+  "unit": 0.30555854016689943,
+  "frame_scale": 0.9186991869918699,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.94,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 7.98,
+    "outer75": 9.27,
+    "stroke_max": 7.94,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 7.98,
+    "outer75": 9.22,
+    "stroke_max": 7.94,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 7.98,
+    "outer75": 9.4,
+    "stroke_max": 7.94,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "qiuqian",
+  "cells": 2,
+  "unit": 0.3071234417471178,
+  "frame_scale": 0.9234042553191489,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.19,
+    "outer75": 6.32,
+    "stroke_max": 6.25,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 6.82,
+    "outer75": 7.53,
+    "stroke_max": 7.57,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 4.61,
+    "outer75": 7.44,
+    "stroke_max": 8.21,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 5.24,
+    "outer75": 7.94,
+    "stroke_max": 8.75,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "quanyanshi",
+  "cells": 2,
+  "unit": 0.3042107852921926,
+  "frame_scale": 0.9146469968387777,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.82,
+    "outer75": 7.9,
+    "stroke_max": 7.91,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 6.69,
+    "outer75": 7.9,
+    "stroke_max": 7.91,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 6.69,
+    "outer75": 7.9,
+    "stroke_max": 7.91,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 7.86,
+    "outer75": 7.9,
+    "stroke_max": 7.91,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "ruanshizi",
+  "cells": 1,
+  "unit": 0.1631936162369625,
+  "frame_scale": 0.4918793503480278,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.24,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.24,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.24,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.24,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "saozhou",
+  "cells": 1,
+  "unit": 0.14152202937249667,
+  "frame_scale": 0.42655935613682094,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.69,
+    "outer75": 4.11,
+    "stroke_max": 3.68,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 3.65,
+    "outer75": 3.69,
+    "stroke_max": 3.64,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 3.65,
+    "outer75": 3.73,
+    "stroke_max": 3.68,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 3.57,
+    "outer75": 3.65,
+    "stroke_max": 3.64,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "shaguo",
+  "cells": 2,
+  "unit": 0.29828333682959235,
+  "frame_scale": 0.8968253968253969,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.76,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 7.73,
+    "outer75": 7.82,
+    "stroke_max": 7.76,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 7.77,
+    "outer75": 7.77,
+    "stroke_max": 7.76,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 7.73,
+    "outer75": 7.77,
+    "stroke_max": 7.76,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "shaohuidai",
+  "cells": 1,
+  "unit": 0.16206554976527843,
+  "frame_scale": 0.48847926267281105,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.29,
+    "stroke_max": 4.21,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.21,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.15,
+    "outer75": 4.23,
+    "stroke_max": 4.05,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.15,
+    "outer75": 4.23,
+    "stroke_max": 4.05,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "shiban",
+  "cells": 2,
+  "unit": 0.34401556467303096,
+  "frame_scale": 1.034324942791762,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.44,
+    "outer75": 7.48,
+    "stroke_max": 7.09,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 7.65,
+    "outer75": 8.11,
+    "stroke_max": 7.52,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 8.4,
+    "outer75": 8.77,
+    "stroke_max": 8.16,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 8.69,
+    "outer75": 9.35,
+    "stroke_max": 8.6,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "shiniezi",
+  "cells": 3,
+  "unit": 0.4139203818237368,
+  "frame_scale": 1.2435530085959885,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.74,
+    "outer75": 9.32,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 8.57,
+    "outer75": 9.2,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 8.57,
+    "outer75": 9.44,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 9.61,
+    "outer75": 9.82,
+    "stroke_max": null,
+    "n_strokes": 0
+   }
+  ]
+ },
+ {
+  "id": "shouyaobeng",
+  "cells": 2,
+  "unit": 0.28205403707713794,
+  "frame_scale": 0.8480300187617261,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.32,
+    "outer75": 7.32,
+    "stroke_max": 7.33,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 7.32,
+    "outer75": 7.36,
+    "stroke_max": 7.33,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 7.32,
+    "outer75": 7.36,
+    "stroke_max": 7.33,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 7.32,
+    "outer75": 7.36,
+    "stroke_max": 7.33,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "shuidan",
+  "cells": 3,
+  "unit": 0.42550283727977656,
+  "frame_scale": 1.2783505154639174,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 11.06,
+    "n_strokes": 13
+   },
+   {
+    "tier": 1,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 11.06,
+    "n_strokes": 13
+   },
+   {
+    "tier": 2,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 11.06,
+    "n_strokes": 13
+   },
+   {
+    "tier": 3,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 11.06,
+    "n_strokes": 13
+   }
+  ]
+ },
+ {
+  "id": "shuinang",
+  "cells": 1,
+  "unit": 0.1647223620565125,
+  "frame_scale": 0.4964871194379391,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.19,
+    "outer75": 6.39,
+    "stroke_max": 3.38,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 4.64,
+    "outer75": 6.72,
+    "stroke_max": 3.73,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 4.98,
+    "outer75": 7.09,
+    "stroke_max": 4.03,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 5.27,
+    "outer75": 7.51,
+    "stroke_max": 4.28,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "shuipiao",
+  "cells": 1,
+  "unit": 0.17410012029240307,
+  "frame_scale": 0.5247524752475248,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 4.19,
+    "stroke_max": 3.9,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 3.94,
+    "outer75": 4.19,
+    "stroke_max": 3.9,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 3.98,
+    "outer75": 4.19,
+    "stroke_max": 3.9,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 4.19,
+    "stroke_max": 3.9,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "suogui",
+  "cells": 2,
+  "unit": 0.309096397475686,
+  "frame_scale": 0.9293361884368309,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.07,
+    "outer75": 8.07,
+    "stroke_max": 8.04,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 8.07,
+    "outer75": 8.07,
+    "stroke_max": 8.04,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.04,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 8.07,
+    "outer75": 8.07,
+    "stroke_max": 8.04,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "taigang",
+  "cells": 2,
+  "unit": 0.3064713749918161,
+  "frame_scale": 0.921443736730361,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 6.98,
+    "outer75": 6.98,
+    "stroke_max": 6.93,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 6.94,
+    "outer75": 6.98,
+    "stroke_max": 6.93,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 6.86,
+    "outer75": 6.9,
+    "stroke_max": 6.93,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 2.16,
+    "outer75": 6.94,
+    "stroke_max": 6.93,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "tangxitan",
+  "cells": 1,
+  "unit": 0.18364607989068105,
+  "frame_scale": 0.5535248041775457,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.48,
+    "outer75": 8.71,
+    "stroke_max": 3.68,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.69,
+    "outer75": 9.0,
+    "stroke_max": 4.28,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.69,
+    "outer75": 5.31,
+    "stroke_max": 4.63,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 5.27,
+    "outer75": 5.68,
+    "stroke_max": 5.45,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "taomiluo",
+  "cells": 2,
+  "unit": 0.304321461056912,
+  "frame_scale": 0.9149797570850202,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.95,
+    "outer75": 6.61,
+    "stroke_max": 6.21,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 7.23,
+    "outer75": 7.36,
+    "stroke_max": 7.32,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 7.82,
+    "outer75": 7.98,
+    "stroke_max": 7.87,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 7.98,
+    "outer75": 8.15,
+    "stroke_max": 8.17,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "tiecuoqian",
+  "cells": 1,
+  "unit": 0.16989480337712765,
+  "frame_scale": 0.5120772946859904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.4,
+    "outer75": 4.48,
+    "stroke_max": 4.42,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.42,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.44,
+    "outer75": 4.48,
+    "stroke_max": 4.42,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.4,
+    "outer75": 4.44,
+    "stroke_max": 4.42,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "tiegongji",
+  "cells": 2,
+  "unit": 0.3029339299499378,
+  "frame_scale": 0.9108079748163693,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.82,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.88,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 6.32,
+    "outer75": 7.86,
+    "stroke_max": 7.88,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.95,
+    "outer75": 7.86,
+    "stroke_max": 7.88,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "tizi",
+  "cells": 2,
+  "unit": 0.3093308678232809,
+  "frame_scale": 0.9300411522633745,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.95,
+    "outer75": 3.99,
+    "stroke_max": 3.96,
+    "n_strokes": 13
+   },
+   {
+    "tier": 1,
+    "outer": 4.28,
+    "outer75": 4.32,
+    "stroke_max": 4.29,
+    "n_strokes": 13
+   },
+   {
+    "tier": 2,
+    "outer": 4.49,
+    "outer75": 4.57,
+    "stroke_max": 4.54,
+    "n_strokes": 13
+   },
+   {
+    "tier": 3,
+    "outer": 4.91,
+    "outer75": 4.91,
+    "stroke_max": 4.93,
+    "n_strokes": 15
+   }
+  ]
+ },
+ {
+  "id": "tuoluo",
+  "cells": 1,
+  "unit": 0.1635731362747229,
+  "frame_scale": 0.4930232558139535,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.31,
+    "outer75": 7.78,
+    "stroke_max": 4.25,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.15,
+    "outer75": 6.17,
+    "stroke_max": 4.17,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.15,
+    "outer75": 6.17,
+    "stroke_max": 4.17,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 7.88,
+    "stroke_max": 4.17,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "tuowang",
+  "cells": 2,
+  "unit": 0.294587791063562,
+  "frame_scale": 0.8857142857142857,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.65,
+    "outer75": 7.69,
+    "stroke_max": 7.66,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 7.65,
+    "outer75": 7.69,
+    "stroke_max": 7.66,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 7.65,
+    "outer75": 7.69,
+    "stroke_max": 7.66,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 7.65,
+    "outer75": 7.69,
+    "stroke_max": 7.66,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "tupi",
+  "cells": 2,
+  "unit": 0.31450795347722704,
+  "frame_scale": 0.9456066945606695,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.48,
+    "outer75": 7.48,
+    "stroke_max": 7.49,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 7.48,
+    "outer75": 7.48,
+    "stroke_max": 7.49,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 7.48,
+    "outer75": 7.48,
+    "stroke_max": 7.49,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 7.44,
+    "outer75": 7.48,
+    "stroke_max": 7.49,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "wadao",
+  "cells": 1,
+  "unit": 0.18081349254018209,
+  "frame_scale": 0.5449871465295629,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.31,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.31,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 4.31,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 4.31,
+    "outer75": 6.79,
+    "stroke_max": 4.3,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "wangdou",
+  "cells": 1,
+  "unit": 0.17113491143097528,
+  "frame_scale": 0.5158150851581509,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.28,
+    "outer75": 4.44,
+    "stroke_max": 3.35,
+    "n_strokes": 9
+   },
+   {
+    "tier": 1,
+    "outer": 3.86,
+    "outer75": 4.53,
+    "stroke_max": 3.87,
+    "n_strokes": 9
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 4.98,
+    "stroke_max": 4.23,
+    "n_strokes": 9
+   },
+   {
+    "tier": 3,
+    "outer": 4.4,
+    "outer75": 5.23,
+    "stroke_max": 4.38,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "wugaizi",
+  "cells": 1,
+  "unit": 0.16510903426791276,
+  "frame_scale": 0.49765258215962443,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.24,
+    "outer75": 3.53,
+    "stroke_max": 3.54,
+    "n_strokes": 10
+   },
+   {
+    "tier": 1,
+    "outer": 2.32,
+    "outer75": 4.27,
+    "stroke_max": 4.06,
+    "n_strokes": 10
+   },
+   {
+    "tier": 2,
+    "outer": 2.41,
+    "outer75": 4.23,
+    "stroke_max": 4.3,
+    "n_strokes": 10
+   },
+   {
+    "tier": 3,
+    "outer": 3.15,
+    "outer75": 4.31,
+    "stroke_max": 4.49,
+    "n_strokes": 10
+   }
+  ]
+ },
+ {
+  "id": "xiangjiaopi",
+  "cells": 1,
+  "unit": 0.16549752611324903,
+  "frame_scale": 0.4988235294117647,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.06,
+    "outer75": 4.73,
+    "stroke_max": 3.22,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 4.19,
+    "outer75": 4.98,
+    "stroke_max": 3.22,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 4.19,
+    "outer75": 5.18,
+    "stroke_max": 3.22,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 4.19,
+    "outer75": 5.39,
+    "stroke_max": 3.22,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "xiangulu",
+  "cells": 1,
+  "unit": 0.1635731362747229,
+  "frame_scale": 0.4930232558139535,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.25,
+    "n_strokes": 10
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.25,
+    "n_strokes": 10
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.25,
+    "n_strokes": 11
+   },
+   {
+    "tier": 3,
+    "outer": 4.23,
+    "outer75": 4.27,
+    "stroke_max": 4.25,
+    "n_strokes": 11
+   }
+  ]
+ },
+ {
+  "id": "xiantuan",
+  "cells": 1,
+  "unit": 0.17113491143097528,
+  "frame_scale": 0.5158150851581509,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.61,
+    "outer75": 5.31,
+    "stroke_max": 3.6,
+    "n_strokes": 8
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 5.64,
+    "stroke_max": 4.08,
+    "n_strokes": 8
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.98,
+    "stroke_max": 4.3,
+    "n_strokes": 8
+   },
+   {
+    "tier": 3,
+    "outer": 4.52,
+    "outer75": 4.98,
+    "stroke_max": 4.6,
+    "n_strokes": 8
+   }
+  ]
+ },
+ {
+  "id": "xiecheng",
+  "cells": 2,
+  "unit": 0.30555854016689943,
+  "frame_scale": 0.9186991869918699,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.94,
+    "n_strokes": 6
+   },
+   {
+    "tier": 1,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.94,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.94,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 7.94,
+    "outer75": 7.98,
+    "stroke_max": 7.94,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "xintoushi",
+  "cells": 2,
+  "unit": 0.30549844999184206,
+  "frame_scale": 0.9185185185185185,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 2.54,
+    "outer75": 2.66,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 1,
+    "outer": 7.15,
+    "outer75": 8.11,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 2,
+    "outer": 7.19,
+    "outer75": 8.25,
+    "stroke_max": null,
+    "n_strokes": 0
+   },
+   {
+    "tier": 3,
+    "outer": 2.49,
+    "outer75": 7.03,
+    "stroke_max": 4.89,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "xuebuche",
+  "cells": 2,
+  "unit": 0.3144836985210139,
+  "frame_scale": 0.9455337690631809,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.19,
+    "outer75": 8.19,
+    "stroke_max": 8.18,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 8.19,
+    "outer75": 8.19,
+    "stroke_max": 8.18,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 9.69,
+    "outer75": 9.73,
+    "stroke_max": 8.18,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 8.27,
+    "outer75": 9.73,
+    "stroke_max": 8.18,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "xuyuhulu",
+  "cells": 1,
+  "unit": 0.2044664203434036,
+  "frame_scale": 0.6162790697674418,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.69,
+    "outer75": 5.81,
+    "stroke_max": 4.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.81,
+    "outer75": 4.94,
+    "stroke_max": 4.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.77,
+    "outer75": 4.94,
+    "stroke_max": 4.63,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.64,
+    "outer75": 4.85,
+    "stroke_max": 4.63,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "yacaishi",
+  "cells": 2,
+  "unit": 0.3086956915033153,
+  "frame_scale": 0.9281314168377823,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.03,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.03,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.03,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.03,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "yacangshi",
+  "cells": 3,
+  "unit": 0.4211609715932483,
+  "frame_scale": 1.2653061224489797,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 10.95,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 0.0,
+    "outer75": 0.0,
+    "stroke_max": 10.95,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 0.12,
+    "outer75": 0.19,
+    "stroke_max": 10.95,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 0.12,
+    "outer75": 0.12,
+    "stroke_max": 10.95,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "yagangshi",
+  "cells": 1,
+  "unit": 0.17410012029240307,
+  "frame_scale": 0.5247524752475248,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.56,
+    "outer75": 6.97,
+    "stroke_max": 4.53,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.56,
+    "outer75": 6.97,
+    "stroke_max": 4.53,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.56,
+    "outer75": 6.97,
+    "stroke_max": 4.53,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 4.56,
+    "outer75": 6.97,
+    "stroke_max": 4.53,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "yaozi",
+  "cells": 1,
+  "unit": 0.1598555649957519,
+  "frame_scale": 0.4818181818181818,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.15,
+    "outer75": 4.19,
+    "stroke_max": 4.16,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.15,
+    "outer75": 4.19,
+    "stroke_max": 4.16,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.15,
+    "outer75": 4.15,
+    "stroke_max": 4.16,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.15,
+    "outer75": 4.19,
+    "stroke_max": 4.16,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "yaxiangdi",
+  "cells": 2,
+  "unit": 0.3125463654098015,
+  "frame_scale": 0.9397089397089398,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 5.4,
+    "outer75": 6.24,
+    "stroke_max": 5.85,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 5.57,
+    "outer75": 6.94,
+    "stroke_max": 6.33,
+    "n_strokes": 7
+   },
+   {
+    "tier": 2,
+    "outer": 5.74,
+    "outer75": 7.23,
+    "stroke_max": 6.72,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 5.9,
+    "outer75": 7.65,
+    "stroke_max": 7.13,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "yayunxiang",
+  "cells": 2,
+  "unit": 0.3030943583913599,
+  "frame_scale": 0.9112903225806451,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.86,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 7.86,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 6
+   },
+   {
+    "tier": 2,
+    "outer": 7.86,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 7
+   },
+   {
+    "tier": 3,
+    "outer": 7.86,
+    "outer75": 7.9,
+    "stroke_max": 7.88,
+    "n_strokes": 9
+   }
+  ]
+ },
+ {
+  "id": "yiluowan",
+  "cells": 1,
+  "unit": 0.18316783489096575,
+  "frame_scale": 0.5520833333333334,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.73,
+    "outer75": 4.77,
+    "stroke_max": 4.76,
+    "n_strokes": 7
+   },
+   {
+    "tier": 1,
+    "outer": 4.77,
+    "outer75": 5.6,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   },
+   {
+    "tier": 2,
+    "outer": 4.77,
+    "outer75": 6.35,
+    "stroke_max": 4.76,
+    "n_strokes": 11
+   },
+   {
+    "tier": 3,
+    "outer": 4.77,
+    "outer75": 7.84,
+    "stroke_max": 4.76,
+    "n_strokes": 15
+   }
+  ]
+ },
+ {
+  "id": "yinshuicao",
+  "cells": 1,
+  "unit": 0.15126117978092654,
+  "frame_scale": 0.4559139784946237,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.86,
+    "outer75": 3.9,
+    "stroke_max": 3.93,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 3.86,
+    "outer75": 3.9,
+    "stroke_max": 3.93,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 3.9,
+    "outer75": 3.9,
+    "stroke_max": 3.93,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 3.9,
+    "outer75": 3.9,
+    "stroke_max": 3.93,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "youshua",
+  "cells": 1,
+  "unit": 0.1647223620565125,
+  "frame_scale": 0.4964871194379391,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.28,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.28,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.28,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 4.27,
+    "outer75": 4.31,
+    "stroke_max": 4.28,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "yuandiguo",
+  "cells": 2,
+  "unit": 0.30996866342704027,
+  "frame_scale": 0.931958762886598,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 8.02,
+    "outer75": 8.07,
+    "stroke_max": 8.06,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "zaojiao",
+  "cells": 1,
+  "unit": 0.1613221298122267,
+  "frame_scale": 0.48623853211009177,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.19,
+    "outer75": 4.23,
+    "stroke_max": 4.19,
+    "n_strokes": 3
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 4.15,
+    "stroke_max": 4.07,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 4.02,
+    "outer75": 4.15,
+    "stroke_max": 4.0,
+    "n_strokes": 3
+   },
+   {
+    "tier": 3,
+    "outer": 4.06,
+    "outer75": 4.15,
+    "stroke_max": 3.93,
+    "n_strokes": 3
+   }
+  ]
+ },
+ {
+  "id": "zaopensai",
+  "cells": 1,
+  "unit": 0.18269207428085932,
+  "frame_scale": 0.5506493506493506,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.86,
+    "outer75": 4.15,
+    "stroke_max": 4.05,
+    "n_strokes": 1
+   },
+   {
+    "tier": 1,
+    "outer": 4.06,
+    "outer75": 4.23,
+    "stroke_max": 4.18,
+    "n_strokes": 1
+   },
+   {
+    "tier": 2,
+    "outer": 4.06,
+    "outer75": 4.35,
+    "stroke_max": 4.27,
+    "n_strokes": 1
+   },
+   {
+    "tier": 3,
+    "outer": 3.9,
+    "outer75": 4.32,
+    "stroke_max": 4.23,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "zhangan",
+  "cells": 1,
+  "unit": 0.17672474522143425,
+  "frame_scale": 0.5326633165829145,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.86,
+    "outer75": 3.9,
+    "stroke_max": 3.86,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 4.15,
+    "outer75": 4.44,
+    "stroke_max": 4.44,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 5.81,
+    "outer75": 5.89,
+    "stroke_max": 5.01,
+    "n_strokes": 4
+   },
+   {
+    "tier": 3,
+    "outer": 6.84,
+    "outer75": 6.88,
+    "stroke_max": 5.48,
+    "n_strokes": 4
+   }
+  ]
+ },
+ {
+  "id": "zhentao",
+  "cells": 2,
+  "unit": 0.30009982873418994,
+  "frame_scale": 0.9022869022869023,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 2
+   },
+   {
+    "tier": 2,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 2
+   },
+   {
+    "tier": 3,
+    "outer": 7.77,
+    "outer75": 7.82,
+    "stroke_max": 7.8,
+    "n_strokes": 2
+   }
+  ]
+ },
+ {
+  "id": "zhuankuang",
+  "cells": 1,
+  "unit": 0.16510903426791276,
+  "frame_scale": 0.49765258215962443,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.98,
+    "outer75": 4.06,
+    "stroke_max": 3.95,
+    "n_strokes": 18
+   },
+   {
+    "tier": 1,
+    "outer": 3.98,
+    "outer75": 4.06,
+    "stroke_max": 3.95,
+    "n_strokes": 24
+   },
+   {
+    "tier": 2,
+    "outer": 3.98,
+    "outer75": 4.06,
+    "stroke_max": 3.95,
+    "n_strokes": 24
+   },
+   {
+    "tier": 3,
+    "outer": 3.98,
+    "outer75": 4.06,
+    "stroke_max": 3.95,
+    "n_strokes": 24
+   }
+  ]
+ },
+ {
+  "id": "zhubian",
+  "cells": 2,
+  "unit": 0.30066960352422906,
+  "frame_scale": 0.904,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.82,
+    "n_strokes": 4
+   },
+   {
+    "tier": 1,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.82,
+    "n_strokes": 4
+   },
+   {
+    "tier": 2,
+    "outer": 7.82,
+    "outer75": 7.82,
+    "stroke_max": 7.82,
+    "n_strokes": 6
+   },
+   {
+    "tier": 3,
+    "outer": 7.82,
+    "outer75": 7.86,
+    "stroke_max": 7.82,
+    "n_strokes": 7
+   }
+  ]
+ },
+ {
+  "id": "zhugao",
+  "cells": 1,
+  "unit": 0.14776564831540093,
+  "frame_scale": 0.44537815126050423,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.82,
+    "outer75": 3.82,
+    "stroke_max": 3.84,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 3.82,
+    "outer75": 3.82,
+    "stroke_max": 3.84,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 3.82,
+    "outer75": 3.82,
+    "stroke_max": 3.84,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 3.82,
+    "outer75": 3.82,
+    "stroke_max": 3.84,
+    "n_strokes": 5
+   }
+  ]
+ },
+ {
+  "id": "zhugong",
+  "cells": 1,
+  "unit": 0.14592624190483575,
+  "frame_scale": 0.43983402489626555,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 3.77,
+    "outer75": 3.82,
+    "stroke_max": 3.79,
+    "n_strokes": 2
+   },
+   {
+    "tier": 1,
+    "outer": 2.36,
+    "outer75": 3.86,
+    "stroke_max": 3.79,
+    "n_strokes": 3
+   },
+   {
+    "tier": 2,
+    "outer": 3.73,
+    "outer75": 4.81,
+    "stroke_max": 3.79,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 3.03,
+    "outer75": 5.39,
+    "stroke_max": 3.79,
+    "n_strokes": 6
+   }
+  ]
+ },
+ {
+  "id": "zhulan",
+  "cells": 1,
+  "unit": 0.16549752611324903,
+  "frame_scale": 0.4988235294117647,
+  "tiers": [
+   {
+    "tier": 0,
+    "outer": 4.23,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 5
+   },
+   {
+    "tier": 1,
+    "outer": 4.23,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 5
+   },
+   {
+    "tier": 2,
+    "outer": 4.23,
+    "outer75": 4.31,
+    "stroke_max": 4.3,
+    "n_strokes": 5
+   },
+   {
+    "tier": 3,
+    "outer": 3.9,
+    "outer75": 4.23,
+    "stroke_max": 4.1,
+    "n_strokes": 5
+   }
+  ]
+ }
+]
