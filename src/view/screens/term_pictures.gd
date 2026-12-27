@@ -27,6 +27,10 @@ const ALIAS := {"方块":"方","圆球":"圆","泥巴":"软","气泡":"气","减
 	"快进过头":"溢","白白浪费":"浪费","差不多重":"板平","倍数":"臂","吃掉":"吞","放":"放块"}
 
 func draw(s: Press, key: String, r: Rect2) -> void:
+	# 46 个词条各有一张按意思用部件拼的配图（assets/art/marks/words，对照表 docs/design/items/art/words-map.md），
+	# 先用它；下面借旧图标、现画的只给词条以外的键兜底。
+	if s.mark("words", key, r):
+		return
 	key = str(ALIAS.get(key,key))
 	if CUTS.has(key):
 		var cut: Array = CUTS[key]
