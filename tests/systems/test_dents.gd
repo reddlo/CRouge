@@ -41,7 +41,7 @@ func test_after_night_bonds(t) -> void:
 	for d in r2["shelf"][1]["dents"]:
 		kinds[d["id"]] = d["with"]
 	t.eq(kinds.get("rang", ""), "madai", "一大一小：让")
-	t.eq(r2["shelf"][1]["dents"].size(), 2, "门槛一道熟一道让")
+	t.eq(r2["shelf"][1]["dents"].size(), 2, "禁行牌一道熟一道让")
 	var r3 := S.after_night(r2["shelf"], {}, {"bond": [1, 4]})
 	t.eq(r3["events"][0]["k"], "认不了熟", "没挨着的认不了")
 

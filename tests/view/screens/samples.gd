@@ -470,7 +470,7 @@ static func variant(n: String) -> Dictionary:
 			view.body.reply = {"who":"","text":said,"aside":said}
 		"night-crowded":
 			for i: int in 8:
-				view.body.events.append("冷板凳和门槛挨满三晚")
+				view.body.events.append("冷板凳和禁行牌挨满三晚")
 		"event-shelf":
 			# 事件里也能整理架子（17：骨架 event 的 can 带上整理那几样）
 			view.can = ["choose","move","arrange","bag","sell"]
@@ -504,7 +504,7 @@ static func variant(n: String) -> Dictionary:
 		"unflaw","loose":
 			view.top.money = 12
 			view.body.service.unflaw = {"price":6,"ok":true,"why":"",
-				"options":[{"uid":11,"name":"门槛","card":view.shelf.items[0],"text":"每场只触发一次"}],
+				"options":[{"uid":11,"name":"禁行牌","card":view.shelf.items[0],"text":"每场只触发一次"}],
 				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
 	return view
 

@@ -1,0 +1,26 @@
+{
+ "tier": 1,
+ "seed": 369582081,
+ "answers": {
+  "1": {
+   "id": "leishi",
+   "name": "垒石",
+   "cells": 1
+  },
+  "2": {
+   "id": "dingzhen",
+   "name": "顶针",
+   "cells": 1
+  },
+  "3": {
+   "id": "gundan",
+   "name": "木蛋",
+   "cells": 1
+  },
+  "4": {
+   "id": "niguan",
+   "name": "泥罐",
+   "cells": 1
+  }
+ }
+}

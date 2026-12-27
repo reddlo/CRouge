@@ -947,7 +947,7 @@
    {
     "uid": 4,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "cells": 2,
     "cell": 3,
     "tier": 0,
@@ -984,7 +984,7 @@
      "text": "还会：右边的物品加速 20.8 秒，每场一次",
      "on": false
     },
-    "flavor": "悬了一晚上。",
+    "flavor": "悬了一整晚。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1401,7 +1401,7 @@
     "every": "每 12 秒",
     "cell": 3,
     "id": "xintoushi",
-    "name": "心形石",
+    "name": "心形吊坠",
     "plank": false
    },
    {
@@ -1649,7 +1649,7 @@
    {
     "i": 1,
     "uid": 4,
-    "name": "心形石",
+    "name": "心形吊坠",
     "ok": true,
     "why": ""
    },

@@ -20,7 +20,7 @@
    {
     "uid": 11.0,
     "id": "menkan",
-    "name": "门槛",
+    "name": "禁行牌",
     "cells": 1,
     "cell": 1.0,
     "tier": 2,
@@ -52,7 +52,7 @@
      }
     ],
     "star": null,
-    "flavor": "过不去的，就别过了。",
+    "flavor": "圆的也不行。",
     "belly": {
      "kind": "空",
      "name": ""
@@ -229,7 +229,7 @@
    {
     "uid": 13.0,
     "id": "yaxiangdi",
-    "name": "樟木箱",
+    "name": "百宝箱",
     "cells": 2,
     "cell": 3.0,
     "tier": 1,
@@ -258,7 +258,7 @@
      "text": "3 级时，每 5 秒：攒 68 重量。对方装满第 1 桶时：把攒的全部放到外侧，变成方块。不会被减速。",
      "on": false
     },
-    "flavor": "不到要命的时候不拿。",
+    "flavor": "不到要命不开。",
     "belly": {
      "kind": "托付",
      "name": "一包长钉"
@@ -493,7 +493,7 @@
     },
     "dents": [],
     "patched": {
-     "mouth": "门槛的口",
+     "mouth": "禁行牌的口",
      "bottom": "半桶水的底"
     },
     "price": 10.0,
@@ -1482,7 +1482,7 @@
     "card": {
      "uid": 303.0,
      "id": "shuipiao",
-     "name": "水勺",
+     "name": "马克杯",
      "cells": 1,
      "cell": 0.0,
      "tier": 1,
@@ -1507,7 +1507,7 @@
       }
      ],
      "star": null,
-     "flavor": "盛别家的水，从不问。",
+     "flavor": "喝一口，提提神。",
      "belly": {
       "kind": "空",
       "name": ""
