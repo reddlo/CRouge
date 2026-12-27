@@ -1,20 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzihe" data-name="钉子盒" data-slots="1" data-tier="0" data-hook="242 62" data-mouth="233 91" data-open="256 407">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="dingzihe" data-name="钉子盒" data-slots="1" data-tier="0" data-hook="225 173" data-mouth="243 195" data-open="256 463">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path d="M90 89 L141 46 L394 78 L425 107 L413 343 L359 377 L76 356 Z"/>
+    <path d="M67 200 L343 180 L441 203 L420 433 L337 469 L93 465 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
-    <path id="cavity" d="M87 92 L354 122 L352 353 L86 346 Z"/>
+    <path id="cavity" d="M69 254 L355 235 L341 470 L91 469 Z"/>
   </g>
   <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
-    <path fill-rule="evenodd" d="M70 77 L136 23 L400 58 L441 97 L431 347 L374 378 L68 367 Z M95 103 L346 135 L344 342 L94 335 Z M122 74 L151 52 L393 81 L365 106 Z M369 130 L417 101 L405 305 L365 335 Z"/>
-    <path d="M202 150 L288 190 L277 214 L248 200 L168 316 L222 188 L192 174 Z M286 325 L147 241 L133 260 L113 247 L153 181 L173 194 L161 216 Z"/>
-    <path fill="#594469" d="M228 196 L240 201 L199 261 Z M157 224 L208 261 L151 234 Z"/>
-    <path fill-rule="evenodd" d="M46 342 L353 311 L432 278 L451 339 L366 383 L57 406 Z "/>
-    <path d="M87 393 L147 385 L109 469 Z M166 388 L215 384 L192 496 Z M248 380 L289 376 L273 457 Z M319 375 L367 366 L351 485 Z"/>
-    <path fill="#748249" d="M76 363 L343 338 L348 359 L81 380 Z M370 335 L415 315 L420 329 L374 352 Z"/>
-    <path fill="#594469" d="M109 399 L125 396 L111 433 Z M185 392 L199 391 L192 444 Z M264 386 L278 386 L272 418 Z M338 384 L352 382 L350 430 Z"/>
+    <path fill-rule="evenodd" d="M49 185 L343 161 L465 194 L443 441 L344 491 L80 480 Z M78 265 L326 247 L318 464 L103 455 Z M353 244 L434 217 L418 424 L345 459 Z M106 206 L336 187 L394 202 L340 220 L152 232 Z"/>
+    <path d="M49 185 L344 160 L465 194 L347 227 L57 246 Z"/>
+    <path d="M104 220 L76 101 L53 107 L46 77 L129 56 L136 86 L109 93 L139 213 Z M151 209 L144 153 L126 155 L123 126 L188 119 L191 148 L174 150 L182 212 Z M218 209 L201 56 L177 59 L174 27 L262 18 L265 50 L237 53 L254 205 Z M257 211 L297 125 L273 114 L287 85 L364 120 L351 149 L328 139 L295 218 Z M337 200 L386 78 L363 68 L376 37 L459 71 L447 102 L421 92 L378 214 Z"/>
+    <path fill="#748249" d="M79 234 L324 213 L324 231 L79 251 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M91 86 L174 95 L128 96 Z M382 164 L395 136 L384 255 Z M174 333 L265 327 L234 332 Z"/>
+    <path d="M369 235 L431 207 L416 221 Z M82 82 L118 73 L114 80 Z"/>
   </g>
 </svg>
