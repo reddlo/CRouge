@@ -37,6 +37,9 @@ const PASSIVE := ["tag", "trait", "mortar", "stack_on", "boost_all", "speed", "w
 ## 带的本事（标签）：一句话
 const TAG_SAYS := {"沿": "我方圆球滚到它下方会停下，不会滚走", "尖": "这件物品放下的块会先戳破我方下面的气泡，让我方变重", "招": "对方会优先选中这件物品",
 	"容": "放在里面的物品效果多 50%（不超过 150%）", "滑": "不会被减速"}
+## 卡头小标签（不超过六个字）和它的名词解释键
+const TAG_BADGE := {"沿": "有挡板", "尖": "先戳破气泡", "招": "对方先选它", "容": "大容量", "滑": "不会被减速"}
+const TAG_TERM := {"沿": "挡板", "尖": "尖刺", "招": "嘲讽", "容": "大容量", "滑": "防减速"}
 ## 卡上的字换成名词解释的键：「里面装的物品」讲的是「放进去」
 const TERM_ALIAS := {"里面装": "放进去"}
 
@@ -73,17 +76,16 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 	if not A.cx.has("tags"):
 		A.cx["tags"] = c.tags
 	A.cx["cells"] = c.cells
+	A.cx["cap"] = c.cap
 	var texts := sentences(c, ov, inner, inner_ov)
-	for ch in TAG_SAYS:                               # 带的本事有空才写一句
+	var badges: Array = []                            # 一直有的本事做成卡头小标签，不占正文行（第五轮试玩：正文最多三行）
+	for ch in TAG_SAYS:
 		if ch == "尖" and not _falls(c):
 			continue
 		if ch == "容" and A.cx.get("inner_fixed", false):
 			continue
 		if T.has_tag(int(A.cx["tags"]), ch):
-			if texts.size() < MAX_LINES:
-				texts.append("%s。" % TAG_SAYS[ch])    # 直接写效果，不写名字（统筹 12-27）
-			else:                                       # 卡满了也写，并进最后一条（第三轮审查 28）
-				texts[-1] = str(texts[-1]) + " %s。" % TAG_SAYS[ch]
+			badges.append({"text": TAG_BADGE[ch], "key": TAG_TERM[ch], "says": TAG_SAYS[ch]})
 	if A.cx.get("mirror", false):
 		texts = texts.map(func(s): return mirror_lr(s))
 	var says: Array = []
@@ -94,7 +96,10 @@ static func card_of(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, inn
 		lines.append({"on": s, "do": "", "to": "", "limit": ""})
 	for k in term_hits(lines):
 		terms.append(k)
-	return {"says": says, "lines": lines, "terms": terms, "every": _real_every(c)}
+	for b in badges:
+		if not terms.has(b["key"]):
+			terms.append(b["key"])
+	return {"says": says, "lines": lines, "terms": terms, "every": _real_every(c), "badges": badges}
 
 
 ## 卡头该写的「每 N 秒」：真正按时触发的那个。接满就做的写物品秒数；只有每 2 秒的写每 2 秒；都没有写空（第四轮试玩）。
@@ -286,7 +291,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 			var inside := PackedStringArray()           # 每有多少就加多少，统一放括号：「（每有 1 金币，重量 +0.7）」（统筹 12-27）
 			if said["limit"] != "":
 				inside.append(str(said["limit"]))
-			inside.append(str(said["money"]))
+			inside.append(str(said["money"]).replace("重量 +", "共重 +") if t.contains("，共重 ") else str(said["money"]))   # 几块共重的：加的是总重（第五轮盲读）
 			if str(said["money_limit"]) != "":
 				inside.append(str(said["money_limit"]))
 			acts.append(t + "（%s）" % "，".join(inside))
@@ -380,7 +385,7 @@ static func sentence(r: Dictionary) -> String:
 	elif cond_text != "":
 		head = (head + "，" if head != "" else "") + cond_text + "："
 	var out := ""
-	if not tail.is_empty() and r["acts"].size() >= 2 and not body.ends_with("）") and not tail[0].contains("放一次块"):
+	if not tail.is_empty() and r["acts"].size() >= 2 and not body.ends_with("）") and not tail[0].contains("一次比一次轻"):
 		tail[0] = "以上" + tail[0]                       # 几件事共用一个限制：「（以上每 4 次一轮，第 4 次不生效）」
 	if not tail.is_empty() and body.ends_with("）"):        # 动作的括号和句末的括号并成一个
 		out = "%s%s，%s）。" % [head, body.trim_suffix("）"), "，".join(tail)]
@@ -417,7 +422,7 @@ static func _flaw_text(c: T.Compiled) -> String:
 	if dry > 0:
 		out.append("第一次触发不生效" if dry == 1 else "前%s次触发不生效" % A.cn(dry))
 	if fade > 0:
-		out.append("每放一次块，之后的块减少原来的 %s，最低降到 40%%" % A.pct(fade))   # 按次数线性减、算开场那块（第三轮审查 36）
+		out.append("这件放的块一次比一次轻，每次少 %s，最低到原来的 40%%" % A.pct(fade))   # 按次数线性减、算开场那块（第三轮审查 36）
 	return "，".join(out)
 
 
@@ -476,7 +481,8 @@ static func _split_long(rows: Array) -> bool:
 		while keep > 1 and core_len(sentence(_with_acts(r, acts.slice(0, keep)))) > MAX_CHARS:
 			keep -= 1
 		rows[i] = _with_acts(r, acts.slice(0, keep))
-		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) or str(r["when"]) == "" else "同时"   # 开场就整场有效的拆开不写「同时」（第五轮试玩：倒挂瓶的「同时」读成时机）
+		var passive: bool = str(r["when"]) == "" and str(r.get("lead", "")) == "" and r["conds"].is_empty()
+		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) or passive else "同时"   # 开场就整场有效的拆开不写「同时」（第五轮试玩）；拆出来的那句再拆照写「同时」
 		if lead == "" and keep == acts.size() - 1 and _shape_said_before(rows, i, acts[keep]):
 			# 前面几句也放这种块：金币那截放进这一句的括号，说清只加在这一块上（念读：存钱罐「这个方块」指哪个拿不准）
 			var inner := acts[keep]
@@ -685,7 +691,7 @@ static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
-			if short_only and str(m["when"]).length() > 12 and not str(m["when"]).contains("和第 "):
+			if short_only and str(m["when"]).length() > 12 and not str(m["when"]).contains("时、第 "):
 				continue
 			rows[i] = m
 			rows.remove_at(j)
@@ -710,7 +716,7 @@ static func join_on(a: String, b: String) -> String:
 		var n1 := mini(ma.get_string(2).to_int(), mb.get_string(2).to_int())
 		var n2 := maxi(ma.get_string(2).to_int(), mb.get_string(2).to_int())
 		var u := ma.get_string(3)
-		return "%s%d %s和第 %d %s%s" % [ma.get_string(1), n1, u, n2, u, ma.get_string(4)]
+		return "%s%d %s%s、第 %d %s%s" % [ma.get_string(1), n1, u, ma.get_string(4), n2, u, ma.get_string(4)]   # 两个时候分开写（第五轮盲读：「第 1 桶和第 2 桶时」读不出是两次）
 	return "%s、%s" % [a, b]
 
 

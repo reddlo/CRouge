@@ -48,7 +48,13 @@ static func _id(id: String) -> String:
 
 
 static func _static(name: String, tier: int) -> String:
-	return _text(PhraseT.item_lines(_id(name), tier))
+	var card := PhraseT.item_card(_id(name), tier)
+	return _text(card["lines"]) + _badge_text(card)
+
+
+## 卡头小标签（第五轮试玩挪出正文）：带上它的整句一起比
+static func _badge_text(card: Dictionary) -> String:
+	return "".join(card.get("badges", []).map(func(b): return " 【%s】%s" % [b["text"], b.get("says", "")]))
 
 
 static func _live_side(items: Array, money: int = 20) -> String:
@@ -56,7 +62,7 @@ static func _live_side(items: Array, money: int = 20) -> String:
 	var cards := Live.side_cards(side)
 	if cards.is_empty() or cards[0].has("error"):
 		return "拼不出：%s" % [cards]
-	return _text(cards[0]["lines"])
+	return _text(cards[0]["lines"]) + _badge_text(cards[0])
 
 
 static func _live(name: String, tier: int) -> String:
@@ -168,11 +174,11 @@ static func unit_cases() -> Array:
 		out.append_array(_both(name, [0], [], ["全部"], "5"))
 	out.append_array(_both("youzha", [2, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
-	if RegEx.create_from_string("加成最高 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
+	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 油榨的「至多」没写杯：%s" % oil)
 	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("加成最高 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 捂坛的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out
@@ -203,7 +209,7 @@ static func sense_cases() -> Array:
 static func flaw_cases() -> Array:
 	var out: Array = []
 	# 柴火垛「第一次不生效」、球胆「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
-	out.append_array(_both("nidianzi", [0], ["之后的块减少原来的 15%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["每次少 15%"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
 	if not dented.contains("前两次触发不生效"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)

@@ -27,6 +27,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	c["lines"] = pc["lines"]
 	c["says"] = pc.get("says", [])  # 引擎给的整句说明（界面卡面用它）
 	c["terms"] = pc["terms"]
+	c["badges"] = pc.get("badges", [])   # 卡头小标签 [{text,key,says}]：不会被减速、有挡板这类一直有的本事，不占正文（第五轮试玩）
 	# 卡头的「每 N 秒」：真正按时触发的那个（只有每 2 秒的写 2，架上按此刻真实快慢），和正文一致；空串是不按时触发（第四轮试玩）
 	c["every"] = str(pc.get("every", ""))
 	c["every_secs"] = float(c["every"].trim_prefix("每 ").trim_suffix(" 秒")) if c["every"] != "" else 0.0
@@ -62,7 +63,7 @@ static func phrase_card(h: Dictionary, side: Dictionary = {}) -> Dictionary:
 	if r.has("error"):
 		var old := Phrase.item_card(str(h["id"]), tier)
 		return {"says": old.get("says", []), "lines": old.get("lines", []), "terms": old.get("terms", []), "n": int(old.get("n", 0)),
-			"every": str(old.get("every", ""))}
+			"every": str(old.get("every", "")), "badges": old.get("badges", [])}
 	return r
 
 
