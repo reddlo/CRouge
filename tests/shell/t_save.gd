@@ -142,7 +142,7 @@ func meta_past_migrated() -> void:
 ## 12-27 为了图分得开换家什：只改名字、实物、闲话，编号不动。存档和跨局记录里只有编号，读回来以后卡上、图鉴、往局阵容都是新名字。
 func renamed_items_show_new_names() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
-	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "翻斗", "shiziweng": "沙漏", "huojie": "船锚",
+	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "高脚杯", "shiziweng": "沙漏", "huojie": "船锚",
 		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "灯塔", "hulupiao": "画架", "jiedou": "水龙头",   # 第二份改名（renames2.md）
 		"diaolan": "热气球", "wagou": "排水管", "menkan": "捕鼠夹", "xiantuan": "毛线团", "taigang": "弹簧", "menban": "大门",
 		"kongtanzi": "泡泡水", "wudigang": "投石机", "migang": "冰屋"}   # 第四份   # 追加四件、第三份
