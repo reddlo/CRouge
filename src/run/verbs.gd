@@ -467,7 +467,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				deliver(state, int(x))
 
 
-## 扁担这类（Day.hooks）：还能多挂几件就列出它们。挂着的托付不进肚，记 {"hook":true}。
+## 竹筏这类（Day.hooks）：还能多挂几件就列出它们。挂着的托付不进肚，记 {"hook":true}。
 static func hook_slots(state: Dictionary) -> Array:
 	var free: int = Day.hooks(state) - state["quests"].filter(func(r): return bool(r.get("hook", false))).size()
 	if free <= 0:
@@ -479,7 +479,7 @@ static func hook_slots(state: Dictionary) -> Array:
 	return out
 
 
-## 把一件托付放进 uid 的肚里；uid 是扁担这类而且肚子不空，就挂在它身上。
+## 把一件托付放进 uid 的肚里；uid 是竹筏这类而且肚子不空，就挂在它身上。
 static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 	var hh := RunShelf.get_item(state, uid)
 	if hook_slots(state).has(uid) and not empty_bellies(state).has(uid):

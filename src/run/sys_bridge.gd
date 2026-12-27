@@ -428,7 +428,7 @@ static func side(state: Dictionary, shelf: Array) -> Dictionary:
 
 
 ## 这件现在能不能动（合档、套、卖、拆、换件、收托付、卸毛病共用）：不能就返回一句给玩家看的话。
-## 只借今晚的（tonight_only）一样都不许；身上挂着托付的（扁担的 hook）不许卖、拆、换件、套进别人肚里。
+## 只借今晚的（tonight_only）一样都不许；身上挂着托付的（竹筏的 hook）不许卖、拆、换件、套进别人肚里。
 static func item_lock(state: Dictionary, uid: int) -> String:
 	var why := borrowed_why(RunShelf.get_item(state, uid))
 	if why != "":

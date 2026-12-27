@@ -1382,7 +1382,7 @@
    {
     "uid": 23,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "cells": 1,
     "cell": 2,
     "tier": 2,
@@ -1415,7 +1415,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "绕着绕着就大了。",
+    "flavor": "转一圈，粗一圈。",
     "belly": null,
     "dents": [],
     "patched": {
@@ -2869,7 +2869,7 @@
     "every": "每 5 秒",
     "cell": 2,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "plank": false
    },
    {
@@ -4078,7 +4078,7 @@
    {
     "uid": 29,
     "id": "maoxiantuan",
-    "name": "毛线团",
+    "name": "纺锤",
     "cells": 1,
     "cell": 0,
     "tier": 1,
@@ -4115,7 +4115,7 @@
      "text": "多一条：每 5 秒，放一个重 50 的圆球",
      "on": false
     },
-    "flavor": "绕着绕着就大了。",
+    "flavor": "转一圈，粗一圈。",
     "belly": null,
     "dents": [],
     "patched": {

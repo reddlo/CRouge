@@ -22,8 +22,13 @@ BUILDS = {"0.2.0.244": "28c47c2", "0.2.0.287": "fba1bcb", "0.2.0.1019": "a598318
 # 名字和描述一起改了的，历史上看不出是同一件，在这里写明；优先于自动判断。
 # 编号没变、只改了名字和描述的（12-26 换大白话那次），写成指向自己。
 SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "koubei", "menhulu", "nidexie", "qiangtoucao", "qigubao", "ruanshizi",
-        "tiecuoqian", "tuoyouping", "wudigang", "yaozi", "yaxiangdi")
+        "tiecuoqian", "tuoyouping", "wudigang", "yaozi", "yaxiangdi",
+        # 12-27 为了图分得开换家什（docs/design/items/art/batches/renames.md），编号和效果都没动
+        "shiziweng", "kongtanzi", "jianghu", "xuanhu", "yulou", "doudi", "zhulandashui", "kualan", "nidou", "maoxiantuan",
+        "huojie", "tiaoshuitong", "qiangxianlou", "fushuipiao", "biandan", "tiaozi", "taigang", "poluozi", "chuanlu")
 BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
+# 删掉的旧件，名字后来被别的编号用了（旧包的沙漏 shalou 已删；12-27 卵石瓮 shiziweng 改叫沙漏，不是同一件）
+GONE = ("shalou",)
 
 
 def git(*args: str) -> str:
@@ -63,7 +68,7 @@ def compute() -> tuple[dict, list]:
     for commit in BUILDS.values():
         for old, e in effective(commit).items():
             names = by_name.get(e.get("name"), [])
-            new = old if old in names else BY_HAND.get(old) or (names[0] if len(names) == 1 else by_thing.get(e.get("thing")))
+            new = None if old in GONE else old if old in names else BY_HAND.get(old) or (names[0] if len(names) == 1 else by_thing.get(e.get("thing")))
             if new == old:
                 continue
             if old in cur:

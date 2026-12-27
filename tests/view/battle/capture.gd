@@ -54,6 +54,7 @@ func _run() -> void:
 		"fullwater": await _fullwater()
 		"blocks": await _blocks()
 		"icons": await _icons()
+		"ramp": await _ramp_shots()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -306,6 +307,23 @@ func _play5() -> void:
 	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
 	await _take("09-wild-lose")
 	print("play5 拍到 ",shot.keys())
+
+## 每桶最短时间：正在装的那一桶装到三成、七成时各一张，看刻度格里的进度。
+func _ramp_shots() -> void:
+	_start("day5-0")
+	view.pause()
+	var game = view.replay
+	var shots := 0
+	var t := 0.0
+	while t < game.score.duration and shots < 3:
+		view.seek_seconds(t)
+		var side := int(game.state.wet)
+		if side >= 0:
+			var part: float = game.bucket_at(side, view.frame.tick) - floorf(game.bucket_at(side, view.frame.tick))
+			if (shots == 0 and part > 0.25 and part < 0.4) or (shots == 1 and part > 0.65 and part < 0.8) or (shots == 2 and game.bucket_at(side, view.frame.tick) > 1.3 and part > 0.4 and part < 0.6):
+				await _take("%02d-filling" % (shots + 1))
+				shots += 1
+		t += 0.1
 
 ## 木板签换成小图标：满板一张、木板触发一张、暂停悬停看木板详情一张。
 func _icons() -> void:

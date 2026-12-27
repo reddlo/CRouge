@@ -1,0 +1,42 @@
+[
+ {
+  "where": "商店货卡 1",
+  "id": "fengtiao",
+  "tier": 1
+ },
+ {
+  "where": "商店货卡 2",
+  "id": "menkan",
+  "tier": 2
+ },
+ {
+  "where": "rack.json 架子或背包 第 1 格",
+  "id": "fengtiao",
+  "tier": 3
+ },
+ {
+  "where": "rack.json 架子或背包 第 5 格",
+  "id": "menkan",
+  "tier": 4
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 2.0 格",
+  "id": "fengtiao",
+  "tier": 1
+ },
+ {
+  "where": "rack-past.json 架子或背包 第 9.0 格",
+  "id": "menkan",
+  "tier": 2
+ },
+ {
+  "where": "战斗 我方 第 1 格",
+  "id": "fengtiao",
+  "tier": 3
+ },
+ {
+  "where": "战斗 对方 第 1 格",
+  "id": "menkan",
+  "tier": 4
+ }
+]
