@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="yacaishi" data-name="鹅卵石" data-slots="2" data-tier="0" data-hook="267 104" data-mouth="257 104" data-open="256 392">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M256 373 C246 312 321 253 386 253 C446 253 489 294 482 349 C475 394 412 421 330 421 Q264 421 256 373 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M38 280 C31 184 142 90 313 90 C409 90 467 165 459 243 C451 330 316 370 171 370 C77 370 42 332 38 280 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M38 280 C31 184 142 90 313 90 C409 90 467 165 459 243 C451 330 316 370 171 370 C77 370 42 332 38 280 Z"/>
+    <path d="M73 220 Q130 124 273 128 Q148 148 73 220 Z M44 279 Q93 396 362 287 Q318 364 167 376 Q50 375 44 279 Z"/>
+    <path fill="#748249" stroke="#181926" stroke-width="26" d="M256 373 C246 312 321 253 386 253 C446 253 489 294 482 349 C475 394 412 421 330 421 Q264 421 256 373 Z"/>
+    <path d="M391 272 Q451 275 456 332 Q437 287 391 272 Z M157 388 C157 337 243 309 294 341 C341 379 323 441 241 445 Q168 447 157 388 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M85 346 Q128 370 165 350 Q132 375 85 346 Z"/>
+  </g>
+</svg>
