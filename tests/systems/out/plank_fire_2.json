@@ -12,19 +12,19 @@
   "witness": 0
  },
  "gaiban": {
-  "hits": 115,
+  "hits": 114,
   "witness": 5
  },
  "hanban": {
-  "hits": 113,
-  "witness": 0
+  "hits": 112,
+  "witness": 2
  },
  "jieshuiban": {
   "hits": 30,
   "witness": 18
  },
  "liegeban": {
-  "hits": 42,
+  "hits": 43,
   "witness": 9
  },
  "niuban": {
@@ -48,7 +48,7 @@
   "witness": 3
  },
  "yicaoban": {
-  "hits": 48,
+  "hits": 50,
   "witness": 3
  },
  "zhenyuban": {
