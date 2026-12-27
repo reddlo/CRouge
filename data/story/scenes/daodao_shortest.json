@@ -39,7 +39,7 @@
   ],
   "choices": [
     {
-      "text": "贵就贵，照买",
+      "text": "多付一个金币给它",
       "need": [
         {
           "money": 1
@@ -47,12 +47,7 @@
       ],
       "now": [
         {
-          "stall": {
-            "who": "倒倒",
-            "mod": "price",
-            "v": 1,
-            "days": 1
-          }
+          "money": -1
         },
         {
           "help": "倒倒"
