@@ -21,7 +21,7 @@ func _run() -> void:
 		if args[i] == "--only" and i + 1 < args.size():
 			only = args[i + 1]
 	for name: String in ["wild_outcome_after_pause", "pause_dropped_while_busy", "view_is_own_copy", "settle_twice", "kill_between_meta_and_clear",
-			"seen_scenes_survive_boot", "seen_items_book"]:
+			"seen_scenes_survive_boot", "seen_items_book", "unsettled_then_new", "no_growth", "no_preview_while_busy", "kill_mid_clear"]:
 		if only != "" and only != name:
 			continue
 		var before := fails.size()
@@ -265,4 +265,113 @@ func seen_items_book() -> void:
 	var again := await _main("seenitems2", dir)
 	var ids2: Array = (again.Views.seen(again)["items"] as Array).map(func(c: Dictionary) -> String: return str(c["id"]))
 	ok(ids2.has("gundan"), "重开以后图鉴里还有木蛋")
+	await _done(again)
+
+
+## 打完一局，记录没存上（磁盘满、文件被占），玩家没重开游戏，直接点「新游戏」：
+## 那一局得先补并进记录，不能问「还有一局没有完成」再把它当弃掉的局收走——那样这一局的解锁全没了。
+func unsettled_then_new() -> void:
+	var m := await _main("unsettled")
+	var s := _finished_run(55)
+	m.state = s.duplicate(true)
+	m.store.save_run(s)
+	var runs := int(m.meta.get("runs", 0))
+	RunSave.test_fault = "store"
+	m._settle_run()
+	RunSave.test_fault = ""
+	m.store.take_errors()
+	ok(int(m.meta.get("runs", 0)) == runs and m.store.has_run(), "记录没存上，打完的局留在盘上")
+	m.to_title()
+	m.on_action({"do": "new"})
+	ok(not m.dialog.is_open(), "点新游戏不该问「还有一局没有完成」")
+	if m.dialog.is_open():
+		m.dialog._pick(1)
+	ok(int(m.meta.get("runs", 0)) == runs + 1, "那一局补并进了记录（局数 %d → %d）" % [runs, int(m.meta.get("runs", 0))])
+	ok(not m.state.is_empty() and str(m.state.get("phase", "")) != "end", "新的一局开起来了")
+	ok(not Array(DirAccess.get_files_at(m.store.dir)).any(func(n: String) -> bool: return n.begins_with("abandoned-")), "打完的局没被当成弃掉的局另存")
+	m.state = {}
+	await _done(m)
+
+
+## 一场接一场地打、一页接一页地翻：节点数、没人要的节点、对象数不许一直涨（内存一直涨的根）。
+func no_growth() -> void:
+	var m := await _main("growth")
+	var names := ["day3-1", "day8-1"]
+	var recs: Array = []
+	for n: String in names:
+		recs.append(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/%s.json" % n)))
+	var day := RunFlow.new_run(5, "plain", 0, {})
+	var marks: Array = []
+	for k in 60:
+		var rec: Dictionary = recs[k % 2]
+		var s := RunFlow.new_run(5 + k, "plain", 0, {})
+		s["phase"] = "battle"
+		s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x"}
+		m.state = s
+		m.refresh()
+		var bv: Control = m.stage.page()
+		bv.seek_seconds(float(bv.replay.score.duration) * 0.5)
+		await process_frame
+		bv.seek_seconds(float(bv.replay.score.duration))
+		m.on_action({"do": "pause"})
+		m.on_action({"do": "resume"})
+		# 中间夹一页白天的画面，再回来
+		m.state = RunFlow.new_run(100 + k, "plain", 0, {})
+		m.refresh()
+		await process_frame
+		await process_frame
+		if k == 9 or k == 59:
+			marks.append([int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+				int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))])
+	print("第 10 场后 %s，第 60 场后 %s（节点、没人要的节点、对象、资源）" % [marks[0], marks[1]])
+	ok(marks[1][0] - marks[0][0] <= 5, "50 场下来节点多了 %d 个" % (marks[1][0] - marks[0][0]))
+	ok(marks[1][1] - marks[0][1] <= 0, "50 场下来没人要的节点多了 %d 个" % (marks[1][1] - marks[0][1]))
+	ok(marks[1][2] - marks[0][2] <= 200, "50 场下来对象多了 %d 个" % (marks[1][2] - marks[0][2]))
+	m.state = {}
+	await _done(m)
+
+
+## 上一下还在后台线程里算的时候，主线程不许同时算预览：两边会同时写物品表和卡面的缓存。
+func no_preview_while_busy() -> void:
+	var m := await _main("previewbusy")
+	m.new_run()
+	await _settle(m)
+	var uid := int(m.state["shelf"][0]["uid"])
+	var ask: Callable = m.shown["preview"]
+	var idle: Dictionary = ask.call({"do": "bag", "uid": uid})
+	ok(bool(idle["ok"]), "闲着的时候预览算得出")
+	RunLive.built = 0
+	RunLive.hits = 0
+	m.worker.start("slow", func() -> Dictionary:
+		OS.delay_msec(300)
+		return {})
+	var busy: Dictionary = ask.call({"do": "move", "uid": uid, "cell": 2})
+	ok(not bool(busy["ok"]) and RunLive.built + RunLive.hits == 0, "后台在算的时候不算预览（回：%s）" % busy.get("error", ""))
+	await _settle(m)
+	m.state = {}
+	await _done(m)
+
+
+## 一局打完、记录并好了，正在删这一局的存档时进程没了（只删掉了头一个文件）：
+## 重开以后不能从备份里冒出一局「还没打完」的旧进度来。
+func kill_mid_clear() -> void:
+	var dir := temp_dir("killclear")
+	var m := await _main("killclear", dir)
+	var s := _finished_run(123)
+	var early := RunFlow.new_run(123, "plain", 0, {})
+	m.store.save_run(early)          # 先存过早先的一步（它会变成 .bak）
+	var last := s.duplicate(true)
+	last["now"]["done"] = false
+	m.store.save_run(last)           # 打完前的最后一步
+	m.state = s.duplicate(true)
+	RunSave.test_fault = "kill_mid_remove"
+	m._settle_run()
+	RunSave.test_fault = ""
+	var runs := int(m.meta.get("runs", 0))
+	m.state = {}
+	await _done(m)
+	var again := await _main("killclear2", dir)
+	var peek: Dictionary = RunSave.read_json(RunSave.run_path(dir)).data
+	ok(peek.is_empty() or str(peek.get("phase", "")) == "end", "重开以后盘上不是早先那一步的旧局（现在是 %s 第 %d 天）" % [peek.get("phase", "没有"), int(peek.get("day", 0))])
+	ok(int(again.meta.get("runs", 0)) == runs, "局数没多算")
 	await _done(again)

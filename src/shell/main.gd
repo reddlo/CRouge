@@ -204,6 +204,9 @@ func preview_for(snap: Dictionary) -> Callable:
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
 			return {"ok": false, "error": "画面已更新，请重新查看"}
+		if worker != null and worker.busy():
+			# 后台线程正在算上一下（会打战斗、编物品表的缓存）；这时在主线程再算预览，两边同时写同一批缓存（深查 8）
+			return {"ok": false, "error": "正在计算，请稍等"}
 		if not has:
 			return {"ok": false, "error": "暂时无法预览"}
 		return flow.call("preview", snap, action)
@@ -372,6 +375,7 @@ func new_run() -> void:
 
 ## 有局在打时点「新的一局」先问一句（审查外壳 6，统筹定）。
 func ask_new() -> void:
+	_settle_pending()  # 打完了、记录当时没存上的那一局先补并，别当成没打完的局收走（深查 7）
 	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
 	if peek.is_empty():
 		new_run()
@@ -387,6 +391,7 @@ func ask_new() -> void:
 
 
 func continue_run() -> void:
+	_settle_pending()
 	state = store.load_run()
 	overlays.clear()
 	refresh()
