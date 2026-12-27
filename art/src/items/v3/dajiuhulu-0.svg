@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 59" data-mouth="256 156" data-open="256 450">
-  <g id="pad" transform="matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="237 61" data-mouth="237 155" data-open="237 440">
+  <g id="pad" transform="matrix(0.9696 0 0 0.9696 -11.12 3.42) matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
     <path d="M234 149 V100 H218 Q199 100 202 81 Q202 63 222 63 H290 Q310 63 310 81 Q313 100 294 100 H278 V149Z" fill="#748249" stroke="#181926" stroke-width="16"/>
     <path d="M141 310 H371 V408 H141Z" fill="#594469" stroke="#181926" stroke-width="16"/>
   </g>
-  <g id="belly" transform="matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
+  <g id="belly" transform="matrix(0.9696 0 0 0.9696 -11.12 3.42) matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
     <path d="M97 370 Q256 399 415 370 L435 428 Q256 481 77 428Z" fill="#FFFCF3"/>
     <path d="M92 323 C92 84 420 84 420 323 Q256 361 92 323Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink" transform="matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
+  <g id="ink" transform="matrix(0.9696 0 0 0.9696 -11.12 3.42) matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
     <path d="M97 370 Q256 399 415 370 L435 428 Q256 481 77 428Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
     <path d="M92 323 C92 84 420 84 420 323 Q256 361 92 323Z" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M132 300 Q138 192 241 181 Q165 206 153 288Z" fill="#181926"/>
     <path d="M146 293 Q256 318 420 292" fill="none" stroke="#181926" stroke-width="8"/>
   </g>
-  <g id="cuts" transform="matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
+  <g id="cuts" transform="matrix(0.9696 0 0 0.9696 -11.12 3.42) matrix(.917 0 0 1 21.25 0) rotate(-7 256 256)">
     <path d="M221 74 H275 L222 82Z" fill="#FFFCF3"/>
   </g>
 </svg>

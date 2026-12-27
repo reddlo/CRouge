@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 56" data-mouth="141 317" data-open="256 395">
-  <g id="pad">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="253 81" data-mouth="150 314" data-open="253 384">
+  <g id="pad" transform="matrix(0.8935 0 0 0.8935 24.14 30.84)">
     <path d="M176 172 A80 80 0 1 1 336 172 A80 80 0 1 1 176 172Z" fill="#594469"/>
   </g>
-  <g id="belly">
+  <g id="belly" transform="matrix(0.8935 0 0 0.8935 24.14 30.84)">
     <path d="M100 44 H412 V91 H100Z" fill="#FFFCF3"/>
     <path d="M37 324 Q151 299 263 324 L239 450 Q151 481 61 450Z" fill="#FFFCF3"/>
     <path d="M337 260 H417 L481 301 V414 H307 V301Z" fill="#FFFCF3"/>
     <path d="M225 91 H287 V177 Q287 215 256 215 Q225 215 225 177Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink">
+  <g id="ink" transform="matrix(0.8935 0 0 0.8935 24.14 30.84)">
     <path d="M100 44 H412 V91 H100Z" fill="none" stroke="#181926" stroke-width="26"/>
     <path d="M176 172 A80 80 0 1 1 336 172 A80 80 0 1 1 176 172Z" fill="none" stroke="#181926" stroke-width="16"/>
     <path d="M151 275 V182 A105 105 0 0 1 361 182 V260" fill="none" stroke="#181926" stroke-width="16"/>
@@ -21,7 +21,7 @@
     <path d="M112 58 H232 L112 72Z" fill="#748249"/>
     <path d="M330 386 L342 329 L342 386Z" fill="#181926"/>
   </g>
-  <g id="cuts">
+  <g id="cuts" transform="matrix(0.8935 0 0 0.8935 24.14 30.84)">
     <path d="M190 183 Q187 143 221 128 Q199 150 190 183Z" fill="#FFFCF3"/>
   </g>
 </svg>

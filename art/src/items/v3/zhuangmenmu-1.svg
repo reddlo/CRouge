@@ -1,23 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="118 99" data-mouth="220 232" data-open="256 340">
-  <g id="pad">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="343 150" data-mouth="318 173" data-open="274 336">
+  <g id="pad" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
+    <path d="M162 315 h46 a20 20 0 0 1 0 40 h-46 a20 20 0 0 1 0 -40Z" fill="none" stroke="#181926" stroke-width="26" transform="rotate(-34 185 335)"/>
+    <path d="M85 346 h46 a20 20 0 0 1 0 40 h-46 a20 20 0 0 1 0 -40Z" fill="none" stroke="#181926" stroke-width="26" transform="rotate(-4 108 366)"/>
+    <path d="M13 315 h46 a20 20 0 0 1 0 40 h-46 a20 20 0 0 1 0 -40Z" fill="none" stroke="#181926" stroke-width="26" transform="rotate(39 36 335)"/>
+    <path d="M50 260 C58 194 -42 214 -37 277 Q-32 315 8 313" fill="none" stroke="#181926" stroke-width="26"/>
   </g>
-  <g id="belly">
-    <path d="M51 105 h134 L207 395 h-28 L157 132 H79 L57 395 h-28Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
-    <path d="M249 105 h134 L405 395 h-28 L355 132 H277 L255 395 h-28Z" fill="#FFFCF3" stroke="#181926" stroke-width="16"/>
-    <path d="M49 229 H400 V353 H49 C21 353 21 229 49 229Z" fill="#FFFCF3"/>
-    <path d="M399 218 H451 L464 235 V347 L451 364 H399Z" fill="#FFFCF3"/>
+  <g id="belly" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
+    <circle cx="342" cy="241" r="150" fill="#FFFCF3"/>
   </g>
-  <g id="ink">
-    <path d="M399 353 H49 C21 353 21 229 49 229 H399" fill="none" stroke="#181926" stroke-width="26"/>
-    <path d="M49 229 C80 229 80 353 49 353" fill="none" stroke="#181926" stroke-width="16"/>
-    <path d="M106 97 h24 V356 q-12 18 -24 0Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M304 97 h24 V356 q-12 18 -24 0Z" fill="#748249" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M399 218 H451 L464 235 V347 L451 364 H399Z" fill="none" stroke="#181926" stroke-width="16"/>
-    <path d="M397 221 h12 V361 h-12Z" fill="#181926"/>
-    <path d="M157 327 q47 -17 126 -6 q-71 -1 -126 6Z" fill="#181926"/>
+  <g id="ink" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
+    <circle cx="342" cy="241" r="150" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M227 241 Q237 121 354 123 Q266 144 227 241Z" fill="#181926"/>
+    <circle cx="369" cy="349" r="9" fill="#181926"/>
+    <circle cx="406" cy="332" r="9" fill="#181926"/>
+    <circle cx="435" cy="305" r="9" fill="#181926"/>
   </g>
-  <g id="cuts">
-    <path d="M112 107 h11 l-11 71Z" fill="#FFFCF3"/>
-    <path d="M310 107 h11 l-11 71Z" fill="#FFFCF3"/>
+  <g id="cuts" transform="matrix(0.7993 0 0 0.7993 69.76 63.37)">
   </g>
 </svg>

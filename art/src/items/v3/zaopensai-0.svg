@@ -1,21 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="144 52" data-mouth="124 98" data-open="256 451">
-  <g id="pad" transform="matrix(.906 0 0 1 24 0)">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="145 80" data-mouth="138 127" data-open="256 439">
+  <g id="pad" transform="matrix(0.9087 0 0 0.9087 23.37 27.92) matrix(0.88 0 0 1 30.72 0)">
   </g>
-  <g id="belly" transform="matrix(.906 0 0 1 24 0)">
+  <g id="belly" transform="matrix(0.9087 0 0 0.9087 23.37 27.92) matrix(0.88 0 0 1 30.72 0)">
     <path d="M91 52 H192 C192 142 159 190 159 279 C159 405 353 405 353 279 C353 190 320 142 320 52 H421 C437 142 458 218 447 314 C422 517 90 517 65 314 C54 218 75 142 91 52Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink" transform="matrix(.906 0 0 1 24 0)">
+  <g id="ink" transform="matrix(0.9087 0 0 0.9087 23.37 27.92) matrix(0.88 0 0 1 30.72 0)">
     <path d="M91 52 H192 C192 142 159 190 159 279 C159 405 353 405 353 279 C353 190 320 142 320 52 H421 C437 142 458 218 447 314 C422 517 90 517 65 314 C54 218 75 142 91 52Z" fill="none" stroke="#181926" stroke-width="26"/>
-    <path d="M114 132 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M98 217 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M100 299 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M368 132 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M384 217 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M382 299 h30 v30 h-30Z" fill="#181926"/>
-    <path d="M84 101 L91 52 H192 L187 101Z M428 101 L421 52 H320 L325 101Z" fill="#748249" stroke="#181926" stroke-width="16"/>
-    <path d="M150 387 Q256 464 362 387 Q256 485 150 387Z" fill="#594469"/>
+    <path d="M119 119 h20 v20 h-20Z" fill="#181926"/>
+    <path d="M103 202 h20 v20 h-20Z" fill="#181926"/>
+    <path d="M105 290 h20 v20 h-20Z" fill="#181926"/>
+    <path d="M373 119 h20 v20 h-20Z" fill="#181926"/>
+    <path d="M389 202 h20 v20 h-20Z" fill="#181926"/>
+    <path d="M387 290 h20 v20 h-20Z" fill="#181926"/>
   </g>
-  <g id="cuts" transform="matrix(.906 0 0 1 24 0)">
-    <path d="M107 72 H155 L110 81Z" fill="#FFFCF3"/>
+  <g id="cuts" transform="matrix(0.9087 0 0 0.9087 23.37 27.92) matrix(0.88 0 0 1 30.72 0)">
   </g>
 </svg>

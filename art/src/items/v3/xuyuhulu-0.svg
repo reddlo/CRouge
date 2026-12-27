@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 45" data-mouth="256 65" data-open="256 467">
-  <g id="pad" transform="matrix(.84 0 0 1 41 0)">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 49" data-mouth="256 68" data-open="256 450">
+  <g id="pad" transform="matrix(0.9503 0 0 0.9503 12.72 6.55) matrix(.84 0 0 1 41 0)">
     <path d="M182 441 Q256 453 330 441 L340 465 Q256 482 172 465Z" fill="#594469"/>
     <path d="M149 65 C149 34 363 34 363 65 C363 99 149 99 149 65Z" fill="#594469"/>
   </g>
-  <g id="belly" transform="matrix(.84 0 0 1 41 0)">
+  <g id="belly" transform="matrix(0.9503 0 0 0.9503 12.72 6.55) matrix(.84 0 0 1 41 0)">
     <path d="M158 68 C222 108 219 181 193 207 C163 237 88 232 88 327 Q88 389 182 441 H330 Q424 389 424 327 C424 232 349 237 319 207 C293 181 290 108 354 68Z" fill="#FFFCF3"/>
   </g>
-  <g id="ink" transform="matrix(.84 0 0 1 41 0)">
+  <g id="ink" transform="matrix(0.9503 0 0 0.9503 12.72 6.55) matrix(.84 0 0 1 41 0)">
     <path d="M182 441 Q256 453 330 441 L340 465 Q256 482 172 465Z" fill="#594469" stroke="#181926" stroke-width="16"/>
     <path d="M94 302 Q256 363 418 302 L418 361 Q256 421 94 361Z" fill="#748249" stroke="#181926" stroke-width="16"/>
     <path d="M179 439 Q256 450 333 439" fill="none" stroke="#181926" stroke-width="16"/>
@@ -14,7 +14,7 @@
     <path d="M149 65 C149 34 363 34 363 65 C363 99 149 99 149 65Z" fill="#594469" stroke="#181926" stroke-width="16"/>
     <path d="M122 303 Q138 264 184 243 Q148 269 138 305Z" fill="#181926"/>
   </g>
-  <g id="cuts" transform="matrix(.84 0 0 1 41 0)">
+  <g id="cuts" transform="matrix(0.9503 0 0 0.9503 12.72 6.55) matrix(.84 0 0 1 41 0)">
     <path d="M192 69 Q208 47 281 56 Q224 56 192 69Z M116 325 L179 346 L116 338Z" fill="#FFFCF3"/>
   </g>
 </svg>
