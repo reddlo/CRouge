@@ -36,7 +36,7 @@ func paint() -> void:
 		water(890)
 		sky(0.71)
 		beam(Rect2(-margin.x,696,margin.x+1468,106),-121)
-		person("提手",Rect2(369,231,493,489),"carry")
+		person("提手",Rect2(369,231,493,489),"idle")
 	slab(Rect2(1110,-margin.y-34,864+margin.x,size.y+69),PLUM)
 	for x: int in [1314,1712]:
 		draw_line(Vector2(x,-margin.y),Vector2(x,197),INK,21)

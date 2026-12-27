@@ -189,7 +189,10 @@ func ending_board() -> void:
 		person("封口",Rect2(-239,-441,468,468))
 		person("提手",Rect2(-103,-587,230,230))
 	else:
-		person("提手",Rect2(-221,-415,578,578),"last")
+		# 「动了一下」用 last；输光了（没有结局名）用 down；别的结局 idle（统筹 12-27）
+		var kind: String = str(body.get("kind",""))
+		var pose: String = "last" if kind == "动了一下" else ("down" if kind in ["","<null>","null"] else "idle")
+		person("提手",Rect2(-221,-415,578,578),pose)
 	draw_set_transform(margin)
 
 

@@ -41,7 +41,12 @@
   "塌腰": "dou",
   "弯里弯": "tao",
   "一身坑": "ding",
-  "歇着": "rest"
+  "歇着": "rest",
+  "踩": "stomp",
+  "踩板": "stomp",
+  "输了": "down",
+  "抛起": "aloft",
+  "搬": "carry"
  },
  "poses": {
   "dianzi": {
@@ -1300,134 +1305,172 @@
   },
   "tishou": {
    "idle": {
-    "facing": "right",
+    "facing": "left",
     "anchor": [
-     217,
-     1135
+     720,
+     1294
     ],
     "bounds": [
-     60,
-     135,
-     1301,
-     1154
-    ]
+     68,
+     188,
+     1345,
+     1295
+    ],
+    "v3": true
    },
    "carry": {
     "facing": "left",
     "anchor": [
-     210,
-     1136
+     720,
+     1294
     ],
     "bounds": [
-     39,
-     356,
-     1369,
-     1174
-    ]
+     60,
+     78,
+     1352,
+     1295
+    ],
+    "v3": true
    },
    "aloft": {
-    "facing": "up",
+    "facing": "left",
     "anchor": [
-     197,
-     674
+     720,
+     1294
     ],
     "bounds": [
-     29,
-     123,
-     1378,
-     1366
-    ]
+     58,
+     221,
+     1369,
+     1379
+    ],
+    "v3": true
    },
    "last": {
-    "facing": "down",
+    "facing": "left",
     "anchor": [
-     246,
-     1105
+     720,
+     1294
     ],
     "bounds": [
-     26,
-     245,
-     1391,
-     1395
-    ]
+     33,
+     102,
+     1407,
+     1302
+    ],
+    "v3": true
    },
    "plain": {
-    "facing": "front",
+    "facing": "left",
     "anchor": [
-     228,
-     1174
+     720,
+     1294
+    ],
+    "bounds": [
+     28,
+     381,
+     1310,
+     1295
+    ],
+    "v3": true
+   },
+   "jia": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
+    ],
+    "bounds": [
+     126,
+     85,
+     1325,
+     1295
+    ],
+    "v3": true
+   },
+   "gou": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
+    ],
+    "bounds": [
+     104,
+     153,
+     1354,
+     1295
+    ],
+    "v3": true
+   },
+   "dou": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
+    ],
+    "bounds": [
+     36,
+     214,
+     1384,
+     1294
+    ],
+    "v3": true
+   },
+   "tao": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
+    ],
+    "bounds": [
+     45,
+     70,
+     1381,
+     1295
+    ],
+    "v3": true
+   },
+   "ding": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
+    ],
+    "bounds": [
+     44,
+     68,
+     1334,
+     1295
+    ],
+    "v3": true
+   },
+   "stomp": {
+    "facing": "left",
+    "anchor": [
+     720,
+     1294
     ],
     "bounds": [
      70,
-     162,
-     1315,
-     1197
-    ]
+     403,
+     1361,
+     1295
+    ],
+    "v3": true
    },
-   "jia": {
-    "facing": "inward",
+   "down": {
+    "facing": "left",
     "anchor": [
-     558,
-     1271
+     720,
+     1294
     ],
     "bounds": [
-     308,
-     54,
-     1108,
-     1298
-    ]
-   },
-   "gou": {
-    "facing": "outward",
-    "anchor": [
-     347,
-     1197
+     76,
+     553,
+     1345,
+     1295
     ],
-    "bounds": [
-     35,
-     171,
-     1411,
-     1230
-    ]
-   },
-   "dou": {
-    "facing": "down",
-    "anchor": [
-     1194,
-     1166
-    ],
-    "bounds": [
-     52,
-     313,
-     1343,
-     1197
-    ]
-   },
-   "tao": {
-    "facing": "inward",
-    "anchor": [
-     264,
-     1171
-    ],
-    "bounds": [
-     89,
-     52,
-     1339,
-     1197
-    ]
-   },
-   "ding": {
-    "facing": "front",
-    "anchor": [
-     255,
-     1176
-    ],
-    "bounds": [
-     84,
-     164,
-     1332,
-     1197
-    ]
+    "v3": true
    }
   }
  }
