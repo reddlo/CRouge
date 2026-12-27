@@ -10,10 +10,10 @@
     <path d="M208 106H304V170C304 206 373 192 373 267V432Q373 466 339 466H173Q139 466 139 432V267C139 193 208 206 208 170Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(28 256 256)"/>
     <path d="M191 81H321V126H191Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256) translate(-81.9 -20.6) scale(1.32 1.2)"/>
     <path d="M215 132H297V149H215Z M173 307Q160 242 213 226Q179 251 173 307Z M347 339V429Q347 445 318 439Q337 436 347 339Z" fill="#181926" transform="rotate(28 256 256)"/>
-    <path d="M222 235Q245 203 290 221V392Q255 428 222 421Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-56.3 0) scale(1.22 1)"/>
-    <path d="M223 234C220 212 294 196 290 221C287 243 243 248 244 231Q245 219 268 226M222 421C205 391 291 370 290 392C288 408 244 427 243 407Q242 395 268 399" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-56.3 0) scale(1.22 1)"/>
-    <path d="M240 243V306L218 330L196 267Q226 270 240 243Z" fill="#FFFCF3" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-56.3 0) scale(1.22 1)"/>
-    <path d="M218 309Q251 315 294 294M218 298Q270 316 296 313M260 309Q249 327 269 343M260 309Q280 324 301 323" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-56.3 0) scale(1.22 1)"/>
+    <path d="M222 235Q245 203 290 221V392Q255 428 222 421Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-41 0) scale(1.16 1)"/>
+    <path d="M223 234C220 212 294 196 290 221C287 243 243 248 244 231Q245 219 268 226M222 421C205 391 291 370 290 392C288 408 244 427 243 407Q242 395 268 399" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-41 0) scale(1.16 1)"/>
+    <path d="M240 243V306L218 330L196 267Q226 270 240 243Z" fill="#FFFCF3" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-41 0) scale(1.16 1)"/>
+    <path d="M218 309Q251 315 294 294M218 298Q270 316 296 313M260 309Q249 327 269 343M260 309Q280 324 301 323" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(16 256 322) translate(-41 0) scale(1.16 1)"/>
   </g>
   <g id="cuts" transform="translate(-20.5 15.4) scale(1.08 0.94)">
     <path d="M219 42L275 40L233 47Z M150 431Q153 458 203 463L172 455Z" fill="#FFFCF3" transform="rotate(28 256 256)"/>
