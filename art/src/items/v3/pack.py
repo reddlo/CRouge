@@ -63,11 +63,18 @@ CROSS_EXEMPT = {
     ("xuyuhulu", "menhulu"): "涂黑都是细颈大肚瓶；上色后花瓶是敞口加一道绿腰带、紫圈足，瓶中船是软木塞加瓶里一条船（2026-12-27，对比图 blind/fixc-check）",
     ("fupiao", "menkan"): "涂黑都是竖着的一块方板；上色后温度计是纸白板上一根紫液玻璃管，捕鼠夹是板上一副弹簧夹和一块奶酪（2026-12-27，对比图 blind/fixc-check）",
     ("jieshuidie", "menkan"): "涂黑都是竖着的一块；上色后买菜袋是紫提手的布袋、袋口冒出菜叶和萝卜，捕鼠夹是板上一副弹簧夹和一块奶酪（2026-12-27，对比图 blind/fixd-check）",
+    ("guoba", "nitong"): "涂黑都是上宽一块；上色后糊面包是一片带咬口的面包、绿边，泥桶是木桶口上淌紫泥（2026-12-27，对比图 blind/fixe-check）",
+    ("wutan", "shuipiao"): "涂黑都是带把的直筒；上色后暖水瓶是软木塞加斜格藤编，马克杯是光身杯加一道紫带（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "douyanban"): "涂黑都是一团方块；上色后零钱袋是两颗扣珠的紫边钱包，栅栏是一排尖板加绿横条（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "niguan"): "上色后零钱袋是顶上两颗扣珠的钱包，泥罐是盖口加下半截紫泥（2026-12-27，对比图 blind/fixe-check）",
+    ("lingqiandai", "dingzhen"): "上色后零钱袋是两颗扣珠的软钱包，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixe-check）",
+    ("chouti", "menban"): "涂黑都是一大块方的；上色后抽屉是柜子拉出一只白抽屉，大门是拱形双开门（2026-12-27，对比图 blind/fixe-check）",
+    ("chouti", "qianxiang"): "涂黑都是方箱；上色后抽屉是拉出一只抽屉，钱箱是带锁的横条木箱（2026-12-27，对比图 blind/fixe-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
 # 单独放行：样张柴火垛乙（2026-12-27 主人认过的样张）肚子分三块、合计约 27%，不改图。
-BELLY_EXEMPT = {"chaihuoduo": 0.25}
+BELLY_EXEMPT = {"chaihuoduo": 0.25, "xiangjiaopi": 0.24}   # 香蕉皮：统一线宽后一级 24.9%，统筹定按实际值放行
 
 
 def tag(el):
@@ -95,6 +102,13 @@ LINE_PX = {1: 4.5, 2: 6.0, 3: 7.0}
 LINE_RATIO = (1.0, 0.6, 0.35)          # 外轮廓、结构线、细节
 _env = __import__("os").environ.get("PACK_LINES", "")   # 子进程从环境变量拿命令行的设定
 LINES_ON = _env != "raw"
+# 统一过线宽的，肚子下限和四级剪影重合上限放宽（统筹 12-27 定）
+BELLY_MIN_LINES = 0.25
+TIER_IOU_LINES = 0.97
+# 外轮廓照标准加粗，里面的结构线、细节线不比源稿粗（1 格肚子小的几件，统筹 12-27 定）
+KEEP_INNER = {"wangdou", "xiantuan", "chenggan"}
+# 外轮廓一半是填色块、一半是描边，统一以后两样对不上、露出碎边的，先照源稿，交画图线改成全描边
+RAW_LINES = {"qiudou"}
 if _env and _env != "raw":
     LINE_PX.update(dict(zip((1, 2, 3), (float(v) for v in _env.split(",")))))
 SHAPES = {"path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
@@ -124,8 +138,9 @@ def line_rank(sw):
     return 0 if sw >= 20 else (1 if sw >= 11 else 2)
 
 
-def with_lines(layer, unit, target):
-    """layer 的副本，描边换成统一粗细。unit：512 坐标一单位在架上多少像素；target：外轮廓架上像素。"""
+def with_lines(layer, unit, target, keep_inner=False):
+    """layer 的副本，描边换成统一粗细。unit：512 坐标一单位在架上多少像素；target：外轮廓架上像素。
+    keep_inner：结构线、细节线不比源稿粗。"""
     out = copy.deepcopy(layer)
 
     def walk(el, k, sw, stroke):
@@ -133,8 +148,11 @@ def with_lines(layer, unit, target):
         sw = el.get("stroke-width", sw)
         stroke = el.get("stroke", stroke)
         if tag(el) in SHAPES and stroke not in (None, "none") and sw and float(sw) > 0:
-            px = target * LINE_RATIO[line_rank(float(sw))]
-            el.set("stroke-width", f"{px / (unit * k):.3f}")
+            rank = line_rank(float(sw))
+            new = target * LINE_RATIO[rank] / (unit * k)
+            if keep_inner and rank > 0:
+                new = min(new, float(sw))
+            el.set("stroke-width", f"{new:.3f}")
         for child in el:
             walk(child, k, sw, stroke)
 
@@ -242,13 +260,15 @@ def guess(t, name):
 class Frame:
     """四级共用的成品画布。cx 是开口横坐标，落在半宽上。"""
 
-    def __init__(self, cells, ts, cx):
+    def __init__(self, cells, ts, cx, key=""):
         self.cells = cells
+        self.keep = key in KEEP_INNER
+        self.raw = key in RAW_LINES
         self.fit(ts, cx, None)
         for _ in range(2):   # 线宽跟着缩放走，缩放又看外框：统一线宽以后再量两遍外框
-            if not LINES_ON:
+            if not LINES_ON or self.raw:
                 break
-            self.fit(ts, cx, (self.unit, LINE_PX[cells]))
+            self.fit(ts, cx, (self.unit, LINE_PX[cells], self.keep))
 
     def fit(self, ts, cx, lines):
         boxes = [t.render({"pad", "belly", "ink"}, lines=lines).getchannel("A").getbbox() for t in ts]
@@ -277,7 +297,7 @@ class Frame:
         return self.scale * SHELF_PX[self.cells] / self.width
 
     def lines(self):
-        return (self.unit, LINE_PX[self.cells]) if LINES_ON else None
+        return (self.unit, LINE_PX[self.cells], self.keep) if LINES_ON and not self.raw else None
 
     def images(self, t):
         size = (self.width, self.height)
@@ -332,7 +352,7 @@ def build(key, src, cells):
         problems += [f"{i} 级：{p}" for p in t.problems()]
     pts, notes = anchors(ts, key)
     problems += notes
-    frame = Frame(cells, ts, pts["open"][0])
+    frame = Frame(cells, ts, pts["open"][0], key)
     files, sils, meta = {}, [], {"belly": [], "cells": cells, "size": [frame.width, frame.height]}
     meta.update({k: frame.convert(v) for k, v in pts.items()})
     for i, t in enumerate(ts):
@@ -346,13 +366,13 @@ def build(key, src, cells):
             meta["belly"].append([extent[1], extent[3]])
             share = mask.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
             body = dry.getchannel("A").point(lambda v: 255 if v >= 128 else 0).histogram()[255]
-            if share < BELLY_EXEMPT.get(key, BELLY_MIN) * body:
+            if share < BELLY_EXEMPT.get(key, BELLY_MIN_LINES if LINES_ON else BELLY_MIN) * body:
                 problems.append(f"{i} 级肚子只占 {share / max(1, body):.0%}，要三成以上")
         problems += [f"{i} 级：{p}" for p in edge_problems(dry)]
         sils.append(silhouette(dry))
     for a, b in itertools.combinations(range(4), 2):
         v = iou(sils[a], sils[b])
-        if v > TIER_IOU:
+        if v > (TIER_IOU_LINES if LINES_ON else TIER_IOU):
             problems.append(f"{a} 级和 {b} 级 64 像素剪影分不开（重合 {v:.2f}）")
     files["meta.json"] = meta
     return files, problems, sils

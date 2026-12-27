@@ -27,6 +27,7 @@ import pack  # noqa: E402
 SHELF = {1: 71, 2: 151, 3: 231}   # 架上一件的显示宽（1280×720）
 OVERSAMPLE = 4
 OUT = ROOT / "art/src/items/v3/lines"
+AFTER = __import__("os").environ.get("LINES_AFTER") == "1"   # 量打包统一以后的粗细
 
 
 def shelf_ratio(cells: int) -> float:
@@ -108,14 +109,15 @@ def strokes(t: "pack.Tier") -> list[float]:
 def measure_item(key: str, cells: int) -> dict:
     ts = pack.tiers(key, pack.SRC)
     pts, _ = pack.anchors(ts, key)
-    frame = pack.Frame(cells, ts, pts["open"][0])
+    frame = pack.Frame(cells, ts, pts["open"][0], key)
+    ln = frame.lines() if AFTER else None
     size = (frame.width * OVERSAMPLE, frame.height * OVERSAMPLE)
     to_shelf = shelf_ratio(cells) / OVERSAMPLE
     unit = frame.scale * shelf_ratio(cells)          # 512 坐标一个单位在架上多少像素
     rows = []
     for i, t in enumerate(ts):
-        dry = t.render({"pad", "belly", "ink"}, frame.view, size)
-        ink = t.render({"ink"}, frame.view, size)
+        dry = t.render({"pad", "belly", "ink"}, frame.view, size, ln)
+        ink = t.render({"ink"}, frame.view, size, ln)
         med, p75 = outer_width(dry, ink)
         sw = sorted(strokes(t), reverse=True)
         rows.append({"tier": i, "outer": round(med * to_shelf, 2), "outer75": round(p75 * to_shelf, 2),
@@ -147,8 +149,8 @@ def _one(arg):
 
 def write_table(res: list[dict], names: dict[str, str]) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "measure.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    lines = ["# 物品外轮廓粗细（架上 1280×720 像素）", "",
+    (OUT / f"measure{'-after' if AFTER else ''}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    lines = [f"# 物品外轮廓粗细（架上 1280×720 像素{'，打包统一线宽以后' if AFTER else '，源稿'}）", "",
              "外轮廓 = 剪影外沿往里连续的墨宽，取中位数。描边最大 = svg 里最粗一条墨描边换算到架上。", "",
              "| 格 | 编号 | 名字 | 一级 | 二级 | 三级 | 四级 | 描边最大（四级） | 512 一单位=架上像素 |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -162,7 +164,7 @@ def write_table(res: list[dict], names: dict[str, str]) -> Path:
         v = [r["tiers"][3]["outer"] for r in res if r["cells"] == c]
         if v:
             lines.append(f"- {c} 格 {len(v)} 件：最细 {min(v):.1f}，中位 {float(np.median(v)):.1f}，最粗 {max(v):.1f}")
-    path = OUT / "measure.md"
+    path = OUT / f"measure{'-after' if AFTER else ''}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -180,7 +182,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["measure"])
     ap.add_argument("names", nargs="*")
+    ap.add_argument("--after", action="store_true", help="量打包统一线宽以后的粗细，表写成 measure-after")
     a = ap.parse_args()
+    if a.after:
+        import os
+        os.environ["LINES_AFTER"] = "1"
+        global AFTER
+        AFTER = True
     keys = a.names or packed_keys()
     res = run_measure(keys)
     print(write_table(res, item_names()).relative_to(ROOT))

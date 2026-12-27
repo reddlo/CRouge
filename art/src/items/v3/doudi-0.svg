@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="314 56" data-mouth="209 151" data-open="256 437">
+  <g id="pad">
+    <path d="M85 417L153 436L143 467L75 448Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M112 332Q150 213 219 114Q286 36 398 54C272 84 207 239 179 343Z" fill="#FFFCF3"/>
+    <path d="M113 328 181 347 152.83 435.95 85 417 75 448Z" fill="#FFFCF3"/>
+    <path d="M319 309A65 65 0 1 1 189 309A65 65 0 1 1 319 309Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M112 332Q150 213 219 114Q286 36 398 54C272 84 207 239 179 343Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M113 328L181 347L143 467L75 448Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M85 417L153 436L143 467L75 448Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M393 54V222" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M395 57L293 149L270 245M193 174L235 195" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M319 309A65 65 0 1 1 189 309A65 65 0 1 1 319 309Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M254 309L302 356H332" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M321 343H343V369H321Z" fill="#181926"/>
+    <path d="M393 214Q444 247 393 316Q339 247 393 214Z" fill="#FFFCF3"/>
+    <path d="M393 214Q444 247 393 316Q339 247 393 214Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M393 214Q425 237 416 260H369Q361 235 393 214Z" fill="#748249"/>
+    <path d="M393 214Q425 237 416 260H369Q361 235 393 214Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M393 316V342" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+  <g id="cuts">
+    <path d="M125 348L100 423L118 354Z" fill="#FFFCF3"/>
+  </g>
+</svg>
