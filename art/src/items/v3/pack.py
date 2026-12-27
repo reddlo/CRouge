@@ -70,6 +70,10 @@ CROSS_EXEMPT = {
     ("lingqiandai", "dingzhen"): "上色后零钱袋是两颗扣珠的软钱包，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixe-check）",
     ("chouti", "menban"): "涂黑都是一大块方的；上色后抽屉是柜子拉出一只白抽屉，大门是拱形双开门（2026-12-27，对比图 blind/fixe-check）",
     ("chouti", "qianxiang"): "涂黑都是方箱；上色后抽屉是拉出一只抽屉，钱箱是带锁的横条木箱（2026-12-27，对比图 blind/fixe-check）",
+    ("daoguaping", "louqiqiu"): "涂黑都是一颗圆球；上色后椰子是切口紫圈加一根绿苇管，漏气皮球是紫色瓣加补丁和挂环（2026-12-27，对比图 blind/fixf-check）",
+    ("buding", "famahe"): "涂黑都是上窄下宽；上色后围裙是挂脖紫带加绿系带和大口袋，积木是方块圆柱三角摞起来（2026-12-27，对比图 blind/fixf-check）",
+    ("shaguo", "taomiluo"): "涂黑都是一口宽锅；上色后砂锅是盖子盖钮加紫耳，淘米箩是绿箩里冒尖的白米（2026-12-27，对比图 blind/fixf-check）",
+    ("modaoshi", "bangke"): "涂黑都是一团胖的；上色后盐罐是撒孔盖加紫箍绿腰带，蚌壳是一片片放射纹的白贝壳（2026-12-27，对比图 blind/fixf-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
@@ -373,7 +377,9 @@ def build(key, src, cells):
     for a, b in itertools.combinations(range(4), 2):
         v = iou(sils[a], sils[b])
         if v > (TIER_IOU_LINES if LINES_ON else TIER_IOU):
-            problems.append(f"{a} 级和 {b} 级 64 像素剪影分不开（重合 {v:.2f}）")
+            # 升级只许变大变厚（fix1 新规矩），64 像素剪影先缩到同一大小再比，四级本来就会很像；
+            # 四级靠盲认把关，这里只提示不退回（12-27 起）
+            print(f"提示 {key}：{a} 级和 {b} 级 64 像素剪影很像（重合 {v:.2f}），盲认过就行")
     files["meta.json"] = meta
     return files, problems, sils
 
