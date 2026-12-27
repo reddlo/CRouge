@@ -5,7 +5,7 @@ const READING := {
 	"read-parts":["parts-note","own1"],"read-foe":["terms-foe","foe0"],"read-loan":["loan","own1"],"read-map":["map","own1"],"read-tonight":["tonight","foe0"],"read-shop":["shop","own1"],
 	"read-pick":["pick","pick1"],"read-lay":["lay","own1"],"read-seen":["seen","entry0"],
 	"read-eight":["rack-eight","foe0"],"read-wild":["wild","foe0"],"read-three":["wild-three","villain0_0"],
-	"read-prize":["wild","loot0"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
+	"read-prize":["wild","loot0"],"read-tags":["shop-tags","good0"],"read-tags-foe":["shop-tags","good1"],"read-over":["seen-past","foe0"],"read-shelf":["event-shelf","own1"]
 }
 const SOURCE := {
 	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
@@ -22,13 +22,13 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-3","morning-5","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只水囊挂回你架上，囊底多了一道新补丁。"},
 	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
-const EXTRA := ["read-parts","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
+const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
 	"actual","actual-foe","diff-merge","diff-nest","diff-swap","diff-lining","diff-skip","diff-next",
@@ -107,7 +107,7 @@ static func special(n: String) -> Dictionary:
 			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
 		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
 		return v
-	if n in ["shop-mixed","seen-full"]:
+	if n in ["shop-mixed","seen-full","shop-tags"]:
 		return mixed_art(n)
 	if n == "shop-sold":
 		# 第五轮 4：一件买走了、几件买不起
@@ -782,6 +782,12 @@ static func mixed_art(n: String) -> Dictionary:
 				cards.append(c)
 		return {"phase":"seen","body":{"items":cards.slice(0,18),"people":[],"past":[]}}
 	var v: Dictionary = data("shop-long")
+	if n == "shop-tags":
+		# 卡头本事小标签：大肚坛 4 级三个本事（放不下一行要折）、乌坛 4 级一个、一件没有本事的
+		v.body.goods[0].card = real_card("dadutan",3)
+		v.body.goods[1].card = real_card("wutan",3)
+		v.body.goods[2].card = real_card("menhu",0)
+		return v
 	for i: int in NEW_ART.size():
 		v.body.goods[i].card = real_card(NEW_ART[i][0],NEW_ART[i][1])
 	v.bag.items[1] = real_card("menhu",2,int(v.bag.items[1].uid))
