@@ -74,22 +74,22 @@ void fragment() {
 		vec4 mark = texture(cuts, UV);
 		base.rgb = mix(base.rgb, mark.rgb, mark.a);
 	}
-	// 八向偏刀拓出实色垫版。只在这一件响起时采样，轮廓外不作模糊。
+	// 触发那一下：物品保持原色、肚里的水照常，只在背后垫一块橙色，沿外形等宽往外扩（两圈各 16 个方向取样，
+	// 透明度按 0.5 一刀切，边上没有碎角）。去色后是一圈深灰的厚边，也认得出是这件。
 	if (pad > 0.0) {
-		if (solid_accent) {
-			// 把整张垫版换成响橙。墨壁和仍在肚里的水保留，落下来的东西才看得出出处。
-			float ink = 1.0 - step(0.22, max(base.r, max(base.g, base.b)));
-			base.rgb = mix(accent.rgb, base.rgb, max(ink,fill));
-		}
 		base.a *= within(UV);
 		float hit = 0.0;
-		for (int i = 0; i < 8; i++) {
-			float a = float(i) * 0.785398 + 0.07;
-			vec2 sample_uv = UV + vec2(cos(a),sin(a)) * pad_uv;
-			hit = max(hit, texture(TEXTURE,sample_uv).a * within(sample_uv));
+		for (int ring = 1; ring <= 2; ring++) {
+			float r = float(ring) * 0.5;
+			for (int i = 0; i < 16; i++) {
+				float a = float(i) * 0.3926991 + 0.05;
+				vec2 sample_uv = UV + vec2(cos(a),sin(a)) * pad_uv * r;
+				hit = max(hit, step(0.5, texture(TEXTURE,sample_uv).a * within(sample_uv)));
+			}
 		}
-		base.rgb = mix(accent.rgb, base.rgb, base.a);
-		base.a = max(base.a,hit);
+		float solid = step(0.5, base.a);
+		base.rgb = mix(accent.rgb, base.rgb, solid);
+		base.a = max(solid, hit);
 	}
 	COLOR = base * tint;
 }

@@ -12,13 +12,13 @@ const SOURCE := {
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
 	"nest":"shop","take":"shop-long","held":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
-	"examine":"rack-past","choices":"event","choices-long":"event-long","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
+	"examine":"rack-past","choices":"event","choices-long":"event-long","choices-marks":"event","choices-marks-two":"event","event-narration":"event-reply","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
 	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
-const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","choices",
+const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
 	"seen","seen-people","seen-more","seen-past","settings",
@@ -454,6 +454,12 @@ static func variant(n: String) -> Dictionary:
 			manual_plank(view,n)
 		"pick-later":
 			extra_choices(view)
+		"choices-marks","choices-marks-two":
+			signed_marks(view,n)
+		"event-narration":
+			# 旁白以后会长到三句（七十来个字）：对白区放得下，字号不缩（假数据，等剧情线的到了对上）
+			var said := "雨点子打在板上，一下一下，像有人在底下数数。你蹲下去看了看，板缝里的水已经漫过了第二道刻线。远处有人喊了一声，没人应。"
+			view.body.reply = {"who":"","text":said,"aside":said}
 		"night-crowded":
 			for i: int in 8:
 				view.body.events.append("冷板凳和门槛挨满三晚")
@@ -716,7 +722,7 @@ static func other_actions(n: String) -> Array:
 			return ["tab1"]
 		"seen-past":
 			return ["tab2"]
-		"choices","choices-long","guide-event":
+		"choices","choices-long","choices-marks","choices-marks-two","guide-event":
 			return ["all","heard"]
 		"talk-all":
 			return ["all"]
@@ -793,3 +799,14 @@ static func mixed_art(n: String) -> Dictionary:
 	v.bag.items[1] = real_card("menhu",2,int(v.bag.items[1].uid))
 	v.bag.items[3] = real_card("chengtuo",1,int(v.bag.items[3].uid))
 	return v
+
+## 事件选项小字分好坏（假数据）：剧情线会在每条前面带「＋」或「－」，好的苔绿、坏的灰紫，好的在前。
+## -two：一项好坏各几条，一行放不下折成两行，选项条跟着加高；再压暗一项看原因和小字一起放。
+static func signed_marks(view: Dictionary, n: String) -> void:
+	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（会影响之后的剧情）"],["－丢掉背包里的漏勺"]]
+	if n == "choices-marks-two":
+		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件"],["－丢掉背包里的漏勺","＋多得 4 金币"]]
+		view.body.choices[2].ok = false
+		view.body.choices[2].why = "背包里没有漏勺"
+	for i: int in mini(sets.size(),view.body.choices.size()):
+		view.body.choices[i].marks = sets[i]
