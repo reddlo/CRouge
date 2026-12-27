@@ -113,6 +113,9 @@ static func _fall(c: Control, f: Frame) -> void:
 	elif f.age("落") < 0.12:
 		var pos := f.anchor(key)
 		_speed_lines(c,pos,Vector2(w,h),f.power)
+	if f.game.hurried.has(int(e.i)):
+		# 提前触发的那一下只出几成力：在落下的块旁边写明
+		_note(c,f,Vector2(target.x,target.y-h/2-40),"提前触发，只有 %d%%" % int(f.game.hurried[int(e.i)]))
 
 static func _speed_lines(c: Control, p: Vector2, size: Vector2, strength: float) -> void:
 	if strength <= 0:

@@ -35,9 +35,13 @@ func _run() -> void:
 		bad.append("重看战斗就走了")
 	view.seek_seconds(view.replay.score.duration)
 	view._click(HUD.OUTCOME_GO.get_center())
+	if went[0] != 0:
+		bad.append("收场刚亮出来就被点走了")
+	view._outcome_since -= 1000
+	view._click(HUD.OUTCOME_GO.get_center())
 	if went[0] != 1:
 		bad.append("点「继续」没走 %d" % went[0])
-	# 试玩四（甲 0099）：路边战斗写一句结果，两秒后自己往下走
+	# 试玩五 0468：路边战斗赢、输都停在收场，玩家点了才走
 	view.seek_seconds(view.replay.score.duration)
 	view.show_outcome({"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"竹匾"}]},"lives":3})
 	view._redraw()
@@ -48,9 +52,22 @@ func _run() -> void:
 	for want: String in ["胜利|","拿到：2 金币、竹匾|","路边战斗赢了"]:
 		if not texts.contains(want):
 			bad.append("路边战斗收场没写「%s」" % want.trim_suffix("|"))
-	view._process(2.1)
+	view._process(3.0)
+	if went[0] != 1:
+		bad.append("路边战斗收场自己走了 %d" % went[0])
+	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":3})
+	view._redraw()
+	await process_frame
+	texts = ""
+	for e: Dictionary in Cut.tracked(view._overlay):
+		texts += str(e.text)+"|"
+	for want: String in ["失败|","路边战斗输了"]:
+		if not texts.contains(want):
+			bad.append("路边战斗输了没写「%s」" % want.trim_suffix("|"))
+	view._outcome_since -= 1000
+	view._click(HUD.OUTCOME_GO.get_center())
 	if went[0] != 2:
-		bad.append("路边战斗结果没在两秒后往下走 %d" % went[0])
+		bad.append("路边战斗输了点「继续」没走 %d" % went[0])
 	_playtest4(view,bad)
 	view.free()
 	for line: String in bad:
@@ -75,6 +92,8 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 		bad.append("对方的卡没换口气：" + str(said.text))
 	if not said.marks.any(func(m: Dictionary) -> bool: return m.kind == "num" and int(m.at) == said.text.find("9")):
 		bad.append("换口气后上色位置没重算")
-	var chip := Board.lever_chip({"time":"3.8 秒"},"外侧倍数 -1")
-	if chip != "×-1 3.8 秒" or Board.lever_chip({"time":"整场"},"内侧不算总重") != "×0 整场":
-		bad.append("压牌小签写成「%s」" % chip)
+	# 试玩五：两行写开，写真倍数和哪一段
+	var note := {"head":"内侧重量 ×2","short":"内侧 ×2","left":"还剩 0.5 秒"}
+	var full := Board.lever_lines(note,false)
+	if full[0] != "内侧重量 ×2" or full[1] != "还剩 0.5 秒" or Board.lever_lines(note,true)[0] != "内侧 ×2":
+		bad.append("压牌写成「%s」" % "／".join(full))

@@ -35,6 +35,8 @@ var _spans := PackedFloat64Array()
 var _rows := PackedInt32Array()
 var _clock := PackedFloat64Array()
 var _quiet := PackedFloat64Array()
+## 试玩五：一下就让高低换边的那一击（放块、挪块、削块）。横幅停得久、字更大。
+var decisive: Dictionary = {}
 
 func build(logbook: Array, source: String = "battle.log") -> bool:
 	events = logbook
@@ -56,6 +58,7 @@ func build(logbook: Array, source: String = "battle.log") -> bool:
 			_rows.append(i)
 		if e.k not in ["水", "压", "开场"]:
 			steps.append(i)
+	_find_decisive()
 	_clock.resize(ticks.size())
 	# 优先保留空白段的实速。密集场借用同一簇动作后的空档，仍不改变响、落、回弹的下限。
 	var cap := last_tick * 0.1595
@@ -193,10 +196,11 @@ static func _place_ok(ref: String, x: Dictionary) -> bool:
 	return ref.length() == 3 and int(ref[2]) > 0 and int(x.cells) in [1,2,3] and int(ref[2])+int(x.cells)<=10
 
 ## 试玩四（乙 0810）：规则内部的「没生效」原因，玩家用不上，画面上不说。
-const QUIET_WHY := ["两秒","同链","找不到动手的物品","没有能做的事"]
+const QUIET_WHY := ["两秒","同链","三层","太快","套娃","找不到动手的物品","没有能做的事"]
 
 static func quiet_miss(e: Dictionary) -> bool:
-	return e.k == "没成" and str(e.get("x",{}).get("why","")) in QUIET_WHY
+	# 试玩五 0282：「两秒」是从「到头」来的，两种都要藏
+	return e.k in ["没成","到头"] and str(e.get("x",{}).get("why","")) in QUIET_WHY
 
 static func pile_ok(pile: String) -> bool:
 	return pile.length() == 5 and pile[0] in ["0","1"] and pile[1] == "/" and pile[2] in [
@@ -205,10 +209,36 @@ static func pile_ok(pile: String) -> bool:
 static func destination(e: Dictionary) -> String:
 	return str(e.o).left(4) + str(e.x.to) if e.k == "变" else str(e.x.to)
 
+## 这一下之前谁够重装水、之后谁够重，换了边（或从没人到有人），而且这一下的量至少是装水线的一半。
+func _find_decisive() -> void:
+	decisive.clear()
+	var line := 0
+	for e: Dictionary in events:
+		if e.k == "压" and e.get("x",{}).has("line"):
+			line = int(e.x.line)
+			break
+	var d := 0
+	for i: int in events.size():
+		var e: Dictionary = events[i]
+		if e.k in ["压","涨"] and e.get("x",{}).has("line"):
+			line = int(e.x.line)
+		if not e.has("d"):
+			continue
+		var before := d
+		d = int(e.d)
+		if line <= 0 or e.k not in ["落","移","减"] or str(e.s) == "钱":
+			continue
+		var was := 0 if before >= line else (1 if -before >= line else -1)
+		var now := 0 if d >= line else (1 if -d >= line else -1)
+		if now >= 0 and now != was and absi(d-before)*2 >= line:
+			decisive[i] = true
+
 func _spacings(strength: float) -> void:
 	for i: int in events.size():
 		var kind: String = events[i].k
 		var span := lerpf(SHORT.get(kind, 0.065), LONG.get(kind, 0.25), maxf(strength,0))
+		if decisive.has(i):
+			span = maxf(span, lerpf(1.0,1.5,maxf(strength,0)))   # 换边的那一击：停一会儿看清
 		if kind == "完" and str(events[i].get("x",{}).get("why","")) == "雨停":
 			span = lerpf(1.2,1.8,maxf(strength,0))   # 雨停：先并排比水，再判
 		if kind == "崩" and int(events[i].n) == 0:
