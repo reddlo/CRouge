@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="pianshi" data-name="片石" data-slots="1" data-tier="0" data-hook="262 56" data-mouth="232 121" data-open="256 465">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path fill="#181926" d="M185 32 L455 77 L407 408 L132 359 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path stroke="#FFFCF3" stroke-width="8" d="M90 211 L126 190 L145 143 L296 111 L350 403 L137 448 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M54 191 L96 163 L119 115 L319 72 L389 428 L114 486 Z M90 211 L126 190 L145 143 L296 111 L350 403 L137 448 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M318 72 L344 83 L380 341 Z M218 56 L310 64 L249 71 Z M135 462 L225 451 L147 471 Z"/>
+    <path fill="#181926" d="M119 354 L143 368 L118 376 Z M282 114 L261 147 L256 116 Z"/>
+  </g>
+</svg>

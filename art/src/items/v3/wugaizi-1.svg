@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="wugaizi" data-name="捂盖子" data-slots="1" data-tier="1" data-hook="256 64" data-mouth="256 126" data-open="256 474">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M68 48 H407 L418 60 L443 48 V100 H68 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M142 145 C155 192 80 202 80 310 C80 413 167 449 256 449 C345 449 432 413 432 310 C432 202 357 192 370 145 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" d="M142 145 C155 192 80 202 80 310 C80 413 167 449 256 449 C345 449 432 413 432 310 C432 202 357 192 370 145 Z"/>
+    <path d="M140 435 Q256 452 372 435 L379 465 Q256 487 133 465 Z"/>
+    <path d="M85 130 Q256 49 427 130 L423 186 Q256 211 89 186 Z M176 43 Q256 -21 336 43 Z"/>
+    <path d="M118 126 V34 H152 V119 Z M360 119 V34 H394 V126 Z"/>
+    <path d="M60 40 H118 V48 H86 V100 H118 V108 H60 Z M152 40 H360 V48 H152 Z M152 100 H360 V108 H152 Z M394 40 H410 L420 53 L451 40 V108 H394 V100 H425 V69 L414 73 L403 48 H394 Z"/>
+    <path d="M130 191 Q256 213 382 191 L391 208 Q256 232 121 208 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M90 142 Q219 171 404 138 Q284 182 111 158 Z M166 454 Q256 471 329 453 L298 466 Q224 471 166 454 Z"/>
+    <path fill="#181926" d="M94 50 L113 79 L115 50 Z M158 73 L183 100 L161 102 Z"/>
+  </g>
+</svg>

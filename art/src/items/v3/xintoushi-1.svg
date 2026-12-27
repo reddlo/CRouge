@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="xintoushi" data-name="心形石" data-slots="2" data-tier="1" data-hook="250 35" data-mouth="224 170" data-open="256 459">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249"></g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path stroke="#FFFCF3" stroke-width="8" d="M66 227 L84 180 Q137 135 190 180 L227 205 L260 166 Q306 130 356 147 L423 204 L428 233 L379 297 L328 323 L256 395 L113 306 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill-rule="evenodd" d="M28 227 L52 163 Q109 99 174 126 L192 95 L237 86 L263 116 Q299 75 368 85 L412 104 L475 189 L466 262 L417 315 L363 345 L336 386 L251 465 L86 341 L49 296 Z M66 227 L84 180 Q137 135 190 180 L227 205 L260 166 Q306 130 356 147 L423 204 L428 233 L379 297 L328 323 L256 395 L113 306 Z M185 133 C190 98 256 101 260 127 Q236 180 185 133 Z"/>
+    <path d="M239 29 L262 34 L237 152 L214 147 Z M246 62 L277 48 L248 81 Z"/>
+    <path fill="#594469" d="M212 137 Q231 151 243 119 L253 143 Q230 178 190 155 L175 132 L193 114 Z M211 78 L260 88 L254 108 L206 98 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M305 105 L362 96 L399 119 Z M95 323 L184 381 L137 360 Z"/>
+    <path fill="#181926" d="M424 202 L366 185 L402 178 Z"/>
+  </g>
+</svg>
