@@ -33,7 +33,8 @@ SAME = ("changbingyao", "chuancuoxie", "douyanban", "hulupiao", "huodipiao", "ko
         "liucao", "chuancaikou", "jiedou", "nimuzi", "taotong", "caowo", "gutong", "kaqiao", "yiwanshui", "dangxiang",
         "beihuangweng", "liangdun", "mendun", "liqianxia", "duimenweng", "shangqiangni", "nidianzi", "songzhi", "jiaoni", "niandiguan",
         "nijiang", "tangxi", "guoba",
-        "quanyanshi", "zhuangmenmu", "dingmengang")
+        "quanyanshi", "zhuangmenmu", "dingmengang",
+        "diaolan", "xuebuche", "shuidan", "wagou")
 BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 # 删掉的旧件，名字后来被别的编号用了（旧包的沙漏 shalou 已删；12-27 卵石瓮 shiziweng 改叫沙漏，不是同一件）
 GONE = ("shalou", "yaolan")   # yaolan：旧包的摇篮已删；12-27 摇车 yaoche 改叫摇篮，不是同一件
