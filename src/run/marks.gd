@@ -18,7 +18,7 @@ const TAG_CN := {"沿": "有挡板（圆球滚到这会停）", "尖": "放的�
 	"软": "放的块变成泥巴（泥巴不滚还粘球）", "圆": "放的块变成圆球（圆球会滚）", "方": "放的块变成方块（方块不动）", "气": "改成放气泡（贴哪边哪边轻）"}
 ## 商店开关写成真效果（{who}的店……）。
 const STALL_CN := {"half_size1": "一格的物品半价", "free_reroll": "可以免费刷新 %d 次", "goods": "多摆 %d 件物品",
-	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "会给你留着同名的物品"}
+	"first_off": "下一件便宜 %d 金币", "no_heavy": "不卖大物品", "reserve_same_name": "一定摆一件你架上也有的，方便你升级"}
 
 
 ## 一个选项的几句（统筹 12-27 定）：每条前面标好坏，好处「＋」、坏处「－」，好的在前、坏的在后；
@@ -35,7 +35,8 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 			story = true
 		var sm := _story_text(state, k, v[k])
 		if sm != "":
-			rows.append({"text": (GOOD + sm) if k == "help" else sm, "side": 1 if k == "help" else 0})
+			var sd := 1 if k == "help" else side_of(k, v[k])
+			rows.append({"text": (GOOD + sm) if sd == 1 else ((BAD + sm) if sd == -1 else sm), "side": sd})
 			continue
 		var m := of(state, v, bind)
 		if m != "":
@@ -57,8 +58,11 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 			out.append(t)
 	if not out.is_empty():
 		return out
-	return [STORY] if story else [NONE]
+	return [NONE]  # 只改剧情、说不清好坏的不再写「会影响之后的剧情」（统筹 12-27）
 
+
+## 说得清后果的标记：结局要看的那几个写出来（其余标记说不清好坏，不写）。
+const FLAG_SAY := {"封口.谈成": "这一局结局时少一条路可选"}
 
 const GOOD := "＋"
 const BAD := "－"
@@ -70,6 +74,8 @@ static func side_of(k: String, x: Variant) -> int:
 		return 0  # 两边一样变的（双方装水都慢一点），不算好也不算坏
 	if is_good(k, x):
 		return 1
+	if (k == "flag" or k == "flag_ever") and FLAG_SAY.has(str(x)):
+		return -1
 	if is_loss(k, x) or ["step", "off_tonight", "bench", "person", "lock_inner"].has(k):
 		return -1
 	if k == "stall" and x is Dictionary and ((str(x.get("mod", "")) == "price" and int(x.get("v", 1)) > 0) or str(x.get("mod", "")) == "no_heavy"):
@@ -118,14 +124,12 @@ static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> A
 			if k == "money" and after.begins_with("delivered:") and int(v[k]) > 0:
 				continue
 			var t := _text(state, k, v[k], bind).trim_prefix("这一局")
+			if after.begins_with("stall:") and k == "stall":
+				t = t.trim_prefix(_shop_of(RunWords.who_show(after.get_slice(":", 1))))  # 别念两遍店名
 			if t != "":
 				var sd := side_of(k, v[k])
 				out.append({"text": (GOOD if sd == 1 else (BAD if sd == -1 else "")) + "%s，%s" % [when, t], "loss": sd == -1, "good": sd == 1})
-		if l.get("do", []).is_empty() and l.get("say") is Dictionary:
-			var lt := _later_when(state, l)
-			if lt != "":
-				out.append({"text": lt, "loss": false})
-	return out
+	return out  # 只说一句话的下文（明早谁来找你）说不清好坏，不写（统筹 12-27）
 
 
 ## 只有一句话的下文：说清什么时候、谁来（不说好坏）。
@@ -174,7 +178,7 @@ static func _story_text(state: Dictionary, k: String, x: Variant) -> String:
 				return "%s到明晚为止每件便宜 1 金币" % _shop_of(RunWords.who_show(who))
 			return "%s送你一件 1 格的小物品" % RunWords.who_show(who)
 		"flag", "flag_ever":
-			return _flag_reader(str(x))
+			return str(FLAG_SAY.get(str(x), ""))  # 统筹 12-27：「以后会再碰到谁」说不清好坏，不写（读它的场面照旧，见 _flag_reader）
 	return ""
 
 
@@ -263,7 +267,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 				return ""
 			var to := str(x.get("to", "arch")) if x is Dictionary else "arch"
 			if to == "arch":
-				return "去掉%s的缺陷，缺陷挂到你身上（占住你的提手）" % fw  # 盲评：放浅浅那儿和自己留着写得一样
+				return "去掉%s的缺陷，缺陷挂到你身上（以后不能亲自顶板或多送委托）" % fw  # 拱占着：need arch_free 的选项都选不了
 			return "去掉%s的缺陷，缺陷交给%s" % [fw, RunWords.who_show(to)]
 		"off_tonight", "bench":
 			return _with(_n(state, bind, x), "%s今晚不上场")
@@ -417,7 +421,13 @@ static func _stall(x: Dictionary) -> String:
 	var mod := str(x.get("mod", ""))
 	var v := int(x.get("v", 1))
 	var days := int(x.get("days", 0))
-	var span := ("，接下来 %d 天" % days) if days > 0 else "，这一局"
+	var span := "，这一局"
+	if days == 1:
+		span = "，今天"
+	elif days == 2:
+		span = "，到明晚为止"
+	elif days > 2:
+		span = "，接下来 %d 天" % days
 	if who == "" or who.begins_with("$"):
 		return ""
 	who = RunWords.who_show(who)
