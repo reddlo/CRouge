@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="shiban" data-name="石板" data-slots="2" data-tier="0" data-hook="252 122" data-mouth="241 150" data-open="256 377">
-  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="shiban" data-name="石板" data-slots="2" data-tier="0" data-hook="252 119" data-mouth="237 151" data-open="256 389">
+  <g transform="translate(3.19 7.16) scale(0.9914 0.9914) rotate(-16 256 256)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
     <path fill="#FFFCF3" d="M41 280 L409 272 L419 349 L86 374 L39 349 Z"/>
   </g>
-  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+  <g transform="translate(3.19 7.16) scale(0.9914 0.9914) rotate(-16 256 256)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
     <path id="cavity" d="M40 231 L89 160 L173 136 L416 125 L470 201 L411 275 L106 298 L45 275 Z"/>
   </g>
-  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+  <g transform="translate(3.19 7.16) scale(0.9914 0.9914) rotate(-16 256 256)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
     <path fill-rule="evenodd" d="M25 219 L80 143 L148 139 L168 124 L320 116 L335 125 L368 113 L428 111 L453 141 L446 166 L484 186 L487 287 L429 365 L79 389 L58 369 L22 362 Z M52 231 L93 169 L155 165 L176 150 L314 142 L337 152 L372 139 L414 137 L424 149 L412 176 L455 199 L409 264 L117 284 L99 267 L62 269 Z M49 293 L86 291 L107 311 L406 290 L407 340 L90 362 L69 345 L48 341 Z"/>
     <path d="M431 246 L382 211 L404 214 L393 179 L442 224 Z M194 297 L245 320 L214 318 L219 338 L176 297 Z"/>
     <path fill="none" stroke="#181926" stroke-width="8" d="M128 206 C129 229 184 244 237 240 M285 233 Q359 220 346 184"/>
   </g>
-  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+  <g transform="translate(3.19 7.16) scale(0.9914 0.9914) rotate(-16 256 256)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
     <path d="M429 284 L472 227 L462 255 L430 308 Z M95 149 L156 145 L141 152 Z"/>
   </g>
 </svg>
