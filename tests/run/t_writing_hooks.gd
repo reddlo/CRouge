@@ -10,6 +10,7 @@ func run_all(tester: Object) -> void:
 	_line_flags_none()
 	_after_fight()
 	_bark_when()
+	_day6_dao()
 
 
 ## 1. 事件台词、选项带「没有某标记才说」（flags_none）；shelf、flags_all 照旧。
@@ -106,3 +107,36 @@ func _bark_when() -> void:
 	RunPeople.ensure(s2, "撑着")
 	var arr: Array = RunData.cached_json("res://data/story/barks.json", {})["people"]["撑着"]["stall"]
 	t.ok(arr.size() > 0, "（自检）大口袋有招呼")
+
+
+## 4. 第六天倒倒那拍：没有标记也出短版；三处标记有一处就出全版；主线里没放开的那一项藏起来，不挡整段。
+func _day6_dao() -> void:
+	var sc: Dictionary = RunData.get_all()["scenes"].filter(func(x): return str(x["id"]) == "daodao_shortest")[0]
+	var meta := RunSave.new_meta()
+	meta["runs"] = 1  # 第二局：换配件已放开
+	var s := RunFlow.new_run(21, "plain", 0, meta)
+	s["day"] = 6
+	t.ok(RunScenesData.eligible(s).any(func(x): return str(x["id"]) == "daodao_shortest"), "第二局第六天，一个标记都没有，倒倒那拍也能出")
+	t.ok(RunScenesData.is_short(s, sc), "没有标记时是短版")
+	var lines: Array = []
+	for k in sc["lines"].size():
+		if RunEvents.gate_ok(s, sc, "lines", k, sc["lines"][k]):
+			lines.append(sc["lines"][k])
+	t.ok(lines.size() == sc["lines"].size() - 1 and lines.size() >= 2, "短版不说「三十一下」那句，还剩两句以上：%d" % lines.size())
+	t.ok(not RunEvents.gate_ok(s, sc, "choices", 2, sc["choices"][2]), "短版不出「跺三十一下」那一项")
+	s["flags"]["过堂.后半句"] = true
+	t.ok(not RunScenesData.is_short(s, sc), "拿到三处里的一处（传话管后半句），出全版")
+	t.ok(RunEvents.gate_ok(s, sc, "choices", 2, sc["choices"][2]) and RunVerbs.need_why(s, sc["choices"][2], {}) == "", "全版里跺脚那一项能选（三处标记任一处都开）")
+	# 主线里用了没放开的东西：第一局换配件没开，那一项不出，整段还在（剩两项以上时）
+	var s1 := RunFlow.new_run(22, "plain", 0, {})
+	s1["day"] = 6
+	s1["flags"]["响得很.数过"] = true
+	t.ok(not RunEvents.gate_ok(s1, sc, "choices", 1, sc["choices"][1]), "第一局「站到它正底下」（给配件）不出")
+	t.ok(RunScenesData.eligible(s1).any(func(x): return str(x["id"]) == "daodao_shortest"), "第一局拿到标记时，剩两项照出")
+	var s0 := RunFlow.new_run(23, "plain", 0, {})
+	s0["day"] = 6
+	t.ok(not RunScenesData.eligible(s0).any(func(x): return str(x["id"]) == "daodao_shortest"), "第一局没标记：只剩一项，这段不出")
+	# need 的 flag_any
+	t.ok(RunVerbs.need_why(s0, {"need": [{"flag_any": ["a.x", "a.y"]}]}, {}) != "", "flag_any：一个都没有不行")
+	s0["flags"]["a.y"] = true
+	t.ok(RunVerbs.need_why(s0, {"need": [{"flag_any": ["a.x", "a.y"]}]}, {}) == "", "flag_any：有一个就行")
