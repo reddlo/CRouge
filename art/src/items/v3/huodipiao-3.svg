@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="298 65" data-mouth="256 227" data-open="256 457">
+  <g id="pad">
+    <path d="M223 74 Q223 25 275 25 Q327 25 327 74 L315 158 C423 168 450 249 450 319 Q450 486 256 486 Q178 492 135 469 Q186 391 78 387 C42 264 99 168 188 155 Q239 126 223 74Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M135 469 Q186 391 78 387 C57 263 129 173 244 173 C468 173 464 475 239 475 Q163 475 135 469Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M223 74 Q223 25 275 25 Q327 25 327 74 L315 158 C423 168 450 249 450 319 Q450 486 256 486 Q178 492 135 469 Q186 391 78 387 C42 264 99 168 188 155 Q239 126 223 74Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M135 469 Q186 391 78 387 C57 263 129 173 244 173 C468 173 464 475 239 475 Q163 475 135 469Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M98 337 Q94 257 224 200 Q130 265 98 337Z" fill="#181926"/>
+    <circle cx="276" cy="75" r="14" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M429 352 Q419 422 342 464 Q406 429 429 352Z" fill="#FFFCF3"/>
+  </g>
+</svg>

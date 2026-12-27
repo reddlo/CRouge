@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 82" data-mouth="253 230" data-open="256 318">
+  <g id="pad">
+    <path d="M40 58 H472 V137 H40Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M68 137 H171 V445 H68Z" fill="#FFFCF3"/>
+    <path d="M171 290 L317 137 H459 L171 431Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M68 137 H171 V445 H68Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M102 137 V436" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M171 290 L317 137 H459 L171 431Z" fill="none" stroke="#181926" stroke-width="16"/>
+    <path d="M170 430 L456 135" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M40 58 H472 V137 H40Z" fill="none" stroke="#181926" stroke-width="26"/>
+    <path d="M52 105 H466" fill="none" stroke="#181926" stroke-width="8"/>
+    <path d="M93 131 L116 135 L108 159Z M174 303 L196 285 L176 321Z" fill="#181926"/>
+    <path d="M331 92 L377 99 L389 120 L357 117 L349 106 L330 106Z" fill="#181926"/>
+  </g>
+  <g id="cuts">
+    <path d="M56 54 H163 L105 62Z M80 421 L85 336 L87 388Z" fill="#FFFCF3"/>
+  </g>
+</svg>
