@@ -76,6 +76,10 @@ CROSS_EXEMPT = {
     ("modaoshi", "bangke"): "涂黑都是一团胖的；上色后盐罐是撒孔盖加紫箍绿腰带，蚌壳是一片片放射纹的白贝壳（2026-12-27，对比图 blind/fixf-check）",
     ("konglibao", "nitong"): "涂黑都是上面冒一团的桶；上色后啤酒杯是绿木箍杯加白沫和把手，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixg-check）",
     ("konglibao", "modaoshi"): "上色后啤酒杯是绿木箍杯加白沫和把手，盐罐是撒孔盖加紫箍斜放（2026-12-27，对比图 blind/fixg-check）",
+    ("dongua", "migang"): "涂黑都是半圆一大块；上色后大南瓜是一瓣瓣鼓棱加绿蒂，冰屋是砖缝加拱门洞（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "nitong"): "涂黑都是上面冒一排的方块；上色后火柴盒是推开的盒里一排紫火柴头，泥桶是木桶口淌紫泥（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "konglibao"): "上色后火柴盒是方盒加一排紫火柴头，啤酒杯是绿木箍杯加白沫和把手（2026-12-27，对比图 blind/fixh-check）",
+    ("songshuiguan", "dingzhen"): "上色后火柴盒是方盒加一排紫火柴头，顶针是满顶小坑加黑底圈（2026-12-27，对比图 blind/fixh-check）",
     ("dinggang", "chenweng"): "涂黑都是大肚缸；上色后水缸口上半边绿木盖加一只瓢，沉瓮小口加一圈紫泥（2026-12-27 统筹定）",
     ("menkan", "dingzhen"): "只过线一点；上色后门槛是开着的绿门、顶针满是小坑，不会混（2026-12-27 统筹定）",
 }
