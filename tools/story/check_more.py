@@ -150,15 +150,32 @@ def check_barks(story, verbs, rep, load):
                 if len(gate.render(text)) > lim:
                     rep.errs.append(f"{where}: {len(gate.render(text))} 字，上限 {lim}：{text}")
                 gate.check_text(text, spk if spk in SPEAKERS else who, where, rep.errs, rep.warns)
-                for k in (it.get("when") or {}):
+                w = it.get("when") or {}
+                for k in w:
                     if k not in allowed_when:
                         rep.errs.append(f"{where}: when 的键不认得：{k}")
+                bark_when_types(w, where, rep)
                 if text in seen_text:
                     rep.errs.append(f"{where}: 和 {seen_text[text]} 一字不差")
                 seen_text[text] = where
     for who in people:
         if who not in RESIDENTS:
             rep.errs.append(f"barks: 不认得的人 {who}")
+
+
+def bark_when_types(w, where, rep):
+    """招呼条件的值（src/run/words.gd 的 _when 照这个判断，统筹 12-27 写作线第 3 条）。"""
+    for k in ("flags_all", "flags_none"):
+        if k in w and (not isinstance(w[k], list) or any(not isinstance(f, str) or not f for f in w[k])):
+            rep.errs.append(f"{where}: when.{k} 要是标记名的列表")
+    if "flaw" in w and not isinstance(w["flaw"], bool):
+        rep.errs.append(f"{where}: when.flaw 只能写 true 或 false")
+    if "runs_min" in w and (isinstance(w["runs_min"], bool) or not isinstance(w["runs_min"], int) or w["runs_min"] < 1):
+        rep.errs.append(f"{where}: when.runs_min 要是从 1 起的整数")
+    if "got" in w:
+        g = w["got"] if isinstance(w["got"], list) else [w["got"]]
+        if not g or any(isinstance(x, bool) or not isinstance(x, (int, str)) for x in g):
+            rep.errs.append(f"{where}: when.got 写托付编号或 id，可以写一串")
 
 
 def check_guide(story, verbs, rep, load):
