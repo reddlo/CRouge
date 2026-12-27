@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 78" data-mouth="256 112" data-open="256 410">
+  <g id="pad">
+    <path d="M40 440V247C40 -19 472 -19 472 247V440Z" fill="#748249" transform="translate(0 28.16) scale(1 .89)"/>
+  </g>
+  <g id="belly">
+    <path d="M84 440V247C84 40 428 40 428 247V440Z" fill="#FFFCF3" transform="translate(0 28.16) scale(1 .89)"/>
+  </g>
+  <g id="ink">
+    <path d="M40 440V247C40 -19 472 -19 472 247V440Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M84 440V247C84 40 428 40 428 247V440Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M256 89V440" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M144 128V440M200 100V440M312 100V440M368 128V440" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M83 193h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) "/>
+    <path d="M83 193h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) translate(512 0) scale(-1 1)"/>
+    <path d="M83 367h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) "/>
+    <path d="M83 367h88l25 14l-25 14H83Z" fill="#181926" transform="translate(0 28.16) scale(1 .89) translate(512 0) scale(-1 1)"/>
+    <path d="M210 243h20v86h-20Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M282 243h20v86h-20Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+    <path d="M42 246H84M428 246H470M43 357H84M428 357H469M130 84L158 118M382 84L354 118M256 46V89" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="translate(0 28.16) scale(1 .89)"/>
+  </g>
+  <g id="cuts">
+    <path d="M58 188Q69 119 143 80Q88 119 58 188Z M305 440H397L361 445Z" fill="#FFFCF3" transform="translate(0 28.16) scale(1 .89)"/>
+  </g>
+</svg>

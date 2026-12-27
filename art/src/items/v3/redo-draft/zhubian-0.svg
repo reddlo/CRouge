@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="zhubian" data-name="竹匾" data-slots="2" data-tier="0" data-hook="256 64" data-mouth="244 124" data-open="256 447">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249" transform="rotate(-29 256 255)">
+    <path d="M30 236 A226 152 0 1 1 482 236 V269 C482 358 381 426 256 426 C131 426 30 358 30 269 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3" transform="rotate(-29 256 255)">
+    <ellipse cx="256" cy="236" rx="193" ry="119" fill="#FFFCF3"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" transform="rotate(-29 256 255)">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M30 236 A226 152 0 1 1 482 236 V269 C482 358 381 426 256 426 C131 426 30 358 30 269 Z"/>
+    <ellipse cx="256" cy="236" rx="193" ry="119" fill="none" stroke="#181926" stroke-width="16"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M30 236 A226 152 0 0 0 482 236"/>
+    <path fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="miter" d="M106 160 V312 M181 125 V347 M256 117 V355 M331 125 V347 M406 160 V312 M115 154 H397 M75 195 H437 M63 236 H449 M75 277 H437 M115 318 H397"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3" transform="rotate(-29 256 255)">
+    <path d="M62 153 Q103 100 210 81 Q119 104 62 153 Z M296 385 L363 367 L350 377 Z"/>
+  </g>
+</svg>

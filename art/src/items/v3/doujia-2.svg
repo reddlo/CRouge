@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="doujia" data-name="豆荚" data-slots="2" data-tier="2" data-hook="292 95" data-mouth="268 131" data-open="256 364">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="doujia" data-name="豆荚" data-slots="2" data-tier="2" data-hook="305 76" data-mouth="268 131" data-open="256 364">
   <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
-    <path d="M82 335 Q137 123 338 133 L413 149 L321 305 Z" fill="#181926"/>
-    <circle cx="111" cy="272" r="64" fill="#748249" stroke="#181926" stroke-width="26"/>
-    <circle cx="184" cy="185" r="64" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <path fill="#181926" d="M84 339 Q129 119 327 111 L448 92 L430 224 L240 335 Z"/>
+    <circle cx="112" cy="272" r="66" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <circle cx="184" cy="185" r="66" fill="#748249" stroke="#181926" stroke-width="26"/>
     <circle cx="275" cy="131" r="64" fill="#748249" stroke="#181926" stroke-width="26"/>
-    <circle cx="384" cy="108" r="63" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <circle cx="379" cy="108" r="63" fill="#748249" stroke="#181926" stroke-width="26"/>
+    <circle cx="438" cy="132" r="51" fill="#181926"/>
     <path d="M32 429 Q78 390 83 342 L46 348 L57 276 L120 261 L100 311 L156 343 Q130 358 108 353 Q97 415 58 457 Z"/>
   </g>
   <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
@@ -18,9 +19,9 @@
     <path d="M211 370 L251 340 L240 370 Z M329 325 L366 274 L362 314 Z"/>
   </g>
   <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
-    <path d="M70 277 q-3 -46 48 -45 q-34 8 -48 45 Z" fill="#FFFCF3"/>
-    <path d="M143 190 q-3 -46 48 -45 q-34 8 -48 45 Z" fill="#FFFCF3"/>
-    <path d="M234 136 q-3 -46 48 -45 q-34 8 -48 45 Z" fill="#FFFCF3"/>
-    <path d="M344 113 q-3 -46 48 -45 q-34 8 -48 45 Z" fill="#FFFCF3"/>
+    <path d="M71 280 q-5 -52 55 -50 q-38 8 -55 50 Z"/>
+    <path d="M143 193 q-5 -52 55 -50 q-38 8 -55 50 Z"/>
+    <path d="M234 139 q-5 -52 55 -50 q-38 8 -55 50 Z"/>
+    <path d="M338 116 q-5 -52 55 -50 q-38 8 -55 50 Z"/>
   </g>
 </svg>

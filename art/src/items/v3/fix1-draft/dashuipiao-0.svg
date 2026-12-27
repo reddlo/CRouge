@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="345 70" data-mouth="340 93" data-open="256 454">
+  <g id="pad">
+    <path d="M205 33H307L299 100H213Z" fill="#748249" transform="rotate(28 256 256)"/>
+  </g>
+  <g id="belly">
+    <path d="M208 106H304V170C304 206 373 192 373 267V432Q373 466 339 466H173Q139 466 139 432V267C139 193 208 206 208 170Z" fill="#FFFCF3" transform="rotate(28 256 256)"/>
+  </g>
+  <g id="ink">
+    <path d="M205 33H307L299 100H213Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256)"/>
+    <path d="M208 106H304V170C304 206 373 192 373 267V432Q373 466 339 466H173Q139 466 139 432V267C139 193 208 206 208 170Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" transform="rotate(28 256 256)"/>
+    <path d="M191 81H321V126H191Z" fill="#FFFCF3" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256)"/>
+    <path d="M215 132H297V149H215Z M173 307Q160 242 213 226Q179 251 173 307Z M347 339V429Q347 445 318 439Q337 436 347 339Z" fill="#181926" transform="rotate(28 256 256)"/>
+    <path d="M208 246Q252 211 303 245V401Q252 423 208 402Z" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" transform="rotate(28 256 256) rotate(19 256 337)"/>
+    <path d="M209 246C213 271 279 274 283 251C286 235 245 233 241 246Q238 254 262 251" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(19 256 337)"/>
+    <path d="M208 316Q252 329 303 316V346Q256 362 208 346Z" fill="#594469" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(19 256 337)"/>
+    <path d="M278 259V317M278 353V408" fill="none" stroke="#181926" stroke-width="8" stroke-linejoin="round" transform="rotate(28 256 256) rotate(19 256 337)"/>
+  </g>
+  <g id="cuts">
+    <path d="M219 42L275 40L233 47Z M150 431Q153 458 203 463L172 455Z" fill="#FFFCF3" transform="rotate(28 256 256)"/>
+  </g>
+</svg>

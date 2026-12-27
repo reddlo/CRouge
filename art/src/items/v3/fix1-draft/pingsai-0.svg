@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-hook="256 40" data-mouth="256 279" data-open="256 469">
+  <g id="pad">
+    <path d="M128 33Q256 46 384 33Q410 33 410 63Q410 92 384 92Q256 80 128 92Q102 92 102 63Q102 33 128 33Z" fill="#748249"/>
+  </g>
+  <g id="belly">
+    <path d="M122 298A134 29 0 0 1 390 298L360 449Q256 489 152 449Z" fill="#FFFCF3"/>
+  </g>
+  <g id="ink">
+    <path d="M128 33Q256 46 384 33Q410 33 410 63Q410 92 384 92Q256 80 128 92Q102 92 102 63Q102 33 128 33Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M130 38Q113 69 131 92H116L101 66L118 37Z" fill="#181926"/>
+    <path d="M122 298A134 29 0 0 1 390 298L360 449Q256 489 152 449Z" fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M122 298A134 29 0 0 0 390 298" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M159 341L179 347L175 362Z M196 406L205 392L210 411Z M304 373L319 353L320 371Z M310 439L336 382L332 427Z" fill="#181926"/>
+    <path d="M256 84V101C256 116 202 103 202 118C202 132 310 139 310 153C310 167 202 158 202 172C202 186 310 193 310 207C310 221 202 212 202 226C202 240 310 247 310 261Q310 280 256 299" fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="cuts">
+    <path d="M136 51Q197 56 256 53L167 59Z M223 128L285 144L267 141Z M223 182L285 198L267 195Z M223 236L285 252L267 249Z M226 463H298L265 468Z" fill="#FFFCF3"/>
+  </g>
+</svg>

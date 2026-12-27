@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chengyaogun" data-name="撑棍" data-slots="2" data-tier="0" data-hook="256 72" data-mouth="219 157" data-open="256 446">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M45 227 L282 62 L361 78 L476 275 L198 433 H158 Z"/>
+    <path fill="#594469" d="M158 433 L396 260 L476 275 L198 433 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M63 260 L300 94 L377 227 L140 399 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="miter" d="M45 227 L282 62 L361 78 L476 275 L198 433 H158 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="miter" d="M282 62 L396 260 L476 275 M396 260 L158 433 M63 260 L300 94 L380 110 M140 399 L377 227 L456 241"/>
+    <path d="M355 285 L404 256 L477 446 H403 Z"/>
+    <path d="M92 235 L112 222 L122 248 Z M260 315 L287 270 L282 301 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M423 423 L396 319 L433 408 Z M64 222 L126 179 L89 216 Z"/>
+  </g>
+</svg>
