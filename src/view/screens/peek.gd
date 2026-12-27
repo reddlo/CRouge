@@ -217,7 +217,8 @@ func effects(card: Dictionary) -> Array[Dictionary]:
 		rows.append({"text":text,"color":INK})
 	if card.get("star") is Dictionary:
 		var star: Dictionary = card.star
-		var line: String = "★  "+str(star.text) if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],str(star.text))
+		var star_text: String = Copy.pov_text(str(star.text)) if Copy.foe_view(card) else str(star.text)
+		var line: String = "★  "+star_text if star.on else "★ "+Copy.star_line(TIERS[int(star.tier)],star_text)
 		rows.append({"text":line,"color":PLUM})
 	var parts: Array[String] = Copy.slots(card,0)
 	for i: int in parts.size():
@@ -451,7 +452,8 @@ func _block_height(texts: Array, pt: int, w: float, scale: float) -> float:
 func _star_line(card: Dictionary) -> String:
 	if not card.get("star") is Dictionary or str(card.star.get("text","")) == "" or bool(card.star.get("on",false)):
 		return ""
-	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],str(card.star.text))
+	var text: String = Copy.pov_text(str(card.star.text)) if Copy.foe_view(card) else str(card.star.text)
+	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],text)
 
 ## 17：现在／之后不再上下两张卡翻页（第一屏一模一样，差别要滚下去才看得到）。
 ## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「不再：」；做不成时原因写在最下面（按钮上方）。

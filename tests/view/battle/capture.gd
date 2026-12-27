@@ -5,6 +5,7 @@ const View := preload("res://src/view/battle/battle_view.gd")
 const Gallery := preload("res://tests/view/battle/gallery.gd")
 const Linked := preload("res://tests/view/battle/integration.gd")
 const Cut := preload("res://src/view/common/cut_theme.gd")
+const Trace := preload("res://src/view/battle/battle_trace.gd")
 const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 const Real := preload("res://src/rules/phrase_live.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
@@ -47,6 +48,7 @@ func _run() -> void:
 		"piles": await _piles()
 		"outcome": await _outcome()
 		"rules4": await _rules4()
+		"play5": await _play5()
 		_: push_error("未知截图组 " + args[1])
 	print("CAPTURE_PASS")
 	quit()
@@ -160,9 +162,13 @@ func _cards() -> void:
 	var base := Detail.with_values(cards.gundan,preview.now)
 	base["tier"] = 1
 	stall.setup(Detail.with_values(base,preview.after))
-	var changed := Gallery.SAMPLE.duplicate(true)
-	changed.patched["lining"] = "竹篾衬"
-	changed.lines[1] = {"on":"每两秒","do":"灌 1.879 杯","to":"外侧邻居"}
+	# 截图用的这张照现在的引擎说法（Gallery.SAMPLE 是给 card_check 的老样例，句子是旧写法）
+	var changed: Dictionary = RunCards.card({"uid":0,"id":"lengbandeng","tier":1,"cell":3,"mouth":null,"bottom":null,"lining":"",
+		"inner":null,"quest":"","dents":[],"nights":0,"beside":{},"flaw_off":false})
+	changed.patched = {"mouth":{"name":"半桶水的触发配件","text":"每 8 秒"},"lining":{"name":"竹篾衬","text":"放下的块重量 +10%"},
+		"bottom":{"name":"落井石的效果配件","text":"放一个重 82 的方块"}}
+	changed.belly = {"kind":"套","name":"木蛋","id":"gundan","tier":1,"text":"跟着放一个重 7 的圆球"}
+	changed.dents = [{"name":"挡板","text":"下方这一段的圆球滚不出去"}]
 	floating.setup(changed)
 	await _take("00-stall")
 	for i: int in 5:
@@ -173,8 +179,9 @@ func _cards() -> void:
 	floating._hover_at(Vector2.ZERO)
 	await _take("06-star")
 	stall._hover_at(Vector2.ZERO)
-	floating._hover_at(floating._terms[0].box.get_center())
-	await _take("07-term")
+	if floating.get("_terms") is Array and not floating.get("_terms").is_empty():   # 卡上的词脚注改成 _notes 以后没有 _terms 了，有才截
+		floating._hover_at(floating.get("_terms")[0].box.get_center())
+		await _take("07-term")
 	board.free()
 
 func _common() -> void:
@@ -242,6 +249,59 @@ func _rules4() -> void:
 			view.seek_seconds(view.replay.score.ends[last]+0.3)
 			await _take("09-board-moves")
 
+## 第五轮陌生玩家：压牌两行、平的板、目标字不压牌子、路边战斗输了的收场、提前触发几成、换边那一击、快进少了的原因。
+func _play5() -> void:
+	var shot := {}
+	for label: String in ["day1-0","day1-1","day2-0","day2-1","day3-0","day3-1","day5-0","day5-1","day8-0","day8-1","strong3","strong5","strong8"]:
+		_start(label)
+		view.pause()
+		var score = view.replay.score
+		for i: int in rec.log.size():
+			var e: Dictionary = rec.log[i]
+			if not shot.has("lever") and e.k == "臂" and int(e.n) != 0:
+				view.seek_seconds(score.hits[i]+0.4)
+				await _take("01-lever-pointer")
+				view.seek_seconds(score.hits[i]+1.6)
+				await _take("02-lever-later")
+				shot["lever"] = true
+			if not shot.has("flat") and e.k == "姿态" and int(e.n) == 0 and int(e.t) > 30:
+				view.seek_seconds(score.ends[i]+0.3)
+				await _take("03-flat")
+				shot["flat"] = true
+			if not shot.has("decisive") and score.decisive.has(i):
+				await _moment("04-decisive",i,0.5)
+				shot["decisive"] = true
+			if not shot.has("pour") and e.k == "灌":
+				view.seek_event(i)
+				if view.frame.has_path() and Trace.pour_reason(view.frame,e) != "":
+					await _moment("05-pour-reason",i,0.5)
+					shot["pour"] = true
+			if not shot.has("goal") and e.k == "沾" and int(e.o) == 0 and int(e.t) > 60:
+				view.seek_seconds(score.ends[i]+0.6)
+				await _take("06-goal-tilted")
+				shot["goal"] = true
+	# 提前触发：引水槽右边挂一件会攒水的，开场后它被提前触发
+	var me := {"cells":9,"items":[{"id":"yinshuicao","cell":1,"tier":1},{"id":"lulu","cell":2,"tier":1},{"id":"gundan","cell":4,"tier":1}]}
+	var foe := {"cells":9,"items":[{"id":"gundan","cell":1,"tier":0}]}
+	var opts := {"line":600,"log":true,"day":5,"autoplay":false}
+	opts.catalog = Linked.table_for({"me":me,"foe":foe,"opts":opts},cards)
+	var r := Linked.Rules.run(me,foe,opts)
+	opts.erase("catalog")
+	rec = {"me":me,"foe":foe,"log":r.log,"opts":opts}
+	assert(view.setup(me,foe,r.log,cards,opts))
+	view.set_process(false)
+	for i: int in view.replay.hurried:
+		await _moment("07-hurry",i,0.6)
+		view.seek_seconds(view.replay.score.ends[i]-0.02)
+		await _take("08-hurry-banner")
+		break
+	# 路边战斗输了：和赢一样停在收场
+	_start("day1-1")
+	view.seek_seconds(view.replay.score.duration)
+	view.show_outcome({"winner":1,"kind":"wild","gain":{},"lives":2})
+	await _take("09-wild-lose")
+	print("play5 拍到 ",shot.keys())
+
 func _start(label: String) -> void:
 	if label.begins_with("quiz"):
 		rec = Linked.quiz(int(label.substr(4)))
@@ -267,6 +327,13 @@ func _take(key: String) -> Image:
 		print("焦点 ",active.emphasis," 尺寸 ",active.size," 版面 ",active._box)
 	return picture
 
+## 不报错的找法：从后往前找第一条这种事件，没有回 -1。
+func _seek_kind(kind: String) -> int:
+	for i: int in range(rec.log.size()-1,-1,-1):
+		if rec.log[i].k == kind:
+			return i
+	return -1
+
 func _find(kind: String, first: int = 0, backwards: bool = false, n: int = -1) -> int:
 	var end: int = -1 if backwards else rec.log.size()
 	for i: int in range(first,end,-1 if backwards else 1):
@@ -290,8 +357,11 @@ func _key() -> void:
 	await _moment("02-fall",_find("落",ring),0.38)
 	await _moment("03-count",_find("声"),0.52)
 	await _moment("05-full",rec.log.size()-1,1.0)
+	# 原来按「离水洒 2 桶」找，规则改成装满的桶锁住以后样本里没有了：找任一次离水，没有就跳过
 	_start("day3-1")
-	await _moment("04-spill",_find("离",rec.log.size()-1,true,2))
+	var leave := _seek_kind("离")
+	if leave >= 0:
+		await _moment("04-spill",leave)
 	_start("strong8")
 	view.frame.alt = true
 	await _moment("06-packed",_find("响",rec.log.size()-1,true),0.53)

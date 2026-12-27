@@ -209,7 +209,13 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 		put_back("里面"+str(opens.nest))
 		return
 	var merge: bool = can("merge") and rack.twin(card,other)
-	if not merge and (not can("nest") or other.get("belly") != null):
+	# 第五轮 3：放得进去（骨架预览说成）才问「放进去」；放不进去就直接互换，两个方向一个样，按钮亮着就一定有用
+	var nest_ok: bool = false
+	if not merge and can("nest") and other.get("belly") == null:
+		var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+		var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
+		nest_ok = answer.is_empty() or bool(answer.get("ok",true))
+	if not merge and not nest_ok:
 		if can("move") and int(other.cell) > 0:
 			var spot: Dictionary = rack.place(card,int(other.cell))
 			if spot.why != "":
@@ -259,8 +265,8 @@ func pending_buttons() -> void:
 		primary_button(pending,label,action)
 	else:
 		# 17：做不成时按钮只写「合成升级」，原因写在右侧卡的最下面（按钮上方），不往按钮里塞长句
-		slab(L.PRIMARY,PLUM,-3)
-		words(L.PRIMARY.grow(-7),label,40,PAPER,true,1)
+		slab(L.PRIMARY,IDLE_FILL,-3)
+		words(L.PRIMARY.grow(-7),label,40,IDLE_INK,true,1)
 		target(pending,L.PRIMARY,action,why)
 	var row: Array = []
 	if can("move") and int(pair[1].cell) > 0:
@@ -338,7 +344,13 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		if prefix == "foe" and view.phase != "seen":
 			art = named_item(c,rect)
 		item(c,art.grow(-6),false,area.position.y+17)
-		target(prefix+str(i),rect,{},"",c)
+		target(prefix+str(i),rect,{},"",foe_card(c) if view.phase != "seen" else c)
+
+## 第五轮 2：对手架子上的卡交给说明栏时带上 foe_view，卡上「对方」「我方」统一换成「你」「它」（Copy.pov_text）。
+static func foe_card(c: Dictionary) -> Dictionary:
+	var d: Dictionary = c.duplicate()
+	d["foe_view"] = true
+	return d
 
 func named_item(card: Dictionary, rect: Rect2) -> Rect2:
 	var label: String = card.name
@@ -378,7 +390,10 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if can("merge") and rack.twin(card,other):
 		return rack.merge_action(card,other)
 	if can("nest") and other.get("belly") == null:
-		return {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+		var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+		var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {}
+		if answer.is_empty() or bool(answer.get("ok",true)):
+			return nest_try   # 放得进去才预览「放进去」（第五轮 3），放不进去就跟下面一样预览互换
 	if can("move") and int(other.cell) > 0:
 		return rack.place(card,int(other.cell)).action
 	return {}

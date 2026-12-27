@@ -38,11 +38,21 @@ static func draw(c: Control, f: Frame) -> void:
 				_spill(c,f,dir,swing,maxf(0.028,u) if f.power else 0.52,spill < 1 and floori(amount) == 0)
 		if count:
 			_count(c, f, side)
-		_dry(c,f,side,Vector2(pos.x,maxf(467,pos.y-150-turn*14)))
+		var goal := goal_rect(side,pos,turn*f.power)
+		_dry(c,f,side,goal.position+Vector2(132,0))
 		if f.game.day<=3 or f.tick<=30 or need!=3:
-			var label := f.game.goal(side)
-			var rect := Rect2(pos.x-132,maxf(467,pos.y-150-turn*14),264,44)
-			Cut.text(c,label,rect,Cut.px(28),Cut.INK)
+			Cut.text(c,f.game.goal(side),goal,Cut.px(28),Cut.INK)
+
+## 「先装满 3 桶获胜」贴着「我方」牌上沿放，任何倾斜都不压它（试玩五 0282）；
+## 牌子太高、上面挨着物品时，挪到牌子朝板中间的那一侧。
+static func goal_rect(side: int, pos: Vector2, turn: float) -> Rect2:
+	var sign_top := pos.y - turn*19 - 94
+	var y := sign_top - 48
+	if y >= 467:
+		return Rect2(pos.x-132,y,264,44)
+	var inward := -Frame.sign_side(side)
+	var x := pos.x + inward*(66+12) - (264.0 if inward < 0 else 0.0)
+	return Rect2(x,sign_top+7,264,44)
 
 ## 「对方 N 秒装不进水」：桶口压一道墨条，上面写还剩几秒。
 static func _dry(c: Control, f: Frame, side: int, pos: Vector2) -> void:

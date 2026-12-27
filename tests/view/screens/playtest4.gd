@@ -61,8 +61,8 @@ func p4() -> void:
 ## 5. 现在／之后只列变了的句子；做不成时按钮只写「合成升级」。
 func p5() -> void:
 	const Peek := preload("res://src/view/screens/peek.gd")
-	var rows: Array[Dictionary] = Peek.diff_rows(["每 3 秒：放一个 12 重的圆球。","战斗开始时：加速 1 秒。"] as Array[String],
-		["每 3 秒：放一个 17 重的圆球。","战斗开始时：加速 1 秒。"] as Array[String],true)
+	var rows: Array[Dictionary] = Peek.diff_rows(["每 3 秒：放一个重 12 的圆球。","战斗开始时：加速 1 秒。"] as Array[String],
+		["每 3 秒：放一个重 17 的圆球。","战斗开始时：加速 1 秒。"] as Array[String],true)
 	check(rows.size() == 2 and rows[0].text.contains("17") and rows[1].text.begins_with("不再："),"没只列变了的句子 %s" % [rows])
 
 ## 6. 路口点已选中的卡不进去；双击才进去；买下后 0.6 秒内同一位置不接第二下；停在别的货上「购买」不变。

@@ -102,11 +102,40 @@ func invalid(data: Dictionary) -> String:
 				return "view.%s.items[%d] 物品卡字段不全" % [k,i]
 	return ""
 
+## 第五轮 1：在一页上挪、换、合、收东西，骨架回一个新画面；这只是「同一页刷新」，选中项、翻页、看对手那层都要留着。
+## refreshed 由 show_view 按 page_key 判断，各页的 reset_page 看它决定保留还是从头来。
+var refreshed: bool = false
+var _page_key: String = ""
+var _sent_overlay: String = ""
+const KEEP_OVERLAYS := ["tonight","shelf"]   # 在这两层里整理架子，刷新后照样开着
+
+## 同一页的身份：阶段、第几天第几步、店主或对手，以及去处、货、选项的名字（整理架子不会改它们）。
+func page_key(data: Dictionary) -> String:
+	var b: Dictionary = data.get("body",{})
+	var t: Dictionary = data.get("top",{})
+	var names := func(rows: Variant) -> Array:
+		var out: Array = []
+		if rows is Array:
+			for r: Variant in rows:
+				if r is Dictionary:
+					var c: Variant = r.get("card",{})
+					out.append(str(r.get("name",r.get("text",c.get("id","") if c is Dictionary else ""))))
+		return out
+	return JSON.stringify([data.get("phase",""),t.get("day",0),t.get("step",0),str(b.get("who","")),str(b.get("kind","")),
+		names.call(b.get("options",[])),names.call(b.get("goods",[])),names.call(b.get("choices",[])),
+		str(b.get("foe",{}).get("name","") if b.get("foe") is Dictionary else "")])
+
 func show_view(data: Dictionary) -> void:
 	var problem: String = invalid(data)
 	if problem != "":
 		push_error("%s: %s" % [scene_file_path,problem])
 		return
+	var key: String = page_key(data)
+	refreshed = key == _page_key and not view.is_empty()
+	_page_key = key
+	var keep_overlay: String = _sent_overlay if refreshed and _sent_overlay in KEEP_OVERLAYS else ""
+	_sent_overlay = ""
+	var keep_quest: int = quest_index
 	_reset_zones()
 	_remember_weights(data)
 	view = data
@@ -114,7 +143,7 @@ func show_view(data: Dictionary) -> void:
 	top = data.get("top",{})
 	allowed = data.get("can",[])
 	quests = data.get("quests",[])
-	quest_index = 0
+	quest_index = keep_quest if refreshed and keep_quest < quests.size() else 0
 	var hint: Variant = data.get("guide",body.get("guide"))
 	guide = hint if hint is Dictionary else {}
 	if str(guide.get("text","")).length() > 12:
@@ -133,6 +162,8 @@ func show_view(data: Dictionary) -> void:
 		focus_id = ""
 	pulse = 0
 	reset_page()
+	if keep_overlay != "" and overlay == "":
+		overlay = keep_overlay
 	_start_guard()
 	_apply_try()
 	turn = 0
@@ -250,6 +281,7 @@ func send(action: Dictionary) -> void:
 	held = {}
 	pressed = {}
 	dragged = false
+	_sent_overlay = overlay   # 在哪一层里发的动作；同一页刷新回来时那一层照样开着（KEEP_OVERLAYS）
 	if overlay != "":
 		open_panel("")
 	queue_redraw()
@@ -646,13 +678,18 @@ func primary(id: String) -> bool:
 func option(id: String) -> void:
 	_choices.append(id)
 
+## 不能点的按钮统一一个样子（第五轮 4）：浅灰底、灰字，第二行写为什么。不用紫色（跟人名牌、架子底色混）。
+const IDLE_FILL := Color("d9d5cb")
+const IDLE_INK := Color("5f5b66")
+
 func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 		live: bool = false, why: String = "", point: int = 36) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
 	var fill: Color = LIVE if active else INK
 	var fg: Color = INK if active else PAPER
 	if why != "":
-		fill = PLUM
+		fill = IDLE_FILL
+		fg = IDLE_INK
 	elif focus_id == id and not active:
 		fill = GREEN
 	slab(rect,fill,-3)
@@ -660,10 +697,10 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 	if why == "":
 		words(rect.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
 	elif rect.size.y >= 80 or narrow:
-		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,24 if narrow else 28,PAPER,true,1)
-		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,PAPER,false,1)
+		words(Rect2(rect.position,Vector2(rect.size.x,rect.size.y*0.5)),label,24 if narrow else 28,fg,true,1)
+		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,fg,false,1)
 	else:
-		words(rect.grow(-4),label+" · "+why,24,PAPER,false,1)
+		words(rect.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)
 
 func open_panel(id: String) -> void:

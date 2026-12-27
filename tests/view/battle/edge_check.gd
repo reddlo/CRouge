@@ -104,8 +104,8 @@ func _levers(view: FightView) -> void:
 	var f := view.frame
 	var prefix := "0/1/"
 	assert(f.gas_top(prefix+"气") == 97.0)
-	# 试玩四：内侧和同一段两块都是小签（高 36），中间、外侧一块是整牌（高 66）；气泡挂在它们下面。
-	var chip := 36.0
+	# 试玩四：内侧和同一段两块都是小牌（高 56），中间、外侧一块是整牌（高 66）；气泡挂在它们下面。
+	var chip := 56.0
 	f.state.arms[prefix+"1"] = {"amount":10,"until":70}
 	assert(f.lever_top(prefix+"1")==101 and f.lever_top(prefix+"1")+chip < f.gas_top(prefix+"气"))
 	f.state.arms[prefix+"0"] = {"amount":8,"until":50}

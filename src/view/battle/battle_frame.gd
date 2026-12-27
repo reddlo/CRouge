@@ -107,6 +107,7 @@ func _keyframes() -> void:
 	var water := SEA
 	var wet := -1
 	var nails := int(game.options.get("nails", 0))
+	var pose := 0
 	for i: int in score.events.size():
 		var e: Dictionary = score.events[i]
 		if e.get("x", {}).get("how") == "滚":
@@ -125,7 +126,9 @@ func _keyframes() -> void:
 			wet = -1
 		elif e.k == "崩":
 			nails = int(e.n)
-		elif e.k != "姿态":
+		elif e.k == "姿态":
+			pose = int(e.n)
+		else:
 			continue
 		var reach := water - PIVOT.y - WELL
 		var line := game.threshold(level,lift,0 if diff >= 0 else 1)
@@ -133,7 +136,8 @@ func _keyframes() -> void:
 		# 改压和离水分两条写。压力已被另一头赶过时，不能还把旧斗锁在水面。
 		if wet >= 0 and sign_side(wet) * diff >= line:
 			slope = sign_side(wet) * (reach + 17 + minf(18.0, absf(diff) / float(maxi(1, line)) * 4))
-		var target := 0.0 if nails else atan(slope / RADIUS)
+		# 试玩五 0043：规则按「差得不多」算平（姿态 0）时，板子也画平，免得写着「是平的」看着却歪
+		var target := 0.0 if nails or (pose == 0 and wet < 0) else atan(slope / RADIUS)
 		if not _angles.is_empty() and is_equal_approx(target,_angles[-1]) and water == _seas[-1]:
 			continue
 		_angles.append(target)
@@ -223,7 +227,7 @@ func _segment_piles(prefix: String, out: Dictionary, landing: String = "", added
 		dx += width+8*fit
 
 func lever_top(key: String) -> float:
-	return 101.0+40.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
+	return 101.0+60.0 if key.ends_with("1") and key.left(4)+"0" in state.arms else 101.0
 
 ## 气泡挂在压牌下面：两块压牌、内侧一块都是小签（高 36），其余一块整牌（高 66）。
 func gas_top(key: String) -> float:
@@ -231,7 +235,7 @@ func gas_top(key: String) -> float:
 	var count := int(seg+"0" in state.arms) + int(seg+"1" in state.arms)
 	if not count:
 		return 97.0
-	return 101.0 + (40.0*count if count > 1 or seg[2] == "1" else SIGN_STEP)
+	return 101.0 + (60.0*count if count > 1 or seg[2] == "1" else SIGN_STEP)
 
 static func gas_height(width: float) -> float:
 	return maxf(54.0, width*0.49)

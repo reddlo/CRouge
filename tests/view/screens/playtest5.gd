@@ -1,0 +1,140 @@
+extends "res://tests/view/screens/round3.gd"
+## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
+
+func run() -> void:
+	for name: String in ["k1","k2","k3"]:
+		var before := failed
+		await call(name)
+		done.append(name+("" if failed == before else "✗"))
+	print("PT5 ",done)
+	print("PT5 PASS" if failed == 0 else "PT5 FAIL %d" % failed)
+	quit(1 if failed else 0)
+
+## 整理架子以后骨架回的新画面：只动架子（挪一件、互换、合成、收进背包都只改架子和背包）。
+func organized(v: Dictionary, how: String) -> Dictionary:
+	var out: Dictionary = v.duplicate(true)
+	var items: Array = out.get("shelf",{}).get("items",[])
+	match how:
+		"move":
+			if not items.is_empty():
+				items[0].cell = int(out.shelf.get("cells",5))
+		"swap":
+			if items.size() >= 2:
+				var c: int = int(items[0].cell)
+				items[0].cell = items[1].cell
+				items[1].cell = c
+		"merge":
+			if not items.is_empty():
+				items[0].tier = mini(3,int(items[0].tier)+1)
+		"bag":
+			if not items.is_empty():
+				var c: Dictionary = items.pop_back()
+				c.cell = 0
+				out.bag.items.append(c)
+	return out
+
+## 1：每个有选中状态的画面，拖动、互换、合成、放进背包之后，选中的还是原来那个。
+func k1() -> void:
+	for how: String in ["move","swap","merge","bag"]:
+		var v: Dictionary = Samples.data("map")
+		var page: Screen = await open(v)
+		page.trigger("path2")
+		page.send({"do":"move"})
+		page.show_view(organized(v,how))
+		await redraw(page)
+		check(page.get("chosen") == 2,"路口：%s 以后选中跳到了 %d" % [how,page.get("chosen")])
+		page.free()
+		v = Samples.data("shop")
+		page = await open(v)
+		page.trigger("good3")
+		page.send({"do":"move"})
+		page.show_view(organized(v,how))
+		await redraw(page)
+		check(page.get("selected") == 3,"商店：%s 以后选中跳到了 %d" % [how,page.get("selected")])
+		page.free()
+		v = Samples.data("wild-three")
+		page = await open(v)
+		page.set("chosen",2)
+		page.send({"do":"move"})
+		page.show_view(organized(v,how))
+		await redraw(page)
+		check(page.get("chosen") == 2,"路边战斗：%s 以后选中跳到了 %d" % [how,page.get("chosen")])
+		page.free()
+		v = Samples.data("event")
+		page = await open(v)
+		page.set("cursor",1)
+		page.send({"do":"move"})
+		page.show_view(organized(v,how))
+		await redraw(page)
+		check(page.get("cursor") == 1,"事件：%s 以后选项跳到了 %d" % [how,page.get("cursor")])
+		page.free()
+		v = Samples.data("tonight")
+		page = await open(v)
+		page.trigger("tonight")
+		await redraw(page)
+		page.send({"do":"move"})
+		page.show_view(organized(v,how))
+		await redraw(page)
+		check(page.overlay == "tonight","看对手：%s 以后那一层关了" % how)
+		page.free()
+	# 换了一页（去处变了）才从头来
+	var v2: Dictionary = Samples.data("map")
+	var p2: Screen = await open(v2)
+	p2.trigger("path2")
+	var other: Dictionary = v2.duplicate(true)
+	other.top.step = int(other.top.step)+1
+	p2.show_view(other)
+	await redraw(p2)
+	check(p2.get("chosen") == 0,"换了一步还留着上一步的选中")
+	p2.free()
+
+## 2：对手架子上的卡，「对方」「我方」统一换成「你」「它」；324 件×4 级全跑，换完不许剩「对方」「我方」，
+## 换过的句子全部写进 .visual-check/pov-sentences.txt 给人看通不通。
+func k2() -> void:
+	var seen := {}
+	var left: Array[String] = []
+	for id: String in RunData.items().keys():
+		for tier: int in 4:
+			var c: Dictionary = RunCards.card({"uid":1,"id":id,"tier":tier,"cell":1})
+			c["foe_view"] = true
+			var texts: Array = Copy.rows(c)
+			for row: Dictionary in Copy.says(c):
+				texts.append(str(row.text))
+				for m: Variant in row.get("marks",[]):
+					if m is Dictionary and int(m.get("at",0))+int(m.get("len",0)) > str(row.text).length():
+						left.append("标色越界：%s" % row.text)
+			if c.get("star") is Dictionary:
+				texts.append(Copy.pov_text(str(c.star.text)))
+			for t: String in texts:
+				if t.contains("对方") or t.contains("我方"):
+					left.append(t)
+				if t.contains("你") or t.contains("它"):
+					seen[t] = true
+	check(left.is_empty(),"对手卡上还剩「对方」「我方」：%s" % [left.slice(0,5)])
+	DirAccess.make_dir_recursive_absolute("res://tests/view/screens/.visual-check")
+	var f := FileAccess.open("res://tests/view/screens/.visual-check/pov-sentences.txt",FileAccess.WRITE)
+	if f != null:
+		for t: String in seen:
+			f.store_line(t)
+	# 看今晚的对手那一层：停在对手物品上，说明栏的卡是换过的
+	var page: Screen = await open("tonight")
+	page.trigger("tonight")
+	await redraw(page)
+	check(bool(page.zone("foe0").card.get("foe_view",false)),"看今晚的对手：对手的卡没带 foe_view")
+	page.free()
+	page = await open("rack")
+	check(bool(page.zone("foe0").card.get("foe_view",false)),"战前：对手的卡没带 foe_view")
+	page.free()
+
+## 3：拖一件到另一件上，放不进去（骨架预览说不成）就直接互换，两个方向一样；不弹「放进去」。
+func k3() -> void:
+	for pair: Array in [["own1","own3"],["own3","own1"]]:
+		var v: Dictionary = Samples.data("diff-skip")
+		var page: Screen = await open(v)
+		page.trigger(pair[0])
+		await redraw(page)
+		page.trigger(pair[1])
+		await redraw(page)
+		check(sent.size() == 1 and str(sent[0].get("do","")) in ["move","arrange"],"%s 拖到 %s：放不进去时没直接互换 %s" % [pair[0],pair[1],sent])
+		check(page.zone("nest").is_empty(),"%s 拖到 %s：放不进去还亮着「放进去」" % pair)
+		page.free()

@@ -4,9 +4,10 @@ var bond_index: int
 var candidates: Array
 
 func reset_page() -> void:
+	var kept: int = bond_index
 	super.reset_page()
-	bond_index = 0
 	candidates = body.get("acquaint",[]) if can("acquaint") else []
+	bond_index = kept if refreshed and kept < candidates.size() else 0   # 同一页刷新不翻回第一对（第五轮 1）
 
 func activate(z: Dictionary) -> void:
 	match z.id:

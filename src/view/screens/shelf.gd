@@ -322,6 +322,14 @@ func held_message(s: Screen, card: Dictionary) -> String:
 		msg = s.message
 	return msg
 
+## 第五轮 3：放不放得进去照骨架预览；放不进去就说互换，跟松手以后真做的一样。
+static func nest_fits(s: Screen, card: Dictionary, other: Dictionary) -> bool:
+	var changes: Variant = s.get("changes")
+	if changes == null or not changes.query.is_valid():
+		return int(card.get("cells",1)) < int(other.get("cells",1))
+	var answer: Dictionary = changes.request({"do":"nest","uid":int(card.uid),"into":int(other.uid)})
+	return answer.is_empty() or bool(answer.get("ok",true))
+
 func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if card.uid == other.uid:
 		return "放回原处"
@@ -331,8 +339,8 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 		return str(shelf.merge_hint)
 	if s.held.id.begins_with("good"):
 		return "这里挂了"+str(other.name)
-	if s.can("nest") and other.get("belly") == null:
-		return "放进%s，或互换位置" % other.name if int(other.cell) > 0 else "放进%s" % other.name
+	if s.can("nest") and other.get("belly") == null and nest_fits(s,card,other):
+		return "放进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
 		return "和%s互换位置" % other.name
 	return "这里挂了"+str(other.name)

@@ -5,7 +5,7 @@ extends Control
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
-const PARTS := ["口","壁","肚","底","痕"]
+const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
 
 var card: Dictionary = {}
@@ -159,7 +159,8 @@ func _star() -> String:
 	if info is Dictionary and info.get("text"):
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
-		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(str(info.text)))
+		var said: String = Copy.pov_text(str(info.text)) if Copy.foe_view(card) else str(info.text)
+		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(said))
 	return ""
 
 func _draw() -> void:

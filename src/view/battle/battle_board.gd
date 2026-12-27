@@ -171,12 +171,13 @@ static func _nails(c: Control, f: Frame) -> void:
 ## 压牌钉在板子前沿，掉水的块从牌后过。暂停在半空时仍能读出倒计时。
 ## 试玩四（甲 0594、乙 0810）：牌子各占自己那一段的正下方，不左右让位，不越过别段的木板名、桶的刻度；
 ## 内侧（挨着支点）、同一段两块、或整块会压到水面时，缩成一行小签「×+1 3.8 秒」。
-const LEVER_FULL := Vector2(210,66)
-const LEVER_CHIP := Vector2(150,36)
+const LEVER_FULL := Vector2(220,66)
+const LEVER_CHIP := Vector2(160,56)
+const LEVER_POINT := 12.0   # 牌子刚出来的 1.2 秒，从弄出它的那件物品拉一道线指过来
 
-static func lever_chip(note: Dictionary, title: String) -> String:
-	var mark := "×0" if title.ends_with("不算总重") else "×"+title.get_slice(" ",1)
-	return "%s %s" % [mark,"整场" if note.time == "整场" else str(note.time)]
+## 两行写开，不让「×+1」和秒数粘成一个数（试玩五 0119、0495）。
+static func lever_lines(note: Dictionary, compact: bool) -> PackedStringArray:
+	return PackedStringArray([str(note.short if compact else note.head),str(note.left)])
 
 static func draw_levers(c: Control, f: Frame) -> void:
 	var per_seg := {}
@@ -192,20 +193,23 @@ static func draw_levers(c: Control, f: Frame) -> void:
 		if f.board(Vector2(x,101+LEVER_FULL.y)).y > f.sea-6:
 			compact = true
 		if key[2] == "1":
-			# 内侧小签往外靠，让开支点
+			# 内侧小牌往外靠，让开支点
 			x += Frame.sign_side(int(key[0]))*40
 		var size := LEVER_CHIP if compact else LEVER_FULL
-		Cut.place(c,f.board(Vector2(x,101+row*(LEVER_CHIP.y+4))),f.angle)
+		var at := f.board(Vector2(x,101+row*(LEVER_CHIP.y+4)))
+		Cut.place(c,at,f.angle)
 		var color := Cut.team(note.side)
 		var w := size.x/2
 		Cut.poly(c,[-w,0,w,-3,w-2,size.y,-w+2,size.y-1],color)
-		if compact:
-			Cut.text(c,lever_chip(note,str(note.title)),Rect2(-w+4,0,size.x-8,size.y),Cut.px(24),Cut.PAPER,true)
-		else:
-			Cut.text(c,note.title,Rect2(-100,0,200,33),Cut.px(25),Cut.PAPER)
-			var caption: String = "整场" if note.time == "整场" else "还有 "+str(note.time)
-			Cut.text(c,caption,Rect2(-100,31,200,33),Cut.px(24),Cut.PAPER)
+		var lines := lever_lines(note,compact)
+		var half := size.y/2
+		Cut.text(c,lines[0],Rect2(-w+4,0,size.x-8,half+2),Cut.px(24 if not compact else 22),Cut.PAPER,true)
+		Cut.text(c,lines[1],Rect2(-w+4,half-1,size.x-8,half),Cut.px(21),Cut.PAPER,false)
 		Cut.place(c,Vector2.ZERO)
+		if float(note.age) < LEVER_POINT and (f.items.has(str(note.from)) or str(note.from) in f.game.planks):
+			var tip := f.board(Vector2(x,101)) + Vector2(0,-4)
+			Cut.cut(c,f.anchor(str(note.from)),tip,7,color)
+			Cut.poly(c,[tip.x-13,tip.y-16,tip.x+13,tip.y-16,tip.x,tip.y+2],color)
 
 static func _sea(c: Control, f: Frame, margin: Vector2) -> void:
 	var y := f.sea
