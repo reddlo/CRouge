@@ -54,7 +54,7 @@ OTHERS = ("shailiangtian", "xiangdehen", "gedai", "chengzhe", "louwang", "guotan
 STATES.update({k: ["idle", "eager", "upset"] for k in OTHERS})
 # 主角提手（12-27 定稿 6de241bb6）：平常、被抛起、搬东西、踩板、输了、「动了一下」结局，加选提手的六种弯法
 # 路边野物（12-27 起）：wild-<编号>.svg 一种一张，当成「wild」这一位的各个状态出图，成品 assets/art/characters/wild/<编号>.png
-STATES["wild"] = ['chengzi', 'gezi', 'gongji', 'gouweicao', 'haikui', 'hailuo', 'huangfeng', 'jiyu', 'laogua', 'laogui', 'laolu', 'luosi', 'maque', 'mayi', 'mufa', 'nianyu', 'niumeng', 'niuwa', 'pangxie', 'pengcao', 'piaochong', 'piaofu', 'qingwa', 'shuimu', 'shuiniao', 'shuita', 'songshu', 'tihu', 'wenzi', 'woniu', 'wugui', 'xiezi', 'yeyazi', 'yuanyang', 'zhizhu']
+STATES["wild"] = ['cangerzi', 'chengzi', 'dashe', 'gezi', 'gongji', 'gouweicao', 'haikui', 'hailuo', 'hema', 'huangfeng', 'jiyu', 'laogua', 'laogui', 'laolu', 'luosi', 'maque', 'mayi', 'mufa', 'nianyu', 'niumeng', 'niuwa', 'pangxie', 'pengcao', 'piaochong', 'piaofu', 'qingwa', 'shuimu', 'shuiniao', 'shuita', 'songshu', 'tihu', 'tubolu', 'wenzi', 'woniu', 'wugui', 'xiezi', 'yeyazi', 'yuanyang', 'zhizhu']
 STATES["tishou"] = ["idle", "aloft", "carry", "stomp", "down", "last", "plain", "jia", "gou", "tao", "dou", "ding"]
 NO_BELLY = {"yidui", "fengkou", "xiangdehen", "aigeer", "tishou", "wild"}
 BELLY = set(STATES) - NO_BELLY
@@ -465,7 +465,7 @@ def wall(name, keys, src, out):
 # ---------- 截图 ----------
 
 SHOT_RES = ["1280x720", "3840x2160", "3440x1440"]   # 带鱼屏也截一套（统筹 12-27）
-SHOT_PAGES = ["title", "pause", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
+SHOT_PAGES = ["title", "pause", "end-high", "end-swallowed", "map", "event", "shop", "shop-dao", "rack", "wild", "night", "end"]
 
 
 def shots(name, keys, skip_import):

@@ -287,6 +287,7 @@ func unsettled_then_new() -> void:
 	if m.dialog.is_open():
 		m.dialog._pick(1)
 	ok(int(m.meta.get("runs", 0)) == runs + 1, "那一局补并进了记录（局数 %d → %d）" % [runs, int(m.meta.get("runs", 0))])
+	await _settle(m)  # 新开一局在后台算（外壳线 12-27），等它算完再看
 	ok(not m.state.is_empty() and str(m.state.get("phase", "")) != "end", "新的一局开起来了")
 	ok(not Array(DirAccess.get_files_at(m.store.dir)).any(func(n: String) -> bool: return n.begins_with("abandoned-")), "打完的局没被当成弃掉的局另存")
 	m.state = {}

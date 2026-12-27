@@ -129,6 +129,8 @@ class Scene(items.Tier):
         return out
 
     DETACH = ("plank", "logo")   # 标题：ground 里这两组单独出图，程序让 plank 绕 pivot 一沉一浮、logo 叠在最上（统筹 12-27）
+    # 结局各给一处慢动作（统筹 12-27）：这一组单独出图，程序让它动，其余不动
+    MOVE = {"ending_settle": "hero", "ending_moved": "hero", "ending_flat": "sealed", "ending_household": "splash"}
 
     def _group(self, gid):
         ground = self.layers.get("ground")
@@ -137,7 +139,8 @@ class Scene(items.Tier):
     def detach(self, view, size):
         """{组名: 单独的图}，并把这些组从 ground 里拿掉（调用方渲染完 ground 再还原）。"""
         res, removed = {}, []
-        for gid in self.DETACH:
+        name = Path(self.path).stem
+        for gid in self.DETACH + ((self.MOVE[name],) if name in self.MOVE else ()):
             el = self._group(gid)
             if el is None:
                 continue
