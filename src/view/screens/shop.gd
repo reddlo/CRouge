@@ -140,41 +140,23 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		target(id,r,{"do":"buy","i":i},"已买走",card,false)
 		return
 	draw_rect(r,PAPER.lerp(GREEN,0.18) if selected == i else PAPER)
+	# 货卡底色、描边只看选没选中，不看图（新旧图混着出现也一样）
 	var art := Rect2(r.position+Vector2(8,8),Vector2(r.size.x-16,206))
-	var family: String = str(card.get("fam",""))
-	if card.get("flaw") is Dictionary:
-		var flaw: Dictionary = card.flaw
-		var label := Rect2(r.end.x-92,r.position.y+8,84,96)
-		draw_rect(label,PLUM)
-		mark("flaws",flaw,Rect2(label.position+Vector2(22,4),Vector2(40,40)),true)
-		words(Rect2(label.position+Vector2(2,46),Vector2(80,48)),"缺陷",22,PAPER,false,1)
+	var top_tags: bool = card.get("flaw") is Dictionary or bool(g.get("half",false))
+	var twin: bool = can_merge_with_owned(card)
 	var shown: Dictionary = card.duplicate()
 	shown["hide_tier"] = true
-	item(shown,art.grow_individual(-30,-20,-30,0))
-	# 买不起的图照常画（第五轮 4），价钱旁写差几个金币
-	# 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
-	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
-	if can("merge") and not g.sold and owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0))):
-		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
-		draw_rect(tag_twin,GREEN)
-		words(tag_twin,"能合成升级",24,PAPER,true,1)
+	# 图撑满自己的图框（留一成边），左上「半价」、右上「缺陷」、下面「能合成升级」各让一条，不压图
+	item(shown,art.grow_individual(0,-44 if top_tags else 0,0,-40 if twin else 0),false,-1,true)
+	goods_tags(g,card,art,r,twin)
 	draw_line(Vector2(r.position.x,r.position.y+220),Vector2(r.end.x,r.position.y+220),INK,2)
 	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
-	# 类型图标放在类型那行字前面
-	var kind: String = Copy.family_name(family)+"  ·  "+Copy.level_name(int(card.get("tier",0)))
-	var kw: float = width(_body,kind,30 if large else 24)
-	var kx: float = r.get_center().x-(kw+34)*0.5
-	mark("families",family,Rect2(kx,r.position.y+286,30,30),false)
-	words(Rect2(kx+34,r.position.y+282,kw+4,40),kind,24,PLUM,false,0)
+	kind_line(card,Rect2(r.position.x+4,r.position.y+282,r.size.x-8,40))
 	# 价钱写实付（goods[].price）；和标价（list_price）不同就把标价划掉摆在前头。
 	var tag := Rect2(r.position.x+10,r.position.y+330,r.size.x-20,60)
 	var listed: int = int(g.get("list_price",g.price))
 	if bool(g.get("half",false)) and listed == int(g.price):
 		listed = int(g.price)*2   # 半价：没给标价就按两倍写原价
-	if bool(g.get("half",false)):
-		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
-		draw_rect(half_tag,LIVE)
-		words(half_tag,"半价",24,INK,true,1)
 	if listed != int(g.price):
 		var old := Rect2(tag.position,Vector2(tag.size.x*0.32,tag.size.y))
 		words(old,str(listed),28,PLUM,false,1)
@@ -185,13 +167,51 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 		tag = tag.grow_individual(-tag.size.x*0.32,0,0,0)
 	var short: int = short_of(g)
 	if short > 0 and can("buy"):
-		var need := Rect2(tag.position.x,tag.position.y+40,tag.size.x,26)
-		tag = tag.grow_individual(0,-4,0,-22)
+		var need := Rect2(tag.position.x,tag.position.y+33,tag.size.x,34)
+		tag = Rect2(tag.position.x,tag.position.y-2,tag.size.x,36)
 		words(need,"差 %d 金币" % short,24,PLUM,true,1)
 	words(tag,"%d 金币" % int(g.price),34,INK,true,1)
 	draw_rect(r,INK,false,6 if selected == i else 2)
 	option(id)
 	target(id,r,{"do":"buy","i":i},reason,card,true)
+
+## 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。
+func can_merge_with_owned(card: Dictionary) -> bool:
+	if not can("merge"):
+		return false
+	var owned: Array = view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[])
+	return owned.any(func(c: Dictionary) -> bool: return c.get("id") == card.get("id") and int(c.get("tier",0)) == int(card.get("tier",0)))
+
+## 图框上的小签：右上缺陷、左上半价、下沿能合成升级。都画在图让出来的条里。
+func goods_tags(g: Dictionary, card: Dictionary, art: Rect2, r: Rect2, twin: bool) -> void:
+	if card.get("flaw") is Dictionary:
+		var label := Rect2(r.end.x-120,r.position.y+8,112,40)
+		draw_rect(label,PLUM)
+		mark("flaws",card.flaw,Rect2(label.position+Vector2(4,3),Vector2(34,34)),true)
+		words(Rect2(label.position+Vector2(40,0),Vector2(70,40)),"缺陷",22,PAPER,false,1)
+	if bool(g.get("half",false)):
+		var half_tag := Rect2(r.position.x+8,r.position.y+8,84,40)
+		draw_rect(half_tag,LIVE)
+		words(half_tag,"半价",24,INK,true,1)
+	if twin:
+		var tag_twin := Rect2(art.position.x,art.end.y-40,art.size.x,40)
+		draw_rect(tag_twin,GREEN)
+		words(tag_twin,"能合成升级",24,PAPER,true,1)
+
+## 第二行：类型图标 + 「滚球 · 1 格 · 1 级」。占几格用字说，图都一样大（图鉴同一句）。
+func kind_line(card: Dictionary, box: Rect2) -> void:
+	var family: String = str(card.get("fam",""))
+	var px: int = 30 if large else 24
+	var icon: float = 30.0
+	var kind: String = fit_line(Copy.kind_text(card),24,box.size.x-icon)
+	if width(_body,kind,px) > box.size.x-icon:
+		icon = 0.0   # 大字号连图标放不下：只留字
+		kind = fit_line(Copy.kind_text(card),24,box.size.x)
+	var kw: float = width(_body,kind,px)
+	var kx: float = maxf(box.position.x,box.get_center().x-(kw+icon)*0.5)
+	if icon > 0:
+		mark("families",family,Rect2(kx,box.position.y+6,26,26),false)
+	words(Rect2(kx+icon,box.position.y,kw+4,box.size.y),kind,24,PLUM,false,0)
 
 func actions() -> void:
 	var buyable: bool = false
@@ -317,11 +337,12 @@ func drop(z: Dictionary) -> void:
 	var action: Dictionary = held.action.duplicate()
 	var dest: Dictionary = z.get("action",{})
 	if dest.has("cell"):
-		var why: String = rack.why_at(held.card,dest.cell)
+		var at: int = rack.fit_at(held.card,int(dest.cell))   # 拖到能容下它的几格里任何一格都算（第五轮 15）
+		var why: String = rack.why_at(held.card,at)
 		if why != "":
 			put_back(why)
 			return
-		remember_drop(int(dest.cell))
+		remember_drop(at)
 	elif dest.has("bag"):
 		remember_drop(0)
 	elif z.get("id","").begins_with("own") and can("merge") and rack.twin(held.card,z.card):

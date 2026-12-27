@@ -312,7 +312,7 @@ func amount(act: Dictionary, share: int, budget: int, tune: int, tier: int) -> i
 	var pool: int = budget * share * tune * int(act.get("odds", 100))
 	if NEUTRAL_UNITS.has(kind):
 		var price: int = prices["neutral"][kind]
-		var grow := int(prices.get("grow_tier", [100, 100, 100, 100])[tier])   # 秒数跟等级涨（第四轮试玩）
+		var grow := int(_grow[tier])   # 秒数跟等级涨（第四轮试玩；1 格小件涨得快，第五轮试玩）
 		return maxi(1, T.fdiv(pool * int(NEUTRAL_UNITS[kind]) * grow, price * int(prices["tier"][tier]) * 1000000))
 	var key := price_key(act)
 	var price := 0
@@ -343,7 +343,7 @@ func _compile_act(act: Dictionary, budget: int, tune: int, tier: int, cap: int) 
 	elif act.has("v"):
 		out["n"] = int(_pick(act["v"], tier))
 		if act["a"] in GROW_V and not act["v"] is Array:   # 写死的秒数、百分比也跟等级涨（第四轮试玩）
-			out["n"] = T.fdiv(out["n"] * int(prices.get("grow_tier", [100, 100, 100, 100])[tier]), 100)
+			out["n"] = T.fdiv(out["n"] * int(_grow[tier]), 100)
 			if act["a"] == "pour" and cap:
 				out["n"] = mini(out["n"], cap * POUR_MAX_PCT / 100)
 	else:
@@ -361,7 +361,19 @@ func _compile_act(act: Dictionary, budget: int, tune: int, tier: int, cap: int) 
 	return out
 
 
+## 这一件写死秒数的等级系数：1 格的物品用 grow_tier_small（每级 +25% 以上，第五轮试玩「升级感觉不到」），其余 grow_tier。
+## 木板没有类型（fam），照旧。
+var _grow: Array = [100, 100, 100, 100]
+
+
+static func grow_table(item: Dictionary, p: Dictionary) -> Array:
+	if int(item.get("cells", 0)) == 1 and str(item.get("fam", "")) != "" and p.has("grow_tier_small"):
+		return p["grow_tier_small"]
+	return p.get("grow_tier", [100, 100, 100, 100])
+
+
 func compile_item(item: Dictionary, tier: int, key: String) -> T.Compiled:
+	_grow = grow_table(item, prices)
 	var star: Variant = item.get("star", null)
 	var on_star: bool = star is Dictionary and tier >= int(star["tier"])
 	var abil_src: Array = star["abil"] if on_star and star.has("abil") else item["abil"]

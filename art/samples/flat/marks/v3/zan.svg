@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="zan" data-name="存钱">
+  <title>存钱</title>
+  <path d="M13 36Q5 34 7.5 26" fill="none" stroke="#181926" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#181926" d="M10 37Q10 22 25 22H39L49 14L48 26Q51 28 53 32H57Q59 32 59 34V41Q59 43 57 43H52Q50 47 46 49V56Q46 58 44 58H39Q37 58 37 56V52H24V56Q24 58 22 58H17Q15 58 15 56V48Q10 44 10 37Z"/>
+  <rect x="19" y="28" width="20" height="5" rx="1" fill="#FFFCF3"/>
+  <rect x="23" y="5.5" width="12.5" height="12.5" rx="1.5" fill="#181926" transform="rotate(12 29.25 11.75)"/>
+  <path fill="#748249" d="M12 8L17 10L19 19L13 16Z M39 9L44 6L42 15L37 18Z"/>
+</svg>

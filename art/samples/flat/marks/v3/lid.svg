@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="states" data-object="lid" data-name="封住">
+  <title>封住</title>
+  <path fill="#181926" d="M11 34H53L49 51Q48.5 53 46.5 54L39 57V43H25V57L17.5 54Q15.5 53 15 51Z"/>
+  <path fill="#181926" fill-rule="evenodd" d="M21 17A11 11 0 0 1 43 17V18Q57 19 58 26V34H51V29H13V34H6V26Q7 19 21 18Z M27 18H37V17A5 5 0 0 0 27 17Z"/>
+  <path fill="#594469" d="M12 25Q13 20 32 20Q51 20 52 25Z"/>
+</svg>

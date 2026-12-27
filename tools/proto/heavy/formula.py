@@ -104,7 +104,7 @@ def amount(act, share, budget, tune, tier, prices=PRICES):
     pool = budget * share * tune * act.get("odds", 100)      # 比真值大 10^8 倍
     if kind in NEUTRAL_UNITS:
         price = prices["neutral"][kind]
-        grow = prices.get("grow_tier", [100, 100, 100, 100])[tier]      # 秒数跟等级涨（第四轮试玩）
+        grow = prices.get("grow_tier", [100, 100, 100, 100])[tier]      # 秒数跟等级涨（第四轮试玩；1 格小件见 grow_table）
         return max(1, pool * NEUTRAL_UNITS[kind] * grow // (price * prices["tier"][tier] * 1_000_000))
     key = price_key(act)
     price = prices["weight"][key] if key in prices["weight"] else PARTS[key]["weight"]
@@ -142,8 +142,16 @@ def _compile_act(act, budget, tune, tier, prices, cap):
     return out
 
 
+def grow_table(item, prices):
+    """写死秒数的等级系数：1 格的物品用 grow_tier_small（第五轮试玩），木板没有类型照旧。同 catalog.gd 的 grow_table。"""
+    if item.get("cells", 0) == 1 and item.get("fam", "") != "" and "grow_tier_small" in prices:
+        return prices["grow_tier_small"]
+    return prices.get("grow_tier", [100, 100, 100, 100])
+
+
 def compile_item(item, tier, prices=PRICES, rules=RULES, key=None):
     """按档次把一件物品的数据算成战斗里直接能用的整数。"""
+    prices = dict(prices, grow_tier=grow_table(item, prices))
     star = item.get("star")
     on_star = bool(star) and tier >= star["tier"]
     abil_src = star["abil"] if on_star and "abil" in star else item["abil"]

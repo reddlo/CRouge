@@ -92,3 +92,23 @@ func test_same_dent_once(t) -> void:
 	var a := H.hand(2, "gundan", 0, 2, {"dents": [{"id": "shu", "with": "menkan"}, {"id": "shu", "with": "danzhu"}]})
 	var shelf := [H.hand(1, "menkan", 0, 1), a, H.hand(3, "danzhu", 0, 3)]
 	t.eq(A.item(a, {"shelf": shelf}).get("speed", 0), 12, "两位熟人只算一份")
+
+
+## 装了东西的物品按 def 重算时，校准系数要和物品表一样读 data/tune.json（第五轮试玩：木蛋加「第二桶反击」12 变 9，瘸腿凳装搓团垫反而变重）。
+func test_tune_same_as_catalog(t) -> void:
+	var D := preload("res://src/systems/sys_data.gd")
+	var cat: RefCounted = preload("res://src/rules/catalog.gd").default_catalog()
+	var db: Dictionary = D.db()
+	var off: Array = []
+	for id in db["items"]:
+		if cat.items.has(id) and int(db["items"][id].get("tune", 100)) != int(cat.items[id].get("tune", 100)):
+			off.append(id)
+	t.ok(off.is_empty(), "功能系统读到的校准系数和物品表一样（不一样的：%s）" % str(off.slice(0, 5)))
+	var plain := {"uid": 1, "id": "gundan", "tier": 2, "cell": 1}
+	var dented := plain.duplicate()
+	dented["dents"] = [{"id": "aishu"}]
+	var b0 := A.build(plain, {}, db)
+	var b1 := A.build(dented, {}, db)
+	var c0: Variant = cat.call("get_c", "gundan", 2)
+	var c1: Variant = cat.call("get_def", b1["bi"]["def"], 2)
+	t.eq(int(c1.abils[int(b1["def"]["_main"])].acts[0]["n"]), int(c0.abils[int(b0["def"]["_main"])].acts[0]["n"]), "木蛋加了「第二桶反击」，平时放的重量不变")

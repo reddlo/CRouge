@@ -54,7 +54,8 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	RunShelf.take(state, b)
 	for ev in r["events"]:
 		if bool(ev.get("star", false)):
-			state["notes"].append("%s到了 %d 级，解锁新效果" % [RunData.item(str(ha["id"]))["name"], int(r["item"]["tier"]) + 1])
+			var tier := int(r["item"]["tier"])          # 真多了一种效果才写「解锁」，只是数字变大的写「更强：176 → 277」（第五轮试玩）
+			state["notes"].append("%s到了 %d 级，%s" % [RunData.item(str(ha["id"]))["name"], tier + 1, PhraseStar.star_note(str(ha["id"]), tier)])
 	# b 没了：凡是指着 b 的托付（含挂着的）和欠条都改到 a（审查 功能系统 8）
 	for q in state["quests"]:
 		if int(q["uid"]) == b:

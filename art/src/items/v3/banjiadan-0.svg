@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="banjiadan" data-name="搬家担" data-slots="2" data-tier="0" data-hook="205 83" data-mouth="149 175" data-open="256 449">
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M27 114 Q252 4 485 59 L478 96 Q252 52 40 156 Z"/>
+    <path d="M356 275 H474 L455 374 Q416 385 373 374 Z"/>
+    <path fill="#594469" d="M123 210 L58 177 L99 145 L145 194 L190 140 L222 167 L177 210 Z"/>
+  </g>
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path d="M134 217 C25 227 12 360 51 421 Q74 456 144 456 H217 Q296 456 302 377 Q318 251 187 217 Z"/>
+    <path d="M363 303 H467 L455 374 Q416 385 373 374 Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M34 136 Q248 30 481 77 L478 96 Q252 52 40 156 Z"/>
+    <path d="M36 109 L55 102 L68 150 L47 154 Z M135 69 L159 61 L172 114 L150 120 Z M397 42 L417 44 L412 90 L392 87 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M150 97 L151 194 M360 275 L407 78 L469 275"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M134 217 C25 227 12 360 51 421 Q74 456 144 456 H217 Q296 456 302 377 Q318 251 187 217 Z"/>
+    <path d="M116 224 L120 191 L179 189 L202 224 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="16" stroke-linejoin="round" d="M123 210 L58 177 L99 145 L145 194 L190 140 L222 167 L177 210 Z"/>
+    <path d="M192 223 Q234 156 320 209 L312 248 L188 226 Z M244 197 L244 159 L283 162 L276 202 Z"/>
+    <path fill="none" stroke="#181926" stroke-width="26" stroke-linejoin="round" d="M356 275 H474 L455 374 Q416 385 373 374 Z"/>
+    <path d="M351 297 H480 L474 313 H357 Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M120 205 L157 216 L128 218 Z M222 210 Q260 183 300 217 L264 203 Z"/>
+    <path fill="#181926" d="M39 360 L91 417 L42 397 Z M256 402 L304 338 L298 388 Z"/>
+  </g>
+</svg>

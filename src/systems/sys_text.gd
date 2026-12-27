@@ -21,7 +21,7 @@ static func _db(data: Dictionary) -> Dictionary:
 
 ## 效果的说法：「60%」「150%」，按五个百分点取整（15 换词表：不再写「几成力」）。
 static func pct(n: int) -> String:
-	return "%d%%" % (((n + 2) / 5) * 5)
+	return "%d%%" % n   # 写真数，不再凑到 5 的倍数（第五轮试玩：说明和实际差超过 2 个点算错）
 
 
 ## 板材：{n} 换成当天的数。分量照写，水写几杯，口上的状态写几秒。
@@ -107,13 +107,25 @@ static func part_text(id: String, host: Dictionary = {}, data: Dictionary = {}) 
 			if not abil.is_empty():
 				old = B.mouth_of(abil[FX.main_index(b["def"])])
 	var r := B.mouth_ratio(old, p.get("mouth", {}), secs, db)
+	if str(p.get("slot", "")) == "lining":
+		r = [_secs_ratio(secs, int(p.get("fx", {}).get("secs_pct", 100)), db), 100]
 	var real := 0
-	if not host.is_empty() and str(p.get("slot", "")) == "mouth":
+	if not host.is_empty() and str(p.get("slot", "")) in ["mouth", "lining"]:
 		# 装在这件上按编好的真数比（自带「每场一次」这类次数限制的，口价折算会偏，审查三 规则 43）
 		var h2: Dictionary = host.duplicate(true)
-		h2["mouth"] = {"part": id}
+		if str(p["slot"]) == "mouth":
+			h2["mouth"] = {"part": id}
+		else:
+			h2["lining"] = id
 		real = _main_ratio(host, h2, int(host.get("tier", 0)), db)
 	return text.replace("{pct}", pct(real if real > 0 else int(r[0])))
+
+
+## 计时变短以后每次的力道（百分数）：一次的预算 ∝ 秒数 × 整场秒数 ÷（整场秒数 − 秒数），不是跟秒数同比例（小号垫，第五轮试玩）。
+static func _secs_ratio(secs: int, secs_pct: int, db: Dictionary) -> int:
+	var bs := int(preload("res://src/rules/catalog.gd").default_catalog().prices.get("battle_secs", 60))
+	var s2 := clampi(secs * secs_pct / 100, 2, 14)
+	return 100 * s2 * (bs - secs) / maxi(1, secs * (bs - s2))
 
 
 ## 凹痕：交货来的前头接一句来历。

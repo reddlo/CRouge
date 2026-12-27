@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-kind="mark" data-group="families" data-object="shao" data-name="跑腿">
+  <title>跑腿</title>
+  <path fill="none" stroke="#181926" stroke-width="5" d="M10 35L15 13M30 34L26 12M48 34L50 17"/>
+  <path fill="#181926" d="M7 10Q32 4 57 15Q59 16 58 18L56.5 22Q56 24 54 23Q34 13 8 18Q6 18.4 6 16V12Q6 10.3 7 10Z"/>
+  <g transform="rotate(-6 20 44)">
+    <path fill="#181926" d="M7 32H32Q34 32 34 34V46Q34 57 23 57H16Q5 57 5 46V34Q5 32 7 32Z"/>
+    <path fill="#FFFCF3" d="M10 38H29V43H10Z"/>
+  </g>
+  <path fill="#594469" d="M40 31H56Q58 31 58 33V41A10 10 0 0 1 38 41V33Q38 31 40 31Z"/>
+</svg>

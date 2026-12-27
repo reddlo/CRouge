@@ -31,7 +31,7 @@ static func star_line(id: String, tier: int) -> Dictionary:
 	var c0: T.Compiled = cat.get_c(id, maxi(0, st - 1))
 	if c1 == null or c0 == null:
 		return {}
-	A.cx = {"every": "每 %d 秒" % c1.secs, "tags": c1.tags, "cells": c1.cells}
+	A.cx = {"every": "每 %d 秒" % c1.secs, "tags": c1.tags, "cells": c1.cells, "tier": st}
 	var parts := _diff(c0, c1, it.get("abil", []), it["star"].get("abil", []))
 	var uniq := PackedStringArray()
 	for x in parts:                                     # 几条口改得一样（三种歪法各一条）只写一遍
@@ -263,3 +263,35 @@ static func _one_limit(part: String) -> String:
 	if extra.is_empty():
 		return out
 	return out + "，" + "，".join(extra)               # 接在句尾，不拆成「。再重 23.4」（第三轮审查 29）
+
+
+## 合成升到★档时那条提示（第五轮试玩）：真多了一种效果才说「解锁新效果」；只是数字变大的说「更强：176 → 277」。
+## 比的是上一档和这一档物品表的卡面：去掉数字以后一样，就是只有数字变了，挑变化最大的那个数写出来。
+static func star_note(id: String, tier: int) -> String:
+	var was: Array = PhraseT.item_card(id, maxi(0, tier - 1)).get("says", []).map(func(x): return str(x["text"]))
+	var now: Array = PhraseT.item_card(id, tier).get("says", []).map(func(x): return str(x["text"]))
+	var num := RegEx.create_from_string("[0-9]+(?:\\.[0-9]+)?")
+	var bare := func(lines: Array) -> String: return num.sub("".join(lines), "#", true)
+	if now.is_empty() or bare.call(was) != bare.call(now):
+		# 说清多了什么、什么时候（第五轮盲读：只写「解锁新效果」不知道是什么，只写动作不知道什么时候）
+		var old_forms: Array = was.map(func(l): return bare.call([l]))
+		for l in now:
+			if not bare.call([l]) in old_forms and str(l).length() <= 36 and not str(l).begins_with("同时"):
+				return "解锁新效果。" + str(l).get_slice("。", 0) + "。"   # 不要两个冒号连着
+		return "解锁新效果，看卡上的说明"
+	var a: Array = num.search_all("".join(was)).map(func(m): return m.get_string())
+	var b: Array = num.search_all("".join(now)).map(func(m): return m.get_string())
+	var best := -1
+	for k in mini(a.size(), b.size()):
+		if a[k] != b[k] and (best < 0 or float(b[k]) - float(a[k]) > float(b[best]) - float(a[best])):
+			best = k
+	if best < 0:
+		return "更强"
+	var text := "".join(now)                             # 说清是哪个数：「圆球 176 → 277 重」「快进 2.7 → 3.1 秒」
+	var m := RegEx.create_from_string("重 %s 的(方块|圆球|泥巴)" % b[best]).search(text)
+	if m:
+		return "更强：%s %s → %s 重" % [m.get_string(1), a[best], b[best]]
+	m = RegEx.create_from_string("(快进|倒退|减速|加速) %s 秒" % b[best]).search(text)
+	if m:
+		return "更强：%s %s → %s 秒" % [m.get_string(1), a[best], b[best]]
+	return "更强：%s → %s" % [a[best], b[best]]

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512" data-kind="item" data-object="chaihuoduo" data-name="柴火垛" data-slots="3" data-tier="3" data-hook="245 48" data-mouth="196 92" data-open="256 457">
+  <g id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <path id="belly-bottom" d="M94 298L358 285A32 38 0 0 0 362 342L110 354L94 333Z"/>
+    <path id="belly-middle" d="M102 202H332A31.45 37 0 0 0 332 262H102Q86 262 86 246V218Q86 202 102 202Z"/>
+    <path id="belly-upper" d="M88 130L405 137A33 38.8 0 0 0 405 207L88 193L79 152Z"/>
+    <path id="belly-top" d="M48 45L376 60V125L48 115Z"/>
+  </g>
+  <g id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926" stroke-linejoin="round">
+    <path fill-rule="evenodd" d="M89 283L377 267L381 357L91 371Q61 332 89 283Z M97 301L351 289L353 339L111 351L95 331Z"/>
+    <path fill-rule="evenodd" d="M64 190H351V275H64Q30 224 64 190Z M105 205Q89 205 89 221V243Q89 259 105 259H358V205Z"/>
+    <path fill-rule="evenodd" d="M74 121L419 130V214L74 205Q41 164 74 121Z M91 133L406 146V189H90L83 154Z"/>
+    <g fill="#FFFCF3" stroke="#181926" stroke-width="16">
+      <ellipse cx="379" cy="312" rx="31.45" ry="37"/>
+      <ellipse cx="351" cy="235" rx="29.75" ry="35"/>
+      <ellipse cx="419" cy="172" rx="28.9" ry="34"/>
+    </g>
+    <path d="M318 248L354 231L326 258Z M389 274L377 311L404 283Z M452 177L416 162L439 204Z"/>
+    <path fill-rule="evenodd" d="M25 21L484 41V146L25 127Z M51 47L373 62V122L51 112Z"/>
+    <path fill="#FFFCF3" d="M389 63L458 66V125L389 122Z"/>
+    <path d="M423 62L406 107L449 65Z"/>
+    <path d="M57 330L109 368L74 457H25Z M455 330L403 368L438 457H487Z"/>
+    <path d="M10 176Q256 582 502 176L490 323Q256 591 22 323Z"/>
+    <path d="M41 151L76 162L103 337L60 333Z"/>
+  </g>
+  <g id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#748249">
+    <path d="M13.43 218Q256 582 498.57 218L492.45 293Q256 575 19.55 293Z"/>
+    <path fill="#594469" d="M143 26.14L169 27.28L146 350L120 322Z M230 29.93L256 31.07L290 361L264 362Z M213 77L265 68L269 93L217 102Z M225 84L239 97L214 114L200 103Z"/>
+    <path d="M302 12L393 24L329 98L317 95Z"/>
+  </g>
+  <g id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="none" stroke="#181926" stroke-width="8">
+    <path fill="#181926" stroke="none" d="M235 73.5L254 70L235 63Z M238 98.5L257 95L239 109Z"/>
+    <path fill="#181926" stroke="none" d="M302 70L323 91L349 67L332 99L356 96L310 128L322 106Z"/>
+  </g>
+</svg>
