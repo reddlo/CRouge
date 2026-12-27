@@ -10,11 +10,12 @@ const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
-const OUTCOME := Rect2(560,220,800,540)
-const OUTCOME_GO := Rect2(760,590,400,100)
-const OUTCOME_AGAIN := Rect2(860,702,200,40)
+const OUTCOME := Rect2(560,200,800,600)
+const OUTCOME_GO := Rect2(760,610,400,100)
+const OUTCOME_AGAIN := Rect2(860,722,200,40)
+const OUTCOME_WHY := Rect2(590,546,740,48)   # 「压你最多的是……」那一行（第六轮试玩二 1）
 ## 胜负字样下面对手那一句的框（统筹 12-27 写作线第 2 条）：最多两行，大字号也放得下，不压「继续」。
-const OUTCOME_SAY := Rect2(590,362,740,84)
+const OUTCOME_SAY := Rect2(590,342,740,84)
 
 static func button(i: int) -> Rect2:
 	return Rect2(496+i*156,975,145,57)
@@ -120,6 +121,15 @@ static func label(f: Frame, ref: String) -> String:
 		return Cut.who(int(ref[0]))+Frame.SEGMENTS[int(ref[2])]
 	return f.game.label(ref)
 
+## 钉子的读数（第六轮试玩二 2）：还剩几根，再重多少崩一根；对方领先时先得比它重。
+static func nail_line(f: Frame) -> String:
+	var n: Dictionary = f.game.nail_info()
+	if n.is_empty():
+		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
+	if not bool(n.ahead):
+		return "钉子还剩 %d/%d 根：先得比它重，再重出 %d 才崩一根" % [int(n.left),int(n.total),int(n.need)]
+	return "钉子还剩 %d/%d 根：再重 %d 就崩一根" % [int(n.left),int(n.total),int(n.more)]
+
 static func standing(f: Frame) -> String:
 	var wet := int(f.state.wet)
 	var delta := f.game.pressure(0)-f.game.pressure(1)
@@ -127,7 +137,7 @@ static func standing(f: Frame) -> String:
 	var line := f.game.line_for(0 if delta>0 else 1)
 	if int(f.state.nails):
 		# 第八晚（17 第一节，玩家最喜欢的一场）：钉子没崩光，板子不动、桶不装水。
-		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
+		return nail_line(f)
 	if wet >= 0 and Frame.sign_side(wet)*delta<0:
 		return "%s反超了，%s快要离开水面" % [side,Cut.who(wet)]
 	if wet >= 0 and absi(delta)<line:
@@ -168,7 +178,7 @@ static func headline(f: Frame) -> String:
 			return "水还浅，第 6 秒起才能装水"
 		return "%s在装水，还差 %d 桶" % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
 	if int(f.state.nails):
-		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
+		return nail_line(f)
 	if f.tick < 55:
 		return "物品时间到就触发。我方要比对方重出一截，桶才能装水。"
 	return "谁先装满水桶谁赢"
@@ -332,6 +342,7 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	# 旧存档（审查四 16）：板上是新规则重打的样子，胜负可能和存的相反，整个盖住只看结果
 	var stale := f != null and f.game != null and bool(f.game.options.get("stale",false))
 	c.draw_rect(Rect2(-400,-400,2720,1880),Color(Cut.INK,0.92 if stale else 0.45))
+	push_ring(c,f,int(body.get("winner",-1)))
 	Cut.slab(c,OUTCOME,Cut.PAPER,2)
 	c.draw_rect(OUTCOME,Cut.INK,false,4)
 	var winner: int = int(body.get("winner",f.state.get("winner",-1) if f != null and f.state is Dictionary else -1))
@@ -355,6 +366,9 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 			got.append(str(it.get("name","")))
 	var line1: String = "拿到：" + ("、".join(got) if not got.is_empty() else "没有")
 	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+236,OUTCOME.size.x-60,52),Cut.px(32),Cut.INK,false)
+	var why := push_line(f,winner)
+	if why != "":
+		Cut.text(c,why,OUTCOME_WHY,Cut.px(28),Cut.FOE if winner == 1 else Cut.ME,true)
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
 	var line2 := "还能输 %d 次" % lives
@@ -371,6 +385,33 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	c.draw_rect(OUTCOME_AGAIN,Cut.INK,false,2)
 	Cut.text(c,"重看战斗",OUTCOME_AGAIN,Cut.px(24),Cut.INK,false)
 
+
+## 输了写对手哪件压你最多、赢了写我方哪件最出力，一句：「压你最多的是淘米箩：放了 2140，都在外侧 ×3」。
+## 那件在架子上同时描一圈亮边（第六轮试玩二 1：不加页、不加点击）。
+static func push_line(f: Frame, winner: int) -> String:
+	if f == null or f.game == null or winner < 0 or not f.game.has_method("top_push"):
+		return ""
+	var top: Dictionary = f.game.top_push(winner)
+	if top.is_empty():
+		return ""
+	var where := ""
+	if int(top.seg) > 0:
+		where = "，%s%s ×%d" % ["都在" if float(top.share) >= 0.95 else "大多在",Frame.SEGMENTS[int(top.seg)],int(top.arm)]
+	var head := "压你最多的是%s" if winner == 1 else "我方最出力的是%s"
+	return (head % f.game.label(str(top.ref)))+"：放了 %d%s" % [int(top.total),where]
+
+static func push_ring(c: Control, f: Frame, winner: int) -> void:
+	if f == null or f.game == null or winner < 0 or not f.game.has_method("top_push"):
+		return
+	var top: Dictionary = f.game.top_push(winner)
+	if top.is_empty() or not f.items.has(str(top.ref)):
+		return
+	var view: Control = f.items[str(top.ref)]
+	var t: Transform2D = view.get_transform()
+	var a := Vector2(-6,-6)
+	var b := view.size+Vector2(6,6)
+	var ring := PackedVector2Array([t*a,t*Vector2(b.x,a.y),t*b,t*Vector2(a.x,b.y),t*a])
+	c.draw_polyline(ring,Cut.ORANGE,6)
 
 ## 对手那句按框宽折成至多两行：按字累加，第三行起并进第二行（Cut.text 会再收紧字距，不低于 24 px）。
 static func say_lines(line: String, width: float, size: int) -> PackedStringArray:
