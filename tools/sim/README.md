@@ -67,3 +67,33 @@ py -3 -X utf8 tools/sim/sim.py report --days 3,5,8       只把存下的结果�
 | `ills.py` / `tune_solo.py` | 只摆一件打当天预制住户；第 3、4 晚超两成的压系数 |
 | `smart.py` | 起 Godot 用骨架线的自动玩家（会摆的 BotSmart、随手的 BotBrain）打整局、逐套量住户 |
 | `soften.py` / `retier.py` | 第 1、2 晚放软；第 3–8 晚按会摆的玩家重分住户档次（pts_pct） |
+| `bot_good.gd` / `bot_vet.gd` | BotGood（定难度的标准玩家，`--fast` 快档）；老手（`--bot vet_<族>`，只买一族） |
+| `precise.py` | 边际量准一点：两批贪心底子合起来，单天误差约 ±4 |
+| `star_tune.py` / `tiers.py` | 改物品的 star.tune（3、4 级）；量升一档多赢几成 |
+| `slope.py` / `rank_foes.py` | 难度坡度：拿陪衬、乘份额；难度档 1–3 的 by_rank |
+| `trial_table.py` / `fights.py` / `slow_items.py` | 整局结果出表：每晚输率、时长、没动过的物品、剩余金币 |
+
+## 整局怎么量（各线统一）
+
+```
+py -3 -X utf8 tools/sim/smart.py run --runs 100 --seed 901 --bot good --fast --detail --tag <前缀>_<名字>_good
+py -3 -X utf8 tools/sim/smart.py run --runs 100 --seed 901 --bot random --detail --tag <前缀>_<名字>_random
+py -3 -X utf8 tools/sim/smart.py run --runs 100 --seed 901 --bot vet_滚 --detail --tag <前缀>_<名字>_vet
+py -3 -X utf8 tools/sim/trial_table.py <前缀> <名字> random,vet,good
+```
+
+难度 0、每晚的对手按局号轮换 data/foes 那一天的一套（`--game-foes` 改成游戏自己挑）；5 个低优先级进程。
+会摆的用 BotGood 快档（一局约 55 秒）；BotSmart（src/cli）比它弱一截，过第八晚差三十来点，别混着比。
+100 局每晚输率误差约 ±10 点，40 局约 ±15 点。
+
+## 难度档（by_rank）
+
+`data/foes/d<天>.json` 每套可写 `by_rank {"1","2","3"}`，各是 `{pts_pct, items}`；游戏在这一局难度档 1–3 时用它，
+第 4 档起照第 3 档，没写的照 `items`（`RunFoes.rank_items`，测试 `tests/run/t_rank_foes.gd`）。
+
+- 改：`py -3 -X utf8 tools/sim/rank_foes.py out/d3.s0 … out/d8.s0`。`out/d<天>.s0` 是改坡度前的旧阵容
+  （测试用的副本在 `tests/fixtures/foes_old/`）。第 3–5 晚往旧阵容插 FRAC（50%/80%/100%），第 6–8 晚每档份额多 STEP_68（12%）。
+  花招件不拿、不跨★线；招和话只在第 0 档写一份。改完跑 tests/run。
+- 量：`smart.py run … --bot good --fast --foe-rank <档> --tag rk_r<档>_good`，再 `trial_table.py rk r<档> good`。
+- 2026-12-27 的数（会摆的各 40 局，过第八晚）：第 0 档 62%、第 1 档 52%、第 2 档 52%、第 3 档 28%；
+  第 3–7 晚平均输 0.53、0.75、1.50、1.93 晚。第 6–8 晚对手多数已是 4 级，份额再加涨不上去。
