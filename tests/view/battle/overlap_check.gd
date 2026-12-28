@@ -46,7 +46,7 @@ func _run() -> void:
 func _frame(view: View, name: String, t: float, alt: bool) -> void:
 	frames += 1
 	var entries: Array = []
-	for canvas: CanvasItem in [view._ink,view._overlay]:
+	for canvas: CanvasItem in [view._ink,view._rack,view._front,view._overlay]:
 		entries.append_array(Cut.tracked(canvas))
 	boxes += entries.size()
 	for e: Dictionary in entries:

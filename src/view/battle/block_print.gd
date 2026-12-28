@@ -81,24 +81,47 @@ static func _area(pts: PackedVector2Array) -> float:
 
 ## 外线：轮廓按这块的实际大小放好，往外扩一道线宽，整块涂敌我色垫在图后面，图盖住里面，露出来的就是一道等宽的边。
 ## 用填充不用粗折线：粗折线在拐角处会出尖刺。外圈再描一道 1 个单位的细线做抗锯齿。线宽不随块的大小变。
+## 外扩那一圈只跟形状、变体和这块在自己画笔里的框有关（框是相对落点的，跟板转到哪、块在哪都无关）：
+## 扩边、三角化算一次记下来，堆没变就不再每帧重算。气泡、泥巴的轮廓五六百个点，三角化一次就要半毫秒多，
+## 第八晚满板时这一步一帧八九毫秒（性能 12-28）。三角形交给 canvas_item_add_triangle_array，
+## 和 draw_colored_polygon 每次自己三角化出来的是同一组，画出来一个像素不差。
+static var _rings: Dictionary = {}
+const RINGS_MAX := 1024
+
 static func outline(c: CanvasItem, shape: String, variant: int, face: Rect2, color: Color) -> void:
 	var norm: PackedVector2Array = source(shape, variant).outline
 	if norm.size() < 3:
 		c.draw_rect(face.grow(LINE * 0.5), color, false, LINE)
 		return
+	var key := [shape, posmod(variant, 3), face]
+	var ring: Dictionary
+	if _rings.has(key):
+		ring = _rings[key]
+	else:
+		ring = _ring(norm, face)
+		if _rings.size() >= RINGS_MAX:
+			_rings.clear()   # 动画里框一直在变的那些不留着越攒越多
+		_rings[key] = ring
+	if ring.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), ring.tris, ring.points, PackedColorArray([color]))
+	c.draw_polyline(ring.edge, color, 1.0, true)
+
+## 轮廓放进框、往外扩一道线宽，连三角形和描边用的闭合折线一起返回；扩不出来或三角化不了返回空（不画）。
+static func _ring(norm: PackedVector2Array, face: Rect2) -> Dictionary:
 	var pts := PackedVector2Array()
 	for q: Vector2 in norm:
 		pts.append(face.position + q * face.size)
 	var grown := Geometry2D.offset_polygon(pts, LINE, Geometry2D.JOIN_ROUND)
 	if grown.is_empty():
-		return
+		return {}
 	var ring: PackedVector2Array = grown[0]
-	if Geometry2D.triangulate_polygon(ring).is_empty():
-		return
-	c.draw_colored_polygon(ring, color)
+	var tris := Geometry2D.triangulate_polygon(ring)
+	if tris.is_empty():
+		return {}
 	var edge := ring.duplicate()
 	edge.append(ring[0])
-	c.draw_polyline(edge, color, 1.0, true)
+	return {"points": ring, "tris": tris, "edge": edge}
 
 ## 按图的宽高比放进这堆的框，不单向拉伸：气泡贴着框顶（挂在板下），其余贴着框底（压在板上）。
 static func fit(shape: String, dims: Vector2, aspect: float) -> Rect2:
