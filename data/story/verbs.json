@@ -37,6 +37,11 @@
       "settle": "flags 里有它",
       "from": "state.flags"
     },
+    "flag_any": {
+      "args": "[名字, ...]",
+      "settle": "flags 里有其中一个",
+      "from": "state.flags"
+    },
     "no_debt": {
       "args": "true",
       "settle": "眼下没有欠着的一笔（契约四：同时只能欠一笔）",
@@ -76,6 +81,12 @@
       "settle": "整件拿走，不给钱；肚里套的一起走，托付算交给了场面里说的那位",
       "from": "4-run scrap",
       "label": "（交出{x}）"
+    },
+    "pawn": {
+      "args": "{item:'$x', to:'居民'}",
+      "settle": "把这件押给它：从你这儿拿走，记在 kept_by，立「<to>.收了你的」；以后 gain_item 写 from:<to> 就是原样赎回；它当对手时挂在它架子最外头",
+      "from": "state.kept_by",
+      "label": "（把这件押给它，以后能花钱赎回）"
     },
     "quest_in": {
       "args": "{quest:编号, into:$x|pick}",
@@ -344,6 +355,7 @@
     "people_here": "这几位这一局都在场",
     "quests_held": "身上捎着这几件托付（编号）",
     "flags_any": "这几个 flag 至少有一个",
+    "short_ok": "true：跟 flags_any 一起写，一个都没拿到也出，出短版（台词、选项里写了 flags_any 的不出）",
     "pick_lines": "lines 之外另有 pleas 数组，运行时从在场的人里挑这么多句接在 lines 后面（第七天用）",
     "last_night": "win 或 lose：你昨晚赢没赢",
     "people_flaw": "{居民: 毛病编号或 any}：这位身上正带着转嫁来的毛病",

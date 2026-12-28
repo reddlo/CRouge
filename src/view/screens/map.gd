@@ -141,8 +141,13 @@ func path(i: int, place: Dictionary) -> void:
 	var who: String = str(place.get("who",""))
 	var has_who: bool = who != "" and who != "<null>" and str(place.kind) != KIND_WILD
 	var landmark: bool = not has_who and i == 0 and world.landmark(self,Vector2(x0+2,y+16))
+	var wild_drawn: bool = false
 	if str(place.kind) == KIND_WILD and not landmark:
-		weeds(Vector2(x0+66,y-144))
+		_scenery_only = false
+		wild_drawn = wild_standing(str(place.get("name","")),Vector2(x0+292,y+tilt*0.5+4),230)
+		_scenery_only = true
+		if not wild_drawn:
+			weeds(Vector2(x0+66,y-144))
 	elif not has_who and not landmark and str(place.kind) == KIND_SHOP:
 		stall(Vector2(x0+45,y-233),place,i)
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))

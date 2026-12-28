@@ -1,0 +1,29 @@
+{
+ "scene": "res://tests/deep/window_real.gd",
+ "actions": [
+  {"call": "boot"}, {"wait": 3}, {"shot": "01-路口"},
+  {"call": "drag_then_focus_out"}, {"shot": "02-拖着失焦以后"},
+  {"call": "resize", "args": [1600, 900]}, {"shot": "03-拉成1600x900"},
+  {"call": "resize", "args": [1024, 600]}, {"shot": "04-拉成1024x600"},
+  {"call": "resize", "args": [2400, 800]}, {"shot": "05-拉成超宽"},
+  {"call": "resize", "args": [1280, 720]},
+  {"call": "window_mode", "args": [1]}, {"shot": "06-无边框铺满"},
+  {"call": "window_mode", "args": [2]}, {"shot": "07-全屏"},
+  {"call": "window_mode", "args": [0]}, {"shot": "08-回到窗口"},
+  {"call": "minimize", "args": [2.0]}, {"shot": "09-最小化回来"},
+  {"call": "battle", "args": ["day8-1", "night"]}, {"wait": 4}, {"shot": "10-战斗放着"},
+  {"call": "fast_and_flip"}, {"shot": "11-快进时切页回来"},
+  {"call": "window_mode", "args": [2]}, {"shot": "12-战斗中全屏"},
+  {"call": "window_mode", "args": [1]},
+  {"call": "window_mode", "args": [0]}, {"shot": "13-战斗中回窗口"},
+  {"call": "resize", "args": [1700, 700]}, {"shot": "14-战斗中拉窗口"},
+  {"call": "resize", "args": [1280, 720]},
+  {"call": "minimize", "args": [3.0]}, {"shot": "15-战斗中最小化回来"},
+  {"call": "finish_battle"}, {"wait": 3}, {"shot": "16-打完以后"},
+  {"call": "battle", "args": ["day3-1", "wild"]}, {"call": "finish_battle"}, {"wait": 3}, {"shot": "17-路边战斗结果"},
+  {"call": "window_mode", "args": [2]}, {"shot": "18-结果页全屏"},
+  {"call": "window_mode", "args": [0]},
+  {"call": "act", "args": [{"do": "next"}]}, {"wait": 3}, {"shot": "19-结果页点继续以后"},
+  {"call": "done"}
+ ]
+}

@@ -92,7 +92,12 @@ class Scene(items.Tier):
     def layers_png(self):
         size = (W, H)
         view = (0, 0, W, H)
-        out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        detached, removed = self.detach(view, size)
+        try:
+            out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        finally:
+            for parent, i, el in reversed(removed):
+                parent.insert(i, el)
         for line, hole in (("sky", "sky_belly"), ("ground", "belly")):
             if line in out and hole in out:
                 ink = out[line]
@@ -108,6 +113,7 @@ class Scene(items.Tier):
             dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
             mask = out["sky_belly"]
             mask.putalpha(ImageChops.subtract(mask.getchannel("A"), dark))
+        self.detached = detached
         if FADE_ON:
             # 背景整层往纸色混，远景子组 id="far" 再淡一档；居民、主角是另画的，保持全黑（统筹 12-27）
             far = self.far_only(view, size)
@@ -122,6 +128,38 @@ class Scene(items.Tier):
                 out["sky"] = fade(out["sky"], FADE)
         return out
 
+    DETACH = ("plank", "logo")   # 标题：ground 里这两组单独出图，程序让 plank 绕 pivot 一沉一浮、logo 叠在最上（统筹 12-27）
+    # 结局各给一处慢动作（统筹 12-27）：这一组单独出图，程序让它动，其余不动
+    MOVE = {"ending_settle": "hero", "ending_moved": "hero", "ending_flat": "sealed", "ending_household": "splash"}
+
+    def _group(self, gid):
+        ground = self.layers.get("ground")
+        return None if ground is None else next((el for el in ground.iter() if el.get("id") == gid), None)
+
+    def detach(self, view, size):
+        """{组名: 单独的图}，并把这些组从 ground 里拿掉（调用方渲染完 ground 再还原）。"""
+        res, removed = {}, []
+        name = Path(self.path).stem
+        for gid in self.DETACH + ((self.MOVE[name],) if name in self.MOVE else ()):
+            el = self._group(gid)
+            if el is None:
+                continue
+            body = items.ET.tostring(el, encoding="unicode")
+            res[gid] = items.raster(f'<svg xmlns="{items.SVG}" width="{size[0]}" height="{size[1]}" viewBox="0 0 {W} {H}">{body}</svg>')
+            parent = next(p for p in self.layers["ground"].iter() if el in list(p))
+            removed.append((parent, list(parent).index(el), el))
+            parent.remove(el)
+        return res, removed
+
+    def pivot(self):
+        el = self._group("pivot")
+        if el is None:
+            return None
+        body = items.ET.tostring(el, encoding="unicode")
+        pic = items.raster(f'<svg xmlns="{items.SVG}" width="{W // 4}" height="{H // 4}" viewBox="0 0 {W} {H}">{body}</svg>')
+        box = pic.getchannel("A").getbbox()
+        return [round((box[0] + box[2]) / 2 * 4), box[1] * 4] if box else None
+
     def _far(self):
         ground = self.layers.get("ground")
         return None if ground is None else next((el for el in ground.iter() if el.get("id") == "far"), None)
@@ -134,6 +172,14 @@ class Scene(items.Tier):
         return items.raster(f'<svg xmlns="{items.SVG}" width="{size[0]}" height="{size[1]}" viewBox="0 0 {W} {H}">{body}</svg>')
 
     def render_without_far(self, view, size):
+        _, removed = self.detach(view, size)
+        try:
+            return self._render_without_far(view, size)
+        finally:
+            for parent, i, el in reversed(removed):
+                parent.insert(i, el)
+
+    def _render_without_far(self, view, size):
         far = self._far()
         parent = next(el for el in self.layers["ground"].iter() if far in list(el))
         i = list(parent).index(far)
@@ -191,11 +237,13 @@ def run(keys, src, out, write, from_png, engine):
     bad = 0
     for name in keys:
         svg = src / f"{name}.svg"
+        scene_obj = None
         if from_png:
             layers, problems, layout = png_layers(name), [], LAYOUT.get(name, "特例")
         elif svg.exists():
             s = Scene(svg)
             layers, problems, layout = s.layers_png(), s.problems(), s.root.get("data-layout") or ""
+            scene_obj = s
         else:
             print("没有源稿", svg.name)
             bad += 1
@@ -219,6 +267,11 @@ def run(keys, src, out, write, from_png, engine):
                     pic = mask
                     entry[k] = list(a.getbbox())
                 pic.save(out / f"{name}{suffix}.png")
+            for gid, pic in getattr(scene_obj, "detached", {}).items() if scene_obj else []:
+                pic.save(out / f"{name}-{gid}.png")
+                entry[gid] = list(pic.getchannel("A").getbbox() or [])
+            if scene_obj and scene_obj.pivot():
+                entry["pivot"] = scene_obj.pivot()
             meta["scenes"][name] = entry
     if write and meta["scenes"]:
         path = out / "meta.json"

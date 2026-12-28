@@ -291,6 +291,12 @@ func send(action: Dictionary) -> void:
 	acted.emit(action)
 
 func _draw() -> void:
+	var _c := FrameCost.begin()
+	__draw_raw()
+	FrameCost.add("画页面", _c)
+	
+
+func __draw_raw() -> void:
 	if view.is_empty():
 		return
 	margin = ((size-Vector2(1920,1080))*0.5).round()
@@ -1041,6 +1047,17 @@ func take(z: Dictionary) -> void:
 
 func drop(_z: Dictionary) -> void:
 	held = {}
+
+## 鼠标按着（正拖着一件）的时候窗口失去焦点：松手那一下收不到，回来以后东西还粘在指针上，下一次点哪儿就放到哪儿。
+## 失焦当场放回去。键盘拿起的不算（那是不按着键的）。
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT) and not pressed.is_empty():
+		pressed = {}
+		if dragged:
+			held = {}
+		dragged = false
+		queue_redraw()
+
 
 func _gui_input(event: InputEvent) -> void:
 	if overlay == "terms" and event is InputEventMouseButton and event.pressed \

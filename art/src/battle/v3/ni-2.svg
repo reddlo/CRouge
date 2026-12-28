@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512" stroke-linejoin="round" stroke-linecap="round">
+  <g id="body">
+    <path d="M96 464Q48 464 48 424C48 350 139 389 157 280C183 118 237 48 380 48C494 48 531 137 617 120C774 89 836 172 858 273C880 374 976 345 976 420Q976 464 929 464Z" fill="#594469" stroke="#594469" stroke-width="32" />
+  </g>
+  <g id="rim">
+    <path d="M96 464Q48 464 48 424C48 350 139 389 157 280C183 118 237 48 380 48C494 48 531 137 617 120C774 89 836 172 858 273C880 374 976 345 976 420Q976 464 929 464Z" fill="none" stroke="#181926" stroke-width="32" />
+  </g>
+  <g id="cut">
+    <path d="M270 213Q296 136 362 131" fill="none" stroke="#FFFCF3" stroke-width="58" />
+    <path d="M652 393L770 390" fill="none" stroke="#181926" stroke-width="21" />
+  </g>
+</svg>

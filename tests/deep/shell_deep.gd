@@ -21,7 +21,7 @@ func _run() -> void:
 		if args[i] == "--only" and i + 1 < args.size():
 			only = args[i + 1]
 	for name: String in ["wild_outcome_after_pause", "pause_dropped_while_busy", "view_is_own_copy", "settle_twice", "kill_between_meta_and_clear",
-			"seen_scenes_survive_boot", "seen_items_book", "unsettled_then_new", "no_growth", "no_preview_while_busy", "kill_mid_clear"]:
+			"seen_scenes_survive_boot", "seen_items_book", "unsettled_then_new", "no_growth", "no_preview_while_busy", "kill_mid_clear", "stale_confirm_buttons"]:
 		if only != "" and only != name:
 			continue
 		var before := fails.size()
@@ -287,6 +287,7 @@ func unsettled_then_new() -> void:
 	if m.dialog.is_open():
 		m.dialog._pick(1)
 	ok(int(m.meta.get("runs", 0)) == runs + 1, "那一局补并进了记录（局数 %d → %d）" % [runs, int(m.meta.get("runs", 0))])
+	await _settle(m)  # 新开一局在后台算（外壳线 12-27），等它算完再看
 	ok(not m.state.is_empty() and str(m.state.get("phase", "")) != "end", "新的一局开起来了")
 	ok(not Array(DirAccess.get_files_at(m.store.dir)).any(func(n: String) -> bool: return n.begins_with("abandoned-")), "打完的局没被当成弃掉的局另存")
 	m.state = {}
@@ -375,3 +376,27 @@ func kill_mid_clear() -> void:
 	ok(peek.is_empty() or str(peek.get("phase", "")) == "end", "重开以后盘上不是早先那一步的旧局（现在是 %s 第 %d 天）" % [peek.get("phase", "没有"), int(peek.get("day", 0))])
 	ok(int(again.meta.get("runs", 0)) == runs, "局数没多算")
 	await _done(again)
+
+
+## 热区是上一帧画的。同一帧里先取消了合成确认、又点到确认钮；图鉴里先换了分页、又点到旧分类：都不许报脚本错。
+func stale_confirm_buttons() -> void:
+	var guard: Object = preload("res://tests/run/err_guard.gd").new()
+	OS.add_logger(guard)
+	var m := await _main("stale")
+	m.new_run()
+	await _settle(m)
+	var page: Control = m.stage.page()
+	for id: String in ["merge", "nest", "exchange"]:
+		page.activate({"id": id, "action": {}, "card": {}, "why": "", "lift": false})
+	m.on_action({"do": "pause"})
+	m.on_action({"do": "seen"})
+	await process_frame
+	var book: Control = m.stage.page()
+	book.select_tab(4)
+	book.activate({"id": "family7", "action": {}, "card": {}, "why": "", "lift": false})
+	book.select_tab(0)
+	book.activate({"id": "family7", "action": {}, "card": {}, "why": "", "lift": false})
+	OS.remove_logger(guard)
+	ok(guard.hits.is_empty(), "点到过时的按钮报了脚本错：%s" % [guard.hits.slice(0, 2)])
+	m.state = {}
+	await _done(m)
