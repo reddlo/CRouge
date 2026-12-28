@@ -4,6 +4,7 @@ signal acted(action: Dictionary)
 
 const L := preload("res://src/view/screens/layout16.gd")
 const Mini := preload("res://src/view/battle/seesaw_mini.gd")
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -827,11 +828,20 @@ func system_keys() -> void:
 			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
 		sys_key(id,r,L.SYS_KEYS[k][1])
 
-## 系统键：细线描边、没有实心底、字小。
+## 系统键（统筹 12-28 界面零件）：btn-system 四种状态，左边一个细线白图标，字在右边。
+const SYS_ICONS := {"seen":"sys-book","terms":"sys-word","settings":"sys-gear","pause":"sys-pause"}
+
 func sys_key(id: String, r: Rect2, label: String) -> void:
-	var hot: bool = focus_id == id
-	draw_rect(r,PAPER if hot else Color(PAPER,0.7),false,2)
-	words(r.grow(-4),label,24,PAPER,false,1)
+	var down: bool = str(pressed.get("id","")) == id
+	UI.draw(self,"btn-system-"+UI.state(true,down,focus_id == id),r)
+	var dy: float = 4.0 if down else 0.0
+	var icon: String = str(SYS_ICONS.get(id,""))
+	# 大字号下「名词解释」放不下图标就只写字（字不缩）
+	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
+		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
+	else:
+		UI.at(self,icon,r.position+Vector2(24,30+dy))
+		words(Rect2(r.position.x+40,r.position.y+dy,r.size.x-42,r.size.y),label,24,PAPER,false,1)
 	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
 	target(id,r,action)
 
@@ -862,6 +872,10 @@ func mine_edge() -> void:
 	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
 
 func life(at: Vector2, lost: bool) -> void:
+	if UI.has("life-full"):
+		# 零件是 64 见方（含留白），杯身约 46 宽：中心对着原来那只杯子的中心
+		UI.at(self,"life-lost" if lost else "life-full",at+Vector2(24,26))
+		return
 	if lost:
 		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
 		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
@@ -940,6 +954,9 @@ const IDLE_INK := Color("5f5b66")
 
 func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 		live: bool = false, why: String = "", point: int = 36) -> void:
+	if UI.has("btn-next-normal"):
+		_kit_button(id,rect,label,action,live,why,point)
+		return
 	var active: bool = live and why.is_empty() and primary(id)
 	var fill: Color = LIVE if active else INK
 	var fg: Color = INK if active else PAPER
@@ -966,6 +983,35 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,fg,false,1)
 	else:
 		words(rect.grow(-4),label+" · "+why,24,fg,false,1)
+	target(id,rect,action,why)
+
+## 界面零件的按键（统筹 12-28）：主按钮用 btn-next（橙），别的用 btn-action（墨）；四种状态按能不能点、
+## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
+const IDLE_TEXT := Color("63606a")
+
+func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
+	var active: bool = live and why.is_empty() and primary(id)
+	var group: String = "btn-next-" if active or (live and why != "") else "btn-action-"
+	var down: bool = str(pressed.get("id","")) == id and why == ""
+	UI.draw(self,group+UI.state(why == "",down,focus_id == id),rect)
+	var fg: Color = INK if active else PAPER
+	if why != "":
+		fg = IDLE_TEXT
+	var box: Rect2 = rect
+	if down:
+		box.position.y += 4
+	var narrow: bool = rect.size.x < 320
+	if group == "btn-next-" and rect.size.x >= 320:
+		# 下一步键右边一个图标（中心离右边 39）；不能点时换封签
+		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
+		box = box.grow_individual(-60,0,-60,0) if box.size.x > 420 else box
+	if why == "":
+		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+	elif rect.size.y >= 80 or narrow:
+		words(Rect2(box.position,Vector2(box.size.x,box.size.y*0.5)),label,24 if narrow else 28,fg,true,1)
+		words(Rect2(box.position+Vector2(0,box.size.y*0.5),Vector2(box.size.x,box.size.y*0.5)),why,24,fg,false,1)
+	else:
+		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)
 
 func open_panel(id: String) -> void:

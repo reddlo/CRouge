@@ -37,14 +37,6 @@ func activate(z: Dictionary) -> void:
 func default_reading() -> Dictionary:
 	return {}
 
-## 路口卡片上方只画那地方的样子，不画悬着的居民（缩小以后站不到板上，像挂在半空）。
-var _scenery_only: bool = false
-
-func standing(who: String, x: float, y: float, span: float, state: String = "idle") -> void:
-	if _scenery_only:
-		return
-	super.standing(who,x,y,span,state)
-
 ## 卡片标题：摊子写「……的商店」。
 static func place_title(place: Dictionary) -> String:
 	var name: String = str(place.name)
@@ -81,7 +73,9 @@ func paint() -> void:
 		organize()
 		return
 	paper()
-	world.paint_sky(self,margin,1.0)
+	# 统筹 12-28：左侧场景（天和前景）整组淡到两成，只当底色
+	world.paint(self,margin,1.0)
+	draw_rect(Rect2(-margin.x,L.STAGE.position.y,L.STAGE.size.x+margin.x,L.STAGE.size.y),Color(BASE,STAGE_VEIL))
 	header()
 	side_panel()
 	for i: int in body.options.size():
@@ -101,7 +95,6 @@ func hit(pos: Vector2) -> Dictionary:
 
 ## 16：三个去处排在场景区左边三分之二，一张卡一个去处：上面是那里的样子（原画按 0.7 缩），下面是牌子。
 const CARD_W := 408.0
-const ART_K := 0.5
 
 ## 右边说明栏：选中的去处是什么、去了能得到什么。
 func destination_note() -> void:
@@ -109,9 +102,13 @@ func destination_note() -> void:
 		return
 	var place: Dictionary = body.options[chosen]
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
-	var r: Rect2 = L.READ
-	words(Rect2(r.position.x,r.position.y,r.size.x,60),place_title(place),40,INK,true)
-	words(Rect2(r.position.x,r.position.y+62,r.size.x,40),"%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))],26,PLUM,false)
+	# 钉扣说明卡（info-frame）：标题左边留 26、右端让出纸夹；地点行前一个地点图标，下面一道分隔线
+	UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
+	var r := Rect2(1323,104,556,L.READ.size.y)
+	words(Rect2(r.position.x,r.position.y,r.size.x-104,60),place_title(place),40,INK,true)
+	UI.at(self,"icon-pin",Vector2(r.position.x+17,r.position.y+79))
+	words(Rect2(r.position.x+42,r.position.y+60,r.size.x-42,40),"%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))],26,PLUM,false)
+	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+103,r.size.x,8))
 	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
 	var gain: String = gain_line(place)
 	if gain == "":
@@ -127,48 +124,16 @@ func path(i: int, place: Dictionary) -> void:
 	var action: Dictionary = {"do":"go","i":int(place.i)}
 	option(id)
 	target(id,Rect2(cx,96,CARD_W,672),action)
-	# 那里的样子：原来按 582 宽画的一套，整体缩到这张卡里。
-	var x0: float = 45 + i*619
-	var y: float = [378,404,391][i]
-	var tilt: float = [31,-36,22][i]
-	# 图和卡片同宽、底边对齐：原画的 x0..x0+582 正好落进这张卡，底边（板下沿）对到卡片上沿。
-	# 第二个摊的店主挂在摊棚右边，原画往右伸得多，往左挪一点，不伸进隔壁那栏。
-	var shift: float = [0.0,-46.0,0.0][i]
-	var origin := Vector2(cx+(CARD_W-700*ART_K)*0.5+60*ART_K+shift,412)-Vector2(x0,y+56)*ART_K
-	draw_set_transform(margin+origin,0,Vector2(ART_K,ART_K))
-	_scenery_only = true
-	# 店的牌用店主本人、事件的牌用当事居民的平常态立绘，站在牌顶那块小板上；没有居民的才用场景地标（统筹 12-27）
-	var who: String = str(place.get("who",""))
-	var has_who: bool = who != "" and who != "<null>" and str(place.kind) != KIND_WILD
-	var landmark: bool = not has_who and i == 0 and world.landmark(self,Vector2(x0+2,y+16))
-	var wild_drawn: bool = false
-	if str(place.kind) == KIND_WILD and not landmark:
-		_scenery_only = false
-		wild_drawn = wild_standing(str(place.get("name","")),Vector2(x0+292,y+tilt*0.5+4),230)
-		_scenery_only = true
-		if not wild_drawn:
-			weeds(Vector2(x0+66,y-144))
-	elif not has_who and not landmark and str(place.kind) == KIND_SHOP:
-		stall(Vector2(x0+45,y-233),place,i)
-	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))
-	beam(Rect2(x0,y,581,49),tilt)
-	_scenery_only = false
-	if has_who:
-		standing(who,x0+292,y+tilt*0.5+4,300,"idle")
-	draw_set_transform(margin)
-	if str(place.kind) == KIND_WILD:
-		for j: int in place.get("loot",[]).size():
-			var drop_card: Dictionary = place.loot[j]
-			item(drop_card,Rect2(origin+Vector2(x0+258+j*127,y-111)*ART_K,Vector2(126,124)*ART_K))
-	# 牌子：只有名字那一条是能点的样子，其余直接写字。
-	var ticket := Rect2(cx,420,CARD_W,348)
-	# 选中：底色加粗描边，不用橙色（橙色只给主按钮）。
-	draw_rect(ticket,PAPER.lerp(GREEN,0.18) if selected else PAPER)
-	draw_rect(ticket,INK,false,8 if selected else 3)
-	draw_rect(Rect2(cx,420,CARD_W,64),INK)
-	words(Rect2(cx+16,422,CARD_W-24,60),"%d   %s" % [i+1,place_title(place)],36,PAPER,true)
+	scene_art(i,place,cx)
+	# 牌子（统筹 12-28 界面零件）：map-card-类别，选中换 -selected 并在说明行叠勾签；右上角是类别角标。
+	var kind_key: String = card_kind(place)
+	UI.draw(self,"map-card-%s%s" % [kind_key,"-selected" if selected else ""],Rect2(cx-5,415,CARD_W+10,358))
+	UI.at(self,"map-mark-"+kind_key,Vector2(cx,420)+MARK_AT)
+	words(Rect2(cx+16,422,CARD_W-24-MARK_ROOM,60),"%d   %s" % [i+1,place_title(place)],36,PAPER,true)
 	var weight: String = str(place.get("weight",""))
 	var span: float = CARD_W-32
+	if selected:
+		UI.at(self,"map-wild-chosen" if kind_key == "wild" else "map-chosen",Vector2(cx,420)+(WILD_CHOSEN_AT if kind_key == "wild" else CHOSEN_AT))
 	if weight != "":
 		# 路边战斗写难度（骨架给 简单 / 普通 / 困难）
 		words(Rect2(cx+CARD_W-196,492,180,38),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
@@ -196,6 +161,54 @@ func path(i: int, place: Dictionary) -> void:
 			if not tall:
 				words(Rect2(cx+16,764-gain_h,CARD_W-32,gain_h),gain,24,INK,true,0,3)
 
+## 牌子零件的类别名：店、事件、路边战斗。
+static func card_kind(place: Dictionary) -> String:
+	match str(place.kind):
+		KIND_SHOP: return "shop"
+		KIND_WILD: return "wild"
+	return "event"
+
+const STAGE_VEIL := 0.79            # 场景上盖一层纸色，剩两成
+const MARK_AT := Vector2(368,32)     # 角标中心，相对牌子内容原点
+const MARK_ROOM := 56.0              # 名字给角标让出的宽
+const CHOSEN_AT := Vector2(359,98)   # 选中勾签中心（路边战斗用窄的，在难度左边）
+const WILD_CHOSEN_AT := Vector2(188,98)
+const PLANK_Y := 381.0               # 小摊板（含透明边）上沿；人和东西的脚落在 FEET_Y
+const FEET_Y := 390.0
+
+## 牌顶那块地方：小摊板在脚下；店是店棚＋店主＋店前两枚币，事件是当事居民＋话框，路边战斗是野物＋草丛＋奖励。
+## 零件按第一列的参考位置给，整组平移到本列（列中心 = 牌子中线）。
+func scene_art(i: int, place: Dictionary, cx: float) -> void:
+	var ax: float = cx+CARD_W*0.5
+	var dx: float = ax-220.5
+	var who: String = str(place.get("who",""))
+	var has_who: bool = who != "" and who != "<null>" and str(place.kind) != KIND_WILD
+	match card_kind(place):
+		"shop":
+			UI.draw(self,"map-stall",Rect2(UI.rect("map-stall").position+Vector2(dx,0),UI.size("map-stall")))
+			if has_who:
+				standing(who,ax,FEET_Y,250,mood(place))
+			UI.at(self,"map-change",Vector2(ax+129.5,368))
+		"wild":
+			UI.at(self,"map-grass",Vector2(ax+123.5,385))
+			draw_set_transform(margin+Vector2(ax-137.5,FEET_Y-6),0,Vector2(0.6,0.6))
+			UI.at(self,"map-grass",Vector2.ZERO)
+			draw_set_transform(margin)
+			if not wild_standing(str(place.get("name","")),Vector2(ax,FEET_Y),230):
+				weeds(Vector2(ax-160,FEET_Y-150))
+			var loot: Array = place.get("loot",[])
+			for j: int in loot.size():
+				var c := Vector2(ax+21.5-(loot.size()-1-j)*72,355)
+				UI.at(self,"map-prize",c)
+				item(loot[j],Rect2(c-Vector2(28,28),Vector2(56,56)))
+		_:
+			if has_who:
+				standing(who,ax,FEET_Y,260,"idle")
+				UI.at(self,"map-speech",Vector2(ax+74,165))
+			else:
+				world.landmark(self,Vector2(ax-188,FEET_Y-12))
+	UI.draw(self,"map-plank",Rect2(ax-190.5,PLANK_Y,381,42))
+
 func delivery(place: Dictionary, x: float) -> bool:
 	if not bool(place.get("deliver",false)):
 		return false
@@ -212,67 +225,6 @@ func delivery(place: Dictionary, x: float) -> bool:
 		words(r.grow(-3),label,26,PLUM,false,1)
 		return true
 	return false
-
-func stall(p: Vector2, place: Dictionary, i: int) -> void:
-	var who: String = place.who
-	if who == "倒倒":
-		hanging(p,true,mood(place))
-	elif who == "漏网" or who == "浅浅":
-		fishing(p)
-		standing(who,p.x+258,p.y+240,170,mood(place))
-	elif who == "一堆":
-		standing(who,p.x+239,p.y+228,258,mood(place))
-	elif i == 1:
-		hanging(p,false)
-		standing(who,p.x+247,p.y+227,174,mood(place))
-	elif i == 2:
-		fishing(p)
-		standing(who,p.x+258,p.y+242,164,mood(place))
-	else:
-		awning(p)
-		standing(who,p.x+240,p.y+251,161,mood(place))
-
-func hanging(p: Vector2, keeper: bool = true, state: String = "idle") -> void:
-	shape([60,227,40,-26,72,-28,106,235],INK,p)
-	shape([416,221,436,22,465,16,452,226],INK,p)
-	beam(Rect2(p+Vector2(13,-12),Vector2(458,29)),36)
-	draw_line(p+Vector2(89,39),p+Vector2(39,61),GREEN,12)
-	draw_line(p+Vector2(435,62),p+Vector2(482,54),GREEN,11)
-	if keeper:
-		person("倒倒",Rect2(p+Vector2(146,6),Vector2(226,226)),state)
-
-	# 路口卡片上不挂货：榔头、齿轮是商店里卖的，不挂在架子上，缩小后像飘在半空（主人 12-27）。
-	if _scenery_only:
-		return
-	for j: int in 2:
-		var x: int = 143+202*j
-		draw_line(p+Vector2(x,18),p+Vector2(x,123-j*52),INK,8)
-		item({"id":["langtou","qizi"][j],"name":["榔头","齿轮"][j]},
-			Rect2(p+Vector2(x-57,112-j*52),Vector2(121,110)))
-
-func fishing(p: Vector2) -> void:
-	shape([29,267,119,6,150,15,72,263],INK,p)
-	shape([399,270,318,-16,356,-28,450,275],INK,p)
-	shape([91,79,108,43,149,55,131,89],GREEN,p)
-	shape([331,60,314,20,362,19,371,52],PLUM,p)
-	var rope := PackedVector2Array([p+Vector2(114,44),p+Vector2(198,90),p+Vector2(277,74),p+Vector2(343,23)])
-	draw_polyline(rope,INK,10)
-	for j: int in 6:
-		var u: float = j/5.0
-		var x: float = 125+u*214
-		var y: float = 41+sin(u*PI)*55-u*11
-		draw_polyline(PackedVector2Array([p+Vector2(x,y),p+Vector2(x-35,151),p+Vector2(x+8,203)]),GREEN,6)
-		draw_line(p+Vector2(x,152),p+Vector2(x+39,200),INK,6)
-
-
-func awning(p: Vector2) -> void:
-	shape([43,251,49,69,84,72,85,257,44,258],INK,p)
-	shape([389,262,390,72,424,64,434,269],INK,p)
-	shape([0,75,117,0,342,9,490,93,455,137,355,96,279,132,155,90,42,121],INK,p)
-	shape([41,124,117,0,163,2,154,91],GREEN,p)
-	shape([236,6,301,6,356,95,279,132],GREEN,p)
-	shape([73,52,147,23,108,44],PAPER,p)
-
 
 func weeds(p: Vector2) -> void:
 	shape([124,158,79,90,33,80,74,75,98,89,62,21,108,76,127,132,159,65,147,146,211,96,156,159],GREEN,p)

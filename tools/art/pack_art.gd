@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/art/pack_art.gd [--check]
 ## --check 只查每张 .bc7z 在不在、跟导入结果对不对得上，不写文件（tools/export/release.py 打完包再查一遍）。
 
-const DIRS := ["res://assets/art/scenes/", "res://assets/art/scenes/v3/"]
+const DIRS := ["res://assets/art/scenes/", "res://assets/art/scenes/v3/", "res://assets/art/ui/v3/"]   # ui/v3：白天界面零件（统筹 12-28）
 
 
 func _initialize() -> void:

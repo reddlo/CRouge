@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="84" viewBox="0 0 218 84" data-at="525 419" data-pivot="109 42" data-margins="96 26 18 22" data-stretch="96 26 104 36" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>折价签</title>
+  <g transform="translate(109 42) scale(1.5)">
+    <path d="M-51 -19H63Q68 -19 68 -14V14Q68 19 63 19H-51L-68 6V-6Z" fill="#fffcf3" stroke="#181926" stroke-width="2.5" />
+    <circle cx="-56" cy="0" r="4.1" fill="#181926" />
+    <circle cx="-56" cy="0" r="1.8" fill="#fffcf3" />
+    <path d="M-56 0Q-76 -13 -64 -25" fill="none" stroke="#594469" stroke-width="2.35" />
+    <path d="M-41 4L-12 -5" fill="none" stroke="#594469" stroke-width="2.4" />
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="514" height="296" viewBox="0 0 514 296" data-at="63 333" data-pivot="257.0 148.0" stroke-linecap="round" stroke-linejoin="round">
+  <title>落币动线</title>
+  <g transform="translate(-63 -333) scale(1.5)">
+    <path d="M46 251L58 266M61 246L69 257M126 274L132 286M371 228L360 240M374 248l-7 7 M295 226l-8 11M201 248L197 258" fill="none" stroke="#181926" stroke-width="3.3" />
+    <g transform="translate(124 394) rotate(-48) scale(0.9)">
+      <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+    </g>
+    <g transform="translate(349 383) rotate(92) scale(1.12)">
+      <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+    </g>
+  </g>
+</svg>

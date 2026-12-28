@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="277" height="239" viewBox="0 0 277 239" data-at="4 91" data-pivot="138.5 119.5" data-margins="45 55 45 48" data-stretch="45 55 187 136" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>单格货架</title>
+  <g transform="translate(-4 -91) scale(1.5)">
+    <rect x="14" y="73" width="158.1667" height="128" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.35" />
+    <rect x="8.65" y="63.65" width="168.3667" height="11.7" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.3" />
+    <rect x="10.3" y="71.75" width="165.0667" height="1.95" rx="0" fill="#dcd7c9" />
+    <path d="M10.3 71.9h165.0667" fill="none" stroke="#181926" stroke-width="1.716" />
+    <path d="M32.75 67.25l21.2867 -.5m5 .1h4.12 M137.4667 67.4h15.45" fill="none" stroke="#181926" stroke-width="1.353" />
+    <circle cx="17" cy="67.4" r="1.59" fill="#181926" />
+    <circle cx="168.6667" cy="67.4" r="1.59" fill="#181926" />
+    <rect x="8.0" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M12.6 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="174.6667" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M179.2667 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="5.85" y="199.85" width="171.9667" height="16.3" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.7" />
+    <rect x="7.7" y="211.0" width="168.2667" height="3.3" rx="0" fill="#dcd7c9" />
+    <path d="M7.7 211.2h168.2667" fill="none" stroke="#181926" stroke-width="1.924" />
+    <path d="M30.35 205.0l21.7827 -.5m5 .1h4.216 M137.5067 205.2h15.81" fill="none" stroke="#181926" stroke-width="1.517" />
+    <circle cx="14" cy="205.2" r="2.12" fill="#181926" />
+    <circle cx="169.6667" cy="205.2" r="2.12" fill="#181926" />
+  </g>
+</svg>

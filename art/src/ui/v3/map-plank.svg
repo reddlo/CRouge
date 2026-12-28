@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="381" height="42" viewBox="0 0 381 42" data-at="30 381" data-pivot="190.5 21.0" data-margins="152 14 166 24" data-stretch="152 14 63 4" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>小摊板</title>
+  <g transform="translate(-30 -381) scale(1.5)">
+    <g transform="translate(64 274) rotate(0) scale(1 1)">
+      <path d="M-10 0H10L15 5H-13Z" fill="#748249" stroke="#181926" stroke-width="2.8" />
+    </g>
+    <g transform="translate(230 274) rotate(0) scale(1 1)">
+      <path d="M-10 0H10L15 5H-13Z" fill="#fffcf3" stroke="#181926" stroke-width="2.8" />
+    </g>
+    <rect x="23.0" y="257.0" width="248" height="17" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="4" />
+    <rect x="25" y="268.65" width="244" height="3.35" rx="0" fill="#dcd7c9" />
+    <path d="M25 268.86h244" fill="none" stroke="#181926" stroke-width="2.08" />
+    <path d="M58.8 262.35l31.248 -.5m5 .1h6.048 M212.52 262.56h22.68" fill="none" stroke="#181926" stroke-width="1.64" />
+    <circle cx="31" cy="262.56" r="2.226" fill="#181926" />
+    <circle cx="263" cy="262.56" r="2.226" fill="#181926" />
+  </g>
+</svg>

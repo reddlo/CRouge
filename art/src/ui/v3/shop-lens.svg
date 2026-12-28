@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="282" height="267" viewBox="0 0 282 267" data-at="1454 238" data-pivot="135 118" stroke-linecap="round" stroke-linejoin="round">
+  <title>待选放大镜</title>
+  <g transform="translate(135 118) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1.15)">
+      <g transform="translate(33 33) rotate(-43) scale(1 1)">
+        <rect x="-8" y="-11" width="16" height="73" rx="6" fill="#594469" stroke="#181926" stroke-width="4.6" />
+        <path d="M-7 2H7m-14 46H7" fill="none" stroke="#181926" stroke-width="3.2" />
+        <path d="M-2 12V24" fill="none" stroke="#fffcf3" stroke-width="2.4" />
+      </g>
+      <circle cx="0" cy="0" r="52" fill="#fffcf3" stroke="#181926" stroke-width="5.6" />
+      <circle cx="0" cy="0" r="42" fill="#e6e7d4" stroke="#181926" stroke-width="3.5" />
+      <path d="M-34 -10Q-30 -27 -16 -30" fill="none" stroke="#fffcf3" stroke-width="3" />
+      <g transform="translate(-47 -37) rotate(-3) scale(0.95)">
+        <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+      </g>
+      <g transform="translate(55 -23) rotate(95) scale(0.77)">
+        <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+      </g>
+    </g>
+  </g>
+</svg>

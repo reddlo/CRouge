@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="94" viewBox="0 0 220 94" data-at="1489 810" data-pivot="110 9" stroke-linecap="round" stroke-linejoin="round">
+  <title>收录簿</title>
+  <g transform="translate(110 9) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1 1)">
+      <path d="M0 6 Q-26 -5 -60 -1 V38Q-24 35 0 45Q24 35 60 38V-1Q26 -5 0 6Z" fill="#fffcf3" stroke="#181926" stroke-width="3.4" />
+      <path d="M-60 6H-68V46Q-22 42 -8 51H8Q22 42 68 46V6H60M0 6V45" fill="none" stroke="#181926" stroke-width="3.2" />
+      <path d="M-46 10q16 -1 32 4M-46 20q16 -1 24 2" fill="none" stroke="#594469" stroke-width="2.3" />
+      <g transform="translate(32 19) rotate(0) scale(1.1818)">
+        <path d="M-8 -1L-2 6L9 -7" fill="none" stroke="#748249" stroke-width="2.95" />
+      </g>
+    </g>
+  </g>
+</svg>

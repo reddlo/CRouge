@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="74" viewBox="0 0 236 74" data-at="23 99" data-pivot="118.0 37.0" data-margins="46 18 56 28" data-stretch="46 18 134 28" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>分页底</title>
+  <g transform="translate(-23 -99) scale(1.5)">
+    <g transform="translate(17.5 68) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H146.8Q153 0 153 6.2V35L143 45 H6.2 Q0 45 0 38.8Z" fill="#181926" stroke="#181926" stroke-width="2.8" />
+    </g>
+  </g>
+</svg>
