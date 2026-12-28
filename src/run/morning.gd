@@ -29,7 +29,8 @@ static func build(s: Dictionary) -> Variant:
 		var fn := RunWords.fam_name(str(s["fam5"]))
 		items.append({"what": "fam5", "name": fn, "who": str(f5.get("who", "")),
 			"line": str(f5.get("text", "以后商店里会多出：{fam}")).replace("{fam}", fn),
-			"pic": str(f5.get("pic", "")), "try_uid": 0, "try_text": str(f5.get("try", ""))})
+			"pic": str(f5.get("pic", "")), "try_uid": 0, "try_text": str(f5.get("try", "")),
+			"fam": str(s["fam5"]), "show": _fam_show(str(s["fam5"]))})
 	if items.is_empty():
 		return null
 	return {"title": "第%s天清早" % RunEvents.count_words(int(s["day"])), "items": items}
@@ -57,6 +58,25 @@ static func _item(s: Dictionary, what: String) -> Dictionary:
 						out["try_uid"] = int(host["uid"])
 						out["try_text"] = out["try_text"] if out["try_text"] != "" else "把%s拖进%s里试试" % [_name(small), _name(host)]
 						return out
+	return out
+
+
+## 第五族那一课的小图：这一族里一件两格的大件、一件一格的小件（套娃族先拿套盒，画成大盒里套着小件）。
+static func _fam_show(fam: String) -> Array:
+	var ids: Array = RunData.fam_items(fam)
+	var big := "taohe" if fam == "套" and ids.has("taohe") else ""
+	var small := ""
+	for id in ids:
+		var cells := int(RunData.item(str(id)).get("cells", 1))
+		if big == "" and cells == 2:
+			big = str(id)
+		elif small == "" and cells == 1:
+			small = str(id)
+	var out: Array = []
+	for id in [big, small]:
+		if id != "":
+			var it: Dictionary = RunData.item(id)
+			out.append({"id": id, "name": str(it.get("name", "")), "cells": int(it.get("cells", 1)), "tier": 0})
 	return out
 
 

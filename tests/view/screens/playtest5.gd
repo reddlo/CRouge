@@ -164,7 +164,7 @@ func k5() -> void:
 	var src := "res://assets/art/items/menhu/"
 	var art: Dictionary = ItemArt._read(src,0,false)
 	art.cuts = null
-	ItemArt._cache["nocuts/nocuts/0"] = art
+	ItemArt._cache["nocuts/0"] = art
 	for mode: String in ["card","fill","shelf","battle"]:
 		var view := ItemView.new()
 		view.size = Vector2(200,200)
@@ -175,7 +175,7 @@ func k5() -> void:
 		check(not bool(mat.get_shader_parameter("show_cuts")),"%s：没有刀痕层还开了刀痕" % mode)
 		check((view.get("_shown") as Rect2).has_area(),"%s：没有刀痕层时没画出图" % mode)
 		view.free()
-	ItemArt._cache.erase("nocuts/nocuts/0")
+	ItemArt._cache.erase("nocuts/0")
 
 ## 卡头本事另起一行做成小标签：右侧说明栏里标签都画出来、不出栏；悬停出名词解释，点一下到词表那一条。
 func k6() -> void:

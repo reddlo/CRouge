@@ -112,7 +112,7 @@
       "reply": {
         "who": "封口",
         "text": "请勿量。",
-        "aside": "盖沿压着一张条：「{next_trick}」"
+        "aside": "盖沿压着一张条，写着它明晚的打法：「{next_trick}」"
       },
       "later": []
     }

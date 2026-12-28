@@ -73,6 +73,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	_opening_depth()
 	hurried.clear()
 	_hurry_src.clear()
+	pushes.clear()
 	tracks.clear()
 	buckets = [Motion.track("bucket0"), Motion.track("bucket1")]
 	_snapshots.clear()
@@ -86,6 +87,7 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 		_apply(score.events[i])
 		diff_changes[i] = int(state.diff) - diff
 		totals[i] = int(state.pressure[0]) + int(state.pressure[1])
+		_note_push(score.events[i], diff_changes[i])
 	_pick_banners()
 	# 每件上了架的物品都有水账，没受过力的也照样轻轻起伏
 	for ref: String in cards:
@@ -94,6 +96,57 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, catalog: Variant,
 	cursor = score.events.size() - 1
 	seek(-1)
 	return true
+
+## 谁放的块最压秤（第六轮试玩二 1：输了看不出为什么）：每件物品放下的块一共给自己那边加了多少总重、
+## 落在哪一段（按加的重量算哪段最多）。只算「落」，倍数照落下那一刻的算。
+var pushes: Dictionary = {}
+
+func _note_push(e: Dictionary, change: int) -> void:
+	if e.k != "落" or not names.has(e.s):
+		return
+	var side := actor_side(e.s)
+	var gained := change * (1 if side == 0 else -1)
+	if gained <= 0:
+		return
+	var row: Dictionary = pushes.get(e.s,{"ref":e.s,"side":side,"total":0,"segs":{}})
+	row.total = int(row.total) + gained
+	var seg := clampi(int(str(e.o)[2]),1,3) if str(e.o).length() > 2 and str(e.o)[2].is_valid_int() else 0
+	var key := "%d×%d" % [seg,arm_at(e.o)]
+	row.segs[key] = int(row.segs.get(key,0)) + gained
+	pushes[e.s] = row
+
+## 第八晚的钉子（第六轮试玩二 2）：引擎每拍看 diff×nail_div ≥ 开场线×(已崩+1) 就崩一根。
+## 给画面：共几根、还剩几根、现在比它重多少、再重多少崩下一根（还没比它重时 ahead 为假）。
+static var _nail_div := 0
+func nail_info() -> Dictionary:
+	var total := int(options.get("nails",0))
+	var left := int(state.nails)
+	if total <= 0 or left <= 0:
+		return {}
+	if _nail_div <= 0:
+		var rules: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/rules.json"))
+		_nail_div = maxi(1,int(rules.get("nail_div",4)) if rules is Dictionary else 4)
+	var popped := total-left
+	var need := ceili(float(start_line*(popped+1))/_nail_div)
+	var d := int(state.diff)
+	return {"total":total,"left":left,"diff":d,"need":need,"more":maxi(0,need-d),"ahead":d > 0}
+
+## 这一边最压秤的那件：{ref, total, seg, arm, share}（share 是那一段占它总量的几成）；没有给空。
+func top_push(side: int) -> Dictionary:
+	var best: Dictionary = {}
+	for ref: String in pushes:
+		var row: Dictionary = pushes[ref]
+		if int(row.side) == side and (best.is_empty() or int(row.total) > int(best.total)):
+			best = row
+	if best.is_empty():
+		return {}
+	var top_key := ""
+	for k: String in best.segs:
+		if top_key == "" or int(best.segs[k]) > int(best.segs[top_key]):
+			top_key = k
+	var parts := top_key.split("×")
+	return {"ref":best.ref,"total":int(best.total),"seg":int(parts[0]),"arm":int(parts[1]),
+		"share":float(best.segs[top_key])/maxf(1,float(best.total))}
 
 ## 记水账：在这条事件生效前看一眼（倒空前的水位要在清零前取）。
 func _note_water(e: Dictionary, i: int) -> void:
@@ -816,6 +869,13 @@ func fall_text(e: Dictionary) -> String:
 	tail += "，总重 %s%d" % ["+" if signed >= 0 else "−",absi(signed)] if signed else "，总重不变"
 	return "放了%s｜%s" % [what,tail]
 
+## 掉下去的块：这一边真少了多少重（倍数都算进去），没少就是 0；buoyed 为真是气泡顶着、这块本来不算重。
+func lost(e: Dictionary) -> Dictionary:
+	var side := int(e.o[0])
+	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
+	var key := str(e.o).left(4)
+	return {"n": absi(signed), "buoyed": not signed and int(state.weights.get(key+"气",0)) > 0 and not str(e.o).ends_with("气")}
+
 ## 落、减只改一边。直接取日志差值，遇到顶气、临时臂就不写失真的乘式。
 func impact(e: Dictionary) -> String:
 	var side := int(e.o[0])
@@ -827,7 +887,7 @@ func impact(e: Dictionary) -> String:
 		if arm == 1 and key+"0" in state.arms:
 			return "%d，%s，总重不变" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
-			return "%d，气顶住了，总重不变" % n
+			return "%d，气泡顶着，这块不算重" % n
 		return "%d，总重不变" % n
 	if arm * n == absi(signed):
 		return "%d×%d，总重%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]

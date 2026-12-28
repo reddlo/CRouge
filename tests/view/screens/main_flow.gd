@@ -73,8 +73,8 @@ func click_zone(command: String, news_only: bool = false) -> void:
 		screen.click(true)
 		screen.click(false)
 		await frame()
-		if game.busy():
-			await game.worker.done
+		while game.busy():   # 算完以后还要分几帧读下一页的图，等到真的换好页
+			await process_frame
 		await frame()
 		screen = game.stage.page() as Screen
 	if news_only:
@@ -92,8 +92,8 @@ func click_zone(command: String, news_only: bool = false) -> void:
 			screen.click(true)    # 16：路口点一下是选中，再点一下才去
 			screen.click(false)
 	await frame()
-	if game.busy():
-		await game.worker.done
+	while game.busy():   # 算完以后还要分几帧读下一页的图，等到真的换好页
+		await process_frame
 	await frame()
 
 func restore(r: Dictionary) -> void:

@@ -4,14 +4,6 @@ extends RefCounted
 
 const FINAL := "res://assets/art/items/"
 const Cut := preload("res://src/view/common/cut_theme.gd")
-const PILOT := "res://assets/art/fx/pilot/"
-const PILOT_NAMES := {
-	"滚蛋":"gundan", "冷板凳":"lengbandeng", "水涨船":"shuizhangchuan", "搁浅的船":"shuizhangchuan",
-	"落井石":"luojingshi", "压箱底":"yaxiangdi", "拖油瓶":"tuoyouping", "软柿子":"ruanshizi",
-	"墙头草":"qiangtoucao", "半桶水":"bantongshui", "铁公鸡":"tiegongji", "门挡":"mendang",
-	"门槛":"mendang", "漏勺":"loushao", "关不严的龙头":"guanbuyandelongtou", "歪龙头":"guanbuyandelongtou",
-	"大肚缸":"dadugang", "大肚坛":"dadugang", "没底的缸":"dadugang"
-}
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
 static var _marks: Dictionary = {}
@@ -43,6 +35,12 @@ static func mark_name(group: String, id: String) -> String:
 	return str(meta.get("items",{}).get(key,{}).get("name",""))
 
 static func texture(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _texture_raw(path)
+	FrameCost.add("取物品图", _c)
+	return _r
+
+static func _texture_raw(path: String) -> Texture2D:
 	if _textures.has(path):
 		_touch(_textures, path)
 		return _textures[path].tex
@@ -121,6 +119,12 @@ static func _load_any(path: String) -> Texture2D:
 
 ## 立绘：有上限，丢最久没用的（原来看过的全留着，打到第五天就有十六张、一百多 MiB 显存）。
 static func portrait(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _portrait_raw(path)
+	FrameCost.add("取立绘", _c)
+	return _r
+
+static func _portrait_raw(path: String) -> Texture2D:
 	if _portraits.has(path):
 		_touch(_portraits, path)
 		return _portraits[path].tex
@@ -132,6 +136,12 @@ static func portrait(path: String) -> Texture2D:
 
 ## 场景大图的一层：最多留 SCENE_LAYERS 层，丢最久没用的。
 static func scene(path: String) -> Texture2D:
+	var _c := FrameCost.begin()
+	var _r = _scene_raw(path)
+	FrameCost.add("取场景层", _c)
+	return _r
+
+static func _scene_raw(path: String) -> Texture2D:
 	if _big.has(path):
 		_touch(_big, path)
 		return _big[path].tex
@@ -144,15 +154,12 @@ static func scene(path: String) -> Texture2D:
 static func get_art(card: Dictionary) -> Dictionary:
 	var id := str(card.get("id", ""))
 	var tier := clampi(int(card.get("tier", 0)), 0, 3)
-	var alias := str(PILOT_NAMES.get(card.get("name", ""), id))
-	var key := "%s/%s/%d" % [id, alias, tier]
+	var key := "%s/%d" % [id, tier]
 	if _cache.has(key):
 		_tick += 1
 		_cache_used[key] = _tick
 	if not _cache.has(key):
 		var art := _read(FINAL + id + "/", tier, false)
-		if art.is_empty():
-			art = _read(PILOT + alias + "/", tier, true)
 		if _cache.size() >= KEEP:
 			var oldest := ""
 			for k: String in _cache:

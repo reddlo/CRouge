@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="84" viewBox="0 0 42 84" stroke-linejoin="round" stroke-linecap="round" data-anchor="21 5" data-hook="21 82">
+  <g id="stem">
+    <path d="M21 5V43" fill="none" stroke="#181926" stroke-width="7.4" />
+  </g>
+  <g id="hook">
+    <path d="M21 43 C21 50 11 50 11 58 C11 69 31 70 31 58" fill="none" stroke="#181926" stroke-width="7.4" />
+  </g>
+  <g id="socket">
+    <path d="M21 65V73" fill="none" stroke="#181926" stroke-width="7.1" />
+    <rect x="12" y="70" width="18" height="12" rx="3" fill="#181926" />
+  </g>
+</svg>

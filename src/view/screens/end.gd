@@ -76,11 +76,20 @@ func paint() -> void:
 	var still: bool = ENDINGS.has(body.kind) and cards.is_empty() and (body.get("choices",[]).is_empty() or not can("choose"))
 	if still:
 		world.paint(self,margin,1.0)
+		ending_motion()
+	elif str(body.kind) in ["","<null>"] and ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		low_board()
 	else:
-		sky(0.28,Vector2(640,-16))
-		water(PIVOT.y+120)
-		if body.kind != "先住下":
-			far_board(Vector2(8,271))
+		if ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+			# 吞物品那段：天、远景、水用新的最低处整张，板照转（板本身还是程序画的，等板单独出图再换）
+			if world.key != "fengkoujia":
+				world.still("fengkoujia")
+			world.paint(self,margin,1.0,false)
+		else:
+			sky(0.28,Vector2(640,-16))
+			water(PIVOT.y+120)
+			if body.kind != "先住下":
+				far_board(Vector2(8,271))
 		ending_board()
 	var title: String = str(TITLES.get(str(body.kind),"结局：%s" % body.kind)) if str(body.kind) != "" else ("你赢了第八晚" if body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0 else "这一局结束了")
 	Parts.page_bar(self,title,record() if not cards.is_empty() else "",["seen","settings","pause"])
@@ -166,6 +175,63 @@ func record(balanced: bool = false) -> String:
 			values.append(labels[key] % int(body.stats[key]))
 	return ("\n" if balanced else "　").join(values)
 
+## 赢下第八晚（选结局那页）、输光了那页：背景用「最低处」整张（天里有水、远景淡），
+## 提手站在那块大板上，板另一头是封口坛：赢了它受挫歪着，输了提手 down、坛子平常（统筹 12-27）。
+## 崩出来的钉子等新结局图来了再换，先只画提手和坛子。
+## 新结局图各一处慢动作（统筹 12-27），关掉动效时静止：
+## 先住下：提手被盒子拽着轻轻晃；动了一下：提手慢慢往下掉；平：坛子离板一下；本户：板头压进水里的地方一圈圈波纹。
+const MOVES := {"ending_settle":"hero","ending_moved":"hero","ending_flat":"sealed","ending_household":"splash"}
+var _end_meta: Dictionary = {}
+var _clock: float = 0.0
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if motion > 0 and MOVES.has(world.key) and ResourceLoader.exists("res://assets/art/scenes/v3/%s.png" % world.key):
+		_clock += delta
+		set_process(true)
+		queue_redraw()
+
+func ending_motion() -> void:
+	var gid: String = str(MOVES.get(world.key,""))
+	var path: String = "res://assets/art/scenes/v3/%s-%s.png" % [world.key,gid]
+	if gid == "" or not ResourceLoader.exists(path):
+		return
+	if _end_meta.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/scenes/v3/meta.json"))
+		_end_meta = d.get("scenes",{}) if d is Dictionary else {}
+	var box: Array = _end_meta.get(world.key,{}).get(gid,[0,0,3840,2160])
+	var r := Rect2(box[0]*0.5,box[1]*0.5,(box[2]-box[0])*0.5,(box[3]-box[1])*0.5)
+	var tex: Texture2D = Art.scene(path)
+	var t: float = _clock if motion > 0 else 0.0
+	if not is_processing() and motion > 0:
+		set_process(true)
+	match world.key:
+		"ending_settle":
+			var foot := Vector2(r.get_center().x,r.end.y)
+			draw_set_transform(margin+foot,deg_to_rad(1.6)*sin(t*TAU/3.2))
+			draw_texture_rect(tex,Rect2(-foot,Vector2(1920,1080)),false)
+			draw_set_transform(margin)
+		"ending_moved":
+			var dy: float = 18.0*smoothstep(0.0,1.0,fmod(t,4.0)/4.0)
+			draw_texture_rect(tex,Rect2(0,dy,1920,1080),false)
+		"ending_flat":
+			var lift: float = -12.0*pow(maxf(0.0,sin(t*TAU/4.5)),3.0)
+			draw_texture_rect(tex,Rect2(0,lift,1920,1080),false)
+		"ending_household":
+			draw_texture_rect(tex,Rect2(0,0,1920,1080),false)
+			var c := Vector2(r.get_center().x,world.waterline())
+			for i: int in 3:
+				var k: float = fmod(t/2.4+i/3.0,1.0)
+				draw_arc(c,40+180*k,PI*1.05,TAU*0.97,48,Color(Color("#e3faff"),1.0-k),4.0)
+
+func low_board() -> void:
+	if world.key != "fengkoujia":
+		world.still("fengkoujia")
+	world.paint(self,margin,1.0)
+	var won: bool = body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0
+	standing("提手",420,620,300,"idle" if won else "down")
+	standing("封口",1060,620,360,"upset" if won else "idle")
+
 func ending_board() -> void:
 	if body.kind == "先住下":
 		person("提手",Rect2(50,215,704,704),"aloft")
@@ -189,7 +255,10 @@ func ending_board() -> void:
 		person("封口",Rect2(-239,-441,468,468))
 		person("提手",Rect2(-103,-587,230,230))
 	else:
-		person("提手",Rect2(-221,-415,578,578),"last")
+		# 「动了一下」用 last；输光了（没有结局名）用 down；别的结局 idle（统筹 12-27）
+		var kind: String = str(body.get("kind",""))
+		var pose: String = "last" if kind == "动了一下" else ("down" if kind in ["","<null>","null"] else "idle")
+		person("提手",Rect2(-221,-415,578,578),pose)
 	draw_set_transform(margin)
 
 

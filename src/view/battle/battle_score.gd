@@ -198,6 +198,20 @@ static func _place_ok(ref: String, x: Dictionary) -> bool:
 ## 试玩四（乙 0810）：规则内部的「没生效」原因，玩家用不上，画面上不说。
 const QUIET_WHY := ["两秒","同链","三层","太快","套娃","找不到动手的物品","没有能做的事"]
 
+## 「没成」的小字同一件同一句一晚只冒一次（第六轮试玩二 5）：第 i 条是不是这件这句的头一回。
+var _first_notice: Dictionary = {}
+func first_notice(i: int) -> bool:
+	if _first_notice.is_empty():
+		var seen := {}
+		for j: int in events.size():
+			var e: Dictionary = events[j]
+			if e.k in ["没成","到头"]:
+				var key := "%s|%s" % [e.s,str(e.get("x",{}).get("why",""))]
+				_first_notice[j] = not seen.has(key)
+				seen[key] = true
+		_first_notice[-1] = true
+	return bool(_first_notice.get(i,true))
+
 static func quiet_miss(e: Dictionary) -> bool:
 	# 试玩五 0282：「两秒」是从「到头」来的，两种都要藏
 	return e.k in ["没成","到头"] and str(e.get("x",{}).get("why","")) in QUIET_WHY

@@ -44,11 +44,27 @@ NAMES = {"dangzhong": "中街", "shuikou": "水口", "shaichang": "晒场", "ban
          "ending_household": "本户", "ending_tonight": "今晚我来", "ending_flat": "平"}
 ALL = [k for b in BATCHES for k in b]
 LAYOUT = {"dangzhong": "甲", "shuikou": "甲", "title": "甲", "shaichang": "乙", "banfeng": "乙"}
-LAYOUTS = {   # docs/design/scenes/art.md 第二节
-    "甲": {"plank": [2200, 1150, 3600, 1150], "stand": [0, 1240, 1280, 920], "sky_belly": [300, 0, 1200, 1000]},
-    "乙": {"plank": [240, 1150, 1640, 1150], "stand": [1500, 1240, 1060, 920], "sky_belly": [2300, 0, 1200, 1000]},
+LAYOUTS = {   # docs/design/scenes/art.md 第二节「坐标」（12-27 按各页实际窗口校正）
+    "甲": {"plank": [2800, 830, 3650, 830], "stand": [200, 330, 1200, 910], "landmark": [1500, 200, 1200, 1040],
+          "sky_belly": [1700, 0, 1280, 360], "near": 1240},
+    "乙": {"plank": [190, 830, 1040, 830], "stand": [2440, 330, 1200, 910], "landmark": [1140, 200, 1200, 1040],
+          "sky_belly": [860, 0, 1280, 360], "near": 1240},
 }
-SKY_DROP = 0.53   # 天坠下去时天层竖着拉到的倍数的倒数（同现在 meta 的 sky_scale_y）
+EVENT_WINDOW = (168, 1366)   # 事件页露出的 y 范围（上面状态栏、下面文字板）
+SKY_STRETCH = 1.25   # 新场景天坠到最低时天层竖着拉 1.25 倍（scenery.gd 的 NEW_SKY_STRETCH，12-27 从 1.89 收小）
+SKY_GAP = 100        # 肚子和远跷跷板左右重叠时，坠到最低也要离板面这么多
+
+
+FADE_ON = True
+FADE, FADE_FAR = 0.35, 0.55   # 往纸色混多少：背景整层、远景
+
+
+def fade(pic, k):
+    """整层颜色往纸色混 k（透明度不动）。"""
+    paper = Image.new("RGBA", pic.size, (0xFF, 0xFC, 0xF3, 255))
+    mixed = Image.blend(pic.convert("RGBA"), paper, k)
+    mixed.putalpha(pic.getchannel("A"))
+    return mixed
 
 
 class Scene(items.Tier):
@@ -76,7 +92,102 @@ class Scene(items.Tier):
     def layers_png(self):
         size = (W, H)
         view = (0, 0, W, H)
-        return {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        detached, removed = self.detach(view, size)
+        try:
+            out = {k: self.render({k}, view, size) for k in ("sky", "sky_belly", "ground", "belly") if k in self.layers}
+        finally:
+            for parent, i, el in reversed(removed):
+                parent.insert(i, el)
+        for line, hole in (("sky", "sky_belly"), ("ground", "belly")):
+            if line in out and hole in out:
+                ink = out[line]
+                r, g, b, a = ink.split()
+                dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+                dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+                out[hole].putalpha(ImageChops.subtract(out[hole].getchannel("A"), dark))
+        if False:
+            # 天肚子遮罩扣掉天兜自己的墨线：程序在遮罩里画雨水，线照旧压在水上面（统筹 12-27）
+            ink = self.render({"sky"}, view, size)
+            r, g, b, a = ink.split()
+            dark = Image.merge("RGB", (r, g, b)).convert("L").point(lambda v: 255 if v < 90 else 0)
+            dark = ImageChops.multiply(dark, a.point(lambda v: 255 if v >= 128 else 0))
+            mask = out["sky_belly"]
+            mask.putalpha(ImageChops.subtract(mask.getchannel("A"), dark))
+        self.detached = detached
+        if FADE_ON:
+            # 背景整层往纸色混，远景子组 id="far" 再淡一档；居民、主角是另画的，保持全黑（统筹 12-27）
+            far = self.far_only(view, size)
+            if far is not None:
+                ground = fade(self.render_without_far(view, size), FADE)
+                base = fade(far, FADE_FAR)
+                base.alpha_composite(ground)
+                out["ground"] = base
+            elif "ground" in out:
+                out["ground"] = fade(out["ground"], FADE)
+            if "sky" in out:
+                out["sky"] = fade(out["sky"], FADE)
+        return out
+
+    DETACH = ("plank", "logo")   # 标题：ground 里这两组单独出图，程序让 plank 绕 pivot 一沉一浮、logo 叠在最上（统筹 12-27）
+    # 结局各给一处慢动作（统筹 12-27）：这一组单独出图，程序让它动，其余不动
+    MOVE = {"ending_settle": "hero", "ending_moved": "hero", "ending_flat": "sealed", "ending_household": "splash"}
+
+    def _group(self, gid):
+        ground = self.layers.get("ground")
+        return None if ground is None else next((el for el in ground.iter() if el.get("id") == gid), None)
+
+    def detach(self, view, size):
+        """{组名: 单独的图}，并把这些组从 ground 里拿掉（调用方渲染完 ground 再还原）。"""
+        res, removed = {}, []
+        name = Path(self.path).stem
+        for gid in self.DETACH + ((self.MOVE[name],) if name in self.MOVE else ()):
+            el = self._group(gid)
+            if el is None:
+                continue
+            body = items.ET.tostring(el, encoding="unicode")
+            res[gid] = items.raster(f'<svg xmlns="{items.SVG}" width="{size[0]}" height="{size[1]}" viewBox="0 0 {W} {H}">{body}</svg>')
+            parent = next(p for p in self.layers["ground"].iter() if el in list(p))
+            removed.append((parent, list(parent).index(el), el))
+            parent.remove(el)
+        return res, removed
+
+    def pivot(self):
+        el = self._group("pivot")
+        if el is None:
+            return None
+        body = items.ET.tostring(el, encoding="unicode")
+        pic = items.raster(f'<svg xmlns="{items.SVG}" width="{W // 4}" height="{H // 4}" viewBox="0 0 {W} {H}">{body}</svg>')
+        box = pic.getchannel("A").getbbox()
+        return [round((box[0] + box[2]) / 2 * 4), box[1] * 4] if box else None
+
+    def _far(self):
+        ground = self.layers.get("ground")
+        return None if ground is None else next((el for el in ground.iter() if el.get("id") == "far"), None)
+
+    def far_only(self, view, size):
+        far = self._far()
+        if far is None:
+            return None
+        body = items.ET.tostring(far, encoding="unicode")
+        return items.raster(f'<svg xmlns="{items.SVG}" width="{size[0]}" height="{size[1]}" viewBox="0 0 {W} {H}">{body}</svg>')
+
+    def render_without_far(self, view, size):
+        _, removed = self.detach(view, size)
+        try:
+            return self._render_without_far(view, size)
+        finally:
+            for parent, i, el in reversed(removed):
+                parent.insert(i, el)
+
+    def _render_without_far(self, view, size):
+        far = self._far()
+        parent = next(el for el in self.layers["ground"].iter() if far in list(el))
+        i = list(parent).index(far)
+        parent.remove(far)
+        try:
+            return self.render({"ground"}, view, size)
+        finally:
+            parent.insert(i, far)
 
 
 def png_layers(name: str) -> dict:
@@ -112,9 +223,12 @@ def problems_of(name: str, layers: dict, layout: str, from_png: bool) -> list[st
         if not box and not from_png:
             out.append("没有天肚子")
         if box and lay:
-            low = box[3] / SKY_DROP          # 拉到最低时肚子下沿
-            if low > lay["plank"][1] - 150:
-                out.append(f"天拉到最低时肚子下沿约 {low:.0f}，压到远跷跷板（板面 {lay['plank'][1]}，要高 150 以上）")
+            # 按水平位置查（统筹 12-27）：肚子和远跷跷板左右不重叠就放行；重叠时坠到最低也要离板面 SKY_GAP 以上
+            px0, py, px1 = lay["plank"][0], lay["plank"][1], lay["plank"][2]
+            overlap = box[0] < px1 and box[2] > px0
+            low = box[3] * SKY_STRETCH
+            if overlap and low > py - SKY_GAP:
+                out.append(f"天肚子和远跷跷板左右重叠，坠到最低时下沿约 {low:.0f}，离板面（y {py}）不到 {SKY_GAP}")
     return out
 
 
@@ -123,11 +237,13 @@ def run(keys, src, out, write, from_png, engine):
     bad = 0
     for name in keys:
         svg = src / f"{name}.svg"
+        scene_obj = None
         if from_png:
             layers, problems, layout = png_layers(name), [], LAYOUT.get(name, "特例")
         elif svg.exists():
             s = Scene(svg)
             layers, problems, layout = s.layers_png(), s.problems(), s.root.get("data-layout") or ""
+            scene_obj = s
         else:
             print("没有源稿", svg.name)
             bad += 1
@@ -151,6 +267,11 @@ def run(keys, src, out, write, from_png, engine):
                     pic = mask
                     entry[k] = list(a.getbbox())
                 pic.save(out / f"{name}{suffix}.png")
+            for gid, pic in getattr(scene_obj, "detached", {}).items() if scene_obj else []:
+                pic.save(out / f"{name}-{gid}.png")
+                entry[gid] = list(pic.getchannel("A").getbbox() or [])
+            if scene_obj and scene_obj.pivot():
+                entry["pivot"] = scene_obj.pivot()
             meta["scenes"][name] = entry
     if write and meta["scenes"]:
         path = out / "meta.json"
