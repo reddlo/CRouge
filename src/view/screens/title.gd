@@ -1,6 +1,5 @@
 extends "res://src/view/screens/screen.gd"
 var world := preload("res://src/view/screens/scenery.gd").new()
-const Mini := preload("res://src/view/battle/seesaw_mini.gd")
 var saved: bool
 var selected: String
 var first: bool

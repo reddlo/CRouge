@@ -3,6 +3,7 @@ extends "res://src/view/screens/press.gd"
 signal acted(action: Dictionary)
 
 const L := preload("res://src/view/screens/layout16.gd")
+const Mini := preload("res://src/view/battle/seesaw_mini.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -593,41 +594,40 @@ func _bar(a: Vector2, b: Vector2, thick: float, color: Color = INK) -> void:
 	var n: Vector2 = (b-a).normalized().orthogonal()*thick*0.5
 	draw_colored_polygon(PackedVector2Array([a+n,b+n,b-n,a-n]),color)
 
-## 装水的半幅：支架、板、两头各吊一只桶，底下一道水。tipped：你这头（左）多压一件，板歪下去，
-## 左边的桶刚好碰到水、桶里进了水；没歪时两只桶都悬在水面上方一点。
+## 装水的半幅：战斗的新跷跷板（木腿、纸白板、箍桶、白底刻度）缩进 r，底下一道水。我方在右。
+## tipped：我这头多压一块，板歪下去，我方的桶底刚好进水、桶里进了半格；没歪时两只桶都悬在水面上方。
+const SEESAW_W := 1880.0   # 战斗坐标里整架的宽（两只桶外沿）
+const SEESAW_H := 560.0
+
 func _seesaw(r: Rect2, tipped: bool) -> void:
 	var h: float = r.size.y
 	var water_y: float = r.position.y+h*0.74
 	draw_rect(Rect2(r.position.x,water_y,r.size.x,r.end.y-water_y),WATER)
-	var c := Vector2(r.get_center().x,r.position.y+h*0.36)
-	shape([c.x,c.y,c.x+h*0.1,water_y,c.x-h*0.1,water_y],INK)
-	var half: float = r.size.x*0.42
-	var rope: float = h*0.12
-	var bh: float = h*0.2
-	var gap: float = water_y-(c.y+rope+bh)
-	var tilt: float = asin(clampf((gap+h*0.05)/half,0.0,0.45)) if tipped else 0.0
-	var left: Vector2 = c+Vector2(-cos(tilt),sin(tilt))*half
-	var right: Vector2 = c+Vector2(cos(tilt),-sin(tilt))*half
-	_bar(left,right,maxf(8,h*0.06))
-	var bw: float = h*0.24
-	for end: Vector2 in [left,right]:
-		var top := Vector2(end.x,end.y+rope)
-		draw_line(end,top,INK,4)
-		var wet: bool = tipped and end == left
-		shape([top.x-bw*0.5,top.y,top.x+bw*0.5,top.y,top.x+bw*0.36,top.y+bh,top.x-bw*0.36,top.y+bh],INK)
-		var inner_top: float = top.y+bh*(0.45 if wet else 1.0)
-		shape([top.x-bw*0.38,top.y+5,top.x+bw*0.38,top.y+5,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],PAPER)
-		if wet:
-			var k: float = (inner_top-top.y)/bh
-			shape([top.x-bw*(0.38-0.09*k),inner_top,top.x+bw*(0.38-0.09*k),inner_top,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],WATER)
-			for side: float in [-1.0,1.0]:
-				_bar(Vector2(top.x+side*bw*0.45,water_y-4),Vector2(top.x+side*bw*0.75,water_y-h*0.1),5)
-	# 板上压的块：两边各一块；歪的那幅你这头多一块
-	var spots: Array = [c.lerp(left,0.8),c.lerp(right,0.8)]
+	var k: float = minf(r.size.x/SEESAW_W,h/SEESAW_H)
+	var pivot := Vector2(r.get_center().x,water_y-295*k)
+	var angle: float = 0.0
 	if tipped:
-		spots.append(c.lerp(left,0.45))
-	for p: Vector2 in spots:
-		_weight(p,h*0.17)
+		# 桶底（挂点下 190）落到水面下一点
+		angle = atan(((water_y+12*k)-(pivot.y+(23+190)*k))/(Mini.Frame.RADIUS*k))
+	var base := Transform2D(0.0,Vector2(k,k),0.0,margin+pivot)
+	var load := func(plank: Transform2D) -> void:
+		draw_set_transform_matrix(plank)
+		var spots: Array = [-520.0,520.0]
+		if tipped:
+			spots.append(300.0)
+		for x: float in spots:
+			_block(Vector2(x,0),150.0)
+	Mini.draw(self,base,angle,[0.5 if tipped else 0.0,0.0],3,load)
+	draw_set_transform(margin)
+
+## 压在板上的一块（战斗新块的样子）：墨黑圆角方块加一道白高光，底边贴着 p。
+func _block(p: Vector2, size: float) -> void:
+	var r := Rect2(p.x-size*0.5,p.y-size,size,size)
+	for q: Vector2 in [r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)]:
+		draw_circle(q+(r.get_center()-q).sign()*size*0.06,size*0.06,INK)
+	draw_rect(Rect2(r.position.x,r.position.y+size*0.06,size,size*0.88),INK)
+	draw_rect(Rect2(r.position.x+size*0.06,r.position.y,size*0.88,size),INK)
+	draw_line(r.position+Vector2(size*0.15,size*0.15),r.position+Vector2(size*0.42,size*0.15),PAPER,size*0.06)
 
 ## 压在板上的一块：墨框白心，底边贴着 p。
 func _weight(p: Vector2, size: float) -> void:
