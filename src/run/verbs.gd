@@ -436,11 +436,22 @@ static func arch_switches(how: String) -> Array:
 	return []
 
 
+## 一夜的觉送到垫子那儿（「垫子.今晚要你垫」）：它当晚睡这一夜，要你替它顶板——当晚照「站到板底下，站正」算，
+## 垫子算歇过（从此从一数起）。同一天已经顶过板的不再叠一层（统筹 12-27 写作线第 7 条）。
+static func dianzi_wants_you(state: Dictionary) -> void:
+	var day := int(state["day"])
+	if not state["switches"].any(func(w): return w is Dictionary and int(w.get("day", -1)) == day and str(w.get("from", "")) == "arch"):
+		_arch(state, "prop")
+	if not state["flags"].has("垫子.歇过"):
+		apply(state, {"flag": "垫子.歇过"}, {})
+
+
 static func _arch(state: Dictionary, how: String) -> void:
 	var day := int(state["day"])
 	for w in arch_switches(how):
 		var w2: Dictionary = w.duplicate(true)
 		w2["day"] = day
+		w2["from"] = "arch"  # 记一下是顶板来的：同一天别叠两层（写作线第 7 条）
 		state["switches"].append(w2)
 	if how == "carry":
 		state["flags"]["你.拱.能捎"] = true
@@ -455,6 +466,8 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 				state["spent_total"] = int(state.get("spent_total", 0)) - int(x)
 		"flag":
 			state["flags"][str(x)] = true
+			if str(x) == "垫子.今晚要你垫":
+				dianzi_wants_you(state)
 			if str(x) == "垫子.歇过" and int(state.get("dianzi_rest", 0)) == 0:
 				state["dianzi_rest"] = int(state["day"])  # 从第二天起垫子从一数起（审查二 剧情 2）
 		"unflag":

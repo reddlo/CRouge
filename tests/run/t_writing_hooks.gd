@@ -13,6 +13,8 @@ func run_all(tester: Object) -> void:
 	_day6_dao()
 	_no_repeat()
 	_pawn_and_hungry()
+	_ending_and_who_is()
+	_no_shop_barks()
 
 
 ## 1. 事件台词、选项带「没有某标记才说」（flags_none）；shelf、flags_all 照旧。
@@ -222,3 +224,67 @@ func _pawn_and_hungry() -> void:
 	var other := {"name": "晒两天", "kind": "住户", "items": foe["items"]}
 	s2["flags"]["晒两天.空着肚子"] = true
 	t.ok(RunFoes.hang_kept(s2, other)["items"].size() == 3, "只管大口袋")
+
+
+## 6. 结局的句子带条件、带「这一局帮得最多的那位」；事件页名牌底下的「它是谁」只在头两回见它时给。
+func _ending_and_who_is() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {})
+	var sc := {"id": "t_end", "kind": "ending", "lines": [
+		{"who": null, "text": "{helped_most}来送你。"},
+		{"who": null, "text": "封口坛门口空了。", "when": {"flags_all": ["封口.谈成"]}},
+		{"who": null, "text": "大口袋坐在门口。", "when": {"helped_most": "撑着"}},
+		{"who": null, "text": "没人来。", "when": {"flags_none": ["x.有人"]}}]}
+	var got: Array = RunEnd.scene_lines(s, sc).map(func(l): return str(l["text"]))
+	t.ok(got == ["没人来。"], "一次没帮过：帮得最多的那句缺数据不出，带条件的不出：%s" % str(got))
+	s["helps"] = {"浅浅": 1, "撑着": 3}
+	s["last_help"] = "浅浅"
+	s["flags"]["封口.谈成"] = true
+	got = RunEnd.scene_lines(s, sc).map(func(l): return str(l["text"]))
+	t.ok(got == ["%s来送你。" % RunWords.who_show("撑着"), "封口坛门口空了。", "大口袋坐在门口。", "没人来。"], "帮大口袋最多：填名字、带条件的出：%s" % str(got))
+	t.ok(RunEnd.scene_lines(s, sc).all(func(l): return not (l as Dictionary).has("when")), "给画面的句子不带 when")
+	t.ok(RunWords.helped_most(s) == "撑着", "帮得最多的是大口袋")
+	s["helps"] = {"浅浅": 2, "撑着": 2}
+	t.ok(RunWords.helped_most(s) == "浅浅", "一样多取最后帮的那位")
+	var real := RunEnd.ending_data("先住下", RunFlow.new_run(52, "plain", 0, {}))
+	t.ok(str(real.get("stage", "")) != "" and real["lines"] is Array, "真结局照常出")
+	# 事件页「它是谁」
+	var s2 := RunFlow.new_run(53, "plain", 0, {})
+	RunPeople.ensure(s2, "撑着")["met"] = 1
+	var w := RunEvents.who_is(s2, ["撑着", "小的"])
+	var is_text := str(RunData.cached_json("res://data/story/roles.json", {})["people"]["撑着"]["is"])
+	t.ok(w.get("撑着", "") == is_text and not w.has("小的"), "头一回见：名牌底下带「%s」；不在表里的不带" % is_text)
+	s2["people"]["撑着"]["met"] = 2
+	t.ok(RunEvents.who_is(s2, ["撑着"]).has("撑着"), "第二回见：还带")
+	s2["people"]["撑着"]["met"] = 3
+	t.ok(RunEvents.who_is(s2, ["撑着"]).is_empty(), "第三回起不带")
+
+
+## 7. 垫子、封口坛不开店：带条件的招呼在它们露面的场面里接一句（一局一次）；一夜的觉送到，垫子当晚要你顶板。
+func _no_shop_barks() -> void:
+	var s := RunFlow.new_run(61, "plain", 0, {})
+	s["day"] = 3
+	s["history"].append({"winner": 0})
+	s["report"] = {"text": "对方装满第三桶水的时候，你这边重了 2", "item": "木蛋"}
+	var sc: Dictionary = RunData.get_all()["scenes"].filter(func(x): return (x.get("cast", []) as Array).size() > 0 and str(x["cast"][0]) == "垫子" and str(x.get("kind", "")) != "ending")[0]
+	s["phase"] = "event"
+	RunEvents.start_scene(s, sc)
+	var body := RunEvents.body(s)
+	var last: Dictionary = body["lines"][-1]
+	t.ok(str(last["who"]) == "垫子" and str(last["text"]).begins_with("你赢了。昨晚"), "垫子的场面最后接一句它带条件的招呼（昨晚赢了）：%s" % str(last))
+	t.ok(str(RunEvents.body(s)["lines"][-1]["text"]) == str(last["text"]), "重画画面不换句")
+	var s2 := s.duplicate(true)
+	RunEvents.start_scene(s2, sc)
+	t.ok(not RunEvents.body(s2)["lines"].any(func(l): return str(l["text"]) == str(last["text"])), "同一句一局只说一次")
+	t.ok(RunWords.scene_bark(s, "撑着").is_empty(), "开店的几位不在场面里接招呼")
+	# 一夜的觉送到：当晚顶板，垫子算歇过
+	var s3 := RunFlow.new_run(62, "plain", 0, {})
+	s3["day"] = 5
+	var before: int = s3["switches"].size()
+	RunVerbs.apply(s3, {"flag": "垫子.今晚要你垫"}, {})
+	var arch: Array = s3["switches"].filter(func(w): return str(w.get("from", "")) == "arch" and int(w["day"]) == 5)
+	t.ok(arch.size() == RunVerbs.arch_switches("prop").size() and s3["switches"].size() == before + arch.size(), "当晚照站正顶板算：%s" % str(arch))
+	t.ok(s3["flags"].has("垫子.歇过") and int(s3.get("dianzi_rest", 0)) == 5, "垫子算歇过，从明天起从一数")
+	RunVerbs.apply(s3, {"flag": "垫子.今晚要你垫"}, {})
+	t.ok(s3["switches"].filter(func(w): return str(w.get("from", "")) == "arch").size() == arch.size(), "同一天不叠两层")
+	var q := RunQuests.by_id("yiyejiao", s3)
+	t.ok(JSON.stringify(q.get("on_deliver", [])).contains("垫子.今晚要你垫"), "（自检）一夜的觉送到时立这个标记")
