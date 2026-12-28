@@ -47,8 +47,8 @@ func paint() -> void:
 			person("提手",Rect2(369,231,493,489),"idle")
 	slab(Rect2(1110,-margin.y-34,864+margin.x,size.y+69),PLUM)
 	for x: int in [1314,1712]:
-		draw_line(Vector2(x,-margin.y),Vector2(x,197),INK,21)
-	slab(Rect2(1222,132,604,167),PAPER,-19)
+		draw_line(Vector2(x,-margin.y),Vector2(x,140),INK,21)
+	UI.draw(self,"info-frame",Rect2(1222,126,604,180))   # 吊着的牌子换钉扣说明卡（统筹 12-28）
 	words(Rect2(1240,129,567,151),"暂停",76,INK,true,1)
 	var actions: Dictionary = {"resume":"继续","terms":"名词解释","settings":"设置","seen":"图鉴","title":"保存并返回标题","quit":"保存并退出"}
 	var i: int = 0

@@ -1004,7 +1004,7 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 ## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
 const IDLE_TEXT := Color("63606a")
 const KEY_LIP := 12.0
-const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note","prev":"icon-prev","more":"icon-more"}
+const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note","prev":"icon-prev","more":"icon-more","wpage_prev":"icon-prev","wpage_next":"icon-more"}
 var return_id: String = ""   # 这一页用返回键样子的那颗（图鉴的「回去」）
 
 ## 这一页点不动的系统键：灰掉的键底、图标淡一点，不登记热区。
