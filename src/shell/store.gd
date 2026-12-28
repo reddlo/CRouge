@@ -9,6 +9,7 @@ const DEFAULTS := {
 	"large": false, "motion": 2, "window": 0, "vsync": true, "patterns": false, "dialogue": 1,
 	"guide_done": false,
 	"auto_fast": true,
+	"battle_speed": 1.0,   # 战斗倍速记住上次选的（第七轮试玩）；0.5、1、2、4，暂停和逐步不记
 }
 
 var dir: String = RunSave.home()

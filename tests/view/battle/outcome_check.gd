@@ -69,6 +69,7 @@ func _run() -> void:
 	if went[0] != 2:
 		bad.append("路边战斗输了点「继续」没走 %d" % went[0])
 	_playtest4(view,bad)
+	_tip(bad)
 	_banners(bad)
 	view.free()
 	for line: String in bad:
@@ -99,6 +100,30 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 	var full := Board.lever_lines(note,false)
 	if full[0] != "内侧重量 ×2" or full[1] != "还剩 0.5 秒" or Board.lever_lines(note,true)[0] != "内侧 ×2":
 		bad.append("压牌写成「%s」" % "／".join(full))
+
+
+## 第七轮试玩：输了失败框多一句「可以试试：……」，最长的几种写法大字号下两行放得下；赢了不画。
+func _tip(bad: PackedStringArray) -> void:
+	const HUD := preload("res://src/view/battle/battle_hud.gd")
+	const Cut := preload("res://src/view/common/cut_theme.gd")
+	if not "OUTCOME_TIP" in HUD.new().get_script().get_script_constant_map():
+		bad.append("失败框没有「可以试试」那一行")
+		return
+	var box: Rect2 = HUD.OUTCOME_TIP
+	var keep := Cut.text_scale
+	for scale: float in [1.0,1.25]:
+		Cut.text_scale = scale
+		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3），这场它都落在中间 ×2。",
+				"可以试试：先把一件升到 3 级。对方的潜水头盔放了 12120，你最重的手推车放了 4410。",
+				"可以试试：配件右牵垫还没装，点背包上面的配件装到物品上。",
+				"可以试试：架子还空 2 格，把背包里的扫帚挂上。"]:
+			var rows := HUD.say_lines(tip,box.size.x,Cut.px(26))
+			if rows.size() > 2:
+				bad.append("「%s」放不下两行（字号 %.2f）" % [tip,scale])
+			for row: String in rows:
+				if Cut.body().get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px(26)).x > box.size.x*1.12:
+					bad.append("「%s」一行太长要压字（字号 %.2f）" % [row,scale])
+	Cut.text_scale = keep
 
 
 ## 统筹（第五轮）：横条一秒最多一条；快进不到 0.5 秒、加减不到总重 2% 的不出。

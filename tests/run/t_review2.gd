@@ -7,7 +7,7 @@ var t: Object
 
 func run_all(tester: Object) -> void:
 	t = tester
-	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
+	for f in ["s3_ransom_unlocks_ding", "s3_all_handles_all_endings", "s0_mainline_ignores_clue_cap", "s11_fresh_first", "s11_first_run_only", "s4_when_keys", "k6_story_keys_fresh", "k1_when_new_keys", "k7_next_foe_is_true", "s9_override_sticks", "s10_words", "k2_last_shelf", "k1_bind", "k3_recipient", "k5_again", "k5_again_all_scenes", "c0_bag_card_is_single", "p9_stalls", "w_dianzi_same", "r_dianzi_rest_gap", "w_report_handle_nights", "f_switch_adds", "m_map_variety", "m_map_no_repeat", "e_ending_cause", "l_loss_tip", "f_override_own_lineup", "d_dianzi_across_runs", "d_dianzi_gap", "dao_service_real_price", "k_kept_by", "n_news_kind", "n_sell_news", "n_view_news_kind"]:
 		call(f)
 
 
@@ -697,6 +697,46 @@ func e_ending_cause() -> void:
 	ok(bool(RunView.top(s).get("last_night", false)), "顶栏 第八天标最后一晚")
 	s["day"] = 7
 	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
+
+
+## 输了失败框多一句「可以试试：……」（第七轮试玩）：输了才有、第八晚输了没有、赢了没有；
+## 挪到外侧那条照做再打同一场，我方确实更重。
+func l_loss_tip() -> void:
+	var lost := 0
+	var bad: Array = []
+	for seed in 8:
+		var s := RunFlow.new_run(3100 + seed, "plain", 0, {"runs": 1})
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3100 + seed
+		for step in 700:
+			var v := RunFlow.view(s)
+			if str(v["phase"]) == "end":
+				break
+			if str(s["phase"]) == "battle":
+				var now: Dictionary = s["now"]
+				var sum: Dictionary = now["sum"]
+				var tip := str(sum.get("tip", ""))
+				var last := str(now["kind"]) == "night" and int(s["day"]) >= 8
+				if int(sum["winner"]) == 1 and not last:
+					lost += 1
+					if not tip.begins_with("可以试试："):
+						bad.append("输了没给：%s" % tip)
+				elif tip != "":
+					bad.append("不该给：第 %d 天 %s 胜负 %d" % [int(s["day"]), now["kind"], int(sum["winner"])])
+				if tip != "" and lost <= 6:
+					var res := RunBattle.run(now["me"], now["foe"], now["opts"])
+					var p := RunLossTip.plan(s, now["me"], now["foe"], now["opts"], res)
+					if str(p.get("kind", "")) == "move":
+						var t: Dictionary = s.duplicate(true)
+						RunShelf.move(t, int(p["uid"]), int(p["cell"]))
+						var again := RunBattle.run(RunFoes.my_side(t), now["foe"], now["opts"])
+						if int(again["pressure"][0]) <= int(res["pressure"][0]):
+							bad.append("照做没更重：%s" % p["text"])
+			var r := RunFlow.act(s, BotBrain.decide("random", v, rng))
+			if not r["ok"]:
+				r = RunFlow.act(s, BotBrain.fallback(v))
+			s = r["state"]
+	ok(lost > 0 and bad.is_empty(), "可以试试 输了给、该不给的不给、挪外侧照做更重（输 %d 场）%s" % [lost, str(bad.slice(0, 3))])
 
 
 ## 换对手是换人：没拆第六晚没有自己的阵容，就用他最近一天的那套，不是别人的阵容改个名字。

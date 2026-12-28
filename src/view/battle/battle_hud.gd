@@ -10,10 +10,11 @@ const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
-const OUTCOME := Rect2(560,200,800,600)
-const OUTCOME_GO := Rect2(760,610,400,100)
-const OUTCOME_AGAIN := Rect2(860,722,200,40)
+const OUTCOME := Rect2(560,200,800,664)
+const OUTCOME_GO := Rect2(760,674,400,100)
+const OUTCOME_AGAIN := Rect2(860,786,200,40)
 const OUTCOME_WHY := Rect2(590,546,740,48)   # 「压你最多的是……」那一行（第六轮试玩二 1）
+const OUTCOME_TIP := Rect2(590,598,740,68)   # 输了再加一句「可以试试：……」（第七轮试玩），至多两行
 ## 胜负字样下面对手那一句的框（统筹 12-27 写作线第 2 条）：最多两行，大字号也放得下，不压「继续」。
 const OUTCOME_SAY := Rect2(590,342,740,84)
 
@@ -369,6 +370,14 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	var why := push_line(f,winner)
 	if why != "":
 		Cut.text(c,why,OUTCOME_WHY,Cut.px(28),Cut.FOE if winner == 1 else Cut.ME,true)
+	var tip := str(body.get("tip","")) if winner == 1 else ""
+	if tip != "":
+		var tsize := Cut.px(26)
+		var rows := say_lines(tip,OUTCOME_TIP.size.x,tsize)
+		var th := OUTCOME_TIP.size.y/2.0
+		var ttop := OUTCOME_TIP.position.y + (th*0.5 if rows.size() == 1 else 0.0)
+		for i in rows.size():
+			Cut.text(c,rows[i],Rect2(OUTCOME_TIP.position.x,ttop+th*i,OUTCOME_TIP.size.x,th),tsize,Cut.INK,false)
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
 	var line2 := "还能输 %d 次" % lives

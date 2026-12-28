@@ -232,8 +232,17 @@ func aligned_planks(y: float, boards: Array) -> void:
 				mats.append(str(b.get("name",b.id)))
 		var rect := Rect2(split[i]+3,y,split[i+1]-split[i]-6,71)
 		plank_rects.append(rect)
-		var joiner: String = "\n" if mats.size() > 1 else " · "
-		words(rect.grow_individual(0,0,0,-18),label+(joiner+"、".join(mats) if not mats.is_empty() else "：空"),26,PLUM,false,1,2)   # 字在板面上，不压下沿厚边
+		var face := rect.grow_individual(-6,-4,-6,-18)   # 字在板面上，不压下沿厚边
+		var px: int = 30 if large else 26
+		var one: String = label+(" · "+"、".join(mats) if not mats.is_empty() else "：空")
+		# 第七轮试玩（0424）：一行放不下（外侧那格窄、大字号）就折成两行；字底下垫一块板面色，板上的装饰横线不压字
+		var text: String = one if mats.size() <= 1 and width(_body,one,px) <= face.size.x-16 else label+"\n"+("、".join(mats) if not mats.is_empty() else "空")
+		var w: float = 0.0
+		for line: String in text.split("\n"):
+			w = maxf(w,width(_body,line,px))
+		var back := Rect2(face.get_center().x-minf(face.size.x,w+20)*0.5,face.position.y,minf(face.size.x,w+20),face.size.y)
+		draw_rect(back,PAPER)
+		words(face,text,26,PLUM,false,1,2)
 
 ## 住户一律称「它」（14 第 20 条）。骨架的提醒里还有「他」时界面先照改，骨架那边另报。
 static func it_not_he(line: String) -> String:
