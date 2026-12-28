@@ -101,7 +101,7 @@ func paint() -> void:
 		button("prev",L.cell(0,0,2),"前一"+unit,{},false,"已是第一"+unit if page == 0 else "",30)
 		button("more",L.cell(0,1,2),"后一"+unit,{},false,"已是最后一"+unit if page+1 >= total else "",30)
 	primary_button("back","回去",{})
-	words(Rect2(1300,792,600,250),count_text(),26,PLUM,false,0,4)
+	Parts.paragraph(self,Rect2(1300,792,600,262),count_text(),24 if tab == 2 else 26,PLUM,10)
 
 func page_count() -> int:
 	if tab == 4:
@@ -119,7 +119,16 @@ func count_text() -> String:
 	for c: Dictionary in body.get("items",[]):
 		if c.get("seen",true):
 			seen += 1
-	return "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var text: String = "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var ends: Variant = body.get("endings")
+	if ends is Dictionary:
+		text += "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+		if tab == 2:
+			# 重玩 3：「以前的架子」这一页，没见过的结局各露一句（居民说漏的，不写条件）
+			text = "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+			for h: Variant in ends.get("hints",[]):
+				text += "\n%s：「%s」" % [str(h.who),str(h.text)]
+	return text
 
 ## 分页：选中的那页绿底，其余墨色。
 func tabs() -> void:

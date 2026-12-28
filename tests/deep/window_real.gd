@@ -394,3 +394,28 @@ func hover_at(x: float, y: float) -> void:
 	mv.global_position = mv.position
 	get_viewport().push_input(mv, true)
 	await _frames(3)
+
+
+## 重玩 2、3 的截图：一局输完停在结局页（看「还差多少」那条进度和结局线索），再去图鉴「以前的架子」那页。
+func end_page() -> void:
+	var s: Dictionary = m.state.duplicate(true)
+	if str(s["phase"]) == "handle":
+		s = RunFlow.act(s, {"do": "choose", "i": 0})["state"]
+	s["high"] = 3
+	s["delivered"] = 2
+	s["nests"] = 5
+	s["history"] = [{"day": 1, "foe": "x", "band": "", "winner": 0, "lineup": []}, {"day": 2, "foe": "x", "band": "", "winner": 1, "lineup": []}]
+	RunEnd.enter(s, 1)
+	m.state = s
+	m.refresh()
+	await _frames(40)
+	_note(str(m.shown["phase"]) == "end" and m.shown["body"].has("next"), "停在结局页")
+	print("WINDOW 结局页的下一步：", JSON.stringify(m.shown["body"].get("next", {})).left(600))
+
+
+func open_book(tab: int) -> void:
+	m.on_action({"do": "seen"})
+	await _frames(3)
+	m.stage.page().select_tab(tab)
+	m.stage.page().queue_redraw()
+	await _frames(3)

@@ -327,6 +327,10 @@ func _end_next(v: Dictionary) -> void:
 		next["rank"] = open_after
 		next["rank_text"] = str(ranks[open_after].get("text", ""))
 		next["rank_max"] = RunRules.rank_max()
+	# 重玩 3：没见过的结局留一句线索，一局换一句
+	var hs: Array = RunEnd.hints(endings)
+	if not hs.is_empty():
+		next["hint"] = hs[int(meta.get("runs", 0)) % hs.size()]
 	# 重玩 2：没解锁的开局各差多少（最近的排第一），这一局刚解锁了哪种
 	var rows: Array = RunSave.unlock_rows(meta, state)
 	var key := "%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]

@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -249,3 +249,16 @@ func unlocks_add_up() -> void:
 	var s2 := RunFlow.new_run(5, "", 0, {"runs": 4, "tally": {"delivered": 2}})
 	var locked: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "dou")
 	ok(not locked.is_empty() and str(locked[0]["unlock"]).contains("现在 2 / %d" % int(need["dou"]["n"])), "选开局那页写着累计到哪儿了：%s" % (locked[0]["unlock"] if not locked.is_empty() else ""))
+
+
+## 重玩 3：五个结局各有一句线索；见过的不再给，没见过的给，话里不写条件用的词。
+func ending_hints() -> void:
+	var all: Array = RunEnd.hints([])
+	ok(all.size() == RunEnd.SCENE_OF.size(), "五个结局各一句线索（现在 %d 句）" % all.size())
+	for h in all:
+		ok(str(h["who"]) != "" and str(h["text"]).length() >= 8 and str(h["text"]).length() <= 34, "线索有人说、不长不短：%s：%s" % [h["who"], h["text"]])
+		for bad in ["委托", "第八晚", "三件", "赢", "输", "{", "$"]:
+			ok(not str(h["text"]).contains(bad), "线索不写条件（「%s」里有「%s」）" % [h["text"], bad])
+	var left: Array = RunEnd.hints(["先住下", "动了一下"])
+	ok(left.size() == 3, "见过两个，剩三句")
+	ok(RunEnd.hints(RunEnd.SCENE_OF.keys()).is_empty(), "都见过就不给了")

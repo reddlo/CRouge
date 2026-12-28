@@ -42,6 +42,17 @@ static func _choices(s: Dictionary) -> Array:
 const SCENE_OF := {"先住下": "ending_settle", "动了一下": "ending_moved", "本户": "ending_household", "今晚我来": "ending_tonight", "平": "ending_flat"}
 
 
+## 没见过的结局各一句线索（重玩 3）：[{who（显示名）, text}]，按五个结局的次序。seen 是见过的结局名。
+static func hints(seen: Array) -> Array:
+	var table: Dictionary = RunData.cached_json("res://data/story/ending_hints.json", {})
+	var out: Array = []
+	for kind in SCENE_OF:
+		var row: Variant = table.get(kind)
+		if not seen.has(kind) and row is Dictionary and str(row.get("text", "")) != "":
+			out.append({"who": RunWords.who_show(str(row.get("who", ""))), "text": str(row["text"])})
+	return out
+
+
 ## 结局的字：先用剧情线的结局场面（frames 一张图一段），没有就用 data/run/endings.json。
 static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 	var id := str(SCENE_OF.get(kind, ""))

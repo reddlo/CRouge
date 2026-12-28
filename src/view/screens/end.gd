@@ -167,6 +167,8 @@ func next_text() -> String:
 	if n.has("rank"):
 		out.append("下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)])
 	out.append("结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)])
+	if n.get("hint") is Dictionary:
+		out.append("还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)])
 	for name: Variant in n.get("unlocked_now",[]):
 		out.append("解锁了「%s」，下一局能选。" % str(name))
 	var rows: Array = n.get("unlocks",[])

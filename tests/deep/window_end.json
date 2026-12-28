@@ -1,0 +1,10 @@
+{
+ "scene": "res://tests/deep/window_real.gd",
+ "actions": [
+  {"call": "kind_page", "args": [3, ["plain", "ding"], 1]}, {"wait": 3},
+  {"call": "end_page"}, {"shot": "01-结局页"},
+  {"call": "open_book", "args": [2]}, {"shot": "02-图鉴以前的架子"},
+  {"call": "open_book", "args": [0]},
+  {"call": "done"}
+ ]
+}

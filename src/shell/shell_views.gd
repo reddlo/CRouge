@@ -36,7 +36,12 @@ static func seen(m: Node) -> Dictionary:
 			var card: Dictionary = RunCards.card(holder(str(id)))
 			card["seen"] = true
 			items.append(card)
-	return {"items": items, "people": [], "past": [], "marks": preload("res://src/shell/seen_marks.gd").book(m.meta)}
+	var ended: Array = []
+	for e: Variant in m.meta.get("endings", []):
+		if not ended.has(str(e)):
+			ended.append(str(e))
+	return {"items": items, "people": [], "past": [], "marks": preload("res://src/shell/seen_marks.gd").book(m.meta),
+		"endings": {"seen": ended.size(), "all": RunEnd.SCENE_OF.size(), "hints": RunEnd.hints(ended)}}
 
 
 static func holder(id: String) -> Dictionary:
