@@ -332,12 +332,19 @@ func _screen(page: Control, v: Dictionary) -> void:
 ## （验收整局截图里四十多张被清早那一屏盖住）。点掉以后底下的画面再截一张。同一张画面只点一回，没点掉就照常往下走。
 var _card_sig: String = ""
 
+## 居民留言（news：渔网、倒倒说一句，点「知道了」）同一个办法：每句截一张再点「下一句」/「知道了」（统筹 12-28，day7 141 到 143 被它盖住）。
+const CARD_KEYS := {"morning": ["morning_read"], "news": ["news_more", "news_read"]}
+
 func _read_card(page: Control, zones: Array, v: Dictionary) -> bool:
-	if not "overlay" in page or str(page.get("overlay")) != "morning" or _card_sig == _signature(v):
+	if not "overlay" in page or not CARD_KEYS.has(str(page.get("overlay"))):
+		return false
+	var overlay := str(page.get("overlay"))
+	var sig := "%s|%s|%s" % [_signature(v), overlay, str(page.get("news_index")) if "news_index" in page else ""]
+	if _card_sig == sig:
 		return false
 	for z: Dictionary in zones:
-		if z.id == "morning_read":
-			_card_sig = _signature(v)
+		if str(z.id) in CARD_KEYS[overlay]:
+			_card_sig = sig
 			await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
 			last_sig = ""
 			return true

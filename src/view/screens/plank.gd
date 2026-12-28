@@ -160,10 +160,10 @@ func paint() -> void:
 
 ## 说明栏：选中那块木板叫什么、做什么；铺的时候再写这一段铺下去会怎样。
 func detail() -> void:
-	var r: Rect2 = L.READ
+	var r: Rect2 = info_card(L.SECOND[0].position.y-15)
 	var op: Dictionary = offers[selected]
-	words(Rect2(r.position.x,r.position.y,r.size.x,64),str(op.name),44,INK,true)
-	draw_line(Vector2(r.position.x,r.position.y+70),Vector2(r.end.x,r.position.y+70),INK,3)
+	words(Rect2(r.position.x,r.position.y,r.size.x-90,64),str(op.name),44,INK,true)
+	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+66,r.size.x,8))
 	var used: float = Parts.paragraph(self,Rect2(r.position.x,r.position.y+84,r.size.x,170),str(op.text),28,INK,5)
 	var note: String = ""
 	var look: int = hover_seg if hover_seg > 0 else aiming
@@ -314,8 +314,7 @@ func paint_overlay() -> void:
 		return
 	var op: Dictionary = offers[selected]
 	var mats: Array[Dictionary] = here(replace_seg)
-	slab(Rect2(141,125,1635,851),PAPER,-10)
-	words(Rect2(219,165,1480,111),"把「%s」铺在%s" % [op.name,segment(replace_seg)],62,INK,true)
+	popup(Rect2(141,86,1635,890),"把「%s」铺在%s" % [op.name,segment(replace_seg)],44)
 	words(Rect2(221,287,1483,98),op.text,33,PLUM,false,0,2)
 	beam(Rect2(199,408,1510,42),-12)
 	for i: int in mats.size():

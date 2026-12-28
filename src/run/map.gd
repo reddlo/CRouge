@@ -135,7 +135,7 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 			var qd := RunQuests.by_id(str(r["id"]), state)
 			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
 			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "送%s" % qd.get("name", ""),
-				"line": "今天是最后一天。%s" % _deliver_line(tod, str(qd.get("name", ""))), "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+				"line": _deliver_line(tod, str(qd.get("name", ""))), "last": "今天是最后一天", "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = _today_scenes(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():

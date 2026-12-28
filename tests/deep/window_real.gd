@@ -29,11 +29,10 @@ func _frames(n: int) -> void:
 
 
 func _settle() -> void:
-	for i in 300:
-		if not m.busy():
-			break
+	var t0 := Time.get_ticks_msec()
+	while m.busy() and Time.get_ticks_msec() - t0 < 30000:   # 按墙上的钟等：不锁帧率时 300 帧一眨眼就过了
 		await get_tree().process_frame
-	await _frames(2)
+	await _frames(3)
 
 
 func boot() -> void:
@@ -341,7 +340,8 @@ func click_zone(id: String) -> void:
 		e.global_position = at
 		get_viewport().push_input(e, true)
 		await get_tree().process_frame
-	await _frames(3)
+	await _settle()
+	page = m.stage.page()
 	print("WINDOW 点了 %s 以后的热区：" % id, (page.zones as Array).map(func(x: Dictionary) -> String: return str(x["id"])), " 层 ", page.overlay)
 
 
@@ -350,3 +350,87 @@ func workbench_numbers() -> void:
 	var page: Control = m.stage.page()
 	var shows: Array = page.changes.shows if "shows" in page.changes else []
 	print("WINDOW 改装台两张卡：", shows.map(func(c: Dictionary) -> String: return "%s n=%s" % [c.get("name", ""), c.get("n", "无")]))
+
+
+## 重玩 1 的截图：第几局的选开局页（runs 是已经打完几局），再开局看路口架子旁边那排小图标。
+func kind_page(runs: int, unlocked: Array, rank_open: int) -> void:
+	if m != null:
+		if m.lock != null:
+			m.lock.release()
+		m.queue_free()
+		await _frames(2)
+	guard = preload("res://tests/run/err_guard.gd").new()
+	OS.add_logger(guard)
+	m = load("res://src/shell/main.tscn").instantiate()
+	add_child(m)
+	m.args = {"data": "user://dev/tmp/window-kind-%d/" % runs, "no-first": true, "fresh": true, "windowed": true}
+	await _frames(6)
+	m.prefs["guide_done"] = true
+	preload("res://src/view/screens/screen.gd").guard_seconds = 0.0   # 截图脚本点得快，换屏后 0.4 秒不接主按钮那条先关掉
+	m.meta["runs"] = runs
+	m.meta["unlocked"] = unlocked
+	m.meta["rank_open"] = rank_open
+	m.meta["last_fams"] = ["滚", "摞", "溢", "憋", "套"]
+	m.new_run()
+	await _settle()
+	_note(str(m.state["phase"]) == "handle" and m.shown["body"].has("fams"), "第 %d 局停在选开局页，有三类可挑" % (runs + 1))
+
+
+func hover_zone(id: String) -> void:
+	var page: Control = m.stage.page()
+	var z: Dictionary = page.zone(id)
+	var at: Vector2 = (z["rect"] as Rect2).get_center() + page.margin if not z.is_empty() else Vector2(60, 990) + page.margin
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	get_viewport().push_input(mv, true)
+	await _frames(3)
+
+
+func hover_at(x: float, y: float) -> void:
+	var page: Control = m.stage.page()
+	var mv := InputEventMouseMotion.new()
+	mv.position = Vector2(x, y) + page.margin
+	mv.global_position = mv.position
+	get_viewport().push_input(mv, true)
+	await _frames(3)
+
+
+## 重玩 2、3 的截图：一局输完停在结局页（看「还差多少」那条进度和结局线索），再去图鉴「以前的架子」那页。
+func end_page() -> void:
+	var s: Dictionary = m.state.duplicate(true)
+	if str(s["phase"]) == "handle":
+		s = RunFlow.act(s, {"do": "choose", "i": 0})["state"]
+	s["high"] = 3
+	s["delivered"] = 2
+	s["nests"] = 5
+	s["history"] = [{"day": 1, "foe": "x", "band": "", "winner": 0, "lineup": []}, {"day": 2, "foe": "x", "band": "", "winner": 1, "lineup": []}]
+	RunEnd.enter(s, 1)
+	m.state = s
+	m.refresh()
+	await _frames(40)
+	_note(str(m.shown["phase"]) == "end" and m.shown["body"].has("next"), "停在结局页")
+	print("WINDOW 结局页的下一步：", JSON.stringify(m.shown["body"].get("next", {})).left(600))
+
+
+func open_book(tab: int) -> void:
+	m.on_action({"do": "seen"})
+	await _frames(3)
+	m.stage.page().select_tab(tab)
+	m.stage.page().queue_redraw()
+	await _frames(3)
+
+
+## 重玩 4 的截图：记录里有几件「带它赢过」、两种开局赢过的最高档，再开一局看选开局页，然后看图鉴物品页。
+func marks_page() -> void:
+	m.to_title()
+	await _frames(2)
+	m.meta["won_with"] = ["gundan", "danzhu", "yacangshi"]
+	m.meta["handle_best"] = {"plain": 2, "tao": 0}
+	m.meta["unlocked"] = ["plain", "tao", "jia"]
+	m.meta["seen_marks"] = {"items": ["gundan", "danzhu", "saozhou", "menkan", "yacangshi", "leishi", "langtou"], "planks": [], "parts": []}
+	m.meta["runs"] = 6
+	m.store.archive_run()
+	m.new_run()
+	await _settle()
+	_note(str(m.state.get("phase", "")) == "handle", "停在选开局页")

@@ -10,7 +10,9 @@ func paint() -> void:
 	var who: String = foe.get("who",foe.name)
 	var last: bool = int(top.day) == 8
 	# 第八晚跟前七晚同一个版式（统筹 12-27），只在上半边多两样：大一圈的立绘、醒目的钉子那句
-	standing(who,149 if not last else 140,293 if not last else 300,180 if not last else 222,mood(foe))
+	# 对手画框 → 立绘（按可见轮廓等比放进 243×228，底边中心 (142.5, 324)；上环可以高过画框）
+	UI.put(self,"foe-frame")
+	_tight(portrait(who,mood(foe),true),Rect2(142.5-121.5,324-228,243,228))
 	var warnings: Array = body.warn.duplicate()
 	if last:
 		warnings = warnings.filter(func(w: Variant) -> bool: return not str(w).contains("钉"))
@@ -55,7 +57,12 @@ func water_need(has_row: bool) -> void:
 	if need == "":
 		return
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y
-	words(Rect2(1300,bottom-100,600,92),need,26,INK,true,0,3)
+	# 写在钉扣说明卡的底边里面
+	words(Rect2(1316,bottom-112,568,88),need,26,INK,true,0,3)
+
+## 右栏说明卡的底：本页按钮最上面那一排的上沿再往上留 15。
+func note_bottom() -> float:
+	return (L.SECOND[0].position.y if not handover_row().is_empty() else L.PRIMARY.position.y)-15
 
 ## 当面交给今晚对手的几件、委托：[id, 字, 动作]。
 func handover_row() -> Array:
@@ -98,16 +105,23 @@ func notice(foe: Dictionary, _warnings: Array) -> void:
 	var weight: String = weight_of(foe)
 	if weight != "":   # 路边战斗的战前页写难度
 		words(Rect2(272+drawn+30,104,300,56),"难度："+weight,30,PLUM if weight == "困难" else INK,true)
+	UI.draw(self,"info-rule",Rect2(272+drawn+24,128,maxf(40.0,1240-(272+drawn+24)),8))
 	var move: String = str(foe.get("trick",body.get("trick",top.get("tonight",{}).get("trick",""))))
 	if move != "":
-		words(Rect2(276,166,986,124),"它的招："+it_not_he(move),34,INK,true,0,2)
+		# 招牌条：紫底白字；招里有「封」的，右头一枚封住标记
+		UI.put(self,"foe-banner")
+		var sealed: bool = move.contains("封")
+		if sealed:
+			UI.at(self,"icon-lock",Vector2(1190,224))
+		words(Rect2(310,172,(1150 if sealed else 1225)-310,106),"它的招："+it_not_he(move),34,PAPER,true,0,2)
 	elif str(foe.get("line","")) != "":
 		words(Rect2(276,166,986,124),str(foe.line),28,PLUM,false,0,3)
 	money_hint(L.MONEY)
 
 ## 右边说明栏没指东西时：一句怎么看说明，下面是提醒；指到物品时读条盖在上面。
 func default_note(_foe: Dictionary, warnings: Array) -> void:
-	var r: Rect2 = L.READ
+	UI.draw(self,"info-frame",Rect2(1297,91,606,note_bottom()-91))
+	var r := Rect2(1323,L.READ.position.y+14,556,L.READ.size.y)
 	words(Rect2(r.position.x,r.position.y,r.size.x,50),"把鼠标放到物品上看说明",28,INK,true)
 	for i: int in mini(3,warnings.size()):
 		draw_rect(Rect2(r.position.x+2,r.position.y+76+66*i,10,30),PLUM)
@@ -145,18 +159,28 @@ func facing_row(cards: Array, area: Rect2) -> void:
 	for c: Dictionary in cards:
 		for k: int in range(int(c.cell),int(c.cell)+int(c.cells)):
 			taken[k] = true
-	beam(Rect2(cell_x(1),area.position.y,cells*rack.pitch,26))
-	# 格号写在杆子上（整数），不盖物品。
+	# 对手架底纸、横杆、每格一个格号底（统筹 12-28；格心跟我方那排同一组横坐标）；格号写在格号底上，不盖物品
+	var rail_y: float = area.position.y+FOE_RAIL_DY
+	UI.draw(self,"foe-mat",Rect2(cell_x(1)-2,rail_y+13,cells*rack.pitch+4,area.size.y-FOE_RAIL_DY-8))
+	UI.draw(self,"rack-rail-foe",Rect2(cell_x(1)-2,rail_y,cells*rack.pitch+4,33))
 	for cell: int in range(1,cells+1):
-		words(Rect2(cell_x(cell),area.position.y,rack.pitch,26),str(cell),22,PAPER,true,1)
+		var mid: float = cell_x(cell)+rack.pitch*0.5
+		if not taken.has(cell):
+			UI.at(self,"rack-hook",Vector2(mid,rail_y+21))
+			UI.draw(self,"rack-empty-foe",Rect2(mid-minf(66,rack.pitch*0.5-6),rail_y+59,minf(132,rack.pitch-12),minf(158,area.size.y-FOE_RAIL_DY-70)))
+		UI.at(self,"rack-stud-foe",Vector2(mid,rail_y+16.5))
+		words(Rect2(mid-22,rail_y-3,44,40),str(cell),22,PAPER,true,1)
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
 		var rect := Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24)
 		var art: Rect2 = named_item(c,rect)
-		item(c,art.grow(-6),false,area.position.y+17)
+		# 图从横杆下面挂起（热区照旧是整格）：不盖格号
+		item(c,art.grow_individual(0,-(FOE_RAIL_DY+30),0,0).grow(-6),false,area.position.y+FOE_RAIL_DY+30)
 		target("foe%d" % i,rect,{},"",foe_card(c))   # 对手的卡：对方→你，我方→它（第五轮 2）
 
 ## 开口正对的那一格（和战斗里「正对面」同一条规矩）：两格件先看靠里那格，空了再看另一格；三格件看中间。
+const FOE_RAIL_DY := 27.0   # 对方横杆（含透明边）上沿离这一排上沿多少
+
 static func across(card: Dictionary, others: Array) -> int:
 	var count := int(card.cells)
 	var first := int(card.cell)+(0 if count == 2 else count >> 1)
@@ -196,7 +220,10 @@ func aligned_planks(y: float, boards: Array) -> void:
 	plank_rects.clear()
 	# 16：不能点的段标不画成牌子：细线分格、直接写字。
 	words(Rect2(20,y,150,71),"对方木板",28,INK,true,0)
-	draw_line(Vector2(split[0],y+70),Vector2(split[3],y+70),INK,3)
+	# 对方木板条（只拉横段）和两道分段
+	UI.draw(self,"foe-plank",Rect2(split[0]-2,y+3,split[3]-split[0]+4,71))
+	for k: int in [1,2]:
+		UI.at(self,"foe-seam",Vector2(split[k],y+38.5))
 	for i: int in 3:
 		var label: String = ["内侧","中间","外侧"][i]
 		var mats := PackedStringArray()
@@ -205,9 +232,8 @@ func aligned_planks(y: float, boards: Array) -> void:
 				mats.append(str(b.get("name",b.id)))
 		var rect := Rect2(split[i]+3,y,split[i+1]-split[i]-6,71)
 		plank_rects.append(rect)
-		draw_line(Vector2(split[i],y+6),Vector2(split[i],y+70),INK,3)
 		var joiner: String = "\n" if mats.size() > 1 else " · "
-		words(rect,label+(joiner+"、".join(mats) if not mats.is_empty() else "：空"),26,PLUM,false,1,2)
+		words(rect.grow_individual(0,0,0,-18),label+(joiner+"、".join(mats) if not mats.is_empty() else "：空"),26,PLUM,false,1,2)   # 字在板面上，不压下沿厚边
 
 ## 住户一律称「它」（14 第 20 条）。骨架的提醒里还有「他」时界面先照改，骨架那边另报。
 static func it_not_he(line: String) -> String:

@@ -100,8 +100,10 @@ func paint() -> void:
 		var unit: String = "页" if tab in [0,4] else ("位" if tab == 1 else "个")
 		button("prev",L.cell(0,0,2),"前一"+unit,{},false,"已是第一"+unit if page == 0 else "",30)
 		button("more",L.cell(0,1,2),"后一"+unit,{},false,"已是最后一"+unit if page+1 >= total else "",30)
+	return_id = "back"   # 图鉴的「回去」用墨底返回键（左箭头在底图上）
 	primary_button("back","回去",{})
-	words(Rect2(1300,792,600,250),count_text(),26,PLUM,false,0,4)
+	UI.put(self,"book-log")
+	Parts.paragraph(self,Rect2(1300,912,600,150),count_text(),24 if tab == 2 else 26,PLUM,10)
 
 func page_count() -> int:
 	if tab == 4:
@@ -119,7 +121,22 @@ func count_text() -> String:
 	for c: Dictionary in body.get("items",[]):
 		if c.get("seen",true):
 			seen += 1
-	return "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var text: String = "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var won: int = 0
+	for c: Dictionary in body.get("items",[]):
+		if c.get("won",false):
+			won += 1
+	if won > 0:
+		text += "带着赢过第八晚的有 %d 件。" % won
+	var ends: Variant = body.get("endings")
+	if ends is Dictionary:
+		text += "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+		if tab == 2:
+			# 重玩 3：「以前的架子」这一页，没见过的结局各露一句（居民说漏的，不写条件）
+			text = "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
+			for h: Variant in ends.get("hints",[]):
+				text += "\n%s：「%s」" % [str(h.who),str(h.text)]
+	return text
 
 ## 分页：选中的那页绿底，其余墨色。
 func tabs() -> void:
@@ -127,11 +144,11 @@ func tabs() -> void:
 	for i: int in TABS.size():
 		var id: String = "tab%d" % i
 		var r := Rect2(24+i*w,100,w-12,72)
-		slab(r,GREEN if tab == i else INK,-3)
+		UI.draw(self,"book-tab-selected" if tab == i else "book-tab",r.grow(1))   # 分页底（统筹 12-28 界面零件）
 		words(r.grow(-6),TABS[i],32,PAPER,true,1)
 		target(id,r)
 		option(id)
-	draw_line(Vector2(24,184),Vector2(1256,184),INK,4)
+	UI.draw(self,"info-rule",Rect2(24,180,1232,8))
 
 func default_reading() -> Dictionary:
 	if overlay != "":
@@ -155,26 +172,36 @@ func catalog() -> void:
 		var r := Rect2(24+i*step,198,step-10,64)
 		var label: String = Copy.family_name(families[i])
 		if i == fam:
-			draw_rect(r,INK,false,4)
+			UI.draw(self,"book-filter",r.grow(2))
 		mark("families",families[i],Rect2(r.position.x+6,r.position.y+10,44,44),true)
 		words(Rect2(r.position.x+50,r.position.y,r.size.x-54,r.size.y),label,26,INK,i == fam,1)
 		target("family%d" % i,r)
-	for i: int in mini(entries.size()-page*PER_PAGE,PER_PAGE):
+	var shown_n: int = mini(entries.size()-page*PER_PAGE,PER_PAGE)
+	for i: int in shown_n:
 		var c: Dictionary = entries[i+page*PER_PAGE]
 		var seen: bool = c.get("seen",true)
 		var r := Rect2(30+(i%5)*246,280+floori(i/5.0)*262,230,248)
 		if seen and str(picked.get("id","")) == str(c.id):
-			draw_rect(r,GREEN,false,6)
+			UI.draw(self,"book-selection",r.grow(2))   # 先画选中底，再画物品，再压搁板
 		# 图撑满图框（留一成边），左下角小方格标占几格；下面名字，再下面「滚球 · 1 格 · 1 级」，和货卡一句
 		var shown: Dictionary = c.duplicate()
 		shown["hide_tier"] = true
-		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,150),not seen,-1,true)
+		shown["hide_cells"] = not seen
+		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,140),not seen,-1,true)
 		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "？",27,INK,true,1)
+		if seen and c.get("won",false):
+			# 重玩 4：带它赢过第八晚——右上角一小块绿底白字，只是个记号
+			var badge := Rect2(r.end.x-78,r.position.y+6,72,30)
+			draw_rect(badge,GREEN)
+			words(badge,"赢过",20,PAPER,true,1)
 		if seen:
 			var kind := Rect2(r.position.x+4,r.position.y+204,r.size.x-8,38)
 			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
+	# 每排一条通栏搁板（物品图是浮在画布上的控件，搁板画在它们底下的那条线上）
+	for row: int in ceili(shown_n/5.0):
+		UI.draw(self,"book-shelf",Rect2(15,414+row*262,1248,55))
 
 ## 木板和配件页：上面两个开关（木板、配件），下面一页四行六列的图标；没见过的只给底，见过的停上去看名字和说明。
 const MARK_KINDS := ["planks","parts"]

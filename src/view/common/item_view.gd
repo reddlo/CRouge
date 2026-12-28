@@ -651,7 +651,7 @@ func _paint_details() -> void:
 			Cut.slab(_over,rect.grow(2.0),Cut.PAPER,1)
 			_over.draw_texture_rect(mark,rect,false)
 	_draw_tier()
-	if mode == "fill":
+	if mode == "fill" and not bool(card.get("hide_cells",false)):   # 图鉴里没见过的涂黑，不露占几格
 		draw_cells(_over,Rect2(Vector2.ZERO,size),int(card.get("cells",1)))
 
 func _draw_changes(u: float) -> void:
@@ -807,11 +807,20 @@ func _draw_mark_icons() -> void:
 			Cut.slab(_over,r,Cut.INK)
 			Cut.text(_over,str(m.get("label","+%d" % int(m.more))),r,MORE_PX,Cut.PAPER,true)
 
+const UI := preload("res://src/view/screens/ui_kit.gd")
+const TIER_FACE_W := 41.0   # tier-* 零件里牌面的宽（逻辑单位）
+
 func _draw_tier() -> void:
 	var rect := tier_rect()
 	if not rect.has_area() or bool(card.get("hide_tier",false)):
 		return   # 商店的货卡下面已经写了「1 级」，图上不再挂等级牌
 	var tier := clampi(int(card.tier),0,3)
+	# 统筹 12-28 界面零件：tier-1..4（满级头上一顶冠），牌面约 41×38，锚点是牌面中心，按等级牌框的宽缩放
+	var art: Texture2D = UI.tex("tier-%d" % (tier+1))
+	if art != null:
+		var k: float = rect.size.x/TIER_FACE_W
+		_over.draw_texture_rect(art,Rect2(rect.get_center()-UI.pivot("tier-1")*k,UI.size("tier-1")*k),false)
+		return
 	# 等级牌：纸色细边的墨色方牌，顶上几道等宽短竖是几级，数字放大到 1280×720 下一眼读得出
 	_over.draw_rect(rect.grow(1),Cut.PAPER)
 	_over.draw_rect(rect.grow(-1),Cut.INK)

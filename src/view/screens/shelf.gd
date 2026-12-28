@@ -157,6 +157,19 @@ func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
 			kept.append(d.id)
 	return {"do":"merge","a":int(a.uid),"b":int(b.uid),"dents":kept}
 
+## 这一局开了哪几类物品：架子左边常驻一排小图标，鼠标停上去出名字和一句话（重玩诊断 1）。
+func kinds(s: Screen) -> void:
+	var rows: Array = s.top.get("fam_cards",[]) if s.top.get("fam_cards") is Array else []
+	if rows.is_empty():
+		return
+	s.words(Rect2(14,934,150,30),"这一局开的",20,s.PAPER,false,1)
+	for i: int in rows.size():
+		var k: Dictionary = rows[i]
+		var r := Rect2(16+(i%3)*50,968+(i/3)*50,44,44)
+		if not s.mark("families",str(k.get("fam","")),r,true):
+			s.words(r,str(k.get("name","")).left(1),24,s.PAPER,true,1)
+		s.tip(r,str(k.get("name","")),str(k.get("text","")))
+
 func paint(s: Screen, selling: bool) -> void:
 	fits.clear()
 	links.clear()
@@ -166,6 +179,7 @@ func paint(s: Screen, selling: bool) -> void:
 	s.draw_line(Vector2(-s.margin.x,780),Vector2(1920+s.margin.x,780),s.INK,6)
 	s.words(Rect2(14,786,160,44),"我的架子",28,s.PAPER,true,0)
 	s.words(Rect2(14,873,150,53),"%d 格" % count,28,s.PAPER,false,1)
+	kinds(s)
 	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch
@@ -192,7 +206,12 @@ func paint(s: Screen, selling: bool) -> void:
 func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 	var x: float = FIRST+(cell-1)*pitch
 	var rect := Rect2(x,ROW,pitch,177)
-	UI.at(s,"rack-tab",Vector2(x+pitch*0.5,814))
+	if s.view.get("phase","") == "rack":
+		# 开打前：我方横杆上每格一个格号底写格号，跟对方那排一格对一格
+		UI.at(s,"rack-stud-me",Vector2(x+pitch*0.5,814))
+		s.words(Rect2(x+pitch*0.5-22,794,44,40),str(cell),22,s.PAPER,true,1)
+	else:
+		UI.at(s,"rack-tab",Vector2(x+pitch*0.5,814))
 	if not carry.is_empty() and why_at(carry,fit_at(carry,cell)) == "":
 		fits.append(rect.grow(-6))
 	if not slots.has(cell):
@@ -295,7 +314,7 @@ func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook
 				parcel(s,quest,Rect2(rect.position.x+3,rect.end.y-42,rect.size.x-6,39),true)
 			break
 	art.size.y -= 34   # 第五轮 10：物品下面留一行写第一次什么时候动（物品图是浮在画布上的控件，签不能压在图上）
-	s.item(card,art,false,820 if hook else -1,not hook)   # 背包里撑满格子、左下标占几格；架上照旧按格数
+	s.item(card,art,false,826 if hook else -1,not hook)   # 背包里撑满格子、左下标占几格；架上照旧按格数
 	if benched and s.common.available():
 		s.common.items[s.common.item_index-1].modulate = Color(0.55,0.55,0.55,0.55)
 	first_beat(s,card,Rect2(rect.position.x,art.end.y+1,rect.size.x,34))

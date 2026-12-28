@@ -404,7 +404,7 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 		return
 	if hook_y >= 0:
 		draw_line(Vector2(rect.get_center().x,hook_y),rect.get_center(),INK,7)
-	if fill:
+	if fill and not bool(card.get("hide_cells",false)):
 		ItemView.draw_cells(self,rect,int(card.get("cells",1)))
 	var tier: int = int(card.get("tier",0))
 	var tex: Texture2D = Art.get_art(card).get("base")

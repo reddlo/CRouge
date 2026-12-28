@@ -23,6 +23,51 @@ static func roll_fams(state: Dictionary) -> Array:
 	return out
 
 
+## 第二局起，开局前从三类里挑一类这一局一定开（重玩诊断 1）。回 [{fam, new, few}]：
+## 头一个尽量是上一局没开过的，第二个是图鉴里见得最少的，第三个随便。剧情已经定了要开的不再拿来挑。
+## 用自己的随机流，不动摊子、路口那几条的次序。
+static func fam_choices(state: Dictionary, meta: Dictionary) -> Array:
+	var forced: Array = state.get("fam_force", [])
+	var last: Array = meta.get("last_fams", [])
+	var cands: Array = RunRng.shuffled(state, "fam", RunData.FAMS.filter(func(f): return not forced.has(f)))
+	if cands.size() < 3:
+		return []
+	var seen := {}
+	var marks: Variant = meta.get("seen_marks", {})
+	for id in (marks.get("items", []) if marks is Dictionary else []):
+		var f := str(RunData.items().get(str(id), {}).get("fam", ""))
+		seen[f] = int(seen.get(f, 0)) + 1
+	var total := {}
+	for id in RunData.items():
+		if RunData.usable(str(id)):
+			var f2 := str(RunData.items()[id].get("fam", ""))
+			total[f2] = int(total.get(f2, 0)) + 1
+	var share := func(f: String) -> int:
+		return int(seen.get(f, 0)) * 1000 / maxi(1, int(total.get(f, 1)))
+	var out: Array = []
+	var fresh: Array = cands.filter(func(f): return not last.has(f))
+	var a: String = fresh[0] if not fresh.is_empty() else cands[0]
+	out.append(a)
+	var rest: Array = cands.filter(func(f): return f != a)
+	var b: String = rest[0]
+	for f in rest:
+		if int(share.call(f)) < int(share.call(b)):
+			b = f
+	out.append(b)
+	out.append(rest.filter(func(f): return f != b)[0])
+	var least: String = out[0]
+	for f in out:
+		if int(share.call(f)) < int(share.call(least)):
+			least = f
+	return out.map(func(f): return {"fam": f, "new": not last.is_empty() and not last.has(f), "few": f == least and not seen.is_empty()})
+
+
+## 给玩家看的一类：名字、一句话、三件招牌的编号（data/run/fams.json）。
+static func fam_info(fam: String) -> Dictionary:
+	var row: Dictionary = RunData.cached_json("res://data/run/fams.json", {}).get(fam, {})
+	return {"fam": fam, "name": RunWords.fam_name(fam), "text": str(row.get("text", "")), "show": row.get("show", [])}
+
+
 ## 这一局的货池：入门件常驻，加上开了的族（含第五族）全部件，再加以它们为一头的桥件。
 static func ids(state: Dictionary) -> Array:
 	var open: Array = state["fams"].duplicate()

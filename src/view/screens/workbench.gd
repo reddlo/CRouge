@@ -125,7 +125,7 @@ func hover_slot() -> void:
 
 func paint_overlay() -> void:
 	if overlay in ["swap","unflaw","scrap"]:
-		slab(Rect2(56,34,1808,1008),PAPER,-7)
+		UI.draw(self,"info-frame",Rect2(56,34,1808,1008))   # 钉扣说明卡（统筹 12-28）
 		button("back",Rect2(93,79,233,82),"回去",{},false,"",30)
 		if overlay == "swap":
 			workbench()

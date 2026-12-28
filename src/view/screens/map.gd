@@ -1,6 +1,7 @@
 extends "res://src/view/screens/workbench.gd"
 
 ## 契约四 map 的 options[].kind 是内部编码（摊子、小板、事），不给玩家看；玩家看到的是 KIND_NAMES。
+const Scenery := preload("res://src/view/screens/scenery.gd")
 const KIND_SHOP := "\u644a\u5b50"
 const KIND_WILD := "\u5c0f\u677f"
 const KIND_NAMES := {KIND_SHOP:"商店",KIND_WILD:"路边战斗","事":"事件"}
@@ -104,18 +105,53 @@ func destination_note() -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 钉扣说明卡（info-frame）：标题左边留 26、右端让出纸夹；地点行前一个地点图标，下面一道分隔线
 	UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
-	var r := Rect2(1323,104,556,L.READ.size.y)
+	var r := Rect2(1316,104,572,L.READ.size.y)
 	words(Rect2(r.position.x,r.position.y,r.size.x-104,60),place_title(place),40,INK,true)
-	UI.at(self,"icon-pin",Vector2(r.position.x+17,r.position.y+79))
-	words(Rect2(r.position.x+42,r.position.y+60,r.size.x-42,40),"%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))],26,PLUM,false)
-	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+103,r.size.x,8))
+	var where: String = "%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))]
+	var pin: float = 42.0
+	if width(_body,where,33 if large else 26) > r.size.x-pin:
+		pin = 0.0   # 地名长（大字号）放不下图标就只写字
+	else:
+		UI.at(self,"icon-pin",Vector2(r.position.x+17,r.position.y+79))
+	words(Rect2(r.position.x+pin,r.position.y+60,r.size.x-pin,40),where,26,PLUM,false)
+	UI.draw(self,"info-rule",Rect2(1324,r.position.y+103,556,8))
 	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
 	var gain: String = gain_line(place)
+	var card_bottom: float = L.SECOND[0].position.y-15
+	var used: float
 	if gain == "":
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,r.size.y-108),str(place.line),32,INK,false,0,5)
+		used = r.position.y+r.size.y
 	else:
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
-		words(Rect2(r.position.x,r.position.y+236,r.size.x,64),gain,28,INK,true,0,2)
+		# 说明卡比原来的读条高：奖励那句最多三行，写到卡底以上
+		var px: int = 35 if large else 28
+		var gain_h: float = minf(card_bottom-12-(r.position.y+236),wrap_text(_cut,gain,px,r.size.x).size()*px*1.17+6)
+		words(Rect2(r.position.x,r.position.y+236,r.size.x,gain_h),gain,28,INK,true,0,3)
+		used = r.position.y+236+gain_h
+	# 卡底那截空着就画那地方的小景（场景地面那一条，淡一点）
+	var scene_top: float = maxf(used+10,card_bottom-MINI_H-16)
+	if card_bottom-16-scene_top >= MINI_MIN:
+		mini_scene(str(place.get("place","")),Rect2(1310,scene_top,580,card_bottom-16-scene_top))
+
+## 右栏卡底的小景：这个去处那张场景的地面一条（4K 里 y 700 起），按宽撑满、裁掉下面，留八成四。
+const MINI_H := 166.0
+const MINI_MIN := 90.0
+const MINI_SRC := Rect2(0,700,3840,1100)
+var _mini: Scenery = Scenery.new()
+
+func mini_scene(place: String, area: Rect2) -> void:
+	if place == "":
+		return
+	_mini.setup({"phase":"still","top":{"sky":0.0},"body":{"place":place,"late":false}},0)
+	var path: String = "res://assets/art/scenes/v3/%s.png" % _mini.key.trim_suffix("-late")
+	if _mini.key == "" or not PackedArt.exists(path):
+		return
+	var tex: Texture2D = Art.scene(path)
+	if tex == null:
+		return
+	var src := Rect2(MINI_SRC.position,Vector2(MINI_SRC.size.x,MINI_SRC.size.x*area.size.y/area.size.x))
+	draw_texture_rect_region(tex,area,src,Color(1,1,1,0.84))
 
 func path(i: int, place: Dictionary) -> void:
 	var cx: float = 16 + i*(CARD_W+12)
@@ -154,18 +190,20 @@ func path(i: int, place: Dictionary) -> void:
 	var px: int = 30 if large else 24
 	# 最下一行左边让开斜切角，右边让开折角；路边战斗把奖励物品的小图排在这一行右头
 	var loot: Array = place.get("loot",[]) if kind_key == "wild" else []
-	var gain_x: float = cx+GAIN_LEFT
-	var gain_w: float = CARD_W-GAIN_LEFT-GAIN_RIGHT-loot.size()*PRIZE_STEP
+	# 路边战斗的牌底两角斜切，左右各让 30；事件牌右下折角，右边让一点；店牌圆角，照旧
+	var inset: Vector2 = GAIN_INSET.get(kind_key,Vector2(16,16))
+	var gain_x: float = cx+inset.x
+	var gain_w: float = CARD_W-inset.x-inset.y-loot.size()*PRIZE_STEP
 	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17+6
-	if not tall and held.is_empty() and bool(place.get("deliver",false)):
-		gain_h = maxf(gain_h,70)
+	if not tall and held.is_empty() and not delivering(place).is_empty():
+		gain_h = 70.0   # 要交委托的牌底换成「交给……」那一格，那句需要／奖励不写，介绍多让出几行
 	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
 				words(Rect2(gain_x,764-gain_h,gain_w,gain_h),gain,24,INK,true,0,3)
 	for j: int in loot.size():
-		var c := Vector2(cx+CARD_W-GAIN_RIGHT-(loot.size()-j-0.5)*PRIZE_STEP,764-maxf(gain_h,PRIZE_STEP)*0.5)
+		var c := Vector2(cx+CARD_W-inset.y-(loot.size()-j-0.5)*PRIZE_STEP,764-maxf(gain_h,PRIZE_STEP)*0.5)
 		UI.draw(self,"map-prize",Rect2(c-Vector2(26,26),Vector2(52,52)))
 		item(loot[j],Rect2(c-Vector2(21,21),Vector2(42,42)))
 
@@ -176,10 +214,10 @@ static func card_kind(place: Dictionary) -> String:
 		KIND_WILD: return "wild"
 	return "event"
 
-const GAIN_LEFT := 30.0             # 牌底那行：左边让开斜切角
-const GAIN_RIGHT := 44.0            # 右边让开折角
+const GAIN_INSET := {"wild":Vector2(30,30)}   # 牌底那行左右各让多少：路边战斗两角斜切；事件牌折角只占最底下一小角，跟店牌一样留 16
 const PRIZE_STEP := 58.0            # 奖励小图一格
-const STAGE_VEIL := 0.79            # 场景上盖一层纸色，剩两成
+const STAGE_VEIL := 0.79
+const KEEPER_SPAN := {"倒倒":180.0}  # 倒倒的提手高，缩一号才全在店棚里            # 场景上盖一层纸色，剩两成
 const MARK_AT := Vector2(368,32)     # 角标中心，相对牌子内容原点
 const MARK_ROOM := 56.0              # 名字给角标让出的宽
 const CHOSEN_AT := Vector2(359,98)   # 选中勾签中心（路边战斗用窄的，在难度左边）
@@ -198,7 +236,7 @@ func scene_art(i: int, place: Dictionary, cx: float) -> void:
 		"shop":
 			UI.draw(self,"map-stall",Rect2(UI.rect("map-stall").position+Vector2(dx,0),UI.size("map-stall")))
 			if has_who:
-				standing(who,ax,FEET_Y,250,mood(place))
+				standing(who,ax,FEET_Y,KEEPER_SPAN.get(who,250.0),mood(place))
 			UI.at(self,"map-change",Vector2(ax+129.5,368))
 		"wild":
 			UI.at(self,"map-grass",Vector2(ax+123.5,385))
@@ -215,22 +253,29 @@ func scene_art(i: int, place: Dictionary, cx: float) -> void:
 				world.landmark(self,Vector2(ax-188,FEET_Y-12))
 	UI.draw(self,"map-plank",Rect2(ax-190.5,PLANK_Y,381,42))
 
-func delivery(place: Dictionary, x: float) -> bool:
+## 这张牌上要交的那份委托（没有返回空）。
+func delivering(place: Dictionary) -> Dictionary:
 	if not bool(place.get("deliver",false)):
-		return false
+		return {}
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
 			continue
 		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
 			continue
-		var r := Rect2(x+12,700,CARD_W-24,56)
-		draw_rect(r,PLUM,false,3)
-		var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
-		if width(_body,label,30 if large else 26) > r.size.x-10:
-			label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
-		words(r.grow(-3),label,26,PLUM,false,1)
-		return true
-	return false
+		return q
+	return {}
+
+func delivery(place: Dictionary, x: float) -> bool:
+	var q: Dictionary = delivering(place)
+	if q.is_empty():
+		return false
+	var r := Rect2(x+16,700,CARD_W-16-28,56)   # 送委托只在事件牌上：右边让开折角
+	draw_rect(r,PLUM,false,3)
+	var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
+	if width(_body,label,30 if large else 26) > r.size.x-10:
+		label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
+	words(r.grow(-3),label,26,PLUM,false,1)
+	return true
 
 func weeds(p: Vector2) -> void:
 	shape([124,158,79,90,33,80,74,75,98,89,62,21,108,76,127,132,159,65,147,146,211,96,156,159],GREEN,p)

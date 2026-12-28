@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-anchor="256 460" data-facing="front" stroke-linejoin="round" stroke-linecap="round">
+  <g id="pad" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-68 -35C-88 -58 -86 -71 -117 -88L-83 -115C-51 -97 -58 -73 -37 -45" fill="#594469" transform="translate(244 237) rotate(7)"/>
+    <path d="M-95 -30Q-6 -52 90 -31C110 -27 109 26 91 31Q-4 52 -95 30C-111 26 -111 -25 -95 -30Z" fill="#748249" transform="translate(244 237) rotate(7)"/>
+    <path d="M-72 -37Q-50 -46 -26 -46Q-40 -4 -27 42L-69 40Q-82 7 -72 -37Z" fill="#594469" transform="translate(244 237) rotate(7)"/>
+  </g>
+  <g id="belly"/>
+  <g id="ink" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-68 -35C-88 -58 -86 -71 -117 -88L-83 -115C-51 -97 -58 -73 -37 -45" fill="none" stroke="#181926" stroke-width="26" transform="translate(244 237) rotate(7)"/>
+    <path d="M-65 -36Q-82 -33 -95 -30C-111 -25 -111 26 -95 30Q-4 52 91 31Q99 29 102 18M102 -18Q99 -29 90 -31Q30 -44 -23 -41" fill="none" stroke="#181926" stroke-width="26" transform="translate(244 237) rotate(7)"/>
+    <path d="M139 208C62 197 21 309 44 409C57 464 140 474 160 396L129 386C119 426 82 431 75 402C60 332 81 233 135 239ZM339 233C427 244 483 322 468 407Q461 452 400 452Q344 452 334 401L365 392Q370 420 400 420Q432 420 436 401C448 338 407 273 335 264Z" fill="#FFFCF3" stroke="#181926" stroke-width="26"/>
+    <path d="M90 -31C60 -33 61 32 91 31" fill="none" stroke="#181926" stroke-width="16" transform="translate(244 237) rotate(7)"/>
+    <path d="M68 7L48 10 54 17 28 21" fill="none" stroke="#181926" stroke-width="8" transform="translate(244 237) rotate(7)"/>
+    <path d="M-72 -37Q-50 -46 -26 -46Q-40 -4 -27 42L-69 40Q-82 7 -72 -37Z" fill="#594469" stroke="#181926" stroke-width="16" transform="translate(244 237) rotate(7)"/>
+    <path d="M-72 -37Q-50 -46 -26 -46M-69 40L-27 42" fill="none" stroke="#181926" stroke-width="26" transform="translate(244 237) rotate(7)"/>
+    <path d="M-70 -15Q-66 2 -43 12" fill="none" stroke="#181926" stroke-width="8" transform="translate(244 237) rotate(7)"/>
+  </g>
+  <g id="cuts" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-9 -18Q15 -21 38 -17M51 -16L55 -15" fill="none" stroke="#FFFCF3" stroke-width="8" transform="translate(244 237) rotate(7)"/>
+  </g>
+</svg>

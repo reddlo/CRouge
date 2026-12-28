@@ -436,15 +436,13 @@ func paint_overlay() -> void:
 	var dest: String = str(q.get("want",""))
 	# 骨架给的「明晚前送到」「送到后得……」（审查四 15）；老存档没有时才自己写
 	var due: String = str(q.get("due_text","")) if str(q.get("due_text","")) != "" else ("不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left))
-	slab(Rect2(144,96,1637,884),PAPER,-12)
-	slab(Rect2(145,97,1634,144),PLUM,-8)
 	var title: String = str(q.get("name","这件委托"))
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if int(c.uid) == int(q.uid):
 			title = c.name+"的里面  ·  "+title
 			break
-	words(Rect2(212,100,1150,124),title,53,PAPER,true)
-	words(Rect2(1365,106,308,106),"%d / %d" % [quest_index+1,quests.size()],35,PAPER,false,2)
+	popup(Rect2(144,60,1637,920),title,44)
+	words(Rect2(1365,150,308,60),"%d / %d" % [quest_index+1,quests.size()],35,PLUM,false,2)
 	person(sender,Rect2(193,291,375,315))
 	person(dest,Rect2(169,541,374,276))
 	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain_text","")).trim_prefix("送到后得").strip_edges() if str(q.get("gain_text","")) != "" else str(q.get("gain",""))]
@@ -461,23 +459,40 @@ func paint_overlay() -> void:
 		button("quest_next",Rect2(1254,830,333,98),"后一件")
 	button("back",Rect2(757,823,409,110),"关闭",{},true)
 
+## 右栏钉扣说明卡（info-frame）：从信息栏下到 bottom；返回卡里写字的那块（左边留 20，右边让开纸夹）。
+func info_card(bottom: float) -> Rect2:
+	UI.draw(self,"info-frame",Rect2(1297,91,606,bottom-91))
+	return Rect2(1318,L.READ.position.y+8,566,bottom-L.READ.position.y-24)
+
+## 弹窗（统筹 12-28 界面零件 popup-frame）：两根挂绳吊着，顶上正中一块墨色题签写标题。
+## r 是整张图的框（含挂绳那截，约 81 高），正文从 r.y+81 往下排。
+const POPUP_TOP := 81.0
+
+func popup(r: Rect2, title: String = "", point: int = 44) -> void:
+	UI.draw(self,"popup-frame",r)
+	if title != "":
+		words(Rect2(r.position.x+150,r.position.y+12,r.size.x-300,60),title,point,PAPER,true,1)
+
 ## 和事那页同一种对话框：下沿一条纸，说话的人画立绘和名牌，旁白不带人。
 func paint_news() -> void:
 	var row: Dictionary = news[news_index]
 	var who: String = str(row.get("who","")).strip_edges()
 	if who == "<null>":
 		who = ""
-	slab(Rect2(-margin.x-12,683,size.x+24,455),PAPER,-20)
+	# 统筹 12-28：说话的人站在左下一块托板上（不再贴白底），话写在带尖的店主话框里；旁白不带人，话框铺满
 	var x: float = 61
+	var bubble := Rect2(20,690,1860,370)
 	if who != "":
+		UI.draw(self,"night-stage",Rect2(20,930,420,37))
 		var tex: Texture2D = portrait(who,str(row.get("mood","idle")))
 		if tex != null:
 			var span: Vector2 = tex.get_size()*minf(400.0/tex.get_size().x,380.0/tex.get_size().y)
-			slab(Rect2(18,290,424,410),BASE,-6)
-			stamp(tex,Rect2(Vector2(230-span.x*0.5,690-span.y),span))
-		slab(Rect2(73,602,254,67),PLUM,-4)
-		words(Rect2(80,599,240,65),show_of(who),32,PAPER,true,1)
-		x = 380
+			stamp(tex,Rect2(Vector2(230-span.x*0.5,934-span.y),span))
+		slab(Rect2(103,972,254,62),PLUM,-4)
+		words(Rect2(110,970,240,62),show_of(who),32,PAPER,true,1)
+		bubble = Rect2(400,690,1480,370)
+		x = 470
+	UI.draw(self,"shop-dialog",bubble)
 	words(Rect2(x,735,1850-x,190),str(row.text),36,INK,false,0,4)
 	if news.size() > 1:
 		words(Rect2(1630,702,208,70),"%d / %d" % [news_index+1,news.size()],27,PLUM,false,2)
@@ -499,8 +514,7 @@ func paint_morning() -> void:
 	var row_h: float = 340.0 if items.size() <= 2 else 240.0
 	var panel_h: float = 120+row_h*items.size()+130
 	var top_y: float = maxf(40,(1080-panel_h)*0.5)
-	slab(Rect2(100,top_y,1720,panel_h),PAPER,-6)
-	words(Rect2(150,top_y+16,1200,96),str(morning.get("title","清早")),60,INK,true)
+	popup(Rect2(100,top_y-30,1720,panel_h+30),str(morning.get("title","清早")),48)
 	var trying: Dictionary = {}
 	for i: int in items.size():
 		var it: Dictionary = items[i]
@@ -989,17 +1003,33 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 ## 界面零件的按键（统筹 12-28）：主按钮用 btn-next（橙），别的用 btn-action（墨）；四种状态按能不能点、
 ## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
 const IDLE_TEXT := Color("63606a")
-const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note"}
+const KEY_LIP := 12.0
+const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note","prev":"icon-prev","more":"icon-more","wpage_prev":"icon-prev","wpage_next":"icon-more"}
+var return_id: String = ""   # 这一页用返回键样子的那颗（图鉴的「回去」）
+
+## 这一页点不动的系统键：灰掉的键底、图标淡一点，不登记热区。
+func sys_key_idle(id: String, r: Rect2, label: String) -> void:
+	UI.draw(self,"btn-system-disabled",r)
+	var icon: String = str(SYS_ICONS.get(id,""))
+	if icon != "" and width(_body,label,30 if large else 24) <= r.size.x-44:
+		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17,26,26),Color(1,1,1,0.58))
+		words(Rect2(r.position.x+32,r.position.y,r.size.x-38,r.size.y),label,24,Color(PAPER,0.58),false,1)
+	else:
+		words(r.grow(-4),label,24,Color(PAPER,0.58),false,1)
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
 	var group: String = "btn-next-" if active or (live and why != "") else "btn-action-"
+	if id == return_id and rect.size.x >= 300:   # 弹层里同名的小「返回」键照旧
+		group = "btn-return-"
+		active = false
 	var down: bool = str(pressed.get("id","")) == id and why == ""
 	UI.draw(self,group+UI.state(why == "",down,focus_id == id),rect)
 	var fg: Color = INK if active else PAPER
 	if why != "":
 		fg = IDLE_TEXT
-	var box: Rect2 = rect
+	# 字排在键面上：键图底下有一截厚边（约 12），字不压到厚边上
+	var box: Rect2 = rect.grow_individual(0,0,0,-KEY_LIP if rect.size.y >= 60 else 0.0)
 	if down:
 		box.position.y += 4
 	var narrow: bool = rect.size.x < 320
@@ -1010,6 +1040,8 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 		var size: Vector2 = UI.size(icon)
 		UI.at(self,icon,Vector2(box.position.x+inset+size.x*0.5,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
 		box = box.grow_individual(-(inset+size.x),0,0,0) if narrow else box.grow_individual(-(inset+size.x),0,-(inset+size.x),0)
+	if group == "btn-return-":
+		box = box.grow_individual(-62,0,-62,0)   # 左箭头在底图上
 	if group == "btn-next-" and rect.size.x >= 320:
 		# 下一步键右边一个图标（中心离右边 39）；不能点时换封签
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))

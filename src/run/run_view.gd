@@ -98,6 +98,11 @@ static func can(s: Dictionary) -> Array:
 			var back: bool = str(now.get("then", {}).get("do", "")) == "bind" or now.get("options", []).is_empty()
 			if not bool(now.get("skip", false)) and not back:
 				out.erase("leave")
+		"handle":
+			if (s.get("fam_pick", {}) as Dictionary).get("options", []).is_empty():
+				out.erase("fam")
+			if bool(s.get("handle_fixed", false)):
+				out.erase("pick")
 		"night":
 			if now.get("acquaint", []).is_empty():
 				out.erase("acquaint")
@@ -152,7 +157,8 @@ static func top(s: Dictionary) -> Dictionary:
 	var op := RunWords.opening()
 	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "last_night": int(s["day"]) >= int(RunEconomy.e("days")), "sky": snappedf(sky, 0.01), "tonight": tonight,
-		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
+		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", "")),
+		"fam_cards": (s.get("fams", []) + ([s["fam5"]] if str(s.get("fam5", "")) != "" else [])).map(func(f): return RunPool.fam_info(str(f)))}
 
 
 static func shelf(s: Dictionary) -> Dictionary:
@@ -199,12 +205,36 @@ static func _handle(s: Dictionary) -> Dictionary:
 	for i in hs.size():
 		var h: Dictionary = hs[i]
 		var locked: bool = not s["unlocked"].has(str(h["id"]))
-		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked,
-			"unlock": h.get("unlock", "") if locked else ""})
+		var unlock := str(h.get("unlock", "")) if locked else ""
+		var need: Variant = h.get("need")
+		if locked and need is Dictionary:
+			# 累计到哪儿了（重玩 2）：写在解锁那句后面
+			unlock += "（现在 %d / %d" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
+			unlock += "，已打完 %d 局）" % (int(s.get("run_no", 1)) - 1) if int(need.get("or_runs", 0)) > 0 else "）"
+		# 重玩 4：这种开局打赢过的最高一档（没赢过是 -1）
+		var best := int(s.get("handle_best", {}).get(str(h["id"]), -1)) if s.get("handle_best") is Dictionary else -1
+		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock, "best": best})
 	var ranks: Array = []
 	for r in RunData.get_all()["ranks"]:
 		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})
-	return {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	var out := {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	if bool(s.get("handle_fixed", false)):
+		out["options"] = opts.filter(func(o): return str(o["id"]) == "plain")
+	# 这一局一定开哪一类（重玩诊断 1）：三类各一句话、三件招牌；new 上一局没开过，few 图鉴里见得最少
+	var fp: Dictionary = s.get("fam_pick", {}) if s.get("fam_pick") is Dictionary else {}
+	var fams: Array = []
+	for i in (fp.get("options", []) as Array).size():
+		var o: Dictionary = fp["options"][i]
+		var info := RunPool.fam_info(str(o["fam"]))
+		info["i"] = i
+		info["new"] = bool(o.get("new", false))
+		info["few"] = bool(o.get("few", false))
+		info["items"] = (info["show"] as Array).map(func(id): return RunCards.card({"uid": 0, "id": str(id), "tier": 0, "cell": 0}))
+		fams.append(info)
+	if not fams.is_empty():
+		out["fams"] = fams
+		out["fam_i"] = int(fp.get("i", 0))
+	return out
 
 
 static func _map(s: Dictionary) -> Dictionary:
@@ -213,7 +243,7 @@ static func _map(s: Dictionary) -> Dictionary:
 		# 路口卡片的字也过一遍填字：填不出的整句不出（审查二 骨架 9、剧情 5）
 		var line := RunEvents.fill(s, str(o["line"]), o.get("pay", {}).get("bind", {}))
 		var v := {"i": o["i"], "kind": o["kind"], "place": o["place"], "who": o["who"], "name": o["name"], "line": line, "reward": o["reward"],
-			"weight": str(o.get("weight", "")), "need": str(o.get("need", "")), "deliver": o.get("pay", {}).has("deliver")}
+			"weight": str(o.get("weight", "")), "need": str(o.get("need", "")), "last": str(o.get("last", "")), "deliver": o.get("pay", {}).has("deliver")}
 		if str(o["kind"]) == RunMap.KIND_WILD:
 			v["loot"] = [loot_card(s, o["pay"]["loot"])]
 			v["money"] = int(o["pay"]["money"])

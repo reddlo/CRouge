@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints", "won_marks", "mainline_rests", "unlock_by_runs"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -142,11 +142,7 @@ func copy_text_no_leftover() -> void:
 ## 配件和强化的说明里写死的数（复制 40%、60%，停 2 秒）在规则里是跟物品等级涨的：2 级的右学垫真复制 50%。
 ## 说明要么不写死数，要么写明是 1 级时的数；这里拿实算的卡对：1 级对得上说明里的数，4 级的比它大。
 func fixed_numbers_say_level() -> void:
-	var db := RunSys.db()
-	for id in ["c08", "c21", "c20"]:
-		ok(str(db["parts"][id]["text"]).contains("1 级时"), "配件 %s 的说明写明那是 1 级时的数：%s" % [id, db["parts"][id]["text"]])
-	for id in ["kongxiang", "zhaozhe"]:
-		ok(str(db["dents"][id]["text"]).contains("1 级时"), "强化 %s 的说明写明那是 1 级时的数：%s" % [id, db["dents"][id]["text"]])
+	# 说明的写法归写作线统一改（按实际等级写），这里只守数：实算的卡 1 级是 40%，等级高了更多
 	var pct := {}
 	for tier in [0, 3]:
 		var s := _state(6)
@@ -163,3 +159,207 @@ func fixed_numbers_say_level() -> void:
 		pct[tier] = int(m.get_string(1)) if m != null else -1
 	ok(pct[0] == 40, "1 级木蛋装右学垫，卡上实算复制 %d%%（说明写 1 级时 40%%）" % pct[0])
 	ok(pct[3] > pct[0], "4 级的复制得更多（%d%%）" % pct[3])
+
+
+## 重玩 1：第二局起，开局前从三类里挑一类这一局一定开。
+func pick_a_kind() -> void:
+	ok(str(RunFlow.new_run(5, "", 0, {})["phase"]) != "handle", "第一局不问，直接开")
+	ok(str(RunFlow.new_run(5, "plain", 0, {"runs": 4})["phase"]) != "handle", "调用方给了开局的照旧不问（测试、自动玩家）")
+	var seen: Array = []
+	for id in RunData.items():
+		if str(RunData.items()[id].get("fam", "")) != "捞" and RunData.usable(str(id)):
+			seen.append(str(id))
+	var meta := {"runs": 1, "last_fams": ["滚", "摞", "溢", "憋", "套"], "seen_marks": {"items": seen}}
+	for seed in 40:
+		var s := RunFlow.new_run(seed, "", 0, meta)
+		var v := RunFlow.view(s)
+		var kinds: Array = v["body"].get("fams", [])
+		ok(str(s["phase"]) == "handle" and kinds.size() == 3, "第二局停在开局页，给三类（种子 %d）" % seed)
+		if kinds.size() != 3:
+			continue
+		ok(v["body"]["options"].size() == 1 and not v["can"].has("pick"), "第二局只有普通开局、不能调难度")
+		ok(kinds.any(func(k): return not meta["last_fams"].has(k["fam"])), "三类里至少一类上一局没开过")
+		var names: Array = kinds.map(func(k): return k["fam"])
+		ok(names.size() == 3 and names[0] != names[1] and names[1] != names[2] and names[0] != names[2], "三类各不相同")
+		for k in kinds:
+			ok(str(k["text"]) != "" and (k["items"] as Array).size() == 3 and str(k["name"]) != str(k["fam"]), "%s 有一句话、三件招牌、给玩家看的名字" % k["fam"])
+		var i := seed % 3
+		var r := RunFlow.act(s, {"do": "fam", "i": i})
+		ok(bool(r["ok"]) and int(RunFlow.view(r["state"])["body"]["fam_i"]) == i, "点第 %d 类选上了" % i)
+		var r2 := RunFlow.act(r["state"], {"do": "choose", "i": 0})
+		ok(bool(r2["ok"]) and (r2["state"]["fams"] as Array).has(str(kinds[i]["fam"])), "开局以后这一局真开了挑的那一类（%s，开的是 %s）" % [kinds[i]["fam"], r2["state"]["fams"]])
+		ok((r2["state"]["fams"] as Array).size() == 4, "还是开四类")
+		var cards: Array = RunFlow.view(r2["state"])["top"]["fam_cards"]
+		ok(cards.size() == 4 and str(cards[0]["text"]) != "", "路口的画面数据里带着这一局开的几类和各自一句话")
+	# 图鉴里见得最少的那一类（这里是打捞，一件没见过）排进三类的次数：挑不挑得到看随机，但出现时要标出来
+	var marked := 0
+	var offered := 0
+	for seed in 60:
+		for k in RunFlow.view(RunFlow.new_run(seed, "", 0, meta))["body"].get("fams", []):
+			if str(k["fam"]) == "捞":
+				offered += 1
+				marked += 1 if bool(k["few"]) else 0
+	ok(offered >= 20 and marked == offered, "打捞一件没见过：60 局里摆出来 %d 回，都标着见得最少（%d）" % [offered, marked])
+	# 旧存档没有这个键，读得进
+	var old := RunFlow.new_run(9, "plain", 0, {})
+	old.erase("fam_pick")
+	ok(preload("res://src/shell/migrate.gd").run(old, RunData.items()) == "" and old.has("fam_pick"), "没有这个键的旧存档照样读得进")
+
+
+## 重玩 2：开局的解锁是累计的。一局做不到的，几局加起来做到了就开；已经开了的不收回；旧记录能补的补上。
+func unlocks_add_up() -> void:
+	var need := {}
+	for h in RunSys.handles():
+		if h.get("need") is Dictionary:
+			need[str(h["id"])] = h["need"]
+	ok(need.size() == 5, "五种要解锁的开局都写了累计多少")
+	var end := func(counts: Dictionary, ransom: bool = false) -> Dictionary:
+		var s := RunFlow.new_run(3, "plain", 0, {})
+		s["meta_delta"]["end"] = {"kind": "先住下", "handle": "plain", "rank": 0, "won": false, "day": 5, "high": 3, "run": 1, "scraps": 0, "counts": counts, "ransom": ransom}
+		return s
+	var meta: Dictionary = RunSave.new_meta()
+	var half: int = int(need["dou"]["n"]) / 2
+	meta = RunSave.merge_meta(meta, end.call({"delivered": half}))
+	ok(not meta["unlocked"].has("dou"), "交了 %d 个委托，「别空着」还没开" % half)
+	var rows: Array = RunSave.unlock_rows(meta)
+	ok(str(rows[0]["id"]) == "dou" and int(rows[0]["have"]) == half, "还差多少的表里，最近的那种排第一（%s %d / %d）" % [rows[0]["name"], int(rows[0]["have"]), int(rows[0]["need"])])
+	meta = RunSave.merge_meta(meta, end.call({"delivered": int(need["dou"]["n"]) - half}))
+	ok(meta["unlocked"].has("dou") and meta["unlocked_new"] == ["dou"], "下一局再交够，累计到了就开，并且记着是这一局刚开的")
+	ok(not RunSave.unlock_rows(meta).any(func(r): return str(r["id"]) == "dou"), "开了的不再列在还差多少里")
+	meta = RunSave.merge_meta(meta, end.call({}))
+	ok(meta["unlocked"].has("dou") and (meta["unlocked_new"] as Array).is_empty(), "已经开了的不收回")
+	ok(RunSave.merge_meta(RunSave.new_meta(), end.call({}, true))["unlocked"].has("ding"), "赎回提手照旧直接开「不滚」")
+	var many: Dictionary = RunSave.merge_meta(RunSave.new_meta(), end.call({"nights_won": int(need["ding"]["n"])}))
+	ok(many["unlocked"].has("ding"), "赢够晚数也开「不滚」")
+	# 旧记录：没有累计数，但以前解锁的留着；拆过的件数当装过的配件，赢过第八晚的局每局算六晚
+	var old: Dictionary = RunSave.new_meta()
+	old.erase("unlocked_new")
+	old["unlocked"] = ["plain", "tao"]
+	old["scraps"] = 4
+	old["endings"] = ["先住下", "动了一下", "动了一下"]
+	var t := RunSave.tally_of(old)
+	ok(int(t["parts"]) == 4 and int(t["nights_won"]) == 12, "旧记录补出：配件 %d、赢 %d 晚" % [int(t["parts"]), int(t["nights_won"])])
+	var after: Dictionary = RunSave.merge_meta(old, end.call({"parts": 2}))
+	ok(after["unlocked"].has("tao") and after["unlocked"].has("gou") == (4 + 2 >= int(need["gou"]["n"])), "旧记录里解锁的留着，补出来的数接着往上加")
+	# 这一局还没并进记录时，结局页当场把这一局的也算上
+	var live: Dictionary = end.call({"delivered": 1})
+	live["delivered"] = 1
+	ok(int(RunSave.unlock_rows(RunSave.new_meta(), live).filter(func(r): return str(r["id"]) == "dou")[0]["have"]) == 1, "结局页把这一局刚交的也算进去")
+	# 选开局那页写着现在到哪儿了
+	var s2 := RunFlow.new_run(5, "", 0, {"runs": 4, "tally": {"delivered": 2}})
+	var locked: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "dou")
+	ok(not locked.is_empty() and str(locked[0]["unlock"]).contains("现在 2 / %d" % int(need["dou"]["n"])), "选开局那页写着累计到哪儿了：%s" % (locked[0]["unlock"] if not locked.is_empty() else ""))
+
+
+## 重玩 3：五个结局各有一句线索；见过的不再给，没见过的给，话里不写条件用的词。
+func ending_hints() -> void:
+	var all: Array = RunEnd.hints([])
+	ok(all.size() == RunEnd.SCENE_OF.size(), "五个结局各一句线索（现在 %d 句）" % all.size())
+	for h in all:
+		ok(str(h["who"]) != "" and str(h["text"]).length() >= 8 and str(h["text"]).length() <= 34, "线索有人说、不长不短：%s：%s" % [h["who"], h["text"]])
+		for bad in ["委托", "第八晚", "三件", "赢", "输", "{", "$"]:
+			ok(not str(h["text"]).contains(bad), "线索不写条件（「%s」里有「%s」）" % [h["text"], bad])
+	var left: Array = RunEnd.hints(["先住下", "动了一下"])
+	ok(left.size() == 3, "见过两个，剩三句")
+	ok(RunEnd.hints(RunEnd.SCENE_OF.keys()).is_empty(), "都见过就不给了")
+
+
+## 重玩 4：赢下第八晚，架上每件记「带它赢过」，这种开局记打赢过的最高一档；输了不记；只是记号。
+func won_marks() -> void:
+	var make := func(won: bool, handle: String, rank: int, ids: Array) -> Dictionary:
+		var s := RunFlow.new_run(4, "plain", 0, {})
+		s["handle"] = handle
+		s["rank"] = rank
+		s["shelf"] = []
+		for i in ids.size():
+			var h := RunShelf.new_item(s, str(ids[i]), 0)
+			h["cell"] = i + 1
+			s["shelf"].append(h)
+		s["day"] = 8
+		s["phase"] = "end"
+		s["now"] = {"kind": "end", "won": won, "ending": "动了一下" if won else "先住下", "choices": [], "done": false, "swallowed": s["shelf"][0]}
+		RunEnd._finish(s)
+		return s
+	var meta: Dictionary = RunSave.merge_meta(RunSave.new_meta(), make.call(false, "plain", 0, ["gundan", "pingsai"]))
+	ok((meta["won_with"] as Array).is_empty() and (meta["handle_best"] as Dictionary).is_empty(), "输了的局不记")
+	meta = RunSave.merge_meta(meta, make.call(true, "tao", 2, ["gundan", "pingsai"]))
+	ok(meta["won_with"] == ["gundan", "pingsai"] and int(meta["handle_best"].get("tao", -1)) == 2, "赢了：架上两件记上，随便装开局记第 2 档")
+	meta = RunSave.merge_meta(meta, make.call(true, "tao", 1, ["gundan", "danzhu"]))
+	ok((meta["won_with"] as Array).size() == 3 and int(meta["handle_best"]["tao"]) == 2, "再赢一局低一档的：物品接着记，最高档不往回掉")
+	var s2 := RunFlow.new_run(6, "", 0, meta)
+	var opts: Array = RunFlow.view(s2)["body"]["options"]
+	ok(opts.any(func(o): return str(o["id"]) == "tao" and int(o["best"]) == 2) and opts.any(func(o): return str(o["id"]) == "plain" and int(o["best"]) == -1), "选开局那页带着每种开局赢过的最高档")
+
+
+## 重玩 5：主线少重复。进过两回的段落隔两局才再出；每局必经、有真选择的那几段进过两回以后只留一句台词、选项照给；
+## 有因果的（送包裹、水口收货、谈条件）照旧每局出。
+func mainline_rests() -> void:
+	var meta := func(run_no: int, id: String, n: int, last: int) -> Dictionary:
+		return {"runs": run_no - 1, "seen": [id], "seen_n": {id: n}, "seen_last": {id: last}}
+	var at := func(m: Dictionary, day: int) -> Dictionary:
+		var s := RunFlow.new_run(77, "plain", 0, m)
+		s["day"] = day
+		s["step"] = 1
+		for name in ["倒倒", "浅浅", "垫子", "隔代", "封口"]:
+			if not s["cast"].has(name):
+				s["cast"].append(name)
+			RunPeople.ensure(s, name)["here"] = true
+		return s
+	var sc := RunScenesData.by_id("gedai_lowplace")
+	ok(RunScenesData._ok(at.call(meta.call(4, "gedai_lowplace", 1, 3), 5), sc), "只进过一回的主线，下一局照出")
+	ok(not RunScenesData._ok(at.call(meta.call(4, "gedai_lowplace", 2, 3), 5), sc), "进过两回，上一局刚见过：这一局不出")
+	ok(not RunScenesData._ok(at.call(meta.call(5, "gedai_lowplace", 2, 3), 5), sc), "隔一局也还不出")
+	ok(RunScenesData._ok(at.call(meta.call(6, "gedai_lowplace", 2, 3), 5), sc), "隔够两局再出")
+	var bundle := RunScenesData.by_id("fengkou_bundle")
+	ok(RunScenesData._ok(at.call(meta.call(9, "fengkou_bundle", 8, 8), 2), bundle), "送包裹那段有因果，见过多少回都照出")
+	ok(not (RunScenesData.by_id("shuikou_deliver").get("repeat") is Dictionary) and not (RunScenesData.by_id("fengkou_terms").get("repeat", {}) as Dictionary).has("gap_runs"), "水口收货、谈条件没挂这条")
+	# 今晚照旧、又凑一回里有真选择（第八晚前少崩一根钉子）：进过两回以后照样摆、照样占一步，只是话只留一句，三个选项照给
+	for id in ["night8_eve", "day1_again", "day1_again_long"]:
+		var full := RunScenesData.by_id(id)
+		var day := int(full["when"]["day"][0])
+		var m2: Dictionary = meta.call(4, id, 2, 3)
+		if id == "day1_again_long":
+			m2["dianzi_last"] = 100
+		var st: Dictionary = at.call(m2, day)
+		if id == "day1_again":
+			st["hist"]["dianzi_n"] = 2500
+		ok(RunScenesData._ok(st, full), "%s 进过两回以后照样出" % id)
+		var short := RunScenesData.version(st, full)
+		ok((short["lines"] as Array).size() == 1 and (short["choices"] as Array).size() == (full["choices"] as Array).size() and (full["lines"] as Array).size() > 1,
+			"%s 只留一句台词（原来 %d 句），选项还是 %d 个" % [id, (full["lines"] as Array).size(), (full["choices"] as Array).size()])
+		var once: Dictionary = at.call(meta.call(3, id, 1, 2), day)
+		ok((RunScenesData.version(once, full)["lines"] as Array).size() != 1 or (full["lines"] as Array).size() == 1, "%s 只进过一回的还不换短版" % id)
+	var eve8: Dictionary = at.call(meta.call(4, "night8_eve", 2, 3), 8)
+	ok(RunMap.roll_options(eve8.duplicate(true)).any(func(o): return str(o.get("pay", {}).get("scene", "")) == "night8_eve"), "第八天路口照样摆今晚照旧")
+	eve8["phase"] = "event"
+	RunEvents.start_scene(eve8, RunScenesData.by_id("night8_eve"))
+	var body: Dictionary = RunFlow.view(eve8)["body"]
+	ok((body["choices"] as Array).size() == 3 and (body["choices"] as Array).any(func(c): return str(c["text"]).contains("垫子")), "进去以后三个选项都在，少崩一根钉子那项还能选")
+
+
+## 重玩 2 的兜底：合成开局、双配件开局打完够多局也开；还差多少那句写「或者再打几局」。
+func unlock_by_runs() -> void:
+	var need := {}
+	for h in RunSys.handles():
+		if h.get("need") is Dictionary:
+			need[str(h["id"])] = h["need"]
+	ok(int(need["jia"].get("or_runs", 0)) == 8 and int(need["gou"].get("or_runs", 0)) == 10, "合成开局 8 局、双配件开局 10 局兜底")
+	var blank := func() -> Dictionary:
+		var s := RunFlow.new_run(3, "plain", 0, {})
+		s["meta_delta"]["end"] = {"kind": "先住下", "handle": "plain", "rank": 0, "won": false, "day": 5, "high": 3, "run": 1, "scraps": 0, "counts": {}, "ransom": false}
+		return s
+	var meta: Dictionary = RunSave.new_meta()
+	var got := {}
+	for k in 10:
+		meta = RunSave.merge_meta(meta, blank.call())
+		for id in meta["unlocked_new"]:
+			got[id] = k + 1
+		if k == 6:
+			var rows: Array = RunSave.unlock_rows(meta)
+			var jia: Dictionary = rows.filter(func(r): return str(r["id"]) == "jia")[0]
+			ok(str(jia["left"]) == "还差 2 件 4 级物品，或者再打 1 局" and str(rows[0]["id"]) == "jia", "打完 7 局：%s；它排第一（现在第一是 %s）" % [jia["left"], rows[0]["name"]])
+	ok(int(got.get("jia", 0)) == 8 and int(got.get("gou", 0)) == 10, "什么都没凑，打完第 8 局开合成、第 10 局开双配件（实际 %s）" % [got])
+	ok(not meta["unlocked"].has("dou") and not meta["unlocked"].has("tao"), "没写兜底的不会光靠局数开")
+	var s2 := RunFlow.new_run(5, "", 0, {"runs": 5})
+	var gou: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "gou")
+	ok(str(gou[0]["unlock"]).contains("或者打完 10 局") and str(gou[0]["unlock"]).contains("已打完 5 局"), "选开局页写着兜底和已经打完几局：%s" % gou[0]["unlock"])

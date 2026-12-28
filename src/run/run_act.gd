@@ -5,6 +5,18 @@ class_name RunAct
 static func handle(s: Dictionary, what: String, a: Dictionary) -> String:
 	var hs: Array = RunSys.handles()
 	var i := int(a.get("i", -1))
+	if what == "fam":
+		var opts: Array = s.get("fam_pick", {}).get("options", [])
+		if i < 0 or i >= opts.size():
+			return "没有这一类"
+		s["fam_pick"]["i"] = i
+		return ""
+	if bool(s.get("handle_fixed", false)):
+		if what == "pick":
+			return "这一阶还没开"
+		s["handle"] = "plain"   # 头两局只有普通开局；这一页只是挑这一局开哪一类
+		RunFlow._begin(s)
+		return ""
 	if what == "pick":
 		if i < 0 or i > mini(int(s.get("rank_open", 0)), RunRules.rank_max()):
 			return "这一阶还没开"
