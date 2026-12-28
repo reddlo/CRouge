@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dih24sk5m3kat"
-path="res://.godot/imported/title-plank.png-5bf267422f621b51ee1bc6196d13560f.ctex"
+path.bptc="res://.godot/imported/title-plank.png-5bf267422f621b51ee1bc6196d13560f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/art/scenes/v3/title-plank.png"
-dest_files=["res://.godot/imported/title-plank.png-5bf267422f621b51ee1bc6196d13560f.ctex"]
+dest_files=["res://.godot/imported/title-plank.png-5bf267422f621b51ee1bc6196d13560f.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

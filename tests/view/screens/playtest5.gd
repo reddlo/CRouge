@@ -108,7 +108,7 @@ func k2() -> void:
 			for t: String in texts:
 				if t.contains("对方") or t.contains("我方"):
 					left.append(t)
-				if t.contains("你") or t.contains("它"):
+				if t.contains("你") or t.contains("对手"):
 					seen[t] = true
 	check(left.is_empty(),"对手卡上还剩「对方」「我方」：%s" % [left.slice(0,5)])
 	DirAccess.make_dir_recursive_absolute("res://tests/view/screens/.visual-check")
@@ -172,7 +172,7 @@ func k5() -> void:
 		get_root().add_child(view)
 		await process_frame
 		var mat: ShaderMaterial = view.get("_face").material
-		check(not bool(mat.get_shader_parameter("show_cuts")),"%s：没有刀痕层还开了刀痕" % mode)
+		check(mat.get_shader_parameter("show_cuts") != true,"%s：没有刀痕层还开了刀痕" % mode)   # 新着色器不带这个参数时是 null
 		check((view.get("_shown") as Rect2).has_area(),"%s：没有刀痕层时没画出图" % mode)
 		view.free()
 	ItemArt._cache.erase("nocuts/0")

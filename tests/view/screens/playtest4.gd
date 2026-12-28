@@ -113,7 +113,7 @@ func p8() -> void:
 func r5() -> void:
 	var page: Screen = await open("rack-eight")
 	check(not page.zone("deliver0").is_empty() and not page.zone("quests").is_empty(),"第八晚没有当面交或委托")
-	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("先把钉子全撬开")),"第八晚没写要比对方重多少")
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("颗钉子崩开") and str(e.text).contains("再重出")),"第八晚没写要比对方重多少")   # 统筹 12-27：「先把 4 颗钉子崩开，再重出 N」
 	page.free()
 
 ## 审查四 11：在架子里整理一下，新画面回来架子照样开着，关上以后接着刚才那一句。

@@ -3,6 +3,7 @@ extends RefCounted
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Parts := preload("res://src/view/battle/battle_parts.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const ItemView := preload("res://src/view/common/item_view.gd")
 
@@ -142,31 +143,77 @@ static func _leverage(c: Control, f: Frame) -> void:
 		Cut.text(c,f.game.factor(key),box.grow_individual(30,0,30,0),Cut.px(25 if has_wood else 35),Cut.PAPER,true)
 	Cut.place(c,Vector2.ZERO)
 
+## 横杆（零件 rail-*.svg）：纸白直杆、墨边圆角，两头各一个敌我色挡头，每格格心一个敌我色卡口。
+## 杆身要按格数伸长，用代码画；挂钩（hook.svg）的直段按挂点距离伸长，弯头和底扣用贴图。
+const RAIL_TOP := -13.0
+const RAIL_H := 29.0
+const RAIL_LINE := 7.5
+const HOOK_SOCKET := Vector2(21,82)   # 底扣接物品处
+const HOOK_BEND := 43.0               # 直段到这里接弯头
+const STEM := 7.4
+
+## 圆角矩形：墨边 line，四角半径 r（直角矩形 + 四个圆，几何量固定，不走 StyleBox）。
+static func _round_rect(c: Control, r: Rect2, radius: float, fill: Color, line: float) -> void:
+	_round_fill(c, r, radius, Cut.INK)
+	_round_fill(c, r.grow(-line), maxf(radius-line, 0.0), fill)
+
+static func _round_fill(c: Control, r: Rect2, radius: float, color: Color) -> void:
+	if radius < 0.5:
+		c.draw_rect(r, color)
+		return
+	c.draw_rect(r.grow_individual(-radius,0,-radius,0), color)
+	c.draw_rect(r.grow_individual(0,-radius,0,-radius), color)
+	for q: Vector2 in [r.position+Vector2(radius,radius), Vector2(r.end.x-radius,r.position.y+radius),
+			r.end-Vector2(radius,radius), Vector2(r.position.x+radius,r.end.y-radius)]:
+		c.draw_circle(q, radius, color)
+
 static func _rack(c: Control, f: Frame) -> void:
+	for ref: String in f.items:
+		_hook(c, f, ref)
 	for side: int in 2:
 		var rail := f.rails[side]
 		Cut.place(c,Vector2(960+Frame.sign_side(side)*Frame.RACK_INSET,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
 		var w := rail[-1]
-		# 横杆：一根直的，上下沿平行
-		c.draw_rect(Rect2(-6,-13,w+14,29), Cut.INK)
+		var bar := Rect2(-6,RAIL_TOP,w+14,RAIL_H)
+		_round_rect(c, bar, 9.0, Cut.PAPER, RAIL_LINE)
+		for x: float in [bar.position.x+4.5, bar.end.x-30.0]:
+			_round_rect(c, Rect2(x,RAIL_TOP+3.5,25.5,22), 5.0, Cut.team(side), 5.4)
+			c.draw_circle(Vector2(x+12.75,RAIL_TOP+14.5),3.65,Cut.PAPER)
 		for i: int in rail.size()-1:
 			var x := (rail[i] + rail[i+1])*0.5
 			if rail[i+1]-rail[i] < 55:
-				c.draw_rect(Rect2(x-2,-9,4,16), Cut.PAPER)
+				c.draw_rect(Rect2(x-2,-9,4,16), Cut.INK)
 				continue
-			c.draw_rect(Rect2(x-13,-12,26,17), Cut.team(side))
-			c.draw_rect(Rect2(x-4,-14,8,12), Cut.PAPER)
+			_slot(c, x, Cut.team(side))
 		Cut.place(c,Vector2.ZERO)
 	for ref: String in f.items:
-		var hook := f.anchor(ref,"hook") + Vector2(0,4)
-		c.draw_line(Vector2(hook.x,Frame.RACK+8),hook,Cut.INK,7)
-		c.draw_rect(Rect2(hook-Vector2(10,13),Vector2(20,18)),Cut.INK)
 		var mouth := f.anchor(ref,"mouth")
+		var hook := f.anchor(ref,"hook")
 		if absf(hook.x - mouth.x) < 25:
 			mouth.x += 23
 		var w: Dictionary = f.state.water.get(ref,{})
 		if w and int(w.rate) and f.tick >= int(w.since) and f.game.water_at(ref,f.tick) < w.cap:
 			_rain(c,mouth,f.tick,mini(3, int(f.game.cards[ref].cells)+1),int(w.rate), f.power)
+
+## 卡口：rail 零件的 slot 层，格心在 x，杆轴在 0。
+static func _slot(c: Control, x: float, color: Color) -> void:
+	var pts := PackedVector2Array([Vector2(x-12,-10.2),Vector2(x+12,-10.2),Vector2(x+10.5,8),
+		Vector2(x+5,12),Vector2(x-5,12),Vector2(x-10.5,8)])
+	c.draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	c.draw_polyline(pts, Cut.INK, 5.1, true)
+	c.draw_rect(Rect2(x-3.3,-7.5,6.6,11.4), Cut.PAPER)
+
+## 挂钩：直段从杆里伸到弯头，弯头和底扣用贴图；离杆太近时整只等比缩小，弯头不钻进杆里。
+static func _hook(c: Control, f: Frame, ref: String) -> void:
+	var at := f.anchor(ref,"hook") + Vector2(0,9)
+	var room := at.y - (Frame.RACK + RAIL_TOP + RAIL_H) - 4.0
+	var k := clampf(room / (HOOK_SOCKET.y - HOOK_BEND), 0.5, 1.0)
+	var bend := at + Vector2(0, -(HOOK_SOCKET.y - HOOK_BEND)*k)
+	c.draw_line(Vector2(at.x, Frame.RACK), bend + Vector2(0,1), Cut.INK, STEM*k)
+	Cut.place(c, at, 0, Vector2.ONE*k)
+	Parts.put(c, "hook", -HOOK_SOCKET)
+	Cut.place(c, Vector2.ZERO)
 
 static func focus_pair(c: Control, f: Frame) -> void:
 	if not f.items.has(f.hover):
@@ -198,54 +245,19 @@ static func _rain(c: Control, p: Vector2, tick: float, count: int, rate: int, po
 		var x := p.x+dx
 		Cut.poly(c, [x-3,y-length,x+1,y-length-5,x+6,y-6,x+3,y+2,x-5,y-1], Cut.WATER)
 
-## 底座：一块规整的梯形，三道水平色带（紫、纸、紫），顶上四颗圆钉。边线全是直线。
-const SUPPORT := [596.0, 1244.0, 862.0, 1058.0, 756.0, 978.0]   # 底左、底右、顶左、顶右、顶 y、底 y
-
-static func _support_x(y: float) -> Vector2:
-	var u := (y - SUPPORT[4]) / (SUPPORT[5] - SUPPORT[4])
-	return Vector2(lerpf(SUPPORT[2], SUPPORT[0], u), lerpf(SUPPORT[3], SUPPORT[1], u))
-
-static func _support_band(c: Control, y0: float, y1: float, color: Color) -> void:
-	var a := _support_x(y0)
-	var b := _support_x(y1)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(a.x+14,y0),Vector2(a.y-14,y0),Vector2(b.y-14,y1),Vector2(b.x+14,y1)]), color)
-
+## 底座：两条撑开的木腿和支点（零件 support.svg），在板后；脚底由后画的水面盖住。
 static func _support(c: Control) -> void:
-	c.draw_colored_polygon(PackedVector2Array([Vector2(SUPPORT[0],SUPPORT[5]),Vector2(SUPPORT[2],SUPPORT[4]),
-		Vector2(SUPPORT[3],SUPPORT[4]),Vector2(SUPPORT[1],SUPPORT[5])]), Cut.INK)
-	_support_band(c, 838, 860, Cut.FOE)
-	_support_band(c, 884, 902, Cut.PAPER)
-	_support_band(c, 926, 948, Cut.FOE)
-	for i: int in 4:
-		c.draw_circle(Vector2(900.0 + i * 40, 800), 9.0, Cut.PAPER)
+	Parts.put(c, "support", Parts.SUPPORT_AT)
 
-## 板：上下沿是直线，板厚处处一样；几道等宽的木板接缝，正好落在内侧、中间、外侧的分界上（还有正中一道）。
-## 两头是敌我色的端头，中间一颗圆钉。
+## 板：纸白整板（零件 plank.svg，1500×104），上沿中心是板轴。每侧三段的刻线、两头敌我色端箍都在图里，
+## 整张一起跟板转，木纹和刻线不抖、缝里不漏底色。左梢钉着钉子时换掉那一小段木纹的版本。
 const PLANK_TOP := 0.0
 const PLANK_BOTTOM := 104.0
 const PLANK_END := 750.0
 
 static func _plank(c: Control, f: Frame) -> void:
 	Cut.place(c,f.center,f.angle)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(-PLANK_END,PLANK_TOP),Vector2(PLANK_END,PLANK_TOP),
-		Vector2(PLANK_END,PLANK_BOTTOM),Vector2(-PLANK_END,PLANK_BOTTOM)]), Cut.INK)
-	var seam := Cut.FOE.darkened(0.15)
-	c.draw_line(Vector2(0, PLANK_TOP+10), Vector2(0, PLANK_BOTTOM-10), seam, 4.0)
-	for dir: int in [-1, 1]:
-		for j: int in [1, 2, 3]:
-			var x := dir * (8.0 + j*Frame.SEG)
-			c.draw_line(Vector2(x, PLANK_TOP+10), Vector2(x, PLANK_BOTTOM-10), seam, 4.0)
-	for side: int in 2:
-		var dir := Frame.sign_side(side)
-		Cut.place(c,f.center,f.angle,Vector2(dir,1))
-		var x0 := 8.0 + 3*Frame.SEG + 6
-		c.draw_rect(Rect2(x0, PLANK_TOP+6, PLANK_END-x0-6, PLANK_BOTTOM-PLANK_TOP-12), Cut.team(side))
-		var bolt := Vector2((x0+PLANK_END)*0.5, (PLANK_TOP+PLANK_BOTTOM)*0.5)
-		c.draw_circle(bolt, 24.0, Cut.INK)
-		c.draw_circle(bolt, 13.0, Cut.team(side))
-		for j: int in [1,2]:
-			var x := 8 + j*Frame.SEG
-			c.draw_colored_polygon(PackedVector2Array([Vector2(x-9,PLANK_TOP),Vector2(x+9,PLANK_TOP),Vector2(x,PLANK_TOP+14)]), Cut.PAPER)
+	Parts.put(c, "plank-bare" if int(f.state.nails) > 0 else "plank", -Parts.PLANK_AXIS)
 	Cut.place(c,Vector2.ZERO)
 
 ## 钉子旁只标个数；「先把钉子崩开」由顶上横幅说。
@@ -254,8 +266,7 @@ static func _nails(c: Control, f: Frame) -> void:
 	_nail_meter(c,f)
 	for i: int in count:
 		var p := f.board(Vector2(-604+56*i,32))
-		Cut.slab(c,Rect2(p-Vector2(16,11),Vector2(33,37)),Cut.FOE)
-		Blocks.nail(c,p,1.18,-0.11 if i%2 else 0.1)
+		Blocks.nail(c,p,1.0,f.angle+(-0.06 if i%2 else 0.05),true)
 	if count > 0:
 		# 钉在对面梢段的板前。那一段亮倍数牌时让给牌子，钉子本身仍看得见。
 		var tabs := _tabs(f)

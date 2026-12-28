@@ -297,8 +297,10 @@ func _watch(day: int) -> bool:
 
 ## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
 func _screen(page: Control, v: Dictionary) -> void:
-	var want := _want(v)
 	var zones: Array = page.get("zones")
+	if await _read_card(page, zones, v):
+		return
+	var want := _want(v)
 	var z := _find(zones, want, false)
 	if z.is_empty():
 		z = _find(zones, want, true)  # 先点货、点物件，把它拿起来或选中，下一轮再点按钮
@@ -324,6 +326,22 @@ func _screen(page: Control, v: Dictionary) -> void:
 	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
 	if str((z.action as Dictionary).get("do", "")) == "fight" and m.args.has("trace-fight"):
 		await _trace_fight()
+
+
+## 清早那一屏开着：先截一张（_record 换画面时已截），再点「知道了」往下走，不让会摆的机器人隔着它直接交动作
+## （验收整局截图里四十多张被清早那一屏盖住）。点掉以后底下的画面再截一张。同一张画面只点一回，没点掉就照常往下走。
+var _card_sig: String = ""
+
+func _read_card(page: Control, zones: Array, v: Dictionary) -> bool:
+	if not "overlay" in page or str(page.get("overlay")) != "morning" or _card_sig == _signature(v):
+		return false
+	for z: Dictionary in zones:
+		if z.id == "morning_read":
+			_card_sig = _signature(v)
+			await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
+			last_sig = ""
+			return true
+	return false
 
 
 ## 点「压」以后逐帧看前 40 帧画的是什么（审查第三轮 2）：
