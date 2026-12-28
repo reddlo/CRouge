@@ -237,6 +237,8 @@ func aligned_planks(y: float, boards: Array) -> void:
 		var one: String = label+(" · "+"、".join(mats) if not mats.is_empty() else "：空")
 		# 第七轮试玩（0424）：一行放不下（外侧那格窄、大字号）就折成两行；字底下垫一块板面色，板上的装饰横线不压字
 		var text: String = one if mats.size() <= 1 and width(_body,one,px) <= face.size.x-16 else label+"\n"+("、".join(mats) if not mats.is_empty() else "空")
+		if text.contains("\n"):
+			face = rect.grow_individual(-6,0,-6,-2)   # 两行用满整块板高（压到一点下沿厚边，不出板）
 		var w: float = 0.0
 		for line: String in text.split("\n"):
 			w = maxf(w,width(_body,line,px))
