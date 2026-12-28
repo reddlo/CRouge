@@ -209,19 +209,19 @@ func price_tag(i: int, g: Dictionary, c: Vector2) -> void:
 	var short: int = short_of(g)
 	var shorting: bool = short > 0 and can("buy")
 	var sale: bool = listed != int(g.price)
-	var kind: String = "price-sale" if sale else ("price-short" if shorting else "price-normal")
+	var kind: String = "price-short" if shorting else ("price-sale" if sale else "price-normal")   # 又折价又买不起：用高一点的差价签放三样
 	UI.turned(self,kind,c,deg_to_rad(float(PRICE_TILT[i % PRICE_TILT.size()])),Transform2D(0.0,margin))
-	var paid := Rect2(c.x+9-80,c.y-30,160,60)
-	if sale:
-		paid = Rect2(c.x+35-62,c.y-30,124,60)
-		var old := Rect2(c.x-40-34,c.y-25,68,50)
-		words(old,str(listed),28,PLUM,false,1)
-		# 划线细一点、淡一点，原价几个金币要看得清（17 之后）
-		var w: float = width(_body,str(listed),35 if large else 28)
-		draw_line(Vector2(old.get_center().x-w*0.5-4,c.y+1),Vector2(old.get_center().x+w*0.5+4,c.y-1),Color(PLUM,0.5),1.5)
+	# 折价：划掉的标价缩小放左边、划一道；现价和差价挪到右边那栏（统筹 12-28）
+	var col: Rect2 = Rect2(c.x+35-62,0,124,0) if sale else Rect2(c.x+9-80,0,160,0)
+	var paid := Rect2(col.position.x,c.y-30,col.size.x,60)
 	if shorting:
-		paid = Rect2(paid.position.x,c.y-18-20,paid.size.x,40)
-		words(Rect2(paid.position.x,c.y+18-17,paid.size.x,34),"差 %d 金币" % short,24,PLUM,true,1)   # 折价签上跟实付同一栏，不压划掉的标价
+		paid = Rect2(col.position.x,c.y-18-20,col.size.x,40)
+		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"差 %d 金币" % short,24,PLUM,true,1)
+	if sale:
+		var old := Rect2(c.x-74,c.y-(34 if shorting else 16),52,32)
+		words(old,str(listed),24,PLUM,false,1)
+		var w: float = width(_body,str(listed),30 if large else 24)
+		draw_line(Vector2(old.get_center().x-w*0.5-4,old.get_center().y+1),Vector2(old.get_center().x+w*0.5+4,old.get_center().y-1),PLUM,2)
 	words(paid,"%d 金币" % int(g.price),34,INK,true,1)
 
 ## 跟我架上、背包里某件一样（同名同级）：标「能合成升级」。合成还没开（第 1 天，can 里没有 merge）就不标。

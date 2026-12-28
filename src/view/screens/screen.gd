@@ -989,6 +989,7 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 ## 界面零件的按键（统筹 12-28）：主按钮用 btn-next（橙），别的用 btn-action（墨）；四种状态按能不能点、
 ## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
 const IDLE_TEXT := Color("63606a")
+const KEY_LIP := 12.0
 const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note"}
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
@@ -999,7 +1000,8 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 	var fg: Color = INK if active else PAPER
 	if why != "":
 		fg = IDLE_TEXT
-	var box: Rect2 = rect
+	# 字排在键面上：键图底下有一截厚边（约 12），字不压到厚边上
+	var box: Rect2 = rect.grow_individual(0,0,0,-KEY_LIP if rect.size.y >= 60 else 0.0)
 	if down:
 		box.position.y += 4
 	var narrow: bool = rect.size.x < 320
