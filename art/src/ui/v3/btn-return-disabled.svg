@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="90" viewBox="0 0 600 90" data-at="1300 676" data-pivot="300.0 45.0" data-margins="62 22 36 30" data-stretch="62 22 502 38" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>返回键 · 不能点</title>
+  <g transform="scale(1.5)">
+    <g transform="translate(2.2 5.65) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V42L385.6 52 H6.2 Q0 52 0 45.8Z" fill="#63606a" stroke="#63606a" stroke-width="3" />
+    </g>
+    <g transform="translate(2.2 2.1) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V41.9L385.6 51.9 H6.2 Q0 51.9 0 45.7Z" fill="#dfdcd1" stroke="#63606a" stroke-width="2.5" />
+    </g>
+    <g transform="translate(24 29.6) rotate(0) scale(1.0)">
+      <path d="M8 0H-8M-1 -7L-8 0L-1 7" fill="none" stroke="#63606a" stroke-width="2.95" />
+    </g>
+  </g>
+</svg>

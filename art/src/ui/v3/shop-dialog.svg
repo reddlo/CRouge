@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="978" height="158" viewBox="0 0 978 158" data-at="286 536" data-pivot="489.0 79.0" data-margins="62 27 30 68" data-stretch="62 27 886 63" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>店主话框</title>
+  <g transform="translate(-286 -536) scale(1.5)">
+    <g transform="translate(213 360) rotate(0) scale(1 1)">
+      <path d="M10 0H617Q627 0 627 10V90Q627 100 617 100H12Q0 100 0 90V81L-20 94L0 62V10Q0 0 10 0Z" fill="#fffcf3" stroke="#181926" stroke-width="3.1" />
+    </g>
+  </g>
+</svg>

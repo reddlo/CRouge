@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54" data-at="905 155" data-pivot="50 49" stroke-linecap="round" stroke-linejoin="round">
+  <title>人物动线</title>
+  <g transform="translate(50 49) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1)">
+      <path d="M-16 -2L-30 -5M-11 -13L-22 -24M0 -15L-1 -28" fill="none" stroke="#181926" stroke-width="3.5" />
+    </g>
+  </g>
+</svg>

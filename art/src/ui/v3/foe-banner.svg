@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="997" height="112" viewBox="0 0 997 112" data-at="270 169" data-pivot="498.5 56.0" data-margins="38 24 57 35" data-stretch="38 24 902 53" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>招牌条</title>
+  <g transform="translate(-270 -169) scale(1.5)">
+    <path d="M198 116L819 116L840 137L827 183H199L184 168L196 146L184 125Z" fill="#594469" stroke="#181926" stroke-width="3.6" />
+    <circle cx="819" cy="136" r="3.5" fill="#181926" />
+    <circle cx="819" cy="136" r="1.54" fill="#fffcf3" />
+    <circle cx="815" cy="165" r="3.5" fill="#181926" />
+    <circle cx="815" cy="165" r="1.54" fill="#fffcf3" />
+  </g>
+</svg>

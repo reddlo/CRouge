@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="676" height="38" viewBox="0 0 676 38" data-at="29 702" data-pivot="338.0 19.0" data-margins="224 17 177 16" data-stretch="224 17 275 5" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>钱袋托板</title>
+  <g transform="translate(-29 -702) scale(1.5)">
+    <rect x="22.45" y="471.45" width="444.1" height="18.1" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="4.9" />
+    <rect x="24.9" y="483.95" width="439.2" height="3.15" rx="0" fill="#dcd7c9" />
+    <path d="M24.9 484.18h439.2" fill="none" stroke="#181926" stroke-width="2.548" />
+    <path d="M87.35 477.05l55.676 -.5m5 .1h10.776 M361.24 477.28h40.41" fill="none" stroke="#181926" stroke-width="2.009" />
+    <circle cx="30" cy="477.28" r="2.438" fill="#181926" />
+    <circle cx="459" cy="477.28" r="2.438" fill="#181926" />
+  </g>
+</svg>

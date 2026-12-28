@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1114" height="272" viewBox="0 0 1114 272" data-at="161 784" data-pivot="557.0 136.0" data-margins="44 29 45 39" data-stretch="44 29 1025 204" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>我的架子底板</title>
+  <g transform="translate(-161 -784) scale(1.5)">
+    <g transform="translate(109.9 525) rotate(0) scale(1 1)">
+      <path d="M0 6.82 Q0 0 6.82 0H730.18Q737 0 737 6.82V164L726 175 H6.82 Q0 175 0 168.18Z" fill="#fffcf3" stroke="#181926" stroke-width="2.7" />
+    </g>
+    <circle cx="125" cy="686" r="3.7" fill="#181926" />
+    <circle cx="125" cy="686" r="1.628" fill="#fffcf3" />
+    <circle cx="830" cy="686" r="3.7" fill="#181926" />
+    <circle cx="830" cy="686" r="1.628" fill="#fffcf3" />
+  </g>
+</svg>
