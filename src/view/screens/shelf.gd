@@ -157,6 +157,19 @@ func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
 			kept.append(d.id)
 	return {"do":"merge","a":int(a.uid),"b":int(b.uid),"dents":kept}
 
+## 这一局开了哪几类物品：架子左边常驻一排小图标，鼠标停上去出名字和一句话（重玩诊断 1）。
+func kinds(s: Screen) -> void:
+	var rows: Array = s.top.get("fam_cards",[]) if s.top.get("fam_cards") is Array else []
+	if rows.is_empty():
+		return
+	s.words(Rect2(14,934,150,30),"这一局开的",20,s.PAPER,false,1)
+	for i: int in rows.size():
+		var k: Dictionary = rows[i]
+		var r := Rect2(16+(i%3)*50,968+(i/3)*50,44,44)
+		if not s.mark("families",str(k.get("fam","")),r,true):
+			s.words(r,str(k.get("name","")).left(1),24,s.PAPER,true,1)
+		s.tip(r,str(k.get("name","")),str(k.get("text","")))
+
 func paint(s: Screen, selling: bool) -> void:
 	fits.clear()
 	links.clear()
@@ -166,6 +179,7 @@ func paint(s: Screen, selling: bool) -> void:
 	s.draw_line(Vector2(-s.margin.x,780),Vector2(1920+s.margin.x,780),s.INK,6)
 	s.words(Rect2(14,786,160,44),"我的架子",28,s.PAPER,true,0)
 	s.words(Rect2(14,873,150,53),"%d 格" % count,28,s.PAPER,false,1)
+	kinds(s)
 	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch

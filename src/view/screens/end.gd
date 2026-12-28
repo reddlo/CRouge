@@ -120,7 +120,8 @@ func paint() -> void:
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
-		Parts.paragraph(self,Rect2(1300,796,600,250),record(true)+next_text(),26,INK,8)
+		var used: float = Parts.paragraph(self,Rect2(1300,796,600,214),record(true)+next_text(),26,INK,8)
+		unlock_bar(Rect2(1300,minf(796+used+10,1034),600,18))
 
 ## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
 func choice_text(c: Dictionary) -> String:
@@ -166,7 +167,25 @@ func next_text() -> String:
 	if n.has("rank"):
 		out.append("下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)])
 	out.append("结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)])
+	if n.get("hint") is Dictionary:
+		out.append("还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)])
+	for name: Variant in n.get("unlocked_now",[]):
+		out.append("解锁了「%s」，下一局能选。" % str(name))
+	var rows: Array = n.get("unlocks",[])
+	if not rows.is_empty():
+		var r: Dictionary = rows[0]
+		out.append("离「%s」最近：%s（%d / %d）" % [str(r.name),str(r.left),int(r.have),int(r.need)])
 	return "\n"+"\n".join(out)
+
+## 重玩 2：最近的那种开局带一条进度（细框里填一截绿）。
+func unlock_bar(r: Rect2) -> void:
+	var n: Variant = body.get("next")
+	if not n is Dictionary or (n.get("unlocks",[]) as Array).is_empty():
+		return
+	var row: Dictionary = n.unlocks[0]
+	var part: float = clampf(float(row.get("part",float(row.have)/maxf(1.0,float(row.need)))),0.0,1.0)
+	draw_rect(Rect2(r.position,Vector2(r.size.x*part,r.size.y)),GREEN)
+	draw_rect(r,INK,false,3)
 
 func record(balanced: bool = false) -> String:
 	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",

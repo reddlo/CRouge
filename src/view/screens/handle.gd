@@ -23,16 +23,27 @@ func back() -> void:
 func activate(z: Dictionary) -> void:
 	if z.id.begins_with("handle"):
 		selected = int(z.id.trim_prefix("handle"))
+	elif z.id.begins_with("kind"):
+		send({"do":"fam","i":int(z.id.trim_prefix("kind"))})
 	elif z.id == "lower" or z.id == "higher":
 		send({"do":"pick","i":rank+(-1 if z.id == "lower" else 1)})
 	else:
 		super.activate(z)
 
 func paint() -> void:
-	Parts.page_bar(self,"新的一局","先挑一个起始能力，再开始这一局")
+	var kinds: Array = body.get("fams",[])
+	var only_plain: bool = body.options.size() <= 1
+	Parts.page_bar(self,"新的一局","先挑这一局一定开哪一类物品，再开始这一局" if only_plain and not kinds.is_empty() else "先挑一个起始能力，再开始这一局")
 	Parts.side_column(self)
-	for i: int in body.options.size():
-		choice(i,body.options[i])
+	if kinds.is_empty():
+		for i: int in body.options.size():
+			choice(i,body.options[i])
+	else:
+		# 重玩诊断 1：上面一排起始能力（缩小），下面一排三类物品挑一类。头两局只有普通开局，上面那排不画。
+		if not only_plain:
+			for i: int in body.options.size():
+				small_choice(i,body.options[i])
+		kind_row(kinds,int(body.get("fam_i",0)),104.0 if only_plain else 452.0)
 	var op: Dictionary = body.options[selected]
 	var r: Rect2 = L.READ
 	words(Rect2(r.position.x,r.position.y,r.size.x,70),form_name(op,selected),48,INK,true)
@@ -40,6 +51,8 @@ func paint() -> void:
 	var text: String = str(op.text)
 	if op.get("locked",false):
 		text += "\n解锁：" + str(op.unlock)
+	elif int(op.get("best",-1)) >= 0:
+		text += "\n用它赢过的最高难度：%d。" % int(op.best)
 	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,200),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
@@ -49,6 +62,8 @@ func paint() -> void:
 	Parts.paragraph(self,Rect2(1300,796,600,250),progress_text(),26,PLUM,4)
 
 func progress_text() -> String:
+	if body.options.size() <= 1 and body.has("fams"):
+		return "第三局起可以换起始能力。"   # 头两局只有普通开局，不写「已解锁 1 / 1」
 	var open: int = 0
 	for op: Dictionary in body.options:
 		if not op.get("locked",false):
@@ -78,6 +93,60 @@ func difficulty() -> void:
 	else:
 		button("higher",Rect2(1804,y,96,76),"›",{},false,"",36)
 	Parts.paragraph(self,Rect2(1300,y+86,600,96),note,28,PLUM,2)
+
+## 起始能力缩成一排六格：图和名字；怎样解锁写在右边说明栏。
+func small_choice(i: int, op: Dictionary) -> void:
+	var r := Rect2(24+i*208,104,200,330)
+	var id: String = "handle%d" % i
+	if selected == i:
+		slab(r,GREEN,-6)
+	var form: int = form_number(op,i)
+	if not draw_form(form,Rect2(r.position.x+20,r.position.y+16,160,200),op.locked):
+		words(Rect2(r.position.x,r.position.y+60,r.size.x,80),"？",60,INK,true,1)
+	var fg: Color = PAPER if selected == i else INK
+	var best: int = int(op.get("best",-1))
+	words(Rect2(r.position.x+6,r.position.y+226,r.size.x-12,96 if best < 0 else 66),form_name(op,i),28,fg,true,1,2)
+	if best >= 0:
+		words(Rect2(r.position.x+6,r.position.y+292,r.size.x-12,30),"赢过难度 %d" % best,20,fg,false,1)
+	option(id)
+	target(id,r)
+
+## 三类物品挑一类：名字、一句话、三件招牌的图。选中的整格绿底。
+func kind_row(kinds: Array, picked: int, y: float) -> void:
+	var h: float = 1056-y
+	words(Rect2(24,y,1232,48),"这一局一定开哪一类物品（另外几类照旧随机）",30,PLUM,true)
+	for i: int in kinds.size():
+		var k: Dictionary = kinds[i]
+		var r := Rect2(24+i*416,y+56,400,h-56)
+		var id: String = "kind%d" % i
+		var on: bool = picked == i
+		if on:
+			slab(r,GREEN,-6)
+		else:
+			draw_rect(r,INK,false,3)
+		var fg: Color = PAPER if on else INK
+		var icon := Rect2(r.position.x+16,r.position.y+14,64,64)
+		mark("families",str(k.get("fam","")),icon,on)
+		words(Rect2(r.position.x+92,r.position.y+10,r.size.x-104,72),str(k.get("name","")),40,fg,true)
+		var note: String = "上一局没开过" if k.get("new",false) else ""
+		if k.get("few",false):
+			note += ("　" if note != "" else "") + "图鉴里见得最少"
+		var ty: float = r.position.y+92
+		if note != "":
+			words(Rect2(r.position.x+16,ty,r.size.x-32,36),note,22,fg if on else PLUM)
+			ty += 40
+		var room: float = r.end.y-ty-(150 if h > 500 else 118)
+		ty += Parts.paragraph(self,Rect2(r.position.x+16,ty,r.size.x-32,room),str(k.get("text","")),26,fg,5)
+		var cards: Array = k.get("items",[])
+		var size: float = 120 if h > 500 else 96
+		for j: int in cards.size():
+			var box := Rect2(r.position.x+16+j*(size+8),r.end.y-size-34,size,size)
+			if on:
+				slab(box,PAPER,-3)
+			item(cards[j],box.grow(-4))
+			words(Rect2(box.position.x-4,box.end.y+2,size+8,28),str(cards[j].get("name","")),18,fg,false,1)
+		option(id)
+		target(id,r)
 
 func form_number(op: Dictionary, i: int) -> int:
 	var by_id: int = FORMS.find(str(op.get("id","")))

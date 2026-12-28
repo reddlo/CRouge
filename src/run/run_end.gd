@@ -42,6 +42,17 @@ static func _choices(s: Dictionary) -> Array:
 const SCENE_OF := {"先住下": "ending_settle", "动了一下": "ending_moved", "本户": "ending_household", "今晚我来": "ending_tonight", "平": "ending_flat"}
 
 
+## 没见过的结局各一句线索（重玩 3）：[{who（显示名）, text}]，按五个结局的次序。seen 是见过的结局名。
+static func hints(seen: Array) -> Array:
+	var table: Dictionary = RunData.cached_json("res://data/story/ending_hints.json", {})
+	var out: Array = []
+	for kind in SCENE_OF:
+		var row: Variant = table.get(kind)
+		if not seen.has(kind) and row is Dictionary and str(row.get("text", "")) != "":
+			out.append({"who": RunWords.who_show(str(row.get("who", ""))), "text": str(row["text"])})
+	return out
+
+
 ## 结局的字：先用剧情线的结局场面（frames 一张图一段），没有就用 data/run/endings.json。
 static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 	var id := str(SCENE_OF.get(kind, ""))
@@ -139,12 +150,15 @@ static func _finish(s: Dictionary) -> void:
 	delta["end"] = {"kind": kind, "handle": s["handle"], "rank": s["rank"], "won": bool(now["won"]),
 		"day": s["day"], "high": s["high"], "run": s["run_no"], "scraps": int(s.get("scraps", 0)),
 		"delivered": int(s.get("delivered", 0)), "tier3_made": int(s.get("tier3_made", 0)),
-		"nested_night": int(s.get("nested_night_max", 0)), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
+		"nested_night": int(s.get("nested_night_max", 0)), "counts": RunSave.run_counts(s), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
 	if kind == "动了一下":
 		delta["past"] = past_record(s, now.get("swallowed", {}))
 	if kind == "先住下":
 		delta["last_shelf"] = last_shelf(s)
 	delta["nights"] = s["history"].size()
+	# 重玩 4：赢下第八晚时架上有哪几件（图鉴记「带它赢过」）
+	delta["won_shelf"] = (s["shelf"] as Array).map(func(h): return str(h["id"])) if bool(now["won"]) else []
+	delta["fams"] = (s.get("fams", []) as Array) + ([str(s["fam5"])] if str(s.get("fam5", "")) != "" else [])   # 下一局挑一类时，至少给一类这一局没开过的
 	var held: Array = []
 	for r in s["quests"]:
 		held.append(str(r["id"]))

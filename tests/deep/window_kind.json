@@ -1,0 +1,12 @@
+{
+ "scene": "res://tests/deep/window_real.gd",
+ "actions": [
+  {"call": "kind_page", "args": [1, ["plain"], 0]}, {"wait": 3}, {"shot": "01-第二局选一类"},
+  {"call": "click_zone", "args": ["kind2"]}, {"shot": "02-点了第三类"},
+  {"call": "click_zone", "args": ["start"]}, {"wait": 4}, {"shot": "03-开局后的路口"},
+  {"call": "hover_at", "args": [38, 990]}, {"shot": "04-停在类图标上"},
+  {"call": "kind_page", "args": [5, ["plain", "tao", "jia"], 2]}, {"wait": 3}, {"shot": "05-第六局选开局和一类"},
+  {"call": "click_zone", "args": ["handle3"]}, {"shot": "06-点了一个没解锁的开局"},
+  {"call": "done"}
+ ]
+}
