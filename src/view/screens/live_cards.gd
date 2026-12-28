@@ -144,7 +144,7 @@ func bought_at(owner: Dictionary) -> int:
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
 	var next: String = {"merge":"合成升级","nest":"放进去","bag":"收进背包","take_out":"取出来","sell":"卖给店主",
-		"swap_part":"换上"+str({"mouth":"口","bottom":"底","lining":"配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
+		"swap_part":"装上"+str({"mouth":"触发配件","bottom":"效果配件","lining":"加成配件"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
 		next = "合成升级 · 留在第 %d 格" % int(owner.cell) if int(owner.cell) > 0 else "合成升级 · 留在背包"
 	elif action["do"] == "move":
