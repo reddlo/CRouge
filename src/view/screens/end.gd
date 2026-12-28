@@ -120,8 +120,7 @@ func paint() -> void:
 		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
-		var used: float = Parts.paragraph(self,Rect2(1300,796,600,214),record(true)+next_text(),26,INK,8)
-		unlock_bar(Rect2(1300,minf(796+used+10,1034),600,18))
+		account(Rect2(1300,796,600,228))
 
 ## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
 func choice_text(c: Dictionary) -> String:
@@ -158,24 +157,47 @@ static func said_line(part: Dictionary) -> String:
 		text = "「%s」" % text
 	return show_of(who)+"："+text
 
-## 第五轮 17：下一局有什么新东西（外壳按存档算好放在 body.next）。
-func next_text() -> String:
+## 主按钮下面这一局的账：放不下就从次要的先略掉（结局线索、见过多少——图鉴里都有），不压到进度条。
+const ACCOUNT_PX := 26
+func account(box: Rect2) -> void:
+	var px: int = roundi(ACCOUNT_PX*(1.25 if large else 1.0))
+	var kept: Array[Dictionary] = account_lines(px,box.size.x)
+	var fits := func() -> bool: return account_rows(kept,px,box.size.x)*px*1.17+6 <= box.size.y
+	while kept.size() > 1 and not fits.call():
+		var worst: int = 0
+		for i: int in kept.size():
+			if int(kept[i].keep) > int(kept[worst].keep):
+				worst = i
+		kept.remove_at(worst)
+	var msg := "\n".join(kept.map(func(l: Dictionary) -> String: return str(l.text)))
+	var used: float = Parts.paragraph(self,box,msg,ACCOUNT_PX,INK,account_rows(kept,px,box.size.x))
+	unlock_bar(Rect2(box.position.x,box.position.y+used+8,box.size.x,18))
+
+func account_rows(lines: Array[Dictionary], px: int, limit: float) -> int:
+	var n: int = 0
+	for l: Dictionary in lines:
+		n += wrap_text(_body,str(l.text),px,limit).size()
+	return n
+
+## 照显示的先后排；keep 越大越先略掉。第五轮 17：下一局有什么新东西（外壳按存档算好放在 body.next）。
+func account_lines(px: int, limit: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"text":record_rows(px,limit),"keep":0}]
 	var n: Variant = body.get("next")
 	if not n is Dictionary:
-		return ""
-	var out := PackedStringArray()
+		return out
 	if n.has("rank"):
-		out.append("下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)])
-	out.append("结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)])
+		out.append({"text":"下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)],"keep":1})
+	out.append({"text":"结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)],"keep":4})
 	if n.get("hint") is Dictionary:
-		out.append("还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)])
-	for name: Variant in n.get("unlocked_now",[]):
-		out.append("解锁了「%s」，下一局能选。" % str(name))
+		out.append({"text":"还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)],"keep":5})
+	var fresh: Array = n.get("unlocked_now",[])
+	if not fresh.is_empty():
+		out.append({"text":"解锁了%s，下一局能选。" % "".join(fresh.map(func(name: Variant) -> String: return "「%s」" % str(name))),"keep":2})
 	var rows: Array = n.get("unlocks",[])
 	if not rows.is_empty():
 		var r: Dictionary = rows[0]
-		out.append("离「%s」最近：%s（%d / %d）" % [str(r.name),str(r.left),int(r.have),int(r.need)])
-	return "\n"+"\n".join(out)
+		out.append({"text":"离「%s」最近：%s（%d/%d）" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
+	return out
 
 ## 重玩 2：最近的那种开局带一条进度（细框里填一截绿）。
 func unlock_bar(r: Rect2) -> void:
@@ -187,14 +209,29 @@ func unlock_bar(r: Rect2) -> void:
 	draw_rect(Rect2(r.position,Vector2(r.size.x*part,r.size.y)),GREEN)
 	draw_rect(r,INK,false,3)
 
-func record(balanced: bool = false) -> String:
+func record() -> String:
+	return "　".join(record_parts())
+
+## 一行放得下就一行，放不下的那几项挪到下一行，不从一项中间断开。
+func record_rows(px: int, limit: float) -> String:
+	var rows: PackedStringArray = [""]
+	for part: String in record_parts():
+		var last: String = rows[-1]
+		var wide: String = part if last == "" else last+"　"+part
+		if last != "" and width(_body,wide,px) > limit:
+			rows.append(part)
+		else:
+			rows[-1] = wide
+	return "\n".join(rows)
+
+func record_parts() -> PackedStringArray:
 	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",
 		"money_spent":"花了 %d 金币","rings":"物品触发 %d 次","delivered":"送到 %d 件"}
 	var values: PackedStringArray = []
 	for key: String in labels:
-		if body.stats.has(key):
+		if body.stats.has(key) and not (key == "delivered" and int(body.stats[key]) == 0):
 			values.append(labels[key] % int(body.stats[key]))
-	return ("\n" if balanced else "　").join(values)
+	return values
 
 ## 赢下第八晚（选结局那页）、输光了那页：背景用「最低处」整张（天里有水、远景淡），
 ## 提手站在那块大板上，板另一头是封口坛：赢了它受挫歪着，输了提手 down、坛子平常（统筹 12-27）。
