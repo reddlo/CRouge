@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" data-at="1022 496" data-pivot="22 22" stroke-linecap="round" stroke-linejoin="round">
+  <title>路边选中勾签</title>
+  <g transform="translate(22 22) scale(1.5)">
+    <rect x="-13" y="-13" width="26" height="26" rx="4" fill="#181926" />
+    <g transform="translate(0 0) rotate(0) scale(0.9091)">
+      <path d="M-8 -1L-2 6L9 -7" fill="none" stroke="#fffcf3" stroke-width="2.95" />
+    </g>
+  </g>
+</svg>

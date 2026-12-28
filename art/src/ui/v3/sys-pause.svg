@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="33" height="33" viewBox="0 0 33 33" data-at="1784 26" data-pivot="16 16" stroke-linecap="round" stroke-linejoin="round">
+  <title>暂停</title>
+  <g transform="translate(16 16) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(0.8182)">
+      <path d="M-4 -8V8M4 -8V8" fill="none" stroke="#fffcf3" stroke-width="4.8" />
+    </g>
+  </g>
+</svg>

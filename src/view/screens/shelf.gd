@@ -6,6 +6,7 @@ const Item := preload("res://src/view/common/item_view.gd")
 const Live := preload("res://src/view/screens/live_cards.gd")
 const L := preload("res://src/view/screens/layout16.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const FIRST := 178.0
 const SPAN := 1080.0
 const BAG := 1340.0
@@ -182,8 +183,9 @@ func paint(s: Screen, selling: bool) -> void:
 	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch
-	s.slab(Rect2(FIRST-13,787,1106,263),s.PAPER,6)
-	s.beam(Rect2(FIRST,803,w,21),-2)
+	# 统筹 12-28 界面零件：纸白底板（九宫格）、横杆（只拉横段）、每格一个吊扣
+	UI.draw(s,"rack-frame",Rect2(FIRST-17,784,1114,272))
+	UI.draw(s,"rack-rail",Rect2(FIRST-2,800,w+4,28))
 	for i: int in count:
 		slot(s,i+1,carry)
 	for card: Dictionary in shelf.get("items",[]):
@@ -204,11 +206,15 @@ func paint(s: Screen, selling: bool) -> void:
 func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 	var x: float = FIRST+(cell-1)*pitch
 	var rect := Rect2(x,ROW,pitch,177)
-	s.draw_rect(Rect2(x+pitch*0.5-10,800,20,15),s.GREEN)
+	UI.at(s,"rack-tab",Vector2(x+pitch*0.5,814))
 	if not carry.is_empty() and why_at(carry,fit_at(carry,cell)) == "":
 		fits.append(rect.grow(-6))
 	if not slots.has(cell):
-		s.words(rect,str(cell),33,s.PLUM,true,1)
+		# 空格：吊扣下挂一只空钩，下面一个虚线框写格号
+		UI.at(s,"rack-hook",Vector2(x+pitch*0.5,821))
+		var box := Rect2(x+pitch*0.5-minf(67,pitch*0.5-6),858,minf(134,pitch-12),119)
+		UI.draw(s,"rack-empty",box)
+		s.words(box,str(cell),33,s.PLUM,true,1)
 		s.target("cell%d" % cell,rect,{"cell":cell})
 	elif not carry.is_empty() and slots[cell].uid != carry.get("uid",-1):
 		# 拿着东西时，挂了别人的格子在横杆上也能落：插进这一格，别的让位（14 第 6 条）。
@@ -234,7 +240,7 @@ func segments(s: Screen, carry: Dictionary) -> void:
 			lit.append(j+1)
 			s.slab(r,s.WATER,-2)
 		if j:
-			s.draw_line(Vector2(split[j]-1,1003),Vector2(split[j]-5,1046),s.PLUM,6)
+			UI.at(s,"rack-seam",Vector2(split[j]-3,1026.5))
 		var label: String = ["内侧","中间","外侧"][j]+" ×%d" % arms[j]
 		if plank_names.has(j+1):
 			var full: String = label+" · "+"、".join(plank_names[j+1])
@@ -254,17 +260,19 @@ func paint_bag(s: Screen, carry: Dictionary) -> void:
 	var spares: Array = bag.get("loose",[])
 	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
 		s.button("spares",Rect2(1583,772,280,59),"配件 %d" % spares.size(),{},false,"",26)
-	s.slab(Rect2(BAG-20,836,557,210),s.PAPER,-7)
+	UI.put(s,"bag-base")
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背包",34,s.PLUM,true,1)
 		return
 	var bag_pitch: float = 520.0 / capacity
 	for i: int in capacity:
 		var rect := Rect2(BAG+i*bag_pitch,851,bag_pitch,172)
+		var cell := Rect2(rect.position.x,850,bag_pitch-1,174)
 		if i < bag.items.size():
+			UI.draw(s,"bag-slot",cell)
 			draw_card(s,bag.items[i],rect,carry,false)
 		else:
-			s.draw_rect(rect.grow(-5),s.PLUM,false,4)
+			UI.draw(s,"bag-empty",cell)
 			if not carry.is_empty() and (int(carry.cell) != 0 or s.held.id.begins_with("good")):
 				fits.append(rect.grow(-6))
 			s.target("bag%d" % i,rect,{"bag":true})
@@ -340,8 +348,7 @@ func first_beat(s: Screen, card: Dictionary, rect: Rect2) -> void:
 	var n: String = first_secs(card)
 	var label: String = "%s秒" % n if n != "" else "等时机"
 	var tag := Rect2(rect.position.x+4,rect.position.y,minf(rect.size.x-8,74 if n != "" else 92),32)
-	s.draw_rect(tag,s.PAPER)
-	s.draw_rect(tag,s.INK,false,2)
+	UI.draw(s,"rack-clock",tag.grow(4))
 	s.words(tag.grow_individual(-2,0,-2,0),label,22,s.INK,true,1)
 
 func parcel(s: Screen, quest: Dictionary, area: Rect2, one_line: bool = false) -> void:

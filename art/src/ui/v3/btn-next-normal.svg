@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="90" viewBox="0 0 600 90" data-at="1300 676" data-pivot="300.0 45.0" data-margins="32 22 36 30" data-stretch="32 22 532 38" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>下一步 · 平常</title>
+  <g transform="scale(1.5)">
+    <g transform="translate(2.2 5.65) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V42.0L385.6 52.0 H6.2 Q0 52.0 0 45.8Z" fill="#181926" stroke="#181926" stroke-width="3" />
+    </g>
+    <g transform="translate(2.2 2.1) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V41.9L385.6 51.9 H6.2 Q0 51.9 0 45.7Z" fill="#ff722e" stroke="#181926" stroke-width="3.2" />
+    </g>
+    <path d="M9 6h379.0" fill="none" stroke="#ffab6a" stroke-width="1.8" />
+  </g>
+</svg>

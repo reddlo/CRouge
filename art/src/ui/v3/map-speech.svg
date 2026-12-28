@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="100" viewBox="0 0 132 100" data-at="647 125" data-pivot="66 40" stroke-linecap="round" stroke-linejoin="round">
+  <title>事件话框</title>
+  <g transform="translate(66 40) scale(1.5)">
+    <g transform="translate(0 0) rotate(-4) scale(1 1)">
+      <path d="M-34 -21Q-39 -21 -39 1Q-39 21 -27 21H-8L-20 35L6 21H29Q39 21 39 0Q39 -21 30 -21Z" fill="#fffcf3" stroke="#181926" stroke-width="3.6" />
+      <circle cx="-17" cy="0" r="3.8" fill="#181926" />
+      <circle cx="0" cy="0" r="3.8" fill="#181926" />
+      <circle cx="17" cy="0" r="3.8" fill="#181926" />
+    </g>
+  </g>
+</svg>

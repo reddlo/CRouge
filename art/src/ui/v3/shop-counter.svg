@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="268" viewBox="0 0 286 268" data-at="0 508" data-pivot="143.0 134.0" stroke-linecap="round" stroke-linejoin="round">
+  <title>店主柜台</title>
+  <g transform="translate(0 -508) scale(1.5)">
+    <path d="M15 486V356H170V486" fill="none" stroke="#181926" stroke-width="10" />
+    <path d="M15 483V356H170V483" fill="none" stroke="#a7af81" stroke-width="3.8" />
+    <g transform="translate(3 342) rotate(0) scale(1 1)">
+      <path d="M8.0 0H32.0L26.2857 15.86 Q26.2857 26 13.1429 26 Q0.0 26 0.0 15.86Z" fill="#748249" stroke="#181926" stroke-width="3.5" />
+      <path d="M32.0 0H56.0L52.5714 15.86 Q52.5714 26 39.4286 26 Q26.2857 26 26.2857 15.86Z" fill="#fffcf3" stroke="#181926" stroke-width="3.5" />
+      <path d="M56.0 0H80.0L78.8571 15.86 Q78.8571 26 65.7143 26 Q52.5714 26 52.5714 15.86Z" fill="#748249" stroke="#181926" stroke-width="3.5" />
+      <path d="M80.0 0H104.0L105.1429 15.86 Q105.1429 26 92.0 26 Q78.8571 26 78.8571 15.86Z" fill="#fffcf3" stroke="#181926" stroke-width="3.5" />
+      <path d="M104.0 0H128.0L131.4286 15.86 Q131.4286 26 118.2857 26 Q105.1429 26 105.1429 15.86Z" fill="#748249" stroke="#181926" stroke-width="3.5" />
+      <path d="M128.0 0H152.0L157.7143 15.86 Q157.7143 26 144.5714 26 Q131.4286 26 131.4286 15.86Z" fill="#fffcf3" stroke="#181926" stroke-width="3.5" />
+      <path d="M152.0 0H176.0L184.0 15.86 Q184.0 26 170.8571 26 Q157.7143 26 157.7143 15.86Z" fill="#748249" stroke="#181926" stroke-width="3.5" />
+      <path d="M1 15.6H183" fill="none" stroke="#181926" stroke-width="2.5" />
+    </g>
+    <rect x="21" y="482" width="142" height="32" rx="2" fill="#fffcf3" stroke="#181926" stroke-width="2.5" />
+    <rect x="7.5" y="470.5" width="173" height="13" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3" />
+    <rect x="9" y="479.4" width="170" height="2.6" rx="0" fill="#dcd7c9" />
+    <path d="M9 479.56h170" fill="none" stroke="#181926" stroke-width="1.56" />
+    <path d="M32.4 474.6l21.824 -.5m5 .1h4.224 M139.76 474.76h15.84" fill="none" stroke="#181926" stroke-width="1.23" />
+    <circle cx="16" cy="474.76" r="1.696" fill="#181926" />
+    <circle cx="172" cy="474.76" r="1.696" fill="#181926" />
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="76" viewBox="0 0 600 76" data-at="1300 588" data-pivot="300.0 38.0" data-margins="32 22 36 30" data-stretch="32 22 532 24" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>操作键 · 指着</title>
+  <g transform="scale(1.5)">
+    <g transform="translate(2.2 5.65) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V32.6667L385.6 42.6667 H6.2 Q0 42.6667 0 36.4667Z" fill="#181926" stroke="#181926" stroke-width="3" />
+    </g>
+    <g transform="translate(2.2 2.1) rotate(0) scale(1 1)">
+      <path d="M0 6.2 Q0 0 6.2 0H389.4Q395.6 0 395.6 6.2V32.5667L385.6 42.5667 H6.2 Q0 42.5667 0 36.3667Z" fill="#748249" stroke="#181926" stroke-width="3.2" />
+    </g>
+    <g transform="translate(5.5 5.25) rotate(0) scale(1 1)">
+      <path d="M0 4.34 Q0 0 4.34 0H384.66Q389.0 0 389.0 4.34V29.6667L382.0 36.6667 H4.34 Q0 36.6667 0 32.3267Z" fill="none" stroke="#fffcf3" stroke-width="1.8" />
+    </g>
+  </g>
+</svg>

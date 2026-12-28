@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="84" viewBox="0 0 202 84" data-at="33 419" data-pivot="101 42" data-margins="96 26 18 22" data-stretch="96 26 88 36" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>常价签</title>
+  <g transform="translate(101 42) scale(1.5)">
+    <path d="M-46 -19H58Q63 -19 63 -14V14Q63 19 58 19H-46L-63 6V-6Z" fill="#fffcf3" stroke="#181926" stroke-width="2.5" />
+    <circle cx="-51" cy="0" r="4.1" fill="#181926" />
+    <circle cx="-51" cy="0" r="1.8" fill="#fffcf3" />
+    <path d="M-51 0Q-71 -13 -59 -25" fill="none" stroke="#594469" stroke-width="2.35" />
+  </g>
+</svg>

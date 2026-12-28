@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="37" viewBox="0 0 510 37" data-at="751 704" data-pivot="255.0 18.5" data-margins="28 14 28 18" data-stretch="28 14 454 5" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>对手托板</title>
+  <g transform="translate(-751 -704) scale(1.5)">
+    <rect x="504.275" y="472.275" width="332.45" height="17.45" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="4.55" />
+    <rect x="506.55" y="484.3" width="327.9" height="3.15" rx="0" fill="#dcd7c9" />
+    <path d="M506.55 484.52h327.9" fill="none" stroke="#181926" stroke-width="2.366" />
+    <path d="M552.55 477.7l41.788 -.5m5 .1h8.088 M758.12 477.92h30.33" fill="none" stroke="#181926" stroke-width="1.8655" />
+    <circle cx="512" cy="477.92" r="2.332" fill="#181926" />
+    <circle cx="829" cy="477.92" r="2.332" fill="#181926" />
+  </g>
+</svg>

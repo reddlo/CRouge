@@ -1,5 +1,6 @@
 extends "res://src/view/screens/press.gd"
 ## 每张画面只有一块读条。指针只决定读什么，位置由版面分配，整块不设热区。
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const Detail := preload("res://src/view/common/item_card.gd")
 const Shelf := preload("res://src/view/screens/shelf.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
@@ -368,8 +369,7 @@ func merging() -> bool:
 func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	side_rows.clear()
 	_gap = 6.0
-	draw_rect(r,PAPER)
-	draw_rect(r,INK,false,3)
+	UI.draw(self,"info-frame",r)   # 钉扣说明卡（统筹 12-28 界面零件）
 	var x: float = r.position.x+16
 	var w: float = r.size.x-32
 	var y: float = r.position.y+10
@@ -514,8 +514,7 @@ func _star_line(card: Dictionary) -> String:
 func diff_card(r: Rect2) -> void:
 	side_rows.clear()
 	_gap = 6.0
-	draw_rect(r,PAPER)
-	draw_rect(r,INK,false,3)
+	UI.draw(self,"info-frame",r)   # 钉扣说明卡（统筹 12-28 界面零件）
 	var before: Dictionary = columns[0]
 	var after: Dictionary = columns[1]
 	var subject: Dictionary = after if not after.is_empty() else before

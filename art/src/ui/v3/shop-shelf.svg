@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1276" height="239" viewBox="0 0 1276 239" data-at="4 91" data-pivot="638.0 119.5" stroke-linecap="round" stroke-linejoin="round">
+  <title>五格整架</title>
+  <g transform="translate(-4 -91) scale(1.5)">
+    <rect x="14" y="73" width="824.8333" height="128" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.35" />
+    <rect x="8.65" y="63.65" width="835.0333" height="11.7" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.3" />
+    <rect x="10.3" y="71.75" width="831.7333" height="1.95" rx="0" fill="#dcd7c9" />
+    <path d="M10.3 71.9h831.7333" fill="none" stroke="#181926" stroke-width="1.716" />
+    <path d="M132.75 67.25l103.9533 -.5m5 .1h20.12 M644.1333 67.4h75.45" fill="none" stroke="#181926" stroke-width="1.353" />
+    <circle cx="17" cy="67.4" r="1.59" fill="#181926" />
+    <circle cx="835.3333" cy="67.4" r="1.59" fill="#181926" />
+    <rect x="8.0" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M12.6 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="174.6667" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M179.2667 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="341.3333" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M345.9333 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="508.0" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M512.6 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="674.6667" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M679.2667 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="841.3333" y="75" width="9" height="133" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.6" />
+    <path d="M845.9333 94v20m0 54v7" fill="none" stroke="#fffcf3" stroke-width="1.6" />
+    <rect x="5.85" y="199.85" width="838.6333" height="16.3" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="3.7" />
+    <rect x="7.7" y="211.0" width="834.9333" height="3.3" rx="0" fill="#dcd7c9" />
+    <path d="M7.7 211.2h834.9333" fill="none" stroke="#181926" stroke-width="1.924" />
+    <path d="M130.35 205.0l104.4493 -.5m5 .1h20.216 M644.1733 205.2h75.81" fill="none" stroke="#181926" stroke-width="1.517" />
+    <circle cx="14" cy="205.2" r="2.12" fill="#181926" />
+    <circle cx="836.3333" cy="205.2" r="2.12" fill="#181926" />
+    <rect x="167.6667" y="199" width="15" height="15" rx="1.5" fill="#594469" stroke="#181926" stroke-width="2.6" />
+    <circle cx="175.1667" cy="206.5" r="2.8" fill="#fffcf3" />
+    <rect x="334.3333" y="199" width="15" height="15" rx="1.5" fill="#594469" stroke="#181926" stroke-width="2.6" />
+    <circle cx="341.8333" cy="206.5" r="2.8" fill="#fffcf3" />
+    <rect x="501.0" y="199" width="15" height="15" rx="1.5" fill="#594469" stroke="#181926" stroke-width="2.6" />
+    <circle cx="508.5" cy="206.5" r="2.8" fill="#fffcf3" />
+    <rect x="667.6667" y="199" width="15" height="15" rx="1.5" fill="#594469" stroke="#181926" stroke-width="2.6" />
+    <circle cx="675.1667" cy="206.5" r="2.8" fill="#fffcf3" />
+  </g>
+</svg>

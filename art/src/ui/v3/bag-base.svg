@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="566" height="254" viewBox="0 0 566 254" data-at="1316 797" data-pivot="283.0 127.0" stroke-linecap="round" stroke-linejoin="round">
+  <title>背包和提手</title>
+  <g transform="translate(-1316 -797) scale(1.5)">
+    <g transform="translate(880 557.33) rotate(0) scale(1 1)">
+      <path d="M0 6.82 Q0 0 6.82 0H364.51Q371.33 0 371.33 6.82V129L360.33 140 H6.82 Q0 140 0 133.18Z" fill="#fffcf3" stroke="#181926" stroke-width="2.7" />
+    </g>
+    <rect x="896" y="551" width="12" height="12" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.3" />
+    <path d="M899 555h6" fill="none" stroke="#fffcf3" stroke-width="1.5" />
+    <rect x="1226" y="551" width="12" height="12" rx="2" fill="#a7af81" stroke="#181926" stroke-width="2.3" />
+    <path d="M1229 555h6" fill="none" stroke="#fffcf3" stroke-width="1.5" />
+    <path d="M1127 553V548Q1127 538 1140 538H1187Q1200 538 1200 548V553" fill="none" stroke="#181926" stroke-width="8" />
+    <path d="M1127 553V548Q1127 538 1140 538H1187Q1200 538 1200 548V553" fill="none" stroke="#fffcf3" stroke-width="3.4" />
+    <path d="M895 686H1228" fill="none" stroke="#594469" stroke-width="1.6" />
+    <circle cx="895" cy="686" r="2.9" fill="#181926" />
+    <circle cx="895" cy="686" r="1.276" fill="#fffcf3" />
+    <circle cx="1235" cy="686" r="2.9" fill="#181926" />
+    <circle cx="1235" cy="686" r="1.276" fill="#fffcf3" />
+  </g>
+</svg>

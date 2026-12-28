@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" data-at="360 428" data-pivot="24 24" stroke-linecap="round" stroke-linejoin="round">
+  <title>店角标</title>
+  <g transform="translate(24 24) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1.2273)">
+      <path d="M-9 0V9H9V0M-4 9V3H1V9M-10 -3L-7 -9H7L10 -3Q10 2 5 0L3 -2Q0 3 -3 -2Q-9 3 -10 -3ZM-10 -3H10" fill="none" stroke="#fffcf3" stroke-width="2.35" />
+    </g>
+  </g>
+</svg>
