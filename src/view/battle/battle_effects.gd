@@ -1,5 +1,6 @@
 class_name BattleEffects
 extends RefCounted
+const MissWords := preload("res://src/view/battle/miss_words.gd")
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
@@ -37,12 +38,28 @@ static func draw(c: Control, f: Frame) -> void:
 		"崩":
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
-			Blocks.nail(c,p,1.3, -5*f.phase*f.power)
+			Blocks.nail(c,p,1.1, -5*f.phase*f.power,false,f.power > 0.0)
 			_popped(c,f,int(e.n))
 		"姿态": _threshold(c,f)
 		"潮":
 			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
+	_plank_note(c,f,e)
 	_notices(c,f)
+
+## 第六轮试玩二 6：木板起作用时，那一段木板亮一下（inlay_pulse），旁边冒它的名字和结果「定型板：把 77 重量的圆球变成了方块」。
+static func _plank_note(c: Control, f: Frame, e: Dictionary) -> void:
+	var ref := str(e.get("s",""))
+	if not ref in f.game.planks or f.kind in ["应","响","没成","到头"]:
+		return
+	var name: String = f.game.label(ref)
+	var said: String = Trace.HUD.action(f,e).strip_edges()
+	if said.begins_with(name):
+		said = said.substr(name.length()).strip_edges().trim_prefix("：").trim_prefix(":")
+	if said == "":
+		return
+	var tile := f.inlay_rect(ref)
+	var at := f.board(tile.get_center()-Vector2(0,170))
+	_note(c,f,Vector2(at.x,at.y),"%s：%s" % [name,said])
 
 ## 每崩一根，板下正中报一次还剩几根；崩光那一下是大字「钉子崩光了」加一圈碎木。
 static func _popped(c: Control, f: Frame, left: int) -> void:
@@ -220,7 +237,7 @@ static func _reaction(c: Control, f: Frame) -> void:
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)
 	match f.kind:
-		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.2,0)
+		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.0,0,true)
 		"挡":
 			Cut.slab(c,Rect2(p+Vector2(26,-43),Vector2(23,97)),Cut.FOE)
 			_note(c,f,p-Vector2(0,78),"挡")
@@ -256,11 +273,12 @@ static func _notices(c: Control, f: Frame) -> void:
 		var e: Dictionary = f.score.events[i]
 		if f.sec-f.score.starts[i] > 1.0:
 			break
-		if not notice_shown(e) or shown.has(e.s):
+		if not notice_shown(e) or shown.has(e.s) or not f.score.first_notice(i):
 			continue
 		shown[e.s] = true
 		var p := f.anchor(e.s)
-		_note(c,f,Vector2(p.x,446),str(e.x.why))
+		# 写出是哪件的效果、换成人话（第六轮试玩二 5）：「冰屋：没有能封的」；同一件同一句一晚只冒一次
+		_note(c,f,Vector2(p.x,446),MissWords.line_of(f.game,e))
 
 static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 	var width := maxf(71,Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px()).x+24)

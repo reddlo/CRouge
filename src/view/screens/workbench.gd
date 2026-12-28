@@ -194,7 +194,7 @@ func workbench() -> void:
 	elif not can("swap_part"):
 		why = "现在不能改装"
 	elif spendable() < price:
-		why = "金币不够"
+		why = "安装要 %d 金币，你有 %d" % [price,spendable()]   # 第六轮试玩二 4：写清差多少
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
 	var label: String = "换上"+str(SLOTS.get(slot_name,""))+("  %d 金币" % price if price > 0 else "")
 	if why != "" and slot_name != "":
@@ -208,8 +208,11 @@ func workbench() -> void:
 func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) -> void:
 	var result: Dictionary = changes.request(action)
 	changes.select(result,b,action)
-	changes.paint(self,b,rack.owners,323)
 	var why: String = "" if result.get("ok",false) else str(result.get("error","没有换后说明"))
+	if why.contains("金币不够") and spendable() < price:
+		why = "安装要 %d 金币，你有 %d" % [price,spendable()]   # 第六轮试玩二 4
+		changes.error = why
+	changes.paint(self,b,rack.owners,323)
 	var note: String = "拆掉%s，这件就没了。" % a.name if loose.is_empty() else str(loose.get("text",""))
 	if changes.unchanged() and int(b.cell) > 0:
 		note += "　"+str(b.name)+"的效果不变。"

@@ -78,8 +78,8 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func money_hint(r: Rect2) -> void:
-	if guiding():
-		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行
+	if guiding() or view.phase != "rack":
+		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行；白天各页挪到顶栏金币底下（第六轮试玩二 8），只有傍晚还写整句
 	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
 	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
 	if pressure == null:
@@ -136,11 +136,14 @@ func activate(z: Dictionary) -> void:
 		"tonight":
 			open_panel("tonight")
 		"merge","nest":
-			send(pair_action())
+			# 确认钮是上一帧画的：同一帧里先按了取消（配对已清掉）、又点到它，不能拿空的配对去取（深查猴子撞出来的，弹出错面板）
+			if pair.size() == 2:
+				send(pair_action())
 		"change_prev","change_next":
 			changes.turn(-1 if z.id == "change_prev" else 1)
 		"exchange":
-			send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
+			if pair.size() == 2:
+				send({"do":"move","uid":int(pair[0].uid),"cell":int(pair[1].cell)})
 		_:
 			if z.id.begins_with("dent"):
 				var dent: String = z.action.dent
@@ -211,28 +214,13 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
 		put_back("里面"+str(opens.nest))
 		return
-	var merge: bool = can("merge") and rack.twin(card,other)
-	# 第五轮 3：放得进去（骨架预览说成）才问「放进去」；放不进去就直接互换，两个方向一个样，按钮亮着就一定有用
-	var nest_ok: bool = false
-	var nest_why: String = ""   # 第五轮 14：放不进去的真原因（里面已经装了东西、太大……），挪也挪不成时说它
-	if not merge and can("nest"):
-		var belly: Variant = other.get("belly")
-		if belly is Dictionary and str(belly.get("name","")) != "":
-			nest_why = "%s里已经装了%s" % [other.name,belly.name]
+	var plan: Dictionary = drop_plan(card,other)
+	var merge: bool = plan.kind == "merge"
+	if not plan.kind in ["merge","nest"]:
+		if plan.action.is_empty():
+			put_back(str(plan.why))
 		else:
-			var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
-			var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
-			nest_ok = answer.is_empty() or bool(answer.get("ok",true))
-			nest_why = "" if nest_ok else str(answer.get("error",""))
-	if not merge and not nest_ok:
-		if can("move") and int(other.cell) > 0:
-			var spot: Dictionary = rack.place(card,int(other.cell))
-			if spot.why != "":
-				put_back(nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else spot.why)
-			else:
-				send(spot.action)
-		else:
-			put_back("里面占着" if can("nest") else "这里挂了"+str(other.name))
+			send(plan.action)
 		return
 	pair = [card,other]
 	marks = rack.merge_action(card,other).dents
@@ -247,6 +235,37 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	pressed = {}
 	dragged = false
 	queue_redraw()
+
+## 拖一件到另一件上松手会怎样（松手前画在目标上，松手时照它做；第六轮试玩一 8、二 7）：
+## merge 合成升级；nest 放得进去（再问一下放进去还是互换）；move 换位置（架上挪、背包和架上对调）；none 做不成，why 写原因。
+func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
+	if can("merge") and rack.twin(card,other):
+		return {"kind":"merge","action":rack.merge_action(card,other),"why":""}
+	# 第五轮 3：放得进去（骨架预览说成）才问「放进去」；放不进去就直接换位置，两个方向一个样
+	var nest_why: String = ""   # 第五轮 14：放不进去的真原因（里面已经装了东西、太大……），挪也挪不成时说它
+	if can("nest"):
+		var belly: Variant = other.get("belly")
+		if belly is Dictionary and str(belly.get("name","")) != "":
+			nest_why = "%s里已经装了%s" % [other.name,belly.name]
+		else:
+			var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
+			var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {"ok":int(card.get("cells",1)) < int(other.get("cells",1))}
+			if answer.is_empty() or bool(answer.get("ok",true)):
+				return {"kind":"nest","action":nest_try,"why":""}
+			nest_why = str(answer.get("error",""))
+	if not can("move"):
+		return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "这里挂了"+str(other.name)}
+	if (int(card.cell) == 0) != (int(other.cell) == 0):
+		var swap: Dictionary = rack.swap_with(card,other)
+		if not swap.action.is_empty():
+			return {"kind":"move","action":swap.action,"why":""}
+		return {"kind":"none","action":{},"why":str(swap.why)}
+	if int(other.cell) > 0:
+		var spot: Dictionary = rack.place(card,int(other.cell))
+		if spot.why == "":
+			return {"kind":"move","action":spot.action,"why":""}
+		return {"kind":"none","action":{},"why":nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else str(spot.why)}
+	return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "背包里的两件不用换位置"}
 
 func send(action: Dictionary) -> void:
 	pending = ""
@@ -356,9 +375,13 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		target(prefix+str(i),rect,{},"",foe_card(c) if view.phase != "seen" else c)
 
 ## 第五轮 2：对手架子上的卡交给说明栏时带上 foe_view，卡上「对方」「我方」统一换成「你」「它」（Copy.pov_text）。
-static func foe_card(c: Dictionary) -> Dictionary:
+## 第六轮试玩二 10：卡上「每有 1 金币……」说的是对手自己的钱，带上它现在有多少（今晚的对手才有这个数）。
+func foe_card(c: Dictionary) -> Dictionary:
 	var d: Dictionary = c.duplicate()
 	d["foe_view"] = true
+	var tonight: Dictionary = top.get("tonight",{}) if top.get("tonight") is Dictionary else {}
+	if view.phase != "wild" and tonight.has("money"):
+		d["foe_money"] = int(tonight.money)
 	return d
 
 func named_item(card: Dictionary, rect: Rect2) -> Rect2:
@@ -396,16 +419,7 @@ func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if (not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1))) \
 			or (not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) and int(card.get("tier",0)) == int(other.get("tier",0))):
 		return {}   # 没开的不预览挪动；放下时说第几天开
-	if can("merge") and rack.twin(card,other):
-		return rack.merge_action(card,other)
-	if can("nest") and other.get("belly") == null:
-		var nest_try := {"do":"nest","uid":int(card.uid),"into":int(other.uid)}
-		var answer: Dictionary = changes.request(nest_try) if changes.query.is_valid() else {}
-		if answer.is_empty() or bool(answer.get("ok",true)):
-			return nest_try   # 放得进去才预览「放进去」（第五轮 3），放不进去就跟下面一样预览互换
-	if can("move") and int(other.cell) > 0:
-		return rack.place(card,int(other.cell)).action
-	return {}
+	return drop_plan(card,other).action
 
 ## 读条只占各页划出的空地。货价、按钮、两方架子的热区从不被它代替。
 func reading_area() -> Rect2:
@@ -419,9 +433,7 @@ func reading_area() -> Rect2:
 		"shop","map":
 			return side_read_rect()
 		"rack":
-			if int(top.day) == 8:
-				return Rect2(17,112,675,410)   # 第八晚左栏下面是要比多重、当面交、委托（审查四 5），读条停在它们上面
-			return side_read_rect()
+			return side_read_rect()   # 第八晚也跟前七晚同一个版式（统筹 12-27）
 		"wild":
 			return side_read_rect()
 		"plank","pick":
@@ -527,6 +539,29 @@ func paint_front() -> void:
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
+		drop_badge(z)
+
+## 拖着的那件停在另一件上：目标上方一块牌子，图标加字写松手会怎样（合成升级、放进去、换位置，做不成写原因）。
+const DROP_WORDS := {"merge":["合成升级","松手：合成升级"],"nest":["放进去","松手：放进去"],"move":["推","松手：换位置"]}
+func drop_badge(z: Dictionary) -> void:
+	if z.is_empty() or not str(z.get("id","")).begins_with("own") or z.id == held.id or held.id.begins_with("good"):
+		return
+	var other: Dictionary = z.get("card",{})
+	if other.is_empty():
+		return
+	var plan: Dictionary = drop_plan(held.card,other)
+	var row: Array = DROP_WORDS.get(plan.kind,["",str(plan.why)])
+	if str(row[1]) == "":
+		return
+	var r: Rect2 = z.rect
+	var w: float = clampf(width(_body,str(row[1]),roundi(26*(1.25 if large else 1.0)))+(70 if row[0] != "" else 24),200,560)
+	var box := Rect2(clampf(r.get_center().x-w*0.5,8,1912-w),maxf(90,r.position.y-62),w,56)
+	slab(box,INK if plan.kind != "none" else PLUM,-2)
+	var tx: float = box.position.x+12
+	if row[0] != "":
+		mark("words",row[0],Rect2(tx,box.position.y+6,44,44),true)
+		tx += 54
+	words(Rect2(tx,box.position.y,box.end.x-tx-8,box.size.y),str(row[1]),26,PAPER,true,0)
 
 ## 说明栏里的图标（强化、缺陷、配件）也能悬停看名字和效果。
 func more_tips() -> Array[Dictionary]:

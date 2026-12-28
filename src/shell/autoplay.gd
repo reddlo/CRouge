@@ -46,12 +46,14 @@ func start(main: Node) -> void:
 	if m.args.has("exits"):
 		plan = load("res://src/shell/exit_plan.gd").new(str(m.args.exits))
 	probe.guard = m.guard
+	probe.lean = m.args.has("lean-probe")
+	probe.stage = m.stage
 	add_child(probe)
 	_loop.call_deferred()
 
 
 func _loop() -> void:
-	while steps < MAX_STEPS:
+	while steps < maxi(MAX_STEPS, runs_wanted * 400):   # 连打很多局（内存长跑）时步数上限跟着局数放宽
 		await _settle()
 		var v: Dictionary = m.shown
 		if plan != null:
@@ -76,7 +78,7 @@ func _loop() -> void:
 				break
 		await _step(v)
 		steps += 1
-	if steps >= MAX_STEPS:
+	if steps >= maxi(MAX_STEPS, runs_wanted * 400):
 		problems.append("走了 %d 步还没打完" % steps)
 	_finish()
 
@@ -106,6 +108,12 @@ func _calm() -> void:
 ## 一局打完回到标题算一局；要打几局（--runs）就接着点「新的一局」。最后一局到 --stop-day 那天的路口就停，
 ## 用来确认跨局记录接得上。
 func _finished(v: Dictionary) -> bool:
+	var _c := FrameCost.begin()
+	var _r = __finished_raw(v)
+	FrameCost.add("机器人", _c)
+	return _r
+
+func __finished_raw(v: Dictionary) -> bool:
 	var phase := str(v.get("phase", ""))
 	if plan != null:
 		return _finished_long(v, phase)
@@ -128,6 +136,12 @@ func _finished(v: Dictionary) -> bool:
 
 
 func _signature(v: Dictionary) -> String:
+	var _c := FrameCost.begin()
+	var _r = __signature_raw(v)
+	FrameCost.add("机器人", _c)
+	return _r
+
+func __signature_raw(v: Dictionary) -> String:
 	var top: Dictionary = v.get("top", {})
 	return "%s/d%s/s%s/%d" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {}))]
 
@@ -152,6 +166,12 @@ func _record(v: Dictionary) -> void:
 
 ## 文字溢出：界面画字时记的 audit（写到框外、出画面、同层叠字）。
 func _audit(v: Dictionary) -> void:
+	var _c := FrameCost.begin()
+	__audit_raw(v)
+	FrameCost.add("机器人", _c)
+	
+
+func __audit_raw(v: Dictionary) -> void:
 	var page: Control = m.stage.page()
 	if page == null or not "audit" in page:
 		return
@@ -277,8 +297,10 @@ func _watch(day: int) -> bool:
 
 ## 正式界面：按 BotBrain 想做的去找按钮；找不到点橙色的；再不行按回车。
 func _screen(page: Control, v: Dictionary) -> void:
-	var want := _want(v)
 	var zones: Array = page.get("zones")
+	if await _read_card(page, zones, v):
+		return
+	var want := _want(v)
 	var z := _find(zones, want, false)
 	if z.is_empty():
 		z = _find(zones, want, true)  # 先点货、点物件，把它拿起来或选中，下一轮再点按钮
@@ -304,6 +326,22 @@ func _screen(page: Control, v: Dictionary) -> void:
 	await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
 	if str((z.action as Dictionary).get("do", "")) == "fight" and m.args.has("trace-fight"):
 		await _trace_fight()
+
+
+## 清早那一屏开着：先截一张（_record 换画面时已截），再点「知道了」往下走，不让会摆的机器人隔着它直接交动作
+## （验收整局截图里四十多张被清早那一屏盖住）。点掉以后底下的画面再截一张。同一张画面只点一回，没点掉就照常往下走。
+var _card_sig: String = ""
+
+func _read_card(page: Control, zones: Array, v: Dictionary) -> bool:
+	if not "overlay" in page or str(page.get("overlay")) != "morning" or _card_sig == _signature(v):
+		return false
+	for z: Dictionary in zones:
+		if z.id == "morning_read":
+			_card_sig = _signature(v)
+			await _click_at(page, (z.rect as Rect2).get_center() + page.get("margin"))
+			last_sig = ""
+			return true
+	return false
 
 
 ## 点「压」以后逐帧看前 40 帧画的是什么（审查第三轮 2）：
@@ -362,6 +400,12 @@ func _want(v: Dictionary) -> Dictionary:
 
 
 func _think(v: Dictionary) -> Dictionary:
+	var _c := FrameCost.begin()
+	var _r = __think_raw(v)
+	FrameCost.add("机器人", _c)
+	return _r
+
+func __think_raw(v: Dictionary) -> Dictionary:
 	var phase := str(v.get("phase", ""))
 	match phase:
 		"title":
@@ -429,7 +473,9 @@ func _click_global(p: Vector2) -> void:
 	var move := InputEventMouseMotion.new()
 	move.position = p
 	move.global_position = p
-	vp.push_input(move, true)
+	var c := FrameCost.begin()
+	vp.push_input(move, true)   # 送进视口时界面当场处理（悬停、预览），算「点按」
+	FrameCost.add("点按", c)
 	await get_tree().process_frame
 	for down: bool in [true, false]:
 		var e := InputEventMouseButton.new()
@@ -437,7 +483,9 @@ func _click_global(p: Vector2) -> void:
 		e.pressed = down
 		e.position = p
 		e.global_position = p
+		var c2 := FrameCost.begin()
 		vp.push_input(e, true)
+		FrameCost.add("点按", c2)
 		await get_tree().process_frame
 
 
@@ -472,8 +520,14 @@ func _note_end() -> void:
 		"video_mib": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1)})
 
 ## 退出重进：0 照常玩；1 这一步做了别的（点了继续、开了一层），重新看画面；2 已经保存退出。
+var _title_waited := false
+
 func _exits(v: Dictionary) -> int:
 	var phase := str(v.get("phase", ""))
+	if phase == "title" and m.args.has("title-wait") and not _title_waited:
+		# 像玩家一样在标题上看几秒（开机后台备页就在这时候；量标题上的帧）
+		_title_waited = true
+		await get_tree().create_timer(float(m.args.get("title-wait", 5))).timeout
 	if phase == "title":
 		_end_noted = false
 		_run_started = 0
@@ -528,9 +582,12 @@ func _finish(leaving: bool = false) -> void:
 	var report := {"steps": steps, "screens": screens, "errors": m.guard.count, "script_errors": m.guard.script_errors,
 		"error_texts": m.guard.seen_texts, "problems": problems, "outcomes": outcomes, "meta_after": meta_after,
 		"runs_done": runs_done, "backdoor": backdoor, "mem": mem_log, "bot": str(m.args.get("bot", "greedy")),
-		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(),
+		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(), "pages": probe.page_summary(), "warmed": m.stage.get("warmed"), "slow_frames": probe.slow_frames,
 		"ended_at": str(m.shown.get("phase", "")), "runs": run_marks, "leaving": leaving,
-		"static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)}
+		"static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1),
+		"video_mib": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"texture_mib": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
+		"buffer_mib": snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 0.1)}
 	var text := JSON.stringify(report, " ")
 	print("AUTOPLAY_REPORT " + JSON.stringify(report))
 	if shots != "":

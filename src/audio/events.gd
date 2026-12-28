@@ -12,6 +12,7 @@ const FALL: Dictionary = {"方": "square", "圆": "round", "软": "soft", "气":
 const MOVE: Dictionary = {"滚": "roll", "推": "push", "吹": "push", "裂": "split", "并": "join", "换": "cross"}
 const REDUCE: Dictionary = {
 	"滚": "sink", "推": "sink", "敲": "sink", "裂": "sink", "漏": "leak", "戳": "pop",
+	"掉": "sink", # 分到板外那一半直接掉进水里（委托「多出来的一粒」挂在最外一段）
 	"吞": "", # 下一条「吞」才是肚子响，不能一口响两回。
 }
 const MOUTH: Dictionary = {"糊": "smear", "盖": "lid", "敞": "open"}
@@ -71,7 +72,7 @@ static func cue(e: Dictionary, stepped: bool = false) -> String:
 		"口":
 			return MOUTH.get(how, "?")
 		"声":
-			return COUNT.get(n, "?")
+			return COUNT.get(clampi(n, 1, 4), "?")  # 要装五桶以上的局：第五桶起用第四桶那一声，不能不响还报错
 		"完":
 			return RESULT.get(n, "?")
 		_:

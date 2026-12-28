@@ -106,11 +106,22 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 	_dragging = false
 	frame.hover = ""
 	frame.alt = false
+	var c0 := FrameCost.begin()
 	for old: Control in _items.values():
 		old.free()
 	_items.clear()
-	if not replay.setup(me,foe,logbook,cards,opts.duplicate()):
-		return false
+	FrameCost.add("战斗清旧", c0)
+	var c1 := FrameCost.begin()
+	var ready: Variant = opts.get("_replay")
+	if ready is Replay:
+		replay = ready   # 外壳在后台线程按同一份参数排好的谱（stage.prepare），这里不再重排
+	else:
+		var o: Dictionary = opts.duplicate()
+		o.erase("_replay")
+		if not replay.setup(me,foe,logbook,cards,o):
+			return false
+	FrameCost.add("战斗算谱", c1)
+	var c2 := FrameCost.begin()
 	frame.measure_rack(replay)
 	for ref: String in replay.cards:
 		var card: Dictionary = replay.cards[ref]
@@ -124,7 +135,10 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 		_items[ref] = view
 	_stage.move_child(_overlay,-1)
 	_stage.move_child(_tip,-1)
+	FrameCost.add("战斗摆物品", c2)
+	var c3 := FrameCost.begin()
 	frame.setup(replay,_items)
+	FrameCost.add("战斗摆台", c3)
 	ready_to_play = true
 	_announced = false
 	clock = 0.0
@@ -174,6 +188,11 @@ func seek_event(i: int) -> void:
 		seek_seconds(replay.score.hits[i] + 0.00001)
 
 func seek_seconds(time: float) -> void:
+	var _c := FrameCost.begin()
+	_seek_seconds_raw(time)
+	FrameCost.add("战斗跳转", _c)
+
+func _seek_seconds_raw(time: float) -> void:
 	if not ready_to_play:
 		return
 	if not is_equal_approx(clock,time):
@@ -222,6 +241,11 @@ func _hit(index: int) -> void:
 		impact_frame.emit(index,event.k)
 
 func _process(delta: float) -> void:
+	var _c := FrameCost.begin()
+	_process_battle(delta)
+	FrameCost.add("战斗逐帧", _c)
+
+func _process_battle(delta: float) -> void:
 	if _overlay_open or not is_visible_in_tree():
 		return
 	if _remaining>=0:
@@ -288,6 +312,12 @@ func taken() -> Array[Rect2]:
 			out.append(entry.rect)
 	out.append_array(frame.notes)
 	return out
+
+## 拖着进度条时窗口失去焦点：松手收不到，回来以后鼠标一动进度就跟着跑。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_dragging = false
+
 
 func _ask_pause() -> void:
 	# 外壳记录的是盖住前的播放状态，先停演出时钟，再由外壳调 pause()。

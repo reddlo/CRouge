@@ -55,7 +55,10 @@
       "need": [],
       "now": [
         {
-          "lose_item": "$dead"
+          "pawn": {
+            "item": "$dead",
+            "to": "先押着"
+          }
         },
         {
           "money": 8

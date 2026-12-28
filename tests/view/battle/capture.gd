@@ -48,6 +48,7 @@ func _run() -> void:
 		"sweep-b": await _sweep(1,2)
 		"piles": await _piles()
 		"outcome": await _outcome()
+		"p6": await _p6()
 		"rules4": await _rules4()
 		"play5": await _play5()
 		"belly": await _belly()
@@ -741,6 +742,31 @@ func _full_night() -> Dictionary:
 	return Linked.full_night(cards)
 
 ## 15 第五节：收场画在战斗画面上。
+## 第六轮试玩：第八晚钉子读数（开场、崩第一根前后）、块掉下板和「没成」的人话。
+func _p6() -> void:
+	_start("nails")
+	await _moment("01-nails-start",mini(40,rec.log.size()-1),0.5)
+	var pop := _find("崩")
+	if pop > 0:
+		await _moment("02-nails-before",pop-1,0.9)
+		await _moment("03-nails-after",pop,0.6)
+	for label: String in ["day8-1","strong8","day5-1"]:
+		_start(label)
+		for event: Dictionary in rec.log:
+			if event.k == "减" and str(event.get("x",{}).get("how","")) == "滚":
+				await _moment("04-roll-"+label,int(event.i),0.5)
+				break
+		for event: Dictionary in rec.log:
+			if event.k == "没成":
+				await _moment("05-miss-"+label,int(event.i),0.4)
+				break
+	for label: String in ["planks","day8-1","strong8"]:
+		_start(label)
+		for event: Dictionary in rec.log:
+			if str(event.get("s","")) in view.replay.planks and not event.k in ["应","响","没成","到头"] and int(event.get("t",0)) > 0:
+				await _moment("06-plank-"+label,int(event.i),0.5)
+				break
+
 func _outcome() -> void:
 	_start("day3-1")
 	view.seek_seconds(view.replay.score.duration)
@@ -748,3 +774,7 @@ func _outcome() -> void:
 	await _take("win")
 	view.show_outcome({"winner":1,"gain":{},"high":2})
 	await _take("lose")
+	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true})
+	await _take("lose-last")
+	view.show_outcome({"winner":0,"gain":{"money":3},"lives":2,"kind":"night","next_last":true})
+	await _take("win-seventh")

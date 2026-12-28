@@ -4,6 +4,7 @@ extends RefCounted
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Art := preload("res://src/view/common/item_art.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
+const Parts := preload("res://src/view/battle/battle_parts.gd")
 
 ## 绿边一条直口、紫边两道斜口。分量签和板头用同一组刻法。
 static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
@@ -15,9 +16,9 @@ static func notches(c: CanvasItem, side: int, at: Vector2, size: float) -> void:
 		Cut.poly(c,[8,-10,14,-10,3,10,-4,10],Cut.PAPER)
 	Cut.place(c,Vector2.ZERO)
 
-## 21 号文档：块的图源，assets/art/blocks/v2/<名>-<1..3>.png，每张一块。方块、圆球 1:1，泥巴、气泡 2:1。
+## 21 号文档：块的图源，assets/art/blocks/v3/<名>-<1..3>.png，每张一块（战斗定稿零件 art/src/battle/v3，由那里的 pack.py 出）。方块、圆球 1:1，泥巴、气泡 2:1。
 ## 外形轮廓从图的透明边自动取（只留最大的一块），按 0..1 存，画外线用。
-const V2 := "res://assets/art/blocks/v2/"
+const V2 := "res://assets/art/blocks/v3/"
 const V2_NAME := {"方":"fang","圆":"yuan","软":"ni","气":"qi"}
 const LINE := 3.0        # 外线宽：1920×1080 坐标里 3 个单位 = 1280×720 下 2 像素、4K 下 6 像素，块多大都不变
 static var _sources: Dictionary = {}
@@ -290,9 +291,14 @@ static func _weights(c: CanvasItem, rows: Array[Dictionary]) -> void:
 		var rect := box.grow_individual(-27,0,-5,0) if row.side==1 else box.grow_individual(-4,0,-20,0)
 		Cut.text(c,row.text,rect,Cut.px(27),Cut.PAPER,true)
 
-static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float) -> void:
+## 钉子（零件 nail-fixed / nail-flying.svg，转心 (34,32)）。plate 是钉着时的紫色垫片，trail 是崩飞时的短线。
+const NAIL_PIN := Vector2(34,32)
+
+static func nail(c: CanvasItem, at: Vector2, scale: float, angle: float, plate: bool = false, trail: bool = false) -> void:
 	Cut.place(c,at,angle,Vector2.ONE*scale)
-	Cut.poly(c, [-5,-16,8,-16,3,27,-4,38,-7,2], Cut.PAPER)
-	Cut.poly(c, [-19,-25,16,-28,21,-13,-17,-9],Cut.INK)
-	Cut.poly(c, [-16,-21,13,-23,15,-15,-14,-13], Cut.PAPER)
+	if plate:
+		Parts.put(c,"nail-plate",-NAIL_PIN)
+	if trail:
+		Parts.put(c,"nail-trail",-NAIL_PIN)
+	Parts.put(c,"nail",-NAIL_PIN)
 	Cut.place(c,Vector2.ZERO)

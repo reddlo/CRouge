@@ -3,7 +3,7 @@ class_name RunWords
 
 ## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
 const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
-	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to", "helped_most"]
 
 static var _cache: Dictionary = {}
 
@@ -28,47 +28,105 @@ static func stall_map(s: Dictionary, who: String) -> String:
 
 
 ## 走进摊子第一句：barks 的 stall 里带条件、条件满足的先挑；挑不到用 stalls 的 open，没读过的先。
+## 统筹 12-27：带条件的一局只说一次（按句子本身记，不按填进去的物品名记，免得「某某是空的」换个名字一直说）；
+## 说过就落回平常那几句轮着说，同一家连着两次不说同一句。
 static func stall_open(s: Dictionary, who: String) -> String:
-	for b in _json("barks").get("people", {}).get(who, {}).get("stall", []):
-		if b.get("when") is Dictionary:
+	var bark: Array = _json("barks").get("people", {}).get(who, {}).get("stall", [])
+	for i in bark.size():
+		var b: Variant = bark[i]
+		if b is Dictionary and b.get("when") is Dictionary and not _said_once(s, who, "stall", i):
 			var seen := _when(s, b["when"], who)
 			if seen != "":
 				var t := fill_text(str(b["text"]).replace("{seen}", seen if seen != "*" else "").replace("{flaw_nick}", _flaw_nick(s) if _flaw_nick(s) != "" else "缺陷"))
-				# 记下的是填好的整句，查也按整句查（按原模板查永远查不到，同一句会一直说）
-				if not _read(s, t):
-					return _mark(s, t)
+				_say_once(s, who, "stall", i)
+				return _last(s, who, "stall", _mark(s, t))
 	# 带 trait 的句子说的是特色（「有一件跟你已有的一样」）：特色那天没生效就跳过，免得说没有的事
 	var quiet := RunTraits.of(s, who, "*").is_empty()
 	var arr: Array = _json("stalls").get("people", {}).get(who, {}).get("open", []).filter(
 		func(o): return not (quiet and bool(o.get("trait", false))))
-	for o in arr:
-		if not _read(s, str(o["text"])):
-			return _mark(s, str(o["text"]))
-	return str(arr[0]["text"]) if not arr.is_empty() else "看吧。"
+	var texts: Array = arr.map(func(o): return str(o["text"]))
+	return _last(s, who, "stall", _rotate(s, who, "stall", texts)) if not texts.is_empty() else "看吧。"
+
+
+## 不开店的几位（垫子、封口坛）：带条件的招呼到不了摊子上，放到它们露面的场面里，最后接一句（统筹 12-27 写作线第 7 条）。
+## 只挑带条件、条件满足、这一局没说过的；挑不到返回空字典，场面照原样。
+const SCENE_BARKERS := ["垫子", "封口"]
+
+
+static func scene_bark(s: Dictionary, who: String) -> Dictionary:
+	if not SCENE_BARKERS.has(who):
+		return {}
+	var bark: Array = _json("barks").get("people", {}).get(who, {}).get("stall", [])
+	for i in bark.size():
+		var b: Variant = bark[i]
+		if not (b is Dictionary and b.get("when") is Dictionary and not (b["when"] as Dictionary).is_empty()) or _said_once(s, who, "stall", i):
+			continue
+		var seen := _when(s, b["when"], who)
+		if seen == "":
+			continue
+		var filled: Variant = fill_line(s, str(b["text"]).replace("{seen}", seen if seen != "*" else "那件"))
+		if filled == null or str(filled).contains("{"):
+			continue
+		_say_once(s, who, "stall", i)
+		return {"who": who, "text": str(filled)}
+	return {}
+
+
+## 平常那几句轮着说：没说过的先；都说过了挑一句跟这一家上回不同的（只有一句就只能是它）。
+static func _rotate(s: Dictionary, who: String, kind: String, texts: Array) -> String:
+	for t in texts:
+		if not _read(s, str(t)):
+			return _mark(s, str(t))
+	# 都说过了：从上回那句的下一句起轮（不动随机数，免得挪了路口的抽法）
+	var last := str(s.get("last_said", {}).get("%s/%s" % [who, kind], ""))
+	var at := texts.find(last)
+	return str(texts[(at + 1) % texts.size()])
+
+
+static func _said_once(s: Dictionary, who: String, kind: String, i: int) -> bool:
+	return s.get("said_once", []).has("%s/%s/%d" % [who, kind, i])
+
+
+static func _say_once(s: Dictionary, who: String, kind: String, i: int) -> void:
+	if not s.has("said_once"):
+		s["said_once"] = []
+	s["said_once"].append("%s/%s/%d" % [who, kind, i])
+
+
+static func _last(s: Dictionary, who: String, kind: String, t: String) -> String:
+	if not s.has("last_said"):
+		s["last_said"] = {}
+	s["last_said"]["%s/%s" % [who, kind]] = t
+	return t
 
 
 ## 夜战打完，对手说的一句（统筹 12-27 写作线第 2 条）：barks.json 里那位的 you_win（你赢了它）或 you_lose。
-## 条件满足的带条件句先挑，同一档里没说过的先；全说过了照样说一句（带条件的先）。占位符缺数据的整句跳过。
-## 没写这一位（路边野物、往局的旧提手）返回空字典，画面就不显示。挑中的记进 read_lines，下回先挑别的。
+## 规矩同招呼：带条件、条件满足的一局只说一次，先说；说过就落回不带条件的几句轮着说，同一位连着两次不说同一句。
+## 占位符缺数据的整句跳过。没写这一位（路边野物、往局的旧提手）返回空字典，画面就不显示。
 static func after_fight(s: Dictionary, who: String, won: bool) -> Dictionary:
-	var arr: Array = _json("barks").get("people", {}).get(who, {}).get("you_win" if won else "you_lose", [])
-	var tiers := [[], [], [], []]  # 带条件没说过、不带条件没说过、带条件说过、不带条件说过
-	for b in arr:
+	var kind := "you_win" if won else "you_lose"
+	var arr: Array = _json("barks").get("people", {}).get(who, {}).get(kind, [])
+	var plain: Array = []
+	for i in arr.size():
+		var b: Variant = arr[i]
 		if not b is Dictionary:
 			continue
 		var cond: bool = b.get("when") is Dictionary and not (b["when"] as Dictionary).is_empty()
+		if cond and _said_once(s, who, kind, i):
+			continue
 		var seen := _when(s, b["when"], who) if cond else "*"
 		if seen == "":
 			continue
 		var filled: Variant = fill_line(s, str(b["text"]).replace("{seen}", seen if seen != "*" else "那件"))
 		if filled == null or str(filled).contains("{"):
 			continue
-		var t := str(filled)
-		tiers[(0 if cond else 1) + (2 if _read(s, t) else 0)].append(t)
-	for tier in tiers:
-		if not tier.is_empty():
-			return {"who": who, "show": who_show(who), "text": _mark(s, str(tier[0]))}
-	return {}
+		if cond:
+			_say_once(s, who, kind, i)
+			return {"who": who, "show": who_show(who), "text": _last(s, who, "fight", _mark(s, str(filled)))}
+		plain.append(str(filled))
+	if plain.is_empty():
+		return {}
+	return {"who": who, "show": who_show(who), "text": _last(s, who, "fight", _rotate(s, who, "fight", plain))}
 
 
 static func _read(s: Dictionary, t: String) -> bool:
@@ -188,7 +246,24 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 		"handle_nights":
 			var hn := int(hist.get("handle_nights", 0))
 			return qty(hn) if hn > 0 else null
+		"helped_most":
+			var hm := helped_most(s)
+			return who_show(hm) if hm != "" else null
 	return null
+
+
+## 这一局你帮得最多的那位（帮人、送到委托都算，state.helps）；一样多取最后帮的那位；一次没帮过是空串。
+## 结局里「这局你帮得最多的那位来送你」用（统筹 12-27 写作线第 6 条）。
+static func helped_most(s: Dictionary) -> String:
+	var helps: Dictionary = s.get("helps", {})
+	var best := ""
+	var n := 0
+	for who in helps:
+		var k := int(helps[who])
+		if k > n or (k == n and k > 0 and str(who) == str(s.get("last_help", ""))):
+			best = str(who)
+			n = k
+	return best
 
 
 ## 数量念法：2 念「两」（两块、两场），其余同 count_words。

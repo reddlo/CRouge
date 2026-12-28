@@ -141,8 +141,13 @@ func path(i: int, place: Dictionary) -> void:
 	var who: String = str(place.get("who",""))
 	var has_who: bool = who != "" and who != "<null>" and str(place.kind) != KIND_WILD
 	var landmark: bool = not has_who and i == 0 and world.landmark(self,Vector2(x0+2,y+16))
+	var wild_drawn: bool = false
 	if str(place.kind) == KIND_WILD and not landmark:
-		weeds(Vector2(x0+66,y-144))
+		_scenery_only = false
+		wild_drawn = wild_standing(str(place.get("name","")),Vector2(x0+292,y+tilt*0.5+4),230)
+		_scenery_only = true
+		if not wild_drawn:
+			weeds(Vector2(x0+66,y-144))
 	elif not has_who and not landmark and str(place.kind) == KIND_SHOP:
 		stall(Vector2(x0+45,y-233),place,i)
 	shape([210,80,279,17,320,15,389,84],INK,Vector2(x0,y))
@@ -168,9 +173,16 @@ func path(i: int, place: Dictionary) -> void:
 		# 路边战斗写难度（骨架给 简单 / 普通 / 困难）
 		words(Rect2(cx+CARD_W-196,492,180,38),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
 		span = CARD_W-226
+	elif str(place.get("last","")) != "":
+		# 第六轮试玩二 9：最后一步还摆着只开到今天的事，牌上写一句
+		var tag := Rect2(cx+CARD_W-232,490,216,40)
+		slab(tag,LIVE)
+		words(tag.grow(-3),str(place.last),22,INK,true,1)
+		span = CARD_W-262
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
-	words(Rect2(cx+16,492,span,38),kind if weight != "" else "%s  ·  %s" % [kind,place_show(str(place.place))],24,PLUM,true)
+	var short_kind: bool = weight != "" or str(place.get("last","")) != ""   # 右边写了难度或「今天过了就没了」，只写类别
+	words(Rect2(cx+16,492,span,38),kind if short_kind else "%s  ·  %s" % [kind,place_show(str(place.place))],24,PLUM,true)
 	var gain: String = gain_line(place)
 	var tall: bool = gain == ""
 	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度

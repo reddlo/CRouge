@@ -73,7 +73,7 @@ def real_round(sandbox):
     shutil.copy2(ROOT / "project.godot", project)
     shutil.copytree(ROOT / "src", project / "src")
     launch(project, sandbox, "--editor", "--import")
-    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks", "assets/art/blocks"):
+    for folder in ("data", "assets/font", "assets/art/items", "assets/art/marks", "assets/art/blocks", "assets/art/battle"):
         shutil.copytree(ROOT / folder, project / folder)
     script = project / "tests/view/battle/flow_check.gd"
     script.parent.mkdir(parents=True)

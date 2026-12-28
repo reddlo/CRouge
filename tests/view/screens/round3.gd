@@ -8,7 +8,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9","t13","t1","t10","t17","t12","t22"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t9_block","t13","t1","t10","t17","t12","t22"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -289,6 +289,41 @@ func t9() -> void:
 	await redraw(page)
 	check(page.focus_id == "own1" and page.message.contains("拖到大物品上"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
 	page.free()
+
+## 9 补：清早那一屏开着时，底下的牌和按钮点不到、拖不起来；键盘除了这一屏自己的两个按钮（回车、空格）和 Esc 暂停，别的键都不动。
+## （验收自动打整局时清早那一屏一直没人点，底下照样在买卖；那是机器人直接交动作，真玩家这里得确实挡住。）
+func t9_block() -> void:
+	for base: String in ["shop","map","rack"]:
+		var plain := await open(base)
+		var below: Array = plain.zones.duplicate(true)
+		plain.free()
+		var v: Dictionary = Samples.data(base)
+		v.top["morning"] = {"title":"第三天清早","items":[
+			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}]}
+		var page := await open(v)
+		check(page.overlay == "morning","%s 清早那一屏没出来" % base)
+		var ids: Array = page.zones.map(func(z: Dictionary) -> String: return z.id)
+		check(ids.all(func(id: String) -> bool: return id in ["morning_read","morning_try"]),"%s 清早那一屏开着还能点 %s" % [base,ids])
+		var hit := 0
+		for z: Dictionary in below:
+			if not page.hit((z.rect as Rect2).get_center()).is_empty():
+				continue   # 正好落在这一屏自己的按钮上
+			page.point_at((z.rect as Rect2).get_center())
+			page.click(true)
+			page.point_at((z.rect as Rect2).get_center()+Vector2(40,30))   # 按住拖一下
+			page.click(false)
+			hit += 1
+		await redraw(page)
+		check(hit > 3,"%s 底下没几样可试 %d" % [base,hit])
+		check(sent.is_empty() and page.held.is_empty() and page.overlay == "morning","%s 点底下的东西有反应 %s held=%s overlay=%s" % [base,sent,page.held,page.overlay])
+		for k: Key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_H,KEY_Q,KEY_E,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			page.key(k)
+		await redraw(page)
+		check(sent.is_empty() and page.overlay == "morning","%s 按键动了底下 %s overlay=%s" % [base,sent,page.overlay])
+		check(page.focus_id in ["","morning_read","morning_try"],"%s 键盘焦点跑到底下 %s" % [base,page.focus_id])
+		page.key(KEY_ESCAPE)
+		check(sent == [{"do":"pause"}],"%s Esc 没暂停 %s" % [base,sent])
+		page.free()
 
 ## 13：挑一件塞托付，指到就写「放进去：……」（按预览里变了的那一行）；不能选写原因。
 func t13() -> void:

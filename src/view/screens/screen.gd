@@ -3,6 +3,7 @@ extends "res://src/view/screens/press.gd"
 signal acted(action: Dictionary)
 
 const L := preload("res://src/view/screens/layout16.gd")
+const Mini := preload("res://src/view/battle/seesaw_mini.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -262,10 +263,11 @@ func zones_hint_missing() -> bool:
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
 	pulse = maxf(0,pulse-delta*4)
+	_money_bump = maxf(0,_money_bump-delta*2.5)
 	_notice = maxf(0,_notice-delta)
 	if _notice == 0:
 		message = ""
-	set_process(turn > 0 or pulse > 0 or _notice > 0)
+	set_process(turn > 0 or pulse > 0 or _notice > 0 or _money_bump > 0)
 	queue_redraw()
 
 func show_error(why: String) -> void:
@@ -290,6 +292,12 @@ func send(action: Dictionary) -> void:
 	acted.emit(action)
 
 func _draw() -> void:
+	var _c := FrameCost.begin()
+	__draw_raw()
+	FrameCost.add("画页面", _c)
+	
+
+func __draw_raw() -> void:
 	if view.is_empty():
 		return
 	margin = ((size-Vector2(1920,1080))*0.5).round()
@@ -553,10 +561,7 @@ func lesson(it: Dictionary, r: Rect2) -> void:
 			item(big,box)
 			item(small,Rect2(box.get_center()-Vector2(bw*0.16,bw*0.08),Vector2(bw*0.32,bw*0.32)))
 		"plank":
-			beam(Rect2(r.position.x,mid.y+10,r.size.x*0.38,26),-2)
-			_arrow(Vector2(r.position.x+r.size.x*0.44,mid.y))
-			beam(Rect2(r.end.x-r.size.x*0.42,mid.y+10,r.size.x*0.42,26),-2)
-			mark("words","木板",Rect2(r.end.x-r.size.x*0.32,mid.y-cell*0.55,cell*0.6,cell*0.6))
+			_plank_lesson(r)
 		"lining":
 			var w: float = r.size.x
 			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
@@ -590,46 +595,81 @@ func _bar(a: Vector2, b: Vector2, thick: float, color: Color = INK) -> void:
 	var n: Vector2 = (b-a).normalized().orthogonal()*thick*0.5
 	draw_colored_polygon(PackedVector2Array([a+n,b+n,b-n,a-n]),color)
 
-## 装水的半幅：支架、板、两头各吊一只桶，底下一道水。tipped：你这头（左）多压一件，板歪下去，
-## 左边的桶刚好碰到水、桶里进了水；没歪时两只桶都悬在水面上方一点。
+## 装水的半幅：战斗的新跷跷板（木腿、纸白板、箍桶、白底刻度）缩进 r，底下一道水。我方在右。
+## tipped：我这头多压一块，板歪下去，我方的桶底刚好进水、桶里进了半格；没歪时两只桶都悬在水面上方。
+const SEESAW_W := 1880.0   # 战斗坐标里整架的宽（两只桶外沿）
+const SEESAW_H := 560.0
+
 func _seesaw(r: Rect2, tipped: bool) -> void:
 	var h: float = r.size.y
 	var water_y: float = r.position.y+h*0.74
 	draw_rect(Rect2(r.position.x,water_y,r.size.x,r.end.y-water_y),WATER)
-	var c := Vector2(r.get_center().x,r.position.y+h*0.36)
-	shape([c.x,c.y,c.x+h*0.1,water_y,c.x-h*0.1,water_y],INK)
-	var half: float = r.size.x*0.42
-	var rope: float = h*0.12
-	var bh: float = h*0.2
-	var gap: float = water_y-(c.y+rope+bh)
-	var tilt: float = asin(clampf((gap+h*0.05)/half,0.0,0.45)) if tipped else 0.0
-	var left: Vector2 = c+Vector2(-cos(tilt),sin(tilt))*half
-	var right: Vector2 = c+Vector2(cos(tilt),-sin(tilt))*half
-	_bar(left,right,maxf(8,h*0.06))
-	var bw: float = h*0.24
-	for end: Vector2 in [left,right]:
-		var top := Vector2(end.x,end.y+rope)
-		draw_line(end,top,INK,4)
-		var wet: bool = tipped and end == left
-		shape([top.x-bw*0.5,top.y,top.x+bw*0.5,top.y,top.x+bw*0.36,top.y+bh,top.x-bw*0.36,top.y+bh],INK)
-		var inner_top: float = top.y+bh*(0.45 if wet else 1.0)
-		shape([top.x-bw*0.38,top.y+5,top.x+bw*0.38,top.y+5,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],PAPER)
-		if wet:
-			var k: float = (inner_top-top.y)/bh
-			shape([top.x-bw*(0.38-0.09*k),inner_top,top.x+bw*(0.38-0.09*k),inner_top,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],WATER)
-			for side: float in [-1.0,1.0]:
-				_bar(Vector2(top.x+side*bw*0.45,water_y-4),Vector2(top.x+side*bw*0.75,water_y-h*0.1),5)
-	# 板上压的块：两边各一块；歪的那幅你这头多一块
-	var spots: Array = [c.lerp(left,0.8),c.lerp(right,0.8)]
+	var k: float = minf(r.size.x/SEESAW_W,h/SEESAW_H)
+	var pivot := Vector2(r.get_center().x,water_y-295*k)
+	var angle: float = 0.0
 	if tipped:
-		spots.append(c.lerp(left,0.45))
-	for p: Vector2 in spots:
-		_weight(p,h*0.17)
+		# 桶底（挂点下 190）落到水面下一点
+		angle = atan(((water_y+12*k)-(pivot.y+(23+190)*k))/(Mini.Frame.RADIUS*k))
+	var base := Transform2D(0.0,Vector2(k,k),0.0,margin+pivot)
+	var load := func(plank: Transform2D) -> void:
+		draw_set_transform_matrix(plank)
+		var spots: Array = [-520.0,520.0]
+		if tipped:
+			spots.append(300.0)
+		for x: float in spots:
+			_block(Vector2(x,0),150.0)
+	Mini.draw(self,base,angle,[0.5 if tipped else 0.0,0.0],3,load)
+	draw_set_transform(margin)
+
+## 压在板上的一块（战斗新块的样子）：墨黑圆角方块加一道白高光，底边贴着 p。
+func _block(p: Vector2, size: float) -> void:
+	var r := Rect2(p.x-size*0.5,p.y-size,size,size)
+	for q: Vector2 in [r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)]:
+		draw_circle(q+(r.get_center()-q).sign()*size*0.06,size*0.06,INK)
+	draw_rect(Rect2(r.position.x,r.position.y+size*0.06,size,size*0.88),INK)
+	draw_rect(Rect2(r.position.x+size*0.06,r.position.y,size*0.88,size),INK)
+	draw_line(r.position+Vector2(size*0.15,size*0.15),r.position+Vector2(size*0.42,size*0.15),PAPER,size*0.06)
 
 ## 压在板上的一块：墨框白心，底边贴着 p。
 func _weight(p: Vector2, size: float) -> void:
 	slab(Rect2(p.x-size*0.5,p.y-size-3,size,size),INK)
 	slab(Rect2(p.x-size*0.5+5,p.y-size+2,size-10,size-10),PAPER)
+
+## 木板（统筹 12-27：原来一条黑杠上一个小图标太抽象）：跷跷板你这半边，中间那段铺一块带图标的和泥板，
+## 一个方块正落上去，板上冒出它的效果「和泥板：方块变泥巴」。
+func _plank_lesson(r: Rect2) -> void:
+	var h: float = r.size.y
+	var y: float = r.position.y+h*0.62
+	var x0: float = r.position.x+r.size.x*0.04
+	var x1: float = r.position.x+r.size.x*0.86
+	draw_rect(Rect2(r.position.x,r.position.y+h*0.84,r.size.x,h*0.16),WATER)
+	shape([x1,y,x1+h*0.14,r.position.y+h*0.84,x1-h*0.14,r.position.y+h*0.84],INK)   # 支点在右头：这是你那半边
+	draw_rect(Rect2(x0,y,x1-x0,h*0.07),INK)
+	var seg: float = (x1-x0)/3.0
+	for k: int in [1,2]:
+		draw_rect(Rect2(x0+seg*k-2,y-h*0.02,4,h*0.11),PAPER)
+	var names: Array = ["外侧","中间","内侧"]
+	for k: int in 3:
+		words(Rect2(x0+seg*k,y+h*0.08,seg,h*0.12),names[k],maxi(20,int(h*0.08)),PLUM,false,1)
+	# 中间那段铺的板：苔绿一条，上面贴板的图标
+	var board := Rect2(x0+seg+6,y-h*0.13,seg-12,h*0.13)
+	slab(board,GREEN)
+	var icon: float = h*0.26
+	mark("planks","hupiban",Rect2(board.end.x-icon-6,board.position.y-icon-4,icon,icon),true)
+	# 刚落到板上的方块，上面几道下落的线
+	var bx: float = board.position.x+board.size.x*0.3
+	_weight(Vector2(bx,board.position.y+3),h*0.15)
+	for k: int in 3:
+		draw_line(Vector2(bx-h*0.05+k*h*0.05,board.position.y-h*0.3),Vector2(bx-h*0.05+k*h*0.05,board.position.y-h*0.21),INK,3)
+	# 冒出来的效果
+	var tag := Rect2(x0+seg*1.1,r.position.y+2,minf(r.size.x*0.62,h*1.9),h*0.2)
+	slab(tag,LIVE)
+	words(tag.grow(-4),"和泥板：方块变泥巴",maxi(22,int(h*0.09)),INK,true,1)
+	for side: float in [-1.0,1.0]:
+		for a: float in [-0.5,-0.15]:
+			var d := Vector2(cos(a)*side,sin(a))
+			var c := Vector2(bx+side*h*0.09,board.position.y-h*0.01)
+			_bar(c+d*h*0.01,c+d*h*0.07,4,LIVE)
 
 ## 帮人：开店的居民，旁边它店里的价签从 3 金币划掉，改成 2 金币。
 func _helped(r: Rect2) -> void:
@@ -739,18 +779,42 @@ func header(_desk: bool = true) -> void:
 	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
 	words(Rect2(x,4,170,76),step,26,PAPER)
 	x += 176
-	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
+	money_block(Rect2(x,4,200,76))
 	x += 206
 	var lost: int = int(top.high)
 	var limit: int = int(top.high_max)
-	words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
-	for k: int in limit:
-		life(Vector2(x+186+44*k,20),k < lost)
+	if bool(top.get("last_night",false)):
+		# 第八晚只打一次，输了就结束：不再写「还能输 3 次」（第六轮试玩一 1）
+		words(Rect2(x,4,186+44*limit,76),"最后一晚，只打一次",26,PAPER,true)
+	else:
+		words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
+		for k: int in limit:
+			life(Vector2(x+186+44*k,20),k < lost)
 	x += 186+44*limit+20
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
 	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
 	system_keys()
+
+## 第六轮试玩二 8：「剩余 N 金币：开局增加 M 重量」两位玩家都到第五天才看到。挪到顶栏金币底下一小行，
+## 金币一变（买、卖、得钱）整块跳一下。
+var _money_seen: int = -1
+var _money_bump: float = 0.0
+func money_block(r: Rect2) -> void:
+	var money: int = int(top.money)
+	if _money_seen >= 0 and money != _money_seen:
+		_money_bump = 1.0
+		set_process(true)
+	_money_seen = money
+	var pressure: Variant = top.get("money_pressure")
+	var lift: float = 0.0   # 字不挪（挪出信息栏会被出框检查抓），只闪底色
+	if _money_bump > 0:
+		draw_rect(Rect2(r.position.x-6,r.position.y+2-lift,r.size.x,r.size.y-4),Color(LIVE,0.55*_money_bump))
+	if pressure == null:
+		words(Rect2(r.position.x,r.position.y-lift,r.size.x,r.size.y),"%d 金币" % money,32,PAPER,true)
+		return
+	words(Rect2(r.position.x,r.position.y-2-lift,r.size.x,46),"%d 金币" % money,32,PAPER,true)
+	words(Rect2(r.position.x,r.position.y+44-lift,r.size.x,30),"开局 +%d 重量" % int(pressure),20,WATER,true)
 
 func system_keys() -> void:
 	var area: Rect2 = L.SYS
@@ -826,13 +890,14 @@ var icon_tip := IconTip.new()
 
 func tip(rect: Rect2, title: String, effect: String) -> void:
 	if rect.has_area() and (title != "" or effect != ""):
-		tips.append({"rect":rect,"title":title,"text":effect})
+		tips.append({"rect":rect,"title":title,"text":effect,"layer":layer})
 
 func more_tips() -> Array[Dictionary]:
 	return []
 
+## 有弹层（清早、对白、名词解释、确认框……）时只认弹层里的图标；下面那页的悬浮说明一律不出，免得浮在弹层正文上。
 func tip_at(pos: Vector2) -> Dictionary:
-	var all: Array[Dictionary] = tips+more_tips()
+	var all: Array[Dictionary] = tips+more_tips() if overlay == "" else tips.filter(func(t: Dictionary) -> bool: return int(t.get("layer",0)) >= 1)
 	for i: int in range(all.size()-1,-1,-1):
 		if all[i].rect.has_point(pos):
 			return all[i]
@@ -982,6 +1047,17 @@ func take(z: Dictionary) -> void:
 
 func drop(_z: Dictionary) -> void:
 	held = {}
+
+## 鼠标按着（正拖着一件）的时候窗口失去焦点：松手那一下收不到，回来以后东西还粘在指针上，下一次点哪儿就放到哪儿。
+## 失焦当场放回去。键盘拿起的不算（那是不按着键的）。
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT) and not pressed.is_empty():
+		pressed = {}
+		if dragged:
+			held = {}
+		dragged = false
+		queue_redraw()
+
 
 func _gui_input(event: InputEvent) -> void:
 	if overlay == "terms" and event is InputEventMouseButton and event.pressed \

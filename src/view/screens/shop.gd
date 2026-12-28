@@ -72,8 +72,9 @@ func paint() -> void:
 	side_panel()
 	# 场景区左边：上面一排五件货（高卡），下面店主和它的话（对话框）；右边说明栏和按钮（16）。
 	var pitch: float = 1250.0/maxi(body.goods.size(),1)
-	for i: int in body.goods.size():
-		goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
+	if not selling_drag():   # 拖着自己的物品时货架整片换成卖区，不画货（第六轮试玩二 3）
+		for i: int in body.goods.size():
+			goods(i,body.goods[i],Rect2(16+i*pitch,100,pitch-14,400))
 	actions()
 	if not guiding():
 		# 店主放大到约两倍（统筹 12-27），站在话框左边，名字贴脚下
@@ -89,7 +90,33 @@ func paint() -> void:
 			draw_line(Vector2(320,640),Vector2(286,680),INK,3)
 			words(bubble.grow(-20),str(body.line),30,INK,false,0,3)
 	money_hint(L.MONEY)
+	sell_zone()
 	paint_shelf()
+
+## 第六轮试玩二 3：拿着自己的物品时，整片货架变成「放这里卖掉，得 N 金币」，松手就卖（三四级、里面装着东西的再问一下）。
+## 点物品再点「出售」的老办法照旧。
+const SELL_AREA := Rect2(16,100,1236,400)
+## 只在真拖着自己的物品时：点一下拿起来再去点货看说明，不能误卖
+func selling_drag() -> bool:
+	return not held.is_empty() and dragged and not held.id.begins_with("good") and can("sell") and overlay == ""
+
+func sell_zone() -> void:
+	if not selling_drag():
+		return
+	var hot: bool = SELL_AREA.has_point(pointer) and not keyboard
+	slab(SELL_AREA,LIVE.lerp(PAPER,0.55) if hot else BASE)
+	draw_rect(SELL_AREA.grow(-4),LIVE if hot else PLUM,false,8 if hot else 5)
+	words(SELL_AREA.grow(-40),"放这里卖掉，得 %d 金币" % int(held.card.get("sell",0)),56 if hot else 46,INK,true,1)
+	target("sell_zone",SELL_AREA,{},"",{})
+
+## 卖之前要再问一下的：三级、四级，或者里面装着东西。
+static func sell_asks(card: Dictionary) -> String:
+	var belly: Variant = card.get("belly")
+	if belly is Dictionary and str(belly.get("name","")) != "":
+		return "里面装着%s" % belly.name
+	if int(card.get("tier",0)) >= 2:
+		return "这是 %d 级的" % (int(card.tier)+1)
+	return ""
 
 func default_reading() -> Dictionary:
 	if overlay == "" and not body.goods.is_empty() and selected >= 0:
@@ -253,16 +280,18 @@ func actions() -> void:
 		buy_label = "购买"
 		reason = "货卖完了"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
-	var n: int = 3 if not services.is_empty() else 2
-	row_button(0,n,"reroll","刷新  "+cost,{"do":"reroll"},short)
+	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
+	row_button(0,3,"reroll","刷新  "+cost,{"do":"reroll"},short)
 	if short != reroll:
 		zones[zones.size()-1].why = reroll
-	row_button(1,n,"leave","离开",{"do":"leave"})
 	if not services.is_empty():
 		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(2,n,"service",services[0] if services.size() == 1 else "改装和修理",{})
+		row_button(1,3,"service",services[0] if services.size() == 1 else "改装和修理",{})
+	row_button(2,3,"leave","离开",{"do":"leave"})
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
+	if str(z.get("id","")) == "sell_zone" and not card.is_empty():
+		return {"do":"sell","uid":int(card.uid)}
 	if held.is_empty() and z.get("id","") == "good%d" % inspected:
 		return {}
 	return super.hover_action(z,card)
@@ -334,6 +363,14 @@ func take(z: Dictionary) -> void:
 	super.take(z)
 
 func drop(z: Dictionary) -> void:
+	if str(z.get("id","")) == "sell_zone" and not held.is_empty() and not held.id.begins_with("good"):
+		var ask: String = sell_asks(held.card)
+		if ask == "":
+			send({"do":"sell","uid":int(held.card.uid)})
+		else:
+			# 手上留着这件，右边主按钮就是「出售，得 N 金币」，点它才卖
+			show_error("%s%s，点右边「出售」确认" % [held.card.name,ask])
+		return
 	if overlay == "swap" or not held.id.begins_with("good"):
 		super.drop(z)
 		return
@@ -388,12 +425,24 @@ func service_menu() -> void:
 		if mark("parts",part.get("id",part.name),icon,true):
 			tip(icon,"配件 · "+str(part.name),str(part.text))
 		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
+		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N ＋ 安装 M」；钱只够买不够装，按钮下写明
+		var fit: int = install_price(part)
 		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)
-		button("part%d" % i,Rect2(1432,y,292,101),"买 %d 金币" % part.price,
-			{"do":"buy","part":int(part.get("i",i))},false,why,30)
+		var label: String = "买 %d ＋ 安装 %d" % [int(part.price),fit] if fit > 0 else "买 %d 金币" % int(part.price)
+		if why == "" and fit > 0 and spendable() < int(part.price)+fit:
+			why = "买了今天装不上，还差 %d" % (int(part.price)+fit-spendable())
+			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,"",26)
+			words(Rect2(1432,y+101,292,22),why,20,LIVE,true,1)
+		else:
+			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,why,26)
 	if body.get("service") != null:
 		service_buttons()
 	button("back",Rect2(698,844,506,88),"回商店里",{},true)
+
+## 这个配件装上去要多少：衬（lining）走「加成配件」那一项，其余口、底走「改装」。没有这项服务给 0。
+func install_price(part: Dictionary) -> int:
+	var svc: Dictionary = service("lining" if str(part.get("slot","")) == "lining" else "swap")
+	return int(svc.get("price",0)) if not svc.is_empty() else 0
 
 func service_buttons() -> void:
 	var labels := {"swap":"改装","scrap":"拆件","unflaw":"卸缺陷"}

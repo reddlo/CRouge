@@ -129,7 +129,7 @@ def check_later(items, where, verbs, binds, rep):
 # ---------- 对白 ----------
 
 # 一句对白、一个选项自己的 when：只认这三种（src/run/events.gd 的 gate_ok）
-PART_WHEN = {"shelf", "flags_all", "flags_none"}
+PART_WHEN = {"shelf", "flags_all", "flags_none", "flags_any", "helped_most"}
 
 
 def check_part_when(x, where, rep):
@@ -141,7 +141,10 @@ def check_part_when(x, where, rep):
         return
     for k, v in w.items():
         if k not in PART_WHEN:
-            rep.errs.append(f"{where}.when: 一句话、一个选项的条件只认 shelf、flags_all、flags_none，不认得：{k}")
+            rep.errs.append(f"{where}.when: 一句话、一个选项的条件只认 shelf、flags_all、flags_none、flags_any、helped_most，不认得：{k}")
+        elif k == "helped_most":
+            if not (isinstance(v, str) and v) and not (isinstance(v, list) and v and all(isinstance(f, str) and f for f in v)):
+                rep.errs.append(f"{where}.when.helped_most: 写一位居民，或几位的列表")
         elif k != "shelf" and (not isinstance(v, list) or any(not isinstance(f, str) or not f for f in v)):
             rep.errs.append(f"{where}.when.{k}: 要是标记名的列表")
     both = set(w.get("flags_all", []) or []) & set(w.get("flags_none", []) or [])
@@ -240,6 +243,8 @@ def check_when(s, where, verbs, rep):
         if key not in verbs["history_keys"]:
             rep.errs.append(f"{where}: when.history 只能取 5.1 那张表：{key}")
     known = {"day", "shelf", "flags_all", "flags_none", "history", "ending"} | set(verbs.get("when_extra", {}))
+    if s["when"].get("short_ok") and not s["when"].get("flags_any"):
+        rep.errs.append(f"{where}: when.short_ok 要跟 flags_any 一起写（一个都没拿到时出短版）")
     for key in s["when"]:
         if key not in known:
             rep.errs.append(f"{where}: when 的键不认得：{key}")
@@ -412,7 +417,9 @@ def check_ending(s, where, rep):
         n += check_line(last, where + ".last", rep, LIMITS["line"])
     if n > LIMITS["ending"]:
         rep.errs.append(f"{where}: 结局 {n} 字，上限 {LIMITS['ending']}")
-    for ln in s.get("lines", []):
+    for i, ln in enumerate(s.get("lines", [])):
+        if isinstance(ln, dict):
+            check_part_when(ln, f"{where}.lines[{i}]", rep)  # 结局的句子也能带条件（写作线第 6 条）
         if ln.get("who") == "你" and s.get("kind") != "ending":
             rep.errs.append(f"{where}: 你只在结局里说话")
 

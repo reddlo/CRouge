@@ -161,7 +161,7 @@ func paint() -> void:
 			plate_y = minf(actor_rect.end.y-8,paper-72)
 			plate_x = clampf(actor_rect.get_center().x-147,20,700)
 		slab(Rect2(plate_x,plate_y,294,67),PLUM)
-		words(Rect2(plate_x+7,plate_y-3,280,65),with_role(str(body.who)),28,PAPER,true,1)
+		name_plate(Rect2(plate_x+7,plate_y-3,280,65),str(body.who),28)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
 	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
@@ -210,44 +210,44 @@ func cast_member(who: String, state: String) -> void:
 	if tex == null:
 		return
 	var src: Rect2 = bounds_for(who,state,tex)
-	var area := Vector2(791,517)
-	var foot: float = 613
-	if who == "倒倒" and state == "idle":
-		area.y = 561
-		foot = 557
-	if fresh:
-		# 新图：长边收到 510（1280 宽下 340 像素），站在场景左下的留白里（docs/design/scenes/batches 布局甲 x 0–640），不挡场景
-		area = Vector2(510,510).min(area)
-	var fit: Vector2 = area/src.size
-	var span: Vector2 = src.size*minf(fit.x,fit.y)
-	var x: float = (STAND_X-span.x*0.5) if fresh else minf(715-span.x*0.5,1011-span.x)
-	actor_rect = Rect2(Vector2(x,foot-span.y),span)
+	actor_rect = actor_place(who,state,src,fresh)
 	if not world.is_new():
 		beam(Rect2(117,641,899,89),-49)   # 旧场景没有近处板面，补一块；新场景自己画了板
 	if not fresh and DisplayServer.get_name() != "headless":
 		cut_gap(tex,src)   # 旧刀刻图才垫剪纸白边；新图自带粗轮廓
 	draw_texture_rect_region(tex,actor_rect,src)
 
-func cut_gap(tex: Texture2D, src: Rect2) -> void:
-	const EDGE := 10
-	if _mask_of != tex:
-		var source: Image = tex.get_image()
-		if source.is_compressed():
-			source.decompress()
-		var stamp: Image = source.get_region(Rect2i(src))
-		var extent := Vector2i(actor_rect.size.ceil())
-		stamp.resize(extent.x,extent.y,Image.INTERPOLATE_BILINEAR)
-		var dim := extent+Vector2i.ONE*EDGE*2
-		var canvas := Image.create_empty(dim.x,dim.y,false,stamp.get_format())
-		canvas.blit_rect(stamp,Rect2i(Vector2i.ZERO,extent),Vector2i.ONE*EDGE)
-		var mask := BitMap.new()
-		mask.create_from_image_alpha(canvas,0.25)
-		mask.grow_mask(EDGE,Rect2i(Vector2i.ZERO,dim))
-		_paper_cut = paper_mask(mask)
-		_mask_of = tex
-	draw_texture_rect(_paper_cut,actor_rect.grow(EDGE),false,BASE)
+## 居民站在前景斜板上的框：按立绘有效区等比放进固定的一块（倒倒站着时矮一截）。剪纸边按这个框的大小算。
+## fresh：新画风立绘，长边收到 510（1280 宽下 340 像素），站在场景左下的留白里（docs/design/scenes/batches 布局甲 x 0–640），不挡场景。
+static func actor_place(who: String, state: String, src: Rect2, fresh: bool = false) -> Rect2:
+	var area := Vector2(791,517)
+	var foot: float = 613
+	if who == "倒倒" and state == "idle":
+		area.y = 561
+		foot = 557
+	if fresh:
+		area = Vector2(510,510).min(area)
+	var fit: Vector2 = area/src.size
+	var span: Vector2 = src.size*minf(fit.x,fit.y)
+	var x: float = (STAND_X-span.x*0.5) if fresh else minf(715-span.x*0.5,1011-span.x)
+	return Rect2(Vector2(x,foot-span.y),span)
 
-func paper_mask(mask: BitMap) -> Texture2D:
+## 打包前算好的剪纸边（tools/art/derive_art.gd）：立绘旁边 paper-<姿态>-<宽>x<高>.png，宽高对不上就当场算。
+static func paper_path(tex: Texture2D, extent: Vector2i) -> String:
+	var p := tex.resource_path
+	return "%s/paper-%s-%dx%d.png" % [p.get_base_dir(),p.get_file().get_basename(),extent.x,extent.y] if p != "" else ""
+
+## 剪纸边：立绘有效区缩到框的大小，四周留 EDGE，按透明度长出 EDGE 那么宽的一圈纸（LA8：亮度全白，透明度是纸）。
+const EDGE := 10
+static func paper_image(source: Image, src: Rect2, extent: Vector2i) -> Image:
+	var stamp: Image = source.get_region(Rect2i(src))
+	stamp.resize(extent.x,extent.y,Image.INTERPOLATE_BILINEAR)
+	var dim := extent+Vector2i.ONE*EDGE*2
+	var canvas := Image.create_empty(dim.x,dim.y,false,stamp.get_format())
+	canvas.blit_rect(stamp,Rect2i(Vector2i.ZERO,extent),Vector2i.ONE*EDGE)
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(canvas,0.25)
+	mask.grow_mask(EDGE,Rect2i(Vector2i.ZERO,dim))
 	# L8 灰度只作透明度。先让每个像素成为 [灰度,255]，再倒转像素序和字节序，
 	# 就得到 [255,灰度]。连全透明的像素也是白底，插值时不会渗进黑边。
 	var img: Image = mask.convert_to_image()
@@ -256,7 +256,27 @@ func paper_mask(mask: BitMap) -> Texture2D:
 	img.flip_y()
 	var bytes: PackedByteArray = img.get_data()
 	bytes.reverse()
-	return ImageTexture.create_from_image(Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_LA8,bytes))
+	return Image.create_from_data(img.get_width(),img.get_height(),false,Image.FORMAT_LA8,bytes)
+
+func cut_gap(tex: Texture2D, src: Rect2) -> void:
+	var _c := FrameCost.begin()
+	_cut_gap_raw(tex, src)
+	FrameCost.add("剪纸边", _c)
+	
+
+func _cut_gap_raw(tex: Texture2D, src: Rect2) -> void:
+	if _mask_of != tex:
+		var extent := Vector2i(actor_rect.size.ceil())
+		var pre := paper_path(tex,extent)
+		if pre != "" and ResourceLoader.exists(pre):
+			_paper_cut = load(pre) as Texture2D
+		else:
+			var source: Image = tex.get_image()
+			if source.is_compressed():
+				source.decompress()
+			_paper_cut = ImageTexture.create_from_image(paper_image(source,src,extent))
+		_mask_of = tex
+	draw_texture_rect(_paper_cut,actor_rect.grow(EDGE),false,BASE)
 
 func bounds_for(who: String, state: String, tex: Texture2D) -> Rect2:
 	var poses: Dictionary = _residents.get("poses",{}).get(resident_id(who),{})
@@ -313,8 +333,17 @@ func signature(who: String, at: Vector2, span: float) -> float:
 			head(model,Rect2(at,Vector2(span,span)),mood(current()))
 		gap = span+21
 	slab(Rect2(at+Vector2(gap,1),Vector2(300,74)),PLUM,-4)
-	words(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),with_role(who),30,PAPER,true,1)
+	name_plate(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),who,30)
 	return gap
+
+## 名牌：名字；头两回见它时底下再带一行「它是谁」（roles.json 的 is，写作线第 6 条），两行都在名牌里，不挤下面的话。
+func name_plate(r: Rect2, who: String, point: int) -> void:
+	var is_text: String = str(body.get("who_is",{}).get(who,"")) if body.get("who_is") is Dictionary else ""
+	if is_text == "":
+		words(r,with_role(who),point,PAPER,true,1)
+		return
+	words(Rect2(r.position,Vector2(r.size.x,r.size.y*0.56)),with_role(who),point-2,PAPER,true,1)
+	words(Rect2(r.position+Vector2(0,r.size.y*0.52),Vector2(r.size.x,r.size.y*0.48)),is_text,24,PAPER,false,1)
 
 func chatter(at: Vector2, span: float) -> void:
 	# 群声用场上和场外的人物叠印，不给「全场」杜撰一张脸。

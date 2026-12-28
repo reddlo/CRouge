@@ -53,18 +53,53 @@ static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 		var lines: Array = []
 		for f in frames.slice(1):
 			lines.append({"who": "", "text": str(f)})
-		for l in sc.get("lines", []):
-			lines.append(l)
+		lines.append_array(scene_lines(s, sc))
 		var last: Variant = sc.get("last", null)
 		if last is Dictionary:
 			lines.append(last)
 		elif last is String and str(last) != "":
 			lines.append({"who": "", "text": str(last)})
-		return {"kind": kind, "stage": str(frames[0]), "lines": lines}
+		return {"kind": kind, "stage": _cause(kind, s, str(frames[0])), "lines": lines}
 	for e in RunData.read_json("res://data/run/endings.json", []):
 		if str(e["kind"]) == kind:
-			return e
+			var out: Dictionary = e.duplicate(true)
+			out["stage"] = _cause(kind, s, str(e.get("stage", "")))
+			return out
 	return {"kind": kind, "stage": "", "lines": []}
+
+
+## 先住下的开头按真实原因写（第六轮试玩一 1）：输满三晚照原文；第八晚没拿下（还没输满）把头一句换成第八晚那句。
+static func _cause(kind: String, s: Dictionary, stage: String) -> String:
+	if kind != "先住下" or s.is_empty() or int(s.get("high", 0)) >= int(RunEconomy.e("high_max")):
+		return stage
+	var first := stage.find("。")
+	if first < 0 or not stage.left(first).contains("输满"):
+		return stage
+	var foe := str(s.get("tonight", {}).get("name", ""))
+	var head := ("第八晚没压过%s，这一局完了。" % RunWords.who_show(foe)) if foe != "" else "第八晚没拿下，这一局完了。"
+	return head + stage.substr(first + 1)
+
+
+## 结局的 lines 可以带条件（when：flags_all、flags_none、flags_any、shelf、helped_most）和占位符（{helped_most} 这一局帮得最多的那位）；
+## 条件不满足、占位符缺数据的那句不出（统筹 12-27 写作线第 6 条）。s 为空（只看数据）时全出、不填。
+static func scene_lines(s: Dictionary, sc: Dictionary) -> Array:
+	var lines: Array = []
+	var ls: Array = sc.get("lines", [])
+	for k in ls.size():
+		var l: Variant = ls[k]
+		if not l is Dictionary:
+			lines.append({"who": "", "text": str(l)})
+			continue
+		if not s.is_empty() and not RunEvents.gate_ok(s, sc, "lines", k, l):
+			continue
+		var text: Variant = RunWords.fill_line(s, str(l.get("text", ""))) if not s.is_empty() else str(l.get("text", ""))
+		if text == null:
+			continue
+		var row: Dictionary = (l as Dictionary).duplicate()
+		row.erase("when")
+		row["text"] = text
+		lines.append(row)
+	return lines
 
 
 ## pick 吞一件（动了一下）；choose 板底下或盖子；next 收尾（先住下、本户，或选完以后）。
