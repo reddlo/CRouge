@@ -85,8 +85,9 @@ func money_hint(r: Rect2) -> void:
 	if pressure == null:
 		return   # 骨架每页都给数（RunLive.money_pressure）；万一没给，整行不写，不写「一些」
 	var line: String = "剩余 %d 金币：开局增加 %d 重量" % [int(top.money),int(pressure)]
-	# 16：不能点的字不画成牌子，直接写字。
-	words(r.grow(-2),line,24,PLUM,false,0)
+	# 16：不能点的字不画成牌子，直接写字；前面一枚小水滴币（统筹 12-28）
+	UI.at(self,"coin-small",Vector2(r.position.x+13,r.get_center().y))
+	words(r.grow_individual(-34,-2,-2,-2),line,24,PLUM,false,0)
 
 func full_panel() -> bool:
 	return overlay in ["terms","shelf","swap","unflaw","scrap","service","nest","merge","replace","tonight"]

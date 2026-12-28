@@ -57,7 +57,8 @@ func t3() -> void:
 	check(numbers.size() >= 7,"对面的格号没标全")
 	check(not page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains(".0")),"格号写成了小数")
 	for e: Dictionary in numbers:
-		check(e.rect.end.y <= 298+28,"格号压在物品上 %s" % [e.rect])
+		# 统筹 12-28 界面零件：格号写在对方横杆的格号底上（中心 y≈341），物品从横杆下面挂起；格号不越过横杆下沿
+		check(e.rect.end.y <= 298+27+33,"格号压在物品上 %s" % [e.rect])
 	# 对面板材条的三段分界和下面架子的格子分界严丝合缝；「我的」那条不再单画
 	var split: Array = rack.edges()
 	var bars: Array = page.get("plank_rects")

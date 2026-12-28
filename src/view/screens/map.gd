@@ -179,7 +179,8 @@ static func card_kind(place: Dictionary) -> String:
 const GAIN_LEFT := 30.0             # 牌底那行：左边让开斜切角
 const GAIN_RIGHT := 44.0            # 右边让开折角
 const PRIZE_STEP := 58.0            # 奖励小图一格
-const STAGE_VEIL := 0.79            # 场景上盖一层纸色，剩两成
+const STAGE_VEIL := 0.79
+const KEEPER_SPAN := {"倒倒":180.0}  # 倒倒的提手高，缩一号才全在店棚里            # 场景上盖一层纸色，剩两成
 const MARK_AT := Vector2(368,32)     # 角标中心，相对牌子内容原点
 const MARK_ROOM := 56.0              # 名字给角标让出的宽
 const CHOSEN_AT := Vector2(359,98)   # 选中勾签中心（路边战斗用窄的，在难度左边）
@@ -198,7 +199,7 @@ func scene_art(i: int, place: Dictionary, cx: float) -> void:
 		"shop":
 			UI.draw(self,"map-stall",Rect2(UI.rect("map-stall").position+Vector2(dx,0),UI.size("map-stall")))
 			if has_who:
-				standing(who,ax,FEET_Y,250,mood(place))
+				standing(who,ax,FEET_Y,KEEPER_SPAN.get(who,250.0),mood(place))
 			UI.at(self,"map-change",Vector2(ax+129.5,368))
 		"wild":
 			UI.at(self,"map-grass",Vector2(ax+123.5,385))
