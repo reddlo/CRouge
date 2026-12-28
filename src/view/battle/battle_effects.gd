@@ -43,7 +43,23 @@ static func draw(c: Control, f: Frame) -> void:
 		"姿态": _threshold(c,f)
 		"潮":
 			_note(c,f,Vector2(754,f.sea-56),"赶潮" if e.n > 0 else "退潮")
+	_plank_note(c,f,e)
 	_notices(c,f)
+
+## 第六轮试玩二 6：木板起作用时，那一段木板亮一下（inlay_pulse），旁边冒它的名字和结果「定型板：把 77 重量的圆球变成了方块」。
+static func _plank_note(c: Control, f: Frame, e: Dictionary) -> void:
+	var ref := str(e.get("s",""))
+	if not ref in f.game.planks or f.kind in ["应","响","没成","到头"]:
+		return
+	var name: String = f.game.label(ref)
+	var said: String = Trace.HUD.action(f,e).strip_edges()
+	if said.begins_with(name):
+		said = said.substr(name.length()).strip_edges().trim_prefix("：").trim_prefix(":")
+	if said == "":
+		return
+	var tile := f.inlay_rect(ref)
+	var at := f.board(tile.get_center()-Vector2(0,170))
+	_note(c,f,Vector2(at.x,at.y),"%s：%s" % [name,said])
 
 ## 每崩一根，板下正中报一次还剩几根；崩光那一下是大字「钉子崩光了」加一圈碎木。
 static func _popped(c: Control, f: Frame, left: int) -> void:
@@ -262,7 +278,7 @@ static func _notices(c: Control, f: Frame) -> void:
 		shown[e.s] = true
 		var p := f.anchor(e.s)
 		# 写出是哪件的效果、换成人话（第六轮试玩二 5）：「冰屋：没有能封的」；同一件同一句一晚只冒一次
-		_note(c,f,Vector2(p.x,446),"%s：%s" % [f.game.label(e.s),MissWords.plain(str(e.x.why),f.game.actor_side(e.s))])
+		_note(c,f,Vector2(p.x,446),MissWords.line_of(f.game,e))
 
 static func _note(c: Control, f: Frame, p: Vector2, line: String) -> void:
 	var width := maxf(71,Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px()).x+24)

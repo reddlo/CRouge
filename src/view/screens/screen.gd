@@ -263,10 +263,11 @@ func zones_hint_missing() -> bool:
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
 	pulse = maxf(0,pulse-delta*4)
+	_money_bump = maxf(0,_money_bump-delta*2.5)
 	_notice = maxf(0,_notice-delta)
 	if _notice == 0:
 		message = ""
-	set_process(turn > 0 or pulse > 0 or _notice > 0)
+	set_process(turn > 0 or pulse > 0 or _notice > 0 or _money_bump > 0)
 	queue_redraw()
 
 func show_error(why: String) -> void:
@@ -778,7 +779,7 @@ func header(_desk: bool = true) -> void:
 	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
 	words(Rect2(x,4,170,76),step,26,PAPER)
 	x += 176
-	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
+	money_block(Rect2(x,4,200,76))
 	x += 206
 	var lost: int = int(top.high)
 	var limit: int = int(top.high_max)
@@ -794,6 +795,26 @@ func header(_desk: bool = true) -> void:
 	var who: String = str(tonight.get("name",""))
 	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
 	system_keys()
+
+## 第六轮试玩二 8：「剩余 N 金币：开局增加 M 重量」两位玩家都到第五天才看到。挪到顶栏金币底下一小行，
+## 金币一变（买、卖、得钱）整块跳一下。
+var _money_seen: int = -1
+var _money_bump: float = 0.0
+func money_block(r: Rect2) -> void:
+	var money: int = int(top.money)
+	if _money_seen >= 0 and money != _money_seen:
+		_money_bump = 1.0
+		set_process(true)
+	_money_seen = money
+	var pressure: Variant = top.get("money_pressure")
+	var lift: float = 0.0   # 字不挪（挪出信息栏会被出框检查抓），只闪底色
+	if _money_bump > 0:
+		draw_rect(Rect2(r.position.x-6,r.position.y+2-lift,r.size.x,r.size.y-4),Color(LIVE,0.55*_money_bump))
+	if pressure == null:
+		words(Rect2(r.position.x,r.position.y-lift,r.size.x,r.size.y),"%d 金币" % money,32,PAPER,true)
+		return
+	words(Rect2(r.position.x,r.position.y-2-lift,r.size.x,46),"%d 金币" % money,32,PAPER,true)
+	words(Rect2(r.position.x,r.position.y+44-lift,r.size.x,30),"开局 +%d 重量" % int(pressure),20,WATER,true)
 
 func system_keys() -> void:
 	var area: Rect2 = L.SYS

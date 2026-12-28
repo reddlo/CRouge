@@ -62,21 +62,22 @@ static func line(lines: Array, i: int) -> String:
 	return (INDENT if is_follow(lines,i) else "")+effect(value)
 
 ## 第五轮 2：画在对手架子上的卡（看今晚的对手、路边战斗、战前、战斗里点开对手的物品），句子是照那件物品主人写的，
-## 「对方」其实是玩家、「我方」是对手。统一在这里换：对方→你，我方→它。卡片数据带 foe_view 就换，数据本身不改。
+## 「对方」其实是玩家、「我方」是对手。统一在这里换：对方→你，我方→对手。卡片数据带 foe_view 就换，数据本身不改。
 const POV_NOUNS := ["物品","圆球","方块","泥巴","气泡","块","桶"]
 static var _pov: Array = []
 ## 先换「我方圆球」「对方的」这种带名词的（写成「它的圆球」「你的」），剩下的「对方」「我方」再换成「你」「它」。
 static func pov_pairs() -> Array:
 	if _pov.is_empty():
-		_pov = [["我方的","它的"],["对方的","你的"]]
+		# 写作线 12-27：「它」读者以为说的是那件物品，对手一边改叫「对手」
+		_pov = [["我方的","对手的"],["对方的","你的"]]
 		for seg: String in ["内侧","中间","外侧"]:   # 「对方外侧」→「你的外侧」（统筹定的叫法）
 			_pov.append(["对方"+seg,"你的"+seg])
-			_pov.append(["我方"+seg,"它的"+seg])
+			_pov.append(["我方"+seg,"对手的"+seg])
 		for n: String in POV_NOUNS:
-			_pov.append(["我方"+n,"它的"+n])
+			_pov.append(["我方"+n,"对手的"+n])
 			_pov.append(["对方"+n,"你的"+n])
-		_pov.append_array([["对方","你"],["我方","它"]])
-		_pov.append(["每有 1 金币","它每有 1 金币"])   # 第六轮试玩二 10：对手卡上的钱是它自己的
+		_pov.append_array([["对方","你"],["我方","对手"]])
+		_pov.append(["每有 1 金币","对手每有 1 金币"])   # 第六轮试玩二 10：对手卡上的钱是它自己的
 	return _pov
 
 static func pov_text(text: String) -> String:
@@ -138,9 +139,9 @@ static func foe_view(data: Dictionary) -> bool:
 
 ## 对手卡上讲钱的那句后面补「（它现在有 N 金币）」。
 static func foe_money_note(data: Dictionary, text: String) -> String:
-	if not text.contains("它每有 1 金币") or not data.has("foe_money") or text.contains("它现在有"):
+	if not text.contains("对手每有 1 金币") or not data.has("foe_money") or text.contains("对手现在有"):
 		return text
-	return text+"（它现在有 %d 金币）" % int(data.foe_money)
+	return text+"（对手现在有 %d 金币）" % int(data.foe_money)
 
 ## 卡上的句子：有 says（引擎整句）就照它，一句一条；没有再退回旧的 lines。
 static func says(data: Dictionary) -> Array[Dictionary]:
