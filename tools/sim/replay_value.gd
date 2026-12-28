@@ -116,6 +116,8 @@ func _init() -> void:
 		row["rank_open"] = int(meta.get("rank_open", 0))
 		row["rank_opened"] = int(meta.get("rank_open", 0)) > before_rank
 		row["past"] = (meta.get("past", []) as Array).size()
+		row["tally"] = RunSave.tally_of(meta)   # 解锁用的累计数（合出 4 级、装配件、交委托、放进去、赢的晚数）
+		row["counts"] = RunSave.run_counts(s)
 		row["secs"] = (Time.get_ticks_msec() - t0) / 1000
 		rows.append(row)
 		print("第 %2d 局 %s 第%d档 %s+%s 到第%d天 赢%d晚 %s｜新：物品 %d 木板 %d 配件 %d 场面 %d（摆出来的新场面 %d，旧 %d）对手 %d 路边 %d｜重复：场面 %d 对手 %d｜架子同上一局 %s%%｜解锁 %s%s｜%d 秒" % [

@@ -139,7 +139,7 @@ static func _finish(s: Dictionary) -> void:
 	delta["end"] = {"kind": kind, "handle": s["handle"], "rank": s["rank"], "won": bool(now["won"]),
 		"day": s["day"], "high": s["high"], "run": s["run_no"], "scraps": int(s.get("scraps", 0)),
 		"delivered": int(s.get("delivered", 0)), "tier3_made": int(s.get("tier3_made", 0)),
-		"nested_night": int(s.get("nested_night_max", 0)), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
+		"nested_night": int(s.get("nested_night_max", 0)), "counts": RunSave.run_counts(s), "ransom": s["flags"].has("提手.赎回") or s["flags"].has("先押着.放了提手")}
 	if kind == "动了一下":
 		delta["past"] = past_record(s, now.get("swallowed", {}))
 	if kind == "先住下":

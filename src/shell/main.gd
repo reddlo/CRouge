@@ -327,7 +327,31 @@ func _end_next(v: Dictionary) -> void:
 		next["rank"] = open_after
 		next["rank_text"] = str(ranks[open_after].get("text", ""))
 		next["rank_max"] = RunRules.rank_max()
+	# 重玩 2：没解锁的开局各差多少（最近的排第一），这一局刚解锁了哪种
+	var rows: Array = RunSave.unlock_rows(meta, state)
+	var key := "%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]
+	var fresh: Array = []
+	if (meta.get("merged", []) as Array).has(key):
+		fresh = meta.get("unlocked_new", [])
+	elif bool(now.get("done", false)) or str(now.get("ending", "")) != "" or not won:
+		fresh = (RunSave.merge_meta(meta, _with_end(state)).get("unlocked_new", []) as Array)
+		rows = rows.filter(func(r: Dictionary) -> bool: return not fresh.has(str(r["id"])))
+	next["unlocks"] = rows
+	next["unlocked_now"] = RunSys.handles().filter(func(h: Dictionary) -> bool: return fresh.has(str(h["id"]))).map(func(h: Dictionary) -> String: return str(h["name"]))
 	v["body"]["next"] = next
+
+
+## 还没走完结局那一步的局：照结算时的样子补一份账，只用来预先算「这一局会解锁什么」，不存。
+func _with_end(s: Dictionary) -> Dictionary:
+	var d: Dictionary = s.get("meta_delta", {}) if s.get("meta_delta") is Dictionary else {}
+	if d.get("end") is Dictionary:
+		return s
+	var copy: Dictionary = s.duplicate(true)
+	var now: Dictionary = copy.get("now", {})
+	copy["meta_delta"]["end"] = {"kind": str(now.get("ending", "先住下")), "handle": str(copy.get("handle", "plain")), "rank": int(copy.get("rank", 0)),
+		"won": bool(now.get("won", false)), "day": int(copy.get("day", 0)), "high": int(copy.get("high", 0)), "run": int(copy.get("run_no", 0)),
+		"scraps": int(copy.get("scraps", 0)), "counts": RunSave.run_counts(copy), "ransom": false}
+	return copy
 
 
 ## 见过几件物品（图鉴和结局页同一个数）。

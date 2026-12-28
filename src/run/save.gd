@@ -182,7 +182,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0, "last_fams": []}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0, "last_fams": [], "unlocked_new": []}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -248,7 +248,53 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	return m
 
 
-## 六种提法的解锁（data/systems/handles.json 的 unlock 那一句）。
+## 解锁用的累计数（重玩 2：从「一局里做成」改成「累计做成」）：合出几件 4 级、装过几个配件、完成几个委托、
+## 把几件放进别的物品里、赢下几晚。这一局贡献多少：
+static func run_counts(state: Dictionary) -> Dictionary:
+	var won := 0
+	for h in state.get("history", []):
+		if int(h.get("winner", -1)) == 0:
+			won += 1
+	return {"tier4": int(state.get("tier3_made", 0)), "parts": int(state.get("swaps", 0)), "delivered": int(state.get("delivered", 0)),
+		"nests": int(state.get("nests", 0)), "nights_won": won}
+
+
+## 记录里的累计数。旧记录没有这一项的，能补的补上：拆过几件当装过几个配件；赢过第八晚的局每局至少赢了六晚。
+static func tally_of(meta: Dictionary) -> Dictionary:
+	var out := {"tier4": 0, "parts": 0, "delivered": 0, "nests": 0, "nights_won": 0}
+	if meta.get("tally") is Dictionary:
+		for k in out:
+			out[k] = int(meta["tally"].get(k, 0))
+		return out
+	out["parts"] = int(meta.get("scraps", 0))
+	for e in meta.get("endings", []):
+		if str(e) != "先住下":
+			out["nights_won"] += 6
+	return out
+
+
+## 还没解锁的开局各差多少，最近的排前头：[{id, name, have, need, left（还差几的那句）}]。
+## state 给了、而且这一局还没并进记录的，把这一局的也算上（结局页当场看）。
+static func unlock_rows(meta: Dictionary, state: Dictionary = {}) -> Array:
+	var t := tally_of(meta)
+	var merged: Array = meta.get("merged", [])
+	if not state.is_empty() and not merged.has("%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]):
+		var c := run_counts(state)
+		for k in t:
+			t[k] = int(t[k]) + int(c.get(k, 0))
+	var out: Array = []
+	for h in RunSys.handles():
+		var need: Variant = h.get("need")
+		if (meta.get("unlocked", []) as Array).has(str(h["id"])) or not need is Dictionary:
+			continue
+		var have := mini(int(t.get(str(need["key"]), 0)), int(need["n"]))
+		out.append({"id": str(h["id"]), "name": str(h["name"]), "have": have, "need": int(need["n"]),
+			"left": str(need.get("left", "还差 {n}")).replace("{n}", str(int(need["n"]) - have))})
+	out.sort_custom(func(a, b): return int(a["have"]) * int(b["need"]) > int(b["have"]) * int(a["need"]))
+	return out
+
+
+## 六种提法的解锁（data/systems/handles.json 的 need）。已经解锁的不收回。
 static func _unlocks(m: Dictionary, end: Dictionary) -> void:
 	var handle := str(end["handle"])
 	if int(end["day"]) >= 8 and not m["reached8"].has(handle):
@@ -261,8 +307,19 @@ static func _unlocks(m: Dictionary, end: Dictionary) -> void:
 	if str(end["kind"]) == "平" and not m["ending5"].has(handle):
 		m["ending5"].append(handle)
 	m["scraps"] = int(m.get("scraps", 0)) + int(end.get("scraps", 0))
-	var want := {"gou": int(m["scraps"]) >= 5, "dou": int(end.get("delivered", 0)) >= 3, "jia": int(end.get("tier3_made", 0)) >= 3,
-		"tao": int(end.get("nested_night", 0)) >= 3, "ding": bool(end.get("ransom", false))}
-	for h in want:
-		if want[h] and not m["unlocked"].has(h):
-			m["unlocked"].append(h)
+	var t := tally_of(m)
+	var c: Dictionary = end.get("counts", {}) if end.get("counts") is Dictionary else {}
+	for k in t:
+		t[k] = int(t[k]) + int(c.get(k, 0))
+	m["tally"] = t
+	var fresh: Array = []
+	for hd in RunSys.handles():
+		var id := str(hd["id"])
+		var need: Variant = hd.get("need")
+		var ok: bool = need is Dictionary and int(t.get(str(need["key"]), 0)) >= int(need["n"])
+		if id == "ding" and bool(end.get("ransom", false)):
+			ok = true
+		if ok and not m["unlocked"].has(id):
+			m["unlocked"].append(id)
+			fresh.append(id)
+	m["unlocked_new"] = fresh   # 这一局刚解锁的（结局页写一句）

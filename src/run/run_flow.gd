@@ -40,7 +40,7 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"meta_delta": {"flags": [], "seen": [], "past": null, "end": null, "places": [], "fam_open": [], "later": []},
 		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
 		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "plank_spare": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
-		"fam_pick": {},
+		"fam_pick": {}, "tally": RunSave.tally_of(meta),
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0

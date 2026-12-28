@@ -115,15 +115,20 @@ func s3_all_handles_all_endings() -> void:
 
 ## 第 hi 局顺手做到下一种弯法的解锁条件。一身坑要真交赎条。
 func _earn_next_unlock(s: Dictionary, hi: int) -> void:
+	# 解锁改成累计了（重玩 2）：数从 handles.json 的 need 取，这一局一口气做够
+	var need := {}
+	for h in RunSys.handles():
+		if h.get("need") is Dictionary:
+			need[str(h["id"])] = int(h["need"]["n"])
 	match hi:
 		0:
-			s["tier3_made"] = 3
+			s["tier3_made"] = int(need["jia"])
 		1:
-			s["scraps"] = 5
+			s["swaps"] = int(need["gou"])
 		2:
-			s["delivered"] = 3
+			s["delivered"] = int(need["dou"])
 		3:
-			s["nested_night_max"] = 3
+			s["nests"] = int(need["tao"])
 		4:
 			var r := deliver_quest(s, int(RunQuests.by_id("shutiao").get("no", 32)))
 			if r["ok"]:

@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -204,3 +204,48 @@ func pick_a_kind() -> void:
 	var old := RunFlow.new_run(9, "plain", 0, {})
 	old.erase("fam_pick")
 	ok(preload("res://src/shell/migrate.gd").run(old, RunData.items()) == "" and old.has("fam_pick"), "没有这个键的旧存档照样读得进")
+
+
+## 重玩 2：开局的解锁是累计的。一局做不到的，几局加起来做到了就开；已经开了的不收回；旧记录能补的补上。
+func unlocks_add_up() -> void:
+	var need := {}
+	for h in RunSys.handles():
+		if h.get("need") is Dictionary:
+			need[str(h["id"])] = h["need"]
+	ok(need.size() == 5, "五种要解锁的开局都写了累计多少")
+	var end := func(counts: Dictionary, ransom: bool = false) -> Dictionary:
+		var s := RunFlow.new_run(3, "plain", 0, {})
+		s["meta_delta"]["end"] = {"kind": "先住下", "handle": "plain", "rank": 0, "won": false, "day": 5, "high": 3, "run": 1, "scraps": 0, "counts": counts, "ransom": ransom}
+		return s
+	var meta: Dictionary = RunSave.new_meta()
+	var half: int = int(need["dou"]["n"]) / 2
+	meta = RunSave.merge_meta(meta, end.call({"delivered": half}))
+	ok(not meta["unlocked"].has("dou"), "交了 %d 个委托，「别空着」还没开" % half)
+	var rows: Array = RunSave.unlock_rows(meta)
+	ok(str(rows[0]["id"]) == "dou" and int(rows[0]["have"]) == half, "还差多少的表里，最近的那种排第一（%s %d / %d）" % [rows[0]["name"], int(rows[0]["have"]), int(rows[0]["need"])])
+	meta = RunSave.merge_meta(meta, end.call({"delivered": int(need["dou"]["n"]) - half}))
+	ok(meta["unlocked"].has("dou") and meta["unlocked_new"] == ["dou"], "下一局再交够，累计到了就开，并且记着是这一局刚开的")
+	ok(not RunSave.unlock_rows(meta).any(func(r): return str(r["id"]) == "dou"), "开了的不再列在还差多少里")
+	meta = RunSave.merge_meta(meta, end.call({}))
+	ok(meta["unlocked"].has("dou") and (meta["unlocked_new"] as Array).is_empty(), "已经开了的不收回")
+	ok(RunSave.merge_meta(RunSave.new_meta(), end.call({}, true))["unlocked"].has("ding"), "赎回提手照旧直接开「不滚」")
+	var many: Dictionary = RunSave.merge_meta(RunSave.new_meta(), end.call({"nights_won": int(need["ding"]["n"])}))
+	ok(many["unlocked"].has("ding"), "赢够晚数也开「不滚」")
+	# 旧记录：没有累计数，但以前解锁的留着；拆过的件数当装过的配件，赢过第八晚的局每局算六晚
+	var old: Dictionary = RunSave.new_meta()
+	old.erase("unlocked_new")
+	old["unlocked"] = ["plain", "tao"]
+	old["scraps"] = 4
+	old["endings"] = ["先住下", "动了一下", "动了一下"]
+	var t := RunSave.tally_of(old)
+	ok(int(t["parts"]) == 4 and int(t["nights_won"]) == 12, "旧记录补出：配件 %d、赢 %d 晚" % [int(t["parts"]), int(t["nights_won"])])
+	var after: Dictionary = RunSave.merge_meta(old, end.call({"parts": 2}))
+	ok(after["unlocked"].has("tao") and after["unlocked"].has("gou") == (4 + 2 >= int(need["gou"]["n"])), "旧记录里解锁的留着，补出来的数接着往上加")
+	# 这一局还没并进记录时，结局页当场把这一局的也算上
+	var live: Dictionary = end.call({"delivered": 1})
+	live["delivered"] = 1
+	ok(int(RunSave.unlock_rows(RunSave.new_meta(), live).filter(func(r): return str(r["id"]) == "dou")[0]["have"]) == 1, "结局页把这一局刚交的也算进去")
+	# 选开局那页写着现在到哪儿了
+	var s2 := RunFlow.new_run(5, "", 0, {"runs": 4, "tally": {"delivered": 2}})
+	var locked: Array = RunFlow.view(s2)["body"]["options"].filter(func(o): return str(o["id"]) == "dou")
+	ok(not locked.is_empty() and str(locked[0]["unlock"]).contains("现在 2 / %d" % int(need["dou"]["n"])), "选开局那页写着累计到哪儿了：%s" % (locked[0]["unlock"] if not locked.is_empty() else ""))

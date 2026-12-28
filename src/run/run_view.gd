@@ -205,8 +205,12 @@ static func _handle(s: Dictionary) -> Dictionary:
 	for i in hs.size():
 		var h: Dictionary = hs[i]
 		var locked: bool = not s["unlocked"].has(str(h["id"]))
-		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked,
-			"unlock": h.get("unlock", "") if locked else ""})
+		var unlock := str(h.get("unlock", "")) if locked else ""
+		var need: Variant = h.get("need")
+		if locked and need is Dictionary:
+			# 累计到哪儿了（重玩 2）：写在解锁那句后面
+			unlock += "（现在 %d / %d）" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
+		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock})
 	var ranks: Array = []
 	for r in RunData.get_all()["ranks"]:
 		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})
