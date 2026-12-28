@@ -109,20 +109,22 @@ func _tip(bad: PackedStringArray) -> void:
 	if not "OUTCOME_TIP" in HUD.new().get_script().get_script_constant_map():
 		bad.append("失败框没有「可以试试」那一行")
 		return
-	var box: Rect2 = HUD.OUTCOME_TIP
 	var keep := Cut.text_scale
 	for scale: float in [1.0,1.25]:
 		Cut.text_scale = scale
-		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3），这场它都落在中间 ×2。",
-				"可以试试：先把一件升到 3 级。对方的潜水头盔放了 12120，你最重的手推车放了 4410。",
-				"可以试试：配件右牵垫还没装，点背包上面的配件装到物品上。",
-				"可以试试：架子还空 2 格，把背包里的扫帚挂上。"]:
-			var rows := HUD.say_lines(tip,box.size.x,Cut.px(26))
-			if rows.size() > 2:
-				bad.append("「%s」放不下两行（字号 %.2f）" % [tip,scale])
-			for row: String in rows:
-				if Cut.body().get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,Cut.px(26)).x > box.size.x*1.12:
-					bad.append("「%s」一行太长要压字（字号 %.2f）" % [row,scale])
+		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。",
+				"可以试试：再找一件 3 级潜水头盔，合成到 4 级。\n对方的潜水头盔放了 12120，你最重的手推车放了 4410。",
+				"可以试试：把配件右牵垫装上。\n点背包上面的「配件」，再点要装的物品。",
+				"可以试试：把背包里的潜水头盔放进手推车。\n手推车里面空着。"]:
+			for i: int in 2:
+				var box: Rect2 = [HUD.OUTCOME_TIP,HUD.OUTCOME_TIP_WHY][i]
+				var font: Font = Cut.title() if i == 0 else Cut.body()
+				var wide := font.get_string_size(tip.get_slice("\n",i),HORIZONTAL_ALIGNMENT_LEFT,-1,24).x   # Cut.text 最小缩到 24
+				if wide > box.size.x:
+					bad.append("「%s」最小字也放不下一行（字号 %.2f）" % [tip.get_slice("\n",i),scale])
+				for ch: String in tip.get_slice("\n",i):
+					if not font.has_char(ch.unicode_at(0)):
+						bad.append("建议句缺字「%s」" % ch)
 	Cut.text_scale = keep
 
 

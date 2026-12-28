@@ -1,6 +1,7 @@
 class_name RunLossTip
 ## 输了以后失败框里那一句「可以试试：……」（第七轮试玩：只告诉我对面谁厉害，没告诉我我哪儿错了）。
-## 照这一场真发生的事挑一条，先后是：挪到外侧、能合成、空格能挂、配件没装 / 大物品里空着、升到 3 级。
+## 照这一场真发生的事挑一条，先后是：挪到外侧、能合成、空格能挂、配件没装 / 大物品里空着、最出力的再升一级。
+## 两行：头一行说做什么，第二行说为什么（换行符隔开）。
 ## 数全取自这场的结算；挪到外侧那条真把架子挪过去再打一遍，只有更重才说（不给照做以后更差的主意）。
 ## 第八晚输了（这一局完了）不给，赢了不给，由调用方管。
 
@@ -109,7 +110,7 @@ static func _move_out(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dict
 	if best.is_empty():
 		return {}
 	return {"kind": "move", "uid": best["uid"], "cell": best["cell"], "gain": best["gain"],
-		"text": "可以试试：把%s挂到第 %d 格（外侧 ×%d），这场它都落在%s ×%d。" % [best["name"], int(best["cell"]),
+		"text": "可以试试：把%s挂到第 %d 格（外侧 ×%d）。\n这场它都落在%s ×%d。" % [best["name"], int(best["cell"]),
 		int(arms[2]), SEG[int(best["seg"])], int(arms[int(best["seg"]) - 1])]}
 
 
@@ -135,7 +136,7 @@ static func _hang(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	for h in s["bag"]:
 		var cell := RunShelf.free_cell(s, RunShelf.cells_of(h))
 		if cell > 0 and _pays(s, ctx, func(t): return RunShelf.move(t, int(h["uid"]), cell)):
-			return {"kind": "hang", "uid": int(h["uid"]), "cell": cell, "text": "可以试试：架子还空 %d 格，把背包里的%s挂上。" % [empty, _name(h)]}
+			return {"kind": "hang", "uid": int(h["uid"]), "cell": cell, "text": "可以试试：把背包里的%s挂上。\n架子还空 %d 格。" % [_name(h), empty]}
 	return {}
 
 
@@ -144,7 +145,7 @@ static func _unused(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	for p in s.get("loose", []):
 		var part: Dictionary = SysData.db().get("parts", {}).get(str(p.get("part", "")), {})
 		if not part.is_empty():
-			return {"kind": "part", "text": "可以试试：配件%s还没装，点背包上面的配件装到物品上。" % str(part.get("name", ""))}
+			return {"kind": "part", "text": "可以试试：把配件%s装上。\n点背包上面的「配件」，再点要装的物品。" % str(part.get("name", ""))}
 	for host in s["shelf"]:
 		if RunScenesData.belly_kind(host) != "空":
 			continue
@@ -152,12 +153,21 @@ static func _unused(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 			if RunShelf.cells_of(small) < RunShelf.cells_of(host) \
 					and _pays(s, ctx, func(t): return RunSys.nest(t, int(small["uid"]), int(host["uid"]))):
 				return {"kind": "nest", "uid": int(small["uid"]), "into": int(host["uid"]),
-					"text": "可以试试：%s里面空着，把背包里的%s放进去。" % [_name(host), _name(small)]}
+					"text": "可以试试：把背包里的%s放进%s。\n%s里面空着。" % [_name(small), _name(host), _name(host)]}
 	return {}
 
 
-## 5. 都不成立：拿两边最出力的那件比一比，说先升到 3 级。
+## 5. 都不成立：这场出力最大、还没到顶的那件再合成一级，附上两边最出力的各放了多少；都到顶了就换掉放得最少的那件。
 static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
+	var top := int(RunData.rules().get("tier_max", 3))
+	var first := "可以试试：买两件一样的，拖到一起合成升级。"
+	for r in mine:
+		var h := _at_cell(s, int(r["cell"]))
+		if not h.is_empty() and int(h.get("tier", 0)) < top and not bool(h.get("stuck", false)):
+			first = "可以试试：再找一件 %d 级%s，合成到 %d 级。" % [int(h["tier"]) + 1, r["name"], int(h["tier"]) + 2]
+			break
+		if r == mine[-1]:
+			first = "可以试试：换掉%s，它这场只放了 %d。" % [r["name"], int(r["n"])]
 	var foe_best := {"n": 0, "name": ""}
 	var names := LogRead.names_of(log)
 	var fl := LogRead.falls(log)
@@ -165,8 +175,8 @@ static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
 		if str(ref).begins_with("1:") and int(fl[ref]["n"]) > int(foe_best["n"]):
 			foe_best = {"n": int(fl[ref]["n"]), "name": str(names.get(ref, ""))}
 	if mine.is_empty() or int(foe_best["n"]) <= 0 or str(foe_best["name"]) == "":
-		return {"kind": "level", "text": "可以试试：先把一件升到 3 级。"}
-	return {"kind": "level", "text": "可以试试：先把一件升到 3 级。对方的%s放了 %d，你最重的%s放了 %d。" % [foe_best["name"], int(foe_best["n"]),
+		return {"kind": "level", "text": first}
+	return {"kind": "level", "text": first + "\n对方的%s放了 %d，你最重的%s放了 %d。" % [foe_best["name"], int(foe_best["n"]),
 		mine[0]["name"], int(mine[0]["n"])]}
 
 
