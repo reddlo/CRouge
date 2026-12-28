@@ -97,6 +97,7 @@ def main():
     ap.add_argument("--first", action="store_true", help="按第一局的规则（默认第三局以后）")
     ap.add_argument("--freeze", type=int, default=0, help="一招鲜：这一天打完以后只买架上已有的同名件")
     ap.add_argument("--bots", default="good,vet_滚,random")
+    ap.add_argument("--only", default="", help="只买这几件（逗号分开），量一套固定阵容")
     ap.add_argument("--extra", default="")
     args = ap.parse_args()
     t = time.time()
@@ -108,7 +109,7 @@ def main():
             print(line(tag, stats(load(tag))), errs[:3], flush=True)
     elif args.cmd == "pro":
         extra = []
-        for k in ("fam", "no"):
+        for k in ("fam", "no", "only"):
             if getattr(args, k):
                 extra += [f"--{k}", getattr(args, k)]
         if args.pure:
