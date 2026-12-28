@@ -71,6 +71,10 @@ func advance(delta: float, motion: int) -> bool:
 	return progress < 1
 
 static func texture(path: String) -> Texture2D:
+	if PackedArt.has(path):
+		var packed := PackedArt.load_texture(path)
+		if packed:
+			return packed
 	if Cut.can_load(path):
 		return load(path) as Texture2D
 	var image := Image.new()
@@ -131,12 +135,9 @@ func _belly_water(c: Control, r: Rect2, path: String, drip: bool) -> void:
 			c.draw_circle(drop, 6.0, Cut.INK, false, 2.0)
 
 static func _rows_of(path: String) -> Array:
-	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+	var img: Image = PackedArt.image(path)   # 只读外沿，不必传上显卡
+	if img == null:
 		return []
-	var tex: Texture2D = texture(path)
-	if tex == null:
-		return []
-	var img: Image = tex.get_image()
 	if img.is_compressed():
 		img.decompress()
 	img.resize(BELLY_COLS, BELLY_ROWS, Image.INTERPOLATE_BILINEAR)
@@ -194,13 +195,13 @@ func new_water(c: Control, margin: Vector2, dy: float = 0.0) -> void:
 	c.draw_rect(Rect2(left,y-3,right-left,6),Color("#e3faff"))
 
 func is_new() -> bool:
-	return key != "" and ResourceLoader.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
+	return key != "" and PackedArt.exists(DIR+"v3/"+key.trim_suffix("-late")+".png")
 
 func layer(index: int) -> Texture2D:
 	var path: String = DIR+key+["-sky","-water",""][index]+".png"
 	# 新画的场景（assets/art/scenes/v3，背景已调淡）先用；水层照旧用老的（新图水由程序画，还没接）
 	var fresh: String = DIR+"v3/"+key.trim_suffix("-late")+["-sky","",""][index]+".png"
-	if index != 1 and ResourceLoader.exists(fresh):
+	if index != 1 and PackedArt.exists(fresh):
 		path = fresh
 	var tex: Texture2D = Art.scene(path)
 	if not cache.has(key):
@@ -274,7 +275,7 @@ func horizon(c: Control, origin: Vector2, width: float) -> void:
 	if not cache.has(key):
 		return
 	# 五个地点的板坐标一致。标题定格没有遮到板沿的岸、桶或招牌。
-	if ResourceLoader.exists(DIR+"v3/dangzhong.png"):
+	if PackedArt.exists(DIR+"v3/dangzhong.png"):
 		# 新画风：从中街新图里取远跷跷板那一块（板面 y 830）
 		var far: Texture2D = Art.scene(DIR+"v3/dangzhong.png")
 		var fsrc := Rect2(2700,540,1050,330)

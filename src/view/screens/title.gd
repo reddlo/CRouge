@@ -63,7 +63,7 @@ var rock: float = 0.0
 var _title_meta: Dictionary = {}
 
 func fresh() -> bool:
-	return ResourceLoader.exists(V3+"title-plank.png")
+	return PackedArt.exists(V3+"title-plank.png")
 
 func new_title() -> void:
 	if _title_meta.is_empty():

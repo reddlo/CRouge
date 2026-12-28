@@ -10,3 +10,6 @@ __pycache__/
 *.tmp
 saves/
 .vscode/
+
+# 打包时生成的场景压缩包（tools/art/pack_art.gd）
+*.bc7z

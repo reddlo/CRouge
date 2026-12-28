@@ -79,10 +79,10 @@ func paint() -> void:
 	if still:
 		world.paint(self,margin,1.0)
 		ending_motion()
-	elif str(body.kind) in ["","<null>"] and ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+	elif str(body.kind) in ["","<null>"] and PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
 		low_board()
 	else:
-		if ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		if PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
 			# 吞物品那段：天、远景、水用新的最低处整张，板照转（板本身还是程序画的，等板单独出图再换）
 			if world.key != "fengkoujia":
 				world.still("fengkoujia")
@@ -188,7 +188,7 @@ var _clock: float = 0.0
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if motion > 0 and MOVES.has(world.key) and ResourceLoader.exists("res://assets/art/scenes/v3/%s.png" % world.key):
+	if motion > 0 and MOVES.has(world.key) and PackedArt.exists("res://assets/art/scenes/v3/%s.png" % world.key):
 		_clock += delta
 		set_process(true)
 		queue_redraw()
@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 func ending_motion() -> void:
 	var gid: String = str(MOVES.get(world.key,""))
 	var path: String = "res://assets/art/scenes/v3/%s-%s.png" % [world.key,gid]
-	if gid == "" or not ResourceLoader.exists(path):
+	if gid == "" or not PackedArt.exists(path):
 		return
 	if _end_meta.is_empty():
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/scenes/v3/meta.json"))

@@ -454,7 +454,7 @@ const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板�
 const SKY_EDGE_SRC := Rect2(1680,0,2160,124)   # 4K 里天的上沿，最深约 82 像素
 
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
-	if ResourceLoader.exists(NEW_SKY):
+	if PackedArt.exists(NEW_SKY):
 		var tex: Texture2D = Art.scene(NEW_SKY)
 		if tex != null:
 			var w: float = SKY_EDGE_SRC.size.x*0.5
@@ -491,7 +491,7 @@ func water(y: float) -> void:
 		shape([0,0,181,-4,239,5,93,8],PAPER,p)
 
 func far_board(pos: Vector2) -> void:
-	if ResourceLoader.exists(NEW_GROUND):
+	if PackedArt.exists(NEW_GROUND):
 		var tex: Texture2D = Art.scene(NEW_GROUND)
 		if tex != null:
 			var k: float = 347.0/FAR_SRC.size.x

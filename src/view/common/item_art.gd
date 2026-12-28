@@ -108,6 +108,10 @@ static func _put(cache: Dictionary, path: String, tex: Texture2D, cap_mb: float,
 
 
 static func _load_any(path: String) -> Texture2D:
+	if PackedArt.has(path):   # 打包后的场景大图（.bc7z），见 packed_art.gd
+		var packed := PackedArt.load_texture(path)
+		if packed:
+			return packed
 	if Cut.can_load(path):
 		return load(path) as Texture2D
 	if FileAccess.file_exists(path):
