@@ -119,7 +119,7 @@ static func patched(h: Dictionary, lines: Array = []) -> Dictionary:
 			continue
 		var nm := ""
 		if p.has("from"):
-			nm = str(RunData.item(str(p["from"])).get("name", p["from"])) + ("的口" if slot == "mouth" else "的底")
+			nm = str(RunData.item(str(p["from"])).get("name", p["from"])) + ("的触发配件" if slot == "mouth" else "的效果配件")
 		else:
 			nm = str(SysData.db().get("parts", {}).get(str(p.get("part", "")), {}).get("name", p.get("part", "")))
 		var t := str(main.get("on", "")) if slot == "mouth" else str(main.get("do", ""))
