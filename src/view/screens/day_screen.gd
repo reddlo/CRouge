@@ -565,7 +565,7 @@ func drop_badge(z: Dictionary) -> void:
 	if str(row[1]) == "":
 		return
 	var r: Rect2 = z.rect
-	var w: float = clampf(width(_body,str(row[1]),roundi(26*(1.25 if large else 1.0)))+(70 if row[0] != "" else 24),200,560)
+	var w: float = clampf(width(_body,str(row[1]),roundi(26*(1.25 if large else 1.0)))+(70 if row[0] != "" else 24),200,760)
 	var box := Rect2(clampf(r.get_center().x-w*0.5,8,1912-w),maxf(90,r.position.y-62),w,56)
 	slab(box,INK if plan.kind != "none" else PLUM,-2)
 	var tx: float = box.position.x+12

@@ -181,20 +181,10 @@ func t21() -> void:
 func t7() -> void:
 	var more := Rect2(1360,942,480,98)
 	var page := await open("event")
-	var lines: Array = page.body.lines
 	page.trigger("all")
 	await redraw(page)
-	var drawn := ""
-	for e: Dictionary in page.audit:
-		drawn += str(e.text)
-	drawn = drawn.replace(" ","")
-	for l: Dictionary in lines:
-		var t: String = str(l.get("text",l.get("aside",""))).replace(" ","")
-		check(drawn.contains(t.left(8)),"一口气听完没把这句摆出来：%s" % t)
-	check(page.zone("answer0").is_empty(),"一口气听完直接跳到了选项")
-	# 听完以后才出选项；选项不压「再听一句」那块
-	page.trigger(page.main_id)
-	await redraw(page)
+	# 第七轮试玩：点了「跳过对话」直接到选项（原来先摆整段对白、再点「去选择」）；选项不压「再听一句」那块
+	check(not page.zone("answer0").is_empty() and page.zone("heard").is_empty(),"跳过对话后没直接到选项")
 	for i: int in page.body.choices.size():
 		var z: Dictionary = page.zone("answer%d" % i)
 		check(not z.is_empty() and not z.rect.intersects(more),"第 %d 个选项压在「再听一句」的位置 %s" % [i+1,z.get("rect")])
@@ -209,7 +199,7 @@ func t7() -> void:
 	page.free()
 	# 一句一句听到最后，再点「再听一句」的位置也不会落到选项上
 	page = await open("event")
-	for i: int in lines.size():
+	for i: int in page.body.lines.size():
 		page.trigger("more")
 		await redraw(page)
 	page.point_at(more.get_center())
