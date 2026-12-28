@@ -48,8 +48,12 @@ func _check(label: String) -> void:
 		if i > 0 and timeline.starts[i] < timeline.ends[i-1]:
 			failures.append(ref + " 演出重叠")
 		_timing(timeline,i,ref)
-		if e.k in ["落","减"] and not view.diff_changes[i] and not "总重不变" in view.impact(e):
-			failures.append(ref + " 抵消后压力应不变")
+		if e.k in ["落","减"] and not view.diff_changes[i]:
+			# 两种写法：整段抵消写「总重不变」；被气泡顶着写「不算重」，那一段得真有气泡
+			var said: String = view.impact(e)
+			var floated := int(view.state.weights.get(str(e.o).left(4) + "气", 0)) > 0
+			if not "总重不变" in said and not (floated and "气泡顶着" in said):
+				failures.append(ref + " 抵消后压力应不变：" + said)
 		if e.k == "减" and e.x.how == "滚" and e.o.ends_with("/3/圆"):
 			var loss := int(e.n) * 3
 			if absi(view.diff_changes[i]) == loss:
