@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 512 512" data-object="chengtuo" data-tier="0">
+  <g transform="translate(8 0)" id="pad" inkscape:groupmode="layer" inkscape:label="垫色" fill="#594469">
+    <path d="M268 36 L319 36 L349 62 L397 74 L442 118 L406 111 L418 138 L375 103 L340 96 L274 108 Z"/>
+    <path fill="#748249" d="M171 397 H289 V419 H278 V423 H182 V419 H171 Z"/>
+  </g>
+  <g transform="translate(8 0)" id="belly" inkscape:groupmode="layer" inkscape:label="肚子" fill="#FFFCF3">
+    <rect x="94" y="206" width="172" height="149" rx="26"/>
+    <circle cx="395" cy="348" r="64"/>
+  </g>
+  <g transform="translate(8 0)" id="ink" inkscape:groupmode="layer" inkscape:label="墨" fill="#181926">
+    <path d="M111 172 L121 107 Q132 36 198 36 H275 L284 90 H199 Q178 90 174 116 L165 172 Z M336 88 L349 172 H295 L283 103 Z"/>
+    <path fill-rule="evenodd" d="M28 360 L93 181 Q102 154 129 154 H330 Q357 154 366 181 L389.36 248.16 A100 100 0 0 0 309.58 400 H57 Q13 400 28 360 Z M124 210 H236 Q262 210 262 236 V325 Q262 351 236 351 H124 Q98 351 98 325 V236 Q98 210 124 210 Z"/>
+    <path d="M179 419 H281 V445 L258 476 H202 L179 445 Z"/>
+    <circle fill="none" stroke="#181926" stroke-width="26" cx="395" cy="348" r="64"/>
+    <path d="M274 326 L366 312 L373 354 L281 368 Z M342 55 L358 59 L347 106 L331 102 Z"/>
+  </g>
+  <g transform="translate(8 0)" id="cuts" inkscape:groupmode="layer" inkscape:label="刀口" fill="#FFFCF3">
+    <path d="M109 202 L123 178 L224 175 L202 184 L135 188 Z M188 444 L247 440 L236 449 Z"/>
+    <path d="M282 339 L298 337 L300 353 L284 355 Z"/>
+  </g>
+</svg>
