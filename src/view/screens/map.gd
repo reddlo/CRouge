@@ -104,18 +104,24 @@ func destination_note() -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 钉扣说明卡（info-frame）：标题左边留 26、右端让出纸夹；地点行前一个地点图标，下面一道分隔线
 	UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
-	var r := Rect2(1323,104,556,L.READ.size.y)
+	var r := Rect2(1316,104,572,L.READ.size.y)
 	words(Rect2(r.position.x,r.position.y,r.size.x-104,60),place_title(place),40,INK,true)
-	UI.at(self,"icon-pin",Vector2(r.position.x+17,r.position.y+79))
-	words(Rect2(r.position.x+42,r.position.y+60,r.size.x-42,40),"%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))],26,PLUM,false)
-	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+103,r.size.x,8))
+	var where: String = "%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))]
+	var pin: float = 42.0
+	if width(_body,where,33 if large else 26) > r.size.x-pin:
+		pin = 0.0   # 地名长（大字号）放不下图标就只写字
+	else:
+		UI.at(self,"icon-pin",Vector2(r.position.x+17,r.position.y+79))
+	words(Rect2(r.position.x+pin,r.position.y+60,r.size.x-pin,40),where,26,PLUM,false)
+	UI.draw(self,"info-rule",Rect2(1324,r.position.y+103,556,8))
 	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
 	var gain: String = gain_line(place)
 	if gain == "":
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,r.size.y-108),str(place.line),32,INK,false,0,5)
 	else:
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
-		words(Rect2(r.position.x,r.position.y+236,r.size.x,64),gain,28,INK,true,0,2)
+		# 说明卡比原来的读条高：奖励那句最多三行，写到卡底以上
+		words(Rect2(r.position.x,r.position.y+236,r.size.x,L.SECOND[0].position.y-15-12-(r.position.y+236)),gain,28,INK,true,0,3)
 
 func path(i: int, place: Dictionary) -> void:
 	var cx: float = 16 + i*(CARD_W+12)
@@ -224,7 +230,7 @@ func delivery(place: Dictionary, x: float) -> bool:
 			continue
 		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
 			continue
-		var r := Rect2(x+12,700,CARD_W-24,56)
+		var r := Rect2(x+GAIN_LEFT,700,CARD_W-GAIN_LEFT-GAIN_RIGHT,56)   # 让开牌底的斜切角和折角
 		draw_rect(r,PLUM,false,3)
 		var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
 		if width(_body,label,30 if large else 26) > r.size.x-10:
