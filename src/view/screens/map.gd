@@ -152,14 +152,22 @@ func path(i: int, place: Dictionary) -> void:
 	var tall: bool = gain == ""
 	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度
 	var px: int = 30 if large else 24
-	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,CARD_W-32).size()*px*1.17+6
+	# 最下一行左边让开斜切角，右边让开折角；路边战斗把奖励物品的小图排在这一行右头
+	var loot: Array = place.get("loot",[]) if kind_key == "wild" else []
+	var gain_x: float = cx+GAIN_LEFT
+	var gain_w: float = CARD_W-GAIN_LEFT-GAIN_RIGHT-loot.size()*PRIZE_STEP
+	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17+6
 	if not tall and held.is_empty() and bool(place.get("deliver",false)):
 		gain_h = maxf(gain_h,70)
 	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
-				words(Rect2(cx+16,764-gain_h,CARD_W-32,gain_h),gain,24,INK,true,0,3)
+				words(Rect2(gain_x,764-gain_h,gain_w,gain_h),gain,24,INK,true,0,3)
+	for j: int in loot.size():
+		var c := Vector2(cx+CARD_W-GAIN_RIGHT-(loot.size()-j-0.5)*PRIZE_STEP,764-maxf(gain_h,PRIZE_STEP)*0.5)
+		UI.draw(self,"map-prize",Rect2(c-Vector2(26,26),Vector2(52,52)))
+		item(loot[j],Rect2(c-Vector2(21,21),Vector2(42,42)))
 
 ## 牌子零件的类别名：店、事件、路边战斗。
 static func card_kind(place: Dictionary) -> String:
@@ -168,6 +176,9 @@ static func card_kind(place: Dictionary) -> String:
 		KIND_WILD: return "wild"
 	return "event"
 
+const GAIN_LEFT := 30.0             # 牌底那行：左边让开斜切角
+const GAIN_RIGHT := 44.0            # 右边让开折角
+const PRIZE_STEP := 58.0            # 奖励小图一格
 const STAGE_VEIL := 0.79            # 场景上盖一层纸色，剩两成
 const MARK_AT := Vector2(368,32)     # 角标中心，相对牌子内容原点
 const MARK_ROOM := 56.0              # 名字给角标让出的宽
@@ -196,11 +207,6 @@ func scene_art(i: int, place: Dictionary, cx: float) -> void:
 			draw_set_transform(margin)
 			if not wild_standing(str(place.get("name","")),Vector2(ax,FEET_Y),230):
 				weeds(Vector2(ax-160,FEET_Y-150))
-			var loot: Array = place.get("loot",[])
-			for j: int in loot.size():
-				var c := Vector2(ax+21.5-(loot.size()-1-j)*72,355)
-				UI.at(self,"map-prize",c)
-				item(loot[j],Rect2(c-Vector2(28,28),Vector2(56,56)))
 		_:
 			if has_who:
 				standing(who,ax,FEET_Y,260,"idle")

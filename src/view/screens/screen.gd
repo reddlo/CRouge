@@ -840,8 +840,9 @@ func sys_key(id: String, r: Rect2, label: String) -> void:
 	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
 		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
 	else:
-		UI.at(self,icon,r.position+Vector2(24,30+dy))
-		words(Rect2(r.position.x+40,r.position.y+dy,r.size.x-42,r.size.y),label,24,PAPER,false,1)
+		# 图标缩到 26 见方贴左边，字从图标右边起、两边各留出一截，不贴框
+		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17+dy,26,26))
+		words(Rect2(r.position.x+32,r.position.y+dy,r.size.x-38,r.size.y),label,24,PAPER,false,1)
 	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
 	target(id,r,action)
 
@@ -988,6 +989,7 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 ## 界面零件的按键（统筹 12-28）：主按钮用 btn-next（橙），别的用 btn-action（墨）；四种状态按能不能点、
 ## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
 const IDLE_TEXT := Color("63606a")
+const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note"}
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
@@ -1001,6 +1003,13 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 	if down:
 		box.position.y += 4
 	var narrow: bool = rect.size.x < 320
+	var icon: String = str(BUTTON_ICONS.get(id,""))
+	if icon != "" and group == "btn-action-":
+		# 操作键的图标在左边：整行离左边 36，半行、三列离左边 24；字在剩下那截居中
+		var inset: float = 36.0 if rect.size.x >= 400 else 24.0
+		var size: Vector2 = UI.size(icon)
+		UI.at(self,icon,Vector2(box.position.x+inset+size.x*0.5,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
+		box = box.grow_individual(-(inset+size.x),0,0,0) if narrow else box.grow_individual(-(inset+size.x),0,-(inset+size.x),0)
 	if group == "btn-next-" and rect.size.x >= 320:
 		# 下一步键右边一个图标（中心离右边 39）；不能点时换封签
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
