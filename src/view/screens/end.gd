@@ -183,7 +183,7 @@ func unlock_bar(r: Rect2) -> void:
 	if not n is Dictionary or (n.get("unlocks",[]) as Array).is_empty():
 		return
 	var row: Dictionary = n.unlocks[0]
-	var part: float = clampf(float(row.have)/maxf(1.0,float(row.need)),0.0,1.0)
+	var part: float = clampf(float(row.get("part",float(row.have)/maxf(1.0,float(row.need)))),0.0,1.0)
 	draw_rect(Rect2(r.position,Vector2(r.size.x*part,r.size.y)),GREEN)
 	draw_rect(r,INK,false,3)
 

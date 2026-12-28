@@ -1,7 +1,7 @@
 [
 {"id":"plain","name":"普通开局","text":"什么都不改。","rule":{},"unlock":""},
-{"id":"jia","name":"合成开局","text":"同类型、同大小、同等级的两件也能合成，留下先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"累计合成出 2 件 4 级物品","need":{"key":"tier4","n":2,"left":"还差 {n} 件 4 级物品"}},
-{"id":"gou","name":"双配件开局","text":"不能合成升级。触发和效果两种配件都能换，一件最多装三个配件；拆旧物品时两种配件都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"累计装过 3 个配件","need":{"key":"parts","n":3,"left":"还差 {n} 个配件"}},
+{"id":"jia","name":"合成开局","text":"同类型、同大小、同等级的两件也能合成，留下先拿起的那件。","rule":{"merge_fam_size":true},"unlock":"累计合成出 2 件 4 级物品，或者打完 8 局","need":{"key":"tier4","n":2,"or_runs":8,"left":"还差 {n} 件 4 级物品"}},
+{"id":"gou","name":"双配件开局","text":"不能合成升级。触发和效果两种配件都能换，一件最多装三个配件；拆旧物品时两种配件都给。","rule":{"no_merge":true,"both_parts":true,"foreign_max":3,"scrap_both":true},"unlock":"累计装过 3 个配件，或者打完 10 局","need":{"key":"parts","n":3,"or_runs":10,"left":"还差 {n} 个配件"}},
 {"id":"dou","name":"别空着开局","text":"里面没装东西的物品，战斗开始时先停 3 秒；装了东西的不停。","rule":{"nap_empty":30},"unlock":"累计完成 3 个委托","need":{"key":"delivered","n":3,"left":"还差 {n} 个委托"}},
 {"id":"tao","name":"随便装开局","text":"架子最多 7 格。放进去不看大小，大物品也能放进小物品里。","rule":{"max_cells":7,"nest_any_size":true,"nest_full":true},"unlock":"累计把 8 件物品放进别的物品里","need":{"key":"nests","n":8,"left":"还差 {n} 件"}},
 {"id":"ding","name":"不滚开局","text":"我方放的块全部固定，不会滚也推不走；三段都按中间（×2）计算。","rule":{"nail_all":true,"arms":[2,2,2]},"unlock":"累计赢下 20 晚，或者替木斗把那只提手赎回来","need":{"key":"nights_won","n":20,"left":"还差 {n} 晚"}}

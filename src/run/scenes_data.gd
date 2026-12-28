@@ -95,7 +95,8 @@ static func _rest_enough(state: Dictionary, sc: Dictionary) -> bool:
 
 ## 重玩 5：主线少重复。两种写法都在场面的 repeat 里——
 ## gap_runs / after_seen：这一段进过 after_seen 回以后，隔 gap_runs 局才再出一次；
-## brief：每局必经的那几段（凑数、今晚照旧）进过 after_seen 回以后不再摆到路口，那天清早一句话带过（pass_briefs）。
+## short：每局必经、里头有真选择的那几段（又凑一回、今晚照旧）进过 after_seen 回以后只留一句台词，
+##   选项照给、照样占一步（version 里换；统筹 12-28：第八晚前「少崩一根钉子」是真选择，不能带过）。
 ## 跟剧情有因果的（送包裹、水口收货、谈条件）不写这两样，照旧每局出。
 static func seen_times(state: Dictionary, id: String) -> int:
 	return int(state.get("hist", {}).get("seen_n", {}).get(id, 0))
@@ -104,39 +105,11 @@ static func seen_times(state: Dictionary, id: String) -> int:
 static func _repeat_ok(state: Dictionary, sc: Dictionary, rep: Dictionary) -> bool:
 	var id := str(sc["id"])
 	var n := seen_times(state, id)
-	if rep.get("brief") is Dictionary and n >= int(rep["brief"].get("after_seen", 2)):
-		return false
 	if int(rep.get("gap_runs", 0)) > 0 and n >= int(rep.get("after_seen", 2)):
 		var last: Variant = state.get("hist", {}).get("seen_last", {}).get(id, null)
 		if last != null and int(state.get("run_no", 1)) - int(last) <= int(rep["gap_runs"]):
 			return false
 	return true
-
-
-## 清早：今天起能出、已经换成一句话的那几段，当场带过——记成见过，照它头一项做（免得比真进去的人吃亏），说一句。
-static func pass_briefs(state: Dictionary) -> void:
-	for sc in RunData.get_all()["scenes"]:
-		var rep: Variant = sc.get("repeat")
-		if not rep is Dictionary or not rep.get("brief") is Dictionary:
-			continue
-		var id := str(sc["id"])
-		var b: Dictionary = rep["brief"]
-		var days: Array = sc.get("when", {}).get("day", [1, 8])
-		if seen_times(state, id) < int(b.get("after_seen", 2)) or int(state["day"]) != int(days[0]) or state["seen"].has(id):
-			continue
-		var plain: Dictionary = sc.duplicate()
-		plain.erase("repeat")
-		if not _ok(state, plain):
-			continue
-		state["seen"].append(id)
-		var cs: Array = sc.get("choices", [])
-		var k := int(b.get("choice", 0))
-		if k >= 0 and k < cs.size():
-			for v in cs[k].get("now", []):
-				RunVerbs.apply(state, v, {})
-		var text := RunEvents.fill(state, str(b.get("text", "")), {})
-		if text != "":
-			state["notes"].append(text)
 
 
 static func _reached_tonight(state: Dictionary) -> bool:
@@ -559,6 +532,10 @@ static func version(state: Dictionary, sc: Dictionary) -> Dictionary:
 	var hist: Dictionary = state.get("hist", {})
 	var out := sc.duplicate()
 	var rep: Variant = sc.get("repeat")
+	if rep is Dictionary and rep.get("short") is Dictionary and seen_times(state, id) >= int(rep["short"].get("after_seen", 2)):
+		out["stage"] = str(rep["short"].get("stage", sc.get("stage", "")))   # 重玩 5：见过两回以后只留一句，选项照旧
+		out["lines"] = rep["short"].get("lines", [])
+		return out
 	if rep is Dictionary and rep.get("from_4th") is Dictionary and int(hist.get("seen_n", {}).get(id, 0)) >= 3:
 		out["stage"] = str(rep["from_4th"].get("stage", sc.get("stage", "")))
 		out["lines"] = rep["from_4th"].get("lines", [])
