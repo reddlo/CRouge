@@ -38,7 +38,7 @@ static func draw(c: Control, f: Frame) -> void:
 		"崩":
 			var p := f.board(Vector2(-604+56*int(e.n),32))
 			p += Vector2(-88*f.phase,-210*sin(f.phase*2.25)) * f.power
-			Blocks.nail(c,p,1.3, -5*f.phase*f.power)
+			Blocks.nail(c,p,1.1, -5*f.phase*f.power,false,f.power > 0.0)
 			_popped(c,f,int(e.n))
 		"姿态": _threshold(c,f)
 		"潮":
@@ -221,7 +221,7 @@ static func _reaction(c: Control, f: Frame) -> void:
 static func _tool(c: Control, f: Frame) -> void:
 	var p := f.anchor(f.event.o)
 	match f.kind:
-		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.2,0)
+		"钉": Blocks.nail(c,p-Vector2(0,(1.0-f.phase)*127),1.0,0,true)
 		"挡":
 			Cut.slab(c,Rect2(p+Vector2(26,-43),Vector2(23,97)),Cut.FOE)
 			_note(c,f,p-Vector2(0,78),"挡")

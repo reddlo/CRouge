@@ -1,4 +1,4 @@
-"""战斗零件出图：把 art/src/battle/v3/*.svg 按图层拼成几张贴图，写到 assets/art/battle/v3/。
+"""战斗零件出图：把 art/src/battle/v3/*.svg 按图层拼成几张贴图，写到 assets/art/battle/v3/；四种块写到 assets/art/blocks/v3/。
 
 每张贴图 = 某个 SVG 里挑出的几层，画布四周各留 PAD 个逻辑单位（防线性过滤在边上切口），
 按 SCALE 倍出图（1920×1080 逻辑坐标的 2 倍 = 4K 原尺寸）。程序按「viewBox 左上角 - PAD」摆放。
@@ -33,6 +33,10 @@ SHEETS = {
     "bucket-me-bail": ("bucket-me.svg", ["bail", "sign"]),
     "bucket-me-body": ("bucket-me.svg", ["body", "staves"]),
     "bucket-me-hoop": ("bucket-me.svg", ["upper-hoop", "lower-hoop"]),
+    "hook": ("hook.svg", ["hook", "socket"]),
+    "nail": ("nail-fixed.svg", ["nail"]),
+    "nail-plate": ("nail-fixed.svg", ["plate"]),
+    "nail-trail": ("nail-flying.svg", ["trail"]),
 }
 
 
@@ -54,6 +58,21 @@ def layers(src: str, keep: list[str]) -> str:
     return ET.tostring(out, encoding="unicode")
 
 
+# 四种块：整张原样出（四周 32 透明像素，方、圆 512×512，泥、气 1024×512），给 BlockPrint 读。
+BLOCKS = ROOT / "assets/art/blocks/v3"
+BLOCK_NAMES = [f"{k}-{i}" for k in ("fang", "yuan", "ni", "qi") for i in (1, 2, 3)]
+
+
+def blocks() -> None:
+    BLOCKS.mkdir(parents=True, exist_ok=True)
+    for name in BLOCK_NAMES:
+        svg = (SRC / f"{name}.svg").read_text(encoding="utf-8")
+        w = int(float(ET.fromstring(svg).get("width")))
+        data = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=w, skip_system_fonts=True))
+        (BLOCKS / f"{name}.png").write_bytes(data)
+    print("blocks", len(BLOCK_NAMES))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (src, keep) in SHEETS.items():
@@ -62,6 +81,7 @@ def main() -> None:
         data = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=w, skip_system_fonts=True))
         (OUT / f"{name}.png").write_bytes(data)
         print(name, w)
+    blocks()
 
 
 if __name__ == "__main__":

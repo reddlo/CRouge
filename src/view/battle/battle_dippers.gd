@@ -6,6 +6,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Frame := preload("res://src/view/battle/battle_frame.gd")
 const Motion := preload("res://src/view/common/water_motion.gd")
 const Parts := preload("res://src/view/battle/battle_parts.gd")
+const Board := preload("res://src/view/battle/battle_board.gd")
 
 static func draw(c: Control, f: Frame) -> void:
 	for side: int in 2:
@@ -125,23 +126,11 @@ static func _well(c: Control, side: int, p: Vector2, rot: float, level: float, n
 		Cut.text(c,str(i),Rect2(-26,-h/2,52,h),mini(Cut.px(37),roundi(h-4)),Cut.INK,true)
 	Cut.place(c,Vector2.ZERO)
 
-static var _box: StyleBoxFlat = null
-
-static func _plate_box() -> StyleBoxFlat:
-	if _box == null:
-		_box = StyleBoxFlat.new()
-		_box.bg_color = Cut.PAPER
-		_box.border_color = Cut.INK
-		_box.set_border_width_all(roundi(PLATE_LINE))
-		_box.set_corner_radius_all(9)
-		_box.anti_aliasing = true
-	return _box
-
 ## 刻度牌：白底墨框，格线从桶肚伸进牌里。
 static func _plate(c: Control, level: float, need: int, strike: int, filling: bool) -> void:
 	var h := 153.0 / need
 	var inner := PLATE.grow(-PLATE_LINE*0.5)
-	c.draw_style_box(_plate_box(), PLATE.grow(PLATE_LINE*0.5))
+	Board._round_rect(c, PLATE.grow(PLATE_LINE*0.5), 9.0, Cut.PAPER, PLATE_LINE)
 	for i: int in range(1,need+1):
 		var top := inner.position.y if i == need else 168-i*h
 		var bottom := 168-(i-1)*h
