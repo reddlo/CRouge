@@ -176,9 +176,9 @@ static func unit_cases() -> Array:
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
 	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
 		out.append("5 大衣夹的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [2], ["0.2 秒"], ["加成最多 28"], "5"))
+	out.append_array(_both("wutan", [2], ["攒着东西时多封"], ["加成最多 28"], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("攒着东西时多封 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
 		out.append("5 暖水瓶的「加的至多」没写秒：%s" % jar)
 	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
 	return out

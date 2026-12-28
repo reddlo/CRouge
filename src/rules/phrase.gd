@@ -23,10 +23,13 @@ const VERB_HEADS := ["在", "固定", "封住", "削掉", "吃掉", "攒", "存"
 const SEMI := "\u0001"
 ## 金币那一截的开头：拆成下一句时不加「同时」
 const MONEY_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "每打过 1 晚", "每完成 1 次委托", "架上每空", "我方每有 1 件物品", "自己每触发", "跷跷板每换"]
+## 这几个开头说的是「这张卡的主人」的金币、输赢、委托、空格，句子里没写主语。
+## 卡画在对手架子上时，界面在这几个开头前面加「对手」（「对手每有 1 金币，重量 +21」）；自己的卡不加。
+const OWNER_HEADS := ["每有 1 金币", "当天每花掉", "这一局每输", "每完成 1 次委托", "架上每空"]
 ## 「那一堆」按触发说清是哪一堆
 const EVENT_PILE := {"in_fall": "刚放下那一堆", "out_fall": "刚放下那一堆", "side_fall": "刚放下那一堆",
 	"front_fall": "刚放下那一堆", "seg_fall": "刚放下那一堆", "roll_own": "滚动那一堆", "roll_opp": "滚动那一堆",
-	"hit_own": "被动那一堆", "cross_in": "过来的那一堆", "cross_out": "过去的那一堆"}
+	"hit_own": "刚被动过的那一堆", "cross_in": "刚过来的那一堆", "cross_out": "刚过去的那一堆"}
 ## 「按那一下算」的那一下，按触发说成具体的东西
 const EVENT_NOUN := {"sink_own": "掉水块", "sink_opp": "掉水块", "sink_any": "掉水块", "in_fall": "放下那个块",
 	"out_fall": "放下那个块", "side_fall": "放下那个块", "front_fall": "放下那个块", "seg_fall": "放下那个块",
@@ -141,6 +144,23 @@ static func marks_of(s: String) -> Array:
 	return out
 
 
+## 攒了、这张卡上又没有哪句把攒的放下来或递出去：头一处「攒」后面注一句（卡面第二批盲读：「攒到什么时候放」卡上没有）。
+static func _note_no_release(c: T.Compiled, rows: Array) -> void:
+	var releases := func(x: Dictionary) -> bool: return x["a"] in ["dump", "puff"] or (x["a"] == "hand" and not x.get("pull", 0))
+	if c.abils.any(func(a): return a.acts.any(releases)):
+		return
+	for r in rows:
+		var acts: PackedStringArray = r["acts"]
+		for k in acts.size():
+			if acts[k].begins_with("攒 ") or acts[k].begins_with("攒下"):
+				acts[k] = (acts[k].trim_suffix("）") + "，" + NO_RELEASE + "）") if acts[k].ends_with("）") else (acts[k] + "（" + NO_RELEASE + "）")
+				r["acts"] = acts
+				return
+
+
+const NO_RELEASE := "自己放不下来"
+
+
 # ---------- 一个口一行 ----------
 # row：{when, trig, conds（条件的说法）, acts（每个动作一段话）, limits（句末括号里）, mod [每几次, 是不是接满, 第几次…]}
 
@@ -165,6 +185,12 @@ static func sentences(c: T.Compiled, ov: Array = [], inner: T.Compiled = null, i
 			row["when"] = INNER_ON
 			row["trig"] = INNER_ON
 			rows.append(row)
+	_note_no_release(c, rows)
+	if c.abils.any(func(a): return a.on == "start" and a.acts.any(func(x): return x["a"] == "trait" and x.get("k", "") == "sieve")):
+		for r in rows:                                   # 转来的快进它一点也留不住：不说「被快进」，说「有快进传到它这里时」（卡面第二批，竹篮）
+			if r["on"] == "wet" and r["when"] == "被快进时":
+				r["when"] = "有快进传到它这里时"
+				r["trig"] = r["when"]
 	_merge_mod(rows)
 	_merge_same(rows)
 	_merge_sub(rows)
@@ -252,6 +278,23 @@ static func _merge_capped(rows: Array) -> void:
 			return
 
 
+## 右边所有物品和左边所有物品做同一件事、数也一样：并成「左右所有物品」（卡面第二批，骨牌）。
+static func _join_sides(acts: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	var skip := -1
+	for k in acts.size():
+		if k == skip:
+			continue
+		var t := acts[k]
+		if t.begins_with("右边所有物品") and skip < 0:
+			var twin := acts.find("左边所有物品" + t.substr(6))
+			if twin > k:
+				skip = twin
+				t = "左右所有物品" + t.substr(6)
+		out.append(t)
+	return out
+
+
 static func _join_dumps(acts: PackedStringArray) -> PackedStringArray:
 	var rx := RegEx.create_from_string("^(?:让(.+?))?把攒的全部放下来，变成(\\S+)$")
 	var out := PackedStringArray()
@@ -308,6 +351,7 @@ static func ability_row(ab: T.Ability, ovs: Array = []) -> Dictionary:
 	if not acts.is_empty():
 		acts[-1] = acts[-1].trim_suffix(SEMI)
 	acts = _join_dumps(acts)
+	acts = _join_sides(acts)
 	var conds := PackedStringArray()
 	var dumps: bool = ab.acts.any(func(x): return x["a"] in ["dump", "puff", "hand"])
 	for code in ab.cond:
@@ -384,10 +428,7 @@ static func sentence(r: Dictionary) -> String:
 	var head := str(r.get("lead", ""))
 	if when != "":
 		var w := _mod_when(r, when) if not r["mod"].is_empty() else when
-		if cond_text != "" and w.begins_with("每 ") and cond_text.ends_with("时"):
-			head = cond_text.trim_suffix("时") + "的时候，" + w + "："   # 状态在前：「正对面的物品被减速或封住的时候，每 2 秒：」
-		else:
-			head = w + ("，" + cond_text if cond_text != "" else "") + "："
+		head = w + ("，" + cond_text if cond_text != "" else "") + "："   # 先说什么时候，条件跟在后面：「每 9 秒，对方更重时：」（卡面第二批）
 	elif cond_text != "":
 		head = (head + "，" if head != "" else "") + cond_text + "："
 	var out := ""
@@ -463,7 +504,7 @@ static func _mod_limits(r: Dictionary) -> PackedStringArray:
 	for k in range(1, a + 1):
 		if not bs.any(func(x): return int(x) % a == k % a):
 			skips.append(str(k))
-	out.append("每 %d 次一轮，第 %s 次不生效" % [a, "、".join(skips)])
+	out.append("每触发 %d 次，第 %s 次不生效" % [a, "、".join(skips)])
 	return out
 
 
@@ -474,7 +515,7 @@ static func _split_long(rows: Array) -> bool:
 		var acts: PackedStringArray = r["acts"]
 		if acts.size() < 2 or core_len(sentence(r)) <= MAX_CHARS:
 			continue
-		if not r["limits"].is_empty() or not r["mod"].is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）
+		if not r["limits"].is_empty() or not _mod_limits(r).is_empty():   # 有管整口的限制：不拆，限制只写一次「以上……」（统筹 12-27）；「每第三次」已经写成「每 18 秒」的照拆
 			continue
 		if str(r.get("lead", "")) == "同时":          # 不再拆出第二个「同时」：「让自己减速」说成「自己减速」放得下就并着（统筹 12-27 大滚筒）
 			var tight := PackedStringArray([acts[0]])
@@ -487,7 +528,7 @@ static func _split_long(rows: Array) -> bool:
 		while keep > 1 and core_len(sentence(_with_acts(r, acts.slice(0, keep)))) > MAX_CHARS:
 			keep -= 1
 		rows[i] = _with_acts(r, acts.slice(0, keep))
-		var passive: bool = str(r["when"]) == "" and str(r.get("lead", "")) == "" and r["conds"].is_empty()
+		var passive: bool = str(r["when"]) == "" and str(r.get("lead", "")) == "" and r["conds"].is_empty() and not r.get("again", false)
 		var lead := "" if MONEY_HEADS.any(func(h): return acts[keep].begins_with(h)) or passive else "同时"   # 开场就整场有效的拆开不写「同时」（第五轮试玩）；拆出来的那句再拆照写「同时」
 		if lead == "" and keep == acts.size() - 1 and _shape_said_before(rows, i, acts[keep]):
 			# 前面几句也放这种块：金币那截放进这一句的括号，说清只加在这一块上（念读：存钱罐「这个方块」指哪个拿不准）
@@ -531,7 +572,7 @@ static func _with_acts(r: Dictionary, acts: PackedStringArray) -> Dictionary:
 ## 去掉括号里的限制以后几个字（空格不算）：每句不超过 28 个字按这个数。一条里并了两句的，按最长那句算。
 static func core_len(t: String) -> int:
 	var bare := RegEx.create_from_string("（[^）]*）").sub(t, "", true)
-	bare = RegEx.create_from_string("，(最高 [0-9.]+%?( 重| 秒| 桶)?|(多出|少掉)的重量到 [0-9.]+ 为止|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
+	bare = RegEx.create_from_string("，(最高 [0-9.]+%?( 重| 秒| 桶| 效果)?|(多出|少掉)的重量到 [0-9.]+ 为止|每场[一两三四五六七八九十]次)(?=[。，]|$)").sub(bare, "", true)   # 句尾的限制跟括号一样不算
 	var heads := "|".join(MONEY_HEADS.map(func(h): return str(h).replace(" ", " ?")))
 	bare = RegEx.create_from_string("，(%s)[^。；]*" % heads).sub(bare, "", true)   # 金币那截跟括号一样算附带的，不算进主句字数
 	bare = bare.replace(" ", "")
@@ -647,7 +688,13 @@ static func _merge_extra(rows: Array) -> bool:
 			var cond := "、".join(b["conds"])               # 时候跟上一行一样，不再写；条件写在句首：「攒着东西时，再放一个重 68 的圆球。」
 			if not (cond.ends_with("时") or cond.ends_with("后") or cond.ends_with("以前")):
 				cond += "时"
-			nb["acts"] = PackedStringArray(["%s，%s%s" % [cond, "再" if verb else "再让", more]])   # 「再让正对面的物品倒退 6.8 秒」
+			var parts_b := PackedStringArray(b["acts"])       # 几个动作分开留着：太长时后面的能拆成「同时……」（卡面第二批，奶油派）
+			var both := RegEx.create_from_string("^(.+倒退 [0-9.]+ 秒)，(.+快进 [0-9.]+ 秒)$").search(parts_b[-1])
+			if both:                                     # 「倒退几秒，快进几秒」是一个动作两半：也分开留着
+				parts_b[-1] = both.get_string(1)
+				parts_b.append(both.get_string(2))
+			parts_b[0] = "%s，%s%s" % [cond, "再" if verb else "再让", parts_b[0]]   # 「再让正对面的物品倒退 6.8 秒」
+			nb["acts"] = parts_b
 			nb["when"] = ""
 			nb["trig"] = ""
 			nb["conds"] = PackedStringArray()
@@ -697,6 +744,8 @@ static func _merge_whens(rows: Array, short_only: bool = false) -> bool:
 				continue
 			var m := a.duplicate(true)
 			m["when"] = join_on(a["when"], b["when"])
+			if short_only and str(m["when"]).contains("、") and not str(m["when"]).contains("时、第 "):   # 顿号连两个不同的时机要读两遍：放得下就各写一句（卡面第二批）
+				continue
 			if short_only and str(m["when"]).length() > 12 and not str(m["when"]).contains("时、第 "):
 				continue
 			rows[i] = m

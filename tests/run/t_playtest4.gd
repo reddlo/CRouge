@@ -69,7 +69,7 @@ func p_plank_scale() -> void:
 	var nums := []
 	for d in [1, 3, 6, 8]:
 		var tx := SysText.plank_text("dingban", d)
-		var m := RegEx.create_from_string("最多 (\\d+) 重").search(tx)
+		var m := RegEx.create_from_string("固定这一段 (\\d+) 重量").search(tx)
 		nums.append(int(m.get_string(1)) if m else 0)
 	ok(nums[2] > 28 and nums[0] < nums[1] and nums[1] < nums[2] and nums[2] < nums[3], "定桩板的数跟着天数涨 %s" % str(nums))
 	var db := RunSys.db()
