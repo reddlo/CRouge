@@ -29,11 +29,10 @@ func _frames(n: int) -> void:
 
 
 func _settle() -> void:
-	for i in 300:
-		if not m.busy():
-			break
+	var t0 := Time.get_ticks_msec()
+	while m.busy() and Time.get_ticks_msec() - t0 < 30000:   # 按墙上的钟等：不锁帧率时 300 帧一眨眼就过了
 		await get_tree().process_frame
-	await _frames(2)
+	await _frames(3)
 
 
 func boot() -> void:
@@ -341,7 +340,8 @@ func click_zone(id: String) -> void:
 		e.global_position = at
 		get_viewport().push_input(e, true)
 		await get_tree().process_frame
-	await _frames(3)
+	await _settle()
+	page = m.stage.page()
 	print("WINDOW 点了 %s 以后的热区：" % id, (page.zones as Array).map(func(x: Dictionary) -> String: return str(x["id"])), " 层 ", page.overlay)
 
 
@@ -350,3 +350,47 @@ func workbench_numbers() -> void:
 	var page: Control = m.stage.page()
 	var shows: Array = page.changes.shows if "shows" in page.changes else []
 	print("WINDOW 改装台两张卡：", shows.map(func(c: Dictionary) -> String: return "%s n=%s" % [c.get("name", ""), c.get("n", "无")]))
+
+
+## 重玩 1 的截图：第几局的选开局页（runs 是已经打完几局），再开局看路口架子旁边那排小图标。
+func kind_page(runs: int, unlocked: Array, rank_open: int) -> void:
+	if m != null:
+		if m.lock != null:
+			m.lock.release()
+		m.queue_free()
+		await _frames(2)
+	guard = preload("res://tests/run/err_guard.gd").new()
+	OS.add_logger(guard)
+	m = load("res://src/shell/main.tscn").instantiate()
+	add_child(m)
+	m.args = {"data": "user://dev/tmp/window-kind-%d/" % runs, "no-first": true, "fresh": true, "windowed": true}
+	await _frames(6)
+	m.prefs["guide_done"] = true
+	preload("res://src/view/screens/screen.gd").guard_seconds = 0.0   # 截图脚本点得快，换屏后 0.4 秒不接主按钮那条先关掉
+	m.meta["runs"] = runs
+	m.meta["unlocked"] = unlocked
+	m.meta["rank_open"] = rank_open
+	m.meta["last_fams"] = ["滚", "摞", "溢", "憋", "套"]
+	m.new_run()
+	await _settle()
+	_note(str(m.state["phase"]) == "handle" and m.shown["body"].has("fams"), "第 %d 局停在选开局页，有三类可挑" % (runs + 1))
+
+
+func hover_zone(id: String) -> void:
+	var page: Control = m.stage.page()
+	var z: Dictionary = page.zone(id)
+	var at: Vector2 = (z["rect"] as Rect2).get_center() + page.margin if not z.is_empty() else Vector2(60, 990) + page.margin
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	get_viewport().push_input(mv, true)
+	await _frames(3)
+
+
+func hover_at(x: float, y: float) -> void:
+	var page: Control = m.stage.page()
+	var mv := InputEventMouseMotion.new()
+	mv.position = Vector2(x, y) + page.margin
+	mv.global_position = mv.position
+	get_viewport().push_input(mv, true)
+	await _frames(3)

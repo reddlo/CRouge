@@ -182,7 +182,7 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0, "last_fams": []}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -244,6 +244,7 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 			fo.append(str(f["fam"]))
 	m["fam_open_next"] = fo
 	m["later_next"] = d.get("later", [])
+	m["last_fams"] = d.get("fams", [])
 	return m
 
 

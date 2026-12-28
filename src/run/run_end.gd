@@ -124,6 +124,7 @@ static func _finish(s: Dictionary) -> void:
 	if kind == "先住下":
 		delta["last_shelf"] = last_shelf(s)
 	delta["nights"] = s["history"].size()
+	delta["fams"] = (s.get("fams", []) as Array) + ([str(s["fam5"])] if str(s.get("fam5", "")) != "" else [])   # 下一局挑一类时，至少给一类这一局没开过的
 	var held: Array = []
 	for r in s["quests"]:
 		held.append(str(r["id"]))

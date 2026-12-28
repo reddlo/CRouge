@@ -7,7 +7,7 @@ extends RefCounted
 
 const OLD_BUILD := "旧版本的这一局无法继续，已另外保存。解锁内容不受影响。"
 ## 这一版以后新加进一局状态的键和它们的默认值。新包加键时写在这里，旧包的局才接得上。
-const OPTIONAL := {}
+const OPTIONAL := {"fam_pick": {}}
 
 static var _required: Array = []
 

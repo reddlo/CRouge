@@ -98,6 +98,11 @@ static func can(s: Dictionary) -> Array:
 			var back: bool = str(now.get("then", {}).get("do", "")) == "bind" or now.get("options", []).is_empty()
 			if not bool(now.get("skip", false)) and not back:
 				out.erase("leave")
+		"handle":
+			if (s.get("fam_pick", {}) as Dictionary).get("options", []).is_empty():
+				out.erase("fam")
+			if bool(s.get("handle_fixed", false)):
+				out.erase("pick")
 		"night":
 			if now.get("acquaint", []).is_empty():
 				out.erase("acquaint")
@@ -152,7 +157,8 @@ static func top(s: Dictionary) -> Dictionary:
 	var op := RunWords.opening()
 	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "last_night": int(s["day"]) >= int(RunEconomy.e("days")), "sky": snappedf(sky, 0.01), "tonight": tonight,
-		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", ""))}
+		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", "")),
+		"fam_cards": (s.get("fams", []) + ([s["fam5"]] if str(s.get("fam5", "")) != "" else [])).map(func(f): return RunPool.fam_info(str(f)))}
 
 
 static func shelf(s: Dictionary) -> Dictionary:
@@ -204,7 +210,24 @@ static func _handle(s: Dictionary) -> Dictionary:
 	var ranks: Array = []
 	for r in RunData.get_all()["ranks"]:
 		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})
-	return {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	var out := {"options": opts, "rank": int(s["rank"]), "rank_max": RunRules.rank_max(), "ranks": ranks}
+	if bool(s.get("handle_fixed", false)):
+		out["options"] = opts.filter(func(o): return str(o["id"]) == "plain")
+	# 这一局一定开哪一类（重玩诊断 1）：三类各一句话、三件招牌；new 上一局没开过，few 图鉴里见得最少
+	var fp: Dictionary = s.get("fam_pick", {}) if s.get("fam_pick") is Dictionary else {}
+	var fams: Array = []
+	for i in (fp.get("options", []) as Array).size():
+		var o: Dictionary = fp["options"][i]
+		var info := RunPool.fam_info(str(o["fam"]))
+		info["i"] = i
+		info["new"] = bool(o.get("new", false))
+		info["few"] = bool(o.get("few", false))
+		info["items"] = (info["show"] as Array).map(func(id): return RunCards.card({"uid": 0, "id": str(id), "tier": 0, "cell": 0}))
+		fams.append(info)
+	if not fams.is_empty():
+		out["fams"] = fams
+		out["fam_i"] = int(fp.get("i", 0))
+	return out
 
 
 static func _map(s: Dictionary) -> Dictionary:

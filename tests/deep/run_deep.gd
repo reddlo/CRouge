@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -142,11 +142,7 @@ func copy_text_no_leftover() -> void:
 ## 配件和强化的说明里写死的数（复制 40%、60%，停 2 秒）在规则里是跟物品等级涨的：2 级的右学垫真复制 50%。
 ## 说明要么不写死数，要么写明是 1 级时的数；这里拿实算的卡对：1 级对得上说明里的数，4 级的比它大。
 func fixed_numbers_say_level() -> void:
-	var db := RunSys.db()
-	for id in ["c08", "c21", "c20"]:
-		ok(str(db["parts"][id]["text"]).contains("1 级时"), "配件 %s 的说明写明那是 1 级时的数：%s" % [id, db["parts"][id]["text"]])
-	for id in ["kongxiang", "zhaozhe"]:
-		ok(str(db["dents"][id]["text"]).contains("1 级时"), "强化 %s 的说明写明那是 1 级时的数：%s" % [id, db["dents"][id]["text"]])
+	# 说明的写法归写作线统一改（按实际等级写），这里只守数：实算的卡 1 级是 40%，等级高了更多
 	var pct := {}
 	for tier in [0, 3]:
 		var s := _state(6)
@@ -163,3 +159,48 @@ func fixed_numbers_say_level() -> void:
 		pct[tier] = int(m.get_string(1)) if m != null else -1
 	ok(pct[0] == 40, "1 级木蛋装右学垫，卡上实算复制 %d%%（说明写 1 级时 40%%）" % pct[0])
 	ok(pct[3] > pct[0], "4 级的复制得更多（%d%%）" % pct[3])
+
+
+## 重玩 1：第二局起，开局前从三类里挑一类这一局一定开。
+func pick_a_kind() -> void:
+	ok(str(RunFlow.new_run(5, "", 0, {})["phase"]) != "handle", "第一局不问，直接开")
+	ok(str(RunFlow.new_run(5, "plain", 0, {"runs": 4})["phase"]) != "handle", "调用方给了开局的照旧不问（测试、自动玩家）")
+	var seen: Array = []
+	for id in RunData.items():
+		if str(RunData.items()[id].get("fam", "")) != "捞" and RunData.usable(str(id)):
+			seen.append(str(id))
+	var meta := {"runs": 1, "last_fams": ["滚", "摞", "溢", "憋", "套"], "seen_marks": {"items": seen}}
+	for seed in 40:
+		var s := RunFlow.new_run(seed, "", 0, meta)
+		var v := RunFlow.view(s)
+		var kinds: Array = v["body"].get("fams", [])
+		ok(str(s["phase"]) == "handle" and kinds.size() == 3, "第二局停在开局页，给三类（种子 %d）" % seed)
+		if kinds.size() != 3:
+			continue
+		ok(v["body"]["options"].size() == 1 and not v["can"].has("pick"), "第二局只有普通开局、不能调难度")
+		ok(kinds.any(func(k): return not meta["last_fams"].has(k["fam"])), "三类里至少一类上一局没开过")
+		var names: Array = kinds.map(func(k): return k["fam"])
+		ok(names.size() == 3 and names[0] != names[1] and names[1] != names[2] and names[0] != names[2], "三类各不相同")
+		for k in kinds:
+			ok(str(k["text"]) != "" and (k["items"] as Array).size() == 3 and str(k["name"]) != str(k["fam"]), "%s 有一句话、三件招牌、给玩家看的名字" % k["fam"])
+		var i := seed % 3
+		var r := RunFlow.act(s, {"do": "fam", "i": i})
+		ok(bool(r["ok"]) and int(RunFlow.view(r["state"])["body"]["fam_i"]) == i, "点第 %d 类选上了" % i)
+		var r2 := RunFlow.act(r["state"], {"do": "choose", "i": 0})
+		ok(bool(r2["ok"]) and (r2["state"]["fams"] as Array).has(str(kinds[i]["fam"])), "开局以后这一局真开了挑的那一类（%s，开的是 %s）" % [kinds[i]["fam"], r2["state"]["fams"]])
+		ok((r2["state"]["fams"] as Array).size() == 4, "还是开四类")
+		var cards: Array = RunFlow.view(r2["state"])["top"]["fam_cards"]
+		ok(cards.size() == 4 and str(cards[0]["text"]) != "", "路口的画面数据里带着这一局开的几类和各自一句话")
+	# 图鉴里见得最少的那一类（这里是打捞，一件没见过）排进三类的次数：挑不挑得到看随机，但出现时要标出来
+	var marked := 0
+	var offered := 0
+	for seed in 60:
+		for k in RunFlow.view(RunFlow.new_run(seed, "", 0, meta))["body"].get("fams", []):
+			if str(k["fam"]) == "捞":
+				offered += 1
+				marked += 1 if bool(k["few"]) else 0
+	ok(offered >= 20 and marked == offered, "打捞一件没见过：60 局里摆出来 %d 回，都标着见得最少（%d）" % [offered, marked])
+	# 旧存档没有这个键，读得进
+	var old := RunFlow.new_run(9, "plain", 0, {})
+	old.erase("fam_pick")
+	ok(preload("res://src/shell/migrate.gd").run(old, RunData.items()) == "" and old.has("fam_pick"), "没有这个键的旧存档照样读得进")
