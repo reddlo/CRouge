@@ -84,6 +84,11 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 	if keepers.is_empty():
 		keepers = RunPeople.stall_keepers(state)
 	var who: String = RunRng.pick(state, "map", keepers)
+	# 配件放开的第二天起，路口头一个摊子一定是倒倒（只这一次）：钱还来得及花在配件上（试玩六：第 8 天才头一回见到配件）
+	if _dao_due(state) and keepers.has("倒倒"):
+		who = "倒倒"
+	if who == "倒倒" and _parts_open_day(state) > 0:
+		state["dao_shown"] = true
 	used.append(who)
 	# 每家店一条特色（stall_traits.json），路口直接写这句；「今天多卖某类」同一个路口两家不抽同一类
 	var fam := RunTraits.pick_fam(state, used) if str(RunTraits.row(who).get("kind", "")) == "fam" else ""
@@ -93,6 +98,18 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 	var line := str(tr.get("text", "")) if not tr.is_empty() else "卖 %d 件物品。" % maxi(1, n)
 	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": RunWords.shop_name(who),
 		"line": line, "reward": "买卖", "pay": {"keeper": who, "fam": fam}}
+
+
+## 配件哪天放开：第一局是教内衬那天，第二局起头一天；还没放开是 0。
+static func _parts_open_day(state: Dictionary) -> int:
+	if not (RunSys.unlocked(state, "lining") or RunSys.unlocked(state, "swap")):
+		return 0
+	return int(RunRules.FIRST_RUN_DAY["lining"]) if int(state.get("run_no", 1)) <= 1 else 1
+
+
+static func _dao_due(state: Dictionary) -> bool:
+	var open := _parts_open_day(state)
+	return open > 0 and int(state.get("day", 1)) > open and not bool(state.get("dao_shown", false))
 
 
 static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
