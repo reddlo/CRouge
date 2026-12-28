@@ -328,7 +328,7 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	var need := need_diff(s)
 	return {"foe": foe_card(s), "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
 		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": int(RunFoes.opts(s, true).get("nails", 0)),
-		"need_text": "今晚要比对方重 %d 才能装水，水位上涨后会变少" % need}
+		"need_text": "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % need}
 
 
 ## 今晚的对手，一份给白天的「看今晚的对手」和战前页共用（17 第二节 3）：名字、来历、招、整排架子、实算的卡。

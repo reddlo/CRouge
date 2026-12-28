@@ -38,7 +38,7 @@ func p_need_diff() -> void:
 	var b: Dictionary = RunFlow.view(s)["body"]
 	var line := int(RunFoes.opts(s, true)["line"])
 	ok(int(b["need_diff"]) == line and line > 0, "need_diff 是当晚的离水线 %d" % line)
-	ok(str(b["need_text"]) == "今晚要比对方重 %d 才能装水，水位上涨后会变少" % line, "need_text 现成的话")
+	ok(str(b["need_text"]) == "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % line, "need_text 现成的话")
 
 
 ## 3. 委托：背包里的也能交（事件里「交给某某」不再说架上没有合适的）；期限写「明晚前送到」；交货页「先不交」写清楚。

@@ -221,6 +221,7 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 		if plan.action.is_empty():
 			put_back(str(plan.why))
 		else:
+			_say_next = rack.not_merged(self,card,other)
 			send(plan.action)
 		return
 	pair = [card,other]
