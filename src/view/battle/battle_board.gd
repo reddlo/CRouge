@@ -143,31 +143,77 @@ static func _leverage(c: Control, f: Frame) -> void:
 		Cut.text(c,f.game.factor(key),box.grow_individual(30,0,30,0),Cut.px(25 if has_wood else 35),Cut.PAPER,true)
 	Cut.place(c,Vector2.ZERO)
 
+## 横杆（零件 rail-*.svg）：纸白直杆、墨边圆角，两头各一个敌我色挡头，每格格心一个敌我色卡口。
+## 杆身要按格数伸长，用代码画；挂钩（hook.svg）的直段按挂点距离伸长，弯头和底扣用贴图。
+const RAIL_TOP := -13.0
+const RAIL_H := 29.0
+const RAIL_LINE := 7.5
+const HOOK_SOCKET := Vector2(21,82)   # 底扣接物品处
+const HOOK_BEND := 43.0               # 直段到这里接弯头
+const STEM := 7.4
+
+## 圆角矩形：墨边 line，四角半径 r（直角矩形 + 四个圆，几何量固定，不走 StyleBox）。
+static func _round_rect(c: Control, r: Rect2, radius: float, fill: Color, line: float) -> void:
+	_round_fill(c, r, radius, Cut.INK)
+	_round_fill(c, r.grow(-line), maxf(radius-line, 0.0), fill)
+
+static func _round_fill(c: Control, r: Rect2, radius: float, color: Color) -> void:
+	if radius < 0.5:
+		c.draw_rect(r, color)
+		return
+	c.draw_rect(r.grow_individual(-radius,0,-radius,0), color)
+	c.draw_rect(r.grow_individual(0,-radius,0,-radius), color)
+	for q: Vector2 in [r.position+Vector2(radius,radius), Vector2(r.end.x-radius,r.position.y+radius),
+			r.end-Vector2(radius,radius), Vector2(r.position.x+radius,r.end.y-radius)]:
+		c.draw_circle(q, radius, color)
+
 static func _rack(c: Control, f: Frame) -> void:
+	for ref: String in f.items:
+		_hook(c, f, ref)
 	for side: int in 2:
 		var rail := f.rails[side]
 		Cut.place(c,Vector2(960+Frame.sign_side(side)*Frame.RACK_INSET,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
 		var w := rail[-1]
-		# 横杆：一根直的，上下沿平行
-		c.draw_rect(Rect2(-6,-13,w+14,29), Cut.INK)
+		var bar := Rect2(-6,RAIL_TOP,w+14,RAIL_H)
+		_round_rect(c, bar, 9.0, Cut.PAPER, RAIL_LINE)
+		for x: float in [bar.position.x+4.5, bar.end.x-30.0]:
+			_round_rect(c, Rect2(x,RAIL_TOP+3.5,25.5,22), 5.0, Cut.team(side), 5.4)
+			c.draw_circle(Vector2(x+12.75,RAIL_TOP+14.5),3.65,Cut.PAPER)
 		for i: int in rail.size()-1:
 			var x := (rail[i] + rail[i+1])*0.5
 			if rail[i+1]-rail[i] < 55:
-				c.draw_rect(Rect2(x-2,-9,4,16), Cut.PAPER)
+				c.draw_rect(Rect2(x-2,-9,4,16), Cut.INK)
 				continue
-			c.draw_rect(Rect2(x-13,-12,26,17), Cut.team(side))
-			c.draw_rect(Rect2(x-4,-14,8,12), Cut.PAPER)
+			_slot(c, x, Cut.team(side))
 		Cut.place(c,Vector2.ZERO)
 	for ref: String in f.items:
-		var hook := f.anchor(ref,"hook") + Vector2(0,4)
-		c.draw_line(Vector2(hook.x,Frame.RACK+8),hook,Cut.INK,7)
-		c.draw_rect(Rect2(hook-Vector2(10,13),Vector2(20,18)),Cut.INK)
 		var mouth := f.anchor(ref,"mouth")
+		var hook := f.anchor(ref,"hook")
 		if absf(hook.x - mouth.x) < 25:
 			mouth.x += 23
 		var w: Dictionary = f.state.water.get(ref,{})
 		if w and int(w.rate) and f.tick >= int(w.since) and f.game.water_at(ref,f.tick) < w.cap:
 			_rain(c,mouth,f.tick,mini(3, int(f.game.cards[ref].cells)+1),int(w.rate), f.power)
+
+## 卡口：rail 零件的 slot 层，格心在 x，杆轴在 0。
+static func _slot(c: Control, x: float, color: Color) -> void:
+	var pts := PackedVector2Array([Vector2(x-12,-10.2),Vector2(x+12,-10.2),Vector2(x+10.5,8),
+		Vector2(x+5,12),Vector2(x-5,12),Vector2(x-10.5,8)])
+	c.draw_colored_polygon(pts, color)
+	pts.append(pts[0])
+	c.draw_polyline(pts, Cut.INK, 5.1, true)
+	c.draw_rect(Rect2(x-3.3,-7.5,6.6,11.4), Cut.PAPER)
+
+## 挂钩：直段从杆里伸到弯头，弯头和底扣用贴图；离杆太近时整只等比缩小，弯头不钻进杆里。
+static func _hook(c: Control, f: Frame, ref: String) -> void:
+	var at := f.anchor(ref,"hook") + Vector2(0,9)
+	var room := at.y - (Frame.RACK + RAIL_TOP + RAIL_H) - 4.0
+	var k := clampf(room / (HOOK_SOCKET.y - HOOK_BEND), 0.5, 1.0)
+	var bend := at + Vector2(0, -(HOOK_SOCKET.y - HOOK_BEND)*k)
+	c.draw_line(Vector2(at.x, Frame.RACK), bend + Vector2(0,1), Cut.INK, STEM*k)
+	Cut.place(c, at, 0, Vector2.ONE*k)
+	Parts.put(c, "hook", -HOOK_SOCKET)
+	Cut.place(c, Vector2.ZERO)
 
 static func focus_pair(c: Control, f: Frame) -> void:
 	if not f.items.has(f.hover):
@@ -220,8 +266,7 @@ static func _nails(c: Control, f: Frame) -> void:
 	_nail_meter(c,f)
 	for i: int in count:
 		var p := f.board(Vector2(-604+56*i,32))
-		Cut.slab(c,Rect2(p-Vector2(16,11),Vector2(33,37)),Cut.FOE)
-		Blocks.nail(c,p,1.18,-0.11 if i%2 else 0.1)
+		Blocks.nail(c,p,1.0,f.angle+(-0.06 if i%2 else 0.05),true)
 	if count > 0:
 		# 钉在对面梢段的板前。那一段亮倍数牌时让给牌子，钉子本身仍看得见。
 		var tabs := _tabs(f)

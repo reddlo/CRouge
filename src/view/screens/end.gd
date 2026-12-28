@@ -7,6 +7,8 @@ const TITLES := {"先住下":"输了：被拴在晒场","动了一下":"赢了�
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
 var world := preload("res://src/view/screens/scenery.gd").new()
+const BattleParts := preload("res://src/view/battle/battle_parts.gd")
+const BattleFrame := preload("res://src/view/battle/battle_frame.gd")
 var selected: int
 var progress: float
 var swallowing: bool
@@ -77,10 +79,10 @@ func paint() -> void:
 	if still:
 		world.paint(self,margin,1.0)
 		ending_motion()
-	elif str(body.kind) in ["","<null>"] and ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+	elif str(body.kind) in ["","<null>"] and PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
 		low_board()
 	else:
-		if ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		if PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
 			# 吞物品那段：天、远景、水用新的最低处整张，板照转（板本身还是程序画的，等板单独出图再换）
 			if world.key != "fengkoujia":
 				world.still("fengkoujia")
@@ -186,7 +188,7 @@ var _clock: float = 0.0
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if motion > 0 and MOVES.has(world.key) and ResourceLoader.exists("res://assets/art/scenes/v3/%s.png" % world.key):
+	if motion > 0 and MOVES.has(world.key) and PackedArt.exists("res://assets/art/scenes/v3/%s.png" % world.key):
 		_clock += delta
 		set_process(true)
 		queue_redraw()
@@ -194,7 +196,7 @@ func _process(delta: float) -> void:
 func ending_motion() -> void:
 	var gid: String = str(MOVES.get(world.key,""))
 	var path: String = "res://assets/art/scenes/v3/%s-%s.png" % [world.key,gid]
-	if gid == "" or not ResourceLoader.exists(path):
+	if gid == "" or not PackedArt.exists(path):
 		return
 	if _end_meta.is_empty():
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/scenes/v3/meta.json"))
@@ -241,12 +243,11 @@ func ending_board() -> void:
 		standing("垫子",512,553,542,"rest")
 		person("提手",Rect2(274,570,394,394))
 		return
-	shape([196,1081,439,787,516,802,727,1081],INK)
 	var angle: float = smoothstep(0.52,0.94,progress)*0.118
 	if body.kind == "本户":
 		angle = 0.26
+	_new_board(angle)
 	draw_set_transform(margin+PIVOT,angle)
-	beam(Rect2(-margin.x-510,0,margin.x+902,90))
 	if not cards.is_empty():
 		person("提手",Rect2(-154,-400,505,505))
 		if swallowing:
@@ -261,6 +262,18 @@ func ending_board() -> void:
 		person("提手",Rect2(-221,-415,578,578),pose)
 	draw_set_transform(margin)
 
+
+## 板和支架用战斗的新零件（统筹 12-28）：两条木腿放大到脚底落到画面底边，板右头（我方端箍）在支点右边 392，
+## 左头伸出画面外。板的上沿中心对着支点转。
+const BOARD_RIGHT := 392.0
+const LEG_SCALE := 1.41
+
+func _new_board(angle: float) -> void:
+	draw_set_transform(margin+PIVOT,0,Vector2.ONE*LEG_SCALE)
+	BattleParts.put(self,"support",BattleParts.SUPPORT_AT-BattleFrame.PIVOT)
+	draw_set_transform(margin+PIVOT,angle)
+	BattleParts.put(self,"plank",Vector2(BOARD_RIGHT-BattleParts.PLANK_AXIS.x*2,0))
+	draw_set_transform(margin)
 
 func draw_swallow(angle: float) -> void:
 	var t: float = smoothstep(0.0,0.58,progress)

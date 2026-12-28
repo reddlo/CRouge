@@ -760,6 +760,12 @@ func _p6() -> void:
 			if event.k == "没成":
 				await _moment("05-miss-"+label,int(event.i),0.4)
 				break
+	for label: String in ["planks","day8-1","strong8"]:
+		_start(label)
+		for event: Dictionary in rec.log:
+			if str(event.get("s","")) in view.replay.planks and not event.k in ["应","响","没成","到头"] and int(event.get("t",0)) > 0:
+				await _moment("06-plank-"+label,int(event.i),0.5)
+				break
 
 func _outcome() -> void:
 	_start("day3-1")

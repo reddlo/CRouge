@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="68" viewBox="0 0 105 68" data-at="23 196" data-pivot="52.5 34.0" data-margins="19 16 20 20" data-stretch="19 16 66 32" data-stretch-axes="xy" stroke-linecap="round" stroke-linejoin="round">
+  <title>类型选中底</title>
+  <g transform="translate(-23 -196) scale(1.5)">
+    <g transform="translate(17.4 133) rotate(0) scale(1 1)">
+      <path d="M0 3.72 Q0 0 3.72 0H62.28Q66 0 66 3.72V34L60 40 H3.72 Q0 40 0 36.28Z" fill="#e6e7d4" stroke="#181926" stroke-width="2.6" />
+    </g>
+  </g>
+</svg>

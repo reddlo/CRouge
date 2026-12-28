@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1ta3u0l6epao"
-path="res://.godot/imported/ending_flat-sealed.png-46abd7991b30ec9057e18326e34ffb50.ctex"
+path.bptc="res://.godot/imported/ending_flat-sealed.png-46abd7991b30ec9057e18326e34ffb50.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/art/scenes/v3/ending_flat-sealed.png"
-dest_files=["res://.godot/imported/ending_flat-sealed.png-46abd7991b30ec9057e18326e34ffb50.ctex"]
+dest_files=["res://.godot/imported/ending_flat-sealed.png-46abd7991b30ec9057e18326e34ffb50.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

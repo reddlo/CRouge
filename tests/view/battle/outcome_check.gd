@@ -90,7 +90,7 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 	var raw := "我方变得更重时：在对方外侧放一个重 9 的方块"
 	var card := Replay.foe_voice({"says":[{"text":raw,"marks":Replay.Phrase.marks_of(raw)}]})
 	var said: Dictionary = card.says[0]
-	if said.text != "它变得更重时：在你的外侧放一个重 9 的方块":
+	if said.text != "对手变得更重时：在你的外侧放一个重 9 的方块":   # 写作线 12-27：对手一边叫「对手」不叫「它」
 		bad.append("对方的卡没换口气：" + str(said.text))
 	if not said.marks.any(func(m: Dictionary) -> bool: return m.kind == "num" and int(m.at) == said.text.find("9")):
 		bad.append("换口气后上色位置没重算")

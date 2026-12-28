@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1248" height="55" viewBox="0 0 1248 55" data-at="15 414" data-pivot="624.0 27.5" data-margins="48 12 48 40" data-stretch="48 12 1152 3" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>通栏图鉴搁板</title>
+  <g transform="translate(-15 -414) scale(1.5)">
+    <path d="M18 279.6667h10v23l-5 6 -5 -6Z" fill="#594469" stroke="#181926" stroke-width="2.3" />
+    <circle cx="23" cy="297.6667" r="2.1" fill="#fffcf3" />
+    <path d="M824 279.6667h10v23l-5 6 -5 -6Z" fill="#594469" stroke="#181926" stroke-width="2.3" />
+    <circle cx="829" cy="297.6667" r="2.1" fill="#fffcf3" />
+    <rect x="13.35" y="281.0167" width="825.3" height="9.3" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="2.7" />
+    <circle cx="22" cy="283.9867" r="1.272" fill="#181926" />
+    <circle cx="830" cy="283.9867" r="1.272" fill="#181926" />
+    <rect x="25" y="278.6667" width="14" height="13" rx="1" fill="#594469" stroke="#181926" stroke-width="2.4" />
+    <circle cx="32" cy="285.1667" r="2.2" fill="#fffcf3" />
+    <rect x="805" y="278.6667" width="14" height="13" rx="1" fill="#594469" stroke="#181926" stroke-width="2.4" />
+    <circle cx="812" cy="285.1667" r="2.2" fill="#fffcf3" />
+  </g>
+</svg>

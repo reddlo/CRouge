@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1084" height="71" viewBox="0 0 1084 71" data-at="176 615" data-pivot="542.0 35.5" data-margins="122 21 288 44" data-stretch="122 21 674 6" data-stretch-axes="x" stroke-linecap="round" stroke-linejoin="round">
+  <title>对方木板</title>
+  <g transform="translate(-176 -615) scale(1.5)">
+    <rect x="120.6667" y="413.66" width="716" height="40" rx="3" fill="#fffcf3" stroke="#181926" stroke-width="4" />
+    <rect x="122.6667" y="440.26" width="712" height="11.4" rx="0" fill="#dcd7c9" />
+    <path d="M122.6667 440.7h712" fill="none" stroke="#181926" stroke-width="2.08" />
+    <path d="M143 427h26m6 0h7M663 430h28m6 0h5" fill="none" stroke="#181926" stroke-width="1.7" />
+    <circle cx="130" cy="427" r="3.6" fill="#181926" />
+    <circle cx="130" cy="427" r="1.584" fill="#fffcf3" />
+    <circle cx="827" cy="427" r="3.6" fill="#181926" />
+    <circle cx="827" cy="427" r="1.584" fill="#fffcf3" />
+  </g>
+</svg>

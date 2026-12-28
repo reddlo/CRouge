@@ -334,7 +334,7 @@ static func _water(f: Frame, e: Dictionary, src: String) -> String:
 				return "%s 让%s的桶洒光了" % [src,Cut.who(side)]
 			return "%s 让%s的桶%s %s" % [src,Cut.who(side),"只剩" if e.k == "断" else "装到",amount]
 		"崩": return "崩了一根钉子，还剩 %d 根" % int(e.n) if e.n else "钉子崩光了，板子动了！"
-		"没成","到头": return "%s：%s" % [src,MissWords.plain(str(e.x.why),f.game.actor_side(e.s))]
+		"没成","到头": return MissWords.line_of(f.game,e)
 		_: return "先装满 3 桶水的一方获胜"
 
 ## 收场的结果：大字胜利或失败，拿到什么、还能输几次；大按钮「继续」，旁边小的「重看战斗」。

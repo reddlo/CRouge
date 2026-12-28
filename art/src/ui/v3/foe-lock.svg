@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="55" viewBox="0 0 60 55" data-at="1431 444" data-pivot="30 27" stroke-linecap="round" stroke-linejoin="round">
+  <title>封住标记</title>
+  <g transform="translate(30 27) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(0.81)">
+      <rect x="-20" y="-17" width="40" height="34" rx="5" fill="#594469" stroke="#181926" stroke-width="3.5" />
+      <g transform="translate(0 -1) rotate(0) scale(1.0455)">
+        <path d="M-9 -3H9V9H-9ZM-6 -3V-5C-6 -12 6 -12 6 -5V-3M0 1V4" fill="none" stroke="#fffcf3" stroke-width="2.95" />
+      </g>
+    </g>
+  </g>
+</svg>

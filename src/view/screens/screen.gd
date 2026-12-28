@@ -3,6 +3,8 @@ extends "res://src/view/screens/press.gd"
 signal acted(action: Dictionary)
 
 const L := preload("res://src/view/screens/layout16.gd")
+const Mini := preload("res://src/view/battle/seesaw_mini.gd")
+const UI := preload("res://src/view/screens/ui_kit.gd")
 const REQUIRED := {
 	"handle":"options", "map":"options", "shop":"who line goods reroll",
 	"event":"who stage lines choices reply", "pick":"ask options skip", "plank":"options laid",
@@ -262,10 +264,11 @@ func zones_hint_missing() -> bool:
 func _process(delta: float) -> void:
 	turn = maxf(0,turn-delta*(4.8 if motion == 2 else 10.0))
 	pulse = maxf(0,pulse-delta*4)
+	_money_bump = maxf(0,_money_bump-delta*2.5)
 	_notice = maxf(0,_notice-delta)
 	if _notice == 0:
 		message = ""
-	set_process(turn > 0 or pulse > 0 or _notice > 0)
+	set_process(turn > 0 or pulse > 0 or _notice > 0 or _money_bump > 0)
 	queue_redraw()
 
 func show_error(why: String) -> void:
@@ -593,41 +596,40 @@ func _bar(a: Vector2, b: Vector2, thick: float, color: Color = INK) -> void:
 	var n: Vector2 = (b-a).normalized().orthogonal()*thick*0.5
 	draw_colored_polygon(PackedVector2Array([a+n,b+n,b-n,a-n]),color)
 
-## 装水的半幅：支架、板、两头各吊一只桶，底下一道水。tipped：你这头（左）多压一件，板歪下去，
-## 左边的桶刚好碰到水、桶里进了水；没歪时两只桶都悬在水面上方一点。
+## 装水的半幅：战斗的新跷跷板（木腿、纸白板、箍桶、白底刻度）缩进 r，底下一道水。我方在右。
+## tipped：我这头多压一块，板歪下去，我方的桶底刚好进水、桶里进了半格；没歪时两只桶都悬在水面上方。
+const SEESAW_W := 1880.0   # 战斗坐标里整架的宽（两只桶外沿）
+const SEESAW_H := 560.0
+
 func _seesaw(r: Rect2, tipped: bool) -> void:
 	var h: float = r.size.y
 	var water_y: float = r.position.y+h*0.74
 	draw_rect(Rect2(r.position.x,water_y,r.size.x,r.end.y-water_y),WATER)
-	var c := Vector2(r.get_center().x,r.position.y+h*0.36)
-	shape([c.x,c.y,c.x+h*0.1,water_y,c.x-h*0.1,water_y],INK)
-	var half: float = r.size.x*0.42
-	var rope: float = h*0.12
-	var bh: float = h*0.2
-	var gap: float = water_y-(c.y+rope+bh)
-	var tilt: float = asin(clampf((gap+h*0.05)/half,0.0,0.45)) if tipped else 0.0
-	var left: Vector2 = c+Vector2(-cos(tilt),sin(tilt))*half
-	var right: Vector2 = c+Vector2(cos(tilt),-sin(tilt))*half
-	_bar(left,right,maxf(8,h*0.06))
-	var bw: float = h*0.24
-	for end: Vector2 in [left,right]:
-		var top := Vector2(end.x,end.y+rope)
-		draw_line(end,top,INK,4)
-		var wet: bool = tipped and end == left
-		shape([top.x-bw*0.5,top.y,top.x+bw*0.5,top.y,top.x+bw*0.36,top.y+bh,top.x-bw*0.36,top.y+bh],INK)
-		var inner_top: float = top.y+bh*(0.45 if wet else 1.0)
-		shape([top.x-bw*0.38,top.y+5,top.x+bw*0.38,top.y+5,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],PAPER)
-		if wet:
-			var k: float = (inner_top-top.y)/bh
-			shape([top.x-bw*(0.38-0.09*k),inner_top,top.x+bw*(0.38-0.09*k),inner_top,top.x+bw*0.29,top.y+bh-5,top.x-bw*0.29,top.y+bh-5],WATER)
-			for side: float in [-1.0,1.0]:
-				_bar(Vector2(top.x+side*bw*0.45,water_y-4),Vector2(top.x+side*bw*0.75,water_y-h*0.1),5)
-	# 板上压的块：两边各一块；歪的那幅你这头多一块
-	var spots: Array = [c.lerp(left,0.8),c.lerp(right,0.8)]
+	var k: float = minf(r.size.x/SEESAW_W,h/SEESAW_H)
+	var pivot := Vector2(r.get_center().x,water_y-295*k)
+	var angle: float = 0.0
 	if tipped:
-		spots.append(c.lerp(left,0.45))
-	for p: Vector2 in spots:
-		_weight(p,h*0.17)
+		# 桶底（挂点下 190）落到水面下一点
+		angle = atan(((water_y+12*k)-(pivot.y+(23+190)*k))/(Mini.Frame.RADIUS*k))
+	var base := Transform2D(0.0,Vector2(k,k),0.0,margin+pivot)
+	var load := func(plank: Transform2D) -> void:
+		draw_set_transform_matrix(plank)
+		var spots: Array = [-520.0,520.0]
+		if tipped:
+			spots.append(300.0)
+		for x: float in spots:
+			_block(Vector2(x,0),150.0)
+	Mini.draw(self,base,angle,[0.5 if tipped else 0.0,0.0],3,load)
+	draw_set_transform(margin)
+
+## 压在板上的一块（战斗新块的样子）：墨黑圆角方块加一道白高光，底边贴着 p。
+func _block(p: Vector2, size: float) -> void:
+	var r := Rect2(p.x-size*0.5,p.y-size,size,size)
+	for q: Vector2 in [r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)]:
+		draw_circle(q+(r.get_center()-q).sign()*size*0.06,size*0.06,INK)
+	draw_rect(Rect2(r.position.x,r.position.y+size*0.06,size,size*0.88),INK)
+	draw_rect(Rect2(r.position.x+size*0.06,r.position.y,size*0.88,size),INK)
+	draw_line(r.position+Vector2(size*0.15,size*0.15),r.position+Vector2(size*0.42,size*0.15),PAPER,size*0.06)
 
 ## 压在板上的一块：墨框白心，底边贴着 p。
 func _weight(p: Vector2, size: float) -> void:
@@ -778,7 +780,7 @@ func header(_desk: bool = true) -> void:
 	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
 	words(Rect2(x,4,170,76),step,26,PAPER)
 	x += 176
-	words(Rect2(x,4,200,76),"%d 金币" % int(top.money),32,PAPER,true)
+	money_block(Rect2(x,4,200,76))
 	x += 206
 	var lost: int = int(top.high)
 	var limit: int = int(top.high_max)
@@ -795,6 +797,26 @@ func header(_desk: bool = true) -> void:
 	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
 	system_keys()
 
+## 第六轮试玩二 8：「剩余 N 金币：开局增加 M 重量」两位玩家都到第五天才看到。挪到顶栏金币底下一小行，
+## 金币一变（买、卖、得钱）整块跳一下。
+var _money_seen: int = -1
+var _money_bump: float = 0.0
+func money_block(r: Rect2) -> void:
+	var money: int = int(top.money)
+	if _money_seen >= 0 and money != _money_seen:
+		_money_bump = 1.0
+		set_process(true)
+	_money_seen = money
+	var pressure: Variant = top.get("money_pressure")
+	var lift: float = 0.0   # 字不挪（挪出信息栏会被出框检查抓），只闪底色
+	if _money_bump > 0:
+		draw_rect(Rect2(r.position.x-6,r.position.y+2-lift,r.size.x,r.size.y-4),Color(LIVE,0.55*_money_bump))
+	if pressure == null:
+		words(Rect2(r.position.x,r.position.y-lift,r.size.x,r.size.y),"%d 金币" % money,32,PAPER,true)
+		return
+	words(Rect2(r.position.x,r.position.y-2-lift,r.size.x,46),"%d 金币" % money,32,PAPER,true)
+	words(Rect2(r.position.x,r.position.y+44-lift,r.size.x,30),"开局 +%d 重量" % int(pressure),20,WATER,true)
+
 func system_keys() -> void:
 	var area: Rect2 = L.SYS
 	draw_rect(Rect2(area.position.x,-margin.y,area.size.x+margin.x,area.size.y+margin.y),INK.lerp(PAPER,0.22))
@@ -806,11 +828,21 @@ func system_keys() -> void:
 			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
 		sys_key(id,r,L.SYS_KEYS[k][1])
 
-## 系统键：细线描边、没有实心底、字小。
+## 系统键（统筹 12-28 界面零件）：btn-system 四种状态，左边一个细线白图标，字在右边。
+const SYS_ICONS := {"seen":"sys-book","terms":"sys-word","settings":"sys-gear","pause":"sys-pause"}
+
 func sys_key(id: String, r: Rect2, label: String) -> void:
-	var hot: bool = focus_id == id
-	draw_rect(r,PAPER if hot else Color(PAPER,0.7),false,2)
-	words(r.grow(-4),label,24,PAPER,false,1)
+	var down: bool = str(pressed.get("id","")) == id
+	UI.draw(self,"btn-system-"+UI.state(true,down,focus_id == id),r)
+	var dy: float = 4.0 if down else 0.0
+	var icon: String = str(SYS_ICONS.get(id,""))
+	# 大字号下「名词解释」放不下图标就只写字（字不缩）
+	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
+		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
+	else:
+		# 图标缩到 26 见方贴左边，字从图标右边起、两边各留出一截，不贴框
+		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17+dy,26,26))
+		words(Rect2(r.position.x+32,r.position.y+dy,r.size.x-38,r.size.y),label,24,PAPER,false,1)
 	var action: Dictionary = {"do":id} if id in ["seen","settings","pause"] else {}
 	target(id,r,action)
 
@@ -841,6 +873,10 @@ func mine_edge() -> void:
 	draw_line(Vector2(-margin.x,L.MINE_Y),Vector2(1920+margin.x,L.MINE_Y),INK,6)
 
 func life(at: Vector2, lost: bool) -> void:
+	if UI.has("life-full"):
+		# 零件是 64 见方（含留白），杯身约 46 宽：中心对着原来那只杯子的中心
+		UI.at(self,"life-lost" if lost else "life-full",at+Vector2(24,26))
+		return
 	if lost:
 		shape([0,48,6,12,14,5,36,4,42,12,47,47],PAPER,at)
 		shape([8,47,12,17,18,11,33,11,37,17,40,48],PLUM,at)
@@ -919,6 +955,9 @@ const IDLE_INK := Color("5f5b66")
 
 func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 		live: bool = false, why: String = "", point: int = 36) -> void:
+	if UI.has("btn-next-normal"):
+		_kit_button(id,rect,label,action,live,why,point)
+		return
 	var active: bool = live and why.is_empty() and primary(id)
 	var fill: Color = LIVE if active else INK
 	var fg: Color = INK if active else PAPER
@@ -945,6 +984,43 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 		words(Rect2(rect.position+Vector2(0,rect.size.y*0.5),Vector2(rect.size.x,rect.size.y*0.5)),why,24,fg,false,1)
 	else:
 		words(rect.grow(-4),label+" · "+why,24,fg,false,1)
+	target(id,rect,action,why)
+
+## 界面零件的按键（统筹 12-28）：主按钮用 btn-next（橙），别的用 btn-action（墨）；四种状态按能不能点、
+## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
+const IDLE_TEXT := Color("63606a")
+const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note"}
+
+func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
+	var active: bool = live and why.is_empty() and primary(id)
+	var group: String = "btn-next-" if active or (live and why != "") else "btn-action-"
+	var down: bool = str(pressed.get("id","")) == id and why == ""
+	UI.draw(self,group+UI.state(why == "",down,focus_id == id),rect)
+	var fg: Color = INK if active else PAPER
+	if why != "":
+		fg = IDLE_TEXT
+	var box: Rect2 = rect
+	if down:
+		box.position.y += 4
+	var narrow: bool = rect.size.x < 320
+	var icon: String = str(BUTTON_ICONS.get(id,""))
+	if icon != "" and group == "btn-action-":
+		# 操作键的图标在左边：整行离左边 36，半行、三列离左边 24；字在剩下那截居中
+		var inset: float = 36.0 if rect.size.x >= 400 else 24.0
+		var size: Vector2 = UI.size(icon)
+		UI.at(self,icon,Vector2(box.position.x+inset+size.x*0.5,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
+		box = box.grow_individual(-(inset+size.x),0,0,0) if narrow else box.grow_individual(-(inset+size.x),0,-(inset+size.x),0)
+	if group == "btn-next-" and rect.size.x >= 320:
+		# 下一步键右边一个图标（中心离右边 39）；不能点时换封签
+		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
+		box = box.grow_individual(-60,0,-60,0) if box.size.x > 420 else box
+	if why == "":
+		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+	elif rect.size.y >= 80 or narrow:
+		words(Rect2(box.position,Vector2(box.size.x,box.size.y*0.5)),label,24 if narrow else 28,fg,true,1)
+		words(Rect2(box.position+Vector2(0,box.size.y*0.5),Vector2(box.size.x,box.size.y*0.5)),why,24,fg,false,1)
+	else:
+		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)
 
 func open_panel(id: String) -> void:

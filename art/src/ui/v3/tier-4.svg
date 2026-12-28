@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="68" viewBox="0 0 56 68" data-at="284 901" data-pivot="28 45" stroke-linecap="round" stroke-linejoin="round">
+  <title>满级</title>
+  <g transform="translate(28 45) scale(1.5)">
+    <g transform="translate(0 0) rotate(0) scale(1)">
+      <rect x="-13" y="-12" width="26" height="24" rx="3" fill="#748249" stroke="#fffcf3" stroke-width="1.4" />
+      <path d="M-13 -11L-16 -23L-7 -19L0 -27L7 -19L16 -23L13 -11Z" fill="#748249" stroke="#181926" stroke-width="2" />
+      <path d="M-6 -16H6" fill="none" stroke="#fffcf3" stroke-width="2.65" />
+      <g transform="translate(-5.6941 8.8657) scale(0.0187 -0.0187)">
+        <g transform="translate(0 0)">
+          <path d="M22 203V309L267 721L298 745H473L501 728V509L467 492L442 441L475 457L501 440V321H555L583 304V214L566 186H501V28L484 0H363L335 17V186H247L230 220L179 245L195 212L178 186H50ZM335 442V455L336 468V482L337 497L338 513V528L339 543L340 557V571L341 584V596H337L332 585L328 575L323 564L318 553L313 543L308 532L303 521L298 511L293 500L288 489L282 479L277 468L206 345L209 321H335V430Z" fill="#fffcf3" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
