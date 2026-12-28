@@ -676,6 +676,11 @@ func m_map_no_repeat() -> void:
 			by_day[day] = today
 	ok(same_day == 0, "路口 同一天摆过没选的「事」不再摆（%d 次）" % same_day)
 	ok(cross_day == 0, "路口 第一局头三天场面够就不跨天重摆（%d 次）" % cross_day)
+	# 牌上那句要真的送到界面（day7 漏传，标签在真局里从没出过）
+	var s8 := RunFlow.new_run(700, "plain", 0, {"runs": 0})
+	s8["phase"] = "map"
+	s8["now"] = {"options": [{"i": 0, "kind": RunMap.KIND_EVENT, "place": "当中", "who": "", "name": "试", "line": "试。", "reward": "", "pay": {}, "last": RunMap.LAST_CHANCE}]}
+	ok(str(RunView._map(s8)["options"][0].get("last", "")) == RunMap.LAST_CHANCE, "路口 「今天过了就没了」传到界面")
 	ok(filler == 120 and no_tag == 0, "路口 第一天的「凑数」第一步、最后一步各摆一次，最后那次写「今天过了就没了」（60 局共 %d 次，没写 %d 次）" % [filler, no_tag])
 
 
