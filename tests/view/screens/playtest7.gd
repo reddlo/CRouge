@@ -4,7 +4,7 @@ extends "res://tests/view/screens/round3.gd"
 const UI := preload("res://src/view/screens/ui_kit.gd")
 
 func run() -> void:
-	for name: String in ["s1","s2","s3","b1","b1_switch","b2","b3","b4"]:
+	for name: String in ["s1","s2","s3","b1","b1_switch","b2","b3","b3_foot","b4"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -146,6 +146,34 @@ func b3() -> void:
 	check(bool(drawer.get("no_inner",false)) and not bool(box.get("no_inner",false)),"抽屉、套盒的 no_inner 不对")
 	check(Copy.badges(drawer).any(func(b: Dictionary) -> bool: return str(b.text) == "里面不能放物品"),"抽屉卡头没写「里面不能放物品」")
 	check(not Copy.badges(box).any(func(b: Dictionary) -> bool: return str(b.text) == "里面不能放物品"),"套盒也写了「里面不能放物品」")
+
+## 统筹 12-29：抽屉多了那行标签以后，名词解释压到右侧卡底的厚边。放不下就少写一条，不压边。两种字号、四级。
+func b3_foot() -> void:
+	var low := 0
+	for big: bool in [false,true]:
+		for tier: int in 4:
+			Notes.reset()
+			var v: Dictionary = Samples.data("shop")
+			var card: Dictionary = RunCards.card({"id":"chouti","tier":tier,"uid":900+tier})
+			v.body.goods[0].card = card
+			var page: Screen = await open(v,big)
+			page.trigger("good0")
+			await redraw(page)
+			await redraw(page)
+			var peek: Variant = page.get("peek")
+			check(peek != null and not peek.side_rows.is_empty(),"点了抽屉右边没出说明卡")
+			if peek == null:
+				page.free()
+				continue
+			var frame: Rect2 = page.reading_area()
+			for e: Dictionary in peek.audit:
+				if e.rect.position.y > frame.get_center().y:
+					low += 1
+				if peek.side_rows.any(func(r: Dictionary) -> bool: return r.box == e.box):
+					continue
+				check(e.rect.end.y <= frame.end.y-18,"抽屉 %d 级小字压到卡底：%s（大字号 %s）" % [tier+1,e.text,big])
+			page.free()
+	check(low > 0,"这几张卡下半截没有字，等于没查")
 
 ## 第二位四：架子还没长到第 7 格，「外侧」那一段写浅、注明「第 7 格起」；长到了就照常。两种字号。
 func b4() -> void:

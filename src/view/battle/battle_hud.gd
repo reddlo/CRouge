@@ -404,7 +404,8 @@ static func push_line(f: Frame, winner: int) -> String:
 	var where := ""
 	if int(top.seg) > 0:
 		# 第七轮试玩：「放了 552」读不出算没算倍数。写原重，再说落在哪段、那段再算几倍
-		where = "，%s%s，再算 ×%d" % ["都落在" if float(top.share) >= 0.95 else "大多落在",Frame.SEGMENTS[int(top.seg)],int(top.arm)]
+		where = "，%s%s，%s ×%d" % ["都落在" if float(top.share) >= 0.95 else "大多落在",Frame.SEGMENTS[int(top.seg)],
+			"再算" if int(top.arm) > 1 else "只算",int(top.arm)]
 	var head := "压你最多的是%s" if winner == 1 else "我方最出力的是%s"
 	return (head % f.game.label(str(top.ref)))+"：放了 %d 重%s" % [int(top.total),where]
 
