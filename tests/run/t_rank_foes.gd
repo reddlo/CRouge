@@ -83,12 +83,12 @@ func p_first_run_soft() -> void:
 			n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[int(u["tier"])])
 		return n
 	for day in range(1, 9):
-		var pct := RunFoes.first_run_pct(day)
+		var pct := RunFoes.soft_pct({"rank": 0, "run_no": 1}, day)
 		var softer := 0
 		for x in _sets(day):
 			var first := RunFoes.rank_items({"rank": 0, "run_no": 1}, x)
-			var later := RunFoes.rank_items({"rank": 0, "run_no": 2}, x)
-			ok(_ids(later) == _ids(x["items"]), "第二局起不放软：%s" % x["id"])
+			var later := RunFoes.rank_items({"rank": 0, "run_no": 2, "rank_open": 1}, x)
+			ok(_ids(later) == _ids(x["items"]), "赢过以后不放软：%s" % x["id"])
 			ok(first.size() == later.size(), "放软不拿件：%s" % x["id"])
 			ok(pts.call(first) <= pts.call(later), "头一局不比第二局重：%s" % x["id"])
 			softer += int(pts.call(first) < pts.call(later))
@@ -122,3 +122,47 @@ func p_rank4_line() -> void:
 		ok(int(RunFoes.opts(a, true)["line"]) == base, "第 3 档第 %d 晚门槛照旧" % day)
 		ok(int(RunFoes.opts(b, true)["line"]) > base, "第 4 档第 %d 晚门槛更高" % day)
 		ok(RunView.need_diff(b) == int(RunFoes.opts(b, true)["line"]), "第 4 档第 %d 晚战前那句读的是同一个数" % day)
+
+
+## 第 0 档三段：头一局、还没赢下过第八晚、赢过。三段各自生效；赢过一次以后不再放软；中途退出再进来不变。
+func p_three_stages() -> void:
+	ok(RunFoes.soft_stage({"run_no": 1, "rank_open": 0}) == "first", "头一局是 first")
+	ok(RunFoes.soft_stage({"run_no": 4, "rank_open": 0}) == "unwon", "打过几局还没赢过是 unwon")
+	ok(RunFoes.soft_stage({"run_no": 4, "rank_open": 1}) == "won", "赢过一次是 won")
+	var cost: Array = RunEconomy.e("tier_cost")
+	var pts := func(items: Array) -> int:
+		var n := 0
+		for u in items:
+			n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[int(u["tier"])])
+		return n
+	for day in [3, 4, 5]:
+		var a := 0
+		var b := 0
+		var c := 0
+		for x in _sets(day):
+			a += pts.call(RunFoes.rank_items({"rank": 0, "run_no": 1, "rank_open": 0}, x))
+			b += pts.call(RunFoes.rank_items({"rank": 0, "run_no": 2, "rank_open": 0}, x))
+			c += pts.call(RunFoes.rank_items({"rank": 0, "run_no": 2, "rank_open": 1}, x))
+		ok(a < b and b < c, "第 %d 晚：头一局 %d < 还没赢过 %d < 赢过 %d" % [day, a, b, c])
+	for day in [1, 2, 6, 7, 8]:
+		for x in _sets(day):
+			ok(_ids(RunFoes.rank_items({"rank": 0, "run_no": 3, "rank_open": 0}, x)) == _ids(x["items"]), "还没赢过只软第 3–5 晚：%s" % x["id"])
+	# 真开一局：第二局、没赢过；存档来回还是这一段，预览和实战同一份
+	var s := RunFlow.new_run(11, "plain", 0, {"runs": 1, "rank_open": 0})
+	ok(RunFoes.soft_stage(s) == "unwon", "第二局没赢过：开局就是 unwon")
+	s["day"] = 4
+	var foe := RunFoes._prefab(s, 4)
+	for x in _sets(4):
+		if str(x["id"]) == str(foe.get("set", "")):
+			ok(_ids(foe["items"]) == _ids(RunFoes.lay(RunFoes.rank_items(s, x))), "还没赢过：今晚的对手是放软的那一份")
+	s["tonight"] = foe
+	var back: Dictionary = bytes_to_var(var_to_bytes(s))
+	ok(RunFoes.soft_stage(back) == "unwon", "存档来回还是 unwon")
+	ok(_ids(RunFoes.foe_side(back, back["tonight"])["items"]) == _ids(foe["items"]), "还没赢过：打仗用的就是预览的那一份")
+	var w := RunFlow.new_run(11, "plain", 0, {"runs": 5, "rank_open": 1})
+	ok(RunFoes.soft_stage(w) == "won", "赢过一次以后开局就是 won")
+	w["day"] = 4
+	var fw := RunFoes._prefab(w, 4)
+	for x in _sets(4):
+		if str(x["id"]) == str(fw.get("set", "")):
+			ok(_ids(fw["items"]) == _ids(RunFoes.lay(x["items"])), "赢过以后今晚的对手按全数")

@@ -99,6 +99,7 @@ def main():
     ap.add_argument("--bots", default="good,vet_滚,random")
     ap.add_argument("--rank", type=int, default=0, help="难度档（只对 base 管用）；对手取 by_rank 里至多第 3 档")
     ap.add_argument("--hard", action="store_true", help="base：不算头一局的放软，量第二局起第 0 档的线")
+    ap.add_argument("--unwon", action="store_true", help="base：第二局起、还没赢下过第八晚的那一段")
     ap.add_argument("--only", default="", help="只买这几件（逗号分开），量一套固定阵容")
     ap.add_argument("--extra", default="")
     args = ap.parse_args()
@@ -108,6 +109,8 @@ def main():
             extra = ["--rank", args.rank, "--bot", bot] + (["--fast"] if bot == "good" else [])
             if args.hard:
                 extra.append("--hard")
+            if args.unwon:
+                extra.append("--unwon")
             if args.rank > 0:
                 extra += ["--foe-rank", min(3, args.rank)]
             tag = f"{args.tag}_{bot}"

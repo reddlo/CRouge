@@ -63,7 +63,7 @@ func _args() -> Dictionary:
 func _play(seed: int, foes: Dictionary) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7919 + 17
-	var meta := {"runs": 0} if first else {"runs": 2, "fam_open_next": [fam] if fam != "" else []}
+	var meta := {"runs": 0} if first else {"runs": 2, "rank_open": 1, "fam_open_next": [fam] if fam != "" else []}
 	var s := RunFlow.new_run(seed, "plain", 0, meta)
 	var row := {"seed": seed, "nights": [], "foes": [], "problem": "", "shelves": []}
 	used = {}

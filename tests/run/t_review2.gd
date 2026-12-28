@@ -708,7 +708,7 @@ func f_override_own_lineup() -> void:
 	for d in [5, 4, 3, 2, 1]:
 		for x in RunData.cached_json("res://data/foes/d%d.json" % d, []):
 			if str(x["who"]) == "没拆":
-				sets.append(RunFoes.lay(x["items"]))
+				sets.append(RunFoes.lay(RunFoes.rank_items(s, x)))  # 还没赢过的那一段第 3–5 晚的阵容是放软的
 		if not sets.is_empty():
 			break
 	ok(str(s["tonight"]["name"]) == "没拆" and sets.has(s["tonight"]["items"]), "换对手 第六晚的没拆用的是他自己的阵容")

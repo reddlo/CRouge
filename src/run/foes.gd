@@ -145,15 +145,23 @@ static func rank_items(state: Dictionary, x: Dictionary) -> Array:
 	var by: Variant = x.get("by_rank", {})
 	if r > 0 and by is Dictionary and (by as Dictionary).has(str(r)):
 		return by[str(r)]["items"]
-	if r == 0 and int(state.get("run_no", 0)) == 1:
-		return soften(x["items"], first_run_pct(int(x.get("day", 0))), x.get("key", []))
+	if r == 0:
+		return soften(x["items"], soft_pct(state, int(x.get("day", 0))), x.get("key", []))
 	return x["items"]
 
 
-## 头一局（跨局记录里一局都没打过）第 0 档的对手放软：这一晚的家当只留这么多成（economy.json 的 first_run_foe_pct）。
-## 真新手在「随手的」和「会摆的」之间，第三晚就连输会直接关掉游戏；第二局起不放软。
-static func first_run_pct(day: int) -> int:
-	var arr: Array = RunEconomy.e("first_run_foe_pct", [])
+## 第 0 档分三段（统筹 12-28）：头一局、还没赢下过第八晚、赢过。前两段对手放软，赢过一次以后按全数。
+## 「赢过」看这一局开局时记下的 rank_open（通关一次就开下一档），存在这一局的状态里，中途退出再进来不变。
+static func soft_stage(state: Dictionary) -> String:
+	var run := int(state.get("run_no", 0))
+	if run <= 0 or int(state.get("rank_open", 0)) > 0:
+		return "won"
+	return "first" if run == 1 else "unwon"
+
+
+static func soft_pct(state: Dictionary, day: int) -> int:
+	var key := {"first": "first_run_foe_pct", "unwon": "unwon_foe_pct"}.get(soft_stage(state), "") as String
+	var arr: Array = RunEconomy.e(key, []) if key != "" else []
 	return int(arr[day - 1]) if day >= 1 and day <= arr.size() else 100
 
 
