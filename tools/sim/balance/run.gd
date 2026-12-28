@@ -78,7 +78,7 @@ func _play(seed: int, foes: Dictionary) -> Dictionary:
 			var pool: Array = foes.get(day, [])
 			if not pool.is_empty():
 				var r: Dictionary = pool[(seed * 7 + day * 3) % pool.size()]
-				var genes: Array = r["items"].map(func(u): return {"id": str(u["id"]), "tier": int(u["tier"])})
+				var genes: Array = RunFoes.rank_items(s, r).map(func(u): return {"id": str(u["id"]), "tier": int(u["tier"])})
 				s["tonight"] = {"name": str(r.get("who", "")), "kind": "住户", "origin": "住户", "hint": str(r.get("hint", "")),
 					"items": RunFoes.lay(genes), "line": str(r.get("line", "")), "prefab": str(r.get("id", ""))}
 				row["foes"].append(str(r["id"]))

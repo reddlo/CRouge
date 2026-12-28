@@ -145,7 +145,42 @@ static func rank_items(state: Dictionary, x: Dictionary) -> Array:
 	var by: Variant = x.get("by_rank", {})
 	if r > 0 and by is Dictionary and (by as Dictionary).has(str(r)):
 		return by[str(r)]["items"]
+	if r == 0 and int(state.get("run_no", 0)) == 1:
+		return soften(x["items"], first_run_pct(int(x.get("day", 0))), x.get("key", []))
 	return x["items"]
+
+
+## 头一局（跨局记录里一局都没打过）第 0 档的对手放软：这一晚的家当只留这么多成（economy.json 的 first_run_foe_pct）。
+## 真新手在「随手的」和「会摆的」之间，第三晚就连输会直接关掉游戏；第二局起不放软。
+static func first_run_pct(day: int) -> int:
+	var arr: Array = RunEconomy.e("first_run_foe_pct", [])
+	return int(arr[day - 1]) if day >= 1 and day <= arr.size() else 100
+
+
+## 把一套对手的家当（格数 × 等级价）压到 pct 成：一次给一件降一级，先降等级最高的、同级先降靠外的；
+## 花招件（keys）不动，招照样打得出来。展示、预览、实战都读 rank_items，所以三处是同一份。
+static func soften(items: Array, pct: int, keys: Variant = []) -> Array:
+	if pct >= 100:
+		return items
+	var cost: Array = RunEconomy.e("tier_cost")
+	var out: Array = items.duplicate(true)
+	var pts := func(arr: Array) -> int:
+		var n := 0
+		for u in arr:
+			n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[clampi(int(u.get("tier", 0)), 0, cost.size() - 1)])
+		return n
+	var target: int = pts.call(out) * pct / 100
+	while pts.call(out) > target:
+		var at := -1
+		for i in out.size():
+			if int(out[i].get("tier", 0)) <= 0 or (keys is Array and (keys as Array).has(str(out[i]["id"]))):
+				continue
+			if at < 0 or int(out[i]["tier"]) >= int(out[at]["tier"]):
+				at = i
+		if at < 0:
+			break
+		out[at]["tier"] = int(out[at]["tier"]) - 1
+	return out
 
 
 ## 模拟台的预制住户（data/foes/d<天>.json）：上架照 items 原样从里往外摆，第 3 到 6 晚带 trick。

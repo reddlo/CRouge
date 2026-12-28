@@ -13,6 +13,7 @@ const BotVet := preload("res://tools/sim/bot_vet.gd")
 ##   --habit-only 只照存档原样打（随手玩家不重摆），adapt2 记 0。
 
 const MAX_ACTS := 700
+var hard := false           # --hard：头一局的放软不算，量第二局起第 0 档的线
 var foe_rank := ""         # --foe-rank 1/2/3：对手用 data/foes 每套的 by_rank 那一档（游戏还没读它，模拟台先量）
 var game_foes := false    # --game-foes：每晚的对手照游戏自己挑（RunFoes），不按局号轮换预制住户
 var detail := false        # --detail：每晚那一场带日志重打一遍，记每件触发几次、落多重、两边每桶装满的时刻
@@ -68,6 +69,7 @@ func _run_mode(a: Dictionary) -> int:
 	game_foes = a.has("game-foes")
 	BotGood.fast = a.has("fast")
 	foe_rank = str(a.get("foe-rank", ""))
+	hard = a.has("hard")
 	var seed0 := int(a.get("seed", 1))
 	var runs := int(a.get("runs", 1))
 	var rank := int(a.get("rank", 0))
@@ -103,7 +105,8 @@ func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -
 			var pool: Array = foes.get(day, [])
 			if not pool.is_empty():
 				var r: Dictionary = pool[(seed * 7 + day * 3) % pool.size()]
-				var its: Array = r["items"]
+				# 和游戏同一个入口取件：头一局第 0 档放软也算进来；--hard 是第二局起的线（不放软）
+				var its: Array = RunFoes.rank_items({"rank": 0, "run_no": 0 if hard else 1}, r)
 				if foe_rank != "" and r.get("by_rank", {}).has(foe_rank):
 					its = r["by_rank"][foe_rank]["items"]
 				s["tonight"] = _foe_of(r, its)

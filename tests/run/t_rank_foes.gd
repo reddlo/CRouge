@@ -72,3 +72,52 @@ func p_save_keeps_rank_and_preview_matches() -> void:
 	var back: Dictionary = bytes_to_var(var_to_bytes(s))
 	ok(int(back["rank"]) == 3, "存档来回难度档还是 3")
 	ok(_ids(RunFoes.foe_side(back, back["tonight"])["items"]) == _ids(foe["items"]), "打仗用的就是预览的那一份")
+
+
+## 头一局（跨局记录里一局没打过）第 0 档放软：第 2–6 晚家当变少、花招件不动；第二局起、别的难度档都不放软。
+func p_first_run_soft() -> void:
+	var cost: Array = RunEconomy.e("tier_cost")
+	var pts := func(items: Array) -> int:
+		var n := 0
+		for u in items:
+			n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[int(u["tier"])])
+		return n
+	for day in range(1, 9):
+		var pct := RunFoes.first_run_pct(day)
+		var softer := 0
+		for x in _sets(day):
+			var first := RunFoes.rank_items({"rank": 0, "run_no": 1}, x)
+			var later := RunFoes.rank_items({"rank": 0, "run_no": 2}, x)
+			ok(_ids(later) == _ids(x["items"]), "第二局起不放软：%s" % x["id"])
+			ok(first.size() == later.size(), "放软不拿件：%s" % x["id"])
+			ok(pts.call(first) <= pts.call(later), "头一局不比第二局重：%s" % x["id"])
+			softer += int(pts.call(first) < pts.call(later))
+			for k in first.size():
+				if (x.get("key", []) as Array).has(str(first[k]["id"])):
+					ok(int(first[k]["tier"]) == int(later[k]["tier"]), "花招件不降级：%s %s" % [x["id"], first[k]["id"]])
+			ok(_ids(RunFoes.rank_items({"rank": 1, "run_no": 1}, x)) == _ids(RunFoes.rank_items({"rank": 1, "run_no": 3}, x)), "第 1 档不放软：%s" % x["id"])
+		if pct < 100:
+			ok(softer >= 10, "第 %d 晚十五套里至少十套真的变轻了（%d 套）" % [day, softer])
+		else:
+			ok(softer == 0, "第 %d 晚不放软" % day)
+	var s := RunFlow.new_run(5, "plain", 0, {"runs": 0})
+	s["day"] = 3
+	var foe := RunFoes._prefab(s, 3)
+	for x in _sets(3):
+		if str(x["id"]) == str(foe.get("set", "")):
+			ok(_ids(foe["items"]) == _ids(RunFoes.lay(RunFoes.rank_items(s, x))), "头一局今晚的对手就是放软的那一份")
+	s["tonight"] = foe
+	ok(_ids(RunFoes.foe_side(s, foe)["items"]) == _ids(foe["items"]), "头一局打仗用的就是预览的那一份")
+
+
+## 难度第 4 档：装水的门槛高一截，战前那句「今晚要比对方重 N」跟着变；第 3 档以下不变。
+func p_rank4_line() -> void:
+	for day in [1, 4, 8]:
+		var a := RunFlow.new_run(9, "plain", 3, {"runs": 3, "rank_open": 7})
+		var b := RunFlow.new_run(9, "plain", 4, {"runs": 3, "rank_open": 7})
+		a["day"] = day
+		b["day"] = day
+		var base := int(RunData.rules()["water_line"][day - 1])
+		ok(int(RunFoes.opts(a, true)["line"]) == base, "第 3 档第 %d 晚门槛照旧" % day)
+		ok(int(RunFoes.opts(b, true)["line"]) > base, "第 4 档第 %d 晚门槛更高" % day)
+		ok(RunView.need_diff(b) == int(RunFoes.opts(b, true)["line"]), "第 4 档第 %d 晚战前那句读的是同一个数" % day)

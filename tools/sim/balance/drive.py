@@ -98,6 +98,7 @@ def main():
     ap.add_argument("--freeze", type=int, default=0, help="一招鲜：这一天打完以后只买架上已有的同名件")
     ap.add_argument("--bots", default="good,vet_滚,random")
     ap.add_argument("--rank", type=int, default=0, help="难度档（只对 base 管用）；对手取 by_rank 里至多第 3 档")
+    ap.add_argument("--hard", action="store_true", help="base：不算头一局的放软，量第二局起第 0 档的线")
     ap.add_argument("--only", default="", help="只买这几件（逗号分开），量一套固定阵容")
     ap.add_argument("--extra", default="")
     args = ap.parse_args()
@@ -105,6 +106,8 @@ def main():
     if args.cmd == "base":
         for bot in args.bots.split(","):
             extra = ["--rank", args.rank, "--bot", bot] + (["--fast"] if bot == "good" else [])
+            if args.hard:
+                extra.append("--hard")
             if args.rank > 0:
                 extra += ["--foe-rank", min(3, args.rank)]
             tag = f"{args.tag}_{bot}"
