@@ -39,6 +39,16 @@ def add_hand(tree: Path) -> None:
     proj.write_text(text, encoding="utf-8")
 
 
+def check_art(tree: Path, exe: Path) -> None:
+    """打好的 .bc7z 每一张都要在包里（包里的文件表是明文路径）。"""
+    made = [p.relative_to(tree).as_posix() for p in (tree / "assets/art").rglob("*.bc7z")]
+    blob = exe.read_bytes()
+    lost = [m for m in made if m.encode() not in blob]
+    if not made or lost:
+        raise RuntimeError(f"场景和界面的图没进包：打了 {len(made)} 张，缺 {len(lost)} 张 {lost[:5]}")
+    print(f"场景和界面的图 {len(made)} 张都在包里")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", default="origin/feat/v2")
@@ -60,12 +70,15 @@ def main() -> int:
         commit = sh(["git", "rev-parse", "--short", "HEAD"], tree).stdout.strip()
         add_hand(tree)
         sh([GODOT, "--headless", "--path", tree, "--import"], tree)
+        # 跟 tools/export/release.py 同一步：场景和界面大图打成 .bc7z，源 PNG 不进包；漏了的话玩家看到的全是空底（12-28 出过）
+        sh([GODOT, "--headless", "--path", tree, "-s", "res://tools/art/pack_art.gd"], tree)
         stage = BUILD / f"hand-stage-{stamp}"
         stage.mkdir()
         r = subprocess.run([GODOT, "--headless", "--path", str(tree), "--export-release", "Windows", str(stage / "HeavyEnd.exe")],
                            capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS, encoding="utf-8", errors="replace", timeout=900)
         if not (stage / "HeavyEnd.exe").exists():
             raise RuntimeError("导出失败：" + (r.stdout + r.stderr)[-2000:])
+        check_art(tree, stage / "HeavyEnd.exe")
     finally:
         sh(["git", "worktree", "remove", "--force", tree], ROOT)
     out.mkdir(parents=True, exist_ok=True)

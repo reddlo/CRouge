@@ -26,7 +26,13 @@ static func apply(prefs: Dictionary, lock_window: bool, only: String = "") -> vo
 static func for_view(prefs: Dictionary) -> Dictionary:
 	return {"large": bool(prefs.get("large", false)), "motion": int(prefs.get("motion", 2)),
 		"patterns": bool(prefs.get("patterns", false)), "dialogue": int(prefs.get("dialogue", 1)),
-		"auto_fast": bool(prefs.get("auto_fast", true))}
+		"auto_fast": bool(prefs.get("auto_fast", true)), "speed": battle_speed(prefs)}
+
+
+## 战斗页一开场的倍速：上次选的那一档；没选过（第一局第一场）是 1 倍。
+static func battle_speed(prefs: Dictionary) -> float:
+	var v := float(prefs.get("battle_speed", 1.0))
+	return v if v in [0.5, 1.0, 2.0, 4.0] else 1.0
 
 
 

@@ -39,6 +39,7 @@ CASES = {
     "bucket_sweep": ["SWEEP_PASS"],
     "block": ["BLOCK_PASS"],
     "card_tags": ["CARDTAG_PASS"],
+    "perf": ["PERF_PASS"],
 }
 # 时限只防卡死，不当性能检查：两千场逐拍核对（water）空闲时要七十秒，battle 三十多秒；
 # 几条线同时跑、机器忙时会慢一倍多（12-27 因此误报过两次），所以都放宽。

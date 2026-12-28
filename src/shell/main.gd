@@ -141,6 +141,8 @@ func _boot() -> void:
 	# 场景大图是 BC7 导入的。显卡不认 BC7 时，引擎在上传时自己解成 RGBA 再传（多占显存，不会黑图），这里只记一笔。
 	if DisplayServer.get_name() != "headless" and not RenderingServer.has_os_feature("bptc"):
 		push_warning("外壳：显卡不支持 BC7，场景大图由引擎解压后上传")
+	if not PackedArt.missing().is_empty():
+		push_error("外壳：包里没有场景和界面的图（出包漏了 pack_art）：%s" % "、".join(PackedArt.missing()))
 	boot_ms = Time.get_ticks_msec()
 	print("SHELL_BOOT_MS %d items=%d" % [boot_ms, (data.get("items", {}) as Dictionary).size()])
 	if args.has("autoplay"):
@@ -277,6 +279,16 @@ func _drop_warm(list: Array) -> void:
 					print("WARM_UNUSED %s" % (t as Resource).resource_path)
 		_warm_hold = []
 
+## 离开战斗页时把玩家最后选的倍速记进设置，下一场照用（第七轮试玩：每场都要重点一次 4 倍）。
+func remember_speed() -> void:
+	var page: Variant = stage.page() if stage != null else null
+	if page == null or not page.has_method("set_speed") or page.get("speed") == null:
+		return
+	var now := float(page.get("speed"))
+	if now in [0.5, 1.0, 2.0, 4.0] and not is_equal_approx(now, Prefs.battle_speed(prefs)):
+		prefs["battle_speed"] = now
+		store.save_settings(prefs)
+
 static func _act_and_view(before: Dictionary, a: Dictionary, settings: Dictionary = {}, catalog: Variant = null) -> Dictionary:
 	var r: Dictionary = RunFlow.act(before, a)
 	if bool(r.get("ok", false)) and r.get("state") is Dictionary:
@@ -291,6 +303,7 @@ static func _act_and_view(before: Dictionary, a: Dictionary, settings: Dictionar
 
 
 func refresh() -> void:
+	remember_speed()
 	var v := current_view()
 	v["settings"] = Prefs.for_view(prefs)
 	_end_next(v)

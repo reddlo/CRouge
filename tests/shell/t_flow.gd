@@ -17,6 +17,7 @@ func all() -> void:
 	await second_instance()
 	await pause_resume_battle()
 	await new_battle_first_frame()
+	await speed_remembered()
 	await no_after_page()
 	await seed_per_run()
 	await editor_never_touches_player_dir()
@@ -203,6 +204,27 @@ func pause_resume_battle() -> void:
 	t.ok(absf(float(bv.clock) - 6.0) < 0.05, "回来停在原来那一刻（%.2f）" % float(bv.clock))
 	await tree.process_frame
 	t.ok(float(bv.speed) == 4.0, "回来还是原来的倍速")
+	await _done(m)
+
+
+## 第七轮试玩：战斗倍速记住上次选的，下一场照用，存进设置；没选过（第一局第一场）是 1 倍。
+func speed_remembered() -> void:
+	var m := await _main("speed")
+	var put := func(name: String) -> Control:
+		var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battles/%s.json" % name))
+		var s := RunFlow.new_run(5, "plain", 0, {})
+		s["phase"] = "battle"
+		s["now"] = {"me": rec.me, "foe": rec.foe, "opts": {"line": int(rec.line), "nails": int(rec.nails)}, "kind": "night", "foe_name": "x"}
+		m.state = s
+		m.refresh()
+		return m.stage.page()
+	var first: Control = put.call("day3-1")
+	t.ok(float(first.speed) == 1.0, "第一场是 1 倍（%s）" % first.speed)
+	first.set_speed(4.0)
+	var second: Control = put.call("day5-0")
+	t.ok(float(second.speed) == 4.0, "第二场照上一场选的 4 倍开（%s）" % second.speed)
+	var saved: Dictionary = m.store.load_settings()
+	t.ok(float(saved.get("battle_speed", 0)) == 4.0, "倍速存进了设置（%s）" % saved.get("battle_speed"))
 	await _done(m)
 
 

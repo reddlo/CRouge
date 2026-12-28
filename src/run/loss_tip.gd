@@ -1,0 +1,184 @@
+class_name RunLossTip
+## 输了以后失败框里那一句「可以试试：……」（第七轮试玩：只告诉我对面谁厉害，没告诉我我哪儿错了）。
+## 照这一场真发生的事挑一条，先后是：挪到外侧、能合成、空格能挂、配件没装 / 大物品里空着、最出力的再升一级。
+## 两行：头一行说做什么，第二行说为什么（换行符隔开）。
+## 数全取自这场的结算；挪到外侧那条真把架子挪过去再打一遍，只有更重才说（不给照做以后更差的主意）。
+## 第八晚输了（这一局完了）不给，赢了不给，由调用方管。
+
+const SEG := ["", "内侧", "中间", "外侧"]
+
+
+static func tip(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> String:
+	return str(plan(s, me, foe, opts, res).get("text", ""))
+
+
+## 跟 tip 一样，多给是哪一条、照做要动哪几件（试算脚本照它改架子再打一遍）：{kind, text, …}。
+static func plan(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> Dictionary:
+	var log: Array = res.get("log", [])
+	var mine := _mine(s, me, log)
+	var ctx := {"foe": foe, "opts": opts, "before": int(res.get("pressure", [0, 0])[0])}
+	var p := _move_out(s, me, foe, opts, res, mine)
+	if p.is_empty():
+		p = _merge(s, ctx)
+	if p.is_empty():
+		p = _hang(s, ctx)
+	if p.is_empty():
+		p = _unused(s, ctx)
+	return p if not p.is_empty() else _level(s, mine, log)
+
+
+## 照做一遍再打同一场：我方重出 5% 以上才算数（别给照做以后更差的主意）。apply 对副本动手，返回空串表示做成了。
+static func _pays(s: Dictionary, ctx: Dictionary, apply: Callable) -> bool:
+	if ctx.is_empty():
+		return true   # 试算脚本单独查某一条时不带场面，照规则给
+	var trial: Dictionary = s.duplicate(true)
+	if str(apply.call(trial)) != "":
+		return false
+	var again := RunBattle.run(RunFoes.my_side(trial), ctx["foe"], ctx["opts"])
+	if again.has("error"):
+		return false
+	var before := int(ctx["before"])
+	return (int(again.get("pressure", [0, 0])[0]) - before) * 20 >= maxi(20, before)
+
+
+## 我方每件：{uid, cell, name, n（这场自己放下的总重）, segs{段: 重}}，按 n 从大到小。
+static func _mine(s: Dictionary, me: Dictionary, log: Array) -> Array:
+	var by_ref := {}
+	for u in me.get("items", []):
+		var cell := int(u["cell"])
+		var h := _at_cell(s, cell)
+		by_ref["0:%d" % cell] = {"uid": int(h.get("uid", 0)), "cell": cell, "cells": RunShelf.cells_of(h) if not h.is_empty() else 1,
+			"name": str(RunData.item(str(u["id"])).get("name", u["id"])), "n": 0, "segs": {}}
+	for e in log:
+		if str(e.get("k", "")) != "落" or not by_ref.has(str(e.get("s", ""))):
+			continue
+		var o := str(e.get("o", ""))
+		if o.ends_with("气") or not o.begins_with("0/"):
+			continue
+		var r: Dictionary = by_ref[str(e["s"])]
+		var seg := int(o.split("/")[1])
+		r["n"] = int(r["n"]) + int(e.get("n", 0))
+		r["segs"][seg] = int(r["segs"].get(seg, 0)) + int(e.get("n", 0))
+	var out: Array = by_ref.values().filter(func(r): return int(r["n"]) > 0)
+	out.sort_custom(func(a, b): return int(a["n"]) > int(b["n"]))
+	return out
+
+
+static func _at_cell(s: Dictionary, cell: int) -> Dictionary:
+	for h in s["shelf"]:
+		if int(h["cell"]) == cell:
+			return h
+	return {}
+
+
+static func _main_seg(r: Dictionary) -> int:
+	var best := 0
+	for seg in r["segs"]:
+		if best == 0 or int(r["segs"][seg]) > int(r["segs"][best]):
+			best = int(seg)
+	return best
+
+
+## 1. 出力前三的一件大多落在内侧或中间，外侧倍数更大、挪得过去：真挪过去再打一遍，我方更重才说。
+static func _move_out(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary, mine: Array) -> Dictionary:
+	var arms: Array = me.get("arms", RunRules.arms(s))
+	if arms.size() < 3:
+		return {}
+	var cells := RunRules.shelf_cells(s)
+	var per := int(RunData.rules()["cells_per_seg"])
+	var outer_first := 2 * per + 1
+	if cells < outer_first:
+		return {}   # 架子还没长到外侧
+	var before := int(res.get("pressure", [0, 0])[0])
+	var best := {}
+	for r in mine.slice(0, 3):
+		var seg := _main_seg(r)
+		if seg < 1 or seg > 2 or int(r["uid"]) == 0:
+			continue
+		if float(r["segs"][seg]) < float(r["n"]) * 0.6 or int(arms[2]) <= int(arms[seg - 1]):
+			continue
+		for cell in range(outer_first, cells - int(r["cells"]) + 2):
+			var trial: Dictionary = s.duplicate(true)
+			if RunShelf.move(trial, int(r["uid"]), cell) != "":
+				continue
+			var again := RunBattle.run(RunFoes.my_side(trial), foe, opts)
+			if again.has("error"):
+				continue
+			var gain := int(again.get("pressure", [0, 0])[0]) - before
+			if gain * 20 >= maxi(20, before) and (best.is_empty() or gain > int(best["gain"])):   # 至少重出 5%，太小的不算
+				best = {"gain": gain, "name": r["name"], "seg": seg, "cell": cell, "uid": int(r["uid"])}
+	if best.is_empty():
+		return {}
+	return {"kind": "move", "uid": best["uid"], "cell": best["cell"], "gain": best["gain"],
+		"text": "可以试试：把%s挂到第 %d 格（外侧 ×%d）。\n这场它都落在%s ×%d。" % [best["name"], int(best["cell"]),
+		int(arms[2]), SEG[int(best["seg"])], int(arms[int(best["seg"]) - 1])]}
+
+
+## 2. 架上和背包里有能合成升级的一对。
+static func _merge(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	for h in s["shelf"] + s["bag"]:
+		var ps: Array = RunSys.merge_partners(s, int(h["uid"]))
+		if not ps.is_empty() and _pays(s, ctx, func(t): return RunSys.merge(t, int(h["uid"]), int(ps[0]), [])):
+			return {"kind": "merge", "a": int(h["uid"]), "b": int(ps[0]) if not ps[0] is Dictionary else int(ps[0]["uid"]),
+				"text": "可以试试：两件%s能合成升级。" % _name(h)}
+	return {}
+
+
+## 3. 架子空着两格以上，背包里有挂得下的。
+static func _hang(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	var occ := RunShelf.occupancy(s)
+	var empty := 0
+	for c in range(1, occ.size()):
+		if int(occ[c]) == 0:
+			empty += 1
+	if empty < 2:
+		return {}
+	for h in s["bag"]:
+		var cell := RunShelf.free_cell(s, RunShelf.cells_of(h))
+		if cell > 0 and _pays(s, ctx, func(t): return RunShelf.move(t, int(h["uid"]), cell)):
+			return {"kind": "hang", "uid": int(h["uid"]), "cell": cell, "text": "可以试试：把背包里的%s挂上。\n架子还空 %d 格。" % [_name(h), empty]}
+	return {}
+
+
+## 4. 有配件没装、大物品里面空着而背包有放得进的。
+static func _unused(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	for p in s.get("loose", []):
+		var part: Dictionary = SysData.db().get("parts", {}).get(str(p.get("part", "")), {})
+		if not part.is_empty():
+			return {"kind": "part", "text": "可以试试：把配件%s装上。\n点背包上面的「配件」，再点要装的物品。" % str(part.get("name", ""))}
+	for host in s["shelf"]:
+		if RunScenesData.belly_kind(host) != "空":
+			continue
+		for small in s["bag"]:
+			if RunShelf.cells_of(small) < RunShelf.cells_of(host) \
+					and _pays(s, ctx, func(t): return RunSys.nest(t, int(small["uid"]), int(host["uid"]))):
+				return {"kind": "nest", "uid": int(small["uid"]), "into": int(host["uid"]),
+					"text": "可以试试：把背包里的%s放进%s。\n%s里面空着。" % [_name(small), _name(host), _name(host)]}
+	return {}
+
+
+## 5. 都不成立：这场出力最大、还没到顶的那件再合成一级，附上两边最出力的各放了多少；都到顶了就换掉放得最少的那件。
+static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
+	var top := int(RunData.rules().get("tier_max", 3))
+	var first := "可以试试：买两件一样的，拖到一起合成升级。"
+	for r in mine:
+		var h := _at_cell(s, int(r["cell"]))
+		if not h.is_empty() and int(h.get("tier", 0)) < top and not bool(h.get("stuck", false)):
+			first = "可以试试：再找一件 %d 级%s，合成到 %d 级。" % [int(h["tier"]) + 1, r["name"], int(h["tier"]) + 2]
+			break
+		if r == mine[-1]:
+			first = "可以试试：换掉%s，它这场只放了 %d。" % [r["name"], int(r["n"])]
+	var foe_best := {"n": 0, "name": ""}
+	var names := LogRead.names_of(log)
+	var fl := LogRead.falls(log)
+	for ref in fl:
+		if str(ref).begins_with("1:") and int(fl[ref]["n"]) > int(foe_best["n"]):
+			foe_best = {"n": int(fl[ref]["n"]), "name": str(names.get(ref, ""))}
+	if mine.is_empty() or int(foe_best["n"]) <= 0 or str(foe_best["name"]) == "":
+		return {"kind": "level", "text": first}
+	return {"kind": "level", "text": first + "\n对方的%s放了 %d，你最重的%s放了 %d。" % [foe_best["name"], int(foe_best["n"]),
+		mine[0]["name"], int(mine[0]["n"])]}
+
+
+static func _name(h: Dictionary) -> String:
+	return str(RunData.item(str(h["id"])).get("name", ""))

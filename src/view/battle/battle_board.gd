@@ -7,17 +7,40 @@ const Parts := preload("res://src/view/battle/battle_parts.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
 const ItemView := preload("res://src/view/common/item_view.gd")
 
+## 整张底图分三层画（性能 12-28）：底层（纸、支架、板、板材签、块堆、水、挂钩）每帧画；横杆不动，
+## 单独一层，格子变了才重画；面层（水滴、钉子、倍数牌）每帧画。三层叠起来跟原来一张画的顺序一样。
 static func draw(c: Control, f: Frame, margin: Vector2) -> void:
+	draw_back(c, f, margin)
+	rack_still(c, f)
+	draw_front(c, f)
+
+static func draw_back(c: Control, f: Frame, margin: Vector2) -> void:
 	var paper := Cut.PAPER.lerp(Cut.INK, 0.107)
 	c.draw_rect(Rect2(-margin,Cut.BASE+2*margin).grow(2),paper)
 	_support(c)
 	_plank(c, f)
+	var t := FrameCost.begin()
 	_inlays(c, f)
+	FrameCost.add("·板材签", t)
+	t = FrameCost.begin()
 	Blocks.piles(c, f)
+	FrameCost.add("·块堆", t)
+	t = FrameCost.begin()
 	_sea(c, f, margin)
-	_rack(c, f)
+	FrameCost.add("·水", t)
+	t = FrameCost.begin()
+	for ref: String in f.items:
+		_hook(c, f, ref)   # 物品晃，挂钩跟着动；压在横杆底下
+	FrameCost.add("·挂钩", t)
+
+static func draw_front(c: Control, f: Frame) -> void:
+	_rain_all(c, f)
+	var t := FrameCost.begin()
 	_nails(c, f)
+	FrameCost.add("·钉子", t)
+	t = FrameCost.begin()
 	_leverage(c, f)
+	FrameCost.add("·倍数牌", t)
 
 ## 木板签：木板的小图标，外面一圈敌我色；触发时再套一圈橙边（同物品）。画出来不到 48 像素就换只留主部件的简版。
 ## 名字和效果放进悬停详情（plank_tip）。
@@ -167,9 +190,12 @@ static func _round_fill(c: Control, r: Rect2, radius: float, color: Color) -> vo
 			r.end-Vector2(radius,radius), Vector2(r.position.x+radius,r.end.y-radius)]:
 		c.draw_circle(q, radius, color)
 
-static func _rack(c: Control, f: Frame) -> void:
-	for ref: String in f.items:
-		_hook(c, f, ref)
+## 横杆那一层画什么只看两排格子的边界。
+static func rack_key(f: Frame) -> Array:
+	return [f.rails.duplicate(true)]
+
+static func rack_still(c: Control, f: Frame) -> void:
+	var t := FrameCost.begin()
 	for side: int in 2:
 		var rail := f.rails[side]
 		Cut.place(c,Vector2(960+Frame.sign_side(side)*Frame.RACK_INSET,Frame.RACK),0, Vector2(Frame.sign_side(side),1))
@@ -186,6 +212,10 @@ static func _rack(c: Control, f: Frame) -> void:
 				continue
 			_slot(c, x, Cut.team(side))
 		Cut.place(c,Vector2.ZERO)
+	FrameCost.add("·横杆", t)
+
+## 正在接水的物品口上往上冒的水滴（每帧动）。
+static func _rain_all(c: Control, f: Frame) -> void:
 	for ref: String in f.items:
 		var mouth := f.anchor(ref,"mouth")
 		var hook := f.anchor(ref,"hook")

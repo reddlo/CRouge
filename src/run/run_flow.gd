@@ -112,7 +112,16 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		events.append("%s：「%s」" % [x["who"], x["text"]] if _who(x) != "" else str(x["text"]))
 	_tidy_quests(s)
 	_keep_news(s)
+	_pin_next(s)
 	return {"ok": true, "error": "", "state": s, "events": events}
+
+
+## 回话里要报明晚的对手（{next_foe}、{next_trick}）的，选下去那一刻就抽定；留到看画面时才抽，等于看一眼就改了状态（深查甲）。
+static func _pin_next(s: Dictionary) -> void:
+	var now: Variant = s.get("now")
+	if str(s["phase"]) == "event" and now is Dictionary \
+			and JSON.stringify([now.get("reply"), now.get("after")]).contains("{next_"):
+		RunFoes.next_foe(s)
 
 
 ## 找不到东西的托付账（东西被拿走、老存档里的死账）当场清掉，路口、牌子不再出它（审查二 骨架 1）。

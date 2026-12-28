@@ -40,6 +40,7 @@ func _run() -> void:
 		"boards": await _boards()
 		"read": await _read()
 		"profile": await _profile()
+		"parts": await _parts()
 		"events": await _events()
 		"wood": await _wood()
 		"wide": await _wide()
@@ -674,6 +675,53 @@ func _profile() -> void:
 	await RenderingServer.frame_post_draw
 	print("计时后读回视口 ",target.get_texture().get_image().get_size())
 
+## 分段量：第八晚和别的晚各放一整场（1 倍速、每帧 1/60 秒），每帧取 FrameCost 各段（毫秒）和整帧墙钟，
+## 打各段的 p50 / p95 / 合计。量第八晚为什么重。
+const PARTS_LABELS := ["day5-0","day8-0","strong8"]
+
+func _parts() -> void:
+	FrameCost.enabled = true
+	for label: String in PARTS_LABELS:
+		_start(label)
+		view.set_speed(1)
+		view.play()
+		view.set_process(false)
+		var table := {}
+		var walls := PackedFloat64Array()
+		var total := view.replay.score.duration
+		await process_frame
+		FrameCost.take()
+		var last := Time.get_ticks_usec()
+		var n := 0
+		while view.clock < total - 0.001 and n < 2400:
+			view._process(1.0/60)
+			await process_frame
+			var now := Time.get_ticks_usec()
+			walls.append((now-last)*0.001)
+			last = now
+			var parts := FrameCost.take()
+			for k: String in parts:
+				if not table.has(k):
+					table[k] = PackedFloat64Array()
+					table[k].resize(n)
+				table[k].append(float(parts[k]))
+			for k: String in table:
+				if table[k].size() < n+1:
+					table[k].append(0.0)
+			n += 1
+		walls.sort()
+		print("PARTS %s frames=%d wall p50 %.2f p95 %.2f" % [label,n,walls[walls.size()/2],walls[int(walls.size()*0.95)]])
+		var keys: Array = table.keys()
+		keys.sort()
+		for k: String in keys:
+			var a: PackedFloat64Array = table[k]
+			var sum := 0.0
+			for v: float in a:
+				sum += v
+			a.sort()
+			print("  %-8s p50 %6.2f p95 %6.2f avg %6.2f" % [k,a[a.size()/2],a[int(a.size()*0.95)],sum/maxi(1,a.size())])
+	FrameCost.enabled = false
+
 func _measure(count: int, random_seek: bool) -> void:
 	var stats := PackedFloat64Array()
 	var logic := PackedFloat64Array()
@@ -776,5 +824,11 @@ func _outcome() -> void:
 	await _take("lose")
 	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true})
 	await _take("lose-last")
+	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"可以试试：把三明治挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。"})
+	await _take("lose-tip-move")
+	view.show_outcome({"winner":1,"gain":{},"lives":2,"kind":"wild","tip":"可以试试：再找一件 3 级砖头，合成到 4 级。\n对方的船桨放了 1212，你最重的砖头放了 441。"})
+	await _take("lose-tip-level")
+	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","foe_say":{"show":"铃铛","text":"你那件木蛋空着，我一敲就知道！这回换我赢了，下回你把它塞满再来，我还敲给你听！"},"tip":"可以试试：两件竹弓能合成升级。"})
+	await _take("lose-tip-merge")
 	view.show_outcome({"winner":0,"gain":{"money":3},"lives":2,"kind":"night","next_last":true})
 	await _take("win-seventh")

@@ -11,18 +11,18 @@ const SOURCE := {
 	"map-third":"map","end-choose":"end","end-flat":"end-swallowed","end-below":"end-swallowed","end-stay":"end-swallowed",
 	"guide-shop":"shop","guide-path":"map","guide-event":"event","guide":"map","service":"shop-dao",
 	"swap":"shop-dao","install":"shop-dao","loose":"shop-dao","unflaw":"shop-dao","merge":"shop-long",
-	"nest":"shop","take":"shop-long","held":"map","drop-swap":"map","bench":"map","last-night":"map","sell-drag":"shop","map-last":"map","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
+	"nest":"shop","take":"shop-long","held":"map","drop-swap":"map","bench":"map","last-night":"map","sell-drag":"shop","map-last":"map","spares-tag":"shop-dao","tonight":"map","blocked":"shop","organize":"map","event-shelf":"event",
 	"examine":"rack-past","choices":"event","choices-long":"event-long","choices-marks":"event","choices-marks-two":"event","event-narration":"event-reply","handle-open":"handle","handle-all":"handle","handle-no-rank":"handle","fork":"map",
 	"pick-later":"pick","end-later":"end","shop-lift":"shop","night-crowded":"night-long",
 	"twin":"shop-long","neighbor":"map","end-moved":"end-swallowed","end-settle":"end-high",
-	"end-grain":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
+	"end-grain":"end-swallowed","end-account":"end-swallowed","end-account-short":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
 const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two","choices-real1","choices-real2",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
-	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain",
+	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain","end-account","end-account-short",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
 	{"who":"","text":"倒倒把借走的那只行军壶挂回你架上，背带上多了一道新补丁。"},
@@ -462,7 +462,7 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("phase") == "plank":
 		plank_words(view)
 	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("need_text"):
-		view.body.need_text = "今晚要比对方重 120 才能装水，水位上涨后会变少"   # 骨架 17 起给的那句，数是示意
+		view.body.need_text = "今晚要比对方重 120 才能装水。水位越涨，这个数越小"   # 骨架 17 起给的那句，数是示意
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
@@ -519,6 +519,8 @@ static func variant(n: String) -> Dictionary:
 			view.can = ["choose","pick"]
 		"end-flat","end-below","end-stay","end-moved","end-settle","end-grain":
 			ending(view,n)
+		"end-account","end-account-short":
+			end_account(view,n == "end-account")
 		"handle-all","handle-no-rank","handle-open":
 			bends(view,n)
 		"organize","fork","blocked","held","nest","neighbor","drop-swap":
@@ -543,8 +545,8 @@ static func variant(n: String) -> Dictionary:
 			add_marks(view)
 		"spares":
 			with_spare(view)
-		"dao","dao-flaw","dao-parts","dao-lining":
-			dao(view)
+		"dao","dao-flaw","dao-parts","dao-lining","spares-tag":
+			dao(view)   # spares-tag：第七轮试玩，背包上面「配件 N」不压提手
 		"tonight":
 			view.top.tonight = data("rack").body.foe
 		"take":
@@ -669,6 +671,22 @@ static func ending(view: Dictionary, n: String) -> void:
 		view.body.lines.append({"who":"","text":frame})
 	view.body.lines.append_array(e.get("lines",[]))
 	view.body.lines.append(e.last)
+
+## 收场页主按钮下面的账最满的样子：开了新难度、解锁了两种开局、线索最长。12-28 出包时真局里最后一行压到进度条，样例里没有这一页。
+static func end_account(view: Dictionary, full: bool) -> void:
+	ending(view,"end-settle")
+	view.body.stats = {"nights_won":6,"nights_lost":2,"money_spent":1010,"delivered":12}
+	view.body.next = {"endings_seen":1,"endings_all":5,"items_seen":299,"items_all":324,
+		"hint":{"who":"石桩","text":"别人的东西揣久了，就不像别人的了。别往外说。"},
+		"unlocked_now":["合成开局"],"unlocks":[{"name":"不滚开局","left":"还差 14 晚","have":6,"need":20}]}
+	if full:
+		var ranks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/run/ranks.json"))
+		var longest: Dictionary = ranks[0]
+		for r: Dictionary in ranks:
+			if str(r.text).length() > str(longest.text).length():
+				longest = r
+		view.body.next.merge({"rank":int(longest.rank),"rank_max":7,"rank_text":longest.text})
+		view.body.next.unlocked_now = ["合成开局","双配件开局"]
 
 static func other_paths(view: Dictionary) -> void:
 	var scene: Dictionary = data("event").body

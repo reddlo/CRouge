@@ -3,43 +3,27 @@
   "hits": 101,
   "witness": 4
  },
- "chengban": {
-  "hits": 141,
-  "witness": 0
- },
- "diaoban": {
-  "hits": 124,
-  "witness": 0
+ "chuiban": {
+  "hits": 117,
+  "witness": 1
  },
  "dunban": {
   "hits": 200,
   "witness": 0
  },
- "fengban": {
-  "hits": 123,
-  "witness": 1
- },
- "ganzhaban": {
-  "hits": 8,
-  "witness": 1
+ "ganban": {
+  "hits": 200,
+  "witness": 0
  },
  "huichaoban": {
   "hits": 200,
   "witness": 0
  },
- "jiban": {
-  "hits": 42,
-  "witness": 3
- },
- "liuban": {
-  "hits": 143,
-  "witness": 2
- },
- "mianban": {
-  "hits": 179,
+ "jinban": {
+  "hits": 200,
   "witness": 0
  },
- "poban": {
+ "liuban": {
   "hits": 143,
   "witness": 2
  },
@@ -47,36 +31,24 @@
   "hits": 200,
   "witness": 0
  },
- "sheban": {
-  "hits": 200,
+ "shouban": {
+  "hits": 141,
   "witness": 0
- },
- "shuanban": {
-  "hits": 85,
-  "witness": 3
  },
  "tiaoban": {
   "hits": 173,
   "witness": 0
  },
- "weiban": {
-  "hits": 63,
-  "witness": 5
- },
- "xiehuban": {
-  "hits": 46,
-  "witness": 9
+ "xiangban": {
+  "hits": 115,
+  "witness": 0
  },
  "youban": {
   "hits": 137,
   "witness": 0
  },
- "zhenban": {
-  "hits": 119,
-  "witness": 2
- },
- "zuban": {
-  "hits": 45,
-  "witness": 3
+ "zhuaban": {
+  "hits": 57,
+  "witness": 4
  }
 }

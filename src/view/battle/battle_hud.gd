@@ -10,12 +10,14 @@ const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["暂停","逐步","慢速","1 倍","2 倍","4 倍"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
-const OUTCOME := Rect2(560,200,800,600)
-const OUTCOME_GO := Rect2(760,610,400,100)
-const OUTCOME_AGAIN := Rect2(860,722,200,40)
-const OUTCOME_WHY := Rect2(590,546,740,48)   # 「压你最多的是……」那一行（第六轮试玩二 1）
+const OUTCOME := Rect2(560,200,800,664)
+const OUTCOME_GO := Rect2(760,674,400,100)
+const OUTCOME_AGAIN := Rect2(860,786,200,40)
+const OUTCOME_WHY := Rect2(590,518,740,46)   # 「压你最多的是……」那一行（第六轮试玩二 1）
+const OUTCOME_TIP := Rect2(590,574,740,42)   # 输了再加一句「可以试试：……」（第七轮试玩）：头一行说做什么，最该看，字大
+const OUTCOME_TIP_WHY := Rect2(590,618,740,32)   # 第二行说为什么
 ## 胜负字样下面对手那一句的框（统筹 12-27 写作线第 2 条）：最多两行，大字号也放得下，不压「继续」。
-const OUTCOME_SAY := Rect2(590,342,740,84)
+const OUTCOME_SAY := Rect2(590,326,740,84)
 
 static func button(i: int) -> Rect2:
 	return Rect2(496+i*156,975,145,57)
@@ -365,10 +367,15 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 		if it is Dictionary:
 			got.append(str(it.get("name","")))
 	var line1: String = "拿到：" + ("、".join(got) if not got.is_empty() else "没有")
-	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+236,OUTCOME.size.x-60,52),Cut.px(32),Cut.INK,false)
+	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+216,OUTCOME.size.x-60,50),Cut.px(32),Cut.INK,false)
 	var why := push_line(f,winner)
 	if why != "":
 		Cut.text(c,why,OUTCOME_WHY,Cut.px(28),Cut.FOE if winner == 1 else Cut.ME,true)
+	var tip := str(body.get("tip","")) if winner == 1 else ""
+	if tip != "":
+		Cut.text(c,tip.get_slice("\n",0),OUTCOME_TIP,Cut.px(32),Cut.INK,true)
+		if tip.contains("\n"):
+			Cut.text(c,tip.get_slice("\n",1),OUTCOME_TIP_WHY,Cut.px(26),Cut.INK,false)
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
 	var line2 := "还能输 %d 次" % lives
@@ -379,7 +386,7 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	if str(body.get("kind","")) == "wild":
 		# 试玩四（甲 0099）：路边战斗也写一句结果，不算输的次数
 		line2 = "路边战斗赢了，东西已经拿到" if winner == 0 else "路边战斗输了，不算输的次数"
-	Cut.text(c,line2,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+288,OUTCOME.size.x-60,52),Cut.px(30),Cut.INK,false)
+	Cut.text(c,line2,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+264,OUTCOME.size.x-60,50),Cut.px(30),Cut.INK,false)
 	Cut.slab(c,OUTCOME_GO,Cut.ORANGE,1)
 	Cut.text(c,"继续",OUTCOME_GO,Cut.px(44),Cut.INK,true)
 	c.draw_rect(OUTCOME_AGAIN,Cut.INK,false,2)

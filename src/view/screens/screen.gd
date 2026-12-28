@@ -48,6 +48,7 @@ var news: Array = []
 var morning: Dictionary = {}
 static var _try_uid: int = 0
 static var _try_text: String = ""
+static var _say_next: String = ""   # 这一下做完、新画面回来以后在提示条上说的一句（换画面会清掉当前那句）
 
 ## kind 为 now 的是这次动作当场的得失（得了、卖了、折了、合成了），写在本页，不弹层。
 var news_now: Array[String] = []
@@ -161,6 +162,11 @@ func show_view(data: Dictionary) -> void:
 	dragged = false
 	overlay = ""
 	message = ""
+	if _say_next != "":
+		message = _say_next
+		_notice = 3.5
+		_say_next = ""
+		set_process(true)
 	_take_news(data)
 	if _first or data.phase != "settings":
 		focus_id = ""

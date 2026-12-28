@@ -51,7 +51,7 @@ func _init() -> void:
 	_over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_face)
 	add_child(_over)
-	_over.draw.connect(_paint_details)
+	_over.draw.connect(_timed_details)
 	resized.connect(_arrange)
 	mouse_filter = MOUSE_FILTER_PASS
 	set_process(false)
@@ -509,7 +509,17 @@ func _process(delta: float) -> void:
 	if _flash_left <= 0.0:
 		set_process(false)
 
+func _timed_details() -> void:
+	var c := FrameCost.begin()
+	_paint_details()
+	FrameCost.add("物品细节", c)
+
 func _draw() -> void:
+	var c := FrameCost.begin()
+	_draw_raw()
+	FrameCost.add("物品底", c)
+
+func _draw_raw() -> void:
 	if _box.size.x < 1.0:
 		return
 	if emphasis > 0.0:
