@@ -689,6 +689,10 @@ static func _merge_extra(rows: Array) -> bool:
 			if not (cond.ends_with("时") or cond.ends_with("后") or cond.ends_with("以前")):
 				cond += "时"
 			var parts_b := PackedStringArray(b["acts"])       # 几个动作分开留着：太长时后面的能拆成「同时……」（卡面第二批，奶油派）
+			var both := RegEx.create_from_string("^(.+倒退 [0-9.]+ 秒)，(.+快进 [0-9.]+ 秒)$").search(parts_b[-1])
+			if both:                                     # 「倒退几秒，快进几秒」是一个动作两半：也分开留着
+				parts_b[-1] = both.get_string(1)
+				parts_b.append(both.get_string(2))
 			parts_b[0] = "%s，%s%s" % [cond, "再" if verb else "再让", parts_b[0]]   # 「再让正对面的物品倒退 6.8 秒」
 			nb["acts"] = parts_b
 			nb["when"] = ""
