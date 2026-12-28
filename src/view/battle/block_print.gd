@@ -22,17 +22,51 @@ const V2 := "res://assets/art/blocks/v3/"
 const V2_NAME := {"方":"fang","圆":"yuan","软":"ni","气":"qi"}
 const LINE := 3.0        # 外线宽：1920×1080 坐标里 3 个单位 = 1280×720 下 2 像素、4K 下 6 像素，块多大都不变
 static var _sources: Dictionary = {}
+## 轮廓打包前就算好（tools/art/block_outlines.gd 出 outlines.res，跟当场算的同一套、点一个不差）：
+## 当场从图上描轮廓一张要七到十五毫秒，第一次落某种块那一帧会卡一下（day9 验收 battle/d4 一帧 125 毫秒）。
+## 文件没有或缺这一张才当场算，built 记当场算了几张（检查看它）。
+const OUTLINES := V2 + "outlines.res"
+static var _baked: Dictionary = {}
+static var _baked_loaded := false
+static var built := 0
+const KEYS := ["方0","方1","方2","圆0","圆1","圆2","软0","软1","软2","气0","气1","气2"]
+
+static func baked() -> Dictionary:
+	if not _baked_loaded:
+		_baked_loaded = true
+		if ResourceLoader.exists(OUTLINES):
+			var res: Resource = load(OUTLINES)
+			if res != null and res.has_meta("rings"):
+				_baked = res.get_meta("rings")
+	return _baked
+
+## 当场描一张的轮廓（打包工具和检查也用这一个）。
+static func trace(shape: String, tex: Texture2D) -> PackedVector2Array:
+	var ring := _contour(tex, Rect2(Vector2.ZERO, tex.get_size()))
+	if shape != "方":
+		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	return ring
+
+static func path_of(shape: String, variant: int) -> String:
+	return V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
+
+## 标题空闲时一帧备一张（外壳 stage.warm 调）：图读进来、轮廓从文件取，进战斗第一次落块不用当场读。
+static func warm(i: int) -> void:
+	var key: String = KEYS[i]
+	source(key.left(1), int(key.right(1)))
 
 static func source(shape: String, variant: int) -> Dictionary:
 	var key := "%s%d" % [shape, posmod(variant, 3)]
 	if _sources.has(key):
 		return _sources[key]
-	var path := V2 + "%s-%d.png" % [V2_NAME[shape], posmod(variant, 3) + 1]
-	var tex: Texture2D = load(path)
+	var tex: Texture2D = load(path_of(shape, variant))
 	var region := Rect2(Vector2.ZERO, tex.get_size())
-	var ring := _contour(tex, region)
-	if shape != "方":
-		ring = _smooth(_smooth(ring))   # 描出来的是像素台阶，曲线形状磨两遍，4K 下外线不起毛
+	var ring: PackedVector2Array
+	if baked().has(key):
+		ring = baked()[key]
+	else:
+		ring = trace(shape, tex)
+		built += 1
 	var out := {"tex": tex, "region": region, "outline": ring, "aspect": region.size.x / region.size.y}
 	_sources[key] = out
 	return out

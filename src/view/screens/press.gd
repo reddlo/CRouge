@@ -430,15 +430,31 @@ func wild_art(name: String) -> Texture2D:
 	var path: String = "res://assets/art/characters/wild/%s.png" % id
 	return image_at(path) if id != "" and ResourceLoader.exists(path) else null
 
+## 野物图的不透明外框：打包前算好的（derived.bin）先用；没有才从图上读，读过记下来。
+## 原来每画一帧都从显卡读回整张图再找外框，路口有路边战斗那张牌时，指一下、点一下就一帧四十多毫秒（day9 验收）。
+static var _wild_used: Dictionary = {}
+func wild_used(tex: Texture2D) -> Rect2i:
+	var path: String = tex.resource_path
+	if _wild_used.has(path):
+		return _wild_used[path]
+	var pre: Variant = ArtDerived.used_px(path)
+	var used: Rect2i
+	if pre != null:
+		used = pre
+	else:
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		used = img.get_used_rect()
+	_wild_used[path] = used
+	return used
+
 ## 野物站着画：脚底落在 foot，长边 span
 func wild_standing(name: String, foot: Vector2, span: float) -> bool:
 	var tex: Texture2D = wild_art(name)
 	if tex == null:
 		return false
-	var img: Image = tex.get_image()
-	if img.is_compressed():
-		img.decompress()
-	var used: Rect2i = img.get_used_rect()
+	var used: Rect2i = wild_used(tex)
 	var k: float = span/maxf(used.size.x,used.size.y)
 	var size := Vector2(used.size)*k
 	draw_texture_rect_region(tex,Rect2(foot-Vector2(size.x*0.5,size.y),size),Rect2(used))

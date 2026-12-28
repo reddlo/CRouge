@@ -158,10 +158,13 @@ func _record(v: Dictionary) -> void:
 	if not headless:
 		await RenderingServer.frame_post_draw
 	_audit(v)
-	if shots != "" and not headless:
+	if shots != "" and not headless and not m.args.has("no-shot-png"):
+		# 截图（从显卡读回整屏、存 PNG）记成「截图」：慢帧报告里扣掉，不算游戏卡（--no-shot-png 只出报告不存图，量帧时间用）
+		var _c := FrameCost.begin()
 		var top: Dictionary = v.get("top", {})
 		var name := "%03d-d%s-s%s-%s" % [screens, top.get("day", 0), top.get("step", 0), v.get("phase", "")]
 		get_viewport().get_texture().get_image().save_png(shots.path_join(name + ".png"))
+		FrameCost.add("截图", _c)
 
 
 ## 文字溢出：界面画字时记的 audit（写到框外、出画面、同层叠字）。

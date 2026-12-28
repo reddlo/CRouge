@@ -75,20 +75,30 @@ func paint() -> void:
 		return
 	paper()
 	# 统筹 12-28：左侧场景（天和前景）整组淡到两成，只当底色
+	var c := FrameCost.begin()
 	world.paint(self,margin,1.0)
+	FrameCost.add("路口·场景", c)
 	draw_rect(Rect2(-margin.x,L.STAGE.position.y,L.STAGE.size.x+margin.x,L.STAGE.size.y),Color(BASE,STAGE_VEIL))
+	c = FrameCost.begin()
 	header()
 	side_panel()
+	FrameCost.add("路口·顶栏", c)
+	c = FrameCost.begin()
 	for i: int in body.options.size():
 		path(i,body.options[i])
+	FrameCost.add("路口·三张牌", c)
+	c = FrameCost.begin()
 	destination_note()
+	FrameCost.add("路口·右栏", c)
 	if chosen >= 0 and chosen < body.options.size():
 		primary_button("go","前往",{"do":"go","i":int(body.options[chosen].i)})
 	var n: int = 2 if not quests.is_empty() else 1
 	row_button(0,n,"tonight","看今晚的对手",{})
 	if not quests.is_empty():
 		row_button(1,n,"quests","委托  %d" % quests.size(),{})
+	c = FrameCost.begin()
 	paint_shelf()
+	FrameCost.add("路口·架子", c)
 
 func hit(pos: Vector2) -> Dictionary:
 	var direct: Dictionary = super.hit(pos)

@@ -309,8 +309,22 @@ def _frame(report: dict) -> str:
     p95 = sorted(v["frame_ms"]["p95"] for v in g.values() if v.get("frame_ms", {}).get("n", 0) > 3)
     mx = max((v["frame_ms"]["max"] for v in g.values() if v.get("frame_ms", {}).get("n", 0) > 3), default=0)
     b8 = g.get("battle/d8", {}).get("frame_ms", {})
-    return (f"各画面 p95 中位 {p95[len(p95) // 2] if p95 else '?'} 毫秒，最长一帧 {mx} 毫秒"
+    return (f"各画面 p95 中位 {p95[len(p95) // 2] if p95 else '?'} 毫秒，{_longest(report, mx)}"
             + (f"，第八晚战斗 p95 {b8.get('p95')} 毫秒" if b8 else ""))
+
+
+def _longest(report: dict, raw: float) -> str:
+    """最长一帧扣掉机器人在想（parts.机器人）和验收截图（parts.截图）：这两样不是玩家会碰到的卡。
+    慢帧（超过 33 毫秒）才逐帧记了各段；一帧都没有就是都不到 33。"""
+    best, where = 0.0, ""
+    for x in report.get("slow_frames", []):
+        parts = x.get("parts", {}) or {}
+        ms = float(x.get("ms", 0)) - float(parts.get("机器人", 0)) - float(parts.get("截图", 0))
+        if ms > best:
+            best, where = ms, f"{x.get('group', '?')} 第 {x.get('since', '?')} 帧"
+    if not where:
+        return f"最长一帧不到 33 毫秒（含机器人和截图 {raw} 毫秒）"
+    return f"最长一帧 {best:.1f} 毫秒（扣掉机器人和截图，{where}；含它们 {raw} 毫秒）"
 
 
 ## 上线标准是「中配流畅，报实测帧时间和内存」（统筹定，650 作废）：这一行只报数，不拦。

@@ -139,6 +139,12 @@ func warm() -> void:
 			node.visible = false
 		warmed[name] = Time.get_ticks_msec() - t0
 		await get_tree().process_frame
+	# 战斗里四种块的图和轮廓也一帧备一张：第一次落某种块那一帧不当场读（day9 验收 battle/d4 一帧 125 毫秒）
+	var t1 := Time.get_ticks_msec()
+	for i: int in BlockPrint.KEYS.size():
+		BlockPrint.warm(i)
+		await get_tree().process_frame
+	warmed["blocks"] = Time.get_ticks_msec() - t1
 
 func _page(name: String) -> Control:
 	var key := name
