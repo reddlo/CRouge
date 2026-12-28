@@ -449,11 +449,25 @@ const NEW_SKY := "res://assets/art/scenes/v3/dangzhong-sky.png"
 const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
 const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板面 y 830）
 
+## 天只画上沿一道布边（统筹 12-28：天肚子从左上角压下来盖住标题和字）。取中街新天没有天肚子的那一段，
+## 一正一反接着铺满（带鱼屏也铺到边），接缝处上下沿对得上。depth、anchor 留给旧画法。
+const SKY_EDGE_SRC := Rect2(1680,0,2160,124)   # 4K 里天的上沿，最深约 82 像素
+
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
 	if ResourceLoader.exists(NEW_SKY):
 		var tex: Texture2D = Art.scene(NEW_SKY)
 		if tex != null:
-			draw_texture_rect(tex,Rect2(-margin.x,0,1920+margin.x*2,1080*lerpf(1.0,1.89,depth)),false)
+			var w: float = SKY_EDGE_SRC.size.x*0.5
+			var h: float = SKY_EDGE_SRC.size.y*0.5
+			var x: float = -margin.x
+			var flip := false
+			while x < 1920+margin.x:
+				# 反着的那张：以这张右沿为原点左右镜像再画
+				draw_set_transform(margin+(Vector2(x+w,0) if flip else Vector2(x,0)),0,Vector2(-1,1) if flip else Vector2.ONE)
+				draw_texture_rect_region(tex,Rect2(0,0,w,h),SKY_EDGE_SRC)
+				x += w
+				flip = not flip
+			draw_set_transform(margin)
 			return
 	_old_sky(depth,anchor)
 
