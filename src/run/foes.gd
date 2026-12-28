@@ -306,19 +306,22 @@ static func foe_cells(day: int) -> int:
 const HEFT_CN := {"轻": "简单", "差不多": "普通", "沉": "困难"}
 
 
-## foe 给了（map 摆出来的那一排）时再比等级（17 第二节 6）：对面平均等级比我方高一整级写困难，高一点至少写普通。
-## 理由：高一级重量约乘 1.8，模拟台 heft 是按会摆的玩家量的，落后一级的玩家照「简单」去打会输。
+## 路边战斗的标签（统筹 12-29）：按「对面家当 ÷ 我架上家当」当场算，家当 = 格数 × 等级价。
+## 以前是模拟台按第 0 档会摆的玩家量出来的一张固定表，和玩家此刻架上有多少无关：量过，标「简单」的真实输率是 35%。
+## 按比值分，照原样打的真实输率是 简单 6%、普通 35%、困难 73%（tools/sim/balance/wild_ratio.gd，第 0 档和第 2 档各三千场，两档一致）。
+## 路边对手不随难度档变，但玩家在高档位会落后，比值自己就跟上了。foe 没给时退回旧表。
+const WILD_EASY_PCT := 105
+const WILD_HARD_PCT := 155
+
+
 static func wild_weight(state: Dictionary, w: Dictionary, foe: Dictionary = {}) -> String:
-	var base := _heft_word(state, w)
 	if foe.is_empty():
-		return base
-	var mine: Array = state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false)))
-	var gap := _avg_tier(foe.get("items", [])) - _avg_tier(mine)
-	if gap >= 1.0:
-		return "困难"
-	if gap > 0.0 and (base == "" or base == "简单"):
-		return "普通"
-	return base
+		return _heft_word(state, w)
+	var mine := heft_points(state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false))))
+	var pct := heft_points(foe.get("items", [])) * 100 / maxi(1, mine)
+	if pct < WILD_EASY_PCT:
+		return "简单"
+	return "普通" if pct < WILD_HARD_PCT else "困难"
 
 
 static func _avg_tier(items: Array) -> float:

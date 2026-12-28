@@ -17,7 +17,11 @@ def main():
     jobs = [ln.split() for ln in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
     log = drive.OUT / "queue.log"
     drive.OUT.mkdir(parents=True, exist_ok=True)
-    for cmd, tag, runs, *rest in jobs:
+    for job in jobs:
+        if job[0] == "sh":           # 「sh 命令…」：两组之间改一处数据用
+            subprocess.run(" ".join(job[1:]), shell=True)
+            continue
+        cmd, tag, runs, *rest = job
         full = tag if cmd == "pro" else f"{tag}_{rest[rest.index('--bots') + 1]}"
         if len(drive.load(full)) >= int(runs):
             continue

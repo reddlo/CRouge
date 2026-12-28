@@ -36,6 +36,13 @@ def main():
         for r in rows:
             keys = r.get("key", [])
             lock = lambda src: star_lock(src, keys, cat)
+            if v == "+":
+                # 第 2 晚：加份额很快到顶，第 2、3 档各多挂一件（照最外那件非花招件再来一件，1 级、2 级），第 1 档不动
+                src = [u for u in r["items"] if u["id"] not in keys] or r["items"]
+                r["by_rank"] = {"1": {"pts_pct": r["pts_pct"], "items": r["items"]}}
+                for k in (2, 3):
+                    r["by_rank"][str(k)] = {"pts_pct": r["pts_pct"], "items": r["items"] + [{"id": src[-1]["id"], "tier": k - 2}]}
+                continue
             if v.startswith("x"):
                 lite = keep.setdefault(r["id"], {"pts_pct": r["pts_pct"]})
                 r["pts_pct"] = max(1, round(lite["pts_pct"] * float(v[1:])))
@@ -53,7 +60,8 @@ def main():
             r["items"] = retier(src, base * r["pts_pct"] // 100, cat, lock(src))
             for k in (1, 2, 3):
                 pts = round(r["pts_pct"] * (1 + STEP[day] * k))
-                nk = round(n + (len(o["items"]) - n) * k / 3)
+                # 第 3 晚：第 2、3 档只比第 1 档多份额、不再多件（12-29 量过：多一件第 3 晚就从 5% 跳到 30%）
+                nk = round(n + (len(o["items"]) - n) * (min(k, 1) if day == 3 else k) / 3)
                 srck = shrink(o["items"], keys, nk)
                 r["by_rank"][str(k)] = {"pts_pct": pts, "items": retier(srck, base * pts // 100, cat, lock(srck))}
         body = "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in rows) + "\n]\n"
