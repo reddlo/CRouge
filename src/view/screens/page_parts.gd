@@ -20,6 +20,7 @@ static func page_bar(s: Control, title: String, note: String = "", extra: Array 
 		if k > 0:
 			s.draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),s.PAPER,2)
 		if id == str(s.view.get("phase","")) or not (id == "terms" or s.can(id) or extra.has(id)):
+			s.sys_key_idle(id,Rect2(area.position.x+w*k+10,12,w-20,60),L.SYS_KEYS[k][1])   # 灰着留在原位
 			continue
 		s.sys_key(id,Rect2(area.position.x+w*k+10,12,w-20,60),L.SYS_KEYS[k][1])
 

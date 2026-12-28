@@ -160,18 +160,20 @@ func path(i: int, place: Dictionary) -> void:
 	var px: int = 30 if large else 24
 	# 最下一行左边让开斜切角，右边让开折角；路边战斗把奖励物品的小图排在这一行右头
 	var loot: Array = place.get("loot",[]) if kind_key == "wild" else []
-	var gain_x: float = cx+GAIN_LEFT
-	var gain_w: float = CARD_W-GAIN_LEFT-GAIN_RIGHT-loot.size()*PRIZE_STEP
+	# 路边战斗的牌底两角斜切，左右各让 30；事件牌右下折角，右边让一点；店牌圆角，照旧
+	var inset: Vector2 = GAIN_INSET.get(kind_key,Vector2(16,16))
+	var gain_x: float = cx+inset.x
+	var gain_w: float = CARD_W-inset.x-inset.y-loot.size()*PRIZE_STEP
 	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17+6
-	if not tall and held.is_empty() and bool(place.get("deliver",false)):
-		gain_h = maxf(gain_h,70)
+	if not tall and held.is_empty() and not delivering(place).is_empty():
+		gain_h = 70.0   # 要交委托的牌底换成「交给……」那一格，那句需要／奖励不写，介绍多让出几行
 	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
 				words(Rect2(gain_x,764-gain_h,gain_w,gain_h),gain,24,INK,true,0,3)
 	for j: int in loot.size():
-		var c := Vector2(cx+CARD_W-GAIN_RIGHT-(loot.size()-j-0.5)*PRIZE_STEP,764-maxf(gain_h,PRIZE_STEP)*0.5)
+		var c := Vector2(cx+CARD_W-inset.y-(loot.size()-j-0.5)*PRIZE_STEP,764-maxf(gain_h,PRIZE_STEP)*0.5)
 		UI.draw(self,"map-prize",Rect2(c-Vector2(26,26),Vector2(52,52)))
 		item(loot[j],Rect2(c-Vector2(21,21),Vector2(42,42)))
 
@@ -182,8 +184,7 @@ static func card_kind(place: Dictionary) -> String:
 		KIND_WILD: return "wild"
 	return "event"
 
-const GAIN_LEFT := 30.0             # 牌底那行：左边让开斜切角
-const GAIN_RIGHT := 44.0            # 右边让开折角
+const GAIN_INSET := {"wild":Vector2(30,30)}   # 牌底那行左右各让多少：路边战斗两角斜切；事件牌折角只占最底下一小角，跟店牌一样留 16
 const PRIZE_STEP := 58.0            # 奖励小图一格
 const STAGE_VEIL := 0.79
 const KEEPER_SPAN := {"倒倒":180.0}  # 倒倒的提手高，缩一号才全在店棚里            # 场景上盖一层纸色，剩两成
@@ -222,22 +223,29 @@ func scene_art(i: int, place: Dictionary, cx: float) -> void:
 				world.landmark(self,Vector2(ax-188,FEET_Y-12))
 	UI.draw(self,"map-plank",Rect2(ax-190.5,PLANK_Y,381,42))
 
-func delivery(place: Dictionary, x: float) -> bool:
+## 这张牌上要交的那份委托（没有返回空）。
+func delivering(place: Dictionary) -> Dictionary:
 	if not bool(place.get("deliver",false)):
-		return false
+		return {}
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
 			continue
 		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
 			continue
-		var r := Rect2(x+GAIN_LEFT,700,CARD_W-GAIN_LEFT-GAIN_RIGHT,56)   # 让开牌底的斜切角和折角
-		draw_rect(r,PLUM,false,3)
-		var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
-		if width(_body,label,30 if large else 26) > r.size.x-10:
-			label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
-		words(r.grow(-3),label,26,PLUM,false,1)
-		return true
-	return false
+		return q
+	return {}
+
+func delivery(place: Dictionary, x: float) -> bool:
+	var q: Dictionary = delivering(place)
+	if q.is_empty():
+		return false
+	var r := Rect2(x+16,700,CARD_W-16-28,56)   # 送委托只在事件牌上：右边让开折角
+	draw_rect(r,PLUM,false,3)
+	var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
+	if width(_body,label,30 if large else 26) > r.size.x-10:
+		label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
+	words(r.grow(-3),label,26,PLUM,false,1)
+	return true
 
 func weeds(p: Vector2) -> void:
 	shape([124,158,79,90,33,80,74,75,98,89,62,21,108,76,127,132,159,65,147,146,211,96,156,159],GREEN,p)

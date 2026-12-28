@@ -355,7 +355,7 @@ func preview(foe: Dictionary) -> void:
 	paint_shelf()
 
 func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
-	beam(Rect2(area.position,Vector2(area.size.x,22)))
+	UI.draw(self,"rack-rail",Rect2(area.position+Vector2(0,-3),Vector2(area.size.x,28)))   # 横杆零件（统筹 12-28）
 	# 样例中的小板偶尔给两件重叠的占格。按既有顺序展开展示，保留卡片原格号。
 	var total: int = 0
 	var starts: Array[int] = []

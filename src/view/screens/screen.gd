@@ -990,11 +990,25 @@ func button(id: String, rect: Rect2, label: String, action: Dictionary = {},
 ## 是否按住、指针在不在上面挑。按住时内容整体下移 4，热区不动。字的内容、大小、换行和原来一样。
 const IDLE_TEXT := Color("63606a")
 const KEY_LIP := 12.0
-const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note"}
+const BUTTON_ICONS := {"leave":"icon-exit","tonight":"icon-eye","quests":"icon-note","prev":"icon-prev","more":"icon-more"}
+var return_id: String = ""   # 这一页用返回键样子的那颗（图鉴的「回去」）
+
+## 这一页点不动的系统键：灰掉的键底、图标淡一点，不登记热区。
+func sys_key_idle(id: String, r: Rect2, label: String) -> void:
+	UI.draw(self,"btn-system-disabled",r)
+	var icon: String = str(SYS_ICONS.get(id,""))
+	if icon != "" and width(_body,label,30 if large else 24) <= r.size.x-44:
+		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17,26,26),Color(1,1,1,0.58))
+		words(Rect2(r.position.x+32,r.position.y,r.size.x-38,r.size.y),label,24,Color(PAPER,0.58),false,1)
+	else:
+		words(r.grow(-4),label,24,Color(PAPER,0.58),false,1)
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
 	var group: String = "btn-next-" if active or (live and why != "") else "btn-action-"
+	if id == return_id and rect.size.x >= 300:   # 弹层里同名的小「返回」键照旧
+		group = "btn-return-"
+		active = false
 	var down: bool = str(pressed.get("id","")) == id and why == ""
 	UI.draw(self,group+UI.state(why == "",down,focus_id == id),rect)
 	var fg: Color = INK if active else PAPER
@@ -1012,6 +1026,8 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 		var size: Vector2 = UI.size(icon)
 		UI.at(self,icon,Vector2(box.position.x+inset+size.x*0.5,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
 		box = box.grow_individual(-(inset+size.x),0,0,0) if narrow else box.grow_individual(-(inset+size.x),0,-(inset+size.x),0)
+	if group == "btn-return-":
+		box = box.grow_individual(-62,0,-62,0)   # 左箭头在底图上
 	if group == "btn-next-" and rect.size.x >= 320:
 		# 下一步键右边一个图标（中心离右边 39）；不能点时换封签
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
