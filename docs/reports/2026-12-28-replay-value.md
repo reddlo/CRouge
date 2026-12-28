@@ -274,3 +274,5 @@ godot --headless --path . -s tools/sim/replay_value.gd -- --seed 3 --runs 20 --o
 ## 守着的测试
 
 `tests/deep/run_deep.gd`：`pick_a_kind`、`unlocks_add_up`、`ending_hints`、`won_marks`、`mainline_rests`。截图脚本：`tests/deep/window_kind.json`、`window_end.json`、`window_marks.json`。改后跑过 `tests/run`（1838 条）、`tests/shell`（188 条）、外壳深查（35 条）、剧情文字闸和审查二，都过；全套没整跑。
+
+合并最新 feat/v2（路口、商店换了新样子）以后又跑了一遍：`tests/run` 1838 条、`tests/shell` 188 条、外壳深查 35 条、`run_deep` 536 条都过。`tests/view/screens/check.py --live` 有 2 项没过，都在路口页：最后一天送委托那张牌的字超出框（「今天是最后一天。修理匠倒……」），大字号下说明栏那行「商店 · 地点：……」超出 31 像素。这两处是路口页新样子里的字，不在我改的文件里；我没在干净的 feat/v2 上复跑确认。
