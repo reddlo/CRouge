@@ -189,10 +189,13 @@ static func badges(card: Dictionary) -> Array[Dictionary]:
 		for b: Variant in card.badges:
 			if b is Dictionary:
 				out.append({"text":str(b.get("text","")),"key":str(b.get("key",""))})
-		return out
-	for ch: Variant in card.get("tags",[]):
-		if BADGE_OF_TAG.has(str(ch)):
-			out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
+	else:
+		for ch: Variant in card.get("tags",[]):
+			if BADGE_OF_TAG.has(str(ch)):
+				out.append({"text":BADGE_OF_TAG[str(ch)][0],"key":BADGE_OF_TAG[str(ch)][1]})
+	# 第七轮试玩（1001）：套娃类却自己要用里面（抽屉这类），卡头另写一行小字（骨架按 uses_belly 给 no_inner）
+	if bool(card.get("no_inner",false)):
+		out.append({"text":"里面不能放物品","key":""})
 	return out
 
 static func describe(value: Variant) -> String:

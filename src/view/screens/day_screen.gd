@@ -222,6 +222,8 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 			put_back(str(plan.why))
 		else:
 			_say_next = rack.not_merged(self,card,other)
+			if str(plan.get("note","")) != "":
+				_say_next = str(plan.note)
 			send(plan.action)
 		return
 	pair = [card,other]
@@ -257,15 +259,20 @@ func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
 			nest_why = str(answer.get("error",""))
 	if not can("move"):
 		return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "这里挂了"+str(other.name)}
+	# 第七轮试玩二（0813–0818、0903–0910）：小件拖到大件上放不进去、换了位置，要说为什么（两件一样大的正常换位不说）
+	var note: String = ""
+	if nest_why != "" and int(card.get("cells",1)) < int(other.get("cells",1)):
+		# 骨架的原因带书名号、说法长（「「漏气皮球」装过配件，放不进别的物品里」），提示条里收成一句
+		note = nest_why.strip_edges().trim_suffix("。").replace("「","").replace("」","").replace("放不进别的物品里","放不进去")+"，这次只换位置"
 	if (int(card.cell) == 0) != (int(other.cell) == 0):
 		var swap: Dictionary = rack.swap_with(card,other)
 		if not swap.action.is_empty():
-			return {"kind":"move","action":swap.action,"why":""}
+			return {"kind":"move","action":swap.action,"why":"","note":note}
 		return {"kind":"none","action":{},"why":str(swap.why)}
 	if int(other.cell) > 0:
 		var spot: Dictionary = rack.place(card,int(other.cell))
 		if spot.why == "":
-			return {"kind":"move","action":spot.action,"why":""}
+			return {"kind":"move","action":spot.action,"why":"","note":note}
 		return {"kind":"none","action":{},"why":nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else str(spot.why)}
 	return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "背包里的两件不用换位置"}
 
@@ -553,6 +560,8 @@ func drop_badge(z: Dictionary) -> void:
 		return
 	var plan: Dictionary = drop_plan(held.card,other)
 	var row: Array = DROP_WORDS.get(plan.kind,["",str(plan.why)])
+	if str(plan.get("note","")) != "":
+		row = ["推",str(plan.note)]   # 拖着悬停时就说放不进去的原因
 	if str(row[1]) == "":
 		return
 	var r: Rect2 = z.rect

@@ -167,7 +167,7 @@ static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
 			first = "可以试试：再找一件 %d 级%s，合成到 %d 级。" % [int(h["tier"]) + 1, r["name"], int(h["tier"]) + 2]
 			break
 		if r == mine[-1]:
-			first = "可以试试：换掉%s，它这场只放了 %d。" % [r["name"], int(r["n"])]
+			first = "可以试试：换掉%s，它这场只放了 %d 重。" % [r["name"], int(r["n"])]
 	var foe_best := {"n": 0, "name": ""}
 	var names := LogRead.names_of(log)
 	var fl := LogRead.falls(log)
@@ -176,7 +176,7 @@ static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
 			foe_best = {"n": int(fl[ref]["n"]), "name": str(names.get(ref, ""))}
 	if mine.is_empty() or int(foe_best["n"]) <= 0 or str(foe_best["name"]) == "":
 		return {"kind": "level", "text": first}
-	return {"kind": "level", "text": first + "\n对方的%s放了 %d，你最重的%s放了 %d。" % [foe_best["name"], int(foe_best["n"]),
+	return {"kind": "level", "text": first + "\n对方的%s放了 %d 重，你最重的%s放了 %d 重。" % [foe_best["name"], int(foe_best["n"]),
 		mine[0]["name"], int(mine[0]["n"])]}
 
 

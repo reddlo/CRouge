@@ -133,6 +133,8 @@ func swap_with(card: Dictionary, other: Dictionary) -> Dictionary:
 	return {"action":{"do":"arrange","order":order,"start":clampi(start,1,count-total+1)},"why":""}
 
 ## 近、中、梢三段在架子下的分界（画面横坐标）。傍晚前对面的板材条用同一组分界，格子和段严丝合缝。
+const RULE_PER_SEG := 3   # 每段几格（data/rules.json 的 cells_per_seg）
+
 func edges() -> Array[float]:
 	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
 
@@ -262,6 +264,17 @@ func segments(s: Screen, carry: Dictionary) -> void:
 				label = option
 				if s.width(s._body,option,px) <= r.size.x-8:
 					break
+		# 第七轮试玩：架子还没长到第 7 格，外侧那一段下面没有格子，挂在最右边的其实落在中间。写浅、注明第几格起
+		var first_out: int = 2*int(RULE_PER_SEG)+1
+		if j == 2 and count < first_out:
+			var px2: int = 30 if s.large else 24
+			for option: String in ["外侧 ×%d · 第 %d 格起" % [arms[j],first_out],"外侧第 %d 格起" % first_out,"第 %d 格起" % first_out,"%d 格起" % first_out]:
+				label = option
+				if s.width(s._body,option,px2) <= r.size.x-28:   # 右下角有颗铆钉，让开
+					break
+			r = r.grow_individual(0,0,-14,0)
+			s.words(r,label,24,Color(s.PLUM,0.45),false,1)
+			continue
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))

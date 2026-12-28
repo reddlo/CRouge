@@ -826,7 +826,7 @@ func _outcome() -> void:
 	await _take("lose-last")
 	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"可以试试：把三明治挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。"})
 	await _take("lose-tip-move")
-	view.show_outcome({"winner":1,"gain":{},"lives":2,"kind":"wild","tip":"可以试试：再找一件 3 级砖头，合成到 4 级。\n对方的船桨放了 1212，你最重的砖头放了 441。"})
+	view.show_outcome({"winner":1,"gain":{},"lives":2,"kind":"wild","tip":"可以试试：再找一件 3 级砖头，合成到 4 级。\n对方的船桨放了 1212 重，你最重的砖头放了 441 重。"})
 	await _take("lose-tip-level")
 	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","foe_say":{"show":"铃铛","text":"你那件木蛋空着，我一敲就知道！这回换我赢了，下回你把它塞满再来，我还敲给你听！"},"tip":"可以试试：两件竹弓能合成升级。"})
 	await _take("lose-tip-merge")

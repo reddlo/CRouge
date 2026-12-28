@@ -125,7 +125,7 @@ func journey() -> void:
 	await route("shop-long",["leave"],{"do":"leave"})
 	await route("event",["rack","back","more","more","answer0"],{})
 	await route("event",["rack","back","more","more","~wait","answer0"],{"do":"choose","i":0})
-	await route("event-long",["all","heard","~wait","answer1"],{"do":"choose","i":1})
+	await route("event-long",["all","~wait","answer1"],{"do":"choose","i":1})
 	await route("event-reply",["next"],{"do":"next"})
 	await route("event-aside",["next"],{"do":"next"})
 	await route("event-line",["next"],{"do":"next"})
@@ -587,8 +587,7 @@ func dialogue() -> void:
 		await frame()
 		check((screen.get("revealed") < screen.get("length")) == (pace < 2),"对白速度未生效")
 		await press("all")
-		# 14 第 7 条：一口气听完先把几句全摆出来，点「听完了」才出选项。
-		check(screen.get("length") == 0 and screen.get("transcript") and screen.zone("answer0") == {},"一口气听完未跳过出字")
-		await press("heard")
-		check(screen.zone("answer0") != {},"听完了没出选项")
+		# 第七轮试玩：点了「跳过对话」直接到选项，不再多点一次「去选择」
+		check(screen.get("length") == 0 and not screen.get("transcript"),"跳过对话后没出字或还停在整段回看")
+		check(screen.zone("answer0") != {} and screen.zone("heard") == {},"跳过对话后没直接到选项")
 		finish("对白速度",original,{})

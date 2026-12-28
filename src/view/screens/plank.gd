@@ -40,8 +40,12 @@ func take(z: Dictionary) -> void:
 		super.take(z)
 		return
 	selected = int(z.id.trim_prefix("plank"))
-	aiming = first_open()
+	aiming = 0   # 第七轮试玩（0982–0986）：拿起来不替玩家挑段，点了哪一段才铺
 	super.take(z)
+
+## 手上拿着一块时按住另一块拖：换成拖那一块（0980–0981）。
+func lift_while_held(z: Dictionary) -> bool:
+	return str(z.get("id","")).begins_with("plank") and z.id != held.get("id","")
 
 func drop(z: Dictionary) -> void:
 	if not paving():
@@ -49,7 +53,10 @@ func drop(z: Dictionary) -> void:
 		return
 	var id: String = z.get("id","")
 	if id == "seg_here":
-		lay(aiming if aiming > 0 and blocked(aiming) == "" else first_open())
+		if aiming > 0 and blocked(aiming) == "":
+			lay(aiming)
+		else:
+			show_error("点要铺的那一段")
 	elif id.begins_with("seg"):
 		lay(int(id.trim_prefix("seg")))
 	elif id.begins_with("plank") and id != held.id:
@@ -198,19 +205,16 @@ func buttons() -> void:
 	elif not paving():
 		primary_button("take_plank","拿起这块",{})
 	else:
-		var dest: int = aiming if aiming > 0 and blocked(aiming) == "" else first_open()
-		var why: String = blocked(dest) if dest > 0 else "没有能铺的地方"
-		primary_button("seg_here","铺到"+segment(maxi(dest,1)),{},why)
-		if why == "":
-			# 拿着木板时 primary() 不点亮；这里照旧把回车、自动玩家的「主操作」指到铺下去，不让「放下」抢走
-			main_id = "seg_here"
-			_accent = main_id
+		# 第七轮试玩（0982–0986）：原来拿起来以后同一个位置变成「铺到中间」，连点两下就铺掉了。
+		# 拿起以后主按钮灰着，写「点要铺的那一段」；点了哪一段（或键盘挪到那一段按确认）才铺。
+		var why: String = "上面三段，点哪段铺哪段" if first_open() > 0 else "没有能铺的地方"
+		primary_button("seg_here","点要铺的那一段" if first_open() > 0 else "没地方铺",{},why)
 
 func activate(z: Dictionary) -> void:
 	if z.id == "take_plank" and manual:
 		take(zone("plank%d" % selected))
 	elif z.id == "seg_here":
-		lay(aiming if aiming > 0 and blocked(aiming) == "" else first_open())
+		show_error("点要铺的那一段")
 	else:
 		_activate(z)
 
