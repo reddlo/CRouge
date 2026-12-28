@@ -97,7 +97,8 @@ func p_first_run_soft() -> void:
 					ok(int(first[k]["tier"]) == int(later[k]["tier"]), "花招件不降级：%s %s" % [x["id"], first[k]["id"]])
 			ok(_ids(RunFoes.rank_items({"rank": 1, "run_no": 1}, x)) == _ids(RunFoes.rank_items({"rank": 1, "run_no": 3}, x)), "第 1 档不放软：%s" % x["id"])
 		if pct < 100:
-			ok(softer >= 10, "第 %d 晚十五套里至少十套真的变轻了（%d 套）" % [day, softer])
+			# 第 2 晚多数套只有花招件和 1 级件，没得降；别的晚上十五套里至少十套要变轻
+			ok(softer >= (5 if day == 2 else 10), "第 %d 晚放软真的让够多的套变轻了（%d 套）" % [day, softer])
 		else:
 			ok(softer == 0, "第 %d 晚不放软" % day)
 	var s := RunFlow.new_run(5, "plain", 0, {"runs": 0})
