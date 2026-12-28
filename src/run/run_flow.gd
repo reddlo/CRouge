@@ -249,7 +249,6 @@ static func _morning_body(s: Dictionary) -> void:
 	if int(s["day"]) > 1:
 		RunDay.on(s, {"k": "morning"})
 	RunLater.fire(s, "morning")
-	RunScenesData.pass_briefs(s)   # 重玩 5：每局必经、已经见过两回的那几段，清早一句话带过
 
 
 static func enter_map(s: Dictionary) -> void:

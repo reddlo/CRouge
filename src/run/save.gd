@@ -290,19 +290,29 @@ static func tally_of(meta: Dictionary) -> Dictionary:
 static func unlock_rows(meta: Dictionary, state: Dictionary = {}) -> Array:
 	var t := tally_of(meta)
 	var merged: Array = meta.get("merged", [])
+	var runs := int(meta.get("runs", 0))
 	if not state.is_empty() and not merged.has("%d-%d" % [int(state.get("seed", 0)), int(state.get("run_no", 0))]):
 		var c := run_counts(state)
 		for k in t:
 			t[k] = int(t[k]) + int(c.get(k, 0))
+		runs += 1
 	var out: Array = []
 	for h in RunSys.handles():
 		var need: Variant = h.get("need")
 		if (meta.get("unlocked", []) as Array).has(str(h["id"])) or not need is Dictionary:
 			continue
 		var have := mini(int(t.get(str(need["key"]), 0)), int(need["n"]))
-		out.append({"id": str(h["id"]), "name": str(h["name"]), "have": have, "need": int(need["n"]),
-			"left": str(need.get("left", "还差 {n}")).replace("{n}", str(int(need["n"]) - have))})
-	out.sort_custom(func(a, b): return int(a["have"]) * int(b["need"]) > int(b["have"]) * int(a["need"]))
+		var left := str(need.get("left", "还差 {n}")).replace("{n}", str(int(need["n"]) - have))
+		var row := {"id": str(h["id"]), "name": str(h["name"]), "have": have, "need": int(need["n"]), "left": left,
+			"part": float(have) / maxf(1.0, float(need["n"]))}
+		# 兜底：打完够多局也开（合成、双配件靠累计太慢时）。写成「还差 1 个配件，或者再打 3 局」
+		var cap := int(need.get("or_runs", 0))
+		if cap > 0:
+			row["runs_left"] = maxi(0, cap - runs)
+			row["left"] = "%s，或者再打 %d 局" % [left, int(row["runs_left"])]
+			row["part"] = maxf(float(row["part"]), float(mini(runs, cap)) / float(cap))
+		out.append(row)
+	out.sort_custom(func(a, b): return float(a["part"]) > float(b["part"]))
 	return out
 
 
@@ -328,7 +338,8 @@ static func _unlocks(m: Dictionary, end: Dictionary) -> void:
 	for hd in RunSys.handles():
 		var id := str(hd["id"])
 		var need: Variant = hd.get("need")
-		var ok: bool = need is Dictionary and int(t.get(str(need["key"]), 0)) >= int(need["n"])
+		var ok: bool = need is Dictionary and (int(t.get(str(need["key"]), 0)) >= int(need["n"]) \
+			or (int(need.get("or_runs", 0)) > 0 and int(m.get("runs", 0)) >= int(need["or_runs"])))
 		if id == "ding" and bool(end.get("ransom", false)):
 			ok = true
 		if ok and not m["unlocked"].has(id):
