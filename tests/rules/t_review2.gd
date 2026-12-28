@@ -351,7 +351,7 @@ static func plain2_cases() -> Array:
 	out.append_array(_both("chenggan", [0], ["少算一次，持续 4 秒"], ["最多"], "12-27"))
 	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
 	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
-	out.append_array(_both("douyanban", [0], ["放一个重 22"], [], "12-27"))
+	out.append_array(_both("douyanban", [0], ["放一个重 24"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
 		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):

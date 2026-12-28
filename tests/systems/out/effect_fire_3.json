@@ -1,0 +1,177 @@
+{
+ "dent/busuan": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/duban": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/ji": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/nian": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/shu": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "dent/yan": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "handle/dou": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c04": {
+  "host": "bahesheng",
+  "n": 3,
+  "tier": 2
+ },
+ "part/c08": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c12": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c16": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/c20": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d02": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d06": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d10": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d14": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d18": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/d22": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k04": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k08": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k12": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k16": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "part/k20": {
+  "host": "bangke",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/baode": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/dangshe": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/douhao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/guajiao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/huili": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/laosangai": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/menkan": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/shibali": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/sijie": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/xiaoli": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/yiyejiao": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ },
+ "quest/zhaoshui": {
+  "host": "bahesheng",
+  "n": 0,
+  "tier": 1
+ }
+}

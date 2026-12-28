@@ -1,6 +1,6 @@
 extends RefCounted
 ## 难度档的对手（统筹 12-27）：data/foes 每套的 by_rank {"1","2","3"}，按这一局的难度档取；第 4 档起换规则，对手照第 3 档。
-## 第 0 档和没写 by_rank 的照旧；第 3–5 晚第 3 档等于改坡度前的旧阵容（tests/fixtures/foes_old）；
+## 第 0 档和没写 by_rank 的照旧；第 3–5 晚第 1–3 档的件只从改坡度前的旧阵容（tests/fixtures/foes_old）里补；
 ## 存档来回难度档不变；预览（今晚的对手）和打仗用的是同一份。
 
 var t: Object
@@ -40,8 +40,10 @@ func p_rank3_is_old_lineup() -> void:
 			if not old.has(str(x["id"])):
 				continue
 			var got := RunFoes.rank_items({"rank": 3}, x)
-			ok(_ids(got).map(func(s): return s.get_slice("@", 0)) == _ids(old[str(x["id"])]).map(func(s): return s.get_slice("@", 0)),
-				"第 3 档件和旧阵容一样：%s" % x["id"])
+			# 12-29 起第 1–3 档在第 0 档新线上按比例加，不再整套跳回旧阵容；件仍只从那一套的旧阵容里补
+			var old_ids: Array = _ids(old[str(x["id"])]).map(func(s): return s.get_slice("@", 0))
+			ok(_ids(got).all(func(s): return old_ids.has(s.get_slice("@", 0))), "第 3 档的件都出自旧阵容：%s" % x["id"])
+			ok(got.size() >= x["items"].size(), "第 3 档不比第 0 档少件：%s" % x["id"])
 
 
 func p_ranks_get_harder() -> void:

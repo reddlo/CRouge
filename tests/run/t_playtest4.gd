@@ -79,19 +79,23 @@ func p_plank_scale() -> void:
 	ok(int(b[0]["tier"]) > int(a[0]["tier"]) and int(b[0]["def"]["cells"]) > int(a[0]["def"]["cells"]), "同一块板第 7 天比第 3 天等级高、按大物品算")
 
 
-## 6. 路边战斗的难度标签：对面平均等级比我方高的至少写普通，高一整级写困难。
+## 6. 路边战斗的难度标签（12-29 改）：按「对面家当 ÷ 我架上家当」当场算，不到 1.05 简单、不到 1.55 普通、再往上困难。
 func p_wild_weight_tier() -> void:
 	var s := RunFlow.new_run(41, "plain", 0, {"runs": 2})
 	s["day"] = 7
 	var w := {"heft": {"7": "轻"}}
-	var mine := RunFoes.wild_weight(s, w, {"items": s["shelf"].map(func(h): return {"id": h["id"], "tier": int(h["tier"])})})
-	ok(mine == "简单", "跟我方一样等级的照 heft 写简单：%s" % mine)
+	var same: Array = s["shelf"].map(func(h): return {"id": h["id"], "tier": int(h["tier"])})
+	var mine := RunFoes.wild_weight(s, w, {"items": same})
+	ok(mine == "简单", "跟我方一样重的写简单：%s" % mine)
 	var big := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 3}]}
 	ok(RunFoes.wild_weight(s, w, big) == "困难", "一排 4 级对我方 1 级写困难：%s" % RunFoes.wild_weight(s, w, big))
 	for h in s["shelf"]:
 		h["tier"] = 2
-	var mid := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 2}]}
-	ok(RunFoes.wild_weight(s, w, mid) == "普通", "对面高半级写普通：%s" % RunFoes.wild_weight(s, w, mid))
+	var base := RunFoes.heft_points(s["shelf"])
+	var mid := {"items": s["shelf"].map(func(h): return {"id": h["id"], "tier": 2}) + [{"id": "gundan", "tier": 0}]}
+	var pct := RunFoes.heft_points(mid["items"]) * 100 / base
+	ok(pct >= 105 and pct < 155 and RunFoes.wild_weight(s, w, mid) == "普通", "对面家当是我的 %d%% 写普通：%s" % [pct, RunFoes.wild_weight(s, w, mid)])
+	ok(RunFoes.wild_weight(s, w) == "简单", "没给对面那一排时退回旧表")
 	var opt := RunMap._wild(s)
 	ok(str(opt["weight"]) != "", "地图上的路边战斗带标签")
 

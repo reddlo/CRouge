@@ -324,6 +324,15 @@ static func wild_weight(state: Dictionary, w: Dictionary, foe: Dictionary = {}) 
 	return "普通" if pct < WILD_HARD_PCT else "困难"
 
 
+## 一排物品的家当：格数 × 等级价（和对手份额同一把尺子）。
+static func heft_points(items: Array) -> int:
+	var cost: Array = RunEconomy.e("tier_cost")
+	var n := 0
+	for u in items:
+		n += int(RunData.item(str(u["id"])).get("cells", 1)) * int(cost[clampi(int(u.get("tier", 0)), 0, cost.size() - 1)])
+	return n
+
+
 static func _avg_tier(items: Array) -> float:
 	if items.is_empty():
 		return 0.0
