@@ -10,6 +10,15 @@ const VERSION := 1
 const EXT := ".bc7z"
 
 
+## 三个打包目录各挑一张每局必用的：开机查一遍，缺了说明这个包漏了 tools/art/pack_art.gd 那一步。
+## 12-28 试玩副本就漏过：按钮底、面板、场景全是空的，也没有一条报错，玩家照着玩了两局。
+const MUST := ["res://assets/art/scenes/v3/title-plank.png", "res://assets/art/scenes/v3/fengkoujia.png", "res://assets/art/ui/v3/btn-next-normal.png"]
+
+
+static func missing(list: Array = MUST) -> PackedStringArray:
+	return PackedStringArray(list.filter(func(png: String) -> bool: return not exists(png)))
+
+
 static func packed_path(png: String) -> String:
 	return png.get_basename() + EXT
 
