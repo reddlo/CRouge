@@ -22,7 +22,7 @@ ENGINE = Path(os.getenv("CROUGE_GODOT") or shutil.which("godot") or
 LOW = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 FOLDERS = ("src/view/screens", "src/view/common", "src/view/battle", "src/shell", "src/audio", "assets/audio",
            "src/run", "src/rules", "src/systems",
-           "tests/fixtures/views", "assets/art/items", "assets/art/scenes", "assets/art/characters", "assets/art/fx", "assets/art/blocks",
+           "tests/fixtures/views", "assets/art/items", "assets/art/scenes", "assets/art/characters", "assets/art/fx", "assets/art/blocks", "assets/art/battle",
            "assets/art/planks", "assets/art/marks", "assets/font", "art/style/characters", "art/style/items", "data")
 
 
