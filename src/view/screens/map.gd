@@ -1,6 +1,7 @@
 extends "res://src/view/screens/workbench.gd"
 
 ## 契约四 map 的 options[].kind 是内部编码（摊子、小板、事），不给玩家看；玩家看到的是 KIND_NAMES。
+const Scenery := preload("res://src/view/screens/scenery.gd")
 const KIND_SHOP := "\u644a\u5b50"
 const KIND_WILD := "\u5c0f\u677f"
 const KIND_NAMES := {KIND_SHOP:"商店",KIND_WILD:"路边战斗","事":"事件"}
@@ -116,12 +117,41 @@ func destination_note() -> void:
 	UI.draw(self,"info-rule",Rect2(1324,r.position.y+103,556,8))
 	# 商店没有「去了能得到什么」那句，介绍用大一号写满下面
 	var gain: String = gain_line(place)
+	var card_bottom: float = L.SECOND[0].position.y-15
+	var used: float
 	if gain == "":
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,r.size.y-108),str(place.line),32,INK,false,0,5)
+		used = r.position.y+r.size.y
 	else:
 		words(Rect2(r.position.x,r.position.y+108,r.size.x,120),str(place.line),27,INK,false,0,4)
 		# 说明卡比原来的读条高：奖励那句最多三行，写到卡底以上
-		words(Rect2(r.position.x,r.position.y+236,r.size.x,L.SECOND[0].position.y-15-12-(r.position.y+236)),gain,28,INK,true,0,3)
+		var px: int = 35 if large else 28
+		var gain_h: float = minf(card_bottom-12-(r.position.y+236),wrap_text(_cut,gain,px,r.size.x).size()*px*1.17+6)
+		words(Rect2(r.position.x,r.position.y+236,r.size.x,gain_h),gain,28,INK,true,0,3)
+		used = r.position.y+236+gain_h
+	# 卡底那截空着就画那地方的小景（场景地面那一条，淡一点）
+	var scene_top: float = maxf(used+10,card_bottom-MINI_H-16)
+	if card_bottom-16-scene_top >= MINI_MIN:
+		mini_scene(str(place.get("place","")),Rect2(1310,scene_top,580,card_bottom-16-scene_top))
+
+## 右栏卡底的小景：这个去处那张场景的地面一条（4K 里 y 700 起），按宽撑满、裁掉下面，留八成四。
+const MINI_H := 166.0
+const MINI_MIN := 90.0
+const MINI_SRC := Rect2(0,700,3840,1100)
+var _mini: Scenery = Scenery.new()
+
+func mini_scene(place: String, area: Rect2) -> void:
+	if place == "":
+		return
+	_mini.setup({"phase":"still","top":{"sky":0.0},"body":{"place":place,"late":false}},0)
+	var path: String = "res://assets/art/scenes/v3/%s.png" % _mini.key.trim_suffix("-late")
+	if _mini.key == "" or not PackedArt.exists(path):
+		return
+	var tex: Texture2D = Art.scene(path)
+	if tex == null:
+		return
+	var src := Rect2(MINI_SRC.position,Vector2(MINI_SRC.size.x,MINI_SRC.size.x*area.size.y/area.size.x))
+	draw_texture_rect_region(tex,area,src,Color(1,1,1,0.84))
 
 func path(i: int, place: Dictionary) -> void:
 	var cx: float = 16 + i*(CARD_W+12)

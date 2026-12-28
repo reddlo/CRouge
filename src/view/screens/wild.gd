@@ -51,8 +51,7 @@ func contest(i: int, op: Dictionary) -> void:
 	var id: String = "wild%d" % i
 	var live: bool = chosen == i
 	var rect := Rect2(x,176,400,590)
-	draw_rect(rect,PAPER.lerp(GREEN,0.18) if live else PAPER)
-	draw_rect(rect,INK,false,6 if live else 2)
+	UI.draw(self,"book-selection" if live else "info-frame",rect)   # 统筹 12-28：选中用选中底，别的用钉扣说明卡
 	words(Rect2(x+12,180,376,56),op.name,34,INK,true,1)
 	var weight: String = weight_of(op)
 	if weight != "":
@@ -65,8 +64,8 @@ func contest(i: int, op: Dictionary) -> void:
 	words(Rect2(x+12,524,376,40),"赢了能得到：%d 金币" % int(op.money),26,INK,true)
 	loot(op.loot,Rect2(x+12,566,376,90),"loot%d_" % i)
 	var go := Rect2(x+12,670,376,84)
-	slab(go,INK,-3)
-	words(go,"%d   开始这一场" % (i+1),30,PAPER,true,1)
+	UI.draw(self,"btn-action-"+UI.state(true,str(pressed.get("id","")) == id,focus_id == id),go)
+	words(go.grow_individual(0,0,0,-KEY_LIP),"%d   开始这一场" % (i+1),30,PAPER,true,1)
 	option(id)
 	target(id,go,{"do":"pick","i":int(op.i)})
 
@@ -82,6 +81,6 @@ func loot(cards: Array, rect: Rect2, prefix: String) -> void:
 		else:
 			art.size.y -= 53
 			words(Rect2(r.position.x,r.end.y-51,pitch,47),c.name,31,INK,true,1)
-		draw_rect(art,INK,false,2)
+		UI.draw(self,"book-filter",art)   # 奖励物品垫一块小底
 		item(c,art.grow(-6))
 		target(prefix+str(i),r,{},"",c)   # 战利品是拿到手的，照「我方」写，不换

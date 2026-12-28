@@ -186,6 +186,7 @@ func catalog() -> void:
 		# 图撑满图框（留一成边），左下角小方格标占几格；下面名字，再下面「滚球 · 1 格 · 1 级」，和货卡一句
 		var shown: Dictionary = c.duplicate()
 		shown["hide_tier"] = true
+		shown["hide_cells"] = not seen
 		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,140),not seen,-1,true)
 		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "？",27,INK,true,1)
 		if seen and c.get("won",false):

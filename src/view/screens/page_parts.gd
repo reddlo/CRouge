@@ -15,14 +15,22 @@ static func page_bar(s: Control, title: String, note: String = "", extra: Array 
 	var area: Rect2 = L.SYS
 	s.draw_rect(Rect2(area.position.x,-s.margin.y,area.size.x+s.margin.x,area.size.y+s.margin.y),s.INK.lerp(s.PAPER,0.22))
 	var w: float = area.size.x/L.SYS_KEYS.size()
+	# 这一页能点的键照常画；正在看的那一页的键灰着留在原位；别的点不动的键连同两边的竖线都不画（统筹 12-28）
+	var shown: Array[bool] = []
 	for k: int in L.SYS_KEYS.size():
 		var id: String = L.SYS_KEYS[k][0]
-		if k > 0:
+		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
+		if id == str(s.view.get("phase","")):
+			s.sys_key_idle(id,r,L.SYS_KEYS[k][1])
+			shown.append(true)
+		elif id == "terms" or s.can(id) or extra.has(id):
+			s.sys_key(id,r,L.SYS_KEYS[k][1])
+			shown.append(true)
+		else:
+			shown.append(false)
+	for k: int in range(1,L.SYS_KEYS.size()):
+		if shown[k-1] and shown[k]:
 			s.draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),s.PAPER,2)
-		if id == str(s.view.get("phase","")) or not (id == "terms" or s.can(id) or extra.has(id)):
-			s.sys_key_idle(id,Rect2(area.position.x+w*k+10,12,w-20,60),L.SYS_KEYS[k][1])   # 灰着留在原位
-			continue
-		s.sys_key(id,Rect2(area.position.x+w*k+10,12,w-20,60),L.SYS_KEYS[k][1])
 
 ## 用不到我的区的页：右边说明栏一直铺到底，主按钮位置不变，主按钮下面放这一页的补充说明。
 static func side_column(s: Control) -> void:

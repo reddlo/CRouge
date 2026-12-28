@@ -45,15 +45,15 @@ func paint() -> void:
 				small_choice(i,body.options[i])
 		kind_row(kinds,int(body.get("fam_i",0)),104.0 if only_plain else 452.0)
 	var op: Dictionary = body.options[selected]
-	var r: Rect2 = L.READ
-	words(Rect2(r.position.x,r.position.y,r.size.x,70),form_name(op,selected),48,INK,true)
-	draw_line(Vector2(r.position.x,r.position.y+76),Vector2(r.end.x,r.position.y+76),INK,3)
+	var r: Rect2 = info_card(386)
+	words(Rect2(r.position.x,r.position.y,r.size.x-90,70),form_name(op,selected),48,INK,true)
+	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+72,r.size.x,8))
 	var text: String = str(op.text)
 	if op.get("locked",false):
 		text += "\n解锁：" + str(op.unlock)
 	elif int(op.get("best",-1)) >= 0:
 		text += "\n用它赢过的最高难度：%d。" % int(op.best)
-	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,200),text,30,INK,5)
+	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,r.size.y-90),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
 	button("title",L.SECOND[0],"回到标题",{"do":"title"},false,"",30)

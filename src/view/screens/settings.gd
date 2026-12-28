@@ -64,7 +64,8 @@ func paint() -> void:
 		choice(k,186+i*118)
 		i += 1
 	var key: String = focus_id.rstrip("0123456789")
-	Parts.paragraph(self,Rect2(L.READ.position.x,L.READ.position.y+8,L.READ.size.x,380),
+	var card: Rect2 = info_card(L.SECOND[0].position.y-15)
+	Parts.paragraph(self,Rect2(card.position.x,card.position.y,card.size.x-90,380),   # 右上让开纸夹
 		str(NOTES.get(key,"鼠标停在左边的一项上，这里写它是做什么的。")),30,INK,8)
 	button("tutorial",L.SECOND[0],"重看引导",{"do":"tutorial"},false,"",30)
 	primary_button("back","回去",{})

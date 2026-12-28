@@ -116,8 +116,7 @@ func paint_overlay() -> void:
 		super.paint_overlay()
 		return
 	var pair: Dictionary = candidates[bond_index]
-	slab(Rect2(97,69,1730,937),PAPER,-5)
-	words(Rect2(264,82,1394,117),"让这两件结成搭档",58,INK,true,1)
+	popup(Rect2(97,30,1730,976),"让这两件结成搭档",44)
 	beam(Rect2(206,207,1511,43),-6)
 	for i: int in 2:
 		var uid: int = int(pair.a if i == 0 else pair.b)

@@ -432,8 +432,7 @@ func paint_overlay() -> void:
 		super.paint_overlay()
 
 func service_menu() -> void:
-	slab(Rect2(125,95,1670,890),PAPER,-7)
-	words(Rect2(179,136,1343,108),"倒倒的配件",61,INK,true)
+	popup(Rect2(125,56,1670,929),"倒倒的配件",44)
 	for i: int in body.get("parts",[]).size():
 		var part: Dictionary = body.parts[i]
 		var y: float = 267+i*121
