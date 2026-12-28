@@ -90,7 +90,8 @@ func _run_mode(a: Dictionary) -> int:
 func _play(seed: int, rank: int, foes: Dictionary, snaps: String, bot: String) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7919 + 17
-	var s := RunFlow.new_run(seed, "plain", rank, {"runs": 0})
+	# 第一局本来不给挑难度；量难度档时（--rank 大于 0）当作这一档已经开了，别的照第一局的规矩
+	var s := RunFlow.new_run(seed, "plain", rank, {"runs": 0, "rank_open": rank})
 	var row := {"seed": seed, "nights": [], "foes": [], "problem": "", "shelves": [], "fights": []}
 	var fought := 0
 	var set_day := 0
