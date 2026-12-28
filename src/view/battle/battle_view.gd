@@ -47,6 +47,9 @@ var clock: float = 0.0
 var ready_to_play: bool = false
 var _stage := Control.new()
 var _ink := Control.new()
+var _rack := Control.new()    # 横杆和挂钩：不动，挂点变了才重画（性能 12-28）
+var _front := Control.new()   # 水滴、钉子、倍数牌、水桶：叠在横杆上面，每帧画
+var _rack_key: Array = []
 var _overlay := Control.new()
 var _tip := Card.new()
 var _items: Dictionary = {}
@@ -62,15 +65,20 @@ func _init() -> void:
 	add_child(_stage)
 	_stage.size = Cut.BASE
 	_stage.add_child(_ink)
-	for layer: Control in [_stage,_ink,_overlay]:
+	_stage.add_child(_rack)
+	_stage.add_child(_front)
+	for layer: Control in [_stage,_ink,_rack,_front,_overlay]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
-	_ink.size = Cut.BASE
-	# 21 号文档：块的图缩到 30 像素也不起锯齿
-	_ink.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for layer: Control in [_ink,_rack,_front]:
+		layer.size = Cut.BASE
+		# 21 号文档：块的图缩到 30 像素也不起锯齿
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_overlay.size = Cut.BASE
 	_overlay.z_index = 2
 	_tip.z_index = 3
 	_ink.draw.connect(_background)
+	_rack.draw.connect(_rack_layer)
+	_front.draw.connect(_middle)
 	_overlay.draw.connect(_foreground)
 	_stage.add_child(_overlay)
 	_stage.add_child(_tip)
@@ -89,6 +97,8 @@ func _ready() -> void:
 func _place() -> void:
 	_stage.position = ((size-Cut.BASE)*0.5).round()
 	_ink.queue_redraw()
+	_rack.queue_redraw()
+	_front.queue_redraw()
 	_overlay.queue_redraw()
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
@@ -284,30 +294,62 @@ func _continue_once() -> void:
 
 func _redraw() -> void:
 	_ink.queue_redraw()
+	_front.queue_redraw()
+	if ready_to_play:
+		var key := Board.rack_key(frame)
+		if key != _rack_key:
+			_rack_key = key
+			_rack.queue_redraw()
 	_overlay.queue_redraw()
 
 func _background() -> void:
 	Cut.track(_ink)
 	if ready_to_play:
-		Board.draw(_ink,frame,_stage.position.max(Vector2.ZERO))
-		Dippers.draw(_ink,frame)
+		var c := FrameCost.begin()
+		Board.draw_back(_ink,frame,_stage.position.max(Vector2.ZERO))
+		FrameCost.add("战斗底层", c)
+
+func _rack_layer() -> void:
+	Cut.track(_rack)
+	if ready_to_play:
+		var c := FrameCost.begin()
+		Board.rack_still(_rack,frame)
+		FrameCost.add("战斗横杆", c)
+
+func _middle() -> void:
+	Cut.track(_front)
+	if ready_to_play:
+		var c := FrameCost.begin()
+		Board.draw_front(_front,frame)
+		FrameCost.add("战斗面层", c)
+		c = FrameCost.begin()
+		Dippers.draw(_front,frame)
+		FrameCost.add("战斗水桶", c)
 
 func _foreground() -> void:
 	Cut.track(_overlay)
 	if ready_to_play:
+		var c := FrameCost.begin()
 		FX.draw(_overlay,frame)
+		FrameCost.add("战斗特效", c)
+		c = FrameCost.begin()
 		Board.draw_levers(_overlay,frame)
 		Board.focus_pair(_overlay,frame)
+		FrameCost.add("战斗压牌", c)
+		c = FrameCost.begin()
 		Blocks.weights(_overlay,frame,taken())
+		FrameCost.add("战斗分量签", c)
+		c = FrameCost.begin()
 		Board.plank_tip(_overlay,frame,playing)   # 木板详情盖在所有签和块的上面
 		HUD.draw(_overlay,frame,playing,speed,_hover_button,maxf(0,_stage.position.y),effective_speed>speed,_remaining>=0)
+		FrameCost.add("战斗条栏", c)
 		if outcome_shown():
 			HUD.draw_outcome(_overlay,frame,outcome)
 
 ## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
 func taken() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for canvas: CanvasItem in [_ink,_overlay]:
+	for canvas: CanvasItem in [_ink,_rack,_front,_overlay]:
 		for entry: Dictionary in Cut.tracked(canvas):
 			out.append(entry.rect)
 	out.append_array(frame.notes)
