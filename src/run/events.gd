@@ -12,6 +12,11 @@ static func start_scene(state: Dictionary, sc: Dictionary) -> void:
 	for c in sc.get("clue", []):
 		count_clue(state, str(c))
 	_meet(state, sc.get("cast", []))
+	var cast: Array = sc.get("cast", [])
+	if not cast.is_empty():
+		var bark := RunWords.scene_bark(state, str(cast[0]))  # 垫子、封口坛不开店：带条件的招呼在这里接一句（写作线第 7 条）
+		if not bark.is_empty():
+			state["now"]["bark"] = bark
 
 
 static func start_offer(state: Dictionary, qn: int) -> void:
@@ -129,6 +134,8 @@ static func body(state: Dictionary) -> Dictionary:
 	for k in ls.size():
 		if gate_ok(state, sc, "lines", k, ls[k]):
 			lines.append(_line(state, ls[k], bind))
+	if now.get("bark") is Dictionary and not (now["bark"] as Dictionary).is_empty():
+		lines.append({"who": str(now["bark"]["who"]), "text": str(now["bark"]["text"]), "aside": ""})
 	var choices: Array = []
 	if now.get("reply") == null and not bool(now.get("chosen", false)):
 		var cs: Array = sc.get("choices", [])

@@ -48,6 +48,30 @@ static func stall_open(s: Dictionary, who: String) -> String:
 	return _last(s, who, "stall", _rotate(s, who, "stall", texts)) if not texts.is_empty() else "看吧。"
 
 
+## 不开店的几位（垫子、封口坛）：带条件的招呼到不了摊子上，放到它们露面的场面里，最后接一句（统筹 12-27 写作线第 7 条）。
+## 只挑带条件、条件满足、这一局没说过的；挑不到返回空字典，场面照原样。
+const SCENE_BARKERS := ["垫子", "封口"]
+
+
+static func scene_bark(s: Dictionary, who: String) -> Dictionary:
+	if not SCENE_BARKERS.has(who):
+		return {}
+	var bark: Array = _json("barks").get("people", {}).get(who, {}).get("stall", [])
+	for i in bark.size():
+		var b: Variant = bark[i]
+		if not (b is Dictionary and b.get("when") is Dictionary and not (b["when"] as Dictionary).is_empty()) or _said_once(s, who, "stall", i):
+			continue
+		var seen := _when(s, b["when"], who)
+		if seen == "":
+			continue
+		var filled: Variant = fill_line(s, str(b["text"]).replace("{seen}", seen if seen != "*" else "那件"))
+		if filled == null or str(filled).contains("{"):
+			continue
+		_say_once(s, who, "stall", i)
+		return {"who": who, "text": str(filled)}
+	return {}
+
+
 ## 平常那几句轮着说：没说过的先；都说过了挑一句跟这一家上回不同的（只有一句就只能是它）。
 static func _rotate(s: Dictionary, who: String, kind: String, texts: Array) -> String:
 	for t in texts:
