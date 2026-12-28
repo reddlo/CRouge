@@ -156,6 +156,8 @@ static func _finish(s: Dictionary) -> void:
 	if kind == "先住下":
 		delta["last_shelf"] = last_shelf(s)
 	delta["nights"] = s["history"].size()
+	# 重玩 4：赢下第八晚时架上有哪几件（图鉴记「带它赢过」）
+	delta["won_shelf"] = (s["shelf"] as Array).map(func(h): return str(h["id"])) if bool(now["won"]) else []
 	delta["fams"] = (s.get("fams", []) as Array) + ([str(s["fam5"])] if str(s.get("fam5", "")) != "" else [])   # 下一局挑一类时，至少给一类这一局没开过的
 	var held: Array = []
 	for r in s["quests"]:

@@ -35,6 +35,7 @@ static func seen(m: Node) -> Dictionary:
 		if table.has(str(id)):
 			var card: Dictionary = RunCards.card(holder(str(id)))
 			card["seen"] = true
+			card["won"] = (m.meta.get("won_with", []) as Array).has(str(id))   # 重玩 4：带它赢过第八晚
 			items.append(card)
 	var ended: Array = []
 	for e: Variant in m.meta.get("endings", []):

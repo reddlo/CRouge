@@ -41,6 +41,7 @@ static func new_run(seed: int, handle: String, rank: int, meta: Dictionary) -> D
 		"switches": [], "stalls": [], "says": [], "loose_parts": [], "away": [], "debt": null, "skip_next": false,
 		"clues": {}, "hist": RunHistory.snapshot(meta), "loose": [], "plank_spare": [], "fam_force": meta.get("fam_open_next", []).duplicate(),
 		"fam_pick": {}, "tally": RunSave.tally_of(meta),
+		"handle_best": (meta.get("handle_best", {}) as Dictionary).duplicate() if meta.get("handle_best") is Dictionary else {},
 	}
 	for st in RunRng.STREAMS:
 		s["rng"][st] = 0

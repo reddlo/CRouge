@@ -51,6 +51,8 @@ func paint() -> void:
 	var text: String = str(op.text)
 	if op.get("locked",false):
 		text += "\n解锁：" + str(op.unlock)
+	elif int(op.get("best",-1)) >= 0:
+		text += "\n用它赢过的最高难度：%d。" % int(op.best)
 	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,200),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
@@ -102,7 +104,10 @@ func small_choice(i: int, op: Dictionary) -> void:
 	if not draw_form(form,Rect2(r.position.x+20,r.position.y+16,160,200),op.locked):
 		words(Rect2(r.position.x,r.position.y+60,r.size.x,80),"？",60,INK,true,1)
 	var fg: Color = PAPER if selected == i else INK
-	words(Rect2(r.position.x+6,r.position.y+226,r.size.x-12,96),form_name(op,i),28,fg,true,1,2)
+	var best: int = int(op.get("best",-1))
+	words(Rect2(r.position.x+6,r.position.y+226,r.size.x-12,96 if best < 0 else 66),form_name(op,i),28,fg,true,1,2)
+	if best >= 0:
+		words(Rect2(r.position.x+6,r.position.y+292,r.size.x-12,30),"赢过难度 %d" % best,20,fg,false,1)
 	option(id)
 	target(id,r)
 

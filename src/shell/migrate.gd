@@ -7,7 +7,7 @@ extends RefCounted
 
 const OLD_BUILD := "旧版本的这一局无法继续，已另外保存。解锁内容不受影响。"
 ## 这一版以后新加进一局状态的键和它们的默认值。新包加键时写在这里，旧包的局才接得上。
-const OPTIONAL := {"fam_pick": {}, "tally": {}}
+const OPTIONAL := {"fam_pick": {}, "tally": {}, "handle_best": {}}
 
 static var _required: Array = []
 
@@ -96,6 +96,8 @@ static func meta(m: Dictionary, items: Dictionary) -> void:
 	var listed := func(id: String) -> bool:
 		return table.has(id) and table[id] == null
 	m["seen"] = _renamed_list(m.get("seen", []), table, listed)
+	if m.get("won_with") is Array:
+		m["won_with"] = _renamed_list(m["won_with"], table, gone)
 	# 见过的物品另记在 seen_marks.items（外壳从画面上收的）：删掉的、不认识的剔掉，改名的换掉
 	if m.get("seen_marks") is Dictionary and m["seen_marks"].get("items") is Array:
 		m["seen_marks"]["items"] = _renamed_list(m["seen_marks"]["items"], table, gone)

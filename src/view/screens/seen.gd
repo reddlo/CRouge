@@ -120,6 +120,12 @@ func count_text() -> String:
 		if c.get("seen",true):
 			seen += 1
 	var text: String = "见过 %d 件物品，认识 %d 位居民，留下了 %d 个以前的架子。" % [seen,body.get("people",[]).size(),body.get("past",[]).size()]
+	var won: int = 0
+	for c: Dictionary in body.get("items",[]):
+		if c.get("won",false):
+			won += 1
+	if won > 0:
+		text += "带着赢过第八晚的有 %d 件。" % won
 	var ends: Variant = body.get("endings")
 	if ends is Dictionary:
 		text += "结局见过 %d / %d。" % [int(ends.get("seen",0)),int(ends.get("all",5))]
@@ -179,6 +185,11 @@ func catalog() -> void:
 		shown["hide_tier"] = true
 		item(shown,Rect2(r.position.x+8,r.position.y+8,r.size.x-16,150),not seen,-1,true)
 		words(Rect2(r.position.x,r.position.y+160,r.size.x,44),c.name if seen else "？",27,INK,true,1)
+		if seen and c.get("won",false):
+			# 重玩 4：带它赢过第八晚——右上角一小块绿底白字，只是个记号
+			var badge := Rect2(r.end.x-78,r.position.y+6,72,30)
+			draw_rect(badge,GREEN)
+			words(badge,"赢过",20,PAPER,true,1)
 		if seen:
 			var kind := Rect2(r.position.x+4,r.position.y+204,r.size.x-8,38)
 			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)

@@ -182,7 +182,8 @@ static func validate_run(s: Dictionary) -> String:
 static func new_meta() -> Dictionary:
 	return {"v": V, "content": RunFlow.content_version(), "runs": 0, "past": [], "seen": [], "flags": [],
 		"unlocked": ["plain"], "rank_open": 0, "endings": [], "ending5": [], "high3": 0, "reached8": [],
-		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0, "last_fams": [], "unlocked_new": []}
+		"held_quests": [], "places": {}, "fam_open_next": [], "later_next": [], "seen_last": {}, "last_shelf": [], "seen_n": {}, "picks": {}, "report": {}, "handle_nights": 0, "last_fams": [], "unlocked_new": [],
+		"won_with": [], "handle_best": {}}
 
 
 static func load_meta(dir: String) -> Dictionary:
@@ -245,6 +246,17 @@ static func merge_meta(meta: Dictionary, state: Dictionary) -> Dictionary:
 	m["fam_open_next"] = fo
 	m["later_next"] = d.get("later", [])
 	m["last_fams"] = d.get("fams", [])
+	# 重玩 4：带着赢过第八晚的物品；每种开局打赢过的最高一档。只记，不给奖励
+	if not end.is_empty() and bool(end.get("won", false)):
+		var won: Array = (m.get("won_with", []) as Array).duplicate()
+		for id in d.get("won_shelf", []):
+			if not won.has(str(id)):
+				won.append(str(id))
+		m["won_with"] = won
+		var best: Dictionary = (m.get("handle_best", {}) as Dictionary).duplicate()
+		var hk := str(end.get("handle", "plain"))
+		best[hk] = maxi(int(best.get(hk, -1)), int(end.get("rank", 0)))
+		m["handle_best"] = best
 	return m
 
 

@@ -419,3 +419,18 @@ func open_book(tab: int) -> void:
 	m.stage.page().select_tab(tab)
 	m.stage.page().queue_redraw()
 	await _frames(3)
+
+
+## 重玩 4 的截图：记录里有几件「带它赢过」、两种开局赢过的最高档，再开一局看选开局页，然后看图鉴物品页。
+func marks_page() -> void:
+	m.to_title()
+	await _frames(2)
+	m.meta["won_with"] = ["gundan", "danzhu", "yacangshi"]
+	m.meta["handle_best"] = {"plain": 2, "tao": 0}
+	m.meta["unlocked"] = ["plain", "tao", "jia"]
+	m.meta["seen_marks"] = {"items": ["gundan", "danzhu", "saozhou", "menkan", "yacangshi", "leishi", "langtou"], "planks": [], "parts": []}
+	m.meta["runs"] = 6
+	m.store.archive_run()
+	m.new_run()
+	await _settle()
+	_note(str(m.state.get("phase", "")) == "handle", "停在选开局页")

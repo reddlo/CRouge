@@ -210,7 +210,9 @@ static func _handle(s: Dictionary) -> Dictionary:
 		if locked and need is Dictionary:
 			# 累计到哪儿了（重玩 2）：写在解锁那句后面
 			unlock += "（现在 %d / %d）" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
-		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock})
+		# 重玩 4：这种开局打赢过的最高一档（没赢过是 -1）
+		var best := int(s.get("handle_best", {}).get(str(h["id"]), -1)) if s.get("handle_best") is Dictionary else -1
+		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock, "best": best})
 	var ranks: Array = []
 	for r in RunData.get_all()["ranks"]:
 		ranks.append({"rank": int(r["rank"]), "text": str(r["text"]), "locked": int(r["rank"]) > int(s.get("rank_open", 0))})

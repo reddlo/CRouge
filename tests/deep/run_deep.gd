@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints", "won_marks"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -262,3 +262,30 @@ func ending_hints() -> void:
 	var left: Array = RunEnd.hints(["先住下", "动了一下"])
 	ok(left.size() == 3, "见过两个，剩三句")
 	ok(RunEnd.hints(RunEnd.SCENE_OF.keys()).is_empty(), "都见过就不给了")
+
+
+## 重玩 4：赢下第八晚，架上每件记「带它赢过」，这种开局记打赢过的最高一档；输了不记；只是记号。
+func won_marks() -> void:
+	var make := func(won: bool, handle: String, rank: int, ids: Array) -> Dictionary:
+		var s := RunFlow.new_run(4, "plain", 0, {})
+		s["handle"] = handle
+		s["rank"] = rank
+		s["shelf"] = []
+		for i in ids.size():
+			var h := RunShelf.new_item(s, str(ids[i]), 0)
+			h["cell"] = i + 1
+			s["shelf"].append(h)
+		s["day"] = 8
+		s["phase"] = "end"
+		s["now"] = {"kind": "end", "won": won, "ending": "动了一下" if won else "先住下", "choices": [], "done": false, "swallowed": s["shelf"][0]}
+		RunEnd._finish(s)
+		return s
+	var meta: Dictionary = RunSave.merge_meta(RunSave.new_meta(), make.call(false, "plain", 0, ["gundan", "pingsai"]))
+	ok((meta["won_with"] as Array).is_empty() and (meta["handle_best"] as Dictionary).is_empty(), "输了的局不记")
+	meta = RunSave.merge_meta(meta, make.call(true, "tao", 2, ["gundan", "pingsai"]))
+	ok(meta["won_with"] == ["gundan", "pingsai"] and int(meta["handle_best"].get("tao", -1)) == 2, "赢了：架上两件记上，随便装开局记第 2 档")
+	meta = RunSave.merge_meta(meta, make.call(true, "tao", 1, ["gundan", "danzhu"]))
+	ok((meta["won_with"] as Array).size() == 3 and int(meta["handle_best"]["tao"]) == 2, "再赢一局低一档的：物品接着记，最高档不往回掉")
+	var s2 := RunFlow.new_run(6, "", 0, meta)
+	var opts: Array = RunFlow.view(s2)["body"]["options"]
+	ok(opts.any(func(o): return str(o["id"]) == "tao" and int(o["best"]) == 2) and opts.any(func(o): return str(o["id"]) == "plain" and int(o["best"]) == -1), "选开局那页带着每种开局赢过的最高档")
