@@ -8,7 +8,7 @@ var count := 0
 
 
 func _init() -> void:
-	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints", "won_marks"]:
+	for name: String in ["main_number", "rack_deliver_no_farm", "copy_text_no_leftover", "fixed_numbers_say_level", "pick_a_kind", "unlocks_add_up", "ending_hints", "won_marks", "mainline_rests"]:
 		var before := fails.size()
 		call(name)
 		print("%s %s" % ["过" if fails.size() == before else "没过", name])
@@ -289,3 +289,48 @@ func won_marks() -> void:
 	var s2 := RunFlow.new_run(6, "", 0, meta)
 	var opts: Array = RunFlow.view(s2)["body"]["options"]
 	ok(opts.any(func(o): return str(o["id"]) == "tao" and int(o["best"]) == 2) and opts.any(func(o): return str(o["id"]) == "plain" and int(o["best"]) == -1), "选开局那页带着每种开局赢过的最高档")
+
+
+## 重玩 5：主线少重复。进过两回的段落隔两局才再出；每局必经的那几段进过两回以后清早一句话带过、不占路口；
+## 有因果的（送包裹、水口收货、谈条件）照旧每局出。
+func mainline_rests() -> void:
+	var meta := func(run_no: int, id: String, n: int, last: int) -> Dictionary:
+		return {"runs": run_no - 1, "seen": [id], "seen_n": {id: n}, "seen_last": {id: last}}
+	var at := func(m: Dictionary, day: int) -> Dictionary:
+		var s := RunFlow.new_run(77, "plain", 0, m)
+		s["day"] = day
+		s["step"] = 1
+		for name in ["倒倒", "浅浅", "垫子", "隔代", "封口"]:
+			if not s["cast"].has(name):
+				s["cast"].append(name)
+			RunPeople.ensure(s, name)["here"] = true
+		return s
+	var sc := RunScenesData.by_id("gedai_lowplace")
+	ok(RunScenesData._ok(at.call(meta.call(4, "gedai_lowplace", 1, 3), 5), sc), "只进过一回的主线，下一局照出")
+	ok(not RunScenesData._ok(at.call(meta.call(4, "gedai_lowplace", 2, 3), 5), sc), "进过两回，上一局刚见过：这一局不出")
+	ok(not RunScenesData._ok(at.call(meta.call(5, "gedai_lowplace", 2, 3), 5), sc), "隔一局也还不出")
+	ok(RunScenesData._ok(at.call(meta.call(6, "gedai_lowplace", 2, 3), 5), sc), "隔够两局再出")
+	var bundle := RunScenesData.by_id("fengkou_bundle")
+	ok(RunScenesData._ok(at.call(meta.call(9, "fengkou_bundle", 8, 8), 2), bundle), "送包裹那段有因果，见过多少回都照出")
+	ok(not (RunScenesData.by_id("shuikou_deliver").get("repeat") is Dictionary) and not (RunScenesData.by_id("fengkou_terms").get("repeat", {}) as Dictionary).has("gap_runs"), "水口收货、谈条件没挂这条")
+	# 今晚照旧：进过两回以后不再摆到路口，第八天清早一句话带过，照头一项做
+	var eve := RunScenesData.by_id("night8_eve")
+	ok(RunScenesData._ok(at.call(meta.call(3, "night8_eve", 1, 2), 8), eve), "今晚照旧只进过一回，照摆")
+	var s8: Dictionary = at.call(meta.call(4, "night8_eve", 2, 3), 7)
+	ok(not RunScenesData._ok(s8, eve), "进过两回，不再摆")
+	s8["phase"] = "night"
+	s8["now"] = {"kind": "night", "gains": [], "events": [], "tomorrow": "", "acquaint": []}
+	s8["history"] = []
+	var r := RunFlow.act(s8, {"do": "next"})
+	ok(bool(r["ok"]) and int(r["state"]["day"]) == 8, "走到第八天")
+	var after: Dictionary = r["state"]
+	ok((after["seen"] as Array).has("night8_eve"), "第八天清早当场带过，记成见过")
+	ok((after.get("news", []) as Array).any(func(n): return str(n["text"]).contains("今晚照旧")), "说了那一句：%s" % [(after.get("news", []) as Array).map(func(n): return n["text"])])
+	ok((after["switches"] as Array).any(func(w): return str(w["key"]) == "pct" and str(w["span"]) == "tonight"), "照头一项做了（今晚放的块重一点），不比真进去的人吃亏")
+	ok(not RunMap.roll_options(after.duplicate(true)).any(func(o): return str(o.get("pay", {}).get("scene", "")) == "night8_eve"), "路口不再摆它")
+	# 第一天的「又凑一回」同理
+	var m1: Dictionary = meta.call(5, "day1_again_long", 3, 4)
+	m1["seen_n"]["day1_again"] = 3
+	var first := RunFlow.new_run(78, "plain", 0, m1)
+	ok((first["seen"] as Array).has("day1_again") or (first["seen"] as Array).has("day1_again_long"), "第一天的凑数那段，进过两回以后开局当场带过")
+	ok((first["notes"] as Array).any(func(t): return str(t).contains("又是你")), "带过的那句在：%s" % [first["notes"]])

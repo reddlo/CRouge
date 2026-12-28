@@ -165,5 +165,9 @@
         }
       ]
     }
-  ]
+  ],
+  "repeat": {
+    "gap_runs": 2,
+    "after_seen": 2
+  }
 }
