@@ -62,7 +62,7 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 
 
 ## 说得清后果的标记：结局要看的那几个写出来（其余标记说不清好坏，不写）。
-const FLAG_SAY := {"封口.谈成": "这一局结局时少一条路可选"}
+const FLAG_SAY := {"封口.谈成": "打赢第八晚后，少一个结局可选"}
 
 const GOOD := "＋"
 const BAD := "－"

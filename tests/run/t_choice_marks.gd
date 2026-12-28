@@ -21,4 +21,4 @@ func run_all(tester: Object) -> void:
 	var m3 := RunMarks.of_choice(s, [{"flag": "x.随便"}], {})
 	t.ok(m3 == [RunMarks.NONE], "标记说不清好坏，不写（统筹 12-27）：%s" % str(m3))
 	var m4 := RunMarks.of_choice(s, [{"flag": "封口.谈成"}], {})
-	t.ok(m4 == ["－这一局结局时少一条路可选"], "结局要看的标记写清后果：%s" % str(m4))
+	t.ok(m4 == ["－打赢第八晚后，少一个结局可选"], "结局要看的标记写清后果：%s" % str(m4))
