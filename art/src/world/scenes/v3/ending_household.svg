@@ -37,9 +37,11 @@
     <path d="M0 0 L-770 930 H770 Z" fill="#FFFCF3" stroke="#181926" stroke-width="52"/>
     <path d="M0 0 L770 930 H411 Z" fill="#594469" stroke="#181926" stroke-width="32"/>
   </g>
+  <g id="board" stroke-linecap="round" stroke-linejoin="round">
     <path d="M231 1498 L3496 902 L3577 1158 L310 1741 Z" fill="#748249" stroke="#181926" stroke-width="52"/>
     <path d="M232 1499 L3487 901 L3532 961 L247 1574 Z" fill="#FFFCF3" stroke="#181926" stroke-width="32"/>
     <path d="M2322 1230 L2506 1191 M2685 1184 L2695 1111 L2670 1075 M3059 1097 L3316 1054" fill="none" stroke="#181926" stroke-width="16"/>
+  </g>
   <g id="hero" stroke-linecap="round" stroke-linejoin="round">
   <g transform="translate(1425 1279) rotate(-10) scale(1)">
   <g transform="translate(-201 -337)">
