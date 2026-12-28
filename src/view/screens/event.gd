@@ -129,9 +129,10 @@ func activate(z: Dictionary) -> void:
 				spoken = mini(body.lines.size(),spoken+1)
 			start_line()
 		"all":
+			# 第七轮试玩：点了「跳过对话」直接到选项，不再停在整段回看那一页、再点一次「去选择」；没有选项的到「离开」
 			spoken = body.lines.size()
 			length = 0
-			transcript = true
+			transcript = false
 		"heard":
 			transcript = false
 		"rack":

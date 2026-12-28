@@ -189,8 +189,8 @@ func _same_foe(v: Dictionary, s: Dictionary, action: Dictionary, res: Dictionary
 			continue
 		var r := mini(int(s.get("rank", 0)), 3)
 		var want: Array = x["by_rank"][str(r)]["items"] if r > 0 and x.get("by_rank", {}).has(str(r)) else x["items"]
-		if r == 0 and int(s.get("run_no", 0)) == 1:   # 头一局第 0 档放软（economy.json 的 first_run_foe_pct）
-			want = RunFoes.soften(want, RunFoes.first_run_pct(int(s["day"])), x.get("key", []))
+		if r == 0:   # 第 0 档头一局、还没赢过时放软（economy.json 的 first_run_foe_pct、unwon_foe_pct）
+			want = RunFoes.soften(want, RunFoes.soft_pct(s, int(s["day"])), x.get("key", []))
 		var want_ids: Array = want.map(func(u: Dictionary) -> Array: return [str(u["id"]), int(u["tier"])])
 		var got_ids: Array = (t["items"] as Array).map(func(u: Dictionary) -> Array: return [str(u["id"]), int(u["tier"])])
 		foe_sets["%d" % r] = int(foe_sets.get("%d" % r, 0)) + 1

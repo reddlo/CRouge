@@ -40,7 +40,15 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 				c["terms"].append(x)
 	c["belly"] = belly(h, pc["lines"], extra.get("state", {}))
 	c["patched"] = patched(h, pc["lines"])
+	# 第七轮试玩（1001）：套娃类、占两格以上，却自己要用里面存东西的（抽屉这类），卡上写一行「里面不能放物品」
+	if str(it.get("fam", "")) == "套" and int(it["cells"]) >= 2 and _uses_belly(h):
+		c["no_inner"] = true
 	return c
+
+
+static func _uses_belly(h: Dictionary) -> bool:
+	const OB := preload("res://src/systems/ops_belly.gd")
+	return OB.uses_belly(h, SysData.db())
 
 
 ## 卡上的效果行走引擎的出口 PhraseLive.single_card（肚子、百分比、凹痕加的空响都算进数，审查二 卡面 0）。

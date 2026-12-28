@@ -105,7 +105,10 @@ func _note_push(e: Dictionary, change: int) -> void:
 	if e.k != "落" or not names.has(e.s):
 		return
 	var side := actor_side(e.s)
-	var gained := change * (1 if side == 0 else -1)
+	# 第七轮试玩：记原重（块本身多重，不乘倍数），跟失败框「对方的船桨放了 1212」同一个口径；倍数在那句里另写
+	if not str(e.o).begins_with("%d/" % side) or str(e.o).ends_with("气"):
+		return
+	var gained := int(e.n)
 	if gained <= 0:
 		return
 	var row: Dictionary = pushes.get(e.s,{"ref":e.s,"side":side,"total":0,"segs":{}})
