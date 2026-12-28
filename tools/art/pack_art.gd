@@ -1,5 +1,5 @@
 extends SceneTree
-## 打包前把场景大图（assets/art/scenes 和 scenes/v3 里显卡压缩导入的层）存成 .bc7z（见 src/view/common/packed_art.gd）。
+## 打包前把场景大图（assets/art/scenes 和 scenes/v3 里的层）存成 .bc7z（见 src/view/common/packed_art.gd）。
 ## 从导入结果原样取数据（BC7 + mipmap），只多压一道 zstd：交给显卡的字节跟原来导入的一个不差，包里一层从 10.5 MiB 变三四百 KiB。
 ## 源 PNG 和导入设置不动；export_presets 里不带场景 PNG，只带 .bc7z。
 ##   godot --headless --path . --import            # 先导入
@@ -16,8 +16,8 @@ func _initialize() -> void:
 	var packed_bytes := 0
 	for png: String in sources():
 		var image := (load(png) as Texture2D).get_image()
-		if image == null or not image.is_compressed():
-			print("PACK_SKIP 不是显卡压缩导入 %s" % png)
+		if image == null or (not image.is_compressed() and not png.ends_with("-belly.png")):
+			print("PACK_FAIL 不是显卡压缩导入（scenes 下除了 -belly 遮罩都该是 VRAM 压缩） %s" % png)
 			bad += 1
 			continue
 		var out := PackedArt.packed_path(png)
@@ -36,18 +36,14 @@ func _initialize() -> void:
 	quit(1 if bad > 0 else 0)
 
 
-## 要打包的层：显卡压缩导入的场景 PNG。-belly 那几张没有代码读；
-## 老场景的天和前景有了新画的（scenes/v3，跟 scenery.layer 同一个挑法）也读不到，都不打包。
+## 要打包的层：场景目录里的 PNG（画面层是显卡压缩导入的；-belly 遮罩是无损导入、只在内存里读外沿，原样打）。
+## 老场景的天和前景有了新画的（scenes/v3，跟 scenery.layer 同一个挑法）就读不到了，不打包。
 static func sources() -> Array:
 	var out: Array = []
 	for dir: String in DIRS:
 		for f: String in DirAccess.get_files_at(dir):
-			if not f.ends_with(".png") or f.ends_with("-belly.png") or replaced(dir, f):
-				continue
-			var config := ConfigFile.new()
-			if config.load(dir + f + ".import") != OK or int(config.get_value("params", "compress/mode", 0)) != 2:
-				continue
-			out.append(dir + f)
+			if f.ends_with(".png") and not replaced(dir, f) and FileAccess.file_exists(dir + f + ".import"):
+				out.append(dir + f)
 	return out
 
 
@@ -56,7 +52,7 @@ static func replaced(dir: String, f: String) -> bool:
 	if dir.ends_with("/v3/"):
 		return false
 	var name := f.get_basename()
-	if name.ends_with("-water"):
+	if name.ends_with("-water") or name.ends_with("-belly"):
 		return false
 	var tail := "-sky" if name.ends_with("-sky") else ""
 	var key := name.trim_suffix(tail).trim_suffix("-late")

@@ -1,6 +1,6 @@
 class_name PackedArt
 extends RefCounted
-## 场景大图的压缩包：显卡压缩好的数据（BC7，带 mipmap）再用 zstd 压一道，存成 PNG 旁边的 .bc7z。
+## 场景大图的压缩包：导入好的数据（画面层是 BC7，遮罩是无损 RGBA）原样再用 zstd 压一道，存成 PNG 旁边的 .bc7z。
 ## 引擎导入的 BC7 贴图在包里是原样存的，一层 4K 就是 10.5 MiB；同一份数据 zstd 压完三四百 KiB，读出来一毫秒解开，
 ## 交给显卡的字节和原来导入的一个不差（tools/art/pack_art.gd 从导入结果原样取数据，不重新压）。
 ## 打包时生成（tools/export/release.py），源 PNG 不进包；开发态没生成就照旧读导入结果。
@@ -38,6 +38,18 @@ static func load_texture(png: String) -> Texture2D:
 	var tex := ImageTexture.create_from_image(image)
 	tex.set_path_cache(png)
 	return tex
+
+
+## 只在内存里读像素（遮罩取外沿这类）：有 .bc7z 直接解出来，不经显卡；没有就读导入结果。
+static func image(png: String) -> Image:
+	if has(png):
+		var packed := read_image(packed_path(png))
+		if packed:
+			return packed
+	if ResourceLoader.exists(png):
+		var tex := load(png) as Texture2D
+		return tex.get_image() if tex else null
+	return Image.load_from_file(ProjectSettings.globalize_path(png)) if FileAccess.file_exists(png) else null
 
 
 static func read_image(file: String) -> Image:

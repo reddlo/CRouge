@@ -450,7 +450,7 @@ const NEW_GROUND := "res://assets/art/scenes/v3/dangzhong.png"
 const FAR_SRC := Rect2(2700,540,1050,330)   # 4K 里远跷跷板那一块（板面 y 830）
 
 func sky(depth: float, anchor: Vector2 = Vector2(740,0)) -> void:
-	if ResourceLoader.exists(NEW_SKY):
+	if PackedArt.exists(NEW_SKY):
 		var tex: Texture2D = Art.scene(NEW_SKY)
 		if tex != null:
 			draw_texture_rect(tex,Rect2(-margin.x,0,1920+margin.x*2,1080*lerpf(1.0,1.89,depth)),false)
@@ -477,7 +477,7 @@ func water(y: float) -> void:
 		shape([0,0,181,-4,239,5,93,8],PAPER,p)
 
 func far_board(pos: Vector2) -> void:
-	if ResourceLoader.exists(NEW_GROUND):
+	if PackedArt.exists(NEW_GROUND):
 		var tex: Texture2D = Art.scene(NEW_GROUND)
 		if tex != null:
 			var k: float = 347.0/FAR_SRC.size.x

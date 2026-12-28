@@ -34,7 +34,7 @@ func paint() -> void:
 	if body.get("overlay",true):
 		paper(Color(INK,0.42))
 	else:
-		if ResourceLoader.exists("res://assets/art/scenes/v3/fengkoujia.png"):
+		if PackedArt.exists("res://assets/art/scenes/v3/fengkoujia.png"):
 			# 最低处整张，提手站在大板上，天里有水（统筹 12-27）
 			if world.key != "fengkoujia":
 				world.still("fengkoujia")

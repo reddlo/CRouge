@@ -135,12 +135,9 @@ func _belly_water(c: Control, r: Rect2, path: String, drip: bool) -> void:
 			c.draw_circle(drop, 6.0, Cut.INK, false, 2.0)
 
 static func _rows_of(path: String) -> Array:
-	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+	var img: Image = PackedArt.image(path)   # 只读外沿，不必传上显卡
+	if img == null:
 		return []
-	var tex: Texture2D = texture(path)
-	if tex == null:
-		return []
-	var img: Image = tex.get_image()
 	if img.is_compressed():
 		img.decompress()
 	img.resize(BELLY_COLS, BELLY_ROWS, Image.INTERPOLATE_BILINEAR)
@@ -278,7 +275,7 @@ func horizon(c: Control, origin: Vector2, width: float) -> void:
 	if not cache.has(key):
 		return
 	# 五个地点的板坐标一致。标题定格没有遮到板沿的岸、桶或招牌。
-	if ResourceLoader.exists(DIR+"v3/dangzhong.png"):
+	if PackedArt.exists(DIR+"v3/dangzhong.png"):
 		# 新画风：从中街新图里取远跷跷板那一块（板面 y 830）
 		var far: Texture2D = Art.scene(DIR+"v3/dangzhong.png")
 		var fsrc := Rect2(2700,540,1050,330)
