@@ -12,6 +12,7 @@ func run_all(tester: Object) -> void:
 	_bark_when()
 	_day6_dao()
 	_no_repeat()
+	_pawn_and_hungry()
 
 
 ## 1. 事件台词、选项带「没有某标记才说」（flags_none）；shelf、flags_all 照旧。
@@ -181,3 +182,43 @@ func _no_repeat() -> void:
 	t.ok(not dup, "胜负页：同一位连着两次不说同一句 %s" % str(fights))
 	var lastwin: Array = people["撑着"]["you_win"].filter(func(b): return b.get("when") is Dictionary and str(b["when"].get("last_night", "")) == "win")
 	t.ok(fights.filter(func(x): return lastwin.any(func(b): return str(b["text"]) == x)).size() <= lastwin.size(), "胜负页：带条件那句一局只说一次")
+
+
+## 5. 「先押着.收了你的」有路可走：押给当铺（pawn）就立；当铺那场「在我这儿长大的」能出、能原样赎回。
+##    「撑着.空着肚子」：大口袋当对手时架子少一件（最小、级最低的），只少一次。
+func _pawn_and_hungry() -> void:
+	var s := RunFlow.new_run(41, "plain", 0, {})
+	var h := RunShelf.new_item(s, "dadutan", 1)
+	RunShelf.place_new(s, h)
+	var uid := int(h["uid"])
+	if not s["cast"].has("先押着"):
+		s["cast"].append("先押着")
+	RunPeople.ensure(s, "先押着")["here"] = true
+	var m := RunMarks.of_choice(s, [{"pawn": {"item": "$d", "to": "先押着"}}, {"money": 8}], {"d": uid})
+	t.ok(m.any(func(x): return str(x).begins_with("－") and str(x).contains("押给") and str(x).contains("赎回")), "小字写清押给谁、能赎回：%s" % str(m))
+	RunVerbs.apply(s, {"pawn": {"item": "$d", "to": "先押着"}}, {"d": uid})
+	t.ok(s["flags"].has("先押着.收了你的"), "押给当铺：立「先押着.收了你的」")
+	t.ok(not s["shelf"].any(func(x): return int(x["uid"]) == uid), "押给当铺：那件离开架子")
+	t.ok(s.get("kept_by", []).any(func(k): return str(k["to"]) == "先押着" and int(k["item"]["uid"]) == uid), "押给当铺：记在 kept_by")
+	s["day"] = 5
+	t.ok(RunScenesData.eligible(s).any(func(x): return str(x["id"]) == "xianya_grown_up"), "押过以后，「在我这儿长大的」那场能出")
+	var sc: Dictionary = RunData.get_all()["scenes"].filter(func(x): return str(x["id"]) == "xianya_dead_belly")[0]
+	t.ok(JSON.stringify(sc["choices"][0]["now"]).contains("\"pawn\""), "当铺收过期委托那场是押，不是丢")
+	var t0 := {"name": "先押着", "kind": "住户", "items": [{"id": "gundan", "tier": 0, "cell": 1}]}
+	var hung := RunFoes.hang_kept(s, t0)
+	t.ok(hung["items"].any(func(x): return str(x["id"]) == "dadutan"), "当铺当对手时挂着你押的那件")
+	s["money"] = 30
+	RunVerbs.apply(s, {"gain_item": {"from": "先押着", "tier": "today"}}, {})
+	t.ok(s["shelf"].any(func(x): return int(x["uid"]) == uid) or s["bag"].any(func(x): return int(x["uid"]) == uid), "赎回的就是原来那一件")
+	# 空着肚子
+	var s2 := RunFlow.new_run(42, "plain", 0, {})
+	s2["day"] = 6
+	var foe := {"name": "撑着", "kind": "住户", "items": [{"id": "dadutan", "tier": 2, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 3}, {"id": "menkan", "tier": 1, "cell": 4}]}
+	t.ok(RunFoes.hang_kept(s2, foe)["items"].size() == 3, "没空着肚子：大口袋架子照旧")
+	s2["flags"]["撑着.空着肚子"] = true
+	var h2 := RunFoes.hang_kept(s2, foe)
+	t.ok(h2["items"].size() == 2 and not h2["items"].any(func(x): return str(x["id"]) == "gundan"), "空着肚子：少最小、级最低的那一件 %s" % str(h2["items"]))
+	t.ok(RunFoes.hang_kept(s2, h2)["items"].size() == 2, "再过一遍不会再少")
+	var other := {"name": "晒两天", "kind": "住户", "items": foe["items"]}
+	s2["flags"]["晒两天.空着肚子"] = true
+	t.ok(RunFoes.hang_kept(s2, other)["items"].size() == 3, "只管大口袋")
