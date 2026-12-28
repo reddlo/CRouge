@@ -149,7 +149,26 @@ static func body(state: Dictionary) -> Dictionary:
 		more.append(_line(state, l, bind))
 	return {"reply_more": more, "gain": str(now.get("gain", "")), "who": str(cast[0]) if not cast.is_empty() else "", "title": str(sc.get("title", "")),
 		"stage": fill(state, str(sc.get("stage", "")), bind), "lines": lines, "choices": choices, "reply": reply,
-		"says": state.get("says", [])}
+		"says": state.get("says", []), "who_is": who_is(state, cast)}
+
+
+## 名牌底下那一行「它是谁」（roles.json 的 is）：只在头两回见它时给（统筹 12-27 写作线第 6 条）。
+## 键是数据里的 who；见过三回以上、表里没写的不给。
+const WHO_IS_MEETS := 2
+
+
+static func who_is(state: Dictionary, cast: Array) -> Dictionary:
+	var out := {}
+	var roles: Dictionary = RunData.cached_json("res://data/story/roles.json", {}).get("people", {})
+	for w in cast:
+		var who := str(w)
+		var is_text := str(roles.get(who, {}).get("is", ""))
+		if is_text == "":
+			continue
+		var met := int(state.get("people", {}).get(who, {}).get("met", 0))
+		if met <= WHO_IS_MEETS:
+			out[who] = is_text
+	return out
 
 
 ## 一句话：who 为 null 是旁白，字在 aside，who 写空串；绝不出 <null>。
@@ -486,6 +505,11 @@ static func gate_ok(state: Dictionary, sc: Dictionary, part: String, k: int, x: 
 		var any: Array = w.get("flags_any", [])  # 有其中一个才说：短版（一个都没有）里这几句不出（写作线第 4 条）
 		if not any.is_empty() and not any.any(func(f): return state["flags"].has(f)):
 			return false
+		if w.has("helped_most"):  # 这一局帮得最多的是这几位之一才说（结局用，写作线第 6 条）
+			var hm := RunWords.helped_most(state)
+			var want: Array = w["helped_most"] if w["helped_most"] is Array else [w["helped_most"]]
+			if hm == "" or not want.has(hm):
+				return false
 	if part == "choices" and str(sc.get("kind", "")) == "mainline" and not RunScenesData.choice_open(state, x):
 		return false  # 主线里用了没放开的东西的那一项不出（写作线第 4 条）
 	if part == "choices":

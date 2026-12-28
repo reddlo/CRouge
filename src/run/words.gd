@@ -3,7 +3,7 @@ class_name RunWords
 
 ## 场面文字里除 bind 变量以外能用的占位符（契约七第四节）。缺数据的那一句整句不出。
 const FILL := ["dianzi_n", "fengkou_n", "report", "report_item", "knots", "handle_nights", "flaw_nick", "foe", "next_foe",
-	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to"]
+	"next_trick", "vote:", "dianzi_gap", "old.run", "old.ate", "old.lost_night", "old.lost_to", "old.quest_to", "helped_most"]
 
 static var _cache: Dictionary = {}
 
@@ -222,7 +222,24 @@ static func fill_value(s: Dictionary, key: String) -> Variant:
 		"handle_nights":
 			var hn := int(hist.get("handle_nights", 0))
 			return qty(hn) if hn > 0 else null
+		"helped_most":
+			var hm := helped_most(s)
+			return who_show(hm) if hm != "" else null
 	return null
+
+
+## 这一局你帮得最多的那位（帮人、送到委托都算，state.helps）；一样多取最后帮的那位；一次没帮过是空串。
+## 结局里「这局你帮得最多的那位来送你」用（统筹 12-27 写作线第 6 条）。
+static func helped_most(s: Dictionary) -> String:
+	var helps: Dictionary = s.get("helps", {})
+	var best := ""
+	var n := 0
+	for who in helps:
+		var k := int(helps[who])
+		if k > n or (k == n and k > 0 and str(who) == str(s.get("last_help", ""))):
+			best = str(who)
+			n = k
+	return best
 
 
 ## 数量念法：2 念「两」（两块、两场），其余同 count_words。

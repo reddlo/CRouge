@@ -156,7 +156,7 @@ func paint() -> void:
 	if body.who != "" and speaker != body.who:
 		var plate_y: float = minf(599,paper-84)
 		slab(Rect2(560,plate_y,294,67),PLUM)
-		words(Rect2(567,plate_y-3,280,65),with_role(str(body.who)),28,PAPER,true,1)
+		name_plate(Rect2(567,plate_y-3,280,65),str(body.who),28)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
 	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
@@ -301,8 +301,17 @@ func signature(who: String, at: Vector2, span: float) -> float:
 			head(model,Rect2(at,Vector2(span,span)),mood(current()))
 		gap = span+21
 	slab(Rect2(at+Vector2(gap,1),Vector2(300,74)),PLUM,-4)
-	words(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),with_role(who),30,PAPER,true,1)
+	name_plate(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),who,30)
 	return gap
+
+## 名牌：名字；头两回见它时底下再带一行「它是谁」（roles.json 的 is，写作线第 6 条），两行都在名牌里，不挤下面的话。
+func name_plate(r: Rect2, who: String, point: int) -> void:
+	var is_text: String = str(body.get("who_is",{}).get(who,"")) if body.get("who_is") is Dictionary else ""
+	if is_text == "":
+		words(r,with_role(who),point,PAPER,true,1)
+		return
+	words(Rect2(r.position,Vector2(r.size.x,r.size.y*0.56)),with_role(who),point-2,PAPER,true,1)
+	words(Rect2(r.position+Vector2(0,r.size.y*0.52),Vector2(r.size.x,r.size.y*0.48)),is_text,24,PAPER,false,1)
 
 func chatter(at: Vector2, span: float) -> void:
 	# 群声用场上和场外的人物叠印，不给「全场」杜撰一张脸。

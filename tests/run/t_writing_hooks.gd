@@ -13,6 +13,7 @@ func run_all(tester: Object) -> void:
 	_day6_dao()
 	_no_repeat()
 	_pawn_and_hungry()
+	_ending_and_who_is()
 
 
 ## 1. 事件台词、选项带「没有某标记才说」（flags_none）；shelf、flags_all 照旧。
@@ -222,3 +223,36 @@ func _pawn_and_hungry() -> void:
 	var other := {"name": "晒两天", "kind": "住户", "items": foe["items"]}
 	s2["flags"]["晒两天.空着肚子"] = true
 	t.ok(RunFoes.hang_kept(s2, other)["items"].size() == 3, "只管大口袋")
+
+
+## 6. 结局的句子带条件、带「这一局帮得最多的那位」；事件页名牌底下的「它是谁」只在头两回见它时给。
+func _ending_and_who_is() -> void:
+	var s := RunFlow.new_run(51, "plain", 0, {})
+	var sc := {"id": "t_end", "kind": "ending", "lines": [
+		{"who": null, "text": "{helped_most}来送你。"},
+		{"who": null, "text": "封口坛门口空了。", "when": {"flags_all": ["封口.谈成"]}},
+		{"who": null, "text": "大口袋坐在门口。", "when": {"helped_most": "撑着"}},
+		{"who": null, "text": "没人来。", "when": {"flags_none": ["x.有人"]}}]}
+	var got: Array = RunEnd.scene_lines(s, sc).map(func(l): return str(l["text"]))
+	t.ok(got == ["没人来。"], "一次没帮过：帮得最多的那句缺数据不出，带条件的不出：%s" % str(got))
+	s["helps"] = {"浅浅": 1, "撑着": 3}
+	s["last_help"] = "浅浅"
+	s["flags"]["封口.谈成"] = true
+	got = RunEnd.scene_lines(s, sc).map(func(l): return str(l["text"]))
+	t.ok(got == ["%s来送你。" % RunWords.who_show("撑着"), "封口坛门口空了。", "大口袋坐在门口。", "没人来。"], "帮大口袋最多：填名字、带条件的出：%s" % str(got))
+	t.ok(RunEnd.scene_lines(s, sc).all(func(l): return not (l as Dictionary).has("when")), "给画面的句子不带 when")
+	t.ok(RunWords.helped_most(s) == "撑着", "帮得最多的是大口袋")
+	s["helps"] = {"浅浅": 2, "撑着": 2}
+	t.ok(RunWords.helped_most(s) == "浅浅", "一样多取最后帮的那位")
+	var real := RunEnd.ending_data("先住下", RunFlow.new_run(52, "plain", 0, {}))
+	t.ok(str(real.get("stage", "")) != "" and real["lines"] is Array, "真结局照常出")
+	# 事件页「它是谁」
+	var s2 := RunFlow.new_run(53, "plain", 0, {})
+	RunPeople.ensure(s2, "撑着")["met"] = 1
+	var w := RunEvents.who_is(s2, ["撑着", "小的"])
+	var is_text := str(RunData.cached_json("res://data/story/roles.json", {})["people"]["撑着"]["is"])
+	t.ok(w.get("撑着", "") == is_text and not w.has("小的"), "头一回见：名牌底下带「%s」；不在表里的不带" % is_text)
+	s2["people"]["撑着"]["met"] = 2
+	t.ok(RunEvents.who_is(s2, ["撑着"]).has("撑着"), "第二回见：还带")
+	s2["people"]["撑着"]["met"] = 3
+	t.ok(RunEvents.who_is(s2, ["撑着"]).is_empty(), "第三回起不带")
