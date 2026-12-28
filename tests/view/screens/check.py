@@ -131,7 +131,7 @@ def live_groups(project):
         "乙": [s("choice_marks_check", []), s("smoke", []), s("smoke", ["--large"]), s("inputs", [])],
         "丙": [s("four_lines", []), main_flow, *real, s("live", ["1", "4"])],
         "丁": [s("side_card_check", []), s("outcome_say_check", []), s("stories", []), s("materials", []), s("news", []),
-              s("wordbook_check", []), s("round3", []), s("day3", []), s("day3_fixes", []), s("playtest5", [])],
+              s("wordbook_check", []), s("round3", []), s("day3", []), s("day3_fixes", []), s("playtest5", []), s("playtest7", [])],
     }
 
 
@@ -163,7 +163,7 @@ def main():
             print(f"{label}组 {spent:.0f} 秒：{'，'.join(parts)}", flush=True)
     else:
         tests = [("smoke", []), ("smoke", ["--large"]), ("inputs", []), ("stories", []), ("materials", []), ("sight", []), ("news", []),
-                 ("wordbook_check", []), ("round3", []), ("day3", []), ("day3_fixes", []), ("playtest4", []), ("playtest5", [])]
+                 ("wordbook_check", []), ("round3", []), ("day3", []), ("day3_fixes", []), ("playtest4", []), ("playtest5", []), ("playtest7", [])]
         for test, args in tests:
             name, engine_args = screen_test(test, args)
             run(project, name, *engine_args)

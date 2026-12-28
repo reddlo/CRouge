@@ -266,12 +266,23 @@ func segments(s: Screen, carry: Dictionary) -> void:
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))
 
+const SPARES_TAG := Rect2(1524,776,150,52)
+var _spares_seen: int = -1
+
 func paint_bag(s: Screen, carry: Dictionary) -> void:
 	s.words(Rect2(BAG,786,472,44),"背包  %d / %d" % [bag.get("items",[]).size(),capacity],28,s.PAPER,true)
 	var spares: Array = bag.get("loose",[])
-	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
-		s.button("spares",Rect2(1583,772,280,59),"配件 %d" % spares.size(),{},false,"",26)
 	UI.put(s,"bag-base")
+	# 第七轮试玩（0281–0283）：「配件 N」原来压在背包提手底下，挪到提手左边、画在背包图上层；
+	# 没装的时候橙底，一眼看得见。刚买到一件（数变多）提示条说下一步。
+	if not spares.is_empty() and carry.is_empty() and s.can("swap_part"):
+		var tag := SPARES_TAG
+		s.slab(tag,s.LIVE)
+		s.words(tag.grow(-6),"配件 %d" % spares.size(),26,s.INK,true,1)
+		s.target("spares",tag,{})
+		if _spares_seen >= 0 and spares.size() > _spares_seen:
+			s.call_deferred("show_error","配件在背包上面，点它装到物品上")
+	_spares_seen = spares.size()
 	if capacity <= 0:
 		s.words(Rect2(BAG,848,510,178),"没有背包",34,s.PLUM,true,1)
 		return

@@ -279,6 +279,16 @@ func _drop_warm(list: Array) -> void:
 					print("WARM_UNUSED %s" % (t as Resource).resource_path)
 		_warm_hold = []
 
+## 离开战斗页时把玩家最后选的倍速记进设置，下一场照用（第七轮试玩：每场都要重点一次 4 倍）。
+func remember_speed() -> void:
+	var page: Variant = stage.page() if stage != null else null
+	if page == null or not page.has_method("set_speed") or page.get("speed") == null:
+		return
+	var now := float(page.get("speed"))
+	if now in [0.5, 1.0, 2.0, 4.0] and not is_equal_approx(now, Prefs.battle_speed(prefs)):
+		prefs["battle_speed"] = now
+		store.save_settings(prefs)
+
 static func _act_and_view(before: Dictionary, a: Dictionary, settings: Dictionary = {}, catalog: Variant = null) -> Dictionary:
 	var r: Dictionary = RunFlow.act(before, a)
 	if bool(r.get("ok", false)) and r.get("state") is Dictionary:
@@ -293,6 +303,7 @@ static func _act_and_view(before: Dictionary, a: Dictionary, settings: Dictionar
 
 
 func refresh() -> void:
+	remember_speed()
 	var v := current_view()
 	v["settings"] = Prefs.for_view(prefs)
 	_end_next(v)
