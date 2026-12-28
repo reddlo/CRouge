@@ -456,7 +456,9 @@ static func opts(state: Dictionary, night: bool) -> Dictionary:
 				ticks = int(w["v"])  # 两边一起的；只拨一边的在 _side_switches 里写进那一边
 	if night and day == int(RunEconomy.e("days")):
 		nails = maxi(0, int(RunEconomy.e("nails_base")) + int(state.get("nails", 0)) + extra + RunRules.rank_v(state, "nails_plus"))
-	var o := {"line": int(RunData.rules()["water_line"][day - 1]), "nails": nails, "log": true}
+	# 难度第 4 档起：装水的门槛高出一截（ranks.json 的 line_pct），界面上「今晚要比对方重 N」读的就是这里
+	var line := int(RunData.rules()["water_line"][day - 1]) * (100 + RunRules.rank_v(state, "line_pct")) / 100
+	var o := {"line": line, "nails": nails, "log": true}
 	if ticks != int(RunData.rules()["call_ticks"]):
 		o["call_ticks"] = ticks        # 只有开关改了一声几拍才写；不写时按规则的每桶最短时间（rules.call_ramp）
 	return o

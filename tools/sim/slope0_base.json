@@ -1,0 +1,1385 @@
+{
+"d3-01": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "menhu",
+"tier": 3
+},
+{
+"id": "chenggan",
+"tier": 1
+},
+{
+"id": "chenggan",
+"tier": 1
+},
+{
+"id": "dinggang",
+"tier": 2
+}
+]
+}
+},
+"d3-02": {
+"pts_pct": 85,
+"n": 3,
+"old": {
+"pts_pct": 203,
+"items": [
+{
+"id": "dashuipiao",
+"tier": 1
+},
+{
+"id": "pichaifu",
+"tier": 1
+},
+{
+"id": "fanjiaoguo",
+"tier": 1
+},
+{
+"id": "zhulan",
+"tier": 3
+}
+]
+}
+},
+"d3-03": {
+"pts_pct": 106,
+"n": 3,
+"old": {
+"pts_pct": 252,
+"items": [
+{
+"id": "damenguo",
+"tier": 1
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+},
+{
+"id": "dingliangzhu",
+"tier": 2
+}
+]
+}
+},
+"d3-04": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "boji",
+"tier": 1
+},
+{
+"id": "langtou",
+"tier": 1
+},
+{
+"id": "zhuankuang",
+"tier": 3
+},
+{
+"id": "chenggan",
+"tier": 1
+},
+{
+"id": "famahe",
+"tier": 3
+}
+]
+}
+},
+"d3-05": {
+"pts_pct": 106,
+"n": 3,
+"old": {
+"pts_pct": 252,
+"items": [
+{
+"id": "xuyuhulu",
+"tier": 3
+},
+{
+"id": "zhuangmenmu",
+"tier": 1
+},
+{
+"id": "pieyoushao",
+"tier": 3
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+}
+]
+}
+},
+"d3-06": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "fengnitan",
+"tier": 1
+},
+{
+"id": "fushuipiao",
+"tier": 3
+},
+{
+"id": "shiban",
+"tier": 0
+},
+{
+"id": "fupiao",
+"tier": 3
+},
+{
+"id": "huodipiao",
+"tier": 2
+}
+]
+}
+},
+"d3-07": {
+"pts_pct": 106,
+"n": 3,
+"old": {
+"pts_pct": 252,
+"items": [
+{
+"id": "tuowang",
+"tier": 1
+},
+{
+"id": "zaopensai",
+"tier": 1
+},
+{
+"id": "menhulu",
+"tier": 3
+},
+{
+"id": "pieyoushao",
+"tier": 3
+},
+{
+"id": "zhubian",
+"tier": 2
+}
+]
+}
+},
+"d3-08": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "naogou",
+"tier": 3
+},
+{
+"id": "tianpeng",
+"tier": 1
+},
+{
+"id": "fupiao",
+"tier": 3
+},
+{
+"id": "shouyaobeng",
+"tier": 0
+},
+{
+"id": "menhulu",
+"tier": 2
+}
+]
+}
+},
+"d3-09": {
+"pts_pct": 106,
+"n": 3,
+"old": {
+"pts_pct": 252,
+"items": [
+{
+"id": "zaojiao",
+"tier": 3
+},
+{
+"id": "menhulu",
+"tier": 1
+},
+{
+"id": "fanjiaoguo",
+"tier": 0
+},
+{
+"id": "taigang",
+"tier": 3
+}
+]
+}
+},
+"d3-10": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "qianzhui",
+"tier": 1
+},
+{
+"id": "jianghuguan",
+"tier": 0
+},
+{
+"id": "fengxiang",
+"tier": 2
+},
+{
+"id": "shuinang",
+"tier": 3
+},
+{
+"id": "jingtiaokuang",
+"tier": 2
+}
+]
+}
+},
+"d3-11": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "musuo",
+"tier": 1
+},
+{
+"id": "fengxiang",
+"tier": 2
+},
+{
+"id": "wugaizi",
+"tier": 3
+},
+{
+"id": "jianghuguan",
+"tier": 0
+},
+{
+"id": "bahesheng",
+"tier": 2
+}
+]
+}
+},
+"d3-12": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "fengxiang",
+"tier": 1
+},
+{
+"id": "pichaifu",
+"tier": 1
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+},
+{
+"id": "qiudou",
+"tier": 2
+}
+]
+}
+},
+"d3-13": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "damenguo",
+"tier": 1
+},
+{
+"id": "chuanlu",
+"tier": 1
+},
+{
+"id": "qianxiang",
+"tier": 3
+}
+]
+}
+},
+"d3-14": {
+"pts_pct": 94,
+"n": 3,
+"old": {
+"pts_pct": 224,
+"items": [
+{
+"id": "pianshi",
+"tier": 1
+},
+{
+"id": "wangdou",
+"tier": 3
+},
+{
+"id": "yuandiguo",
+"tier": 2
+},
+{
+"id": "tuoluo",
+"tier": 2
+},
+{
+"id": "tuowang",
+"tier": 1
+}
+]
+}
+},
+"d3-15": {
+"pts_pct": 106,
+"n": 3,
+"old": {
+"pts_pct": 252,
+"items": [
+{
+"id": "qiaoqiaotong",
+"tier": 1
+},
+{
+"id": "diaochuang",
+"tier": 3
+},
+{
+"id": "shaguo",
+"tier": 0
+},
+{
+"id": "zhuankuang",
+"tier": 3
+}
+]
+}
+},
+"d4-01": {
+"pts_pct": 117,
+"n": 4,
+"old": {
+"pts_pct": 212,
+"items": [
+{
+"id": "zhugao",
+"tier": 2
+},
+{
+"id": "tuopan",
+"tier": 3
+},
+{
+"id": "shuizhaban",
+"tier": 1
+},
+{
+"id": "zhuangmenmu",
+"tier": 1
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+},
+{
+"id": "nizhuizi",
+"tier": 3
+}
+]
+}
+},
+"d4-02": {
+"pts_pct": 97,
+"n": 4,
+"old": {
+"pts_pct": 176,
+"items": [
+{
+"id": "huiqianhe",
+"tier": 1
+},
+{
+"id": "chuancaikou",
+"tier": 1
+},
+{
+"id": "xiangjiaopi",
+"tier": 3
+},
+{
+"id": "guochan",
+"tier": 3
+},
+{
+"id": "qiaowa",
+"tier": 3
+},
+{
+"id": "migang",
+"tier": 0
+}
+]
+}
+},
+"d4-03": {
+"pts_pct": 117,
+"n": 4,
+"old": {
+"pts_pct": 212,
+"items": [
+{
+"id": "gupai",
+"tier": 3
+},
+{
+"id": "chuizhou",
+"tier": 3
+},
+{
+"id": "qianxiang",
+"tier": 0
+},
+{
+"id": "menhulu",
+"tier": 3
+},
+{
+"id": "pianshi",
+"tier": 3
+},
+{
+"id": "bahesheng",
+"tier": 1
+}
+]
+}
+},
+"d4-04": {
+"pts_pct": 107,
+"n": 4,
+"old": {
+"pts_pct": 194,
+"items": [
+{
+"id": "nipen",
+"tier": 1
+},
+{
+"id": "qianxiazi",
+"tier": 3
+},
+{
+"id": "tupi",
+"tier": 2
+},
+{
+"id": "shuizhaban",
+"tier": 3
+},
+{
+"id": "wagou",
+"tier": 1
+}
+]
+}
+},
+"d4-05": {
+"pts_pct": 117,
+"n": 4,
+"old": {
+"pts_pct": 212,
+"items": [
+{
+"id": "doujia",
+"tier": 1
+},
+{
+"id": "danzhu",
+"tier": 3
+},
+{
+"id": "tuoluo",
+"tier": 3
+},
+{
+"id": "canger",
+"tier": 3
+},
+{
+"id": "shangqiangni",
+"tier": 0
+},
+{
+"id": "tangxitan",
+"tier": 3
+}
+]
+}
+},
+"d4-06": {
+"pts_pct": 131,
+"n": 4,
+"old": {
+"pts_pct": 238,
+"items": [
+{
+"id": "qianxiang",
+"tier": 3
+},
+{
+"id": "tuowang",
+"tier": 1
+},
+{
+"id": "chengyaogun",
+"tier": 1
+},
+{
+"id": "niguan",
+"tier": 3
+},
+{
+"id": "xiangulu",
+"tier": 3
+}
+]
+}
+},
+"d4-07": {
+"pts_pct": 107,
+"n": 4,
+"old": {
+"pts_pct": 194,
+"items": [
+{
+"id": "qianxiang",
+"tier": 1
+},
+{
+"id": "damenguo",
+"tier": 1
+},
+{
+"id": "laoteng",
+"tier": 3
+},
+{
+"id": "zhulan",
+"tier": 3
+}
+]
+}
+},
+"d4-08": {
+"pts_pct": 131,
+"n": 4,
+"old": {
+"pts_pct": 238,
+"items": [
+{
+"id": "tuowang",
+"tier": 0
+},
+{
+"id": "zhulan",
+"tier": 0
+},
+{
+"id": "pazi",
+"tier": 3
+},
+{
+"id": "jiacenggui",
+"tier": 3
+},
+{
+"id": "huidou",
+"tier": 3
+}
+]
+}
+},
+"d4-09": {
+"pts_pct": 117,
+"n": 4,
+"old": {
+"pts_pct": 212,
+"items": [
+{
+"id": "nidianzi",
+"tier": 3
+},
+{
+"id": "shuizhaban",
+"tier": 3
+},
+{
+"id": "zhuangmenmu",
+"tier": 0
+},
+{
+"id": "zhangan",
+"tier": 3
+},
+{
+"id": "pianshi",
+"tier": 3
+},
+{
+"id": "fupiao",
+"tier": 1
+}
+]
+}
+},
+"d4-10": {
+"pts_pct": 117,
+"n": 4,
+"old": {
+"pts_pct": 212,
+"items": [
+{
+"id": "youshua",
+"tier": 3
+},
+{
+"id": "pichaifu",
+"tier": 1
+},
+{
+"id": "qianpazi",
+"tier": 0
+},
+{
+"id": "chuanlu",
+"tier": 3
+},
+{
+"id": "wutan",
+"tier": 3
+}
+]
+}
+},
+"d4-11": {
+"pts_pct": 131,
+"n": 4,
+"old": {
+"pts_pct": 238,
+"items": [
+{
+"id": "jixingzi",
+"tier": 1
+},
+{
+"id": "wudigang",
+"tier": 1
+},
+{
+"id": "nidexie",
+"tier": 3
+},
+{
+"id": "fengtiao",
+"tier": 3
+},
+{
+"id": "zhuankuang",
+"tier": 3
+}
+]
+}
+},
+"d4-12": {
+"pts_pct": 107,
+"n": 4,
+"old": {
+"pts_pct": 194,
+"items": [
+{
+"id": "gupai",
+"tier": 0
+},
+{
+"id": "gaojiaogui",
+"tier": 2
+},
+{
+"id": "qiaoqiaotong",
+"tier": 1
+},
+{
+"id": "huiqianhe",
+"tier": 3
+},
+{
+"id": "wugaizi",
+"tier": 3
+}
+]
+}
+},
+"d4-13": {
+"pts_pct": 131,
+"n": 4,
+"old": {
+"pts_pct": 238,
+"items": [
+{
+"id": "naogou",
+"tier": 3
+},
+{
+"id": "fengtiao",
+"tier": 1
+},
+{
+"id": "huijiangtong",
+"tier": 3
+},
+{
+"id": "zaopensai",
+"tier": 3
+},
+{
+"id": "fanjiaoguo",
+"tier": 1
+}
+]
+}
+},
+"d4-14": {
+"pts_pct": 97,
+"n": 4,
+"old": {
+"pts_pct": 176,
+"items": [
+{
+"id": "jiaohu",
+"tier": 3
+},
+{
+"id": "yacaishi",
+"tier": 1
+},
+{
+"id": "guoba",
+"tier": 3
+},
+{
+"id": "zhuangmenmu",
+"tier": 0
+},
+{
+"id": "shuizhaban",
+"tier": 3
+}
+]
+}
+},
+"d4-15": {
+"pts_pct": 97,
+"n": 4,
+"old": {
+"pts_pct": 176,
+"items": [
+{
+"id": "poshuipen",
+"tier": 0
+},
+{
+"id": "migang",
+"tier": 2
+},
+{
+"id": "dangjianpai",
+"tier": 3
+},
+{
+"id": "bahesheng",
+"tier": 2
+}
+]
+}
+},
+"d5-01": {
+"pts_pct": 133,
+"n": 4,
+"old": {
+"pts_pct": 242,
+"items": [
+{
+"id": "fengnitan",
+"tier": 1
+},
+{
+"id": "migang",
+"tier": 3
+},
+{
+"id": "menhu",
+"tier": 3
+},
+{
+"id": "guochan",
+"tier": 1
+},
+{
+"id": "bahesheng",
+"tier": 3
+}
+]
+}
+},
+"d5-02": {
+"pts_pct": 98,
+"n": 4,
+"old": {
+"pts_pct": 179,
+"items": [
+{
+"id": "maoqiu",
+"tier": 1
+},
+{
+"id": "yihezhongli",
+"tier": 2
+},
+{
+"id": "taomiluo",
+"tier": 3
+},
+{
+"id": "jiedou",
+"tier": 3
+},
+{
+"id": "tangxitan",
+"tier": 3
+},
+{
+"id": "pichaifu",
+"tier": 0
+}
+]
+}
+},
+"d5-03": {
+"pts_pct": 109,
+"n": 4,
+"old": {
+"pts_pct": 198,
+"items": [
+{
+"id": "bahesheng",
+"tier": 3
+},
+{
+"id": "chuanlu",
+"tier": 3
+},
+{
+"id": "musuo",
+"tier": 0
+},
+{
+"id": "laoteng",
+"tier": 0
+},
+{
+"id": "nidexie",
+"tier": 3
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+}
+]
+}
+},
+"d5-04": {
+"pts_pct": 98,
+"n": 4,
+"old": {
+"pts_pct": 179,
+"items": [
+{
+"id": "shuizhaban",
+"tier": 1
+},
+{
+"id": "qianzhui",
+"tier": 3
+},
+{
+"id": "qiudou",
+"tier": 0
+},
+{
+"id": "jiedou",
+"tier": 3
+},
+{
+"id": "luojingshi",
+"tier": 1
+},
+{
+"id": "fanjiaoguo",
+"tier": 3
+}
+]
+}
+},
+"d5-05": {
+"pts_pct": 88,
+"n": 4,
+"old": {
+"pts_pct": 160,
+"items": [
+{
+"id": "qigubao",
+"tier": 1
+},
+{
+"id": "chenggan",
+"tier": 1
+},
+{
+"id": "duanpingwan",
+"tier": 3
+},
+{
+"id": "tiaoshuitong",
+"tier": 0
+},
+{
+"id": "fanjiaoguo",
+"tier": 3
+}
+]
+}
+},
+"d5-06": {
+"pts_pct": 151,
+"n": 4,
+"old": {
+"pts_pct": 274,
+"items": [
+{
+"id": "tuoluo",
+"tier": 1
+},
+{
+"id": "zhugao",
+"tier": 2
+},
+{
+"id": "dashuipiao",
+"tier": 3
+},
+{
+"id": "zhuangmenmu",
+"tier": 3
+},
+{
+"id": "chengpan",
+"tier": 3
+},
+{
+"id": "mopan",
+"tier": 3
+}
+]
+}
+},
+"d5-07": {
+"pts_pct": 98,
+"n": 4,
+"old": {
+"pts_pct": 179,
+"items": [
+{
+"id": "poluo",
+"tier": 1
+},
+{
+"id": "famahe",
+"tier": 3
+},
+{
+"id": "roumianpen",
+"tier": 0
+},
+{
+"id": "wudigang",
+"tier": 3
+},
+{
+"id": "qianpazi",
+"tier": 2
+}
+]
+}
+},
+"d5-08": {
+"pts_pct": 109,
+"n": 4,
+"old": {
+"pts_pct": 198,
+"items": [
+{
+"id": "hulupiao",
+"tier": 1
+},
+{
+"id": "migang",
+"tier": 3
+},
+{
+"id": "hulupiao",
+"tier": 1
+},
+{
+"id": "bahesheng",
+"tier": 3
+}
+]
+}
+},
+"d5-09": {
+"pts_pct": 98,
+"n": 4,
+"old": {
+"pts_pct": 179,
+"items": [
+{
+"id": "qianxiang",
+"tier": 3
+},
+{
+"id": "qiaowa",
+"tier": 3
+},
+{
+"id": "zaojiao",
+"tier": 3
+},
+{
+"id": "poluo",
+"tier": 3
+},
+{
+"id": "dinggang",
+"tier": 1
+},
+{
+"id": "yaoyi",
+"tier": 0
+}
+]
+}
+},
+"d5-10": {
+"pts_pct": 109,
+"n": 4,
+"old": {
+"pts_pct": 198,
+"items": [
+{
+"id": "wutan",
+"tier": 3
+},
+{
+"id": "shiban",
+"tier": 3
+},
+{
+"id": "qianzhui",
+"tier": 3
+},
+{
+"id": "poshuipen",
+"tier": 3
+},
+{
+"id": "huagan",
+"tier": 0
+}
+]
+}
+},
+"d5-11": {
+"pts_pct": 88,
+"n": 4,
+"old": {
+"pts_pct": 160,
+"items": [
+{
+"id": "qiangxianlou",
+"tier": 3
+},
+{
+"id": "duanpingwan",
+"tier": 3
+},
+{
+"id": "chaihuoduo",
+"tier": 1
+},
+{
+"id": "pochelun",
+"tier": 3
+},
+{
+"id": "geyezhou",
+"tier": 0
+}
+]
+}
+},
+"d5-12": {
+"pts_pct": 109,
+"n": 4,
+"old": {
+"pts_pct": 198,
+"items": [
+{
+"id": "zhuangmenmu",
+"tier": 0
+},
+{
+"id": "xiecheng",
+"tier": 3
+},
+{
+"id": "dingliangzhu",
+"tier": 3
+},
+{
+"id": "qiangxianlou",
+"tier": 3
+}
+]
+}
+},
+"d5-13": {
+"pts_pct": 98,
+"n": 4,
+"old": {
+"pts_pct": 179,
+"items": [
+{
+"id": "qianxiang",
+"tier": 3
+},
+{
+"id": "nidexie",
+"tier": 3
+},
+{
+"id": "huodipiao",
+"tier": 3
+},
+{
+"id": "feishuitong",
+"tier": 3
+},
+{
+"id": "wagou",
+"tier": 1
+},
+{
+"id": "tuowang",
+"tier": 0
+}
+]
+}
+},
+"d5-14": {
+"pts_pct": 88,
+"n": 4,
+"old": {
+"pts_pct": 160,
+"items": [
+{
+"id": "pichaifu",
+"tier": 1
+},
+{
+"id": "wudigang",
+"tier": 0
+},
+{
+"id": "naogou",
+"tier": 3
+},
+{
+"id": "budou",
+"tier": 3
+},
+{
+"id": "chenggou",
+"tier": 3
+}
+]
+}
+},
+"d5-15": {
+"pts_pct": 109,
+"n": 4,
+"old": {
+"pts_pct": 198,
+"items": [
+{
+"id": "wagou",
+"tier": 3
+},
+{
+"id": "bangke",
+"tier": 3
+},
+{
+"id": "wailongtou",
+"tier": 2
+},
+{
+"id": "shuidan",
+"tier": 1
+},
+{
+"id": "shaoganhu",
+"tier": 3
+}
+]
+}
+},
+"d6-01": {
+"pts_pct": 127
+},
+"d6-02": {
+"pts_pct": 148
+},
+"d6-03": {
+"pts_pct": 186
+},
+"d6-04": {
+"pts_pct": 148
+},
+"d6-05": {
+"pts_pct": 127
+},
+"d6-06": {
+"pts_pct": 206
+},
+"d6-07": {
+"pts_pct": 167
+},
+"d6-08": {
+"pts_pct": 148
+},
+"d6-09": {
+"pts_pct": 206
+},
+"d6-10": {
+"pts_pct": 127
+},
+"d6-11": {
+"pts_pct": 127
+},
+"d6-12": {
+"pts_pct": 167
+},
+"d6-13": {
+"pts_pct": 167
+},
+"d6-14": {
+"pts_pct": 186
+},
+"d6-15": {
+"pts_pct": 186
+},
+"d8-01": {
+"pts_pct": 122
+},
+"d8-02": {
+"pts_pct": 122
+},
+"d8-03": {
+"pts_pct": 122
+},
+"d8-04": {
+"pts_pct": 122
+},
+"d8-05": {
+"pts_pct": 122
+},
+"d8-06": {
+"pts_pct": 142
+},
+"d8-07": {
+"pts_pct": 122
+},
+"d8-08": {
+"pts_pct": 122
+},
+"d8-09": {
+"pts_pct": 122
+},
+"d8-10": {
+"pts_pct": 226
+},
+"d8-11": {
+"pts_pct": 122
+},
+"d8-12": {
+"pts_pct": 122
+},
+"d8-13": {
+"pts_pct": 122
+},
+"d8-14": {
+"pts_pct": 226
+},
+"d8-15": {
+"pts_pct": 142
+}
+}
