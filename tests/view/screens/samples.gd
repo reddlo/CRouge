@@ -462,7 +462,7 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("phase") == "plank":
 		plank_words(view)
 	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("need_text"):
-		view.body.need_text = "今晚要比对方重 120 才能装水，水位上涨后会变少"   # 骨架 17 起给的那句，数是示意
+		view.body.need_text = "今晚要比对方重 120 才能装水。水位越涨，这个数越小"   # 骨架 17 起给的那句，数是示意
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null

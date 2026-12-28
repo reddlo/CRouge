@@ -150,6 +150,12 @@ func twin(a: Dictionary, b: Dictionary) -> bool:
 			return true
 	return false
 
+## 同名不同级的拖到一起只会换位置：说一声为什么没合成（第七轮试玩：以为会合成，结果换了位置，没人说为什么）。
+static func not_merged(s: Screen, a: Dictionary, b: Dictionary) -> String:
+	if not s.can("merge") or str(a.get("id","")) != str(b.get("id","")) or int(a.get("uid",-1)) == int(b.get("uid",-1)):
+		return ""
+	return "同名还要同等级才能合成，这次只换位置" if int(a.get("tier",0)) != int(b.get("tier",0)) else ""
+
 func merge_action(a: Dictionary, b: Dictionary) -> Dictionary:
 	var kept: Array = []
 	for d: Dictionary in a.get("dents",[])+b.get("dents",[]):
@@ -449,7 +455,7 @@ func relation(s: Screen, card: Dictionary, other: Dictionary) -> String:
 	if s.can("nest") and other.get("belly") == null and nest_fits(s,card,other):
 		return "放进%s" % other.name
 	if s.can("move") and int(other.cell) > 0:
-		return "和%s互换位置" % other.name
+		return "等级不同，不能合成，只换位置" if not_merged(s,card,other) != "" else "和%s互换位置" % other.name
 	return "这里挂了"+str(other.name)
 
 func neighbors(card: Dictionary, at: int) -> void:

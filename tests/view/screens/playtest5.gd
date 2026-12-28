@@ -2,7 +2,7 @@ extends "res://tests/view/screens/round3.gd"
 ## 第五轮陌生玩家（day4 内部包）白天界面那十条，号对号。
 
 func run() -> void:
-	for name: String in ["k1","k2","k3","k4","k5","k6","k7","k8"]:
+	for name: String in ["k1","k2","k3","k4","k5","k6","k7","k8","k9"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -237,3 +237,27 @@ func k8() -> void:
 		if Plank.seg_line(op) != "能铺："+"、".join(want):
 			wrong.append("%s：%s / 数据 %s" % [row.name,Plank.seg_line(op),want])
 	check(rows.size() == 84 and wrong.is_empty(),"木板卡能铺哪几段跟数据不符（%d 块）%s" % [rows.size(),wrong.slice(0,5)])
+
+## 第七轮试玩：同名不同级的拖到一起只换位置，换完要说一声为什么没合成；下一次换画面就不再说。
+func k9() -> void:
+	for gap: int in [1,0]:
+		var v: Dictionary = Samples.data("neighbor")
+		var items: Array = v.shelf.items
+		items[1].id = items[0].id
+		items[1].tier = int(items[0].get("tier",0))+gap
+		items[0].partners = []
+		if not v["can"].has("merge"):
+			v["can"].append("merge")
+		v["can"].erase("nest")
+		var page: Screen = await open(v)
+		page.held = {"id":"own%d" % int(items[0].uid),"card":items[0]}
+		var hint: String = page.get("rack").relation(page,items[0],items[1])
+		page.compare(items[0],items[1])
+		check(not sent.is_empty(),"同名不同级拖过去应当照样换位置")
+		page.show_view(organized(v,"swap"))
+		await redraw(page)
+		check(("等级" in page.message) == (gap == 1),"等级差 %d 时换完说的是「%s」" % [gap,page.message])
+		check(("等级" in hint) == (gap == 1),"等级差 %d 时拖着提示的是「%s」" % [gap,hint])
+		page.show_view(organized(v,"swap"))
+		check(page.message == "","再换画面还在说「%s」" % page.message)
+		page.free()
