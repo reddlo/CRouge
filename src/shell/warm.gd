@@ -58,7 +58,7 @@ static func textures(v: Dictionary) -> Array:
 				var path := "res://assets/art/scenes/" + key + tail + ".png"
 				# 新画的场景（scenes/v3）天和前景先用，跟 scenery.layer 同一个挑法
 				var fresh := "res://assets/art/scenes/v3/" + key.trim_suffix("-late") + tail + ".png"
-				if tail != "-water" and ResourceLoader.exists(fresh):
+				if tail != "-water" and PackedArt.exists(fresh):
 					path = fresh
 				paths[path] = true
 	# 结局页：回标题那三层也先读好（外壳收着，回标题不用当场读）
@@ -69,7 +69,7 @@ static func textures(v: Dictionary) -> Array:
 	# 量过一局下来多一两百兆。主线程拿到路径后分几帧读（main._load_then_refresh）。
 	var out: Array = []
 	for p: String in paths:
-		if Cut.can_load(p):   # 跟界面读图同一道关：导入结果在才列；开发态没导入的（界面检查的副本）由界面当场读 PNG
+		if Cut.can_load(p) or PackedArt.has(p):   # 跟界面读图同一道关：导入结果或打包的 .bc7z 在才列；开发态没导入的（界面检查的副本）由界面当场读 PNG
 			out.append(p)
 	return out
 
