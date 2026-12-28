@@ -127,7 +127,7 @@ func _reboot(n: int) -> void:
 	await process_frame
 	await _boot()
 	m.continue_run()
-	await process_frame
+	await _settle()   # 读档和算画面在后台做，等它做完再比
 	checks["reboot"] += 1
 	if JSON.stringify(_disk(m.state)) != before:
 		problems.append("第 %d 下：关掉重开以后状态不一样（%s）" % [n, m.state.get("phase", "没读回来")])
