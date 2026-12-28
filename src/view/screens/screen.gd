@@ -1195,7 +1195,7 @@ func click(down: bool) -> void:
 		pressed = hit(pointer)
 		if not held.is_empty() and not pressed.is_empty():
 			pressed = pressed.duplicate()
-			pressed["lift"] = false
+			pressed["lift"] = lift_while_held(pressed)
 		elif pressed.get("why","") != "":
 			show_error(pressed.why)
 			pressed = {}
@@ -1212,6 +1212,10 @@ func click(down: bool) -> void:
 	elif z.is_empty() and ((overlay != "" and overlay not in ["terms","news","morning"]) or not held.is_empty()):   # 第五轮 12：点弹窗外面只关弹窗；清早、台词那一屏点外面什么都不做，不弹暂停   # 名词解释整页，点空白不关
 		back()
 	queue_redraw()
+
+## 手上拿着东西时，按住这一个拖动算不算换成拖它（木板页：换一块木板拖）。默认不算。
+func lift_while_held(_z: Dictionary) -> bool:
+	return false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and is_visible_in_tree() and event.pressed and not event.echo:

@@ -70,6 +70,11 @@ func _run() -> void:
 		bad.append("路边战斗输了点「继续」没走 %d" % went[0])
 	_playtest4(view,bad)
 	_tip(bad)
+	# 第七轮试玩：「放了 552」读不出算没算倍数——写原重，再说落在哪段、再算几倍；赢输都这样
+	for side: int in [0,1]:
+		var line: String = HUD.push_line(view.frame,side)
+		if line != "" and not (line.contains(" 重，") and line.contains("再算 ×")):
+			bad.append("出力那句没写清原重和倍数：" + line)
 	_banners(bad)
 	view.free()
 	for line: String in bad:
@@ -113,7 +118,7 @@ func _tip(bad: PackedStringArray) -> void:
 	for scale: float in [1.0,1.25]:
 		Cut.text_scale = scale
 		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。",
-				"可以试试：再找一件 3 级潜水头盔，合成到 4 级。\n对方的潜水头盔放了 12120，你最重的手推车放了 4410。",
+				"可以试试：再找一件 3 级潜水头盔，合成到 4 级。\n对方的潜水头盔放了 12120 重，你最重的手推车放了 4410 重。",
 				"可以试试：把配件右牵垫装上。\n点背包上面的「配件」，再点要装的物品。",
 				"可以试试：把背包里的潜水头盔放进手推车。\n手推车里面空着。"]:
 			for i: int in 2:
