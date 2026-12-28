@@ -297,7 +297,7 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	var t: Dictionary = s["tonight"]
 	var need := need_diff(s)
 	return {"foe": foe_card(s), "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
-		"deliver": RunNight.deliver_list(s), "need_diff": need,
+		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": int(RunFoes.opts(s, true).get("nails", 0)),
 		"need_text": "今晚要比对方重 %d 才能装水，水位上涨后会变少" % need}
 
 

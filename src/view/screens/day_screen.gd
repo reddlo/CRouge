@@ -78,8 +78,8 @@ func spendable() -> int:
 	return int(top.get("spendable",top.money))
 
 func money_hint(r: Rect2) -> void:
-	if guiding():
-		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行
+	if guiding() or view.phase != "rack":
+		return   # 引导牌摆在场景区下沿，这时不写剩余金币那行；白天各页挪到顶栏金币底下（第六轮试玩二 8），只有傍晚还写整句
 	# 15：「剩余 10 金币：开局增加 40 重量」，界面用骨架的数自己写，不再照抄旧句子。
 	var pressure: Variant = top.get("money_pressure",body.get("money_pressure"))
 	if pressure == null:
@@ -430,9 +430,7 @@ func reading_area() -> Rect2:
 		"shop","map":
 			return side_read_rect()
 		"rack":
-			if int(top.day) == 8:
-				return Rect2(17,112,675,410)   # 第八晚左栏下面是要比多重、当面交、委托（审查四 5），读条停在它们上面
-			return side_read_rect()
+			return side_read_rect()   # 第八晚也跟前七晚同一个版式（统筹 12-27）
 		"wild":
 			return side_read_rect()
 		"plank","pick":

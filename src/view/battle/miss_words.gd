@@ -35,6 +35,33 @@ const WORDS := {
 }
 
 
+## 「没成」是谁说的（第六轮试玩二 5、写作线 12-27）：里面装着东西、而外面那件自己的卡上根本没有这个动作时，
+## 是里面那件触发落空了，写里面那件的名字。引擎日志里两者同一个 ref，只能按卡面的动作字判。
+const VERB_OF := {"吃":"吃","削":"削","推":"推","封":"封","搬":"搬","交换":"交换","合并":"合并","固定":"固定","拆":"拆","变":"变","复制":"复制","圆球":"圆球","气泡":"气泡","存":"存","攒":"攒"}
+static func speaker(why: String, host_name: String, host_rows: Array, belly: Variant) -> String:
+	if not belly is Dictionary or str(belly.get("name","")) == "":
+		return host_name
+	var verb := ""
+	for k: String in VERB_OF:
+		if why.contains(k):
+			verb = VERB_OF[k]
+			break
+	if verb == "":
+		return host_name
+	for row: Variant in host_rows:
+		if str(row).contains(verb):
+			return host_name
+	return str(belly.name)
+
+## 一条「没成」事件的说话人和整句：「冰屋：板上没有能封的」。
+static func line_of(game: Object, e: Dictionary) -> String:
+	var ref := str(e.s)
+	var card: Dictionary = game.cards.get(ref,{}) if game.get("cards") is Dictionary else {}
+	var rows: Array = preload("res://src/view/common/card_copy.gd").rows(card) if not card.is_empty() else []
+	var why := str(e.get("x",{}).get("why",""))
+	var who := speaker(why,str(game.label(ref)),rows,card.get("belly"))
+	return "%s：%s" % [who,plain(why,int(game.actor_side(ref)))]
+
 ## side 是动手那件的一方（0 我方、1 对方，不知道给 -1）。
 static func plain(why: String, side: int) -> String:
 	var line: String = str(WORDS.get(why, why))

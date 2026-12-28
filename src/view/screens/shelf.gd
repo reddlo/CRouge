@@ -5,6 +5,7 @@ const Placement := preload("res://src/view/common/placement_guide.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Live := preload("res://src/view/screens/live_cards.gd")
 const L := preload("res://src/view/screens/layout16.gd")
+const Copy := preload("res://src/view/common/card_copy.gd")
 const FIRST := 178.0
 const SPAN := 1080.0
 const BAG := 1340.0
@@ -306,12 +307,24 @@ static func first_secs(card: Dictionary) -> String:
 
 static func first_text(card: Dictionary) -> String:
 	var n: String = first_secs(card)
-	return "第一次：%s 秒后" % n if n != "" else "不计时"
+	if n != "":
+		return "第一次：%s 秒后" % n
+	# 写作线 12-27：没有「每 N 秒」的写它靠什么触发，不写「不计时」
+	var when: String = trigger_of(card)
+	return "等时机：%s" % when if when != "" else "等时机"
+
+## 卡上头一句冒号前那半句（「右边的物品放块时」），就是它靠什么触发。
+static func trigger_of(card: Dictionary) -> String:
+	for row: String in Copy.rows(card):
+		var at: int = row.find("：")
+		if at > 0:
+			return row.left(at).strip_edges()
+	return ""
 
 ## 架上每件左上角一个小签：「10秒」，慢的一眼看得出来。
 func first_beat(s: Screen, card: Dictionary, rect: Rect2) -> void:
 	var n: String = first_secs(card)
-	var label: String = "%s秒" % n if n != "" else "不计时"
+	var label: String = "%s秒" % n if n != "" else "等时机"
 	var tag := Rect2(rect.position.x+4,rect.position.y,minf(rect.size.x-8,74 if n != "" else 92),32)
 	s.draw_rect(tag,s.PAPER)
 	s.draw_rect(tag,s.INK,false,2)
