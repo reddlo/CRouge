@@ -88,15 +88,20 @@ func _commit(action: Dictionary) -> void:
 
 
 func _drag(key: String, value: int) -> void:
-	var x: float = 84. + 6.5 * value
+	var x: float = _slider_x(value)
 	settings.focus_id = key
 	settings.pointer = Vector2(x, 0.)
 	settings.click(true)
 	sound._process(.016)
 
 
+## 滑条坐标跟设置页走（原来写死 84 + 6.5 × 值，设置页重排后滑条改到 50 起、540 宽，拖到的值全错了）。
+func _slider_x(value: int) -> float:
+	return Settings.SLIDER_X + Settings.SLIDER_W * value / 100.
+
+
 func _move(value: int) -> void:
-	settings.point_at(Vector2(84. + 6.5 * value, 0.))
+	settings.point_at(Vector2(_slider_x(value), 0.))
 	sound._process(.016)
 
 
@@ -205,7 +210,7 @@ func _effects() -> void:
 func _short_click() -> void:
 	var last: int = audio._mix.last_take.square
 	settings.focus_id = "sfx"
-	settings.pointer = Vector2(84. + 6.5 * 61., 0.)
+	settings.pointer = Vector2(_slider_x(61), 0.)
 	settings.click(true)
 	settings.click(false)
 	check(prefs.sfx == 61 and last != audio._mix.last_take.square, "同帧点按也有样音")
