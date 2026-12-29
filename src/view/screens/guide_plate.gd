@@ -6,13 +6,22 @@ var below: bool
 var side: bool
 var pointing_left: bool
 var caption: String
+var note: bool = false   # 一句说明（不是一个动作）：牌子上多一个 OK，点了就收
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 25
 	hide()
 
-func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> Rect2:
+## 牌子整块占的地方（设计坐标）。检查用它核对：牌子不许盖住它指的东西。
+func box() -> Rect2:
+	return Rect2(pos,Vector2(686,86))
+
+func ok_rect() -> Rect2:
+	return Rect2(pos+Vector2(392,8),Vector2(88,70))
+
+func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String, is_note: bool = false) -> Rect2:
+	note = is_note
 	var center: Vector2 = r.get_center()
 	below = center.y < 480
 	pos.x = clampf(center.x-298,19,1213)
@@ -26,11 +35,18 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 		if center.x >= 1300:
 			pos = Vector2(560,690)   # 16：右下是说明栏的按钮，引导条让到左边
 	elif id.begins_with("path"):
-		pos.y = 103
-		below = false
+		# 去处卡从上到下占满场景区，牌子放哪儿都会压着它：放到右边说明栏，箭头朝左指那张卡
+		side = true
+		pointing_left = true
+		pos = Vector2(1222,center.y-44)
 	elif id.begins_with("good"):
-		pos = Vector2(maxf(295,pos.x),103)
-		below = false
+		# 货架上哪一件都不压：牌子放到右边说明栏里，箭头朝左指那件货
+		side = true
+		pointing_left = true
+		pos = Vector2(1222,clampf(center.y-44,250,420))
+	elif id in ["buy","go"]:
+		pos = Vector2(1213,r.end.y+14)   # 主按钮：牌子放在它下面（背包的抬头上），不压它上面那排按钮
+		below = true
 	elif id.begins_with("plank") or id.begins_with("seg"):
 		pos.y = 658
 		below = true
@@ -46,6 +62,12 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String) -> R
 	elif id.begins_with("pick"):
 		pos.y = 238
 		below = false
+	# 牌子不许盖住它指的东西：算出来压着了就挪到那东西的上面，上面放不下放下面
+	if Rect2(pos,Vector2(686,86)).intersects(r):
+		side = false
+		below = r.position.y < 122
+		pos.x = clampf(center.x-343,19,1213)
+		pos.y = r.end.y+22 if below else r.position.y-108
 	arrow = Vector2(clampf(center.x,pos.x+21,pos.x+662),pos.y if below else pos.y+86)
 	position = origin
 	caption = hint
@@ -65,5 +87,10 @@ func _draw() -> void:
 		shape([677,24,712,46,678,62],INK,pos)
 	else:
 		shape([-14,0,21,0,0,-20 if below else 20],INK,arrow)
-	words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,false,1,2)
+	if note:
+		words(Rect2(pos+Vector2(14,3),Vector2(372,77)),caption,30,INK,false,1,2)
+		slab(Rect2(ok_rect()),INK)
+		words(ok_rect(),"OK",30,PAPER,true,1)
+	else:
+		words(Rect2(pos+Vector2(14,3),Vector2(462,77)),caption,30,INK,false,1,2)
 	words(Rect2(pos+Vector2(486,4),Vector2(193,74)),"Skip",25,PAPER,true,1)

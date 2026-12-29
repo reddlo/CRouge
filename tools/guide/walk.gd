@@ -98,7 +98,9 @@ func _battle_end() -> void:
 		var replay: Variant = p.get("replay")
 		if replay != null and float(p.get("clock")) >= float(replay.get("score").get("duration")) - 0.01:
 			break
-		if not bool(p.get("playing")) and not bool(p.get("guide_hold")):
+		if not (p.get("guide_hold") as Dictionary).is_empty():
+			await _key("SPACE")   # 停顿提示：像玩家一样按一下继续
+		elif not bool(p.get("playing")):
 			p.call("play")
 		await process_frame
 		guard += 1
@@ -135,6 +137,13 @@ func snapshot() -> Dictionary:
 			out["plate_rect"] = _rect(plate.call("box"))
 	if p != null and p.has_method("guide_report"):
 		out["page"] = p.call("guide_report")
+	if p != null and "guide_missing" in p and str(p.get("guide_missing")) != "":
+		out["missing"] = str(p.get("guide_missing"))
+	if p != null and "guide_hold" in p:
+		out["hold"] = (p.get("guide_hold") as Dictionary).get("text", "")
+		out["hold_key"] = (p.get("guide_hold") as Dictionary).get("key", "")
+		out["coach_left"] = (p.get("coach") as Array).map(func(b: Dictionary) -> String: return "%s@%.1f" % [b.key, b.t])
+		out["clock"] = snappedf(float(p.get("clock")), 0.01)
 	return out
 
 

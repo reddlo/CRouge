@@ -170,6 +170,7 @@ func __make_raw(name: String) -> Control:
 				var b: Control = load(BATTLE).new()
 				b.continue_requested.connect(func() -> void: acted.emit({"do": "next"}))
 				b.pause_requested.connect(func() -> void: acted.emit({"do": "pause"}))
+				b.guide_skipped.connect(func() -> void: acted.emit({"do": "skip_guide"}))
 				return b
 		_:
 			var path := SCREENS % name
@@ -361,6 +362,10 @@ func __setup_battle_raw() -> void:
 	_primed = {}
 	if current.call("setup", _battle.me, _battle.foe, log, catalog, o):
 		_shown_key["battle"] = int(_battle.key)
+		if current.has_method("set_coach"):
+			# 第一场战斗里停一下说的几句（引导给了才有；结果那一步、没有引导时是空的，清掉）
+			var hint: Variant = view.get("guide", {})
+			current.call("set_coach", hint if phase == "battle" and hint is Dictionary and hint.has("coach") else {})
 		battle_shown.emit(current, _battle.opts, log, int(view.get("top", {}).get("day", 1)), str(view.get("body", {}).get("kind", "night")))
 	else:
 		_fallback("This fight can't be shown (%s). You can just continue." % _battle.run.get("error", "the fight log is incomplete"))

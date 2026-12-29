@@ -5,7 +5,7 @@ extends RefCounted
 const Store := preload("res://src/shell/store.gd")
 const Prefs := preload("res://src/shell/prefs.gd")
 const SHELL_ACTS := ["new", "continue", "seen", "settings", "quit", "pause", "resume", "title",
-	"back", "setting", "clear_save", "tutorial", "skip_guide", "lesson_done", "lesson_skip"]
+	"back", "setting", "clear_save", "tutorial", "skip_guide", "guide_seen", "lesson_done", "lesson_skip"]
 
 
 static func title(m: Node) -> Dictionary:
@@ -110,9 +110,13 @@ static func shell_act(what: String, a: Dictionary, m: Node) -> void:
 		"lesson_done", "lesson_skip":
 			m.end_lesson()
 		"skip_guide":
+			# 提示牌上的 Skip：整套提示关掉，以后也不出。战斗打到一半点的不重画（重画会把这一场从头放）。
 			m.prefs["guide_done"] = true
 			m.store.save_settings(m.prefs)
-			m.refresh()
+			if not str(m.shown.get("phase", "")) in ["battle", "result"]:
+				m.refresh()
+		"guide_seen":
+			m.guide_seen(str(a.get("id", "")), bool(a.get("refresh", false)))
 
 
 static func _setting(a: Dictionary, m: Node) -> void:

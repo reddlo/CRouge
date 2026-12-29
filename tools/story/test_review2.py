@@ -580,7 +580,7 @@ def p3_1_guide_order():
     g = load("data", "story", "guide.json")
     assert set(g["days"]) == {"1", "2", "3", "4", "5", "8"}, g["days"]   # 教哪一样的名字归卡片线写，这里只看是哪几天
     by = {s["id"]: s["day"] for s in g["steps"]}
-    assert by["g16"] == 3 and by["g17"] == 3 and by["g18"] == 5, by
+    assert by["g16"] == 3 and by["g18"] == 5, by   # g17（套着的那件也触发）是一句知识，23-tutorial 起不单出
     assert not any("长死" in s["text"] or "stuck for good" in s["text"].lower() for s in g["steps"])
 
 
