@@ -156,19 +156,11 @@ def catalog() -> list[str]:
 
 
 def engine(godot: str) -> list[str]:
-    errors = []
-    checks = [("test", "，0 错误"), ("review_test", "，0 错误"), ("pause_test", "，0 错误"),
-              ("probe", "总线实测通过"), ("step_probe", "音乐保持 true")]
-    for script, success in checks:
-        cmd = [godot, "--headless", "--path", str(ROOT), "--script", f"res://tools/audio/{script}.gd"]
-        try:
-            result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", timeout=35)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return errors + [str(exc)]
-        print(result.stdout.strip())
-        if result.returncode or success not in result.stdout or "ERROR:" in result.stderr:
-            errors.append(result.stderr or f"{script} 未正常跑完，退出码 {result.returncode}")
-    return errors
+    # 同一份清单和判定，见 engine_check.py（那边可以单独跑，不要制作依赖）。
+    cmd = [sys.executable, "-X", "utf8", str(Path(__file__).with_name("engine_check.py")), "--godot", godot]
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", errors="replace")
+    print(result.stdout.strip())
+    return [] if result.returncode == 0 else [result.stderr.strip() or "声音引擎检查没过"]
 
 
 def main() -> int:

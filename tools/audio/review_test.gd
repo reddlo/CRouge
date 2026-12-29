@@ -30,7 +30,7 @@ class PreviewHost extends Control:
 
 var sound: Sound = Sound.new()
 var audio: Recorder = Recorder.new()
-var battle: Battle = Battle.new()
+var battle: BattleView = BattleView.new()
 var page: Event = Event.new()
 var host: PreviewHost = PreviewHost.new()
 var sample: Dictionary
@@ -204,10 +204,14 @@ func _dialogue() -> void:
 	for id: String in ["aige_lend_cash", "biehuang_dust"]:
 		var data: Dictionary = Fixtures.read("res://data/story/scenes/" + id + ".json")
 		audio.spoken.clear()
-		_event(data, 1)
+		# 场事开头可能是旁白（静音），从第一句有人说的话起算。
+		var opening: int = 1
+		while opening < data.lines.size() and str(data.lines[opening - 1].get("who", "")) in ["", "<null>"]:
+			opening += 1
+		_event(data, opening)
 		var first: Array[String] = audio.spoken.duplicate()
 		_overlay()
-		_event(data.duplicate(true), 1)
+		_event(data.duplicate(true), opening)
 		check(audio.spoken == first, "2 暂停回来不重喊开头 " + id)
 		page.spoken = data.lines.size()
 		sound._watch_speech()
@@ -223,7 +227,7 @@ func _dialogue() -> void:
 		sound.on_view({"phase": "map"}, page)
 		audio.spoken.clear()
 		data.reply = null
-		_event(data, 1)
+		_event(data, opening)
 		check(audio.spoken == first and not first.is_empty(), "2 离场后同一场事能重新出声")
 		data.reply = {"who": "", "text": "", "aside": "一阵风。"}
 		audio.spoken.clear()
