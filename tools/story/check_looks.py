@@ -8,8 +8,8 @@ import os
 import re
 
 OLD_LOOK = {
-    "先押着": re.compile(r"倒扣|盆底|盆边|盆沿|盆里|掀盆|扣进盆|口朝下|石片"),
-    "挨个儿": re.compile(r"长杆|杆子|杆上|账圈|新圈|个圈|那圈|几圈|大圈|套圈"),
+    "先押着": re.compile(r"\bbasin\b|\bupside[- ]down bowl\b|\brim of (its|the) bowl\b|\bstone chip\b", re.I),
+    "挨个儿": re.compile(r"\blong pole\b|\b(its|the) pole\b|\brod\b|\bnew ring\b|\brings? on (its|the) pole\b", re.I),
 }
 
 

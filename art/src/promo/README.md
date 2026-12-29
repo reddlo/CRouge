@@ -1,18 +1,37 @@
-# 《沉的那头》对外用图交付
+# HEAVY END 对外用图
 
-**选了把名字直接刻进板腹的构图。** 看「沉」时眼睛刚好落在低处的斗边，看「头」时已经走到了抬起的空斗。两张主视觉、五个商店画幅、八档斜板水斗 PNG 和一个多档 ICO 均已出图，未发布。
+## 英文字标与用图清单
+
+选用[单行手写版](../world/scenes/v3/logo.svg)。左侧 H 的两根竖笔最长，HEAVY 向下坠，END 顺势翘起。200 像素宽时两个词能从左到右一次读完。两行版会把 END 放到下面，错层版容易先读到 END。三版及各自的 200 像素小样在绘图工作区的 `.scratch/logo.png`。
+
+| 用处 | 文件 | 复核结果 |
+|---|---|---|
+| 标题画面 | [title.svg](../world/scenes/v3/title.svg)、[title-logo.png](../../../assets/art/scenes/v3/title-logo.png)、同目录 `meta.json` | 替换独立字标层和外接框。板、提手、家当、天空与支点层不变。 |
+| 新版宣传图 | [横图](../../promo/landscape-3840x2160.png)、[宽图](../../promo/wide-1840x860.png)、[竖图](../../promo/portrait-1200x1800.png)、[透明字标](../../promo/logo-1280.png) | 三张同名 SVG 引入同一套笔画，透明 PNG 宽 1280。 |
+| 无字宣传图 | [超宽](../../promo/banner-3840x1240.png)、[方图](../../promo/square-1200x1200.png) | 原图无字，重导结果一致。 |
+| 粗刻版宣传图 | [源稿](svg/)、[成品](../../../assets/promo/) 中的 stamp、poster、header、main、library、hero、small | 斜板内改用纸白反色字标。同步 [七张缩图与选稿对照](proof/)，保留其余画面。 |
+| 商店贴图 | [源稿](../ui/v3/)、[两倍图](../../ui/v3/)、[游戏贴图](../../../assets/art/ui/v3/) 的 `shop-sold`、`shop-half`、`shop-twin` | “已买走”“半价”“能合成升级”改为提袋与勾、半圆与下箭头、方块合并示意。 |
+| 窗口、导出图标和开机画面 | `assets/icon/handle-window.ico`、`assets/promo/handle.ico`、`tools/export/icon.ico` 和相应 PNG、`project.godot` | 三套 ICO 共 19 帧和 PNG 均无字。工程未指定自定义开机图。 |
+
+用 `git grep` 对照原中文字标首笔路径 `M31 9 L61 32`、旧题名、`aria-label` 与 `<text`，再查看导出图和图标各帧。新版字标的 SVG 组标有 `aria-label="HEAVY END"`。用 `py -3 -B -X utf8 art/src/world/scenes/v3/pack.py check title` 检查，换用 `pack title` 导出标题分层。
+
+**保留中文的历史资料**包括当时盲认用的 `proof/first-look-{1152,462}.png`、`art/samples/flat/` 的宣传和场景草稿及界面样张、`art/src/world/now/` 和 `art/src/world/v3/shots/` 的实机截图、`art/pilot/` 与 `art/style/` 的原型和字体样张，以及 `docs/` 和 `tests/view/` 的测试截图。这些记录不供游戏或商店取图。
+
+## 粗刻版交付记录
+
+**选了把名字直接刻进板腹的构图。** 视线从低处斗边的 H 走到靠近空斗的 D。以下盲评和导出记录保留当时的版本信息。
 
 [横版主视觉](../../../assets/promo/stamp-3840x2160.png)　[竖版主视觉](../../../assets/promo/poster-1200x1800.png)　[最小横幅](../../../assets/promo/small-462x174.png)　[三案混排](proof/selection.png)　[新图标三案](proof/ballot.png)　[图标原大对照](proof/native.png)　[深浅两底](proof/taskbars.png)　[Windows 图标](../../../assets/promo/handle.ico)
 
 ## 构图取舍
 
-[三案混排](proof/selection.png)的每格宽 462 像素。三个方案使用相同字库、同一块板和同一对斗。
+[三案混排](proof/selection.png)的每格宽 462 像素。三个方案使用相同字标、同一块板和同一对斗。
 
 | 位置 | 构图 | 取舍 |
 |---|---|---|
 | 第二排左 | 板腹反白，入选 | 左边的大斗正在舀第三格，唯一的橙色贴在新水线上。题字跟着板向左压低 13°。拱腹留空，支点和提手落在画宽约 56% 处。右下那块板始终水平，两块板的角度差在小图上也能看见。 |
 | 第一排中 | 左上横题，落选 | 题名读得快，视线却停在上沿。架子被夹在题名和方摞之间，过了架子才能看到水从哪边进来。 |
-| 第三排右 | 左侧两行叠题，落选 | 字块压在左边有分量，但四个字和水花挤在一起，方摞也得缩小。小图里最重的东西变成了字。 |
+| 第三排右 | 左侧两行叠题，落选 | 字块压在左边有分量，但两行字和水花挤在一起，方摞也得缩小。小图里最重的东西变成了字。 |
 
 竖版把两架错开上下挂，板加斜，撤掉会挤住提手的滚圆。最窄横幅则把板放平到 8°，收短吊绳，保留两头的斗、三条刻度和拱腹里的白。封口家的平板在所有构图中都为 0°。
 
@@ -44,17 +63,17 @@
 
 ## 画面与校样
 
-挂架提交 **9e192ca8**。每幅使用 [layout.py](layout.py) 中各自的支点、角度、板厚、挂架、斗和字位。下列题名尺寸量的是宽 462 像素时四字整体的外接框。
+挂架提交 **9e192ca8**。每幅使用 [layout.py](layout.py) 中各自的支点、角度、板厚、挂架、斗和字位。下列尺寸为画面宽 462 像素时 HEAVY END 的外接框。
 
 | 成品 PNG | 题名 | 462 宽混排 | 逐层 SVG |
 |---|---:|---|---|
-| [3840 × 2160 横版](../../../assets/promo/stamp-3840x2160.png) | 219 × 96 | [横版](proof/stamp.png) | [源图](svg/stamp-3840x2160.svg) |
-| [1200 × 1800 竖版](../../../assets/promo/poster-1200x1800.png) | 237 × 155 | [竖版](proof/poster.png) | [源图](svg/poster-1200x1800.svg) |
-| [920 × 430](../../../assets/promo/header-920x430.png) | 193 × 78 | [横幅](proof/header.png) | [源图](svg/header-920x430.svg) |
-| [1232 × 706](../../../assets/promo/main-1232x706.png) | 227 × 106 | [主图](proof/main.png) | [源图](svg/main-1232x706.svg) |
-| [600 × 900](../../../assets/promo/library-600x900.png) | 229 × 136 | [小竖版](proof/library.png) | [源图](svg/library-600x900.svg) |
-| [1438 × 810](../../../assets/promo/hero-1438x810.png) | 220 × 92 | [宽图](proof/hero.png) | [源图](svg/hero-1438x810.svg) |
-| [462 × 174](../../../assets/promo/small-462x174.png) | 174 × 63 | [小横幅](proof/small.png) | [源图](svg/small-462x174.svg) |
+| [3840 × 2160 横版](../../../assets/promo/stamp-3840x2160.png) | 206 × 85 | [横版](proof/stamp.png) | [源图](svg/stamp-3840x2160.svg) |
+| [1200 × 1800 竖版](../../../assets/promo/poster-1200x1800.png) | 217 × 147 | [竖版](proof/poster.png) | [源图](svg/poster-1200x1800.svg) |
+| [920 × 430](../../../assets/promo/header-920x430.png) | 183 × 69 | [横幅](proof/header.png) | [源图](svg/header-920x430.svg) |
+| [1232 × 706](../../../assets/promo/main-1232x706.png) | 212 × 96 | [主图](proof/main.png) | [源图](svg/main-1232x706.svg) |
+| [600 × 900](../../../assets/promo/library-600x900.png) | 212 × 128 | [小竖版](proof/library.png) | [源图](svg/library-600x900.svg) |
+| [1438 × 810](../../../assets/promo/hero-1438x810.png) | 207 × 82 | [宽图](proof/hero.png) | [源图](svg/hero-1438x810.svg) |
+| [462 × 174](../../../assets/promo/small-462x174.png) | 164 × 55 | [小横幅](proof/small.png) | [源图](svg/small-462x174.svg) |
 
 ## 图标三案盲看
 
@@ -120,9 +139,9 @@
 
 ## 已完成与检查
 
-- [plates.py](plates.py) 与 [racks.py](racks.py) 直接取用 [粗刻版母版](../../style/) 和现役物品原图。图上只留「沉的那头」四字，从 [正式字库](../../../assets/font/CRougeCut.ttf) 经 press.glyph 排为路径。未引入外部素材、字体或模型。
+- [plates.py](plates.py) 与 [racks.py](racks.py) 取用 [粗刻版母版](../../style/) 和物品原图。反白字由 [手写字标](../world/scenes/v3/logo.svg) 的圆头笔画展开成填充轮廓。只换字时保留旧挂架，整幅重建会重新读取当前物品原图。
 - 在仓库根目录执行 `python -B -X utf8 art/src/promo/build.py check`。实测 Python 3.14.3、Pillow 13.0、resvg-py 0.6、Shapely 2.2、fontTools 4.69.1、Godot 4.8 stable。可用环境变量 `GODOT` 指向控制台程序。临时导出需要预设中配置的 Windows 模板。
-- 七份画面 SVG 和九份图标 SVG 通过母版检查，0 处问题。[audit.py](audit.py) 临时配对 SVG 与 PNG，逐幅登记左斗第三格和大图标水线处的橙色范围，退出即恢复。另查四字曲线、遮挡、架上物品、三格水位、空斗、空拱与水平远板。图标检查四角透明度、板厚、水色占比、斗内外取色、三道刻度、握片扣耳、响橙区域和 ICO 的七档内容。
+- 七份画面 SVG 和九份图标 SVG 通过母版检查，0 处问题。[audit.py](audit.py) 临时配对 SVG 与 PNG，逐幅登记左斗第三格和大图标水线处的橙色范围，退出即恢复。另查字标轮廓、遮挡、架上物品、三格水位、空斗、空拱与水平远板。图标检查四角透明度、板厚、水色占比、斗内外取色、三道刻度、握片扣耳、响橙区域和 ICO 的七档内容。
 - [exclusion.py](exclusion.py) 在临时项目用无窗口方式导出测试包。目录外同图对照正常入包，宣传目录 0/16 入包，源图探针 0/1 入包。再把 ICO 作为该临时工程的程序图标，核对导出结果。测试目录自动回收。
 - 如需改版，`python -B -X utf8 art/src/promo/build.py prints` 重出画面，`python -B -X utf8 art/src/promo/build.py icons` 重出图标。省略末尾参数会重出两组并检查隔离。
 

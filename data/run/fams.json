@@ -1,14 +1,14 @@
 {
  "_说明": "十一类物品给玩家看的一句话和三件招牌（选开局那页挑「这一局一定开哪一类」、架子旁边的小图标悬停时用）。名字在 RunWords.FAM_NAMES。show 用入门件，谁都画得出、认得出。",
- "滚": {"text": "放圆球。板子一歪，球就往低处滚，滚到外头更压秤，滚过头就掉进水里。", "show": ["gundan", "danzhu", "saozhou"]},
- "摞": {"text": "老老实实放方块，一块摞一块，不滚也不跑，越堆越沉。", "show": ["yacangshi", "qiaomenzhuan", "leishi"]},
- "粘": {"text": "放泥巴。泥巴粘得住圆球，糊到对方的物品上，它就慢下来。", "show": ["ruanshizi", "jianghu", "nidianzi"]},
- "顶": {"text": "往对方板子底下贴气泡，把对方托轻；也会把块顶到别的地方去。", "show": ["louqiqiu", "dingmengang", "dingzhen"]},
- "溢": {"text": "自己不怎么放块，专门催旁边的物品快点触发。", "show": ["bantongshui", "shuipiao", "youhu"]},
- "憋": {"text": "先攒着不动，攒够了一下子全放出来；也会把对方的物品封住。", "show": ["xintoushi", "pingsai", "zhakoudai"]},
- "套": {"text": "把小物品放进大物品里，一件当两件用；还会学旁边的物品做事。", "show": ["taohe", "nimuzi", "bangke"]},
- "捎": {"text": "替人送东西。委托带得越久越沉，送到了还有好处。", "show": ["tuoyouping", "huililan", "beilou"]},
- "攒": {"text": "金币留着不花，它们就更沉。舍不得花钱的人用。", "show": ["tiegongji", "cunqianguan", "zhaolingwan"]},
- "晃": {"text": "看板子往哪边歪，就做哪样事。板子一变，它就来劲。", "show": ["qiangtoucao", "zhugao", "diaotong"]},
- "捞": {"text": "把对方的块弄进水里，再从水里捞回好处。", "show": ["luojingshi", "naogou", "tuowang"]}
+ "滚": {"text": "These drop balls. When the seesaw tips, balls roll to the low end, where they count more. Roll too far and they fall in the water.", "show": ["gundan", "danzhu", "saozhou"]},
+ "摞": {"text": "These drop blocks and pile them up. Nothing rolls and nothing runs, it just gets heavier.", "show": ["yacangshi", "qiaomenzhuan", "leishi"]},
+ "粘": {"text": "These drop mud. Balls stick to it, and items that get muddy slow down.", "show": ["ruanshizi", "jianghu", "nidianzi"]},
+ "顶": {"text": "These put bubbles under their side so it gets lighter, and they push pieces around.", "show": ["louqiqiu", "dingmengang", "dingzhen"]},
+ "溢": {"text": "These don't drop much. They make the items next to them trigger sooner.", "show": ["bantongshui", "shuipiao", "youhu"]},
+ "憋": {"text": "These save up and then drop it all at once. They also freeze their items.", "show": ["xintoushi", "pingsai", "zhakoudai"]},
+ "套": {"text": "A small item goes inside a big one, so 1 item does the work of 2. Some of these also copy the item next to them.", "show": ["taohe", "nimuzi", "bangke"]},
+ "捎": {"text": "These carry things for neighbors. A delivery gets heavier the longer you carry it, and you get paid when it arrives.", "show": ["tuoyouping", "huililan", "beilou"]},
+ "攒": {"text": "The more coins you keep, the heavier these get. Good if you hate spending.", "show": ["tiegongji", "cunqianguan", "zhaolingwan"]},
+ "晃": {"text": "What these do depends on which way the seesaw tips. Every time it moves, they get to work.", "show": ["qiangtoucao", "zhugao", "diaotong"]},
+ "捞": {"text": "These get their pieces into the water, and then pull something back out for you.", "show": ["luojingshi", "naogou", "tuowang"]}
 }

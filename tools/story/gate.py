@@ -115,7 +115,7 @@ def official_names():
 
 
 # 这些正式名字的小写写法是平常话，不算写错
-COMMON = {"Little One", "Old Handle", "The Bottom", "Bottom", "Yard", "Main Street"}
+COMMON = {"Little One", "Old Handle", "Bottom", "Yard", "Waterside"}
 
 
 def check_names(text, where, errs):

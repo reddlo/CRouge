@@ -100,7 +100,7 @@
     }
    },
    "dent": "jian",
-   "text": "这件物品放的块固定在下方这一段，推不走也滚不动。"
+   "text": "This item's pieces are pinned in the zone below, so they can't roll or be pushed."
   },
   {
    "n": 2,
@@ -115,7 +115,7 @@
     }
    },
    "dent": "qiangsheng",
-   "text": "对方要装满 4 桶水才能赢我。"
+   "text": "They need 4 buckets to beat you."
   },
   {
    "n": 3,
@@ -131,7 +131,7 @@
     }
    },
    "dent": "she",
-   "text": "它的块先不放，等右边的物品放块时一起放。"
+   "text": "It holds its pieces until the item on the right drops one, then it drops them all."
   },
   {
    "n": 4,
@@ -146,7 +146,7 @@
     }
    },
    "dent": "daixiao",
-   "text": "每次放块时，有 20% 漏到左边一段。"
+   "text": "Each time it drops a piece, 20% of it lands one zone in."
   },
   {
    "n": 5,
@@ -161,7 +161,7 @@
     }
    },
    "dent": "xiaosheng",
-   "text": "别人让它快进时它不要，全部转给右边的物品。"
+   "text": "It doesn't want to skip ahead, so it passes every skip to the item on the right."
   },
   {
    "n": 6,
@@ -176,7 +176,7 @@
     }
    },
    "dent": "daoliu",
-   "text": "战斗开始时先装好 2 秒的水。"
+   "text": "It starts each fight with 2s on its timer."
   },
   {
    "n": 7,
@@ -189,7 +189,7 @@
     "tags": "沿"
    },
    "dent": "yan",
-   "text": "下方这一段，我方的圆球滚不出去。"
+   "text": "Your balls can't roll out of the zone below."
   },
   {
    "n": 8,
@@ -204,7 +204,7 @@
     }
    },
    "dent": "ji",
-   "text": "每个块分成两半：一半放在下方，一半放到右边一段。"
+   "text": "Each piece splits in half: one half lands below, the other one zone out."
   },
   {
    "n": 9,
@@ -217,7 +217,7 @@
     "seg": "spread"
    },
    "dent": "daixiao",
-   "text": "每个块分成三份，内侧、中间、外侧各放一份。"
+   "text": "Each piece splits in 3, one part per zone."
   },
   {
    "n": 10,
@@ -236,7 +236,7 @@
     ]
    },
    "dent": "kongxiang",
-   "text": "触发前，先让右边每件物品快进一点。"
+   "text": "Before it triggers, each item on the right skips ahead a little."
   },
   {
    "n": 11,
@@ -255,7 +255,7 @@
     ]
    },
    "dent": "tiezhe",
-   "text": "每次触发，另外放一个小圆球。"
+   "text": "Each time it triggers, it also drops a small ball."
   },
   {
    "n": 12,
@@ -277,7 +277,7 @@
     }
    },
    "dent": "gai",
-   "text": "放的块重量 +15%；放完自己停 1 秒。"
+   "text": "Its pieces are 15% heavier, but it stops for 1s after each drop."
   },
   {
    "n": 13,
@@ -295,7 +295,7 @@
     }
    },
    "dent": "kongxiang",
-   "text": "战斗开始时先装好 2 秒的水；第一次触发不放块。"
+   "text": "It starts each fight with 2s on its timer, but it drops nothing the first time it triggers."
   },
   {
    "n": 14,
@@ -313,7 +313,7 @@
     ]
    },
    "dent": "tiezhe",
-   "text": "每次触发，别的段同形状的块并到我方最重的一堆。"
+   "text": "Each time it triggers, pieces of the same shape from other zones join your heaviest pile."
   },
   {
    "n": 15,
@@ -328,7 +328,7 @@
     }
    },
    "dent": "furuan",
-   "text": "它快进过头的部分不会浪费。"
+   "text": "None of its extra time is wasted."
   },
   {
    "n": 16,
@@ -343,7 +343,7 @@
     }
    },
    "dent": "gezhe",
-   "text": "下方这一段，对方的块滚不过来，也推不进来。"
+   "text": "Their pieces can't roll or be pushed into the zone below."
   },
   {
    "n": 17,
@@ -362,7 +362,7 @@
     ]
    },
    "dent": "ji",
-   "text": "触发前，先让我方触发最少的物品快进一点。"
+   "text": "Before it triggers, your slowest item skips ahead a little."
   },
   {
    "n": 18,
@@ -378,7 +378,7 @@
     }
    },
    "dent": "zhanzhu",
-   "text": "放的块重量 +30%，触发慢 20%。"
+   "text": "Its pieces are 30% heavier, but it triggers 20% slower."
   },
   {
    "n": 19,
@@ -393,7 +393,7 @@
     }
    },
    "dent": "gezhe",
-   "text": "它和右边的物品互不影响，好像中间空着一格。"
+   "text": "It and the item on the right don't affect each other, as if there were a gap between them."
   },
   {
    "n": 20,
@@ -408,7 +408,7 @@
     }
    },
    "dent": "tiezhe",
-   "text": "它左右两边的物品，算作相邻。"
+   "text": "The items on its left and right count as next to each other."
   },
   {
    "n": 21,
@@ -420,7 +420,7 @@
    "belly_free": true,
    "fx": {},
    "dent": "busuan",
-   "text": "里面放着这件委托也算空着，还能再放进一件小物品。"
+   "text": "This delivery takes no room, so you can still put a small item inside."
   },
   {
    "n": 22,
@@ -444,7 +444,7 @@
     ]
    },
    "dent": "daixiao",
-   "text": "对方推动我方的块时，它里面那个圆球会滚出来。"
+   "text": "When they push your pieces, a ball rolls out of it."
   },
   {
    "n": 23,
@@ -457,7 +457,7 @@
     "shape": "$out"
    },
    "dent": "tiezhe",
-   "text": "它放的块，形状和右边的物品一样。"
+   "text": "Its pieces take the shape the item on the right uses."
   },
   {
    "n": 24,
@@ -477,7 +477,7 @@
     ]
    },
    "dent": "daiqi",
-   "text": "每次触发，在对方下方那一段放一个气泡。"
+   "text": "Each time it triggers, it adds a bubble under the zone across from it."
   },
   {
    "n": 25,
@@ -494,7 +494,7 @@
     }
    },
    "dent": "furuan",
-   "text": "它放的方块有 40% 变成泥巴，会粘住圆球。"
+   "text": "40% of each block it drops turns into mud, and balls stick to it."
   },
   {
    "n": 26,
@@ -513,7 +513,7 @@
     ]
    },
    "dent": "kongxiang",
-   "text": "触发前，先让左右两边的物品各快进一点。"
+   "text": "Before it triggers, the items next to it skip ahead a little."
   },
   {
    "n": 27,
@@ -531,7 +531,7 @@
     }
    },
    "dent": "xiaosheng",
-   "text": "它放块时不会带动相邻的物品；块重量 +20%。"
+   "text": "Its drops don't set off the items next to it, and its pieces are 20% heavier."
   },
   {
    "n": 28,
@@ -546,7 +546,7 @@
     }
    },
    "dent": "she",
-   "text": "前两次触发不放块，第三次一起放。"
+   "text": "It drops nothing the first 2 times it triggers. The 3rd time, it drops it all."
   },
   {
    "n": 29,
@@ -559,7 +559,7 @@
     "secs_pct": 50
    },
    "dent": "ji",
-   "text": "装到一半就触发，块也只有一半重。"
+   "text": "It triggers halfway through its timer, but its pieces weigh half as much."
   },
   {
    "n": 30,
@@ -578,7 +578,7 @@
     ]
    },
    "dent": "tiantou",
-   "text": "每次触发，右边物品的下一块重一些。"
+   "text": "Each time it triggers, the next piece from the item on the right gets heavier."
   },
   {
    "n": 31,
@@ -602,7 +602,7 @@
     ]
    },
    "dent": "daixiao",
-   "text": "每次触发，把下方最重的一堆往外推一段；在外侧的会掉进水里。"
+   "text": "Each time it triggers, it pushes the heaviest pile below one zone out. From the outer zone, that means into the water."
   },
   {
    "n": 32,
@@ -626,7 +626,7 @@
     ]
    },
    "dent": "zhanzhu",
-   "text": "我方的块每掉进水里一次，它的下一块就重一些。"
+   "text": "Each time your piece falls in the water, its next piece gets heavier."
   },
   {
    "n": 33,
@@ -669,7 +669,7 @@
     ]
    },
    "dent": "she",
-   "text": "装满后先等着，对方正对着它的物品放块时才触发，并封住那件 1 秒；那边空着就照常触发。"
+   "text": "When it's ready, it waits until the item across from it drops a piece. Then it triggers and freezes that item for 1s. If nothing is across, it just triggers."
   },
   {
    "n": 34,
@@ -684,7 +684,7 @@
     }
    },
    "dent": "gai",
-   "text": "每个块都和第一块一样重，不会变重，也不会变轻。"
+   "text": "All its pieces weigh the same as the first one, never more and never less."
   },
   {
    "n": 35,
@@ -704,7 +704,7 @@
     ]
    },
    "dent": "ji",
-   "text": "触发前，先分出 20% 的力度，让右边的物品快进。"
+   "text": "Before it triggers, it uses 20% of its power to make the item on the right skip ahead."
   },
   {
    "n": 36,
@@ -732,7 +732,7 @@
     ]
    },
    "dent": "tiantou",
-   "text": "第一个块轻一些，之后一个比一个重，到第六个为止。"
+   "text": "Its first piece is lighter, but each one after that is heavier, up to the 6th."
   },
   {
    "n": 37,
@@ -747,7 +747,7 @@
     }
    },
    "dent": "zhanzhu",
-   "text": "它的块推不走，也削不掉。"
+   "text": "Its pieces can't be pushed or cut."
   },
   {
    "n": 38,
@@ -772,7 +772,7 @@
     ]
    },
    "dent": "tiantou",
-   "text": "我方更重时放的块更重，其他时候轻一些。"
+   "text": "Its pieces are heavier if you're heavier, and lighter if you're not."
   },
   {
    "n": 39,
@@ -787,7 +787,7 @@
     }
    },
    "dent": "gezhe",
-   "text": "它不算任何物品的相邻物品。"
+   "text": "It doesn't count as next to any item."
   },
   {
    "n": 40,
@@ -807,7 +807,7 @@
     ]
    },
    "dent": "furuan",
-   "text": "每次触发，在内侧多放一小团泥巴。"
+   "text": "Each time it triggers, it also drops a bit of mud in the inner zone."
   },
   {
    "n": 41,
@@ -822,7 +822,7 @@
     }
    },
    "dent": "furuan",
-   "text": "它的块并进下方最重的一堆，形状和那堆一样。"
+   "text": "Its pieces join the heaviest pile below and take its shape."
   },
   {
    "n": 42,
@@ -841,7 +841,7 @@
     ]
    },
    "dent": "zhaozhe",
-   "text": "每次触发，照着左边的物品做一次（最多 50%）。"
+   "text": "Each time it triggers, it also copies the item on the left, up to 50% power."
   },
   {
    "n": 43,
@@ -856,7 +856,7 @@
     }
    },
    "dent": "xiaosheng",
-   "text": "它的块放下后 2 秒内，对方推不动也削不掉。"
+   "text": "For 2s after they land, its pieces can't be pushed or cut."
   },
   {
    "n": 44,
@@ -872,7 +872,7 @@
     }
    },
    "dent": "",
-   "text": "自己做完，再把原来那件物品的效果做一次（效果 50%）。"
+   "text": "After its own effect, it does the first item's effect too, at 50% power."
   },
   {
    "n": 45,
@@ -885,7 +885,7 @@
     "seg": "tower"
    },
    "dent": "zhanzhu",
-   "text": "它的块放到我方最重一堆所在的那一段。"
+   "text": "Its pieces land in the zone with your heaviest pile."
   },
   {
    "n": 46,
@@ -905,7 +905,7 @@
     ]
    },
    "dent": "daixiao",
-   "text": "每个块后面跟一个小块，放在左边一段。"
+   "text": "Each piece is followed by a small one that lands one zone in."
   },
   {
    "n": 47,
@@ -930,7 +930,7 @@
     ]
    },
    "dent": "tiantou",
-   "text": "每次触发后，之后的块都重一些（最多加 5 次）。"
+   "text": "Each time it triggers, its later pieces get heavier, up to 5 times."
   },
   {
    "n": 48,
@@ -965,7 +965,7 @@
     ]
    },
    "dent": "she",
-   "text": "战斗开始时先停 3 秒，醒来后加速一阵。"
+   "text": "It stops for the first 3s of a fight, then it's sped up for a while."
   }
  ]
 }
