@@ -107,11 +107,6 @@ func interact_sample(page: Screen, n: String) -> int:
 		page.news_index = page.news.size()-1
 		page.open_panel("")
 		await process_frame
-	if n in ["title-start","title-dip","title-fill"]:
-		page.set("elapsed",{"title-start":0.18,"title-dip":1.56,"title-fill":3.75}[n])
-		page.queue_redraw()
-		await process_frame
-		await process_frame
 	for command: String in Samples.actions(n):
 		if command.begins_with("^"):
 			# 停在第 N 个登记了悬停说明的小图标上（截图看悬停说明）

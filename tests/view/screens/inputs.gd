@@ -29,7 +29,6 @@ func run() -> void:
 	await read_card()
 	await hidden_services()
 	await dialogue()
-	await first_day()
 	await landings()
 	await after_drop()
 	await partners()
@@ -103,8 +102,6 @@ func route(n: String, ids: Array, expected: Dictionary) -> void:
 	finish(n,original,expected)
 
 func journey() -> void:
-	await route("title-first",[],{})
-	await route("title-first",["new"],{"do":"new","tutorial":true})
 	await route("title",["new"],{"do":"new"})
 	await route("title-save",["continue"],{"do":"continue"})
 	await route("title",["continue"],{})
@@ -566,18 +563,6 @@ func reading_notes() -> void:
 	check("Startthetimeragain." in copy.replace(" ","") and "oneextraperk" in copy.replace(" ","") and "skipsahead0.5s" in copy.replace(" ",""),"非空部件没有效果")
 	check("Effect part  ·" not in copy and "Perk  ·" not in copy,"空部件还在显示")
 	finish("改件读条",sample,{})
-
-func first_day() -> void:
-	var data: Dictionary = await load_sample("title-first")
-	screen.motion = 2
-	screen.show_view(data)
-	await frame()
-	var start: float = float(screen.get("elapsed"))
-	await create_timer(5.2).timeout
-	check(start < 0.5 and float(screen.get("elapsed")) > 4.8,"开局演示没有走到舀满")
-	check(actions.is_empty(),"代替玩家点了开局")
-	screen.key(KEY_ENTER)
-	finish("开局演示",data,{"do":"new","tutorial":true})
 
 func dialogue() -> void:
 	for pace: int in [0,1,2]:

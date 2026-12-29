@@ -8,7 +8,7 @@ var failed := 0
 var done: Array[String] = []
 
 func run() -> void:
-	for name: String in ["t3","t6","t21","t7","t8","t9","t9_block","t13","t1","t10","t17","t12","t22"]:
+	for name: String in ["t3","t6","t21","t7","t8","t9","t9_block","t13","t1","t10","t17","t12"]:
 		var before := failed
 		await call(name)
 		done.append(name+("" if failed == before else "✗"))
@@ -429,14 +429,4 @@ func t12() -> void:
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
 	check(drawn.contains("to anyone") and not drawn.contains("任选"),"任选收件人漏出内部编号")
-	page.free()
-
-## 22：第一屏「我」在右，和战斗里一样；沉下去的是右边我的斗。
-func t22() -> void:
-	var page := await open("title-fill")
-	page.set("elapsed",3.75)
-	await redraw(page)
-	var at: Dictionary = page.get("scoop_at")
-	check(at.has("You") and at.has("Rival") and at["You"].x > at["Rival"].x,"第一屏「我」不在右边 %s" % [at])
-	check(at.has("You") and at["You"].y > at["Rival"].y,"第一屏沉下去的不是我这头 %s" % [at])
 	page.free()

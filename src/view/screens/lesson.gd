@@ -32,6 +32,7 @@ var one_at: float = -1.0
 var flash: float = 0.0
 var bob: float = 0.0
 var _nonce: int = -1
+var _loose: Dictionary = {}   # 还没挂上去时那件东西的卡（只算一次，见 my_card）
 
 
 func _ready() -> void:
@@ -51,9 +52,11 @@ func transparent_page() -> bool:
 
 func reset_page() -> void:
 	var n: int = int(body.get("n", 0))
-	if n == _nonce and beat != "":
+	if n == _nonce and beat != "" and beat != "leaving":
 		return   # 同一堂课里的重画（改了设置回来）：不从头来
 	_nonce = n
+	if _loose.is_empty():
+		_loose = RunCards.card({"uid": 0, "id": Fight.ITEM, "tier": 0, "cell": 0})
 	my_cell = 0
 	foe_cell = 0
 	_set_beat("hang", "hang")
@@ -169,12 +172,14 @@ func slot_rect(cell: int) -> Rect2:
 
 func my_card() -> Dictionary:
 	var cards: Array = fight.get("me_cards", [])
-	if not cards.is_empty():
-		return cards[0]
-	return RunCards.card({"uid": 0, "id": Fight.ITEM, "tier": 0, "cell": 0})
+	# 卡片在这里只取现成的，不当场算：点了 Skip 以后外壳在后台线程开局，主线程再碰规则的缓存会两头撞上
+	return cards[0] if not cards.is_empty() else _loose
 
 
 func paint() -> void:
+	if beat == "leaving":
+		_bubble()
+		return
 	button("skip", SKIP, "Skip", {"do": "lesson_skip"}, false, "", 30)
 	var dragging: bool = not held.is_empty()
 	if beat in ["hang", "move"]:
@@ -237,9 +242,9 @@ func _bubble() -> void:
 	shape([940, -26, 980, -26, 960, -58], INK, Vector2(0, BUBBLE.position.y + 28))
 	slab(BUBBLE.grow(5), INK)
 	slab(BUBBLE, PAPER)
-	person("垫子", Rect2(BUBBLE.position.x + 6, BUBBLE.position.y + 6, 200, 128))
-	slab(Rect2(BUBBLE.position.x + 40, BUBBLE.end.y - 54, 130, 44), PLUM)
-	words(Rect2(BUBBLE.position.x + 40, BUBBLE.end.y - 54, 130, 44), show_of("垫子"), 28, PAPER, true, 1)
+	standing("垫子", BUBBLE.position.x + 110, BUBBLE.position.y + 124, 196)
+	slab(Rect2(BUBBLE.position.x + 46, BUBBLE.end.y - 54, 130, 44), PLUM)
+	words(Rect2(BUBBLE.position.x + 46, BUBBLE.end.y - 54, 130, 44), show_of("垫子"), 28, PAPER, true, 1)
 	var right: float = NEXT.position.x - 24 if beat in ["first_done", "heavy_done", "won", "hang"] else BUBBLE.end.x - 30
 	var x: float = BUBBLE.position.x + 222
 	words(Rect2(x, BUBBLE.position.y + 14, right - x, BUBBLE.size.y - 28), said_text, 40, INK, false, 0, 3)
@@ -256,7 +261,20 @@ func _nudge(at: Vector2, angle: float) -> void:
 	draw_polyline(PackedVector2Array([tip, base + side * 20, base - side * 20, tip]), INK, 4.0, true)
 
 
+## 发出「上完了」「跳过」以后这一页就不再动：外壳接着在后台线程开局，这里不许再算战斗、再接拖放。
+func send(action: Dictionary) -> void:
+	if str(action.get("do", "")) in ["lesson_done", "lesson_skip"]:
+		if beat == "leaving":
+			return
+		beat = "leaving"
+		stop_at = -1.0
+		battle.call("pause")
+	super.send(action)
+
+
 func activate(z: Dictionary) -> void:
+	if beat == "leaving":
+		return
 	if z.id == "next" and beat == "first_done":
 		foe_cell = 1
 		_set_beat("both", "same")
@@ -276,6 +294,8 @@ func activate(z: Dictionary) -> void:
 
 func drop(z: Dictionary) -> void:
 	held = {}
+	if beat == "leaving":
+		return
 	var cell: int = int(z.get("action", {}).get("cell", 0)) if str(z.get("id", "")).begins_with("slot") else 0
 	if cell <= 0:
 		return   # 没放到格子上：东西回原处，哪一拍都不变

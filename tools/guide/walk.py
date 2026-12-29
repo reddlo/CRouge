@@ -4,6 +4,7 @@
 
 计划格式见 tools/guide/walk.gd 顶上。每个分辨率一个子目录：截图、trail.jsonl（每一步之后那一屏的提示）、game.log。
 计划里的 args.data 不用写，这里每次给一个新的空目录（<输出>/<分辨率>/data/）。
+计划里的 "files" 是开机前先摆进那个目录的文件（设置、拷来的旧存档）。
 """
 from __future__ import annotations
 
@@ -35,6 +36,12 @@ def run_one(plan: dict, res: str, folder: Path, headless: bool, timeout: float, 
     for old in folder.glob("*.png"):
         old.unlink()
     plan = json.loads(json.dumps(plan))
+    # 开机前先摆进存档目录的文件：{"settings.json": {...}} 直接写；值是 "@路径" 的照抄那个文件（旧存档只许这样拷着用）
+    for name, content in plan.pop("files", {}).items():
+        if isinstance(content, str) and content.startswith("@"):
+            shutil.copyfile(content[1:], data / name)
+        else:
+            (data / name).write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     plan.setdefault("scene", "res://src/shell/main.tscn")
     plan.setdefault("args", {})
     plan["args"].update({"data": data.as_posix() + "/", "windowed": True})
