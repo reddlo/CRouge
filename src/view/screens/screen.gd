@@ -354,6 +354,10 @@ func set_guide(next: Dictionary) -> void:
 	_guide_since = Time.get_ticks_msec()
 	queue_redraw()
 
+## 这一页正在等玩家确认一件事（右边整栏换成了确认的按钮和说明）：这时提示牌收起。
+func guide_busy() -> bool:
+	return false
+
 ## 提示带 then 的（先点一件、再点主按钮）：玩家点过第一下以后改指 then 那个热区。各页自己说点过没有。
 func guide_then() -> bool:
 	return false
@@ -420,26 +424,85 @@ func draw_guide() -> void:
 		plate.hide()
 		return
 	guide_missing = ""
-	var r: Rect2 = z.get("rect",Rect2(558,776,36,28))
-	if guide.get("point","") == "quests" and id != "quests":
-		r = Rect2(994,571,590,32)
-	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id,bool(guide.get("note",false)))
-	if bool(guide.get("note",false)):
-		target("guide_ok",plate.ok_rect(),{"do":"guide_seen","id":str(guide.get("id","")),"refresh":true})
-	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
-	_accent = id if not z.is_empty() and guide.get("point","") != "segs" else main_id
+	var r: Rect2 = z.rect
+	# 前半步做了（点了一件货），或者正照着做到一半（拖上去以后右边在问「合成／放进去」）：只圈出来，牌子收起，不挡他正在读的东西
+	var then_step: bool = (str(guide.get("then","")) != "" and guide_then()) or guide_busy()
+	plate.attach(r,str(guide.text),margin,large,guide_blockers(),str(guide.get("id","")),bool(guide.get("note",false)),then_step)
+	if not then_step:
+		if bool(guide.get("note",false)):
+			target("guide_ok",plate.ok_rect(),{"do":"guide_seen","id":str(guide.get("id","")),"refresh":true})
+		target("skip_guide",plate.hide_rect(),guide.get("skip_action",{"do":"skip_guide"}))
+	_accent = id if guide.get("point","") != "segs" else main_id
+
+## 这一页上牌子不许盖的东西：所有的字、所有画出来的物品、所有能点的热区、右边的物品说明卡、正亮着的黑条提示。
+## 牌子据此找空处；检查据此核对（guide_overlaps）。
+func guide_blockers() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for z: Dictionary in zones:
+		if not str(z.id) in ["skip_guide","guide_ok"]:
+			out.append(z.rect)
+	for a: Dictionary in audit:
+		out.append((a.rect as Rect2).grow(2))
+	for i: int in common.item_index:
+		var piece: Control = common.items[i]
+		if piece.visible:
+			out.append(Rect2(piece.position-margin,piece.size))
+	var card: Variant = get("peek")
+	if card != null and (card as Control).visible and (card.get("panel") as Rect2).has_area():
+		out.append(card.get("panel"))
+	if message != "" and held.is_empty():
+		var bar := Rect2(250,634,1420,133)
+		if front.notice_area.has_area():
+			bar.size = front.notice_area.size.min(Vector2(1420,178))
+			bar.position = front.notice_area.get_center()-bar.size*0.5
+		out.append(bar)
+	return out
+
+## 牌子现在压着什么（空的就是没压）。给自动玩和测试查：每一页、各种分辨率、大字号都得是空的。
+func guide_overlaps() -> Array[String]:
+	var out: Array[String] = []
+	if not plate.visible or plate.bare or not guiding():
+		return out
+	var box: Rect2 = plate.box()
+	if not Rect2(0,0,1920,1080).encloses(box):
+		out.append("出了画面 %s" % box)
+	for z: Dictionary in zones:
+		if not str(z.id) in ["skip_guide","guide_ok"] and box.intersects(z.rect):
+			out.append("能点的 %s" % z.id)
+	for a: Dictionary in audit:
+		if box.intersects(a.rect):
+			out.append("字「%s」" % str(a.text).left(24))
+	for i: int in common.item_index:
+		if common.items[i].visible and box.intersects(Rect2(common.items[i].position-margin,common.items[i].size)):
+			out.append("物品 %s" % str(common.items[i].card.get("name","")))
+	var card: Variant = get("peek")
+	if card != null and (card as Control).visible and (card.get("panel") as Rect2).has_area() and box.intersects(card.get("panel")):
+		out.append("右边的说明卡")
+	# 牌子自己的字：折行以后最后一行不许只剩一个短词，也不许写出牌子
+	var rows: Array = plate.audit.filter(func(a: Dictionary) -> bool: return a.box == plate.text_rect())
+	if rows.size() > 1 and not str(rows[-1].text).strip_edges().contains(" "):
+		out.append("牌子的字最后一行只剩一个词「%s」" % rows[-1].text)
+	for a: Dictionary in plate.audit:
+		if not box.grow(1).encloses(a.rect):
+			out.append("牌子的字写出了牌子「%s」" % a.text)
+	return out
 
 ## 提示写了 seen 的（panel:弹层名、zone:热区名开头）：玩家真打开、真点到了，这条当场收掉，并告诉外壳记下。
 ## 不走 send：那会把开着的弹层关掉。
 func guide_seen_if(kind: String, name: String) -> void:
+	var what: String = kind+":"+name
+	var known: bool = what in ["panel:tonight","panel:quests"] or what.begins_with("zone:foe")
 	var want: String = str(guide.get("seen",""))
-	if want == "" or not want.begins_with(kind+":") or not name.begins_with(want.get_slice(":",1)):
+	var mine: bool = want != "" and want.begins_with(kind+":") and name.begins_with(want.get_slice(":",1))
+	if not mine and not (known and bool(view.get("guide_on",false))):
 		return
-	var id: String = str(guide.get("id",""))
-	guide = {}
-	plate.hide()
-	queue_redraw()
-	acted.emit({"do":"guide_seen","id":id})
+	var id: String = str(guide.get("id","")) if mine else ""
+	if mine:
+		guide = {}
+		plate.hide()
+		queue_redraw()
+	# 没亮着这一条也报：这一局里看过就算学会，之后不再教
+	acted.emit({"do":"guide_seen","id":id,"saw":what if known else ""})
 
 func _reset_zones() -> void:
 	zones.clear()

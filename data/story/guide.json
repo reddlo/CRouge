@@ -1,7 +1,7 @@
 {
   "v": 3,
-  "about": "第一局的引导（23-tutorial）。lesson 是开场小课里 Mat 的话；steps 是第一局的逐步提示，由外壳 src/shell/guide.gd 按这一局的状态挑：同时最多一条，做到（done 里的动作，或 seen 写的那一下）就收掉，没做就离开这一页也收掉，不再出现。text 十个英文词以内，一句一个动作。day 到 last 是哪几天会出（没写 last 就只在 day 那天）；phase 是哪几页；when 是外壳里的判据名（货架上真有、真买得起、真有两件一样的才出）；point 是界面要指的地方；note 为真的是一句说明，牌子上多一个 OK。coach 是战斗里停一下说的几句，头一次出现时停，点一下继续。只在第一局出，第二局起不出；老玩家点牌子上的 Skip 整套关掉。",
-  "skip": "Skip tutorial",
+  "about": "第一局的引导（23-tutorial）。lesson 是开场小课里 Mat 的话；steps 是第一局的逐步提示，由外壳 src/shell/guide.gd 按这一局的状态挑：同时最多一条，做到（done 里的动作，或 seen 写的那一下）就收掉，没做就离开这一页也收掉，不再出现。text 十个英文词以内，一句一个动作。day 到 last 是哪几天会出（没写 last 就只在 day 那天）；phase 是哪几页；when 是外壳里的判据名（货架上真有、真买得起、真有两件一样的才出）；point 是界面要指的地方；note 为真的是一句说明，牌子上多一个 OK。coach 是战斗里停一下说的几句，头一次出现时停，点一下继续。只在第一局出，第二局起不出；老玩家点牌子上的 Skip 整套关掉。 learn 是「做成过就算学会」：这一局里做成过那个动作（或看过那一层），不管当时这条亮没亮着，都不再出。also 是这条收掉时一起收掉的。",
+  "skip": "Hide tips",
   "days": {
     "1": "Buying and placing",
     "2": "Merging",
@@ -48,8 +48,11 @@
       "when": "can_buy",
       "point": "goods",
       "then": "buy",
-      "text": "Tap an item to read it. Then buy it.",
+      "text": "Tap an item to read it, then buy it.",
       "done": [
+        "buy"
+      ],
+      "learn": [
         "buy"
       ]
     },
@@ -65,7 +68,42 @@
       "done": [
         "move",
         "arrange"
+      ],
+      "learn": [
+        "move_out"
       ]
+    },
+    {
+      "id": "g20",
+      "day": 1,
+      "phase": [
+        "map"
+      ],
+      "step": 2,
+      "when": "always",
+      "point": "tonight",
+      "seen": "panel:tonight",
+      "text": "Tap Rival to see who you fight tonight.",
+      "done": [
+        "go"
+      ],
+      "learn": [
+        "saw:panel:tonight"
+      ]
+    },
+    {
+      "id": "g21",
+      "day": 1,
+      "phase": [
+        "rack"
+      ],
+      "when": "always",
+      "point": "need",
+      "text": "Buckets only fill if you're this much heavier.",
+      "done": [
+        "fight"
+      ],
+      "note": true
     },
     {
       "id": "g05",
@@ -79,6 +117,10 @@
       "text": "Tonight's rival. Tap its item to read it.",
       "done": [
         "fight"
+      ],
+      "learn": [
+        "saw:zone:foe",
+        "saw:panel:tonight"
       ]
     },
     {
@@ -94,24 +136,8 @@
         "next"
       ],
       "coach": [
-        "trigger",
-        "fill",
+        "roll",
         "slow"
-      ]
-    },
-    {
-      "id": "g20",
-      "day": 2,
-      "phase": [
-        "map"
-      ],
-      "step": 1,
-      "when": "always",
-      "point": "tonight",
-      "seen": "panel:tonight",
-      "text": "Tap Rival to check tonight's rival early.",
-      "done": [
-        "go"
       ]
     },
     {
@@ -127,6 +153,9 @@
       "point": "shelf.twin",
       "text": "Drag one onto its twin to merge them.",
       "done": [
+        "merge"
+      ],
+      "learn": [
         "merge"
       ]
     },
@@ -145,19 +174,6 @@
       ]
     },
     {
-      "id": "g21",
-      "day": 2,
-      "phase": [
-        "rack"
-      ],
-      "when": "always",
-      "point": "need",
-      "text": "Be this much heavier, or no bucket fills.",
-      "done": [
-        "fight"
-      ]
-    },
-    {
       "id": "g16",
       "day": 3,
       "last": 8,
@@ -170,6 +186,9 @@
       "point": "shelf.item",
       "text": "Drag a small item into this big one.",
       "done": [
+        "nest"
+      ],
+      "learn": [
         "nest"
       ]
     },
@@ -200,6 +219,9 @@
       "text": "Tap Deliveries to see where it goes.",
       "done": [
         "go"
+      ],
+      "learn": [
+        "saw:panel:quests"
       ]
     },
     {
@@ -214,6 +236,9 @@
       "text": "Pick a plank, then pick a zone for it.",
       "done": [
         "lay"
+      ],
+      "learn": [
+        "lay"
       ]
     },
     {
@@ -227,6 +252,9 @@
       "point": "parts.lining",
       "text": "Parts change what an item does. Try one.",
       "done": [
+        "swap_part"
+      ],
+      "learn": [
         "swap_part"
       ]
     },
@@ -262,18 +290,21 @@
       "far_already": "Same block as theirs. Yours is farther out, so it counts x{n}.",
       "heavier": "You're heavier, so your bucket fills.",
       "one": "That's one. Fill three and you win.",
-      "bye": "That's all I know. Go buy something. I'll be here."
+      "bye": "That's all I know. Go buy something. I'll be here.",
+      "watch_bucket": "Now watch your bucket.",
+      "two": "That's two. One more.",
+      "three": "That's three. You win.",
+      "miss": "Drop it on a hook."
     }
   },
   "coach": {
     "about": "战斗里停一下说的话。{item} 是我方那件，{foe} 是对面那件。",
-    "trigger": "Your {item} just triggered.",
-    "fill_me": "Your bucket is in the water. Stay heavier.",
-    "fill_foe": "Their bucket is filling. Get heavier to stop it.",
     "slow": "{foe} slowed your {item}.",
     "freeze": "{foe} froze your {item}.",
     "nails": "Nails hold the board. Get heavier to pop them.",
-    "go": "Click to go on"
+    "go": "Click to go on",
+    "roll": "Balls roll to the low side. Blocks stay put.",
+    "hide": "Hide tips"
   },
   "first_run_only": true
 }

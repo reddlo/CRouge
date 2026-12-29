@@ -17,6 +17,7 @@ func _init(runner: Object) -> void:
 
 func all() -> void:
 	data()
+	learned_by_doing()
 	old_save_rule()
 	same_run_with_or_without()
 	await first_day_and_resume()
@@ -50,7 +51,8 @@ func data() -> void:
 		t.ok(int(st.get("last", st.get("day", 0))) >= int(st.get("day", 0)) and int(st.get("day", 0)) in range(1, 9), "引导 %s：天数对" % id)
 		t.ok(st.has("coach") or str(st.get("text", "")) != "", "引导 %s：有字" % id)
 		for k: Variant in st.get("coach", []):
-			var keys: Array = ["fill_me", "fill_foe"] if str(k) == "fill" else ([str(k), "freeze"] if str(k) == "slow" else [str(k)])
+			var keys: Array = [str(k), "freeze"] if str(k) == "slow" else [str(k)]
+			t.ok(str(k) in ["roll", "slow", "nails"], "引导 %s：战斗里只停球滚走、被减速或封住、第 8 晚钉子（%s）" % [id, k])
 			for key: String in keys:
 				t.ok(str(Text.data().get("coach", {}).get(key, "")) != "", "引导 %s：战斗里那句 %s 写了" % [id, key])
 		Guide._when(str(st.get("when", "always")), probe)   # 不认识的判据会报警告，下面一起查
@@ -61,6 +63,40 @@ func data() -> void:
 		t.ok(not said.has(str(st.get("text", ""))), "引导 %s：和小课里的话不重样" % st.id)
 	for k: Variant in Text.data().get("coach", {}):
 		t.ok(not said.has(str(Text.data()["coach"][k])), "战斗里那句 %s：和小课里的话不重样" % k)
+
+
+## 做过就不再教（试玩 r46：提示出来之前两人都合过两次了）：这一局里做成过那个动作，不管当时那条亮没亮着，都算学会。
+func learned_by_doing() -> void:
+	var cases := {"merge": "g09", "nest": "g16", "buy": "g02", "lay": "g14", "swap_part": "g18"}
+	for act: String in cases:
+		var s := RunFlow.new_run(1, "plain", 0, {})
+		s["guide"] = Guide.fresh(1)
+		var s2: Dictionary = s.duplicate(true)
+		t.ok(str(Guide.hint(s).get("id", "")) != cases[act], "做过就不再教：%s 那条这时没亮着" % cases[act])
+		Guide.after(s, {"do": act}, s2)
+		t.ok((s2["guide"]["done"] as Array).has(cases[act]) and str(s2["guide"]["how"][cases[act]]) == "done", "做成过 %s：%s 算学会，以后不出" % [act, cases[act]])
+	# 往外挪：真挪到倍数更高的一段才算；在同一段里挪不算
+	var s := RunFlow.new_run(1, "plain", 0, {})
+	s["guide"] = Guide.fresh(1)
+	(s["guide"]["done"] as Array).append_array(["g00", "g01"])
+	var uid := int(s["shelf"][0]["uid"])
+	var near: Dictionary = RunFlow.act(s, {"do": "move", "uid": uid, "cell": 2})["state"]
+	Guide.after(s, {"do": "move", "uid": uid, "cell": 2}, near)
+	t.ok(not (near["guide"]["done"] as Array).has("g03"), "在同一段里挪：往外挪那条不算学会")
+	var far: Dictionary = RunFlow.act(s, {"do": "move", "uid": uid, "cell": 4})["state"]
+	Guide.after(s, {"do": "move", "uid": uid, "cell": 4}, far)
+	t.ok((far["guide"]["done"] as Array).has("g03"), "挪到倍数更高的一段：往外挪那条算学会")
+	# 白天打开看过对手：看对手那两条（白天的、傍晚的）都不出
+	var s3 := RunFlow.new_run(1, "plain", 0, {})
+	s3["guide"] = Guide.fresh(1)
+	Guide.saw(s3, "panel:tonight")
+	t.ok((s3["guide"]["done"] as Array).has("g20") and (s3["guide"]["done"] as Array).has("g05"), "白天看过对手：两条都算学会")
+	var s4 := RunFlow.new_run(1, "plain", 0, {})
+	s4["guide"] = Guide.fresh(1)
+	Guide.saw(s4, "zone:foe0")
+	t.ok((s4["guide"]["done"] as Array).has("g05") and not (s4["guide"]["done"] as Array).has("g20"), "只在傍晚点过对手的物品：傍晚那条算学会")
+	# 没做过的不受牵连
+	t.ok(not (s3["guide"]["done"] as Array).has("g09") and not (s3["guide"]["done"] as Array).has("g21"), "没做过的照教")
 
 
 ## 旧存档没有引导状态：从当天算起，哪天开始教的算哪天的，前几天的当作学过。
@@ -157,18 +193,21 @@ func _hint(m: Node) -> String:
 	return str(m.shown.get("guide", {}).get("id", "")) if m.shown.get("guide") is Dictionary else ""
 
 
-## 这一屏的提示真画出来了：牌子在、指的热区在、牌子不盖它、没出画面。
+## 这一屏的提示真画出来了：牌子在、指的热区在（圈着橙框）；牌子不盖任何字、任何物品、任何能点的东西，没出画面，
+## 字没折出孤零零一个词；牌子上有 Hide tips。
 func _plate_ok(m: Node, what: String) -> void:
 	var page: Control = m.stage.page()
 	var plate: Control = page.get("plate")
 	t.ok(str(page.get("guide_missing")) == "", "%s：指的地方在画面上" % what)
 	t.ok(plate.visible, "%s：牌子画出来了" % what)
 	var z: Dictionary = page.zone(page.guided_zone())
-	t.ok(not z.is_empty(), "%s：指着一个真热区（%s）" % [what, page.guided_zone()])
-	var box: Rect2 = plate.box()
-	t.ok(Rect2(0, 0, 1920, 1080).encloses(box), "%s：牌子没出画面 %s" % [what, box])
-	t.ok(z.is_empty() or not box.intersects(z.rect), "%s：牌子没盖住它指的 %s" % [what, z.get("id", "")])
-	t.ok(not page.zone("skip_guide").is_empty(), "%s：牌子上有 Skip" % what)
+	t.ok(not z.is_empty() and (plate.get("ring") as Rect2) == (z.rect as Rect2), "%s：橙框圈着一个真热区（%s）" % [what, page.guided_zone()])
+	if bool(plate.get("bare")):
+		return   # 只圈不写的那半步
+	var over: Array = page.guide_overlaps()
+	t.ok(over.is_empty(), "%s：牌子没盖住任何东西（%s）" % [what, "、".join(over)])
+	t.ok(not bool(plate.get("crowded")), "%s：这一页找到了空处" % what)
+	t.ok(str(page.zone("skip_guide").get("action", {}).get("do", "")) == "skip_guide", "%s：牌子上有 Hide tips" % what)
 
 
 func _press(m: Node, id: String) -> void:
@@ -218,8 +257,8 @@ func first_day_and_resume() -> void:
 			good = i
 			break
 	await _press(m, "good%d" % good)
-	t.ok(m.stage.page().guided_zone() == "buy", "点了一件：牌子改指 Buy")
-	_plate_ok(m, "g02 指 Buy")
+	t.ok(m.stage.page().guided_zone() == "buy" and bool(m.stage.page().get("plate").get("bare")), "点了一件：只把 Buy 圈出来，牌子收起，不挡他正在读的说明")
+	t.ok((m.stage.page().guide_overlaps() as Array).is_empty(), "圈 Buy 的时候什么也不盖")
 	await _press(m, "buy")
 	t.ok(_hint(m) == "g03" and str(m.state.guide.how.get("g02", "")) == "done", "买下：换成往外拖（%s）" % _hint(m))
 	_plate_ok(m, "g03")
@@ -229,7 +268,12 @@ func first_day_and_resume() -> void:
 	await _idle(m)
 	t.ok(_hint(m) == "" and str(m.state.guide.how.get("g03", "")) == "done", "拖出去了：收掉，这一页没有别的提示")
 	t.ok(not m.stage.page().get("plate").visible, "收掉以后牌子不在画面上")
-	# 离开商店、后两步随便走，到傍晚前
+	# 离开商店：第二步的路口教「白天就能看今晚的对手」
+	m.on_action({"do": "leave"})
+	await _idle(m)
+	t.ok(str(m.shown.get("phase", "")) == "map" and int(m.shown.top.step) == 2 and _hint(m) == "g20", "第 1 天第二步：教看对手（%s）" % _hint(m))
+	_plate_ok(m, "g20")
+	# 这一趟故意不看，后两步随便走，到傍晚前
 	var guard := 0
 	while str(m.shown.get("phase", "")) != "rack" and guard < 40:
 		guard += 1
@@ -252,7 +296,12 @@ func first_day_and_resume() -> void:
 			_:
 				m.on_action({"do": "next"})
 		await _idle(m)
-	t.ok(str(m.shown.get("phase", "")) == "rack" and _hint(m) == "g05", "傍晚前：看今晚的对手（%s，%s）" % [m.shown.get("phase", ""), _hint(m)])
+	# 第 1 天傍晚一定讲到「要重多少」那个数，圈着它
+	t.ok(str(m.shown.get("phase", "")) == "rack" and _hint(m) == "g21", "第 1 天傍晚前先讲要重多少（%s，%s）" % [m.shown.get("phase", ""), _hint(m)])
+	_plate_ok(m, "g21")
+	t.ok(m.stage.page().guided_zone() == "need" and str(m.shown.body.need_text).contains(str(int(m.shown.body.need_diff))), "橙框圈的是写着 %d 的那一句" % int(m.shown.body.need_diff))
+	await _press(m, "guide_ok")
+	t.ok(_hint(m) == "g05", "白天没看过对手：傍晚这里再教一次（%s）" % _hint(m))
 	_plate_ok(m, "g05")
 	t.ok(not (m.state.guide.done as Array).has("g09") and _hint(m) != "g01", "第 1 天不冒别的天的提示，做过的不回来")
 	await _press(m, "foe0")
@@ -263,7 +312,8 @@ func first_day_and_resume() -> void:
 	var battle: Control = m.stage.page()
 	t.ok(str(m.shown.get("phase", "")) == "battle" and _hint(m) == "g06", "开打：带着战斗里的那几句")
 	var keys: Array = (battle.get("coach") as Array).map(func(b: Dictionary) -> String: return str(b.key))
-	t.ok(keys.has("trigger") and keys.has("fill"), "战斗里排了：自己的物品触发、谁的桶先装（%s）" % " ".join(keys))
+	t.ok(not keys.has("trigger") and not keys.has("fill"), "战斗里不再停「触发了」「桶沾水了」（%s）" % " ".join(keys))
+	t.ok(keys.has("roll"), "我方有球：排了「球会滚」那一下（%s）" % " ".join(keys))
 	var want: int = keys.size()
 	var held: Array = []
 	battle.set("pace", 12.0)
@@ -276,13 +326,16 @@ func first_day_and_resume() -> void:
 			t.ok(not bool(battle.get("playing")), "停下来说「%s」时战斗是停着的" % hold.text)
 			var box: Rect2 = battle.Coach.place(battle.get("frame"), battle.get("_items"), hold).box
 			t.ok(Rect2(0, 0, 1920, 1080).encloses(box), "战斗里那句没出画面 %s" % box)
-			var ref := str(hold.get("ref", ""))
-			if ref != "":
-				t.ok(not box.intersects((battle.get("_items")[ref] as Control).get_rect()), "战斗里那句没盖住它指的物品")
+			for item: Control in (battle.get("_items") as Dictionary).values():
+				t.ok(not box.intersects(item.get_rect()), "战斗里那句没盖住物品")
+			for r: Rect2 in battle.taken():
+				t.ok(not box.intersects(r) or box.grow(2).encloses(r), "战斗里那句没盖住画面上的字 %s" % r)   # 牌子自己的字不算
+			for i: int in 6:
+				t.ok(not box.intersects(load("res://src/view/battle/battle_hud.gd").button(i)), "战斗里那句没盖住控制条的按钮")
 			held.append(str(hold.key))
 			battle._coach_click(Vector2(60, 300))   # 点一下别处：继续
 			t.ok((battle.get("guide_hold") as Dictionary).is_empty() and bool(battle.get("playing")), "点一下继续放")
-	t.ok(held.size() == want and want >= 2, "排的 %d 句都停过：%s" % [want, " ".join(held)])
+	t.ok(held.size() == want and want >= 1, "排的 %d 句都停过：%s" % [want, " ".join(held)])
 	var fresh_run := RunBattle.run(m.state.now.me, m.state.now.foe, m.state.now.opts)
 	t.ok(int(fresh_run.winner) == int(m.state.now.sum.winner), "停下来说话不改这一场的胜负")
 	m.on_action({"do": "next"})
@@ -310,8 +363,19 @@ func skip_never_again() -> void:
 	t.ok(_hint(m) == "g00", "跳过小课以后提示照出（两样分开）")
 	t.ok(str(m.stage.page().zone("skip_guide").get("action", {}).get("do", "")) == "skip_guide", "牌子上的 Skip 是真热区")
 	await _press(m, "skip_guide")
-	t.ok(_hint(m) == "" and not m.stage.page().get("plate").visible, "点 Skip：牌子没了")
-	t.ok(bool(m.store.load_settings().get("guide_done", false)), "Skip 记进设置")
+	t.ok(_hint(m) == "" and not m.stage.page().get("plate").visible, "点 Hide tips：牌子没了")
+	t.ok(not bool(m.store.load_settings().get("tips", true)), "Hide tips 记进设置（Tips 关）")
+	# 设置里能再打开
+	m.on_action({"do": "pause"})
+	m.on_action({"do": "settings"})
+	t.ok(m.shown.body.has("tips") and bool(m.shown.body.tips) == false, "设置里有 Tips，现在是关")
+	m.on_action({"do": "setting", "key": "tips", "value": true})
+	m.on_action({"do": "back"})
+	m.on_action({"do": "resume"})
+	await _idle(m)
+	t.ok(_hint(m) != "", "设置里打开 Tips：提示回来了（%s）" % _hint(m))
+	await _press(m, "skip_guide")
+	t.ok(_hint(m) == "", "再点 Hide tips 又关上")
 	m.on_action({"do": "go", "i": int(m.shown.body.options[0].i)})
 	await _idle(m)
 	t.ok(_hint(m) == "", "Skip 以后往下走也不出")

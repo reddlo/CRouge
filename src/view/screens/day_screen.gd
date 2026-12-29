@@ -276,6 +276,9 @@ func drop_plan(card: Dictionary, other: Dictionary) -> Dictionary:
 		return {"kind":"none","action":{},"why":nest_why if nest_why != "" and int(card.get("cells",1)) <= int(other.get("cells",1)) else str(spot.why)}
 	return {"kind":"none","action":{},"why":nest_why if nest_why != "" else "Both are in the bag."}
 
+func guide_busy() -> bool:
+	return pending != ""
+
 func send(action: Dictionary) -> void:
 	pending = ""
 	super.send(action)

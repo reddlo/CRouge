@@ -111,12 +111,12 @@ static func shell_act(what: String, a: Dictionary, m: Node) -> void:
 			m.end_lesson()
 		"skip_guide":
 			# 提示牌上的 Skip：整套提示关掉，以后也不出。战斗打到一半点的不重画（重画会把这一场从头放）。
-			m.prefs["guide_done"] = true
+			m.prefs["tips"] = false
 			m.store.save_settings(m.prefs)
 			if not str(m.shown.get("phase", "")) in ["battle", "result"]:
 				m.refresh()
 		"guide_seen":
-			m.guide_seen(str(a.get("id", "")), bool(a.get("refresh", false)))
+			m.guide_seen(str(a.get("id", "")), bool(a.get("refresh", false)), str(a.get("saw", "")))
 
 
 static func _setting(a: Dictionary, m: Node) -> void:
@@ -125,6 +125,9 @@ static func _setting(a: Dictionary, m: Node) -> void:
 		m.stage.show_error("No such setting")
 		return
 	m.prefs[key] = m.store._typed(key, a.get("value", Store.DEFAULTS[key]))
+	if key == "tips":
+		m.prefs["guide_done"] = false   # 旧设置里点过 Skip 的：在这里重新打开就是打开
+		m.tips_changed()
 	Prefs.apply(m.prefs, m.args.has("windowed"), key)
 	m.sound.volumes(m.prefs)
 	m.store.save_settings(m.prefs)

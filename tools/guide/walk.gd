@@ -137,6 +137,8 @@ func snapshot() -> Dictionary:
 			out["plate_rect"] = _rect(plate.call("box"))
 	if p != null and p.has_method("guide_report"):
 		out["page"] = p.call("guide_report")
+	if p != null and p.has_method("guide_overlaps") and not (p.call("guide_overlaps") as Array).is_empty():
+		out["covers"] = p.call("guide_overlaps")
 	if p != null and "guide_missing" in p and str(p.get("guide_missing")) != "":
 		out["missing"] = str(p.get("guide_missing"))
 	if p != null and "guide_hold" in p:

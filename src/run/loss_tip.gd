@@ -8,8 +8,180 @@ class_name RunLossTip
 const SEG := ["", "Inner", "Middle", "Outer"]
 
 
-static func tip(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary) -> String:
-	return str(plan(s, me, foe, opts, res).get("text", ""))
+static func tip(s: Dictionary, me: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary, cause: Dictionary = {}) -> String:
+	# 「Try this」要和输的原因对得上（试玩：球都滚走了，建议却永远是合成）
+	var fit := _fix_for(s, foe, opts, res, cause)
+	if not fit.is_empty():
+		return str(fit.get("text", ""))
+	var p := plan(s, me, foe, opts, res)
+	if str(cause.get("kind", "")) == "late" and str(p.get("kind", "")) == "level":
+		# 输在慢上、架子又没什么可挪可合的：说快，不说再去合成一级
+		return "Try this: get heavy sooner. Hang your quickest item farther out.
+They were already filling at %ds." % roundi(int(cause.get("foe_dip", 0)) / 10.0)
+	return str(p.get("text", ""))
+
+
+## 这一场为什么输（试玩：「对面最好的只掉了 90，我最好的掉了 933，我却输了」看不懂）。只读这一场的日志，挑最说明问题的一条：
+##   rolled  我掉得比对面多，可是四成以上滚下板或滚到对面去了：说掉了多少、滚走多少
+##   held    我最出力的那件被对面减速、封住，少触发了两次以上：说被谁拖住几秒、少动几次
+##   late    对面先沾水，我后来才重过它：说晚了几秒
+##   lighter 就是比人轻：text 是空的，画面照原来的写法写对面最出力的那件
+## 回 {kind, text, 和算出来的数}。一句话，二十个英文词以内，数都是日志里数出来的。
+static func why(res: Dictionary) -> Dictionary:
+	var st := stats(res.get("log", []))
+	var gone := int(st["off"]) + int(st["over"])
+	if int(st["mine"]) > int(st["theirs"]) and gone * 100 >= int(st["mine"]) * 40:
+		var where := "rolled to their side" if int(st["over"]) > int(st["off"]) else "rolled away"
+		st["kind"] = "rolled"
+		st["text"] = "You dropped %d weight, more than their %d, but %d of it %s." % [int(st["mine"]), int(st["theirs"]), gone, where]
+	elif int(st["missed"]) >= 2:
+		st["kind"] = "held"
+		st["text"] = "Their %s held up your %s for %ds, so it triggered %d fewer times." % [st["held_by"], st["held_name"],
+			roundi(int(st["held_ticks"]) / 10.0), int(st["missed"])]
+	elif int(st["foe_dip"]) >= 0 and int(st["lead"]) - int(st["foe_dip"]) >= 20:
+		st["kind"] = "late"
+		var dip_s := roundi(int(st["foe_dip"]) / 10.0)
+		var lead_s := maxi(dip_s + 1, roundi(int(st["lead"]) / 10.0))
+		st["text"] = "They started filling at %ds. You only got heavier at %ds, %ds too late." % [dip_s, lead_s, lead_s - dip_s]
+	else:
+		st["kind"] = "lighter"
+		st["text"] = ""
+	return st
+
+
+## 从日志里数：两边各掉了多少（mine、theirs）、我方滚下板的（off）和滚到对面的（over）、
+## 对面第一次沾水是第几拍（foe_dip）、那以后我方第一次更重是第几拍（lead，没有是 -1）、
+## 我方被拖得最久的那件：谁拖的、拖了几拍、折合少触发几次（held_*、missed）。
+static func stats(log: Array) -> Dictionary:
+	var out := {"mine": 0, "theirs": 0, "off": 0, "over": 0, "foe_dip": -1, "lead": -1,
+		"held_ref": "", "held_name": "", "held_by": "", "held_ticks": 0, "missed": 0}
+	var names := LogRead.names_of(log)
+	var lost := {}      # 我方每件：被拖掉的拍数（减速折半）
+	var held := {}      # 我方每件：被拖着的拍数
+	var by := {}        # 我方每件：拖它最久的是对面哪件
+	var drop := {}      # 我方每件：这一场掉了多少
+	for e: Variant in log:
+		if not e is Dictionary:
+			continue
+		var k := str(e.get("k", ""))
+		var src := str(e.get("s", ""))
+		var obj := str(e.get("o", ""))
+		var x: Dictionary = e.get("x", {}) if e.get("x") is Dictionary else {}
+		var n := int(e.get("n", 0))
+		match k:
+			"落":
+				if not obj.ends_with("气") and src.begins_with("0:"):
+					out["mine"] = int(out["mine"]) + n
+					drop[src] = int(drop.get(src, 0)) + n
+				elif not obj.ends_with("气") and src.begins_with("1:"):
+					out["theirs"] = int(out["theirs"]) + n
+			"减":
+				if str(x.get("how", "")) == "滚" and obj.begins_with("0/"):
+					out["off"] = int(out["off"]) + n
+			"移":
+				if str(x.get("how", "")) == "滚" and obj.begins_with("0/") and str(x.get("to", "")).begins_with("1/"):
+					out["over"] = int(out["over"]) + n
+			"沾":
+				if obj == "1" and int(out["foe_dip"]) < 0:
+					out["foe_dip"] = int(e.get("t", 0))
+			"压":
+				if int(out["foe_dip"]) >= 0 and int(out["lead"]) < 0 and int(x.get("me", 0)) > int(x.get("foe", 0)):
+					out["lead"] = int(e.get("t", 0))
+			"口":
+				var how := str(x.get("how", ""))
+				if how in ["糊", "盖"] and src.begins_with("1:") and obj.begins_with("0:"):
+					var span := maxi(0, int(x.get("until", e.get("t", 0))) - int(e.get("t", 0)))
+					held[obj] = int(held.get(obj, 0)) + span
+					lost[obj] = int(lost.get(obj, 0)) + (span if how == "盖" else span / 2)
+					if not by.has(obj):
+						by[obj] = {}
+					by[obj][src] = int(by[obj].get(src, 0)) + span
+	for ref: Variant in lost:
+		var id := str(names.get(ref, {}).get("id", ""))
+		var period := maxi(1, int(float(RunData.item(id).get("secs", 0)) * 10.0))
+		var missed := int(lost[ref]) / period if RunData.item(id).has("secs") else 0
+		# 被拖住的得是真出力的一件（掉的占我方三成以上）：拖住一件本来就不掉东西的，不算输的原因
+		if int(drop.get(ref, 0)) * 100 < int(out["mine"]) * 30 or int(out["mine"]) <= 0:
+			continue
+		if missed > int(out["missed"]):
+			var worst := ""
+			for who: Variant in by[ref]:
+				if worst == "" or int(by[ref][who]) > int(by[ref][worst]):
+					worst = str(who)
+			out["missed"] = missed
+			out["held_ref"] = str(ref)
+			out["held_ticks"] = int(held[ref])
+			out["held_name"] = str(names.get(ref, {}).get("name", ""))
+			out["held_by"] = str(names.get(worst, {}).get("name", ""))
+	return out
+
+
+## 照原因给的那条主意：球滚走、被拖住，就把那一件换个位置真打一遍，更重才说；找不到更好的位置给一句通用的。
+## late、lighter 回空（照原来的 plan 挑）。
+static func _fix_for(s: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary, cause: Dictionary) -> Dictionary:
+	var kind := str(cause.get("kind", ""))
+	if not kind in ["rolled", "held"]:
+		return {}
+	var uid := 0
+	var name := ""
+	if kind == "held":
+		var cell := int(str(cause.get("held_ref", "0:0")).get_slice(":", 1))
+		var h := _at_cell(s, cell)
+		uid = int(h.get("uid", 0))
+		name = str(cause.get("held_name", ""))
+	else:
+		var top := _top_roller(s, res.get("log", []))
+		uid = int(top.get("uid", 0))
+		name = str(top.get("name", ""))
+	var spot := _best_cell(s, foe, opts, res, uid) if uid > 0 else 0
+	if spot > 0:
+		return {"kind": kind, "uid": uid, "cell": spot, "text": "Try this: move %s to slot %d.
+%s" % [name, spot,
+			"Tried it: you end up heavier with it there."]}
+	if kind == "rolled":
+		return {"kind": kind, "text": "Try this: add an item that drops blocks or mud.
+Blocks stay put, and balls stick to mud."}
+	return {}
+
+
+## 我方掉球最多的那件：{uid, name}。
+static func _top_roller(s: Dictionary, log: Array) -> Dictionary:
+	var balls := {}
+	for e: Variant in log:
+		if e is Dictionary and str(e.get("k", "")) == "落" and str(e.get("s", "")).begins_with("0:") and str(e.get("o", "")).ends_with("圆"):
+			balls[str(e["s"])] = int(balls.get(str(e["s"]), 0)) + int(e.get("n", 0))
+	var best := ""
+	for ref: Variant in balls:
+		if best == "" or int(balls[ref]) > int(balls[best]):
+			best = str(ref)
+	if best == "":
+		return {}
+	var h := _at_cell(s, int(best.get_slice(":", 1)))
+	return {"uid": int(h.get("uid", 0)), "name": _name(h)} if not h.is_empty() else {}
+
+
+## 把这一件挪到别的格子真打一遍：我方重出 5% 以上里最好的那一格，没有回 0。
+static func _best_cell(s: Dictionary, foe: Dictionary, opts: Dictionary, res: Dictionary, uid: int) -> int:
+	var before := int(res.get("pressure", [0, 0])[0])
+	var h := RunShelf.get_item(s, uid)
+	if h.is_empty():
+		return 0
+	var best := 0
+	var best_gain := 0
+	for cell: int in range(1, RunRules.shelf_cells(s) - RunShelf.cells_of(h) + 2):
+		if cell == int(h.get("cell", 0)):
+			continue
+		var trial: Dictionary = s.duplicate(true)
+		if RunShelf.move(trial, uid, cell) != "":
+			continue
+		var again := RunBattle.run(RunFoes.my_side(trial), foe, opts)
+		if again.has("error"):
+			continue
+		var gain := int(again.get("pressure", [0, 0])[0]) - before
+		if gain * 20 >= maxi(20, before) and gain > best_gain:
+			best_gain = gain
+			best = cell
+	return best
 
 
 ## 跟 tip 一样，多给是哪一条、照做要动哪几件（试算脚本照它改架子再打一遍）：{kind, text, …}。
@@ -120,7 +292,7 @@ static func _merge(s: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		var ps: Array = RunSys.merge_partners(s, int(h["uid"]))
 		if not ps.is_empty() and _pays(s, ctx, func(t): return RunSys.merge(t, int(h["uid"]), int(ps[0]), [])):
 			return {"kind": "merge", "a": int(h["uid"]), "b": int(ps[0]) if not ps[0] is Dictionary else int(ps[0]["uid"]),
-				"text": "Try this: merge your two %s." % _name(h)}
+				"text": "Try this: you have %s twice. Merge them." % _name(h)}
 	return {}
 
 

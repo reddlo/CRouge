@@ -385,9 +385,21 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 			got.append(str(it.get("name","")))
 	var line1: String = "Got: " + (", ".join(got) if not got.is_empty() else "Nothing")
 	Cut.text(c,line1,Rect2(OUTCOME.position.x+30,OUTCOME.position.y+216,OUTCOME.size.x-60,50),Cut.px(32),Cut.INK,false)
-	var why := push_line(f,winner)
+	# 输了：先写这一场真正的原因（骨架照日志算的那一句）；就是比人轻、或者赢了，照原来写最出力的那件
+	var why := str(body.get("why","")) if winner == 1 else ""
+	if why == "":
+		why = push_line(f,winner)
 	if why != "":
-		Cut.text(c,why,OUTCOME_WHY,Cut.px(28),Cut.FOE if winner == 1 else Cut.ME,true)
+		var tint := Cut.FOE if winner == 1 else Cut.ME
+		var rows := Cut.wrap(Cut.title(),why,Cut.px(28),OUTCOME_WHY.size.x)
+		if rows.size() <= 1:
+			Cut.text(c,why,OUTCOME_WHY,Cut.px(28),tint,true)
+		else:
+			# 一行放不下：折两行，字小一号，占原来那一行上下各让出的一点地方
+			rows = load("res://src/view/screens/guide_plate.gd").rows_of(Cut.title(),why,Cut.px(24),OUTCOME_WHY.size.x)   # 第二行不留孤零零一个词
+			var step := (OUTCOME_WHY.size.y+16.0)/2.0
+			for i: int in mini(rows.size(),2):
+				Cut.text(c,rows[i],Rect2(OUTCOME_WHY.position.x,OUTCOME_WHY.position.y-10+step*i,OUTCOME_WHY.size.x,step),Cut.px(24),tint,true)
 	var tip := str(body.get("tip","")) if winner == 1 else ""
 	if tip != "":
 		Cut.text(c,tip.get_slice("\n",0),OUTCOME_TIP,Cut.px(32),Cut.INK,true)

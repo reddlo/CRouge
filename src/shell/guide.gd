@@ -58,7 +58,7 @@ static func hint(state: Dictionary) -> Dictionary:
 		if extra == null:
 			continue
 		var out := {"id": str(st.id), "text": str(st.get("text", "")), "point": str(st.get("point", ""))}
-		for k: String in ["note", "seen", "then"]:
+		for k: String in ["note", "seen", "then", "also"]:
 			if st.has(k):
 				out[k] = st[k]
 		if st.has("coach"):
@@ -85,6 +85,8 @@ static func after(before: Dictionary, action: Dictionary, after_state: Dictionar
 		open.append(cur)   # 刚才亮着的那一条
 	var changed := false
 	var what := str(action.get("do", ""))
+	# 做成过就算学会（试玩：提示出来之前两人都合过两次了）：不管那条当时亮没亮着
+	changed = learn(after_state, "move_out" if what in ["move", "arrange"] and _moved_out(before, after_state) else what)
 	if cur != "" and (step(cur).get("done", []) as Array).has(what):
 		changed = close(after_state, cur, "done")
 		open.erase(cur)
@@ -104,7 +106,43 @@ static func close(state: Dictionary, id: String, how: String) -> bool:
 	if not state["guide"].get("how") is Dictionary:
 		state["guide"]["how"] = {}
 	state["guide"]["how"][id] = how
+	if how != "left":
+		for other: Variant in step(id).get("also", []):
+			close(state, str(other), how)   # 白天看过对手了，傍晚那条也不用再出
 	return true
+
+
+## 这一局里做成了 what（动作名；看过哪一层写 saw:panel:名字、saw:zone:名字）：步骤 learn 里写着它的都算学会。
+static func learn(state: Dictionary, what: String) -> bool:
+	if not on(state) or what == "":
+		return false
+	var changed := false
+	for st: Variant in Text.steps():
+		if st is Dictionary and (st.get("learn", []) as Array).has(what):
+			changed = close(state, str(st.id), "done" if not what.begins_with("saw:") else "seen") or changed
+	return changed
+
+
+## 界面报来「打开了哪一层、点了哪种东西」（panel:tonight、zone:foe0）：对得上 learn 的算学会。
+static func saw(state: Dictionary, what: String) -> bool:
+	var changed := false
+	for key: String in ["saw:panel:tonight", "saw:panel:quests", "saw:zone:foe"]:
+		if ("saw:" + what).begins_with(key):
+			changed = learn(state, key) or changed
+	return changed
+
+
+## 这一下有没有把哪一件挪到了倍数更高的一段。
+static func _moved_out(before: Dictionary, after_state: Dictionary) -> bool:
+	var per := int(RunData.rules()["cells_per_seg"])
+	var was := {}
+	for h: Variant in before.get("shelf", []):
+		was[int(h["uid"])] = int(h.get("cell", 0))
+	for h: Variant in after_state.get("shelf", []):
+		var c0 := int(was.get(int(h["uid"]), 0))
+		if c0 > 0 and (int(h.get("cell", 0)) - 1) / per > (c0 - 1) / per:
+			return true
+	return false
 
 
 ## 真做到的那几条（往局带到下一局用：做到过的不再教；只是离开了的下回还教）。
