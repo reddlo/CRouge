@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ORDER_MD = ROOT / "docs/design/items/art/order.md"
 ITEMS_GLOB = str(ROOT / "data/items/*.json")
 ART = ROOT / "assets/art/items"
-FONT = ROOT / "assets/font/NotoSansSC.ttf"
+FONT = ROOT / "art/style/font/NotoSansSC.ttf"
 FIRST3 = 112
 
 PAPER = (0xFF, 0xFC, 0xF3)       # CutTheme.PAPER，货卡纸色

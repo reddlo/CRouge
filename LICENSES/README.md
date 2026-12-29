@@ -6,8 +6,8 @@
 |---|---|---|---|
 | Godot Engine 4.8 | 引擎（exe 本身） | MIT | `Godot-Engine.txt` |
 | Godot 打包进去的第三方组件（FreeType、HarfBuzz、ICU、libpng、zlib、Vulkan 加载器等） | 引擎内 | 各自见文件（MIT、BSD、zlib、Apache-2.0、FTL 等） | `Godot-third-party.txt` |
-| CRougeCut 字体 | 标题、按钮、物品名 | SIL OFL 1.1（由思源黑体 Source Han Sans 改出，保留字体名 Source 未使用） | `CRougeCut-OFL.txt` |
-| Noto Sans SC Medium 子集（`assets/font/NotoSansSC.ttf`） | 正文、24 像素以下的字 | SIL OFL 1.1，© 2014-2021 Adobe；GB2312 + 项目用字子集，6976 字 | `NotoSansSC-OFL.txt` |
+| Lilita One 字体（`assets/font/LilitaOne-Regular.ttf`） | 标题、按钮、物品名 | SIL OFL 1.1，© 2011 Juan Montoreano，来自 Google Fonts | `LilitaOne-OFL.txt` |
+| Nunito 字体（`assets/font/Nunito-SemiBold.ttf`） | 正文、数字 | SIL OFL 1.1，© 2014 The Nunito Project Authors，来自 Google Fonts，固定为 600 字重 | `Nunito-OFL.txt` |
 | 声音（`assets/audio/`） | 音效、音乐 | 原创合成，外部录音全部 CC0 1.0 | `audio.md`（出包时从 `tools/audio/LICENSES/` 拷来） |
 
 `Godot-*.txt` 由 `tools/export/licenses.gd` 从引擎自己吐出来，换引擎版本后重跑：

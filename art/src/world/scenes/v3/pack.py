@@ -294,7 +294,7 @@ def run(keys, src, out, write, from_png, engine):
 
 def wall(name, keys, src, out, from_png):
     """每张一行：叠好的整张 + 天、天肚子、前景、前景肚子四层小图，下面写名字和布局。"""
-    font = ImageFont.truetype(str(ROOT / "assets/font/NotoSansSC.ttf"), 26)
+    font = ImageFont.truetype(str(ROOT / "art/style/font/NotoSansSC.ttf"), 26)
     big, small, gap = (768, 432), (256, 144), 20
     rows = []
     for k in keys:

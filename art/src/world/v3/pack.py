@@ -419,7 +419,7 @@ def blind(name, keys, src, out, seed, with_black, idle_only=False):
 
 def wall(name, keys, src, out):
     """一位一行，各状态排开；下面写名字（玩家看到的）和状态。"""
-    font_path = str(ROOT / "assets/font/NotoSansSC.ttf")
+    font_path = str(ROOT / "art/style/font/NotoSansSC.ttf")
     f_name, f_small, f_title = (ImageFont.truetype(font_path, s) for s in (30, 22, 34))
     tile, gap, left = 260, 24, 220
     cols = max(len(STATES[k]) for k in keys)
