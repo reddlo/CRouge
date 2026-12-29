@@ -92,7 +92,7 @@ static func place_new(state: Dictionary, h: Dictionary) -> String:
 		h["cell"] = 0
 		state["bag"].append(h)
 		return ""
-	return "没有空格"
+	return "No free slot"
 
 
 static func take(state: Dictionary, uid: int) -> Dictionary:
@@ -108,7 +108,7 @@ static func take(state: Dictionary, uid: int) -> Dictionary:
 static func move(state: Dictionary, uid: int, cell: int) -> String:
 	var h := get_item(state, uid)
 	if h.is_empty():
-		return "没有这件"
+		return RunSys.NO_ITEM
 	var size := cells_of(h)
 	if fits(state, cell, size, uid):
 		_put_on_shelf(state, uid, cell)
@@ -118,10 +118,10 @@ static func move(state: Dictionary, uid: int, cell: int) -> String:
 	for k in size:
 		var c := cell + k
 		if c >= occ.size():
-			return "架子没那么长"
+			return "The shelf isn't that long"
 		if int(occ[c]) != 0:
 			if other != 0 and other != int(occ[c]):
-				return "那儿挤着两件，挪不过去"
+				return "Two items are in the way"
 			other = int(occ[c])
 	return _swap(state, uid, cell, other)
 
@@ -151,7 +151,7 @@ static func _swap(state: Dictionary, uid: int, cell: int, other: int) -> String:
 		h["cell"] = h_cell
 	o["cell"] = o_cell
 	if not ok:
-		return "对调放不下"
+		return "They can't swap places"
 	if from_bag:
 		var oo := take(state, other)
 		oo["cell"] = 0
@@ -186,11 +186,11 @@ static func sort_shelf(state: Dictionary) -> void:
 static func to_bag(state: Dictionary, uid: int) -> String:
 	var f := find(state, uid)
 	if f["where"] == "":
-		return "没有这件"
+		return RunSys.NO_ITEM
 	if f["where"] == "bag":
 		return ""
 	if not bag_free(state):
-		return "背囊满了"
+		return "Your bag is full"
 	var h := take(state, uid)
 	h["cell"] = 0
 	state["bag"].append(h)
@@ -201,16 +201,16 @@ static func to_bag(state: Dictionary, uid: int) -> String:
 static func sell(state: Dictionary, uid: int) -> String:
 	var h := get_item(state, uid)
 	if h.is_empty():
-		return "没有这件"
+		return RunSys.NO_ITEM
 	if str(h.get("quest", "")) != "":
-		return "里面有别人的委托"
+		return "It holds a delivery"
 	var lock := RunSys.item_lock(state, uid)  # 借来的、挂着托付的不许卖
 	if lock != "":
 		return lock
 	var got := RunTraits.sell_bonus(state, h, RunEconomy.sell_value(h))  # 当铺多给 1 金币，不许买了立刻卖能赚
 	state["money"] = int(state["money"]) + got
 	take(state, uid)
-	state["notes"].append("卖了%s，得 %d 金币" % [RunData.item(str(h["id"])).get("name", ""), got])  # top.news 的 now
+	state["notes"].append("Sold %s for %s" % [RunData.item(str(h["id"])).get("name", ""), Plural.of(got, "coin")])  # top.news 的 now
 	if h.get("inner") is Dictionary:
 		# 肚里套着的那件还你，和拆件、换件一致；先拿走外面那件再放，总有空位（审查二 骨架 8）
 		var out: Dictionary = h["inner"].duplicate(true)
@@ -222,9 +222,9 @@ static func sell(state: Dictionary, uid: int) -> String:
 		if place_new(state, out) != "":
 			var pay := RunEconomy.sell_value(out)
 			state["money"] = int(state["money"]) + pay
-			state["notes"].append("里面的%s没地方放，卖了 %d 金币" % [nm, pay])
+			state["notes"].append("No room for %s from inside. Sold it for %s." % [nm, Plural.of(pay, "coin")])
 		else:
-			state["notes"].append("里面的%s还给你" % nm)
+			state["notes"].append("You get back %s from inside" % nm)
 	RunDay.on(state, {"k": "sell", "item": h, "price": RunEconomy.price(str(h["id"]), int(h["tier"])), "sell": got})
 	return ""
 
@@ -273,18 +273,18 @@ static func arrange(state: Dictionary, order: Array, start: int = 0) -> String:
 	for u in order:
 		var h := get_item(state, int(u))
 		if h.is_empty() or seen.has(int(u)):
-			return "没有这件"
+			return RunSys.NO_ITEM
 		seen[int(u)] = true
 		total += cells_of(h)
 	if total > n:
-		return "架子挂不下"
+		return "It won't fit on the shelf"
 	var off: Array = state["shelf"].filter(func(h): return not seen.has(int(h["uid"])))
 	if state["bag"].size() + off.size() - _from_bag(state, order) > RunRules.bag_cells(state):
-		return "背囊放不下换下来的"
+		return "Your bag can't hold what comes off"
 	if start <= 0:
 		start = n - total + 1
 	if start < 1 or start + total - 1 > n:
-		return "架子挂不下"
+		return "It won't fit on the shelf"
 	for h in off:
 		take(state, int(h["uid"]))
 		h["cell"] = 0

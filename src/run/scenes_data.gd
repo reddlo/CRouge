@@ -350,38 +350,57 @@ static func match_item(state: Dictionary, h: Dictionary, f: Dictionary) -> bool:
 	return true
 
 
-## 「身上没有……物品」里缺的那几样，按筛选条件写（审查四 1）。认不出的条件不写，至少写「合适的」。
-static func want_text(f: Dictionary) -> String:
-	var bits: Array = []
+## 「You have no ... item」里缺的是哪种，按筛选条件写（审查四 1）。返回 [前面的形容词, 后面的从句]。认不出的条件不写。
+static func want_parts(f: Dictionary) -> Array:
+	var pre: Array = []
+	var post: Array = []
 	for k in f:
 		var v: Variant = f[k]
 		match str(k):
 			"size":
-				bits.append("%d 格的" % int(v))
+				pre.append("%d-slot" % int(v))
 			"size_min":
-				bits.append("%d 格以上的" % int(v))
+				post.append("with %d or more slots" % int(v))
 			"size_max":
-				bits.append("%d 格以下的" % int(v))
+				post.append("with %s at most" % Plural.of(int(v), "slot"))
 			"fam":
-				bits.append("%s类的" % RunWords.fam_name(str(v)))
+				pre.append(RunWords.fam_name(str(v)))
 			"tag":
-				bits.append({"软": "会放泥巴的", "圆": "会放圆球的", "方": "会放方块的", "气": "会放气泡的", "沿": "有挡板的", "尖": "带尖的", "滑": "不会被减速的"}.get(str(v), ""))
+				post.append({"软": "that drops mud", "圆": "that drops balls", "方": "that drops blocks", "气": "that drops bubbles", "沿": "with a wall", "尖": "with a spike", "滑": "that can't be slowed"}.get(str(v), ""))
 			"tier":
-				bits.append("%d 级的" % (int(v) + 1))
+				pre.append("level %d" % (int(v) + 1))
 			"tier_min":
-				bits.append("%d 级以上的" % (int(v) + 1))
+				post.append("at level %d or higher" % (int(v) + 1))
 			"belly":
-				bits.append({"空": "里面空着的", "托付": "装着委托的", "套": "里面套着东西的"}.get(str(v), ""))
+				match str(v):
+					"空":
+						pre.append("empty")
+					"托付":
+						post.append("with a delivery inside")
+					"套":
+						post.append("with something inside")
 			"has_inner":
-				bits.append("里面套着东西的")
+				post.append("with something inside")
 			"flaw":
-				bits.append("有缺陷的")
+				post.append("with a flaw")
 			"quest":
-				bits.append("装着这份委托的")
+				post.append("with this delivery")
 			"id":
-				bits.append("「%s」这样的" % str(RunData.item(str(v)).get("name", "")))
-	var t := "".join(bits.filter(func(b): return str(b) != ""))
-	return t if t != "" else "合适的"
+				post.append("called %s" % str(RunData.item(str(v)).get("name", "")))
+	return [pre, post.filter(func(b): return str(b) != "")]
+
+
+## 缺东西那一句：「You have no other 2-slot item with a flaw」。什么条件都认不出时写 fitting。
+static func none_text(f: Dictionary, other: bool = false) -> String:
+	var parts := want_parts(f)
+	var pre: Array = parts[0]
+	var post: Array = parts[1]
+	if pre.is_empty() and post.is_empty():
+		pre = ["fitting"]
+	var words: Array = (["other"] if other else []) + pre + ["item"]
+	if not post.is_empty():
+		words.append(" and ".join(post))
+	return "You have no " + " ".join(words)
 
 
 static func belly_kind(h: Dictionary) -> String:
@@ -499,15 +518,19 @@ static func _weight(h: Dictionary) -> int:
 
 
 ## 选项压暗的理由（契约七第一、三节），空串是不压暗。骨架在拼选项时和 need 一起问它。
-## - 用到的 bind 变量挑不到（optional 绑成 0）：「手里没有」。
-## - 收下的托付收件人这一局没来、也没有 to_else 能顶：「某某这一局没来」。
-## - 这一局已经收过同一件托付：「已经收过了」。
+## - 用到的 bind 变量挑不到（optional 绑成 0）：NOT_HELD。
+## - 收下的托付收件人这一局没来、也没有 to_else 能顶：「Pole isn't here this run」。
+## - 这一局已经收过同一件托付：TAKEN。
+const NOT_HELD := "You don't have it"
+const TAKEN := "You already took this"
+
+
 static func choice_dim(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
 	var text := JSON.stringify(ch)
 	for key in bind:
 		if not str(key).contains(".") and int(bind[key]) == 0 and not bool(bind.get(str(key) + ".choose", false)) \
 				and (text.contains("\"$%s\"" % key) or text.contains("{%s}" % key)):
-			return "手里没有"
+			return NOT_HELD
 	for v in ch.get("now", []):
 		if not v is Dictionary or not v.has("quest_in"):
 			continue
@@ -516,10 +539,10 @@ static func choice_dim(state: Dictionary, ch: Dictionary, bind: Dictionary) -> S
 		if q.is_empty():
 			continue
 		if state.get("offered", []).has(int(q.get("n", 0))) or state.get("quests", []).any(func(r): return str(r["id"]) == str(q.get("id", ""))):
-			return "已经收过了"
+			return TAKEN
 		var to := str(q.get("to", ""))
 		if RunMap.recipient(state, q).is_empty() and not ["", "没写", "任选"].has(to) and not to.begins_with("$"):
-			return "%s这一局没来" % RunWords.who_show(to)
+			return "%s isn't here this run" % RunWords.who_show(to)
 	return ""
 
 

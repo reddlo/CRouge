@@ -96,11 +96,11 @@ static func book(meta: Dictionary) -> Dictionary:
 	for id: String in db.get("planks",{}):
 		var row: Dictionary = db.planks[id]
 		var known: bool = (seen.get("planks",[]) as Array).has(id)
-		out.planks.append({"id":id,"name":str(row.get("name",id)) if known else "？",
+		out.planks.append({"id":id,"name":str(row.get("name",id)) if known else "?",
 			"text":SysText.plank_text(id,1) if known else "","seen":known})
 	for id: String in db.get("parts",{}):
 		var row: Dictionary = db.parts[id]
 		var known: bool = (seen.get("parts",[]) as Array).has(id)
-		out.parts.append({"id":id,"name":str(row.get("name",id)) if known else "？",
+		out.parts.append({"id":id,"name":str(row.get("name",id)) if known else "?",
 			"text":SysText.part_text(id) if known else "","seen":known})
 	return out

@@ -6,7 +6,7 @@ static func build(s: Dictionary) -> Dictionary:
 	var phase := str(s["phase"])
 	var v := {"phase": phase, "top": top(s), "shelf": shelf(s), "bag": bag(s), "body": {}, "can": can(s), "quests": quests(s)}
 	if not RunRules.unlocked(s, "merge") and _has_twins(s):
-		v["shelf"]["merge_hint"] = "合成升级" + RunRules.lock_text(s, "merge")
+		v["shelf"]["merge_hint"] = "Merge: " + RunRules.lock_text(s, "merge")
 	if int(s["day"]) > 0:
 		var side := RunFoes.my_side(s)
 		v["shelf"]["live"] = RunLive.cards(s)
@@ -155,7 +155,7 @@ static func top(s: Dictionary) -> Dictionary:
 	if not t.is_empty() and int(s.get("day", 0)) > 0:
 		tonight = foe_card(s)
 	var op := RunWords.opening()
-	return {"lost_text": str(op.get("top_lost", "输了 {lost}/3 晚")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
+	return {"lost_text": str(op.get("top_lost", "Lost {lost}/3 nights")).replace("{lost}", str(int(s["high"]))), "day": int(s["day"]), "step": mini(step, steps), "steps": steps, "money": int(s["money"]), "spendable": RunDay.spendable(s), "spent_today": int(s.get("spent", 0)), "high": int(s["high"]),
 		"high_max": int(RunEconomy.e("high_max")), "last_night": int(s["day"]) >= int(RunEconomy.e("days")), "sky": snappedf(sky, 0.01), "tonight": tonight,
 		"handle": str(s.get("handle", "")), "rank": int(s.get("rank", 0)), "fams": s.get("fams", []), "fam5": str(s.get("fam5", "")),
 		"fam_cards": (s.get("fams", []) + ([s["fam5"]] if str(s.get("fam5", "")) != "" else [])).map(func(f): return RunPool.fam_info(str(f)))}
@@ -209,8 +209,8 @@ static func _handle(s: Dictionary) -> Dictionary:
 		var need: Variant = h.get("need")
 		if locked and need is Dictionary:
 			# 累计到哪儿了（重玩 2）：写在解锁那句后面
-			unlock += "（现在 %d / %d" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
-			unlock += "，已打完 %d 局）" % (int(s.get("run_no", 1)) - 1) if int(need.get("or_runs", 0)) > 0 else "）"
+			unlock += " (%d/%d so far" % [mini(int(s.get("tally", {}).get(str(need["key"]), 0)), int(need["n"])), int(need["n"])]
+			unlock += ", %s played)" % Plural.of(int(s.get("run_no", 1)) - 1, "run") if int(need.get("or_runs", 0)) > 0 else ")"
 		# 重玩 4：这种开局打赢过的最高一档（没赢过是 -1）
 		var best := int(s.get("handle_best", {}).get(str(h["id"]), -1)) if s.get("handle_best") is Dictionary else -1
 		opts.append({"i": i, "id": h["id"], "name": h["name"], "text": h["text"] if not locked else "", "locked": locked, "unlock": unlock, "best": best})
@@ -258,7 +258,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 	for g in now["goods"]:
 		var h := {"uid": 0, "id": g["id"], "tier": int(g["tier"])}
 		# 价签写实付价，和 act 走同一个算价（Day.pay）：先减价，再和花得出去的比（审查二 骨架 7）
-		var q := quote(s, "buy", int(g["price"])) if not bool(g["sold"]) else {"price": int(g["price"]), "ok": false, "why": "卖掉了"}
+		var q := quote(s, "buy", int(g["price"])) if not bool(g["sold"]) else {"price": int(g["price"]), "ok": false, "why": "Sold"}
 		goods.append({"half": bool(g.get("half", false)), "card": RunCards.card(h, {"price": int(q["price"]), "partners": partners_for(s, h)}), "price": int(q["price"]),
 			"list_price": int(g["price"]), "sold": bool(g["sold"]), "lock": false, "ok": bool(q["ok"]) and not bool(g["sold"]),
 			"why": str(q["why"])})
@@ -273,7 +273,7 @@ static func _shop(s: Dictionary) -> Dictionary:
 	return {"who": keeper, "line": str(now.get("line", "")), "money_note": RunWords.money_note(s), "goods": goods,
 		"reroll": 0 if peddler else int(reroll["price"]),
 		"reroll_list": RunEconomy.reroll_cost(s), "reroll_ok": bool(reroll["ok"]) and not peddler and not no_reroll,
-		"reroll_why": "货郎的货不能刷新" if peddler else ("这家店不能刷新" if no_reroll else str(reroll["why"])),
+		"reroll_why": "Can't reroll a peddler" if peddler else ("This shop doesn't reroll" if no_reroll else str(reroll["why"])),
 		"parts": parts, "service": RunDao.service_view(s), "peddler": peddler, "trait": str(now.get("trait", {}).get("text", ""))}
 
 
@@ -289,7 +289,7 @@ static func _pick(s: Dictionary) -> Dictionary:
 	var arr: Array = now["options"]
 	for i in arr.size():
 		if str(now.get("pick_kind", "")) == "dent":
-			var di := RunSys.dent_info(str(arr[i])) if str(arr[i]) != "skip" else {"name": "不留"}
+			var di := RunSys.dent_info(str(arr[i])) if str(arr[i]) != "skip" else {"name": "No perk"}
 			opts.append({"i": i, "uid": 0, "id": str(arr[i]), "name": str(di["name"]), "ok": true, "why": ""})
 			continue
 		var h := RunShelf.get_item(s, int(arr[i]))
@@ -331,7 +331,7 @@ static func _rack_body(s: Dictionary) -> Dictionary:
 	return {"foe": foe_card(s), "nail_step": ceili(float(need) / div), "nail_all": ceili(float(need * nails) / div),
 		"nail_secs": int(RunData.rules().get("nail_deadline", 340)) / 10, "planks": _laid(s), "warn": RunWarn.hints(s, t), "money_note": RunWords.money_note(s),
 		"deliver": RunNight.deliver_list(s), "need_diff": need, "nails": nails,
-		"need_text": "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % need}
+		"need_text": "Be %d heavier to fill tonight. Less as water rises." % need}
 
 
 ## 今晚的对手，一份给白天的「看今晚的对手」和战前页共用（17 第二节 3）：名字、来历、招、整排架子、实算的卡。
@@ -382,7 +382,7 @@ static func _result(s: Dictionary) -> Dictionary:
 static func _end(s: Dictionary) -> Dictionary:
 	var now: Dictionary = s["now"]
 	var kind := str(now["ending"])
-	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": str(RunWords.opening().get("end_choose", "你赢了第八晚。现在选你要做的事。")), "lines": []}
+	var data := RunEnd.ending_data(kind, s) if kind != "" else {"stage": str(RunWords.opening().get("end_choose", "You won Night 8. Now pick what to do.")), "lines": []}
 	var pick: Array = []
 	if bool(now["won"]) and kind == "" :
 		# 架上空、又没别的可选时，从背囊里挑（和 RunNight.end_act 的兜底一致）
@@ -411,22 +411,28 @@ static func quests(s: Dictionary) -> Array:
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(r["id"])), {})
 		out.append({"id": str(r["id"]), "uid": int(r["uid"]), "name": str(q.get("name", "")), "from": str(q.get("from", "")),
 			"text": str(sq.get("text", q.get("belly", q.get("inside", "")))),
-			"want": to, "gain": ("%d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "%d 金币" % RunVerbs.total_pay(q),
+			"want": to, "gain": _pay_text(q, dent),
 			"nights_left": left, "due_text": _due_text(s, left),
-			"gain_text": ("送到后得 %d 金币，强化「%s」" % [RunVerbs.total_pay(q), dent["name"]]) if str(dent.get("name", "")) != "" else "送到后得 %d 金币" % RunVerbs.total_pay(q),
+			"gain_text": "Deliver it to get " + _pay_text(q, dent),
 			"ready": to != "" and (to == "任选" or RunPeople.available(s, to)) and not bool(r.get("dead", false))})
 	return out
 
 
-## 委托的期限写成不会算错的话（17 第二节 5）：今晚前、明晚前、第几天晚上前送到；不限时写「不赶日子」。
+## 委托的报酬那几个字：「5 coins and the Spike perk」。
+static func _pay_text(q: Dictionary, dent: Dictionary) -> String:
+	var t := Plural.of(RunVerbs.total_pay(q), "coin")
+	return t + " and the %s perk" % dent["name"] if str(dent.get("name", "")) != "" else t
+
+
+## 委托的期限写成不会算错的话（17 第二节 5）：今晚前、明晚前、第几天晚上前送到；不限时写「No due date」。
 static func _due_text(s: Dictionary, left: int) -> String:
 	if left < 0:
-		return "不赶日子"
+		return "No due date"
 	if left == 0:
-		return "今晚前送到"
+		return "Deliver by tonight"
 	if left == 1:
-		return "明晚前送到"
-	return "第 %d 天晚上前送到" % (int(s["day"]) + left)
+		return "Deliver by tomorrow night"
+	return "Deliver by night %d" % (int(s["day"]) + left)
 
 
 ## 弯法还差什么（12 第 10 条）：每种的解锁那句话，解了的写已解。
@@ -448,10 +454,10 @@ static func _has_twins(s: Dictionary) -> bool:
 ## 近段、中段、梢段的倍数按当前的臂生成（弯法、板材会改），不写死 ×1 ×2 ×3。
 static func _seg_labels(s: Dictionary) -> Array:
 	var arms: Array = RunFoes.my_side(s).get("arms", RunRules.arms(s)) if int(s.get("day", 0)) > 0 else RunRules.arms(s)
-	var names := ["内侧", "中间", "外侧"]
+	var names := ["Inner", "Middle", "Outer"]
 	var out: Array = []
 	for k in 3:
-		out.append("%s ×%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])
+		out.append("%s x%d" % [names[k], int(arms[k]) if k < arms.size() else k + 1])
 	return out
 
 

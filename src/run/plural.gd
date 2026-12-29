@@ -1,5 +1,5 @@
 class_name Plural
-## 数字配名词（docs/design/22-english.md：1 coin、2 coins）。全线共用，别各处自己拼。
+## 数字配名词（docs/design/22-english.md：1 coin、2 coins、1 slot、3 slots）。全线共用，别各处自己拼。
 ##   Plural.of(1, "coin")        -> "1 coin"
 ##   Plural.of(3, "bucket")      -> "3 buckets"
 ##   Plural.of(2, "box")         -> "2 boxes"

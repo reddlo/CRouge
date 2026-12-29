@@ -4,6 +4,12 @@ class_name RunFoes
 
 const RESIDENT_FOES := ["晒两天", "一肚子", "响得很", "隔代", "撑着", "拿着呢", "沾光", "漏网", "别晃", "两片", "挨个儿", "先押着", "过堂", "没拆", "掂掂", "一堆", "倒倒", "浅浅"]
 
+## 往局对手的叫法、各种对手的来历。
+const PAST_NAME := "You, run %d"
+const ORIGIN_NEIGHBOR := "A neighbor"
+const ORIGIN_JAR := "A neighbor from the Bottom"
+const ORIGIN_WILD := "Roadside fight"
+
 
 ## 造一套阵容：[{id,tier}] 从里到外。fam 不空时七成的格子从这一族挑。
 static func genes(state: Dictionary, stream: String, cells: int, fam: String, tier_pct: int) -> Array:
@@ -123,7 +129,7 @@ static func _roll(state: Dictionary) -> Dictionary:
 		return pre
 	if day == int(RunEconomy.e("days")):
 		var g := genes(state, "foe", int(RunData.rules()["cells_by_day"][day - 1]), "憋", pct)
-		return {"name": "封口", "kind": "住户", "origin": "住户。最低处那一家。", "hint": "憋", "items": lay(g), "line": "今晚照旧。"}
+		return {"name": "封口", "kind": "住户", "origin": ORIGIN_JAR, "hint": "憋", "items": lay(g), "line": "Same as ever."}
 	var past := _past_for(state)
 	if not past.is_empty():
 		return past
@@ -135,7 +141,7 @@ static func _roll(state: Dictionary) -> Dictionary:
 	var fam: String = RunRng.pick(state, "foe", open)
 	var name: String = RunRng.pick(state, "foe", RESIDENT_FOES)
 	var g2 := genes(state, "foe", cells, fam, pct)
-	return {"name": name, "kind": "住户", "origin": "住户", "hint": fam, "items": lay(g2), "line": ""}
+	return {"name": name, "kind": "住户", "origin": ORIGIN_NEIGHBOR, "hint": fam, "items": lay(g2), "line": ""}
 
 
 ## 难度档的对手：这一局的难度档在 1–3 时用那一套的 by_rank[档].items；第 4 档起是换规则的，对手照第 3 档；
@@ -215,7 +221,7 @@ static func _prefab(state: Dictionary, day: int) -> Dictionary:
 	if ok.is_empty():
 		return {}
 	var x: Dictionary = RunRng.pick(state, "foe", ok)
-	var origin := "住户。最低处那一家。" if str(x.get("who", "")) == "封口" else "住户"
+	var origin := ORIGIN_JAR if str(x.get("who", "")) == "封口" else ORIGIN_NEIGHBOR
 	return {"name": str(x["who"]), "kind": "住户", "origin": origin, "hint": str(x.get("hint", "")), "items": lay(rank_items(state, x)),
 		"line": str(x.get("line", "")), "trick": str(x.get("trick", "")), "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 
@@ -264,8 +270,8 @@ static func _past_for(state: Dictionary) -> Dictionary:
 		var lineup: Dictionary = p.get("by_day", {}).get(str(day), {})
 		if not lineup.is_empty() and _items_known(lineup.get("items", [])):
 			state["past_nights"] = int(state.get("past_nights", 0)) + 1
-			return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
-				"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", "")), "past_id": p.get("id", "")}
+			return {"name": PAST_NAME % int(p["run"]), "kind": "往局", "origin": RunEnd.past_origin(p),
+				"hint": str(p.get("hint", "")), "items": lineup["items"], "line": RunEnd.past_line(p), "past_id": p.get("id", "")}
 	return {}
 
 
@@ -302,8 +308,8 @@ static func foe_cells(day: int) -> int:
 
 ## 小板野物：先用模拟台的 data/foes/wild.json（按天挑、阵容照 by_day 摆）；没有就用旧表现配。
 ## 路边战斗比当晚住户轻还是沉（14 第 10 条）：读模拟台在 wild.json 写的 heft（{天: 轻|差不多|沉}，和当晚住户同一把尺子量的），
-## 没有那天的取最近一天；给玩家看写「简单」「普通」「困难」。没有 heft 的写空串。
-const HEFT_CN := {"轻": "简单", "差不多": "普通", "沉": "困难"}
+## 没有那天的取最近一天；给玩家看写 Easy、Normal、Hard。没有 heft 的写空串。
+const HEFT_CN := {"轻": "Easy", "差不多": "Normal", "沉": "Hard"}
 
 
 ## 路边战斗的标签（统筹 12-29）：按「对面家当 ÷ 我架上家当」当场算，家当 = 格数 × 等级价。
@@ -320,8 +326,8 @@ static func wild_weight(state: Dictionary, w: Dictionary, foe: Dictionary = {}) 
 	var mine := heft_points(state.get("shelf", []).filter(func(h): return not bool(h.get("bench", false))))
 	var pct := heft_points(foe.get("items", [])) * 100 / maxi(1, mine)
 	if pct < WILD_EASY_PCT:
-		return "简单"
-	return "普通" if pct < WILD_HARD_PCT else "困难"
+		return "Easy"
+	return "Normal" if pct < WILD_HARD_PCT else "Hard"
 
 
 ## 一排物品的家当：格数 × 等级价（和对手份额同一把尺子）。
@@ -376,11 +382,11 @@ static func pick_wild(state: Dictionary, avoid: Array = []) -> Dictionary:
 static func wild(state: Dictionary, w: Dictionary) -> Dictionary:
 	var day := int(state["day"])
 	if w.get("by_day", {}).has(str(day)):
-		return {"name": w["name"], "kind": "野物", "origin": "路边战斗", "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)], day)),
+		return {"name": w["name"], "kind": "野物", "origin": ORIGIN_WILD, "hint": str(w.get("fam", "")), "items": lay(_wild_scale(w["by_day"][str(day)], day)),
 			"line": str(w.get("line", "")), "trick": str(w.get("trick", ""))}
 	var cells := maxi(2, foe_cells(day) - int(RunEconomy.e("wild_cells_minus")))
 	var g := genes(state, "wild", cells, str(w.get("fam", "")), int(RunEconomy.e("wild_tier_pct")))
-	return {"name": w["name"], "kind": "野物", "origin": "路边战斗", "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
+	return {"name": w["name"], "kind": "野物", "origin": ORIGIN_WILD, "hint": str(w.get("fam", "")), "items": lay(g), "line": str(w.get("line", ""))}
 
 
 ## 我这一边：功能系统（Assemble）拼好每件，再拨场面给的开关；mods 里 arms 写到自己，foe_calls_need 留给对面。
@@ -544,8 +550,8 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 				var bd: Dictionary = p.get("by_day", {})
 				var lineup: Dictionary = bd.get(str(day), bd.get(str(bd.keys().back()) if not bd.is_empty() else "", {}))
 				if not lineup.is_empty() and _items_known(lineup.get("items", [])):
-					return {"name": "第 %d 局的你" % int(p["run"]), "kind": "往局", "origin": str(p.get("origin", "")),
-						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": str(p.get("line", ""))}
+					return {"name": PAST_NAME % int(p["run"]), "kind": "往局", "origin": RunEnd.past_origin(p),
+						"hint": str(p.get("hint", "")), "items": lineup["items"], "line": RunEnd.past_line(p)}
 				return {}
 		return {}
 	var who := spec.trim_prefix("who:")
@@ -554,7 +560,7 @@ static func _from_spec(state: Dictionary, spec: String) -> Dictionary:
 		return own
 	var t := _roll(state)
 	t["name"] = who
-	t["origin"] = "住户"
+	t["origin"] = ORIGIN_NEIGHBOR
 	return t
 
 
@@ -627,7 +633,7 @@ static func prefab_of(state: Dictionary, day: int, who: String) -> Dictionary:
 		if sets.is_empty():
 			continue
 		var x: Dictionary = RunRng.pick(state, "foe", sets)
-		return {"name": who, "kind": "住户", "origin": "住户", "hint": str(x.get("hint", "")), "items": lay(rank_items(state, x)),
+		return {"name": who, "kind": "住户", "origin": ORIGIN_NEIGHBOR, "hint": str(x.get("hint", "")), "items": lay(rank_items(state, x)),
 			"line": str(x.get("line", "")), "trick": str(x.get("trick", "")) if d == day else "", "set": str(x.get("id", "")), "band": str(x.get("band", ""))}
 	return {}
 

@@ -95,16 +95,16 @@ func write_report(errors: Array[Dictionary], context: Dictionary) -> String:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return ""
-	f.store_line("沉的那头 %s  %s" % [ProjectSettings.get_setting("application/config/version", ""), stamp])
-	f.store_line("引擎 %s  系统 %s" % [Engine.get_version_info().string, OS.get_name()])
-	f.store_line("\n== 出的错 ==")
+	f.store_line("Heavy End %s  %s" % [ProjectSettings.get_setting("application/config/version", ""), stamp])
+	f.store_line("Engine %s  OS %s" % [Engine.get_version_info().string, OS.get_name()])
+	f.store_line("\n== Errors ==")
 	for e: Dictionary in errors:
 		f.store_line(str(e.text))
 		if str(e.stack) != "":
 			f.store_line(str(e.stack))
-	f.store_line("\n== 当时 ==\n" + JSON.stringify(context, " "))
-	f.store_line("\n== 最近的动作 ==\n" + "\n".join(trail))
-	f.store_line("\n== 最近的输出 ==\n" + catcher.recent())
+	f.store_line("\n== State ==\n" + JSON.stringify(context, " "))
+	f.store_line("\n== Recent actions ==\n" + "\n".join(trail))
+	f.store_line("\n== Recent output ==\n" + catcher.recent())
 	f.close()
 	return ProjectSettings.globalize_path(path)
 

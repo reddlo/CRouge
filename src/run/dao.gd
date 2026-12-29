@@ -1,7 +1,8 @@
 class_name RunDao
 ## 倒倒的摊：散装零件、换件、拆件、卸毛病（07 第 5 节）。价钱在 data/systems/rules.json 的 service_price。
 
-const SLOT_CN := {"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}
+const SLOT_CN := {"mouth": "trigger part", "bottom": "effect part", "lining": "bonus part"}
+const ONLY_DAO := "Trading an item for a part only works at Flip's"
 
 
 static func is_dao(s: Dictionary) -> bool:
@@ -26,12 +27,12 @@ static func roll_parts(s: Dictionary) -> Array:
 static func buy_part(s: Dictionary, i: int) -> String:
 	var parts: Array = s["now"].get("parts", [])
 	if i < 0 or i >= parts.size():
-		return "没有这个零件"
+		return "No such part"
 	var p: Dictionary = parts[i]
 	if bool(p["sold"]):
-		return "卖掉了"
+		return "Sold"
 	if s["loose"].size() >= RunSys.LOOSE_MAX:
-		return "零件放不下了（最多六个）"
+		return "No room for more parts (6 at most)"
 	var err := RunDay.pay(s, "part", int(p["price"]))
 	if err != "":
 		return err
@@ -45,7 +46,7 @@ static func swap(s: Dictionary, a: Dictionary) -> String:
 	var slot := str(a.get("slot", "bottom"))
 	if a.has("from"):
 		if not is_dao(s):
-			return "用整件物品换配件，只能在倒倒的商店"
+			return ONLY_DAO
 		var err := RunDay.pay(s, "service", service_price("swap"))
 		return err if err != "" else RunSys.swap_part(s, int(a.get("uid", 0)), slot, a)
 	if slot == "lining" and is_dao(s):
@@ -56,14 +57,14 @@ static func swap(s: Dictionary, a: Dictionary) -> String:
 
 static func scrap(s: Dictionary, a: Dictionary) -> String:
 	if not is_dao(s):
-		return "拆件找倒倒"
+		return "Only Flip can scrap items"
 	var err := RunDay.pay(s, "service", service_price("scrap"))
 	return err if err != "" else RunSys.scrap(s, int(a.get("uid", 0)), str(a.get("slot", "bottom")))
 
 
 static func unflaw(s: Dictionary, a: Dictionary) -> String:
 	if not is_dao(s):
-		return "修缺陷要找倒倒"
+		return "Only Flip can fix flaws"
 	var to := str(a.get("to", ""))
 	if to == "":
 		for name in s["people"]:
@@ -71,13 +72,13 @@ static func unflaw(s: Dictionary, a: Dictionary) -> String:
 				to = name
 				break
 	if to == "":
-		return "没人愿意接这个缺陷"
+		return "Nobody will take this flaw"
 	var paid := RunDay.pay(s, "service", service_price("strip_flaw"))
 	if paid != "":
 		return paid
 	var err := RunSys.strip_flaw(s, int(a.get("uid", 0)), to)
 	if err == "":
-		s["notes"].append("缺陷转给了%s" % RunWords.who_show(to))
+		s["notes"].append("%s took the flaw" % RunWords.who_show(to))
 	return err
 
 
@@ -110,4 +111,4 @@ static func part_card(ref: Dictionary, i: int) -> Dictionary:
 	var it := RunData.item(str(ref.get("from", "")))
 	# 新引用记着 slot；旧存档没有时才去猜（以前按有没有 act 猜，永远猜成底，审查 功能系统 4）
 	var slot := str(ref.get("slot", "bottom"))
-	return {"i": i, "id": str(ref.get("from", "")), "name": "%s的%s" % [it.get("name", ""), SLOT_CN.get(slot, "")], "slot": slot, "text": str(it.get("text", ""))}
+	return {"i": i, "id": str(ref.get("from", "")), "name": "%s %s" % [it.get("name", ""), SLOT_CN.get(slot, "")], "slot": slot, "text": str(it.get("text", ""))}

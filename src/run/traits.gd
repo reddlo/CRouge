@@ -31,14 +31,15 @@ static func of(state: Dictionary, who: String, fam: String = "") -> Dictionary:
 		# 第五轮 9：配件店只写已经放开的几样（衬第一局第五天，换配件和拆第二局，去缺陷第三局）；一样都没开就当普通店
 		var bits: Array = []
 		if RunRules.unlocked(state, "lining") or RunRules.unlocked(state, "swap"):
-			bits.append("卖配件")
+			bits.append("Sells parts")
 		if RunRules.unlocked(state, "swap"):
-			bits.append("能改装物品")
+			bits.append("changes items")
 		if RunRules.unlocked(state, "flaw"):
-			bits.append("能去掉缺陷")
+			bits.append("fixes flaws")
 		if bits.is_empty():
 			return {}
-		text = "，".join(bits) + "。"
+		text = ", ".join(bits)
+		text = text.substr(0, 1).to_upper() + text.substr(1) + "."
 	return {"kind": kind, "text": text, "fam": fam}
 
 

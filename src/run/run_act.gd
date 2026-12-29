@@ -8,25 +8,25 @@ static func handle(s: Dictionary, what: String, a: Dictionary) -> String:
 	if what == "fam":
 		var opts: Array = s.get("fam_pick", {}).get("options", [])
 		if i < 0 or i >= opts.size():
-			return "没有这一类"
+			return "No such kind"
 		s["fam_pick"]["i"] = i
 		return ""
 	if bool(s.get("handle_fixed", false)):
 		if what == "pick":
-			return "这一阶还没开"
+			return "This difficulty isn't open yet"
 		s["handle"] = "plain"   # 头两局只有普通开局；这一页只是挑这一局开哪一类
 		RunFlow._begin(s)
 		return ""
 	if what == "pick":
 		if i < 0 or i > mini(int(s.get("rank_open", 0)), RunRules.rank_max()):
-			return "这一阶还没开"
+			return "This difficulty isn't open yet"
 		s["rank"] = i
 		return ""
 	if i < 0 or i >= hs.size():
-		return "没有这种提法"
+		return "No such start"
 	var id := str(hs[i]["id"])
 	if not s["unlocked"].has(id):
-		return "还没解锁：%s" % hs[i].get("unlock", "")
+		return "Locked: %s" % hs[i].get("unlock", "")
 	s["handle"] = id
 	RunFlow._begin(s)
 	return ""
@@ -35,7 +35,7 @@ static func handle(s: Dictionary, what: String, a: Dictionary) -> String:
 static func go(s: Dictionary, i: int) -> String:
 	var opts: Array = s["now"].get("options", [])
 	if i < 0 or i >= opts.size():
-		return "没有这个去处"
+		return "No such place"
 	var o: Dictionary = opts[i]
 	var pay: Dictionary = o["pay"]
 	match str(o["kind"]):
@@ -96,9 +96,9 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			return ""
 		"reroll":
 			if bool(s["now"].get("peddler", false)):
-				return "货郎的货不能刷新"
+				return "Can't reroll a peddler"
 			if RunTraits.no_reroll(s):
-				return "这家店不能刷新"
+				return "This shop doesn't reroll"
 			var cost := RunEconomy.reroll_cost(s) if int(s["now"].get("free_rerolls", 0)) <= 0 else 0
 			if cost == 0:
 				s["now"]["free_rerolls"] = int(s["now"]["free_rerolls"]) - 1
@@ -117,18 +117,18 @@ static func shop(s: Dictionary, what: String, a: Dictionary) -> String:
 			return RunDao.scrap(s, a)
 		"unflaw":
 			return RunDao.unflaw(s, a)
-	return "现在不能这样"
+	return RunFlow.NOT_NOW
 
 
 static func _buy(s: Dictionary, i: int) -> String:
 	var goods: Array = s["now"]["goods"]
 	if i < 0 or i >= goods.size():
-		return "没有这件货"
+		return "No such item for sale"
 	var g: Dictionary = goods[i]
 	if bool(g["sold"]):
-		return "卖掉了"
+		return "Sold"
 	if RunShelf.free_cell(s, int(RunData.item(str(g["id"]))["cells"])) == 0 and not RunShelf.bag_free(s):
-		return "没有空格"
+		return "No free slot"
 	var err := RunDay.pay(s, "buy", int(g["price"]))
 	if err != "":
 		return err
@@ -138,7 +138,7 @@ static func _buy(s: Dictionary, i: int) -> String:
 	g["sold"] = true
 	var partners := RunSys.merge_partners(s, int(h["uid"])) if RunRules.unlocked(s, "merge") else []
 	if not partners.is_empty():
-		s["notes"].append("可以合：%s（merge %d %d）" % [RunData.item(str(h["id"]))["name"], int(partners[0]), int(h["uid"])])
+		s["notes"].append("(You can merge %s: merge %d %d)" % [RunData.item(str(h["id"]))["name"], int(partners[0]), int(h["uid"])])
 	return ""
 
 
@@ -146,7 +146,7 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 	var now: Dictionary = s["now"]
 	if what == "choose":
 		if bool(now.get("chosen", false)):
-			return "已经选过了"
+			return "You already picked"
 		var err := RunEvents.choose(s, int(a.get("i", -1)))
 		if err != "":
 			return err
@@ -156,7 +156,7 @@ static func event(s: Dictionary, what: String, a: Dictionary) -> String:
 			RunFlow.end_step(s)
 		return ""
 	if not bool(now.get("chosen", false)):
-		return "先选一个"
+		return "Pick one first"
 	RunFlow.end_step(s)
 	return ""
 
@@ -168,7 +168,7 @@ static func run_after(s: Dictionary, nxt: Dictionary, rest: Array) -> void:
 			var q := RunQuests.by_n(int(nxt["quest"]), s)
 			var opts: Array = RunVerbs.empty_bellies(s).filter(func(u): return RunSys.can_accept(s, int(u), str(q.get("id", "")))) + RunVerbs.hook_slots(s)
 			s["phase"] = "pick"
-			s["now"] = {"kind": "pick", "ask": "挑一件里面空着的物品，放进%s" % q.get("name", "委托"), "pick_kind": "item",
+			s["now"] = {"kind": "pick", "ask": "Pick an empty item to carry: %s" % q.get("name", "delivery"), "pick_kind": "item",
 				"options": opts, "skip": true, "then": nxt, "after": rest}
 		"plank":
 			enter_plank(s, false, rest)
@@ -196,13 +196,13 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		if RunEvents.back_from_pick(s):
 			return ""  # 事件里挑一件：算了，回到选项（审查四 1）
 		if not bool(now.get("skip", false)) and not now.get("options", []).is_empty():
-			return "这一步跳不过去"
+			return "You can't skip this"
 		RunFlow.end_step(s)  # 候选空了的挑选页总能退出去，不卡死一局
 		return ""
 	var opts: Array = now["options"]
 	var i := int(a.get("i", -1))
 	if i < 0 or i >= opts.size():
-		return "没有这一件"
+		return RunSys.NO_ITEM
 	var then: Dictionary = now["then"]
 	if str(then["do"]) == "deliver_dent":
 		var rest: Array = now.get("after", [])
@@ -227,7 +227,7 @@ static func pick(s: Dictionary, what: String, a: Dictionary) -> String:
 		_due_from_story(s, int(opts[i]), int(then["quest"]))
 		if then.get("defer") is Dictionary:
 			RunEvents.run_deferred(s, then["defer"])
-		s["notes"].append("%s放进去了" % RunQuests.by_n(int(then["quest"]), s).get("name", ""))
+		s["notes"].append("Packed: %s" % RunQuests.by_n(int(then["quest"]), s).get("name", ""))
 		if then.get("reply") is Dictionary:
 			# 挑完了才轮到对方说话（13 第 12 条）
 			var rest: Array = now.get("after", [])
@@ -282,9 +282,9 @@ static func organize(s: Dictionary, what: String, a: Dictionary) -> String:
 			return RunSys.take_out(s, int(a.get("uid", 0)))
 		"swap_part":
 			if a.has("from") and str(s["phase"]) != "shop":
-				return "用整件物品换配件，只能在倒倒的商店"
+				return RunDao.ONLY_DAO
 			return RunDao.swap(s, a)
-	return "现在不能这样"
+	return RunFlow.NOT_NOW
 
 
 ## 合出来的那件挪到 b 原来的位置：b 在架上就放回那一格（放不下就留在原处或进背包），b 在背包就进背包。

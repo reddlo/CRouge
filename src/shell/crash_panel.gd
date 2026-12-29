@@ -31,17 +31,17 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
-	_button(row, "返回标题", func() -> void: to_title.emit())
-	_button(row, "关闭提示，继续游戏", func() -> void: dismissed.emit())
-	_button(row, "打开日志文件夹", func() -> void: OS.shell_open(_path.get_base_dir()))
+	_button(row, "Title screen", func() -> void: to_title.emit())
+	_button(row, "Close and keep playing", func() -> void: dismissed.emit())
+	_button(row, "Open log folder", func() -> void: OS.shell_open(_path.get_base_dir()))
 	hide()
 
 
 func open(log_path: String, saved: bool) -> void:
 	_path = log_path
-	var where := "错误日志已保存在：\n%s" % log_path if log_path != "" else "错误日志没能保存（用户文件夹可能无法写入）。"
-	_text.text = "出错了，刚才的操作没有完成。%s\n%s" % [
-		"进度已保存到出错之前，没有丢失。" if saved else "", where]
+	var where := "Error log saved to:\n%s" % log_path if log_path != "" else "Couldn't save the error log. The user folder may be read-only."
+	_text.text = "Something went wrong and your last action didn't finish. %s\n%s" % [
+		"Your progress up to then is saved." if saved else "", where]
 	show()
 	move_to_front()
 
