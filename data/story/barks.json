@@ -3757,7 +3757,7 @@
           }
         },
         {
-          "text": "I checked your {seen}. Bad news. Ask Flip!",
+          "text": "I checked your {seen}. Oh no. Ask Flip!",
           "when": {
             "shelf": [
               {
