@@ -39,7 +39,13 @@ var _streams: Dictionary = {}
 var _solo: bool = false
 var _focus: bool = false
 var _focus_gain: float = 1.0 # 斗响时细响让到 FOCUS_DUCK，斗响完 RELEASE 秒渐回，不在半截一下跳回原电平
+var _count_gain: float = 1.0 # 木敲时木敲以外的短音压到 COUNT_DUCK_SHORT，当帧压下，RELEASE 秒渐回
+## 木敲时雨、板、音乐压到 COUNT_DUCK，其余短音压到 COUNT_DUCK_SHORT，都不收到零（09-audio.md「收和放」）。
+## 短音压得深一点：木敲前几十毫秒刚落下的块（沉水、落方）正在最响，0.35 时木敲起头只比它高 6 dB。
+const COUNT_DUCK := 0.35
+const COUNT_DUCK_SHORT := 0.25
 const FOCUS_DUCK := 0.38
+const ATTACK := 0.03
 const RELEASE := 0.12
 
 
@@ -186,9 +192,9 @@ func fire(key: String, side: int = -1, pitch: float = 1.0, gain: float = 1.0, re
 
 
 func _level(v: Voice) -> float:
-	if _solo and v.group != "count":
-		return 0.0
-	var duck: float = _focus_gain if v.group in ["detail", "action", "hit"] else 1.0
+	if v.group == "count":
+		return float(volume.sfx) * v.level
+	var duck: float = _count_gain * (_focus_gain if v.group in ["detail", "action", "hit"] else 1.0)
 	return float(volume.sfx) * v.level * duck
 
 
@@ -199,21 +205,29 @@ func _refresh() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _focus and _focus_gain < 1.0:
+	var before: Vector2 = Vector2(_focus_gain, _count_gain)
+	if not _focus:
 		_focus_gain = move_toward(_focus_gain, 1.0, delta * (1.0 - FOCUS_DUCK) / RELEASE)
+	_count_gain = COUNT_DUCK_SHORT if _solo else move_toward(_count_gain, 1.0, delta * (1.0 - COUNT_DUCK_SHORT) / RELEASE)
+	if Vector2(_focus_gain, _count_gain) != before:
 		_refresh()
 
 
-## 木敲独响一开始就把正在响的其余短音收掉（引擎停声自带一个混音块的淡出，木敲起头盖得住）。
-## 只压成 0 的话，木敲响完它们会从半截重新冒出来。
+## 木敲的压低：ATTACK 秒压到 COUNT_DUCK，RELEASE 秒放回 1。雨、板也用它。
+static func step_duck(gain: float, ducked: bool, delta: float) -> float:
+	if ducked:
+		return move_toward(gain, COUNT_DUCK, delta * (1.0 - COUNT_DUCK) / ATTACK)
+	return move_toward(gain, 1.0, delta * (1.0 - COUNT_DUCK) / RELEASE)
+
+
+## 木敲时正在响的、新来的短音都跟着压低，自然放完，不掐断。
 func duck(solo: bool, focus: bool) -> void:
 	if _solo != solo or _focus != focus:
-		if solo and not _solo:
-			for v: Voice in voices:
-				if v.group != "count" and v.player.playing:
-					v.player.stop()
 		if focus:
 			_focus_gain = FOCUS_DUCK
+		if solo and not _solo:
+			# 短音当帧压到底（引擎在一个混音块约 10 毫秒里抹平），木敲起头盖得住；连续的雨、板、音乐才用 ATTACK。
+			_count_gain = COUNT_DUCK_SHORT
 		_solo = solo
 		_focus = focus
 		_refresh()

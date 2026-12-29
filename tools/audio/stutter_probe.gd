@@ -10,6 +10,7 @@ extends Node
 const Glue := preload("res://src/shell/sound.gd")
 const View := preload("res://src/view/battle/battle_view.gd")
 const BaseMusic := preload("res://src/audio/music.gd")
+const Bank := preload("res://src/audio/bank.gd")
 const Events := preload("res://src/audio/events.gd")
 
 
@@ -18,6 +19,8 @@ class ProbeMixer extends "res://src/audio/mixer.gd":
 	var cold_loads: Array = []   # [path, usec]
 	var _cold: bool = false
 	var _steal: String = ""
+	var _last_slot: Voice
+	static var knock_bus: StringName = &""
 
 	func clip(path: String, loop: bool) -> AudioStreamOggVorbis:
 		if _streams.has(path):
@@ -31,6 +34,7 @@ class ProbeMixer extends "res://src/audio/mixer.gd":
 	func _slot(key: String, cap: int, group: String, retrigger: bool) -> Voice:
 		var v: Voice = super._slot(key, cap, group, retrigger)
 		_steal = "" if v == null or not v.live() else "%s>%s" % [v.key, key]
+		_last_slot = v
 		return v
 
 	var revived: Dictionary = {}  # 数声时被压成 0、木敲后又放出后半截的短音
@@ -55,7 +59,14 @@ class ProbeMixer extends "res://src/audio/mixer.gd":
 		_steal = ""
 		var t0: int = Time.get_ticks_usec()
 		var ok: bool = super.fire(key, side, pitch, gain, retrigger)
-		log_fire.append([t0, key, Time.get_ticks_usec() - t0, _cold, _steal, ok])
+		var file: String = ""
+		var vol: float = 0.0
+		if ok and _last_slot != null and knock_bus != &"" and Bank.CUES[key][2] == "count":
+			_last_slot.player.bus = knock_bus
+		if ok and _last_slot != null:
+			file = key if int(Bank.CUES[key][0]) == 1 else "%s-%d" % [key, int(last_take[key])]
+			vol = _last_slot.player.volume_linear
+		log_fire.append([t0, key, Time.get_ticks_usec() - t0, _cold, _steal, ok, file, vol, pitch])
 		return ok
 
 
@@ -107,6 +118,12 @@ class ProbeAudio extends "res://src/audio/audio.gd":
 		seeks += 1
 		super.seek_battle(opts, events, through, day, kind)
 
+	var pause_marks: Array = []
+
+	func set_battle_paused(paused: bool) -> void:
+		pause_marks.append([Time.get_ticks_usec(), paused])
+		super.set_battle_paused(paused)
+
 	func _clear() -> void:
 		_queue.clear()
 		_known = 0
@@ -123,6 +140,8 @@ var audio: ProbeAudio
 var glue: Node
 var view: Control
 var capture: AudioEffectCapture
+var knock_capture: AudioEffectCapture
+var knock_pcm: PackedVector2Array = PackedVector2Array()
 var captured: int = 0
 var pcm: PackedVector2Array = PackedVector2Array()
 var marks: Array = []  # [usec, 到这一帧为止取到的采样数]
@@ -175,6 +194,30 @@ func _setup_audio() -> void:
 	capture = AudioEffectCapture.new()
 	capture.buffer_length = 4.0
 	AudioServer.add_bus_effect(bus, capture)
+	# 木敲单独走一条总线（直通已静音的 Master，不进私有总线），总线录音里就只剩同时的背景。
+	# 两条总线各挂一个无声循环，保证每个混音块都处理，两份录音逐块对齐。
+	AudioServer.add_bus()
+	var kb: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(kb, "probe_knock")
+	AudioServer.set_bus_send(kb, &"Master")
+	knock_capture = AudioEffectCapture.new()
+	knock_capture.buffer_length = 4.0
+	AudioServer.add_bus_effect(kb, knock_capture)
+	ProbeMixer.knock_bus = &"probe_knock"
+	for target: StringName in [audio._mix.out_bus, &"probe_knock"]:
+		var hum: AudioStreamPlayer = AudioStreamPlayer.new()
+		var quiet: AudioStreamWAV = AudioStreamWAV.new()
+		quiet.format = AudioStreamWAV.FORMAT_16_BITS
+		quiet.mix_rate = 44100
+		var zeros: PackedByteArray = PackedByteArray()
+		zeros.resize(8820)
+		quiet.data = zeros
+		quiet.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		quiet.loop_end = 4410
+		hum.stream = quiet
+		hum.bus = target
+		add_child(hum)
+		hum.play()
 	_polling = true
 	_poll = Thread.new()
 	_poll.start(_poll_mix)
@@ -229,13 +272,30 @@ func _process(_delta: float) -> void:
 	_last_frame = now
 	if capture != null:
 		var n: int = capture.get_frames_available()
+		if knock_capture != null:
+			n = mini(n, knock_capture.get_frames_available())
 		if n > 0:
 			var buf: PackedVector2Array = capture.get_buffer(n)
 			captured += n
+			if knock_capture != null:
+				var kbuf: PackedVector2Array = knock_capture.get_buffer(n)
+				if args.has("wav"):
+					knock_pcm.append_array(kbuf)
 			if args.has("wav"):
 				pcm.append_array(buf)
 				marks.append([now, captured, _in_battle()])
 	_watch_gain(now)
+	if args.has("trace") and audio != null:
+		var tt: float = (now - _start) / 1e6
+		var span: PackedStringArray = str(args.trace).split(",")
+		if tt >= float(span[0]) and tt <= float(span[1]):
+			var fr: AudioStreamPlayer = audio._music.front
+			var tl: AudioStreamPlayer = audio._music.tails
+			print("TRACE %.3f rain=%.4f gate=%.2f air=%.2f focus=%.2f hold=%.3f music=%.4f tail=%.4f cur=%s pend=%d act=%s" % [tt,
+				audio._beds[0].volume_linear if audio._beds.size() > 0 and is_instance_valid(audio._beds[0]) else -1.0,
+				audio._gate, audio._air, audio._bed_focus, audio._hold,
+				fr.volume_linear if fr != null and is_instance_valid(fr) else -1.0,
+				tl.volume_linear if tl != null and is_instance_valid(tl) else -1.0, audio._music.current, audio._pending.size(), audio._active])
 	if view != null and is_instance_valid(view) and view.ready_to_play:
 		_prev_clock = float(view.clock)
 		_prev_t = now
@@ -504,19 +564,28 @@ func _report(case: String) -> void:
 
 
 ## 存总线录音和时间线（fire 的时刻折成采样号，误差一个混音块左右），给 stutter_wav.py 找咔哒和断档。
-func _save_wav(path: String, m: ProbeMixer) -> void:
-	var rate: float = AudioServer.get_mix_rate()
+func _write_wav(path: String, frames: PackedVector2Array, rate: float) -> void:
 	var data: PackedByteArray = PackedByteArray()
-	data.resize(pcm.size() * 4)
-	for i: int in pcm.size():
-		data.encode_s16(i * 4, clampi(int(pcm[i].x * 32767.0), -32768, 32767))
-		data.encode_s16(i * 4 + 2, clampi(int(pcm[i].y * 32767.0), -32768, 32767))
+	data.resize(frames.size() * 4)
+	for i: int in frames.size():
+		data.encode_s16(i * 4, clampi(int(frames[i].x * 32767.0), -32768, 32767))
+		data.encode_s16(i * 4 + 2, clampi(int(frames[i].y * 32767.0), -32768, 32767))
 	var wav: AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.stereo = true
 	wav.mix_rate = int(rate)
 	wav.data = data
 	wav.save_to_wav(path)
+
+
+func _save_wav(path: String, m: ProbeMixer) -> void:
+	var rate: float = AudioServer.get_mix_rate()
+	# 主录音 = 背景 + 木敲（跟正常游戏听到的一样）；.knock.wav 只有木敲。
+	var full: PackedVector2Array = pcm.duplicate()
+	for i: int in mini(full.size(), knock_pcm.size()):
+		full[i] += knock_pcm[i]
+	_write_wav(path, full, rate)
+	_write_wav(path.get_basename() + ".knock.wav", knock_pcm, rate)
 	var line: Array = []
 	var j: int = 0
 	for f: Array in m.log_fire:
@@ -525,7 +594,7 @@ func _save_wav(path: String, m: ProbeMixer) -> void:
 		if marks.is_empty():
 			break
 		var at: float = float(marks[j][1]) + (float(f[0]) - float(marks[j][0])) / 1e6 * rate
-		line.append({"s": int(at), "key": f[1], "ok": f[5], "steal": f[4]})
+		line.append({"s": int(at), "key": f[1], "ok": f[5], "steal": f[4], "file": f[6], "vol": f[7], "pitch": f[8]})
 	var spans: Array = []  # 战斗画面挂着声音的采样区间
 	for mk: Array in marks:
 		if mk[2] and (spans.is_empty() or spans.back()[1] != -1):
@@ -535,7 +604,14 @@ func _save_wav(path: String, m: ProbeMixer) -> void:
 	if not spans.is_empty() and spans.back()[1] == -1:
 		spans.back()[1] = captured
 	var fa: FileAccess = FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE)
-	fa.store_string(JSON.stringify({"rate": rate, "fires": line, "battles": spans}))
+	var pauses: Array = []
+	j = 0
+	for pm: Array in audio.pause_marks:
+		while j + 1 < marks.size() and marks[j + 1][0] <= pm[0]:
+			j += 1
+		if not marks.is_empty():
+			pauses.append(int(float(marks[j][1]) + (float(pm[0]) - float(marks[j][0])) / 1e6 * rate))
+	fa.store_string(JSON.stringify({"rate": rate, "fires": line, "battles": spans, "pauses": pauses}))
 	fa.close()
 
 

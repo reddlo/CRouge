@@ -7,10 +7,12 @@ const Mixer = preload("res://src/audio/mixer.gd")
 const Music = preload("res://src/audio/music.gd")
 const Bank = preload("res://src/audio/bank.gd")
 const PAUSE_GAIN := 0.40
-## 木敲独响时其余全收。收是一下（木敲起头盖得住），放回来从独响计时的最后 SOLO_LEAD 秒起
-## （约在木敲样本结束前 40 毫秒）用 RELEASE 秒渐回。原先等独响计时走完才一下放回，木敲样本放完到放回之间整条总线是数字静音，
-## 每次 15–45 毫秒，听着像卡了一下（docs/design/09-audio.md「收和放」）。
-const SOLO_LEAD := 0.06
+## 木敲时雨、板、音乐和其余短音压到 Mixer.COUNT_DUCK，不收到零：约 30 毫秒压下，
+## 最后一下敲击起头后 STRIKE_BODY 秒开始用 RELEASE 秒渐回（docs/design/09-audio.md「收和放」）。
+## 原先全收到样本放完，木敲尾音那段整条总线空一下，听着像卡。
+## 各木敲最后一下敲击的起头（秒，原速）。按成品量的：一下、两下、两短一实、三轻一沉，之后是舀水的尾巴。
+const LAST_STRIKE: Dictionary = {"one": 0.015, "two": 0.10, "three": 0.15, "four": 0.195}
+const STRIKE_BODY := 0.08
 const RELEASE := 0.12
 const FOCUS_BED := 0.30
 
@@ -30,10 +32,12 @@ var _wet: bool = false
 var _paused: bool = false
 var _review: bool = false
 var _hold: float = 0.0
+var _duck_left: float = 0.0  # 木敲还要压着别的声音多久
+var _end_music: bool = false # 收到「完」，等胜负真响起来再停乐
 var _water_gap: float = 0.0
 var _focus: float = 0.0
 var _speech: float = 0.0
-var _gate: float = 1.0       # 雨和木板随木敲独响的收放，0..1
+var _gate: float = 1.0       # 雨和木板随木敲的压低，COUNT_DUCK..1
 var _bed_focus: float = 1.0  # 斗响时雨和木板让到 FOCUS_BED，回来同样渐回
 var _pending: Array[Dictionary] = []
 
@@ -128,6 +132,8 @@ func _clear() -> void:
 	_air = 0.0
 	_motion = 0.0
 	_hold = 0.0
+	_duck_left = 0.0
+	_end_music = false
 	_water_gap = 0.0
 	_focus = 0.0
 	_speech = 0.0
@@ -197,7 +203,11 @@ func battle_event(e: Dictionary) -> void:
 		_active = false
 		_paused = false
 		_music.pause(false)
-		set_music("")
+		# 胜负要排在末声后面时，音乐等胜负真响起来再停，末声尾巴里不空。
+		if _hold > 0.0 or _water_gap > 0.0 or not _pending.is_empty():
+			_end_music = true
+		else:
+			set_music("")
 	var side: int = Events.side(e)
 	var group: String = Bank.CUES[key][2]
 	if _paused or group in ["count", "bucket", "result"]:
@@ -205,8 +215,7 @@ func battle_event(e: Dictionary) -> void:
 		if _hold > 0.0 or _water_gap > 0.0 or not _pending.is_empty():
 			_pending.append({"key": key, "side": side, "amount": int(e.n)})
 			return
-	elif _hold > 0.0:
-		return
+	# 木敲期间的普通动作照常响，只是跟着压低（同名上限照旧）。
 	_play(key, side, int(e.n))
 
 
@@ -240,8 +249,12 @@ func _play(key: String, side: int, amount: int) -> void:
 	var duration: float = float(info[3]) * 0.001 / pitch
 	if info[2] == "count":
 		_hold = duration + 0.018
-		_gate = 0.0
+		_duck_left = (float(LAST_STRIKE.get(key, 0.0)) + STRIKE_BODY) / pitch
+		_gate = Mixer.step_duck(_gate, true, Mixer.ATTACK * 0.5)  # 当帧先压一半
 	elif info[2] in ["bucket", "result"]:
+		if info[2] == "result" and _end_music:
+			_end_music = false
+			set_music("")
 		_focus = maxf(_focus, duration)
 		_bed_focus = FOCUS_BED
 		if key in ["steal", "cut", "spill"]:
@@ -255,13 +268,14 @@ func _play(key: String, side: int, amount: int) -> void:
 func _process(delta: float) -> void:
 	_mix.background_gain = move_toward(_mix.background_gain, PAUSE_GAIN if _paused else 1.0, delta * 6.0)
 	_hold = maxf(_hold - delta, 0.0)
+	_duck_left = maxf(_duck_left - delta, 0.0)
 	_water_gap = maxf(_water_gap - delta, 0.0)
 	_focus = maxf(_focus - delta, 0.0)
 	_speech = maxf(_speech - delta, 0.0)
 	if _hold == 0.0 and _water_gap == 0.0 and not _pending.is_empty():
 		var next: Dictionary = _pending.pop_front()
 		_play(next.key, next.side, next.amount)
-	_gate = 0.0 if _solo() else move_toward(_gate, 1.0, delta / RELEASE)
+	_gate = Mixer.step_duck(_gate, _solo(), delta)
 	_bed_focus = FOCUS_BED if _focus > 0.0 else move_toward(_bed_focus, 1.0, delta * (1.0 - FOCUS_BED) / RELEASE)
 	_mix.duck(_solo(), _focus > 0.0)
 	_update_music(delta)
@@ -278,9 +292,9 @@ func _process(delta: float) -> void:
 		_free_beds()
 
 
-## 木敲还在独响。尾巴最后 SOLO_LEAD 秒起放背景回来，排队的斗响仍等 _hold 走完。
+## 木敲还在压着别的声音：敲击没敲完。舀水的尾巴里就放回来，排队的斗响仍等 _hold 走完。
 func _solo() -> bool:
-	return _hold > SOLO_LEAD
+	return _duck_left > 0.0
 
 
 func _update_music(delta: float) -> void:
