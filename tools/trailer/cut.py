@@ -4,7 +4,7 @@ import argparse
 import json
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
-from mix import mix, GROUPS
+from mix import mix, GROUPS, RATE
 from music import meter
 import soundfile as sf
 import numpy as np
@@ -63,7 +63,9 @@ def rough(folder, reuse):
     movie = folder/"reel.avi" if reuse else record(folder,"reel",0,1800)
     output = folder/"Heavy-End-v4.mp4"
     picture(movie,folder/"picture.mp4",rough=True)
-    mux(folder, output, mix(folder, movie, ff))
+    master = mix(folder, movie, ff)
+    check_continuity(master)
+    mux(folder/"picture.mp4", output, master)
     overview(output,30)
 
 
@@ -132,8 +134,8 @@ def picture(movie, output, rough=False):
        "colorprim=bt709:transfer=bt709:colormatrix=bt709",output)
 
 
-def mux(folder, output, master):
-    ff("-i",folder/"picture.mp4","-i",master,"-map","0:v","-map","1:a","-c","copy",
+def mux(video, output, master):
+    ff("-i",video,"-i",master,"-map","0:v","-map","1:a","-c","copy",
        "-movflags","+faststart+write_colr",output)
     video, sound = streams(output)
     assert all(video.get(k)=="bt709" for k in ("color_primaries","color_transfer","color_space")), video
@@ -186,6 +188,43 @@ def check_counts(folder, sound):
     return levels
 
 
+def check_continuity(sound):
+    """Check the decoded AAC, including cuts, encoder padding excluded."""
+    payload = subprocess.check_output([*FF, "-i", sound, "-vn", "-f", "f32le", "-"])
+    y = np.frombuffer(payload, dtype="<f4").reshape(-1, 2)[:60*RATE]
+    if y.shape != (60*RATE, 2) or not np.isfinite(y).all() or np.max(abs(y)) >= 1.:
+        raise ValueError("Incomplete, non-finite or clipped AAC")
+    # Reduce to 1 ms powers first. Check each adjacent pair of 100 ms
+    # windows on every millisecond, not only at multiples of a tenth.
+    power = np.mean(y.reshape(-1, RATE//1000, 2)**2, axis=(1,2), dtype=np.float64)
+    levels = 10*np.log10(1.e-15 + power.reshape(-1,20).mean(axis=1))
+    rest = levels[37500//20:38000//20]
+    if rest.max() > -60.:
+        raise ValueError(f"Leak in the Rush rest: {rest.max():.2f} dBFS")
+    low, fall = (0., 0), (0., 0)
+    for a,b in [(0,37500), (38000,59700)]:
+        section = levels[a//20:b//20]
+        quiet = section < -45.
+        gaps = np.flatnonzero(quiet[1:] & quiet[:-1])
+        if len(gaps):
+            raise ValueError(f"40 ms below -45 dBFS at {(a+20*gaps[0])/1000:.3f}s")
+        low = min(low, (float(section.min()), a+20*int(section.argmin())))
+        energy = np.r_[0., power[a:b].cumsum()]
+        windows = 10*np.log10(1.e-15 + (energy[100:]-energy[:-100])/100)
+        drops = windows[:-100] - windows[100:]
+        fall = max(fall, (float(drops.max()), a+100+int(drops.argmax())))
+    if fall[0] >= 15.:
+        raise ValueError(f"{fall[0]:.2f} dB drop at {fall[1]/1000:.3f}s")
+    return dict(min_rms_dbfs=round(low[0], 2), min_at_s=low[1]/1000,
+                max_drop_db=round(fall[0], 2), drop_at_s=fall[1]/1000,
+                rest_max_rms_dbfs=round(float(rest.max()), 2))
+
+
+def picture_hash(movie):
+    value = subprocess.check_output([*FF, "-i", movie, "-an", "-c:v", "copy", "-f", "hash", "-"])
+    return value.decode("ascii").strip()
+
+
 def orange_hold(movie):
     # Verify the *encoded* third cell rather than inferring color from cue time.
     raw = subprocess.check_output([*FF,"-ss","54","-i",movie,"-an","-frames:v","45",
@@ -213,13 +252,7 @@ def cover(movie, output):
         assert image.size==(1920,1080)
 
 
-def deliver(folder, name, movie):
-    check_take(movie)
-    video = folder/"picture.mp4"
-    picture(movie, video)
-    master = mix(folder, movie, ff)
-    output = folder/(name+".mp4")
-    v,a = mux(folder,output,master)
+def validate(folder, output, v, a):
     assert v["codec_name"]=="h264" and v["pix_fmt"]=="yuv420p" and v["color_range"]=="tv"
     assert v["width"]==1920 and v["height"]==1080 and v["r_frame_rate"]=="60/1"
     assert v["nb_frames"]=="3600" and float(v["duration"])==60
@@ -227,14 +260,41 @@ def deliver(folder, name, movie):
     assert abs(float(a["duration"])-60)<.001
     ff("-i",output,"-vn","-c:a","copy",folder/"check.m4a")
     level, peak = meter(folder/"check.m4a")
-    assert level == -14. and peak<=-1
+    if level != -14. or peak > -1.:
+        raise ValueError(f"Encoded AAC out of range: {level} LUFS, {peak} dBTP")
     counts = check_counts(folder,folder/"check.m4a")
-    assert all(c["dip_db"]>=-12 and c["margin_db"]>=8 and abs(c["offset_ms"])<=2000/60 for c in counts)
-    report = dict(video=v,audio=a,lufs=level,dbtp=peak,counts=counts,orange=orange_hold(output))
+    for c in counts:
+        if c["dip_db"] < -12 or c["margin_db"] < 8 or abs(c["offset_ms"]) > 2000/60:
+            raise ValueError(f"Wooden count out of range: {c}")
+    return dict(video=v,audio=a,lufs=level,dbtp=peak,counts=counts,orange=orange_hold(output),
+                continuity=check_continuity(output))
+
+
+def deliver(folder, name, movie, audio_only=False):
+    check_take(movie)
+    output = folder/(name+".mp4")
+    if audio_only:
+        video = output  # Copy the approved stream, even if picture.mp4 has since changed.
+    else:
+        video = folder/"picture.mp4"
+        picture(movie, video)
+    master = mix(folder, movie, ff)
+    # A failed audio gate must leave the last approved MP4 untouched.
+    pending = output.with_suffix(".pending.mp4")
+    try:
+        v,a = mux(video, pending, master)
+        report = validate(folder, pending, v, a)
+        report["picture_hash"] = picture_hash(pending)
+        if report["picture_hash"] != picture_hash(video):
+            raise ValueError("Mux changed the approved picture")
+        pending.replace(output)
+    finally:
+        pending.unlink(missing_ok=True)
     output.with_suffix(".json").write_text(json.dumps(report,indent=2))
     print(output,report,flush=True)
-    overview(output)
-    cover(movie,folder/"Heavy-End-cover.png")
+    if not audio_only:
+        overview(output)
+        cover(movie,folder/"Heavy-End-cover.png")
 
 
 if __name__ == "__main__":
@@ -243,7 +303,12 @@ if __name__ == "__main__":
     p.add_argument("--rough",action="store_true")
     p.add_argument("--review",action="store_true",help="Separate output folder for picture review")
     p.add_argument("--reuse-take",action="store_true",help="Re-encode the previous reel")
+    p.add_argument("--audio-only",action="store_true",help="Reuse the approved MP4 picture and original reel audio")
     a = p.parse_args()
+    if a.audio_only:
+        if a.rough:
+            p.error("--audio-only requires a 60 fps delivery")
+        a.reuse_take = True
     check_cuts()
     if not a.reuse_import and not a.reuse_take:
         prepare()
@@ -252,4 +317,4 @@ if __name__ == "__main__":
     else:
         folder = OUT/("review60" if a.review else "final")
         reel = folder/"reel.avi" if a.reuse_take else record(folder,"reel",0,3600,60,3840)
-        deliver(folder, "Heavy-End-1080p60" if a.review else "Heavy-End-trailer", reel)
+        deliver(folder, "Heavy-End-1080p60" if a.review else "Heavy-End-trailer", reel, a.audio_only)
