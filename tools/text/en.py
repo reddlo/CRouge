@@ -14,13 +14,13 @@ import re
 import sys
 
 CJK = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
-HOLE = re.compile(r"\{[a-z_0-9]+\}")
+HOLE = re.compile(r"\{[^{}]+\}")
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 # 这些字段的值是编号或给开发看的说明，玩家看不到，留着原样（居民、地点、形状、类别都拿中文当编号）
 KEEP = {"who", "cast", "place", "tags", "tag", "fam", "fam2", "fam5", "shape", "from", "to", "role", "main", "thing", "class",
         "about", "note", "_说明", "说明", "idea", "band", "hint", "main_part", "person", "help", "key", "terms", "seg",
         "flags_all", "flags_none", "flag", "people_here", "after", "meet", "pic", "effect_from", "deliver_note", "belly",
-        "list", "group", "done", "form", "rule", "home", "cn", "pick", "body", "when", "is", "filter", "kind", "src"}
+        "list", "group", "done", "dent", "needs_rule", "heft", "why", "vs", "form", "rule", "home", "cn", "pick", "body", "when", "is", "filter", "kind", "src"}
 
 
 SKIP = {"old", "when_keys", "placeholders", "when", "need", "now", "do", "bind", "clue"}
@@ -80,7 +80,7 @@ def field(path):
 
 def shown(f, path):
     """这个字段玩家看不看得到：说明、编号、新旧对照不算；物品表里的 text 是给开发对数用的，卡面另拼。"""
-    if field(path) in KEEP or any(str(p).startswith("_") or p in SKIP for p in path):
+    if field(path) in KEEP or any(str(p).startswith("_") or p in SKIP or p == "heft" for p in path):
         return False
     return not (f.startswith("data/items") and field(path) == "text") and "items_level" not in f and "schema" not in f
 

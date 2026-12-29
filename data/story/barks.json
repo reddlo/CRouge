@@ -26,28 +26,28 @@
     "垫子": {
       "stall": [
         {
-          "text": "Last night, {report}."
+          "text": "Last night, {report}. Ow."
         },
         {
-          "text": "{dianzi_n} fights. Nights off: zero."
+          "text": "Fight number {dianzi_n}. I'm tired."
         },
         {
-          "text": "Last night, {report}. That's all."
+          "text": "Last night, {report}. I counted."
         },
         {
-          "text": "You won. Last night, {report}.",
+          "text": "Last night, {report}. Good job.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost. Last night, {report}.",
+          "text": "Last night, {report}. It happens.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} is outer. It counts x3.",
+          "text": "Your {seen}, so far out. I feel it.",
           "when": {
             "shelf": [
               {
@@ -61,7 +61,7 @@
           }
         },
         {
-          "text": "{seen} takes three slots.",
+          "text": "Your {seen}. Big. My poor back.",
           "when": {
             "shelf": [
               {
@@ -77,13 +77,13 @@
       ],
       "fight": [
         {
-          "text": "I start counting. Same for both sides."
+          "text": "Go ahead, step on me. It's my job."
         },
         {
-          "text": "Tonight is fight {dianzi_n}."
+          "text": "I've seen {dianzi_n} fights. I've won very few."
         },
         {
-          "text": "{seen} is inside your item, so it takes no slot.",
+          "text": "What's in your {seen}? Never mind. I'll feel it.",
           "when": {
             "shelf": [
               {
@@ -98,19 +98,19 @@
           }
         },
         {
-          "text": "You lost last night. Tonight I start from zero.",
+          "text": "You lost last night. So did I, once. Or 900 times.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "It ends when three buckets are full. I won't count more."
+          "text": "I'm flat. You weigh nothing. This will be slow."
         },
         {
-          "text": "I call the gap as it is. I don't pick sides."
+          "text": "Normally I'm under the seesaw. The view is nicer up here."
         },
         {
-          "text": "{seen} takes one slot. Inner zone. It counts x1.",
+          "text": "Your {seen}, right by the middle. Very neat.",
           "when": {
             "shelf": [
               {
@@ -127,25 +127,25 @@
       ],
       "you_win": [
         {
-          "text": "Three buckets full. You win."
+          "text": "You win. I've been stepped on harder."
         },
         {
-          "text": "You almost lost. It was really that close."
+          "text": "I lost. I'll add it to the list. It's a long list."
         },
         {
-          "text": "Your side filled first, all in one go."
+          "text": "Good fight. Now I can lie down again."
         },
         {
-          "text": "You win. By how much? I'll tell you in the morning."
+          "text": "One more fight counted. I need a bigger number."
         },
         {
-          "text": "Two wins in a row. I'll say no more.",
+          "text": "That's two in a row. I counted twice to be sure.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "The last piece that dropped came from {seen}.",
+          "text": "I felt your {seen} through the whole seesaw.",
           "when": {
             "shelf": [
               {
@@ -159,30 +159,30 @@
           }
         },
         {
-          "text": "Done counting. One breath. That's not a night off."
+          "text": "I'm a mat. I lost to a handle. Write that down."
         }
       ],
       "you_lose": [
         {
-          "text": "Three buckets full. They win. You didn't ask by how much."
+          "text": "I won? Let me count that again. Yes. I won."
         },
         {
-          "text": "You caught up once. Then you didn't."
+          "text": "I won by lying down. My favorite way to win."
         },
         {
-          "text": "It was close. How close? I didn't count."
+          "text": "You lost. You'll feel flat tomorrow. I always do."
         },
         {
-          "text": "You lose. I'll have the number in the morning."
+          "text": "A mat beat you. Don't worry. I won't tell anyone."
         },
         {
-          "text": "Two losses in a row. I just call the numbers.",
+          "text": "Two losses in two nights. The math is simple. Sorry.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} is in the inner zone. It counts x1. Not enough.",
+          "text": "Your {seen} stayed right above me. Nice shade.",
           "when": {
             "shelf": [
               {
@@ -196,14 +196,14 @@
           }
         },
         {
-          "text": "You lose. Your side went up. I just call it."
+          "text": "Nobody stepped on me tonight. What a win."
         }
       ]
     },
     "一堆": {
       "stall": [
         {
-          "text": "18 beans left. So roomy!",
+          "text": "Only 18 of us left. So much room!",
           "when": {
             "flags_all": [
               "一堆.塌了"
@@ -211,7 +211,7 @@
           }
         },
         {
-          "text": "One bean left. No, it's on loan!",
+          "text": "One bean is gone! No, we lent it out!",
           "when": {
             "flags_all": [
               "一堆.少一粒"
@@ -219,16 +219,16 @@
           }
         },
         {
-          "text": "All small items, sold one by one."
+          "text": "Hi! Hi! Hi! Hi! 36 more to go."
         },
         {
-          "text": "We talked it over. One at a time."
+          "text": "We voted. You can come in. Barely!"
         },
         {
-          "text": "All small items. Take your pick."
+          "text": "Did you see a bean? Small? Round? Rude?"
         },
         {
-          "text": "{seen} is small too? We like it.",
+          "text": "Aww, your {seen}! Small, just like us!",
           "when": {
             "shelf": [
               {
@@ -242,27 +242,27 @@
           }
         },
         {
-          "text": "You won? We voted not to praise you.",
+          "text": "You won! Most of us cheered for you!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost? We'll vote on cheering you up.",
+          "text": "You lost? We can cry for you. All of us.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "41 beans. Not one short."
+          "text": "Stop pushing! Not you. Bean number 12."
         }
       ],
       "fight": [
         {
-          "text": "All 41 of us push down on you tonight."
+          "text": "Forty against one! Is that fair? We voted. It's fair."
         },
         {
-          "text": "Your items are all big. We'll press you bean by bean.",
+          "text": "Everything you have is HUGE! Don't step on us!",
           "when": {
             "shelf": [
               {
@@ -276,10 +276,10 @@
           }
         },
         {
-          "text": "We voted on it: tonight we beat you."
+          "text": "Does everyone know the plan? What plan? Who has the plan?"
         },
         {
-          "text": "Not one small item on your shelf? We don't like that.",
+          "text": "No small items? Not even one? Small ones have feelings!",
           "when": {
             "shelf": [
               {
@@ -293,16 +293,16 @@
           }
         },
         {
-          "text": "You lost last night. We voted to go easy tonight.",
+          "text": "You lost last night? We'll be gentle. Some of us.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "The middle bean says it works hardest. We doubt it."
+          "text": "Everybody on the seesaw! No, the OTHER side!"
         },
         {
-          "text": "{seen} is round and rolls. We're not scared.",
+          "text": "Balls from your {seen}? Round things are on OUR team!",
           "when": {
             "shelf": [
               {
@@ -318,13 +318,13 @@
       ],
       "you_win": [
         {
-          "text": "We lost. Whose fault? Let's vote."
+          "text": "We lost! It's the round one's fault! No, the other round one!"
         },
         {
-          "text": "You won. Did you step on one of us?"
+          "text": "We lost by one bean! Where IS that bean?"
         },
         {
-          "text": "{seen} is too heavy. It held us all down.",
+          "text": "We all looked at your {seen} and forgot to fight!",
           "when": {
             "shelf": [
               {
@@ -338,27 +338,27 @@
           }
         },
         {
-          "text": "We lost. Who didn't push? We all pushed. That's worse."
+          "text": "Forty beans and nobody brought a bucket!"
         },
         {
-          "text": "You won again? We voted. You're good.",
+          "text": "You won last night too? We need a group meeting.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "One bean didn't push. We won't say which."
+          "text": "We're fine! We're all fine! Hey, stop crying back there!"
         },
         {
-          "text": "We lost. Let's go count if a bean is missing."
+          "text": "You beat all of us? That's forty wins in one night!"
         }
       ],
       "you_lose": [
         {
-          "text": "We won! Who gets the credit? Let's vote."
+          "text": "We won! Everybody jump! Ow! Not on me!"
         },
         {
-          "text": "{seen} is small. Nice. We voted to praise you.",
+          "text": "We won, but your {seen} can join our team!",
           "when": {
             "shelf": [
               {
@@ -372,19 +372,19 @@
           }
         },
         {
-          "text": "You went up high again. We're voting on helping you."
+          "text": "We won lots of water! Everybody gets one drop!"
         },
         {
-          "text": "We won because there are so many of us. 41! 40."
+          "text": "Who's the best? We are! Who's second best? Also us!"
         },
         {
-          "text": "You lost again. We didn't vote for you to win.",
+          "text": "You lost two nights in a row? Group hug! Get in here!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} rolled away, right? We saw.",
+          "text": "The balls from your {seen} missed us! We're tiny!",
           "when": {
             "shelf": [
               {
@@ -398,14 +398,14 @@
           }
         },
         {
-          "text": "41 beans beat one of you. Stop counting."
+          "text": "We won with one bean missing! Imagine all forty!"
         }
       ]
     },
     "倒倒": {
       "stall": [
         {
-          "text": "The note says \"not empty\". Doc said so.",
+          "text": "The note says \"not empty\". Doc said so!",
           "when": {
             "flags_all": [
               "倒倒.有条子"
@@ -413,16 +413,16 @@
           }
         },
         {
-          "text": "Three coins a part. You pick which."
+          "text": "You're upside down! Oh wait, that's me."
         },
         {
-          "text": "Too much? You say so, and I'll take less."
+          "text": "Is something broken? Please say yes!"
         },
         {
-          "text": "I hang up here. Just yell up."
+          "text": "I dropped my tools. Look up! I mean down!"
         },
         {
-          "text": "Swap a part on {seen}? You say.",
+          "text": "Can I take your {seen} apart? Just once!",
           "when": {
             "shelf": [
               {
@@ -436,19 +436,19 @@
           }
         },
         {
-          "text": "You lost? You say which item did it.",
+          "text": "You lost? From here it looked like a win!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won? Then you were right.",
+          "text": "You won! I'd jump, but I'm on a rope.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "{seen} has \"{flaw_nick}\". Take it off?",
+          "text": "I call your {seen} \"{flaw_nick}\"!",
           "when": {
             "shelf": [
               {
@@ -464,13 +464,13 @@
       ],
       "fight": [
         {
-          "text": "All I hang tonight are parts I took off your items."
+          "text": "For me, going down means going up. This is hard!"
         },
         {
-          "text": "I never fight. You asked me to come tonight."
+          "text": "Ready? I'm so excited, all my water went to my head!"
         },
         {
-          "text": "You swapped a part on {seen}? You say it's a good swap.",
+          "text": "Please break your {seen}! I love fixing things!",
           "when": {
             "shelf": [
               {
@@ -484,16 +484,16 @@
           }
         },
         {
-          "text": "You won last night. You said so yourself.",
+          "text": "You won last night! I clapped! I fell off the rope!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "After the fight, don't look in my bag."
+          "text": "Who tied this rope? Me? Then let's be quick!"
         },
         {
-          "text": "That {flaw_nick} on your {seen}: off or not? You say.",
+          "text": "Did you fix \"{flaw_nick}\" yet? Your {seen} might need me!",
           "when": {
             "shelf": [
               {
@@ -507,15 +507,15 @@
           }
         },
         {
-          "text": "Let's start. You say start, so we start."
+          "text": "Hold on, let me turn around. No, this is worse."
         }
       ],
       "you_win": [
         {
-          "text": "I lost. You say I lost, so I lost."
+          "text": "I lost? But upside down, last is first!"
         },
         {
-          "text": "Your level 3 items trigger right on time. I'm not judging.",
+          "text": "Such strong items! What did you use? Glue? Good glue?",
           "when": {
             "shelf": [
               {
@@ -529,16 +529,16 @@
           }
         },
         {
-          "text": "I swung once and lost. You saw it."
+          "text": "You win! Also, the seesaw squeaks. I've got oil!"
         },
         {
-          "text": "Two nights, and you called them both. I wrote it down.",
+          "text": "Two wins in a row? Is there anything broken on you?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I sold you that part on {seen}, right? You use it well.",
+          "text": "Did I build your {seen}? No? I wish I did!",
           "when": {
             "shelf": [
               {
@@ -552,24 +552,24 @@
           }
         },
         {
-          "text": "You win. You say win, so I write down a win."
+          "text": "I lost the fight and two screws. Did you see them?"
         },
         {
-          "text": "Losing is fine. I should never touch a plank anyway."
+          "text": "I'm sad. Turn me over and I'm happy. Easy!"
         }
       ],
       "you_lose": [
         {
-          "text": "I won? If you say so, then I won."
+          "text": "I won! Is it the right way up? Yes! I won!"
         },
         {
-          "text": "You lost last night too. Say what to fix, and I'll fix it.",
+          "text": "You lost again? Everything can be fixed! Even you!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} did its {flaw_nick}. Take it off? Who holds it?",
+          "text": "\"{flaw_nick}\" got your {seen} again! Let me fix it!",
           "when": {
             "shelf": [
               {
@@ -583,16 +583,16 @@
           }
         },
         {
-          "text": "I won? ...Don't say that. You let me."
+          "text": "I win! Did you see me spin? I didn't plan that!"
         },
         {
-          "text": "Your shelf is too full. Point at what to take down."
+          "text": "Don't be down! Down is great! It's where the water is!"
         },
         {
-          "text": "What are you looking up at? It's just a rope."
+          "text": "I tied one good knot today, and it was enough!"
         },
         {
-          "text": "Your {seen} hangs too far out. Move it in? You said it.",
+          "text": "Your {seen} hung so far out! Almost up here with me!",
           "when": {
             "shelf": [
               {
@@ -610,7 +610,7 @@
     "浅浅": {
       "stall": [
         {
-          "text": "You opened that bag? I didn't ask!",
+          "text": "You opened that bag? Well, I didn't ask!",
           "when": {
             "flags_all": [
               "封口.拆过"
@@ -618,7 +618,7 @@
           }
         },
         {
-          "text": "Did that bag get there? I don't know it!",
+          "text": "Did that bag get there? What bag? Not mine!",
           "when": {
             "flags_all": [
               "封口.托过"
@@ -626,16 +626,16 @@
           }
         },
         {
-          "text": "Good timing! Take this, quick!"
+          "text": "Hi! I was going to say something. Gone!"
         },
         {
-          "text": "One coin off each. Gone by morning."
+          "text": "Watch your step! That puddle is me!"
         },
         {
-          "text": "It was just here. Look, still wet!"
+          "text": "Have you seen my lid? Do I have a lid?"
         },
         {
-          "text": "{seen} is empty? Take some of mine!",
+          "text": "Nothing in your {seen}? Same here!",
           "when": {
             "shelf": [
               {
@@ -650,19 +650,19 @@
           }
         },
         {
-          "text": "You lost? Quick, take this!",
+          "text": "You lost? I lose things all the time!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won! Take it before it leaks!",
+          "text": "You won! I'm so happy I'm leaking!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "It's almost night. Take it, quick!",
+          "text": "It's evening? I just woke up! Hurry!",
           "when": {
             "sky": "late"
           }
@@ -670,10 +670,10 @@
       ],
       "fight": [
         {
-          "text": "Nothing I hang tonight will last, so let's start fast!"
+          "text": "Let's go, let's go! What are we doing again?"
         },
         {
-          "text": "Your {seen} looks like my gift from yesterday, right?",
+          "text": "Your {seen} would fit in me! And then fall out!",
           "when": {
             "shelf": [
               {
@@ -687,16 +687,16 @@
           }
         },
         {
-          "text": "I didn't leak! They all wanted to leave tonight."
+          "text": "Fight fast, please! I'm getting lighter every second!"
         },
         {
-          "text": "You won last night. My gift helped a bit, right?",
+          "text": "You won last night? Great! Wait, I have to beat you?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Your item is empty, so I pour in water. ...All leaked out.",
+          "text": "You have so much empty space! Can I put my water there?",
           "when": {
             "shelf": [
               {
@@ -711,10 +711,10 @@
           }
         },
         {
-          "text": "After the fight, don't look under me. Nothing to see."
+          "text": "If I win, I'll share the water! If I can keep it!"
         },
         {
-          "text": "Your round items will roll right over to me.",
+          "text": "Balls everywhere! I'm going to lose count! I lost count!",
           "when": {
             "shelf": [
               {
@@ -730,13 +730,13 @@
       ],
       "you_win": [
         {
-          "text": "I lost? That doesn't count. I let you win."
+          "text": "I almost won! Then it all leaked out!"
         },
         {
-          "text": "See, it's gone again. That's okay. It was going anyway."
+          "text": "Did I win? No? Oh well! Did I win?"
         },
         {
-          "text": "Your {seen} is still there after a night? So nice.",
+          "text": "Your {seen} did so well! Say hi from me!",
           "when": {
             "shelf": [
               {
@@ -750,16 +750,16 @@
           }
         },
         {
-          "text": "Two nights in a row! So my gifts really work!",
+          "text": "You won yesterday too! I think! Was that you?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I was winning just now. Really. It's still wet here."
+          "text": "Take my water! It was leaving me anyway!"
         },
         {
-          "text": "Your item holds another one's thing. You CAN keep things.",
+          "text": "You won! Now hurry, you have a package to deliver!",
           "when": {
             "shelf": [
               {
@@ -774,21 +774,21 @@
           }
         },
         {
-          "text": "There's nothing under me. Don't flip me over."
+          "text": "I lost! But I lost something else too. What was it?"
         }
       ],
       "you_lose": [
         {
-          "text": "I won! This time I can say it! ...Fine, call it a tall tale."
+          "text": "I won? I never win! What do I do with my face?"
         },
         {
-          "text": "You lost last night too? Here, take this, quick.",
+          "text": "You lost again? Take some of my water! Quick!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} leaked, right? Just say you gave it away.",
+          "text": "Be nice to your {seen}! Level one is hard!",
           "when": {
             "shelf": [
               {
@@ -802,13 +802,13 @@
           }
         },
         {
-          "text": "I won? I kept it! Let's see if it lasts till morning."
+          "text": "Look, a full bucket! Nobody move! Nobody touch me!"
         },
         {
-          "text": "You lost? Take this fast, before it all leaks away."
+          "text": "I won! I have to tell my friend! Who's my friend?"
         },
         {
-          "text": "Your things are so heavy and you lost? Give me some.",
+          "text": "You have such strong items! How did I win? How?",
           "when": {
             "shelf": [
               {
@@ -822,29 +822,29 @@
           }
         },
         {
-          "text": "One of my legs is short. I lean, and I win leaning."
+          "text": "Sorry! Sorry! I'll win slower next time!"
         }
       ]
     },
     "封口": {
       "stall": [
         {
-          "text": "I am full. Please do not knock."
+          "text": "No shop here. Only one very full jar."
         },
         {
-          "text": "Please go around my door."
+          "text": "You may stay. It gets quiet here."
         },
         {
-          "text": "The door frame has nothing to do with me."
+          "text": "Do not touch. Do not lift. Do not ask."
         },
         {
-          "text": "There was no sound at night."
+          "text": "Did somebody say \"empty\"? Nobody? Good."
         },
         {
-          "text": "I do not take wrong deliveries."
+          "text": "Visitors may look. From over there."
         },
         {
-          "text": "No need to bring {seen} here.",
+          "text": "Is your {seen} for me? I'm too full.",
           "when": {
             "shelf": [
               {
@@ -858,7 +858,7 @@
           }
         },
         {
-          "text": "Last night has nothing to do with me.",
+          "text": "You won. Noted. My lid is not shaking.",
           "when": {
             "last_night": "win"
           }
@@ -866,16 +866,16 @@
       ],
       "fight": [
         {
-          "text": "Same as ever."
+          "text": "Notice: this jar can't be beaten. Please go home."
         },
         {
-          "text": "I have always lived at the Bottom."
+          "text": "I'm very full. Everyone says so. I told them to."
         },
         {
-          "text": "Please start. Then please go home."
+          "text": "Rule one: no lifting. Rule two: see rule one."
         },
         {
-          "text": "You may hang {seen}. It changes nothing.",
+          "text": "Your {seen}? Not scary. I always shake a little.",
           "when": {
             "shelf": [
               {
@@ -889,13 +889,13 @@
           }
         },
         {
-          "text": "I do not talk about nails in planks."
+          "text": "Nobody has ever moved me. Nobody has ever tried. Good."
         },
         {
-          "text": "Please do not let Mat count next to us."
+          "text": "That sound? It was not an echo. Full jars don't echo."
         },
         {
-          "text": "I do not take what is stuck in {seen}.",
+          "text": "Something stuck in your {seen}? I have only water. Really.",
           "when": {
             "shelf": [
               {
@@ -911,22 +911,22 @@
       ],
       "you_win": [
         {
-          "text": "I am full. That, I can tell you."
+          "text": "You lifted me. Please don't tell the street."
         },
         {
-          "text": "Tonight does not count. Tomorrow, same as ever."
+          "text": "I was full yesterday. You should have come yesterday."
         },
         {
-          "text": "The sign on my door changes tomorrow, as ever."
+          "text": "Now you know. I'm empty. It's been very tiring."
         },
         {
-          "text": "I live at the Bottom. I did before."
+          "text": "The sign says \"full\". The sign is old."
         },
         {
-          "text": "Please do not lift. Please do not lift."
+          "text": "This jar is closed. It is not crying."
         },
         {
-          "text": "The nails are all out. I am full all the same.",
+          "text": "You win. Go now. Somebody is waiting for that package.",
           "when": {
             "shelf": [
               {
@@ -940,7 +940,7 @@
           }
         },
         {
-          "text": "Twice in a row. I have noted it.",
+          "text": "Two wins in a row. I need a new sign: Not the boss.",
           "when": {
             "last_night": "win"
           }
@@ -948,19 +948,19 @@
       ],
       "you_lose": [
         {
-          "text": "Same as ever tonight. Same as ever tomorrow."
+          "text": "As the sign says: still full. Next, please."
         },
         {
-          "text": "The plank did not move. It will not move. Please go."
+          "text": "I won. I am very calm. Is it over? Is it over?"
         },
         {
-          "text": "Full, and not moving."
+          "text": "You lost. Nobody saw inside. A perfect night."
         },
         {
-          "text": "Please go home. The sign on my door stays."
+          "text": "Thank you for losing. Please use the exit."
         },
         {
-          "text": "No nail popped. Same as ever. Please go home.",
+          "text": "You hung things so far out. I almost went up. Almost.",
           "when": {
             "shelf": [
               {
@@ -974,38 +974,38 @@
           }
         },
         {
-          "text": "You lost last night too. Please come again.",
+          "text": "You lost last night too? Good. I mean, sorry.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "No need to come back. You are welcome if you do."
+          "text": "The jar wins. The jar would like to sit down."
         }
       ]
     },
     "晒两天": {
       "stall": [
         {
-          "text": "All dried goods. Nice and light."
+          "text": "Buy fast. I'm leaving in two days."
         },
         {
-          "text": "Back home, nothing is this light."
+          "text": "My bags are packed. They're very dusty."
         },
         {
-          "text": "Mornings are good. My mind is clear then.",
+          "text": "Good morning. My last one here. Maybe.",
           "when": {
             "sky": "early"
           }
         },
         {
-          "text": "It's almost night and windy. Pick fast.",
+          "text": "Too dark to leave now. What a shame.",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "So many round ones. Wind will roll them.",
+          "text": "Balls roll away so easily. I'm jealous.",
           "when": {
             "shelf": [
               {
@@ -1019,13 +1019,13 @@
           }
         },
         {
-          "text": "You won? Good. Go have some fun.",
+          "text": "You won. I'll miss you. In two days.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost? Dry out a bit. It helps.",
+          "text": "You lost? You can leave with me.",
           "when": {
             "last_night": "lose"
           }
@@ -1033,13 +1033,13 @@
       ],
       "fight": [
         {
-          "text": "I'm just passing by for one fight. Then I'm off."
+          "text": "This is my last fight. I said that last time too."
         },
         {
-          "text": "It's windy and I can't stand still. Lucky you."
+          "text": "Let's be quick. I should be packing right now."
         },
         {
-          "text": "Your {seen} is heavy. Lend it to me against the wind?",
+          "text": "Is your {seen} good for long trips? Asking for me.",
           "when": {
             "shelf": [
               {
@@ -1053,7 +1053,7 @@
           }
         },
         {
-          "text": "{seen} stands so still. Back home, everything does.",
+          "text": "Blocks from your {seen}? Too heavy to travel with.",
           "when": {
             "shelf": [
               {
@@ -1067,13 +1067,13 @@
           }
         },
         {
-          "text": "Push me up high, I don't mind. I'm used to it up here."
+          "text": "Look how tall I am. I can see the way out."
         },
         {
-          "text": "After this I'm going home. Really. In two days."
+          "text": "If I lose, I'm leaving. If I win, I'm leaving too."
         },
         {
-          "text": "You lost last night, right? Your shelf still leans.",
+          "text": "Bad night? Me too. I tried to leave. It rained.",
           "when": {
             "last_night": "lose"
           }
@@ -1081,13 +1081,13 @@
       ],
       "you_win": [
         {
-          "text": "Losing is fine. I'm used to being up high."
+          "text": "You win. Now I can tell everyone why I left."
         },
         {
-          "text": "Back home, the loser has to move. I moved long ago."
+          "text": "That's it. I'm moving. Somewhere with no seesaws."
         },
         {
-          "text": "Your {seen} is so heavy. No wonder you won.",
+          "text": "Your {seen} beat me. One more reason to leave.",
           "when": {
             "shelf": [
               {
@@ -1101,16 +1101,16 @@
           }
         },
         {
-          "text": "You won. If you pass my old house, look at it for me."
+          "text": "I lost because I was already thinking about the road."
         },
         {
-          "text": "I lost and floated up a bit. Good for drying."
+          "text": "Good fight. Don't cry when I go. Please cry a little."
         },
         {
-          "text": "I only lost for now. All of this is just for now."
+          "text": "You were strong. The wind was against me. I'm a pole."
         },
         {
-          "text": "Two wins? Back home you'd have a great spot by now.",
+          "text": "Two wins in a row. This street is yours. I'm leaving.",
           "when": {
             "last_night": "win"
           }
@@ -1118,10 +1118,10 @@
       ],
       "you_lose": [
         {
-          "text": "You lost? Come stay in the Yard for two days."
+          "text": "I won? Now I have to stay and enjoy it."
         },
         {
-          "text": "Your {seen} carries a delivery. That's heavy, right?",
+          "text": "You have mail in your {seen}? Take me with you.",
           "when": {
             "shelf": [
               {
@@ -1135,22 +1135,22 @@
           }
         },
         {
-          "text": "Back home, one loss and you move out. You're lucky."
+          "text": "I won! Now I can leave happy. Or stay happy."
         },
         {
-          "text": "What's one loss? I've lost for over 2000 nights."
+          "text": "I won by standing still. I'm very good at that."
         },
         {
-          "text": "The wind blew your way. That wasn't me."
+          "text": "Water for the trip! Thanks. It's a long trip."
         },
         {
-          "text": "Lost again? Come to the Yard. I'll save you a pole.",
+          "text": "Two losses? Maybe you should move. I know a good road.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} is too light. One wind and it's gone.",
+          "text": "You pack light. Your {seen} would fit in my bag.",
           "when": {
             "shelf": [
               {
@@ -1168,7 +1168,7 @@
     "一肚子": {
       "stall": [
         {
-          "text": "Bottle tasted it? DON'T tell me!",
+          "text": "Bottle tasted it? I DON'T want to know!",
           "when": {
             "flags_all": [
               "一肚子.知道气什么"
@@ -1176,7 +1176,7 @@
           }
         },
         {
-          "text": "My rope is back! Now I stay mad!",
+          "text": "Got my rope back! Now I can be angry!",
           "when": {
             "flags_all": [
               "一肚子.气得高兴"
@@ -1184,7 +1184,7 @@
           }
         },
         {
-          "text": "A rock holds me down. Nice. Don't tell!",
+          "text": "A rock holds me down. I like it. Don't tell!",
           "when": {
             "flags_all": [
               "一肚子.落了地"
@@ -1192,16 +1192,16 @@
           }
         },
         {
-          "text": "Air for sale! Fresh air!"
+          "text": "WHAT? Oh, it's you. Stay. I'm still mad!"
         },
         {
-          "text": "Did you step on my rope? No? Then buy!"
+          "text": "You're late! For what? I don't know!"
         },
         {
-          "text": "No asking for less! I'll leak!"
+          "text": "Stop looking at me! No, don't go!"
         },
         {
-          "text": "{seen} has air too? Who's bigger?",
+          "text": "Bubbles from your {seen}? I'm rounder!",
           "when": {
             "shelf": [
               {
@@ -1215,19 +1215,19 @@
           }
         },
         {
-          "text": "You won and you came? To bother me?",
+          "text": "You won? Great! Why am I yelling?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost? Don't cry to me! I'll go flat!",
+          "text": "You lost? I'm so angry for you!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Almost night! That's when I'm biggest!",
+          "text": "It's getting dark! How rude!",
           "when": {
             "sky": "late"
           }
@@ -1235,10 +1235,10 @@
       ],
       "fight": [
         {
-          "text": "Tonight it's all on this puff! Did you bother me yet? Do it!"
+          "text": "I'm so angry right now! Don't ask why, I forgot!"
         },
         {
-          "text": "That {seen} on your shelf is so soft! It makes me mad!",
+          "text": "Keep your {seen} away! Mud looks awful on me!",
           "when": {
             "shelf": [
               {
@@ -1252,22 +1252,22 @@
           }
         },
         {
-          "text": "Tonight I lift your middle! ...Oh no, now you know."
+          "text": "The angrier I get, the higher I go! Wait, that's bad!"
         },
         {
-          "text": "I float in the air! Can you even push me down?"
+          "text": "I'm not scared! I'm shaking because I'm ANGRY!"
         },
         {
-          "text": "You won last night? Good! Now I'm even madder!",
+          "text": "You won last night and didn't tell me? RUDE!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Don't be nice to me! If you're nice, I go flat!"
+          "text": "Come closer so I can yell at you! Closer! That's nice."
         },
         {
-          "text": "{seen} is so neat and square! It makes me mad!",
+          "text": "Blocks are so heavy! Your {seen} should say sorry!",
           "when": {
             "shelf": [
               {
@@ -1283,19 +1283,19 @@
       ],
       "you_win": [
         {
-          "text": "I went flat! ...A little flat. I'll remember this!"
+          "text": "I lost! I'm so angry! Thanks for coming!"
         },
         {
-          "text": "Just you wait! ...Wait for what, again?"
+          "text": "I got angry and floated up. I always do this!"
         },
         {
-          "text": "Good! That's enough mad to last me till tomorrow!"
+          "text": "I'm so angry I could pop! No! I didn't say that!"
         },
         {
-          "text": "Don't come help me up! Then I'll be even flatter!"
+          "text": "Fine! You win! But I was louder!"
         },
         {
-          "text": "Your {seen}! I'll remember it! ...Where did I put that?",
+          "text": "Your {seen} got so strong! Who said that was OK?",
           "when": {
             "shelf": [
               {
@@ -1309,24 +1309,24 @@
           }
         },
         {
-          "text": "I lost to you again! Good! More mad! See you tomorrow!",
+          "text": "You won AGAIN? Leave some water for us!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I lost! Good! I'll remember it! ...Where did it go?"
+          "text": "I'm not crying! That's just air coming out!"
         }
       ],
       "you_lose": [
         {
-          "text": "I won! What a great day!"
+          "text": "I won! I'm so happy! I mean, ANGRY! I mean, happy!"
         },
         {
-          "text": "I won, and I'm still mad!"
+          "text": "I WON! Why aren't you cheering? Cheer with me!"
         },
         {
-          "text": "I lifted your {seen} right up! Did you see that?",
+          "text": "Your big {seen} blocked my view! I won anyway!",
           "when": {
             "shelf": [
               {
@@ -1340,26 +1340,26 @@
           }
         },
         {
-          "text": "I won, and now my mad is gone. Bother me again."
+          "text": "I was heavier than you! ME! A BALLOON!"
         },
         {
-          "text": "You lost and you say nothing? Say something!"
+          "text": "Don't be sad! That's an order!"
         },
         {
-          "text": "Two wins! Nobody bothers me, and I'm so bored!",
+          "text": "You lost two nights in a row! Who did this? Oh. Me.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Don't say sorry! Say sorry and I close my shop!"
+          "text": "I won and I'm still angry! Does this ever stop?"
         }
       ]
     },
     "响得很": {
       "stall": [
         {
-          "text": "My ringer is back! Listen! DONG!",
+          "text": "I got my ringer back! Listen! DING DONG!",
           "when": {
             "flags_all": [
               "响得很.有舌"
@@ -1367,7 +1367,7 @@
           }
         },
         {
-          "text": "About last time, LATER! LATER!",
+          "text": "About last time? Not now! LATER!",
           "when": {
             "flags_all": [
               "响得很.再叫你"
@@ -1375,16 +1375,16 @@
           }
         },
         {
-          "text": "Who fights who tonight? Not yet!"
+          "text": "I'm whispering. HELLO! Is this better?"
         },
         {
-          "text": "Buy quietly! ...I can't do quiet."
+          "text": "Ask me anything! I'll tell EVERYONE!"
         },
         {
-          "text": "You're here! The whole Yard knows!"
+          "text": "FRIEND! Come in! Did I scare you?"
         },
         {
-          "text": "{seen} is empty! I can hear it!",
+          "text": "I sang into your {seen}. Great ECHO!",
           "when": {
             "shelf": [
               {
@@ -1398,19 +1398,19 @@
           }
         },
         {
-          "text": "You won last night! I yelled it for you!",
+          "text": "You WON! Want a song? It's LOUD!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost last night? I didn't tell!",
+          "text": "You lost, but I only told EVERYONE.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Almost night. Time to call the fights.",
+          "text": "It's almost night! GOODNIGHT, STREET!",
           "when": {
             "sky": "late"
           }
@@ -1418,10 +1418,10 @@
       ],
       "fight": [
         {
-          "text": "Tonight it's me against you! I called it myself!"
+          "text": "I'm scared of you! Oh no, I said it out loud!"
         },
         {
-          "text": "Your {seen} is the heaviest! ...Who told me to yell that?",
+          "text": "I was going to win, but WOW, your {seen}!",
           "when": {
             "shelf": [
               {
@@ -1435,13 +1435,13 @@
           }
         },
         {
-          "text": "I hide nothing. What you see is what I have."
+          "text": "My plan is to ring until you fall over! Oops."
         },
         {
-          "text": "I ring when I walk, and I ring when I fight!"
+          "text": "Hug before we fight? No? How about a LOUD hug?"
         },
         {
-          "text": "That outer {seen} of yours? I'm watching it!",
+          "text": "HELLO, {seen}! You're so far out there!",
           "when": {
             "shelf": [
               {
@@ -1455,27 +1455,27 @@
           }
         },
         {
-          "text": "You lost last night. Three houses heard me yell it!",
+          "text": "Sad about last night? I'll cheer for you! GO, YOU!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Don't talk to me. If I answer, everybody hears."
+          "text": "Can you hear me in the back? GOOD! Let's fight!"
         }
       ],
       "you_win": [
         {
-          "text": "You won! I don't have to yell. They all heard."
+          "text": "You beat me! That's AMAZING! I mean, boo!"
         },
         {
-          "text": "I lost to you! ...Keep that quiet. Oh. Too late."
+          "text": "I lost? But I already rang the winning song!"
         },
         {
-          "text": "You won! I didn't say it! The whole Yard said it for me!"
+          "text": "DING! Hear that? That's my sad sound."
         },
         {
-          "text": "Your {seen} made no sound at all, and it won.",
+          "text": "There was something hiding in your {seen}! SNEAKY!",
           "when": {
             "shelf": [
               {
@@ -1489,24 +1489,24 @@
           }
         },
         {
-          "text": "Two wins in a row! I'll yell that out for you!",
+          "text": "You won last night AND tonight! Let me ring for you!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I lose loudly. You win without one sound."
+          "text": "I'm a good loser! A LOUD good loser! BOO HOO!"
         },
         {
-          "text": "Let's tell nobody this time. ...Did I just tell?"
+          "text": "I rang too hard and fell off. Good fight!"
         }
       ],
       "you_lose": [
         {
-          "text": "I won! And the whole Yard knows!"
+          "text": "I won! Can I yell now? I WON!"
         },
         {
-          "text": "Your {seen} is empty. One knock and I knew!",
+          "text": "Your {seen} had nothing inside! I looked! SORRY!",
           "when": {
             "shelf": [
               {
@@ -1520,29 +1520,29 @@
           }
         },
         {
-          "text": "I won! I can't keep it quiet with this voice!"
+          "text": "Sorry I won! Please still be my friend! PLEASE!"
         },
         {
-          "text": "You lost. I'll say it quietly for you. ...I can't."
+          "text": "Did you hear that splash? That was ME, winning!"
         },
         {
-          "text": "You lost again! I yell it without thinking now!",
+          "text": "Two losses in a row? I won't tell ANYONE. I'll try.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Go on home. Your steps make no sound. So nice."
+          "text": "Want to know my secret? I'm made of METAL!"
         },
         {
-          "text": "I won! ...And I'm still empty inside. Let it ring!"
+          "text": "You lost, but you're a really good listener!"
         }
       ]
     },
     "隔代": {
       "stall": [
         {
-          "text": "Little One went down low too. Good.",
+          "text": "Little One went down low too. Good job!",
           "when": {
             "flags_all": [
               "隔代.送走小的"
@@ -1550,20 +1550,20 @@
           }
         },
         {
-          "text": "One size smaller. Fits inside items.",
+          "text": "Little One said a word today! \"Box!\"",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "Fits inside a big one.",
+          "text": "Shh. Little One is asleep. We think.",
           "who": "小的",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "{seen} is empty? Put a small one in.",
+          "text": "Nobody inside your {seen}? How sad!",
           "when": {
             "shelf": [
               {
@@ -1578,22 +1578,22 @@
           }
         },
         {
-          "text": "My kids were this small once."
+          "text": "Knock first, please. The kids are in."
         },
         {
-          "text": "You won? Just like my kids do.",
+          "text": "You won! We heard Little One cheer!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Almost night. Little One, come home.",
+          "text": "It's late! Everybody back in the box!",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "Your {seen} sits inside so nicely.",
+          "text": "Is that a baby in your {seen}? Sweet!",
           "when": {
             "shelf": [
               {
@@ -1610,14 +1610,14 @@
       ],
       "fight": [
         {
-          "text": "My whole family fights you tonight. ...Me and Little One."
+          "text": "Little One, look away. We're about to win."
         },
         {
-          "text": "Rolling around in here.",
+          "text": "We can't lose! The kids are watching!",
           "who": "小的"
         },
         {
-          "text": "Your {seen} is inside another one? Nicely done.",
+          "text": "A small item in your {seen}? You're a good parent!",
           "when": {
             "shelf": [
               {
@@ -1632,19 +1632,19 @@
           }
         },
         {
-          "text": "My kids fight best. Too bad they're all away."
+          "text": "You fight one box, you fight all the boxes!"
         },
         {
-          "text": "You lost last night? My kids never lose.",
+          "text": "You lost last night? Do you want a hug? Or a box?",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "After this, go ask at the Bottom how my kids are."
+          "text": "Little One drew a picture of us winning. No pressure."
         },
         {
-          "text": "{seen} is so small. Is it hard to carry around?",
+          "text": "Your {seen} and Little One could be best friends!",
           "when": {
             "shelf": [
               {
@@ -1660,20 +1660,20 @@
       ],
       "you_win": [
         {
-          "text": "Losing is fine. My kids are winning for me far away."
+          "text": "We lost. Don't tell Little One. We said we won."
         },
         {
-          "text": "Big one tipped. We lost.",
+          "text": "We lost, but we tried, and we all get a prize!",
           "who": "小的"
         },
         {
-          "text": "My kids aren't here, so this doesn't count as a loss."
+          "text": "Good job! Your parents must be so proud! Do you have parents?"
         },
         {
-          "text": "Nice win. You're just like my kids."
+          "text": "Little One wants to go home. OK, WE want to go home."
         },
         {
-          "text": "Who raised {seen}? They did a good job.",
+          "text": "Your {seen} grew up so fast! We're crying!",
           "when": {
             "shelf": [
               {
@@ -1687,25 +1687,25 @@
           }
         },
         {
-          "text": "You won again? You should move to a good place too.",
+          "text": "Two wins in a row! Can you teach our kids?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I lost to a handle. ...Let's not talk about it."
+          "text": "Nobody cry! Boxes get soft when we cry!"
         }
       ],
       "you_lose": [
         {
-          "text": "Little One helped. Little One, come out and say hi."
+          "text": "We won! Little One did most of it!"
         },
         {
-          "text": "Didn't help. Won it myself.",
+          "text": "We won! We're jumping for joy! On the inside!",
           "who": "小的"
         },
         {
-          "text": "Losing is okay. My kids lost too, and look at them now.",
+          "text": "You put small things inside big things too! We like you!",
           "when": {
             "shelf": [
               {
@@ -1719,26 +1719,26 @@
           }
         },
         {
-          "text": "What's one win? My three never came home."
+          "text": "Say \"good game\" to the nice handle, Little One."
         },
         {
-          "text": "Lost again? Come here. I'll show you my broken steps.",
+          "text": "Another loss? Come here. We have room for one more.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "No rush. The door at the Bottom is small. Don't hurry in."
+          "text": "We raised winners! All of them! Even the lids!"
         },
         {
-          "text": "We won. If only my kids were here to see it."
+          "text": "Losing is OK! That's what we tell Little One. Every day."
         }
       ]
     },
     "撑着": {
       "stall": [
         {
-          "text": "Stump took my note? I remember half.",
+          "text": "Stump took my note? I only remember half!",
           "when": {
             "flags_all": [
               "拿着呢.收了催条"
@@ -1746,16 +1746,16 @@
           }
         },
         {
-          "text": "Piled up again. Pick any but the best."
+          "text": "I have too much stuff. Any more for me?"
         },
         {
-          "text": "All the big items are here."
+          "text": "Sit with me. You don't sit? Poor thing."
         },
         {
-          "text": "It's awful. No room left to sit."
+          "text": "I'm so full. Is that a snack?"
         },
         {
-          "text": "{seen} is heavy. It sits well, like me.",
+          "text": "I want your {seen}. I have only ten.",
           "when": {
             "shelf": [
               {
@@ -1769,30 +1769,30 @@
           }
         },
         {
-          "text": "You lost? Sit down. It helps.",
+          "text": "You lost? Sit down. That always helps me.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won? Eat before you go.",
+          "text": "You won water? Did you save me some?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Hungry? Eat first, then shop."
+          "text": "Help me get up. Actually, never mind."
         }
       ],
       "fight": [
         {
-          "text": "I fight sitting down. I sit well, so take your time."
+          "text": "My plan is to sit down. It always works."
         },
         {
-          "text": "I won't move tonight. I never move."
+          "text": "I don't need more water. I want more water."
         },
         {
-          "text": "Your {seen} looks heavy. Can it sit still?",
+          "text": "Your {seen} would look good on my pile.",
           "when": {
             "shelf": [
               {
@@ -1806,10 +1806,10 @@
           }
         },
         {
-          "text": "I have too much to drop on you. It's awful."
+          "text": "You weigh nothing? I weighed that once. Before breakfast."
         },
         {
-          "text": "Whose thing is that {seen} of yours carrying?",
+          "text": "Who is the package in your {seen} for? Is it me?",
           "when": {
             "shelf": [
               {
@@ -1823,24 +1823,24 @@
           }
         },
         {
-          "text": "You won last night? Fight me tonight and we're even.",
+          "text": "You have enough water now. Let an old sack have some.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Did you eat? You can't beat me if you didn't."
+          "text": "Let's hurry. My seat is getting cold."
         }
       ],
       "you_win": [
         {
-          "text": "I lost? ...My mouth won't close. It all leaked out."
+          "text": "You win. I have more water at home. So much. Too much."
         },
         {
-          "text": "Being pushed up a bit is fine. Less water floods me."
+          "text": "I lost because I stood up. Never again."
         },
         {
-          "text": "It's awful. I lose and still get more stuff. Take some.",
+          "text": "You have very nice things. I'm not jealous. How much?",
           "when": {
             "shelf": [
               {
@@ -1854,30 +1854,30 @@
           }
         },
         {
-          "text": "Go on home. I'll sit and think. I think best sitting."
+          "text": "That's the first time I've had less than somebody."
         },
         {
-          "text": "You keep winning. Don't go sit over by Jar's place.",
+          "text": "Two wins! Be careful. You'll end up rich and tired.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I lost, and I'm still not getting up. It's nice here."
+          "text": "Fine, take it. I only wanted all of it."
         },
         {
-          "text": "It's awful. I lost and I still have to feed you. Hungry?"
+          "text": "I'm up in the air! Get me down! Where's my chair?"
         }
       ],
       "you_lose": [
         {
-          "text": "I just sat here and did nothing. I always win this way."
+          "text": "I won more water. Oh no. Where do I put it?"
         },
         {
-          "text": "Your shelf is empty. Eat something and come back."
+          "text": "I didn't even stand up. Did I miss anything?"
         },
         {
-          "text": "{seen} is too light to sit still. Take some of my stuff.",
+          "text": "Small things like your {seen} get lost in me.",
           "when": {
             "shelf": [
               {
@@ -1891,19 +1891,19 @@
           }
         },
         {
-          "text": "Lost again? Come sit by me and rest.",
+          "text": "You lost two nights in a row? I'd share, but I won't.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "I win because I sit still. You never sat down once."
+          "text": "I won! Somebody write that on a big sign! Bigger!"
         },
         {
-          "text": "Even winning is awful. One more room full of stuff."
+          "text": "Good try. You need more stuff. Everyone needs more stuff."
         },
         {
-          "text": "Your {seen} carries somebody's thing. That's tiring.",
+          "text": "Mail in your {seen}? So much walking! Poor you.",
           "when": {
             "shelf": [
               {
@@ -1921,7 +1921,7 @@
     "拿着呢": {
       "stall": [
         {
-          "text": "I have the note. Don't tell.",
+          "text": "I'm keeping the note. Don't tell anyone.",
           "when": {
             "flags_all": [
               "拿着呢.收了催条"
@@ -1929,13 +1929,13 @@
           }
         },
         {
-          "text": "Three nights here, then it's mine."
+          "text": "I'm holding a rock. It's going well."
         },
         {
-          "text": "I'll hold it for you. I never drop."
+          "text": "Bell said \"see you\". I still see Bell."
         },
         {
-          "text": "No room on your shelf? I'll hold it.",
+          "text": "That is a big item. I said \"wow\" quietly.",
           "when": {
             "shelf": [
               {
@@ -1949,19 +1949,19 @@
           }
         },
         {
-          "text": "Leave it here. Back in three nights."
+          "text": "This rock isn't mine. I'm very careful."
         },
         {
-          "text": "Did anybody lose a thing on your way?"
+          "text": "What's up? The sky is up."
         },
         {
-          "text": "You won? The rock didn't hurt you?",
+          "text": "I heard you won. I nodded slowly.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You lost? Leave your things with me.",
+          "text": "You lost. Do you want to hold my rock?",
           "when": {
             "last_night": "lose"
           }
@@ -1969,13 +1969,13 @@
       ],
       "fight": [
         {
-          "text": "This rock tonight... it's not mine. Don't tell."
+          "text": "I will fight you. I will not put down the rock."
         },
         {
-          "text": "I always stand leaning. I'm used to it."
+          "text": "Mat said \"take your time\". I took it. I'm ready now."
         },
         {
-          "text": "I'll hold it and push you down. It's not mine. Don't tell.",
+          "text": "You carry something for somebody. So do I. Respect.",
           "when": {
             "shelf": [
               {
@@ -1989,13 +1989,13 @@
           }
         },
         {
-          "text": "With this rock, I'm the heaviest. It's borrowed weight."
+          "text": "I will win now. That's my plan. It's a short plan."
         },
         {
-          "text": "After the fight I still have to carry it home."
+          "text": "Please wait. I need to look angry. There. Done."
         },
         {
-          "text": "Your {seen} is nice and square. Easy to hold.",
+          "text": "Your {seen} can drop blocks on me. I'm used to rocks.",
           "when": {
             "shelf": [
               {
@@ -2009,7 +2009,7 @@
           }
         },
         {
-          "text": "You lost last night? I'll hold that for you too.",
+          "text": "You lost last night. I will not laugh. I never laugh.",
           "when": {
             "last_night": "lose"
           }
@@ -2017,13 +2017,13 @@
       ],
       "you_win": [
         {
-          "text": "Losing is fine. I'll say the rock lost."
+          "text": "You won. I'm fine. I'm made of wood."
         },
         {
-          "text": "You won. The rock isn't mine, so I didn't lose. Don't tell."
+          "text": "They said \"the best one wins\". So you're the best one."
         },
         {
-          "text": "Your {seen} is really yours, right? That's so nice.",
+          "text": "Your {seen} won. I will remember the name.",
           "when": {
             "shelf": [
               {
@@ -2037,27 +2037,27 @@
           }
         },
         {
-          "text": "Don't say I lost. Say the rock lost."
+          "text": "I lost the fight. I did not lose the rock."
         },
         {
-          "text": "You keep winning. They'll all ask who you are.",
+          "text": "That makes two wins. I can count to two.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I can't stand up. The post under me is worn down."
+          "text": "I moved a little during that fight. I'm sorry, rock."
         },
         {
-          "text": "I lost. The rock's owner will come for it now, right?"
+          "text": "That was fast. I was still saying hello."
         }
       ],
       "you_lose": [
         {
-          "text": "I didn't win. The rock won. And the rock isn't mine."
+          "text": "I won. Please tell the rock."
         },
         {
-          "text": "Hold what's in {seen} long enough and it's yours.",
+          "text": "I won. Your {seen} did not break. I was careful.",
           "when": {
             "shelf": [
               {
@@ -2071,22 +2071,22 @@
           }
         },
         {
-          "text": "We won, but don't tell. The owner might remember."
+          "text": "I sat down. You went up. I think that's winning."
         },
         {
-          "text": "You got pushed up high? Hold something. It helps."
+          "text": "My secret is sitting. I've practiced for a long time."
         },
         {
-          "text": "Lost again? Let me hold your things for now.",
+          "text": "You lost again. You may sit next to me. I'm quiet.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "I'll take the win. The rock still isn't mine."
+          "text": "Good fight. You may lean on me. Not on the rock."
         },
         {
-          "text": "{seen} is too light to hold up to me.",
+          "text": "Your {seen} hit my head. I felt it just now.",
           "when": {
             "shelf": [
               {
@@ -2104,16 +2104,16 @@
     "沾光": {
       "stall": [
         {
-          "text": "All stuck on from others. Pick one."
+          "text": "My best friend! What was your name?"
         },
         {
-          "text": "All I have is borrowed."
+          "text": "Hug? Careful, you won't get away."
         },
         {
-          "text": "This bit is from Sack's. It's worn."
+          "text": "I know everybody. Some are still on me."
         },
         {
-          "text": "Whose is in {seen}? I'm close with them.",
+          "text": "A gift in your {seen}? For me?",
           "when": {
             "shelf": [
               {
@@ -2127,13 +2127,13 @@
           }
         },
         {
-          "text": "You won? I'm close with winners.",
+          "text": "You won! I told everyone I trained you.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Your {seen} is soft, just like me.",
+          "text": "Your {seen} got mud on me. I love it!",
           "when": {
             "shelf": [
               {
@@ -2147,18 +2147,18 @@
           }
         },
         {
-          "text": "My paste is still wet. Walk slowly."
+          "text": "Jar and I are VERY close. Ask anybody."
         }
       ],
       "fight": [
         {
-          "text": "All the bits stuck on me fight for me tonight."
+          "text": "Nothing changes between us, okay? Now watch out!"
         },
         {
-          "text": "Tonight you get Sack's paint, Jar's paint, and me."
+          "text": "Friends don't count buckets. But I will, just this once."
         },
         {
-          "text": "Let your {seen} rub on me first. Then we fight.",
+          "text": "I'm already sticky. Your {seen} can't make it worse.",
           "when": {
             "shelf": [
               {
@@ -2172,19 +2172,19 @@
           }
         },
         {
-          "text": "After this, say you fought me. That's good for you."
+          "text": "Balloon told me I'd win. We talk all the time."
         },
         {
-          "text": "I never go in alone. This plank is with me tonight."
+          "text": "Sorry, I can't start yet. I'm stuck to my bucket."
         },
         {
-          "text": "Who beat you last night? I'm close with that house.",
+          "text": "You lost last night? Then I'll only win by a little.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} is so heavy. Let me stick to it for some weight.",
+          "text": "Can I touch your {seen}? Just once. I'm only a bit sticky.",
           "when": {
             "shelf": [
               {
@@ -2200,13 +2200,13 @@
       ],
       "you_win": [
         {
-          "text": "I lost to you. But my paint is on you, so I half won."
+          "text": "You won! WE won! Right? We're a team?"
         },
         {
-          "text": "A bit fell off me. ...Don't tell anybody."
+          "text": "I let you win. That's what best friends do."
         },
         {
-          "text": "Look, my paint rubbed off on {seen}.",
+          "text": "I'm stuck to your {seen}. Can I live there now?",
           "when": {
             "shelf": [
               {
@@ -2220,27 +2220,27 @@
           }
         },
         {
-          "text": "I lost. This bit on me is Sack's, so Sack lost."
+          "text": "I wanted to go down, but I'm stuck up here."
         },
         {
-          "text": "Two wins over me? I always said you were good.",
+          "text": "Two wins in a row! I always said you were great.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "All my things are from others. So the others lost."
+          "text": "Don't tell Sack I lost. Sack thinks I'm cool."
         },
         {
-          "text": "My paste got loose, and a few bits stuck to your side."
+          "text": "You're so good! Can I stand next to you forever?"
         }
       ],
       "you_lose": [
         {
-          "text": "I won. Really the bit from Sack's house won."
+          "text": "I won! Are we still friends? Say yes. Please say yes."
         },
         {
-          "text": "I said hi to the house that {seen} is for.",
+          "text": "Let me carry your {seen}! I never drop things. I can't.",
           "when": {
             "shelf": [
               {
@@ -2254,29 +2254,29 @@
           }
         },
         {
-          "text": "You stand all alone. No wonder you lost."
+          "text": "I'll tell everybody it was close. It wasn't."
         },
         {
-          "text": "Lost again? Stay close to me. Some of it rubs off.",
+          "text": "Another loss? You need a friend. I'm free all day.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "We won. Me and all the bits on me, together."
+          "text": "My water! Oh no, now it's full of paste."
         },
         {
-          "text": "Nothing sticks to you. So clean, and no friends."
+          "text": "I can't wait to tell Flip! Flip always asks about me."
         },
         {
-          "text": "I won. ...Well, the bits on me won it for me."
+          "text": "Good fight! You left some bits on me. I'm keeping them."
         }
       ]
     },
     "漏网": {
       "stall": [
         {
-          "text": "Three days of leftovers. Thank Sack.",
+          "text": "Three days of leftovers! Thanks, Sack.",
           "when": {
             "flags_all": [
               "漏网.吃了三天"
@@ -2284,7 +2284,7 @@
           }
         },
         {
-          "text": "That lump is still here. It came itself.",
+          "text": "That lump? Still here. It came by itself.",
           "when": {
             "flags_all": [
               "漏网.有自己来的"
@@ -2292,7 +2292,7 @@
           }
         },
         {
-          "text": "Thin & Thick's lump is with me now.",
+          "text": "Thin & Thick's lump? I've got it now.",
           "when": {
             "flags_all": [
               "漏网.两片的旧东西"
@@ -2300,25 +2300,25 @@
           }
         },
         {
-          "text": "I live at the bottom. What falls is mine."
+          "text": "Hey. Don't get up. I won't either."
         },
         {
-          "text": "Things that fell from above, for sale."
+          "text": "I caught a nap today. It was a big one."
         },
         {
-          "text": "All that fell is here. One is half off.",
+          "text": "You lost? Lie down. It helps me a lot.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You dropped nothing. My net is empty.",
+          "text": "You won! I almost stood up to cheer.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "{seen} hangs near the edge. Careful.",
+          "text": "Your {seen} will fall on me soon. Fine.",
           "when": {
             "shelf": [
               {
@@ -2332,7 +2332,7 @@
           }
         },
         {
-          "text": "So many round ones. I can't catch all.",
+          "text": "More balls? They always roll down to me.",
           "when": {
             "shelf": [
               {
@@ -2346,7 +2346,7 @@
           }
         },
         {
-          "text": "Almost night. Things will fall soon.",
+          "text": "Is it evening? I just woke up.",
           "when": {
             "sky": "late"
           }
@@ -2354,16 +2354,16 @@
       ],
       "fight": [
         {
-          "text": "I came up to fight tonight. Looking down feels strange."
+          "text": "Can we both just lie here and say we fought?"
         },
         {
-          "text": "What you dropped last night is all hanging on me now.",
+          "text": "Rough night yesterday? Fall on me. I'm soft.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} doesn't look very strong at the bottom.",
+          "text": "Your {seen} might slip right through me. Too small.",
           "when": {
             "shelf": [
               {
@@ -2377,10 +2377,10 @@
           }
         },
         {
-          "text": "All I hold fell from others. Tonight I fight for them."
+          "text": "I have a hundred holes and zero worries."
         },
         {
-          "text": "Those outer items of yours? If they fall, they're mine.",
+          "text": "You hung things way out there? I'll wait below.",
           "when": {
             "shelf": [
               {
@@ -2394,18 +2394,18 @@
           }
         },
         {
-          "text": "My patch is strong. Don't hit me there."
+          "text": "If I stop moving, I'm not hurt. I'm sleeping."
         },
         {
-          "text": "If I win, I live at the bottom. If I lose, same."
+          "text": "Go easy on me. Or hard. It goes through anyway."
         }
       ],
       "you_win": [
         {
-          "text": "I lost. Falling down? I know all about it."
+          "text": "You won. Can I lie down again now?"
         },
         {
-          "text": "If those round ones of yours fall, come find me.",
+          "text": "I caught so many balls. Was I supposed to drop them?",
           "when": {
             "shelf": [
               {
@@ -2419,19 +2419,19 @@
           }
         },
         {
-          "text": "I lost, so down I go. Down is what I know best."
+          "text": "The water went right through me. It always does."
         },
         {
-          "text": "I got a new hole. That's okay. I'm all holes anyway."
+          "text": "Nice. You did all the work, and I respect that."
         },
         {
-          "text": "Two losses. I live at the very bottom. I'm not scared.",
+          "text": "Two wins? That sounds tiring. Are you okay?",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Your {seen} didn't drop one thing. You don't see that much.",
+          "text": "Your {seen} made a new hole in me. I like it.",
           "when": {
             "shelf": [
               {
@@ -2445,24 +2445,24 @@
           }
         },
         {
-          "text": "Next time you walk over me, go slowly."
+          "text": "I'd be sad, but that takes a lot of energy."
         }
       ],
       "you_lose": [
         {
-          "text": "All that you dropped is mine now. It fell to me."
+          "text": "I won lying down. Best kind of winning."
         },
         {
-          "text": "You dropped things just like this last night.",
+          "text": "Another loss? There's room in here. Mind the holes.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "I saw your whole bottom. It's clean. Just light."
+          "text": "Did I win? Don't tell anybody. They'll want me to do it again."
         },
         {
-          "text": "{seen} rolled down here. I have it.",
+          "text": "Your {seen} rolled right into me. Thanks.",
           "when": {
             "shelf": [
               {
@@ -2476,10 +2476,10 @@
           }
         },
         {
-          "text": "With a win, I climb up half a plank to look around."
+          "text": "You'll get me next time. I'll probably be asleep."
         },
         {
-          "text": "Your outer zone is too full. I'll catch what falls.",
+          "text": "Your stuff hung so far out, it fell past me. I waved.",
           "when": {
             "shelf": [
               {
@@ -2493,14 +2493,14 @@
           }
         },
         {
-          "text": "Don't look down. Under down, there's more down."
+          "text": "I finally caught a win. I usually catch leaves."
         }
       ]
     },
     "别晃": {
       "stall": [
         {
-          "text": "Your first time here, right? Sit.",
+          "text": "First time here, right? Take a seat.",
           "when": {
             "flags_all": [
               "别晃.透亮"
@@ -2508,7 +2508,7 @@
           }
         },
         {
-          "text": "That puff was about a rope. Don't tell.",
+          "text": "I got cloudy about a rope. Don't tell.",
           "when": {
             "flags_all": [
               "一肚子.知道气什么"
@@ -2516,16 +2516,16 @@
           }
         },
         {
-          "text": "Sit. Don't touch me. Ask away."
+          "text": "Walk slowly, please. I shake easily."
         },
         {
-          "text": "My top is clear. Ask one question."
+          "text": "Today I'm so clear, you can see my mud."
         },
         {
-          "text": "You walk softly. I stayed clear."
+          "text": "Shh. My mud is sleeping."
         },
         {
-          "text": "Keep that 3-slot item away.",
+          "text": "Such a big item! Please don't bump me.",
           "when": {
             "shelf": [
               {
@@ -2539,19 +2539,19 @@
           }
         },
         {
-          "text": "You lost? One question, cheap today.",
+          "text": "You lost? I was so upset, I got cloudy.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "It's dark. My mud is coming up. Tomorrow.",
+          "text": "It's getting dark. Or is that my mud?",
           "when": {
             "sky": "late"
           }
         },
         {
-          "text": "{seen} shakes me cloudy. Stand back.",
+          "text": "Please don't bounce your {seen} here.",
           "when": {
             "shelf": [
               {
@@ -2567,10 +2567,10 @@
       ],
       "fight": [
         {
-          "text": "Don't shake me tonight. When I shake, it all comes up."
+          "text": "Could we fight very gently? I'm mostly water."
         },
         {
-          "text": "Your {seen} is too big. When it goes up, I get cloudy.",
+          "text": "Please point your {seen} the other way.",
           "when": {
             "shelf": [
               {
@@ -2584,22 +2584,22 @@
           }
         },
         {
-          "text": "Let's start. After, don't ask what's at my bottom."
+          "text": "Give me a moment. My mud is still going down."
         },
         {
-          "text": "You won last night. Today I'm cloudy.",
+          "text": "You won last night? Oh no. Now I'm getting cloudy.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "I can't stand up, so I fight leaning. Don't laugh."
+          "text": "I have a very good plan. It's slow, but it's good."
         },
         {
-          "text": "You can touch my top. Don't touch my bottom."
+          "text": "If I say \"blub\", that means I'm thinking."
         },
         {
-          "text": "Those round items of yours make so much noise rolling.",
+          "text": "You brought balls? I just got my water clear!",
           "when": {
             "shelf": [
               {
@@ -2615,13 +2615,13 @@
       ],
       "you_win": [
         {
-          "text": "I got shaken. All the mud is up. Don't come tomorrow."
+          "text": "You won. I'm not upset. This is just my mud."
         },
         {
-          "text": "I lost. ...My water cleared. Now I see you."
+          "text": "I knew what to do. Then I got shaken."
         },
         {
-          "text": "You won, and that shake made me cloudy. Come tomorrow.",
+          "text": "You have a level 4 item? I need to lie down.",
           "when": {
             "shelf": [
               {
@@ -2635,36 +2635,36 @@
           }
         },
         {
-          "text": "Thump, thump. ...It's fine. Those are just your pieces."
+          "text": "Good job. I'll understand how you did it by morning."
         },
         {
-          "text": "I lost to you twice. My mud is almost all shaken out.",
+          "text": "You won again? Slow down! I can't think that fast.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "The clear layer is yours. I'll keep the cloudy one."
+          "text": "That was a lot of shaking. Well done, handle."
         },
         {
-          "text": "Walk away slowly. I'm still shaking."
+          "text": "I can't see anything in here. Did I lose?"
         }
       ],
       "you_lose": [
         {
-          "text": "I won. I can't stand, so hold me. ...No, don't."
+          "text": "I won? Let me think about that for a while."
         },
         {
-          "text": "You lost so clearly that my water shows it."
+          "text": "I stayed calm, and my water is still clear. I'm proud."
         },
         {
-          "text": "You lost last night too? Then you're cloudy inside too.",
+          "text": "You lost again? Sit here. We can be quiet together.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} shakes so much. I get cloudy just looking.",
+          "text": "Your {seen} made me so cloudy. I won anyway.",
           "when": {
             "shelf": [
               {
@@ -2678,13 +2678,13 @@
           }
         },
         {
-          "text": "Don't ask why you lost. Asking makes me cloudy."
+          "text": "I won, and I didn't spill a drop!"
         },
         {
-          "text": "Winning is no big thing. I'll forget it by tomorrow."
+          "text": "I'd jump for joy, but I'd get cloudy."
         },
         {
-          "text": "Your 3-slot item shakes too much. Use a small one.",
+          "text": "Your big item scared me. I stood very still and won.",
           "when": {
             "shelf": [
               {
@@ -2702,15 +2702,15 @@
     "两片": {
       "stall": [
         {
-          "text": "Always two the same. Ask Thick.",
+          "text": "Thin: You're late! Thick: Hi, friend!",
           "who": "薄的"
         },
         {
-          "text": "Want to buy? We both sell.",
+          "text": "Thin: Move over! Thick: I can't. Glue.",
           "who": "厚的"
         },
         {
-          "text": "Who is {seen} next to? Ask Thick.",
+          "text": "Thick: Aw, your {seen}! So tiny!",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2725,7 +2725,7 @@
           }
         },
         {
-          "text": "Those two on your shelf touch.",
+          "text": "Thin: Small items! Thick: Cute items!",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2740,21 +2740,21 @@
           }
         },
         {
-          "text": "You lost? Tell Thick I don't blame it.",
+          "text": "Thin: You lost! Thick: Don't say it!",
           "who": "薄的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won? Tell Thin I saw it.",
+          "text": "Thick: You won! Thin: Don't get soft.",
           "who": "厚的",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "It's almost night. Pick fast.",
+          "text": "Thin: Buy now! Thick: It's so late.",
           "who": "薄的",
           "when": {
             "sky": "late"
@@ -2763,15 +2763,15 @@
       ],
       "fight": [
         {
-          "text": "We both fight tonight. Tell Thin not to press so close.",
+          "text": "Thin: We'll crush you! Thick: Gently, I hope.",
           "who": "厚的"
         },
         {
-          "text": "Tell Thick it was the one who wanted to fight.",
+          "text": "Thin: Go left! Thick: Which left? Thin: The LEFT left!",
           "who": "薄的"
         },
         {
-          "text": "Those two touching items of yours are just like us.",
+          "text": "Thin: Such tiny items. Thick: You were tiny once too.",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2786,7 +2786,7 @@
           }
         },
         {
-          "text": "Your item has a small one inside? Ask if it's a squeeze.",
+          "text": "Thick: It has a little one inside! Thin: Focus, Thick!",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2802,36 +2802,36 @@
           }
         },
         {
-          "text": "You lost last night. Tell Thin not to go easy tonight.",
+          "text": "Thick: Bad night? Thin: Good. I mean, sorry. No, good.",
           "who": "厚的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Is Thick going to push you down tonight? Ask for me.",
+          "text": "Thin: Ready! Thick: I can't find my side. Thin: You're ON it.",
           "who": "薄的"
         },
         {
-          "text": "Tell Thin it stands on the outside tonight.",
+          "text": "Thick: I like this handle. Thin: We're FIGHTING it!",
           "who": "厚的"
         }
       ],
       "you_win": [
         {
-          "text": "We lost. Tell Thick it let go first.",
+          "text": "Thin: Your fault! Thick: Yes. Sorry. Good game!",
           "who": "薄的"
         },
         {
-          "text": "Tell Thin I didn't let go.",
+          "text": "Thin: We almost won. Thick: We didn't, but it was fun!",
           "who": "厚的"
         },
         {
-          "text": "Something shook between us. But we held.",
+          "text": "Thin: I said heavier! Thick: I ate all I could!",
           "who": "薄的"
         },
         {
-          "text": "Your {seen} is held so tight. Don't tell Thin.",
+          "text": "Thin: We lost to your {seen}? Thick: So small and so brave!",
           "who": "厚的",
           "when": {
             "shelf": [
@@ -2846,18 +2846,18 @@
           }
         },
         {
-          "text": "Lost again. Ask Thick if I was leaning wrong.",
+          "text": "Thick: Two wins! Can we be friends? Thin: NO. Maybe.",
           "who": "薄的",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "So we lost. If we held tighter, we couldn't lose.",
+          "text": "Thin: I'm not talking to you. Thick: To me? Thin: To anybody.",
           "who": "厚的"
         },
         {
-          "text": "Those two items side by side look like us.",
+          "text": "Thin: Too many little items! Thick: I said hi to all of them.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2874,26 +2874,26 @@
       ],
       "you_lose": [
         {
-          "text": "We won. Tell Thin I did the pushing.",
+          "text": "Thin: WE WON! Thick: Oh! Was that today?",
           "who": "厚的"
         },
         {
-          "text": "Tell Thick for me: it didn't push at all this time.",
+          "text": "Thin: I did it! Thick: We did it. Thin: Fine. We.",
           "who": "薄的"
         },
         {
-          "text": "Your items hang loose. Wind gets in the gaps.",
+          "text": "Thick: Sorry! Thin: Don't say sorry! Thick: Sorry, Thin.",
           "who": "薄的"
         },
         {
-          "text": "You lost last night too? Tell Thin it didn't look bad.",
+          "text": "Thick: Lost again? Have a hug. Thin: One. Quick.",
           "who": "厚的",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} hangs all alone. Ask Thick if it's cold.",
+          "text": "Thick: I liked your {seen}. Thin: I liked winning.",
           "who": "薄的",
           "when": {
             "shelf": [
@@ -2908,11 +2908,11 @@
           }
         },
         {
-          "text": "We won, so keep quiet. One fight and we split up.",
+          "text": "Thin: I pushed. Thick: I just sat. It worked!",
           "who": "厚的"
         },
         {
-          "text": "We won. Don't tell Thick I'm glad.",
+          "text": "Thin: More water for me! Thick: We share a bucket.",
           "who": "薄的"
         }
       ]
@@ -2920,7 +2920,7 @@
     "挨个儿": {
       "stall": [
         {
-          "text": "Five more tags. The oldest is farther.",
+          "text": "Five more tags. The oldest hangs far back.",
           "when": {
             "flags_all": [
               "挨个儿.松口气"
@@ -2928,7 +2928,7 @@
           }
         },
         {
-          "text": "The rope is paid. One tag less in back.",
+          "text": "The rope is paid off. I took its tag down.",
           "when": {
             "flags_all": [
               "一肚子.气得高兴"
@@ -2936,16 +2936,16 @@
           }
         },
         {
-          "text": "One at a time. You're at the back."
+          "text": "You owe me nothing. I checked twice."
         },
         {
-          "text": "One at a time. You get a spot too."
+          "text": "Hello. That's enough small talk."
         },
         {
-          "text": "One at a time. You're after Drip."
+          "text": "Don't touch the tags. They're in order."
         },
         {
-          "text": "That delivery in {seen} comes first.",
+          "text": "Something in your {seen} isn't yours.",
           "when": {
             "shelf": [
               {
@@ -2959,19 +2959,19 @@
           }
         },
         {
-          "text": "You lost? In order, now. No rush.",
+          "text": "One loss. I wrote it small, to be nice.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won? Last time's business first.",
+          "text": "You won last night. I wrote it down.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "It's dark. Today's tags must wait.",
+          "text": "It's late. I still have 40 tags to read.",
           "when": {
             "sky": "late"
           }
@@ -2979,10 +2979,10 @@
       ],
       "fight": [
         {
-          "text": "I fight you tonight because it's your turn in my order."
+          "text": "Winner gets water. Loser gets a tag."
         },
         {
-          "text": "Your level 3 items went up one level at a time. I trust that.",
+          "text": "Good items. Did you pay for all of them?",
           "when": {
             "shelf": [
               {
@@ -2996,16 +2996,16 @@
           }
         },
         {
-          "text": "All I hang is what 19 houses owe me. They all fight you."
+          "text": "I don't cheat. I'd have to write myself a tag."
         },
         {
-          "text": "In order, yesterday first: you lost.",
+          "text": "You lost last night. You owe yourself a win.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} holds somebody's delivery, right? I can tell.",
+          "text": "Careful with your {seen}. The stuff inside has an owner.",
           "when": {
             "shelf": [
               {
@@ -3020,10 +3020,10 @@
           }
         },
         {
-          "text": "When we're done, I'll hang up a tag for you."
+          "text": "Three buckets. No more, no less. Let's begin."
         },
         {
-          "text": "Your {seen} is on the far outside. You got it last, right?",
+          "text": "I measured your {seen}. Very far out. It's allowed.",
           "when": {
             "shelf": [
               {
@@ -3039,13 +3039,13 @@
       ],
       "you_win": [
         {
-          "text": "I lost. I'll cut a mark on a tag."
+          "text": "You won. I counted again, just in case. You won."
         },
         {
-          "text": "Losing to you goes on my list after losing to Drip."
+          "text": "I lost. I'll hang the tag on myself."
         },
         {
-          "text": "Your {seen} is so heavy. You don't owe me for it, right?",
+          "text": "Your {seen} cost me one win. I'm writing that down.",
           "when": {
             "shelf": [
               {
@@ -3059,36 +3059,36 @@
           }
         },
         {
-          "text": "Two losses in a row. Next time it's your turn to lose.",
+          "text": "Two wins in a row. I need a bigger tag for you.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "The tags on my hoop shook once. None fell."
+          "text": "Fair fight. Don't expect me to look happy."
         },
         {
-          "text": "I lost today and yesterday. Both go on one tag."
+          "text": "Here is your water. Sign here. And here. And here."
         },
         {
-          "text": "I'm not pushing. You won, so you get a mark."
+          "text": "I lost to a handle. Which box do I write that in?"
         }
       ],
       "you_lose": [
         {
-          "text": "I won. But in order: first I cheer for yesterday."
+          "text": "I won. That is all I have to say."
         },
         {
-          "text": "What you owe went on a tag today."
+          "text": "You lost. I can show you the numbers. They're sad."
         },
         {
-          "text": "You lost last night too? That's two, on one tag.",
+          "text": "Two losses. I won't charge you for them.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} hangs too far out. Move it in a little.",
+          "text": "I saw your {seen} out there. Brave. Still, I won.",
           "when": {
             "shelf": [
               {
@@ -3102,10 +3102,10 @@
           }
         },
         {
-          "text": "You don't have to pay this time. It's on a tag."
+          "text": "I was fair. I was also heavier."
         },
         {
-          "text": "Your delivery is almost due. Do that one first.",
+          "text": "You lost, but your delivery is safe. That counts.",
           "when": {
             "shelf": [
               {
@@ -3119,14 +3119,14 @@
           }
         },
         {
-          "text": "You lost. It goes on the tag with yesterday's."
+          "text": "My tags are shaking. That means I'm happy."
         }
       ]
     },
     "先押着": {
       "stall": [
         {
-          "text": "An empty spot in my cabinet. I won't look.",
+          "text": "There's a gap in my cabinet. I can't look.",
           "when": {
             "flags_all": [
               "先押着.放了提手"
@@ -3134,16 +3134,16 @@
           }
         },
         {
-          "text": "Sell to me. I pay one coin extra."
+          "text": "Sell me something. Anything. Please."
         },
         {
-          "text": "Sell me old things. I pay fair."
+          "text": "I pay one coin more. I can't help it."
         },
         {
-          "text": "All that's left with me is safe."
+          "text": "Look, don't touch. Also, don't look."
         },
         {
-          "text": "Sell me {seen}? One coin over the rest.",
+          "text": "Your {seen} would fit in my cabinet.",
           "when": {
             "shelf": [
               {
@@ -3157,13 +3157,13 @@
           }
         },
         {
-          "text": "You lost? Sell one. It'll help.",
+          "text": "You lost? I'll buy your bad memories.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Sell me {seen}. I'll watch it for you.",
+          "text": "Two for one! Sell me your {seen}.",
           "when": {
             "shelf": [
               {
@@ -3177,7 +3177,7 @@
           }
         },
         {
-          "text": "It's dark. I'm closed. Come tomorrow.",
+          "text": "Last chance to sell! I mean, to shop!",
           "when": {
             "sky": "late"
           }
@@ -3185,13 +3185,13 @@
       ],
       "fight": [
         {
-          "text": "All I hang tonight was left here by others."
+          "text": "If you lose, can I buy your shelf? Just asking."
         },
         {
-          "text": "After the fight, don't tip me over. It would all run."
+          "text": "Don't hit the lock. Or the glass. Or my feelings."
         },
         {
-          "text": "That {seen} of yours. Did you leave it with me once?",
+          "text": "How much for your {seen}? Quick, before we start!",
           "when": {
             "shelf": [
               {
@@ -3205,16 +3205,16 @@
           }
         },
         {
-          "text": "I never turned over. I won't tonight."
+          "text": "I locked the cabinet. I checked it. I checked it again."
         },
         {
-          "text": "You won last night. Tonight you pay that back.",
+          "text": "You won last night? I'd love to buy that win.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Those round ones of yours bump around like my lump.",
+          "text": "No balls near the glass! This is a nice shop!",
           "when": {
             "shelf": [
               {
@@ -3228,18 +3228,18 @@
           }
         },
         {
-          "text": "I haven't set a fee. Let's fight one night first."
+          "text": "I'd rather buy than fight. I'm very good at buying."
         }
       ],
       "you_win": [
         {
-          "text": "I lost. ...It's fine. All that's in my cabinet is still here."
+          "text": "You won. Want to sell me the bucket?"
         },
         {
-          "text": "I lost, and I still won't turn over. It would all run off."
+          "text": "Fine. I still have more spoons than you."
         },
         {
-          "text": "Your {seen} is heavy. I'd give five coins to keep it.",
+          "text": "Name your price for your {seen}. I'll cry, but I'll pay.",
           "when": {
             "shelf": [
               {
@@ -3253,16 +3253,16 @@
           }
         },
         {
-          "text": "That's two nights. Let's keep the losses here for now.",
+          "text": "Two wins? You should really start a collection.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "The one in my cabinet moved a little. It saw that too."
+          "text": "I lost. Did anything fall out of my cabinet?"
         },
         {
-          "text": "Those round ones of yours. I wish I could lock up just one.",
+          "text": "A ball rolled into my drawer. It lives there now.",
           "when": {
             "shelf": [
               {
@@ -3276,21 +3276,21 @@
           }
         },
         {
-          "text": "I lost, so forget the fee. Let's keep it here for now."
+          "text": "My wood is scratched! Do you know what that costs?"
         }
       ],
       "you_lose": [
         {
-          "text": "I won. Sell me something, and I'll be good to you."
+          "text": "I won! I'd put it in the cabinet if I could."
         },
         {
-          "text": "You lost last night too? Sell one. Times will get better.",
+          "text": "You lost again? Come sell me something. It helps.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Will you sell that {seen}? I pay well.",
+          "text": "I won, and I still want your {seen}.",
           "when": {
             "shelf": [
               {
@@ -3304,13 +3304,13 @@
           }
         },
         {
-          "text": "Don't worry about losing. Look, all your things are here."
+          "text": "My collection is safe. That's the real win."
         },
         {
-          "text": "The handle in my cabinet used to lose a lot, too."
+          "text": "I beat you with the cabinet closed. Imagine it open."
         },
         {
-          "text": "That stuck delivery of yours should have come to me sooner.",
+          "text": "You have a thing stuck in a thing. I'm jealous.",
           "when": {
             "shelf": [
               {
@@ -3324,14 +3324,14 @@
           }
         },
         {
-          "text": "I won, and I still won't open up. Nobody sees inside."
+          "text": "I'm only a counter, and I beat you. Good for me!"
         }
       ]
     },
     "过堂": {
       "stall": [
         {
-          "text": "My bend stopped ringing. So quiet.",
+          "text": "My bend stopped ringing. It's so quiet!",
           "when": {
             "flags_all": [
               "过堂.不响了"
@@ -3339,16 +3339,16 @@
           }
         },
         {
-          "text": "One coin a message, word for word."
+          "text": "Flip said you're nice. I added that part."
         },
         {
-          "text": "\"Tomorrow's rival is saving up.\""
+          "text": "I know everything! Except the endings."
         },
         {
-          "text": "Sack says, \"Come eat.\" Are you going?"
+          "text": "Somebody said hi to you. I forgot who."
         },
         {
-          "text": "They say \"your {seen} is too big\".",
+          "text": "Everybody talks about your {seen}!",
           "when": {
             "shelf": [
               {
@@ -3362,19 +3362,19 @@
           }
         },
         {
-          "text": "\"The handle lost.\" They all say it.",
+          "text": "I heard you lost. I heard it 20 times.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "\"The handle won.\" That one moves slow.",
+          "text": "You won! I told the street before you did.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Almost night. All talk is of tonight.",
+          "text": "Evening news! It's evening. That's all.",
           "when": {
             "sky": "late"
           }
@@ -3382,13 +3382,13 @@
       ],
       "fight": [
         {
-          "text": "\"We fight the handle tonight.\" My own shelf said that."
+          "text": "Sack says you'll lose. I'm only the messenger!"
         },
         {
-          "text": "I have no opinion. The things I hang have none either."
+          "text": "I told everyone about this fight. No pressure!"
         },
         {
-          "text": "\"Your {seen} is soft and easy to beat.\" I didn't say that.",
+          "text": "Not your {seen}! With mud in me, I can't talk!",
           "when": {
             "shelf": [
               {
@@ -3402,16 +3402,16 @@
           }
         },
         {
-          "text": "\"It lost last night.\" I'm passing it on as I heard it.",
+          "text": "I won't say what they said about last night. It was long.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Win or lose, I don't care. I just carry messages."
+          "text": "Everybody is waiting for the news. Let's make some!"
         },
         {
-          "text": "\"It carries somebody's thing inside.\" Guess who said it.",
+          "text": "You deliver things too? Are you after my job?",
           "when": {
             "shelf": [
               {
@@ -3426,18 +3426,18 @@
           }
         },
         {
-          "text": "My bend rings a lot. Never mind it."
+          "text": "Thin & Thick say hi. One of them says bye."
         }
       ],
       "you_win": [
         {
-          "text": "I lost. Both ends say so."
+          "text": "I lost? Who told you that? Oh, I was there."
         },
         {
-          "text": "\"The handle won.\" I passed it on, word for word."
+          "text": "When I tell this story, I'm going to win."
         },
         {
-          "text": "They say your {seen} \"pushes down so hard\". Their words.",
+          "text": "Balloon warned me about your {seen}. I forgot to listen.",
           "when": {
             "shelf": [
               {
@@ -3451,16 +3451,16 @@
           }
         },
         {
-          "text": "\"It won again?\" I carried that one twice today.",
+          "text": "You won AGAIN? The street will talk all night!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Bad news moves fast. This is good news, so it's slow."
+          "text": "You won. I'm so full of news, I could burst!"
         },
         {
-          "text": "\"Did that thing inside really get delivered?\" They ask.",
+          "text": "Who's the delivery for? I won't tell. I'll try not to.",
           "when": {
             "shelf": [
               {
@@ -3475,21 +3475,21 @@
           }
         },
         {
-          "text": "My bend rang just now. It wasn't about you."
+          "text": "I was winning! Then I heard a secret and stopped."
         }
       ],
       "you_lose": [
         {
-          "text": "\"The handle lost.\" I'll pass that one on a bit later."
+          "text": "I won! Wait until Bell hears! Everyone will hear!"
         },
         {
-          "text": "\"It lost last night too.\" I already passed that on.",
+          "text": "You lost again. I'll tell everybody you had a cold.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "\"Its {seen} never made a sound.\" Their words, not mine.",
+          "text": "Your {seen} said a bad word when I won.",
           "when": {
             "shelf": [
               {
@@ -3503,13 +3503,13 @@
           }
         },
         {
-          "text": "News of a loss costs the same as a win. It just moves faster."
+          "text": "News! I won! That's the whole news. I love it."
         },
         {
-          "text": "Sack says, \"You lost? Come eat.\" Message delivered."
+          "text": "They said I couldn't win. I said that too, actually."
         },
         {
-          "text": "\"Too much on the outside.\" I won't say who said it.",
+          "text": "You hung your things so far out, I heard them scream.",
           "when": {
             "shelf": [
               {
@@ -3523,23 +3523,23 @@
           }
         },
         {
-          "text": "I have no opinion. The others have all the opinions."
+          "text": "Good fight! I'll be nice when I tell the others."
         }
       ]
     },
     "没拆": {
       "stall": [
         {
-          "text": "All wrapped up nicely. Take your pick."
+          "text": "Hello! All good! Why do you ask?"
         },
         {
-          "text": "Open it after you buy. I won't look."
+          "text": "Do you like my paper? I fold it myself."
         },
         {
-          "text": "Look at me. ...You stopped for a bit."
+          "text": "What's inside me? Nobody knows. Not me!"
         },
         {
-          "text": "{seen} would look so nice wrapped.",
+          "text": "I could wrap your {seen} so nicely!",
           "when": {
             "shelf": [
               {
@@ -3553,19 +3553,19 @@
           }
         },
         {
-          "text": "You lost? Wrapped things don't lose.",
+          "text": "You lost? Me too, once. I'm fine! Fine!",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You won. They all say you're \"all good\".",
+          "text": "You won? I hid the whole time. Great job!",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Yours are empty too? We're the same.",
+          "text": "Big empty items? I like that. No reason!",
           "when": {
             "shelf": [
               {
@@ -3582,13 +3582,13 @@
       ],
       "fight": [
         {
-          "text": "I'm fighting tonight. They say I'm easy to carry. Watch."
+          "text": "All good! I'm not shaking. The plank is shaking."
         },
         {
-          "text": "Hear that? I hang up without a sound. I'm packed tight."
+          "text": "Please don't rip my paper. It's my best one."
         },
         {
-          "text": "Is your {seen} wrapped up too? It looks like it.",
+          "text": "Your {seen} won't hurt much, right? Right?",
           "when": {
             "shelf": [
               {
@@ -3602,16 +3602,16 @@
           }
         },
         {
-          "text": "You won last night. Winners all say I'm all good.",
+          "text": "You won last night? I should have stayed in bed.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "After the fight, don't stare at me."
+          "text": "Nobody has opened me yet. Let's keep it that way!"
         },
         {
-          "text": "Your items are empty inside too. Tonight, nobody laughs.",
+          "text": "All your big items are empty? I won't tell anyone.",
           "when": {
             "shelf": [
               {
@@ -3626,18 +3626,18 @@
           }
         },
         {
-          "text": "My label is smudged, so I'm a rush parcel. I'll rush to win."
+          "text": "I've never done this before! I mean, I have! Twice!"
         }
       ],
       "you_win": [
         {
-          "text": "I lost. ...But I lost nicely, right?"
+          "text": "I lost, but look! Not one wrinkle!"
         },
         {
-          "text": "I shook, and nothing rattled. No rattle is good."
+          "text": "All good! Totally good! Can somebody hold me?"
         },
         {
-          "text": "Your {seen} is heavy. Just right for pushing me down.",
+          "text": "Your {seen} scared the tape off me.",
           "when": {
             "shelf": [
               {
@@ -3651,16 +3651,16 @@
           }
         },
         {
-          "text": "Lost again? They all say I'm letting you win.",
+          "text": "Two wins in a row? I'm so glad it's over.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "You won? That shows I can take a lot of weight."
+          "text": "Is there a hole in my back? Be honest. No, don't!"
         },
         {
-          "text": "Your items are empty inside too. So how did you win?",
+          "text": "You won with empty items! So being empty is okay?",
           "when": {
             "shelf": [
               {
@@ -3674,24 +3674,24 @@
           }
         },
         {
-          "text": "They all say I lost nicely. \"Nicely\" is good, right?"
+          "text": "You're very strong! Please put me down gently now."
         }
       ],
       "you_lose": [
         {
-          "text": "I won? That shows there's something in me."
+          "text": "I won? I mean, of course I won! Did I?"
         },
         {
-          "text": "I won. That shows I'm fine goods, and I hold things down."
+          "text": "Sorry! I didn't mean to win! Well, maybe a little."
         },
         {
-          "text": "You lost last night too? All good. ...I didn't stop.",
+          "text": "You lost again? I feel awful. I won't even cheer.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Your {seen} would look nice wrapped up.",
+          "text": "Your {seen} tried so hard! I almost lost!",
           "when": {
             "shelf": [
               {
@@ -3705,10 +3705,10 @@
           }
         },
         {
-          "text": "I won! See? Could an empty thing win?"
+          "text": "I stayed closed AND I won! Best day ever!"
         },
         {
-          "text": "Your empty items are just like me. Such a shame.",
+          "text": "Maybe put something inside your big items? Just an idea!",
           "when": {
             "shelf": [
               {
@@ -3722,14 +3722,14 @@
           }
         },
         {
-          "text": "Stop staring at me. Nobody has to check a winner."
+          "text": "My heart is beating so fast! Do I have a heart?"
         }
       ]
     },
     "掂掂": {
       "stall": [
         {
-          "text": "Worn holes are never that even.",
+          "text": "Holes this neat? Somebody made them.",
           "when": {
             "flags_all": [
               "掂掂.看过垫背"
@@ -3737,7 +3737,7 @@
           }
         },
         {
-          "text": "Is \"FULL\" up? I never weighed it.",
+          "text": "Jar says it's full. I never weighed it.",
           "when": {
             "flags_all": [
               "封口.收了满"
@@ -3745,19 +3745,19 @@
           }
         },
         {
-          "text": "One item is a level higher. Look."
+          "text": "Get on. Hmm. You weigh zero. Eat more."
         },
         {
-          "text": "Come, step on. I'll weigh you."
+          "text": "Next! Oh, only you. Come in."
         },
         {
-          "text": "Don't hang too much. Which one?",
+          "text": "Say \"aah\". Good. That was useless.",
           "when": {
             "open": "nest"
           }
         },
         {
-          "text": "{seen} has an old flaw. Let me see.",
+          "text": "I checked your {seen}. Bad news. Ask Flip!",
           "when": {
             "shelf": [
               {
@@ -3771,13 +3771,13 @@
           }
         },
         {
-          "text": "You lost? I'll write you a note.",
+          "text": "You lost. It hurts. You'll live.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "{seen} is heavy. Don't praise it.",
+          "text": "Your {seen} passed every test. Wow.",
           "when": {
             "shelf": [
               {
@@ -3791,7 +3791,7 @@
           }
         },
         {
-          "text": "Almost night. Only rush cases now.",
+          "text": "It's late. Have you stretched today?",
           "when": {
             "sky": "late"
           }
@@ -3799,13 +3799,13 @@
       ],
       "fight": [
         {
-          "text": "All I hang tonight was treated by me first."
+          "text": "This will hurt a little. That's what doctors say."
         },
         {
-          "text": "Don't rush. Don't be greedy. Stay calm when you're ahead."
+          "text": "I weighed you twice. The number was zero. Good luck."
         },
         {
-          "text": "I checked your {seen} before. It's doing fine.",
+          "text": "Did you lift your {seen} alone? Bad for your back.",
           "when": {
             "shelf": [
               {
@@ -3819,16 +3819,16 @@
           }
         },
         {
-          "text": "You lost last night. Don't rush at the start tonight.",
+          "text": "You lost last night. Are you sleeping enough?",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "Don't come see me after. No patients today."
+          "text": "Did you warm up? You should. I already did."
         },
         {
-          "text": "Don't hang your item with the flaw on the outside.",
+          "text": "One of your items is sick. Keep it away from mine.",
           "when": {
             "shelf": [
               {
@@ -3842,15 +3842,15 @@
           }
         },
         {
-          "text": "I'm small and weigh little. I'll beat you with a note."
+          "text": "Breathe in. Breathe out. Now lose."
         }
       ],
       "you_win": [
         {
-          "text": "I lost. I'll write a note for myself."
+          "text": "I lost. The doctor needs a doctor."
         },
         {
-          "text": "Your {seen} is heavier than I thought.",
+          "text": "No cure for your {seen}. I looked everywhere.",
           "when": {
             "shelf": [
               {
@@ -3864,19 +3864,19 @@
           }
         },
         {
-          "text": "That's two nights. I'll write myself a note: \"solid\".",
+          "text": "Two wins? That's good for your heart. Bad for mine.",
           "when": {
             "last_night": "win"
           }
         },
         {
-          "text": "Losers shouldn't talk. ...That didn't count."
+          "text": "You weigh nothing and you won. That's not science."
         },
         {
-          "text": "My bottom wore through once. Don't push there."
+          "text": "I'm fine. Doctors are never sick. Where's my bed?"
         },
         {
-          "text": "I weighed your level 3 items too light.",
+          "text": "Your items are in better shape than I am.",
           "when": {
             "shelf": [
               {
@@ -3890,21 +3890,21 @@
           }
         },
         {
-          "text": "I lost, but I still write notes and I still charge."
+          "text": "Good win. Now lie down before you fall down."
         }
       ],
       "you_lose": [
         {
-          "text": "I won. Don't be sad, and don't count it over at night."
+          "text": "You need more weight. That's not an insult. It's math."
         },
         {
-          "text": "You lost last night too? That's just how you're built.",
+          "text": "Two losses in a row. I order you to take a nap.",
           "when": {
             "last_night": "lose"
           }
         },
         {
-          "text": "You'd do better if you took your {seen} down.",
+          "text": "Your {seen} needed rest, not a fight.",
           "when": {
             "shelf": [
               {
@@ -3918,13 +3918,13 @@
           }
         },
         {
-          "text": "For your case, I'll write \"will get better\"."
+          "text": "I'm small, but I'm heavy. It's all healthy food."
         },
         {
-          "text": "Don't blame the shelf. Don't blame the rival. Sleep."
+          "text": "You'll feel better in the morning. I feel great now."
         },
         {
-          "text": "That delivery item is too full. Don't pack so much.",
+          "text": "You fight AND deliver things? That's too much work.",
           "when": {
             "shelf": [
               {
@@ -3939,7 +3939,7 @@
           }
         },
         {
-          "text": "I won, so no fee. Call this one a free checkup."
+          "text": "No crying on the scale, please. It changes the number."
         }
       ]
     }

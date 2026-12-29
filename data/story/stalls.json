@@ -5,264 +5,264 @@
     "一堆": {
       "open": [
         {
-          "text": "All small. One slot each. Easy to fit."
+          "text": "Small things only! We can't lift more!"
         },
         {
-          "text": "About 40 of us run this shop. Pick!"
+          "text": "Welcome! Who's talking? Me! No, me!"
         },
         {
-          "text": "Small items are cheap and easy."
+          "text": "Small shop, small items, forty bosses."
         },
         {
-          "text": "Buy one! We all agreed on it."
+          "text": "Buy two! No, one! We're still voting."
         }
       ]
     },
     "倒倒": {
       "open": [
         {
-          "text": "Which one needs fixing? You say."
+          "text": "Parts! Fixes! Come up! Or down!"
         },
         {
-          "text": "See a part you like? You say."
+          "text": "Parts, two to four coins! I fix flaws!"
         },
         {
-          "text": "Two to four coins a part. Look."
+          "text": "If it's broken, I'm happy! Come in!"
         },
         {
-          "text": "Got a flaw? I can take it off."
+          "text": "My shop sign is upside down? It's perfect!"
         }
       ]
     },
     "浅浅": {
       "open": [
         {
-          "text": "Quick! All one coin off!"
+          "text": "One coin off! I forgot the old price!"
         },
         {
-          "text": "Just these. No rerolls. Pick fast!"
+          "text": "All cheaper! But no rerolls, sorry!"
         },
         {
-          "text": "Pick fast! Nothing stays with me."
+          "text": "Welcome! Or goodbye! Did you pay yet?"
         },
         {
-          "text": "Good timing! New things floated in."
+          "text": "Quick, take it! It's wet, but it's good!"
         }
       ]
     },
     "晒两天": {
       "open": [
         {
-          "text": "Just set up for now. Two more days."
+          "text": "All dry, light and ready to go. Like me!"
         },
         {
-          "text": "All dried out, so they're light."
+          "text": "Last sale ever! Same as yesterday."
         },
         {
-          "text": "It's windy. Look fast, or they float."
+          "text": "Everything here is light. Easy to carry."
         },
         {
-          "text": "Dry and light, easy to take."
+          "text": "Come in. Mind my bags. Buy something."
         }
       ]
     },
     "一肚子": {
       "open": [
         {
-          "text": "Buy what? No buying, no looking!"
+          "text": "Don't touch that! Unless you're buying!"
         },
         {
-          "text": "Buy fast! I'm in a bad mood!"
+          "text": "A customer! Finally! I mean, go away!"
         },
         {
-          "text": "Looking? Then buy! ...Don't go."
+          "text": "My own prices make me angry! Buy now!"
         },
         {
-          "text": "Bad mood today. Pick fast and go!"
+          "text": "Buy something before I float off!"
         }
       ]
     },
     "响得很": {
       "open": [
         {
-          "text": "I already yelled tonight's fights!"
+          "text": "Don't tell anyone, but I'm OPEN!"
         },
         {
-          "text": "Ask louder! I can't hear quiet."
+          "text": "My prices are low. My voice is NOT!"
         },
         {
-          "text": "You're here! One yell and they all know!"
+          "text": "DING DING! A customer! That's YOU!"
         },
         {
-          "text": "Want to buy? Say it LOUD!"
+          "text": "Touch anything! I'll YELL if it breaks."
         }
       ]
     },
     "隔代": {
       "open": [
         {
-          "text": "Look, one is the same as yours.",
+          "text": "We always have one item you already own!",
           "trait": true
         },
         {
-          "text": "Little One is here too. Pick one."
+          "text": "Welcome! Please don't shake the shop!"
         },
         {
-          "text": "Small ones, like my kids used to be."
+          "text": "Little One picked the prices. Be nice!"
         },
         {
-          "text": "I saved one that matches yours.",
+          "text": "You already own one of these! Get a twin!",
           "trait": true
         },
         {
-          "text": "Pick a small one. Easy to carry."
+          "text": "Look inside! Then look inside that!"
         }
       ]
     },
     "撑着": {
       "open": [
         {
-          "text": "It's awful. Big items all over. Take some."
+          "text": "Only big things here. I like big."
         },
         {
-          "text": "All big items. They fill the place."
+          "text": "Buy something! I can't close my top!"
         },
         {
-          "text": "The heavy ones are here. I sit and sell."
+          "text": "Take your time. I'm not getting up."
         },
         {
-          "text": "Buy one, and I get a bit more room."
+          "text": "Please buy it all. Then I'll get more."
         }
       ]
     },
     "沾光": {
       "open": [
         {
-          "text": "All this stuck to me from other houses."
+          "text": "Everything here stuck to me. Buy some!"
         },
         {
-          "text": "All borrowed. Sold out? I borrow more."
+          "text": "Best friend price! It's the normal price."
         },
         {
-          "text": "Each one has a story. Lean in and look."
+          "text": "See something you like? Pull hard."
         },
         {
-          "text": "Don't pull at me. Pick, and I'll peel."
+          "text": "Pipe shops here! Well, Pipe said hi once."
         }
       ]
     },
     "漏网": {
       "open": [
         {
-          "text": "Fallen things, cheap. One is half off."
+          "text": "One thing is half price. I forget which."
         },
         {
-          "text": "If it falls to me, it's mine."
+          "text": "It fell. I caught it. You buy it."
         },
         {
-          "text": "I live at the bottom, so I get it all."
+          "text": "Take a look. I'll be right here. Always."
         },
         {
-          "text": "The half-off one? First come, first get."
+          "text": "I'm half asleep, but the shop is open."
         }
       ]
     },
     "两片": {
       "open": [
         {
-          "text": "Our goods always have one pair.",
+          "text": "Thin: Two are the same! Thick: Merge!",
           "trait": true
         },
         {
-          "text": "Two the same? Merge them into one.",
+          "text": "Thick: These two match. Thin: Buy both!",
           "trait": true
         },
         {
-          "text": "Pick one. We both take the coins."
+          "text": "Thin: No touching! Thick: Touch a bit."
         },
         {
-          "text": "Our price is the same. Ask just once."
+          "text": "Thin: Shop fast! Thick: Stay for dinner!"
         }
       ]
     },
     "挨个儿": {
       "open": [
         {
-          "text": "One at a time. There's a line."
+          "text": "Look, pick, pay. In that order."
         },
         {
-          "text": "See one you like? I'll mark a tag."
+          "text": "This is my happy face. Buy something."
         },
         {
-          "text": "Yesterday's tags are done. You're next."
+          "text": "No borrowing. I have enough tags."
         },
         {
-          "text": "One tag is one thing owed. I keep them."
+          "text": "Coins here. Questions nowhere."
         }
       ]
     },
     "先押着": {
       "open": [
         {
-          "text": "Sell to me. I pay the most."
+          "text": "I buy old, broken and ugly. Show me!"
         },
         {
-          "text": "Sell it to me for one coin extra."
+          "text": "Want to buy? Really? Not sell?"
         },
         {
-          "text": "Old things too. Go on, sell."
+          "text": "Don't lean on me. I'm the shop."
         },
         {
-          "text": "Nobody else pays as much as I do."
+          "text": "If you buy something, I'll miss it."
         }
       ]
     },
     "过堂": {
       "open": [
         {
-          "text": "One coin a message, word for word."
+          "text": "One coin, and I talk about your rival!"
         },
         {
-          "text": "I just saw tomorrow's rival. Want to hear?"
+          "text": "Shop first. Talk second. No, talk first!"
         },
         {
-          "text": "I give no tips. Just their own words."
+          "text": "Welcome! Stump says the prices are good."
         },
         {
-          "text": "Good news, bad news, I pass it all on."
+          "text": "My news is fresh. My goods are okay."
         }
       ]
     },
     "没拆": {
       "open": [
         {
-          "text": "All wrapped up nicely. Buy away."
+          "text": "Welcome! Buy anything! Except me!"
         },
         {
-          "text": "All good items. Take your pick."
+          "text": "Please be gentle with the goods. And me."
         },
         {
-          "text": "Look them over. Like one? Buy it."
+          "text": "Shops make me nervous. This one's mine!"
         },
         {
-          "text": "Wrapped tight, so they must be full."
+          "text": "If you hear a noise, it wasn't me."
         }
       ]
     },
     "掂掂": {
       "open": [
         {
-          "text": "I picked one. It's a level higher.",
+          "text": "One item here is a level higher. Find it!",
           "trait": true
         },
         {
-          "text": "Come, let me weigh your things first."
+          "text": "Sit. Does this hurt? No? Then shop."
         },
         {
-          "text": "One not working well? Let me see it."
+          "text": "Doctor's orders: buy something."
         },
         {
-          "text": "The one a level higher is right here.",
+          "text": "I gave one item vitamins. It grew a level!",
           "trait": true
         }
       ]
@@ -270,32 +270,32 @@
     "别晃": {
       "open": [
         {
-          "text": "Ask away. One question each visit."
+          "text": "One question per visit. Take your time."
         },
         {
-          "text": "Sit, don't touch me. Your question?"
+          "text": "I know who you fight tomorrow. Just ask."
         },
         {
-          "text": "You walk softly. My water's clear. Ask."
+          "text": "Welcome. Look at everything twice."
         },
         {
-          "text": "Ask, then go. Don't shake me."
+          "text": "Everything here was washed. By me."
         }
       ]
     },
     "拿着呢": {
       "open": [
         {
-          "text": "Too much to carry? Leave it with me."
+          "text": "Leave your things here. I won't move."
         },
         {
-          "text": "Leave it here. I never drop a thing."
+          "text": "Three nights. I keep it safe. I promise."
         },
         {
-          "text": "I hold other houses' things well, too."
+          "text": "Everything is for sale. Not the rock."
         },
         {
-          "text": "Back in three nights, or who knows."
+          "text": "You may look. You may also blink."
         }
       ]
     }
