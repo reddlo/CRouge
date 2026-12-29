@@ -8,8 +8,8 @@ const A := preload("res://src/systems/assemble.gd")
 func test_add_dent(t) -> void:
 	var r := S.add_dent(H.hand(1, "gundan"), {"id": "jian"})
 	t.passed(r, "加一道")
-	t.refused(S.add_dent(r["item"], {"id": "jian"}), "已经有这个强化", "同一道不加两次")
-	t.refused(S.add_dent(H.hand(1, "gundan"), {"id": "meiyou"}), "没有这种", "不存在的痕")
+	t.refused(S.add_dent(r["item"], {"id": "jian"}), "already has this perk", "同一道不加两次")
+	t.refused(S.add_dent(H.hand(1, "gundan"), {"id": "meiyou"}), "no such perk", "不存在的痕")
 
 
 func test_after_loss_kinds(t) -> void:

@@ -1,6 +1,6 @@
 {
   "id": "biehuang_big",
-  "title": "大的一过来",
+  "title": "When a Big One Comes",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "清水瓶水清的时候能告诉你明晚的事。可你那件三格的物品一靠近，它就浑了。",
+  "stage": "When Bottle's water is clear, it can tell you about tomorrow night. But your 3-slot item makes it cloudy.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "别晃",
-      "text": "那件大的别过来。它一走近，我底下的泥就往上翻。"
+      "text": "Keep that big one away, please. When it comes close, the mud at my bottom comes up."
     },
     {
       "who": "别晃",
-      "text": "今天只答一句。问完请回，我好接着沉。"
+      "text": "I'll answer one question today. Then please go, so I can settle again."
     }
   ],
   "choices": [
     {
-      "text": "把{big}放到板缝口外头",
+      "text": "Put {big} outside the gap",
       "need": [],
       "now": [
         {
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "清了。明晚是{next_foe}。「{next_trick}」好了，请回。"
+        "text": "I'm clear. Tomorrow night it's {next_foe}. \"{next_trick}\" That's it. Please go."
       },
       "later": []
     },
     {
-      "text": "只问明晚",
+      "text": "Ask only about tomorrow",
       "need": [],
       "now": [
         {
@@ -77,12 +77,12 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "明晚是{next_foe}。再往后，浑的，看不见。"
+        "text": "Tomorrow night it's {next_foe}. Past that, it's cloudy and I can't see."
       },
       "later": []
     },
     {
-      "text": "晃它一下",
+      "text": "Shake Bottle once",
       "need": [],
       "now": [
         {
@@ -95,8 +95,8 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "那晚……",
-        "aside": "泥全翻上来了。它两天不开门。"
+        "text": "That night...",
+        "aside": "All the mud comes up. Bottle stays closed for two days."
       },
       "later": []
     }

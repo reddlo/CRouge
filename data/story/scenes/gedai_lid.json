@@ -1,6 +1,6 @@
 {
   "id": "gedai_lid",
-  "title": "老三的盖子",
+  "title": "Middle Box's Lid",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,16 +20,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "木盒翻出一只小盖子，是老三走的时候忘带的，想托你送去最低处那家。",
+  "stage": "The Boxes found a small lid that Middle Box forgot. They want it taken to the Bottom.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "老三在低处出息了，就是缺个盖子。盖上睡得踏实。"
+      "text": "Middle Box is doing great down low. It just needs its lid. You sleep better with one."
     },
     {
       "who": "小的",
-      "text": "那家有盖子。",
+      "text": "That house has lids.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -38,11 +38,11 @@
     },
     {
       "who": "隔代",
-      "text": "那是那家的。老三得有自己的。"
+      "text": "Those are that house's lids. Middle Box needs its own."
     },
     {
       "who": null,
-      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -52,7 +52,7 @@
   ],
   "choices": [
     {
-      "text": "收下盖子，送去最低处那家",
+      "text": "Take the lid to the Bottom",
       "need": [
         {
           "belly_empty": 1
@@ -68,12 +68,12 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "放好。别让它在你那件物品里翻过来，一翻它就当是到了。"
+        "text": "Keep it safe. If it flips over inside your item, it'll think it's there already."
       },
       "later": []
     },
     {
-      "text": "把盖子盖到小的身上",
+      "text": "Put the lid on Little One",
       "need": [],
       "now": [
         {
@@ -82,8 +82,8 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "黑。",
-        "aside": "木盒看了半天，把盖子往正里推了推。"
+        "text": "Dark.",
+        "aside": "The Boxes look for a long time. Then they push the lid a bit more to the center."
       },
       "later": [
         {
@@ -91,7 +91,7 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "小的昨晚盖着睡的，睡得踏实。……它本来就踏实。"
+            "text": "Little One slept with the lid on last night, and slept well. ...It always sleeps well."
           }
         }
       ],
@@ -102,13 +102,13 @@
       }
     },
     {
-      "text": "拿盖子去封口坛门口比",
+      "text": "Hold the lid up to Jar's",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "这只盖子比封口坛那只小三圈。大小不一样，样子一样。"
+        "aside": "This lid is three sizes smaller than Jar's. The size is different, but the shape is the same."
       },
       "later": []
     }

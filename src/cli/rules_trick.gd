@@ -3,7 +3,6 @@
 ## 列出它对我这边做过什么（按物品分），再拿 trick 那句里的动词、物品名去对：
 ##   - 招里说的动作，二十场一次也没对我做过；
 ##   - 招里点名的物品，二十场一次也没动过；
-##   - 招里说「不碰你」，却碰过；
 ##   - 对我做得最多的那件事，招里一个字没提（只列出来，算提醒）。
 ## 用法：Godot_console --headless --path . --script res://src/cli/rules_trick.gd [-- --only=d3-01] [-- --all] [-- --json=res://路径]
 ## 默认只印对不上的；--all 每套都印。
@@ -25,17 +24,11 @@ const SAY := {
 	"减·掉": "让我的块掉进水里", "移·并": "并我的块", "钉": "钉住我的块", "加·钉": "钉住我的块", "抢": "抢我的声",
 	"减·漏": "漏掉我的块", "落·糊掉下来": "糊掉下来的软泥落在我这边", "加·百分比": "改我物品的力道", "断": "洒掉我斗里的水", "斗": "改我的斗",
 }
-## 招里的字 → 要见到的事（任一）
+## 招里的词 → 要见到的事（任一）
 const WORDS := {
-	"糊": ["口·糊"], "盖": ["口·盖"], "敲": ["减·敲"], "劈": ["移·裂", "减·裂"], "裂": ["移·裂", "减·裂"],
-	"吞": ["减·吞"], "抽": ["抽"], "换": ["移·换"], "戳": ["减·戳"], "按住": ["加·按住"], "吹": ["移·吹"],
-	"推": ["减·推", "移·推"], "冲": ["减·推", "移·推", "减·敲"], "钉": ["钉", "加·钉"], "洒": ["断"],
-	# 15-plain-text 的新说法
-	"减速": ["口·糊"], "封住": ["口·盖"], "固定": ["钉", "加·钉"], "削": ["减·敲"], "吃掉": ["减·吞"],
-	"拆": ["移·裂", "减·裂"], "戳破": ["减·戳"], "倒退": ["抽"], "交换": ["移·换"], "气泡": ["落·气", "减·戳", "移·吹"],
-	"推不走": ["加·按住"],
+	"slow": ["口·糊"], "slows": ["口·糊"], "slowed": ["口·糊"], "freezes": ["口·盖"], "cuts": ["减·敲"], "splits": ["移·裂", "减·裂"],
+	"eats": ["减·吞"], "pushes": ["减·推", "移·推"], "drags": ["减·推"], "washes": ["减·推"], "bubbles": ["落·气"], "stops": ["断"],
 }
-const HANDS_OFF := ["不碰你", "不动你", "不惹你", "碰都不碰"]
 
 
 func _init() -> void:
@@ -182,50 +175,12 @@ func _judge(cat: RefCounted, s: Dictionary, seen: Dictionary) -> Array:
 	for name in by_name:
 		if trick.contains(name) and int(by_name[name]["any"]) == 0:
 			out.append("招里点名的%s，%d 场一次也没动过" % [name, FIGHTS])
-	for h in HANDS_OFF:                                # 「某某不碰你」只管同一句里点名的那几件；没点名就管整套
-		if not trick.contains(h):
-			continue
-		var clause := ""
-		for part in RegEx.create_from_string("[，。；！？]").sub(trick, "|", true).split("|"):
-			if part.contains(h):
-				clause = part
-		var named: Array = by_name.keys().filter(func(n): return clause.contains(n))
-		var touched := {}
-		for name in (named if not named.is_empty() else by_name.keys()):
-			for label in by_name[name]["me"]:
-				touched[label] = int(touched.get(label, 0)) + int(by_name[name]["me"][label])
-		if not touched.is_empty():
-			out.append("招里说「%s」，可它对我做过：%s" % [h, _list(touched)])
 	return out
 
 
-## 这句里「你」是被做的那个：「糊你」「你最重那堆」算；「你推它」「你舀到半截」里你是动手的，不算。
-const YOU_DO := ["推", "敲", "舀", "拿", "摆", "挂", "压", "多", "就", "也", "要", "会", "能", "一", "买"]
-
-
-func _you_object(c: String) -> bool:
-	var at := c.find("你")
-	while at >= 0:
-		if not c.substr(at + 1, 1) in YOU_DO:
-			return true
-		at = c.find("你", at + 1)
-	return false
-
-
-## 招里说它对「你」做了 w：按逗号句号分句，句子里有「你」、而且「你」不是打头的主语（「你推它敲它的块」是说你），
-## 才算。「不糊你」「糊不上」这类否定，「敲洒」里的敲（是敲锣），不算。
+## 招里说它对「你」做了 w：整词出现，后面跟着 your、你的物品（the item across from it）或 you 才算。
 func _says_to_me(trick: String, w: String) -> bool:
-	for part in RegEx.create_from_string("[，。；、！？]").sub(trick, "|", true).split("|"):
-		var c: String = part
-		var at := c.find(w)
-		if at < 0 or not _you_object(c):
-			continue
-		if at > 0 and c.substr(at - 1, 1) in ["不", "没", "别"]:
-			continue
-		if c.substr(at + w.length(), 1) == "不" or (w == "敲" and c.substr(at + 1, 1) == "洒"):
-			continue
-		return true
-	return false
+	return RegEx.create_from_string("\\b%s\\b.*\\b(?:your?|the item across)\\b" % w).search(trick) != null
 
 
 func _list(d: Dictionary) -> String:

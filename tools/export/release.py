@@ -226,7 +226,7 @@ def add_papers(tree: Path, stage: Path, version: str, ref: str) -> None:
     (stage / "LICENSES").mkdir(exist_ok=True)
     for extra in sorted((tree / "tools/audio/LICENSES").glob("*.md")):  # 声音线维护的来源表，原样带上
         shutil.copy2(extra, stage / "LICENSES" / extra.name)
-    for name, target in (("CREDITS.txt", "CREDITS.txt"), ("README-player.txt", "说明.txt")):
+    for name, target in (("CREDITS.txt", "CREDITS.txt"), ("README-player.txt", "README.txt")):
         src = tree / "tools/export" / name
         if src.exists():
             (stage / target).write_text(src.read_text(encoding="utf-8").replace("{version}", version), encoding="utf-8-sig")

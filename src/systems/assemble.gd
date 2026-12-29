@@ -53,7 +53,7 @@ static func side(shelf: Array, planks: Array, ctx: Dictionary, data: Dictionary 
 static func build(hand: Dictionary, ctx: Dictionary, db: Dictionary) -> Dictionary:
 	var base := D.item_def(str(hand.get("id", "")), db)
 	if base.is_empty():
-		return {"error": "物品表里没有 %s" % hand.get("id", "")}
+		return {"error": "There is no item %s." % hand.get("id", "")}
 	var tier := clampi(int(hand.get("tier", 0)), 0, 3)
 	var b := {"_db": db, "def": resolve_star(base, tier), "bi": {"id": hand["id"], "tier": tier,
 		"cell": int(hand.get("cell", 0))}, "side": {}, "base_secs": int(base.get("secs", 5))}

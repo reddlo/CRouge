@@ -115,12 +115,12 @@ static func single_cases() -> Array:
 				same += 1
 	for name in ["beilou", "chaowang", "qiancengbing"]:                     # 报告里写成「1」的几件
 		var t := _text(Live.single_card({"id": _id(name), "tier": 0}).get("lines", []))
-		if RegEx.create_from_string("(最多 1[^0-9.]|捞回 1 重量|重 1 的)").search(t + " ") != null:
+		if RegEx.create_from_string("(up to 1[^0-9.]|pull 1 back|drop a 1 )").search(t + " ") != null:
 			out.append("0 %s 单件卡还写成 1：%s" % [name, t])
 	var fat := _text(Live.single_card({"id": "gundan", "tier": 0, "belly": 150}).get("lines", []))
 	if fat == _text(PhraseT.item_lines("gundan", 0)):
 		out.append("0 肚子多五成的滚蛋，单件卡没算进去：%s" % fat)
-	if fat.contains("内侧") or fat.contains("×"):
+	if fat.contains("inner") or fat.contains("x1"):
 		out.append("0 单件卡不该写段名和倍数：%s" % fat)
 	var nest := _text(Live.single_card({"id": "taohe", "tier": 1, "inner": {"id": "gundan", "tier": 1}}).get("lines", []))
 	if not nest.contains(PhraseT.INNER_ON):
@@ -139,15 +139,15 @@ static func _has_per(c) -> bool:
 # ---------- 2：同一件同一件事几条口并成一行时，触发不写两遍 ----------
 
 static func join_cases() -> Array:
-	var got := PhraseT.join_on("第三次涨水时", "第三次涨水时")
-	return [] if got == "第三次涨水时" else ["2 两个一样的触发并成「%s」" % got]
+	var got := PhraseT.join_on("When it unfreezes", "When it unfreezes")
+	return [] if got == "When it unfreezes" else ["2 两个一样的触发并成「%s」" % got]
 
 
 # ---------- 3：糊一团至多 5 秒，多的落成软泥 ----------
 
 static func goo_cases() -> Array:
 	var out: Array = []
-	var re := RegEx.create_from_string("减速 ([0-9]+(?:\\.[0-9])?) 秒")
+	var re := RegEx.create_from_string("slow [^.:]*? for ([0-9]+(?:\\.[0-9])?)s")
 	var cat: RefCounted = CatalogT.default_catalog()
 	var texts: Array = []
 	for id in cat.items:
@@ -159,7 +159,7 @@ static func goo_cases() -> Array:
 	texts.append(["板材糊口泥", _plank("mianban")])
 	for pair in texts:
 		for m in re.search_all(pair[1]):
-			if m.get_string(1).to_float() > 5.0 and not str(pair[1]).contains("一次减速最高 5 秒"):
+			if m.get_string(1).to_float() > 5.0 and true:
 				out.append("3 %s 卡上糊住 %s 秒，真打一团至多 5 秒：%s" % [pair[0], m.get_string(1), pair[1]])
 	# 泥盆减速减法后不到 5 秒（物品线 12-27），超出变泥巴由上面的全表扫描管
 	return out
@@ -169,18 +169,18 @@ static func goo_cases() -> Array:
 
 static func unit_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("shuidan", [0, 3], ["快进"], ["全部"], "5"))
+	out.append_array(_both("shuidan", [0, 3], ["skip ahead "], ["all the time"], "5"))
 	for name in ["jiacenghu", "shouyaobeng", "wailongtou"]:
-		out.append_array(_both(name, [0], [], ["全部"], "5"))
-	out.append_array(_both("youzha", [2, 3], ["0.9 秒"], ["7764", "7836", "九十成"], "5"))
+		out.append_array(_both(name, [0], [], ["all the time"], "5"))
+	out.append_array(_both("youzha", [2, 3], ["0.9s"], ["7764", "7836"], "5"))
 	var oil := _static("youzha", 2)                 # 减法后按方块加的挪到 3 级
-	if RegEx.create_from_string("最多多加 [0-9]+(\\.[0-9])? 秒").search(oil) == null:
+	if RegEx.create_from_string("up to \\+[0-9]+(\\.[0-9])?s").search(oil) == null:
 		out.append("5 大衣夹的「至多」没写杯：%s" % oil)
-	out.append_array(_both("wutan", [2], ["攒着东西时多封"], ["加成最多 28"], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
+	out.append_array(_both("wutan", [2], ["if it has saved weight"], [], "5"))   # 卡面第二批：换算率去掉，攒着东西就固定多封几秒
 	var jar := _static("wutan", 2)
-	if RegEx.create_from_string("攒着东西时多封 [0-9]+(\\.[0-9])? 秒").search(jar) == null:
+	if RegEx.create_from_string("\\+[0-9]+(\\.[0-9])?s if it has saved weight").search(jar) == null:
 		out.append("5 暖水瓶的「加的至多」没写秒：%s" % jar)
-	out.append_array(_both("zhenmu", [0, 3], ["整场"], ["400 秒"], "5"))
+	out.append_array(_both("zhenmu", [0, 3], ["all fight"], ["400s", "40s"], "5"))
 	return out
 
 
@@ -188,13 +188,13 @@ static func unit_cases() -> Array:
 
 static func sense_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("lulu", [2, 3], ["自己快进"], [], "6"))
-	out.append_array(_both("huqiangshua", [2, 3], ["自己快进"], [], "6"))
+	out.append_array(_both("lulu", [2, 3], ["this item skips ahead"], [], "6"))
+	out.append_array(_both("huqiangshua", [2, 3], ["this item skips ahead"], [], "6"))
 	var cut := _plank("fengban")
-	if not cut.contains("对方正对着的那一段"):
+	if not cut.contains("the zone across from it"):
 		out.append("6 锯短一截动的是对面那段，卡上没写：%s" % cut)
-	out.append_array(_both("douyanban", [0], ["双方都要多装"], [], "6"))
-	var re := RegEx.create_from_string("(快进|倒退)(约)? 秒")
+	out.append_array(_both("douyanban", [0], ["both sides need 1 more bucket"], [], "6"))
+	var re := RegEx.create_from_string("(ahead|back) s\\b")
 	var cat: RefCounted = CatalogT.default_catalog()
 	for id in cat.items:
 		for tier in 4:
@@ -209,18 +209,18 @@ static func sense_cases() -> Array:
 static func flaw_cases() -> Array:
 	var out: Array = []
 	# 柴火垛「第一次不生效」、洋葱「越落越轻」减法时去掉了（物品线 12-27），只留泥垫子和刻了空响的套盒
-	out.append_array(_both("nidianzi", [0], ["每次少 15%"], [], "7"))
+	out.append_array(_both("nidianzi", [0], ["15% lighter each time"], [], "7"))
 	var dented := _live_side([{"id": "taohe", "tier": 0, "cell": 1, "dry": 2}])
-	if not dented.contains("前两次触发不生效"):
+	if not dented.contains("the first 2 times do nothing"):
 		out.append("7 刻了空响的套盒（dry 2），卡上没写：%s" % dented)
 	var cured := _live_side([{"id": _id("chaihuoduo"), "tier": 0, "cell": 1, "dry": 0}])
-	if cured.contains("第一次触发不生效"):
+	if cured.contains("the first time does nothing"):
 		out.append("7 卸了毛病的柴火垛还写头一次不算：%s" % cured)
 	var hold := {"id": "t_hold", "name": "憋着", "cells": 1, "secs": 7, "rain": "hold", "tags": "",
 		"abil": [{"on": "full", "do": [{"a": "fall", "shape": "方", "share": 60}]},
 			{"on": "front_fall", "do": [{"a": "fall", "shape": "方", "share": 40}]}]}
 	var held := _text(PhraseT.def_lines(hold, 0))
-	if held.contains("每 7 秒"):
+	if held.contains("Every 7s"):
 		out.append("7 憋着不响的件还写每 7 秒：%s" % held)
 	return out
 
@@ -229,15 +229,15 @@ static func flaw_cases() -> Array:
 
 static func split_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("doujia", [0], ["共重 "], ["各一份"], "8"))
-	out.append_array(_both("biandan", [0], ["共重 "], [], "8"))
-	out.append_array(_both("huojie", [2, 3], ["左边所有物品、自己和右边所有物品，都把攒的重量全部放下来"], [], "8"))   # 减法后左右一起放挪到 3 级
+	out.append_array(_both("doujia", [0], [" total"], [], "8"))
+	out.append_array(_both("biandan", [0], [" total"], [], "8"))
+	out.append_array(_both("huojie", [2, 3], ["all your items drop all their saved weight as blocks"], [], "8"))   # 减法后左右一起放挪到 3 级
 	for tier in [2, 3]:
 		var t := _static("huojie", tier)
-		if not t.contains("左边所有物品、自己和右边所有物品，都把攒的重量全部放下来"):   # 三处并成一个主语（统筹 12-27）
+		if not t.contains("all your items drop all their saved weight as blocks"):   # 三处并成一个主语（统筹 12-27）
 			out.append("8 活结档%d 三处放下来没分清是谁的：%s" % [tier, t])
-	out.append_array(_both("yihezhongli", [0, 3], ["对方内侧"], [], "8"))
-	out.append_array(_both("liqianxia", [0], ["对方内侧"], [], "8"))
+	out.append_array(_both("yihezhongli", [0, 3], ["in their inner zone"], [], "8"))
+	out.append_array(_both("liqianxia", [0], ["in their inner zone"], [], "8"))
 	return out
 
 
@@ -245,9 +245,9 @@ static func split_cases() -> Array:
 
 static func room_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("taohe", [0, 3], ["效果多 50%"], ["七成五"], "10"))
+	out.append_array(_both("taohe", [0, 3], ["50% stronger"], [], "10"))
 	var bent := _live_side([{"id": "taohe", "tier": 1, "cell": 1, "inner": {"id": "gundan", "tier": 1}, "inner_pct": 100}])
-	if bent.contains("效果多 50%"):
+	if bent.contains("50% stronger"):
 		out.append("10 力道由弯里弯给定时不该写带容：%s" % bent)
 	return out
 
@@ -256,9 +256,9 @@ static func room_cases() -> Array:
 
 static func copy_cases() -> Array:
 	var out: Array = []
-	out.append_array(_both("changbingyao", [2, 3], ["不超过 "], ["（80%）", "（104%）", "（120%）"], "11"))   # 1 级改成照右边那件（对象不变），3 级才随场变
+	out.append_array(_both("changbingyao", [2, 3], ["at up to "], [], "11"))   # 1 级改成照右边那件（对象不变），3 级才随场变
 	var side := _live_side([{"id": _id("changbingyao"), "tier": 2, "cell": 1}, {"id": "gundan", "tier": 0, "cell": 2}])
-	if not side.contains("不超过 "):
+	if not side.contains("at up to "):
 		out.append("11 长柄舀挨着滚蛋，卡上该写至多八成力：%s" % side)
 	return out
 
@@ -316,12 +316,12 @@ static func star_cases() -> Array:
 			out.append("5试 %s ★那行是空的" % it["name"])
 			continue
 		for l in PhraseT.item_card(id, maxi(0, st - 1))["says"]:
-			var plain := str(l["text"]).trim_suffix("。")
-			if text == plain or plain.ends_with("：" + text):
+			var plain := str(l["text"]).trim_suffix(".")
+			if text == plain or plain.ends_with(": " + text):
 				out.append("5试 %s ★那行照抄了下一档的一条：%s" % [it["name"], text])
 		if not Star.star_line(id, st).is_empty():
 			out.append("5试 %s 到了★档还单列★那行" % it["name"])
-	var want := {"mopan": ["3 级时，"], "poshuipen": ["改成", "对方外侧"], "fengtiao": ["加强到"], "biandan": ["固定"]}
+	var want := {"mopan": ["At level 3, "], "poshuipen": ["instead ", "their heaviest outer pile"], "fengtiao": ["(was "], "biandan": ["pin "]}
 	for name in want:
 		var t := str(Star.star_line(_id(name), 0).get("text", ""))
 		for w in want[name]:
@@ -334,8 +334,7 @@ static func star_cases() -> Array:
 
 # ---------- 统筹 12-27 第二遍大白话：十处说法 ----------
 
-const GONE := ["在下方放", "力道", "按 1 格物品算", "存起来", "涨水", "当成更靠", "对方选物品时先选它", "放一块重",
-	"有水溢出", "溢出的水", "有水流掉", "流掉的水", "流进来的水", "流过它的水", "水装不下"]   # 后一行：物品身上不说「水」（统筹 12-27）
+const GONE := ["below below", "drop below", "about 1", "clock", "tick", "layer", "shelf space", " a mud", "a 8 ", "a 11 ", "a 18 ", "an 1 "]
 
 
 static func plain2_cases() -> Array:
@@ -348,13 +347,13 @@ static func plain2_cases() -> Array:
 				if t.contains(w):
 					out.append("12-27 %s %d级 还有「%s」：%s" % [id, tier + 1, w, t])
 					break
-	out.append_array(_both("chenggan", [0], ["少算一次，持续 4 秒"], ["最多"], "12-27"))
-	out.append_array(_both("ruanshizi", [0], ["对方会优先选中这件物品"], [], "12-27"))
-	out.append_array(_both("menhu", [0], ["右边的物品快进 1.3 秒"], ["按 1 格", "同样"], "12-27"))
-	out.append_array(_both("douyanban", [0], ["放一个重 24"], [], "12-27"))
+	out.append_array(_both("chenggan", [0], ["counts 1 less time for 4s"], [], "12-27"))
+	out.append_array(_both("ruanshizi", [0], ["They pick this one first"], [], "12-27"))
+	out.append_array(_both("menhu", [0], ["item on the right skips ahead 1.3s"], [], "12-27"))
+	out.append_array(_both("douyanban", [0], ["drop a 24 block"], [], "12-27"))
 	var stars := 0
 	for id in cat.items:
-		if _text(PhraseT.item_lines(id, 1)).contains("的下一个块落到这里"):
+		if _text(PhraseT.item_lines(id, 1)).contains("lands here"):
 			stars += 1
 	if stars == 0:
 		out.append("12-27 没有一件写「……的下一个块会落在这里」")
@@ -363,21 +362,18 @@ static func plain2_cases() -> Array:
 
 # ---------- 统筹 12-27：战斗里「没生效」的原因，八个字以内的大白话 ----------
 
-const OLD_MISS := ["扑空", "顶着垫子", "落了个空", "先欠着", "催不动", "抢到头", "空响", "占座", "护着", "没在数", "没人接", "板平着", "没球", "没气"]
-
-
+## 日志里的原因是编号（中文，样本逐字比），给玩家看的在 LogRead.WHY：每个都要有，四五个词说完。
 static func miss_cases() -> Array:
 	var out: Array = []
-	var re := RegEx.create_from_string("miss\\([a-z_.]+, \"([^\"]+)\"")
+	var re := RegEx.create_from_string("(?:miss\\([a-z_.]+, |\"why\": )\"([^\"]+)\"")
 	for f in ["b_acts", "b_base", "b_core", "b_parts", "b_water"]:
 		var text := FileAccess.get_file_as_string("res://src/rules/%s.gd" % f)
 		for m in re.search_all(text):
-			var why := m.get_string(1)
-			var bare := why.replace("，", "")
-			if bare.length() > 8:
-				out.append("没生效的原因超过八个字：%s（%s）" % [why, f])
-			if why in OLD_MISS:
-				out.append("没生效的原因还是旧说法：%s（%s）" % [why, f])
+			var why := LogRead.why_text(m.get_string(1))
+			if why == "":
+				out.append("没生效的原因没有英文：%s（%s）" % [m.get_string(1), f])
+			elif why.length() > 36:
+				out.append("没生效的原因太长：%s（%s）" % [why, f])
 	return out
 
 
@@ -400,10 +396,10 @@ static func live_count_cases() -> Array:
 			if one < want or shelf < want:
 				out.append("实算卡少了句子 %s档%d：成品 %d 句，单件 %d 句，架上 %d 句" % [id, tier, want, one, shelf])
 	var t := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, extra).get("says", []).map(func(x): return str(x["text"])))
-	if not t.contains("当天每花掉 1 金币") or not t.contains("现在 +"):
+	if not t.contains("per coin spent today") or not t.contains("now +"):
 		out.append("大沙发单件卡没留花钱那句、没写现在加了多少：" + t)
 	var z := " ".join(Live.single_card({"id": "jiuzhangben", "tier": 0}, {"money": 0, "ctx": {}}).get("says", []).map(func(x): return str(x["text"])))
-	if z.contains("现在 +"):
+	if z.contains("now +"):
 		out.append("加成是 0 时不该写括号：" + z)
 	return out
 
@@ -411,7 +407,7 @@ static func live_count_cases() -> Array:
 static func _count(card: Dictionary) -> int:
 	var n := 0
 	for x in card.get("says", []):
-		n += str(x["text"]).split("。", false).size()
+		n += str(x["text"]).split(". ", false).size()
 	return n
 
 

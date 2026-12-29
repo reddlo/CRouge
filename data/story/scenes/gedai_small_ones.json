@@ -1,6 +1,6 @@
 {
   "id": "gedai_small_ones",
-  "title": "挂着带大的",
+  "title": "Raising Small Ones",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "木盒家最小的那只叫小的，没伴。木盒想讨你一件小物品。",
+  "stage": "The Boxes' Little One has no friend, so the Boxes ask you for a small item.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -53,15 +53,15 @@
   "lines": [
     {
       "who": "隔代",
-      "text": "这么多小的，都是你带的？一个比一个周正。给我家小的一件做伴吧。"
+      "text": "So many small ones! Did you raise them all? Give my Little One a friend."
     },
     {
       "who": "隔代",
-      "text": "它一个在我里头滚来滚去。我说它是在学走路。"
+      "text": "It rolls around in me all by itself. I say it's learning to walk."
     },
     {
       "who": "小的",
-      "text": "我在找老二老三老四。",
+      "text": "Looking for the three.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -70,7 +70,7 @@
     },
     {
       "who": null,
-      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -80,7 +80,7 @@
   ],
   "choices": [
     {
-      "text": "送一件一格的给木盒",
+      "text": "Give the Boxes a 1-slot item",
       "need": [],
       "now": [
         {
@@ -92,8 +92,8 @@
       ],
       "reply": {
         "who": "小的",
-        "text": "我有伴了。",
-        "aside": "木盒看了半天，说：像。像谁，没说。"
+        "text": "Got a friend.",
+        "aside": "The Boxes look for a long time and say, \"It looks like...\" They don't say who."
       },
       "later": [
         {
@@ -101,7 +101,7 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "它俩在我里头滚了一夜。吵。……吵点好。"
+            "text": "They rolled around in me all night. So noisy. ...Noisy is good."
           }
         }
       ],
@@ -112,7 +112,7 @@
       }
     },
     {
-      "text": "把一件一格的放进大物品",
+      "text": "Put a 1-slot item in a big one",
       "need": [
         {
           "has": {
@@ -131,12 +131,12 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "对，放在大的里头长。长到卡住，就算大了。"
+        "text": "Yes, let it grow inside a big one. When it gets stuck in there, it's all grown up."
       },
       "later": []
     },
     {
-      "text": "挡在架子前头，不给它看",
+      "text": "Block your shelf from them",
       "need": [],
       "now": [
         {
@@ -149,13 +149,13 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "不给看？……走吧。带小的都这样，我懂。"
+        "text": "We can't look? ...Fine, go. Everybody with little ones is like that. I get it."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "木盒又凑过来，数你架上一格的物品有几件。",
+    "stage": "The Boxes come up close again and count the 1-slot items on your shelf.",
     "lines": [],
     "keep_choices": true
   },

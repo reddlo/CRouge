@@ -20,7 +20,7 @@ func test_niwanzi_to_core(t) -> void:
 	if flaw not in ["", "0"]:
 		var f: Dictionary = H.db()["flaws"][flaw]
 		if str(f.get("home", "")) == "mouth":
-			t.refused(S.swap_part(a, "mouth", {"part": "k01"}), "倒倒", "毛病在口上，没卸之前换不了")
+			t.refused(S.swap_part(a, "mouth", {"part": "k01"}), "Flip", "毛病在口上，没卸之前换不了")
 		var sf := S.strip_flaw(a, "浅浅", {})
 		t.passed(sf, "倒倒把毛病卸给浅浅")
 		t.eq(sf["people"]["浅浅"]["flaw"], int(flaw), "浅浅从此带着这条毛病")

@@ -1,7 +1,7 @@
 ## 功能系统给玩家看的字：把数据里的 {n}、{pct} 换成算好的数（11 第 1 节：字不许骗人，分量写算好的数）。
 ##   SysText.plank_text(id, day)        板材：按当天的平均档算 {n}
 ##   SysText.part_text(id, host)        零件：口写「出几成力」（装在 host 上算；不给 host 按 5 秒接满的件算）
-##   SysText.dent_text(ref)             凹痕：前头接半句来历（捎过「某某」，）
+##   SysText.dent_text(ref)             凹痕：前头接一句来历（From delivering ……）
 ##   SysText.flaw_off_text(n, id, tier) 毛病：卸掉以后每次出几成力
 ##   SysText.pct(n)                     100 → 十成力，55 → 五成半力，170 → 1.7 倍力
 class_name SysText
@@ -36,7 +36,8 @@ static func plank_text(id: String, day: int, data: Dictionary = {}) -> String:
 	var laid := PL.lay([{"id": id, "seg": 2}], day, db)
 	if laid.is_empty():
 		return text
-	text = text.replace("{n}", _first_n(laid[0]["def"], int(laid[0]["tier"])))
+	var n_text := _first_n(laid[0]["def"], int(laid[0]["tier"]))
+	text = text.replace(" a {n}", " %s {n}" % preload("res://src/rules/phrase_acts.gd").a_an(n_text)).replace("{n}", n_text)
 	if text.contains("{m}"):                         # 倒退之后我方快进几秒：抽来的灌过去隔一格漏两成（统筹 12-27：两件事、两个真数）
 		text = text.replace("{m}", _drain_to(laid[0]["def"], int(laid[0]["tier"])))
 	return text
@@ -48,25 +49,25 @@ static func _drain_to(def: Dictionary, tier: int) -> String:
 		for ab in c.abils:
 			for a in ab.acts:
 				if str(a.get("a", "")) == "drain":
-					return "%.1f 秒" % (float(preload("res://src/rules/phrase_acts.gd").arrive(int(a["n"]), 1)) / 1000.0)
-	return "一些"
+					return "%ss" % _tenth(float(preload("res://src/rules/phrase_acts.gd").arrive(int(a["n"]), 1)) / 1000.0)
+	return "some"
 
 
 static func _first_n(def: Dictionary, tier: int) -> String:
 	var Cat := preload("res://src/rules/catalog.gd")
 	if Cat.check_item(def, "板材") != "":
-		return "一些"               # 引擎还不认的触发（req-sys.json 里等着的），先写「一些」
+		return "some"               # 引擎还不认的触发（req-sys.json 里等着的），先写「some」
 	var cat: RefCounted = Cat.default_catalog()
 	var c: Variant = cat.call("get_def", def, tier)
 	if c == null:
-		return "一些"
+		return "some"
 	for ab in c.abils:
 		for a in ab.acts:
 			if int(a.get("n", 0)) > 0:
 				if str(a.get("a", "")) == "goo":
 					return _goo_text(int(a["n"]), tier, cat.rules)
 				return _unit(str(a.get("a", "")), int(a["n"]))
-	return "一些"
+	return "some"
 
 
 ## 减速写真到手的：一次至多 goo_cap 拍，多出的当场变成一团泥巴（和 b_water._goo_spill 同一个算法，审查四 3）。
@@ -77,15 +78,20 @@ static func _goo_text(n: int, tier: int, rules: Dictionary) -> String:
 	var tps := int(rules.get("ticks_per_sec", 10))
 	var pct: Array = preload("res://src/rules/catalog.gd").default_catalog().prices.get("tier", [100, 150, 225, 340])
 	var w := int(rules.get("goo_spill", 5)) * (n - cap) * int(pct[clampi(tier, 0, pct.size() - 1)]) / (100 * tps)
-	var head := "%.1f 秒" % (float(cap) / 10.0)
-	return head if w <= 0 else "%s（多出的变成一团 %d 重的泥巴）" % [head, w]
+	var head := "%ss" % _tenth(float(cap) / 10.0)
+	return head if w <= 0 else "%s and drop %d mud" % [head, w]
+
+
+## 一位小数，正好是整数的不写「.0」。
+static func _tenth(x: float) -> String:
+	return ("%.1f" % x).trim_suffix(".0")
 
 
 static func _unit(kind: String, n: int) -> String:
 	if CUP_ACTS.has(kind):
-		return "%.1f 秒" % (float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）；按 1 格算，不写「约」（统筹 12-27）
+		return "%ss" % _tenth(float(n) / 1000.0)  # 灌 N 杯说成快进 N 秒（15 换词表）；按 1 格算，不写「约」（统筹 12-27）
 	if SECS_ACTS.has(kind):
-		return "约 %.1f 秒" % (float(n) / 10.0)
+		return "%ss" % _tenth(float(n) / 10.0)
 	return str(n)
 
 
@@ -136,7 +142,7 @@ static func dent_text(ref: Variant, data: Dictionary = {}) -> String:
 	var text := str(dent.get("text", ""))
 	var q: Dictionary = db.get("quests", {}).get(str(r.get("from", "")), {})
 	if not q.is_empty():
-		text = "送过「%s」。%s" % [q["name"], text]
+		text = "From delivering %s. %s" % [q["name"], text]
 	return text
 
 
@@ -152,7 +158,7 @@ static func flaw_off_text(n: int, item_id: String, data: Dictionary = {}, tier: 
 	cur["flaw"] = base.get("flaw", "")
 	var p := FL.power_after(cur, db)
 	if p == 0:
-		return "这个缺陷修不了。"
+		return "This flaw can't be fixed."
 	var real := _real_ratio(item_id, tier, db)  # 按编好的真数比（审查三 规则 33）；算不出才用折算的
 	return text.replace("{pct}", pct(real if real > 0 else p))
 

@@ -1,6 +1,6 @@
 {
   "id": "qianqian_under_daodao",
-  "title": "接着了没有",
+  "title": "Did I Catch It?",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -22,7 +22,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "修理匠倒倒吊在绳上，工具兜往下滴水。浅盘浅浅趴在它正底下接着。",
+  "stage": "Flip hangs on its rope, and its tool bag is dripping. Drip lies right under it to catch the drops.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -35,27 +35,27 @@
   "lines": [
     {
       "who": "浅浅",
-      "text": "它滴下来的水我接着，平得像镜子，照得见它兜里。你替我看一眼，里头是什么。"
+      "text": "I catch its drips, and the water shows me its bag. Look for me. What's in there?"
     },
     {
       "who": "倒倒",
-      "text": "从底下往上看，看得见我兜里有东西没有？……别说。您挪一步，我就当您没看。"
+      "text": "From down there, can you see anything in my bag? ...Don't tell me. Step away, and you never looked."
     }
   ],
   "choices": [
     {
-      "text": "低头看水里照出什么",
+      "text": "Look at the bag in the water",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "水里照出那只兜。兜底有一截东西，短，硬，一头是平的。"
+        "aside": "The water shows the bag. At the bottom is a short, hard thing with one flat end."
       },
       "later": []
     },
     {
-      "text": "也趴下来一块儿接",
+      "text": "Lie down and catch drips too",
       "need": [],
       "now": [
         {
@@ -75,12 +75,12 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "接着了没有？……你也留不住啊。那咱俩一样。"
+        "text": "Did you catch any? ...You can't keep it either. Then we're the same!"
       },
       "later": []
     },
     {
-      "text": "把浅浅那条短腿垫平",
+      "text": "Prop up Drip's short leg",
       "need": [
         {
           "has": {
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "平了！水不往一边跑了！……还是跑。跑得慢了。"
+        "text": "I'm level! The water isn't running to one side! ...It still is. But slower."
       },
       "later": [
         {
@@ -114,7 +114,7 @@
     }
   ],
   "seen_again": {
-    "stage": "浅浅还趴在倒倒底下，盘里的水是平的。",
+    "stage": "Drip is still lying under Flip, and the water in its dish is flat.",
     "lines": [],
     "keep_choices": true
   },
@@ -127,15 +127,15 @@
       "last": [
         0
       ],
-      "stage": "浅盘浅浅又趴在倒倒底下接水。上回你在它盘里照见过东西，倒倒今天把绳子收得很高。",
+      "stage": "Drip is catching drips under Flip again. You saw something in its water last time, so Flip has its rope pulled way up today.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "你上回照见的，别说。我也照见了，我也不说。"
+          "text": "Don't say what you saw last time. I saw it too, and I'm not saying."
         },
         {
           "who": "倒倒",
-          "text": "您看下面做什么？您上回看过了。"
+          "text": "Why are you looking down there? You already looked last time."
         }
       ]
     },
@@ -144,15 +144,15 @@
         1,
         2
       ],
-      "stage": "浅盘浅浅又趴在倒倒底下接水，盘里的水平平的，照得见上面。",
+      "stage": "Drip is catching drips under Flip again. The water in its dish is flat, and it shows what's up above.",
       "lines": [
         {
           "who": "浅浅",
-          "text": "上回你在我这儿待过。待过的都留不住，你还来？"
+          "text": "You stayed with me last time. Nothing that stays with me lasts. And you're back?"
         },
         {
           "who": "倒倒",
-          "text": "下面是浅浅。您说是浅浅，那就是。"
+          "text": "That's Drip down there. If you say it's Drip, then it is."
         }
       ]
     }

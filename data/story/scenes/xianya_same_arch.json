@@ -1,6 +1,6 @@
 {
   "id": "xianya_same_arch",
-  "title": "一样的弯",
+  "title": "Bent the Same Way",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "当铺是只带锁的厚木柜台。隔着小窗，看得见柜底押着一只提手，弯得跟你一样。",
+  "stage": "Pawn is a thick wood counter with a lock. In its little window you can see a handle at the bottom, bent just like you.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "在，你看，在呢。木盒押的。押的时候说，日子好了就来赎。日子一直没好。"
+      "text": "It's here. Look. The Boxes left it. They'd come for it when times got better. Times never did."
     },
     {
       "who": "先押着",
-      "text": "你别站它旁边。你俩站一块儿，我分不清哪只是押的。"
+      "text": "Don't stand next to it. With you two side by side, I can't tell which one is locked up."
     }
   ],
   "choices": [
     {
-      "text": "站到它旁边去",
+      "text": "Stand next to it",
       "need": [],
       "now": [
         {
@@ -50,12 +50,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "当铺把锁又扣紧一扣，从小窗推出一个金币：拿着，站远点。"
+        "aside": "Pawn shuts its lock tighter and pushes a coin out the window: \"Take it. Stand back.\""
       },
       "later": []
     },
     {
-      "text": "替木盒问这只提手的赎价",
+      "text": "Ask the price for the Boxes",
       "need": [],
       "now": [
         {
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "不要金币。要木盒亲口说一句：日子好了。"
+        "text": "No coins. I want the Boxes to say it out loud: \"Times are good now.\""
       },
       "later": [
         {
@@ -77,19 +77,19 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "赎？我家好着呢，用不着赎。日子好不好，不用它来问。"
+            "text": "Buy it back? We're doing great, we don't need to. Pawn doesn't have to ask how our times are."
           }
         }
       ]
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "那只提手在柜里，一动没动。你在柜外，也没动。"
+        "aside": "The handle in the cabinet doesn't move at all. You stand outside, and you don't move either."
       },
       "later": [
         {
@@ -97,7 +97,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "柜里那只，昨天你走以后动了一下。我没看见，我锁着呢。"
+            "text": "That handle in the cabinet moved once after you left yesterday. I didn't see it. I was locked."
           }
         }
       ]

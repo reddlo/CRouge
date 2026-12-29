@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_forgot",
-  "title": "掉哪儿去了",
+  "title": "Where Did It Go?",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,25 +19,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场上拴着一只气球，全靠一肚子气鼓着。它想让你踩一下它的绳子。",
+  "stage": "A balloon is tied down in the Yard. It stays big only by being mad, and it wants you to step on its rope.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "它忘了自己在气什么，得有谁惹它一下，它才有气。"
+      "text": "It forgot why it's mad, so somebody has to bother it."
     },
     {
       "who": "一肚子",
-      "text": "你踩着我绳子了！……没踩？那你踩一下，我今天还没进气呢！"
+      "text": "You stepped on my rope! ...You didn't? Then do it! I haven't been mad yet today!"
     },
     {
       "who": "一肚子",
-      "text": "我气的那件事我记着呢！不信你看！……掉哪儿去了。反正我记着！"
+      "text": "I remember what I'm mad about! Look, it's right here! ...Where did it go? Well, I DO remember!"
     }
   ],
   "choices": [
     {
-      "text": "踩一下它的绳",
+      "text": "Step on its rope once",
       "need": [],
       "now": [
         {
@@ -46,12 +46,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "这才对！这口气新鲜，够我顶两天！"
+        "text": "That's it! That's fresh! I can stay mad for two days on that!"
       },
       "later": []
     },
     {
-      "text": "替它找那件事",
+      "text": "Look for the thing it forgot",
       "need": [],
       "now": [
         {
@@ -64,7 +64,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你绕着它找了一圈，只找到一截绳头的印子，印子里卡着一个金币。"
+        "aside": "You look all around it. All you find is the mark of a bit of rope, with one coin stuck in it."
       },
       "later": [
         {
@@ -72,18 +72,18 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "气球那截绳子？是我借走的。按次序，还它排在最里头，今天还轮不到。"
+            "text": "Balloon's bit of rope? I took it on loan. Its turn to get paid is at the very back. Not today."
           }
         }
       ]
     },
     {
-      "text": "绕开它的绳走",
+      "text": "Walk around its rope",
       "need": [],
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "绕开？……绕开也算惹我！……不够，这点气不够。"
+        "text": "You walked around it? That bothers me too! ...But not enough. It's not enough air."
       },
       "later": [
         {
@@ -91,7 +91,7 @@
           "until": "once",
           "say": {
             "who": "一肚子",
-            "text": "你昨天绕开了！今天给我踩！我一夜没进气！"
+            "text": "You walked around me yesterday! So step on it today! I had no air all night!"
           }
         }
       ]

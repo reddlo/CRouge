@@ -1,6 +1,6 @@
 {
   "id": "nazhe_keep",
-  "title": "拿久了嘴顺",
+  "title": "Held Too Long",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的矮石桩看你那件三格的大物品不好挂，想替你存着，三晚内来取就行。",
+  "stage": "Stump at the Waterside sees that your big 3-slot item is hard to hang. It will keep it for you, for up to three nights.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "这件大，挂不下就搁我这儿。我替你拿着，我拿什么都稳。"
+      "text": "This one is big. If it won't fit, leave it with me. I never drop a thing."
     },
     {
       "who": "拿着呢",
-      "text": "三晚内来取。过了三晚，我就开始跟街坊说是我的。不是我要说，是说顺嘴了。"
+      "text": "Come get it in three nights. After that, I start telling neighbors it's mine. I don't mean to. It just slips out."
     }
   ],
   "choices": [
     {
-      "text": "把{big}存它那儿三晚",
+      "text": "Leave {big} for 3 nights",
       "need": [],
       "now": [
         {
@@ -75,7 +75,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "放心。你看这块石头，我替谁拿了两千多晚，一回没掉过。"
+        "text": "Don't worry. See this rock? I've held it for somebody for over 2000 nights and never dropped it."
       },
       "later": [
         {
@@ -83,13 +83,13 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "这件？我的。……哦，你的。你再晚来一晚，就不好说了。"
+            "text": "This? It's mine. ...Oh. Yours. One more night and it would be hard to say."
           }
         }
       ]
     },
     {
-      "text": "拿它扛的石头跟{big}比重量",
+      "text": "Compare its rock with {big}",
       "need": [],
       "now": [
         {
@@ -105,12 +105,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "你那件比它重？……这两个金币拿着，别往外说。"
+        "text": "Yours is heavier than my rock? ...Take these two coins and don't tell anybody."
       },
       "later": []
     },
     {
-      "text": "替它把石头挪正",
+      "text": "Set its rock straight",
       "need": [],
       "now": [
         {
@@ -120,7 +120,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "石头没挪动。石桩顶上那圈白印，又磨深了一层。"
+        "aside": "The rock doesn't move. The white ring worn into the top of Stump is a little deeper now."
       },
       "later": []
     }
@@ -133,6 +133,6 @@
   "cooldown_runs": 4,
   "clue": [],
   "not_items": [
-    "木桩"
+    "Stump"
   ]
 }

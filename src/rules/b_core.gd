@@ -5,7 +5,7 @@ extends "res://src/rules/b_parts.gd"
 var _none: Array = []          # 这一拍没人响时返回它，省得每拍新建数组
 
 
-## 两边压力一样大时谁先手：比两边架子（名字、等级、格号）排成的字，小的先。只看架子不看哪一边，左右对调结果一样。
+## 两边压力一样大时谁先手：比两边架子（名字、等级、格号；名字用改英文以前的，见 data/tie_names.json）排成的字，小的先。只看架子不看哪一边，左右对调结果一样。
 var _tie := -1
 
 
@@ -16,7 +16,7 @@ func _tie_first() -> int:
 			var parts := PackedStringArray()
 			for u in units[side]:
 				var uu: T.Unit = u
-				parts.append("%s/%d/%d" % [uu.c.name, uu.c.tier, uu.cell])
+				parts.append("%s/%d/%d" % [uu.c.tie, uu.c.tier, uu.cell])
 			keys.append(",".join(parts))
 		_tie = 1 if str(keys[1]) < str(keys[0]) else 0
 	return _tie

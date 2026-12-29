@@ -488,7 +488,7 @@
         "pushed",
         "pushes"
       ],
-      "text": "Moves a piece to the next zone. Out of the outer zone it falls in the water. Past the center it's theirs.",
+      "text": "Moves a piece to the next zone. From the outer zone it falls in the water. At the center it stops, unless the card says it goes past.",
       "pic": "箭头推一堆",
       "group": "块",
       "list": "物品说明"

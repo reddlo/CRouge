@@ -1,6 +1,6 @@
 {
   "id": "past_handle_vote",
-  "title": "替你表决",
+  "title": "A Vote for You",
   "kind": "once_per_run",
   "group": "past",
   "tags": [
@@ -28,7 +28,7 @@
     }
   },
   "weight": 3,
-  "stage": "板缝底下住着好几只旧提手，都是你从前几局的样子。它们排成一排，要替你表决东西怎么挂。",
+  "stage": "Old handles from your past runs live Under the Planks. They line up to vote on how you hang your items.",
   "bind": {
     "seen": {
       "pick": "heaviest",
@@ -38,16 +38,16 @@
   "lines": [
     {
       "who": "旧提手",
-      "text": "表决{seen}挂哪儿。三只说挂外头，两只说挂里头。我们那时候谁也没听谁的。"
+      "text": "We're voting on where {seen} goes. Three say outside and two say inside. Back then, none of us listened."
     },
     {
       "who": "一堆",
-      "text": "它们学我们表决！——票数还对得上。——那更不像话了，我们的从来对不上。"
+      "text": "They vote like us! And their votes even add up. That's worse! Ours never do."
     }
   ],
   "choices": [
     {
-      "text": "照它们说的挂",
+      "text": "Hang it their way",
       "need": [],
       "now": [
         {
@@ -61,22 +61,22 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "挂对了。我们那时候没谁表决，全靠瞎挂，所以都在这底下。"
+        "text": "Good choice. We never voted back then. We hung things anywhere, so now we're down here."
       },
       "later": []
     },
     {
-      "text": "照自己的挂",
+      "text": "Hang it your own way",
       "need": [],
       "now": [],
       "reply": {
         "who": "旧提手",
-        "text": "不听？也行。我们那时候也没听过谁的。"
+        "text": "Not listening? That's fine. We never listened to anybody, either."
       },
       "later": []
     },
     {
-      "text": "给它们一个金币",
+      "text": "Give them 1 coin",
       "need": [
         {
           "money": 1
@@ -97,13 +97,13 @@
       ],
       "reply": {
         "who": "旧提手",
-        "text": "五只分一个金币，分不平。……不分了，替你把架子擦亮。"
+        "text": "One coin can't be split five ways. ...Forget it, we'll just shine your shelf for you."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "旧提手们又排成一排，冲着你的架子。",
+    "stage": "The old handles line up again, facing your shelf.",
     "lines": [],
     "keep_choices": true
   },

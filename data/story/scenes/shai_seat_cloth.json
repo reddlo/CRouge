@@ -1,6 +1,6 @@
 {
   "id": "shai_seat_cloth",
-  "title": "替我占着",
+  "title": "Save My Seat",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晾衣杆解下杆头一块旧布，想托你送给大口袋，替它占个座。",
+  "stage": "Pole unties an old cloth from its end. It wants you to take it to Sack to save a seat.",
   "bind": {},
   "lines": [
     {
       "who": "晒两天",
-      "text": "把布给大口袋，让它先垫着坐。替我占着，我过两天就下去。"
+      "text": "Give this cloth to Sack and let it sit on it for now. It saves my seat. I'll be down in two days."
     },
     {
       "who": "晒两天",
-      "text": "我们那边占座都用布。拿石头占座的，是不打算回来的。"
+      "text": "Back home we save seats with a cloth. If you use a rock, it means you're not coming back."
     }
   ],
   "choices": [
     {
-      "text": "接下那块布，送给大口袋占座",
+      "text": "Take the cloth to Sack",
       "need": [
         {
           "belly_empty": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "叠着送，别抖开。抖开了，就看得出这布泡过多少晚。"
+        "text": "Keep it folded. If it opens up, everybody sees how many nights this cloth was soaked."
       },
       "later": []
     },
     {
-      "text": "把布铺在晒场上",
+      "text": "Spread it out in the Yard",
       "need": [],
       "now": [
         {
@@ -71,23 +71,23 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "铺这儿？这儿占什么座，这儿又不是我家。……铺着吧。"
+        "text": "Here? Why save a seat here? This isn't my home. ...Fine, leave it."
       },
       "later": []
     },
     {
-      "text": "把布系回杆头",
+      "text": "Tie the cloth back on",
       "need": [],
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "系回去也对。我是临时的。临时的不用占座。"
+        "text": "Back on is right, too. I'm not staying, so I don't need a seat here."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "晾衣杆又去解杆头那块布，解了一半，又系上了。",
+    "stage": "Pole starts to untie the cloth again, gets halfway, and ties it back.",
     "lines": [],
     "keep_choices": true
   },

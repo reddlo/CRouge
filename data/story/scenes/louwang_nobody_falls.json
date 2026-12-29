@@ -1,6 +1,6 @@
 {
   "id": "louwang_nobody_falls",
-  "title": "没人掉东西",
+  "title": "Nothing Fell",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝底下的渔网，上头掉什么它接什么。昨晚什么也没掉，它担心上头出了事。",
+  "stage": "Net lives under the planks and catches what falls. Nothing fell last night, and it's worried.",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "昨晚一整晚，没谁往下掉东西。上头是不是出事了？你在上头走，你说。"
+      "text": "Nothing fell all last night. Did something go wrong up there? You walk up there, so tell me."
     },
     {
       "who": "漏网",
-      "text": "以前天天有东西砸下来，我嫌吵。昨晚没有，我听了一晚上脚步声。"
+      "text": "Things used to crash on me every day, and I hated it. Last night I just listened to steps."
     },
     {
       "who": "漏网",
-      "text": "没有谁是专门来我这儿的。都是路过，往下。你也是吧。"
+      "text": "Nobody comes here to see me. They all just pass through on the way down. You too, right?"
     }
   ],
   "choices": [
     {
-      "text": "故意丢一个金币下去",
+      "text": "Drop 1 coin on purpose",
       "need": [
         {
           "money": 1
@@ -63,12 +63,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "接住了。……这个是自己跳下来的吧？是吧？"
+        "text": "Got it. ...This one jumped down by itself, right? Right?"
       },
       "later": []
     },
     {
-      "text": "帮它把兜翻回来",
+      "text": "Help flip its net back over",
       "need": [],
       "now": [
         {
@@ -82,12 +82,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "翻回来也是空的。兜着空的，我老当是自己漏了。"
+        "text": "It's empty this way up, too. When I hold nothing, I think I leaked."
       },
       "later": []
     },
     {
-      "text": "在它头顶来回走几趟",
+      "text": "Walk back and forth above it",
       "need": [],
       "now": [
         {
@@ -99,13 +99,13 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "上头有谁在走，我就放心了。……你怎么一点声都没有？"
+        "text": "Somebody walking up there makes me feel better. ...Why don't you make a sound?"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "渔网的兜又翻过来晾着。",
+    "stage": "Net's bag is turned inside out to dry again.",
     "lines": [],
     "keep_choices": true
   },
@@ -116,15 +116,15 @@
       "last": [
         0
       ],
-      "stage": "渔网的兜又是空的，兜底只躺着上回自己跳下来的那个金币。",
+      "stage": "Net is empty again. Only the coin that jumped down last time lies at the bottom.",
       "lines": [
         {
           "who": "漏网",
-          "text": "又没人掉东西。上回那个自己跳的，我留着当个伴。"
+          "text": "Nothing fell again. I kept the one that jumped down by itself, to have a friend."
         },
         {
           "who": "漏网",
-          "text": "你那个金币，今天还跳不跳？"
+          "text": "Is that coin of yours going to jump again today?"
         }
       ]
     },
@@ -133,15 +133,15 @@
         1,
         2
       ],
-      "stage": "渔网的兜又是空的，它一下一下地往上看。",
+      "stage": "Net is empty again, and it keeps looking up.",
       "lines": [
         {
           "who": "漏网",
-          "text": "一晚上没人往下掉东西。"
+          "text": "Nothing fell down all night."
         },
         {
           "who": "漏网",
-          "text": "上头是不是出事了？你在上头，你说。"
+          "text": "Did something go wrong up there? You're up there. You tell me."
         }
       ]
     }

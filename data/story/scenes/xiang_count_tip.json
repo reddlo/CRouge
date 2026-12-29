@@ -1,6 +1,6 @@
 {
   "id": "xiang_count_tip",
-  "title": "铃铛在数你的物品",
+  "title": "Bell Counts Out Loud",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "铃铛是只空心的大铁圈，嗓门全场最大。它在数你外头挂了几件，今晚的对手全听见了。",
+  "stage": "Bell is a big empty iron ring with the loudest voice around. It's counting your outer items, and your rival hears.",
   "bind": {
     "far": {
       "pick": "first",
@@ -43,20 +43,20 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "外头挂着的！一件！两件！……我没喊！我在数！我数数就这个声！"
+      "text": "ON THE OUTSIDE! ONE ITEM! TWO ITEMS! ...I'm not yelling! I'm counting! This is how I count!"
     },
     {
       "who": "全场",
-      "text": "听见了。今晚跟它比的那家也听见了。"
+      "text": "I heard that. So did your rival for tonight."
     },
     {
       "who": "响得很",
-      "text": "对不住！……这句我想小声说的！"
+      "text": "SORRY! ...I wanted to say that one quietly!"
     }
   ],
   "choices": [
     {
-      "text": "让{far}今晚歇着",
+      "text": "Let {far} rest tonight",
       "need": [],
       "now": [
         {
@@ -73,12 +73,12 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "歇了！外头空出一件！……完了，又喊出来了。"
+        "text": "IT'S RESTING! One less item outside! ...Oh no, I yelled that too."
       },
       "later": []
     },
     {
-      "text": "花两个金币，让铃铛喊对手的底",
+      "text": "Pay 2 coins to hear theirs",
       "need": [
         {
           "money": 2
@@ -99,12 +99,12 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "行！对方那家挂了什么，我也喊！一碗水端平！都听着！"
+        "text": "Deal! I'll yell out your rival's shelf too! Fair for both sides! EVERYBODY LISTEN!"
       },
       "later": []
     },
     {
-      "text": "随它喊",
+      "text": "Let Bell yell",
       "need": [],
       "now": [
         {
@@ -113,7 +113,7 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "你不怕？……头一回有谁不嫌我响。那我接着数了啊！"
+        "text": "You don't mind? ...Nobody ever let me be loud before. Then I'll keep counting!"
       },
       "later": []
     }

@@ -106,7 +106,7 @@ func p_rules() -> void:
 	RunAct._enter_shop(s2, "浅浅")
 	var v := RunFlow.view(s2)
 	ok(not bool(v["body"]["reroll_ok"]) and str(v["body"]["reroll_why"]) != "" and not RunFlow.act(s2, {"do": "reroll"})["ok"], "浅浅不能刷新")
-	ok(str(v["body"]["trait"]) == "每件便宜 1 金币，但不能刷新。", "店里 body.trait 写这句")
+	ok(str(v["body"]["trait"]) == str(RunTraits.row("浅浅")["text"]), "店里 body.trait 写这句")
 	var s3 := _state(3, 3)
 	RunAct._enter_shop(s3, "漏网")
 	ok(RunFlow.view(s3)["body"]["goods"].filter(func(g): return bool(g["half"])).size() == 1, "漏网的货有一件带 half")
@@ -168,26 +168,22 @@ func p_map_line() -> void:
 
 ## 居民的名字给玩家看时走 roles.json：有 role 写「role show」，没有只写 show；货郎那句也是。
 func p_who_show() -> void:
-	ok(RunWords.who_show("撑着") == "大口袋" and RunWords.who_show("掂掂") == "大夫掂掂" and RunWords.who_show("小的") == "小的", "who_show 读 roles.json")
+	ok(RunWords.who_show("撑着") == "Sack" and RunWords.who_show("倒倒") == "Fixer Flip" and RunWords.who_show("小的") == "Little One", "who_show 读 roles.json")
 	var s := RunFlow.new_run(11, "plain", 0, {"runs": 2})
 	s["day"] = 2
 	RunPeddler.enter(s)
 	ok(str(s["now"]["line"]).begins_with(RunWords.who_show(str(s["now"]["keeper"]))), "货郎那句用显示名")
 
 
-## 数写成汉字：任意大的数都写得对（模拟台打到重量过万时 count_words 越界过）。
+## 数一律阿拉伯数字；重量过万也写得出（模拟台打到过）。
 func p_count_words_big() -> void:
-	var want := {0: "零", 2: "二", 10: "十", 12: "十二", 20: "二十", 105: "一百零五", 2006: "两千零六", 2020: "两千零二十",
-		10000: "一万", 10234: "一万零两百三十四", 12345: "一万两千三百四十五", 20000: "两万", 100005: "十万零五",
-		1000000: "一百万", 23456789: "两千三百四十五万六千七百八十九", 100000000: "一亿", 200010000: "两亿零一万"}
 	var bad: Array = []
-	for n in want:
-		var got := RunEvents.count_words(int(n))
-		if got != str(want[n]):
-			bad.append("%d → %s（应为 %s）" % [n, got, want[n]])
-	ok(bad.is_empty(), "数写成汉字 %s" % "；".join(bad))
+	for n in [0, 2, 10, 105, 2006, 23456789]:
+		if RunEvents.count_words(n) != str(n):
+			bad.append("%d → %s" % [n, RunEvents.count_words(n)])
+	ok(bad.is_empty(), "数写阿拉伯数字 %s" % "；".join(bad))
 	var rp := RunWords.battle_report({"winner": 0, "pressure": [23456, 1], "calls": [], "shares": []})
-	ok(str(rp.get("text", "")).contains("你这边重了 23455"), "垫子报的那句重量过万也写得出（盲评 12-27 改数字） %s" % str(rp))
+	ok(str(rp.get("text", "")).contains("you were 23455 heavier"), "垫子报的那句重量过万也写得出（盲评 12-27 改数字） %s" % str(rp))
 
 
 ## 特色还没出现的那天（两片、隔代第 1 天），路口写「卖 N 件物品。」，N 是真件数。
@@ -201,7 +197,7 @@ func p_plain_line_day1() -> void:
 		if ["两片", "隔代"].has(str(o["who"])):
 			hit += 1
 			var n := RunEconomy.shop_goods_count(s) + RunStalls.mod_v(s, str(o["who"]), "goods")
-			ok(str(o["line"]) == "卖 %d 件物品。" % n, "第 1 天 %s 写卖 %d 件物品（%s）" % [o["who"], n, o["line"]])
+			ok(str(o["line"]) == "Sells %s." % Plural.of(n, "item"), "第 1 天 %s 写卖 %d 件物品（%s）" % [o["who"], n, o["line"]])
 	ok(hit > 0, "第 1 天碰得到两片、隔代")
 
 
@@ -264,8 +260,8 @@ func p_tomorrow_lines() -> void:
 	var s := RunFlow.new_run(41, "plain", 0, {})
 	s["day"] = 2
 	var ls := RunNight.tomorrow_lines(s)
-	ok(str(ls[0]) == "明天是第 3 天：", "第一行写明天是第几天 %s" % str(ls))
-	ok(ls.has("· 可以把小物品放进大物品里") and ls.has("· 可以接委托") and ls.any(func(l): return str(l).begins_with("· 晚上会开放一类新物品：谁的忙你帮得多")), "一行一件、不重复「从明天起」")
+	ok(str(ls[0]) == "Tomorrow is day 3:", "第一行写明天是第几天 %s" % str(ls))
+	ok(ls.has("· Small items can go inside big ones") and ls.has("· You can take deliveries") and ls.any(func(l): return str(l).begins_with("· A new kind of item opens at night")), "一行一件、不重复「从明天起」")
 	ok(not "\n".join(ls).contains("从明天起") and not "\n".join(ls).contains("傍晚看你帮了谁"), "没有旧说法")
 
 
@@ -279,7 +275,7 @@ func p_map_need_reward() -> void:
 			var t := "%s|%s" % [o.get("need", ""), o.get("reward", "")]
 			if t.contains("肚") or t.contains("托付"):
 				bad.append(t)
-			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("需要：") and str(o.get("reward", "")).contains("金币")):
+			if o["pay"].has("offer") and not (str(o.get("need", "")).begins_with("Needs: ") and str(o.get("reward", "")).contains("coin")):
 				bad.append("托你送：%s" % t)
 	ok(bad.is_empty(), "路口卡写 need 和真报酬：%s" % "；".join(bad.slice(0, 4)))
 

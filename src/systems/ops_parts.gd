@@ -11,7 +11,7 @@ const OB := preload("res://src/systems/ops_belly.gd")
 ## 装一个零件。ref 是 {"from","abil"} 或 {"part"}。原来那处的外来零件退回来（returned）。
 static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if not SW.SLOT_CN.has(slot):
-		return OB.fail("只能换触发配件、效果配件、加成配件")
+		return OB.fail("You can only change the trigger, the effect or the pad.")
 	var why := SW.can_detach(hand, slot, data)
 	if why != "":
 		return OB.fail(why)
@@ -19,7 +19,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	if not spec["ok"]:
 		return OB.fail(spec["error"])
 	if spec.get("flaw", 0) != 0:
-		return OB.fail("这个配件带着缺陷，拆下来也装不上；先找倒倒修好")
+		return OB.fail("This part has a flaw. Get Flip to fix it first.")
 	why = SW.check_count(hand, slot, data, opts)
 	if why != "":
 		return OB.fail(why)
@@ -28,7 +28,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 	if slot == "lining":
 		out["lining"] = str(ref["part"]) if ref.has("part") else ""
 		if not ref.has("part"):
-			return OB.fail("加成配件只能在倒倒的商店买到")
+			return OB.fail("You can only get pads at Flip's Shop.")
 	else:
 		out[slot] = ref.duplicate()
 	why = _check_built(out, slot, spec, data)
@@ -40,7 +40,7 @@ static func swap_part(hand: Dictionary, slot: String, ref: Dictionary, data: Dic
 		bare["quest"] = ""
 		why = _check_built(bare, slot, spec, data)
 		if why != "":
-			return OB.fail("交掉委托以后：" + why)
+			return OB.fail("After the delivery: " + why)
 	var ev := {"k": "换件", "uid": int(hand["uid"]), "slot": slot, "part": spec["name"]}
 	return OB.done(out, [ev], {"returned": returned})
 
@@ -95,12 +95,12 @@ static func _check_raw(out: Dictionary, data: Dictionary) -> String:
 	var abil: Array = def.get("abil", [])
 	var main: Dictionary = abil[FX.main_index(def)] if not abil.is_empty() else {}
 	if str(main.get("on", "")) == "block" and not str(b["bi"].get("tags", "") + def.get("tags", "")).contains("沿"):
-		return "它没有挡板，挡不住东西，这个触发配件永远不会触发"
+		return "It has no Wall, so this trigger would never go off."
 	var why := SW.check_pair(B.mouth_of(main), main.get("do", []), def, data)
 	if why != "":
 		return why
 	if OB.belly_busy(out, data) and OB.uses_belly(out, data):
-		return "里面装着东西，这个效果配件要用到里面的空间，用不上"
+		return "There's something inside, and this effect needs that room."
 	return ""
 
 
@@ -110,17 +110,17 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 	var touches_rain := fx.has("rain") or fx.has("secs_pct") or (fx.get("set", {}) as Dictionary).has("speed") \
 		or (fx.get("set", {}) as Dictionary).has("start_water")
 	if mode == "none" and touches_rain:
-		return "它不计时，这个加成配件用不上"
+		return "It has no timer, so this pad does nothing."
 	if str(fx.get("tags", "")).contains("容") and int(base.get("cells", 1)) < 2:
-		return "一格的物品里面放不了东西，这个加成配件用不上"
+		return "A 1-slot item can't hold anything, so this pad does nothing."
 	if (fx.has("seg") or fx.has("shape") or fx.has("convert")) and FX.main_shape(base) == "":
-		return "它不放块，这个加成配件用不上"
+		return "It doesn't drop pieces, so this pad does nothing."
 	var shares := 0
 	for a in FX.main_do(base):
 		if a.has("share"):
 			shares += 1
 	if (fx.has("swap_shares") or fx.has("act_pct") or fx.has("reverse")) and shares < 2:
-		return "它的主效果只有一个动作，这个加成配件用不上"
+		return "It only does one thing, so this pad does nothing."
 	return ""
 
 
@@ -128,9 +128,9 @@ static func _lining_ok(spec: Dictionary, base: Dictionary) -> String:
 ## 肚里有托付的拆不得。handle 规则 scrap_both 时口底都给。
 static func scrap(hand: Dictionary, slot: String, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if str(hand.get("quest", "")) != "":
-		return OB.fail("里面有委托，不能拆")
+		return OB.fail("There's a delivery inside, so you can't take it apart.")
 	if slot != "mouth" and slot != "bottom":
-		return OB.fail("只能拆下触发配件或效果配件")
+		return OB.fail("You can only take off the trigger or the effect.")
 	var parts: Array = []
 	var slots: Array = ["mouth", "bottom"] if bool(opts.get("scrap_both", false)) else [slot]
 	for s in slots:
@@ -169,7 +169,7 @@ static func _part_of(hand: Dictionary, slot: String, data: Dictionary) -> Dictio
 ## 倒倒的「换件」服务：拆掉 donor，把它的那处直接装到 hand 上。donor 没了。
 static func swap_from(hand: Dictionary, slot: String, donor: Dictionary, data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	if int(hand["uid"]) == int(donor["uid"]):
-		return OB.fail("不能拆自己来装自己")
+		return OB.fail("You can't take an item apart for itself.")
 	var s := scrap(donor, slot, data, {})
 	if not s["ok"]:
 		return s
@@ -194,7 +194,7 @@ static func early_clash(b: Dictionary) -> String:
 	if not early_mouth:
 		return ""
 	if _wet_start(b):
-		return "战斗开始时就能触发，又装了开场或水位上涨前触发的配件，太占便宜，不能装"
+		return "That is too much at the start for one item."
 	return ""
 
 

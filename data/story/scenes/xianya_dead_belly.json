@@ -1,6 +1,6 @@
 {
   "id": "xianya_dead_belly",
-  "title": "当铺收过期的委托",
+  "title": "Pawn Takes Late Ones",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "你有件物品里的委托过期了。当铺想出八个金币收走它。",
+  "stage": "One of your items holds a delivery that's past due. Pawn offers eight coins to take it.",
   "bind": {
     "dead": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "先押着",
-      "text": "那件里头留着印子吧？没送出去的东西都留印子。你天天看着，难受。"
+      "text": "It left a mark inside, right? Things that never got delivered always leave a mark. It hurts to look at it every day."
     },
     {
       "who": "先押着",
-      "text": "押给我。我替你锁着，替你看着。在，你看，在呢。你就不用看了。"
+      "text": "Leave it with me. I'll lock it up and watch it for you. It's here, look, right here. So you don't have to look."
     }
   ],
   "choices": [
     {
-      "text": "押给它，换八个金币",
+      "text": "Leave it for 8 coins",
       "need": [],
       "now": [
         {
@@ -66,17 +66,17 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "收下了。八个金币。在，你看，在我这儿呢。你走吧，别回头。"
+        "text": "Got it. Eight coins. It's here, look, right here with me. Now go, and don't look back."
       },
       "later": []
     },
     {
-      "text": "不押",
+      "text": "Keep it",
       "need": [],
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "不押也好。挂在自己家里的，才叫记着。"
+        "text": "That's fine too. If it hangs in your own home, you still remember it."
       },
       "later": [
         {
@@ -84,7 +84,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "那件带印子的，昨晚又在你家挂了一夜。在，在你那儿呢。"
+            "text": "That one with the mark hung in your home one more night. It's there. Right there with you."
           }
         }
       ]

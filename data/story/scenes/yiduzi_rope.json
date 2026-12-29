@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_rope",
-  "title": "嫌吵",
+  "title": "Too Noisy",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -22,21 +22,21 @@
     ]
   },
   "weight": 3,
-  "stage": "气球从自己绳上解下一截，想托你送给木盒家的小的。",
+  "stage": "Balloon cuts a bit off its own rope. It wants you to take it to the Boxes' Little One.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "木盒家那个小的整天滚来滚去，吵死了！拿绳拴上！今天就送到！"
+      "text": "That Little One rolls around all day, and it's SO noisy! Tie it up with this! Get it there today!"
     },
     {
       "who": "一肚子",
-      "text": "起风了它会滚丢的！……我不是心疼它！我是嫌它吵！"
+      "text": "If the wind comes, it'll roll away and get lost! ...I'm not worried about it! It's just noisy!"
     }
   ],
   "choices": [
     {
-      "text": "接下拴绳",
+      "text": "Take the Short Leash",
       "need": [
         {
           "belly_empty": 1
@@ -55,17 +55,17 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "绳短了一截，我离板近了一截。……看什么！我没事！"
+        "text": "My rope is shorter now, so I'm closer to the plank. ...What are you looking at? I'm fine!"
       },
       "later": []
     },
     {
-      "text": "把绳系回它身上",
+      "text": "Tie the rope back on it",
       "need": [],
       "now": [],
       "reply": {
         "who": "一肚子",
-        "text": "还我？……那就还我。我自己去送！……明天。"
+        "text": "Giving it back? Fine, give it back. I'll take it over myself! ...Tomorrow."
       },
       "later": [
         {
@@ -73,13 +73,13 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "昨晚我滚到晒场边上去了。没谁拴我。"
+            "text": "Rolled far last night. Nobody tied me."
           }
         }
       ]
     },
     {
-      "text": "顺脚踩一下这截绳",
+      "text": "Step on the bit of rope",
       "need": [],
       "now": [
         {
@@ -93,7 +93,7 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "踩！对！你还没送就先踩上了！……也行！够我顶一晚！"
+        "text": "A step! Yes! You didn't even deliver it and you stepped on it! ...Fine! That's one night of air!"
       },
       "later": []
     }
@@ -110,15 +110,15 @@
       "last": [
         0
       ],
-      "stage": "气球又想托你给木盒家的小的送绳子。它的绳子比上回短了一截，断口很齐。",
+      "stage": "Balloon wants you to take rope to the Boxes' Little One again. Its rope is shorter than last time, and the cut is clean.",
       "lines": [
         {
           "who": "一肚子",
-          "text": "上回那截送到没有？……别说！我不问！"
+          "text": "Did the last bit get there? ...Don't tell me! I'm not asking!"
         },
         {
           "who": "一肚子",
-          "text": "今天风更大。我不是心疼它！是嫌它吵！"
+          "text": "The wind is worse today. I'm not worried about it! It's just noisy!"
         }
       ]
     },
@@ -127,15 +127,15 @@
         1,
         2
       ],
-      "stage": "气球又想托你给木盒家的小的送一截绳子。上回没送成。",
+      "stage": "Balloon wants you to take a bit of rope to the Boxes' Little One again. It didn't get there last time.",
       "lines": [
         {
           "who": "一肚子",
-          "text": "那个小的又在滚了！上回没送成，这回送！"
+          "text": "That Little One is rolling again! It didn't work last time, so take it now!"
         },
         {
           "who": "一肚子",
-          "text": "……我不是心疼它！是嫌它吵！"
+          "text": "...I'm not worried about it! It's just noisy!"
         }
       ]
     }

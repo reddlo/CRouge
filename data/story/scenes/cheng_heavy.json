@@ -1,6 +1,6 @@
 {
   "id": "cheng_heavy",
-  "title": "我这儿出的吧",
+  "title": "Is It from My Place?",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的大口袋盯着你那件 4 级的物品，非说是它家出的，想留下。",
+  "stage": "Sack stares at your level 4 item. It says the item came from Sack's place.",
   "bind": {
     "heavy": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "撑着",
-      "text": "这件重家伙哪儿来的？我这儿出的吧？好东西都是从我这儿流出去的。"
+      "text": "Where is this heavy thing from? My place, right? All the good things flow out of my place."
     },
     {
       "who": "撑着",
-      "text": "不是？……那让它在我这儿坐坐。坐过了，就算半个我家的。"
+      "text": "No? ...Then let it sit with me a while. After that, it's half mine."
     }
   ],
   "choices": [
     {
-      "text": "让{heavy}在它旁边坐一晚",
+      "text": "Let {heavy} sit there a night",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "坐得住！比我还坐得住。……在我这儿坐过的，回去都更稳。"
+        "text": "It sits so well! Better than me. ...Things that sit with me go home and stay put."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "跟它换一件两格的物品",
+      "text": "Trade it for a 2-slot item",
       "need": [],
       "now": [
         {
@@ -94,12 +94,12 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "换了。你吃亏了。别跟谁说你吃亏，就说是我送的。"
+        "text": "Done. You got the worse end. Don't tell anybody that. Just say it was a gift from me."
       },
       "later": []
     },
     {
-      "text": "说这件是晒场来的",
+      "text": "Say it's from the Yard",
       "need": [],
       "now": [
         {
@@ -113,7 +113,7 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "晒场？晒场能有这种好东西？它那根杆子都快晾断了。"
+        "text": "The Yard? The Yard has nothing this good. Even its pole is about to snap."
       },
       "later": []
     }

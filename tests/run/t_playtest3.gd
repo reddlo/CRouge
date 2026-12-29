@@ -25,16 +25,16 @@ func p_teach_days() -> void:
 	ok(RunRules.FIRST_RUN_DAY == {"merge": 2, "nest": 3, "quest": 3, "plank": 4, "lining": 5}, "第一局放开的次序")
 	var s := first(2)
 	var v := RunFlow.view(s)
-	ok(str(v["top"]["opens"].get("nest", "")) == "第三天开" and not v["top"]["opens"].has("merge"), "第二天 top.opens 写肚子第三天开 %s" % str(v["top"]["opens"]))
+	ok(str(v["top"]["opens"].get("nest", "")) == "Opens on day 3" and not v["top"]["opens"].has("merge"), "第二天 top.opens 写肚子第三天开 %s" % str(v["top"]["opens"]))
 	var cards: Array = v["shelf"]["items"]
-	ok(not cards.is_empty() and str(cards[0].get("belly_lock", "")) == "第三天开", "第二天 卡上肚子那格写第三天开")
+	ok(not cards.is_empty() and str(cards[0].get("belly_lock", "")) == "Opens on day 3", "第二天 卡上肚子那格写第三天开")
 	var host := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, host)
 	var g: Dictionary = s["shelf"][0]
 	var r := RunFlow.act(s, {"do": "nest", "uid": int(g["uid"]), "into": int(host["uid"])})
-	ok(not r["ok"] and str(r["error"]) == "第三天开", "第二天 拖进肚里报第三天开（%s）" % str(r["error"]))
+	ok(not r["ok"] and str(r["error"]) == "Opens on day 3", "第二天 拖进肚里报第三天开（%s）" % str(r["error"]))
 	var s1 := first(1)
-	ok(str(RunFlow.view(s1)["top"]["opens"].get("merge", "")) == "第二天开", "第一天 合档写第二天开")
+	ok(str(RunFlow.view(s1)["top"]["opens"].get("merge", "")) == "Opens on day 2", "第一天 合档写第二天开")
 	var s3 := first(3)
 	var v3 := RunFlow.view(s3)
 	ok(not v3["top"]["opens"].has("nest") and v3["shelf"]["items"][0].get("belly_lock") == null, "第三天 肚子开了，不再写")
@@ -68,7 +68,7 @@ func p_quest_gain_real() -> void:
 		var m0 := int(s["money"])
 		RunVerbs.deliver(s, int(r["uid"]), str(r["id"]))
 		var got := int(s["money"]) - m0
-		if not shown.begins_with("%d 金币" % got):
+		if not shown.begins_with(Plural.of(got, "coin")):
 			bad.append("%s 牌上「%s」实给 %d" % [q.get("name", ""), shown, got])
 	ok(bad.is_empty(), "托付牌写实给的总数：%s" % "；".join(bad.slice(0, 5)))
 
@@ -93,7 +93,7 @@ func p_morning_screen() -> void:
 	s3["day"] = 3
 	RunFlow.start_day(s3)
 	var m4: Variant = RunFlow.view(s3)["top"]["morning"]
-	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]).begins_with("以后商店里会多出：打捞")), "清早 第五族写以后商店里会多出（类型名用大白话） %s" % str(m4))
+	ok(m4 is Dictionary and m4["items"].any(func(x): return str(x["what"]) == "fam5" and str(x["line"]).contains("Fishing")), "清早 第五族写以后商店里会多出（类型名用大白话） %s" % str(m4))
 	var s2 := RunFlow.new_run(22, "plain", 0, {})
 	s2["day"] = 2
 	RunFlow.start_day(s2)
@@ -209,7 +209,7 @@ func p_peddler() -> void:
 	ok(s["now"]["goods"].size() == 3, "货郎 三件")
 	ok(int(s["rng"].get("shop", 0)) == shop_k and int(s["rng"].get("peddler", 0)) > 0, "货郎 走单独的流，摊子的计数不动")
 	var v := RunFlow.view(s)
-	ok(bool(v["body"]["peddler"]) and int(v["body"]["reroll"]) == 0 and not bool(v["body"]["reroll_ok"]) and str(v["body"]["reroll_why"]) == "货郎的货不能刷新" and not v["can"].has("reroll"), "货郎 不能刷新，reroll 给 0 不给 null")
+	ok(bool(v["body"]["peddler"]) and int(v["body"]["reroll"]) == 0 and not bool(v["body"]["reroll_ok"]) and str(v["body"]["reroll_why"]) == "Can't reroll a peddler" and not v["can"].has("reroll"), "货郎 不能刷新，reroll 给 0 不给 null")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var bot_a: Dictionary = BotSmart.decide(v, s, rng)
@@ -227,7 +227,7 @@ func p_peddler() -> void:
 	ok(str(s2["phase"]) == "rack", "货郎 这天进过摊就不来")
 	var s3 := RunFlow.new_run(53, "plain", 0, {"runs": 2})
 	s3["money"] = 44
-	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 金币只算 20 金币", "钱 超过封顶写明只算多少")
+	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "44 coins, only 20 count", "钱 超过封顶写明只算多少")
 	s3["money"] = 12
 	ok(str(RunFlow.view(s3)["top"]["money_note"]) == "", "钱 没超不写")
 
@@ -237,9 +237,9 @@ func p_wild_weight() -> void:
 	var s := RunFlow.new_run(61, "plain", 0, {"runs": 2})
 	s["day"] = 3
 	s["tonight"] = {"name": "x", "kind": "住户", "band": "中", "items": []}
-	ok(RunFoes.wild_weight(s, {"heft": {"3": "轻", "4": "沉"}}) == "简单", "路边战斗 读 heft 那一天：轻写简单")
-	ok(RunFoes.wild_weight(s, {"heft": {"3": "差不多"}}) == "普通", "路边战斗 差不多写普通")
-	ok(RunFoes.wild_weight(s, {"heft": {"1": "轻", "4": "沉"}}) == "困难", "路边战斗 没有那天取最近一天：沉写困难")
+	ok(RunFoes.wild_weight(s, {"heft": {"3": "轻", "4": "沉"}}) == "Easy", "路边战斗 读 heft 那一天：轻写简单")
+	ok(RunFoes.wild_weight(s, {"heft": {"3": "差不多"}}) == "Normal", "路边战斗 差不多写普通")
+	ok(RunFoes.wild_weight(s, {"heft": {"1": "轻", "4": "沉"}}) == "Hard", "路边战斗 没有那天取最近一天：沉写困难")
 	ok(RunFoes.wild_weight(s, {"win": {"3": 80}}) == "", "路边战斗 没有 heft 写空串")
 	var seen_wild := false
 	for seed in 20:
@@ -247,7 +247,7 @@ func p_wild_weight() -> void:
 		for o in RunMap.roll_options(st):
 			if str(o["kind"]) == RunMap.KIND_WILD:
 				seen_wild = true
-				if not ["简单", "普通", "困难", ""].has(str(o["weight"])):
+				if not ["Easy", "Normal", "Hard", ""].has(str(o["weight"])):
 					ok(false, "野物 路口小板写了轻重 %s" % str(o["weight"]))
 			elif str(o["weight"]) != "":
 				ok(false, "野物 别的去处 weight 是空串")

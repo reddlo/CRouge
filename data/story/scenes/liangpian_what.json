@@ -1,6 +1,6 @@
 {
   "id": "liangpian_what",
-  "title": "夹的是什么",
+  "title": "What's in There?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,31 +19,31 @@
     "history": null
   },
   "weight": 3,
-  "stage": "夹板一厚一薄捆在一起，互不说话，中间夹着一团干透的东西。厚的想托你问句话。",
+  "stage": "Thin & Thick, two tied boards that don't talk, hold a dried-up lump between them. Thick wants you to ask a question.",
   "bind": {},
   "lines": [
     {
       "who": "厚的",
-      "text": "你帮我问薄的：中间这团是谁放的。"
+      "text": "Ask Thin for me: who put this lump in here?"
     },
     {
       "who": "薄的",
-      "text": "你跟厚的说，不是我。也不是它。谁也没往里放过，它就在那儿了。"
+      "text": "Tell Thick it wasn't me. It wasn't Thick either. Nobody put it in. It was just there."
     },
     {
       "who": "厚的",
-      "text": "你再问它：那我俩夹了它两千多晚，夹的是什么。"
+      "text": "Then ask it this: we held it for over 2000 nights, so what is it?"
     }
   ],
   "choices": [
     {
-      "text": "看一眼就走",
+      "text": "Look once and leave",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "那团东西干透了，看不出是什么。两块板都在等你开口。"
+        "aside": "The lump is all dried up, and you can't tell what it was. Both boards wait for you to speak."
       },
       "later": [
         {
@@ -51,13 +51,13 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "夹板中间那团东西？比我底下的泥还老。"
+            "text": "The lump between Thin & Thick? It's older than the mud at my bottom."
           }
         }
       ]
     },
     {
-      "text": "把那团东西掏出来",
+      "text": "Pull the lump out",
       "need": [
         {
           "free_cell": 1
@@ -81,12 +81,12 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "掏什么掏！……它没了，我俩夹什么？你跟厚的说，是它先松的。"
+        "text": "Don't you dare! ...If it's gone, what do we hold? Tell Thick it let go first."
       },
       "later": []
     },
     {
-      "text": "替它们传话，收它们两个金币",
+      "text": "Carry their words for 2 coins",
       "need": [],
       "now": [
         {
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "话传到了就好。传的是什么，别说出来。我俩都不想听。"
+        "text": "As long as the message got there. Don't say what it was. We don't want to hear it."
       },
       "later": []
     }
@@ -112,15 +112,15 @@
       "last": [
         0
       ],
-      "stage": "厚的又想让你帮它问薄的，中间那团东西是谁放的。上回你凑近看过。",
+      "stage": "Thick wants you to ask Thin again who put the lump in. You took a close look last time.",
       "lines": [
         {
           "who": "厚的",
-          "text": "你帮我问薄的，上回你看见的那团东西，是谁放的。"
+          "text": "Ask Thin for me: that lump you saw last time, who put it there?"
         },
         {
           "who": "薄的",
-          "text": "你跟厚的说，干透了，看不出来。看不出来就不是我。"
+          "text": "Tell Thick it's all dried up and you can't tell. If you can't tell, it wasn't me."
         }
       ]
     },
@@ -129,15 +129,15 @@
         1,
         2
       ],
-      "stage": "厚的又想让你帮它问薄的，中间那团东西是谁放的。",
+      "stage": "Thick wants you to ask Thin again who put the lump in.",
       "lines": [
         {
           "who": "厚的",
-          "text": "上回的话你传了没有？你帮我再问一遍，中间那团是谁放的。"
+          "text": "Did you pass on what I said last time? Ask again for me: who put that lump in?"
         },
         {
           "who": "薄的",
-          "text": "你跟厚的说，问一遍是问，问两遍就是赖。"
+          "text": "Tell Thick that asking once is fine. Asking twice is blaming."
         }
       ]
     }

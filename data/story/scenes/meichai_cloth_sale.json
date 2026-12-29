@@ -1,6 +1,6 @@
 {
   "id": "meichai_cloth_sale",
-  "title": "包袱皮",
+  "title": "Wrapping Cloth",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹把自己拆开了，摊平，裁成一张张包袱皮，铺在中街卖。包袱皮是一种木板。",
+  "stage": "Parcel opened itself, lay flat, and cut itself into wrapping cloths to sell. Each cloth works as a plank.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "一张一张卖。铺在哪一段，那一段里头空着的物品，放的块就更重。"
+      "text": "I sell them one by one. Lay one on a zone, and the empty items in that zone drop heavier blocks."
     },
     {
       "who": "没拆",
-      "text": "都说我包得紧。拆开才知道，紧的只是这层皮。……皮也挺好的。"
+      "text": "They all said I was packed tight. Now I'm open, and the only tight thing was this cloth. ...The cloth is nice too."
     }
   ],
   "choices": [
     {
-      "text": "买一张，自己挑地方铺",
+      "text": "Buy one and pick its spot",
       "need": [
         {
           "money": 3
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "拿走吧。我现在里外一样了。不用谁停下来看了。"
+        "text": "Take it. I'm the same inside and out now. Nobody needs to stop and look."
       },
       "later": []
     },
     {
-      "text": "便宜买标签糊了的那张",
+      "text": "Buy the cheap smudged one",
       "need": [
         {
           "money": 4
@@ -75,23 +75,23 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "标签糊了的那张？……行。它本来也不知道该给谁。"
+        "text": "The one with the smudged label? ...Sure. It never knew who it was for anyway."
       },
       "later": []
     },
     {
-      "text": "站上去试试",
+      "text": "Stand on a cloth",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "你站上来也是平的。空的站在空的上头，压不出褶子。"
+        "text": "It stays flat with you on it. An empty thing on an empty thing can't make a dent."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "包裹又裁了几张，铺在中街。",
+    "stage": "Parcel cut a few more cloths and laid them out on Main Street.",
     "lines": [],
     "keep_choices": true
   },

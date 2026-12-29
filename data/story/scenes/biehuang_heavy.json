@@ -1,6 +1,6 @@
 {
   "id": "biehuang_heavy",
-  "title": "重东西让它变清",
+  "title": "Heavy Makes It Clear",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "清水瓶水清时照得见明晚的事。重东西挨着它，它就沉得住，想留你那件 4 级的待一晚。",
+  "stage": "Clear water shows Bottle tomorrow night. Heavy things keep it still, so it wants your level 4 item for a night.",
   "bind": {
     "heavy": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "别晃",
-      "text": "怪事。重的东西在我跟前，我反倒清了。它压得住，我就不晃。"
+      "text": "It's strange. With a heavy thing next to me, I get clear. It holds things down, so I don't shake."
     },
     {
       "who": "别晃",
-      "text": "你常来就好了。……这话我跟另一位也说过。它后来再没来。"
+      "text": "It would be nice if you came often. ...I said that to one other, too. It never came back."
     }
   ],
   "choices": [
     {
-      "text": "把{heavy}放在它旁边一晚",
+      "text": "Leave {heavy} by Bottle tonight",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "好。有它在，今晚我能睡个整觉。"
+        "text": "Good. With that here, I can sleep all night."
       },
       "later": [
         {
@@ -78,7 +78,7 @@
       ]
     },
     {
-      "text": "问它那一位是谁",
+      "text": "Ask who the other one was",
       "need": [],
       "now": [
         {
@@ -90,17 +90,17 @@
       ],
       "reply": {
         "who": "别晃",
-        "text": "跟你一样，也是只提手。……别问了。水清了，我照见明晚是{next_foe}。"
+        "text": "A handle, just like you. ...Don't ask more. I'm clear now, and tomorrow night it's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "别晃",
-        "text": "嗯。你一走，我的泥又往上翻一点。不怪你。"
+        "text": "Mm. When you go, my mud comes up a little. It's not your fault."
       },
       "later": [
         {
@@ -108,7 +108,7 @@
           "until": "once",
           "say": {
             "who": "别晃",
-            "text": "你昨天一走，我翻了一夜。今天清了，昨天的事别问。"
+            "text": "After you left yesterday, my mud was up all night. I'm clear today. Don't ask about yesterday."
           }
         }
       ]

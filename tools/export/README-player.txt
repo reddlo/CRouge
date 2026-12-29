@@ -1,19 +1,21 @@
-沉的那头  版本 {version}
+Heavy End  version {version}
 
-开始游戏
-  双击 HeavyEnd.exe 即可，不需要安装，也不需要联网。
+How to start
+  Double-click HeavyEnd.exe. You don't need to install anything or go online.
 
-怎么操作
-  鼠标：点击按钮，拖动物品；右键或 Esc 放下手里的物品。
-  键盘也能玩全程：方向键挪动选框，回车或空格按下，数字键 1 到 9 直接选选项，
-  Q、E 在几块区域之间切换，H 打开名词解释，Esc 返回上一页或暂停。
+Controls
+  Mouse: click buttons and drag items. Right-click or press Esc to drop the item you're holding.
+  You can also play the whole game with the keyboard. Use the arrow keys to move, and press Enter
+  or Space to pick. Keys 1 to 9 pick a choice right away. Q and E jump between parts of the screen.
+  H opens the word list. Esc goes back or pauses the game.
 
-存档位置
+Where your save is
   %APPDATA%\HeavyEnd\heavyend\
-  run.json 是当前这一局，meta.json 是解锁和历史记录，settings.json 是设置。
-  游戏出错时会在 logs 文件夹里保存错误日志，把它发给我们就可以。
+  run.json is the run you're playing now. meta.json has what you unlocked and your past runs.
+  settings.json has your settings.
+  If the game breaks, it saves an error log in the logs folder. Please send us that file.
 
-运行要求
-  Windows 10 或 11（64 位），显卡支持 Vulkan（近十年的独立显卡和大多数集成显卡都可以）。
+What you need
+  Windows 10 or 11 (64-bit) and a graphics card that supports Vulkan. Most from the last ten years do.
 
-这是试玩版，画面、声音和数值以后还会调整。
+This is a test version. The art, sound and numbers may still change.

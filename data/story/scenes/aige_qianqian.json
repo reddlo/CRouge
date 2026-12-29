@@ -1,6 +1,6 @@
 {
   "id": "aige_qianqian",
-  "title": "凑齐了",
+  "title": "I Have It All",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -20,25 +20,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "浅浅端着还账的钱一路跑一路漏，想请你替它送到。",
+  "stage": "Drip runs with the coins it owes, leaking all the way. It wants you to carry them.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "记账的是只挂满木牌的铁箍。浅浅欠它的那片牌子最大。"
+      "text": "Hoop is an iron hoop of wood tags, and Drip's tag is the biggest."
     },
     {
       "who": "浅浅",
-      "text": "还账！凑齐了！……刚才还是齐的。快拿着，再慢就更少了。"
+      "text": "I'm paying! I have it all! ...I did a moment ago. Quick, take it before it's even less!"
     },
     {
       "who": "挨个儿",
-      "text": "昨天你也来还。还到这儿，漏没了。前天也是。"
+      "text": "You came to pay yesterday too. By the time you got here, it had leaked away. The day before, too."
     }
   ],
   "choices": [
     {
-      "text": "替它接住，送过去",
+      "text": "Carry the coins for Drip",
       "need": [
         {
           "belly_empty": 1
@@ -54,18 +54,18 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "你快走，别回头看它少没少。一看它就少。"
+        "text": "Go fast, and don't look back at the coins. Each time you look, there are less."
       },
       "later": []
     },
     {
-      "text": "让它自己交",
+      "text": "Let Drip pay by itself",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "浅浅跑到铁箍跟前，钱只剩一点了。记账的把这一点也刻成了一片牌子。"
+        "aside": "Drip runs up to Hoop with just a few coins left. Hoop makes a tag for that little bit, too."
       },
       "later": [
         {
@@ -73,13 +73,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "昨天那一点我自己交到了！一点也算交！……刻成一片牌子了吧？"
+            "text": "I paid that little bit myself yesterday! A little bit still counts! ...Did it get its own tag?"
           }
         }
       ]
     },
     {
-      "text": "垫两个金币替它凑齐",
+      "text": "Add 2 coins to make it all",
       "need": [
         {
           "money": 2
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "凑齐了，这片后天摘。你垫的，记你名下。浅浅头一回还齐。"
+        "text": "That's all of it, so this tag comes off in two days. Drip never paid in full before."
       },
       "later": []
     }

@@ -1,6 +1,6 @@
 {
   "id": "louwang_jiaowo",
-  "title": "一对脚窝",
+  "title": "Pair of Footprints",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝底下的渔网留着一对生锈的小铁座，想托你送给木盒。",
+  "stage": "Net kept two rusty little iron cups. It wants you to take them to the Boxes.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "两千多晚以前掉下来的。看样子是钉在盖子上，插提手那两只脚用的。"
+      "text": "They fell down over 2000 nights ago. They look like they were nailed to a lid, to hold the two feet of a handle."
     },
     {
       "who": "漏网",
-      "text": "晒场的木盒从我上头过，盯着它看了半天，没开口。你替我送去吧。"
+      "text": "The Boxes walked over me once and stared at them for a long time, and said nothing. Take them over for me."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给木盒",
+      "text": "Take them to the Boxes",
       "need": [
         {
           "belly_empty": 1
@@ -57,18 +57,18 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "就说是你捡的。别说它看过，也别说我看见它看了。"
+        "text": "Say you found them. Don't say the Boxes looked, and don't say I saw them look."
       },
       "later": []
     },
     {
-      "text": "拿自己两只脚比比看",
+      "text": "Try your 2 feet in them",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你两只脚踩进去，正好。渔网把铁座往回收了收。"
+        "aside": "You step in with both feet, and they fit just right. Net pulls the iron cups back a little."
       },
       "later": [
         {
@@ -76,13 +76,13 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那对铁座我收起来了。不是防你。是怕它认出你来。"
+            "text": "I put those iron cups away. It's not to keep them from you. I'm afraid they'd know you."
           }
         }
       ]
     },
     {
-      "text": "借来给一件物品挡圆球一晚",
+      "text": "Use them to block balls tonight",
       "need": [],
       "now": [
         {
@@ -96,7 +96,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "借一晚，明早还。……它不认你。不认好。"
+        "text": "One night, and back in the morning. ...They don't know you. That's good."
       },
       "later": [
         {
@@ -104,7 +104,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那对铁座收回来了。你那件物品没被它认，好。"
+            "text": "I have the iron cups back. They didn't know your item. Good."
           }
         }
       ]

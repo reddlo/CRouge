@@ -1,6 +1,6 @@
 {
   "id": "diandian_room",
-  "title": "有余地",
+  "title": "Room Left",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "大夫掂掂给包裹开了张方子，想托你送去。包裹里头其实是空的。",
+  "stage": "Doc wrote a note for Parcel and wants it delivered. Parcel is really empty inside.",
   "bind": {},
   "lines": [
     {
       "who": "掂掂",
-      "text": "写「空」不好听。我给它写的是「有余地」。"
+      "text": "\"Empty\" sounds bad. So I wrote \"room left\" for it."
     },
     {
       "who": "掂掂",
-      "text": "它认得「余」字。只认得一个字的病人，最好治。"
+      "text": "Parcel can read the word \"room\". A patient who can read just one word is the easiest to treat."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给包裹",
+      "text": "Take the note to Parcel",
       "need": [
         {
           "belly_empty": 1
@@ -49,12 +49,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "让它别念出声。「余地」一念出来，就窄了。"
+        "text": "Tell it not to read it out loud. If you say \"room left\" out loud, the room gets smaller."
       },
       "later": []
     },
     {
-      "text": "要它给你写张空白方子",
+      "text": "Ask for a blank note",
       "need": [],
       "now": [
         {
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "你要一张空白的？……空白也是一种写法。你别多事。"
+        "text": "You want a blank one? ...Blank is one way to write it, too. Mind your own business."
       },
       "later": []
     },
     {
-      "text": "替包裹付诊金",
+      "text": "Pay Doc's fee for Parcel",
       "need": [
         {
           "money": 2
@@ -88,7 +88,7 @@
       ],
       "reply": {
         "who": "掂掂",
-        "text": "收了。它的病，我少写一样。"
+        "text": "Paid. I'll write one less problem on its note."
       },
       "later": []
     }

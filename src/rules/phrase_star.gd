@@ -49,7 +49,8 @@ static func star_line(id: String, tier: int) -> Dictionary:
 	elif uniq.size() == 1:
 		text = head + uniq[0]
 	else:                                               # 打的时候一模一样：★是白天的事，只有物品表那句
-		text = str(it["star"].get("text", ""))
+		var day: String = load("res://src/systems/day.gd").card_line(id, st).trim_prefix("By day: ")
+		text = (head + "by day, " + day) if day != "" else ""
 	return {"tier": st, "text": text, "terms": PhraseT.term_hits([{"on": text}])}
 
 

@@ -1,6 +1,6 @@
 {
   "id": "guotang_quiet",
-  "title": "静就是在憋",
+  "title": "Quiet Is Saving Up",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "传话管是根替街坊带话的弯管子。它停在你那件攒着劲没放的物品跟前，想卖你一句话。",
+  "stage": "Pipe is the bent pipe that carries messages. It stops by your item that's saving up, and it has a message to sell.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "过堂",
-      "text": "这件真安静。安静的，都是在攒劲。这句不是我的看法，是听来的。"
+      "text": "This one is so quiet. The quiet ones are all saving up for something. That's not my opinion. I heard it."
     },
     {
       "who": "过堂",
-      "text": "明晚那家也安静。一个金币，我告诉你它攒的是什么。"
+      "text": "Your rival tomorrow night is quiet, too. For one coin, I'll tell you what it's saving up."
     }
   ],
   "choices": [
     {
-      "text": "花一个金币问明晚",
+      "text": "Pay 1 coin about tomorrow",
       "need": [
         {
           "money": 1
@@ -67,12 +67,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "明晚是{next_foe}。「{next_trick}」原话。"
+        "text": "Tomorrow night it's {next_foe}. \"{next_trick}\" Word for word."
       },
       "later": []
     },
     {
-      "text": "拿{q}堵住传话管的拐弯处",
+      "text": "Plug Pipe's bend with {q}",
       "need": [],
       "now": [
         {
@@ -81,7 +81,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "堵上了。……真安静。拐弯那儿两千多晚没这么静过。"
+        "text": "It's plugged. ...So quiet. My bend hasn't been this quiet in over 2000 nights."
       },
       "later": [
         {
@@ -99,12 +99,12 @@
       ]
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "「它走了。」这句我替你带给大家。"
+        "text": "\"It left.\" I'll carry that to everybody for you."
       },
       "later": [
         {
@@ -112,7 +112,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "大家让我带回一句：「走就走了。」原话。"
+            "text": "They sent a message back: \"So it left.\" Word for word."
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "xianya_lift_one",
-  "title": "只放一样",
+  "title": "Only One Comes Out",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,21 +21,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "当铺的柜里押着一截铃舌、一团没主的圆东西。它想托你送走一样。",
+  "stage": "Pawn has a ringer and a round lump locked in its cabinet. It wants one taken away.",
   "bind": {},
   "lines": [
     {
       "who": "先押着",
-      "text": "铃舌押得太久，我都不好意思了，还给铃铛吧。那团圆的夜里老撞门，送去板缝也行。"
+      "text": "I've kept the ringer too long, so Bell can have it back. Or take the lump. It bumps my door all night."
     },
     {
       "who": "先押着",
-      "text": "这把锁我不敢开久。一开，只来得及放一样出来。你挑。"
+      "text": "I don't dare keep this lock open. There's only time to let one thing out. You pick."
     }
   ],
   "choices": [
     {
-      "text": "送铃舌给铃铛",
+      "text": "Take the ringer to Bell",
       "need": [
         {
           "belly_empty": 1
@@ -54,12 +54,12 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "拿稳，别让它碰着东西。一碰，整条中街都知道我开过锁。"
+        "text": "Hold it tight and don't let it hit a thing. One ring and all of Main Street knows I opened my lock."
       },
       "later": []
     },
     {
-      "text": "送那团圆的去板缝",
+      "text": "Take the lump to the gap",
       "need": [
         {
           "belly_empty": 1
@@ -78,17 +78,17 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "它自己会走。你别追，一追它就当你想要它。"
+        "text": "It can walk by itself. Don't run after it, or it'll think you want it."
       },
       "later": []
     },
     {
-      "text": "不开锁，两样都留着",
+      "text": "Keep both locked up",
       "need": [],
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "不开？好。在，你看，都在呢。"
+        "text": "No? Good. They're here. Look, all here."
       },
       "later": [
         {
@@ -96,7 +96,7 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "你昨天没让我开锁。好。柜里那几样，一夜没撞门。"
+            "text": "You didn't make me open the lock yesterday. Good. Nothing bumped the door all night."
           }
         }
       ]

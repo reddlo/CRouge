@@ -1,6 +1,6 @@
 {
   "id": "daodao_tip_crooked",
-  "title": "外侧挂歪",
+  "title": "It's Leaning",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -32,7 +32,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "修理匠倒倒垂到你最外头那件物品旁边，说它挂歪了，一个金币替你扶正。",
+  "stage": "Flip hangs down by your outer item and says it's leaning. For one coin, Flip will set it straight.",
   "bind": {
     "tip": {
       "pick": "first",
@@ -46,16 +46,16 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "我说它歪。您不反对，那就是歪。"
+      "text": "I say it's leaning. You didn't say no, so it's leaning."
     },
     {
       "who": "倒倒",
-      "text": "我不评价，我只收扶正的钱。歪不歪，您说了算；钱，您也说了算。"
+      "text": "I'm not judging it. I only charge to fix it. You decide if it leans, and you decide if you pay."
     }
   ],
   "choices": [
     {
-      "text": "照付这一个金币",
+      "text": "Pay the 1 coin",
       "need": [
         {
           "money": 1
@@ -76,17 +76,17 @@
       ],
       "reply": {
         "who": "倒倒",
-        "text": "您付了，那就是真歪。扶正了，它放的块重了一点。"
+        "text": "You paid, so it really was leaning. It's straight now, and its blocks are a bit heavier."
       },
       "later": []
     },
     {
-      "text": "挂着不管",
+      "text": "Leave it as it is",
       "need": [],
       "now": [],
       "reply": {
         "who": "倒倒",
-        "text": "您说不歪，那就不歪。我没收钱，您看见了。"
+        "text": "You say it's not leaning, so it's not. And I didn't take a coin. You saw that."
       },
       "later": [
         {
@@ -94,13 +94,13 @@
           "until": "once",
           "say": {
             "who": "倒倒",
-            "text": "您昨天说它不歪。今早我又看了一眼，还是您说的那样。"
+            "text": "Yesterday you said it wasn't leaning. I looked again this morning, and it's just like you said."
           }
         }
       ]
     },
     {
-      "text": "请浅盘浅浅端水来照一照",
+      "text": "Ask Drip to check with water",
       "need": [
         {
           "here": "浅浅"
@@ -113,13 +113,13 @@
       ],
       "reply": {
         "who": "浅浅",
-        "text": "水往一边流了，是歪的！……谢你叫我，这两天来我店里便宜！"
+        "text": "The water ran to one side, so it IS leaning! Thanks for asking me. My shop's cheaper for you now!"
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "倒倒又垂到你外侧那件物品旁边，这回没量。",
+    "stage": "Flip hangs down by your outer item again, but doesn't measure this time.",
     "lines": [],
     "keep_choices": true
   },

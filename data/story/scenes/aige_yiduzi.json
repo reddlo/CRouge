@@ -1,6 +1,6 @@
 {
   "id": "aige_yiduzi",
-  "title": "踩一下",
+  "title": "Step on It",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,25 +25,25 @@
     ]
   },
   "weight": 3,
-  "stage": "气球堵在记账的铁箍跟前，说它欠自己东西，又想不起是什么。",
+  "stage": "Balloon blocks Hoop's way. It says Hoop owes it something, but it can't remember what.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "它欠我东西！欠的什么……你踩我绳子一下，我一来气就想得起来！"
+      "text": "It owes me! What does it owe me... Step on my rope! When I'm mad, I remember things!"
     },
     {
       "who": "挨个儿",
-      "text": "昨天它也来过，也没想起来。我不催它想。"
+      "text": "It came yesterday too, and it couldn't remember then either. I'm not pushing it to."
     },
     {
       "who": "一肚子",
-      "text": "你看它那个样子！它肯定知道！"
+      "text": "Look at it! It knows for sure!"
     }
   ],
   "choices": [
     {
-      "text": "踩它的绳子一下",
+      "text": "Step on Balloon's rope",
       "need": [],
       "now": [
         {
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "想起来了！是……又忘了！踩得好，这两天你来我店里便宜！"
+        "text": "I remember! It's... I forgot again! But good step! My shop is cheaper for you for two days!"
       },
       "later": []
     },
     {
-      "text": "把记账的木牌翻给气球看",
+      "text": "Show Balloon the tags",
       "need": [],
       "now": [
         {
@@ -70,18 +70,18 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "别翻。……最里头那片，它一看就认得。"
+        "text": "Don't. ...It would know the oldest tag as soon as it saw it."
       },
       "later": []
     },
     {
-      "text": "转身走开",
+      "text": "Turn and walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你走开了。它俩同时往旁边让了让，谁也没看谁。"
+        "aside": "You walk away. They both step aside at the same time, and neither looks at the other."
       },
       "later": []
     }

@@ -1,6 +1,6 @@
 {
   "id": "shai_float",
-  "title": "晒干了就重",
+  "title": "Dry Means Heavy",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场的晾衣杆看你有两件会放气泡的物品，想拴一件在杆头，比比谁飘得高。",
+  "stage": "Pole in the Yard sees your two bubble items. It wants to tie one to its end and see who floats higher.",
   "bind": {
     "g": {
       "pick": "choose",
@@ -49,16 +49,16 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "你这两件也会飘？会飘的都得拴着，不拴，风一来就成别家的了。"
+      "text": "These two float too? Anything that floats has to be tied down, or the wind gives it to somebody else."
     },
     {
       "who": "晒两天",
-      "text": "我不一样，我不是飘。我是晾在这儿，晾干了就重了，自己就下去。"
+      "text": "I'm different. I'm not floating. I'm drying here, and when I'm dry I'll be heavy and go down by myself."
     }
   ],
   "choices": [
     {
-      "text": "拴一件在杆头比比",
+      "text": "Tie one on and compare",
       "need": [],
       "now": [
         {
@@ -67,7 +67,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "拴上了，比比谁高。……算了不比了。赢了不好看。"
+        "text": "It's tied on, so let's see who's higher. ...No, forget it. Winning would look bad."
       },
       "later": [
         {
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "text": "往杆上挂一件会放方块的物品",
+      "text": "Hang a block item on Pole",
       "need": [
         {
           "has": {
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "坠住了。你看，我本来就该在底下。"
+        "text": "That pulls me down. See? I belong down low."
       },
       "later": [
         {
@@ -111,13 +111,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "昨晚我差一点就够着板子了。就差一片布那么高。"
+            "text": "Last night I almost reached the plank. I was just one cloth too high."
           }
         }
       ]
     },
     {
-      "text": "站到下风处替它挡风",
+      "text": "Block the wind for Pole",
       "need": [],
       "now": [
         {
@@ -129,7 +129,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "你站那儿，风从你中间穿过去，连个声都没有。……谢了。"
+        "text": "You stand there, and the wind goes right through your middle with no sound. ...Thanks anyway."
       },
       "later": []
     }

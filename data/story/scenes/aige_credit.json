@@ -1,6 +1,6 @@
 {
   "id": "aige_credit",
-  "title": "先拿后给",
+  "title": "Take Now, Pay Later",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "记账的是只挂满木牌的铁箍，想先赊给你一件货，三晚后再还钱。",
+  "stage": "Hoop is an iron hoop hung with wood tags. It wants to give you an item now, and you pay in three nights.",
   "bind": {},
   "lines": [
     {
       "who": "挨个儿",
-      "text": "一个一个来。你排在浅浅后头。浅浅欠得最多，是最大的那片牌子。"
+      "text": "One at a time. You come after Drip. Drip owes the most, so Drip has the biggest tag."
     },
     {
       "who": "挨个儿",
-      "text": "货你先拿，三晚后给钱。都说我记性好。我没记性，我有牌子。"
+      "text": "Take the item now and pay in three nights. They say I never forget. I do forget. But I have tags."
     }
   ],
   "choices": [
     {
-      "text": "先拿一件，三晚后还",
+      "text": "Take one, pay in 3 nights",
       "need": [
         {
           "free_cell": 1
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "挂上了。我不催。就是每天挪一挪它，让你听见响。"
+        "text": "It's on a tag. I won't push. I'll just move the tag a little every day so you hear it."
       },
       "later": [
         {
@@ -68,13 +68,13 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "三晚到了。我不催。欠条挂进你最外头那件物品里了，你听。"
+            "text": "Three nights are up. I'm not pushing. Your tag is hanging inside your outer item now. Listen."
           }
         }
       ]
     },
     {
-      "text": "替浅浅还一截",
+      "text": "Pay a bit for Drip",
       "need": [
         {
           "money": 3
@@ -90,7 +90,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "替浅浅还？行，它那片刮薄一层。还是最大的一片。"
+        "text": "Paying for Drip? Fine. I'll shave a layer off its tag. It's still the biggest one."
       },
       "later": [
         {
@@ -98,13 +98,13 @@
           "until": "once",
           "say": {
             "who": "浅浅",
-            "text": "你替我还了？还了多少？……别说，一说钱又漏没了。"
+            "text": "You paid for me? How much? ...Don't tell me. If you say it, the coins leak away again."
           }
         }
       ]
     },
     {
-      "text": "陪它说最里头那笔账",
+      "text": "Ask about the oldest tag",
       "need": [],
       "now": [
         {
@@ -121,7 +121,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "最里头那笔？那得从昨天说起。……天不早了，你回吧。"
+        "text": "The oldest one? For that I have to start from yesterday. ...It's getting dark. You should go."
       },
       "later": [
         {
@@ -129,14 +129,14 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "昨天说到哪儿了？从头说：昨天你来问最里头那笔。……又该回了。"
+            "text": "Where did we stop yesterday? From the top: yesterday you asked about the oldest tag. ...Time to go again."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "记账的铁箍上又多了一片牌子。",
+    "stage": "There's one more tag on Hoop.",
     "lines": [],
     "keep_choices": true
   },

@@ -14,7 +14,7 @@ func run_all(tester: Object) -> void:
 func p_badge_not_in_body() -> void:
 	var c := RunCards.card({"uid": 0, "id": "chenweng", "tier": 3, "cell": 0})
 	var texts: Array = c.get("says", []).map(func(x): return str(x["text"]))
-	t.ok(c.get("badges", []).any(func(b): return str(b["text"]) == "不会被减速"), "沉瓮 4 级卡头有「不会被减速」：%s" % str(c.get("badges")))
+	t.ok(c.get("badges", []).any(func(b): return str(b["text"]) == "No Slow"), "沉瓮 4 级卡头有「不会被减速」：%s" % str(c.get("badges")))
 	t.ok(not "".join(texts).contains("不会被减速"), "正文里不再写「不会被减速」：%s" % str(texts))
 	t.ok(texts.size() <= 3, "沉瓮 4 级正文最多三行：%d" % texts.size())
 
@@ -28,7 +28,7 @@ func p_all_cards_three_lines_and_short_badges() -> void:
 			if c.get("says", []).size() > 3:
 				bad.append("%s %d 级正文 %d 行" % [id, tier + 1, c["says"].size()])
 			for b in c.get("badges", []):
-				if str(b["text"]).length() > 6:
+				if str(b["text"]).length() > 13:
 					bad.append("%s 标签太长：%s" % [id, b["text"]])
 				if not terms.has(str(b["key"])):
 					bad.append("%s 标签「%s」没有名词解释 %s" % [id, b["text"], b["key"]])

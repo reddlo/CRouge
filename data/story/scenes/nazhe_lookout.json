@@ -1,6 +1,6 @@
 {
   "id": "nazhe_lookout",
-  "title": "想起来伤身体",
+  "title": "Bad for Its Health",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -22,21 +22,21 @@
     ]
   },
   "weight": 3,
-  "stage": "石桩扛的那块石头，其实是大口袋家的。它怕大口袋想起来，想请你替它望风。",
+  "stage": "The rock that Stump holds is really Sack's. Stump is afraid Sack will remember, and it wants you to keep watch.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "大口袋今天想起什么来没有？……想不起来好。"
+      "text": "Did Sack remember anything today? ...No? Good."
     },
     {
       "who": "拿着呢",
-      "text": "想起来伤身体。我是替它的身体着想。你替我盯着它点。"
+      "text": "Remembering is bad for its health. I'm thinking of its health. Watch it for me."
     }
   ],
   "choices": [
     {
-      "text": "领大口袋去看那只坑",
+      "text": "Take Sack to see the hole",
       "need": [
         {
           "here": "撑着"
@@ -45,7 +45,7 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "坑？我家什么都有，就这儿空着。空得我老往这儿看。"
+        "text": "A hole? I have everything at home, but this spot is empty. So empty that I keep looking at it."
       },
       "later": [
         {
@@ -53,13 +53,13 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "大口袋看过那个坑了？……那我今天不往那边走了。"
+            "text": "Sack saw the hole? ...Then I'm not walking that way today."
           }
         }
       ]
     },
     {
-      "text": "替石桩望风，盯着大口袋",
+      "text": "Watch Sack for Stump",
       "need": [],
       "now": [
         {
@@ -74,12 +74,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "它没出来？好。路过的倒是说了一句：明晚是{next_foe}。"
+        "text": "It didn't come out? Good. But somebody passing by did say this: tomorrow night it's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "往石头底下塞一个金币",
+      "text": "Put 1 coin under the rock",
       "need": [
         {
           "money": 1
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "塞钱？石头不收钱。……塞着吧。压得住。"
+        "text": "A coin? Rocks don't take coins. ...Leave it there. The rock will hold it down."
       },
       "later": []
     }

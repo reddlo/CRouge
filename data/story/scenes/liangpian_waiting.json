@@ -1,6 +1,6 @@
 {
   "id": "liangpian_waiting",
-  "title": "渔网在底下等",
+  "title": "Net Waits Below",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "夹板是一厚一薄、夹在一起的两块板，中间夹着一团东西。渔网挂在板缝底下，等那团东西掉下来。",
+  "stage": "Thin & Thick hold a lump of something between them. Net hangs below and waits for it to drop.",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "它俩谁先松劲，那团东西就掉下来归我。我等了两千多个晚上了。"
+      "text": "When one of them lets go, that lump falls and it's mine. I've waited over 2000 nights."
     },
     {
       "who": "薄的",
-      "text": "你跟厚的说，我不松，它也别松。"
+      "text": "Tell Thick I won't let go, so it better not."
     },
     {
       "who": "厚的",
-      "text": "你跟薄的说，我本来就没松。……底下那位别等了，怪吓人的。"
+      "text": "Tell Thin I never let go. ...And tell the one below to stop waiting. It scares me."
     }
   ],
   "choices": [
     {
-      "text": "往渔网兜里扔一个金币",
+      "text": "Drop 1 coin into Net",
       "need": [
         {
           "money": 1
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "这算掉下来的，还是给的？……给的。给的我不卖回给你。"
+        "text": "Did this fall, or is it a gift? ...A gift. I don't sell gifts back to you."
       },
       "later": []
     },
     {
-      "text": "帮夹板把那团东西塞紧",
+      "text": "Help push the lump in tight",
       "need": [],
       "now": [
         {
@@ -87,7 +87,7 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "塞紧了？你跟薄的说，是我让你塞的。"
+        "text": "Is it tight? Tell Thin it was my idea."
       },
       "later": [
         {
@@ -95,18 +95,18 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那团东西又夹紧了。我挪了半块板，换个地方接着等。"
+            "text": "The lump is tight again. I moved half a plank over. I'll keep waiting from there."
           }
         }
       ]
     },
     {
-      "text": "问渔网等了多久",
+      "text": "Ask Net how long it waited",
       "need": [],
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "两千多个晚上。别跟它俩说。说了，它俩更不松了。"
+        "text": "Over 2000 nights. Don't tell those two. If they know, they'll hold on even tighter."
       },
       "later": []
     }

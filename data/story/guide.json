@@ -2,14 +2,14 @@
   "v": 2,
   "about": "第一局的引导（11-round2 第 4 节，14-playtest3 第三节改：第 2 天合档，第 3 天肚子——套小件和装托付一起教，第 4 天板材，第 5 天衬）。屏幕上同时最多一句、十二个字以内；做对一次就不再说，done 是判据。point 是界面要指的地方。只在第一局出；第二局起全开，不再引导。老玩家一键跳过。第一天货里只出方和圆；第三天的托付固定是半截旧挡板（场面 tutorial_menkan）；第四天铺板材由玩家自己挑段。",
   "first_run_only": true,
-  "skip": "跳过引导",
+  "skip": "Skip tutorial",
   "days": {
-    "1": "买和摆",
-    "2": "合档",
-    "3": "肚子",
-    "4": "板材",
-    "5": "衬",
-    "8": "钉子"
+    "1": "Buying and placing",
+    "2": "Merging",
+    "3": "Inside",
+    "4": "Planks",
+    "5": "Parts",
+    "8": "Nails"
   },
   "steps": [
     {
@@ -17,7 +17,7 @@
       "day": 1,
       "phase": "map",
       "point": "options",
-      "text": "挑一处去，先去商店",
+      "text": "Pick a place. Try a shop first",
       "done": "选了摊子"
     },
     {
@@ -25,7 +25,7 @@
       "day": 1,
       "phase": "shop",
       "point": "goods",
-      "text": "点一件，买下来",
+      "text": "Tap an item to buy it",
       "done": "买过一件"
     },
     {
@@ -33,7 +33,7 @@
       "day": 1,
       "phase": "shop",
       "point": "shelf.empty",
-      "text": "拖到架上空着的格",
+      "text": "Drag it to a free slot",
       "done": "往架上挂过一件"
     },
     {
@@ -41,7 +41,7 @@
       "day": 1,
       "phase": "shop",
       "point": "shelf.item:gundan",
-      "text": "把捕鼠夹拖到木蛋右边",
+      "text": "Drag the Mouse Trap to the right of the Wooden Egg",
       "done": "捕鼠夹挂在滚蛋外侧紧挨着的那格"
     },
     {
@@ -49,7 +49,7 @@
       "day": 1,
       "phase": "rack",
       "point": "foe",
-      "text": "点这里看今晚的对手",
+      "text": "Tap here to see tonight's rival",
       "done": "看过对手"
     },
     {
@@ -57,7 +57,7 @@
       "day": 1,
       "phase": "battle",
       "point": "bucket.me",
-      "text": "先装满 3 桶水就赢",
+      "text": "Fill 3 buckets first to win",
       "done": "看完一场"
     },
     {
@@ -65,7 +65,7 @@
       "day": 1,
       "phase": "result",
       "point": "words",
-      "text": "捕鼠夹挡住了滚过来的球",
+      "text": "The Mouse Trap stopped the ball",
       "done": "点过那一句"
     },
     {
@@ -73,7 +73,7 @@
       "day": 1,
       "phase": "result",
       "point": "timeline",
-      "text": "点一层，看是谁放的块",
+      "text": "Tap a piece to see who dropped it",
       "done": "点过一层"
     },
     {
@@ -81,7 +81,7 @@
       "day": 2,
       "phase": "shop",
       "point": "shelf.twin",
-      "text": "同名同级的拖到一起",
+      "text": "Drag two of the same together",
       "done": "合过一次"
     },
     {
@@ -89,7 +89,7 @@
       "day": 2,
       "phase": "shop",
       "point": "shelf.twin_result",
-      "text": "合成后等级 +1",
+      "text": "Merged! It's a level higher",
       "done": "看过合出来的那件"
     },
     {
@@ -97,7 +97,7 @@
       "day": 3,
       "phase": "event",
       "point": "choices.marks",
-      "text": "右边小字写着得失",
+      "text": "The small text shows what you get",
       "done": "选过一个事"
     },
     {
@@ -105,7 +105,7 @@
       "day": 3,
       "phase": "pick",
       "point": "options",
-      "text": "把委托放进物品里",
+      "text": "Put the delivery inside an item",
       "done": "把半截旧挡板放进一件空肚里"
     },
     {
@@ -113,7 +113,7 @@
       "day": 3,
       "phase": "shop",
       "point": "shelf.nest",
-      "text": "小物品能放进大物品",
+      "text": "Small items fit inside big ones",
       "done": "套过一次"
     },
     {
@@ -121,7 +121,7 @@
       "day": 3,
       "phase": "night",
       "point": "quests",
-      "text": "过期就送不成了",
+      "text": "Be on time or you can't deliver it",
       "done": "看过托付的期限"
     },
     {
@@ -129,7 +129,7 @@
       "day": 3,
       "phase": "battle",
       "point": "shelf.nested",
-      "text": "大的触发，小的跟着",
+      "text": "When the big one triggers, so does the small one",
       "done": "看过套着的那件动一次"
     },
     {
@@ -137,7 +137,7 @@
       "day": 4,
       "phase": "plank",
       "point": "options",
-      "text": "木板铺在我方这边",
+      "text": "Planks go on your side",
       "done": "铺过一块板材"
     },
     {
@@ -145,7 +145,7 @@
       "day": 4,
       "phase": "plank",
       "point": "segs",
-      "text": "铺哪段，自己挑",
+      "text": "Pick any zone you like",
       "done": "自己挑过一段"
     },
     {
@@ -153,7 +153,7 @@
       "day": 5,
       "phase": "shop",
       "point": "parts.lining",
-      "text": "装上配件，多一样效果",
+      "text": "Put on a part to change what it does",
       "done": "装过一层衬"
     },
     {
@@ -161,7 +161,7 @@
       "day": 8,
       "phase": "battle",
       "point": "nails",
-      "text": "先崩掉钉子，板才会动",
+      "text": "Pop the nails first, then it can move",
       "done": "第八晚开场看过钉子"
     }
   ]

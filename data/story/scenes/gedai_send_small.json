@@ -1,6 +1,6 @@
 {
   "id": "gedai_send_small",
-  "title": "沾沾湿气",
+  "title": "Some Wet Air",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -22,16 +22,16 @@
     "history": null
   },
   "weight": 3,
-  "stage": "木盒想托你把它家最小的那只送去水口，沾沾湿气，两天内送到。",
+  "stage": "The Boxes want Little One taken to the Waterside for some wet air, in two days.",
   "bind": {},
   "lines": [
     {
       "who": "隔代",
-      "text": "听说水口日子好，湿气重。小的去住两天，长得快。"
+      "text": "I hear life is good at the Waterside, and the air is wet. Two days there, and Little One will grow fast."
     },
     {
       "who": "小的",
-      "text": "水口远。",
+      "text": "Too far.",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -40,11 +40,11 @@
     },
     {
       "who": "隔代",
-      "text": "远才有出息。老二老三老四，一个比一个远。"
+      "text": "Far is how you do well. My three middle boxes each went farther than the last."
     },
     {
       "who": null,
-      "text": "木盒说完，停了一停，像在等谁接话。里头没有声音。",
+      "text": "The Boxes stop and wait for an answer. No sound comes from inside.",
       "when": {
         "flags_all": [
           "隔代.送走小的"
@@ -54,7 +54,7 @@
   ],
   "choices": [
     {
-      "text": "把小的送去水口",
+      "text": "Take Little One there",
       "need": [
         {
           "belly_empty": 1
@@ -70,17 +70,17 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "放稳点。路上它要是滚，别管它。……管一下。"
+        "text": "Keep it safe. If it rolls on the way, let it roll. ...No, do stop it."
       },
       "later": []
     },
     {
-      "text": "把小的放回去",
+      "text": "Put Little One back",
       "need": [],
       "now": [],
       "reply": {
         "who": "隔代",
-        "text": "放回来了？……好。再长两天，长到卡住就算大了。"
+        "text": "It's back? ...Good. Two more days of growing. When it gets stuck in me, it's all grown up."
       },
       "later": []
     }

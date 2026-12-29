@@ -1,6 +1,6 @@
 {
   "id": "past_seventy",
-  "title": "垫子数了七十来场",
+  "title": "Seventy Fights",
   "kind": "once_ever",
   "group": "past",
   "tags": [
@@ -30,21 +30,21 @@
     }
   },
   "weight": 3,
-  "stage": "垫子趴在板底下，背上那道凹槽积了一层灰，四个小孔都填平了。",
+  "stage": "Mat lies under the plank. The dent in its back is full of dust, and the four small holes are filled in.",
   "bind": {},
   "lines": [
     {
       "who": "垫子",
-      "text": "第{dianzi_n}场，一场都没歇过。没人问，我先说。"
+      "text": "Fight {dianzi_n}. Nights off: zero. Nobody asked, but I'm telling you."
     },
     {
       "who": "垫子",
-      "text": "……这些场里，有{handle_nights}场是你们提手替我顶的。哪几只，没报名字。"
+      "text": "...In {handle_nights} of those fights, a handle like you held the plank for me. They never gave their names."
     }
   ],
   "choices": [
     {
-      "text": "把它背上的灰清掉",
+      "text": "Clean the dust off its back",
       "need": [],
       "now": [
         {
@@ -59,12 +59,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "灰扫掉了。四个小孔又露出来，排成一排，间隔一样。"
+        "aside": "The dust is gone. The four small holes show again, in a row, the same space apart."
       },
       "later": []
     },
     {
-      "text": "站到它旁边一起趴着",
+      "text": "Lie down next to Mat",
       "need": [],
       "now": [
         {
@@ -81,17 +81,17 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "你趴着，不算一场。我趴着才算。……趴着吧。"
+        "text": "When you lie here, it's not a fight. It only counts when I do. ...But stay."
       },
       "later": []
     },
     {
-      "text": "问垫子是哪几只提手顶的",
+      "text": "Ask which handles filled in",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "没数。……我是说，它们顶完就走，没留名字。弯得都像你。"
+        "text": "I didn't count. ...I mean, they held it up and left, with no names. They were all bent like you."
       },
       "later": []
     }

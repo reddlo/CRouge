@@ -1,6 +1,6 @@
 {
   "id": "yiduzi_aige",
-  "title": "气球想不起气谁",
+  "title": "Mad at Who?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "记账的铁箍从晒场边上过。气球一看见它就鼓大了一圈，可想不起为什么冲它生气。",
+  "stage": "Hoop walks by the Yard. Balloon swells up as soon as it sees Hoop, but it can't remember why it's mad.",
   "bind": {},
   "lines": [
     {
       "who": "一肚子",
-      "text": "它！就是它！……它怎么着我了来着？"
+      "text": "That one! It's that one! ...What did it do to me again?"
     },
     {
       "who": "挨个儿",
-      "text": "一个一个来。你那笔，压在最里头。今天说不到那儿。"
+      "text": "One at a time. Your tag is at the very back of my hoop. We won't get to it today."
     },
     {
       "who": "一肚子",
-      "text": "你听它！它知道！它知道它不说！……好！这口气够大！"
+      "text": "Hear that? It knows! It knows and won't say! ...Good! That makes me really mad!"
     }
   ],
   "choices": [
     {
-      "text": "去拽它最外头那片牌子",
+      "text": "Pull at Hoop's outer tag",
       "need": [],
       "now": [
         {
@@ -50,12 +50,12 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "别拽。外头那片是浅浅的。拽下来，也还是浅浅欠的。"
+        "text": "Don't pull. That outer tag is Drip's. If you pull it off, Drip still owes me."
       },
       "later": []
     },
     {
-      "text": "站到它俩中间",
+      "text": "Stand between them",
       "need": [],
       "now": [
         {
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "一肚子",
-        "text": "你挡着我冲它生气了！……也行。隔着你生气，省气。"
+        "text": "You're blocking me from being mad at it! ...Fine. Being mad through you saves air."
       },
       "later": []
     },
     {
-      "text": "陪记账的走远",
+      "text": "Walk off with Hoop",
       "need": [],
       "now": [
         {
@@ -92,13 +92,13 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你陪铁箍走远了。气球在后头瘪了半截，不知道该冲谁鼓回来。"
+        "aside": "You walk off with Hoop. Behind you, Balloon goes half flat. It doesn't know who to be mad at now."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "记账的一过，气球又鼓起来一圈。",
+    "stage": "Hoop goes by, and Balloon swells up again.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "dianzi_fourth",
-  "title": "多数的一桶",
+  "title": "One Bucket Too Many",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -21,7 +21,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "垫子有一晚把三桶数成了四桶，想托你把多的这一桶带走。",
+  "stage": "One night Mat counted three buckets as four. It wants you to take the extra one away.",
   "bind": {
     "small": {
       "pick": "choose",
@@ -34,16 +34,16 @@
   "lines": [
     {
       "who": "垫子",
-      "text": "我替两家数桶，装满三桶算赢。那晚我多数了一桶，记在谁账上，没数。"
+      "text": "I count buckets for both sides, and three full ones win. That night I counted one too many. Whose it was, I didn't count."
     },
     {
       "who": "垫子",
-      "text": "你带着它。跟你比的那家，就得装满四桶才算赢。"
+      "text": "Carry it with you. Then your rival has to fill four buckets to win."
     }
   ],
   "choices": [
     {
-      "text": "接下多数的一桶",
+      "text": "Take the extra bucket",
       "need": [
         {
           "belly_empty": 1
@@ -59,22 +59,22 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "带走吧。四桶。……数错的事，我只错过这一回。"
+        "text": "Take it. Four buckets. ...I only ever counted wrong that one time."
       },
       "later": []
     },
     {
-      "text": "请它自己留着",
+      "text": "Tell Mat to keep it",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "我留着，两头就不一样了。不一样，我报不平。"
+        "text": "If I keep it, the two sides aren't the same. Then I can't call it even."
       },
       "later": []
     },
     {
-      "text": "把多数的那一桶划掉",
+      "text": "Cross the extra bucket out",
       "need": [
         {
           "has": {
@@ -95,13 +95,13 @@
       ],
       "reply": {
         "who": "垫子",
-        "text": "划掉了。还是三桶。那一晚，就当我没数。"
+        "text": "Crossed out. It's three buckets again. Let's say I never counted that night."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "垫子背上那道新划的印子还在。",
+    "stage": "The new scratch on Mat's back is still there.",
     "lines": [],
     "keep_choices": true
   },

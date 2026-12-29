@@ -1,6 +1,6 @@
 {
   "id": "guotang_half",
-  "title": "前半句",
+  "title": "The First Half",
   "kind": "once_ever",
   "group": "person",
   "tags": [
@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "传话管是根替街坊带话的弯管子，拐弯处卡着半句话，想托你送走。",
+  "stage": "Pipe has half a message stuck in its bend, and it wants you to take it away.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "这儿卡着半句老话，是带给倒倒的。后半句早就带到了：「算本户的。」"
+      "text": "Half of an old message for Flip is stuck here. The second half got there long ago: \"It's on me.\""
     },
     {
       "who": "过堂",
-      "text": "带到的那晚，铃铛喊了一整夜。前半句从此卡在我这儿，下不来。"
+      "text": "The night I delivered it, Bell yelled until morning. The first half has been stuck in me since then."
     },
     {
       "who": "过堂",
-      "text": "你替我送给倒倒。别看。你一看，我就记得更清楚。"
+      "text": "Take it to Flip for me. Don't look at it. If you look, I remember it even better."
     }
   ],
   "choices": [
     {
-      "text": "接下这半句话，送给倒倒",
+      "text": "Take the half message to Flip",
       "need": [
         {
           "belly_empty": 1
@@ -61,12 +61,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "出来了。……拐弯那儿空了。空得有点响。"
+        "text": "It's out. ...My bend is empty now. So empty that it rings."
       },
       "later": []
     },
     {
-      "text": "使劲倒出来看看是什么话",
+      "text": "Shake it out and read it",
       "need": [
         {
           "free_cell": 1
@@ -91,17 +91,17 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "字没倒出来，倒出来一件卡了很久的小东西。传话管气得闭了嘴。"
+        "aside": "No words fall out. A small thing that was stuck for a long time does. Pipe is so mad it shuts up."
       },
       "later": []
     },
     {
-      "text": "不碰它",
+      "text": "Leave it alone",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "不碰好。「我没看法。」这句是我的，就这一句。"
+        "text": "Good. \"I have no opinion.\" That one is mine. It's the only one."
       },
       "later": [
         {
@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "昨天你没碰。有谁说过「别碰」。谁说的，我没看法。"
+            "text": "You left it alone yesterday. Somebody once said \"don't touch it\". Who? I have no opinion."
           }
         }
       ]

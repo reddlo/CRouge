@@ -104,7 +104,7 @@ func t_news() -> void:
 	ok.call(str(s["phase"]) == "night", "news：到了小结")
 	s = step(s, {"do": "next"}, "news：去明天")
 	var v := RunFlow.view(s)
-	ok.call(_news_has(v, "还了 3 金币的债"), "清早还债的话进了 top.news")
+	ok.call(_news_has(v, "Paid back 3 coins"), "清早还债的话进了 top.news")
 	ok.call(_news_has(v, "今天第一场"), "第二天的回话进了 top.news")
 	var who_ok := true
 	for n in v["top"].get("news", []):
@@ -115,9 +115,9 @@ func t_news() -> void:
 	ok.call(who_ok, "旁白的 who 是空串，不出 <null>")
 	var cell := int(s["shelf"][0]["cell"])
 	var s2 := step(s, {"do": "bag", "uid": int(s["shelf"][0]["uid"])}, "news：挪一下架子")
-	ok.call(_news_has(RunFlow.view(s2), "还了 3 金币的债"), "挪一下架子 news 不丢")
+	ok.call(_news_has(RunFlow.view(s2), "Paid back 3 coins"), "挪一下架子 news 不丢")
 	var loaded: Variant = JSON.parse_string(JSON.stringify(s2))
-	ok.call(loaded is Dictionary and _news_has(RunFlow.view(loaded), "还了 3 金币的债"), "存读档 news 不丢")
+	ok.call(loaded is Dictionary and _news_has(RunFlow.view(loaded), "Paid back 3 coins"), "存读档 news 不丢")
 	var s3 := step(s2, {"do": "news_read"}, "news：看完了")
 	ok.call(RunFlow.view(s3)["top"]["news"].is_empty(), "news_read 以后清空")
 	ok.call(cell > 0, "news：架上有件")
@@ -150,8 +150,8 @@ func _with_quest(qid: String = "changding") -> Dictionary:
 func t_quest_taken() -> void:
 	var s := _with_quest()
 	var u := int(s["host"])
-	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": u}) == "里面有别人的委托", "拿走带托付的件：不许选")
-	ok.call(RunVerbs.need_why(s, {"now": [{"away": {"item": "$x", "days": 2}}]}, {"x": u}) == "里面有别人的委托", "送出去带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": u}) == "It holds a delivery", "拿走带托付的件：不许选")
+	ok.call(RunVerbs.need_why(s, {"now": [{"away": {"item": "$x", "days": 2}}]}, {"x": u}) == "It holds a delivery", "送出去带托付的件：不许选")
 	ok.call(RunVerbs.need_why(s, {"now": [{"lose_item": "$x"}]}, {"x": 1}) == "", "空肚的件照常能拿走")
 
 
@@ -298,7 +298,7 @@ func t_pawn_back() -> void:
 	RunAway.morning(s)
 	ok.call(int(s["money"]) == m + 5 - 6, "回来时扣 6 块")
 	ok.call(not RunShelf.get_item(s, int(a["item"]["uid"])).is_empty(), "东西回来了")
-	ok.call(_says_has(s, "在呢"), "回来那天先押着说话")
+	ok.call(_says_has(s, "right here"), "回来那天先押着说话")
 
 
 ## 骨架 2：扣不起就不回来，归先押着，设 flag。
@@ -470,7 +470,7 @@ func t_oldhandle() -> void:
 	var s1 := s.duplicate(true)
 	RunEvents.start_scene(s1, RunScenesData.by_id("oldhandle_walk"))
 	s1 = step(s1, {"do": "choose", "i": 1}, "旧提手：今晚跟它压")
-	ok.call(str(s1["tonight"]["name"]).contains("第 1 局"), "今晚的对手换成往局：%s" % s1["tonight"]["name"])
+	ok.call(str(s1["tonight"]["name"]).contains("run 1"), "今晚的对手换成往局：%s" % s1["tonight"]["name"])
 	var s2 := s.duplicate(true)
 	RunEvents.start_scene(s2, RunScenesData.by_id("oldhandle_walk"))
 	s2 = step(s2, {"do": "choose", "i": 2}, "旧提手：再给它一件")
@@ -494,7 +494,7 @@ func t_fill_holes() -> void:
 	var s := fresh()
 	ok.call(RunEvents.fill(s, "拱里塞着第{old.run}局吞下的{old.ate}。今天好。", {}) == "今天好。", "带点的占位整句去掉")
 	ok.call(RunEvents.fill(s, "昨晚{report_item}。那一下晚了。", {}) == "那一下晚了。", "填不出的整句去掉")
-	ok.call(RunEvents.fill(s, "掂{x}", {"x": 0, "x.choose": true}) == "掂一件", "没挑的写一件")
+	ok.call(RunEvents.fill(s, "掂{x}", {"x": 0, "x.choose": true}) == "掂an item", "没挑的写一件")
 	ok.call(not RunEvents.fill(s, "{receiver}不在", {}).contains("{"), "不漏花括号")
 	ok.call(not RunEvents.fill(s, "$receiver不在", {}).contains("$"), "不漏 $ 变量")
 
@@ -508,7 +508,7 @@ func t_dianzi_rest() -> void:
 	RunVerbs.apply(s, {"flag": "垫子.歇过"}, {})
 	ok.call(RunEvents.dianzi_count(s) == 2013, "歇的当天不变")
 	s["day"] = 5
-	ok.call(RunEvents.dianzi_count(s) == 1 and RunEvents.fill(s, "{dianzi_n}", {}) == "一", "第二天从一数起")
+	ok.call(RunEvents.dianzi_count(s) == 1 and RunEvents.fill(s, "{dianzi_n}", {}) == "1", "第二天从一数起")
 	s["day"] = 7
 	ok.call(RunEvents.dianzi_count(s) == 3, "往后照加")
 	s = _night(s)

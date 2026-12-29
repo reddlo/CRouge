@@ -1,6 +1,6 @@
 {
   "id": "shai_round",
-  "title": "我们那边不滚",
+  "title": "We Don't Roll",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "晒场上的晾衣杆被风吹得直飘，想要你一件放圆球的物品压风。",
+  "stage": "The wind keeps lifting Pole in the Yard. It wants one of your ball items to hold it down.",
   "bind": {
     "ball": {
       "pick": "choose",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "晒两天",
-      "text": "我老家在低处，那边东西都重。到了晒场，风一吹我就飘。"
+      "text": "My home is down low, where things are heavy. Up here in the Yard, one bit of wind and I float."
     },
     {
       "who": "晒两天",
-      "text": "给我一件圆的挂杆头，压一压。我不是飘，我是晾着，晾两天就下去。"
+      "text": "Give me a round one for my end, to hold me down. I'm not floating! I'm drying. Two more days."
     }
   ],
   "choices": [
     {
-      "text": "送它一件放圆球的物品",
+      "text": "Give Pole a ball item",
       "need": [
         {
           "has": {
@@ -69,7 +69,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "拴上了。你看，我坠得住。我本来就该在底下。"
+        "text": "It's tied on. See? I hang low just fine. I belong down low."
       },
       "later": [
         {
@@ -77,13 +77,13 @@
           "until": "once",
           "say": {
             "who": "晒两天",
-            "text": "又飘起来了。……那件晒干了，变轻了。不怪它。"
+            "text": "I'm floating again. ...That item dried out and got lighter. It's not its fault."
           }
         }
       ]
     },
     {
-      "text": "借一件圆的给它挂一晚",
+      "text": "Lend it a round one tonight",
       "need": [],
       "now": [
         {
@@ -92,7 +92,7 @@
       ],
       "reply": {
         "who": "晒两天",
-        "text": "挂一晚就还。借东西不过两天，我们那边的规矩。"
+        "text": "One night, then you get it back. Back home we never keep a borrowed thing over two days."
       },
       "later": [
         {
@@ -110,18 +110,18 @@
       ]
     },
     {
-      "text": "转身去下一处",
+      "text": "Go on to the next place",
       "need": [],
       "now": [],
       "reply": {
         "who": "晒两天",
-        "text": "走吧走吧。我也就在这儿晒两天。"
+        "text": "Go on, go on. I'm only here to dry for two days anyway."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "晾衣杆看见你架上圆的物品，又往下坠了一点。",
+    "stage": "Pole sees the round items on your shelf and hangs a little lower.",
     "lines": [],
     "keep_choices": true
   },

@@ -32,11 +32,11 @@
     },
     {
       "who": "过堂",
-      "text": "Jar always sends the same three words. But it won't say them out loud, so please bring the note to my place."
+      "text": "Jar always sends the same three words, but it won't say them. So please bring the note to my place."
     },
     {
       "who": "过堂",
-      "text": "I still have half an old message from Jar stuck in my bend: \"...it's on me.\" The first half won't come out."
+      "text": "Half of an old message from Jar is still stuck in my bend: \"It's on me.\""
     }
   ],
   "choices": [
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "Please don't listen. ...Hmmm. \"It's on me.\" I carried that, but who it was for, I have no opinion."
+        "text": "Please don't listen. ...Hmmm. \"It's on me.\" I carried that one, and I have no opinion."
       },
       "later": []
     },

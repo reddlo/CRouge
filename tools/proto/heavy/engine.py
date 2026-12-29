@@ -10,11 +10,12 @@ from .actions import ACTIONS, Ev
 from .board import Board
 from .log import EventLog, NoLog, pile_ref
 from .plank import PlankOps
-from .rules import GS, POSTURE_NAMES, RULES
+from .rules import GS, POSTURE_NAMES, RULES, load_json
 from .triggers import CONDITIONS, TRIGGERS
 from .units import build_planks, build_side, link_fronts, order_key
 from .water import WaterOps
 
+TIE_NAMES = load_json("tie_names.json")["names"]   # 英文名 → 原来的中文名：重量一样谁先手，照改名以前比
 LONG = 1_000_000                               # 比任何一场都长的拍数
 LEAD_FROM, LEAD_TO = 80, 120                   # 统计用：第 8 到 12 秒谁领先。不影响胜负
 
@@ -370,7 +371,7 @@ class Battle(PlankOps, WaterOps):
 
     def _tie_first(self):
         if self._tie is None:
-            keys = [",".join(f"{u.c.name}/{u.c.tier}/{u.cell}" for u in self.units[side]) for side in (0, 1)]
+            keys = [",".join(f"{TIE_NAMES.get(u.c.name, u.c.name)}/{u.c.tier}/{u.cell}" for u in self.units[side]) for side in (0, 1)]
             self._tie = 1 if keys[1] < keys[0] else 0
         return self._tie
 

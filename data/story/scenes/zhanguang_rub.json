@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_rub",
-  "title": "三家一块儿的",
+  "title": "All Three Together",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "刷子蘸满浆糊，凑到你那件装着委托的物品跟前，想蹭它一下。",
+  "stage": "Brush, full of paste, comes up to your item that holds a delivery. It wants to rub against it once.",
   "bind": {
     "q": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "沾光",
-      "text": "你这件里头装的是谁家的东西？那家我熟。……哪家都行，我都熟。"
+      "text": "Whose thing is inside this item? I'm close with that house. ...Any house is fine. I'm close with them all."
     },
     {
       "who": "沾光",
-      "text": "让我蹭一下。蹭上了，你、我、那家，咱们三家就是一伙的。"
+      "text": "Let me rub on it once. Then you, me, and that house are all in this together."
     }
   ],
   "choices": [
     {
-      "text": "让它蹭",
+      "text": "Let Brush rub on it",
       "need": [],
       "now": [
         {
@@ -63,22 +63,22 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "蹭上了。以后谁问，你就说跟我熟。我也说跟你熟。"
+        "text": "Done. From now on, if anybody asks, say you're close with me. I'll say I'm close with you."
       },
       "later": []
     },
     {
-      "text": "把{q}转过去",
+      "text": "Turn {q} away",
       "need": [],
       "now": [],
       "reply": {
         "who": "沾光",
-        "text": "转过去也看得见。这儿谁里头装着什么，谁都看得见。……转吧。"
+        "text": "I can still see it. Everybody here can see what's inside everybody else. ...Go on, turn it."
       },
       "later": []
     },
     {
-      "text": "收它一个金币蹭费",
+      "text": "Charge Brush 1 coin to rub",
       "need": [],
       "now": [
         {
@@ -87,7 +87,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "收钱？给你给你。花了钱的熟，更是熟。"
+        "text": "You want a coin? Here, here. If I paid for it, we're even closer."
       },
       "later": []
     }
