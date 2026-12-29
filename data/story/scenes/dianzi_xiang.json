@@ -1,6 +1,6 @@
 {
   "id": "dianzi_xiang",
-  "title": "That Night",
+  "title": "Bell Asks Mat",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -119,7 +119,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "You went off with Bell. What it told you, I didn't count."
+            "text": "You went off with Bell. I don't count what Bell says."
           }
         }
       ]

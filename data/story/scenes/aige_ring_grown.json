@@ -34,7 +34,7 @@
     },
     {
       "who": "挨个儿",
-      "text": "Pay, and the tag comes off. Don't pay, and it moves into your item. After a while it turns the same color."
+      "text": "Pay, and the tag comes off. Don't pay, and it stays in your item until it turns the same color."
     }
   ],
   "choices": [
@@ -74,7 +74,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "The tag and the item go on my front, together. Those two can't be pulled apart now."
+        "text": "I'll take the item with the tag still in it. Those two are stuck together now."
       },
       "later": []
     },

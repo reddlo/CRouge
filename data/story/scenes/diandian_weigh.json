@@ -1,6 +1,6 @@
 {
   "id": "diandian_weigh",
-  "title": "Weigh One",
+  "title": "Doc Weighs an Item",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [

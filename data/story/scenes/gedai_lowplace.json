@@ -69,7 +69,7 @@
           "until": "once",
           "say": {
             "who": "小的",
-            "text": "You stood facing that way yesterday, and the plank didn't move at all."
+            "text": "You faced that way. Plank didn't move."
           }
         }
       ]

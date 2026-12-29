@@ -51,7 +51,7 @@
   ],
   "choices": [
     {
-      "text": "Weigh off, loser pays",
+      "text": "Compare weight, loser pays",
       "need": [],
       "now": [
         {
@@ -60,7 +60,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "We weigh about the same. ...About the same means I lose. My shop treats you for two days."
+        "text": "We weigh about the same. ...So I lose. My shop is cheaper for you for two days."
       },
       "later": []
     },

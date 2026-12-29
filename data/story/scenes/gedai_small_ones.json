@@ -1,6 +1,6 @@
 {
   "id": "gedai_small_ones",
-  "title": "Raising Small Ones",
+  "title": "Little One's Friend",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -61,7 +61,7 @@
     },
     {
       "who": "小的",
-      "text": "Looking for the three.",
+      "text": "Where are the others?",
       "when": {
         "flags_none": [
           "隔代.送走小的"
@@ -149,7 +149,7 @@
       ],
       "reply": {
         "who": "隔代",
-        "text": "We can't look? ...Fine, go. Everybody with little ones is like that. I get it."
+        "text": "We can't look? Okay, okay. We're the same with ours."
       },
       "later": []
     }

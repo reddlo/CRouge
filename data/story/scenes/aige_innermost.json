@@ -32,11 +32,11 @@
   "lines": [
     {
       "who": "挨个儿",
-      "text": "That one is what I owe. To take it off, I have to take off the 19 tags in front of it first."
+      "text": "That one is mine. It's what I owe. To take it off, I have to take off the 19 tags in front of it."
     },
     {
       "who": "挨个儿",
-      "text": "And if I take those off, those 19 houses don't owe me anymore. So now you see."
+      "text": "And if I take those off, 19 houses stop owing me. So the old one stays where it is."
     }
   ],
   "choices": [
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "New ones go in front. Four coins for it. One more in front, and the old one is farther back."
+        "text": "New tags go in front, so I'll pay four coins for it. Now my old tag is one more tag away."
       },
       "later": []
     },

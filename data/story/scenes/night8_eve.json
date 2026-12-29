@@ -20,7 +20,7 @@
     "history": null
   },
   "weight": 10,
-  "stage": "It's Night 8. Nobody set up a shelf tonight. They all came to watch you fight Jar.",
+  "stage": "It's Night 8. Nobody else is fighting tonight. Everyone came to watch you and Jar.",
   "bind": {},
   "lines": [
     {
@@ -37,7 +37,7 @@
     },
     {
       "who": "垫子",
-      "text": "...I did take one night off, when you filled in. I can count tonight.",
+      "text": "...Fine, one night off, when you filled in. I can still count tonight.",
       "when": {
         "flags_all": [
           "垫子.歇过"

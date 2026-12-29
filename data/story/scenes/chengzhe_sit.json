@@ -109,7 +109,7 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "I still do business with you. But you gave me a light item, so no more heavy items from my shop."
+            "text": "You tricked me with that light item. I'll still sell to you, but no more heavy items."
           }
         }
       ]
@@ -132,7 +132,7 @@
           "until": "once",
           "say": {
             "who": "撑着",
-            "text": "You ate so much yesterday, and today you're still zero. All that cooking for nothing. ...Come eat again."
+            "text": "You ate so much yesterday, and you still weigh nothing. All that cooking for nothing. ...Come eat again."
           }
         }
       ]

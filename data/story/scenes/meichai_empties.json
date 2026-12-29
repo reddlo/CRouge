@@ -109,7 +109,7 @@
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "You walk so lightly. ...I mean, so smoothly."
+        "text": "You make no sound when you walk. ...I mean, you walk so nicely."
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "until": "once",
           "say": {
             "who": "没拆",
-            "text": "You walked so smoothly yesterday, so I tried it today. ...Nobody stopped to look. So it must be smooth."
+            "text": "I tried walking like you today, with no sound. ...Nobody stopped to look at me. So I must walk nicely too."
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "xianya_pawn",
-  "title": "3 Nights Locked Up",
+  "title": "Three Nights Locked",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "That handle at the bottom? It's not for sale. It never asked for a price, and I never gave one."
+        "text": "That handle at the bottom? It's not for sale. Funny, you're the first one to ask."
       },
       "later": []
     },
