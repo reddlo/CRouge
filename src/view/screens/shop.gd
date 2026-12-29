@@ -449,10 +449,10 @@ func service_menu() -> void:
 		if mark("parts",part.get("id",part.name),icon,true):
 			tip(icon,"配件 · "+str(part.name),str(part.text))
 		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
-		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N ＋ 安装 M」；钱只够买不够装，按钮下写明
+		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N，装上再付 M」（写成「买 3 ＋ 安装 3」会以为一下付 6，第八轮试玩）；钱只够买不够装，按钮下写明
 		var fit: int = install_price(part)
 		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)
-		var label: String = "买 %d ＋ 安装 %d" % [int(part.price),fit] if fit > 0 else "买 %d 金币" % int(part.price)
+		var label: String = "买 %d，装上再付 %d" % [int(part.price),fit] if fit > 0 else "买 %d 金币" % int(part.price)
 		if why == "" and fit > 0 and spendable() < int(part.price)+fit:
 			why = "买了今天装不上，还差 %d" % (int(part.price)+fit-spendable())
 			button("part%d" % i,Rect2(1432,y,292,101),label,{"do":"buy","part":int(part.get("i",i))},false,"",26)

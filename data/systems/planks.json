@@ -27,7 +27,7 @@
 {"id":"chaoban","name":"锚定板","abil":[{"on":"rise","do":[{"a":"nail","pile":{"side":"own","seg":"here"},"share":100}]}],"text":"水位上涨时：固定这一段 {n} 重量的块。"},
 {"id":"yaban","name":"揉泥板","abil":[{"on":"tick2","do":[{"a":"turn","pile":{"side":"opp","seg":"here","shape":"方"},"to":"软","share":100}]}],"text":"每 2 秒：把对方内侧 {n} 重量的方块变成泥巴。只能铺在内侧。","segs":[1]},
 {"id":"kaimenban","name":"先手板","abil":[{"on":"start","do":[{"a":"gas","side":"opp","seg":"here","share":100}]}],"tune":70,"text":"战斗开始时：给对方这一段贴一个减重 {n} 的气泡。"},
-{"id":"jieshuiban","name":"接水板","abil":[{"on":"waste_own","do":[{"a":"pour","who":"slowest","share":100}]}],"text":"快进白白浪费时：我方最慢的物品快进 {n}。"},
+{"id":"jieshuiban","name":"接水板","abil":[{"on":"waste_own","do":[{"a":"pour","who":"slowest","share":100}]}],"text":"快进的秒数白白浪费时：我方最慢的物品快进 {n}。"},
 {"id":"yicaoban","name":"溢水板","abil":[{"on":"spill_own","do":[{"a":"open","who":"slowest","share":100}]}],"text":"我方物品快进过头时：我方最慢的物品加速，持续 {n}。"},
 {"id":"dingban","name":"定桩板","abil":[{"on":"seg_fall","do":[{"a":"nail","pile":{"side":"own","seg":"here"},"share":100}]}],"text":"有块放到这一段时：固定这一段 {n} 重量的块。"},
 {"id":"hupiban","name":"和泥板","abil":[{"on":"seg_fall","do":[{"a":"turn","pile":{"side":"own","seg":"here","shape":"方"},"to":"软","share":100}]}],"text":"有块放到这一段时：把这一段 {n} 重量的方块变成泥巴。"},
@@ -80,7 +80,7 @@
 {"id":"ruanban","name":"烂泥板","abil":[{"on":"low","do":[{"a":"turn","pile":{"side":"own","seg":"here","shape":"方"},"to":"软","share":100}]}],"text":"我方变得更重时：把这一段 {n} 重量的方块变成泥巴。"},
 {"id":"shuaban","name":"搓圆板","abil":[{"on":"high","do":[{"a":"turn","pile":{"side":"opp","seg":"here","shape":"软"},"to":"圆","share":100}]}],"text":"对方变得更重时：把对方这一段 {n} 重量的泥巴变成圆球。"},
 {"id":"geban","name":"清场板","abil":[{"on":"tick2","if":"before_rise","do":[{"a":"push","pile":{"side":"opp","seg":"here"},"dir":"out","share":100}]}],"text":"每 2 秒，水位上涨以前：把对方外侧 {n} 重量的块推下水。只能铺在外侧。","segs":[3]},
-{"id":"xianyuban","name":"冒泥板","abil":[{"on":"waste_own","do":[{"a":"fall","shape":"软","seg":"here","share":100}]}],"text":"快进白白浪费时：在这一段放一团重 {n} 的泥巴。"},
+{"id":"xianyuban","name":"冒泥板","abil":[{"on":"waste_own","do":[{"a":"fall","shape":"软","seg":"here","share":100}]}],"text":"快进的秒数白白浪费时：在这一段放一团重 {n} 的泥巴。"},
 {"id":"caban","name":"抹布板","abil":[{"on":"goo_any","do":[{"a":"wipe","who":"fullest"}]}],"text":"任何一方有物品被减速时：清掉我方马上要触发的物品身上的减速。"},
 {"id":"tuoshuiban","name":"吸水板","abil":[{"on":"spill_own","max":2,"do":[{"a":"boost_next","who":"slowest","share":100}]}],"text":"我方物品快进过头时：我方最慢的物品下一个块重量 +{n}，每场两次。"}
 ]

@@ -306,15 +306,16 @@ static func _nails(c: Control, f: Frame) -> void:
 		Cut.slab(c,Rect2(tag-Vector2(0,13),Vector2(46,40)),Cut.INK)
 		Cut.text(c,"×%d" % count,Rect2(tag-Vector2(0,13),Vector2(46,40)),Cut.px(26),Cut.PAPER,true)
 
-## 支点旁的钉子读数（第六轮试玩二 2）：「钉子 3/4  再重 120 崩一根」，对方领先时写「先得比它重」。
+## 支点旁的钉子读数：「还差 120 重」。落后时差的也算进去，一个数看到底；还剩几根顶上横幅和钉子旁都有，
+## 这里写短，免得被板下的气泡挡住（第八轮试玩）。
 static func _nail_meter(c: Control, f: Frame) -> void:
 	var n: Dictionary = f.game.nail_info() if f.game.has_method("nail_info") else {}
 	if n.is_empty() or f.kind == "崩":   # 崩钉那一下由大字「还剩 N 根」说，读数让开
 		return
-	var line := "钉子 %d/%d　%s" % [int(n.left),int(n.total),"再重 %d 崩一根" % int(n.more) if bool(n.ahead) else "先得比它重"]
+	var line := "还差 %d 重" % int(n.more)
 	var size := Cut.px(26)
 	var w := Cut.body().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+36
-	var at := Vector2(f.center.x,f.center.y+150)
+	var at := Vector2(f.center.x,f.center.y+208)   # 让到板下气泡的下面
 	var box := Rect2(at-Vector2(w*0.5,24),Vector2(w,48))
 	Cut.slab(c,box,Cut.INK)
 	Cut.text(c,line,box,size,Cut.ORANGE if bool(n.ahead) else Cut.PAPER,true)

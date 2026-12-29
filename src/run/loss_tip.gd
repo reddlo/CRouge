@@ -3,7 +3,7 @@ class_name RunLossTip
 ## 照这一场真发生的事挑一条，先后是：挪到外侧、能合成、空格能挂、配件没装 / 大物品里空着、最出力的再升一级。
 ## 两行：头一行说做什么，第二行说为什么（换行符隔开）。
 ## 数全取自这场的结算；挪到外侧那条真把架子挪过去再打一遍，只有更重才说（不给照做以后更差的主意）。
-## 第八晚输了（这一局完了）不给，赢了不给，由调用方管。
+## 第八晚输了（这一局完了）不给，赢了不给，由调用方管；第八晚钉子没崩光另有一句 nails()。
 
 const SEG := ["", "内侧", "中间", "外侧"]
 
@@ -173,11 +173,36 @@ static func _level(s: Dictionary, mine: Array, log: Array) -> Dictionary:
 	var fl := LogRead.falls(log)
 	for ref in fl:
 		if str(ref).begins_with("1:") and int(fl[ref]["n"]) > int(foe_best["n"]):
-			foe_best = {"n": int(fl[ref]["n"]), "name": str(names.get(ref, ""))}
+			foe_best = {"n": int(fl[ref]["n"]), "name": str(names.get(ref, {}).get("name", ""))}
 	if mine.is_empty() or int(foe_best["n"]) <= 0 or str(foe_best["name"]) == "":
 		return {"kind": "level", "text": first}
 	return {"kind": "level", "text": first + "\n对方的%s放了 %d 重，你最重的%s放了 %d 重。" % [foe_best["name"], int(foe_best["n"]),
 		mine[0]["name"], int(mine[0]["n"])]}
+
+
+## 第八晚输在钉子上（第八轮试玩：总重比对方大却判输，不知道差多少）：下一根要重多少才崩、这一场最多重过多少。
+## 引擎每拍末看一次差，「压」就是那一刻记的；不是输在钉子上的给空。
+static func nails(opts: Dictionary, res: Dictionary) -> String:
+	if str(res.get("reason", "")) != "钉子没崩完":
+		return ""
+	var popped := 0
+	var best := 0
+	var at := 0
+	for e in res.get("log", []):
+		if str(e.get("k", "")) == "崩":
+			popped += 1
+		elif str(e.get("k", "")) == "压":
+			var d := int(e["x"]["me"]) - int(e["x"]["foe"])
+			if d > best:
+				best = d
+				at = int(e["t"])
+	var div := maxi(1, int(RunData.rules().get("nail_div", 4)))
+	var need := ceili(float(int(opts.get("line", 0)) * (popped + 1)) / div)
+	var left := int(opts.get("nails", 0)) - popped
+	var first := "还剩 %d 根钉子：要比对方重 %d 才崩下一根。" % [left, need]
+	if best <= 0:
+		return first + "\n这一场你一直没比对方重。"
+	return first + "\n你最多比对方重 %d（第 %d 秒）。" % [mini(best, need - 1), at / 10]
 
 
 static func _name(h: Dictionary) -> String:

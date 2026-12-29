@@ -123,14 +123,14 @@ static func label(f: Frame, ref: String) -> String:
 		return Cut.who(int(ref[0]))+Frame.SEGMENTS[int(ref[2])]
 	return f.game.label(ref)
 
-## 钉子的读数（第六轮试玩二 2）：还剩几根，再重多少崩一根；对方领先时先得比它重。
+## 钉子的读数（第八轮试玩）：还剩几根，比对方重多少才崩下一根，现在重（轻）多少。「先得比它重，再重出」读不懂。
 static func nail_line(f: Frame) -> String:
 	var n: Dictionary = f.game.nail_info()
 	if n.is_empty():
 		return "还有 %d 根钉子，崩光了板才会动" % int(f.state.nails)
-	if not bool(n.ahead):
-		return "钉子还剩 %d/%d 根：先得比它重，再重出 %d 才崩一根" % [int(n.left),int(n.total),int(n.need)]
-	return "钉子还剩 %d/%d 根：再重 %d 就崩一根" % [int(n.left),int(n.total),int(n.more)]
+	var d := int(n.diff)
+	return "钉子还剩 %d 根：比对方重 %d 崩下一根，现在%s" % [int(n.left),int(n.need),
+		"一样重" if d == 0 else ("重 %d" % d if d > 0 else "轻 %d" % -d)]
 
 static func standing(f: Frame) -> String:
 	var wet := int(f.state.wet)

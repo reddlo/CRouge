@@ -91,6 +91,11 @@ func _glued(line: String, k: int) -> bool:
 		return true
 	if _signed_number_at(line,k) and a == " ":
 		return true
+	# 「2 金币」整个不拆：不许「2 金／币」「2／金币」（第八轮试玩：路边战斗牌底掉下一个「币」）
+	if a == "金" and b == "币":
+		return true
+	if (b == "金" and a == " " and k >= 2 and _digit(line[k-2])) or (b == " " and _digit(a) and k+1 < line.length() and line[k+1] == "金"):
+		return true
 	# 「重 16 的」（e6cce16b 起的写法）：「重」和后面的数不拆
 	if a == " " and _digit(b) and k >= 2 and line[k-2] == "重":
 		return true
