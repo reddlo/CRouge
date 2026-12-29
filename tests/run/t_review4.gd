@@ -136,7 +136,7 @@ func r_stuck_save_back() -> void:
 	var s2: Dictionary = r["state"]
 	for h in s2["shelf"].duplicate():
 		s2 = RunFlow.act(s2, {"do": "sell", "uid": int(h["uid"])})["state"]
-	var dim: Array = RunFlow.view(s2)["body"]["choices"].filter(func(c): return str(c["why"]).begins_with("身上没有"))
+	var dim: Array = RunFlow.view(s2)["body"]["choices"].filter(func(c): return str(c["why"]).begins_with("You have no"))
 	ok(not dim.is_empty() and not bool(dim[0]["ok"]), "没得挑的选项压暗、写缺什么：%s" % str(dim.map(func(c): return c["why"])))
 
 
@@ -169,13 +169,13 @@ func r_marks_losses() -> void:
 	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
 	var sc: Dictionary = RunScenesData.by_id("fengkou_bundle")
 	var m: Array = RunMarks.of_choice(s, sc["choices"][0]["now"], {}, sc["choices"][0]["later"])
-	ok(m.any(func(x): return str(x).begins_with("－送到以后") and str(x).contains("4 根钉子")), "收下写钉子多 4 根：%s" % str(m))
-	ok(not m.any(func(x): return str(x).contains("得 14 金币")), "已经算在报酬里的钱不再写：%s" % str(m))
+	ok(m.any(func(x): return str(x).begins_with("-After you deliver it") and str(x).contains("4 more nails")), "收下写钉子多 4 根：%s" % str(m))
+	ok(not m.any(func(x): return str(x).contains("Get 14 coins")), "已经算在报酬里的钱不再写：%s" % str(m))
 	var m2: Array = RunMarks.of_choice(s, sc["choices"][2]["now"], {}, sc["choices"][2]["later"])
-	ok(m2.any(func(x): return str(x).contains("2 根钉子")), "绕开走写钉子多 2 根：%s" % str(m2))
+	ok(m2.any(func(x): return str(x).contains("2 more nails")), "绕开走写钉子多 2 根：%s" % str(m2))
 	var many: Array = RunMarks.of_choice(s, [{"money": 5}, {"gain_item": {}}, {"money": -3}, {"switch": {"who": "all", "key": "nails", "v": 1, "span": "run"}}], {})
 	# 盲评 12-27：坏处占满两句也要留一句好处（给东西却没写算错）
-	ok(many.has("－花 3 金币") and str(many).contains("钉子") and many.has("＋得 5 金币") and str(many[0]).begins_with("＋"), "好的在前、坏的照写（统筹 12-27）：%s" % str(many))
+	ok(many.has("-Pay 3 coins") and str(many).contains("nail") and many.has("+Get 5 coins") and str(many[0]).begins_with("+"), "好的在前、坏的照写（统筹 12-27）：%s" % str(many))
 
 
 ## 10. 「明天起，对方装水都快一点」真生效：只拨对方那一边。
@@ -201,10 +201,10 @@ func r_words_weight() -> void:
 	var s := RunFlow.new_run(91, "plain", 0, {"runs": 2})
 	s["day"] = 4
 	RunGain.gain(s, {"id": "gundan", "tier": 1})
-	ok(s["notes"].any(func(n): return str(n).begins_with("得到一件 2 级的")), "得到物品写几级：%s" % str(s["notes"]))
+	ok(s["notes"].any(func(n): return str(n).begins_with("Got a level 2")), "得到物品写几级：%s" % str(s["notes"]))
 	var o := RunMap._wild(s)
 	o["i"] = 0
 	s["phase"] = "wild"
 	s["now"] = {"kind": "wild", "options": [o], "after": []}
 	var b: Dictionary = RunFlow.view(s)["body"]
-	ok(["简单", "普通", "困难", ""].has(str(b["options"][0].get("weight", "x"))) and b["options"][0].has("weight"), "路边战斗页带 weight：%s" % str(b["options"][0].get("weight", "")))
+	ok(["Easy", "Normal", "Hard", ""].has(str(b["options"][0].get("weight", "x"))) and b["options"][0].has("weight"), "路边战斗页带 weight：%s" % str(b["options"][0].get("weight", "")))

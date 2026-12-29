@@ -86,7 +86,7 @@ func t_new_run() -> void:
 	ok(r["ok"] and str(r["state"]["phase"]) == "map", "选直把开局")
 	var r2 := RunFlow.act(h, {"do": "choose", "i": 5})
 	ok(str(RunFlow.new_run(5, "", 0, {})["phase"]) == "map", "头两局不给挑弯法，直接开局")
-	ok(not r2["ok"] and str(r2["error"]).begins_with("还没解锁"), "没解锁的提法选不了")
+	ok(not r2["ok"] and str(r2["error"]).begins_with("Locked"), "没解锁的提法选不了")
 
 
 func t_pure() -> void:
@@ -117,7 +117,7 @@ func t_buy() -> void:
 	ok(r2["ok"] and int(r2["state"]["money"]) == 100 - int(g["price"]), "买了扣钱")
 	ok(r2["state"]["shelf"].size() + r2["state"]["bag"].size() == 2, "买到手里")
 	var r3 := RunFlow.act(r2["state"], {"do": "buy", "i": 0})
-	ok(not r3["ok"] and r3["error"] == "卖掉了", "卖掉的不能再买")
+	ok(not r3["ok"] and r3["error"] == "Sold", "卖掉的不能再买")
 	var cost := RunEconomy.reroll_cost(r2["state"])
 	var r4 := RunFlow.act(r2["state"], {"do": "reroll"})
 	ok(r4["ok"] and RunEconomy.reroll_cost(r4["state"]) == cost + 1, "重看一次涨一块")
@@ -151,7 +151,7 @@ func t_merge() -> void:
 	if r["ok"]:
 		var h := RunShelf.get_item(r["state"], 1)
 		ok(int(h["tier"]) == 1 and r["state"]["shelf"].size() == 1, "合成高一档，少一件")
-		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "先快进", "凹痕带过来")
+		ok(h["dents"].size() == 1 and RunSys.dent_info(h["dents"][0])["name"] == "Fast Start", "凹痕带过来")
 	s["day"] = 1
 	ok(not RunFlow.act(s, {"do": "merge", "a": 1, "b": int(b["uid"])})["ok"], "第一天不能合")
 
@@ -217,7 +217,7 @@ func t_save_version() -> void:
 	s["v"] = 99
 	RunSave.write_json(RunSave.run_path(dir), s)
 	var r := RunSave.load_run(dir)
-	ok(not r["ok"] and str(r["error"]).contains("第 99 版"), "版本认不得要说清楚")
+	ok(not r["ok"] and str(r["error"]).contains("(99,"), "版本认不得要说清楚")
 	# 原档挪成 .keep（不占着正式档的位置，免得每次开机再说一遍），内容一字不差
 	var kept := ""
 	for f in DirAccess.get_files_at(dir):
@@ -259,7 +259,7 @@ func t_quest() -> void:
 	var m := int(s["money"])
 	RunVerbs.deliver(s, 1)
 	ok(int(s["money"]) > m and s["quests"].is_empty() and int(s["delivered"]) == 1, "送到拿钱")
-	ok(RunShelf.get_item(s, 1)["dents"].any(func(d): return RunSys.dent_info(d)["name"] == "尖刺"), "送到留强化")
+	ok(RunShelf.get_item(s, 1)["dents"].any(func(d): return RunSys.dent_info(d)["name"] == "Spike"), "送到留强化")
 	s["day"] = 8
 	ok(int(RunFoes.opts(s, true)["nails"]) == 8, "长钉送到，第八晚多四根钉")
 
@@ -315,9 +315,9 @@ func t_prices() -> void:
 
 
 func t_count_words() -> void:
-	ok(RunEvents.count_words(2006) == "两千零六", "2006 念两千零六")
-	ok(RunEvents.count_words(29) == "二十九", "29")
-	ok(RunEvents.count_words(11) == "十一", "11")
+	ok(RunEvents.count_words(2006) == "2006", "数用阿拉伯数字")
+	ok(Plural.of(1, "coin") == "1 coin" and Plural.of(3, "bucket") == "3 buckets" and Plural.of(0, "day") == "0 days", "单复数")
+	ok(Plural.of(2, "box") == "2 boxes" and Plural.of(2, "delivery") == "2 deliveries" and Plural.word(-1, "coin") == "coin", "单复数不规则")
 
 
 func t_full_runs() -> void:
@@ -344,7 +344,7 @@ func t_away_debt() -> void:
 	var m := int(s["money"])
 	RunVerbs.apply(s, {"debt": {"money": 6, "repay": 8, "days": 2}}, {})
 	ok(int(s["money"]) == m + 6 and s["debt"] is Dictionary, "debt：先拿钱")
-	ok(RunVerbs.need_why(s, {"now": [{"debt": {"money": 1, "repay": 2, "days": 1}}]}) == "已经欠着一笔", "同时只能欠一笔")
+	ok(RunVerbs.need_why(s, {"now": [{"debt": {"money": 1, "repay": 2, "days": 1}}]}) == RunVerbs.IN_DEBT, "同时只能欠一笔")
 	s["money"] = 0
 	s["day"] = 7
 	RunAway.morning(s)
@@ -400,7 +400,7 @@ func t_teach() -> void:
 			ok(not tags.contains("软") and not tags.contains("气"), "第一局头两天货里只出方和圆：%s" % g["id"])
 	s3["day"] = 8
 	var w := RunWarn.hints(s3, RunFoes.tonight(s3))
-	ok(w.any(func(x): return str(x).contains("先把钉子压断")), "第八晚有钉子的提醒")
+	ok(w.any(func(x): return str(x).contains("Pop them all")), "第八晚有钉子的提醒")
 
 
 func t_planks() -> void:
@@ -421,7 +421,7 @@ func t_planks() -> void:
 	var segs := RunPlanks.segs_of("zhenban")
 	if segs.has(1):
 		var r1 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1})
-		ok(not r1["ok"] and str(r1["error"]).contains("已经铺了两块"), "一段至多两块")
+		ok(not r1["ok"] and str(r1["error"]).contains("already has 2 planks"), "一段至多两块")
 		var j := 0 if RunPlanks.segs_of("kanban").has(3) else 1
 		var r2 := RunFlow.act(s, {"do": "lay", "i": 0, "seg": 1, "replace": j})
 		ok(r2["ok"] and r2["state"]["plank_spare"].size() == 1 and str(r2["state"]["phase"]) == "plank", "换下来的留着挪段")
@@ -585,8 +585,8 @@ func t_round3() -> void:
 	var s1 := RunFlow.new_run(3, "plain", 0, {})
 	RunShelf.place_new(s1, RunShelf.new_item(s1, "gundan", 0))
 	var r1 := RunFlow.act(s1, {"do": "merge", "a": 1, "b": 2})
-	ok(not r1["ok"] and r1["error"] == "第二天开", "第一天拖同名件：第二天开")
-	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "合成升级第二天开", "架上有同名同档就提示合成升级第二天开")
+	ok(not r1["ok"] and r1["error"] == "Opens on day 2", "第一天拖同名件：第二天开")
+	ok(str(RunFlow.view(s1)["shelf"].get("merge_hint", "")) == "Merge: Opens on day 2", "架上有同名同档就提示合成升级第二天开")
 	# 门槛那场：剧情线拆成两段，架上有门槛出 tutorial_menkan，没有出 tutorial_menkan_plain
 	var s2 := RunFlow.new_run(3, "plain", 0, {})
 	s2["day"] = 3
@@ -644,13 +644,13 @@ func t_round3_sys() -> void:
 	var v := RunFlow.view(s)
 	ok(v["shelf"]["items"].any(func(c): return bool(c.get("tonight_only", false))), "卡片带 tonight_only")
 	ok(v["shelf"]["items"].all(func(c): return c.has("partners") and c.has("flaw") and c.has("terms") or c.has("partners") and c.has("flaw")), "卡片带 partners、flaw")
-	ok(v["shelf"]["segs"].size() == 3 and str(v["shelf"]["segs"][1]).contains("×%d" % int(v["shelf"]["arms"][1])), "段的倍数按当前的臂生成")
+	ok(v["shelf"]["segs"].size() == 3 and str(v["shelf"]["segs"][1]).contains("x%d" % int(v["shelf"]["arms"][1])), "段的倍数按当前的臂生成")
 	var host := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, host)
 	host["inner"] = {"uid": 99, "id": "gundan", "tier": 0, "tonight_only": true}
 	s["day"] = 2
 	RunFlow._morning(s)
-	ok(RunShelf.get_item(s, int(host["uid"]))["inner"] == null and s["notes"].any(func(n): return str(n).contains("还回去了")), "清早连肚里借来的一起收走，说一句还回去了")
+	ok(RunShelf.get_item(s, int(host["uid"]))["inner"] == null and s["notes"].any(func(n): return str(n).contains("went back")), "清早连肚里借来的一起收走，说一句还回去了")
 	var b := RunShelf.new_item(s, "hulupiao", 0)
 	RunShelf.place_new(s, b)
 	ok(RunFlow.view(s)["shelf"]["items"].any(func(c): return not c["partners"].is_empty()), "能合的写进 partners")

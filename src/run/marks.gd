@@ -243,7 +243,7 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 		"pawn":
 			if not x is Dictionary:
 				return ""
-			return _with(_n(state, bind, x.get("item", "")), "Pawn %s to " + RunWords.who_show(str(x.get("to", ""))) + " (buy it back later)")
+			return _with(_n(state, bind, x.get("item", "")), "Leave %s with " + RunWords.who_show(str(x.get("to", ""))) + " (buy it back later)")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x, state)
 			var into := "a big item of yours" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
