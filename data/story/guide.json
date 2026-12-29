@@ -168,11 +168,11 @@
   "lesson": {
     "about": "开场小课（23-tutorial 第一节）里 Mat 说的话，按出现的先后。{n} 是那一段的倍数。",
     "say": {
-      "hang": "I'm stuck under here. Hang that up for me.",
+      "hang": "I'm stuck under here. Drag that up to a hook for me.",
       "wait": "Now don't touch it. Watch it fill up.",
       "works": "See? It works by itself. All you do is pick the hook.",
       "same": "I had one more. It's on the other side now.",
-      "even": "Same weight on both sides, so I'm flat. Now drag yours to the far end.",
+      "even": "Same weight on both sides, so the board stays flat. Now drag yours to the far end.",
       "still_even": "Still even. Go farther out.",
       "lighter": "Now they're heavier. Go the other way.",
       "watch": "Okay. Watch.",

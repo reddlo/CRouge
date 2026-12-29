@@ -32,6 +32,12 @@ var one_at: float = -1.0
 var flash: float = 0.0
 var bob: float = 0.0
 var _nonce: int = -1
+var idle: float = 0.0          # 第一拍里玩家多久没动手了
+var pops: Array = []           # 第三拍：每装满一桶的演出秒 [第几桶, 秒]
+var pop_n: int = 0             # 刚落定的是第几桶
+var pop_t: float = 0.0         # 落定以后过了多久
+const GHOST_AFTER := 3.0       # 三秒没动，那件东西自己演一遍怎么拖
+const GHOST_LOOP := 2.4
 var _loose: Dictionary = {}   # 还没挂上去时那件东西的卡（只算一次，见 my_card）
 
 
@@ -69,6 +75,8 @@ func _process(delta: float) -> void:
 	set_process(is_visible_in_tree())
 	flash = maxf(0.0, flash - delta)
 	bob += delta
+	idle = idle + delta if beat == "hang" and held.is_empty() else 0.0
+	pop_t += delta
 	if battle != null and bool(battle.get("playing")):
 		_watch()
 	queue_redraw()
@@ -97,7 +105,15 @@ func _run(autoplay: bool) -> void:
 		push_error("开场小课：这一场放不了（%s）" % fight.run.get("error", "日志不全"))
 		send({"do": "lesson_skip"})   # 绝不把人卡在这里
 		return
+	_goal_line()
 	battle_shown.emit(battle, fight.opts, log, 1, "lesson")
+
+
+## 桶上方那句「Fill 3 buckets first to win.」：装桶那一拍才挂出来，前面不抢 Mat 的话。
+func _goal_line() -> void:
+	var replay: Object = battle.get("replay")
+	if replay != null and replay.get("options") is Dictionary:
+		(replay.get("options") as Dictionary)["hide_goal"] = not beat in ["fill", "won"]
 
 
 ## 日志第 tick 拍在演出里是第几秒。
@@ -126,6 +142,9 @@ func _watch() -> void:
 			one_at = -1.0
 			battle.call("set_speed", 1.0)
 			_say("one")
+		while not pops.is_empty() and clock >= float(pops[0][1]):
+			pop_n = int(pops.pop_front()[0])
+			pop_t = 0.0
 
 
 ## 播到该停的地方了：看两边现在各压了多少，决定 Mat 说哪句、下一拍是什么。
@@ -153,6 +172,9 @@ func _finished() -> void:
 func _set_beat(name: String, line: String) -> void:
 	beat = name
 	_say(line)
+	idle = 0.0
+	if battle != null and bool(battle.get("ready_to_play")):
+		_goal_line()
 	held = {}
 	pressed = {}
 	dragged = false
@@ -190,7 +212,10 @@ func paint() -> void:
 	if beat == "hang" and not dragging:
 		target("item", LOOSE, {}, "", my_card(), true)
 		item(my_card(), LOOSE.grow(-8))
-		_nudge(Vector2(LOOSE.get_center().x, LOOSE.position.y - 6), -PI * 0.5)
+		if idle < GHOST_AFTER:
+			_nudge(Vector2(LOOSE.get_center().x, LOOSE.position.y - 6), -PI * 0.5)
+		else:
+			_ghost()
 	elif beat == "move" and not dragging and my_cell > 0:
 		var r := slot_rect(my_cell)
 		target("item", r, {}, "", my_card(), true)
@@ -201,9 +226,44 @@ func paint() -> void:
 		button("next", NEXT, "Next", {}, true, "", 40)
 	elif beat == "won":
 		button("next", NEXT, "Start day 1", {"do": "lesson_done"}, true, "", 34)
+	if beat in ["fill", "won"] and pop_n > 0:
+		_pop()
 	if dragging:
 		var size := Vector2(150, 150)
 		item(my_card(), Rect2(pointer - size * 0.5, size))
+
+
+## 三秒没动手：那件东西的虚影自己从话框往上走到第一个钩子，一遍一遍演到玩家动手。关了动效就画一条虚线。
+func _ghost() -> void:
+	var from: Vector2 = LOOSE.get_center()
+	var to: Vector2 = slot_rect(1).get_center()
+	var tex: Texture2D = Art.get_art(my_card()).get("base")
+	if motion == 0:
+		draw_dashed_line(from + Vector2(0, -70), to + Vector2(0, 90), LIVE, 6.0, 18.0)
+		_nudge(to + Vector2(0, 96), -PI * 0.5)
+		return
+	var u: float = fmod(idle - GHOST_AFTER, GHOST_LOOP) / GHOST_LOOP
+	var k: float = smoothstep(0.08, 0.68, u)
+	var fade: float = 1.0 - smoothstep(0.82, 1.0, u)
+	var at: Vector2 = from.lerp(to, k)
+	draw_dashed_line(from + Vector2(0, -70), at, Color(LIVE, 0.8 * fade), 5.0, 18.0)
+	if tex != null:
+		stamp(tex, Rect2(at - Vector2(70, 70), Vector2(140, 140)), Color(1, 1, 1, 0.85 * fade))
+	if k >= 1.0:
+		_dashed(slot_rect(1).grow(-5), Color(LIVE, fade), 6.0)
+
+
+## 装满一桶：我方桶旁边蹦出一个大数字，落定一下。
+func _pop() -> void:
+	if pop_t > 1.6 and beat != "won":
+		return
+	var hang: Vector2 = battle.get("frame").call("bucket", 0)
+	var grow: float = 1.0 + 0.5 * (1.0 - smoothstep(0.0, 0.22, pop_t)) if motion > 0 else 1.0
+	var at := Vector2(hang.x - 186, hang.y + 118)
+	var r: float = 62.0 * grow
+	draw_circle(at, r + 7, INK)
+	draw_circle(at, r, LIVE)
+	words(Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), str(pop_n), roundi(84 * grow), INK, true, 1)
 
 
 ## 能挂的格子：虚线框；拖着的时候指针底下那格亮橙色。
@@ -287,6 +347,12 @@ func activate(z: Dictionary) -> void:
 		var one: int = Fight.tick_of(log, "声", 1)
 		dip_at = _sec(dip) if dip >= 0 else -1.0
 		one_at = _sec(one) + 0.4 if one >= 0 else -1.0
+		pops.clear()
+		pop_n = 0
+		for n: int in [1, 2, 3]:
+			var full: int = Fight.tick_of(log, "声", n)
+			if full >= 0:
+				pops.append([n, _sec(full) + 0.25])
 		battle.call("play")
 	else:
 		super.activate(z)
