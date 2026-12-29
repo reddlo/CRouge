@@ -7,24 +7,31 @@ import gate  # noqa: E402
 
 CASES = [
     # (文字, 说话的人, 该不该退)
-    ("里头是满的。请勿提。", "封口", False),
-    ("里头是满的，我不怕。", "封口", True),
-    ("本户很沉。", "封口", True),
-    ("二十比二十。——表决。", "一堆", True),
-    ("{vote:20}。——表决。", "一堆", False),
-    ("它仿佛在笑。", None, True),
-    ("不是我不帮，而是帮不了。", "浅浅", True),
-    ("您说——它歪。", "倒倒", True),
-    ("撑着说她明晚——", "过堂", False),
-    ("……刚才那句不算……这句也不算。", "一肚子", True),
-    ("天坠到架子顶。", None, False),
-    ("第二年再来。", None, True),
-    ("他有些失落。", None, True),
-    ("那是{vote:22}。", "过堂", True),
-    ("我们其实只有四十个。——表决。", "一堆", True),
-    ("斗舀满三格就赢。", None, True),
-    ("斗舀满三瓢就赢。", None, False),
-    ("架上一格也没空着。", None, False),
+    ("I am full. Please do not lift.", "封口", False),
+    ("I am full, and I'm not scared.", "封口", True),
+    ("I am very heavy.", "封口", True),
+    ("It's 20 to 20. Let's vote.", "一堆", True),
+    ("It's {vote:20}. Let's vote.", "一堆", False),
+    ("We are really 40 beans.", "一堆", True),
+    ("That makes {vote:22}.", "过堂", True),
+    ("Its eyes light up.", None, True),
+    ("Come back next year.", None, True),
+    ("It feels a little sad.", None, True),
+    ("A deal is a deal.", "挨个儿", True),
+    ("I said no; it said yes.", "浅浅", True),
+    ("Wait... no... really?", "一肚子", True),
+    ("Wait... really?", "一肚子", False),
+    ("I'm gonna go.", "晒两天", True),
+    ("这句还是中文。", None, True),
+    ("He said \u201cno\u201d.", None, True),
+    ("You owe me 2 coins.", "挨个儿", True),
+    ("You owe me two coins.", "挨个儿", False),
+    ("Tomorrow is Night 8, and I'll give you a level 4 item.", "封口", False),
+    ("That was 2006 fights and 31 hits.", "垫子", False),
+    ("You have a mousetrap on your shelf.", "晒两天", True),
+    ("You have a Mouse Trap on your shelf.", "晒两天", False),
+    ("Meet me on main street.", None, True),
+    ("This sentence just keeps going and going and going and it never stops to take a breath and nobody can follow it at all.", None, True),
 ]
 
 
@@ -36,8 +43,11 @@ def main():
         if bool(errs) != should:
             bad += 1
             print(f"不对：{who}「{text}」该{'退' if should else '过'}，实际 {errs}")
-    assert gate.render("{vote:29}") == "二十九比十一"
-    assert gate.cn_num(40) == "四十" and gate.cn_num(10) == "十" and gate.cn_num(21) == "二十一"
+    assert gate.render("{vote:29}") == "29 to 11"
+    assert gate.elen("One bean. {vote:20}") == 14, gate.elen("One bean. {vote:20}")
+    errs = []
+    gate.check_text("Give Drip 1 coin", None, "t", errs, [], digits=True)   # 选项、价钱里的数字写阿拉伯数字
+    assert not errs, errs
     print(f"文字闸 {len(CASES)} 条，错 {bad} 条")
     return 1 if bad else 0
 

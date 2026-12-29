@@ -1,4 +1,5 @@
 extends SceneTree
+const Cut := preload("res://src/view/common/cut_theme.gd")
 ## 每行都通过完整视图取样，并以真实播放接口走到结果。可在 -- 后给单个样本名。
 
 const View := preload("res://src/view/battle/battle_view.gd")
@@ -10,6 +11,7 @@ var _hits: Array[int] = []
 var _duck: Array[bool] = []
 
 func _initialize() -> void:
+	Cut.record_text = true
 	_run.call_deferred()
 
 func _run() -> void:
@@ -21,6 +23,10 @@ func _run() -> void:
 	view.rain_duck_changed.connect(func(quiet: bool) -> void: _duck.append(quiet))
 	var cards := Fixtures.items()
 	var args := OS.get_cmdline_user_args()
+	if args.has("--data"):
+		args.remove_at(args.find("--data")+1)
+		args.remove_at(args.find("--data"))
+	var bad := 0
 	var cases: int = 0
 	for path: String in DirAccess.get_files_at(Fixtures.FOLDER):
 		if not path.ends_with(".json") or (args.size() and not path.get_basename() in args):
@@ -54,5 +60,6 @@ func _run() -> void:
 		assert(_duck.size() >= 2 and _duck[0] and not _duck[-1])
 		print("PLAY ", path, " #",b.log.size(), " ",view.replay.state.why," ",view.replay.state.winner)
 		_rows += b.log.size()
+		bad += Cut.check_english(path)
 	print("BATTLE_PASS ",_done," rows=",_rows)
-	quit(0 if cases and _done == cases else 1)
+	quit(0 if not bad and cases and _done == cases else 1)

@@ -33,6 +33,10 @@ const KNOWN := ["gain_plank", "money", "gain_item", "lose_item", "pawn", "quest_
 const BACK := ["money", "tier_up", "dent", "gain_part", "inner"]
 
 
+const NOT_YET := "Not yet"
+const IN_DEBT := "You already owe someone"
+
+
 static func known() -> Array:
 	return DO_SPEC.keys()
 
@@ -116,27 +120,27 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 		return held
 	# 收件人没来、收过了、手里没有（契约七第三节）；托付上门那页收的正是这一件，不算「收过了」
 	var dim := RunScenesData.choice_dim(state, ch, bind)
-	if dim != "" and not (dim == "已经收过了" and str(state.get("now", {}).get("kind", "")) == "offer"):
+	if dim != "" and not (dim == RunScenesData.TAKEN and str(state.get("now", {}).get("kind", "")) == "offer"):
 		return dim
 	if _wants_last_shelf(ch) and state.get("hist", {}).get("last_shelf", []).is_empty():
-		return "晒场上没有你上一局的东西"
+		return "Nothing of yours is left at the Yard"
 	for n in ch.get("need", []):
 		var k := str(n.keys()[0])
 		var v: Variant = n[k]
 		if not NEED_SPEC.has(k):
 			push_error("场面的 need 不认得：%s" % k)
-			return "还不行"  # 不认得的当不满足（契约七）
+			return NOT_YET  # 不认得的当不满足（契约七）
 		var why := _need_one(state, k, v, bind)
 		if why != "":
 			return why
 	for v in ch.get("now", []):
 		if v.has("debt") and state.get("debt") is Dictionary:
-			return "已经欠着一笔"
+			return IN_DEBT
 		if v.has("quest_in") and _into_pick(v["quest_in"]):
 			var q := RunQuests.resolve(v["quest_in"].get("quest") if v["quest_in"] is Dictionary else v["quest_in"])
 			var ok := empty_bellies(state).any(func(u): return RunSys.can_accept(state, int(u), str(q.get("id", "")))) or not hook_slots(state).is_empty()
 			if not ok:
-				return "没有能放下它的物品"
+				return "No item can hold it"
 	return ""
 
 
@@ -144,9 +148,9 @@ static func need_why(state: Dictionary, ch: Dictionary, bind: Dictionary = {}) -
 static func _takes_holder(state: Dictionary, ch: Dictionary, bind: Dictionary) -> String:
 	for r in taken_refs(ch):
 		if ref(bind, r) > 0 and holds_quest(state, target(state, bind, r)):
-			return "里面有别人的委托"
+			return "It holds a delivery"
 		if ref(bind, r) > 0 and RunSys.borrowed_why(target(state, bind, r)) != "":
-			return "只借今晚的，不是你的"  # 借来的不许拿去送、去押（审查二 covered 5）
+			return "It's only borrowed for tonight"  # 借来的不许拿去送、去押（审查二 covered 5）
 	return ""
 
 
@@ -179,58 +183,58 @@ static func holds_quest(state: Dictionary, h: Dictionary) -> bool:
 static func _need_one(state: Dictionary, k: String, v: Variant, bind: Dictionary = {}) -> String:
 	match k:
 		"no_debt":
-			return "已经欠着一笔" if state.get("debt") is Dictionary else ""
+			return IN_DEBT if state.get("debt") is Dictionary else ""
 		"debt_payable":
 			var d: Variant = state.get("debt")
 			if not d is Dictionary:
-				return "眼下没欠着"
-			return "金币不够还" if int(state["money"]) < int(d["repay"]) else ""
+				return "You don't owe anything"
+			return "Not enough coins to pay" if int(state["money"]) < int(d["repay"]) else ""
 		"has_away":
 			if str(v).begins_with("$"):
-				return "" if not RunAway.item(state, ref(bind, v)).is_empty() else "那件不在外头"
-			return "" if not state.get("away", []).is_empty() else "没有在外头的东西"
+				return "" if not RunAway.item(state, ref(bind, v)).is_empty() else "That item isn't away"
+			return "" if not state.get("away", []).is_empty() else "Nothing of yours is away"
 		"quest_left":
 			return _quest_left(state, v, bind)
 		"money":
-			return "金币不够" if int(state["money"]) < int(v) else ""
+			return "Not enough coins" if int(state["money"]) < int(v) else ""
 		"free_cell":
-			return "没有空格" if RunShelf.free_cells_total(state) < int(v) else ""
+			return "No free slot" if RunShelf.free_cells_total(state) < int(v) else ""
 		"belly_empty", "empty_belly":
-			return "没有里面空着的物品" if empty_bellies(state).size() < maxi(1, int(v)) else ""
+			return "No empty item" if empty_bellies(state).size() < maxi(1, int(v)) else ""
 		"has":
 			for h in state["shelf"] + state["bag"]:  # 背包里的也算（17 第二节 5：委托背包里也能交）
 				if RunScenesData.match_item(state, h, v):
 					return ""
-			return "身上没有合适的物品"
+			return "You have no item that fits"
 		"here":
 			var key := str(v).trim_prefix("$")
 			# 按存档绑的那位（旧提手的 receiver）：bind 里另记了 名字.who
 			var who := str(bind.get(key + ".who", bind.get(key, ""))) if str(v).begins_with("$") else str(v)
-			return "" if who != "" and RunPeople.available(state, who) else "%s这一局没来" % (RunWords.who_show(who) if who != "" and not who.is_valid_int() else "收的人")
+			return "" if who != "" and RunPeople.available(state, who) else "%s isn't here this run" % (RunWords.who_show(who) if who != "" and not who.is_valid_int() else "The receiver")
 		"arch_free":
-			return "拱上占着" if state["flags"].has("你.拱.占着") else ""
+			return "You're already carrying a flaw" if state["flags"].has("你.拱.占着") else ""
 		"flag":
-			return "" if state["flags"].has(str(v)) else "还不行"
+			return "" if state["flags"].has(str(v)) else NOT_YET
 		"flag_any":
 			# 几个标记有一个就行（第六天倒倒那拍：三处听来的任得一处；统筹 12-27 写作线第 4 条）
 			var fs: Array = v if v is Array else [v]
-			return "" if fs.any(func(f): return state["flags"].has(str(f))) else "还不行"
+			return "" if fs.any(func(f): return state["flags"].has(str(f))) else NOT_YET
 		"no_flag":
-			return "已经办过了" if state["flags"].has(str(v)) else ""
+			return "Already done" if state["flags"].has(str(v)) else ""
 	return ""
 
 
 ## quest_left：$q 那件肚里的托付还剩至少 min 天（不限时的算够）。
 static func _quest_left(state: Dictionary, v: Variant, bind: Dictionary) -> String:
 	if not v is Dictionary:
-		return "还不行"
+		return NOT_YET
 	var uid := ref(bind, v.get("who", ""))
 	for r in state["quests"]:
 		if int(r["uid"]) == uid:
 			if int(r["due"]) <= 0 or int(r["due"]) - int(state["day"]) >= int(v.get("min", 1)):
 				return ""
-			return "日子不够了"
-	return "里面没有委托"
+			return "Not enough days left"
+	return "No delivery inside"
 
 
 static func _wants_last_shelf(ch: Dictionary) -> bool:
@@ -484,7 +488,7 @@ static func _apply_misc(state: Dictionary, k: String, x: Variant, bind: Dictiona
 			if not cands.is_empty():
 				var part: Dictionary = cands[RunRng.roll(state, "event", cands.size())]
 				RunSys.add_loose(state, {"part": part["id"]})
-				state["notes"].append("背包里多了一个%s：%s" % [{"mouth": "触发配件", "bottom": "效果配件", "lining": "加成配件"}.get(slot, "配件"), part["name"]])
+				state["notes"].append("New %s in your bag: %s" % [RunDao.SLOT_CN.get(slot, "part"), part["name"]])
 		"nails":
 			state["nails"] = int(state.get("nails", 0)) + int(x)
 		"high":
@@ -526,7 +530,7 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 		var days0 := int(q0.get("days", 0))
 		state["quests"].append({"id": str(q0.get("id", "")), "n": qn, "uid": uid, "since": int(state["day"]),
 			"due": int(state["day"]) + days0 if days0 > 0 else 0, "hook": true})
-		state["notes"].append("%s挂在%s身上" % [q0.get("name", ""), RunData.item(str(hh["id"]))["name"]])
+		state["notes"].append("%s now hangs on %s" % [q0.get("name", ""), RunData.item(str(hh["id"]))["name"]])
 		return ""
 	var q := RunQuests.by_n(qn, state)
 	var err := RunSys.accept(state, uid, str(q.get("id", "")))
@@ -539,7 +543,7 @@ static func quest_in(state: Dictionary, uid: int, qn: int) -> String:
 	return ""
 
 
-const DELIVER_WAIT := "等挑痕"
+const DELIVER_WAIT := "wait_dent_pick"  # 只当记号用，不给玩家看
 
 
 ## 送到：托付拿出来，宿主留一道凹痕，做托付表里 on_deliver 的事，收件人记一次帮。
@@ -549,7 +553,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var hooked: Array = state["quests"].filter(func(r): return int(r["uid"]) == uid and bool(r.get("hook", false)) and (qid == "" or str(r["id"]) == qid))
 	if h.is_empty() or (str(h.get("quest", "")) == "" and hooked.is_empty()):
 		state["quests"] = state["quests"].filter(func(r): return not (int(r["uid"]) == uid and (qid == "" or str(r["id"]) == qid)))
-		return "东西不在手上了"
+		return "You don't have it anymore"
 	var q := RunQuests.by_id(str(h["quest"]) if hooked.is_empty() else str(hooked[0]["id"]), state)
 	var dents0: Array = h.get("dents", []).duplicate(true)
 	if hooked.is_empty():
@@ -558,7 +562,7 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 			state["now"]["after"].push_front({"do": "dent_pick", "uid": uid, "quest": str(h["quest"]), "to": chosen})
 			return DELIVER_WAIT
 		if err != "":
-			state["notes"].append("交不出去：%s" % err)
+			state["notes"].append("Couldn't deliver: %s" % err)
 			return err
 		# 功能系统表里没写强化、强化按存档那一局填的（「没送完的一件」）：交到时照填好的那个给
 		var sysq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(q.get("id", ""))), {})
@@ -586,8 +590,8 @@ static func deliver(state: Dictionary, uid: int, qid: String = "", replace: Stri
 	var left := str(q.get("dent", "")) != "" and JSON.stringify(dents1) != JSON.stringify(dents0)
 	var got := int(state["money"]) - m0
 	state["last_deliver"] = {"got": got, "left": left}
-	var dent_bit := "，%s得到强化「%s」" % [RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]] if left else ""
-	state["notes"].append("%s送到了%s%s" % [q.get("name", ""), ("，%d 金币" % got) if got > 0 else "", dent_bit])
+	var dent_bit := " %s gets the %s perk." % [RunData.item(str(h["id"]))["name"], RunSys.dent_info(str(q.get("dent", "")))["name"]] if left else ""
+	state["notes"].append("Delivered: %s.%s%s" % [q.get("name", ""), (" You get %s." % Plural.of(got, "coin")) if got > 0 else "", dent_bit])
 	var last_dent: Variant = RunShelf.get_item(state, uid).get("dents", []).back() if not RunShelf.get_item(state, uid).get("dents", []).is_empty() else ""
 	RunDay.on(state, {"k": "deliver", "uid": uid, "dent": RunSys.dent_info(last_dent)["id"] if last_dent is Dictionary or str(last_dent) != "" else ""})
 	RunLater.fire(state, "delivered:%d" % int(q.get("n", 0)))

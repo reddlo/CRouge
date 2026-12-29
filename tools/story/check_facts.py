@@ -14,8 +14,8 @@ import re
 
 from schema import LEADS, RESIDENTS, SPEAKER_OWNER
 
-MORNING = ("天刚鼓起来", "一大早", "清早", "天刚亮")
-EVENING = ("天坠到架子顶", "天坠下来")
+MORNING = ("early in the morning", "Early in the morning", "first thing in the morning", "First thing in the morning")
+EVENING = ("late in the day", "Late in the day", "just before night", "Just before night")
 
 _cache = {}
 
@@ -95,9 +95,9 @@ def _time_words(s, where, rep):
 def _tomorrow(s, where, rep):
     text = json.dumps([s["stage"], s["lines"], s["choices"], s.get("again", [])], ensure_ascii=False)
     top = s["when"].get("day", [1, 8])[-1]
-    if "后晚" in text and top > 6:
+    if re.search(r"night after (tomorrow|next)|in two nights", text, re.I) and top > 6:
         rep.errs.append(f"{where}: 说到后晚，when.day 最晚到 6")
-    elif ("明晚" in text or "明早" in text) and top > 7:
+    elif re.search(r"\btomorrow\b", text, re.I) and top > 7:
         rep.errs.append(f"{where}: 说到明晚或明早，when.day 最晚到 7")
 
 
@@ -123,7 +123,7 @@ def _tags_dents(s, where, rep, root):
             rep.errs.append(f"{where}: 强化要按编号引用（名字会改）：「{dent.get('dent')}」")
 
 
-HARD_GAP = re.compile(r"差[一二两三四五六七八九十百千]+(?=[。，！？、…]|$)")
+HARD_GAP = re.compile(r"\b(off by|differ by|difference of|gap of|apart by) (\d+|one|two|three|four|five)\b|\b(one|two|three|\d+) apart\b", re.I)
 
 
 def _strings(node):
@@ -146,7 +146,7 @@ def _hard_gap(s, where, rep):
             rep.errs.append(f"{where}: 两个数的差不许写死「{m.group(0)}」，写 {{dianzi_gap}}：{text}")
 
 
-PROMISE = re.compile(r"明早报|明早还|明天接着|今晚就|只管今晚|明早算|明早它没了|改天")
+PROMISE = re.compile(r"tomorrow morning|only for tonight|just for tonight|gone by morning|some other day|another day|I'll tell you (tomorrow|in the morning)", re.I)
 
 
 def _promises(s, where, rep):

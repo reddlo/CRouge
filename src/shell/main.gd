@@ -120,7 +120,7 @@ func _boot() -> void:
 	lock = Lock.new(store.dir)
 	if not lock.take():
 		_on_choice = func(_i: int) -> void: get_tree().quit()
-		dialog.ask("游戏已经在运行。同一份存档同时只能打开一个窗口，否则进度会互相覆盖。这个窗口将会关闭。", ["确定"])
+		dialog.ask("The game is already running. Only one window can use a save, so this one will close.", ["OK"])
 		return
 	boot["frame1"] = Time.get_ticks_msec()
 	WorkerThreadPool.add_task(ArtDerived.load_now, false, "shell:derived")   # 图上的外框、轮廓（打包前算好的）后台读进来
@@ -128,7 +128,7 @@ func _boot() -> void:
 	stage.catalog = RunData.items()
 	boot["data"] = Time.get_ticks_msec()
 	if not RunData.errors.is_empty():
-		_fatal("数据表有错：\n" + "\n".join(RunData.errors.slice(0, 8)))
+		_fatal("Error in the game data:\n" + "\n".join(RunData.errors.slice(0, 8)))
 	prefs = store.load_settings()
 	Prefs.apply(prefs, args.has("windowed"))
 	sound.volumes(prefs)
@@ -221,12 +221,12 @@ func preview_for(snap: Dictionary) -> Callable:
 	var has := flow.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "preview")
 	return func(action: Dictionary) -> Dictionary:
 		if gen != _gen:
-			return {"ok": false, "error": "画面已更新，请重新查看"}
+			return {"ok": false, "error": "The screen changed. Look again."}
 		if worker != null and worker.busy():
 			# 后台线程正在算上一下（会打战斗、编物品表的缓存）；这时在主线程再算预览，两边同时写同一批缓存（深查 8）
-			return {"ok": false, "error": "正在计算，请稍等"}
+			return {"ok": false, "error": "Working on it. One moment."}
 		if not has:
-			return {"ok": false, "error": "暂时无法预览"}
+			return {"ok": false, "error": "No preview right now"}
 		return flow.call("preview", snap, action)
 
 
@@ -417,7 +417,7 @@ func _on_done(tag: String, r: Variant) -> void:
 		return
 	sound.on_act(_pending, bool(r.get("ok", false)))
 	if not bool(r.get("ok", false)):
-		stage.show_error(str(r.get("error", "无法执行这个操作")))
+		stage.show_error(str(r.get("error", "You can't do that")))
 		return
 	var bad := RunSave.validate_run(r.state if r.get("state") is Dictionary else {})
 	if bad != "":
@@ -442,7 +442,7 @@ func _on_done(tag: String, r: Variant) -> void:
 
 func _refuse(why: String) -> void:
 	push_warning("外壳：动作算出来的状态不对（%s），没换上、没存" % why)
-	var path := guard.write_report([{"text": "动作结果不合格：" + why, "stack": ""}],
+	var path := guard.write_report([{"text": "Bad result from an action: " + why, "stack": ""}],
 		{"phase": shown.get("phase", ""), "action": _pending})
 	crash.open(path, true)
 
@@ -461,7 +461,7 @@ func _settle_run() -> void:
 		m2["merged"] = (merged + [key]).slice(-50)
 		if not store.save_meta(m2):
 			store.save_run(state)
-			dialog.say("本局结果保存失败。本局存档已保留，下次启动游戏时会自动补存。", 8.0)
+			dialog.say("Couldn't save this run's result. The run is kept and saves next time.", 8.0)
 			return
 		meta = m2
 	store.clear_run()
@@ -476,7 +476,7 @@ func _check_run_file() -> void:
 	var r: Dictionary = RunSave.read_json(path)
 	if not r.ok and str(r.get("error", "")) != "":
 		var why := str(r.error)
-		dialog.say("上一局的存档坏了，没法接着玩，可以开始新的一局。（%s）" % why.trim_suffix("。"), 10.0)
+		dialog.say("Your last save is broken, so you can't continue. Start a new run. (%s)" % why.trim_suffix("."), 10.0)
 
 
 ## 开机时看看盘上有没有打完了却没并进记录的局。
@@ -515,8 +515,8 @@ func ask_new() -> void:
 		else:
 			store.archive_run()
 			new_run()
-	dialog.ask("还有一局没有完成（第 %d 天，已输 %d 次）。开始新游戏后，这一局将无法继续，存档会另外保存。" % [
-		int(peek.get("day", 0)), int(peek.get("high", 0))], ["继续这一局", "开始新游戏"])
+	dialog.ask("You have an unfinished run (day %d, %s). A new game ends it, but a copy is kept." % [
+		int(peek.get("day", 0)), Plural.of(int(peek.get("high", 0)), "loss", "losses")], ["Continue run", "New game"])
 
 
 func continue_run() -> void:
@@ -566,7 +566,7 @@ func _ask_unsaved(give_up: Callable, retry: Callable) -> void:
 			retry.call()
 		else:
 			give_up.call()
-	dialog.ask("保存失败：%s" % ("；".join(errs) if not errs.is_empty() else "原因不明"), ["重试", "不保存"])
+	dialog.ask("Save failed: %s" % (" ".join(errs) if not errs.is_empty() else "unknown reason"), ["Retry", "Don't save"])
 
 
 func _notification(what: int) -> void:

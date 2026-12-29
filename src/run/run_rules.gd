@@ -48,16 +48,16 @@ static func unlocked(state: Dictionary, what: String) -> bool:
 const FIRST_RUN_DAY := {"merge": 2, "nest": 3, "quest": 3, "plank": 4, "lining": 5}
 
 
-## 还没放开的那样写「第几天开」（第一局）或「第几局开」，开了是空串。卡上、拖动报错、top.opens 都用它。
+## 还没放开的那样写「Opens on day N」（第一局）或「Opens in run N」，开了是空串。卡上、拖动报错、top.opens 都用它。
 static func lock_text(state: Dictionary, what: String) -> String:
 	if teach_open(state, what):
 		return ""
 	if FROM_RUN.has(what):
-		return "第%s局开" % RunEvents.count_words(int(FROM_RUN[what]))
-	return "第%s天开" % RunEvents.count_words(int(FIRST_RUN_DAY.get(what, 1)))
+		return "Opens in run %d" % int(FROM_RUN[what])
+	return "Opens on day %d" % int(FIRST_RUN_DAY.get(what, 1))
 
 
-## 第一局还没放开的东西：{what: "第几天开"}。第二局起空。
+## 第一局还没放开的东西：{what: "Opens on day N"}。第二局起空。
 static func opens(state: Dictionary) -> Dictionary:
 	var out := {}
 	if int(state.get("run_no", 1)) > 1:

@@ -4,7 +4,7 @@ extends "res://src/view/screens/workbench.gd"
 const Scenery := preload("res://src/view/screens/scenery.gd")
 const KIND_SHOP := "\u644a\u5b50"
 const KIND_WILD := "\u5c0f\u677f"
-const KIND_NAMES := {KIND_SHOP:"商店",KIND_WILD:"路边战斗","事":"事件"}
+const KIND_NAMES := {KIND_SHOP:"Shop",KIND_WILD:"Roadside fight","事":"Event"}
 
 var chosen: int = 0
 var _last_path: int = -1
@@ -42,7 +42,7 @@ func default_reading() -> Dictionary:
 static func place_title(place: Dictionary) -> String:
 	var name: String = str(place.name)
 	if str(place.kind) == KIND_SHOP:
-		return shop_name(show_of(str(place.who))) if str(place.get("who","")) != "" else shop_name(name.trim_suffix("的摊").trim_suffix("的商店"))
+		return shop_name(show_of(str(place.who))) if str(place.get("who","")) != "" else shop_name(name.trim_suffix("'s Stall").trim_suffix("'s Shop"))
 	return name
 
 ## 店名照剧情线的 names.shop（「包裹的商店」会读成卖包裹的店，统一写「X开的店」）。
@@ -56,7 +56,7 @@ static func gain_line(place: Dictionary) -> String:
 			return ""
 		KIND_WILD:
 			var r: String = str(place.reward)
-			return r if r.begins_with("赢") else "赢了能得到："+r
+			return r if r.begins_with("Win") else "Win: "+r
 		_:
 			# 要你拿出什么（need，骨架已写成「需要：……」）在前，奖励在后；奖励空串不画
 			var parts := PackedStringArray()
@@ -65,8 +65,8 @@ static func gain_line(place: Dictionary) -> String:
 			if str(place.get("reward","")) != "":
 				var reward: String = str(place.reward)
 				# 骨架有时自己写好了开头（「可能得到：」「送到后得」），再加「奖励：」就重了
-				var own_head: bool = reward.begins_with("可能得到") or reward.begins_with("送到后得")
-				parts.append(reward if own_head else "奖励："+reward)
+				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver for ")
+				parts.append(reward if own_head else "Reward: "+reward)
 			return "\n".join(parts)
 
 func paint() -> void:
@@ -91,11 +91,11 @@ func paint() -> void:
 	destination_note()
 	FrameCost.add("路口·右栏", c)
 	if chosen >= 0 and chosen < body.options.size():
-		primary_button("go","前往",{"do":"go","i":int(body.options[chosen].i)})
+		primary_button("go","Go",{"do":"go","i":int(body.options[chosen].i)})
 	var n: int = 2 if not quests.is_empty() else 1
-	row_button(0,n,"tonight","看今晚的对手",{})
+	row_button(0,n,"tonight","Rival",{})
 	if not quests.is_empty():
-		row_button(1,n,"quests","委托  %d" % quests.size(),{})
+		row_button(1,n,"quests","Deliveries: %d" % quests.size(),{})
 	c = FrameCost.begin()
 	paint_shelf()
 	FrameCost.add("路口·架子", c)
@@ -117,7 +117,7 @@ func destination_note() -> void:
 	UI.draw(self,"info-frame",Rect2(1297,91,606,L.SECOND[0].position.y-91-15))
 	var r := Rect2(1316,104,572,L.READ.size.y)
 	words(Rect2(r.position.x,r.position.y,r.size.x-104,60),place_title(place),40,INK,true)
-	var where: String = "%s · 地点：%s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))]
+	var where: String = " %s · %s · %s" % [kind,place_show(str(place.place)),with_role(str(place.who))]
 	var pin: float = 42.0
 	if width(_body,where,33 if large else 26) > r.size.x-pin:
 		pin = 0.0   # 地名长（大字号）放不下图标就只写字
@@ -182,7 +182,7 @@ func path(i: int, place: Dictionary) -> void:
 		UI.at(self,"map-wild-chosen" if kind_key == "wild" else "map-chosen",Vector2(cx,420)+(WILD_CHOSEN_AT if kind_key == "wild" else CHOSEN_AT))
 	if weight != "":
 		# 路边战斗写难度（骨架给 简单 / 普通 / 困难）
-		words(Rect2(cx+CARD_W-196,492,180,38),"难度："+weight,24,PLUM if weight == "困难" else INK,true,2)
+		words(Rect2(cx+CARD_W-196,492,180,38),"Difficulty: "+weight,24,PLUM if weight == "Hard" else INK,true,2)
 		span = CARD_W-226
 	elif str(place.get("last","")) != "":
 		# 第六轮试玩二 9：最后一步还摆着只开到今天的事，牌上写一句
@@ -270,7 +270,7 @@ func delivering(place: Dictionary) -> Dictionary:
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
 			continue
-		if str(place.name).begins_with("送") and place.name != "送"+str(q.name):
+		if str(place.name).begins_with("To") and place.name != "To"+str(q.name):
 			continue
 		return q
 	return {}
@@ -281,9 +281,9 @@ func delivery(place: Dictionary, x: float) -> bool:
 		return false
 	var r := Rect2(x+16,700,CARD_W-16-28,56)   # 送委托只在事件牌上：右边让开折角
 	draw_rect(r,PLUM,false,3)
-	var label: String = "交给%s · %s" % [with_role(str(place.who)),q.name]
+	var label: String = "For %s · %s" % [with_role(str(place.who)),q.name]
 	if width(_body,label,30 if large else 26) > r.size.x-10:
-		label = "交给%s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
+		label = "For %s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
 	words(r.grow(-3),label,26,PLUM,false,1)
 	return true
 

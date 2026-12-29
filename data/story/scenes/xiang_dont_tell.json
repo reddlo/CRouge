@@ -1,6 +1,6 @@
 {
   "id": "xiang_dont_tell",
-  "title": "别说出去",
+  "title": "Don't Tell",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -26,7 +26,7 @@
     ]
   },
   "weight": 3,
-  "stage": "铃铛是只空心的大铁圈，嗓门最大。它把你叫到晒场边上，想悄悄跟你说件事。",
+  "stage": "Bell is a big empty iron ring with the loudest voice around. It calls you to the edge of the Yard to tell you a secret.",
   "bind": {
     "soft": {
       "pick": "choose",
@@ -39,24 +39,24 @@
   "lines": [
     {
       "who": "响得很",
-      "text": "我跟你说个事，你别告诉晾衣杆。"
+      "text": "I'm going to tell you something, so DON'T TELL POLE!"
     },
     {
       "who": "晒两天",
-      "text": "别告诉我什么？"
+      "text": "Don't tell me what?"
     },
     {
       "who": "响得很",
-      "text": "没你的事！……我还没说呢！"
+      "text": "Nothing for you! ...I didn't even say it yet!"
     },
     {
       "who": "一堆",
-      "text": "它说什么？——它说别说。——表决听不听。——{vote:40}，听。"
+      "text": "What did it say? It said don't tell. Let's vote on if we listen. It's {vote:40}, so we listen."
     }
   ],
   "choices": [
     {
-      "text": "拿件会放泥巴的物品堵它",
+      "text": "Plug Bell with a mud item",
       "need": [
         {
           "has": {
@@ -74,8 +74,8 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "那晚敲了三十一下。垫子没数，我数了。",
-        "aside": "它头一回压低了声音。"
+        "text": "There were 31 hits that night. Mat didn't count, but I did.",
+        "aside": "For once, Bell's voice is low."
       },
       "later": [
         {
@@ -93,13 +93,13 @@
       ]
     },
     {
-      "text": "站着，等大家散",
+      "text": "Wait for everyone to leave",
       "need": [],
       "now": [],
       "reply": {
         "who": "全场",
-        "text": "它到底要说什么？",
-        "aside": "没谁散。铃铛说：那回头说。"
+        "text": "So what's the big secret?",
+        "aside": "Nobody leaves, so Bell says, \"I'll tell you later.\""
       },
       "later": [
         {
@@ -114,7 +114,7 @@
       ]
     },
     {
-      "text": "敲它一下",
+      "text": "Hit Bell once",
       "need": [],
       "now": [
         {
@@ -135,14 +135,14 @@
       ],
       "reply": {
         "who": "响得很",
-        "text": "今晚是{foe}！它挂了几件，我全看见了！",
-        "aside": "铛。"
+        "text": "Tonight you fight {foe}! I saw its whole shelf, every single item!",
+        "aside": "Dong."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "铃铛看见你，先往四周看了一圈，大家也都看着它。",
+    "stage": "Bell sees you and looks all around, and everybody is looking right back at it.",
     "lines": [],
     "keep_choices": true
   },

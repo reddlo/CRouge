@@ -1,6 +1,6 @@
 {
   "id": "ending_household",
-  "title": "赢了：住进最低处",
+  "title": "Win: The Bottom",
   "kind": "ending",
   "group": "ending",
   "tags": [],
@@ -25,18 +25,18 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "你赢了。没送到的那三件委托，早在你身子里长住了，跟你的家当一个颜色。你站上板，板直接砸进水里。",
-    "头一回有人冲你说：「您可真低。」第二天，有人来问它托你的那件东西。第三天又来一位，坐在你门口看着。",
-    "你找了块板子把口遮上，在最低处住下了。有人问掂掂你家怎么样，掂掂说：够不着。"
+    "You won. The three deliveries you never made have grown into you, and they're your color now. You step on the plank, and it crashes into the water.",
+    "For the first time somebody says, \"You're so low!\" Then a neighbor comes to ask about its delivery. Another one just sits at your door and watches.",
+    "You cover your top with a board and move in at the Bottom. Somebody asks Doc how you are. Doc says, \"I can't reach.\""
   ],
   "last": {
     "who": "你",
-    "text": "里头是满的。"
+    "text": "I am full."
   },
   "keeps": {
     "meta": [
-      "最低处隔壁多一家，盖着盖，牌子写请勿提起",
-      "扣下的托付的收件人下一局头两天空着肚子出场"
+      "One more house next to the Bottom, with a lid on and a sign that says Please do not lift",
+      "The neighbors whose deliveries you kept show up empty for the first two days next run"
     ]
   },
   "note": "自动发生，没得选。"

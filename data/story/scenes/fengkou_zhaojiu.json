@@ -1,6 +1,6 @@
 {
   "id": "fengkou_zhaojiu",
-  "title": "照旧",
+  "title": "Same as Ever",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -23,25 +23,25 @@
     ]
   },
   "weight": 3,
-  "stage": "封口坛的门缝底下推出一张条子，上头就两个字：照旧。",
+  "stage": "A note slides out under Jar's door. It has just three words on it: same as ever.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "传话管是根替街坊带话的弯管子，等在门口。它只带听来的话，条子它接不了。"
+      "text": "Pipe, the bent pipe that carries messages, waits at the door. It carries spoken words, not notes."
     },
     {
       "who": "过堂",
-      "text": "它家的话回回是这两个字。可它不开口，我没法带。你替我拿着条子，回头送到我家。"
+      "text": "Jar always sends the same three words. But it won't say them out loud, so please bring the note to my place."
     },
     {
       "who": "过堂",
-      "text": "我拐弯那儿还卡着它家半句老话呢：「……算本户的。」前半句下不来。"
+      "text": "I still have half an old message from Jar stuck in my bend: \"...it's on me.\" The first half won't come out."
     }
   ],
   "choices": [
     {
-      "text": "接下这句话，送给传话管",
+      "text": "Carry the note for Pipe",
       "need": [
         {
           "belly_empty": 1
@@ -58,12 +58,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "封口坛门缝里推出一张纸：送到即可。"
+        "aside": "A paper slides out under Jar's door: \"Just deliver it.\""
       },
       "later": []
     },
     {
-      "text": "凑到拐弯处听一听",
+      "text": "Listen at Pipe's bend",
       "need": [],
       "now": [
         {
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "别听。……嗡。「……算本户的。」带给谁的，我没看法。"
+        "text": "Please don't listen. ...Hmmm. \"It's on me.\" I carried that, but who it was for, I have no opinion."
       },
       "later": []
     },
     {
-      "text": "绕开两头，不碰",
+      "text": "Go around both of them",
       "need": [],
       "now": [
         {
@@ -87,7 +87,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "路边掉着一个金币，没人认。"
+        "aside": "There's a coin on the road, and nobody says it's theirs."
       },
       "later": [
         {
@@ -95,14 +95,14 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "昨天那句「路过」，是我替你说的。拐弯那儿响了一下，没事。"
+            "text": "I said \"just passing by\" for you yesterday. My bend made a sound, but it's nothing."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "传话管又在封口坛门口停了一下。",
+    "stage": "Pipe stops for a bit at Jar's door again.",
     "lines": [],
     "keep_choices": true
   },

@@ -1,6 +1,6 @@
 {
   "id": "fengkou_lids",
-  "title": "请勿敲",
+  "title": "Please Don't Knock",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "封口坛看见你架上有两件带盖子的物品。它不想让你当着它的面掀。",
+  "stage": "Jar sees two items with lids on your shelf. It doesn't want you to open them in front of it.",
   "bind": {
     "lid": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "封口",
-      "text": "盖着的，不必看。请勿当着本户掀盖子。"
+      "text": "If it has a lid, nobody needs to look. Please do not open lids in front of me."
     },
     {
       "who": "封口",
-      "text": "盖子底下是什么，各家自己知道就行。不知道的，也行。"
+      "text": "Each house knows what is under its own lid. And if it doesn't know, that is fine too."
     }
   ],
   "choices": [
     {
-      "text": "当着它掀开一件盖子",
+      "text": "Open a lid in front of Jar",
       "need": [],
       "now": [
         {
@@ -64,12 +64,12 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "不必。请合上。……请合上。"
+        "text": "No need. Please close it. ...Please close it."
       },
       "later": []
     },
     {
-      "text": "把{lid}寄放在它门口",
+      "text": "Leave {lid} at Jar's door",
       "need": [],
       "now": [
         {
@@ -78,7 +78,7 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "代存一晚。里头是什么，本户不问，也请勿问本户。"
+        "text": "I will keep it for one night. I won't ask what is inside, so please don't ask me."
       },
       "later": [
         {
@@ -96,19 +96,19 @@
       ]
     },
     {
-      "text": "敲一敲{lid}",
+      "text": "Knock on {lid}",
       "need": [],
       "now": [],
       "reply": {
         "who": "封口",
-        "text": "请勿敲。本户门口，一律请勿敲。",
-        "aside": "当。"
+        "text": "Please do not knock. Nobody knocks at my door.",
+        "aside": "Dong."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "封口坛的盖子又往下压了一线。",
+    "stage": "Jar's lid presses down a tiny bit more.",
     "lines": [],
     "keep_choices": true
   },

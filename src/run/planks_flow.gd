@@ -3,9 +3,12 @@ class_name RunPlanks
 ## 铺满的段要换下一块，换下来的进 spare，能挪去别段。剧情 gain_plank 买来的也走这里。
 
 const PER_SEG := 2
-const SEG_CN := {1: "内侧", 2: "中间", 3: "外侧"}
+const SEG_CN := {1: "Inner", 2: "Middle", 3: "Outer"}
 const EASY_COUNT := 8
 const SHAPES := ["方", "圆", "软", "气"]
+## 「和这种形状有关」的例外（原来按中文说明里有没有那个字认：「对方」「我方」也带「方」；概率不许变，照原样列出）。
+const NOT_SQUARE := ["kanban", "pingban", "jinban", "baofupi", "shuanban", "chaoban", "dingban", "huichaoban", "gangban", "zhanban", "xianyuban"]
+const ALSO_GAS := ["ganban", "louqiban"]
 
 
 static func row(id: String) -> Dictionary:
@@ -48,7 +51,17 @@ static func options(s: Dictionary) -> Array:
 
 
 static func _about(p: Dictionary, shape: String) -> bool:
-	return (str(p.get("text", "")) + str(p.get("tags", "")) + JSON.stringify(p.get("abil", []))).contains(shape)
+	var id := str(p.get("id", ""))
+	if (str(p.get("tags", "")) + JSON.stringify(p.get("abil", []))).contains(shape):
+		return true
+	match shape:
+		"方":
+			return not NOT_SQUARE.has(id)
+		"圆":
+			return p.get("abil", []).any(func(a): return str(a.get("on", "")).begins_with("roll_"))
+		"气":
+			return ALSO_GAS.has(id) or p.get("abil", []).any(func(a): return str(a.get("on", "")).begins_with("pop_") or (a.get("do", []) as Array).any(func(d): return str(d.get("a", "")) == "gas"))
+	return false
 
 
 static func _main_shape(s: Dictionary) -> String:
@@ -83,7 +96,7 @@ static func in_seg(s: Dictionary, seg: int) -> Array:
 ## 这一块铺这一段行不行：不行的原因给玩家看；满了不算不行（要换下一块）。
 static func seg_why(s: Dictionary, id: String, seg: int) -> String:
 	if not segs_of(id).has(seg):
-		return "只能铺在" + "、".join(segs_of(id).map(func(x): return SEG_CN[int(x)]))
+		return "Only fits " + " or ".join(segs_of(id).map(func(x): return SEG_CN[int(x)]))
 	return ""
 
 
@@ -91,19 +104,19 @@ static func seg_why(s: Dictionary, id: String, seg: int) -> String:
 static func lay(s: Dictionary, a: Dictionary) -> String:
 	var seg := int(a.get("seg", 0))
 	if seg < 1 or seg > 3:
-		return "挑一段：内侧、中间、外侧"
+		return "Pick a zone: Inner, Middle or Outer"
 	var id := ""
 	var from_spare := a.has("spare")
 	if from_spare:
 		var k := int(a["spare"])
 		if k < 0 or k >= s["plank_spare"].size():
-			return "没有这一块"
+			return "No such plank"
 		id = str(s["plank_spare"][k]["id"])
 	else:
 		var opts: Array = s["now"].get("options", [])
 		var i := int(a.get("i", -1))
 		if i < 0 or i >= opts.size():
-			return "没有这一块"
+			return "No such plank"
 		id = str(opts[i]["id"])
 	var why := seg_why(s, id, seg)
 	if why != "":
@@ -111,10 +124,10 @@ static func lay(s: Dictionary, a: Dictionary) -> String:
 	var here := in_seg(s, seg)
 	if here.size() >= PER_SEG:
 		if not a.has("replace"):
-			return "%s已经铺了两块木板，挑一块换下来" % SEG_CN[seg]
+			return "%s already has 2 planks. Pick one to swap out." % SEG_CN[seg]
 		var j := int(a["replace"])
 		if j < 0 or j >= here.size():
-			return "没有那一块"
+			return "No such plank"
 		var gone: Dictionary = here[j]
 		s["planks"].erase(gone)
 		s["plank_spare"].append({"id": gone["id"]})
@@ -137,7 +150,7 @@ static func _maybe_done(s: Dictionary) -> String:
 ## 不拿了（三选一可以不拿）；换下来没挪的那几块就不要了。
 static func leave(s: Dictionary) -> String:
 	if not s.get("plank_spare", []).is_empty():
-		s["notes"].append("换下来的%s没再铺，扔了" % "、".join(s["plank_spare"].map(func(p): return str(row(str(p["id"])).get("name", p["id"])))))
+		s["notes"].append("Threw away: %s" % ", ".join(s["plank_spare"].map(func(p): return str(row(str(p["id"])).get("name", p["id"])))))
 		s["plank_spare"] = []
 	if bool(s["now"].get("morning", false)):
 		RunFlow.enter_map(s)
@@ -165,6 +178,6 @@ static func _card(s: Dictionary, id: String, i: int) -> Dictionary:
 	for seg in [1, 2, 3]:
 		var w := seg_why(s, id, seg)
 		if w == "" and in_seg(s, seg).size() >= PER_SEG:
-			w = "满了，要换下一块"
+			w = "Full. Swap one out."
 		why[str(seg)] = w
 	return {"i": i, "id": id, "name": str(r.get("name", id)), "text": RunWords.plank_text(s, id), "segs": segs_of(id), "seg_why": why}

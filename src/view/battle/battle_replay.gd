@@ -12,8 +12,8 @@ const LogReadT := preload("res://src/rules/log_read.gd")
 const CatalogT := preload("res://src/rules/catalog.gd")
 const SNAPSHOT := 24
 const SHAPES := ["方", "圆", "软", "气"]
-const SEGMENTS := ["","内侧","中间","外侧"]
-const COUNTS := ["零","一","两","三","四","五"]
+const SEGMENTS := ["","Inner","Middle","Outer"]
+const COUNTS := ["0","1","2","3","4","5"]
 var score := Score.new()
 var cards: Dictionary = {}
 var names: Dictionary = {}
@@ -282,8 +282,7 @@ static func count_word(n: int) -> String:
 
 func goal(side: int) -> String:
 	var cause := str(state.depth[side]) if state.depth[side] else _cause[side]
-	var number := count_word(goal_count(side))
-	return cause+"　要装 "+str(goal_count(side))+" 桶" if cause else "先装满 %d 桶获胜" % goal_count(side)
+	return cause+"  Goal: "+str(goal_count(side))+" buckets" if cause else "Fill %d buckets first to win." % goal_count(side)
 
 func _first_line() -> int:
 	for e: Dictionary in score.events:
@@ -387,7 +386,7 @@ func _set_item(e: Dictionary, actor: Dictionary, unit: Dictionary, card: Diction
 			inner.merge(card.belly,true)
 		var title := str(inner.get("name",table.get(inner.id,{}).get("name","")))
 		inner["kind"] = "套"
-		inner["name"] = title if title and title!=inner.id else "一件东西"
+		inner["name"] = title if title and title!=inner.id else "Item"
 		card.belly = inner
 	var cell := int(unit.get("cell",card.get("cell",1)))
 	card.merge({"id":actor.id, "tier":int(e.n), "cell":cell, "name":actor.name,
@@ -451,7 +450,7 @@ func _set_plank(ref: String, actor: Dictionary, unit: Dictionary, card: Dictiona
 		var words := PackedStringArray()
 		for line: Dictionary in live.lines:
 			words.append("%s %s" % [line.on,line.do])
-		detail = "，".join(words)
+		detail = ", ".join(words)
 	planks[ref] = {"key":board_key,"name":actor.name,"slot":slots.size(),"text":Water.line(detail),
 		"id":actor.id, "side":int(actor.side), "seg":int(actor.seg)}
 	slots.append(ref)
@@ -836,8 +835,8 @@ func lever_title(key: String, up: bool) -> String:
 	var step := 1 if up else -1
 	var multiplier := arm_at(key)+step
 	if multiplier==0:
-		return prefix+"不算总重"
-	return "%s倍数 %+d" % [prefix,step]
+		return prefix+" no weight"
+	return "%s multiplier %+d" % [prefix,step]
 
 ## 试玩五（0119、0282）：写生效后的真倍数和哪一段，「内侧重量 ×2」「中间这段不算重量」，第二行「还剩 0.5 秒」。
 func lever_note(key: String, tick: float) -> Dictionary:
@@ -846,31 +845,31 @@ func lever_note(key: String, tick: float) -> Dictionary:
 	var arm: Dictionary = state.arms[key]
 	var until := int(arm.until)
 	var left := maxf(0,until-tick)
-	var time := "整场" if left>600 or not until else "%.1f 秒" % (left/10.0)
+	var time := "All fight" if left>600 or not until else "%.1fs" % (left/10.0)
 	var seg := key.left(4)
 	var now := arm_at(key) + int(seg+"1" in state.arms) - int(seg+"0" in state.arms)
 	var where := str(SEGMENTS[int(key[2])])
-	var head := ("%s这段不算重量" % where) if now <= 0 else ("%s重量 ×%d" % [where,now])
-	var short := ("%s不算" % where) if now <= 0 else ("%s ×%d" % [where,now])
+	var head := ("%s: no weight" % where) if now <= 0 else ("%s weight x%d" % [where,now])
+	var short := ("%s x0" % where) if now <= 0 else ("%s ×%d" % [where,now])
 	return {"title":lever_title(key,up),"side":player if up else 1-player,"time":time,
-		"head":head,"short":short,"left":"整场" if time == "整场" else "还剩 "+time,
+		"head":head,"short":short,"left":"All fight" if time == "All fight" else "Left: "+time,
 		"from":str(arm.get("from","")),"age":tick-float(arm.get("at",-999))}
 
-const SHAPE_WORDS := {"方":"方块","圆":"圆球","软":"泥巴","气":"气泡"}
+const SHAPE_WORDS := {"方":"block","圆":"ball","软":"mud","气":"bubble"}
 
 ## 落块和卡面同一种说法：「落软泥 63 → 近段 ×1，压力+63」。倍数和压力都取日志差值。
 ## 15：「放了一团重 63 的泥巴」是主句；「内侧 ×1，总重 +63」是后面小一号的那句，用「｜」隔开。
-const PUT_WORDS := {"方":"一个重 %d 的方块","圆":"一个重 %d 的圆球","软":"一团重 %d 的泥巴","气":"一个减重 %d 的气泡"}   # 照引擎 e6cce16b 的写法
-const SIDE_WORDS := ["","内侧","中间","外侧"]
+const PUT_WORDS := {"方":"a %d block","圆":"a %d ball","软":"%d mud","气":"a %d bubble"}   # 照引擎 e6cce16b 的写法
+const SIDE_WORDS := ["","Inner","Middle","Outer"]
 
 func fall_text(e: Dictionary) -> String:
-	var what: String = str(PUT_WORDS.get(str(e.o[4]),"一个重 %d 的"+str(SHAPE_WORDS.get(str(e.o[4]),"块")))) % int(e.n)
+	var what: String = str(PUT_WORDS.get(str(e.o[4]),"a %d "+str(SHAPE_WORDS.get(str(e.o[4]),"piece")))) % int(e.n)
 	var where: String = SIDE_WORDS[clampi(int(e.o[2]),0,3)]
 	var side := int(e.o[0])
 	var signed := diff_changes[int(e.i)] * (1 if side == 0 else -1)
 	var tail := "%s ×%d" % [where,arm_at(e.o)]
-	tail += "，总重 %s%d" % ["+" if signed >= 0 else "−",absi(signed)] if signed else "，总重不变"
-	return "放了%s｜%s" % [what,tail]
+	tail += ", total %s%d" % ["+" if signed >= 0 else "−",absi(signed)] if signed else ", total unchanged"
+	return "Dropped %s|%s" % [what,tail]
 
 ## 掉下去的块：这一边真少了多少重（倍数都算进去），没少就是 0；buoyed 为真是气泡顶着、这块本来不算重。
 func lost(e: Dictionary) -> Dictionary:
@@ -888,10 +887,10 @@ func impact(e: Dictionary) -> String:
 	if not signed:
 		var key := str(e.o).left(4)
 		if arm == 1 and key+"0" in state.arms:
-			return "%d，%s，总重不变" % [n,lever_title(key,false)]
+			return "%d, %s, total unchanged" % [n,lever_title(key,false)]
 		if int(state.weights.get(key+"气",0)) and not str(e.o).ends_with("气"):
-			return "%d，气泡顶着，这块不算重" % n
-		return "%d，总重不变" % n
+			return "%d, held up by a bubble" % n
+		return "%d, total unchanged" % n
 	if arm * n == absi(signed):
-		return "%d×%d，总重%s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
-	return "%d，总重%s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]
+		return "%d x%d, total %s%d" % [n,arm,"+" if signed >= 0 else "−",absi(signed)]
+	return "%d, total %s%d" % [n,"+" if signed >= 0 else "−",absi(signed)]

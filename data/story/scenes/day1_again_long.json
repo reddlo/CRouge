@@ -1,6 +1,6 @@
 {
   "id": "day1_again_long",
-  "title": "差得远了",
+  "title": "Way Off Now",
   "kind": "mainline",
   "group": "main",
   "tags": [],
@@ -29,25 +29,25 @@
     }
   },
   "weight": 10,
-  "stage": "新的一局，你又被拉来凑数。垫子报的场数，比封口坛牌子上的少了一大截。",
+  "stage": "It's a new run and you're filling in again. Mat's count is now way behind the number on Jar's sign.",
   "bind": {},
   "lines": [
     {
       "who": null,
-      "text": "垫子在板底下数场次；最低处的封口坛门口挂着牌子，记它住了多少晚。"
+      "text": "Mat counts the fights from under the plank. Jar's sign at the Bottom counts its nights there."
     },
     {
       "who": "垫子",
-      "text": "今天第{dianzi_n}场，一场都没歇过。没人问，我先说。"
+      "text": "Today is fight {dianzi_n}. Nights off: zero. Nobody asked, but I'm telling you."
     },
     {
       "who": "封口",
-      "text": "本户居低，第{fengkou_n}晚。请勿数。"
+      "text": "Night {fengkou_n} at the Bottom. Please do not count."
     }
   ],
   "choices": [
     {
-      "text": "站上去，等它动",
+      "text": "Step on and wait",
       "need": [],
       "now": [
         {
@@ -62,23 +62,23 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "板子没动。旁边有住户说：「没事，又是一只提手。」"
+        "aside": "The plank doesn't move. A neighbor says, \"It's okay. It's just another handle.\""
       },
       "later": []
     },
     {
-      "text": "去算垫子和牌子差多少",
+      "text": "Check Mat's count and the sign",
       "need": [],
       "now": [],
       "reply": {
         "who": "垫子",
-        "text": "差{dianzi_gap}。差这么多，我自己都没想到。",
-        "aside": "封口坛的盖子往下压了一线。"
+        "text": "They're {dianzi_gap} apart. I didn't know it was that many.",
+        "aside": "Jar's lid presses down a tiny bit."
       },
       "later": []
     },
     {
-      "text": "直接去商店",
+      "text": "Go straight to the shop",
       "need": [],
       "now": [
         {
@@ -88,7 +88,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "路上捡到一个金币。谁掉的，没人认。"
+        "aside": "You find a coin on the way. Nobody says it's theirs."
       },
       "later": []
     }
@@ -108,15 +108,15 @@
       "last": [
         1
       ],
-      "stage": "又是那半块板。垫子的数还是短，封口坛的牌子又往上挪了。",
+      "stage": "It's the same half plank. Mat's count is still short, and Jar's sign went up again.",
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。一场都没歇过。上回你数过差，差{dianzi_gap}。没数的那些，不归我。"
+          "text": "{dianzi_n} fights. Nights off: zero. Last time it was {dianzi_gap} apart. The ones I missed are not mine."
         },
         {
           "who": "封口",
-          "text": "本户居低，第{fengkou_n}晚。上回数差的，请勿再数。"
+          "text": "Night {fengkou_n} at the Bottom. If you counted last time, please do not count again."
         }
       ]
     },
@@ -125,15 +125,15 @@
         0,
         2
       ],
-      "stage": "又是那半块板，又空着。垫子报的数还是短一大截。",
+      "stage": "It's the same half plank, and it's empty again. Mat's count is still way behind.",
       "lines": [
         {
           "who": "垫子",
-          "text": "{dianzi_n}场。一场都没歇过。"
+          "text": "{dianzi_n} fights. Nights off: zero."
         },
         {
           "who": "封口",
-          "text": "本户居低，第{fengkou_n}晚。与本户无关。请勿数。"
+          "text": "Night {fengkou_n} at the Bottom. That has nothing to do with me. Please do not count."
         }
       ]
     }
@@ -141,11 +141,11 @@
   "repeat": {
     "short": {
       "after_seen": 2,
-      "stage": "中街那半块板又缺一家，又是你。",
+      "stage": "The half plank on Main Street needs one more again, and it's you again.",
       "lines": [
         {
           "who": "垫子",
-          "text": "今天第{dianzi_n}场。没人问，我先说。"
+          "text": "Today is fight {dianzi_n}. Nobody asked, but I'm telling you."
         }
       ]
     }

@@ -11,11 +11,11 @@ import re
 import gate
 from schema import RESIDENTS, LIMITS
 
-TRICK_MAX = 28
+TRICK_MAX = LIMITS["trick"]
 ROOT_HINT = [os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))]
 # 数目：几件、几格、几秒、第几、半格……一律不写
-COUNT = re.compile(r"(第[一二三四五六七八九十]|[两二三四五六七八九十半]+[件格秒回次声拍成]|一[件格秒回声拍]|(?<!触发)一次)")
-PREFIX = re.compile(r"^(小的|薄的|厚的)：")
+PREFIX = re.compile(r"^(Little One|Thin|Thick): ")
+PREFIX_WHO = {"Little One": "小的", "Thin": "薄的", "Thick": "厚的"}
 
 
 def _items(root):
@@ -62,23 +62,23 @@ def _touches_opp(it, tier):
 
 def _named(text, all_names, lineup=()):
     """文字里点到的物品名：短名被长名包住的不算；一个字的名字只认阵容里的。"""
-    hits = [n for n in set(all_names) if (len(n) >= 2 or n in lineup) and n and n in text]
+    hits = [n for n in set(all_names) if n and re.search(r"(?<![A-Za-z])" + re.escape(n) + r"(?![A-Za-z])", text)]
     return [n for n in hits if not any(n != m and n in m for m in hits)]
 
 
 def _check_line_promise(f, where, rep):
     """压完以后没人接着说，住户的话里别许「压完再说」这类下文（14-playtest3 第 15 条）。"""
-    m = re.search(r"压完再说|压完给你|压完我", str(f.get("line", "")))
+    m = re.search(r"after the fight|talk later|tell you later", str(f.get("line", "")), re.I)
     if m:
         rep.errs.append(f"{where}.line: 许了「{m.group(0)}」没有下文：{f.get('line')}")
 
 
 def _check_line(f, where, rep):
-    for seg in str(f.get("line", "")).split("／"):
+    for seg in str(f.get("line", "")).split(" / "):
         m = PREFIX.match(seg)
-        who = m.group(1) if m else f["who"]
+        who = PREFIX_WHO[m.group(1)] if m else f["who"]
         text = seg[m.end():] if m else seg
-        if len(gate.render(text)) > LIMITS["line"]:
+        if gate.elen(text) > LIMITS["line"]:
             rep.errs.append(f"{where}.line: {len(text)} 字，上限 {LIMITS['line']}")
         gate.check_text(text, who, where + ".line", rep.errs, rep.warns)
 
@@ -91,15 +91,6 @@ def _lineup(f):
     for arr in f.get("by_day", {}).values():
         out += arr
     return out
-
-
-IDIOM = {"半桶水", "吹牛皮", "救命稻草", "落井石", "拖油瓶", "香蕉皮", "撑腰棍", "挡箭牌", "顶梁柱",
-         "铁公鸡", "软柿子", "压箱底", "滚蛋", "冷板凳", "墙头草", "心头石", "闷葫芦", "竹篮打水"}
-
-
-def _tricky(name):
-    """容易读错的物品名：带你我它的、四个字以上的、像俗话的。"""
-    return any(c in name for c in "的你我它") or len(name) >= 4 or name in IDIOM
 
 
 def _tiers(f, names):
@@ -124,13 +115,13 @@ def _check_trick(f, where, names, rep):
     if t is None:
         return
     rows, tiers = _item_rows(ROOT_HINT[0]), _tiers(f, names)
-    if "不碰你" in t:
+    if re.search(r"(doesn't|won't|never) touch(es)? you|leaves you alone", t, re.I):
         for n in _named(t, names.values(), set(tiers)):
             if n in rows and n in tiers and _touches_opp(rows[n], tiers[n]):
                 rep.errs.append(f"{where}.trick: 「{n}」在这一档会冲着你来，不能写不碰你：{t}")
-    if len(t) > TRICK_MAX:
-        rep.errs.append(f"{where}.trick: {len(t)} 字，上限 {TRICK_MAX}：{t}")
-    if re.search(r"[0-9：:]", t) or COUNT.search(t):
+    if gate.elen(t) > TRICK_MAX:
+        rep.errs.append(f"{where}.trick: {gate.elen(t)} 字，上限 {TRICK_MAX}：{t}")
+    if re.search(r"[0-9:]", t):
         rep.errs.append(f"{where}.trick: 不许数字、件数和冒号：{t}")
     lineup = {names.get(i["id"], "") for i in _lineup(f)}
     named = _named(t, names.values(), lineup)
@@ -139,10 +130,7 @@ def _check_trick(f, where, names, rep):
             rep.errs.append(f"{where}.trick: 提到的“{n}”不在这套阵容里")
     if not named:
         rep.errs.append(f"{where}.trick: 没点名阵容里的哪一件：{t}")
-    for n in named:
-        if _tricky(n) and f"「{n}」" not in t:
-            rep.errs.append(f"{where}.trick: “{n}”容易读错，要加「」")
-    gate.check_text(t, None, where + ".trick", rep.errs, rep.warns)
+    gate.check_text(t, None, where + ".trick", rep.errs, rep.warns, digits=True)
 
 
 def check_foes(root, rep, load):

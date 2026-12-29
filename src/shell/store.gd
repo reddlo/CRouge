@@ -163,7 +163,7 @@ func _read(path: String) -> Dictionary:
 	if not parsed is Dictionary:
 		var keep := path + ".broken"
 		DirAccess.copy_absolute(path, keep)
-		return {"ok": false, "data": {}, "error": "设置文件已损坏，已恢复默认设置（原文件另存为 %s）。" % keep.get_file()}
+		return {"ok": false, "data": {}, "error": "The settings file was broken, so settings are back to default. A copy was kept as %s." % keep.get_file()}
 	return {"ok": true, "data": parsed, "error": ""}
 
 

@@ -1,6 +1,6 @@
 {
   "id": "xianya_pawn",
-  "title": "押三晚",
+  "title": "3 Nights Locked Up",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "当铺是只带锁的木柜台。它想收你那件三格的物品：押三晚，现在给你钱，取的时候多还一个金币。",
+  "stage": "Pawn, a locked wood counter, will pay you now to keep your 3-slot item three nights. Getting it back costs one coin.",
   "bind": {
     "big": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "先押着",
-      "text": "押三晚。第四天清早它自己回你那儿，你多付一个金币利钱。"
+      "text": "Leave it with me for three nights. You get it back on the fourth morning, and it costs you one extra coin."
     },
     {
       "who": "先押着",
-      "text": "付不出来，它就算在我这儿长大的。在我这儿长大的，都挺听话。"
+      "text": "Can't pay? Then it stays with me. Don't worry, I'll take good care of it."
     }
   ],
   "choices": [
     {
-      "text": "押{big}三晚",
+      "text": "Leave {big} for 3 nights",
       "need": [],
       "now": [
         {
@@ -72,7 +72,7 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "锁上了。看得见，拿不着。看得见，就是没丢。"
+        "text": "It's locked up now. You can see it but you can't touch it. If you can see it, it isn't lost."
       },
       "later": [
         {
@@ -80,13 +80,13 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "在，你看，在呢。拿走吧。……锁开快点，开久了我慌。"
+            "text": "It's here, look, right here. Take it. ...And open the lock fast, because an open lock scares me."
           }
         }
       ]
     },
     {
-      "text": "看它柜里锁着什么",
+      "text": "Look inside its cabinet",
       "need": [],
       "now": [
         {
@@ -103,17 +103,17 @@
       ],
       "reply": {
         "who": "先押着",
-        "text": "柜底那只提手？不卖。它没问过价，我也没开过价。"
+        "text": "That handle at the bottom? It's not for sale. It never asked for a price, and I never gave one."
       },
       "later": []
     },
     {
-      "text": "什么都不押",
+      "text": "Leave nothing",
       "need": [],
       "now": [],
       "reply": {
         "who": "先押着",
-        "text": "什么都不押？……也行。那你欠我一眼。"
+        "text": "Nothing? Fine. Looking is free. Today."
       },
       "later": [
         {
@@ -121,14 +121,14 @@
           "until": "once",
           "say": {
             "who": "先押着",
-            "text": "昨天你什么都没押。利钱我想好了：来看我一下，就算付了。"
+            "text": "You left nothing yesterday, but I liked the visit. Come by again. Looking is still free."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "当铺又把小窗推开了一点。",
+    "stage": "Pawn slides its little window open a bit more.",
     "lines": [],
     "keep_choices": true
   },
