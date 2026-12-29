@@ -203,7 +203,7 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 	if sub != "":
 		span += 16+Cut.body().get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x
 	var dir := 1.0 if x<960 else -1.0
-	var w := minf(1150.0 if big else 830.0,span+tag+45)
+	var w := minf(1590.0,span+tag+45)
 	var dx := x+89 if dir > 0 else x-89-w
 	var rect := Rect2(clampf(dx,18,1902-w),404 if not big else 392,w,55 if not big else 78)
 	var at := Vector2(rect.position.x if dir>0 else rect.end.x,rect.get_center().y)
@@ -218,7 +218,7 @@ static func _label(c: Control, f: Frame, x: float) -> void:
 		Cut.text(c,text,body,point,Cut.PAPER,true)
 	else:
 		# 主句粗、后面那句小一号：倍数和总重变化
-		var main_w := minf(body.size.x*0.66,Cut.title().get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x+4)
+		var main_w := minf(body.size.x-12-Cut.body().get_string_size(sub,0,-1,small).x,Cut.title().get_string_size(text,0,-1,point).x+4)
 		Cut.text(c,text,Rect2(body.position,Vector2(main_w,body.size.y)),point,Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
 		Cut.text(c,sub,Rect2(body.position+Vector2(main_w+12,0),Vector2(body.size.x-main_w-12,body.size.y)),small,Cut.PAPER,false,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.poly(c,[at.x-dir*26,at.y+3,at.x,at.y-13,at.x,at.y+11],Cut.team(side) if dir>0 else ink)

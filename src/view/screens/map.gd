@@ -4,7 +4,7 @@ extends "res://src/view/screens/workbench.gd"
 const Scenery := preload("res://src/view/screens/scenery.gd")
 const KIND_SHOP := "\u644a\u5b50"
 const KIND_WILD := "\u5c0f\u677f"
-const KIND_NAMES := {KIND_SHOP:"Shop",KIND_WILD:"Roadside fight","Event":"Event"}
+const KIND_NAMES := {KIND_SHOP:"Shop",KIND_WILD:"Roadside fight","事":"Event"}
 
 var chosen: int = 0
 var _last_path: int = -1

@@ -93,7 +93,7 @@ static func _controls(c: Control, f: Frame, playing: bool, speed: float, hovered
 static func _detail(f: Frame) -> String:
 	if f.hover in f.game.planks:
 		var wood: Dictionary = f.game.planks[f.hover]
-		var detail := str(wood.text).replace("本段","这一段").replace("己方","You")
+		var detail := str(wood.text)
 		return "%s · %s plank  %s  %s" % [Cut.who(wood.side),["","Inner","Middle","Outer"][int(wood.seg)],wood.name,detail]
 	if f.hover in ["0","1"]:
 		var side := int(f.hover)
@@ -108,7 +108,7 @@ static func _detail(f: Frame) -> String:
 	if f.hover.contains("/"):
 		var key := f.hover
 		var where: String = ["","Inner","Middle","Outer"][int(key[2])]
-		var base := "%s%s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
+		var base := "%s · %s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
 		if key.length() == 5:
 			return "%s  %s %d, pinned %d" % [base,f.game.SHAPE_WORDS.get(key[4],key[4]),f.state.weights.get(key,0),f.state.pins.get(key,0)]
 		base += "Net %d  Total %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
@@ -120,7 +120,7 @@ static func _detail(f: Frame) -> String:
 
 static func label(f: Frame, ref: String) -> String:
 	if ref.length()==3 and ref[1]=="/" and ref[0] in ["0","1"] and ref[2] in ["1","2","3"]:
-		return Cut.who(int(ref[0]))+Frame.SEGMENTS[int(ref[2])]
+		return Cut.who(int(ref[0]))+" · "+Frame.SEGMENTS[int(ref[2])]
 	return f.game.label(ref)
 
 ## 钉子的读数（第八轮试玩）：还剩几根，比对方重多少才崩下一根，现在重（轻）多少。「先得比它重，再重出」读不懂。
@@ -164,6 +164,8 @@ static func headline(f: Frame) -> String:
 			var said := said_plain(f,f.score.events[end],f.game.LogReadT.say(f.score.events,end,f.game.names))
 			if said != "":
 				return said
+		if f.state.why == "钉子没崩完":
+			return "Some nails held. You lost."
 		if f.state.winner == -1:
 			return "Time is up. About even. A tie!"
 		var side := int(f.state.winner)

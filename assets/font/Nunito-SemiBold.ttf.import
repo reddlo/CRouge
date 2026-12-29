@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://djkru6j2pxq7q"
-path="res://.godot/imported/AtkinsonHyperlegible-Regular.ttf-7331b47ae208f9f3bf71e2a3e017f476.fontdata"
+uid="uid://bqlltq2lmxbig"
+path="res://.godot/imported/Nunito-SemiBold.ttf-59cc9d8d7fa11513dd95316f0fdd1177.fontdata"
 
 [deps]
 
-source_file="res://assets/font/AtkinsonHyperlegible-Regular.ttf"
-dest_files=["res://.godot/imported/AtkinsonHyperlegible-Regular.ttf-7331b47ae208f9f3bf71e2a3e017f476.fontdata"]
+source_file="res://assets/font/Nunito-SemiBold.ttf"
+dest_files=["res://.godot/imported/Nunito-SemiBold.ttf-59cc9d8d7fa11513dd95316f0fdd1177.fontdata"]
 
 [params]
 

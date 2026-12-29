@@ -10,7 +10,7 @@ const FOE := Color("#594469")
 const ME := Color("#748249")
 const TIERS := ["Level 1", "Level 2", "Level 3", "Level 4"]   # 15：等级写数字
 const BASE := Vector2(1920, 1080)
-const BODY_PATHS := ["AtkinsonHyperlegible-Regular.ttf"]
+const BODY_PATHS := ["Nunito-SemiBold.ttf"]
 
 static var text_scale: float = 1.0
 ## 战斗画面的字框登记：每块画布画字时记下屏上占的框，分量签据此让位，检查据此查两两不相交。
@@ -41,7 +41,7 @@ static func _font_file(path: String) -> FontFile:
 			return font
 	return null
 
-## 正文一律用随包的Atkinson Hyperlegible（assets/font/AtkinsonHyperlegible-Regular.ttf，OFL），不用系统字体，所有机器看到的一样。
+## 正文一律用随包的Nunito SemiBold（assets/font/Nunito-SemiBold.ttf，OFL），不用系统字体，所有机器看到的一样。
 static func body() -> Font:
 	if not _body:
 		for file: String in BODY_PATHS:
@@ -50,7 +50,7 @@ static func body() -> Font:
 				_body = font
 				break
 		if not _body:
-			push_error("正文字体缺失：res://assets/font/AtkinsonHyperlegible-Regular.ttf，先用标题字体顶上")
+			push_error("正文字体缺失：res://assets/font/Nunito-SemiBold.ttf，先用标题字体顶上")
 			_body = title()
 	return _body
 
@@ -181,3 +181,14 @@ static func ink(c: CanvasItem, face: Font, pos: Vector2, line: String, align: Ho
 
 static func coin_text(n: int) -> String:
 	return "1 coin" if n == 1 else "%d coins" % n
+
+## 截图、无头绘制一起查。每页单独清空，错误保留原句以便定位。
+static func check_english(page: String) -> int:
+	var cjk := RegEx.create_from_string("[\u3000-\u303f\u3400-\u9fff\uff01-\uff60“”‘’…—]")
+	var count := 0
+	for line: String in drawn:
+		if cjk.search(line):
+			print(page," 非英文绘字 ",line)
+			count += 1
+	drawn.clear()
+	return count

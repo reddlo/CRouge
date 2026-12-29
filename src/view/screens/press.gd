@@ -55,10 +55,6 @@ func beam(rect: Rect2, _tilt: float = 0, color: Color = INK) -> void:
 func width(face: Font, s: String, px: int) -> float:
 	return face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 
-func fit_line(msg: String, point: int, room: float) -> String:
-	var px: int = roundi(point*(1.25 if large else 1.0))
-	return msg if width(_body,msg,px) <= room else msg.replace(" · ","·")
-
 func wrap_text(face: Font, msg: String, px: int, limit: float) -> PackedStringArray:
 	return Cut.wrap(face,msg,px,limit)
 
@@ -343,7 +339,7 @@ func item(card: Dictionary, rect: Rect2, hidden: bool = false, hook_y: float = -
 	slab(r)
 	if not hidden:
 		slab(r.grow(-7-tier*2),PAPER)
-		words(r.grow(-10), str(card.get("name","物")).left(1), 40, INK,true,1)
+		words(r.grow(-10), str(card.get("name","?")).left(1), 40, INK,true,1)
 
 ## 路边野物的图（12-27）：按名字在 data/foes/wild.json 里找编号，assets/art/characters/wild/<编号>.png；没画好的返回 null。
 static var _wild_ids: Dictionary = {}

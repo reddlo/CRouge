@@ -199,7 +199,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	item(shown,art.grow_individual(0,-44 if top_tags else 0,0,-46 if twin else 0),false,-1,true)
 	goods_tags(g,card,art,r,twin)
 	words(Rect2(r.position.x+10,r.position.y+226,r.size.x-20,56),str(card.get("name","")),32,INK,true,1)
-	kind_line(card,Rect2(r.position.x+4,r.position.y+282,r.size.x-8,40))
+	kind_line(card,Rect2(r.position.x-5,r.position.y+280,r.size.x+10,40))
 	price_tag(i,g,Vector2(cx,PRICE_Y))
 	option(id)
 	target(id,r,{"do":"buy","i":i},reason,card,true)
@@ -253,22 +253,13 @@ func goods_tags(g: Dictionary, card: Dictionary, art: Rect2, r: Rect2, twin: boo
 		UI.draw(self,"shop-twin-base",tag_twin)
 		words(tag_twin.grow_individual(-44,0,-8,0),"Merge",24,PAPER,true,1)
 
-## 第二行：类型图标 + 「滚球 · 1 格 · 1 级」。占几格用字说，图都一样大（图鉴同一句）。
+## 格数看图上的小方块；整行保留级别和类型，点号两侧留空。
 func kind_line(card: Dictionary, box: Rect2) -> void:
-	var family: String = str(card.get("fam",""))
-	var px: int = 30 if large else 24
-	var icon: float = 30.0
-	var kind: String = fit_line(Copy.kind_text(card),24,box.size.x-icon)
-	if width(_body,kind,px) > box.size.x-icon:
-		icon = 0.0   # 大字号连图标放不下：只留字
-		kind = fit_line(Copy.kind_text(card),24,box.size.x)
-	if width(_body,kind,px) > box.size.x:
-		kind = "%s · %d · L%d" % [Copy.family_name(family),int(card.cells),int(card.tier)+1]
-	var kw: float = minf(box.size.x-4,width(_body,kind,px))
-	var kx: float = maxf(box.position.x,box.get_center().x-(kw+icon)*0.5)
-	if icon > 0:
-		mark("families",family,Rect2(kx,box.position.y+6,26,26),false)
-	words(Rect2(kx+icon,box.position.y,kw+4,box.size.y),kind,24,PLUM,false,0)
+	var kind := Copy.kind_text(card)
+	if not large:
+		words(box,kind,24,PLUM,false,1)
+	else:
+		words(box,kind,24,PLUM,true,1)
 
 func actions() -> void:
 	var buyable: bool = false

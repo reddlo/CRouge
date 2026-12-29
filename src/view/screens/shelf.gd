@@ -137,7 +137,7 @@ func swap_with(card: Dictionary, other: Dictionary) -> Dictionary:
 const RULE_PER_SEG := 3   # 每段几格（data/rules.json 的 cells_per_seg）
 
 func edges() -> Array[float]:
-	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-153),FIRST+SPAN]
+	return [FIRST,FIRST+3*pitch,FIRST+minf(6*pitch,SPAN-167),FIRST+SPAN]
 
 func has_room(card: Dictionary) -> bool:
 	if bag.get("items",[]).size() < capacity:
@@ -256,26 +256,14 @@ func segments(s: Screen, carry: Dictionary) -> void:
 		if j:
 			UI.at(s,"rack-seam",Vector2(split[j]-3,1026.5))
 		var label: String = ["Inner","Middle","Outer"][j]+" ×%d" % arms[j]
-		if plank_names.has(j+1):
-			var full: String = label+" · "+", ".join(plank_names[j+1])
-			# 放不下就只写几块木板，名字在说明栏里看
-			# 再放不下（这一段窄）就只写「×3 · 木板」，最窄只写段名，不顶出右边（17）
-			var px: int = 30 if s.large else 26
-			for option: String in [full,label+" · Planks: %d" % plank_names[j+1].size(),label+" · Plank",label]:
-				label = option
-				if s.width(s._body,option,px) <= r.size.x-8:
-					break
-		# 第七轮试玩：架子还没长到第 7 格，外侧那一段下面没有格子，挂在最右边的其实落在中间。写浅、注明第几格起
 		var first_out: int = 2*int(RULE_PER_SEG)+1
 		if j == 2 and count < first_out:
-			var px2: int = 30 if s.large else 24
-			for option: String in ["Outer x%d · Slot %d" % [arms[j],first_out],"Outer at %d" % first_out,"Slot %d" % first_out,"From %d" % first_out]:
-				label = option
-				if s.width(s._body,option,px2) <= r.size.x-28:   # 右下角有颗铆钉，让开
-					break
-			r = r.grow_individual(0,0,-14,0)
-			s.words(r,label,24,Color(s.PLUM,0.45),false,1)
+			# 未开通的外侧上方没有物品，给说明留两行。
+			r = r.grow_individual(0,33,-12,0)
+			s.words(r,label+"\nat %d slots" % first_out,24,Color(s.PLUM,0.65),false,1,2)
 			continue
+		if plank_names.has(j+1):
+			label += " · Planks: %d" % plank_names[j+1].size()
 		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
 	if pin > 0:
 		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))

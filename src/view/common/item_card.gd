@@ -84,7 +84,7 @@ func _hover_at(pos: Vector2) -> void:
 	if figure.get_rect().has_point(pos):
 		var local := pos-figure.position
 		if figure.flaw_rect().has_point(local):
-			_term("缺陷")
+			_term("Flaw")
 			return
 		for i: int in card.get("dents",[]).size():
 			if figure.dent_rect(i).has_point(local):
@@ -292,7 +292,7 @@ func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
 	# 卡头下面的本事小标签（不会被减速……）占了几行，就从它们下面算起，大字号时不压字
 	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
-	var title := "缺陷   "+str(flaw.get("name",""))
+	var title := "Flaw · "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
 	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
 	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)

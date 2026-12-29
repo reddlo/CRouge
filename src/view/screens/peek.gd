@@ -514,7 +514,7 @@ func _star_line(card: Dictionary) -> String:
 	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],text)
 
 ## 17：现在／之后不再上下两张卡翻页（第一屏一模一样，差别要滚下去才看得到）。
-## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「不再：」；做不成时原因写在最下面（按钮上方）。
+## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「No longer: 」；做不成时原因写在最下面（按钮上方）。
 func diff_card(r: Rect2) -> void:
 	side_rows.clear()
 	_gap = 6.0
@@ -583,7 +583,7 @@ static func diff_rows(old_rows: Array[String], new_rows: Array[String], done: bo
 	if done:
 		for i: int in olds.size():
 			if not news.has(olds[i]) and not new_shapes.has(old_shapes[i]):
-				out.append({"text":"不再："+olds[i],"color":PLUM})
+				out.append({"text":"No longer: "+olds[i],"color":PLUM})
 	if out.is_empty():
 		out.append({"text":"No change." if done else "Can't do that. No change.","color":PLUM})
 	return out

@@ -15,7 +15,7 @@ func paint() -> void:
 	_tight(portrait(who,mood(foe),true),Rect2(142.5-121.5,324-228,243,228))
 	var warnings: Array = body.warn.duplicate()
 	if last:
-		warnings = warnings.filter(func(w: Variant) -> bool: return not str(w).contains("钉"))
+		warnings = warnings.filter(func(w: Variant) -> bool: return not str(w).to_lower().contains("nail"))
 		eighth_notice(foe)
 	else:
 		notice(foe,warnings)
@@ -109,7 +109,7 @@ func notice(foe: Dictionary, _warnings: Array) -> void:
 	if move != "":
 		# 招牌条：紫底白字；招里有「封」的，右头一枚封住标记
 		UI.put(self,"foe-banner")
-		var sealed: bool = move.contains("封")
+		var sealed: bool = move.to_lower().contains("freez")
 		if sealed:
 			UI.at(self,"icon-lock",Vector2(1190,224))
 		words(Rect2(310,172,(1150 if sealed else 1225)-310,106),"Trick: "+it_not_he(move),34,PAPER,true,0,2)
@@ -228,7 +228,7 @@ func aligned_planks(y: float, boards: Array) -> void:
 		var px: int = 30 if large else 26
 		var one: String = label+(" · "+", ".join(mats) if not mats.is_empty() else ": empty")
 		# 第七轮试玩（0424）：一行放不下（外侧那格窄、大字号）就折成两行；字底下垫一块板面色，板上的装饰横线不压字
-		var text: String = one if mats.size() <= 1 and width(_body,one,px) <= face.size.x-16 else label+"\n"+(", ".join(mats) if not mats.is_empty() else "空")
+		var text: String = one if mats.size() <= 1 and width(_body,one,px) <= face.size.x-16 else label+"\n"+(", ".join(mats) if not mats.is_empty() else "Empty")
 		if text.contains("\n"):
 			face = rect.grow_individual(-6,0,-6,-2)   # 两行用满整块板高（压到一点下沿厚边，不出板）
 		var w: float = 0.0
@@ -240,4 +240,4 @@ func aligned_planks(y: float, boards: Array) -> void:
 
 ## 住户一律称「它」（14 第 20 条）。骨架的提醒里还有「他」时界面先照改，骨架那边另报。
 static func it_not_he(line: String) -> String:
-	return line.replace("他","它")
+	return line

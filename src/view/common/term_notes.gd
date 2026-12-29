@@ -53,7 +53,7 @@ static func mark_seen(card: Dictionary) -> void:
 	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
 	if not quest_here:
 		for row: Variant in card.get("says",[]):
-			if row is Dictionary and str(row.get("text","")).contains("委托"):
+			if row is Dictionary and str(row.get("text","")).to_lower().contains("deliver"):
 				quest_here = true
 	if quest_here and not terms.has("委托"):
 		terms.push_front("委托")
@@ -75,7 +75,7 @@ static func _keys(card: Dictionary) -> Array[String]:
 	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
 	if not quest_here:
 		for row: Variant in card.get("says",[]):
-			if row is Dictionary and str(row.get("text","")).contains("委托"):
+			if row is Dictionary and str(row.get("text","")).to_lower().contains("deliver"):
 				quest_here = true
 	if quest_here and not terms.has("委托"):
 		terms.push_front("委托")

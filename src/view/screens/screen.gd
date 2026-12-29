@@ -840,7 +840,7 @@ func system_keys() -> void:
 	var w: float = area.size.x/L.SYS_KEYS.size()
 	for k: int in L.SYS_KEYS.size():
 		var id: String = L.SYS_KEYS[k][0]
-		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
+		var r := Rect2(area.position.x+w*k+5,12,w-10,60)
 		if k > 0:
 			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
 		sys_key(id,r,L.SYS_KEYS[k][1])
@@ -1052,8 +1052,10 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 	if why == "":
 		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
 	elif rect.size.y >= 80 or narrow:
-		words(Rect2(box.position,Vector2(box.size.x,box.size.y*0.5)),label,24 if narrow else 28,fg,true,1)
-		words(Rect2(box.position+Vector2(0,box.size.y*0.5),Vector2(box.size.x,box.size.y*0.5)),why,24,fg,false,1)
+		var row_h := 34.0 if large else 30.0
+		var center := box.get_center().y+2
+		words(Rect2(box.position.x,center-row_h,box.size.x,row_h),label,24 if narrow else 28,fg,true,1)
+		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,false,1)
 	else:
 		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)

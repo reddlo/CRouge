@@ -50,7 +50,7 @@ static func under(card: Dictionary, at: int, marks: Array) -> Dictionary:
 	var out: Dictionary = card.duplicate()
 	var rows: Array = card.get("lines",[]).duplicate()
 	for i: int in rows.size():
-		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["下方","下方那段"]:
+		if rows[i] is Dictionary and str(rows[i].get("to","")) in ["下方","下方那段","below"]:
 			var line: Dictionary = rows[i].duplicate()
 			line.to = label
 			rows[i] = line

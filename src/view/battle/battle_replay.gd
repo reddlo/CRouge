@@ -282,7 +282,6 @@ static func count_word(n: int) -> String:
 
 func goal(side: int) -> String:
 	var cause := str(state.depth[side]) if state.depth[side] else _cause[side]
-	var number := count_word(goal_count(side))
 	return cause+"  Goal: "+str(goal_count(side))+" buckets" if cause else "Fill %d buckets first to win." % goal_count(side)
 
 func _first_line() -> int:

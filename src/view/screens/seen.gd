@@ -195,8 +195,8 @@ func catalog() -> void:
 			draw_rect(badge,GREEN)
 			words(badge,"Won",20,PAPER,true,1)
 		if seen:
-			var kind := Rect2(r.position.x+4,r.position.y+204,r.size.x-8,38)
-			words(kind,fit_line(Copy.kind_text(c),24,kind.size.x),24,PLUM,true,1)
+			var kind := Rect2(r.position.x-6,r.position.y+204,r.size.x+12,38)
+			words(kind,Copy.kind_text(c),24,PLUM,true,1)
 		if seen:
 			target("entry%d" % i,r,{},"",c)
 	# 每排一条通栏搁板（物品图是浮在画布上的控件，搁板画在它们底下的那条线上）

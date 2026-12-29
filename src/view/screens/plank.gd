@@ -261,7 +261,7 @@ func surface(seg: int) -> void:
 		words(Rect2(x+124,476,268,118),why,24,IDLE_INK,false,1,3)
 	else:
 		for j: int in 2:
-			grain(Rect2(x+124+j*136,478,128,114),mats[j] if j < mats.size() else {},fg)
+			grain(Rect2(x+116,472+j*63,278,59),mats[j] if j < mats.size() else {},fg)
 	if manual:
 		var id: String = "seg%d" % seg
 		target(id,rect,command(seg) if paving() else {},why if paving() else "")
@@ -272,10 +272,10 @@ func surface(seg: int) -> void:
 func grain(area: Rect2, material: Dictionary, ink: Color) -> void:
 	if not material.is_empty():
 		var name: String = str(material.get("name",material.get("id","")))
-		var icon := Rect2(area.get_center().x-32,area.position.y+2,64,64)
+		var icon := Rect2(area.position.x,area.position.y+6,46,46)
 		if mark("planks",material.get("id",name),icon,true):
 			tip(icon,"Plank · "+name,str(material.get("text","")))
-			words(Rect2(area.position.x,area.position.y+68,area.size.x,area.size.y-68),name,24,ink,true,1,1)
+			words(area.grow_individual(-50,0,0,0),name,24,ink,true,1,2)
 		else:
 			slab(area,INK)
 			words(area.grow(-5),name,24,PAPER,true,1,3)
@@ -283,7 +283,7 @@ func grain(area: Rect2, material: Dictionary, ink: Color) -> void:
 	for side: Array in [[area.position,Vector2(area.end.x,area.position.y)],[Vector2(area.end.x,area.position.y),area.end],
 			[area.end,Vector2(area.position.x,area.end.y)],[Vector2(area.position.x,area.end.y),area.position]]:
 		draw_dashed_line(side[0],side[1],ink,3,10)
-	words(area,"空",24,ink,false,1)
+	words(area,"Empty",24,ink,false,1)
 
 ## 场景区最下面一行提示，直接写字，不画成牌子。
 func instruction() -> void:

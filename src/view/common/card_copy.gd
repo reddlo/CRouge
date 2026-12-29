@@ -9,10 +9,9 @@ const FAMILY_NAMES := {"滚":"Rolling","摞":"Stacking","粘":"Mud","顶":"Bubbl
 static func family_name(fam: String) -> String:
 	return str(FAMILY_NAMES.get(fam,fam))
 
-## 货卡、图鉴第二行：「滚球 · 1 格 · 1 级」。图都撑满图框，占几格靠这句和左下的小方格说。
+## 格数由图上的小方块表示。
 static func kind_text(card: Dictionary) -> String:
-	var cells := int(card.get("cells",1))
-	return "%s · %d %s · %s" % [family_name(str(card.get("fam",""))),cells,"slot" if cells == 1 else "slots",level_name(int(card.get("tier",0)))]
+	return "%s · %s" % [level_name(int(card.get("tier",0))),family_name(str(card.get("fam","")))]
 
 static func level_name(tier: int) -> String:
 	return "Level %d" % (clampi(tier,0,3)+1)

@@ -174,7 +174,7 @@ func _process(delta: float) -> void:
 
 func coins() -> int:
 	var total: int = 0
-	var re := RegEx.create_from_string("(\\d+) ?(块|金币)")
+	var re := RegEx.create_from_string("(\\d+) coins?")
 	for g: Variant in body.get("gains",[]):
 		for m: RegExMatch in re.search_all(str(g)):
 			total += int(m.get_string(1))
