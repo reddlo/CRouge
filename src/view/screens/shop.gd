@@ -215,7 +215,7 @@ func price_tag(i: int, g: Dictionary, c: Vector2) -> void:
 	var paid := Rect2(col.position.x,c.y-30,col.size.x,60)
 	if shorting:
 		paid = Rect2(col.position.x,c.y-18-20,col.size.x,40)
-		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"Need %d more" % short,24,PLUM,true,1)
+		words(Rect2(col.position.x,c.y+18-17,col.size.x,34),"%d short" % short,24,PLUM,true,1)
 	if sale:
 		var old := Rect2(c.x-74,c.y-(34 if shorting else 16),52,32)
 		words(old,str(listed),24,PLUM,false,1)

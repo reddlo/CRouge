@@ -73,7 +73,7 @@ func _run() -> void:
 	# 第七轮试玩：「放了 552」读不出算没算倍数——写原重，再说落在哪段、再算几倍；赢输都这样
 	for side: int in [0,1]:
 		var line: String = HUD.push_line(view.frame,side)
-		if line != "" and not (line.contains(" weight,") and line.contains(" x")):
+		if line != "" and not (line.contains(" weight,") and (line.contains("(x") or line.contains("(only x"))):
 			bad.append("出力那句没写清原重和倍数：" + line)
 	_banners(bad)
 	view.free()
