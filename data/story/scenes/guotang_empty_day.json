@@ -1,6 +1,6 @@
 {
   "id": "guotang_empty_day",
-  "title": "没人托话",
+  "title": "No Messages Today",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "传话管是根替街坊带话的弯管子。今天没谁托它，它闲得慌，想让你托它带一句。",
+  "stage": "Pipe is the bent pipe that carries messages. Nobody gave it one today, so it wants one from you.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "今天没谁托我带话。没话带，我里头就是空的。你托我带一句吧，带给谁都行。"
+      "text": "Nobody gave me a message today, and with no message I'm just empty. Give me one. It can be for anybody."
     },
     {
       "who": "过堂",
-      "text": "我自己的话，这辈子就编过一句：「都好。」……这句你别往外带。"
+      "text": "In my whole life I only made up one message myself: \"All good.\" ...Please don't pass that on."
     }
   ],
   "choices": [
     {
-      "text": "往它高的那头塞一个金币",
+      "text": "Put 1 coin in its high end",
       "need": [
         {
           "money": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "金币不是话，带不出去。……送你一句听来的：明晚是{next_foe}。"
+        "text": "A coin isn't a message, so I can't carry it. ...Here's one I heard: tomorrow night it's {next_foe}."
       },
       "later": []
     },
     {
-      "text": "替它把两头盖上歇一天",
+      "text": "Cover both its ends today",
       "need": [],
       "now": [
         {
@@ -74,17 +74,17 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "管子里安静了。拐弯那儿滚出一个金币，算是谢你。"
+        "aside": "The pipe goes quiet. One coin rolls out of the bend as a thank-you."
       },
       "later": []
     },
     {
-      "text": "站一会儿再走",
+      "text": "Stand a while, then go",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "「它站了一会儿就走了。」你看，我又有话可带了。"
+        "text": "\"It stood a while and left.\" See? Now I have a message to carry again."
       },
       "later": []
     }

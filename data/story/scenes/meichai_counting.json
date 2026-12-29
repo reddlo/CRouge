@@ -1,6 +1,6 @@
 {
   "id": "meichai_counting",
-  "title": "停了一下",
+  "title": "They All Stop",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,35 +21,35 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包。它立在中街，数过路的有几位会停下来看它。",
+  "stage": "Parcel, a parcel nobody ever opened, stands on Main Street and counts how many neighbors stop to look.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "今天十一位过路，九位停了一下，停完都说「挺好的」。"
+      "text": "11 neighbors walked by today. Nine stopped for a moment and said, \"All good.\""
     },
     {
       "who": "没拆",
-      "text": "剩下两位没停，是没看见我。"
+      "text": "The other two didn't stop because they didn't see me."
     },
     {
       "who": "没拆",
-      "text": "停一下是好事吧？好东西才值得停一下。"
+      "text": "Stopping is a good thing, right? You only stop for something good."
     }
   ],
   "choices": [
     {
-      "text": "从它跟前走过不停",
+      "text": "Walk past without stopping",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "你没停！……你是不是没看见我？你肯定是没看见。"
+        "text": "You didn't stop! ...Maybe you didn't see me? Yes. You just didn't see me."
       },
       "later": []
     },
     {
-      "text": "停得长一点",
+      "text": "Stop for a long time",
       "need": [],
       "now": [
         {
@@ -65,12 +65,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "你停太久了，停太久不像夸。这个金币拿着，这两天别来看我。"
+        "text": "That's too long. Too long doesn't feel like praise. Take this coin and don't look for two days."
       },
       "later": []
     },
     {
-      "text": "帮它数下一位",
+      "text": "Help count the next one",
       "need": [],
       "now": [
         {
@@ -91,7 +91,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "下一位停了，还往它这边坐了坐。它把这位记了两遍。"
+        "aside": "The next neighbor stops, and even sits down a little closer. Parcel counts that one twice."
       },
       "later": []
     }
@@ -108,15 +108,15 @@
       "last": [
         0
       ],
-      "stage": "包裹又在中街数过路的。看见你，它先往后退了半步。",
+      "stage": "Parcel is counting neighbors on Main Street again. When it sees you, it takes half a step back.",
       "lines": [
         {
           "who": "没拆",
-          "text": "你上回没停。我记的是：没看见我。"
+          "text": "You didn't stop last time. I wrote down: didn't see me."
         },
         {
           "who": "没拆",
-          "text": "今天你看见我了吗？"
+          "text": "Do you see me today?"
         }
       ]
     },
@@ -125,15 +125,15 @@
         1,
         2
       ],
-      "stage": "包裹又在中街数过路的，有人停下它就记一笔。",
+      "stage": "Parcel is counting neighbors on Main Street again. It makes a mark each time one stops.",
       "lines": [
         {
           "who": "没拆",
-          "text": "你是上回停过的那位。停过的，我另记一页。"
+          "text": "You're the one who stopped last time. I keep those on their own page."
         },
         {
           "who": "没拆",
-          "text": "今天十一位过路，九位停了。"
+          "text": "11 walked by today, and nine stopped."
         }
       ]
     }

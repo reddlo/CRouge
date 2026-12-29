@@ -1,6 +1,6 @@
 {
   "id": "meichai_at_fengkou",
-  "title": "门口等收",
+  "title": "Waiting at the Door",
   "kind": "once_ever",
   "group": "person",
   "tags": [
@@ -24,25 +24,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包。它在封口坛家门口立了大半天，等着被收进去。",
+  "stage": "Parcel, a parcel nobody ever opened, has stood at Jar's door all day, waiting to be taken in.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "听说它家只收满的。我走路不响，可见装得紧。它会收我的。"
+      "text": "I hear Jar only takes full ones. I make no sound when I walk, so I must be packed tight."
     },
     {
       "who": "封口",
-      "text": "收件，请从底下的缝递入。轻重不问。"
+      "text": "For pickup, please pass items through the gap below. Weight does not matter."
     },
     {
       "who": "没拆",
-      "text": "你听，轻重不问。只有贵重的，才轻重不问。"
+      "text": "Hear that? Weight does not matter. They only say that about fine things."
     }
   ],
   "choices": [
     {
-      "text": "替它从缝里塞进去",
+      "text": "Push Parcel through the gap",
       "need": [],
       "now": [
         {
@@ -58,12 +58,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "缝口一吸，包裹进去了，一点声音没有。只有标签留在外面。"
+        "aside": "The gap pulls Parcel in without a sound. Only its label is left outside."
       },
       "later": []
     },
     {
-      "text": "把包裹往回领，别塞进去了",
+      "text": "Lead Parcel away from the door",
       "need": [],
       "now": [
         {
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "今天不收，是它太忙。忙是好事。明天我再来立着。"
+        "text": "If it won't take me today, it's just busy. Busy is good. I'll stand here again tomorrow."
       },
       "later": []
     },
     {
-      "text": "替它敲一敲盖子",
+      "text": "Knock on the lid for Parcel",
       "need": [],
       "now": [
         {
@@ -93,8 +93,8 @@
       ],
       "reply": {
         "who": "封口",
-        "text": "请勿敲。",
-        "aside": "包裹替你往后退了半步。"
+        "text": "Please do not knock.",
+        "aside": "Parcel takes half a step back for you."
       },
       "later": []
     }

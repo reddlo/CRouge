@@ -1,6 +1,6 @@
 {
   "id": "louwang_patch",
-  "title": "补丁",
+  "title": "The Patch",
   "kind": "once_ever",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "渔网的底破过，它捡了块别家的布补上。你盯着补丁看，它慌了。",
+  "stage": "Net's bottom is patched with somebody else's cloth. You stare, and Net gets nervous.",
   "bind": {
     "gift": {
       "pick": "choose",
@@ -32,21 +32,21 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "你看我的底干什么？我住最底下，平时都是我看别家的底。"
+      "text": "Why are you looking at my bottom? I live at the very bottom. I'm the one who looks at everybody else's."
     },
     {
       "who": "漏网",
-      "text": "补丁是捡的。布的主来问过，我说没见着。……你别往上头说。"
+      "text": "I found the patch. The owner of the cloth came to ask, and I said I never saw it. ...Don't tell them up there."
     }
   ],
   "choices": [
     {
-      "text": "碰一下那块补丁",
+      "text": "Touch the patch",
       "need": [],
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "硬吧？比我自己还结实。舍不得还，就是因为它结实。"
+        "text": "Hard, right? It's stronger than I am. That's why I can't give it back."
       },
       "later": [
         {
@@ -54,13 +54,13 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那块补丁这两天老硌着我。该还谁，我知道。不说。"
+            "text": "That patch has been poking me for two days. I know who should get it back. I'm not saying."
           }
         }
       ]
     },
     {
-      "text": "送它一件物品垫底",
+      "text": "Give Net an item to pad it",
       "need": [
         {
           "has": {
@@ -78,12 +78,12 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "给的？……给的就不算捡的了。头一回有东西不算捡的。"
+        "text": "A gift? ...Then it's not a find. It's the first thing I have that I didn't find."
       },
       "later": []
     },
     {
-      "text": "绕到它底下看看",
+      "text": "Go look under Net",
       "need": [],
       "now": [
         {
@@ -99,7 +99,7 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "底下还挂着一层旧网，网上缠着个旧配件，你摘了下来。"
+        "aside": "An old net still hangs below it, with an old part caught in it. You take the part."
       },
       "later": []
     }

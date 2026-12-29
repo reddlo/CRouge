@@ -1,6 +1,6 @@
 {
   "id": "meichai_wrapped",
-  "title": "包着的便宜",
+  "title": "Cheap When Wrapped",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆开过的包，立在中街卖包着的货。货上只写占几格，买了才能拆开。",
+  "stage": "Parcel sells wrapped items on Main Street. The wrap only shows the slots, and you open it after you buy.",
   "bind": {},
   "lines": [
     {
       "who": "没拆",
-      "text": "包着的便宜。……便宜是好话吧？便宜就是谁都要得起。"
+      "text": "Wrapped ones are cheap. ...\"Cheap\" is a nice word, right? It means anybody can have one."
     },
     {
       "who": "没拆",
-      "text": "买了才能拆，拆了不退。里头是什么，别告诉我。"
+      "text": "You can only open it after you buy, and I don't take it back. And don't tell me what's inside."
     }
   ],
   "choices": [
     {
-      "text": "买一件包着的",
+      "text": "Buy a wrapped item",
       "need": [
         {
           "money": 3
@@ -59,22 +59,22 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "你拆，我不看。……是什么？算了，别告诉我。"
+        "text": "You open it. I won't look. ...What is it? No, don't tell me."
       },
       "later": []
     },
     {
-      "text": "问它为什么不拆",
+      "text": "Ask why it never opens up",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "都说我「挺好的」。挺好的，为什么要拆？拆了万一不是呢。"
+        "text": "They all say I'm \"all good\". If I'm all good, why open up? What if I open and I'm not?"
       },
       "later": []
     },
     {
-      "text": "掂一掂再还价",
+      "text": "Weigh one and ask for less",
       "need": [],
       "now": [
         {
@@ -95,13 +95,13 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "轻？……轻的便宜。少收你一个金币，别往外说我轻。"
+        "text": "Light? ...Light ones cost less. One coin off. Just don't go around saying I'm light."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "包裹又摆了五件包好的货，绳结朝着你。",
+    "stage": "Parcel has five more wrapped items out, with the knots facing you.",
     "lines": [],
     "keep_choices": true
   },

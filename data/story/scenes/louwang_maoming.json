@@ -1,6 +1,6 @@
 {
   "id": "louwang_maoming",
-  "title": "冒名的一颗",
+  "title": "The Fake Bean",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝底下的渔网捡到一颗跟豆子差不多的小东西，想托你送给豆子凑数。",
+  "stage": "Net found a little thing that looks like a bean. It wants the Beans to have it.",
   "bind": {},
   "lines": [
     {
       "who": "漏网",
-      "text": "豆子不是老说少一颗吗？拿它凑上，表决就不打平了。成全一桩好事。"
+      "text": "The Beans always say they're one short, right? Add this one, and no more tied votes. It's a good deed."
     },
     {
       "who": "漏网",
-      "text": "它不是那一颗。它自己也说不是。……凑数嘛，要那么真干什么。"
+      "text": "It's not that bean. It even says it's not. ...But it's just to fill the count. Why be so exact?"
     }
   ],
   "choices": [
     {
-      "text": "收下，送给豆子",
+      "text": "Take it to the Beans",
       "need": [
         {
           "belly_empty": 1
@@ -52,18 +52,18 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "就说是你路上捡的。别说是我捡的，我捡的都得收钱。"
+        "text": "Say you found it on the road. Don't say I found it. When I find things, I charge for them."
       },
       "later": []
     },
     {
-      "text": "当面问那粒是不是",
+      "text": "Ask the thing if it's a bean",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你把它举到跟前。那颗小东西说：我不是。"
+        "aside": "You hold it up close. The little thing says, \"I'm not.\""
       },
       "later": [
         {
@@ -71,13 +71,13 @@
           "until": "once",
           "say": {
             "who": "一堆",
-            "text": "听说有一颗想来。——冒名的。——表决让不让它冒。"
+            "text": "We hear a bean wants to join. It's a fake! Let's vote on if it can be a fake."
           }
         }
       ]
     },
     {
-      "text": "把这粒扔下板缝",
+      "text": "Drop it down the gap",
       "need": [],
       "now": [
         {
@@ -91,7 +91,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "又掉回我兜里了。一颗捡两回，划算。"
+        "text": "It fell back into my net. I found the same thing twice. Not bad."
       },
       "later": []
     }

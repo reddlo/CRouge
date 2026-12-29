@@ -1,6 +1,6 @@
 {
   "id": "guotang_one_coin",
-  "title": "一个金币一句",
+  "title": "One Coin a Message",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -22,21 +22,21 @@
     ]
   },
   "weight": 3,
-  "stage": "传话管是根弯管子：金币从高的那头塞进去，话从低的那头出来。",
+  "stage": "Pipe is a bent pipe. A coin goes in the high end, and a message comes out the low end.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "一个金币一句，都是原话。好话坏话一个价。坏话走得快，好话老刮着管壁。"
+      "text": "One coin for one message, word for word. Good news and bad news cost the same. Bad news just moves faster."
     },
     {
       "who": "过堂",
-      "text": "明晚跟你比的那家刚从我这儿过，留了一句。我自己没看法。"
+      "text": "Your rival for tomorrow night just passed through me and left a message. I have no opinion on it."
     }
   ],
   "choices": [
     {
-      "text": "花一个金币问明晚",
+      "text": "Pay 1 coin about tomorrow",
       "need": [
         {
           "money": 1
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "明晚是{next_foe}。它家原话：「{next_trick}」"
+        "text": "Tomorrow night it's {next_foe}. In its own words: \"{next_trick}\""
       },
       "later": []
     },
     {
-      "text": "塞个金币，换样小东西",
+      "text": "Pay 1 coin for a small thing",
       "need": [
         {
           "money": 1
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "收下了。这个你拿着，是谁落在我这儿的，原样给你。"
+        "text": "Got it. And you take this. Somebody left it in me, and I'm passing it on as it is."
       },
       "later": [
         {
@@ -81,24 +81,24 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "传话管说你给了它一个金币。一个。我记下了。"
+            "text": "Pipe says you gave it one coin. One. I put it on a tag."
           }
         }
       ]
     },
     {
-      "text": "凑近听拐弯那儿",
+      "text": "Listen at its bend",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "别听。那儿卡着半句老话，卡了两千多晚，下不来。"
+        "text": "Don't listen. Half an old message is stuck there. It's been stuck for over 2000 nights."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "传话管两头又在过话，你一来，低的那头停了停。",
+    "stage": "Messages are passing through Pipe again, and its low end stops for a bit when you come.",
     "lines": [],
     "keep_choices": true
   },
@@ -112,15 +112,15 @@
         0,
         1
       ],
-      "stage": "传话管斜在中街，高的那头刚有人说完话。看见你，低的那头先漏了一句：「一个金币。」",
+      "stage": "Pipe leans across Main Street. Somebody just talked into the high end. When it sees you, the low end lets out: \"One coin.\"",
       "lines": [
         {
           "who": "过堂",
-          "text": "一个金币一句。"
+          "text": "One coin for one message."
         },
         {
           "who": "过堂",
-          "text": "上回那句我说完了。"
+          "text": "I gave you all of the last one."
         }
       ]
     },
@@ -128,15 +128,15 @@
       "last": [
         2
       ],
-      "stage": "传话管斜在中街，拐弯那儿鼓着。你上回凑近听过，它今天把拐弯侧开了。",
+      "stage": "Pipe leans across Main Street with its bend bulging. You listened there last time, so today the bend is turned away.",
       "lines": [
         {
           "who": "过堂",
-          "text": "别听拐弯。"
+          "text": "Don't listen at the bend."
         },
         {
           "who": "过堂",
-          "text": "一个金币一句。"
+          "text": "One coin for one message."
         }
       ]
     }

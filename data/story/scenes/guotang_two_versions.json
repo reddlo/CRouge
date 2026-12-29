@@ -1,6 +1,6 @@
 {
   "id": "guotang_two_versions",
-  "title": "两句原话",
+  "title": "Two Messages",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,21 +30,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "传话管是根替街坊带话的弯管子。它知道你那件委托的收件人急不急，想卖你一句准话。",
+  "stage": "Pipe is the bent pipe that carries messages. It knows if your delivery is in a hurry, and it will sell you the answer.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "收件人前天说：「急。」昨天说：「不急。」"
+      "text": "Two days ago they said, \"Hurry.\" Yesterday they said, \"No hurry.\""
     },
     {
       "who": "过堂",
-      "text": "两句都是原话，一个字没改。哪句算数，我没看法。一个金币，我去问。"
+      "text": "Both are word for word. Which one counts? I have no opinion. For one coin, I'll go ask."
     }
   ],
   "choices": [
     {
-      "text": "花一个金币问哪句是最新的话",
+      "text": "Pay 1 coin for the newest word",
       "need": [
         {
           "money": 1
@@ -65,17 +65,17 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "问了。「不急」是新的。今晚你不用惦记它，手脚快些。"
+        "text": "I asked. \"No hurry\" is the new one. So forget about it tonight and move fast."
       },
       "later": []
     },
     {
-      "text": "不问了，自己送",
+      "text": "Skip it and just deliver",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "「它不问了。」这句我也照带。送不送得到，我没看法。"
+        "text": "\"It won't ask.\" I'll carry that, too. Will it get there? I have no opinion."
       },
       "later": [
         {
@@ -83,13 +83,13 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "收件人今早又有一句：「到底送不送？」原话，口气我也照搬了。"
+            "text": "They sent one more this morning: \"So is it coming or not?\" Word for word, and I copied the tone, too."
           }
         }
       ]
     },
     {
-      "text": "让它再去问一遍",
+      "text": "Send Pipe to ask again",
       "need": [],
       "now": [
         {
@@ -106,7 +106,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "问了。收件人说：「别老问。」……它让你今晚专心放块。"
+        "text": "I asked. They said, \"Stop asking.\" ...And they want you to think about your blocks tonight."
       },
       "later": [
         {
@@ -114,7 +114,7 @@
           "until": "once",
           "say": {
             "who": "过堂",
-            "text": "我又去问了一遍。收件人说：「问三遍了。」原话。"
+            "text": "I went and asked again. They said, \"That's three times now.\" Word for word."
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "liangpian_wind",
-  "title": "起风了",
+  "title": "The Wind Picks Up",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -21,25 +21,25 @@
     "history": null
   },
   "weight": 3,
-  "stage": "起风了。夹板一厚一薄捆在一起，互不说话。它俩中间夹着的那团东西快掉了。",
+  "stage": "The wind picks up. Thin & Thick, two tied boards that don't talk, are about to drop the lump they hold between them.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "你看厚的，往外歪了。你替我扶它一把，别说是我让的。"
+      "text": "Look at Thick. It's leaning out. Hold it up for me, and don't say I asked."
     },
     {
       "who": "厚的",
-      "text": "你跟薄的说，是风。我没松。那团东西要是掉了，可不算我先松的。"
+      "text": "Tell Thin it's the wind. I didn't let go. And if that lump falls, it's not because I let go first."
     },
     {
       "who": "薄的",
-      "text": "你问它，谁说要算了。"
+      "text": "Ask it who said anything about first."
     }
   ],
   "choices": [
     {
-      "text": "替薄的扶住厚的",
+      "text": "Hold Thick up for Thin",
       "need": [],
       "now": [
         {
@@ -51,12 +51,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "谁让你扶的？……它让的？……那再扶一会儿。"
+        "text": "Who told you to hold me? Thin did? ...Then hold on a bit longer."
       },
       "later": []
     },
     {
-      "text": "接住快掉下来的那团东西",
+      "text": "Catch the lump as it falls",
       "need": [
         {
           "free_cell": 1
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "掉了！……你接住了？那不算掉。你跟厚的说，谁也没松。"
+        "text": "It fell! ...You caught it? Then it didn't fall. Tell Thick nobody let go."
       },
       "later": [
         {
@@ -81,19 +81,19 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "那团东西你接住了？我在底下等了两千多个晚上。"
+            "text": "You caught that lump? I waited down here for over 2000 nights."
           }
         }
       ]
     },
     {
-      "text": "什么也不做",
+      "text": "Do nothing",
       "need": [],
       "now": [],
       "reply": {
         "who": null,
         "text": "",
-        "aside": "风停了。它们比原来靠得近了一点，谁也没说话。"
+        "aside": "The wind stops. They sit a little closer than before, and neither one says a word."
       },
       "later": [
         {
@@ -101,7 +101,7 @@
           "until": "once",
           "say": {
             "who": "薄的",
-            "text": "昨晚风停以后，厚的往我这边靠了一点。你问它，是不是板歪了。"
+            "text": "After the wind stopped last night, Thick moved a bit closer to me. Ask it if the plank just tipped."
           }
         }
       ]

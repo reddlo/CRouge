@@ -1,6 +1,6 @@
 {
   "id": "meichai_empties",
-  "title": "也是空的",
+  "title": "Empty Too",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "包裹是个从没拆过的包，里头是空的。它看你有几件物品里头也空着，觉得遇到了同类。",
+  "stage": "Parcel was never opened, and it's empty inside. It sees your empty items and feels it found its own kind.",
   "bind": {
     "e": {
       "pick": "first",
@@ -42,16 +42,16 @@
   "lines": [
     {
       "who": "没拆",
-      "text": "它们里头也是空的？空的也挂得这么体面。"
+      "text": "They're empty inside too? And they still hang there looking so nice."
     },
     {
       "who": "没拆",
-      "text": "又多一条证据。……我不是说我是空的。我是替它们攒证据。"
+      "text": "That's one more bit of proof. ...I'm not saying I'm empty. I'm saving up proof for them."
     }
   ],
   "choices": [
     {
-      "text": "往{e}里塞一个金币",
+      "text": "Put 1 coin in {e}",
       "need": [
         {
           "money": 1
@@ -72,12 +72,12 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "塞了？它现在是不是不一样了？……你摇摇，我听听。"
+        "text": "You put one in? Is it different now? ...Shake it. Let me hear."
       },
       "later": []
     },
     {
-      "text": "把空着的{e}拿下来给它看",
+      "text": "Take down {e} to show it",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "没拆",
-        "text": "拿下来也体面。都说我包得紧，包得紧的不怕看。"
+        "text": "It looks nice down here, too. They say I'm packed tight, and tight things don't mind a look."
       },
       "later": [
         {
@@ -104,12 +104,12 @@
       ]
     },
     {
-      "text": "走开",
+      "text": "Walk away",
       "need": [],
       "now": [],
       "reply": {
         "who": "没拆",
-        "text": "你走得真轻。……我是说，走得真稳。"
+        "text": "You walk so lightly. ...I mean, so smoothly."
       },
       "later": [
         {
@@ -117,7 +117,7 @@
           "until": "once",
           "say": {
             "who": "没拆",
-            "text": "你昨天走得那么稳，今天我也学着走。……没人停下来看我。可见是稳。"
+            "text": "You walked so smoothly yesterday, so I tried it today. ...Nobody stopped to look. So it must be smooth."
           }
         }
       ]
@@ -135,15 +135,15 @@
       "last": [
         0
       ],
-      "stage": "包裹又挨着你的架子站了一会儿，在{e}跟前停得最久。",
+      "stage": "Parcel stands by your shelf again for a while. It stops the longest at {e}.",
       "lines": [
         {
           "who": "没拆",
-          "text": "上回你往空物品里塞过一个金币。塞了就不一样了。"
+          "text": "You put a coin in an empty item last time. That changes things."
         },
         {
           "who": "没拆",
-          "text": "这几件还空着？空的也挂得这么体面。"
+          "text": "These are still empty? And they still hang there looking so nice."
         }
       ]
     },
@@ -152,15 +152,15 @@
         1,
         2
       ],
-      "stage": "包裹又挨着你的架子站了一会儿，挨个看你那几件空着的物品。",
+      "stage": "Parcel stands by your shelf again and looks at your empty items one by one.",
       "lines": [
         {
           "who": "没拆",
-          "text": "它们还是空的？上回也是。"
+          "text": "They're still empty? They were last time, too."
         },
         {
           "who": "没拆",
-          "text": "空的一直能挂。又多一条证据。"
+          "text": "Empty ones can hang there all along. That's one more bit of proof."
         }
       ]
     }

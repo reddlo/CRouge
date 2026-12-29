@@ -1,6 +1,6 @@
 {
   "id": "guotang_douhao",
-  "title": "都好",
+  "title": "All Good",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,21 +19,21 @@
     "history": null
   },
   "weight": 3,
-  "stage": "传话管是根替街坊带话的弯管子，想托你替它带一句话给木盒。",
+  "stage": "Pipe, the bent pipe that carries messages, wants you to carry one to the Boxes.",
   "bind": {},
   "lines": [
     {
       "who": "过堂",
-      "text": "有一句要带给木盒：「都好。」是它三个孩子的口信。回回是这句，一个字没变过。"
+      "text": "I have a message for the Boxes: \"All good.\" It's from their three kids. It's the same every time, word for word."
     },
     {
       "who": "过堂",
-      "text": "木盒天天在门口等。你替我带一回。……我带腻了。"
+      "text": "The Boxes wait at their door every day. You take it this once. ...I'm tired of carrying it."
     }
   ],
   "choices": [
     {
-      "text": "收下，送给木盒",
+      "text": "Take the message to the Boxes",
       "need": [
         {
           "belly_empty": 1
@@ -49,17 +49,17 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "「都好。」别改字。改一个字，老的就听出来了。"
+        "text": "\"All good.\" Don't change a word. If you change one, the Boxes will know."
       },
       "later": []
     },
     {
-      "text": "把这句扔下板缝",
+      "text": "Drop the message down the gap",
       "need": [],
       "now": [],
       "reply": {
         "who": "过堂",
-        "text": "掉下去了。……那我明天拿什么给木盒？"
+        "text": "It's gone. ...So what do I bring the Boxes tomorrow?"
       },
       "later": [
         {
@@ -67,13 +67,13 @@
           "until": "once",
           "say": {
             "who": "隔代",
-            "text": "今天传话管没来。可见它忙，忙就是好。"
+            "text": "Pipe didn't come today. So they must be busy, and busy is good."
           }
         }
       ]
     },
     {
-      "text": "问它这话谁说的",
+      "text": "Ask who said those words",
       "need": [],
       "now": [
         {
@@ -86,7 +86,7 @@
       ],
       "reply": {
         "who": "过堂",
-        "text": "是「我」说的。……我是说，原话里有个「我」字。"
+        "text": "\"I\" said it. ...I mean, the message has the word \"I\" in it."
       },
       "later": []
     }

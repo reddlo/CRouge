@@ -1,6 +1,6 @@
 {
   "id": "liangpian_paper",
-  "title": "互送小包",
+  "title": "Two Little Packs",
   "kind": "once_per_run",
   "group": "person",
   "tags": [
@@ -21,29 +21,29 @@
     "history": null
   },
   "weight": 3,
-  "stage": "夹板一厚一薄捆在一起，互不说话，各托你送个包给对方。",
+  "stage": "Thin & Thick, two tied boards that don't talk, each want a pack taken to the other.",
   "bind": {},
   "lines": [
     {
       "who": "薄的",
-      "text": "给厚的。两天。你绕一圈再送，别显得我急。"
+      "text": "For Thick. Two days. Walk around a bit first, so I don't look like I'm in a hurry."
     },
     {
       "who": "厚的",
-      "text": "给薄的。两天。它那包你先压着，等我的到了再说。"
+      "text": "For Thin. Two days. Hold on to its pack until mine gets there."
     },
     {
       "who": "薄的",
-      "text": "它说什么了？"
+      "text": "What did it say?"
     },
     {
       "who": "厚的",
-      "text": "你跟它说，我没说。"
+      "text": "Tell it I said nothing."
     }
   ],
   "choices": [
     {
-      "text": "接下薄的那片要送的包",
+      "text": "Take Thin's pack",
       "need": [
         {
           "belly_empty": 1
@@ -62,12 +62,12 @@
       ],
       "reply": {
         "who": "厚的",
-        "text": "你跟它说，我不着急。……它那包多重？"
+        "text": "Tell it I'm in no hurry. ...How heavy is its pack?"
       },
       "later": []
     },
     {
-      "text": "接厚的那包",
+      "text": "Take Thick's pack",
       "need": [
         {
           "belly_empty": 1
@@ -86,12 +86,12 @@
       ],
       "reply": {
         "who": "薄的",
-        "text": "你问它，里头写的什么。……算了，别问。"
+        "text": "Ask it what's written inside. ...No, forget it. Don't ask."
       },
       "later": []
     },
     {
-      "text": "站到它们中间去",
+      "text": "Stand between the two",
       "need": [],
       "now": [
         {
@@ -103,7 +103,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "掉下来了！这个归我。……你站得正好。"
+        "text": "Something fell! That's mine now. ...You stood in just the right spot."
       },
       "later": [
         {
@@ -116,14 +116,14 @@
           ],
           "say": {
             "who": "漏网",
-            "text": "夹板中间掉下来的那团东西，现在在我这儿。是谁的，不好说。"
+            "text": "That lump that fell from between Thin & Thick is with me now. Whose is it? Hard to say."
           }
         }
       ]
     }
   ],
   "seen_again": {
-    "stage": "薄的问你：厚的让你带的话，你带到了没有？",
+    "stage": "Thin asks you if you delivered the message that Thick gave you.",
     "lines": [],
     "keep_choices": true
   },

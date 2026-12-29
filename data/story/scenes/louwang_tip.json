@@ -1,6 +1,6 @@
 {
   "id": "louwang_tip",
-  "title": "先知道谁要歪",
+  "title": "Net Knows First",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -29,7 +29,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "板缝底下的渔网说你外头挂得多，今晚准有块掉下来。它想先收你两个金币订下。",
+  "stage": "Net says you hang a lot outside, so a piece will fall tonight. It wants two coins now as a bet.",
   "bind": {
     "tip": {
       "pick": "outermost",
@@ -39,16 +39,16 @@
   "lines": [
     {
       "who": "漏网",
-      "text": "我不是盼你歪。我住最底下，谁要掉东西，我比它自己先知道。"
+      "text": "I don't want you to tip. But I live at the bottom, so I know what's going to fall before it does."
     },
     {
       "who": "漏网",
-      "text": "你先给我两个金币。今晚掉下来的归我，明早我还你三个。"
+      "text": "Give me two coins now. What falls tonight is mine, and in the morning I pay you three."
     }
   ],
   "choices": [
     {
-      "text": "付两个金币订下",
+      "text": "Pay the 2 coins",
       "need": [
         {
           "money": 2
@@ -61,7 +61,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "订下了。明早来拿三个金币。"
+        "text": "Deal. Come get your three coins in the morning."
       },
       "later": [
         {
@@ -74,13 +74,13 @@
           ],
           "say": {
             "who": "漏网",
-            "text": "昨晚的账算好了，三个金币在这儿。底下不赖账。"
+            "text": "I added up last night. Here are your three coins. We pay what we owe down here."
           }
         }
       ]
     },
     {
-      "text": "把{tip}今晚撤下",
+      "text": "Take {tip} down tonight",
       "need": [],
       "now": [
         {
@@ -89,7 +89,7 @@
       ],
       "reply": {
         "who": "漏网",
-        "text": "撤了？……那我今晚兜着空的。也行。"
+        "text": "You took it down? ...Then my net is empty tonight. That's fine too."
       },
       "later": [
         {
@@ -97,18 +97,18 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "昨晚兜里空空的。没东西砸我，我倒睡不踏实了。"
+            "text": "My net was empty last night. With nothing crashing on me, I couldn't sleep well."
           }
         }
       ]
     },
     {
-      "text": "不理它",
+      "text": "Ignore Net",
       "need": [],
       "now": [],
       "reply": {
         "who": "漏网",
-        "text": "行。明早见。我在底下，你知道在哪儿。"
+        "text": "Fine. See you in the morning. I'm at the bottom. You know where."
       },
       "later": [
         {
