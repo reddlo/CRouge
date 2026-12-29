@@ -41,6 +41,7 @@ def compose():
     # The three loud wooden counts on 11.5 / 12.5 / 13.5 belong to the game.
     for j, pitch in enumerate([50, 55, 62]):
         play(10.75+j, "pluck", pitch, .68)
+        play(10.81+j, "air", [45,46,50][j], .46, 2.65)
         play(11+j, "bass", [38, 43, 45][j], .82, .71)
         play(11.25+j, "bean", gain=.45)
     # Two shop shutters, an off-beat tag for the sale, a busier answer at night.
@@ -132,4 +133,3 @@ if __name__ == "__main__":
     x = compose()
     print("Score", meter(x))
     sf.write(OUT/"One-marble-short.wav",x,RATE,subtype="FLOAT")
-
