@@ -60,3 +60,9 @@
 - **打架只能看**，赢了也说不清为什么赢。输了现在有一句原因，赢了还没有。
 - **术语多**：Big Hits、Nesting、Deliveries、Spike、No Slow，「pushes your heaviest pile in」。等 Gemini 通读时一起看。
 - 赢了以后写最好的物品「all in Inner (only x1)」，像在嫌人挂错。
+
+## 12-30 day12
+
+0.2.0.2284，提交 9b5c96e1c。比 day11 多了：开场小课和第一局逐步提示（`docs/design/23-tutorial.md`）、输了说原因、八首曲子去掉断口、白天环境声、木敲不再掐断别的声音（`docs/design/09-audio-stutter.md`）。规则和数值没动。宣传片在 `play/HeavyEnd-PV`，做法见 `docs/design/24-trailer.md` 和 `tools/trailer/README.md`，第 12 条里的预告片做完了，各商店要的图片尺寸还没做。
+
+- 没验：没有真人听过新音乐；没有真人玩过引导；出包时电脑锁着屏，「会不会抢焦点」只查了没落到游戏身上。
