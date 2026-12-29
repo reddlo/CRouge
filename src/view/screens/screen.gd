@@ -514,7 +514,7 @@ func inline_news() -> bool:
 ## 底下一句「现在就能试」。板子按内容收高，居中。
 func paint_morning() -> void:
 	var items: Array = morning.get("items",[])
-	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var row_h: float = 340.0 if items.size() <= 2 else 257.0
 	var panel_h: float = 120+row_h*items.size()+130
 	var top_y: float = maxf(40,(1080-panel_h)*0.5)
 	popup(Rect2(100,top_y-30,1720,panel_h+30),str(morning.get("title","Morning")),48)
@@ -526,15 +526,15 @@ func paint_morning() -> void:
 		slab(pic,BASE,-3)
 		lesson(it,pic.grow(-12))
 		var x: float = pic.end.x+40
-		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
+		words(Rect2(x,y,1780-x,62),str(it.get("name","")),46,INK,true)
 		var who: String = str(it.get("who",""))
-		var line: String = (show_of(who)+":" if who != "" else "")+str(it.get("line",""))
+		var line: String = (show_of(who)+": " if who != "" else "")+str(it.get("line",""))
 		# 「现在就能试」一行放不下（大字号常见）就折两行，从上面那段话的高度里匀一截
 		var try_line: String = "Try now: "+str(it.try_text) if str(it.get("try_text","")) != "" else ""
 		var try_h: float = 50.0
 		if try_line != "" and width(_body,try_line,roundi(28*(1.25 if large else 1.0))) > 1780-x:
 			try_h = 72.0 if large else 60.0
-		var line_top: float = 70.0 if try_h <= 50.0 else 64.0
+		var line_top := 64.0
 		words(Rect2(x,y+line_top,1780-x,row_h-20-try_h-line_top),line,32,INK,false,0,3)
 		if try_line != "":
 			words(Rect2(x,y+row_h-20-try_h,1780-x,try_h),try_line,28 if try_h <= 50.0 else 24,PLUM,false,0,1 if try_h <= 50.0 else 2)
@@ -855,7 +855,7 @@ func sys_key(id: String, r: Rect2, label: String) -> void:
 	var icon: String = str(SYS_ICONS.get(id,""))
 	# 大字号下「名词解释」放不下图标就只写字（字不缩）
 	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
-		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
+		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,true,1)
 	else:
 		# 图标缩到 26 见方贴左边，字从图标右边起、两边各留出一截，不贴框
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17+dy,26,26))
@@ -1018,7 +1018,7 @@ func sys_key_idle(id: String, r: Rect2, label: String) -> void:
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17,26,26),Color(1,1,1,0.58))
 		words(Rect2(r.position.x+32,r.position.y,r.size.x-38,r.size.y),label,24,Color(PAPER,0.58),false,1)
 	else:
-		words(r.grow(-4),label,24,Color(PAPER,0.58),false,1)
+		words(r.grow(-4),label,24,Color(PAPER,0.58),true,1)
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
@@ -1050,12 +1050,12 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
 		box = box.grow_individual(-60,0,-60,0) if box.size.x > 420 else box
 	if why == "":
-		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+		words(box.grow_individual(-7,-1,-7,-1),label,point,fg,true,1,2)
 	elif rect.size.y >= 80 or narrow:
 		var row_h := 34.0 if large else 30.0
 		var center := box.get_center().y+2
 		words(Rect2(box.position.x,center-row_h,box.size.x,row_h),label,24 if narrow else 28,fg,true,1)
-		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,false,1)
+		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,narrow,1)
 	else:
 		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)

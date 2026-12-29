@@ -71,8 +71,6 @@ func handover_row() -> Array:
 	for i: int in mini(2,handover.size()):
 		var d: Dictionary = handover[i]
 		var label: String = "Give %s: %s" % [with_role(str(d.get("to",""))),d.get("name","")]
-		if width(_body,label,30 if large else 24) > 250:
-			label = "Give %s" % d.get("name","")   # 并排的窄按钮放不下，交给谁看今晚的对手就知道
 		row.append(["deliver%d" % i,label,{"do":"deliver","uid":int(d.uid)}])
 	if not quests.is_empty():
 		row.append(["quests","Deliveries: %d" % quests.size(),{}])
@@ -88,13 +86,13 @@ func eighth_need() -> String:
 
 ## 第八晚的左上：名字带身份，下面一条橙底大字（eighth_need），再下面一行它的招。
 func eighth_notice(foe: Dictionary) -> void:
-	name_with_role(Rect2(300,96,960,70),str(foe.name),42,INK)
-	var strip := Rect2(300,164,960,70)
+	name_with_role(Rect2(300,91,960,61),str(foe.name),42,INK)
+	var strip := Rect2(300,154,960,65)
 	slab(strip,LIVE)
 	words(strip.grow(-8),eighth_need(),36,INK,true,0)
 	var move: String = str(foe.get("trick",body.get("trick","")))
 	if move != "":
-		words(Rect2(304,238,958,54),"Trick: "+it_not_he(move),26,INK,true,0,1)
+		words(Rect2(304,222,958,73),"Trick: "+it_not_he(move),26,INK,true,0,2)
 
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。
 ## 场景区左上：对手名字带身份，名字下面写它的招（字大一号，玩家最该看的）；没有招才写它说的话。
@@ -162,10 +160,15 @@ func facing_row(cards: Array, area: Rect2) -> void:
 			UI.draw(self,"rack-empty-foe",Rect2(mid-minf(66,rack.pitch*0.5-6),rail_y+59,minf(132,rack.pitch-12),minf(158,area.size.y-FOE_RAIL_DY-70)))
 		UI.at(self,"rack-stud-foe",Vector2(mid,rail_y+16.5))
 		words(Rect2(mid-22,rail_y-3,44,40),str(cell),22,PAPER,true,1)
+	var boxes: Array[Rect2] = []
+	for c: Dictionary in cards:
+		boxes.append(Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24))
+	var labels := item_labels(cards,boxes)
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
-		var rect := Rect2(cell_x(int(c.cell)),area.position.y+24,int(c.cells)*rack.pitch,area.size.y-24)
-		var art: Rect2 = named_item(c,rect)
+		var rect := boxes[i]
+		var art := rect
+		art.size.y = named_item(c,labels[i]).size.y
 		# 图从横杆下面挂起（热区照旧是整格）：不盖格号
 		item(c,art.grow_individual(0,-(FOE_RAIL_DY+30),0,0).grow(-6),false,area.position.y+FOE_RAIL_DY+30)
 		target("foe%d" % i,rect,{},"",foe_card(c))   # 对手的卡：对方→你，我方→它（第五轮 2）
@@ -211,7 +214,7 @@ func aligned_planks(y: float, boards: Array) -> void:
 	var split: Array[float] = rack.edges()
 	plank_rects.clear()
 	# 16：不能点的段标不画成牌子：细线分格、直接写字。
-	words(Rect2(20,y,150,71),"Their planks",28,INK,true,0)
+	words(Rect2(20,y,150,71),"Their planks",28,INK,true,0,2)
 	# 对方木板条（只拉横段）和两道分段
 	UI.draw(self,"foe-plank",Rect2(split[0]-2,y+3,split[3]-split[0]+4,71))
 	for k: int in [1,2]:

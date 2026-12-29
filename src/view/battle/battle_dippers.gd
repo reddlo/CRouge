@@ -46,7 +46,7 @@ static func draw(c: Control, f: Frame) -> void:
 		if count:
 			_count(c, f, side)
 		var goal := goal_rect(side,pos,turn*f.power)
-		_dry(c,f,side,goal.position+Vector2(132,0))
+		_dry(c,f,side,goal.position+Vector2(154,0))
 		if f.game.day<=3 or f.tick<=30 or need!=3:
 			Cut.text(c,f.game.goal(side),goal,Cut.px(28),Cut.INK)
 
@@ -56,10 +56,10 @@ static func goal_rect(side: int, pos: Vector2, turn: float) -> Rect2:
 	var sign_top := pos.y - turn*19 - 94
 	var y := sign_top - 48
 	if y >= 467:
-		return Rect2(pos.x-132,y,264,44)
+		return Rect2(clampf(pos.x-154,8,1604),y,308,44)
 	var inward := -Frame.sign_side(side)
-	var x := pos.x + inward*(66+12) - (264.0 if inward < 0 else 0.0)
-	return Rect2(x,sign_top+7,264,44)
+	var x := pos.x + inward*(66+12) - (308.0 if inward < 0 else 0.0)
+	return Rect2(x,sign_top+7,308,44)
 
 ## 「对方 N 秒装不进水」：桶口压一道墨条，上面写还剩几秒。
 static func _dry(c: Control, f: Frame, side: int, pos: Vector2) -> void:
@@ -317,7 +317,7 @@ static func _count(c: Control, f: Frame, side: int) -> void:
 	var n := int(f.state.called)
 	var label: String = str(n)   # 15：数字直接写
 	if f.kind == "抢":
-		label = "抢"
+		label = "Fill"
 	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
 	Cut.slab(c,Rect2(at-Vector2(84,52),Vector2(168,104)), Cut.team(side))
 	Cut.text(c,label,Rect2(at-Vector2(80,55),Vector2(160,110)),Cut.px(70),Cut.PAPER,true)

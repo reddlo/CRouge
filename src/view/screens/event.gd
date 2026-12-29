@@ -160,9 +160,9 @@ func paint() -> void:
 		if is_new_art(str(body.who),state) and actor_rect.size.x > 0:
 			# 新图：名牌贴在它脚下
 			plate_y = minf(actor_rect.end.y-8,paper-72)
-			plate_x = clampf(actor_rect.get_center().x-147,20,700)
-		slab(Rect2(plate_x,plate_y,294,67),PLUM)
-		name_plate(Rect2(plate_x+7,plate_y-3,280,65),str(body.who),28)
+			plate_x = clampf(actor_rect.get_center().x-270,20,700)
+		slab(Rect2(plate_x,plate_y,540,72),PLUM)
+		name_plate(Rect2(plate_x+7,plate_y,526,71),str(body.who),28)
 	# 16：顶上照样是信息栏和系统区；看架子、委托是本页的次按钮，放在信息栏下面
 	header()
 	# 第五轮 5：垫一条纸色底，按钮跟背景的黑色图画分得开
@@ -327,14 +327,14 @@ func signature(who: String, at: Vector2, span: float) -> float:
 		return 0
 	var gap: float = 0
 	if who != body.who:
-		if who == "All fight":
+		if who == "全场":
 			chatter(at,span)
 		else:
 			var model: String = {"薄的":"两片","厚的":"两片","小的":"隔代","旧提手":"提手"}.get(who,who)
 			head(model,Rect2(at,Vector2(span,span)),mood(current()))
 		gap = span+21
-	slab(Rect2(at+Vector2(gap,1),Vector2(300,74)),PLUM,-4)
-	name_plate(Rect2(at+Vector2(gap+9,0),Vector2(282,71)),who,30)
+	slab(Rect2(at+Vector2(gap,1),Vector2(540,74)),PLUM,-4)
+	name_plate(Rect2(at+Vector2(gap+9,0),Vector2(522,71)),who,30)
 	return gap
 
 ## 名牌：名字；头两回见它时底下再带一行「它是谁」（roles.json 的 is，写作线第 6 条），两行都在名牌里，不挤下面的话。
@@ -413,9 +413,9 @@ static func sorted_marks(marks: Array) -> Array[Dictionary]:
 	var bad: Array[Dictionary] = []
 	for m: Variant in marks:
 		var t: String = str(m).strip_edges()
-		if t.begins_with("-") or t.begins_with("-"):
+		if t.begins_with("-"):
 			bad.append({"text":t,"kind":"bad"})
-		elif t.begins_with("+") or t.begins_with("+"):
+		elif t.begins_with("+"):
 			good.append({"text":t,"kind":"good"})
 		elif t != "":
 			plain.append({"text":t,"kind":"plain"})

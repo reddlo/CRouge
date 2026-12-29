@@ -252,17 +252,17 @@ func t8() -> void:
 ## 9：新开的东西第二天清早用一屏讲：一句话加一张小图，教完就能马上试；看完发 morning_read。
 func t9() -> void:
 	var v: Dictionary = Samples.data("map")
-	v.top["morning"] = {"title":"第三天清早","items":[
-		{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品，大的触发时小的也触发。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"},
-		{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":""}]}
-	v.top["news"] = [{"who":"倒倒","text":"欠你的六个金币，今早一并还上。","kind":"later"}]
+	v.top["morning"] = {"title":"Morning 3","items":[
+		{"what":"nest","name":"Put inside","who":"隔代","line":"Put a small item inside a big one. Both trigger together.","try_uid":1,"try_text":"Drag a 1-slot item onto a big one."},
+		{"what":"fam5","name":"Fishing","who":"","line":"Shops now sell Fishing items.","try_uid":0,"try_text":""}]}
+	v.top["news"] = [{"who":"倒倒","text":"Here are the six coins I owe you.","kind":"later"}]
 	var page := await open(v,true)
 	check(page.overlay == "morning","清早没先出那一屏 overlay=%s" % page.overlay)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
-	for want: String in ["第三天清早","放进去","大物品里能放一件小物品","以后商店会多出：打捞类的物品","把一件1格的小物品拖到大物品上"]:
-		check(drawn.replace(" ","").contains(want.left(8)),"清早那一屏没写：%s" % want)
+	for want: String in ["Morning 3","Put inside","Put a small item","Shops now sell Fishing items.","Drag a 1-slot item onto a big one."]:
+		check(drawn.replace(" ","").contains(want.replace(" ","")),"清早那一屏没写：%s" % want)
 	for e: Dictionary in page.audit:
 		if e.layer >= 1 and (e.rect.end.x > e.box.end.x+2 or e.rect.end.y > 1082):
 			check(false,"清早那一屏出框 %s" % e.text)
@@ -278,7 +278,7 @@ func t9() -> void:
 	v.top.news = []
 	page.show_view(v)
 	await redraw(page)
-	check(page.focus_id == "own1" and page.message.contains("拖到大物品上"),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
+	check(page.focus_id == "own1" and page.message.contains("onto a big one."),"看完没停在要试的那件 %s「%s」" % [page.focus_id,page.message])
 	page.free()
 
 ## 9 补：清早那一屏开着时，底下的牌和按钮点不到、拖不起来；键盘除了这一屏自己的两个按钮（回车、空格）和 Esc 暂停，别的键都不动。
@@ -289,8 +289,8 @@ func t9_block() -> void:
 		var below: Array = plain.zones.duplicate(true)
 		plain.free()
 		var v: Dictionary = Samples.data(base)
-		v.top["morning"] = {"title":"第三天清早","items":[
-			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}]}
+		v.top["morning"] = {"title":"Morning 3","items":[
+			{"what":"nest","name":"Put inside","who":"隔代","line":"Put a small item inside.","try_uid":1,"try_text":"Drag a 1-slot item onto a big one."}]}
 		var page := await open(v)
 		check(page.overlay == "morning","%s 清早那一屏没出来" % base)
 		var ids: Array = page.zones.map(func(z: Dictionary) -> String: return z.id)
@@ -321,34 +321,34 @@ func t13() -> void:
 	var v: Dictionary = Samples.data("pick")
 	var preview := func(action: Dictionary) -> Dictionary:
 		if int(action.get("i",-1)) == 1:
-			return {"ok":false,"error":"里面已经放着东西","cards":[],"drops":[],"money":0}
+			return {"ok":false,"error":"Already full.","cards":[],"drops":[],"money":0}
 		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
-			"now":{"lines":[{"on":"每 3 秒：放一个重 9 的圆球。","do":"","to":"","limit":""}],"n":9},
-			"after":{"lines":[{"on":"每 3 秒：放一个重 12 的圆球。","do":"","to":"","limit":""}],"n":12}}]}
+			"now":{"lines":[{"on":"Every 3s: drop a 9 ball.","do":"","to":"","limit":""}],"n":9},
+			"after":{"lines":[{"on":"Every 3s: drop a 12 ball.","do":"","to":"","limit":""}],"n":12}}]}
 	v["preview"] = preview
 	var page := await open(v)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
 	drawn = drawn.replace(" ","")
-	check(drawn.contains("放进去：") and drawn.contains("重12的圆球"),"指到能塞的那件没写放进去会怎样")
+	check(drawn.contains("Inside:") and drawn.contains("12ball"),"指到能塞的那件没写放进去会怎样")
 	var z: Dictionary = page.zone("pick1")
-	check(not z.is_empty() and z.why == "里面已经放着东西" and drawn.contains("里面已经放着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	check(not z.is_empty() and z.why == "Already full." and drawn.contains("Alreadyfull."),"不能塞的那件没写原因 %s" % [z.get("why")])
 	page.trigger("pick1")
 	await redraw(page)
-	check(sent.is_empty() and page.message.contains("里面已经放着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
+	check(sent.is_empty() and page.message.contains("Already full."),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
 
 ## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。
 func t1() -> void:
-	var slots := Copy.slots({"belly":null,"belly_lock":"第三天开","cells":2},0)   # 只有大件有肚子（主人 12-27）
-	check(slots[2] == "第三天开","卡上肚那一格没写第几天开 %s" % [slots])
+	var slots := Copy.slots({"belly":null,"belly_lock":"Opens Day 3","cells":2},0)   # 只有大件有肚子（主人 12-27）
+	check(slots[2] == "Opens Day 3","卡上肚那一格没写第几天开 %s" % [slots])
 	check(Copy.slots({"belly":{"kind":"空","name":""},"belly_lock":null},0)[2] == "","肚子开了还写着")
 	var v: Dictionary = Samples.data("rack")
-	v.top["opens"] = {"nest":"第三天开"}
+	v.top["opens"] = {"nest":"Opens Day 3"}
 	v.can = v.can.filter(func(a: String) -> bool: return a != "nest")
 	for c: Dictionary in v.shelf.items:
-		c.belly_lock = "第三天开"
+		c.belly_lock = "Opens Day 3"
 	var page := await open(v)
 	var big: int = 0
 	for c: Dictionary in v.shelf.items:
@@ -356,18 +356,18 @@ func t1() -> void:
 			big = int(c.uid)
 	await carry(page,"own1","own%d" % big)   # 一格的拖到两格的身上：想放进去
 	check(sent.is_empty(),"肚子没开还把动作交出去了 %s" % [sent])
-	check(page.message.contains("第三天开") and page.held.is_empty(),"拖过去没说第几天开「%s」" % page.message)
+	check(page.message.contains("Opens Day 3") and page.held.is_empty(),"拖过去没说第几天开「%s」" % page.message)
 	page.free()
 	# 合档同理：同名同档拖到一起，没开时说第几天开
 	v = Samples.data("rack")
-	v.top["opens"] = {"merge":"第二天开"}
+	v.top["opens"] = {"merge":"Opens Day 2"}
 	v.can = v.can.filter(func(a: String) -> bool: return a != "merge")
 	var twin: Dictionary = v.shelf.items[2].duplicate(true)
 	twin.uid = 99
 	v.bag.items.append(twin)
 	page = await open(v)
 	await carry(page,"own99","own%d" % int(v.shelf.items[2].uid))
-	check(sent.is_empty() and page.message.contains("第二天开"),"同名同档拖到一起没说合档第几天开 %s「%s」" % [sent,page.message])
+	check(sent.is_empty() and page.message.contains("Opens Day 2"),"同名同档拖到一起没说合档第几天开 %s「%s」" % [sent,page.message])
 	page.free()
 
 ## 10：小板野物进场前写明比今晚住户轻、差不多、沉。
@@ -380,13 +380,13 @@ func t10() -> void:
 	if idx < 0:
 		v.body.options[2].kind = "小板"
 		idx = 2
-	for w: String in ["简单","普通","困难"]:   # 骨架改成写难度（主人 12-27）
+	for w: String in ["Easy","Normal","Hard"]:   # 骨架改成写难度（主人 12-27）
 		v.body.options[idx]["weight"] = w
 		var page := await open(v)
 		var drawn := ""
 		for e: Dictionary in page.audit:
 			drawn += str(e.text)
-		var want: String = "难度："+w
+		var want: String = "Difficulty: "+w
 		check(drawn.contains(want),"小板没写「%s」" % want)
 		for e: Dictionary in page.audit:
 			if e.text == want:
@@ -396,14 +396,14 @@ func t10() -> void:
 ## 17：今晚的对手就是收托付的人，傍晚前那页能直接交给它（rack 的 deliver），它先收，再压。
 func t17() -> void:
 	var v: Dictionary = Samples.data("rack")
-	v.body["deliver"] = [{"uid":2,"quest":"yi_bao_chang_ding","name":"一包长钉","to":"过堂"}]
+	v.body["deliver"] = [{"uid":2,"quest":"yi_bao_chang_ding","name":"Bag of Long Nails","to":"过堂"}]
 	var page := await open(v)
 	var z: Dictionary = page.zone("deliver0")
 	check(not z.is_empty() and z.action == {"do":"deliver","uid":2},"傍晚前没有当面交的按钮 %s" % [z.get("action")])
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
-	check(drawn.contains("一包长钉") and drawn.contains("传话管") and not drawn.contains("过堂"),"按钮没写交什么、交给谁（外号不上画面）")
+	check(drawn.replace(" ","").contains("BagofLongNails") and drawn.contains("Pipe") and not drawn.contains("过堂"),"按钮没写交什么、交给谁（外号不上画面）")
 	check(not page.zone("fight").is_empty() and not page.zone("fight").rect.intersects(z.rect),"「压」被挤掉了或和交货按钮重叠")
 	page.trigger("deliver0")
 	await redraw(page)
@@ -417,14 +417,14 @@ func t17() -> void:
 ## 12：托付牌写实给的总数（quests[].gain），照骨架原样写，不自己算。
 func t12() -> void:
 	var v: Dictionary = Samples.data("map")
-	v["quests"] = [{"id":"q","uid":1,"name":"一包长钉","from":"封口","want":"撑着","gain":"23 块","text":"宿主的块钉在落下的那一段","nights_left":2,"ready":false}]
+	v["quests"] = [{"id":"q","uid":1,"name":"Bag of Long Nails","from":"封口","want":"撑着","gain":"23 coins","text":"Pin its pieces where they land.","nights_left":2,"ready":false}]
 	var page := await open(v)
 	page.trigger("quests")
 	await redraw(page)
 	var drawn := ""
 	for e: Dictionary in page.audit:
 		drawn += str(e.text)
-	check(page.overlay == "quests" and drawn.contains("23 块"),"托付牌没写实给的 23 块")
+	check(page.overlay == "quests" and drawn.contains("23 coins"),"托付牌没写实给的 23 coins")
 	page.free()
 
 ## 22：第一屏「我」在右，和战斗里一样；沉下去的是右边我的斗。
@@ -433,6 +433,6 @@ func t22() -> void:
 	page.set("elapsed",3.75)
 	await redraw(page)
 	var at: Dictionary = page.get("scoop_at")
-	check(at.has("我") and at.has("对方") and at["我"].x > at["对方"].x,"第一屏「我」不在右边 %s" % [at])
-	check(at.has("我") and at["我"].y > at["对方"].y,"第一屏沉下去的不是我这头 %s" % [at])
+	check(at.has("You") and at.has("Rival") and at["You"].x > at["Rival"].x,"第一屏「我」不在右边 %s" % [at])
+	check(at.has("You") and at["You"].y > at["Rival"].y,"第一屏沉下去的不是我这头 %s" % [at])
 	page.free()

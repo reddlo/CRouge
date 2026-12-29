@@ -13,13 +13,13 @@ const Fixtures := preload("res://tests/view/battle/fixtures.gd")
 ## 16 件新图（assets/art/fx/pilot 旧样张 12-27 删了，改用正式物品）
 const PILOTS := ["gundan","lengbandeng","shiban","luojingshi","yaxiangdi","tuoyouping","ruanshizi","qiangtoucao",
 	"bantongshui","tiegongji","menkan","loushao","jiedou","menhu","chenweng","gundan"]
-const SAMPLE := {"id":"lengbandeng","name":"冷板凳","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
-	"terms":["方","糊","劈"],"lines":[{"on":"每 8 秒","do":"落方块 82（每块加 10）","to":"近段 ×1"},
-		{"on":"每两秒，板歪向对面时","do":"下一块 +13","to":"自己"},
-		{"on":"被糊住","do":"劈 8","to":"对面最重一堆","limit":"每场一次"}],
-	"star":{"tier":3,"text":"板子平着时，每两秒也给下一块 +13","on":false},"flavor":"越没人理，越有话说。",
-	"belly":{"kind":"套","name":"滚蛋","id":"gundan","tier":1,"text":"跟着落圆块 7"},"dents":[{"name":"沿","text":"正下方那段的圆块滚不出去"}],
-	"patched":{"mouth":{"name":"半桶水的口","text":"每 8 秒"},"lining":null,"bottom":{"name":"落井石的底","text":"落方块 82"}}}
+const SAMPLE := {"id":"lengbandeng","name":"Bench","cells":2,"cell":3,"tier":1,"tags":["方","滑"],"secs":8,
+	"terms":["方","糊","劈"],"lines":[{"on":"Every 8s","do":"Drop an 82 block (+10 per coin).","to":"Inner x1"},
+		{"on":"Every 2s if they're heavier","do":"Next piece +13","to":"self"},
+		{"on":"When slowed","do":"Cut 8","to":"their heaviest pile","limit":"once per fight"}],
+	"star":{"tier":3,"text":"Every 2s when even: next piece +13.","on":false},"flavor":"Come sit with me.",
+	"belly":{"kind":"套","name":"Wooden Egg","id":"gundan","tier":1,"text":"Drop a 7 ball too."},"dents":[{"name":"Wall","text":"Balls stop here."}],
+	"patched":{"mouth":{"name":"Bucket trigger","text":"Every 8s"},"lining":null,"bottom":{"name":"Stone effect","text":"Drop an 82 block."}}}
 var card := Card.new()
 var prints: bool = false
 var _labels: Array[Dictionary] = []
@@ -82,10 +82,10 @@ func crowded(catalog: Dictionary) -> void:
 	var marked := SAMPLE.duplicate(true)
 	marked.dents = [_dents[0],_dents[2],_dents[7]]
 	marked.flaw = _flaws[0].duplicate()
-	marked.flaw["off"] = "去掉以后：每次计时到都触发，效果是原来的六成。"
+	marked.flaw["off"] = "After: triggers at 60% power every time."
 	card.setup(marked)
-	card.size = Vector2(1398,370)
-	card.position = Vector2(260,610)
+	card.size = Vector2(1398,442)
+	card.position = Vector2(260,590)
 	card.show()
 	queue_redraw()
 
@@ -104,7 +104,7 @@ func setup() -> void:
 		add_child(view)
 	card.position = Vector2(52,474)
 	card.size = Vector2(1190,519)
-	card.setup(SAMPLE,"响 3 次   水 3 杯 / 16 杯   加快 +10%")
+	card.setup(SAMPLE,"3 triggers   Water 3 / 16   Speed +10%")
 	card.figure.set_water(0.19)
 	add_child(card)
 	_buttons()
@@ -117,7 +117,7 @@ func _buttons() -> void:
 	var blank := Item.new()
 	blank.size = Vector2(221,167)
 	blank.position = Vector2(50,56)
-	blank.setup({"id":"missing","name":"无图的黑坯","cells":2,"tier":3})
+	blank.setup({"id":"missing","name":"Missing art","cells":2,"tier":3})
 	blank.set_water(0.54)
 	panel.add_child(blank)
 	for i: int in 2:
@@ -127,11 +127,11 @@ func _buttons() -> void:
 		tag.setup(6,i==1)
 		panel.add_child(tag)
 	for i: int in 3:
-		var b := ButtonInk.new(["换一批","买下","拿走"][i],i==2)
+		var b := ButtonInk.new(["Reroll","Buy","Take"][i],i==2)
 		b.position = Vector2(42+i*166,328)
 		b.size = Vector2(154,87)
 		if i==1:
-			b.lock("块不够")
+			b.lock("Not enough coins.")
 		panel.add_child(b)
 
 func blocks() -> void:
@@ -145,8 +145,8 @@ func guide() -> void:
 	add_child(overlay)
 	overlay.size = size
 	overlay.setup([Rect2(510,29,210,179),Rect2(1437,29,207,178)],
-		[{"from":Vector2(595,162),"to":Vector2(877,277),"text":"它的水会灌给这件"},
-		{"from":Vector2(1455,157),"to":Vector2(1220,301),"text":"两成漏掉"}],[get_child(0)])
+		[{"from":Vector2(595,162),"to":Vector2(877,277),"text":"This one skips ahead."},
+		{"from":Vector2(1455,157),"to":Vector2(1220,301),"text":"20% lost"}],[get_child(0)])
 
 func _draw() -> void:
 	draw_rect(Rect2(-position,get_viewport_rect().size),Cut.PAPER.lerp(Cut.INK,0.10))

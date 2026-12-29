@@ -55,14 +55,14 @@ func p3() -> void:
 ## 4. 战前页：开始战斗上方写骨架给的「今晚要比对方重 N 才能装水」。
 func p4() -> void:
 	var page: Screen = await open("rack")
-	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("才能装水")),"战前页没写要比对方重多少")
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("to fill")),"战前页没写要比对方重多少")
 	page.free()
 
 ## 5. 现在／之后只列变了的句子；做不成时按钮只写「合成升级」。
 func p5() -> void:
 	const Peek := preload("res://src/view/screens/peek.gd")
-	var rows: Array[Dictionary] = Peek.diff_rows(["每 3 秒：放一个重 12 的圆球。","战斗开始时：加速 1 秒。"] as Array[String],
-		["每 3 秒：放一个重 17 的圆球。","战斗开始时：加速 1 秒。"] as Array[String],true)
+	var rows: Array[Dictionary] = Peek.diff_rows(["Every 3s: drop a 12 ball.","At the start: Speed up for 1s."] as Array[String],
+		["Every 3s: drop a 17 ball.","At the start: Speed up for 1s."] as Array[String],true)
 	# 第五轮 18：同一个效果只是数变了，写新的那句，不再写「不再：」
 	check(rows.size() == 1 and rows[0].text.contains("17"),"没只列变了的句子 %s" % [rows])
 
@@ -98,25 +98,30 @@ func p7() -> void:
 	v.body.goods[0].sold = true
 	var page: Screen = await open(v)
 	var sold_rect: Rect2 = page.zone("good0").rect   # 只看卖掉的那件；别的货跟架上一样时照样该标
-	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "能合成升级" and sold_rect.intersects(e.rect)),"卖掉的货还挂着能合成升级")
+	check(not page.audit.any(func(e: Dictionary) -> bool: return e.text == "Merge" and sold_rect.intersects(e.rect)),"卖掉的货还挂着能合成升级")
 	for n: int in range(6,16):   # 第八轮试玩：「2 金币」整个不拆
-		for row: String in page.wrap_text(page._body,"赢了得到：漏气皮球、2 金币",24,24.0*n):
-			check(not row.begins_with("币") and not row.begins_with("金币") and not row.ends_with("2"),"「2 金币」被拆开了：" + row)
-	var rows: Array = Array(page.wrap_text(page._body,"把刚放下那一堆的 335 重变成圆球。",24,24*8.5))
-	check(not rows.any(func(r: String) -> bool: return r.begins_with("重") or r.ends_with("33")),"数字和单位拆开了 %s" % [rows])
+		for row: String in page.wrap_text(page._body,"Win a Leaky Ball and 2 coins",24,24.0*n):
+			check(not row.begins_with("oins") and not row.begins_with("coins") and not row.ends_with("2"),"「2 金币」被拆开了：" + row)
+	for group: String in ["335 weight","+40 weight","-2.5 seconds","58% power"]:
+		var phrase := "Add "+group+" to the other side."
+		var limit: float = page.width(page._body,group,24)
+		var rows: PackedStringArray = page.wrap_text(page._body,phrase,24,limit)
+		check(group in rows and " ".join(rows) == phrase,"数字与单位拆开或漏字 %s" % [rows])
+	var intact: PackedStringArray = page.wrap_text(page._body,"One Horseshoe",24,30)
+	check(intact == PackedStringArray(["One","Horseshoe"]),"单词被拆开 %s" % [intact])
 	page.free()
 
 ## 8. 店名、地名照剧情线的表。
 func p8() -> void:
 	const Press := preload("res://src/view/screens/press.gd")
-	check(Press.shop_title("包裹") == "包裹开的店","店名不是「包裹开的店」")
-	check(Press.place_show("当中") == "中街","地名「当中」没换成「中街」")
+	check(Press.shop_title("Parcel") == "Parcel's Shop","店名不是「包裹开的店」")
+	check(Press.place_show("当中") == "Main Street","地名「当中」没换成「中街」")
 
 ## 审查四 5：第八晚战前页有当面交、委托、要比对方重多少。
 func r5() -> void:
 	var page: Screen = await open("rack-eight")
 	check(not page.zone("deliver0").is_empty() and not page.zone("quests").is_empty(),"第八晚没有当面交或委托")
-	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("崩一根钉子") and str(e.text).contains("全崩光")),"第八晚没写要比对方重多少")   # 第八轮试玩：「比它重 288 崩一根钉子，重 1150 全崩光」
+	check(page.audit.any(func(e: Dictionary) -> bool: return str(e.text).contains("break one") and str(e.text).contains("break all")),"第八晚没写要比对方重多少")   # 第八轮试玩：「比它重 288 崩一根钉子，重 1150 全崩光」
 	page.free()
 
 ## 审查四 11：在架子里整理一下，新画面回来架子照样开着，关上以后接着刚才那一句。

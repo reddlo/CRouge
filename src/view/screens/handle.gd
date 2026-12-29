@@ -163,12 +163,12 @@ func choice(i: int, op: Dictionary) -> void:
 	if selected == i:
 		slab(r,GREEN,-6)
 	var form: int = form_number(op,i)
-	if not draw_form(form,Rect2(r.position.x+50,r.position.y+24,300,270),op.locked):
+	if not draw_form(form,Rect2(r.position.x+50,r.position.y+14,300,259),op.locked):
 		handle_shape(form,Vector2(r.position.x+75,r.position.y+60),op.locked)
 	var fg: Color = PAPER if selected == i else INK
-	words(Rect2(r.position.x+10,r.position.y+306,r.size.x-20,64),form_name(op,i),38,fg,true,1)
+	words(Rect2(r.position.x+10,r.position.y+281,r.size.x-20,61),form_name(op,i),38,fg,true,1)
 	if op.locked:
-		words(Rect2(r.position.x+16,r.position.y+372,r.size.x-32,86),"Unlock: "+str(op.unlock),24,fg,false,1,2)
+		words(Rect2(r.position.x+16,r.position.y+346,r.size.x-32,112),"Unlock: "+str(op.unlock),24,fg,false,1,3)
 	option(id)
 	target(id,r)
 

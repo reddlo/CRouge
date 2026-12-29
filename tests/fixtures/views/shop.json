@@ -36,11 +36,11 @@
      "flaw": null,
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "lines": [
       {
-       "on": "Every 7s: Freeze their fastest item for 3.8s.",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -49,7 +49,7 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "Freeze their 2 fastest items for 6s.",
+      "text": "At level 3, instead freeze their 2 fastest items for 6.6s.",
       "on": false
      },
      "flavor": "Closed. Don't look.",
@@ -66,28 +66,22 @@
      "partners": [],
      "says": [
       {
-       "text": "Every 7s: Freeze their fastest item for 3.8s.",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -95,35 +89,29 @@
      ],
      "badges": [],
      "every": "Every 7s",
-     "every_secs": 7.0
+     "every_secs": 7
     }
    ],
    "live": [
     {
      "says": [
       {
-       "text": "Every 7s: Freeze their fastest item for 3.8s.",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -131,7 +119,7 @@
      ],
      "lines": [
       {
-       "on": "Every 7s: Freeze their fastest item for 3.8s.",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -139,7 +127,7 @@
      ],
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "n": 3,
      "every": "Every 7s",
@@ -200,7 +188,8 @@
     "flaw": null,
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "lines": [
      {
@@ -213,7 +202,7 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "Drop a 20 ball. One zone out if heavier.",
+     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
      "on": false
     },
     "flavor": "Tell it to go. It goes.",
@@ -233,24 +222,24 @@
       "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -259,7 +248,7 @@
     ],
     "badges": [],
     "every": "Every 3s",
-    "every_secs": 3.0,
+    "every_secs": 3,
     "tonight_only": false,
     "bench": false,
     "dead": false,
@@ -268,9 +257,9 @@
   ],
   "planks": [],
   "segs": [
-   "内侧 ×1",
-   "中间 ×2",
-   "外侧 ×3"
+   "Inner x1",
+   "Middle x2",
+   "Outer x3"
   ],
   "arms": [
    1,
@@ -284,24 +273,24 @@
       "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -318,7 +307,8 @@
     ],
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "n": 12,
     "every": "Every 3s",
@@ -359,12 +349,13 @@
      "flaw": null,
      "terms": [
       "内侧",
-      "重量",
+      "一堆",
+      "等级",
       "固定"
      ],
      "lines": [
       {
-       "on": "Every 5s: move 50 from Inner here.",
+       "on": "Every 5s: move 50 of your heaviest inner pile here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -373,7 +364,7 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "Also pin 37 below.",
+      "text": "At level 2, also pin 37 of the heaviest pile below.",
       "on": false
      },
      "flavor": "Going your way anyway.",
@@ -390,36 +381,36 @@
      "partners": [],
      "says": [
       {
-       "text": "Every 5s: move 50 from Inner here.",
+       "text": "Every 5s: move 50 of your heaviest inner pile here.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 7,
+         "at": 15,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 35,
+         "len": 5,
          "kind": "term",
          "key": "内侧"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 13,
-         "len": 2,
+         "at": 41,
+         "len": 4,
          "kind": "term",
-         "key": "重量"
+         "key": "一堆"
         }
        ]
       }
      ],
      "badges": [],
      "every": "Every 5s",
-     "every_secs": 5.0
+     "every_secs": 5
     },
     "price": 3,
     "list_price": 3,
@@ -448,11 +439,12 @@
       "封住",
       "正对面",
       "防减速",
+      "等级",
       "触发"
      ],
      "lines": [
       {
-       "on": "Every 8s: Freeze the item across for 3.5s.",
+       "on": "Every 8s: freeze the item across from it for 3.8s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -461,7 +453,7 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "Freeze their next item for 4.4s.",
+      "text": "At level 2, instead freeze their next item to trigger for 4.9s.",
       "on": false
      },
      "flavor": "Fits any big mouth.",
@@ -478,28 +470,28 @@
      "partners": [],
      "says": [
       {
-       "text": "Every 8s: Freeze the item across for 3.5s.",
+       "text": "Every 8s: freeze the item across from it for 3.8s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 8,
-         "len": 3,
+         "at": 21,
+         "len": 11,
          "kind": "term",
          "key": "正对面"
         },
         {
-         "at": 15,
-         "len": 3,
+         "at": 45,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -509,11 +501,11 @@
       {
        "text": "No Slow",
        "key": "防减速",
-       "says": "No Slow"
+       "says": "It can't be slowed."
       }
      ],
      "every": "Every 8s",
-     "every_secs": 8.0
+     "every_secs": 8
     },
     "price": 3,
     "list_price": 3,
@@ -541,8 +533,7 @@
      "terms": [
       "放",
       "圆球",
-      "一堆",
-      "重量"
+      "一堆"
      ],
      "lines": [
       {
@@ -552,7 +543,7 @@
        "limit": ""
       },
       {
-       "on": "When your ball rolls: move 15 from that pile here.",
+       "on": "When a ball of yours rolls: move 15 of that pile here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -577,43 +568,15 @@
        "text": "Every 5s: drop a 23 ball.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
-        },
-        {
-         "at": 11,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 15,
-         "len": 2,
-         "kind": "term",
-         "key": "圆球"
-        }
-       ]
-      },
-      {
-       "text": "When your ball rolls: move 15 from that pile here.",
-       "marks": [
-        {
-         "at": 3,
-         "len": 2,
-         "kind": "term",
-         "key": "圆球"
-        },
-        {
-         "at": 13,
-         "len": 2,
-         "kind": "term",
-         "key": "一堆"
         },
         {
          "at": 17,
@@ -622,16 +585,38 @@
         },
         {
          "at": 20,
-         "len": 2,
+         "len": 4,
          "kind": "term",
-         "key": "重量"
+         "key": "圆球"
+        }
+       ]
+      },
+      {
+       "text": "When a ball of yours rolls: move 15 of that pile here.",
+       "marks": [
+        {
+         "at": 7,
+         "len": 4,
+         "kind": "term",
+         "key": "圆球"
+        },
+        {
+         "at": 33,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 44,
+         "len": 4,
+         "kind": "term",
+         "key": "一堆"
         }
        ]
       }
      ],
      "badges": [],
      "every": "Every 5s",
-     "every_secs": 5.0
+     "every_secs": 5
     },
     "price": 3,
     "list_price": 3,
@@ -661,6 +646,7 @@
       "放",
       "方块",
       "挡板",
+      "等级",
       "圆球"
      ],
      "lines": [
@@ -674,7 +660,7 @@
      "day_line": "",
      "star": {
       "tier": 1,
-      "text": "Stop a ball: drop an 8 block.",
+      "text": "At level 2, also when it stops a ball: drop an 8 block.",
       "on": false
      },
      "flavor": "Come on. Roll closer.",
@@ -694,24 +680,24 @@
        "text": "Every 5s: drop a 13 block.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 11,
+         "at": 17,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 15,
-         "len": 2,
+         "at": 20,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
@@ -722,11 +708,11 @@
       {
        "text": "Wall",
        "key": "挡板",
-       "says": "Your balls stop here."
+       "says": "Your balls stop at this item."
       }
      ],
      "every": "Every 5s",
-     "every_secs": 5.0
+     "every_secs": 5
     },
     "price": 3,
     "list_price": 3,
@@ -755,7 +741,7 @@
       "放",
       "方块",
       "一堆",
-      "重量",
+      "等级",
       "吃掉"
      ],
      "lines": [
@@ -766,7 +752,7 @@
        "limit": ""
       },
       {
-       "on": "When their pieces cross over: turn 75 into blocks.",
+       "on": "When a piece comes from their side: turn 75 of that pile into blocks.",
        "do": "",
        "to": "",
        "limit": ""
@@ -775,7 +761,7 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "At level 3, every 7s: drop a 156 block. When pieces cross over: eat 577 and turn 170 into blocks. Up to 3 times per fight.",
+      "text": "At level 3, every 7s: drop a 156 block. When a piece comes from their side: eat 208 of that pile, up to 3 times. Then turn 170 of that pile into blocks, up to 3 times.",
       "on": false
      },
      "flavor": "Nice throw. Mine now.",
@@ -795,52 +781,46 @@
        "text": "Every 7s: drop a 61 block.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 11,
+         "at": 17,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 15,
-         "len": 2,
+         "at": 20,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
        ]
       },
       {
-       "text": "When their pieces cross over: turn 75 into blocks.",
+       "text": "When a piece comes from their side: turn 75 of that pile into blocks.",
        "marks": [
         {
-         "at": 16,
-         "len": 2,
-         "kind": "term",
-         "key": "一堆"
-        },
-        {
-         "at": 20,
+         "at": 41,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 23,
-         "len": 2,
+         "at": 52,
+         "len": 4,
          "kind": "term",
-         "key": "重量"
+         "key": "一堆"
         },
         {
-         "at": 27,
-         "len": 2,
+         "at": 62,
+         "len": 6,
          "kind": "term",
          "key": "方块"
         }
@@ -849,7 +829,7 @@
      ],
      "badges": [],
      "every": "Every 7s",
-     "every_secs": 7.0
+     "every_secs": 7
     },
     "price": 5,
     "list_price": 5,

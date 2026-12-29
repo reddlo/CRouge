@@ -77,7 +77,7 @@ func _words_raw(box: Rect2, msg: String, point: int, color: Color,
 		if px <= minimum or (rows.size() <= lines and rows.size()*px*1.17 <= box.size.y and _fits(face,rows,px,box.size.x)):
 			break
 		px -= 1
-	var advance: float = px * 1.17
+	var advance: float = minf(px*1.17,maxf(px,(box.size.y-px)/maxi(1,rows.size()-1)))
 	var y: float = box.get_center().y - (rows.size()-1) * advance / 2.0
 	for row: String in rows:
 		var w: float = width(face,row,px)
@@ -177,7 +177,7 @@ static func _name_table() -> Dictionary:
 	return _names
 
 static func place_show(place: String) -> String:
-	return str(_name_table().get("place",{}).get(place,place))
+	return RunPeople.place_show(place)
 
 static func shop_title(show: String) -> String:
 	if show in ["Beans","Boxes"]:
@@ -186,7 +186,7 @@ static func shop_title(show: String) -> String:
 
 static func show_of(who: String) -> String:
 	var row: Variant = _person(who)
-	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who
+	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else RunWords.who_show(who)
 
 static func _person(who: String) -> Variant:
 	if _roles.is_empty():

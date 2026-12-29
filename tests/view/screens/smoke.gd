@@ -74,7 +74,6 @@ func run() -> void:
 		bad += await interact_sample(page,n)
 		print(n," zones=",page.zones.size()," labels=",page.audit.size())
 		bad += inspect_layout(n,page)
-		bad += Cut.check_english(n)
 		if page.zones.is_empty():
 			quit(1)
 			return
@@ -82,6 +81,7 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			if vp.get_texture().get_image().save_png(folder.path_join(n+".png")) != OK:
 				bad += 1
+		bad += Cut.check_english(n)
 		page.free()
 		if base != null:
 			base.free()
@@ -140,7 +140,7 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	if n == "rejected":
-		page.show_error("「浆糊罐」里面要存东西，放不进别的物品")
+		page.show_error("Paste Jar saves weight inside. It can't hold an item.")
 		await process_frame
 		await process_frame
 	return 0

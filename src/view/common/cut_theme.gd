@@ -122,6 +122,8 @@ static func text(c: CanvasItem, line: String, r: Rect2, size: int, color: Color 
 	if width > r.size.x:
 		point = maxi(24, floori(point * r.size.x / width))
 		width = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, point).x
+	if record_text and width > r.size.x+1:
+		overflows[line] = Vector2(width,r.size.x)
 	var p := Vector2(r.position.x, r.get_center().y + (font.get_ascent(point) - font.get_descent(point)) * 0.5)
 	ink(c,font,p.round(),line,align,maxf(width,r.size.x),point,color)
 	var id := c.get_instance_id()
@@ -153,26 +155,27 @@ static func wrap(face: Font, msg: String, point: int, limit: float) -> PackedStr
 			rows.append(line)
 			continue
 		var words := line.split(" ",false)
-		var row := ""
+		var start := 0
+		var cursor := 0
 		var i := 0
 		while i < words.size():
-			var group := words[i]
+			var group := line.find(words[i],cursor)
+			var end := group+words[i].length()
 			while i+1 < words.size() and words[i].trim_prefix("(").trim_suffix("%").is_valid_float():
 				i += 1
-				group += " "+words[i]
-			var candidate := row+" "+group if row else group
-			if row and face.get_string_size(candidate,0,-1,point).x > limit:
-				rows.append(row)
-				row = group
-			else:
-				row = candidate
+				end = line.find(words[i],end)+words[i].length()
+			if cursor > start and face.get_string_size(line.substr(start,end-start),0,-1,point).x > limit:
+				rows.append(line.substr(start,cursor-start))
+				start = group
+			cursor = end
 			i += 1
-		rows.append(row)
+		rows.append(line.substr(start,cursor-start))
 	return rows
 
 ## 只在验收时记录送去绘制的实际字符串（包括分色、逐字、悬停提示）。
 static var record_text := false
 static var drawn := {}
+static var overflows := {}
 static func ink(c: CanvasItem, face: Font, pos: Vector2, line: String, align: HorizontalAlignment,
 		span: float, point: int, color: Color) -> void:
 	if record_text:
@@ -180,12 +183,16 @@ static func ink(c: CanvasItem, face: Font, pos: Vector2, line: String, align: Ho
 	c.draw_string(face,pos,line,align,span,point,color)
 
 static func coin_text(n: int) -> String:
-	return "1 coin" if n == 1 else "%d coins" % n
+	return Plural.of(n,"coin")
 
 ## 截图、无头绘制一起查。每页单独清空，错误保留原句以便定位。
 static func check_english(page: String) -> int:
 	var cjk := RegEx.create_from_string("[\u3000-\u303f\u3400-\u9fff\uff01-\uff60“”‘’…—]")
 	var count := 0
+	for line: String in overflows:
+		print(page," 超出 ",line," ",overflows[line])
+		count += 1
+	overflows.clear()
 	for line: String in drawn:
 		if cjk.search(line):
 			print(page," 非英文绘字 ",line)

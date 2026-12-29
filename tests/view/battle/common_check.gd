@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(pane)
 	pane.theme = Cut.make()
 	assert(Cut.title().fallbacks.is_empty())
-	for label: String in ["标题","暂停","继续","里田","一二三","粗刻","板子","赢了","按住"]:
+	for label: String in ["Title","Pause","Continue","Shelf","123","Fight","Plank","Won","Hold"]:
 		for i: int in label.length():
 			assert(Cut.title().has_char(label.unicode_at(i)),label)
 	var catalog := Fixtures.items()

@@ -54,7 +54,7 @@ static func _plank_note(c: Control, f: Frame, e: Dictionary) -> void:
 	var name: String = f.game.label(ref)
 	var said: String = Trace.HUD.action(f,e).strip_edges()
 	if said.begins_with(name):
-		said = said.substr(name.length()).strip_edges().trim_prefix(":").trim_prefix(":")
+		said = said.substr(name.length()).strip_edges().trim_prefix(":").strip_edges()
 	if said == "":
 		return
 	var tile := f.inlay_rect(ref)
@@ -101,7 +101,8 @@ static func _brief(e: Dictionary) -> String:
 			if e.get("x",{}).get("how")=="递":
 				return "Got %d" % int(e.n) if e.s==e.o else "Sent %d" % int(e.n)
 			return "Saved %d" % int(e.n)
-		_: return "%s %d" % [e.k,int(e.n)]
+		"吞": return "Ate %d" % int(e.n)
+		_: return "Dropped %d" % int(e.n)
 
 static func _fall(c: Control, f: Frame) -> void:
 	var e := f.event

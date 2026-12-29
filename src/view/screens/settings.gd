@@ -99,13 +99,13 @@ func volume(k: String, y: float) -> void:
 func choice(k: String, y: float) -> void:
 	var values: Array = SWITCHES[k][1]
 	var current: int = int(body.get(k,SWITCHES[k][2]))
-	var x0: float = 900.0
-	var pitch: float = 350.0/values.size()
-	words(Rect2(660,y,236,86),SWITCHES[k][0],28,INK,true,0,2)
+	var x0: float = 783.0 if k == "window" else 870.0
+	var pitch: float = (1260.0-x0)/values.size()
+	words(Rect2(660,y,x0-668,86),SWITCHES[k][0],28,INK,true,0,2)
 	for i: int in values.size():
 		var r := Rect2(x0+i*pitch,y,pitch-10,86)
 		slab(r,GREEN if i == current else INK,-3)
-		words(r.grow(-4),values[i],28,PAPER,true,1)
+		words(r.grow(-4),values[i],28,PAPER,true,1,2)
 		var v: Variant = bool(i) if SWITCHES[k][2] is bool else i
 		target("%s%d" % [k,i],r,{"do":"setting","key":k,"value":v})
 

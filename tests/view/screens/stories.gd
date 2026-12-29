@@ -42,12 +42,12 @@ func examine(file: String, text: Dictionary, data: Dictionary, crossroads: Dicti
 	var options: Array = []
 	for i: int in text.choices.size():
 		var option: Dictionary = text.choices[i]
-		options.append({"i":i,"text":option.text,"marks":["急性子的钟·今晚不挂","托付放进肚里"],"ok":true,"why":""})
+		options.append({"i":i,"text":option.text,"marks":["Clock sits out tonight.","Put a delivery inside."],"ok":true,"why":""})
 		if option.get("reply") is Dictionary:
 			answer.append(option.reply)
 	data.body = {"title":text.title,"who":who,"stage":text.stage,"lines":text.lines,"choices":options,"reply":null}
 	crossroads.body.options[1] = {"i":1,"kind":"事","place":text.get("place","当中"),"name":text.title,
-		"who":who,"line":text.stage,"reward":"一件物品的肚"}
+		"who":who,"line":text.stage,"reward":"Room inside one item"}
 	event.show_view(data)
 	fork.show_view(crossroads)
 	for i: int in maxi(1,text.lines.size()):

@@ -60,7 +60,7 @@ func _depth() -> void:
 	var f := Frame.new()
 	f.setup(game,{})
 	f.sample(game.score.hits[9]+0.001)
-	_expect(game.need==[4,5] and "还差 2 桶" in HUD.standing(f),"2 第三瓢仍需两瓢 "+HUD.standing(f))
+	_expect(game.need==[4,5] and "2 to go" in HUD.standing(f),"2 第三瓢仍需两瓢 "+HUD.standing(f))
 	game.seek(11)
 	_expect(is_equal_approx(game.bucket_at(1,119),5),"2 第五瓢没画全")
 	game.seek(2)
@@ -92,7 +92,7 @@ func _changes() -> void:
 	_expect("欠条" in Copy.slots(game.cards["0:8"],0)[2],"3 旧外壳的 shelf_cards")
 	var tip := Detail.new()
 	tip.setup(game.cards["1:3"])
-	_expect(tip.has_method("slot_text") and tip.call("slot_text",4)=="看不到","3 缺卡不能断言没有")
+	_expect(tip.has_method("slot_text") and tip.call("slot_text",4)=="Hidden","3 缺卡不能断言没有")
 	tip.free()
 
 func _transfer() -> void:
@@ -105,9 +105,9 @@ func _transfer() -> void:
 	var f := Frame.new()
 	f.setup(game,{})
 	game.seek(3)
-	_expect(game.state.belly=={"0:8":7,"1:3":73} and "给了" in HUD.action(f,b.log[3]),"5 送出后两头余量和递给")
+	_expect(game.state.belly=={"0:8":7,"1:3":73} and "gave" in HUD.action(f,b.log[3]),"5 送出后两头余量和递给")
 	game.seek(4)
-	_expect(game.state.belly=={"0:8":40,"1:3":40} and ("给了" in HUD.action(f,b.log[4]) or "收" in HUD.action(f,b.log[4])),"5 反向收进时扣真正给方")
+	_expect(game.state.belly=={"0:8":40,"1:3":40} and ("gave" in HUD.action(f,b.log[4]) or "took" in HUD.action(f,b.log[4])),"5 反向收进时扣真正给方")
 	game.seek(5)
 	_expect(game.state.belly=={"0:8":0,"1:3":80},"5 旧版无 from 的包袱")
 	game.seek(2)
@@ -119,20 +119,20 @@ func _words() -> void:
 	var game := _game(b)
 	var f := Frame.new()
 	f.setup(game,{})
-	for row: Array in [["按住","1/2",20,"对方中间"],["百分比","0:8",-7,"-7%"],
-			["滚的计时","板",20,"滚"],["滚的计时","板",0,"滚"],["加深","垫子",1,"桶"],["撑着","垫子",15,"%"]]:
+	for row: Array in [["按住","1/2",20,"Rival · Middle"],["百分比","0:8",-7,"-7%"],
+			["滚的计时","板",20,"Balls"],["滚的计时","板",0,"Balls"],["加深","垫子",1,"buckets"],["撑着","垫子",15,"%"]]:
 		var e := {"k":"加","s":"0:8","o":row[1],"n":row[2],"x":{"how":row[0]}}
 		var sentence := HUD.action(f,e)
 		if row[0]=="按住":
-			_expect("秒" in sentence and "20" not in sentence,"6 按住按秒显示")
+			_expect("s" in sentence and "20" not in sentence,"6 按住按秒显示")
 		for raw: String in ["1/2","+-","滚的计时","百分比","垫子"]:
 			_expect(raw not in sentence+FX._brief(e),"6 露出编号或内部说法 "+sentence+" / "+FX._brief(e))
 		_expect(row[3] in sentence,"6 说清动作 "+sentence)
 	var preview := Replay.new()
 	assert(preview.setup(b.me,b.foe,b.log,game.cards,b.opts))
-	_expect("弹珠" in str(preview.cards["0:8"].belly.name),"6 战后套件显示 "+preview.cards["0:8"].belly.name)
+	_expect("Marbles" in str(preview.cards["0:8"].belly.name),"6 战后套件显示 "+preview.cards["0:8"].belly.name)
 	assert(preview.setup(b.me,b.foe,b.log,{},b.opts))
-	_expect(preview.cards["0:8"].belly.name=="一件东西","6 未知套件不能露出 id")
+	_expect(preview.cards["0:8"].belly.name=="Item","6 未知套件不能露出 id")
 
 func _early() -> void:
 	var b := _scene()

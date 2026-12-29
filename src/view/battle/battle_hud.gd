@@ -1,5 +1,6 @@
 class_name BattleHUD
 extends RefCounted
+const Copy := preload("res://src/view/common/card_copy.gd")
 const MissWords := preload("res://src/view/battle/miss_words.gd")
 
 const Blocks := preload("res://src/view/battle/block_print.gd")
@@ -10,14 +11,14 @@ const SCRUB := Rect2(492,1049,936,10)
 const BACK := Rect2(1445,975,220,57)
 const BUTTONS := ["Pause","Step","Slow","1x","2x","4x"]
 const SPEEDS := [0.5,1.0,2.0,4.0]
-const OUTCOME := Rect2(560,200,800,664)
+const OUTCOME := Rect2(450,200,1020,664)
 const OUTCOME_GO := Rect2(760,674,400,100)
 const OUTCOME_AGAIN := Rect2(860,786,200,40)
-const OUTCOME_WHY := Rect2(590,518,740,46)   # 「压你最多的是……」那一行（第六轮试玩二 1）
-const OUTCOME_TIP := Rect2(590,574,740,42)   # 输了再加一句「可以试试：……」（第七轮试玩）：头一行说做什么，最该看，字大
-const OUTCOME_TIP_WHY := Rect2(590,618,740,32)   # 第二行说为什么
+const OUTCOME_WHY := Rect2(480,518,960,46)   # 「压你最多的是……」那一行（第六轮试玩二 1）
+const OUTCOME_TIP := Rect2(480,574,960,42)   # 输了再加一句「可以试试：……」（第七轮试玩）：头一行说做什么，最该看，字大
+const OUTCOME_TIP_WHY := Rect2(480,618,960,32)   # 第二行说为什么
 ## 胜负字样下面对手那一句的框（统筹 12-27 写作线第 2 条）：最多两行，大字号也放得下，不压「继续」。
-const OUTCOME_SAY := Rect2(590,326,740,84)
+const OUTCOME_SAY := Rect2(480,326,960,84)
 
 static func button(i: int) -> Rect2:
 	return Rect2(496+i*156,975,145,57)
@@ -111,7 +112,7 @@ static func _detail(f: Frame) -> String:
 		var base := "%s · %s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
 		if key.length() == 5:
 			return "%s  %s %d, pinned %d" % [base,f.game.SHAPE_WORDS.get(key[4],key[4]),f.state.weights.get(key,0),f.state.pins.get(key,0)]
-		base += "Net %d  Total %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
+		base += "  Net %d  Total %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
 		for plank: Dictionary in f.game.planks.values():
 			if plank.key == key:
 				base += "  " + str(plank.name)
@@ -146,12 +147,12 @@ static func standing(f: Frame) -> String:
 		return "%s might spill. Need %d more to keep filling." % [Cut.who(wet),line-absi(delta)]
 	if wet >= 0 and f.tick >= f.game.count_from:
 		var left := maxi(0,f.game.need[wet]-int(f.state.called))
-		return "%s: filling. %d to go." % [Cut.who(wet),left] if left else "%s: full!" % Cut.who(wet)
+		return "%s filling up. %d to go." % ["You're" if wet == 0 else "They're",left] if left else "%s: full!" % Cut.who(wet)
 	if not delta:
 		return "About even. Fill up first to win."
 	if absi(delta) >= line:
-		return "%s: heavier. %s" % [side,"Too shallow." if f.tick < f.game.count_from else "Almost deep enough."]
-	return "%s: heavier. Need %d more to fill." % [side,line-absi(delta)]
+		return "%s %s" % ["You're heavier." if delta > 0 else "They're heavier.","Too shallow." if f.tick < f.game.count_from else "Almost deep enough."]
+	return "%s need %d more to start filling." % [side if delta > 0 else "They",line-absi(delta)]
 
 static func headline(f: Frame) -> String:
 	if f.state.winner >= -1:
@@ -180,7 +181,7 @@ static func headline(f: Frame) -> String:
 			if f.game.day <= 1 and f.game.first_bucket_secs() > 0:
 				return "Filling starts at 6s. Each bucket takes at least %ds." % f.game.first_bucket_secs()
 			return "Filling starts at 6s."
-		return "%s: filling. %d to go." % [Cut.who(side),maxi(0,f.game.need[side]-int(f.state.called))]
+		return "%s filling up. %d to go." % ["You're" if side == 0 else "They're",maxi(0,f.game.need[side]-int(f.state.called))]
 	if int(f.state.nails):
 		return nail_line(f)
 	if f.tick < 55:
@@ -309,10 +310,19 @@ static func change_text(x: Dictionary, n: int) -> String:
 			return "Extra buckets: %d" % n
 		"撑着": return "Need %d%% more weight" % n
 		"捞": return "Fished up %d weight" % n
-		_: return "%s %+d" % [x.how,n] if n else trait_name(x)
+		_: return "%s %+d" % [str({"下一块":"Next piece","每一块":"Each piece"}.get(x.how,"Weight")),n] if n else trait_name(x)
 
 static func trait_name(x: Dictionary) -> String:
 	var tag := str(x.get("tag",""))
+	if x.how == "借座":
+		return "Next drop moves"
+	if x.how == "标签":
+		var labels := PackedStringArray()
+		for code: String in tag:
+			if Copy.BADGE_OF_TAG.has(code):
+				labels.append(Copy.BADGE_OF_TAG[code][0])
+		if not labels.is_empty():
+			return ", ".join(labels)
 	return {"gas_keep":"Bubbles don't leak","fish_any":"Can fish up their pieces too","lid_rain":"Timer runs while frozen",
 		"no_leak":"No wasted time","backflow":"Extra time goes left","sieve":"All skips go to waste","盖":"No Slow"}.get(tag,tag if tag else str(x.how))
 
@@ -354,9 +364,12 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 	Cut.text(c,big,Rect2(OUTCOME.position.x,OUTCOME.position.y+10,OUTCOME.size.x,110),Cut.px(96),Cut.ME if winner == 0 else Cut.FOE,true)
 	var say: Dictionary = body.get("foe_say",{}) if body.get("foe_say") is Dictionary else {}
 	if str(say.get("text","")) != "":
-		var said := "%s: \"%s\"" % [str(say.get("show",say.get("who",""))),str(say.text)]
+		var said := "%s: \"%s\"" % [str(say.get("show",RunWords.who_show(str(say.get("who",""))))),str(say.text)]
 		var size := Cut.px(28)
-		var rows := say_lines(said,OUTCOME_SAY.size.x,size)
+		var rows := Cut.wrap(Cut.body(),said,size,OUTCOME_SAY.size.x)
+		while rows.size() > 2 and size > 24:
+			size -= 1
+			rows = Cut.wrap(Cut.body(),said,size,OUTCOME_SAY.size.x)
 		var h := OUTCOME_SAY.size.y/2.0
 		var top := OUTCOME_SAY.position.y + (h*0.5 if rows.size() == 1 else 0.0)
 		for i in rows.size():
@@ -423,20 +436,3 @@ static func push_ring(c: Control, f: Frame, winner: int) -> void:
 	var b := view.size+Vector2(6,6)
 	var ring := PackedVector2Array([t*a,t*Vector2(b.x,a.y),t*b,t*Vector2(a.x,b.y),t*a])
 	c.draw_polyline(ring,Cut.ORANGE,6)
-
-## 对手那句按框宽折成至多两行：按字累加，第三行起并进第二行（Cut.text 会再收紧字距，不低于 24 px）。
-static func say_lines(line: String, width: float, size: int) -> PackedStringArray:
-	var font := Cut.body()
-	var rows := PackedStringArray()
-	var cur := ""
-	for ch in line:
-		if cur != "" and font.get_string_size(cur + ch,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > width:
-			rows.append(cur)
-			cur = ""
-		cur += ch
-	if cur != "":
-		rows.append(cur)
-	if rows.size() > 2:
-		var rest := "".join(rows.slice(1))
-		rows = PackedStringArray([rows[0],rest])
-	return rows

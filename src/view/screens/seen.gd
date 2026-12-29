@@ -135,7 +135,7 @@ func count_text() -> String:
 			# 重玩 3：「以前的架子」这一页，没见过的结局各露一句（居民说漏的，不写条件）
 			text = "Endings: %d / %d." % [int(ends.get("seen",0)),int(ends.get("all",5))]
 			for h: Variant in ends.get("hints",[]):
-				text += "\n%s: \"%s\"" % [str(h.who),str(h.text)]
+				text += "\n%s: \"%s\"" % [show_of(str(h.who)),str(h.text)]
 	return text
 
 ## 分页：选中的那页绿底，其余墨色。
@@ -223,14 +223,14 @@ func mark_page() -> void:
 	for i: int in mini(entries.size()-page*MARKS_PER_PAGE,MARKS_PER_PAGE):
 		var e: Dictionary = entries[i+page*MARKS_PER_PAGE]
 		var r := Rect2(30+(i%6)*205,278+floori(i/6.0)*196,190,184)
-		var icon := Rect2(r.get_center().x-62,r.position.y+6,124,124)
+		var icon := Rect2(r.get_center().x-52,r.position.y+5,104,104)
 		slab(icon.grow(4),PAPER)
 		if e.get("seen",false):
 			mark(group,e.id,icon)
 			tip(icon,["Plank","Part"][fam]+" · "+str(e.name),str(e.get("text","")))
 		else:
 			draw_rect(icon.grow(-10),PAPER.lerp(INK,0.12))   # 没见过：只给底
-		words(Rect2(r.position.x,r.position.y+134,r.size.x,48),str(e.name),26,INK if e.get("seen",false) else PLUM,true,1)
+		words(Rect2(r.position.x,r.position.y+114,r.size.x,72),str(e.name),26,INK if e.get("seen",false) else PLUM,true,1,2)
 
 ## 居民页：左边站着的人，右边说过的话，一页四句。
 func resident(p: Dictionary) -> void:

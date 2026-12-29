@@ -3,11 +3,8 @@ extends RefCounted
 
 ## 引擎（3fec2ca8 起）直接给整句（says），界面只排版上色，不再把新说法换回旧词。
 ## 15 换词表：族写类型名，档写「N 级」。
-const FAMILY_NAMES := {"滚":"Rolling","摞":"Stacking","粘":"Mud","顶":"Bubbles","溢":"Skipping",
-	"憋":"Big Hits","套":"Nesting","捎":"Deliveries","攒":"Coins","晃":"Swinging","捞":"Fishing"}
-
 static func family_name(fam: String) -> String:
-	return str(FAMILY_NAMES.get(fam,fam))
+	return RunWords.fam_name(fam)
 
 ## 格数由图上的小方块表示。
 static func kind_text(card: Dictionary) -> String:
@@ -21,18 +18,15 @@ static func star_line(tier_label: String, text: String) -> String:
 		return text
 	return "At %s: %s" % [tier_label.to_lower(),text]
 
-static func clean(value: String) -> String:
-	return value
-
 static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:
 	# 变化的原因由 PhraseLive 算在 do 里。不能把换件前的数字再拼到新效果上。
-	var when := clean(str(line.get("on","")))
-	var what := clean(str(line.get("do","")))
-	var to := clean(str(line.get("to","")))
-	var cap := clean(str(line.get("limit","")))
+	var when := str(line.get("on",""))
+	var what := str(line.get("do",""))
+	var to := str(line.get("to",""))
+	var cap := str(line.get("limit",""))
 	if to == "self":
 		to = "this item"
-	return clean((when+"  " if when else "")+what+(" → "+to if to else "")+(" ("+cap+")" if cap else ""))
+	return (when+" " if when else "")+what+(" → "+to if to else "")+(" ("+cap+")" if cap else "")
 
 ## 引擎一张卡最多四行（Phrase.MAX_LINES）。on 空着的是接上一行的续行：缩进，不写「什么时候」。
 const MAX_LINES := 4
@@ -45,47 +39,21 @@ static func is_follow(lines: Array, i: int) -> bool:
 static func line(lines: Array, i: int) -> String:
 	var value: Variant = lines[i]
 	if not value is Dictionary:
-		return clean(str(value))
+		return str(value)
 	return (INDENT if is_follow(lines,i) else "")+effect(value)
 
-## 只换完整的英文代词。单次匹配避免 your 和 their 相互覆盖，保留原卡及关键词标记。
-const POV := {"your":"their","their":"your","you":"they","they":"you","them":"you","yours":"theirs",
-	"theirs":"yours","you're":"they're","they're":"you're","per coin":"per rival coin"}
-static var _pronouns: RegEx
-
 static func pov_text(text: String) -> String:
-	return str(pov_row({"text":text}).text)
+	return Phrase.pov_text(text)
 
 static func pov_row(row: Dictionary) -> Dictionary:
-	if not _pronouns:
-		_pronouns = RegEx.create_from_string("(?i)\\b("+"|".join(POV.keys())+")\\b")
-	var out := row.duplicate(true)
-	var text := str(row.text)
-	var hits := _pronouns.search_all(text)
-	hits.reverse()
-	for hit: RegExMatch in hits:
-		var word := hit.get_string()
-		var value := str(POV[word.to_lower()])
-		if word[0] != word[0].to_lower():
-			value = value.left(1).to_upper()+value.substr(1)
-		var delta := value.length()-word.length()
-		for mark: Variant in out.get("marks",[]):
-			if not mark is Dictionary:
-				continue
-			if int(mark.at) >= hit.get_end():
-				mark.at = int(mark.at)+delta
-			elif int(mark.at)+int(mark.len) >= hit.get_end():
-				mark.len = int(mark.len)+delta
-		text = text.left(hit.get_start())+value+text.substr(hit.get_end())
-	out.text = text
-	return out
+	return Phrase.pov_row(row)
 
 static func foe_view(data: Dictionary) -> bool:
 	return bool(data.get("foe_view",false))
 
 ## 对手卡上讲钱的那句后面补「（它现在有 N 金币）」。
 static func foe_money_note(data: Dictionary, text: String) -> String:
-	if not text.contains("per rival coin") or not data.has("foe_money") or text.contains("Rival coins: "):
+	if not text.contains("per coin") or not data.has("foe_money") or text.contains("Rival coins: "):
 		return text
 	return text+" (Rival coins: %d)" % int(data.foe_money)
 
@@ -116,14 +84,14 @@ static func _rows(data: Dictionary) -> Array[String]:
 	var said: Array = data.get("says",[])
 	if not said.is_empty():
 		for row: Variant in said.slice(0,MAX_LINES):
-			out.append(clean(str(row.get("text","")) if row is Dictionary else str(row)))
+			out.append(str(row.get("text","")) if row is Dictionary else str(row))
 		return out
 	var lines: Array = data.get("lines",[])
 	for i: int in mini(MAX_LINES,lines.size()):
 		out.append(line(lines,i))
 	if out.is_empty() and data.get("text"):
 		for sentence: String in str(data.text).split(". ",false,2):
-			out.append(clean(sentence))
+			out.append(sentence)
 	return out
 
 ## 卡头小标签：一直有的本事（不会被减速、有挡板……），引擎给 badges [{text,key}]；老卡没这个字段时按单字标签补。
@@ -149,7 +117,7 @@ static func describe(value: Variant) -> String:
 		var title := str(value.get("name",""))
 		var detail := str(value.get("text",""))
 		return (title+("  "+detail if detail else "")).strip_edges()
-	return clean(str(value)) if value != null else ""
+	return str(value) if value != null else ""
 
 static func slots(data: Dictionary, stored: int) -> Array[String]:
 	var patch: Dictionary = data.patched if data.get("patched") is Dictionary else {}
@@ -160,7 +128,7 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		if not belly.get("text") and str(belly.kind) not in ["套","攒"]:   # 旧的单字（套、攒）不上卡
 			content = (str({"托付":"Delivery","委托":"Delivery"}.get(belly.kind,""))+"  "+content).strip_edges()
 		if int(belly.get("left",-1)) >= 0:
-			content += "Nights left: %d" % int(belly.left)
+			content += "  Nights left: %d" % int(belly.left)
 	# 14 第 1 条：肚子还没开时那一格写「第三天开」（骨架的 belly_lock）。
 	# 只有大件才有肚子：1 格的不写「第三天开」（主人 12-27）
 	if content.is_empty() and int(data.get("cells",1)) > 1 and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":

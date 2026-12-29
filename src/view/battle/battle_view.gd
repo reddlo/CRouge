@@ -83,7 +83,7 @@ func _init() -> void:
 	_stage.add_child(_overlay)
 	_stage.add_child(_tip)
 	_tip.visible = false
-	_tip.size = Vector2(1190,493)
+	_tip.size = Vector2(1280,554)
 	resized.connect(_place)
 	mouse_exited.connect(_exit_hover)
 	visibility_changed.connect(_duck)

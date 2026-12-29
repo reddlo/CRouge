@@ -65,7 +65,7 @@ static func gain_line(place: Dictionary) -> String:
 			if str(place.get("reward","")) != "":
 				var reward: String = str(place.reward)
 				# 骨架有时自己写好了开头（「可能得到：」「送到后得」），再加「奖励：」就重了
-				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver for ")
+				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver ")
 				parts.append(reward if own_head else "Reward: "+reward)
 			return "\n".join(parts)
 
@@ -175,7 +175,7 @@ func path(i: int, place: Dictionary) -> void:
 	var kind_key: String = card_kind(place)
 	UI.draw(self,"map-card-%s%s" % [kind_key,"-selected" if selected else ""],Rect2(cx-5,415,CARD_W+10,358))
 	UI.at(self,"map-mark-"+kind_key,Vector2(cx,420)+MARK_AT)
-	words(Rect2(cx+16,422,CARD_W-24-MARK_ROOM,60),"%d   %s" % [i+1,place_title(place)],36,PAPER,true)
+	words(Rect2(cx+16,422,CARD_W-24-MARK_ROOM,65),"%d   %s" % [i+1,place_title(place)],36,PAPER,true,0,2)
 	var weight: String = str(place.get("weight",""))
 	var span: float = CARD_W-32
 	if selected:
@@ -193,7 +193,9 @@ func path(i: int, place: Dictionary) -> void:
 	var kind: String = KIND_NAMES.get(str(place.kind),str(place.kind))
 	# 写了难度那张只写类别（路边战斗都在板缝，地名让给难度）
 	var short_kind: bool = weight != "" or str(place.get("last","")) != ""   # 右边写了难度或「今天过了就没了」，只写类别
-	words(Rect2(cx+16,492,span,38),kind if short_kind else "%s  ·  %s" % [kind,place_show(str(place.place))],24,PLUM,true)
+	var where: String = kind if short_kind else "%s · %s" % [kind,place_show(str(place.place))]
+	var caption_h := 68.0 if width(_cut,where,30 if large else 24) > span else 38.0
+	words(Rect2(cx+16,490,span,caption_h),where,24,PLUM,true,0,2)
 	var gain: String = gain_line(place)
 	var tall: bool = gain == ""
 	# 下面那句（需要、奖励）占几行就让几行，介绍用剩下的高度
@@ -206,8 +208,8 @@ func path(i: int, place: Dictionary) -> void:
 	var gain_w: float = CARD_W-inset.x-inset.y-loot.size()*PRIZE_STEP
 	var gain_h: float = 0.0 if tall else wrap_text(_cut,gain,px,gain_w).size()*px*1.17+6
 	if not tall and held.is_empty() and not delivering(place).is_empty():
-		gain_h = 70.0   # 要交委托的牌底换成「交给……」那一格，那句需要／奖励不写，介绍多让出几行
-	words(Rect2(cx+16,532,CARD_W-32,762-gain_h-532),str(place.line),28 if tall else 26,INK,false,0,6)
+		gain_h = 87.0   # 要交委托的牌底换成「交给……」那一格，那句需要／奖励不写，介绍多让出几行
+	words(Rect2(cx+16,494+caption_h,CARD_W-32,762-gain_h-494-caption_h),str(place.line),28 if tall else 26,INK,false,0,6)
 	if held.is_empty():
 		if not delivery(place,cx):
 			if not tall:
@@ -270,7 +272,7 @@ func delivering(place: Dictionary) -> Dictionary:
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
 			continue
-		if str(place.name).begins_with("To") and place.name != "To"+str(q.name):
+		if str(place.name).begins_with("Deliver: ") and place.name != "Deliver: "+str(q.name):
 			continue
 		return q
 	return {}
@@ -279,12 +281,10 @@ func delivery(place: Dictionary, x: float) -> bool:
 	var q: Dictionary = delivering(place)
 	if q.is_empty():
 		return false
-	var r := Rect2(x+16,700,CARD_W-16-28,56)   # 送委托只在事件牌上：右边让开折角
+	var r := Rect2(x+16,682,CARD_W-16-28,74)   # 送委托只在事件牌上：右边让开折角
 	draw_rect(r,PLUM,false,3)
 	var label: String = "For %s · %s" % [with_role(str(place.who)),q.name]
-	if width(_body,label,30 if large else 26) > r.size.x-10:
-		label = "For %s" % with_role(str(place.who))   # 放不下就只写交给谁，交什么在委托页
-	words(r.grow(-3),label,26,PLUM,false,1)
+	words(r.grow(-3),label,26,PLUM,false,1,2)
 	return true
 
 func weeds(p: Vector2) -> void:

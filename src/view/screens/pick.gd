@@ -106,7 +106,7 @@ func draw_pick(i: int, x: float) -> void:
 	if ok and told.get("text","") != "":
 		desc = told.text
 	if desc == "" and not card.is_empty():
-		desc = "%d slots · %s" % [card.cells,TIERS[int(card.tier)]]
+		desc = "%s · %s" % [Plural.of(card.cells,"slot"),TIERS[int(card.tier)]]
 	# 说明写几行就给几行高（物品说明变长了，不截断）
 	var px: int = 30 if large else 24
 	var rows: int = clampi(wrap_text(_body,desc,px,362).size(),1,6)
@@ -137,7 +137,7 @@ func draw_dent(i: int, op: Dictionary, r: Rect2, id: String) -> void:
 					desc = str(old.get("text",""))
 	if pass_on:
 		desc = "Keep all current perks."
-	words(Rect2(x-176,360,352,168),desc,25,PLUM,false,1,4)
+	words(Rect2(x-176,355,352,178),desc,25,PLUM,false,1,4)
 	slab(Rect2(x-187,540,374,84),LIVE if active else INK,-3)
 	words(Rect2(x-181,540,362,84),label,33,INK if active else PAPER,true,1)
 	option(id)

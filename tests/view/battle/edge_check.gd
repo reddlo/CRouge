@@ -30,9 +30,9 @@ func _run() -> void:
 			hit[rec.log[i].k] = true
 			await process_frame
 		# 收场那句用引擎 LogRead.say（引擎线 12-27）；雨停先写「比谁的水多」，判完才写胜负
-		assert(HUD.headline(view.frame) == "雨停了，比谁的水多" or HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
+		assert(HUD.headline(view.frame) == "Rain stopped. Who has more water?" or HUD.headline(view.frame).ends_with("a draw."),HUD.headline(view.frame))
 		view.seek_seconds(view.replay.score.duration)
-		assert(HUD.headline(view.frame).ends_with("平局"),HUD.headline(view.frame))
+		assert(HUD.headline(view.frame).ends_with("a draw."),HUD.headline(view.frame))
 		view.seek_event(3)
 		assert(view.replay.state.pins[key] == 33)
 		view.step()
@@ -92,9 +92,9 @@ func _quizzes(view: FightView) -> void:
 				var expected := float({"抢":1.5,"断":2.0,"离":2.0}[e.k])
 				assert(is_equal_approx(view.replay.bucket_at(0,e.t),expected),"%s %s" % [e.k,view.replay.bucket_at(0,e.t)])
 				if e.k == "断":
-					assert("装不进水" in HUD.headline(view.frame),HUD.headline(view.frame))
+					assert("can't fill" in HUD.headline(view.frame),HUD.headline(view.frame))
 				elif e.k == "抢":
-					assert("多装" in HUD.headline(view.frame) and "桶" in HUD.headline(view.frame),HUD.headline(view.frame))
+					assert("extra" in HUD.headline(view.frame) and "bucket" in HUD.headline(view.frame),HUD.headline(view.frame))
 			rows += 1
 			await process_frame
 		assert(view.replay.state.winner == q.result.winner)
@@ -143,9 +143,9 @@ func _pointer(view: FightView) -> void:
 	view._pointer(f.anchor("0:8"))
 	assert(view._tip.visible and view._tip.card.id == "gundan")
 	view._pointer(f.anchor("0/3/圆"))
-	assert(f.hover == "0/3/圆" and "固定 33" in HUD._detail(f),HUD._detail(f))
+	assert(f.hover == "0/3/圆" and "pinned 33" in HUD._detail(f),HUD._detail(f))
 	view._pointer(f.bucket(0))
-	assert(f.hover == "0" and "我方装了" in HUD._detail(f))
+	assert(f.hover == "0" and "You:" in HUD._detail(f))
 	view._click(HUD.button(5).get_center())
 	assert(view.speed == 4.0)
 	view._click(HUD.SCRUB.get_center())
@@ -158,7 +158,7 @@ func _other_end(view: FightView,catalog: Dictionary) -> void:
 		"x":{"why":"钉子没崩完"}}]
 	assert(view.setup({},{},logbook,catalog,{"line":1150,"nails":8,"autoplay":false}))
 	view.seek(340)
-	assert(view.replay.state.winner == 1 and "钉子没崩完" in HUD.headline(view.frame))
+	assert(view.replay.state.winner == 1 and "nail" in HUD.headline(view.frame).to_lower())
 	await process_frame
 	view.hide()
 
