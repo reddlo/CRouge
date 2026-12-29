@@ -43,7 +43,11 @@ def balance(game, score):
     envelope = [(0,1.)]
     for t, hold in COUNTS:
         envelope.extend([(t,1.),(t+.03,.35),(t+hold,.35),(t+hold+.17,1.)])
-    return game + ride(score, envelope)
+    # Ease down the preceding drops and percussion to leave space for
+    # Rush's second count and the last sprint. Keep the knocks at unity.
+    return ride(game + ride(score, envelope), [
+        (35.80,1.), (35.94,.465), (36.37,.465), (36.49,1.),
+        (52.40,1.), (52.65,.76), (53.12,.76), (53.24,1.)])
 
 
 def limit(x, cap):
@@ -59,7 +63,8 @@ def limit(x, cap):
         # At the second Rush count a block hits at the same time. Keep the
         # limiter within 1 dB across both taps so its release cannot bring
         # the block back up between them. This only adds attenuation.
-        link = 1.1 if t==GROUPS[1][1] else 1.39
+        # A slightly looser link leaves room for the closely spaced finale.
+        link = {GROUPS[1][1]:1.1, GROUPS[2][1]:1.26}.get(t,1.39)
         gain[a:b] = np.minimum(gain[a:b], gain[a:b].min()*link)
         gain[a-5:a] = np.minimum(gain[a-5:a],np.linspace(1.,gain[a],5))
     for i in range(1,len(gain)):

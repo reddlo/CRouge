@@ -31,7 +31,9 @@ func _foreground() -> void:
 	match frame.kind:
 		"落": FX._fall(_overlay,frame)
 		"移","减": FX._move(_overlay,frame)
-		"钉","变": FX._tool(_overlay,frame)
+		"钉","变":
+			if frame.event.o != crop_at:
+				FX._tool(_overlay,frame)
 		"灌","溢","抽","白流": FX.Trace.liquid(_overlay,frame,frame.event)
 		"挡":
 			var at := frame.anchor(frame.event.o)
