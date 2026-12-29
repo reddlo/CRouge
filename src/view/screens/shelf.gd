@@ -192,19 +192,25 @@ func paint(s: Screen, selling: bool) -> void:
 	# 16：金币只在信息栏写一次，我的区不再重复。
 	var carry: Dictionary = s.held.get("card",{})
 	var w: float = count * pitch
+	var split := edges()
+	var labels := segment_labels(s,split)
 	# 统筹 12-28 界面零件：纸白底板（九宫格）、横杆（只拉横段）、每格一个吊扣
 	UI.draw(s,"rack-frame",Rect2(FIRST-17,784,1114,272))
 	UI.draw(s,"rack-rail",Rect2(FIRST-2,800,w+4,28))
 	for i: int in count:
-		slot(s,i+1,carry)
+		slot(s,i+1,carry,labels[mini(2,i/RULE_PER_SEG)].contains("\n"))
 	for card: Dictionary in shelf.get("items",[]):
 		var area := Rect2(FIRST+(int(card.cell)-1)*pitch,ROW,card.cells*pitch,180)
-		draw_card(s,card,area,carry,true)
+		var stacked := false
+		for j: int in 3:
+			if labels[j].contains("\n") and area.position.x < split[j+1] and area.end.x > split[j]:
+				stacked = true
+		draw_card(s,card,area,carry,true,stacked)
 	# 起点可以落在原物品覆盖的后半段，举起后也要逐格命中。
 	if not carry.is_empty() and int(carry.cell) > 0:
 		for i: int in range(int(carry.cell)+1,int(carry.cell)+int(carry.cells)):
 			s.target("cell%d" % i,Rect2(FIRST+(i-1)*pitch,ROW,pitch,177),{"cell":i})
-	segments(s,carry)
+	segments(s,carry,split,labels)
 	paint_bag(s,carry)
 	if not carry.is_empty():
 		tools(s,carry,selling)
@@ -212,7 +218,7 @@ func paint(s: Screen, selling: bool) -> void:
 	else:
 		clear_placement()
 
-func slot(s: Screen, cell: int, carry: Dictionary) -> void:
+func slot(s: Screen, cell: int, carry: Dictionary, stacked: bool) -> void:
 	var x: float = FIRST+(cell-1)*pitch
 	var rect := Rect2(x,ROW,pitch,177)
 	if s.view.get("phase","") == "rack":
@@ -226,7 +232,7 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 	if not slots.has(cell):
 		# 空格：吊扣下挂一只空钩，下面一个虚线框写格号
 		UI.at(s,"rack-hook",Vector2(x+pitch*0.5,821))
-		var box := Rect2(x+pitch*0.5-minf(67,pitch*0.5-6),858,minf(134,pitch-12),119)
+		var box := Rect2(x+pitch*0.5-minf(67,pitch*0.5-6),858,minf(134,pitch-12),108 if stacked else 119)
 		UI.draw(s,"rack-empty",box)
 		s.words(box,str(cell),33,s.PLUM,true,1)
 		s.target("cell%d" % cell,rect,{"cell":cell})
@@ -237,7 +243,22 @@ func slot(s: Screen, cell: int, carry: Dictionary) -> void:
 			s.slab(Rect2(x+2,790,8,40),s.WATER)
 		s.target("cell%d" % cell,strip,{"cell":cell})
 
-func segments(s: Screen, carry: Dictionary) -> void:
+## 七格架的外侧只有一格宽。先量段名和板数，放不下时给板数留第二行。
+const EXTRA_ROW := 31.0
+
+func segment_labels(s: Screen, split: Array[float]) -> PackedStringArray:
+	var labels := PackedStringArray()
+	for j: int in 3:
+		var label: String = ["Inner","Middle","Outer"][j]+" ×%d" % arms[j]
+		if plank_names.has(j+1) and j*RULE_PER_SEG < count:
+			var planks := "Planks: %d" % plank_names[j+1].size()
+			var one := label+" · "+planks
+			var room := split[j+1]-split[j]-12
+			label = one if s.width(s._body,one,33 if s.large else 26) <= room else label+"\n"+planks
+		labels.append(label)
+	return labels
+
+func segments(s: Screen, carry: Dictionary, split: Array[float], labels: PackedStringArray) -> void:
 	lit.clear()
 	var at: int = int(s.zone(s.focus_id).get("action",{}).get("cell",carry.get("cell",0)))
 	var pin: float = -1
@@ -246,27 +267,30 @@ func segments(s: Screen, carry: Dictionary) -> void:
 	if not carry.is_empty() and at > 0 and why_at(carry,at) == "":
 		# 和物品挂点共用横坐标。正好压在分界线上的挂钩同时点亮两侧。
 		pin = FIRST+(at-1+carry.cells*0.5)*pitch
-	var split: Array[float] = edges()
+	var pin_y := 1007.0
 	for j: int in 3:
 		var r := Rect2(split[j]+2,1003,split[j+1]-split[j]-4,47)
+		var label := labels[j]
+		if label.contains("\n"):
+			r = r.grow_individual(0,EXTRA_ROW,0,0)
 		var hot: bool = pin >= split[j]-0.01 and pin <= split[j+1]+0.01
 		if hot:
 			lit.append(j+1)
 			s.slab(r,s.WATER,-2)
+			pin_y = minf(pin_y,r.position.y+4)
 		if j:
 			UI.at(s,"rack-seam",Vector2(split[j]-3,1026.5))
-		var label: String = ["Inner","Middle","Outer"][j]+" ×%d" % arms[j]
 		var first_out: int = 2*int(RULE_PER_SEG)+1
 		if j == 2 and count < first_out:
 			# 未开通的外侧上方没有物品，给说明留两行。
 			r = r.grow_individual(0,33,-12,0)
 			s.words(r,label+"\nat "+Plural.of(first_out,"slot"),24,Color(s.PLUM,0.65),false,1,2)
 			continue
-		if plank_names.has(j+1):
-			label += " · Planks: %d" % plank_names[j+1].size()
-		s.words(r,label,26,s.INK if hot else s.PLUM,false,1)
+		if j == 2:
+			r.size.x -= 12   # 避开右下的铆钉
+		s.words(r,label,26,s.INK if hot else s.PLUM,false,1,2)
 	if pin > 0:
-		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,1007))
+		s.shape([-13,0,14,0,0,-15],s.WATER,Vector2(pin,pin_y))
 
 const SPARES_TAG := Rect2(1524,776,150,52)
 var _spares_seen: int = -1
@@ -301,9 +325,11 @@ func paint_bag(s: Screen, carry: Dictionary) -> void:
 				fits.append(rect.grow(-6))
 			s.target("bag%d" % i,rect,{"bag":true})
 
-func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook: bool) -> void:
+func draw_card(s: Screen, card: Dictionary, rect: Rect2, carry: Dictionary, hook: bool, stacked: bool = false) -> void:
 	var id: String = "own%d" % card.uid
 	s.target(id,rect,{},"",card,s.can("move") or s.can("bag") or s.can("sell") or s.can("nest") or s.can("merge"))
+	if stacked:
+		rect.size.y -= EXTRA_ROW   # 只给文字让位，仍能点整格
 	var art: Rect2 = rect.grow(-7)
 	if not carry.is_empty() and carry.uid == card.uid:
 		s.draw_rect(rect.grow(-4),s.PLUM,false,4)

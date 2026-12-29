@@ -169,8 +169,9 @@ func paint() -> void:
 	var strip_w: float = 460.0 if not quests.is_empty() else 236.0
 	draw_rect(Rect2(12,90,strip_w,84),PAPER)
 	draw_rect(Rect2(12,90,strip_w,84),INK,false,2)
-	button("rack",Rect2(24,100,212,64),"Shelf",{},false,"",28)
-	quest_tab(Rect2(250,100,210,64))
+	var rack_w := 212.0 if quests.is_empty() else 134.0
+	button("rack",Rect2(24,100,rack_w,64),"Shelf",{},false,"",28)
+	quest_tab(Rect2(24+rack_w+14,100,422-rack_w,64))
 	if finished() and txt.is_empty():
 		stage_exit()
 		return

@@ -101,13 +101,14 @@ func small_choice(i: int, op: Dictionary) -> void:
 	if selected == i:
 		slab(r,GREEN,-6)
 	var form: int = form_number(op,i)
-	if not draw_form(form,Rect2(r.position.x+20,r.position.y+16,160,200),op.locked):
+	var best: int = int(op.get("best",-1))
+	var title_y := 226.0 if best < 0 else 192.0
+	if not draw_form(form,Rect2(r.position.x+20,r.position.y+16,160,title_y-26),op.locked):
 		words(Rect2(r.position.x,r.position.y+60,r.size.x,80),"?",60,INK,true,1)
 	var fg: Color = PAPER if selected == i else INK
-	var best: int = int(op.get("best",-1))
-	words(Rect2(r.position.x+6,r.position.y+226,r.size.x-12,96 if best < 0 else 66),form_name(op,i),28,fg,true,1,2)
+	words(Rect2(r.position.x+6,r.position.y+title_y,r.size.x-12,96 if best < 0 else 70),form_name(op,i),28,fg,true,1,2)
 	if best >= 0:
-		words(Rect2(r.position.x+6,r.position.y+292,r.size.x-12,30),"Won on Difficulty %d" % best,20,fg,false,1)
+		words(Rect2(r.position.x+6,r.position.y+264,r.size.x-12,60),"Won on Difficulty %d" % best,20,fg,false,1,2)
 	option(id)
 	target(id,r)
 
@@ -135,16 +136,18 @@ func kind_row(kinds: Array, picked: int, y: float) -> void:
 		if note != "":
 			words(Rect2(r.position.x+16,ty,r.size.x-32,36),note,22,fg if on else PLUM)
 			ty += 40
-		var room: float = r.end.y-ty-(150 if h > 500 else 118)
+		# 三件招牌的名称共用两行，留出大字号下的整词换行高度。
+		var size: float = 120 if h > 500 else 96
+		var label_h := 56.0 if large else 44.0
+		var room: float = r.end.y-ty-size-label_h-18
 		ty += Parts.paragraph(self,Rect2(r.position.x+16,ty,r.size.x-32,room),str(k.get("text","")),26,fg,5)
 		var cards: Array = k.get("items",[])
-		var size: float = 120 if h > 500 else 96
 		for j: int in cards.size():
-			var box := Rect2(r.position.x+16+j*(size+8),r.end.y-size-34,size,size)
+			var box := Rect2(r.position.x+12+j*(size+8),r.end.y-size-label_h-8,size,size)
 			if on:
 				slab(box,PAPER,-3)
 			item(cards[j],box.grow(-4))
-			words(Rect2(box.position.x-4,box.end.y+2,size+8,28),str(cards[j].get("name","")),18,fg,false,1)
+			words(Rect2(box.position.x-4,box.end.y+2,size+8,label_h),str(cards[j].get("name","")),18,fg,false,1,2)
 		option(id)
 		target(id,r)
 

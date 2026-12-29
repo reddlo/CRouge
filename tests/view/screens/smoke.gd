@@ -145,6 +145,18 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 	return 0
 
+## 绘字记录一行一条。只在同一个框的折行处补回英文空格，不能拼两个标签冒充一句。
+func rendered_copy(page: Screen) -> String:
+	var lines := PackedStringArray()
+	var previous := Rect2()
+	for mark: Dictionary in page.audit:
+		if lines.is_empty() or previous != mark.box:
+			lines.append(mark.text)
+		else:
+			lines[-1] += " "+str(mark.text)
+		previous = mark.box
+	return "\n".join(lines)
+
 func inspect_layout(n: String, page: Screen) -> int:
 	var bad: int = 0
 	if page.guiding() and page.zone(page.guided_zone()).is_empty():

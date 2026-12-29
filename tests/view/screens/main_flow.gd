@@ -179,9 +179,7 @@ func check_opponent(id: String, page: Screen, snapshot: Dictionary) -> void:
 	snapshot.trick = foe.trick
 	snapshot.opponent = foe.name
 	snapshot.goods = []
-	var copy: String = ""
-	for entry: Dictionary in page.audit:
-		copy += entry.text
+	var copy := rendered_copy(page)
 	verify(copy.contains(foe.trick),id+" 没在对手名下显示招数")
 	for item: Dictionary in foe.shelf:
 		verify(copy.contains(item.name),id+" 没写出对手的物品名 "+item.name)

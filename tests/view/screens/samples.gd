@@ -27,7 +27,7 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 const NEWS := [{"who":"浅浅","text":"I kept those nails for you. We needed them this morning!"},
 	{"who":"","text":"Flip puts the canteen back on your shelf. The strap has a new patch."},
 	{"who":"倒倒","text":"Here are the six coins I owe you. Can I borrow them again?"}]
-const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
+const FIRST := ["map","fork","fork-last","fork-roadside","handle-groups","shop","shop-long","shop-dao","rack","rack-outer","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
 	"examine","shop-lift","twin","neighbor","scrap","spares","dao","dao-flaw","dao-parts","dao-lining","dents","rejected","part-held","lay","aim","lay-block","relocate","topple","topple-aim","shop-first","lining-only","spendable","leverage","seam","arms","trick",
@@ -57,6 +57,21 @@ static func tutorial(id: String) -> Dictionary:
 static func data(n: String) -> Dictionary:
 	if READING.has(n):
 		return data(READING[n][0])
+	if n in ["fork-last","fork-roadside"]:
+		var v := data("fork")
+		v.body.options[1]["last"] = "Gone after today"
+		v.body.options[2].merge({"weight":"Normal","name":"Moving Ants","who":"Moving Ants","line":"They carry it out one grain at a time."},true)
+		return v
+	if n == "handle-groups":
+		var state := RunFlow.new_run(2,"",0,{"runs":4})
+		state.fam_pick = {"i":0,"options":[{"fam":"晃"},{"fam":"憋"},{"fam":"滚"}]}
+		state.handle_best = {"plain":3}
+		return RunFlow.view(state)
+	if n == "rack-outer":
+		var v := data("rack")
+		v.body.planks = [{"seg":3,"name":"Payback Plank"}]
+		v.body.foe["weight"] = "Normal"
+		return v
 	if n in ["morning-2","morning-4","morning-7"]:
 		# 第一局的清早（day5 包截图里换掉占位图的那几张）：装水、帮人、套娃、明晚的钉子
 		var v: Dictionary = data("map")
@@ -129,6 +144,7 @@ static func special(n: String) -> Dictionary:
 		return v
 	if n == "event-deliver":
 		var v: Dictionary = data("event-reply")
+		v.quests = data("quest-map").quests
 		v.body.reply = {"who":"浅浅","text":"You brought it? I thought you'd forgotten!"}
 		v.body.reply_more = [{"who":"浅浅","text":"It opens the bag and counts the nails. It looks up at six."},
 			{"who":"","aside":"It tucks the nails inside and pats the bag twice."}]
@@ -712,6 +728,10 @@ static func actions(n: String) -> Array:
 	if n.begins_with("real-"):
 		return load("res://tests/view/screens/real.gd").get("steps")
 	match n:
+		"fork-last":
+			return ["path1"]
+		"fork-roadside":
+			return ["path2"]
 		"actual":
 			return ["@own1"]
 		"actual-foe":
