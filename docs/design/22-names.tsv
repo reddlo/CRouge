@@ -1,0 +1,260 @@
+plank_run	caoban	Rough Plank
+plank_run	xiecha	Slanted Plank
+plank_run	kongxin	Hollow Plank
+plank_run	shiban	Wet Plank
+plank_run	houban	Thick Plank
+plank_run	jieba	Knotty Plank
+plank	kanban	Inside-Out Plank
+plank	dingjiaoban	No-Roll Plank
+plank	pingban	Even Plank
+plank	qiyanban	Bubble Plank
+plank	jinban	Wave Plank
+plank	poban	Push-Back Plank
+plank	fanban	Rounding Plank
+plank	baofupi	Empty Plank
+plank	zhenban	Cutting Plank
+plank	jianban	Splash Plank
+plank	shuanban	Ball Stopper
+plank	caoban	Squaring Plank
+plank	xianban	Ball Cutter
+plank	tanban	Bouncy Plank
+plank	buban	Payback Plank
+plank	shiban	Strong Plank
+plank	langban	Tide Plank
+plank	zhuangban	Splitting Plank
+plank	niuban	Heavier Plank
+plank	qingban	Bonus Plank
+plank	taiban	Slide-Out Plank
+plank	tiaoban	Airy Plank
+plank	xiangban	Hurry Plank
+plank	chuiban	Hammer Plank
+plank	poqiban	Filler Plank
+plank	chaoban	Anchor Plank
+plank	yaban	Mashing Plank
+plank	kaimenban	Head-Start Plank
+plank	jieshuiban	Catch-All Plank
+plank	yicaoban	Spillover Plank
+plank	dingban	Nail-Down Plank
+plank	hupiban	Muddy Plank
+plank	chengban	Trading Plank
+plank	xiepoban	Slide Plank
+plank	shouban	Gather Plank
+plank	luoban	Water-Worn Plank
+plank	dangban	Ball Pusher
+plank	zhuaban	Ball Catcher
+plank	songban	Shaky Plank
+plank	liuban	Net Plank
+plank	guaban	Mud Scraper
+plank	dunban	Dry-Mud Plank
+plank	youban	Greasy Plank
+plank	ganban	Let-Go Plank
+plank	chenban	Hungry Plank
+plank	huichaoban	Soggy Plank
+plank	fengban	Minus Plank
+plank	zhenyuban	Follow-Up Plank
+plank	diaoban	Slow-Water Plank
+plank	tuoban	Fast-Water Plank
+plank	kongban	Mud-Pop Plank
+plank	qiaoban	Dusting Plank
+plank	xiehuban	Wake-Up Plank
+plank	jiban	Huddle Plank
+plank	lunban	Copy-Roll Plank
+plank	weiban	Pull-Back Plank
+plank	fanpuban	Mudball Plank
+plank	jiaodiban	Wedge Plank
+plank	chouban	Pump Plank
+plank	mianban	Slowdown Plank
+plank	gaiban	Freezer Plank
+plank	qiaoqiban	Warm-Up Plank
+plank	gangban	Lever Plank
+plank	sheban	Storage Plank
+plank	zhanban	Sticky Plank
+plank	zaban	Hit-Back Plank
+plank	liegeban	Ball Breaker
+plank	qiangban	Brick-Wall Plank
+plank	bianban	Edge Wall
+plank	tuban	Step-Up Plank
+plank	youniban	Swamp Plank
+plank	dingtouban	Shove Plank
+plank	ganzhaban	Sinker Plank
+plank	louqiban	Leaky Plank
+plank	zuban	Trip Plank
+plank	fenban	Swap Plank
+plank	hanban	Sunny Plank
+plank	pingdiban	Balance Plank
+plank	ruanban	Mushy Plank
+plank	shuaban	Mud-Roller Plank
+plank	geban	Clean-Sweep Plank
+plank	xianyuban	Mud-Spring Plank
+plank	caban	Wiping Plank
+plank	tuoshuiban	Sponge Plank
+part	k01	Winning Trigger
+part	k02	Losing Trigger
+part	k03	Even Trigger
+part	k04	Alone Trigger
+part	k05	Early Trigger
+part	k06	Late Trigger
+part	k07	Lighter Trigger
+part	k08	Third-Time Trigger
+part	k09	Left Trigger
+part	k10	Right Trigger
+part	k11	Across Trigger
+part	k12	Skip Trigger
+part	k13	Rolling Trigger
+part	k14	Ball-Watch Trigger
+part	k15	Splash Trigger
+part	k16	Ouch Trigger
+part	k17	Sinking Trigger
+part	k18	Bucket Trigger
+part	k19	Last-Chance Trigger
+part	k20	Quick Trigger
+part	k21	Start Trigger
+part	k22	Water Trigger
+part	d01	Block Effect
+part	d02	Ball Effect
+part	d03	Mud Effect
+part	d04	Three-Ball Effect
+part	d05	Slope Effect
+part	d06	Bubble Effect
+part	d07	Shovel Effect
+part	d08	Hammer Effect
+part	d09	Grinding Effect
+part	d10	Pin Effect
+part	d11	Wedge Effect
+part	d12	Rake Effect
+part	d13	Swap Effect
+part	d14	Brick-Eater Effect
+part	d15	Echo Effect
+part	d16	Extra-Weight Effect
+part	d17	Speed Effect
+part	d18	Skip Effect
+part	d19	Steal-Time Effect
+part	d20	Slow Effect
+part	d21	Freeze Effect
+part	d22	Bonus-Zone Effect
+part	c01	Double Pad
+part	c02	Third-Hit Pad
+part	c03	Switch Pad
+part	c04	Target Pad
+part	c05	Cozy Pad
+part	c06	Big-Start Pad
+part	c07	Right-Link Pad
+part	c08	Copy-Left Pad
+part	c09	Light Pad
+part	c10	Lead Pad
+part	c11	Busy Pad
+part	c12	Side-Dish Pad
+part	c13	Backward Pad
+part	c14	Throw-Out Pad
+part	c15	Mud Pad
+part	c16	Round Pad
+part	c17	Left-Link Pad
+part	c18	Big-Finish Pad
+part	c19	Morning Pad
+part	c20	Sleepy Pad
+part	c21	Copy-Right Pad
+part	c22	Leaky Pad
+perk	jian	Spike
+perk	daiqi	Bubbly
+perk	yan	Wall
+perk	furuan	Muddy
+perk	gai	No Slow
+perk	gezhe	Loner
+perk	daoliu	Flow Left
+perk	tiezhe	Copycat Shape
+perk	qiangsheng	Bucket Ahead
+perk	busuan	Extra Room
+perk	ji	Fast Start
+perk	zhanzhu	Steady
+perk	she	Save One
+perk	daixiao	Plus One Small
+perk	kongxiang	Learn from Left
+perk	zhaozhe	Learn Again
+perk	xiaosheng	Hidden
+perk	tiantou	Growing
+perk	men	Early Bird
+perk	aishu	Fight Back
+perk	duban	Rising Water
+perk	shu	Best Friends
+perk	rang	Big Brother
+perk	nian	Miss You
+flaw	1	Works Once
+flaw	2	Slows Itself
+flaw	3	Slow to Start
+flaw	4	Hates Crowds
+flaw	5	Only When Losing
+flaw	6	Late Riser
+flaw	7	Gets Tired
+flaw	8	Butterfingers
+flaw	9	Inner Only
+flaw	10	Bad Neighbor
+flaw	11	No Timer
+flaw	12	Follower
+flaw	13	Can't Let Go
+flaw	14	Every Third Off
+handle	plain	Normal Start
+handle	jia	Merging Start
+handle	gou	Two-Part Start
+handle	dou	Fill-It-Up Start
+handle	tao	Anything-Fits Start
+handle	ding	No-Roll Start
+quest	yi_bao_chang_ding	Bag of Long Nails
+quest	di_si_sheng	The Fourth Bucket
+quest	yi_jie_sheng_tou	Bit of Rope
+quest	yi_zhang_dian_bei	Seat Cushion
+quest	yi_zhang_man	"FULL" Sign
+quest	yi_wan_ge_ye_yu	Bowl of Old Rain
+quest	ban_kuai_jiu_men_kan	Half a Door Sill
+quest	duo_chu_lai_de_yi_li	The Extra Bean
+quest	shi_ba_li_de_kou_dai	Bag of 18 Beans
+quest	xun_yi_li_de_qi_shi	Lost Bean Poster
+quest	mao_ming_de_yi_li	The Fake Bean
+quest	lao_san_de_gai_zi	Middle Box's Lid
+quest	yi_ju_dou_hao	An "All Good"
+quest	yi_zhang_chi_cun	Measuring String
+quest	yi_guan_hui_li	Thank-You Jar
+quest	yi_kuai_zhan_zuo_de_bu	Seat-Saver Cloth
+quest	yi_zhang_cui_tiao	"Hurry Up" Note
+quest	bie_ren_de_shi_tou	Someone's Rock
+quest	bao_de_na_bao	The Thin Pack
+quest	hou_de_na_bao	The Thick Pack
+quest	yi_zhang_you_yu_di	"Room Left" Sign
+quest	yi_yang_xiao_li	Small Present
+quest	hu_le_de_qian	Smudged Label
+quest	yi_kou_jiu_qi	Puff of Old Air
+quest	yi_ju_dui_bu_zhu	A "Sorry"
+quest	yi_jie_dang_she	Piece of a Bell
+quest	xiao_sheng_de_yi_ju	A Quiet Word
+quest	zui_li_tou_na_jie_sheng	Middle of the Rope
+quest	qian_qian_de_huan_zhang	Drip's Payment
+quest	wu_ge_xin_quan	Five New Tags
+quest	hui_zi_ji_zou_de_yi_tuan	The Walking Blob
+quest	yi_zhang_shu_tiao	Pawn Ticket
+quest	qia_zhu_de_ban_ju_hua	Half a Sentence
+quest	yi_ju_zhao_jiu	A "Same as Ever"
+quest	yi_ceng_qing_shui	A Little Clean Water
+quest	yi_ceng_di_ni	Mud from the Bottom
+quest	yi_dui_jiao_wo	Pair of Footprints
+quest	yi_fen_he_li	Party Gift
+quest	yu_ben_hu_wu_guan	Wrong-Door Letter
+quest	yi_pen_sheng_fan	Party Leftovers
+quest	yi_ceng_gua_xia_lai_de_jiao	Scraped-Off Paste
+quest	yi_wa_zhao_de_jian_ren_de_shui	Mirror Puddle
+quest	yi_ge_da_si_de_jie	A Very Tight Knot
+quest	mei_shao_wan_de_yi_jian	The Late Package
+quest	yi_gen_shuan_sheng	Short Leash
+quest	xiao_de_na_ge	The Little One
+quest	yi_shao_tian_tou	One Extra Scoop
+quest	yi_ye_mei_yong_diao_de_jiao	A Good Night's Sleep
+wild	gouweicao	Fuzzy Weeds
+wild	woniu	Snail Family
+wild	mufa	Stuck Raft
+wild	wenzi	Mosquitoes
+wild	tihu	Too-Full Pelican
+wild	qingwa	Puffy Frog
+wild	luosi	Water Snails
+wild	piaofu	Lost Float
+wild	pangxie	Sideways Crab
+wild	songshu	Saver Squirrel
+wild	shuiniao	Water Bird
+wild	tianluo	Empty Shell

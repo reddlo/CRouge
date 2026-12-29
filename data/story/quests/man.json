@@ -1,7 +1,7 @@
 {
   "id": "man",
   "no": 5,
-  "name": "一块「满了」的木牌",
+  "name": "\"FULL\" Sign",
   "from": "掂掂",
   "to": "封口",
   "days": 2,

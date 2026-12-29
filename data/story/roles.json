@@ -3,87 +3,87 @@
   "about": "居民显示的名字（主人 12-26、统筹 12-27：外号读着像形容词或半句话，不再当名字用，直接叫它是什么）。键是数据里的 who，不动；show 是给玩家看的名字；role 只有本来就像名字的三位才有（倒倒、浅浅、掂掂）。界面：有 role 写「role show」（例如「大夫 掂掂」），没有 role 只写 show（例如「大口袋」「今晚的对手：木盒」）。show 不许跟物品、木板、配件、强化、缺陷重名（check.py 查）。",
   "people": {
     "垫子": {
-      "show": "垫子",
-      "is": "板底下数场次的"
+      "show": "Mat",
+      "is": "counts the nights under the plank"
     },
     "一堆": {
-      "show": "豆子",
-      "is": "开小店的四十颗豆子"
+      "show": "Beans",
+      "is": "forty beans who run a little shop"
     },
     "倒倒": {
-      "show": "倒倒",
-      "role": "修理匠",
-      "is": "吊在绳上修东西的"
+      "show": "Flip",
+      "role": "Fixer",
+      "is": "hangs from a rope and fixes things"
     },
     "浅浅": {
-      "show": "浅浅",
-      "role": "浅盘",
-      "is": "漏水的浅盘"
+      "show": "Drip",
+      "role": "",
+      "is": "a flat dish that leaks"
     },
     "封口": {
-      "show": "封口坛",
-      "is": "最低处那只封死的坛"
+      "show": "Jar",
+      "is": "the big closed jar at the Bottom"
     },
     "晒两天": {
-      "show": "晾衣杆",
-      "is": "晒场上的竹竿"
+      "show": "Pole",
+      "is": "a tall pole at the Yard"
     },
     "一肚子": {
-      "show": "气球",
-      "is": "拴着绳的气球"
+      "show": "Balloon",
+      "is": "a balloon on a string"
     },
     "响得很": {
-      "show": "铃铛",
-      "is": "嗓门最大的"
+      "show": "Bell",
+      "is": "the loudest one here"
     },
     "隔代": {
-      "show": "木盒",
-      "is": "一摞大小套着的"
+      "show": "Boxes",
+      "is": "boxes inside boxes"
     },
     "撑着": {
-      "show": "大口袋",
-      "is": "住水口的大口袋"
+      "show": "Sack",
+      "is": "a big sack by the water"
     },
     "拿着呢": {
-      "show": "石桩",
-      "is": "扛石头的矮桩"
+      "show": "Stump",
+      "is": "a short stump holding a rock"
     },
     "沾光": {
-      "show": "刷子",
-      "is": "蘸满浆糊的"
+      "show": "Brush",
+      "is": "a brush full of paste"
     },
     "漏网": {
-      "show": "渔网",
-      "is": "板缝底下的网"
+      "show": "Net",
+      "is": "a net under the planks"
     },
     "别晃": {
-      "show": "清水瓶",
-      "is": "装清水的瓶"
+      "show": "Bottle",
+      "is": "a bottle of clear water"
     },
     "两片": {
-      "show": "夹板",
-      "is": "夹在一起的两块板"
+      "show": "Thin & Thick",
+      "is": "two boards stuck together"
     },
     "挨个儿": {
-      "show": "记账的",
-      "is": "挂满木牌的铁箍"
+      "show": "Hoop",
+      "is": "an iron hoop full of tags"
     },
     "先押着": {
-      "show": "当铺",
-      "is": "带锁的木柜台"
+      "show": "Pawn",
+      "is": "a wooden counter with a lock"
     },
     "过堂": {
-      "show": "传话管",
-      "is": "替人传话的管子"
+      "show": "Pipe",
+      "is": "a pipe that passes on messages"
     },
     "没拆": {
-      "show": "包裹",
-      "is": "没拆过的包"
+      "show": "Parcel",
+      "is": "a parcel nobody opened"
     },
     "掂掂": {
-      "show": "掂掂",
-      "role": "大夫",
-      "is": "拿药盘称东西的"
+      "show": "Doc",
+      "role": "",
+      "is": "weighs everybody"
     }
   }
 }

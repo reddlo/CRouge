@@ -1,7 +1,7 @@
 {
   "id": "shutiao",
   "no": 32,
-  "name": "一张赎条",
+  "name": "Pawn Ticket",
   "from": "隔代",
   "to": "先押着",
   "days": 4,

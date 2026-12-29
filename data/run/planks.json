@@ -1,8 +1,8 @@
 [
- {"id": "caoban", "name": "糙板", "text": "这一段的圆球往外滚得慢一些。", "stub": true},
- {"id": "xiecha", "name": "斜茬", "text": "放到这一段的方块重一点。", "stub": true},
- {"id": "kongxin", "name": "空心板", "text": "这一段的气泡不会漏。", "stub": true},
- {"id": "shiban", "name": "湿板", "text": "这一段的泥巴粘得更牢。", "stub": true},
- {"id": "houban", "name": "厚板", "text": "这一段的块推不动。", "stub": true},
- {"id": "jieba", "name": "节疤", "text": "这一段第一个块放下时，多放一小份。", "stub": true}
+ {"id": "caoban", "name": "Rough Plank", "text": "这一段的圆球往外滚得慢一些。", "stub": true},
+ {"id": "xiecha", "name": "Slanted Plank", "text": "放到这一段的方块重一点。", "stub": true},
+ {"id": "kongxin", "name": "Hollow Plank", "text": "这一段的气泡不会漏。", "stub": true},
+ {"id": "shiban", "name": "Wet Plank", "text": "这一段的泥巴粘得更牢。", "stub": true},
+ {"id": "houban", "name": "Thick Plank", "text": "这一段的块推不动。", "stub": true},
+ {"id": "jieba", "name": "Knotty Plank", "text": "这一段第一个块放下时，多放一小份。", "stub": true}
 ]

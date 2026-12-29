@@ -4,336 +4,336 @@
  "rows": [
   {
    "no": 1,
-   "name": "一包长钉",
+   "name": "Bag of Long Nails",
    "story_id": "changding",
    "systems_id": "changding",
    "same": true
   },
   {
    "no": 2,
-   "name": "多数的一桶",
+   "name": "The Fourth Bucket",
    "story_id": "disisheng",
    "systems_id": "disisheng",
    "same": true
   },
   {
    "no": 3,
-   "name": "一截绳头",
+   "name": "Bit of Rope",
    "story_id": "shengtou",
    "systems_id": "shengtou",
    "same": true
   },
   {
    "no": 4,
-   "name": "一张垫背",
+   "name": "Seat Cushion",
    "story_id": "dianbei",
    "systems_id": "dianbei",
    "same": true
   },
   {
    "no": 5,
-   "name": "一块「满了」的木牌",
+   "name": "\"FULL\" Sign",
    "story_id": "man",
    "systems_id": "man",
    "same": true
   },
   {
    "no": 6,
-   "name": "一碗隔夜雨",
+   "name": "Bowl of Old Rain",
    "story_id": "geyeyu",
    "systems_id": "geyeyu",
    "same": true
   },
   {
    "no": 7,
-   "name": "半截旧挡板",
+   "name": "Half a Door Sill",
    "story_id": "menkan",
    "systems_id": "menkanban",
    "same": false
   },
   {
    "no": 8,
-   "name": "多出来的一颗",
+   "name": "The Extra Bean",
    "story_id": "duoyili",
    "systems_id": "duoyili",
    "same": true
   },
   {
    "no": 9,
-   "name": "十八颗的口袋",
+   "name": "Bag of 18 Beans",
    "story_id": "shibali",
    "systems_id": "shibali",
    "same": true
   },
   {
    "no": 10,
-   "name": "寻一颗的启事",
+   "name": "Lost Bean Poster",
    "story_id": "xunqishi",
    "systems_id": "xunyili",
    "same": false
   },
   {
    "no": 11,
-   "name": "冒名的一颗",
+   "name": "The Fake Bean",
    "story_id": "maoming",
    "systems_id": "maoming",
    "same": true
   },
   {
    "no": 12,
-   "name": "老三的盖子",
+   "name": "Middle Box's Lid",
    "story_id": "laosangai",
    "systems_id": "laosangai",
    "same": true
   },
   {
    "no": 13,
-   "name": "一句「都好」",
+   "name": "An \"All Good\"",
    "story_id": "douhao",
    "systems_id": "douhao",
    "same": true
   },
   {
    "no": 14,
-   "name": "一截量尺绳",
+   "name": "Measuring String",
    "story_id": "chicun",
    "systems_id": "chicun",
    "same": true
   },
   {
    "no": 15,
-   "name": "一罐回礼",
+   "name": "Thank-You Jar",
    "story_id": "huili",
    "systems_id": "huili",
    "same": true
   },
   {
    "no": 16,
-   "name": "一块占座的布",
+   "name": "Seat-Saver Cloth",
    "story_id": "zhanzuo",
    "systems_id": "zhanzuobu",
    "same": false
   },
   {
    "no": 17,
-   "name": "一张催条",
+   "name": "\"Hurry Up\" Note",
    "story_id": "cuitiao",
    "systems_id": "cuitiao",
    "same": true
   },
   {
    "no": 18,
-   "name": "别人的石头",
+   "name": "Someone's Rock",
    "story_id": "shitou",
    "systems_id": "bierenshitou",
    "same": false
   },
   {
    "no": 19,
-   "name": "薄的那包",
+   "name": "The Thin Pack",
    "story_id": "baode",
    "systems_id": "baodebao",
    "same": false
   },
   {
    "no": 20,
-   "name": "厚的那包",
+   "name": "The Thick Pack",
    "story_id": "houde",
    "systems_id": "houdebao",
    "same": false
   },
   {
    "no": 21,
-   "name": "一张「有余地」",
+   "name": "\"Room Left\" Sign",
    "story_id": "youyudi",
    "systems_id": "youyudi",
    "same": true
   },
   {
    "no": 22,
-   "name": "一样小礼",
+   "name": "Small Present",
    "story_id": "xiaoli",
    "systems_id": "xiaoli",
    "same": true
   },
   {
    "no": 23,
-   "name": "糊了的标签",
+   "name": "Smudged Label",
    "story_id": "huleqian",
    "systems_id": "hulesign",
    "same": false
   },
   {
    "no": 24,
-   "name": "一口旧气",
+   "name": "Puff of Old Air",
    "story_id": "jiuqi",
    "systems_id": "jiuqi",
    "same": true
   },
   {
    "no": 25,
-   "name": "一句「对不住」",
+   "name": "A \"Sorry\"",
    "story_id": "duibuzhu",
    "systems_id": "duibuzhu",
    "same": true
   },
   {
    "no": 26,
-   "name": "一截铃舌",
+   "name": "Piece of a Bell",
    "story_id": "dangshe",
    "systems_id": "dangshe",
    "same": true
   },
   {
    "no": 27,
-   "name": "小声的一句",
+   "name": "A Quiet Word",
    "story_id": "xiaosheng",
    "systems_id": "xiaoshengyiju",
    "same": false
   },
   {
    "no": 28,
-   "name": "最里头那截绳",
+   "name": "Middle of the Rope",
    "story_id": "zuilitou",
    "systems_id": "zuilitoucheng",
    "same": false
   },
   {
    "no": 29,
-   "name": "浅浅的还账",
+   "name": "Drip's Payment",
    "story_id": "huanzhang",
    "systems_id": "huanzhang",
    "same": true
   },
   {
    "no": 30,
-   "name": "五片新牌",
+   "name": "Five New Tags",
    "story_id": "xinquan",
    "systems_id": "wugexinquan",
    "same": false
   },
   {
    "no": 31,
-   "name": "会自己走的一团",
+   "name": "The Walking Blob",
    "story_id": "zizou",
    "systems_id": "zizouyituan",
    "same": false
   },
   {
    "no": 32,
-   "name": "一张赎条",
+   "name": "Pawn Ticket",
    "story_id": "shutiao",
    "systems_id": "shutiao",
    "same": true
   },
   {
    "no": 33,
-   "name": "卡住的半句话",
+   "name": "Half a Sentence",
    "story_id": "banjuhua",
    "systems_id": "banjuhua",
    "same": true
   },
   {
    "no": 34,
-   "name": "一句「照旧」",
+   "name": "A \"Same as Ever\"",
    "story_id": "zhaojiu",
    "systems_id": "zhaojiu",
    "same": true
   },
   {
    "no": 35,
-   "name": "一层清水",
+   "name": "A Little Clean Water",
    "story_id": "qingshui",
    "systems_id": "qingshui",
    "same": true
   },
   {
    "no": 36,
-   "name": "一层底泥",
+   "name": "Mud from the Bottom",
    "story_id": "dini",
    "systems_id": "dini",
    "same": true
   },
   {
    "no": 37,
-   "name": "一对脚窝",
+   "name": "Pair of Footprints",
    "story_id": "jiaowo",
    "systems_id": "jiaowo",
    "same": true
   },
   {
    "no": 38,
-   "name": "一份贺礼",
+   "name": "Party Gift",
    "story_id": "heli",
    "systems_id": "heli",
    "same": true
   },
   {
    "no": 39,
-   "name": "送错门的信",
+   "name": "Wrong-Door Letter",
    "story_id": "wuguan",
    "systems_id": "yubenhu",
    "same": false
   },
   {
    "no": 40,
-   "name": "一盆剩饭",
+   "name": "Party Leftovers",
    "story_id": "shengfan",
    "systems_id": "shengfan",
    "same": true
   },
   {
    "no": 41,
-   "name": "一层刮下来的浆糊",
+   "name": "Scraped-Off Paste",
    "story_id": "guajiao",
    "systems_id": "guajiao",
    "same": true
   },
   {
    "no": 42,
-   "name": "一洼照得见人的水",
+   "name": "Mirror Puddle",
    "story_id": "zhaoshui",
    "systems_id": "yiwashui",
    "same": false
   },
   {
    "no": 43,
-   "name": "一个打死的结",
+   "name": "A Very Tight Knot",
    "story_id": "sijie",
    "systems_id": "dasijie",
    "same": false
   },
   {
    "no": 44,
-   "name": "没捎完的一件",
+   "name": "The Late Package",
    "story_id": "meishaowan",
    "systems_id": "meishaowan",
    "same": true
   },
   {
    "no": 45,
-   "name": "一截拴绳",
+   "name": "Short Leash",
    "story_id": "shuansheng",
    "systems_id": "shuansheng",
    "same": true
   },
   {
    "no": 46,
-   "name": "小的那个",
+   "name": "The Little One",
    "story_id": "xiaode",
    "systems_id": "xiaodenage",
    "same": false
   },
   {
    "no": 47,
-   "name": "一勺添头",
+   "name": "One Extra Scoop",
    "story_id": "tiantou",
    "systems_id": "yishaotiantou",
    "same": false
   },
   {
    "no": 48,
-   "name": "一夜没用掉的觉",
+   "name": "A Good Night's Sleep",
    "story_id": "yiyejiao",
    "systems_id": "yiyejue",
    "same": false
