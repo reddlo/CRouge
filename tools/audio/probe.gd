@@ -149,9 +149,11 @@ func _check_mix() -> void:
 	_require(_ratio(left) < -6. and left.x > 1.e-7, "对面沉时左耳应明显更响")
 	_require(peak > .10 and peak < .91, "全程电平或削波")
 	for i: int in [9, 10, 14, 15, 16]:
-		var mark: Vector2 = _energy(stamps[i] + .07, stamps[i] + .26)
+		# 只量木敲压着别的声音的那一段。单下木敲敲完约 0.1 秒背景就放回来了，再往后量到的是音乐，不是木敲。
+		var strike: float = float(Sound.LAST_STRIKE[["one", "two", "three", "four"][int(events[i][1].n) - 1]])
+		var mark: Vector2 = _energy(stamps[i] + .02, stamps[i] + strike + Sound.STRIKE_BODY + .02)
 		var sign_pan: float = 1. if i < 14 else -1.
-		_require(_ratio(mark) * sign_pan > 4., "数声 %d 应独响在舀水侧" % i)
+		_require(_ratio(mark) * sign_pan > 4., "数声 %d 应响在舀水侧" % i)
 	_require(_energy(stamps[17] + .49, stamps[17] + 1.4).length() > 1.e-6, "末声后有结果")
 	_require(_energy(10.68, 10.9).length() < 1.e-9, "收尾后无残音")
 

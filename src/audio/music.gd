@@ -119,7 +119,10 @@ func tick(delta: float, pressure: float, wet: bool, solo: bool, focus: bool) -> 
 	if layers != null:
 		_layer_mix(delta, pressure, wet)
 	var target: float = 0.42 if focus else 1.0
-	_duck = 0.0 if solo else move_toward(_duck, target, delta * (3.8 if target > _duck else 15.0))
+	# 木敲时压到 Mixer.COUNT_DUCK，约 30 毫秒压下，不收到零。
+	if solo:
+		target = minf(target, Mixer.COUNT_DUCK)
+	_duck = move_toward(_duck, target, delta * (3.8 if target > _duck else (22.0 if solo else 15.0)))
 	if front != null:
 		var level: float = 0.35 if current in ["battle", "seal"] else 0.60
 		_front_level = move_toward(_front_level, level, delta * 1.60)
