@@ -8,7 +8,7 @@
         "bucket",
         "buckets"
       ],
-      "text": "When you're heavier, your buckets go into the water and fill. Fill 3 first to win. Full buckets stay full.",
+      "text": "The heavier side's buckets go into the water and fill. Fill 3 first to win, and full ones stay full.",
       "pic": "跷跷板两头挂着桶",
       "group": "胜负",
       "rules": [
@@ -199,7 +199,7 @@
         "sped up",
         "faster"
       ],
-      "text": "Its timer runs at double speed for that long. If the card says \"for the fight\", it stays faster until the end.",
+      "text": "Its timer runs at double speed for a while. \"For the fight\" means it stays faster until the end.",
       "pic": "物品口张大",
       "group": "动作",
       "list": "物品说明"
@@ -223,7 +223,7 @@
       "forms": [
         "extra time"
       ],
-      "text": "Time left over when a skip is longer than the wait. It goes to the item next to it, usually the one on the right.",
+      "text": "Time left over when a skip is longer than the wait. It usually goes to the item on the right.",
       "pic": "钟拨过了头",
       "group": "动作",
       "list": "物品说明"
@@ -256,7 +256,7 @@
         "triggers early",
         "trigger early"
       ],
-      "text": "It triggers before its timer is done. The less time it has run, the weaker it is. Then the timer starts over.",
+      "text": "It triggers before its timer is done and then starts over. The less time it ran, the weaker it is.",
       "pic": "钟没走完就响",
       "group": "动作",
       "list": "物品说明"
@@ -290,7 +290,7 @@
         "pins",
         "pinned"
       ],
-      "text": "It can't roll or be pushed, but it can still be cut. Pinned weight doesn't count when picking the heaviest pile.",
+      "text": "It can't roll or be pushed, only cut. Pinned weight doesn't count for picking the heaviest pile.",
       "pic": "钉子钉住",
       "group": "动作",
       "list": "物品说明"
@@ -488,7 +488,7 @@
         "pushed",
         "pushes"
       ],
-      "text": "Moves a piece to the next zone. From the outer zone it falls in the water. At the center it stops, unless the card says it goes past.",
+      "text": "Moves a piece one zone, and past the outer zone it falls in the water. Most pushes stop at the center.",
       "pic": "箭头推一堆",
       "group": "块",
       "list": "物品说明"
