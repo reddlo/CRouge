@@ -804,7 +804,7 @@ func header(_desk: bool = true) -> void:
 	var limit: int = int(top.high_max)
 	if bool(top.get("last_night",false)):
 		# 第八晚只打一次，输了就结束：不再写「还能输 3 次」（第六轮试玩一 1）
-		words(Rect2(x,4,186+44*limit,76),"Last night. One try.",26,PAPER,true)
+		words(Rect2(x,4,186+44*limit,76),"Final night. One try.",26,PAPER,true)
 	else:
 		words(Rect2(x,4,190,76),"Lives: %d" % maxi(0,limit-lost),26,PAPER)
 		for k: int in limit:

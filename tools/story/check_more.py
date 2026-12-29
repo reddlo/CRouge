@@ -461,7 +461,7 @@ def check_teach_handover(story, rep, load):
         w = f"teach.{k}"
         if "who" in v:
             rep.errs.append(f"{w}: 清早教学规则直说，前面不写谁说的（统筹 12-27）")
-        lim = LIMITS["line"]
+        lim = 110   # 清早那页一条有三行的地方
         if gate.elen(v.get("text", "")) > lim:
             rep.errs.append(f"{w}: 超过 {lim} 字")
         for key in ("text", "try"):

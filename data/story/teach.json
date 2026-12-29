@@ -43,17 +43,17 @@
       "day": 7,
       "rule": true,
       "name": "Nails tomorrow",
-      "text": "Tomorrow the seesaw is nailed down. More weight pops nails faster. Fill once they're all out.",
+      "text": "Tomorrow Jar's side is nailed down. Get heavy to pop the nails. Buckets can only fill when all the nails are out.",
       "pic": "A board with nails in it, and one is popping out",
-      "try": "Any left at 34s? You lose."
+      "try": "Move your heaviest item to Outer. You get 34s to pop them all."
     },
     "help": {
       "day": 2,
       "rule": true,
       "name": "Helping neighbors",
-      "text": "A neighbor you help takes 1 coin off till tomorrow night. The one you help most picks new items on Night 3.",
+      "text": "Help a neighbor and its shop is 1 coin cheaper until tomorrow night. By Night 3, the one you help most picks a new kind of item.",
       "pic": "Neighbors with marks next to them, and the one with the most is lit up",
-      "try": "Help one today."
+      "try": "Pick a choice that helps a neighbor today."
     }
   }
 }

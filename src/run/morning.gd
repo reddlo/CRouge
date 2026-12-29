@@ -6,7 +6,7 @@ const LINES := {
 	"merge": ["Merge", "Put two of the same together to make one, a level higher."],
 	"nest": ["Put inside", "A big item can hold a small one. Deliveries go there too."],
 	"plank": ["Planks", "Pick one in the morning. It stays for the whole run."],
-	"lining": ["Bonus part", "Fit it on an item to change what it does."],
+	"lining": ["Parts", "Fit it on an item to change what it does."],
 }
 
 

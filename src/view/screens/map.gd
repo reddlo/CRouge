@@ -66,7 +66,7 @@ static func gain_line(place: Dictionary) -> String:
 				var reward: String = str(place.reward)
 				# 骨架有时自己写好了开头（「可能得到：」「送到后得」），再加「奖励：」就重了
 				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver ")
-				parts.append(reward if own_head else "Reward: "+reward)
+				parts.append(reward if own_head or reward.begins_with("Maybe") else "Reward: "+reward)
 			return "\n".join(parts)
 
 func paint() -> void:

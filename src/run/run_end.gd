@@ -99,7 +99,7 @@ static func _cause(kind: String, s: Dictionary, stage: String) -> String:
 	if parts.is_empty():
 		return stage
 	var foe := str(s.get("tonight", {}).get("name", ""))
-	var head := ("You didn't outweigh %s on Night 8. This run is over." % RunWords.who_show(foe)) if foe != "" else "You lost Night 8. This run is over."
+	var head := ("You weren't heavy enough to beat %s on Night 8." % RunWords.who_show(foe)) if foe != "" else "You lost Night 8."
 	return head + stage.substr(str(parts[0]).length())
 
 

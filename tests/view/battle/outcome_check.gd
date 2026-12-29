@@ -25,7 +25,7 @@ func _run() -> void:
 	var texts := ""
 	for e: Dictionary in Cut.tracked(view._overlay):
 		texts += str(e.text)+"|"
-	for want: String in ["You win!|","Got: 5 coins, Magnifier|","Losses left: 2|","Continue|","Replay|"]:
+	for want: String in ["You win!|","Got: 5 coins, Magnifier|","Lives left: 2|","Continue|","Replay|"]:
 		if not texts.contains(want):
 			bad.append("收场没写「%s」" % want.trim_suffix("|"))
 	view._click(HUD.OUTCOME_AGAIN.get_center())

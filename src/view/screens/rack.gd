@@ -53,7 +53,7 @@ func paint() -> void:
 func water_need(has_row: bool) -> void:
 	var need: String = str(body.get("need_text",""))   # 骨架 cf9f3707 起给
 	if int(top.day) == 8:
-		need = "Break every nail to fill up.\nBreak them all by %ds or lose." % int(body.get("nail_secs",34))
+		need = "Pop all the nails to fill buckets.\nYou have %ds to do it." % int(body.get("nail_secs",34))
 	if need == "":
 		return
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y

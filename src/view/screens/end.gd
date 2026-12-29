@@ -196,7 +196,7 @@ func account_lines(px: int, limit: float) -> Array[Dictionary]:
 	var rows: Array = n.get("unlocks",[])
 	if not rows.is_empty():
 		var r: Dictionary = rows[0]
-		out.append({"text":"Closest to \"%s\": %s (%d/%d)" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
+		out.append({"text":"Next unlock: %s. %s (%d/%d)" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
 	return out
 
 ## 重玩 2：最近的那种开局带一条进度（细框里填一截绿）。

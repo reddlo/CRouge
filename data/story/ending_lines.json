@@ -57,22 +57,22 @@
       "prefix": "Your items go to the Yard. ",
       "by_id": {},
       "by_fam": {
-        "滚": "{item} rolls half the street when they take it. They chase it down and tie it up, and then it stays.",
-        "摞": "One house stacks {item} at its door so neatly that it doesn't need a rope.",
-        "粘": "{item} sticks to the house that takes it, so no rope is needed.",
-        "顶": "{item} still pushes up on its rope end, and that rope stays tight.",
-        "溢": "{item} keeps dripping after it's tied down. The Yard has a wet spot for the first time.",
-        "憋": "{item} is tied to a pole and keeps quiet. The house that took it says it's well behaved.",
-        "套": "When they take {item}, the item inside goes with it. Two houses argue over it for a while.",
-        "捎": "The house that takes {item} asks who it was carrying for. Nobody answers.",
-        "攒": "The house that takes {item} counts the coins saved inside it all night.",
-        "晃": "{item} is tied to a pole and swings in the wind. The house swings with it, but it stops floating.",
-        "捞": "{item} is still dripping. The house that takes it gets wet for the first time."
+        "滚": "Your {item} rolls half the street when they take it. They chase it down and tie it up, and then it stays.",
+        "摞": "One house stacks your {item} at its door so neatly that it doesn't need a rope.",
+        "粘": "Your {item} sticks to the house that takes it, so no rope is needed.",
+        "顶": "Your {item} still pushes up on its rope end, and that rope stays tight.",
+        "溢": "Your {item} keeps dripping after it's tied down. The Yard has a wet spot for the first time.",
+        "憋": "Your {item} is tied to a pole and keeps quiet. The house that took it says it's well behaved.",
+        "套": "When they take your {item}, the item inside goes with it. Two houses argue over it for a while.",
+        "捎": "The house that takes your {item} asks who it was carrying for. Nobody answers.",
+        "攒": "The house that takes your {item} counts the coins saved inside it all night.",
+        "晃": "Your {item} is tied to a pole and swings in the wind. The house swings with it, but it stops floating.",
+        "捞": "Your {item} is still dripping. The house that takes it gets wet for the first time."
       },
       "by_size": {
         "1": "The small 1-slot items go first. Even tied to a rope end, they float a little.",
         "2": "Each neighbor ties one to its rope so it stops floating.",
-        "3": "It takes three houses to carry {item}. The pole they tie it to bends right away."
+        "3": "It takes three houses to carry your {item}. The pole they tie it to bends right away."
       }
     },
     "ending_household": {
@@ -84,7 +84,7 @@
       "by_size": {
         "1": "your small item pokes you at the very bottom, and the plank crashes into the water.",
         "2": "it crashes into the water.",
-        "3": "{item} hits the ground first. Then the plank crashes into the water and splashes two houses."
+        "3": "your {item} hits the ground first. Then the plank crashes into the water and splashes two houses."
       }
     },
     "ending_tonight": {
@@ -96,7 +96,7 @@
       "by_size": {
         "1": "Your small item hangs far inside, close to you.",
         "2": "There are things from every house.",
-        "3": "{item} hangs right in the middle, and each count you call comes out longer."
+        "3": "Your {item} hangs right in the middle, and each count you call comes out longer."
       }
     },
     "ending_flat": {
@@ -108,7 +108,7 @@
       "by_size": {
         "1": "The small item on your shelf shakes once, and you fit just right.",
         "2": "You fit just right.",
-        "3": "{item} doesn't move on your shelf, and you fit just right."
+        "3": "Your {item} doesn't move on your shelf, and you fit just right."
       }
     }
   }

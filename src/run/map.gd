@@ -335,4 +335,4 @@ static func _reward_hint(sc: Dictionary) -> String:
 					word = "a part"
 			if word != "" and not kinds.has(word):
 				kinds.append(word)
-	return ("May get: " + ", ".join(kinds)) if not kinds.is_empty() else ""
+	return ("Maybe " + ", ".join(kinds)) if not kinds.is_empty() else ""

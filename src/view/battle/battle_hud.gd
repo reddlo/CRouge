@@ -393,11 +393,11 @@ static func draw_outcome(c: Control, f: Frame, body: Dictionary) -> void:
 			Cut.text(c,tip.get_slice("\n",1),OUTCOME_TIP_WHY,Cut.px(26),Cut.INK,false)
 	# 骨架给的是 lives（还能输几次）；旧的 high、high_max 也认。
 	var lives: int = int(body.lives) if body.has("lives") else maxi(0,int(body.get("high_max",3))-int(body.get("high",0)))
-	var line2 := "Losses left: %d" % lives
+	var line2 := "Lives left: %d" % lives
 	if bool(body.get("last",false)):
 		line2 = "You won Night 8!" if winner == 0 else "You lost Night 8. Run over."
 	elif bool(body.get("next_last",false)) and lives > 0:
-		line2 = "Losses left: %d. One try tomorrow night." % lives
+		line2 = "Lives left: %d. One try tomorrow night." % lives
 	if str(body.get("kind","")) == "wild":
 		# 试玩四（甲 0099）：路边战斗也写一句结果，不算输的次数
 		line2 = "You won the roadside fight. Reward collected." if winner == 0 else "You lost the roadside fight. No loss counted."
@@ -419,10 +419,10 @@ static func push_line(f: Frame, winner: int) -> String:
 	var where := ""
 	if int(top.seg) > 0:
 		# 第七轮试玩：「放了 552」读不出算没算倍数。写原重，再说落在哪段、那段再算几倍
-		where = ", %s %s, %s x%d" % ["all in" if float(top.share) >= 0.95 else "mostly in",Frame.SEGMENTS[int(top.seg)],
-			"worth" if int(top.arm) > 1 else "only",int(top.arm)]
+		where = ", %s %s (%sx%d)" % ["all in" if float(top.share) >= 0.95 else "mostly in",Frame.SEGMENTS[int(top.seg)],
+			"" if int(top.arm) > 1 else "only ",int(top.arm)]
 	var head := "Their best item: %s" if winner == 1 else "Your best item: %s"
-	return (head % f.game.label(str(top.ref)))+": dropped %d weight%s" % [int(top.total),where]
+	return (head % f.game.label(str(top.ref)))+". It dropped %d weight%s." % [int(top.total),where]
 
 static func push_ring(c: Control, f: Frame, winner: int) -> void:
 	if f == null or f.game == null or winner < 0 or not f.game.has_method("top_push"):
