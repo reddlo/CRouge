@@ -131,20 +131,34 @@
     </g>
     <path d="M105 801 H298 M347 801 H388 M1428 815 H1692" fill="none" stroke="#FFFCF3" stroke-width="12"/>
   </g>
-  <g transform="translate(590 106) rotate(2) scale(0.5196) translate(-154 -76)">
-    <g id="logo" stroke-linecap="round" stroke-linejoin="round">
-      <g transform="translate(86 0)">
-        <g transform="translate(134 295) scale(1.16) rotate(2 169 148)">
-          <path d="M31 9 L61 32 M19 104 L60 127 M33 286 Q68 231 83 192 M129 84 L131 23 H310 V87 M110 301 Q173 270 174 147 H255 L250 265 Q249 293 296 290 Q337 290 335 232" fill="none" stroke="#181926" stroke-width="52"/>
-        </g>
-        <g transform="translate(629 170) scale(.89) rotate(-6 154 150)">
-          <path d="M88 6 L65 71 M26 303 L23 78 L124 66 L127 288 M31 176 L117 170 M28 279 L122 274 M244 6 Q224 78 194 105 M229 66 Q278 59 322 64 Q329 234 309 301 L254 293 M198 178 L228 216" fill="none" stroke="#181926" stroke-width="52"/>
-        </g>
-        <g transform="translate(979 138) scale(.89) rotate(3 160 158)">
-          <path d="M15 34 Q87 26 159 33 Q170 191 149 300 L92 296 M78 40 C79 179 59 264 13 304 M11 116 L152 108 M8 202 L152 192 M234 309 L228 31 L328 24 Q324 82 282 146 Q382 239 267 243" fill="none" stroke="#181926" stroke-width="52"/>
-        </g>
-        <g transform="translate(1333 187) scale(.89) rotate(-6 156 151)">
-          <path d="M197 8 Q223 238 37 309 M20 189 Q109 180 316 177 M92 20 L134 52 M43 94 L93 126 M224 248 L301 313" fill="none" stroke="#181926" stroke-width="52"/>
+  <g transform="translate(590 112) rotate(2) scale(0.506) translate(-154 -76)">
+    <g id="logo" aria-label="HEAVY END" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(154 76) scale(0.875)">
+        <g transform="scale(1 1.17)">
+          <g transform="translate(68 249) rotate(-5) scale(1.27)">
+            <path d="M4 -1 Q9 93 -2 236 M127 -14 Q118 89 125 220 M13 111 Q60 116 116 104" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(321 203) rotate(-8) scale(1.13)">
+            <path d="M113 -5 Q64 -1 4 1 Q9 109 1 218 Q57 212 116 216 M7 108 Q63 105 93 100" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(552 165) rotate(-4) scale(1.12)">
+            <path d="M-4 219 Q20 108 63 1 L79 -2 Q120 124 138 212 M21 151 Q76 152 116 145" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(745 134) rotate(-2) scale(1.09)">
+            <path d="M-2 1 Q22 108 67 217 Q119 82 132 -8" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(973 141) rotate(-9) scale(1.02)">
+            <path d="M-3 6 Q21 61 65 113 Q99 72 131 -3 M65 114 L61 216" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(1231 104) rotate(-5) scale(0.96)">
+            <path d="M105 5 Q60 -1 1 0 L-1 211 Q61 217 115 209 M3 105 L90 102" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(1422 72) rotate(-3) scale(0.985)">
+            <path d="M2 216 Q-3 83 7 -1 Q75 102 131 214 Q126 86 131 0" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
+          <g transform="translate(1635 66) rotate(-6) scale(0.955)">
+            <path d="M3 3 Q-3 104 5 219 C104 216 147 174 140 95 Q129 -8 3 3 Z" fill="none" stroke="#181926" stroke-width="52"/>
+          </g>
         </g>
       </g>
     </g>
