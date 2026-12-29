@@ -132,7 +132,7 @@ func p_quest_in_mark() -> void:
 	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
 	var q := RunQuests.by_id("changding", s)
 	var m := RunMarks.of(s, {"quest_in": {"quest": int(q["no"]), "into": "pick"}}, {})
-	ok(m.begins_with("+New delivery: %s" % q["name"]) and m.contains("It rides in a big item of yours"), "接委托写送给谁、装在哪：%s" % m)
+	ok(m.begins_with("+Deliver %s" % q["name"]) and m.contains("Carry it in a big item"), "接委托写送给谁、装在哪：%s" % m)
 
 
 ## 协调者 12-27：「今天多卖某类」只抽当天能出的货里至少 5 件的类；第一局第 1 天快进只剩 1 件，不许抽到。

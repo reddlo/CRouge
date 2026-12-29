@@ -36,6 +36,7 @@ static func of_choice(state: Dictionary, now: Array, bind: Dictionary, later: Ar
 		var sm := _story_text(state, k, v[k])
 		if sm != "":
 			var sd := 1 if k == "help" else side_of(k, v[k])
+			sm = _cap(sm)
 			rows.append({"text": (GOOD + sm) if sd == 1 else ((BAD + sm) if sd == -1 else sm), "side": sd})
 			continue
 		var m := of(state, v, bind)
@@ -108,6 +109,11 @@ static func is_loss(k: String, x: Variant) -> bool:
 	return false
 
 
+## 句首大写（「The one you pick sits out tonight」）。
+static func _cap(t: String) -> String:
+	return t.substr(0, 1).to_upper() + t.substr(1)
+
+
 ## 之后才发生的得失也写出来（17 第二节 6：能写真结果就写真结果），前面带什么时候：[{text, loss}]。
 ## 送到以后给的钱已经算在委托的报酬里（委托栏写的就是总数），这里不再写一遍（审查四 4）。
 static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> Array:
@@ -137,7 +143,7 @@ static func _later_marks(state: Dictionary, later: Array, bind: Dictionary) -> A
 				t = _text(state, k, v[k], bind)
 			if t != "":
 				var sd := side_of(k, v[k])
-				out.append({"text": (GOOD if sd == 1 else (BAD if sd == -1 else "")) + "%s: %s" % [w, t], "loss": sd == -1, "good": sd == 1})
+				out.append({"text": (GOOD if sd == 1 else (BAD if sd == -1 else "")) + ("%s, %s" if t.contains(": ") else "%s: %s") % [w, t], "loss": sd == -1, "good": sd == 1})
 	return out  # 只说一句话的下文（明早谁来找你）说不清好坏，不写（统筹 12-27）
 
 
@@ -225,7 +231,7 @@ static func of(state: Dictionary, v: Dictionary, bind: Dictionary) -> String:
 	if t == "":
 		return ""
 	var side := side_of(k, v[k])
-	return (GOOD if side == 1 else (BAD if side == -1 else "")) + t
+	return (GOOD if side == 1 else (BAD if side == -1 else "")) + _cap(t)
 
 
 static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) -> String:
@@ -246,14 +252,14 @@ static func _text(state: Dictionary, k: String, x: Variant, bind: Dictionary) ->
 			return _with(_n(state, bind, x.get("item", "")), "Leave %s with " + RunWords.who_show(str(x.get("to", ""))) + " (buy it back later)")
 		"quest_in":
 			var q := RunQuests.resolve(x.get("quest") if x is Dictionary else x, state)
-			var into := "a big item of yours" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
+			var into := "a big item" if not x is Dictionary or str(x.get("into", "pick")) == "pick" else _n(state, bind, x["into"])
 			if str(q.get("name", "")) == "" or into == "":
 				return ""
 			# 念读时读者分不清是送人还是塞自己的东西（协调者 12-27）：先写送给谁，再写路上装在哪
 			var to := str(RunMap.recipient(state, q).get("to", q.get("to", "")))
 			var whom := "anyone you pick" if to == "任选" else RunWords.who_show(to) + _who_is(to) if to != "" and not to.begins_with("$") else ""
-			var send := " for %s" % whom if whom != "" else ""
-			return "New delivery: %s%s. It rides in %s." % [q.get("name", ""), send, into]
+			var send := " to %s" % whom if whom != "" else ""
+			return "Deliver %s%s. Carry it in %s." % [q.get("name", ""), send, into]
 		"quest_give":
 			return _with(str(RunQuests.resolve(x).get("name", "")), "Hand over %s")
 		"take_out":
