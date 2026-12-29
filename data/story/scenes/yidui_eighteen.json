@@ -1,6 +1,6 @@
 {
   "id": "yidui_eighteen",
-  "title": "18 Want to Leave",
+  "title": "The Losers Move Out",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -55,7 +55,7 @@
       ],
       "reply": {
         "who": "一堆",
-        "text": "It took the bag. It's not on any side. Then it must be right."
+        "text": "It took the bag! It's not on our side or their side. So it must be fair."
       },
       "later": []
     },

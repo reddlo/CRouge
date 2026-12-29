@@ -78,7 +78,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Three nights are up. Starting from two days ago: you took an item. That's the whole story. Time to pay."
+            "text": "Three nights are up. In order: first you took an item, and now you pay. That's all of it."
           }
         }
       ]
@@ -121,7 +121,7 @@
       "now": [],
       "reply": {
         "who": "挨个儿",
-        "text": "It's not your turn today. Tomorrow you come after yesterday."
+        "text": "Then it's not your turn today. Come back tomorrow and get in line."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "You missed your turn yesterday. Today you come after yesterday, so it works out."
+            "text": "You left the line yesterday. Today you start at the back again."
           }
         }
       ]

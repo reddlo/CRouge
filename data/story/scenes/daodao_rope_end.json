@@ -24,7 +24,7 @@
   "lines": [
     {
       "who": "倒倒",
-      "text": "I cut my rope shorter once and kept the cut-off bit. I want it gone, but not thrown away by me."
+      "text": "I cut my rope shorter once and kept the cut-off bit. I want it gone, but I can't be the one who throws it out."
     },
     {
       "who": "倒倒",
@@ -67,7 +67,7 @@
           "until": "once",
           "say": {
             "who": "漏网",
-            "text": "Flip's bit of rope. It never came to ask, so it's mine."
+            "text": "Flip's bit of rope fell down here. Flip never came to ask for it, so it's mine."
           }
         }
       ]

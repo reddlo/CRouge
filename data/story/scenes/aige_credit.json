@@ -68,7 +68,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Three nights are up. I'm not pushing. Your tag is hanging inside your outer item now. Listen."
+            "text": "Three nights are up. I'm not pushing, but your tag hangs inside your outer item now. Hear it rattle?"
           }
         }
       ]
@@ -121,7 +121,7 @@
       ],
       "reply": {
         "who": "挨个儿",
-        "text": "The oldest one? For that I have to start from yesterday. ...It's getting dark. You should go."
+        "text": "The oldest one? I go in order, so yesterday's comes first. ...Oh, it's getting dark. Go home."
       },
       "later": [
         {
@@ -129,7 +129,7 @@
           "until": "once",
           "say": {
             "who": "挨个儿",
-            "text": "Where did we stop yesterday? From the top: yesterday you asked about the oldest tag. ...Time to go again."
+            "text": "Where were we? In order: yesterday you asked about the oldest tag. ...Oh, it's dark again. Time to go."
           }
         }
       ]

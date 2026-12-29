@@ -81,7 +81,7 @@
           "until": "once",
           "say": {
             "who": "垫子",
-            "text": "Pipe says you gave it one coin. One. I put it on a tag."
+            "text": "Pipe says you gave it one coin. One. I counted it."
           }
         }
       ]
@@ -120,7 +120,7 @@
         },
         {
           "who": "过堂",
-          "text": "I gave you all of the last one."
+          "text": "You already got all of the last one."
         }
       ]
     },

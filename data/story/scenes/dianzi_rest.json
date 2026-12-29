@@ -1,6 +1,6 @@
 {
   "id": "dianzi_rest",
-  "title": "You Hold Tonight",
+  "title": "Mat Wants a Night Off",
   "kind": "mainline",
   "group": "main",
   "tags": [
@@ -130,7 +130,7 @@
           ],
           "say": {
             "who": "垫子",
-            "text": "You leaned last night, and the second bucket came up short. Whose water was it? I didn't count."
+            "text": "You leaned last night, and the second bucket came up short. Whose water was it? I have no number for that."
           }
         },
         {
