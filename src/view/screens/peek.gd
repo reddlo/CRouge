@@ -211,13 +211,13 @@ func page_hint(r: Rect2) -> void:
 	if single_wide:
 		rect.position.x = r.position.x+88
 		if r.size.y < 145:
-			rect = Rect2(r.position+Vector2(222,2),Vector2(184,38))
+			rect = Rect2(r.position+Vector2(384,2),Vector2(184,38))
 	slab(rect,INK,-2)
 	words(rect,text,24,PAPER,false,1)
 
 func single(card: Dictionary, r: Rect2) -> void:
 	var wide: bool = r.size.x > 900
-	var span: float = 410 if r.size.y < 145 else 367
+	var span: float = 574 if r.size.y < 145 else 367
 	var title := Rect2(r.position,Vector2(span,r.size.y) if wide else Vector2(r.size.x,91))
 	var content: Rect2 = r
 	if wide:
@@ -237,7 +237,7 @@ func single(card: Dictionary, r: Rect2) -> void:
 	var heading: String = str(card.name)+"  ·  "+str(TIERS[int(card.get("tier",0))])
 	var meta: String = Tags.head(card)   # 本事小标签不上这行，另起一行画在效果上面
 	if card.get("tonight_only",false):
-		meta += "Tonight only"
+		meta += " · Tonight only"
 	if wide:
 		draw_title(title,card,heading,meta)
 	else:
@@ -247,6 +247,11 @@ func single(card: Dictionary, r: Rect2) -> void:
 
 func draw_title(r: Rect2, card: Dictionary, heading: String, meta: String) -> void:
 	var x: float = r.position.x
+	if r.size.y < 145:
+		var half := r.size.y*0.5
+		words(Rect2(x+8,r.position.y,370 if pages > 1 else r.size.x-16,half),heading,32,PAPER,true,1)
+		words(Rect2(x+8,r.position.y+half,r.size.x-16,half),meta,25,PAPER,false,1)
+		return
 	if pages > 1:
 		r = r.grow_individual(0,-43,0,0)
 	var h: float = 77 if width(_body,meta,30 if large else 24) > r.size.x-13 else 46
@@ -394,7 +399,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var extras_h: float = _block_height(extras,note_pt,ew,scale)
 	var level: String = str(TIERS[clampi(int(card.get("tier",0)),0,3)])
 	if not before.is_empty():
-		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" → "+level
+		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" to "+level
 	words(Rect2(x,y,w,head[0]-2),str(card.get("name",""))+"  "+level,36,INK,true)
 	y += head[0]
 	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」

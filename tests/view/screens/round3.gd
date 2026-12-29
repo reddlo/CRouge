@@ -290,7 +290,7 @@ func t9_block() -> void:
 		plain.free()
 		var v: Dictionary = Samples.data(base)
 		v.top["morning"] = {"title":"Morning 3","items":[
-			{"what":"nest","name":"Put inside","who":"隔代","line":"Put a small item。","try_uid":1,"try_text":"Drag a 1-slot item onto a big one."}]}
+			{"what":"nest","name":"Put inside","who":"隔代","line":"Put a small item inside.","try_uid":1,"try_text":"Drag a 1-slot item onto a big one."}]}
 		var page := await open(v)
 		check(page.overlay == "morning","%s 清早那一屏没出来" % base)
 		var ids: Array = page.zones.map(func(z: Dictionary) -> String: return z.id)
@@ -321,7 +321,7 @@ func t13() -> void:
 	var v: Dictionary = Samples.data("pick")
 	var preview := func(action: Dictionary) -> Dictionary:
 		if int(action.get("i",-1)) == 1:
-			return {"ok":false,"error":"里面已经放着东西","cards":[],"drops":[],"money":0}
+			return {"ok":false,"error":"Already full.","cards":[],"drops":[],"money":0}
 		return {"ok":true,"error":"","money":0,"drops":[],"cards":[{"cell":1,"id":"gundan","where":"shelf",
 			"now":{"lines":[{"on":"Every 3s: drop a 9 ball.","do":"","to":"","limit":""}],"n":9},
 			"after":{"lines":[{"on":"Every 3s: drop a 12 ball.","do":"","to":"","limit":""}],"n":12}}]}
@@ -333,10 +333,10 @@ func t13() -> void:
 	drawn = drawn.replace(" ","")
 	check(drawn.contains("Inside:") and drawn.contains("12ball"),"指到能塞的那件没写放进去会怎样")
 	var z: Dictionary = page.zone("pick1")
-	check(not z.is_empty() and z.why == "里面已经放着东西" and drawn.contains("里面已经放着东西"),"不能塞的那件没写原因 %s" % [z.get("why")])
+	check(not z.is_empty() and z.why == "Already full." and drawn.contains("Alreadyfull."),"不能塞的那件没写原因 %s" % [z.get("why")])
 	page.trigger("pick1")
 	await redraw(page)
-	check(sent.is_empty() and page.message.contains("里面已经放着东西"),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
+	check(sent.is_empty() and page.message.contains("Already full."),"点不能塞的那件没说原因 %s「%s」" % [sent,page.message])
 	page.free()
 
 ## 1：肚子没开时卡上那一格写「第三天开」，拖过去也说这句，不装也不挪。

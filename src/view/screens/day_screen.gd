@@ -210,10 +210,10 @@ func compare(card: Dictionary, other: Dictionary) -> void:
 	var opens: Dictionary = top.get("opens",{}) if top.get("opens") is Dictionary else {}
 	if not can("merge") and opens.has("merge") and str(card.get("id","")) == str(other.get("id","")) \
 			and int(card.get("tier",0)) == int(other.get("tier",0)):
-		put_back("Merge"+str(opens.merge))
+		put_back("Merge "+str(opens.merge))
 		return
 	if not can("nest") and opens.has("nest") and int(card.get("cells",1)) < int(other.get("cells",1)):
-		put_back("Inside"+str(opens.nest))
+		put_back("Inside "+str(opens.nest))
 		return
 	var plan: Dictionary = drop_plan(card,other)
 	var merge: bool = plan.kind == "merge"
@@ -377,7 +377,9 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 	var boxes: Array[Rect2] = []
 	for i: int in cards.size():
 		boxes.append(Rect2(start+starts[i]*pitch,area.position.y+24,cards[i].cells*pitch,area.size.y-24))
-	var labels := item_labels(cards,boxes) if prefix == "foe" and view.phase != "seen" else []
+	var labels: Array[Rect2] = []
+	if prefix == "foe" and view.phase != "seen":
+		labels = item_labels(cards,boxes)
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
 		var rect := boxes[i]

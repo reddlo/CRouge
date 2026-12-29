@@ -514,7 +514,7 @@ func inline_news() -> bool:
 ## 底下一句「现在就能试」。板子按内容收高，居中。
 func paint_morning() -> void:
 	var items: Array = morning.get("items",[])
-	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var row_h: float = 340.0 if items.size() <= 2 else 257.0
 	var panel_h: float = 120+row_h*items.size()+130
 	var top_y: float = maxf(40,(1080-panel_h)*0.5)
 	popup(Rect2(100,top_y-30,1720,panel_h+30),str(morning.get("title","Morning")),48)
@@ -526,15 +526,15 @@ func paint_morning() -> void:
 		slab(pic,BASE,-3)
 		lesson(it,pic.grow(-12))
 		var x: float = pic.end.x+40
-		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
+		words(Rect2(x,y,1780-x,62),str(it.get("name","")),46,INK,true)
 		var who: String = str(it.get("who",""))
-		var line: String = (show_of(who)+":" if who != "" else "")+str(it.get("line",""))
+		var line: String = (show_of(who)+": " if who != "" else "")+str(it.get("line",""))
 		# 「现在就能试」一行放不下（大字号常见）就折两行，从上面那段话的高度里匀一截
 		var try_line: String = "Try now: "+str(it.try_text) if str(it.get("try_text","")) != "" else ""
 		var try_h: float = 50.0
 		if try_line != "" and width(_body,try_line,roundi(28*(1.25 if large else 1.0))) > 1780-x:
 			try_h = 72.0 if large else 60.0
-		var line_top: float = 70.0 if try_h <= 50.0 else 64.0
+		var line_top := 64.0
 		words(Rect2(x,y+line_top,1780-x,row_h-20-try_h-line_top),line,32,INK,false,0,3)
 		if try_line != "":
 			words(Rect2(x,y+row_h-20-try_h,1780-x,try_h),try_line,28 if try_h <= 50.0 else 24,PLUM,false,0,1 if try_h <= 50.0 else 2)

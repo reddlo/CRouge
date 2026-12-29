@@ -86,13 +86,13 @@ func eighth_need() -> String:
 
 ## 第八晚的左上：名字带身份，下面一条橙底大字（eighth_need），再下面一行它的招。
 func eighth_notice(foe: Dictionary) -> void:
-	name_with_role(Rect2(300,96,960,70),str(foe.name),42,INK)
-	var strip := Rect2(300,164,960,70)
+	name_with_role(Rect2(300,91,960,61),str(foe.name),42,INK)
+	var strip := Rect2(300,154,960,65)
 	slab(strip,LIVE)
 	words(strip.grow(-8),eighth_need(),36,INK,true,0)
 	var move: String = str(foe.get("trick",body.get("trick","")))
 	if move != "":
-		words(Rect2(304,238,958,54),"Trick: "+it_not_he(move),26,INK,true,0,1)
+		words(Rect2(304,222,958,73),"Trick: "+it_not_he(move),26,INK,true,0,2)
 
 ## 场景区左上：对手名字带身份（剧情线给 role），下面一句它说的话。招和提醒在右边说明栏。
 ## 场景区左上：对手名字带身份，名字下面写它的招（字大一号，玩家最该看的）；没有招才写它说的话。

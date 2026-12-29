@@ -84,8 +84,8 @@ func crowded(catalog: Dictionary) -> void:
 	marked.flaw = _flaws[0].duplicate()
 	marked.flaw["off"] = "After: triggers at 60% power every time."
 	card.setup(marked)
-	card.size = Vector2(1398,370)
-	card.position = Vector2(260,610)
+	card.size = Vector2(1398,442)
+	card.position = Vector2(260,590)
 	card.show()
 	queue_redraw()
 

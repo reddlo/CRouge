@@ -109,11 +109,21 @@ func _boards() -> void:
 	await _take("04-sign")
 
 func _read() -> void:
-	_start("day2-1")
-	var i := _find("臂")
-	while int(rec.log[i].n)==0 or int(rec.log[i].t)<200:
-		i = _find("臂",i+1)
-	var j := _find("臂",i+1)
+	_start("strong3")
+	var i := -1
+	var j := -1
+	for k: int in rec.log.size():
+		var row: Dictionary = rec.log[k]
+		if row.k != "臂":
+			continue
+		if i >= 0:
+			j = k
+			break
+		if int(row.n) != 0 and int(row.t) >= 200:
+			i = k
+	if j == -1:
+		push_error("截图需要第 20 秒后相邻的两次倍率变化")
+		return
 	var table := view.replay.score
 	for n: int in 7:
 		view.seek_seconds(lerpf(table.hits[i]+0.02,table.starts[j]-0.02,n/6.0))
@@ -147,7 +157,7 @@ func _marks() -> void:
 	await _take("02-crowded")
 	var figure := page.card.figure
 	page.card._hover_at(figure.position+figure.flaw_rect().get_center())
-	assert(page.card._explain == "缺陷")
+	assert(page.card._explain == "Flaw")
 	await _take("03-flaw")
 	page.card._hover_at(figure.position+figure.dent_rect(2).get_center())
 	assert(page.card._slot == 4)
@@ -177,10 +187,10 @@ func _cards() -> void:
 	# 截图用的这张照现在的引擎说法（Gallery.SAMPLE 是给 card_check 的老样例，句子是旧写法）
 	var changed: Dictionary = RunCards.card({"uid":0,"id":"lengbandeng","tier":1,"cell":3,"mouth":null,"bottom":null,"lining":"",
 		"inner":null,"quest":"","dents":[],"nights":0,"beside":{},"flaw_off":false})
-	changed.patched = {"mouth":{"name":"半桶水的触发配件","text":"每 8 秒"},"lining":{"name":"竹篾衬","text":"放下的块重量 +10%"},
-		"bottom":{"name":"落井石的效果配件","text":"放一个重 82 的方块"}}
-	changed.belly = {"kind":"套","name":"木蛋","id":"gundan","tier":1,"text":"跟着放一个重 7 的圆球"}
-	changed.dents = [{"name":"挡板","text":"下方这一段的圆球滚不出去"}]
+	changed.patched = {"mouth":{"name":"Half Bucket Trigger","text":"Every 8s"},"lining":{"name":"Bamboo Lining","text":"Drops 10% more weight."},
+		"bottom":{"name":"Well Stone Effect","text":"Drop an 82 block."}}
+	changed.belly = {"kind":"套","name":"Wooden Egg","id":"gundan","tier":1,"text":"Also drop a 7 ball."}
+	changed.dents = [{"name":"Wall","text":"Balls cannot roll out of this zone."}]
 	floating.setup(changed)
 	await _take("00-stall")
 	for i: int in 5:
@@ -822,17 +832,17 @@ func _p6() -> void:
 func _outcome() -> void:
 	_start("day3-1")
 	view.seek_seconds(view.replay.score.duration)
-	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"放大镜"}]},"high":1})
+	view.show_outcome({"winner":0,"gain":{"money":3,"items":[{"name":"Magnifying Glass"}]},"high":1})
 	await _take("win")
 	view.show_outcome({"winner":1,"gain":{},"high":2})
 	await _take("lose")
-	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true,"tip":"还剩 1 根钉子：要比对方重 1150 才崩下一根。\n你最多比对方重 918（第 22 秒）。"})
+	view.show_outcome({"winner":1,"gain":{},"lives":0,"kind":"night","last":true,"tip":"1 nail left. Lead by 1150 to break it.\nYour biggest lead was 918 at 22s."})
 	await _take("lose-last")
-	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"可以试试：把三明治挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。"})
+	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","tip":"Try Sandwich in slot 8 (Outer ×3).\nIts pieces landed in the middle (×2)."})
 	await _take("lose-tip-move")
-	view.show_outcome({"winner":1,"gain":{},"lives":2,"kind":"wild","tip":"可以试试：再找一件 3 级砖头，合成到 4 级。\n对方的船桨放了 1212 重，你最重的砖头放了 441 重。"})
+	view.show_outcome({"winner":1,"gain":{},"lives":2,"kind":"wild","tip":"Find another Level 3 Brick. Merge them to get Level 4.\nTheir Paddle dropped 1212 weight. Your Brick dropped 441."})
 	await _take("lose-tip-level")
-	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","foe_say":{"show":"铃铛","text":"你那件木蛋空着，我一敲就知道！这回换我赢了，下回你把它塞满再来，我还敲给你听！"},"tip":"可以试试：两件竹弓能合成升级。"})
+	view.show_outcome({"winner":1,"gain":{},"lives":1,"kind":"night","foe_say":{"show":"Bell","text":"One tap and I knew your Wooden Egg was empty. Bring it back full and I will tap it again!"},"tip":"Try merging your two Bows."})
 	await _take("lose-tip-merge")
 	view.show_outcome({"winner":0,"gain":{"money":3},"lives":2,"kind":"night","next_last":true})
 	await _take("win-seventh")

@@ -67,25 +67,25 @@ func d8() -> void:
 func d10() -> void:
 	var v: Dictionary = Samples.data("shop")
 	v.body.goods[0]["half"] = true
-	v.body["trait"] = "一格的物品半价"
+	v.body["trait"] = "1-slot items cost half."
 	var page := await open(v)
 	var text := ""
 	for e: Dictionary in page.audit:
 		text += str(e.text)
 	check(text.contains("Half"),"半价货没写半价")
 	check(text.contains(str(int(v.body.goods[0].price)*2)),"半价没写原价")
-	check(text.contains("一格的物品半价"),"店的特色没写")
+	check(text.contains("1-slot items cost half."),"店的特色没写")
 	page.free()
 
 ## 11：小结胜负读 body.won，明天的预告一行一行画。
 func d11() -> void:
 	var v: Dictionary = Samples.data("night")
 	v.body["won"] = "draw"
-	v.body["tomorrow_lines"] = ["明天是第 2 天：","· 架子多一格","· 可以把两件一样的物品合成升级"]
+	v.body["tomorrow_lines"] = ["Day 2:","+1 slot","Merge matching items."]
 	var page := await open(v)
 	var rows: Array = page.audit.map(func(e: Dictionary) -> String: return str(e.text))
 	check(rows.any(func(t: String) -> bool: return t.contains("Tie")),"平局没写平局")
-	for want: String in ["明天是第 2 天：","· 架子多一格"]:
+	for want: String in ["Day 2:","+1 slot"]:
 		check(rows.has(want),"明天的预告没一行一行画：%s" % want)
 	page.free()
 

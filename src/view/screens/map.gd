@@ -65,7 +65,7 @@ static func gain_line(place: Dictionary) -> String:
 			if str(place.get("reward","")) != "":
 				var reward: String = str(place.reward)
 				# 骨架有时自己写好了开头（「可能得到：」「送到后得」），再加「奖励：」就重了
-				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver for ")
+				var own_head: bool = reward.begins_with("Chance of ") or reward.begins_with("Deliver ")
 				parts.append(reward if own_head else "Reward: "+reward)
 			return "\n".join(parts)
 
@@ -272,7 +272,7 @@ func delivering(place: Dictionary) -> Dictionary:
 	for q: Dictionary in quests:
 		if q.get("want","") != place.who:
 			continue
-		if str(place.name).begins_with("To") and place.name != "To"+str(q.name):
+		if str(place.name).begins_with("Deliver: ") and place.name != "Deliver: "+str(q.name):
 			continue
 		return q
 	return {}

@@ -31,11 +31,11 @@ func _run() -> void:
 		for who: String in people:
 			for key: String in ["you_win","you_lose"]:
 				for b: Variant in people[who].get(key,[]):
-					var t := str(b.get("text","")).replace("{seen}","大肚子砂锅").replace("{foe}","大口袋")
-					t = RegEx.create_from_string("\\{[a-z_:.0-9]+\\}").sub(t,"两千零七",true)
+					var t := str(b.get("text","")).replace("{seen}","Clay Pot").replace("{foe}","Big Bag")
+					t = RegEx.create_from_string("\\{[a-z_:.0-9]+\\}").sub(t,"2007",true)
 					await _check(c,{"winner":0 if key == "you_win" else 1,"kind":"night","gain":{"money":3},"lives":2,
 						"foe_say":{"who":who,"show":RunWords.who_show(who),"text":t}},large)
-		await _check(c,{"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"捕鼠夹"}]},"lives":2,"foe_say":{}},large,false)
+		await _check(c,{"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"Mouse Trap"}]},"lives":2,"foe_say":{}},large,false)
 	print("画了 %d 次" % drawn)
 	if drawn < 400:
 		bad.append("画得太少：%d" % drawn)
@@ -55,7 +55,7 @@ func _check(c: Canvas, body: Dictionary, large: bool, has_say: bool = true) -> v
 	drawn += 1
 	var tag := "%s%s %s" % [body.foe_say.get("who","野物"),"（大）" if large else "",str(body.foe_say.get("text",""))]
 	var texts: Array = Cut.tracked(c)
-	var say_rows := texts.filter(func(x: Dictionary) -> bool: return HUD.OUTCOME_SAY.intersects(x.rect) and not ["胜利","失败","平局"].has(str(x.text)))
+	var say_rows := texts.filter(func(x: Dictionary) -> bool: return HUD.OUTCOME_SAY.intersects(x.rect) and not ["You win!","You lost","Tie"].has(str(x.text)))
 	if has_say and (say_rows.is_empty() or say_rows.size() > 2):
 		bad.append("%s：对手那句 %d 行" % [tag,say_rows.size()])
 	if not has_say and not say_rows.is_empty():
@@ -66,7 +66,7 @@ func _check(c: Canvas, body: Dictionary, large: bool, has_say: bool = true) -> v
 			bad.append("%s：「%s」出了收场框" % [tag,x.text])
 		if r.size.y < 23.5:
 			bad.append("%s：「%s」字小于 24 像素" % [tag,x.text])
-		if str(x.text) != "继续" and str(x.text) != "重看战斗" and (HUD.OUTCOME_GO.intersects(r) or HUD.OUTCOME_AGAIN.intersects(r)):
+		if str(x.text) != "Continue" and str(x.text) != "Replay" and (HUD.OUTCOME_GO.intersects(r) or HUD.OUTCOME_AGAIN.intersects(r)):
 			bad.append("%s：「%s」压到了按钮" % [tag,x.text])
 	for i in texts.size():
 		for j in range(i+1,texts.size()):

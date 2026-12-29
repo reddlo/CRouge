@@ -164,8 +164,6 @@ func mark_tight(group: String, label: Variant, r: Rect2, backing: bool = false) 
 static var _roles: Dictionary = {}
 
 static func role_of(who: String) -> String:
-	if who in VOICES:
-		return VOICES[who]
 	var row: Variant = _person(who)
 	return str(row.get("role","")) if row is Dictionary else ""
 
@@ -179,20 +177,16 @@ static func _name_table() -> Dictionary:
 	return _names
 
 static func place_show(place: String) -> String:
-	return str(_name_table().get("place",{}).get(place,place))
+	return RunPeople.place_show(place)
 
 static func shop_title(show: String) -> String:
 	if show in ["Beans","Boxes"]:
 		return "The "+show+"' Shop"
 	return str(_name_table().get("shop","{who}'s Shop")).replace("{who}",show)
 
-const VOICES := {"你":"You", "全场":"Everyone", "薄的":"Thin", "厚的":"Thick", "小的":"Little One", "旧提手":"Old Handle"}
-
 static func show_of(who: String) -> String:
-	if who in VOICES:
-		return VOICES[who]
 	var row: Variant = _person(who)
-	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else who
+	return str(row.get("show",who)) if row is Dictionary and str(row.get("show","")) != "" else RunWords.who_show(who)
 
 static func _person(who: String) -> Variant:
 	if _roles.is_empty():

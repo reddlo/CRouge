@@ -102,8 +102,13 @@ func p7() -> void:
 	for n: int in range(6,16):   # 第八轮试玩：「2 金币」整个不拆
 		for row: String in page.wrap_text(page._body,"Win a Leaky Ball and 2 coins",24,24.0*n):
 			check(not row.begins_with("oins") and not row.begins_with("coins") and not row.ends_with("2"),"「2 金币」被拆开了：" + row)
-	var rows: Array = Array(page.wrap_text(page._body,"Turn 335 weight into balls.",24,24*8.5))
-	check(not rows.any(func(r: String) -> bool: return r.begins_with("weight") or r.ends_with("33")),"数字和单位拆开了 %s" % [rows])
+	for group: String in ["335 weight","+40 weight","-2.5 seconds","58% power"]:
+		var phrase := "Add "+group+" to the other side."
+		var limit: float = page.width(page._body,group,24)
+		var rows: PackedStringArray = page.wrap_text(page._body,phrase,24,limit)
+		check(group in rows and " ".join(rows) == phrase,"数字与单位拆开或漏字 %s" % [rows])
+	var intact: PackedStringArray = page.wrap_text(page._body,"One Horseshoe",24,30)
+	check(intact == PackedStringArray(["One","Horseshoe"]),"单词被拆开 %s" % [intact])
 	page.free()
 
 ## 8. 店名、地名照剧情线的表。

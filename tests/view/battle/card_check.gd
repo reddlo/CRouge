@@ -218,7 +218,7 @@ func _read(card: Detail) -> void:
 	card.setup(Gallery.SAMPLE)
 	var modified := Copy.slots(card.card,0)
 	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
-	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
+	assert(Copy.slots({"patched":{"lining":"Bamboo Lining"}},0)[1] == "Bamboo Lining")
 	assert(Copy.slots({},5)[2] == "Saved 5 weight")   # 换词（e6cce16b）：名词「存」改回「攒」，带上单位
 	assert(card._lines.size()==3 and "+10 per coin" in card._lines[0] and "（原" not in card._lines[0])
 	for i: int in 5:

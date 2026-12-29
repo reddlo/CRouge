@@ -26,7 +26,7 @@ static func effect(line: Dictionary, _previous: Dictionary = {}) -> String:
 	var cap := str(line.get("limit",""))
 	if to == "self":
 		to = "this item"
-	return ((when+"  " if when else "")+what+(" → "+to if to else "")+(" ("+cap+")" if cap else ""))
+	return (when+" " if when else "")+what+(" → "+to if to else "")+(" ("+cap+")" if cap else "")
 
 ## 引擎一张卡最多四行（Phrase.MAX_LINES）。on 空着的是接上一行的续行：缩进，不写「什么时候」。
 const MAX_LINES := 4
@@ -128,7 +128,7 @@ static func slots(data: Dictionary, stored: int) -> Array[String]:
 		if not belly.get("text") and str(belly.kind) not in ["套","攒"]:   # 旧的单字（套、攒）不上卡
 			content = (str({"托付":"Delivery","委托":"Delivery"}.get(belly.kind,""))+"  "+content).strip_edges()
 		if int(belly.get("left",-1)) >= 0:
-			content += "Nights left: %d" % int(belly.left)
+			content += "  Nights left: %d" % int(belly.left)
 	# 14 第 1 条：肚子还没开时那一格写「第三天开」（骨架的 belly_lock）。
 	# 只有大件才有肚子：1 格的不写「第三天开」（主人 12-27）
 	if content.is_empty() and int(data.get("cells",1)) > 1 and str(data.get("belly_lock","") if data.get("belly_lock") != null else "") != "":

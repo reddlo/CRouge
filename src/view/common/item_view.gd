@@ -31,6 +31,7 @@ var _anchor := Rect2()  # 角标（等级、缺陷、强化、几个）挂靠的
 var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
+var _dent_list := false
 var _badge := Vector2.ZERO
 var _detail: bool = false
 var _has_flaw: bool = false
@@ -145,8 +146,9 @@ func _arrange() -> void:
 	if _detail:
 		top = 48.0 if _flaw else 0.0
 		_dent_size = minf(77,(size.x-_badge.x-4)/maxi(1,_dents.size())-4)
+		_dent_list = Array(_dent_names).any(func(s: String) -> bool: return Cut.title().get_string_size(s,0,-1,24).x > _dent_size)
 		if not _dents.is_empty():
-			span.y -= 78
+			span.y -= 44*_dents.size()+4 if _dent_list else 78
 	elif _tiny:
 		span.x -= maxf(32 if _dents else 0,_badge.x)+2
 	else:
@@ -764,6 +766,8 @@ func dent_texture(i: int) -> Texture2D:
 func dent_rect(i: int) -> Rect2:
 	if not _detail or i<0 or i>=_dents.size():
 		return Rect2()
+	if _dent_list:
+		return Rect2(0,size.y-44*(_dents.size()-i),size.x-_badge.x-6,41)
 	var start := (size.x-_badge.x-(_dent_size+4)*_dents.size())*0.5
 	return Rect2(roundf(start+i*(_dent_size+4)),size.y-76,_dent_size,76)
 
@@ -848,11 +852,13 @@ func _draw_marks() -> void:
 	for i: int in _dents.size():
 		var rect := dent_rect(i)
 		Cut.slab(_over,rect,Cut.PAPER,2)
-		var edge := minf(42,rect.size.x-4)
-		var p := Vector2(rect.get_center().x-edge/2,rect.position.y+2)
+		var edge := minf(36 if _dent_list else 42,rect.size.x-4)
+		var p := Vector2(3 if _dent_list else rect.get_center().x-edge/2,rect.position.y+2)
 		if _dents[i]:
 			_over.draw_texture_rect(_dents[i],Rect2(p,Vector2.ONE*edge),false)
 		var caption := Rect2(rect.position+Vector2(0,43),Vector2(rect.size.x,32))
+		if _dent_list:
+			caption = rect.grow_individual(-42,0,-3,0)
 		Cut.text(_over,_dent_names[i],caption,Cut.px(),Cut.INK,true)
 
 func _draw_contents(u: float) -> void:

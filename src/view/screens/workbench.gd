@@ -295,10 +295,10 @@ func first_effect(card: Dictionary) -> String:
 func preview_text(sample: Dictionary, old: Dictionary) -> String:
 	var before: String = first_effect(old)
 	if slot_name == "":
-		return "Before"+before
+		return "Before: "+before
 	if sample.has("card"):
-		return "Before"+before+"\nAfter"+first_effect(sample.card)
-	return "Before"+before+"\nNew weight unknown."
+		return "Before: "+before+"\nAfter: "+first_effect(sample.card)
+	return "Before: "+before+"\nNew weight unknown."
 
 func flaws() -> Array:
 	var svc: Dictionary = service("unflaw")

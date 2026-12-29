@@ -145,7 +145,7 @@ func bought_at(owner: Dictionary) -> int:
 func captions(action: Dictionary, owner: Dictionary, money: int, after: int, target: int = -1) -> Array[String]:
 	var name: String = owner.get("name","")
 	var next: String = {"merge":"Merge","nest":"Put inside","bag":"To bag","take_out":"Take out","sell":"Sell",
-		"swap_part":"Fit"+str({"mouth":"Trigger part","bottom":"Effect part","lining":"Boost part"}.get(action.get("slot",""),""))}.get(action["do"],"")
+		"swap_part":"Fit "+str({"mouth":"Trigger part","bottom":"Effect part","lining":"Boost part"}.get(action.get("slot",""),""))}.get(action["do"],"")
 	if action["do"] == "merge":
 		next = "Merge in slot %d" % int(owner.cell) if int(owner.cell) > 0 else "Merge in bag"
 	elif action["do"] == "move":
@@ -156,9 +156,9 @@ func captions(action: Dictionary, owner: Dictionary, money: int, after: int, tar
 		if at > 0:
 			next = "Start in slot %d" % at if target >= 0 and target != at else "Buy · Slot %d" % at
 	if after != money or action["do"] in ["buy","sell"]:
-		name += "·  "+Cut.coin_text(money)
+		name += " · "+Cut.coin_text(money)
 		if error == "":
-			next += "·  "+Cut.coin_text(after)+" left"
+			next += " · "+Cut.coin_text(after)+" left"
 	return [name,next]
 
 func resolve(action: Dictionary, card: Dictionary, pair: Array[Dictionary]) -> String:
