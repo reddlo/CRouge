@@ -518,8 +518,9 @@ func answers() -> void:
 		var id: String = "answer%d" % i
 		var r := Rect2(BAR_X,y,BAR_W,e.h)
 		var live: bool = c.ok and cursor == i and primary(id)
-		var fg: Color = INK if live else PAPER
-		slab(r,LIVE if live else (INK if c.ok else PLUM))
+		# 选不了的跟别处不能点的键一个样：灰底、写原因（第八轮试玩：紫底以为能点，点了没反应）
+		var fg: Color = INK if live else (PAPER if c.ok else IDLE_TEXT)
+		slab(r,LIVE if live else (INK if c.ok else IDLE_FILL))
 		if e.side:
 			words(Rect2(TEXT_X,r.position.y,e.label_w,r.size.y),e.label,30,fg,true,0,1)
 			answer_marks(e,r.get_center().y-(e.why_h+e.lay.height)*0.5,RIGHT-TEXT_X-e.label_w-24,fg)

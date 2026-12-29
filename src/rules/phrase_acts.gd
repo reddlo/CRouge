@@ -439,6 +439,8 @@ static func _per(act: Dictionary, live: Dictionary, u: String, n: int) -> Dictio
 		var noun := str(cx.get("ev", "那一下"))
 		per["k"] = str(per["k"]).replace("那一下", noun)
 		var stash: bool = act["a"] == "stash"            # 「攒下滚过去那颗圆球 60% 的重量」「重量是掉进水那些块的 50%」
+		if stash and noun == "放下那个块":
+			noun = "那个块"                              # 「攒下放下那个块」两个「下」连着断不开句（第八轮试玩，镜子）
 		per["p"] = (noun + " {p} 的重量") if stash and not noun.ends_with("水") else (noun + "的 {p}")
 		if act["a"] == "boost_next" and noun.ends_with("块"):   # 「下一个块加重，加掉水块重量的 50%」
 			per["p"] = noun + "重量的 {p}"

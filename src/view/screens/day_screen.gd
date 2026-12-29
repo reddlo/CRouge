@@ -532,6 +532,8 @@ func paint_front() -> void:
 	# 第五轮 13：提示条有固定的空位，不盖说明：说明在右侧时放场景区最下一行；说明在场景区下面时放到说明的上面
 	front.notice_area = Rect2(L.MONEY.position.x,L.MINE_Y-96,L.MONEY.size.x,90) if area.position.x >= L.SIDE.position.x or not area.has_area() \
 		else Rect2(area.position.x,maxf(100,area.position.y-84),area.size.x,78)
+	if view.phase in ["map","event"] and overlay == "":
+		front.notice_area.position.y = 96   # 路口的牌子、事件的选项都在下半边：提示条放到上面，只盖图不盖字（第八轮试玩）
 	if held.is_empty():
 		rack.clear_placement()
 	var z: Dictionary = zone(focus_id)
@@ -541,14 +543,18 @@ func paint_front() -> void:
 	if not held.is_empty():
 		var p: Vector2 = drift if not keyboard and motion == 2 else carry_target()
 		var h: float = 140+sin(pulse*PI)*18
-		var r := Rect2(p-Vector2(86,h*0.85),Vector2(172,h))
+		var grip: float = h*HOLD_AT
+		var r := Rect2(p-Vector2(86,grip),Vector2(172,h))
 		var figure: Control = common.place(held.card,r,layer)
 		if figure != null:
-			figure.pivot_offset = Vector2(86,h*0.85)
+			figure.pivot_offset = Vector2(86,grip)
 			figure.rotation = 0 if keyboard else tilt
 		else:
 			item(held.card,r)
 		drop_badge(z)
+
+## 拿起来的那件捏在哪（0 是顶、1 是底）：捏得太低，从背包拿起时整件浮上去，压住「背包 1 / 5」（第八轮两位都提到）。
+const HOLD_AT := 0.6
 
 ## 拖着的那件停在另一件上：目标上方一块牌子，图标加字写松手会怎样（合成升级、放进去、换位置，做不成写原因）。
 const DROP_WORDS := {"merge":["合成升级","松手：合成升级"],"nest":["放进去","松手：放进去"],"move":["推","松手：换位置"]}
