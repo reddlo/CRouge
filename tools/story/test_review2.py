@@ -503,9 +503,10 @@ def p3_foes_real_data_clean():
 def p3_16_menkan_split():
     q = load("data", "story", "quests", "menkan.json")
     dl = json.dumps(q["deliver"], ensure_ascii=False)
-    assert "where it came from" in dl and "next morning" not in dl.lower() and "bends your way" not in dl, dl
+    # 按意思查，不写死整句：交到坛子手上那天只说收下，晾衣杆弯过来道谢留到第二天早上
+    assert "received" in dl and "next morning" not in dl.lower() and "Pole bends" not in dl, dl
     later = json.dumps(q.get("later", []), ensure_ascii=False)
-    assert "Pole bends your way" in later and "next_morning" in later, later
+    assert "Pole bends" in later and "next_morning" in later, later
 
 
 @test
@@ -517,7 +518,8 @@ def p3_16_no_next_day_in_deliver():
                 bad.append(f"{q['id']}:{ln['text']}")
     assert not bad, bad
     r = scene("dianzi_rest")["choices"][0]
-    assert "second bucket" not in r["reply"]["text"] and "second bucket" in json.dumps(r["later"], ensure_ascii=False)  # 盲评 12-27：不写「第几声」
+    slow = re.compile(r"second bucket|bucket (two|2)\b", re.I)  # 扶板子扶慢了那句留到第二天早上才说
+    assert not slow.search(r["reply"]["text"]) and slow.search(json.dumps(r["later"], ensure_ascii=False))
 
 
 PROMISE = [("aige_innermost", 0), ("day1_filler", 2), ("dianzi_report", 1), ("guotang_relay", 0),
