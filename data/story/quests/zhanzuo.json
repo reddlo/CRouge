@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "晒两天",
-      "text": "替我占着。我过两天就下去。给大口袋，让它先垫着。"
+      "text": "Save my seat. I'll be down in two days. Give it to Sack to sit on for now."
     }
   ],
   "carry": [
     {
       "who": "晒两天",
-      "text": "布还在你那儿？那就是还占着。"
+      "text": "You still have the cloth? Then my seat is still saved."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "大口袋把布垫在坐处，坐上去，挪了挪，又挪了挪，坐得比从前还平。"
+      "text": "Sack lays the cloth on its seat and sits. It shifts, and shifts again, and ends up sitting flatter than ever."
     },
     {
       "who": "撑着",
-      "text": "它的布？垫上了，正好。它回来就还它。……它回来吗？"
+      "text": "Pole's cloth? It fits just right. I'll give it back when Pole comes home. ...Is Pole coming home?"
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "没占上啊。那我先坐着，替它坐。"
+      "text": "The seat didn't get saved? Then I'll sit here for now, and sit for Pole too."
     }
   ],
   "on_deliver": [],
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 16 件（id zhanzuobu）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

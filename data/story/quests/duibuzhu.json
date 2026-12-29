@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "挨个儿",
-      "text": "这句演练了好些晚。昨天练的压在前天底下。你送给气球。"
+      "text": "I worked on this \"sorry\" for many nights. Yesterday's try is under the one before. Take it to Balloon."
     }
   ],
   "carry": [
     {
       "who": "挨个儿",
-      "text": "那句还在吧？今天的说完了，昨天的……您先走吧。"
+      "text": "Is it still with you? Today's part is done, and yesterday's... You go on ahead."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "气球听完那句，往下瘪了一圈，又瘪一圈，绳子从板上滑了下来。"
+      "text": "Balloon hears the \"sorry\" and shrinks, and shrinks again. Its rope slides down off the plank."
     },
     {
       "who": "一肚子",
-      "text": "对不住？谁对不住我？……哦。哦。"
+      "text": "Sorry? Who's sorry to me? ...Oh. Oh."
     },
     {
       "who": null,
-      "text": "晒场上气球的店，当天没开门。"
+      "text": "Balloon's shop in the Yard doesn't open that day."
     }
   ],
   "expire": [
     {
       "who": "挨个儿",
-      "text": "没送到。那就压在今天底下，明天再说。"
+      "text": "It didn't get there. Then it goes under today's, and we'll see tomorrow."
     }
   ],
   "on_deliver": [
@@ -53,6 +53,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 25 件（id duibuzhu）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

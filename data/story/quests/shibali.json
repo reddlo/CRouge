@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "表决输了的十八颗想出去住。——听说木盒家空着三级台阶。"
+      "text": "The 18 beans that lost the vote want to move out. We hear the Boxes have three empty steps."
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "那十八颗还好吗？——它们不跟我们说话。——它们在你那件物品里表决。"
+      "text": "How are the 18? They don't talk to us. They're voting inside your item."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "十八颗一出口袋，就往木盒断掉的那三级台阶上爬，坐得满满的。"
+      "text": "The 18 beans leave the bag and climb right onto the three broken steps of the Boxes. Every spot is full."
     },
     {
       "who": "隔代",
-      "text": "三级台阶，坐满了。热闹。"
+      "text": "Three steps, all full. So lively!"
     },
     {
       "who": "小的",
-      "text": "不是老二老三老四。"
+      "text": "Not my three."
     }
   ],
   "expire": [
     {
       "who": "一堆",
-      "text": "十八颗回来了。——不是回来，是没走成。——{vote:22}，没走成。"
+      "text": "The 18 are back. They're not back! They just couldn't go. It's {vote:22}. They couldn't go."
     }
   ],
   "on_deliver": [
@@ -57,6 +57,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 9 件（id shibali）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "街坊的账我都揽了。五片木牌，你给记账的。别跟人说是我。"
+      "text": "I took on all that the neighbors owe. Take these five tags to Hoop. Don't say it was me."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "牌子送了吗？送了我就坐得更低。愁死了。"
+      "text": "Did you deliver the tags? When you do, I'll sit even lower. It's awful."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "记账的把五片新牌一片一片挂上，挂完，铁箍往水口那边沉了一点。"
+      "text": "Hoop hangs the five new tags one by one. When it's done, the hoop sinks a little toward the Waterside."
     },
     {
       "who": "挨个儿",
-      "text": "五片新牌，挂上了。最里面那片，又远了五片。"
+      "text": "Five new tags, all hung. The oldest tag is five more tags back now."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "没送到？那这五个还在我这儿压着。也行，我爱坐。"
+      "text": "Not delivered? Then these five still sit with me. That's fine. I like to sit."
     }
   ],
   "on_deliver": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 30 件（id wugexinquan）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -15,29 +15,29 @@
   "accept": [
     {
       "who": "封口",
-      "text": "一包东西。送水口。三天。"
+      "text": "One bag. Take it to the Waterside. Three days."
     }
   ],
   "carry": [
     {
       "who": "封口",
-      "text": "送到即可。问了，就不必送了。"
+      "text": "Just deliver it. No questions."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "大口袋把那包往门边缝里一塞，坐回去，坐得比刚才还低。"
+      "text": "Sack pushes the bag into the gap by its door and sits back down, even lower than before."
     },
     {
       "who": "撑着",
-      "text": "四根，一排。又多一样，愁死了，今晚就钉挡板。"
+      "text": "Four in a row. One more thing to own. It's awful. I'll nail up my wall tonight."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "我等一包东西，等空了。今晚光剩气了。"
+      "text": "I waited for a bag and got nothing. All I have tonight is air."
     }
   ],
   "on_deliver": [
@@ -64,7 +64,7 @@
   ],
   "note": "撑着这一局不在，按 to_else 的次序给水口在场的那位（拿着呢、沾光）；水口一位都没有，给浅浅。各用各的 deliver。",
   "effect_from": "data/systems/quests.json 第 1 件（id changding）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
   "to_else": [
     {
@@ -72,11 +72,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "石桩把那包压到石头底下，压完又挪了挪，石头倒正了一点。"
+          "text": "Stump puts the bag under its rock and moves it around a bit. The rock sits a little straighter."
         },
         {
           "who": "拿着呢",
-          "text": "四根？我拿着。……不是我的，你别往外说。大口袋回来我给它。"
+          "text": "Four of them? I'll hold them. ...They're not mine, so don't tell. I'll give them to Sack when it's back."
         }
       ]
     },
@@ -85,11 +85,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "刷子把那包贴在身上，贴正当中，钉头朝外。"
+          "text": "Brush sticks the bag right on its front, with the nail heads pointing out."
         },
         {
           "who": "沾光",
-          "text": "封口坛家托的？给我的？那我跟封口坛家就是一块儿的了。"
+          "text": "From Jar? For me? Then Jar and I are in this together now!"
         }
       ]
     },
@@ -98,11 +98,11 @@
       "deliver": [
         {
           "who": null,
-          "text": "浅浅接过那包，底朝下压着，压得比平时严。"
+          "text": "Drip takes the bag and presses it under its bottom, tighter than it holds most things."
         },
         {
           "who": "浅浅",
-          "text": "四根？我不认识。……放我这儿吧，这回我留得住。"
+          "text": "Four of them? I don't know them. ...Leave them with me. This time I can keep them."
         }
       ]
     }
@@ -113,7 +113,7 @@
       "until": "once",
       "say": {
         "who": null,
-        "text": "昨晚最低处那边轻轻响了一声，后来就不响了。"
+        "text": "Last night there was one soft knock down at the Bottom. Then it went quiet."
       }
     }
   ]

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "漏网",
-      "text": "捡着一颗差不多的。你送给豆子，凑个好事。它不是，它自己也说不是。"
+      "text": "I found one that looks about right. Give it to the Beans as a good deed. It's not the one, and it says so too."
     }
   ],
   "carry": [
     {
       "who": "漏网",
-      "text": "它在你那儿说什么没有？它跟我说过，它不是。"
+      "text": "Did it say anything to you? It told me it's not the one."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "豆子把那颗围在当中，挨个碰了它一下，碰完退开，排成两排。"
+      "text": "The Beans circle the little thing and each one bumps it once. Then they back off into two rows."
     },
     {
       "who": "一堆",
-      "text": "它说它不是。——表决。——{vote:23}，它是。"
+      "text": "It says it's not one of us. Let's vote. It's {vote:23}, so it is."
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "没送到啊。那它还是我捡的。捡来的比原来贵一个金币。"
+      "text": "Not delivered? Then I still found it. And what I find costs one coin more."
     }
   ],
   "on_deliver": [],
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 11 件（id maoming）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

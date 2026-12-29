@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "沾光",
-      "text": "刮了一层。你给倒倒，它会改东西，让它看看刮完剩什么。别当着人看。"
+      "text": "I scraped off one layer. Flip fixes things, so let it see what's left of me. Not in front of others."
     }
   ],
   "carry": [
     {
       "who": "沾光",
-      "text": "浆糊还没干吧？干了就粘不上谁了。"
+      "text": "Is the paste still wet? Once it's dry, it can't stick to anybody."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "倒倒用绳尖挑起那层浆糊，翻过来看了看背面，又翻回去，没往鼓包里放。"
+      "text": "Flip lifts the paste with the tip of its rope and turns it over and back. It doesn't put it in its bag."
     },
     {
       "who": "倒倒",
-      "text": "底下是光杆。……这是您说的，不是我看见的。"
+      "text": "There's just a bare stick under there. ...You said that. I didn't see it."
     }
   ],
   "expire": [
     {
       "who": "沾光",
-      "text": "没送到。那我再粘回去，就当没刮过。"
+      "text": "It didn't get there. Then I'll stick it back on, like I never scraped it off."
     }
   ],
   "on_deliver": [],
@@ -40,6 +40,6 @@
   "pair": [],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 41 件（id guajiao）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

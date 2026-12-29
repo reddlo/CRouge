@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "过堂",
-      "text": "又是这句：「都好。」……你替我带一回。我带腻了。"
+      "text": "It's the same message again: \"All good.\" ...You carry it this once. I'm tired of it."
     }
   ],
   "carry": [
     {
       "who": "过堂",
-      "text": "那句还在你那儿？别改。改了老的就认出来了。"
+      "text": "Is the message still with you? Don't change it. If you do, the Boxes will know."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "木盒把那句话贴在最外头一级台阶上，退后看了半天，又往里推了推。"
+      "text": "The Boxes stick the message on their outer step. They step back to look for a long time, then push it in a bit."
     },
     {
       "who": "隔代",
-      "text": "都好！你听听，都好。"
+      "text": "All good! Hear that? All good."
     },
     {
       "who": "小的",
-      "text": "可见是同一句。"
+      "text": "Same message again."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "今天没有话来。……忙。"
+      "text": "No message today. ...They're busy."
     }
   ],
   "on_deliver": [],
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 13 件（id douhao）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

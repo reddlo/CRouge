@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "挨个儿",
-      "text": "这是真东西，是我借它的那截绳子。只要送到，一个字都不用说。"
+      "text": "This is the real thing, the bit of rope I took on loan. Just get it there. You don't have to say a word."
     }
   ],
   "carry": [
     {
       "who": "挨个儿",
-      "text": "那截绳还在？别跟它提是我的。本来就不是我的。"
+      "text": "Do you still have that rope? Don't tell Balloon it's mine. It never was mine."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "气球盯着那截绳，越盯越鼓，鼓到绳都从板上抬起来了。"
+      "text": "Balloon stares at the bit of rope and swells, and swells, until its own rope lifts off the plank."
     },
     {
       "who": "一肚子",
-      "text": "这不是我的绳吗！谁拿的！……我想起来了！好！"
+      "text": "That's MY rope! Who took it! ...I remember now! Good!"
     }
   ],
   "expire": [
     {
       "who": "挨个儿",
-      "text": "没送到。那就还在最里头。最里头的，不早了。"
+      "text": "Not delivered. Then its tag stays at the very back. And for the back... it's getting dark."
     }
   ],
   "on_deliver": [
@@ -47,6 +47,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 28 件（id zuilitoucheng）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

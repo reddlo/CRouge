@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "帮我吃点，我这儿放不下了。送给浅浅。别拿那盆。"
+      "text": "Help me eat some. I have no more room here. Take it to Drip. No, not that pot."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "饭送了没有？凉了就不香了。凉了也给。"
+      "text": "Did you deliver the food? It's not as good cold. Give it to Drip cold anyway."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "浅浅一口一口吃，吃到一半，盆底漏光了，剩饭顺着板缝往下淌。"
+      "text": "Drip eats bite by bite. Halfway, the pot leaks empty, and the leftovers run down the gap."
     },
     {
       "who": "浅浅",
-      "text": "好好好，我吃。……盆是漏的。板缝那家有口福了。"
+      "text": "Yes, yes, I'll eat. ...The pot leaks. Lucky for the ones under the planks."
     }
   ],
   "expire": [
     {
       "who": "撑着",
-      "text": "没送到啊。那我自己吃。愁死了，又重了。"
+      "text": "Not delivered? Then I'll eat it myself. It's awful, I'm even heavier."
     }
   ],
   "on_deliver": [
@@ -47,6 +47,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 40 件（id shengfan）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

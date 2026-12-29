@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "别晃",
-      "text": "最底下那层。倒掉它，我就什么都不记得了。给渔网。"
+      "text": "This is my bottom layer. When it's poured out, I won't remember a thing. Give it to Net."
     }
   ],
   "carry": [
     {
       "who": "别晃",
-      "text": "泥还在你那儿？……别晃，一晃又泛上来了。"
+      "text": "Is the mud still with you? ...Don't shake it. One shake and it all comes up."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "渔网把底泥兜在网底，泥慢慢从窟窿里往下渗，它没去堵。"
+      "text": "Net holds the mud in its bottom. The mud slowly drips through the holes, and Net doesn't stop it."
     },
     {
       "who": "漏网",
-      "text": "泥里裹着那一晚的事，我不看。往下渗的，再底下还有人接。"
+      "text": "That night is somewhere in this mud. I won't look. What drips through, somebody below will catch."
     }
   ],
   "expire": [
     {
       "who": "别晃",
-      "text": "没送出去。那一晚还在我这儿。明天来。"
+      "text": "It didn't get delivered. That night is still in me. Come back tomorrow."
     }
   ],
   "on_deliver": [
@@ -47,6 +47,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 36 件（id dini）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

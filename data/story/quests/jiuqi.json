@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "一肚子",
-      "text": "封了一口最早的气！给清水瓶尝尝，到底气的是什么！"
+      "text": "I saved my very first mad puff! Let Bottle taste it and say what I was mad about!"
     }
   ],
   "carry": [
     {
       "who": "一肚子",
-      "text": "那口气还在吧？别漏！漏了我就……反正别漏！"
+      "text": "Do you still have the puff? Don't let it leak! If it leaks, I'll... Just don't!"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "清水瓶把那口气吸进去，上头的清水起了一圈泡，底下泛上来一缕灰。"
+      "text": "Bottle breathes in the puff. Bubbles rise in its clear top layer, and a bit of gray comes up from below."
     },
     {
       "who": "别晃",
-      "text": "尝出来了，是为一截绳子生的气。……你看，我又浑了。明天再来。"
+      "text": "I can taste it. It was mad about a bit of rope. ...See, I'm cloudy again. Come back tomorrow."
     }
   ],
   "expire": [
     {
       "who": "一肚子",
-      "text": "没送到？好！我正好气这个！"
+      "text": "Not delivered? Good! Now I'm mad about THAT!"
     }
   ],
   "on_deliver": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 24 件（id jiuqi）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

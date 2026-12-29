@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "漏网",
-      "text": "这是匣子盖上插提手的两个铁窝，捡了好久了。送给木盒，它一看就知道。"
+      "text": "These two iron cups held a handle's feet on a box lid. I found them long ago. Take them to the Boxes. They'll know."
     }
   ],
   "carry": [
     {
       "who": "漏网",
-      "text": "那对铁窝还在吧？它们往下掉惯了，你挂高点。"
+      "text": "Do you still have the iron cups? They're used to falling, so hang them up high."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "木盒把两个铁窝摆在最里头那级台阶上，摆得跟一只盖子那么宽。"
+      "text": "The Boxes set the two iron cups on their inner step, as far apart as one lid is wide."
     },
     {
       "who": "隔代",
-      "text": "这是老三的。老三的盖子上有这个。"
+      "text": "These are Middle Box's. Its lid had these on it."
     },
     {
       "who": "小的",
-      "text": "盖子在哪儿？"
+      "text": "Where's the lid?"
     }
   ],
   "expire": [
     {
       "who": "漏网",
-      "text": "没送到。那它们接着往下。"
+      "text": "Not delivered. Then they keep going down."
     }
   ],
   "on_deliver": [],
@@ -46,6 +46,6 @@
     "handles_off"
   ],
   "effect_from": "data/systems/quests.json 第 37 件（id jiaowo）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

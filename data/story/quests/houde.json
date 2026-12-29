@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "厚的",
-      "text": "送给它。两天。它那个你先压着，等我的到了再说。"
+      "text": "Take it to Thin. Two days. Hold on to Thin's pack until mine gets there."
     }
   ],
   "carry": [
     {
       "who": "薄的",
-      "text": "你问它，里头写的什么。算了别问。"
+      "text": "Ask it what's written inside. No, forget it. Don't ask."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "薄的把小包贴在自己那面，松开了一点，那团东西往下滑了一截又卡住。"
+      "text": "Thin holds the little pack to its side and lets go a little. The lump slides down a bit and gets stuck again."
     },
     {
       "who": "薄的",
-      "text": "它也是这句。那我先松，就一会儿。你别跟它说。"
+      "text": "It says the same thing. Then I'll let go first, just for a bit. Don't tell Thick."
     }
   ],
   "expire": [
     {
       "who": "厚的",
-      "text": "没送到。你跟它说，我没说。"
+      "text": "Not delivered. Tell it I said nothing."
     }
   ],
   "on_deliver": [],
@@ -42,6 +42,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 20 件（id houdebao）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

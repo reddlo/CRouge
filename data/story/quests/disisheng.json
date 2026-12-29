@@ -16,29 +16,29 @@
   "accept": [
     {
       "who": "垫子",
-      "text": "那晚我多数了一桶。不知道记在谁账上。你带着。"
+      "text": "That night I counted one bucket too many. I don't know whose it was. You carry it."
     }
   ],
   "carry": [
     {
       "who": "垫子",
-      "text": "你带着它，跟你比的那家得装满四桶水才算赢。"
+      "text": "While you carry it, your rival has to fill four buckets to win."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "收下的那位把那一桶揣起来，又拿出来比了比，像在比多出来的那一下。"
+      "text": "The neighbor tucks the bucket away, then takes it out again to look, like it's checking that one extra count."
     },
     {
       "who": "垫子",
-      "text": "交了。往后那家要装满四桶水。这一桶，有主了。"
+      "text": "Done. From now on that house has to fill four buckets. This bucket has an owner now."
     }
   ],
   "expire": [
     {
       "who": "垫子",
-      "text": "不限天数。……没数。"
+      "text": "There's no last day for this one. ...I didn't count."
     }
   ],
   "on_deliver": [],
@@ -49,6 +49,6 @@
   "clue": [],
   "note": "不限天，所以没有过期；to 为「任选」：交的时候让玩家挑一位在场的。",
   "effect_from": "data/systems/quests.json 第 2 件（id disisheng）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
