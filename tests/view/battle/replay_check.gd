@@ -52,13 +52,13 @@ func _check(label: String) -> void:
 			# 两种写法：整段抵消写「总重不变」；被气泡顶着写「不算重」，那一段得真有气泡
 			var said: String = view.impact(e)
 			var floated := int(view.state.weights.get(str(e.o).left(4) + "气", 0)) > 0
-			if not "总重不变" in said and not (floated and "气泡顶着" in said):
+			if not "total unchanged" in said and not (floated and "held up by a bubble" in said):
 				failures.append(ref + " 抵消后压力应不变：" + said)
 		if e.k == "减" and e.x.how == "滚" and e.o.ends_with("/3/圆"):
 			var loss := int(e.n) * 3
 			if absi(view.diff_changes[i]) == loss:
 				roll_checks += 1
-				if view.impact(e) != "%d×3，总重−%d" % [int(e.n),loss]:
+				if view.impact(e) != "%d x3, total −%d" % [int(e.n),loss]:
 					failures.append(ref + " 梢段落水的分量与压力不对应")
 	if view.state.winner != int(rec.result.winner) or view.state.why != rec.result.reason:
 		failures.append(label + " 胜负不符")

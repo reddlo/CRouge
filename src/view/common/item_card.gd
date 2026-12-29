@@ -6,7 +6,7 @@ const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Art := preload("res://src/view/common/item_art.gd")
-const PARTS := ["触","加","装","效","强"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
+const PARTS := ["T","+","In","E","P"]   # 触发配件、加成配件、里面装着、效果配件、强化（15：不说口壁肚底痕）
 const Notes := preload("res://src/view/common/term_notes.gd")
 const Tags := preload("res://src/view/common/card_tags.gd")
 
@@ -18,6 +18,7 @@ var _noted := false
 var _note_key := ""
 var _slot_boxes: Array[Rect2] = []
 var _foot := 0.0
+var _foot_lines: Array[Dictionary] = []
 var _line_h := 0.0
 var _body_bottom := 0.0
 var _explain: String = ""
@@ -51,7 +52,7 @@ static func effect(line: Dictionary) -> String:
 
 func setup(data: Dictionary, status: String = "") -> void:
 	card = data
-	live = Copy.clean(status)
+	live = status
 	_status = live.split("\n",false)
 	_lines = Copy.rows(data)
 	_star_row = _star()
@@ -84,14 +85,14 @@ func _hover_at(pos: Vector2) -> void:
 	if figure.get_rect().has_point(pos):
 		var local := pos-figure.position
 		if figure.flaw_rect().has_point(local):
-			_term("缺陷")
+			_term("Flaw")
 			return
 		for i: int in card.get("dents",[]).size():
 			if figure.dent_rect(i).has_point(local):
 				inspect_slot(4)
 				return
 		if card.get("flavor"):
-			_term("风味")
+			_term("Story")
 			return
 	for i: int in _badge_boxes.size():
 		if _badge_boxes[i].has_point(pos):
@@ -122,7 +123,7 @@ func slot_text(index: int) -> String:
 	var value := Copy.slots(card,figure.stored)[index]
 	if value:
 		return value
-	return "看不到" if card.get("hidden_parts",false) else ""
+	return "Hidden" if card.get("hidden_parts",false) else ""
 
 func slot_rect(index: int) -> Rect2:
 	return _slot_boxes[index] if index>=0 and index<_slot_boxes.size() else Rect2()
@@ -148,13 +149,21 @@ func _measure(changes: Array[String]) -> void:
 		if used+width>w or not rows:
 			rows += 1
 			used = 0.0
-		var count := 2 if need>w*1.22 else 1
+		var count := Cut.wrap(Cut.body(),changes[i],Cut.px(24),width-51).size()
 		_slot_boxes[i] = Rect2(x+used,rows-1,width,count)
 		rows += count-1
 		used += width
 		placed.append(i)
-	var body := maxi(1,_lines.size()+mini(2,_status.size()))
-	var foot_rows: int = _notes.size()+(1 if _star_row != "" else 0)
+	var body := _status.size()
+	for line: String in _lines:
+		body += Cut.wrap(Cut.body(),line,24,w-2).size()
+	_foot_lines.clear()
+	for note: String in _notes+[_star_row]:
+		if note == "":
+			continue
+		for part: String in Cut.wrap(Cut.body(),note,Cut.px(24),w):
+			_foot_lines.append({"text":part,"color":Cut.ME if note == _star_row else Cut.FOE})
+	var foot_rows := _foot_lines.size()
 	_tag_h = Tags.block_height(card,w,_tag_px())
 	_line_h = minf(44.0,(size.y-107-_tag_h)/maxi(1,body+rows+foot_rows))
 	_foot = size.y-21-_line_h*foot_rows
@@ -171,7 +180,7 @@ func _star() -> String:
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
 		var said: String = Copy.pov_text(str(info.text)) if Copy.foe_view(card) else str(info.text)
-		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(said))
+		return "" if active else Copy.star_line(Cut.TIERS[tier],said)
 	return ""
 
 func _draw() -> void:
@@ -185,7 +194,7 @@ func _draw() -> void:
 	_heading(x,w)
 	var changes := Copy.slots(card,figure.stored)
 	_measure(changes)
-	if _explain == "缺陷":
+	if _explain == "Flaw":
 		_flaw_info(x,w)
 		return
 	if _slot == 4 and not changes[4].is_empty():
@@ -198,21 +207,23 @@ func _draw() -> void:
 		_detail(x,w,slot_text(_slot))
 	elif not _explain.is_empty():
 		var line := _more if _explain == "★" else ""
-		if _explain == "风味":
+		if _explain == "Story":
 			line = str(card.get("flavor",""))
 		elif _explain.begins_with("tag:"):
 			line = Notes.text_of(_explain.substr(4))
-		var rect := Rect2(x-5,17,w+10,60)
+		var h := Cut.wrap(Cut.body(),line,Cut.px(26),w-4).size()*Cut.px(26)*1.18
+		var rect := Rect2(x-5,17,w+10,maxf(h+14,60))
 		Cut.slab(self,rect,Cut.INK,1)
 		_print(line,rect.grow(-7),Cut.px(26),Cut.PAPER)
 
 func _heading(x: float, w: float) -> void:
 	# 跟右侧物品卡同一个入口：「占 1 格 · 气泡 · 每 6 秒」，名字旁没写等级，等级跟在末尾；本事另起一行
 	var meta := Tags.head(card,true)
-	Cut.text(self,str(card.get("name","")),Rect2(x,17,w*0.30,60),Cut.px(41),
+	var label := str(card.get("name",""))
+	var name_w := clampf(Cut.title().get_string_size(label,0,-1,Cut.px(34)).x,w*0.30,w*0.5)
+	Cut.text(self,label,Rect2(x,17,name_w,60),Cut.px(41),
 		Cut.INK,true,HORIZONTAL_ALIGNMENT_LEFT)
-	Cut.text(self,meta,Rect2(x+w*0.32,18,w*0.68,58),Cut.px(26),
-		Cut.INK,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	_print(meta,Rect2(x+name_w+12,17,w-name_w-12,60),Cut.px(26),Cut.INK)
 	Cut.cut(self,Vector2(x,80),Vector2(x+w,76),7,Cut.INK)
 	_badges(x,w)
 
@@ -236,7 +247,7 @@ func _bottom(changes: Array[String]) -> void:
 		if not rect.has_area():
 			continue
 		var side := minf(36,_line_h-3)
-		var label := Rect2(rect.position+Vector2(0,1),Vector2.ONE*side)
+		var label := Rect2(rect.position+Vector2(0,1),Vector2(maxf(30,side),side))
 		var icon := _slot_icon(i)
 		if icon:
 			# 装上的配件（口、垫、底）、强化：格子里放它的图标；选中的那格垫一道墨底
@@ -245,23 +256,12 @@ func _bottom(changes: Array[String]) -> void:
 		else:
 			Cut.slab(self,label,Cut.INK if _slot==i else Cut.ME,i)
 			Cut.text(self,PARTS[i],label,Cut.px(24),Cut.PAPER,true)
-		var room := rect.grow_individual(-side-7,0,-8,0)
-		var point := maxi(24,mini(Cut.px(24),floori(_line_h-3)))
-		if room.size.y>1.5*_line_h:
-			room.size.y = _line_h
-			var split := ceili(changes[i].length()*0.5)
-			var divider := changes[i].find("、",floori(split*0.75))
-			if divider>=0 and divider<split*1.3:
-				split = divider+1
-			_print(changes[i].left(split),room,point,Cut.INK)
-			room.position.y += _line_h
-			_print(changes[i].substr(split),room,point,Cut.INK)
-		else:
-			_print(changes[i],room,point,Cut.INK)
+		var room := rect.grow_individual(-maxf(30,side)-7,0,-8,0)
+		_print(changes[i],room,Cut.px(24),Cut.INK)
 	if _more:
 		var rect := _info_rect()
 		var tier := clampi(int(card.star.get("tier",3)),0,3)
-		var label := "%s能力已生效" % Cut.TIERS[tier] if _more.begins_with("★") else "%s解锁" % Cut.TIERS[tier]
+		var label := "%s active" % Cut.TIERS[tier] if _more.begins_with("★") else "At %s" % Cut.TIERS[tier]
 		Cut.text(self,label,rect,Cut.px(26),Cut.FOE)
 		var width := minf(rect.size.x,Cut.body().get_string_size(label,0,-1,Cut.px(26)).x)
 		_dots(Rect2(rect.get_center()-Vector2(width,rect.size.y)/2,Vector2(width,rect.size.y)))
@@ -281,11 +281,9 @@ func _slot_icon(i: int) -> Texture2D:
 	return Art.mark("parts",str(p.id)) if p is Dictionary and str(p.get("id","")) != "" else null
 
 func _footnotes(x: float, w: float) -> void:
-	for i: int in _notes.size():
+	for i: int in _foot_lines.size():
 		var area := Rect2(x,_foot+i*_line_h,w,_line_h)
-		_print(_notes[i],area,maxi(24,mini(Cut.px(24),floori(_line_h-3))),Cut.FOE)
-	if _star_row != "":
-		_print(_star_row,Rect2(x,_foot+_notes.size()*_line_h,w,_line_h),maxi(24,mini(Cut.px(24),floori(_line_h-3))),Cut.ME)
+		_print(_foot_lines[i].text,area,Cut.px(24),_foot_lines[i].color)
 	if not _noted and _notes and is_visible_in_tree():
 		Notes.mark_seen(card)
 		_noted = true
@@ -294,10 +292,10 @@ func _flaw_info(x: float, w: float) -> void:
 	var flaw: Dictionary = card.flaw
 	# 卡头下面的本事小标签（不会被减速……）占了几行，就从它们下面算起，大字号时不压字
 	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
-	var title := "缺陷   "+str(flaw.get("name",""))
+	var title := "Flaw · "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
-	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
-	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
+	_print(str(flaw.get("clause","")),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
+	_print(str(flaw.get("off","")),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
 
 ## 强化说明一条一行：从本事小标签下面算起（大字号时标签折行变高，原来按卡头 86 算会压住第一行强化说明）。
 func dent_rects(x: float, w: float) -> Array[Rect2]:
@@ -327,10 +325,9 @@ func _dent_info(x: float, w: float) -> void:
 func _detail(x: float, w: float, line: String) -> void:
 	var point := Cut.px(27)
 	var room := w-96
-	var count := maxi(1,floori(room/point))
-	var rows := clampi(ceili(float(line.length())/count),1,4)
-	var height := 58.0
-	var chars := ceili(float(line.length())/rows)
+	var lines := Cut.wrap(Cut.body(),line,point,room)
+	var rows := lines.size()
+	var height := minf(58.0,(size.y-36)/rows)
 	var banner := Rect2(x-5,17,w+10,rows*height+4)
 	Cut.slab(self,banner,Cut.INK,1)
 	var label := Rect2(x+4,22,64,banner.size.y-10)
@@ -338,71 +335,65 @@ func _detail(x: float, w: float, line: String) -> void:
 	Cut.text(self,PARTS[_slot],label,Cut.px(31),Cut.INK,true)
 	for i: int in rows:
 		var rect := Rect2(x+85,19+height*i,room,height)
-		_print(line.substr(i*chars,chars),rect,point,Cut.PAPER)
+		_print(lines[i],rect,point,Cut.PAPER)
 
 func _effects(x: float,w: float) -> void:
 	var said: Array[Dictionary] = Copy.says(card)
-	var k := 0
 	for row: Dictionary in _effect_layout(x,w):
-		if not row.status and k < said.size():
-			_rich(said[k],row.box,row.point)
-			k += 1
+		if not row.status and row.index < said.size():
+			_rich(said[row.index],row)
 		else:
 			_print(row.text,row.box,row.point,row.color)
 
-## 一句效果照引擎的整句排：「什么时候」那半句（冒号前）加粗，数字和关键词上色（marks），放不下横向压窄。
-func _rich(said: Dictionary, rect: Rect2, point: int) -> void:
-	var text: String = str(said.get("text",""))
-	if text.is_empty():
-		return
-	var colon: int = text.find("：")
-	var marks: Array = said.get("marks",[])
-	var paint: Array[Dictionary] = []
-	for i: int in text.length():
-		var style := {"bold":colon >= 0 and i <= colon,"color":Cut.INK}
-		for m: Variant in marks:
-			if m is Dictionary and i >= int(m.get("at",0)) and i < int(m.get("at",0))+int(m.get("len",0)):
-				style.color = Cut.FOE if str(m.get("kind","")) == "term" else Cut.ME
-				style.bold = true
-		paint.append(style)
-	var runs: Array[Dictionary] = []
-	for i: int in text.length():
-		if runs.is_empty() or runs[-1].bold != paint[i].bold or runs[-1].color != paint[i].color:
-			runs.append({"text":"","bold":paint[i].bold,"color":paint[i].color})
-		runs[-1].text += text[i]
-	var total := 0.0
-	for run: Dictionary in runs:
-		total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
-	if total > rect.size.x:
-		point = maxi(24,floori(point*rect.size.x/total))
-		total = 0.0
-		for run: Dictionary in runs:
-			total += (Cut.title() if run.bold else Cut.body()).get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
-	var scale_x := minf(1.0,rect.size.x/maxf(1.0,total))
-	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
-	var pen := 0.0
-	for run: Dictionary in runs:
-		var font: Font = Cut.title() if run.bold else Cut.body()
-		var base := (font.get_ascent(point)-font.get_descent(point))*0.5
-		draw_string(font,Vector2(pen,base).round(),run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point,run.color)
-		pen += font.get_string_size(run.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
-	draw_set_transform(Vector2.ZERO)
+## 先按正文实际宽度折行，再按原句偏移切成同色的段。数字、术语、触发条件原位加粗。
+func _rich(said: Dictionary, row: Dictionary) -> void:
+	var text: String = row.text
+	var colon := str(said.get("text","")).find(":")
+	var style := PackedInt32Array()
+	style.resize(text.length())
+	for mark: Dictionary in said.get("marks",[]):
+		var start := int(mark.at)-int(row.offset)
+		for i: int in range(maxi(0,start),mini(text.length(),start+int(mark.len))):
+			style[i] = 2 if mark.kind == "term" else 1
+	var point: int = row.point
+	var base: float = row.box.get_center().y+(Cut.body().get_ascent(point)-Cut.body().get_descent(point))*0.5
+	var start := 0
+	while start < text.length():
+		var end := start+1
+		while end < text.length() and style[end] == style[start] and end+row.offset != colon+1:
+			end += 1
+		var pos := Vector2(row.box.position.x+_width(text.left(start),point),base).round()
+		var color: Color = [Cut.INK,Cut.ME,Cut.FOE][style[start]]
+		var run := text.substr(start,end-start)
+		Cut.ink(self,Cut.body(),pos,run,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
+		if start+row.offset <= colon or style[start] != 0:
+			Cut.ink(self,Cut.body(),pos+Vector2.RIGHT,run,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
+		start = end
 
-## 效果行（最多四行）和状态行的版面。行高先收，收到底再减字号；超宽的横向压窄，不截断。
 func _effect_layout(x: float,w: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var start := HEAD+_tag_h
 	var room := _body_bottom-start
-	var status_count := mini(2,_status.size())
-	var n := maxi(1,_lines.size()+status_count)
-	var h := minf(65,room/n)
-	var top := start+(room-n*h)*0.5
-	for i: int in _lines.size()+status_count:
-		var status := i >= _lines.size()
-		var text: String = _status[i-_lines.size()] if status else _lines[i]
-		var r := Rect2(x,top+i*h,w,h)
-		out.append({"text":text,"box":r,"point":mini(Cut.px(25 if status else 30),floori(h-2)),
-			"color":Cut.FOE if status else Cut.INK,"status":status})
+	var point := Cut.px(30)
+	while true:
+		out.clear()
+		for i: int in _lines.size()+_status.size():
+			var status := i >= _lines.size()
+			var text: String = _status[i-_lines.size()] if status else _lines[i]
+			var px := mini(point,Cut.px(25)) if status else point
+			var at := 0
+			for line: String in Cut.wrap(Cut.body(),text,px,w-2):
+				at = text.find(line,at)
+				out.append({"text":line,"index":i,"offset":at,"point":px,"status":status,
+					"color":Cut.FOE if status else Cut.INK})
+				at += line.length()
+		if point <= 24 or out.size()*(point+3) <= room:
+			break
+		point = maxi(24,point-2)
+	var h := minf(65,room/maxi(1,out.size()))
+	var top := start+(room-out.size()*h)*0.5
+	for i: int in out.size():
+		out[i]["box"] = Rect2(x,top+i*h,w,h)
 	return out
 
 ## 给检查用：本事小标签的框（卡内坐标）。
@@ -425,11 +416,8 @@ func effect_boxes() -> Array[Dictionary]:
 			continue
 		var point: int = row.point
 		var width := _width(row.text,point)
-		if width > row.box.size.x:
-			point = maxi(24,floori(point*row.box.size.x/width))
-			width = minf(_width(row.text,point),row.box.size.x)
 		var used := Rect2(row.box.position.x,row.box.get_center().y-point*0.5,width,point)
-		out.append({"text":row.text,"box":row.box,"used":used,"point":point})
+		out.append({"text":row.text,"index":row.index,"box":row.box,"used":used,"point":point})
 	return out
 
 func _width(value: String, point: int) -> float:
@@ -438,15 +426,14 @@ func _width(value: String, point: int) -> float:
 func _print(line: String, rect: Rect2, point: int, color: Color) -> void:
 	if line.is_empty() or rect.size.x < 1:
 		return
-	var width := _width(line,point)
-	if width > rect.size.x:
-		point = maxi(24,floori(point*rect.size.x/width))
-		width = _width(line,point)
-	var scale_x := minf(1.0,rect.size.x/maxf(1.0,width))
-	var baseline := Vector2(0,(Cut.body().get_ascent(point)-Cut.body().get_descent(point))*0.5)
-	draw_set_transform(Vector2(rect.position.x,rect.get_center().y).round(),0,Vector2(scale_x,1))
-	draw_string(Cut.body(),baseline.round(),line,HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
-	draw_set_transform(Vector2.ZERO)
+	var rows := Cut.wrap(Cut.body(),line,point,rect.size.x)
+	while point > 24 and rows.size()*(point+2) > rect.size.y:
+		point -= 1
+		rows = Cut.wrap(Cut.body(),line,point,rect.size.x)
+	var step := minf(point*1.18,rect.size.y/maxi(1,rows.size()))
+	var base := rect.get_center().y+(Cut.body().get_ascent(point)-Cut.body().get_descent(point)-step*(rows.size()-1))*0.5
+	for i: int in rows.size():
+		Cut.ink(self,Cut.body(),Vector2(rect.position.x,base+i*step).round(),rows[i],HORIZONTAL_ALIGNMENT_LEFT,-1,point,color)
 
 func _dots(box: Rect2) -> void:
 	for i: int in range(3,int(box.size.x),7):

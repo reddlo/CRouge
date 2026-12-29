@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ct5nko7qsc1bp"
-path="res://.godot/imported/CRougeCut.ttf-2143ad6d06f2d1e9780576c267c099a4.fontdata"
+uid="uid://dcxn1be0mtyk5"
+path="res://.godot/imported/LilitaOne-Regular.ttf-fb7fd6a280cd6f49f18ee75eb7fe09c0.fontdata"
 
 [deps]
 
-source_file="res://assets/font/CRougeCut.ttf"
-dest_files=["res://.godot/imported/CRougeCut.ttf-2143ad6d06f2d1e9780576c267c099a4.fontdata"]
+source_file="res://assets/font/LilitaOne-Regular.ttf"
+dest_files=["res://.godot/imported/LilitaOne-Regular.ttf-fb7fd6a280cd6f49f18ee75eb7fe09c0.fontdata"]
 
 [params]
 

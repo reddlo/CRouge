@@ -33,7 +33,7 @@ func activate(z: Dictionary) -> void:
 func paint() -> void:
 	var kinds: Array = body.get("fams",[])
 	var only_plain: bool = body.options.size() <= 1
-	Parts.page_bar(self,"新的一局","先挑这一局一定开哪一类物品，再开始这一局" if only_plain and not kinds.is_empty() else "先挑一个起始能力，再开始这一局")
+	Parts.page_bar(self,"New run","Pick one group to include this run." if only_plain and not kinds.is_empty() else "Pick a starting skill.")
 	Parts.side_column(self)
 	if kinds.is_empty():
 		for i: int in body.options.size():
@@ -50,44 +50,44 @@ func paint() -> void:
 	UI.draw(self,"info-rule",Rect2(r.position.x,r.position.y+72,r.size.x,8))
 	var text: String = str(op.text)
 	if op.get("locked",false):
-		text += "\n解锁：" + str(op.unlock)
+		text += "\nUnlock: " + str(op.unlock)
 	elif int(op.get("best",-1)) >= 0:
-		text += "\n用它赢过的最高难度：%d。" % int(op.best)
+		text += "\nBest win: Difficulty %d." % int(op.best)
 	Parts.paragraph(self,Rect2(r.position.x,r.position.y+90,r.size.x,r.size.y-90),text,30,INK,5)
 	if body.has("rank_max") and body.has("rank") and can("pick"):
 		difficulty()
-	button("title",L.SECOND[0],"回到标题",{"do":"title"},false,"",30)
+	button("title",L.SECOND[0],"Main menu",{"do":"title"},false,"",30)
 	var action: Dictionary = {"do":"choose","i":int(op.get("i",selected))}
-	primary_button("start","开始这一局",action,"还没解锁" if op.get("locked",false) else "")
+	primary_button("start","Play",action,"Locked" if op.get("locked",false) else "")
 	Parts.paragraph(self,Rect2(1300,796,600,250),progress_text(),26,PLUM,4)
 
 func progress_text() -> String:
 	if body.options.size() <= 1 and body.has("fams"):
-		return "第三局起可以换起始能力。"   # 头两局只有普通开局，不写「已解锁 1 / 1」
+		return "Pick a new skill from run 3 on."   # 头两局只有普通开局，不写「已解锁 1 / 1」
 	var open: int = 0
 	for op: Dictionary in body.options:
 		if not op.get("locked",false):
 			open += 1
-	var tip: String = "已解锁 %d / %d 种起始能力。" % [open,body.options.size()]
+	var tip: String = "Skills unlocked: %d / %d." % [open,body.options.size()]
 	if open < body.options.size():
-		tip += "没解锁的，左边写着怎样解锁，做到了就能选。"
+		tip += " See how to unlock each skill on the left."
 	return tip
 
 ## 难度在说明下面：‹ 难度 N › 一行，下面写这一级多了什么。
 func difficulty() -> void:
 	var y: float = 396
 	if rank == 0:
-		Parts.idle_key(self,"lower",Rect2(1300,y,96,76),"‹","已是最低难度")
+		Parts.idle_key(self,"lower",Rect2(1300,y,96,76),"‹","Lowest difficulty")
 	else:
 		button("lower",Rect2(1300,y,96,76),"‹",{},false,"",36)
-	var unavailable: String = "已是最高难度" if rank >= int(body.rank_max) else ""
+	var unavailable: String = "Highest difficulty" if rank >= int(body.rank_max) else ""
 	var note: String = ""
 	for opt: Dictionary in body.get("ranks",[]):
 		if int(opt.rank) == rank+1 and opt.get("locked",false):
-			unavailable = "更高的难度还没解锁"
+			unavailable = "Still locked."
 		if int(opt.rank) == rank:
-			note = "没有额外限制。" if rank == 0 else str(opt.text)
-	words(Rect2(1406,y,388,76),"难度 %d" % rank,36,INK,true,1)
+			note = "No extra rules." if rank == 0 else str(opt.text)
+	words(Rect2(1406,y,388,76),"Difficulty %d" % rank,36,INK,true,1)
 	if unavailable != "":
 		Parts.idle_key(self,"higher",Rect2(1804,y,96,76),"›",unavailable)
 	else:
@@ -102,19 +102,19 @@ func small_choice(i: int, op: Dictionary) -> void:
 		slab(r,GREEN,-6)
 	var form: int = form_number(op,i)
 	if not draw_form(form,Rect2(r.position.x+20,r.position.y+16,160,200),op.locked):
-		words(Rect2(r.position.x,r.position.y+60,r.size.x,80),"？",60,INK,true,1)
+		words(Rect2(r.position.x,r.position.y+60,r.size.x,80),"?",60,INK,true,1)
 	var fg: Color = PAPER if selected == i else INK
 	var best: int = int(op.get("best",-1))
 	words(Rect2(r.position.x+6,r.position.y+226,r.size.x-12,96 if best < 0 else 66),form_name(op,i),28,fg,true,1,2)
 	if best >= 0:
-		words(Rect2(r.position.x+6,r.position.y+292,r.size.x-12,30),"赢过难度 %d" % best,20,fg,false,1)
+		words(Rect2(r.position.x+6,r.position.y+292,r.size.x-12,30),"Won on Difficulty %d" % best,20,fg,false,1)
 	option(id)
 	target(id,r)
 
 ## 三类物品挑一类：名字、一句话、三件招牌的图。选中的整格绿底。
 func kind_row(kinds: Array, picked: int, y: float) -> void:
 	var h: float = 1056-y
-	words(Rect2(24,y,1232,48),"这一局一定开哪一类物品（另外几类照旧随机）",30,PLUM,true)
+	words(Rect2(24,y,1232,48),"Pick one group. The rest are random.",30,PLUM,true)
 	for i: int in kinds.size():
 		var k: Dictionary = kinds[i]
 		var r := Rect2(24+i*416,y+56,400,h-56)
@@ -128,9 +128,9 @@ func kind_row(kinds: Array, picked: int, y: float) -> void:
 		var icon := Rect2(r.position.x+16,r.position.y+14,64,64)
 		mark("families",str(k.get("fam","")),icon,on)
 		words(Rect2(r.position.x+92,r.position.y+10,r.size.x-104,72),str(k.get("name","")),40,fg,true)
-		var note: String = "上一局没开过" if k.get("new",false) else ""
+		var note: String = "New this run" if k.get("new",false) else ""
 		if k.get("few",false):
-			note += ("　" if note != "" else "") + "图鉴里见得最少"
+			note += ("  " if note != "" else "") + "Least seen"
 		var ty: float = r.position.y+92
 		if note != "":
 			words(Rect2(r.position.x+16,ty,r.size.x-32,36),note,22,fg if on else PLUM)
@@ -163,12 +163,12 @@ func choice(i: int, op: Dictionary) -> void:
 	if selected == i:
 		slab(r,GREEN,-6)
 	var form: int = form_number(op,i)
-	if not draw_form(form,Rect2(r.position.x+50,r.position.y+24,300,270),op.locked):
+	if not draw_form(form,Rect2(r.position.x+50,r.position.y+14,300,259),op.locked):
 		handle_shape(form,Vector2(r.position.x+75,r.position.y+60),op.locked)
 	var fg: Color = PAPER if selected == i else INK
-	words(Rect2(r.position.x+10,r.position.y+306,r.size.x-20,64),form_name(op,i),38,fg,true,1)
+	words(Rect2(r.position.x+10,r.position.y+281,r.size.x-20,61),form_name(op,i),38,fg,true,1)
 	if op.locked:
-		words(Rect2(r.position.x+16,r.position.y+372,r.size.x-32,86),"解锁："+str(op.unlock),24,fg,false,1,2)
+		words(Rect2(r.position.x+16,r.position.y+346,r.size.x-32,112),"Unlock: "+str(op.unlock),24,fg,false,1,3)
 	option(id)
 	target(id,r)
 

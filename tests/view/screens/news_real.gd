@@ -9,7 +9,7 @@ func run() -> void:
 		var v: Dictionary = RunFlow.view(state)
 		var go := -1
 		for o: Dictionary in v.body.get("options",[]):
-			if o.kind == "事" and str(o.get("name","")) == "凑数":
+			if o.kind == "事" and str(o.get("name","")) == "Filling In":
 				go = int(o.i)
 		if go < 0:
 			continue
@@ -17,7 +17,7 @@ func run() -> void:
 		v = RunFlow.view(state)
 		var pick := -1
 		for c: Dictionary in v.body.get("choices",[]):
-			if str(c.text).contains("接住浅浅"):
+			if str(c.text).contains("Take Drip"):
 				pick = int(c.i)
 		if pick < 0:
 			continue

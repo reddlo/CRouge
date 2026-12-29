@@ -1,10 +1,14 @@
 {
   "v": 3,
-  "about": "名词解释（15-plain-text：怪词直接换掉，不再解释；只收换完以后还要一句话才懂的词，最多 30 个）。键就是词本身，卡面 terms 数组按卡面顺序列这些键。text 一句大白话，28 字以内，带数的写 rules：[[规则键, 单位]]，check.py 从 data/rules.json 取数对。old 是旧键到新键的对照，引擎和界面换完卡面的 terms 就删；null 的旧词不再收，卡面直接写大白话。 list 分两组：物品说明里的词（卡面会出现，32 个以内）和其他（别的画面用）。",
+  "about": "名词解释（22-english 第 2 节）。键是编号，存档和引擎靠它，不给玩家看；show 是给玩家看的词；forms 是它在句子里的英文词形，卡面靠它上色和列名词（Phrase.marks_of、term_hits），整词认、不分大小写；text 一两句人话，带数的写 rules：[[规则键, 单位]]，check.py 从 data/rules.json 取数对。old 是旧键到新键的对照。list 分两组：物品说明里的词（卡面会出现，32 个以内）和其他（别的画面用）。",
   "terms": {
     "桶": {
-      "show": "桶",
-      "text": "更重的一方装水，先装满 3 桶赢；一桶最快也要几秒；装满的不丢，没满的离水就丢。",
+      "show": "Bucket",
+      "forms": [
+        "bucket",
+        "buckets"
+      ],
+      "text": "When you're heavier, your buckets go into the water and fill. Fill 3 first to win. Full buckets stay full.",
       "pic": "跷跷板两头挂着桶",
       "group": "胜负",
       "rules": [
@@ -16,15 +20,22 @@
       "list": "物品说明"
     },
     "重量": {
-      "show": "重量",
-      "text": "哪一边的总重大，哪一边就往下沉。",
+      "show": "Weight",
+      "forms": [
+        "weight"
+      ],
+      "text": "The side with more weight goes down.",
       "pic": "跷跷板一头低",
       "group": "胜负",
       "list": "物品说明"
     },
     "金币": {
-      "show": "金币",
-      "text": "开局时剩下的金币变成重量，每枚算 4，最多算 20 枚。",
+      "show": "Coin",
+      "forms": [
+        "coin",
+        "coins"
+      ],
+      "text": "Coins you still have at the start of a fight add 4 weight each, for up to 20 coins.",
       "pic": "一摞金币压在板上",
       "group": "胜负",
       "rules": [
@@ -40,8 +51,11 @@
       "list": "物品说明"
     },
     "内侧": {
-      "show": "内侧",
-      "text": "靠中心的三格，重量照原样算（×1）。",
+      "show": "Inner",
+      "forms": [
+        "inner"
+      ],
+      "text": "The 3 slots closest to the center. Weight counts x1 here.",
       "pic": "板中间三格",
       "group": "位置",
       "rules": [
@@ -57,8 +71,11 @@
       "list": "物品说明"
     },
     "中间": {
-      "show": "中间",
-      "text": "中间的三格，重量算两倍（×2）。",
+      "show": "Middle",
+      "forms": [
+        "middle"
+      ],
+      "text": "The 3 slots in the middle. Weight counts x2 here.",
       "pic": "板中段三格",
       "group": "位置",
       "rules": [
@@ -70,8 +87,12 @@
       "list": "物品说明"
     },
     "外侧": {
-      "show": "外侧",
-      "text": "最外面的三格，重量算三倍（×3）。",
+      "show": "Outer",
+      "forms": [
+        "outer",
+        "outermost"
+      ],
+      "text": "The 3 slots at the far end. Weight counts x3 here.",
       "pic": "板外头三格",
       "group": "位置",
       "rules": [
@@ -83,29 +104,44 @@
       "list": "物品说明"
     },
     "方块": {
-      "show": "方块",
-      "text": "放下以后就不动，不会滚。",
+      "show": "Block",
+      "forms": [
+        "block",
+        "blocks"
+      ],
+      "text": "It stays where it lands and never rolls.",
       "pic": "方块",
       "group": "块",
       "list": "物品说明"
     },
     "圆球": {
-      "show": "圆球",
-      "text": "会往低处滚，滚出板子就没了。",
+      "show": "Ball",
+      "forms": [
+        "ball",
+        "balls"
+      ],
+      "text": "It rolls to the low side, and it's gone if it rolls off the end.",
       "pic": "圆球",
       "group": "块",
       "list": "物品说明"
     },
     "泥巴": {
-      "show": "泥巴",
-      "text": "不会滚，会粘住旁边的圆球。",
+      "show": "Mud",
+      "forms": [
+        "mud"
+      ],
+      "text": "It doesn't roll, and balls next to it get stuck.",
       "pic": "一摊泥巴",
       "group": "块",
       "list": "物品说明"
     },
     "气泡": {
-      "show": "气泡",
-      "text": "贴在板子下面，让那一边变轻，每秒漏掉 5%。",
+      "show": "Bubble",
+      "forms": [
+        "bubble",
+        "bubbles"
+      ],
+      "text": "It sits under a zone and makes that side lighter. It leaks 5% every second.",
       "pic": "板下一串气泡",
       "group": "块",
       "rules": [
@@ -117,134 +153,216 @@
       "list": "物品说明"
     },
     "触发": {
-      "show": "触发",
-      "text": "照卡上写的做一次；被别的事引起的，同一件物品 2 秒内只算一次。",
+      "show": "Trigger",
+      "forms": [
+        "trigger",
+        "triggers",
+        "triggered"
+      ],
+      "text": "The item does what its card says. When something else sets it off, that works at most once every 2s.",
       "pic": "物品鼓一下",
       "group": "动作",
       "list": "物品说明"
     },
     "减速": {
-      "show": "减速",
-      "text": "速度减半；刚恢复的 2 秒内，不会再被减速。",
+      "show": "Slow",
+      "forms": [
+        "slow",
+        "slows",
+        "slowed",
+        "slowing"
+      ],
+      "text": "Its timer runs at half speed. After that, it can't be slowed again for 2s.",
       "pic": "物品上一团泥",
       "group": "动作",
       "list": "物品说明"
     },
     "封住": {
-      "show": "封住",
-      "text": "停下不动，到时间就恢复；刚恢复的 2 秒内不会再被封住。",
+      "show": "Freeze",
+      "forms": [
+        "freeze",
+        "freezes",
+        "frozen",
+        "unfreezes",
+        "unfreeze"
+      ],
+      "text": "It stops for a while. After that, it can't be frozen again for 2s.",
       "pic": "盖子压着",
       "group": "动作",
       "list": "物品说明"
     },
     "加速": {
-      "show": "加速",
-      "text": "带秒数的是那几秒里速度加倍；写「整场加速」的是整场都快那么多。",
+      "show": "Speed up",
+      "forms": [
+        "speed up",
+        "speeds up",
+        "sped up",
+        "faster"
+      ],
+      "text": "Its timer runs at double speed for that long. If the card says \"for the fight\", it stays faster until the end.",
       "pic": "物品口张大",
       "group": "动作",
       "list": "物品说明"
     },
     "快进": {
-      "show": "快进",
-      "text": "计时往前走几秒，更快触发；大物品和离得远的，快进得少一些。",
+      "show": "Skip ahead",
+      "forms": [
+        "skip ahead",
+        "skips ahead",
+        "skipped",
+        "skip",
+        "skips"
+      ],
+      "text": "Its timer jumps ahead, so it triggers sooner. Big or far away items skip less.",
       "pic": "钟往前拨",
       "group": "动作",
       "list": "物品说明"
     },
     "快进过头": {
-      "show": "快进过头",
-      "text": "快进的秒数超过还要等的时间，多出来的会转给旁边的物品（一般是右边）。",
+      "show": "Extra time",
+      "forms": [
+        "extra time"
+      ],
+      "text": "Time left over when a skip is longer than the wait. It goes to the item next to it, usually the one on the right.",
       "pic": "钟拨过了头",
       "group": "动作",
       "list": "物品说明"
     },
     "白白浪费": {
-      "show": "白白浪费",
-      "text": "快进过头多出来的秒数，右边没有物品接得住，就浪费了。",
+      "show": "Wasted time",
+      "forms": [
+        "wasted time",
+        "wasted"
+      ],
+      "text": "Extra time that no item on the right can use. It is lost.",
       "pic": "钟拨过头落空",
       "group": "动作",
       "list": "物品说明"
     },
     "委托": {
-      "show": "委托",
-      "text": "居民托你带的东西，放在大物品里，几天内送到就有报酬。",
+      "show": "Delivery",
+      "forms": [
+        "delivery",
+        "deliveries"
+      ],
+      "text": "A neighbor asks you to carry something inside a big item. Get it there in time and you get paid.",
       "pic": "托付的包袱",
       "group": "物品",
       "list": "其他"
     },
     "提前触发": {
-      "show": "提前触发",
-      "text": "不等时间到就触发，威力按已经走过的进度算，然后重新计时。",
+      "show": "Trigger early",
+      "forms": [
+        "triggers early",
+        "trigger early"
+      ],
+      "text": "It triggers before its timer is done. The less time it has run, the weaker it is. Then the timer starts over.",
       "pic": "钟没走完就响",
       "group": "动作",
       "list": "物品说明"
     },
     "差不多重": {
-      "show": "差不多重",
-      "text": "两边差得很少，谁的桶都碰不到水；差多了才算更重。",
+      "show": "About even",
+      "forms": [
+        "about even",
+        "levels out"
+      ],
+      "text": "Both sides weigh almost the same, so nobody's bucket reaches the water.",
       "pic": "跷跷板放平",
       "group": "块",
       "list": "物品说明"
     },
     "倒退": {
-      "show": "倒退",
-      "text": "计时往回退几秒，要多等一会儿。",
+      "show": "Go back",
+      "forms": [
+        "go back",
+        "goes back"
+      ],
+      "text": "Its timer goes back, so it takes longer to trigger.",
       "pic": "钟往回拨",
       "group": "动作",
       "list": "物品说明"
     },
     "固定": {
-      "show": "固定",
-      "text": "不会滚，也推不走，只能被削掉；挑最重的一堆时，不算固定住的部分。",
+      "show": "Pin",
+      "forms": [
+        "pin",
+        "pins",
+        "pinned"
+      ],
+      "text": "It can't roll or be pushed, but it can still be cut. Pinned weight doesn't count when picking the heaviest pile.",
       "pic": "钉子钉住",
       "group": "动作",
       "list": "物品说明"
     },
     "攒": {
-      "show": "攒",
-      "text": "物品先攒着一些重量，不算在板上，之后一次放下来。",
+      "show": "Save",
+      "forms": [
+        "save",
+        "saves",
+        "saved"
+      ],
+      "text": "The item keeps this weight inside. It only counts once the item drops it.",
       "pic": "块进物品",
       "group": "动作",
       "list": "物品说明"
     },
     "挡板": {
-      "show": "挡板",
-      "text": "圆球滚到这里会停下。",
+      "show": "Wall",
+      "forms": [
+        "wall"
+      ],
+      "text": "Your balls stop here.",
       "pic": "板上竖着一条挡板",
       "group": "标签",
       "list": "物品说明"
     },
     "尖刺": {
-      "show": "尖刺",
-      "text": "这件物品放下的块，会先戳破下面的气泡。",
+      "show": "Spike",
+      "forms": [
+        "spike"
+      ],
+      "text": "Pieces from this item pop your bubbles below first.",
       "pic": "尖底",
       "group": "标签",
       "list": "物品说明"
     },
     "防减速": {
-      "show": "防减速",
-      "text": "这件物品不会被减速。",
+      "show": "No Slow",
+      "forms": [
+        "no slow"
+      ],
+      "text": "This item can't be slowed.",
       "pic": "光滑的口",
       "group": "标签",
       "list": "物品说明"
     },
     "嘲讽": {
-      "show": "嘲讽",
-      "text": "对方会优先选中它。",
+      "show": "Bait",
+      "forms": [
+        "bait"
+      ],
+      "text": "They pick this item first.",
       "pic": "举旗",
       "group": "标签",
       "list": "其他"
     },
     "放进去": {
-      "show": "放进去",
-      "text": "大物品里能放一件小物品，大的触发时小的也触发。",
+      "show": "Inside",
+      "forms": [
+        "inside"
+      ],
+      "text": "A big item can hold a small one, and both trigger together.",
       "pic": "大物品里套着小物品",
       "group": "物品",
       "list": "物品说明"
     },
     "大容量": {
-      "show": "大容量",
-      "text": "放在它里面的小物品效果更强，最多到 150%。",
+      "show": "Roomy",
+      "forms": [
+        "roomy"
+      ],
+      "text": "The small item inside is stronger, up to 150%.",
       "pic": "大肚坛",
       "group": "标签",
       "rules": [
@@ -256,50 +374,78 @@
       "list": "物品说明"
     },
     "等级": {
-      "show": "等级",
-      "text": "物品分 1 到 4 级，越高越强。",
+      "show": "Level",
+      "forms": [
+        "level",
+        "levels"
+      ],
+      "text": "Items go from level 1 to level 4 and get stronger each time.",
       "pic": "一到四道刻口",
       "group": "物品",
       "list": "其他"
     },
     "合成升级": {
-      "show": "合成升级",
-      "text": "两件相同的物品合成高一级的一件。",
+      "show": "Merge",
+      "forms": [
+        "merge",
+        "merges"
+      ],
+      "text": "Two of the same item make one that is a level higher.",
       "pic": "两件叠成一件",
       "group": "物品",
       "list": "其他"
     },
     "配件": {
-      "show": "配件",
-      "text": "装在物品上，换掉它的一部分效果。",
+      "show": "Part",
+      "forms": [
+        "part",
+        "parts"
+      ],
+      "text": "You put it on an item to change part of what it does.",
       "pic": "物品上加一截",
       "group": "物品",
       "list": "其他"
     },
     "强化": {
-      "show": "强化",
-      "text": "物品经历过的事留下的加成，每件最多 3 个。",
+      "show": "Perk",
+      "forms": [
+        "perk",
+        "perks"
+      ],
+      "text": "A bonus an item gets from something it went through. An item can have 3.",
       "pic": "物品上三道印",
       "group": "物品",
       "list": "其他"
     },
     "缺陷": {
-      "show": "缺陷",
-      "text": "物品自带的负面效果，可以找倒倒去掉。",
+      "show": "Flaw",
+      "forms": [
+        "flaw",
+        "flaws"
+      ],
+      "text": "Something bad that comes with the item. Flip can fix it.",
       "pic": "物品上一道裂",
       "group": "物品",
       "list": "其他"
     },
     "木板": {
-      "show": "木板",
-      "text": "铺在跷跷板上，整局都有效。",
+      "show": "Plank",
+      "forms": [
+        "plank",
+        "planks"
+      ],
+      "text": "You lay it on your side of the seesaw, and it works for the whole run.",
       "pic": "跷跷板上铺一块木板",
       "group": "物品",
       "list": "其他"
     },
     "水位": {
-      "show": "水位",
-      "text": "开战 8 秒后，水位每 2 秒涨一次，越高越容易装到水。",
+      "show": "Water level",
+      "forms": [
+        "water rises",
+        "the water"
+      ],
+      "text": "After 8s the water rises every 2s. The higher it is, the easier it is to fill.",
       "pic": "水面线往上走",
       "group": "胜负",
       "rules": [
@@ -315,71 +461,109 @@
       "list": "物品说明"
     },
     "一堆": {
-      "show": "一堆",
-      "text": "每边分三段；同一段里同一种块叠在一起，算作一堆。",
+      "show": "Pile",
+      "forms": [
+        "pile",
+        "piles"
+      ],
+      "text": "Pieces of the same kind in the same zone make one pile.",
       "pic": "一堆块",
       "group": "块",
       "list": "物品说明"
     },
     "倍数": {
-      "show": "倍数",
-      "text": "重量内侧算 1 倍，中间 2 倍，外侧 3 倍；多算、少算一次是加减 1 倍。",
+      "show": "Zone count",
+      "forms": [
+        "counts"
+      ],
+      "text": "Weight counts x1 in Inner, x2 in Middle and x3 in Outer. One more time or one less time changes that by 1.",
       "pic": "三段标着 ×1 ×2 ×3",
       "group": "位置",
       "list": "物品说明"
     },
     "推": {
-      "show": "推",
-      "text": "把块挪到相邻的一段；从外侧推出去就掉水，推过中心就归另一方。",
+      "show": "Push",
+      "forms": [
+        "push",
+        "pushed",
+        "pushes"
+      ],
+      "text": "Moves a piece to the next zone. From the outer zone it falls in the water. At the center it stops, unless the card says it goes past.",
       "pic": "箭头推一堆",
       "group": "块",
       "list": "物品说明"
     },
     "削掉": {
-      "show": "削掉",
-      "text": "重量直接减少。",
+      "show": "Cut",
+      "forms": [
+        "cut",
+        "cuts"
+      ],
+      "text": "That much weight is gone.",
       "pic": "一堆被削掉一截",
       "group": "块",
       "list": "其他"
     },
     "复制": {
-      "show": "复制",
-      "text": "照它的样子再做一遍，重量按写的百分比算。",
+      "show": "Copy",
+      "forms": [
+        "copy",
+        "copies"
+      ],
+      "text": "It does the same thing as that item, at the power shown.",
       "pic": "两件一样的效果",
       "group": "动作",
       "list": "物品说明"
     },
     "吃掉": {
-      "show": "吃掉",
-      "text": "把块从板上拿走，先攒在这件物品里。",
+      "show": "Eat",
+      "forms": [
+        "eat",
+        "eats"
+      ],
+      "text": "Takes weight off the seesaw and saves it inside the item.",
       "pic": "一堆被吃进物品",
       "group": "块",
       "list": "物品说明"
     },
     "正对面": {
-      "show": "正对面",
-      "text": "对方架子上同一个位置的物品。",
+      "show": "Across",
+      "forms": [
+        "across from it",
+        "item across"
+      ],
+      "text": "The item in the same slot on the other shelf.",
       "pic": "两排架子同一格连线",
       "group": "位置",
       "list": "物品说明"
     },
     "掉水": {
-      "show": "掉水",
-      "text": "离开板子掉进水里，就不再算重量。",
+      "show": "Falls in the water",
+      "forms": [
+        "falls in the water",
+        "into the water",
+        "back from the water"
+      ],
+      "text": "It's off the seesaw, so its weight doesn't count anymore.",
       "pic": "块落进水里",
       "group": "块",
       "list": "物品说明"
     },
     "放": {
-      "show": "放",
-      "text": "没写放哪里，就放在它下方；没写是谁的，就是我方；没写哪一堆，就选最重的一堆。",
+      "show": "Drop",
+      "forms": [
+        "drop",
+        "drops"
+      ],
+      "text": "A piece lands below the item unless the card says where. If the card names no side, it means yours.",
       "pic": "物品下方箭头",
       "group": "位置",
       "list": "物品说明"
     },
     "帮人": {
-      "show": "帮人",
-      "text": "第三天晚上，你帮得最多的那位居民决定商店新开哪一类物品。",
+      "show": "Helping",
+      "forms": [],
+      "text": "On Night 3, the neighbor you helped the most picks a new kind of item for the shops.",
       "pic": "居民身边多一道记号",
       "group": "物品",
       "list": "其他"

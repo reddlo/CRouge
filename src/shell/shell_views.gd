@@ -100,7 +100,7 @@ static func shell_act(what: String, a: Dictionary, m: Node) -> void:
 static func _setting(a: Dictionary, m: Node) -> void:
 	var key := str(a.get("key", ""))
 	if not Store.DEFAULTS.has(key) or key == "guide_done":
-		m.stage.show_error("没有这一项设置")
+		m.stage.show_error("No such setting")
 		return
 	m.prefs[key] = m.store._typed(key, a.get("value", Store.DEFAULTS[key]))
 	Prefs.apply(m.prefs, m.args.has("windowed"), key)

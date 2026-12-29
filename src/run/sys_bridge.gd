@@ -3,6 +3,7 @@ class_name RunSys
 ## 升档、套、取出、换件、拆件、凹痕、托付、板材、毛病、提法全走功能系统；这里只管把结果放回状态。
 
 const LOOSE_MAX := 6
+const NO_ITEM := "No such item"
 
 
 static func db() -> Dictionary:
@@ -41,12 +42,12 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	var ha := RunShelf.get_item(state, a)
 	var hb := RunShelf.get_item(state, b)
 	if ha.is_empty() or hb.is_empty() or a == b:
-		return "要两件"
+		return "You need 2 items"
 	if not unlocked(state, "merge"):
 		return RunRules.lock_text(state, "merge")
 	for h in [ha, hb]:
 		if borrowed_why(h) != "":
-			return "只借今晚的，合不了"
+			return "Can't merge a borrowed item"
 	var r := SysOps.merge(ha, hb, keep, {}, opts(state))
 	if not r["ok"]:
 		return str(r["error"])
@@ -55,7 +56,7 @@ static func merge(state: Dictionary, a: int, b: int, keep: Array) -> String:
 	for ev in r["events"]:
 		if bool(ev.get("star", false)):
 			var tier := int(r["item"]["tier"])          # 真多了一种效果才写「解锁」，只是数字变大的写「更强：176 → 277」（第五轮试玩）
-			state["notes"].append("%s到了 %d 级，%s" % [RunData.item(str(ha["id"]))["name"], tier + 1, PhraseStar.star_note(str(ha["id"]), tier)])
+			state["notes"].append("%s is now level %d. %s" % [RunData.item(str(ha["id"]))["name"], tier + 1, PhraseStar.star_note(str(ha["id"]), tier)])
 	# b 没了：凡是指着 b 的托付（含挂着的）和欠条都改到 a（审查 功能系统 8）
 	for q in state["quests"]:
 		if int(q["uid"]) == b:
@@ -77,7 +78,7 @@ static func nest(state: Dictionary, uid: int, into: int, force: bool = false) ->
 	var host := RunShelf.get_item(state, into)
 	var inner := RunShelf.get_item(state, uid)
 	if host.is_empty() or inner.is_empty():
-		return "没有这件"
+		return NO_ITEM
 	for u in [uid, into]:
 		var lock := item_lock(state, u)
 		if lock != "":
@@ -94,15 +95,15 @@ static func nest(state: Dictionary, uid: int, into: int, force: bool = false) ->
 static func take_out(state: Dictionary, uid: int) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
-		return "没有这件"
+		return NO_ITEM
 	if bool(host.get("inner_locked", false)):
-		return "口系死了，拿不出来"
+		return "It's stuck shut"
 	var r := SysOps.take_out(host, {})
 	if not r["ok"]:
 		return str(r["error"])
 	var back: Dictionary = r["out"]
 	if not RunShelf.bag_free(state) and RunShelf.free_cell(state, RunShelf.cells_of(back)) == 0:
-		return "没地方放拿出来的那件"
+		return "No room to take it out"
 	put_back(state, r["item"])
 	RunShelf.place_new(state, back)
 	return ""
@@ -112,11 +113,11 @@ static func take_out(state: Dictionary, uid: int) -> String:
 static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	var host := RunShelf.get_item(state, uid)
 	if host.is_empty():
-		return "没有这件"
+		return NO_ITEM
 	if borrowed_why(host) != "":
-		return "只借今晚的物品，不能放委托"
+		return "A borrowed item can't carry a delivery"
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
-	if not r["ok"] and str(r["error"]) == "没有这个委托":
+	if not r["ok"] and not _sys_has(qid):
 		# 功能系统那份表里没有这件（编号对不上或还没收）：收下必成，只是没有肚里效果
 		var q := RunQuests.by_id(qid, state)
 		var out: Dictionary = host.duplicate(true)
@@ -137,8 +138,13 @@ static func accept(state: Dictionary, uid: int, qid: String) -> String:
 	return ""
 
 
+## 功能系统那份表里有没有这件委托。
+static func _sys_has(qid: String) -> bool:
+	return not (db().get("quests", {}).get(RunQuests.sys_id(qid), {}) as Dictionary).is_empty()
+
+
 ## replace 为空而痕满了，返回 DENT_FULL，由骨架弹出来让玩家挑。
-const DENT_FULL := "强化满了"
+const DENT_FULL := "dent_full"  # 只当记号用，不给玩家看
 
 
 static func deliver(state: Dictionary, uid: int, replace: String = "") -> String:
@@ -149,14 +155,15 @@ static func deliver(state: Dictionary, uid: int, replace: String = "") -> String
 		put_back(state, out)
 		return ""
 	var r := SysOps.deliver(host, replace, {}, opts(state))
-	if not r["ok"] and str(r["error"]).contains("挑") and replace == "":
+	if not r["ok"] and replace == "" and bool(SysOps.deliver(host, "skip", {}, opts(state))["ok"]):
+		# 「不留」能成、挑着换就不成：只差在强化满了（不看报错里写的字）
 		return DENT_FULL
 	if not r["ok"]:
 		return str(r["error"])
 	put_back(state, r["item"])
 	for ev in r.get("events", []):
 		if str(ev.get("k", "")) == "没留痕":
-			state["notes"].append("交货没留下痕：%s" % ev.get("why", "痕满了"))
+			state["notes"].append("No perk this time: %s" % ev.get("why", "no room"))
 	return ""
 
 
@@ -176,7 +183,7 @@ static func can_accept(state: Dictionary, uid: int, qid: String) -> bool:
 	if host.is_empty() or borrowed_why(host) != "":
 		return false
 	var r := SysOps.accept_quest(host, RunQuests.sys_id(qid), int(state["day"]), {})
-	return bool(r["ok"]) or str(r["error"]) == "没有这个委托"
+	return bool(r["ok"]) or not _sys_has(qid)
 
 
 ## 加一道凹痕：名字（尖）或编号（jian）都认。满了就不加，不顶掉旧的。
@@ -229,19 +236,19 @@ static func after_night(state: Dictionary, lost: bool, cause: String, rang: Arra
 		var h := RunShelf.get_item(state, int(ev.get("uid", 0)))
 		var nm := str(RunData.item(str(h.get("id", ""))).get("name", ""))
 		if ev.has("dent") or str(ev.get("k", "")) == "痕":
-			out.append("%s得到强化「%s」" % [nm, dent_info(ev.get("dent", ev.get("id", "")))["name"]])
+			out.append("%s gets the %s perk" % [nm, dent_info(ev.get("dent", ev.get("id", "")))["name"]])
 		elif str(ev.get("k", "")) == "没压出痕":
-			out.append("%s没得到强化：%s" % [nm, ev.get("why", "")])
+			out.append("%s got no perk: %s" % [nm, ev.get("why", "")])
 	return out
 
 
 ## 拆一件旧东西：口或底进 loose（最多 6 个，多的折钱），物品没了。
 static func scrap(state: Dictionary, uid: int, slot: String) -> String:
 	if not unlocked(state, "scrap"):
-		return "第四天才能拆"
+		return "Scrapping opens on day 4"
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
-		return "没有这件"
+		return NO_ITEM
 	var lock := item_lock(state, uid)
 	if lock != "":
 		return lock
@@ -267,16 +274,16 @@ static func place_out(state: Dictionary, items: Array) -> void:
 		if RunShelf.place_new(state, back) != "":
 			var pay := RunEconomy.sell_value(back)
 			state["money"] = int(state["money"]) + pay
-			state["notes"].append("%s没地方放，卖了 %d 金币" % [nm, pay])
+			state["notes"].append("No room for %s. Sold it for %s." % [nm, Plural.of(pay, "coin")])
 		else:
-			state["notes"].append("%s拿出来了" % nm)
+			state["notes"].append("Took out %s" % nm)
 
 
 static func add_loose(state: Dictionary, ref: Dictionary) -> void:
 	if state["loose"].size() >= LOOSE_MAX:
 		var pay := 1
 		state["money"] = int(state["money"]) + pay
-		state["notes"].append("配件放不下了，卖了 %d 金币" % pay)
+		state["notes"].append("No room for the part. Sold it for %s." % Plural.of(pay, "coin"))
 		return
 	state["loose"].append(ref)
 
@@ -288,14 +295,14 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 		return RunRules.lock_text(state, what)
 	var h := RunShelf.get_item(state, uid)
 	if h.is_empty():
-		return "没有这件"
+		return NO_ITEM
 	if borrowed_why(h) != "":
-		return "只借今晚的，换不了件"
+		return "Can't change a borrowed item's parts"
 	var r: Dictionary
 	if a.has("from"):
 		var donor := RunShelf.get_item(state, int(a["from"]))
 		if donor.is_empty() or int(a["from"]) == uid:
-			return "没有那件"
+			return "No such item"
 		var lock := item_lock(state, int(a["from"]))
 		if lock != "":
 			return lock
@@ -305,7 +312,7 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 	else:
 		var k := int(a.get("loose", -1))
 		if k < 0 or k >= state["loose"].size():
-			return "没有这个零件"
+			return "No such part"
 		r = SysOps.swap_part(h, slot, state["loose"][k], {}, opts(state))
 		if r["ok"]:
 			state["loose"].remove_at(k)
@@ -325,10 +332,10 @@ static func swap_part(state: Dictionary, uid: int, slot: String, a: Dictionary) 
 
 static func strip_flaw(state: Dictionary, uid: int, person: String) -> String:
 	if not unlocked(state, "flaw"):
-		return "第三局起才能修缺陷"
+		return "Fixing flaws opens in run 3"
 	var h := RunShelf.get_item(state, uid)
 	if borrowed_why(h) != "":
-		return "只借今晚的物品，不能修缺陷"
+		return "Can't fix a borrowed item"
 	var r := SysOps.strip_flaw(h, person, state["people"], {})
 	if not r["ok"]:
 		return str(r["error"])
@@ -359,14 +366,14 @@ static func def_known(hand: Dictionary) -> String:
 	var parts := RunData.parts()
 	for ab in b["def"].get("abil", []):
 		if not parts["triggers"].has(str(ab.get("on", ""))):
-			return "这样装规则层还认不得（%s），换一个" % ab.get("on", "")
+			return "That part doesn't work here (%s). Try another." % ab.get("on", "")
 		var cif: Variant = ab.get("if", [])
 		for c in (cif if cif is Array else [cif]):
 			if not parts["conditions"].has(str(c)):
-				return "这样装规则层还认不得（%s），换一个" % c
+				return "That part doesn't work here (%s). Try another." % c
 		for a in ab.get("do", []):
 			if not parts["actions"].has(str(a.get("a", ""))):
-				return "这样装规则层还认不得（%s），换一个" % a.get("a", "")
+				return "That part doesn't work here (%s). Try another." % a.get("a", "")
 	return ""
 
 
@@ -386,24 +393,10 @@ static func engine_knows(row: Dictionary) -> bool:
 
 static func lay_plank(state: Dictionary, id: String, seg: int) -> String:
 	var r := SysOps.lay_plank(state["planks"], id, seg, {})
-	if not r["ok"] and str(r["error"]).contains("只能铺在") and _seg_ok(id, seg):
-		# 功能系统的 put 拿整数段号去比 JSON 读进来的小数段号，永远对不上（已报给统筹）；这里先按整数比，自己铺。
-		var out: Array = state["planks"].filter(func(p): return int(p["seg"]) != seg)
-		out.append({"id": id, "seg": seg})
-		state["planks"] = out
-		return ""
 	if not r["ok"]:
 		return str(r["error"])
 	state["planks"] = r["planks"]
 	return ""
-
-
-static func _seg_ok(id: String, seg: int) -> bool:
-	var row: Dictionary = db().get("planks", {}).get(id, {})
-	for x in row.get("segs", [1, 2, 3]):
-		if int(x) == seg:
-			return true
-	return false
 
 
 ## 我这一边：Assemble 拼好每件，加上板材、mods（foe_calls_need 写到对面，arms 写到自己）。
@@ -435,13 +428,13 @@ static func item_lock(state: Dictionary, uid: int) -> String:
 		return why
 	for q in state.get("quests", []):
 		if int(q.get("uid", -1)) == uid and bool(q.get("hook", false)) and not bool(q.get("dead", false)):
-			return "身上挂着别人的委托，先交掉"
+			return "Deliver what it's carrying first"
 	return ""
 
 
 static func borrowed_why(h: Dictionary) -> String:
 	if bool(h.get("tonight_only", false)):
-		return "只借今晚的，动不了"
+		return "It's borrowed for tonight. You can't change it."
 	return ""
 
 

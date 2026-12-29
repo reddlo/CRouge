@@ -68,7 +68,7 @@ func move_fail_keeps_original() -> void:
 	RunSave.test_fault = "rename"
 	var r := RunSave.read_json(path)
 	RunSave.test_fault = ""
-	t.ok(not r.ok and str(r.error).contains("原文件保持不动"), "挪不走要说清楚")
+	t.ok(not r.ok and str(r.error).contains("left alone"), "挪不走要说清楚")
 	t.ok(FileAccess.file_exists(path), "挪不走时原档还在")
 
 
@@ -120,7 +120,7 @@ func old_build_run_rejected() -> void:
 		var state: Dictionary = s.load_run()
 		var said: Array = s.take_errors()
 		t.ok(state.is_empty(), "%s：旧包的局不接" % f)
-		t.ok(said.size() == 1 and str(said[0]).contains("旧版本的这一局无法继续"), "%s：标题上说清楚" % f)
+		t.ok(said.size() == 1 and str(said[0]).contains("older version"), "%s：标题上说清楚" % f)
 		t.ok(not s.has_run(), "%s：收起来以后标题上「接着压」不亮" % f)
 		t.ok(Array(DirAccess.get_files_at(dir)).any(func(n: String) -> bool: return n.contains("old-build")), "%s：那一局另存了" % f)
 
@@ -142,10 +142,10 @@ func meta_past_migrated() -> void:
 ## 12-27 为了图分得开换家什：只改名字、实物、闲话，编号不动。存档和跨局记录里只有编号，读回来以后卡上、图鉴、往局阵容都是新名字。
 func renamed_items_show_new_names() -> void:
 	var Store: Script = load("res://src/shell/store.gd")
-	var want := {"doudi": "鱼竿", "douyanban": "栅栏", "tiaoshuitong": "高脚杯", "shiziweng": "沙漏", "huojie": "船锚",
-		"yaoche": "摇篮", "nimuzi": "印章", "mendun": "灯塔", "hulupiao": "画架", "jiedou": "水龙头",   # 第二份改名（renames2.md）
-		"diaolan": "热气球", "wagou": "排水管", "menkan": "捕鼠夹", "xiantuan": "毛线团", "taigang": "弹簧", "menban": "大门",
-		"kongtanzi": "泡泡水", "wudigang": "投石机", "migang": "冰屋"}   # 第四份   # 追加四件、第三份
+	var want := {"doudi": "Fishing Rod", "douyanban": "Fence", "tiaoshuitong": "Tall Glass", "shiziweng": "Hourglass", "huojie": "Anchor",
+		"yaoche": "Cradle", "nimuzi": "Stamp", "mendun": "Lighthouse", "hulupiao": "Easel", "jiedou": "Water Tap",   # 第二份改名（renames2.md）
+		"diaolan": "Hot Air Balloon", "wagou": "Drain Pipe", "menkan": "Mouse Trap", "xiantuan": "Ball of Yarn", "taigang": "Spring", "menban": "Big Door",
+		"kongtanzi": "Bubble Wand", "wudigang": "Catapult", "migang": "Ice House"}   # 第四份   # 追加四件、第三份
 	var dir: String = t.temp_dir("renamed")
 	var state := RunFlow.new_run(5, "plain", 0, {})
 	var uid := 900
@@ -164,7 +164,7 @@ func renamed_items_show_new_names() -> void:
 	RunSave.write_json(RunSave.meta_path(dir), meta)
 	var m: Dictionary = Store.new(dir).load_meta()
 	var past: Array = m.past[0].by_day["3"].items
-	t.ok(past.size() == 2 and RunCards.card(past[0]).get("name", "") == "鱼竿", "往局阵容里的装球袋读回来叫鱼竿")
-	t.ok(past.size() == 2 and RunCards.card(past[1]).get("name", "") == "摇篮", "往局阵容里的摇车读回来叫摇篮，不当成旧包删掉的那只摇篮")
-	t.ok((m.seen as Array).has("mendun") and RunData.item("mendun").get("name", "") == "灯塔", "图鉴里见过的门墩读回来叫灯塔")
-	t.ok((m.seen as Array).has("douyanban") and RunData.item("douyanban").get("name", "") == "栅栏", "图鉴里见过的斗边板读回来叫栅栏")
+	t.ok(past.size() == 2 and RunCards.card(past[0]).get("name", "") == "Fishing Rod", "往局阵容里的装球袋读回来叫鱼竿")
+	t.ok(past.size() == 2 and RunCards.card(past[1]).get("name", "") == "Cradle", "往局阵容里的摇车读回来叫摇篮，不当成旧包删掉的那只摇篮")
+	t.ok((m.seen as Array).has("mendun") and RunData.item("mendun").get("name", "") == "Lighthouse", "图鉴里见过的门墩读回来叫灯塔")
+	t.ok((m.seen as Array).has("douyanban") and RunData.item("douyanban").get("name", "") == "Fence", "图鉴里见过的斗边板读回来叫栅栏")

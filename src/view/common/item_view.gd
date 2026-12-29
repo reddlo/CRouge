@@ -31,6 +31,7 @@ var _anchor := Rect2()  # 角标（等级、缺陷、强化、几个）挂靠的
 var _dents: Array[Texture2D] = []
 var _flaw: Texture2D
 var _dent_size: float = 0.0
+var _dent_list := false
 var _badge := Vector2.ZERO
 var _detail: bool = false
 var _has_flaw: bool = false
@@ -114,7 +115,7 @@ func _read_marks() -> void:
 		var shown := str(dent.get("name","")) if dent is Dictionary else ""
 		if shown == "" or shown == key:
 			shown = Art.mark_name("dents",key)
-		_dent_names.append(shown if shown else "强化")
+		_dent_names.append(shown if shown else "Perk")
 		_dent_texts.append(str(dent.get("text","")) if dent is Dictionary else "")
 	# 原始物品表里的 flaw 是字符串，未解锁时不能据此把毛病画回来。
 	var flaw: Variant = card.get("flaw")
@@ -145,8 +146,9 @@ func _arrange() -> void:
 	if _detail:
 		top = 48.0 if _flaw else 0.0
 		_dent_size = minf(77,(size.x-_badge.x-4)/maxi(1,_dents.size())-4)
+		_dent_list = Array(_dent_names).any(func(s: String) -> bool: return Cut.title().get_string_size(s,0,-1,24).x > _dent_size)
 		if not _dents.is_empty():
-			span.y -= 78
+			span.y -= 44*_dents.size()+4 if _dent_list else 78
 	elif _tiny:
 		span.x -= maxf(32 if _dents else 0,_badge.x)+2
 	else:
@@ -633,16 +635,15 @@ func _blank() -> void:
 		if water > 0:
 			draw_rect(Rect2(well.position.x, well.end.y - water * well.size.y,
 				well.size.x, water * well.size.y), Cut.WATER)
-	var label := str(card.get("name", card.get("id", "无名")))
+	var label := str(card.get("name", card.get("id", "Item")))
 	var inner := w-16
-	var point := mini(Cut.px(31), maxi(24, int(inner / maxi(1,label.length()))))
-	if inner < label.length() * point and h >= 102:
-		var split := ceili(label.length() * 0.5)
-		point = mini(Cut.px(27), maxi(24, int(inner/split)))
-		Cut.text(self, label.left(split), Rect2(5, 5, w-10, h*0.26), point, ink, true)
-		Cut.text(self, label.substr(split), Rect2(5, h*0.27, w-10, h*0.26), point, ink, true)
+	var point := Cut.px(31)
+	var rows := Cut.wrap(Cut.title(),label,point,inner)
+	if h >= 102 and rows.size() == 2:
+		for i: int in 2:
+			Cut.text(self,rows[i],Rect2(5,4+i*h*0.27,w-10,h*0.27),point,ink,true)
 	else:
-		Cut.text(self, label, Rect2(2, 0, w-4, h*0.56), point, ink, true)
+		Cut.text(self,label,Rect2(2,0,w-4,h*0.56),point,ink,true)
 	draw_set_transform(Vector2.ZERO)
 
 func _paint_details() -> void:
@@ -733,14 +734,14 @@ func icon_tips() -> Array[Dictionary]:
 		return out
 	for m: Dictionary in dent_marks():
 		if m.i >= 0:
-			out.append({"rect":m.rect,"title":"强化 · "+_dent_names[m.i],"text":_dent_texts[m.i]})
+			out.append({"rect":m.rect,"title":"Perk · "+_dent_names[m.i],"text":_dent_texts[m.i]})
 		else:
 			var rest := PackedStringArray()
 			for j: int in range(_dents.size()-int(m.more),_dents.size()):
 				rest.append(_dent_names[j])
-			out.append({"rect":m.rect,"title":"还有 %d 个强化" % int(m.more),"text":"、".join(rest)})
+			out.append({"rect":m.rect,"title":"More perks: %d" % int(m.more),"text":", ".join(rest)})
 	if _has_flaw and _flaw and not bool(card.get("hide_flaw",false)):
-		out.append({"rect":flaw_rect(),"title":"缺陷 · "+_flaw_name,"text":_flaw_text})
+		out.append({"rect":flaw_rect(),"title":"Flaw · "+_flaw_name,"text":_flaw_text})
 	return out
 
 func _mouth_rect(u: float) -> Rect2:
@@ -765,6 +766,8 @@ func dent_texture(i: int) -> Texture2D:
 func dent_rect(i: int) -> Rect2:
 	if not _detail or i<0 or i>=_dents.size():
 		return Rect2()
+	if _dent_list:
+		return Rect2(0,size.y-44*(_dents.size()-i),size.x-_badge.x-6,41)
 	var start := (size.x-_badge.x-(_dent_size+4)*_dents.size())*0.5
 	return Rect2(roundf(start+i*(_dent_size+4)),size.y-76,_dent_size,76)
 
@@ -849,11 +852,13 @@ func _draw_marks() -> void:
 	for i: int in _dents.size():
 		var rect := dent_rect(i)
 		Cut.slab(_over,rect,Cut.PAPER,2)
-		var edge := minf(42,rect.size.x-4)
-		var p := Vector2(rect.get_center().x-edge/2,rect.position.y+2)
+		var edge := minf(36 if _dent_list else 42,rect.size.x-4)
+		var p := Vector2(3 if _dent_list else rect.get_center().x-edge/2,rect.position.y+2)
 		if _dents[i]:
 			_over.draw_texture_rect(_dents[i],Rect2(p,Vector2.ONE*edge),false)
 		var caption := Rect2(rect.position+Vector2(0,43),Vector2(rect.size.x,32))
+		if _dent_list:
+			caption = rect.grow_individual(-42,0,-3,0)
 		Cut.text(_over,_dent_names[i],caption,Cut.px(),Cut.INK,true)
 
 func _draw_contents(u: float) -> void:

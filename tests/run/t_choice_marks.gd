@@ -15,10 +15,10 @@ func run_all(tester: Object) -> void:
 	# 生成的句子本身：帮人第三天前写清牵动什么，下文写清什么时候
 	var s := RunFlow.new_run(77, "plain", 0, {})
 	var m := RunMarks.of_choice(s, [{"help": "倒倒"}], {})
-	t.ok(m == ["＋%s的店到明晚为止每件便宜 1 金币" % RunWords.who_show("倒倒")], "帮人写当场给的好处（统筹 12-27）：%s" % str(m))
+	t.ok(m == ["+%s: 1 coin off till tomorrow night" % RunWords.shop_name("倒倒")], "帮人写当场给的好处（统筹 12-27）：%s" % str(m))
 	var m2 := RunMarks.of_choice(s, [], {}, [{"after": "next_morning", "until": "once", "say": {"who": "垫子", "text": "x"}}])
 	t.ok(m2 == [RunMarks.NONE], "只说一句话的下文说不清好坏，不写（统筹 12-27）：%s" % str(m2))
 	var m3 := RunMarks.of_choice(s, [{"flag": "x.随便"}], {})
 	t.ok(m3 == [RunMarks.NONE], "标记说不清好坏，不写（统筹 12-27）：%s" % str(m3))
 	var m4 := RunMarks.of_choice(s, [{"flag": "封口.谈成"}], {})
-	t.ok(m4 == ["－打赢第八晚后，少一个结局可选"], "结局要看的标记写清后果：%s" % str(m4))
+	t.ok(m4 == ["-One less ending after Night 8"], "结局要看的标记写清后果：%s" % str(m4))

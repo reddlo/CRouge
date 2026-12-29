@@ -230,7 +230,7 @@ static func _parts(s: Dictionary, ch: Dictionary, bind: Dictionary) -> Dictionar
 			continue
 		if RunMarks.is_good(k, v[k]):
 			good.append(t)
-		elif k == "away" and t.contains("得到强化"):
+		elif k == "away" and t.contains(" perk"):
 			good.append(t)  # 寄存：送走是代价，回来时的强化是好处，算好处
 		elif (RunMarks.is_loss(k, v[k]) and k != "person") or COST_VERBS.has(k):
 			cost.append(t)

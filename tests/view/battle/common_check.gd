@@ -13,12 +13,15 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	Cut.record_text = true
 	var pane := PanelInk.new()
 	pane.size = Vector2(1920,1080)
 	root.add_child(pane)
 	pane.theme = Cut.make()
 	assert(Cut.title().fallbacks.is_empty())
-	for label: String in ["标题","暂停","继续","里田","一二三","粗刻","板子","赢了","按住"]:
+	for ch: String in "Iil 0123456789 +40 weight · Outer ×3 at 7 slots":
+		assert(Cut.body().has_char(ch.unicode_at(0)),ch)
+	for label: String in ["Title","Pause","Continue","Shelf","123","Fight","Plank","Won","Hold"]:
 		for i: int in label.length():
 			assert(Cut.title().has_char(label.unicode_at(i)),label)
 	var catalog := Fixtures.items()
@@ -36,19 +39,21 @@ func _run() -> void:
 			item.set_mouth(state)
 			item.set_water(1.5)
 			assert(item.water == 1.0 and item.mouth == state)
-	item.setup({"id":"no_such_item", "name":"秤砣"}, "shelf")
+	item.setup({"id":"no_such_item", "name":"Iron Weight"}, "shelf")
 	item.flash()
 	var tip := Card.new()
 	pane.add_child(tip)
-	tip.setup({"id":"gundan", "name":"滚蛋", "tags":["圆"], "secs":3, "tier":1,
-		"lines":[{"on":"接满","do":"落圆 16","to":"正下方","old":13}],
-		"star":{"tier":2,"on":false,"text":"低着时，落在外一段"}})
-	var button := ButtonInk.new("买下", true)
+	tip.setup({"id":"gundan", "name":"Wooden Egg", "tags":["圆"], "secs":3, "tier":1,
+		"lines":[{"on":"Every 3s:","do":"drop a 16 ball.","to":"","old":13}],
+		"star":{"tier":2,"on":false,"text":"When lower, drop it one zone farther out."}})
+	var button := ButtonInk.new("Buy", true)
 	pane.add_child(button)
-	button.lock("块不够")
+	button.lock("Not enough coins.")
 	assert(button.disabled)
 	pane.add_child(Tag.new())
 	await process_frame
 	await process_frame
-	print("COMMON_PASS ", 4, " names=",catalog.size()," glyphs=", Cut.body().has_char("水".unicode_at(0)))
-	quit()
+	var bad := Cut.check_english("common")
+	if not bad:
+		print("COMMON_PASS ",4," names=",catalog.size())
+	quit(1 if bad else 0)

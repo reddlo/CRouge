@@ -11,13 +11,15 @@ const IO := preload("res://src/rules/data_io.gd")
 
 const MODS := [{}, {"flat": 3, "pct": 15}, {"belly": 130, "plank": 120}, {"flat": 7, "belly": 108}]
 ## 剧情线词表还没推到这条分支时，先认 glossary 的键加上已经约好要补的这几个
-const PENDING_TERMS := ["按近一段算", "接雨", "捞", "借座", "按住", "吹", "放债", "抖", "催", "递", "捎"]
-const BAD := ["→", "随后", "<mod>", "{", "}", "<null>", "null", "负数", "拍", "开发", "响", "落方", "接满"]
+const PENDING_TERMS := []
+const BAD := ["→", "<mod>", "{", "}", "<null>", "null"]
+## 中文字和中文标点
+const CJK := "[\\x{3000}-\\x{303f}\\x{3400}-\\x{9fff}\\x{ff00}-\\x{ffef}]"
 
 
 static func run() -> bool:
 	var cat: RefCounted = CatalogT.default_catalog()
-	var re := RegEx.create_from_string("重 ([0-9]+) 的")
+	var re := RegEx.create_from_string("drop (?:an? )?([0-9]+) (?:block|ball|mud|piece)\\b")
 	var bad: Array = []
 	var tested := 0
 	var ids: Array = cat.items.keys()
@@ -106,10 +108,10 @@ static func _check(side: Dictionary, re: RegEx, inner: bool) -> String:
 	return "一场里没落过"
 
 
-## 全表的卡片（四档，带板材的阵容）和零件表的 cn、card、short：不许有占位符、开发备注、英文。
+## 全表的卡片（四档，带板材的阵容）和零件表的 card 系列：不许有占位符、中文。
 static func _leaks(cat: RefCounted) -> Array:
 	var out: Array = []
-	var ascii := RegEx.create_from_string("[A-Za-z_]")
+	var cjk := RegEx.create_from_string(CJK)
 	for id in cat.items:
 		for tier in 4:
 			for l in PhraseT.item_lines(id, tier):
@@ -117,8 +119,8 @@ static func _leaks(cat: RefCounted) -> Array:
 				for w in BAD:
 					if text.contains(w):
 						out.append("%s 档%d 卡面有「%s」：%s" % [id, tier, w, text])
-				if ascii.search(text) != null:
-					out.append("%s 档%d 卡面有英文：%s" % [id, tier, text])
+				if cjk.search(text) != null:
+					out.append("%s 档%d 卡面有中文：%s" % [id, tier, text])
 	var planks: Variant = IO.load_json("res://data/systems/planks.json")   # 板材（功能系统线的表）也拼一遍
 	for row in (planks if planks is Array else []):
 		var def := {"id": row["id"], "name": row["name"], "cells": 1, "secs": 6, "rain": "none",
@@ -131,18 +133,18 @@ static func _leaks(cat: RefCounted) -> Array:
 			for w in BAD:
 				if text.contains(w):
 					out.append("板材 %s 卡面有「%s」：%s" % [row["id"], w, text])
-			if ascii.search(text) != null:
-				out.append("板材 %s 卡面有英文：%s" % [row["id"], text])
+			if cjk.search(text) != null:
+				out.append("板材 %s 卡面有中文：%s" % [row["id"], text])
 	var parts := PhraseT.parts()
 	for table in ["actions", "triggers", "conditions"]:
 		for key in parts[table]:
 			if key.begins_with("_"):
 				continue
-			for field in ["cn", "card", "short"]:
-				var s: String = str(parts[table][key].get(field, ""))
-				var bare := RegEx.create_from_string("\\{[a-z]+\\}").sub(s, "", true)
-				if ascii.search(bare) != null or bare.contains("负数") or bare.contains("第声"):
-					out.append("零件表 %s.%s.%s 有开发备注：%s" % [table, key, field, s])
+			for field in parts[table][key]:             # cn、note 是给开发看的，不上画面
+				if not (str(field).begins_with("card") or str(field).begins_with("limit")):
+					continue
+				if cjk.search(str(parts[table][key][field])) != null:
+					out.append("零件表 %s.%s.%s 还是中文：%s" % [table, key, field, parts[table][key][field]])
 	return out
 
 
@@ -191,7 +193,7 @@ static func nth_cases(cat: RefCounted) -> Array:
 		for ab in c.abils:
 			if ab.nth > 0 and ab.on in ["rise"]:
 				var text := str(PhraseT.item_lines(id, 0))
-				if not text.contains("第") or text.contains("每次涨水"):
+				if not text.contains("The %s time the water rises" % PhraseT.A.nth(ab.nth)):
 					bad.append("%s：第 %d 次涨水写成了 %s" % [c.name, ab.nth, text])
 	return bad
 

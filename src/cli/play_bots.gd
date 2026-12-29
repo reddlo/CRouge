@@ -217,7 +217,7 @@ func _write_csv(path: String) -> void:
 
 ## 给玩家看的字里不许有占位符、<null>、程序英文（12 第 6 条）。卡片的 id、动作名这类键不算。
 const SKIP_KEYS := ["id", "kind", "phase", "can", "slot", "pick_kind", "fam", "opts", "me", "foe", "items", "quest", "options_id"]
-static var LEAK := RegEx.create_from_string("\\{[a-z_]+\\}|<null>|第声|写 opp|reset|ripe|side ")
+static var LEAK := RegEx.create_from_string("\\{[a-z_]+\\}|<null>|\\bopp\\b|\\bpick_kind\\b")
 
 
 static func leaks(v: Variant, key: String = "") -> String:

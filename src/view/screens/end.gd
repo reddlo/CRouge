@@ -2,8 +2,8 @@ extends "res://src/view/screens/screen.gd"
 const Parts := preload("res://src/view/screens/page_parts.gd")
 
 ## 结局页标题：先说输赢，再说发生了什么（剧情线 12-28）。
-const TITLES := {"先住下":"输了：被拴在晒场","动了一下":"赢了：板动了一下","本户":"赢了：住进最低处",
-	"今晚我来":"赢了：换你来垫","平":"赢了：提起封口坛","差一粒":"赢了：差一粒"}
+const TITLES := {"先住下":"Lost: Tied to the Yard","动了一下":"Won: It Moved","本户":"Won: Life at the Bottom",
+	"今晚我来":"Won: Under the Plank","平":"Won: Lift the Jar","差一粒":"Won: One Grain Short"}
 const ENDINGS := {"先住下":"ending_settle","动了一下":"ending_moved","本户":"ending_household",
 	"今晚我来":"ending_tonight","平":"ending_flat","差一粒":"ending_flat"}
 var world := preload("res://src/view/screens/scenery.gd").new()
@@ -93,7 +93,7 @@ func paint() -> void:
 			if body.kind != "先住下":
 				far_board(Vector2(8,271))
 		ending_board()
-	var title: String = str(TITLES.get(str(body.kind),"结局：%s" % body.kind)) if str(body.kind) != "" else ("你赢了第八晚" if body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0 else "这一局结束了")
+	var title: String = str(TITLES.get(str(body.kind),"Ending: %s" % body.kind)) if str(body.kind) != "" else ("You won Night 8!" if body.get("pick",[]).size() > 0 or body.get("choices",[]).size() > 0 else "Run over")
 	Parts.page_bar(self,title,record() if not cards.is_empty() else "",["seen","settings","pause"])
 	if cards.is_empty():
 		Parts.side_column(self)
@@ -114,18 +114,18 @@ func paint() -> void:
 	if not cards.is_empty():
 		choose_item()
 		var pick_action := {"do":"pick","i":int(body.pick[selected].i)}
-		primary_button("eat","吞下这件，让自己有重量",pick_action)
+		primary_button("eat","Eat it to gain weight",pick_action)
 	elif choices.is_empty():
 		var done: bool = body.get("done",false)
-		primary_button("next","回到标题" if done else "继续",{"do":"title" if done else "next"})
+		primary_button("next","Main menu" if done else "Continue",{"do":"title" if done else "next"})
 	story(Rect2(1300,98,600,top_button-112))
 	if cards.is_empty():
 		account(Rect2(1300,796,600,228))
 
-## 引擎给的两个选项只写了「板底下」「盖子」，按钮上写全要做什么。
+## 按结局编号把简短选项写成动作；旧样例没有编号时用选项原文。
 func choice_text(c: Dictionary) -> String:
-	var by_kind := {"今晚我来":"钻到板底下，换你来垫","平":"站上封口坛的盖子，往上提"}
-	var by_text := {"板底下":"钻到板底下，换你来垫","盖子":"站上封口坛的盖子，往上提"}
+	var by_kind := {"今晚我来":"Take Mat's place","平":"Lift Jar by the lid"}
+	var by_text := {"Under the planks":"Take Mat's place","The lid":"Lift Jar by the lid"}
 	return str(by_kind.get(str(c.get("kind","")),by_text.get(str(c.text),str(c.text))))
 
 ## 说明栏：结局的场面（紫）和每一句话（墨），整段按行数分高度，放不下就一起缩。
@@ -153,9 +153,9 @@ static func said_line(part: Dictionary) -> String:
 	var who: String = str(part.get("who",""))
 	if who == "" or who == "<null>":
 		return text
-	if not text.begins_with("「"):
-		text = "「%s」" % text
-	return show_of(who)+"："+text
+	if not text.begins_with("\""):
+		text = "\"%s\"" % text
+	return show_of(who)+": "+text
 
 ## 主按钮下面这一局的账：放不下就从次要的先略掉（结局线索、见过多少——图鉴里都有），不压到进度条。
 const ACCOUNT_PX := 26
@@ -186,17 +186,17 @@ func account_lines(px: int, limit: float) -> Array[Dictionary]:
 	if not n is Dictionary:
 		return out
 	if n.has("rank"):
-		out.append({"text":"下一局起能选难度 %d（共 %d 档）：%s" % [int(n.rank),int(n.rank_max),str(n.rank_text)],"keep":1})
-	out.append({"text":"结局见过 %d / %d，物品见过 %d / %d。" % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)],"keep":4})
+		out.append({"text":"Next run: Difficulty %d of %d. %s" % [int(n.rank),int(n.rank_max),str(n.rank_text)],"keep":1})
+	out.append({"text":"Endings: %d / %d. Items: %d / %d." % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)],"keep":4})
 	if n.get("hint") is Dictionary:
-		out.append({"text":"还有结局没碰到。有人说漏过一句——%s：「%s」" % [str(n.hint.who),str(n.hint.text)],"keep":5})
+		out.append({"text":"Hint from %s: \"%s\"" % [show_of(str(n.hint.who)),str(n.hint.text)],"keep":5})
 	var fresh: Array = n.get("unlocked_now",[])
 	if not fresh.is_empty():
-		out.append({"text":"解锁了%s，下一局能选。" % "".join(fresh.map(func(name: Variant) -> String: return "「%s」" % str(name))),"keep":2})
+		out.append({"text":"Unlocked %s for your next run." % "".join(fresh.map(func(name: Variant) -> String: return "\"%s\"" % str(name))),"keep":2})
 	var rows: Array = n.get("unlocks",[])
 	if not rows.is_empty():
 		var r: Dictionary = rows[0]
-		out.append({"text":"离「%s」最近：%s（%d/%d）" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
+		out.append({"text":"Closest to \"%s\": %s (%d/%d)" % [str(r.name),str(r.left),int(r.have),int(r.need)],"keep":0})
 	return out
 
 ## 重玩 2：最近的那种开局带一条进度（细框里填一截绿）。
@@ -210,14 +210,14 @@ func unlock_bar(r: Rect2) -> void:
 	draw_rect(r,INK,false,3)
 
 func record() -> String:
-	return "　".join(record_parts())
+	return "  ".join(record_parts())
 
 ## 一行放得下就一行，放不下的那几项挪到下一行，不从一项中间断开。
 func record_rows(px: int, limit: float) -> String:
 	var rows: PackedStringArray = [""]
 	for part: String in record_parts():
 		var last: String = rows[-1]
-		var wide: String = part if last == "" else last+"　"+part
+		var wide: String = part if last == "" else last+"  "+part
 		if last != "" and width(_body,wide,px) > limit:
 			rows.append(part)
 		else:
@@ -225,8 +225,8 @@ func record_rows(px: int, limit: float) -> String:
 	return "\n".join(rows)
 
 func record_parts() -> PackedStringArray:
-	var labels := {"nights_won":"赢了 %d 晚","nights_lost":"输了 %d 晚","items_seen":"见过 %d 件物品",
-		"money_spent":"花了 %d 金币","rings":"物品触发 %d 次","delivered":"送到 %d 件"}
+	var labels := {"nights_won":"Nights won: %d","nights_lost":"Nights lost: %d","items_seen":"Items seen: %d",
+		"money_spent":"Coins spent: %d","rings":"Triggers: %d","delivered":"Deliveries: %d"}
 	var values: PackedStringArray = []
 	for key: String in labels:
 		if body.stats.has(key) and not (key == "delivered" and int(body.stats[key]) == 0):
@@ -352,10 +352,10 @@ func card_rect(i: int) -> Rect2:
 func choose_item() -> void:
 	draw_rect(Rect2(-margin.x,L.MINE_Y,1920+margin.x*2,1080+margin.y-L.MINE_Y),PLUM)
 	mine_edge()
-	words(Rect2(20,794,216,56),"我的架子",34,PAPER,true)
-	words(Rect2(20,852,216,120),"选一件吞下去，你就有了重量",26,PAPER,false,0,3)
+	words(Rect2(20,794,216,56),"My shelf",34,PAPER,true)
+	words(Rect2(20,852,216,120),"Eat an item to gain weight.",26,PAPER,false,0,3)
 	if cards.size() > PER:
-		button("flip",Rect2(20,982,216,80),"下一排" if offset+PER < cards.size() else "第一排",{},false,"",27)
+		button("flip",Rect2(20,982,216,80),"Next row" if offset+PER < cards.size() else "First row",{},false,"",27)
 	for i: int in range(offset,mini(cards.size(),offset+PER)):
 		var id: String = "swallow%d" % i
 		var r: Rect2 = card_rect(i)

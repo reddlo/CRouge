@@ -46,7 +46,7 @@ static func planks(packed: bool = false) -> Dictionary:
 	var data := {"me":{"items":[{"id":"menhu","tier":0,"cell":1},{"id":"xintoushi","tier":0,"cell":2}]},
 		"foe":{"items":[{"id":"xintoushi","tier":0,"cell":1}]},
 		"opts":{"line":950,"log":true,"end_tick":80,"source":"双层板材"}}
-	var names := ["青竹","老柚木","落叶松","柳木","白桦","红枫木"]
+	var names := ["Bamboo","Teak","Larch","Willow","Birch","Red Maple"]
 	for side: Dictionary in [data.me,data.foe]:
 		if packed:
 			side.items = []
@@ -56,7 +56,7 @@ static func planks(packed: bool = false) -> Dictionary:
 		for i: int in names.size():
 			var action := {"a":"fall","shape":"方" if i%2 == 0 else "圆","v":i+5}
 			var piece := {"id":"wood%d" % i,"name":names[i],"cells":1,"secs":1,"rain":"none",
-				"text":"每两秒，落%s %d，只动一次。" % [action.shape,int(action.v)],
+				"text":"Every 2s: drop a %d %s. Once per fight." % [int(action.v),"block" if action.shape == "方" else "ball"],
 				"abil":[{"on":"tick2","max":1,"do":[action]}]}
 			side.planks.append({"id":piece.id,"seg":(i>>1)+1,"tier":0,"def":piece})
 	var cfg: Dictionary = data.opts.duplicate()

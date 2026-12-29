@@ -1,7 +1,7 @@
 class_name RunCards
 ## 把一件手里的物品（或一件货）拼成界面要的「卡片」。句子按零件表现拼，数字按预算公式现算。
 
-const TIER_NAMES := ["薄", "厚", "实", "沉"]
+const TIER_NAMES := ["Level 1", "Level 2", "Level 3", "Level 4"]
 
 
 ## h 是手里的物品字典（契约 4-run 第 1 节），extra 里可放 price、sell、twin。
@@ -19,7 +19,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 		"belly": null, "dents": dents(h), "patched": {"mouth": null, "bottom": null, "lining": null},
 		"price": int(extra.get("price", RunEconomy.price(str(it["id"]), tier))),
 		"sell": int(extra.get("sell", RunEconomy.sell_value(h))),
-		"sell_note": "里面的%s还给你" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
+		"sell_note": "You get back %s from inside" % RunData.item(str(h["inner"].get("id", ""))).get("name", "") if h.get("inner") is Dictionary else "",
 		"partners": extra.get("partners", []),
 	}
 	# 没上架的卡也走引擎同一个出口（Phrase.card_of），说法和 terms 跟架上实算卡一致（契约四 2.3 补充）
@@ -30,7 +30,7 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	c["badges"] = pc.get("badges", [])   # 卡头小标签 [{text,key,says}]：不会被减速、有挡板这类一直有的本事，不占正文（第五轮试玩）
 	# 卡头的「每 N 秒」：真正按时触发的那个（只有每 2 秒的写 2，架上按此刻真实快慢），和正文一致；空串是不按时触发（第四轮试玩）
 	c["every"] = str(pc.get("every", ""))
-	c["every_secs"] = float(c["every"].trim_prefix("每 ").trim_suffix(" 秒")) if c["every"] != "" else 0.0
+	c["every_secs"] = _seconds(c["every"])
 	# ★那行走引擎的 PhraseStar.star_line：写「多出来的那条」，空的给 null，已到★档的也是 null（14 第 5 条）
 	var sl := PhraseStar.star_line(str(it["id"]), tier)
 	if not sl.is_empty() and str(sl.get("text", "")) != "":
@@ -44,6 +44,12 @@ static func card(h: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	if str(it.get("fam", "")) == "套" and int(it["cells"]) >= 2 and _uses_belly(h):
 		c["no_inner"] = true
 	return c
+
+
+## 卡头「Every 7s」里的那个数（不认字，只取第一个数）。
+static func _seconds(every: String) -> float:
+	var m := RegEx.create_from_string("[0-9]+(\\.[0-9]+)?").search(every)
+	return float(m.get_string()) if m != null else 0.0
 
 
 static func _uses_belly(h: Dictionary) -> bool:
@@ -65,7 +71,7 @@ static func phrase_card(h: Dictionary, side: Dictionary = {}) -> Dictionary:
 		bi = {"id": str(h["id"]), "tier": tier}
 		if h.get("inner") is Dictionary:
 			bi["inner"] = h["inner"]
-	var r: Dictionary = {"error": "拼不成"}
+	var r: Dictionary = {"error": "no build"}
 	if not bi.is_empty():
 		r = PhraseLive.single_card(bi, side) if h.has("uid") and int(h.get("uid", 0)) != 0 else PhraseLive.single_card(bi)
 	if r.has("error"):
@@ -92,21 +98,22 @@ static func belly(h: Dictionary, lines: Array = [], state: Dictionary = {}) -> V
 	if h.get("inner") is Dictionary:
 		var inn: Dictionary = h["inner"]
 		var row: Array = lines.filter(func(l): return str(l.get("on", "")).begins_with(Phrase.INNER_ON))
-		var t := "大物品触发时，它也触发一次"
+		var t := "It triggers when the big item does"
 		if not row.is_empty():
-			var on := str(row[0]["on"]).trim_suffix("：")
+			var on := str(row[0]["on"]).trim_suffix("：").trim_suffix(":")
 			var dd := str(row[0]["do"])
-			t = on if dd == "" else "%s：%s" % [on, dd]  # 「on」本身已是整句时不再拼出「。：」
+			t = on if dd == "" else "%s: %s" % [on, dd]  # 「on」本身已是整句时不再拼出「.:」
 		return {"kind": "套", "name": str(RunData.item(str(inn["id"])).get("name", "")), "text": t, "id": inn["id"]}
 	if str(h.get("quest", "")) != "":
 		var q := RunQuests.by_id(str(h["quest"]), state)
-		var nm := "欠条" if str(h["quest"]) == "qiantiao_iou" else str(q.get("name", h["quest"]))
+		var iou := str(h["quest"]) == "qiantiao_iou"
+		var nm := "IOU" if iou else str(q.get("name", h["quest"]))
 		var sq: Dictionary = SysData.db().get("quests", {}).get(RunQuests.sys_id(str(h["quest"])), {})
-		var t2 := "还不起的债，还清才没" if nm == "欠条" else str(sq.get("text", "送去交给%s" % RunWords.who_show(str(q.get("to", "收件人")))))
+		var t2 := "A debt. It stays until you pay." if iou else str(sq.get("text", "Take it to %s" % (RunWords.who_show(str(q.get("to", ""))) if str(q.get("to", "")) != "" else "its owner")))
 		return {"kind": "托付", "name": nm, "text": t2, "id": h["quest"], "to": str(RunMap.recipient(state, q).get("to", q.get("to", ""))) if not state.is_empty() else str(q.get("to", "")), "left": int(h.get("quest_left", -1)),
 			"dead": bool(h.get("stuck", false))}
 	if int(h.get("stash", 0)) > 0:
-		return {"kind": "攒", "name": "存着的", "text": "里面存着 %d，放出来时一起放下" % int(h["stash"])}
+		return {"kind": "攒", "name": "Saved", "text": "%d saved inside. It all drops at once." % int(h["stash"])}
 	return null
 
 
@@ -127,7 +134,7 @@ static func patched(h: Dictionary, lines: Array = []) -> Dictionary:
 			continue
 		var nm := ""
 		if p.has("from"):
-			nm = str(RunData.item(str(p["from"])).get("name", p["from"])) + ("的触发配件" if slot == "mouth" else "的效果配件")
+			nm = "%s %s" % [str(RunData.item(str(p["from"])).get("name", p["from"])), RunDao.SLOT_CN["mouth" if slot == "mouth" else "bottom"]]
 		else:
 			nm = str(SysData.db().get("parts", {}).get(str(p.get("part", "")), {}).get("name", p.get("part", "")))
 		var t := str(main.get("on", "")) if slot == "mouth" else str(main.get("do", ""))

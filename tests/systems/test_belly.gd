@@ -16,16 +16,16 @@ func test_nest_and_take_out(t) -> void:
 
 
 func test_nest_refusals(t) -> void:
-	t.refused(S.nest(H.hand(1, "gundan"), H.hand(2, "menkan")), "不比", "一样大的套不进")
+	t.refused(S.nest(H.hand(1, "gundan"), H.hand(2, "menkan")), "isn't smaller", "一样大的套不进")
 	var eater := _eater()
 	t.ok(eater != "", "数据里还有要用里面存东西的大件（一件都没有说明这条规则没人用了）")
 	if eater != "":
-		t.refused(S.nest(H.hand(1, eater), H.hand(2, "gundan")), "要存东西", "吞东西的肚子不套（%s）" % eater)
-	t.refused(S.nest(H.hand(1, "shiniezi", 0, 1, {"quest": "man"}), H.hand(2, "gundan")), "装着", "托付占着")
-	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan", 0, 0, {"lining": "c01"})), "装过配件", "换过件的不套")
-	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "niwanzi", 0, 0, {"inner": H.hand(3, "gundan")})), "一层", "只套一层")
-	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "luojingshi")), "也不会触发", "不接雨的套进去白套")
-	t.refused(S.take_out(H.hand(1, "shiniezi", 0, 1, {"quest": "man"})), "只能交", "托付取不出")
+		t.refused(S.nest(H.hand(1, eater), H.hand(2, "gundan")), "to save weight", "吞东西的肚子不套（%s）" % eater)
+	t.refused(S.nest(H.hand(1, "shiniezi", 0, 1, {"quest": "man"}), H.hand(2, "gundan")), "inside", "托付占着")
+	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan", 0, 0, {"lining": "c01"})), "has a part on it", "换过件的不套")
+	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "niwanzi", 0, 0, {"inner": H.hand(3, "gundan")})), "Only one can go", "只套一层")
+	t.refused(S.nest(H.hand(1, "shiniezi"), H.hand(2, "luojingshi")), "wouldn't trigger", "不接雨的套进去白套")
+	t.refused(S.take_out(H.hand(1, "shiniezi", 0, 1, {"quest": "man"})), "Bring it to its owner", "托付取不出")
 
 
 func test_quest_flow(t) -> void:
@@ -40,27 +40,27 @@ func test_quest_flow(t) -> void:
 
 func test_quest_refusals(t) -> void:
 	var nested: Dictionary = S.nest(H.hand(1, "shiniezi"), H.hand(2, "gundan"))["item"]
-	t.refused(S.accept_quest(nested, "man", 3), "装着", "套着东西不收托付")
+	t.refused(S.accept_quest(nested, "man", 3), "inside", "套着东西不收托付")
 	t.passed(S.accept_quest(nested, "youyudi", 3), "有余地：套着也收得下")
 	var eater := _eater()
 	if eater != "":
-		t.refused(S.accept_quest(H.hand(1, eater), "man", 3), "要存东西", "吞东西的肚子不收托付（%s）" % eater)
-	t.refused(S.accept_quest(H.hand(1, "gundan"), "meiyou", 3), "没有这个委托", "不存在的托付")
+		t.refused(S.accept_quest(H.hand(1, eater), "man", 3), "to save weight", "吞东西的肚子不收托付（%s）" % eater)
+	t.refused(S.accept_quest(H.hand(1, "gundan"), "meiyou", 3), "no such delivery", "不存在的托付")
 
 
 func test_expire_sticks(t) -> void:
 	var h: Dictionary = S.accept_quest(H.hand(1, "gundan"), "man", 3)["item"]
 	var e := S.expire(h)
-	t.passed(e, "过期")
+	t.passed(e, "late")
 	t.eq(e["item"]["stuck"], true, "长死")
-	t.refused(S.deliver(e["item"]), "过期", "长死的交不出去")
-	t.refused(S.merge(e["item"], H.hand(2, "gundan")), "过期", "长死的不升档")
-	t.refused(S.nest(H.hand(3, "shiniezi", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "过期", "长死的不再装")
+	t.refused(S.deliver(e["item"]), "late", "长死的交不出去")
+	t.refused(S.merge(e["item"], H.hand(2, "gundan")), "late", "长死的不升档")
+	t.refused(S.nest(H.hand(3, "shiniezi", 0, 1, {"stuck": true, "quest": "man"}), H.hand(2, "gundan")), "late", "长死的不再装")
 
 
 func test_deliver_full_dents(t) -> void:
 	var h := H.hand(1, "gundan", 0, 1, {"quest": "menkan", "dents": [{"id": "jian"}, {"id": "gai"}, {"id": "ji"}]})
-	t.refused(S.deliver(h), "强化满了", "痕满要挑")
+	t.refused(S.deliver(h), "no room for another perk", "痕满要挑")
 	var r := S.deliver(h, "gai")
 	t.passed(r, "挤掉一道")
 	t.eq(r["item"]["dents"].size(), 3, "还是三道")

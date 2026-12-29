@@ -31,9 +31,9 @@ static func gain(state: Dictionary, spec: Dictionary) -> void:
 		h["tonight_only"] = true
 	if RunShelf.place_new(state, h) != "":
 		state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-		state["notes"].append("没地方放%s，卖了 %d 金币" % [RunData.item(id)["name"], RunEconomy.sell_value(h)])
+		state["notes"].append("No room for %s. Sold it for %s." % [RunData.item(id)["name"], Plural.of(RunEconomy.sell_value(h), "coin")])
 	else:
-		state["notes"].append("得到一件 %d 级的%s%s" % [tier + 1, RunData.item(id)["name"], "，只借今晚" if bool(h.get("tonight_only", false)) else ""])
+		state["notes"].append("Got a level %d %s%s" % [tier + 1, RunData.item(id)["name"], ", for tonight only" if bool(h.get("tonight_only", false)) else ""])
 
 
 ## from 是扣着你东西的那位（state.kept_by）：赎回来的就是那一件原样，不另抽。
@@ -49,8 +49,8 @@ static func _redeem(state: Dictionary, who: String) -> bool:
 			var name := str(RunData.item(str(h["id"])).get("name", ""))
 			if RunShelf.place_new(state, h) != "":
 				state["money"] = int(state["money"]) + RunEconomy.sell_value(h)
-				state["notes"].append("赎回了%s，但没地方放，卖了 %d 金币" % [name, RunEconomy.sell_value(h)])
+				state["notes"].append("Bought back %s, but there's no room. Sold it for %s." % [name, Plural.of(RunEconomy.sell_value(h), "coin")])
 			else:
-				state["notes"].append("赎回了%s" % name)
+				state["notes"].append("Bought back %s" % name)
 			return true
 	return false

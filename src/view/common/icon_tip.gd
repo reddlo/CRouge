@@ -39,9 +39,9 @@ func box() -> Rect2:
 	var inner := WIDTH-PAD*2
 	var h := PAD*2
 	if title != "":
-		h += px*1.25
+		h += px*1.25*Cut.wrap(Cut.title(),title,px,inner).size()
 	if text != "":
-		h += font.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,inner,px).y
+		h += px*1.25*Cut.wrap(font,text,px,inner).size()
 	var w := WIDTH
 	if text == "":
 		w = minf(WIDTH,Cut.title().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+PAD*2)
@@ -58,8 +58,11 @@ func _draw() -> void:
 	Cut.slab(self,r,Cut.INK)
 	Cut.outline(self,r,Cut.PAPER,2)
 	var y := r.position.y+PAD
-	if title != "":
-		draw_string(Cut.title(),Vector2(r.position.x+PAD,y+px),title,HORIZONTAL_ALIGNMENT_LEFT,r.size.x-PAD*2,px,Cut.WATER)
-		y += px*1.25
-	if text != "":
-		draw_multiline_string(Cut.body(),Vector2(r.position.x+PAD,y+px),text,HORIZONTAL_ALIGNMENT_LEFT,r.size.x-PAD*2,px,-1,Cut.PAPER)
+	for value: String in [title,text]:
+		if value.is_empty():
+			continue
+		var heading := value == title
+		var face := Cut.title() if heading else Cut.body()
+		for line: String in Cut.wrap(face,value,px,r.size.x-PAD*2):
+			Cut.ink(self,face,Vector2(r.position.x+PAD,y+px),line,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Cut.WATER if heading else Cut.PAPER)
+			y += px*1.25

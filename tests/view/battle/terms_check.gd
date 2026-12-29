@@ -13,8 +13,8 @@ func _initialize() -> void:
 	for key: String in terms:
 		var row: Dictionary = terms[key]
 		var lines: Array = notes.call("lines",{"id":"example","terms":[key]})
-		assert(lines==[row.show+"　"+row.text],str(key)+" 必须来自严肃释义")
-		assert(str(row.text).length()<=40,key)   # 15：一句大白话；68f33cd9 起上限 40 字
+		assert(lines==[row.show+"  "+row.text],str(key)+" 必须来自严肃释义")
+		assert(CutTheme.wrap(CutTheme.body(),str(row.text),30,550).size() <= 4,key)
 	var ks: Array = terms.keys()
 	var a: String = ks[0]
 	var b: String = ks[1]
@@ -31,7 +31,7 @@ func _initialize() -> void:
 	card.id = "bingqiu"
 	assert(notes.call("lines",card)==first,"第三张应当显示")
 	notes.call("mark_seen",card)
-	assert(notes.call("lines",card)==[terms[c].show+"　"+terms[c].text],"没画到的第三项不能被计次")
+	assert(notes.call("lines",card)==[terms[c].show+"  "+terms[c].text],"没画到的第三项不能被计次")
 	assert(notes.call("lines",{}).is_empty())
 	# 名词解释每一条都有自己的小图，不落到占位方块（day5 包截图里那种黑底两道杠）
 	var pictures: RefCounted = load("res://src/view/screens/term_pictures.gd").new()

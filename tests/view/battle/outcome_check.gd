@@ -18,14 +18,14 @@ func _run() -> void:
 	var went := [0]
 	view.continue_requested.connect(func() -> void: went[0] += 1)
 	view.seek_seconds(view.replay.score.duration)
-	view.show_outcome({"winner":0,"gain":{"money":5,"items":[{"name":"放大镜"}]},"high":1})
+	view.show_outcome({"winner":0,"gain":{"money":5,"items":[{"name":"Magnifier"}]},"high":1})
 	view._redraw()
 	await process_frame
 	await process_frame
 	var texts := ""
 	for e: Dictionary in Cut.tracked(view._overlay):
 		texts += str(e.text)+"|"
-	for want: String in ["胜利|","拿到：5 金币、放大镜|","还能输 2 次|","继续|","重看战斗|"]:
+	for want: String in ["You win!|","Got: 5 coins, Magnifier|","Losses left: 2|","Continue|","Replay|"]:
 		if not texts.contains(want):
 			bad.append("收场没写「%s」" % want.trim_suffix("|"))
 	view._click(HUD.OUTCOME_AGAIN.get_center())
@@ -43,13 +43,13 @@ func _run() -> void:
 		bad.append("点「继续」没走 %d" % went[0])
 	# 试玩五 0468：路边战斗赢、输都停在收场，玩家点了才走
 	view.seek_seconds(view.replay.score.duration)
-	view.show_outcome({"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"竹匾"}]},"lives":3})
+	view.show_outcome({"winner":0,"kind":"wild","gain":{"money":2,"items":[{"name":"Round Tray"}]},"lives":3})
 	view._redraw()
 	await process_frame
 	texts = ""
 	for e: Dictionary in Cut.tracked(view._overlay):
 		texts += str(e.text)+"|"
-	for want: String in ["胜利|","拿到：2 金币、竹匾|","路边战斗赢了"]:
+	for want: String in ["You win!|","Got: 2 coins, Round Tray|","You won the roadside fight"]:
 		if not texts.contains(want):
 			bad.append("路边战斗收场没写「%s」" % want.trim_suffix("|"))
 	view._process(3.0)
@@ -61,7 +61,7 @@ func _run() -> void:
 	texts = ""
 	for e: Dictionary in Cut.tracked(view._overlay):
 		texts += str(e.text)+"|"
-	for want: String in ["失败|","路边战斗输了"]:
+	for want: String in ["You lost|","You lost the roadside fight"]:
 		if not texts.contains(want):
 			bad.append("路边战斗输了没写「%s」" % want.trim_suffix("|"))
 	view._outcome_since -= 1000
@@ -73,7 +73,7 @@ func _run() -> void:
 	# 第七轮试玩：「放了 552」读不出算没算倍数——写原重，再说落在哪段、再算几倍；赢输都这样
 	for side: int in [0,1]:
 		var line: String = HUD.push_line(view.frame,side)
-		if line != "" and not (line.contains(" 重，") and line.contains("算 ×")):
+		if line != "" and not (line.contains(" weight,") and line.contains(" x")):
 			bad.append("出力那句没写清原重和倍数：" + line)
 	_banners(bad)
 	view.free()
@@ -93,17 +93,17 @@ func _playtest4(view: Node, bad: PackedStringArray) -> void:
 			bad.append("「%s」还会画出来" % why)
 	if Score.quiet_miss({"k":"没成","x":{"why":"没有能吃的块"}}):
 		bad.append("对玩家有用的原因被藏了")
-	var raw := "我方变得更重时：在对方外侧放一个重 9 的方块"
+	var raw := "When you're heavier: drop a 9 block in their outer zone."
 	var card := Replay.foe_voice({"says":[{"text":raw,"marks":Replay.Phrase.marks_of(raw)}]})
 	var said: Dictionary = card.says[0]
-	if said.text != "对手变得更重时：在你的外侧放一个重 9 的方块":   # 写作线 12-27：对手一边叫「对手」不叫「它」
+	if said.text != "When your rival is heavier: drop a 9 block in your outer zone.":   # 写作线 12-27：对手一边叫「对手」不叫「它」
 		bad.append("对方的卡没换口气：" + str(said.text))
 	if not said.marks.any(func(m: Dictionary) -> bool: return m.kind == "num" and int(m.at) == said.text.find("9")):
 		bad.append("换口气后上色位置没重算")
 	# 试玩五：两行写开，写真倍数和哪一段
-	var note := {"head":"内侧重量 ×2","short":"内侧 ×2","left":"还剩 0.5 秒"}
+	var note := {"head":"Inner weight x2","short":"Inner x2","left":"Left: 0.5s"}
 	var full := Board.lever_lines(note,false)
-	if full[0] != "内侧重量 ×2" or full[1] != "还剩 0.5 秒" or Board.lever_lines(note,true)[0] != "内侧 ×2":
+	if full[0] != "Inner weight x2" or full[1] != "Left: 0.5s" or Board.lever_lines(note,true)[0] != "Inner x2":
 		bad.append("压牌写成「%s」" % "／".join(full))
 
 
@@ -117,11 +117,11 @@ func _tip(bad: PackedStringArray) -> void:
 	var keep := Cut.text_scale
 	for scale: float in [1.0,1.25]:
 		Cut.text_scale = scale
-		for tip: String in ["可以试试：把大铁球挂到第 8 格（外侧 ×3）。\n这场它都落在中间 ×2。",
-				"可以试试：再找一件 3 级潜水头盔，合成到 4 级。\n对方的潜水头盔放了 12120 重，你最重的手推车放了 4410 重。",
-				"还剩 6 根钉子：要比对方重 12150 才崩下一根。\n你最多比对方重 11918（第 22 秒）。",
-				"可以试试：把配件右牵垫装上。\n点背包上面的「配件」，再点要装的物品。",
-				"可以试试：把背包里的潜水头盔放进手推车。\n手推车里面空着。"]:
+		for tip: String in ["Try slot 8 for the iron ball (Outer x3).\nIt always landed in Middle x2.",
+				"Find a second level 3 helmet to merge.\nTheir helmet dropped 12120. Your cart dropped 4410.",
+				"6 nails left. Be 12150 heavier to pop one.\nYour best lead was 11918 at 22s.",
+				"Try adding a part.\nClick Parts above the bag, then pick an item.",
+				"Put the helmet in your cart.\nThere's room inside."]:
 			for i: int in 2:
 				var box: Rect2 = [HUD.OUTCOME_TIP,HUD.OUTCOME_TIP_WHY][i]
 				var font: Font = Cut.title() if i == 0 else Cut.body()

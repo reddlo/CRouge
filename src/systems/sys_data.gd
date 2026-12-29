@@ -6,6 +6,18 @@ extends RefCounted
 const SYS_DIR := "res://data/systems/"
 const ITEM_DIR := "res://data/items/"
 const SLOTS := ["mouth", "bottom", "lining"]
+## 「1 coin」「3 coins」
+static func coins(n: int) -> String:
+	return preload("res://src/run/plural.gd").of(n, "coin")
+
+
+## 居民给玩家看的名字（data/story/roles.json 的 show）；键是数据里的 who。
+static func who_show(who: String) -> String:
+	var got: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/story/roles.json"))
+	return str(got.get("people", {}).get(who, {}).get("show", who)) if got is Dictionary else who
+
+
+const PERKS_FULL := "It has no room for another perk. Swap one out or skip this one."
 const SHAPES := ["方", "圆", "软"]
 
 static var _db: Dictionary = {}

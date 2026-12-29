@@ -95,9 +95,9 @@ static func _shop(state: Dictionary, used: Array) -> Dictionary:
 	var tr := RunTraits.of(state, who, fam)
 	# 特色还没出现的那天（两片、隔代第 1 天）直接写卖几件，件数读真数
 	var n := RunEconomy.shop_goods_count(state) + RunStalls.mod_v(state, who, "goods")
-	var line := str(tr.get("text", "")) if not tr.is_empty() else "卖 %d 件物品。" % maxi(1, n)
+	var line := str(tr.get("text", "")) if not tr.is_empty() else "Sells %s." % Plural.of(maxi(1, n), "item")
 	return {"kind": KIND_SHOP, "place": RunPeople.place_of(who), "who": who, "name": RunWords.shop_name(who),
-		"line": line, "reward": "买卖", "pay": {"keeper": who, "fam": fam}}
+		"line": line, "reward": "Buy and sell", "pay": {"keeper": who, "fam": fam}}
 
 
 ## 配件哪天放开：第一局是教内衬那天，第二局起头一天；还没放开是 0。
@@ -121,7 +121,7 @@ static func _wild(state: Dictionary, used: Array = []) -> Dictionary:
 	var money := RunEconomy.wild_money(int(state["day"]))
 	var loot_name := str(RunData.item(str(loot["id"])).get("name", ""))
 	return {"kind": KIND_WILD, "place": "板缝", "who": str(w["name"]), "name": str(w["name"]), "line": str(w.get("line", "")),
-		"reward": "赢了得到：%s、%d 金币" % [loot_name, money], "pay": {"foe": foe, "loot": loot, "money": money},
+		"reward": "Win: %s and %s" % [loot_name, Plural.of(money, "coin")], "pay": {"foe": foe, "loot": loot, "money": money},
 		"weight": RunFoes.wild_weight(state, w, foe)}
 
 
@@ -134,8 +134,8 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 			used.append("deliver_%d" % int(r["uid"]))
 			var qd := RunQuests.by_id(str(r["id"]), state)
 			var tod := str(recipient(state, qd).get("to", qd.get("to", "")))
-			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "送%s" % qd.get("name", ""),
-				"line": _deliver_line(tod, str(qd.get("name", ""))), "last": "今天是最后一天", "need": "需要：交出委托「%s」" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			return {"kind": KIND_EVENT, "place": _deliver_place(tod), "who": "" if tod == "任选" else tod, "name": "Deliver: %s" % qd.get("name", ""),
+				"line": _deliver_line(tod, str(qd.get("name", ""))), "last": "Last day today", "need": "Needs: hand over %s" % qd.get("name", ""), "reward": _quest_pay(qd), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	var scenes: Array = _today_scenes(state).filter(func(s): return not used.has(str(s["id"])))
 	var main: Array = scenes.filter(func(s): return str(s.get("kind", "")) == "mainline")
 	if not main.is_empty():
@@ -148,8 +148,8 @@ static func _event(state: Dictionary, used: Array) -> Dictionary:
 		var to := str(recipient(state, q).get("to", ""))
 		if to != "" and not used.has("deliver_%d" % int(r["uid"])) and RunRng.chance(state, "map", 55):
 			used.append("deliver_%d" % int(r["uid"]))
-			return {"kind": KIND_EVENT, "place": _deliver_place(to), "who": "" if to == "任选" else to, "name": "送%s" % q.get("name", ""),
-				"line": _deliver_line(to, str(q.get("name", ""))), "need": "需要：交出委托「%s」" % q.get("name", ""), "reward": _quest_pay(q), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
+			return {"kind": KIND_EVENT, "place": _deliver_place(to), "who": "" if to == "任选" else to, "name": "Deliver: %s" % q.get("name", ""),
+				"line": _deliver_line(to, str(q.get("name", ""))), "need": "Needs: hand over %s" % q.get("name", ""), "reward": _quest_pay(q), "pay": {"deliver": int(r["uid"]), "quest": str(r["id"])}}
 	if not scenes.is_empty() and RunRng.chance(state, "map", 80):
 		return _scene_opt(state, scenes, used)
 	return _offer(state, used)
@@ -177,8 +177,8 @@ static func _deliver_place(to: String) -> String:
 
 static func _deliver_line(to: String, name: String) -> String:
 	if to == "任选":
-		return "你带着的%s，交给在场的哪一位都行。" % name
-	return "%s在等它的%s。" % [RunWords.who_show(to), name]
+		return "Anyone here can take this: %s." % name
+	return "%s is waiting for this: %s." % [RunWords.who_show(to), name]
 
 
 static func _due_today(state: Dictionary) -> Array:
@@ -208,7 +208,7 @@ static func _ends_today(state: Dictionary, sc: Dictionary) -> bool:
 	return int(days[-1]) <= int(state["day"])
 
 
-const LAST_CHANCE := "今天过了就没了"
+const LAST_CHANCE := "Gone after today"
 
 
 static func _scene_opt(state: Dictionary, all: Array, used: Array) -> Dictionary:
@@ -258,8 +258,8 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 	if _teach_quest_due(state) and not used.has("offer_%d" % TEACH_QUEST) and not _shown_today(state, "offer_%d" % TEACH_QUEST):
 		used.append("offer_%d" % TEACH_QUEST)
 		var q7 := RunQuests.by_n(TEACH_QUEST, state)
-		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "托你送一样东西",
-			"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q7["from"])), "need": OFFER_NEED, "reward": _quest_pay(q7, true), "pay": {"offer": TEACH_QUEST}}
+		return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q7["from"])), "who": str(q7["from"]), "name": "A delivery for you",
+			"line": "%s is holding something." % RunWords.who_show(str(q7["from"])), "need": OFFER_NEED, "reward": _quest_pay(q7, true), "pay": {"offer": TEACH_QUEST}}
 	if int(state.get("run_no", 1)) <= 1 and int(state["day"]) == 3:
 		return {}
 	var cands: Array = []
@@ -281,19 +281,19 @@ static func _offer(state: Dictionary, used: Array) -> Dictionary:
 	used.append("offer_%d" % qn)
 	var q2 := RunQuests.by_n(qn, state)
 	used.append("offer_from_%s" % str(q2.get("from", "")))  # 同一步不出两个一样的「托你捎一样」
-	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "托你送一样东西",
-		"line": "%s手里拿着一样东西。" % RunWords.who_show(str(q2["from"])), "need": OFFER_NEED, "reward": _quest_pay(q2, true), "pay": {"offer": qn}}
+	return {"kind": KIND_EVENT, "place": RunPeople.place_of(str(q2["from"])), "who": str(q2["from"]), "name": "A delivery for you",
+		"line": "%s is holding something." % RunWords.who_show(str(q2["from"])), "need": OFFER_NEED, "reward": _quest_pay(q2, true), "pay": {"offer": qn}}
 
 
 ## 去处卡上写清楚：need 是要你拿出什么（没有是空串），reward 是真给的报酬（没有是空串，界面就不写「奖励」）。
-const OFFER_NEED := "需要：一件里面空着的物品，用来装这件委托"
+const OFFER_NEED := "Needs: an empty item to carry it in"
 
 
-## 委托的报酬：交到时一共几枚金币，加一个强化。offer 为真时前面写「送到后」。
+## 委托的报酬：交到时一共几枚金币，加一个强化。offer 为真时前面写「Deliver it to get」。
 static func _quest_pay(q: Dictionary, offer: bool = false) -> String:
 	var dn := str(RunSys.dent_info(str(q.get("dent", ""))).get("name", "")) if str(q.get("dent", "")) != "" else ""
-	var t := "%d 金币" % RunVerbs.total_pay(q) + ("，强化「%s」" % dn if dn != "" else "")
-	return ("送到后得 " if offer else "得 ") + t
+	var t := Plural.of(RunVerbs.total_pay(q), "coin") + (" and the %s perk" % dn if dn != "" else "")
+	return ("Deliver it to get " if offer else "Get ") + t
 
 
 ## 场面卡上的 need：选项里要你拿出来的东西（装委托、交出物品、花金币），挑最常见的一样写。
@@ -304,7 +304,7 @@ static func _need_hint(sc: Dictionary) -> String:
 				"quest_in":
 					return OFFER_NEED
 				"lose_item":
-					return "需要：交出一件物品"
+					return "Needs: hand over an item"
 	return ""
 
 
@@ -322,17 +322,17 @@ static func _reward_hint(sc: Dictionary) -> String:
 			var word := ""
 			match k:
 				"money":
-					word = "%d 金币" % coins if int(v[k]) > 0 else ""  # 写真数（qiwen/1013：只有 1 枚却写「金币」）
+					word = Plural.of(coins, "coin") if int(v[k]) > 0 else ""  # 写真数（qiwen/1013：只有 1 枚却写「金币」）
 				"gain_item":
-					word = "一件物品"
+					word = "an item"
 				"dent":
-					word = "一个强化"
+					word = "a perk"
 				"tier_up":
-					word = "物品升一级"
+					word = "a level up"
 				"gain_plank":
-					word = "一块木板"
+					word = "a plank"
 				"gain_part":
-					word = "一个配件"
+					word = "a part"
 			if word != "" and not kinds.has(word):
 				kinds.append(word)
-	return ("可能得到：" + "、".join(kinds)) if not kinds.is_empty() else ""
+	return ("May get: " + ", ".join(kinds)) if not kinds.is_empty() else ""

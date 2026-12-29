@@ -197,7 +197,7 @@ func _pawn_and_hungry() -> void:
 		s["cast"].append("先押着")
 	RunPeople.ensure(s, "先押着")["here"] = true
 	var m := RunMarks.of_choice(s, [{"pawn": {"item": "$d", "to": "先押着"}}, {"money": 8}], {"d": uid})
-	t.ok(m.any(func(x): return str(x).begins_with("－") and str(x).contains("押给") and str(x).contains("赎回")), "小字写清押给谁、能赎回：%s" % str(m))
+	t.ok(m.any(func(x): return str(x).begins_with("-") and str(x).contains("Leave") and str(x).contains("buy it back")), "小字写清押给谁、能赎回：%s" % str(m))
 	RunVerbs.apply(s, {"pawn": {"item": "$d", "to": "先押着"}}, {"d": uid})
 	t.ok(s["flags"].has("先押着.收了你的"), "押给当铺：立「先押着.收了你的」")
 	t.ok(not s["shelf"].any(func(x): return int(x["uid"]) == uid), "押给当铺：那件离开架子")

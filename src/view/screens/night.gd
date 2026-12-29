@@ -31,17 +31,26 @@ func paint() -> void:
 	words(Rect2(24,96,1240,80),title_text(),56,INK,true)
 	var columns: Array = []
 	if not body.gains.is_empty():
-		columns.append(["今晚收入",body.gains.map(plain)])
+		columns.append(["Tonight's pay",body.gains.map(plain)])
 	if not body.events.is_empty():
-		columns.append(["得到的东西",body.events.map(plain)])
+		columns.append(["You got",body.events.map(plain)])
 	var foe: String = str(body.get("foe",""))
 	var width: float = 700.0 if foe != "" else 1220.0
 	if foe != "":
 		foe_corner(foe)
 	var w: float = width/maxi(1,columns.size())
+	var first_width := w
+	if columns.size() == 2:
+		# 先给较长的一栏让空间；两栏各自按真实换行数算高度。
+		var least := 999
+		for left: int in range(int(width*0.32),int(width*0.68),10):
+			var n := maxi(max_rows(columns[0][1],left-70),max_rows(columns[1][1],width-left-70))
+			if n < least or (n == least and absf(left-w) < absf(first_width-w)):
+				first_width = left
+				least = n
 	var lowest: float = 250.0
 	for i: int in columns.size():
-		var col := Rect2(30+i*w,0,w-20,0)
+		var col := Rect2(30+i*first_width,0,(first_width if i == 0 else width-first_width)-20,0)
 		heading(columns[i][0],180,col)
 		lowest = maxf(lowest,list_lines(columns[i][1],Rect2(col.position.x,250,col.size.x,500),INK))
 	if foe != "":
@@ -50,8 +59,8 @@ func paint() -> void:
 	UI.draw(self,"info-frame",Rect2(1297,91,606,card_bottom()-91))
 	var r := Rect2(1330,L.READ.position.y+8,540,L.READ.size.y)
 	UI.put(self,"coin-stack")
-	words(Rect2(r.position.x,r.position.y,r.size.x,50),"现在有",28,PLUM,false)
-	words(Rect2(r.position.x,r.position.y+48,r.size.x-200,96),"%d 金币" % int(top.money),64,INK,true)
+	words(Rect2(r.position.x,r.position.y,r.size.x,50),"You have",28,PLUM,false)
+	words(Rect2(r.position.x,r.position.y+48,r.size.x-200,96),Cut.coin_text(int(top.money)),64,INK,true)
 	UI.draw(self,"info-rule",Rect2(1330,r.position.y+146,540,8))
 	# 明天的预告一行一件（骨架 tomorrow_lines）；旧样例只有 tomorrow 一句时照旧拆
 	var lines: Array = body.get("tomorrow_lines",[]) if body.get("tomorrow_lines") is Array else [tomorrow_text(str(body.get("tomorrow","")))]
@@ -68,33 +77,24 @@ func paint() -> void:
 		y += h
 	tomorrow_pictures(lines,y+12)
 	if not candidates.is_empty():
-		second_button(0,"bond","让这两件结成搭档",{})
+		second_button(0,"bond","Pair these items",{})
 	if not quests.is_empty():
-		second_button(1,"quests","委托  %d" % quests.size(),{})
-	primary_button("next","下一天",{"do":"next"})
+		second_button(1,"quests","Deliveries: %d" % quests.size(),{})
+	primary_button("next","Next day",{"do":"next"})
 	paint_shelf()
 
 ## 「第 1 晚：胜利」。胜负读骨架的 body.won（win / lose / draw）；旧样例没有时看收入里有没有「胜利：」。
 func title_text() -> String:
 	var won: String = str(body.get("won",""))
 	if won == "":
-		won = "win" if body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("胜利")) else "lose"
-	return "第 %d 晚：%s" % [int(top.day),{"win":"胜利","lose":"失败","draw":"平局"}.get(won,"失败")]
+		won = "win" if body.gains.any(func(g: Variant) -> bool: return str(g).begins_with("You win!")) else "lose"
+	return "Night %d: %s" % [int(top.day),{"win":"You win!","lose":"You lost","draw":"Tie"}.get(won,"You lost")]
 
-## 骨架的旧说法在界面这头改成主人定的：「N 块」→「N 金币」。
 static func plain(line: Variant) -> String:
-	var re := RegEx.create_from_string("(\\d+) ?块")
-	return re.sub(str(line),"$1 金币",true)
+	return str(line)
 
-## 「合成升级开了」→「从明天起可以合成升级」。其余「某某开了」同样改成「从明天起可以……」。
-const OPENED := {"合成升级":"合成升级","放进去":"把物品放进去","委托":"接委托","木板":"铺木板","加成配件":"装加成配件","换配件":"换配件","升档":"合成升级","板材":"铺木板"}
 static func tomorrow_text(text: String) -> String:
-	var parts: PackedStringArray = text.trim_suffix("。").split("，")
-	for i: int in parts.size():
-		if parts[i].ends_with("开了"):
-			var what: String = parts[i].trim_suffix("开了")
-			parts[i] = "从明天起可以"+str(OPENED.get(what,what))
-	return "，".join(parts)+"。"
+	return text
 
 ## 右边：今晚对手的大立绘（你赢了它受挫，你输了它起劲），上面一个话框放它那一句（body.foe_say，和胜负页同一句）。
 func foe_corner(who: String) -> void:
@@ -116,7 +116,7 @@ func paint_overlay() -> void:
 		super.paint_overlay()
 		return
 	var pair: Dictionary = candidates[bond_index]
-	popup(Rect2(97,30,1730,976),"让这两件结成搭档",44)
+	popup(Rect2(97,30,1730,976),"Pair these items",44)
 	beam(Rect2(206,207,1511,43),-6)
 	for i: int in 2:
 		var uid: int = int(pair.a if i == 0 else pair.b)
@@ -135,8 +135,8 @@ func paint_overlay() -> void:
 		button("pair_prev",Rect2(155,368,113,108),"‹")
 		button("pair_next",Rect2(1652,368,113,108),"›")
 		words(Rect2(762,764,396,65),"%d / %d" % [bond_index+1,candidates.size()],28,PLUM,false,1)
-	button("back",Rect2(281,848,612,105),"暂不结搭档")
-	button("acquaint",Rect2(1027,847,612,105),"结成搭档",{"do":"acquaint","i":int(pair.i)},true)
+	button("back",Rect2(281,848,612,105),"Skip")
+	button("acquaint",Rect2(1027,847,612,105),"Pair up",{"do":"acquaint","i":int(pair.i)},true)
 
 func heading(title: String, y: float, col: Rect2 = Rect2(40,0,1210,0)) -> void:
 	words(Rect2(col.position.x,y,col.size.x,60),title,38,INK,true)
@@ -154,9 +154,9 @@ func card_bottom() -> float:
 func tomorrow_pictures(lines: Array, top_y: float) -> void:
 	var joined: String = "".join(lines.map(func(l: Variant) -> String: return str(l)))
 	var pics: Array[String] = []
-	if joined.contains("多 1 格") or joined.contains("多一格"):
+	if joined.contains("+1 slot"):
 		pics.append("night-slot")
-	if joined.contains("合成升级"):
+	if joined.contains("Merge"):
 		pics.append("night-merge")
 	var x: float = 1336
 	for pic: String in pics:
@@ -183,7 +183,7 @@ func _process(delta: float) -> void:
 
 func coins() -> int:
 	var total: int = 0
-	var re := RegEx.create_from_string("(\\d+) ?(块|金币)")
+	var re := RegEx.create_from_string("(\\d+) coins?")
 	for g: Variant in body.get("gains",[]):
 		for m: RegExMatch in re.search_all(str(g)):
 			total += int(m.get_string(1))
@@ -230,7 +230,7 @@ func list_lines(lines: Array, area: Rect2, ink: Color) -> float:
 	var step: float = minf(52,area.size.y/maxi(max_rows(lines,w),1))
 	for text: String in lines:
 		var rows: int = wrap_text(_body,text,px,w).size()
-		var icon: String = "icon-win" if text.begins_with("胜利") else ("icon-clock" if text.begins_with("每晚") else "")
+		var icon: String = "icon-win" if text.begins_with("You win!") else ("icon-clock" if text.begins_with("Each night") else "")
 		if icon != "" and ink == INK:
 			UI.at(self,icon,Vector2(x+20,y+step*0.5))
 		else:

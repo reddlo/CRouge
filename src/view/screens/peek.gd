@@ -6,7 +6,7 @@ const Shelf := preload("res://src/view/screens/shelf.gd")
 const Copy := preload("res://src/view/common/card_copy.gd")
 const Notes := preload("res://src/view/common/term_notes.gd")
 const Tags := preload("res://src/view/common/card_tags.gd")
-const PARTS := ["触发配件","加成配件","里面装着","效果配件","强化"]   # 15 换词：口、壁、肚、底、痕
+const PARTS := ["Trigger part","Boost part","Inside","Effect part","Perk"]   # 15 换词：口、壁、肚、底、痕
 
 var panel: Rect2
 var columns: Array[Dictionary] = []
@@ -126,7 +126,7 @@ func tag_tip() -> void:
 	for b: Dictionary in tag_boxes:
 		if b.key != hot_tag:
 			continue
-		var text: String = Tags.explain(hot_tag).replace("　","：")
+		var text: String = Tags.explain(hot_tag).replace("  ",": ")
 		if text == "":
 			return
 		var w: float = panel.size.x-24
@@ -164,9 +164,9 @@ func annotate(r: Rect2) -> Rect2:
 	var span: float = (r.size.x/footnotes.size() if across else (613.0 if side else r.size.x))-19
 	for note: String in footnotes:
 		# 按真正画字的宽度量：词名占掉的那一截先扣掉（17：数字和单位不拆开后，估宽会少算一行）
-		var term: String = note.get_slice("　",0)
+		var term: String = note.get_slice("  ",0)
 		var note_w: float = span-(width(_body,term,30 if large else 24)+8)
-		wide_rows = maxi(wide_rows,mini(3,wrap_text(_body,note.trim_prefix(term+"　"),30 if large else 24,note_w).size()))
+		wide_rows = maxi(wide_rows,mini(3,wrap_text(_body,note.trim_prefix(term+"  "),30 if large else 24,note_w).size()))
 	if side and wide_rows*(30 if large else 24)*1.17+4 > r.size.y:
 		return r   # 栏太矮（引导时只剩一行高），一条名词解释都放不下就不放，点卡底的词照样能查
 	if side:
@@ -192,10 +192,10 @@ func annotate(r: Rect2) -> Rect2:
 	for i: int in shown_notes:
 		var offset := Vector2(i*step.x,0) if across else Vector2(0,i*step.y)
 		var box := Rect2(strip.position+offset,step).grow_individual(-10,0,-9,0)
-		var term: String = footnotes[i].get_slice("　",0)
+		var term: String = footnotes[i].get_slice("  ",0)
 		var w: float = width(_body,term,30 if large else 24)+8
 		words(Rect2(box.position,Vector2(w-5,box.size.y)),term,24,WATER)
-		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"　"),24,PAPER,false,0,maxi(2,wide_rows) if r.size.x < 900 else wide_rows)
+		words(box.grow_individual(-w,0,0,0),footnotes[i].trim_prefix(term+"  "),24,PAPER,false,0,maxi(2,wide_rows) if r.size.x < 900 else wide_rows)
 		if i < note_keys.size():
 			note_boxes.append({"key":note_keys[i],"rect":box})
 	if not pending.is_empty():
@@ -207,18 +207,17 @@ func page_hint(r: Rect2) -> void:
 	var single_wide: bool = columns.size() == 1 and r.size.x > 900
 	# 窄说明栏（16 的右边三分之一）里翻页提示放在底边，不压标题。
 	var rect := Rect2(r.end.x-184,r.position.y+5,180,39) if r.size.x > 900 else Rect2(r.end.x-184,r.end.y-42,180,39)
-	var text: String = "滚轮 / I  %d/%d" % [page+1,pages]
+	var text: String = "Scroll / I  %d/%d" % [page+1,pages]
 	if single_wide:
-		rect.position.x = r.position.x+58
+		rect.position.x = r.position.x+88
 		if r.size.y < 145:
-			rect = Rect2(r.position+Vector2(295,2),Vector2(90,38))
-			text = "I %d/%d" % [page+1,pages]
+			rect = Rect2(r.position+Vector2(384,2),Vector2(184,38))
 	slab(rect,INK,-2)
 	words(rect,text,24,PAPER,false,1)
 
 func single(card: Dictionary, r: Rect2) -> void:
 	var wide: bool = r.size.x > 900
-	var span: float = 390 if r.size.y < 145 else 300
+	var span: float = 574 if r.size.y < 145 else 367
 	var title := Rect2(r.position,Vector2(span,r.size.y) if wide else Vector2(r.size.x,91))
 	var content: Rect2 = r
 	if wide:
@@ -238,7 +237,7 @@ func single(card: Dictionary, r: Rect2) -> void:
 	var heading: String = str(card.name)+"  ·  "+str(TIERS[int(card.get("tier",0))])
 	var meta: String = Tags.head(card)   # 本事小标签不上这行，另起一行画在效果上面
 	if card.get("tonight_only",false):
-		meta += "  只借今晚"
+		meta += " · Tonight only"
 	if wide:
 		draw_title(title,card,heading,meta)
 	else:
@@ -248,18 +247,24 @@ func single(card: Dictionary, r: Rect2) -> void:
 
 func draw_title(r: Rect2, card: Dictionary, heading: String, meta: String) -> void:
 	var x: float = r.position.x
-	if pages > 1 and r.size.y >= 145:
+	if r.size.y < 145:
+		var half := r.size.y*0.5
+		words(Rect2(x+8,r.position.y,370 if pages > 1 else r.size.x-16,half),heading,32,PAPER,true,1)
+		words(Rect2(x+8,r.position.y+half,r.size.x-16,half),meta,25,PAPER,false,1)
+		return
+	if pages > 1:
 		r = r.grow_individual(0,-43,0,0)
 	var h: float = 77 if width(_body,meta,30 if large else 24) > r.size.x-13 else 46
-	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-78-h)
+	var title_h: float = 74 if width(_cut,heading,30 if large else 24) > r.size.x-15 else 49
+	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-13-title_h-h)
 	if art.size.y > 80:
 		slab(art,PAPER,-2)
 		common.place(card,art.grow(-7),layer,"card")
 		r = r.grow_individual(0,-art.size.y-13,0,0)
-	var step: float = clampf(r.size.y-h,39,66)
+	var step: float = minf(title_h,r.size.y-h)
 	var y: float = r.position.y+maxf(0,(r.size.y-step-h)*0.5)
-	var span: float = 276 if pages > 1 and r.size.x > 350 else r.size.x-15
-	words(Rect2(x+8,y,span,step),heading,34,PAPER,true,1)
+	var span: float = r.size.x-15
+	words(Rect2(x+8,y,span,step),heading,34,PAPER,true,1,2)
 	words(Rect2(x+6,y+step,r.size.x-13,r.end.y-y-step),meta,25,PAPER,false,1,2)
 
 func effects(card: Dictionary) -> Array[Dictionary]:
@@ -295,7 +300,7 @@ func comparison(i: int, r: Rect2) -> void:
 	if i == 1 and (reason != "" or hint != ""):
 		rows.append({"text":reason if reason != "" else hint,"color":PLUM})
 	elif data.is_empty():
-		rows.append({"text":"今天还没挂上" if i == 0 else "不在架上","color":INK})
+		rows.append({"text":"Off the shelf today" if i == 0 else "Off the shelf","color":INK})
 	else:
 		var lines: Array = data.get("lines",[])
 		var previous: Array = other.get("lines",[])
@@ -307,7 +312,7 @@ func comparison(i: int, r: Rect2) -> void:
 			rows.append({"text":line,"color":accent if changed else INK,"changed":changed})
 	read_rows(body.grow_individual(-13,-4,-13,-4),rows)
 	slab(header,accent,-1)
-	words(Rect2(r.position+Vector2(11,0),Vector2(99,h)),"现在" if i == 0 else "之后",30,PAPER,true,1)
+	words(Rect2(r.position+Vector2(11,0),Vector2(99,h)),"Now" if i == 0 else "After",30,PAPER,true,1)
 	var span: float = r.size.x-135
 	if pages > 1 and (i == 1) == (panel.size.x > 900):
 		span -= 188
@@ -394,7 +399,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var extras_h: float = _block_height(extras,note_pt,ew,scale)
 	var level: String = str(TIERS[clampi(int(card.get("tier",0)),0,3)])
 	if not before.is_empty():
-		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" → "+level
+		level = str(TIERS[clampi(int(before.get("tier",0)),0,3)])+" to "+level
 	words(Rect2(x,y,w,head[0]-2),str(card.get("name",""))+"  "+level,36,INK,true)
 	y += head[0]
 	# 拖着货时（买下、挪位）小字那行换成这一下会怎样：「先挂第 3 格 · 剩 5 金币」
@@ -442,7 +447,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var star: String = _star_line(card)
 	var star_h: float = _block_height([star],note_pt,w,scale) if star != "" else 0.0
 	for i: int in footnotes.size():
-		var text: String = footnotes[i].replace("　","：")
+		var text: String = footnotes[i].replace("  ",": ")
 		var h: float = _block_height([text],note_pt,w,scale)
 		if y+h+star_h > note_bottom:
 			break
@@ -473,13 +478,21 @@ func _marked(box: Rect2, text: String, old: String, pt: int, scale: float) -> vo
 	for line: String in lines:
 		var x: float = box.position.x
 		var base: float = y+(_body.get_ascent(px)-_body.get_descent(px))/2
-		for c: String in line:
-			var hot: bool = changed.has(at)
-			draw_string(_body,Vector2(roundf(x),roundf(base)),c,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN if hot else INK)
+		at = text.find(line,at)
+		var start := 0
+		while start < line.length():
+			var hot := changed.has(at+start)
+			var end := start+1
+			while end < line.length() and changed.has(at+end) == hot:
+				end += 1
+			x = box.position.x+width(_body,line.left(start),px)
+			var run := line.substr(start,end-start)
+			Cut.ink(self,_body,Vector2(roundf(x),roundf(base)),run,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN if hot else INK)
 			if hot:
-				draw_string(_body,Vector2(roundf(x)+1,roundf(base)),c,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN)
-			x += width(_body,c,px)
-			at += 1
+				Cut.ink(self,_body,Vector2(roundf(x)+1,roundf(base)),run,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN)
+			start = end
+		x = box.position.x+width(_body,line,px)
+		at += line.length()
 		audit.append({"layer":layer,"text":line,"rect":Rect2(box.position.x,y-px*0.5,x-box.position.x,px),"box":box,"size":px,"cut":false})
 		y += advance
 
@@ -513,7 +526,7 @@ func _star_line(card: Dictionary) -> String:
 	return Copy.star_line(TIERS[clampi(int(card.star.get("tier",2)),0,3)],text)
 
 ## 17：现在／之后不再上下两张卡翻页（第一屏一模一样，差别要滚下去才看得到）。
-## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「不再：」；做不成时原因写在最下面（按钮上方）。
+## 只列变了的句子：新增的、变了的写「之后」那句，没了的写「No longer: 」；做不成时原因写在最下面（按钮上方）。
 func diff_card(r: Rect2) -> void:
 	side_rows.clear()
 	_gap = 6.0
@@ -528,7 +541,7 @@ func diff_card(r: Rect2) -> void:
 	words(Rect2(x,y,w,52),str(subject.get("name",""))+"  "+str(TIERS[clampi(int(subject.get("tier",0)),0,3)]),36,INK,true)
 	y += 54
 	var sub: String = captions[1] if captions.size() > 1 else ""
-	words(Rect2(x,y,w,34),sub if sub != "" else "这一下会变的",24,PLUM,sub != "")
+	words(Rect2(x,y,w,34),sub if sub != "" else "Changes",24,PLUM,sub != "")
 	y += 38
 	draw_line(Vector2(x,y),Vector2(x+w,y),INK,2)
 	y += 8
@@ -560,10 +573,10 @@ func diff_card(r: Rect2) -> void:
 static func clauses(rows: Array[String]) -> Array[String]:
 	var out: Array[String] = []
 	for row: String in rows:
-		for part: String in row.split("。",false):
+		for part: String in row.split(".",false):
 			var t: String = part.strip_edges()
 			if t != "":
-				out.append(t+"。")
+				out.append(t+".")
 	return out
 
 static func shape_of(text: String) -> String:
@@ -582,9 +595,9 @@ static func diff_rows(old_rows: Array[String], new_rows: Array[String], done: bo
 	if done:
 		for i: int in olds.size():
 			if not news.has(olds[i]) and not new_shapes.has(old_shapes[i]):
-				out.append({"text":"不再："+olds[i],"color":PLUM})
+				out.append({"text":"No longer: "+olds[i],"color":PLUM})
 	if out.is_empty():
-		out.append({"text":"效果不变。" if done else "做不成，效果不变。","color":PLUM})
+		out.append({"text":"No change." if done else "Can't do that. No change.","color":PLUM})
 	return out
 
 func side_extras(card: Dictionary) -> Array[String]:
@@ -608,10 +621,10 @@ func extra_rows(card: Dictionary) -> Array[Dictionary]:
 	for i: int in 4:
 		if parts[i].is_empty():
 			continue
-		var text: String = ["配件","配件","里面装着","配件"][i]+"：" + parts[i]
+		var text: String = ["Part","Part","Inside","Part"][i]+":" + parts[i]
 		var p: Variant = patch.get(SLOT_KEYS[i]) if SLOT_KEYS[i] != "" else null
 		if p is Dictionary and str(p.get("id","")) != "":
-			out.append({"text":text,"group":"parts","id":str(p.id),"title":"配件 · "+str(p.get("name","")),"effect":str(p.get("text",""))})
+			out.append({"text":text,"group":"parts","id":str(p.id),"title":"Part · "+str(p.get("name","")),"effect":str(p.get("text",""))})
 		else:
 			out.append(plain.call(text))
 	for d: Variant in card.get("dents",[]):
@@ -621,14 +634,14 @@ func extra_rows(card: Dictionary) -> Array[Dictionary]:
 		if d is Dictionary:
 			# 一个强化一行：名字后面接一句效果（跟配件一样，用悬停说明里那句），放不下就这一行折行，字号不缩
 			var said: String = str(d.get("name",""))+("  "+str(d.text) if str(d.get("text","")) != "" else "")
-			out.append({"text":"强化："+(said if said.strip_edges() != "" else name),"group":"dents","id":str(d.get("id",d.get("name",""))),
-				"title":"强化 · "+str(d.get("name","")),"effect":str(d.get("text",""))})
+			out.append({"text":"Perk: "+(said if said.strip_edges() != "" else name),"group":"dents","id":str(d.get("id",d.get("name",""))),
+				"title":"Perk · "+str(d.get("name","")),"effect":str(d.get("text",""))})
 		else:
-			out.append(plain.call("强化："+name))
+			out.append(plain.call("Perk: "+name))
 	if card.get("flaw") is Dictionary:
 		var f: Dictionary = card.flaw
-		out.append({"text":"缺陷：%s" % str(f.get("clause",f.get("name",""))),"group":"flaws","id":str(int(f.get("n",0))),
-			"title":"缺陷 · "+str(f.get("name","")),"effect":str(f.get("clause",""))})
+		out.append({"text":"Flaw: %s" % str(f.get("clause",f.get("name",""))),"group":"flaws","id":str(int(f.get("n",0))),
+			"title":"Flaw · "+str(f.get("name","")),"effect":str(f.get("clause",""))})
 	if not str(card.get("day_line","")).is_empty():
 		out.append(plain.call(str(card.day_line)))
 	return out

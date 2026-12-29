@@ -98,7 +98,7 @@ def fitted_type(svg):
     expect([e.get("aria-label") for e in doc.iter() if e.get("aria-label")] == [TITLE], "图上多字或少字")
     title = doc.find(".//*[@data-part='title']")
     expect([(e.get("d"), e.get("fill")) for e in title.iter() if e.get("d")] ==
-           [(d, P) for d, _, _ in outlines()], "反白字曲线和正式字库不符")
+           [(d, P) for d, _ in outlines()], "反白字曲线和手写字标不符")
     expect([e.get("data-notch") for e in doc.iter() if e.get("data-notch")] == ["1", "2", "3"] * 2,
            "斗壁缺少刻度")
     orange = [e for e in doc.iter() if e.get("fill") == R]

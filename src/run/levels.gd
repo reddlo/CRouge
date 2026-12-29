@@ -46,8 +46,8 @@ static func _from_file(id: String) -> int:
 static func estimate(id: String) -> int:
 	var says: Array = Phrase.item_card(id, 0).get("says", [])
 	var texts: Array = says.map(func(x): return str(x.get("text", "")) if x is Dictionary else str(x))
-	var acts: int = texts.filter(func(t): return str(t).contains("：")).size()
-	var paren: bool = texts.any(func(t): return str(t).contains("（"))
+	var acts: int = texts.filter(func(t): return str(t).contains(": ")).size()
+	var paren: bool = texts.any(func(t): return str(t).contains("("))
 	if acts <= 1 and texts.size() <= 2 and not paren:
 		return 0
 	if acts <= 2 and texts.size() <= 3:

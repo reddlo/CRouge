@@ -151,9 +151,6 @@ func show_view(data: Dictionary) -> void:
 	quest_index = keep_quest if refreshed and keep_quest < quests.size() else 0
 	var hint: Variant = data.get("guide",body.get("guide"))
 	guide = hint if hint is Dictionary else {}
-	if str(guide.get("text","")).length() > 12:
-		push_error("%s: 引导超出十二字 %s" % [scene_file_path,guide.text])
-		guide = {}
 	var settings: Dictionary = data.get("settings",{})
 	large = settings.get("large",data.get("large",large))
 	motion = int(settings.get("motion",motion))
@@ -236,7 +233,7 @@ func _take_news(data: Dictionary) -> void:
 			news.append(row)
 	morning = data.get("top",{}).get("morning",{}) if data.get("top",{}).get("morning") is Dictionary else {}
 	if not news_now.is_empty() and not inline_news():
-		message = "　".join(news_now)
+		message = "  ".join(news_now)
 		_notice = 6.0
 		set_process(true)
 	if not morning.is_empty() and not morning.get("items",[]).is_empty():
@@ -415,7 +412,7 @@ func paint() -> void:
 
 func quest_tab(r: Rect2) -> void:
 	if not quests.is_empty():
-		button("quests",r,"委托  %d" % quests.size(),{},false,"",29)
+		button("quests",r,"Deliveries: %d" % quests.size(),{},false,"",29)
 
 func open_terms(key: String = "") -> void:
 	if key != "":
@@ -441,18 +438,19 @@ func paint_overlay() -> void:
 	var sender: String = str(q.get("from",""))
 	var dest: String = str(q.get("want",""))
 	# 骨架给的「明晚前送到」「送到后得……」（审查四 15）；老存档没有时才自己写
-	var due: String = str(q.get("due_text","")) if str(q.get("due_text","")) != "" else ("不赶日子" if left < 0 else ("今天得交" if left == 0 else "还剩 %d 晚" % left))
-	var title: String = str(q.get("name","这件委托"))
+	var due: String = str(q.get("due_text","")) if str(q.get("due_text","")) != "" else ("No rush" if left < 0 else ("Due today" if left == 0 else "Nights left: %d" % left))
+	var title: String = str(q.get("name","This delivery"))
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if int(c.uid) == int(q.uid):
-			title = c.name+"的里面  ·  "+title
+			title = c.name+" inside  ·  "+title
 			break
 	popup(Rect2(144,60,1637,920),title,44)
 	words(Rect2(1365,150,308,60),"%d / %d" % [quest_index+1,quests.size()],35,PLUM,false,2)
 	person(sender,Rect2(193,291,375,315))
-	person(dest,Rect2(169,541,374,276))
-	var rows: Array[String] = [with_role(sender)+"  委托给  "+with_role(dest),due,str(q.get("text","")),str(q.get("gain_text","")).trim_prefix("送到后得").strip_edges() if str(q.get("gain_text","")) != "" else str(q.get("gain",""))]
-	var keys: Array[String] = ["送给谁","期限","在里面","送到后得到"]
+	if dest != "任选":
+		person(dest,Rect2(169,541,374,276))
+	var rows: Array[String] = ["From %s to %s" % [with_role(sender),with_role(dest)],due,str(q.get("text","")),str(q.get("gain_text","")).trim_prefix("Deliver for ").strip_edges() if str(q.get("gain_text","")) != "" else str(q.get("gain",""))]
+	var keys: Array[String] = ["Recipient","Due","Inside","Reward"]
 	for i: int in 4:
 		var y: float = 262+i*134
 		slab(Rect2(546,y+19,198,83),GREEN if i == 1 and left == 0 else INK,-3)
@@ -461,9 +459,9 @@ func paint_overlay() -> void:
 		if i < 3:
 			beam(Rect2(751,y+125,965,6),-2,PLUM)
 	if quests.size() > 1:
-		button("quest_prev",Rect2(333,830,333,98),"前一件")
-		button("quest_next",Rect2(1254,830,333,98),"后一件")
-	button("back",Rect2(757,823,409,110),"关闭",{},true)
+		button("quest_prev",Rect2(333,830,333,98),"Previous")
+		button("quest_next",Rect2(1254,830,333,98),"Next")
+	button("back",Rect2(757,823,409,110),"Close",{},true)
 
 ## 右栏钉扣说明卡（info-frame）：从信息栏下到 bottom；返回卡里写字的那块（左边留 20，右边让开纸夹）。
 func info_card(bottom: float) -> Rect2:
@@ -505,9 +503,9 @@ func paint_news() -> void:
 	target("news_speech",Rect2(38,706,1825,225))
 	if news_index+1 < news.size():
 		# 动作只作标记（外壳自动玩认带动作的主按钮）；点它由 activate 按 id 翻下一条，不送进流程。
-		button("news_more",Rect2(1360,942,480,98),"下一句",{"do":"news_next"},true)
+		button("news_more",Rect2(1360,942,480,98),"Next",{"do":"news_next"},true)
 	else:
-		button("news_read",Rect2(1360,942,480,98),"知道了",{"do":"news_read"},true)
+		button("news_read",Rect2(1360,942,480,98),"Got it",{"do":"news_read"},true)
 
 ## 当场得失由本页自己画（事那页写在回话下面）；不画的页面在顶上的提示条里出六秒。
 func inline_news() -> bool:
@@ -517,10 +515,10 @@ func inline_news() -> bool:
 ## 底下一句「现在就能试」。板子按内容收高，居中。
 func paint_morning() -> void:
 	var items: Array = morning.get("items",[])
-	var row_h: float = 340.0 if items.size() <= 2 else 240.0
+	var row_h: float = 340.0 if items.size() <= 2 else 257.0
 	var panel_h: float = 120+row_h*items.size()+130
 	var top_y: float = maxf(40,(1080-panel_h)*0.5)
-	popup(Rect2(100,top_y-30,1720,panel_h+30),str(morning.get("title","清早")),48)
+	popup(Rect2(100,top_y-30,1720,panel_h+30),str(morning.get("title","Morning")),48)
 	var trying: Dictionary = {}
 	for i: int in items.size():
 		var it: Dictionary = items[i]
@@ -529,15 +527,15 @@ func paint_morning() -> void:
 		slab(pic,BASE,-3)
 		lesson(it,pic.grow(-12))
 		var x: float = pic.end.x+40
-		words(Rect2(x,y,1780-x,70),str(it.get("name","")),50,INK,true)
+		words(Rect2(x,y,1780-x,62),str(it.get("name","")),46,INK,true)
 		var who: String = str(it.get("who",""))
-		var line: String = (show_of(who)+"：" if who != "" else "")+str(it.get("line",""))
+		var line: String = (show_of(who)+": " if who != "" else "")+str(it.get("line",""))
 		# 「现在就能试」一行放不下（大字号常见）就折两行，从上面那段话的高度里匀一截
-		var try_line: String = "现在就能试："+str(it.try_text) if str(it.get("try_text","")) != "" else ""
+		var try_line: String = "Try now: "+str(it.try_text) if str(it.get("try_text","")) != "" else ""
 		var try_h: float = 50.0
 		if try_line != "" and width(_body,try_line,roundi(28*(1.25 if large else 1.0))) > 1780-x:
 			try_h = 72.0 if large else 60.0
-		var line_top: float = 70.0 if try_h <= 50.0 else 64.0
+		var line_top := 64.0
 		words(Rect2(x,y+line_top,1780-x,row_h-20-try_h-line_top),line,32,INK,false,0,3)
 		if try_line != "":
 			words(Rect2(x,y+row_h-20-try_h,1780-x,try_h),try_line,28 if try_h <= 50.0 else 24,PLUM,false,0,1 if try_h <= 50.0 else 2)
@@ -545,10 +543,10 @@ func paint_morning() -> void:
 			trying = it
 	var by: float = top_y+panel_h-118
 	if not trying.is_empty():
-		button("morning_try",Rect2(1320,by,460,100),"去试试",{"do":"morning_read"},true)
-		button("morning_read",Rect2(830,by,440,100),"知道了",{"do":"morning_read"},false)
+		button("morning_try",Rect2(1320,by,460,100),"Try it",{"do":"morning_read"},true)
+		button("morning_read",Rect2(830,by,440,100),"Got it",{"do":"morning_read"},false)
 	else:
-		button("morning_read",Rect2(1320,by,460,100),"知道了",{"do":"morning_read"},true)
+		button("morning_read",Rect2(1320,by,460,100),"Got it",{"do":"morning_read"},true)
 
 ## 清早各课都有自己的小图（teach.json 里有 day 的题目都得在这里，screens 检查对着查）。
 const LESSONS := ["merge","nest","plank","lining","fam5","margin","help","nails"]
@@ -560,8 +558,8 @@ func lesson(it: Dictionary, r: Rect2) -> void:
 	var h: float = r.size.y
 	var cell: float = minf(h*0.85,r.size.x*0.22)
 	var mid := Vector2(r.get_center().x,r.position.y+h*0.5)
-	var small := {"id":"gundan","name":"滚蛋","tier":0,"cells":1}
-	var big := {"id":"taohe","name":"套盒","tier":0,"cells":2}
+	var small := {"id":"gundan","name":"Ball","tier":0,"cells":1}
+	var big := {"id":"taohe","name":"Box","tier":0,"cells":2}
 	match what:
 		"merge":
 			item(small,Rect2(r.position.x,mid.y-cell*0.5,cell,cell))
@@ -585,15 +583,15 @@ func lesson(it: Dictionary, r: Rect2) -> void:
 			_plank_lesson(r)
 		"lining":
 			var w: float = r.size.x
-			var host := {"id":"lengbandeng","name":"冷板凳","tier":0,"cells":2}
+			var host := {"id":"lengbandeng","name":"Bench","tier":0,"cells":2}
 			var hw: float = minf(w*0.3,h*1.3)
 			item(host,Rect2(r.position.x,mid.y-hw*0.36,hw,hw*0.72))
-			mark("words","配件",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
+			mark("words","Part",Rect2(r.position.x+hw+8,mid.y-hw*0.15,hw*0.3,hw*0.3))
 			_arrow(Vector2(r.position.x+w*0.55,mid.y))
 			var box := Rect2(r.end.x-hw*1.1,mid.y-hw*0.4,hw*1.1,hw*0.8)
 			item(host,box)
 			# 衬夹在壁里：画在这件左上角，不压档签
-			mark("words","配件",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
+			mark("words","Part",Rect2(box.position.x-4,box.position.y-4,hw*0.28,hw*0.28),true)
 		"margin":
 			_seesaw(Rect2(r.position,Vector2(r.size.x*0.42,h)),false)
 			_arrow(Vector2(r.get_center().x,mid.y-h*0.12))
@@ -669,7 +667,7 @@ func _plank_lesson(r: Rect2) -> void:
 	var seg: float = (x1-x0)/3.0
 	for k: int in [1,2]:
 		draw_rect(Rect2(x0+seg*k-2,y-h*0.02,4,h*0.11),PAPER)
-	var names: Array = ["外侧","中间","内侧"]
+	var names: Array = ["Outer","Middle","Inner"]
 	for k: int in 3:
 		words(Rect2(x0+seg*k,y+h*0.08,seg,h*0.12),names[k],maxi(20,int(h*0.08)),PLUM,false,1)
 	# 中间那段铺的板：苔绿一条，上面贴板的图标
@@ -685,7 +683,7 @@ func _plank_lesson(r: Rect2) -> void:
 	# 冒出来的效果
 	var tag := Rect2(x0+seg*1.1,r.position.y+2,minf(r.size.x*0.62,h*1.9),h*0.2)
 	slab(tag,LIVE)
-	words(tag.grow(-4),"和泥板：方块变泥巴",maxi(22,int(h*0.09)),INK,true,1)
+	words(tag.grow(-4),"Mud plank: blocks turn to mud",maxi(22,int(h*0.09)),INK,true,1)
 	for side: float in [-1.0,1.0]:
 		for a: float in [-0.5,-0.15]:
 			var d := Vector2(cos(a)*side,sin(a))
@@ -701,11 +699,11 @@ func _helped(r: Rect2) -> void:
 	var th: float = minf(h*0.4,tw*0.5)
 	var y: float = r.position.y+h*0.5-th*0.5
 	var first := Rect2(r.position.x+ph*0.8+16,y,tw,th)
-	_tag(first,"3 金币",true)
+	_tag(first,"3 coins",true)
 	var second := Rect2(r.end.x-tw,y,tw,th)
 	_arrow(Vector2((first.end.x+second.position.x)*0.5,y+th*0.5))
-	_tag(second,"2 金币",false)
-	words(Rect2(second.position.x,y-th*0.75,tw,th*0.7),"便宜 1",maxi(22,int(th*0.34)),LIVE,true,1)
+	_tag(second,"2 coins",false)
+	words(Rect2(second.position.x,y-th*0.75,tw,th*0.7),"Save 1",maxi(22,int(th*0.34)),LIVE,true,1)
 
 ## 裁掉图四周的透明边再等比撑满 r、底边对齐（物品图、立绘画布都留了大圈空白）。
 func _tight(tex: Texture2D, r: Rect2) -> void:
@@ -795,9 +793,9 @@ func header(_desk: bool = true) -> void:
 	var info: Rect2 = L.INFO
 	draw_rect(Rect2(-margin.x,-margin.y,info.end.x+margin.x,info.size.y+margin.y),INK)
 	var x: float = 28
-	words(Rect2(x,4,190,76),"第 %d 天" % int(top.day),38,PAPER,true)
+	words(Rect2(x,4,190,76),"Day %d" % int(top.day),38,PAPER,true)
 	x += 196
-	var step: String = "傍晚" if view.phase == "rack" else "第 %d / %d 步" % [int(top.get("step",1)),int(top.get("steps",3))]
+	var step: String = "Evening" if view.phase == "rack" else "Step %d / %d" % [int(top.get("step",1)),int(top.get("steps",3))]
 	words(Rect2(x,4,170,76),step,26,PAPER)
 	x += 176
 	money_block(Rect2(x,4,200,76))
@@ -806,15 +804,15 @@ func header(_desk: bool = true) -> void:
 	var limit: int = int(top.high_max)
 	if bool(top.get("last_night",false)):
 		# 第八晚只打一次，输了就结束：不再写「还能输 3 次」（第六轮试玩一 1）
-		words(Rect2(x,4,186+44*limit,76),"最后一晚，只打一次",26,PAPER,true)
+		words(Rect2(x,4,186+44*limit,76),"Last night. One try.",26,PAPER,true)
 	else:
-		words(Rect2(x,4,190,76),"还能输 %d 次" % maxi(0,limit-lost),26,PAPER)
+		words(Rect2(x,4,190,76),"Lives: %d" % maxi(0,limit-lost),26,PAPER)
 		for k: int in limit:
 			life(Vector2(x+186+44*k,20),k < lost)
 	x += 186+44*limit+20
 	var tonight: Dictionary = top.get("tonight",{})
 	var who: String = str(tonight.get("name",""))
-	words(Rect2(x,4,info.end.x-x-12,76),"今晚的对手：" + (with_role(who) if who != "" else "还看不清"),26,PAPER,false,0,2)
+	words(Rect2(x,4,info.end.x-x-12,76),"Rival: " + (with_role(who) if who != "" else "Unknown"),26,PAPER,false,0,2)
 	system_keys()
 
 ## 第六轮试玩二 8：「剩余 N 金币：开局增加 M 重量」两位玩家都到第五天才看到。挪到顶栏金币底下一小行，
@@ -832,10 +830,10 @@ func money_block(r: Rect2) -> void:
 	if _money_bump > 0:
 		draw_rect(Rect2(r.position.x-6,r.position.y+2-lift,r.size.x,r.size.y-4),Color(LIVE,0.55*_money_bump))
 	if pressure == null:
-		words(Rect2(r.position.x,r.position.y-lift,r.size.x,r.size.y),"%d 金币" % money,32,PAPER,true)
+		words(Rect2(r.position.x,r.position.y-lift,r.size.x,r.size.y),Cut.coin_text(money),32,PAPER,true)
 		return
-	words(Rect2(r.position.x,r.position.y-2-lift,r.size.x,46),"%d 金币" % money,32,PAPER,true)
-	words(Rect2(r.position.x,r.position.y+44-lift,r.size.x,30),"开局 +%d 重量" % int(pressure),20,WATER,true)
+	words(Rect2(r.position.x,r.position.y-2-lift,r.size.x,46),Cut.coin_text(money),32,PAPER,true)
+	words(Rect2(r.position.x,r.position.y+44-lift,r.size.x,30),"Start: +%d weight" % int(pressure),20,WATER,true)
 
 func system_keys() -> void:
 	var area: Rect2 = L.SYS
@@ -843,7 +841,7 @@ func system_keys() -> void:
 	var w: float = area.size.x/L.SYS_KEYS.size()
 	for k: int in L.SYS_KEYS.size():
 		var id: String = L.SYS_KEYS[k][0]
-		var r := Rect2(area.position.x+w*k+10,12,w-20,60)
+		var r := Rect2(area.position.x+w*k+5,12,w-10,60)
 		if k > 0:
 			draw_line(Vector2(area.position.x+w*k,14),Vector2(area.position.x+w*k,70),PAPER,2)
 		sys_key(id,r,L.SYS_KEYS[k][1])
@@ -858,7 +856,7 @@ func sys_key(id: String, r: Rect2, label: String) -> void:
 	var icon: String = str(SYS_ICONS.get(id,""))
 	# 大字号下「名词解释」放不下图标就只写字（字不缩）
 	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
-		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
+		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,true,1)
 	else:
 		# 图标缩到 26 见方贴左边，字从图标右边起、两边各留出一截，不贴框
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17+dy,26,26))
@@ -1021,7 +1019,7 @@ func sys_key_idle(id: String, r: Rect2, label: String) -> void:
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17,26,26),Color(1,1,1,0.58))
 		words(Rect2(r.position.x+32,r.position.y,r.size.x-38,r.size.y),label,24,Color(PAPER,0.58),false,1)
 	else:
-		words(r.grow(-4),label,24,Color(PAPER,0.58),false,1)
+		words(r.grow(-4),label,24,Color(PAPER,0.58),true,1)
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
@@ -1053,10 +1051,12 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
 		box = box.grow_individual(-60,0,-60,0) if box.size.x > 420 else box
 	if why == "":
-		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+		words(box.grow_individual(-7,-1,-7,-1),label,point,fg,true,1,2)
 	elif rect.size.y >= 80 or narrow:
-		words(Rect2(box.position,Vector2(box.size.x,box.size.y*0.5)),label,24 if narrow else 28,fg,true,1)
-		words(Rect2(box.position+Vector2(0,box.size.y*0.5),Vector2(box.size.x,box.size.y*0.5)),why,24,fg,false,1)
+		var row_h := 34.0 if large else 30.0
+		var center := box.get_center().y+2
+		words(Rect2(box.position.x,center-row_h,box.size.x,row_h),label,24 if narrow else 28,fg,true,1)
+		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,narrow,1)
 	else:
 		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)

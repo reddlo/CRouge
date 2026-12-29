@@ -4,12 +4,25 @@ extends "res://tests/view/screens/smoke.gd"
 var sent: Array[Dictionary] = []
 
 func run() -> void:
-	var bad := 0
+	var bad := _check_wrap()
 	for big: bool in [false,true]:
 		bad += await _check("pause","terms",big)
 		bad += await _check("seen","tab3",big)
 	print("WORDBOOK PASS" if not bad else "WORDBOOK FAIL %d" % bad)
 	quit(1 if bad else 0)
+
+## 留够一组词的宽度。前一行即使能多放一个数字，也不该把单位推到下一行。
+func _check_wrap() -> int:
+	var bad := 0
+	for face: Font in [Cut.body(),Cut.title()]:
+		for point: int in [24,30]:
+			for group: String in ["3 buckets","+40 weight","1.5 seconds","58% power"]:
+				var width := face.get_string_size(group,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x
+				var actual := Cut.wrap(face,"Add "+group+"\n\nDeliveries",point,width)
+				if actual != PackedStringArray(["Add",group,"","Deliveries"]):
+					print("换行拆词或丢空行 ",group," ",actual)
+					bad += 1
+	return bad
 
 func _check(sample: String, entry: String, big: bool) -> int:
 	var bad := 0
@@ -68,5 +81,6 @@ func _check(sample: String, entry: String, big: bool) -> int:
 	if page.overlay != "" or not sent.is_empty():
 		print(sample," Esc 没回到原来那页 ",page.overlay," ",sent)
 		bad += 1
+	bad += Cut.check_english(sample)
 	page.free()
 	return bad

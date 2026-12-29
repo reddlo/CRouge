@@ -55,7 +55,7 @@ func _marks(card: Detail) -> void:
 	card.setup(data)
 	var item := card.figure
 	card._hover_at(item.position+item.flaw_rect().get_center())
-	assert(card._explain=="缺陷")
+	assert(card._explain=="Flaw")
 	for i: int in 3:
 		assert(item.dent_rect(i).size.x>=48 and item.dent_texture(i)==Art.mark("dents",dents[i].id))
 		card._hover_at(item.position+item.dent_rect(i).get_center())
@@ -164,12 +164,12 @@ func _overlap(item: Item, box: Rect2, ink: Array) -> float:
 	return float(cover)/maxi(1,count)
 
 func _water() -> void:
-	var cases := {0:"0 杯",1:"一点水",49:"一点水",99:"一点水",100:"0.1 杯",149:"0.1 杯",
-		150:"0.2 杯",950:"1 杯",1000:"1 杯",1179:"1.2 杯",1900:"1.9 杯",1950:"2 杯",20000:"20 杯"}
+	var cases := {0:"0 cups",1:"a little water",49:"a little water",99:"a little water",100:"0.1 cups",149:"0.1 cups",
+		150:"0.2 cups",950:"1 cup",1000:"1 cup",1179:"1.2 cups",1900:"1.9 cups",1950:"2 cups",20000:"20 cups"}
 	for n: int in cases:
 		assert(Water.amount(n) == cases[n],str(n)+" "+Water.amount(n))
 		assert(Water.line("%d 滴" % n) == cases[n])
-	assert(Water.line("抽走 1.879 杯，灌 0.054 杯，落 18") == "抽走 1.9 杯，灌 一点水，落 18")
+	assert(Water.line("抽走 1.879 杯，灌 0.054 杯，落 18") == "抽走 1.9 cups，灌 a little water，落 18")
 	assert(Water.line("每杯来水，水杯落方 42。") == "每杯来水，水杯落方 42。")
 	# 15：引擎直接给整句（快进 N 秒），卡上不再把「滴」换成「杯」；战后页也拿掉了。
 	for state: String in ["糊","盖","敞"]:
@@ -205,22 +205,22 @@ func _preview() -> void:
 	var text := "".join(Copy.rows(card))
 	# 引擎现在把整件的 n 记 -1（不再是单个数）；看卡面字确实换成了合档后的数。
 	var before := "".join(Copy.rows(result.now))
-	assert(before != text and "（原" not in text and "每 " in text and "圆球" in text,before+" / "+text)
+	assert(before != text and "（原" not in text and "Every " in text and "ball" in text,before+" / "+text)
 	assert(old == result)
-	var swapped := Copy.effect({"do":"敲 9"},{"do":"落圆 6"})
-	assert("原" not in swapped)
-	assert(Copy.effect({"do":"推 12，敲 7"},{"do":"推 8，敲 4"}) == "推 12，敲 7")
-	assert(Copy.rows({"lines":["一","二","三","四","五"]}) == ["一","二","三","四"])
+	var swapped := Copy.effect({"do":"Hit for 9"},{"do":"Drop a 6 ball"})
+	assert(swapped == "Hit for 9")
+	assert(Copy.effect({"do":"Push 12, hit for 7"},{"do":"Push 8, hit for 4"}) == "Push 12, hit for 7")
+	assert(Copy.rows({"lines":["One","Two","Three","Four","Five"]}) == ["One","Two","Three","Four"])
 	# 引擎给 says 时照整句一条一条排
-	assert(Copy.rows({"says":[{"text":"每 3 秒：在下方放一个重 9 的圆球。","marks":[]}],"lines":[{"on":"旧","do":"","to":"","limit":""}]}) == ["每 3 秒：在下方放一个重 9 的圆球。"])
+	assert(Copy.rows({"says":[{"text":"Every 3s: drop a 9 ball.","marks":[]}],"lines":[{"on":"Old","do":"","to":"","limit":""}]}) == ["Every 3s: drop a 9 ball."])
 
 func _read(card: Detail) -> void:
 	card.setup(Gallery.SAMPLE)
 	var modified := Copy.slots(card.card,0)
 	assert(modified.size()==5 and modified[0] and not modified[1] and modified[2] and modified[3] and modified[4])
-	assert(Copy.slots({"patched":{"lining":"竹篾衬"}},0)[1] == "竹篾衬")
-	assert(Copy.slots({},5)[2] == "攒了 5 重量")   # 换词（e6cce16b）：名词「存」改回「攒」，带上单位
-	assert(card._lines.size()==3 and "每块加 10" in card._lines[0] and "（原" not in card._lines[0])
+	assert(Copy.slots({"patched":{"lining":"Bamboo Lining"}},0)[1] == "Bamboo Lining")
+	assert(Copy.slots({},5)[2] == "Saved 5 weight")   # 换词（e6cce16b）：名词「存」改回「攒」，带上单位
+	assert(card._lines.size()==3 and "+10 per coin" in card._lines[0] and "（原" not in card._lines[0])
 	for i: int in 5:
 		var rect := card.slot_rect(i)
 		if not modified[i]:
@@ -233,13 +233,13 @@ func _read(card: Detail) -> void:
 	# 主人 12-27：「N 级解锁」不再只是个标签，内容写在卡上最后一行
 	var star: Variant = card.card.get("star")
 	if star is Dictionary and not bool(star.get("on",false)) and str(star.get("text","")) != "":
-		assert(card._star_row.contains("解锁：") and card._star_row.contains(str(star.text).left(4)))
+		assert(card._star_row.contains("At level ") and card._star_row.contains(str(star.text).left(4)))
 	card._hover_at(card.figure.get_rect().get_center())
-	assert(card._explain=="风味")
+	assert(card._explain=="Story")
 	card._hover_at(Vector2.ZERO)
 	assert(card._slot == -1 and card._explain.is_empty())
 	card.inspect_slot(4)
-	card.setup({"name":"未知","id":"missing"})
+	card.setup({"name":"Unknown","id":"missing"})
 	assert(card._slot==-1 and card._lines.is_empty() and card.figure._art.is_empty())
 
 

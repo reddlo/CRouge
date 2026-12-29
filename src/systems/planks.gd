@@ -5,7 +5,7 @@ extends RefCounted
 
 const D := preload("res://src/systems/sys_data.gd")
 
-const SEG_NAME := {1: "内侧", 2: "中间", 3: "外侧"}
+const SEG_NAME := {1: "inner", 2: "middle", 3: "outer"}
 
 
 ## 铺好的板材 [{id, seg}] → 战斗阵容里的 [{id, seg, tier, def}]。认不得的跳过并报错。
@@ -78,9 +78,9 @@ static func side_mods(planks: Array, data: Dictionary) -> Dictionary:
 static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, replace: String = "") -> Dictionary:
 	var row: Dictionary = data.get("planks", {}).get(plank_id, {})
 	if row.is_empty():
-		return {"ok": false, "error": "没有这块木板"}
+		return {"ok": false, "error": "There is no such plank."}
 	if seg < 1 or seg > 3:
-		return {"ok": false, "error": "木板只能铺在内侧、中间、外侧"}
+		return {"ok": false, "error": "A plank goes in the inner, middle or outer zone."}
 	var why := seg_why(row, seg)
 	if why != "":
 		return {"ok": false, "error": why}
@@ -90,7 +90,7 @@ static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, repla
 	var removed := ""
 	for p in laid:
 		if str(p["id"]) == plank_id and str(p["id"]) != replace:
-			return {"ok": false, "error": "「%s」已经铺着了" % row["name"]}
+			return {"ok": false, "error": "You already laid %s." % row["name"]}
 		if str(p["id"]) == replace and replace != "":
 			removed = replace
 			continue
@@ -98,7 +98,7 @@ static func put(laid: Array, plank_id: String, seg: int, data: Dictionary, repla
 			here += 1
 		out.append(p.duplicate())
 	if here >= cap:
-		return {"ok": false, "error": "这一段已经铺了 %d 块，挑一块换下来" % cap}
+		return {"ok": false, "error": "This zone already has %d planks. Pick one to swap out." % cap}
 	out.append({"id": plank_id, "seg": seg})
 	var ev: Array = [{"k": "铺板", "id": plank_id, "seg": seg}]
 	if removed != "":
@@ -112,7 +112,7 @@ static func seg_why(row: Dictionary, seg: int) -> String:
 	for x in row.get("segs", [1, 2, 3]):
 		only.append(int(x))      # JSON 读进来是小数，Array.has 拿整数比不上
 	if not only.has(seg):
-		return "「%s」只能铺在%s" % [row["name"], _seg_list(only)]
+		return "%s only fits in the %s zone." % [row["name"], _seg_list(only)]
 	return ""
 
 
@@ -120,4 +120,4 @@ static func _seg_list(segs: Array) -> String:
 	var names: Array = []
 	for s in segs:
 		names.append(SEG_NAME[int(s)])
-	return "、".join(names)
+	return " or ".join(names)

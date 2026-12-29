@@ -287,14 +287,14 @@ func s10_words() -> void:
 	ok(not RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第二步既不是早也不是晚")
 	s["step"] = 1
 	ok(RunWords.sky_ok(s, "early") and not RunWords.sky_ok(s, "late"), "剧情10 第一步是早")
-	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比二十。", "剧情10 四十粒时二十比二十")
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "20 to 20。", "剧情10 四十粒时二十比二十")
 	s["flags"]["一堆.少一粒"] = true
-	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "二十比十九。", "剧情10 少一粒以后二十比十九")
+	ok(str(RunWords.fill_line(s, "{vote:20}。")) == "20 to 19。", "剧情10 少一粒以后二十比十九")
 	ok(RunWords.fill_line(s, "第{old.run}局吞下的{old.ate}。") == null, "契约七 没有往局，这句整句不出")
 	ok(str(RunWords.fill_line(s, "{x}在{foe}那儿")).begins_with("{x}在"), "契约七 bind 变量原样留着")
 	var past := {"id": "p", "run": 2, "swallowed": {"id": "gundan", "tier": 0}, "lost_night": 5, "lost_to": "撑着", "by_day": {}}
 	var s2 := RunFlow.new_run(72, "plain", 0, {"runs": 3, "past": [past]})
-	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第二局吞下的%s，第五晚输给%s" % [RunData.item("gundan")["name"], RunWords.who_show("撑着")], "契约七 old.* 从存档那一局填")
+	ok(str(RunWords.fill_line(s2, "第{old.run}局吞下的{old.ate}，第{old.lost_night}晚输给{old.lost_to}")) == "第2局吞下的%s，第5晚输给%s" % [RunData.item("gundan")["name"], RunWords.who_show("撑着")], "契约七 old.* 从存档那一局填")
 	s2["day"] = 3
 	var nf := RunFoes.next_foe(s2)
 	ok(str(RunWords.fill_line(s2, "明晚是{next_foe}")) == "明晚是%s" % RunWords.who_show(str(nf["name"])), "契约七 next_foe 和打听到的一样")
@@ -325,7 +325,7 @@ func k1_bind() -> void:
 		"choices": [{"text": "拿{x}来", "now": [{"lose_item": "$x"}]}, {"text": "走", "now": []}]}
 	var b := RunScenesData.bind(s, sc)
 	ok(not b.has("_fail") and int(b["x"]) == 0, "契约七 optional 挑不到绑成 0，整段照出")
-	ok(RunScenesData.choice_dim(s, sc["choices"][0], b) == "手里没有" and RunScenesData.choice_dim(s, sc["choices"][1], b) == "", "契约七 用到它的选项压暗写手里没有")
+	ok(RunScenesData.choice_dim(s, sc["choices"][0], b) == RunScenesData.NOT_HELD and RunScenesData.choice_dim(s, sc["choices"][1], b) == "", "契约七 用到它的选项压暗写手里没有")
 	var h := RunShelf.new_item(s, "menkan", 0)
 	s["away"] = [{"item": h, "back_day": 9, "back": {}, "to": "拿着呢"}]
 	var sc2 := {"id": "t2", "bind": {"kept": {"pick": "away_item", "from": "away", "filter": {"to": "拿着呢"}}}, "choices": []}
@@ -356,9 +356,9 @@ func k3_recipient() -> void:
 			break
 	if not real.is_empty():
 		var ch := {"text": "收下", "now": [{"quest_in": {"quest": int(real["n"]), "into": "pick"}}]}
-		ok(RunScenesData.choice_dim(s, ch, {}) == "%s这一局没来" % RunWords.who_show(gone), "剧情7 场面里收件人没来，只压暗那一项")
+		ok(RunScenesData.choice_dim(s, ch, {}) == "%s isn't here this run" % RunWords.who_show(gone), "剧情7 场面里收件人没来，只压暗那一项")
 		s["offered"].append(int(real["n"]))
-		ok(RunScenesData.choice_dim(s, ch, {}) == "已经收过了", "剧情7 这一局收过的那项压暗")
+		ok(RunScenesData.choice_dim(s, ch, {}) == RunScenesData.TAKEN, "剧情7 这一局收过的那项压暗")
 
 
 ## 契约七第五节：上回选的第几项决定这回的开头；没记录走 seen_again；第四次起 from_4th。
@@ -503,7 +503,7 @@ func w_dianzi_same() -> void:
 	s["day"] = 5
 	ok(str(RunWords.fill_value(s, "dianzi_n")) == RunEvents.count_words(RunEvents.dianzi_count(s)), "垫子的数和骨架同一份")
 	s["dianzi_rest"] = 3
-	ok(str(RunWords.fill_value(s, "dianzi_n")) == "二", "垫子歇过以后从一数起")
+	ok(str(RunWords.fill_value(s, "dianzi_n")) == "2", "垫子歇过以后从一数起")
 
 
 func _rest_state(m: Dictionary, seed: int) -> Dictionary:
@@ -533,7 +533,7 @@ func r_dianzi_rest_gap() -> void:
 	var s5 := _rest_state(m2, 125)
 	ok(RunScenesData._ok(s5, sc), "垫子歇晚 到过结局四，第三局起能遇到")
 	var v := RunScenesData.version(s5, sc)
-	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("上回歇过"), "垫子歇晚 再提只说那一句")
+	ok(v["lines"].size() == 1 and str(v["lines"][0]["text"]).begins_with("I rested last time"), "垫子歇晚 再提只说那一句")
 
 
 ## {report}、{report_item}、{handle_nights} 存上了数据，不再整句不出。
@@ -541,7 +541,7 @@ func w_report_handle_nights() -> void:
 	var sum := {"winner": 1, "pressure": [30, 32], "calls": [{"t": 70, "side": 1, "n": 1}, {"t": 80, "side": 1, "n": 2}, {"t": 90, "side": 1, "n": 3}],
 		"shares": [{"name": "门槛", "idle": 5}, {"name": "滚蛋", "idle": 40}]}
 	var rp := RunWords.battle_report(sum)
-	ok(str(rp["text"]) == "对方装满第三桶水的时候，你这边轻了 2" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
+	ok(str(rp["text"]) == "when they filled bucket 3, you were 2 lighter" and str(rp["item"]) == "滚蛋", "报数 %s" % str(rp))
 	ok(RunWords.battle_report({"winner": 2}).is_empty(), "打平不报")
 	# 真打一晚：战后记下，明早的 {report} 填得出；并进跨局存档，下一局第一天也填得出
 	var s := RunFlow.new_run(131, "plain", 0, {})
@@ -572,7 +572,7 @@ func w_report_handle_nights() -> void:
 	m2 = RunSave.merge_meta(m2, end_with(s5, "先住下"))
 	ok(int(m2["handle_nights"]) == 3, "提手 结局四以后那局撑过三晚")
 	var s6 := RunFlow.new_run(134, "plain", 0, m2)
-	ok(str(RunWords.fill_line(s6, "有{handle_nights}场是你们提手顶的")) == "有三场是你们提手顶的", "提手 {handle_nights} 填得出")
+	ok(str(RunWords.fill_line(s6, "有{handle_nights}场是你们提手顶的")) == "有3场是你们提手顶的", "提手 {handle_nights} 填得出")
 
 
 func _first_ok(st: Dictionary) -> Dictionary:
@@ -690,10 +690,10 @@ func e_ending_cause() -> void:
 	s["day"] = 8
 	s["high"] = 1
 	var last := str(RunEnd.ending_data("先住下", s)["stage"])
-	ok(not last.contains("输满") and last.begins_with("第八晚"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
+	ok(not last.contains("three nights") and last.begins_with("You didn't outweigh"), "结局 第八晚没拿下不写输满三晚（%s）" % last.left(24))
 	s["high"] = 3
 	var full := str(RunEnd.ending_data("先住下", s)["stage"])
-	ok(full.contains("输满"), "结局 输满三晚照原文（%s）" % full.left(24))
+	ok(full.begins_with("You lost three nights"), "结局 输满三晚照原文（%s）" % full.left(24))
 	ok(bool(RunView.top(s).get("last_night", false)), "顶栏 第八天标最后一晚")
 	s["day"] = 7
 	ok(not bool(RunView.top(s).get("last_night", false)), "顶栏 第七天还不是最后一晚")
@@ -719,9 +719,9 @@ func l_nail_tip() -> void:
 			seen += 1
 			var popped: int = res["log"].filter(func(e): return str(e["k"]) == "崩").size()
 			var need := ceili(line * (popped + 1) / 4.0)
-			if not tip.begins_with("还剩 %d 根钉子：要比对方重 %d 才崩下一根。\n" % [4 - popped, need]):
+			if not tip.begins_with("%s left. Be %d heavier to pop the next one.\n" % [Plural.of(4 - popped, "nail"), need]):
 				bad.append("数不对：%s" % tip)
-			var m := RegEx.create_from_string("最多比对方重 (\\d+)").search(tip)
+			var m := RegEx.create_from_string("best lead was (\\d+)").search(tip)
 			if m != null and int(m.get_string(1)) >= need:
 				bad.append("最多重过的已经够崩了：%s" % tip)
 	ok(seen >= 2 and bad.is_empty(), "第八晚输在钉子上说清差多少（%d 场）%s" % [seen, str(bad.slice(0, 3))])
@@ -748,11 +748,11 @@ func l_loss_tip() -> void:
 				var last := str(now["kind"]) == "night" and int(s["day"]) >= 8
 				if int(sum["winner"]) == 1 and not last:
 					lost += 1
-					if not tip.begins_with("可以试试："):
+					if not tip.begins_with("Try this: "):
 						bad.append("输了没给：%s" % tip)
 				elif last and str(sum.get("reason", "")) == "钉子没崩完" and int(sum["winner"]) == 1:
 					nailed += 1
-					if not tip.begins_with("还剩 ") or not "才崩下一根" in tip:
+					if not "left. Be " in tip or not "to pop the next one" in tip:
 						bad.append("第八晚输在钉子上没说差多少：%s" % tip)
 				elif tip != "":
 					bad.append("不该给：第 %d 天 %s 胜负 %d" % [int(s["day"]), now["kind"], int(sum["winner"])])
@@ -859,12 +859,12 @@ func k_kept_by() -> void:
 func n_news_kind() -> void:
 	var s := RunFlow.new_run(181, "plain", 0, {"runs": 2})
 	RunGain.gain(s, {"id": "menkan", "tier": 0, "tonight_only": true})
-	ok(s["notes"].any(func(n): return str(n).contains("只借今晚")), "news 借来的那条写着只借今晚")
+	ok(s["notes"].any(func(n): return str(n).contains("for tonight only")), "news 借来的那条写着只借今晚")
 	s["notes"] = []
 	s["says"] = []
 	RunFlow._morning(s)
 	RunFlow._keep_news(s)
-	var later: Array = s["news"].filter(func(n): return str(n["text"]).contains("还回去了"))
+	var later: Array = s["news"].filter(func(n): return str(n["text"]).contains("went back"))
 	ok(not later.is_empty() and str(later[0]["kind"]) == "later", "news 借的还回去是 later")
 	s["notes"] = ["得了一件门槛·薄"]
 	s["says"] = []
@@ -876,7 +876,7 @@ func n_news_kind() -> void:
 	var r2 := RunFlow.act(st, {"do": "move", "uid": int(keep["uid"]), "cell": int(keep["cell"])})
 	var st2: Dictionary = r2["state"]
 	ok(st2["news"].all(func(n): return str(n["kind"]) != "now" or not nows.has(n)), "news 再动一下架子，now 的没了")
-	ok(st2["news"].any(func(n): return str(n["text"]).contains("还回去了")), "news later 的还在")
+	ok(st2["news"].any(func(n): return str(n["text"]).contains("went back")), "news later 的还在")
 	var r3 := RunFlow.act(st2, {"do": "news_read"})
 	ok(r3["state"]["news"].is_empty(), "news 看完才清 later")
 
@@ -895,8 +895,8 @@ func n_sell_news() -> void:
 	var texts: Array = r["state"]["news"].filter(func(n): return str(n["kind"]) == "now").map(func(n): return str(n["text"]))
 	var hn := str(RunData.item("hulupiao")["name"])
 	var gn := str(RunData.item("gundan")["name"])
-	ok(texts.has("卖了%s，得 %d 金币" % [hn, got]), "卖 出一句卖了几块 %s" % str(texts))
-	ok(texts.has("里面的%s还给你" % gn), "卖 肚里那件还你")
+	ok(texts.has("Sold %s for %s" % [hn, Plural.of(got, "coin")]), "卖 出一句卖了几块 %s" % str(texts))
+	ok(texts.has("You get back %s from inside" % gn), "卖 肚里那件还你")
 
 
 ## 画面数据里的 top.news 也带 kind：卖一件（now）加一条清早的话（later），view 里两种都在、kind 对得上。
@@ -911,5 +911,5 @@ func n_view_news_kind() -> void:
 		return
 	var news: Array = RunFlow.view(r["state"])["top"]["news"]
 	ok(not news.is_empty() and news.all(func(n): return ["now", "later"].has(str(n.get("kind", "")))), "画面 top.news 每条带 kind %s" % str(news))
-	ok(news.any(func(n): return str(n["kind"]) == "now" and str(n["text"]).begins_with("卖了")), "画面 卖了那条是 now")
+	ok(news.any(func(n): return str(n["kind"]) == "now" and str(n["text"]).begins_with("Sold")), "画面 卖了那条是 now")
 	ok(news.any(func(n): return str(n["kind"]) == "later" and str(n["text"]) == "门槛还回去了"), "画面 清早那条是 later")

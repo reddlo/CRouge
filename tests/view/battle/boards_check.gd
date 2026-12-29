@@ -36,13 +36,13 @@ func _levers() -> void:
 	var game := page.replay
 	var words := Page.HUD.action(page.frame,b.log[3])
 	# 15：横幅用引擎的说法，段名写内侧、中间、外侧
-	check("对方" in words and ("内侧" in words or "中间" in words) and "远一段" not in words,"8 横幅没说清哪段 "+words)
+	check("their" in words and ("inner" in words or "middle" in words) and "远一段" not in words,"8 横幅没说清哪段 "+words)
 	if game.has_method("lever_note"):
 		var tag: Dictionary = game.call("lever_note","1/1/1",3.0)
-		check(tag.title=="内侧倍数 +1" and tag.side==1 and tag.time=="整场","8 对面获利和整场")
+		check(tag.title=="Inner multiplier +1" and tag.side==1 and tag.time=="All fight","8 对面获利和整场")
 		page.seek_event(4)
 		tag = game.call("lever_note","1/1/0",4.0)
-		check(tag.side==0 and tag.time=="8.0 秒" and "不算" in tag.title,"8 对面被压近时我获利")
+		check(tag.side==0 and tag.time=="8.0s" and "no weight" in tag.title,"8 对面被压近时我获利")
 		page.seek_event(5)
 		check(game.pressure(1)==80 and game.call("factor","1/1")=="×1+35","18 两道牌子、气与分量上限")
 		page.seek_event(6)
@@ -68,9 +68,9 @@ func _depth() -> void:
 	if game.has_method("goal"):
 		for side: int in 2:
 			var label := str(game.call("goal",side))
-			check("　要装 4 桶" in label and label.length() > 6 and "5 桶" not in label,"13 开场没写清要装 4 桶的来由 "+label)
+			check("  Goal: 4 buckets" in label and label.length() > 6 and "5 buckets" not in label,"13 开场没写清要装 4 桶的来由 "+label)
 		page.seek_event(3)
-		check("5 桶" in str(game.call("goal",1)) and "4 桶" in str(game.call("goal",0)),"13 单边加深")
+		check("5 buckets" in str(game.call("goal",1)) and "4 buckets" in str(game.call("goal",0)),"13 单边加深")
 	else:
 		check(false,"13 斗上没有开场的瓢数和来由")
 	page.free()

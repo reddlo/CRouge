@@ -32,6 +32,7 @@ static func run() -> bool:
 	ok = _retire_water() and ok
 	ok = _goo_falls() and ok
 	ok = _say_cases() and ok
+	ok = _say_real() and ok
 	if r.get("calls_need", []) != [3, 3]:
 		print("  结果里没有数满几瓢：%s" % [r.get("calls_need")])
 		ok = false
@@ -79,15 +80,33 @@ static func _say_cases() -> bool:
 	var r := Battle_.run(me, foe, {"line": 100000, "log": true, "end_tick": 60})
 	var said := {}
 	var names := LR.names_of(r["log"])                 # 现拼的件日志里没名字，按阵容补上
-	names["0:1"]["name"] = "方盒"
-	names["1:1"]["name"] = "盖板"
+	names["0:1"]["name"] = "Box"
+	names["1:1"]["name"] = "Lid"
 	for i in r["log"].size():
 		var t := LR.say(r["log"], i, names)
 		if t != "":
 			said[t] = true
 	var ok := true
-	for want in ["方盒：放了一个重 9 的方块", "方盒：被盖板封住 2 秒"]:
+	for want in ["Box dropped a 9 block.", "Lid froze Box for 2s."]:
 		if not said.has(want):
 			print("  横幅句子里没有「%s」：%s" % [want, said.keys()])
 			ok = false
 	return ok
+
+
+## 真打几场，横幅的每一句都不许有中文、没换的占位、句尾要有标点；日志里出现过的「没成」原因都要有英文。
+static func _say_real() -> bool:
+	var bad := {}
+	var cjk := RegEx.create_from_string("[\\x{3000}-\\x{9fff}\\x{ff00}-\\x{ffef}%{]")
+	for path in ["day1-0", "day2-1", "day3-0", "day5-1", "day8-0", "day8-1", "nails", "strong5", "strong8"]:
+		var log: Array = preload("res://src/rules/data_io.gd").load_json("res://tests/fixtures/battles/%s.json" % path)["log"]
+		for i in log.size():
+			var t := LR.say(log, i, {} if i else LR.names_of(log))
+			if t != "" and (cjk.search(t.replace("% faster", "").replace("% lighter", "")) != null or not t.right(1) in [".", "!"]):
+				bad[t] = true
+			var why := str(log[i].get("x", {}).get("why", ""))
+			if log[i]["k"] in ["没成", "到头"] and LR.why_text(why) == "":
+				bad["没有英文的原因：" + why] = true
+	for t in bad.keys().slice(0, 10):
+		print("  横幅：" + t)
+	return bad.is_empty()

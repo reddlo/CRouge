@@ -25,17 +25,28 @@ static func _dead_quests(s: Dictionary) -> int:
 	return n
 
 
+const PICK_FIRST := "Pick one first"
+
+
+## 几个半句连成一句。
+static func _sentence(bits: Array) -> String:
+	if bits.is_empty():
+		return ""
+	var t := ", ".join(bits)
+	return t.substr(0, 1).to_upper() + t.substr(1) + "."
+
+
 static func _choices(s: Dictionary) -> Array:
 	var out: Array = []
 	if s["flags"].has("垫子.歇过") and (s["flags"].has("你.站正") or RunScenesData.by_id("ending_tonight").is_empty()):
-		out.append({"i": out.size(), "kind": "今晚我来", "text": "板底下"})
+		out.append({"i": out.size(), "kind": "今晚我来", "text": "Under the planks"})
 	var others := false
 	for h in s["shelf"]:
 		if str(h.get("quest", "")) != "":
 			others = true
 	var done5: Array = s.get("meta_ending5", [])
 	if not others and not s["flags"].has("封口.谈成") and not done5.has(str(s["handle"])):
-		out.append({"i": out.size(), "kind": "平", "text": "盖子"})
+		out.append({"i": out.size(), "kind": "平", "text": "The lid"})
 	return out
 
 
@@ -80,15 +91,16 @@ static func ending_data(kind: String, s: Dictionary = {}) -> Dictionary:
 
 
 ## 先住下的开头按真实原因写（第六轮试玩一 1）：输满三晚照原文；第八晚没拿下（还没输满）把头一句换成第八晚那句。
+## 不认字：剧情线和 data/run/endings.json 的约定是头一句单独说「输满三晚，这一局完了」。
 static func _cause(kind: String, s: Dictionary, stage: String) -> String:
 	if kind != "先住下" or s.is_empty() or int(s.get("high", 0)) >= int(RunEconomy.e("high_max")):
 		return stage
-	var first := stage.find("。")
-	if first < 0 or not stage.left(first).contains("输满"):
+	var parts := RunEvents.sentences(stage)
+	if parts.is_empty():
 		return stage
 	var foe := str(s.get("tonight", {}).get("name", ""))
-	var head := ("第八晚没压过%s，这一局完了。" % RunWords.who_show(foe)) if foe != "" else "第八晚没拿下，这一局完了。"
-	return head + stage.substr(first + 1)
+	var head := ("You didn't outweigh %s on Night 8. This run is over." % RunWords.who_show(foe)) if foe != "" else "You lost Night 8. This run is over."
+	return head + stage.substr(str(parts[0]).length())
 
 
 ## 结局的 lines 可以带条件（when：flags_all、flags_none、flags_any、shelf、helped_most）和占位符（{helped_most} 这一局帮得最多的那位）；
@@ -117,25 +129,25 @@ static func scene_lines(s: Dictionary, sc: Dictionary) -> Array:
 static func act(s: Dictionary, what: String, a: Dictionary) -> String:
 	var now: Dictionary = s["now"]
 	if bool(now["done"]):
-		return "这一局已经完了"
+		return "This run is over"
 	match what:
 		"pick":
 			if not bool(now["won"]) or str(now["ending"]) != "":
-				return "现在不能吞"
+				return "You can't do that now"
 			var i := int(a.get("i", -1))
 			if i < 0 or i >= s["shelf"].size():
-				return "架上没有这一件"
+				return "That's not on the shelf"
 			now["ending"] = "动了一下"
 			now["swallowed"] = s["shelf"][i].duplicate(true)
 		"choose":
 			var cs: Array = now["choices"]
 			var i := int(a.get("i", -1))
 			if str(now["ending"]) != "" or i < 0 or i >= cs.size():
-				return "没有这一样"
+				return "No such choice"
 			now["ending"] = str(cs[i]["kind"])
 		"next":
 			if str(now["ending"]) == "":
-				return "先挑一样"
+				return PICK_FIRST
 	if str(now["ending"]) != "":
 		_finish(s)
 	return ""
@@ -175,26 +187,36 @@ static func last_shelf(s: Dictionary) -> Array:
 	return out
 
 
+## 往局的你说的那句：全从记录里的编号拼（旧记录里存的中文句子不用）。
+## owed 是没送的那件委托的名字；旧记录只记得要送给谁，不知道是哪一件。
+static func past_line(p: Dictionary, owed: String = "") -> String:
+	var bits: Array = []
+	var sw := str(RunData.item(str(p.get("swallowed", {}).get("id", ""))).get("name", "")) if p.get("swallowed") is Dictionary else ""
+	if sw != "":
+		bits.append("I swallowed %s" % sw)
+	if int(p.get("lost_night", 0)) > 0 and str(p.get("lost_to", "")) != "":
+		bits.append("lost night %d to %s" % [int(p["lost_night"]), RunWords.who_show(str(p["lost_to"]))])
+	if owed != "":
+		bits.append("I never delivered %s" % owed)
+	elif str(p.get("quest_to", "")) != "":
+		bits.append("I never made my last delivery")
+	return _sentence(bits)
+
+
+static func past_origin(p: Dictionary, owed: String = "") -> String:
+	var line := past_line(p, owed)
+	return "You, run %d. %s" % [int(p.get("run", 0)), line if line != "" else "Made it to Night 8."]
+
+
 ## 往局阵容：每晚的架子按天存，第三局起来当对手。说的话从存档拼，没数据的半句不说（06 第 5.2 节）。
 static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 	var by_day := {}
-	var lost: Array = []
 	for r in s["history"]:
 		by_day[str(r["day"])] = {"items": r["lineup"]}
-		if int(r["winner"]) == 1:
-			lost.append("第%s晚输给%s" % [RunEvents.count_words(int(r["day"])), RunWords.who_show(str(r["foe"]))])
-	var sw := str(RunData.item(str(swallowed.get("id", ""))).get("name", ""))
-	var bits: Array = []
-	if sw != "":
-		bits.append("我吞了%s" % sw)
-	if not lost.is_empty():
-		bits.append(lost[-1])
 	var owe: Array = []
 	for h in s["shelf"]:
 		if str(h.get("quest", "")) != "":
 			owe.append(str(RunQuests.by_id(str(h["quest"]), s).get("name", "")))
-	if not owe.is_empty():
-		bits.append("%s我没送" % owe[0])
 	var hint := str(RunData.item(str(swallowed.get("id", "gundan"))).get("fam", ""))
 	var lost_night := 0
 	var lost_to := ""
@@ -209,7 +231,10 @@ static func past_record(s: Dictionary, swallowed: Dictionary) -> Dictionary:
 			var q := RunQuests.by_id(str(h["quest"]), s)
 			quest_to = str(q.get("to", ""))
 			quest_dent = str(q.get("dent", ""))
-	return {"id": "past_%d_%d" % [int(s["run_no"]), int(s["seed"])], "run": int(s["run_no"]), "by_day": by_day,
+	var rec := {"id": "past_%d_%d" % [int(s["run_no"]), int(s["seed"])], "run": int(s["run_no"]), "by_day": by_day,
 		"lost_night": lost_night, "lost_to": lost_to, "quest_to": quest_to, "quest_dent": quest_dent,
-		"swallowed": swallowed, "hint": hint, "line": "，".join(bits) + "。" if not bits.is_empty() else "",
-		"origin": "你第 %d 局，%s" % [int(s["run_no"]), ("，".join(bits) if not bits.is_empty() else "走到了第八晚")]}
+		"swallowed": swallowed, "hint": hint}
+	var owed := str(owe[0]) if not owe.is_empty() else ""
+	rec["line"] = past_line(rec, owed)
+	rec["origin"] = past_origin(rec, owed)
+	return rec

@@ -218,7 +218,7 @@ static func piles(c: CanvasItem, f: Frame) -> void:
 		else:
 			stamp(c,key[4],at,rect.size,variant,angle,impact,pattern,row.side)
 		if key[4]=="气" and not row.has("shown"):
-			Cut.text(c,"气",Rect2(at-Vector2(25,22),Vector2(50,44)),Cut.px(),Cut.INK,true)
+			Cut.text(c,"Bubble",Rect2(at-Vector2(43,22),Vector2(86,44)),Cut.px(),Cut.INK,true)
 		if int(f.state.pins.get(key,0))>0:
 			nail(c,f.board(Vector2(rect.get_center().x,rect.position.y+7)),0.7,f.angle)
 		if not row.has("shown"):
@@ -288,8 +288,8 @@ static func labels(f: Frame, visible: Array[Dictionary] = [], reserved: Array[Re
 		var row := rows[i]
 		var rect: Rect2 = row.rect
 		row.best = i==0 and rows.size()>1 and row.weight>rows[1].weight
-		var prefix := "最重 " if row.best else ""
-		row.text = prefix+("气泡 " if row.key[4]=="气" else "")+str(row.weight)
+		var prefix := "Heaviest " if row.best else ""
+		row.text = prefix+("Bubble " if row.key[4]=="气" else "")+str(row.weight)
 		var top := f.board(Vector2(rect.get_center().x,rect.position.y))
 		row.at = f.board(rect.get_center()) if row.key[4]=="气" else top
 		var font := Cut.px(27)

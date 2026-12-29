@@ -12,7 +12,7 @@ static func lines(card: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for key: String in _keys(card):
 		var row: Dictionary = _terms[key]
-		out.append(str(row.show)+"　"+str(row.text))
+		out.append(str(row.show)+"  "+str(row.text))
 	return out
 
 ## 一个词的整句解释「挡板　圆球滚到这里会停下」，没有这个词给空串（卡头小标签悬停用）。
@@ -22,7 +22,7 @@ static func text_of(key: String) -> String:
 	if not _terms.has(key):
 		return ""
 	var row: Dictionary = _terms[key]
-	return str(row.show)+"　"+str(row.text)
+	return str(row.show)+"  "+str(row.text)
 
 ## 这一局碰到过的词（词表默认只列这些，14 第 8 条），和词脚注同一份计数。
 static func met() -> Array[String]:
@@ -53,7 +53,7 @@ static func mark_seen(card: Dictionary) -> void:
 	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
 	if not quest_here:
 		for row: Variant in card.get("says",[]):
-			if row is Dictionary and str(row.get("text","")).contains("委托"):
+			if row is Dictionary and str(row.get("text","")).to_lower().contains("deliver"):
 				quest_here = true
 	if quest_here and not terms.has("委托"):
 		terms.push_front("委托")
@@ -75,7 +75,7 @@ static func _keys(card: Dictionary) -> Array[String]:
 	var quest_here: bool = (belly is Dictionary and str(belly.get("kind","")) in ["托付","委托"]) or str(card.get("quest","")) != ""
 	if not quest_here:
 		for row: Variant in card.get("says",[]):
-			if row is Dictionary and str(row.get("text","")).contains("委托"):
+			if row is Dictionary and str(row.get("text","")).to_lower().contains("deliver"):
 				quest_here = true
 	if quest_here and not terms.has("委托"):
 		terms.push_front("委托")

@@ -115,10 +115,15 @@ func _tip(tip: Control, card: Dictionary, dims: Vector2, large: bool) -> void:
 	tip.setup(card)
 	var drawn: Array = tip.call("effect_boxes")
 	counts.draws += 1
-	if drawn.size() != Copy.rows(card).size():
-		_fail(card,"说明卡","画了 %d 行，应 %d 行" % [drawn.size(),Copy.rows(card).size()])
+	var content := {}
 	for row: Dictionary in drawn:
-		if not Rect2(Vector2.ZERO,dims).encloses(row.used.grow(-1)) or row.used.size.x > row.box.size.x+1 or row.point < 16:
+		content[row.index] = str(content.get(row.index,""))+str(row.text).replace(" ","")
+	var expected := Copy.rows(card)
+	for i: int in expected.size():
+		if content.get(i,"") != expected[i].replace(" ",""):
+			_fail(card,"说明卡","效果没画全 %s" % expected[i])
+	for row: Dictionary in drawn:
+		if not Rect2(Vector2.ZERO,dims).encloses(row.used.grow(-1)) or row.used.size.x > row.box.size.x+1 or row.point < 24:
 			_fail(card,"说明卡","出框或字太小 %s %s 字号 %d" % [row.text,row.used,row.point])
 	# 本事小标签另起一行：在卡里、在第一行效果上面、跟效果不压
 	tip.queue_redraw()
@@ -140,7 +145,7 @@ func _peek(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 		while p < pages:
 			var titles: Array[String] = []
 			if pair.size() == 2:
-				titles = ["现在","之后"]
+				titles = ["Now","After"]
 			var columns: Array[Dictionary] = []
 			columns.assign(pair)
 			peek.present(Vector2.ZERO,large,area,columns,titles)
@@ -161,7 +166,7 @@ func _peek(peek: Control, card: Dictionary, area: Rect2, large: bool) -> void:
 		var joined := "".join(texts).replace(" ","").replace("　","")
 		# 17：窄说明栏里现在／之后只列变了的句子；这里两边一样，应写「效果不变」
 		if pair.size() == 2 and area.size.x < 900:
-			if not joined.contains("效果不变"):
+			if not joined.contains("Nochange."):
 				_fail(card,"说明栏2","两边一样却没写效果不变")
 			continue
 		for row: String in Copy.rows(card):

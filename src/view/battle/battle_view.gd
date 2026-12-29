@@ -83,7 +83,7 @@ func _init() -> void:
 	_stage.add_child(_overlay)
 	_stage.add_child(_tip)
 	_tip.visible = false
-	_tip.size = Vector2(1190,493)
+	_tip.size = Vector2(1280,554)
 	resized.connect(_place)
 	mouse_exited.connect(_exit_hover)
 	visibility_changed.connect(_duck)
@@ -473,25 +473,25 @@ func _show_item(ref: String) -> void:
 	var item: Control = _items[ref]
 	var w: Dictionary = replay.state.water.get(ref,{})
 	# 主人 12-27：「已触发 3 次，还差 4 秒」；被封住、减速时写出来。
-	var live := "已触发 %d 次" % int(replay.state.rings.get(ref,0))
+	var live := "Triggers: %d" % int(replay.state.rings.get(ref,0))
 	if w:
 		var per_tick := float(int(w.rate) * int(item.card.cells))
 		if per_tick > 0:
 			var left := maxf(0.0,(float(w.cap)-replay.water_at(ref,frame.tick))/per_tick)/10.0
-			live += "，还差 %s 秒" % ("%.1f" % left).trim_suffix(".0")
+			live += ", %ss left" % ("%.1f" % left).trim_suffix(".0")
 	var extra := PackedStringArray()
 	for key: String in replay.state.mouths.get(ref,{}):
 		var left := maxf(0,replay.state.mouths[ref][key]-frame.tick)
-		extra.append("%s，还有 %.1f 秒" % [{"盖":"封住","糊":"减速","敞":"加速"}.get(key,key),left/10])
+		extra.append("%s, %.1fs left" % [{"盖":"Freeze","糊":"Slow","敞":"Speed up"}.get(key,key),left/10])
 	for mod: String in replay.state.mods.get(ref,{}):
 		var amount := int(replay.state.mods[ref][mod])
 		if mod == "加快":
 			if amount != 0:
-				extra.append("减速中" if amount < 0 else "加速中")
+				extra.append("Slowed" if amount < 0 else "Sped up")
 		else:
 			extra.append(HUD.change_text({"tag":mod,"how":mod},amount))
 	if extra:
-		live += "\n" + "，".join(extra)
+		live += "\n" + ", ".join(extra)
 	_tip.position = Vector2(clampf(item.get_rect().get_center().x-_tip.size.x/2,315,1605-_tip.size.x),388)
 	_tip.setup(replay.cards[ref],live)
 	_tip.figure.set_water(item.water)

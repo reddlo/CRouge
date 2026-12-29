@@ -20,6 +20,7 @@ const WEIGHT_KEYS := {
 const DROP_KEYS := ["share", "v", "k_share", "top_share", "odds", "split"]
 
 static var _default: RefCounted = null
+static var _tie_names: Dictionary = {}
 
 var items := {}            # 编号 → 物品数据
 var prices: Dictionary
@@ -30,6 +31,13 @@ var _def_cache := {}         # 内容哈希 → [[定义, 编好的], …]
 var _def_seq := 0
 var _recent: Array = []
 var _checked: Array = []                     # 最近查过没错的现拼定义 [原字典, 键数]                      # 最近编过的 [原字典, 档次, 编好的, 键数]
+
+
+## 英文名 → 原来的中文名：只给「重量一样谁先手」比大小用，换成英文以后胜负和以前一样。
+static func tie_names() -> Dictionary:
+	if _tie_names.is_empty():
+		_tie_names = IO.load_json(DATA + "/tie_names.json").get("names", {})
+	return _tie_names
 
 
 func _init(item_list: Array, p: Dictionary, r: Dictionary, where: String = "") -> void:
@@ -391,6 +399,7 @@ func compile_item(item: Dictionary, tier: int, key: String) -> T.Compiled:
 	c.cap = 0 if c.mode == T.MODE_NONE else int(item["cells"]) * int(item["secs"]) * int(rules["drops_per_cup"])
 	c.id = item["id"]
 	c.name = item["name"]
+	c.tie = str(tie_names().get(c.name, c.name))
 	c.tier = tier
 	c.cells = item["cells"]
 	c.secs = item["secs"]

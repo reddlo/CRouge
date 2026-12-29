@@ -10,6 +10,7 @@ const BOTTOM := 990.0
 const ROW := 76.0
 const LEFT := 120.0
 const WIDTH := 1680.0
+const GROUPS := {"胜负":"Winning","位置":"Zones","块":"Pieces","动作":"Actions","物品":"Items","标签":"Tags"}
 var words: Dictionary = {}
 var order: Array[String] = []
 var flow: Array[String] = []          # 「#组名」和词键，按组排
@@ -111,9 +112,9 @@ func paint(s: Page) -> void:
 		current = key
 	s.paper(s.PAPER)
 	s.draw_rect(Rect2(-s.margin.x,-s.margin.y,s.size.x+2,s.margin.y+100),s.INK)
-	s.words(Rect2(LEFT,10,600,80),"名词解释",48,s.PAPER,true)
-	s.words(Rect2(LEFT+560,10,1000,80),"方向键、滚轮或下面的「下一页」翻看",24,s.PAPER,false)
-	s.button("back",Rect2(1720,12,170,76),"返回",{},true,"",32)
+	s.words(Rect2(LEFT,10,600,80),"Glossary",48,s.PAPER,true)
+	s.words(Rect2(LEFT+560,10,1000,80),"Use the arrows, scroll or click Next.",24,s.PAPER,false)
+	s.button("back",Rect2(1720,12,170,76),"Back",{},true,"",32)
 	tabs(s)
 	var n: int = visible_rows()
 	var first: int = page_of(current)*n
@@ -121,7 +122,7 @@ func paint(s: Page) -> void:
 		var r := Rect2(LEFT,TOP+(i-first)*ROW,WIDTH,ROW-6)
 		var entry: String = flow[i]
 		if entry.begins_with("#"):
-			s.words(Rect2(r.position.x,r.position.y+16,r.size.x,r.size.y-16),entry.substr(1),26,s.PLUM,true)
+			s.words(Rect2(r.position.x,r.position.y+16,r.size.x,r.size.y-16),GROUPS.get(entry.substr(1),entry.substr(1)),26,s.PLUM,true)
 			UI.draw(s,"info-rule",Rect2(r.position.x,r.end.y-4,r.size.x,8))
 		else:
 			row(s,entry,r)
@@ -135,15 +136,15 @@ func tabs(s: Page) -> void:
 	for i: int in list.size():
 		var r := Rect2(LEFT+i*w,112,w-12,60)
 		UI.draw(s,"book-tab-selected" if list[i] == mine else "book-tab",r.grow(1))   # 分页底（统筹 12-28）
-		s.words(r.grow(-4),list[i],28,s.PAPER,true,1)
+		s.words(r.grow(-4),GROUPS.get(list[i],list[i]),28,s.PAPER,true,1)
 		s.target("wgroup_"+list[i],r)
 
 ## 最下面：上一页、第几页、下一页。真按钮，点了只翻页，不关这一页。
 func pager(s: Page) -> void:
 	var y: float = BOTTOM+10
-	s.button("wpage_prev",Rect2(LEFT,y,300,64),"上一页",{},false,"",28)
-	s.words(Rect2(LEFT+320,y,WIDTH-640,64),"第 %d / %d 页" % [page_of(current)+1,pages()],28,s.PLUM,false,1)
-	s.button("wpage_next",Rect2(LEFT+WIDTH-300,y,300,64),"下一页",{},false,"",28)
+	s.button("wpage_prev",Rect2(LEFT,y,300,64),"Back",{},false,"",28)
+	s.words(Rect2(LEFT+320,y,WIDTH-640,64),"Page %d / %d" % [page_of(current)+1,pages()],28,s.PLUM,false,1)
+	s.button("wpage_next",Rect2(LEFT+WIDTH-300,y,300,64),"Next",{},false,"",28)
 
 func row(s: Page, key: String, r: Rect2) -> void:
 	var entry: Dictionary = words[key]
@@ -152,7 +153,7 @@ func row(s: Page, key: String, r: Rect2) -> void:
 		UI.draw(s,"book-filter",r)   # 当前这一条的选中底
 	var icon := Rect2(r.position+Vector2(10,6),Vector2(r.size.y-12,r.size.y-12))
 	pictures.draw(s,key,icon)
-	var name_w: float = 220
+	var name_w: float = 312
 	s.words(Rect2(icon.end.x+18,r.position.y,name_w,r.size.y),str(entry.show),34,s.INK,true)
 	s.words(Rect2(icon.end.x+18+name_w,r.position.y,r.end.x-(icon.end.x+18+name_w)-10,r.size.y),str(entry.text),30,s.INK,false,0,2)
 	s.target("word_"+key,r)

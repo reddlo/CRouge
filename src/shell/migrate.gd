@@ -5,7 +5,7 @@ extends RefCounted
 ## - 物品编号：按 data/run/renamed.json 递归换掉整份存档里改过名的；玩家自己架上、背囊里有已删的就拒收。
 ## - 跨局：往局阵容和见过的，改名的换掉，删掉的剔掉。
 
-const OLD_BUILD := "旧版本的这一局无法继续，已另外保存。解锁内容不受影响。"
+const OLD_BUILD := "This run is from an older version and can't continue. A copy was saved. Your unlocks are safe."
 ## 这一版以后新加进一局状态的键和它们的默认值。新包加键时写在这里，旧包的局才接得上。
 const OPTIONAL := {"fam_pick": {}, "tally": {}, "handle_best": {}}
 
@@ -38,15 +38,16 @@ static func run(state: Dictionary, items: Dictionary) -> String:
 	var why := RunSave.validate_run(state)
 	if why != "":
 		push_warning("外壳：存档不完整：" + why)
-		return "这一局的存档不完整，无法继续，已另外保存。"
+		return "This save is incomplete and can't continue. A copy was saved."
 	var table := renamed()
 	var lost: Array[String] = []
 	for key: String in ["shelf", "bag"]:
 		for h: Variant in state[key]:
 			_own(h, table, items, lost)
 	if not lost.is_empty():
-		return "这一局里有已经删除的物品（%s），无法继续，已另外保存。" % "、".join(lost)
+		return "This run uses items that were removed (%s). It can't continue. A copy was saved." % ", ".join(lost)
 	_rename_deep(state, table)
+	RunOldText.run(state)  # 中文版存下的整句：按编号重拼，拼不出的去掉
 	return ""
 
 
@@ -109,3 +110,4 @@ static func meta(m: Dictionary, items: Dictionary) -> void:
 				day["items"] = (day["items"] as Array).filter(func(h: Variant) -> bool:
 					return h is Dictionary and not gone.call(str(h.get("id", ""))))
 	_rename_deep(m.get("past", []), table)
+	RunOldText.meta(m)

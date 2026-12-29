@@ -6,12 +6,15 @@ from pathlib import Path
 import sys
 from xml.etree import ElementTree as ET
 
+from fontTools.misc.bezierTools import cubicPointAtT, quadraticPointAtT
+from shapely.geometry import MultiLineString
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STYLE = ROOT / "art/style"
 OUT = ROOT / "assets/promo"
-FONT = ROOT / "assets/font/CRougeCut.ttf"
-TITLE = "沉的那头"
+LOGO = HERE.parent / "world/scenes/v3/logo.svg"
+TITLE = "HEAVY END"
 sys.path.insert(0, str(STYLE))
 
 import blocks
@@ -36,40 +39,51 @@ def scaled(ink, x, y, sx, sy=None, tilt=0, ax=0, ay=0):
     return g(ink, f"translate({x:g} {y:g}) rotate({tilt:g}) scale({sx:g} {sy:g}) translate({-ax:g} {-ay:g})")
 
 
+def counterform(path):
+    # 粗刻版只接受实心刀形。把手写字的圆头笔画并成轮廓，同时保留 A、D 的内孔。
+    pen = press.RecordingPen()
+    press.parse_path(path.attrib["d"], pen)
+    lines = []
+    for op, args in pen.value:
+        if op == "moveTo":
+            lines.append([args[0]])
+        elif op == "lineTo":
+            lines[-1].append(args[0])
+        elif op in ("qCurveTo", "curveTo"):
+            sample = quadraticPointAtT if op == "qCurveTo" else cubicPointAtT
+            start = lines[-1][-1]
+            lines[-1].extend(sample(start, *args, i / 24) for i in range(1, 25))
+        elif op == "closePath":
+            lines[-1].append(lines[-1][0])
+    return press.outline(MultiLineString(lines).buffer(float(path.attrib["stroke-width"]) / 2))
+
+
 @lru_cache(None)
 def outlines():
-    # press 的默认路径指向样张字库。只在取字时将其切到实际随游戏交付的字库。
-    root = press.ROOT
-    press.face.cache_clear()
-    press.glyph.cache_clear()
-    try:
-        press.ROOT = FONT.parents[1]
-        if press.ROOT / "font/CRougeCut.ttf" != FONT or not FONT.is_file():
-            raise ValueError("缺少正式标题字体")
-        result = [press.glyph(char, "cut") for char in TITLE]
-    finally:
-        press.ROOT = root
-        press.glyph.cache_clear()
-        press.face.cache_clear()
-    return result
+    row = ET.parse(LOGO).find(".//*[@id='logo']/{*}g/{*}g")
+    if row is None or len(row) != len(TITLE.replace(" ", "")):
+        raise ValueError("手写字标的字母层已变动")
+    return [(counterform(glyph[0]), f"{row.attrib['transform']} {glyph.attrib['transform']}")
+            for glyph in row]
+
+
+def lettering(color, span=slice(None)):
+    return "".join(g(p(d, color, rule="evenodd"), transform) for d, transform in outlines()[span])
 
 
 def letters(plan, color=K):
-    # 逐字光学字距。弯、缺角和刀口取自同一字体，成图只留曲线。
-    ink = ""
-    for (path, width, em), (x, y, size, tilt) in zip(outlines(), plan, strict=True):
-        shape = p(path, color, rule="nonzero")
-        z = size / em
-        ink += scaled(shape, x, y, z, -z, tilt, width / 2, em * 0.38)
+    # 两行校样各占原来的两个字位。
+    x, y, _, tilt = plan[0]
+    ink = scaled(lettering(color, slice(5)), x - 134, y + 23, 0.45, ay=390, tilt=tilt)
+    x, y, _, tilt = plan[3]
+    ink += scaled(lettering(color, slice(5, None)), x + 108, y, 0.58, ax=1820, ay=176, tilt=tilt)
     return g(ink, a=f'aria-label="{TITLE}" data-part="title"')
 
 
 def wordmark(x, y, size, angle, color=K, cut=0):
-    # 两头稍重，中间留出“的”字的呼吸。斜版的字口和木纹同向。
-    settings = ((-1.49, -0.02, 1.08, -2), (-0.47, 0.049, 0.88, 3),
-                (0.46, 0.025, 0.98, -1), (1.5, -0.01, 1.07, 1))
-    plan = [(dx * size, dy * size, n * size, a + cut) for dx, dy, n, a in settings]
-    return put(letters(plan, color), x, y, 1, angle)
+    # 黑板已有倾角，回正一部分，让下垂的 H 和翘起的 D 都留在板腹。
+    ink = scaled(lettering(color), 0, 0, size / 464, size / 520, 7 + cut, 928, 340)
+    return put(g(ink, a=f'aria-label="{TITLE}" data-part="title"'), x, y, 1, angle)
 
 
 @lru_cache(None)

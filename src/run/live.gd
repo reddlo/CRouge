@@ -68,13 +68,13 @@ static func merge_lose_text(a: Dictionary, b: Dictionary) -> String:
 	var nm := str(RunData.item(str(b.get("id", ""))).get("name", ""))
 	for slot in ["mouth", "bottom"]:
 		if a.get(slot) is Dictionary and b.get(slot) is Dictionary and JSON.stringify(a[slot]) != JSON.stringify(b[slot]):
-			bits.append("%s的%s" % [nm, "触发配件" if slot == "mouth" else "效果配件"])
+			bits.append("%s %s" % [nm, RunDao.SLOT_CN["mouth" if slot == "mouth" else "bottom"]])
 	var seen := {}
 	for d in a.get("dents", []) + b.get("dents", []):
 		seen[str(d.get("id", "")) if d is Dictionary else str(d)] = true
 	if seen.size() > 3:
-		bits.append("多出来的强化（要挑 3 个留下）")
-	return ("合成以后会丢掉：" + "、".join(bits)) if not bits.is_empty() else ""
+		bits.append("extra perks (you keep 3)")
+	return ("Merging loses: " + ", ".join(bits)) if not bits.is_empty() else ""
 
 
 static func merge_loses(a: Dictionary, b: Dictionary) -> bool:

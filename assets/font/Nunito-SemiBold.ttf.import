@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dmg01kr7p0or2"
-path="res://.godot/imported/NotoSansSC.ttf-9f759915a250f6a3763f952868215ce2.fontdata"
+uid="uid://bqlltq2lmxbig"
+path="res://.godot/imported/Nunito-SemiBold.ttf-59cc9d8d7fa11513dd95316f0fdd1177.fontdata"
 
 [deps]
 
-source_file="res://assets/font/NotoSansSC.ttf"
-dest_files=["res://.godot/imported/NotoSansSC.ttf-9f759915a250f6a3763f952868215ce2.fontdata"]
+source_file="res://assets/font/Nunito-SemiBold.ttf"
+dest_files=["res://.godot/imported/Nunito-SemiBold.ttf-59cc9d8d7fa11513dd95316f0fdd1177.fontdata"]
 
 [params]
 

@@ -38,7 +38,7 @@ func p_need_diff() -> void:
 	var b: Dictionary = RunFlow.view(s)["body"]
 	var line := int(RunFoes.opts(s, true)["line"])
 	ok(int(b["need_diff"]) == line and line > 0, "need_diff 是当晚的离水线 %d" % line)
-	ok(str(b["need_text"]) == "今晚要比对方重 %d 才能装水。水位越涨，这个数越小" % line, "need_text 现成的话")
+	ok(str(b["need_text"]) == "Be %d heavier to fill tonight. Less as water rises." % line, "need_text 现成的话")
 
 
 ## 3. 委托：背包里的也能交（事件里「交给某某」不再说架上没有合适的）；期限写「明晚前送到」；交货页「先不交」写清楚。
@@ -55,11 +55,11 @@ func p_quest_bag() -> void:
 	ok(int(RunScenesData.bind(s, sc).get("x", 0)) == int(h["uid"]), "找带委托的那件时背包里的也绑得上")
 	s["quests"][-1]["due"] = 4
 	var v := RunFlow.view(s)
-	ok(str(v["quests"][0]["due_text"]) == "明晚前送到" and str(v["quests"][0]["gain_text"]).begins_with("送到后得"), "期限和报酬写成人话 %s / %s" % [v["quests"][0]["due_text"], v["quests"][0]["gain_text"]])
+	ok(str(v["quests"][0]["due_text"]) == "Deliver by tomorrow night" and str(v["quests"][0]["gain_text"]).begins_with("Deliver it to get"), "期限和报酬写成人话 %s / %s" % [v["quests"][0]["due_text"], v["quests"][0]["gain_text"]])
 	s["phase"] = "event"
 	RunEvents.start_delivery(s, int(h["uid"]), "changding")
 	var b := RunEvents.body(s)
-	ok(b["choices"].any(func(c): return str(c["text"]) == "先不交，以后再送" and c["marks"] == ["（委托留在你这儿）"]), "交货页「先不交」写清楚")
+	ok(b["choices"].any(func(c): return str(c["text"]) == "Keep it and deliver later" and c["marks"] == ["(You keep the delivery)"]), "交货页「先不交」写清楚")
 	var r := RunFlow.act(s, {"do": "choose", "i": 0})
 	ok(r["ok"] and r["state"]["quests"].is_empty(), "背包里的委托交得掉")
 
@@ -69,7 +69,7 @@ func p_plank_scale() -> void:
 	var nums := []
 	for d in [1, 3, 6, 8]:
 		var tx := SysText.plank_text("dingban", d)
-		var m := RegEx.create_from_string("固定这一段 (\\d+) 重量").search(tx)
+		var m := RegEx.create_from_string("pin (\\d+)").search(tx)
 		nums.append(int(m.get_string(1)) if m else 0)
 	ok(nums[2] > 28 and nums[0] < nums[1] and nums[1] < nums[2] and nums[2] < nums[3], "定桩板的数跟着天数涨 %s" % str(nums))
 	var db := RunSys.db()
@@ -86,24 +86,24 @@ func p_wild_weight_tier() -> void:
 	var w := {"heft": {"7": "轻"}}
 	var same: Array = s["shelf"].map(func(h): return {"id": h["id"], "tier": int(h["tier"])})
 	var mine := RunFoes.wild_weight(s, w, {"items": same})
-	ok(mine == "简单", "跟我方一样重的写简单：%s" % mine)
+	ok(mine == "Easy", "跟我方一样重的写简单：%s" % mine)
 	var big := {"items": [{"id": "gunqiu", "tier": 3}, {"id": "gunqiu", "tier": 3}]}
-	ok(RunFoes.wild_weight(s, w, big) == "困难", "一排 4 级对我方 1 级写困难：%s" % RunFoes.wild_weight(s, w, big))
+	ok(RunFoes.wild_weight(s, w, big) == "Hard", "一排 4 级对我方 1 级写困难：%s" % RunFoes.wild_weight(s, w, big))
 	for h in s["shelf"]:
 		h["tier"] = 2
 	var base := RunFoes.heft_points(s["shelf"])
 	var mid := {"items": s["shelf"].map(func(h): return {"id": h["id"], "tier": 2}) + [{"id": "gundan", "tier": 0}]}
 	var pct := RunFoes.heft_points(mid["items"]) * 100 / base
-	ok(pct >= 105 and pct < 155 and RunFoes.wild_weight(s, w, mid) == "普通", "对面家当是我的 %d%% 写普通：%s" % [pct, RunFoes.wild_weight(s, w, mid)])
-	ok(RunFoes.wild_weight(s, w) == "简单", "没给对面那一排时退回旧表")
+	ok(pct >= 105 and pct < 155 and RunFoes.wild_weight(s, w, mid) == "Normal", "对面家当是我的 %d%% 写普通：%s" % [pct, RunFoes.wild_weight(s, w, mid)])
+	ok(RunFoes.wild_weight(s, w) == "Easy", "没给对面那一排时退回旧表")
 	var opt := RunMap._wild(s)
 	ok(str(opt["weight"]) != "", "地图上的路边战斗带标签")
 
 
 ## 7. 几处字。
 func p_words() -> void:
-	ok(not RunWords.shop_name("挨个儿").contains("的的"), "记账的商店不多一个的：%s" % RunWords.shop_name("挨个儿"))
-	ok(RunWords.qty(2) == "两", "二件写两件")
+	ok(RunWords.shop_name("挨个儿") == "Hoop's Shop" and RunWords.shop_name("一堆") == "The Beans' Shop" and RunWords.shop_name("隔代") == "The Boxes' Shop", "店名用所有格：%s" % RunWords.shop_name("挨个儿"))
+	ok(RunWords.qty(2) == "2", "数用阿拉伯数字")
 	var s := RunFlow.new_run(51, "plain", 0, {"runs": 2})
 	s["day"] = 5
 	for l in RunNight.tomorrow_lines(s):
@@ -119,9 +119,9 @@ func p_arch_marks() -> void:
 	var m0: Array = RunMarks.of_choice(s, sc["choices"][0]["now"], {}, sc["choices"][0]["later"])
 	var m1: Array = RunMarks.of_choice(s, sc["choices"][1]["now"], {}, sc["choices"][1]["later"])
 	ok(m0 != m1, "两个顶板选项写的不一样：%s / %s" % [m0, m1])
-	ok(str(m0[0]).contains("装水"), "站正写装水慢：%s" % str(m0))
-	ok(str(m1[0]).contains("外侧的重量算 4 倍"), "站歪写出外侧倍数（盲评 12-27 只写外侧）：%s" % str(m1))
-	ok(m1.any(func(x): return str(x).begins_with("－明天起")), "之后的得失也写：%s" % str(m1))
+	ok(str(m0[0]).contains("fill slower"), "站正写装水慢：%s" % str(m0))
+	ok(str(m1[0]).contains("Your Outer zone counts x4"), "站歪写出外侧倍数（盲评 12-27 只写外侧）：%s" % str(m1))
+	ok(m1.any(func(x): return str(x).begins_with("-Starting tomorrow")), "之后的得失也写：%s" % str(m1))
 	var before: int = s["switches"].size()
 	RunVerbs._arch(s, "prop_lean")
 	ok(s["switches"].size() == before + 2 and s["switches"][-2]["v"] == [2, 3, 4], "顶板照同一份开关拨")
@@ -132,7 +132,7 @@ func p_quest_in_mark() -> void:
 	var s := RunFlow.new_run(71, "plain", 0, {"runs": 2})
 	var q := RunQuests.by_id("changding", s)
 	var m := RunMarks.of(s, {"quest_in": {"quest": int(q["no"]), "into": "pick"}}, {})
-	ok(m.begins_with("＋接下委托「%s」：" % q["name"]) and m.contains("路上先装在你的一件大物品里"), "接委托写送给谁、装在哪：%s" % m)
+	ok(m.begins_with("+Deliver %s" % q["name"]) and m.contains("Carry it in a big item"), "接委托写送给谁、装在哪：%s" % m)
 
 
 ## 协调者 12-27：「今天多卖某类」只抽当天能出的货里至少 5 件的类；第一局第 1 天快进只剩 1 件，不许抽到。

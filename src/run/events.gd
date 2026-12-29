@@ -2,9 +2,6 @@ class_name RunEvents
 ## 「事」：写好的场面、托付上门、送托付。管画面上的字、选项标签、选了以后发生什么。
 ## 选项标签按 06 第 7.2 节由后果生成（RunMarks），不预告故事结果。
 
-const CN_DIGITS := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
-
-
 static func start_scene(state: Dictionary, sc: Dictionary) -> void:
 	state["now"] = {"kind": "scene", "id": sc["id"], "bind": RunScenesData.bind(state, sc), "reply": null, "after": []}
 	keep_names(state, state["now"]["bind"])
@@ -86,12 +83,12 @@ static func _offer_scene(qn: int) -> Dictionary:
 	var from := str(q.get("from", ""))
 	var lines: Array = q.get("accept", [])
 	if lines.is_empty():
-		lines = [{"who": from, "text": "%s。%s天。" % [q.get("name", ""), count_words(int(q.get("days", 0)))]}]
+		lines = [{"who": from, "text": "%s. %s." % [q.get("name", ""), Plural.of(int(q.get("days", 0)), "day")]}]
 	return {"id": "offer_%d" % qn, "title": str(q.get("name", "")), "cast": [from],
-		"stage": "%s拿着一样东西等在路口，想托你送去。" % RunWords.who_show(from), "lines": lines,
+		"stage": "%s is waiting on the road. It wants you to carry something." % RunWords.who_show(from), "lines": lines,
 		"choices": [
-			{"text": "收下，放进一件物品里", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
-			{"text": "摆摆手走开", "need": [], "now": [], "reply": null, "help": false}]}
+			{"text": "Take it and put it in an item", "need": [], "now": [{"quest_in": {"quest": qn, "into": "pick"}}], "reply": null, "help": true},
+			{"text": "Wave and walk on", "need": [], "now": [], "reply": null, "help": false}]}
 
 
 static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictionary:
@@ -99,21 +96,21 @@ static func _deliver_scene(state: Dictionary, uid: int, qid: String) -> Dictiona
 	if qid == "":
 		qid = str(h.get("quest", ""))
 	var q := RunQuests.by_id(qid, state)
-	var keep := {"text": "先不交，以后再送", "need": [], "now": [], "reply": null, "help": false, "mark": "（委托留在你这儿）"}
+	var keep := {"text": "Keep it and deliver later", "need": [], "now": [], "reply": null, "help": false, "mark": "(You keep the delivery)"}
 	if str(q.get("to", "")) == "任选":
 		# 任选：在场的每一位都能交（契约七第三节）
 		var cs: Array = []
 		for who in state.get("cast", []):
 			if RunPeople.available(state, str(who)):
-				cs.append({"text": "从{x}那儿拿下来，交给%s" % RunWords.who_show(str(who)), "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
-		return {"id": "deliver", "title": "送到", "cast": [""], "stage": "你带着的%s，谁都可以收。" % q.get("name", ""),
+				cs.append({"text": "Take it off {x} and give it to %s" % RunWords.who_show(str(who)), "need": [], "now": [{"deliver": {"uid": uid, "quest": qid, "to": str(who)}}], "reply": null, "help": false})
+		return {"id": "deliver", "title": "Delivery", "cast": [""], "stage": "Anyone here can take this: %s." % q.get("name", ""),
 			"lines": [], "choices": cs + [keep]}
 	var to := str(recipient(state, q, "")["to"])
-	return {"id": "deliver", "title": "送到", "cast": [to],
-		"stage": "%s在门口。你带着的%s，它一眼就看见了。" % [RunWords.who_show(to), q.get("name", "")],
+	return {"id": "deliver", "title": "Delivery", "cast": [to],
+		"stage": "%s is at the door. It spots your delivery: %s." % [RunWords.who_show(to), q.get("name", "")],
 		"lines": [],  # 路上说的 carry 不拿来开场：人站在收件人门口，先开口的该是收件人（剧情线第三轮）
 		"choices": [
-			{"text": "从{x}那儿拿下来，交给它", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
+			{"text": "Take it off {x} and hand it over", "need": [], "now": [{"deliver": {"uid": uid, "quest": qid}}], "reply": null, "help": false}, keep]}
 
 
 ## 收件人：任选时用玩家挑的那位；否则 RunMap.recipient（不在场按 to_else 换人，用他那份话）。
@@ -193,7 +190,7 @@ static func choose(state: Dictionary, i: int) -> String:
 	var sc := scene_of(state)
 	var cs: Array = sc.get("choices", [])
 	if i < 0 or i >= cs.size() or not gate_ok(state, sc, "choices", i, cs[i]):
-		return "没有这个选项"
+		return "No such choice"
 	var now: Dictionary = state["now"]
 	var why := RunVerbs.need_why(state, cs[i], now.get("bind", {}))
 	if why != "":
@@ -206,7 +203,7 @@ static func choose(state: Dictionary, i: int) -> String:
 		var opts: Array = pc["cands"].map(func(h): return int(h["uid"]))
 		now["chosen"] = true
 		state["phase"] = "pick"
-		state["now"] = {"kind": "pick", "ask": "挑一件", "pick_kind": "item", "options": opts, "skip": true,
+		state["now"] = {"kind": "pick", "ask": "Pick one", "pick_kind": "item", "options": opts, "skip": true,
 			"then": {"do": "bind", "var": var_name, "choice": i}, "scene_now": now, "after": []}
 		return ""
 	apply_choice(state, sc, i)
@@ -231,12 +228,12 @@ static func pick_cands(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: 
 	if cands.is_empty():
 		var f: Dictionary = spec.get("filter", {}) if spec.get("filter") is Dictionary else {}
 		var other := not taken.is_empty() and not RunScenesData._candidates(state, spec, []).is_empty()
-		why = "身上没有%s%s物品" % ["别的" if other else "", RunScenesData.want_text(f)]
+		why = RunScenesData.none_text(f, other)
 	elif RunVerbs.taken_refs(ch).has("$" + var_name):
 		# 要整件拿走的：肚里、身上有托付的不给挑（审查二 剧情 6）
 		cands = cands.filter(func(h): return not RunVerbs.holds_quest(state, h) and RunSys.borrowed_why(h) == "")
 		if cands.is_empty():
-			why = "里面都装着别人的委托"
+			why = "They all hold deliveries"
 	return {"var": var_name, "cands": cands, "why": why}
 
 
@@ -266,7 +263,7 @@ static func gone_why(state: Dictionary, sc: Dictionary, ch: Dictionary, bind: Di
 		if not (uid is int or uid is float) or int(uid) <= 0:
 			continue
 		if RunVerbs.target(state, bind, "$" + key).is_empty():
-			return "那件已经不在了"
+			return "That item is gone"
 	return ""
 
 
@@ -403,7 +400,7 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 			continue
 		var nm := RunMarks._n(state, bind, key)
 		if bool(bind.get(str(key) + ".choose", false)) and int(bind.get(key, 0)) == 0:
-			nm = "一件"
+			nm = "an item"
 		elif nm == "":
 			nm = str(bind.get(str(key) + ".name", ""))  # 卖掉、交掉了：选项字照写原来的名字（选项另外压暗，审查四 9）
 			if nm == "":
@@ -418,14 +415,14 @@ static func fill(state: Dictionary, text: String, bind: Dictionary) -> String:
 		var f: Variant = RunWords.fill_line(state, sent)
 		if f != null:
 			out += str(f)
-	return drop_unfilled(out)
+	return drop_unfilled(out).strip_edges()
 
 
-## 按句号、问号、叹号切开，标点和后引号跟着前一句。
+## 按句号、问号、叹号（英文的要后面是空白或结尾，3.6 不切）切开，标点和后引号跟着前一句。
 static func sentences(t: String) -> Array:
 	var out: Array = []
 	var cut := 0
-	for m in RegEx.create_from_string("[^。！？!?]+[。！？!?」”]*").search_all(t):
+	for m in RegEx.create_from_string("[。！？；]+[」”]*|[.!?]+[\"')]*(?=\\s|$)").search_all(t):
 		out.append(t.substr(cut, m.get_end() - cut))
 		cut = m.get_end()
 	if cut < t.length():
@@ -445,55 +442,9 @@ static func drop_unfilled(t: String) -> String:
 	return out.strip_edges()
 
 
-## 整数念成汉字（到九千九百九十九）：2006 → 两千零六。
+## 整数写给玩家看：阿拉伯数字（22 号第 1 节第 6 条）。
 static func count_words(n: int) -> String:
-	if n < 0:
-		return "负" + count_words(-n)
-	if n < 10:
-		return CN_DIGITS[n]
-	if n < 20:
-		return "十" + (CN_DIGITS[n % 10] if n % 10 != 0 else "")
-	# 按四位一节：亿、万、（个），任意大的数都写得对（模拟台打到重量过万时撞过越界）
-	var big := ["", "万", "亿", "万亿"]
-	var groups: Array = []
-	var x := n
-	while x > 0:
-		groups.append(x % 10000)
-		x /= 10000
-	var s := ""
-	var need_zero := false
-	for g in range(groups.size() - 1, -1, -1):
-		var v: int = groups[g]
-		if v == 0:
-			need_zero = s != ""
-			continue
-		if s != "" and (need_zero or v < 1000):
-			s += "零"
-		need_zero = false
-		var part := _four(v)
-		if g > 0 and v == 2:
-			part = "两"
-		if s == "" and part.begins_with("一十"):
-			part = part.substr(1)  # 十万，不写一十万
-		s += part + str(big[g] if g < big.size() else "")
-	return s
-
-
-## 0 到 9999 写成汉字：两千零六、三百一十、十二。
-static func _four(n: int) -> String:
-	var units := ["", "十", "百", "千"]
-	var s := ""
-	var zero := false
-	for k in range(3, -1, -1):
-		var d: int = (n / int(pow(10, k))) % 10
-		if d == 0:
-			zero = s != ""
-			continue
-		if zero:
-			s += "零"
-		zero = false
-		s += ("两" if d == 2 and k >= 2 else CN_DIGITS[d]) + units[k]
-	return s
+	return str(n)
 
 
 ## 一句话、一个选项要不要出：只看剧情数据里它自己写的 when（shelf、flags_all、flags_none、flags_any；挡板那场剧情线已拆成两段，用整段的 when）。
@@ -540,7 +491,7 @@ static func _deliver_now(state: Dictionary, now: Dictionary) -> void:
 	elif res == RunVerbs.DELIVER_WAIT:
 		state["now"]["after"][0]["reply"] = true
 	else:
-		now["reply"] = {"who": null, "text": "它在门口等着，可那样东西已经不在你手上，交不成。"}
+		now["reply"] = {"who": null, "text": "It waits at the door, but you don't have that thing anymore."}
 
 
 ## 挑完痕、真交了以后的那一页：只有收的人的话和拿到什么。
@@ -560,20 +511,21 @@ static func _deliver_reply(state: Dictionary, now: Dictionary) -> void:
 	var to := str(rc["to"])
 	var lines: Array = rc["deliver"].duplicate() if rc["deliver"] is Array else []
 	if lines.is_empty():
-		lines = [{"who": to, "text": "收下了。"}]
+		lines = [{"who": to, "text": "Got it."}]
 	var texts: Array = lines.map(func(l): return str(l.get("text", "")))
 	state["says"] = state.get("says", []).filter(func(x): return not texts.has(str(x.get("text", ""))))
 	# 先依次出收的人那几句，再出拿到什么（剧情线写的 gain，{money}{host} 填真数）
 	now["reply"] = lines[0]
 	now["reply_more"] = lines.slice(1)
 	var host := str(RunData.item(str(RunShelf.get_item(state, int(now.get("uid", 0))).get("id", ""))).get("name", ""))
-	# 剧情线的模板：「得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}」，强化的名字和效果按编号从 dents.json 取
+	# 剧情线的模板：「You get {money} coins. {host} gets the {dent_name} perk: {dent_text}」，强化的名字和效果按编号从 dents.json 取
 	var g := str(q.get("gain", ""))
-	if g == "" or g.contains("块"):
-		g = "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}"
+	if g == "":
+		g = "You get {money} coins. {host} gets the {dent_name} perk: {dent_text}"
 	var dent: Dictionary = SysData.db().get("dents", {}).get(RunSys.dent_id(str(q.get("dent", ""))), {})
 	if not bool(last.get("left", true)) or dent.is_empty() or host == "":
-		g = g.split("；")[0].trim_suffix("。") + "。"  # 没留强化：分号后半句整个去掉
-	elif not g.ends_with("。"):
-		g += "" if str(dent.get("text", "")).ends_with("。") else "。"
-	now["gain"] = g.replace("{money}", str(got)).replace("{host}", host).replace("{dent_name}", str(dent.get("name", ""))).replace("{dent_text}", str(dent.get("text", "")).trim_suffix("。") + "。").replace("。。", "。")
+		# 没留强化：说到强化的那几句整个去掉
+		g = "".join(sentences(g).filter(func(x): return not (str(x).contains("{host}") or str(x).contains("{dent_")))).strip_edges()
+	var effect := str(dent.get("text", "")).trim_suffix("。").trim_suffix(".")
+	now["gain"] = g.replace("{money} coins", Plural.of(got, "coin")).replace("{money}", str(got)).replace("{host}", host) \
+		.replace("{dent_name}", str(dent.get("name", ""))).replace("{dent_text}.", "{dent_text}").replace("{dent_text}", effect + ".")
