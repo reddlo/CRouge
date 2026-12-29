@@ -1,6 +1,6 @@
 {
   "id": "nazhe_wedding",
-  "title": "请它坐上座",
+  "title": "The Best Seat",
   "kind": "once_per_run",
   "group": "aside",
   "tags": [
@@ -25,25 +25,25 @@
     ]
   },
   "weight": 3,
-  "stage": "水口有家办喜事，请扛石头的矮石桩坐上座。它不敢去，刷子想替它去。",
+  "stage": "A Waterside house is having a party and wants Stump in the best seat. Stump won't go, so Brush wants to.",
   "bind": {},
   "lines": [
     {
       "who": "拿着呢",
-      "text": "不去不去。它们请的是这块石头，不是我。石头又不是我的。"
+      "text": "No, no. They asked for this rock, not for me. And the rock isn't even mine."
     },
     {
       "who": "沾光",
-      "text": "它不坐我坐！我粘在石头上进去，就说咱们是一块儿来的，不算骗。"
+      "text": "If Stump won't sit there, I will! I'll stick to the rock and go in. We came together, so it's not a lie."
     },
     {
       "who": "拿着呢",
-      "text": "你下来！……轻点下，别把石头带歪了。"
+      "text": "Get off! ...Slowly. Don't tip the rock."
     }
   ],
   "choices": [
     {
-      "text": "把刷子从石头上剥下来",
+      "text": "Peel Brush off the rock",
       "need": [],
       "now": [
         {
@@ -52,12 +52,12 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "慢点剥！这块漆是刚蹭的，还没跟我熟！"
+        "text": "Peel slowly! I just rubbed this paint on, and we're not close yet!"
       },
       "later": []
     },
     {
-      "text": "替它进去坐上座",
+      "text": "Take the best seat for Stump",
       "need": [],
       "now": [
         {
@@ -67,12 +67,12 @@
       "reply": {
         "who": null,
         "text": "",
-        "aside": "你坐上去，席面当场往上翘了。主家赶紧又去请石桩。"
+        "aside": "You sit down, and the whole table tips up. The house hurries off to ask Stump again."
       },
       "later": []
     },
     {
-      "text": "在门口陪它坐",
+      "text": "Sit at the door with Stump",
       "need": [],
       "now": [
         {
@@ -89,13 +89,13 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "坐门口好。谁也看不出咱俩哪个是客，哪个是空的。"
+        "text": "The door is a good spot. Nobody can tell which of us is the guest and which is the empty one."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "水口又办喜事，石桩又坐在门口。",
+    "stage": "There's another party at the Waterside, and Stump sits at the door again.",
     "lines": [],
     "keep_choices": true
   },

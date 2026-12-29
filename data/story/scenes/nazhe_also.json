@@ -1,6 +1,6 @@
 {
   "id": "nazhe_also",
-  "title": "你也是替人拿着的",
+  "title": "You Hold Things Too",
   "kind": "once_per_run",
   "group": "shelf",
   "tags": [
@@ -30,7 +30,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "水口的矮石桩扛着一块别家的石头。它看见你那件物品里，委托过了期，没送出去。",
+  "stage": "Stump at the Waterside holds a rock that isn't its own. It sees the late delivery still inside your item.",
   "bind": {
     "bottle": {
       "pick": "first",
@@ -43,16 +43,16 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "你这件也替谁拿过东西？没等到它来取？……那咱俩一样。"
+      "text": "You were holding something for somebody too? And nobody came for it? ...Then we're the same."
     },
     {
       "who": "拿着呢",
-      "text": "我教你一句。有谁问，你就说：「它没来要过。」说的时候，要像盼着它来。"
+      "text": "I'll teach you a line. If somebody asks, say, \"Nobody ever came for it.\" Say it like you wish they would."
     }
   ],
   "choices": [
     {
-      "text": "跟它学说这句话",
+      "text": "Learn Stump's line",
       "need": [],
       "now": [
         {
@@ -61,12 +61,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "「它没来要过。」……你看，说顺了，就不难受了。"
+        "text": "\"Nobody ever came for it.\" ...See? Say it enough and it stops hurting."
       },
       "later": []
     },
     {
-      "text": "带大口袋来看那块石头",
+      "text": "Bring Sack to see the rock",
       "need": [
         {
           "here": "撑着"
@@ -85,21 +85,21 @@
       ],
       "reply": {
         "who": "撑着",
-        "text": "这块石头？……我说我家怎么老觉得少了点什么。"
+        "text": "This rock? ...So that's why my house always felt like something was missing."
       },
       "later": [
         {
           "after": "meet:撑着",
           "say": {
             "who": "撑着",
-            "text": "石头搁回坑里了，严丝合缝。我说怎么两千多晚老觉得少点什么。"
+            "text": "The rock is back in its hole, and it fits just right. No wonder something felt missing for 2000 nights."
           },
           "until": "once"
         }
       ]
     },
     {
-      "text": "问它等的是谁",
+      "text": "Ask who Stump waits for",
       "need": [],
       "now": [
         {
@@ -115,13 +115,13 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "等谁？我没等。我就是拿着。……这个金币给你，别说我在等。"
+        "text": "Waiting? I'm not waiting. I'm just holding it. ...Take this coin, and don't say I'm waiting."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "石桩看了看你的架子，往旁边挪了挪，给你让出一块地方。",
+    "stage": "Stump looks at your shelf, then moves over to make room for you.",
     "lines": [],
     "keep_choices": true
   },

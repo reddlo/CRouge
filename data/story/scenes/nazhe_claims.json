@@ -1,6 +1,6 @@
 {
   "id": "nazhe_claims",
-  "title": "跟人说是它的",
+  "title": "Stump Calls It Mine",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -24,7 +24,7 @@
     ]
   },
   "weight": 3,
-  "stage": "水口的矮石桩替你存着{kept}。存久了，它开始跟街坊说那是它的。",
+  "stage": "Stump is keeping {kept} for you. After so long, it started telling neighbors it's Stump's.",
   "bind": {
     "kept": {
       "pick": "away_item",
@@ -37,20 +37,20 @@
   "lines": [
     {
       "who": "拿着呢",
-      "text": "这件？我替提手拿着。……刚才我是不是说成「我的」了？拿久了，说顺嘴了。"
+      "text": "This? I'm holding it for the handle. ...Did I just say \"mine\"? It slips out after so long."
     },
     {
       "who": "撑着",
-      "text": "它又多扛了一件。水口就数它扛得多，数我装得多。"
+      "text": "It's holding one more now. Stump holds the most at the Waterside, and I own the most."
     },
     {
       "who": "拿着呢",
-      "text": "你别往外说它不是我的。也别说是我的。"
+      "text": "Don't tell anybody it's not mine. And don't say it's mine, either."
     }
   ],
   "choices": [
     {
-      "text": "当场取回{kept}",
+      "text": "Take {kept} back right now",
       "need": [],
       "now": [
         {
@@ -59,12 +59,12 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "拿走吧。……底下一轻，我还当是板子没了。"
+        "text": "Take it. ...It got so light under me that I thought the plank was gone."
       },
       "later": []
     },
     {
-      "text": "随它去，让它说是它的",
+      "text": "Let Stump call it its own",
       "need": [],
       "now": [
         {
@@ -73,7 +73,7 @@
       ],
       "reply": {
         "who": "拿着呢",
-        "text": "那我就……还是说不是我的。说是我的，夜里睡不着。"
+        "text": "Then I'll... no, I'll still say it's not mine. If I say mine, I can't sleep."
       },
       "later": [
         {
@@ -81,13 +81,13 @@
           "until": "once",
           "say": {
             "who": "拿着呢",
-            "text": "昨天有谁问那件是不是我的，我说不是。说完一夜没睡踏实。"
+            "text": "Somebody asked yesterday if it was mine. I said no. Then I didn't sleep well all night."
           }
         }
       ]
     },
     {
-      "text": "领大口袋来认",
+      "text": "Bring Sack over to check",
       "need": [
         {
           "here": "撑着"
@@ -96,13 +96,13 @@
       "now": [],
       "reply": {
         "who": "撑着",
-        "text": "这件不是我的。那块石头……也不是我的吧？我坐会儿想想。"
+        "text": "This one isn't mine. But that rock... that's not mine either, is it? Let me sit and think."
       },
       "later": []
     }
   ],
   "seen_again": {
-    "stage": "石桩扛着你那件物品，冲路过的点头。",
+    "stage": "Stump holds your item and nods at everybody who walks by.",
     "lines": [],
     "keep_choices": true
   },

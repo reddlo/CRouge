@@ -1,6 +1,6 @@
 {
   "id": "zhanguang_scrape",
-  "title": "刮下来剩什么",
+  "title": "What's Underneath?",
   "kind": "once_per_run",
   "group": "person",
   "tags": [],
@@ -19,7 +19,7 @@
     "history": null
   },
   "weight": 3,
-  "stage": "刷子刮下一层浆糊，想托你送给修理匠倒倒看看。",
+  "stage": "Brush scraped off a layer of its paste. It wants you to take it to Flip for a look.",
   "bind": {
     "x": {
       "pick": "choose",
@@ -29,16 +29,16 @@
   "lines": [
     {
       "who": "沾光",
-      "text": "我身上全是蹭来的。都刮掉，底下是什么，我自己不敢看。"
+      "text": "All that's on me rubbed off from others. If I scrape it all off, what's underneath? I don't dare look."
     },
     {
       "who": "沾光",
-      "text": "倒倒会拆东西，它看得出来。你拿给它。看出什么，别当着我的面说。"
+      "text": "Flip takes things apart, so Flip can tell. Take this over. But what Flip finds, don't say it in front of me."
     }
   ],
   "choices": [
     {
-      "text": "收下这团浆糊",
+      "text": "Take the Scraped-Off Paste",
       "need": [
         {
           "belly_empty": 1
@@ -57,12 +57,12 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "送去吧。……回来也别跟我说。你就说它挺忙，没看。"
+        "text": "Go ahead. ...And don't tell me when you're back. Just say Flip was busy and didn't look."
       },
       "later": []
     },
     {
-      "text": "替它把浆糊抹回去",
+      "text": "Put the paste back on Brush",
       "need": [],
       "now": [
         {
@@ -76,12 +76,12 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "抹回来了？……还是这样好。你抹得比我自己还匀。"
+        "text": "It's back on? ...It's better this way. You spread it more evenly than I do."
       },
       "later": []
     },
     {
-      "text": "拿浆糊粘住一件物品",
+      "text": "Paste it onto an item",
       "need": [],
       "now": [
         {
@@ -95,7 +95,7 @@
       ],
       "reply": {
         "who": "沾光",
-        "text": "粘上了。今晚那件放下的块，全是泥巴。算我借你的光。"
+        "text": "It's stuck on. Tonight, all that item drops is mud. Let's say it got that from me."
       },
       "later": []
     }
