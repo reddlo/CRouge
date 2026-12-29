@@ -53,6 +53,10 @@ BY_HAND = {"shaizi": "zhubian", **{k: k for k in SAME}}  # 筛子 → 竹匾
 GONE = ("shalou", "yaolan")   # yaolan：旧包的摇篮已删；12-27 摇车 yaoche 改叫摇篮，不是同一件
 
 
+# 12-29 起物品改叫英文名。旧包里是中文名，所以拿最后一个中文版（day10，分支 v2-zh-day10）的名字和描述来认，编号从那以后没动过。
+LAST_ZH = "735e1850c"
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
 
@@ -82,8 +86,10 @@ def compute() -> tuple[dict, list]:
     cur = current()
     by_name = {}
     by_thing = {}
+    old_names = effective(LAST_ZH)
     for k, e in cur.items():
-        by_name.setdefault(e.get("name"), []).append(k)
+        for name in {e.get("name"), old_names.get(k, e).get("name")}:
+            by_name.setdefault(name, []).append(k)
         by_thing[e.get("thing")] = k
     mapping: dict = {}
     notes: list = []
