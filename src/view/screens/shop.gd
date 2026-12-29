@@ -177,12 +177,7 @@ func goods(i: int, g: Dictionary, r: Rect2) -> void:
 	var card: Dictionary = g.card
 	var cx: float = r.get_center().x
 	if g.sold:
-		# 第五轮 4：买走的挂「已买走」牌（零件自带字），下面名字价签那块换成空位虚线
-		draw_line(Vector2(cx,116),Vector2(cx,192),INK,5)
-		var sign := Rect2(cx-90,188,180,67)
-		slab(sign,INK)
-		slab(sign.grow(-5),BASE)
-		words(sign,"Sold",38,PLUM,true,1)
+		UI.at(self,"shop-sold",Vector2(cx,116))
 		UI.at(self,"shop-empty",Vector2(cx,417))
 		target(id,r,{"do":"buy","i":i},"Sold",card,false)
 		return
@@ -288,7 +283,6 @@ func actions() -> void:
 	elif not bool(body.get("reroll_ok",spendable() >= int(body.reroll))):
 		reroll = str(body.get("reroll_why","")) if str(body.get("reroll_why","")) != "" else "Not enough coins."
 	var cost: String = "Free" if int(body.reroll) == 0 else Cut.coin_text(int(body.reroll))
-	var short: String = reroll.get_slice(" (",0).strip_edges() if reroll != "" else ""
 	var services: PackedStringArray = []
 	if not body.get("parts",[]).is_empty():
 		services.append("Part")
@@ -303,13 +297,13 @@ func actions() -> void:
 		reason = "Sold out"
 	primary_button("buy",buy_label,{"do":"buy","i":selected},reason)
 	# 第六轮试玩一 7：各家店「离开」都在同一处（这一排最右那格），有没有服务都不挪；服务放中间那格
-	row_button(0,3,"reroll","Reroll  "+cost,{"do":"reroll"},short)
-	if short != reroll:
-		zones[zones.size()-1].why = reroll
+	var r := L.SECOND[0]
+	var widths := [244.0,184.0,152.0]
+	button("reroll",Rect2(r.position,Vector2(widths[0],r.size.y)),"Reroll  "+cost,{"do":"reroll"},false,reroll,26)
 	if not services.is_empty():
-		# 并排的窄按钮放不下三样的名字：一样就写那一样，多样写「改装和修理」，点开再分
-		row_button(1,3,"service",services[0] if services.size() == 1 else "Workshop",{})
-	row_button(2,3,"leave","Leave",{"do":"leave"})
+		button("service",Rect2(r.position.x+254,r.position.y,widths[1],r.size.y),services[0] if services.size() == 1 else "Workshop",{},false,"",26)
+	button("leave",Rect2(r.end.x-widths[2],r.position.y,widths[2],r.size.y),"Leave",{"do":"leave"},false,"",26)
+
 
 func hover_action(z: Dictionary, card: Dictionary) -> Dictionary:
 	if str(z.get("id","")) == "sell_zone" and not card.is_empty():
@@ -445,7 +439,7 @@ func service_menu() -> void:
 		var icon := Rect2(205,y+10,79,79)
 		if mark("parts",part.get("id",part.name),icon,true):
 			tip(icon,"Part · "+str(part.name),str(part.text))
-		words(Rect2(296,y,224,99),part.name,36,PAPER,true)
+		words(Rect2(296,y,224,99),part.name,36,PAPER,true,0,2)
 		# 第六轮试玩二 4：装上去另要钱，买之前写清楚「买 N，装上再付 M」（写成「买 3 ＋ 安装 3」会以为一下付 6，第八轮试玩）；钱只够买不够装，按钮下写明
 		var fit: int = install_price(part)
 		words(Rect2(528,y,841,99),part.text,28,PAPER,false,0,2)

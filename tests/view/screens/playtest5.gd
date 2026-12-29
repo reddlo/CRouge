@@ -108,7 +108,7 @@ func k2() -> void:
 			for t: String in texts:
 				if t.contains("对方") or t.contains("我方"):
 					left.append(t)
-				if t.contains("你") or t.contains("对手"):
+				if t.contains("you") or t.contains("rival"):
 					seen[t] = true
 	check(left.is_empty(),"对手卡上还剩「对方」「我方」：%s" % [left.slice(0,5)])
 	DirAccess.make_dir_recursive_absolute("res://tests/view/screens/.visual-check")
@@ -141,7 +141,7 @@ func k3() -> void:
 
 ## 货卡、背包、图鉴的物品图撑满自己的图框（留一成边），不按格数；架子上照旧按格数。第二行写「类型 · N 格 · N 级」。
 func k4() -> void:
-	check(Copy.kind_text({"fam":"滚","cells":1,"tier":0}) == "滚球 · 1 格 · 1 级","第二行不是「滚球 · 1 格 · 1 级」：%s" % Copy.kind_text({"fam":"滚","cells":1,"tier":0}))
+	check(Copy.kind_text({"fam":"滚","cells":1,"tier":0}) == "Level 1 · Rolling","第二行不是「滚球 · 1 格 · 1 级」：%s" % Copy.kind_text({"fam":"滚","cells":1,"tier":0}))
 	for sample: String in ["shop-mixed","seen-full"]:
 		var page: Screen = await open(sample)
 		var fills: Array = []
@@ -206,7 +206,7 @@ func k7() -> void:
 	var kinds := {}
 	for t: Dictionary in page.tips:
 		kinds[str(t.title).get_slice(" · ",0)] = true
-	check(kinds.has("强化") and kinds.has("缺陷"),"架子、货卡上没登记强化、缺陷图标的悬停 %s" % [kinds.keys()])
+	check(kinds.has("Perk") and kinds.has("Flaw"),"架子、货卡上没登记强化、缺陷图标的悬停 %s" % [kinds.keys()])
 	if not page.tips.is_empty():
 		var t: Dictionary = page.tips[0]
 		page.point_at(t.rect.get_center())
@@ -218,7 +218,7 @@ func k7() -> void:
 	page.point_at(page.zone("good1").rect.get_center())
 	await redraw(page)
 	var side: Array = page.more_tips()
-	check(side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("配件")) and side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("强化")),
+	check(side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("Part")) and side.any(func(t: Dictionary) -> bool: return str(t.title).begins_with("Perk")),
 		"说明栏里配件、强化没带图标 %s" % [side.map(func(t: Dictionary) -> String: return t.title)])
 	page.free()
 
@@ -233,8 +233,8 @@ func k8() -> void:
 		var op: Dictionary = RunPlanks.view(s).options[0]
 		var want: PackedStringArray = []
 		for k: Variant in row.get("segs",[1,2,3]):
-			want.append(["内侧","中间","外侧"][int(k)-1])
-		if Plank.seg_line(op) != "能铺："+"、".join(want):
+			want.append(["Inner","Middle","Outer"][int(k)-1])
+		if Plank.seg_line(op) != "Fits: "+", ".join(want):
 			wrong.append("%s：%s / 数据 %s" % [row.name,Plank.seg_line(op),want])
 	check(rows.size() == 84 and wrong.is_empty(),"木板卡能铺哪几段跟数据不符（%d 块）%s" % [rows.size(),wrong.slice(0,5)])
 
@@ -256,8 +256,8 @@ func k9() -> void:
 		check(not sent.is_empty(),"同名不同级拖过去应当照样换位置")
 		page.show_view(organized(v,"swap"))
 		await redraw(page)
-		check(("等级" in page.message) == (gap == 1),"等级差 %d 时换完说的是「%s」" % [gap,page.message])
-		check(("等级" in hint) == (gap == 1),"等级差 %d 时拖着提示的是「%s」" % [gap,hint])
+		check(("level" in page.message) == (gap == 1),"等级差 %d 时换完说的是「%s」" % [gap,page.message])
+		check(("level" in hint) == (gap == 1),"等级差 %d 时拖着提示的是「%s」" % [gap,hint])
 		page.show_view(organized(v,"swap"))
 		check(page.message == "","再换画面还在说「%s」" % page.message)
 		page.free()

@@ -317,7 +317,7 @@ static func _count(c: Control, f: Frame, side: int) -> void:
 	var n := int(f.state.called)
 	var label: String = str(n)   # 15：数字直接写
 	if f.kind == "抢":
-		label = "抢"
+		label = "Fill"
 	var at := Vector2(960,855 - 11*f.power*sin(f.phase*PI))
 	Cut.slab(c,Rect2(at-Vector2(84,52),Vector2(168,104)), Cut.team(side))
 	Cut.text(c,label,Rect2(at-Vector2(80,55),Vector2(160,110)),Cut.px(70),Cut.PAPER,true)

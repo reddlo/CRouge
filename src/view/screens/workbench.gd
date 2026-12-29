@@ -146,7 +146,7 @@ func scrap() -> void:
 		var svc: Dictionary = service("scrap")
 		var price: String = "  "+Cut.coin_text(svc.price) if svc.has("price") else ""
 		button("scrap_"+slot,Rect2(1012,354 if slot=="mouth" else 578,745,149),
-			"Remove"+SLOTS[slot]+price,action,slot=="mouth","",51)
+			"Remove "+SLOTS[slot]+price,action,slot=="mouth","",51)
 	words(Rect2(191,849,1520,119),"Remove %s? This item will be gone." % scrap_card.name,38,PLUM,false,1)
 
 func carousel(id: String, x: float, label: String, count: int) -> void:
@@ -198,10 +198,10 @@ func workbench() -> void:
 	words(Rect2(1042,705,754,153),preview_text(sample,b),27,INK,false,0,4)
 	var label: String = "Fit"+(", "+Cut.coin_text(price) if price > 0 else "")
 	if why != "" and slot_name != "":
-		button("accept",Rect2(1033,887,758,108),label,action,false,why,38)
+		button("accept",Rect2(951,878,914,126),label,action,false,why,38)
 		button("return",Rect2(183,887,581,108),"Back",{},true)
 		return
-	button("accept",Rect2(1033,887,758,108),label,action,true,why,38)
+	button("accept",Rect2(951,878,914,126),label,action,true,why,38)
 	if loose.is_empty():
 		words(Rect2(129,883,743,111),"Click to pick up, then click to fit.",28,PLUM)
 
@@ -223,7 +223,7 @@ func compare_swap(a: Dictionary, b: Dictionary, action: Dictionary, price: int) 
 	words(Rect2(134,773,1650,92),note if why == "" else why,29,PLUM,false,1,2)
 	var label: String = "Fit"+(", "+Cut.coin_text(price) if price > 0 else "")
 	if why == "":
-		button("accept",Rect2(1033,887,758,108),label,action,true,"",38)
+		button("accept",Rect2(951,878,914,126),label,action,true,"",38)
 	if loose.is_empty():
 		button("reselect",Rect2(126,887,735,108),"Move",{},why != "")
 	else:
@@ -242,7 +242,7 @@ func draw_parts(a: Dictionary, b: Dictionary) -> void:
 			var r := Rect2(625,367 if slot == "mouth" else 541,207,120)
 			draw_line(Vector2(414,395 if slot == "mouth" else 622),r.get_center(),INK,9)
 			slab(r,LIVE if held.is_empty() and (slot_name == "" and slot == "mouth") else PAPER)
-			words(r,"Remove"+SLOTS[slot],43,INK,true,1,2)
+			words(r,"Remove "+SLOTS[slot],43,INK,true,1,2)
 			target(slot,r,{"slot":slot},"",{},true)
 			if slot == "mouth" and slot_name == "":
 				primary(slot)
@@ -253,14 +253,14 @@ func draw_parts(a: Dictionary, b: Dictionary) -> void:
 			tip(icon,"Part · "+str(loose.get("name","")),str(loose.get("text","")))
 		else:
 			part_shape(loose.slot,Vector2(304,376))
-		words(Rect2(231,566,493,101),str(loose.get("name","Loose"+SLOTS[loose.slot])),41,PAPER,true,1)
+		words(Rect2(231,566,493,101),str(loose.get("name","Loose "+SLOTS[loose.slot])),41,PAPER,true,1)
 	cross_section(b,Rect2(1090,354,420,309))
 	target("install",Rect2(1041,334,751,356))
 	shape([891,493,945,490,945,466,1018,505,944,542,944,520,891,521],INK)
 	if slot_name != "":
 		var pos: float = {"mouth":359,"bottom":572,"lining":467}[slot_name]
 		slab(Rect2(1515,pos,235,80))
-		words(Rect2(1515,pos,235,80),"Fix"+SLOTS[slot_name],31,PAPER,true,1)
+		words(Rect2(1515,pos,235,80),"Fix "+SLOTS[slot_name],31,PAPER,true,1)
 
 func part_shape(slot: String, p: Vector2) -> void:
 	match slot:
@@ -320,7 +320,7 @@ func unflaw() -> void:
 	var f: Dictionary = flaws()[flaw_index]
 	var who: Dictionary = people()[person_index]
 	carousel("flaw",126,f.name,flaws().size())
-	carousel("person",1052,who.name,people().size())
+	carousel("person",1052,show_of(who.name),people().size())
 	var card: Dictionary = f.get("card",f)
 	var flaw: Dictionary = card.flaw if card.get("flaw") is Dictionary else mark_info("flaws",f.get("text",""))
 	item(card,Rect2(179,322,463,323))
@@ -336,7 +336,7 @@ func unflaw() -> void:
 	var label: String = "Fix flaw"
 	if not who.get("auto",false):
 		act.to = who.name
-		label = "Give to "+str(who.name)
+		label = "Give to "+show_of(who.name)
 	var result: Dictionary = changes.request(act)
 	var why: String = str(who.get("why","")) if result.get("ok",true) else str(result.error)
 	if not why.is_empty():

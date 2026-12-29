@@ -546,9 +546,9 @@ func reading_notes() -> void:
 		await frame()
 		var note: Variant = screen.get("peek")
 		if i == 3:
-			check(note.footnotes == [terms["固定"].show+"　"+terms["固定"].text],"第三张不同的卡后没收起脚注")
+			check(note.footnotes == [terms["固定"].show+"  "+terms["固定"].text],"第三张不同的卡后没收起脚注")
 		else:
-			check(note.footnotes == [terms["快进"].show+"　"+terms["快进"].text,terms["泥巴"].show+"　"+terms["泥巴"].text],"没按词表原文显示前两词 %s %s" % [i,note.footnotes])
+			check(note.footnotes == [terms["快进"].show+"  "+terms["快进"].text,terms["泥巴"].show+"  "+terms["泥巴"].text],"没按词表原文显示前两词 %s %s" % [i,note.footnotes])
 		screen.queue_redraw()
 		await frame()
 		check(note.footnotes.size() == (1 if i == 3 else 2),"说明栏重绘改变计数")
@@ -563,8 +563,8 @@ func reading_notes() -> void:
 			copy += line.text
 		screen.key(KEY_I)
 		await frame()
-	check("解除封住" in copy and "多留一道强化" in copy and "快进 0.5 秒" in copy,"非空部件没有效果")
-	check("效果配件  ·" not in copy and "强化  ·" not in copy,"空部件还在显示")
+	check("Startthetimeragain." in copy.replace(" ","") and "oneextraperk" in copy.replace(" ","") and "skipsahead0.5s" in copy.replace(" ",""),"非空部件没有效果")
+	check("Effect part  ·" not in copy and "Perk  ·" not in copy,"空部件还在显示")
 	finish("改件读条",sample,{})
 
 func first_day() -> void:

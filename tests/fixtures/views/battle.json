@@ -1,7 +1,7 @@
 {
  "phase": "battle",
  "top": {
-  "lost_text": "输了 0/3 晚",
+  "lost_text": "Losses: 0/3",
   "day": 1,
   "step": 3,
   "steps": 3,
@@ -13,9 +13,9 @@
   "last_night": false,
   "sky": 0.5,
   "tonight": {
-   "name": "一肚子",
+   "name": "Balloon",
    "who": "一肚子",
-   "show": "气球",
+   "show": "Balloon",
    "kind": "住户",
    "origin": "住户",
    "hint": "憋",
@@ -23,11 +23,11 @@
     {
      "uid": 0,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "cells": 1,
      "cell": 1,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "软"
      ],
@@ -36,11 +36,11 @@
      "flaw": null,
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -49,10 +49,10 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "改成：封住对方触发最勤的两件物品 6 秒",
+      "text": "At level 3, instead freeze their 2 fastest items for 6.6s.",
       "on": false
      },
-     "flavor": "封好了，不许偷看。",
+     "flavor": "Closed. Don't look.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -66,64 +66,52 @@
      "partners": [],
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
       }
      ],
      "badges": [],
-     "every": "每 7 秒",
-     "every_secs": 7.0
+     "every": "Every 7s",
+     "every_secs": 7
     }
    ],
    "live": [
     {
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -131,7 +119,7 @@
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -139,20 +127,20 @@
      ],
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "n": 3,
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "badges": [],
      "cell": 1,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "plank": false
     }
    ],
-   "trick": "信封每次触发，都封住你触发最勤的物品。",
+   "trick": "Envelope freezes your fastest item.",
    "planks": [],
-   "line": "别跟我讲理！一讲理我就漏气！",
+   "line": "Stop! I'm losing air!",
    "money": 3
   },
   "handle": "plain",
@@ -172,11 +160,11 @@
   "money_pressure": 40,
   "news": [],
   "opens": {
-   "merge": "第二天开",
-   "nest": "第三天开",
-   "quest": "第三天开",
-   "plank": "第四天开",
-   "lining": "第五天开"
+   "merge": "Opens Day 2",
+   "nest": "Opens Day 3",
+   "quest": "Opens Day 3",
+   "plank": "Opens Day 4",
+   "lining": "Opens Day 5"
   },
   "money_note": "",
   "morning": null
@@ -187,11 +175,11 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 1,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "圆"
     ],
@@ -200,11 +188,12 @@
     "flaw": null,
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -213,10 +202,10 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "改成：放一个重 20 的圆球（我方更重时放到更外一段）",
+     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
      "on": false
     },
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -230,27 +219,27 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -258,19 +247,19 @@
      }
     ],
     "badges": [],
-    "every": "每 3 秒",
-    "every_secs": 3.0,
+    "every": "Every 3s",
+    "every_secs": 3,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": "第三天开"
+    "belly_lock": "Opens Day 3"
    }
   ],
   "planks": [],
   "segs": [
-   "内侧 ×1",
-   "中间 ×2",
-   "外侧 ×3"
+   "Inner x1",
+   "Middle x2",
+   "Outer x3"
   ],
   "arms": [
    1,
@@ -281,27 +270,27 @@
    {
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -310,7 +299,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -318,14 +307,15 @@
     ],
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "n": 12,
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "badges": [],
     "cell": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "plank": false
    }
   ]
@@ -392,16 +382,16 @@
    "log": true
   },
   "kind": "wild",
-  "foe_name": "一串螺蛳",
+  "foe_name": "Water Snails",
   "me_cards": [
    {
     "uid": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 1,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "圆"
     ],
@@ -410,11 +400,12 @@
     "flaw": null,
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -423,10 +414,10 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "改成：放一个重 20 的圆球（我方更重时放到更外一段）",
+     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
      "on": false
     },
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -440,27 +431,27 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -468,19 +459,19 @@
      }
     ],
     "badges": [],
-    "every": "每 3 秒",
-    "every_secs": 3.0
+    "every": "Every 3s",
+    "every_secs": 3
    }
   ],
   "foe_cards": [
    {
     "uid": 0,
     "id": "fengnitan",
-    "name": "老酒坛",
+    "name": "Pickle Jar",
     "cells": 2,
     "cell": 1,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "气",
      "软"
@@ -489,22 +480,23 @@
     "fam": "顶",
     "flaw": null,
     "terms": [
-     "外侧",
      "气泡",
+     "外侧",
      "减速",
+     "等级",
      "正对面",
      "放",
      "泥巴"
     ],
     "lines": [
      {
-      "on": "每 8 秒：给对方外侧贴一个减重 89 的气泡。",
+      "on": "Every 8s: add an 89 bubble under their outer zone.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "同时自己减速 1.5 秒。",
+      "on": "Then it slows itself for 1.5s.",
       "do": "",
       "to": "",
       "limit": ""
@@ -513,10 +505,10 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "还会：正对面的物品减速 5 秒（已到上限），并放一团重 2 的泥巴",
+     "text": "At level 3, also slow the item across from it for 5s and drop 2 mud.",
      "on": false
     },
-    "flavor": "闷久了，总要出口气。",
+    "flavor": "Nobody can open this one.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -530,18 +522,12 @@
     "partners": [],
     "says": [
      {
-      "text": "每 8 秒：给对方外侧贴一个减重 89 的气泡。",
+      "text": "Every 8s: add an 89 bubble under their outer zone.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 9,
+        "at": 6,
         "len": 2,
-        "kind": "term",
-        "key": "外侧"
+        "kind": "num"
        },
        {
         "at": 17,
@@ -549,33 +535,39 @@
         "kind": "num"
        },
        {
-        "at": 21,
-        "len": 2,
+        "at": 20,
+        "len": 6,
         "kind": "term",
         "key": "气泡"
+       },
+       {
+        "at": 39,
+        "len": 5,
+        "kind": "term",
+        "key": "外侧"
        }
       ]
      },
      {
-      "text": "同时自己减速 1.5 秒。",
+      "text": "Then it slows itself for 1.5s.",
       "marks": [
        {
-        "at": 4,
-        "len": 2,
+        "at": 8,
+        "len": 5,
         "kind": "term",
         "key": "减速"
        },
        {
-        "at": 7,
-        "len": 3,
+        "at": 25,
+        "len": 4,
         "kind": "num"
        }
       ]
      }
     ],
     "badges": [],
-    "every": "每 8 秒",
-    "every_secs": 8.0
+    "every": "Every 8s",
+    "every_secs": 8
    }
   ]
  },

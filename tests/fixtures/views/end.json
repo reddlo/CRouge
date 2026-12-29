@@ -1,7 +1,7 @@
 {
  "phase": "end",
  "top": {
-  "lost_text": "输了 2/3 晚",
+  "lost_text": "Losses: 2/3",
   "day": 8,
   "step": 3,
   "steps": 3,
@@ -10,11 +10,11 @@
   "spent_today": 21,
   "high": 2,
   "high_max": 3,
-  "sky": 1.0,
+  "sky": 1,
   "tonight": {
-   "name": "封口",
+   "name": "Jar",
    "who": "封口",
-   "show": "封口坛",
+   "show": "Jar",
    "kind": "住户",
    "origin": "住户。最低处那一家。",
    "hint": "憋",
@@ -22,11 +22,11 @@
     {
      "uid": 0,
      "id": "damenguo",
-     "name": "大闷锅",
+     "name": "Big Pot",
      "cells": 3,
      "cell": 1,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "方"
      ],
@@ -38,12 +38,12 @@
       "外侧",
       "放",
       "方块",
-      "触发",
-      "减速"
+      "等级",
+      "触发"
      ],
      "lines": [
       {
-       "on": "每 9 秒：封住对方最靠外侧的物品 9.6 秒，放一个重 135 的方块（以上每场一次）。",
+       "on": "Every 9s: freeze their outermost item for 10.6s and drop a 149 block, both once per fight.",
        "do": "",
        "to": "",
        "limit": ""
@@ -52,10 +52,10 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "3 级时，每 9 秒：封住对方马上要触发的物品 11.3 秒，放一个重 274 的方块（以上每场一次）。不会被减速。",
+      "text": "At level 3, every 9s: freeze their next item to trigger for 12.4s and drop a 301 block, both once per fight.",
       "on": false
      },
-     "flavor": "闷一闷就熟了。",
+     "flavor": "Give it time.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -69,61 +69,62 @@
      "partners": [],
      "says": [
       {
-       "text": "每 9 秒：封住对方最靠外侧的物品 9.6 秒，放一个重 135 的方块（以上每场一次）。",
+       "text": "Every 9s: freeze their outermost item for 10.6s and drop a 149 block, both once per fight.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 12,
-         "len": 2,
+         "at": 23,
+         "len": 9,
          "kind": "term",
          "key": "外侧"
         },
         {
-         "at": 18,
-         "len": 3,
+         "at": 42,
+         "len": 5,
          "kind": "num"
         },
         {
-         "at": 24,
-         "len": 1,
+         "at": 52,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 29,
+         "at": 59,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 34,
-         "len": 2,
+         "at": 63,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
        ]
       }
      ],
-     "every": "每 9 秒",
-     "every_secs": 9.0
+     "every": "Every 9s",
+     "every_secs": 9,
+     "badges": []
     },
     {
      "uid": 0,
      "id": "chengganzi",
-     "name": "放大镜",
+     "name": "Magnifier",
      "cells": 1,
      "cell": 4,
      "tier": 3,
-     "tier_name": "沉",
+     "tier_name": "Level 4",
      "tags": [
       "方"
      ],
@@ -135,13 +136,13 @@
      ],
      "lines": [
       {
-       "on": "每 2 秒：对方最重的一段倍数 -1，持续 2 秒，最高少算 273 重。",
+       "on": "Every 2s: their heaviest zone counts 1 less time for 2s, up to -273.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "同时最重的一段倍数 +1，持续 2 秒，最高多算 273 重。",
+       "on": "Then your heaviest zone counts 1 more time for 2s, up to +273.",
        "do": "",
        "to": "",
        "limit": ""
@@ -149,7 +150,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "凑近看清楚。",
+     "flavor": "Looks bigger already.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -163,74 +164,75 @@
      "partners": [],
      "says": [
       {
-       "text": "每 2 秒：对方最重的一段倍数 -1，持续 2 秒，最高少算 273 重。",
+       "text": "Every 2s: their heaviest zone counts 1 less time for 2s, up to -273.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 13,
-         "len": 2,
+         "at": 30,
+         "len": 6,
          "kind": "term",
          "key": "倍数"
         },
         {
-         "at": 17,
+         "at": 37,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 22,
-         "len": 1,
+         "at": 53,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 31,
+         "at": 64,
          "len": 3,
          "kind": "num"
         }
        ]
       },
       {
-       "text": "同时最重的一段倍数 +1，持续 2 秒，最高多算 273 重。",
+       "text": "Then your heaviest zone counts 1 more time for 2s, up to +273.",
        "marks": [
         {
-         "at": 7,
-         "len": 2,
+         "at": 24,
+         "len": 6,
          "kind": "term",
          "key": "倍数"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 16,
+         "at": 31,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 25,
-         "len": 3,
+         "at": 47,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 57,
+         "len": 4,
          "kind": "num"
         }
        ]
       }
      ],
-     "every": "每 2 秒",
-     "every_secs": 2.0
+     "every": "Every 2s",
+     "every_secs": 2,
+     "badges": []
     },
     {
      "uid": 0,
      "id": "qiudou",
-     "name": "球兜",
+     "name": "Ball Net",
      "cells": 2,
      "cell": 5,
      "tier": 2,
-     "tier_name": "实",
+     "tier_name": "Level 3",
      "tags": [
       "软"
      ],
@@ -240,17 +242,11 @@
      "terms": [
       "放",
       "圆球",
-      "重量"
+      "一堆"
      ],
      "lines": [
       {
-       "on": "每 6 秒：放一个重 193 的圆球。",
-       "do": "",
-       "to": "",
-       "limit": ""
-      },
-      {
-       "on": "同时把 151 重量的圆球搬到这里。",
+       "on": "Every 6s: drop a 193 ball and move 151 of your heaviest ball pile here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -258,7 +254,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "跑远了就兜回来。",
+     "flavor": "Come back here, ball.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -272,66 +268,62 @@
      "partners": [],
      "says": [
       {
-       "text": "每 6 秒：放一个重 193 的圆球。",
+       "text": "Every 6s: drop a 193 ball and move 151 of your heaviest ball pile here.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 11,
+         "at": 17,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 16,
-         "len": 2,
+         "at": 21,
+         "len": 4,
          "kind": "term",
          "key": "圆球"
-        }
-       ]
-      },
-      {
-       "text": "同时把 151 重量的圆球搬到这里。",
-       "marks": [
+        },
         {
-         "at": 4,
+         "at": 35,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 8,
-         "len": 2,
-         "kind": "term",
-         "key": "重量"
-        },
-        {
-         "at": 11,
-         "len": 2,
+         "at": 56,
+         "len": 4,
          "kind": "term",
          "key": "圆球"
+        },
+        {
+         "at": 61,
+         "len": 4,
+         "kind": "term",
+         "key": "一堆"
         }
        ]
       }
      ],
-     "every": "每 6 秒",
-     "every_secs": 6.0
+     "every": "Every 6s",
+     "every_secs": 6,
+     "badges": []
     },
     {
      "uid": 0,
      "id": "zaojiao",
-     "name": "肥皂",
+     "name": "Soap",
      "cells": 1,
      "cell": 7,
      "tier": 2,
-     "tier_name": "实",
+     "tier_name": "Level 3",
      "tags": [
       "气",
       "软"
@@ -340,19 +332,19 @@
      "fam": "粘",
      "flaw": null,
      "terms": [
-      "外侧",
       "气泡",
+      "外侧",
       "减速"
      ],
      "lines": [
       {
-       "on": "每 6 秒：给对方外侧贴一个减重 24 的气泡。",
+       "on": "Every 6s: add a 24 bubble under their outer zone.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "同时对方最靠外侧的物品减速 2.3 秒。",
+       "on": "Then slow their outermost item for 2.7s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -360,7 +352,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "滑溜溜的，抓不住。",
+     "flavor": "Slippery little thing.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -374,66 +366,67 @@
      "partners": [],
      "says": [
       {
-       "text": "每 6 秒：给对方外侧贴一个减重 24 的气泡。",
-       "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 9,
-         "len": 2,
-         "kind": "term",
-         "key": "外侧"
-        },
-        {
-         "at": 17,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 21,
-         "len": 2,
-         "kind": "term",
-         "key": "气泡"
-        }
-       ]
-      },
-      {
-       "text": "同时对方最靠外侧的物品减速 2.3 秒。",
+       "text": "Every 6s: add a 24 bubble under their outer zone.",
        "marks": [
         {
          "at": 6,
          "len": 2,
-         "kind": "term",
-         "key": "外侧"
+         "kind": "num"
         },
         {
-         "at": 11,
+         "at": 16,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 19,
+         "len": 6,
+         "kind": "term",
+         "key": "气泡"
+        },
+        {
+         "at": 38,
+         "len": 5,
+         "kind": "term",
+         "key": "外侧"
+        }
+       ]
+      },
+      {
+       "text": "Then slow their outermost item for 2.7s.",
+       "marks": [
+        {
+         "at": 5,
+         "len": 4,
          "kind": "term",
          "key": "减速"
         },
         {
-         "at": 14,
-         "len": 3,
+         "at": 16,
+         "len": 9,
+         "kind": "term",
+         "key": "外侧"
+        },
+        {
+         "at": 35,
+         "len": 4,
          "kind": "num"
         }
        ]
       }
      ],
-     "every": "每 6 秒",
-     "every_secs": 6.0
+     "every": "Every 6s",
+     "every_secs": 6,
+     "badges": []
     },
     {
      "uid": 0,
      "id": "jiedou",
-     "name": "水龙头",
+     "name": "Water Tap",
      "cells": 1,
      "cell": 8,
      "tier": 2,
-     "tier_name": "实",
+     "tier_name": "Level 3",
      "tags": [],
      "secs": 6,
      "fam": "捎",
@@ -442,23 +435,23 @@
       "放",
       "方块",
       "桶",
-      "减速"
+      "防减速"
      ],
      "lines": [
       {
-       "on": "每 6 秒：放一个重 16 的方块。",
+       "on": "Every 6s: drop a 16 block.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "对方装满第 1 桶时：让对方 1 秒装不进水。",
+       "on": "When they fill bucket 1: they can't fill buckets for 1s.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "对方装满第 2 桶时：让对方 2 秒装不进水。 不会被减速。",
+       "on": "When they fill bucket 2: they can't fill buckets for 2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -466,7 +459,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "关上了，一滴不给。",
+     "flavor": "Off. No more for you.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -480,92 +473,105 @@
      "partners": [],
      "says": [
       {
-       "text": "每 6 秒：放一个重 16 的方块。",
+       "text": "Every 6s: drop a 16 block.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 11,
+         "at": 17,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 15,
-         "len": 2,
+         "at": 20,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
        ]
       },
       {
-       "text": "对方装满第 1 桶时：让对方 1 秒装不进水。",
+       "text": "When they fill bucket 1: they can't fill buckets for 1s.",
        "marks": [
         {
-         "at": 6,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 8,
-         "len": 1,
+         "at": 15,
+         "len": 6,
          "kind": "term",
          "key": "桶"
         },
         {
-         "at": 15,
+         "at": 22,
          "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 41,
+         "len": 7,
+         "kind": "term",
+         "key": "桶"
+        },
+        {
+         "at": 53,
+         "len": 2,
          "kind": "num"
         }
        ]
       },
       {
-       "text": "对方装满第 2 桶时：让对方 2 秒装不进水。 不会被减速。",
+       "text": "When they fill bucket 2: they can't fill buckets for 2s.",
        "marks": [
         {
-         "at": 6,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 8,
-         "len": 1,
+         "at": 15,
+         "len": 6,
          "kind": "term",
          "key": "桶"
         },
         {
-         "at": 15,
+         "at": 22,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 27,
-         "len": 2,
+         "at": 41,
+         "len": 7,
          "kind": "term",
-         "key": "减速"
+         "key": "桶"
+        },
+        {
+         "at": 53,
+         "len": 2,
+         "kind": "num"
         }
        ]
       }
      ],
-     "every": "每 6 秒",
-     "every_secs": 6.0
+     "every": "Every 6s",
+     "every_secs": 6,
+     "badges": [
+      {
+       "text": "No Slow",
+       "key": "防减速",
+       "says": "It can't be slowed."
+      }
+     ]
     },
     {
      "uid": 0,
      "id": "langtou",
-     "name": "榔头",
+     "name": "Hammer",
      "cells": 1,
      "cell": 9,
      "tier": 2,
-     "tier_name": "实",
+     "tier_name": "Level 3",
      "tags": [
       "尖"
      ],
@@ -574,17 +580,17 @@
      "flaw": null,
      "terms": [
       "削掉",
-      "重量"
+      "一堆"
      ],
      "lines": [
       {
-       "on": "每 7 秒：削掉对方 31 重量。",
+       "on": "Every 7s: cut 34 off their heaviest pile.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "同时把对方 16 重量的块拆成两半，分到两边。",
+       "on": "Then split 18 of their heaviest pile in and out.",
        "do": "",
        "to": "",
        "limit": ""
@@ -592,7 +598,7 @@
      ],
      "day_line": "",
      "star": null,
-     "flavor": "敲一下，少一截。",
+     "flavor": "Tall pile? Not for long.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -606,95 +612,96 @@
      "partners": [],
      "says": [
       {
-       "text": "每 7 秒：削掉对方 31 重量。",
+       "text": "Every 7s: cut 34 off their heaviest pile.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 3,
          "kind": "term",
          "key": "削掉"
         },
+        {
+         "at": 14,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 36,
+         "len": 4,
+         "kind": "term",
+         "key": "一堆"
+        }
+       ]
+      },
+      {
+       "text": "Then split 18 of their heaviest pile in and out.",
+       "marks": [
         {
          "at": 11,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 14,
-         "len": 2,
+         "at": 32,
+         "len": 4,
          "kind": "term",
-         "key": "重量"
-        }
-       ]
-      },
-      {
-       "text": "同时把对方 16 重量的块拆成两半，分到两边。",
-       "marks": [
-        {
-         "at": 6,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 9,
-         "len": 2,
-         "kind": "term",
-         "key": "重量"
+         "key": "一堆"
         }
        ]
       }
      ],
-     "every": "每 7 秒",
-     "every_secs": 7.0
+     "every": "Every 7s",
+     "every_secs": 7,
+     "badges": []
     }
    ],
    "live": [
     {
      "says": [
       {
-       "text": "每 9 秒：封住对方最靠外侧的物品 9.6 秒，放一个重 135 的方块（以上每场一次）。",
+       "text": "Every 9s: freeze their outermost item for 10.6s and drop a 149 block, both once per fight.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 12,
-         "len": 2,
+         "at": 23,
+         "len": 9,
          "kind": "term",
          "key": "外侧"
         },
         {
-         "at": 18,
-         "len": 3,
+         "at": 42,
+         "len": 5,
          "kind": "num"
         },
         {
-         "at": 24,
-         "len": 1,
+         "at": 52,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 29,
+         "at": 59,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 34,
-         "len": 2,
+         "at": 63,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
@@ -703,7 +710,7 @@
      ],
      "lines": [
       {
-       "on": "每 9 秒：封住对方最靠外侧的物品 9.6 秒，放一个重 135 的方块（以上每场一次）。",
+       "on": "Every 9s: freeze their outermost item for 10.6s and drop a 149 block, both once per fight.",
        "do": "",
        "to": "",
        "limit": ""
@@ -713,70 +720,72 @@
       "封住",
       "外侧",
       "放",
-      "方块"
+      "方块",
+      "等级",
+      "触发"
      ],
      "n": -1,
-     "every": "每 9 秒",
+     "every": "Every 9s",
      "cell": 1,
      "id": "damenguo",
-     "name": "大闷锅",
+     "name": "Big Pot",
      "plank": false
     },
     {
      "says": [
       {
-       "text": "每 2 秒：对方最重的一段倍数 -1，持续 2 秒，最高少算 273 重。",
+       "text": "Every 2s: their heaviest zone counts 1 less time for 2s, up to -273.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 13,
-         "len": 2,
+         "at": 30,
+         "len": 6,
          "kind": "term",
          "key": "倍数"
         },
         {
-         "at": 17,
+         "at": 37,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 22,
-         "len": 1,
+         "at": 53,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 31,
+         "at": 64,
          "len": 3,
          "kind": "num"
         }
        ]
       },
       {
-       "text": "同时最重的一段倍数 +1，持续 2 秒，最高多算 273 重。",
+       "text": "Then your heaviest zone counts 1 more time for 2s, up to +273.",
        "marks": [
         {
-         "at": 7,
-         "len": 2,
+         "at": 24,
+         "len": 6,
          "kind": "term",
          "key": "倍数"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 16,
+         "at": 31,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 25,
-         "len": 3,
+         "at": 47,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 57,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -784,13 +793,13 @@
      ],
      "lines": [
       {
-       "on": "每 2 秒：对方最重的一段倍数 -1，持续 2 秒，最高少算 273 重。",
+       "on": "Every 2s: their heaviest zone counts 1 less time for 2s, up to -273.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "同时最重的一段倍数 +1，持续 2 秒，最高多算 273 重。",
+       "on": "Then your heaviest zone counts 1 more time for 2s, up to +273.",
        "do": "",
        "to": "",
        "limit": ""
@@ -800,73 +809,62 @@
       "倍数"
      ],
      "n": -1,
-     "every": "每 2 秒",
+     "every": "Every 2s",
      "cell": 4,
      "id": "chengganzi",
-     "name": "放大镜",
+     "name": "Magnifier",
      "plank": false
     },
     {
      "says": [
       {
-       "text": "每 6 秒：放一个重 193 的圆球。",
+       "text": "Every 6s: drop a 193 ball and move 151 of your heaviest ball pile here.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 6,
-         "len": 1,
+         "at": 10,
+         "len": 4,
          "kind": "term",
          "key": "放"
         },
         {
-         "at": 11,
+         "at": 17,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 16,
-         "len": 2,
+         "at": 21,
+         "len": 4,
          "kind": "term",
          "key": "圆球"
-        }
-       ]
-      },
-      {
-       "text": "同时把 151 重量的圆球搬到这里。",
-       "marks": [
+        },
         {
-         "at": 4,
+         "at": 35,
          "len": 3,
          "kind": "num"
         },
         {
-         "at": 8,
-         "len": 2,
-         "kind": "term",
-         "key": "重量"
-        },
-        {
-         "at": 11,
-         "len": 2,
+         "at": 56,
+         "len": 4,
          "kind": "term",
          "key": "圆球"
+        },
+        {
+         "at": 61,
+         "len": 4,
+         "kind": "term",
+         "key": "一堆"
         }
        ]
       }
      ],
      "lines": [
       {
-       "on": "每 6 秒：放一个重 193 的圆球。",
-       "do": "",
-       "to": "",
-       "limit": ""
-      },
-      {
-       "on": "同时把 151 重量的圆球搬到这里。",
+       "on": "Every 6s: drop a 193 ball and move 151 of your heaviest ball pile here.",
        "do": "",
        "to": "",
        "limit": ""
@@ -875,30 +873,108 @@
      "terms": [
       "放",
       "圆球",
-      "重量"
+      "一堆"
      ],
      "n": -1,
-     "every": "每 6 秒",
+     "every": "Every 6s",
      "cell": 5,
      "id": "qiudou",
-     "name": "球兜",
+     "name": "Ball Net",
      "plank": false
     },
     {
      "says": [
       {
-       "text": "每 6 秒：给对方外侧贴一个减重 24 的气泡。",
+       "text": "Every 6s: add a 24 bubble under their outer zone.",
        "marks": [
         {
-         "at": 2,
-         "len": 1,
+         "at": 6,
+         "len": 2,
          "kind": "num"
         },
         {
-         "at": 9,
+         "at": 16,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 19,
+         "len": 6,
+         "kind": "term",
+         "key": "气泡"
+        },
+        {
+         "at": 38,
+         "len": 5,
          "kind": "term",
          "key": "外侧"
+        }
+       ]
+      },
+      {
+       "text": "Then slow their outermost item for 2.7s.",
+       "marks": [
+        {
+         "at": 5,
+         "len": 4,
+         "kind": "term",
+         "key": "减速"
+        },
+        {
+         "at": 16,
+         "len": 9,
+         "kind": "term",
+         "key": "外侧"
+        },
+        {
+         "at": 35,
+         "len": 4,
+         "kind": "num"
+        }
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "on": "Every 6s: add a 24 bubble under their outer zone.",
+       "do": "",
+       "to": "",
+       "limit": ""
+      },
+      {
+       "on": "Then slow their outermost item for 2.7s.",
+       "do": "",
+       "to": "",
+       "limit": ""
+      }
+     ],
+     "terms": [
+      "气泡",
+      "外侧",
+      "减速"
+     ],
+     "n": -1,
+     "every": "Every 6s",
+     "cell": 7,
+     "id": "zaojiao",
+     "name": "Soap",
+     "plank": false
+    },
+    {
+     "says": [
+      {
+       "text": "Every 6s: drop a 16 block.",
+       "marks": [
+        {
+         "at": 6,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 4,
+         "kind": "term",
+         "key": "放"
         },
         {
          "at": 17,
@@ -906,155 +982,83 @@
          "kind": "num"
         },
         {
-         "at": 21,
-         "len": 2,
-         "kind": "term",
-         "key": "气泡"
-        }
-       ]
-      },
-      {
-       "text": "同时对方最靠外侧的物品减速 2.3 秒。",
-       "marks": [
-        {
-         "at": 6,
-         "len": 2,
-         "kind": "term",
-         "key": "外侧"
-        },
-        {
-         "at": 11,
-         "len": 2,
-         "kind": "term",
-         "key": "减速"
-        },
-        {
-         "at": 14,
-         "len": 3,
-         "kind": "num"
-        }
-       ]
-      }
-     ],
-     "lines": [
-      {
-       "on": "每 6 秒：给对方外侧贴一个减重 24 的气泡。",
-       "do": "",
-       "to": "",
-       "limit": ""
-      },
-      {
-       "on": "同时对方最靠外侧的物品减速 2.3 秒。",
-       "do": "",
-       "to": "",
-       "limit": ""
-      }
-     ],
-     "terms": [
-      "外侧",
-      "气泡",
-      "减速"
-     ],
-     "n": -1,
-     "every": "每 6 秒",
-     "cell": 7,
-     "id": "zaojiao",
-     "name": "肥皂",
-     "plank": false
-    },
-    {
-     "says": [
-      {
-       "text": "每 6 秒：放一个重 16 的方块。",
-       "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 6,
-         "len": 1,
-         "kind": "term",
-         "key": "放"
-        },
-        {
-         "at": 11,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 15,
-         "len": 2,
+         "at": 20,
+         "len": 5,
          "kind": "term",
          "key": "方块"
         }
        ]
       },
       {
-       "text": "对方装满第 1 桶时：让对方 1 秒装不进水。",
+       "text": "When they fill bucket 1: they can't fill buckets for 1s.",
        "marks": [
         {
-         "at": 6,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 8,
-         "len": 1,
+         "at": 15,
+         "len": 6,
          "kind": "term",
          "key": "桶"
         },
         {
-         "at": 15,
+         "at": 22,
          "len": 1,
+         "kind": "num"
+        },
+        {
+         "at": 41,
+         "len": 7,
+         "kind": "term",
+         "key": "桶"
+        },
+        {
+         "at": 53,
+         "len": 2,
          "kind": "num"
         }
        ]
       },
       {
-       "text": "对方装满第 2 桶时：让对方 2 秒装不进水。 不会被减速。",
+       "text": "When they fill bucket 2: they can't fill buckets for 2s.",
        "marks": [
         {
-         "at": 6,
-         "len": 1,
-         "kind": "num"
-        },
-        {
-         "at": 8,
-         "len": 1,
+         "at": 15,
+         "len": 6,
          "kind": "term",
          "key": "桶"
         },
         {
-         "at": 15,
+         "at": 22,
          "len": 1,
          "kind": "num"
         },
         {
-         "at": 27,
-         "len": 2,
+         "at": 41,
+         "len": 7,
          "kind": "term",
-         "key": "减速"
+         "key": "桶"
+        },
+        {
+         "at": 53,
+         "len": 2,
+         "kind": "num"
         }
        ]
       }
      ],
      "lines": [
       {
-       "on": "每 6 秒：放一个重 16 的方块。",
+       "on": "Every 6s: drop a 16 block.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "对方装满第 1 桶时：让对方 1 秒装不进水。",
+       "on": "When they fill bucket 1: they can't fill buckets for 1s.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "对方装满第 2 桶时：让对方 2 秒装不进水。 不会被减速。",
+       "on": "When they fill bucket 2: they can't fill buckets for 2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1064,70 +1068,70 @@
       "放",
       "方块",
       "桶",
-      "减速"
+      "防减速"
      ],
      "n": -1,
-     "every": "每 6 秒",
+     "every": "Every 6s",
      "cell": 8,
      "id": "jiedou",
-     "name": "水龙头",
+     "name": "Water Tap",
      "plank": false
     },
     {
      "says": [
       {
-       "text": "每 7 秒：削掉对方 31 重量。",
+       "text": "Every 7s: cut 34 off their heaviest pile.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 3,
          "kind": "term",
          "key": "削掉"
         },
+        {
+         "at": 14,
+         "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 36,
+         "len": 4,
+         "kind": "term",
+         "key": "一堆"
+        }
+       ]
+      },
+      {
+       "text": "Then split 18 of their heaviest pile in and out.",
+       "marks": [
         {
          "at": 11,
          "len": 2,
          "kind": "num"
         },
         {
-         "at": 14,
-         "len": 2,
+         "at": 32,
+         "len": 4,
          "kind": "term",
-         "key": "重量"
-        }
-       ]
-      },
-      {
-       "text": "同时把对方 16 重量的块拆成两半，分到两边。",
-       "marks": [
-        {
-         "at": 6,
-         "len": 2,
-         "kind": "num"
-        },
-        {
-         "at": 9,
-         "len": 2,
-         "kind": "term",
-         "key": "重量"
+         "key": "一堆"
         }
        ]
       }
      ],
      "lines": [
       {
-       "on": "每 7 秒：削掉对方 31 重量。",
+       "on": "Every 7s: cut 34 off their heaviest pile.",
        "do": "",
        "to": "",
        "limit": ""
       },
       {
-       "on": "同时把对方 16 重量的块拆成两半，分到两边。",
+       "on": "Then split 18 of their heaviest pile in and out.",
        "do": "",
        "to": "",
        "limit": ""
@@ -1135,19 +1139,19 @@
      ],
      "terms": [
       "削掉",
-      "重量"
+      "一堆"
      ],
      "n": -1,
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "cell": 9,
      "id": "langtou",
-     "name": "榔头",
+     "name": "Hammer",
      "plank": false
     }
    ],
-   "trick": "球兜每次触发，都把你最重那堆圆球兜走一些。",
+   "trick": "Ball Net takes balls from your heaviest pile.",
    "planks": [],
-   "line": "压得动，请压。压不动，请回。"
+   "line": "Try to tip it. If you can't, go home."
   },
   "handle": "plain",
   "rank": 0,
@@ -1167,7 +1171,7 @@
   "news": [
    {
     "who": "",
-    "text": "以后商店里会多出：跑腿",
+    "text": "Shops now sell Deliveries items.",
     "kind": "later"
    }
   ],
@@ -1181,11 +1185,11 @@
    {
     "uid": 28,
     "id": "sifangqian",
-    "name": "蜂巢",
+    "name": "Beehive",
     "cells": 1,
     "cell": 1,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [],
     "secs": 6,
     "fam": "憋",
@@ -1195,27 +1199,27 @@
      "重量",
      "金币",
      "放",
-     "外侧",
      "方块",
+     "外侧",
      "桶",
      "中间",
-     "减速"
+     "防减速"
     ],
     "lines": [
      {
-      "on": "每 6 秒：攒 95 重量（每有 1 金币，多攒 1.8 重量，现在 +34）。",
+      "on": "Every 6s: save 82 weight (+2.4 per coin).",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方变得更重时：把攒的全部放到外侧，变成方块，每场一次。",
+      "on": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方装满第 1 桶时：把攒的全部放到中间，变成方块。 不会被减速。",
+      "on": "When they fill bucket 1: drop it all as a block in the middle zone.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1223,7 +1227,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "别捅。",
+    "flavor": "Please don't poke it.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1237,156 +1241,123 @@
     "partners": [],
     "says": [
      {
-      "text": "每 6 秒：攒 95 重量（每有 1 金币，多攒 1.8 重量，现在 +34）。",
+      "text": "Every 6s: save 82 weight (+2.4 per coin).",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "攒"
-       },
-       {
-        "at": 8,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 11,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 17,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 19,
-        "len": 2,
-        "kind": "term",
-        "key": "金币"
-       },
-       {
-        "at": 23,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 29,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 35,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方变得更重时：把攒的全部放到外侧，变成方块，每场一次。",
-      "marks": [
-       {
-        "at": 9,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 13,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
        },
        {
         "at": 15,
         "len": 2,
-        "kind": "term",
-        "key": "外侧"
+        "kind": "num"
        },
        {
-        "at": 20,
-        "len": 2,
+        "at": 18,
+        "len": 6,
         "kind": "term",
-        "key": "方块"
+        "key": "重量"
+       },
+       {
+        "at": 26,
+        "len": 4,
+        "kind": "num"
+       },
+       {
+        "at": 35,
+        "len": 4,
+        "kind": "term",
+        "key": "金币"
        }
       ]
      },
      {
-      "text": "对方装满第 1 桶时：把攒的全部放到中间，变成方块。 不会被减速。",
+      "text": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
       "marks": [
        {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
-        "kind": "term",
-        "key": "桶"
-       },
-       {
-        "at": 12,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 16,
-        "len": 1,
+        "at": 23,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 18,
-        "len": 2,
-        "kind": "term",
-        "key": "中间"
-       },
-       {
-        "at": 23,
-        "len": 2,
+        "at": 40,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 30,
-        "len": 2,
+        "at": 53,
+        "len": 5,
         "kind": "term",
-        "key": "减速"
+        "key": "外侧"
+       }
+      ]
+     },
+     {
+      "text": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "marks": [
+       {
+        "at": 15,
+        "len": 6,
+        "kind": "term",
+        "key": "桶"
+       },
+       {
+        "at": 22,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 25,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 42,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 55,
+        "len": 6,
+        "kind": "term",
+        "key": "中间"
        }
       ]
      }
     ],
-    "every": "每 6 秒",
-    "every_secs": 6.0,
+    "every": "Every 6s",
+    "every_secs": 6,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": [
+     {
+      "text": "No Slow",
+      "key": "防减速",
+      "says": "It can't be slowed."
+     }
+    ]
    },
    {
     "uid": 23,
     "id": "maoxiantuan",
-    "name": "棉花糖",
+    "name": "Cotton Candy",
     "cells": 1,
     "cell": 2,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "圆"
     ],
@@ -1401,13 +1372,13 @@
     ],
     "lines": [
      {
-      "on": "我方的圆球滚动时：攒 52 重量。",
+      "on": "When a ball of yours rolls: save 52 weight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每 5 秒：把攒的全部放下来，变成圆球，放一个重 50 的圆球。",
+      "on": "Every 5s: drop it all as a ball and drop a 50 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1415,7 +1386,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "转一圈，粗一圈。",
+    "flavor": "Bigger! Bigger!",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1429,94 +1400,89 @@
     "partners": [],
     "says": [
      {
-      "text": "我方的圆球滚动时：攒 52 重量。",
+      "text": "When a ball of yours rolls: save 52 weight.",
       "marks": [
        {
-        "at": 3,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 9,
-        "len": 1,
+        "at": 28,
+        "len": 4,
         "kind": "term",
         "key": "攒"
        },
        {
-        "at": 11,
+        "at": 33,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 36,
+        "len": 6,
         "kind": "term",
         "key": "重量"
        }
       ]
      },
      {
-      "text": "每 5 秒：把攒的全部放下来，变成圆球，放一个重 50 的圆球。",
+      "text": "Every 5s: drop it all as a ball and drop a 50 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 7,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 11,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 17,
-        "len": 2,
+        "at": 27,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 20,
-        "len": 1,
+        "at": 36,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 25,
+        "at": 43,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 29,
-        "len": 2,
+        "at": 46,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 25,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 3,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "圆"
     ],
@@ -1529,7 +1495,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 26 的圆球（我方更重时放到更外一段）。",
+      "on": "Every 3s: drop a 30 ball (one zone out if you're heavier).",
       "do": "",
       "to": "",
       "limit": ""
@@ -1537,7 +1503,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1551,54 +1517,49 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 26 的圆球（我方更重时放到更外一段）。",
+      "text": "Every 3s: drop a 30 ball (one zone out if you're heavier).",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
-       },
-       {
-        "at": 23,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
        }
       ]
      }
     ],
-    "every": "每 3 秒",
-    "every_secs": 3.0,
+    "every": "Every 3s",
+    "every_secs": 3,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 16,
     "id": "zhulan",
-    "name": "竹篮",
+    "name": "Holey Basket",
     "cells": 1,
     "cell": 4,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "嘴"
     ],
@@ -1612,23 +1573,23 @@
      "方块",
      "削掉",
      "外侧",
-     "重量"
+     "一堆"
     ],
     "lines": [
      {
-      "on": "转到它这里的快进全部白白浪费。",
+      "on": "Skips from other items are wasted on it.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每 5 秒：放一个重 48 的方块。",
+      "on": "Every 5s: drop a 48 block.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每被快进 1 秒：削掉对方外侧 9 重量，最高 28 重。",
+      "on": "When a skip reaches it: cut 21 off their heaviest outer pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1636,7 +1597,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "打水一场空。",
+    "flavor": "Great for bread. Not for water.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1650,109 +1611,100 @@
     "partners": [],
     "says": [
      {
-      "text": "转到它这里的快进全部白白浪费。",
+      "text": "Skips from other items are wasted on it.",
       "marks": [
        {
-        "at": 6,
-        "len": 2,
+        "at": 0,
+        "len": 5,
         "kind": "term",
         "key": "快进"
        },
        {
-        "at": 10,
-        "len": 4,
+        "at": 27,
+        "len": 6,
         "kind": "term",
         "key": "白白浪费"
        }
       ]
      },
      {
-      "text": "每 5 秒：放一个重 48 的方块。",
+      "text": "Every 5s: drop a 48 block.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        }
       ]
      },
      {
-      "text": "每被快进 1 秒：削掉对方外侧 9 重量，最高 28 重。",
+      "text": "When a skip reaches it: cut 21 off their heaviest outer pile.",
       "marks": [
        {
-        "at": 2,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "快进"
        },
        {
-        "at": 5,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 9,
-        "len": 2,
+        "at": 24,
+        "len": 3,
         "kind": "term",
         "key": "削掉"
        },
        {
-        "at": 13,
+        "at": 28,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 50,
+        "len": 5,
         "kind": "term",
         "key": "外侧"
        },
        {
-        "at": 16,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 18,
-        "len": 2,
+        "at": 56,
+        "len": 4,
         "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 24,
-        "len": 2,
-        "kind": "num"
+        "key": "一堆"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 20,
     "id": "louzi",
-    "name": "魔术帽",
+    "name": "Magic Hat",
     "cells": 1,
     "cell": 5,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "圆"
     ],
@@ -1762,28 +1714,19 @@
     "terms": [
      "放",
      "圆球",
-     "强化",
      "掉水",
-     "外侧",
      "方块",
-     "重量",
-     "封住"
+     "外侧"
     ],
     "lines": [
      {
-      "on": "每 5 秒：放一个重 55 的圆球（强化 +25%）。",
+      "on": "Every 5s: drop a 49 ball.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方的块掉水时：在外侧放一个方块，重量是掉水块的 50%，最高 30 重。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "战斗开始时：封住自己 2.6 秒。",
+      "on": "When their piece falls in the water: drop 50% of it as a block in the outer zone, up to 26.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1791,15 +1734,15 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "别人的球，掉了就是我的。",
+    "flavor": "Gone? No, it's in here.",
     "belly": null,
     "dents": [],
     "patched": {
      "mouth": null,
      "bottom": null,
      "lining": {
-      "name": "晚起垫",
-      "text": "战斗开始时停止工作 2 秒；放的块重 25%。"
+      "name": "Sleepy Pad",
+      "text": "Starts 2s late. Drops 25% more weight."
      }
     },
     "price": 10,
@@ -1808,126 +1751,88 @@
     "partners": [],
     "says": [
      {
-      "text": "每 5 秒：放一个重 55 的圆球（强化 +25%）。",
+      "text": "Every 5s: drop a 49 ball.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
-       },
-       {
-        "at": 18,
-        "len": 2,
-        "kind": "term",
-        "key": "强化"
-       },
-       {
-        "at": 21,
+        "at": 10,
         "len": 4,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方的块掉水时：在外侧放一个方块，重量是掉水块的 50%，最高 30 重。",
-      "marks": [
-       {
-        "at": 4,
-        "len": 2,
-        "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "外侧"
-       },
-       {
-        "at": 11,
-        "len": 1,
         "kind": "term",
         "key": "放"
-       },
-       {
-        "at": 14,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
        },
        {
         "at": 17,
         "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 4,
         "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 32,
-        "len": 2,
-        "kind": "num"
+        "key": "圆球"
        }
       ]
      },
      {
-      "text": "战斗开始时：封住自己 2.6 秒。",
+      "text": "When their piece falls in the water: drop 50% of it as a block in the outer zone, up to 26.",
       "marks": [
        {
-        "at": 6,
-        "len": 2,
+        "at": 17,
+        "len": 18,
         "kind": "term",
-        "key": "封住"
+        "key": "掉水"
        },
        {
-        "at": 11,
+        "at": 37,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 42,
         "len": 3,
+        "kind": "num"
+       },
+       {
+        "at": 57,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 70,
+        "len": 5,
+        "kind": "term",
+        "key": "外侧"
+       },
+       {
+        "at": 88,
+        "len": 2,
         "kind": "num"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 3,
     "id": "yagangshi",
-    "name": "压缸石",
+    "name": "Pickle Rock",
     "cells": 1,
     "cell": 6,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "方"
     ],
@@ -1937,25 +1842,25 @@
     "terms": [
      "放",
      "方块",
-     "重量",
+     "削掉",
      "固定",
      "一堆"
     ],
     "lines": [
      {
-      "on": "每 6 秒：放一个重 68 的方块（这一局每输 1 晚，重量 +12，最多算 2 晚，现在 +24）。",
+      "on": "Every 6s: drop a 49 block (+13 per night lost, up to 2 nights).",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方动了我方的块时：放一个方块，重量是被动那堆块，最高 23 重。",
+      "on": "When they move or cut your piece: drop a block just as heavy, up to 25.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "同时固定被动那一堆的 44 重量。",
+      "on": "Then pin 49 of that pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -1963,7 +1868,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "越压越实。",
+    "flavor": "Bad nights make it heavier.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -1977,130 +1882,109 @@
     "partners": [],
     "says": [
      {
-      "text": "每 6 秒：放一个重 68 的方块（这一局每输 1 晚，重量 +12，最多算 2 晚，现在 +24）。",
+      "text": "Every 6s: drop a 49 block (+13 per night lost, up to 2 nights).",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
-       {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
-       },
-       {
-        "at": 24,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 28,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 31,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 39,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 46,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方动了我方的块时：放一个方块，重量是被动那堆块，最高 23 重。",
-      "marks": [
        {
         "at": 10,
-        "len": 1,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 13,
+        "at": 17,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 20,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 16,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "at": 27,
+        "len": 3,
+        "kind": "num"
        },
        {
-        "at": 28,
+        "at": 53,
+        "len": 1,
+        "kind": "num"
+       }
+      ]
+     },
+     {
+      "text": "When they move or cut your piece: drop a block just as heavy, up to 25.",
+      "marks": [
+       {
+        "at": 18,
+        "len": 3,
+        "kind": "term",
+        "key": "削掉"
+       },
+       {
+        "at": 34,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 41,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 68,
         "len": 2,
         "kind": "num"
        }
       ]
      },
      {
-      "text": "同时固定被动那一堆的 44 重量。",
+      "text": "Then pin 49 of that pile.",
       "marks": [
        {
-        "at": 2,
-        "len": 2,
+        "at": 5,
+        "len": 3,
         "kind": "term",
         "key": "固定"
        },
        {
-        "at": 7,
-        "len": 2,
-        "kind": "term",
-        "key": "一堆"
-       },
-       {
-        "at": 11,
+        "at": 9,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
-        "key": "重量"
+        "key": "一堆"
        }
       ]
      }
     ],
-    "every": "每 6 秒",
-    "every_secs": 6.0,
+    "every": "Every 6s",
+    "every_secs": 6,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 2,
     "id": "pingsai",
-    "name": "瓶塞",
+    "name": "Cork",
     "cells": 1,
     "cell": 7,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "滑"
     ],
@@ -2110,17 +1994,11 @@
     "terms": [
      "封住",
      "触发",
-     "减速"
+     "防减速"
     ],
     "lines": [
      {
-      "on": "每 8 秒：封住对方马上要触发的物品 4.6 秒。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "不会被减速。",
+      "on": "Every 8s: freeze their next item to trigger for 6.1s.",
       "do": "",
       "to": "",
       "limit": ""
@@ -2128,7 +2006,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "塞谁都合适。",
+    "flavor": "Fits any big mouth.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -2142,59 +2020,55 @@
     "partners": [],
     "says": [
      {
-      "text": "每 8 秒：封住对方马上要触发的物品 4.6 秒。",
+      "text": "Every 8s: freeze their next item to trigger for 6.1s.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 10,
+        "len": 6,
         "kind": "term",
         "key": "封住"
        },
        {
-        "at": 13,
-        "len": 2,
+        "at": 36,
+        "len": 7,
         "kind": "term",
         "key": "触发"
        },
        {
-        "at": 19,
-        "len": 3,
+        "at": 48,
+        "len": 4,
         "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "不会被减速。",
-      "marks": [
-       {
-        "at": 3,
-        "len": 2,
-        "kind": "term",
-        "key": "减速"
        }
       ]
      }
     ],
-    "every": "每 8 秒",
-    "every_secs": 8.0,
+    "every": "Every 8s",
+    "every_secs": 8,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": [
+     {
+      "text": "No Slow",
+      "key": "防减速",
+      "says": "It can't be slowed."
+     }
+    ]
    },
    {
     "uid": 11,
     "id": "zhugong",
-    "name": "竹弓",
+    "name": "Bow",
     "cells": 1,
     "cell": 8,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "圆"
     ],
@@ -2206,26 +2080,25 @@
      "圆球",
      "掉水",
      "中间",
-     "重量",
      "削掉",
      "外侧",
-     "桶"
+     "一堆"
     ],
     "lines": [
      {
-      "on": "每 6 秒：放一个重 34 的圆球。",
+      "on": "Every 6s: drop a 47 ball.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "我方的块掉水时：在中间放一个圆球，重量是掉水块的 60%，最高 34 重，削掉对方外侧 12 重量。",
+      "on": "When your piece falls in the water: drop 60% of it as a ball in the middle zone, up to 47.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方装满第 2 桶时：放一个重 20 的圆球，每场一次。",
+      "on": "Then cut 17 off their heaviest outer pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -2233,13 +2106,13 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "掉下去的，它能弹回来。",
+    "flavor": "Fell off? Boing. You're back.",
     "belly": null,
     "dents": [
      {
       "id": "aishu",
-      "name": "第二桶反击",
-      "text": "输给过装满 3 桶的对手。从此对方装满第 2 桶时，它马上触发一次，效果 60%，每场一次。",
+      "name": "Fight Back",
+      "text": "When they fill bucket 2: trigger at 60% power once per fight.",
       "with": ""
      }
     ],
@@ -2254,155 +2127,116 @@
     "partners": [],
     "says": [
      {
-      "text": "每 6 秒：放一个重 34 的圆球。",
+      "text": "Every 6s: drop a 47 ball.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
-       }
-      ]
-     },
-     {
-      "text": "我方的块掉水时：在中间放一个圆球，重量是掉水块的 60%，最高 34 重，削掉对方外侧 12 重量。",
-      "marks": [
-       {
-        "at": 4,
-        "len": 2,
-        "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "中间"
-       },
-       {
-        "at": 11,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
-       },
-       {
-        "at": 14,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
        },
        {
         "at": 17,
         "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 20,
-        "len": 2,
-        "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 32,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 37,
-        "len": 2,
-        "kind": "term",
-        "key": "削掉"
-       },
-       {
-        "at": 41,
-        "len": 2,
-        "kind": "term",
-        "key": "外侧"
-       },
-       {
-        "at": 44,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 47,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       }
-      ]
-     },
-     {
-      "text": "对方装满第 2 桶时：放一个重 20 的圆球，每场一次。",
-      "marks": [
-       {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
-        "kind": "term",
-        "key": "桶"
-       },
-       {
-        "at": 11,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 16,
-        "len": 2,
         "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
       ]
+     },
+     {
+      "text": "When your piece falls in the water: drop 60% of it as a ball in the middle zone, up to 47.",
+      "marks": [
+       {
+        "at": 16,
+        "len": 18,
+        "kind": "term",
+        "key": "掉水"
+       },
+       {
+        "at": 36,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 41,
+        "len": 3,
+        "kind": "num"
+       },
+       {
+        "at": 56,
+        "len": 4,
+        "kind": "term",
+        "key": "圆球"
+       },
+       {
+        "at": 68,
+        "len": 6,
+        "kind": "term",
+        "key": "中间"
+       },
+       {
+        "at": 87,
+        "len": 2,
+        "kind": "num"
+       }
+      ]
+     },
+     {
+      "text": "Then cut 17 off their heaviest outer pile.",
+      "marks": [
+       {
+        "at": 5,
+        "len": 3,
+        "kind": "term",
+        "key": "削掉"
+       },
+       {
+        "at": 9,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 31,
+        "len": 5,
+        "kind": "term",
+        "key": "外侧"
+       },
+       {
+        "at": 37,
+        "len": 4,
+        "kind": "term",
+        "key": "一堆"
+       }
+      ]
      }
     ],
-    "every": "每 6 秒",
-    "every_secs": 6.0,
+    "every": "Every 6s",
+    "every_secs": 6,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 18,
     "id": "qiantiao",
-    "name": "白旗",
+    "name": "White Flag",
     "cells": 1,
     "cell": 9,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "方"
     ],
@@ -2411,19 +2245,11 @@
     "flaw": null,
     "terms": [
      "放",
-     "方块",
-     "重量",
-     "桶"
+     "方块"
     ],
     "lines": [
      {
-      "on": "每 5 秒：放一个重 59 的方块（这一局每输 1 晚，重量 +9.8，现在 +19）。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "对方装满第 2 桶时：放一个重 35 的方块（这一局每输 1 晚，重量 +5.8，现在 +11，每场一次）。",
+      "on": "Every 5s: drop a 37 block (+9.2 per night lost).",
       "do": "",
       "to": "",
       "limit": ""
@@ -2431,13 +2257,13 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "又举起来了。",
+    "flavor": "Okay, okay. You win.",
     "belly": null,
     "dents": [
      {
       "id": "aishu",
-      "name": "第二桶反击",
-      "text": "输给过装满 3 桶的对手。从此对方装满第 2 桶时，它马上触发一次，效果 60%，每场一次。",
+      "name": "Fight Back",
+      "text": "When they fill bucket 2: trigger at 60% power once per fight.",
       "with": ""
      }
     ],
@@ -2452,140 +2278,71 @@
     "partners": [],
     "says": [
      {
-      "text": "每 5 秒：放一个重 59 的方块（这一局每输 1 晚，重量 +9.8，现在 +19）。",
+      "text": "Every 5s: drop a 37 block (+9.2 per night lost).",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
-       {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
-       },
-       {
-        "at": 24,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 28,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 31,
+        "at": 10,
         "len": 4,
-        "kind": "num"
-       },
-       {
-        "at": 39,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方装满第 2 桶时：放一个重 35 的方块（这一局每输 1 晚，重量 +5.8，现在 +11，每场一次）。",
-      "marks": [
-       {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
-        "kind": "term",
-        "key": "桶"
-       },
-       {
-        "at": 11,
-        "len": 1,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 16,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 29,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 33,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 36,
+        "at": 27,
         "len": 4,
-        "kind": "num"
-       },
-       {
-        "at": 44,
-        "len": 3,
         "kind": "num"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    }
   ],
   "planks": [
    {
     "id": "buban",
-    "name": "补偿板",
-    "text": "我方的块到了对方那边时：在这一段放一个重 158 的方块。",
+    "name": "Payback Plank",
+    "text": "When your piece crosses over: drop a 158 block here.",
     "seg": 2
    },
    {
     "id": "dingban",
-    "name": "定桩板",
-    "text": "有块放到这一段时：固定这一段我方最重的一堆（最多 130 重量）。",
+    "name": "Nail-Down Plank",
+    "text": "When a piece lands here: pin up to 130 of your heaviest pile here.",
     "seg": 1
    },
    {
     "id": "caban",
-    "name": "抹布板",
-    "text": "任何一方有物品被减速时：马上清掉我方马上要触发的那件身上的减速。",
+    "name": "Wiping Plank",
+    "text": "When an item slows: clear Slow on your next item.",
     "seg": 2
    }
   ],
   "segs": [
-   "内侧 ×1",
-   "中间 ×2",
-   "外侧 ×3"
+   "Inner x1",
+   "Middle x2",
+   "Outer x3"
   ],
   "arms": [
    1,
@@ -2596,156 +2353,116 @@
    {
     "says": [
      {
-      "text": "每 6 秒：攒 95 重量（每有 1 金币，多攒 1.8 重量，现在 +34）。",
+      "text": "Every 6s: save 82 weight (+2.4 per coin).",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
+        "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "攒"
-       },
-       {
-        "at": 8,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 11,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 17,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 19,
-        "len": 2,
-        "kind": "term",
-        "key": "金币"
-       },
-       {
-        "at": 23,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 29,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 35,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方变得更重时：把攒的全部放到外侧，变成方块，每场一次。",
-      "marks": [
-       {
-        "at": 9,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 13,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
        },
        {
         "at": 15,
         "len": 2,
-        "kind": "term",
-        "key": "外侧"
+        "kind": "num"
        },
        {
-        "at": 20,
-        "len": 2,
+        "at": 18,
+        "len": 6,
         "kind": "term",
-        "key": "方块"
+        "key": "重量"
+       },
+       {
+        "at": 26,
+        "len": 4,
+        "kind": "num"
+       },
+       {
+        "at": 35,
+        "len": 4,
+        "kind": "term",
+        "key": "金币"
        }
       ]
      },
      {
-      "text": "对方装满第 1 桶时：把攒的全部放到中间，变成方块。 不会被减速。",
+      "text": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
       "marks": [
        {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
-        "kind": "term",
-        "key": "桶"
-       },
-       {
-        "at": 12,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 16,
-        "len": 1,
+        "at": 23,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 18,
-        "len": 2,
-        "kind": "term",
-        "key": "中间"
-       },
-       {
-        "at": 23,
-        "len": 2,
+        "at": 40,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 30,
-        "len": 2,
+        "at": 53,
+        "len": 5,
         "kind": "term",
-        "key": "减速"
+        "key": "外侧"
+       }
+      ]
+     },
+     {
+      "text": "When they fill bucket 1: drop it all as a block in the middle zone.",
+      "marks": [
+       {
+        "at": 15,
+        "len": 6,
+        "kind": "term",
+        "key": "桶"
+       },
+       {
+        "at": 22,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 25,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 42,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 55,
+        "len": 6,
+        "kind": "term",
+        "key": "中间"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "每 6 秒：攒 95 重量（每有 1 金币，多攒 1.8 重量，现在 +34）。",
+      "on": "Every 6s: save 82 weight (+2.4 per coin).",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方变得更重时：把攒的全部放到外侧，变成方块，每场一次。",
+      "on": "When they get heavier: drop it all as a block in the outer zone, once per fight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方装满第 1 桶时：把攒的全部放到中间，变成方块。 不会被减速。",
+      "on": "When they fill bucket 1: drop it all as a block in the middle zone.",
       "do": "",
       "to": "",
       "limit": ""
@@ -2756,89 +2473,83 @@
      "重量",
      "金币",
      "放",
-     "外侧",
      "方块",
+     "外侧",
      "桶",
      "中间",
-     "减速"
+     "防减速"
     ],
     "n": -1,
-    "every": "每 6 秒",
+    "every": "Every 6s",
     "cell": 1,
     "id": "sifangqian",
-    "name": "蜂巢",
+    "name": "Beehive",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "我方的圆球滚动时：攒 52 重量。",
+      "text": "When a ball of yours rolls: save 52 weight.",
       "marks": [
        {
-        "at": 3,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 9,
-        "len": 1,
+        "at": 28,
+        "len": 4,
         "kind": "term",
         "key": "攒"
        },
        {
-        "at": 11,
+        "at": 33,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 36,
+        "len": 6,
         "kind": "term",
         "key": "重量"
        }
       ]
      },
      {
-      "text": "每 5 秒：把攒的全部放下来，变成圆球，放一个重 50 的圆球。",
+      "text": "Every 5s: drop it all as a ball and drop a 50 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 7,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 11,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 17,
-        "len": 2,
+        "at": 27,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 20,
-        "len": 1,
+        "at": 36,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 25,
+        "at": 43,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 29,
-        "len": 2,
+        "at": 46,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -2847,13 +2558,13 @@
     ],
     "lines": [
      {
-      "on": "我方的圆球滚动时：攒 52 重量。",
+      "on": "When a ball of yours rolls: save 52 weight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每 5 秒：把攒的全部放下来，变成圆球，放一个重 50 的圆球。",
+      "on": "Every 5s: drop it all as a ball and drop a 50 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -2866,51 +2577,45 @@
      "放"
     ],
     "n": -1,
-    "every": "每 5 秒",
+    "every": "Every 5s",
     "cell": 2,
     "id": "maoxiantuan",
-    "name": "棉花糖",
+    "name": "Cotton Candy",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 3 秒：放一个重 26 的圆球（我方更重时放到更外一段）。",
+      "text": "Every 3s: drop a 30 ball (one zone out if you're heavier).",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
-       },
-       {
-        "at": 23,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 26 的圆球（我方更重时放到更外一段）。",
+      "on": "Every 3s: drop a 30 ball (one zone out if you're heavier).",
       "do": "",
       "to": "",
       "limit": ""
@@ -2921,118 +2626,108 @@
      "圆球"
     ],
     "n": -1,
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "cell": 3,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "转到它这里的快进全部白白浪费。",
+      "text": "Skips from other items are wasted on it.",
       "marks": [
        {
-        "at": 6,
-        "len": 2,
+        "at": 0,
+        "len": 5,
         "kind": "term",
         "key": "快进"
        },
        {
-        "at": 10,
-        "len": 4,
+        "at": 27,
+        "len": 6,
         "kind": "term",
         "key": "白白浪费"
        }
       ]
      },
      {
-      "text": "每 5 秒：放一个重 48 的方块。",
+      "text": "Every 5s: drop a 48 block.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        }
       ]
      },
      {
-      "text": "每被快进 1 秒：削掉对方外侧 9 重量，最高 28 重。",
+      "text": "When a skip reaches it: cut 21 off their heaviest outer pile.",
       "marks": [
        {
-        "at": 2,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "快进"
        },
        {
-        "at": 5,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 9,
-        "len": 2,
+        "at": 24,
+        "len": 3,
         "kind": "term",
         "key": "削掉"
        },
        {
-        "at": 13,
+        "at": 28,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 50,
+        "len": 5,
         "kind": "term",
         "key": "外侧"
        },
        {
-        "at": 16,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 18,
-        "len": 2,
+        "at": 56,
+        "len": 4,
         "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 24,
-        "len": 2,
-        "kind": "num"
+        "key": "一堆"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "转到它这里的快进全部白白浪费。",
+      "on": "Skips from other items are wasted on it.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每 5 秒：放一个重 48 的方块。",
+      "on": "Every 5s: drop a 48 block.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每被快进 1 秒：削掉对方外侧 9 重量，最高 28 重。",
+      "on": "When a skip reaches it: cut 21 off their heaviest outer pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3045,118 +2740,79 @@
      "方块",
      "削掉",
      "外侧",
-     "重量"
+     "一堆"
     ],
     "n": -1,
-    "every": "每 5 秒",
+    "every": "Every 5s",
     "cell": 4,
     "id": "zhulan",
-    "name": "竹篮",
+    "name": "Holey Basket",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 5 秒：放一个重 55 的圆球（强化 +25%）。",
+      "text": "Every 5s: drop a 49 ball.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
-       },
-       {
-        "at": 18,
-        "len": 2,
-        "kind": "term",
-        "key": "强化"
-       },
-       {
-        "at": 21,
+        "at": 10,
         "len": 4,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方的块掉水时：在外侧放一个方块，重量是掉水块的 50%，最高 30 重。",
-      "marks": [
-       {
-        "at": 4,
-        "len": 2,
-        "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "外侧"
-       },
-       {
-        "at": 11,
-        "len": 1,
         "kind": "term",
         "key": "放"
-       },
-       {
-        "at": 14,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
        },
        {
         "at": 17,
         "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 4,
         "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 32,
-        "len": 2,
-        "kind": "num"
+        "key": "圆球"
        }
       ]
      },
      {
-      "text": "战斗开始时：封住自己 2.6 秒。",
+      "text": "When their piece falls in the water: drop 50% of it as a block in the outer zone, up to 26.",
       "marks": [
        {
-        "at": 6,
-        "len": 2,
+        "at": 17,
+        "len": 18,
         "kind": "term",
-        "key": "封住"
+        "key": "掉水"
        },
        {
-        "at": 11,
+        "at": 37,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 42,
         "len": 3,
+        "kind": "num"
+       },
+       {
+        "at": 57,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 70,
+        "len": 5,
+        "kind": "term",
+        "key": "外侧"
+       },
+       {
+        "at": 88,
+        "len": 2,
         "kind": "num"
        }
       ]
@@ -3164,19 +2820,13 @@
     ],
     "lines": [
      {
-      "on": "每 5 秒：放一个重 55 的圆球（强化 +25%）。",
+      "on": "Every 5s: drop a 49 ball.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方的块掉水时：在外侧放一个方块，重量是掉水块的 50%，最高 30 重。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "战斗开始时：封住自己 2.6 秒。",
+      "on": "When their piece falls in the water: drop 50% of it as a block in the outer zone, up to 26.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3185,147 +2835,122 @@
     "terms": [
      "放",
      "圆球",
-     "强化",
      "掉水",
-     "外侧",
      "方块",
-     "重量",
-     "封住"
+     "外侧"
     ],
     "n": -1,
-    "every": "每 5 秒",
+    "every": "Every 5s",
     "cell": 5,
     "id": "louzi",
-    "name": "魔术帽",
+    "name": "Magic Hat",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 6 秒：放一个重 68 的方块（这一局每输 1 晚，重量 +12，最多算 2 晚，现在 +24）。",
+      "text": "Every 6s: drop a 49 block (+13 per night lost, up to 2 nights).",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
-       {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
-       },
-       {
-        "at": 24,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 28,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 31,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 39,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 46,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方动了我方的块时：放一个方块，重量是被动那堆块，最高 23 重。",
-      "marks": [
        {
         "at": 10,
-        "len": 1,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 13,
+        "at": 17,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 20,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 16,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "at": 27,
+        "len": 3,
+        "kind": "num"
        },
        {
-        "at": 28,
+        "at": 53,
+        "len": 1,
+        "kind": "num"
+       }
+      ]
+     },
+     {
+      "text": "When they move or cut your piece: drop a block just as heavy, up to 25.",
+      "marks": [
+       {
+        "at": 18,
+        "len": 3,
+        "kind": "term",
+        "key": "削掉"
+       },
+       {
+        "at": 34,
+        "len": 4,
+        "kind": "term",
+        "key": "放"
+       },
+       {
+        "at": 41,
+        "len": 5,
+        "kind": "term",
+        "key": "方块"
+       },
+       {
+        "at": 68,
         "len": 2,
         "kind": "num"
        }
       ]
      },
      {
-      "text": "同时固定被动那一堆的 44 重量。",
+      "text": "Then pin 49 of that pile.",
       "marks": [
        {
-        "at": 2,
-        "len": 2,
+        "at": 5,
+        "len": 3,
         "kind": "term",
         "key": "固定"
        },
        {
-        "at": 7,
-        "len": 2,
-        "kind": "term",
-        "key": "一堆"
-       },
-       {
-        "at": 11,
+        "at": 9,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
-        "key": "重量"
+        "key": "一堆"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "每 6 秒：放一个重 68 的方块（这一局每输 1 晚，重量 +12，最多算 2 晚，现在 +24）。",
+      "on": "Every 6s: drop a 49 block (+13 per night lost, up to 2 nights).",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方动了我方的块时：放一个方块，重量是被动那堆块，最高 23 重。",
+      "on": "When they move or cut your piece: drop a block just as heavy, up to 25.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "同时固定被动那一堆的 44 重量。",
+      "on": "Then pin 49 of that pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3334,67 +2959,50 @@
     "terms": [
      "放",
      "方块",
-     "重量",
+     "削掉",
      "固定",
      "一堆"
     ],
     "n": -1,
-    "every": "每 6 秒",
+    "every": "Every 6s",
     "cell": 6,
     "id": "yagangshi",
-    "name": "压缸石",
+    "name": "Pickle Rock",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 8 秒：封住对方马上要触发的物品 4.6 秒。",
+      "text": "Every 8s: freeze their next item to trigger for 6.1s.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
         "len": 2,
+        "kind": "num"
+       },
+       {
+        "at": 10,
+        "len": 6,
         "kind": "term",
         "key": "封住"
        },
        {
-        "at": 13,
-        "len": 2,
+        "at": 36,
+        "len": 7,
         "kind": "term",
         "key": "触发"
        },
        {
-        "at": 19,
-        "len": 3,
+        "at": 48,
+        "len": 4,
         "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "不会被减速。",
-      "marks": [
-       {
-        "at": 3,
-        "len": 2,
-        "kind": "term",
-        "key": "减速"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "每 8 秒：封住对方马上要触发的物品 4.6 秒。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "不会被减速。",
+      "on": "Every 8s: freeze their next item to trigger for 6.1s.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3403,167 +3011,127 @@
     "terms": [
      "封住",
      "触发",
-     "减速"
+     "防减速"
     ],
     "n": -1,
-    "every": "每 8 秒",
+    "every": "Every 8s",
     "cell": 7,
     "id": "pingsai",
-    "name": "瓶塞",
+    "name": "Cork",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 6 秒：放一个重 34 的圆球。",
+      "text": "Every 6s: drop a 47 ball.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
-       }
-      ]
-     },
-     {
-      "text": "我方的块掉水时：在中间放一个圆球，重量是掉水块的 60%，最高 34 重，削掉对方外侧 12 重量。",
-      "marks": [
-       {
-        "at": 4,
-        "len": 2,
-        "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "中间"
-       },
-       {
-        "at": 11,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
-       },
-       {
-        "at": 14,
-        "len": 2,
-        "kind": "term",
-        "key": "圆球"
        },
        {
         "at": 17,
         "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 4,
         "kind": "term",
-        "key": "掉水"
-       },
-       {
-        "at": 25,
-        "len": 3,
-        "kind": "num"
-       },
-       {
-        "at": 32,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 37,
-        "len": 2,
-        "kind": "term",
-        "key": "削掉"
-       },
-       {
-        "at": 41,
-        "len": 2,
-        "kind": "term",
-        "key": "外侧"
-       },
-       {
-        "at": 44,
-        "len": 2,
-        "kind": "num"
-       },
-       {
-        "at": 47,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
+        "key": "圆球"
        }
       ]
      },
      {
-      "text": "对方装满第 2 桶时：放一个重 20 的圆球，每场一次。",
+      "text": "When your piece falls in the water: drop 60% of it as a ball in the middle zone, up to 47.",
       "marks": [
        {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
+        "at": 16,
+        "len": 18,
         "kind": "term",
-        "key": "桶"
+        "key": "掉水"
        },
        {
-        "at": 11,
-        "len": 1,
+        "at": 36,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 16,
+        "at": 41,
+        "len": 3,
+        "kind": "num"
+       },
+       {
+        "at": 56,
+        "len": 4,
+        "kind": "term",
+        "key": "圆球"
+       },
+       {
+        "at": 68,
+        "len": 6,
+        "kind": "term",
+        "key": "中间"
+       },
+       {
+        "at": 87,
+        "len": 2,
+        "kind": "num"
+       }
+      ]
+     },
+     {
+      "text": "Then cut 17 off their heaviest outer pile.",
+      "marks": [
+       {
+        "at": 5,
+        "len": 3,
+        "kind": "term",
+        "key": "削掉"
+       },
+       {
+        "at": 9,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 20,
-        "len": 2,
+        "at": 31,
+        "len": 5,
         "kind": "term",
-        "key": "圆球"
+        "key": "外侧"
+       },
+       {
+        "at": 37,
+        "len": 4,
+        "kind": "term",
+        "key": "一堆"
        }
       ]
      }
     ],
     "lines": [
      {
-      "on": "每 6 秒：放一个重 34 的圆球。",
+      "on": "Every 6s: drop a 47 ball.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "我方的块掉水时：在中间放一个圆球，重量是掉水块的 60%，最高 34 重，削掉对方外侧 12 重量。",
+      "on": "When your piece falls in the water: drop 60% of it as a ball in the middle zone, up to 47.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "对方装满第 2 桶时：放一个重 20 的圆球，每场一次。",
+      "on": "Then cut 17 off their heaviest outer pile.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3574,118 +3142,47 @@
      "圆球",
      "掉水",
      "中间",
-     "重量",
      "削掉",
      "外侧",
-     "桶"
+     "一堆"
     ],
     "n": -1,
-    "every": "每 6 秒",
+    "every": "Every 6s",
     "cell": 8,
     "id": "zhugong",
-    "name": "竹弓",
+    "name": "Bow",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 5 秒：放一个重 59 的方块（这一局每输 1 晚，重量 +9.8，现在 +19）。",
+      "text": "Every 5s: drop a 37 block (+9.2 per night lost).",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
-       {
         "at": 6,
-        "len": 1,
-        "kind": "term",
-        "key": "放"
-       },
-       {
-        "at": 11,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
-        "kind": "term",
-        "key": "方块"
-       },
-       {
-        "at": 24,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 28,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 31,
+        "at": 10,
         "len": 4,
-        "kind": "num"
-       },
-       {
-        "at": 39,
-        "len": 3,
-        "kind": "num"
-       }
-      ]
-     },
-     {
-      "text": "对方装满第 2 桶时：放一个重 35 的方块（这一局每输 1 晚，重量 +5.8，现在 +11，每场一次）。",
-      "marks": [
-       {
-        "at": 6,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 8,
-        "len": 1,
-        "kind": "term",
-        "key": "桶"
-       },
-       {
-        "at": 11,
-        "len": 1,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 16,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
         "at": 20,
-        "len": 2,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        },
        {
-        "at": 29,
-        "len": 1,
-        "kind": "num"
-       },
-       {
-        "at": 33,
-        "len": 2,
-        "kind": "term",
-        "key": "重量"
-       },
-       {
-        "at": 36,
+        "at": 27,
         "len": 4,
-        "kind": "num"
-       },
-       {
-        "at": 44,
-        "len": 3,
         "kind": "num"
        }
       ]
@@ -3693,13 +3190,7 @@
     ],
     "lines": [
      {
-      "on": "每 5 秒：放一个重 59 的方块（这一局每输 1 晚，重量 +9.8，现在 +19）。",
-      "do": "",
-      "to": "",
-      "limit": ""
-     },
-     {
-      "on": "对方装满第 2 桶时：放一个重 35 的方块（这一局每输 1 晚，重量 +5.8，现在 +11，每场一次）。",
+      "on": "Every 5s: drop a 37 block (+9.2 per night lost).",
       "do": "",
       "to": "",
       "limit": ""
@@ -3707,21 +3198,19 @@
     ],
     "terms": [
      "放",
-     "方块",
-     "重量",
-     "桶"
+     "方块"
     ],
     "n": -1,
-    "every": "每 5 秒",
+    "every": "Every 5s",
     "cell": 9,
     "id": "qiantiao",
-    "name": "白旗",
+    "name": "White Flag",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "我方的块到了对方那边时：在这一段放一个重 158 的方块。",
+      "text": "When your piece crosses over: drop a 158 block here.",
       "marks": [
        {
         "at": 16,
@@ -3745,7 +3234,7 @@
     ],
     "lines": [
      {
-      "on": "我方的块到了对方那边时：在这一段放一个重 158 的方块。",
+      "on": "When your piece crosses over: drop a 158 block here.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3759,13 +3248,13 @@
     "every": "",
     "cell": 4,
     "id": "buban",
-    "name": "补偿板",
+    "name": "Payback Plank",
     "plank": true
    },
    {
     "says": [
      {
-      "text": "下方那一段放了块时：固定下方 130 重量的块。",
+      "text": "When a piece lands below: pin 130 below.",
       "marks": [
        {
         "at": 5,
@@ -3795,7 +3284,7 @@
     ],
     "lines": [
      {
-      "on": "下方那一段放了块时：固定下方 130 重量的块。",
+      "on": "When a piece lands below: pin 130 below.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3810,13 +3299,13 @@
     "every": "",
     "cell": 1,
     "id": "dingban",
-    "name": "定桩板",
+    "name": "Nail-Down Plank",
     "plank": true
    },
    {
     "says": [
      {
-      "text": "有物品被减速时：清掉马上要触发的物品身上的减速。",
+      "text": "When an item slows: clear Slow on the next item.",
       "marks": [
        {
         "at": 4,
@@ -3841,7 +3330,7 @@
     ],
     "lines": [
      {
-      "on": "有物品被减速时：清掉马上要触发的物品身上的减速。",
+      "on": "When an item slows: clear Slow on the next item.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3855,7 +3344,7 @@
     "every": "",
     "cell": 4,
     "id": "caban",
-    "name": "抹布板",
+    "name": "Wiping Plank",
     "plank": true
    }
   ]
@@ -3866,11 +3355,11 @@
    {
     "uid": 27,
     "id": "danzhu",
-    "name": "弹珠",
+    "name": "Marbles",
     "cells": 1,
     "cell": 0,
     "tier": 1,
-    "tier_name": "厚",
+    "tier_name": "Level 2",
     "tags": [
      "圆"
     ],
@@ -3878,17 +3367,15 @@
     "fam": "滚",
     "flaw": null,
     "terms": [
-     "内侧",
-     "中间",
-     "外侧",
      "放",
      "圆球",
-     "重量",
-     "推"
+     "等级",
+     "推",
+     "内侧"
     ],
     "lines": [
      {
-      "on": "每 5 秒：内侧、中间、外侧各放一个圆球，共重 26。",
+      "on": "Every 5s: drop 3 balls, one per zone, 26 total.",
       "do": "",
       "to": "",
       "limit": ""
@@ -3897,10 +3384,10 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "还会：把内侧 11 重量的圆球推向外侧",
+     "text": "At level 3, also push 11 of your inner balls out.",
      "on": false
     },
-    "flavor": "撒出去就不归你管。",
+    "flavor": "Oh no. Not on the floor.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -3914,66 +3401,54 @@
     "partners": [],
     "says": [
      {
-      "text": "每 5 秒：内侧、中间、外侧各放一个圆球，共重 26。",
+      "text": "Every 5s: drop 3 balls, one per zone, 26 total.",
       "marks": [
-       {
-        "at": 2,
-        "len": 1,
-        "kind": "num"
-       },
        {
         "at": 6,
         "len": 2,
-        "kind": "term",
-        "key": "内侧"
+        "kind": "num"
        },
        {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "中间"
-       },
-       {
-        "at": 12,
-        "len": 2,
-        "kind": "term",
-        "key": "外侧"
-       },
-       {
-        "at": 15,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 18,
-        "len": 2,
+        "at": 15,
+        "len": 1,
+        "kind": "num"
+       },
+       {
+        "at": 17,
+        "len": 5,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 24,
+        "at": 38,
         "len": 2,
         "kind": "num"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 4,
     "id": "menzhou",
-    "name": "门把手",
+    "name": "Doorknob",
     "cells": 1,
     "cell": 0,
     "tier": 1,
-    "tier_name": "厚",
+    "tier_name": "Level 2",
     "tags": [
      "圆"
     ],
@@ -3983,17 +3458,18 @@
     "terms": [
      "放",
      "圆球",
-     "加速"
+     "加速",
+     "等级"
     ],
     "lines": [
      {
-      "on": "每 6 秒：放一个重 26 的圆球。",
+      "on": "Every 6s: drop a 26 ball.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "我方的圆球滚动时：相邻的物品加速 3.1 秒。",
+      "on": "When a ball of yours rolls: speed up the items next to it for 3.3s.",
       "do": "",
       "to": "",
       "limit": ""
@@ -4002,10 +3478,10 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "3 级时，每 6 秒：放一个重 51 的圆球。我方的圆球滚动时：相邻的物品加速 3.5 秒；另外整场速度 +10%，只有这条每场最多五次。",
+     "text": "At level 3, every 6s: drop a 51 ball. When a ball of yours rolls: speed up the items next to it for 4.2s. Then the items next to it get 12% faster for the fight, up to 5 times.",
      "on": false
     },
-    "flavor": "拧一下就开。",
+    "flavor": "One turn and you're in.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -4019,70 +3495,71 @@
     "partners": [],
     "says": [
      {
-      "text": "每 6 秒：放一个重 26 的圆球。",
+      "text": "Every 6s: drop a 26 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
       ]
      },
      {
-      "text": "我方的圆球滚动时：相邻的物品加速 3.1 秒。",
+      "text": "When a ball of yours rolls: speed up the items next to it for 3.3s.",
       "marks": [
        {
-        "at": 3,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 28,
+        "len": 8,
         "kind": "term",
         "key": "加速"
        },
        {
-        "at": 17,
-        "len": 3,
+        "at": 62,
+        "len": 4,
         "kind": "num"
        }
       ]
      }
     ],
-    "every": "每 6 秒",
-    "every_secs": 6.0,
+    "every": "Every 6s",
+    "every_secs": 6,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 29,
     "id": "maoxiantuan",
-    "name": "棉花糖",
+    "name": "Cotton Candy",
     "cells": 1,
     "cell": 0,
     "tier": 1,
-    "tier_name": "厚",
+    "tier_name": "Level 2",
     "tags": [
      "圆"
     ],
@@ -4093,17 +3570,18 @@
      "圆球",
      "攒",
      "重量",
-     "放"
+     "放",
+     "等级"
     ],
     "lines": [
      {
-      "on": "我方的圆球滚动时：攒 34 重量。",
+      "on": "When a ball of yours rolls: save 34 weight.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "每 5 秒：把攒的全部放下来，变成圆球。",
+      "on": "Every 5s: drop it all as a ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -4112,10 +3590,10 @@
     "day_line": "",
     "star": {
      "tier": 2,
-     "text": "多一条：每 5 秒，放一个重 50 的圆球",
+     "text": "At level 3, also every 5s: drop a 50 ball.",
      "on": false
     },
-    "flavor": "转一圈，粗一圈。",
+    "flavor": "Bigger! Bigger!",
     "belly": null,
     "dents": [],
     "patched": {
@@ -4129,77 +3607,72 @@
     "partners": [],
     "says": [
      {
-      "text": "我方的圆球滚动时：攒 34 重量。",
+      "text": "When a ball of yours rolls: save 34 weight.",
       "marks": [
        {
-        "at": 3,
-        "len": 2,
+        "at": 7,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        },
        {
-        "at": 9,
-        "len": 1,
+        "at": 28,
+        "len": 4,
         "kind": "term",
         "key": "攒"
        },
        {
-        "at": 11,
+        "at": 33,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 14,
-        "len": 2,
+        "at": 36,
+        "len": 6,
         "kind": "term",
         "key": "重量"
        }
       ]
      },
      {
-      "text": "每 5 秒：把攒的全部放下来，变成圆球。",
+      "text": "Every 5s: drop it all as a ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 7,
-        "len": 1,
-        "kind": "term",
-        "key": "攒"
-       },
-       {
-        "at": 11,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 17,
-        "len": 2,
+        "at": 27,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
       ]
      }
     ],
-    "every": "每 5 秒",
-    "every_secs": 5.0,
+    "every": "Every 5s",
+    "every_secs": 5,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    },
    {
     "uid": 30,
     "id": "chuancaikou",
-    "name": "信箱",
+    "name": "Mailbox",
     "cells": 1,
     "cell": 0,
     "tier": 2,
-    "tier_name": "实",
+    "tier_name": "Level 3",
     "tags": [
      "方"
     ],
@@ -4214,13 +3687,13 @@
     ],
     "lines": [
      {
-      "on": "左边的物品触发时：放一个重 31 的方块。",
+      "on": "When the item on the left triggers: drop a 31 block.",
       "do": "",
       "to": "",
       "limit": ""
      },
      {
-      "on": "同时右边的物品提前触发。",
+      "on": "Then the item on the right triggers early.",
       "do": "",
       "to": "",
       "limit": ""
@@ -4228,7 +3701,7 @@
     ],
     "day_line": "",
     "star": null,
-    "flavor": "信到了，快拆。",
+    "flavor": "You've got mail.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -4242,57 +3715,52 @@
     "partners": [],
     "says": [
      {
-      "text": "左边的物品触发时：放一个重 31 的方块。",
+      "text": "When the item on the left triggers: drop a 31 block.",
       "marks": [
        {
-        "at": 5,
-        "len": 2,
+        "at": 26,
+        "len": 8,
         "kind": "term",
         "key": "触发"
        },
        {
-        "at": 9,
-        "len": 1,
+        "at": 36,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 14,
+        "at": 43,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 18,
-        "len": 2,
+        "at": 46,
+        "len": 5,
         "kind": "term",
         "key": "方块"
        }
       ]
      },
      {
-      "text": "同时右边的物品提前触发。",
+      "text": "Then the item on the right triggers early.",
       "marks": [
        {
-        "at": 7,
-        "len": 4,
+        "at": 27,
+        "len": 14,
         "kind": "term",
         "key": "提前触发"
-       },
-       {
-        "at": 9,
-        "len": 2,
-        "kind": "term",
-        "key": "触发"
        }
       ]
      }
     ],
     "every": "",
-    "every_secs": 0.0,
+    "every_secs": 0,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": null
+    "belly_lock": null,
+    "badges": []
    }
   ],
   "loose": [],
@@ -4304,96 +3772,96 @@
   "handles": [
    {
     "id": "plain",
-    "name": "普通开局",
+    "name": "Normal Start",
     "done": true,
     "need": ""
    },
    {
     "id": "jia",
-    "name": "合成开局",
+    "name": "Merging Start",
     "done": false,
-    "need": "一局里合成三件 4 级物品"
+    "need": "Merge 3 level 4 items in one run."
    },
    {
     "id": "gou",
-    "name": "双配件开局",
+    "name": "Two-Part Start",
     "done": false,
-    "need": "拆过五件物品"
+    "need": "Take 5 items apart."
    },
    {
     "id": "dou",
-    "name": "别空着开局",
+    "name": "Fill-It-Up Start",
     "done": false,
-    "need": "一局里完成三个委托"
+    "need": "Make 3 deliveries in one run."
    },
    {
     "id": "tao",
-    "name": "随便装开局",
+    "name": "Anything-Fits Start",
     "done": false,
-    "need": "同时有三件物品里面装着东西，过了一晚"
+    "need": "Keep 3 items inside others for a night."
    },
    {
     "id": "ding",
-    "name": "不滚开局",
+    "name": "No-Roll Start",
     "done": false,
-    "need": "替木盒把那只提手赎回来"
+    "need": "Get the handle back for Boxes."
    }
   ],
   "kind": "",
-  "stage": "你赢了第八晚，这一局你赢了！板上的钉子全崩了，封口坛那头翘了起来，一声不吭。最后，选一件你想做的事。",
+  "stage": "You won Night 8! The last nail is out. Jar's end tips up. What will you do?",
   "lines": [],
   "pick": [
    {
     "i": 0,
     "uid": 28,
-    "name": "蜂巢"
+    "name": "Beehive"
    },
    {
     "i": 1,
     "uid": 23,
-    "name": "棉花糖"
+    "name": "Cotton Candy"
    },
    {
     "i": 2,
     "uid": 25,
-    "name": "木蛋"
+    "name": "Wooden Egg"
    },
    {
     "i": 3,
     "uid": 16,
-    "name": "竹篮"
+    "name": "Holey Basket"
    },
    {
     "i": 4,
     "uid": 20,
-    "name": "魔术帽"
+    "name": "Magic Hat"
    },
    {
     "i": 5,
     "uid": 3,
-    "name": "压缸石"
+    "name": "Pickle Rock"
    },
    {
     "i": 6,
     "uid": 2,
-    "name": "瓶塞"
+    "name": "Cork"
    },
    {
     "i": 7,
     "uid": 11,
-    "name": "竹弓"
+    "name": "Bow"
    },
    {
     "i": 8,
     "uid": 18,
-    "name": "白旗"
+    "name": "White Flag"
    }
   ],
   "choices": [
    {
     "i": 0,
     "kind": "平",
-    "text": "盖子"
+    "text": "Lid"
    }
   ],
   "done": false,

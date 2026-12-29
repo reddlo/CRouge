@@ -24,9 +24,9 @@ const REST := ["title","title-save","title-first","title-start","title-dip","tit
 	"seen","seen-people","seen-more","seen-past","settings",
 	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","drop-note","drawer","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
-const NEWS := [{"who":"浅浅","text":"昨天那包钉子我替你收着了，今早板缝那边就用上了，谢你一声。"},
-	{"who":"","text":"倒倒把借走的那只行军壶挂回你架上，背带上多了一道新补丁。"},
-	{"who":"倒倒","text":"欠你的六块，今早一并还上。下回还找你借。"}]
+const NEWS := [{"who":"浅浅","text":"I kept those nails for you. We needed them this morning!"},
+	{"who":"","text":"Flip puts the canteen back on your shelf. The strap has a new patch."},
+	{"who":"倒倒","text":"Here are the six coins I owe you. Can I borrow them again?"}]
 const FIRST := ["map","fork","shop","shop-long","shop-dao","rack","rack-past","night","night-first","night-long","night-crowded"]
 const EXTRA := ["read-parts","read-tags","read-tags-foe","read-foe","terms-shop","read-loan","read-map","read-tonight","read-shop","read-pick","read-lay","read-seen","read-eight","read-wild","read-three","read-prize","read-over","read-shelf",
 	"service","swap","install","loose","unflaw","merge","nest","take","held","tonight","blocked",
@@ -66,22 +66,22 @@ static func data(n: String) -> Dictionary:
 		var rows: Array = []
 		match n:
 			"morning-2":
-				rows = [{"what":"merge","name":"合成升级","who":"","line":"两件一样的物品（同名、同等级）能合成一件，等级 +1。","try_uid":1,"try_text":str(t.merge.try)},rule.call("margin"),rule.call("help")]
+				rows = [{"what":"merge","name":"Merge","who":"","line":"Merge two matching items to gain a level.","try_uid":1,"try_text":str(t.merge.try)},rule.call("margin"),rule.call("help")]
 			"morning-4":
-				rows = [{"what":"plank","name":"木板","who":"","line":"木板铺在你这半边跷跷板上，整局都有效。","try_uid":0,"try_text":str(t.plank.try)},
-					{"what":"fam5","name":"套娃","who":"","line":"以后商店里会多出：套娃。","try_uid":0,"try_text":str(t.fam5.try),"fam":"套",
-						"show":[{"id":"taohe","name":"套盒","cells":2,"tier":0},{"id":"nimuzi","name":"印章","cells":1,"tier":0}]}]
+				rows = [{"what":"plank","name":"Plank","who":"","line":"Lay a plank on your side. It stays all run.","try_uid":0,"try_text":str(t.plank.try)},
+					{"what":"fam5","name":"Nesting","who":"","line":"Shops now sell Nesting items.","try_uid":0,"try_text":str(t.fam5.try),"fam":"套",
+						"show":[{"id":"taohe","name":"Boxes","cells":2,"tier":0},{"id":"nimuzi","name":"Stamp","cells":1,"tier":0}]}]
 			_:
 				rows = [rule.call("nails")]
-		v.top["morning"] = {"title":{"morning-2":"第二天清早","morning-4":"第四天清早"}.get(n,"第七天清早"),"items":rows}
+		v.top["morning"] = {"title":{"morning-2":"Morning 2","morning-4":"Morning 4"}.get(n,"Morning 7"),"items":rows}
 		return v
 	if n in ["morning-3","morning-5"]:
 		var v: Dictionary = data("map")
-		v.top["morning"] = {"title":"第三天清早" if n == "morning-3" else "第五天清早","items":[
-			{"what":"nest","name":"放进去","who":"隔代","line":"大物品里能放一件小物品，大的触发时小的也触发；委托要送的东西也放在这里。","try_uid":1,"try_text":"把一件 1 格的小物品拖到大物品上"}] if n == "morning-3" else [
-			{"what":"lining","name":"加成配件","who":"倒倒","line":"加成配件装到物品上，给它多一样本事。您装的，就是您要的。","try_uid":0,"try_text":"在商店买一个加成配件，拖到物品上"},
-			{"what":"fam5","name":"打捞","who":"","line":"以后商店会多出：打捞类的物品","try_uid":0,"try_text":"","fam":"捞",
-				"show":[{"id":"loushao","name":"潜水头盔","cells":2,"tier":0},{"id":"chaowang","name":"抄网","cells":1,"tier":0}]}]}
+		v.top["morning"] = {"title":"Morning 3" if n == "morning-3" else "Morning 5","items":[
+			{"what":"nest","name":"Put inside","who":"隔代","line":"Put a small item inside a big one. They trigger together. Deliveries go inside too.","try_uid":1,"try_text":"Drag a 1-slot item onto a big one."}] if n == "morning-3" else [
+			{"what":"lining","name":"Boost part","who":"倒倒","line":"Fit a part to give an item a new trick.","try_uid":0,"try_text":"Buy a boost part and drag it onto an item."},
+			{"what":"fam5","name":"Fishing","who":"","line":"Shops now sell Fishing items.","try_uid":0,"try_text":"","fam":"捞",
+				"show":[{"id":"loushao","name":"Diving Helmet","cells":2,"tier":0},{"id":"chaowang","name":"Fishing Net","cells":1,"tier":0}]}]}
 		return v
 	if n == "terms-met":
 		var notes := preload("res://src/view/common/term_notes.gd")
@@ -98,7 +98,7 @@ static func data(n: String) -> Dictionary:
 		var v: Dictionary = data("shop")
 		var pick := n.get_slice("-",2) if n.count("-") >= 2 else "chenggan"   # bag-marks-qiaogun：换成别的物品
 		var c: Dictionary = RunCards.card({"uid":91,"id":pick,"tier":3,"cell":0,"dents":["yan","jian","ji"]})
-		c["flaw"] = {"n":1,"name":"只触发一次","clause":"每场只触发一次","off":""}
+		c["flaw"] = {"n":1,"name":"One use","clause":"Triggers once per fight.","off":""}
 		v.bag.items = [c]
 		return v
 	if n.begins_with("real-"):
@@ -129,10 +129,10 @@ static func special(n: String) -> Dictionary:
 		return v
 	if n == "event-deliver":
 		var v: Dictionary = data("event-reply")
-		v.body.reply = {"who":"浅浅","text":"真送来了？我还当你早忘了。"}
-		v.body.reply_more = [{"who":"浅浅","text":"她把包拆开，一根一根数，数到第六根停下来，抬头看了你一眼。"},
-			{"who":"","aside":"她把那包钉子塞进自己肚里，拍了两下，像是怕它跑了。"}]
-		v.body.gain = "拿到 6 金币。冷板凳里面空出来了。"
+		v.body.reply = {"who":"浅浅","text":"You brought it? I thought you'd forgotten!"}
+		v.body.reply_more = [{"who":"浅浅","text":"It opens the bag and counts the nails. It looks up at six."},
+			{"who":"","aside":"It tucks the nails inside and pats the bag twice."}]
+		v.body.gain = "Got 6 coins. Bench is empty."
 		return v
 	if n in ["tip-shelf","tip-side","bench-loose"]:
 		return icon_sample("shop-icons")
@@ -160,7 +160,7 @@ static func special(n: String) -> Dictionary:
 		v.body.reroll_list = 1
 		v.body.reroll_ok = true
 		v.body.reroll_why = ""
-		v.shelf.items[0].sell_note = "里面的木蛋还给你"
+		v.shelf.items[0].sell_note = "You get Wooden Egg back."
 		return v
 	if n in ["end-bag","end-next"]:
 		var v: Dictionary = data("end")
@@ -176,7 +176,7 @@ static func special(n: String) -> Dictionary:
 		return data("event-long")
 	if n == "event-now":
 		var v: Dictionary = data("event-reply")
-		v.top["news"] = [{"who":"","text":"盐罐・薄，只借今晚","kind":"now"},{"who":"倒倒","text":"欠你的六块，今早一并还上。","kind":"later"}]
+		v.top["news"] = [{"who":"","text":"Salt Jar, level 1, tonight only","kind":"now"},{"who":"倒倒","text":"Here are the six coins I owe you.","kind":"later"}]
 		return v
 	if n in ["event-aside","event-line"]:
 		var v: Dictionary = data("event-reply")
@@ -208,10 +208,10 @@ static func special(n: String) -> Dictionary:
 			if not unique.has(c.id):
 				unique[c.id] = c
 		cards = unique.values()
-		var quotes: Array = ["一包东西。送水口。三天。","……请勿提。"]
+		var quotes: Array = ["One bag to the Waterside in three days.","Please do not lift."]
 		if n == "seen-more":
-			quotes += ["一切照旧。","当中那只匣子，与本户无关。请勿问它从哪儿来。",
-				"盖着的，两件。盖着好。盖着的，不必看。","请勿当着本户揭。","有人说夜里有动静。没有动静。","听见的请来登记。"]
+			quotes += ["Same as ever.","That box on Main Street isn't mine. Don't ask where it came from.",
+				"Two lids. Good. Leave them on.","Please don't open it in front of me.","Someone heard a noise last night. There was no noise.","If you heard it, please sign here."]
 		var people: Array = [{"name":"封口","lines":quotes}]
 		return {"phase":"seen","body":{"items":cards,"people":people,"past":[data("rack-past").body.foe]}}
 	return variant(n)
@@ -221,11 +221,11 @@ static func terms_example(n: String) -> Dictionary:
 	var card: Dictionary = v.body.goods[0].card if n == "terms-shop" else v.shelf.items[0]
 	if n == "terms-foe":
 		card = v.body.foe.shelf[0]
-	card.terms = ["倍数","正对面","配件"]
+	card.terms = ["倍数","正对面","Part"]
 	if n == "parts-note":
-		card.patched = {"mouth":{"name":"开盖","text":"解除封住，接着计时。"},"bottom":null,
-			"lining":{"name":"隔层","text":"合成升级时多留一道强化。"}}
-		card.belly = {"name":"红布包","kind":"托付","left":1,"text":"每 3 秒：右边的物品快进 0.5 秒。"}
+		card.patched = {"mouth":{"name":"Unfreeze","text":"Start the timer again."},"bottom":null,
+			"lining":{"name":"Lining","text":"Keep one extra perk when merging."}}
+		card.belly = {"name":"Red Bag","kind":"托付","left":1,"text":"Every 3s: the item on the right skips ahead 0.5s."}
 	return v
 
 static func second(n: String) -> Dictionary:
@@ -245,20 +245,20 @@ static func second(n: String) -> Dictionary:
 		var shop: Dictionary = data("shop-dao")
 		shop.top.money = 12
 		shop.body.service.strip_flaw = {"price":6,"ok":true,"why":""}
-		var flaw := {"n":1,"name":"一锤子买卖","clause":"每场只触发一次","off":"去掉以后，每次都触发，效果是原来的 50%。"}
+		var flaw := {"n":1,"name":"One use","clause":"Triggers once per fight.","off":"After: triggers every time at 50% power."}
 		shop.shelf.items[1].flaw = flaw
 		shop.body.goods[2].card.flaw = flaw
 		for i: int in 3:
 			shop.shelf.items[i].mouth_state = ["糊","盖","敞"][i]
 		return shop
 	var place: Dictionary = data("map")
-	place.quests = [{"uid":1,"want":"隔代","from":"一堆","name":"十八粒的口袋","nights_left":2,
-		"text":"每块散成三份，近、中、梢各一份。","gain":"9 块，留一道「带小」","ready":true}]
+	place.quests = [{"uid":1,"want":"隔代","from":"一堆","name":"Bag of 18 Beans","nights_left":2,
+		"text":"Split each piece between all 3 zones.","gain":"9 coins and a perk","ready":true}]
 	var route: Dictionary = place.body.options[1]
-	route.merge({"kind":"事","name":"送十八粒的口袋","who":"隔代","line":"隔代在等它的十八粒的口袋。","reward":"送到后得 7 金币"},true)
+	route.merge({"kind":"事","name":"Deliver the Bag of 18 Beans","who":"隔代","line":"Boxes are waiting for their beans.","reward":"Deliver for 7 coins"},true)
 	if n == "quest-more":
-		place.quests.append({"uid":3,"want":"响得很","from":"一肚子","name":"一包长钉","nights_left":0,
-			"text":"一触发就惊动两边。","gain":"11 金币，留一道强化「挨数」","ready":true})
+		place.quests.append({"uid":3,"want":"响得很","from":"一肚子","name":"Bag of Long Nails","nights_left":0,
+			"text":"Both sides hear it trigger.","gain":"11 coins and a perk","ready":true})
 	if n == "quest-bag":
 		place.quests[0].want = "挨个儿"
 		place.bag.items = [place.shelf.items.pop_front()]
@@ -269,10 +269,10 @@ static func dent_pick() -> Dictionary:
 	var scene: Dictionary = data("pick")
 	var records: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/systems/dents.json"))
 	scene.shelf.items[0].dents = [records[0],records[1],records[3]]
-	scene.body = {"ask":"滚蛋的痕满了。半块旧门槛要留「沿」，挑一道换掉，或者不留。","kind":"dent","options":[],"skip":false}
+	scene.body = {"ask":"Wooden Egg has 3 perks. Replace one with Wall or skip.","kind":"dent","options":[],"skip":false}
 	for d: Dictionary in scene.shelf.items[0].dents:
 		scene.body.options.append({"i":scene.body.options.size(),"uid":0,"id":d.id,"name":d.name,"ok":true,"why":""})
-	scene.body.options.append({"i":3,"uid":0,"id":"skip","name":"不留","ok":true,"why":""})
+	scene.body.options.append({"i":3,"uid":0,"id":"skip","name":"Skip","ok":true,"why":""})
 	return scene
 
 static func live_data(n: String) -> Dictionary:
@@ -291,17 +291,17 @@ static func live_data(n: String) -> Dictionary:
 static func effect(text: String) -> Dictionary:
 	var verb: String = text.get_slice(" ",0)
 	var n: String = text.get_slice(" ",1)
-	var said: String = {"落圆":"每 3 秒：放一个重 %s 的圆球。","落方":"每 4 秒：放一个重 %s 的方块。",
-		"灌水":"每 4 秒：右边的物品快进 %s 秒。","顶气":"每 5 秒：给对方贴一个减重 %s 的气泡。"}.get(verb,"每 3 秒：%s。") % n
+	var said: String = {"落圆":"Every 3s: drop a %s ball.","落方":"Every 4s: drop a %s block.",
+		"灌水":"Every 4s: the item on the right skips ahead %ss.","顶气":"Every 5s: add a %s bubble under their side."}.get(verb,"Every 3s: %s.") % n
 	return {"on":said,"do":"","to":"","limit":""}
 
 static func test_preview(action: Dictionary, n: String) -> Dictionary:
 	if action["do"] == "merge" and n not in ["diff-merge","diff-twin"]:
-		return {"ok":false,"error":"这两件不能合档"}
+		return {"ok":false,"error":"These items don't match."}
 	if n == "diff-good-full":
-		return {"ok":false,"error":"架子和背囊都满了。"}
+		return {"ok":false,"error":"Shelf and bag are full."}
 	if n == "diff-skip":
-		return {"ok":false,"error":"里面已经存着东西，放不进另一件。"}
+		return {"ok":false,"error":"Empty it first."}
 	var picked: Array = {"diff-merge":[0,"danzhu"],"diff-swap":[2,"gundan"],"diff-lining":[1,"menkan"]}.get(n,[3,"lengbandeng"])
 	var before: Array = [effect("落圆 137"),effect("灌水 10"),effect("顶气 13")]
 	var after: Array = [effect("落圆 182"),effect("灌水 10"),effect("顶气 16")]
@@ -317,7 +317,7 @@ static func test_preview(action: Dictionary, n: String) -> Dictionary:
 		entries = [{"cell":6,"id":stock.id,"now":null,"after":{"n":182,"lines":after}}]
 	elif action["do"] == "move":
 		entries = [{"cell":action.cell,"id":"gundan","now":null,"after":{"n":182,"lines":after}}]
-	var drops: Array = ["歪嘴"] if action.get("slot") == "mouth" else []
+	var drops: Array = ["Bent Spout"] if action.get("slot") == "mouth" else []
 	var balance: int = {"diff-good":3,"diff-sale":12,"diff-merge":37,"diff-twin":37,
 		"diff-swap":9,"diff-mouth":9,"diff-lining":9}.get(n,10)
 	return {"ok":true,"error":"","cards":entries,"money":balance,"drops":drops}
@@ -342,7 +342,7 @@ static func full_rack() -> Dictionary:
 	var v: Dictionary = data("trick")
 	v.top.arms = [2,2,2]
 	var ids := ["zhutongdaodouzi","danzhu","chuancuoxie","gundan","louqiqiu","zaopensai","jiumingdaocao","zhugong","qianxiazi"]
-	var names := ["竹筒倒豆子","一把弹珠","穿错的鞋","滚蛋","漏气皮球","澡盆塞子","救命稻草","竹弓","钱匣子"]
+	var names := ["Grapes","Marbles","Wrong Shoes","Wooden Egg","Leaky Ball","Horseshoe","Last Straw","Bow","Pearl Necklace"]
 	var cards: Array = []
 	for i: int in names.size():
 		var card: Dictionary = v.body.foe.shelf[1].duplicate(true)
@@ -360,16 +360,16 @@ static func eighth() -> Dictionary:
 	with_trick(v,foes[2])
 	v.top.money_pressure = 40
 	v.top.money = 10
-	v.body.foe.origin = "住户。最低处那一家。"
-	v.body.warn = ["它大约第 3 秒第一次触发","它有四件会放圆球","板上钉着 4 根钉子：先撬开钉子，再比重量"]
+	v.body.foe.origin = "Lives at the Bottom."
+	v.body.warn = ["First trigger around 3s.","4 items drop balls.","Break 4 nails first."]
 	v.body.need_diff = 1150
 	v.body.nails = 4
 	v.top.last_night = true
 	v.body.foe.who = "封口"
-	v.body.deliver = [{"uid":int(v.shelf.items[0].uid),"quest":"heli","name":"一份贺礼","to":"封口"}]
+	v.body.deliver = [{"uid":int(v.shelf.items[0].uid),"quest":"heli","name":"Gift","to":"封口"}]
 	v.can.append("deliver")
-	v.quests = [{"id":"heli","uid":int(v.shelf.items[0].uid),"name":"一份贺礼","from":"隔代","want":"封口",
-		"due_text":"今晚前送到","gain_text":"送到后得 12 金币","text":"贺封口坛","nights_left":0,"ready":true}]
+	v.quests = [{"id":"heli","uid":int(v.shelf.items[0].uid),"name":"Gift","from":"隔代","want":"封口",
+		"due_text":"Due today","gain_text":"Deliver for 12 coins","text":"A gift for Jar","nights_left":0,"ready":true}]
 	return v
 
 static func tricks() -> Array:
@@ -462,7 +462,7 @@ static func fixture(name: String) -> Dictionary:
 	if view.get("phase") == "plank":
 		plank_words(view)
 	if view.get("phase") == "rack" and view.get("body") is Dictionary and not view.body.has("need_text"):
-		view.body.need_text = "今晚要比对方重 120 才能装水。水位越涨，这个数越小"   # 骨架 17 起给的那句，数是示意
+		view.body.need_text = "Lead by 120 to fill. The gap drops as water rises."   # 骨架 17 起给的那句，数是示意
 	for c: Dictionary in view.get("shelf",{}).get("items",[])+view.get("bag",{}).get("items",[]):
 		if c.get("belly") is Dictionary and c.belly.get("kind","空") == "空":
 			c.belly = null
@@ -484,7 +484,7 @@ static func variant(n: String) -> Dictionary:
 		"spendable":
 			view.top.spendable = 0
 			view.body.reroll_ok = false
-			view.body.reroll_why = "金币不够"
+			view.body.reroll_why = "Not enough coins."
 		"shop-first":
 			view.body.erase("parts")
 			view.body.erase("service")
@@ -500,11 +500,11 @@ static func variant(n: String) -> Dictionary:
 			signed_marks(view,n)   # 样张也用新写法（每条带＋／－），免得拿旧的「会影响之后的剧情」看走眼
 		"event-narration":
 			# 旁白以后会长到三句（七十来个字）：对白区放得下，字号不缩（假数据，等剧情线的到了对上）
-			var said := "雨点子打在板上，一下一下，像有人在底下数数。你蹲下去看了看，板缝里的水已经漫过了第二道刻线。远处有人喊了一声，没人应。"
+			var said := "The rain taps on the plank like someone counting underneath it. The water has reached the second mark. A voice calls out in the distance. Nobody answers."
 			view.body.reply = {"who":"","text":said,"aside":said}
 		"night-crowded":
 			for i: int in 8:
-				view.body.events.append("冷板凳和捕鼠夹挨满三晚")
+				view.body.events.append("Bench and Mouse Trap spent 3 nights together.")
 		"event-shelf":
 			# 事件里也能整理架子（17：骨架 event 的 can 带上整理那几样）
 			view.can = ["choose","move","arrange","bag","sell"]
@@ -529,7 +529,7 @@ static func variant(n: String) -> Dictionary:
 			# 第七轮试玩二：小件拖到大件上放不进去，悬停就说原因（预览照骨架的真话回）
 			fill_shelf(view,n)
 			view["preview"] = func(a: Dictionary) -> Dictionary:
-				return {"ok":false,"error":"「木蛋」装过配件，放不进别的物品里"} if str(a.get("do","")) == "nest" else {"ok":true}
+				return {"ok":false,"error":"Wooden Egg has a part. It won't fit inside."} if str(a.get("do","")) == "nest" else {"ok":true}
 		"drawer":
 			# 第七轮试玩三：抽屉卡头写「里面不能放物品」
 			view.body.goods[0].card = RunCards.card({"id":"chouti","tier":0,"uid":91})
@@ -542,7 +542,7 @@ static func variant(n: String) -> Dictionary:
 			view.top.step = 3
 			for o: Dictionary in view.body.options:
 				if str(o.get("kind","")) == "事":
-					o["last"] = "今天过了就没了"
+					o["last"] = "Today only"
 		"last-night":
 			# 第六轮试玩一 1：第八天顶栏不再写「还能输 3 次」
 			view.top.day = 8
@@ -562,8 +562,8 @@ static func variant(n: String) -> Dictionary:
 		"unflaw","loose":
 			view.top.money = 12
 			view.body.service.unflaw = {"price":6,"ok":true,"why":"",
-				"options":[{"uid":11,"name":"捕鼠夹","card":view.shelf.items[0],"text":"每场只触发一次"}],
-				"people":[{"name":"浅浅","id":"qian","text":"一次见面只肯办一件事"}]}
+				"options":[{"uid":11,"name":"Mouse Trap","card":view.shelf.items[0],"text":"Triggers once per fight."}],
+				"people":[{"name":"浅浅","id":"qian","text":"One job per visit"}]}
 	return view
 
 static func with_spare(view: Dictionary) -> void:
@@ -594,9 +594,9 @@ static func manual_plank(view: Dictionary, n: String) -> void:
 		{"id":"kaimenban","name":"","seg":3}]
 	view.body.options[0].segs = [1,2,3]
 	view.body.options[1].segs = [2]
-	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"这一段铺满了"},{"seg":2,"ok":true},
-		{"seg":3,"ok":false,"why":"只能铺在中间"}]
-	view.body.options[0].seg_why = {"1":"这一段铺满了，要换下一块","2":"","3":""}
+	view.body.options[2].segments = [{"seg":1,"ok":false,"why":"This zone is full."},{"seg":2,"ok":true},
+		{"seg":3,"ok":false,"why":"Middle only"}]
+	view.body.options[0].seg_why = {"1":"Full. Replace a plank.","2":"","3":""}
 	if n == "relocate":
 		view.body.laid[0] = view.body.options[0].duplicate(true)
 		view.body.laid[0].seg = 1
@@ -635,7 +635,7 @@ static func fill_shelf(view: Dictionary, n: String) -> void:
 	if n == "fork":
 		other_paths(view)
 	elif n == "neighbor":
-		view.shelf.items[0].lines = [{"on":"每 4 秒：左边的物品快进 2 秒。","do":"","to":"","limit":""}]
+		view.shelf.items[0].lines = [{"on":"Every 4s: the item on the left skips ahead 2s.","do":"","to":"","limit":""}]
 		view.shelf.items[0].erase("says")
 
 static func add_marks(view: Dictionary) -> void:
@@ -685,8 +685,8 @@ static func end_account(view: Dictionary, full: bool) -> void:
 	ending(view,"end-settle")
 	view.body.stats = {"nights_won":6,"nights_lost":2,"money_spent":1010,"delivered":12}
 	view.body.next = {"endings_seen":1,"endings_all":5,"items_seen":299,"items_all":324,
-		"hint":{"who":"石桩","text":"别人的东西揣久了，就不像别人的了。别往外说。"},
-		"unlocked_now":["合成开局"],"unlocks":[{"name":"不滚开局","left":"还差 14 晚","have":6,"need":20}]}
+		"hint":{"who":"Stone Post","text":"Keep something long enough and it starts to feel like yours. Don't tell anyone."},
+		"unlocked_now":["Merge"],"unlocks":[{"name":"No rolling","left":"14 more nights","have":6,"need":20}]}
 	if full:
 		var ranks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/run/ranks.json"))
 		var longest: Dictionary = ranks[0]
@@ -694,15 +694,15 @@ static func end_account(view: Dictionary, full: bool) -> void:
 			if str(r.text).length() > str(longest.text).length():
 				longest = r
 		view.body.next.merge({"rank":int(longest.rank),"rank_max":7,"rank_text":longest.text})
-		view.body.next.unlocked_now = ["合成开局","双配件开局"]
+		view.body.next.unlocked_now = ["Merge","Two parts"]
 
 static func other_paths(view: Dictionary) -> void:
 	var scene: Dictionary = data("event").body
 	var fight: Dictionary = data("wild").body.options[0]
 	view.body.options[1] = {"i":1,"kind":"事","place":"晒场","name":scene.title,
-		"who":scene.who,"line":scene.stage,"reward":"一件物品"}
+		"who":scene.who,"line":scene.stage,"reward":"An item"}
 	view.body.options[2] = {"i":2,"kind":"小板","place":"板缝","name":fight.name,"who":fight.name,
-		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"压一场，%d 块" % fight.money}
+		"line":fight.line,"loot":fight.loot,"money":fight.money,"reward":"Win %d coins" % fight.money}
 
 static func actions(n: String) -> Array:
 	if READING.has(n):
@@ -907,11 +907,11 @@ static func mixed_art(n: String) -> Dictionary:
 ## 事件选项小字分好坏（假数据）：剧情线会在每条前面带「＋」或「－」，好的苔绿、坏的灰紫，好的在前。
 ## -two：一项好坏各几条，一行放不下折成两行，选项条跟着加高；再压暗一项看原因和小字一起放。
 static func signed_marks(view: Dictionary, n: String) -> void:
-	var sets: Array = [["－交出 2 金币","＋得一件门挡"],["＋明晚对手少一件","（浅浅以后会记得）"],["－丢掉背包里的潜水头盔"]]
+	var sets: Array = [["- Pay 2 coins","+ Get a doorstop"],["+ Your next rival loses 1 item","(Drip will remember this)"],["- Lose Diving Helmet from the bag"]]
 	if n == "choices-marks-two":
-		sets = [["－交出 3 金币","＋得一件大肚缸","－浅浅不高兴","＋第三天商店多开套娃类","（之后才知道）"],["＋明晚对手少一件","（接下委托「一张垫背」：送给修理匠倒倒，路上先装在你的一件大物品里）"],["－丢掉背包里的潜水头盔","＋多得 4 金币"]]
+		sets = [["- Pay 3 coins","+ Get a jar","- Drip gets upset","+ Nesting items on Day 3","(Find out later)"],["+ Your next rival loses 1 item","(Take a delivery for Flip. Carry it inside a big item.)"],["- Lose Diving Helmet from the bag","+ Get 4 coins"]]
 		view.body.choices[2].ok = false
-		view.body.choices[2].why = "背包里没有潜水头盔"
+		view.body.choices[2].why = "No Diving Helmet in the bag"
 	for i: int in mini(sets.size(),view.body.choices.size()):
 		view.body.choices[i].marks = sets[i]
 
@@ -972,7 +972,7 @@ static func icon_sample(n: String) -> Dictionary:
 			var d: Dictionary = dent_rows[(j*5+k) % dent_rows.size()]
 			c.dents.append({"id":d.id,"name":str(d.get("name",d.id)),"text":str(d.get("text",d.get("says","")))})
 		if flaw > 0:
-			c.flaw = {"n":flaw,"name":"只触发一次","clause":"每场只触发一次","off":"卸掉以后照常触发"}
+			c.flaw = {"n":flaw,"name":"One use","clause":"Triggers once per fight.","off":"Triggers normally after the fix."}
 		c.patched = {"mouth":{"id":part_ids[0],"name":str(db.parts[part_ids[0]].name),"text":SysText.part_text(part_ids[0])},
 			"bottom":null,"lining":{"id":part_ids[50],"name":str(db.parts[part_ids[50]].name),"text":SysText.part_text(part_ids[50])}}
 		return c

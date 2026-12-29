@@ -50,7 +50,7 @@ func _frame(view: View, name: String, t: float, alt: bool) -> void:
 		entries.append_array(Cut.tracked(canvas))
 	boxes += entries.size()
 	for e: Dictionary in entries:
-		if str(e.text).is_valid_int() or str(e.text).begins_with("最重") or str(e.text).begins_with("气 "):
+		if str(e.text).is_valid_int() or str(e.text).begins_with("Heaviest") or str(e.text).begins_with("Bubble "):
 			labels += 1
 	for i: int in entries.size():
 		for j: int in i:

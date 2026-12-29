@@ -155,7 +155,7 @@ static func said_line(part: Dictionary) -> String:
 		return text
 	if not text.begins_with("\""):
 		text = "\"%s\"" % text
-	return show_of(who)+":"+text
+	return show_of(who)+": "+text
 
 ## 主按钮下面这一局的账：放不下就从次要的先略掉（结局线索、见过多少——图鉴里都有），不压到进度条。
 const ACCOUNT_PX := 26
@@ -189,7 +189,7 @@ func account_lines(px: int, limit: float) -> Array[Dictionary]:
 		out.append({"text":"Next run: Difficulty %d of %d. %s" % [int(n.rank),int(n.rank_max),str(n.rank_text)],"keep":1})
 	out.append({"text":"Endings: %d / %d. Items: %d / %d." % [int(n.endings_seen),int(n.endings_all),int(n.items_seen),int(n.items_all)],"keep":4})
 	if n.get("hint") is Dictionary:
-		out.append({"text":"Hint from %s: \"%s\"" % [str(n.hint.who),str(n.hint.text)],"keep":5})
+		out.append({"text":"Hint from %s: \"%s\"" % [show_of(str(n.hint.who)),str(n.hint.text)],"keep":5})
 	var fresh: Array = n.get("unlocked_now",[])
 	if not fresh.is_empty():
 		out.append({"text":"Unlocked %s for your next run." % "".join(fresh.map(func(name: Variant) -> String: return "\"%s\"" % str(name))),"keep":2})

@@ -855,7 +855,7 @@ func sys_key(id: String, r: Rect2, label: String) -> void:
 	var icon: String = str(SYS_ICONS.get(id,""))
 	# 大字号下「名词解释」放不下图标就只写字（字不缩）
 	if icon == "" or width(_body,label,30 if large else 24) > r.size.x-44:
-		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,false,1)
+		words(Rect2(r.position.x,r.position.y+dy,r.size.x,r.size.y).grow(-4),label,24,PAPER,true,1)
 	else:
 		# 图标缩到 26 见方贴左边，字从图标右边起、两边各留出一截，不贴框
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17+dy,26,26))
@@ -1018,7 +1018,7 @@ func sys_key_idle(id: String, r: Rect2, label: String) -> void:
 		UI.draw(self,icon,Rect2(r.position.x+6,r.position.y+17,26,26),Color(1,1,1,0.58))
 		words(Rect2(r.position.x+32,r.position.y,r.size.x-38,r.size.y),label,24,Color(PAPER,0.58),false,1)
 	else:
-		words(r.grow(-4),label,24,Color(PAPER,0.58),false,1)
+		words(r.grow(-4),label,24,Color(PAPER,0.58),true,1)
 
 func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, live: bool, why: String, point: int) -> void:
 	var active: bool = live and why.is_empty() and primary(id)
@@ -1050,12 +1050,12 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 		UI.at(self,"icon-next" if why == "" else "icon-seal",Vector2(box.end.x-39,box.get_center().y),Color(1,1,1,1.0 if why == "" else 0.58))
 		box = box.grow_individual(-60,0,-60,0) if box.size.x > 420 else box
 	if why == "":
-		words(box.grow(-7),label,point,fg,true,1,2 if rect.size.y > 92 or narrow else 1)
+		words(box.grow_individual(-7,-1,-7,-1),label,point,fg,true,1,2)
 	elif rect.size.y >= 80 or narrow:
 		var row_h := 34.0 if large else 30.0
 		var center := box.get_center().y+2
 		words(Rect2(box.position.x,center-row_h,box.size.x,row_h),label,24 if narrow else 28,fg,true,1)
-		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,false,1)
+		words(Rect2(box.position.x,center,box.size.x,row_h),why,24,fg,narrow,1)
 	else:
 		words(box.grow(-4),label+" · "+why,24,fg,false,1)
 	target(id,rect,action,why)

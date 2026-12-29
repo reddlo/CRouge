@@ -1,7 +1,7 @@
 {
  "phase": "night",
  "top": {
-  "lost_text": "输了 0/3 晚",
+  "lost_text": "Losses: 0/3",
   "day": 1,
   "step": 3,
   "steps": 3,
@@ -11,11 +11,11 @@
   "high": 0,
   "high_max": 3,
   "last_night": false,
-  "sky": 1.0,
+  "sky": 1,
   "tonight": {
-   "name": "一肚子",
+   "name": "Balloon",
    "who": "一肚子",
-   "show": "气球",
+   "show": "Balloon",
    "kind": "住户",
    "origin": "住户",
    "hint": "憋",
@@ -23,11 +23,11 @@
     {
      "uid": 0,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "cells": 1,
      "cell": 1,
      "tier": 0,
-     "tier_name": "薄",
+     "tier_name": "Level 1",
      "tags": [
       "软"
      ],
@@ -36,11 +36,11 @@
      "flaw": null,
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -49,10 +49,10 @@
      "day_line": "",
      "star": {
       "tier": 2,
-      "text": "改成：封住对方触发最勤的两件物品 6 秒",
+      "text": "At level 3, instead freeze their 2 fastest items for 6.6s.",
       "on": false
      },
-     "flavor": "封好了，不许偷看。",
+     "flavor": "Closed. Don't look.",
      "belly": null,
      "dents": [],
      "patched": {
@@ -66,64 +66,52 @@
      "partners": [],
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
       }
      ],
      "badges": [],
-     "every": "每 7 秒",
-     "every_secs": 7.0
+     "every": "Every 7s",
+     "every_secs": 7
     }
    ],
    "live": [
     {
      "says": [
       {
-       "text": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "text": "Every 7s: freeze their fastest item for 4.2s.",
        "marks": [
-        {
-         "at": 2,
-         "len": 1,
-         "kind": "num"
-        },
         {
          "at": 6,
          "len": 2,
+         "kind": "num"
+        },
+        {
+         "at": 10,
+         "len": 6,
          "kind": "term",
          "key": "封住"
         },
         {
-         "at": 10,
-         "len": 2,
-         "kind": "term",
-         "key": "触发"
-        },
-        {
-         "at": 18,
-         "len": 3,
+         "at": 40,
+         "len": 4,
          "kind": "num"
         }
        ]
@@ -131,7 +119,7 @@
      ],
      "lines": [
       {
-       "on": "每 7 秒：封住对方触发最勤的物品 3.8 秒。",
+       "on": "Every 7s: freeze their fastest item for 4.2s.",
        "do": "",
        "to": "",
        "limit": ""
@@ -139,20 +127,20 @@
      ],
      "terms": [
       "封住",
-      "触发"
+      "等级"
      ],
      "n": 3,
-     "every": "每 7 秒",
+     "every": "Every 7s",
      "badges": [],
      "cell": 1,
      "id": "nifeng",
-     "name": "信封",
+     "name": "Letter",
      "plank": false
     }
    ],
-   "trick": "信封每次触发，都封住你触发最勤的物品。",
+   "trick": "Envelope freezes your fastest item.",
    "planks": [],
-   "line": "别跟我讲理！一讲理我就漏气！",
+   "line": "Stop! I'm losing air!",
    "money": 3
   },
   "handle": "plain",
@@ -172,11 +160,11 @@
   "money_pressure": 80,
   "news": [],
   "opens": {
-   "merge": "第二天开",
-   "nest": "第三天开",
-   "quest": "第三天开",
-   "plank": "第四天开",
-   "lining": "第五天开"
+   "merge": "Opens Day 2",
+   "nest": "Opens Day 3",
+   "quest": "Opens Day 3",
+   "plank": "Opens Day 4",
+   "lining": "Opens Day 5"
   },
   "money_note": "",
   "morning": null
@@ -187,11 +175,11 @@
    {
     "uid": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 1,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "圆"
     ],
@@ -200,11 +188,12 @@
     "flaw": null,
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -213,10 +202,10 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "改成：放一个重 20 的圆球（我方更重时放到更外一段）",
+     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
      "on": false
     },
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -230,27 +219,27 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -258,21 +247,21 @@
      }
     ],
     "badges": [],
-    "every": "每 3 秒",
-    "every_secs": 3.0,
+    "every": "Every 3s",
+    "every_secs": 3,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": "第三天开"
+    "belly_lock": "Opens Day 3"
    },
    {
     "uid": 2,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "cells": 1,
     "cell": 2,
     "tier": 0,
-    "tier_name": "薄",
+    "tier_name": "Level 1",
     "tags": [
      "圆"
     ],
@@ -281,11 +270,12 @@
     "flaw": null,
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -294,10 +284,10 @@
     "day_line": "",
     "star": {
      "tier": 1,
-     "text": "改成：放一个重 20 的圆球（我方更重时放到更外一段）",
+     "text": "At level 2, instead drop a 20 ball (one zone out if you're heavier).",
      "on": false
     },
-    "flavor": "叫它走，它真走。",
+    "flavor": "Tell it to go. It goes.",
     "belly": null,
     "dents": [],
     "patched": {
@@ -311,27 +301,27 @@
     "partners": [],
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -339,51 +329,51 @@
      }
     ],
     "badges": [],
-    "every": "每 3 秒",
-    "every_secs": 3.0,
+    "every": "Every 3s",
+    "every_secs": 3,
     "tonight_only": false,
     "bench": false,
     "dead": false,
-    "belly_lock": "第三天开"
+    "belly_lock": "Opens Day 3"
    }
   ],
   "planks": [],
   "segs": [
-   "内侧 ×1",
-   "中间 ×2",
-   "外侧 ×3"
+   "Inner x1",
+   "Middle x2",
+   "Outer x3"
   ],
   "arms": [
    1,
    2,
    3
   ],
-  "merge_hint": "合成升级第二天开",
+  "merge_hint": "Merge from Day 2",
   "live": [
    {
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -392,7 +382,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -400,40 +390,41 @@
     ],
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "n": 12,
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "badges": [],
     "cell": 1,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "plank": false
    },
    {
     "says": [
      {
-      "text": "每 3 秒：放一个重 12 的圆球。",
+      "text": "Every 3s: drop a 12 ball.",
       "marks": [
        {
-        "at": 2,
-        "len": 1,
+        "at": 6,
+        "len": 2,
         "kind": "num"
        },
        {
-        "at": 6,
-        "len": 1,
+        "at": 10,
+        "len": 4,
         "kind": "term",
         "key": "放"
        },
        {
-        "at": 11,
+        "at": 17,
         "len": 2,
         "kind": "num"
        },
        {
-        "at": 15,
-        "len": 2,
+        "at": 20,
+        "len": 4,
         "kind": "term",
         "key": "圆球"
        }
@@ -442,7 +433,7 @@
     ],
     "lines": [
      {
-      "on": "每 3 秒：放一个重 12 的圆球。",
+      "on": "Every 3s: drop a 12 ball.",
       "do": "",
       "to": "",
       "limit": ""
@@ -450,14 +441,15 @@
     ],
     "terms": [
      "放",
-     "圆球"
+     "圆球",
+     "等级"
     ],
     "n": 12,
-    "every": "每 3 秒",
+    "every": "Every 3s",
     "badges": [],
     "cell": 2,
     "id": "gundan",
-    "name": "木蛋",
+    "name": "Wooden Egg",
     "plank": false
    }
   ]
@@ -471,22 +463,22 @@
  "body": {
   "won": "win",
   "gains": [
-   "胜利：3 金币",
-   "每晚收入：5 金币"
+   "You win! +3 coins",
+   "Pay: 5 coins"
   ],
   "events": [],
-  "tomorrow": "明天是第 2 天：\n· 架子多 1 格\n· 可以把两件一样的物品合成升级",
+  "tomorrow": "Day 2:\n+1 shelf slot\nMerge 2 matching items.",
   "tomorrow_lines": [
-   "明天是第 2 天：",
-   "· 架子多 1 格",
-   "· 可以把两件一样的物品合成升级"
+   "Day 2:",
+   "+1 shelf slot",
+   "Merge 2 matching items."
   ],
   "acquaint": [],
   "foe": "一肚子",
   "foe_say": {
    "who": "一肚子",
-   "show": "气球",
-   "text": "鼓了一整晚，还是你沉。"
+   "show": "Balloon",
+   "text": "I held my breath all night and you still won."
   }
  },
  "can": [

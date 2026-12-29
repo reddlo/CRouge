@@ -1,5 +1,6 @@
 class_name BattleHUD
 extends RefCounted
+const Copy := preload("res://src/view/common/card_copy.gd")
 const MissWords := preload("res://src/view/battle/miss_words.gd")
 
 const Blocks := preload("res://src/view/battle/block_print.gd")
@@ -111,7 +112,7 @@ static func _detail(f: Frame) -> String:
 		var base := "%s · %s  %s" % [Cut.who(int(key[0])),where,f.game.factor(key)]
 		if key.length() == 5:
 			return "%s  %s %d, pinned %d" % [base,f.game.SHAPE_WORDS.get(key[4],key[4]),f.state.weights.get(key,0),f.state.pins.get(key,0)]
-		base += "Net %d  Total %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
+		base += "  Net %d  Total %d" % [f.game.net_at(key),f.game.segment_pressure(key)]
 		for plank: Dictionary in f.game.planks.values():
 			if plank.key == key:
 				base += "  " + str(plank.name)
@@ -309,10 +310,19 @@ static func change_text(x: Dictionary, n: int) -> String:
 			return "Extra buckets: %d" % n
 		"撑着": return "Need %d%% more weight" % n
 		"捞": return "Fished up %d weight" % n
-		_: return "%s %+d" % [x.how,n] if n else trait_name(x)
+		_: return "%s %+d" % [str({"下一块":"Next piece","每一块":"Each piece"}.get(x.how,"Weight")),n] if n else trait_name(x)
 
 static func trait_name(x: Dictionary) -> String:
 	var tag := str(x.get("tag",""))
+	if x.how == "借座":
+		return "Next drop moves"
+	if x.how == "标签":
+		var labels := PackedStringArray()
+		for code: String in tag:
+			if Copy.BADGE_OF_TAG.has(code):
+				labels.append(Copy.BADGE_OF_TAG[code][0])
+		if not labels.is_empty():
+			return ", ".join(labels)
 	return {"gas_keep":"Bubbles don't leak","fish_any":"Can fish up their pieces too","lid_rain":"Timer runs while frozen",
 		"no_leak":"No wasted time","backflow":"Extra time goes left","sieve":"All skips go to waste","盖":"No Slow"}.get(tag,tag if tag else str(x.how))
 

@@ -126,7 +126,7 @@ func tag_tip() -> void:
 	for b: Dictionary in tag_boxes:
 		if b.key != hot_tag:
 			continue
-		var text: String = Tags.explain(hot_tag).replace("  ",":")
+		var text: String = Tags.explain(hot_tag).replace("  ",": ")
 		if text == "":
 			return
 		var w: float = panel.size.x-24
@@ -209,16 +209,15 @@ func page_hint(r: Rect2) -> void:
 	var rect := Rect2(r.end.x-184,r.position.y+5,180,39) if r.size.x > 900 else Rect2(r.end.x-184,r.end.y-42,180,39)
 	var text: String = "Scroll / I  %d/%d" % [page+1,pages]
 	if single_wide:
-		rect.position.x = r.position.x+58
+		rect.position.x = r.position.x+88
 		if r.size.y < 145:
-			rect = Rect2(r.position+Vector2(295,2),Vector2(90,38))
-			text = "I %d/%d" % [page+1,pages]
+			rect = Rect2(r.position+Vector2(222,2),Vector2(184,38))
 	slab(rect,INK,-2)
 	words(rect,text,24,PAPER,false,1)
 
 func single(card: Dictionary, r: Rect2) -> void:
 	var wide: bool = r.size.x > 900
-	var span: float = 390 if r.size.y < 145 else 300
+	var span: float = 410 if r.size.y < 145 else 367
 	var title := Rect2(r.position,Vector2(span,r.size.y) if wide else Vector2(r.size.x,91))
 	var content: Rect2 = r
 	if wide:
@@ -248,18 +247,19 @@ func single(card: Dictionary, r: Rect2) -> void:
 
 func draw_title(r: Rect2, card: Dictionary, heading: String, meta: String) -> void:
 	var x: float = r.position.x
-	if pages > 1 and r.size.y >= 145:
+	if pages > 1:
 		r = r.grow_individual(0,-43,0,0)
 	var h: float = 77 if width(_body,meta,30 if large else 24) > r.size.x-13 else 46
-	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-78-h)
+	var title_h: float = 74 if width(_cut,heading,30 if large else 24) > r.size.x-15 else 49
+	var art := Rect2(x+8,r.position.y+6,r.size.x-16,r.size.y-13-title_h-h)
 	if art.size.y > 80:
 		slab(art,PAPER,-2)
 		common.place(card,art.grow(-7),layer,"card")
 		r = r.grow_individual(0,-art.size.y-13,0,0)
-	var step: float = clampf(r.size.y-h,39,66)
+	var step: float = minf(title_h,r.size.y-h)
 	var y: float = r.position.y+maxf(0,(r.size.y-step-h)*0.5)
-	var span: float = 276 if pages > 1 and r.size.x > 350 else r.size.x-15
-	words(Rect2(x+8,y,span,step),heading,34,PAPER,true,1)
+	var span: float = r.size.x-15
+	words(Rect2(x+8,y,span,step),heading,34,PAPER,true,1,2)
 	words(Rect2(x+6,y+step,r.size.x-13,r.end.y-y-step),meta,25,PAPER,false,1,2)
 
 func effects(card: Dictionary) -> Array[Dictionary]:
@@ -442,7 +442,7 @@ func side_card(card: Dictionary, r: Rect2, before: Dictionary = {}) -> void:
 	var star: String = _star_line(card)
 	var star_h: float = _block_height([star],note_pt,w,scale) if star != "" else 0.0
 	for i: int in footnotes.size():
-		var text: String = footnotes[i].replace("  ",":")
+		var text: String = footnotes[i].replace("  ",": ")
 		var h: float = _block_height([text],note_pt,w,scale)
 		if y+h+star_h > note_bottom:
 			break
@@ -474,13 +474,20 @@ func _marked(box: Rect2, text: String, old: String, pt: int, scale: float) -> vo
 		var x: float = box.position.x
 		var base: float = y+(_body.get_ascent(px)-_body.get_descent(px))/2
 		at = text.find(line,at)
-		for c: String in line:
-			var hot: bool = changed.has(at)
-			Cut.ink(self,_body,Vector2(roundf(x),roundf(base)),c,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN if hot else INK)
+		var start := 0
+		while start < line.length():
+			var hot := changed.has(at+start)
+			var end := start+1
+			while end < line.length() and changed.has(at+end) == hot:
+				end += 1
+			x = box.position.x+width(_body,line.left(start),px)
+			var run := line.substr(start,end-start)
+			Cut.ink(self,_body,Vector2(roundf(x),roundf(base)),run,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN if hot else INK)
 			if hot:
-				Cut.ink(self,_body,Vector2(roundf(x)+1,roundf(base)),c,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN)
-			x += width(_body,c,px)
-			at += 1
+				Cut.ink(self,_body,Vector2(roundf(x)+1,roundf(base)),run,HORIZONTAL_ALIGNMENT_LEFT,-1,px,GREEN)
+			start = end
+		x = box.position.x+width(_body,line,px)
+		at += line.length()
 		audit.append({"layer":layer,"text":line,"rect":Rect2(box.position.x,y-px*0.5,x-box.position.x,px),"box":box,"size":px,"cut":false})
 		y += advance
 

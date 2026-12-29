@@ -374,12 +374,16 @@ func row(cards: Array, area: Rect2, prefix: String = "foe") -> void:
 		return
 	var pitch: float = minf(area.size.x/total,174.0)
 	var start: float = area.get_center().x-pitch*total/2
+	var boxes: Array[Rect2] = []
+	for i: int in cards.size():
+		boxes.append(Rect2(start+starts[i]*pitch,area.position.y+24,cards[i].cells*pitch,area.size.y-24))
+	var labels := item_labels(cards,boxes) if prefix == "foe" and view.phase != "seen" else []
 	for i: int in cards.size():
 		var c: Dictionary = cards[i]
-		var rect := Rect2(start+starts[i]*pitch,area.position.y+24,c.cells*pitch,area.size.y-24)
+		var rect := boxes[i]
 		var art: Rect2 = rect
-		if prefix == "foe" and view.phase != "seen":
-			art = named_item(c,rect)
+		if not labels.is_empty():
+			art.size.y = named_item(c,labels[i]).size.y
 		item(c,art.grow(-6),false,area.position.y+17)
 		target(prefix+str(i),rect,{},"",foe_card(c) if view.phase != "seen" else c)
 
@@ -393,11 +397,32 @@ func foe_card(c: Dictionary) -> Dictionary:
 		d["foe_money"] = int(tonight.money)
 	return d
 
+## 相邻的标签共用格间空白，按最长单词分配；物品和点击区仍对准原格。
+func item_labels(cards: Array, boxes: Array[Rect2]) -> Array[Rect2]:
+	var widths: Array[float] = []
+	for c: Dictionary in cards:
+		var need := 0.0
+		for token: String in str(c.name).split(" "):
+			need = maxf(need,width(_cut,token,30 if large else 24))
+		widths.append(need+5)
+	var labels: Array[Rect2] = []
+	for i: int in boxes.size():
+		var box := boxes[i]
+		var left: float = box.position.x if i == 0 else maxf(box.position.x-maxf(0,widths[i]-box.size.x),labels.back().end.x+5)
+		var right := box.end.x
+		if i+1 < boxes.size():
+			right = minf(right,boxes[i+1].end.x-widths[i+1])
+		if left < box.position.x and right-box.position.x >= widths[i]:
+			left = box.position.x
+		right = maxf(right,left+widths[i])
+		labels.append(Rect2(left,box.position.y,right-left-5,box.size.y))
+	return labels
+
 func named_item(card: Dictionary, rect: Rect2) -> Rect2:
 	var label: String = card.name
-	var two: bool = width(_cut,label,30 if large else 24) > rect.size.x-16
+	var two: bool = width(_cut,label,30 if large else 24) > rect.size.x
 	var h: float = (76 if large else 61) if two else (45 if large else 41)
-	var box := Rect2(rect.position.x+8,rect.end.y-h,rect.size.x-16,h)
+	var box := Rect2(rect.position.x,rect.end.y-h,rect.size.x,h)
 	words(box,label,27,INK,true,1,2 if two else 1)
 	return Rect2(rect.position,Vector2(rect.size.x,rect.size.y-h))
 

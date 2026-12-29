@@ -180,7 +180,7 @@ static func ink(c: CanvasItem, face: Font, pos: Vector2, line: String, align: Ho
 	c.draw_string(face,pos,line,align,span,point,color)
 
 static func coin_text(n: int) -> String:
-	return "1 coin" if n == 1 else "%d coins" % n
+	return Plural.of(n,"coin")
 
 ## 截图、无头绘制一起查。每页单独清空，错误保留原句以便定位。
 static func check_english(page: String) -> int:

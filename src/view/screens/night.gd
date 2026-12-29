@@ -39,9 +39,18 @@ func paint() -> void:
 	if foe != "":
 		foe_corner(foe)
 	var w: float = width/maxi(1,columns.size())
+	var first_width := w
+	if columns.size() == 2:
+		# 先给较长的一栏让空间；两栏各自按真实换行数算高度。
+		var least := 999
+		for left: int in range(int(width*0.32),int(width*0.68),10):
+			var n := maxi(max_rows(columns[0][1],left-70),max_rows(columns[1][1],width-left-70))
+			if n < least or (n == least and absf(left-w) < absf(first_width-w)):
+				first_width = left
+				least = n
 	var lowest: float = 250.0
 	for i: int in columns.size():
-		var col := Rect2(30+i*w,0,w-20,0)
+		var col := Rect2(30+i*first_width,0,(first_width if i == 0 else width-first_width)-20,0)
 		heading(columns[i][0],180,col)
 		lowest = maxf(lowest,list_lines(columns[i][1],Rect2(col.position.x,250,col.size.x,500),INK))
 	if foe != "":
@@ -145,7 +154,7 @@ func card_bottom() -> float:
 func tomorrow_pictures(lines: Array, top_y: float) -> void:
 	var joined: String = "".join(lines.map(func(l: Variant) -> String: return str(l)))
 	var pics: Array[String] = []
-	if joined.contains("+1 slot") or joined.contains("+1 slot"):
+	if joined.contains("+1 slot"):
 		pics.append("night-slot")
 	if joined.contains("Merge"):
 		pics.append("night-merge")

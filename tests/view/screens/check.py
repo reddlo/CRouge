@@ -123,7 +123,7 @@ def live_groups(project):
     main_flow = ("main-flow", ["--max-fps", "120", "--quit-after", "8000", "-s", "res://tests/view/screens/main_flow.gd", "--",
                                "--windowed", "--proof", proof.as_posix(), "--data", (proof / "saves").as_posix()])
     real = [("real" + ("-large" if extra else ""), ["--fixed-fps", "60", "--quit-after", "2000",
-             "-s", "res://tests/view/screens/smoke.gd", "--", "--real", *extra]) for extra in ([], ["--large"])]
+             "-s", "res://tests/view/screens/smoke.gd", "--", "--real", *extra, "--data", (proof/("saves-large" if extra else "saves-normal")).as_posix()]) for extra in ([], ["--large"])]
     s = screen_test
     return {
         # 量过的单项用时（四组同跑时）：arrange_real 108、choice_marks_check 78、four_lines 63、live 47，其余都在 25 秒以内

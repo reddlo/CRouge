@@ -51,7 +51,7 @@ static func effect(line: Dictionary) -> String:
 
 func setup(data: Dictionary, status: String = "") -> void:
 	card = data
-	live = Copy.clean(status)
+	live = status
 	_status = live.split("\n",false)
 	_lines = Copy.rows(data)
 	_star_row = _star()
@@ -171,7 +171,7 @@ func _star() -> String:
 		var tier := clampi(int(info.get("tier",3)),0,3)
 		var active := bool(info.get("on",int(card.get("tier",0)) >= tier))
 		var said: String = Copy.pov_text(str(info.text)) if Copy.foe_view(card) else str(info.text)
-		return "" if active else Copy.star_line(Cut.TIERS[tier],Copy.clean(said))
+		return "" if active else Copy.star_line(Cut.TIERS[tier],said)
 	return ""
 
 func _draw() -> void:
@@ -294,8 +294,8 @@ func _flaw_info(x: float, w: float) -> void:
 	var mid := (HEAD+_tag_h+size.y-21)*0.5+20
 	var title := "Flaw · "+str(flaw.get("name",""))
 	_print(title,Rect2(x,mid-80,w,52),Cut.px(30),Cut.FOE)
-	_print(Copy.clean(str(flaw.get("clause",""))),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
-	_print(Copy.clean(str(flaw.get("off",""))),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
+	_print(str(flaw.get("clause","")),Rect2(x,mid-26,w,52),Cut.px(29),Cut.INK)
+	_print(str(flaw.get("off","")),Rect2(x,mid+28,w,52),Cut.px(26),Cut.INK)
 
 ## 强化说明一条一行：从本事小标签下面算起（大字号时标签折行变高，原来按卡头 86 算会压住第一行强化说明）。
 func dent_rects(x: float, w: float) -> Array[Rect2]:

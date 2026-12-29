@@ -140,7 +140,7 @@ func interact_sample(page: Screen, n: String) -> int:
 		await process_frame
 		await process_frame
 	if n == "rejected":
-		page.show_error("「浆糊罐」里面要存东西，放不进别的物品")
+		page.show_error("Paste Jar saves weight inside. It can't hold an item.")
 		await process_frame
 		await process_frame
 	return 0
