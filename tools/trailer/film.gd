@@ -52,7 +52,7 @@ func _process(_delta):
 	while idx+1 < shots.size() and shots[idx+1].at <= time:
 		idx += 1
 	shot = shots[idx]
-	duration = (shots[idx+1].at if idx+1<shots.size() else 62)-shot.at
+	duration = (shots[idx+1].at if idx+1<shots.size() else 60)-shot.at
 	if idx != current:
 		source = []
 		if shot.take in casts:
@@ -81,14 +81,12 @@ func _process(_delta):
 					sound.speak(shot.who," ".join(shot.say))
 				elif shot.take=="wall":
 					sound.ui_event("page")
-				elif shot.take=="portrait":
-					sound.speak(shot.who,shot.text)
 		current = idx
-	if shot.take=="title" and absf(time-57.5)<.0001:
+	if shot.take=="title" and absf(time-55.5)<.0001:
 		sound.finish_ending(true)
-	if absf(time-61)<.0001:
+	if absf(time-59)<.0001:
 		sound._mix.fire("dip",0,1.18)
-	if absf(time-59.5)<.0001:
+	if absf(time-57.5)<.0001:
 		sound._mix.fire("roll",0,.89)
 	var age: float = time-shot.at
 	if source:
@@ -108,6 +106,15 @@ func _process(_delta):
 			actor.set_pose(1.0,actor._pulse,actor._tension)
 			actor.pivot_offset = actor.size*.5
 			actor.scale *= shot.boost
+			if shot.has("offset"):
+				live._rack.visible = false
+				actor.position.y += shot.offset[1]
+				actor.position.x = live.frame.item_rect(live.replay.cards[shot.spot]).position.x+shot.offset[0]
+				# Let the glove catch the returning square behind its colored rim.
+				if shot.take == "gulp":
+					actor.z_index = 3
+				elif shot.take == "push":
+					live._items["1:7"].hide()
 		if prev > clock or clock-prev > .14 or n == 0 or age == 0 and prev == 0:
 			audible = -1
 			while audible+1 < live.replay.score.hits.size() and live.replay.score.hits[audible+1]<clock-.0005:
@@ -116,7 +123,7 @@ func _process(_delta):
 		while audible+1 < live.replay.score.hits.size() and live.replay.score.hits[audible+1]<=clock+.0005:
 			audible += 1
 			var e: Dictionary = live.replay.score.events[audible]
-			if (time >= 36.7 and time < 37) or (time < 4 and e.k != "落"):
+			if (time >= 37.5 and time < 38) or (time < 2 and e.k != "落"):
 				continue
 			sound.battle_event(e)
 			if e.k in ["落","声","崩","沾","减","变","钉","移","挡","口"]:
@@ -153,14 +160,15 @@ func sample_clock() -> float:
 	return source[-1][1]
 
 func caption():
-	if not shot.has("text") or shot.take in ["title","portrait","card"]:
+	if not shot.has("text") or shot.take in ["title","card"]:
 		return
 	var text: String = shot.text
 	var c := Vector2(960,448)
 	var pt := 100
 	var color := Cut.INK
-	if time >= 11 and time < 14:
-		c = Vector2(539,928)
+	if time >= 9.5 and time < 12.5:
+		c = Vector2(650,929)
+		pt = 88
 	elif shot.take in ["map","shop"]:
 		overlay.draw_rect(Rect2(1276,0,644,1080),Cut.FOE)
 		Cut.text(overlay,"By day,",Rect2(1292,305,607,186),153,Cut.PAPER,true)
@@ -170,11 +178,13 @@ func caption():
 		c = Vector2(960,271)
 		pt = 127
 	elif shot.take=="night":
-		c = Vector2(287,479)
-		pt = 75
+		overlay.draw_rect(Rect2(0,0,644,1080),Cut.ME)
+		Cut.text(overlay,"By night,",Rect2(12,305,620,186),153,Cut.PAPER,true)
+		Cut.text(overlay,"fight.",Rect2(12,491,620,218),201,Cut.PAPER,true)
+		return
 	elif shot.take in ["nest","merge"]:
 		c = Vector2(960,142)
 		pt = 133
-	c.y -= 16*(1-smoothstep(.0,.12,time-shot.at)) if shot.at not in [12,13] else 0
+	c.y -= 16*(1-smoothstep(.0,.12,time-shot.at)) if shot.at not in [10.5,11.5] else 0
 	var w := Cut.title().get_string_size(text,0,-1,pt).x+8
 	Cut.text(overlay,text,Rect2(c-Vector2(w,pt*1.3)*.5,Vector2(w,pt*1.3)),pt,color,true)

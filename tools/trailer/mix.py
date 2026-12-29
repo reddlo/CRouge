@@ -5,6 +5,10 @@ from cue import compose, RATE
 from music import meter
 
 
+GROUPS = [(10,11,12), (35.625,36.5,37.125), (53.25,53.75,54.25)]
+COUNTS = [(t, hold) for group in GROUPS for t,hold in zip(group,(.095,.18,.23))]
+
+
 def ride(track, points):
     """Linearly interpolate a short list of fader moves, in seconds."""
     samples, levels = zip(*points)
@@ -18,25 +22,26 @@ def balance(game, score):
     lead = round(.012*RATE)
     game = np.pad(game[lead:], ((0, lead), (0, 0)))
     game = ride(game, [
-        (0,1.), (1.95,1.), (2.24,1.), (4.55,1.23), (5.25,1.23), (6,.94),
-        (10.94,.94), (11.46,1.22), (13.76,1.22), (14,1.), (19.9,1.),
-        (20,1.26), (26.55,1.26), (27,.89), (29.96,.89), (30.2,.68),
-        (32,.78), (32.5,1.22), (34.5,1.22), (35,.82), (36.7,.82),
-        (36.74,0), (36.97,0), (37,1.59), (47.8,1.59), (48,.88),
-        (49.9,.88), (50,1.12), (54.65,1.12), (55,.69), (55.93,.69),
-        (56,1.21), (56.17,1.), (56.22,0), (56.46,0), (56.495,1.14),
-        (57.32,1.14), (57.5,1.45), (59.35,1.45), (59.5,1.38), (61.7,1.24),
-        (62,0)])
+        (0,1.), (1.95,1.), (2.55,1.39), (3.26,1.39), (4,.94),
+        (9.44,.94), (9.96,1.22), (12.26,1.22), (12.5,1.), (18.9,1.),
+        (19,1.26), (25.55,1.26), (26,.89), (28.45,.89), (28.6,.68),
+        (30,.78), (30.5,1.22), (31.5,1.22), (32,.82), (35.2,.82),
+        (35.56,1.26), (37.46,1.26), (37.5,0), (37.97,0), (38,1.59),
+        (47.3,1.59), (47.5,.88), (48.4,.88), (48.5,1.12), (51.9,1.12),
+        (51.95,0), (52.21,0), (52.245,1.16), (52.8,1.16), (53,1.38),
+        (54.67,1.38), (55,1.45), (57.35,1.45), (57.5,1.38), (59.7,1.24),
+        (60,0)])
     score = ride(score, [
-        (0,0), (3.963,0), (4,1), (11,.88), (11.35,.69), (13.6,.69),
-        (14,.93), (19.5,.97), (20,.78), (24,.78), (26.3,.83), (27,.95),
-        (34.5,.97), (36.5,1), (36.73,0), (37,0), (37.2,1.04), (48,1.04),
-        (50,.89), (55.9,.96), (56.14,.89), (56.21,0), (56.56,0), (57.45,.81),
-        (58.5,.93), (60,.93)])
+        (0,0), (1.963,0), (2,1), (9.5,.88), (9.85,.69), (12.1,.69),
+        (12.5,.93), (18.5,.97), (19,.78), (23,.78), (25.3,.83), (26,.95),
+        (32,.97), (35.3,1), (35.6,.86), (37.46,.86), (37.5,0), (38,0),
+        (38.2,1.04), (47.5,1.04), (48.5,.89), (51.7,.96), (51.9,.89),
+        (51.95,0), (52.4,0), (52.49,.97), (53,.72), (54.4,.72),
+        (54.5,1.), (55.5,.93), (60,.93)])
     # Match the volume envelope in docs/design/09-audio.md. Original game
     # rain and hit sounds are already ducked in the Movie Maker stem.
     envelope = [(0,1.)]
-    for t, hold in [(11.5,.095),(12.5,.18),(13.5,.23)]:
+    for t, hold in COUNTS:
         envelope.extend([(t,1.),(t+.03,.35),(t+hold,.35),(t+hold+.17,1.)])
     return game + ride(score, envelope)
 
@@ -49,7 +54,7 @@ def limit(x, cap):
     gain = np.minimum(1., cap/np.maximum(1e-8,peaks))
     # Link the strokes within each call. The second or third stroke may be
     # louder, but it must not suddenly change the gain of the whole mix.
-    for t, end in [(11.5,.095),(12.5,.18),(13.5,.23)]:
+    for t, end in COUNTS:
         a, b = round(t*200)-2, round((t+end)*200)
         gain[a:b] = np.minimum(gain[a:b], gain[a:b].min()*1.39)  # within 3 dB
         gain[a-5:a] = np.minimum(gain[a-5:a],np.linspace(1.,gain[a],5))
@@ -61,11 +66,11 @@ def limit(x, cap):
 
 def mix(folder, movie, ff):
     path = folder/"effects.wav"
-    ff("-i",movie,"-vn","-ar",str(RATE),"-ac","2","-t","62","-c:a","pcm_f32le",path)
+    ff("-i",movie,"-vn","-ar",str(RATE),"-ac","2","-t","60","-c:a","pcm_f32le",path)
     game, rate = sf.read(path, dtype="float32")
     score = compose()
     sf.write(folder/"One-marble-short.wav",score,RATE,subtype="FLOAT")
-    assert rate == RATE and game.shape == score.shape == (62*RATE,2)
+    assert rate == RATE and game.shape == score.shape == (60*RATE,2)
     track = balance(game, score)
     gain = -14.-meter(track)[0] + 1.25
     cap = .72

@@ -90,25 +90,19 @@ func _draw():
 			var lift := 1.0-smoothstep(.0,.11,sec)
 			draw_set_transform(Vector2(960,540+36*lift),-.056,Vector2(1-.06*lift,1-.17*lift))
 			Cut.text(self,shot.text,Rect2(box.position-Vector2(960,540),box.size),pt,PAPER if dark else INK,true)
-		"portrait":
-			sky(.5)
-			world.new_water(self,margin,89)
-			UI.draw(self,"night-stage",Rect2(0,846,1080,96))
-			_tight(portrait(shot.who,"idle",true),Rect2(87,87,815,784))
-			Cut.text(self,"This side",Rect2(974,295,854,175),163,INK,true)
-			Cut.text(self,"never moves.",Rect2(960,473,903,189),159,PLUM,true)
 		"neighbor":
 			sky(.5)
 			world.new_water(self,margin,102)
 			var p := Vector2(393,881)
 			UI.draw(self,"night-stage",Rect2(36,868,726,77))
-			var swap := sec > 1.54
+			var swap := sec > 1.43
 			var mood_now: String = shot.pose if swap else "idle"
-			var bump := 14.0*sin(PI*clampf((sec-1.47)*4,0,1))
+			var bump := 14.0*sin(PI*clampf((sec-1.36)*4,0,1))
 			draw_set_transform(p-Vector2(0,bump),.024*sin(3*sec))
 			_tight(portrait(shot.who,mood_now,true),Rect2(-318,-753,636,753))
 			draw_set_transform(Vector2.ZERO)
 			UI.draw(self,"shop-dialog",Rect2(796,221,1082,574))
+			Cut.text(self,shot.name,Rect2(856,81,966,120),109,PLUM,true)
 			var lines: Array = shot.say
 			for i in lines.size():
 				var y := 500+(i-(lines.size()-1)*.5)*118
@@ -131,21 +125,23 @@ func end_title():
 	var fall := pow(clampf(sec*2,0,1),2)
 	var bounce := sin(12*settle)*exp(-3.3*settle)
 	var angle := -.14*(1-fall)+.055*bounce
-	var water := 70+22*sin(8*settle)*exp(-1.4*settle)
+	var water := 110+22*sin(8*settle)*exp(-1.4*settle)
 	var pivot := Vector2(950,606)
 	world.new_water(self,margin,water)
-	draw_texture_rect(world.layer(2),Rect2(0,101,1920,1080),false)
-	draw_set_transform(pivot+Vector2(0,101),angle)
+	draw_texture_rect(world.layer(2),Rect2(0,147,1920,1080),false)
+	draw_set_transform(pivot+Vector2(0,147),angle)
 	draw_texture_rect(Art.scene(V3+"title-plank.png"),Rect2(-pivot,Vector2(1920,1080)),false)
 	draw_set_transform(Vector2.ZERO)
 	var level := world.waterline()+water
 	draw_rect(Rect2(0,level,1920,1080-level),Color(WATER,.72))
 	draw_rect(Rect2(0,level-3,1920,6),Color("#e3faff"))
-	var rise := -450*(1-fall)-48*bounce
-	draw_texture_rect_region(Art.scene(V3+"title-logo.png"),Rect2(552,42+rise,816,293),Rect2(141,126,1453,522))
+	var rise := -490*(1-fall)-26*bounce
+	var logo := Art.scene(V3+"title-logo.png")
+	for offset in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN,Vector2.ZERO]:
+		draw_texture_rect_region(logo,Rect2(Vector2(439,28+rise)+offset*2.4,Vector2(1058,343)),Rect2(141,126,1453,522))
 	if sec > 2.5 and sec < 4.21:
 		var u := pow(clampf((sec-2.5)/1.4,0,1),1.6)
-		var p := Vector2(109+u*1600,409+u*451)
+		var p := Vector2(109+u*1600,455+u*451)
 		if sec>3.90:
 			var t := sec-3.90
 			p += Vector2(935*t,342*t+2050*t*t)
