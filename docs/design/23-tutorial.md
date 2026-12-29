@@ -63,3 +63,107 @@
 - 1280×720 到 4K、大字号不出框，提示不盖住它指的东西。
 - 对战结果、同种子的货和事件与接引导前逐条一样。
 - 两位没看过设计的新玩家试第 1、2 天，由统筹安排，答上面四件事和「看完马上知道该点哪儿吗」。
+
+---
+
+## 四、做成了什么样（reddlo/v2-guide，12-30）
+
+上面三节是方向和底线，这一节记实际做出来的样子，和代码对不上的地方以这一节为准。
+
+### 先玩了一遍，新玩家卡在哪儿
+
+用 `tools/guide/walk.py`（独立桌面里开真外壳，种子 6）从新档玩第 1、2 天记下的：
+
+1. 标题后一页字，然后直接到三张去处卡。不知道商店是干嘛的，10 个金币该花在哪儿。
+2. 商店里点一件、点 Buy，东西自己上了架。没有任何地方说「挂哪一格有区别」，架子底下的 Inner x1、Middle x2 很小。
+3. 傍晚前那页写着「Be 180 heavier to fill tonight」，没人解释。对手的架子就摆在这页上，但没人说可以点开读。
+4. 战斗全自动，只有顶上一句话。自己的东西什么时候动了、对面对我做了什么，第一场看不出来。
+
+### 开场小课
+
+- 进法：点 New run 时只看小课自己上没上完或跳过（设置里的 `lesson_done`）。有旧存档、打过几局都照样上。`--no-first`、`--autoplay` 不上。标题那页「How to win」撤了。
+- 那一页是 `src/view/screens/lesson.gd`，里面嵌一块真的战斗画面。玩家每挂一次、挪一次，`src/shell/lesson_fight.gd` 就按当下的摆法调规则引擎算一场，战斗画面播这份日志。另起一份用完就扔的状态，不碰这一局的随机数和存档。
+- 物品：Bowl Stack（一摞碗）。第 1 天摞类真会买到，1 格，卡面只有一句 `Every 4s: drop a 7 block.`，掉方块。
+- 架子给满 9 格，三段都在。真的第 1 天只有 5 格，所以第 1 天第一屏补一条提示说今天几个钩子（见下表 g00）。
+- 走错不了：全看引擎算出来两边各压了多少。没放到格子上，东西回原处；只挪到同一段，Mat 说还是一样重；一上来就挂在外面，对面挂上以后直接更重，不用再挪；挪到中间那段说 x2。
+- 三秒没动手，那件东西的虚影自己从话框走到第一个钩子，一遍一遍演；关了动效是一条虚线加箭头。
+- 桶上方那句「Fill 3 buckets first to win.」到装桶那一拍才挂出来；每装满一桶，桶旁边蹦一个大数字。
+- 设置里的按钮改成「Replay the lesson」：标题上点当场重看、看完回标题；一局打到一半点的不打断这一局，下回开新局再上。
+
+| 拍 | 玩家做什么 | Mat 说 |
+|---|---|---|
+| 1 | 把话框里那件拖到自己架子任意一格 | I'm stuck under here. Drag that up to a hook for me. / Now don't touch it. Watch it fill up. / See? It works by itself. All you do is pick the hook. |
+| 2 | 对面最里面挂上同一件，两边各掉一块，板子平。把自己那件往外拖 | I had one more. It's on the other side now. / Same weight on both sides, so the board stays flat. Now drag yours to the far end. / Same block. Out there it counts x3. |
+| 3 | 看沾水、装满第一桶（放慢），后两桶原速 | You're heavier, so your bucket fills. / That's one. Fill three and you win. |
+| 4 | 点 Start day 1 | That's all I know. Go buy something. I'll be here. |
+
+歪路上的几句：Still even. Go farther out. / Same block as theirs. Yours is farther out, so it counts x{n}. / Okay. Watch.
+
+### 第一局的逐步提示
+
+- 谁来挑：外壳的 `src/shell/guide.gd`。骨架（RunFlow）不认识引导，只是原样带着 `state["guide"]`；画面数据里的 `guide` 由外壳在骨架算完以后另加。所以带不带引导，同一个种子的每一步状态逐项一样（测试里逐步比过）。
+- 收掉的规矩：做到（步骤 `done` 里的动作，或界面报来「看过了」）记 done / seen；没做就离开这一页记 left。收掉的不再出现。真做到的还记进跨局记录，这一局没打完又重开，做到过的不再教。
+- 只在第一局出（还没打完过一局）。牌子上的 Skip 点一次整套关掉，这一局、重进、再开一局都不出。
+- 旧存档没有引导状态：从当天算起，哪天开始教的算哪天的，前几天的当作学过。
+- 指的东西这一屏没有（被卖了、弹层盖着），这条先不画，不乱指。牌子不盖它指的东西：货架和去处的牌子放在旁边，主按钮的牌子放在它下面。
+- 说明类的一条（g00）牌子上多一个 OK。
+
+| 编号 | 哪天、哪页 | 什么时候出 | 字 | 怎么收 |
+|---|---|---|---|---|
+| g00 | 1，路口第 1 步 | 头一回看到自己的架子 | {n} hooks today. You get one more each day. | 点 OK，或走了 |
+| g01 | 1，路口 | 有商店可去 | Pick a place. Try a shop first. | 选了去处 |
+| g02 | 1，商店 | 有买得起的货 | Tap an item to read it. Then buy it.（点了一件以后改指 Buy） | 买了一件 |
+| g03 | 1，商店 | 刚买的那件还能往倍数更高的一段挪 | Drag it farther out. It counts more there. | 挪了 |
+| g05 | 1，傍晚前 | 对手有物品 | Tonight's rival. Tap its item to read it. | 点了或停在它的物品上，或开打 |
+| g06 | 1，战斗 | 晚上那一场 | 停三下，见下 | 打完 |
+| g20 | 2，路口第 1 步 | 总出 | Tap Rival to check tonight's rival early. | 打开看了，或走了 |
+| g09 | 2 起，商店、路口、傍晚前 | 真有两件一样、能合成 | Drag one onto its twin to merge them. | 合了 |
+| g11 | 2 起，事 | 有两个以上选项，底下真有小字 | Small text shows what each choice gives you. | 选了 |
+| g21 | 2，傍晚前 | 总出，指「Be N heavier」那句 | Be this much heavier, or no bucket fills. | 开打 |
+| g16 | 3 起，商店、路口、傍晚前 | 有空着的大件和放得进去的小件（问过骨架） | Drag a small item into this big one. | 放进去了 |
+| g12 | 3 起，挑一件 | 是给委托挑容器 | Pick an item to carry the delivery. | 挑了 |
+| g13 | 3 起，路口 | 手上有委托 | Tap Deliveries to see where it goes. | 打开看了，或走了 |
+| g14 | 4 起，选木板 | 有木板可选 | Pick a plank, then pick a zone for it. | 铺了 |
+| g18 | 5 起，商店 | 有配件卖，或手上有散件 | Parts change what an item does. Try one. | 装了，或走了 |
+| g19 | 8，战斗 | 有钉子 | 开场停一下，见下 | 打完 |
+
+战斗里停一下说的话（头一次出现时停，点一下继续，牌子上也有 Skip）：
+
+- 自己的物品第一次触发：Your {item} just triggered.
+- 谁的桶先沾水：Your bucket is in the water. Stay heavier. / Their bucket is filling. Get heavier to stop it.
+- 对面第一次减速或封住你：{foe} slowed your {item}. / {foe} froze your {item}.
+- 第 8 晚开场：Nails hold the board. Get heavier to pop them.
+
+### 旧 19 条逐条的去留
+
+| 旧编号 | 旧的字 | 现在 |
+|---|---|---|
+| g01 | Pick a place. Try a shop first | 留，加句号 |
+| g02 | Tap an item to buy it | 改：点一下是看说明，买要再点 Buy，所以改成「Tap an item to read it. Then buy it.」 |
+| g03 | Drag it to a free slot | 改：买下的东西自己会上架，不用拖。换成往外拖一格（把小课里学的 x2 用一次） |
+| g04 | Put the Mouse Trap right of the Wooden Egg | 删：写死两件物品，货架上不一定有 |
+| g05 | Tap here to see tonight's rival | 改：傍晚前那页对手的架子本来就摆着，改成点它的物品读说明。白天随时能看这件事挪到第 2 天第一屏（g20） |
+| g06 | Fill 3 buckets first to win | 删这句（小课说过了），换成战斗里停三下 |
+| g07、g08 | 战后页的两条 | 删：战后页已经没了 |
+| g09 | Drag two of the same together | 留，字改得更像一个动作 |
+| g10 | Merged! It's a level higher | 删：是一句知识，清早那页说过 |
+| g11 | Small text shows what you get | 留，从第 2 天起；原来清早的「帮忙」那页并到这里 |
+| g12 | Put the delivery inside an item | 留，字照现在的页面改 |
+| g13 | Deliver it on time | 改成指委托单那颗按钮 |
+| g14、g15 | 木板两条 | 并成一条 |
+| g16 | Small items fit inside big ones | 改成一个动作，指那件大的 |
+| g17 | The small one triggers too | 删：是一句知识，清早那页说过 |
+| g18 | Parts change what it does | 留，加「Try one.」 |
+| g19 | Pop the nails first | 留，改成第 8 晚开场停一下 |
+
+### 清早的说明页
+
+一天一页、一图一句，只说今天多了什么：第 2 天合成，第 3 天放进去，第 4 天木板，第 5 天配件，第 7 天钉子（照旧，带一句怎么准备）。「现在就能试」那行和 Try it 按钮拿掉，怎么做归逐步提示。原来第 2 天连着弹的「装水要重够多」「帮邻居」两页不在清早出：前一条在第 2 天傍晚前指着那句数字说（g21），后一条并到选项的小字那条（g11）。新的一类物品开了那天，清早那页会多一块说它，这是照旧的。
+
+### 怎么验
+
+- `py -3 tools/test_all.py 外壳 开场`：外壳测试两组。`tests/shell/t_lesson.gd` 真开 main.tscn 点 New run 把小课走完（含歪路、Skip、有旧档、设置里重看、机器人不上）；`tests/shell/t_guide.gd` 新档第 1 天照提示一步步做、中途退出重进、Skip 后不再出、第二局不出、旧存档停在第 4 天、带不带引导同种子逐步一样、每条提示的牌子在画面里且不盖它指的东西。
+- `py -3 tools/guide/check.py`：真外壳、真按钮、headless 两整局并行（一分半上下）。照提示做的那一局要 16 条全亮过、全收掉、战斗里的几句都停过；不理提示的那一局要照常打完。自动玩每换一屏查一次：提示指的地方不在画面上、牌子盖住它指的东西、出了画面，都记成没过。换了提示数据或界面热区以后跑它。
+- `py -3 tools/guide/walk.py 计划.json --res 1280x720,3840x2160`：独立桌面里开真外壳照计划点、拖、截图（不抢焦点、不出声、存档只写临时目录），看画面用。计划里的 `files` 可以先摆一份设置或拷来的旧存档。
+- 自动玩多了两个开关：`--guide` 硬开提示，`--follow` 照提示做；报告里的 `guide`、`coach` 记每条哪一屏亮、怎么收的。
+

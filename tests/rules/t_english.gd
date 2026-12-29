@@ -103,7 +103,13 @@ static func _story() -> Array:
 		for f in ["name", "text", "try"]:
 			out.append(["教学 " + k, str(teach[k].get(f, "")).replace("{fam}", "Rolling")])
 	for s in IO.load_json("res://data/story/guide.json")["steps"]:
-		out.append(["引导 " + str(s["id"]), str(s["text"])])
+		out.append(["引导 " + str(s["id"]), str(s["text"]).replace("{n}", "5")])
+	var guide: Dictionary = IO.load_json("res://data/story/guide.json")
+	for k in guide["lesson"]["say"]:
+		out.append(["小课 " + str(k), str(guide["lesson"]["say"][k]).replace("{n}", "3")])
+	for k in guide["coach"]:
+		if k != "about":
+			out.append(["战斗提示 " + str(k), str(guide["coach"][k]).replace("{item}", "Bowl Stack").replace("{foe}", "Cactus")])
 	var open: Dictionary = IO.load_json("res://data/story/opening.json")
 	for t in open["first_screen"] + open["segs"] + [open["end_choose"]]:
 		out.append(["开局", str(t)])

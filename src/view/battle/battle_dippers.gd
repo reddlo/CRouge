@@ -47,7 +47,8 @@ static func draw(c: Control, f: Frame) -> void:
 			_count(c, f, side)
 		var goal := goal_rect(side,pos,turn*f.power)
 		_dry(c,f,side,goal.position+Vector2(154,0))
-		if f.game.day<=3 or f.tick<=30 or need!=3:
+		# 开场小课：这句话留给 Mat 在装桶那一拍说，之前先不挂（options.hide_goal）
+		if (f.game.day<=3 or f.tick<=30 or need!=3) and not f.game.options.get("hide_goal",false):
 			Cut.text(c,f.game.goal(side),goal,Cut.px(28),Cut.INK)
 
 ## 「先装满 3 桶获胜」贴着「我方」牌上沿放，任何倾斜都不压它（试玩五 0282）；

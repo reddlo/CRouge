@@ -580,7 +580,7 @@ def p3_1_guide_order():
     g = load("data", "story", "guide.json")
     assert set(g["days"]) == {"1", "2", "3", "4", "5", "8"}, g["days"]   # 教哪一样的名字归卡片线写，这里只看是哪几天
     by = {s["id"]: s["day"] for s in g["steps"]}
-    assert by["g16"] == 3 and by["g17"] == 3 and by["g18"] == 5, by
+    assert by["g16"] == 3 and by["g18"] == 5, by   # g17（套着的那件也触发）是一句知识，23-tutorial 起不单出
     assert not any("长死" in s["text"] or "stuck for good" in s["text"].lower() for s in g["steps"])
 
 
@@ -611,9 +611,13 @@ def p3_9_teach():
     d = load("data", "story", "teach.json")["topics"]
     assert {"merge", "nest", "plank", "lining", "fam5"} <= set(d), set(d)
     for k, v in d.items():  # 多出来的只能是规则页（统筹 12-28）
-        assert k in {"merge", "nest", "plank", "lining", "fam5"} or (v.get("rule") and v.get("day") and v.get("name")), k
+        assert k in {"merge", "nest", "plank", "lining", "fam5"} or (v.get("rule") and v.get("name")), k
     for k, v in d.items():
-        assert "who" not in v and v["text"] and v["pic"] and v["try"], k  # 统筹 12-27：规则直说，不写谁说的
+        assert "who" not in v and v["text"] and v["pic"], k  # 统筹 12-27：规则直说，不写谁说的
+    # 23-tutorial：清早一页一图一句，怎么做交给逐步提示；不在清早出的规则页（margin、help）没有 day。只有钉子那页照旧带 try
+    assert [k for k, v in d.items() if v.get("try")] == ["nails"], [k for k, v in d.items() if v.get("try")]
+    assert d["nails"].get("day") == 7 and not d["margin"].get("day") and not d["help"].get("day")
+    assert sorted(v["day"] for v in d.values() if v.get("day")) == [2, 3, 4, 5, 7], "每天清早最多一页"
     assert "{fam}" in d["fam5"]["text"]
 
 

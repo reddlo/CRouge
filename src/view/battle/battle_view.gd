@@ -10,6 +10,8 @@ signal event_hit(event: Dictionary)
 signal impact_frame(event_index: int, kind: String)
 signal rain_duck_changed(quiet: bool)
 signal pause_requested
+## 玩家点了停顿提示上的 Skip：外壳把整套提示关掉。
+signal guide_skipped
 
 const Cut := preload("res://src/view/common/cut_theme.gd")
 const Item := preload("res://src/view/common/item_view.gd")
@@ -21,6 +23,7 @@ const Dippers := preload("res://src/view/battle/battle_dippers.gd")
 const FX := preload("res://src/view/battle/battle_effects.gd")
 const HUD := preload("res://src/view/battle/battle_hud.gd")
 const Blocks := preload("res://src/view/battle/block_print.gd")
+const Coach := preload("res://src/view/battle/battle_coach.gd")
 const SPEEDS := [0.5, 1.0, 2.0, 4.0]
 const IMPACTS := ["落", "沾", "声", "抢", "断", "离"]
 
@@ -37,6 +40,12 @@ var effective_speed: float:
 		return speed
 var _auto_fast := true
 var _overlay_open := false
+## 开场小课把战斗画面嵌在自己那一页里播：这时鼠标和按键都归那一页，战斗画面自己不接。
+var locked := false
+## 第一场战斗里停一下说的几句（23-tutorial）：coach 是还没到的几拍，guide_hold 是正停着的那一拍，点一下继续。
+var coach: Array = []
+var guide_hold: Dictionary = {}
+var _coach_go := "Click to go on"
 var _remaining := -1.0
 ## 15 第五节：战后页拿掉，收场的结果画在战斗画面上（外壳在 result 那一步调 show_outcome）。
 var outcome: Dictionary = {}
@@ -103,6 +112,8 @@ func _place() -> void:
 
 func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts: Dictionary = {}) -> bool:
 	ready_to_play = false
+	coach = []
+	guide_hold = {}
 	outcome = {}
 	if replay != null and replay.options is Dictionary:
 		replay.options.erase("_outcome")
@@ -159,6 +170,23 @@ func setup(me: Dictionary, foe: Dictionary, logbook: Array, cards: Variant, opts
 	if bool(opts.get("autoplay",true)):
 		play()
 	return true
+
+## 外壳交来这一场要停下来说的话（没有就清掉）。setup 之后调。
+func set_coach(spec: Dictionary) -> void:
+	guide_hold = {}
+	coach = Coach.plan(replay,spec) if ready_to_play and not spec.is_empty() else []
+	_coach_go = str(spec.get("texts",{}).get("go",_coach_go)) if spec.get("texts") is Dictionary else _coach_go
+	_overlay.queue_redraw()
+
+## 停顿提示上点了一下：点在 Skip 上整套关掉，点别处接着放。
+func _coach_click(p: Vector2) -> void:
+	var box: Rect2 = Coach.place(frame,_items,guide_hold).box
+	var skipped := Coach.skip_rect(box).has_point(p)
+	guide_hold = {}
+	if skipped:
+		coach.clear()
+		guide_skipped.emit()
+	play()
 
 func play() -> void:
 	if ready_to_play:
@@ -268,6 +296,10 @@ func _process_battle(delta: float) -> void:
 	# 每桶最短时间以后一晚变长（第 3 天起 1 倍速真看中位 42 到 48 秒）：「1 倍」实际按 1.25 倍走，按钮照写 1 倍
 	var step := delta * pace
 	var time := replay.score.advance(clock,step,speed) if _auto_fast else clock+step*speed
+	if not coach.is_empty() and time >= float(coach[0].t):
+		# 到了要说一句的地方：正好停在那一刻，等玩家点一下
+		time = float(coach[0].t)
+		guide_hold = coach.pop_front()
 	_sample(time)
 	while _audible < frame.index:
 		_audible += 1
@@ -278,6 +310,9 @@ func _process_battle(delta: float) -> void:
 	# 从胜负字第一次出现开始按实秒计时，包含收场动效。手动停帧和战后重放不抢走画面。
 	if replay.state.winner>=-1 and _remaining<0 and outcome.is_empty() and not replay.options.get("review",false):
 		_remaining = 2.0
+	if not guide_hold.is_empty():
+		pause()
+		return
 	if clock >= replay.score.duration:
 		pause()
 		if not _announced:
@@ -345,6 +380,8 @@ func _foreground() -> void:
 		FrameCost.add("战斗条栏", c)
 		if outcome_shown():
 			HUD.draw_outcome(_overlay,frame,outcome)
+		elif not guide_hold.is_empty():
+			Coach.draw(_overlay,frame,_items,guide_hold,_coach_go)
 
 ## 板上已经画出的字和横幅占的框。分量签据此让位，检查据此查两两不相交。
 func taken() -> Array[Rect2]:
@@ -370,7 +407,7 @@ func _ask_pause() -> void:
 	pause_requested.emit()
 
 func _gui_input(event: InputEvent) -> void:
-	if _overlay_open or not ready_to_play:
+	if _overlay_open or not ready_to_play or locked:
 		return
 	if event is InputEventMouseMotion:
 		_pointer(event.position - _stage.position)
@@ -384,7 +421,10 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = false
 			if event.pressed:
-				_click(event.position-_stage.position)
+				if not guide_hold.is_empty():
+					_coach_click(event.position-_stage.position)
+				else:
+					_click(event.position-_stage.position)
 				accept_event()
 
 ## 外壳交来 result 那一步的 body：winner、gain{money,items}、high（已输几次）、high_max（可选）。
@@ -500,13 +540,18 @@ func _show_item(ref: String) -> void:
 	_tip.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _overlay_open or not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
+	if _overlay_open or locked or not ready_to_play or not is_visible_in_tree() or not event is InputEventKey:
 		return
 	if event.keycode == KEY_ALT:
 		frame.alt = event.pressed
 		_redraw()
 		return
 	if not event.pressed or event.echo:
+		return
+	if not guide_hold.is_empty() and event.keycode in [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
+		guide_hold = {}
+		play()
+		get_viewport().set_input_as_handled()
 		return
 	match event.keycode:
 		KEY_SPACE:

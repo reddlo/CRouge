@@ -189,7 +189,7 @@ def check_guide(story, verbs, rep, load):
     ids = set()
     per_day = {}
     for it in g.get("steps", []):
-        per_day.setdefault(it.get("day"), set()).add(it.get("phase"))
+        per_day.setdefault(it.get("day"), set()).add(str(it.get("phase")))   # phase 现在是一串页名
     taught = g.get("days", {})
     for day in per_day:
         if str(day) not in taught:
@@ -207,6 +207,12 @@ def check_guide(story, verbs, rep, load):
         if not it.get("done"):
             rep.errs.append(f"{where}: 要写做对了什么就不再说（done）")
         gate.check_text(t, None, where, rep.errs, rep.warns, digits=True)
+    # 开场小课里 Mat 的话、战斗里停一下说的话：同一道文字闸（23-tutorial）
+    for k, t in g.get("lesson", {}).get("say", {}).items():
+        gate.check_text(t.replace("{n}", "3"), "垫子", f"guide.lesson.{k}", rep.errs, rep.warns)
+    for k, t in g.get("coach", {}).items():
+        if k != "about":
+            gate.check_text(t.replace("{item}", "Bowl Stack").replace("{foe}", "Cactus"), None, f"guide.coach.{k}", rep.errs, rep.warns, digits=True)
 
 
 def check_glossary(story, verbs, rep, load):

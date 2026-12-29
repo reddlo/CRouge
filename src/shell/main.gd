@@ -22,6 +22,7 @@ const Dialog := preload("res://src/shell/dialog.gd")
 const SeenMarks := preload("res://src/shell/seen_marks.gd")
 const Warm := preload("res://src/shell/warm.gd")
 const Lock := preload("res://src/shell/lock.gd")
+const Guide := preload("res://src/shell/guide.gd")
 
 ## 第一局只开图齐了的四族（统筹 2026-12-26 定）。
 const FIRST_FAMS := ["滚", "摞", "溢", "憋"]
@@ -34,6 +35,8 @@ var prefs: Dictionary = {}
 var meta: Dictionary = {}
 var state: Dictionary = {}
 var overlays: Array[String] = []
+var lesson: Dictionary = {}   # 开场小课正开着：{"then": "run"|"title", "n": 第几次}
+var _lessons: int = 0
 var shown: Dictionary = {}
 var boot_ms: int = 0
 var boot: Dictionary = {}  # 启动各段的时刻（引擎开始计时以来的毫秒）
@@ -195,6 +198,8 @@ func current_view() -> Dictionary:
 	return _r
 
 func _current_view_raw() -> Dictionary:
+	if not lesson.is_empty():
+		return Views.lesson(self)
 	if not overlays.is_empty():
 		return Views.overlay(overlays.back(), self)
 	if state.is_empty():
@@ -202,6 +207,7 @@ func _current_view_raw() -> Dictionary:
 	# 动作在后台线程算完时顺手把下一页的画面也算好了（_act_and_view）：主线程不再当场算
 	var v: Dictionary = _prepared.view if is_same(_prepared.get("state"), state) and not (_prepared.view as Dictionary).is_empty() else RunFlow.view(state)
 	_prepared = {}
+	_add_guide(v)
 	v["preview"] = preview_for(state)
 	var phase := str(v.get("phase", ""))
 	if phase in ["battle", "result"]:
@@ -210,6 +216,60 @@ func _current_view_raw() -> Dictionary:
 		if phase == "result":
 			v["shell"]["battle"] = {"me": now.get("me", {}), "foe": now.get("foe", {}), "opts": now.get("opts", {})}
 	return v
+
+
+## 第一局的逐步提示（23-tutorial 第二节）：这一局带着引导状态、玩家没点过 Skip，就把此刻该出的那一条放进画面数据。
+## 骨架算画面时不管它（RunFlow 不认识引导），在这里另加。
+func _add_guide(v: Dictionary) -> void:
+	v.erase("guide")
+	if guide_live() and not worker.busy():
+		var h := Guide.hint(state)
+		if not h.is_empty():
+			v["guide"] = h
+
+
+## 这一局此刻出不出提示。
+func guide_live() -> bool:
+	return Guide.on(state) and not bool(prefs.get("guide_done", false))
+
+
+## 新开的局、接着打的旧局要不要带引导：只在第一局（还没打完过一局），没点过 Skip；自动玩和测试默认不带（--guide 可以硬开）。
+func guide_wanted() -> bool:
+	if args.has("guide"):
+		return true
+	return int(meta.get("runs", 0)) == 0 and not bool(prefs.get("guide_done", false)) \
+		and not args.has("no-first") and not args.has("autoplay")
+
+
+## 界面报来「这一条做到了」（看过对手、开过委托单、点了说明上的 OK）。
+func guide_seen(id: String, redraw: bool) -> void:
+	if not guide_live() or not Guide.close(state, id, "seen"):
+		return
+	_guide_keep()
+	store.save_run(state)
+	if redraw:
+		refresh()
+		return
+	# 不整页重画（会把玩家刚打开的那一层关掉）：只把下一条提示递给这一页，那一层关上以后它自己亮出来
+	var next := Guide.hint(state) if not worker.busy() else {}
+	shown.erase("guide")
+	if not next.is_empty():
+		shown["guide"] = next
+	var page: Control = stage.page()
+	if page != null and page.has_method("set_guide"):
+		page.call("set_guide", next)
+
+
+## 真做到的那几条记进跨局记录：这一局没打完又重开，做到过的不再教。
+func _guide_keep() -> void:
+	var have: Array = meta.get("guide", []) if meta.get("guide") is Array else []
+	var grown: Array = have.duplicate()
+	for id: Variant in Guide.learned(state):
+		if not grown.has(id):
+			grown.append(id)
+	if grown.size() != have.size():
+		meta["guide"] = grown
+		store.save_meta(meta)
 
 
 ## 预览（契约四 2.3）：界面拿到的是绑好当前 state 的 Callable，签名 preview(action) -> Dictionary，界面不碰 state。
@@ -390,7 +450,8 @@ func on_action(a: Dictionary) -> void:
 		return  # 上一下还在算（或下一页的图还在读），这一下不收
 	var what := str(a.get("do", ""))
 	if Views.handles(what, self):
-		sound.on_page_turn()
+		if what != "guide_seen":
+			sound.on_page_turn()
 		Views.shell_act(what, a, self)
 		return
 	if state.is_empty():
@@ -424,7 +485,10 @@ func _on_done(tag: String, r: Variant) -> void:
 		_refuse(bad)  # 审查外壳 0：发行包里脚本出错不报，坏状态不许换上去、不许存
 		return
 	var was := str(state.get("phase", ""))
+	var before: Dictionary = state
 	state = r.state
+	if guide_live() and Guide.after(before, _pending, state):
+		_guide_keep()
 	_prepared = {"state": state, "view": r.get("view", {})}
 	if r.get("battle_prep") is Dictionary:
 		stage.prime(r.battle_prep)
@@ -488,6 +552,36 @@ func _settle_pending() -> void:
 		state = {}
 
 
+## 点了「新的一局」（旧的那局已经问过、收好了）：小课没上过就先上小课，上完再真开局。
+func begin_new() -> void:
+	if Views.wants_lesson(self):
+		start_lesson("run")
+	else:
+		new_run()
+
+
+func start_lesson(then: String) -> void:
+	_lessons += 1
+	lesson = {"then": then, "n": _lessons}
+	state = {}
+	overlays.clear()
+	refresh()
+
+
+## 小课上完或跳过：记下来（以后不再自己冒出来），该开局的开局，该回标题的回标题。
+func end_lesson() -> void:
+	if lesson.is_empty():
+		return
+	var then := str(lesson.get("then", "run"))
+	lesson = {}
+	prefs["lesson_done"] = true
+	store.save_settings(prefs)
+	if then == "run":
+		new_run()
+	else:
+		refresh()
+
+
 func new_run() -> void:
 	var seed := int(Time.get_unix_time_from_system() * 1000.0 + Time.get_ticks_usec())
 	if args.has("seed"):
@@ -495,9 +589,13 @@ func new_run() -> void:
 		seed = int(args["seed"]) + int(meta.get("runs", 0))
 	# 开局和头一页的画面在后台线程算（主线程点下去那一帧不卡），算完在 _on_done 换上、存盘、画
 	var m0: Dictionary = meta
+	var with_guide := guide_wanted()
+	var learned: Array = (meta.get("guide", []) as Array).duplicate() if meta.get("guide") is Array else []
 	overlays.clear()
 	worker.start("open", func() -> Dictionary:
 		var s := RunFlow.new_run(seed, "", 0, m0)
+		if with_guide:
+			s["guide"] = Guide.fresh(1, learned)
 		var v := RunFlow.view(s)
 		return {"state": s, "view": v, "warm": Warm.textures(v), "save": true})
 
@@ -507,14 +605,14 @@ func ask_new() -> void:
 	_settle_pending()  # 打完了、记录当时没存上的那一局先补并，别当成没打完的局收走（深查 7）
 	var peek: Dictionary = RunSave.read_json(RunSave.run_path(store.dir)).data
 	if peek.is_empty():
-		new_run()
+		begin_new()
 		return
 	_on_choice = func(i: int) -> void:
 		if i == 0:
 			continue_run()
 		else:
 			store.archive_run()
-			new_run()
+			begin_new()
 	dialog.ask("You have an unfinished run (day %d, %s). A new game ends it, but a copy is kept." % [
 		int(peek.get("day", 0)), Plural.of(int(peek.get("high", 0)), "loss", "losses")], ["Continue run", "New game"])
 
@@ -527,6 +625,9 @@ func continue_run() -> void:
 		state = {}
 		refresh()
 		return
+	if not loaded.get("guide") is Dictionary and guide_wanted():
+		# 旧存档没有引导状态：从当天算起，前几天的当作学过（不在第 4 天冒出第 1 天的提示）
+		loaded["guide"] = Guide.fresh(int(loaded.get("day", 1)), meta.get("guide", []) if meta.get("guide") is Array else [])
 	worker.start("open", func() -> Dictionary:
 		var v := RunFlow.view(loaded)
 		return {"state": loaded, "view": v, "warm": Warm.textures(v), "save": false})
@@ -579,6 +680,7 @@ func _notification(what: int) -> void:
 
 func _crash_title() -> void:
 	crash.hide()
+	lesson = {}
 	state = {}
 	overlays.clear()
 	refresh()

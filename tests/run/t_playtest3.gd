@@ -73,7 +73,8 @@ func p_quest_gain_real() -> void:
 	ok(bad.is_empty(), "托付牌写实给的总数：%s" % "；".join(bad.slice(0, 5)))
 
 
-## 第 9 条：清早那一屏进 view：开了什么、一句话、对着哪件能马上试；第五族写「以后摊上会多出」。看完 morning_read 才清。
+## 第 9 条：清早那一屏进 view：开了什么、一句话；第五族写「以后摊上会多出」。看完 morning_read 才清。
+## 23-tutorial 改：清早只说今天多了什么，一天一页；怎么做、对着哪件试交给第一局的逐步提示，这里不再给。
 func p_morning_screen() -> void:
 	var s := RunFlow.new_run(21, "plain", 0, {})
 	s["day"] = 1
@@ -84,7 +85,8 @@ func p_morning_screen() -> void:
 	ok(m is Dictionary and m["items"].any(func(x): return str(x["what"]) == "merge"), "清早 第二天讲合档 %s" % str(m))
 	if m is Dictionary:
 		var it: Dictionary = m["items"].filter(func(x): return str(x["what"]) == "merge")[0]
-		ok(str(it["line"]) != "" and int(it["try_uid"]) > 0 and str(it["try_text"]) != "", "清早 合档有一句话、对着哪件能马上试")
+		ok(str(it["line"]) != "" and int(it["try_uid"]) == 0 and str(it["try_text"]) == "", "清早 合档只有一句话，不带「现在就能试」（怎么做归逐步提示）")
+		ok((m["items"] as Array).size() == 1, "清早 第二天只有一页（装水、帮忙那两页挪到真碰上的时候）：%d 页" % (m["items"] as Array).size())
 	var r := RunFlow.act(s, {"do": "morning_read"})
 	ok(r["ok"] and RunFlow.view(r["state"])["top"]["morning"] == null, "清早 看完 morning_read 才清")
 	var s3: Dictionary = r["state"]

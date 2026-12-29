@@ -1,5 +1,5 @@
 class_name RunMorning
-## 清早那一屏（14 第 9 条）：这天新开了什么，一句话，对着哪件能马上试。
+## 清早那一屏（14 第 9 条，23-tutorial 改）：这天新开了什么，一页一图一句。怎么做不在这里说。
 ## 存在状态的 morning 里，界面看完发 {"do":"morning_read"} 才清（契约四第三轮补充）。
 
 const LINES := {
@@ -41,23 +41,7 @@ static func _item(s: Dictionary, what: String) -> Dictionary:
 	var tp := _topic(what)
 	var out := {"what": what, "name": str(row[0]), "who": str(tp.get("who", "")), "line": str(tp.get("text", row[1])),
 		"pic": str(tp.get("pic", "")), "try_uid": 0, "try_text": str(tp.get("try", ""))}
-	match what:
-		"merge":
-			for h in s["shelf"] + s["bag"]:
-				var ps: Array = RunSys.merge_partners(s, int(h["uid"]))
-				if not ps.is_empty():
-					out["try_uid"] = int(h["uid"])
-					out["try_text"] = out["try_text"] if out["try_text"] != "" else "Try putting your two %s together" % _name(h)
-					break
-		"nest":
-			for host in s["shelf"] + s["bag"]:
-				if RunScenesData.belly_kind(host) != "空":
-					continue
-				for small in s["shelf"] + s["bag"]:
-					if int(small["uid"]) != int(host["uid"]) and RunShelf.cells_of(small) < RunShelf.cells_of(host):
-						out["try_uid"] = int(host["uid"])
-						out["try_text"] = out["try_text"] if out["try_text"] != "" else "Try dragging %s into %s" % [_name(small), _name(host)]
-						return out
+	# 「现在就能试」和停在哪一件上不在这里给了（23-tutorial）：怎么做由第一局的逐步提示说，清早只说今天多了什么
 	return out
 
 

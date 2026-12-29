@@ -18,11 +18,11 @@ const SOURCE := {
 	"end-grain":"end-swallowed","end-account":"end-swallowed","end-account-short":"end-swallowed","scrap":"shop-dao","spares":"map","dao":"shop-dao","spendable":"shop","shop-first":"shop","lining-only":"shop-dao",
 	"dao-flaw":"shop-dao","dao-parts":"shop-dao","dao-lining":"shop-dao","dents":"shop-long","rejected":"pick","part-held":"shop-dao","lay":"plank","aim":"plank","lay-block":"plank","relocate":"plank","topple":"plank","topple-aim":"plank"
 }
-const REST := ["title","title-save","title-first","title-start","title-dip","title-fill","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two","choices-real1","choices-real2",
+const REST := ["title","title-save","handle","handle-open","handle-all","handle-no-rank","event","event-long","event-reply","event-line","event-aside","event-narration","choices","choices-marks","choices-marks-two","choices-real1","choices-real2",
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain","end-account","end-account-short",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","drop-note","drawer","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","drop-note","drawer","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g05","g09","g12","g13","g14","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"I kept those nails for you. We needed them this morning!"},
 	{"who":"","text":"Flip puts the canteen back on your shelf. The strap has a new patch."},
@@ -41,15 +41,24 @@ static func tutorial(id: String) -> Dictionary:
 	for step: Dictionary in steps:
 		if step.id != id:
 			continue
-		var base: String = {"g09":"shop-long","g10":"shop-long","g13":"night-long",
-			"g14":"lay","g15":"lay","g16":"nest","g18":"dao"}.get(id,step.phase)
+		# 23-tutorial：phase 是一串页名，取头一个当样例的底；外壳（src/shell/guide.gd）会并进提示的 uid、格号这里照样补上
+		var base: String = {"g09":"shop-long","g13":"quest-map","g14":"lay","g16":"nest","g18":"dao"}.get(id,str(step.phase[0]))
 		var view: Dictionary = data(base)
-		view.guide = step
+		view.guide = step.duplicate(true)
 		if id == "g03":
 			var gate: Dictionary = data("night-first").shelf.items[1]
 			gate.uid = 5
 			gate.cell = 0
 			view.bag.items = [gate]
+			view.guide.uid = 5
+		elif id == "g16":
+			for c: Dictionary in view.shelf.items:
+				if int(c.get("cells",1)) >= 2:
+					view.guide.uid = int(c.uid)   # 外壳给的是那件空着的大件
+					break
+		elif id == "g00":
+			view.guide.cell = int(view.shelf.cells)
+			view.guide.text = str(view.guide.text).replace("{n}",str(int(view.shelf.cells)))
 		return view
 	push_error("%s 缺少 %s" % [path,id])
 	return {}
@@ -212,8 +221,6 @@ static func special(n: String) -> Dictionary:
 		return tutorial({"guide":"g03","guide-path":"g01","guide-shop":"g02","guide-event":"g11"}.get(n,n))
 	if n == "pause-shop":
 		return {"phase":"pause","body":{"overlay":true}}
-	if n in ["title-first","title-start","title-dip","title-fill"]:
-		return {"phase":"title","body":{"first":true}}
 	if n in ["title","title-save","pause","settings"]:
 		return {"phase":n.get_slice("-",0),"body":{"has_save":n=="title-save","overlay":false}}
 	if n.begins_with("seen"):

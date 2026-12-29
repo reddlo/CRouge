@@ -44,6 +44,8 @@ static func draw(c: Control, f: Frame, playing: bool, speed: float, hovered: int
 	Cut.text(c,"Weight %d" % f.game.pressure(1),Rect2(44,48,240,42),Cut.px(28),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_LEFT)
 	Cut.text(c,"You",Rect2(1776,4,100,48),Cut.px(36),Cut.PAPER,true)
 	Cut.text(c,"Weight %d" % f.game.pressure(0),Rect2(1636,48,240,42),Cut.px(28),Cut.PAPER,true,HORIZONTAL_ALIGNMENT_RIGHT)
+	if f.game.options.get("bare",false):
+		return   # 开场小课：顶上那句话和底下的控制条都不要，话由 Mat 说
 	var title := _detail(f) if not playing and f.hover else ""
 	if title.is_empty():
 		title = standing(f) if f.has_path() else headline(f)

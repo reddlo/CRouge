@@ -14,7 +14,18 @@ var fails: Array[String] = []
 var count: int = 0
 
 
+## --only=guide 只跑开场小课和逐步提示那两组（要真等战斗放完，一分钟上下）；--skip=guide 跑其余的。不带参数全跑。
+func _part(name: String) -> bool:
+	var a: Dictionary = Args.parse(OS.get_cmdline_user_args())
+	if a.has("only"):
+		return str(a["only"]) == name
+	return str(a.get("skip", "")) != name
+
+
 func _initialize() -> void:
+	if not _part("shell"):
+		_async.call_deferred()
+		return
 	t_args()
 	t_settings()
 	t_settings_broken()
@@ -34,7 +45,11 @@ func _initialize() -> void:
 
 ## 要进场景树、要等帧的测试（主入口的流程）放在这里。
 func _async() -> void:
-	await load("res://tests/shell/t_flow.gd").new(self).all()
+	if _part("shell"):
+		await load("res://tests/shell/t_flow.gd").new(self).all()
+	if _part("guide"):
+		await load("res://tests/shell/t_lesson.gd").new(self).all()
+		await load("res://tests/shell/t_guide.gd").new(self).all()
 	_wipe(ProjectSettings.globalize_path(TMP_ROOT))   # 跑完把这一次的临时目录删掉
 	for f: String in fails:
 		print("失败：", f)
@@ -160,7 +175,16 @@ func t_probe() -> void:
 func t_views() -> void:
 	var fake := FakeMain.new()
 	var t := Views.title(fake)
-	ok(t.phase == "title" and t.body.has_save == false and t.body.first == true, "第一次打开：标题带 first")
+	ok(t.phase == "title" and t.body.has_save == false and t.body.first == true, "第一次打开：标题带 first（点 New run 先上小课）")
+	fake.prefs["lesson_done"] = true
+	ok(Views.title(fake).body.first == false, "小课上过了：不带 first")
+	fake.prefs["lesson_done"] = false
+	fake.meta["runs"] = 3
+	ok(Views.title(fake).body.first == true, "打过几局、小课没上过：照样带 first")
+	fake.args["no-first"] = true
+	ok(Views.title(fake).body.first == false, "--no-first：不上小课")
+	fake.args.erase("no-first")
+	fake.meta["runs"] = 0
 	var p := Views.overlay("pause", fake)
 	ok(p.phase == "pause" and p.can.has("title"), "暂停单能回标题")
 	var s := Views.overlay("settings", fake)

@@ -1,43 +1,42 @@
 {
   "v": 1,
-  "about": "清早教一样（14-playtest3 第 9 条；统筹 12-27：规则直说，不用角色腔调，前面不写谁说的）。一屏：text 一句规则，try 一句现在怎么试，pic 是给小图的说明。day 是第一局哪天清早出（第二局起全开，不出）。fam5 是新的一族开了那天：{fam} 填族名。 rule 为 true 的是规则页（统筹 12-28）：第一局到了 day 那天清早出，name 是这一页的标题。",
+  "about": "清早那一屏：一页一图一句，只说今天多了什么（23-tutorial：怎么做交给逐步提示 data/story/guide.json，两处不说同一句话，所以这里不写 try）。text 一句规则，pic 是给小图的说明。day 是第一局哪天清早出（第二局起全开，不出）。fam5 是新的一族开了那天：{fam} 填族名。rule 为 true 的是规则页，name 是这一页的标题；没有 day 的不在清早出，真碰上的时候由逐步提示说（margin 是第 2 天傍晚前那条，help 是选项底下的小字那条），这里留着给名词解释和小图用。钉子那页照旧（第 7 天清早，带 try）。",
   "topics": {
     "merge": {
       "day": 2,
       "text": "Two of the same item at the same level can merge into one that is a level higher.",
       "pic": "Two of the same item stack into one with an extra notch",
-      "try": "Buy an item you already have on your shelf and drag it onto that one."
+      "try": ""
     },
     "nest": {
       "day": 3,
       "text": "A big item can hold a small one inside, and when the big one triggers, the small one triggers too.",
       "pic": "A small item inside a big one",
-      "try": "Drag a 1-slot item into a big item."
+      "try": ""
     },
     "plank": {
       "day": 4,
       "text": "A plank goes on your side of the seesaw and works for the whole run.",
       "pic": "A plank on one side of the seesaw, zones marked",
-      "try": "Before the fight, pick 1 of 3 planks and lay it down."
+      "try": ""
     },
     "lining": {
       "day": 5,
       "text": "A part goes on an item and changes what it does.",
       "pic": "An item with a part on it",
-      "try": "Buy a part at Flip's Shop and drag it onto an item."
+      "try": ""
     },
     "fam5": {
       "text": "Shops now have a new kind of item: {fam}.",
       "pic": "A new kind of item in the shop",
-      "try": "Visit a shop today and see what's new."
+      "try": ""
     },
     "margin": {
-      "day": 2,
       "rule": true,
       "name": "Filling buckets",
       "text": "Your buckets only reach the water if you're heavier by enough. As the water rises, you need less and less.",
       "pic": "One side of the seesaw is down and its bucket just touches the water",
-      "try": "Before tonight's fight, check how much heavier you need to be."
+      "try": ""
     },
     "nails": {
       "day": 7,
@@ -48,12 +47,11 @@
       "try": "Move your heaviest item to Outer. You get 34s to pop them all."
     },
     "help": {
-      "day": 2,
       "rule": true,
       "name": "Helping neighbors",
       "text": "Help a neighbor and its shop is 1 coin cheaper until tomorrow night. By Night 3, the one you help most picks a new kind of item.",
       "pic": "Neighbors with marks next to them, and the one with the most is lit up",
-      "try": "Pick a choice that helps a neighbor today."
+      "try": ""
     }
   }
 }

@@ -32,6 +32,15 @@ var tried: Dictionary = {}
 var synced: bool = false
 var plan: RefCounted = null    # --exits：退出重进计划（exit_plan.gd）
 var run_marks: Array = []      # 每局：开局时刻、收场时刻、报错条数、内存
+## 引导（--guide 硬开第一局的逐步提示；--follow 照提示做，不带就是不理它照常玩）：
+## 每条提示哪一屏亮出来、怎么收掉的都记下，写进报告；指的地方不在画面上、牌子盖住它指的东西，记成问题。
+const Guide := preload("res://src/shell/guide.gd")
+var guide_log: Array = []
+var coach_log: Array = []
+var _guide_on: Dictionary = {}
+var _guide_off: Dictionary = {}
+var _guide_bad: Dictionary = {}
+var _followed: Dictionary = {}
 var _run_started: int = 0
 
 
@@ -56,6 +65,7 @@ func _loop() -> void:
 	while steps < maxi(MAX_STEPS, runs_wanted * 400):   # 连打很多局（内存长跑）时步数上限跟着局数放宽
 		await _settle()
 		var v: Dictionary = m.shown
+		_guide_note(v)
 		if plan != null:
 			var went: int = await _exits(v)
 			if went == 2:
@@ -143,7 +153,8 @@ func _signature(v: Dictionary) -> String:
 
 func __signature_raw(v: Dictionary) -> String:
 	var top: Dictionary = v.get("top", {})
-	return "%s/d%s/s%s/%d" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {}))]
+	var hint: String = str(v.get("guide", {}).get("id", "")) if v.get("guide") is Dictionary else ""   # 同一页换了一条提示也算换了画面（截图、防卡死都认）
+	return "%s/d%s/s%s/%d%s" % [v.get("phase", ""), top.get("day", 0), top.get("step", 0), hash(v.get("body", {})), "/" + hint if hint != "" else ""]
 
 
 func _record(v: Dictionary) -> void:
@@ -163,6 +174,8 @@ func _record(v: Dictionary) -> void:
 		var _c := FrameCost.begin()
 		var top: Dictionary = v.get("top", {})
 		var name := "%03d-d%s-s%s-%s" % [screens, top.get("day", 0), top.get("step", 0), v.get("phase", "")]
+		if v.get("guide") is Dictionary and str(v["guide"].get("id", "")) != "":
+			name += "-" + str(v["guide"]["id"])   # 这一屏亮着哪条提示，写进文件名
 		get_viewport().get_texture().get_image().save_png(shots.path_join(name + ".png"))
 		FrameCost.add("截图", _c)
 
@@ -203,6 +216,8 @@ func _step(v: Dictionary) -> void:
 			await _battle(page)
 		_:
 			if page.has_method("trigger"):
+				if m.args.has("follow") and await _follow(page, v):
+					return
 				await _screen(page, v)
 			else:
 				await _placeholder(page, v)
@@ -237,6 +252,12 @@ func _battle(page: Control) -> void:
 		if sync > 0 and _falling(page):
 			await _sync_capture(page)
 			sync = 0
+		if "guide_hold" in page and not (page.get("guide_hold") as Dictionary).is_empty():
+			# 战斗里停下来说的一句：记下来，像玩家一样点一下继续（点在控制条上，不是牌子上的 Skip）
+			var held: Dictionary = page.get("guide_hold")
+			coach_log.append({"key": str(held.get("key", "")), "text": str(held.get("text", "")),
+				"day": int(m.shown.get("top", {}).get("day", 0)), "clock": snappedf(float(page.get("clock")), 0.1)})
+			await _record(m.shown)
 		if not bool(page.get("playing")) and float(page.get("clock")) < float(replay.get("score").get("duration")):
 			await _click_at(page, hud.call("button", 0).get_center() + stage_at)
 	if plan != null and plan.wants("战斗结算"):
@@ -454,13 +475,165 @@ func _fallback(page: Control, zones: Array, v: Dictionary) -> Dictionary:
 	var pool: Array = []
 	for z: Dictionary in zones:
 		var a: Dictionary = z.action
-		if str(z.why) != "" or a.is_empty() or str(a.get("do", "")) in ["pause", "sell", "bag", "move", "quit", "clear_save"]:
+		if str(z.why) != "" or a.is_empty() or str(a.get("do", "")) in ["pause", "sell", "bag", "move", "quit", "clear_save", "skip_guide", "guide_seen"]:
 			continue
 		if z.id == main_id and tried.get(z.id, 0) <= 2:
 			return z
 		if (can.is_empty() or can.has(a.get("do", ""))) and tried.get(z.id, 0) <= 2:
 			pool.append(z)
 	return {} if pool.is_empty() else pool[rng.randi() % pool.size()]
+
+
+## 记下这一刻亮着哪条提示、哪些已经收掉；顺手查它指的地方在不在、牌子有没有盖住它指的东西、出没出画面。
+func _guide_note(v: Dictionary) -> void:
+	var at := "%s/d%s/s%s" % [v.get("phase", ""), v.get("top", {}).get("day", 0), v.get("top", {}).get("step", 0)]
+	var g: Dictionary = m.state.get("guide", {}) if m.state.get("guide") is Dictionary else {}
+	var how: Dictionary = g.get("how", {}) if g.get("how") is Dictionary else {}
+	for id: Variant in how:
+		if not _guide_off.has(id):
+			_guide_off[id] = true
+			guide_log.append({"id": str(id), "off": str(how[id]), "at": at})
+	var hint: Dictionary = v.get("guide", {}) if v.get("guide") is Dictionary else {}
+	var cur := str(hint.get("id", ""))
+	if cur == "":
+		return
+	if not _guide_on.has(cur):
+		_guide_on[cur] = true
+		guide_log.append({"id": cur, "on": true, "at": at, "text": str(hint.get("text", ""))})
+		print("AP_GUIDE %s %s %s" % [cur, at, hint.get("text", "")])
+	var page: Control = m.stage.page()
+	if page == null or not page.has_method("guided_zone") or str(page.get("overlay")) != "" or (page.get("guide") as Dictionary).is_empty():
+		return
+	var bad := ""
+	var plate: Control = page.get("plate")
+	if str(page.get("guide_missing")) != "":
+		bad = "提示 %s 要指的地方（%s）不在画面上：%s" % [cur, hint.get("point", ""), at]
+	elif plate != null and plate.visible:
+		var box: Rect2 = plate.call("box")
+		var z: Dictionary = page.call("zone", page.call("guided_zone"))
+		if not Rect2(0, 0, 1920, 1080).encloses(box):
+			bad = "提示 %s 的牌子出了画面 %s：%s" % [cur, box, at]
+		elif not z.is_empty() and box.intersects(z.rect):
+			bad = "提示 %s 的牌子盖住了它指的 %s：%s" % [cur, z.id, at]
+	if bad != "" and not _guide_bad.has(bad):
+		_guide_bad[bad] = true
+		problems.append(bad)
+
+
+## 照提示做（--follow）：这一下做了提示说的事回真；提示没叫做什么、或者普通的点按就够，回假让平常的打法接着走。
+func _follow(page: Control, v: Dictionary) -> bool:
+	var overlay := str(page.get("overlay"))
+	if overlay in ["tonight", "quests"]:
+		await _key(KEY_ESCAPE)   # 提示叫打开看的那一层：看过了，关上
+		return true
+	if overlay != "":
+		return false
+	if "pending" in page and str(page.get("pending")) != "":
+		var ask: Dictionary = page.call("zone", str(page.get("pending")))   # 拖上去以后右边问「合成／放进去」：点它
+		if not ask.is_empty() and str(ask.why) == "":
+			await _click_at(page, (ask.rect as Rect2).get_center() + page.get("margin"))
+			return true
+		return false
+	var hint: Dictionary = page.get("guide")
+	var id := str(hint.get("id", ""))
+	if id == "" and str(v.get("phase", "")) == "map" and await _toward_lessons(page, v):
+		return true
+	if id == "" or int(_followed.get(id, 0)) >= 3:
+		return false
+	var from := ""
+	var to := ""
+	match id:
+		"g00":
+			from = "guide_ok"
+		"g05":
+			from = "foe0"
+		"g20":
+			from = "tonight"
+		"g13":
+			from = "quests"
+		"g03":
+			var spot: Array = Guide.move_out(m.state)
+			from = "own%d" % int(spot[0])
+			to = "cell%d" % int(spot[1])
+		"g09":
+			var twins: Array = Guide.twin_pair(m.state)
+			from = "own%d" % int(twins[0])
+			to = "own%d" % int(twins[1])
+		"g16":
+			var pair: Array = Guide.nest_pair(m.state)
+			from = "own%d" % int(pair[0])
+			to = "own%d" % int(pair[1])
+		_:
+			return false
+	var a: Dictionary = page.call("zone", from)
+	var b: Dictionary = page.call("zone", to) if to != "" else {}
+	if a.is_empty() or (to != "" and b.is_empty()):
+		return false
+	_followed[id] = int(_followed.get(id, 0)) + 1
+	if m.args.has("verbose"):
+		print("AP follow %s %s -> %s" % [id, from, to])
+	if to == "":
+		await _click_at(page, (a.rect as Rect2).get_center() + page.get("margin"))
+	else:
+		await _drag(page, (a.rect as Rect2).get_center() + page.get("margin"), (b.rect as Rect2).get_center() + page.get("margin"))
+	return true
+
+
+## 照提示做的玩家也会去碰还没学过的东西：第 2 天起路口有「事」、而选项的小字和捎东西还没教过，就走那一条。
+func _toward_lessons(page: Control, v: Dictionary) -> bool:
+	var done: Array = m.state.get("guide", {}).get("done", []) if m.state.get("guide") is Dictionary else []
+	var day := int(v.get("top", {}).get("day", 0))
+	if day < 2 or (done.has("g11") and (done.has("g12") or day < 3)):
+		return false
+	var options: Array = v.get("body", {}).get("options", [])
+	for i: int in options.size():
+		if str(options[i].get("kind", "")) != RunMap.KIND_EVENT or int(_followed.get("event-d%d-s%s" % [day, v.get("top", {}).get("step", 0)], 0)) > 0:
+			continue
+		var path: Dictionary = page.call("zone", "path%d" % i)
+		var go: Dictionary = page.call("zone", "go")
+		if path.is_empty():
+			continue
+		_followed["event-d%d-s%s" % [day, v.get("top", {}).get("step", 0)]] = 1
+		await _click_at(page, (path.rect as Rect2).get_center() + page.get("margin"))
+		await get_tree().process_frame
+		go = page.call("zone", "go")
+		if not go.is_empty() and str(go.why) == "":
+			await _click_at(page, (go.rect as Rect2).get_center() + page.get("margin"))
+		return true
+	return false
+
+
+## 按住一处拖到另一处松手（只送进游戏自己的视口）。
+func _drag(page: Control, from: Vector2, to: Vector2) -> void:
+	var vp := get_viewport()
+	var xf: Transform2D = page.get_global_transform_with_canvas()
+	var a: Vector2 = xf * from
+	var b: Vector2 = xf * to
+	var move := InputEventMouseMotion.new()
+	move.position = a
+	move.global_position = a
+	vp.push_input(move, true)
+	await get_tree().process_frame
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = a
+	down.global_position = a
+	vp.push_input(down, true)
+	for i: int in range(1, 9):
+		var step := InputEventMouseMotion.new()
+		step.position = a.lerp(b, i / 8.0)
+		step.global_position = step.position
+		step.button_mask = MOUSE_BUTTON_MASK_LEFT
+		vp.push_input(step, true)
+		await get_tree().process_frame
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = b
+	up.global_position = b
+	vp.push_input(up, true)
+	await get_tree().process_frame
 
 
 func _placeholder(page: Control, _v: Dictionary) -> void:
@@ -594,6 +767,7 @@ func _finish(leaving: bool = false) -> void:
 		"runs_done": runs_done, "backdoor": backdoor, "mem": mem_log, "bot": str(m.args.get("bot", "greedy")),
 		"overflow": overflow.keys(), "boot_ms": m.boot_ms, "perf": probe.summary(), "pages": probe.page_summary(), "warmed": m.stage.get("warmed"), "slow_frames": probe.slow_frames,
 		"ended_at": str(m.shown.get("phase", "")), "runs": run_marks, "leaving": leaving,
+		"guide": guide_log, "coach": coach_log,
 		"static_mib": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1),
 		"video_mib": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
 		"texture_mib": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),

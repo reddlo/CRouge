@@ -1,7 +1,6 @@
 {
-  "v": 2,
-  "about": "第一局的引导（11-round2 第 4 节，14-playtest3 第三节改：第 2 天合档，第 3 天肚子——套小件和装托付一起教，第 4 天板材，第 5 天衬）。屏幕上同时最多一句、十二个字以内；做对一次就不再说，done 是判据。point 是界面要指的地方。只在第一局出；第二局起全开，不再引导。老玩家一键跳过。第一天货里只出方和圆；第三天的托付固定是半截旧挡板（场面 tutorial_menkan）；第四天铺板材由玩家自己挑段。",
-  "first_run_only": true,
+  "v": 3,
+  "about": "第一局的引导（23-tutorial）。lesson 是开场小课里 Mat 的话；steps 是第一局的逐步提示，由外壳 src/shell/guide.gd 按这一局的状态挑：同时最多一条，做到（done 里的动作，或 seen 写的那一下）就收掉，没做就离开这一页也收掉，不再出现。text 十个英文词以内，一句一个动作。day 到 last 是哪几天会出（没写 last 就只在 day 那天）；phase 是哪几页；when 是外壳里的判据名（货架上真有、真买得起、真有两件一样的才出）；point 是界面要指的地方；note 为真的是一句说明，牌子上多一个 OK。coach 是战斗里停一下说的几句，头一次出现时停，点一下继续。只在第一局出，第二局起不出；老玩家点牌子上的 Skip 整套关掉。",
   "skip": "Skip tutorial",
   "days": {
     "1": "Buying and placing",
@@ -13,156 +12,268 @@
   },
   "steps": [
     {
+      "id": "g00",
+      "day": 1,
+      "phase": [
+        "map"
+      ],
+      "step": 1,
+      "when": "hooks",
+      "point": "shelf.last",
+      "note": true,
+      "text": "{n} hooks today. You get one more each day.",
+      "done": [
+        "go"
+      ]
+    },
+    {
       "id": "g01",
       "day": 1,
-      "phase": "map",
+      "phase": [
+        "map"
+      ],
+      "when": "shop_option",
       "point": "options",
-      "text": "Pick a place. Try a shop first",
-      "done": "选了摊子"
+      "text": "Pick a place. Try a shop first.",
+      "done": [
+        "go"
+      ]
     },
     {
       "id": "g02",
       "day": 1,
-      "phase": "shop",
+      "phase": [
+        "shop"
+      ],
+      "when": "can_buy",
       "point": "goods",
-      "text": "Tap an item to buy it",
-      "done": "买过一件"
+      "then": "buy",
+      "text": "Tap an item to read it. Then buy it.",
+      "done": [
+        "buy"
+      ]
     },
     {
       "id": "g03",
       "day": 1,
-      "phase": "shop",
-      "point": "shelf.empty",
-      "text": "Drag it to a free slot",
-      "done": "往架上挂过一件"
-    },
-    {
-      "id": "g04",
-      "day": 1,
-      "phase": "shop",
-      "point": "shelf.item:gundan",
-      "text": "Put the Mouse Trap right of the Wooden Egg",
-      "done": "捕鼠夹挂在滚蛋外侧紧挨着的那格"
+      "phase": [
+        "shop"
+      ],
+      "when": "can_move_out",
+      "point": "shelf.item",
+      "text": "Drag it farther out. It counts more there.",
+      "done": [
+        "move",
+        "arrange"
+      ]
     },
     {
       "id": "g05",
       "day": 1,
-      "phase": "rack",
+      "phase": [
+        "rack"
+      ],
+      "when": "foe_items",
       "point": "foe",
-      "text": "Tap here to see tonight's rival",
-      "done": "看过对手"
+      "seen": "zone:foe",
+      "text": "Tonight's rival. Tap its item to read it.",
+      "done": [
+        "fight"
+      ]
     },
     {
       "id": "g06",
       "day": 1,
-      "phase": "battle",
-      "point": "bucket.me",
-      "text": "Fill 3 buckets first to win",
-      "done": "看完一场"
+      "phase": [
+        "battle"
+      ],
+      "when": "night_fight",
+      "point": "battle",
+      "text": "",
+      "done": [
+        "next"
+      ],
+      "coach": [
+        "trigger",
+        "fill",
+        "slow"
+      ]
     },
     {
-      "id": "g07",
-      "day": 1,
-      "phase": "result",
-      "point": "words",
-      "text": "The Mouse Trap stopped the ball",
-      "done": "点过那一句"
-    },
-    {
-      "id": "g08",
-      "day": 1,
-      "phase": "result",
-      "point": "timeline",
-      "text": "Tap a piece to see who dropped it",
-      "done": "点过一层"
+      "id": "g20",
+      "day": 2,
+      "phase": [
+        "map"
+      ],
+      "step": 1,
+      "when": "always",
+      "point": "tonight",
+      "seen": "panel:tonight",
+      "text": "Tap Rival to check tonight's rival early.",
+      "done": [
+        "go"
+      ]
     },
     {
       "id": "g09",
       "day": 2,
-      "phase": "shop",
+      "last": 8,
+      "phase": [
+        "shop",
+        "map",
+        "rack"
+      ],
+      "when": "twins",
       "point": "shelf.twin",
-      "text": "Drag two of the same together",
-      "done": "合过一次"
-    },
-    {
-      "id": "g10",
-      "day": 2,
-      "phase": "shop",
-      "point": "shelf.twin_result",
-      "text": "Merged! It's a level higher",
-      "done": "看过合出来的那件"
+      "text": "Drag one onto its twin to merge them.",
+      "done": [
+        "merge"
+      ]
     },
     {
       "id": "g11",
-      "day": 3,
-      "phase": "event",
+      "day": 2,
+      "last": 8,
+      "phase": [
+        "event"
+      ],
+      "when": "choices",
       "point": "choices.marks",
-      "text": "Small text shows what you get",
-      "done": "选过一个事"
+      "text": "Small text shows what each choice gives you.",
+      "done": [
+        "choose"
+      ]
     },
     {
-      "id": "g12",
-      "day": 3,
-      "phase": "pick",
-      "point": "options",
-      "text": "Put the delivery inside an item",
-      "done": "把半截旧挡板放进一件空肚里"
+      "id": "g21",
+      "day": 2,
+      "phase": [
+        "rack"
+      ],
+      "when": "always",
+      "point": "need",
+      "text": "Be this much heavier, or no bucket fills.",
+      "done": [
+        "fight"
+      ]
     },
     {
       "id": "g16",
       "day": 3,
-      "phase": "shop",
-      "point": "shelf.nest",
-      "text": "Small items fit inside big ones",
-      "done": "套过一次"
+      "last": 8,
+      "phase": [
+        "shop",
+        "map",
+        "rack"
+      ],
+      "when": "can_nest",
+      "point": "shelf.item",
+      "text": "Drag a small item into this big one.",
+      "done": [
+        "nest"
+      ]
+    },
+    {
+      "id": "g12",
+      "day": 3,
+      "last": 8,
+      "phase": [
+        "pick"
+      ],
+      "when": "delivery_pick",
+      "point": "options",
+      "text": "Pick an item to carry the delivery.",
+      "done": [
+        "pick"
+      ]
     },
     {
       "id": "g13",
       "day": 3,
-      "phase": "night",
+      "last": 8,
+      "phase": [
+        "map"
+      ],
+      "when": "has_delivery",
       "point": "quests",
-      "text": "Deliver it on time",
-      "done": "看过托付的期限"
-    },
-    {
-      "id": "g17",
-      "day": 3,
-      "phase": "battle",
-      "point": "shelf.nested",
-      "text": "The small one triggers too",
-      "done": "看过套着的那件动一次"
+      "seen": "panel:quests",
+      "text": "Tap Deliveries to see where it goes.",
+      "done": [
+        "go"
+      ]
     },
     {
       "id": "g14",
       "day": 4,
-      "phase": "plank",
+      "last": 8,
+      "phase": [
+        "plank"
+      ],
+      "when": "plank_offer",
       "point": "options",
-      "text": "Planks go on your side",
-      "done": "铺过一块板材"
-    },
-    {
-      "id": "g15",
-      "day": 4,
-      "phase": "plank",
-      "point": "segs",
-      "text": "Pick any zone you like",
-      "done": "自己挑过一段"
+      "text": "Pick a plank, then pick a zone for it.",
+      "done": [
+        "lay"
+      ]
     },
     {
       "id": "g18",
       "day": 5,
-      "phase": "shop",
+      "last": 8,
+      "phase": [
+        "shop"
+      ],
+      "when": "parts_here",
       "point": "parts.lining",
-      "text": "Parts change what it does",
-      "done": "装过一层衬"
+      "text": "Parts change what an item does. Try one.",
+      "done": [
+        "swap_part"
+      ]
     },
     {
       "id": "g19",
       "day": 8,
-      "phase": "battle",
-      "point": "nails",
-      "text": "Pop the nails first",
-      "done": "第八晚开场看过钉子"
+      "phase": [
+        "battle"
+      ],
+      "when": "nails",
+      "point": "battle",
+      "text": "",
+      "done": [
+        "next"
+      ],
+      "coach": [
+        "nails"
+      ]
     }
-  ]
+  ],
+  "lesson": {
+    "about": "开场小课（23-tutorial 第一节）里 Mat 说的话，按出现的先后。{n} 是那一段的倍数。",
+    "say": {
+      "hang": "I'm stuck under here. Drag that up to a hook for me.",
+      "wait": "Now don't touch it. Watch it fill up.",
+      "works": "See? It works by itself. All you do is pick the hook.",
+      "same": "I had one more. It's on the other side now.",
+      "even": "Same weight on both sides, so the board stays flat. Now drag yours to the far end.",
+      "still_even": "Still even. Go farther out.",
+      "lighter": "Now they're heavier. Go the other way.",
+      "watch": "Okay. Watch.",
+      "counts": "Same block. Out there it counts x{n}.",
+      "far_already": "Same block as theirs. Yours is farther out, so it counts x{n}.",
+      "heavier": "You're heavier, so your bucket fills.",
+      "one": "That's one. Fill three and you win.",
+      "bye": "That's all I know. Go buy something. I'll be here."
+    }
+  },
+  "coach": {
+    "about": "战斗里停一下说的话。{item} 是我方那件，{foe} 是对面那件。",
+    "trigger": "Your {item} just triggered.",
+    "fill_me": "Your bucket is in the water. Stay heavier.",
+    "fill_foe": "Their bucket is filling. Get heavier to stop it.",
+    "slow": "{foe} slowed your {item}.",
+    "freeze": "{foe} froze your {item}.",
+    "nails": "Nails hold the board. Get heavier to pop them.",
+    "go": "Click to go on"
+  },
+  "first_run_only": true
 }

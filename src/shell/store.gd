@@ -7,7 +7,8 @@ const SETTINGS_V := 1
 const DEFAULTS := {
 	"master": 80, "music": 80, "sfx": 80, "ambient": 80,
 	"large": false, "motion": 2, "window": 0, "vsync": true, "patterns": false, "dialogue": 1,
-	"guide_done": false,
+	"guide_done": false,    # 第一局的逐步提示：点过 Skip，或者第一局打完了
+	"lesson_done": false,   # 开场小课：上完了，或者点过 Skip
 	"auto_fast": true,
 	"battle_speed": 1.0,   # 战斗倍速记住上次选的（第七轮试玩）；0.5、1、2、4，暂停和逐步不记
 }

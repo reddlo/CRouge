@@ -59,6 +59,8 @@ func water_need(has_row: bool) -> void:
 	var bottom: float = L.SECOND[0].position.y if has_row else L.PRIMARY.position.y
 	# 写在钉扣说明卡的底边里面
 	words(Rect2(1316,bottom-112,568,88),need,26,INK,true,0,3)
+	if str(guide.get("point","")) == "need":
+		target("need",Rect2(1316,bottom-112,568,88))   # 提示要指这句话时才登记，平时它不是热区
 
 ## 右栏说明卡的底：本页按钮最上面那一排的上沿再往上留 15。
 func note_bottom() -> float:

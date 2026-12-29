@@ -42,7 +42,7 @@ const NOTES := {
 	"patterns":"Use patterns to tell blocks, balls and mud apart.",
 	"dialogue":"How fast words appear when neighbors talk.",
 	"auto_fast":"Skip the quiet parts of a fight, when nothing happens.",
-	"tutorial":"Show the tips again next run.",
+	"tutorial":"Play the opening lesson with Mat again.",
 	"clear":"Hold for 3 seconds to erase your run and unlocks. This is permanent."}
 
 ## 16：信息栏写「设置」；左边场景区是声音和各个开关；右边说明栏写鼠标停着的那一项是做什么的，
@@ -67,7 +67,7 @@ func paint() -> void:
 	var card: Rect2 = info_card(L.SECOND[0].position.y-15)
 	Parts.paragraph(self,Rect2(card.position.x,card.position.y,card.size.x-90,380),   # 右上让开纸夹
 		str(NOTES.get(key,"Hover over a setting for details.")),30,INK,8)
-	button("tutorial",L.SECOND[0],"Show tips again",{"do":"tutorial"},false,"",30)
+	button("tutorial",L.SECOND[0],"Replay the lesson",{"do":"tutorial"},false,"",30)
 	primary_button("back","Back",{})
 	var r := Rect2(1300,930,600,110)
 	Parts.paragraph(self,Rect2(1300,850,600,70),"You can't undo this.",26,PLUM,2)

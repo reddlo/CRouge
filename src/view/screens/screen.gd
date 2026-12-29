@@ -38,6 +38,8 @@ var plate := preload("res://src/view/screens/guide_plate.gd").new()
 var front := preload("res://src/view/screens/front_plate.gd").new()
 var _first: bool = true
 var _accent: String = ""
+var _guide_since: int = 0      # 这一条提示是什么时候亮出来的
+var guide_missing: String = "" # 提示要指的东西这一屏没有（检查读它；牌子这时不画）
 var _choices: Array[String] = []
 ## 契约四 2.3 末：top.news 逐条摆，全看完发 news_read。同一批话再来（暂停回来、读档）接着上次那条。
 const NEWS_SKIP := ["pause","settings","seen","title","handle"]
@@ -150,7 +152,11 @@ func show_view(data: Dictionary) -> void:
 	quests = data.get("quests",[])
 	quest_index = keep_quest if refreshed and keep_quest < quests.size() else 0
 	var hint: Variant = data.get("guide",body.get("guide"))
+	var was_id: String = str(guide.get("id",""))
 	guide = hint if hint is Dictionary else {}
+	guide_missing = ""
+	if str(guide.get("id","")) != was_id:
+		_guide_since = Time.get_ticks_msec()
 	var settings: Dictionary = data.get("settings",{})
 	large = settings.get("large",data.get("large",large))
 	motion = int(settings.get("motion",motion))
@@ -341,13 +347,35 @@ func __draw_raw() -> void:
 func guiding() -> bool:
 	return overlay == "" and held.is_empty() and not guide.is_empty()
 
+## 外壳单独换一条提示（上一条当场收掉以后的下一条），不重画整页的别的东西。
+func set_guide(next: Dictionary) -> void:
+	guide = next
+	guide_missing = ""
+	_guide_since = Time.get_ticks_msec()
+	queue_redraw()
+
+## 提示带 then 的（先点一件、再点主按钮）：玩家点过第一下以后改指 then 那个热区。各页自己说点过没有。
+func guide_then() -> bool:
+	return false
+
 func guided_zone() -> String:
+	if str(guide.get("then","")) != "" and guide_then():
+		return str(guide.then)
 	if guide.has("uid"):
-		return "own%d" % guide.uid
+		return "own%d" % int(guide.uid)
 	if guide.has("cell"):
-		return "cell%d" % guide.cell
+		# 指一格：空着指那一格，挂着东西就指挂在那儿的那件
+		var cell: int = int(guide.cell)
+		if zone("cell%d" % cell).is_empty():
+			for z: Dictionary in zones:
+				if str(z.id).begins_with("own") and int(z.card.get("cell",0)) > 0 \
+						and cell >= int(z.card.cell) and cell < int(z.card.cell)+int(z.card.get("cells",1)):
+					return z.id
+		return "cell%d" % cell
 	var point: String = guide.get("point","")
 	match point:
+		"tonight","need":
+			return point
 		"top","foe":
 			# 16：信息栏不能点；傍晚前指对方的第一件，别的页指「看今晚的对手」。
 			return "foe0" if not zone("foe0").is_empty() else "tonight"
@@ -386,14 +414,32 @@ func guided_zone() -> String:
 func draw_guide() -> void:
 	var id: String = guided_zone()
 	var z: Dictionary = zone(id)
+	if z.is_empty() and guide.has("id"):
+		# 真的一局里：要指的东西这一屏没有（被卖了、翻页了、弹层盖着），这条先不画，不乱指
+		guide_missing = str(guide.id)
+		plate.hide()
+		return
+	guide_missing = ""
 	var r: Rect2 = z.get("rect",Rect2(558,776,36,28))
-	if id.begins_with("path"):
-		r = Rect2(r.position.x,449,r.size.x,43)
-	elif guide.get("point","") == "quests" and id != "quests":
+	if guide.get("point","") == "quests" and id != "quests":
 		r = Rect2(994,571,590,32)
-	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id)
+	var skip: Rect2 = plate.attach(r,guide.text,margin,large,id,bool(guide.get("note",false)))
+	if bool(guide.get("note",false)):
+		target("guide_ok",plate.ok_rect(),{"do":"guide_seen","id":str(guide.get("id","")),"refresh":true})
 	target("skip_guide",skip,guide.get("skip_action",{"do":"skip_guide"}))
 	_accent = id if not z.is_empty() and guide.get("point","") != "segs" else main_id
+
+## 提示写了 seen 的（panel:弹层名、zone:热区名开头）：玩家真打开、真点到了，这条当场收掉，并告诉外壳记下。
+## 不走 send：那会把开着的弹层关掉。
+func guide_seen_if(kind: String, name: String) -> void:
+	var want: String = str(guide.get("seen",""))
+	if want == "" or not want.begins_with(kind+":") or not name.begins_with(want.get_slice(":",1)):
+		return
+	var id: String = str(guide.get("id",""))
+	guide = {}
+	plate.hide()
+	queue_redraw()
+	acted.emit({"do":"guide_seen","id":id})
 
 func _reset_zones() -> void:
 	zones.clear()
@@ -1062,6 +1108,7 @@ func _kit_button(id: String, rect: Rect2, label: String, action: Dictionary, liv
 	target(id,rect,action,why)
 
 func open_panel(id: String) -> void:
+	guide_seen_if("panel",id)
 	_reset_zones()
 	overlay = id
 	focus_id = ""
@@ -1120,6 +1167,7 @@ func trigger(id: String) -> void:
 	var z: Dictionary = zone(id)
 	if z.is_empty():
 		return
+	guide_seen_if("zone",id)
 	if id == "put_back":
 		back()
 	elif not held.is_empty():
@@ -1181,6 +1229,8 @@ func point_at(pos: Vector2) -> void:
 	if id != focus_id:
 		if not held.is_empty():
 			message = ""
+		if id != "" and Time.get_ticks_msec()-_guide_since > 1200:
+			guide_seen_if("zone",id)   # 指针停到它指的东西上也算看了（牌子亮出来一秒多以后才算，免得刚出来就被扫掉）
 		focus_id = id
 		hover(z)
 		mouse_default_cursor_shape = CURSOR_POINTING_HAND if id != "" else CURSOR_ARROW

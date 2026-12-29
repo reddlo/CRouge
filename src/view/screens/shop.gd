@@ -60,6 +60,9 @@ func reset_page() -> void:
 		selected = kept
 		inspected = kept
 
+func guide_then() -> bool:
+	return overlay == "" and selected >= 0 and selected < body.goods.size() and zone("buy").get("why","-") == ""
+
 ## 玩家点过的那件（货的 id）：只有它能在回到商店时留着选中。
 var _picked: String = ""
 func pick_good(i: int) -> void:
