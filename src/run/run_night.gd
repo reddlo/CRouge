@@ -93,8 +93,13 @@ static func _battle(s: Dictionary, foe: Dictionary, night: bool, extra: Dictiona
 	var sum := RunResult.summarize(s, me, fs, opts, res)
 	sum["day_stats"] = Day.night_stats(res.get("log", []), 0)
 	# 输了给一句「可以试试：……」（第七轮试玩）；第八晚输了这一局就完了，不给
+	# 输的真正原因，照这一场的日志算（只是一句字，不改胜负、不碰随机数）
+	var cause: Dictionary = RunLossTip.why(res) if int(res.get("winner", 0)) == 1 else {}
+	if not cause.is_empty():
+		sum["why"] = str(cause.get("text", ""))
+		sum["why_kind"] = str(cause.get("kind", ""))
 	if int(res.get("winner", 0)) == 1 and not (night and int(s["day"]) >= int(RunEconomy.e("days"))):
-		sum["tip"] = RunLossTip.tip(s, me, fs, opts, res)
+		sum["tip"] = RunLossTip.tip(s, me, fs, opts, res, cause)
 	elif int(res.get("winner", 0)) == 1:
 		var why := RunLossTip.nails(opts, res)   # 第八晚输在钉子上：说清差多少（第八轮试玩）
 		if why != "":

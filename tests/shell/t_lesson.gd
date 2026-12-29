@@ -118,10 +118,23 @@ func whole_lesson() -> void:
 	t.ok(page.guide_report().weights == [21, 7] and str(page.get("said_text")).contains("x3"), "同一块在外面算 x3：%s" % page.get("said_text"))
 	# 第三拍：装水到赢
 	page.trigger("next")
+	t.ok(str(page.get("said")) == "watch_bucket", "点了 Next：话换成让他看桶，不是原来那句还挂着")
+	var counted := {}
+	var b3: Control = page.get("battle")
+	var until := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < until and str(page.get("beat")) != "won":
+		b3.set("pace", 16.0)
+		counted[str(page.get("said"))] = int(page.get("pop_n"))
+		await tree.process_frame
+	t.ok(int(counted.get("one", 0)) == 1 and int(counted.get("two", 0)) == 2, "话跟着桶数走：一桶说 one，两桶说 two（%s）" % [counted])
 	t.ok(await _beat(page, "won"), "接着播到装满三桶")
 	fight = page.get("fight")
 	t.ok(int(fight.run.winner) == 0 and int(b.get("replay").get("state").get("winner")) == 0, "这一场真的是我方赢")
-	t.ok(str(page.get("said")) == "bye", "最后一句是告别")
+	t.ok(str(page.get("said")) == "three" and str(page.get("said_text")).contains("three"), "第三桶满了直接说赢了：%s" % page.get("said_text"))
+	page.set("bye_in", 0.01)
+	await tree.process_frame
+	await tree.process_frame
+	t.ok(str(page.get("said")) == "bye", "停一会儿以后是告别那句")
 	# 第四拍：进第 1 天
 	page.trigger("next")
 	await _idle(m)
@@ -151,6 +164,7 @@ func odd_paths() -> void:
 	page.trigger("item")
 	page.drop({})
 	t.ok(str(page.get("beat")) == "hang" and int(page.get("my_cell")) == 0, "没放到格子上：东西回原处")
+	t.ok(str(page.get("said")) == "miss", "没放到格子上：Mat 说一句（%s）" % page.get("said_text"))
 	page.trigger("item")
 	page.trigger("slot2")
 	await _beat(page, "first_done")

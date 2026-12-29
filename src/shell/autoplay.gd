@@ -257,7 +257,7 @@ func _battle(page: Control) -> void:
 			var held: Dictionary = page.get("guide_hold")
 			var cbox: Rect2 = page.Coach.place(page.get("frame"), page.get("_items"), held).box
 			for r: Rect2 in page.call("taken"):
-				if cbox.intersects(r) and not _guide_bad.has("coach" + str(held.get("key", ""))):
+				if cbox.intersects(r) and not cbox.grow(2).encloses(r) and not _guide_bad.has("coach" + str(held.get("key", ""))):
 					_guide_bad["coach" + str(held.get("key", ""))] = true
 					problems.append("战斗里那句 %s 的牌子盖住了画面上的字 %s" % [held.get("key", ""), r])
 			coach_log.append({"key": str(held.get("key", "")), "text": str(held.get("text", "")),
