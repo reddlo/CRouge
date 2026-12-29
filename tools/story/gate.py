@@ -1,53 +1,67 @@
-"""文字闸：06 第 10 节能由脚本查的那几类（词、句式、票数、标点）。"""
+"""文字闸（英文版，docs/design/22-english.md 第 1 节）：残留中文、标点、忌讳词、句子长短、票数、名字写法。"""
+import json
+import os
 import re
 
-BANNED_WORDS = [
-    # 他们没有的身体部位
-    "眼睛", "眨", "瞪", "耳朵", "鼻", "闻", "嘴角", "微笑", "脸", "皱眉", "手指", "拳", "膝", "心跳", "眼泪",
-    # 天上没有的东西、没有的时辰
-    "太阳", "月亮", "星", "阳光", "日出", "日落", "几点", "小时", "点钟", "年", "月",
-    # 全作不用的词
-    "仿佛", "似乎", "某种", "无尽", "命运", "羁绊", "救赎", "治愈", "温柔", "孤独", "灵魂", "意义", "岁月",
-    # 当比喻用的沉和轻
-    "心里沉甸甸", "沉甸甸", "压力大", "轻松", "分量十足",
-    # 这里低是好
-    "低落", "高兴", "高升", "抬举", "看高一头", "低声下气",
-    # 界面的词
-    "攻击", "伤害", "防御", "阵容", "战斗力", "属性", "品质", "流派", "买家", "套路", "打工", "内卷", "躺平",
-    "安全感", "情绪", "体验",
-    # 题眼不许念出来
-    "空着也有空着的好",
-    # 桥段
-    "改变了我", "教会了我",
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+
+CJK = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
+# 22 号第 1 节第 5 条：不用的标点
+BAD_PUNCT = [
+    (re.compile(r"[‘’“”]"), "弯引号（用直引号 ' \"）"),
+    (re.compile(r"[—–]"), "长横（拆成两句）"),
+    (re.compile(r"…"), "省略号字符（要停顿写三个点 ...）"),
+    (re.compile(r";"), "分号（拆成两句）"),
+    (re.compile(r"!\s*!|!\?|\?!"), "感叹号连着用"),
 ]
-# 封口嘴里不许有的字
-FENGKOU_BANNED = ["我", "沉", "怕"]
+
+# 忌讳词（整词，不分大小写）。出处写在每组前面。
+BANNED_WORDS = [
+    # 22 第 1 节第 2 条：像说话，但不用这些缩写
+    "gonna", "wanna", "gotta", "ain't", "kinda", "sorta", "dunno", "lemme", "gimme",
+    # 第 4 条：中文味的词
+    "elder", "elders", "honorable", "honor", "fate", "destiny", "tea ceremony", "jade", "bamboo", "ancestor", "ancestors",
+    "humble", "lose face", "save face", "saving face", "losing face", "give face",
+    # 第 5 条：生僻俚语、脏话、网络梗
+    "damn", "hell", "crap", "heck", "lol", "omg", "bro", "dude", "yolo", "sus", "cringe", "vibe", "vibes",
+    # 第 6 条：美式拼写
+    "colour", "favourite", "neighbour", "neighbours", "grey", "centre", "metre", "realise", "apologise",
+    # 第 9 条：世界里没有的东西
+    "person", "people", "human", "humans", "man", "woman", "men", "women", "boy", "girl", "guy", "guys",
+    "electric", "electricity", "engine", "motor", "phone", "city", "cities", "clock", "o'clock",
+    "hour", "hours", "minute", "minutes", "week", "weeks", "month", "months", "year", "years",
+    "sun", "moon", "star", "stars", "sunrise", "sunset", "sunlight",
+    # 他们没有的身体部位（06 第 10 节，世界设定照旧）
+    "eye", "eyes", "ear", "ears", "nose", "smile", "smiles", "smiled", "finger", "fingers", "fist", "knee", "knees",
+    "heartbeat", "frown", "frowns",
+    # 难词：初中课本以外、一看就是书面语的（第 1 条）
+    "perhaps", "however", "therefore", "thus", "indeed", "shall", "whom", "merely", "furthermore", "moreover",
+    "nevertheless", "regarding", "utilize", "commence", "purchase", "inquire", "obtain", "sufficient", "approximately",
+    "immediately", "assist", "request", "require", "remain", "depart", "arrive", "observe", "attempt",
+    # 界面的词、规则词表以外的旧叫法（第 2 节）
+    "damage", "attack", "defense", "enemy", "enemies", "opponent", "opponents", "gold", "money", "bucks", "cash",
+    "battle", "resident", "residents", "villager", "villagers", "quest", "quests", "buff", "debuff", "stun",
+]
+BANNED_RE = re.compile(r"(?<![A-Za-z'])(" + "|".join(re.escape(w) for w in sorted(BANNED_WORDS, key=len, reverse=True)) + r")(?![A-Za-z])", re.I)
+
+# 封口（Jar）嘴里不许有的词：它只说满，不说重，不说怕
+FENGKOU_BANNED = re.compile(r"\b(heavy|heavier|heaviest|scared|afraid|fear|fears|worried)\b", re.I)
 
 PATTERNS = [
-    (re.compile(r"不是[^。！？]{0,24}，而是"), "“不是……，而是……”"),
-    (re.compile(r"与其[^。！？]{0,24}不如"), "“与其……不如……”"),
-    (re.compile(r"也许这就是"), "“也许这就是……”"),
-    (re.compile(r"原来[^。！？]{0,24}一直都"), "“原来……一直都……”"),
-    (re.compile(r"(舀满?|洒掉|多舀|水斗|斗里)[^。，、；！？]{0,4}格"), "斗里的水论瓢不论格（格只指架上的位置）"),
-    (re.compile(r"(架上|架子)[^。，、；！？]{0,4}瓢"), "架上论格不论瓢"),
-    (re.compile(r"[他她它](有些|有点|很)?(失落|难过|伤心|开心|害怕|紧张|感动)"), "旁白替人物报心情"),
+    (re.compile(r"\b(?:an? |the )?(\w{3,}) is (?:an? |the )?\1\b(?!')", re.I), "「X is X」这种对仗"),
+    (re.compile(r"\bit is said\b|\bas the saying goes\b|\bold saying\b|\bthey say that\b", re.I), "老话、谚语"),
+    (re.compile(r"\b(it|they) (feel|feels|felt) (a little |a bit |very |so )?(sad|happy|lonely|scared|nervous|moved)\b", re.I), "旁白替角色报心情"),
+    (re.compile(r"\bnot only\b.*\bbut also\b", re.I), "not only ... but also"),
 ]
 
-CN_DIGIT = "零一二三四五六七八九"
-
-
-def cn_num(n):
-    """0..99 的中文写法，给票数用。"""
-    if n < 10:
-        return CN_DIGIT[n]
-    tens, ones = divmod(n, 10)
-    head = "" if tens == 1 else CN_DIGIT[tens]
-    return head + "十" + (CN_DIGIT[ones] if ones else "")
-
-
-HAND_VOTE = re.compile(r"[零一二三四五六七八九十]{1,4}比[零一二三四五六七八九十]{1,4}")
+SENTENCE_WORDS = 16   # 22 第 1 节第 2 条：一句 12 个词左右；超过 16 个就拆
+HAND_VOTE = re.compile(r"\b\d+ to \d+\b")
 VOTE = re.compile(r"\{vote:(\d+)\}")
 PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
+
+PLACES_EN = ["Main Street", "Above Main Street", "High Street", "The Bottom", "The Yard", "The Waterside", "Under the Planks"]
+PEOPLE_EN = ["Mat", "Beans", "Flip", "Fixer Flip", "Drip", "Jar", "Pole", "Balloon", "Bell", "Boxes", "Sack", "Stump", "Brush",
+             "Net", "Bottle", "Thin", "Thick", "Hoop", "Pawn", "Pipe", "Parcel", "Doc", "Little One", "Old Handle"]
 
 
 def render(text, total=40):
@@ -55,50 +69,100 @@ def render(text, total=40):
     def sub(m):
         key = m.group(1)
         if key.startswith("vote:"):
-            n = int(key[5:])
-            return cn_num(n) + "比" + cn_num(max(total - n, 0))
+            n = 40 if key[5:] == "all" else int(key[5:])
+            return f"{n} to {max(total - n, 0)}"
         if key in ("dianzi_n", "fengkou_n"):
-            return "两千零九"
-        return "某某某"
+            return "2009"
+        return "Xxxxxxx"
     return PLACEHOLDER.sub(sub, text)
 
 
+def elen(text):
+    """英文的长度：占位填上以后，不算空格的字符数。"""
+    return len(re.sub(r"\s", "", render(text or "")))
+
+
 def sentences(text):
-    return [s for s in re.split(r"[。！？]", text) if s.strip()]
+    return [s for s in re.split(r"(?<=[.!?])[\"')]*\s+", text.strip()) if s.strip(" .!?\"'")]
+
+
+_names = {}
+
+
+def official_names():
+    """两个词以上的正式名字：物品、委托、地点、居民。用来查大小写和连写。"""
+    if _names:
+        return _names
+    out = set(PLACES_EN) | {"Fixer Flip", "Little One", "Old Handle"}
+    d = os.path.join(ROOT, "data", "items")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith(".json"):
+            with open(os.path.join(d, f), encoding="utf-8") as fh:
+                rows = json.load(fh)
+            for it in rows if isinstance(rows, list) else rows.get("items", []):
+                if isinstance(it, dict) and it.get("name"):
+                    out.add(it["name"])
+    for n in out:
+        words = n.split()
+        if len(words) >= 2 and not CJK.search(n) and words[0] not in ("A", "An", "The") or n in PLACES_EN:
+            core = n[4:] if n.startswith("The ") else n
+            _names[core] = re.compile(r"(?<![A-Za-z])" + r"[\s-]?".join(re.escape(w) for w in core.split()) + r"(?![A-Za-z])", re.I)
+    return _names
+
+
+# 这些正式名字的小写写法是平常话，不算写错
+COMMON = {"Little One", "Old Handle", "The Bottom", "Bottom", "Yard", "Main Street"}
+
+
+def check_names(text, where, errs):
+    for name, pat in official_names().items():
+        for m in pat.finditer(text):
+            got = m.group(0)
+            if got == name:
+                continue
+            if name in COMMON and got == got.lower():
+                continue
+            if got.lower() == name.lower() and got == got.lower() and len(name.split()) == 2 and name.split()[0].lower() in ("old", "big", "little", "small", "long", "half", "empty", "broken", "wet", "thick"):
+                continue   # old shoe、big door 这类平常话
+            errs.append(f"{where}: 名字要写成「{name}」，现在是「{got}」：{text}")
 
 
 def check_text(text, who, where, errs, warns):
-    """查一段文字。who 是说话的人（旁白为 None）。"""
+    """查一段文字。who 是说话的人（旁白为 None；编号还是中文那一套）。"""
     if not isinstance(text, str):
         errs.append(f"{where}: 文字不是字符串")
         return
-    for w in BANNED_WORDS:
-        if w in text:
-            errs.append(f"{where}: 退回词“{w}”：{text}")
-    for pat, name in PATTERNS:
+    if CJK.search(text):
+        errs.append(f"{where}: 残留中文或中文标点：{text}")
+        return
+    for pat, name in BAD_PUNCT:
         if pat.search(text):
+            errs.append(f"{where}: 不用{name}：{text}")
+    if text.count("...") > 1:
+        errs.append(f"{where}: 一段里最多一处三个点：{text}")
+    bare = PLACEHOLDER.sub("X", text)
+    for m in BANNED_RE.finditer(bare):
+        errs.append(f"{where}: 忌讳词「{m.group(1)}」：{text}")
+    for pat, name in PATTERNS:
+        if pat.search(bare):
             errs.append(f"{where}: 退回句式 {name}：{text}")
+    for s in sentences(bare):
+        n = len(s.split())
+        if n > SENTENCE_WORDS:
+            errs.append(f"{where}: 一句 {n} 个词，拆开（最多 {SENTENCE_WORDS}）：{s}")
     if who == "封口":
-        bare = PLACEHOLDER.sub("", text)
-        for w in FENGKOU_BANNED:
-            if w in bare:
-                errs.append(f"{where}: 封口不说“{w}”：{text}")
-    for s in sentences(text):
-        if s.count("……") >= 2:
-            errs.append(f"{where}: 一句里两个以上省略号：{text}")
+        m = FENGKOU_BANNED.search(bare)
+        if m:
+            errs.append(f"{where}: Jar 不说「{m.group(1)}」（只说 full）：{text}")
     if who != "一堆":
-        for m in re.finditer("——", text):
-            at_edge = m.start() == 0 or m.end() >= len(text.rstrip("。！？”’"))
-            if not at_edge:
-                errs.append(f"{where}: 破折号只给一堆和被打断的话：{text}")
-                break
         if VOTE.search(text):
-            errs.append(f"{where}: 票数只有一堆说：{text}")
+            errs.append(f"{where}: 票数只有 Beans 说：{text}")
     else:
         if HAND_VOTE.search(text):
-            errs.append(f"{where}: 一堆的票数要写成 {{vote:N}}，不许手写：{text}")
-        if "只有四十" in text or "其实四十" in text:
-            errs.append(f"{where}: 一堆不许说破四十：{text}")
+            errs.append(f"{where}: Beans 的票数要写成 {{vote:N}}，不许手写：{text}")
+        if re.search(r"\b(only|just|really|actually) (40|forty)\b", text, re.I):
+            errs.append(f"{where}: Beans 不许说破四十：{text}")
+    check_names(text, where, errs)
     if "  " in text or "\n" in text:
         warns.append(f"{where}: 文字里有换行或连着的空格")
 
