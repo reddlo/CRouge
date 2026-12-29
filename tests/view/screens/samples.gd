@@ -22,7 +22,7 @@ const REST := ["title","title-save","handle","handle-open","handle-all","handle-
 	"choices-long","pick","pick-later","plank","wild","wild-full","wild-three","end","end-high","end-choose",
 	"end-later","end-swallowed","end-flat","end-below","end-stay","end-moved","end-settle","end-grain","end-account","end-account-short",
 	"seen","seen-people","seen-more","seen-past","settings",
-	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","drop-note","drawer","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g04","g05","g09","g10","g12","g13","g14","g15","g16","g18"]
+	"pause","pause-shop","pause-terms","terms-met","morning-2","morning-3","morning-4","morning-5","morning-7","drop-swap","bench","last-night","sell-drag","map-last","spares-tag","drop-note","drawer","seen-terms","words-long","words-far","words-new1","words-new2","words-new3","shop-sold","shop-mixed","shop-tags","seen-full","seen-marks","seen-parts","tip-shelf","tip-side","tip-seen","bench-loose","shop-icons","plank-icons","bench-icons","read-icons","map-third","guide","guide-path","guide-shop","guide-event","g05","g09","g12","g13","g14","g16","g18"]
 ## 契约四 2.3 末 top.news 的样子：回话、旁白、还债。
 const NEWS := [{"who":"浅浅","text":"I kept those nails for you. We needed them this morning!"},
 	{"who":"","text":"Flip puts the canteen back on your shelf. The strap has a new patch."},
@@ -42,7 +42,7 @@ static func tutorial(id: String) -> Dictionary:
 		if step.id != id:
 			continue
 		# 23-tutorial：phase 是一串页名，取头一个当样例的底；外壳（src/shell/guide.gd）会并进提示的 uid、格号这里照样补上
-		var base: String = {"g09":"shop-long","g14":"lay","g16":"nest","g18":"dao"}.get(id,str(step.phase[0]))
+		var base: String = {"g09":"shop-long","g13":"quest-map","g14":"lay","g16":"nest","g18":"dao"}.get(id,str(step.phase[0]))
 		var view: Dictionary = data(base)
 		view.guide = step.duplicate(true)
 		if id == "g03":
@@ -51,6 +51,11 @@ static func tutorial(id: String) -> Dictionary:
 			gate.cell = 0
 			view.bag.items = [gate]
 			view.guide.uid = 5
+		elif id == "g16":
+			for c: Dictionary in view.shelf.items:
+				if int(c.get("cells",1)) >= 2:
+					view.guide.uid = int(c.uid)   # 外壳给的是那件空着的大件
+					break
 		elif id == "g00":
 			view.guide.cell = int(view.shelf.cells)
 			view.guide.text = str(view.guide.text).replace("{n}",str(int(view.shelf.cells)))

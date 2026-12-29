@@ -54,14 +54,15 @@ func attach(r: Rect2, hint: String, origin: Vector2, big: bool, id: String, is_n
 		pos = Vector2(560,560)
 		below = false
 	elif id.begins_with("foe"):
-		pos = Vector2(1222,420)   # 傍晚前指对方的物品：引导条放在右边说明栏，不压对方的架子
+		pos = Vector2(1222,330)   # 傍晚前指对方的物品：引导条放在右边说明栏，不压对方的架子，也不压底下「要重多少」那句
 		below = false
 	elif id == "fight":
 		pos = Vector2(758,112)
 		below = false
 	elif id.begins_with("pick"):
-		pos.y = 238
-		below = false
+		# 挑一件那页：上面是问的那句话、左右可能还有别的选项，都不压：放到选项下面那条空里，箭头朝上
+		pos = Vector2(clampf(center.x-343,19,1213),692)
+		below = true
 	# 牌子不许盖住它指的东西：算出来压着了就挪到那东西的上面，上面放不下放下面
 	if Rect2(pos,Vector2(686,86)).intersects(r):
 		side = false

@@ -25,6 +25,7 @@ func run() -> void:
 	verify(path == "res://src/shell/main.tscn","主场景路径 "+path)
 	game = load(path).instantiate()
 	viewport.add_child(game)
+	game.args["no-first"] = true   # 这里核对的是主场景和骨架算的一样：不带开场小课和逐步提示（接上的旧档会补引导状态，就和档里的不逐项相等了）
 	await frame()
 	game.stage.acted.connect(on_action)
 	var ids: Array = Records.NAMES
