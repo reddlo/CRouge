@@ -79,21 +79,31 @@ static func one_piece(shape: int, n_text: String) -> String:
 
 
 ## 几件事连起来：「A and B」「A, B, and C」。前一段里自己有逗号，或后一段换了主语，and 前加逗号。
-static func join_and(xs: Array) -> String:
-	if xs.size() <= 1:
-		return "" if xs.is_empty() else str(xs[0])
+static func join_and(list: Array) -> String:
+	if list.size() <= 1:
+		return "" if list.is_empty() else str(list[0])
+	var xs := _with_you(list)
 	if xs.size() == 2:
 		var comma := str(xs[0]).contains(",") or str(xs[0]).contains(" and ") or not is_order(str(xs[1]))
 		return "%s%s and %s" % [xs[0], "," if comma else "", xs[1]]
 	return "%s, and %s" % [", ".join(xs.slice(0, xs.size() - 1)), xs[-1]]
 
 
+## 前面已经换了主语（the item on the right skips……）、后一件又是「做什么」的，补上 you，不然读成那件物品在做。
+static func _with_you(xs: Array) -> Array:
+	var out: Array = []
+	for x in xs:
+		out.append("you " + str(x) if not out.is_empty() and not is_order(str(out[0])) and is_order(str(x)) else str(x))
+	return out
+
+
 ## 这一段是「做什么」（drop、push……）还是「谁怎么样」（the item on the right skips……）。
-const SUBJECTS := ["the", "it", "its", "all", "both", "they", "your", "their", "new", "nothing", "pieces", "each", "you", "skips"]
+const SUBJECTS := ["the", "it", "its", "all", "both", "they", "your", "their", "new", "nothing", "pieces", "each", "you", "skips", "this", "that", "those"]
 
 
 static func is_order(t: String) -> bool:
-	return not t.get_slice(" ", 0) in SUBJECTS
+	var head := t.get_slice(" ", 0)
+	return not head in SUBJECTS and not head.is_valid_int()
 
 
 # ---------- 水 ----------
@@ -125,8 +135,8 @@ static func is_many(key: String) -> bool:
 
 ## 写明是我方的哪件：「your item on the right」。对方倒退、我方快进的那种句子用。
 static func item_mine(key: String) -> String:
-	var t := item_name(key)
-	for pair in [["the items ", "your items "], ["the item ", "your item "], ["all items ", "all your items "], ["the next ", "your next "]]:
+	var t := item_name(key) if key != "self" else "this item"
+	for pair in [["the items ", "your items "], ["the item ", "your item "], ["all items ", "all your items "], ["3 timed items ", "3 of your timed items "]]:
 		if t.begins_with(pair[0]):
 			return pair[1] + t.substr(pair[0].length())
 	return t
@@ -144,7 +154,7 @@ static func default_who(kind: String) -> String:
 	return "self"
 
 
-## 哪一堆：「your heaviest pile」「their heaviest outer pile」「the heaviest ball pile below」「that pile」。
+## 哪一堆：「your heaviest pile」「their heaviest outer pile」「your inner blocks」「the heaviest pile below」「that pile」。
 static func pile_text(spec: Variant, default_side: String) -> String:
 	if spec is String:
 		return "that pile"
@@ -153,9 +163,14 @@ static func pile_text(spec: Variant, default_side: String) -> String:
 	var shape: String = spec.get("shape", "any")
 	var what: String = "" if shape == "any" else str(SHAPE_NAME[T.SHAPE_NAMES.find(shape)]) + " "
 	var pick := "lightest" if spec.get("pick", "") == "light" else "heaviest"
-	if seg == "here":
-		return "the %s %spile below" % [pick, what] if own else "their %s %spile across from it" % [pick, what]
 	var where := str(SEG_NAME.get(seg, ""))
+	if shape != "any" and seg in ["here", "near", "mid", "tip"]:   # 一段里同一种块只有一堆，不用说「最重的」
+		var many := str(SHAPE_MANY[T.SHAPE_NAMES.find(shape)])
+		if seg == "here":
+			return "the %s %s" % [many, "below" if own else "across from it"]
+		return "%s %s %s" % ["your" if own else "their", where, many]
+	if seg == "here":
+		return "the %s pile %s" % [pick, "below" if own else "across from it"]
 	return "%s %s %s%spile" % ["your" if own else "their", pick, where + " " if where != "" else "", what]
 
 
@@ -212,15 +227,14 @@ static func target(act: Dictionary) -> String:
 
 ## 动作说成什么。live 是 PhraseLive 算好的「现在真会是多少」（n、resolved、why、tpl、shape、kk、k10、cells）。
 ## 返回 {text, paren, tail, pre, after}：paren 写进这个动作后面的括号，tail 用逗号接在后面（up to 40），
-## pre 是「每被快进 1 秒」这种句首，after 是跟在这一句后面的整句（When the slow ends, ……）。
+## pre 是「每被快进 1 秒」这种句首，more 是同一个动作的第二件事，after 是跟在这一句后面的整句（When the slow ends, ……）。
 static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 	var kind: String = act["a"]
 	var who: String = act.get("who", default_who(kind))
-	var out := {"text": "", "paren": PackedStringArray(), "tail": PackedStringArray(), "pre": "", "after": PackedStringArray()}
+	var out := {"text": "", "paren": PackedStringArray(), "tail": PackedStringArray(), "pre": "", "more": "", "after": PackedStringArray()}
 	if live.has("copy_text"):                        # 架上的复制：会复制到的每件事都写（第三轮审查 31）
-		out["text"] = "copy %s" % item_obj(who)
-		out["tail"].append("which means: %s" % live["copy_text"])
-		out["paren"].append(str(live.get("why", "")))
+		out["text"] = "copy %s %s" % [item_obj(who), live["why"]]
+		out["paren"].append(str(live["copy_text"]))
 		return out
 	var pa: Dictionary = parts()["actions"].get(kind, {})
 	var n: int = live.get("n", act.get("n", 0))
@@ -254,6 +268,8 @@ static func act_text(act: Dictionary, live: Dictionary = {}) -> Dictionary:
 			var now := _arrive_text(int(live["per_now"]), who, live) if u == "cup" else unit(int(live["per_now"]), u)
 			out["paren"].append("now +%s%s" % [now, unit_word(u)])
 	var text := _fill(tpl, act, live, n, n_text, who)
+	if pa.has("card_more"):                          # 一个动作两件事（倒退几秒 + 快进几秒）：分开给，句子长时能拆
+		out["more"] = _fill(str(pa["card_more"]), act, live, n, n_text, who)
 	if kind == "goo":
 		text = _goo_text(text, act, n, n_text, has_per, out)
 	if kind == "pour" and not has_per and int(cx.get("cap", 0)) > 0 and int(act.get("n", 0)) >= int(cx["cap"]) * CatalogT.POUR_MAX_PCT / 100:
@@ -281,6 +297,8 @@ static func _template(act: Dictionary, live: Dictionary, pa: Dictionary, n: int,
 		key = "card_n"
 	elif kind == "push" and act.get("dir", "in") == "out" and str(act.get("pile", {}).get("seg", "") if act.get("pile", {}) is Dictionary else "") == "tip":
 		key = "card_sink"                            # 外侧再往外推就掉水（校尺念读：「推向外侧」读不懂）
+	elif kind == "push" and str(act.get("pile", {}).get("seg", "") if act.get("pile", {}) is Dictionary else "") == "here":
+		key = "card_far"                             # 「below in」连着读不通：方向写在前面
 	elif act.get("side", "") == "opp" and pa.has("card_opp"):
 		key = "card_opp"
 	elif act.get("pull", 0):
@@ -295,6 +313,8 @@ static func _template(act: Dictionary, live: Dictionary, pa: Dictionary, n: int,
 		key = "card_all"                             # v 9999 就是全部
 	elif kind == "dump" and who != "self":
 		key = "card_other"
+	elif kind == "dump" and cx.get("saves", false):
+		key = "card_it"                              # 卡上写着 save、eat 的：全放下来就说 drop it all（22 第 2 节）
 	elif who == "self" and pa.has("card_self"):
 		key = "card_self"
 	elif has_per and not act.has("k10") and not act.has("top") and act["per"] != "cups":
@@ -315,7 +335,7 @@ static func _fill(tpl: String, act: Dictionary, live: Dictionary, n: int, n_text
 	if kind in ["gas", "puff"] and act.get("seg", "") == "spread":
 		var sides := "your" if act.get("side", "opp") == "own" else "their"
 		if n_text.is_valid_float() and kind == "gas":
-			return "add 3 bubbles under all 3 of %s zones, %s in total" % [sides, n_text]
+			return "add 3 bubbles under all 3 of %s zones, %s total" % [sides, n_text]
 		return "add 3 bubbles worth %s under all 3 of %s zones" % ["all saved weight" if kind == "puff" else n_text, sides]
 	var many := is_many(who)
 	var from: String = act.get("from", "front")
@@ -334,16 +354,17 @@ static func _fill(tpl: String, act: Dictionary, live: Dictionary, n: int, n_text
 	text = text.replace("{dir}", str(act.get("dir", "in"))).replace("{tag}", tag_name(str(act.get("tag", ""))))
 	text = text.replace("{k}", str(parts()["targets"]["traits"].get(act.get("k", ""), act.get("k", ""))))
 	text = text.replace("{side}", "your" if act.get("side", "own" if kind == "prick" else "opp") == "own" else "their")
+	text = text.replace("item to trigger triggers", "item triggers")
 	if text.contains("{give}"):
 		text = text.replace("{give}", one_piece(T.SQ, str(T.fdiv(n * int(act.get("give", 50)), 100))))
 	return text
 
 
-## 分到几段各放一份，写总数：「drop 3 blocks, one per zone, 90 in total」。
+## 分到几段各放一份，写总数：「drop 3 blocks, one per zone, 90 total」。
 static func _spread(shape: int, all_zones: bool, n_text: String) -> String:
 	if shape == T.SF:
 		return "drop %s mud over %s" % [n_text, "all 3 zones" if all_zones else "the inner and outer zones"]
-	return "drop %d %s, %s, %s in total" % [3 if all_zones else 2, SHAPE_MANY[shape],
+	return "drop %d %s, %s, %s total" % [3 if all_zones else 2, SHAPE_MANY[shape],
 		"one per zone" if all_zones else "inner and outer", n_text]
 
 
@@ -366,7 +387,7 @@ static func _goo_text(text: String, act: Dictionary, n: int, n_text: String, has
 	if n > cap:
 		var spill := T.fdiv(rule("goo_spill") * (n - cap) * tier_pct, 100 * rule("ticks_per_sec"))
 		if spill > 0:
-			text += " and drop %d mud" % spill
+			out["more"] = "drop %d mud" % spill
 		else:
 			out["paren"].append("the max")
 	if act.get("keep", 0):                           # 写了 keep 的：减速结束时在我方放一团（统筹 12-27）
