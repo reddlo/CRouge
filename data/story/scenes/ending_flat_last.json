@@ -30,12 +30,12 @@
   "choices": [],
   "clue": [],
   "frames": [
-    "You won, and you lift that lid again. You lift six layers, one after another, and this time there is no box under the last one.",
-    "Only one bean is left on the plank. It's round and not very big. It's just the size of the gap at the top of the Beans' pile. The plank tips."
+    "You won, and you lift that lid again. You lift six layers, one after another, and this time there's no box under the last one.",
+    "There's only one bean. It's round and not very big, and it would fit right in the gap on top of the Beans' pile. The plank tips, just a little."
   ],
   "last": {
     "who": "垫子",
-    "text": "It's off by one bean. That side is heavier."
+    "text": "That side is heavier. By one bean."
   },
   "keeps": {
     "meta": [
