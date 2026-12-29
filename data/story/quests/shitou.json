@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "拿着呢",
-      "text": "藏一晚。给气球。它巴不得有东西压着。你别说是我的，本来也不是。"
+      "text": "Hide it one night. Take it to Balloon. It would love a thing to hold it down. Don't say it's mine. It isn't anyway."
     }
   ],
   "carry": [
     {
       "who": "拿着呢",
-      "text": "我底下轻飘飘的。你那件挂稳了没有？"
+      "text": "It's so light under me. Is that item of yours hanging tight?"
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "气球接过石头，整个往下一沉，绳头头一回贴了地，它半天没出声。"
+      "text": "Balloon takes the rock and sinks. Its rope end touches the ground for the first time, and it goes quiet."
     },
     {
       "who": "一肚子",
-      "text": "压住了！踏实！……我没话骂了。你踩我绳子一下，我好找回来。"
+      "text": "It's holding me down! I feel so safe! ...I have nothing to yell about. Step on my rope so I can find it again."
     }
   ],
   "expire": [
     {
       "who": "拿着呢",
-      "text": "没送啊。那它还在你这儿。在你这儿，就不算我的了吧？"
+      "text": "Not delivered? Then you still have it. If you have it, it's not mine, right?"
     }
   ],
   "on_deliver": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 18 件（id bierenshitou）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

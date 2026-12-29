@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "浅浅",
-      "text": "这洼水是平的。你端给倒倒，让它低头看看。它兜里有东西，一直都有。"
+      "text": "This puddle is flat. Carry it up to Flip and let it look down. There is something in its bag. There always was."
     }
   ],
   "carry": [
     {
       "who": "浅浅",
-      "text": "端平啊，歪一下就照不见了。"
+      "text": "Keep it level! If it tips, there's nothing to see."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "倒倒的鼓包低下来，在那洼水上停了一下。水里照出来一截东西，短，硬。"
+      "text": "Flip's bag comes down and stops above the puddle for a moment. The water shows a short, hard thing."
     },
     {
       "who": "倒倒",
-      "text": "您让我看的。……看见了。我不说是什么，您也别说。"
+      "text": "You asked me to look. ...I saw it. I won't say what it is, so don't you say it either."
     }
   ],
   "expire": [
     {
       "who": "浅浅",
-      "text": "没端上去。没事，我在底下接着呢，它滴下来的我照着。"
+      "text": "It didn't get carried up. That's okay. I'm down here catching its drips, and I can see in them."
     }
   ],
   "on_deliver": [
@@ -52,6 +52,6 @@
     "daodao_hit"
   ],
   "effect_from": "data/systems/quests.json 第 42 件（id yiwashui）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

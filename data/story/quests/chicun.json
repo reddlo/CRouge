@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "这是三个孩子走时的尺寸，打在这截绳的结上了。你送给掂掂，让它算算它们现在该多重。"
+      "text": "These knots are my three kids' sizes on the day they left. Ask Doc what they should weigh now."
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "那截绳上最小的那个结，是我。"
+      "text": "The smallest knot is me."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "掂掂把绳子摊在药盘里，一个结一个结地掂，掂到最小那个，药盘底没往下沉。"
+      "text": "Doc lays the string in its pan and weighs it knot by knot. At the smallest knot, the pan doesn't dip at all."
     },
     {
       "who": "掂掂",
-      "text": "算完了。不该这么轻。……这句我没写，你也没听见。"
+      "text": "All done. They shouldn't be this light. ...I didn't write that, and you didn't hear it."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "不算也好。算出来，我还得夸。"
+      "text": "No answer is fine too. If I got an answer, I'd have to brag about it."
     }
   ],
   "on_deliver": [
@@ -50,6 +50,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 14 件（id chicun）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

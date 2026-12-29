@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "封口",
-      "text": "信一封，送错门了，与本户无关。送去刷子那儿。"
+      "text": "One letter, sent to the wrong door. It has nothing to do with me. Take it to Brush."
     }
   ],
   "carry": [
     {
       "who": "封口",
-      "text": "送到即可。不必拆。"
+      "text": "Just deliver it. Do not open it."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "刷子把信贴在身上正当中，挨家门口慢慢走过去，走得比平时还慢。"
+      "text": "Brush sticks the letter right on its front. Then it walks past every door, even slower than usual."
     },
     {
       "who": "沾光",
-      "text": "封口坛家转给我的信！字我不认得，章是真的。"
+      "text": "A letter from Jar, passed on to me! I can't read the words, but the stamp is real."
     }
   ],
   "expire": [
     {
       "who": "封口",
-      "text": "信未到。与本户无关。"
+      "text": "The letter did not get there. That has nothing to do with me."
     }
   ],
   "on_deliver": [],
@@ -42,6 +42,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 39 件（id yubenhu）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

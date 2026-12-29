@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "倒倒",
-      "text": "这个死结，您帮我送给掂掂称一下，别告诉我结果。写「不空」就行，别写别的。"
+      "text": "Take this tight knot to Doc to weigh, and don't tell me what it says. It should write \"not empty\". Just that."
     }
   ],
   "carry": [
     {
       "who": "倒倒",
-      "text": "您还带着？不急。急了就是您急。"
+      "text": "You still have it? No rush. If there's a rush, it's yours."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "掂掂把那个结放进药盘里，药盘往下沉了一指。它看了一眼，马上写方子。"
+      "text": "Doc sets the knot in its pan, and the pan dips a little. Doc takes one look and starts writing."
     },
     {
       "who": "掂掂",
-      "text": "称了。写的是「不空」。别的我没写。别往下看。"
+      "text": "Weighed. I wrote \"not empty\". I wrote nothing more. Don't read the rest."
     }
   ],
   "expire": [
     {
       "who": "倒倒",
-      "text": "没称着。那就……您说是什么，就是什么。"
+      "text": "It didn't get weighed. Then... it's what you say it is."
     }
   ],
   "on_deliver": [
@@ -46,6 +46,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 43 件（id dasijie）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

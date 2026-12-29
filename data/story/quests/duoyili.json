@@ -15,29 +15,29 @@
   "accept": [
     {
       "who": "一堆",
-      "text": "去浅浅家住几晚。——它挑的。——挑中的不许恨我们。"
+      "text": "It's going to stay at Drip's for a few nights. The handle picked it. The one it picked can't be mad at us!"
     }
   ],
   "carry": [
     {
       "who": "一堆",
-      "text": "它还在你那件物品里吗？——在。——它想我们吗？——表决。"
+      "text": "Is it still in your item? It is. Does it miss us? Let's vote."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "浅浅把那一颗放在自己最深的那头，三条腿站得一动不敢动。"
+      "text": "Drip sets the bean in its deepest end. Then it stands on its three legs and doesn't dare to move."
     },
     {
       "who": "浅浅",
-      "text": "留一颗？我？……你明早来看。别太早，太早它还没想好走不走。"
+      "text": "Keep a bean? Me? ...Come look in the morning. Not too early. It won't know yet if it's staying."
     }
   ],
   "expire": [
     {
       "who": "一堆",
-      "text": "它没去成。——它回来了。——那还是{vote:20}。"
+      "text": "It didn't go. It came back! Then it's {vote:20} again."
     }
   ],
   "on_deliver": [
@@ -53,7 +53,7 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 8 件（id duoyili）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。",
   "later": [
     {
@@ -61,7 +61,7 @@
       "until": "once",
       "say": {
         "who": "浅浅",
-        "text": "还在！它想好了，没走。……别看太久，看久了它又想。"
+        "text": "It's still here! It made up its mind and stayed. ...Don't look too long, or it'll think again."
       }
     }
   ]

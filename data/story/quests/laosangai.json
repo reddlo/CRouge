@@ -10,33 +10,33 @@
   "accept": [
     {
       "who": "隔代",
-      "text": "老三走的时候忘了带盖子。你给它送去，盖上睡得踏实。"
+      "text": "Middle Box forgot its lid when it left. Take it over. You sleep better with a lid on."
     }
   ],
   "carry": [
     {
       "who": "小的",
-      "text": "老三的盖子在你那儿响。"
+      "text": "The lid rattles in you."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "封口坛没掀盖，盖沿底下推出一张收条，把那只小盖子换了进去。"
+      "text": "Jar doesn't lift its lid. A note slides out from under the edge, and the little lid is pulled in."
     },
     {
       "who": "封口",
-      "text": "盖子一个，已收。与本户……收下了。"
+      "text": "One lid, taken in. It has nothing to... It is taken in."
     },
     {
       "who": null,
-      "text": "那天封口坛的盖子压得比平时高一点。"
+      "text": "Jar's lid sat a little higher than usual that day."
     }
   ],
   "expire": [
     {
       "who": "隔代",
-      "text": "没送去？也好。它那儿门窄，盖子大概也进不去。"
+      "text": "Not delivered? That's fine. The door is so small there, the lid may not fit anyway."
     }
   ],
   "on_deliver": [],
@@ -48,6 +48,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 12 件（id laosangai）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "撑着",
-      "text": "给晾衣杆的。罐上写着不用还。你拿去。别拿那罐。"
+      "text": "It's for Pole. I wrote on it: no need to pay me back. Take it. No, not that pot."
     }
   ],
   "carry": [
     {
       "who": "撑着",
-      "text": "它收了没有？收了你别跟我说。没收你也别说。"
+      "text": "Did Pole take it? If it did, don't tell me. If it didn't, don't tell me either."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "晾衣杆捧着罐子转了三圈，没找到地方放，最后系在杆头，罐子往下一坠。"
+      "text": "Pole turns around three times with the pot and finds no place for it. So it ties it to its end, and the pot pulls it down."
     },
     {
       "who": "晒两天",
-      "text": "大口袋送的？……收下了。我们那边收了要道谢。你替我谢。"
+      "text": "From Sack? ...I'll take it. Back home we say thanks for a gift. Say thanks for me."
     }
   ],
   "expire": [
     {
       "who": "晒两天",
-      "text": "大口袋送来的？拿回去。就说我正泡着呢，不方便。"
+      "text": "From Sack? Take it back. Say I'm soaking and it's not a good time."
     }
   ],
   "on_deliver": [
@@ -50,6 +50,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 15 件（id huili）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }

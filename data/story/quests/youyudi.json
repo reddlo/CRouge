@@ -10,29 +10,29 @@
   "accept": [
     {
       "who": "掂掂",
-      "text": "这是给包裹的方子。写「空」不好听，我给它写「有余地」。你送去。"
+      "text": "This note is for Parcel. \"Empty\" sounds bad, so I wrote \"room left\". Take it over."
     }
   ],
   "carry": [
     {
       "who": "掂掂",
-      "text": "那张方子它要是问，你就说是好话。本来就是好话。"
+      "text": "If Parcel asks about the note, say it's good news. It is good news."
     }
   ],
   "deliver": [
     {
       "who": null,
-      "text": "包裹把方子塞进绳结底下，绳结翘得更高了，它挺直了一个角。"
+      "text": "Parcel tucks the note under its knot. The knot sticks up higher, and Parcel holds one corner straight."
     },
     {
       "who": "没拆",
-      "text": "有余地。余，我认得。……余是多的意思吧？多出来的那种。"
+      "text": "Room left. \"Room\", I can read that. ...Room means extra, right? The good kind of extra."
     }
   ],
   "expire": [
     {
       "who": "没拆",
-      "text": "方子没来。没来就是没病。我就说嘛。"
+      "text": "The note didn't come. No note means I'm not sick. I told you."
     }
   ],
   "on_deliver": [],
@@ -42,6 +42,6 @@
   ],
   "clue": [],
   "effect_from": "data/systems/quests.json 第 21 件（id youyudi）的 fx 和 text 作准",
-  "gain": "得到 {money} 金币；{host}得到强化「{dent_name}」：{dent_text}",
+  "gain": "Coins: +{money}. {host} gets the perk \"{dent_name}\": {dent_text}",
   "deliver_note": "交到时先出 deliver（旁白写收的人做了什么，再是它的话），最后出 gain；{money} 是底钱加剧情另给的，{host} 是宿主的名字，{dent_name}、{dent_text} 按 dent 编号从 data/systems/dents.json 取（名字会改，所以不写死）。"
 }
