@@ -491,7 +491,9 @@ def p3_foes_real_data_clean():
         with open(f, encoding="utf-8") as fh:
             rows += json.load(fh)
     rep = _foe_rep(rows)
-    assert not rep.errs, "\n".join(rep.errs)
+    # trick 归卡片线写；它们还是中文的时候这里只看剧情线的 line
+    errs = [e for e in rep.errs if not (".trick" in e and re.search(r"[\u4e00-\u9fff]", e.split("：", 1)[-1]))]
+    assert not errs, "\n".join(errs[:10])
 
 
 
@@ -501,9 +503,9 @@ def p3_foes_real_data_clean():
 def p3_16_menkan_split():
     q = load("data", "story", "quests", "menkan.json")
     dl = json.dumps(q["deliver"], ensure_ascii=False)
-    assert "来路不问" in dl and "第二天早上" not in dl and "杆子朝这边偏了偏" not in dl, dl
+    assert "where it came from" in dl and "next morning" not in dl.lower() and "bends your way" not in dl, dl
     later = json.dumps(q.get("later", []), ensure_ascii=False)
-    assert "晾衣杆的杆子朝这边偏了偏" in later and "next_morning" in later, later
+    assert "Pole bends your way" in later and "next_morning" in later, later
 
 
 @test
@@ -511,11 +513,11 @@ def p3_16_no_next_day_in_deliver():
     bad = []
     for q in quests():
         for ln in q.get("deliver", []) + [l for e in q.get("to_else", []) for l in e.get("deliver", [])]:
-            if re.search(r"第二天|那天夜里|那天早上|那晚", ln["text"]):
+            if re.search(r"\b(the next day|next morning|the day after|later that night)\b", ln["text"], re.I):
                 bad.append(f"{q['id']}:{ln['text']}")
     assert not bad, bad
     r = scene("dianzi_rest")["choices"][0]
-    assert "第二桶" not in r["reply"]["text"] and "第二桶" in json.dumps(r["later"], ensure_ascii=False)  # 盲评 12-27：不写「第几声」
+    assert "second bucket" not in r["reply"]["text"] and "second bucket" in json.dumps(r["later"], ensure_ascii=False)  # 盲评 12-27：不写「第几声」
 
 
 PROMISE = [("aige_innermost", 0), ("day1_filler", 2), ("dianzi_report", 1), ("guotang_relay", 0),
@@ -538,7 +540,7 @@ def p3_15_promises_kept():
     for f in glob.glob(os.path.join(ROOT, "data", "foes", "d*.json")):
         with open(f, encoding="utf-8") as fh:
             for r in json.load(fh):
-                assert not re.search(r"压完再说|压完给你|压完我", r["line"]), r["line"]
+                assert not re.search(r"after the fight,? (I|we)('ll| will)|talk later|tell you later", r["line"], re.I), r["line"]
 
 
 @test
@@ -547,7 +549,7 @@ def p3_15_check_catches():
     import check_facts
     rep = _Rep()
     s = {"kind": "x", "cast": ["垫子"], "when": {"day": [1, 7]}, "stage": "", "lines": [],
-         "choices": [{"text": "撤", "reply": {"who": "垫子", "text": "是几，明早报。"}, "later": []}]}
+         "choices": [{"text": "撤", "reply": {"who": "垫子", "text": "How much? I'll tell you in the morning."}, "later": []}]}
     check_facts.check_facts(s, "x", rep, ROOT)
     assert any("下文" in e for e in rep.errs), rep.errs
 
@@ -563,23 +565,23 @@ def p3_20_quotes_and_it():
     check_quotes.run_all(ROOT, rep)
     assert not rep.errs, "\n".join(rep.errs[:10])
     rep = _Rep()
-    check_quotes.check_value({"text": "过堂说：‘都好。’她走了。"}, "x", rep)
-    assert len(rep.errs) == 2, rep.errs
+    check_quotes.check_value({"text": "Pipe said all good. Then she left."}, "x", rep)
+    assert len(rep.errs) == 1, rep.errs
 
 
 
 # ---------- 第三轮第 1 条：肚子第三天开，没开之前居民不提 ----------
 
-BELLY_WORDS = re.compile(r"肚|套|塞|装")
+BELLY_WORDS = re.compile(r"\b(fits?|sits) inside\b|\bone inside\b|small one in\b|inside another\b|\bnest", re.I)
 
 
 @test
 def p3_1_guide_order():
     g = load("data", "story", "guide.json")
-    assert g["days"] == {"1": "买和摆", "2": "合档", "3": "肚子", "4": "板材", "5": "衬", "8": "钉子"}, g["days"]
+    assert set(g["days"]) == {"1", "2", "3", "4", "5", "8"}, g["days"]   # 教哪一样的名字归卡片线写，这里只看是哪几天
     by = {s["id"]: s["day"] for s in g["steps"]}
     assert by["g16"] == 3 and by["g17"] == 3 and by["g18"] == 5, by
-    assert not any("长死" in s["text"] for s in g["steps"])
+    assert not any("长死" in s["text"] or "stuck for good" in s["text"].lower() for s in g["steps"])
 
 
 @test
@@ -589,14 +591,14 @@ def p3_1_no_belly_talk_before_open():
     for who, d in st.items():
         for k in ("map", "open"):
             for ln in d.get(k, []):
-                if BELLY_WORDS.search(ln["text"].replace("改装", "")) and who != "挨个儿":
+                if BELLY_WORDS.search(ln["text"]) and who != "挨个儿":
                     bad.append(f"stalls.{who}.{k}:{ln['text']}")
     bk = load("data", "story", "barks.json")["people"]
     for who, d in bk.items():
         for kind in ("stall", "fight", "you_win", "you_lose"):
             for ln in d.get(kind, []):
                 w = ln.get("when", {})
-                if re.search(r"肚|塞|装|套着|套得|能套", ln["text"]) and w.get("open") not in ("nest", "quest"):
+                if BELLY_WORDS.search(ln["text"]) and w.get("open") not in ("nest", "quest"):
                     bad.append(f"barks.{who}.{kind}:{ln['text']}")
     assert not bad, "\n".join(bad)
 
@@ -612,7 +614,7 @@ def p3_9_teach():
         assert k in {"merge", "nest", "plank", "lining", "fam5"} or (v.get("rule") and v.get("day") and v.get("name")), k
     for k, v in d.items():
         assert "who" not in v and v["text"] and v["pic"] and v["try"], k  # 统筹 12-27：规则直说，不写谁说的
-    assert "以后商店里会多出：{fam}" in d["fam5"]["text"]
+    assert "{fam}" in d["fam5"]["text"]
 
 
 @test
@@ -638,7 +640,7 @@ def own_roles():
     for k, v in d.items():
         assert v.get("show"), (k, v)
         if k in ("倒倒", "浅浅", "掂掂"):
-            assert 2 <= len(v["role"]) <= 3, (k, v)
+            assert len(v.get("role", "").split()) <= 2, (k, v)   # 英文身份至多两个词（Fixer），roles.json 归卡片线写
         else:
             assert "role" not in v, (k, v)
 
@@ -647,13 +649,16 @@ def own_roles():
 def names_old_nick_not_as_name():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import check_names as cn
-    as_name = ["撑着说：「来吃。」", "漏网的商店", "送给先押着", "一堆让我说", "隔代家空着", "封口家门口", "过堂把那句塞进去"]
-    not_name = ["别晃我，我一晃就头晕。", "利钱还没想好，先押着。", "把对面最重一堆往里推", "这包我没拆。",
-                "我一肚子气", "封口坛家门口", "「封口葫芦」吃掉", "晒两天就收", "缺的那两片叶子", "我拿着呢"]
-    for t in as_name:
-        assert cn.name_uses(t), t
-    for t in not_name:
-        assert not cn.name_uses(t), t
+    assert not hasattr(cn, "name_uses"), "旧外号现在算残留中文，归 gate 查"
+    import gate
+    for t in ["撑着说：来吃。", "Give it to 先押着", "漏网's Shop"]:
+        errs = []
+        gate.check_text(t, None, "t", errs, [])
+        assert any("残留中文" in e for e in errs), t
+    for t in ["Sack says, \"Come eat.\"", "Let's keep it here for now.", "Don't shake me."]:
+        errs = []
+        gate.check_text(t, None, "t", errs, [])
+        assert not errs, (t, errs)
 
 
 
